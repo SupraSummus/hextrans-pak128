@@ -7,12 +7,13 @@ the bridge's track lines up with the standalone track that joins it.
 """
 from __future__ import annotations
 
+from dataclasses import replace
 from pathlib import Path
 
 from tools.threed import bridge as br
 from infrastructure.rail_tracks.rail_params import (
-    RAIL_060, RAIL_120, RAIL_140, RAIL_160, RAIL_180, RAIL_280, RAIL_320,
-    RAIL_400,
+    RAIL_060, RAIL_080, RAIL_080B, RAIL_100, RAIL_120, RAIL_120B, RAIL_140,
+    RAIL_160, RAIL_180, RAIL_200, RAIL_240, RAIL_280, RAIL_320, RAIL_400,
 )
 
 RAIL_BRIDGES_DIR = Path(__file__).resolve().parent
@@ -130,6 +131,98 @@ RAIL_180_BRIDGE = _viaduct(
     "rail_180_bridge", RAIL_180, stone=(211, 211, 200), ring=(211, 211, 200),
     pier_half=0.063,
     parapet=br.Railing(n_posts=8, top_z=0.23, color=(101, 151, 193)))
+
+
+# The steel tiers: an open-tie deck on a steel plate between lattice
+# girders, under the deck (rail_060b, rail_080) or beside it (rail_080b
+# and up), or trusses over it (rail_100, rail_120b).  Heights from the
+# cells' top and bottom rows on the girder planes, colours and piers
+# from `measure_bridge`.
+_STEEL = (101, 151, 193)
+_STEEL_DARK = (76, 125, 165)
+_STEEL_DECK = br.Deck(half_w=0.22, bottom_z=0.10, color=_STEEL_DARK)
+
+
+def _wall_pier(color, half_across=0.188, half_along=0.063):
+    return br.BoxPillar(half_side=half_across,
+                        along_aspect=half_along / half_across,
+                        bottom_z=-0.55, color=color)
+
+
+# rail_060b / rail_080 — deck girder: the lattice under the deck edges.
+_DECK_GIRDER = br.Truss(half_w=0.20, bottom_z=-0.04, top_z=0.10,
+                        color=_STEEL, pitch=0.14, force_layer="back")
+RAIL_060B_BRIDGE = br.BridgeParams(
+    name="rail_060b_bridge", deck=_STEEL_DECK, support=_DECK_GIRDER,
+    sides=(), track=br.DeckTrack(RAIL_060),
+    pillar=br.TwinPillar(half_w=0.17, leg_half=0.05, bottom_z=-0.55,
+                         color=(128, 176, 223)),
+)
+RAIL_080_BRIDGE = br.BridgeParams(
+    name="rail_080_bridge", deck=_STEEL_DECK, support=_DECK_GIRDER,
+    sides=(), track=br.DeckTrack(RAIL_080),
+    pillar=_wall_pier((145, 137, 121)),
+)
+
+# rail_080b — through girder: a low lattice beside the deck.
+RAIL_080B_BRIDGE = br.BridgeParams(
+    name="rail_080b_bridge",
+    deck=replace(_STEEL_DECK, half_w=0.24),
+    sides=(br.Truss(half_w=0.23, bottom_z=0.12, top_z=0.24,
+                    color=_STEEL_DARK, pitch=0.125, verticals=False),),
+    track=br.DeckTrack(RAIL_080B),
+    pillar=_wall_pier((180, 181, 185)),
+)
+
+# rail_100 — through truss, one per tile, its end posts leaning in.
+RAIL_100_BRIDGE = br.BridgeParams(
+    name="rail_100_bridge",
+    deck=replace(_STEEL_DECK, half_w=0.24),
+    sides=(br.Truss(half_w=0.23, bottom_z=0.12, top_z=0.40, color=_STEEL,
+                    pitch=0.2, web="x", end_inset=0.15, top_bracing=True,
+                    on_ramp=False),),
+    track=br.DeckTrack(RAIL_100),
+    pillar=_wall_pier((171, 148, 127)),
+)
+
+# rail_120b — through truss with parallel chords, running on.
+RAIL_120B_BRIDGE = br.BridgeParams(
+    name="rail_120b_bridge",
+    deck=replace(_STEEL_DECK, half_w=0.24),
+    sides=(br.Truss(half_w=0.23, bottom_z=0.12, top_z=0.46, color=_STEEL,
+                    pitch=0.2, web="x", top_bracing=True, on_ramp=False),),
+    track=br.DeckTrack(RAIL_120B),
+    pillar=_wall_pier((179, 181, 185), half_across=0.094),
+)
+
+# rail_200 — a ballasted deck edge to edge between low lattice girders,
+# on lattice legs.
+RAIL_200_BRIDGE = br.BridgeParams(
+    name="rail_200_bridge",
+    deck=br.Deck(half_w=0.5, bottom_z=0.09,
+                 color=RAIL_200.ballast_bands[1].color),
+    sides=(br.Truss(half_w=0.48, bottom_z=0.10, top_z=0.25,
+                    color=_STEEL_DARK, pitch=0.125),),
+    track=br.DeckTrack(RAIL_200, bed_half_w=0.44),
+    pillar=br.TwinPillar(half_w=0.40, leg_half=0.07, bottom_z=-0.55,
+                         color=_STEEL),
+)
+
+
+# rail_240 — rail_200's deck and girders under a large Warren truss of
+# built-up lattice members: its bottom nodes on the tile edges, its top
+# nodes over the tile centres, braced across the deck there.
+_TRUSS_TOP = 0.62
+RAIL_240_BRIDGE = replace(
+    RAIL_200_BRIDGE,
+    name="rail_240_bridge",
+    sides=RAIL_200_BRIDGE.sides + (br.LatticeFrame(
+        half_w=0.46, depth=0.08, color=_STEEL,
+        paths=(((-1.0, 0.25), (0.0, _TRUSS_TOP), (1.0, 0.25)),
+               ((-1.0, _TRUSS_TOP), (1.0, _TRUSS_TOP))),
+        cross=((0.0, _TRUSS_TOP),)),),
+    track=br.DeckTrack(RAIL_240, bed_half_w=0.44),
+)
 
 
 def make_tier(params: br.BridgeParams):

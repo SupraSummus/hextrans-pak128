@@ -237,9 +237,9 @@ rectangle the size of the arch's span and crest, measured to about
 scores low (back-layer IoU about 0.4 and front-layer 0.15 for the
 measured tunnels, 0.12 to 0.15 back for the hand-set rail_060) because
 pak128 paints the trench and the mountain top into the cell; read it as
-a regression check.  Three improvements: (a) arched openings, gated on the renderer
-accepting non-axis-aligned quads (the same upgrade unlocks the bridge's
-X-bracing entry): `opening_top_z` and `opening_half_w` already are the
+a regression check.  Three improvements: (a) arched openings, which need
+no renderer change (`Emit.prism` in `tools/threed/bridge.py` extrudes any
+convex section): `opening_top_z` and `opening_half_w` already are the
 crest and the span, a springline height would be the one new field;
 (b) a depth-clip front layer, which carves the cliff along the
 camera-near plane (per-orientation `front_normal`, as the bridge's
@@ -271,21 +271,6 @@ colour variant of the same portal (a snow-capped top on `wall_color`)
 baked to `<name>_winter.png` and a `[1]` season block in the .dat, with
 the way winter art above.
 
-**Diagonal members in the bridge generator.**
-`Model.add_quad` already takes four arbitrary world corners
-and the rasterizer does no back-face culling,
-so diagonals need no renderer change, only a part helper:
-a `beam(p0, p1, half_w, half_h)` in `tools/threed/bridge.py`
-that emits the four long faces and two caps of a prism between two
-NS-frame points, each face ordered so its normal points outward
-(the shading reads the normal from the vertex order),
-rotated and Front/Back-tagged like `_add_oriented_box`.
-It unlocks rail_060's trestle X-bracing,
-the lattice and truss webs of the steel tiers,
-the inclined end posts of rail_100
-and the vault facets of rail_400
-(TODO "Rail bridge tiers still legacy").
-
 **rail_060_bridge remaining sheet calibration.**
 Mid-segments, ramps, starts, start2 and pillars are modelled
 (`RAIL_060_BRIDGE` in `infrastructure/rail_bridges/rail_bridge_params.py`)
@@ -294,15 +279,47 @@ pak128 cells.
 Ramps and starts are first-pass geometry, not yet fitted to those cells,
 and the pillar is a single stone box (`BoxPillar`) where pak128 draws
 two rows of timber posts (alpha_iou ≈ 0.15);
-replace it with a bent pillar part
-and keep the box for the masonry tiers.
-Winter is not baked:
-the pak128 snow cells are rows 5..8 of `rail_060_bridge.png`,
-in the same order as the summer rows 1..4
-(the pre-hex `rail_060_bridge.dat`, git history);
-add them as a colour variant of the same parts
-(`<name>_hex_winter.png` plus the `[1]` season keys)
-once the summer set reads right.
+replace it with a bent pillar part, a `TwinPillar` of timber posts.
+The trestle has no X-bracing between its posts;
+add it with `Emit.beam`.
+
+**Rail bridge tiers are set from a few cell rows, not measured.**
+Every tier in `infrastructure/rail_bridges/rail_bridge_params.py`
+is a `BridgeParams` whose heights come from the top and bottom rows
+of its pak128 cells on the girder planes,
+and whose colours and piers come from `measure_bridge.py`.
+Next move: wire that script's plane helpers into `report`
+(deck half-width on the deck plane from the bed class,
+side z range on the side plane from the FrontImage cell,
+girder bottom from the Back cell's lower envelope),
+print each tier's values beside its `BridgeParams`,
+and refit those that differ.
+Two measurement facts found so far:
+the pillar face-step picks rail_160's buttress instead of the wall end,
+so take the rightmost strong step, not the largest;
+060b and 080 share one NS segment cell.
+
+**rail_240's truss is not pak128's.**
+`RAIL_240_BRIDGE` puts a Warren truss of lattice members over each tile,
+its top nodes over the tile centres.
+pak128 draws a portal frame per tile,
+an inclined lattice leg on each side rising to a lattice beam across the deck,
+and the top of its cell reaches 22 px higher.
+Next move: crop the NS segment and start cells side by side
+with `tools/threed/crop_ref.py`,
+read off where the legs stand and how the beam runs,
+and rebuild the paths of its `LatticeFrame` from that.
+
+**Rail bridges have no winter images.**
+Every tier bakes a single season.
+The pak128 snow cells of each `rail_*_bridge.png`
+sit in the rows after its summer block,
+in the summer block's order
+(the pre-hex `.dat`s, git history).
+Next move: a winter colour for each material of `BridgeParams`
+(snow on decks, walls and girders),
+a second bake to `<name>_hex_winter.png`,
+and the `[1]` season keys from `dat_image_lines`.
 
 **The concrete troughs lack their haunches and abutment.**
 pak128 deepens the trough walls into a curved haunch over each pier
@@ -310,7 +327,8 @@ and runs the start's outer wall down to the ground as a wedge;
 rail_280 to rail_400 have walls on a level foot.
 Next move: a haunch on `Wall` and `Shell`, the foot dropping towards the pier
 at the tile centre where the hex bake stands it,
-and the `Abutment` of "Rail bridge tiers still legacy" on starts.
+and on starts an abutment block at the landward end,
+as `Arch` stands its landward half on the floor.
 
 **Bridge end-entry calibration.**
 Ramps, starts and start2 bake on all 6 hex edges
@@ -338,55 +356,11 @@ output buffer vertically (give the cell a bottom-pad analogous to
 HexGeom's existing top_pad for slope room).  Tracks don't hit this
 because they sit at z ≥ 0.
 The arch viaducts spring at -0.20 for the same reason,
-and pak128's double-height `Image2` with its taller arches is not baked,
+and pak128's double-height `Image2`
+(taller arches, rail_080's deeper girder) is not baked,
 so the engine draws the single-height segment on high bridges.
 With room below the deck, deepen `Arch.spring_z`
-and bake `BackImage2` / `FrontImage2` from a second `Arch`.
-
-**Rail bridge tiers still legacy.**
-rail_060, the arch viaducts rail_120 to rail_180
-and the concrete troughs rail_280, rail_320 and rail_400
-are migrated (`infrastructure/rail_bridges/rail_bridge_params.py`).
-The other 7 `rail_*_bridge.dat` still key their cells
-`[NS]/[EW]` and `[N|S|E|W]` with a season suffix,
-so `bridge_writer` reads none of them and the bridges are invisible.
-By structure (contact sheet of the NS segment, ramp, start and pillar
-cells):
-steel deck girder, lattice girders under an open-tie deck
-(rail_060b, rail_080, whose Image2 is a deeper X-braced girder);
-steel through girder, lattice sides above the deck (rail_080b);
-steel through truss, X-braced panels
-(rail_100 with inclined end posts, rail_120b parallel chords
-with top bracing);
-steel deck with lattice parapet girders on a ballasted deck (rail_200);
-large lattice through truss (rail_240).
-Pillars: wall piers across the deck (080, 080b, 100, 120b),
-lattice leg pairs (060b, 200, 240).
-Next move, per group:
-add the parts to `tools/threed/bridge.py` —
-`Girder` (chords plus Warren web over a z range, below or above the
-deck), `Truss` (chords, verticals, X diagonals, optional inclined end
-posts), `TwinPillar`
-and an `Abutment` block at the landward end of starts —
-the diagonals through the beam helper
-(TODO "Diagonal members in the bridge generator").
-Then measure each tier with `measure_bridge.py`,
-which reads the pak128 cells pinned in `LEGACY_CELLS`
-and prints material colours and the pillar box;
-wire its plane helpers into `report`
-(deck half-width on the deck plane from the bed class,
-side z range on the side plane from the FrontImage cell,
-girder bottom from the Back cell's lower envelope,
-arch crown and span from the opening in the viewer-side spandrel).
-Two measurement facts found so far:
-the pillar face-step picks rail_160's buttress instead of the wall end,
-so take the rightmost strong step, not the largest;
-060b and 080 share one NS segment cell.
-Each tier then gets `<tier>/scene.py` as `make_tier(<TIER>)`,
-the deck track from the matching `RailParams` (060b on RAIL_060),
-and the bake rewrites the image block of its .dat;
-the legacy winter cells sit in the rows after the summer block
-of each `rail_*_bridge.png`.
+and bake `BackImage2` / `FrontImage2` from a second set of parts.
 
 **rail_060_bridge silhouette y mismatch — remaining structural
 question after the deck-anchor shift.**  The 6-px-too-high

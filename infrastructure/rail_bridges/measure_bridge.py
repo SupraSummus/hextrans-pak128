@@ -10,7 +10,7 @@ tuned by eye.  The report prints material colours and the pillar box
 today; the plane helpers below (`deck_half_width`, `side_z_range`,
 envelopes, arch opening) are the building blocks for the per-tier
 structure, not yet wired into `report` (TODO.md, "Rail bridge tiers
-still legacy").
+are set from a few cell rows, not measured").
 
 Cells.  The tier `.dat`s now carry the hex keys, so the pak128 square
 layout the measurements read is pinned in `LEGACY_CELLS` (row, col and
@@ -58,7 +58,7 @@ from PIL import Image
 
 from tools.threed import crop_ref
 from tools.threed.bridge import AMBIENT, DECK_TOP_Z
-from tools.threed.render import ELEV, PIXELS_PER_UNIT, SUN_DIR, SquareCamera
+from tools.threed.render import ELEV, PIXELS_PER_UNIT, SUN_DIR
 
 HERE = Path(__file__).resolve().parent
 
