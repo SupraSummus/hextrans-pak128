@@ -10,7 +10,8 @@ Shapes, by the set of edges the way leaves the tile through:
 - two opposite edges: a straight between the midpoints;
 - two other edges: a circular arc tangent to the radial legs at both
   midpoints, as in pak128's curve cells;
-- one edge: a leg from the midpoint, cut square at the centre;
+- no edge: the centre point;
+- one edge: a leg from the midpoint to the centre, cut square there;
 - three or more: one such leg per edge, the gaps between their square
   ends filled flat and the inside corners between legs bevelled, so
   every outer kerb stays straight.
@@ -34,10 +35,15 @@ from dataclasses import dataclass
 
 import numpy as np
 
+from .render import SUN_DIR
 from .way import HEX_OPPOSITE_EDGE, edge_midpoint, edge_unit_dir
 
 APOTHEM = math.sqrt(3) / 2
 STRAIGHT = 2 * APOTHEM
+
+# Flat top faces are lit by this factor; a painter that picks the
+# colours the player should see divides it back out.
+FLAT_SHADE = 0.25 + 0.75 * float(max(0.0, -SUN_DIR[2]))
 
 
 @dataclass
@@ -159,6 +165,9 @@ def centreline_field(edges, px, py, *, band_w: float, bevel: float) -> Field:
     px = np.asarray(px, dtype=np.float64)
     py = np.asarray(py, dtype=np.float64)
     ones = np.ones_like(px)
+    if not edges:
+        return Field(np.hypot(px, py), 0 * ones, 0 * ones, ones * STRAIGHT,
+                     ones > 0)
     if len(edges) == 2 and HEX_OPPOSITE_EDGE[edges[0]] == edges[1]:
         d, s, v, length = _segment(px, py, edge_midpoint(edges[0]),
                                    edge_midpoint(edges[1]))

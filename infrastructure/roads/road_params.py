@@ -25,7 +25,6 @@ from tools.threed import way_surface as ws
 from tools.threed import way_topology as wt
 from tools.threed import way_verify
 from tools.threed.hex_synth import hash_noise01
-from tools.threed.render import SUN_DIR
 from tools.threed.way_bake import bake_way_atlases
 
 
@@ -114,10 +113,6 @@ HIGHWAY_110 = RoadParams(
 
 # --- Surface painter --------------------------------------------------------
 
-# Flat top faces are lit by this factor; colours above are what the
-# player should see, so the painter divides it back out.
-_FLAT_SHADE = 0.25 + 0.75 * float(max(0.0, -SUN_DIR[2]))
-
 DASH_PERIOD = ws.STRAIGHT / 3      # three dashes per straight tile
 LINE_W = 0.022                     # half-width of a painted line
 BEVEL = 0.08                       # cut inside corners at junctions
@@ -167,7 +162,7 @@ class RoadSurface(wt.CrossSection):
         rgb = self._material(f, noise, junction=legs >= 3)
         keep = self._verge(f, noise, rgb)
         self._markings(f, noise, rgb, legs)
-        return rgb / _FLAT_SHADE, keep
+        return rgb / ws.FLAT_SHADE, keep
 
     def _material(self, f, noise, *, junction):
         p = self.params
