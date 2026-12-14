@@ -9,16 +9,18 @@ threads a `CrossSection` through `for_edges_paths` / `lay_axis_slope`
 
 Caller responsibility shrinks to: define a `CrossSection`, point at
 an output dir, declare whether the tier has `has_double_slopes`.
-The pakset's `.dat` keys map onto the cells this writer lays down;
-they're not encoded here — see `descriptor/way_image_keys::slope_slot_keys`
-on the engine side for the contract.
+`dat_image_lines` gives the `.dat` keys of the cells this writer lays
+down; the key vocabulary is the engine's
+`descriptor/way_image_keys::slope_slot_keys`.
 """
 from __future__ import annotations
 
+import re
 from pathlib import Path
 
 from . import way_topology as wt
 from .bespoke import bake_atlas
+from .building_kit import edit_dat
 from .render import HexCamera, Model, render
 from .way import (
     HEX_ENTRIES,
@@ -29,7 +31,7 @@ from .way import (
 )
 
 
-def _render_flat(cs: wt.CrossSection, edges):
+def render_flat(cs: wt.CrossSection, edges):
     m = Model()
     cs.paint_edges(m, edges)
     return render(m, HexCamera())
@@ -48,7 +50,8 @@ def _render_slope_half(cs: wt.CrossSection, low_edge: str, *, steps: int, high_h
 
 
 def bake_way_atlases(cs: wt.CrossSection, *, out_dir: Path, name: str,
-                     has_double_slopes: bool = False) -> None:
+                     has_double_slopes: bool = False,
+                     pond: bool = False) -> None:
     """Bake the three hex atlases for one way asset.
 
     - `<name>_hex.png` — 8×8 ribi atlas (63 cells, last slot empty),
@@ -60,9 +63,10 @@ def bake_way_atlases(cs: wt.CrossSection, *, out_dir: Path, name: str,
       ramp's low or high edge).  2×6 (row 0 = low halves, row 1 =
       high halves) for single-height only; 4×6 with rows 2-3 carrying
       the matching double-height variants when `has_double_slopes`.
+    - `<name>_hex_pond.png` when `pond` — the way through no edge,
+      for `Image[-]`, which a water way draws as a pond.
 
-    The pakset's `.dat` `ImageUp[…]` keys map onto these cells; the
-    key vocabulary is the engine's `way_image_keys::slope_slot_keys`.
+    `dat_image_lines` gives the `.dat` key of each cell.
     """
     slope_entries = [
         (label, lambda e=edge: _render_slope(cs, e, steps=1))
@@ -86,6 +90,58 @@ def bake_way_atlases(cs: wt.CrossSection, *, out_dir: Path, name: str,
     bake_atlas(out_png=out_dir / f"{name}_hex_slope_half.png",
                entries=slope_half_entries, cols_per_row=6)
     bake_atlas(out_png=out_dir / f"{name}_hex.png",
-               entries=[(ribi, lambda edges=edges: _render_flat(cs, edges))
+               entries=[(ribi, lambda edges=edges: render_flat(cs, edges))
                         for ribi, edges in HEX_ENTRIES],
                cols_per_row=8)
+    if pond:
+        bake_atlas(out_png=out_dir / f"{name}_hex_pond.png",
+                   entries=[("-", lambda: render_flat(cs, ()))])
+
+
+def dat_image_lines(name: str, *, season: int = 0,
+                    has_double_slopes: bool = False,
+                    pond: bool = False) -> list[str]:
+    """The `.dat` lines keying the cells `bake_way_atlases` writes for
+    `name`, for one season.  A narrow and a wide ramp climb the same
+    chord, so their keys share a cell; a double ramp has no wide form."""
+    k = f"[{season}]"
+    lines = [f"Image[-]{k}={name}_hex_pond.0.0"] if pond else []
+    lines += [f"Image[{label}]{k}={name}_hex.{i // 8}.{i % 8}"
+              for i, (label, _) in enumerate(HEX_ENTRIES)]
+
+    def keyed(label, cell):
+        axis, rest = (label.split("_", 1) + [""])[:2]
+        keys = [label]
+        if "double" not in label:
+            keys.append(f"{axis}_wide_{rest}" if rest else f"{axis}_wide")
+        return [f"ImageUp[{key}]{k}={cell}" for key in keys]
+
+    slopes = SLOPE_HEX_ENTRIES + (SLOPE_HEX_DOUBLE_ENTRIES
+                                  if has_double_slopes else [])
+    for i, (label, _) in enumerate(slopes):
+        lines += keyed(label, f"{name}_hex_slope.{i // 6}.{i % 6}")
+    halves = SLOPE_HEX_HALF_ENTRIES + (SLOPE_HEX_HALF_DOUBLE_ENTRIES
+                                       if has_double_slopes else [])
+    for i, (label, _, _) in enumerate(halves):
+        lines += keyed(label, f"{name}_hex_slope_half.{i // 6}.{i % 6}")
+    return lines
+
+
+IMAGE_LINE = re.compile(r"^\s*#?\s*\w*(Image|Diagonal)\w*\[", re.I)
+
+
+def replace_dat_images(dat: Path, lines: dict[str, list[str]]) -> None:
+    """In `dat`, replace the image lines of each way named in `lines`,
+    commented-out ones too, by its list, where the first of them was."""
+    def edit(old):
+        out, name, placed = [], None, set()
+        for line in old:
+            if line.lower().startswith("name="):
+                name = line.split("=", 1)[1].strip()
+            if name not in lines or not IMAGE_LINE.match(line):
+                out.append(line)
+            elif name not in placed:
+                out += lines[name]
+                placed.add(name)
+        return out
+    edit_dat(dat, edit)

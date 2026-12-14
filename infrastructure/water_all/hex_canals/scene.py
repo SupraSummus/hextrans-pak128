@@ -4,23 +4,22 @@ A canal is a road tier's painted cross-section with water for the
 carriageway: `CanalSurface` reuses `RoadSurface` (centreline field,
 bands, junction bevels) and paints rippled water between banks, stone
 for `canal_030` and earth and reeds for the older `canal_020`.  The bake
-writes the same three atlases as a road (`tools/threed/way_bake.py`) and
-the `.dat` image block of `road_030.dat`, without the double slopes a
-canal never takes.
+writes the same three atlases as a road (`tools/threed/way_bake.py`),
+without the double slopes a canal never takes,
+and a pool for a canal tile with no neighbour.
 
     python3 -m infrastructure.water_all.hex_canals.scene
 """
 from __future__ import annotations
 
-import re
 from pathlib import Path
 
 import numpy as np
 
 from infrastructure.roads.road_params import (
-    CLEAN, SIDEWALK, ROADS_DIR, RoadParams, RoadSurface)
-from tools.threed.building_kit import edit_dat
-from tools.threed.way_bake import bake_way_atlases
+    CLEAN, SIDEWALK, RoadParams, RoadSurface)
+from tools.threed.way_bake import (
+    bake_way_atlases, dat_image_lines, replace_dat_images)
 
 WATER_DIR = Path(__file__).resolve().parent.parent
 WATER = (56, 84, 124)
@@ -74,40 +73,13 @@ class CanalSurface(RoadSurface):
         pass
 
 
-def image_lines(name: str) -> list[str]:
-    """`road_030.dat`'s hex image block for `name`, without the double
-    slopes."""
-    lines = []
-    for line in (ROADS_DIR / "road_030.dat").read_text().splitlines():
-        if not re.match(r"Image(Up)?\[[a-z_]+\]\[0\]=road_030_hex", line):
-            continue
-        if "double" in line:
-            continue
-        lines.append(line.replace("road_030_hex", f"{name}_hex"))
-    return lines
-
-
-IMAGE_LINE = re.compile(
-    r"^\s*(Image|ImageUp|FrontImageUp|Diagonal|FrontDiagonal)\[", re.I)
-
-
-def rewrite_dat(path: Path, name: str) -> None:
-    """Replace the way's image lines, keeping `Image[-]`, the icon and
-    the commented-out bridge."""
-    def edit(lines):
-        idx = {i for i, line in enumerate(lines)
-               if IMAGE_LINE.match(line) and not line.startswith("Image[-]")}
-        out = [line for i, line in enumerate(lines) if i not in idx]
-        out[min(idx):min(idx)] = image_lines(name)
-        return out
-    edit_dat(path, edit)
-
-
 def bake_pakset() -> None:
     for params in (CANAL_020, CANAL_030):
         bake_way_atlases(CanalSurface(params), out_dir=WATER_DIR,
-                         name=params.name)
-        rewrite_dat(WATER_DIR / f"{params.name}.dat", params.name)
+                         name=params.name, pond=True)
+        replace_dat_images(WATER_DIR / f"{params.name}.dat",
+                           {params.name: dat_image_lines(params.name,
+                                                         pond=True)})
 
 
 if __name__ == "__main__":
