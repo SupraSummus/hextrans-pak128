@@ -371,6 +371,95 @@ class Railing:
 
 
 @dataclass(frozen=True)
+class Parapet:
+    """Posts every `post_pitch` along both deck edges, to `post_top_z`,
+    and an infill panel between them from the deck top to `top_z`,
+    kept at `panel_keep` so a lattice or balustrade reads as one.  The
+    pitch rounds to a whole number of bays per tile, like `Shell`'s.
+    Layer per quad, so the viewer-side parapet lands in the Front
+    slice."""
+    top_z: float
+    post_top_z: float
+    post_color: RGB
+    panel_color: RGB
+    post_pitch: float = 0.25
+    post_half: float = 0.025
+    panel_half: float = 0.008
+    panel_keep: float = 0.6
+
+    def build(self, add, span, deck):
+        length_half = span.length_half
+        n_bays = max(1, round(2.0 * length_half / self.post_pitch))
+        line = deck.half_w - self.post_half
+        for k in range(n_bays + 1):
+            along = -length_half + k * 2.0 * length_half / n_bays
+            lift = span.lift(along)
+            for side in (-line, +line):
+                add(along - self.post_half, along + self.post_half,
+                    side - self.post_half, side + self.post_half,
+                    DECK_TOP_Z + lift, self.post_top_z + lift,
+                    self.post_color)
+        for side in (-line, +line):
+            add(-length_half, +length_half,
+                side - self.panel_half, side + self.panel_half,
+                span.z(DECK_TOP_Z), span.z(self.top_z), self.panel_color,
+                dither_keep=self.panel_keep)
+
+
+@dataclass(frozen=True)
+class Arch:
+    """Masonry under the deck: a solid between the deck edges from the
+    deck bottom down to the intrados of an arch, `pier_half` long piers
+    at the tile centres, where the arch springs at `spring_z`, and its
+    crown, `crown_z`, at the tile edges, so the half arches of two
+    tiles make one span.  A ring band `ring` deep stands proud along
+    the intrados in `ring_color`.  On an end tile the landward half
+    stands solid on the floor, the abutment.  Back layer: it is under
+    the deck, as pak128 draws it."""
+    spring_z: float
+    crown_z: float
+    pier_half: float
+    color: RGB
+    ring_color: RGB
+    ring: float = 0.035
+    ring_proud: float = 0.008
+    steps: int = 10
+
+    def intrados(self, along: float, length_half: float) -> float:
+        """Mid-span height of the arch's underside at `along`."""
+        d = (length_half - abs(along)) / (length_half - self.pier_half)
+        if d >= 1.0:
+            return self.spring_z
+        rise = self.crown_z - self.spring_z
+        return self.spring_z + rise * math.sqrt(1.0 - d * d)
+
+    def build(self, add, span, deck):
+        length_half = span.length_half
+        curve = [self.pier_half + (length_half - self.pier_half) * i / self.steps
+                 for i in range(self.steps + 1)]
+        cuts = [-a for a in curve[::-1]] + curve
+        for a0, a1 in zip(cuts, cuts[1:]):
+            top = (deck.bottom_z + span.lift(a0), deck.bottom_z + span.lift(a1))
+            if span.kind is not None and a1 <= self.pier_half:
+                add(a0, a1, -deck.half_w, +deck.half_w, span.floor, top,
+                    self.color, force_layer="back")
+                continue
+            bottom = tuple(max(self.intrados(a, length_half) + span.lift(a),
+                               span.floor if span.kind else -math.inf)
+                           for a in (a0, a1))
+            add(a0, a1, -deck.half_w, +deck.half_w, bottom, top,
+                self.color, force_layer="back")
+            if a1 <= self.pier_half and a0 >= -self.pier_half:
+                continue
+            ring_top = tuple(min(z + self.ring, t) for z, t in zip(bottom, top))
+            for sign in (-1.0, +1.0):
+                lo, hi = sorted((sign * deck.half_w,
+                                 sign * (deck.half_w + self.ring_proud)))
+                add(a0, a1, lo, hi, bottom, ring_top, self.ring_color,
+                    force_layer="back")
+
+
+@dataclass(frozen=True)
 class Wall:
     """Solid wall along both deck edges, its outer face `half_w` off
     the axis, `thickness` thick, from `bottom_z` to `top_z` at mid-span
