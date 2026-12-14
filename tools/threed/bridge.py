@@ -327,6 +327,27 @@ class Railing:
 
 
 @dataclass(frozen=True)
+class Wall:
+    """Solid wall along both deck edges, its outer face `half_w` off
+    the axis, `thickness` thick, from `bottom_z` to `top_z` at mid-span
+    (a concrete trough's sides), its foot held above the floor.  Layer
+    per quad, so the viewer-side wall lands in the Front slice."""
+    half_w: float
+    thickness: float
+    bottom_z: float
+    top_z: float
+    color: RGB
+
+    def build(self, add, span, deck):
+        bottom = tuple(max(z, span.floor) for z in span.z(self.bottom_z))
+        for sign in (-1.0, +1.0):
+            lo, hi = sorted((sign * self.half_w,
+                             sign * (self.half_w - self.thickness)))
+            add(-span.length_half, +span.length_half, lo, hi,
+                bottom, span.z(self.top_z), self.color)
+
+
+@dataclass(frozen=True)
 class DeckTrack:
     """Rail on the deck: the joining track tier's cross-section
     (`rail_params.RailParams`), so the deck track lines up with the

@@ -10,7 +10,7 @@ from __future__ import annotations
 from pathlib import Path
 
 from tools.threed import bridge as br
-from infrastructure.rail_tracks.rail_params import RAIL_060
+from infrastructure.rail_tracks.rail_params import RAIL_060, RAIL_280
 
 RAIL_BRIDGES_DIR = Path(__file__).resolve().parent
 
@@ -32,6 +32,24 @@ RAIL_060_BRIDGE = br.BridgeParams(
     track=br.DeckTrack(RAIL_060),
     pillar=br.BoxPillar(half_side=0.085, along_aspect=0.55, bottom_z=-0.55,
                         color=(140, 130, 115)),
+)
+
+
+# rail_280 — concrete trough: a slab between two solid walls at the
+# deck edges, the ballasted track inside, a wall pier across the deck.
+# Walls and pier from `measure_bridge` (pier box) and the cell corners
+# of the NS segment (wall top 0.27, foot 0.09); the colour renders the
+# walls' shaded side and top to the pak128 pixels.
+_CONCRETE = (228, 228, 230)
+_TROUGH_WALL = 0.05
+RAIL_280_BRIDGE = br.BridgeParams(
+    name="rail_280_bridge",
+    deck=br.Deck(half_w=0.5, bottom_z=0.09, color=_CONCRETE),
+    sides=(br.Wall(half_w=0.5, thickness=_TROUGH_WALL, bottom_z=0.09,
+                   top_z=0.27, color=_CONCRETE),),
+    track=br.DeckTrack(RAIL_280, bed_half_w=0.5 - _TROUGH_WALL),
+    pillar=br.BoxPillar(half_side=0.30, along_aspect=0.26, bottom_z=-0.55,
+                        color=_CONCRETE),
 )
 
 
