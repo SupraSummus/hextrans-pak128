@@ -10,7 +10,7 @@ from __future__ import annotations
 from pathlib import Path
 
 from tools.threed import bridge as br
-from infrastructure.rail_tracks.rail_params import RAIL_060, RAIL_280
+from infrastructure.rail_tracks.rail_params import RAIL_060, RAIL_280, RAIL_320, RAIL_400
 
 RAIL_BRIDGES_DIR = Path(__file__).resolve().parent
 
@@ -50,6 +50,33 @@ RAIL_280_BRIDGE = br.BridgeParams(
     track=br.DeckTrack(RAIL_280, bed_half_w=0.5 - _TROUGH_WALL),
     pillar=br.BoxPillar(half_side=0.30, along_aspect=0.26, bottom_z=-0.55,
                         color=_CONCRETE),
+)
+
+
+# rail_320 — the trough's walls rise into a barrel section, bellied out
+# over the deck edge and leaning in at the top, pierced by tall windows.
+_BARREL_SIDE = ((0.42, 0.06), (0.49, 0.13), (0.50, 0.26), (0.48, 0.40),
+                (0.43, 0.51), (0.35, 0.58))
+RAIL_320_BRIDGE = br.BridgeParams(
+    name="rail_320_bridge",
+    deck=br.Deck(half_w=0.46, bottom_z=0.09, color=_CONCRETE),
+    sides=(br.Shell(profile=_BARREL_SIDE, thickness=_TROUGH_WALL,
+                    color=_CONCRETE, openings=((0.32, 0.86, 0.5),)),),
+    track=br.DeckTrack(RAIL_320, bed_half_w=0.5 - _TROUGH_WALL),
+    pillar=RAIL_280_BRIDGE.pillar,
+)
+
+# rail_400 — the barrel closed over the track: the sides run on into
+# ribs that meet over the axis, open between the ribs at the crown.
+_BARREL_VAULT = _BARREL_SIDE + ((0.25, 0.61), (0.13, 0.63), (0.0, 0.635))
+RAIL_400_BRIDGE = br.BridgeParams(
+    name="rail_400_bridge",
+    deck=RAIL_320_BRIDGE.deck,
+    sides=(br.Shell(profile=_BARREL_VAULT, thickness=_TROUGH_WALL,
+                    color=_CONCRETE,
+                    openings=((0.22, 0.60, 0.5), (0.68, 1.0, 0.75))),),
+    track=br.DeckTrack(RAIL_400, bed_half_w=0.5 - _TROUGH_WALL),
+    pillar=RAIL_280_BRIDGE.pillar,
 )
 
 
