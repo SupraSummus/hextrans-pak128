@@ -7,6 +7,7 @@ file paths into dotted module names.
 
 Discovery is by glob, matching the conventions in CLAUDE.md:
   - `landscape/grounds/<name>/build_pakset.py` for parametric atlases.
+  - `landscape/rivers/<asset>/scene.py`,
   - `infrastructure/<class>/<asset>/scene.py`,
     `special_buildings/<class>/<asset>/scene.py` and
     `factories/<family>/scene.py` and `cityhouses/<family>/scene.py`
@@ -25,6 +26,7 @@ from pathlib import Path
 REPO_ROOT = Path(__file__).resolve().parents[1]
 PATTERNS = [
     "landscape/grounds/*/build_pakset.py",
+    "landscape/rivers/*/scene.py",
     "infrastructure/*/*/scene.py",
     "special_buildings/*/*/scene.py",
     "factories/*/scene.py",

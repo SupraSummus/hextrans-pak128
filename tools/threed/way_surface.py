@@ -11,7 +11,8 @@ Shapes, by the set of edges the way leaves the tile through:
 - two other edges: a circular arc tangent to the radial legs at both
   midpoints, as in pak128's curve cells;
 - no edge: the centre point;
-- one edge: a leg from the midpoint to the centre, cut square there;
+- one edge: a leg from the midpoint to the centre, cut square there,
+  or ending round (`round_end`);
 - three or more: one such leg per edge, the gaps between their square
   ends filled flat and the inside corners between legs bevelled, so
   every outer kerb stays straight.
@@ -126,13 +127,16 @@ def _hull_distance(ks, r, px, py):
     return np.where(inside <= 0, inside, outside)
 
 
-def _legs_field(edges, px, py, *, band_w, bevel):
+def _legs_field(edges, px, py, *, band_w, bevel, round_end):
     legs = [_leg(e, px, py) for e in edges]
     square = np.stack([np.maximum(np.abs(g.v), g.t - g.n) for g in legs])
     nearest = np.argmin(square, axis=0)
     s = np.choose(nearest, [g.t for g in legs])
     v = np.choose(nearest, [g.v for g in legs])
     if len(legs) == 1:
+        g = legs[0]
+        if round_end:
+            return np.hypot(g.v, np.maximum(g.t - g.n, 0.0)), s, v
         return square[0], s, v
 
     # A leg reaches the centre; beyond it the hull of the legs' square
@@ -158,10 +162,12 @@ def _legs_field(edges, px, py, *, band_w, bevel):
     return d, s, v
 
 
-def centreline_field(edges, px, py, *, band_w: float, bevel: float) -> Field:
+def centreline_field(edges, px, py, *, band_w: float, bevel: float,
+                     round_end: bool = False) -> Field:
     """Field for a way leaving the tile through `edges` (names from
     `HEX_EDGES`).  `band_w` is the half-width of the band the junction
-    fill is sized for; `bevel` the size of its cut inside corners."""
+    fill is sized for; `bevel` the size of its cut inside corners;
+    `round_end` ends a dead end round instead of square."""
     px = np.asarray(px, dtype=np.float64)
     py = np.asarray(py, dtype=np.float64)
     ones = np.ones_like(px)
@@ -175,7 +181,8 @@ def centreline_field(edges, px, py, *, band_w: float, bevel: float) -> Field:
     if len(edges) == 2:
         d, s, v, length = _arc(px, py, *edges)
         return Field(d, s, v, ones * length, ones < 0)
-    d, s, v = _legs_field(edges, px, py, band_w=band_w, bevel=bevel)
+    d, s, v = _legs_field(edges, px, py, band_w=band_w, bevel=bevel,
+                          round_end=round_end)
     return Field(d, s, v, ones * STRAIGHT, ones > 0)
 
 

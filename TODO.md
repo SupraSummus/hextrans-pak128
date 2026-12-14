@@ -26,11 +26,13 @@ every rail track tier, rail_060 .. rail_400
 (`RailParams` in `infrastructure/rail_tracks/rail_params.py`),
 the single-layer roads, road_030 .. road_090, cityroad_030 and highway_110
 (`RoadParams`, through `make_tier`),
-and the canals canal_020 and canal_030 (`hex_canals/scene.py`).
-Still on square keys, and so blank on the map for nearly every connectivity:
+the canals canal_020 and canal_030 (`hex_canals/scene.py`),
+and the five rivers (`landscape/rivers/hex_rivers/scene.py`).
+Still on square keys, and so blank on the map for most connectivities
+(engine `TODO.md` says which few draw square art):
 the tram tracks, every elevated rail and road,
 the runways and taxiways, the suspended monorail, the maglev,
-the rivers, the powerlines,
+the powerlines,
 and highway_130 and highway_200.
 A cell repoint (pak `N` = hex NE etc.) leaves the third-axis combinations blank;
 a 3D bake of the family's cross-section through the shared topology
@@ -38,15 +40,20 @@ gives all 63 cells.
 highway_130 and highway_200 also need a `FrontImage` block,
 and `bespoke.bake_atlas` writes a single back atlas only,
 so a second-layer pass comes first.
-The engine draws a missing river cell with a single-edge river sprite
-until `landscape/rivers/rivers.dat` ships the hex set,
-and deletes that fallback then.
 The catenaries and third rails are way-objects,
 whose engine writer still reads square keys (`way_obj_writer.cc`);
 they migrate when it widens, with the first hex way-object bake.
-Next move: the rivers, since map generation lays them on every map;
-a river is the canal's water surface (`CanalSurface`) on natural banks,
-one tier per width.
+Next move: the powerlines (see "Powerline axis cells").
+
+**Road and rail image blocks by hand.**
+The road and rail tiers keep hand-written image blocks in their `.dat`,
+where the canals and rivers have theirs written by the bake
+(`way_bake.dat_image_lines`, `replace_dat_images`),
+and their `Image[-]` still borrows a square cell from the legacy atlas.
+Next move: `make_tier` and the rail bake call `replace_dat_images`
+with `pond=True`, so `Image[-]` becomes the field's own no-edge cell;
+the key is the `name=` value (`Road_030`), not the file stem,
+and `pond` takes a name that fits a road as well.
 
 **Powerline axis cells.**
 The engine reads two keys per hex axis,

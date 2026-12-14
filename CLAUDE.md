@@ -493,6 +493,11 @@ through a per-quad `shader` in `render.py`.
 `tools/threed/way_preview.py` lays tiers out as a small network
 next to their pak128 cells;
 `devdocs/hex-road-style.md` says what tells the tiers apart.
+The canals and rivers (`water_all/hex_canals/`, `landscape/rivers/hex_rivers/`)
+paint over the same field,
+and their bake also writes the `.dat` image block,
+through `way_bake.dat_image_lines` and `replace_dat_images`;
+a new way family does the same.
 `infrastructure/road_stops/hex_stops/scene.py` is the worked example
 for a family of 3D buildings from one parameterised scene,
 including rewriting the image block of each `.dat`.
