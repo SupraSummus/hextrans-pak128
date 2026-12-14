@@ -19,6 +19,9 @@ row, W to E:
 - `dock`: a harbour on each of the four faces a dock is built on
   (S, SE, N, NW), each on a shore slope with a pond in front;
   WAY is ignored (`-`).
+- `network`: the way alone, laid as `tools/threed/way_preview.py`'s
+  network of straights, both bend angles, junctions and dead ends;
+  BUILDING is ignored (`-`).
 - `building`: one copy per layout, W to E; WAY is ignored (`-`).
   Factories are built with the factory tool, station extensions with
   the station tool next to a bus stop on a short road S of them,
@@ -50,6 +53,8 @@ from pathlib import Path
 
 from PIL import Image
 
+from tools.threed.way_preview import NETWORK
+
 REPO = Path(__file__).resolve().parents[1]
 PAKDIR = REPO / "simutrans" / "pak128"
 CACHE = REPO / "build-ingame"
@@ -59,7 +64,8 @@ SCREEN = (1280, 800)
 STEP = 6                # tiles between groups
 # Width in tiles of a group of each kind but `building`, which is as wide
 # as its copies.
-KINDS = {"terminal": STEP, "through": STEP, "island": STEP, "dock": 2 * STEP}
+KINDS = {"terminal": STEP, "through": STEP, "island": STEP, "dock": 2 * STEP,
+         "network": STEP}
 
 WAYS = {
     "road": "way_desc_x.get_available_ways(wt_road, st_flat)[0]",
@@ -161,6 +167,17 @@ function dock(pl, c, way, desc)
 		foreach (t in pond) report("water", command_x(tool_set_climate).work(pl, t, t, "" + cl_water))
 		report("slope", command_x.set_slope(pl, k, f[1]))
 		place(pl, k, desc)
+	}
+}
+
+function network(pl, c, way, desc)
+{
+	foreach (path in NETWORK) {
+		for (local i = 0; i + 1 < path.len(); i++) {
+			local a = coord3d(c.x + path[i][0], c.y + path[i][1], c.z)
+			local b = coord3d(c.x + path[i + 1][0], c.y + path[i + 1][1], c.z)
+			report("way", command_x.build_way(pl, a, b, way, true))
+		}
 	}
 }
 
@@ -311,8 +328,8 @@ def write_scenario(groups, flat: Path, size: int) -> list[tuple[int, int]]:
             c = f"coord3d({centre[0]}, {y}, z)"
             way_expr = WAYS.get(way, f'way_desc_x("{way}")')
             calls.append(f"\tclear(pl, {c}, 5)")
-            calls.append(f'\t{kind}(pl, {c}, {way_expr}, '
-                         f'building_desc_x("{name}"))')
+            desc_expr = "null" if name == "-" else f'building_desc_x("{name}")'
+            calls.append(f'\t{kind}(pl, {c}, {way_expr}, {desc_expr})')
         centres.append(centre)
         x += width
     d = PAKDIR / "scenario" / SCENARIO
@@ -325,7 +342,15 @@ def write_scenario(groups, flat: Path, size: int) -> list[tuple[int, int]]:
     start = ["function start()", "{", "\tlocal pl = player_x(0)",
              f"\tlocal z = square_x({centres[0][0]}, {y}).get_ground_tile().z",
              *city, *calls, '\tprint("ingame_check: done")', "}"]
-    (d / "scenario.nut").write_text(SCENARIO_NUT + "\n".join(start) + "\n")
+    # the network round its middle tile
+    qs = [q for path in NETWORK for q, _ in path]
+    rs = [r for path in NETWORK for _, r in path]
+    mq, mr = (min(qs) + max(qs)) // 2, (min(rs) + max(rs)) // 2
+    network = "NETWORK <- [" + ", ".join(
+        "[" + ", ".join(f"[{q - mq}, {r - mr}]" for q, r in path) + "]"
+        for path in NETWORK) + "]"
+    (d / "scenario.nut").write_text(
+        SCENARIO_NUT + network + "\n\n" + "\n".join(start) + "\n")
     return centres
 
 

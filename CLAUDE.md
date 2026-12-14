@@ -590,7 +590,7 @@ python3 -m tools.ingame_check --place terminal road CarDepot \
     --place building - Saegewerk --any-year
 ```
 
-KIND is `terminal`, `through`, `island`, `dock` or `building`;
+KIND is `terminal`, `through`, `island`, `dock`, `network` or `building`;
 the script's docstring says what each lays out.
 `--any-year` drops the placed objects' timeline,
 so an object from outside the map's starting year can be built.
