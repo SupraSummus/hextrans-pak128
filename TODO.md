@@ -17,25 +17,54 @@ enough that someone else can pick it up cold.
 
 ## Open
 
-**Way .dat migration to hex ribi keys.** The engine's `way_writer`
-now reads a 64-slot flat-image table keyed by hex ribi names
-(`Image[se]`, `Image[se_nw]`, …; `_` separator).  Migrated today:
-every rail track tier, rail_060 .. rail_400 (each a `RailParams`
-instance in `infrastructure/rail_tracks/rail_params.py`), and the
-single-layer road family (road_030 / road_040 / road_050 / road_055 /
-road_070 / road_090 / cityroad_030 / highway_110, each a `RoadParams`
-instance), every tier a parameterised hex bake fed through
-`make_tier`.  Still legacy: trams, runways, kanals, narrowgauge,
-monorails, maglevs, all elevated / catenary variants, and the two
-front-layer highways.  These compile with unknown-key warnings and
-every connectivity except `Image[-]` resolves to `IMG_EMPTY` at
-runtime, so those ways will be invisible on the map.  Two paths to
-migrate per family: a cell-repoint (pak `N` = hex NE etc.) leaves
-third-axis combos invisible; a 3D bake of the family's cross-section
-through the shared topology produces the full 63-cell set.
-highway_130 / highway_200 additionally need a `FrontImage` block —
-`bespoke.bake_atlas` only writes a single back atlas today, so a
-second-layer pass needs adding before those tiers can migrate.
+**Way .dat migration to hex ribi keys.**
+The engine's `way_writer` reads 64 flat images keyed by hex ribi
+(`Image[se]`, `Image[se_nw]`, …) and 54 slope images
+(engine `TODO.md` → "Way .dat migration to hex ribi keys").
+Migrated, each a hex bake:
+every rail track tier, rail_060 .. rail_400
+(`RailParams` in `infrastructure/rail_tracks/rail_params.py`),
+the single-layer roads, road_030 .. road_090, cityroad_030 and highway_110
+(`RoadParams`, through `make_tier`),
+and the canals canal_020 and canal_030 (`hex_canals/scene.py`).
+Still on square keys, and so blank on the map for nearly every connectivity:
+the tram tracks, every elevated rail and road,
+the runways and taxiways, the suspended monorail, the maglev,
+the rivers, the powerlines,
+and highway_130 and highway_200.
+A cell repoint (pak `N` = hex NE etc.) leaves the third-axis combinations blank;
+a 3D bake of the family's cross-section through the shared topology
+gives all 63 cells.
+highway_130 and highway_200 also need a `FrontImage` block,
+and `bespoke.bake_atlas` writes a single back atlas only,
+so a second-layer pass comes first.
+The engine draws a missing river cell with a single-edge river sprite
+until `landscape/rivers/rivers.dat` ships the hex set,
+and deletes that fallback then.
+The catenaries and third rails are way-objects,
+whose engine writer still reads square keys (`way_obj_writer.cc`);
+they migrate when it widens, with the first hex way-object bake.
+Next move: the rivers, since map generation lays them on every map;
+a river is the canal's water surface (`CanalSurface`) on natural banks,
+one tier per width.
+
+**Powerline axis cells.**
+The engine reads two keys per hex axis,
+`crossing[<axis>]` over a way and `nomast[<axis>]` for a span without a mast,
+in place of `diagonal[NE]` and `diagonal[SE]`,
+the crossings of the pak N-S and E-W lines,
+and `diagonal[NW]` and `diagonal[SW]`, their spans without a mast.
+The pak N-S line is hex `sw_ne` and the pak E-W line is hex `se_nw`;
+hex `s_n` has no square art.
+Next move: repoint the four diagonal cells of
+`infrastructure/powerlines/way-power_lines-128.dat` to those keys,
+together with its flat images.
+
+**Cliff back-wall notch at indices 9 and 10.**
+`landscape/grounds/back_wall/render.py` bakes the middle-slope indices 9 and 10
+as single-step half-cliffs, one corner at 0 and one at 1,
+in place of pak128's double-height notch.
+Next move: model the notch in `render.py` and rebake those two indices.
 
 **Setts change direction at junctions and bends.**
 road_040's sett rows follow each leg's own `s`/`v`
