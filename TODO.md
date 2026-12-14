@@ -337,11 +337,17 @@ composite time; hex may want the same contract), or extend the hex
 output buffer vertically (give the cell a bottom-pad analogous to
 HexGeom's existing top_pad for slope room).  Tracks don't hit this
 because they sit at z ≥ 0.
+The arch viaducts spring at -0.20 for the same reason,
+and pak128's double-height `Image2` with its taller arches is not baked,
+so the engine draws the single-height segment on high bridges.
+With room below the deck, deepen `Arch.spring_z`
+and bake `BackImage2` / `FrontImage2` from a second `Arch`.
 
 **Rail bridge tiers still legacy.**
-rail_060 and the concrete tiers rail_280, rail_320 and rail_400
+rail_060, the arch viaducts rail_120 to rail_180
+and the concrete troughs rail_280, rail_320 and rail_400
 are migrated (`infrastructure/rail_bridges/rail_bridge_params.py`).
-The other 11 `rail_*_bridge.dat` still key their cells
+The other 7 `rail_*_bridge.dat` still key their cells
 `[NS]/[EW]` and `[N|S|E|W]` with a season suffix,
 so `bridge_writer` reads none of them and the bridges are invisible.
 By structure (contact sheet of the NS segment, ramp, start and pillar
@@ -352,21 +358,15 @@ steel through girder, lattice sides above the deck (rail_080b);
 steel through truss, X-braced panels
 (rail_100 with inclined end posts, rail_120b parallel chords
 with top bracing);
-masonry or concrete arch viaduct with a ballasted deck and parapet
-posts with railing panels
-(rail_120 stone, rail_140 brick, rail_160 concrete, rail_180 slim
-concrete);
 steel deck with lattice parapet girders on a ballasted deck (rail_200);
 large lattice through truss (rail_240).
-Pillars: wall piers across the deck (080, 080b, 100, 120b and the
-masonry and concrete tiers), lattice leg pairs (060b, 200, 240).
+Pillars: wall piers across the deck (080, 080b, 100, 120b),
+lattice leg pairs (060b, 200, 240).
 Next move, per group:
 add the parts to `tools/threed/bridge.py` —
 `Girder` (chords plus Warren web over a z range, below or above the
 deck), `Truss` (chords, verticals, X diagonals, optional inclined end
-posts), `Arch` (spandrel strips along the length whose bottoms follow
-the arch curve, ring band, solid abutment on the end tiles),
-`Parapet` (posts with infill panels), `TwinPillar`
+posts), `TwinPillar`
 and an `Abutment` block at the landward end of starts —
 the diagonals through the beam helper
 (TODO "Diagonal members in the bridge generator").

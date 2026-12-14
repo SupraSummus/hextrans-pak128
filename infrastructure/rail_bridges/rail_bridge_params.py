@@ -10,7 +10,10 @@ from __future__ import annotations
 from pathlib import Path
 
 from tools.threed import bridge as br
-from infrastructure.rail_tracks.rail_params import RAIL_060, RAIL_280, RAIL_320, RAIL_400
+from infrastructure.rail_tracks.rail_params import (
+    RAIL_060, RAIL_120, RAIL_140, RAIL_160, RAIL_180, RAIL_280, RAIL_320,
+    RAIL_400,
+)
 
 RAIL_BRIDGES_DIR = Path(__file__).resolve().parent
 
@@ -78,6 +81,55 @@ RAIL_400_BRIDGE = br.BridgeParams(
     track=br.DeckTrack(RAIL_400, bed_half_w=0.5 - _TROUGH_WALL),
     pillar=RAIL_280_BRIDGE.pillar,
 )
+
+
+# rail_120 .. rail_180 — arch viaducts: a ballasted deck on masonry or
+# concrete arches, a parapet along the deck edges.  The hex piers stand
+# at the tile centres and the crowns at the tile edges, so two tiles'
+# half arches make one span; the springing is as deep as the hex cell
+# shows (TODO.md, "Bridge deep supports clip at the image bottom").
+# Parapet heights from the FrontImage cells (panel 0.23, posts 0.25),
+# piers from `measure_bridge`, colours its south-face model colours.
+_ARCH_DECK_BOTTOM = 0.09
+_BLUE_STEEL = (48, 100, 137)
+
+
+def _viaduct(name, rail, *, stone, ring, pier_half, parapet):
+    # The deck is ballasted edge to edge; the track's bed thins out
+    # over a deck in its shoulder colour.
+    deck = br.Deck(half_w=0.5, bottom_z=_ARCH_DECK_BOTTOM,
+                   color=rail.ballast_bands[1].color)
+    return br.BridgeParams(
+        name=name,
+        deck=deck,
+        support=br.Arch(spring_z=-0.20, crown_z=0.05, pier_half=pier_half,
+                        color=stone, ring_color=ring),
+        sides=(parapet,),
+        track=br.DeckTrack(rail, bed_half_w=0.44),
+        pillar=br.BoxPillar(half_side=0.44, along_aspect=pier_half / 0.44,
+                            bottom_z=-0.55, color=stone),
+    )
+
+
+def _stone_parapet(post):
+    return br.Parapet(top_z=0.23, post_top_z=0.25, post_color=post,
+                      panel_color=_BLUE_STEEL)
+
+
+RAIL_120_BRIDGE = _viaduct(
+    "rail_120_bridge", RAIL_120, stone=(159, 147, 135), ring=(195, 193, 187),
+    pier_half=0.125, parapet=_stone_parapet((195, 193, 187)))
+RAIL_140_BRIDGE = _viaduct(
+    "rail_140_bridge", RAIL_140, stone=(179, 159, 139), ring=(201, 195, 185),
+    pier_half=0.125, parapet=_stone_parapet((201, 195, 185)))
+RAIL_160_BRIDGE = _viaduct(
+    "rail_160_bridge", RAIL_160, stone=(181, 181, 180), ring=(200, 200, 199),
+    pier_half=0.125, parapet=_stone_parapet((200, 200, 199)))
+# rail_180 — slim concrete: thin piers, a steel railing.
+RAIL_180_BRIDGE = _viaduct(
+    "rail_180_bridge", RAIL_180, stone=(211, 211, 200), ring=(211, 211, 200),
+    pier_half=0.063,
+    parapet=br.Railing(n_posts=8, top_z=0.23, color=(101, 151, 193)))
 
 
 def make_tier(params: br.BridgeParams):
