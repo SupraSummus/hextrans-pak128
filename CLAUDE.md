@@ -657,6 +657,33 @@ context into `TODO.md` / `CLAUDE.md`.
 - Session checkouts are typically shallow. If you need older
   history, `git fetch --unshallow` first.
 
+## Syncing with upstream pak128
+
+This fork shares its history with `simutrans/pak128` (branch `master`),
+so upstream releases merge in normally.
+Merge one when upstream releases,
+and when the engine takes an upstream change
+whose pakset half lives here:
+renamed text files, a new dialog in `menuconf.tab`, a new `.dat` key.
+
+```sh
+git fetch --depth=1000 origin main   # a shallow clone has no merge base
+git fetch https://github.com/simutrans/pak128 master
+git merge FETCH_HEAD
+```
+
+Conflicts land in the `.dat` files the hex port rewrote,
+and are resolved by keeping the hex side.
+First check that upstream changed only keys with no hex meaning,
+such as the square-grid `Diagonal[]` and `FrontDiagonal[]` of ways;
+a change that is not geometric, like a date, cost or speed,
+is carried into the hex file by hand.
+In a `.dat` not yet ported such keys merge cleanly
+and go when the file is ported.
+A hex `.dat` that repoints legacy cells finds them by position,
+so an upstream PNG change under one has to be checked as well:
+`git diff --stat <merge-base> FETCH_HEAD -- '*.png'` lists them.
+
 ## Open questions / TBD
 
 - **Optimization loop.** Manual edit + diff for now. Camera-parameter
