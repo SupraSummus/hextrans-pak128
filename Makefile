@@ -9,7 +9,7 @@
 
 MAKEOBJ ?= ./makeobj
 
-PAKID ?= pak128 2.10.1 for 124.4
+PAKID ?= pak128 2.10.3 for 125.0 up
 
 DESTDIR  ?= simutrans
 PAKDIR   ?= $(DESTDIR)/pak128
