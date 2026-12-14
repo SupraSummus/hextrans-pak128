@@ -67,6 +67,24 @@ Next move: repoint the four diagonal cells of
 `infrastructure/powerlines/way-power_lines-128.dat` to those keys,
 together with its flat images.
 
+**Signs, signals and traffic lights on the third axis.**
+The engine draws a sign or signal facing NE or SW
+from `image_ne_sw[n]` and `frontimage_ne_sw[n]`
+(engine `roadsign_desc_t::direction_slot`),
+and a traffic light from `lightimage[<arms>][<state>]`:
+an image for each set of arms on one half of the junction,
+SE, S and SW before the vehicles, NW, N and NE behind them,
+in each of the six states, N-S, NW-SE and NE-SW green, then yellow
+(engine `roadsign_desc_t::get_light_image_id`).
+Without them NE and SW are drawn as N and S,
+and a light shows its NE-SW phases as N-S.
+No `.dat` under `infrastructure/road_signs/` or `rail_signals/` has them yet.
+Next move: a traffic light scene with a post per arm
+at the arm's right-hand corner,
+baking the 14 sets of arms in 6 states
+into `p128_sign_road_trafficlights.dat`,
+with the square sheet moved to `src/`.
+
 **Cliff back-wall notch at indices 9 and 10.**
 `landscape/grounds/back_wall/render.py` bakes the middle-slope indices 9 and 10
 as single-step half-cliffs, one corner at 0 and one at 1,
