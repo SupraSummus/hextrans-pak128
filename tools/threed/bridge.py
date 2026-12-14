@@ -62,7 +62,7 @@ from tools.threed.hex_synth import (
     NS as HEX_NS,
     NW_SE as HEX_NW_SE,
 )
-from tools.threed.render import HexCamera, Model, SquareCamera, dot, render
+from tools.threed.render import HexCamera, Model, SquareCamera, dot, render, unit
 
 RGB = tuple[int, int, int]
 
@@ -201,7 +201,30 @@ class Emit:
               color, force_layer: str | None = None) -> None:
         """The convex quadrilateral `section`, four `(side, z)` points,
         extruded from `along_lo` to `along_hi`, raised by the pair
-        `lift` at the two ends.  Each face is wound to face away from
+        `lift` at the two ends."""
+        self._solid([(x, along_lo, z + lift[0]) for x, z in section],
+                    [(x, along_hi, z + lift[1]) for x, z in section],
+                    color, force_layer)
+
+    def beam(self, p0, p1, half: float, color,
+             force_layer: str | None = None) -> None:
+        """A square bar `2 * half` thick between the NS-frame points
+        `p0` and `p1`, `(side, along, z)`, its faces turned to the
+        vertical plane through it: a truss member, a chord, a strut."""
+        p0, p1 = np.asarray(p0, dtype=float), np.asarray(p1, dtype=float)
+        d = p1 - p0
+        u = np.cross(d, (0.0, 0.0, 1.0))
+        if math.hypot(*u) < 1e-9:
+            u = np.array([1.0, 0.0, 0.0])
+        u = half * unit(u)
+        v = half * unit(np.cross(unit(d), u))
+        ring = [u + v, u - v, -u - v, -u + v]
+        self._solid([tuple(p0 + r) for r in ring],
+                    [tuple(p1 + r) for r in ring], color, force_layer)
+
+    def _solid(self, lo, hi, color, force_layer) -> None:
+        """The prism between two quadrilaterals of NS-frame points, `hi`
+        the translate of `lo`.  Each face is wound to face away from
         the prism's centre, which is what its shading reads; layer as
         `_add_oriented_box`."""
         a = math.radians(self.orient.rot_deg)
@@ -210,8 +233,8 @@ class Emit:
         def rot(x, y, z):
             return (ca * x - sa * y, sa * x + ca * y, z)
 
-        lo = [rot(x, along_lo, z + lift[0]) for x, z in section]
-        hi = [rot(x, along_hi, z + lift[1]) for x, z in section]
+        lo = [rot(*p) for p in lo]
+        hi = [rot(*p) for p in hi]
         faces = [lo, hi[::-1]] + [
             [lo[i], lo[(i + 1) % 4], hi[(i + 1) % 4], hi[i]]
             for i in range(4)]
@@ -547,6 +570,159 @@ class Shell:
                               (span.lift(a0), span.lift(a1)), self.color)
 
 
+def _lattice(add, chord_a, chord_b, web: str, verticals: bool,
+             half: float, color, force_layer: str | None) -> None:
+    """A planar lattice between two chords given as their node lists,
+    one node per panel end: both chords, a post at each pair of nodes
+    (only the end posts unless `verticals`), and the panel diagonals,
+    a zigzag (`"warren"`) or a cross (`"x"`)."""
+    n = len(chord_a) - 1
+    for chord in (chord_a, chord_b):
+        for p0, p1 in zip(chord, chord[1:]):
+            add.beam(p0, p1, half, color, force_layer)
+    for k in range(n + 1):
+        if verticals or k in (0, n):
+            add.beam(chord_a[k], chord_b[k], half, color, force_layer)
+    for k in range(n):
+        if web == "x" or k % 2 == 0:
+            add.beam(chord_a[k], chord_b[k + 1], half, color, force_layer)
+        if web == "x" or k % 2 == 1:
+            add.beam(chord_b[k], chord_a[k + 1], half, color, force_layer)
+
+
+@dataclass(frozen=True)
+class Truss:
+    """Two planar trusses `half_w` off the axis, chords at `bottom_z`
+    and `top_z`, a panel every `pitch` (rounded per tile) with the
+    `web` of `_lattice`.  `end_inset` stops the top chord short of both
+    tile ends, so the end posts lean in: one truss per tile.
+    `top_bracing` crosses the two top chords together.  Under the deck
+    (a deck girder) set `force_layer` "back"; above it the viewer-side
+    truss lands in the Front slice.  With `on_ramp` false a ramp tile,
+    still on the land, has none."""
+    half_w: float
+    bottom_z: float
+    top_z: float
+    color: RGB
+    pitch: float = 0.25
+    web: str = "warren"
+    verticals: bool = True
+    end_inset: float = 0.0
+    top_bracing: bool = False
+    member: float = 0.012
+    force_layer: str | None = None
+    on_ramp: bool = True
+
+    def build(self, add, span, deck):
+        if span.kind == "ramp" and not self.on_ramp:
+            return
+        length_half = span.length_half
+        n = max(1, round(2.0 * length_half / self.pitch))
+        floor = span.floor if span.kind else -math.inf
+
+        def node(side, along, z):
+            return (side, along, max(z + span.lift(along), floor))
+
+        def chord(side, z, inset):
+            return [node(side, -length_half + inset
+                         + k * 2.0 * (length_half - inset) / n, z)
+                    for k in range(n + 1)]
+
+        tops = []
+        for sign in (-1.0, +1.0):
+            side = sign * self.half_w
+            top = chord(side, self.top_z, self.end_inset)
+            _lattice(add, chord(side, self.bottom_z, 0.0), top, self.web,
+                     self.verticals, self.member, self.color,
+                     self.force_layer)
+            tops.append(top)
+        if self.top_bracing:
+            _lattice(add, tops[0], tops[1], "x", True, self.member,
+                     self.color, self.force_layer)
+
+
+@dataclass(frozen=True)
+class LatticeFrame:
+    """Built-up lattice members `depth` deep in the planes `half_w` off
+    the axis, each `paths` entry a polyline of `(t, z)` nodes, `t` the
+    fraction of the tile's half length (so a frame spans the tile in
+    either projection); each segment a lattice strip of `_lattice`
+    hanging `depth` below it, a post every `pitch`.  The nodes in
+    `cross` are tied across the deck by a lattice beam.  Layer per
+    quad; with `on_ramp` false a ramp tile has none."""
+    half_w: float
+    paths: tuple[tuple[tuple[float, float], ...], ...]
+    depth: float
+    color: RGB
+    cross: tuple[tuple[float, float], ...] = ()
+    pitch: float = 0.1
+    member: float = 0.01
+    on_ramp: bool = False
+
+    def _member(self, add, span, p0, p1) -> None:
+        """One lattice strip from `p0` to `p1`, NS-frame `(side, along,
+        z)` points at mid-span height, hanging `depth` below the line."""
+        p0, p1 = np.asarray(p0, dtype=float), np.asarray(p1, dtype=float)
+        d = p1 - p0
+        n = max(1, round(math.hypot(*d) / self.pitch))
+        # Down in the plane of the member and the vertical: a vertical
+        # member has none, and hangs towards the axis instead.
+        down = np.cross(np.cross(d, (0.0, 0.0, -1.0)), d)
+        if math.hypot(*down) < 1e-9:
+            down = np.array([-math.copysign(1.0, p0[0]), 0.0, 0.0])
+        down = self.depth * unit(down)
+
+        def chord(o):
+            pts = [p0 + o + d * k / n for k in range(n + 1)]
+            return [(x, a, z + span.lift(a)) for x, a, z in pts]
+
+        _lattice(add, chord(np.zeros(3)), chord(down), "warren", True,
+                 self.member, self.color, None)
+
+    def build(self, add, span, deck):
+        if span.kind == "ramp" and not self.on_ramp:
+            return
+        length_half = span.length_half
+        for sign in (-1.0, +1.0):
+            side = sign * self.half_w
+            for path in self.paths:
+                for (t0, z0), (t1, z1) in zip(path, path[1:]):
+                    self._member(add, span, (side, t0 * length_half, z0),
+                                 (side, t1 * length_half, z1))
+        for t, z in self.cross:
+            along = t * length_half
+            self._member(add, span, (-self.half_w, along, z),
+                         (+self.half_w, along, z))
+
+
+@dataclass(frozen=True)
+class TwinPillar:
+    """A lattice leg under each deck edge, `half_w` off the axis: four
+    corner posts `leg_half` either side of its centre, from `bottom_z`
+    to the deck bottom, each face crossed every `pitch` up.  Back
+    layer."""
+    half_w: float
+    leg_half: float
+    bottom_z: float
+    color: RGB
+    pitch: float = 0.12
+    member: float = 0.009
+
+    def build(self, add, deck):
+        top = deck.bottom_z
+        n = max(1, round((top - self.bottom_z) / self.pitch))
+        h = self.leg_half
+        for sign in (-1.0, +1.0):
+            cx = sign * self.half_w
+            corners = [(cx - h, -h), (cx + h, -h), (cx + h, +h), (cx - h, +h)]
+            for (x0, a0), (x1, a1) in zip(corners, corners[1:] + corners[:1]):
+                zs = [self.bottom_z + k * (top - self.bottom_z) / n
+                      for k in range(n + 1)]
+                _lattice(add, [(x0, a0, z) for z in zs],
+                         [(x1, a1, z) for z in zs], "x", True, self.member,
+                         self.color, "back")
+
+
 @dataclass(frozen=True)
 class DeckTrack:
     """Rail on the deck: the joining track tier's cross-section
@@ -616,7 +792,7 @@ class BridgeParams:
     deck: Deck
     sides: tuple
     track: Part
-    pillar: BoxPillar
+    pillar: "BoxPillar | TwinPillar"
     support: Part | None = None
 
     def parts(self) -> tuple:
