@@ -322,11 +322,11 @@ add them as a colour variant of the same parts
 (`<name>_hex_winter.png` plus the `[1]` season keys)
 once the summer set reads right.
 
-**rail_280's trough lacks its haunches and abutment.**
+**The concrete troughs lack their haunches and abutment.**
 pak128 deepens the trough walls into a curved haunch over each pier
 and runs the start's outer wall down to the ground as a wedge;
-`RAIL_280_BRIDGE` has straight walls on a level foot.
-Next move: a haunch on `Wall`, its foot dropping towards the pier
+rail_280 to rail_400 have walls on a level foot.
+Next move: a haunch on `Wall` and `Shell`, the foot dropping towards the pier
 at the tile centre where the hex bake stands it,
 and the `Abutment` of "Rail bridge tiers still legacy" on starts.
 
@@ -357,9 +357,9 @@ HexGeom's existing top_pad for slope room).  Tracks don't hit this
 because they sit at z ≥ 0.
 
 **Rail bridge tiers still legacy.**
-rail_060 and rail_280 are migrated
-(`infrastructure/rail_bridges/rail_bridge_params.py`).
-The other 13 `rail_*_bridge.dat` still key their cells
+rail_060 and the concrete tiers rail_280, rail_320 and rail_400
+are migrated (`infrastructure/rail_bridges/rail_bridge_params.py`).
+The other 11 `rail_*_bridge.dat` still key their cells
 `[NS]/[EW]` and `[N|S|E|W]` with a season suffix,
 so `bridge_writer` reads none of them and the bridges are invisible.
 By structure (contact sheet of the NS segment, ramp, start and pillar
@@ -375,10 +375,7 @@ posts with railing panels
 (rail_120 stone, rail_140 brick, rail_160 concrete, rail_180 slim
 concrete);
 steel deck with lattice parapet girders on a ballasted deck (rail_200);
-large lattice through truss (rail_240);
-rail_280's concrete trough
-with its walls pierced by arched windows (rail_320)
-and closed over by a vault (rail_400).
+large lattice through truss (rail_240).
 Pillars: wall piers across the deck (080, 080b, 100, 120b and the
 masonry and concrete tiers), lattice leg pairs (060b, 200, 240).
 Next move, per group:
@@ -387,7 +384,7 @@ add the parts to `tools/threed/bridge.py` —
 deck), `Truss` (chords, verticals, X diagonals, optional inclined end
 posts), `Arch` (spandrel strips along the length whose bottoms follow
 the arch curve, ring band, solid abutment on the end tiles),
-`Parapet` (posts with infill panels), openings in a `Wall`, `TwinPillar`
+`Parapet` (posts with infill panels), `TwinPillar`
 and an `Abutment` block at the landward end of starts —
 the diagonals through the beam helper
 (TODO "Diagonal members in the bridge generator").

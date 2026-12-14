@@ -45,7 +45,6 @@ way_topology").
 """
 from __future__ import annotations
 
-import functools
 import math
 import re
 from dataclasses import dataclass
@@ -63,7 +62,7 @@ from tools.threed.hex_synth import (
     NS as HEX_NS,
     NW_SE as HEX_NW_SE,
 )
-from tools.threed.render import HexCamera, Model, SquareCamera, render
+from tools.threed.render import HexCamera, Model, SquareCamera, dot, render
 
 RGB = tuple[int, int, int]
 
@@ -187,7 +186,52 @@ def _add_oriented_box(model: Model, orient: Orient,
         model.add_quad(q, color, layer=layer, dither_keep=dither_keep)
 
 
-AddBox = Callable[..., None]
+class Emit:
+    """The `add` a part builds through, in the NS frame rotated by
+    `orient`: a call adds a box (`_add_oriented_box`), `prism` a prism."""
+
+    def __init__(self, model: Model, orient: Orient):
+        self.model = model
+        self.orient = orient
+
+    def __call__(self, *args, **kwargs) -> None:
+        _add_oriented_box(self.model, self.orient, *args, **kwargs)
+
+    def prism(self, along_lo: float, along_hi: float, section, lift,
+              color, force_layer: str | None = None) -> None:
+        """The convex quadrilateral `section`, four `(side, z)` points,
+        extruded from `along_lo` to `along_hi`, raised by the pair
+        `lift` at the two ends.  Each face is wound to face away from
+        the prism's centre, which is what its shading reads; layer as
+        `_add_oriented_box`."""
+        a = math.radians(self.orient.rot_deg)
+        ca, sa = math.cos(a), math.sin(a)
+
+        def rot(x, y, z):
+            return (ca * x - sa * y, sa * x + ca * y, z)
+
+        lo = [rot(x, along_lo, z + lift[0]) for x, z in section]
+        hi = [rot(x, along_hi, z + lift[1]) for x, z in section]
+        faces = [lo, hi[::-1]] + [
+            [lo[i], lo[(i + 1) % 4], hi[(i + 1) % 4], hi[i]]
+            for i in range(4)]
+        centre = np.mean(lo + hi, axis=0)
+        nx, ny = self.orient.front_normal
+        for q in faces:
+            v = np.asarray(q)
+            normal = np.cross(v[1] - v[0], v[3] - v[0])
+            if dot(normal, v.mean(axis=0) - centre) < 0.0:
+                q = q[::-1]
+            if force_layer is not None:
+                layer = force_layer
+            else:
+                cx = sum(p[0] for p in q) / 4.0
+                cy = sum(p[1] for p in q) / 4.0
+                layer = "front" if nx * cx + ny * cy > 0.0 else "back"
+            self.model.add_quad(q, color, layer=layer)
+
+
+AddBox = Emit
 
 
 # --- Span ---------------------------------------------------------------------
@@ -348,6 +392,73 @@ class Wall:
 
 
 @dataclass(frozen=True)
+class Shell:
+    """A wall of constant `thickness` whose cross-section follows
+    `profile`, the `(side, z)` polyline of its outer face on the +x side
+    from the foot up, mirrored onto -x; a profile that ends on the axis
+    closes over the deck into a vault.  `openings` cut windows through
+    it, each `(t0, t1, share)`: between arc-length fractions `t0` and
+    `t1` of the profile, `share` of every bay along the length is open.
+    Bays repeat every `bay_pitch` world units, rounded to a whole number
+    per tile so the pattern runs on into the next tile.  Layer per
+    quad, so the viewer-side half lands in the Front slice."""
+    profile: tuple[tuple[float, float], ...]
+    thickness: float
+    color: RGB
+    openings: tuple[tuple[float, float, float], ...] = ()
+    bay_pitch: float = 0.25
+
+    def _section(self):
+        """`(quad, share)` per piece of the cross-section, `share` the
+        open part of a bay (0 for solid)."""
+        pts = np.asarray(self.profile, dtype=float)
+        seg = np.diff(pts, axis=0)
+        seg_len = np.hypot(seg[:, 0], seg[:, 1])
+        seg_n = np.stack([seg[:, 1], -seg[:, 0]], axis=1) / seg_len[:, None]
+        # Vertex normals: the mean of the segments meeting there.
+        vn = np.vstack([seg_n[:1], seg_n[:-1] + seg_n[1:], seg_n[-1:]])
+        vn /= np.hypot(vn[:, 0], vn[:, 1])[:, None]
+        arc = np.concatenate([[0.0], np.cumsum(seg_len)]) / seg_len.sum()
+        cuts = sorted({t for o in self.openings for t in o[:2]}
+                      | set(arc.tolist()))
+
+        def at(t):
+            return (np.array([np.interp(t, arc, pts[:, k]) for k in (0, 1)]),
+                    np.array([np.interp(t, arc, vn[:, k]) for k in (0, 1)]))
+
+        out = []
+        for t0, t1 in zip(cuts, cuts[1:]):
+            (p0, n0), (p1, n1) = at(t0), at(t1)
+            inner0, inner1 = p0 - self.thickness * n0, p1 - self.thickness * n1
+            mid = 0.5 * (t0 + t1)
+            share = next((o[2] for o in self.openings if o[0] < mid < o[1]),
+                         0.0)
+            out.append(([tuple(p0), tuple(p1), tuple(inner1), tuple(inner0)],
+                        share))
+        return out
+
+    def build(self, add, span, deck):
+        length_half = span.length_half
+        n_bays = max(1, round(2.0 * length_half / self.bay_pitch))
+        bay = 2.0 * length_half / n_bays
+        mids = [-length_half + (k + 0.5) * bay for k in range(n_bays)]
+        for quad, share in self._section():
+            if share > 0.0:
+                h = 0.5 * share * bay
+                edges = ([-length_half]
+                         + [e for m in mids for e in (m - h, m + h)]
+                         + [length_half])
+                runs = list(zip(edges[::2], edges[1::2]))
+            else:
+                runs = [(-length_half, +length_half)]
+            for sign in (+1.0, -1.0):
+                section = [(sign * x, z) for x, z in quad]
+                for a0, a1 in runs:
+                    add.prism(a0, a1, section,
+                              (span.lift(a0), span.lift(a1)), self.color)
+
+
+@dataclass(frozen=True)
 class DeckTrack:
     """Rail on the deck: the joining track tier's cross-section
     (`rail_params.RailParams`), so the deck track lines up with the
@@ -427,7 +538,7 @@ class BridgeParams:
 
 def build_span(model: Model, params: BridgeParams, orient: Orient,
                span: Span) -> None:
-    add = functools.partial(_add_oriented_box, model, orient)
+    add = Emit(model, orient)
     for part in params.parts():
         part.build(add, span, params.deck)
 
@@ -444,8 +555,7 @@ def build_end(model: Model, params: BridgeParams, orient: Orient, kind: str,
 
 
 def build_pillar(model: Model, params: BridgeParams, orient: Orient) -> None:
-    params.pillar.build(functools.partial(_add_oriented_box, model, orient),
-                        params.deck)
+    params.pillar.build(Emit(model, orient), params.deck)
 
 
 # --- Cameras and render -------------------------------------------------------
