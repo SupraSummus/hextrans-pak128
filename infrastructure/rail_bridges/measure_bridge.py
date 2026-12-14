@@ -57,7 +57,7 @@ import numpy as np
 from PIL import Image
 
 from tools.threed import crop_ref
-from tools.threed.bridge import DECK_TOP_Z
+from tools.threed.bridge import AMBIENT, DECK_TOP_Z
 from tools.threed.render import ELEV, PIXELS_PER_UNIT, SUN_DIR, SquareCamera
 
 HERE = Path(__file__).resolve().parent
@@ -91,7 +91,7 @@ LEGACY_CELLS = {
 
 # --- Shading -----------------------------------------------------------------
 
-_AMB = SquareCamera().ambient
+_AMB = AMBIENT
 
 
 def _shade(normal) -> float:

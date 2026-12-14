@@ -306,19 +306,11 @@ once the summer set reads right.
 
 **Bridge end-entry calibration.**
 Ramps, starts and start2 bake on all 6 hex edges
-(`EndProfile` in `tools/threed/bridge.py`),
+(`end_span` in `tools/threed/bridge.py`),
 with rail_060's first-pass ramp grade, landward cut and support depths
-as family constants (`RAMP_FOOT_Z`, `START_SUPPORT_Z`,
+as family constants (`RAMP_FOOT_TOP_Z`, `START_SUPPORT_Z`,
 `START2_SUPPORT_Z`).
 Tune them against the square reference diffs of `rail_060_bridge/build.py`.
-The ramp profile interpolates the deck *bottom* from `RAMP_FOOT_Z`,
-so a tier with a thicker deck than rail_060's 0.03
-(the masonry and concrete tiers)
-would start its ramp correspondingly higher;
-interpolate the deck top instead
-when the first such tier lands
-(it moves rail_060's ramp cells by float rounding at most, so re-bake
-and check).
 
 **Bridge deep supports clip at the image bottom.**
 rail_060's `BoxPillar.bottom_z = -0.55` projects to screen-y ≈ 156 under the hex

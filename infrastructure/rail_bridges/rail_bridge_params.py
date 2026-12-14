@@ -29,7 +29,7 @@ RAIL_060_BRIDGE = br.BridgeParams(
                  bottom_z=0.10, color=_TIMBER_MID),
     support=br.Trestle(n_panels=8, post_half=0.018, color=_TIMBER_DARK),
     sides=(br.Railing(n_posts=10, top_z=0.24, color=_TIMBER_LIGHT),),
-    track=br.OpenTieTrack(RAIL_060),
+    track=br.DeckTrack(RAIL_060),
     pillar=br.BoxPillar(half_side=0.085, along_aspect=0.55, bottom_z=-0.55,
                         color=(140, 130, 115)),
 )

@@ -17,7 +17,7 @@ it is part of the output):
              (`Trestle` timber bents, ...); optional.
     sides    what stands along both deck edges (`Railing`, ...).
     track    the way surface on the deck top, supplied by the way
-             family (`OpenTieTrack` from a rail tier's `RailParams`; a
+             family (`DeckTrack` from a rail tier's `RailParams`; a
              road deck would supply its carriageway the same way).
     pillar   the separate pillar cell the engine stacks under long
              spans every `pillar_distance` tiles (`BoxPillar`, ...).
@@ -26,13 +26,13 @@ Every part builds in a canonical NS frame — length along world y over
 `[-length_half, +length_half]`, width along x — and emits boxes through
 an `add` callback that rotates them onto the target axis or edge
 (`Orient`) and tags each quad Back or Front.  A part implements
-`segment(add, length_half, deck)` for the mid-span tile and
-`end(add, length_half, profile, deck)` for ramps and starts, whose deck
-height varies along the tile (`EndProfile`).
+`build(add, span, deck)` for the mid-span tile and the ramps and
+starts alike: the `Span` says how high the deck stands at the two
+ends of the tile and where the supports stand.
 
 Shared heights.  Every bridge deck top sits at `DECK_TOP_Z` so a slow
 bridge upgraded to a fast one doesn't tilt (CLAUDE.md, "Heights shared
-across variants"); per-tier geometry hangs off it.  The end profiles
+across variants"); per-tier geometry hangs off it.  The end spans
 (ramp foot, start / start2 support depth) are family constants too.
 The z=0 anchors of the two cameras were calibrated on rail_060
 against pak128 (`_SQ_CAMERA`, `_HEX_CAMERA`).
@@ -47,6 +47,7 @@ from __future__ import annotations
 
 import functools
 import math
+import re
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Callable, Protocol
@@ -55,6 +56,7 @@ import numpy as np
 from PIL import Image
 
 from tools.threed.bespoke import bake_atlas
+from tools.threed.building_kit import AMBIENT, edit_dat
 from tools.threed.hex_synth import (
     HEX_DEPTH_CLIP_NORMAL,
     NE_SW as HEX_NE_SW,
@@ -78,16 +80,14 @@ def length_half(projection: str) -> float:
     return BRIDGE_LEN_HALF_HEX if projection == "hex" else BRIDGE_LEN_HALF_SQUARE
 
 
-# End profiles (first-pass values from rail_060, TODO.md "end-entry
-# calibration"): a ramp's deck bottom climbs from `RAMP_FOOT_Z` at the
-# landward end to the tier's deck bottom at the bridge end; a start's
-# supports reach down to `START_SUPPORT_Z`, start2's (the double-height
-# start) to `START2_SUPPORT_Z`.
-RAMP_FOOT_Z = 0.015
+# End spans (first-pass values from rail_060, TODO.md "end-entry
+# calibration"): a ramp's deck top climbs from `RAMP_FOOT_TOP_Z` at the
+# landward end to `DECK_TOP_Z` at the bridge end, whatever the tier's
+# deck thickness; a start's supports reach down to `START_SUPPORT_Z`,
+# start2's (the double-height start) to `START2_SUPPORT_Z`.
+RAMP_FOOT_TOP_Z = 0.045
 START_SUPPORT_Z = -0.10
 START2_SUPPORT_Z = -0.24
-# Ramp and deck run are cut into this many flat steps.
-END_STEPS = 10
 
 
 # --- Orientation = (rotation around z, depth-clip-plane front normal) -----
@@ -139,12 +139,14 @@ HEX_EDGES = ("n", "s", "ne", "se", "sw", "nw")
 def _add_oriented_box(model: Model, orient: Orient,
                       along_lo: float, along_hi: float,
                       side_lo: float, side_hi: float,
-                      z_lo: float, z_hi: float, color,
+                      z_lo, z_hi, color,
                       force_layer: str | None = None,
                       dither_keep: float = 1.0) -> None:
     """Append a box in NS-frame coordinates (along = world y, side =
     world x), rotated by `orient.rot_deg` around z, emitted as 5
     outward-facing quads (skips the bottom, like `Model.add_box`).
+    `z_lo` and `z_hi` are a height, or a pair of heights at `along_lo`
+    and `along_hi` for a box that climbs along its length (a ramp).
     Layer is `force_layer` when set, else per-quad-centroid via
     `n · centroid > 0` against `orient.front_normal`.
 
@@ -155,15 +157,17 @@ def _add_oriented_box(model: Model, orient: Orient,
     """
     a = math.radians(orient.rot_deg)
     ca, sa = math.cos(a), math.sin(a)
+    lo0, lo1 = z_lo if isinstance(z_lo, tuple) else (z_lo, z_lo)
+    hi0, hi1 = z_hi if isinstance(z_hi, tuple) else (z_hi, z_hi)
 
     def rot(x, y, z):
         return (ca * x - sa * y, sa * x + ca * y, z)
 
     c = [
-        rot(side_lo, along_lo, z_lo), rot(side_hi, along_lo, z_lo),
-        rot(side_hi, along_hi, z_lo), rot(side_lo, along_hi, z_lo),
-        rot(side_lo, along_lo, z_hi), rot(side_hi, along_lo, z_hi),
-        rot(side_hi, along_hi, z_hi), rot(side_lo, along_hi, z_hi),
+        rot(side_lo, along_lo, lo0), rot(side_hi, along_lo, lo0),
+        rot(side_hi, along_hi, lo1), rot(side_lo, along_hi, lo1),
+        rot(side_lo, along_lo, hi0), rot(side_hi, along_lo, hi0),
+        rot(side_hi, along_hi, hi1), rot(side_lo, along_hi, hi1),
     ]
     quads = (
         (c[4], c[5], c[6], c[7]),  # top
@@ -186,48 +190,48 @@ def _add_oriented_box(model: Model, orient: Orient,
 AddBox = Callable[..., None]
 
 
-def _steps(length_half: float, n: int):
-    """`(a0, a1, amid)` of `n` equal steps over the bridge length."""
-    for i in range(n):
-        a0 = -length_half + (i / n) * 2 * length_half
-        a1 = -length_half + ((i + 1) / n) * 2 * length_half
-        yield a0, a1, (a0 + a1) / 2.0
-
-
-# --- End profile ------------------------------------------------------------
+# --- Span ---------------------------------------------------------------------
 
 @dataclass(frozen=True)
-class EndProfile:
-    """Deck height along a ramp / start / start2 tile.  Canonical +along
-    points at the bridge edge named by the entry (`n`, `ne`, ...);
-    `-length_half` is the landward end."""
-    kind: str            # "ramp" | "start" | "start2"
-    deck_bottom_z: float  # the tier's mid-span deck bottom
+class Span:
+    """The deck along one tile, in the NS frame over
+    `[-length_half, +length_half]`.  Its heights are the mid-span ones
+    raised by `lift0` at the landward (-) end and `lift1` at the bridge
+    (+) end, linearly between; supports stand on `floor`.  `kind` is
+    None mid-span, else the end tile's "ramp", "start" or "start2",
+    whose +along points at the bridge edge its entry names (`n`, ...)."""
     length_half: float
+    lift0: float = 0.0
+    lift1: float = 0.0
+    floor: float = 0.0
+    kind: str | None = None
 
-    def at(self, along: float) -> tuple[float, float]:
-        """`(deck_bottom, support_bottom)` at `along`."""
-        if self.kind == "ramp":
-            t = (along + self.length_half) / (2.0 * self.length_half)
-            deck_bottom = RAMP_FOOT_Z + t * (self.deck_bottom_z - RAMP_FOOT_Z)
-            return deck_bottom, 0.0
-        if self.kind == "start2":
-            return self.deck_bottom_z, START2_SUPPORT_Z
-        if self.kind == "start":
-            return self.deck_bottom_z, START_SUPPORT_Z
-        raise ValueError(f"unknown bridge end kind: {self.kind}")
+    def lift(self, along: float) -> float:
+        t = (along + self.length_half) / (2.0 * self.length_half)
+        return self.lift0 + t * (self.lift1 - self.lift0)
 
-    def deck_top(self, along: float) -> float:
-        deck_bottom, _support = self.at(along)
-        return deck_bottom + (DECK_TOP_Z - self.deck_bottom_z)
+    def z(self, z_mid: float) -> tuple[float, float]:
+        """A mid-span height at both ends, for `add`'s climbing box."""
+        return (z_mid + self.lift0, z_mid + self.lift1)
+
+
+def end_span(kind: str, length_half: float) -> Span:
+    """A ramp's deck climbs from `RAMP_FOOT_TOP_Z`; a start's deck is
+    level, its supports reaching down below the tile's high side."""
+    if kind == "ramp":
+        return Span(length_half, lift0=RAMP_FOOT_TOP_Z - DECK_TOP_Z,
+                    kind=kind)
+    if kind == "start":
+        return Span(length_half, floor=START_SUPPORT_Z, kind=kind)
+    if kind == "start2":
+        return Span(length_half, floor=START2_SUPPORT_Z, kind=kind)
+    raise ValueError(f"unknown bridge end kind: {kind}")
 
 
 # --- Parts ------------------------------------------------------------------
 
 class Part(Protocol):
-    def segment(self, add: AddBox, length_half: float, deck: "Deck") -> None: ...
-    def end(self, add: AddBox, length_half: float, profile: EndProfile,
-            deck: "Deck") -> None: ...
+    def build(self, add: AddBox, span: Span, deck: "Deck") -> None: ...
 
 
 @dataclass(frozen=True)
@@ -238,30 +242,23 @@ class Deck:
     bottom_z: float
     color: RGB
 
-    def segment(self, add, length_half, deck):
-        add(-length_half, +length_half, -self.half_w, +self.half_w,
-            self.bottom_z, DECK_TOP_Z, self.color, force_layer="back")
-
-    def end(self, add, length_half, profile, deck):
-        for a0, a1, amid in _steps(length_half, END_STEPS):
-            deck_bottom, _support = profile.at(amid)
-            add(a0, a1, -self.half_w, +self.half_w,
-                deck_bottom, deck_bottom + (DECK_TOP_Z - self.bottom_z),
-                self.color, force_layer="back")
+    def build(self, add, span, deck):
+        add(-span.length_half, +span.length_half, -self.half_w, +self.half_w,
+            span.z(self.bottom_z), span.z(DECK_TOP_Z), self.color,
+            force_layer="back")
 
 
 @dataclass(frozen=True)
 class Trestle:
     """Timber trestle: `n_panels + 1` square posts per deck edge from
-    the ground (z=0) to the deck bottom, posts at both tile edges so
-    the deck is supported to the boundary.  End tiles add a heavier
-    bent at both ends and reach down to the profile's support depth;
-    ramp posts are dropped where the deck is still within `min_post`
-    of the ground.  All Back: the viewer-side trestle is part of the
+    the floor to the deck bottom, posts at both tile edges so the deck
+    is supported to the boundary.  End tiles add a heavier bent at both
+    ends; posts are dropped where the deck is within `min_post` of the
+    floor.  All Back: the viewer-side trestle is part of the
     silhouette, not the FrontImage railing.
 
-    X-bracing between the posts is not modelled (TODO.md, "X-bracing
-    on rail_060_bridge")."""
+    X-bracing between the posts is not modelled (TODO.md, "Diagonal
+    members in the bridge generator")."""
     n_panels: int
     post_half: float
     color: RGB
@@ -270,35 +267,27 @@ class Trestle:
     end_bent_overlap: float = 0.03
     min_post: float = 0.04
 
-    def segment(self, add, length_half, deck):
+    def build(self, add, span, deck):
+        length_half = span.length_half
         for i in range(self.n_panels + 1):
             along = -length_half + (i / self.n_panels) * 2 * length_half
-            for side in (-deck.half_w, +deck.half_w):
-                add(along - self.post_half, along + self.post_half,
-                    side - self.post_half, side + self.post_half,
-                    0.0, deck.bottom_z, self.color, force_layer="back")
-
-    def end(self, add, length_half, profile, deck):
-        for i in range(self.n_panels + 1):
-            along = -length_half + (i / self.n_panels) * 2 * length_half
-            deck_bottom, support_bottom = profile.at(along)
-            if deck_bottom - support_bottom < self.min_post:
+            deck_bottom = deck.bottom_z + span.lift(along)
+            if deck_bottom - span.floor < self.min_post:
                 continue
             for side in (-deck.half_w, +deck.half_w):
                 add(along - self.post_half, along + self.post_half,
                     side - self.post_half, side + self.post_half,
-                    support_bottom, deck_bottom, self.color,
-                    force_layer="back")
+                    span.floor, deck_bottom, self.color, force_layer="back")
+        if span.kind is None:
+            return
         for along in (-length_half, +length_half):
-            deck_bottom, support_bottom = profile.at(along)
-            if profile.kind == "ramp" and along < 0:
-                support_bottom = 0.0
+            deck_bottom = deck.bottom_z + span.lift(along)
             for side in (-deck.half_w, +deck.half_w):
                 add(along - self.end_bent_half_along,
                     along + self.end_bent_half_along,
                     side - self.end_bent_half_side,
                     side + self.end_bent_half_side,
-                    support_bottom, deck_bottom + self.end_bent_overlap,
+                    span.floor, deck_bottom + self.end_bent_overlap,
                     self.color, force_layer="back")
 
 
@@ -317,86 +306,64 @@ class Railing:
     bottom_bar_lo: float = 0.010   # below the deck top
     bottom_bar_hi: float = 0.020   # above the deck top
 
-    def segment(self, add, length_half, deck):
+    def build(self, add, span, deck):
+        length_half = span.length_half
         for i in range(self.n_posts):
             along = -length_half + ((i + 0.5) / self.n_posts) * 2 * length_half
+            lift = span.lift(along)
             for side in (-deck.half_w, +deck.half_w):
                 add(along - self.post_half, along + self.post_half,
                     side - self.post_half, side + self.post_half,
-                    DECK_TOP_Z, self.top_z, self.color)
+                    DECK_TOP_Z + lift, self.top_z + lift, self.color)
         for side in (-deck.half_w, +deck.half_w):
             add(-length_half, +length_half,
                 side - self.bar_half, side + self.bar_half,
-                self.top_z - self.top_bar, self.top_z, self.color)
+                span.z(self.top_z - self.top_bar), span.z(self.top_z),
+                self.color)
             add(-length_half, +length_half,
                 side - self.bar_half, side + self.bar_half,
-                DECK_TOP_Z - self.bottom_bar_lo,
-                DECK_TOP_Z + self.bottom_bar_hi, self.color)
-
-    def end(self, add, length_half, profile, deck):
-        height = self.top_z - DECK_TOP_Z
-        for i in range(self.n_posts):
-            along = -length_half + ((i + 0.5) / self.n_posts) * 2 * length_half
-            deck_top = profile.deck_top(along)
-            for side in (-deck.half_w, +deck.half_w):
-                add(along - self.post_half, along + self.post_half,
-                    side - self.post_half, side + self.post_half,
-                    deck_top, deck_top + height, self.color)
-        for a0, a1, amid in _steps(length_half, END_STEPS):
-            deck_top = profile.deck_top(amid)
-            for side in (-deck.half_w, +deck.half_w):
-                add(a0, a1, side - self.bar_half, side + self.bar_half,
-                    deck_top + height - self.top_bar, deck_top + height,
-                    self.color)
-                add(a0, a1, side - self.bar_half, side + self.bar_half,
-                    deck_top - self.bottom_bar_lo,
-                    deck_top + self.bottom_bar_hi, self.color)
+                span.z(DECK_TOP_Z - self.bottom_bar_lo),
+                span.z(DECK_TOP_Z + self.bottom_bar_hi), self.color)
 
 
 @dataclass(frozen=True)
-class OpenTieTrack:
-    """Rail on an open deck: undithered cross-ties straight on the deck
-    top, twin rails on them, no ballast.  Cross-section from the joining
-    track tier (`rail_params.RailParams`) so the deck track lines up
-    with the standalone track; tie count is the tier's `n_ties` across
-    the bridge length, tie thickness along the track `tie_half_along`."""
+class DeckTrack:
+    """Rail on the deck: the joining track tier's cross-section
+    (`rail_params.RailParams`), so the deck track lines up with the
+    standalone track.  `bed_half_w` 0 lays undithered cross-ties straight
+    on the deck top (an open timber or steel deck); otherwise the tier's
+    ballast bands, cut at `bed_half_w` off the axis, carry the ties at
+    the bed's height.  Tie count is the tier's `n_ties` across the bridge
+    length, tie thickness along the track `tie_half_along`."""
     rail: object  # infrastructure.rail_tracks.rail_params.RailParams
+    bed_half_w: float = 0.0
     tie_half_along: float = 0.025
 
-    def segment(self, add, length_half, deck):
+    def build(self, add, span, deck):
         p = self.rail
-        tie_thickness = p.tie_top_z - p.ballast_top_z
-        rail_thickness = p.rail_top_z - p.tie_top_z
-        tie_top_z = DECK_TOP_Z + tie_thickness
+        length_half = span.length_half
+        bed = p.ballast_top_z if self.bed_half_w > 0.0 else 0.0
+        tie_top = bed + p.tie_top_z - p.ballast_top_z
+        rail_top = tie_top + p.rail_top_z - p.tie_top_z
+        for band in p.ballast_bands:
+            if band.inner >= self.bed_half_w:
+                continue
+            outer = min(band.outer, self.bed_half_w)
+            for sign in (-1.0, +1.0):
+                lo, hi = sorted((sign * band.inner, sign * outer))
+                add(-length_half, +length_half, lo, hi,
+                    span.z(DECK_TOP_Z), span.z(DECK_TOP_Z + bed), band.color,
+                    force_layer="back", dither_keep=band.keep)
         for i in range(p.n_ties):
             along = -length_half + ((i + 0.5) / p.n_ties) * 2 * length_half
+            z = DECK_TOP_Z + span.lift(along)
             add(along - self.tie_half_along, along + self.tie_half_along,
-                -p.tie_half_w, +p.tie_half_w,
-                DECK_TOP_Z, tie_top_z, p.tie_color, force_layer="back")
-        rail_top_z = tie_top_z + rail_thickness
-        for gauge_x in (-p.rail_gauge_half, +p.rail_gauge_half):
-            add(-length_half, +length_half,
-                gauge_x - p.rail_half_w, gauge_x + p.rail_half_w,
-                tie_top_z, rail_top_z, p.rail_color, force_layer="back")
-
-    def end(self, add, length_half, profile, deck):
-        p = self.rail
-        tie_thickness = p.tie_top_z - p.ballast_top_z
-        rail_thickness = p.rail_top_z - p.tie_top_z
-        rail_top_offset = tie_thickness + rail_thickness
-        for i in range(p.n_ties):
-            along = -length_half + ((i + 0.5) / p.n_ties) * 2 * length_half
-            deck_top = profile.deck_top(along)
-            add(along - self.tie_half_along, along + self.tie_half_along,
-                -p.tie_half_w, +p.tie_half_w,
-                deck_top, deck_top + tie_thickness, p.tie_color,
-                force_layer="back")
-        for gauge_x in (-p.rail_gauge_half, +p.rail_gauge_half):
-            for a0, a1, amid in _steps(length_half, END_STEPS):
-                deck_top = profile.deck_top(amid)
-                add(a0, a1, gauge_x - p.rail_half_w, gauge_x + p.rail_half_w,
-                    deck_top + tie_thickness, deck_top + rail_top_offset,
-                    p.rail_color, force_layer="back")
+                -p.tie_half_w, +p.tie_half_w, z + bed, z + tie_top,
+                p.tie_color, force_layer="back")
+        for x in (-p.rail_gauge_half, +p.rail_gauge_half):
+            add(-length_half, +length_half, x - p.rail_half_w, x + p.rail_half_w,
+                span.z(DECK_TOP_Z + tie_top), span.z(DECK_TOP_Z + rail_top),
+                p.rail_color, force_layer="back")
 
 
 @dataclass(frozen=True)
@@ -437,19 +404,22 @@ class BridgeParams:
                 + tuple(self.sides) + (self.track,))
 
 
-def build_segment(model: Model, params: BridgeParams, orient: Orient,
-                  length_half: float) -> None:
+def build_span(model: Model, params: BridgeParams, orient: Orient,
+               span: Span) -> None:
     add = functools.partial(_add_oriented_box, model, orient)
     for part in params.parts():
-        part.segment(add, length_half, params.deck)
+        part.build(add, span, params.deck)
+
+
+def build_segment(model: Model, params: BridgeParams, orient: Orient,
+                  length_half: float) -> None:
+    build_span(model, params, orient, Span(length_half))
 
 
 def build_end(model: Model, params: BridgeParams, orient: Orient, kind: str,
               length_half: float) -> None:
-    add = functools.partial(_add_oriented_box, model, orient)
-    profile = EndProfile(kind, params.deck.bottom_z, length_half)
-    for part in params.parts():
-        part.end(add, length_half, profile, params.deck)
+    build_span(model, params, orient,
+               end_span(kind, length_half))
 
 
 def build_pillar(model: Model, params: BridgeParams, orient: Orient) -> None:
@@ -466,8 +436,10 @@ def build_pillar(model: Model, params: BridgeParams, orient: Orient) -> None:
 # composite for z=0; deck at z=0.13 lands 11.77 px above z=0.  Hex: no
 # dat shift, so the cell pixels carry the full offset — anchor 106 for
 # z=0.
-_SQ_CAMERA = SquareCamera(screen_center_y=74)
-_HEX_CAMERA = HexCamera(anchor_y=106)
+# Lit as buildings are (`building_kit.AMBIENT`): a bridge is mostly
+# walls, girders and piers.
+_SQ_CAMERA = SquareCamera(screen_center_y=74, ambient=AMBIENT)
+_HEX_CAMERA = HexCamera(anchor_y=106, ambient=AMBIENT)
 
 
 def camera(projection: str):
@@ -571,6 +543,34 @@ def hex_entries(params: BridgeParams) -> list[tuple[str, Callable]]:
     return entries
 
 
+def dat_image_lines(params: BridgeParams) -> list[str]:
+    """The `.dat` lines keying the cells `bake_pakset` writes."""
+    return [f"{key}={params.name}_hex.{i // HEX_COLS}.{i % HEX_COLS}"
+            for i, (key, _fn) in enumerate(hex_entries(params))]
+
+
+# A bridge image key, commented out or not, and the season headers of
+# the pak128 square block.
+_IMAGE_LINE = re.compile(
+    r"^\s*#?\s*(back|front)(image|start|ramp|pillar)2?\[", re.I)
+_SEASON_LINE = re.compile(r"^\s*#\s*(summer|winter)\s*$", re.I)
+
+
 def bake_pakset(params: BridgeParams, out_dir: Path) -> None:
+    """Write `<name>_hex.png` and key it in `<name>.dat`, whose image
+    lines it replaces where the first of them was."""
     bake_atlas(out_png=out_dir / f"{params.name}_hex.png",
                entries=hex_entries(params), cols_per_row=HEX_COLS)
+
+    def edit(old):
+        out, placed = [], False
+        for line in old:
+            if _SEASON_LINE.match(line):
+                continue
+            if not _IMAGE_LINE.match(line):
+                out.append(line)
+            elif not placed:
+                out += dat_image_lines(params)
+                placed = True
+        return out
+    edit_dat(out_dir / f"{params.name}.dat", edit)
