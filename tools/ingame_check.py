@@ -30,7 +30,9 @@ row, W to E:
   so the level crossing the engine picks for their speeds
   shows its open images on every pair;
   `--any-year` needs the .dat files named.
-- `building`: one copy per layout, W to E; WAY is ignored (`-`).
+- `building`: one copy per layout, W to E.
+  WAY, unless `-`, is laid along the four sides of each copy,
+  on the tiles next to it, to show how the building meets a road.
   Factories are built with the factory tool, station extensions with
   the station tool next to a bus stop on a short road S of them,
   anything else with the house tool, which wants a city on the map:
@@ -226,13 +228,20 @@ function crossing(pl, c, road, track)
 	}
 }
 
-function building(pl, c, layouts, name, factory)
+function building(pl, c, layouts, name, factory, way, size)
 {
 	for (local l = 0; l < layouts.len(); l++) {
 		local at = coord3d(c.x + layouts[l], c.y, c.z)
 		local e = factory ? command_x(tool_build_factory).work(pl, at, "1" + l + "100," + name)
 		                  : command_x(tool_build_house).work(pl, at, "1" + l + name)
 		report(name + " layout " + l, e)
+		if (way == null) continue
+		// the rows and columns just outside the footprint, corner to corner
+		local x0 = at.x - 1, y0 = at.y - 1, x1 = at.x + size[0], y1 = at.y + size[1]
+		foreach (side in [[x0, y0, x1, y0], [x1, y0, x1, y1], [x0, y1, x1, y1], [x0, y0, x0, y1]]) {
+			report("way", command_x.build_way(pl, coord3d(side[0], side[1], at.z),
+			                                  coord3d(side[2], side[3], at.z), way, true))
+		}
 	}
 }
 
@@ -341,9 +350,10 @@ def plan(places):
     for kind, way, name in places:
         if kind == "building":
             _, obj, (dx, dy, layouts) = find_object(name)
-            pitch = max(dx, dy) + 1
+            # room for the ways round each copy
+            pitch = max(dx, dy) + (1 if way == "-" else 3)
             groups.append((kind, way, name, pitch * layouts,
-                           (pitch, layouts, obj)))
+                           (pitch, layouts, obj, (dx, dy))))
         else:
             groups.append((kind, way, name, KINDS[kind], None))
     return groups
@@ -356,7 +366,7 @@ def write_scenario(groups, flat: Path, size: int) -> list[tuple[int, int]]:
     calls, centres = [], []
     for kind, way, name, width, extra in groups:
         if kind == "building":
-            pitch, layouts, obj = extra
+            pitch, layouts, obj, (dx, dy) = extra
             offsets = ", ".join(str(pitch * k) for k in range(layouts))
             centre = (x + width // 2, y)
             calls.append(f"\tclear(pl, coord3d({centre[0]}, {y}, z), "
@@ -365,9 +375,12 @@ def write_scenario(groups, flat: Path, size: int) -> list[tuple[int, int]]:
                 calls.append(f'\textension(pl, coord3d({x}, {y}, z), '
                              f'[{offsets}], "{name}")')
             else:
+                way_expr = ("null" if way == "-"
+                            else WAYS.get(way, f'way_desc_x("{way}")'))
                 calls.append(f'\tbuilding(pl, coord3d({x}, {y}, z), '
                              f'[{offsets}], "{name}", '
-                             f'{str(obj == "factory").lower()})')
+                             f'{str(obj == "factory").lower()}, '
+                             f'{way_expr}, [{dx}, {dy}])')
         else:
             centre = (x + width // 2, y)
             c = f"coord3d({centre[0]}, {y}, z)"
