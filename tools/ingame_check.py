@@ -25,6 +25,11 @@ row, W to E:
 - `bridge`: BUILDING is a bridge, built along each hex axis.
   WAY is the ground its ends stand on: `flat` shows the ramps,
   `narrow` the starts, `double` start2 and two pillars a tile.
+- `crossing`: WAY is a road and BUILDING a track,
+  crossing on each of the six ordered pairs of hex axes,
+  so the level crossing the engine picks for their speeds
+  shows its open images on every pair;
+  `--any-year` needs the .dat files named.
 - `building`: one copy per layout, W to E; WAY is ignored (`-`).
   Factories are built with the factory tool, station extensions with
   the station tool next to a bus stop on a short road S of them,
@@ -69,7 +74,7 @@ STEP = 6                # tiles between groups
 # Width in tiles of a group of each kind but `building`, which is as wide
 # as its copies.
 KINDS = {"terminal": STEP, "through": STEP, "island": STEP, "dock": 2 * STEP,
-         "network": STEP, "bridge": 2 * STEP}
+         "network": STEP, "bridge": 2 * STEP, "crossing": 3 * STEP}
 
 WAYS = {
     "road": "way_desc_x.get_available_ways(wt_road, st_flat)[0]",
@@ -203,6 +208,21 @@ function bridge(pl, c, ground, desc)
 			}
 		}
 		report("bridge", command_x.build_bridge(pl, ends[0], ends[1], desc))
+	}
+}
+
+function crossing(pl, c, road, track)
+{
+	// a road on one axis and a track on another, for each ordered pair
+	local axes = [dir.south, dir.southeast, dir.southwest]
+	local k = 0
+	foreach (i, a in axes) foreach (j, b in axes) {
+		if (i == j) continue
+		local v = dir.to_coord(a), w = dir.to_coord(b)
+		local m = coord3d(c.x + 5 * (k % 3) - 5, c.y + 5 * (k / 3) - 2, c.z)
+		report("road", command_x.build_way(pl, m - v - v, m + v + v, road, true))
+		report("track", command_x.build_way(pl, m - w - w, m + w + w, track, true))
+		k++
 	}
 }
 
@@ -353,9 +373,14 @@ def write_scenario(groups, flat: Path, size: int) -> list[tuple[int, int]]:
             c = f"coord3d({centre[0]}, {y}, z)"
             way_expr = (f'"{way}"' if kind == "bridge"
                         else WAYS.get(way, f'way_desc_x("{way}")'))
-            calls.append(f"\tclear(pl, {c}, 5)")
+            calls.append(f"\tclear(pl, {c}, {max(5, width // 2)})")
             desc_cls = "bridge_desc_x" if kind == "bridge" else "building_desc_x"
-            desc_expr = "null" if name == "-" else f'{desc_cls}("{name}")'
+            if name == "-":
+                desc_expr = "null"
+            elif kind == "crossing":
+                desc_expr = WAYS.get(name, f'way_desc_x("{name}")')
+            else:
+                desc_expr = f'{desc_cls}("{name}")'
             calls.append(f'\t{kind}(pl, {c}, {way_expr}, {desc_expr})')
         centres.append(centre)
         x += width
