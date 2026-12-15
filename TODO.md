@@ -57,20 +57,24 @@ with `pond=True`, so `Image[-]` becomes the field's own no-edge cell;
 the key is the `name=` value (`Road_030`), not the file stem,
 and `pond` takes a name that fits a road as well.
 
-**Level crossings on all three axis pairs.**
-The engine draws a crossing with hex art
-from `openimage[<axis of way 0>][<axis of way 1>][<phase>]`,
-and `front_openimage`, `closedimage` and `front_closedimage` likewise:
-six ordered pairs of `s_n`, `sw_ne` and `se_nw`
-(engine `crossing_desc_t::get_image`).
-The crossings under `infrastructure/road_rail_crossings/`,
-`road_water_crossings/` and `rail_water_crossings/`
+**Canal crossings on all three axis pairs.**
+The road and rail crossings over a canal
+(`Canal_crossing.dat` in `infrastructure/road_water_crossings/`
+and `rail_water_crossings/`)
 still have the square `[ns]` and `[ew]` lists,
 which the engine draws with NE-SW shown as E-W.
-Next move: a crossing scene that lays the rail and road cross-sections
-of `RailParams` and `RoadParams` across each other on the six pairs,
-with the gates as parts,
-baking `p128_crossing_road040_rail080.dat` first.
+They are movable bridges,
+the deck down while the crossing is open
+and raised while a boat passes.
+The canal is drawn over the road or track,
+so, as with the level crossings,
+the crossing repaints the patch where the two overlap
+(`hex_crossings.lay_patch`).
+Next move: a scene beside `road_rail_crossings/hex_crossings`
+that lays the canal of `hex_canals.CanalSurface`
+under a deck carrying the road surface or the track,
+on the six ordered pairs of axes,
+the deck raised in the closed images.
 
 **Signs, signals and traffic lights on the third axis.**
 The engine draws a sign or signal facing NE or SW
@@ -236,6 +240,9 @@ variant on the same scene parts (rail: ballast + tie palette swap,
 sampled by running `measure_tier` on those winter straights; road:
 snow-dusted pavement) producing `<asset>_hex_winter.png` and
 re-introducing the `[1]` season block.
+The level crossings (`road_rail_crossings/hex_crossings`)
+are single-season too,
+and take their winter deck from the same variants.
 
 **Tunnels still legacy: highway_110 and road_070.**  Their .dats still
 key `FrontImage[N]` and friends, so under the hex engine they compile
