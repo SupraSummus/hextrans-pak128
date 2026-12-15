@@ -32,7 +32,6 @@ Still on square keys, and so blank on the map for most connectivities
 (engine `TODO.md` says which few draw square art):
 the tram tracks, every elevated rail and road,
 the runways and taxiways, the suspended monorail, the maglev,
-the powerlines,
 and highway_130 and highway_200.
 A cell repoint (pak `N` = hex NE etc.) leaves the third-axis combinations blank;
 a 3D bake of the family's cross-section through the shared topology
@@ -43,7 +42,10 @@ so a second-layer pass comes first.
 The catenaries and third rails are way-objects,
 whose engine writer still reads square keys (`way_obj_writer.cc`);
 they migrate when it widens, with the first hex way-object bake.
-Next move: the powerlines (see "Powerline axis cells").
+The powerlines, their conduits, bridge and tunnel are a cell repoint
+(`infrastructure/powerlines/way-power_lines-128.dat`);
+a 3D bake of mast and wires would give them the N-S axis.
+Next move: the tram tracks.
 
 **Road and rail image blocks by hand.**
 The road and rail tiers keep hand-written image blocks in their `.dat`,
@@ -54,18 +56,6 @@ Next move: `make_tier` and the rail bake call `replace_dat_images`
 with `pond=True`, so `Image[-]` becomes the field's own no-edge cell;
 the key is the `name=` value (`Road_030`), not the file stem,
 and `pond` takes a name that fits a road as well.
-
-**Powerline axis cells.**
-The engine reads two keys per hex axis,
-`crossing[<axis>]` over a way and `nomast[<axis>]` for a span without a mast,
-in place of `diagonal[NE]` and `diagonal[SE]`,
-the crossings of the pak N-S and E-W lines,
-and `diagonal[NW]` and `diagonal[SW]`, their spans without a mast.
-The pak N-S line is hex `sw_ne` and the pak E-W line is hex `se_nw`;
-hex `s_n` has no square art.
-Next move: repoint the four diagonal cells of
-`infrastructure/powerlines/way-power_lines-128.dat` to those keys,
-together with its flat images.
 
 **Level crossings on all three axis pairs.**
 The engine draws a crossing with hex art
