@@ -67,6 +67,21 @@ Next move: repoint the four diagonal cells of
 `infrastructure/powerlines/way-power_lines-128.dat` to those keys,
 together with its flat images.
 
+**Level crossings on all three axis pairs.**
+The engine draws a crossing with hex art
+from `openimage[<axis of way 0>][<axis of way 1>][<phase>]`,
+and `front_openimage`, `closedimage` and `front_closedimage` likewise:
+six ordered pairs of `s_n`, `sw_ne` and `se_nw`
+(engine `crossing_desc_t::get_image`).
+The crossings under `infrastructure/road_rail_crossings/`,
+`road_water_crossings/` and `rail_water_crossings/`
+still have the square `[ns]` and `[ew]` lists,
+which the engine draws with NE-SW shown as E-W.
+Next move: a crossing scene that lays the rail and road cross-sections
+of `RailParams` and `RoadParams` across each other on the six pairs,
+with the gates as parts,
+baking `p128_crossing_road040_rail080.dat` first.
+
 **Signs, signals and traffic lights on the third axis.**
 The engine draws a sign or signal facing NE or SW
 from `image_ne_sw[n]` and `frontimage_ne_sw[n]`
