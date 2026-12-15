@@ -16,17 +16,17 @@ Cells.  The tier `.dat`s now carry the hex keys, so the pak128 square
 layout the measurements read is pinned in `LEGACY_CELLS` (row, col and
 the draw offset of each cell, copied from the pre-hex `.dat`s; see git
 history).  Every cell is placed in composite coordinates — cell pixel
-+ dat offset — where world z=0 lands at y=106 on the tile's centre
-column x=64, the anchor `tools/threed/bridge.py` calibrated on
-rail_060 (`_SQ_CAMERA` + the `,0,32` shift).  A cell drawn with a
-different offset therefore needs no special case.
++ dat offset — where world z=0, the ground and the deck top, lands at
+y=96 on the tile's centre column x=64, as in `tools/threed/bridge.py`
+(`_SQ_CAMERA` + the `,0,32` shift).  A cell drawn with a different
+offset therefore needs no special case.
 
 Geometry.  A pixel is a ray; it fixes a world point once one
 coordinate is assumed, so every measurement names the plane it
 unprojects onto, all in the NS segment's frame (bridge along world y,
 the viewer-side edge at +x):
 
-    deck plane   z = DECK_TOP_Z     the deck-top surface (track bed,
+    deck plane   z = 0              the deck-top surface (track bed,
                                      ties) -> its half-width.
     side plane   x = +w             the viewer-side structure, the
                                      FrontImage cell when the tier has
@@ -57,13 +57,14 @@ import numpy as np
 from PIL import Image
 
 from tools.threed import crop_ref
-from tools.threed.bridge import AMBIENT, DECK_TOP_Z
-from tools.threed.render import ELEV, PIXELS_PER_UNIT, SUN_DIR
+from tools.threed.bridge import AMBIENT
+from tools.threed.render import (ELEV, PIXELS_PER_UNIT, SCREEN_CENTER_Y_GROUND,
+                                 SUN_DIR)
 
 HERE = Path(__file__).resolve().parent
 
 # Composite anchor (see module docstring).
-CX, CY = 64.0, 106.0
+CX, CY = 64.0, SCREEN_CENTER_Y_GROUND
 # Composite canvas: cells land at y + PAD so negative offsets fit.
 PAD = 48
 CANVAS = (128, 128 + 2 * PAD)
@@ -207,7 +208,7 @@ ALONG = 0.30  # |y| window around the tile centre, clear of cut ends
 def deck_half_width(c: Cell, mask: np.ndarray) -> float:
     """Half the perpendicular extent of `mask` pixels on the deck plane
     (2 % / 98 % percentiles, |y| < ALONG)."""
-    x, y = on_z(c.sx, c.sy, DECK_TOP_Z)
+    x, y = on_z(c.sx, c.sy, 0.0)
     sel = mask & (np.abs(y) < ALONG)
     lo, hi = np.percentile(x[sel], [2, 98])
     return float(hi - lo) / 2.0

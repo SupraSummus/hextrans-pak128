@@ -172,9 +172,7 @@ def world_to_screen_hex(p, geom: HexGeom, anchor_y=None):
     # up the screen using the same px-per-world-unit as square dimetric
     # so deck heights project to comparable on-screen heights.
     # `anchor_y` is the cell-y where world z=0 lands; defaults to the
-    # tile's mid_y (correct for ground-level assets).  Bridges anchor
-    # below mid_y so the deck lifts off the cell-centre line by the
-    # same offset pak128 square achieves via its `,0,32` dat shift.
+    # tile's mid_y (correct for ground-level assets).
     base_y = geom.mid_y if anchor_y is None else anchor_y
     sx = geom.w / 2.0 + x * (geom.w / (2.0 * HEX_TILE_RADIUS))
     sy = base_y - y * (geom.w / (2.0 * HEX_TILE_RADIUS * np.sqrt(3.0))) \
@@ -351,10 +349,7 @@ class HexCamera:
     """Flat-top hex camera anchored to the engine's `HexGeom`.
 
     `anchor_y` is the cell-y where world z=0 lands; `None` defaults to
-    `geom.mid_y` (correct for ground-level assets).  Bridges anchor
-    below `mid_y` so the cell pixels carry the offset that pak128
-    square gets from its `,0,N` dat shift — hex pakset entries
-    composite without a dat shift.
+    `geom.mid_y` (correct for ground-level assets).
     """
     anchor_y: int | None = None
     ambient: float = 0.25

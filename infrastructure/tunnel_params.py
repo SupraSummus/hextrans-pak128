@@ -72,8 +72,8 @@ from tools.threed.bespoke import bake_atlas
 from tools.threed.render import HexCamera, Model, SquareCamera, render
 from tools.threed.way import HEX_TILE_RADIUS
 
-# Reuse the bridge's stone palette so a multi-tile tunnel approach
-# composes coherently with a bridge-pillar / bridge-end joining it.
+# The rail_060 bridge's stone and edge frames, so a tunnel approach
+# composes with a bridge end joining it.
 from infrastructure.rail_bridges.rail_060_bridge.scene import (
     STONE_GREY, ORIENT_HEX_EDGE,
 )
