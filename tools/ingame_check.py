@@ -22,6 +22,9 @@ row, W to E:
 - `network`: the way alone, laid as `tools/threed/way_preview.py`'s
   network of straights, both bend angles, junctions and dead ends;
   BUILDING is ignored (`-`).
+- `bridge`: BUILDING is a bridge, built along each hex axis.
+  WAY is the ground its ends stand on: `flat` shows the ramps,
+  `narrow` the starts, `double` start2 and two pillars a tile.
 - `building`: one copy per layout, W to E; WAY is ignored (`-`).
   Factories are built with the factory tool, station extensions with
   the station tool next to a bus stop on a short road S of them,
@@ -37,7 +40,8 @@ the `intro_*` / `retire_*` lines of its .dat dropped, so an object
 outside the map's starting year can be placed; `--any-year DAT...`
 does that for the given .dat files instead.
 The engine checkout and its build are taken from `--engine`
-(default: `../hextrans` next to this repo).
+(default: `../hextrans` next to this repo);
+its `simutrans/pak128` is linked to this pakset if missing.
 Needs Xvfb, xdotool and ImageMagick's `import`.
 """
 from __future__ import annotations
@@ -65,7 +69,7 @@ STEP = 6                # tiles between groups
 # Width in tiles of a group of each kind but `building`, which is as wide
 # as its copies.
 KINDS = {"terminal": STEP, "through": STEP, "island": STEP, "dock": 2 * STEP,
-         "network": STEP}
+         "network": STEP, "bridge": 2 * STEP}
 
 WAYS = {
     "road": "way_desc_x.get_available_ways(wt_road, st_flat)[0]",
@@ -181,6 +185,27 @@ function network(pl, c, way, desc)
 	}
 }
 
+function bridge(pl, c, ground, desc)
+{
+	// the N-S one on the left, the SE and SW ones stacked right of it,
+	// so no bridge hides another's ends or pillars
+	local at = [[-3, 1], [1, -2], [1, 1]]
+	local edges = [["south", "north"], ["southeast", "northwest"],
+	               ["southwest", "northeast"]]
+	foreach (i, d in [dir.south, dir.southeast, dir.southwest]) {
+		local v = dir.to_coord(d)
+		local m = coord3d(c.x + at[i][0], c.y + at[i][1], c.z)
+		local ends = [m - v - v, m + v + v]
+		if (ground != "flat") {
+			// each end a slope down towards the other
+			foreach (k, e in ends) {
+				report("slope", command_x.set_slope(pl, e, slope[edges[i][k] + "_" + ground]))
+			}
+		}
+		report("bridge", command_x.build_bridge(pl, ends[0], ends[1], desc))
+	}
+}
+
 function building(pl, c, layouts, name, factory)
 {
 	for (local l = 0; l < layouts.len(); l++) {
@@ -264,9 +289,9 @@ OBJ_BLOCK = re.compile(r"(?im)^\s*obj\s*=")
 
 
 def find_object(name: str):
-    """The .dat defining the building or factory `name`:
-    `(path, kind, (x, y, layouts))`, kind `building`, `extension` or
-    `factory`."""
+    """The .dat defining the building, factory or bridge `name`:
+    `(path, kind, (x, y, layouts))`, kind `building`, `extension`,
+    `factory` or `bridge`."""
     for dat in sorted(REPO.rglob("*.dat")):
         if dat.is_relative_to(PAKDIR) or "src" in dat.parts:
             continue
@@ -276,7 +301,7 @@ def find_object(name: str):
                              block):
                 continue
             obj = re.match(r"\s*(\w+)", block).group(1).lower()
-            if obj not in ("building", "factory"):
+            if obj not in ("building", "factory", "bridge"):
                 continue
             if obj == "building" and re.search(
                     r"(?im)^\s*type\s*=\s*extension\s*$", block):
@@ -326,9 +351,11 @@ def write_scenario(groups, flat: Path, size: int) -> list[tuple[int, int]]:
         else:
             centre = (x + width // 2, y)
             c = f"coord3d({centre[0]}, {y}, z)"
-            way_expr = WAYS.get(way, f'way_desc_x("{way}")')
+            way_expr = (f'"{way}"' if kind == "bridge"
+                        else WAYS.get(way, f'way_desc_x("{way}")'))
             calls.append(f"\tclear(pl, {c}, 5)")
-            desc_expr = "null" if name == "-" else f'building_desc_x("{name}")'
+            desc_cls = "bridge_desc_x" if kind == "bridge" else "building_desc_x"
+            desc_expr = "null" if name == "-" else f'{desc_cls}("{name}")'
             calls.append(f'\t{kind}(pl, {c}, {way_expr}, {desc_expr})')
         centres.append(centre)
         x += width
@@ -444,6 +471,9 @@ def main() -> None:
             ap.error(f"unknown KIND {kind}")
 
     binary, makeobj, workdir = engine_paths(a.engine)
+    # the engine finds the pakset by name in its data directory
+    if not (workdir / "pak128").exists():
+        (workdir / "pak128").symlink_to(PAKDIR)
     if not a.no_make:
         make_pakset(makeobj)
     if a.any_year is not None:
