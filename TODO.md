@@ -100,6 +100,17 @@ as single-step half-cliffs, one corner at 0 and one at 1,
 in place of pak128's double-height notch.
 Next move: model the notch in `render.py` and rebake those two indices.
 
+**Road bends drawn off the vehicles' path.**
+`way_surface.centreline_field` draws a bend as an arc tangent to the legs,
+but the engine moves vehicles along the chord between the edge midpoints
+(`vehicle/screen_chord.h`).
+On a bend through edges 120° apart the arc sits 0.2 inside the chord,
+so a street of such bends, straight for the vehicles, waves on screen
+(the engine's `documentation/hex-city-frontage.md`).
+Next move: draw that bend along the chord,
+compare a lone bend and a chord street on `tools/threed/way_preview.py`,
+and rebake the roads.
+
 **Setts change direction at junctions and bends.**
 road_040's sett rows follow each leg's own `s`/`v`
 (`RoadSurface._material`),
