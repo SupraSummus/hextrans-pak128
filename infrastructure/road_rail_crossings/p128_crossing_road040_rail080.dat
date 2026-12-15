@@ -11,7 +11,17 @@ speed[1]=80
 
 intro_year=1810
 
-ClosedImage[NS,EW][0-1]=p128_crossing_road040_rail080.<0+$1>.<2*$0>
-OpenImage[NS,EW][0-1]=p128_crossing_road040_rail080.<0+$1>.<2*$0+1>
+openimage[se_nw][s_n][0]=p128_crossing_road040_rail080_hex.0.0
+openimage[se_nw][sw_ne][0]=p128_crossing_road040_rail080_hex.0.1
+openimage[s_n][se_nw][0]=p128_crossing_road040_rail080_hex.0.2
+openimage[s_n][sw_ne][0]=p128_crossing_road040_rail080_hex.0.3
+openimage[sw_ne][se_nw][0]=p128_crossing_road040_rail080_hex.0.4
+openimage[sw_ne][s_n][0]=p128_crossing_road040_rail080_hex.0.5
+closedimage[se_nw][s_n][0]=p128_crossing_road040_rail080_hex.0.0
+closedimage[se_nw][sw_ne][0]=p128_crossing_road040_rail080_hex.0.1
+closedimage[s_n][se_nw][0]=p128_crossing_road040_rail080_hex.0.2
+closedimage[s_n][sw_ne][0]=p128_crossing_road040_rail080_hex.0.3
+closedimage[sw_ne][se_nw][0]=p128_crossing_road040_rail080_hex.0.4
+closedimage[sw_ne][s_n][0]=p128_crossing_road040_rail080_hex.0.5
 
 --------------------------------------------------------------------------------
