@@ -289,18 +289,6 @@ colour variant of the same portal (a snow-capped top on `wall_color`)
 baked to `<name>_winter.png` and a `[1]` season block in the .dat, with
 the way winter art above.
 
-**rail_060_bridge remaining sheet calibration.**
-Mid-segments, ramps, starts, start2 and pillars are modelled
-(`RAIL_060_BRIDGE` in `infrastructure/rail_bridges/rail_bridge_params.py`)
-and `rail_060_bridge/build.py` diffs the square renders against the
-pak128 cells.
-Ramps and starts are first-pass geometry, not yet fitted to those cells,
-and the pillar is a single stone box (`BoxPillar`) where pak128 draws
-two rows of timber posts (alpha_iou ≈ 0.15);
-replace it with a bent pillar part, a `TwinPillar` of timber posts.
-The trestle has no X-bracing between its posts;
-add it with `Emit.beam`.
-
 **Rail bridge tiers are set from a few cell rows, not measured.**
 Every tier in `infrastructure/rail_bridges/rail_bridge_params.py`
 is a `BridgeParams` whose heights come from the top and bottom rows
@@ -345,47 +333,25 @@ and runs the start's outer wall down to the ground as a wedge;
 rail_280 to rail_400 have walls on a level foot.
 Next move: a haunch on `Wall` and `Shell`, the foot dropping towards the pier
 at the tile centre where the hex bake stands it,
-and on starts an abutment block at the landward end,
-as `Arch` stands its landward half on the floor.
-
-**Bridge end-entry calibration.**
-Ramps, starts and start2 bake on all 6 hex edges
-(`end_span` in `tools/threed/bridge.py`),
-with rail_060's first-pass ramp grade, landward cut and support depths
-as family constants (`RAMP_FOOT_TOP_Z`, `START_SUPPORT_Z`,
-`START2_SUPPORT_Z`).
-Tune them against the square reference diffs of `rail_060_bridge/build.py`.
+and on starts the outer wall run down to the slope (`Span.ground_at`).
 
 **Bridge deep supports clip at the image bottom.**
-rail_060's `BoxPillar.bottom_z = -0.55` projects to screen-y ≈ 156 under the hex
-camera (`hex_anchor_y=106 + 0.55 × HEX_Z_SCALE`), but the hex output
-is 128 tall, so all three pillar cells land y_max=127.  Pillar
-accessible depth tops out at z ≈ -0.23 — about a third of the
-modelled pillar.  Start/start2 end cells also touch y=127 where
-their support posts extend below the deck.  The deck-anchor
-calibration (`hex_anchor_y` 96→106 to match pak128's deck-vs-tile
-offset) tightened this — every px the deck moves down in the cell
-trades against pillar head-room.  Either shorten deep supports for
-the hex bake (an axis-by-axis check whether the engine actually
-composites the full max-depth shape would say if that's safe —
-pak128's square cells ship the full depth and the engine clips at
-composite time; hex may want the same contract), or extend the hex
-output buffer vertically (give the cell a bottom-pad analogous to
-HexGeom's existing top_pad for slope room).  Tracks don't hit this
-because they sit at z ≥ 0.
-The arch viaducts spring at -0.20 for the same reason,
-and pak128's double-height `Image2`
-(taller arches, rail_080's deeper girder) is not baked,
+The hex cell is 128 px tall with the ground plane at y=96,
+the S edge of the tile on its bottom row,
+so what stands under the deck at a tile's front edge is cut off:
+a step of supports on every tile (`TILES` in `bridge.py`),
+two on start2.
+pak128's double-height `Image2`
+(taller arches, rail_080's deeper girder) is not baked either,
 so the engine draws the single-height segment on high bridges.
-With room below the deck, deepen `Arch.spring_z`
-and bake `BackImage2` / `FrontImage2` from a second set of parts.
+Render the hex cells higher (`HexCamera(anchor_y=…)` less 32)
+and write them with the draw offset `,0,32`, as pak128's square cells are,
+then add a span two steps over the ground to `TILES`
+and bake `BackImage2` / `FrontImage2` from it.
 
-**rail_060_bridge silhouette y mismatch — remaining structural
-question after the deck-anchor shift.**  The 6-px-too-high
-hypothesis was confirmed: shifting `screen_center_y` 68→74 (+ hex
-anchor 96→106) raised IoUs across the board (BackImage 0.66→0.74,
-FrontImage 0.31→0.53).  What's left is the front-half score plateau
-at ~0.53 — likely the second hypothesis from the prior entry: pak128
+**rail_060_bridge front half.**
+The FrontImage score plateaus against pak128's cells,
+likely because pak128
 uses a fascia under the deck edge (front-side bar that extends
 below deck) rather than our kick-rail-on-top-of-deck geometry.
 Verify by eyeballing a front-half ref cell side-by-side with the

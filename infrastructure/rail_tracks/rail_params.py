@@ -75,8 +75,8 @@ class RailParams:
     tie_half_w: float = 0.09
     rail_half_w: float = 0.008       # rail head thickness (perpendicular)
     rail_gauge_half: float = 0.0474  # half the rail-to-rail spacing
-    # Stack heights above ground (z=0).  Bridge scenes lift these onto
-    # their deck top via `DECK_TOP_Z + (tie_top_z - ballast_top_z)` etc.
+    # Stack heights above ground (z=0), on a bridge deck top too
+    # (`bridge.DeckTrack`).
     ballast_top_z: float = 0.020
     tie_top_z: float = 0.030
     rail_top_z: float = 0.045

@@ -277,6 +277,8 @@ Some structural facts are fixed and you should back-solve other
 parameters from them:
 
 - **World z=0 is ground.** Trestle / pillar bases sit at z=0.
+  A bridge image's z=0 is the plane the engine draws it on;
+  where the ground stands under each bridge tile is `bridge.TILES`.
 - **Tile spans `[-0.5, +0.5]` in x,y** (unit-tile coords). Bridges
   meet the ground at world `y = ±0.5` (NS) or `x = ±0.5` (EW).
 - **Heights shared across variants.** All `rail_*_bridge` decks
