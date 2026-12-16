@@ -78,7 +78,7 @@ def composite(tiles, ground=None) -> Image.Image:
     """Cell stacks per axial tile, drawn as the engine draws them: back
     to front, heights a cell apart, on `ground` cells over the tiles and
     their neighbours.  For previews."""
-    w = next(iter(tiles.values()))[0].shape[1]
+    w = next(c for c in tiles.values() if c)[0].shape[1]
     u = w // 4
     area = {(x + dx, y + dy) for x, y in tiles
             for dx, dy in ((0, 0),) + NEIGHBOURS}

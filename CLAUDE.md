@@ -553,6 +553,12 @@ What to know before porting the next one:
   Stand the building on the triangle, centred on the vertex the three share,
   and put the forecourt on the front tile,
   so it carries over unchanged once the engine has 3-hex footprints.
+- **Lighting.**
+  `render.Lighting` on the camera (`bake_tiles(..., lighting=...)`)
+  shades per pixel, supersampled, with shadows and ambient occlusion
+  from the model's heightfield and a highlight on `render.METAL`;
+  `add_frustum` gives round parts smooth normals for it.
+  Without it a bake keeps its flat shading and its bytes.
 - **Slicing.**
   `tools/threed/building.py` renders the whole model once per tile,
   clipped to that tile's hex prism, heights stacked a raster width apart.

@@ -4,7 +4,9 @@ Buildings on a `Dims=2,2` rhombus stand on its back triangle and keep
 the front tile as a yard (see CLAUDE.md, "Multi-tile buildings"):
 `RHOMBUS_FRAME` has its origin on the vertex the triangle's three
 hexes share and `s` pointing at the front tile's centre, `FRONT_S`
-away.  Walls, roofs and facades take a `Palette`, so a brick hall and
+away.  On an odd `Dims=n,n` rhombus they stand on the hex disc round
+its centre tile and keep the two tips outside it as yards
+(`core_frame`).  Walls, roofs and facades take a `Palette`, so a brick hall and
 a plastered mine house are the same parts.
 """
 from __future__ import annotations
@@ -22,7 +24,7 @@ from .building import (
     NEIGHBOURS, SQRT3, composite, footprint, ground_cell, render_tiles,
     tile_centre)
 from .hex_synth import HexGeom, hash_noise01
-from .render import Model, render, unit
+from .render import Lighting, Model, render, unit
 from .solids import Frame, add_block, add_face, add_roof, add_solid
 
 RHOMBUS_FRAME = Frame((0.5, -SQRT3 / 2), origin=(0.5, -SQRT3 / 2))
@@ -39,6 +41,17 @@ class Palette:
     plinth: tuple[int, int, int] = (150, 142, 128)
     glass: tuple[int, int, int] = (52, 62, 84)
     door: tuple[int, int, int] = (70, 44, 32)
+
+
+
+def core_frame(n: int) -> Frame:
+    """Frame of a `Dims=n,n` rhombus, `n` odd: the origin on its centre
+    tile, `s` along the long diagonal towards the front tip.  The disc
+    of tiles within `(n - 1) / 2` steps of the centre reaches 2 world
+    units along `s` and 2.6 across it; the tip tile centres lie at
+    `s = ±1.5 (n - 1)`."""
+    c = (n - 1) // 2
+    return Frame(RHOMBUS_FRAME.u, origin=tile_centre(c, c))
 
 
 # --- Ground -------------------------------------------------------------------
@@ -88,12 +101,17 @@ def footprint_outline(dims, inset: float = 0.0
     return [(moved(a), moved(b)) for a, b, _ in edges]
 
 
-def ground(model: Model, shader):
-    """One flat quad over the whole rhombus, coloured by `shader`; each
-    tile's render clips it to its own hex."""
-    pts = [RHOMBUS_FRAME.world(s, p, 0.002)
-           for s, p in ((-2.2, -1.8), (3.2, -1.8), (3.2, 1.8), (-2.2, 1.8))]
-    add_face(model, pts, (0, 0, 0), outward=RHOMBUS_FRAME.world(0, 0, -1),
+def ground(model: Model, shader, dims=(2, 2), outline=None):
+    """One flat quad over the whole footprint, coloured by `shader`;
+    each tile's render clips it to its own hex.  With `outline`, four
+    plan corners, the quad covers only that and the engine's ground
+    shows round it."""
+    if outline is None:
+        xs, ys = zip(*(tile_centre(x, y) for x, y in footprint(dims)))
+        x0, x1, y0, y1 = min(xs) - 1, max(xs) + 1, min(ys) - 1, max(ys) + 1
+        outline = [(x0, y0), (x1, y0), (x1, y1), (x0, y1)]
+    pts = [(x, y, 0.002) for x, y in outline]
+    add_face(model, pts, (0, 0, 0), outward=(*outline[0], -1.0),
              shader=shader)
 
 
@@ -281,15 +299,18 @@ def add_beam(model, a, b, w, color, *, up=(0.0, 0.0, 1.0), **kw):
 
 # --- Bake ---------------------------------------------------------------------
 
-def bake_tiles(model: Model, dims, out_png: Path, *, levels: int = 4
-               ) -> list[str]:
+def bake_tiles(model: Model, dims, out_png: Path, *, levels: int = 4,
+               lighting: Lighting | None = None) -> list[str]:
     """Write the atlas of `model` sliced over `dims` tiles, one column
     per tile and one row per height; return the `.dat` image lines.
+    A tile the model draws nothing on is left out of the footprint
+    (`cell[0][y][x]=0`), free for roads and other buildings.
     `levels` is the most heights a tile may take."""
-    tiles = render_tiles(model, dims, levels=levels, ambient=AMBIENT)
+    tiles = render_tiles(model, dims, levels=levels, ambient=AMBIENT,
+                         lighting=lighting)
     keys = footprint(dims)
     rows = max(len(c) for c in tiles.values())
-    blank = np.zeros_like(tiles[keys[0]][0])
+    blank = np.zeros_like(next(c for c in tiles.values() if c)[0])
     entries = [(f"{key}[{z}]",
                 lambda c=(tiles[key][z] if z < len(tiles[key]) else blank): c)
                for z in range(rows) for key in keys]
@@ -297,7 +318,8 @@ def bake_tiles(model: Model, dims, out_png: Path, *, levels: int = 4
     stem = out_png.stem
     return [f"BackImage[0][{y}][{x}][{z}][0][0]={stem}.{z}.{col}"
             for col, (x, y) in enumerate(keys)
-            for z in range(len(tiles[(x, y)]))]
+            for z in range(len(tiles[(x, y)]))] + [
+        f"cell[0][{y}][{x}]=0" for x, y in keys if not tiles[(x, y)]]
 
 
 def bake_rotations(models: list[Model], out_png: Path) -> list[str]:
@@ -364,14 +386,15 @@ def set_layouts(dat: Path, layouts: int | dict[str, int]) -> None:
     edit_dat(dat, edit)
 
 
-IMAGE_LINE = re.compile(r"^\s*(Back|Front)Image\[|^\s*animation_time=",
-                        re.I)
+IMAGE_LINE = re.compile(
+    r"^\s*(Back|Front)Image\[|^\s*cell\[|^\s*animation_time=", re.I)
 
 
 def rewrite_images(dat: Path, images: dict[str, list[str]]) -> None:
-    """Replace the image lines of each named object in `dat`, its
-    `animation_time`, which only animated the replaced images, and the
-    comments among them, which described the old cells."""
+    """Replace the image and `cell` lines of each named object in
+    `dat`, its `animation_time`, which only animated the replaced
+    images, and the comments among them, which described the old
+    cells."""
     def edit(lines):
         pending = dict(images)
         out, name, in_images = [], None, False
@@ -390,10 +413,12 @@ def rewrite_images(dat: Path, images: dict[str, list[str]]) -> None:
     edit_dat(dat, edit)
 
 
-def preview(models: list[Model], dims, out: Path, *, levels: int = 4) -> None:
+def preview(models: list[Model], dims, out: Path, *, levels: int = 4,
+            lighting: Lighting | None = None) -> None:
     """The models side by side on grass, as the engine draws them."""
     grass = ground_cell(HexGeom())
-    sheets = [composite(render_tiles(m, dims, levels=levels, ambient=AMBIENT),
+    sheets = [composite(render_tiles(m, dims, levels=levels, ambient=AMBIENT,
+                                     lighting=lighting),
                         grass)
               for m in models]
     sheet = Image.new("RGBA", (sum(s.width for s in sheets),

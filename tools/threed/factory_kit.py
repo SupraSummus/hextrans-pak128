@@ -72,22 +72,26 @@ def chimney(model, fr: Frame, s, p, h, *, r0=0.07, r1=0.05, color=BRICK):
 
 
 def cylinder(model, fr: Frame, s, p, r, z0, z1, color, *, roof="flat",
-             n=16, shader=None, dome=0.5):
+             n=16, shader=None, dome=0.5, material=None):
     """Upright tank or silo; `roof` is `flat`, `cone` or `dome`, the
-    dome `dome * r` high."""
+    dome `dome * r` high.  The side is brick or plaster grain unless a
+    `shader` or a `material` (a steel tank) says otherwise."""
+    if shader is None and material is None:
+        shader = speckle_shader(color)
     add_frustum(model, fr, s, p, r, r, z0, z1, color, n=n,
-                side_shader=shader or speckle_shader(color))
+                side_shader=shader, material=material)
     shade = tuple(int(c * 0.9) for c in color)
     if roof == "cone":
         add_frustum(model, fr, s, p, r * 1.03, 0.0, z1, z1 + r * 0.6, shade,
-                    n=n)
+                    n=n, material=material)
     elif roof == "dome":
         steps = 4
         for k in range(steps):
             a0, a1 = k / steps * math.pi / 2, (k + 1) / steps * math.pi / 2
             add_frustum(model, fr, s, p, r * math.cos(a0), r * math.cos(a1),
                         z1 + r * dome * math.sin(a0),
-                        z1 + r * dome * math.sin(a1), shade, n=n)
+                        z1 + r * dome * math.sin(a1), shade, n=n,
+                        material=material)
 
 
 def legs(model, fr: Frame, s, p, r, h, color=STEEL):
