@@ -87,6 +87,8 @@ Next move: a traffic light scene with a post per arm
 at the arm's right-hand corner,
 baking the 14 sets of arms in 6 states
 into `p128_sign_road_trafficlights.dat`,
+and again with the post at the left-hand corner
+as `lightimage_left` for drive-on-left,
 with the square sheet moved to `src/`.
 
 **Cliff back-wall notch at indices 9 and 10.**
