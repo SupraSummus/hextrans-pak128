@@ -330,7 +330,7 @@ class RoadSurface(wt.CrossSection):
 
 BARRIER_INSET = 0.03       # from the carriageway's edge to the barrier
 POST_STEP = 0.12
-# A barrier's side facing the camera is lit by 0.44 to 0.63, by its
+# A barrier's side facing the camera is lit by 0.25 to 0.61, by its
 # axis; its colours are divided by the mean, and its top's by FLAT_SHADE.
 WALL_SHADE = sum(face_shade((math.cos(a), math.sin(a), 0.0))
                  for a in np.radians([-30, -90, -150])) / 3

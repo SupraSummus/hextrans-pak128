@@ -48,9 +48,10 @@ Conventions:
   mirroring `synth_geometry.h`): the world hex of radius `HEX_TILE_RADIUS`
   maps onto the engine's W-wide × W/2-tall flat-top silhouette so a 3D
   scene shares one geometry source with the parametric ground bakers.
-- Sun: from south, 60 deg above horizon (pak128 standard, see
-  devdocs/128painting.txt).  Same world-space sun direction in both
-  projections; what differs is only the projection of geometry.
+- Sun: 60 deg above horizon from the bottom-left corner of the screen
+  (pak128 standard, see devdocs/128painting.txt): south in the square
+  camera's world (`SUN_DIR`), south-west in the hex camera's
+  (`HEX_SUN_DIR`).
 """
 from __future__ import annotations
 
@@ -90,6 +91,16 @@ def unit(v):
 SUN_DIR = unit([
     0.0,
     float(np.cos(np.deg2rad(60.0))),
+    -float(np.sin(np.deg2rad(60.0))),
+])
+# The hex camera has no yaw, so the sun of pak128's rule, the bottom-left
+# corner of the screen, is south-west in the world, as the engine lights
+# its hex ground from (`hex_synth.LIGHT`).  Same height as `SUN_DIR`, so
+# a flat top takes the same light.  From due south it would stand behind
+# the camera, every shadow hidden behind what casts it.
+HEX_SUN_DIR = unit([
+    float(np.cos(np.deg2rad(60.0)) * np.sqrt(0.5)),
+    float(np.cos(np.deg2rad(60.0)) * np.sqrt(0.5)),
     -float(np.sin(np.deg2rad(60.0))),
 ])
 
@@ -391,7 +402,7 @@ class SquareCamera:
     """
     screen_center_y: float = SCREEN_CENTER_Y_GROUND
     ambient: float = 0.25
-    sun_dir: tuple | None = None  # None → SUN_DIR
+    sun_dir: tuple = tuple(SUN_DIR)
     img_size: int = IMG_SIZE
 
 
@@ -404,7 +415,7 @@ class HexCamera:
     """
     anchor_y: int | None = None
     ambient: float = 0.25
-    sun_dir: tuple | None = None
+    sun_dir: tuple = tuple(HEX_SUN_DIR)
     geom: HexGeom = field(default_factory=HexGeom)
     # World (x, y) drawn at the cell centre and clipped to: the tile of
     # a multi-tile model.  `levels` stacks that many cells, each a
@@ -415,7 +426,8 @@ class HexCamera:
 
 
 # --- Render -------------------------------------------------------------------
-def face_shade(normal, ambient: float = HexCamera.ambient, sun=SUN_DIR):
+def face_shade(normal, ambient: float = HexCamera.ambient,
+               sun=HEX_SUN_DIR):
     """Factor `render` lights a face of this normal by, flat shading;
     a shader that picks the colours the player should see divides it out."""
     return ambient + (1.0 - ambient) * max(0.0, -dot(sun, normal))
@@ -436,7 +448,7 @@ def render(model: Model, camera, *, layer_filter=None, plan_keep=None,
     `plan_keep`: hex only, world `(x, y)` arrays -> mask of the pixels
     to draw, on top of the tile clip; cuts a model on a vertical plane.
     """
-    sun = SUN_DIR if camera.sun_dir is None else unit(camera.sun_dir)
+    sun = unit(camera.sun_dir)
     if getattr(camera, "lighting", None) is not None:
         rgba = _render_lit(model, camera, sun, layer_filter, plan_keep)
         if out_path is not None:
