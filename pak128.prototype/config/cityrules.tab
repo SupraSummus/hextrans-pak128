@@ -395,4 +395,9 @@ road_27.chance = -4
 road_28 = ....... ...S... .S.SS.. sssnHH. .ssSS.. ..ssS.. ...s...
 road_28.chance = -4
 
+# pak64's road_1: carry a street on from a lone road tile.  A one-tile
+# townhall seeds one such tile, and every rule above wants two in a row.
+road_29 = .H. SnS .sS
+road_29.chance = 8
+
 ### End of file
