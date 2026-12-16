@@ -38,7 +38,8 @@ maintenance=500
 intro_year = 1860
 retire_year = 1920
 
-Image[n,e,s,w][0-1] = p128_sign_rail_signals_classic_modern.0.<4*$1 + $0>
+Image[n,se,s,nw][0-1] = p128_sign_rail_signals_classic_modern.0.<4*$1 + $0>
+Image[ne,sw][0-1]=p128_sign_rail_signals_classic_modern.0.<4*$1 + 2*$0>
 Icon=> p128_sign_rail_signals_classic_modern.0.12
 Cursor=p128_sign_rail_signals_classic_modern.1.12
 
@@ -57,7 +58,8 @@ maintenance=1000
 intro_year = 1860
 retire_year = 1920
 
-Image[n,e,s,w][0-1] = p128_sign_rail_signals_classic_modern.2.<4*$1 + $0>
+Image[n,se,s,nw][0-1] = p128_sign_rail_signals_classic_modern.2.<4*$1 + $0>
+Image[ne,sw][0-1]=p128_sign_rail_signals_classic_modern.2.<4*$1 + 2*$0>
 Icon=> p128_sign_rail_signals_classic_modern.2.12
 Cursor=p128_sign_rail_signals_classic_modern.3.12
 
@@ -76,7 +78,8 @@ maintenance=1000
 intro_year = 1860
 retire_year = 1920
 
-Image[n,e,s,w][0-2] = p128_sign_rail_signals_classic_modern.4.<4*$1 + $0>
+Image[n,se,s,nw][0-2] = p128_sign_rail_signals_classic_modern.4.<4*$1 + $0>
+Image[ne,sw][0-2]=p128_sign_rail_signals_classic_modern.4.<4*$1 + 2*$0>
 Icon=> p128_sign_rail_signals_classic_modern.4.12
 Cursor=p128_sign_rail_signals_classic_modern.5.12
 
@@ -95,7 +98,8 @@ maintenance=2000
 intro_year = 1860
 retire_year = 1920
 
-Image[n,e,s,w][0-1] = p128_sign_rail_signals_classic_modern.6.<4*$1 + $0>
+Image[n,se,s,nw][0-1] = p128_sign_rail_signals_classic_modern.6.<4*$1 + $0>
+Image[ne,sw][0-1]=p128_sign_rail_signals_classic_modern.6.<4*$1 + 2*$0>
 Icon=> p128_sign_rail_signals_classic_modern.6.12
 Cursor=p128_sign_rail_signals_classic_modern.7.12
 
@@ -115,7 +119,8 @@ maintenance=4000
 intro_year = 1860
 retire_year = 1920
 
-Image[n,e,s,w][0-1] = p128_sign_rail_signals_classic_modern.8.<4*$1 + $0>
+Image[n,se,s,nw][0-1] = p128_sign_rail_signals_classic_modern.8.<4*$1 + $0>
+Image[ne,sw][0-1]=p128_sign_rail_signals_classic_modern.8.<4*$1 + 2*$0>
 Icon=> p128_sign_rail_signals_classic_modern.8.12
 Cursor=p128_sign_rail_signals_classic_modern.9.12
 
@@ -141,7 +146,8 @@ maintenance=500
 intro_year = 1920
 retire_year = 1970
 
-Image[n,e,s,w][0-3]=p128_sign_rail_signals_classic_modern.<$1/2 + 0>.<4*($1 % 2) + $0>
+Image[n,se,s,nw][0-3]=p128_sign_rail_signals_classic_modern.<$1/2 + 0>.<4*($1 % 2) + $0>
+Image[ne,sw][0-3]=p128_sign_rail_signals_classic_modern.<$1/2 + 0>.<4*($1 % 2) + 2*$0>
 Icon=> p128_sign_rail_signals_classic_modern.0.13
 Cursor=p128_sign_rail_signals_classic_modern.1.13
 
@@ -161,7 +167,8 @@ maintenance=1000
 intro_year = 1920
 retire_year = 1970
 
-Image[n,e,s,w][0-5]=p128_sign_rail_signals_classic_modern.<$1/3 + 2>.<4*($1 % 3) + $0>
+Image[n,se,s,nw][0-5]=p128_sign_rail_signals_classic_modern.<$1/3 + 2>.<4*($1 % 3) + $0>
+Image[ne,sw][0-5]=p128_sign_rail_signals_classic_modern.<$1/3 + 2>.<4*($1 % 3) + 2*$0>
 Icon=> p128_sign_rail_signals_classic_modern.2.13
 Cursor=p128_sign_rail_signals_classic_modern.3.13
 
@@ -181,7 +188,8 @@ maintenance=1000
 intro_year = 1920
 retire_year = 1970
 
-Image[n,e,s,w][0-5]=p128_sign_rail_signals_classic_modern.<$1/3 + 4>.<4*($1 % 3) + $0>
+Image[n,se,s,nw][0-5]=p128_sign_rail_signals_classic_modern.<$1/3 + 4>.<4*($1 % 3) + $0>
+Image[ne,sw][0-5]=p128_sign_rail_signals_classic_modern.<$1/3 + 4>.<4*($1 % 3) + 2*$0>
 Icon=> p128_sign_rail_signals_classic_modern.4.13
 Cursor=p128_sign_rail_signals_classic_modern.5.13
 
@@ -201,7 +209,8 @@ maintenance=2000
 intro_year = 1920
 retire_year = 1970
 
-Image[n,e,s,w][0-3]=p128_sign_rail_signals_classic_modern.<$1/2 + 6>.<4*($1 % 2) + $0>
+Image[n,se,s,nw][0-3]=p128_sign_rail_signals_classic_modern.<$1/2 + 6>.<4*($1 % 2) + $0>
+Image[ne,sw][0-3]=p128_sign_rail_signals_classic_modern.<$1/2 + 6>.<4*($1 % 2) + 2*$0>
 Icon=> p128_sign_rail_signals_classic_modern.6.13
 Cursor=p128_sign_rail_signals_classic_modern.7.13
 
@@ -222,7 +231,8 @@ maintenance=4000
 intro_year = 1920
 retire_year = 1970
 
-Image[n,e,s,w][0-3]=p128_sign_rail_signals_classic_modern.<$1/2 + 8>.<4*($1 % 2) + $0>
+Image[n,se,s,nw][0-3]=p128_sign_rail_signals_classic_modern.<$1/2 + 8>.<4*($1 % 2) + $0>
+Image[ne,sw][0-3]=p128_sign_rail_signals_classic_modern.<$1/2 + 8>.<4*($1 % 2) + 2*$0>
 Icon=> p128_sign_rail_signals_classic_modern.8.13
 Cursor=p128_sign_rail_signals_classic_modern.9.13
 
@@ -242,7 +252,8 @@ maintenance=4000
 intro_year = 1920
 retire_year = 1970
 
-Image[n,e,s,w][0]=p128_sign_rail_signals_classic_modern.10.<$0>
+Image[n,se,s,nw][0]=p128_sign_rail_signals_classic_modern.10.<$0>
+Image[ne,sw][0]=p128_sign_rail_signals_classic_modern.10.<2*$0>
 Icon=> p128_sign_rail_signals_classic_modern.10.13
 Cursor=p128_sign_rail_signals_classic_modern.11.13
 
@@ -261,7 +272,8 @@ maintenance=250
 intro_year = 1810
 retire_year = 1970
 
-Image[n,e,s,w][0]=p128_sign_rail_signals_classic_modern.12.<$0>
+Image[n,se,s,nw][0]=p128_sign_rail_signals_classic_modern.12.<$0>
+Image[ne,sw][0]=p128_sign_rail_signals_classic_modern.12.<2*$0>
 Icon=> p128_sign_rail_signals_classic_modern.12.13
 Cursor=p128_sign_rail_signals_classic_modern.13.13
 
@@ -287,7 +299,8 @@ maintenance=500
 
 intro_year = 1970
 
-Image[n,e,s,w][0-1]=p128_sign_rail_signals_classic_modern.1.<4*$1 + $0>
+Image[n,se,s,nw][0-1]=p128_sign_rail_signals_classic_modern.1.<4*$1 + $0>
+Image[ne,sw][0-1]=p128_sign_rail_signals_classic_modern.1.<4*$1 + 2*$0>
 Icon=> p128_sign_rail_signals_classic_modern.0.14
 Cursor=p128_sign_rail_signals_classic_modern.1.14
 
@@ -306,7 +319,8 @@ maintenance=1000
 
 intro_year = 1970
 
-Image[n,e,s,w][0-2]=p128_sign_rail_signals_classic_modern.3.<4*$1 + $0>
+Image[n,se,s,nw][0-2]=p128_sign_rail_signals_classic_modern.3.<4*$1 + $0>
+Image[ne,sw][0-2]=p128_sign_rail_signals_classic_modern.3.<4*$1 + 2*$0>
 Icon=> p128_sign_rail_signals_classic_modern.2.14
 Cursor=p128_sign_rail_signals_classic_modern.3.14
 
@@ -324,7 +338,8 @@ maintenance=1000
 
 intro_year = 1970
 
-Image[n,e,s,w][0-2]=p128_sign_rail_signals_classic_modern.5.<4*$1 + $0>
+Image[n,se,s,nw][0-2]=p128_sign_rail_signals_classic_modern.5.<4*$1 + $0>
+Image[ne,sw][0-2]=p128_sign_rail_signals_classic_modern.5.<4*$1 + 2*$0>
 Icon=> p128_sign_rail_signals_classic_modern.4.14
 Cursor=p128_sign_rail_signals_classic_modern.5.14
 
@@ -343,7 +358,8 @@ is_longblocksignal=1
 
 intro_year = 1970
 
-Image[n,e,s,w][0-1]=p128_sign_rail_signals_classic_modern.7.<4*$1 + $0>
+Image[n,se,s,nw][0-1]=p128_sign_rail_signals_classic_modern.7.<4*$1 + $0>
+Image[ne,sw][0-1]=p128_sign_rail_signals_classic_modern.7.<4*$1 + 2*$0>
 Icon=> p128_sign_rail_signals_classic_modern.6.14
 Cursor=p128_sign_rail_signals_classic_modern.7.14
 
@@ -363,7 +379,8 @@ maintenance=4000
 
 intro_year = 1970
 
-Image[n,e,s,w][0-1]=p128_sign_rail_signals_classic_modern.9.<4*$1 + $0>
+Image[n,se,s,nw][0-1]=p128_sign_rail_signals_classic_modern.9.<4*$1 + $0>
+Image[ne,sw][0-1]=p128_sign_rail_signals_classic_modern.9.<4*$1 + 2*$0>
 Icon=> p128_sign_rail_signals_classic_modern.8.14
 Cursor=p128_sign_rail_signals_classic_modern.9.14
 
@@ -381,7 +398,8 @@ maintenance=4000
 
 intro_year = 1970
 
-Image[n,e,s,w][0]=p128_sign_rail_signals_classic_modern.11.<$0>
+Image[n,se,s,nw][0]=p128_sign_rail_signals_classic_modern.11.<$0>
+Image[ne,sw][0]=p128_sign_rail_signals_classic_modern.11.<2*$0>
 Icon=> p128_sign_rail_signals_classic_modern.10.14
 Cursor=p128_sign_rail_signals_classic_modern.11.14
 
@@ -400,7 +418,8 @@ maintenance=250
 
 intro_year = 1970
 
-Image[n,e,s,w][0]=p128_sign_rail_signals_classic_modern.13.<$0>
+Image[n,se,s,nw][0]=p128_sign_rail_signals_classic_modern.13.<$0>
+Image[ne,sw][0]=p128_sign_rail_signals_classic_modern.13.<2*$0>
 Icon=> p128_sign_rail_signals_classic_modern.12.14
 Cursor=p128_sign_rail_signals_classic_modern.13.14
 

@@ -15,7 +15,8 @@ maintenance=8000
 
 intro_year=1800
 
-image[0-3]=p128_sign_road_bollards.1.<$0>
+image[s_n,se_nw][0-1]=p128_sign_road_bollards.1.<2*$1 + $0>
+image[sw_ne][0-1]=p128_sign_road_bollards.1.<2*$0>
 Icon=> p128_sign_road_bollards.1.4
 Cursor=p128_sign_road_bollards.1.5
 

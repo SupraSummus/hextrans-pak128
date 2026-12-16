@@ -22,7 +22,8 @@ offset_left=0
 
 intro_year=1965
 
-Image[n,e,s,w][0]=p128_sign_air_oneway_taxiway.0.<$0>
+Image[n,se,s,nw][0]=p128_sign_air_oneway_taxiway.0.<$0>
+Image[ne,sw][0]=p128_sign_air_oneway_taxiway.0.<2*$0>
 
 icon=> p128_sign_air_oneway_taxiway.0.4
 cursor=p128_sign_air_oneway_taxiway.0.5

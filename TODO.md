@@ -71,25 +71,18 @@ under a deck carrying the road surface or the track,
 on the six ordered pairs of axes,
 the deck raised in the closed images.
 
-**Signs, signals and traffic lights on the third axis.**
-The engine draws a sign or signal facing NE or SW
-from `image_ne_sw[n]` and `frontimage_ne_sw[n]`
-(engine `roadsign_desc_t::direction_slot`),
-and a traffic light from `lightimage[<arms>][<state>]`:
-an image for each set of arms on one half of the junction,
-SE, S and SW before the vehicles, NW, N and NE behind them,
-in each of the six states, N-S, NW-SE and NE-SW green, then yellow
-(engine `roadsign_desc_t::get_light_image_id`).
-Without them NE and SW are drawn as N and S,
-and a light shows its NE-SW phases as N-S.
-No `.dat` under `infrastructure/road_signs/` or `rail_signals/` has them yet.
-Next move: a traffic light scene with a post per arm
-at the arm's right-hand corner,
-baking the 14 sets of arms in 6 states
-into `p128_sign_road_trafficlights.dat`,
-and again with the post at the left-hand corner
-as `lightimage_left` for drive-on-left,
-with the square sheet moved to `src/`.
+**Signs and signals on the third axis.**
+A sign or signal has an image for each of the six edges it can face,
+`image[<edge>][<state>]` (engine `roadsign_desc_t::place`).
+The `.dat` files under `infrastructure/road_signs/`, `rail_signals/`,
+`schwebebahn_all/` and `airport_ways_items/` point `ne` and `sw`
+at the square art of `n` and `s`,
+and the `n` and `s` art was drawn for a way that runs 60° off the hex N-S one,
+so a signal on the N-S axis stands well away from its track.
+Next move: a rail signal scene after `road_signs/hex_trafficlights`,
+a mast on the right of each of the six edges in each state,
+baking all six edge keys into `p128_sign_rail_signals_classic_modern.dat`,
+then the other signal and sign families on it.
 
 **Cliff back-wall notch at indices 9 and 10.**
 `landscape/grounds/back_wall/render.py` bakes the middle-slope indices 9 and 10

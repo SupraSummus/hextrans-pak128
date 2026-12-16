@@ -13,7 +13,8 @@ is_private=1
 cost=8000
 maintenance=8000
 
-Image[0-3]=p128_sign_railgate.1.<$0>
+Image[s_n,se_nw][0-1]=p128_sign_railgate.1.<2*$1 + $0>
+Image[sw_ne][0-1]=p128_sign_railgate.1.<2*$0>
 Icon=> p128_sign_railgate.1.4
 Cursor=p128_sign_railgate.1.5
 
