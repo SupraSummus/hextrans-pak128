@@ -1,11 +1,11 @@
 """Shared baker for hex way-asset atlases.
 
-Every hex way asset (rail tracks, roads, future trams) emits the same
-three atlases — flat ribi cells, axis-slope crossings, half-slope
-stubs — and uses the same chord/caps frame machinery from
+Every hex way asset emits the same atlases — flat ribi cells and,
+unless it is built on flat ground only, axis-slope crossings and
+half-slope stubs — and uses the same chord/caps frame machinery from
 `way_topology.py`.  This module is the single bake entry point that
 threads a `CrossSection` through `for_edges_paths` / `lay_axis_slope`
-/ `lay_axis_slope_half` and writes the three PNGs.
+/ `lay_axis_slope_half` and writes the PNGs.
 
 Caller responsibility shrinks to: define a `CrossSection`, point at
 an output dir, declare whether the tier has `has_double_slopes`.
@@ -51,23 +51,37 @@ def _render_slope_half(cs: wt.CrossSection, low_edge: str, *, steps: int, high_h
 
 def bake_way_atlases(cs: wt.CrossSection, *, out_dir: Path, name: str,
                      has_double_slopes: bool = False,
-                     pond: bool = False) -> None:
-    """Bake the three hex atlases for one way asset.
+                     lone: bool = False, slopes: bool = True) -> None:
+    """Bake the hex atlases for one way asset.
 
     - `<name>_hex.png` — 8×8 ribi atlas (63 cells, last slot empty),
       in `HEX_ENTRIES` popcount-then-ribi order.
-    - `<name>_hex_slope.png` — axis crossings.  1×6 for single-height
+    - `<name>_hex_slope.png`, when `slopes` — axis crossings.  1×6 for single-height
       only; 2×6 for `has_double_slopes` tiers (row 0 single, row 1
       `0→2` double).
-    - `<name>_hex_slope_half.png` — half-slope stubs (way ends on the
+    - `<name>_hex_slope_half.png`, when `slopes` — half-slope stubs (way ends on the
       ramp's low or high edge).  2×6 (row 0 = low halves, row 1 =
       high halves) for single-height only; 4×6 with rows 2-3 carrying
       the matching double-height variants when `has_double_slopes`.
-    - `<name>_hex_pond.png` when `pond` — the way through no edge,
-      for `Image[-]`, which a water way draws as a pond.
+    - `<name>_hex_lone.png`, when `lone` — the way through no edge,
+      for `Image[-]`, a tile with no neighbour.
 
     `dat_image_lines` gives the `.dat` key of each cell.
     """
+    if slopes:
+        _bake_slopes(cs, out_dir=out_dir, name=name,
+                     has_double_slopes=has_double_slopes)
+    bake_atlas(out_png=out_dir / f"{name}_hex.png",
+               entries=[(ribi, lambda edges=edges: render_flat(cs, edges))
+                        for ribi, edges in HEX_ENTRIES],
+               cols_per_row=8)
+    if lone:
+        bake_atlas(out_png=out_dir / f"{name}_hex_lone.png",
+                   entries=[("-", lambda: render_flat(cs, ()))])
+
+
+def _bake_slopes(cs: wt.CrossSection, *, out_dir: Path, name: str,
+                 has_double_slopes: bool) -> None:
     slope_entries = [
         (label, lambda e=edge: _render_slope(cs, e, steps=1))
         for label, edge in SLOPE_HEX_ENTRIES
@@ -89,25 +103,20 @@ def bake_way_atlases(cs: wt.CrossSection, *, out_dir: Path, name: str,
                entries=slope_entries, cols_per_row=6)
     bake_atlas(out_png=out_dir / f"{name}_hex_slope_half.png",
                entries=slope_half_entries, cols_per_row=6)
-    bake_atlas(out_png=out_dir / f"{name}_hex.png",
-               entries=[(ribi, lambda edges=edges: render_flat(cs, edges))
-                        for ribi, edges in HEX_ENTRIES],
-               cols_per_row=8)
-    if pond:
-        bake_atlas(out_png=out_dir / f"{name}_hex_pond.png",
-                   entries=[("-", lambda: render_flat(cs, ()))])
 
 
 def dat_image_lines(name: str, *, season: int = 0,
                     has_double_slopes: bool = False,
-                    pond: bool = False) -> list[str]:
+                    lone: bool = False, slopes: bool = True) -> list[str]:
     """The `.dat` lines keying the cells `bake_way_atlases` writes for
     `name`, for one season.  A narrow and a wide ramp climb the same
     chord, so their keys share a cell; a double ramp has no wide form."""
     k = f"[{season}]"
-    lines = [f"Image[-]{k}={name}_hex_pond.0.0"] if pond else []
+    lines = [f"Image[-]{k}={name}_hex_lone.0.0"] if lone else []
     lines += [f"Image[{label}]{k}={name}_hex.{i // 8}.{i % 8}"
               for i, (label, _) in enumerate(HEX_ENTRIES)]
+    if not slopes:
+        return lines
 
     def keyed(label, cell):
         axis, rest = (label.split("_", 1) + [""])[:2]
@@ -116,9 +125,9 @@ def dat_image_lines(name: str, *, season: int = 0,
             keys.append(f"{axis}_wide_{rest}" if rest else f"{axis}_wide")
         return [f"ImageUp[{key}]{k}={cell}" for key in keys]
 
-    slopes = SLOPE_HEX_ENTRIES + (SLOPE_HEX_DOUBLE_ENTRIES
-                                  if has_double_slopes else [])
-    for i, (label, _) in enumerate(slopes):
+    ramps = SLOPE_HEX_ENTRIES + (SLOPE_HEX_DOUBLE_ENTRIES
+                                 if has_double_slopes else [])
+    for i, (label, _) in enumerate(ramps):
         lines += keyed(label, f"{name}_hex_slope.{i // 6}.{i % 6}")
     halves = SLOPE_HEX_HALF_ENTRIES + (SLOPE_HEX_HALF_DOUBLE_ENTRIES
                                        if has_double_slopes else [])

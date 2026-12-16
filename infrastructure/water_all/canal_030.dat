@@ -273,7 +273,7 @@ intro_month=1
 icon=> canal_030.0.6
 cursor=canal_030.0.7,0,-16
 #SUMMER
-Image[-][0]=canal_030_hex_pond.0.0
+Image[-][0]=canal_030_hex_lone.0.0
 Image[se][0]=canal_030_hex.0.0
 Image[s][0]=canal_030_hex.0.1
 Image[sw][0]=canal_030_hex.0.2
