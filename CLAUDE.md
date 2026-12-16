@@ -523,9 +523,13 @@ What to know before porting the next one:
   or leave them out.
   `factories/hex_oil/scene.py`'s refinery is the 3x3 example:
   it stands on a rectangle that covers the disc,
-  and `bake_tiles` writes `cell[0][y][x]=0`
+  and `bake_tiles` writes `cell[l][y][x]=0`
   for each tile the model leaves empty,
   which a factory then leaves free for roads and other buildings.
+  Facing SE or NW, the engine lays a layout out on axes 120° apart,
+  where the empty tips fall on the other diagonal,
+  so a building with empty tiles bakes layout 1 as well
+  (`bake_tiles(layouts=2)`).
 - **Fence.**
   A fence along `footprint_outline` follows the hex teeth.
   A straight fence closes a plot inside the footprint;

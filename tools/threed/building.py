@@ -37,17 +37,60 @@ def footprint(dims: tuple[int, int]) -> list[tuple[int, int]]:
     return [(x, y) for y in range(dims[1]) for x in range(dims[0])]
 
 
+# The edge each layout faces, as an index of NEIGHBOURS: S, SE, N, NW,
+# NE, SW (the engine's ribi_t::layout_to_ribi).
+LAYOUT_EDGE = (1, 0, 4, 3, 5, 2)
+
+
+def layout_frame(layout: int, dims: tuple[int, int]):
+    """The axial steps `(u, v)` from tile `(x, y)` to `(x + 1, y)` and
+    `(x, y + 1)` of `layout`, and its dims: the engine's
+    `building_desc_t::get_footprint` for a building that has the layout.
+    Layout 0 has +x SE and +y S."""
+    e = LAYOUT_EDGE[layout]
+    along, across = NEIGHBOURS[e % 3], NEIGHBOURS[(e + 2) % 3]
+    if layout & 1:
+        return along, across, (dims[1], dims[0])
+    return across, along, dims
+
+
+def layout_tile(layout: int, dims, x: int, y: int) -> tuple[int, int]:
+    """Axial offset of tile `(x, y)` of `layout` from its origin."""
+    u, v, _ = layout_frame(layout, dims)
+    return u[0] * x + v[0] * y, u[1] * x + v[1] * y
+
+
+def layout_turn(dims, layout: int):
+    """`(angle, pivot, to)` that turn a model built facing S on layout
+    0's tiles to face the side of `layout` on that layout's tiles
+    (`render.Model.turned`): the two footprints are the same set of
+    tiles turned, so their middles meet."""
+    def middle(lo):
+        _, _, (w, h) = layout_frame(lo, dims)
+        return tile_centre(*np.add(layout_tile(lo, dims, w - 1, h - 1),
+                                   layout_tile(lo, dims, 0, 0)) / 2)
+
+    def angle(lo):
+        x, y = tile_centre(*NEIGHBOURS[LAYOUT_EDGE[lo]])
+        return math.atan2(y, x)
+    return angle(layout) - angle(0), middle(0), middle(layout)
+
+
 def render_tiles(model: Model, dims: tuple[int, int], *, levels: int = 4,
-                 ground: bool = True,
+                 ground: bool = True, layout: int = 0,
                  **camera) -> dict[tuple[int, int], list[np.ndarray]]:
-    """Per tile, the stack of cell images from the ground up, without
-    empty cells on top.  The engine stops at the first empty height,
-    so an empty cell under a drawn one is an error.  `ground`: the
-    engine's flat ground lies round the model (see `render`); a cell
-    holding only the shadow the model throws on it counts as empty."""
+    """Per tile of `layout`, the stack of cell images from the ground
+    up, without empty cells on top.  The engine stops at the first
+    empty height, so an empty cell under a drawn one is an error.
+    `ground`: the engine's flat ground lies round the model (see
+    `render`); a cell holding only the shadow the model throws on it
+    counts as empty.  `model` faces S on layout 0's tiles, and is turned
+    to `layout` (`layout_turn`)."""
+    model = model.turned(*layout_turn(dims, layout))
     out = {}
-    for x, y in footprint(dims):
-        im = render(model, HexCamera(centre=tile_centre(x, y),
+    for x, y in footprint(layout_frame(layout, dims)[2]):
+        im = render(model, HexCamera(centre=tile_centre(
+                        *layout_tile(layout, dims, x, y)),
                                      levels=levels, **camera),
                     ground=ground)
         w = im.shape[1]

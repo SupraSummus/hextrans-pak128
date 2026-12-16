@@ -13,10 +13,11 @@ from pathlib import Path
 
 import numpy as np
 
-from .building import footprint, tile_centre
+from .building import (
+    footprint, layout_frame, layout_tile, layout_turn, tile_centre)
 from .building_kit import add_beam, edit_dat, speckle_shader, wall_quad
 from .hex_synth import HexGeom, hash_noise01
-from .render import world_to_screen_hex
+from .render import plan_turn, world_to_screen_hex
 from .solids import Frame, add_block, add_face, add_frustum, add_roof
 
 BRICK = (150, 72, 52)
@@ -325,31 +326,42 @@ def palm(model, fr: Frame, s, p, h=0.7, *, lean=(0.05, 0.03),
 
 # --- Smoke --------------------------------------------------------------------
 
-def smoke_lines(mouth, dims) -> list[str]:
-    """`SmokeTile` and `SmokeOffset` for smoke leaving the world point
-    `mouth`: the footprint tile under it, and the screen offset from
-    that tile's centre in the engine's offset units (two pixels at the
-    128 px raster, `fabrik_t::smoke`)."""
+def smoke_lines(mouth, dims, layouts: int = 1) -> list[str]:
+    """`SmokeTile[l]` and `SmokeOffset[l]` for smoke leaving the world
+    point `mouth` of a model built for layout 0, in each of `layouts`
+    layouts (`building.layout_turn`): the footprint tile under it,
+    and the screen offset from that tile's centre in the engine's offset
+    units (two pixels at the 128 px raster, `fabrik_t::smoke`)."""
     geom = HexGeom()
-    x, y = min(footprint(dims), key=lambda t: math.dist(tile_centre(*t),
-                                                         mouth[:2]))
-    cx, cy = tile_centre(x, y)
-    rel = np.array([mouth[0] - cx, mouth[1] - cy, mouth[2]])
-    sx, sy, _ = world_to_screen_hex(rel, geom) - \
-        world_to_screen_hex(np.zeros(3), geom)
-    scale = 64 / geom.w
-    return [f"SmokeTile[0]={x},{y}",
-            f"SmokeOffset[0]={round(sx * scale)},{round(sy * scale)}"]
+    out = []
+    for lo in range(layouts):
+        m = plan_turn(*layout_turn(dims, lo))(mouth)
+        x, y = min(footprint(layout_frame(lo, dims)[2]),
+                   key=lambda t: math.dist(
+                       tile_centre(*layout_tile(lo, dims, *t)), m[:2]))
+        cx, cy = tile_centre(*layout_tile(lo, dims, x, y))
+        rel = np.array([m[0] - cx, m[1] - cy, m[2]])
+        sx, sy, _ = world_to_screen_hex(rel, geom) - \
+            world_to_screen_hex(np.zeros(3), geom)
+        scale = 64 / geom.w
+        out += [f"SmokeTile[{lo}]={x},{y}",
+                f"SmokeOffset[{lo}]={round(sx * scale)},{round(sy * scale)}"]
+    return out
 
 
-SMOKE_LINE = re.compile(r"(?i)^\s*Smoke(Tile|Offset)\[0\]\s*=")
+SMOKE_LINE = re.compile(r"(?i)^\s*Smoke(Tile|Offset)\[\d+\]\s*=")
 
 
 def set_smoke(dat: Path, lines: list[str]) -> None:
-    """Replace the `SmokeTile[0]` / `SmokeOffset[0]` lines of `dat`."""
-    keys = {line.split("[")[0].lower(): line for line in lines}
-
+    """Replace the `SmokeTile[l]` / `SmokeOffset[l]` lines of `dat` with
+    `lines`, where the first of them stood."""
     def edit(old):
-        return [keys[f"smoke{m.group(1).lower()}"]
-                if (m := SMOKE_LINE.match(line)) else line for line in old]
+        out, pending = [], list(lines)
+        for line in old:
+            if SMOKE_LINE.match(line):
+                out += pending
+                pending = []
+            else:
+                out.append(line)
+        return out
     edit_dat(dat, edit)
