@@ -17,8 +17,8 @@ Passenger_demand=100
 Passenger_boost=500
 
 Smoke=industry_smoke
-SmokeTile[0]=1,0
-SmokeOffset[0]=-2,-53
+SmokeTile[0]=1,1
+SmokeOffset[0]=15,-93
 #SmokeUplift=0
 
 #Average input total 1600t
@@ -49,15 +49,18 @@ intro_year=1920
 #first petroleum refinery in Ploiești, Romania
 intro_year=1856
 
-BackImage[0][0][0][0][0]=raffinerie.0.3
-BackImage[0][1][0][0][0]=raffinerie.0.1
-BackImage[0][2][0][0][0]=raffinerie.0.0
-BackImage[0][0][1][0][0]=raffinerie.1.2
-BackImage[0][0][1][1][0]=raffinerie.0.2
-BackImage[0][1][1][0][0]=raffinerie.1.1
-BackImage[0][2][1][0][0]=raffinerie.1.0
-BackImage[0][0][2][0][0]=raffinerie.2.2
-BackImage[0][1][2][0][0]=raffinerie.2.1
-BackImage[0][2][2][0][0]=raffinerie.2.0
+BackImage[0][0][1][0][0][0]=raffinerie_hex.0.1
+BackImage[0][0][1][1][0][0]=raffinerie_hex.1.1
+BackImage[0][0][2][0][0][0]=raffinerie_hex.0.2
+BackImage[0][0][2][1][0][0]=raffinerie_hex.1.2
+BackImage[0][1][0][0][0][0]=raffinerie_hex.0.3
+BackImage[0][1][1][0][0][0]=raffinerie_hex.0.4
+BackImage[0][1][1][1][0][0]=raffinerie_hex.1.4
+BackImage[0][1][2][0][0][0]=raffinerie_hex.0.5
+BackImage[0][2][0][0][0][0]=raffinerie_hex.0.6
+BackImage[0][2][0][1][0][0]=raffinerie_hex.1.6
+BackImage[0][2][1][0][0][0]=raffinerie_hex.0.7
+cell[0][0][0]=0
+cell[0][2][2]=0
 
 # EOF
