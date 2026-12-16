@@ -74,15 +74,19 @@ the deck raised in the closed images.
 **Signs and signals on the third axis.**
 A sign or signal has an image for each of the six edges it can face,
 `image[<edge>][<state>]` (engine `roadsign_desc_t::place`).
-The `.dat` files under `infrastructure/road_signs/`, `rail_signals/`,
+`rail_signals/hex_rail_signals` bakes the classic and modern signals
+of `p128_sign_rail_signals_classic_modern.dat`.
+The other `.dat` files under `infrastructure/road_signs/`, `rail_signals/`,
 `schwebebahn_all/` and `airport_ways_items/` point `ne` and `sw`
 at the square art of `n` and `s`,
 and the `n` and `s` art was drawn for a way that runs 60° off the hex N-S one,
 so a signal on the N-S axis stands well away from its track.
-Next move: a rail signal scene after `road_signs/hex_trafficlights`,
-a mast on the right of each of the six edges in each state,
-baking all six edge keys into `p128_sign_rail_signals_classic_modern.dat`,
-then the other signal and sign families on it.
+Next move: the early signals and the rail gate
+on the parts of `hex_rail_signals`,
+moved into a kit in `tools/threed/` that `hex_trafficlights` takes too,
+then the monorail signals and the road signs.
+Signals on the left wait on the engine
+(its `TODO.md`, "Signals on the left stand on the track").
 
 **Cliff back-wall notch at indices 9 and 10.**
 `landscape/grounds/back_wall/render.py` bakes the middle-slope indices 9 and 10
