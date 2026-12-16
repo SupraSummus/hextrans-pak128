@@ -491,6 +491,16 @@ def face_shade(normal, ambient: float = HexCamera.ambient,
     return ambient + (1.0 - ambient) * max(0.0, -dot(sun, normal))
 
 
+def glowing(rgb, normal):
+    """Shader that draws a face of this normal in `rgb` whatever the
+    sun: a lamp that is lit."""
+    paint = np.array(rgb, float) / face_shade(normal)
+
+    def shader(wx, wy, sx, sy):
+        return np.tile(paint, (len(wx), 1)), np.ones(len(wx), bool)
+    return shader
+
+
 def _hex_frame(camera: HexCamera, plan_keep=None):
     """Where a hex camera draws: output `(w, h)`, `levels` cells
     stacked; world to screen, and back from a screen point to the
