@@ -24,11 +24,11 @@ from pathlib import Path
 
 import numpy as np
 
-from tools.threed.bespoke import bake_atlas
-from tools.threed.render import HexCamera, Model, face_shade, render
+from tools.threed.bespoke import bake_distinct
+from tools.threed.render import HexCamera, Model, glowing, render
 from tools.threed.solids import Frame, add_block, add_face
-from tools.threed.way import HEX_CORNERS, HEX_EDGES, RIBI_BIT_NAMES, \
-    edge_midpoint, ribi_label
+from tools.threed.way import HEX_CORNERS, RIBI_BIT_NAMES, edge_midpoint, \
+    ribi_label, right_corner
 from tools.threed.way_bake import replace_dat_images
 
 SIGNS_DIR = Path(__file__).resolve().parent.parent
@@ -70,22 +70,9 @@ def lamp(edge: str, state: int) -> int:
 def post_frame(edge: str, left: bool) -> Frame:
     """Frame at the post of `edge`'s arm, `+s` facing the traffic that
     comes in on it."""
-    mx, my = edge_midpoint(edge)
-    a, b = HEX_EDGES[edge]
-    # HEX_EDGES runs each edge anticlockwise, so its second corner is on
-    # the right of the traffic coming in over it.
-    cx, cy = HEX_CORNERS[a if left else b]
-    return Frame((mx, my), origin=(CORNER_PULL * cx, CORNER_PULL * cy))
-
-
-def glowing(rgb, fr: Frame):
-    """Shader that draws a face looking along `+s` in `rgb` whatever
-    the sun: a lamp that is lit."""
-    paint = np.array(rgb, float) / face_shade((*fr.u, 0.0))
-
-    def shader(wx, wy, sx, sy):
-        return np.tile(paint, (len(wx), 1)), np.ones(len(wx), bool)
-    return shader
+    cx, cy = HEX_CORNERS[right_corner(edge, inward=not left)]
+    return Frame(edge_midpoint(edge),
+                 origin=(CORNER_PULL * cx, CORNER_PULL * cy))
 
 
 def light(model: Model, fr: Frame, lit: int) -> None:
@@ -102,7 +89,7 @@ def light(model: Model, fr: Frame, lit: int) -> None:
                ((-LAMP_HALF, -LAMP_HALF), (LAMP_HALF, -LAMP_HALF),
                 (LAMP_HALF, LAMP_HALF), (-LAMP_HALF, LAMP_HALF))]
         add_face(model, pts, off, outward=fr.world(0, 0, z),
-                 shader=glowing(on, fr) if i == lit else None)
+                 shader=glowing(on, (*fr.u, 0.0)) if i == lit else None)
 
 
 def half_mask(half: tuple[str, ...]) -> int:
@@ -124,22 +111,15 @@ def cell(arms: int, state: int, left: bool) -> np.ndarray:
 
 def bake_pakset() -> None:
     """Atlas of the distinct cells, and the light lists keyed on it."""
-    cols = len(ARM_SETS)
-    index: dict[bytes, int] = {}
-    cells, lines = [], []
+    keys, cells = [], []
     for name in ("lightimage", "lightimage_left"):
         for state in range(STATES):
             for arms in ARM_SETS:
-                key = f"{name}[{ribi_label(arms)}][{state}]"
-                img = cell(arms, state, name.endswith("_left"))
-                i = index.setdefault(img.tobytes(), len(index))
-                if i == len(cells):
-                    cells.append((key, img))
-                lines.append(f"{key}={NAME}_hex.{i // cols}.{i % cols}")
-    bake_atlas(out_png=SIGNS_DIR / f"{NAME}_hex.png",
-               entries=[(key, lambda img=img: img) for key, img in cells],
-               cols_per_row=cols, verbose=False)
-    replace_dat_images(SIGNS_DIR / f"{NAME}.dat", {"traffic_light": lines})
+                keys.append(f"{name}[{ribi_label(arms)}][{state}]")
+                cells.append(cell(arms, state, name.endswith("_left")))
+    refs = bake_distinct(SIGNS_DIR / f"{NAME}_hex.png", cells, len(ARM_SETS))
+    replace_dat_images(SIGNS_DIR / f"{NAME}.dat", {
+        "traffic_light": [f"{k}={r}" for k, r in zip(keys, refs)]})
 
 
 if __name__ == "__main__":

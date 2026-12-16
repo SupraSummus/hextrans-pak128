@@ -86,3 +86,22 @@ def bake_atlas(*, out_png: Path, entries: Iterable[tuple[str, CellFn]],
         else:
             bbox = "EMPTY"
         print(f"  r{r}c{c}: {label:<{label_w}s} {bbox}")
+
+
+def bake_distinct(out_png: Path, cells: Iterable[np.ndarray],
+                  cols: int) -> list[str]:
+    """Atlas of `cells` holding each distinct image once, in the order
+    they first come; the `<stem>.<row>.<col>` reference of every cell
+    given, in order."""
+    index: dict[bytes, int] = {}
+    distinct, refs = [], []
+    for img in cells:
+        i = index.setdefault(img.tobytes(), len(index))
+        if i == len(distinct):
+            distinct.append(img)
+        refs.append(f"{out_png.stem}.{i // cols}.{i % cols}")
+    bake_atlas(out_png=out_png,
+               entries=[(ref, lambda img=img: img)
+                        for ref, img in zip(refs, distinct)],
+               cols_per_row=cols, verbose=False)
+    return refs

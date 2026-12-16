@@ -151,6 +151,15 @@ def edge_midpoint(edge: str) -> tuple[float, float]:
     return ((ax + bx) / 2.0, (ay + by) / 2.0)
 
 
+def right_corner(edge: str, inward: bool) -> str:
+    """Corner of `edge` on the right of traffic crossing it, into the
+    tile or out of it; on the left of the other way's traffic.
+    HEX_EDGES runs each edge anticlockwise, so traffic coming in has its
+    second corner on the right."""
+    a, b = HEX_EDGES[edge]
+    return b if inward else a
+
+
 def edge_unit_dir(edge: str) -> tuple[float, float]:
     """Unit vector along edge from its first corner to its second
     (HEX_EDGES order).  Used as the cap direction for chord segments
