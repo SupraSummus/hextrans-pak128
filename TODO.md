@@ -1,19 +1,7 @@
 # TODO
 
-Running registry of open debt for the pak 3D-modelling work. Plain
-paragraphs, not lists — adding or removing one entry produces a
-clean diff that doesn't reflow its neighbours. When an entry is
-resolved, **delete it in the same commit**: no strikethrough, no
-"done" note. Git history is the changelog. Glance at this file
-before starting new work; it doubles as a map of where the rough
-edges are.
-
-When you notice something wrong while working on something else —
-a sketchy pattern, a missing piece, an inconsistency, an
-assumption that wants verifying — log it here as a paragraph
-rather than fixing it on the spot (scope creep) or leaving it as
-an in-code `// TODO` (invisible outside that file). Concrete
-enough that someone else can pick it up cold.
+Open debt for the pak 3D-modelling work;
+`CLAUDE.md`, "Open debt registry", says how entries are kept.
 
 ## Open
 
@@ -450,4 +438,3 @@ single-tier glint amplitude too high; multi-tier brightness (e.g.
 keeping mean exact.  Both deferred until the deliverable is in-game
 and the cartoon-vs-realistic balance can be judged against the
 rest of the hex tileset.
-

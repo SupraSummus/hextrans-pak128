@@ -53,22 +53,17 @@ gives a result that's right by accident and breaks when you swap to
 the next sheet entry.
 
 Recurring lookup categories: tile-to-screen mapping
-(`display/viewport.cc`), compass directions (`dataobj/koord.cc`),
+(`display/viewport.cc`), compass directions (`dataobj/koord_hex.cc`),
 slope encoding (`dataobj/ribi.h`), hex camera + lighting
 (`tools/threed/hex_synth.py::HexGeom`, mirroring `display/hex_proj.h`),
 per-asset-class .dat keys (the matching
 `descriptor/writer/*_writer.cc`), and pak128 art conventions
 (`devdocs/128painting.txt`). Engine repo is `SupraSummus/hextrans`;
-a worktree of its `simutrans` branch is typically kept parallel to
-the pakset checkout for these lookups.
+its `simutrans` branch is the square-grid upstream
+(the engine's `AGENTS.md`, "Diff against the upstream `simutrans` branch").
 
 The engine repo is checked out locally at `/home/user/hextrans` and
-the pakset at `/home/user/hextrans-pak128`. Read, grep and edit
-through the local working trees — not the GitHub API. The MCP
-`mcp__github__*` tools are for genuine GitHub operations (PRs,
-issues, CI status, cross-repo search); using them for local file
-reads or edits costs round-trips and skips the file-tooling that's
-already wired up.
+the pakset at `/home/user/hextrans-pak128`.
 
 When something doesn't match the reference, before tweaking a
 parameter, ask "is this an engine fact I haven't looked up yet?".
@@ -132,11 +127,10 @@ affected slice.
 `TODO.md` at the repo root is the running registry of open debt
 for this work — a paragraph per item, not a list, deleted when
 resolved (no strikethrough, no "done" notes; git history is the
-changelog). When you notice something wrong while working on
-something else, log it there as a paragraph rather than fixing it
-on the spot (scope creep) or leaving it as an in-code `// TODO`
-(invisible outside that file). Glance at it before starting new
-work.
+changelog).
+Something wrong you notice and leave for later goes there as a paragraph,
+not into an in-code `# TODO`, invisible outside that file.
+Glance at it before starting new work.
 
 Every entry must name a concrete next move — what the fix would
 actually look like. "Verify in-game once the engine boots a real
@@ -181,7 +175,7 @@ Working order:
    from earlier drafts of this doc — it hides per-slice errors.
    One scene, multiple projections — never two parallel scene
    files for square vs. hex.
-4. **Stand up the build.** `build.sh` crops every reference, runs the
+4. **Stand up the build.** `build.py` crops every reference, runs the
    scene, and diffs each candidate against its reference.
    Per-slice scores in the output.
 5. **Iterate via structural recognition, not gradient descent.** Look
@@ -220,9 +214,6 @@ A few concrete habits:
   feature in pixels, divide by the projection's px-per-world-unit
   at the relevant axis, get the world-space extent. Do this
   before tweaking the constant.
-- **Use TodoWrite for multi-step iteration.** Per-slice fixes,
-  orientation lookups, geometry tunes — easy to lose track without
-  it.
 
 ## The approach: render-and-diff
 
@@ -313,11 +304,11 @@ Three orthogonal axes that are easy to tangle:
    composite (which is just the union and gives less signal per
    pixel and hides per-slice errors).
 3. **Output slicing = renderer parameter.** `render(scene, camera,
-   depth_clip) → PNG`. Emit pak128 sheets via square dimetric +
-   pak128's depth planes; emit hex sheets via `synth_hex_geometry_t`
-   (single-layer assets work today — see `rail_060_tracks`;
-   multi-layer assets wait on the hex depth-plane spec, open
-   question below).
+   depth_clip) → PNG`. Emit pak128 sheets via `render.SquareCamera`
+   and pak128's depth planes,
+   hex sheets via `render.HexCamera`
+   and the hex planes (`HEX_DEPTH_CLIP_NORMAL`, or a tile's prism
+   for a multi-tile building, `tools/threed/building.py`).
 
 ### Renderer choice
 
@@ -356,9 +347,11 @@ game looks up.
   `Image[1][0]=foo.1.0` meaning "row 1, col 0 of foo.png" in
   tile-sized cells). `crop_ref.py` parses these and crops one tile.
   Diff against each pak128 sheet entry independently; do not score
-  against the whole sheet. Square verification only applies to
-  hex entries whose direction maps to a square direction (the 4
-  hex axes that align with N/E/S/W). For hex-only entries — 120°
+  against the whole sheet.
+  Square verification only applies to hex entries
+  with a square counterpart:
+  the N-S axis, and NW-SE, where the square E-W went.
+  For hex-only entries — 120°
   curves, third-axis straights — the .dat may repoint to a
   less-faithful square sprite or to `IMG_EMPTY`; skip the square
   diff there and rely on visual inspection + bbox.
@@ -394,16 +387,10 @@ landscape/grounds/<name>/                # parametric pipeline.
   src/                                   # (optional) legacy art retained as
                                          # texture-supervision input; not in
                                          # DIRS128, not packaged
-                                         #
-                                         # current bakers: texture_lightmap,
-                                         # borders, marker, water_ani,
-                                         # texture_shore, texture_slope,
-                                         # back_wall, fence. each dir listed in
-                                         # Makefile DIRS128.
 
 infrastructure/<class>/<name>/           # bespoke pipeline. upstream
   scene.py                               # <name>.{png,dat} stays alongside
-  build.sh or build.py                   # the model dir until the model
+  build.py                               # the model dir until the model
   refs/, out_*.png, diff_debug_*.png     # ships.
 ```
 
@@ -453,18 +440,18 @@ Conventions, in order:
   hex bake under the same filename replaces it outright (and the
   packing differs, so the cells aren't comparable in-place).
 - **No subdir-aware pakset compile.** Makeobj only scans the listed
-  parent directory; model dirs (containing `.py`, `.sh`, `refs/`,
+  parent directory; model dirs (containing `.py`, `refs/`,
   `out_*.png`) are silently ignored. Adding a new model dir requires
   no Makefile change.
 - **One file per baker.**  Default shape is a single file with the
   `render_cell()` function plus an `if __name__ == "__main__":
   hex_synth.bake_pakset(...)` block; same for bespoke single-layer
   assets (`rail_060_tracks/scene.py` is the worked example, with
-  `bake_pakset()` next to the 3D parts and `HEX_ENTRIES`).  Four of
-  the six parametric ground bakers still have a `render.py` /
-  `build_pakset.py` split where the build file is ~50 lines of thin
-  wrapper around `hex_synth.bake_pakset` — folding them is zero-content
-  churn, leave them.  Verification harnesses (`rail_060_bridge/build.sh`,
+  `bake_pakset()` next to the 3D parts and `HEX_ENTRIES`).
+  The parametric ground bakers keep a `render.py` / `build_pakset.py` split,
+  the build file a thin wrapper around `hex_synth.bake_pakset`;
+  folding them is churn with no content, leave them.
+  Verification harnesses (`rail_060_bridge/build.py`,
   `rail_060_tracks/build.py`) stay separate from the bake — that role
   is genuinely different (crop refs, run renders, diff against pak128).
 
@@ -473,8 +460,7 @@ Conventions, in order:
 For the parametric pipeline, `landscape/grounds/texture_lightmap/`
 is the canonical reference: per-slope `render_cell()` plus a
 `build_pakset.py` that calls `hex_synth.bake_pakset`. The other
-ground bakers (borders, marker, water_ani, texture_shore,
-texture_slope, back_wall, fence) are variations on the same shape and
+ground bakers in `landscape/grounds/` are variations on the same shape and
 each is worth a glance for the part you're working on (atlas
 axis, alpha key, .dat header).
 
@@ -678,14 +664,6 @@ context into `TODO.md` / `CLAUDE.md`.
 
 ## Workflow rules
 
-- Stream branch name is set per session by the harness (currently
-  `claude/review-pak-3d-modeling-Uy9vT`). The companion engine repo
-  is `SupraSummus/hextrans` on the same branch name. Cross-repo
-  changes are coordinated.
-- For engine reference (the `simutrans` baseline) keep a `git
-  worktree` of `SupraSummus/hextrans` on branch `simutrans` parallel
-  to the `claude/...` branch.  The session-start hook can set this
-  up; in this session it's at `/home/user/hextrans-simutrans/`.
 - Commit small, push often; no PRs unless the user asks.
 - Session checkouts are typically shallow. If you need older
   history, `git fetch --unshallow` first.
@@ -716,15 +694,3 @@ and go when the file is ported.
 A hex `.dat` that repoints legacy cells finds them by position,
 so an upstream PNG change under one has to be checked as well:
 `git diff --stat <merge-base> FETCH_HEAD -- '*.png'` lists them.
-
-## Open questions / TBD
-
-- **Optimization loop.** Manual edit + diff for now. Camera-parameter
-  auto-fit (scipy over tilt/offset/scale) is a clear next step once
-  shape is roughly right. True geometry optimization is much harder
-  and probably never automated end-to-end.
-- **Multi-slice supervision plumbing.** For the bespoke pipeline, the
-  diff is taken against N pak128 sheet entries simultaneously. How is
-  the aggregate score combined (sum, max, per-slice gating)? How
-  does the agent see per-slice debug images without information
-  overload? Defer until the first bespoke asset.
