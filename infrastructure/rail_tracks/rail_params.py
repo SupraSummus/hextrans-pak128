@@ -82,6 +82,9 @@ class RailParams:
     rail_top_z: float = 0.045
     # Cross-ties across a through-tile chord (`STRAIGHT_CHORD`).
     n_ties: int = 12
+    # `has_double_slopes=1` in the tier's .dat: the bake adds the 0→2
+    # ramps (`bake_way_atlases`).
+    has_double_slopes: bool = False
 
 
 # --- Per-tier instances -----------------------------------------------------
@@ -307,7 +310,8 @@ def make_tier(params: RailParams):
     cs = RailCrossSection(params)
 
     def bake_pakset() -> None:
-        bake_way_atlases(cs, out_dir=RAIL_DIR, name=params.name)
+        bake_way_atlases(cs, out_dir=RAIL_DIR, name=params.name,
+                         has_double_slopes=params.has_double_slopes)
 
     return cs, bake_pakset
 

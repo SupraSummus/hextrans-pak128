@@ -132,12 +132,15 @@ IMAGE_LINE = re.compile(r"^\s*#?\s*\w*(Image|Diagonal)\w*\[", re.I)
 
 def replace_dat_images(dat: Path, lines: dict[str, list[str]]) -> None:
     """In `dat`, replace the image lines of each way named in `lines`,
-    commented-out ones too, by its list, where the first of them was."""
+    commented-out ones too, by its list, where the first of them was.
+    Names match in any case, so a file stem can name its way."""
+    lines = {name.lower(): block for name, block in lines.items()}
+
     def edit(old):
         out, name, placed = [], None, set()
         for line in old:
             if line.lower().startswith("name="):
-                name = line.split("=", 1)[1].strip()
+                name = line.split("=", 1)[1].strip().lower()
             if name not in lines or not IMAGE_LINE.match(line):
                 out.append(line)
             elif name not in placed:
