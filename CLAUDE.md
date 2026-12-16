@@ -312,23 +312,11 @@ Three orthogonal axes that are easy to tangle:
 
 ### Renderer choice
 
-The constraint is: **the renderer must expose camera, depth-clip
-plane, lighting, and projection as parameters** the agent can edit.
-A scene file that hardcodes any of them can't emit both pak128 and
-hex slicings from one source. Beyond that, choose the renderer that
-fits the asset:
-
-- A ~150-line numpy z-buffer rasterizer is enough for hard-surface
-  CSG (terrain, simple bridges, low-poly vehicles); see
-  `tools/threed/render.py`.
-- Blender Python (`bpy`, headless via `blender -b`) is the right
-  pick for textured / sculpted / mesh-heavy content.
-- OpenSCAD is fine for blocky parametric assets if you can post-
-  process its preview render to inject controllable lighting; the
-  preview's hardcoded sun is a real limitation.
-
-The build-command → `out.png` contract stays the same regardless;
-the diff tool doesn't care how `out.png` was made.
+The renderer must expose camera, depth-clip plane, lighting and projection
+as parameters the agent can edit:
+a scene file that hardcodes any of them can't emit both pak128 and
+hex slicings from one source.
+`tools/threed/render.py`, a numpy z-buffer rasterizer, is the one in use.
 
 ### Don't bake the answer
 
@@ -489,28 +477,12 @@ a new way family does the same.
 `infrastructure/road_stops/hex_stops/scene.py` is the worked example
 for a family of 3D buildings from one parameterised scene,
 including rewriting the image block of each `.dat`.
-Terminal stops and depots stand on a dead end and face its exit,
-with one layout per hex side (`Dims=1,1,6`, layouts 0..5 facing S, SE, N, NW, NE, SW).
-`infrastructure/road_stops/hex_terminals/scene.py` places their parts
-along the six edges counted round from the exit,
-and puts a part on the camera side of the tile centre into `FrontImage`.
-A through depot has one layout per hex axis instead
-(`Dims=1,1,3`, layouts 0..2 along the way from S, SE, SW).
+The docstring of each one-tile building scene
+(`hex_terminals`, `hex_through_depots`, `hex_platforms`, `hex_small`, …)
+gives the layouts the engine expects of it.
 A building that stands across the tile centre is cut on that plane
 (`building_kit.cut_at_centre`),
 as the hangars and the through depots are.
-A 1x1 townhall is founded facing a road on any side,
-so it takes a layout per side too
-(`special_buildings/townhalls/hex_small/scene.py`,
-baked with `building_kit.bake_rotations`).
-Through stops have 12 layouts, `4 * axis + ends`,
-and one-sided platforms 24, `12 * side + 4 * axis + ends`,
-side 0 left of the track looking from its S, SE or SW end.
-`infrastructure/rail_stations/hex_platforms/scene.py` cuts a one-sided
-platform, and the roof over it, to the hex beyond the track,
-so stops along a track join
-and two facing across the strip between parallel tracks make one island.
-`tools/ingame_check.py --place island` builds such a pair.
 
 ### Multi-tile buildings
 
@@ -560,28 +532,17 @@ What to know before porting the next one:
   closer would mean drawing on the road's tiles.
 - **Lighting.**
   `render.Lighting` on the camera (`bake_tiles(..., lighting=...)`)
-  shades per pixel, supersampled, with shadows and ambient occlusion
-  from the model's heightfield and a highlight on `render.METAL`;
+  shades per pixel;
   `add_frustum` gives round parts smooth normals for it.
-  Without it a bake keeps its flat shading and its bytes.
 - **Slicing.**
-  `tools/threed/building.py` renders the whole model once per tile,
-  clipped to that tile's hex prism, heights stacked a raster width apart.
-  The engine draws a tile after every tile north of it in the same screen columns,
-  the order the camera sees the prisms in,
-  so the images composite exactly and no image-space cutting is needed.
+  `tools/threed/building.py` renders the whole model once per tile;
+  its docstring says why the tiles composite without image-space cutting.
 - **Orientation.**
   A wall parallel to a hex edge (0°, ±60°) shows as a horizontal or 45° line,
   the lines of the tile grid.
   A wall along a road direction (90°, ±30°) shows as a vertical or ~18° line.
   A frame aligned with the rhombus's long diagonal gets one of each,
   and shows two faces to the camera, like pak128's square view.
-- **Proportions.**
-  World z draws at 90 px per unit against 64 for x,
-  so heights read tall; `building_kit.STOREY` is 0.22,
-  which matches pak128's townhalls side by side.
-  Buildings render with `building_kit.AMBIENT`, 0.5;
-  the ways' 0.25 leaves walls too dark.
 - **Reference.**
   `tools/threed/square_stitch.py` stitches the pak128 original from its tiles
   (`--rev` for a `.dat` a bake has rewritten).
@@ -608,11 +569,7 @@ python3 -m tools.ingame_check --place terminal road CarDepot \
     --place building - Saegewerk --any-year
 ```
 
-KIND is `terminal`, `through`, `island`, `dock`, `network`, `bridge`,
-`crossing` or `building`;
-the script's docstring says what each lays out.
-`--any-year` drops the placed objects' timeline,
-so an object from outside the map's starting year can be built.
+The script's docstring lists the KINDs and what each lays out.
 A scene's `--preview` only shows what the scene assumes;
 this is where the engine's layout choice and draw order show up.
 
@@ -648,19 +605,10 @@ the same area. ≤ 72 chars.
 Body: usually 1–2 short paragraphs, often none. Cover the
 load-bearing reason, a non-obvious trade-off, a shim's retirement
 trigger — anything that would surprise a reader who knows the
-codebase but not this commit. Don't:
-
-- Re-explain the surrounding subsystem; link to the file, symbol or
-  prior commit.
-- Enumerate every cell, slope or pixel-count delta the diff shows.
-- Narrate verification ("re-baked, byte-identical", "atlas
-  reproduces").
-- Recap the companion engine commit; name it and stop.
-- Inline durable design context. That belongs in `TODO.md` /
-  `CLAUDE.md`, where it stays current.
-
-If a body is getting long, prefer splitting the commit or moving the
-context into `TODO.md` / `CLAUDE.md`.
+codebase but not this commit. Leave out verification narrative,
+recaps of the subsystem or the companion commit,
+and durable design context, which belongs in `TODO.md` / `CLAUDE.md`.
+A long body usually means the commit should be split.
 
 ## Workflow rules
 
