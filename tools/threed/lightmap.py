@@ -11,15 +11,14 @@ into the matching climate-texture 5-bit channel divided by 16:
 So `grey5 == 16` is the identity multiplier (~1.0×), `grey5 == 0`
 black-outs the pixel, `grey5 == 31` is the brightest peak.
 
-This module owns the grey encoding.  Lambert math (face normal →
-brightness) lives in `hex_synth`: ground bakers route through
-`region_brightness` and bespoke-geometry bakers route through
-`face_normal_brightness`, then both pass the resulting brightness
-through `brightness_to_grey_rgb` here.  Keeping the encoding in one
-place means the rounding convention and the reserved-palette dodge
-stay in lockstep.
+This module owns the grey encoding.  The shading (face → brightness)
+lives in `hex_synth.face_brightness`; bakers pass what it returns
+through `brightness_to_grey` here, so the rounding, the dither and the
+reserved-palette dodge stay in lockstep.
 """
 from __future__ import annotations
+
+import numpy as np
 
 
 # Engine reserved palette (engine `descriptor/image.cc::rgbtab`).  Any
@@ -42,37 +41,29 @@ RGBTAB_RESERVED = frozenset({
 })
 
 
-def safe_face_rgb(gray8: int) -> tuple[int, int, int]:
-    """Uniform-grey `(g, g, g)` unless that triple is one of the engine's
-    reserved palette entries, in which case nudge blue by ±1.
+# Ordered dither, offsets within (-0.5, 0.5): the 4x4 pattern runs on
+# across tiles, whose cells sit on multiples of 4 px on screen,
+# and a brightness of exactly 1.0 stays the identity grey everywhere.
+BAYER4 = (np.array([[0, 8, 2, 10], [12, 4, 14, 6],
+                    [3, 11, 1, 9], [15, 7, 13, 5]]) + 0.5) / 16.0 - 0.5
+_RESERVED = np.array(sorted(RGBTAB_RESERVED), dtype=np.int64)
 
-    The pakset side has to dodge the reserved palette because makeobj
-    encodes any matching opaque pixel as a special-color PIXVAL —
-    perceptually identical 5-bit grey, catastrophic at multiply time.
-    Nudging by 1 RGB8 unit shifts under the same RGB555 quantisation
-    bucket as the original on every collision (the reserved greys are
-    spaced by ≥ 16 RGB8 units), so `create_textured_tile` produces
-    bit-identical output on the non-collision path.
+
+def brightness_to_grey(brightness, x, y) -> np.ndarray:
+    """Encode brightness (1.0 = identity, see
+    `hex_synth.face_brightness`) at cell pixels `(x, y)` as `(..., 3)`
+    uint8 grey under `create_textured_tile`'s multiplier convention:
+    `gray5 = 16 * brightness`, dithered and clamped to 0..31, expanded
+    to RGB8 with `(gray5*255 + 15) / 31` rounding.  A grey that is one
+    of the reserved palette entries has its blue lowered by 1: makeobj
+    would encode the pixel as a special colour, which
+    `create_textured_tile` misreads as a bogus tint; the lower blue
+    stays in the same RGB555 bucket.
     """
-    triple = (gray8 << 16) | (gray8 << 8) | gray8
-    if triple not in RGBTAB_RESERVED:
-        return (gray8, gray8, gray8)
-    nudged = gray8 - 1 if gray8 > 0 else gray8 + 1
-    return (gray8, gray8, nudged)
-
-
-def brightness_to_grey_rgb(brightness: int) -> tuple[int, int, int]:
-    """Encode a `hex_synth.lambert_brightness` value (~128..352) as a
-    Lambert grey RGB triple under `create_textured_tile`'s multiplier
-    convention: `gray5 = brightness/16` (clamped 0..31), RGB8 expanded
-    with `(gray5*255 + 15) / 31` rounding.  Brightness 256 (1.0×) lands
-    at 5-bit value 16, RGB8 ~132 — the pak128 identity-multiplier point
-    so a flat-up face returns the biome texture unchanged.
-
-    The reserved-palette dodge from `safe_face_rgb` is folded in so the
-    caller can stamp the triple directly into the cell without a second
-    pass.
-    """
-    gray5 = max(0, min(brightness // 16, 31))
+    dither = BAYER4[np.asarray(y) % 4, np.asarray(x) % 4]
+    gray5 = np.clip(np.floor(16.0 * np.asarray(brightness) + dither + 0.5),
+                    0, 31).astype(np.int64)
     gray8 = (gray5 * 255 + 15) // 31
-    return safe_face_rgb(gray8)
+    rgb = np.stack([gray8, gray8, gray8], axis=-1)
+    rgb[..., 2] -= np.isin(gray8 * 0x010101, _RESERVED)
+    return rgb.astype(np.uint8)

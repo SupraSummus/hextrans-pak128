@@ -2,10 +2,10 @@
 """Canonical renderer for the hex sidewalk (city-road pavement) cells.
 
 One cell per valid hex slope: a flat-top hex silhouette filled with
-warm-grey concrete, per-region Lambert shading, `hash_noise01`-driven
-gravel grit on top.  The engine composites the cell under the road
-sprite when `weg_t::hat_gehweg()` is true; on flat ground it also
-serves as the building's footpath sprite via `gebaeude.cc`.
+warm-grey concrete, shaded as the ground (`hex_synth.face_brightness`),
+`hash_noise01`-driven gravel grit on top.  The engine composites the
+cell under the road sprite when `weg_t::hat_gehweg()` is true; on flat
+ground it also serves as the building's footpath sprite via `gebaeude.cc`.
 
 Geometry, slope decoding, partitioning, and polygon fill come from
 `tools/threed/hex_synth.py` so this baker stays in lockstep with the
@@ -28,11 +28,8 @@ from PIL import Image
 from tools.threed.hex_synth import (
     DEFAULT_W,
     HexGeom,
-    fill_polygon,
     hash_noise01,
-    iter_region_polygons,
-    region_brightness,
-    seal_horizontal_edges,
+    iter_region_shading,
 )
 
 
@@ -46,19 +43,11 @@ from tools.threed.hex_synth import (
 # `src/sidewalk.png` flat cell — cool green-tinted mid-grey (G > R > B).
 PAVEMENT_RGB: tuple[int, int, int] = (135, 143, 124)
 
-# `BASE_RGB` is the brightness=256 (1.0×) shade — Lambert darkens it
-# on tilted faces.  `NOISE_AMP` scatters per-pixel offsets in
-# `[-NOISE_AMP/2, +NOISE_AMP/2]` for gravel grit; `hash_noise01`
-# keeps the bake byte-stable across runs.
+# `BASE_RGB` is the shade on flat ground.  `NOISE_AMP` scatters
+# per-pixel offsets in `[-NOISE_AMP/2, +NOISE_AMP/2]` for gravel grit;
+# `hash_noise01` keeps the bake byte-stable across runs.
 BASE_RGB = np.array(PAVEMENT_RGB, dtype=np.float32)
 NOISE_AMP = np.float32(50.0)
-
-
-def _shaded_rgb(brightness: int) -> tuple[int, int, int]:
-    """Apply Lambert brightness to BASE_RGB and clamp to uint8."""
-    shade = brightness / 256.0
-    rgb = np.clip(BASE_RGB * shade, 0, 255).astype(np.uint8)
-    return tuple(int(c) for c in rgb)
 
 
 def render_sidewalk(slope: int, geom: HexGeom | None = None) -> np.ndarray:
@@ -72,10 +61,9 @@ def render_sidewalk(slope: int, geom: HexGeom | None = None) -> np.ndarray:
         geom = HexGeom()
 
     buf = np.zeros((geom.h, geom.w, 4), dtype=np.uint8)
-    for region, xs, ys in iter_region_polygons(slope, geom):
-        rgb = _shaded_rgb(region_brightness(region, slope, geom))
-        fill_polygon(buf, xs, ys, rgb)
-        seal_horizontal_edges(buf, xs, ys, rgb)
+    for mask, brightness in iter_region_shading(slope, geom):
+        buf[mask, :3] = np.clip(BASE_RGB * brightness, 0, 255).astype(np.uint8)
+        buf[mask, 3] = 255
 
     # Per-pixel grit on top of the lit base colour.  Apply only inside
     # the alpha mask so the surrounding pixels stay transparent and
