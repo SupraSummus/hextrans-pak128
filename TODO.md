@@ -140,10 +140,9 @@ with the deck surface painted by `hex_canals/scene.py`'s `CanalSurface`.
 **Airport buildings: the 3x3 terminal is still legacy.**
 `infrastructure/airport_buildings_towers/hex_airport/scene.py` bakes
 every one-tile airport building and tower.
-`Very_Big_Terminal` is `Dims=3,3`, a 9-hex rhombus,
-which waits on the same layout decision as the `Dims=3,3` factories.
-Next move: a central hexagon for the hall, the rhombus corners as apron,
-once that decision is made.
+`Very_Big_Terminal` is `Dims=3,3`, a 9-hex rhombus.
+Next move: the hall on the disc of `building_kit.core_frame(3)`,
+the two tips as apron, as the refinery in `factories/hex_oil` stands.
 
 **Station buildings: the multi-tile ones are still legacy.**
 `infrastructure/station_buildings/hex_station_buildings/scene.py` bakes
@@ -179,17 +178,32 @@ and a `Park` model in `city.py` (lawn, paths, trees, a fountain or a statue).
 `factories/hex_wood/scene.py` the sawmill, furniture factory, paper mill
 and printing works,
 `factories/hex_industry/scene.py` the cement mill, glass works and textile mill,
-`factories/hex_oil/scene.py` the oil field,
+`factories/hex_oil/scene.py` the oil field and the refinery,
 `factories/hex_farms/scene.py` the corn, cotton and grain farms,
 `factories/hex_town_works/scene.py` the car dealer, publisher,
 food processing plant, dairy and concrete works,
 all from the parts in `tools/threed/factory_kit.py`.
 Every other factory is square art cut into `Dims` tiles,
 which falls apart on the hex rhombus as the townhalls did.
-Next move: the `Dims=3,3` and larger ones,
-9-hex and bigger rhombi about 1.7 times as long as wide,
-which need a layout decided first,
-probably the building on a central hexagon with the corners as yard.
+Next move: the other `Dims=3,3` and `5,5` ones,
+on the disc of `building_kit.core_frame` as the refinery stands.
+An even rhombus (`Dims=4,4`: brewery, steel mill, open coal mine,
+sand quarry, shopping mall, supermarket) has no centre tile
+and so no disc to stand on;
+the proposal is the 10-tile hexagon left
+when a triangle of three tiles is cut off each acute tip,
+the building along its long axis and the two triangles as yard,
+to be tried on the steel mill.
+
+**Buildings bake flat-shaded, except the refinery.**
+`render.Lighting` (per-pixel light, shadows, occlusion, metal)
+is opt-in, so every other building still bakes with one shade per quad,
+and their tanks and silos carry the brick grain of `speckle_shader`.
+Next move: pass `lighting=Lighting()` in `bake_tiles`, `bake_rotations`
+and `bake_layers` by default,
+give the steel parts of `factory_kit` (tanks, silos, chimneys of steel)
+`material=METAL` in place of the grain,
+and rebake one family per commit, checking each with `--preview`.
 
 **Solar fields are square diamonds.**
 `factories/hex_fields/scene.py` bakes the crop fields and the plantation's
