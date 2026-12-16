@@ -29,6 +29,8 @@ from .solids import Frame, add_block, add_face, add_roof, add_solid
 
 RHOMBUS_FRAME = Frame((0.5, -SQRT3 / 2), origin=(0.5, -SQRT3 / 2))
 FRONT_S = 2.0
+# z draws at 90 px a unit against 64 for x, so heights read tall;
+# this matches pak128's townhalls side by side.
 STOREY = 0.22
 AMBIENT = 0.5   # walls read too dark under the ways' 0.25
 
