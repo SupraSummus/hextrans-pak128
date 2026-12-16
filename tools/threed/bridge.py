@@ -125,7 +125,7 @@ ORIENT_HEX_EDGE = {
     "nw": Orient(60.0, HEX_DEPTH_CLIP_NORMAL[HEX_NW_SE]),
 }
 
-HEX_AXES = (("n_s", ORIENT_NS), ("ne_sw", ORIENT_NE_SW), ("nw_se", ORIENT_NW_SE))
+HEX_AXES = (("s_n", ORIENT_NS), ("sw_ne", ORIENT_NE_SW), ("se_nw", ORIENT_NW_SE))
 HEX_EDGES = ("n", "s", "ne", "se", "sw", "nw")
 
 

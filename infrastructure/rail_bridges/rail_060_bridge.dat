@@ -3,7 +3,7 @@
 # `rail_060_bridge_hex.png`; the structure is `rail_bridge_params.py`.
 # Atlas: 9 cells a row, filled row-major in the order of the
 # keys below (`tools/threed/bridge.py::hex_entries`): Back/Front
-# segment per way axis (n_s, ne_sw, nw_se), the three pillars, then
+# segment per way axis (s_n, sw_ne, se_nw), the three pillars, then
 # Back/Front ramp, start and start2 per hex edge (n, s, ne, se, sw,
 # nw); keys per engine `bridge_desc_t::img_t`.  Single season.  Icon
 # and cursor stay on the pak128 sheet `rail_060_bridge.png`.
@@ -23,15 +23,15 @@ pillar_distance=1
 pillar_asymmetric=1
 icon=> rail_060_bridge.0.6
 cursor=rail_060_bridge.0.7,0,-16
-BackImage[n_s][0]=rail_060_bridge_hex.0.0
-FrontImage[n_s][0]=rail_060_bridge_hex.0.1
-BackImage[ne_sw][0]=rail_060_bridge_hex.0.2
-FrontImage[ne_sw][0]=rail_060_bridge_hex.0.3
-BackImage[nw_se][0]=rail_060_bridge_hex.0.4
-FrontImage[nw_se][0]=rail_060_bridge_hex.0.5
-backPillar[n_s][0]=rail_060_bridge_hex.0.6
-backPillar[ne_sw][0]=rail_060_bridge_hex.0.7
-backPillar[nw_se][0]=rail_060_bridge_hex.0.8
+BackImage[s_n][0]=rail_060_bridge_hex.0.0
+FrontImage[s_n][0]=rail_060_bridge_hex.0.1
+BackImage[sw_ne][0]=rail_060_bridge_hex.0.2
+FrontImage[sw_ne][0]=rail_060_bridge_hex.0.3
+BackImage[se_nw][0]=rail_060_bridge_hex.0.4
+FrontImage[se_nw][0]=rail_060_bridge_hex.0.5
+backPillar[s_n][0]=rail_060_bridge_hex.0.6
+backPillar[sw_ne][0]=rail_060_bridge_hex.0.7
+backPillar[se_nw][0]=rail_060_bridge_hex.0.8
 BackRamp[n][0]=rail_060_bridge_hex.1.0
 FrontRamp[n][0]=rail_060_bridge_hex.1.1
 BackRamp[s][0]=rail_060_bridge_hex.1.2
