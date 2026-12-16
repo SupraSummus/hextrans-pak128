@@ -27,10 +27,12 @@ every rail track tier, rail_060 .. rail_400
 the single-layer roads, road_030 .. road_090, cityroad_030 and highway_110
 (`RoadParams`, through `make_tier`),
 the canals canal_020 and canal_030 (`hex_canals/scene.py`),
+the six tram tracks
+(`tram_tracks/hex_trams/scene.py`, rail tiers on a narrow bed),
 and the five rivers (`landscape/rivers/hex_rivers/scene.py`).
 Still on square keys, and so blank on the map for most connectivities
 (engine `TODO.md` says which few draw square art):
-the tram tracks, every elevated rail and road,
+every elevated rail and road,
 the runways and taxiways, the suspended monorail, the maglev,
 and highway_130 and highway_200.
 A cell repoint (pak `N` = hex NE etc.) leaves the third-axis combinations blank;
@@ -45,16 +47,18 @@ they migrate when it widens, with the first hex way-object bake.
 The powerlines, their conduits, bridge and tunnel are a cell repoint
 (`infrastructure/powerlines/way-power_lines-128.dat`);
 a 3D bake of mast and wires would give them the N-S axis.
-Next move: the tram tracks.
+Next move: the runways and taxiways,
+single-layer like the roads,
+painted by a `RoadSurface` with their own markings.
 
 **Road and rail image blocks by hand.**
 The road and rail tiers keep hand-written image blocks in their `.dat`,
-where the canals and rivers have theirs written by the bake
-(`way_bake.dat_image_lines`, `replace_dat_images`),
-and their `Image[-]` still borrows a square cell from the legacy atlas.
+where the canals, rivers and tram tracks have theirs written by the bake
+(`way_bake.dat_image_lines`, `replace_dat_images`).
+Their `Image[-]`, and the tram tracks',
+still borrows a square cell from the legacy atlas.
 Next move: `make_tier` and the rail bake call `replace_dat_images`
-with `pond=True`, so `Image[-]` becomes the field's own no-edge cell;
-the key is the `name=` value (`Road_030`), not the file stem,
+with `pond=True`, so `Image[-]` becomes the field's own no-edge cell,
 and `pond` takes a name that fits a road as well.
 
 **Canal crossings on all three axis pairs.**
@@ -240,7 +244,8 @@ so square and hex stop needing a separate constant.
 (stub / chord / V-bend / junction / axis-slope path builders + a
 `CrossSection` painter ABC).  Consumers today:
 the rail family (ballast + ties + rails cross-section,
-`RailCrossSection` in `infrastructure/rail_tracks/rail_params.py`) and
+`RailCrossSection` in `infrastructure/rail_tracks/rail_params.py`,
+also laying the tram tracks) and
 the road family (`road_030` / `road_040` /
 `road_050` / `road_055` / `road_070` / `road_090` / `cityroad_030` /
 `highway_110`, all sharing the `RoadSurface` painter in
@@ -268,6 +273,11 @@ re-introducing the `[1]` season block.
 The level crossings (`road_rail_crossings/hex_crossings`)
 are single-season too,
 and take their winter deck from the same variants.
+So are the tram tracks (`tram_tracks/hex_trams`);
+the pak128 snow art the legacy `.dat`s pointed at
+is in each `tram_track_*.png`,
+from cell 4.4 in 050_a, 070_a and 070_b and from row 4 in the others,
+laid out like the summer cells.
 
 **Tunnels still legacy: highway_110 and road_070.**  Their .dats still
 key `FrontImage[N]` and friends, so under the hex engine they compile
