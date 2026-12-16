@@ -42,15 +42,15 @@ Next move: the second-layer pass in `bespoke.bake_atlas`,
 then highway_130 and highway_200 as `RoadParams` tiers
 with their `FrontImage` block.
 
-**Road and rail image blocks by hand.**
-The road and rail tiers keep hand-written image blocks in their `.dat`,
-where the canals, rivers, tram tracks and air ways
-have theirs written by the bake
+**Rail image blocks by hand.**
+The rail tiers keep hand-written image blocks in their `.dat`,
+where every other hex way has its block written by the bake
 (`way_bake.dat_image_lines`, `replace_dat_images`).
 Their `Image[-]`, and the tram tracks',
 still borrows a square cell from the legacy atlas.
-Next move: `make_tier` and the rail bake call `replace_dat_images`
-with `lone=True`, so `Image[-]` becomes the field's own no-edge cell.
+Next move: the rail bake calls `replace_dat_images`
+with `lone=True`, as the roads' `make_tier` does,
+which needs a no-edge cell from `RailCrossSection`.
 
 **Canal crossings on all three axis pairs.**
 The road and rail crossings over a canal

@@ -25,7 +25,8 @@ from tools.threed import way_surface as ws
 from tools.threed import way_topology as wt
 from tools.threed import way_verify
 from tools.threed.hex_synth import hash_noise01
-from tools.threed.way_bake import bake_way_atlases
+from tools.threed.way_bake import (
+    bake_way_atlases, dat_image_lines, replace_dat_images)
 
 
 ROADS_DIR = Path(__file__).resolve().parent
@@ -272,17 +273,17 @@ def make_tier(params: RoadParams):
 
     The returned `CS` is the per-tier `RoadSurface` instance
     (consumed by `way_verify.verify_square` for the dimetric diff
-    against pak128 cells 1.5 / 1.6).  `bake_pakset()` delegates to
-    `tools.threed.way_bake.bake_way_atlases`, which writes the three
-    standard hex atlases (`_hex.png`, `_hex_slope.png`,
-    `_hex_slope_half.png`) next to the tier's `.dat` — see that
-    module for the atlas shapes.
+    against pak128 cells 1.5 / 1.6).  `bake_pakset()` writes the hex
+    atlases next to the tier's `.dat` (`tools.threed.way_bake`) and
+    the image block of that `.dat`.
     """
     cs = RoadSurface(params)
 
     def bake_pakset() -> None:
-        bake_way_atlases(cs, out_dir=ROADS_DIR, name=params.name,
-                         has_double_slopes=params.has_double_slopes)
+        kw = dict(has_double_slopes=params.has_double_slopes, lone=True)
+        bake_way_atlases(cs, out_dir=ROADS_DIR, name=params.name, **kw)
+        replace_dat_images(ROADS_DIR / f"{params.name}.dat",
+                           {params.name: dat_image_lines(params.name, **kw)})
 
     return cs, bake_pakset
 
