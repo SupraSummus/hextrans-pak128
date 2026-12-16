@@ -17,11 +17,13 @@ the single-layer roads, road_030 .. road_090, cityroad_030 and highway_110
 the canals canal_020 and canal_030 (`hex_canals/scene.py`),
 the six tram tracks
 (`tram_tracks/hex_trams/scene.py`, rail tiers on a narrow bed),
-and the five rivers (`landscape/rivers/hex_rivers/scene.py`).
+the five rivers (`landscape/rivers/hex_rivers/scene.py`),
+and the runways and taxiways
+(`airport_ways_items/hex_airways/scene.py`).
 Still on square keys, and so blank on the map for most connectivities
 (engine `TODO.md` says which few draw square art):
 every elevated rail and road,
-the runways and taxiways, the suspended monorail, the maglev,
+the suspended monorail, the maglev,
 and highway_130 and highway_200.
 A cell repoint (pak `N` = hex NE etc.) leaves the third-axis combinations blank;
 a 3D bake of the family's cross-section through the shared topology
@@ -29,19 +31,21 @@ gives all 63 cells.
 highway_130 and highway_200 also need a `FrontImage` block,
 and `bespoke.bake_atlas` writes a single back atlas only,
 so a second-layer pass comes first.
-The catenaries and third rails are way-objects,
-whose engine writer still reads square keys (`way_obj_writer.cc`);
+The catenaries, the third rails
+and the runway's extra markings (`airport_ways_items/runway_addon.dat`)
+are way-objects, whose engine writer still reads square keys (`way_obj_writer.cc`);
 they migrate when it widens, with the first hex way-object bake.
 The powerlines, their conduits, bridge and tunnel are a cell repoint
 (`infrastructure/powerlines/way-power_lines-128.dat`);
 a 3D bake of mast and wires would give them the N-S axis.
-Next move: the runways and taxiways,
-single-layer like the roads,
-painted by a `RoadSurface` with their own markings.
+Next move: the second-layer pass in `bespoke.bake_atlas`,
+then highway_130 and highway_200 as `RoadParams` tiers
+with their `FrontImage` block.
 
 **Road and rail image blocks by hand.**
 The road and rail tiers keep hand-written image blocks in their `.dat`,
-where the canals, rivers and tram tracks have theirs written by the bake
+where the canals, rivers, tram tracks and air ways
+have theirs written by the bake
 (`way_bake.dat_image_lines`, `replace_dat_images`).
 Their `Image[-]`, and the tram tracks',
 still borrows a square cell from the legacy atlas.
@@ -260,6 +264,10 @@ re-introducing the `[1]` season block.
 The level crossings (`road_rail_crossings/hex_crossings`)
 are single-season too,
 and take their winter deck from the same variants.
+So are the runways and taxiways (`airport_ways_items/hex_airways`);
+the snow cells of the 1918 ones are in `old_runway.png` from row 3
+and `old_taxiway.png` from row 4,
+laid out like the summer cells.
 So are the tram tracks (`tram_tracks/hex_trams`);
 the pak128 snow art the legacy `.dat`s pointed at
 is in each `tram_track_*.png`,
