@@ -131,7 +131,7 @@ def _add_corner_triangle(model: Model, mp1, mp2, perp, side_sign: int,
     consistent winding here just means consistent Lambert input).
     Submitted via `Model.add_quad` with the apex duplicated as the
     fourth vertex; the renderer's second sub-triangle is zero-area
-    and skipped by `_draw_triangle`'s denom check.
+    and skipped by `_triangle_coverage`'s denom check.
     """
     p_start = (mp1[0] + side_sign * hex_synth.WAY_HALF_WIDTH * perp[0],
                mp1[1] + side_sign * hex_synth.WAY_HALF_WIDTH * perp[1])
@@ -199,10 +199,10 @@ def render_cell(axis: int, slope: int,
     if hex_synth.axis_h_way(slope, axis) is None:
         return np.zeros((geom.h, geom.w, 4), dtype=np.uint8)
     model = _build_model(axis, slope, geom)
-    # `ambient=1.0` so the renderer rasterises the pre-baked per-face
-    # Lambert grey verbatim — its own SUN_DIR-based shading would
-    # double up and drift off the lightmap multiplier convention.
-    return render(model, HexCamera(geom=geom, ambient=1.0))
+    # Unlit, `ambient=1.0` and no `lighting`, so the renderer rasterises
+    # the pre-baked per-face Lambert grey verbatim — its own shading
+    # would double up and drift off the lightmap multiplier convention.
+    return render(model, HexCamera(geom=geom, ambient=1.0, lighting=None))
 
 
 AXIS_NAME = {hex_synth.NS: "NS",

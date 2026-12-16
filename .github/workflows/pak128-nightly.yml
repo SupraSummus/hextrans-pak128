@@ -25,6 +25,23 @@ jobs:
             mv simutrans/src/makeobj/makeobj .
             rm -rf simutrans
 
+        - uses: actions/setup-python@v5
+          if: github.event_name != 'pull_request'
+          with:
+            python-version: '3.13'
+
+        - name: bake the lit art
+          # The repository holds flat bakes, the release lights them
+          # (`tools/threed/render.py`, `LIGHTING`); pinned and on one
+          # BLAS kernel as in lint.yml, so a release can be baked again.
+          if: github.event_name != 'pull_request'
+          env:
+            PAK_RENDER: fine
+            OPENBLAS_CORETYPE: Prescott
+          run: |
+            pip install numpy==2.5.4 Pillow==12.3.0
+            python3 -m tools.bake_all
+
         - name: compile pakset
           run: |
             make full

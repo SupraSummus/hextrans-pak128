@@ -24,7 +24,7 @@ from .building import (
     NEIGHBOURS, SQRT3, composite, footprint, ground_cell, render_tiles,
     tile_centre)
 from .hex_synth import HexGeom, hash_noise01
-from .render import Lighting, Model, render, unit
+from .render import Model, render, unit
 from .solids import Frame, add_block, add_face, add_roof, add_solid
 
 RHOMBUS_FRAME = Frame((0.5, -SQRT3 / 2), origin=(0.5, -SQRT3 / 2))
@@ -301,15 +301,14 @@ def add_beam(model, a, b, w, color, *, up=(0.0, 0.0, 1.0), **kw):
 
 # --- Bake ---------------------------------------------------------------------
 
-def bake_tiles(model: Model, dims, out_png: Path, *, levels: int = 4,
-               lighting: Lighting | None = None) -> list[str]:
+def bake_tiles(model: Model, dims, out_png: Path, *, levels: int = 4
+               ) -> list[str]:
     """Write the atlas of `model` sliced over `dims` tiles, one column
     per tile and one row per height; return the `.dat` image lines.
     A tile the model draws nothing on is left out of the footprint
     (`cell[0][y][x]=0`), free for roads and other buildings.
     `levels` is the most heights a tile may take."""
-    tiles = render_tiles(model, dims, levels=levels, ambient=AMBIENT,
-                         lighting=lighting)
+    tiles = render_tiles(model, dims, levels=levels, ambient=AMBIENT)
     keys = footprint(dims)
     rows = max(len(c) for c in tiles.values())
     blank = np.zeros_like(next(c for c in tiles.values() if c)[0])
@@ -415,12 +414,11 @@ def rewrite_images(dat: Path, images: dict[str, list[str]]) -> None:
     edit_dat(dat, edit)
 
 
-def preview(models: list[Model], dims, out: Path, *, levels: int = 4,
-            lighting: Lighting | None = None) -> None:
+def preview(models: list[Model], dims, out: Path, *, levels: int = 4
+            ) -> None:
     """The models side by side on grass, as the engine draws them."""
     grass = ground_cell(HexGeom())
-    sheets = [composite(render_tiles(m, dims, levels=levels, ambient=AMBIENT,
-                                     lighting=lighting),
+    sheets = [composite(render_tiles(m, dims, levels=levels, ambient=AMBIENT),
                         grass)
               for m in models]
     sheet = Image.new("RGBA", (sum(s.width for s in sheets),

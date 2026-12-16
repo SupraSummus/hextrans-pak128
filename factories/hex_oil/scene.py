@@ -24,7 +24,7 @@ from tools.threed.building_kit import (
 from tools.threed.factory_kit import (
     SOOT, STEEL, YELLOW, chimney, cylinder, fence, ground_shader,
     lattice_tower, log, pumpjack, set_smoke, smoke_lines, windows_band)
-from tools.threed.render import METAL, Lighting, Model
+from tools.threed.render import METAL, Model
 from tools.threed.solids import add_block, add_frustum
 
 FACTORIES_DIR = Path(__file__).resolve().parent.parent
@@ -259,18 +259,17 @@ def raffinerie() -> tuple[Model, tuple]:
 
 
 FACTORIES = {
-    "Oelfeld": ("oelfeld", (2, 2), oelfeld, None),
-    "Raffinerie": ("raffinerie", (3, 3), raffinerie, Lighting()),
+    "Oelfeld": ("oelfeld", (2, 2), oelfeld),
+    "Raffinerie": ("raffinerie", (3, 3), raffinerie),
 }
 
 
 def bake_pakset() -> None:
-    for name, (stem, dims, build, lighting) in FACTORIES.items():
+    for name, (stem, dims, build) in FACTORIES.items():
         model, mouth = build()
         dat = FACTORIES_DIR / f"{stem}.dat"
         rewrite_images(dat, {name: bake_tiles(
-            model, dims, FACTORIES_DIR / f"{stem}_hex.png",
-            lighting=lighting)})
+            model, dims, FACTORIES_DIR / f"{stem}_hex.png")})
         if mouth is not None:
             set_smoke(dat, smoke_lines(mouth, dims))
 
@@ -281,9 +280,8 @@ if __name__ == "__main__":
                     help="write each one on grass here instead of baking")
     a = ap.parse_args()
     if a.preview:
-        for name, (_, dims, build, lighting) in FACTORIES.items():
+        for name, (_, dims, build) in FACTORIES.items():
             preview([build()[0]], dims,
-                    a.preview.with_stem(f"{a.preview.stem}_{name}"),
-                    lighting=lighting)
+                    a.preview.with_stem(f"{a.preview.stem}_{name}"))
     else:
         bake_pakset()

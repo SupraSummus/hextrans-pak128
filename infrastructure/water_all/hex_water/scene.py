@@ -294,13 +294,18 @@ def dock_dims(layout: int) -> tuple[int, int]:
     return (1, 2) if layout % 2 == 0 else (2, 1)
 
 
+def dock_tiles(kind: str, layout: int):
+    # The shore and the water are no flat ground for a shadow to fall on.
+    return render_tiles(dock_model(kind, layout), dock_dims(layout),
+                        levels=6, ambient=AMBIENT, ground=False)
+
+
 def bake_dock(dock: DockParams) -> list[str]:
     """One row per layout, the shore tile's heights then the water
     tile's; return the `.dat` image lines."""
     rows, lines = [], []
     for layout in range(4):
-        tiles = render_tiles(dock_model(dock.kind, layout), dock_dims(layout),
-                             levels=6, ambient=AMBIENT)
+        tiles = dock_tiles(dock.kind, layout)
         rows.append(tiles)
     width = max(len(c) for t in rows for c in t.values())
     blank = np.zeros_like(next(iter(rows[0].values()))[0])
@@ -437,8 +442,7 @@ def preview(out: Path) -> None:
     sheets = []
     for dock in DOCKS:
         for layout in range(4):
-            tiles = render_tiles(dock_model(dock.kind, layout),
-                                 dock_dims(layout), levels=6, ambient=AMBIENT)
+            tiles = dock_tiles(dock.kind, layout)
             sheets.append(composite(tiles, ground_cell(geom)))
     w = sum(s.width for s in sheets[:4])
     h = max(s.height for s in sheets)
