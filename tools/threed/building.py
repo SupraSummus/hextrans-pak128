@@ -38,18 +38,22 @@ def footprint(dims: tuple[int, int]) -> list[tuple[int, int]]:
 
 
 def render_tiles(model: Model, dims: tuple[int, int], *, levels: int = 4,
+                 ground: bool = True,
                  **camera) -> dict[tuple[int, int], list[np.ndarray]]:
     """Per tile, the stack of cell images from the ground up, without
     empty cells on top.  The engine stops at the first empty height,
-    so an empty cell under a drawn one is an error."""
+    so an empty cell under a drawn one is an error.  `ground`: the
+    engine's flat ground lies round the model (see `render`); a cell
+    holding only the shadow the model throws on it counts as empty."""
     out = {}
     for x, y in footprint(dims):
         im = render(model, HexCamera(centre=tile_centre(x, y),
-                                     levels=levels, **camera))
+                                     levels=levels, **camera),
+                    ground=ground)
         w = im.shape[1]
         cells = [im[im.shape[0] - (h + 1) * w:im.shape[0] - h * w]
                  for h in range(levels)]
-        drawn = [c[..., 3].any() for c in cells]
+        drawn = [(c[..., 3] == 255).any() for c in cells]
         n = max((h + 1 for h, d in enumerate(drawn) if d), default=0)
         if not all(drawn[:n]):
             raise ValueError(f"tile {(x, y)}: empty height under a drawn one")

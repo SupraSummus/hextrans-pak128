@@ -407,10 +407,14 @@ Conventions, in order:
 - **Generated outputs are committed.** PNGs and .dats produced by a
   baker are checked into git inside the model dir so reviewers see
   the current state without rebuilding.
+  The committed art is flat, one shade per quad, quick to bake;
+  the release build bakes it again lit per pixel
+  (`PAK_RENDER=fine`, see `render.LIGHTING`),
+  and that is the art the pak ships.
   Re-running the bakers must give the same bytes on any machine;
-  CI's `rebake-constant` job checks it on main,
-  and a PR rebakes the scenes it changes before it goes up.
-  So a baker takes dot products and lengths
+  CI's `rebake-constant` job checks it,
+  so a PR rebakes the scenes it changes.
+  For the same bytes a baker takes dot products and lengths
   from `render.dot` and `render.unit`, not `np.dot` or `np.linalg.norm`:
   numpy hands those to BLAS, whose last bit depends on the CPU.
 - **Source art for complex bespoke assets is kept** (e.g. the bridge
@@ -531,9 +535,14 @@ What to know before porting the next one:
   A road in the next row of hexes runs with its centre line 1.0 from the fence:
   closer would mean drawing on the road's tiles.
 - **Lighting.**
-  `render.Lighting` on the camera (`bake_tiles(..., lighting=...)`)
-  shades per pixel;
-  `add_frustum` gives round parts smooth normals for it.
+  The release build shades every hex bake per pixel
+  (`render.Lighting`, whose docstring lists what it adds);
+  a scene's `--preview` under `PAK_RENDER=fine` shows it.
+  `render_tiles` also darkens the engine's ground round a building
+  (`render(ground=True)`),
+  which a scene turns off where that ground is not flat at z = 0, as the docks do.
+  `add_frustum` gives round parts smooth normals,
+  and `render.METAL` and `GLASS` mirror the sky.
 - **Slicing.**
   `tools/threed/building.py` renders the whole model once per tile;
   its docstring says why the tiles composite without image-space cutting.
@@ -572,6 +581,8 @@ python3 -m tools.ingame_check --place terminal road CarDepot \
 The script's docstring lists the KINDs and what each lays out.
 A scene's `--preview` only shows what the scene assumes;
 this is where the engine's layout choice and draw order show up.
+It builds the pakset from the art in the tree,
+flat unless `PAK_RENDER=fine python3 -m tools.bake_all` ran first.
 
 ## Prose line breaks
 

@@ -196,15 +196,22 @@ when a triangle of three tiles is cut off each acute tip,
 the building along its long axis and the two triangles as yard,
 to be tried on the steel mill.
 
-**Buildings bake flat-shaded, except the refinery.**
-`render.Lighting` (per-pixel light, shadows, occlusion, metal)
-is opt-in, so every other building still bakes with one shade per quad,
-and their tanks and silos carry the brick grain of `speckle_shader`.
-Next move: pass `lighting=Lighting()` in `bake_tiles`, `bake_rotations`
-and `bake_layers` by default,
-give the steel parts of `factory_kit` (tanks, silos, chimneys of steel)
-`material=METAL` in place of the grain,
-and rebake one family per commit, checking each with `--preview`.
+**One-tile scenes throw no shadow on the ground.**
+In a lit bake `render_tiles` darkens the open ground round a building
+(`render(ground=True)`),
+but the one-tile scenes that render a layer at a time
+(`bake_layers`, `cut_at_centre`: the stops, platforms, depots and hangars)
+leave `ground` off,
+so their canopies shade their own way but not the ground beside it.
+Next move: pass `ground=True` for the back layer of those scenes,
+whose open ground is the engine's flat ground,
+and check in `--preview` under `PAK_RENDER=fine`
+that no shadow runs onto the next tile's way.
+
+**Steel parts of `factory_kit` carry a brick grain.**
+Tanks, silos and steel chimneys are painted by `speckle_shader`,
+so under lighting they read as brick, not metal.
+Next move: `material=METAL` in place of the grain on those parts.
 
 **Solar fields are square diamonds.**
 `factories/hex_fields/scene.py` bakes the crop fields and the plantation's
