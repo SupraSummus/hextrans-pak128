@@ -21,8 +21,8 @@ from PIL import Image
 
 from .bespoke import bake_atlas
 from .building import (
-    NEIGHBOURS, SQRT3, composite, footprint, ground_cell, render_tiles,
-    tile_centre)
+    NEIGHBOURS, SQRT3, composite, footprint, ground_cell, layout_tile,
+    render_tiles, tile_centre)
 from .hex_synth import HexGeom, hash_noise01
 from .render import Model, render, unit
 from .solids import Frame, add_block, add_face, add_roof, add_solid
@@ -301,15 +301,20 @@ def add_beam(model, a, b, w, color, *, up=(0.0, 0.0, 1.0), **kw):
 
 # --- Bake ---------------------------------------------------------------------
 
-def bake_tiles(model: Model, dims, out_png: Path, *, levels: int = 4
-               ) -> list[str]:
+def bake_tiles(model: Model, dims, out_png: Path, *, levels: int = 4,
+               layouts: int = 1) -> list[str]:
     """Write the atlas of `model` sliced over `dims` tiles, one column
-    per tile and one row per height; return the `.dat` image lines.
-    A tile the model draws nothing on is left out of the footprint
-    (`cell[0][y][x]=0`), free for roads and other buildings.
-    `levels` is the most heights a tile may take."""
-    tiles = render_tiles(model, dims, levels=levels, ambient=AMBIENT)
-    keys = footprint(dims)
+    per tile of each of `layouts` layouts and one row per height;
+    return the `.dat` image lines.  `model` faces S on layout 0, the
+    other layouts turn it (`building.layout_turn`).  A tile the model
+    draws nothing on is left out of the footprint (`cell[l][y][x]=0`),
+    free for roads and other buildings.  `levels` is the most heights a
+    tile may take."""
+    tiles = {(lo, x, y): stack for lo in range(layouts)
+             for (x, y), stack in render_tiles(model, dims, levels=levels,
+                                               ambient=AMBIENT,
+                                               layout=lo).items()}
+    keys = list(tiles)
     rows = max(len(c) for c in tiles.values())
     blank = np.zeros_like(next(c for c in tiles.values() if c)[0])
     entries = [(f"{key}[{z}]",
@@ -317,10 +322,10 @@ def bake_tiles(model: Model, dims, out_png: Path, *, levels: int = 4
                for z in range(rows) for key in keys]
     bake_atlas(out_png=out_png, entries=entries, cols_per_row=len(keys))
     stem = out_png.stem
-    return [f"BackImage[0][{y}][{x}][{z}][0][0]={stem}.{z}.{col}"
-            for col, (x, y) in enumerate(keys)
-            for z in range(len(tiles[(x, y)]))] + [
-        f"cell[0][{y}][{x}]=0" for x, y in keys if not tiles[(x, y)]]
+    return [f"BackImage[{lo}][{y}][{x}][{z}][0][0]={stem}.{z}.{col}"
+            for col, (lo, x, y) in enumerate(keys)
+            for z in range(len(tiles[(lo, x, y)]))] + [
+        f"cell[{lo}][{y}][{x}]=0" for lo, x, y in keys if not tiles[(lo, x, y)]]
 
 
 def bake_rotations(models: list[Model], out_png: Path) -> list[str]:
@@ -414,13 +419,16 @@ def rewrite_images(dat: Path, images: dict[str, list[str]]) -> None:
     edit_dat(dat, edit)
 
 
-def preview(models: list[Model], dims, out: Path, *, levels: int = 4
-            ) -> None:
-    """The models side by side on grass, as the engine draws them."""
+def preview(models: list[Model], dims, out: Path, *, levels: int = 4,
+            layouts: int = 1) -> None:
+    """The models side by side on grass, as the engine draws them, in
+    each of their first `layouts` layouts."""
     grass = ground_cell(HexGeom())
-    sheets = [composite(render_tiles(m, dims, levels=levels, ambient=AMBIENT),
-                        grass)
-              for m in models]
+    sheets = [composite({layout_tile(lo, dims, x, y): stack
+                         for (x, y), stack in render_tiles(
+                             m, dims, levels=levels, ambient=AMBIENT,
+                             layout=lo).items()}, grass)
+              for m in models for lo in range(layouts)]
     sheet = Image.new("RGBA", (sum(s.width for s in sheets),
                                max(s.height for s in sheets)))
     x = 0

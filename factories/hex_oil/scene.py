@@ -258,20 +258,22 @@ def raffinerie() -> tuple[Model, tuple]:
     return model, mouth
 
 
+# name: (stem, dims, model, layouts).  The refinery leaves out tiles,
+# so it needs layout 1 too (CLAUDE.md, "Multi-tile buildings").
 FACTORIES = {
-    "Oelfeld": ("oelfeld", (2, 2), oelfeld),
-    "Raffinerie": ("raffinerie", (3, 3), raffinerie),
+    "Oelfeld": ("oelfeld", (2, 2), oelfeld, 1),
+    "Raffinerie": ("raffinerie", (3, 3), raffinerie, 2),
 }
 
 
 def bake_pakset() -> None:
-    for name, (stem, dims, build) in FACTORIES.items():
+    for name, (stem, dims, build, layouts) in FACTORIES.items():
         model, mouth = build()
         dat = FACTORIES_DIR / f"{stem}.dat"
         rewrite_images(dat, {name: bake_tiles(
-            model, dims, FACTORIES_DIR / f"{stem}_hex.png")})
+            model, dims, FACTORIES_DIR / f"{stem}_hex.png", layouts=layouts)})
         if mouth is not None:
-            set_smoke(dat, smoke_lines(mouth, dims))
+            set_smoke(dat, smoke_lines(mouth, dims, layouts))
 
 
 if __name__ == "__main__":
@@ -280,8 +282,9 @@ if __name__ == "__main__":
                     help="write each one on grass here instead of baking")
     a = ap.parse_args()
     if a.preview:
-        for name, (_, dims, build) in FACTORIES.items():
+        for name, (_, dims, build, layouts) in FACTORIES.items():
             preview([build()[0]], dims,
-                    a.preview.with_stem(f"{a.preview.stem}_{name}"))
+                    a.preview.with_stem(f"{a.preview.stem}_{name}"),
+                    layouts=layouts)
     else:
         bake_pakset()

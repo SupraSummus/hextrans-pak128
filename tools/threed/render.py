@@ -276,6 +276,21 @@ def _fragments(zbuf, sq, wq, tri, *, ss=1, row0=0, dither_keep=1.0,
 
 
 # --- Model --------------------------------------------------------------------
+def plan_turn(angle: float, pivot, to):
+    """The map that turns a point by `angle` radians counterclockwise in
+    plan about `pivot`, which lands on `to`, and keeps the rest of it.
+    Written as a shift of the point, so the turn by 0 about `to` gives
+    back the same bytes."""
+    c1, s = math.cos(angle) - 1, math.sin(angle)
+    sx, sy = to[0] - pivot[0], to[1] - pivot[1]
+
+    def turn(p):
+        x, y = p[0] - pivot[0], p[1] - pivot[1]
+        return (p[0] + sx + (c1 * x - s * y),
+                p[1] + sy + (s * x + c1 * y)) + tuple(p[2:])
+    return turn
+
+
 class Model:
     """Append-only collection of vertices and quads.  Pure geometry —
     no camera or projection state.  One `Model` populated by an asset's
@@ -319,6 +334,29 @@ class Model:
             (base, base + 1, base + 2, base + 3, color, layer, dither_keep,
              shader, material, normals)
         )
+
+    def turned(self, angle: float, pivot, to) -> "Model":
+        """This model turned by `angle` radians counterclockwise in plan
+        about the plan point `pivot`, which lands on `to`.  Shaders see
+        the plan position of the unturned model."""
+        turn = plan_turn(angle, pivot, to)
+        spin = plan_turn(angle, (0, 0), (0, 0))
+        back = plan_turn(-angle, to, pivot)
+
+        def unturned(shader):
+            def at(wx, wy, *rest):
+                return shader(*back((wx, wy)), *rest)
+            at.wants_z = getattr(shader, "wants_z", False)
+            return at
+
+        out = Model()
+        out.verts = [turn(v) for v in self.verts]
+        out.quads = [q[:7] + (None if q[7] is None else unturned(q[7]),
+                              q[8],
+                              None if q[9] is None else
+                              [spin(n) for n in q[9]])
+                     for q in self.quads]
+        return out
 
     def add_box(self, p0, p1, color, layer="back", dither_keep=1.0):
         """Append the 5 outward-facing quads of a box (skips the bottom).
