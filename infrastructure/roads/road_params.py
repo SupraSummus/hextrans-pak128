@@ -2,15 +2,15 @@
 
 Parallel to `infrastructure/rail_tracks/rail_params.py` for the rail
 family — every road tier (road_030 ... road_090, cityroad_030,
-highway_110) reduces to a `RoadParams` instance plus a short scene
-file that pipes it into the shared `RoadSurface`.
+highway_110 ... highway_200) reduces to a `RoadParams` instance plus a
+short scene file that pipes it into the shared `RoadSurface`.
 
 Unlike rail, a road cell is not built from slabs: `RoadSurface`
 draws one flat quad over the hex and colours each pixel from the
 centreline field in `tools/threed/way_surface.py` — carriageway
 material, verge, kerb and markings are bands and patterns over that
-field.  What tells the tiers apart is set out in
-`devdocs/hex-road-style.md`.
+field.  Only the barriers are solid, blocks along `band_outline`.
+What tells the tiers apart is set out in `devdocs/hex-road-style.md`.
 """
 from __future__ import annotations
 
@@ -25,6 +25,9 @@ from tools.threed import way_surface as ws
 from tools.threed import way_topology as wt
 from tools.threed import way_verify
 from tools.threed.hex_synth import hash_noise01
+from tools.threed.render import face_shade
+from tools.threed.solids import Frame, add_block
+from tools.threed.way import edge_midpoint
 from tools.threed.way_bake import (
     bake_way_atlases, dat_image_lines, replace_dat_images)
 
@@ -43,6 +46,29 @@ SIDEWALK, SAND, CLEAN, SOFT = "sidewalk", "sand", "clean", "soft"
 
 WHITE = (214, 218, 208)
 GRASS = (74, 110, 52)
+
+
+@dataclass(frozen=True)
+class Barrier:
+    """A beam from `z0` to `z1`, `half` thick either side of its line,
+    in `colors` taken in turn every `period` along it, on posts of
+    `post` colour if given.  Colours are those pak128 shows."""
+    z0: float
+    z1: float
+    half: float
+    colors: tuple[tuple[int, int, int], ...]
+    period: float = 1.0
+    post: tuple[int, int, int] | None = None
+
+
+GUARDRAIL = Barrier(0.035, 0.065, 0.008, ((100, 135, 172),),
+                    post=(150, 150, 150))
+NOISE_WALL = Barrier(0.0, 0.13, 0.012, ((70, 106, 138), (155, 126, 5)), 0.18)
+CONCRETE_WALL = Barrier(0.0, 0.08, 0.015,
+                        ((148, 146, 135), (134, 132, 122)), 0.25)
+# Closes a dead end, striped across the way.
+END_BARRIER = Barrier(0.03, 0.06, 0.008, ((240, 10, 70), (240, 245, 240)),
+                      0.07, post=(200, 200, 200))
 
 
 @dataclass(frozen=True)
@@ -68,6 +94,10 @@ class RoadParams:
     # 0→2 chord climb; the .dat references those cells via
     # `ImageUp[<axis>_double]`.
     has_double_slopes: bool = False
+    # Barriers along the carriageway, behind it and before it; a dead
+    # end is closed by a striped one.  Those before it are drawn over
+    # the vehicles, from the `.dat`'s `FrontImage` keys.
+    barriers: tuple[Barrier, Barrier] | None = None
 
 
 # --- Per-tier instances -----------------------------------------------------
@@ -110,6 +140,18 @@ HIGHWAY_110 = RoadParams(
     half_w=0.5, verge=CLEAN, centre_double=True, edge_lines=True,
     lane_dashes=True,
 )
+# The two autobahns differ from highway_110 by their barriers; colours
+# are those of their pak128 straight cells (1.5 and 4.5).
+HIGHWAY_130 = RoadParams(
+    name="highway_130", surface=ASPHALT, surface_color=(80, 71, 56),
+    half_w=0.5, verge=CLEAN, centre_double=True, edge_lines=True,
+    lane_dashes=True, barriers=(GUARDRAIL, GUARDRAIL),
+)
+HIGHWAY_200 = RoadParams(
+    name="highway_200", surface=ASPHALT, surface_color=(80, 71, 56),
+    half_w=0.5, verge=CLEAN, centre_double=True, edge_lines=True,
+    lane_dashes=True, barriers=(NOISE_WALL, CONCRETE_WALL),
+)
 
 
 # --- Surface painter --------------------------------------------------------
@@ -138,6 +180,8 @@ class RoadSurface(wt.CrossSection):
             return self.shade(f, sx, sy, legs=len(edges))
 
         model.add_quad(ws.hex_cover_quad(0.01), (0, 0, 0), shader=shader)
+        if self.params.barriers:
+            self.add_barriers(model, edges)
 
     def paint_straight(self, model, path: wt.StraightPath) -> None:
         def shader(wx, wy, sx, sy):
@@ -150,6 +194,29 @@ class RoadSurface(wt.CrossSection):
         model.add_quad([(lo_x, lo_y, 0.01), (hi_x, lo_y, 0.01),
                         (hi_x, hi_y, 0.01), (lo_x, hi_y, 0.01)],
                        (0, 0, 0), shader=shader)
+
+    def add_barriers(self, model, edges) -> None:
+        """Barriers just inside the carriageway's edge.  Those facing
+        the camera stand before the vehicles, in the front layer.  On
+        a dead end, the barrier facing along the way closes it."""
+        p = self.params
+        a, b, out = ws.band_outline(edges, p.half_w - BARRIER_INSET,
+                                    band_w=p.half_w, bevel=BEVEL)
+        # A barrier along the view hides nothing and stays behind.
+        front = out[:, 1] < -1e-6
+        across = np.zeros(len(a), bool)
+        if len(edges) == 1:
+            mx, my = edge_midpoint(edges[0])
+            along = -(out[:, 0] * mx + out[:, 1] * my) / math.hypot(mx, my)
+            across = along > 0.5
+        fa, fb = (ws.centreline_field(edges, *pts.T, band_w=p.half_w,
+                                      bevel=BEVEL) for pts in (a, b))
+        for i in range(len(a)):
+            # Colours and posts are spaced along the way, or across it.
+            t = (fa.v[i], fb.v[i]) if across[i] else (fa.s[i], fb.s[i])
+            kind = END_BARRIER if across[i] else p.barriers[int(front[i])]
+            _barrier(model, kind, a[i], b[i], *t,
+                     "front" if front[i] else "back")
 
     def shade(self, f: ws.Field, sx, sy, *, legs: int = 2):
         """Colour and draw mask for the pixels of field `f`; `legs` is
@@ -259,6 +326,48 @@ class RoadSurface(wt.CrossSection):
         rgb[marks] = np.array(WHITE) * (0.94 + 0.08 * noise[0][marks])[:, None]
 
 
+# --- Barriers ---------------------------------------------------------------
+
+BARRIER_INSET = 0.03       # from the carriageway's edge to the barrier
+POST_STEP = 0.12
+# A barrier's side facing the camera is lit by 0.44 to 0.63, by its
+# axis; its colours are divided by the mean, and its top's by FLAT_SHADE.
+WALL_SHADE = sum(face_shade((math.cos(a), math.sin(a), 0.0))
+                 for a in np.radians([-30, -90, -150])) / 3
+
+
+def _flat_shader(rgb):
+    def shader(wx, wy, sx, sy):
+        return np.broadcast_to(rgb, (len(wx), 3)), np.ones(len(wx), bool)
+    return shader
+
+
+def _barrier(model, kind: Barrier, a, b, ta, tb, layer) -> None:
+    """One piece of barrier from plan point `a` to `b`, whose
+    coordinates along the barrier are `ta` and `tb`."""
+    fr = Frame(b - a, origin=tuple(a))
+    length = math.hypot(*(b - a))
+
+    def block(s0, s1, half, z0, z1, color):
+        rgb = np.array(color, dtype=np.float64)
+        add_block(model, fr, s0, s1, -half, half, z0, z1, color, layer,
+                  top_shader=_flat_shader(rgb / ws.FLAT_SHADE),
+                  side_shader=_flat_shader(rgb / WALL_SHADE))
+
+    if kind.post:
+        # A post where a multiple of the step falls in (ta, tb], so
+        # two pieces meeting on one never both stand it.
+        lo, hi = sorted((ta, tb))
+        for k in range(math.floor(lo / POST_STEP) + 1,
+                       math.floor(hi / POST_STEP) + 1):
+            s = (k * POST_STEP - ta) / (tb - ta) * length
+            block(s - kind.half, s + kind.half, kind.half,
+                  0.0, kind.z0 + kind.half, kind.post)
+    turn = math.floor((ta + tb) / 2 / kind.period)
+    block(0.0, length, kind.half, kind.z0, kind.z1,
+          kind.colors[turn % len(kind.colors)])
+
+
 # --- Per-tier scene helper --------------------------------------------------
 
 def make_tier(params: RoadParams):
@@ -280,7 +389,8 @@ def make_tier(params: RoadParams):
     cs = RoadSurface(params)
 
     def bake_pakset() -> None:
-        kw = dict(has_double_slopes=params.has_double_slopes, lone=True)
+        kw = dict(has_double_slopes=params.has_double_slopes, lone=True,
+                  front=params.barriers is not None)
         bake_way_atlases(cs, out_dir=ROADS_DIR, name=params.name, **kw)
         replace_dat_images(ROADS_DIR / f"{params.name}.dat",
                            {params.name: dat_image_lines(params.name, **kw)})

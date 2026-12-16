@@ -18,19 +18,17 @@ the canals canal_020 and canal_030 (`hex_canals/scene.py`),
 the six tram tracks
 (`tram_tracks/hex_trams/scene.py`, rail tiers on a narrow bed),
 the five rivers (`landscape/rivers/hex_rivers/scene.py`),
-and the runways and taxiways
-(`airport_ways_items/hex_airways/scene.py`).
+the runways and taxiways
+(`airport_ways_items/hex_airways/scene.py`),
+and highway_130 and highway_200, whose barriers before the carriageway
+are front images (`RoadParams.barriers`, `bake_way_atlases(front=True)`).
 Still on square keys, and so blank on the map for most connectivities
 (engine `TODO.md` says which few draw square art):
 every elevated rail and road,
-the suspended monorail, the maglev,
-and highway_130 and highway_200.
+the suspended monorail and the maglev.
 A cell repoint (pak `N` = hex NE etc.) leaves the third-axis combinations blank;
 a 3D bake of the family's cross-section through the shared topology
 gives all 63 cells.
-highway_130 and highway_200 also need a `FrontImage` block,
-and `bespoke.bake_atlas` writes a single back atlas only,
-so a second-layer pass comes first.
 The catenaries, the third rails
 and the runway's extra markings (`airport_ways_items/runway_addon.dat`)
 are way-objects, whose engine writer still reads square keys (`way_obj_writer.cc`);
@@ -38,9 +36,11 @@ they migrate when it widens, with the first hex way-object bake.
 The powerlines, their conduits, bridge and tunnel are a cell repoint
 (`infrastructure/powerlines/way-power_lines-128.dat`);
 a 3D bake of mast and wires would give them the N-S axis.
-Next move: the second-layer pass in `bespoke.bake_atlas`,
-then highway_130 and highway_200 as `RoadParams` tiers
-with their `FrontImage` block.
+Next move: the elevated road as a `RoadParams` tier,
+its parapets along `way_surface.band_outline`
+and those before the deck in the front layer, as the autobahns' barriers are;
+crop its legacy cells first
+to see how much of the pillar the way image carries.
 
 **Rail image blocks by hand.**
 The rail tiers keep hand-written image blocks in their `.dat`,
@@ -239,16 +239,13 @@ so square and hex stop needing a separate constant.
 the rail family (ballast + ties + rails cross-section,
 `RailCrossSection` in `infrastructure/rail_tracks/rail_params.py`,
 also laying the tram tracks) and
-the road family (`road_030` / `road_040` /
-`road_050` / `road_055` / `road_070` / `road_090` / `cityroad_030` /
-`highway_110`, all sharing the `RoadSurface` painter in
-`infrastructure/roads/road_params.py`, which overrides `paint_edges`
+the road family (every tier in `infrastructure/roads/road_params.py`,
+sharing the `RoadSurface` painter, which overrides `paint_edges`
 to shade the whole cell from `tools/threed/way_surface.py`) — every one bakes the full
 63-cell hex set into `<asset>_hex.png` plus a 6-cell axis-slope
 atlas.  Open work: rail wants a buffer-stop short beam at the
 centre end of single-edge stubs (currently a clean cut reads as
-"track ending mid-air"); the no-way `Image[-]` placeholder still
-borrows an upstream pak128 square cell on every baker.
+"track ending mid-air").
 
 **Way winter art.** Every rail track tier (rail_060 .. rail_400) and
 the migrated road family (road_030 / road_040 / road_050 / road_055 /
@@ -269,6 +266,10 @@ and take their winter deck from the same variants.
 So are the runways and taxiways (`airport_ways_items/hex_airways`);
 the snow cells of the 1918 ones are in `old_runway.png` from row 3
 and `old_taxiway.png` from row 4,
+laid out like the summer cells.
+So are highway_130 and highway_200;
+their pak128 snow cells are from row 7 of `highway_130.png`
+and row 6 of `highway_200.png`,
 laid out like the summer cells.
 So are the tram tracks (`tram_tracks/hex_trams`);
 the pak128 snow art the legacy `.dat`s pointed at
