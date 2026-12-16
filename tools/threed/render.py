@@ -95,10 +95,10 @@ SUN_DIR = unit([
     -float(np.sin(np.deg2rad(60.0))),
 ])
 # The hex camera has no yaw, so the sun of pak128's rule, the bottom-left
-# corner of the screen, is south-west in the world, as the engine lights
-# its hex ground from (`hex_synth.LIGHT`).  Same height as `SUN_DIR`, so
-# a flat top takes the same light.  From due south it would stand behind
-# the camera, every shadow hidden behind what casts it.
+# corner of the screen, is south-west in the world.  Same height as
+# `SUN_DIR`, so a flat top takes the same light.  From due south it would
+# stand behind the camera, every shadow hidden behind what casts it.
+# The ground is lit from the same side, lower (`hex_synth.GROUND_SUN`).
 HEX_SUN_DIR = unit([
     float(np.cos(np.deg2rad(60.0)) * np.sqrt(0.5)),
     float(np.cos(np.deg2rad(60.0)) * np.sqrt(0.5)),

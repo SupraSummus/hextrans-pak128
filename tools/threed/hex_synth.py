@@ -9,13 +9,13 @@ back_wall) all share one definition of "what is a hex slope" and one
 implementation of the integer math the engine bakes into its PIXVAL
 buffers.
 
-Asset-specific renderers (per-region Lambert shading for the lightmap,
+Asset-specific renderers (per-region shading for the lightmap,
 6-edge outline for borders, …) live next to the asset they bake; this
 module only carries what's universal across them.
 
 An earlier crash-fast probe validated bit-for-bit that the lightmap
 renderer reproduces the engine's flat-tile output across all 8
-climates, so the constants here (`HexGeom`, `LIGHT`, fill convention)
+climates, so the constants here (`HexGeom`, fill convention)
 are known reproducible.  Border / marker / alpha bakers reuse the same
 geometry without re-validating each time.
 """
@@ -429,30 +429,53 @@ def _is_way_axis(ch: list[int], a0: int, a1: int, b0: int, b1: int) -> bool:
     return max(a_lo, b_lo) <= min(a_hi, b_hi)
 
 
-# ---- Lambert lighting (from synth_geometry.h) -----------------------------
+# ---- Ground shading ------------------------------------------------------
 #
-# Light `L = (-1, 1, 2)`, calibrated against the flat tile so flat = 1.0×
-# and only deviations from the flat plane produce highlights/shadows.
-# Brightness lives in [128, 352] (= 0.5× .. 1.375×).
+# The ground is shaded to show its relief, as a hill-shaded map is.
+# A height step rises only a third of a tile radius,
+# and under the buildings' sun (`render.HEX_SUN_DIR`)
+# most slopes would stay within one lightmap grey of flat ground.
+# So the sun comes from the same side but lower,
+# the relief is drawn steeper than it stands,
+# and a slope is darker by its steepness,
+# so one at right angles to the sun still shows.
 
-LIGHT = (-1.0, 1.0, 2.0)
+# Towards the sun: south-west, 45 deg up; +x east, +y north.
+GROUND_SUN = (-0.5, -0.5, math.sqrt(0.5))
+GROUND_AMBIENT = 0.2
+# One height step in tile radii: the engine's lift over the tile's
+# screen half-width, seen from the camera's 35.26 deg elevation.
+HEIGHT_STEP_RADII = (hex_height_raster_scale_y(HEIGHT_STEP, DEFAULT_W)
+                     / (DEFAULT_W / 2 * math.sqrt(2.0 / 3.0)))
+RELIEF = 1.6
+# Share of the light a vertical face loses, chosen so that the slope
+# closest to flat ground in brightness is as far from it as can be.
+SLOPE_DARKENING = 0.65
 
 
-def lambert_brightness(nx: float, ny: float, nz: float) -> int:
-    Lx, Ly, Lz = LIGHT
-    L_norm = math.sqrt(Lx * Lx + Ly * Ly + Lz * Lz)
-    flat_cos = Lz / L_norm
+def face_normal(face) -> tuple[float, float, float]:
+    """Unit upward normal of the planar face `face`, a list of
+    `(x, y, h)`: world plan coordinates (`HEX_CORNER_XY`'s frame) and
+    the height in steps.  Its first three points span it: in plan they
+    are hex corners or points on distinct hex edges, never in a line."""
+    (x0, y0, h0), (x1, y1, h1), (x2, y2, h2) = face[:3]
+    k = HEIGHT_STEP_RADII * RELIEF
+    ax, ay, az = x1 - x0, y1 - y0, (h1 - h0) * k
+    bx, by, bz = x2 - x0, y2 - y0, (h2 - h0) * k
+    n = (ay * bz - az * by, az * bx - ax * bz, ax * by - ay * bx)
+    norm = math.copysign(math.hypot(*n), n[2])
+    return (n[0] / norm, n[1] / norm, n[2] / norm)
 
-    n_norm = math.sqrt(nx * nx + ny * ny + nz * nz)
-    if n_norm <= 0.0:
-        return 256
-    cos_theta = (nx * Lx + ny * Ly + nz * Lz) / (n_norm * L_norm)
-    brightness = 256 + int((cos_theta - flat_cos) * 384.0)
-    if brightness < 128:
-        brightness = 128
-    if brightness > 352:
-        brightness = 352
-    return brightness
+
+def face_brightness(face) -> float:
+    """Brightness of the planar face `face` (see `face_normal`): 1.0 on
+    flat ground, the factor the lightmap grey carries
+    (`lightmap.brightness_to_grey`)."""
+    n = face_normal(face)
+    sun = max(0.0, math.sumprod(n, GROUND_SUN))
+    lit = ((GROUND_AMBIENT + (1.0 - GROUND_AMBIENT) * sun)
+           / (GROUND_AMBIENT + (1.0 - GROUND_AMBIENT) * GROUND_SUN[2]))
+    return lit * (1.0 - SLOPE_DARKENING * (1.0 - n[2]))
 
 
 # ---- Plane partitioning (from synth_plane_partition.h) --------------------
@@ -460,7 +483,7 @@ def lambert_brightness(nx: float, ny: float, nz: float) -> int:
 # The hex tile is partitioned into the **fewest** coplanar polygonal
 # regions; ties broken by maximum projected area of horizontal regions
 # (so saddles pick the partition that keeps the most "flat ground").
-# Each region then gets one Lambert face normal in renderers that care
+# Each region then gets one face normal in renderers that care
 # about per-region shading.
 
 # 9 candidate chords between non-adjacent hex corners.
@@ -772,7 +795,7 @@ def iter_region_polygons(slope: int, geom: HexGeom):
     Single source of truth for "which polygons cover a slope's hex tile":
     `silhouette_mask` paints them with a sentinel and reads the alpha
     mask; per-region shading bakers (lightmap, sidewalk, …) paint them
-    with Lambert via `region_brightness`.  Sharing the iterator means
+    through `iter_region_shading`.  Sharing the iterator means
     silhouette_mask can't drift away from those bakers' silhouettes
     by construction.
 
@@ -788,51 +811,21 @@ def iter_region_polygons(slope: int, geom: HexGeom):
         yield region, xs, ys
 
 
-def face_normal_brightness(pts) -> int:
-    """Lambert brightness (256 = 1.0×) for a polygonal face given its
-    vertices in the engine's Lambert frame — the coord system `LIGHT`
-    is calibrated in, where `+x` is screen-east, `+y` is screen-south
-    with the z-lift folded in (matches `world_to_screen_hex`'s
-    `sy = base_y - y·scale_y - z·HEX_Z_SCALE`), and `+z` is the world-z
-    lift.
-
-    Normal taken from the first non-degenerate fan triangle off
-    `pts[0]`; flipped to `+z` before Lambert so winding doesn't
-    matter at call sites.  Fully collinear faces default to flat-up.
-
-    Two callers feed this their own coordinates:
-      * `region_brightness` builds `(geom.vx[i], lifted_vy[i],
-        ch[i]·geom.lift)` from a slope's corner indices.
-      * `way_ground._face_lightmap_rgb` builds the same triple from
-        world coords by mirroring `world_to_screen_hex`.
-    """
-    p0 = pts[0]
-    for k in range(2, len(pts)):
-        p1, p2 = pts[k - 1], pts[k]
-        ax, ay, az = p1[0] - p0[0], p1[1] - p0[1], p1[2] - p0[2]
-        bx, by, bz = p2[0] - p0[0], p2[1] - p0[1], p2[2] - p0[2]
-        nx = ay * bz - az * by
-        ny = az * bx - ax * bz
-        nz = ax * by - ay * bx
-        if nx == 0.0 and ny == 0.0 and nz == 0.0:
-            continue
-        if nz < 0.0:
-            nx, ny, nz = -nx, -ny, -nz
-        return lambert_brightness(nx, ny, nz)
-    return lambert_brightness(0.0, 0.0, 1.0)
+def iter_region_shading(slope: int, geom: HexGeom):
+    """Yield `(mask, brightness)` per region of `slope`: the (H, W)
+    pixels `iter_region_polygons` fills for it and its
+    `face_brightness`."""
+    for region, xs, ys in iter_region_polygons(slope, geom):
+        buf = np.zeros((geom.h, geom.w, 4), dtype=np.uint8)
+        fill_polygon(buf, xs, ys, (1, 1, 1))
+        seal_horizontal_edges(buf, xs, ys, (1, 1, 1))
+        yield buf[..., 3] != 0, face_brightness(region_face(region, slope))
 
 
-def region_brightness(region: list[int], slope: int, geom: HexGeom) -> int:
-    """Lambert brightness (256 = 1.0×) for one coplanar region.
-
-    Shared across slope-keyed ground bakers (lightmap, sidewalk, …)
-    that paint per-region constant shade over the silhouette's
-    coplanar partition.
-    """
+def region_face(region: list[int], slope: int):
+    """The region's corners as a face for `face_brightness`."""
     ch = decode_corner_heights(slope)
-    vy = geom.lifted_vy(slope)
-    pts = [(geom.vx[i], vy[i], ch[i] * geom.lift) for i in region]
-    return face_normal_brightness(pts)
+    return [(HEX_CORNER_XY[i][0], HEX_CORNER_XY[i][1], ch[i]) for i in region]
 
 
 def silhouette_mask(slope: int, geom: HexGeom) -> np.ndarray:

@@ -15,8 +15,8 @@ chord strip + two corner triangles cover the entire hex outline, so
 this atlas is a full-tile ground lightmap that replaces the natural-
 ground `texture_lightmap` lookup for tiles with a way on top.
 
-Cells ship as **lightmaps**: per-face Lambert grey under
-`hex_synth.LIGHT` in RGB, coverage mask in alpha.  The engine
+Cells ship as **lightmaps**: the ground's grey
+(`hex_synth.face_brightness`) in RGB, coverage mask in alpha.  The engine
 composes the final per-climate tile at startup via
 `create_textured_tile(way_ground_lightmap, boden_texture[climate])`
 — the same path `texture_lightmap` uses for ground tiles.  See
@@ -36,15 +36,13 @@ a single pre-vehicle pass, replacing the natural-ground tile.
 """
 from __future__ import annotations
 
-import math
 from pathlib import Path
 
 import numpy as np
 
 from tools.threed import hex_synth
-from tools.threed.lightmap import brightness_to_grey_rgb
+from tools.threed.lightmap import brightness_to_grey
 from tools.threed.render import (
-    HEX_Z_SCALE,
     HexCamera,
     Model,
     engine_z_per_step,
@@ -53,25 +51,20 @@ from tools.threed.render import (
 from tools.threed.way import HEX_TILE_RADIUS
 
 
-def _face_lightmap_rgb(face_pts_world,
-                       geom: hex_synth.HexGeom) -> tuple[int, int, int]:
-    """Lambert grey for one face given its vertices in world coords
-    (`+x = east`, `+y = north`, `+z = up`).  Maps each point into the
-    engine's Lambert frame the same way `world_to_screen_hex` does
-    (`sy = base_y - y·scale_y - z·HEX_Z_SCALE`), then defers to
-    `hex_synth.face_normal_brightness` so the cross-product / flip
-    / Lambert convention stays in lockstep with `region_brightness`.
-    Flat-up faces produce `(0, 0, 1)` in this frame, so a flat
-    way_ground slot is bit-identical to the flat-slope
-    `texture_lightmap` slot once climate-composited.
-    """
-    scale_x = geom.w / (2.0 * HEX_TILE_RADIUS)
-    scale_y = geom.w / (2.0 * HEX_TILE_RADIUS * math.sqrt(3.0))
-    pts = [(x * scale_x,
-            -y * scale_y - z * HEX_Z_SCALE,
-            z * HEX_Z_SCALE)
-           for x, y, z in face_pts_world]
-    return brightness_to_grey_rgb(hex_synth.face_normal_brightness(pts))
+def _face_shader(face_pts_world, z_per_step: float):
+    """Shader painting one face (world coords, `+x = east`, `+y =
+    north`, `+z = up`) with the ground's dithered lightmap grey, as
+    `texture_lightmap` paints a slope, so a way tile and the natural
+    ground beside it shade alike; a flat face is the identity grey, as
+    the flat `texture_lightmap` slot is."""
+    brightness = hex_synth.face_brightness(
+        [(x / HEX_TILE_RADIUS, y / HEX_TILE_RADIUS, z / z_per_step)
+         for x, y, z in face_pts_world])
+
+    def shade(wx, wy, sx, sy):
+        return (brightness_to_grey(brightness, sx, sy).astype(np.float32),
+                np.ones(len(sx), dtype=bool))
+    return shade
 
 
 def _validate_axis_geometry() -> None:
@@ -115,7 +108,7 @@ _validate_axis_geometry()
 def _add_corner_triangle(model: Model, mp1, mp2, perp, side_sign: int,
                          corner_xy,
                          h_top1: int, h_top2: int, h_bot: int,
-                         z_per_step: float, geom: hex_synth.HexGeom) -> None:
+                         z_per_step: float) -> None:
     """Append one off-axis corner triangle.
 
     Base along the chord strip's long edge from `(p_start, h_top1)`
@@ -128,7 +121,7 @@ def _add_corner_triangle(model: Model, mp1, mp2, perp, side_sign: int,
 
     Winding flips with `side_sign` so the outward normal tilts +z
     (the renderer flips any face whose cross product points -z, so
-    consistent winding here just means consistent Lambert input).
+    consistent winding here just means a consistent shading input).
     Submitted via `Model.add_quad` with the apex duplicated as the
     fourth vertex; the renderer's second sub-triangle is zero-area
     and skipped by `_triangle_coverage`'s denom check.
@@ -146,16 +139,15 @@ def _add_corner_triangle(model: Model, mp1, mp2, perp, side_sign: int,
         pts = [v_start, v_end, v_apex, v_apex]
     else:
         pts = [v_end, v_start, v_apex, v_apex]
-    color = _face_lightmap_rgb(pts[:3], geom)
-    model.add_quad(pts, color)
+    model.add_quad(pts, (0, 0, 0), shader=_face_shader(pts[:3], z_per_step))
 
 
 def _add_top_quad(model: Model, mp1, mp2, perp,
                   h_top1: int, h_top2: int,
-                  z_per_step: float, geom: hex_synth.HexGeom) -> None:
+                  z_per_step: float) -> None:
     """Chord-strip top quad at `h_way` (CCW from +z).  Flat on level
-    axes (identity 1.0× grey), tilted on ramp axes — Lambert reads
-    as a ramp surface."""
+    axes (identity 1.0× grey), tilted on ramp axes, where it shades
+    as a ramp."""
     a = (mp1[0] + hex_synth.WAY_HALF_WIDTH * perp[0],
          mp1[1] + hex_synth.WAY_HALF_WIDTH * perp[1],
          h_top1 * z_per_step)
@@ -169,8 +161,7 @@ def _add_top_quad(model: Model, mp1, mp2, perp,
          mp2[1] + hex_synth.WAY_HALF_WIDTH * perp[1],
          h_top2 * z_per_step)
     pts = [a, b, c, d]
-    color = _face_lightmap_rgb(pts, geom)
-    model.add_quad(pts, color)
+    model.add_quad(pts, (0, 0, 0), shader=_face_shader(pts, z_per_step))
 
 
 def _build_model(axis: int, slope: int, geom: hex_synth.HexGeom) -> Model:
@@ -184,11 +175,11 @@ def _build_model(axis: int, slope: int, geom: hex_synth.HexGeom) -> Model:
     z_per_step = engine_z_per_step(1, geom.w)
 
     model = Model()
-    _add_top_quad(model, mp1, mp2, perp, h_we1, h_we2, z_per_step, geom)
+    _add_top_quad(model, mp1, mp2, perp, h_we1, h_we2, z_per_step)
     _add_corner_triangle(model, mp1, mp2, perp, +1, corner_pos,
-                         h_we1, h_we2, ch[off_pos], z_per_step, geom)
+                         h_we1, h_we2, ch[off_pos], z_per_step)
     _add_corner_triangle(model, mp1, mp2, perp, -1, corner_neg,
-                         h_we1, h_we2, ch[off_neg], z_per_step, geom)
+                         h_we1, h_we2, ch[off_neg], z_per_step)
     return model
 
 
@@ -200,8 +191,8 @@ def render_cell(axis: int, slope: int,
         return np.zeros((geom.h, geom.w, 4), dtype=np.uint8)
     model = _build_model(axis, slope, geom)
     # Unlit, `ambient=1.0` and no `lighting`, so the renderer rasterises
-    # the pre-baked per-face Lambert grey verbatim — its own shading
-    # would double up and drift off the lightmap multiplier convention.
+    # the shaders' grey verbatim — its own shading would double up and
+    # drift off the lightmap multiplier convention.
     return render(model, HexCamera(geom=geom, ambient=1.0, lighting=None))
 
 
@@ -234,12 +225,12 @@ chord height, the two off-axis corner triangles at the slope's
 natural corner heights so a *cut* or *nasyp* reads as the corner
 triangle slanting up or down to meet the chord plane.
 
-Cells are **lightmaps**, not pigmented sprites: RGB carries per-face
-Lambert grey under `hex_synth.LIGHT`, alpha is the coverage mask.
+Cells are **lightmaps**, not pigmented sprites: RGB carries the
+ground's grey (`hex_synth.face_brightness`), alpha is the coverage mask.
 The engine composes a final tile at startup via
 `create_textured_tile(way_ground, boden_texture[climate])` so the
 tile shows the same earth/grass texture as a normal ground tile,
-Lambert-shaded by face normal — see `tools/threed/lightmap.py` for
+shaded as the ground — see `tools/threed/lightmap.py` for
 the multiplier convention.
 
   * `axis` in 0..2 — 0=NS, 1=NE-SW, 2=NW-SE.
