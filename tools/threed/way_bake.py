@@ -167,9 +167,10 @@ IMAGE_LINE = re.compile(r"^\s*#?\s*\w*(Image|Diagonal)\w*\[", re.I)
 
 
 def replace_dat_images(dat: Path, lines: dict[str, list[str]]) -> None:
-    """In `dat`, replace the image lines of each way named in `lines`,
+    """In `dat`, replace the image lines of each object named in `lines`,
     commented-out ones too, by its list, where the first of them was.
-    Names match in any case, so a file stem can name its way."""
+    Names match in any case, so a file stem can name its way.
+    A name with no image lines in `dat` is an error, not skipped."""
     lines = {name.lower(): block for name, block in lines.items()}
 
     def edit(old):
@@ -182,5 +183,7 @@ def replace_dat_images(dat: Path, lines: dict[str, list[str]]) -> None:
             elif name not in placed:
                 out += lines[name]
                 placed.add(name)
+        if missing := lines.keys() - placed:
+            raise ValueError(f"{dat}: no image lines for {sorted(missing)}")
         return out
     edit_dat(dat, edit)
