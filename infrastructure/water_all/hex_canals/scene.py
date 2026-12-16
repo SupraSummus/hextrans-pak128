@@ -76,10 +76,10 @@ class CanalSurface(RoadSurface):
 def bake_pakset() -> None:
     for params in (CANAL_020, CANAL_030):
         bake_way_atlases(CanalSurface(params), out_dir=WATER_DIR,
-                         name=params.name, pond=True)
+                         name=params.name, lone=True)
         replace_dat_images(WATER_DIR / f"{params.name}.dat",
                            {params.name: dat_image_lines(params.name,
-                                                         pond=True)})
+                                                         lone=True)})
 
 
 if __name__ == "__main__":

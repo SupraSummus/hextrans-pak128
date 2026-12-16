@@ -46,8 +46,7 @@ where the canals, rivers and tram tracks have theirs written by the bake
 Their `Image[-]`, and the tram tracks',
 still borrows a square cell from the legacy atlas.
 Next move: `make_tier` and the rail bake call `replace_dat_images`
-with `pond=True`, so `Image[-]` becomes the field's own no-edge cell,
-and `pond` takes a name that fits a road as well.
+with `lone=True`, so `Image[-]` becomes the field's own no-edge cell.
 
 **Canal crossings on all three axis pairs.**
 The road and rail crossings over a canal

@@ -71,11 +71,6 @@ def swirl(wx, wy, turn: float):
     return c * wx - s * wy, s * wx + c * wy
 
 
-def _noise(sx, sy, salt: int):
-    return hash_noise01(sx.astype(np.uint32) + np.uint32(salt * 7919),
-                        sy.astype(np.uint32) + np.uint32(salt * 104729))
-
-
 def _streaks(f: ws.Field):
     """Noise drawn out along the flow, for glints on the water."""
     a = np.floor(f.s * 24).astype(np.int64).astype(np.uint32)
@@ -104,7 +99,7 @@ class RiverSurface(wt.CrossSection):
 
     def shade(self, f: ws.Field, sx, sy):
         p = self.params
-        noise = [_noise(sx, sy, k) for k in (1, 2, 3)]
+        noise = [ws.pixel_noise(sx, sy, k) for k in (1, 2, 3)]
         water = f.d < p.half_w + 0.015 * (noise[0] - 0.5)
         keep = f.d < p.half_w + p.bank_w - 0.03 + 0.06 * noise[2]
         paint = self._winter if self.winter else self._summer
@@ -153,8 +148,8 @@ def bake_pakset() -> None:
         lines[p.name] = []
         for season, stem in ((0, p.name), (1, f"{p.name}_winter")):
             bake_way_atlases(RiverSurface(p, winter=season == 1),
-                             out_dir=RIVERS_DIR, name=stem, pond=True)
-            lines[p.name] += dat_image_lines(stem, season=season, pond=True)
+                             out_dir=RIVERS_DIR, name=stem, lone=True)
+            lines[p.name] += dat_image_lines(stem, season=season, lone=True)
     replace_dat_images(RIVERS_DIR / "rivers.dat", lines)
 
 

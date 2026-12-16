@@ -120,11 +120,6 @@ ZEBRA_LEN = 0.2
 KERB_W = 0.035                     # kerb stone band outside the carriageway
 
 
-def _noise(sx, sy, salt: int):
-    return hash_noise01(sx.astype(np.uint32) + np.uint32(salt * 7919),
-                        sy.astype(np.uint32) + np.uint32(salt * 104729))
-
-
 class RoadSurface(wt.CrossSection):
     """Paints a road tier as one flat surface per cell (see
     `tools/threed/way_surface.py`): carriageway, verge and markings are
@@ -158,7 +153,7 @@ class RoadSurface(wt.CrossSection):
     def shade(self, f: ws.Field, sx, sy, *, legs: int = 2):
         """Colour and draw mask for the pixels of field `f`; `legs` is
         the number of edges the way leaves the cell through."""
-        noise = [_noise(sx, sy, k) for k in (1, 2, 3)]
+        noise = [ws.pixel_noise(sx, sy, k) for k in (1, 2, 3)]
         rgb = self._material(f, noise, junction=legs >= 3)
         keep = self._verge(f, noise, rgb)
         self._markings(f, noise, rgb, legs)

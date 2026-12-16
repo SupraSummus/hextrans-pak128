@@ -36,6 +36,7 @@ from dataclasses import dataclass
 
 import numpy as np
 
+from .hex_synth import hash_noise01
 from .render import SUN_DIR
 from .way import HEX_OPPOSITE_EDGE, edge_midpoint, edge_unit_dir
 
@@ -199,6 +200,13 @@ def dashes(s, length, *, period: float, duty: float = 0.5):
     the neighbouring cell's."""
     p = length / np.maximum(1, np.round(length / period))
     return np.abs((s / p) % 1.0 - 0.5) < duty / 2
+
+
+def pixel_noise(sx, sy, salt: int):
+    """Noise in [0, 1) per cell pixel, one independent field per `salt`,
+    for the grain of a painted surface."""
+    return hash_noise01(sx.astype(np.uint32) + np.uint32(salt * 7919),
+                        sy.astype(np.uint32) + np.uint32(salt * 104729))
 
 
 def hex_cover_quad(z: float):
