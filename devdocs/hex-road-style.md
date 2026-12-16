@@ -32,6 +32,9 @@ A road cell is one flat surface shaded per pixel
 from the distance to its centreline;
 `tools/threed/way_surface.py` has the shapes,
 `infrastructure/roads/road_params.py` the tiers below.
+The autobahns' barriers stand in 3D along the carriageway's edge,
+and a dead end is closed by a red and white one;
+those before the carriageway are its front images, drawn over the vehicles.
 
 ## Tiers
 
@@ -45,3 +48,5 @@ from the distance to its centreline;
 | road_070 | asphalt | medium | dark tarmac rim, no sidewalk | white dashed centre |
 | road_090 | asphalt | wide | dark rim, white solid edge lines | white dashed centre |
 | highway_110 | darker asphalt | full | dark rim, white solid edge lines | double solid centre, dashed lane lines |
+| highway_130 | as highway_110, darker | full | steel guardrail on posts | as highway_110 |
+| highway_200 | as highway_130 | full | blue and yellow noise wall behind, concrete wall before | as highway_110 |

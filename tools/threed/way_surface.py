@@ -37,15 +37,13 @@ from dataclasses import dataclass
 import numpy as np
 
 from .hex_synth import hash_noise01
-from .render import SUN_DIR
+from .render import face_shade, hex_plan_clip
 from .way import HEX_OPPOSITE_EDGE, edge_midpoint, edge_unit_dir
 
 APOTHEM = math.sqrt(3) / 2
 STRAIGHT = 2 * APOTHEM
 
-# Flat top faces are lit by this factor; a painter that picks the
-# colours the player should see divides it back out.
-FLAT_SHADE = 0.25 + 0.75 * float(max(0.0, -SUN_DIR[2]))
+FLAT_SHADE = face_shade((0.0, 0.0, 1.0))
 
 
 @dataclass
@@ -213,3 +211,60 @@ def hex_cover_quad(z: float):
     """A plan-view quad covering the whole hex at height `z`; the hex
     camera's plan clip trims it to the tile."""
     return [(-1.0, -1.0, z), (1.0, -1.0, z), (1.0, 1.0, z), (-1.0, 1.0, z)]
+
+
+def band_outline(edges, w: float, *, band_w: float, bevel: float,
+                 step: float = 0.02):
+    """The line `d = w` of the way through `edges` inside the hex,
+    for what stands along a band's edge (barriers, walls).
+
+    Returns `(a, b, out)`, `(n, 2)` arrays: the ends of each straight
+    piece and its unit normal pointing away from the way.  The pieces
+    come from marching squares on a grid of `step`, unordered; a wall
+    built on each one closes up because neighbours share their ends.
+    `band_w` and `bevel` are those of `centreline_field`.
+    """
+    xs = np.arange(-1.0, 1.0 + step / 2, step)
+    ys = np.arange(-APOTHEM - step, APOTHEM + 1.5 * step, step)
+    gx, gy = np.meshgrid(xs, ys)
+
+    def excess(px, py):
+        return centreline_field(edges, px, py, band_w=band_w,
+                                bevel=bevel).d - w
+
+    f = excess(gx.ravel(), gy.ravel()).reshape(gx.shape)
+    inside = f < 0
+    corners_in = [inside[:-1, :-1], inside[:-1, 1:],
+                  inside[1:, 1:], inside[1:, :-1]]
+    mixed = np.any(corners_in, axis=0) & ~np.all(corners_in, axis=0)
+    pieces = []
+    for j, i in zip(*np.nonzero(mixed)):
+        # Corners counter-clockwise from (i, j), and a cut on each side
+        # whose two corners lie on either side of the line.
+        corners = [(i, j), (i + 1, j), (i + 1, j + 1), (i, j + 1)]
+        cuts = []
+        for (i0, j0), (i1, j1) in zip(corners, corners[1:] + corners[:1]):
+            if inside[j0, i0] != inside[j1, i1]:
+                t = f[j0, i0] / (f[j0, i0] - f[j1, i1])
+                cuts.append((xs[i0] + t * (xs[i1] - xs[i0]),
+                             ys[j0] + t * (ys[j1] - ys[j0])))
+        if len(cuts) == 4 and \
+                inside[j, i] != (f[j:j + 2, i:i + 2].mean() < 0):
+            # A saddle whose centre is not on the side of the first
+            # corner: that corner and the third are cut off, not the
+            # second and the fourth.
+            cuts = cuts[1:] + cuts[:1]
+        pieces += [cuts[k:k + 2] for k in range(0, len(cuts), 2)]
+
+    seg = np.array(pieces, dtype=np.float64).reshape(-1, 2, 2)
+    a, b = seg[:, 0], seg[:, 1]
+    mid = (a + b) / 2
+    keep = hex_plan_clip(mid[:, 0], mid[:, 1]) & \
+        (np.hypot(*(b - a).T) > 1e-9)
+    a, b, mid = a[keep], b[keep], mid[keep]
+    d = b - a
+    out = np.stack([d[:, 1], -d[:, 0]], axis=1) / np.hypot(*d.T)[:, None]
+    probe = 0.25 * step
+    away = excess(*(mid + probe * out).T) > excess(*(mid - probe * out).T)
+    out[~away] *= -1
+    return a, b, out

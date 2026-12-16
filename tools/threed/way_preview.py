@@ -7,7 +7,8 @@ grass, next to the tier's legacy pak128 cells.
 
 Each row is one tier.  Left: the legacy square cells named in
 `LEGACY_CELLS` (straight, curve, crossing).  Right: the tier's
-`<name>_hex.png` cells composited onto temperate ground in the same
+`<name>_hex.png` cells, with the `<name>_hex_front.png` cell over each
+when the tier has one, composited onto temperate ground in the same
 draw order the engine uses (back to front), so tile-to-tile joins,
 bends of both angles and junctions are visible at once.  The point is
 comparing tiers with each other and with pak128, not checking one
@@ -73,16 +74,21 @@ def _network_ribis() -> dict[tuple[int, int], set[str]]:
     return ribis
 
 
-def render_network(atlas: Image.Image, cells: dict, geom: HexGeom,
+def render_network(atlases: list[Image.Image], cells: dict, geom: HexGeom,
                    ground: Image.Image) -> Image.Image:
+    """`atlases`: the back atlas, then the front one if any, laid out
+    alike; a tile's front cell is drawn over its back cell."""
     tiles = {}
     for (q, r), ribi in _network_ribis().items():
         key = "_".join(d for d in DIRS if d in ribi)
         if key in cells:
             row, col = cells[key]
-            tiles[(q, r)] = [np.asarray(atlas.crop((
-                col * geom.w, row * geom.h,
-                (col + 1) * geom.w, (row + 1) * geom.h)))]
+            box = (col * geom.w, row * geom.h,
+                   (col + 1) * geom.w, (row + 1) * geom.h)
+            cell = atlases[0].crop(box)
+            for atlas in atlases[1:]:
+                cell.alpha_composite(atlas.crop(box))
+            tiles[(q, r)] = [np.asarray(cell)]
     return composite(tiles, ground)
 
 
@@ -105,8 +111,11 @@ def build_sheet(way_dir: Path, names: list[str]) -> Image.Image:
     rows = []
     for name in names:
         dat = way_dir / f"{name}.dat"
-        atlas = Image.open(way_dir / f"{name}_hex.png").convert("RGBA")
-        net = render_network(atlas, dat_cells(dat, f"{name}_hex"),
+        atlases = [Image.open(png).convert("RGBA")
+                   for png in (way_dir / f"{name}_hex.png",
+                               way_dir / f"{name}_hex_front.png")
+                   if png.exists()]
+        net = render_network(atlases, dat_cells(dat, f"{name}_hex"),
                              geom, ground)
         legacy = legacy_strip(way_dir / f"{name}.png")
         rows.append((name, legacy, net))

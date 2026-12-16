@@ -415,6 +415,12 @@ class HexCamera:
 
 
 # --- Render -------------------------------------------------------------------
+def face_shade(normal, ambient: float = HexCamera.ambient, sun=SUN_DIR):
+    """Factor `render` lights a face of this normal by, flat shading;
+    a shader that picks the colours the player should see divides it out."""
+    return ambient + (1.0 - ambient) * max(0.0, -dot(sun, normal))
+
+
 def render(model: Model, camera, *, layer_filter=None, plan_keep=None,
            out_path=None) -> np.ndarray:
     """Render `model` through `camera`; return an `(h, w, 4)` uint8 RGBA
@@ -465,9 +471,7 @@ def render(model: Model, camera, *, layer_filter=None, plan_keep=None,
         if layer_filter is not None and layer != layer_filter:
             continue
         wq = verts[[v0, v1, v2, v3]]
-        n = _quad_normal(wq)
-        light = max(0.0, -dot(sun, n))
-        shade = camera.ambient + (1.0 - camera.ambient) * light
+        shade = face_shade(_quad_normal(wq), camera.ambient, sun)
         c = (np.array(color) * shade).clip(0, 255).astype(np.uint8)
         sq = project(wq)
         world_xy = wq[:, :2]
