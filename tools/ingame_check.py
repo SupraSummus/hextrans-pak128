@@ -22,6 +22,9 @@ row, W to E:
 - `network`: the way alone, laid as `tools/threed/way_preview.py`'s
   network of straights, both bend angles, junctions and dead ends;
   BUILDING is ignored (`-`).
+- `sign`: the way laid as `network`, BUILDING a sign or signal
+  built on each corner and junction of it that takes one,
+  so a traffic light stands on every junction.
 - `bridge`: BUILDING is a bridge, built along each hex axis.
   WAY is the ground its ends stand on: `flat` shows the ramps,
   `narrow` the starts, `double` start2 and two pillars a tile.
@@ -76,7 +79,7 @@ STEP = 6                # tiles between groups
 # Width in tiles of a group of each kind but `building`, which is as wide
 # as its copies.
 KINDS = {"terminal": STEP, "through": STEP, "island": STEP, "dock": 2 * STEP,
-         "network": STEP, "bridge": 2 * STEP, "crossing": 3 * STEP}
+         "network": STEP, "sign": STEP, "bridge": 2 * STEP, "crossing": 3 * STEP}
 
 WAYS = {
     "road": "way_desc_x.get_available_ways(wt_road, st_flat)[0]",
@@ -189,6 +192,22 @@ function network(pl, c, way, desc)
 			local b = coord3d(c.x + path[i + 1][0], c.y + path[i + 1][1], c.z)
 			report("way", command_x.build_way(pl, a, b, way, true))
 		}
+	}
+}
+
+function sign(pl, c, way, desc)
+{
+	network(pl, c, way, null)
+	local done = {}
+	foreach (path in NETWORK) foreach (p in path) {
+		local key = p[0] + "," + p[1]
+		if (key in done) continue
+		done[key] <- true
+		// a tile that does not take the sign is no error
+		try {
+			command_x.build_sign_at(pl, coord3d(c.x + p[0], c.y + p[1], c.z), desc)
+		}
+		catch (e) {}
 	}
 }
 
@@ -387,7 +406,8 @@ def write_scenario(groups, flat: Path, size: int) -> list[tuple[int, int]]:
             way_expr = (f'"{way}"' if kind == "bridge"
                         else WAYS.get(way, f'way_desc_x("{way}")'))
             calls.append(f"\tclear(pl, {c}, {max(5, width // 2)})")
-            desc_cls = "bridge_desc_x" if kind == "bridge" else "building_desc_x"
+            desc_cls = {"bridge": "bridge_desc_x", "sign": "sign_desc_x"}.get(
+                kind, "building_desc_x")
             if name == "-":
                 desc_expr = "null"
             elif kind == "crossing":
