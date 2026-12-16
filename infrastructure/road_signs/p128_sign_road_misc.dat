@@ -20,7 +20,8 @@ offset_left=0
 
 intro_year = 1887
 
-Image[0-3]=p128_sign_road_misc.0.<$0>
+Image[n,s,nw,se][0]=p128_sign_road_misc.0.<$0>
+Image[ne,sw][0]=p128_sign_road_misc.0.<$0>
 Icon=> p128_sign_road_misc.0.4
 Cursor=p128_sign_road_misc.0.5
 
@@ -40,7 +41,8 @@ maintenance=500
 
 intro_year = 1930
 
-Image[0-3]=p128_sign_road_misc.1.<$0>
+Image[n,s,nw,se][0]=p128_sign_road_misc.1.<$0>
+Image[ne,sw][0]=p128_sign_road_misc.1.<$0>
 Icon=> p128_sign_road_misc.1.4
 Cursor=p128_sign_road_misc.1.5
 
@@ -59,7 +61,8 @@ maintenance=500
 
 intro_year = 1970
 
-image[0-3]=p128_sign_road_misc.2.<$0>
+image[n,s,nw,se][0]=p128_sign_road_misc.2.<$0>
+image[ne,sw][0]=p128_sign_road_misc.2.<$0>
 Icon=> p128_sign_road_misc.2.4
 Cursor=p128_sign_road_misc.2.5
 
@@ -81,7 +84,8 @@ intro_year = 1887
 offset_left=0
 
 
-image[0-3]=p128_sign_road_misc.3.<$0>
+image[n,s,nw,se][0]=p128_sign_road_misc.3.<$0>
+image[ne,sw][0]=p128_sign_road_misc.3.<$0>
 Icon=> p128_sign_road_misc.3.4
 Cursor=p128_sign_road_misc.3.5
 
@@ -102,7 +106,8 @@ maintenance=1500
 
 intro_year = 1887
 
-Image[N,S,W,E][0]=p128_sign_road_misc.4.<$0>
+Image[n,s,nw,se][0]=p128_sign_road_misc.4.<$0>
+Image[ne,sw][0]=p128_sign_road_misc.4.<$0>
 Icon=> p128_sign_road_misc.4.4
 Cursor=p128_sign_road_misc.4.5
 
@@ -123,7 +128,8 @@ maintenance=1500
 
 intro_year = 1887
 
-Image[0-3]=p128_sign_road_misc.5.<$0>
+Image[n,s,nw,se][0]=p128_sign_road_misc.5.<$0>
+Image[ne,sw][0]=p128_sign_road_misc.5.<$0>
 Icon=> p128_sign_road_misc.5.4
 Cursor=p128_sign_road_misc.5.5
 

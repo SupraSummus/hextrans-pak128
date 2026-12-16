@@ -13,7 +13,8 @@ maintenance=500
 # cannot shift left
 offset_left=0
 
-Image[n,e,s,w][0]=p128_sign_air_oneway_runway.0.<$0>
+Image[n,se,s,nw][0]=p128_sign_air_oneway_runway.0.<$0>
+Image[ne,sw][0]=p128_sign_air_oneway_runway.0.<2*$0>
 
 Icon=> p128_sign_air_oneway_runway.0.4
 Cursor=p128_sign_air_oneway_runway.0.5

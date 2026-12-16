@@ -10,7 +10,8 @@ cost=1000
 maintenance=1000
 is_signal=1
 
-Image[n,e,s,w][0-1]=p128_sign_schwebebahn_signals.0.<4*$1 + $0>
+Image[n,se,s,nw][0-1]=p128_sign_schwebebahn_signals.0.<4*$1 + $0>
+Image[ne,sw][0-1]=p128_sign_schwebebahn_signals.0.<4*$1 + 2*$0>
 Icon=> p128_sign_schwebebahn_signals.0.12
 Cursor=p128_sign_schwebebahn_signals.0.13
 
@@ -24,7 +25,8 @@ cost=1500
 maintenance=1500
 is_presignal=1
 
-Image[n,e,s,w][0-1]=p128_sign_schwebebahn_signals.1.<4*$1 + $0>
+Image[n,se,s,nw][0-1]=p128_sign_schwebebahn_signals.1.<4*$1 + $0>
+Image[ne,sw][0-1]=p128_sign_schwebebahn_signals.1.<4*$1 + 2*$0>
 Icon=> p128_sign_schwebebahn_signals.1.12
 Cursor=p128_sign_schwebebahn_signals.1.13
 
@@ -39,7 +41,8 @@ maintenance=4000
 is_signal=1
 free_route=1
 
-Image[n,e,s,w][0-1]=p128_sign_schwebebahn_signals.2.<4*$1 + $0>
+Image[n,se,s,nw][0-1]=p128_sign_schwebebahn_signals.2.<4*$1 + $0>
+Image[ne,sw][0-1]=p128_sign_schwebebahn_signals.2.<4*$1 + 2*$0>
 Icon=> p128_sign_schwebebahn_signals.2.12
 Cursor=p128_sign_schwebebahn_signals.2.13
 
@@ -53,7 +56,8 @@ cost=4000
 maintenance=4000
 is_longblocksignal=1
 
-Image[n,e,s,w][0-1]=p128_sign_schwebebahn_signals.3.<4*$1 + $0>
+Image[n,se,s,nw][0-1]=p128_sign_schwebebahn_signals.3.<4*$1 + $0>
+Image[ne,sw][0-1]=p128_sign_schwebebahn_signals.3.<4*$1 + 2*$0>
 Icon=> p128_sign_schwebebahn_signals.3.12
 Cursor=p128_sign_schwebebahn_signals.3.13
 
@@ -67,7 +71,8 @@ cost=4000
 maintenance=4000
 end_of_choose=1
 
-Image[n,e,s,w][0]=p128_sign_schwebebahn_signals.4.<$0>
+Image[n,se,s,nw][0]=p128_sign_schwebebahn_signals.4.<$0>
+Image[ne,sw][0]=p128_sign_schwebebahn_signals.4.<2*$0>
 Icon=> p128_sign_schwebebahn_signals.4.12
 Cursor=p128_sign_schwebebahn_signals.4.13
 
@@ -81,7 +86,8 @@ cost=4000
 maintenance=4000
 single_way=1
 
-Image[n,e,s,w][0]=p128_sign_schwebebahn_signals.5.<$0>
+Image[n,se,s,nw][0]=p128_sign_schwebebahn_signals.5.<$0>
+Image[ne,sw][0]=p128_sign_schwebebahn_signals.5.<2*$0>
 Icon=> p128_sign_schwebebahn_signals.5.12
 Cursor=p128_sign_schwebebahn_signals.5.13
 
@@ -95,7 +101,8 @@ cost=1500
 maintenance=1500
 is_prioritysignal=1
 
-Image[n,e,s,w][0-2]=p128_sign_schwebebahn_signals.6.<4*$1 + $0>
+Image[n,se,s,nw][0-2]=p128_sign_schwebebahn_signals.6.<4*$1 + $0>
+Image[ne,sw][0-2]=p128_sign_schwebebahn_signals.6.<4*$1 + 2*$0>
 Icon=> p128_sign_schwebebahn_signals.6.12
 Cursor=p128_sign_schwebebahn_signals.6.13
 
