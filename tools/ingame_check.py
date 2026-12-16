@@ -337,9 +337,9 @@ OBJ_BLOCK = re.compile(r"(?im)^\s*obj\s*=")
 
 
 def find_object(name: str):
-    """The .dat defining the building, factory or bridge `name`:
+    """The .dat defining the building, factory, bridge or sign `name`:
     `(path, kind, (x, y, layouts))`, kind `building`, `extension`,
-    `factory` or `bridge`."""
+    `factory`, `bridge` or `roadsign`."""
     for dat in sorted(REPO.rglob("*.dat")):
         if dat.is_relative_to(PAKDIR) or "src" in dat.parts:
             continue
@@ -349,7 +349,7 @@ def find_object(name: str):
                              block):
                 continue
             obj = re.match(r"\s*(\w+)", block).group(1).lower()
-            if obj not in ("building", "factory", "bridge"):
+            if obj not in ("building", "factory", "bridge", "roadsign"):
                 continue
             if obj == "building" and re.search(
                     r"(?im)^\s*type\s*=\s*extension\s*$", block):
