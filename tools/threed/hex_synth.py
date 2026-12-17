@@ -156,6 +156,12 @@ class HexGeom:
         return [self.vy_base[i] - ch[i] * self.lift for i in range(CORNER_COUNT)]
 
 
+# Elevation of the hex camera.  `HexGeom` draws the flat tile `w` wide
+# and `w / 2` tall: a regular hexagon, √3/2 as deep as it is wide,
+# foreshortened by sin(elev) = (1/2) / (√3/2).
+HEX_ELEV = math.asin(1.0 / math.sqrt(3.0))
+
+
 # Canonical corner traversal paths matching `synth_overlay.cc`:
 #
 #   FULL_PATH  — closed 6-edge hex outline (engine debug-grid).
@@ -444,9 +450,9 @@ def _is_way_axis(ch: list[int], a0: int, a1: int, b0: int, b1: int) -> bool:
 GROUND_SUN = (-0.5, -0.5, math.sqrt(0.5))
 GROUND_AMBIENT = 0.2
 # One height step in tile radii: the engine's lift over the tile's
-# screen half-width, seen from the camera's 35.26 deg elevation.
+# screen half-width, seen from the camera's elevation.
 HEIGHT_STEP_RADII = (hex_height_raster_scale_y(HEIGHT_STEP, DEFAULT_W)
-                     / (DEFAULT_W / 2 * math.sqrt(2.0 / 3.0)))
+                     / (DEFAULT_W / 2 * math.cos(HEX_ELEV)))
 RELIEF = 1.6
 # Share of the light a vertical face loses, chosen so that the slope
 # closest to flat ground in brightness is as far from it as can be.

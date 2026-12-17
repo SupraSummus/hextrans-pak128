@@ -18,7 +18,8 @@ from .building import (
 from .building_kit import add_beam, edit_dat, speckle_shader, wall_quad
 from .hex_synth import HexGeom, hash_noise01
 from .render import plan_turn, world_to_screen_hex
-from .solids import Frame, add_block, add_face, add_frustum, add_roof
+from .solids import (Frame, add_block, add_face, add_frustum, add_roof,
+                     add_spheroid)
 
 BRICK = (150, 72, 52)
 SOOT = (46, 42, 40)
@@ -86,13 +87,8 @@ def cylinder(model, fr: Frame, s, p, r, z0, z1, color, *, roof="flat",
         add_frustum(model, fr, s, p, r * 1.03, 0.0, z1, z1 + r * 0.6, shade,
                     n=n, material=material)
     elif roof == "dome":
-        steps = 4
-        for k in range(steps):
-            a0, a1 = k / steps * math.pi / 2, (k + 1) / steps * math.pi / 2
-            add_frustum(model, fr, s, p, r * math.cos(a0), r * math.cos(a1),
-                        z1 + r * dome * math.sin(a0),
-                        z1 + r * dome * math.sin(a1), shade, n=n,
-                        material=material)
+        add_spheroid(model, fr, s, p, z1, r, shade, rise=dome, dome=True,
+                     rings=4, n=n, material=material)
 
 
 def legs(model, fr: Frame, s, p, r, h, color=STEEL):

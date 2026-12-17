@@ -14,7 +14,6 @@ cursor=player-hq-128.0.2
 ### summer view ###
 BackImage[0][0][0][0][0][0]=hq02_hex.0.0
 BackImage[0][0][1][0][0][0]=hq02_hex.0.1
-BackImage[0][0][1][1][0][0]=hq02_hex.1.1
 BackImage[0][0][2][0][0][0]=hq02_hex.0.2
 BackImage[0][1][0][0][0][0]=hq02_hex.0.3
 BackImage[0][1][1][0][0][0]=hq02_hex.0.4

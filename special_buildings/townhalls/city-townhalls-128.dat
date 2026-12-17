@@ -28,9 +28,7 @@ climates=tropic, mediterran, temperate, tundra, rocky
 BackImage[0][0][0][0][0][0]=town1_hex.0.0
 BackImage[0][0][1][0][0][0]=town1_hex.0.1
 BackImage[0][1][0][0][0][0]=town1_hex.0.2
-BackImage[0][1][0][1][0][0]=town1_hex.1.2
 BackImage[0][1][1][0][0][0]=town1_hex.0.3
-BackImage[0][1][1][1][0][0]=town1_hex.1.3
 --------------------------------------------------------------------------------
 Obj=building
 Name=02_CITY
@@ -44,11 +42,8 @@ NoConstruction=1
 climates=tropic, mediterran, temperate, tundra, rocky
 BackImage[0][0][0][0][0][0]=town2_hex.0.0
 BackImage[0][0][1][0][0][0]=town2_hex.0.1
-BackImage[0][0][1][1][0][0]=town2_hex.1.1
 BackImage[0][1][0][0][0][0]=town2_hex.0.2
-BackImage[0][1][0][1][0][0]=town2_hex.1.2
 BackImage[0][1][1][0][0][0]=town2_hex.0.3
-BackImage[0][1][1][1][0][0]=town2_hex.1.3
 dims=2,2,1
 --------------------------------------------------------------------------------
 Obj=building
@@ -64,12 +59,10 @@ Dims=2,2
 climates=tropic, mediterran, temperate, tundra, rocky
 BackImage[0][0][0][0][0][0]=town3_hex.0.0
 BackImage[0][0][1][0][0][0]=town3_hex.0.1
-BackImage[0][0][1][1][0][0]=town3_hex.1.1
 BackImage[0][1][0][0][0][0]=town3_hex.0.2
 BackImage[0][1][0][1][0][0]=town3_hex.1.2
 BackImage[0][1][1][0][0][0]=town3_hex.0.3
 BackImage[0][1][1][1][0][0]=town3_hex.1.3
-BackImage[0][1][1][2][0][0]=town3_hex.2.3
 --------------------------------------------------------------------------------
 Obj=building
 Name=04_CITY
@@ -84,12 +77,10 @@ climates=tropic, mediterran, temperate, tundra, rocky
 dims=2,2,1
 BackImage[0][0][0][0][0][0]=town4_hex.0.0
 BackImage[0][0][1][0][0][0]=town4_hex.0.1
-BackImage[0][0][1][1][0][0]=town4_hex.1.1
 BackImage[0][1][0][0][0][0]=town4_hex.0.2
 BackImage[0][1][0][1][0][0]=town4_hex.1.2
 BackImage[0][1][1][0][0][0]=town4_hex.0.3
 BackImage[0][1][1][1][0][0]=town4_hex.1.3
-BackImage[0][1][1][2][0][0]=town4_hex.2.3
 --------------------------------------------------------------------------------
 Obj=building
 Name=05_CITY
@@ -104,14 +95,11 @@ needs_ground=1
 climates=tropic, mediterran, temperate, tundra, rocky
 dims=2,2,1
 BackImage[0][0][0][0][0][0]=town5_hex.0.0
-BackImage[0][0][0][1][0][0]=town5_hex.1.0
 BackImage[0][0][1][0][0][0]=town5_hex.0.1
-BackImage[0][0][1][1][0][0]=town5_hex.1.1
 BackImage[0][1][0][0][0][0]=town5_hex.0.2
 BackImage[0][1][0][1][0][0]=town5_hex.1.2
 BackImage[0][1][1][0][0][0]=town5_hex.0.3
 BackImage[0][1][1][1][0][0]=town5_hex.1.3
-BackImage[0][1][1][2][0][0]=town5_hex.2.3
 --------------------------------------------------------------------------------
 # DESERT (Arab style)
 --------------------------------------------------------------------------------
@@ -158,7 +146,6 @@ climates=tropic, desert, mediterran
 BackImage[0][0][0][0][0][0]=palace3_hex.0.0
 BackImage[0][0][1][0][0][0]=palace3_hex.0.1
 BackImage[0][1][0][0][0][0]=palace3_hex.0.2
-BackImage[0][1][0][1][0][0]=palace3_hex.1.2
 BackImage[0][1][1][0][0][0]=palace3_hex.0.3
 --
 Obj=building
@@ -172,9 +159,6 @@ NoConstruction=1
 climates=tropic, desert, mediterran
 dims=2,2,1
 BackImage[0][0][0][0][0][0]=palace4_hex.0.0
-BackImage[0][0][0][1][0][0]=palace4_hex.1.0
 BackImage[0][0][1][0][0][0]=palace4_hex.0.1
-BackImage[0][0][1][1][0][0]=palace4_hex.1.1
 BackImage[0][1][0][0][0][0]=palace4_hex.0.2
-BackImage[0][1][0][1][0][0]=palace4_hex.1.2
 BackImage[0][1][1][0][0][0]=palace4_hex.0.3

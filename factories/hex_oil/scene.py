@@ -25,7 +25,7 @@ from tools.threed.factory_kit import (
     SOOT, STEEL, YELLOW, chimney, cylinder, fence, ground_shader,
     lattice_tower, log, pumpjack, set_smoke, smoke_lines, windows_band)
 from tools.threed.render import METAL, Model
-from tools.threed.solids import add_block, add_frustum
+from tools.threed.solids import add_block, add_frustum, add_spheroid
 
 FACTORIES_DIR = Path(__file__).resolve().parent.parent
 
@@ -107,7 +107,7 @@ def air_cooler(model, s0, s1, p0, p1, z):
                     z + 0.07, (60, 62, 66), n=12)
 
 
-def sphere_tank(model, s, p, r, *, color=SILVER, n=8):
+def sphere_tank(model, s, p, r, *, color=SILVER):
     """A spherical gas holder on legs, its centre `1.3 r` up."""
     zc = 1.3 * r
     for k in range(4):
@@ -115,12 +115,7 @@ def sphere_tank(model, s, p, r, *, color=SILVER, n=8):
         x, y = s + r * 0.7 * math.cos(a), p + r * 0.7 * math.sin(a)
         add_beam(model, CORE.world(x, y, 0.0), CORE.world(x, y, zc), 0.03,
                  STEEL)
-    for k in range(n):
-        a0 = -math.pi / 2 + math.pi * k / n
-        a1 = -math.pi / 2 + math.pi * (k + 1) / n
-        add_frustum(model, CORE, s, p, r * math.cos(a0),
-                    r * math.cos(a1), zc + r * math.sin(a0),
-                    zc + r * math.sin(a1), color, n=16, material=METAL)
+    add_spheroid(model, CORE, s, p, zc, r, color, material=METAL)
 
 
 def pipe_rack(model, a, b, *, z=0.22, pipes=3):

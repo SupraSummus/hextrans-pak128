@@ -35,7 +35,6 @@ fields=corn_field
 BackImage[0][0][0][0][0][0]=corn_farm_hex.0.0
 BackImage[0][0][1][0][0][0]=corn_farm_hex.0.1
 BackImage[0][1][0][0][0][0]=corn_farm_hex.0.2
-BackImage[0][1][0][1][0][0]=corn_farm_hex.1.2
 BackImage[0][1][1][0][0][0]=corn_farm_hex.0.3
 
 # North Winter

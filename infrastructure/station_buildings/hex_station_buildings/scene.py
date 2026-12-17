@@ -23,7 +23,7 @@ from tools.threed.blocks import (
 from tools.threed.building_kit import (
     STOREY, Palette, add_beam, gabled_block, speckle_shader)
 from tools.threed.factory_kit import crate_stack, cylinder, lorry
-from tools.threed.solids import Frame, add_block, add_frustum
+from tools.threed.solids import Frame, add_block, add_frustum, add_spheroid
 
 STATIONS_DIR = Path(__file__).resolve().parent.parent
 
@@ -121,19 +121,6 @@ def fluid(model, fr):
     add_block(model, fr, 0.35, 0.5, -0.45, -0.3, 0.0, 0.14, CONCRETE)
 
 
-def sphere(model, fr: Frame, s, p, z, r, colour, n=16):
-    """A ball, squashed so it draws round: z draws at 90 px a unit
-    against 64 across."""
-    steps = 8
-    k_z = 64 / 90
-    for k in range(steps):
-        a0 = -math.pi / 2 + math.pi * k / steps
-        a1 = -math.pi / 2 + math.pi * (k + 1) / steps
-        add_frustum(model, fr, s, p, max(r * math.cos(a0), 1e-3),
-                    max(r * math.cos(a1), 1e-3), z + r * k_z * math.sin(a0),
-                    z + r * k_z * math.sin(a1), colour, n=n)
-
-
 def gas(model, fr):
     fence_ring(model, fr, -0.6, 0.55, 0.52)
     for s, p in ((-0.25, -0.22), (0.15, 0.22)):
@@ -143,7 +130,7 @@ def gas(model, fr):
                                      p + 0.17 * math.sin(a), 0),
                      fr.world(s + 0.13 * math.cos(a), p + 0.13 * math.sin(a),
                               0.22), 0.02, (90, 90, 96))
-        sphere(model, fr, s, p, 0.36, 0.24, TANK_BLUE)
+        add_spheroid(model, fr, s, p, 0.36, 0.24, TANK_BLUE)
     add_block(model, fr, 0.25, 0.45, -0.42, -0.22, 0.0, 0.14, CONCRETE)
 
 

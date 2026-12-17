@@ -29,7 +29,6 @@ intro_year=1700
 retire_year=1940
 
 BackImage[0][0][0][0][0][0]=shaft_coal_mine_small_hex.0.0
-BackImage[0][0][0][1][0][0]=shaft_coal_mine_small_hex.1.0
 BackImage[0][0][1][0][0][0]=shaft_coal_mine_small_hex.0.1
 BackImage[0][0][1][1][0][0]=shaft_coal_mine_small_hex.1.1
 BackImage[0][1][0][0][0][0]=shaft_coal_mine_small_hex.0.2

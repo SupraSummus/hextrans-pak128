@@ -545,7 +545,7 @@ What to know before porting the next one:
   `render_tiles` also darkens the engine's ground round a building
   (`render(ground=True)`),
   which a scene turns off where that ground is not flat at z = 0, as the docks do.
-  `add_frustum` gives round parts smooth normals,
+  `add_frustum` and `add_spheroid` give round parts smooth normals,
   and `render.METAL` and `GLASS` mirror the sky.
 - **Slicing.**
   `tools/threed/building.py` renders the whole model once per tile;
