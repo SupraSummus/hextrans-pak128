@@ -164,7 +164,7 @@ def _add_top_quad(model: Model, mp1, mp2, perp,
     model.add_quad(pts, (0, 0, 0), shader=_face_shader(pts, z_per_step))
 
 
-def _build_model(axis: int, slope: int, geom: hex_synth.HexGeom) -> Model:
+def _build_model(axis: int, slope: int) -> Model:
     h_we1, h_we2 = hex_synth.axis_h_way(slope, axis)
     ch = hex_synth.decode_corner_heights(slope)
     off_pos, off_neg = hex_synth.AXIS_OFF_AXIS_CORNERS[axis]
@@ -172,7 +172,7 @@ def _build_model(axis: int, slope: int, geom: hex_synth.HexGeom) -> Model:
     corner_neg = hex_synth.HEX_CORNER_XY[off_neg]
     mp1, mp2 = hex_synth.axis_edge_midpoints(axis)
     perp = hex_synth.axis_perp_vector(axis)
-    z_per_step = engine_z_per_step(1, geom.w)
+    z_per_step = engine_z_per_step(1)
 
     model = Model()
     _add_top_quad(model, mp1, mp2, perp, h_we1, h_we2, z_per_step)
@@ -189,7 +189,7 @@ def render_cell(axis: int, slope: int,
         geom = hex_synth.HexGeom()
     if hex_synth.axis_h_way(slope, axis) is None:
         return np.zeros((geom.h, geom.w, 4), dtype=np.uint8)
-    model = _build_model(axis, slope, geom)
+    model = _build_model(axis, slope)
     # Unlit, `ambient=1.0` and no `lighting`, so the renderer rasterises
     # the shaders' grey verbatim — its own shading would double up and
     # drift off the lightmap multiplier convention.

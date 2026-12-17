@@ -11,7 +11,7 @@ import math
 
 import numpy as np
 
-from .render import Model, dot
+from .render import Model, dot, unit
 
 
 class Frame:
@@ -138,3 +138,32 @@ def add_frustum(model, fr: Frame, cs, cp, r0, r1, z0, z1, color,
     add_solid(model, [fr.world(s, p, z0) for s, p in ngon(cs, cp, r0, n)],
               [fr.world(s, p, z1) for s, p in ngon(cs, cp, max(r1, 1e-4), n)],
               color, layer, smooth=True, **kw)
+
+
+def add_spheroid(model, fr: Frame, cs, cp, zc, r, color, layer="back", *,
+                 rise=1.0, dome=False, rings=8, n=16, shader=None,
+                 material=None):
+    """Spheroid round `(cs, cp, zc)`, `r` across and `rise * r` up; only
+    its upper half with `dome`.  `rings` bands of latitude over what it
+    draws, each `n` facets round, shaded as the smooth surface."""
+    lo = 0.0 if dome else -math.pi / 2
+    centre = fr.world(cs, cp, zc)
+    across = [np.subtract(fr.world(s, p, 0.0), fr.world(cs, cp, 0.0))
+              for s, p in ngon(cs, cp, 1.0, n)]
+    pts, nrm = [], []
+    for k in range(rings + 1):
+        a = lo + (math.pi / 2 - lo) * k / rings
+        c = max(math.cos(a), 1e-3)
+        z = zc + rise * r * math.sin(a)
+        pts.append([(centre[0] + r * c * d[0], centre[1] + r * c * d[1], z)
+                    for d in across])
+        nrm.append([tuple(unit((c * d[0], c * d[1], math.sin(a) / rise)))
+                    for d in across])
+    for k in range(rings):
+        for i in range(n):
+            j = (i + 1) % n
+            add_face(model, [pts[k][i], pts[k][j], pts[k + 1][j],
+                             pts[k + 1][i]], color, layer, outward=centre,
+                     shader=shader, material=material,
+                     normals=[nrm[k][i], nrm[k][j], nrm[k + 1][j],
+                              nrm[k + 1][i]])

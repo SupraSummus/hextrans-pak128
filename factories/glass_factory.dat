@@ -25,7 +25,7 @@ OutputCapacity[0]=800
 
 Smoke=industry_smoke
 SmokeTile[0]=1,0
-SmokeOffset[0]=-11,-79
+SmokeOffset[0]=-11,-46
 #SmokeUplift=0
 
 #total coal input (210)
@@ -53,7 +53,6 @@ BackImage[0][0][0][0][0][0]=glass_factory_hex.0.0
 BackImage[0][0][1][0][0][0]=glass_factory_hex.0.1
 BackImage[0][0][1][1][0][0]=glass_factory_hex.1.1
 BackImage[0][1][0][0][0][0]=glass_factory_hex.0.2
-BackImage[0][1][0][1][0][0]=glass_factory_hex.1.2
 BackImage[0][1][1][0][0][0]=glass_factory_hex.0.3
 
 # EOF

@@ -32,7 +32,7 @@ from tools.threed.building_kit import (
 from tools.threed.hex_synth import HexGeom, hash_noise01
 from tools.threed.render import Model
 from tools.threed.solids import (
-    Frame, add_block, add_face, add_frustum, add_roof)
+    Frame, add_block, add_face, add_frustum, add_roof, add_spheroid)
 from tools.threed.way import edge_midpoint
 
 SPECIAL_DIR = Path(__file__).resolve().parent.parent
@@ -55,7 +55,6 @@ GLASS = (60, 72, 92)
 LEAF = (64, 112, 52)
 CONIFER = (40, 92, 54)
 TRUNK = (84, 60, 42)
-Z = 64 / 90         # squash for round things: z draws at 90 px a unit
 
 
 class Look:
@@ -134,13 +133,8 @@ def figure(model, fr: Frame, s, p, z, h, colour, *, pose="stand"):
 def round_tree(model, fr: Frame, s, p, h, look: Look):
     add_frustum(model, fr, s, p, 0.02, 0.018, 0.0, h * 0.45, TRUNK, n=6)
     crown = look.lawn(LEAF) if look.snow else LEAF
-    r, zc = 0.12 + 0.06 * h, h * 0.65
-    for k in range(5):
-        a0, a1 = (-math.pi / 2 + math.pi * j / 5 for j in (k, k + 1))
-        add_frustum(model, fr, s, p, max(r * math.cos(a0), 0.01),
-                    max(r * math.cos(a1), 0.01), zc + r * Z * math.sin(a0),
-                    zc + r * Z * math.sin(a1), crown, n=10,
-                    side_shader=speckle_shader(crown))
+    add_spheroid(model, fr, s, p, h * 0.65, 0.12 + 0.06 * h, crown, rings=5,
+                 n=10, shader=speckle_shader(crown))
 
 
 def cone_tree(model, fr: Frame, s, p, h, look: Look):
@@ -157,13 +151,9 @@ def corner_trees(model, fr: Frame, look: Look, kind=cone_tree, h=0.45):
 
 
 def dome(model, fr: Frame, s, p, z, r, colour, *, n=16, rise=1.0):
-    """A hemisphere, squashed to draw round; `rise` scales its height."""
-    for k in range(5):
-        a0, a1 = math.pi / 2 * k / 5, math.pi / 2 * (k + 1) / 5
-        add_frustum(model, fr, s, p, max(r * math.cos(a0), 0.005),
-                    max(r * math.cos(a1), 0.005),
-                    z + r * Z * rise * math.sin(a0),
-                    z + r * Z * rise * math.sin(a1), colour, n=n)
+    """A hemisphere; `rise` scales its height."""
+    add_spheroid(model, fr, s, p, z, r, colour, rise=rise, dome=True,
+                 rings=5, n=n)
 
 
 def onion(model, fr: Frame, s, p, z, r, colour, finial=GOLD):
@@ -277,12 +267,7 @@ def fountain_top(model, fr, z, look):
 
 
 def apple_top(model, fr, z, look):
-    dome(model, fr, 0, 0, z + 0.14 * Z, 0.14, RED, rise=1.0)
-    for k in range(5):
-        a0, a1 = -math.pi / 2 * (k + 1) / 5, -math.pi / 2 * k / 5
-        add_frustum(model, fr, 0, 0, max(0.14 * math.cos(a0), 0.01),
-                    0.14 * math.cos(a1), z + 0.14 * Z + 0.14 * Z * math.sin(a0),
-                    z + 0.14 * Z + 0.14 * Z * math.sin(a1), RED, n=16)
+    add_spheroid(model, fr, 0, 0, z + 0.14, 0.14, RED, rings=10)
     add_beam(model, fr.world(0, 0, z + 0.27), fr.world(0.02, 0, z + 0.33),
              0.015, TRUNK)
 
@@ -542,12 +527,7 @@ def atomium(model, fr, look):
     add_beam(model, tuple(c), tuple(c - np.array((0, 0, 0.75))), 0.06, steel)
     for a in pts:
         s, p = fr.local(a[0], a[1])
-        dome(model, fr, s, p, a[2], 0.1, steel, n=12)
-        for k in range(4):
-            a0, a1 = -math.pi / 2 * (k + 1) / 4, -math.pi / 2 * k / 4
-            add_frustum(model, fr, s, p, max(0.1 * math.cos(a0), 0.005),
-                        0.1 * math.cos(a1), a[2] + 0.1 * Z * math.sin(a0),
-                        a[2] + 0.1 * Z * math.sin(a1), steel, n=12)
+        add_spheroid(model, fr, s, p, a[2], 0.1, steel, n=12)
 
 
 def french_park(model, fr, look):
@@ -715,9 +695,9 @@ def windmill(model, fr, look):
     hub = fr.world(0.22, 0, 0.7)
     for k in range(4):
         a = math.pi / 4 + k * math.pi / 2
-        tip = fr.world(0.24, 0.55 * math.cos(a), 0.7 + 0.55 * math.sin(a) * Z)
+        tip = fr.world(0.24, 0.55 * math.cos(a), 0.7 + 0.55 * math.sin(a))
         add_beam(model, hub, tip, 0.02, (110, 80, 60))
-        mid = fr.world(0.25, 0.32 * math.cos(a), 0.7 + 0.32 * math.sin(a) * Z)
+        mid = fr.world(0.25, 0.32 * math.cos(a), 0.7 + 0.32 * math.sin(a))
         add_beam(model, mid, tip, 0.08, (220, 214, 200))
 
 

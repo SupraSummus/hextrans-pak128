@@ -42,6 +42,15 @@ and those before the deck in the front layer, as the autobahns' barriers are;
 crop its legacy cells first
 to see how much of the pillar the way image carries.
 
+**Legacy vehicles out of scale on hex tiles.**
+The hex camera draws a world unit 64 px across (`render.hex_view`),
+against pak128's 90.5,
+so the pak128 vehicle sprites the engine still draws
+are √2 too wide for the hex ways
+and about 1.5 times too tall for the hex tunnel mouths and station roofs.
+Next move: bake a first vehicle through the hex camera,
+a rail engine modelled against its pak128 sheet.
+
 **Rail image blocks by hand.**
 The rail tiers keep hand-written image blocks in their `.dat`,
 where every other hex way has its block written by the bake

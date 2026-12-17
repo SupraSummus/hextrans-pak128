@@ -31,7 +31,8 @@ from .building_kit import AMBIENT, STOREY, edit_dat, speckle_shader, wall_quad
 from .factory_kit import ground_shader
 from .hex_synth import hash_noise01
 from .render import Model
-from .solids import Frame, add_block, add_face, add_frustum, add_roof
+from .solids import (Frame, add_block, add_face, add_frustum, add_roof,
+                     add_spheroid)
 from .way import edge_midpoint
 
 FACES = ("S", "SE", "N", "NW", "NE", "SW")
@@ -233,17 +234,8 @@ def tree(model, fr: Frame, s, p, h, colour, snow):
     add_frustum(model, fr, s, p, 0.025, 0.02, 0.0, h * 0.4, TRUNK, n=6)
     crown = tuple(int(c * 0.4 + w * 0.6) for c, w in zip(colour, SNOW)) \
         if snow else colour
-    # A round crown, squashed so it draws round (z draws at 90 px a
-    # unit against 64 across).
-    r, zc = 0.16 + 0.06 * h, h * 0.62
-    rings = 6
-    for k in range(rings):
-        a0 = -math.pi / 2 + math.pi * k / rings
-        a1 = -math.pi / 2 + math.pi * (k + 1) / rings
-        add_frustum(model, fr, s, p, max(r * math.cos(a0), 0.01),
-                    max(r * math.cos(a1), 0.01),
-                    zc + r * 0.72 * math.sin(a0), zc + r * 0.72 * math.sin(a1),
-                    crown, n=10, side_shader=speckle_shader(crown))
+    add_spheroid(model, fr, s, p, h * 0.62, 0.16 + 0.06 * h, crown, rings=6,
+                 n=10, shader=speckle_shader(crown))
 
 
 def garden_lot(model, fr: Frame, h: House):

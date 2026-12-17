@@ -48,6 +48,9 @@ Conventions:
   mirroring `synth_geometry.h`): the world hex of radius `HEX_TILE_RADIUS`
   maps onto the engine's W-wide × W/2-tall flat-top silhouette so a 3D
   scene shares one geometry source with the parametric ground bakers.
+  That silhouette fixes its elevation at 35.26 deg (`hex_synth.HEX_ELEV`).
+  A world unit is 64 px across, against pak128's 90.5:
+  the legacy sprites still drawn on hex tiles, the vehicles, are √2 too big.
 - Sun: 60 deg above horizon from the bottom-left corner of the screen
   (pak128 standard, see devdocs/128painting.txt): south in the square
   camera's world (`SUN_DIR`), south-west in the hex camera's
@@ -63,7 +66,7 @@ import numpy as np
 from PIL import Image
 
 from .hex_synth import (
-    DEFAULT_W, HEIGHT_STEP, HexGeom, hash_noise01, hex_height_raster_scale_y
+    HEIGHT_STEP_RADII, HEX_ELEV, HexGeom, hash_noise01
 )
 from .way import HEX_TILE_RADIUS
 
@@ -106,50 +109,54 @@ HEX_SUN_DIR = unit([
 ])
 
 
+class Ortho:
+    """An orthographic view: the world turned by `yaw` about +z, seen
+    from `elev` above the horizon, `scale` screen pixels a world unit.
+    The square and the hex camera differ only in these three numbers."""
+
+    def __init__(self, yaw: float, elev: float, scale: float):
+        self.scale = scale
+        self._cy, self._sy = np.cos(-yaw), np.sin(-yaw)
+        a = -(np.pi / 2.0 - elev)
+        self._ca, self._sa = np.cos(a), np.sin(a)
+
+    def screen(self, p, cx, cy):
+        """World points -> `(sx, sy, depth)`: world origin at screen
+        `(cx, cy)`, y growing down, depth growing towards the camera."""
+        p = np.asarray(p, dtype=np.float64)
+        x, y, z = p[..., 0], p[..., 1], p[..., 2]
+        x1 = self._cy * x - self._sy * y
+        y1 = self._sy * x + self._cy * y
+        y2 = self._ca * y1 - self._sa * z
+        depth = self._sa * y1 + self._ca * z
+        return np.stack([cx + x1 * self.scale, cy - y2 * self.scale, depth],
+                        axis=-1)
+
+    def to_camera(self) -> np.ndarray:
+        """Unit vector towards the camera: the world direction that
+        projects onto a single screen point."""
+        return unit([self._sy * self._sa, self._cy * self._sa, self._ca])
+
+
+SQUARE_VIEW = Ortho(YAW, ELEV, PIXELS_PER_UNIT)
+
+
 def world_to_screen(p, screen_center_y=SCREEN_CENTER_Y_GROUND):
-    p = np.asarray(p, dtype=np.float64)
-    x, y, z = p[..., 0], p[..., 1], p[..., 2]
-    cy, sy = np.cos(-YAW), np.sin(-YAW)
-    x1 = cy * x - sy * y
-    y1 = sy * x + cy * y
-    z1 = z
-    a = -(np.pi / 2.0 - ELEV)
-    ca, sa = np.cos(a), np.sin(a)
-    x2 = x1
-    y2 = ca * y1 - sa * z1
-    z2 = sa * y1 + ca * z1
-    sx = SCREEN_CENTER_X + x2 * PIXELS_PER_UNIT
-    sy_screen = screen_center_y - y2 * PIXELS_PER_UNIT
-    return np.stack([sx, sy_screen, z2], axis=-1)
+    return SQUARE_VIEW.screen(p, SCREEN_CENTER_X, screen_center_y)
 
 
 # --- Hex projection ----------------------------------------------------------
-# Anchored to `HexGeom` (mirror of `synth_geometry.h`).  The world hex
-# has corners at radius `HEX_TILE_RADIUS` from origin (R = 1.0 by
-# default — see way.py for why).  Projection maps world (R, 0) → screen
-# (W-1, mid_y) and (R/2, R·√3/2) → (3u, top_y), so x-scale =
-# W/(2R) per world unit and y-scale = W/(2R·√3) per world unit (so the
-# hex's y-extent ±R·√3/2 maps to screen-y ± W/4 = ±u).
-#
-# z-lift uses the same scale as square dimetric (PIXELS_PER_UNIT) so a
-# given 3D part has a comparable on-screen height in both projections.
-# The engine's terrain `lift = W/8 per height_step` is for ground-corner
-# elevation in HEIGHT_STEP units; bespoke 3D scenes use the world-unit
-# convention and need an absolute px/world_z scale, which we share with
-# square dimetric.
-HEX_Z_SCALE = PIXELS_PER_UNIT
+def hex_view(geom: HexGeom) -> Ortho:
+    """The hex camera: no yaw, the world hex of radius `HEX_TILE_RADIUS`
+    on the engine's flat tile, `w` wide and `w / 2` tall."""
+    return Ortho(0.0, HEX_ELEV, geom.w / (2.0 * HEX_TILE_RADIUS))
 
 
-def engine_z_per_step(height_step: int = 1, w: int = DEFAULT_W) -> float:
-    """World-z value whose hex projection lifts the screen by `height_step`
-    engine height steps.  A bespoke render that wants its sloped sprite
-    to align with the engine's ground rendering tilts world-z by this
-    amount across one height-step's worth of slope.  Engine callers
-    pass `z * TILE_HEIGHT_STEP` into `hex_height_raster_scale_y` (see
-    `display/viewport.cc`); we mirror that here — a height_step of 1
-    is `HEIGHT_STEP` raster units, ~16 px lift at W=128.
-    """
-    return hex_height_raster_scale_y(height_step * HEIGHT_STEP, w) / HEX_Z_SCALE
+def engine_z_per_step(height_step: int = 1) -> float:
+    """World z of `height_step` engine height steps, as high as the
+    engine lifts its ground: a slope or quay built to it meets the tile
+    next to it."""
+    return height_step * HEIGHT_STEP_RADII * HEX_TILE_RADIUS
 
 
 def hex_plan_clip(wx: np.ndarray, wy: np.ndarray,
@@ -175,25 +182,10 @@ def hex_plan_clip(wx: np.ndarray, wy: np.ndarray,
 
 
 def world_to_screen_hex(p, geom: HexGeom, anchor_y=None):
-    p = np.asarray(p, dtype=np.float64)
-    x, y, z = p[..., 0], p[..., 1], p[..., 2]
-    # World hex has corners at radius `HEX_TILE_RADIUS`; map them onto
-    # the engine's flat-tile screen vertices.  x scales so x=±R lands
-    # at sx=0 / sx=w-1 (W / E corners); y compresses by 1/√3 so the
-    # NE/SE corners at world y=±R·√3/2 land at top_y / bot_y.  z lifts
-    # up the screen using the same px-per-world-unit as square dimetric
-    # so deck heights project to comparable on-screen heights.
-    # `anchor_y` is the cell-y where world z=0 lands; defaults to the
-    # tile's mid_y (correct for ground-level assets).
+    """`hex_view` with world z=0 at cell-y `anchor_y`, by default the
+    tile's `mid_y` (right for ground-level assets)."""
     base_y = geom.mid_y if anchor_y is None else anchor_y
-    sx = geom.w / 2.0 + x * (geom.w / (2.0 * HEX_TILE_RADIUS))
-    sy = base_y - y * (geom.w / (2.0 * HEX_TILE_RADIUS * np.sqrt(3.0))) \
-                - z * HEX_Z_SCALE
-    # Depth: +y (further north in world) is further from the camera; +z
-    # is closer (sits on top).  Match this to the y-ordering screen so
-    # painter's-algorithm via z-buffer works for tilted quads.
-    depth = -y + z * 0.001  # tiebreak toward higher z
-    return np.stack([sx, sy, depth], axis=-1)
+    return hex_view(geom).screen(p, geom.w / 2.0, base_y)
 
 
 # --- Rasterizer --------------------------------------------------------------
@@ -511,9 +503,10 @@ def _hex_frame(camera: HexCamera, plan_keep=None):
     anchor_y = (geom.mid_y if camera.anchor_y is None
                 else camera.anchor_y) + lift
     centre = np.array([*camera.centre, 0.0])
+    view = hex_view(geom)
 
     def project(wq):
-        return world_to_screen_hex(wq - centre, geom, anchor_y=anchor_y)
+        return view.screen(wq - centre, geom.w / 2.0, anchor_y)
 
     def unproject(sx, sy):
         r = HEX_TILE_RADIUS
@@ -714,13 +707,6 @@ def _sky_visibility(model, p, n, jitter):
     return np.where(total > 1e-3, seen / np.maximum(total, 1e-3), 1.0)
 
 
-def _view_dir(geom: HexGeom):
-    """Unit vector towards the hex camera: the world direction that
-    projects onto a single screen point."""
-    y_scale = geom.w / (2.0 * HEX_TILE_RADIUS * np.sqrt(3.0))
-    return unit([0.0, -HEX_Z_SCALE / y_scale, 1.0])
-
-
 def _sky(t):
     """What a mirror shows along a ray rising by `t` (its z)."""
     up = np.sqrt(np.clip(t, 0, 1))[:, None]
@@ -857,7 +843,7 @@ def _render_lit(model: Model, quads, camera: HexCamera, plan_keep,
     # sees it, and the sun's highlight; then the accents of its edges.
     sy, sx, n = iy[surf], ix[surf], n[surf]
     g, shine, reflect, f0 = (mat[sy, sx, k] for k in range(4))
-    view = _view_dir(geom)
+    view = hex_view(geom).to_camera()
     half = unit(to_sun + view).astype(np.float32)
     view = view.astype(np.float32)
     spec = g * _schlick_pow(np.maximum(0.0, _dot3(n, half)), shine)
