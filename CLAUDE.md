@@ -417,6 +417,11 @@ Conventions, in order:
   For the same bytes a baker takes dot products and lengths
   from `render.dot` and `render.unit`, not `np.dot` or `np.linalg.norm`:
   numpy hands those to BLAS, whose last bit depends on the CPU.
+  The baked PNGs are in Git LFS,
+  as every camera or lighting change rewrites all of them.
+  `tools.bake_all` lists them in a block of `.gitattributes`,
+  so a new baker's output joins LFS on its first `bake_all`;
+  upstream art stays in plain git.
 - **Source art for complex bespoke assets is kept** (e.g. the bridge
   PNG/dat) even after a model exists, both because models start out
   incomplete and because we want to keep them in sync with upstream
