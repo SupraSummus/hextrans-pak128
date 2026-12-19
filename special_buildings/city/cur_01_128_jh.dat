@@ -8,6 +8,4 @@ Chance=20
 climates=desert,mediterran,temperate 
 Dims=1,1
 BackImage[0][0][0][0][0][0]=cur_01_128_jh_hex.0.0
-BackImage[0][0][0][1][0][0]=cur_01_128_jh_hex.1.0
 BackImage[0][0][0][0][0][1]=cur_01_128_jh_hex_winter.0.0
-BackImage[0][0][0][1][0][1]=cur_01_128_jh_hex_winter.1.0
