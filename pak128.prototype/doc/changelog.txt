@@ -9,6 +9,8 @@ Date: 0000-00-00
   Changed:
     - Replaced the square-era fences with generated hex fences for all edge combinations of natural
       and building ground
+    - Gave the hex ground of every slope the same shape in each map rotation; 12 saddle and
+      alternating slopes change
     - Changed retirement dates of 120b/160/180kph bridges, tunnels, and elevated tracks to match
       their normal way counterparts
 ---------------------------------------------------------------------------------------------------

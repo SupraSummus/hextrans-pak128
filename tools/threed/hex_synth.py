@@ -1,9 +1,8 @@
 """Shared utilities for the parametric hex synth pipeline.
 
-Mirror of the engine's `descriptor/synth_geometry.h` +
-`descriptor/synth_plane_partition.h` — the per-slope geometry,
-per-region plane partition, and polygon fill conventions used by the
-engine's `synth_overlay::*` ground truth.  Keeping a single Python copy
+Mirror of the engine's slope geometry (`display/hex_proj.h`) and plane
+partition (`ground/ground_surface.h`), and the polygon fill convention
+of its former `synth_overlay` rasteriser.  Keeping a single Python copy
 here means the per-asset bakers (lightmap, borders, marker, alpha,
 back_wall) all share one definition of "what is a hex slope" and one
 implementation of the integer math the engine bakes into its PIXVAL
@@ -484,13 +483,17 @@ def face_brightness(face) -> float:
     return lit * (1.0 - SLOPE_DARKENING * (1.0 - n[2]))
 
 
-# ---- Plane partitioning (from synth_plane_partition.h) --------------------
+# ---- Plane partitioning (engine mirror: ground/ground_surface.h) ----------
 #
-# The hex tile is partitioned into the **fewest** coplanar polygonal
-# regions; ties broken by maximum projected area of horizontal regions
-# (so saddles pick the partition that keeps the most "flat ground").
-# Each region then gets one face normal in renderers that care
-# about per-region shading.
+# The hex tile is cut along chords between its corners into coplanar
+# polygonal regions.  Of the cuts that every turn and mirror keeping the
+# corner heights keeps, the ground takes the one with the **fewest**
+# regions, then the most level area, then the lowest level area.  So the
+# ground of a turned or mirrored slope is the turned or mirrored ground;
+# the two slopes with alternating corners pay a fourth plane for it.
+# The engine stands trees on this ground (`ground_surface.h`), so the two
+# change together.  Each region then gets one face normal in renderers
+# that care about per-region shading.
 
 # 9 candidate chords between non-adjacent hex corners.
 HEX_ALL_CHORDS = [
@@ -500,8 +503,8 @@ HEX_ALL_CHORDS = [
 ]
 
 # Top-down projected (x, y) for each corner — used by the coplanarity
-# determinant and the flat-area tiebreak.  Identical to the engine
-# constants in `synth_plane_partition.h`.
+# determinant and the level-area tiebreaks; an affine image of the
+# engine's `ground_surface::corner_x`, `corner_y`, which picks the same.
 HEX_CORNER_PROJECTED_X = [ 1,  0, -1, -1,  0,  1]
 HEX_CORNER_PROJECTED_Y = [ 0,  1,  1,  0, -1, -1]
 
@@ -579,8 +582,23 @@ def _region_projected_area2(region: list[int]) -> int:
     return abs(a2)
 
 
+def _keeps_symmetries(chords_set, ch: list[int]) -> bool:
+    """Whether every turn and mirror of the hexagon that keeps the corner
+    heights `ch` keeps the cut along `chords_set`."""
+    cut = {frozenset(c) for c in chords_set}
+    for k in range(CORNER_COUNT):
+        for mirror in (False, True):
+            to = [((k - i) if mirror else (k + i)) % CORNER_COUNT
+                  for i in range(CORNER_COUNT)]
+            if all(ch[to[i]] == ch[i] for i in range(CORNER_COUNT)):
+                if {frozenset((to[a], to[b])) for a, b in chords_set} != cut:
+                    return False
+    return True
+
+
 def find_min_partition(slope: int) -> list[list[int]]:
-    """Return the engine-equivalent minimum-region partition for a slope.
+    """Return the regions of the ground of `slope`, as the engine's
+    `ground_surface::ground_cut` picks them (see the section comment).
 
     Falls back to a single-region cover only if no valid partition is
     found (which shouldn't happen for any valid slope, but keeps the
@@ -588,8 +606,7 @@ def find_min_partition(slope: int) -> list[list[int]]:
     """
     ch = decode_corner_heights(slope)
     best: list[list[int]] | None = None
-    best_count = CORNER_COUNT + 1
-    best_flat_area = -1
+    best_key = None
 
     for mask in range(1 << 9):
         chords_set = [HEX_ALL_CHORDS[i] for i in range(9) if mask & (1 << i)]
@@ -601,7 +618,7 @@ def find_min_partition(slope: int) -> list[list[int]]:
                     break
             if not ok:
                 break
-        if not ok:
+        if not ok or not _keeps_symmetries(chords_set, ch):
             continue
 
         cand = _compute_regions_from_chord_mask(mask)
@@ -610,14 +627,14 @@ def find_min_partition(slope: int) -> list[list[int]]:
         if not all(_region_coplanar(r, ch) for r in cand):
             continue
 
-        flat_area = sum(_region_projected_area2(r)
-                        for r in cand if _region_flat_horizontal(r, ch))
-        if (len(cand) < best_count
-                or (len(cand) == best_count and flat_area > best_flat_area)):
+        level = [r for r in cand if _region_flat_horizontal(r, ch)]
+        key = (len(cand),
+               -sum(_region_projected_area2(r) for r in level),
+               sum(_region_projected_area2(r) * ch[r[0]] for r in level))
+        if best_key is None or key < best_key:
             best = cand
-            best_count = len(cand)
-            best_flat_area = flat_area
-            if best_count == 1:
+            best_key = key
+            if len(cand) == 1:
                 break
 
     return best if best is not None else [[0, 1, 2, 3, 4, 5]]
