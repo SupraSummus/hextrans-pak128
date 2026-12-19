@@ -5,7 +5,6 @@ Type=cur
 Passengers=20
 Dims=1,1
 BackImage[0][0][0][0][0][0]=windmill_hex.0.0
-BackImage[0][0][0][1][0][0]=windmill_hex.1.0
 climates=water,temperate,arctic
 
 needs_ground=1
