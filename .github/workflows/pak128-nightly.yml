@@ -15,6 +15,18 @@ jobs:
     steps:
         - uses: actions/checkout@v6
 
+        # The baked PNGs are in Git LFS.  Cached, as every run would
+        # otherwise download all of them against the LFS bandwidth quota.
+        - name: list LFS objects
+          id: lfs
+          run: echo "key=lfs-$(git lfs ls-files --long | sha256sum | cut -c1-16)" >> "$GITHUB_OUTPUT"
+        - uses: actions/cache@v4
+          with:
+            path: .git/lfs
+            key: ${{ steps.lfs.outputs.key }}
+            restore-keys: lfs-
+        - run: git lfs pull
+
         - name: build makeobj
           run: |
             sudo apt-get update

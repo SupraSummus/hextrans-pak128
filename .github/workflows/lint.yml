@@ -21,7 +21,10 @@ jobs:
       # depends on it fails on every run, not on some runners.
       OPENBLAS_CORETYPE: Prescott
     steps:
+      # No LFS download: the bakers write every LFS file again, and
+      # the clean filter compares them with no objects from the server.
       - uses: actions/checkout@v6
+      - run: git lfs install --local
       - uses: actions/setup-python@v5
         with:
           python-version: '3.13'
@@ -30,6 +33,10 @@ jobs:
       - name: Re-run parametric + bespoke bakers
         run: python3 -m tools.bake_all
       - name: Verify byte-identical output
+        # Staged first: a checked-out LFS pointer records the pointer's
+        # size, so git status calls any rebaked PNG modified until
+        # git add runs it through the clean filter.
         run: |
+          git add --all
           git status --porcelain
           test -z "$(git status --porcelain)"
