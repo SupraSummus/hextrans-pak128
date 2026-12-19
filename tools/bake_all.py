@@ -5,14 +5,10 @@ command — `python3 -m tools.bake_all` — that rebuilds every committed
 deliverable, instead of a shell loop that has to know how to translate
 file paths into dotted module names.
 
-Discovery is by glob, matching the conventions in CLAUDE.md:
-  - `landscape/grounds/<name>/build_pakset.py` for parametric atlases.
-  - `landscape/rivers/<asset>/scene.py`,
-  - `infrastructure/<class>/<asset>/scene.py`,
-    `special_buildings/<class>/<asset>/scene.py` and
-    `factories/<family>/scene.py` and `cityhouses/<family>/scene.py`
-    for bespoke ones, whose
-    `if __name__ == "__main__"` block calls `bake_pakset()`.
+A baker is any `build_pakset.py` (parametric atlases) or `scene.py`
+(bespoke assets) git tracks or would track, at any depth: the
+convention in CLAUDE.md, where its `if __name__ == "__main__"` block
+bakes.
 
 Each baker runs as `python -m <module>`, exactly as a contributor
 would invoke it, and as many at once as there are CPUs (`-j`): no
@@ -30,19 +26,16 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
-PATTERNS = [
-    "landscape/grounds/*/build_pakset.py",
-    "landscape/rivers/*/scene.py",
-    "infrastructure/*/*/scene.py",
-    "special_buildings/*/*/scene.py",
-    "factories/*/scene.py",
-    "cityhouses/*/scene.py",
-]
 
 
 def modules() -> list[str]:
-    return [".".join(path.relative_to(REPO_ROOT).with_suffix("").parts)
-            for pat in PATTERNS for path in sorted(REPO_ROOT.glob(pat))]
+    paths = subprocess.run(
+        ["git", "ls-files", "--cached", "--others", "--exclude-standard",
+         "--", "*/scene.py", "*/build_pakset.py"],
+        cwd=REPO_ROOT, check=True, text=True, stdout=subprocess.PIPE,
+    ).stdout.splitlines()
+    return sorted(path.removesuffix(".py").replace("/", ".")
+                  for path in paths)
 
 
 def bake(mod: str) -> int:
