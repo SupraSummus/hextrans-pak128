@@ -16,8 +16,8 @@ output across all 8 climates, so we trust the documented constants in
 of truth for the hex ground deliverable; the engine's in-process synth
 path is just a runtime fallback floor.
 
-Per-region shading uses a Python port of
-`synth_plane_partition.h::find_min_partition` so multi-region slopes
+Per-region shading uses `hex_synth.find_min_partition`, the engine's
+`ground_surface.h` cut, so multi-region slopes
 (saddles, wedges) get one shaded face per coplanar region rather than
 a single average shade (`hex_synth.face_brightness`).
 
