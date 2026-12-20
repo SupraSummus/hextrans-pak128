@@ -526,6 +526,9 @@ What to know before porting the next one:
   and `bake_tiles` writes `cell[l][y][x]=0`
   for each tile outside the hexagon round the tiles the model draws on,
   which a factory then leaves free for roads and other buildings.
+  The rectangle, the plot of `factory_kit.fenced_plot`,
+  is also the fourth field of the `FACTORIES` entry (`factory_kit.Factory`):
+  the engine lets the ground move at the tile corners outside it.
 - **Layouts.**
   A turn of the map by 60° turns every building with it,
   to a layout facing the next side;

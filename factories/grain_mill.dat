@@ -67,5 +67,23 @@ BackImage[5][0][0][0][0][0]=grain_mill_hex.0.15
 BackImage[5][0][0][1][0][0]=grain_mill_hex.1.15
 BackImage[5][0][1][0][0][0]=grain_mill_hex.0.16
 BackImage[5][0][2][0][0][0]=grain_mill_hex.0.17
+free_corners[0][0][0]=E,W
+free_corners[0][1][0]=E,W
+free_corners[0][2][0]=E,W
+free_corners[1][0][0]=SW,NE
+free_corners[1][0][1]=SW,NE
+free_corners[1][0][2]=SW,NE
+free_corners[2][0][0]=E,W
+free_corners[2][1][0]=E,W
+free_corners[2][2][0]=E,W
+free_corners[3][0][0]=SW,NE
+free_corners[3][0][1]=SW,NE
+free_corners[3][0][2]=SW,NE
+free_corners[4][0][0]=SE,NW
+free_corners[4][1][0]=SE,NW
+free_corners[4][2][0]=SE,NW
+free_corners[5][0][0]=SE,NW
+free_corners[5][0][1]=SE,NW
+free_corners[5][0][2]=SE,NW
 
 # EOF

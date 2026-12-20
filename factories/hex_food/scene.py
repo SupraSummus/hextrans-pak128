@@ -190,10 +190,11 @@ def supermarket() -> tuple[Model, None]:
     return model, None
 
 
-# name: (stem, dims, build)
+# name: (stem, dims, build[, plot])
 FACTORIES = {
-    "grain_mill": ("grain_mill", MILL_DIMS, grain_mill),
-    "supermarket": ("supermarket", MARKET_DIMS, supermarket),
+    "grain_mill": ("grain_mill", MILL_DIMS, grain_mill, (COLUMN, *MILL_PLOT)),
+    "supermarket": ("supermarket", MARKET_DIMS, supermarket,
+                    (MARKET, *MARKET_PLOT)),
 }
 
 

@@ -367,11 +367,12 @@ def oilkraftwerk() -> tuple[Model, tuple]:
     return model, mouth
 
 
-# name: (stem, dims, build)
+# name: (stem, dims, build[, plot])
 FACTORIES = {
     "Oelfeld": ("oelfeld", (2, 2), oelfeld),
-    "Raffinerie": ("raffinerie", (3, 3), raffinerie),
-    "oilkraftwerk": ("powerplants/oilkraftwerk", (3, 3), oilkraftwerk),
+    "Raffinerie": ("raffinerie", (3, 3), raffinerie, (CORE, *PLOT)),
+    "oilkraftwerk": ("powerplants/oilkraftwerk", (3, 3), oilkraftwerk,
+                     (CORE, *PLOT)),
 }
 
 
