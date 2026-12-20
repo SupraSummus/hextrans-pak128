@@ -1,46 +1,19 @@
 #!/usr/bin/env python3
 """Canonical renderer for the hex pakset's slope-transition cells.
 
-Per `(slope, corner_mask)` cell carrying the alpha mask used by the
-engine for two related transitions:
+Per `(slope, corner_mask)` cell carrying the alpha mask the engine
+draws a higher climate, or snow, through
+(`draw_corners` in `grund_t::display_boden`).
+`corner_mask` is one corner atom (`hex_synth.corner_atoms`).
+Two alpha keys read the same cell:
+ALPHA_GREEN | ALPHA_BLUE for a climate,
+and for snow on a tile whose base is one level below the snowline;
+ALPHA_BLUE alone for snow on one two levels below.
 
-  * **Climate-corner mixing** — `grund.cc::display` calls
-        draw_alpha(get_climate_tile(higher_climate, slope),
-                   get_alpha_tile(slope, climate_corners),
-                   ALPHA_GREEN | ALPHA_BLUE, ...)
-    on each corner that has a same-height neighbour at a higher
-    climate.  RED → base climate stays; GREEN or BLUE → higher
-    climate's texture wins.
-
-  * **Snowline transition** — `grund.cc::display` calls
-        draw_alpha(get_snow_tile(slope), get_alpha_tile(slope),
-                   ALPHA_GREEN | ALPHA_BLUE, ...)            // case 1
-        draw_alpha(get_snow_tile(slope), get_alpha_tile(slope),
-                   ALPHA_BLUE, ...)                          // case 2
-    when the snowline crosses this tile.  Case 1 is the snowline
-    sitting at this tile's flat ground (snow over the whole top of
-    the slope); case 2 is the snowline crossing mid-slope, with
-    snow only on the highest corners.  The engine routes both
-    through `get_alpha_tile(slope, mask)` with `mask` = the slope's
-    high-corners mask — the cell's RED/GREEN/BLUE bands map to the
-    two alpha-flag readers:
-
-      RED   — alpha=0 under both keys.  Base ground stays.
-      GREEN — opaque under ALPHA_GREEN | ALPHA_BLUE; transparent
-              under ALPHA_BLUE alone.  Transition shows on case 1
-              (full snowline / climate transition) but not case 2
-              (mid-slope snowline).
-      BLUE  — opaque under both keys.  Transition always shows
-              wherever this band sits (the highest mask region).
-
-`corner_mask` is the 6-bit hex-corner mask `grund.cc` passes for
-climate transitions, plus the `high_corners_of(slope)` mask the
-engine derives for the snowline transition (corners with
-`corner_height(slope, i) > 0`, since slopes are normalised to
-`min(ch) == 0`).  Wetness across the tile is the centre-fan
-barycentric mix of corner mask values, identical in shape to
-`texture_shore/render.py`'s wetness field — only the band
-quantisation differs (3 bands here vs. shore's 2).
+  RED   — alpha=0 under both keys.  Base ground stays.
+  GREEN — opaque under ALPHA_GREEN | ALPHA_BLUE; transparent
+          under ALPHA_BLUE alone.
+  BLUE  — opaque under both keys (the highest mask region).
 
 Hex silhouette is the slope's lifted-corner hexagon (via
 `hex_synth.silhouette_mask`, matching the `LightTexture` cell
