@@ -86,7 +86,7 @@ def render_slope(slope: int, corner_mask: int,
     or BLUE chosen by dithered strength bands; outside pixels stay
     alpha=0.
 
-    Strength is `hex_synth.centre_fan_field` with `centre = 0.0` —
+    Strength is `hex_synth.centre_fan_field`, 0 at the centre, so
     own biome wins at the centre even when every corner
     transitions, so a tile reads as "own biome with a transition
     bite" rather than a 50/50 blend (same land-bias structure as
@@ -102,7 +102,7 @@ def render_slope(slope: int, corner_mask: int,
 
     silhouette = hex_synth.silhouette_mask(slope, geom)
     weight = [(corner_mask >> i) & 1 for i in range(hex_synth.CORNER_COUNT)]
-    strength = hex_synth.centre_fan_field(slope, weight, 0.0, geom)
+    strength = hex_synth.centre_fan_field(slope, weight, geom)
 
     xs = np.arange(geom.w, dtype=np.uint32)
     ys = np.arange(geom.h, dtype=np.uint32)

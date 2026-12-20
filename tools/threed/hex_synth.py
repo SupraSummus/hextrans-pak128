@@ -764,21 +764,19 @@ def hash_noise01(x: np.ndarray, y: np.ndarray) -> np.ndarray:
             / np.float32(65536.0))
 
 
-def centre_fan_field(slope: int, corner_values, centre_value: float,
+def centre_fan_field(slope: int, corner_values,
                      geom: HexGeom) -> np.ndarray:
     """Per-pixel barycentric mix over the slope's 6 centre-fan triangles.
 
     Each triangle `(corner_i, corner_(i+1), centre)` gets a 2D
     barycentric interpolation of `(corner_values[i],
-    corner_values[i+1], centre_value)`.  Pixels outside every
+    corner_values[i+1], 0)`.  Pixels outside every
     centre-fan triangle (rare slivers near the silhouette boundary)
-    default to `centre_value` — only `silhouette_mask` decides
+    are 0 — only `silhouette_mask` decides
     whether they get painted at all.
 
-    `centre_value` is the caller's choice: `mean(corner_values)` for
-    a symmetric field, `min(corner_values)` for a corner-biased one
-    (shore picks min so a thin land peninsula keeps its land bite
-    rather than flooding to water at popcount ≥ 4).
+    The centre stays 0, so a tile keeps its own ground there,
+    and a mask draws as its `corner_atoms`.
     """
     vx = np.array(geom.vx, dtype=np.float32)
     vy = np.array(geom.lifted_vy(slope), dtype=np.float32)
@@ -786,13 +784,12 @@ def centre_fan_field(slope: int, corner_values, centre_value: float,
 
     cx = float(vx.mean())
     cy = float(vy.mean())
-    cw = float(centre_value)
 
     xs = np.arange(geom.w, dtype=np.float32) + 0.5
     ys = np.arange(geom.h, dtype=np.float32) + 0.5
     px, py = np.meshgrid(xs, ys)
 
-    field = np.full((geom.h, geom.w), cw, dtype=np.float32)
+    field = np.zeros((geom.h, geom.w), dtype=np.float32)
     assigned = np.zeros((geom.h, geom.w), dtype=bool)
 
     for i in range(CORNER_COUNT):
@@ -806,7 +803,7 @@ def centre_fan_field(slope: int, corner_values, centre_value: float,
         v = ((cy - ay) * (px - cx) + (ax - cx) * (py - cy)) / denom
         w = 1.0 - u - v
         in_tri = (u >= 0) & (v >= 0) & (w >= 0) & ~assigned
-        field[in_tri] = (u[in_tri] * aw + v[in_tri] * bw + w[in_tri] * cw)
+        field[in_tri] = u[in_tri] * aw + v[in_tri] * bw
         assigned |= in_tri
 
     return field
@@ -938,6 +935,36 @@ def slope_keyed_entries(halves: int = 1, slope_filter=None):
     return gen
 
 
+def corner_atoms():
+    """The corner masks a `(slope, corner_mask)` alpha family bakes:
+    each corner alone, then the two corners of each edge.
+
+    The engine draws any other mask as the union of its largest atoms
+    (`ground_desc_t::for_each_corner_atom`).
+    With `centre_fan_field` dry at the centre,
+    the union is what a cell for the whole mask would show:
+    each fan triangle reads only the two corners of its edge.
+    """
+    for i in range(CORNER_COUNT):
+        yield 1 << i
+    for i in range(CORNER_COUNT):
+        yield 1 << i | 1 << ((i + 1) % CORNER_COUNT)
+
+
+def corner_atom_entries(geom):
+    """`iter_entries` for `(slope, corner_mask)` alpha families:
+    every valid slope × `corner_atoms()`."""
+    for slope in iter_valid_slopes():
+        ch = decode_corner_heights(slope)
+        for mask in corner_atoms():
+            bits = [(mask >> i) & 1 for i in range(CORNER_COUNT)]
+            comment = (f"corners=(E={ch[E]} SE={ch[SE]} SW={ch[SW]} "
+                       f"W={ch[W_C]} NW={ch[NW]} NE={ch[NE]}) "
+                       f"mask=(E={bits[E]} SE={bits[SE]} SW={bits[SW]} "
+                       f"W={bits[W_C]} NW={bits[NW]} NE={bits[NE]})")
+            yield slope, mask, (slope, mask), comment
+
+
 def bake_pakset(*, script_path: Path, asset_name: str, obj_name: str,
                 header_doc: str, render_cell, iter_entries,
                 default_cols: int = 12, argv=None):
@@ -972,7 +999,8 @@ def bake_pakset(*, script_path: Path, asset_name: str, obj_name: str,
         render_cell: `callable(*render_args, geom) -> HxWx4 ndarray`.
             The `render_args` tuple comes from `iter_entries` — for
             slope-keyed callers via `slope_keyed_entries` it's
-            `(slope, half)`, for shore it's `(slope, water_mask)`.
+            `(slope, half)`, for `corner_atom_entries` it's
+            `(slope, corner_mask)`.
         iter_entries: `callable(geom) -> iterable[(dat_typ, dat_stage,
             render_args, comment)]`.  One yield per atlas cell; the
             cell is placed in row-major emission order at

@@ -17,10 +17,9 @@ hashed dither at the wet/dry boundary preserves the gritty,
 soft-edge look of the legacy `texture_shore.png` rather than
 collapsing to a clean line.
 
-`water_mask` is the 6-bit hex-corner mask `grund.cc` builds from
-`vertex_corner_height(...) == water_climate` checks: bit `i` set
-means hex corner `i` (E=0, SE=1, SW=2, W=3, NW=4, NE=5) is at sea
-level and bordered by water climate.  Wetness across the tile is
+`water_mask` is a 6-bit hex-corner mask: bit `i` set means hex
+corner `i` (E=0, SE=1, SW=2, W=3, NW=4, NE=5) meets water.
+Wetness across the tile is
 the centre-fan barycentric mix of corner wetness, so a
 single-water-corner tile fades from red at that corner out to
 blue at the opposite side.
@@ -65,8 +64,8 @@ def render_shore(slope: int, water_mask: int,
     a runtime normalisation cache.  Inside pixels carry `RED` or
     `BLUE` chosen by dithered wetness; outside pixels stay alpha=0.
 
-    Wetness is `hex_synth.centre_fan_field` with `centre = 0.0` —
-    pinning the centre dry keeps a land bite even when all 6 corners
+    Wetness is `hex_synth.centre_fan_field`, dry at the centre,
+    which keeps a land bite even when all 6 corners
     border water (a 1×1 island still reads as land with a water
     rim).  The overlay is only ever drawn on land tiles
     (`grund.cc::display`'s `if(get_typ()!=wasser)` branch), so a
@@ -77,7 +76,7 @@ def render_shore(slope: int, water_mask: int,
 
     silhouette = hex_synth.silhouette_mask(slope, geom)
     wet = [(water_mask >> i) & 1 for i in range(hex_synth.CORNER_COUNT)]
-    wetness = hex_synth.centre_fan_field(slope, wet, 0.0, geom)
+    wetness = hex_synth.centre_fan_field(slope, wet, geom)
 
     xs = np.arange(geom.w, dtype=np.uint32)
     ys = np.arange(geom.h, dtype=np.uint32)

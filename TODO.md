@@ -453,8 +453,8 @@ covers all 6 × 32 (depth, stage) cells but only at the flat slope.
 doubleslope_to_imgnr[slope]`) is still collapsed to slope_idx = 0.
 The shore-side equivalent is now done —
 `landscape/grounds/texture_shore/` bakes one ALPHA_RED-keyed alpha
-cell per realisable
-`(slope, water_mask)`, and the wet/dry boundary lives there — so
+cell per slope and corner atom,
+and the wet/dry boundary lives there — so
 this is the last slope-axis collapse in the parametric ground
 family.
 
