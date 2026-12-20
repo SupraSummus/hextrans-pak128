@@ -18,11 +18,10 @@ import numpy as np
 
 from infrastructure.road_stops.hex_parking.scene import ERAS, car
 from tools.threed.building_kit import (
-    FRONT_S, RHOMBUS_FRAME as FRAME, STOREY, Palette, add_beam, bake_tiles,
-    facade, ground, preview, rewrite_images, side_frame, speckle_shader,
-    vault, wall_quad)
+    FRONT_S, RHOMBUS_FRAME as FRAME, STOREY, Palette, add_beam, facade,
+    ground, side_frame, speckle_shader, vault, wall_quad)
 from tools.threed.factory_kit import (
-    YELLOW, conveyor, cylinder, ground_shader, legs, lorry, windows_band)
+    bake_factories, preview_factories, YELLOW, conveyor, cylinder, ground_shader, legs, lorry, windows_band)
 from tools.threed.hex_synth import hash_noise01
 from tools.threed.render import Model
 from tools.threed.solids import (
@@ -83,7 +82,7 @@ def flat_block(model, fr, s0, s1, w, storeys, pal, *, bays=4, door=True):
 
 # --- Car dealer ---------------------------------------------------------------
 
-def autoshop3() -> Model:
+def autoshop3() -> tuple[Model, None]:
     model = Model()
     ground(model, car_lot_shader(ASPHALT))
     s0, s1, w = -1.0, 0.45, 0.62
@@ -114,12 +113,12 @@ def autoshop3() -> Model:
                 continue
             car(model, FRAME, s, p, ERAS[-1].car, CARS[k % len(CARS)], "back")
             k += 1
-    return model
+    return model, None
 
 
 # --- Publisher ----------------------------------------------------------------
 
-def publisher() -> Model:
+def publisher() -> tuple[Model, None]:
     model = Model()
     ground(model, ground_shader(PAVING))
     s0, s1, w = -0.95, -0.1, 0.42
@@ -136,12 +135,12 @@ def publisher() -> Model:
     for p in (-0.35, 0.0):
         lorry(model, FRAME, FRONT_S + 0.1, p, cab=(230, 190, 40),
               box=(236, 234, 226))
-    return model
+    return model, None
 
 
 # --- Food processing ----------------------------------------------------------
 
-def food_processing_plant() -> Model:
+def food_processing_plant() -> tuple[Model, None]:
     model = Model()
     ground(model, ground_shader(GRAVEL))
     top = flat_block(model, FRAME, -1.15, 0.45, 0.48, 4, DARK_BRICK, bays=5)
@@ -155,7 +154,7 @@ def food_processing_plant() -> Model:
     for p in (-0.3, 0.05):
         lorry(model, FRAME, FRONT_S, p, cab=(70, 70, 76), box=(236, 236, 232),
               length=0.42)
-    return model
+    return model, None
 
 
 # --- Dairy --------------------------------------------------------------------
@@ -173,7 +172,7 @@ def barrel_roof(model, fr: Frame, s0, s1, w, z, rise, colour, n=10):
                      WHITE_HALL.wall, outward=inside)
 
 
-def dairy() -> Model:
+def dairy() -> tuple[Model, None]:
     model = Model()
     ground(model, ground_shader(PAVING))
     s0, s1, w = -1.15, 0.45, 0.5
@@ -198,12 +197,12 @@ def dairy() -> Model:
               0.08, CONCRETE)
     lorry(model, FRAME, FRONT_S + 0.1, 0.0, cab=(40, 80, 160),
           box=(236, 236, 236))
-    return model
+    return model, None
 
 
 # --- Concrete works -----------------------------------------------------------
 
-def concretefactory() -> Model:
+def concretefactory() -> tuple[Model, None]:
     model = Model()
     ground(model, ground_shader(GRAVEL, patches=[(FRAME, FRONT_S, 0.0, 0.55,
                                                   SAND)]))
@@ -240,30 +239,25 @@ def concretefactory() -> Model:
              FRAME.world(FRONT_S - 0.05, -0.38, 0.1), 0.02, YELLOW)
     lorry(model, FRAME, FRONT_S + 0.3, 0.45, cab=(200, 60, 40),
           box=(170, 170, 166))
-    return model
+    return model, None
 
 
+# name: (stem, dims, build)
 FACTORIES = {
-    "autoshop3": ("autoshop3", autoshop3),
-    "publisher": ("publisher", publisher),
-    "food_processing_plant": ("food_processing_plant", food_processing_plant),
-    "dairy": ("dairy", dairy),
-    "Concretefactory": ("concretefactory", concretefactory),
+    "autoshop3": ("autoshop3", DIMS, autoshop3),
+    "publisher": ("publisher", DIMS, publisher),
+    "food_processing_plant": ("food_processing_plant", DIMS,
+                              food_processing_plant),
+    "dairy": ("dairy", DIMS, dairy),
+    "Concretefactory": ("concretefactory", DIMS, concretefactory),
 }
-
-
-def bake_pakset() -> None:
-    for name, (stem, build) in FACTORIES.items():
-        rewrite_images(FACTORIES_DIR / f"{stem}.dat", {name: bake_tiles(
-            build(), DIMS, FACTORIES_DIR / f"{stem}_hex.png")})
-
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("--preview", type=Path,
-                    help="write them all on grass here instead of baking")
+                    help="write each one on grass here instead of baking")
     a = ap.parse_args()
     if a.preview:
-        preview([build() for _, build in FACTORIES.values()], DIMS, a.preview)
+        preview_factories(FACTORIES, a.preview)
     else:
-        bake_pakset()
+        bake_factories(FACTORIES, FACTORIES_DIR)

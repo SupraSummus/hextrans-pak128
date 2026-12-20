@@ -16,12 +16,11 @@ import argparse
 from pathlib import Path
 
 from tools.threed.building_kit import (
-    FRONT_S, RHOMBUS_FRAME as FRAME, STOREY, Palette, bake_tiles, facade,
-    gabled_block, ground, preview, rewrite_images, side_frame,
-    speckle_shader)
+    FRONT_S, RHOMBUS_FRAME as FRAME, STOREY, Palette, facade, gabled_block,
+    ground, side_frame, speckle_shader)
 from tools.threed.factory_kit import (
-    YELLOW, chimney, conveyor, cylinder, ground_shader, heap, legs, lorry,
-    open_shed, set_smoke, smoke_lines)
+    YELLOW, bake_factories, chimney, conveyor, cylinder, ground_shader, heap,
+    legs, lorry, open_shed, preview_factories)
 from tools.threed.render import Model
 from tools.threed.solids import add_block
 
@@ -131,29 +130,19 @@ def textile_factory():
     return model, mouth
 
 
+# name: (stem, dims, build)
 FACTORIES = {
-    "Cementmill": ("cementmill", cementmill),
-    "Glass_factory": ("glass_factory", glass_factory),
-    "textile_factory": ("textile_factory", textile_factory),
+    "Cementmill": ("cementmill", DIMS, cementmill),
+    "Glass_factory": ("glass_factory", DIMS, glass_factory),
+    "textile_factory": ("textile_factory", DIMS, textile_factory),
 }
-
-
-def bake_pakset() -> None:
-    for name, (stem, build) in FACTORIES.items():
-        model, mouth = build()
-        dat = FACTORIES_DIR / f"{stem}.dat"
-        rewrite_images(dat, {name: bake_tiles(
-            model, DIMS, FACTORIES_DIR / f"{stem}_hex.png")})
-        set_smoke(dat, smoke_lines(mouth, DIMS))
-
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("--preview", type=Path,
-                    help="write them all on grass here instead of baking")
+                    help="write each one on grass here instead of baking")
     a = ap.parse_args()
     if a.preview:
-        preview([build()[0] for _, build in FACTORIES.values()], DIMS,
-                a.preview)
+        preview_factories(FACTORIES, a.preview)
     else:
-        bake_pakset()
+        bake_factories(FACTORIES, FACTORIES_DIR)

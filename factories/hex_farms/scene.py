@@ -4,8 +4,8 @@ The corn, cotton and grain farms are `Dims=2,2`, laid out like the
 other factories (see `tools.threed.building_kit`): the farmstead on
 the back triangle, the yard on the front tile.  The fields are their
 own objects, laid round the farm by the engine.  The corn and cotton
-farms ship four layouts in pak128; on the hex rhombus all four would
-be the same picture, so they bake one (`Dims=2,2`).
+farms ship four layouts in pak128; here, like every factory, each farm
+bakes six, one per side it can face (`factory_kit.LAYOUTS`).
 
     python3 -m factories.hex_farms.scene
     python3 -m factories.hex_farms.scene --preview sheet.png
@@ -17,10 +17,11 @@ import math
 from pathlib import Path
 
 from tools.threed.building_kit import (
-    FRONT_S, RHOMBUS_FRAME as FRAME, Palette, add_beam, bake_tiles,
-    gabled_block, ground, preview, rewrite_images, set_layouts, side_frame)
+    FRONT_S, RHOMBUS_FRAME as FRAME, Palette, add_beam, gabled_block, ground,
+    side_frame)
 from tools.threed.factory_kit import (
-    cylinder, ground_shader, lattice_tower, legs, lorry)
+    bake_factories, cylinder, ground_shader, lattice_tower, legs, lorry,
+    preview_factories, tractor)
 from tools.threed.render import Model
 from tools.threed.solids import Frame, add_block, add_frustum
 
@@ -54,17 +55,6 @@ def conifer(model, fr: Frame, s, p, height=0.7):
                     n=10)
 
 
-def tractor(model, fr: Frame, s, p, colour=(190, 40, 30)):
-    for ds, r in ((-0.05, 0.045), (0.06, 0.03)):
-        for dp in (-0.05, 0.05):
-            add_block(model, fr, s + ds - r, s + ds + r, p + dp - 0.012,
-                      p + dp + 0.012, 0.0, 2 * r, (40, 40, 40))
-    add_block(model, fr, s - 0.06, s + 0.09, p - 0.035, p + 0.035, 0.03,
-              0.08, colour)
-    add_block(model, fr, s - 0.07, s - 0.01, p - 0.04, p + 0.04, 0.08, 0.15,
-              (70, 86, 104))
-
-
 def wind_pump(model, fr: Frame, s, p, h=0.75):
     """A lattice windmill pump: tower, a fan of blades, a tail vane."""
     lattice_tower(model, fr, s, p, 0.08, 0.025, h, (150, 150, 154))
@@ -80,7 +70,7 @@ def wind_pump(model, fr: Frame, s, p, h=0.75):
               h, h + 0.1, (200, 200, 196))
 
 
-def corn_farm() -> Model:
+def corn_farm() -> tuple[Model, None]:
     model = Model()
     yard(model, (0.2, 0.0, 0.7, YARD), (FRONT_S, 0.0, 0.45, YARD))
     gabled_block(model, FRAME, -1.0, 0.25, 0.36, 2, RED_BARN, pitch=0.32,
@@ -94,10 +84,10 @@ def corn_farm() -> Model:
     for s, p in ((-1.2, 0.6), (-1.0, 0.85), (-0.7, 0.95)):
         conifer(model, FRAME, s, p)
     tractor(model, FRAME, FRONT_S + 0.1, 0.2)
-    return model
+    return model, None
 
 
-def cotton_farm() -> Model:
+def cotton_farm() -> tuple[Model, None]:
     model = Model()
     yard(model, (FRONT_S - 0.3, 0.0, 0.55, YARD))
     gabled_block(model, FRAME, -1.1, 0.35, 0.42, 2, GREY_BARN, pitch=0.3,
@@ -112,10 +102,10 @@ def cotton_farm() -> Model:
     tractor(model, FRAME, FRONT_S + 0.1, 0.25)
     lorry(model, FRAME, FRONT_S + 0.2, -0.3, cab=(60, 90, 150),
           box=(240, 238, 228), length=0.32)
-    return model
+    return model, None
 
 
-def grain_farm() -> Model:
+def grain_farm() -> tuple[Model, None]:
     model = Model()
     yard(model, (0.0, 0.0, 1.1, YARD), (FRONT_S, 0.0, 0.6, YARD))
     gabled_block(model, FRAME, -1.1, -0.3, 0.32, 2, FARMHOUSE, pitch=0.28,
@@ -133,30 +123,22 @@ def grain_farm() -> Model:
     cylinder(model, FRAME, FRONT_S + 0.2, 0.3, 0.12, 0.25, 0.5, SILO,
              roof="cone", n=14)
     tractor(model, FRAME, FRONT_S + 0.25, -0.15, colour=(40, 120, 60))
-    return model
+    return model, None
 
 
-FARMS = {
-    "Corn_Farm": ("corn_farm", corn_farm),
-    "cotton_farm_w_fields": ("cotton_farm_w_fields", cotton_farm),
-    "grain_farm_w_fields": ("grain_farm_w_fields", grain_farm),
+# name: (stem, dims, build)
+FACTORIES = {
+    "Corn_Farm": ("corn_farm", DIMS, corn_farm),
+    "cotton_farm_w_fields": ("cotton_farm_w_fields", DIMS, cotton_farm),
+    "grain_farm_w_fields": ("grain_farm_w_fields", DIMS, grain_farm),
 }
-
-
-def bake_pakset() -> None:
-    for name, (stem, build) in FARMS.items():
-        dat = FACTORIES_DIR / f"{stem}.dat"
-        rewrite_images(dat, {name: bake_tiles(
-            build(), DIMS, FACTORIES_DIR / f"{stem}_hex.png")})
-        set_layouts(dat, 1)
-
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("--preview", type=Path,
-                    help="write them all on grass here instead of baking")
+                    help="write each one on grass here instead of baking")
     a = ap.parse_args()
     if a.preview:
-        preview([build() for _, build in FARMS.values()], DIMS, a.preview)
+        preview_factories(FACTORIES, a.preview)
     else:
-        bake_pakset()
+        bake_factories(FACTORIES, FACTORIES_DIR)

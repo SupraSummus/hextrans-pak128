@@ -15,11 +15,11 @@ import argparse
 from pathlib import Path
 
 from tools.threed.building_kit import (
-    FRONT_S, RHOMBUS_FRAME as FRAME, STOREY, Palette, bake_tiles, facade,
-    footprint_outline, gabled_block, ground, preview, rewrite_images,
-    side_frame, speckle_shader, wall_quad)
+    FRONT_S, RHOMBUS_FRAME as FRAME, STOREY, Palette, facade,
+    footprint_outline, gabled_block, ground, side_frame, speckle_shader,
+    wall_quad)
 from tools.threed.factory_kit import (
-    STEEL, chimney, crate_stack, cylinder, fence, gantry, ground_shader, legs,
+    STEEL, bake_factories, preview_factories, chimney, crate_stack, cylinder, fence, gantry, ground_shader, legs,
     log, log_pile, lorry, open_shed, plank_stack, sawtooth_roof,
     windows_band)
 from tools.threed.render import Model
@@ -55,7 +55,7 @@ def yard(model, base, *patches):
 
 # --- Sawmill ------------------------------------------------------------------
 
-def saegewerk() -> Model:
+def saegewerk() -> tuple[Model, None]:
     model = Model()
     yard(model, DIRT, (0.0, 0.0, 0.5, SAWDUST), (FRONT_S, 0.1, 0.4, SAWDUST))
     fence(model, footprint_outline(DIMS, 0.06), FENCE)
@@ -74,12 +74,12 @@ def saegewerk() -> Model:
         log_pile(model, right, 0.75, q, 0.55, rows=3, seed=k)
     for q in (-0.35, 0.0, 0.35):
         plank_stack(model, FRAME, FRONT_S + 0.1, q, 0.5, 0.22, 0.16)
-    return model
+    return model, None
 
 
 # --- Furniture factory --------------------------------------------------------
 
-def moebelfabrik() -> Model:
+def moebelfabrik() -> tuple[Model, None]:
     model = Model()
     yard(model, GRAVEL, (FRONT_S, 0.0, 0.55, PAVING))
     # Workshop under a north-light roof.
@@ -107,12 +107,12 @@ def moebelfabrik() -> Model:
     crate_stack(model, FRAME, FRONT_S - 0.15, 0.4)
     lorry(model, FRAME, FRONT_S + 0.35, -0.3, cab=(60, 110, 60),
           box=(160, 120, 80))
-    return model
+    return model, None
 
 
 # --- Paper mill ---------------------------------------------------------------
 
-def papierfabrik() -> Model:
+def papierfabrik() -> tuple[Model, None]:
     model = Model()
     yard(model, GRAVEL, (FRONT_S, 0.0, 0.6, DIRT))
     # Mill hall along the frame, three storeys.
@@ -131,12 +131,12 @@ def papierfabrik() -> Model:
     gantry(model, FRAME, FRONT_S - 0.45, FRONT_S + 0.45, 0.42, 0.5)
     for k, q in enumerate((-0.22, 0.12)):
         log_pile(model, FRAME, FRONT_S, q, 0.7, rows=4, r=0.04, seed=k + 3)
-    return model
+    return model, None
 
 
 # --- Printing works -----------------------------------------------------------
 
-def druckerei() -> Model:
+def druckerei() -> tuple[Model, None]:
     model = Model()
     yard(model, PAVING)
     # Press hall: low, long, flat dark roof with vents.
@@ -167,30 +167,23 @@ def druckerei() -> Model:
         cylinder(model, FRAME, FRONT_S + ds, q, 0.06, 0.0,
                  0.13 if k % 2 else 0.1, PAPER, n=12)
     lorry(model, FRAME, FRONT_S + 0.05, 0.25, cab=(40, 70, 140))
-    return model
+    return model, None
 
 
+# name: (stem, dims, build)
 FACTORIES = {
-    "Saegewerk": ("saegewerk", saegewerk),
-    "Moebelfabrik": ("moebelfabrik", moebelfabrik),
-    "Papierfabrik": ("papierfabrik", papierfabrik),
-    "Druckerei": ("druckerei", druckerei),
+    "Saegewerk": ("saegewerk", DIMS, saegewerk),
+    "Moebelfabrik": ("moebelfabrik", DIMS, moebelfabrik),
+    "Papierfabrik": ("papierfabrik", DIMS, papierfabrik),
+    "Druckerei": ("druckerei", DIMS, druckerei),
 }
-
-
-def bake_pakset() -> None:
-    for name, (stem, build) in FACTORIES.items():
-        rewrite_images(FACTORIES_DIR / f"{stem}.dat", {name: bake_tiles(
-            build(), DIMS, FACTORIES_DIR / f"{stem}_hex.png")})
-
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("--preview", type=Path,
-                    help="write them all on grass here instead of baking")
+                    help="write each one on grass here instead of baking")
     a = ap.parse_args()
     if a.preview:
-        preview([build() for _, build in FACTORIES.values()], DIMS,
-                a.preview)
+        preview_factories(FACTORIES, a.preview)
     else:
-        bake_pakset()
+        bake_factories(FACTORIES, FACTORIES_DIR)

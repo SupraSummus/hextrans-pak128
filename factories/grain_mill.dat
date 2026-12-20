@@ -20,9 +20,13 @@ Passenger_boost=500
 
 Smoke=industry_smoke
 SmokeTile[0]=0,0
-SmokeOffset[0]=-4,-62
+SmokeOffset[0]=6,-51
 SmokeTile[1]=0,0
-SmokeOffset[1]=4,-62
+SmokeOffset[1]=-6,-51
+SmokeTile[2]=0,2
+SmokeOffset[2]=-6,-38
+SmokeTile[3]=2,0
+SmokeOffset[3]=6,-38
 #SmokeUplift=0
 
 #total input 560t
@@ -37,15 +41,31 @@ OutputCapacity[0]=600
 intro_year=1910
 
 MapColor=175
-Dims=1,3
+Dims=1,3,6
 
-BackImage[0][0][0][0][0]=grain_mill.1.2
-BackImage[0][0][0][1][0]=grain_mill.1.3
-BackImage[0][1][0][0][0]=grain_mill.1.1
-BackImage[0][2][0][0][0]=grain_mill.1.0
-BackImage[1][0][0][0][0]=grain_mill.0.1
-BackImage[1][0][0][1][0]=grain_mill.0.0
-BackImage[1][0][1][0][0]=grain_mill.0.2
-BackImage[1][0][2][0][0]=grain_mill.0.3
+BackImage[0][0][0][0][0][0]=grain_mill_hex.0.0
+BackImage[0][0][0][1][0][0]=grain_mill_hex.1.0
+BackImage[0][1][0][0][0][0]=grain_mill_hex.0.1
+BackImage[0][2][0][0][0][0]=grain_mill_hex.0.2
+BackImage[1][0][0][0][0][0]=grain_mill_hex.0.3
+BackImage[1][0][0][1][0][0]=grain_mill_hex.1.3
+BackImage[1][0][1][0][0][0]=grain_mill_hex.0.4
+BackImage[1][0][2][0][0][0]=grain_mill_hex.0.5
+BackImage[2][0][0][0][0][0]=grain_mill_hex.0.6
+BackImage[2][1][0][0][0][0]=grain_mill_hex.0.7
+BackImage[2][2][0][0][0][0]=grain_mill_hex.0.8
+BackImage[2][2][0][1][0][0]=grain_mill_hex.1.8
+BackImage[3][0][0][0][0][0]=grain_mill_hex.0.9
+BackImage[3][0][1][0][0][0]=grain_mill_hex.0.10
+BackImage[3][0][2][0][0][0]=grain_mill_hex.0.11
+BackImage[3][0][2][1][0][0]=grain_mill_hex.1.11
+BackImage[4][0][0][0][0][0]=grain_mill_hex.0.12
+BackImage[4][1][0][0][0][0]=grain_mill_hex.0.13
+BackImage[4][2][0][0][0][0]=grain_mill_hex.0.14
+BackImage[4][2][0][1][0][0]=grain_mill_hex.1.14
+BackImage[5][0][0][0][0][0]=grain_mill_hex.0.15
+BackImage[5][0][0][1][0][0]=grain_mill_hex.1.15
+BackImage[5][0][1][0][0][0]=grain_mill_hex.0.16
+BackImage[5][0][2][0][0][0]=grain_mill_hex.0.17
 
 # EOF

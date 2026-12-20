@@ -22,6 +22,12 @@ Passenger_boost=500
 Smoke=industry_smoke
 SmokeTile[0]=1,0
 SmokeOffset[0]=-13,-60
+SmokeTile[1]=0,0
+SmokeOffset[1]=-27,-46
+SmokeTile[2]=0,1
+SmokeOffset[2]=13,-32
+SmokeTile[3]=1,1
+SmokeOffset[3]=27,-45
 #SmokeUplift=0
 
 # total wool input 660
@@ -43,12 +49,33 @@ OutputCapacity[0]=300
 intro_year=1870
 
 MapColor=39
-Dims=2,2
+Dims=2,2,6
 
 BackImage[0][0][0][0][0][0]=textile_factory_hex.0.0
 BackImage[0][0][1][0][0][0]=textile_factory_hex.0.1
 BackImage[0][0][1][1][0][0]=textile_factory_hex.1.1
 BackImage[0][1][0][0][0][0]=textile_factory_hex.0.2
 BackImage[0][1][1][0][0][0]=textile_factory_hex.0.3
+BackImage[1][0][0][0][0][0]=textile_factory_hex.0.4
+BackImage[1][0][1][0][0][0]=textile_factory_hex.0.5
+BackImage[1][1][0][0][0][0]=textile_factory_hex.0.6
+BackImage[1][1][1][0][0][0]=textile_factory_hex.0.7
+BackImage[2][0][0][0][0][0]=textile_factory_hex.0.8
+BackImage[2][0][1][0][0][0]=textile_factory_hex.0.9
+BackImage[2][1][0][0][0][0]=textile_factory_hex.0.10
+BackImage[2][1][1][0][0][0]=textile_factory_hex.0.11
+BackImage[3][0][0][0][0][0]=textile_factory_hex.0.12
+BackImage[3][0][1][0][0][0]=textile_factory_hex.0.13
+BackImage[3][1][0][0][0][0]=textile_factory_hex.0.14
+BackImage[3][1][1][0][0][0]=textile_factory_hex.0.15
+BackImage[4][0][0][0][0][0]=textile_factory_hex.0.16
+BackImage[4][0][1][0][0][0]=textile_factory_hex.0.17
+BackImage[4][1][0][0][0][0]=textile_factory_hex.0.18
+BackImage[4][1][1][0][0][0]=textile_factory_hex.0.19
+BackImage[5][0][0][0][0][0]=textile_factory_hex.0.20
+BackImage[5][0][1][0][0][0]=textile_factory_hex.0.21
+BackImage[5][1][0][0][0][0]=textile_factory_hex.0.22
+BackImage[5][1][0][1][0][0]=textile_factory_hex.1.22
+BackImage[5][1][1][0][0][0]=textile_factory_hex.0.23
 
 # EOF
