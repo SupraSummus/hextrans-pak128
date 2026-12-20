@@ -257,7 +257,8 @@ class RoadSurface(wt.CrossSection):
                 if junction:
                     wear *= ~(f.leg_end & (s > ws.APOTHEM - p.half_w * 1.4))
                 rgb *= (1 - 0.22 * wear * (0.7 + 0.6 * n2))[:, None]
-                mid = (np.abs(v) < p.half_w * 0.14) & (n3 < 0.4) & ~junction
+                mid = (np.abs(v) < p.half_w * 0.14) & (n3 < 0.4) & \
+                    (not junction)
                 rgb[mid] = np.array(GRASS) * (0.85 + 0.3 * n2[mid])[:, None]
         elif p.surface == GRAVEL:
             rgb *= (0.82 + 0.36 * n1)[:, None]
