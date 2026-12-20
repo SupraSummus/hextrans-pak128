@@ -33,7 +33,6 @@ REED = (92, 116, 56)
 WINTER_WATER = (70, 80, 102)
 ICE = (176, 190, 206)
 SNOW = (216, 220, 232)
-BEVEL = 0.08                   # cut inside corners at junctions
 
 
 @dataclass(frozen=True)
@@ -91,7 +90,6 @@ class RiverSurface(wt.CrossSection):
 
         def shader(wx, wy, sx, sy):
             f = ws.centreline_field(edges, *swirl(wx, wy, p.turn),
-                                    band_w=p.half_w, bevel=BEVEL,
                                     round_end=True)
             return self.shade(f, sx, sy)
 

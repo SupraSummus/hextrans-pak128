@@ -33,13 +33,16 @@ STEP = {"se": (1, 0), "s": (0, 1), "sw": (-1, 1),
 # Paths of consecutive tiles; ways connect along each path only, as
 # built in game (a side branch on hex touches two spine tiles, so
 # connecting by adjacency would invent junctions).  Covers straights,
-# both bend angles, a 4-way and a 3-way junction, and dead ends.
+# both bend angles, a chord street of gentle bends, a 4-way and two
+# 3-way junctions, and dead ends.
 NETWORK = [
     [(0, 0), (0, 1), (0, 2), (0, 3), (0, 4)],      # N-S spine
     [(-1, 2), (0, 2)],                             # 4-way at (0, 2)
     [(0, 2), (1, 2), (2, 2), (3, 1), (3, 0)],      # gentle bends
     [(2, 2), (2, 3)],                              # 3-way at (2, 2)
     [(0, 4), (-1, 5), (-2, 5), (-2, 6)],           # gentle + sharp bend
+    [(2, 4), (3, 4), (4, 3), (5, 3), (6, 2)],      # chord street, eastward
+    [(4, 3), (4, 4)],                              # 3-way on it
 ]
 
 # Legacy square cells per tier sheet: straight, curve, crossing.

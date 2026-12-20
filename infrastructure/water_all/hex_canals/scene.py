@@ -2,7 +2,7 @@
 
 A canal is a road tier's painted cross-section with water for the
 carriageway: `CanalSurface` reuses `RoadSurface` (centreline field,
-bands, junction bevels) and paints rippled water between banks, stone
+bands, junctions) and paints rippled water between banks, stone
 for `canal_030` and earth and reeds for the older `canal_020`.  The bake
 writes the same three atlases as a road (`tools/threed/way_bake.py`),
 without the double slopes a canal never takes,
@@ -69,7 +69,7 @@ class CanalSurface(RoadSurface):
         rgb[reed] = np.array(REED) * (0.8 + 0.4 * n2[reed])[:, None]
         return f.d < p.half_w + 0.03 + 0.03 * n3
 
-    def _markings(self, f, noise, rgb, legs):
+    def _markings(self, f, noise, rgb, legs, edge):
         pass
 
 

@@ -22,9 +22,13 @@ which is the sheet to judge a change against.
    same conventions (cobble sidewalks, white dashes, zebras),
    so a pak128 player feels at home.
 4. **Hex-native geometry, pak128 shapes.**
-   Bends are arcs, as in pak128's curve cells.
-   Junctions have straight kerbs parallel to the tile edges
-   and small bevelled corners;
+   Sharp bends are arcs, as in pak128's curve cells;
+   gentle bends are straight,
+   so a street of them runs straight between the hex axes.
+   A junction is the bends and straights between its roads
+   and the area they close,
+   so a straight street stays straight through it;
+   its lines end at its edge, where zebras cross;
    dead ends are cut square.
    Nothing reads as square art bent onto hexes.
 

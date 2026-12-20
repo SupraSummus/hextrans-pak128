@@ -103,25 +103,14 @@ as single-step half-cliffs, one corner at 0 and one at 1,
 in place of pak128's double-height notch.
 Next move: model the notch in `render.py` and rebake those two indices.
 
-**Road bends drawn off the vehicles' path.**
-`way_surface.centreline_field` draws a bend as an arc tangent to the legs,
-but the engine moves vehicles along the chord between the edge midpoints
-(`vehicle/screen_chord.h`).
-On a bend through edges 120° apart the arc sits 0.2 inside the chord,
-so a street of such bends, straight for the vehicles, waves on screen
-(the engine's `documentation/hex-city-frontage.md`).
-Next move: draw that bend along the chord,
-compare a lone bend and a chord street on `tools/threed/way_preview.py`,
-and rebake the roads.
-
 **Setts change direction at junctions and bends.**
-road_040's sett rows follow each leg's own `s`/`v`
+road_040's sett rows follow the `s`/`v` of the nearest path
 (`RoadSurface._material`),
-so where legs meet in a junction core the courses switch direction
-along the seam between legs, and on arcs the joints fan.
+so in a junction the courses switch direction
+along the seams between its paths, and on arcs the joints fan.
 Next move: in junction cells, lay the setts on one fixed grid
 keyed to plan coordinates along the hex axis nearest the through
-route, and keep per-leg courses only outside the core.
+route, and keep the courses along a path only in two-edge cells.
 
 **Platforms break at the joins between stop tiles.**
 `hex_stops.platform_poly` runs a platform out to `PLATFORM_OUT`, 0.62,

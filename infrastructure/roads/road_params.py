@@ -158,7 +158,7 @@ HIGHWAY_200 = RoadParams(
 
 DASH_PERIOD = ws.STRAIGHT / 3      # three dashes per straight tile
 LINE_W = 0.022                     # half-width of a painted line
-BEVEL = 0.08                       # cut inside corners at junctions
+ZEBRA_GAP = 0.03                   # from a junction's edge to its zebra
 ZEBRA_LEN = 0.2
 KERB_W = 0.035                     # kerb stone band outside the carriageway
 
@@ -175,9 +175,9 @@ class RoadSurface(wt.CrossSection):
 
     def paint_edges(self, model, edges) -> None:
         def shader(wx, wy, sx, sy):
-            f = ws.centreline_field(edges, wx, wy, band_w=self.params.half_w,
-                                    bevel=BEVEL)
-            return self.shade(f, sx, sy, legs=len(edges))
+            f = ws.centreline_field(edges, wx, wy)
+            edge = ws.edge_frame(edges, wx, wy) if len(edges) >= 3 else None
+            return self.shade(f, sx, sy, legs=len(edges), edge=edge)
 
         model.add_quad(ws.hex_cover_quad(0.01), (0, 0, 0), shader=shader)
         if self.params.barriers:
@@ -200,8 +200,7 @@ class RoadSurface(wt.CrossSection):
         the camera stand before the vehicles, in the front layer.  On
         a dead end, the barrier facing along the way closes it."""
         p = self.params
-        a, b, out = ws.band_outline(edges, p.half_w - BARRIER_INSET,
-                                    band_w=p.half_w, bevel=BEVEL)
+        a, b, out = ws.band_outline(edges, p.half_w - BARRIER_INSET)
         # A barrier along the view hides nothing and stays behind.
         front = out[:, 1] < -1e-6
         across = np.zeros(len(a), bool)
@@ -209,8 +208,7 @@ class RoadSurface(wt.CrossSection):
             mx, my = edge_midpoint(edges[0])
             along = -(out[:, 0] * mx + out[:, 1] * my) / math.hypot(mx, my)
             across = along > 0.5
-        fa, fb = (ws.centreline_field(edges, *pts.T, band_w=p.half_w,
-                                      bevel=BEVEL) for pts in (a, b))
+        fa, fb = (ws.centreline_field(edges, *pts.T) for pts in (a, b))
         for i in range(len(a)):
             # Colours and posts are spaced along the way, or across it.
             t = (fa.v[i], fb.v[i]) if across[i] else (fa.s[i], fb.s[i])
@@ -218,13 +216,14 @@ class RoadSurface(wt.CrossSection):
             _barrier(model, kind, a[i], b[i], *t,
                      "front" if front[i] else "back")
 
-    def shade(self, f: ws.Field, sx, sy, *, legs: int = 2):
+    def shade(self, f: ws.Field, sx, sy, *, legs: int = 2, edge=None):
         """Colour and draw mask for the pixels of field `f`; `legs` is
-        the number of edges the way leaves the cell through."""
+        the number of edges the way leaves the cell through, `edge` the
+        `way_surface.edge_frame` of a junction, for its zebras."""
         noise = [ws.pixel_noise(sx, sy, k) for k in (1, 2, 3)]
         rgb = self._material(f, noise, junction=legs >= 3)
         keep = self._verge(f, noise, rgb)
-        self._markings(f, noise, rgb, legs)
+        self._markings(f, noise, rgb, legs, edge)
         return rgb / ws.FLAT_SHADE, keep
 
     def _material(self, f, noise, *, junction):
@@ -249,16 +248,13 @@ class RoadSurface(wt.CrossSection):
             rgb[joint] *= 0.7
         elif p.surface == DIRT:
             rgb *= (1 + 0.28 * (n1 - 0.5))[:, None]
-            if p.ruts:
-                # Worn wheel tracks: soft, broken, and absent where legs
-                # cross so a junction doesn't read as crossing rails.
+            if p.ruts and not junction:
+                # Worn wheel tracks, soft and broken; they end at a
+                # junction, like the lines on a paved road.
                 lane = (np.abs(v) / p.half_w - 0.45) / 0.18
                 wear = np.clip(1 - lane * lane, 0, 1) * (n3 > 0.2)
-                if junction:
-                    wear *= ~(f.leg_end & (s > ws.APOTHEM - p.half_w * 1.4))
                 rgb *= (1 - 0.22 * wear * (0.7 + 0.6 * n2))[:, None]
-                mid = (np.abs(v) < p.half_w * 0.14) & (n3 < 0.4) & \
-                    (not junction)
+                mid = (np.abs(v) < p.half_w * 0.14) & (n3 < 0.4)
                 rgb[mid] = np.array(GRASS) * (0.85 + 0.3 * n2[mid])[:, None]
         elif p.surface == GRAVEL:
             rgb *= (0.82 + 0.36 * n1)[:, None]
@@ -295,21 +291,16 @@ class RoadSurface(wt.CrossSection):
         rgb[on_road & (d > p.half_w - 0.018)] *= 0.62     # gutter
         return d < self.outer_w
 
-    def _markings(self, f, noise, rgb, legs):
-        """White lines on the carriageway.  On junction and dead-end legs
-        they stop short of the middle; zebras cross junction legs where
-        the legs' bands start to overlap."""
+    def _markings(self, f, noise, rgb, legs, edge):
+        """White lines on the carriageway.  They end at a junction, where
+        zebras cross the mouth of each road just inside its edge, and
+        short of the end of a dead end."""
         p = self.params
         d, s, v = f.d, f.s, f.v
         on_road = d < p.half_w
-        core = ws.APOTHEM - (p.half_w / math.sin(math.pi / 3) + BEVEL)
-        zebra_lo, zebra_hi = core - ZEBRA_LEN - 0.02, core - 0.02
-        stop = np.zeros_like(on_road)
-        if legs >= 3:
-            stop = f.leg_end & (s > (zebra_lo - 0.05 if p.zebras else core))
-        elif legs == 1:
-            stop = f.leg_end & (s > ws.APOTHEM - 0.1)
-        paint = on_road & ~stop
+        paint = on_road & (legs < 3)
+        if legs == 1:
+            paint &= s < ws.APOTHEM - 0.1
         marks = np.zeros_like(on_road)
         if p.centre_dashes:
             marks |= paint & (np.abs(v) < LINE_W) & \
@@ -321,9 +312,12 @@ class RoadSurface(wt.CrossSection):
                 ws.dashes(s, f.length, period=DASH_PERIOD)
         if p.edge_lines:
             marks |= on_road & (np.abs(d - (p.half_w - 0.055)) < LINE_W)
-        if p.zebras and legs >= 3:
-            marks |= on_road & f.leg_end & (s > zebra_lo) & (s < zebra_hi) & \
-                (np.abs(v) < p.half_w - 0.04) & ((v / 0.1 + 0.25) % 1 < 0.5)
+        if p.zebras and edge is not None:
+            depth, along = edge
+            marks |= on_road & (depth > ZEBRA_GAP) & \
+                (depth < ZEBRA_GAP + ZEBRA_LEN) & \
+                (np.abs(along) < p.half_w - 0.04) & \
+                ((along / 0.1 + 0.25) % 1 < 0.5)
         rgb[marks] = np.array(WHITE) * (0.94 + 0.08 * noise[0][marks])[:, None]
 
 

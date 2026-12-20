@@ -7,15 +7,20 @@ the bands look like.
 
 Shapes, by the set of edges the way leaves the tile through:
 
-- two opposite edges: a straight between the midpoints;
-- two other edges: a circular arc tangent to the radial legs at both
-  midpoints, as in pak128's curve cells;
 - no edge: the centre point;
 - one edge: a leg from the midpoint to the centre, cut square there,
   or ending round (`round_end`);
-- three or more: one such leg per edge, the gaps between their square
-  ends filled flat and the inside corners between legs bevelled, so
-  every outer kerb stays straight.
+- two or more: the paths between them in turn around the tile,
+  and the area they close, filled;
+  a junction's through routes lie within it.
+  The path between two edges is
+  a straight between their midpoints when they are 120° or 180° apart,
+  so a street of 120° bends runs straight along the chords
+  the vehicles take (the engine's `vehicle/screen_chord.h`),
+  through junctions too;
+  between neighbouring edges it is a circular arc
+  tangent to the radial legs at both midpoints,
+  as in pak128's curve cells.
 
 `Field` holds, per pixel:
 
@@ -26,8 +31,12 @@ Shapes, by the set of edges the way leaves the tile through:
 - `s` — distance along the nearest path from its first edge midpoint;
 - `length` — the path length dash patterns are fitted to; a leg
   counts as the straight it continues beyond its edge;
-- `v` — signed lateral offset from that path (left positive);
-- `leg_end` — True on legs that stop inside the tile.
+- `v` — signed lateral offset from that path (left positive),
+  measured along the edges a straight crosses.
+
+What is laid out from an edge rather than along a path,
+such as a crossing at the mouth of a junction,
+takes `edge_frame`.
 """
 from __future__ import annotations
 
@@ -38,7 +47,7 @@ import numpy as np
 
 from .hex_synth import hash_noise01
 from .render import face_shade, hex_plan_clip
-from .way import HEX_OPPOSITE_EDGE, edge_midpoint, edge_unit_dir
+from .way import HEX_CORNERS, HEX_EDGES, edge_midpoint, shared_corner
 
 APOTHEM = math.sqrt(3) / 2
 STRAIGHT = 2 * APOTHEM
@@ -52,7 +61,6 @@ class Field:
     s: np.ndarray
     v: np.ndarray
     length: np.ndarray
-    leg_end: np.ndarray
 
 
 def _segment(px, py, a, b):
@@ -68,14 +76,27 @@ def _segment(px, py, a, b):
     return d, t, v, length
 
 
-def _arc(px, py, edge_a, edge_b):
-    """Arc tangent to the radial legs at both edge midpoints; its centre
-    is where the two edge lines meet."""
+def _chord(px, py, edge_a, edge_b):
+    """Straight between the midpoints of two non-neighbouring edges.
+    Its lateral offset is measured along the edges it crosses, not
+    across the chord, so a band meets each edge at exactly its
+    half-width either side of the midpoint, and a 120° bend joins a
+    straight without a step; across the chord it is cos 30° as wide."""
     ma, mb = edge_midpoint(edge_a), edge_midpoint(edge_b)
-    ua, ub = edge_unit_dir(edge_a), edge_unit_dir(edge_b)
-    det = ub[0] * ua[1] - ua[0] * ub[1]
-    k = ((mb[0] - ma[0]) * -ub[1] + (mb[1] - ma[1]) * ub[0]) / det
-    ox, oy = ma[0] + k * ua[0], ma[1] + k * ua[1]
+    dx, dy = mb[0] - ma[0], mb[1] - ma[1]
+    length = math.hypot(dx, dy)
+    ux, uy = dx / length, dy / length
+    shear = -(ux * ma[0] + uy * ma[1]) / math.hypot(*ma)
+    rx, ry = px - ma[0], py - ma[1]
+    v = (ux * ry - uy * rx) / shear
+    return np.abs(v), rx * ux + ry * uy, v, length
+
+
+def _arc(px, py, edge_a, edge_b):
+    """Arc tangent to the radial legs at both edge midpoints of two
+    neighbouring edges; its centre is their shared corner."""
+    ma, mb = edge_midpoint(edge_a), edge_midpoint(edge_b)
+    ox, oy = HEX_CORNERS[shared_corner(edge_a, edge_b)]
     radius = math.hypot(ma[0] - ox, ma[1] - oy)
     ang_a = math.atan2(ma[1] - oy, ma[0] - ox)
     ang_b = math.atan2(mb[1] - oy, mb[0] - ox)
@@ -88,108 +109,78 @@ def _arc(px, py, edge_a, edge_b):
             sweep * radius)
 
 
-@dataclass
-class _Leg:
-    """Leg from an edge midpoint `m` towards the centre along unit `u`;
-    `n` is its length, `t`/`v` the along/lateral coordinates."""
-    m: tuple[float, float]
-    u: tuple[float, float]
-    n: float
-    t: np.ndarray
-    v: np.ndarray
-
-    def side_towards(self, other: "_Leg") -> float:
-        """Sign of `v` on the side of this leg that faces `other`."""
-        dx, dy = other.m[0] - self.m[0], other.m[1] - self.m[1]
-        return math.copysign(1.0, self.u[0] * dy - self.u[1] * dx)
+def _path(px, py, edge_a, edge_b):
+    """The path between two edges: an arc between neighbours, else a
+    straight."""
+    if set(HEX_EDGES[edge_a]) & set(HEX_EDGES[edge_b]):
+        return _arc(px, py, edge_a, edge_b)
+    return _chord(px, py, edge_a, edge_b)
 
 
-def _leg(edge, px, py) -> _Leg:
-    m = edge_midpoint(edge)
-    n = math.hypot(*m)
-    u = (-m[0] / n, -m[1] / n)
-    rx, ry = px - m[0], py - m[1]
-    return _Leg(m, u, n, rx * u[0] + ry * u[1], u[0] * ry - u[1] * rx)
-
-
-def _hull_distance(ks, r, px, py):
-    """Signed distance to the convex polygon with vertices at radius `r`
-    in the directions `k·60°` for each `k` in `ks`."""
-    pts = [(r * math.cos(k * math.pi / 3), r * math.sin(k * math.pi / 3))
-           for k in sorted(ks)]
-    inside, outside = -np.inf, np.inf
-    for a, b in zip(pts, pts[1:] + pts[:1]):
-        nx, ny = b[1] - a[1], a[0] - b[0]          # outward, CCW order
-        n = math.hypot(nx, ny)
-        inside = np.maximum(inside, ((px - a[0]) * nx + (py - a[1]) * ny) / n)
-        outside = np.minimum(outside, _segment(px, py, a, b)[0])
-    return np.where(inside <= 0, inside, outside)
-
-
-def _legs_field(edges, px, py, *, band_w, bevel, round_end):
-    legs = [_leg(e, px, py) for e in edges]
-    square = np.stack([np.maximum(np.abs(g.v), g.t - g.n) for g in legs])
+def _legs(edges, px, py):
+    """Along and lateral coordinates of the leg in from the nearest of
+    `edges`, and the square-ended distance to it.  A leg runs from its
+    edge midpoint to the centre; its lateral offset is along the edge."""
+    ts, vs, square = [], [], []
+    for e in edges:
+        m = edge_midpoint(e)
+        n = math.hypot(*m)
+        ux, uy = -m[0] / n, -m[1] / n
+        rx, ry = px - m[0], py - m[1]
+        t, v = rx * ux + ry * uy, ux * ry - uy * rx
+        ts.append(t)
+        vs.append(v)
+        square.append(np.maximum(np.abs(v), t - n))
     nearest = np.argmin(square, axis=0)
-    s = np.choose(nearest, [g.t for g in legs])
-    v = np.choose(nearest, [g.v for g in legs])
-    if len(legs) == 1:
-        g = legs[0]
-        if round_end:
-            return np.hypot(g.v, np.maximum(g.t - g.n, 0.0)), s, v
-        return square[0], s, v
-
-    # A leg reaches the centre; beyond it the hull of the legs' square
-    # ends takes over.  Its vertices sit at `band_w` along each leg's
-    # perpendiculars, which on the hex grid are multiples of 60°.
-    d = np.min([np.where(g.t <= g.n, np.abs(g.v), np.inf) for g in legs],
-               axis=0)
-    ks = set()
-    for g in legs:
-        k = round(math.degrees(math.atan2(g.u[1], g.u[0])) / 60 + 1.5)
-        ks |= {k % 6, (k + 3) % 6}
-    d = np.minimum(d, _hull_distance(ks, band_w, px, py) + band_w)
-
-    # Bevel the inside corner between each pair of non-opposite legs.
-    for i, a in enumerate(legs):
-        for b in legs[i + 1:]:
-            if a.u[0] * b.u[0] + a.u[1] * b.u[1] < -0.99:
-                continue
-            va, vb = a.side_towards(b) * a.v, b.side_towards(a) * b.v
-            corner = (va >= 0) & (vb >= 0) & (a.t <= a.n) & (b.t <= b.n)
-            d = np.where(corner,
-                         np.minimum(d, (va + vb - bevel) * math.sqrt(0.5)), d)
-    return d, s, v
+    return (np.choose(nearest, ts), np.choose(nearest, vs),
+            np.choose(nearest, square))
 
 
-def centreline_field(edges, px, py, *, band_w: float, bevel: float,
-                     round_end: bool = False) -> Field:
+def centreline_field(edges, px, py, *, round_end: bool = False) -> Field:
     """Field for a way leaving the tile through `edges` (names from
-    `HEX_EDGES`).  `band_w` is the half-width of the band the junction
-    fill is sized for; `bevel` the size of its cut inside corners;
-    `round_end` ends a dead end round instead of square."""
+    `HEX_EDGES`); `round_end` ends a dead end round instead of square."""
     px = np.asarray(px, dtype=np.float64)
     py = np.asarray(py, dtype=np.float64)
     ones = np.ones_like(px)
     if not edges:
-        return Field(np.hypot(px, py), 0 * ones, 0 * ones, ones * STRAIGHT,
-                     ones > 0)
-    if len(edges) == 2 and HEX_OPPOSITE_EDGE[edges[0]] == edges[1]:
-        d, s, v, length = _segment(px, py, edge_midpoint(edges[0]),
-                                   edge_midpoint(edges[1]))
-        return Field(d, s, v, ones * length, ones < 0)
-    if len(edges) == 2:
-        d, s, v, length = _arc(px, py, *edges)
-        return Field(d, s, v, ones * length, ones < 0)
-    d, s, v = _legs_field(edges, px, py, band_w=band_w, bevel=bevel,
-                          round_end=round_end)
-    return Field(d, s, v, ones * STRAIGHT, ones > 0)
+        return Field(np.hypot(px, py), 0 * ones, 0 * ones, ones * STRAIGHT)
+    if len(edges) == 1:
+        s, v, d = _legs(edges, px, py)
+        if round_end:
+            d = np.hypot(v, np.maximum(s - APOTHEM, 0.0))
+        return Field(d, s, v, ones * STRAIGHT)
+
+    # The paths between edges in turn anticlockwise close a loop with
+    # the area it holds on their left; beyond the loop each path's band
+    # lies on its right.  Two edges close no area: there the loop is
+    # the path out and back, so both sides of it count.
+    loop = sorted(edges, key=lambda e: math.atan2(*edge_midpoint(e)[::-1]))
+    paths = [_path(px, py, a, b) for a, b in zip(loop, loop[1:] + loop[:1])]
+    d = np.min([np.where(v <= 0, dist, np.inf) for dist, _, v, _ in paths],
+               axis=0)
+    d[np.isinf(d)] = 0.0
+    # Coordinates come from the nearest path between any two edges,
+    # the through routes of a junction among them.
+    pairs = [_path(px, py, a, b) for i, a in enumerate(edges)
+             for b in edges[i + 1:]]
+    nearest = np.argmin([path[0] for path in pairs], axis=0)
+    s, v = (np.choose(nearest, [path[k] for path in pairs]) for k in (1, 2))
+    length = np.choose(nearest, [ones * path[3] for path in pairs])
+    return Field(d, s, v, length)
+
+
+def edge_frame(edges, px, py):
+    """Depth in from the nearest of `edges` and offset along it, for
+    what is laid out from an edge rather than along a path."""
+    s, v, _ = _legs(edges, px, py)
+    return s, v
 
 
 def straight_field(path, px, py) -> Field:
     """Field for one `way_topology.StraightPath` (square verification)."""
     d, s, v, length = _segment(np.asarray(px, float), np.asarray(py, float),
                                path.start, path.end)
-    return Field(d, s, v, np.full_like(d, length), np.zeros_like(d, bool))
+    return Field(d, s, v, np.full_like(d, length))
 
 
 def dashes(s, length, *, period: float, duty: float = 0.5):
@@ -213,8 +204,7 @@ def hex_cover_quad(z: float):
     return [(-1.0, -1.0, z), (1.0, -1.0, z), (1.0, 1.0, z), (-1.0, 1.0, z)]
 
 
-def band_outline(edges, w: float, *, band_w: float, bevel: float,
-                 step: float = 0.02):
+def band_outline(edges, w: float, *, step: float = 0.02):
     """The line `d = w` of the way through `edges` inside the hex,
     for what stands along a band's edge (barriers, walls).
 
@@ -222,15 +212,13 @@ def band_outline(edges, w: float, *, band_w: float, bevel: float,
     piece and its unit normal pointing away from the way.  The pieces
     come from marching squares on a grid of `step`, unordered; a wall
     built on each one closes up because neighbours share their ends.
-    `band_w` and `bevel` are those of `centreline_field`.
     """
     xs = np.arange(-1.0, 1.0 + step / 2, step)
     ys = np.arange(-APOTHEM - step, APOTHEM + 1.5 * step, step)
     gx, gy = np.meshgrid(xs, ys)
 
     def excess(px, py):
-        return centreline_field(edges, px, py, band_w=band_w,
-                                bevel=bevel).d - w
+        return centreline_field(edges, px, py).d - w
 
     f = excess(gx.ravel(), gy.ravel()).reshape(gx.shape)
     inside = f < 0
