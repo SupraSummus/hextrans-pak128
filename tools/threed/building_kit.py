@@ -21,10 +21,10 @@ from PIL import Image
 
 from .bespoke import bake_atlas
 from .building import (
-    NEIGHBOURS, SQRT3, composite, footprint, ground_cell, layout_tile,
-    render_tiles, tile_centre)
-from .hex_synth import HexGeom, hash_noise01
-from .render import Model, render, unit
+    NEIGHBOURS, SQRT3, composite, footprint, ground_cell, layout_frame,
+    layout_tile, layout_turn, render_tiles, tile_centre)
+from .hex_synth import HEX_CORNER_XY, HexGeom, hash_noise01
+from .render import Model, plan_turn, render, unit
 from .solids import Frame, add_block, add_face, add_roof, add_solid
 
 RHOMBUS_FRAME = Frame((0.5, -SQRT3 / 2), origin=(0.5, -SQRT3 / 2))
@@ -312,7 +312,7 @@ def add_beam(model, a, b, w, color, *, up=(0.0, 0.0, 1.0), **kw):
 # --- Bake ---------------------------------------------------------------------
 
 def bake_tiles(model: Model, dims, out_png: Path, *, levels: int = 4,
-               layouts: int = 1) -> list[str]:
+               layouts: int = 1, uncovered=None) -> list[str]:
     """Write the atlas of `model` sliced over `dims` tiles, one column
     per tile of each of `layouts` layouts and one row per height;
     return the `.dat` image lines.  `model` faces S on layout 0, the
@@ -320,6 +320,8 @@ def bake_tiles(model: Model, dims, out_png: Path, *, levels: int = 4,
     hexagon round the tiles the model draws on is left out of the
     footprint (`cell[l][y][x]=0`), free for roads and other buildings;
     the engine takes no other shape (`footprint_t::is_convex`).
+    `uncovered`, true at the plan points of layout 0 the images leave
+    uncovered, frees the tile corners there (`free_corners`).
     `levels` is the most heights a tile may take."""
     tiles = {(lo, x, y): stack for lo in range(layouts)
              for (x, y), stack in render_tiles(model, dims, levels=levels,
@@ -336,11 +338,40 @@ def bake_tiles(model: Model, dims, out_png: Path, *, levels: int = 4,
                for z in range(rows) for key in keys]
     bake_atlas(out_png=out_png, entries=entries, cols_per_row=len(keys))
     stem = out_png.stem
+    free = free_corners(uncovered, dims, layouts) if uncovered else {}
     return [f"BackImage[{lo}][{y}][{x}][{z}][0][0]={stem}.{z}.{col}"
             for col, (lo, x, y) in enumerate(keys)
             for z in range(len(tiles[(lo, x, y)]))] + [
         f"cell[{lo}][{y}][{x}]=0" for lo, x, y in keys
-        if (lo, x, y) not in kept]
+        if (lo, x, y) not in kept] + [
+        f"free_corners[{lo}][{y}][{x}]={','.join(free[(lo, x, y)])}"
+        for lo, x, y in keys if free.get((lo, x, y)) and (lo, x, y) in kept]
+
+
+# The names of `HEX_CORNER_XY`'s corners in a `.dat`.
+CORNERS = ("E", "SE", "SW", "W", "NW", "NE")
+
+
+def free_corners(uncovered, dims, layouts: int
+                 ) -> dict[tuple[int, int, int], list[str]]:
+    """The corners of each tile `(layout, x, y)` where the ground under
+    the building may move anywhere (`surface_t::is_corner_movable`):
+    those that, turned back to layout 0 (`building.layout_turn`), lie
+    where `uncovered` is true.  So they turn with every 60° step of the
+    map, as the engine wants (`building_desc_t::tiles_take_steps`),
+    which needs all six layouts."""
+    if layouts != 6:
+        raise ValueError("free corners need all six layouts")
+    out = {}
+    for lo in range(layouts):
+        angle, pivot, to = layout_turn(dims, lo)
+        back = plan_turn(-angle, to, pivot)
+        for x, y in footprint(layout_frame(lo, dims)[2]):
+            cx, cy = tile_centre(*layout_tile(lo, dims, x, y))
+            out[(lo, x, y)] = [
+                name for name, (dx, dy) in zip(CORNERS, HEX_CORNER_XY)
+                if uncovered(back((cx + dx, cy + dy)))]
+    return out
 
 
 def hex_hull(layout: int, dims, drawn, keys):
@@ -425,7 +456,8 @@ def set_layouts(dat: Path, layouts: int | dict[str, int]) -> None:
 
 
 IMAGE_LINE = re.compile(
-    r"^\s*(Back|Front)Image\[|^\s*cell\[|^\s*animation_time=", re.I)
+    r"^\s*(Back|Front)Image\[|^\s*(cell|free_corners)\[|"
+    r"^\s*animation_time=", re.I)
 
 
 def rewrite_images(dat: Path, images: dict[str, list[str]]) -> None:

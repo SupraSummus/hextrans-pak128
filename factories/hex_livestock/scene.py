@@ -293,11 +293,11 @@ def fish_pond() -> tuple[Model, None]:
     return model, None
 
 
-# name: (stem, dims, build)
+# name: (stem, dims, build[, plot])
 FACTORIES = {
-    "sheep_farm": ("sheep_farm", SHEEP_DIMS, sheep_farm),
-    "cow_farm": ("cow_farm", COW_DIMS, cow_farm),
-    "fish_pond": ("fish_pond", POND_DIMS, fish_pond),
+    "sheep_farm": ("sheep_farm", SHEEP_DIMS, sheep_farm, (SHEEP, *SHEEP_PLOT)),
+    "cow_farm": ("cow_farm", COW_DIMS, cow_farm, (COWS, *COW_PLOT)),
+    "fish_pond": ("fish_pond", POND_DIMS, fish_pond, (PONDS, *POND_PLOT)),
 }
 
 
