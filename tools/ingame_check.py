@@ -49,8 +49,10 @@ stops with the station tool.
 the `intro_*` / `retire_*` lines of its .dat dropped, so an object
 outside the map's starting year can be placed; `--any-year DAT...`
 does that for the given .dat files instead.
-The engine checkout and its build are taken from `--engine`
-(default: `../hextrans` next to this repo);
+The engine checkout is taken from `--engine`
+(default: `../hextrans` next to this repo),
+the game from its graphical build `build-sdl/`, as `tools/a11y.py` there
+says how to make it, and makeobj from `build/`;
 its `simutrans/pak128` is linked to this pakset if missing.
 Needs Xvfb, xdotool and ImageMagick's `import`.
 """
@@ -280,7 +282,8 @@ function extension(pl, c, layouts, name)
 
 
 def engine_paths(engine: Path):
-    return (engine / "build" / "simutrans" / "simutrans",
+    # build/ may be headless, and a headless game screenshots black
+    return (engine / "build-sdl" / "simutrans" / "simutrans",
             engine / "build" / "src" / "makeobj" / "makeobj",
             engine / "simutrans")
 
@@ -529,6 +532,9 @@ def main() -> None:
             ap.error(f"unknown KIND {kind}")
 
     binary, makeobj, workdir = engine_paths(a.engine)
+    if not binary.is_file():
+        raise SystemExit(f"no graphical engine at {binary}; "
+                         "`tools/a11y.py` in the engine says how to build it")
     # the engine finds the pakset by name in its data directory
     if not (workdir / "pak128").exists():
         (workdir / "pak128").symlink_to(PAKDIR)
