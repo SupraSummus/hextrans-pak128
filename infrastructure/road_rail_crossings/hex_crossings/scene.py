@@ -123,8 +123,7 @@ def lay_patch(m: Model, params: CrossingParams, road_axis: int,
     groove = track.rail_gauge_half - track.rail_half_w - GROOVE_W / 2
 
     def shader(wx, wy, sx, sy):
-        f = ws.centreline_field(AXES[road_axis][1], wx, wy,
-                                band_w=params.road.half_w, bevel=0.0)
+        f = ws.centreline_field(AXES[road_axis][1], wx, wy)
         rgb, _ = surface.shade(f, sx, sy)
         s, v = rail.local(wx, wy)
         tone = 1 + 0.08 * (hash_noise01(sx.astype(np.uint32) + np.uint32(17),

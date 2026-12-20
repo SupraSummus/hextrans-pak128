@@ -23,7 +23,7 @@ from pathlib import Path
 
 import numpy as np
 
-from infrastructure.roads.road_params import BEVEL, LINE_W, WHITE
+from infrastructure.roads.road_params import LINE_W, WHITE
 from tools.threed import way_surface as ws
 from tools.threed import way_topology as wt
 from tools.threed.hex_synth import hash_noise01
@@ -141,7 +141,7 @@ class AirwaySurface(wt.CrossSection):
         runs = _runs(edges) if self.airway.runway else []
 
         def field(e, wx, wy):
-            return ws.centreline_field(e, wx, wy, band_w=HALF_W, bevel=BEVEL)
+            return ws.centreline_field(e, wx, wy)
 
         def shader(wx, wy, sx, sy):
             return self.paint(field(edges, wx, wy),
@@ -219,7 +219,7 @@ class AirwaySurface(wt.CrossSection):
             (across < EDGE_LINE - 0.05) &
             (np.abs((across - 0.05) / 0.07 % 1 - 0.5) > 0.2), WHITE)
         # Read facing away from the end: the top row is furthest out,
-        # and the pilot's right is +v (see `way_surface._leg`).
+        # and the pilot's right is +v (see `way_surface._legs`).
         put(_number(BEARING[edge], NUMBER[1] - u, f.v), WHITE)
         return u > THRESHOLD
 
