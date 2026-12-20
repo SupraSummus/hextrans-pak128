@@ -2,13 +2,9 @@
 """Canonical renderer for the hex pakset's shore-transition cells.
 
 Per `(slope, water_mask)` cell carrying an **ALPHA_RED-keyed alpha
-mask** for water tiles drawn on a beach-bordering hex.  The engine's
-`grund.cc::display` calls
-
-    draw_alpha(get_water_tile(slope, stage),
-               get_beach_tile(slope, water_corners),
-               ALPHA_RED, ...)
-
+mask** the engine draws water through on a land tile beside it
+(`draw_corners` in `grund_t::display_boden`),
+once for each corner atom of the tile's wet corners,
 so only the **red channel** of this image's pixels is read as alpha
 intensity (`(masked & 0x7c00) >> 5` → 0..31).  Two colours are
 enough: pure red where water shows fully, pure blue where it's
@@ -17,12 +13,13 @@ hashed dither at the wet/dry boundary preserves the gritty,
 soft-edge look of the legacy `texture_shore.png` rather than
 collapsing to a clean line.
 
-`water_mask` is a 6-bit hex-corner mask: bit `i` set means hex
-corner `i` (E=0, SE=1, SW=2, W=3, NW=4, NE=5) meets water.
+`water_mask` is one corner atom (`hex_synth.corner_atoms`):
+bit `i` set means hex corner `i` (E=0, SE=1, SW=2, W=3, NW=4, NE=5)
+meets water.
 Wetness across the tile is
 the centre-fan barycentric mix of corner wetness, so a
-single-water-corner tile fades from red at that corner out to
-blue at the opposite side.
+single-water-corner tile fades from red at that corner to
+blue at the centre.
 
 Hex silhouette is the slope's lifted-corner hexagon (matches the
 `LightTexture` cell's silhouette pixel-for-pixel) — the engine's
