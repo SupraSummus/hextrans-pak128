@@ -517,25 +517,33 @@ What to know before porting the next one:
   so it carries over unchanged once the engine has 3-hex footprints.
   An odd `Dims=n,n` rhombus is the hex disc round its centre tile
   plus a tip at each end of the long diagonal;
-  stand the building on the disc (`building_kit.core_frame`)
+  stand the building on the disc (`building_kit.centre_frame`)
   and keep the tips as yards,
   for the same reason,
   or leave them out.
   `factories/hex_oil/scene.py`'s refinery is the 3x3 example:
   it stands on a rectangle that covers the disc,
   and `bake_tiles` writes `cell[l][y][x]=0`
-  for each tile the model leaves empty,
+  for each tile outside the hexagon round the tiles the model draws on,
   which a factory then leaves free for roads and other buildings.
-  Facing SE or NW, the engine lays a layout out on axes 120° apart,
-  where the empty tips fall on the other diagonal,
-  so a building with empty tiles bakes layout 1 as well
-  (`bake_tiles(layouts=2)`).
+- **Layouts.**
+  A turn of the map by 60° turns every building with it,
+  to a layout facing the next side;
+  with fewer than six layouts the engine shows a folded layout's images
+  on the turned footprint, its tiles in the wrong places
+  (`building_desc_t::adjust_layout`).
+  Every factory bakes all six through `factory_kit.bake_factories`
+  (`LAYOUTS`, `Dims=w,h,6`),
+  so it stays whole in a turned map and in a game saved from one.
+  The engine keeps four `SmokeTile`s, so its smoke in layouts 4 and 5
+  leaves from where it does in 0 and 1.
 - **Fence.**
   A fence along `footprint_outline` follows the hex teeth.
   A straight fence closes a plot inside the footprint;
   pass the plot's corners to `ground` as `outline`
-  and the footprint outside it stays empty, showing the engine's own ground.
-  The refinery's plot is the largest rectangle along `core_frame`.
+  and the footprint outside it stays empty, showing the engine's own ground
+  (`factory_kit.fenced_plot` does both).
+  The refinery's plot is the largest rectangle along `centre_frame`.
   A road in the next row of hexes runs with its centre line 1.0 from the fence:
   closer would mean drawing on the road's tiles.
 - **Lighting.**

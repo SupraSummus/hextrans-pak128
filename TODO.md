@@ -42,6 +42,15 @@ and those before the deck in the front layer, as the autobahns' barriers are;
 crop its legacy cells first
 to see how much of the pillar the way image carries.
 
+**Factory smoke in layouts 4 and 5.**
+Every factory bakes six layouts,
+but the engine's `factory_desc_t` keeps four `SmokeTile`s,
+so the smoke of layouts 4 and 5 leaves from where it does in 0 and 1.
+Next move: widen `smoketile` and `smokeoffset` to six
+in `factory_desc_t`, `factory_writer` and `factory_reader`
+under a new node version,
+then drop `factory_kit.SMOKE_LAYOUTS`.
+
 **Legacy vehicles out of scale on hex tiles.**
 The hex camera draws a world unit 64 px across (`render.hex_view`),
 against pak128's 90.5,
@@ -144,7 +153,7 @@ with the deck surface painted by `hex_canals/scene.py`'s `CanalSurface`.
 `infrastructure/airport_buildings_towers/hex_airport/scene.py` bakes
 every one-tile airport building and tower.
 `Very_Big_Terminal` is `Dims=3,3`, a 9-hex rhombus.
-Next move: the hall on the disc of `building_kit.core_frame(3)`,
+Next move: the hall on the disc of `building_kit.centre_frame((3, 3))`,
 the two tips as apron, as the refinery in `factories/hex_oil` stands.
 
 **Station buildings: the multi-tile ones are still legacy.**
@@ -181,22 +190,19 @@ and a `Park` model in `city.py` (lawn, paths, trees, a fountain or a statue).
 `factories/hex_wood/scene.py` the sawmill, furniture factory, paper mill
 and printing works,
 `factories/hex_industry/scene.py` the cement mill, glass works and textile mill,
-`factories/hex_oil/scene.py` the oil field and the refinery,
+`factories/hex_oil/scene.py` the oil field, the refinery
+and the oil power plant,
 `factories/hex_farms/scene.py` the corn, cotton and grain farms,
+`factories/hex_livestock/scene.py` the sheep farm, cattle yard and fish pond,
+`factories/hex_food/scene.py` the grain mill and the supermarket,
 `factories/hex_town_works/scene.py` the car dealer, publisher,
 food processing plant, dairy and concrete works,
 all from the parts in `tools/threed/factory_kit.py`.
 Every other factory is square art cut into `Dims` tiles,
 which falls apart on the hex rhombus as the townhalls did.
-Next move: the other `Dims=3,3` and `5,5` ones,
-on the disc of `building_kit.core_frame` as the refinery stands.
-An even rhombus (`Dims=4,4`: brewery, steel mill, open coal mine,
-sand quarry, shopping mall, supermarket) has no centre tile
-and so no disc to stand on;
-the proposal is the 10-tile hexagon left
-when a triangle of three tiles is cut off each acute tip,
-the building along its long axis and the two triangles as yard,
-to be tried on the steel mill.
+Next move: the brewery, steel mill and the other `Dims=3,3`, `4,4`
+and `5,5` ones, each on a `fenced_plot` along `centre_frame`
+as the supermarket (`4,4`) and the cattle yard (`5,5`) stand.
 
 **One-tile scenes throw no shadow on the ground.**
 In a lit bake `render_tiles` darkens the open ground round a building

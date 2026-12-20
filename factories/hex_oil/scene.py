@@ -1,12 +1,18 @@
-"""3D models of the pak128 oil field and refinery for the hex grid.
+"""3D models of the pak128 oil field, refinery and oil power plant for
+the hex grid.
 
 The oil field is `Dims=2,2`, laid out like the other factories (see
 `tools.threed.building_kit`): two storage tanks on the back triangle,
 beam pumps round them, a drilling derrick on the front tile, pipes
-between them.  The refinery is `Dims=3,3`: the plant on a rectangle
-round the centre tile (`core_frame`), crude tanks at its back and the
-loading bay for road tankers at its front; the tips of the rhombus
-stay outside the fence.
+between them.  The refinery is `Dims=3,3`: the plant on
+the largest rectangle along the long diagonal (`PLOT`), whose corners
+are hex corners of the ring round the centre tile, so it covers the
+seven tiles of that disc; crude tanks at its back and the loading bay
+for road tankers at its front; the tips of the rhombus stay outside
+the fence, and the bake leaves them out.  The oil power plant stands
+on the same plot: tanks at its back, the boiler house and its two
+stacks in the middle, the switchyard on the right and the office and
+car park at its front.
 
     python3 -m factories.hex_oil.scene
     python3 -m factories.hex_oil.scene --preview sheet.png
@@ -17,13 +23,15 @@ import argparse
 import math
 from pathlib import Path
 
+from infrastructure.road_stops.hex_parking.scene import ERAS, car
 from tools.threed.building_kit import (
-    FRONT_S, RHOMBUS_FRAME as FRAME, Palette, add_beam, bake_tiles,
-    SQRT3, core_frame, ground, preview, rewrite_images, side_frame,
+    FRONT_S, RHOMBUS_FRAME as FRAME, STOREY, Palette, add_beam, SQRT3,
+    centre_frame, facade, ground, side_frame,
     speckle_shader)
 from tools.threed.factory_kit import (
-    SOOT, STEEL, YELLOW, chimney, cylinder, fence, ground_shader,
-    lattice_tower, log, pumpjack, set_smoke, smoke_lines, windows_band)
+    SOOT, STEEL, YELLOW, bake_factories, chimney, cylinder, fenced_plot,
+    ground_shader, lattice_tower, log, preview_factories, pumpjack,
+    windows_band)
 from tools.threed.render import METAL, Model
 from tools.threed.solids import add_block, add_frustum, add_spheroid
 
@@ -68,7 +76,8 @@ def oelfeld() -> tuple[Model, None]:
 
 # --- Refinery -----------------------------------------------------------------
 
-CORE = core_frame(3)
+CORE = centre_frame((3, 3))
+PLOT = (2.0, SQRT3)
 ASPHALT = (112, 112, 110)
 CONCRETE = (150, 148, 140)
 SILVER = (196, 198, 200)
@@ -155,28 +164,12 @@ def tanker(model, s, p, *, cab=(200, 200, 196)):
               0.1, 0.145, (70, 86, 104))
 
 
-def plot(inset=0.0):
-    """The largest rectangle inside the footprint, along the core
-    frame, moved `inset` into it: its corners are hex corners of the
-    ring round the centre tile, so it covers the seven tiles of that
-    disc; the tips of the rhombus stay empty, and the bake leaves them
-    out."""
-    s, p = 2.0 - inset, SQRT3 - inset
-    return [CORE.world(a * s, b * p, 0.0)[:2]
-            for a, b in ((-1, -1), (1, -1), (1, 1), (-1, 1))]
-
-
 def raffinerie() -> tuple[Model, tuple]:
     model = Model()
-    # Outside the fence the engine's own ground shows.
-    ground(model, ground_shader(ASPHALT, patches=[
+    fenced_plot(model, CORE, *PLOT, ground_shader(ASPHALT, patches=[
         (CORE, -1.5, -0.8, 0.7, CONCRETE), (CORE, 1.5, 0.0, 0.5, CONCRETE),
         (CORE, 0.6, -1.2, 0.5, CONCRETE),
-        (CORE, -0.4, 0.3, 0.25, (60, 58, 56))]), dims=(3, 3),
-        outline=plot())
-    corners = plot(0.06)
-    fence(model, list(zip(corners, corners[1:] + corners[:1])),
-          (200, 200, 196))
+        (CORE, -0.4, 0.3, 0.25, (60, 58, 56))]), (3, 3), (200, 200, 196))
     # Crude tanks along the back fence.
     for s, p, r, h in ((-1.5, -1.25, 0.38, 0.36), (-1.65, -0.4, 0.2, 0.26),
                        (-1.55, 1.25, 0.3, 0.3)):
@@ -253,22 +246,133 @@ def raffinerie() -> tuple[Model, tuple]:
     return model, mouth
 
 
-# name: (stem, dims, model, layouts).  The refinery leaves out tiles,
-# so it needs layout 1 too (CLAUDE.md, "Multi-tile buildings").
+# --- Oil power plant ----------------------------------------------------------
+
+TANK_SILVER = (188, 192, 196)
+BOILER = Palette(wall=(178, 178, 172), trim=(214, 212, 204),
+                 roof=(120, 122, 126), glass=(60, 74, 96))
+OFFICE = Palette(wall=(214, 196, 160), trim=(236, 230, 214),
+                 roof=(110, 108, 110), glass=(60, 74, 96))
+TRANSFORMER = (96, 80, 66)
+STACK_RED = (186, 44, 36)
+STACK_WHITE = (226, 224, 218)
+
+
+def striped_stack(model, s, p, h, r0=0.11, r1=0.08, bands=6):
+    """A concrete stack banded red and white over its top half, as
+    aviation marking has it; returns the world point of its mouth."""
+    mid = h / 2
+    rm = r0 + (r1 - r0) * 0.5
+    add_frustum(model, CORE, s, p, r0, rm, 0.0, mid, STACK_WHITE, n=14,
+                side_shader=speckle_shader(STACK_WHITE))
+    for k in range(bands):
+        z0, z1 = mid + (h - mid) * k / bands, mid + (h - mid) * (k + 1) / bands
+        ra = r0 + (r1 - r0) * z0 / h
+        rb = r0 + (r1 - r0) * z1 / h
+        add_frustum(model, CORE, s, p, ra, rb, z0, z1,
+                    STACK_RED if k % 2 == 0 else STACK_WHITE, n=14)
+    add_frustum(model, CORE, s, p, r1 * 1.12, r1 * 1.08, h - 0.04, h, SOOT,
+                n=14)
+    return CORE.world(s, p, h)
+
+
+def transformer(model, s, p):
+    """A transformer: a tank with cooling fins along both sides and
+    three bushings on top."""
+    add_block(model, CORE, s - 0.12, s + 0.12, p - 0.09, p + 0.09, 0.0, 0.2,
+              TRANSFORMER, side_shader=speckle_shader(TRANSFORMER))
+    for side in (-1, 1):
+        for k in range(4):
+            q = s - 0.09 + k * 0.06
+            add_block(model, CORE, q - 0.012, q + 0.012, p + side * 0.09,
+                      p + side * 0.14, 0.02, 0.17, (80, 68, 58))
+    for k in (-1, 0, 1):
+        add_frustum(model, CORE, s + k * 0.07, p, 0.015, 0.01, 0.2, 0.3,
+                    (200, 190, 170), n=6)
+
+
+def oilkraftwerk() -> tuple[Model, tuple]:
+    model = Model()
+    fenced_plot(model, CORE, *PLOT, ground_shader(ASPHALT, patches=[
+        (CORE, -1.15, -0.95, 0.75, CONCRETE), (CORE, 0.8, 1.3, 0.55, GRAVEL),
+        (CORE, 1.55, 0.2, 0.4, (96, 96, 96))]), (3, 3), (200, 200, 196))
+    # Fuel oil tanks in a bund at the back left.
+    add_block(model, CORE, -1.9, -0.35, -1.65, -0.2, 0.0, 0.04, CONCRETE)
+    for s, p, r, h, colour in ((-1.4, -1.15, 0.3, 0.42, TANK_SILVER),
+                               (-0.72, -1.2, 0.26, 0.36, TANK_SILVER),
+                               (-1.5, -0.5, 0.2, 0.3, (70, 120, 180))):
+        cylinder(model, CORE, s, p, r, 0.04, h, colour, roof="dome", n=24,
+                 dome=0.12, material=METAL)
+        add_beam(model, CORE.world(s + r * 0.7, p - r * 0.72, 0.04),
+                 CORE.world(s + r * 0.7, p - r * 0.72, h), 0.016, YELLOW)
+    pipe_rack(model, (-0.45, -0.75), (-0.45, 0.0), z=0.18, pipes=2)
+    # Boiler house, the stacks behind it, the turbine hall in front.
+    s0, s1, p0, p1 = -1.15, -0.1, -0.05, 0.85
+    top = 6 * STOREY
+    add_block(model, CORE, s0, s1, p0, p1, 0.0, top, BOILER.wall,
+              side_shader=speckle_shader(BOILER.wall))
+    add_block(model, CORE, s0 - 0.02, s1 + 0.02, p0 - 0.02, p1 + 0.02, top,
+              top + 0.04, BOILER.trim)
+    for k in range(1, 6):
+        windows_band(model, CORE, (s0, p0), (s1, p0), (0, 1), k * STOREY - 0.12,
+                     k * STOREY - 0.04, 5, BOILER.glass)
+        windows_band(model, CORE, (s1, p0), (s1, p1), (-1, 0),
+                     k * STOREY - 0.12, k * STOREY - 0.04, 4, BOILER.glass)
+    for s in (-0.85, -0.4):
+        add_block(model, CORE, s - 0.12, s + 0.12, 0.2, 0.6, top, top + 0.12,
+                  (150, 152, 156))
+    striped_stack(model, -1.55, 0.25, 2.3)
+    mouth = striped_stack(model, -1.55, 0.95, 2.3)
+    for p in (0.25, 0.95):
+        add_beam(model, CORE.world(s0, p, 0.9), CORE.world(-1.55, p, 0.9),
+                 0.08, (150, 150, 146))
+    hs0, hs1, hp0, hp1 = -0.1, 0.85, -0.2, 0.95
+    hall_top = 2.4 * STOREY
+    add_block(model, CORE, hs0, hs1, hp0, hp1, 0.0, hall_top, BOILER.wall,
+              side_shader=speckle_shader(BOILER.wall))
+    add_block(model, CORE, hs0 - 0.02, hs1 + 0.02, hp0 - 0.02, hp1 + 0.02,
+              hall_top, hall_top + 0.03, BOILER.roof)
+    windows_band(model, CORE, (hs0, hp0), (hs1, hp0), (0, 1), 0.12,
+                 hall_top - 0.08, 5, BOILER.glass)
+    windows_band(model, CORE, (hs1, hp0), (hs1, hp1), (-1, 0), 0.12,
+                 hall_top - 0.08, 5, BOILER.glass)
+    # Switchyard on the right: transformers and the line gantries.
+    for s in (-0.6, 0.0, 0.6):
+        transformer(model, s, 1.35)
+    for s in (-0.95, 0.95):
+        for p in (1.15, 1.6):
+            add_beam(model, CORE.world(s, p, 0.0), CORE.world(s, p, 0.55),
+                     0.03, STEEL)
+        add_beam(model, CORE.world(s, 1.1, 0.55), CORE.world(s, 1.65, 0.55),
+                 0.03, STEEL)
+    for q in (1.2, 1.375, 1.55):
+        add_beam(model, CORE.world(-0.95, q, 0.5), CORE.world(0.95, q, 0.5),
+                 0.008, (60, 60, 62))
+    # Office and car park at the front.
+    os0, os1, op0, op1 = 0.95, 1.75, -1.55, -0.65
+    otop = 2 * STOREY + 0.04
+    add_block(model, CORE, os0, os1, op0, op1, 0.0, otop, OFFICE.wall,
+              side_shader=speckle_shader(OFFICE.wall))
+    add_block(model, CORE, os0 - 0.02, os1 + 0.02, op0 - 0.02, op1 + 0.02,
+              otop, otop + 0.04, OFFICE.trim)
+    facade(model, CORE, (os1, op0), (os1, op1), (-1, 0), OFFICE, storeys=2,
+           bays=4, door=True)
+    facade(model, CORE, (os0, op0), (os1, op0), (0, 1), OFFICE, storeys=2,
+           bays=4)
+    for k, p in enumerate((-0.35, -0.1, 0.15, 0.4, 0.65)):
+        if k == 3:
+            continue
+        car(model, CORE, 1.55, p, ERAS[-1].car,
+            ERAS[-1].colours[k % len(ERAS[-1].colours)], "back")
+    return model, mouth
+
+
+# name: (stem, dims, build)
 FACTORIES = {
-    "Oelfeld": ("oelfeld", (2, 2), oelfeld, 1),
-    "Raffinerie": ("raffinerie", (3, 3), raffinerie, 2),
+    "Oelfeld": ("oelfeld", (2, 2), oelfeld),
+    "Raffinerie": ("raffinerie", (3, 3), raffinerie),
+    "oilkraftwerk": ("powerplants/oilkraftwerk", (3, 3), oilkraftwerk),
 }
-
-
-def bake_pakset() -> None:
-    for name, (stem, dims, build, layouts) in FACTORIES.items():
-        model, mouth = build()
-        dat = FACTORIES_DIR / f"{stem}.dat"
-        rewrite_images(dat, {name: bake_tiles(
-            model, dims, FACTORIES_DIR / f"{stem}_hex.png", layouts=layouts)})
-        if mouth is not None:
-            set_smoke(dat, smoke_lines(mouth, dims, layouts))
 
 
 if __name__ == "__main__":
@@ -277,9 +381,6 @@ if __name__ == "__main__":
                     help="write each one on grass here instead of baking")
     a = ap.parse_args()
     if a.preview:
-        for name, (_, dims, build, layouts) in FACTORIES.items():
-            preview([build()[0]], dims,
-                    a.preview.with_stem(f"{a.preview.stem}_{name}"),
-                    layouts=layouts)
+        preview_factories(FACTORIES, a.preview)
     else:
-        bake_pakset()
+        bake_factories(FACTORIES, FACTORIES_DIR)

@@ -15,7 +15,9 @@ import numpy as np
 
 from .building import (
     footprint, layout_frame, layout_tile, layout_turn, tile_centre)
-from .building_kit import add_beam, edit_dat, speckle_shader, wall_quad
+from .building_kit import (
+    add_beam, bake_tiles, edit_dat, ground, plot_corners, preview,
+    rewrite_images, set_layouts, speckle_shader, wall_quad)
 from .hex_synth import HexGeom, hash_noise01
 from .render import plan_turn, world_to_screen_hex
 from .solids import (Frame, add_block, add_face, add_frustum, add_roof,
@@ -50,6 +52,20 @@ def ground_shader(base, *, grain=0.16, patches=()):
 
 
 # --- Structures ---------------------------------------------------------------
+
+def fenced_plot(model, fr: Frame, half_s, half_p, shader, dims, color):
+    """Ground painted by `shader` on the rectangle `|s| <= half_s`,
+    `|p| <= half_p` of `fr`, a fence just inside it.  The footprint
+    round it stays empty and shows the engine's own ground; the bake
+    leaves out the tiles it can (`bake_tiles`)."""
+    ground(model, shader, dims=dims, outline=plot_corners(fr, half_s, half_p))
+    fence_round(model, plot_corners(fr, half_s, half_p, inset=0.06), color)
+
+
+def fence_round(model, corners, color, **kw):
+    """`fence` closing the polygon of world plan `corners`."""
+    fence(model, list(zip(corners, corners[1:] + corners[:1])), color, **kw)
+
 
 def fence(model, edges, color, *, h=0.07, post_every=0.18):
     """Posts and two rails along `edges` (world plan point pairs)."""
@@ -253,6 +269,18 @@ def lorry(model, fr: Frame, s, p, *, cab=(170, 40, 36), box=(214, 210, 200),
               p + w - 0.012, 0.09, 0.125, (70, 86, 104))
 
 
+def tractor(model, fr: Frame, s, p, colour=(190, 40, 30)):
+    """A small tractor along `s`, bonnet towards `+s`."""
+    for ds, r in ((-0.05, 0.045), (0.06, 0.03)):
+        for dp in (-0.05, 0.05):
+            add_block(model, fr, s + ds - r, s + ds + r, p + dp - 0.012,
+                      p + dp + 0.012, 0.0, 2 * r, (40, 40, 40))
+    add_block(model, fr, s - 0.06, s + 0.09, p - 0.035, p + 0.035, 0.03,
+              0.08, colour)
+    add_block(model, fr, s - 0.07, s - 0.01, p - 0.04, p + 0.04, 0.08, 0.15,
+              (70, 86, 104))
+
+
 def lattice_tower(model, fr: Frame, s, p, base, top, h, color, *,
                   levels=None, w=0.025):
     """Four legs leaning in from `base` to `top` half-width, braced
@@ -320,7 +348,44 @@ def palm(model, fr: Frame, s, p, h=0.7, *, lean=(0.05, 0.03),
         add_beam(model, mid, tip, 0.04, frond)
 
 
+# --- Bake ---------------------------------------------------------------------
+
+# A turn of the map by 60° turns every building to the layout facing the
+# next side; with fewer layouts the engine would show a folded layout's
+# images on the turned footprint (`building_desc_t::adjust_layout`).
+LAYOUTS = 6
+
+
+def bake_factories(factories, root: Path) -> None:
+    """Bake each of `factories`, `name: (stem, dims, build)`, `build`
+    giving the model, facing S, and its chimney mouth or `None`: the
+    atlas `<stem>_hex.png` beside `root / <stem>.dat` with all six
+    layouts, the image lines, the layout count and the smoke of that
+    `.dat`."""
+    for name, (stem, dims, build) in factories.items():
+        model, mouth = build()
+        dat = root / f"{stem}.dat"
+        rewrite_images(dat, {name: bake_tiles(
+            model, dims, dat.with_name(f"{dat.stem}_hex.png"),
+            layouts=LAYOUTS)})
+        set_layouts(dat, {name: LAYOUTS})
+        if mouth is not None:
+            set_smoke(dat, smoke_lines(mouth, dims, SMOKE_LAYOUTS))
+
+
+def preview_factories(factories, out: Path) -> None:
+    """Each of `factories` on grass in its six layouts, `out` with its
+    name added."""
+    for name, (_, dims, build) in factories.items():
+        preview([build()[0]], dims, out.with_stem(f"{out.stem}_{name}"),
+                layouts=LAYOUTS)
+
+
 # --- Smoke --------------------------------------------------------------------
+
+# The pak format keeps four `SmokeTile[l]`; layout `l` takes the one of
+# `l % 4` (`factory_desc_t::get_smoketile`).
+SMOKE_LAYOUTS = 4
 
 def smoke_lines(mouth, dims, layouts: int = 1) -> list[str]:
     """`SmokeTile[l]` and `SmokeOffset[l]` for smoke leaving the world

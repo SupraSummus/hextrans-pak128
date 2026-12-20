@@ -6,7 +6,7 @@ the front tile as a yard (see CLAUDE.md, "Multi-tile buildings"):
 hexes share and `s` pointing at the front tile's centre, `FRONT_S`
 away.  On an odd `Dims=n,n` rhombus they stand on the hex disc round
 its centre tile and keep the two tips outside it as yards
-(`core_frame`).  Walls, roofs and facades take a `Palette`, so a brick hall and
+(`centre_frame`).  Walls, roofs and facades take a `Palette`, so a brick hall and
 a plastered mine house are the same parts.
 """
 from __future__ import annotations
@@ -45,14 +45,25 @@ class Palette:
 
 
 
-def core_frame(n: int) -> Frame:
-    """Frame of a `Dims=n,n` rhombus, `n` odd: the origin on its centre
-    tile, `s` along the long diagonal towards the front tip.  The disc
-    of tiles within `(n - 1) / 2` steps of the centre reaches 2 world
-    units along `s` and 2.6 across it; the tip tile centres lie at
-    `s = ±1.5 (n - 1)`."""
-    c = (n - 1) // 2
-    return Frame(RHOMBUS_FRAME.u, origin=tile_centre(c, c))
+def centre_frame(dims) -> Frame:
+    """Frame of a `Dims=w,h` rhombus: the origin on its middle, `s`
+    along the long diagonal towards the front tip.  Tile `(x, y)` lies
+    `1.5 (dx + dy)` along `s` and `SQRT3 / 2 (dx - dy)` across, `dx`
+    and `dy` its steps from the middle.  On an odd `Dims=n,n` the
+    origin is the centre tile, the disc of tiles within `(n - 1) / 2`
+    steps of it reaches 2 world units along `s` and 2.6 across it, and
+    the tip tile centres lie at `s = ±1.5 (n - 1)`."""
+    return Frame(RHOMBUS_FRAME.u, origin=tile_centre((dims[0] - 1) / 2,
+                                                     (dims[1] - 1) / 2))
+
+
+def plot_corners(fr: Frame, half_s, half_p, inset=0.0):
+    """World plan corners of the rectangle `|s| <= half_s`,
+    `|p| <= half_p` of `fr`, moved `inset` into it: a plot to fence and
+    to pass to `ground` as `outline`."""
+    s, p = half_s - inset, half_p - inset
+    return [fr.world(a * s, b * p, 0.0)[:2]
+            for a, b in ((-1, -1), (1, -1), (1, 1), (-1, 1))]
 
 
 # --- Ground -------------------------------------------------------------------
@@ -305,14 +316,18 @@ def bake_tiles(model: Model, dims, out_png: Path, *, levels: int = 4,
     """Write the atlas of `model` sliced over `dims` tiles, one column
     per tile of each of `layouts` layouts and one row per height;
     return the `.dat` image lines.  `model` faces S on layout 0, the
-    other layouts turn it (`building.layout_turn`).  A tile the model
-    draws nothing on is left out of the footprint (`cell[l][y][x]=0`),
-    free for roads and other buildings.  `levels` is the most heights a
-    tile may take."""
+    other layouts turn it (`building.layout_turn`).  A tile outside the
+    hexagon round the tiles the model draws on is left out of the
+    footprint (`cell[l][y][x]=0`), free for roads and other buildings;
+    the engine takes no other shape (`footprint_t::is_convex`).
+    `levels` is the most heights a tile may take."""
     tiles = {(lo, x, y): stack for lo in range(layouts)
              for (x, y), stack in render_tiles(model, dims, levels=levels,
                                                ambient=AMBIENT,
                                                layout=lo).items()}
+    kept = {key for lo in range(layouts)
+            for key in hex_hull(lo, dims, [k for k, s in tiles.items()
+                                           if k[0] == lo and s], tiles)}
     keys = list(tiles)
     rows = max(len(c) for c in tiles.values())
     blank = np.zeros_like(next(c for c in tiles.values() if c)[0])
@@ -324,7 +339,20 @@ def bake_tiles(model: Model, dims, out_png: Path, *, levels: int = 4,
     return [f"BackImage[{lo}][{y}][{x}][{z}][0][0]={stem}.{z}.{col}"
             for col, (lo, x, y) in enumerate(keys)
             for z in range(len(tiles[(lo, x, y)]))] + [
-        f"cell[{lo}][{y}][{x}]=0" for lo, x, y in keys if not tiles[(lo, x, y)]]
+        f"cell[{lo}][{y}][{x}]=0" for lo, x, y in keys
+        if (lo, x, y) not in kept]
+
+
+def hex_hull(layout: int, dims, drawn, keys):
+    """The keys `(layout, x, y)` among `keys` whose tiles lie in the
+    hexagon round the `drawn` ones: between their least and greatest
+    axial q, r and q + r."""
+    def axes(key):
+        q, r = layout_tile(layout, dims, key[1], key[2])
+        return q, r, q + r
+    span = list(zip(*map(axes, drawn)))
+    return [k for k in keys if k[0] == layout
+            and all(min(a) <= c <= max(a) for a, c in zip(span, axes(k)))]
 
 
 def bake_rotations(models: list[Model], out_png: Path) -> list[str]:
@@ -373,18 +401,23 @@ def edit_dat(dat: Path, edit) -> None:
     dat.write_bytes((nl.join(lines) + nl).encode())
 
 
-DIMS = re.compile(r"(?i)^(dims\s*=\s*\d+\s*,\s*\d+)\s*,\s*\d+")
+DIMS = re.compile(r"(?i)^(dims\s*=\s*\d+\s*,\s*\d+)(\s*,\s*\d+)?")
 
 
 def set_layouts(dat: Path, layouts: int | dict[str, int]) -> None:
-    """`Dims=w,h,n` for the buildings in `dat`: `layouts` is `n`, or
-    `n` by object name."""
+    """`Dims=w,h,n` for buildings in `dat`: `n` by object name, or an
+    `n` for every building whose `Dims` already gives a count.  The
+    others in the file are legacy art, left to makeobj's count."""
     def edit(lines):
         out, name = [], None
         for line in lines:
             if line.lower().startswith("name="):
                 name = line[len("name="):].strip()
-            n = layouts if isinstance(layouts, int) else layouts.get(name)
+            if isinstance(layouts, int):
+                m = DIMS.match(line)
+                n = layouts if m and m.group(2) else None
+            else:
+                n = layouts.get(name)
             out.append(line if n is None
                        else DIMS.sub(rf"\g<1>,{n}", line))
         return out

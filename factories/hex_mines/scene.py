@@ -14,14 +14,15 @@ from __future__ import annotations
 import argparse
 import math
 from dataclasses import dataclass
+from functools import partial
 from pathlib import Path
 
 import numpy as np
 
 from tools.threed.building_kit import (
-    FRONT_S, RHOMBUS_FRAME as FRAME, STOREY, Palette, add_beam, bake_tiles,
-    gabled_block, ground, outside_distance, preview, rewrite_images,
-    side_frame, speckle_shader)
+    FRONT_S, RHOMBUS_FRAME as FRAME, STOREY, Palette, add_beam, gabled_block,
+    ground, outside_distance, side_frame, speckle_shader)
+from tools.threed.factory_kit import bake_factories, preview_factories
 from tools.threed.hex_synth import hash_noise01
 from tools.threed.render import Model
 from tools.threed.solids import add_block, add_frustum
@@ -195,31 +196,27 @@ def tubs(model):
                   COAL)
 
 
-def build(m: MineParams) -> Model:
+def build(m: MineParams) -> tuple[Model, None]:
     model = Model()
     ground(model, yard_shader)
     headframe(model, m)
     winding_house(model, m)
     heap(model, m)
     tubs(model)
-    return model
+    return model, None
 
 
 # --- Bake ---------------------------------------------------------------------
 
-def bake_pakset() -> None:
-    for m in MINES:
-        dat = FACTORIES_DIR / f"{m.name}.dat"
-        rewrite_images(dat, {m.name: bake_tiles(
-            build(m), DIMS, FACTORIES_DIR / f"{m.name}_hex.png")})
-
+# name: (stem, dims, build)
+FACTORIES = {m.name: (m.name, DIMS, partial(build, m)) for m in MINES}
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("--preview", type=Path,
-                    help="write both on grass here instead of baking")
+                    help="write each one on grass here instead of baking")
     a = ap.parse_args()
     if a.preview:
-        preview([build(m) for m in MINES], DIMS, a.preview)
+        preview_factories(FACTORIES, a.preview)
     else:
-        bake_pakset()
+        bake_factories(FACTORIES, FACTORIES_DIR)
