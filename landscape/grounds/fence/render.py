@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
 """Canonical renderer for the hex pakset's fence cells.
 
-A fence is one whole-tile cell carrying a fence on any subset of the
-tile's three north-side edges (the engine's back-wall slots):
+A fence cell carries the fence of one of the tile's three north-side
+edges (the engine's back-wall slots, as cliff faces are):
 
-  * bit 0 (1) -- NW edge (W -> NW corners)
-  * bit 1 (2) -- N  edge (NW -> NE corners)
-  * bit 2 (4) -- NE edge (NE -> E  corners)
+  * wall 0 -- NW edge (W -> NW corners)
+  * wall 1 -- N  edge (NW -> NE corners)
+  * wall 2 -- NE edge (NE -> E  corners)
 
 The engine draws it where the neighbour behind a level edge is lower
 (`calc_back_image` / `display_boden` in `ground/grund.cc`), before the
@@ -16,7 +16,7 @@ cell stands the fence on the edge and starts drawing one pixel up.
 
 Edge endpoints are `hex_synth.CLIFF_WALL_ENDPOINTS`, the same corner
 pairs the cliff-face baker uses; the cell is the flat tile, the engine
-lifts it by the NW / NE corner height.  A fence is flat lines in
+lifts it by its edge's height.  A fence is flat lines in
 screen space -- posts are vertical, rails parallel to the edge -- so
 its rail heights are plain vertical offsets from the edge line, exactly
 what the hex projection does to a height above ground.
@@ -27,8 +27,8 @@ border), artificial ground a low brown wooden fence, six pixels of
 posts with two rails at thirds of their height.
 
 Usage:
-    render.py <mask> {natural,artificial} <out.png>
-    build_pakset.py                          # bake the 14-cell atlas
+    render.py <wall> {natural,artificial} <out.png>
+    build_pakset.py                          # bake the 6-cell atlas
 """
 
 from __future__ import annotations
@@ -45,11 +45,6 @@ from tools.threed import hex_synth
 
 WALL_COUNT = hex_synth.BACK_WALL_COUNT
 EDGE_NAMES = hex_synth.BACK_WALL_EDGE_NAMES
-
-# Non-empty subsets of the back walls: bit `wall` of the mask is set
-# when that wall's edge carries a fence.  `fence_offset` in
-# `calc_back_image`; the engine looks cells up at `mask - 1`.
-MASK_COUNT = (1 << WALL_COUNT) - 1
 
 
 @dataclass(frozen=True)
@@ -79,25 +74,20 @@ ARTIFICIAL = FenceStyle(color=(99, 49, 16), height=6 / 16,
                         rails=(1 / 3, 2 / 3), posts=8)
 
 
-def mask_walls(mask: int) -> list[int]:
-    """Back walls a fence mask covers, in wall order."""
-    return [wall for wall in range(WALL_COUNT) if mask >> wall & 1]
-
-
 def _lerp_int(a: int, b: int, k: int, n: int) -> int:
     """`a + (b - a) * k / n` in integers, rounded half up."""
     return a + ((b - a) * k * 2 + n) // (2 * n)
 
 
-def render_fence(mask: int, artificial: bool,
+def render_fence(wall: int, artificial: bool,
                  geom: hex_synth.HexGeom | None = None) -> np.ndarray:
     """Render one fence cell.
 
     Output is HxWx4 RGBA: fence pixels are opaque, everything else
     stays alpha=0 so makeobj's PNG -> RLE encoder skips them.
     """
-    if not 1 <= mask <= MASK_COUNT:
-        raise ValueError(f"fence mask {mask} outside 1..{MASK_COUNT}")
+    if not 0 <= wall < WALL_COUNT:
+        raise ValueError(f"fence wall {wall} outside 0..{WALL_COUNT - 1}")
     if geom is None:
         geom = hex_synth.HexGeom()
     style = ARTIFICIAL if artificial else NATURAL
@@ -105,27 +95,26 @@ def render_fence(mask: int, artificial: bool,
     top = max(1, round(style.height * geom.lift))
     buf = np.zeros((geom.h, geom.w, 4), dtype=np.uint8)
 
-    for wall in mask_walls(mask):
-        a, b = hex_synth.CLIFF_WALL_ENDPOINTS[wall]
-        ax, ay = geom.vx[a], geom.vy_base[a]
-        bx, by = geom.vx[b], geom.vy_base[b]
+    a, b = hex_synth.CLIFF_WALL_ENDPOINTS[wall]
+    ax, ay = geom.vx[a], geom.vy_base[a]
+    bx, by = geom.vx[b], geom.vy_base[b]
 
-        for frac in style.rails:
-            rise = max(1, round(frac * top))
-            hex_synth.draw_line(buf, ax, ay - rise, bx, by - rise,
-                                style.color)
-        if style.posts:
-            for k in range(style.posts + 1):
-                px = _lerp_int(ax, bx, k, style.posts)
-                py = _lerp_int(ay, by, k, style.posts)
-                hex_synth.draw_line(buf, px, py, px, py - top, style.color)
+    for frac in style.rails:
+        rise = max(1, round(frac * top))
+        hex_synth.draw_line(buf, ax, ay - rise, bx, by - rise,
+                            style.color)
+    if style.posts:
+        for k in range(style.posts + 1):
+            px = _lerp_int(ax, bx, k, style.posts)
+            py = _lerp_int(ay, by, k, style.posts)
+            hex_synth.draw_line(buf, px, py, px, py - top, style.color)
     return buf
 
 
 def main():
     p = argparse.ArgumentParser(description="Render one hex fence cell.")
-    p.add_argument("mask", type=int, choices=range(1, MASK_COUNT + 1),
-                   help="edge subset: 1 = NW, 2 = N, 4 = NE, summed")
+    p.add_argument("wall", type=int, choices=range(WALL_COUNT),
+                   help="edge: 0 = NW, 1 = N, 2 = NE")
     p.add_argument("flavor", choices=("natural", "artificial"),
                    help="natural ground or building (artificial) ground")
     p.add_argument("out", type=Path, help="output PNG path")
@@ -134,7 +123,7 @@ def main():
     args = p.parse_args()
 
     geom = hex_synth.HexGeom(raster_w=args.w)
-    cell = render_fence(args.mask, artificial=(args.flavor == "artificial"),
+    cell = render_fence(args.wall, artificial=(args.flavor == "artificial"),
                         geom=geom)
     Image.fromarray(cell, mode="RGBA").save(str(args.out))
 
