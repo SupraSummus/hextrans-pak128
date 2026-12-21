@@ -444,6 +444,8 @@ def _is_way_axis(ch: list[int], a0: int, a1: int, b0: int, b1: int) -> bool:
 # the relief is drawn steeper than it stands,
 # and a slope is darker by its steepness,
 # so one at right angles to the sun still shows.
+# Along a slope the ground is lighter at its top than at its foot,
+# so a slope shows its direction whichever way it faces the sun.
 
 # Towards the sun: south-west, 45 deg up; +x east, +y north.
 GROUND_SUN = (-0.5, -0.5, math.sqrt(0.5))
@@ -456,6 +458,10 @@ RELIEF = 1.6
 # Share of the light a vertical face loses, chosen so that the slope
 # closest to flat ground in brightness is as far from it as can be.
 SLOPE_DARKENING = 0.65
+# Brightness gained per height step up a face.  The bake is per tile,
+# so along a chain of ramp tiles the shade starts again on each one:
+# stronger than this, the chain reads as terraces.
+SLOPE_GRADIENT = 0.15
 
 
 def face_normal(face) -> tuple[float, float, float]:
@@ -481,6 +487,26 @@ def face_brightness(face) -> float:
     lit = ((GROUND_AMBIENT + (1.0 - GROUND_AMBIENT) * sun)
            / (GROUND_AMBIENT + (1.0 - GROUND_AMBIENT) * GROUND_SUN[2]))
     return lit * (1.0 - SLOPE_DARKENING * (1.0 - n[2]))
+
+
+def face_shading(face, h) -> np.ndarray:
+    """Brightness of the planar face `face` (see `face_normal`) at
+    points of it at heights `h`, in steps: `face_brightness` at its
+    mid height, `SLOPE_GRADIENT` more per step up."""
+    hs = [p[2] for p in face]
+    mid = 0.5 * (max(hs) + min(hs))
+    return face_brightness(face) * (1.0 + SLOPE_GRADIENT * (np.asarray(h) - mid))
+
+
+def plane_height(points, x, y) -> np.ndarray:
+    """Height at `(x, y)` of the plane through `points`, `(x, y, h)`
+    in a frame in which it is affine; its first three points span it,
+    as `face_normal`'s do."""
+    (x0, y0, h0), (x1, y1, h1), (x2, y2, h2) = points[:3]
+    ax, ay, ah = x1 - x0, y1 - y0, h1 - h0
+    bx, by, bh = x2 - x0, y2 - y0, h2 - h0
+    nx, ny, nh = ay * bh - ah * by, ah * bx - ax * bh, ax * by - ay * bx
+    return h0 - (nx * (np.asarray(x) - x0) + ny * (np.asarray(y) - y0)) / nh
 
 
 # ---- Plane partitioning (engine mirror: ground/ground_surface.h) ----------
@@ -833,13 +859,19 @@ def iter_region_polygons(slope: int, geom: HexGeom):
 
 def iter_region_shading(slope: int, geom: HexGeom):
     """Yield `(mask, brightness)` per region of `slope`: the (H, W)
-    pixels `iter_region_polygons` fills for it and its
-    `face_brightness`."""
+    pixels `iter_region_polygons` fills for it and their
+    `face_shading`, one value per pixel of the mask."""
+    ch = decode_corner_heights(slope)
+    iy, ix = np.mgrid[0:geom.h, 0:geom.w]
     for region, xs, ys in iter_region_polygons(slope, geom):
         buf = np.zeros((geom.h, geom.w, 4), dtype=np.uint8)
         fill_polygon(buf, xs, ys, (1, 1, 1))
         seal_horizontal_edges(buf, xs, ys, (1, 1, 1))
-        yield buf[..., 3] != 0, face_brightness(region_face(region, slope))
+        mask = buf[..., 3] != 0
+        # the camera is orthographic, so a face's height is affine on screen
+        h = plane_height([(x, y, ch[i]) for i, x, y in zip(region, xs, ys)],
+                         ix[mask], iy[mask])
+        yield mask, face_shading(region_face(region, slope), h)
 
 
 def region_face(region: list[int], slope: int):
