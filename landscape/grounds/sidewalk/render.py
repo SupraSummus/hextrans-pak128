@@ -2,7 +2,7 @@
 """Canonical renderer for the hex sidewalk (city-road pavement) cells.
 
 One cell per valid hex slope: a flat-top hex silhouette filled with
-warm-grey concrete, shaded as the ground (`hex_synth.face_brightness`),
+warm-grey concrete, shaded as the ground (`hex_synth.face_shading`),
 `hash_noise01`-driven gravel grit on top.  The engine composites the
 cell under the road sprite when `weg_t::hat_gehweg()` is true; on flat
 ground it also serves as the building's footpath sprite via `gebaeude.cc`.
@@ -62,7 +62,7 @@ def render_sidewalk(slope: int, geom: HexGeom | None = None) -> np.ndarray:
 
     buf = np.zeros((geom.h, geom.w, 4), dtype=np.uint8)
     for mask, brightness in iter_region_shading(slope, geom):
-        buf[mask, :3] = np.clip(BASE_RGB * brightness, 0, 255).astype(np.uint8)
+        buf[mask, :3] = np.clip(BASE_RGB * brightness[:, None], 0, 255).astype(np.uint8)
         buf[mask, 3] = 255
 
     # Per-pixel grit on top of the lit base colour.  Apply only inside

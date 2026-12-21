@@ -19,7 +19,7 @@ path is just a runtime fallback floor.
 Per-region shading uses `hex_synth.find_min_partition`, the engine's
 `ground_surface.h` cut, so multi-region slopes
 (saddles, wedges) get one shaded face per coplanar region rather than
-a single average shade (`hex_synth.face_brightness`).
+a single average shade (`hex_synth.face_shading`).
 
 Geometry, slope decoding, partitioning, and polygon fill are pulled
 from `tools/threed/hex_synth.py` so the per-asset bakers (lightmap,

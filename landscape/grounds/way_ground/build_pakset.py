@@ -16,7 +16,7 @@ this atlas is a full-tile ground lightmap that replaces the natural-
 ground `texture_lightmap` lookup for tiles with a way on top.
 
 Cells ship as **lightmaps**: the ground's grey
-(`hex_synth.face_brightness`) in RGB, coverage mask in alpha.  The engine
+(`hex_synth.face_shading`) in RGB, coverage mask in alpha.  The engine
 composes the final per-climate tile at startup via
 `create_textured_tile(way_ground_lightmap, boden_texture[climate])`
 — the same path `texture_lightmap` uses for ground tiles.  See
@@ -57,13 +57,14 @@ def _face_shader(face_pts_world, z_per_step: float):
     `texture_lightmap` paints a slope, so a way tile and the natural
     ground beside it shade alike; a flat face is the identity grey, as
     the flat `texture_lightmap` slot is."""
-    brightness = hex_synth.face_brightness(
-        [(x / HEX_TILE_RADIUS, y / HEX_TILE_RADIUS, z / z_per_step)
-         for x, y, z in face_pts_world])
+    face = [(x / HEX_TILE_RADIUS, y / HEX_TILE_RADIUS, z / z_per_step)
+            for x, y, z in face_pts_world]
 
-    def shade(wx, wy, sx, sy):
+    def shade(wx, wy, sx, sy, wz):
+        brightness = hex_synth.face_shading(face, wz / z_per_step)
         return (brightness_to_grey(brightness, sx, sy).astype(np.float32),
                 np.ones(len(sx), dtype=bool))
+    shade.wants_z = True
     return shade
 
 
@@ -226,7 +227,7 @@ natural corner heights so a *cut* or *nasyp* reads as the corner
 triangle slanting up or down to meet the chord plane.
 
 Cells are **lightmaps**, not pigmented sprites: RGB carries the
-ground's grey (`hex_synth.face_brightness`), alpha is the coverage mask.
+ground's grey (`hex_synth.face_shading`), alpha is the coverage mask.
 The engine composes a final tile at startup via
 `create_textured_tile(way_ground, boden_texture[climate])` so the
 tile shows the same earth/grass texture as a normal ground tile,
