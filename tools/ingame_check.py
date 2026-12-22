@@ -25,6 +25,8 @@ row, W to E:
 - `sign`: the way laid as `network`, BUILDING a sign or signal
   built on each corner and junction of it that takes one,
   so a traffic light stands on every junction.
+- `wire`: the way laid as `network`, BUILDING a way object, such as
+  a catenary, along all of it.
 - `bridge`: BUILDING is a bridge, built along each hex axis.
   WAY is the ground its ends stand on: `flat` shows the ramps,
   `narrow` the starts, `double` start2 and two pillars a tile.
@@ -81,7 +83,8 @@ STEP = 6                # tiles between groups
 # Width in tiles of a group of each kind but `building`, which is as wide
 # as its copies.
 KINDS = {"terminal": STEP, "through": STEP, "island": STEP, "dock": 2 * STEP,
-         "network": STEP, "sign": STEP, "bridge": 2 * STEP, "crossing": 3 * STEP}
+         "network": STEP, "sign": STEP, "wire": STEP,
+         "bridge": 2 * STEP, "crossing": 3 * STEP}
 
 WAYS = {
     "road": "way_desc_x.get_available_ways(wt_road, st_flat)[0]",
@@ -186,15 +189,29 @@ function dock(pl, c, way, desc)
 	}
 }
 
-function network(pl, c, way, desc)
+function each_leg(c, build)
 {
 	foreach (path in NETWORK) {
 		for (local i = 0; i + 1 < path.len(); i++) {
-			local a = coord3d(c.x + path[i][0], c.y + path[i][1], c.z)
-			local b = coord3d(c.x + path[i + 1][0], c.y + path[i + 1][1], c.z)
-			report("way", command_x.build_way(pl, a, b, way, true))
+			build(coord3d(c.x + path[i][0], c.y + path[i][1], c.z),
+			      coord3d(c.x + path[i + 1][0], c.y + path[i + 1][1], c.z))
 		}
 	}
+}
+
+function network(pl, c, way, desc)
+{
+	each_leg(c, function(a, b) {
+		report("way", command_x.build_way(pl, a, b, way, true))
+	})
+}
+
+function wire(pl, c, way, desc)
+{
+	network(pl, c, way, null)
+	each_leg(c, function(a, b) {
+		report("wire", command_x.build_wayobj(pl, a, b, desc))
+	})
 }
 
 function sign(pl, c, way, desc)
@@ -294,6 +311,13 @@ def make_pakset(makeobj: Path) -> None:
                    stderr=subprocess.DEVNULL)
 
 
+def cell_size(folder: Path) -> str:
+    """The Makefile's cell size of the art in `folder`."""
+    m = re.search(rf"(?m)^DIRS(\d+) \+= {re.escape(str(folder))}$",
+                  (REPO / "Makefile").read_text())
+    return m.group(1)
+
+
 def any_year(dats: list[Path], makeobj: Path) -> None:
     """Rebuild each DAT's directory pak with its timeline lines dropped."""
     for folder in sorted({d.resolve().parent for d in dats}):
@@ -305,10 +329,10 @@ def any_year(dats: list[Path], makeobj: Path) -> None:
                     f = copy / d.name
                     f.write_text(re.sub(r"(?im)^\s*(intro|retire)_\w+\s*=.*\n",
                                         "", f.read_text(errors="replace")))
-            pak = PAKDIR / (".".join(folder.relative_to(REPO).parts)
-                            + ".all.pak")
-            subprocess.run([str(makeobj), "quiet", "PAK128", str(pak),
-                            "./"], cwd=copy, check=True,
+            path = folder.relative_to(REPO)
+            pak = PAKDIR / (".".join(path.parts) + ".all.pak")
+            subprocess.run([str(makeobj), "quiet", f"PAK{cell_size(path)}",
+                            str(pak), "./"], cwd=copy, check=True,
                            stdout=subprocess.DEVNULL)
 
 
@@ -340,9 +364,10 @@ OBJ_BLOCK = re.compile(r"(?im)^\s*obj\s*=")
 
 
 def find_object(name: str):
-    """The .dat defining the building, factory, bridge or sign `name`:
+    """The .dat defining the building, factory, bridge, sign or way object
+    `name`:
     `(path, kind, (x, y, layouts))`, kind `building`, `extension`,
-    `factory`, `bridge` or `roadsign`."""
+    `factory`, `bridge`, `roadsign` or `way`."""
     for dat in sorted(REPO.rglob("*.dat")):
         if dat.is_relative_to(PAKDIR) or "src" in dat.parts:
             continue
@@ -352,7 +377,7 @@ def find_object(name: str):
                              block):
                 continue
             obj = re.match(r"\s*(\w+)", block).group(1).lower()
-            if obj not in ("building", "factory", "bridge", "roadsign"):
+            if obj not in ("building", "factory", "bridge", "roadsign", "way"):
                 continue
             if obj == "building" and re.search(
                     r"(?im)^\s*type\s*=\s*extension\s*$", block):
@@ -410,8 +435,8 @@ def write_scenario(groups, flat: Path, size: int) -> list[tuple[int, int]]:
             way_expr = (f'"{way}"' if kind == "bridge"
                         else WAYS.get(way, f'way_desc_x("{way}")'))
             calls.append(f"\tclear(pl, {c}, {max(5, width // 2)})")
-            desc_cls = {"bridge": "bridge_desc_x", "sign": "sign_desc_x"}.get(
-                kind, "building_desc_x")
+            desc_cls = {"bridge": "bridge_desc_x", "sign": "sign_desc_x",
+                        "wire": "wayobj_desc_x"}.get(kind, "building_desc_x")
             if name == "-":
                 desc_expr = "null"
             elif kind == "crossing":
