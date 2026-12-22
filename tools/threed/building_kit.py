@@ -401,11 +401,11 @@ def cut_at_centre(model: Model, camera) -> dict[str, np.ndarray]:
 
 def edit_dat(dat: Path, edit) -> None:
     """Rewrite `dat` through `edit`, a function of its list of lines,
-    keeping the file's line ends."""
+    keeping the file's line ends and its bytes that are not UTF-8."""
     raw = dat.read_bytes()
     nl = "\r\n" if b"\r\n" in raw else "\n"
-    lines = edit(raw.decode(errors="replace").splitlines())
-    dat.write_bytes((nl.join(lines) + nl).encode())
+    lines = edit(raw.decode(errors="surrogateescape").splitlines())
+    dat.write_bytes((nl.join(lines) + nl).encode(errors="surrogateescape"))
 
 
 DIMS = re.compile(r"(?i)^(dims\s*=\s*\d+\s*,\s*\d+)(\s*,\s*\d+)?")
@@ -434,8 +434,8 @@ def set_layouts(dat: Path, layouts: int | dict[str, int]) -> None:
 # What a bake writes into an object: its images under any key, commented
 # out ones too, and what only qualifies them.
 IMAGE_LINE = re.compile(
-    r"^\s*#?\s*(\w*(Image|Diagonal)\w*|(back|front)(start|ramp|pillar)2?|"
-    r"crossing|nomast|cell|free_corners)\[|^\s*animation_time\s*=", re.I)
+    r"^\s*#?\s*((?!freightimagetype)\w*(Image|Diagonal)\w*|"
+    r"(back|front)(start|ramp|pillar)2?|crossing|nomast|cell|free_corners)\[|^\s*animation_time\s*=", re.I)
 
 # Where an object starts, one commented out as well.
 OBJ_LINE = re.compile(r"^\s*#?\s*obj\s*=", re.I)
