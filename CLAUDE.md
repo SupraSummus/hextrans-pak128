@@ -139,6 +139,7 @@ where the tree breaks one, that is debt.
 | crossing | `infrastructure/road_rail_crossings/hex_crossings/`, `infrastructure/road_water_crossings/hex_drawbridges/` | `crossing.py` |
 | stop, depot | `infrastructure/road_stops/hex_stops/` | `building_kit.py` |
 | city building | `cityhouses/hex_houses/` | `city.py`, `blocks.py` |
+| one-tile attraction | `special_buildings/hex_landmarks/` | `building_kit.py`, `props.py`, `sights.py` |
 | town hall | `special_buildings/townhalls/hex_townhalls/` | `building_kit.py` |
 | factory | `factories/hex_mines/`, `factories/hex_oil/` (3x3) | `sites.py`, `factory_kit.py` |
 | attraction, large station | `special_buildings/hex_city_sights/`, `infrastructure/station_buildings/hex_large_stations/` | `sites.py`, `props.py`, `sights.py`, `textures.py` |
@@ -164,6 +165,16 @@ The bake of a way or a building also writes the image block of its `.dat`.
 - The models are built from `specs/*.json` and `trees.json`,
   which `measure.py` read off the pak128 sheets;
   the sheets are in the history only.
+
+### Buildings and their ground
+
+The engine draws the climate's ground under every building,
+so paint only what the building brings along, and decide how far it goes:
+
+- a plot of its own, a churchyard or a fenced square, is a rectangle
+  with the engine's ground outside it;
+- a building on a town square is paved to the edges of the hex;
+- one that stands in the open, such as a tower, paints nothing.
 
 ### Multi-tile buildings
 

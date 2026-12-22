@@ -9,4 +9,6 @@ intro_year=1545
 #retire_year=2100
 Dims=1,1,1
 BackImage[0][0][0][0][0][0]=church_06_hex.0.0
+BackImage[0][0][0][1][0][0]=church_06_hex.1.0
 BackImage[0][0][0][0][0][1]=church_06_hex_winter.0.0
+BackImage[0][0][0][1][0][1]=church_06_hex_winter.1.0

@@ -121,11 +121,23 @@ and rebake the road stops, rail stops and parking.
 `cityhouses/hex_blocks`, `hex_houses` and `hex_work` bake every pak128
 city building from `tools/threed/city.py`, mapped from its `.dat`
 by level, climates, year and a hash of its name.
-A handful of them were drawn as a park, a pool, a statue, a field
+Some of them were drawn as a park, a pool, a statue, a field, a car park
 or a construction site; they now bake as a house, shop or workshop
-of their level.
+of their level, `res_02_39` (four statues) as a tower block.
 Next move: a table of those names in the family scenes
 and a `Park` model in `city.py` (lawn, paths, trees, a fountain or a statue).
+
+**Statues are blocks.**
+The figures of the monuments in `special_buildings/hex_landmarks`
+(`figure`) read as a post, not as a person.
+Next move: stitch the originals (`tools/threed/square_stitch.py`)
+and give `figure` legs, shoulders and arms in their poses.
+
+**Landmarks paint a lawn over the climate's ground.**
+`plaza` and `lawn` in `special_buildings/hex_landmarks`
+cover the whole hex, green in a desert too.
+Next move: use `paved` in their place, on a plot or on the whole hex
+(`CLAUDE.md`, "Buildings and their ground"), as each model is reviewed.
 
 **The grain of a building's paint shifts with its height limit.**
 `render` hands a shader rows counted from the top of the image,
