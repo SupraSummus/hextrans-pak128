@@ -1,122 +1,69 @@
 # CLAUDE.md
 
-Notes for AI agents (and humans) working on this fork of pak128.
+This fork exists to port Simutrans to a **hex grid** (`SupraSummus/hextrans`).
+The pak128 sprites are drawn for the square-tile dimetric projection
+and can't be reused on hexes,
+so assets are remade as **3D models** in code
+and rendered through the hex camera.
+The goal is a structurally correct model that reads well from hex angles
+and stays recognisably pak128.
 
-## Bigger picture
+Where pak128 has hand-drawn art of an asset, that art is the reference.
+Ground tiles have none, but their silhouettes must match `LightTexture`.
 
-This fork exists because we want to port Simutrans to a **hex grid**
-(`SupraSummus/hextrans`). A hex-grid map needs sprites rendered from
-hex-appropriate camera angles — the existing pak128 sprites are drawn for the
-square-tile dimetric projection and can't simply be reused.
+## Engine facts
 
-The plan is to obtain hex-grid sprites by introducing an intermediate
-representation we don't currently have: **3D models** of pakset assets. Once
-an asset is a 3D scene, we can render it from any camera angle — including
-hex viewpoints — to produce the new tileset.
+Orientation, camera, slope encoding, sun direction and sheet layout
+are facts of the engine and the pakset: look them up rather than fit them.
 
-We don't have time or skill to model the entire pakset by hand. The hope is
-that an iterative, automated pipeline can carry most of the load.
+The engine repo is `SupraSummus/hextrans`,
+expected beside this checkout (`../hextrans`);
+its `simutrans` branch is the square-grid upstream.
 
-### Two kinds of asset, two pipelines
+- tile to screen: `display/viewport.cc`
+- compass directions: `dataobj/koord_hex.cc`
+- slopes and ribis: `dataobj/ribi.h`
+- hex camera and lighting: `display/hex_proj.h`,
+  mirrored by `tools/threed/hex_synth.py`
+- `.dat` keys: the matching `descriptor/writer/*_writer.cc`
+- pak128 art conventions: `devdocs/128painting.txt`
 
-The work splits cleanly:
+Facts that are easy to get wrong:
 
-1. **Parametric / synthesisable assets** — ground tiles per slope+climate,
-   tile-cursor and grid-line markers, climate alpha masks, cliff faces.
-   These have no bespoke art in the source pakset's sense; they are
-   functions of a few engine parameters (`slope_t::type`, climate index,
-   neighbour height diff).  All such families now ship as pakset
-   descriptors baked from per-asset `render.py` + `build_pakset.py`
-   under `landscape/grounds/`; the engine reads them directly.  The
-   on-disk pipeline is: parametric scene → render → bake atlas + .dat
-   → commit; verification against pak128 conventions is qualitative
-   (legacy palette match, silhouette consistency with `LightTexture`).
-
-2. **Bespoke 3D assets** — vehicles, bridges, buildings, trees, factories.
-   Each has hand-authored art in pak128. Here we genuinely have to model
-   in 3D, supervised against pak128's existing sprite sheets, and
-   re-render through the hex camera. The render-and-diff loop below is
-   for this case.
-
-The two pipelines share a renderer (camera, lighting, projection,
-depth-clip slicing) but have different reference data and different
-deliverables. The first parametric deliverable —
-`landscape/grounds/texture_lightmap/texture_lightmap.{png,dat}` baked from
-`landscape/grounds/texture_lightmap/` — is pipeline (1).
-
-## Engine facts (look up, don't fit)
-
-Orientation, camera, sheet layout, slope encoding, sun direction —
-these are engine and pakset facts, not free parameters. Look them
-up before tweaking. Fitting them by trial against a single reference
-gives a result that's right by accident and breaks when you swap to
-the next sheet entry.
-
-Recurring lookup categories: tile-to-screen mapping
-(`display/viewport.cc`), compass directions (`dataobj/koord_hex.cc`),
-slope encoding (`dataobj/ribi.h`), hex camera + lighting
-(`tools/threed/hex_synth.py::HexGeom`, mirroring `display/hex_proj.h`),
-per-asset-class .dat keys (the matching
-`descriptor/writer/*_writer.cc`), and pak128 art conventions
-(`devdocs/128painting.txt`). Engine repo is `SupraSummus/hextrans`;
-its `simutrans` branch is the square-grid upstream
-(the engine's `AGENTS.md`, "Diff against the upstream `simutrans` branch").
-
-The engine repo is checked out locally at `/home/user/hextrans` and
-the pakset at `/home/user/hextrans-pak128`.
-
-When something doesn't match the reference, before tweaking a
-parameter, ask "is this an engine fact I haven't looked up yet?".
-Common reflexes:
-
-- **Sheet offset semantics.** A `.dat` entry like `…,0,32` is a
-  draw-time offset the engine applies when compositing the cell
-  over a tile, **not** a shift baked into the cell. The cropped
-  cell is in raw cell coordinates; if your render's z=0 is at the
-  wrong screen-y, calibrate empirically against a reference y_max
-  rather than guessing from the offset. The offset is per-asset:
-  each .dat declares its own and each scene calibrates its own
-  `screen_center_y`. Don't copy a sibling asset's anchor constant
-  just because it was the most recent example — `rail_060_bridge`
-  empirically needed a non-default value; `rail_060_tracks`
-  doesn't, and re-using the bridge constant ships the renderer
-  off by ~30 px.
-- **Structural anchors that are NOT free.** World z=0 is ground;
-  a tile spans x,y in [-0.5, +0.5] (in unit-tile world coords);
-  trestle / pillar bases sit at z=0 by convention. Use these as
-  fixed points to back-solve other parameters.
 - **Hex way axes pair opposite edges, not corners.**
-  `display/hex_proj.h::hex_way_axis_t` defines `NS = N edge ↔ S
-  edge`, `NE_SW = NE edge ↔ SW edge`, `NW_SE = NW edge ↔ SE
-  edge`.  A way running through a tile enters at one edge midpoint
-  and exits at the opposite edge midpoint, so a bridge segment's
-  length must lie along the edge-midpoint line — `(0, 1)` for NS,
-  `(√3/2, 1/2)` for NE-SW, `(√3/2, -1/2)` for NW-SE.  The
-  corner-to-corner diagonals (`(0.5, √3/2)` and `(0.5, -√3/2)`)
-  are 30° off and *wrong*; baking a bridge along them produces a
-  silhouette that doesn't meet the tile boundary at the engine's
-  expected entry/exit edges.  `HEX_DEPTH_CLIP_NORMAL` in
-  `tools/threed/hex_synth.py` is perpendicular to the edge-midpoint
-  axis, so a NS-frame bridge rotated by `0` / `-60°` / `-120°`
-  around z lands its perpendicular sides exactly on the front /
-  back depth-clip plane — no axis-line straddle, no spurious
-  per-quad layer flips along the bridge length.
+  A way enters at one edge midpoint and leaves at the opposite one,
+  along `(0, 1)` for NS, `(√3/2, 1/2)` for NE-SW
+  and `(√3/2, -1/2)` for NW-SE.
+- **A `.dat` offset such as `…,0,32` is applied when drawing**,
+  not baked into the cell.
+  It differs per asset, and `SquareCamera.screen_center_y` compensates for it.
+- **The world unit is the tile's edge.**
+  A square tile spans `[-0.5, +0.5]`,
+  a hex has circumradius 1 and is √3 between opposite edges.
+- **World z=0 is the plane the engine draws the image on**,
+  usually the ground.
+  For a bridge span it is the deck top, on every tier,
+  so an upgraded bridge doesn't tilt;
+  `bridge.TILES` says where the ground lies under it.
 
-## Modelling as programming
+## Modelling
 
-A scene is code that emits geometry — apply the usual code
-hygiene.  DRY: a constant or helper used by two assets belongs in
-a shared module (track cross-section in
-`rail_tracks/rail_params.py`, atlas plumbing in
-`tools/threed/bespoke.py`), not duplicated.  Separation of concerns:
-per-asset `scene.py` owns geometry + the `(label, render_fn)`
-entry list; `tools/threed/` owns rendering, atlas composition,
-projection; `build.py` owns crop+render+diff orchestration.  One
-source of truth across projections: the same 3D parts emit both
-square and hex via `Scene.render(projection=…)` — never fork a
-scene file per projection.  Refactor when the second consumer
-arrives, not before; premature abstraction misfires the first
-time a structural fact contradicts it.
+One scene serves the square and the hex projection and every sheet entry:
+camera, depth clip and lighting are arguments of the renderer
+(`tools/threed/render.py`), not part of the scene.
+
+An asset's source never reads its reference PNG.
+Pakset textures, such as the climate ground, may be used as materials.
+
+Compare each layer of an object as pak128 drew it, whole and on its own:
+a composite of layers hides errors in them,
+and a single tile of a building shows only a piece.
+`tools/threed/crop_ref.py` crops a cell,
+`tools/threed/square_stitch.py` stitches a building
+(`--rev` for a `.dat` a bake has rewritten).
+The diff score (`tools/threed/diff.py`) catches regressions and shifts;
+it is not the goal, and a better structure may lower it.
+Of the way axes, only N-S and NW-SE have a square counterpart to diff.
 
 The measure of a design is C. A. R. Hoare's
 ("The Emperor's Old Clothes", Turing Award lecture, 1980):
@@ -131,482 +78,96 @@ Aim for the first:
 one rule that treats like things alike,
 rather than a rule and its special cases.
 
-The diff-against-pak128 step is the unit test: a structural
-regression shows up as a bbox shift or a score drop on the
-affected slice.
-
 ## Open debt registry
 
-`TODO.md` at the repo root is the running registry of open debt
-for this work — a paragraph per item, not a list, deleted when
-resolved (no strikethrough, no "done" notes; git history is the
-changelog).
-Something wrong you notice and leave for later goes there as a paragraph,
-not into an in-code `# TODO`, invisible outside that file.
-Glance at it before starting new work.
-
-Every entry must name a concrete next move — what the fix would
-actually look like. "Verify in-game once the engine boots a real
-map", "sanity-check on first interactive run", "cross-check on a
-different asset family someday" aren't next moves, they're hopes.
-A trigger is useful when one exists (e.g. "verify when the
-third-axis bake from <other entry> lands"), but a soft trigger
-like "when next refactoring this cluster" or "alongside a future
-elegance pass" is fine — the bar is that the work is actionable,
-not that something automatically fires. "Implemented but needs
-verifying" without a way to verify belongs in the commit message
-of the change that landed it, not here.
-
-## Starting an asset
-
-Every asset (parametric or bespoke) follows roughly the same arc.
-Working order:
-
-0. **Glance at `TODO.md`** for any open debt that touches this
-   asset or its tooling.
-1. **Read the .dat and crop a contact sheet.** Enumerate every
-   sheet entry the asset contributes — for bridges, that's
-   BackImage / FrontImage / BackRamp / FrontRamp / BackStart /
-   FrontStart / BackStart2 / FrontStart2 × directions, plus
-   pillars. Note seasons and the per-entry sheet offset. Then run
-   `tools/threed/crop_ref.py` over every referenced cell **before
-   opening `scene.py`** — the .dat alone doesn't tell you which
-   cells are stubs vs. full-tile vs. slope variants, nor what art
-   conventions apply (ballast dither, taper bands, mitred caps).
-2. **Look up engine facts and existing helpers.** Grep the
-   engine repo for whatever you need (compass, image enum, .dat
-   key meaning, sheet offset semantics — see "Engine facts"
-   above for the recurring lookup categories). Then skim
-   `tools/threed/hex_synth.py` and `tools/threed/render.py` for engine-
-   mirror helpers (`HexGeom`, `hash_noise01`, `silhouette_mask`,
-   `iter_valid_slopes`, projection support); reuse beats
-   reinvention and keeps square / hex output coherent. Do all
-   this before opening the scene file.
-3. **Map sheet entries to model layers.** Each entry is a 2D view of
-   the asset under a specific (camera, depth-clip). Decide which 3D
-   sub-parts go in which layer. Skip the composite-only first pass
-   from earlier drafts of this doc — it hides per-slice errors.
-   One scene, multiple projections — never two parallel scene
-   files for square vs. hex.
-4. **Stand up the build.** `build.py` crops every reference, runs the
-   scene, and diffs each candidate against its reference.
-   Per-slice scores in the output.
-5. **Iterate via structural recognition, not gradient descent.** Look
-   at each per-slice debug image, spot what 3D structure the
-   reference shows that the candidate lacks, change it, rerun.
-
-A few concrete habits:
-
-- **First render verifies placement, not shape.** Run a
-  solid-colour pass at the right bbox before adding any pattern
-  (dither, taper, texture). A placement bug in a textured render
-  reads as a shape bug — burning iterations on shape while
-  placement is off is the classic trap.
-- **Bbox-check every iteration.** Print x/y range and pixel count
-  for each reference and candidate. The eye misses silent shifts;
-  bboxes catch them in two seconds.
-- **Verify geometry formulas at corner points.** For any
-  half-plane, clip, or projection inequality, evaluate it at the
-  6 hex corners (or 4 square corners) and any other known
-  interior / exterior point before relying on it. Two minutes
-  saves an iteration on a silently-wrong formula.
-- **Check existing pak128 conventions before inventing geometry.**
-  The dat's "curve" cells may be short straight-with-mitred-caps
-  rather than arcs; the contact sheet from step 1 answers this
-  in a minute. When generalising a geometry helper, write down
-  the case where it breaks (e.g. "this construct only works while
-  the cap fits inside the available corner clearance") before
-  shipping the renders — keeps later you from learning by bbox.
-- **Per-asset constants stay per-asset.** Sheet offset, anchor Y,
-  gauge, tie cadence — declared in the asset's own
-  `scene.py` / .dat. Don't copy them from a sibling. Conversely,
-  *track-family* parameters that should stay consistent across
-  rail_060 / rail_080 / road / tram (gauge, tie spacing, ballast
-  bands) belong in a shared module, not duplicated per scene.
-- **Back-solve from reference geometry.** Measure a reference
-  feature in pixels, divide by the projection's px-per-world-unit
-  at the relevant axis, get the world-space extent. Do this
-  before tweaking the constant.
-
-## The approach: render-and-diff
-
-For each asset:
-
-1. A **3D scene description** (text, AI-editable).
-2. A **build command** that renders one PNG per sheet entry.
-3. A **diff** of each rendered PNG against its reference.
-
-References:
-
-- **Parametric pipeline.** Reference = the bakers' own output;
-  validation is qualitative (legacy palette match, silhouette
-  consistency with `LightTexture`).  Camera + lighting come from
-  `tools/threed/hex_synth.py::HexGeom`.  Deliverable: baked PNGs that
-  the engine reads directly.
-- **Bespoke pipeline.** Reference = pak128's existing sheet entries.
-  All slices used as supervision simultaneously (one diff per
-  entry, not against a composite). Same scene re-renders through
-  the hex camera + hex slicing spec for the hex deliverable.
-
-### The diff is a sanity check, not the steering signal
-
-The goal isn't to "minimize the diff"; the goal is a structurally
-correct 3D model that happens to render close to pak128 from one
-camera. The score lags. What actually moves the score:
-
-- **Structural recognition.** Look at the reference and the
-  candidate side by side. Ask "what 3D structure produces *that*
-  2D image?" — not "what tweak shrinks the diff?". When the front
-  layer is missing a kick-rail, that's a structural observation
-  about the reference, not a derivative of the diff score.
-- **Engine-fact lookup** (orientation, sheet offset, .dat keys).
-  Trial-and-error against the diff produces a result that's right
-  by accident. See "Engine facts" above.
-
-The diff loop's actual jobs are: regression check (an edit didn't
-quietly make things worse), progress quantifier (we're heading
-the right direction across iterations), and surfacing
-discrepancies the eye misses (silent shifts, sub-pixel mismatches).
-Treat low diff as necessary but not sufficient.
-
-When you add a new pak128 art convention (dither, ballast taper,
-gritty edge), expect IoU to drop — the convention matches
-pak128's looser visual contract at the cost of pixel-exactness
-against any one cell. Document the reason in the commit; don't
-tweak parameters back to fight the score.
-
-### Structural correctness as anchors
-
-Some structural facts are fixed and you should back-solve other
-parameters from them:
-
-- **World z=0 is ground.** Trestle / pillar bases sit at z=0.
-  A bridge image's z=0 is the plane the engine draws it on;
-  where the ground stands under each bridge tile is `bridge.TILES`.
-- **Tile spans `[-0.5, +0.5]` in x,y** (unit-tile coords). Bridges
-  meet the ground at world `y = ±0.5` (NS) or `x = ±0.5` (EW).
-- **Heights shared across variants.** All `rail_*_bridge` decks
-  share a deck-top z so a slow bridge upgraded to a fast one
-  doesn't tilt; same for road bridges, tunnels, etc.
-- **Repeating elements at the same pitch** across variants.
-
-Structural correctness is required for the asset to read correctly
-from hex angles, not just pak128's. A model that pixel-matches but
-is structurally wrong is a failure.
-
-### Who does the modeling
-
-An AI agent acting as a directed artist — examine the reference,
-build a scene, render it, look at the side-by-side, edit, iterate.
-Not numerical optimisation; no scipy, no gradient descent over
-vertex positions.
-
-### Modeling unit and slicing
-
-Three orthogonal axes that are easy to tangle:
-
-1. **Modeling unit = structural 3D parts** (deck, pillar, ramp,
-   span, …). Not the whole asset as one fused mesh, not one scene
-   per sheet entry. Parts compose for the whole asset and recompose
-   for hex output. Slicing into the modeling unit would bake
-   pak128's depth planes into geometry; hex has different ones, so
-   we'd lose re-sliceability.
-2. **Supervision = all sheet entries simultaneously.** Each entry
-   is an independent 2D view of the same 3D parts under a specific
-   `(camera, depth_clip)`. Strictly stronger than diffing the
-   composite (which is just the union and gives less signal per
-   pixel and hides per-slice errors).
-3. **Output slicing = renderer parameter.** `render(scene, camera,
-   depth_clip) → PNG`. Emit pak128 sheets via `render.SquareCamera`
-   and pak128's depth planes,
-   hex sheets via `render.HexCamera`
-   and the hex planes (`HEX_DEPTH_CLIP_NORMAL`, or a tile's prism
-   for a multi-tile building, `tools/threed/building.py`).
-
-### Renderer choice
-
-The renderer must expose camera, depth-clip plane, lighting and projection
-as parameters the agent can edit:
-a scene file that hardcodes any of them can't emit both pak128 and
-hex slicings from one source.
-`tools/threed/render.py`, a numpy z-buffer rasterizer, is the one in use.
-
-### Don't bake the answer
-
-Asset source must not contain or read the reference PNG. Pakset
-materials (e.g. flat-grass climate texture) may be reused as
-material *inputs* into a real renderer, never as the rendered
-output.
-
-### Diff scope: one tile region at a time
-
-The unit of diffing is **one single sprite** — the atomic image the
-game looks up.
-
-- **Bespoke pipeline.** Pak128 packs many tiles per PNG, layout declared
-  in an accompanying `.dat` file (e.g. entries like
-  `Image[1][0]=foo.1.0` meaning "row 1, col 0 of foo.png" in
-  tile-sized cells). `crop_ref.py` parses these and crops one tile.
-  Diff against each pak128 sheet entry independently; do not score
-  against the whole sheet.
-  Square verification only applies to hex entries
-  with a square counterpart:
-  the N-S axis, and NW-SE, where the square E-W went.
-  For hex-only entries — 120°
-  curves, third-axis straights — the .dat may repoint to a
-  less-faithful square sprite or to `IMG_EMPTY`; skip the square
-  diff there and rely on visual inspection + bbox.
-- **Parametric pipeline.** No external reference: each baker is the
-  canonical source for its `(slope, …)` cells.  Validation is
-  qualitative (eyeball the atlas, check `LightTexture` silhouette
-  alignment via the engine's startup tripwire).  No `.dat` cropping
-  needed.
-
-### Texture vs. shape-only
-
-For new assets without textured supervision yet, compare alpha mask
-plus luminance over the alpha intersection (shape + shading, no
-texture). Once the pakset's tile textures are wired in as material
-inputs, switch to full RGB. `tools/threed/diff.py` does shape +
-luminance today.
+`TODO.md` holds the open debt, a paragraph per item with a concrete next move.
+Something wrong you notice and leave for later goes there;
+a resolved item is deleted.
+The rules here are stated without their exceptions:
+where the tree breaks one, that is debt.
 
 ## Repo layout
 
-Models live next to the pakset asset they generate or supervise, not
-in a separate `models/` tree. Shared rendering/diff tooling lives at
-`tools/threed/`. The two pipelines look like:
-
-```
-tools/threed/                                # shared rendering, diff, cropping
-                                         # (z-buffer rasterizer, hex camera,
-                                         # bake_pakset helper)
-
-landscape/grounds/<name>/                # parametric pipeline.
-  <name>.png, <name>.dat                 # baked deliverable (committed)
-  render.py                              # per-cell renderer
-  build_pakset.py                        # bakes the atlas + .dat
-  src/                                   # (optional) legacy art retained as
-                                         # texture-supervision input; not in
-                                         # DIRS128, not packaged
-
-infrastructure/<class>/<name>/           # bespoke pipeline. upstream
-  scene.py                               # <name>.{png,dat} stays alongside
-  build.py                               # the model dir until the model
-  refs/, out_*.png, diff_debug_*.png     # ships.
-```
-
-Conventions, in order:
-
-- **Co-location.** A model directory shares a name (without extension)
-  with the deliverable it produces. For parametric ground bakers the
-  baked `.png`/`.dat` lives **inside** the model dir
-  (`texture_lightmap/texture_lightmap.{png,dat}`,
-  `borders/borders.{png,dat}`, `marker/marker.{png,dat}`,
-  `water_ani/water_ani.{png,dat}`); each dir is listed in
-  Makefile `DIRS128` so makeobj scans it.  For bespoke supervised
-  assets the upstream pakset art still lives next to the model dir
-  (`rail_060_bridge.{png,dat}` next to `rail_060_bridge/`) — until
-  the model is shippable, the upstream art is the packaged
-  deliverable, not the model output.
-- **Hex-baked deliverables keep the legacy filename.** When a
-  parametric synth family (borders, marker, texture_lightmap,
-  water_ani, alpha, back_wall, …) has an existing pak128
-  deliverable that the hex bake replaces outright, the baked output
-  reuses the legacy name unchanged.  Even where the packing
-  differs — `texture_lightmap` is one cell per slope here vs. one
-  cell per `(climate × slope)` pair upstream — the filename stays
-  the same; the `.dat` documents the new layout.  Apply this to
-  every remaining synth family.
-- **Generated outputs are committed.** PNGs and .dats produced by a
-  baker are checked into git inside the model dir so reviewers see
-  the current state without rebuilding.
-  The committed art is flat, one shade per quad, quick to bake;
-  the release build bakes it again lit per pixel
-  (`PAK_RENDER=fine`, see `render.LIGHTING`),
-  and that is the art the pak ships.
-  Re-running the bakers must give the same bytes on any machine;
-  CI's `rebake-constant` job checks it,
-  so a PR rebakes the scenes it changes.
-  For the same bytes a baker takes dot products and lengths
-  from `render.dot` and `render.unit`, not `np.dot` or `np.linalg.norm`:
-  numpy hands those to BLAS, whose last bit depends on the CPU.
-- **Unchanged models are not rendered again.**
-  `render.render` keeps its images in `.render_cache/`
-  under a hash of what they are drawn from:
-  data by its value, code by the source of its module and what that imports
-  (`tools/threed/render_cache.py`).
+- A model lives in a directory of its own next to the asset it generates,
+  its bake in `scene.py`, or `build_pakset.py` for the ground tiles.
+  `python3 -m tools.bake_all` runs them all.
+- Rendering, projection, kits of parts and diffing are in `tools/threed/`.
+- The Makefile's `DIRS128` lists every directory with a `.dat` to pack.
+- A bake that replaces a pak128 deliverable keeps its `.dat`.
+- Legacy art stays while something is compared against it or drawn from it,
+  and is then deleted.
+- **Generated outputs are committed**, flat, one shade per quad;
+  the release build bakes them again lit per pixel
+  (`PAK_RENDER=fine`, see `render.LIGHTING`).
+  A PR rebakes the scenes it changes,
+  and CI's `rebake-constant` job checks for the same bytes.
+  So a baker uses `render.dot` and `render.unit`,
+  not `np.dot` or `np.linalg.norm`, whose last bit depends on the CPU.
+- **Unchanged models are not rendered again** (`tools/threed/render_cache.py`).
   A shader must not read a file or a changing global, but capture the value.
   Shared ones live in `tools/threed/shaders.py`,
   so that an edit to a kit does not render every model again.
-- **Source art for complex bespoke assets is kept** (e.g. the bridge
-  PNG/dat) even after a model exists, both because models start out
-  incomplete and because we want to keep them in sync with upstream
-  pakset changes.
-- **Source art is not packaged once a model produces sensible-quality
-  output.** When that point is reached for a given asset, move the
-  source art to a sibling `src/` (or similarly-named) subdir that
-  makeobj does not scan; the model-baked PNG/dat in the parent dir is
-  what gets packaged.
-- **Old art that is fully superseded is deleted.** No `_old` suffixes,
-  no commented-out blocks.  Git history is the changelog.  The
-  square `texture_lightmap.{png,dat}` is gone for this reason — the
-  hex bake under the same filename replaces it outright (and the
-  packing differs, so the cells aren't comparable in-place).
-- **No subdir-aware pakset compile.** Makeobj only scans the listed
-  parent directory; model dirs (containing `.py`, `refs/`,
-  `out_*.png`) are silently ignored. Adding a new model dir requires
-  no Makefile change.
-- **One file per baker.**  Default shape is a single file with the
-  `render_cell()` function plus an `if __name__ == "__main__":
-  hex_synth.bake_pakset(...)` block; same for bespoke single-layer
-  assets (`rail_060_tracks/scene.py` is the worked example, with
-  `bake_pakset()` next to the 3D parts and `HEX_ENTRIES`).
-  The parametric ground bakers keep a `render.py` / `build_pakset.py` split,
-  the build file a thin wrapper around `hex_synth.bake_pakset`;
-  folding them is churn with no content, leave them.
-  Verification harnesses (`rail_060_bridge/build.py`,
-  `rail_060_tracks/build.py`) stay separate from the bake — that role
-  is genuinely different (crop refs, run renders, diff against pak128).
 
-## Worked examples
+## Where to start
 
-For the parametric pipeline, `landscape/grounds/texture_lightmap/`
-is the canonical reference: per-slope `render_cell()` plus a
-`build_pakset.py` that calls `hex_synth.bake_pakset`. The other
-ground bakers in `landscape/grounds/` are variations on the same shape and
-each is worth a glance for the part you're working on (atlas
-axis, alpha key, .dat header).
+| Asset | Look at | Shared code |
+| --- | --- | --- |
+| ground tile | `landscape/grounds/texture_lightmap/` | `hex_synth.py` |
+| track | `infrastructure/rail_tracks/rail_params.py` | `way_topology.py`, `way_bake.py` |
+| road, canal, river | `infrastructure/roads/road_params.py`, `devdocs/hex-road-style.md` | `way_surface.py`, `way_bake.py`, `way_preview.py` |
+| bridge | `infrastructure/rail_bridges/rail_060_bridge/` | `bridge.py` |
+| stop, depot | `infrastructure/road_stops/hex_stops/` | `building_kit.py` |
+| city building | `cityhouses/hex_houses/` | `city.py`, `blocks.py` |
+| town hall | `special_buildings/townhalls/hex_townhalls/` | `building_kit.py` |
+| factory | `factories/hex_mines/`, `factories/hex_oil/` (3x3) | `factory_kit.py` |
 
-For the bespoke pipeline, `infrastructure/rail_tracks/rail_060_tracks/`
-is the worked example for shipping hex output today (single-layer,
-one `scene.py` emitting both square + hex via `bake_pakset()`).
-`infrastructure/rail_bridges/rail_060_bridge/` is the worked example
-for multi-view supervision against pak128 sheet entries (multi-layer:
-Back/Front per hex axis and edge).  Its structure is a `BridgeParams`
-instance (`rail_bridges/rail_bridge_params.py`) built by the bridge
-family generator `tools/threed/bridge.py`; the bake writes
-`rail_060_bridge_hex.png`, keyed by `rail_060_bridge.dat`.
-
-Roads are not built from slabs:
-`RoadSurface` in `infrastructure/roads/road_params.py`
-shades each cell per pixel from `tools/threed/way_surface.py`,
-through a per-quad `shader` in `render.py`.
-`tools/threed/way_preview.py` lays tiers out as a small network
-next to their pak128 cells;
-`devdocs/hex-road-style.md` says what tells the tiers apart.
-The canals and rivers (`water_all/hex_canals/`, `landscape/rivers/hex_rivers/`)
-paint over the same field,
-and their bake also writes the `.dat` image block,
-through `way_bake.dat_image_lines` and `replace_dat_images`;
-a new way family does the same.
-`infrastructure/road_stops/hex_stops/scene.py` is the worked example
-for a family of 3D buildings from one parameterised scene,
-including rewriting the image block of each `.dat`.
-The docstring of each one-tile building scene
-(`hex_terminals`, `hex_through_depots`, `hex_platforms`, `hex_small`, …)
-gives the layouts the engine expects of it.
-A building that stands across the tile centre is cut on that plane
-(`building_kit.cut_at_centre`),
-as the hangars and the through depots are.
+The docstring of a one-tile building says which layouts the engine expects.
+The bake of a way or a building also writes the image block of its `.dat`.
 
 ### Multi-tile buildings
 
-`special_buildings/townhalls/hex_townhalls/scene.py` and
-`factories/hex_mines/scene.py` are the worked examples.
-`tools/threed/building_kit.py` has the parts they share:
-the rhombus frame, walls, facades, beams, the footprint outline,
-and the bake into atlas and `.dat`.
-`tools/threed/factory_kit.py` adds the factory parts:
-chimneys, tanks and silos, logs and timber, cranes, fences and lorries.
-`tools/threed/blocks.py` builds one-tile buildings from boxes in a period style
-and bakes a catalogue of them, a layout per side.
-`tools/threed/city.py` turns a city building's `.dat` into a model
-(level, climates and a hash of its name pick the parameters)
-and bakes it facing all six sides, with a winter season;
-its walls are windowed per pixel by a shader that sees the height
-(`wants_z`, see `render.Model.add_quad`),
-and its atlases are 256-colour PNGs (`bake_atlas(palette=True)`).
-`tools/threed/solids.py` has the solids underneath.
-What to know before porting the next one:
-
 - **Footprint.**
   `BackImage[layout][y][x][h]` lands on axial tile `pos + (x, y)`,
-  +x SE and +y S, so `Dims=2,2` is the 4-hex rhombus.
-  It is a triangle of three hexes at the back plus one tile in front.
-  Stand the building on the triangle, centred on the vertex the three share,
-  and put the forecourt on the front tile,
-  so it carries over unchanged once the engine has 3-hex footprints.
-  An odd `Dims=n,n` rhombus is the hex disc round its centre tile
-  plus a tip at each end of the long diagonal;
-  stand the building on the disc (`building_kit.centre_frame`)
-  and keep the tips as yards,
-  for the same reason,
-  or leave them out.
-  `factories/hex_oil/scene.py`'s refinery is the 3x3 example:
-  it stands on a rectangle that covers the disc,
-  and `bake_tiles` writes `cell[l][y][x]=0`
-  for each tile outside the hexagon round the tiles the model draws on,
-  which a factory then leaves free for roads and other buildings.
-  The rectangle, the plot of `factory_kit.fenced_plot`,
-  is also the fourth field of the `FACTORIES` entry (`factory_kit.Factory`):
-  the engine lets the ground move at the tile corners outside it.
+  +x SE and +y S, so `Dims=w,h` is a rhombus of hexes.
+  Stand the building on its compact cluster
+  and leave the tiles that stick out as yards or empty,
+  so it carries over once the engine has footprints of other shapes.
+  In `Dims=2,2` the cluster is the back three tiles round their shared vertex
+  (`building_kit.RHOMBUS_FRAME`),
+  in an odd `Dims=n,n` the disc round the centre tile (`centre_frame`).
+  `bake_tiles` leaves the tiles outside the hexagon round the drawn ones
+  out of the footprint, free for roads and other buildings.
 - **Layouts.**
-  A turn of the map by 60° turns every building with it,
-  to a layout facing the next side;
-  with fewer than six layouts the engine shows a folded layout's images
+  Bake all six, one per side:
+  a turn of the map by 60° turns every building with it,
+  and with fewer the engine shows a folded layout's images
   on the turned footprint, its tiles in the wrong places
   (`building_desc_t::adjust_layout`).
-  Every factory bakes all six through `factory_kit.bake_factories`
-  (`LAYOUTS`, `Dims=w,h,6`),
-  so it stays whole in a turned map and in a game saved from one.
-  The engine keeps four `SmokeTile`s, so its smoke in layouts 4 and 5
-  leaves from where it does in 0 and 1.
 - **Fence.**
   A fence along `footprint_outline` follows the hex teeth.
-  A straight fence closes a plot inside the footprint;
-  pass the plot's corners to `ground` as `outline`
-  and the footprint outside it stays empty, showing the engine's own ground
-  (`factory_kit.fenced_plot` does both).
-  The refinery's plot is the largest rectangle along `centre_frame`.
-  A road in the next row of hexes runs with its centre line 1.0 from the fence:
-  closer would mean drawing on the road's tiles.
+  A straight one closes a plot inside the footprint
+  and leaves the engine's own ground outside it (`factory_kit.fenced_plot`);
+  the plot goes in the `Factory` entry too,
+  so that the engine lets the ground move at the tile corners outside it.
 - **Lighting.**
-  The release build shades every hex bake per pixel
-  (`render.Lighting`, whose docstring lists what it adds);
-  a scene's `--preview` under `PAK_RENDER=fine` shows it.
-  `render_tiles` also darkens the engine's ground round a building
-  (`render(ground=True)`),
-  which a scene turns off where that ground is not flat at z = 0, as the docks do.
-  `add_frustum` and `add_spheroid` give round parts smooth normals,
-  and `render.METAL` and `GLASS` mirror the sky.
-- **Slicing.**
-  `tools/threed/building.py` renders the whole model once per tile;
-  its docstring says why the tiles composite without image-space cutting.
+  `render_tiles` darkens the engine's ground round a building.
+  Pass `ground=False` where that ground is not flat at z=0, as the docks do.
 - **Orientation.**
   A wall parallel to a hex edge (0°, ±60°) shows as a horizontal or 45° line,
   the lines of the tile grid.
   A wall along a road direction (90°, ±30°) shows as a vertical or ~18° line.
   A frame aligned with the rhombus's long diagonal gets one of each,
   and shows two faces to the camera, like pak128's square view.
-- **Reference.**
-  `tools/threed/square_stitch.py` stitches the pak128 original from its tiles
-  (`--rev` for a `.dat` a bake has rewritten).
-  Compare against that, not against single cells.
-  `--preview` on each scene draws the hex side on grass.
 - `SupraSummus/hextrans-pak128.britain` tried the other route,
   `pak/remap_2d_building.py`: square pixels re-cut onto the rhombus.
   It is cheap, but the square ground stays a diamond
   and the camera does not match.
 
-Per-asset state — what's done, what's blocked, what's coming next —
-lives in `git log` and `TODO.md`, not here.
-
 ### Checking in game
 
-`tools/ingame_check.py` builds the pakset,
-lays the buildings out on an empty flat map through a throwaway scenario,
-runs the engine on a virtual display
-and saves a screenshot of each group:
+A scene's `--preview` draws it on grass and shows only what the scene assumes.
+The engine's layout choice and draw order show up in a screenshot of the game
+(the script's docstring lists the KINDs):
 
 ```
 python3 -m tools.ingame_check --place terminal road CarDepot \
@@ -614,54 +175,19 @@ python3 -m tools.ingame_check --place terminal road CarDepot \
     --place building - Saegewerk --any-year
 ```
 
-The script's docstring lists the KINDs and what each lays out.
-A scene's `--preview` only shows what the scene assumes;
-this is where the engine's layout choice and draw order show up.
 It builds the pakset from the art in the tree,
 flat unless `PAK_RENDER=fine python3 -m tools.bake_all` ran first.
 
 ## Prose line breaks
 
-Markdown in this repo uses [Semantic Line Breaks](https://sembr.org/):
-break the line after every sentence,
-and usually after a clause that ends in a comma, semicolon, colon or dash.
-Never break inside a hyphenated word
-or in a way that changes the rendered text,
-such as before a `- `, `+ `, `# ` or `> `
-that would then start a list item, heading or quote.
-Keep lines under 80 characters unless a link or code span needs more.
-A change to one sentence then shows up as a change to one line.
+Markdown here uses [Semantic Line Breaks](https://sembr.org/),
+under 80 characters a line.
+Apply them to paragraphs you write or change; don't reformat the rest.
 
-Adopted lazily:
-new or rewritten paragraphs use semantic line breaks,
-the rest stays as it is until someone edits it for a reason.
-No reformatting passes.
-`git diff --word-diff` reads well across both styles.
+## Commits
 
-## Commit message rules
-
-Default to short. The diff already shows *what* changed; the message
-captures only the *why* a reader can't recover from it. A one-line
-subject with no body is the right answer for mechanical fixes and
-obvious refactors.
-
-Subject: short, present-tense, scope-prefixed (`hex-port shore:`,
-`water_ani:`, `ci:`). Keep the prefix consistent across commits in
-the same area. ≤ 72 chars.
-
-Body: usually 1–2 short paragraphs, often none. Cover the
-load-bearing reason, a non-obvious trade-off, a shim's retirement
-trigger — anything that would surprise a reader who knows the
-codebase but not this commit. Leave out verification narrative,
-recaps of the subsystem or the companion commit,
-and durable design context, which belongs in `TODO.md` / `CLAUDE.md`.
-A long body usually means the commit should be split.
-
-## Workflow rules
-
-- Commit small, push often; no PRs unless the user asks.
-- Session checkouts are typically shallow. If you need older
-  history, `git fetch --unshallow` first.
+Subjects are scope-prefixed (`water_ani:`, `ci:`); the body says why.
+Commit small and push often; no PRs unless the user asks.
 
 ## Syncing with upstream pak128
 

@@ -60,6 +60,16 @@ in `factory_desc_t`, `factory_writer` and `factory_reader`
 under a new node version,
 then drop `factory_kit.SMOKE_LAYOUTS`.
 
+**Town halls and headquarters bake one layout.**
+`hex_townhalls`, `hex_palace` and `hex_hq` call `building_kit.bake_tiles`
+with its default of one layout,
+so a map turned by 60° shows them with their tiles in the wrong places
+(`CLAUDE.md`, "Multi-tile buildings").
+Next move: pass `layouts=6` in the three scenes
+and write the count with `building_kit.set_layouts`,
+as `factory_kit.bake_factories` does,
+then make six the default and drop `factory_kit.LAYOUTS`.
+
 **Legacy vehicles out of scale on hex tiles.**
 The hex camera draws a world unit 64 px across (`render.hex_view`),
 against pak128's 90.5,
@@ -69,7 +79,7 @@ and about 1.5 times too tall for the hex tunnel mouths and station roofs.
 Next move: bake a first vehicle through the hex camera,
 a rail engine modelled against its pak128 sheet.
 
-**Rail image blocks by hand.**
+**Rail and tunnel image blocks by hand.**
 The rail tiers keep hand-written image blocks in their `.dat`,
 where every other hex way has its block written by the bake
 (`way_bake.dat_image_lines`, `replace_dat_images`).
@@ -78,6 +88,8 @@ still borrows a square cell from the legacy atlas.
 Next move: the rail bake calls `replace_dat_images`
 with `lone=True`, as the roads' `make_tier` does,
 which needs a no-edge cell from `RailCrossSection`.
+The road and rail tunnels keep hand-written blocks too;
+`tunnel_params`' `bake_pakset` would write them the same way.
 
 **Canal crossings on all three axis pairs.**
 The road and rail crossings over a canal
