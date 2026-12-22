@@ -16,8 +16,8 @@ from pathlib import Path
 
 from infrastructure.rail_tracks.rail_params import (
     BallastBand, RailCrossSection, RailParams)
-from tools.threed.way_bake import (
-    bake_way_atlases, dat_image_lines, replace_dat_images)
+from tools.threed.building_kit import rewrite_images
+from tools.threed.way_bake import bake_way_atlases, dat_image_lines
 
 TRAM_DIR = Path(__file__).resolve().parent.parent
 
@@ -61,7 +61,7 @@ def bake_pakset() -> None:
                          has_double_slopes=p.has_double_slopes)
         lines = [f"Image[-][0]={p.name}.1.0"] + dat_image_lines(
             p.name, has_double_slopes=p.has_double_slopes)
-        replace_dat_images(TRAM_DIR / f"{p.name}.dat", {p.name: lines})
+        rewrite_images(TRAM_DIR / f"{p.name}.dat", {p.name: lines})
 
 
 if __name__ == "__main__":

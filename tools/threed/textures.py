@@ -1,0 +1,359 @@
+"""Painted surfaces for buildings and yards, richer than the plain grain
+of `shaders.py`: masonry, sheeting, glass, foliage, lettering.
+
+Kept apart for the same reason as `shaders.py`: an edit here renders
+every model that uses it again, and one to a kit of parts does not.
+
+A wall's pattern runs along `s + p` of the building's frame: on a wall
+along either axis one of them is constant, so one shader serves all four
+walls, and a pattern turns its corner without a seam.
+"""
+from __future__ import annotations
+
+import numpy as np
+
+from .frame import Frame
+from .hex_synth import hash_noise01
+
+
+def _cells(*axes):
+    """Noise in 0..1 constant on each cell of the integer lattice."""
+    a = np.floor(axes[0]).astype(np.int64)
+    b = np.floor(axes[1]).astype(np.int64)
+    return hash_noise01((a & 0xffff).astype(np.uint32),
+                        (b & 0xffff).astype(np.uint32))
+
+
+def cloud(x, y, size, seed=0):
+    """Smooth noise in 0..1 with blotches about `size` across."""
+    x, y = x / size + seed * 17.3, y / size + seed * 9.1
+    fx, fy = x - np.floor(x), y - np.floor(y)
+    fx, fy = fx * fx * (3 - 2 * fx), fy * fy * (3 - 2 * fy)
+    a = _cells(x, y) * (1 - fx) + _cells(x + 1, y) * fx
+    b = _cells(x, y + 1) * (1 - fx) + _cells(x + 1, y + 1) * fx
+    return a * (1 - fy) + b * fy
+
+
+def _grain(sx, sy):
+    return hash_noise01(sx.astype(np.uint32), sy.astype(np.uint32))
+
+
+def _all(rgb):
+    return np.clip(rgb, 0, 255), np.ones(len(rgb), bool)
+
+
+def _z(shader):
+    shader.wants_z = True
+    return shader
+
+
+def masonry(fr: Frame, base, *, h=0.036, w=0.085, vary=0.22, joint=0.86):
+    """Bricks or stone blocks `w` by `h` in running bond, each its own
+    shade within `vary`, `joint` the shade of the bed joints."""
+    base = np.array(base, float)
+
+    def shader(wx, wy, sx, sy, wz):
+        s, p = fr.local(wx, wy)
+        row = np.floor(wz / h)
+        t = (s + p) / w + 0.5 * (row % 2)
+        k = 1 - vary / 2 + vary * _cells(t, row + 40)
+        k = np.where(wz / h - row < 0.24, k * joint, k)
+        k *= 0.94 + 0.12 * cloud(s + p, wz, 0.3)
+        return _all(base * k[:, None])
+    return _z(shader)
+
+
+def render_coat(fr: Frame, base, *, stain=0.12):
+    """Plaster or concrete, darker in streaks and towards the ground."""
+    base = np.array(base, float)
+
+    def shader(wx, wy, sx, sy, wz):
+        s, p = fr.local(wx, wy)
+        k = 1 - stain * cloud(s + p, wz * 0.25, 0.09)
+        k *= 0.96 + 0.07 * _grain(sx, sy)
+        k = np.where(wz < 0.05, k * 0.88, k)
+        return _all(base * k[:, None])
+    return _z(shader)
+
+
+def sheeting(fr: Frame, base, *, pitch=0.05, depth=0.16, rust=None):
+    """Corrugated sheet or boards on a wall, ribs upright; `rust` a
+    colour that eats into it from below."""
+    base = np.array(base, float)
+
+    def shader(wx, wy, sx, sy, wz):
+        s, p = fr.local(wx, wy)
+        t = (s + p) / pitch
+        k = 1 - depth * (t % 1.0 < 0.36)
+        k = k * (0.95 + 0.08 * _cells(t, t * 0 + 3))
+        rgb = base * k[:, None]
+        if rust is not None:
+            n = cloud(s + p, wz * 0.5, 0.1) + 0.5 * cloud(s + p, wz, 0.04)
+            m = np.clip((n - 0.62) * 1.6, 0, 0.75)[:, None]
+            rgb = rgb * (1 - m) + np.array(rust, float) * k[:, None] * m
+        return _all(rgb)
+    return _z(shader)
+
+
+def roofing(fr: Frame, base, *, course=0.05, tab=0.06, vary=0.16):
+    """Tiles or slates in courses parallel to a ridge along `s`."""
+    base = np.array(base, float)
+
+    def shader(wx, wy, sx, sy):
+        s, p = fr.local(wx, wy)
+        d = np.abs(p) / course
+        row = np.floor(d)
+        k = 1 - vary / 2 + vary * _cells(s / tab + 0.5 * (row % 2), row)
+        k = np.where(d - row > 0.76, k * 0.82, k)
+        k *= 0.93 + 0.14 * cloud(s, p, 0.35)
+        return _all(base * k[:, None])
+    return shader
+
+
+def seams(fr: Frame, base, *, pitch=0.09, across=False):
+    """Sheet roof with standing seams running down from a ridge along
+    `s` (along the ridge when `across`)."""
+    base = np.array(base, float)
+
+    def shader(wx, wy, sx, sy):
+        s, p = fr.local(wx, wy)
+        t = (p if across else s) / pitch
+        k = np.where(t % 1.0 < 0.2, 0.8, np.where(t % 1.0 < 0.4, 1.07, 0.98))
+        k = k * (0.92 + 0.14 * cloud(s, p, 0.25))
+        return _all(base * k[:, None])
+    return shader
+
+
+def felt(fr: Frame, base, *, patch=0.25):
+    """A flat roof: bitumen or gravel, laid in strips, stained."""
+    base = np.array(base, float)
+
+    def shader(wx, wy, sx, sy):
+        s, p = fr.local(wx, wy)
+        k = 0.86 + 0.2 * cloud(s, p, patch) + 0.08 * _grain(sx, sy)
+        k = np.where((p / 0.22) % 1.0 < 0.06, k * 0.9, k)
+        return _all(base * k[:, None])
+    return shader
+
+
+def curtain(fr: Frame, glass, mullion, *, t=0.1, z=0.11, z0=0.0, bar=0.17,
+            lit=0.25):
+    """A glazed wall in panes `t` by `z`, each with its own share of
+    sky, between bars that take `bar` of the pitch."""
+    glass, mullion = np.array(glass, float), np.array(mullion, float)
+
+    def shader(wx, wy, sx, sy, wz):
+        s, p = fr.local(wx, wy)
+        a, b = (s + p) / t, (wz - z0) / z
+        k = 1 - lit / 2 + lit * _cells(a, b + 7) + 0.18 * (b % 1.0)
+        rgb = glass * k[:, None]
+        rgb[(a % 1.0 < bar) | (b % 1.0 < bar)] = mullion
+        return _all(rgb)
+    return _z(shader)
+
+
+def windows(fr: Frame, wall, glass, frame, *, t=0.2, z=0.22, z0=0.0, w=0.5,
+            h=0.55, sill=0.28, top=9.0, vary=0.3):
+    """A wall, itself a shader or a colour, with a window in every `t`
+    by `z` bay above `z0` and below `top`; `w` and `h` are the window's
+    shares of the bay, `sill` where it starts."""
+    glass, frame = np.array(glass, float), np.array(frame, float)
+    if not callable(wall):
+        wall = render_coat(fr, wall)
+
+    def shader(wx, wy, sx, sy, wz):
+        rgb, keep = wall(wx, wy, sx, sy, wz)
+        s, p = fr.local(wx, wy)
+        a, b = (s + p) / t, (wz - z0) / z
+        da, fb = np.abs(a % 1.0 - 0.5) * 2, b % 1.0
+        ok = (wz > z0) & (wz < top)
+        ea, eb = 0.02 / t * 2, 0.014 / z
+        rim = ok & (da < w + ea) & (fb > sill - eb) & (fb < sill + h + eb)
+        pane = ok & (da < w) & (fb > sill) & (fb < sill + h)
+        rgb[rim] = frame
+        k = 1 - vary / 2 + vary * _cells(a, b + 11) \
+            + 0.25 * np.clip((fb - sill) / h, 0, 1)
+        rgb[pane] = glass * k[pane][:, None]
+        return np.clip(rgb, 0, 255), keep
+    return _z(shader)
+
+
+def weathered(base, stain, *, size=0.12, share=0.45):
+    """Steel or rock of colour `base`, blotched with `stain`."""
+    base, stain = np.array(base, float), np.array(stain, float)
+
+    def shader(wx, wy, sx, sy, wz):
+        n = 0.65 * cloud(wx + wz * 0.6, wy - wz * 0.8, size) \
+            + 0.35 * cloud(wx - wz, wy + wz, size * 0.4, 3)
+        m = np.clip((n - 1 + share) * 3, 0, 1)[:, None]
+        k = 0.94 + 0.12 * _grain(sx, sy)
+        return _all((base * (1 - m) + stain * m) * k[:, None])
+    return _z(shader)
+
+
+def foliage(base):
+    """Leaves: clumps two pixels across, lit from above."""
+    base = np.array(base, float)
+
+    def shader(wx, wy, sx, sy):
+        n = hash_noise01((sx // 2).astype(np.uint32), (sy // 2).astype(np.uint32))
+        m = _grain(sx, sy)
+        k = np.where(n < 0.28, 0.68, np.where(n > 0.76, 1.24, 0.98))
+        return _all(base * (k * (0.88 + 0.24 * m))[:, None])
+    return shader
+
+
+def yard(fr: Frame, base, *, zones=(), discs=(), lines=(), blotch=0.16,
+         grain=0.12, setts=None):
+    """Ground of colour `base`, painted over with `zones`
+    `(s0, s1, p0, p1, colour)`, `discs` `(s, p, r, colour)` with a ragged
+    rim and `lines` `(s0, p0, s1, p1, width, colour)`.  `setts`, a size,
+    lays the base and the zones in paving stones."""
+    base = np.array(base, float)
+
+    def shader(wx, wy, sx, sy):
+        s, p = fr.local(wx, wy)
+        n = _grain(sx, sy)
+        c = cloud(s, p, 0.4)
+        k = 1 - blotch / 2 + blotch * c - grain / 2 + grain * n
+        if setts:
+            row = np.floor(s / setts)
+            t = p / setts + 0.5 * (row % 2)
+            k = k * (0.93 + 0.14 * _cells(t, row + 5))
+            k = np.where((s / setts % 1.0 < 0.16) | (t % 1.0 < 0.16),
+                         k * 0.87, k)
+        k = k[:, None]
+        rgb = base * k
+        for s0, s1, p0, p1, colour in zones:
+            m = (s > s0) & (s < s1) & (p > p0) & (p < p1)
+            rgb[m] = np.array(colour, float) * k[m]
+        rag = 0.84 + 0.32 * cloud(s, p, 0.16, 2)
+        for cs, cp, r, colour in discs:
+            m = np.hypot(s - cs, p - cp) < r * rag
+            rgb[m] = np.array(colour, float) * k[m]
+        for s0, p0, s1, p1, w, colour in lines:
+            ds, dp = s1 - s0, p1 - p0
+            t = np.clip(((s - s0) * ds + (p - p0) * dp)
+                        / max(ds * ds + dp * dp, 1e-9), 0, 1)
+            m = np.hypot(s - s0 - t * ds, p - p0 - t * dp) < w / 2
+            rgb[m] = np.array(colour, float) * k[m]
+        return _all(rgb)
+    return shader
+
+
+def water(fr: Frame, base):
+    base = np.array(base, float)
+
+    def shader(wx, wy, sx, sy):
+        s, p = fr.local(wx, wy)
+        k = 0.82 + 0.3 * cloud(s, p * 2.2, 0.3) + 0.06 * _grain(sx, sy)
+        k = np.where(cloud(s * 0.6, p * 3, 0.06, 1) > 0.86, k * 1.25, k)
+        return _all(base * k[:, None])
+    return shader
+
+
+# A 5x7 face, one row of bits per string character: what a sign of a few
+# letters needs at one pixel to a dot.
+FONT = {
+    "A": "6999F99", "B": "E99E99E", "C": "7888887", "D": "E99999E",
+    "E": "F88E88F", "F": "F88E888", "G": "788B997", "H": "999F999",
+    "I": "4444444", "J": "1111996", "K": "99ACA99", "L": "888888F",
+    "M": "9FF9999", "N": "9DDBB99", "O": "6999996", "P": "E99E888",
+    "Q": "6999BA5", "R": "E99EA99", "S": "788611E", "T": "E444444",
+    "U": "9999996", "V": "AAAAA44", "W": "9999FF9", "X": "9966699",
+    "Y": "AAA4444", "Z": "F12488F", "0": "6999996", "1": "4C4444E",
+    "2": "691248F", "3": "E11611E", "4": "99F1111", "5": "F88E11E",
+    "6": "688E996", "7": "F112444", "8": "6996996", "9": "6997116",
+    "&": "4AA4AA5", "-": "0006000", ".": "0000004", "!": "4444404",
+    " ": "0000000",
+}
+
+
+def lettering(fr: Frame, text, ink, board, *, along, start, z0, dot):
+    """`text` in dots `dot` across on a board: the first letter's left
+    edge at `start` of the frame axis `along` (`"s"` or `"p"`), reading
+    towards larger values when `dot` counts up, its foot at `z0`.  With
+    a negative `start` step (`dot < 0`) it reads the other way.
+    `board` None paints the letters only."""
+    rows = [[int(FONT[c][r], 16) for c in text] for r in range(7)]
+    bits = np.array([[bool(v >> (3 - k) & 1) if k < 4 else False
+                      for v in row for k in range(5)] for row in rows])
+    ink = np.array(ink, float)
+    base = None if board is None else np.array(board, float)
+
+    def shader(wx, wy, sx, sy, wz):
+        t = fr.local(wx, wy)[0 if along == "s" else 1]
+        c = np.floor((t - start) / dot).astype(int)
+        r = 6 - np.floor((wz - z0) / abs(dot) / 1.05).astype(int)
+        ok = (c >= 0) & (c < bits.shape[1]) & (r >= 0) & (r < 7)
+        on = np.zeros(len(wx), bool)
+        on[ok] = bits[r[ok], c[ok]]
+        rgb = np.zeros((len(wx), 3)) if base is None \
+            else np.repeat(base[None], len(wx), 0)
+        rgb[on] = ink
+        return rgb, on if base is None else np.ones(len(wx), bool)
+    return _z(shader)
+
+
+def mesh(colour, *, step=2):
+    """Wire netting: every `step`-th diagonal of pixels, the rest open."""
+    colour = np.array(colour, float)
+
+    def shader(wx, wy, sx, sy):
+        keep = ((sx + sy) % (2 * step) == 0) | ((sx - sy) % (2 * step) == 0)
+        return np.repeat(colour[None], len(wx), 0), keep
+    return shader
+
+
+def flowers(leaf, *blooms, share=0.4):
+    """A planted bed: leaves with blooms of each colour among them."""
+    leaf, blooms = np.array(leaf, float), np.array(blooms, float)
+
+    def shader(wx, wy, sx, sy):
+        n = _grain(sx, sy)
+        m = hash_noise01((sx + 91).astype(np.uint32), (sy + 37).astype(np.uint32))
+        rgb = leaf * (0.75 + 0.4 * m)[:, None]
+        on = n < share
+        k = np.minimum((m * len(blooms)).astype(int), len(blooms) - 1)
+        rgb[on] = blooms[k[on]] * (0.86 + 0.2 * n[on] / share)[:, None]
+        return _all(rgb)
+    return shader
+
+
+def glazing(fr: Frame, glass, bar, *, s=0.12, p=0.12, w=0.16):
+    """A glass roof: panes `s` by `p` between glazing bars."""
+    glass, bar = np.array(glass, float), np.array(bar, float)
+
+    def shader(wx, wy, sx, sy):
+        a, b = fr.local(wx, wy)
+        k = 0.86 + 0.3 * _cells(a / s, b / p)
+        rgb = glass * k[:, None]
+        rgb[((a / s) % 1.0 < w) | ((b / p) % 1.0 < w)] = bar
+        return _all(rgb)
+    return shader
+
+
+def timbered(fr: Frame, plaster, beam, *, t=0.13, z=0.22, z0=0.0, w=0.17):
+    """Plaster between posts, rails and a brace in every other bay."""
+    plaster, beam = np.array(plaster, float), np.array(beam, float)
+
+    def shader(wx, wy, sx, sy, wz):
+        s, p = fr.local(wx, wy)
+        a, b = (s + p) / t, (wz - z0) / z
+        fa, fb = a % 1.0, b % 1.0
+        rgb = plaster * (0.94 + 0.1 * _grain(sx, sy))[:, None]
+        brace = (np.floor(a) % 2 == 0) & (np.abs(fa - fb) < w * 0.7)
+        rgb[(fa < w) | (fb < w * 0.8) | brace] = beam
+        return _all(rgb)
+    return _z(shader)
+
+
+def stripes(fr: Frame, a, b, *, pitch=0.12, along="s"):
+    """Two colours in bands: mown grass, an awning."""
+    a, b = np.array(a, float), np.array(b, float)
+
+    def shader(wx, wy, sx, sy):
+        t = fr.local(wx, wy)[0 if along == "s" else 1] / pitch
+        rgb = np.where((np.floor(t) % 2 == 0)[:, None], a, b)
+        return _all(rgb * (0.92 + 0.14 * _grain(sx, sy))[:, None])
+    return shader

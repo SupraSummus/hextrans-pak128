@@ -4,8 +4,7 @@ Station extensions placed beside a stop: post offices, warehouses, the
 Avila town houses, a signal box, a car park, tanks for liquids and gas,
 a bulk loader and the high platform tiles.  Baked as a
 `tools.threed.blocks` catalogue: boxes for most, extras for the rest.
-The multi-tile ones (VictorianStation, CunnersdorfStopBlg, the large
-post offices and warehouses, the container cranes) are still legacy.
+The multi-tile ones are in `hex_large_stations`.
 
     python3 -m infrastructure.station_buildings.hex_station_buildings.scene
     python3 -m infrastructure.station_buildings.hex_station_buildings.scene \

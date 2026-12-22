@@ -266,13 +266,13 @@ function building(pl, c, layouts, name, factory, way, size)
 	}
 }
 
-function extension(pl, c, layouts, name)
+function extension(pl, c, layouts, name, size)
 {
 	local stop = building_desc_x.get_available_stations(building_desc_x.station, wt_road, good_desc_x.passenger)[0]
 	local road = way_desc_x.get_available_ways(wt_road, st_flat)[0]
 	for (local l = 0; l < layouts.len(); l++) {
 		local at = coord3d(c.x + layouts[l], c.y, c.z)
-		local s = coord3d(at.x, at.y + 1, at.z)
+		local s = coord3d(at.x, at.y + size[1], at.z)
 		report("road", command_x.build_way(pl, s, coord3d(s.x + 1, s.y, s.z), road, true))
 		report("stop", command_x.build_station(pl, s, stop))
 		report(name + " layout " + l, command_x.build_station(pl, at, building_desc_x(name), l))
@@ -372,8 +372,9 @@ def plan(places):
     for kind, way, name in places:
         if kind == "building":
             _, obj, (dx, dy, layouts) = find_object(name)
-            # room for the ways round each copy
-            pitch = max(dx, dy) + (1 if way == "-" else 3)
+            # a layout may reach dy tiles W of its place; and room for
+            # the ways round each copy
+            pitch = dx + dy + (0 if way == "-" else 2)
             groups.append((kind, way, name, pitch * layouts,
                            (pitch, layouts, obj, (dx, dy))))
         else:
@@ -395,7 +396,7 @@ def write_scenario(groups, flat: Path, size: int) -> list[tuple[int, int]]:
                          f"{width // 2 + 2})")
             if obj == "extension":
                 calls.append(f'\textension(pl, coord3d({x}, {y}, z), '
-                             f'[{offsets}], "{name}")')
+                             f'[{offsets}], "{name}", [{dx}, {dy}])')
             else:
                 way_expr = ("null" if way == "-"
                             else WAYS.get(way, f'way_desc_x("{way}")'))

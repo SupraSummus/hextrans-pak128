@@ -24,12 +24,13 @@ from landscape.grounds.sidewalk.render import PAVEMENT_RGB
 from tools.threed import way_surface as ws
 from tools.threed import way_topology as wt
 from tools.threed import way_verify
+from tools.threed.building_kit import rewrite_images
 from tools.threed.hex_synth import hash_noise01
 from tools.threed.render import face_shade
 from tools.threed.solids import Frame, add_block
 from tools.threed.way import edge_midpoint
 from tools.threed.way_bake import (
-    bake_way_atlases, dat_image_lines, replace_dat_images)
+    Layer, back_front, bake_way_atlases, dat_image_lines)
 
 
 ROADS_DIR = Path(__file__).resolve().parent
@@ -385,10 +386,10 @@ def make_tier(params: RoadParams):
 
     def bake_pakset() -> None:
         kw = dict(has_double_slopes=params.has_double_slopes, lone=True,
-                  front=params.barriers is not None)
+                  layers=back_front() if params.barriers else (Layer(),))
         bake_way_atlases(cs, out_dir=ROADS_DIR, name=params.name, **kw)
-        replace_dat_images(ROADS_DIR / f"{params.name}.dat",
-                           {params.name: dat_image_lines(params.name, **kw)})
+        rewrite_images(ROADS_DIR / f"{params.name}.dat",
+                       {params.name: dat_image_lines(params.name, **kw)})
 
     return cs, bake_pakset
 

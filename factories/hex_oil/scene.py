@@ -21,7 +21,6 @@ car park at its front.
 """
 from __future__ import annotations
 
-import argparse
 import math
 from pathlib import Path
 
@@ -30,10 +29,11 @@ from tools.threed.building_kit import (
     FRONT_S, RHOMBUS_FRAME as FRAME, STOREY, Palette, add_beam, SQRT3,
     centre_frame, facade, ground, side_frame)
 from tools.threed.factory_kit import (
-    SOOT, STEEL, YELLOW, bake_factories, chimney, cylinder, fenced_plot,
-    lattice_tower, log, preview_factories, pumpjack, windows_band)
+    SOOT, STEEL, YELLOW, chimney, cylinder, fenced_plot, lattice_tower, log,
+    pumpjack, windows_band)
 from tools.threed.render import METAL, Model
 from tools.threed.shaders import ground_shader, speckle_shader
+from tools.threed.sites import Site, main
 from tools.threed.solids import add_block, add_frustum, add_spheroid
 
 FACTORIES_DIR = Path(__file__).resolve().parent.parent
@@ -368,21 +368,13 @@ def oilkraftwerk() -> tuple[Model, tuple]:
     return model, mouth
 
 
-# name: (stem, dims, build[, plot])
-FACTORIES = {
-    "Oelfeld": ("oelfeld", (2, 2), oelfeld),
-    "Raffinerie": ("raffinerie", (3, 3), raffinerie, (CORE, *PLOT)),
-    "oilkraftwerk": ("powerplants/oilkraftwerk", (3, 3), oilkraftwerk,
-                     (CORE, *PLOT)),
+SITES = {
+    "Oelfeld": Site("oelfeld", (2, 2), oelfeld),
+    "Raffinerie": Site("raffinerie", (3, 3), raffinerie, (CORE, *PLOT)),
+    "oilkraftwerk": Site("powerplants/oilkraftwerk", (3, 3), oilkraftwerk,
+                         (CORE, *PLOT)),
 }
 
 
 if __name__ == "__main__":
-    ap = argparse.ArgumentParser()
-    ap.add_argument("--preview", type=Path,
-                    help="write each one on grass here instead of baking")
-    a = ap.parse_args()
-    if a.preview:
-        preview_factories(FACTORIES, a.preview)
-    else:
-        bake_factories(FACTORIES, FACTORIES_DIR)
+    main(SITES, FACTORIES_DIR)

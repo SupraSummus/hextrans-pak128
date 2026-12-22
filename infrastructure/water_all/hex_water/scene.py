@@ -31,7 +31,7 @@ from infrastructure.rail_stations.hex_rail_stops.scene import (
     CONTAINERS, DARK, GLASS, P_IN, P_OUT, P_Z, container, crates, forklift,
     platform)
 from infrastructure.road_stops.hex_stops.scene import (
-    AXES, LAYOUTS, bench, edge_frame, rewrite_dat)
+    AXES, LAYOUTS, bench, dat_lines, edge_frame)
 from tools.threed.bespoke import bake_atlas
 from tools.threed.building import (
     SQRT3, composite, ground_cell, render_tiles, tile_centre)
@@ -433,7 +433,7 @@ def bake_pakset() -> None:
         bake_atlas(out_png=WATER_DIR / f"{stem}_hex.png", entries=entries,
                    cols_per_row=8)
         dat = WATER_DIR / f"{stem}.dat"
-        rewrite_dat(dat, stem)
+        rewrite_images(dat, {name: dat_lines(stem)})
         set_layouts(dat, LAYOUTS)
 
 

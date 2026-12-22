@@ -12,7 +12,6 @@ bakes six, one per side it can face (`factory_kit.LAYOUTS`).
 """
 from __future__ import annotations
 
-import argparse
 import math
 from pathlib import Path
 
@@ -20,10 +19,10 @@ from tools.threed.building_kit import (
     FRONT_S, RHOMBUS_FRAME as FRAME, Palette, add_beam, gabled_block, ground,
     side_frame)
 from tools.threed.factory_kit import (
-    bake_factories, cylinder, lattice_tower, legs, lorry, preview_factories,
-    tractor)
+    cylinder, lattice_tower, legs, lorry, tractor)
 from tools.threed.render import Model
 from tools.threed.shaders import ground_shader
+from tools.threed.sites import Site, main
 from tools.threed.solids import Frame, add_block, add_frustum
 
 FACTORIES_DIR = Path(__file__).resolve().parent.parent
@@ -127,19 +126,12 @@ def grain_farm() -> tuple[Model, None]:
     return model, None
 
 
-# name: (stem, dims, build)
-FACTORIES = {
-    "Corn_Farm": ("corn_farm", DIMS, corn_farm),
-    "cotton_farm_w_fields": ("cotton_farm_w_fields", DIMS, cotton_farm),
-    "grain_farm_w_fields": ("grain_farm_w_fields", DIMS, grain_farm),
+SITES = {
+    "Corn_Farm": Site("corn_farm", DIMS, corn_farm),
+    "cotton_farm_w_fields": Site("cotton_farm_w_fields", DIMS, cotton_farm),
+    "grain_farm_w_fields": Site("grain_farm_w_fields", DIMS, grain_farm),
 }
 
+
 if __name__ == "__main__":
-    ap = argparse.ArgumentParser()
-    ap.add_argument("--preview", type=Path,
-                    help="write each one on grass here instead of baking")
-    a = ap.parse_args()
-    if a.preview:
-        preview_factories(FACTORIES, a.preview)
-    else:
-        bake_factories(FACTORIES, FACTORIES_DIR)
+    main(SITES, FACTORIES_DIR)

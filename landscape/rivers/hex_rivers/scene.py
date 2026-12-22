@@ -19,9 +19,9 @@ import numpy as np
 
 from tools.threed import way_surface as ws
 from tools.threed import way_topology as wt
+from tools.threed.building_kit import rewrite_images
 from tools.threed.hex_synth import hash_noise01
-from tools.threed.way_bake import (
-    bake_way_atlases, dat_image_lines, replace_dat_images)
+from tools.threed.way_bake import bake_way_atlases, dat_image_lines
 
 RIVERS_DIR = Path(__file__).resolve().parent.parent
 
@@ -148,7 +148,7 @@ def bake_pakset() -> None:
             bake_way_atlases(RiverSurface(p, winter=season == 1),
                              out_dir=RIVERS_DIR, name=stem, lone=True)
             lines[p.name] += dat_image_lines(stem, season=season, lone=True)
-    replace_dat_images(RIVERS_DIR / "rivers.dat", lines)
+    rewrite_images(RIVERS_DIR / "rivers.dat", lines)
 
 
 if __name__ == "__main__":

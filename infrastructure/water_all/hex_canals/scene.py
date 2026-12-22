@@ -18,8 +18,8 @@ import numpy as np
 
 from infrastructure.roads.road_params import (
     CLEAN, SIDEWALK, RoadParams, RoadSurface)
-from tools.threed.way_bake import (
-    bake_way_atlases, dat_image_lines, replace_dat_images)
+from tools.threed.building_kit import rewrite_images
+from tools.threed.way_bake import bake_way_atlases, dat_image_lines
 
 WATER_DIR = Path(__file__).resolve().parent.parent
 WATER = (56, 84, 124)
@@ -77,9 +77,9 @@ def bake_pakset() -> None:
     for params in (CANAL_020, CANAL_030):
         bake_way_atlases(CanalSurface(params), out_dir=WATER_DIR,
                          name=params.name, lone=True)
-        replace_dat_images(WATER_DIR / f"{params.name}.dat",
-                           {params.name: dat_image_lines(params.name,
-                                                         lone=True)})
+        rewrite_images(WATER_DIR / f"{params.name}.dat",
+                       {params.name: dat_image_lines(params.name,
+                                                     lone=True)})
 
 
 if __name__ == "__main__":

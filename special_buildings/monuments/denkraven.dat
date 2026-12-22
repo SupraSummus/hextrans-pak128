@@ -3,5 +3,4 @@ Name=DenkRaven
 copyright=unknown & hextrans
 Type=mon
 Passengers=60
-#BackImage[Layout][x Position][y Position][Height][Phase]
 BackImage[0][0][0][0][0][0]=denkraven_hex.0.0

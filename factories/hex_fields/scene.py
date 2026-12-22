@@ -18,7 +18,6 @@ from __future__ import annotations
 
 import argparse
 import math
-import re
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -27,7 +26,7 @@ from PIL import Image
 
 from tools.threed.bespoke import bake_atlas
 from tools.threed.building import composite, ground_cell
-from tools.threed.building_kit import AMBIENT, edit_dat
+from tools.threed.building_kit import AMBIENT, rewrite_images
 from tools.threed.hex_synth import HexGeom, hash_noise01
 from tools.threed.render import HexCamera, Model, render
 from tools.threed.solids import Frame, add_block, add_frustum
@@ -171,34 +170,16 @@ def cells():
     return out
 
 
-IMAGE_LINE = re.compile(r"^\s*Image\[(\d+)\]\s*=", re.I)
-
-
-def rewrite_field(dat: Path, name: str, row: int) -> None:
-    """Point the `Image[k]` lines of field `name` at row `row` of the
-    atlas, column `k`."""
-    def edit(lines):
-        out, current = [], None
-        for line in lines:
-            if line.lower().startswith("name="):
-                current = line.split("=", 1)[1].strip()
-            m = IMAGE_LINE.match(line)
-            if m and current == name:
-                line = f"Image[{m.group(1)}]={OUT_PNG.stem}.{row}.{m.group(1)}"
-            out.append(line)
-        return out
-    edit_dat(dat, edit)
-
-
 def bake_pakset() -> None:
     rows = cells()
     entries = [(f"{r}.{c}", lambda im=im: im)
                for r, row in enumerate(rows) for c, im in enumerate(row)]
     bake_atlas(out_png=OUT_PNG, entries=entries, cols_per_row=5)
-    for row, crop in enumerate(CROPS):
-        rewrite_field(FACTORIES_DIR / crop.dat, crop.name, row)
-    rewrite_field(FACTORIES_DIR / "forestplantation.dat",
-                  "forestplantation_field", len(CROPS))
+    fields = [(crop.dat, crop.name) for crop in CROPS] + [
+        ("forestplantation.dat", "forestplantation_field")]
+    for row, (dat, name) in enumerate(fields):
+        rewrite_images(FACTORIES_DIR / dat, {name: [
+            f"Image[{k}]={OUT_PNG.stem}.{row}.{k}" for k in range(5)]})
 
 
 def preview(out: Path) -> None:

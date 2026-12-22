@@ -30,11 +30,11 @@ from pathlib import Path
 from typing import Callable
 
 from tools.threed.bespoke import bake_distinct
+from tools.threed.building_kit import rewrite_images
 from tools.threed.render import HexCamera, Model, glowing, render
 from tools.threed.solids import Frame, add_block, add_face, add_roof
 from tools.threed.way import HEX_CORNERS, RIBI_BIT_NAMES, edge_midpoint, \
     ribi_label, right_corner
-from tools.threed.way_bake import replace_dat_images
 
 SIGNALS_DIR = Path(__file__).resolve().parent.parent
 NAME = "p128_sign_rail_signals_classic_modern"
@@ -295,7 +295,7 @@ def bake_pakset() -> None:
     lines: dict[str, list[str]] = {name: [] for name in SIGNALS}
     for (name, key), ref in zip(keys, refs):
         lines[name].append(f"{key}={ref}")
-    replace_dat_images(SIGNALS_DIR / f"{NAME}.dat", lines)
+    rewrite_images(SIGNALS_DIR / f"{NAME}.dat", lines)
 
 
 if __name__ == "__main__":

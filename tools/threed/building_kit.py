@@ -283,14 +283,17 @@ def add_beam(model, a, b, w, color, *, up=(0.0, 0.0, 1.0), **kw):
 # --- Bake ---------------------------------------------------------------------
 
 def bake_tiles(model: Model, dims, out_png: Path, *, levels: int = 4,
-               layouts: int = 1, uncovered=None) -> list[str]:
+               layouts: int = 1, uncovered=None,
+               leave_out: bool = False) -> list[str]:
     """Write the atlas of `model` sliced over `dims` tiles, one column
     per tile of each of `layouts` layouts and one row per height;
     return the `.dat` image lines.  `model` faces S on layout 0, the
-    other layouts turn it (`building.layout_turn`).  A tile outside the
-    hexagon round the tiles the model draws on is left out of the
-    footprint (`cell[l][y][x]=0`), free for roads and other buildings;
-    the engine takes no other shape (`footprint_t::is_convex`).
+    other layouts turn it (`building.layout_turn`).  With `leave_out`,
+    a tile outside the hexagon round the tiles the model draws on is
+    left out of the footprint (`cell[l][y][x]=0`), free for roads and
+    other buildings; the engine takes no other shape
+    (`footprint_t::is_convex`), and that only from a factory
+    (`building_desc_t::init_cells`).
     `uncovered`, true at the plan points of layout 0 the images leave
     uncovered, frees the tile corners there (`free_corners`).
     `levels` is the most heights a tile may take."""
@@ -300,7 +303,8 @@ def bake_tiles(model: Model, dims, out_png: Path, *, levels: int = 4,
                                                layout=lo).items()}
     kept = {key for lo in range(layouts)
             for key in hex_hull(lo, dims, [k for k, s in tiles.items()
-                                           if k[0] == lo and s], tiles)}
+                                           if k[0] == lo and s], tiles)
+            } if leave_out else set(tiles)
     keys = list(tiles)
     rows = max(len(c) for c in tiles.values())
     blank = np.zeros_like(next(c for c in tiles.values() if c)[0])
@@ -426,31 +430,40 @@ def set_layouts(dat: Path, layouts: int | dict[str, int]) -> None:
     edit_dat(dat, edit)
 
 
+# What a bake writes into an object: its images under any key, commented
+# out ones too, and what only qualifies them.
 IMAGE_LINE = re.compile(
-    r"^\s*(Back|Front)Image\[|^\s*(cell|free_corners)\[|"
-    r"^\s*animation_time=", re.I)
+    r"^\s*#?\s*(\w*(Image|Diagonal)\w*|(back|front)(start|ramp|pillar)2?|"
+    r"cell|free_corners)\[|^\s*animation_time\s*=", re.I)
+
+# Where an object starts, one commented out as well.
+OBJ_LINE = re.compile(r"^\s*#?\s*obj\s*=", re.I)
 
 
 def rewrite_images(dat: Path, images: dict[str, list[str]]) -> None:
-    """Replace the image and `cell` lines of each named object in
-    `dat`, its `animation_time`, which only animated the replaced
-    images, and the comments among them, which described the old
-    cells."""
+    """In `dat`, put the lines `images[name]` in place of the
+    `IMAGE_LINE`s of each object named, where the first of them was; the
+    comments among them described the old cells and go too.  Names match
+    in any case, so a file stem can name its object; one without image
+    lines is an error."""
+    images = {name.lower(): lines for name, lines in images.items()}
+
     def edit(lines):
-        pending = dict(images)
-        out, name, in_images = [], None, False
-        for line in lines:
-            if line.lower().startswith("name="):
-                name = line[len("name="):].strip()
+        name, own = None, {}
+        for i, line in enumerate(lines):
+            if OBJ_LINE.match(line):
+                name = None
+            elif line.lower().startswith("name="):
+                name = line.split("=", 1)[1].strip().lower()
             if name in images and IMAGE_LINE.match(line):
-                out += pending.pop(name, [])
-                in_images = True
-                continue
-            if in_images and line.startswith("#"):
-                continue
-            in_images = False
-            out.append(line)
-        return out
+                own.setdefault(name, []).append(i)
+        if missing := images.keys() - own.keys():
+            raise ValueError(f"{dat}: no image lines for {sorted(missing)}")
+        put = {at[0]: images[name] for name, at in own.items()}
+        gone = {i for at in own.values() for i in range(at[0], at[-1] + 1)
+                if i in at or lines[i].startswith("#")}
+        return [new for i, line in enumerate(lines)
+                for new in put.get(i, () if i in gone else (line,))]
     edit_dat(dat, edit)
 
 

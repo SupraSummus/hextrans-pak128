@@ -14,7 +14,6 @@ half.
 """
 from __future__ import annotations
 
-import argparse
 from pathlib import Path
 
 import numpy as np
@@ -24,11 +23,11 @@ from tools.threed.building import tile_centre
 from tools.threed.building_kit import (
     SQRT3, STOREY, Palette, centre_frame, facade, wall_quad)
 from tools.threed.factory_kit import (
-    bake_factories, chimney, cylinder, fenced_plot, lorry, preview_factories,
-    windows_band)
+    chimney, cylinder, fenced_plot, lorry, windows_band)
 from tools.threed.hex_synth import hash_noise01
 from tools.threed.render import Model
 from tools.threed.shaders import ground_shader, speckle_shader
+from tools.threed.sites import Site, main
 from tools.threed.solids import Frame, add_block, add_frustum
 
 FACTORIES_DIR = Path(__file__).resolve().parent.parent
@@ -191,20 +190,13 @@ def supermarket() -> tuple[Model, None]:
     return model, None
 
 
-# name: (stem, dims, build[, plot])
-FACTORIES = {
-    "grain_mill": ("grain_mill", MILL_DIMS, grain_mill, (COLUMN, *MILL_PLOT)),
-    "supermarket": ("supermarket", MARKET_DIMS, supermarket,
-                    (MARKET, *MARKET_PLOT)),
+SITES = {
+    "grain_mill": Site("grain_mill", MILL_DIMS, grain_mill,
+                       (COLUMN, *MILL_PLOT)),
+    "supermarket": Site("supermarket", MARKET_DIMS, supermarket,
+                        (MARKET, *MARKET_PLOT)),
 }
 
 
 if __name__ == "__main__":
-    ap = argparse.ArgumentParser()
-    ap.add_argument("--preview", type=Path,
-                    help="write each one on grass here instead of baking")
-    a = ap.parse_args()
-    if a.preview:
-        preview_factories(FACTORIES, a.preview)
-    else:
-        bake_factories(FACTORIES, FACTORIES_DIR)
+    main(SITES, FACTORIES_DIR)

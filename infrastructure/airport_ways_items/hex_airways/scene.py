@@ -26,10 +26,10 @@ import numpy as np
 from infrastructure.roads.road_params import LINE_W, WHITE
 from tools.threed import way_surface as ws
 from tools.threed import way_topology as wt
+from tools.threed.building_kit import rewrite_images
 from tools.threed.hex_synth import hash_noise01
 from tools.threed.way import HEX_OPPOSITE_EDGE
-from tools.threed.way_bake import (
-    bake_way_atlases, dat_image_lines, replace_dat_images)
+from tools.threed.way_bake import bake_way_atlases, dat_image_lines
 
 AIRWAYS_DIR = Path(__file__).resolve().parent.parent
 
@@ -228,9 +228,9 @@ def bake_pakset() -> None:
     for a in WAYS:
         bake_way_atlases(AirwaySurface(a), out_dir=AIRWAYS_DIR, name=a.stem,
                          lone=True, slopes=False)
-        replace_dat_images(AIRWAYS_DIR / f"{a.stem}.dat",
-                           {a.way: dat_image_lines(a.stem, lone=True,
-                                                   slopes=False)})
+        rewrite_images(AIRWAYS_DIR / f"{a.stem}.dat",
+                       {a.way: dat_image_lines(a.stem, lone=True,
+                                               slopes=False)})
 
 
 if __name__ == "__main__":

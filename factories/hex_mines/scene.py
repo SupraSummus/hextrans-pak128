@@ -11,7 +11,6 @@ rails and tubs on the front tile.
 """
 from __future__ import annotations
 
-import argparse
 import math
 from dataclasses import dataclass
 from functools import partial
@@ -22,10 +21,10 @@ import numpy as np
 from tools.threed.building_kit import (
     FRONT_S, RHOMBUS_FRAME as FRAME, STOREY, Palette, add_beam, gabled_block,
     ground, outside_distance, side_frame)
-from tools.threed.factory_kit import bake_factories, preview_factories
 from tools.threed.hex_synth import hash_noise01
 from tools.threed.render import Model
 from tools.threed.shaders import speckle_shader
+from tools.threed.sites import Site, main
 from tools.threed.solids import add_block, add_frustum
 
 FACTORIES_DIR = Path(__file__).resolve().parent.parent
@@ -209,15 +208,8 @@ def build(m: MineParams) -> tuple[Model, None]:
 
 # --- Bake ---------------------------------------------------------------------
 
-# name: (stem, dims, build)
-FACTORIES = {m.name: (m.name, DIMS, partial(build, m)) for m in MINES}
+SITES = {m.name: Site(m.name, DIMS, partial(build, m)) for m in MINES}
+
 
 if __name__ == "__main__":
-    ap = argparse.ArgumentParser()
-    ap.add_argument("--preview", type=Path,
-                    help="write each one on grass here instead of baking")
-    a = ap.parse_args()
-    if a.preview:
-        preview_factories(FACTORIES, a.preview)
-    else:
-        bake_factories(FACTORIES, FACTORIES_DIR)
+    main(SITES, FACTORIES_DIR)
