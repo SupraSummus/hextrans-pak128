@@ -1,0 +1,134 @@
+"""Draught animals, two abreast with the pole between them, and the open
+and the closed carriage on spoked wheels.  Their parts are too thin to
+be measured, so they are modelled by hand; only where they stand comes
+from the measurements."""
+from __future__ import annotations
+
+import math
+
+from tools.threed.sprite_kit import Body
+
+HARNESS, POLE = (46, 40, 36), (84, 74, 66)
+
+# Name -> coat, mane and tail, legs below, horns, how high the head is.
+TEAMS = {
+    "Pure-bred_Horses": ((214, 212, 206), (240, 240, 236), (180, 178, 172),
+                         False, 0.055),
+    "Horse_team": ((116, 70, 40), (190, 184, 172), (206, 200, 190), False,
+                   0.045),
+    "Mule_team": ((128, 86, 58), (50, 40, 34), (150, 118, 90), False, 0.035),
+    "Ox_team": ((134, 96, 68), (110, 76, 52), (110, 78, 56), True, 0.01),
+}
+
+
+def animal(m: Body, s, p, coat, mane, legs, horns, head) -> None:
+    """One of them, its middle at `(s, p)`."""
+    b, low, top = 0.032, 0.075, 0.145
+    m.tube([(s - 0.115, p, 0.115, 0.020, 0.026), (s - 0.09, p, 0.112, b, 0.036),
+            (s + 0.05, p, 0.110, b, 0.036), (s + 0.10, p, 0.115, 0.022, 0.030)],
+           lambda i, a: coat)
+    for at in (-0.045, 0.04):       # straps
+        m.box(s + at, s + at + 0.012, p - b - 0.003, p + b + 0.003, 0.09,
+              top + 0.004, HARNESS)
+    for k, (ds, dp) in enumerate(((-0.09, -1), (-0.09, 1), (0.07, -1),
+                                  (0.07, 1))):
+        step = 0.018 if k in (0, 3) else -0.012
+        hip = (s + ds, p + 0.018 * dp, low + 0.015)
+        knee = (s + ds + step, p + 0.018 * dp, 0.04)
+        m.bar(hip, knee, 0.018, coat)
+        m.bar(knee, (s + ds + 0.4 * step, p + 0.018 * dp, 0.0), 0.015, legs)
+    neck = (s + 0.085, p, 0.125)
+    poll = (s + 0.13, p, top + head + 0.02)
+    m.bar(neck, poll, 0.044, coat)
+    m.bar((neck[0] - 0.014, p, neck[2] + 0.018),
+          (poll[0] - 0.014, p, poll[2] + 0.012), 0.014, mane)
+    m.bar((poll[0] - 0.012, p, poll[2] + 0.004),
+          (poll[0] + 0.05, p, poll[2] - 0.028), 0.030, coat)
+    m.bar((s - 0.115, p, 0.125), (s - 0.135, p, 0.06), 0.014, mane)
+    if horns:
+        for d in (-1, 1):
+            m.bar((poll[0], p + 0.008 * d, poll[2] + 0.012),
+                  (poll[0] + 0.025, p + 0.032 * d, poll[2] + 0.03), 0.009,
+                  (226, 218, 200))
+
+
+def team(name: str, spec) -> Body:
+    m = Body()
+    s0 = spec["sections"][0]["s"][0]
+    s1 = spec["sections"][-1]["s"][1]
+    m.bar((s0, 0.0, 0.085), (s1 - 0.02, 0.0, 0.085), 0.012, POLE)
+    for p in (-0.055, 0.055):
+        animal(m, s1 - 0.27, p, *TEAMS[name])
+    m.bar((s1 - 0.42, -0.08, 0.085), (s1 - 0.42, 0.08, 0.085), 0.012, POLE)
+    return m
+
+
+def wheel(m: Body, s, p, r, colour) -> None:
+    """A spoked wheel, a tyre round a disc one takes for spokes."""
+    n = 10
+    ring = [(math.cos(math.tau * k / n), math.sin(math.tau * k / n))
+            for k in range(n)]
+    for way in (1, -1):
+        q = p + way * 0.007
+        for k in range(n):
+            (a, b), (c, d) = ring[k], ring[(k + 1) % n]
+            for f, g, paint in ((1.0, 0.78, (178, 172, 164)),
+                                (0.78, 0.2, colour if k % 2 else
+                                 tuple(v * 2 // 3 for v in colour)),
+                                (0.2, 0.0, HARNESS)):
+                m.face([(s + r * f * a, q, r + r * f * b),
+                        (s + r * f * c, q, r + r * f * d),
+                        (s + r * g * c, q, r + r * g * d),
+                        (s + r * g * a, q, r + r * g * b)][:4 if g else 3],
+                       paint, (s, p - way, r))
+    for k in range(n):
+        (a, b), (c, d) = ring[k], ring[(k + 1) % n]
+        m.face([(s + r * a, p - 0.007, r + r * b), (s + r * c, p - 0.007,
+                                                    r + r * d),
+                (s + r * c, p + 0.007, r + r * d), (s + r * a, p + 0.007,
+                                                    r + r * b)],
+               (120, 116, 110), (s, p, r))
+
+
+def carriage(spec, closed: bool, wheels) -> Body:
+    m = Body()
+    s1 = spec["sections"][-1]["s"][1]
+    # The wheels were too thin to be measured: room for both pairs.
+    s0 = min(spec["sections"][0]["s"][0], s1 - 0.34)
+    body, seat = (62, 60, 62), (140, 92, 58)
+    back, front = s0 + 0.08, s1 - 0.08
+    for s, r in ((back, 0.075), (front, 0.055)):
+        for p in (-0.095, 0.095):
+            wheel(m, s, p, r, wheels)
+        m.bar((s, -0.09, r), (s, 0.09, r), 0.014, HARNESS)
+    m.bar((back, 0.0, 0.07), (front, 0.0, 0.07), 0.02, HARNESS)
+    if closed:
+        a, b = back - 0.03, back + 0.14
+        m.box(a, b, -0.075, 0.075, 0.075, 0.23, body, (78, 76, 78))
+        for side in (1, -1):
+            q = side * 0.0765
+            m.face([(a + 0.035, q, 0.15), (b - 0.035, q, 0.15),
+                    (b - 0.035, q, 0.205), (a + 0.035, q, 0.205)], (24, 26, 30),
+                   (a, 0.0, 0.15))
+        m.face([(b + 0.001, -0.05, 0.15), (b + 0.001, 0.05, 0.15),
+                (b + 0.001, 0.05, 0.205), (b + 0.001, -0.05, 0.205)],
+               (24, 26, 30), (a, 0.0, 0.15))
+    else:
+        a, b = back - 0.04, front - 0.04
+        m.box(a, b, -0.075, 0.075, 0.075, 0.11, body, (96, 66, 44))
+        for s, h in ((a, 0.17), (a + 0.09, 0.145)):
+            m.box(s, s + 0.02, -0.075, 0.075, 0.11, h, body)
+            m.box(s + 0.02, s + 0.07, -0.065, 0.065, 0.11, 0.128, seat)
+    m.box(front - 0.03, front + 0.03, -0.06, 0.06, 0.09, 0.13, body, seat)
+    m.bar((front + 0.03, 0.0, 0.09), (s1, 0.0, 0.085), 0.02, body)
+    return m
+
+
+def model(name: str, spec) -> Body | None:
+    if name in TEAMS:
+        return team(name, spec)
+    if name in ("Horse_Carriage_1", "Horse_Carriage_2"):
+        closed = name.endswith("1")
+        return carriage(spec, closed, (150, 62, 40) if closed
+                        else (196, 138, 34))
+    return None

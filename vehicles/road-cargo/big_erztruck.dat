@@ -2,7 +2,7 @@
 #Sound=truck.wav
 obj=vehicle
 name=Big_Erztruck
-copyright=MHz
+copyright=MHz & hextrans
 
 waytype=road
 engine_type=diesel
@@ -26,20 +26,28 @@ constraint[prev][0]=none
 
 smoke=Diesel
 
-emptyimage[w]=big_erztruck.1.0
-emptyimage[nw]=big_erztruck.1.1
-emptyimage[n]=big_erztruck.1.2
-emptyimage[ne]=big_erztruck.1.3
-emptyimage[e]=big_erztruck.1.4
-emptyimage[se]=big_erztruck.1.5
-emptyimage[s]=big_erztruck.1.6
-emptyimage[sw]=big_erztruck.1.7
+emptyimage[se]=big_erztruck_hex.0.0
+emptyimage[se_s]=big_erztruck_hex.0.1
+emptyimage[s]=big_erztruck_hex.0.2
+emptyimage[s_sw]=big_erztruck_hex.0.3
+emptyimage[sw]=big_erztruck_hex.0.4
+emptyimage[sw_nw]=big_erztruck_hex.0.5
+emptyimage[nw]=big_erztruck_hex.0.6
+emptyimage[nw_n]=big_erztruck_hex.0.7
+emptyimage[n]=big_erztruck_hex.0.8
+emptyimage[n_ne]=big_erztruck_hex.0.9
+emptyimage[ne]=big_erztruck_hex.0.10
+emptyimage[se_ne]=big_erztruck_hex.0.11
+freightimage[se]=big_erztruck_hex.1.0
+freightimage[se_s]=big_erztruck_hex.1.1
+freightimage[s]=big_erztruck_hex.1.2
+freightimage[s_sw]=big_erztruck_hex.1.3
+freightimage[sw]=big_erztruck_hex.1.4
+freightimage[sw_nw]=big_erztruck_hex.1.5
+freightimage[nw]=big_erztruck_hex.1.6
+freightimage[nw_n]=big_erztruck_hex.1.7
+freightimage[n]=big_erztruck_hex.1.8
+freightimage[n_ne]=big_erztruck_hex.1.9
+freightimage[ne]=big_erztruck_hex.1.10
+freightimage[se_ne]=big_erztruck_hex.1.11
 
-freightimage[w]=big_erztruck.2.0
-freightimage[nw]=big_erztruck.2.1
-freightimage[n]=big_erztruck.2.2
-freightimage[ne]=big_erztruck.2.3
-freightimage[e]=big_erztruck.2.4
-freightimage[se]=big_erztruck.2.5
-freightimage[s]=big_erztruck.2.6
-freightimage[sw]=big_erztruck.2.7

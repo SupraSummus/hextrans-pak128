@@ -1,7 +1,7 @@
 --
 obj=vehicle
 name=2_Margherita
-Copyright=SusieN
+Copyright=SusieN & hextrans
 waytype=track
 power=0
 length=5
@@ -13,12 +13,16 @@ cost=1000000
 RunningCost=25
 intro_year=1839
 retire_year=1889
-EmptyImage[S]=SusieN_1839car.0.0
-EmptyImage[E]=SusieN_1839car.0.1
-EmptyImage[SE]=SusieN_1839car.0.2
-EmptyImage[NE]=SusieN_1839car.0.3
-EmptyImage[N]=SusieN_1839car.1.0
-EmptyImage[W]=SusieN_1839car.1.1
-EmptyImage[NW]=SusieN_1839car.1.2
-EmptyImage[SW]=SusieN_1839car.1.3
+emptyimage[se]=SusieN_1839car_hex.0.0
+emptyimage[se_s]=SusieN_1839car_hex.0.1
+emptyimage[s]=SusieN_1839car_hex.0.2
+emptyimage[s_sw]=SusieN_1839car_hex.0.3
+emptyimage[sw]=SusieN_1839car_hex.0.4
+emptyimage[sw_nw]=SusieN_1839car_hex.0.5
+emptyimage[nw]=SusieN_1839car_hex.0.6
+emptyimage[nw_n]=SusieN_1839car_hex.0.7
+emptyimage[n]=SusieN_1839car_hex.0.8
+emptyimage[n_ne]=SusieN_1839car_hex.0.9
+emptyimage[ne]=SusieN_1839car_hex.0.10
+emptyimage[se_ne]=SusieN_1839car_hex.0.11
 --
