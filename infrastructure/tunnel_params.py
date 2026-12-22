@@ -672,7 +672,7 @@ def make_tunnel(params: TunnelParams, *, out_dir: Path):
             bake_pakset()
 
     `PORTAL` is consumed by `verify_tunnel`; `bake_pakset()` writes the
-    hex atlas `<out_dir>/<name>.png` (6 columns in `EDGE_ORDER`,
+    hex atlas `<out_dir>/<name>_hex.png` (6 columns in `EDGE_ORDER`,
     row 0 = FrontImage, row 1 = BackImage, row 2 = icon and cursor)
     that the sibling .dat points at.
     """
@@ -680,7 +680,7 @@ def make_tunnel(params: TunnelParams, *, out_dir: Path):
 
     def bake_pakset() -> None:
         bake_atlas(
-            out_png=out_dir / f"{params.name}.png",
+            out_png=out_dir / f"{params.name}_hex.png",
             entries=portal.hex_entries() + portal.menu_entries(),
             cols_per_row=len(EDGE_ORDER),
         )

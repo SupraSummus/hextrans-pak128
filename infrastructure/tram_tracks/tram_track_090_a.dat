@@ -1,7 +1,7 @@
 Obj=way
 Name=Tram_Track_090_A
 waytype=track
-copyright=Fabio Gonella
+copyright=Fabio Gonella & hextrans
 system_type=7
 cost=60000
 maintenance=600

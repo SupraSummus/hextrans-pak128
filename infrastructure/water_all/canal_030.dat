@@ -262,7 +262,7 @@
 obj=way
 name=canal_030
 waytype=water
-copyright=Fabio Gonella
+copyright=Fabio Gonella & hextrans
 draw_as_ding=0
 cost=400000
 maintenance=800

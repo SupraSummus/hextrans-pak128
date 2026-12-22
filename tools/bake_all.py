@@ -14,6 +14,8 @@ would invoke it, and as many at once as there are CPUs (`-j`): no
 baker reads another's output.  `PAK_RENDER=fine` in the environment
 bakes the lit release art instead of the flat art the repository holds
 (`tools/threed/render.py`, `LIGHTING`).
+
+Then `tools/credits.py` credits the remakes.
 """
 from __future__ import annotations
 
@@ -23,6 +25,8 @@ import subprocess
 import sys
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
+
+from tools import credits
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 
@@ -54,6 +58,7 @@ def main() -> None:
         failed = [m for m, code in zip(mods, pool.map(bake, mods)) if code]
     if failed:
         sys.exit("failed: " + " ".join(failed))
+    credits.main()
 
 
 if __name__ == "__main__":

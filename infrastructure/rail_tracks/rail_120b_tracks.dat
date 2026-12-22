@@ -1,7 +1,7 @@
 #TRACK
 obj=way
 name=Rail_120B_Tracks
-copyright=Fabio Gonella
+copyright=Fabio Gonella & hextrans
 waytype=track
 draw_as_ding=0
 cost=18000

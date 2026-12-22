@@ -1,7 +1,7 @@
 Obj=building
 Name=OBSERVATORY
 Type=cur
-Copyright=MHz & mEGa
+Copyright=MHz & mEGa & hextrans
 Build_Time=18000
 Chance=33
 Passengers=30

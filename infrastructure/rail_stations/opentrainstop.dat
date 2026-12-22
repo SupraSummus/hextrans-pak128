@@ -1,7 +1,7 @@
 
 Obj=building
 Name=OpenTrainStop
-copyright=Raven
+copyright=Raven & hextrans
 type=stop
 waytype=track
 #level 2 = capacity 32

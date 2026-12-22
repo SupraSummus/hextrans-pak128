@@ -1,6 +1,6 @@
 Obj=building
 Name=ShipStop
-copyright=MHz & mEGa
+copyright=MHz & mEGa & hextrans
 type=harbour
 
 enables_pax=1

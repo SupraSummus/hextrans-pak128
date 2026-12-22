@@ -1,7 +1,7 @@
 obj=building
 name=RES_07_19
 dims=1,1,8
-copyright=MHz
+copyright=MHz & hextrans
 type=res
 level=19
 intro_year=1811

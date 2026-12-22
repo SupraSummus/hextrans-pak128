@@ -3,6 +3,7 @@
 -------------------
 Obj=building
 Name=train_platform_early
+copyright=Gauthier & hextrans
 Dims=1,1,24
 NoInfo=1
 intro_year=1800
@@ -65,6 +66,7 @@ FrontImage[23][0][0][0][0][0]=train_platform_early_hex.5.7
 ------------------------------
 Obj=building
 Name=train_platform_med
+copyright=Gauthier & hextrans
 Dims=1,1,24
 NoInfo=1
 intro_year=1950
@@ -127,6 +129,7 @@ FrontImage[23][0][0][0][0][0]=train_platform_med_hex.5.7
 ------------------------------
 Obj=building
 Name=train_platform_modern
+copyright=Gauthier & hextrans
 Dims=1,1,24
 NoInfo=1
 intro_year=1990
@@ -188,6 +191,7 @@ FrontImage[23][0][0][0][0][0]=train_platform_modern_hex.5.7
 ------------------------------
 Obj=building
 Name=train_small_station_early
+copyright=Gauthier & hextrans
 Dims=1,1,24
 NoInfo=1
 intro_year=1800
@@ -250,6 +254,7 @@ FrontImage[23][0][0][0][0][0]=train_small_station_early_hex.5.7
 ------------------------------
 Obj=building
 Name=train_small_station_med
+copyright=Gauthier & hextrans
 Dims=1,1,24
 NoInfo=1
 intro_year=1950
@@ -312,6 +317,7 @@ FrontImage[23][0][0][0][0][0]=train_small_station_med_hex.5.7
 ------------------------------
 Obj=building
 Name=train_small_station_modern
+copyright=Gauthier & hextrans
 Dims=1,1,24
 NoInfo=1
 intro_year=1990

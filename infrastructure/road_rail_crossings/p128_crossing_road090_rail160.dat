@@ -3,7 +3,7 @@
 
 Obj=crossing
 Name=p128_crossing_road090_rail160
-copyright=none
+copyright=unknown & hextrans
 waytype[0]=road
 waytype[1]=track
 speed[0]=90

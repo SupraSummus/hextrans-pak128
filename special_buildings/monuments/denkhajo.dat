@@ -2,6 +2,6 @@ Obj=building
 Name=DenkHajo
 Type=mon
 Passengers=60
-Copyright=Hajo
+Copyright=Hajo & hextrans
 #BackImage[Layout][x Position][y Position][Height][Phase]
 BackImage[0][0][0][0][0][0]=denkhajo_hex.0.0

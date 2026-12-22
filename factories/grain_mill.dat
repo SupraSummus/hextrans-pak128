@@ -1,6 +1,6 @@
 Obj=factory
 name=grain_mill
-copyright=Patrick
+copyright=Patrick & hextrans
 Location=Land
 
 #needed productivity in tones  : 500 (4 trains / month)

@@ -1,7 +1,7 @@
 """3D model of the rail_200_tunnel portal, its values in
 `infrastructure/tunnel_params.RAIL_200_TUNNEL`.
 
-Hex deliverable: `rail_200_tunnel.png`, the 6×3 atlas
+Hex deliverable: `rail_200_tunnel_hex.png`, the 6×3 atlas
 the sibling `rail_200_tunnel.dat` points at.
 The legacy upstream art is in `src/`.
 """

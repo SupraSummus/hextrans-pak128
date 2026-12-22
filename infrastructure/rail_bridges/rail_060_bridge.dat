@@ -9,7 +9,7 @@
 # and cursor stay on the pak128 sheet `rail_060_bridge.png`.
 obj=bridge
 name=Rail_060_Bridge
-copyright=Fabio Gonella
+copyright=Fabio Gonella & hextrans
 waytype=track
 cost=44000
 maintenance=1100

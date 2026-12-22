@@ -78,6 +78,20 @@ Aim for the first:
 one rule that treats like things alike,
 rather than a rule and its special cases.
 
+## Authorship and licence
+
+`copyright` in a `.dat` lists the authors of what is drawn,
+joined by ` & `, the original's first:
+`Fabio Gonella & hextrans` for a remake, `hextrans` for a new object.
+An original author stays after their PNG is deleted,
+and one nobody recorded is `unknown`.
+`tools.bake_all` adds `hextrans` to whatever draws from a `*_hex*` sheet.
+
+A remake follows one particular object, not only the style,
+so it is a derivative work and keeps the licence of its original:
+the Artistic License 2.0 unless the `.dat` names another.
+A model counts as graphics, not as a script (`README.txt`, "License matters").
+
 ## Open debt registry
 
 `TODO.md` holds the open debt, a paragraph per item with a concrete next move.

@@ -6,7 +6,7 @@
 
 obj=way
 name=old_taxiway
-copyright=DirrrtyDirk
+copyright=DirrrtyDirk & hextrans
 waytype=air
 cost=30000
 maintenance=500

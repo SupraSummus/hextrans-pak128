@@ -2,7 +2,7 @@
 a stone head wall and wing walls.  All values live in
 `infrastructure/tunnel_params.RAIL_060_TUNNEL`.
 
-Hex deliverable: `rail_060_tunnel.png`, the 6×3 atlas the sibling
+Hex deliverable: `rail_060_tunnel_hex.png`, the 6×3 atlas the sibling
 `rail_060_tunnel.dat` points at.  The legacy upstream art is in `src/`.
 """
 from pathlib import Path

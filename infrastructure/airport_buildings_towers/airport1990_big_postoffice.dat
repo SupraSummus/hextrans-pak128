@@ -4,7 +4,7 @@ Obj=building
 Name=Airport1990_Big_PostOffice
 # 1 view
 NoInfo=1
-copyright=MHz
+copyright=MHz & hextrans
 type=extension
 waytype=air
 enables_post=1

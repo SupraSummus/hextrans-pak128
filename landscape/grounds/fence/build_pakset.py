@@ -71,6 +71,7 @@ if __name__ == "__main__":
         script_path=Path(__file__).resolve(),
         asset_name="fences",
         obj_name="Fence",
+        copyright="Fabio Gonella & hextrans",
         header_doc=HEADER_DOC,
         render_cell=render.render_fence,
         iter_entries=_fence_entries,

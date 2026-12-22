@@ -55,7 +55,7 @@ BackImage[0][2][2][0][0][1]=forestplantation.3.2
 
 obj=field
 name=forestplantation_field
-copyright=Fabio Gonella
+copyright=Fabio Gonella & hextrans
 
 Image[0]=fields_hex.3.0
 Image[1]=fields_hex.3.1

@@ -27,6 +27,7 @@
 #
 Obj=ground
 Name=Fence
+copyright=Fabio Gonella & hextrans
 
 # atlas: 3 cols x 2 rows, cells named fences.<row>.<col>
 

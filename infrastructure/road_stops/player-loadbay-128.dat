@@ -10,7 +10,7 @@
 
 Obj=building
 Name=CarStop
-copyright=Napik
+copyright=Napik & hextrans
 type=stop
 waytype=road
 enables_ware=1

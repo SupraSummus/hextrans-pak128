@@ -6,7 +6,7 @@
 
 obj=way
 name=air_movement_area
-copyright=DirrrtyDirk
+copyright=DirrrtyDirk & hextrans
 waytype=air
 cost=300000
 maintenance=5000

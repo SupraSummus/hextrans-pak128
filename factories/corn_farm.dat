@@ -1,7 +1,7 @@
 
 Obj=factory
 name=Corn_Farm
-copyright=Sarlock
+copyright=Sarlock & hextrans
 
 Location=Land
 DistributionWeight=1
@@ -63,7 +63,7 @@ BackImage[5][1][1][0][0][0]=corn_farm_hex.0.23
 
 obj=field
 name=corn_field
-copyright=Sarlock
+copyright=Sarlock & hextrans
 
 Image[0]=fields_hex.2.0
 Image[1]=fields_hex.2.1

@@ -323,7 +323,7 @@ The hex tunnels are single-season.
 The legacy winter cells are row 2 of each `<name>/src/<name>_tunnel.png`
 (rows 2 and 3 for rail_060: Front, then Back), laid out like the summer cells.
 Next move: a colour variant of the same portal, with snow on deck and copings,
-baked to `<name>_winter.png` and a `[1]` season block in the .dat,
+baked to `<name>_hex_winter.png` and a `[1]` season block in the .dat,
 with the way winter art above.
 
 **Rail bridge tiers are set from a few cell rows, not measured.**
@@ -450,3 +450,10 @@ single-tier glint amplitude too high; multi-tier brightness (e.g.
 keeping mean exact.  Both deferred until the deliverable is in-game
 and the cartoon-vs-realistic balance can be judged against the
 rest of the hex tileset.
+
+**Ten monuments and two level crossings don't say who drew the original.**
+Their `copyright` is `unknown & hextrans`
+(`git grep -l "unknown & hextrans"`).
+One monument `.dat` has the comment "created by: Hj.Malthaner",
+which may mean only the file.
+Next move: ask on the pak128 forum, and write the names in.

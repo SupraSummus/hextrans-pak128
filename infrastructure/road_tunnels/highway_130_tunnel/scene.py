@@ -1,7 +1,7 @@
 """3D model of the highway_130_tunnel portal, its values in
 `infrastructure/tunnel_params.HIGHWAY_130_TUNNEL`.
 
-Hex deliverable: `highway_130_tunnel.png`, the 6×3 atlas
+Hex deliverable: `highway_130_tunnel_hex.png`, the 6×3 atlas
 the sibling `highway_130_tunnel.dat` points at.
 The legacy upstream art is in `src/`.
 """

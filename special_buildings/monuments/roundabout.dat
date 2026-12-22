@@ -1,7 +1,7 @@
 # Roundabout by Raiser. Not a monument to anyone!
 obj=building
 name=roundabout
-copyright=Raiser
+copyright=Raiser & hextrans
 type=mon
 Passengers=30
 needs_ground=0

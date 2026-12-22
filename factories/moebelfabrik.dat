@@ -1,7 +1,7 @@
 Obj=factory
 name=Moebelfabrik
 Location=City
-copyright=MHz
+copyright=MHz & hextrans
 
 #needed productivity in tones  : ? ( trains / month)
 #size                          : 2x2 = 4

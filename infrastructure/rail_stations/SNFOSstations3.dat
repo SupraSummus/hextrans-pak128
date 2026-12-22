@@ -3,6 +3,7 @@
 
 Obj=building
 Name=train_big_station_early_ext
+copyright=Gauthier & hextrans
 Dims=1,1,24
 NoInfo=1
 intro_year=1800
@@ -129,6 +130,7 @@ FrontImage[23][0][0][0][0][0]=train_big_station_early_ext_hex.5.7
 ------------------------------
 Obj=building
 Name=train_big_station_modern_ext
+copyright=Gauthier & hextrans
 Dims=1,1,24
 NoInfo=1
 intro_year=1990
@@ -190,6 +192,7 @@ FrontImage[23][0][0][0][0][0]=train_big_station_modern_ext_hex.5.7
 ------------------------------
 Obj=building
 Name=train_big_station_modern_int
+copyright=Gauthier & hextrans
 Dims=1,1,24
 NoInfo=1
 intro_year=1990

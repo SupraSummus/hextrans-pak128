@@ -9,7 +9,7 @@
 # when he goes away on holidays his router refuses to work and goes on holiday too.
 obj=building
 name=WernerServer
-copyright=Zeno
+copyright=Zeno & hextrans
 intro_year=1970
 type=mon
 level=61

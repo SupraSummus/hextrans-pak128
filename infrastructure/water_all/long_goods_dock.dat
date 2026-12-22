@@ -1,6 +1,6 @@
 Obj=building
 Name=Long_Goods_Dock
-copyright=MHz & mEGa
+copyright=MHz & mEGa & hextrans
 type=harbour
 
 enables_ware=1

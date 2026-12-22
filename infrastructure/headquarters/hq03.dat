@@ -1,7 +1,7 @@
 ### HQ - Level 3 ###
 obj=building
 Name=HQ3
-copyright=ny911 & MHz
+copyright=ny911 & MHz & hextrans
 type=hq
 hq_level=2
 level=8

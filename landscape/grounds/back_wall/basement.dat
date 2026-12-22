@@ -21,6 +21,7 @@
 #
 Obj=ground
 Name=Basement
+copyright=hextrans
 
 # atlas: 10 cols x 3 rows, cells named basement.<row>.<col>
 

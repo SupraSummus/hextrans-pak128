@@ -1,5 +1,6 @@
 Obj=building
 Name=DenkTrikky
+copyright=unknown & hextrans
 Type=mon
 Passengers=60
 #BackImage[Layout][x Position][y Position][Height][Phase]

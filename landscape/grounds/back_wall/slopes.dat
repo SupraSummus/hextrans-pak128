@@ -21,6 +21,7 @@
 #
 Obj=ground
 Name=Slopes
+copyright=hextrans
 
 # atlas: 10 cols x 3 rows, cells named slopes.<row>.<col>
 

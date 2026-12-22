@@ -1,6 +1,6 @@
 Obj=factory
 name=food_processing_plant
-copyright=James Starr
+copyright=James Starr & hextrans
 
 Location=Land
 DistributionWeight=2

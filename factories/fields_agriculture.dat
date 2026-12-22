@@ -3,7 +3,7 @@
 
 obj=field
 name=cotton_field
-copyright=Vladimir Slavik
+copyright=Vladimir Slavik & hextrans
 
 # 5 images, of which one is snow (if specified in factory file)
 # hence year is divided into four parts, each of three months
@@ -19,7 +19,7 @@ Image[4]=fields_hex.1.4
 
 obj=field
 name=grain_field
-copyright=Raven
+copyright=Raven & hextrans
 
 Image[0]=fields_hex.0.0
 Image[1]=fields_hex.0.1

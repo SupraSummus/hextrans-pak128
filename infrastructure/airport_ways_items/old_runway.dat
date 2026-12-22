@@ -6,7 +6,7 @@
 
 obj=way
 name=old_runway
-copyright=DirrrtyDirk
+copyright=DirrrtyDirk & hextrans
 waytype=air
 cost=175000
 maintenance=3000

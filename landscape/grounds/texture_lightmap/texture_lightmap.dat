@@ -17,6 +17,7 @@
 #
 Obj=ground
 Name=LightTexture
+copyright=hextrans
 
 # atlas: 12 cols x 12 rows, cells named texture_lightmap.<row>.<col>
 

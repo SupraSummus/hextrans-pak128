@@ -25,6 +25,7 @@
 #
 Obj=ground
 Name=ShoreTrans
+copyright=hextrans
 
 # atlas: 12 cols x 141 rows, cells named texture_shore.<row>.<col>
 

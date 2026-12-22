@@ -1,6 +1,6 @@
 Obj=building
 Name=ModernTrainStop
-copyright=Napik & mEGa
+copyright=Napik & mEGa & hextrans
 type=stop
 waytype=track
 enables_pax=1

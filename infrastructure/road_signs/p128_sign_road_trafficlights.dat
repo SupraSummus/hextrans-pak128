@@ -7,7 +7,7 @@
 
 obj=roadsign
 name=traffic_light
-copyright=Napik, Umoxfo
+copyright=Napik, Umoxfo & hextrans
 
 waytype=road
 min_speed=0

@@ -1,6 +1,6 @@
 Obj=building
 Name=SMALL_MANOR
-Copyright=MHz & mEGa
+Copyright=MHz & mEGa & hextrans
 Type=cur
 Passengers=60
 BackImage[0][0][0][0][0][0]=small_manor_hex.0.0

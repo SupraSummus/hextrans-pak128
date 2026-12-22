@@ -1,7 +1,7 @@
 
 Obj=building
 Name=Container2TrainStop
-copyright=Raven
+copyright=Raven & hextrans
 type=stop
 waytype=track
 enables_ware=1

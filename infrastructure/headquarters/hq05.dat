@@ -1,7 +1,7 @@
 ### HQ - Level 5 ###
 obj=building
 Name=HQ5
-copyright=ny911 & Rmax500
+copyright=ny911 & Rmax500 & hextrans
 type=hq
 hq_level=4
 level=64

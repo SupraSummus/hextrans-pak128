@@ -1,7 +1,7 @@
 
 Obj=building
 Name=Terminal1930_AirportBlg
-copyright=MHz
+copyright=MHz & hextrans
 type=extension
 waytype=air
 # must be 1*1

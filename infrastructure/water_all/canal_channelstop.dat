@@ -3,7 +3,7 @@ Name=canal_ChannelStop
 type=stop
 waytype=water
 
-copyright=Patrick & Fabio Gonella
+copyright=Patrick & Fabio Gonella & hextrans
 
 enables_pax=1
 enables_post=1
