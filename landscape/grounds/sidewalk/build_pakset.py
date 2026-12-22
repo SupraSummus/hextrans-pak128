@@ -23,24 +23,21 @@ from tools.threed import hex_synth
 
 
 HEADER_DOC = """\
-One Image[<slope_t>][0] entry per way-buildable hex slope (i.e.
-the subset of valid slopes for which `slope_t::is_way` is true,
-about half of the 141 valid shapes).  The .dat index is the **raw
-slope_t value itself** (base-4 per corner: E=1, SE=4, SW=16, W=64,
-NW=256, NE=1024) so the engine's ground-tile lookup
-(`ground_desc_t::sidewalk->get_image(slope_t::lower_min_corner(slope))`,
-mirroring `borders` and `marker`) lands on this cell directly
-without a compact-index translation table.  Slopes a way can't
-cross are absent from the atlas; the engine never asks for a
-sidewalk on those tiles (city roads can't be built there).
+Two flat cells: Image[0][0] the bare pavement, Image[0][1] under snow.
+The engine tiles each into a texture and lights it with the lightmap
+of every ground shape, as it does the climates (`pavement_cell` in the
+engine's `ground_desc.cc`), so no sloped cell is read.
 
 Replaces upstream pak128's `Obj=misc Sidewalk` descriptor that was
 keyed by the legacy 4-corner sprite index — see
 `landscape/grounds/sidewalk/src/` for the upstream art kept as
 reference.
-
-Per-line comment carries the per-corner height tuple (E SE SW W NW NE).
 """
+
+
+def entries(geom):
+    yield 0, 0, (render.BARE,), "bare"
+    yield 0, 1, (render.SNOWY,), "under snow"
 
 
 if __name__ == "__main__":
@@ -49,7 +46,7 @@ if __name__ == "__main__":
         asset_name="sidewalk",
         obj_name="Sidewalk",
         header_doc=HEADER_DOC,
-        render_cell=lambda slope, half, geom: render.render_sidewalk(slope, geom=geom),
-        iter_entries=hex_synth.slope_keyed_entries(halves=1,
-                                                   slope_filter=hex_synth.slope_is_way),
+        render_cell=render.render_sidewalk,
+        iter_entries=entries,
+        default_cols=2,
     )
