@@ -9,16 +9,12 @@ slope's lifted vertices, drawn as an open polyline:
 
 The two halves bracket tile content at draw time — back drawn
 before vehicles/buildings, front drawn after — so the cursor
-silhouette wraps around objects on the tile.  This mirrors
-`synth_overlay::build_marker` in the engine.
+silhouette wraps around objects on the tile.
 
 Style follows the legacy pak128 cursor: bright orange lines
 (255, 128, 0) on a transparent background, matching the only
 non-background colour in the upstream `marker.png` this fork
-overwrites.  Diverges from the engine's debug-yellow
-`OUTLINE_COLOR = 0x7FE0` for the same reason borders does — the
-engine's synth path ships with debug-friendly redundancy; the
-baked pakset deliverable follows the legacy art convention.
+overwrites.
 
 Usage:
     render.py <slope> <half> <out.png>   # half ∈ {front, back}
@@ -55,8 +51,7 @@ def render_marker(slope: int, background: bool,
 
     path = hex_synth.HEX_BACK_PATH if background else hex_synth.HEX_FRONT_PATH
     buf = np.zeros((geom.h, geom.w, 4), dtype=np.uint8)
-    hex_synth.rasterise_outline(buf, geom, slope, path,
-                                OUTLINE_COLOR_RGB, closed=False)
+    buf[hex_synth.outline_mask(slope, path, geom)] = (*OUTLINE_COLOR_RGB, 255)
     return buf
 
 

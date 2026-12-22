@@ -14,9 +14,9 @@ import math
 from pathlib import Path
 
 import numpy as np
-from PIL import Image, ImageDraw, ImageFilter
+from PIL import Image
 
-from .hex_synth import HexGeom
+from .hex_synth import HexGeom, silhouette_mask
 from .render import HexCamera, Model, render
 
 SQRT3 = math.sqrt(3)
@@ -108,16 +108,13 @@ def render_tiles(model: Model, dims: tuple[int, int], *, levels: int = 4,
 
 
 def ground_cell(geom: HexGeom) -> Image.Image:
-    """Temperate grass cut to one hex, grown a pixel so neighbouring
-    cells overlap instead of leaving gaps along the slanted edges."""
+    """Temperate grass cut to the flat tile."""
     climate = Image.open(CLIMATE_PNG).convert("RGBA")
     grass = climate.crop((TEMPERATE * 128, 0,
                           TEMPERATE * 128 + geom.w, geom.h))
-    mask = Image.new("L", grass.size, 0)
-    ImageDraw.Draw(mask).polygon(
-        [(geom.vx[i], geom.vy_base[i]) for i in range(6)], fill=255)
+    mask = Image.fromarray(silhouette_mask(0, geom))
     cell = Image.new("RGBA", grass.size, (0, 0, 0, 0))
-    cell.paste(grass, (0, 0), mask.filter(ImageFilter.MaxFilter(3)))
+    cell.paste(grass, (0, 0), mask)
     return cell
 
 
