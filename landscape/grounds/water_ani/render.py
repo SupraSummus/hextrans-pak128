@@ -2,9 +2,7 @@
 """Canonical renderer for the hex pakset's animated open-water cells.
 
 Per-(depth, stage) cell carrying the flat hex silhouette filled with
-a procedural sparkle pattern.  No engine `synth_overlay::*` reference
-exists for water (unlike lightmap / borders / marker), so the
-renderer is the source of truth; the diff against the legacy square
+a procedural sparkle pattern.  The diff against the legacy square
 `water_ani.png` is qualitative — see `compare.py`.
 
 Style mirrors the legacy: dark navy base + sparse glint pixels that
@@ -126,9 +124,7 @@ def render_water(stage: int, depth: int = 0,
     glint_rgb = _shade(GLINT_RGB, factor)
 
     buf = np.zeros((geom.h, geom.w, 4), dtype=np.uint8)
-    xs_poly, ys_poly = list(geom.vx), geom.lifted_vy(0)
-    hex_synth.fill_polygon(buf, xs_poly, ys_poly, base_rgb)
-    hex_synth.seal_horizontal_edges(buf, xs_poly, ys_poly, base_rgb)
+    buf[hex_synth.silhouette_mask(0, geom)] = (*base_rgb, 255)
 
     # Stable sort + constant K = exactly K glints per stage regardless
     # of hash collisions, so per-frame DC is bit-identical.

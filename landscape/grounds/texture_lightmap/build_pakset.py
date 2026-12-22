@@ -2,7 +2,7 @@
 """Bake the hex pakset's ground deliverable from `render.py`.
 
 Thin caller of `hex_synth.bake_pakset` — see that helper for the
-shared atlas / .dat / argparse skeleton across synth-overlay
+shared atlas / .dat / argparse skeleton across the ground
 families.  This file carries only the lightmap-specific bits: the
 `render_cell` callback (which delegates to
 `render.render_lightmap`) and the per-asset doc paragraph that

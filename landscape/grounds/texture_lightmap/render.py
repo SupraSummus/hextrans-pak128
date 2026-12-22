@@ -9,13 +9,6 @@ the engine multiplies the two via `create_textured_tile`, so we never
 need to bake climate colours into a candidate render — only the
 lightmap.
 
-An earlier crash-fast probe validated bit-for-bit that this renderer
-reproduces the engine's `synth_overlay::rasterise_ground` flat-tile
-output across all 8 climates, so we trust the documented constants in
-`synth_geometry.h` (vertex layout, lift, fill convention).  Going forward this script *is* the canonical source
-of truth for the hex ground deliverable; the engine's in-process synth
-path is just a runtime fallback floor.
-
 Per-region shading uses `hex_synth.find_min_partition`, the engine's
 `ground_surface.h` cut, so multi-region slopes
 (saddles, wedges) get one shaded face per coplanar region rather than
@@ -24,7 +17,7 @@ a single average shade (`hex_synth.face_shading`).
 Geometry, slope decoding, partitioning, and polygon fill are pulled
 from `tools/threed/hex_synth.py` so the per-asset bakers (lightmap,
 borders, …) share one definition of "what is a hex slope" and stay in
-lockstep when the engine's synth_geometry constants move.
+lockstep.
 
 Usage:
     render.py <slope> <out.png>          # one lightmap cell
@@ -48,6 +41,7 @@ from tools.threed.hex_synth import (
     iter_region_shading,
     iter_valid_slopes,
     region_face,
+    silhouette_mask,
 )
 from tools.threed.lightmap import brightness_to_grey
 
@@ -66,8 +60,25 @@ def _check_slopes_show() -> None:
 _check_slopes_show()
 
 
-def render_lightmap(slope: int, geom: HexGeom | None = None) -> np.ndarray:
-    """Render one slope's lightmap cell.
+def _check_tiles_meet() -> None:
+    """Flat tiles on the engine's lattice, a column step `(3u, u)` and a
+    row step `(0, 2u)` (`display/hex_proj.h`), cover each pixel once."""
+    geom = HexGeom()
+    u = geom.u
+    y, x = np.nonzero(silhouette_mask(0, geom))
+    column = x // (3 * u)
+    cover = np.zeros((2 * u, 3 * u), dtype=int)
+    np.add.at(cover, ((y - column * u) % (2 * u), x % (3 * u)), 1)
+    assert (cover == 1).all(), "flat tiles overlap or leave gaps"
+
+
+_check_tiles_meet()
+
+
+def render_lightmap(slope: int, geom: HexGeom | None = None,
+                    regions: list[list[int]] | None = None) -> np.ndarray:
+    """Render one slope's lightmap cell, cut into `regions`, by default
+    those of natural ground.
 
     Per-region brightness from `hex_synth.iter_region_shading`, encoded
     as a dithered 5-bit grey via `brightness_to_grey` — see
@@ -77,16 +88,16 @@ def render_lightmap(slope: int, geom: HexGeom | None = None) -> np.ndarray:
     Hex shape is carried in the alpha channel (255 inside, 0 outside).
     The engine's `create_textured_tile` walks the lightmap RLE, so the
     transparent border becomes the implicit hex mask in the final
-    composited tile.  The regions are `hex_synth.iter_region_polygons`'
-    so `silhouette_mask` can't drift away from this baker's silhouette
-    by construction.
+    composited tile.
     """
     if geom is None:
         geom = HexGeom()
+    if regions is None:
+        regions = find_min_partition(slope)
 
     buf = np.zeros((geom.h, geom.w, 4), dtype=np.uint8)
     iy, ix = np.mgrid[0:geom.h, 0:geom.w]
-    for mask, brightness in iter_region_shading(slope, geom):
+    for mask, brightness in iter_region_shading(slope, regions, geom):
         buf[mask, :3] = brightness_to_grey(brightness, ix[mask], iy[mask])
         buf[mask, 3] = 255
 

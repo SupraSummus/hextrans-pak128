@@ -74,11 +74,6 @@ ARTIFICIAL = FenceStyle(color=(99, 49, 16), height=6 / 16,
                         rails=(1 / 3, 2 / 3), posts=8)
 
 
-def _lerp_int(a: int, b: int, k: int, n: int) -> int:
-    """`a + (b - a) * k / n` in integers, rounded half up."""
-    return a + ((b - a) * k * 2 + n) // (2 * n)
-
-
 def render_fence(wall: int, artificial: bool,
                  geom: hex_synth.HexGeom | None = None) -> np.ndarray:
     """Render one fence cell.
@@ -95,19 +90,17 @@ def render_fence(wall: int, artificial: bool,
     top = max(1, round(style.height * geom.lift))
     buf = np.zeros((geom.h, geom.w, 4), dtype=np.uint8)
 
-    a, b = hex_synth.CLIFF_WALL_ENDPOINTS[wall]
-    ax, ay = geom.vx[a], geom.vy_base[a]
-    bx, by = geom.vx[b], geom.vy_base[b]
-
+    fence = np.zeros((geom.h, geom.w), dtype=bool)
     for frac in style.rails:
         rise = max(1, round(frac * top))
-        hex_synth.draw_line(buf, ax, ay - rise, bx, by - rise,
-                            style.color)
+        fence |= hex_synth.wall_mask(wall, rise - 1, rise, rise, geom)
     if style.posts:
-        for k in range(style.posts + 1):
-            px = _lerp_int(ax, bx, k, style.posts)
-            py = _lerp_int(ay, by, k, style.posts)
-            hex_synth.draw_line(buf, px, py, px, py - top, style.color)
+        wood = hex_synth.wall_mask(wall, 0, top, top, geom)
+        columns = np.flatnonzero(wood.any(axis=0))
+        ends = columns[0], columns[-1]
+        posts = np.linspace(*ends, style.posts + 1).round().astype(int)
+        fence[:, posts] |= wood[:, posts]
+    buf[fence] = (*style.color, 255)
     return buf
 
 

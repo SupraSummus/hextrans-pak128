@@ -44,8 +44,7 @@ Conventions:
 - Square camera: yaw 45 deg around z, pitch ~29.5 deg above horizontal
   (calibrated against the texture_lightmap flat tile bbox).
 - Hex camera: flat-top, no yaw — world +x is screen-right, world +y is
-  screen-up.  Anchored to the engine's `HexGeom` (`tools/threed/hex_synth.py`,
-  mirroring `synth_geometry.h`): the world hex of radius `HEX_TILE_RADIUS`
+  screen-up.  Anchored to the engine's `HexGeom` (`tools/threed/hex_synth.py`): the world hex of radius `HEX_TILE_RADIUS`
   maps onto the engine's W-wide × W/2-tall flat-top silhouette so a 3D
   scene shares one geometry source with the parametric ground bakers.
   That silhouette fixes its elevation at 35.26 deg (`hex_synth.HEX_ELEV`).

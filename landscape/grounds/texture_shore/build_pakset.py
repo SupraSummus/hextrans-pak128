@@ -2,7 +2,7 @@
 """Bake the hex pakset's shore-transition deliverable from `render.py`.
 
 Thin caller of `hex_synth.bake_pakset` — see that helper for the
-shared atlas / .dat / argparse skeleton across synth-overlay
+shared atlas / .dat / argparse skeleton across the ground
 families.
 
 Run:

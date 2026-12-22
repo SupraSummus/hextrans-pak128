@@ -8,15 +8,10 @@ NW → W — drawn over the tile when `grund_t::show_grid` is on.
 Hex equivalent of square pak128's `borders.png` convention: each
 tile only draws its top/back edges; the south neighbour's back
 edges cover this tile's south side, so the union over all tiles
-paints every grid edge exactly once.  Diverges from
-`synth_overlay::build_border`, which draws a closed 6-edge outline
-per tile (every shared edge twice) — the engine's synth path is a
-runtime fallback floor and ships with debug-friendly redundancy;
-the baked pakset deliverable follows the legacy art convention.
+paints every grid edge exactly once.
 
 Style also follows the legacy: thin dark-grey lines on a
-transparent background, not the engine's debug-yellow
-`OUTLINE_COLOR = 0x7FE0`.
+transparent background.
 
 Usage:
     render.py <slope> <out.png>          # one border cell
@@ -49,8 +44,8 @@ def render_border(slope: int, geom: hex_synth.HexGeom | None = None) -> np.ndarr
         geom = hex_synth.HexGeom()
 
     buf = np.zeros((geom.h, geom.w, 4), dtype=np.uint8)
-    hex_synth.rasterise_outline(buf, geom, slope, hex_synth.HEX_BACK_PATH,
-                                OUTLINE_COLOR_RGB, closed=False)
+    buf[hex_synth.outline_mask(slope, hex_synth.HEX_BACK_PATH, geom)] = (
+        *OUTLINE_COLOR_RGB, 255)
     return buf
 
 

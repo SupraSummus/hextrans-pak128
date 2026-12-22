@@ -450,14 +450,3 @@ single-tier glint amplitude too high; multi-tier brightness (e.g.
 keeping mean exact.  Both deferred until the deliverable is in-game
 and the cartoon-vs-realistic balance can be judged against the
 rest of the hex tileset.
-
-**Comments still cite the engine's dropped `synth_overlay`.**
-The engine dropped `synth_overlay` and `synth_geometry.h` (`13ce68197`),
-so `tools/threed/hex_synth.py` no longer mirrors them:
-it is the source the ground bakers draw from.
-Its docstring and section headers, `tools/threed/render.py`
-and the `render.py` docstrings under `landscape/grounds/`
-still name them as the ground truth.
-Point each at the engine code that still holds the constant,
-such as `display/hex_proj.h`,
-or else drop the citation.

@@ -3,24 +3,14 @@
 # Do not edit by hand — regenerate after changing the canonical renderer.
 #
 # Per-`(axis, slope)` ground lightmap for tiles carrying a way along
-# that axis.  Replaces the natural-ground `texture_lightmap` lookup
-# for those tiles: the central chord strip is rendered at the way's
-# chord height, the two off-axis corner triangles at the slope's
-# natural corner heights so a *cut* or *nasyp* reads as the corner
-# triangle slanting up or down to meet the chord plane.
+# that axis, in place of the slope's `LightTexture` cell and coloured
+# like it with each climate's texture (`tools/threed/lightmap.py`).
 #
-# Cells are **lightmaps**, not pigmented sprites: RGB carries the
-# ground's grey (`hex_synth.face_shading`), alpha is the coverage mask.
-# The engine composes a final tile at startup via
-# `create_textured_tile(way_ground, boden_texture[climate])` so the
-# tile shows the same earth/grass texture as a normal ground tile,
-# shaded as the ground — see `tools/threed/lightmap.py` for
-# the multiplier convention.
+#   * `axis` in 0..2: 0=NS, 1=NE-SW, 2=NW-SE.
+#   * `slope` is the raw normalised `slope_t` value (base-4 per corner).
 #
-#   * `axis` in 0..2 — 0=NS, 1=NE-SW, 2=NW-SE.
-#   * `slope` is the raw normalised `slope_t` value (base-4 per
-#     corner); engine callers normalise via
-#     `slope_t::lower_min_corner` before lookup.
+# Slopes on which an edge the way crosses is not level have no cell:
+# the engine draws them as natural ground.
 #
 # Sparsity: 57 populated entries.
 #

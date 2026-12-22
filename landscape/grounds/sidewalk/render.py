@@ -9,8 +9,7 @@ ground it also serves as the building's footpath sprite via `gebaeude.cc`.
 
 Geometry, slope decoding, partitioning, and polygon fill come from
 `tools/threed/hex_synth.py` so this baker stays in lockstep with the
-rest of the parametric ground family (lightmap, borders, marker, …)
-when the engine's `synth_geometry.h` constants move.
+rest of the parametric ground family (lightmap, borders, marker, …).
 
 Usage:
     render.py <slope> <out.png>          # one sidewalk cell
@@ -28,6 +27,7 @@ from PIL import Image
 from tools.threed.hex_synth import (
     DEFAULT_W,
     HexGeom,
+    find_min_partition,
     hash_noise01,
     iter_region_shading,
 )
@@ -61,7 +61,8 @@ def render_sidewalk(slope: int, geom: HexGeom | None = None) -> np.ndarray:
         geom = HexGeom()
 
     buf = np.zeros((geom.h, geom.w, 4), dtype=np.uint8)
-    for mask, brightness in iter_region_shading(slope, geom):
+    for mask, brightness in iter_region_shading(
+            slope, find_min_partition(slope), geom):
         buf[mask, :3] = np.clip(BASE_RGB * brightness[:, None], 0, 255).astype(np.uint8)
         buf[mask, 3] = 255
 

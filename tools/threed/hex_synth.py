@@ -1,22 +1,15 @@
 """Shared utilities for the parametric hex synth pipeline.
 
 Mirror of the engine's slope geometry (`display/hex_proj.h`) and plane
-partition (`ground/ground_surface.h`), and the polygon fill convention
-of its former `synth_overlay` rasteriser.  Keeping a single Python copy
+partition (`ground/ground_surface.h`), and the polygon fill that makes
+neighbouring tiles meet (`below_path`).  Keeping a single Python copy
 here means the per-asset bakers (lightmap, borders, marker, alpha,
 back_wall) all share one definition of "what is a hex slope" and one
-implementation of the integer math the engine bakes into its PIXVAL
-buffers.
+implementation of the integer math of their silhouettes.
 
 Asset-specific renderers (per-region shading for the lightmap,
 6-edge outline for borders, …) live next to the asset they bake; this
 module only carries what's universal across them.
-
-An earlier crash-fast probe validated bit-for-bit that the lightmap
-renderer reproduces the engine's flat-tile output across all 8
-climates, so the constants here (`HexGeom`, fill convention)
-are known reproducible.  Border / marker / alpha bakers reuse the same
-geometry without re-validating each time.
 """
 
 from __future__ import annotations
@@ -29,7 +22,7 @@ from pathlib import Path
 import numpy as np
 
 
-# ---- Engine constants (from `src/simutrans/descriptor/synth_geometry.h`) ----
+# ---- Engine constants ------------------------------------------------------
 
 # pak128 raster width.  `u = W/4` is the natural lattice unit and
 # drops into the pakset's 128x128 cell layout.  Override via --w when
@@ -53,9 +46,7 @@ def tile_raster_scale_y(v: int, rh: int) -> int:
 def hex_height_raster_scale_y(height_steps: int, w: int) -> int:
     # `display/hex_proj.h`: matches the legacy square
     # `tile_raster_scale_y` so base-elevation, per-corner relief and
-    # object z-offsets share one projection.  An earlier revision
-    # halved this for the synthetic ground bbox; that motivation
-    # lapsed once pakset-owned `HexLightTexture` replaced synth ground.
+    # object z-offsets share one projection.
     return tile_raster_scale_y(height_steps, w)
 
 
@@ -112,13 +103,16 @@ def decode_corner_heights(slope: int) -> list[int]:
     return [(slope // CORNER_WEIGHTS[i]) % 4 for i in range(CORNER_COUNT)]
 
 
-# ---- synth_hex_geometry replication (from synth_geometry.h) ---------------
+# ---- Tile geometry ---------------------------------------------------------
 
 class HexGeom:
-    """The output of `synth_overlay::synth_hex_geometry(u, height_step)`.
+    """The hex tile in its image cell, `raster_w` pixels wide.
 
-    Mirrors the C++ struct field for field — kept verbose rather than
-    folded into a function so the call sites read like the engine's.
+    `vx`, `vy_base` are the corners of the flat tile, where the engine's
+    lattice (`display/hex_proj.h`) has them: the corners of neighbouring
+    tiles are the same points of the screen.  A point `(x, y)` is the
+    top left corner of pixel `(x, y)`, so the E and south corners lie on
+    the far border of the cell.
     """
 
     def __init__(self, raster_w: int = DEFAULT_W, height_step: int = HEIGHT_STEP):
@@ -130,12 +124,11 @@ class HexGeom:
         self.h = 2 * u + self.top_pad
         self.top_y = self.top_pad
         self.mid_y = self.top_pad + u
-        self.bot_y = self.top_pad + 2 * u - 1
+        self.bot_y = self.top_pad + 2 * u
 
-        # Vertex screen X (independent of slope) and Y baseline (no lift).
         self.vx = [0] * CORNER_COUNT
         self.vy_base = [0] * CORNER_COUNT
-        self.vx[E ] = self.w - 1; self.vy_base[E ] = self.mid_y
+        self.vx[E ] = 4 * u;      self.vy_base[E ] = self.mid_y
         self.vx[SE] = 3 * u;      self.vy_base[SE] = self.bot_y
         self.vx[SW] = u;          self.vy_base[SW] = self.bot_y
         self.vx[W_C] = 0;         self.vy_base[W_C] = self.mid_y
@@ -146,10 +139,6 @@ class HexGeom:
         """All 6 corner screen-y values for `slope`, with corner lift applied.
 
         Y grows down; corner height lifts UP, so subtract `ch[i]*lift`.
-        Single decode of `slope` into corner heights, vs. one decode per
-        `vy(slope, corner)` call — the loop callers in
-        `synth_overlay.cc::rasterise_outline` and `iter_region_polygons`
-        both want the full vector, not one corner at a time.
         """
         ch = decode_corner_heights(slope)
         return [self.vy_base[i] - ch[i] * self.lift for i in range(CORNER_COUNT)]
@@ -161,9 +150,8 @@ class HexGeom:
 HEX_ELEV = math.asin(1.0 / math.sqrt(3.0))
 
 
-# Canonical corner traversal paths matching `synth_overlay.cc`:
+# The two halves of the tile outline:
 #
-#   FULL_PATH  — closed 6-edge hex outline (engine debug-grid).
 #   BACK_PATH  — open polyline of the 3 north-side edges
 #                (E → NE → NW → W).  Pakset border + marker back-half.
 #   FRONT_PATH — open polyline of the 3 south-side edges
@@ -174,7 +162,6 @@ HEX_ELEV = math.asin(1.0 / math.sqrt(3.0))
 # their FRONT, etc.), so painting BACK_PATH per tile across the world
 # covers every grid line once.  Square pak128 `borders.png` uses the
 # same single-side convention, just rotated for the square topology.
-HEX_FULL_PATH  = (E, SE, SW, W_C, NW, NE)
 HEX_BACK_PATH  = (E, NE, NW, W_C)
 HEX_FRONT_PATH = (E, SE, SW, W_C)
 
@@ -229,50 +216,40 @@ def decode_cliff_index(index: int) -> tuple[int, int]:
     return index % 3, index // 3
 
 
+def wall_mask(wall: int, foot: int, top_a: int, top_b: int,
+              geom: HexGeom) -> np.ndarray:
+    """Boolean (H, W) mask of a wall standing on edge `wall` of the flat
+    tile (`CLIFF_WALL_ENDPOINTS`): from `foot` pixels above the edge up
+    to `top_a` and `top_b` above its two corners."""
+    a, b = CLIFF_WALL_ENDPOINTS[wall]
+    ax, ay = geom.vx[a], geom.vy_base[a]
+    bx, by = geom.vx[b], geom.vy_base[b]
+    return polygon_mask([ax, bx, bx, ax],
+                        [ay - foot, by - foot, by - top_b, ay - top_a], geom)
+
+
 def render_cliff_cell(wall: int, h1: int, h2: int, color,
                       geom: HexGeom | None = None) -> "np.ndarray":
     """Render one cliff-face cell into a HxWx4 RGBA buffer.
 
     `(h1, h2)` are the endpoint lifts in height-steps; `color` is the
-    flat fill (RGB or RGBA tuple).  Returns an all-transparent buffer
-    for `(0, 0)` — the engine's "no cliff" cell.
+    flat RGB fill.  `(0, 0)`, the engine's "no cliff", covers nothing.
     """
     if geom is None:
         geom = HexGeom()
 
     buf = np.zeros((geom.h, geom.w, 4), dtype=np.uint8)
-    if h1 == 0 and h2 == 0:
-        return buf
-
-    a, b = CLIFF_WALL_ENDPOINTS[wall]
-    ax, ay = geom.vx[a], geom.vy_base[a]
-    bx, by = geom.vx[b], geom.vy_base[b]
-
-    xs = [ax, bx, bx,                   ax                  ]
-    ys = [ay, by, by - h2 * geom.lift,  ay - h1 * geom.lift ]
-    fill_polygon(buf, xs, ys, color)
-    seal_horizontal_edges(buf, xs, ys, color)
+    buf[wall_mask(wall, 0, h1 * geom.lift, h2 * geom.lift, geom)] = (*color, 255)
     return buf
 
 
 # ---- Way-axis geometry (nasyp / way-cut) ----------------------------------
 #
-# A way running through a hex tile on one of the three axes occupies a
-# chord strip of half-width `WAY_HALF_WIDTH` from one touched edge
-# midpoint to the opposite midpoint, at chord height `h_way`.  Outside
-# the strip is natural ground at the slope's corner heights.  With
-# `WAY_HALF_WIDTH = 0.5` (one edge length wide, matching the touched
-# edge), the strip exactly spans corner-to-corner along the touched
-# edges — i.e. the central rectangle of the hex.  The two off-axis
-# corner triangles of the hex (apex at the off-axis corner, base
-# along the chord strip's long edge) carry natural ground at the
-# slope's corner heights.  Where the chord plane differs from the
-# corner the corner triangle slants — a *cut* if the corner rises
-# above the chord, a *nasyp* (embankment) if it sinks below.  Sized
-# this way so any way fits inside the strip regardless of its own
-# painted width.
-
-WAY_HALF_WIDTH = 0.5
+# A way crosses the tile between two opposite edges, both level, on the
+# strip between them.  The two corners beside the strip keep their
+# height: the ground rises to them from the strip (a *cut*) or falls
+# (a *nasyp*, embankment).  So the ground of a way is that of its slope,
+# cut along the strip (`way_partition`).
 
 # Tile corner positions in world XY.  Hex circumradius matches
 # `tools/threed/way.py::HEX_TILE_RADIUS = 1.0` so corners sit at
@@ -297,88 +274,33 @@ AXIS_EDGE_CORNERS = {
     NW_SE: ((W_C, NW), (E,  SE )),
 }
 
-# Off-axis corners per axis: `(off_pos, off_neg)`.  `off_pos` sits on
-# the axis's +perp side (perpendicular obtained by 90° CCW rotation of
-# the axis direction edge1_mp → edge2_mp); `off_neg` on the -perp
-# side.  Hand-verified per axis.
-AXIS_OFF_AXIS_CORNERS = {
-    NS:    (E,  W_C),
-    NE_SW: (SE, NW ),
-    NW_SE: (NE, SW ),
-}
 
+def way_edges_level(slope: int, axis: int) -> bool:
+    """Whether both edges a way on `axis` crosses are level on `slope`.
 
-def axis_corners(slope: int, axis: int):
-    """Return `(a0, a1, b0, b1)` corner heights for `axis` on `slope`."""
-    ch = decode_corner_heights(slope)
-    (a0_i, a1_i), (b0_i, b1_i) = AXIS_EDGE_CORNERS[axis]
-    return ch[a0_i], ch[a1_i], ch[b0_i], ch[b1_i]
-
-
-def axis_h_way(slope: int, axis: int):
-    """Return `(h_edge1, h_edge2)` for the way's chord on `axis`, or
-    `None` if the axis is not way-buildable on `slope`.
-
-    Both touched edges must be internally level (`a0 == a1` and
-    `b0 == b1`).  This is the "terrain-way height must match at the
-    tile edge" rule from `dataobj/ribi.h::slope_level_edge_h`: a way
-    crossing an edge midpoint must have its chord height match
-    `(a0 + a1) / 2`, which under single-step slopes is integer only
-    when `a0 == a1`.  Mixed-corner edges where one corner equals the
-    chord height but the other doesn't are admitted by the engine's
-    `chord_h_axis` for the placement check ("the way rests on the
-    level corner") but produce a way/terrain step at the edge
-    midpoint that the way_ground baker can't represent honestly —
-    and the user-facing rendering of those configurations doesn't
-    read right anyway.
-
-    Within the level-edge constraint:
-      * Flat chord when `a0 == b0`, both edges at the same H.
-      * Narrow ramp when `|a0 - b0| == 1`.
-      * Planar double-edge ramp when `|a0 - b0| == 2` (`*_double`
-        slopes only).
+    The engine also lets a way rest on one corner of an edge
+    (`chord_h_axis`), which leaves a step at the edge no ground can show.
     """
-    a0, a1, b0, b1 = axis_corners(slope, axis)
-    if a0 != a1 or b0 != b1:
-        return None
-    if abs(a0 - b0) <= 2:
-        return a0, b0
-    return None
+    ch = decode_corner_heights(slope)
+    return all(ch[a] == ch[b] for a, b in AXIS_EDGE_CORNERS[axis])
 
 
-def axis_edge_midpoints(axis: int):
-    """`(mp1, mp2)` for the touched-edge midpoints (world XY)."""
-    (a0_i, a1_i), (b0_i, b1_i) = AXIS_EDGE_CORNERS[axis]
-    mp1 = ((HEX_CORNER_XY[a0_i][0] + HEX_CORNER_XY[a1_i][0]) / 2.0,
-           (HEX_CORNER_XY[a0_i][1] + HEX_CORNER_XY[a1_i][1]) / 2.0)
-    mp2 = ((HEX_CORNER_XY[b0_i][0] + HEX_CORNER_XY[b1_i][0]) / 2.0,
-           (HEX_CORNER_XY[b0_i][1] + HEX_CORNER_XY[b1_i][1]) / 2.0)
-    return mp1, mp2
+def way_partition(axis: int) -> list[list[int]]:
+    """The regions (as `find_min_partition`'s) of the ground under a way
+    on `axis`: the strip and the triangle on either side of it."""
+    strip = sorted(sum(AXIS_EDGE_CORNERS[axis], ()))
+    beside = [i for i in range(CORNER_COUNT) if i not in strip]
+    return [strip] + [[(i + d) % CORNER_COUNT for d in (-1, 0, 1)]
+                      for i in beside]
 
-
-def axis_unit_vector(axis: int):
-    mp1, mp2 = axis_edge_midpoints(axis)
-    dx, dy = mp2[0] - mp1[0], mp2[1] - mp1[1]
-    n = math.sqrt(dx * dx + dy * dy)
-    return (dx / n, dy / n)
-
-
-def axis_perp_vector(axis: int):
-    """Unit perpendicular (90° CCW from the axis direction)."""
-    ux, uy = axis_unit_vector(axis)
-    return (-uy, ux)
-
-
-# ---- Slope validity -------------------------------------------------------
 
 def slope_is_valid(slope: int) -> bool:
     """Whether a raw slope_t encoding is a normalised pakset slope.
 
     Two constraints:
 
-    * **Per-edge delta ≤ 1.** The constraint `synth_overlay::init`
-      enforces — slopes with a steeper jump can't appear on real
-      terrain.
+    * **Per-edge delta ≤ 1.** Slopes with a steeper jump can't appear
+      on real terrain.
 
     * **min(corner_heights) == 0.** Base elevation lives in the tile's
       `hgt` field, not in the slope encoding, so e.g. (1,1,1,0,0,0)
@@ -666,110 +588,30 @@ def find_min_partition(slope: int) -> list[list[int]]:
     return best if best is not None else [[0, 1, 2, 3, 4, 5]]
 
 
-def trivial_partition() -> list[list[int]]:
-    """Single-region cover used as a no-op partition (e.g. for callers
-    that don't care about per-region shading).  `find_min_partition` is
-    the right call for canonical pakset output."""
-    return [[E, SE, SW, W_C, NW, NE]]
+# ---- Polygon fill ---------------------------------------------------------
+
+def below_path(xs: list[int], ys: list[int], geom: HexGeom) -> np.ndarray:
+    """Boolean (H, W) mask of the pixels below an odd number of edges of
+    the path through the corners `(xs, ys)`, whole numbers: those under
+    an open path that runs across, those inside a closed one.
+
+    Where an edge splits a pixel column depends on nothing but the edge.
+    So whatever meets along it, two tiles or a cliff and its ground,
+    meets pixel for pixel."""
+    mask = np.zeros((geom.h, geom.w), dtype=bool)
+    rows = np.arange(geom.h)[:, None]
+    for xa, ya, xb, yb in zip(xs, ys, xs[1:], ys[1:]):
+        columns = np.arange(min(xa, xb), max(xa, xb))
+        # height of the edge at the pixel centres, rounded half up
+        rise, run = (2 * (columns - xa) + 1) * (yb - ya), 2 * (xb - xa)
+        mask[:, columns] ^= rows >= ya + (2 * rise + run) // (2 * run)
+    return mask
 
 
-# ---- Polygon fill (independent re-implementation of synth_overlay.cc) -----
-
-def fill_polygon(buf: np.ndarray, xs: list[int], ys: list[int],
-                 color_rgb: tuple[int, int, int]):
-    """Even-odd half-open scanline fill into an HxWx4 RGBA buffer.
-
-    Independent re-implementation — not copied from synth_overlay.cc.  The
-    crash-fast question is whether two from-scratch fills produce the
-    same pixels under the same vertices and conventions.
-    """
-    h, w, _ = buf.shape
-    n = len(xs)
-    y_min = max(0, min(ys))
-    y_max = min(h - 1, max(ys))
-
-    for y in range(y_min, y_max + 1):
-        xints: list[int] = []
-        for i in range(n):
-            j = (i + 1) % n
-            ya, yb = ys[i], ys[j]
-            if ya == yb:
-                continue  # skip horizontal edges (parity)
-            y_lo = min(ya, yb)
-            y_hi = max(ya, yb)
-            if y < y_lo or y >= y_hi:
-                continue
-            xa, xb = xs[i], xs[j]
-            num = (y - ya) * (xb - xa)
-            den = (yb - ya)
-            q = abs(num) // abs(den)
-            if (num < 0) ^ (den < 0):
-                q = -q
-            xints.append(xa + q)
-        xints.sort()
-        for k in range(0, len(xints) - 1, 2):
-            x0 = max(0, xints[k])
-            x1 = min(w - 1, xints[k + 1])
-            if x0 <= x1:
-                buf[y, x0:x1 + 1, 0] = color_rgb[0]
-                buf[y, x0:x1 + 1, 1] = color_rgb[1]
-                buf[y, x0:x1 + 1, 2] = color_rgb[2]
-                buf[y, x0:x1 + 1, 3] = 255
-
-
-def seal_horizontal_edges(buf: np.ndarray, xs: list[int], ys: list[int],
-                          color_rgb: tuple[int, int, int]):
-    """Fill horizontal polygon edges that the parity scanline skips."""
-    h, w, _ = buf.shape
-    n = len(xs)
-    for i in range(n):
-        j = (i + 1) % n
-        if ys[i] != ys[j]:
-            continue
-        y = ys[i]
-        if y < 0 or y >= h:
-            continue
-        x0 = min(xs[i], xs[j])
-        x1 = max(xs[i], xs[j])
-        x0 = max(0, x0)
-        x1 = min(w - 1, x1)
-        buf[y, x0:x1 + 1, 0] = color_rgb[0]
-        buf[y, x0:x1 + 1, 1] = color_rgb[1]
-        buf[y, x0:x1 + 1, 2] = color_rgb[2]
-        buf[y, x0:x1 + 1, 3] = 255
-
-
-# ---- Line drawing (from synth_overlay.cc draw_line) -----------------------
-
-def draw_line(buf: np.ndarray, x0: int, y0: int, x1: int, y1: int,
-              color_rgb: tuple[int, int, int]):
-    """Bresenham line into an HxWx4 RGBA buffer with full-alpha output.
-
-    Mirrors `synth_overlay.cc::draw_line` — same dy negation trick and
-    same `2*err` step decisions, so two callers (engine and bake) lay
-    pixels along identical integer paths.
-    """
-    h, w, _ = buf.shape
-    dx = abs(x1 - x0)
-    dy = -abs(y1 - y0)
-    sx = 1 if x0 < x1 else -1
-    sy = 1 if y0 < y1 else -1
-    err = dx + dy
-    while True:
-        if 0 <= x0 < w and 0 <= y0 < h:
-            buf[y0, x0, 0] = color_rgb[0]
-            buf[y0, x0, 1] = color_rgb[1]
-            buf[y0, x0, 2] = color_rgb[2]
-            buf[y0, x0, 3] = 255
-        if x0 == x1 and y0 == y1:
-            break
-        e2 = 2 * err
-        if e2 >= dy:
-            err += dy
-            x0 += sx
-        if e2 <= dx:
-            err += dx
-            y0 += sy
+def polygon_mask(xs: list[int], ys: list[int], geom: HexGeom) -> np.ndarray:
+    """Boolean (H, W) mask of the pixels of a polygon with corners at
+    whole `(xs, ys)`."""
+    return below_path(xs + xs[:1], ys + ys[:1], geom)
 
 
 # ---- Per-pixel barycentric helpers (shared by alpha-bake renderers) -------
@@ -835,43 +677,20 @@ def centre_fan_field(slope: int, corner_values,
     return field
 
 
-def iter_region_polygons(slope: int, geom: HexGeom):
-    """Yield `(region, xs, ys)` for each polygon in `find_min_partition(slope)`.
-
-    Single source of truth for "which polygons cover a slope's hex tile":
-    `silhouette_mask` paints them with a sentinel and reads the alpha
-    mask; per-region shading bakers (lightmap, sidewalk, …) paint them
-    through `iter_region_shading`.  Sharing the iterator means
-    silhouette_mask can't drift away from those bakers' silhouettes
-    by construction.
-
-    Skips degenerate `< 3`-vertex regions (the engine partitioner
-    occasionally emits them on collinear-corner slopes).
-    """
+def iter_region_shading(slope: int, regions: list[list[int]], geom: HexGeom):
+    """Yield `(mask, brightness)` per region of `slope`, cut into
+    `regions`: its (H, W) pixels and their `face_shading`, one value per
+    pixel of the mask."""
     vy = geom.lifted_vy(slope)
-    for region in find_min_partition(slope):
-        if len(region) < 3:
-            continue
-        xs = [geom.vx[i] for i in region]
-        ys = [vy[i] for i in region]
-        yield region, xs, ys
-
-
-def iter_region_shading(slope: int, geom: HexGeom):
-    """Yield `(mask, brightness)` per region of `slope`: the (H, W)
-    pixels `iter_region_polygons` fills for it and their
-    `face_shading`, one value per pixel of the mask."""
-    ch = decode_corner_heights(slope)
-    iy, ix = np.mgrid[0:geom.h, 0:geom.w]
-    for region, xs, ys in iter_region_polygons(slope, geom):
-        buf = np.zeros((geom.h, geom.w, 4), dtype=np.uint8)
-        fill_polygon(buf, xs, ys, (1, 1, 1))
-        seal_horizontal_edges(buf, xs, ys, (1, 1, 1))
-        mask = buf[..., 3] != 0
+    iy, ix = np.mgrid[0:geom.h, 0:geom.w] + 0.5
+    for region in regions:
+        xs, ys = [geom.vx[i] for i in region], [vy[i] for i in region]
+        mask = polygon_mask(xs, ys, geom)
+        face = region_face(region, slope)
         # the camera is orthographic, so a face's height is affine on screen
-        h = plane_height([(x, y, ch[i]) for i, x, y in zip(region, xs, ys)],
+        h = plane_height([(x, y, p[2]) for x, y, p in zip(xs, ys, face)],
                          ix[mask], iy[mask])
-        yield mask, face_shading(region_face(region, slope), h)
+        yield mask, face_shading(face, h)
 
 
 def region_face(region: list[int], slope: int):
@@ -881,36 +700,25 @@ def region_face(region: list[int], slope: int):
 
 
 def silhouette_mask(slope: int, geom: HexGeom) -> np.ndarray:
-    """Boolean (H, W) mask of pixels inside the slope's hex silhouette.
+    """Boolean (H, W) mask of the pixels of the slope's tile.
 
-    Defined as the union of polygon fills over `find_min_partition(slope)`
-    regions — exactly the pixels the lightmap baker paints (both go
-    through `iter_region_polygons`).  Other bakers (shore, future
-    alpha) call this so their alpha channel is bit-identical to the
-    lightmap's, which keeps the engine's `draw_alpha` source/alpha
-    RLE walks in lockstep without a runtime normalisation cache.
+    However the tile is cut into regions, they cover the same pixels, so
+    every ground cell of a slope has the shape of its lightmap cell, as
+    the engine's `draw_alpha` needs to walk the two in lockstep.
     """
-    buf = np.zeros((geom.h, geom.w, 4), dtype=np.uint8)
-    sentinel = (1, 1, 1)
-    for _region, xs, ys in iter_region_polygons(slope, geom):
-        fill_polygon(buf, xs, ys, sentinel)
-        seal_horizontal_edges(buf, xs, ys, sentinel)
-    return buf[..., 3] != 0
+    return polygon_mask(geom.vx, geom.lifted_vy(slope), geom)
 
 
-def rasterise_outline(buf: np.ndarray, geom: HexGeom, slope: int,
-                      path, color_rgb: tuple[int, int, int],
-                      closed: bool):
-    """Walk `path` (a sequence of corner indices), drawing each edge
-    via `draw_line` at the slope's lifted vertices.  Mirrors
-    `synth_overlay.cc::rasterise_outline`'s edge loop.
-    """
+def outline_mask(slope: int, path, geom: HexGeom) -> np.ndarray:
+    """Boolean (H, W) mask of the tile's own pixels along `path`, a half
+    of its outline: those with a neighbour on the other side of it."""
     vy = geom.lifted_vy(slope)
-    n_edges = len(path) if closed else len(path) - 1
-    for i in range(n_edges):
-        a = path[i]
-        b = path[(i + 1) % len(path)]
-        draw_line(buf, geom.vx[a], vy[a], geom.vx[b], vy[b], color_rgb)
+    below = below_path([geom.vx[i] for i in path], [vy[i] for i in path], geom)
+    # the path may run along the top or bottom of the cell, never its sides
+    dy = np.diff(below, axis=0, prepend=False, append=True)
+    dx = np.diff(below, axis=1, prepend=below[:, :1], append=below[:, -1:])
+    beside = dy[:-1] | dy[1:] | dx[:, :-1] | dx[:, 1:]
+    return silhouette_mask(slope, geom) & beside
 
 
 # ---- Atlas + bake helpers -------------------------------------------------
@@ -1000,7 +808,7 @@ def corner_atom_entries(geom):
 def bake_pakset(*, script_path: Path, asset_name: str, obj_name: str,
                 header_doc: str, render_cell, iter_entries,
                 default_cols: int = 12, argv=None):
-    """Run argparse, bake atlas + .dat for one synth-overlay family.
+    """Run argparse, bake atlas + .dat for one ground family.
 
     Each per-asset `build_pakset.py` shrinks to a single call to this
     helper plus its asset-specific `HEADER_DOC` template,
