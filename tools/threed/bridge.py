@@ -46,7 +46,6 @@ way_topology").
 from __future__ import annotations
 
 import math
-import re
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Callable, Protocol
@@ -55,7 +54,8 @@ import numpy as np
 from PIL import Image
 
 from tools.threed.bespoke import bake_atlas
-from tools.threed.building_kit import AMBIENT, edit_dat
+from tools.threed.building_kit import AMBIENT, rewrite_images
+from tools.threed.frame import Frame
 from tools.threed.hex_synth import (
     HEX_DEPTH_CLIP_NORMAL,
     NE_SW as HEX_NE_SW,
@@ -65,6 +65,7 @@ from tools.threed.hex_synth import (
 from tools.threed.render import (SCREEN_CENTER_Y_GROUND, HexCamera, Model,
                                   SquareCamera, dot, engine_z_per_step,
                                   render, unit)
+from tools.threed.textures import masonry
 
 RGB = tuple[int, int, int]
 
@@ -215,8 +216,16 @@ class Emit:
         x, y, z = p
         return (self._cos * x - self._sin * y, self._sin * x + self._cos * y, z)
 
+    def stone(self, color, block):
+        """Shader of blocks `(w, h)` in courses along the bridge."""
+        if block is None:
+            return None
+        ax, ay, _ = self._rot((0.0, 1.0, 0.0))
+        return masonry(Frame((ax, ay)), color, w=block[0], h=block[1],
+                       vary=0.34, joint=0.8)
+
     def face(self, q, color, force_layer: str | None = None,
-             dither_keep: float = 1.0) -> None:
+             dither_keep: float = 1.0, shader=None) -> None:
         """The NS-frame face `q`, its points counter-clockwise seen from
         outside, as `Model.add_quad` expects."""
         if force_layer is not None:
@@ -232,12 +241,12 @@ class Emit:
             fan = [poly[0]] + poly[k:k + 3]
             fan += fan[-1:] * (4 - len(fan))
             self.model.add_quad(fan, color, layer=layer,
-                                dither_keep=dither_keep)
+                                dither_keep=dither_keep, shader=shader)
 
     def __call__(self, along_lo: float, along_hi: float,
                  side_lo: float, side_hi: float, z_lo, z_hi, color,
                  force_layer: str | None = None,
-                 dither_keep: float = 1.0) -> None:
+                 dither_keep: float = 1.0, shader=None) -> None:
         """A box: `side` across, `along` the length, `z_lo` and `z_hi` a
         height or a pair of heights at `along_lo` and `along_hi` for a
         box that climbs along its length (a ramp).  Five faces, no
@@ -257,7 +266,7 @@ class Emit:
             (c[1], c[2], c[6], c[5]),  # +side face
             (c[0], c[4], c[7], c[3]),  # -side face
         ):
-            self.face(q, color, force_layer, dither_keep)
+            self.face(q, color, force_layer, dither_keep, shader)
 
     def prism(self, along_lo: float, along_hi: float, section, lift,
               color, force_layer: str | None = None) -> None:
@@ -461,6 +470,7 @@ class Arch:
     ring: float = 0.035
     ring_proud: float = 0.008
     steps: int = 10
+    block: tuple[float, float] | None = None    # `Emit.stone`
 
     def intrados(self, along: float, length_half: float) -> float:
         """Mid-span height of the arch's underside at `along`."""
@@ -472,6 +482,7 @@ class Arch:
 
     def build(self, add, span, deck):
         length_half = span.length_half
+        stone = add.stone(self.color, self.block)
         curve = [self.pier_half + (length_half - self.pier_half) * i / self.steps
                  for i in range(self.steps + 1)]
         cuts = [-a for a in curve[::-1]] + curve
@@ -480,7 +491,7 @@ class Arch:
             bottom = tuple(self.intrados(a, length_half) + span.deck_at(a)
                            for a in (a0, a1))
             add(a0, a1, -deck.half_w, +deck.half_w, bottom, top,
-                self.color, force_layer="back")
+                self.color, force_layer="back", shader=stone)
             if a1 <= self.pier_half and a0 >= -self.pier_half:
                 continue
             ring_top = tuple(min(z + self.ring, t) for z, t in zip(bottom, top))
@@ -780,13 +791,15 @@ class BoxPillar:
     half_side: float
     along_aspect: float
     color: RGB
+    block: tuple[float, float] | None = None    # `Emit.stone`
 
     def build(self, add, span, deck):
         along_half = self.half_side * self.along_aspect
         ends = (-along_half, +along_half)
         add(*ends, -self.half_side, +self.half_side,
             tuple(map(span.ground_at, ends)), tuple(map(span.deck_at, ends)),
-            self.color, force_layer="back")
+            self.color, force_layer="back",
+            shader=add.stone(self.color, self.block))
 
 
 # --- Tier ---------------------------------------------------------------------
@@ -797,19 +810,17 @@ class BridgeParams:
     dimensions and materials.  `name` is the asset stem; the hex atlas
     is `<name>_hex.png` next to the tier's `.dat`."""
     name: str
-    deck: Deck
-    sides: tuple
     track: Part
-    pillar: Part
+    sides: tuple[Part, ...] = ()
+    deck: Deck | None = None
     support: Part | None = None
+    pillar: Part | None = None
 
     def parts(self, kind: str) -> tuple:
         """The parts of a `TILES` tile, in emission order."""
-        if kind == "pillar":
-            return (self.pillar,)
-        return ((self.deck,)
-                + ((self.support,) if self.support is not None else ())
-                + tuple(self.sides) + (self.track,))
+        parts = (self.pillar,) if kind == "pillar" else (
+            self.deck, self.support, *self.sides, self.track)
+        return tuple(p for p in parts if p is not None)
 
 
 def build_tile(model: Model, params: BridgeParams, orient: Orient,
@@ -920,28 +931,11 @@ def dat_image_lines(params: BridgeParams) -> list[str]:
             for i, (key, _fn) in enumerate(hex_entries(params))]
 
 
-# A bridge image key, commented out or not, and the season headers of
-# the pak128 square block.
-_IMAGE_LINE = re.compile(
-    r"^\s*#?\s*(back|front)(image|start|ramp|pillar)2?\[", re.I)
-_SEASON_LINE = re.compile(r"^\s*#\s*(summer|winter)\s*$", re.I)
-
-
-def bake_pakset(params: BridgeParams, out_dir: Path) -> None:
-    """Write `<name>_hex.png` and key it in `<name>.dat`, whose image
-    lines it replaces where the first of them was."""
+def bake_pakset(params: BridgeParams, out_dir: Path,
+                dat: str | None = None) -> None:
+    """Write `<name>_hex.png` and key it in `<name>.dat`, or `dat`, whose
+    the object of that name in any case."""
     bake_atlas(out_png=out_dir / f"{params.name}_hex.png",
                entries=hex_entries(params), cols_per_row=HEX_COLS)
-
-    def edit(old):
-        out, placed = [], False
-        for line in old:
-            if _SEASON_LINE.match(line):
-                continue
-            if not _IMAGE_LINE.match(line):
-                out.append(line)
-            elif not placed:
-                out += dat_image_lines(params)
-                placed = True
-        return out
-    edit_dat(out_dir / f"{params.name}.dat", edit)
+    rewrite_images(out_dir / (dat or f"{params.name}.dat"),
+                   {params.name: dat_image_lines(params)})

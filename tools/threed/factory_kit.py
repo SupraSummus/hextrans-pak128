@@ -10,15 +10,13 @@ from __future__ import annotations
 import math
 import re
 from pathlib import Path
-from typing import Callable, NamedTuple
 
 import numpy as np
 
 from .building import (
     footprint, layout_frame, layout_tile, layout_turn, tile_centre)
 from .building_kit import (
-    add_beam, bake_tiles, edit_dat, ground, plot_corners, preview,
-    rewrite_images, set_layouts, wall_quad)
+    add_beam, edit_dat, ground, plot_corners, wall_quad)
 from .hex_synth import HexGeom, hash_noise01
 from .render import plan_turn, world_to_screen_hex
 from .shaders import speckle_shader
@@ -339,52 +337,6 @@ def palm(model, fr: Frame, s, p, h=0.7, *, lean=(0.05, 0.03),
                top[1] + math.sin(a) * h * 0.2, h * 1.03)
         add_beam(model, top, mid, 0.05, frond)
         add_beam(model, mid, tip, 0.04, frond)
-
-
-# --- Bake ---------------------------------------------------------------------
-
-# A turn of the map by 60° turns every building to the layout facing the
-# next side; with fewer layouts the engine would show a folded layout's
-# images on the turned footprint (`building_desc_t::adjust_layout`).
-LAYOUTS = 6
-
-
-class Factory(NamedTuple):
-    """A factory scene's entry: `build` gives the model, facing S, and
-    its chimney mouth or `None`; `plot`, the `(frame, half_s, half_p)`
-    of its `fenced_plot`, or `None` when its ground covers the whole
-    footprint."""
-    stem: str
-    dims: tuple[int, int]
-    build: Callable
-    plot: tuple | None = None
-
-
-def bake_factories(factories, root: Path) -> None:
-    """Bake each of `factories`, `name: (stem, dims, build[, plot])`
-    (`Factory`): the atlas `<stem>_hex.png` beside `root / <stem>.dat`
-    with all six layouts, the image lines with the tile corners outside
-    the plot free, the layout count and the smoke of that `.dat`."""
-    for name, entry in factories.items():
-        stem, dims, build, plot = Factory(*entry)
-        model, mouth = build()
-        dat = root / f"{stem}.dat"
-        rewrite_images(dat, {name: bake_tiles(
-            model, dims, dat.with_name(f"{dat.stem}_hex.png"),
-            layouts=LAYOUTS,
-            uncovered=outside_plot(*plot) if plot else None)})
-        set_layouts(dat, {name: LAYOUTS})
-        if mouth is not None:
-            set_smoke(dat, smoke_lines(mouth, dims, SMOKE_LAYOUTS))
-
-
-def preview_factories(factories, out: Path) -> None:
-    """Each of `factories` on grass in its six layouts, `out` with its
-    name added."""
-    for name, entry in factories.items():
-        _, dims, build, _ = Factory(*entry)
-        preview([build()[0]], dims, out.with_stem(f"{out.stem}_{name}"),
-                layouts=LAYOUTS)
 
 
 # --- Smoke --------------------------------------------------------------------

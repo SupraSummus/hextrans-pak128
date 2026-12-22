@@ -1,6 +1,6 @@
 Obj=factory
 name=TANKE2
-Copyright=Asterix909
+Copyright=Asterix909 & hextrans
 
 Location=City
 DistributionWeight=4
@@ -23,12 +23,20 @@ InputSupplier[0]=0
 InputFactor[0]=100
 
 MapColor=28
-Dims=1,2
+Dims=1,2,6
 needs_ground=0
 
-BackImage[0][0][0][0][0]=tanke2.1.1
-BackImage[0][1][0][0][0]=tanke2.1.0
-BackImage[1][0][0][0][0]=tanke2.0.0
-BackImage[1][0][1][0][0]=tanke2.0.1
+BackImage[0][0][0][0][0][0]=tanke2_hex.0.0
+BackImage[0][1][0][0][0][0]=tanke2_hex.0.1
+BackImage[1][0][0][0][0][0]=tanke2_hex.0.2
+BackImage[1][0][1][0][0][0]=tanke2_hex.0.3
+BackImage[2][0][0][0][0][0]=tanke2_hex.0.4
+BackImage[2][1][0][0][0][0]=tanke2_hex.0.5
+BackImage[3][0][0][0][0][0]=tanke2_hex.0.6
+BackImage[3][0][1][0][0][0]=tanke2_hex.0.7
+BackImage[4][0][0][0][0][0]=tanke2_hex.0.8
+BackImage[4][1][0][0][0][0]=tanke2_hex.0.9
+BackImage[5][0][0][0][0][0]=tanke2_hex.0.10
+BackImage[5][0][1][0][0][0]=tanke2_hex.0.11
 
 # EOF

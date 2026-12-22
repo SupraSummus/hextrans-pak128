@@ -15,7 +15,6 @@ hut and a jetty at its back end.
 """
 from __future__ import annotations
 
-import argparse
 import math
 import random
 from pathlib import Path
@@ -27,10 +26,11 @@ from tools.threed.building_kit import (
     vault, wall_quad)
 from tools.threed.city import tree
 from tools.threed.factory_kit import (
-    bake_factories, cylinder, fence, fence_round, fenced_plot, lorry,
-    open_shed, preview_factories, tractor, windows_band)
+    cylinder, fence, fence_round, fenced_plot, lorry, open_shed, tractor,
+    windows_band)
 from tools.threed.hex_synth import hash_noise01
 from tools.threed.render import Model
+from tools.threed.sites import Site, main
 from tools.threed.solids import Frame, add_block, add_spheroid
 
 FACTORIES_DIR = Path(__file__).resolve().parent.parent
@@ -293,20 +293,13 @@ def fish_pond() -> tuple[Model, None]:
     return model, None
 
 
-# name: (stem, dims, build[, plot])
-FACTORIES = {
-    "sheep_farm": ("sheep_farm", SHEEP_DIMS, sheep_farm, (SHEEP, *SHEEP_PLOT)),
-    "cow_farm": ("cow_farm", COW_DIMS, cow_farm, (COWS, *COW_PLOT)),
-    "fish_pond": ("fish_pond", POND_DIMS, fish_pond, (PONDS, *POND_PLOT)),
+SITES = {
+    "sheep_farm": Site("sheep_farm", SHEEP_DIMS, sheep_farm,
+                       (SHEEP, *SHEEP_PLOT)),
+    "cow_farm": Site("cow_farm", COW_DIMS, cow_farm, (COWS, *COW_PLOT)),
+    "fish_pond": Site("fish_pond", POND_DIMS, fish_pond, (PONDS, *POND_PLOT)),
 }
 
 
 if __name__ == "__main__":
-    ap = argparse.ArgumentParser()
-    ap.add_argument("--preview", type=Path,
-                    help="write each one on grass here instead of baking")
-    a = ap.parse_args()
-    if a.preview:
-        preview_factories(FACTORIES, a.preview)
-    else:
-        bake_factories(FACTORIES, FACTORIES_DIR)
+    main(SITES, FACTORIES_DIR)

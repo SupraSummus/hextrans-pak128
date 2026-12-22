@@ -24,11 +24,12 @@ from pathlib import Path
 import numpy as np
 
 from infrastructure.road_stops.hex_stops.scene import (
-    AXES, LAYOUTS, bench, edge_frame, platform_poly, ramps, rewrite_dat)
+    AXES, LAYOUTS, bench, dat_lines, edge_frame, platform_poly, ramps)
 from infrastructure.road_stops.hex_terminals.scene import junction_preview
 from tools.threed.bespoke import bake_atlas
 from tools.threed.building_kit import (
-    STOREY, Palette, add_beam, facade, gabled_block, set_layouts)
+    STOREY, Palette, add_beam, facade, gabled_block, rewrite_images,
+    set_layouts)
 from tools.threed.hex_synth import hash_noise01
 from tools.threed.render import HexCamera, Model, render
 from tools.threed.shaders import speckle_shader
@@ -330,7 +331,7 @@ def bake_pakset() -> None:
         bake_atlas(out_png=STATIONS_DIR / f"{st.name}_hex.png",
                    entries=entries, cols_per_row=8)
         dat = STATIONS_DIR / f"{st.name}.dat"
-        rewrite_dat(dat, st.name)
+        rewrite_images(dat, {st.name: dat_lines(st.name)})
         set_layouts(dat, LAYOUTS)
 
 

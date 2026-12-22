@@ -21,6 +21,7 @@ from __future__ import annotations
 
 import math
 from dataclasses import dataclass, replace
+from functools import partial
 from pathlib import Path
 from typing import Callable
 
@@ -32,22 +33,13 @@ from infrastructure.roads.road_params import (
     ROAD_040, ROAD_090, RoadParams, RoadSurface)
 from tools.threed import way_surface as ws
 from tools.threed import way_topology as wt
-from tools.threed.bespoke import bake_atlas
 from tools.threed.building_kit import add_beam
+from tools.threed.crossing import AXES, axis_frame, bake, corner
 from tools.threed.hex_synth import hash_noise01
 from tools.threed.render import HexCamera, Model, render
 from tools.threed.solids import Frame, add_block
-from tools.threed.way import edge_midpoint
-from tools.threed.way_bake import replace_dat_images
 
 CROSSINGS_DIR = Path(__file__).resolve().parent.parent
-
-# The engine's axes in `way_image_keys::axis_index` order, each by
-# its `.dat` key and the two edges it joins.
-AXES = (("se_nw", ("SE", "NW")), ("s_n", ("S", "N")), ("sw_ne", ("SW", "NE")))
-# Ordered (road axis, rail axis) pairs, in the order of the atlas columns.
-PAIRS = [(a0, a1) for a0 in range(3) for a1 in range(3) if a0 != a1]
-
 
 @dataclass(frozen=True)
 class Deck:
@@ -83,22 +75,6 @@ P128_040_080 = CrossingParams(
 P128_090_160 = CrossingParams(
     name="p128_crossing_road090_rail160",
     road=ROAD_090, rail=RAIL_160, deck=CONCRETE, gates=True)
-
-
-def axis_frame(axis: int) -> Frame:
-    """Frame through the tile centre, `s` along `axis` from its first
-    edge to its second, `p` across it."""
-    a, b = (edge_midpoint(e) for e in AXES[axis][1])
-    return Frame((b[0] - a[0], b[1] - a[1]))
-
-
-def corner(road: Frame, rail: Frame, p_road: float, p_rail: float):
-    """Plan point `p_road` across the road's axis and `p_rail` across
-    the track's."""
-    (ax, ay), (bx, by) = road.v, rail.v
-    det = ax * by - ay * bx
-    return ((p_road * by - p_rail * ay) / det,
-            (ax * p_rail - bx * p_road) / det)
 
 
 def bed_half_w(rail: RailParams) -> float:
@@ -231,10 +207,6 @@ def lay_gates(m: Model, params: CrossingParams, road_axis: int,
 
 # --- Bake ---------------------------------------------------------------------
 
-LISTS = {("back", False): "openimage", ("front", False): "front_openimage",
-         ("back", True): "closedimage", ("front", True): "front_closedimage"}
-
-
 def cells(params: CrossingParams, road_axis: int, rail_axis: int
           ) -> dict[tuple[str, bool], np.ndarray]:
     """The image of each list."""
@@ -249,35 +221,10 @@ def cells(params: CrossingParams, road_axis: int, rail_axis: int
     return out
 
 
-def bake(params: CrossingParams) -> None:
-    """Atlas of a row per list and a column per pair of axes, and the
-    `.dat` image block keyed on it.  A list with nothing drawn is left
-    out; a list equal to an earlier one takes its row."""
-    stem = f"{params.name}_hex"
-    per_pair = [cells(params, a0, a1) for a0, a1 in PAIRS]
-    rows, row_of = [], {}
-    for key in LISTS:
-        if not any(c[key][..., 3].any() for c in per_pair):
-            continue
-        same = [k for k in rows
-                if all(np.array_equal(c[key], c[k]) for c in per_pair)]
-        if not same:
-            rows.append(key)
-        row_of[key] = rows.index(same[0] if same else key)
-    bake_atlas(out_png=CROSSINGS_DIR / f"{stem}.png",
-               entries=[(f"{LISTS[k]}[{AXES[a0][0]}][{AXES[a1][0]}]",
-                         lambda c=c[k]: c)
-                        for k in rows for (a0, a1), c in zip(PAIRS, per_pair)],
-               cols_per_row=len(PAIRS))
-    lines = [f"{LISTS[k]}[{AXES[a0][0]}][{AXES[a1][0]}][0]={stem}.{r}.{col}"
-             for k, r in row_of.items() for col, (a0, a1) in enumerate(PAIRS)]
-    replace_dat_images(CROSSINGS_DIR / f"{params.name}.dat",
-                       {params.name: lines})
-
-
 def bake_pakset() -> None:
     for params in (P128_040_080, P128_090_160):
-        bake(params)
+        bake(CROSSINGS_DIR / f"{params.name}.dat", params.name,
+             partial(cells, params))
 
 
 if __name__ == "__main__":

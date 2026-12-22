@@ -12,17 +12,16 @@ chimney its smoke leaves from; the bake writes the matching
 """
 from __future__ import annotations
 
-import argparse
 from pathlib import Path
 
 from tools.threed.building_kit import (
     FRONT_S, RHOMBUS_FRAME as FRAME, STOREY, Palette, facade, gabled_block,
     ground, side_frame)
 from tools.threed.factory_kit import (
-    YELLOW, bake_factories, chimney, conveyor, cylinder, heap, legs, lorry,
-    open_shed, preview_factories)
+    YELLOW, chimney, conveyor, cylinder, heap, legs, lorry, open_shed)
 from tools.threed.render import Model
 from tools.threed.shaders import ground_shader, speckle_shader
+from tools.threed.sites import Site, main
 from tools.threed.solids import add_block
 
 FACTORIES_DIR = Path(__file__).resolve().parent.parent
@@ -131,19 +130,12 @@ def textile_factory():
     return model, mouth
 
 
-# name: (stem, dims, build)
-FACTORIES = {
-    "Cementmill": ("cementmill", DIMS, cementmill),
-    "Glass_factory": ("glass_factory", DIMS, glass_factory),
-    "textile_factory": ("textile_factory", DIMS, textile_factory),
+SITES = {
+    "Cementmill": Site("cementmill", DIMS, cementmill),
+    "Glass_factory": Site("glass_factory", DIMS, glass_factory),
+    "textile_factory": Site("textile_factory", DIMS, textile_factory),
 }
 
+
 if __name__ == "__main__":
-    ap = argparse.ArgumentParser()
-    ap.add_argument("--preview", type=Path,
-                    help="write each one on grass here instead of baking")
-    a = ap.parse_args()
-    if a.preview:
-        preview_factories(FACTORIES, a.preview)
-    else:
-        bake_factories(FACTORIES, FACTORIES_DIR)
+    main(SITES, FACTORIES_DIR)

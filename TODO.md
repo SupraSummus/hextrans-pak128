@@ -15,41 +15,17 @@ or the cache grows with every change to the renderer
 (one flat bake is 270 MB on disk).
 
 **Way .dat migration to hex ribi keys.**
-The engine's `way_writer` reads 64 flat images keyed by hex ribi
-(`Image[se]`, `Image[se_nw]`, …) and 54 slope images
-(engine `TODO.md` → "Way .dat migration to hex ribi keys").
-Migrated, each a hex bake:
-every rail track tier, rail_060 .. rail_400
-(`RailParams` in `infrastructure/rail_tracks/rail_params.py`),
-the single-layer roads, road_030 .. road_090, cityroad_030 and highway_110
-(`RoadParams`, through `make_tier`),
-the canals canal_020 and canal_030 (`hex_canals/scene.py`),
-the six tram tracks
-(`tram_tracks/hex_trams/scene.py`, rail tiers on a narrow bed),
-the five rivers (`landscape/rivers/hex_rivers/scene.py`),
-the runways and taxiways
-(`airport_ways_items/hex_airways/scene.py`),
-and highway_130 and highway_200, whose barriers before the carriageway
-are front images (`RoadParams.barriers`, `bake_way_atlases(front=True)`).
-Still on square keys, and so blank on the map for most connectivities
-(engine `TODO.md` says which few draw square art):
-every elevated rail and road,
-the suspended monorail and the maglev.
-A cell repoint (pak `N` = hex NE etc.) leaves the third-axis combinations blank;
-a 3D bake of the family's cross-section through the shared topology
-gives all 63 cells.
+Wires and powerlines are what is left.
 The catenaries, the third rails
 and the runway's extra markings (`airport_ways_items/runway_addon.dat`)
-are way-objects, whose engine writer still reads square keys (`way_obj_writer.cc`);
+are way-objects, whose engine writer still reads square keys
+(`way_obj_writer.cc`);
 they migrate when it widens, with the first hex way-object bake.
 The powerlines, their conduits, bridge and tunnel are a cell repoint
-(`infrastructure/powerlines/way-power_lines-128.dat`);
-a 3D bake of mast and wires would give them the N-S axis.
-Next move: the elevated road as a `RoadParams` tier,
-its parapets along `way_surface.band_outline`
-and those before the deck in the front layer, as the autobahns' barriers are;
-crop its legacy cells first
-to see how much of the pillar the way image carries.
+(`infrastructure/powerlines/way-power_lines-128.dat`)
+without the N-S axis.
+Next move: a bake of masts and wires as a `CrossSection`
+in `infrastructure/powerlines`.
 
 **Factory smoke in layouts 4 and 5.**
 Every factory bakes six layouts,
@@ -67,8 +43,8 @@ so a map turned by 60° shows them with their tiles in the wrong places
 (`CLAUDE.md`, "Multi-tile buildings").
 Next move: pass `layouts=6` in the three scenes
 and write the count with `building_kit.set_layouts`,
-as `factory_kit.bake_factories` does,
-then make six the default and drop `factory_kit.LAYOUTS`.
+as `sites.bake_site` does,
+then make six the default and drop `sites.LAYOUTS`.
 
 **Legacy vehicles out of scale on hex tiles.**
 The hex camera draws a world unit 64 px across (`render.hex_view`),
@@ -90,25 +66,6 @@ with `lone=True`, as the roads' `make_tier` does,
 which needs a no-edge cell from `RailCrossSection`.
 The road and rail tunnels keep hand-written blocks too;
 `tunnel_params`' `bake_pakset` would write them the same way.
-
-**Canal crossings on all three axis pairs.**
-The road and rail crossings over a canal
-(`Canal_crossing.dat` in `infrastructure/road_water_crossings/`
-and `rail_water_crossings/`)
-still have the square `[ns]` and `[ew]` lists,
-which the engine draws with NE-SW shown as E-W.
-They are movable bridges,
-the deck down while the crossing is open
-and raised while a boat passes.
-The canal is drawn over the road or track,
-so, as with the level crossings,
-the crossing repaints the patch where the two overlap
-(`hex_crossings.lay_patch`).
-Next move: a scene beside `road_rail_crossings/hex_crossings`
-that lays the canal of `hex_canals.CanalSurface`
-under a deck carrying the road surface or the track,
-on the six ordered pairs of axes,
-the deck raised in the closed images.
 
 **Signs and signals on the third axis.**
 A sign or signal has an image for each of the six edges it can face,
@@ -163,39 +120,6 @@ Next move: build `platform_poly` on `hex_poly`,
 share one `bench` that takes the platform height,
 and rebake the road stops, rail stops and parking.
 
-**The water bridge is still square art.**
-`water_bridge` in `infrastructure/water_all/Canals.dat`
-draws pak128's square aqueduct over hex canals.
-Next move: a `BridgeParams` for it in `tools/threed/bridge.py`,
-a stone trough on arches,
-with the deck surface painted by `hex_canals/scene.py`'s `CanalSurface`.
-
-**Airport buildings: the 3x3 terminal is still legacy.**
-`infrastructure/airport_buildings_towers/hex_airport/scene.py` bakes
-every one-tile airport building and tower.
-`Very_Big_Terminal` is `Dims=3,3`, a 9-hex rhombus.
-Next move: the hall on the disc of `building_kit.centre_frame((3, 3))`,
-the two tips as apron, as the refinery in `factories/hex_oil` stands.
-
-**Station buildings: the multi-tile ones are still legacy.**
-`infrastructure/station_buildings/hex_station_buildings/scene.py` bakes
-the fifteen one-tile station buildings from `tools/threed/blocks.py`.
-VictorianStation, CunnersdorfStopBlg, the two large post offices,
-`modern_warehouse_big`, `hall_extended_station` and the container cranes
-are `Dims=2,1` and larger, cut from square art.
-Next move: `Block`s placed across a `Dims` footprint
-(the per-tile slicing of `building.render_tiles`, a frame per layout),
-starting with the `Dims=2,1` ones, whose two tiles are hex neighbours.
-
-**Attractions still legacy: the multi-tile ones.**
-`special_buildings/hex_landmarks/scene.py` bakes the 48 one-tile
-monuments and attractions, a builder each.
-The multi-tile attractions under `special_buildings/city` and `landscape`
-(`Dims=2,2` and larger: stadium, castle, parks, the zoo...)
-are square art cut into tiles.
-Next move: the `Dims=2,2` ones on the triangle-plus-front-tile layout
-of the townhalls, a builder each in a `hex_attractions` scene.
-
 **City buildings: parks, pools and statues bake as buildings.**
 `cityhouses/hex_blocks`, `hex_houses` and `hex_work` bake every pak128
 city building from `tools/threed/city.py`, mapped from its `.dat`
@@ -206,24 +130,19 @@ of their level.
 Next move: a table of those names in the family scenes
 and a `Park` model in `city.py` (lawn, paths, trees, a fountain or a statue).
 
-**Factories still legacy, except those baked below.**
-`factories/hex_mines/scene.py` bakes both shaft coal mines,
-`factories/hex_wood/scene.py` the sawmill, furniture factory, paper mill
-and printing works,
-`factories/hex_industry/scene.py` the cement mill, glass works and textile mill,
-`factories/hex_oil/scene.py` the oil field, the refinery
-and the oil power plant,
-`factories/hex_farms/scene.py` the corn, cotton and grain farms,
-`factories/hex_livestock/scene.py` the sheep farm, cattle yard and fish pond,
-`factories/hex_food/scene.py` the grain mill and the supermarket,
-`factories/hex_town_works/scene.py` the car dealer, publisher,
-food processing plant, dairy and concrete works,
-all from the parts in `tools/threed/factory_kit.py`.
-Every other factory is square art cut into `Dims` tiles,
-which falls apart on the hex rhombus as the townhalls did.
-Next move: the brewery, steel mill and the other `Dims=3,3`, `4,4`
-and `5,5` ones, each on a `fenced_plot` along `centre_frame`
-as the supermarket (`4,4`) and the cattle yard (`5,5`) stand.
+**The grain of a building's paint shifts with its height limit.**
+`render` hands a shader rows counted from the top of the image,
+so `levels`, the heights a tile may take, moves the noise of the paint,
+and `sites.LEVELS` has to be one number for all.
+Next move: count the rows from the ground in `render._hex_frame`,
+drop `levels` for the height of the model, and bake again.
+
+**City buildings write their `.dat` their own way.**
+`city.rewrite_city_dat` and `rewrite_city_building` repeat
+`building_kit.rewrite_images`,
+the one to find a building by its file, the other to set `dims`.
+Next move: name the building in both calls,
+set the `dims` in `building_kit.set_layouts`, and delete the two.
 
 **One-tile scenes throw no shadow on the ground.**
 In a lit bake `render_tiles` darkens the open ground round a building
@@ -242,13 +161,16 @@ Tanks, silos and steel chimneys are painted by `speckle_shader`,
 so under lighting they read as brick, not metal.
 Next move: `material=METAL` in place of the grain on those parts.
 
-**Solar fields are square diamonds.**
-`factories/hex_fields/scene.py` bakes the crop fields and the plantation's
-stand of conifers as hexes.
-The six power-plant fields under `factories/powerplants/`
-(mirrors, trackers, dishes, collectors, the solar pond) are still square.
-Next move: a `Season`-like entry per kind in `hex_fields`
-with the panels laid along one hex axis.
+**Two sets of bridge and viaduct parts.**
+`bridge.py` and `viaduct.py` both have a parapet, a wall, a shell,
+a railing, an arch and a lattice:
+the bridge's emits into the frame of one straight tile (`bridge.Emit`),
+the viaduct's follows the sides of any tile (`viaduct.Plan`).
+A viaduct part already stands on a bridge through `road_bridge.RoadDeck`,
+as on every road bridge.
+Next move: give the rail bridges `viaduct.Parapet` and `viaduct.Shell`
+that way, compare rail_120 and rail_320 with their pak128 sheets,
+and delete the bridge's own.
 
 **Bridge generator bypasses way_topology.**
 `tools/threed/bridge.py` builds every part along a `length_half`
@@ -305,6 +227,8 @@ the pak128 snow art the legacy `.dat`s pointed at
 is in each `tram_track_*.png`,
 from cell 4.4 in 050_a, 070_a and 070_b and from row 4 in the others,
 laid out like the summer cells.
+So are the elevated roads and tracks (`tools/threed/viaduct.py`),
+where snow would lie on the parapets, girders and verges.
 
 **Three tunnels are set by eye.**
 `RAIL_060_TUNNEL`, `ROAD_070_TUNNEL` and `HIGHWAY_110_TUNNEL`
@@ -325,6 +249,23 @@ The legacy winter cells are row 2 of each `<name>/src/<name>_tunnel.png`
 Next move: a colour variant of the same portal, with snow on deck and copings,
 baked to `<name>_hex_winter.png` and a `[1]` season block in the .dat,
 with the way winter art above.
+
+**The crane span has no beam over its gap.**
+pak128's `container_crane_span` is one gantry over a way or a canal.
+A tile with an image is taken by the building,
+so `station_buildings/hex_large_stations` stands a crane on each quay
+and leaves the middle rows empty.
+Next move: build one over a way in game;
+if the engine lets a front image alone leave the tile free,
+draw the beam there.
+
+**Thin bright lines on lit flat roofs.**
+Under `PAK_RENDER=fine` some flat roofs
+(`car_dealer`, `Moebelhaus` in `factories/hex_shops`)
+show light lines 1 px wide.
+Next move: render one of the two with the edge lightening of
+`render.LIGHTING` off, then over a single tile,
+to tell that pass from the seam between tile cells.
 
 **Rail bridge tiers are set from a few cell rows, not measured.**
 Every tier in `infrastructure/rail_bridges/rail_bridge_params.py`

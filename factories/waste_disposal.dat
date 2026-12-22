@@ -1,6 +1,6 @@
 Obj=factory
 name=waste_disposal
-copyright=MHz
+copyright=MHz & hextrans
 
 Location=City
 DistributionWeight=3
@@ -19,14 +19,22 @@ OutputGood[0]=waste
 OutputCapacity[0]=300
 
 MapColor=127
-Dims=1,2
+Dims=1,2,6
 
 #Systematic waste disposal 1940
 intro_year=1850
 
-BackImage[0][0][0][0][0]=waste_disposal.1.1
-BackImage[0][1][0][0][0]=waste_disposal.1.0
-BackImage[1][0][0][0][0]=waste_disposal.0.0
-BackImage[1][0][1][0][0]=waste_disposal.0.1
+BackImage[0][0][0][0][0][0]=waste_disposal_hex.0.0
+BackImage[0][1][0][0][0][0]=waste_disposal_hex.0.1
+BackImage[1][0][0][0][0][0]=waste_disposal_hex.0.2
+BackImage[1][0][1][0][0][0]=waste_disposal_hex.0.3
+BackImage[2][0][0][0][0][0]=waste_disposal_hex.0.4
+BackImage[2][1][0][0][0][0]=waste_disposal_hex.0.5
+BackImage[3][0][0][0][0][0]=waste_disposal_hex.0.6
+BackImage[3][0][1][0][0][0]=waste_disposal_hex.0.7
+BackImage[4][0][0][0][0][0]=waste_disposal_hex.0.8
+BackImage[4][1][0][0][0][0]=waste_disposal_hex.0.9
+BackImage[5][0][0][0][0][0]=waste_disposal_hex.0.10
+BackImage[5][0][1][0][0][0]=waste_disposal_hex.0.11
 
 # EOF

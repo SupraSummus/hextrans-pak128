@@ -129,11 +129,14 @@ where the tree breaks one, that is debt.
 | ground tile | `landscape/grounds/texture_lightmap/` | `hex_synth.py` |
 | track | `infrastructure/rail_tracks/rail_params.py` | `way_topology.py`, `way_bake.py` |
 | road, canal, river | `infrastructure/roads/road_params.py`, `devdocs/hex-road-style.md` | `way_surface.py`, `way_bake.py`, `way_preview.py` |
-| bridge | `infrastructure/rail_bridges/rail_060_bridge/` | `bridge.py` |
+| elevated road or track | `infrastructure/road_elevated/hex_road_elevated/` | `viaduct.py` |
+| bridge | `infrastructure/rail_bridges/rail_060_bridge/`, `infrastructure/road_bridges/hex_road_bridges/` | `bridge.py`, `road_bridge.py` |
+| crossing | `infrastructure/road_rail_crossings/hex_crossings/`, `infrastructure/road_water_crossings/hex_drawbridges/` | `crossing.py` |
 | stop, depot | `infrastructure/road_stops/hex_stops/` | `building_kit.py` |
 | city building | `cityhouses/hex_houses/` | `city.py`, `blocks.py` |
 | town hall | `special_buildings/townhalls/hex_townhalls/` | `building_kit.py` |
-| factory | `factories/hex_mines/`, `factories/hex_oil/` (3x3) | `factory_kit.py` |
+| factory | `factories/hex_mines/`, `factories/hex_oil/` (3x3) | `sites.py`, `factory_kit.py` |
+| attraction, large station | `special_buildings/hex_city_sights/`, `infrastructure/station_buildings/hex_large_stations/` | `sites.py`, `props.py`, `sights.py`, `textures.py` |
 
 The docstring of a one-tile building says which layouts the engine expects.
 The bake of a way or a building also writes the image block of its `.dat`.
@@ -149,8 +152,9 @@ The bake of a way or a building also writes the image block of its `.dat`.
   In `Dims=2,2` the cluster is the back three tiles round their shared vertex
   (`building_kit.RHOMBUS_FRAME`),
   in an odd `Dims=n,n` the disc round the centre tile (`centre_frame`).
-  `bake_tiles` leaves the tiles outside the hexagon round the drawn ones
-  out of the footprint, free for roads and other buildings.
+  `sites.py` leaves the tiles outside the hexagon round the drawn ones
+  out of a factory's footprint, free for roads and other buildings;
+  the engine stops at load when any other building has such tiles.
 - **Layouts.**
   Bake all six, one per side:
   a turn of the map by 60° turns every building with it,
@@ -161,7 +165,7 @@ The bake of a way or a building also writes the image block of its `.dat`.
   A fence along `footprint_outline` follows the hex teeth.
   A straight one closes a plot inside the footprint
   and leaves the engine's own ground outside it (`factory_kit.fenced_plot`);
-  the plot goes in the `Factory` entry too,
+  the plot goes in the `Site` entry too,
   so that the engine lets the ground move at the tile corners outside it.
 - **Lighting.**
   `render_tiles` darkens the engine's ground round a building.

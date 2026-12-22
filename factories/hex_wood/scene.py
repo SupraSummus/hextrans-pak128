@@ -3,7 +3,7 @@
 The sawmill, the furniture factory, the paper mill and the printing
 works are all `Dims=2,2` with one layout, laid out like the mines
 (see `tools.threed.building_kit`): the works on the back triangle,
-stock on the front tile.  `FACTORIES` maps each to its `.dat` and
+stock on the front tile.  `SITES` maps each to its `.dat` and
 its `build` function; the parts come from `tools.threed.factory_kit`.
 
     python3 -m factories.hex_wood.scene
@@ -11,18 +11,17 @@ its `build` function; the parts come from `tools.threed.factory_kit`.
 """
 from __future__ import annotations
 
-import argparse
 from pathlib import Path
 
 from tools.threed.building_kit import (
     FRONT_S, RHOMBUS_FRAME as FRAME, STOREY, Palette, facade,
     footprint_outline, gabled_block, ground, side_frame, wall_quad)
 from tools.threed.factory_kit import (
-    STEEL, bake_factories, preview_factories, chimney, crate_stack, cylinder,
-    fence, gantry, legs, log, log_pile, lorry, open_shed, plank_stack,
-    sawtooth_roof, windows_band)
+    STEEL, chimney, crate_stack, cylinder, fence, gantry, legs, log, log_pile,
+    lorry, open_shed, plank_stack, sawtooth_roof, windows_band)
 from tools.threed.render import Model
 from tools.threed.shaders import ground_shader, speckle_shader
+from tools.threed.sites import Site, main
 from tools.threed.solids import add_block
 
 FACTORIES_DIR = Path(__file__).resolve().parent.parent
@@ -170,20 +169,13 @@ def druckerei() -> tuple[Model, None]:
     return model, None
 
 
-# name: (stem, dims, build)
-FACTORIES = {
-    "Saegewerk": ("saegewerk", DIMS, saegewerk),
-    "Moebelfabrik": ("moebelfabrik", DIMS, moebelfabrik),
-    "Papierfabrik": ("papierfabrik", DIMS, papierfabrik),
-    "Druckerei": ("druckerei", DIMS, druckerei),
+SITES = {
+    "Saegewerk": Site("saegewerk", DIMS, saegewerk),
+    "Moebelfabrik": Site("moebelfabrik", DIMS, moebelfabrik),
+    "Papierfabrik": Site("papierfabrik", DIMS, papierfabrik),
+    "Druckerei": Site("druckerei", DIMS, druckerei),
 }
 
+
 if __name__ == "__main__":
-    ap = argparse.ArgumentParser()
-    ap.add_argument("--preview", type=Path,
-                    help="write each one on grass here instead of baking")
-    a = ap.parse_args()
-    if a.preview:
-        preview_factories(FACTORIES, a.preview)
-    else:
-        bake_factories(FACTORIES, FACTORIES_DIR)
+    main(SITES, FACTORIES_DIR)

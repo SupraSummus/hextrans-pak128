@@ -10,7 +10,6 @@ back triangle, a yard or car park on the front tile.
 """
 from __future__ import annotations
 
-import argparse
 import math
 from pathlib import Path
 
@@ -21,11 +20,11 @@ from tools.threed.building_kit import (
     FRONT_S, RHOMBUS_FRAME as FRAME, STOREY, Palette, add_beam, facade, ground,
     side_frame, vault, wall_quad)
 from tools.threed.factory_kit import (
-    bake_factories, preview_factories, YELLOW, conveyor, cylinder, legs, lorry,
-    windows_band)
+    YELLOW, conveyor, cylinder, legs, lorry, windows_band)
 from tools.threed.hex_synth import hash_noise01
 from tools.threed.render import Model
 from tools.threed.shaders import ground_shader, speckle_shader
+from tools.threed.sites import Site, main
 from tools.threed.solids import (
     Frame, add_block, add_face, add_frustum, add_roof)
 
@@ -244,22 +243,15 @@ def concretefactory() -> tuple[Model, None]:
     return model, None
 
 
-# name: (stem, dims, build)
-FACTORIES = {
-    "autoshop3": ("autoshop3", DIMS, autoshop3),
-    "publisher": ("publisher", DIMS, publisher),
-    "food_processing_plant": ("food_processing_plant", DIMS,
-                              food_processing_plant),
-    "dairy": ("dairy", DIMS, dairy),
-    "Concretefactory": ("concretefactory", DIMS, concretefactory),
+SITES = {
+    "autoshop3": Site("autoshop3", DIMS, autoshop3),
+    "publisher": Site("publisher", DIMS, publisher),
+    "food_processing_plant": Site("food_processing_plant", DIMS,
+                                  food_processing_plant),
+    "dairy": Site("dairy", DIMS, dairy),
+    "Concretefactory": Site("concretefactory", DIMS, concretefactory),
 }
 
+
 if __name__ == "__main__":
-    ap = argparse.ArgumentParser()
-    ap.add_argument("--preview", type=Path,
-                    help="write each one on grass here instead of baking")
-    a = ap.parse_args()
-    if a.preview:
-        preview_factories(FACTORIES, a.preview)
-    else:
-        bake_factories(FACTORIES, FACTORIES_DIR)
+    main(SITES, FACTORIES_DIR)

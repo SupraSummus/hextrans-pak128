@@ -25,11 +25,11 @@ from pathlib import Path
 import numpy as np
 
 from tools.threed.bespoke import bake_distinct
+from tools.threed.building_kit import rewrite_images
 from tools.threed.render import HexCamera, Model, glowing, render
 from tools.threed.solids import Frame, add_block, add_face
 from tools.threed.way import HEX_CORNERS, RIBI_BIT_NAMES, edge_midpoint, \
     ribi_label, right_corner
-from tools.threed.way_bake import replace_dat_images
 
 SIGNS_DIR = Path(__file__).resolve().parent.parent
 NAME = "p128_sign_road_trafficlights"
@@ -118,7 +118,7 @@ def bake_pakset() -> None:
                 keys.append(f"{name}[{ribi_label(arms)}][{state}]")
                 cells.append(cell(arms, state, name.endswith("_left")))
     refs = bake_distinct(SIGNS_DIR / f"{NAME}_hex.png", cells, len(ARM_SETS))
-    replace_dat_images(SIGNS_DIR / f"{NAME}.dat", {
+    rewrite_images(SIGNS_DIR / f"{NAME}.dat", {
         "traffic_light": [f"{k}={r}" for k, r in zip(keys, refs)]})
 
 

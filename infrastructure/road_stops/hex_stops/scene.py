@@ -26,7 +26,6 @@ the `.dat`.
 """
 from __future__ import annotations
 
-import re
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -35,7 +34,7 @@ import numpy as np
 from tools.threed.bespoke import bake_atlas
 from tools.threed.hex_synth import hash_noise01
 from tools.threed.render import HexCamera, Model, render
-from tools.threed.building_kit import set_layouts
+from tools.threed.building_kit import rewrite_images, set_layouts
 from tools.threed.solids import Frame, add_block, add_face, add_prism, add_roof
 from tools.threed.way import edge_midpoint
 from tools.threed.way_surface import APOTHEM
@@ -66,7 +65,9 @@ POST = (70, 72, 78)
 
 @dataclass(frozen=True)
 class StopParams:
+    """`name` is the stem of the `.dat`, `obj` the stop in it."""
     name: str
+    obj: str
     zigzag: bool = False
     kiosk: tuple[int, int, int] | None = None
     kiosk_glass: bool = False
@@ -82,18 +83,22 @@ CLASSIC_GREY = (150, 150, 146)
 MODERN_BLUE = (120, 150, 200)
 
 STOPS = [
-    StopParams("bus_stops_11"),
-    StopParams("bus_stops_12", zigzag=True),
-    StopParams("bus_stops_21", kiosk=EARLY_WOOD),
-    StopParams("bus_stops_22", zigzag=True, kiosk=CLASSIC_GREY),
-    StopParams("bus_stops_23", zigzag=True, kiosk=MODERN_BLUE,
-               kiosk_glass=True),
-    StopParams("bus_stops_41", canopy=(150, 146, 140)),
-    StopParams("bus_stops_42", zigzag=True, canopy=CLASSIC_GREY),
-    StopParams("bus_stops_43", zigzag=True, canopy=MODERN_BLUE,
-               canopy_glass=True),
-    StopParams("bus_stops_m2", zigzag=True, mailbox=True, sign=False),
-    StopParams("cargohighstop", zigzag=True, cargo=True, sign=False),
+    StopParams("bus_stops_11", "small_early_bus_stop"),
+    StopParams("bus_stops_12", "small_classic_bus_stop", zigzag=True),
+    StopParams("bus_stops_21", "medium_early_bus_stop", kiosk=EARLY_WOOD),
+    StopParams("bus_stops_22", "medium_classic_bus_stop",
+               zigzag=True, kiosk=CLASSIC_GREY),
+    StopParams("bus_stops_23", "medium_modern_bus_stop",
+               zigzag=True, kiosk=MODERN_BLUE, kiosk_glass=True),
+    StopParams("bus_stops_41", "big_early_bus_stop", canopy=(150, 146, 140)),
+    StopParams("bus_stops_42", "big_classic_bus_stop",
+               zigzag=True, canopy=CLASSIC_GREY),
+    StopParams("bus_stops_43", "big_modern_bus_stop",
+               zigzag=True, canopy=MODERN_BLUE, canopy_glass=True),
+    StopParams("bus_stops_m2", "classic_mailbox",
+               zigzag=True, mailbox=True, sign=False),
+    StopParams("cargohighstop", "CargoHighStop",
+               zigzag=True, cargo=True, sign=False),
 ]
 
 
@@ -361,26 +366,6 @@ def dat_lines(name: str) -> list[str]:
     return lines
 
 
-IMAGE_LINE = re.compile(r"^\s*(Back|Front)Image\[")
-LEGEND_LINE = re.compile(r"^#[0-7] ")   # old square layout legend
-
-
-def rewrite_dat(path: Path, name: str) -> None:
-    """Replace the image block of the stop in `path` (and the comments
-    inside it) with `dat_lines`; leave icons and other keys alone."""
-    lines = path.read_text(errors="replace").splitlines()
-    idx = [i for i, line in enumerate(lines) if IMAGE_LINE.match(line)]
-    first, last = idx[0], idx[-1]
-    header = ["# Layouts 4 * axis + ends: axes N-S, NW-SE, NE-SW; end bit 0",
-              "# at the S/SE/SW end, bit 1 at N/NW/NE.  Baked by",
-              "# hex_stops/scene.py."]
-    out = [line for line in lines[:first]
-           if not LEGEND_LINE.match(line) and line not in header]
-    block = header + dat_lines(name)
-    out += block + lines[last + 1:]
-    path.write_text("\n".join(out) + "\n")
-
-
 def bake_pakset() -> None:
     for params in STOPS:
         entries = [(f"{layer}[{layout}]",
@@ -389,7 +374,8 @@ def bake_pakset() -> None:
                    for layout, layer in CELL_ORDER]
         bake_atlas(out_png=STOPS_DIR / f"{params.name}_hex.png",
                    entries=entries, cols_per_row=8)
-        rewrite_dat(STOPS_DIR / f"{params.name}.dat", params.name)
+        rewrite_images(STOPS_DIR / f"{params.name}.dat",
+                       {params.obj: dat_lines(params.name)})
         set_layouts(STOPS_DIR / f"{params.name}.dat", LAYOUTS)
 
 

@@ -17,6 +17,7 @@ from __future__ import annotations
 import math
 from dataclasses import dataclass
 
+from .render import HexCamera
 from .way import (
     HEX_CORNERS, HEX_EDGES, HEX_OPPOSITE_EDGE,
     edge_midpoint, edge_unit_dir, shared_corner,
@@ -137,7 +138,11 @@ class CrossSection:
     junctions.  Subclasses override `paint_straight`; the topology
     layer only emits `StraightPath`s, so that's the single dispatch
     point.
+
+    `ambient` is the light the quads are painted for, that of the ways'
+    camera unless a way is mostly walls (`viaduct.Viaduct`).
     """
+    ambient = HexCamera.ambient
 
     def paint_straight(self, model, path: StraightPath) -> None:
         raise NotImplementedError
