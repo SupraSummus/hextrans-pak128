@@ -401,27 +401,36 @@ toolbar[0][43]=dialog_tool[28]
 # slope tools
 toolbar[2][0]=general_tool[2]
 toolbar[2][1]=general_tool[3]
-toolbar[2][2]=general_tool[4],10,,1280 #southslope
-toolbar[2][3]=general_tool[4],11,,20 #northslope
-toolbar[2][4]=general_tool[4],12,,1028 #westslope
-toolbar[2][5]=general_tool[4],13,,272 #eastslope
-toolbar[2][6]=general_tool[4],40,,2560 #southslope x2
-toolbar[2][7]=general_tool[4],41,,40 #northslope x2
-toolbar[2][8]=general_tool[4],42,,2056 #westslope x2
-toolbar[2][9]=general_tool[4],43,,544 #eastslope x2
-toolbar[2][10]=general_tool[4],14,,4097 #all up slope
-toolbar[2][11]=general_tool[4],15,,4098 #all down slope
-toolbar[2][12]=general_tool[5] #natural slope
-toolbar[2][13]=general_tool[38],30,,+1 #increase water height
-toolbar[2][14]=general_tool[38],31,,-1 #decrease water height
-toolbar[2][15]=general_tool[39],32,,0 #set climate water
-toolbar[2][16]=general_tool[39],33,,1 #set climate desert
-toolbar[2][17]=general_tool[39],34,,2 #set climate tropical
-toolbar[2][18]=general_tool[39],35,,3 #set climate mediterannean
-toolbar[2][19]=general_tool[39],36,,4 #set climate temperate
-toolbar[2][20]=general_tool[39],37,,5 #set climate tundra
-toolbar[2][21]=general_tool[39],38,,6 #set climate rocky
-toolbar[2][22]=general_tool[39],39,,7 #set climate arctic
+# base/misc_GUI_64/hex_terraform/scene.py draws icon 50 and up
+# from the tool and its parameter: leave no gap in the numbers,
+# and bake after a change here.
+# The ramps are slope_t::*_narrow and *_double in the engine's
+# dataobj/ribi.h, clockwise by the edge they fall towards.
+toolbar[2][2]=general_tool[4],50,,1280 #falls to S, one step
+toolbar[2][3]=general_tool[4],51,,1025 #falls to SW, one step
+toolbar[2][4]=general_tool[4],52,,5 #falls to NW, one step
+toolbar[2][5]=general_tool[4],53,,20 #falls to N, one step
+toolbar[2][6]=general_tool[4],54,,80 #falls to NE, one step
+toolbar[2][7]=general_tool[4],55,,320 #falls to SE, one step
+toolbar[2][8]=general_tool[4],56,,2625 #falls to S, two steps
+toolbar[2][9]=general_tool[4],57,,2310 #falls to SW, two steps
+toolbar[2][10]=general_tool[4],58,,1050 #falls to NW, two steps
+toolbar[2][11]=general_tool[4],59,,105 #falls to N, two steps
+toolbar[2][12]=general_tool[4],60,,420 #falls to NE, two steps
+toolbar[2][13]=general_tool[4],61,,1680 #falls to SE, two steps
+toolbar[2][14]=general_tool[4],62,,4097 #all up slope
+toolbar[2][15]=general_tool[4],63,,4098 #all down slope
+toolbar[2][16]=general_tool[5] #natural slope
+toolbar[2][17]=general_tool[38],64,,+1 #increase water height
+toolbar[2][18]=general_tool[38],65,,-1 #decrease water height
+toolbar[2][19]=general_tool[39],66,,0 #set climate water
+toolbar[2][20]=general_tool[39],67,,1 #set climate desert
+toolbar[2][21]=general_tool[39],68,,2 #set climate tropical
+toolbar[2][22]=general_tool[39],69,,3 #set climate mediterannean
+toolbar[2][23]=general_tool[39],70,,4 #set climate temperate
+toolbar[2][24]=general_tool[39],71,,5 #set climate tundra
+toolbar[2][25]=general_tool[39],72,,6 #set climate rocky
+toolbar[2][26]=general_tool[39],73,,7 #set climate arctic
 
 # railtools (waytype 2)
 toolbar[3][0]=ways(2,0)

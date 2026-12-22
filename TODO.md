@@ -62,6 +62,25 @@ Next move: `building_kit.rewrite_images` writes both keys as well,
 the icon cut from the straight of a way or the first layout of a building,
 starting with the roads.
 
+**Construction sites are square.**
+`base/misc_GUI/construction.dat` draws ten pak128 sites,
+each on the diamond of a square tile,
+on the ground a city building, factory or attraction is rising on.
+Next move: a scene beside it with one site
+per kind of building the `.dat` lists:
+a pit inside a `factory_kit.fence`, and a crane over the larger ones.
+
+**Other menu buttons show square tiles.**
+`base/misc_GUI_64/hex_terraform` draws the terraforming toolbar;
+in `wkz_icons.png` the buttons of the grid, the underground view
+and the city road still show the square one.
+Next move: draw them in that scene too, from its `tile`.
+
+**The ramp buttons share one tooltip.**
+All of them say "Build artificial slopes",
+the text of `tool_setslope_t::get_tooltip` in the engine's `simtool.h`.
+Next move: name the edge and the height there, from the tool's parameter.
+
 **Cliff back-wall notch at indices 9 and 10.**
 `landscape/grounds/back_wall/render.py` bakes the middle-slope indices 9 and 10
 as single-step half-cliffs, one corner at 0 and one at 1,
@@ -372,7 +391,8 @@ keeping mean exact.  Both deferred until the deliverable is in-game
 and the cartoon-vs-realistic balance can be judged against the
 rest of the hex tileset.
 
-**Ten monuments and two level crossings don't say who drew the original.**
+**Ten monuments, two level crossings, two menus and the tool cursors
+don't say who drew the original.**
 Their `copyright` is `unknown & hextrans`
 (`git grep -l "unknown & hextrans"`).
 One monument `.dat` has the comment "created by: Hj.Malthaner",
