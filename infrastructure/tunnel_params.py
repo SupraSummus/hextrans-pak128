@@ -1,54 +1,37 @@
 """Tunnel-portal parameters and the shared portal builder.
 
 Counterpart of `rail_tracks/rail_params.py` and `roads/road_params.py`,
-shared by the rail and road tunnels because a portal does not care what
-runs through it: every tunnel reduces to a `TunnelParams` instance plus
-a short scene file that pipes it into `make_tunnel`.
+shared by the rail and road tunnels:
+every tunnel is a `TunnelParams` instance
+plus a short scene file that pipes it into `make_tunnel`.
 
-Engine spec is `tunnel_desc_t::slope_index` in
-`hextrans/src/simutrans/descriptor/tunnel_desc.cc`: 6 portal sprites
-keyed by hex edge name (`hex_keys::edge_names = {n, s, ne, se, sw, nw}`)
-under the low-edge naming convention — `slope_t::north_narrow` is "low
-edge N, mountain rises south, portal points outward through N" → slot
-0 ("n").  Each sprite ships as a Front / Back image pair (writer in
-`tunnel_writer.cc` reads `frontimage[<edge>][0]` / `backimage[<edge>][0]`),
-composited around the way + vehicle: ground + way + back image +
-vehicle + front image.
+Engine spec is `tunnel_desc_t` in
+`hextrans/src/simutrans/descriptor/tunnel_desc.{h,cc}`:
+a Front / Back image pair per hex edge, keyed by the LOW edge,
+the one the portal opens through
+(`frontimage[n][0]`: the mouth opens N, the hill rises S).
+Legacy pak128 keys (`FrontImage[N]`) name the HIGH edge,
+so a legacy `[N]` cell supervises the hex `s` portal
+(`verify_tunnel` pairs them that way).
 
-Legacy pak128 tunnel keys (`FrontImage[N]`, ...) are the opposite: they
-name the HIGH edge, the side the mountain is on, so the portal of `[N]`
-faces S, towards the viewer.  A legacy `[N]` cell therefore supervises
-the hex `s` portal; `verify_tunnel` pairs them that way.  The engine
-reads the same key text at the other edge, so a legacy .dat left as it
-is shows every portal turned round (and none at all on the four
-diagonal edges).
+The engine draws the ramp, the back image, the vehicle, the front image,
+and no way of its own: the way is part of the portal.
+So the images cut the portal into the ramp:
 
-Layer split:
-- `front`: just the lintel above the opening, so it draws over the
-  vehicle and the train disappears under the arch as it enters the
-  portal.
-- `back`: buttresses flanking the opening, plus the dark interior
-  visible through the opening.
+- `back`: the way in its trench, the wing wall on the far side
+  and the inside of the tunnel;
+- `front`: the head wall, the wing wall on the near side
+  and the deck, a strip of roof up to the high edge.
+  It hides the vehicle once it is inside.
 
-The split is tagged at build time (canonical frame); rotation preserves
-the per-quad layer.  The buttresses sit to either side of the vehicle's
-screen footprint, so they don't need to occlude — only the lintel
-directly above the rails does.
+What the ramp hides is left out of both:
+the model holds the ground, open over the portal (`_Builder.add_ground`).
 
-Pak128's reference cells include a separate "near-half cliff" silhouette
-in the front-image cell; the model doesn't try to match that.
-Reproducing it would mean either duplicating most of the cliff into the
-front layer (game-broken: vehicle would render under the entire cliff)
-or carving the cliff at a per-orientation depth-clip plane (needs the
-renderer to support split boxes, see TODO.md), so the front layer is the
-lintel alone and its square diff against the legacy cells stays low.
-
-The portal is built once in the canonical NS frame (low edge = N, low
-end at world +y), then rotated to the target edge / direction.  The
-same geometry feeds both the square verification renders (4 cardinal
-directions) and the hex atlas (6 edges).  No slope tilt: pak128's
-tunnel art sits at flat-tile ground; the slope rendering is the ground
-baker's job.
+At pak128's `way_height_clearance` 2 a tunnel starts on a double ramp only,
+so the portal is built for that one (`HEX`).
+It is built once, with the low edge at +y, then turned to the edge.
+The same geometry in pak128's proportions (`SQUARE`)
+is diffed against the legacy cells.
 
 Distances are in world units, 1 unit = 1 entry-edge length = 1
 square-tile side = 1 hex-edge length (`tools/threed/way.py::
@@ -66,262 +49,543 @@ from pathlib import Path
 import numpy as np
 from PIL import Image
 
-from tools.threed import crop_ref
-from tools.threed import diff as diff_mod
-from tools.threed.bespoke import bake_atlas
-from tools.threed.render import HexCamera, Model, SquareCamera, render
-from tools.threed.way import HEX_TILE_RADIUS
-
+from infrastructure.rail_tracks import rail_params as rail
+from infrastructure.roads import road_params as road
 # The rail_060 bridge's stone and edge frames, so a tunnel approach
 # composes with a bridge end joining it.
 from infrastructure.rail_bridges.rail_060_bridge.scene import (
     STONE_GREY, ORIENT_HEX_EDGE,
 )
+from tools.threed import crop_ref
+from tools.threed import diff as diff_mod
+from tools.threed.bespoke import bake_atlas
+from tools.threed.hex_synth import hash_noise01
+from tools.threed.render import (
+    GROUND, SQUARE_VIEW, HexCamera, Model, SquareCamera, engine_z_per_step,
+    hex_view, render,
+)
+from tools.threed.solids import Frame, add_block
+from tools.threed.way import HEX_TILE_RADIUS
+from tools.threed.way_topology import CrossSection, StraightPath
 
 
 RGB = tuple[int, int, int]
 
-# Slope chord half-length: distance from tile centre to a low/high
-# edge midpoint.  Square tiles span [-0.5, +0.5] (CHORD_HALF=0.5);
-# hex tiles have circumradius HEX_TILE_RADIUS=1.0, so the
-# perpendicular distance to an edge midpoint is R · √3 / 2 ≈ 0.866.
-# Same pattern as `rail_060_bridge::_length_half`.
-CHORD_HALF_SQUARE = 0.5
-CHORD_HALF_HEX = HEX_TILE_RADIUS * math.sqrt(3.0) / 2.0
 
-# Family constants, the same in every portal.  The cliff mass reaches
-# `MASS_DEPTH` of a chord into the mountain behind the face, which
-# stands `FACE_BACKSET` behind the tile centre.
-FACE_BACKSET = 0.08
-MASS_DEPTH = 0.55
-# Dark inset visible through the opening — colour darker than the
-# way's ballast so the contrast reads as "interior".
-INTERIOR_DARK: RGB = (32, 26, 22)
+@dataclass(frozen=True)
+class Wall:
+    """How a wall is laid: courses `course` high of stones `length`
+    long, each darker by up to `spread` of its red, green and blue, over
+    a joint that takes `joint` of the course."""
+    course: float
+    length: float
+    spread: tuple[float, float, float]
+    joint: float = 0.0
+
+
+BRICK = Wall(0.03, 0.065, (0.22, 0.42, 0.5))
+STONE = Wall(0.032, 0.045, (0.5, 0.5, 0.5))
+CONCRETE = Wall(0.17, 1.0, (0.0, 0.0, 0.0), joint=0.07)
+
+COPING_GREY: RGB = (186, 184, 172)
+ROOF_GREY: RGB = (118, 115, 106)
+TUBE_GREY: RGB = (205, 206, 210)
+ROOF_COBBLE: RGB = (122, 134, 108)
+RAILING_BLUE: RGB = (62, 104, 148)
 
 
 # --- Per-tunnel parameter type ----------------------------------------------
 
 @dataclass(frozen=True)
 class TunnelParams:
-    """Portal proportions + material for one tunnel."""
+    """Portal proportions and materials of one tunnel."""
     # Asset name: `<name>.png` / `<name>.dat` in the family dir
     # (`rail_tunnels/` or `road_tunnels/`), model dir `<name>/`.
     name: str
+    way: CrossSection
     wall_color: RGB
-    # Half-width of the cliff face along the chord perpendicular, and
-    # of the opening in it.  The face is built from two buttresses
-    # `opening_half_w .. face_half_w` either side of the opening.
-    # (`measure_tunnel.py` reads both off the legacy cell.)
-    face_half_w: float = 0.32
-    opening_half_w: float = 0.10
-    # Heights above the (flat) tile ground; `opening_top_z` is the
-    # underside of the lintel.  The defaults are rail_060's hand-set
-    # values (`face_top_z` back-solved against the legacy cell: the
-    # cliff reaches ~60 px above its base in screen-y, about 0.45 at
-    # 78 px per world unit once its depth eats some of the rise).
-    face_top_z: float = 0.45
-    opening_top_z: float = 0.22
+    # Half-width of the head wall and of the opening, and the heights
+    # of their tops above the way.  (`measure_tunnel.py` reads them off
+    # the legacy cell.)
+    face_half_w: float
+    opening_half_w: float
+    face_top_z: float
+    opening_top_z: float
+    # Where the head wall stands: 0 at the tile centre, 1 on the low edge.
+    face_out: float = 0.0
+    wall: Wall = CONCRETE
+    # The slab on top of the walls (None: the wall's colour), its depth
+    # on the head wall, and steps on it, `(half width, rise)`.
+    coping: RGB | None = None
+    coping_depth: float = 0.06
+    crown: tuple[tuple[float, float], ...] = ()
+    # Stones around the opening.
+    ring: RGB | None = None
+    roof: RGB = ROOF_GREY
+    railing: bool = False
+    # A bare round tube in the colour of `roof`,
+    # instead of a square head wall under a deck.
+    tube: bool = False
 
 
 # --- Per-tunnel instances ---------------------------------------------------
 
-# rail_060 — the worked example.  Its values predate any measuring and
-# are the literal defaults above.
+# Sizes and wall colours are `python3 -m infrastructure.measure_tunnel
+# <name>` output on the legacy cell (the method, and its precision of
+# about 0.03, are in that module's docstring), and `face_out` is its
+# face plane; the rest is read by eye.  Colours are model colours; the
+# pale concretes all sit at the top of the range because pak128 paints
+# them brighter than this lighting can render.  rail_060, road_070 and
+# highway_110 are all set by eye (`TODO.md`).
+
+# rail_060 — dark stone; the opening is rail_080's.
 RAIL_060_TUNNEL = TunnelParams(
-    name="rail_060_tunnel",
-    wall_color=STONE_GREY,
+    name="rail_060_tunnel", way=rail.RailCrossSection(rail.RAIL_060),
+    wall_color=STONE_GREY, wall=STONE, ring=COPING_GREY,
+    face_half_w=0.312, opening_half_w=0.203,
+    face_top_z=0.444, opening_top_z=0.387,
 )
 
-# Every other tunnel is `python3 -m infrastructure.measure_tunnel
-# <name>` output on its legacy cell (the method, and its precision of
-# about 0.03, are in that module's docstring).  Colours are model
-# colours; the pale concretes all sit at the top of the range because
-# pak128 paints them brighter than this lighting can render.  The ring,
-# reveal and wing walls the legacy art has beside the opening are left
-# out: the model is a face with a hole in it.  Against the hand-set
-# rail_060, the measured openings are mostly wider (0.17 .. 0.44 half
-# width against 0.10) and taller (0.38 .. 0.54 against 0.22).
-#
-# highway_110 and road_070 are not measured yet (TODO.md).
-
-# rail_080 — stone arch.  The same portal model, and so the same opening and face, as rail_080b.
+# rail_080 — stone arch.
 RAIL_080_TUNNEL = TunnelParams(
     name="rail_080_tunnel",
+    way=rail.RailCrossSection(rail.RAIL_080),
     wall_color=(218, 200, 166),
     face_half_w=0.312, opening_half_w=0.203,
     face_top_z=0.444, opening_top_z=0.387,
+    wall=STONE, crown=((0.24, 0.03),),
 )
 
-# rail_080b — concrete arch between stepped wing walls.
+# rail_080b — rail_080 in concrete.
 RAIL_080B_TUNNEL = TunnelParams(
     name="rail_080b_tunnel",
+    way=rail.RailCrossSection(rail.RAIL_080B),
     wall_color=(247, 251, 255),
     face_half_w=0.312, opening_half_w=0.203,
     face_top_z=0.444, opening_top_z=0.387,
+    crown=((0.24, 0.03),),
 )
 
-# rail_100 — brick, stone-ringed arch; the opening is rail_080's, the brick wall wider.
+# rail_100 — brick, stone-ringed arch: rail_080's opening in a wider wall.
 RAIL_100_TUNNEL = TunnelParams(
     name="rail_100_tunnel",
+    way=rail.RailCrossSection(rail.RAIL_100),
     wall_color=(255, 227, 192),
     face_half_w=0.391, opening_half_w=0.203,
     face_top_z=0.432, opening_top_z=0.387,
+    wall=BRICK, coping=COPING_GREY, ring=COPING_GREY,
+    crown=((0.27, 0.035),),
 )
 
-# rail_120 — stone arch with a grey ring; the portal model of rail_140.
+# rail_120 — stone arch with a grey ring.
 RAIL_120_TUNNEL = TunnelParams(
     name="rail_120_tunnel",
+    way=rail.RailCrossSection(rail.RAIL_120),
     wall_color=(246, 245, 230),
     face_half_w=0.391, opening_half_w=0.188,
     face_top_z=0.5, opening_top_z=0.436,
+    face_out=0.53, wall=STONE, coping=COPING_GREY, ring=COPING_GREY,
+    crown=((0.32, 0.03), (0.16, 0.03)),
 )
 
 # rail_120b — concrete arch, the wall wider than rail_080b's.
 RAIL_120B_TUNNEL = TunnelParams(
     name="rail_120b_tunnel",
+    way=rail.RailCrossSection(rail.RAIL_120B),
     wall_color=(249, 251, 255),
     face_half_w=0.414, opening_half_w=0.203,
     face_top_z=0.429, opening_top_z=0.387,
+    crown=((0.27, 0.035),),
 )
 
-# rail_140 — brick, ringed arch; rail_120's portal model.
+# rail_140 — rail_120 in brick.
 RAIL_140_TUNNEL = TunnelParams(
     name="rail_140_tunnel",
+    way=rail.RailCrossSection(rail.RAIL_140),
     wall_color=(255, 233, 207),
     face_half_w=0.391, opening_half_w=0.188,
     face_top_z=0.5, opening_top_z=0.436,
+    face_out=0.53, wall=BRICK, coping=COPING_GREY, ring=COPING_GREY,
+    crown=((0.32, 0.03), (0.16, 0.03)),
 )
 
 # rail_160 — concrete block spanning the tile, round-topped opening.
 RAIL_160_TUNNEL = TunnelParams(
     name="rail_160_tunnel",
+    way=rail.RailCrossSection(rail.RAIL_160),
     wall_color=(252, 252, 255),
     face_half_w=0.492, opening_half_w=0.219,
     face_top_z=0.51, opening_top_z=0.43,
+    face_out=0.44, coping_depth=0.2,
 )
 
 # rail_180 — rail_160's block with a narrower, lower opening.
 RAIL_180_TUNNEL = TunnelParams(
     name="rail_180_tunnel",
+    way=rail.RailCrossSection(rail.RAIL_180),
     wall_color=(252, 252, 255),
     face_half_w=0.492, opening_half_w=0.172,
     face_top_z=0.447, opening_top_z=0.424,
+    face_out=0.28, coping_depth=0.2,
 )
 
 # rail_200 — concrete box, a wider opening than any arch.
 RAIL_200_TUNNEL = TunnelParams(
     name="rail_200_tunnel",
+    way=rail.RailCrossSection(rail.RAIL_200),
     wall_color=(250, 251, 255),
     face_half_w=0.5, opening_half_w=0.312,
     face_top_z=0.556, opening_top_z=0.467,
+    face_out=0.88, coping_depth=0.2,
 )
 
-# rail_240 — concrete box.  rail_280, rail_320 and rail_400 share its geometry and its pale concrete: the legacy cells differ only in details the model does not draw.
+# rail_240 — concrete box.
+# rail_280, rail_320 and rail_400 share its geometry and its pale concrete.
 RAIL_240_TUNNEL = TunnelParams(
     name="rail_240_tunnel",
+    way=rail.RailCrossSection(rail.RAIL_240),
     wall_color=(255, 255, 255),
     face_half_w=0.5, opening_half_w=0.289,
     face_top_z=0.537, opening_top_z=0.42,
+    face_out=0.83, coping_depth=0.25,
 )
 
-RAIL_280_TUNNEL = replace(RAIL_240_TUNNEL, name="rail_280_tunnel")
+RAIL_280_TUNNEL = replace(
+    RAIL_240_TUNNEL, name="rail_280_tunnel",
+    way=rail.RailCrossSection(rail.RAIL_280))
 
-RAIL_320_TUNNEL = replace(RAIL_240_TUNNEL, name="rail_320_tunnel")
+RAIL_320_TUNNEL = replace(
+    RAIL_240_TUNNEL, name="rail_320_tunnel",
+    way=rail.RailCrossSection(rail.RAIL_320))
 
-RAIL_400_TUNNEL = replace(RAIL_240_TUNNEL, name="rail_400_tunnel")
+RAIL_400_TUNNEL = replace(
+    RAIL_240_TUNNEL, name="rail_400_tunnel",
+    way=rail.RailCrossSection(rail.RAIL_400))
 
-# highway_130 — concrete tube across the whole tile edge; the ring is thin, so the buttresses are slivers.
+# highway_130 — concrete tube across the whole tile edge.
 HIGHWAY_130_TUNNEL = TunnelParams(
     name="highway_130_tunnel",
+    way=road.RoadSurface(road.HIGHWAY_130),
     wall_color=(250, 251, 255),
     face_half_w=0.492, opening_half_w=0.438,
     face_top_z=0.604, opening_top_z=0.543,
+    face_out=0.81, roof=TUBE_GREY, tube=True,
 )
 
 # road_040 — brick wall with an arch under a road deck.
 ROAD_040_TUNNEL = TunnelParams(
     name="road_040_tunnel",
+    way=road.RoadSurface(road.ROAD_040),
     wall_color=(255, 222, 190),
     face_half_w=0.5, opening_half_w=0.359,
     face_top_z=0.422, opening_top_z=0.384,
+    face_out=0.97, wall=BRICK, coping=COPING_GREY, ring=COPING_GREY,
+    roof=ROOF_COBBLE, railing=True,
 )
 
 # road_050 — concrete version of road_040's wall.
 ROAD_050_TUNNEL = TunnelParams(
     name="road_050_tunnel",
+    way=road.RoadSurface(road.ROAD_050),
     wall_color=(252, 252, 255),
     face_half_w=0.5, opening_half_w=0.359,
     face_top_z=0.422, opening_top_z=0.384,
+    face_out=0.97, roof=ROOF_COBBLE, railing=True,
 )
 
 # road_090 — concrete tube, highway_130's portal narrower.
 ROAD_090_TUNNEL = TunnelParams(
     name="road_090_tunnel",
+    way=road.RoadSurface(road.ROAD_090),
     wall_color=(253, 252, 255),
     face_half_w=0.492, opening_half_w=0.414,
     face_top_z=0.585, opening_top_z=0.515,
+    face_out=0.86, roof=TUBE_GREY, tube=True,
 )
+
+# road_070 — concrete arch under stone copings.
+ROAD_070_TUNNEL = TunnelParams(
+    name="road_070_tunnel",
+    way=road.RoadSurface(road.ROAD_070),
+    wall_color=(235, 236, 240),
+    face_half_w=0.44, opening_half_w=0.34,
+    face_top_z=0.47, opening_top_z=0.41,
+    face_out=0.25, coping=(196, 188, 158), roof=(100, 106, 108),
+    crown=((0.3, 0.03), (0.18, 0.03)),
+)
+
+# highway_110 — concrete arch framed by a stone band.
+HIGHWAY_110_TUNNEL = TunnelParams(
+    name="highway_110_tunnel",
+    way=road.RoadSurface(road.HIGHWAY_110),
+    wall_color=(235, 235, 238),
+    face_half_w=0.5, opening_half_w=0.42,
+    face_top_z=0.54, opening_top_z=0.47,
+    face_out=0.45, coping=(196, 188, 158), roof=(100, 106, 108),
+)
+
+
+# --- Surfaces ---------------------------------------------------------------
+# Shaders for `Model.add_quad`, in the portal's own frame.
+
+# Walls are painted lighter than their colour: under the hex sun those
+# of the se portal get ambient light only and would sink to black.
+WALL_GAIN = 1.3
+
+
+def _noise(a, b):
+    def cell(v):
+        return (np.floor(v).astype(np.int64) + 4096).astype(np.uint32)
+    return hash_noise01(cell(a), cell(b))
+
+
+def _wall(wall: Wall, color: RGB):
+    base = np.array(color, float) * WALL_GAIN
+
+    def shader(wx, wy, sx, sy, wz):
+        # Every wall runs along x or y, so the sum runs along it.
+        up, along = wz / wall.course, (wx + wy) / wall.length
+        row = np.floor(up)
+        dark = 1 - _noise(along + row % 2 * 0.5, row)
+        tone = (0.94 + 0.12 * _noise(sx, sy)) \
+            * np.where(up - row < wall.joint, 0.93, 1.0)
+        return base * (1 - dark[:, None] * np.array(wall.spread)) \
+            * tone[:, None], np.ones(len(wx), bool)
+    shader.wants_z = True
+    return shader
+
+
+def _speckle(color: RGB, amount: float):
+    base = np.array(color, float)
+
+    def shader(wx, wy, sx, sy):
+        tone = 1 + amount * (_noise(sx, sy) - 0.5)
+        return base * tone[:, None], np.ones(len(wx), bool)
+    return shader
 
 
 # --- Geometry ---------------------------------------------------------------
 
-def build_portal(model: Model, params: TunnelParams, chord_half: float) -> None:
-    """Build the canonical NS-frame portal: low edge at +y, high at -y.
+@dataclass(frozen=True)
+class Ramp:
+    """The double ramp the portal is cut into: `edge` from the tile
+    centre to its low edge at +y and its high edge at -y, `top` high."""
+    edge: float
+    top: float
 
-    `chord_half` is the perpendicular distance from tile centre to
-    the low/high edge midpoint — picked per projection.
+    @property
+    def rise(self) -> float:
+        return self.top / (2 * self.edge)
 
-    Geometry:
-    - Two cliff buttresses flanking the opening (back layer).
-    - Cliff lintel above the opening (front layer).
-    - Dark interior visible through the opening (back layer).
+    def z(self, y):
+        return self.rise * (self.edge - y)
 
-    Layer tags are set per box at build time so rotation can be a
-    pure vertex transform.
-    """
-    y_front = -FACE_BACKSET          # +y face of the cliff
-    y_back = -chord_half * MASS_DEPTH  # cliff extends into the mountain
-    p = params
-
-    # Cliff buttresses flanking the opening.
-    model.add_box(
-        (-p.face_half_w, y_back, 0.0),
-        (-p.opening_half_w, y_front, p.face_top_z),
-        p.wall_color, layer="back")
-    model.add_box(
-        (+p.opening_half_w, y_back, 0.0),
-        (+p.face_half_w, y_front, p.face_top_z),
-        p.wall_color, layer="back")
-
-    # Cliff lintel above the opening — front layer, so it draws over
-    # the vehicle as it passes under the arch.
-    model.add_box(
-        (-p.opening_half_w, y_back, p.opening_top_z),
-        (+p.opening_half_w, y_front, p.face_top_z),
-        p.wall_color, layer="front")
-
-    # Dark interior visible through the opening.
-    model.add_box(
-        (-p.opening_half_w, y_back, 0.0),
-        (+p.opening_half_w, y_front, p.opening_top_z),
-        INTERIOR_DARK, layer="back")
+    def y(self, z):
+        """Where the ramp is `z` high, or its high edge."""
+        return max(-self.edge, self.edge - z / self.rise)
 
 
-def _rotate_around_z(model: Model, deg: float) -> None:
-    a = math.radians(deg)
-    ca, sa = math.cos(a), math.sin(a)
-    model.verts = [
-        (ca * x - sa * y, sa * x + ca * y, z) for (x, y, z) in model.verts
-    ]
+HEX = Ramp(HEX_TILE_RADIUS * math.sqrt(3.0) / 2.0, engine_z_per_step(2))
+# pak128's ramp, its height read off the rear corner of a legacy cell.
+SQUARE = Ramp(0.5, 0.39)
+
+WALL_T = 0.06        # thickness of the wing walls
+RING_W = 0.045       # width of the stones around the opening
+COPING_H = 0.03
+OVERHANG = 0.012     # of a coping
+WING_STEP = 0.24     # length of a step of a wing wall
+RAILING_H = 0.1
+RAILING_STEP = 0.26  # from post to post
+DARK_WITHIN = 0.4    # the daylight ends this far behind the opening
+CURVE_PIECES = 24    # a multiple of 4, so a box has its corners
+GROUND_REACH = 2.0   # the ground drawn past the tile, enough to hide all
+LIFT = 2e-4          # keeps a surface clear of the one it lies on
 
 
-def _build_oriented(params: TunnelParams, rot_deg: float,
-                    projection: str) -> Model:
-    m = Model()
-    chord_half = CHORD_HALF_HEX if projection == "hex" else CHORD_HALF_SQUARE
-    build_portal(m, params, chord_half)
-    _rotate_around_z(m, rot_deg)
-    return m
+def _curve(half_w: float, top: float, *, box: bool = False):
+    """An arch from foot to foot, `(x, z)` with x rising: upright sides
+    as far as half a circle on them leaves room for.  With `box`, a box
+    of that size.  Every curve has the same number of points, so any
+    two bound a strip."""
+    spring = top / 2 if box else max(0.0, top - half_w)
+    points = [(-half_w, 0.0)]
+    for i in range(CURVE_PIECES + 1):
+        c = math.cos(math.pi * i / CURVE_PIECES)
+        s = math.sin(math.pi * i / CURVE_PIECES)
+        r = 1 / max(abs(c), s) if box else 1.0
+        points.append((-half_w * c * r, spring + (top - spring) * s * r))
+    return points + [(half_w, 0.0)]
+
+
+class _Builder:
+    """One portal in its own frame, its low edge at +y.  `near_x` is
+    positive where the +x side faces the camera, 0 where neither does."""
+
+    def __init__(self, params: TunnelParams, ramp: Ramp,
+                 near_x: float) -> None:
+        p = params
+        self.p, self.ramp, self.near_x = params, ramp, near_x
+        self.model = Model()
+        self.frame = Frame((1, 0))
+        self.face_y = p.face_out * ramp.edge
+        self.half_w = min(0.5, p.face_half_w + WALL_T)
+        # The roof is level, a little below the top of the face.
+        self.roof_z = min(p.face_top_z - 0.02, ramp.top)
+        self.wall = _wall(p.wall, p.wall_color)
+        self.slab = _speckle(p.coping or p.wall_color, 0.1)
+
+    def outline(self, top: float):
+        return _curve(self.half_w, top, box=not self.p.tube)
+
+    def strip(self, line_a, line_b, shader, layer) -> None:
+        """The surface between two lines of as many points; it faces
+        the viewer who sees both run right, `line_b` nearer or lower."""
+        for a0, a1, b0, b1 in zip(line_a, line_a[1:], line_b, line_b[1:]):
+            self.model.add_quad([a0, a1, b1, b0], (0, 0, 0), layer,
+                                shader=shader)
+
+    def block(self, x0, x1, y0, y1, z0, z1, side_shader, layer) -> None:
+        add_block(self.model, self.frame, x0, x1, y0, y1, z0, z1, (0, 0, 0),
+                  layer, top_shader=self.slab, side_shader=side_shader)
+
+    def coped(self, x0, x1, y0, y1, z0, z1, layer) -> None:
+        """A piece of wall under a coping."""
+        self.block(x0, x1, y0, y1, z0, z1, self.wall, layer)
+        self.block(x0 - OVERHANG, x1 + OVERHANG, y0, y1 + OVERHANG,
+                   z1, z1 + COPING_H, self.slab, layer)
+
+    def add_ground(self) -> None:
+        """The ramp and the hilltop behind it, open over the trench and
+        as far up as the roof stands out of the ramp."""
+        w, e, far = self.half_w, self.ramp.edge, GROUND_REACH
+        hole = [(-far, e), (-w, e)] \
+            + [(x, self.ramp.y(z)) for x, z in self.outline(self.roof_z)] \
+            + [(w, e), (far, e)]
+
+        def line(y, z):
+            return [(x, y, z) for x, _ in hole]
+        top = self.ramp.top
+        self.strip(line(-e, top), [(x, y, self.ramp.z(y)) for x, y in hole],
+                   None, GROUND)
+        # The hilltop laps over the ramp: no pixel falls between them.
+        self.strip(line(-far, top), line(-e + LIFT, top), None, GROUND)
+
+    def add_way(self) -> None:
+        """The way from the low edge into the dark, on a bed of gravel."""
+        e, w = self.ramp.edge, self.half_w
+        self.strip([(-w, -e, 0), (w, -e, 0)], [(-w, e, 0), (w, e, 0)],
+                   _speckle((150, 146, 128), 0.5), "back")
+        self.p.way.paint_straight(
+            self.model, StraightPath((0, e), (0, -e), (1, 0), (1, 0)))
+
+    def add_wings(self) -> None:
+        """Walls along the trench, stepped down with the ramp."""
+        f, w = self.face_y, self.half_w
+        steps = round((self.ramp.edge - f) / WING_STEP)
+        ys = np.linspace(f, self.ramp.edge, steps + 1).tolist()
+        for side in (-1, 1):
+            # A wall along the view hides nothing and stays behind.
+            layer = "front" if side * self.near_x > 1e-6 else "back"
+            x0, x1 = sorted((side * (w - WALL_T), side * w))
+            for y0, y1 in zip(ys, ys[1:]):
+                self.coped(x0, x1, y0, y1, 0, self.ramp.z(y0), layer)
+
+    def add_bore(self) -> None:
+        """The face, the stones round its opening, the inside behind it
+        and the outside, down into the ramp."""
+        p = self.p
+
+        def at(y, curve):
+            return [(x, y, z) for x, z in curve]
+        f, back = self.face_y, -self.ramp.edge
+        opening = _curve(p.opening_half_w, p.opening_top_z)
+        ring = opening
+        if p.ring:
+            ring = _curve(p.opening_half_w + RING_W, p.opening_top_z + RING_W)
+            self.strip(at(f, ring), at(f, opening), _speckle(p.ring, 0.12),
+                       "front")
+        self.strip(at(f, self.outline(p.face_top_z)), at(f, ring), self.wall,
+                   "front")
+        self.strip(at(f, opening), at(back, opening), self.wall, "back")
+        outside = self.outline(self.roof_z)
+        self.strip(at(back, outside), at(f, outside),
+                   _speckle(p.roof, 0.1) if p.tube else self.wall, "front")
+
+    def add_deck(self) -> None:
+        """What covers the roof and goes on up the ramp to the hilltop."""
+        w = self.half_w
+        line = [(y, max(self.roof_z, self.ramp.z(y)) + LIFT) for y in
+                (-self.ramp.edge, self.ramp.y(self.roof_z), self.face_y)]
+        for (y0, z0), (y1, z1) in zip(line, line[1:]):
+            self.strip([(-w, y0, z0), (w, y0, z0)],
+                       [(-w, y1, z1), (w, y1, z1)],
+                       _speckle(self.p.roof, 0.4), "front")
+            if self.p.railing:
+                for x in (-w, w):
+                    self.add_railing(x, y0, z0, y1, z1)
+
+    def add_railing(self, x, y0, z0, y1, z1) -> None:
+        """Lattice panels between posts of the wall's stone."""
+        def shader(wx, wy, sx, sy, wz):
+            post = (self.face_y - wy) / RAILING_STEP % 1 < 0.25
+            gap = (sx + sy) % 2 == 0
+            rgb = np.where(gap[:, None], np.array((206.0, 220.0, 230.0)),
+                           np.array(RAILING_BLUE, float)) * WALL_GAIN
+            stone, keep = self.wall(wx, wy, sx, sy, wz)
+            return np.where(post[:, None], stone, rgb), keep
+        shader.wants_z = True
+        low = [(x, y0, z0), (x, y1, z1)]
+        high = [(x, y, z + RAILING_H) for x, y, z in low]
+        # Its one face is the side the camera sees.
+        a, b = (low, high) if self.near_x > 0 else (high, low)
+        self.strip(a, b, shader, "front")
+
+    def add_parapet(self) -> None:
+        """The head wall above the deck and the steps of its crown."""
+        # Just behind the face, which is drawn already.
+        y1 = self.face_y - LIFT
+        z = self.roof_z
+        for half_w, rise in ((self.half_w, self.p.face_top_z - z),) \
+                + self.p.crown:
+            self.coped(-half_w, half_w, y1 - self.p.coping_depth, y1,
+                       z, z + rise, "front")
+            z += rise
+
+    def darken(self) -> None:
+        """Let the daylight end behind the opening."""
+        def darkened(shader):
+            def dark(wx, wy, *rest):
+                rgb, keep = shader(wx, wy, *rest)
+                behind = self.face_y - wy
+                light = np.where(
+                    behind > 1e-4,
+                    np.clip(0.65 * (1 - behind / DARK_WITHIN), 0.05, 1), 1.0)
+                return rgb * light[:, None], keep
+            dark.wants_z = getattr(shader, "wants_z", False)
+            return dark
+        self.model.quads = [
+            q[:7] + (darkened(q[7] or _speckle(q[4], 0)),) + q[8:]
+            if q[5] == "back" else q for q in self.model.quads]
+
+    def build(self) -> Model:
+        self.add_ground()
+        self.add_way()
+        self.add_wings()
+        self.add_bore()
+        if not self.p.tube:
+            self.add_deck()
+            self.add_parapet()
+        self.darken()
+        return self.model
+
+
+def build_portal(params: TunnelParams, ramp: Ramp, rot_deg: float,
+                 view) -> Model:
+    """The portal turned by `rot_deg`, for the camera of `view`."""
+    turn = math.radians(rot_deg)
+    x, y, _ = view.to_camera()
+    near_x = math.cos(turn) * x + math.sin(turn) * y
+    return _Builder(params, ramp, near_x).build().turned(turn, (0, 0), (0, 0))
 
 
 # Square portal directions, by where the portal OPENS: rotation of the
@@ -354,16 +618,17 @@ class Portal:
     def render_square(self, direction: str, layer: str) -> np.ndarray:
         """Render one portal sprite through the pak128 square dimetric
         camera, with the portal opening towards `direction`."""
-        m = _build_oriented(self.params, SQUARE_DIR_TO_ROT_DEG[direction],
-                            "square")
+        m = build_portal(self.params, SQUARE,
+                         SQUARE_DIR_TO_ROT_DEG[direction], SQUARE_VIEW)
         return render(m, SquareCamera(), layer_filter=layer)
 
     def render_hex(self, low_edge: str, layer: str) -> np.ndarray:
         """Render one portal sprite through the hex camera, oriented so
         the low edge / portal opening points along `low_edge`."""
-        m = _build_oriented(self.params, ORIENT_HEX_EDGE[low_edge].rot_deg,
-                            "hex")
-        return render(m, HexCamera(), layer_filter=layer)
+        camera = HexCamera()
+        m = build_portal(self.params, HEX, ORIENT_HEX_EDGE[low_edge].rot_deg,
+                         hex_view(camera.geom))
+        return render(m, camera, layer_filter=layer)
 
     def hex_entries(self):
         entries = []
@@ -374,6 +639,21 @@ class Portal:
                     (f"{layer_name}[{edge}][0]",
                      lambda edge=edge, layer=layer:
                          self.render_hex(edge, layer)))
+        return entries
+
+    def menu_entries(self):
+        """pak128's build menu icon and cursor, copied as they are."""
+        src = self.model_dir / "src"
+        dat = (src / f"{self.params.name}.dat").read_text(errors="replace")
+        sheet = Image.open(src / f"{self.params.name}.png").convert("RGB")
+        entries = []
+        for key in ("icon", "cursor"):
+            row, col = map(int, re.search(
+                rf"^{key}=(?:> )?[\w\-]+\.(\d+)\.(\d+)", dat, re.M).groups())
+            cell = crop_ref.mask_transparent(
+                crop_ref.crop_tile(sheet, row, col, crop_ref.DEFAULT_TILE_SIZE),
+                crop_ref.PAK128_TRANSPARENT)
+            entries.append((key, lambda cell=cell: np.asarray(cell)))
         return entries
 
 
@@ -392,16 +672,16 @@ def make_tunnel(params: TunnelParams, *, out_dir: Path):
             bake_pakset()
 
     `PORTAL` is consumed by `verify_tunnel`; `bake_pakset()` writes the
-    6×2 hex atlas `<out_dir>/<name>.png` (6 columns in `EDGE_ORDER`,
-    row 0 = FrontImage, row 1 = BackImage) that the sibling .dat points
-    at.
+    hex atlas `<out_dir>/<name>.png` (6 columns in `EDGE_ORDER`,
+    row 0 = FrontImage, row 1 = BackImage, row 2 = icon and cursor)
+    that the sibling .dat points at.
     """
     portal = Portal(params, out_dir)
 
     def bake_pakset() -> None:
         bake_atlas(
             out_png=out_dir / f"{params.name}.png",
-            entries=portal.hex_entries(),
+            entries=portal.hex_entries() + portal.menu_entries(),
             cols_per_row=len(EDGE_ORDER),
         )
 

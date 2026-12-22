@@ -283,6 +283,9 @@ def plan_turn(angle: float, pivot, to):
     return turn
 
 
+GROUND = "ground"
+
+
 class Model:
     """Append-only collection of vertices and quads.  Pure geometry —
     no camera or projection state.  One `Model` populated by an asset's
@@ -303,6 +306,8 @@ class Model:
 
         `layer` tags which sheet entry the quad belongs to ("back" /
         "front" for pak128 bridge slicing). See `render(layer_filter)`.
+        `GROUND` is the engine's own ground, in every entry: it hides
+        what is behind it and is not drawn, nor clipped to the tile.
         `dither_keep` < 1.0 punches `hash_noise01`-driven holes through
         the quad's pixels so the rendered surface blends with whatever
         terrain texture the engine composites underneath (the pak128
@@ -540,7 +545,7 @@ def render(model: Model, camera, *, layer_filter=None, plan_keep=None,
     occlusion the model throws, in translucent pixels.
     """
     quads = [q for q in model.quads
-             if layer_filter is None or q[5] == layer_filter]
+             if layer_filter is None or q[5] in (layer_filter, GROUND)]
     # An empty model has nothing to light, nor a shadow to throw.
     if getattr(camera, "lighting", None) is not None and model.quads:
         rgba = _render_lit(model, quads, camera, plan_keep, ground)
@@ -568,17 +573,21 @@ def _render_flat(model: Model, quads, camera, plan_keep) -> np.ndarray:
     verts = np.asarray(model.verts, dtype=np.float64)
     rgba = np.zeros((out_h, out_w, 4), dtype=np.uint8)
     zbuf = np.full((out_h, out_w), -np.inf, dtype=np.float32)
-    for v0, v1, v2, v3, color, _, dither_keep, shader, _, _ in quads:
+    for v0, v1, v2, v3, color, layer, dither_keep, shader, _, _ in quads:
         wq = verts[[v0, v1, v2, v3]]
         shade = face_shade(_quad_normal(wq), camera.ambient, sun)
         c = (np.array(color) * shade).clip(0, 255).astype(np.uint8)
         sq = project(wq)
         for tri in ((0, 1, 2), (0, 2, 3)):
             f = _fragments(zbuf, sq, wq, tri, dither_keep=dither_keep,
-                           keep_plan=keep_plan, shader=shader)
+                           keep_plan=None if layer == GROUND else keep_plan,
+                           shader=shader)
             if f is None:
                 continue
             gy, gx, _, _, rgb = f
+            if layer == GROUND:
+                rgba[gy, gx] = 0
+                continue
             rgba[gy, gx, :3] = c if rgb is None else \
                 (rgb * shade).clip(0, 255).astype(np.uint8)
             rgba[gy, gx, 3] = 255
@@ -780,8 +789,9 @@ def _render_lit(model: Model, quads, camera: HexCamera, plan_keep,
     nrm = np.zeros((H, W, 3), np.float32)
     base = np.zeros((H, W, 3), np.float32)
     mat = np.zeros((H, W, 4), np.float32)   # gloss, shine, reflect, f0
+    ground_hit = np.zeros((H, W), bool)
 
-    for v0, v1, v2, v3, color, _, dither_keep, shader, material, normals \
+    for v0, v1, v2, v3, color, layer, dither_keep, shader, material, normals \
             in quads:
         wq = verts[[v0, v1, v2, v3]]
         sq = project(wq)
@@ -792,7 +802,8 @@ def _render_lit(model: Model, quads, camera: HexCamera, plan_keep,
         m = astuple(material or Material())
         for tri in ((0, 1, 2), (0, 2, 3)):
             f = _fragments(zbuf, sq, wq, tri, ss=ss, row0=r0,
-                           dither_keep=dither_keep, keep_plan=keep_plan,
+                           dither_keep=dither_keep,
+                           keep_plan=None if layer == GROUND else keep_plan,
                            shader=shader, zfull=zfull)
             if f is None:
                 continue
@@ -803,8 +814,9 @@ def _render_lit(model: Model, quads, camera: HexCamera, plan_keep,
             nrm[gy, gx] = n / np.sqrt(_dot3(n, n))[:, None]
             base[gy, gx] = color if rgb is None else rgb
             mat[gy, gx] = m
+            ground_hit[gy, gx] = layer == GROUND
 
-    drawn = np.isfinite(zbuf)
+    drawn = np.isfinite(zbuf) & ~ground_hit
     gy, gx = np.mgrid[r0:r0 + H, 0:W]
     wx, wy = unproject((gx + 0.5) / ss, (gy + 0.5) / ss)
     ground_z = project(np.stack([wx, wy, np.zeros_like(wx)], -1))[..., 2]
