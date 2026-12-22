@@ -1,6 +1,6 @@
 obj=vehicle
 name=Marks_Postwagen
-copyright=Mark Norman
+copyright=Mark Norman & hextrans
 
 waytype=track
 engine_type=None
@@ -21,7 +21,15 @@ intro_month=7
 smoke=-1
 sound=-1
 
-emptyimage[w]=marks_postwagen.1.0,0,4
-emptyimage[se]=marks_postwagen.1.5,0,4
-emptyimage[s]=marks_postwagen.1.6,0,4
-emptyimage[sw]=marks_postwagen.1.7,0,4
+emptyimage[se]=marks_postwagen_hex.0.0
+emptyimage[se_s]=marks_postwagen_hex.0.1
+emptyimage[s]=marks_postwagen_hex.0.2
+emptyimage[s_sw]=marks_postwagen_hex.0.3
+emptyimage[sw]=marks_postwagen_hex.0.4
+emptyimage[sw_nw]=marks_postwagen_hex.0.5
+emptyimage[nw]=marks_postwagen_hex.0.6
+emptyimage[nw_n]=marks_postwagen_hex.0.7
+emptyimage[n]=marks_postwagen_hex.0.8
+emptyimage[n_ne]=marks_postwagen_hex.0.9
+emptyimage[ne]=marks_postwagen_hex.0.10
+emptyimage[se_ne]=marks_postwagen_hex.0.11

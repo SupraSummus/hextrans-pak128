@@ -10,7 +10,7 @@ weight=8
 runningcost=16
 power=240
 gear=100
-copyright=Gwalch
+copyright=Gwalch & hextrans
 intro_year=2007
 intro_month=11
 engine_type=electric
@@ -18,14 +18,18 @@ freight=Passagiere
 Constraint[Prev][0]=none
 Constraint[Next][0]=Citadis302_Le_Mans_2
 
-EmptyImage[S]=tramwaylemans.0.2
-EmptyImage[E]=tramwaylemans.0.0
-EmptyImage[SE]=tramwaylemans.0.1
-EmptyImage[NE]=tramwaylemans.0.3
-EmptyImage[N]=tramwaylemans.0.4
-EmptyImage[W]=tramwaylemans.0.6
-EmptyImage[NW]=tramwaylemans.0.5
-EmptyImage[SW]=tramwaylemans.0.7
+emptyimage[se]=tramwaylemans_hex.0.0
+emptyimage[se_s]=tramwaylemans_hex.0.1
+emptyimage[s]=tramwaylemans_hex.0.2
+emptyimage[s_sw]=tramwaylemans_hex.0.3
+emptyimage[sw]=tramwaylemans_hex.0.4
+emptyimage[sw_nw]=tramwaylemans_hex.0.5
+emptyimage[nw]=tramwaylemans_hex.0.6
+emptyimage[nw_n]=tramwaylemans_hex.0.7
+emptyimage[n]=tramwaylemans_hex.0.8
+emptyimage[n_ne]=tramwaylemans_hex.0.9
+emptyimage[ne]=tramwaylemans_hex.0.10
+emptyimage[se_ne]=tramwaylemans_hex.0.11
 
 --------------------
 
@@ -39,7 +43,7 @@ cost=144000
 weight=8
 runningcost=4
 engine_type=electric
-copyright=Gwalch
+copyright=Gwalch & hextrans
 intro_year=2007
 intro_month=11
 freight=Passagiere
@@ -48,14 +52,18 @@ Constraint[Prev][1]=Citadis302_Le_Mans_long_version_402
 Constraint[Next][0]=Citadis302_Le_Mans_3
 Constraint[Next][1]=Citadis302_Le_Mans_long_version_402
 
-EmptyImage[S]=tramwaylemans.1.2
-EmptyImage[E]=tramwaylemans.1.0
-EmptyImage[SE]=tramwaylemans.1.1
-EmptyImage[NE]=tramwaylemans.1.3
-EmptyImage[N]=tramwaylemans.1.4
-EmptyImage[W]=tramwaylemans.1.6
-EmptyImage[NW]=tramwaylemans.1.5
-EmptyImage[SW]=tramwaylemans.1.7
+emptyimage[se]=tramwaylemans_hex.1.0
+emptyimage[se_s]=tramwaylemans_hex.1.1
+emptyimage[s]=tramwaylemans_hex.1.2
+emptyimage[s_sw]=tramwaylemans_hex.1.3
+emptyimage[sw]=tramwaylemans_hex.1.4
+emptyimage[sw_nw]=tramwaylemans_hex.1.5
+emptyimage[nw]=tramwaylemans_hex.1.6
+emptyimage[nw_n]=tramwaylemans_hex.1.7
+emptyimage[n]=tramwaylemans_hex.1.8
+emptyimage[n_ne]=tramwaylemans_hex.1.9
+emptyimage[ne]=tramwaylemans_hex.1.10
+emptyimage[se_ne]=tramwaylemans_hex.1.11
 
 --------------------
 
@@ -68,7 +76,7 @@ speed=80
 cost=102000
 weight=6
 runningcost=3
-copyright=Gwalch
+copyright=Gwalch & hextrans
 intro_year=2007
 intro_month=11
 engine_type=electric
@@ -76,14 +84,18 @@ freight=Passagiere
 Constraint[Prev][0]=Citadis302_Le_Mans_2
 Constraint[Next][0]=Citadis302_Le_Mans_2
 
-EmptyImage[S]=tramwaylemans.2.2
-EmptyImage[E]=tramwaylemans.2.0
-EmptyImage[SE]=tramwaylemans.2.1
-EmptyImage[NE]=tramwaylemans.2.3
-EmptyImage[N]=tramwaylemans.2.4
-EmptyImage[W]=tramwaylemans.2.6
-EmptyImage[NW]=tramwaylemans.2.5
-EmptyImage[SW]=tramwaylemans.2.7
+emptyimage[se]=tramwaylemans_hex.2.0
+emptyimage[se_s]=tramwaylemans_hex.2.1
+emptyimage[s]=tramwaylemans_hex.2.2
+emptyimage[s_sw]=tramwaylemans_hex.2.3
+emptyimage[sw]=tramwaylemans_hex.2.4
+emptyimage[sw_nw]=tramwaylemans_hex.2.5
+emptyimage[nw]=tramwaylemans_hex.2.6
+emptyimage[nw_n]=tramwaylemans_hex.2.7
+emptyimage[n]=tramwaylemans_hex.2.8
+emptyimage[n_ne]=tramwaylemans_hex.2.9
+emptyimage[ne]=tramwaylemans_hex.2.10
+emptyimage[se_ne]=tramwaylemans_hex.2.11
 
 --------------------
 
@@ -96,7 +108,7 @@ speed=80
 cost=102000
 weight=7
 runningcost=3
-copyright=Gwalch
+copyright=Gwalch & hextrans
 intro_year=2007
 intro_month=11
 engine_type=electric
@@ -104,14 +116,18 @@ freight=Passagiere
 Constraint[Prev][0]=Citadis302_Le_Mans_2
 Constraint[Next][0]=Citadis302_Le_Mans_4
 
-EmptyImage[S]=tramwaylemans.3.2
-EmptyImage[E]=tramwaylemans.3.0
-EmptyImage[SE]=tramwaylemans.3.1
-EmptyImage[NE]=tramwaylemans.3.3
-EmptyImage[N]=tramwaylemans.3.4
-EmptyImage[W]=tramwaylemans.3.6
-EmptyImage[NW]=tramwaylemans.3.5
-EmptyImage[SW]=tramwaylemans.3.7
+emptyimage[se]=tramwaylemans_hex.3.0
+emptyimage[se_s]=tramwaylemans_hex.3.1
+emptyimage[s]=tramwaylemans_hex.3.2
+emptyimage[s_sw]=tramwaylemans_hex.3.3
+emptyimage[sw]=tramwaylemans_hex.3.4
+emptyimage[sw_nw]=tramwaylemans_hex.3.5
+emptyimage[nw]=tramwaylemans_hex.3.6
+emptyimage[nw_n]=tramwaylemans_hex.3.7
+emptyimage[n]=tramwaylemans_hex.3.8
+emptyimage[n_ne]=tramwaylemans_hex.3.9
+emptyimage[ne]=tramwaylemans_hex.3.10
+emptyimage[se_ne]=tramwaylemans_hex.3.11
 
 --------------------
 
@@ -125,21 +141,25 @@ cost=144000
 weight=8
 runningcost=4
 engine_type=electric
-copyright=Gwalch
+copyright=Gwalch & hextrans
 intro_year=2007
 intro_month=11
 freight=Passagiere
 Constraint[Prev][0]=Citadis302_Le_Mans_3
 Constraint[Next][0]=Citadis302_Le_Mans_5
 
-EmptyImage[S]=tramwaylemans.4.2
-EmptyImage[E]=tramwaylemans.4.0
-EmptyImage[SE]=tramwaylemans.4.1
-EmptyImage[NE]=tramwaylemans.4.3
-EmptyImage[N]=tramwaylemans.4.4
-EmptyImage[W]=tramwaylemans.4.6
-EmptyImage[NW]=tramwaylemans.4.5
-EmptyImage[SW]=tramwaylemans.4.7
+emptyimage[se]=tramwaylemans_hex.4.0
+emptyimage[se_s]=tramwaylemans_hex.4.1
+emptyimage[s]=tramwaylemans_hex.4.2
+emptyimage[s_sw]=tramwaylemans_hex.4.3
+emptyimage[sw]=tramwaylemans_hex.4.4
+emptyimage[sw_nw]=tramwaylemans_hex.4.5
+emptyimage[nw]=tramwaylemans_hex.4.6
+emptyimage[nw_n]=tramwaylemans_hex.4.7
+emptyimage[n]=tramwaylemans_hex.4.8
+emptyimage[n_ne]=tramwaylemans_hex.4.9
+emptyimage[ne]=tramwaylemans_hex.4.10
+emptyimage[se_ne]=tramwaylemans_hex.4.11
 
 --------------------
 
@@ -154,7 +174,7 @@ weight=8
 runningcost=16
 power=240
 gear=100
-copyright=Gwalch
+copyright=Gwalch & hextrans
 intro_year=2007
 intro_month=11
 engine_type=electric
@@ -162,11 +182,15 @@ freight=Passagiere
 Constraint[Prev][0]=Citadis302_Le_Mans_4
 Constraint[Next][0]=none
 
-EmptyImage[S]=tramwaylemans.5.2
-EmptyImage[E]=tramwaylemans.5.0
-EmptyImage[SE]=tramwaylemans.5.1
-EmptyImage[NE]=tramwaylemans.5.3
-EmptyImage[N]=tramwaylemans.5.4
-EmptyImage[W]=tramwaylemans.5.6
-EmptyImage[NW]=tramwaylemans.5.5
-EmptyImage[SW]=tramwaylemans.5.7
+emptyimage[se]=tramwaylemans_hex.5.0
+emptyimage[se_s]=tramwaylemans_hex.5.1
+emptyimage[s]=tramwaylemans_hex.5.2
+emptyimage[s_sw]=tramwaylemans_hex.5.3
+emptyimage[sw]=tramwaylemans_hex.5.4
+emptyimage[sw_nw]=tramwaylemans_hex.5.5
+emptyimage[nw]=tramwaylemans_hex.5.6
+emptyimage[nw_n]=tramwaylemans_hex.5.7
+emptyimage[n]=tramwaylemans_hex.5.8
+emptyimage[n_ne]=tramwaylemans_hex.5.9
+emptyimage[ne]=tramwaylemans_hex.5.10
+emptyimage[se_ne]=tramwaylemans_hex.5.11

@@ -1,7 +1,7 @@
 
 obj=vehicle
 name=TS_Mack_Bulk_Trailer_0
-copyright=Patrick
+copyright=Patrick & hextrans
 waytype=road
 
 engine_type=None
@@ -41,83 +41,115 @@ smoke=-1
 sound=-1
 
 # empty
-emptyimage[w]=ts_mack_bulk_trailer_0.1.0
-emptyimage[nw]=ts_mack_bulk_trailer_0.1.1
-emptyimage[n]=ts_mack_bulk_trailer_0.1.2
-emptyimage[ne]=ts_mack_bulk_trailer_0.1.3
-emptyimage[e]=ts_mack_bulk_trailer_0.1.4
-emptyimage[se]=ts_mack_bulk_trailer_0.1.5
-emptyimage[s]=ts_mack_bulk_trailer_0.1.6
-emptyimage[sw]=ts_mack_bulk_trailer_0.1.7
+emptyimage[se]=ts_mack_bulk_trailer_0_hex.0.0
+emptyimage[se_s]=ts_mack_bulk_trailer_0_hex.0.1
+emptyimage[s]=ts_mack_bulk_trailer_0_hex.0.2
+emptyimage[s_sw]=ts_mack_bulk_trailer_0_hex.0.3
+emptyimage[sw]=ts_mack_bulk_trailer_0_hex.0.4
+emptyimage[sw_nw]=ts_mack_bulk_trailer_0_hex.0.5
+emptyimage[nw]=ts_mack_bulk_trailer_0_hex.0.6
+emptyimage[nw_n]=ts_mack_bulk_trailer_0_hex.0.7
+emptyimage[n]=ts_mack_bulk_trailer_0_hex.0.8
+emptyimage[n_ne]=ts_mack_bulk_trailer_0_hex.0.9
+emptyimage[ne]=ts_mack_bulk_trailer_0_hex.0.10
+emptyimage[se_ne]=ts_mack_bulk_trailer_0_hex.0.11
+freightimage[0][se]=ts_mack_bulk_trailer_0_hex.1.0
+freightimage[0][se_s]=ts_mack_bulk_trailer_0_hex.1.1
+freightimage[0][s]=ts_mack_bulk_trailer_0_hex.1.2
+freightimage[0][s_sw]=ts_mack_bulk_trailer_0_hex.1.3
+freightimage[0][sw]=ts_mack_bulk_trailer_0_hex.1.4
+freightimage[0][sw_nw]=ts_mack_bulk_trailer_0_hex.1.5
+freightimage[0][nw]=ts_mack_bulk_trailer_0_hex.1.6
+freightimage[0][nw_n]=ts_mack_bulk_trailer_0_hex.1.7
+freightimage[0][n]=ts_mack_bulk_trailer_0_hex.1.8
+freightimage[0][n_ne]=ts_mack_bulk_trailer_0_hex.1.9
+freightimage[0][ne]=ts_mack_bulk_trailer_0_hex.1.10
+freightimage[0][se_ne]=ts_mack_bulk_trailer_0_hex.1.11
+freightimage[1][se]=ts_mack_bulk_trailer_0_hex.2.0
+freightimage[1][se_s]=ts_mack_bulk_trailer_0_hex.2.1
+freightimage[1][s]=ts_mack_bulk_trailer_0_hex.2.2
+freightimage[1][s_sw]=ts_mack_bulk_trailer_0_hex.2.3
+freightimage[1][sw]=ts_mack_bulk_trailer_0_hex.2.4
+freightimage[1][sw_nw]=ts_mack_bulk_trailer_0_hex.2.5
+freightimage[1][nw]=ts_mack_bulk_trailer_0_hex.2.6
+freightimage[1][nw_n]=ts_mack_bulk_trailer_0_hex.2.7
+freightimage[1][n]=ts_mack_bulk_trailer_0_hex.2.8
+freightimage[1][n_ne]=ts_mack_bulk_trailer_0_hex.2.9
+freightimage[1][ne]=ts_mack_bulk_trailer_0_hex.2.10
+freightimage[1][se_ne]=ts_mack_bulk_trailer_0_hex.2.11
+freightimage[2][se]=ts_mack_bulk_trailer_0_hex.3.0
+freightimage[2][se_s]=ts_mack_bulk_trailer_0_hex.3.1
+freightimage[2][s]=ts_mack_bulk_trailer_0_hex.3.2
+freightimage[2][s_sw]=ts_mack_bulk_trailer_0_hex.3.3
+freightimage[2][sw]=ts_mack_bulk_trailer_0_hex.3.4
+freightimage[2][sw_nw]=ts_mack_bulk_trailer_0_hex.3.5
+freightimage[2][nw]=ts_mack_bulk_trailer_0_hex.3.6
+freightimage[2][nw_n]=ts_mack_bulk_trailer_0_hex.3.7
+freightimage[2][n]=ts_mack_bulk_trailer_0_hex.3.8
+freightimage[2][n_ne]=ts_mack_bulk_trailer_0_hex.3.9
+freightimage[2][ne]=ts_mack_bulk_trailer_0_hex.3.10
+freightimage[2][se_ne]=ts_mack_bulk_trailer_0_hex.3.11
+freightimage[3][se]=ts_mack_bulk_trailer_0_hex.4.0
+freightimage[3][se_s]=ts_mack_bulk_trailer_0_hex.4.1
+freightimage[3][s]=ts_mack_bulk_trailer_0_hex.4.2
+freightimage[3][s_sw]=ts_mack_bulk_trailer_0_hex.4.3
+freightimage[3][sw]=ts_mack_bulk_trailer_0_hex.4.4
+freightimage[3][sw_nw]=ts_mack_bulk_trailer_0_hex.4.5
+freightimage[3][nw]=ts_mack_bulk_trailer_0_hex.4.6
+freightimage[3][nw_n]=ts_mack_bulk_trailer_0_hex.4.7
+freightimage[3][n]=ts_mack_bulk_trailer_0_hex.4.8
+freightimage[3][n_ne]=ts_mack_bulk_trailer_0_hex.4.9
+freightimage[3][ne]=ts_mack_bulk_trailer_0_hex.4.10
+freightimage[3][se_ne]=ts_mack_bulk_trailer_0_hex.4.11
+freightimage[4][se]=ts_mack_bulk_trailer_0_hex.5.0
+freightimage[4][se_s]=ts_mack_bulk_trailer_0_hex.5.1
+freightimage[4][s]=ts_mack_bulk_trailer_0_hex.5.2
+freightimage[4][s_sw]=ts_mack_bulk_trailer_0_hex.5.3
+freightimage[4][sw]=ts_mack_bulk_trailer_0_hex.5.4
+freightimage[4][sw_nw]=ts_mack_bulk_trailer_0_hex.5.5
+freightimage[4][nw]=ts_mack_bulk_trailer_0_hex.5.6
+freightimage[4][nw_n]=ts_mack_bulk_trailer_0_hex.5.7
+freightimage[4][n]=ts_mack_bulk_trailer_0_hex.5.8
+freightimage[4][n_ne]=ts_mack_bulk_trailer_0_hex.5.9
+freightimage[4][ne]=ts_mack_bulk_trailer_0_hex.5.10
+freightimage[4][se_ne]=ts_mack_bulk_trailer_0_hex.5.11
+freightimage[5][se]=ts_mack_bulk_trailer_0_hex.5.0
+freightimage[5][se_s]=ts_mack_bulk_trailer_0_hex.5.1
+freightimage[5][s]=ts_mack_bulk_trailer_0_hex.5.2
+freightimage[5][s_sw]=ts_mack_bulk_trailer_0_hex.5.3
+freightimage[5][sw]=ts_mack_bulk_trailer_0_hex.5.4
+freightimage[5][sw_nw]=ts_mack_bulk_trailer_0_hex.5.5
+freightimage[5][nw]=ts_mack_bulk_trailer_0_hex.5.6
+freightimage[5][nw_n]=ts_mack_bulk_trailer_0_hex.5.7
+freightimage[5][n]=ts_mack_bulk_trailer_0_hex.5.8
+freightimage[5][n_ne]=ts_mack_bulk_trailer_0_hex.5.9
+freightimage[5][ne]=ts_mack_bulk_trailer_0_hex.5.10
+freightimage[5][se_ne]=ts_mack_bulk_trailer_0_hex.5.11
+freightimage[6][se]=ts_mack_bulk_trailer_0_hex.6.0
+freightimage[6][se_s]=ts_mack_bulk_trailer_0_hex.6.1
+freightimage[6][s]=ts_mack_bulk_trailer_0_hex.6.2
+freightimage[6][s_sw]=ts_mack_bulk_trailer_0_hex.6.3
+freightimage[6][sw]=ts_mack_bulk_trailer_0_hex.6.4
+freightimage[6][sw_nw]=ts_mack_bulk_trailer_0_hex.6.5
+freightimage[6][nw]=ts_mack_bulk_trailer_0_hex.6.6
+freightimage[6][nw_n]=ts_mack_bulk_trailer_0_hex.6.7
+freightimage[6][n]=ts_mack_bulk_trailer_0_hex.6.8
+freightimage[6][n_ne]=ts_mack_bulk_trailer_0_hex.6.9
+freightimage[6][ne]=ts_mack_bulk_trailer_0_hex.6.10
+freightimage[6][se_ne]=ts_mack_bulk_trailer_0_hex.6.11
 
 # coal
-freightimage[0][w]=ts_mack_bulk_trailer_0.2.0
-freightimage[0][nw]=ts_mack_bulk_trailer_0.2.1
-freightimage[0][n]=ts_mack_bulk_trailer_0.2.2
-freightimage[0][ne]=ts_mack_bulk_trailer_0.2.3
-freightimage[0][e]=ts_mack_bulk_trailer_0.2.4
-freightimage[0][se]=ts_mack_bulk_trailer_0.2.5
-freightimage[0][s]=ts_mack_bulk_trailer_0.2.6
-freightimage[0][sw]=ts_mack_bulk_trailer_0.2.7
 
 # iron ore
-freightimage[1][w]=ts_mack_bulk_trailer_0.3.0
-freightimage[1][nw]=ts_mack_bulk_trailer_0.3.1
-freightimage[1][n]=ts_mack_bulk_trailer_0.3.2
-freightimage[1][ne]=ts_mack_bulk_trailer_0.3.3
-freightimage[1][e]=ts_mack_bulk_trailer_0.3.4
-freightimage[1][se]=ts_mack_bulk_trailer_0.3.5
-freightimage[1][s]=ts_mack_bulk_trailer_0.3.6
-freightimage[1][sw]=ts_mack_bulk_trailer_0.3.7
 
 # stone
-freightimage[2][w]=ts_mack_bulk_trailer_0.4.0
-freightimage[2][nw]=ts_mack_bulk_trailer_0.4.1
-freightimage[2][n]=ts_mack_bulk_trailer_0.4.2
-freightimage[2][ne]=ts_mack_bulk_trailer_0.4.3
-freightimage[2][e]=ts_mack_bulk_trailer_0.4.4
-freightimage[2][se]=ts_mack_bulk_trailer_0.4.5
-freightimage[2][s]=ts_mack_bulk_trailer_0.4.6
-freightimage[2][sw]=ts_mack_bulk_trailer_0.4.7
 
 # sand
-freightimage[3][w]=ts_mack_bulk_trailer_0.5.0
-freightimage[3][nw]=ts_mack_bulk_trailer_0.5.1
-freightimage[3][n]=ts_mack_bulk_trailer_0.5.2
-freightimage[3][ne]=ts_mack_bulk_trailer_0.5.3
-freightimage[3][e]=ts_mack_bulk_trailer_0.5.4
-freightimage[3][se]=ts_mack_bulk_trailer_0.5.5
-freightimage[3][s]=ts_mack_bulk_trailer_0.5.6
-freightimage[3][sw]=ts_mack_bulk_trailer_0.5.7
 
 # fertilizer
-freightimage[4][w]=ts_mack_bulk_trailer_0.6.0
-freightimage[4][nw]=ts_mack_bulk_trailer_0.6.1
-freightimage[4][n]=ts_mack_bulk_trailer_0.6.2
-freightimage[4][ne]=ts_mack_bulk_trailer_0.6.3
-freightimage[4][e]=ts_mack_bulk_trailer_0.6.4
-freightimage[4][se]=ts_mack_bulk_trailer_0.6.5
-freightimage[4][s]=ts_mack_bulk_trailer_0.6.6
-freightimage[4][sw]=ts_mack_bulk_trailer_0.6.7
 
 # waste
-freightimage[5][w]=ts_mack_bulk_trailer_0.7.0
-freightimage[5][nw]=ts_mack_bulk_trailer_0.7.1
-freightimage[5][n]=ts_mack_bulk_trailer_0.7.2
-freightimage[5][ne]=ts_mack_bulk_trailer_0.7.3
-freightimage[5][e]=ts_mack_bulk_trailer_0.7.4
-freightimage[5][se]=ts_mack_bulk_trailer_0.7.5
-freightimage[5][s]=ts_mack_bulk_trailer_0.7.6
-freightimage[5][sw]=ts_mack_bulk_trailer_0.7.7
 
 # template
-freightimage[6][w]=ts_mack_bulk_trailer_0.8.0
-freightimage[6][nw]=ts_mack_bulk_trailer_0.8.1
-freightimage[6][n]=ts_mack_bulk_trailer_0.8.2
-freightimage[6][ne]=ts_mack_bulk_trailer_0.8.3
-freightimage[6][e]=ts_mack_bulk_trailer_0.8.4
-freightimage[6][se]=ts_mack_bulk_trailer_0.8.5
-freightimage[6][s]=ts_mack_bulk_trailer_0.8.6
-freightimage[6][sw]=ts_mack_bulk_trailer_0.8.7
 
 # EOF

@@ -1,6 +1,6 @@
 obj=vehicle
 name=Passagierwagen
-copyright=Napik
+copyright=Napik & hextrans
 
 waytype=track
 engine_type=None
@@ -21,7 +21,15 @@ intro_month=8
 smoke=-1
 sound=-1
 
-emptyimage[w]=passagierwagen.1.0,0,4
-emptyimage[se]=passagierwagen.1.5,0,4
-emptyimage[s]=passagierwagen.1.6,0,4
-emptyimage[sw]=passagierwagen.1.7,0,4
+emptyimage[se]=passagierwagen_hex.0.0
+emptyimage[se_s]=passagierwagen_hex.0.1
+emptyimage[s]=passagierwagen_hex.0.2
+emptyimage[s_sw]=passagierwagen_hex.0.3
+emptyimage[sw]=passagierwagen_hex.0.4
+emptyimage[sw_nw]=passagierwagen_hex.0.5
+emptyimage[nw]=passagierwagen_hex.0.6
+emptyimage[nw_n]=passagierwagen_hex.0.7
+emptyimage[n]=passagierwagen_hex.0.8
+emptyimage[n_ne]=passagierwagen_hex.0.9
+emptyimage[ne]=passagierwagen_hex.0.10
+emptyimage[se_ne]=passagierwagen_hex.0.11

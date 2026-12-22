@@ -1,6 +1,6 @@
 obj=vehicle
 name=Cement_Carrier_Fast
-copyright=Shorty
+copyright=Shorty & hextrans
 
 waytype=track
 engine_type=None
@@ -21,7 +21,15 @@ intro_month=3
 smoke=-1
 sound=-1
 
-emptyimage[w]=cement_carrier_fast.1.0,0,4
-emptyimage[se]=cement_carrier_fast.1.5,0,4
-emptyimage[s]=cement_carrier_fast.1.6,0,4
-emptyimage[sw]=cement_carrier_fast.1.7,0,4
+emptyimage[se]=cement_carrier_fast_hex.0.0
+emptyimage[se_s]=cement_carrier_fast_hex.0.1
+emptyimage[s]=cement_carrier_fast_hex.0.2
+emptyimage[s_sw]=cement_carrier_fast_hex.0.3
+emptyimage[sw]=cement_carrier_fast_hex.0.4
+emptyimage[sw_nw]=cement_carrier_fast_hex.0.5
+emptyimage[nw]=cement_carrier_fast_hex.0.6
+emptyimage[nw_n]=cement_carrier_fast_hex.0.7
+emptyimage[n]=cement_carrier_fast_hex.0.8
+emptyimage[n_ne]=cement_carrier_fast_hex.0.9
+emptyimage[ne]=cement_carrier_fast_hex.0.10
+emptyimage[se_ne]=cement_carrier_fast_hex.0.11

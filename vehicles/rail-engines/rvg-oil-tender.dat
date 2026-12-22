@@ -1,6 +1,6 @@
 obj=vehicle
 name=RVg-Oil-Tender
-copyright=Raven
+copyright=Raven & hextrans
 waytype=track
 
 engine_type=steam
@@ -23,11 +23,15 @@ constraint[prev][1]=RVg_0-1-4-0
 smoke=-1
 sound=-1
 
-emptyimage[w]=rvg-oil-tender.1.0,0,4
-emptyimage[nw]=rvg-oil-tender.1.1,0,4
-emptyimage[n]=rvg-oil-tender.1.2,0,4
-emptyimage[ne]=rvg-oil-tender.1.3,0,4
-emptyimage[e]=rvg-oil-tender.1.4,0,4
-emptyimage[se]=rvg-oil-tender.1.5,0,4
-emptyimage[s]=rvg-oil-tender.1.6,0,4
-emptyimage[sw]=rvg-oil-tender.1.7,0,4
+emptyimage[se]=rvg-oil-tender_hex.0.0
+emptyimage[se_s]=rvg-oil-tender_hex.0.1
+emptyimage[s]=rvg-oil-tender_hex.0.2
+emptyimage[s_sw]=rvg-oil-tender_hex.0.3
+emptyimage[sw]=rvg-oil-tender_hex.0.4
+emptyimage[sw_nw]=rvg-oil-tender_hex.0.5
+emptyimage[nw]=rvg-oil-tender_hex.0.6
+emptyimage[nw_n]=rvg-oil-tender_hex.0.7
+emptyimage[n]=rvg-oil-tender_hex.0.8
+emptyimage[n_ne]=rvg-oil-tender_hex.0.9
+emptyimage[ne]=rvg-oil-tender_hex.0.10
+emptyimage[se_ne]=rvg-oil-tender_hex.0.11

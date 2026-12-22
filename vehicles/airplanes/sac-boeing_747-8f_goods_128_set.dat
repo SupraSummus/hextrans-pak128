@@ -4,7 +4,7 @@
 
 obj=vehicle
 name=SAC-Boeing_747-8F_Goods_128_set
-copyright=Zeno
+copyright=Zeno & hextrans
 
 waytype=air
 engine_type=diesel
@@ -24,11 +24,15 @@ sound=5
 smoke=-1
 Constraint[Prev][0]=none
 Constraint[Next][0]=none
-EmptyImage[W]=sac-boeing_747-8f_goods_128_set.1.0,-24,-36
-EmptyImage[NW]=sac-boeing_747-8f_goods_128_set.1.1,-24,-36
-EmptyImage[N]=sac-boeing_747-8f_goods_128_set.1.2,-24,-36
-EmptyImage[NE]=sac-boeing_747-8f_goods_128_set.1.3,-24,-36
-EmptyImage[E]=sac-boeing_747-8f_goods_128_set.1.4,-24,-36
-EmptyImage[SE]=sac-boeing_747-8f_goods_128_set.1.5,-24,-36
-EmptyImage[S]=sac-boeing_747-8f_goods_128_set.1.6,-24,-36
-EmptyImage[SW]=sac-boeing_747-8f_goods_128_set.1.7,-24,-36
+emptyimage[se]=sac-boeing_747-8f_goods_128_set_hex.0.0,-24,-36
+emptyimage[se_s]=sac-boeing_747-8f_goods_128_set_hex.0.1,-24,-36
+emptyimage[s]=sac-boeing_747-8f_goods_128_set_hex.0.2,-24,-36
+emptyimage[s_sw]=sac-boeing_747-8f_goods_128_set_hex.0.3,-24,-36
+emptyimage[sw]=sac-boeing_747-8f_goods_128_set_hex.0.4,-24,-36
+emptyimage[sw_nw]=sac-boeing_747-8f_goods_128_set_hex.0.5,-24,-36
+emptyimage[nw]=sac-boeing_747-8f_goods_128_set_hex.0.6,-24,-36
+emptyimage[nw_n]=sac-boeing_747-8f_goods_128_set_hex.0.7,-24,-36
+emptyimage[n]=sac-boeing_747-8f_goods_128_set_hex.0.8,-24,-36
+emptyimage[n_ne]=sac-boeing_747-8f_goods_128_set_hex.0.9,-24,-36
+emptyimage[ne]=sac-boeing_747-8f_goods_128_set_hex.0.10,-24,-36
+emptyimage[se_ne]=sac-boeing_747-8f_goods_128_set_hex.0.11,-24,-36
