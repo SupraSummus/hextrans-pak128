@@ -1,9 +1,10 @@
 #TUNNEL
-# Baked from `rail_120_tunnel/scene.py`: the 6x2 atlas rail_120_tunnel.png,
+# Baked from `rail_120_tunnel/scene.py`: the 6x3 atlas rail_120_tunnel.png,
 # 6 columns in `hex_keys::edge_names` order {n, s, ne, se, sw, nw},
-# row 0 = FrontImage, row 1 = BackImage; key layout as in
-# `rail_060_tunnel.dat`.  Single season.  The legacy art, with its
-# winter cells in row 2, is in `rail_120_tunnel/src/`, no longer packaged.
+# row 0 = FrontImage, row 1 = BackImage, row 2 = icon and cursor;
+# key layout as in `rail_060_tunnel.dat`.  Single season.
+# The legacy art, with its winter cells in row 2, is in `rail_120_tunnel/src/`,
+# no longer packaged.
 obj=tunnel
 name=Rail_120_Tunnel
 copyright=Fabio Gonella + hextrans
@@ -16,8 +17,8 @@ intro_year=1840
 intro_month=1
 retire_year=1940
 retire_month=1
-icon=> rail_120_tunnel.1.0
-cursor=rail_120_tunnel.1.0,0,-16
+icon=> rail_120_tunnel.2.0
+cursor=rail_120_tunnel.2.1,0,-16
 #SUMMER
 FrontImage[n][0]=rail_120_tunnel.0.0
 FrontImage[s][0]=rail_120_tunnel.0.1

@@ -1,8 +1,8 @@
-"""3D model of the rail_060 tunnel portal: two stone buttresses, a
-lintel and a dark opening.  All values live in
+"""3D model of the rail_060 tunnel portal:
+a stone head wall and wing walls.  All values live in
 `infrastructure/tunnel_params.RAIL_060_TUNNEL`.
 
-Hex deliverable: `rail_060_tunnel.png`, the 6×2 atlas the sibling
+Hex deliverable: `rail_060_tunnel.png`, the 6×3 atlas the sibling
 `rail_060_tunnel.dat` points at.  The legacy upstream art is in `src/`.
 """
 from pathlib import Path
