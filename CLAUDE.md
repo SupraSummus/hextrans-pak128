@@ -59,8 +59,7 @@ Compare each layer of an object as pak128 drew it, whole and on its own:
 a composite of layers hides errors in them,
 and a single tile of a building shows only a piece.
 `tools/threed/crop_ref.py` crops a cell,
-`tools/threed/square_stitch.py` stitches a building
-(`--rev` for a `.dat` a bake has rewritten).
+`tools/threed/square_stitch.py` stitches a building from the history.
 The diff score (`tools/threed/diff.py`) catches regressions and shifts;
 it is not the goal, and a better structure may lower it.
 Of the way axes, only N-S and NW-SE have a square counterpart to diff.

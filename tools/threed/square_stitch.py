@@ -3,27 +3,32 @@
 tiles: the reference to judge a hex port against.
 
     python3 -m tools.threed.square_stitch \\
-        special_buildings/townhalls/city-townhalls-128.dat 03_CITY \\
-        --rev main --png-dir special_buildings/townhalls/src -o ref.png
+        special_buildings/city/church_04.dat/CHURCH_04 -o ref.png
 
-`--rev` reads the `.dat` from git, since a hex bake rewrites its image
-lines; `--png-dir` is where the square sheets live now.  Image keys
-are `BackImage[layout][y][x][height][phase][season]`: tile `(x, y)`
-sits at screen `((x - y)·64, (x + y)·32)` and each height 128 px
-higher.  Draws layout 0, phase 0, season 0, front images included.
+The object goes by its `.dat` and name, as `tools.reviews` lists it.
+Both the `.dat` and its sheets come from the history, as upstream has
+them: a hex bake rewrites the one, and the others are deleted.  A
+shallow clone needs `git fetch --depth=1000 origin main` first.
+
+Image keys are `BackImage[layout][y][x][height][phase][season]`: tile
+`(x, y)` sits at screen `((x - y)·64, (x + y)·32)` and each height
+128 px higher.  Draws layout 0, phase 0, season 0, front images included.
 """
 from __future__ import annotations
 
 import argparse
+import posixpath
 import re
-import subprocess
 from pathlib import Path
 
 import numpy as np
 from PIL import Image
 
+from tools.threed.old_sheets import git, sheet
+
+UPSTREAM = "3e0530b2"       # pak128 2.10.3, the last release merged
 KEY = (231, 255, 255)
-IMAGE = re.compile(r"^(Back|Front)Image((?:\[\d+\])+)=(\S+)", re.I)
+IMAGE = re.compile(r"^(Back|Front)Image((?:\[\d+\])+)=([^\s,]+)", re.I)
 
 
 def _block(dat: str, name: str) -> list[str]:
@@ -33,9 +38,11 @@ def _block(dat: str, name: str) -> list[str]:
     raise SystemExit(f"Name={name} not in .dat")
 
 
-def stitch(dat: str, name: str, png_dir: Path) -> Image.Image:
+def stitch(path: str) -> Image.Image:
+    dat, name = path.rsplit("/", 1)
+    text = git("show", f"{UPSTREAM}:{dat}").decode(errors="replace")
     layers = []
-    for line in _block(dat, name):
+    for line in _block(text, name):
         m = IMAGE.match(line.strip())
         if not m or m.group(3) == "-":
             continue
@@ -50,11 +57,11 @@ def stitch(dat: str, name: str, png_dir: Path) -> Image.Image:
     canvas = Image.new("RGBA", (128 * (2 * n), top + 64 * n), (0, 0, 0, 0))
     for _, (x, y, h), ref in sorted(layers):
         png, row, col = ref.rsplit(".", 2)
-        sheet = np.asarray(Image.open(png_dir / f"{Path(png).name}.png")
-                           .convert("RGBA"))
+        png = posixpath.normpath(f"{posixpath.dirname(dat)}/{png}.png")
         r, c = int(row) * 128, int(col) * 128
-        cell = sheet[r:r + 128, c:c + 128].copy()
-        cell[(cell[..., :3] == KEY).all(-1), 3] = 0
+        rgb = sheet(UPSTREAM, png)[r:r + 128, c:c + 128].astype(np.uint8)
+        cell = np.dstack((rgb, np.where((rgb == KEY).all(-1), 0, 255)
+                          .astype(np.uint8)))
         canvas.alpha_composite(Image.fromarray(cell),
                                (64 * (n - 1) + (x - y) * 64,
                                 top - 128 + (x + y) * 32 - 128 * h))
@@ -63,19 +70,10 @@ def stitch(dat: str, name: str, png_dir: Path) -> Image.Image:
 
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    ap.add_argument("dat", type=Path)
-    ap.add_argument("name")
-    ap.add_argument("--rev", help="read the .dat at this git revision")
-    ap.add_argument("--png-dir", type=Path)
+    ap.add_argument("object")
     ap.add_argument("-o", "--out", type=Path, required=True)
     a = ap.parse_args()
-    if a.rev:
-        dat = subprocess.run(["git", "show", f"{a.rev}:./{a.dat}"],
-                             capture_output=True, text=True,
-                             check=True).stdout
-    else:
-        dat = a.dat.read_text(errors="replace")
-    stitch(dat, a.name, a.png_dir or a.dat.parent).save(a.out)
+    stitch(a.object).save(a.out)
 
 
 if __name__ == "__main__":

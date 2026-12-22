@@ -1,5 +1,5 @@
-"""The pak128 sheets that a hex remake has replaced, read from the history
-for the `measure.py` of vehicles and trees."""
+"""The pak128 sheets that a hex remake has replaced, read from the
+history."""
 from __future__ import annotations
 
 import functools
