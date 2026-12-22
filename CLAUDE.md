@@ -118,6 +118,19 @@ scene file per projection.  Refactor when the second consumer
 arrives, not before; premature abstraction misfires the first
 time a structural fact contradicts it.
 
+The measure of a design is C. A. R. Hoare's
+("The Emperor's Old Clothes", Turing Award lecture, 1980):
+
+> There are two ways of constructing a software design:
+> One way is to make it so simple that there are obviously no deficiencies,
+> and the other way is to make it so complicated
+> that there are no obvious deficiencies.
+> The first method is far more difficult.
+
+Aim for the first:
+one rule that treats like things alike,
+rather than a rule and its special cases.
+
 The diff-against-pak128 step is the unit test: a structural
 regression shows up as a bbox shift or a score drop on the
 affected slice.
