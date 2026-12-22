@@ -6,6 +6,8 @@ Date: 0000-00-00
     - Added hex-grid portals for the 60 to 400 km/h rail tunnels, the 40 to 90 km/h road
       tunnels and the 110 and 130 km/h highway tunnels
     - Added hex-grid sprites for the 60 km/h timber rail bridge
+    - Added hex-grid sprites in twelve headings for all vehicles, private cars and pedestrians
+    - Added hex-grid sprites for the trees and cacti
   Changed:
     - Replaced the square-era fences with generated hex fences for all edge combinations of natural
       and building ground

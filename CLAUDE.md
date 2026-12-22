@@ -139,9 +139,27 @@ where the tree breaks one, that is debt.
 | town hall | `special_buildings/townhalls/hex_townhalls/` | `building_kit.py` |
 | factory | `factories/hex_mines/`, `factories/hex_oil/` (3x3) | `sites.py`, `factory_kit.py` |
 | attraction, large station | `special_buildings/hex_city_sights/`, `infrastructure/station_buildings/hex_large_stations/` | `sites.py`, `props.py`, `sights.py`, `textures.py` |
+| vehicle, private car | `vehicles/hex_vehicles/` | `sprite_kit.py` |
+| pedestrian | `base/pedestrians/hex_pedestrians/` | `sprite_kit.py` |
+| tree, cactus | `landscape/trees/hex_trees/`, `landscape/groundobj_static/hex_cacti/` | `sprite_kit.py` |
 
 The docstring of a one-tile building says which layouts the engine expects.
 The bake of a way or a building also writes the image block of its `.dat`.
+
+### Things that move
+
+- The engine sets the standard:
+  twelve headings, drawn on the way's axis with z=0 its surface
+  (`documentation/moving-object-art.md` there).
+  The engine moves a sprite to its lane or sidewalk, the art does not.
+- Everything keeps pak128's proportions:
+  `length` counts sixteenths of the tile's edge, the world unit,
+  and the front lies a quarter of an edge ahead of the origin.
+- Player colours and lights are exact RGB values (`special_colours.py`),
+  so these sprites are flat in the release bake too.
+- The models are built from `specs/*.json` and `trees.json`,
+  which `measure.py` read off the pak128 sheets;
+  the sheets are in the history only.
 
 ### Multi-tile buildings
 
