@@ -11,7 +11,7 @@
 
 obj=way-object
 name=modern_runway-extMrkLgt
-copyright=DirrrtyDirk
+copyright=DirrrtyDirk & hextrans
 waytype=air
 own_waytype=air
 cost=5000
@@ -20,32 +20,75 @@ topspeed=360
 intro_year=1965
 intro_month=1
 
-BackImage[-]=-
-BackImage[NS]=-
-BackImage[EW]=-
+BackImage[se]=runway_addon_hex.0.0
+BackImage[s]=runway_addon_hex.0.1
+BackImage[sw]=runway_addon_hex.0.2
+BackImage[nw]=runway_addon_hex.0.3
+BackImage[n]=runway_addon_hex.0.4
+BackImage[ne]=runway_addon_hex.0.5
+BackImage[se_s]=-
+BackImage[se_sw]=-
+BackImage[s_sw]=-
+BackImage[se_nw]=-
+BackImage[s_nw]=-
+BackImage[sw_nw]=-
+BackImage[se_n]=-
+BackImage[s_n]=-
+BackImage[sw_n]=-
+BackImage[nw_n]=-
+BackImage[se_ne]=-
+BackImage[s_ne]=-
+BackImage[sw_ne]=-
+BackImage[nw_ne]=-
+BackImage[n_ne]=-
+BackImage[se_s_sw]=-
+BackImage[se_s_nw]=-
+BackImage[se_sw_nw]=-
+BackImage[s_sw_nw]=-
+BackImage[se_s_n]=-
+BackImage[se_sw_n]=-
+BackImage[s_sw_n]=-
+BackImage[se_nw_n]=-
+BackImage[s_nw_n]=-
+BackImage[sw_nw_n]=-
+BackImage[se_s_ne]=-
+BackImage[se_sw_ne]=-
+BackImage[s_sw_ne]=-
+BackImage[se_nw_ne]=-
+BackImage[s_nw_ne]=-
+BackImage[sw_nw_ne]=-
+BackImage[se_n_ne]=-
+BackImage[s_n_ne]=-
+BackImage[sw_n_ne]=-
+BackImage[nw_n_ne]=-
+BackImage[se_s_sw_nw]=-
+BackImage[se_s_sw_n]=-
+BackImage[se_s_nw_n]=-
+BackImage[se_sw_nw_n]=-
+BackImage[s_sw_nw_n]=-
+BackImage[se_s_sw_ne]=-
+BackImage[se_s_nw_ne]=-
+BackImage[se_sw_nw_ne]=-
+BackImage[s_sw_nw_ne]=-
+BackImage[se_s_n_ne]=-
+BackImage[se_sw_n_ne]=-
+BackImage[s_sw_n_ne]=-
+BackImage[se_nw_n_ne]=-
+BackImage[s_nw_n_ne]=-
+BackImage[sw_nw_n_ne]=-
+BackImage[se_s_sw_nw_n]=-
+BackImage[se_s_sw_nw_ne]=-
+BackImage[se_s_sw_n_ne]=-
+BackImage[se_s_nw_n_ne]=-
+BackImage[se_sw_nw_n_ne]=-
+BackImage[s_sw_nw_n_ne]=-
+BackImage[se_s_sw_nw_n_ne]=-
 
-BackImage[S]=runway_addon.0.1
-BackImage[W]=runway_addon.0.3
-BackImage[N]=runway_addon.0.0
-BackImage[E]=runway_addon.0.2
 
-BackImage[NSE]=-
-BackImage[NSW]=-
-BackImage[NEW]=-
-BackImage[SEW]=-
 
-BackImage[NSEW]=-
 
 icon=> runway_addon.1.0
 cursor=runway_addon.1.1
 
 
-BackImage[NE]=-
-BackImage[SE]=-
-BackImage[NW]=-
-BackImage[SW]=-
 
-BackImageUp[12]=-
-BackImageUp[9]=-
-BackImageUp[6]=-
-BackImageUp[3]=-

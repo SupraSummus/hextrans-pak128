@@ -10,7 +10,7 @@
 
 obj=building
 name=special_wingbar-r_stop
-copyright=DirrrtyDirk
+copyright=DirrrtyDirk & hextrans
 type=extension
 waytype=air
 Level=1
@@ -18,17 +18,16 @@ intro_year=1965
 noinfo=1
 noconstruction=1
 needs_ground=1
-dims=1,1,4
+dims=1,1,6
 icon=> wingbar_right.1.0
 cursor=wingbar_right.1.1
 #View 1, Tile 1
-BackImage[0][0][0][0][0][0]=wingbar_right.0.0
+BackImage[0][0][0][0][0][0]=wingbar_right_hex.0.0
+BackImage[1][0][0][0][0][0]=wingbar_right_hex.0.1
+BackImage[2][0][0][0][0][0]=wingbar_right_hex.0.2
+BackImage[3][0][0][0][0][0]=wingbar_right_hex.0.3
+BackImage[4][0][0][0][0][0]=wingbar_right_hex.0.4
+BackImage[5][0][0][0][0][0]=wingbar_right_hex.0.5
 
-#View 2, Tile 1
-BackImage[1][0][0][0][0][0]=wingbar_right.0.3
 
-#View 3, Tile 1
-BackImage[2][0][0][0][0][0]=wingbar_right.0.2
 
-#View 4, Tile 1
-BackImage[3][0][0][0][0][0]=wingbar_right.0.1
