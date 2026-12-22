@@ -22,7 +22,7 @@ from pathlib import Path
 import numpy as np
 
 from tools.threed import way_topology as wt
-from tools.threed.bridge import HEX_EDGES as BRIDGE_EDGES
+from tools.threed.bridge import HEX_EDGE_TURNS
 from tools.threed.building_kit import AMBIENT, bake_keyed
 from tools.threed.factory_kit import lattice_tower
 from tools.threed.render import (
@@ -286,7 +286,7 @@ def line_cells():
             span((edge, HEX_OPPOSITE_EDGE[edge]), balls=True)))
     for key, rise, drop in (("FrontRamp", 1, 0), ("FrontRamp2", 2, 0),
                             ("FrontStart", 0, 1), ("FrontStart2", 0, 2)):
-        for edge in BRIDGE_EDGES:
+        for edge in HEX_EDGE_TURNS:
             yield ("PowerBridge", f"{key}[{edge}]",
                    cell(bridge_end(edge.upper(), rise, drop)))
 

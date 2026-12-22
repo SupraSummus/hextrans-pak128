@@ -137,7 +137,7 @@ class Hanging:
     def build(self, add, span, deck):
         ways = track()
         if span.kind != "span":
-            inland = rb.EDGES[add.orient.rot_deg]
+            inland = rb.EDGES[add.turn]
             # The edge at the tile's landward end.
             ax, ay, _ = add._rot((0.0, 1.0, 0.0))
             edge = min(inland, key=lambda e: ax * edge_midpoint(e)[0]

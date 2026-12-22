@@ -4,10 +4,9 @@ A bridge tier is a small set of structural parts with per-tier
 dimensions and materials, composed by one builder for every sheet
 entry the engine reads (`descriptor/writer/bridge_writer.cc`):
 segments and pillars on the 3 hex way axes, ramps / starts / start2 on
-the 6 hex edges, each split into Back and Front layers by the engine's
-depth-clip plane (`HEX_DEPTH_CLIP_NORMAL`).  The per-tier instances
-live next to the assets (`infrastructure/rail_bridges/rail_bridge_params.py`);
-this module holds the parts, the orientation frames and the bake.
+the 6 hex edges, each split into Back and Front layers (`Emit`).  The
+per-tier instances live next to the assets
+(`infrastructure/rail_bridges/rail_bridge_params.py`); this module holds the parts, the turns and the bake.
 
 Parts, emitted in this order (the order is the z-buffer tie-break, so
 it is part of the output):
@@ -25,9 +24,9 @@ it is part of the output):
 
 Every part builds in a canonical NS frame — length along world y over
 `[-length_half, +length_half]`, width along x — and emits boxes through
-an `add` callback (`Emit`) that rotates them onto the target axis or
-edge (`Orient`), tags each face Back or Front and cuts away what lies
-under the ground.  A part implements `build(add, span, deck)` once for
+an `add` callback (`Emit`) that turns them onto the target axis or
+edge, tags each face Back or Front and cuts away what lies under the
+ground.  A part implements `build(add, span, deck)` once for
 every tile the engine draws: the `Span` says how high the deck top and
 the ground stand at the two ends of the tile (`TILES`).
 
@@ -56,15 +55,10 @@ from PIL import Image
 from tools.threed.bespoke import bake_atlas
 from tools.threed.building_kit import AMBIENT, rewrite_images
 from tools.threed.frame import Frame
-from tools.threed.hex_synth import (
-    HEX_DEPTH_CLIP_NORMAL,
-    NE_SW as HEX_NE_SW,
-    NS as HEX_NS,
-    NW_SE as HEX_NW_SE,
-)
-from tools.threed.render import (SCREEN_CENTER_Y_GROUND, HexCamera, Model,
-                                  SquareCamera, dot, engine_z_per_step,
-                                  render, unit)
+from tools.threed.hex_synth import HexGeom
+from tools.threed.render import (SCREEN_CENTER_Y_GROUND, SQUARE_VIEW, HexCamera,
+                                  Model, SquareCamera, dot,
+                                  engine_z_per_step, hex_view, render, unit)
 from tools.threed.textures import masonry
 
 RGB = tuple[int, int, int]
@@ -82,51 +76,18 @@ def length_half(projection: str) -> float:
 # One engine height step in world z.
 STEP_Z = engine_z_per_step(1)
 
-
-# --- Orientation = (rotation around z, depth-clip-plane front normal) -----
-# A bridge orientation is fully described by two facts: how to rotate
-# the canonical NS-frame geometry so it lies along the target axis, and
-# which world half-plane is "front" (the FrontImage layer).
-#
-# Square pak128 axes use the legacy compositing convention (NS:
-# front=+x, EW: front=-y); hex axes pull `n` from the engine spec
-# `display/hex_proj.h::HEX_DEPTH_CLIP_NORMAL`.  Hex way axes pair
-# opposite edges (`NE_SW = NE edge ↔ SW edge`), so the rotations
-# (0° / -60° / -120°) land world +y on the edge-midpoint axis line; `n`
-# is then perpendicular to the bridge length, which makes the
-# front/back split a clean perpendicular offset (constant `n·p` along a
-# side rail — no mid-bar layer flips).
-
-@dataclass(frozen=True)
-class Orient:
-    rot_deg: float
-    front_normal: tuple[float, float]
+# Half the height of a train over the deck.
+TRAIN_MID_Z = 0.12
 
 
-ORIENT_NS    = Orient(   0.0, HEX_DEPTH_CLIP_NORMAL[HEX_NS])     # square + hex
-ORIENT_EW    = Orient( -90.0, (0.0, -1.0))                       # square only
-ORIENT_NE_SW = Orient( -60.0, HEX_DEPTH_CLIP_NORMAL[HEX_NE_SW])  # hex only
-ORIENT_NW_SE = Orient(-120.0, HEX_DEPTH_CLIP_NORMAL[HEX_NW_SE])  # hex only
+# --- Turns ------------------------------------------------------------------
+# Degrees counterclockwise that take the canonical NS frame onto a way
+# axis, or its +y onto the bridge edge an end tile's key names.
 
-# End tiles: canonical +y points at the bridge edge the key names.
-ORIENT_SQUARE_EDGE = {
-    "N": Orient(0.0, ORIENT_NS.front_normal),
-    "S": Orient(180.0, ORIENT_NS.front_normal),
-    "E": Orient(-90.0, ORIENT_EW.front_normal),
-    "W": Orient(90.0, ORIENT_EW.front_normal),
-}
-
-ORIENT_HEX_EDGE = {
-    "n":  Orient(0.0, HEX_DEPTH_CLIP_NORMAL[HEX_NS]),
-    "s":  Orient(180.0, HEX_DEPTH_CLIP_NORMAL[HEX_NS]),
-    "ne": Orient(-60.0, HEX_DEPTH_CLIP_NORMAL[HEX_NE_SW]),
-    "sw": Orient(120.0, HEX_DEPTH_CLIP_NORMAL[HEX_NE_SW]),
-    "se": Orient(-120.0, HEX_DEPTH_CLIP_NORMAL[HEX_NW_SE]),
-    "nw": Orient(60.0, HEX_DEPTH_CLIP_NORMAL[HEX_NW_SE]),
-}
-
-HEX_AXES = (("s_n", ORIENT_NS), ("sw_ne", ORIENT_NE_SW), ("se_nw", ORIENT_NW_SE))
-HEX_EDGES = ("n", "s", "ne", "se", "sw", "nw")
+SQUARE_EDGE_TURNS = {"N": 0.0, "S": 180.0, "E": -90.0, "W": 90.0}
+HEX_EDGE_TURNS = {"n": 0.0, "s": 180.0, "ne": -60.0, "se": -120.0,
+                  "sw": 120.0, "nw": 60.0}
+HEX_AXIS_TURNS = {"s_n": 0.0, "sw_ne": -60.0, "se_nw": -120.0}
 
 
 # --- Span ---------------------------------------------------------------------
@@ -199,18 +160,25 @@ def _clip_to_ground(face: list, ground: Callable[[float], float]) -> list:
 
 
 class Emit:
-    """The `add` a part builds through: NS-frame solids rotated by
-    `orient` onto the target axis or edge.  The ground of `span` is
-    opaque, so whatever lies under it is cut away; a face's layer is
-    `force_layer` when set, else the side of the depth-clip plane its
-    centroid is on (`orient.front_normal`)."""
+    """The `add` a part builds through: NS-frame solids turned by `turn`
+    degrees onto the target axis or edge.  The ground of `span` is
+    opaque, so whatever lies under it is cut away.
 
-    def __init__(self, model: Model, orient: Orient, span: Span):
+    The engine draws Back, the train, then Front.  So a face is Front
+    where its centroid is nearer the camera than the middle of the
+    train, beside it or over it; how far along the way it lies does not
+    count, as the train runs all along it.  `force_layer` overrides.
+    `to_camera` is the unit vector towards the camera."""
+
+    def __init__(self, model: Model, turn: float, span: Span, to_camera):
         self.model = model
-        self.orient = orient
+        self.turn = turn
         self.span = span
-        a = math.radians(orient.rot_deg)
+        a = math.radians(turn)
         self._cos, self._sin = math.cos(a), math.sin(a)
+        # to_camera across the way and up
+        self._nearer = (self._cos * to_camera[0] + self._sin * to_camera[1],
+                        to_camera[2])
 
     def _rot(self, p):
         x, y, z = p
@@ -231,9 +199,10 @@ class Emit:
         if force_layer is not None:
             layer = force_layer
         else:
-            nx, ny = self.orient.front_normal
-            cx, cy, _ = np.mean([self._rot(p) for p in q], axis=0)
-            layer = "front" if nx * cx + ny * cy > 0.0 else "back"
+            side, along, z = np.mean(q, axis=0)
+            over = z - self.span.deck_at(along) - TRAIN_MID_Z
+            across, up = self._nearer
+            layer = "front" if across * side + up * over > 0.0 else "back"
         poly = [self._rot(p) for p in _clip_to_ground(list(q), self.span.ground_at)]
         # A cut quad has 3 to 5 corners; fan it into quads, a triangle
         # as a quad with its last corner doubled.
@@ -823,10 +792,10 @@ class BridgeParams:
         return tuple(p for p in parts if p is not None)
 
 
-def build_tile(model: Model, params: BridgeParams, orient: Orient,
-               kind: str, length_half: float) -> None:
-    span = tile_span(kind, length_half)
-    add = Emit(model, orient, span)
+def build_tile(model: Model, params: BridgeParams, turn: float,
+               kind: str, projection: str) -> None:
+    span = tile_span(kind, length_half(projection))
+    add = Emit(model, turn, span, _VIEWS[projection].to_camera())
     for part in params.parts(kind):
         part.build(add, span, params.deck)
 
@@ -840,17 +809,18 @@ def build_tile(model: Model, params: BridgeParams, orient: Orient,
 _SQ_CAMERA = SquareCamera(screen_center_y=SCREEN_CENTER_Y_GROUND - 32,
                           ambient=AMBIENT)
 _HEX_CAMERA = HexCamera(ambient=AMBIENT)
+_VIEWS = {"square": SQUARE_VIEW, "hex": hex_view(HexGeom())}
 
 
 def camera(projection: str):
     return _HEX_CAMERA if projection == "hex" else _SQ_CAMERA
 
 
-def render_tile(params: BridgeParams, orient: Orient, kind: str,
+def render_tile(params: BridgeParams, turn: float, kind: str,
                 projection: str) -> tuple[np.ndarray, np.ndarray]:
-    """Render the `TILES` tile `kind` in `orient`; return `(back, front)`."""
+    """Render the `TILES` tile `kind` turned by `turn`; return `(back, front)`."""
     m = Model()
-    build_tile(m, params, orient, kind, length_half(projection))
+    build_tile(m, params, turn, kind, projection)
     cam = camera(projection)
     return (render(m, cam, layer_filter="back"),
             render(m, cam, layer_filter="front"))
@@ -863,24 +833,24 @@ def square_outputs(params: BridgeParams):
     the scene models: NS / EW segments, S / W pillars, and ramp / start
     / start2 at N / S / E / W."""
     out = [
-        ("out_back_ns.png",  lambda: render_tile(params, ORIENT_NS, "span", "square")[0]),
-        ("out_front_ns.png", lambda: render_tile(params, ORIENT_NS, "span", "square")[1]),
-        ("out_back_ew.png",  lambda: render_tile(params, ORIENT_EW, "span", "square")[0]),
-        ("out_front_ew.png", lambda: render_tile(params, ORIENT_EW, "span", "square")[1]),
-        ("out_pillar_s.png", lambda: render_tile(params, ORIENT_NS, "pillar", "square")[0]),
-        ("out_pillar_w.png", lambda: render_tile(params, ORIENT_EW, "pillar", "square")[0]),
+        ("out_back_ns.png",  lambda: render_tile(params, SQUARE_EDGE_TURNS["N"], "span", "square")[0]),
+        ("out_front_ns.png", lambda: render_tile(params, SQUARE_EDGE_TURNS["N"], "span", "square")[1]),
+        ("out_back_ew.png",  lambda: render_tile(params, SQUARE_EDGE_TURNS["E"], "span", "square")[0]),
+        ("out_front_ew.png", lambda: render_tile(params, SQUARE_EDGE_TURNS["E"], "span", "square")[1]),
+        ("out_pillar_s.png", lambda: render_tile(params, SQUARE_EDGE_TURNS["N"], "pillar", "square")[0]),
+        ("out_pillar_w.png", lambda: render_tile(params, SQUARE_EDGE_TURNS["E"], "pillar", "square")[0]),
     ]
     for kind in ("ramp", "start", "start2"):
         for d in ("N", "S", "E", "W"):
-            orient = ORIENT_SQUARE_EDGE[d]
+            turn = SQUARE_EDGE_TURNS[d]
             stem = f"{kind}_{d.lower()}"
             out.extend([
                 (f"out_back_{stem}.png",
-                 lambda orient=orient, kind=kind:
-                     render_tile(params, orient, kind, "square")[0]),
+                 lambda turn=turn, kind=kind:
+                     render_tile(params, turn, kind, "square")[0]),
                 (f"out_front_{stem}.png",
-                 lambda orient=orient, kind=kind:
-                     render_tile(params, orient, kind, "square")[1]),
+                 lambda turn=turn, kind=kind:
+                     render_tile(params, turn, kind, "square")[1]),
             ])
     return out
 
@@ -902,25 +872,24 @@ def hex_entries(params: BridgeParams) -> list[tuple[str, Callable]]:
     Back/Front segment per axis, the 3 pillars, then Back/Front ramp,
     start, start2 per edge."""
     entries: list[tuple[str, Callable]] = []
-    for key, orient in HEX_AXES:
+    for key, turn in HEX_AXIS_TURNS.items():
         entries.extend([
             (f"BackImage[{key}][0]",
-             lambda o=orient: render_tile(params, o, "span", "hex")[0]),
+             lambda t=turn: render_tile(params, t, "span", "hex")[0]),
             (f"FrontImage[{key}][0]",
-             lambda o=orient: render_tile(params, o, "span", "hex")[1]),
+             lambda t=turn: render_tile(params, t, "span", "hex")[1]),
         ])
-    for key, orient in HEX_AXES:
+    for key, turn in HEX_AXIS_TURNS.items():
         entries.append((f"backPillar[{key}][0]",
-                        lambda o=orient: render_tile(params, o, "pillar", "hex")[0]))
+                        lambda t=turn: render_tile(params, t, "pillar", "hex")[0]))
     for kind, dat_key in (("ramp", "Ramp"), ("start", "Start"),
                           ("start2", "Start2")):
-        for edge in HEX_EDGES:
-            orient = ORIENT_HEX_EDGE[edge]
+        for edge, turn in HEX_EDGE_TURNS.items():
             entries.extend([
                 (f"Back{dat_key}[{edge}][0]",
-                 lambda o=orient, k=kind: render_tile(params, o, k, "hex")[0]),
+                 lambda t=turn, k=kind: render_tile(params, t, k, "hex")[0]),
                 (f"Front{dat_key}[{edge}][0]",
-                 lambda o=orient, k=kind: render_tile(params, o, k, "hex")[1]),
+                 lambda t=turn, k=kind: render_tile(params, t, k, "hex")[1]),
             ])
     return entries
 

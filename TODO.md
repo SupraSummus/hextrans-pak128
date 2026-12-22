@@ -144,6 +144,8 @@ Next move: `material=METAL` in place of the grain on those parts.
 a railing, an arch and a lattice:
 the bridge's emits into the frame of one straight tile (`bridge.Emit`),
 the viaduct's follows the sides of any tile (`viaduct.Plan`).
+Each also has its own rule for Back and Front
+(`Emit.face`, `viaduct.Side.layer`).
 A viaduct part already stands on a bridge through `road_bridge.RoadDeck`,
 as on every road bridge.
 Next move: give the rail bridges `viaduct.Parapet` and `viaduct.Shell`

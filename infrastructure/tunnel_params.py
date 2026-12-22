@@ -51,14 +51,13 @@ from PIL import Image
 
 from infrastructure.rail_tracks import rail_params as rail
 from infrastructure.roads import road_params as road
-# The rail_060 bridge's stone and edge frames, so a tunnel approach
-# composes with a bridge end joining it.
-from infrastructure.rail_bridges.rail_060_bridge.scene import (
-    STONE_GREY, ORIENT_HEX_EDGE,
-)
+# The rail_060 bridge's stone and the bridges' turns, so a tunnel
+# approach composes with a bridge end joining it.
+from infrastructure.rail_bridges.rail_060_bridge.scene import STONE_GREY
 from tools.threed import crop_ref
 from tools.threed import diff as diff_mod
 from tools.threed.bespoke import bake_atlas
+from tools.threed.bridge import HEX_EDGE_TURNS
 from tools.threed.hex_synth import hash_noise01
 from tools.threed.render import (
     GROUND, SQUARE_VIEW, HexCamera, Model, SquareCamera, engine_z_per_step,
@@ -626,7 +625,7 @@ class Portal:
         """Render one portal sprite through the hex camera, oriented so
         the low edge / portal opening points along `low_edge`."""
         camera = HexCamera()
-        m = build_portal(self.params, HEX, ORIENT_HEX_EDGE[low_edge].rot_deg,
+        m = build_portal(self.params, HEX, HEX_EDGE_TURNS[low_edge],
                          hex_view(camera.geom))
         return render(m, camera, layer_filter=layer)
 
