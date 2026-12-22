@@ -30,8 +30,9 @@ from typing import NamedTuple
 
 from tools.threed import way_topology as wt
 from tools.threed import way_verify
-from tools.threed.way import STRAIGHT_CHORD
-from tools.threed.way_bake import bake_way_atlases
+from tools.threed.building_kit import rewrite_images
+from tools.threed.way import STRAIGHT_CHORD, edge_midpoint, edge_unit_dir
+from tools.threed.way_bake import bake_way_atlases, dat_image_lines
 
 
 RAIL_DIR = Path(__file__).resolve().parent
@@ -85,7 +86,12 @@ class RailParams:
     # `has_double_slopes=1` in the tier's .dat: the bake adds the 0→2
     # ramps (`bake_way_atlases`).
     has_double_slopes: bool = False
+    # At the ends of a track that leads nowhere (`Image[-]`).
+    buffer_stops: bool = True
 
+
+# How far towards the edge a track with no neighbour reaches.
+LONE = 0.72
 
 # --- Per-tier instances -----------------------------------------------------
 
@@ -253,6 +259,30 @@ class RailCrossSection(wt.CrossSection):
     def __init__(self, params: RailParams) -> None:
         self.params = params
 
+    def paint_edges(self, model, edges) -> None:
+        """A track with no neighbour is the three axes crossing, cut
+        short, and ended by buffer stops where the tier has them."""
+        if edges:
+            return super().paint_edges(model, edges)
+        for edge, far in (("N", "S"), ("NE", "SW"), ("SE", "NW")):
+            ends = [tuple(LONE * v for v in edge_midpoint(e))
+                    for e in (edge, far)]
+            cap = edge_unit_dir(edge)
+            path = wt.StraightPath(*ends, cap, cap)
+            self.paint_straight(model, path)
+            if self.params.buffer_stops:
+                self._buffers(model, path)
+
+    def _buffers(self, model, path) -> None:
+        add_slab, length = wt.make_slab_emitter(model, path)
+        g, top = self.params.rail_gauge_half, self.params.rail_top_z
+        deep = 0.03 / length
+        for a, b in ((0.0, deep), (1.0 - deep, 1.0)):
+            for side in (-g, g):
+                add_slab(a, b, side - 0.014, side + 0.014, top, 0.10,
+                         (120, 122, 120))
+            add_slab(a, b, -0.085, 0.085, 0.10, 0.135, (64, 66, 68))
+
     def paint_straight(self, model, path: wt.StraightPath) -> None:
         p = self.params
         add_slab, chord_len = wt.make_slab_emitter(model, path)
@@ -302,16 +332,16 @@ def make_tier(params: RailParams):
     The returned `CS` is the per-tier `RailCrossSection` instance
     (consumed by `way_verify.verify_square` for the dimetric diff
     against pak128 cells 1.5 / 1.6).  `bake_pakset()` delegates to
-    `tools.threed.way_bake.bake_way_atlases`, which writes the three
-    standard hex atlases (`_hex.png`, `_hex_slope.png`,
-    `_hex_slope_half.png`) next to the tier's `.dat` — see that
-    module for the atlas shapes.
+    `tools.threed.way_bake`, which writes the hex atlases next to the
+    tier's `.dat` and the image block of that `.dat`.
     """
     cs = RailCrossSection(params)
 
     def bake_pakset() -> None:
-        bake_way_atlases(cs, out_dir=RAIL_DIR, name=params.name,
-                         has_double_slopes=params.has_double_slopes)
+        kw = dict(has_double_slopes=params.has_double_slopes, lone=True)
+        bake_way_atlases(cs, out_dir=RAIL_DIR, name=params.name, **kw)
+        rewrite_images(RAIL_DIR / f"{params.name}.dat",
+                       {params.name: dat_image_lines(params.name, **kw)})
 
     return cs, bake_pakset
 
