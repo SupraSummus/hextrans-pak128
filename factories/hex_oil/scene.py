@@ -9,7 +9,9 @@ the largest rectangle along the long diagonal (`PLOT`), whose corners
 are hex corners of the ring round the centre tile, so it covers the
 seven tiles of that disc; crude tanks at its back and the loading bay
 for road tankers at its front; the tips of the rhombus stay outside
-the fence, and the bake leaves them out.  The oil power plant stands
+the fence, and the bake leaves them out.  A road in the next row of
+hexes runs with its centre line 1.0 from the fence: closer would mean
+drawing on the road's tiles.  The oil power plant stands
 on the same plot: tanks at its back, the boiler house and its two
 stacks in the middle, the switchyard on the right and the office and
 car park at its front.

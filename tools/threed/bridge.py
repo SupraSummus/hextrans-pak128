@@ -33,10 +33,9 @@ the ground stand at the two ends of the tile (`TILES`).
 
 Heights.  Model z=0 is the plane the engine draws the image on, the
 ground of a way at the bridge's height: the deck top of every tier lies
-on it mid-span, so a bridge upgraded to another tier doesn't tilt
-(CLAUDE.md, "Heights shared across variants"), and the deck track
-stands on it at the heights of the same track on the ground, so a ramp
-meets the track beside it.
+on it mid-span, so a bridge upgraded to another tier doesn't tilt, and
+the deck track stands on it at the heights of the same track on the
+ground, so a ramp meets the track beside it.
 
 Bridge length.  The chord between two opposite tile edges is 1.0 in
 square and √3 in hex once world units match the entry edge

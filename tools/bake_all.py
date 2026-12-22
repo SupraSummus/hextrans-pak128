@@ -6,9 +6,8 @@ deliverable, instead of a shell loop that has to know how to translate
 file paths into dotted module names.
 
 A baker is any `build_pakset.py` (parametric atlases) or `scene.py`
-(bespoke assets) git tracks or would track, at any depth: the
-convention in CLAUDE.md, where its `if __name__ == "__main__"` block
-bakes.
+(bespoke assets) git tracks or would track, at any depth; its
+`if __name__ == "__main__"` block bakes.
 
 Each baker runs as `python -m <module>`, exactly as a contributor
 would invoke it, and as many at once as there are CPUs (`-j`): no
