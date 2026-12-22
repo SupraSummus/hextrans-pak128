@@ -327,35 +327,6 @@ def iter_valid_slopes():
             yield slope
 
 
-def slope_is_way(slope: int) -> bool:
-    """Whether a way (road, rail, …) can be laid across this hex slope.
-
-    Mirrors `slope_t::is_way` in `dataobj/ribi.h`: a way running through
-    the tile enters at one edge midpoint and exits at the opposite
-    edge midpoint, so for at least one of the three hex axes the
-    crossed corners must admit either a uniform ramp (both edges
-    internally level, |delta| ≤ 1) or a flat chord at some height H
-    (each edge has a corner at H; double-corner slopes excluded).
-
-    Used by way-keyed bakers (sidewalk, …) to skip slopes the engine
-    will never request a sprite for.
-    """
-    ch = decode_corner_heights(slope)
-    return (_is_way_axis(ch, ch[NW], ch[NE], ch[SE], ch[SW]) or
-            _is_way_axis(ch, ch[NE], ch[E],  ch[SW], ch[W_C]) or
-            _is_way_axis(ch, ch[W_C], ch[NW], ch[E], ch[SE]))
-
-
-def _is_way_axis(ch: list[int], a0: int, a1: int, b0: int, b1: int) -> bool:
-    if a0 == a1 and b0 == b1 and abs(a0 - b0) <= 1:
-        return True  # ramp
-    if any(c >= 2 for c in ch):
-        return False  # double-corner: only the ramp case admits a way
-    a_lo, a_hi = min(a0, a1), max(a0, a1)
-    b_lo, b_hi = min(b0, b1), max(b0, b1)
-    return max(a_lo, b_lo) <= min(a_hi, b_hi)
-
-
 # ---- Ground shading ------------------------------------------------------
 #
 # The ground is shaded to show its relief, as a hill-shaded map is.
@@ -741,7 +712,7 @@ def outline_mask(slope: int, path, geom: HexGeom) -> np.ndarray:
 # variable-axis families pass their own `iter_entries`.
 
 
-def slope_keyed_entries(halves: int = 1, slope_filter=None):
+def slope_keyed_entries(halves: int = 1):
     """Default `iter_entries` for slope-keyed assets.
 
     Yields `(slope, half, (slope, half), comment)` for `slope` in
@@ -751,11 +722,6 @@ def slope_keyed_entries(halves: int = 1, slope_filter=None):
     corner heights; for `halves == 2` it carries the front/back
     label.
 
-    `slope_filter`: optional `callable(slope) -> bool` that drops
-    slopes the asset will never render — e.g. sidewalk passes
-    `slope_is_way` to skip non-way-buildable shapes.  Defaults to
-    every valid slope.
-
     The renderer signature stays `render_cell(slope, half, geom)`
     via the `(slope, half)` `render_args` tuple, so existing
     lightmap / borders / marker bakers keep their current call
@@ -764,8 +730,6 @@ def slope_keyed_entries(halves: int = 1, slope_filter=None):
     def gen(geom):
         for half in range(halves):
             for slope in iter_valid_slopes():
-                if slope_filter is not None and not slope_filter(slope):
-                    continue
                 ch = decode_corner_heights(slope)
                 side = "" if halves == 1 else ("front " if half == 0 else "back ")
                 comment = (f"{side}corners=(E={ch[E]} SE={ch[SE]} "
