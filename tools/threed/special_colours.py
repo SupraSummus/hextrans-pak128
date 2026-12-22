@@ -1,0 +1,41 @@
+"""The colours the engine treats apart, `image_t::rgbtab` in its
+`descriptor/image.cc`: it swaps the player ramps for the owner's colours
+and keeps or lights the others at night, each by its exact RGB."""
+from __future__ import annotations
+
+
+def _rgb(*codes: int):
+    return tuple((c >> 16, c >> 8 & 255, c & 255) for c in codes)
+
+
+# The two player colours, eight steps each from dark to light.
+PLAYER = (
+    _rgb(0x244B67, 0x395E7C, 0x4C7191, 0x6084A7,
+         0x7497BD, 0x88ABD3, 0x9CBEE9, 0xB0D2FF),
+    _rgb(0x7B5803, 0x8E6F04, 0xA18605, 0xB49D07,
+         0xC6B408, 0xD9CB0A, 0xECE20B, 0xFFF90D),
+)
+# Windows and lamps, lit at night, and the greys that do not darken.
+LAMPS = _rgb(
+    0x57656F, 0x7F9BF1, 0xFFFF53, 0xFF211D, 0x01DD01, 0x6B6B6B, 0x9B9B9B,
+    0xB3B3B3, 0xC9C9C9, 0xDFDFDF, 0xE3E3FF, 0xC1B1D1, 0x4D4D4D, 0xFF017F,
+    0x0101FF)
+SPECIAL = frozenset(LAMPS) | frozenset(PLAYER[0]) | frozenset(PLAYER[1])
+TRANSPARENT = (231, 255, 255)
+
+
+def lit(colour, factor: float):
+    """`colour` in light of `factor`: a player colour takes the step of
+    its ramp nearest to it, a lamp or window stays as it is, and no other
+    colour turns into a special one."""
+    colour = tuple(int(c) for c in colour)
+    for ramp in PLAYER:
+        if colour in ramp:
+            want = sum(colour) * factor
+            return min(ramp, key=lambda c: abs(sum(c) - want))
+    if colour in LAMPS:
+        return colour
+    out = tuple(min(255, max(0, int(c * factor + 0.5))) for c in colour)
+    if out in SPECIAL or out == TRANSPARENT:
+        out = (out[0], out[1], out[2] - 1 if out[2] else 1)
+    return out

@@ -1,0 +1,168 @@
+"""Sprites that are not cut to a tile, vehicles, people and trees: a model
+in its own frame, painted in the colours the player should see.  What
+moves is drawn in the twelve headings of the engine's
+`documentation/moving-object-art.md`.
+
+A model's frame is `(s, p, z)`: `s` forwards from the point the engine
+moves, `p` to the left, `z` up from the way.
+"""
+from __future__ import annotations
+
+import math
+import re
+from pathlib import Path
+
+import numpy as np
+
+from .bespoke import bake_distinct
+from .building_kit import rewrite_images
+from .render import HEX_SUN_DIR, Material, Model, SpriteCamera, dot, render
+from .special_colours import lit
+
+# The headings in the order the engine has them, clockwise from SE.
+HEADINGS = ("se", "se_s", "s", "s_sw", "sw", "sw_nw",
+            "nw", "nw_n", "n", "n_ne", "ne", "se_ne")
+ANGLES = {h: math.radians(-30 - 30 * i) for i, h in enumerate(HEADINGS)}
+
+# `lit` has put the light in the colour.
+AS_PAINTED = Material(glow=1.0)
+
+# Cosine and sine of the camera's height over the horizon.
+_ELEV = math.sqrt(2 / 3), math.sqrt(1 / 3)
+_SUN = np.array(HEX_SUN_DIR[:2]) / math.hypot(*HEX_SUN_DIR[:2])
+
+
+def light(normal) -> float:
+    """How bright a face shows its paint: a roof and a wall square to the
+    camera as painted, a wall lighter towards the sun and darker away
+    from it, so that a vehicle turns in the light as it drives."""
+    x, y, z = normal
+    flat = math.hypot(x, y)
+    if flat < 1e-6:
+        return 1.0
+    towards = -(x * _SUN[0] + y * _SUN[1]) / flat
+    wall = 0.80 + 0.28 * max(towards, 0.0)
+    return wall + (1.0 - wall) * max(z, 0.0)
+
+
+class Body:
+    """Faces in the frame of a thing that moves, each one colour."""
+
+    def __init__(self):
+        self.faces: list[tuple] = []
+
+    def face(self, pts, colour, outward=None) -> None:
+        """A plane face of 3 or 4 points, turned away from the point
+        `outward`; None for a colour draws nothing."""
+        if colour is None:
+            return
+        pts = [tuple(map(float, p)) for p in pts]
+        if len(pts) == 3:
+            pts.append(pts[2])
+        n = np.cross(np.subtract(pts[1], pts[0]), np.subtract(pts[2], pts[0]))
+        if not n.any():
+            n = np.cross(np.subtract(pts[2], pts[0]),
+                         np.subtract(pts[3], pts[0]))
+        size = math.hypot(*n)
+        if size < 1e-12:
+            return
+        n = n / size
+        if outward is not None and dot(n, np.mean(pts, 0) - outward) < 0:
+            pts, n = pts[::-1], -n
+        self.faces.append((np.array(pts), n, tuple(colour)))
+
+    def solid(self, bottom, top, colour, top_colour=None) -> None:
+        """Between two rings of as many points."""
+        centre = np.mean([*bottom, *top], 0)
+        k = len(top)
+        for i in range(1, k - 1):
+            self.face([top[0], top[i], top[i + 1]], top_colour or colour,
+                      centre)
+        for i in range(k):
+            j = (i + 1) % k
+            self.face([bottom[i], bottom[j], top[j], top[i]], colour, centre)
+
+    def box(self, s0, s1, p0, p1, z0, z1, colour, top_colour=None) -> None:
+        ring = [(s0, p0), (s1, p0), (s1, p1), (s0, p1)]
+        self.solid([(*q, z0) for q in ring], [(*q, z1) for q in ring],
+                   colour, top_colour)
+
+    def bar(self, a, b, w, colour) -> None:
+        """A square bar `w` thick from `a` to `b`."""
+        a, b = np.array(a, float), np.array(b, float)
+        if math.hypot(*(b - a)) < 1e-9:
+            return
+        d = (b - a) / math.hypot(*(b - a))
+        side = np.cross(d, (0.0, 0.0, 1.0) if abs(d[2]) < 0.9
+                        else (1.0, 0.0, 0.0))
+        side = side / math.hypot(*side) * w / 2
+        up = np.cross(side, d)
+        ring = [side + up, side - up, -side - up, -side + up]
+        self.solid([a + r for r in ring], [b + r for r in ring], colour)
+
+    def tube(self, rings, colours) -> None:
+        """A round body along `s`: `rings` of `(s, p, z, half width, half
+        height)`; `colours(i, angle)` paints the face between ring `i`
+        and the next at `angle` round it, 0 left and 90 degrees up."""
+        n = 12
+        turn = [2 * math.pi * k / n for k in range(n + 1)]
+        pts = [[(s, p + rw * math.cos(a), z + rh * math.sin(a))
+                for a in turn] for s, p, z, rw, rh in rings]
+        for i in range(len(rings) - 1):
+            mid = np.mean([pts[i][k] for k in range(n)]
+                          + [pts[i + 1][k] for k in range(n)], 0)
+            for k in range(n):
+                self.face([pts[i][k], pts[i][k + 1], pts[i + 1][k + 1],
+                           pts[i + 1][k]],
+                          colours(i, (turn[k] + turn[k + 1]) / 2), mid)
+
+    def draw(self, heading: str, camera: SpriteCamera) -> np.ndarray:
+        c, s = math.cos(ANGLES[heading]), math.sin(ANGLES[heading])
+        spin = np.array([[c, -s, 0.0], [s, c, 0.0], [0.0, 0.0, 1.0]])
+        m = Model()
+        for pts, n, colour in self.faces:
+            # exact sums, not a BLAS product (`render.dot`)
+            world = [tuple(math.sumprod(map(float, row), map(float, p))
+                           for row in spin) for p in pts]
+            normal = [math.sumprod(map(float, row), map(float, n))
+                      for row in spin]
+            if normal[2] * _ELEV[1] - normal[1] * _ELEV[0] <= 1e-9:
+                continue        # turned away; one sees through a gap
+            m.add_quad(world, lit(colour, light(normal)), material=AS_PAINTED)
+        return render(m, camera)
+
+
+# --- Sheets ---------------------------------------------------------------------
+
+# Cell of a directory's images in px -> its camera and what the `.dat` adds
+# to a reference to lift the middle of the cell's tile into place.
+CELLS = {128: (SpriteCamera(), ""),
+         176: (SpriteCamera(176, 88, 132), ",-24,-36"),
+         250: (SpriteCamera(250, 125, 187), ",-61,-91")}
+
+OBJECT = re.compile(r"(?m)^(-.*\n)")
+
+
+def objects(dat: Path) -> list[dict[str, str]]:
+    """The keys of each object in `dat`, in lower case."""
+    return [{k.strip().lower(): v.strip() for k, v in
+             re.findall(r"(?m)^([A-Za-z][^=#\n]*)=(.*)$", block)}
+            for block in OBJECT.split(dat.read_text("latin-1"))[::2]]
+
+
+def bake_headings(dat: Path, states: dict[str, dict[str, Body]],
+                  cell: int = 128) -> None:
+    """Bake `<dat>_hex.png` and point the objects of `dat` at it.
+    `states[name][key]` is the model an object shows under the image key
+    `key`, such as `emptyimage`; `key` may hold `%s` for the heading."""
+    camera, offset = CELLS[cell]
+    keyed = [(name, key if "%s" in key else key + "[%s]", h, body)
+             for name, own in states.items() for key, body in own.items()
+             for h in HEADINGS]
+    refs = bake_distinct(dat.with_name(f"{dat.stem}_hex.png"),
+                         [body.draw(h, camera) for _, _, h, body in keyed],
+                         len(HEADINGS))
+    lines: dict[str, list[str]] = {}
+    for (name, key, h, _), ref in zip(keyed, refs):
+        lines.setdefault(name, []).append(f"{key % h}={ref}{offset}")
+    rewrite_images(dat, lines)

@@ -48,8 +48,7 @@ Conventions:
   maps onto the engine's W-wide × W/2-tall flat-top silhouette so a 3D
   scene shares one geometry source with the parametric ground bakers.
   That silhouette fixes its elevation at 35.26 deg (`hex_synth.HEX_ELEV`).
-  A world unit is 64 px across, against pak128's 90.5:
-  the legacy sprites still drawn on hex tiles, the vehicles, are √2 too big.
+  A world unit is 64 px across, against pak128's 90.5.
 - Sun: 60 deg above horizon from the bottom-left corner of the screen
   (pak128 standard, see devdocs/128painting.txt): south in the square
   camera's world (`SUN_DIR`), south-west in the hex camera's
@@ -491,6 +490,19 @@ class HexCamera:
     lighting: Lighting | None = LIGHTING
 
 
+@dataclass
+class SpriteCamera:
+    """The hex view of an object that moves: not cut to a tile, the
+    middle of the tile at `(cx, cy)` of a cell `size` square, and always
+    flat, since the engine knows player colours and lamps by their exact
+    RGB (`special_colours.py`)."""
+    size: int = IMG_SIZE
+    cx: float = IMG_SIZE / 2
+    cy: float = SCREEN_CENTER_Y_GROUND
+    ambient: float = 0.25
+    sun_dir: tuple = tuple(HEX_SUN_DIR)
+
+
 # --- Render -------------------------------------------------------------------
 def face_shade(normal, ambient: float = HexCamera.ambient,
                sun=HEX_SUN_DIR):
@@ -564,6 +576,13 @@ def _render_flat(model: Model, quads, camera, plan_keep) -> np.ndarray:
 
         def project(wq):
             return world_to_screen(wq, screen_center_y=camera.screen_center_y)
+    elif isinstance(camera, SpriteCamera):
+        out_w = out_h = camera.size
+        keep_plan = None
+        view = hex_view(HexGeom())
+
+        def project(wq):
+            return view.screen(wq, camera.cx, camera.cy)
     else:
         raise TypeError(f"unknown camera type: {type(camera).__name__}")
     sun = unit(camera.sun_dir)
