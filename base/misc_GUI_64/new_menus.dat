@@ -4,10 +4,11 @@
 --
 Obj=menu
 name=GeneralTools
+copyright=unknown & hextrans
 Image[0]=> wkz_icons.1.0
 Image[1]=> wkz_icons.1.1
-Image[2]=> wkz_icons.1.2
-Image[3]=> wkz_icons.1.3
+Image[2]=> terraform_icons_hex.0.1
+Image[3]=> terraform_icons_hex.0.2
 Image[4]=-
 Image[5]=> wkz_icons.1.5
 Image[6]=> wkz_icons.1.6
@@ -152,7 +153,8 @@ Image[38]=> wkz_icons.3.38
 --
 Obj=menu
 name=BarTools
-Image[0]=> wkz_icons.4.0	# landscape
+copyright=unknown & hextrans
+Image[0]=> terraform_icons_hex.0.0	# landscape
 Image[1]=> wkz_icons.4.1	# railroad
 Image[2]=> wkz_icons.4.2	# monorail
 Image[3]=> wkz_icons.4.3	# tramway
@@ -162,13 +164,13 @@ Image[6]=> wkz_icons.4.6	# airplane
 Image[7]=> wkz_icons.4.7	# special tool
 Image[8]=> wkz_icons.4.8	# list window
 Image[9]=> wkz_icons.4.9	# map editor
-# slope tool icon
-Image[10]=> wkz_icons.4.10
-Image[11]=> wkz_icons.4.11
-Image[12]=> wkz_icons.4.12
-Image[13]=> wkz_icons.4.13
-Image[14]=> wkz_icons.4.14
-Image[15]=> wkz_icons.4.15
+# free
+Image[10]=-
+Image[11]=-
+Image[12]=-
+Image[13]=-
+Image[14]=-
+Image[15]=-
 # wayremover tool icons
 Image[16]=> wkz_icons.4.16	# remove rail
 Image[17]=> wkz_icons.4.17	# remove monorail
@@ -189,23 +191,21 @@ Image[27]=> wkz_icons.4.27
 Image[28]=-
 # Settings toolbar
 Image[29]=> wkz_icons.4.29
-#water level
-Image[30]=> wkz_icons.4.30
-Image[31]=> wkz_icons.4.31
-#alter climate
-Image[32]=> wkz_icons.4.32
-Image[33]=> wkz_icons.4.33
-Image[34]=> wkz_icons.4.34
-Image[35]=> wkz_icons.4.35
-Image[36]=> wkz_icons.4.36
-Image[37]=> wkz_icons.4.37
-Image[38]=> wkz_icons.4.38
-Image[39]=> wkz_icons.4.39
-#double slopes
-Image[40]=> wkz_icons.4.40
-Image[41]=> wkz_icons.4.41
-Image[42]=> wkz_icons.4.42
-Image[43]=> wkz_icons.4.43
+# free
+Image[30]=-
+Image[31]=-
+Image[32]=-
+Image[33]=-
+Image[34]=-
+Image[35]=-
+Image[36]=-
+Image[37]=-
+Image[38]=-
+Image[39]=-
+Image[40]=-
+Image[41]=-
+Image[42]=-
+Image[43]=-
 # full underground view
 Image[44]=> wkz_icons.4.44
 # start new game
@@ -215,4 +215,28 @@ Image[46]=> wkz_icons.5.0
 Image[47]=> wkz_icons.5.1
 Image[48]=> wkz_icons.5.2
 Image[49]=> wkz_icons.5.3
---
+# terraforming toolbar, written by hex_terraform/scene.py
+Image[50]=> terraform_icons_hex.1.0
+Image[51]=> terraform_icons_hex.1.1
+Image[52]=> terraform_icons_hex.1.2
+Image[53]=> terraform_icons_hex.1.3
+Image[54]=> terraform_icons_hex.1.4
+Image[55]=> terraform_icons_hex.1.5
+Image[56]=> terraform_icons_hex.1.6
+Image[57]=> terraform_icons_hex.1.7
+Image[58]=> terraform_icons_hex.2.0
+Image[59]=> terraform_icons_hex.2.1
+Image[60]=> terraform_icons_hex.2.2
+Image[61]=> terraform_icons_hex.2.3
+Image[62]=> terraform_icons_hex.2.4
+Image[63]=> terraform_icons_hex.2.5
+Image[64]=> terraform_icons_hex.2.6
+Image[65]=> terraform_icons_hex.2.7
+Image[66]=> terraform_icons_hex.3.0
+Image[67]=> terraform_icons_hex.3.1
+Image[68]=> terraform_icons_hex.3.2
+Image[69]=> terraform_icons_hex.3.3
+Image[70]=> terraform_icons_hex.3.4
+Image[71]=> terraform_icons_hex.3.5
+Image[72]=> terraform_icons_hex.3.6
+Image[73]=> terraform_icons_hex.3.7

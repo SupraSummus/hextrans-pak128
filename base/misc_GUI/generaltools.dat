@@ -1,11 +1,11 @@
 Obj=cursor
 name=GeneralTools
-copyright=none
+copyright=unknown & hextrans
 Image[0]=generaltools.1.0
 Image[1]=generaltools.1.1
 Image[2]=generaltools.1.2
 Image[3]=generaltools.1.3
-Image[4]=generaltools.1.4
+Image[4]=slope_cursor_hex.0.0
 Image[5]=generaltools.1.5
 Image[6]=generaltools.1.6
 Image[7]=generaltools.1.7

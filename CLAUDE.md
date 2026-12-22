@@ -142,6 +142,7 @@ where the tree breaks one, that is debt.
 | vehicle, private car | `vehicles/hex_vehicles/` | `sprite_kit.py` |
 | pedestrian | `base/pedestrians/hex_pedestrians/` | `sprite_kit.py` |
 | tree, cactus | `landscape/trees/hex_trees/`, `landscape/groundobj_static/hex_cacti/` | `sprite_kit.py` |
+| menu button, tool cursor | `base/misc_GUI_64/hex_terraform/` | `hex_synth.py` |
 
 The docstring of a one-tile building says which layouts the engine expects.
 The bake of a way or a building also writes the image block of its `.dat`.
