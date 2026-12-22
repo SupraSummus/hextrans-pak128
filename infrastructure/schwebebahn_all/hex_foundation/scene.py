@@ -1,0 +1,76 @@
+"""The brick block that carries a monorail's station or depot over the
+ground, two height steps high and as wide as the tile, a walled-up arch
+in each side.  It looks the same from every side, so one layout does.
+
+    python3 -m infrastructure.schwebebahn_all.hex_foundation.scene
+"""
+from __future__ import annotations
+
+import math
+from pathlib import Path
+
+import numpy as np
+
+from tools.threed.building_kit import (
+    bake_rotations, footprint_outline, rewrite_images)
+from tools.threed.render import Model, engine_z_per_step
+from tools.threed.shaders import ground_shader
+from tools.threed.solids import Frame, add_face
+from tools.threed.textures import masonry
+
+MONORAIL_DIR = Path(__file__).resolve().parent.parent
+
+TOP = engine_z_per_step(2)
+BRICK, INFILL, STONE = (226, 100, 52), (124, 52, 44), (176, 160, 150)
+ROOF = (142, 146, 146)
+ARCH_HALF_W, SPRING, RISE, RING = 0.34, 0.2, 0.17, 0.05
+
+
+def wall_shader(fr: Frame, middle: float):
+    """Brick courses round an arch filled with darker brick, a stone
+    band along the top; `middle` is the wall's along `s`."""
+    brick = masonry(fr, BRICK, h=0.045, w=0.1, vary=0.25, joint=0.8)
+    infill = masonry(fr, INFILL, h=0.045, w=0.1, vary=0.25, joint=0.8)
+
+    def shader(wx, wy, sx, sy, wz):
+        rgb, keep = brick(wx, wy, sx, sy, wz)
+        dark, _ = infill(wx, wy, sx, sy, wz)
+        s = np.abs(fr.local(wx, wy)[0] - middle)
+
+        def under(grow):
+            return (s < ARCH_HALF_W + grow) & (wz < SPRING + (RISE + grow)
+                    * np.sqrt(np.clip(1 - (s / (ARCH_HALF_W + grow)) ** 2,
+                                      0, 1)))
+        rgb = np.where(under(RING)[:, None], rgb * 0.8, rgb)
+        rgb = np.where(under(0.0)[:, None], dark, rgb)
+        return np.where((wz > TOP - 0.035)[:, None],
+                        np.array(STONE, float), rgb), keep
+    shader.wants_z = True
+    return shader
+
+
+def block() -> Model:
+    m = Model()
+    roof = ground_shader(ROOF, grain=0.12)
+    segments = footprint_outline((1, 1))
+    for a, b in segments:
+        d = np.subtract(b, a)
+        size = math.hypot(*d)
+        fr = Frame(tuple(d / size), origin=tuple(a))
+        add_face(m, [(*a, 0.0), (*b, 0.0), (*b, TOP), (*a, TOP)], BRICK,
+                 outward=(0.0, 0.0, TOP / 2),
+                 shader=wall_shader(fr, size / 2))
+        add_face(m, [(*a, TOP), (*b, TOP), (0.0, 0.0, TOP)], ROOF,
+                 outward=(0.0, 0.0, 0.0), shader=roof)
+    return m
+
+
+def bake_pakset() -> None:
+    lines = bake_rotations([block()],
+                           MONORAIL_DIR / "monorail_foundation_hex.png")
+    rewrite_images(MONORAIL_DIR / "ls-depot-monorail.dat",
+                   {"MonorailGround": lines, "MonorailFoundation": lines})
+
+
+if __name__ == "__main__":
+    bake_pakset()
