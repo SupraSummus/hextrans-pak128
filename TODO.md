@@ -33,26 +33,34 @@ and write the count with `building_kit.set_layouts`,
 as `sites.bake_site` does,
 then make six the default and drop `sites.LAYOUTS`.
 
-**Legacy vehicles out of scale on hex tiles.**
-The hex camera draws a world unit 64 px across (`render.hex_view`),
-against pak128's 90.5,
-so the pak128 vehicle sprites the engine still draws
-are √2 too wide for the hex ways
-and about 1.5 times too tall for the hex tunnel mouths and station roofs.
-Next move: bake a first vehicle through the hex camera,
-a rail engine modelled against its pak128 sheet.
+**Third rail changes sides along a zigzag.**
+`hex_catenary.FeedingRail` picks a side at the edge a way leaves by
+(`far_side`), and in the alternating 120° bends of a zigzag street
+that comes out as another side in every tile,
+so the rail jumps across the track at each join.
+Next move: `far_side` gives the two tiles that share an edge the same side
+for the ways that go on in a straight chord through it.
 
-**Rail and tunnel image blocks by hand.**
-The rail tiers keep hand-written image blocks in their `.dat`,
-where every other hex way has its block written by the bake
-(`way_bake.dat_image_lines`, `replace_dat_images`).
-Their `Image[-]`, and the tram tracks',
-still borrows a square cell from the legacy atlas.
-Next move: the rail bake calls `replace_dat_images`
-with `lone=True`, as the roads' `make_tier` does,
-which needs a no-edge cell from `RailCrossSection`.
-The road and rail tunnels keep hand-written blocks too;
-`tunnel_params`' `bake_pakset` would write them the same way.
+**Shadows of the tallest trees are cut at the cell.**
+A tree's shadow falls half its height to the north-east,
+and in the largest crowns of `hex_trees` it runs past the 128 px cell.
+Next move: bake those trees in the 176 px cell with its offset,
+as `sprite_kit.CELLS` does.
+
+**Tunnel image blocks by hand.**
+The road and rail tunnels keep hand-written image blocks in their `.dat`,
+where every hex way has its block written by the bake
+(`way_bake.dat_image_lines`, `building_kit.rewrite_images`).
+Next move: `tunnel_params`' `bake_pakset` writes them the same way.
+
+**Icons and cursors show the square art.**
+The `icon` and `cursor` of most ways, signs, stations and docks
+still come from the pak128 sheets,
+so the toolbar shows another object than the map
+and the cursor a square tile, and those sheets have to stay.
+Next move: `building_kit.rewrite_images` writes both keys as well,
+the icon cut from the straight of a way or the first layout of a building,
+starting with the roads.
 
 **Cliff back-wall notch at indices 9 and 10.**
 `landscape/grounds/back_wall/render.py` bakes the middle-slope indices 9 and 10
