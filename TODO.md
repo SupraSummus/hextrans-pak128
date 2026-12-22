@@ -336,13 +336,6 @@ candidate, then add the fascia geometry.  The kick-rail tweaks
 (RAILING_TOP_Z, TOP_BAR_THICKNESS) are still the wrong move —
 they fit the bbox by shrinking the railing to a hairline.
 
-**Aggregate scoring across slices not designed.** Multi-view
-supervision gives one score per slice; there's no rolled-up
-per-asset or per-pakset score. For tracking progress across many
-slices and assets, need a strategy (sum, max, weighted, separate
-panes). Defer until more slices are wired and the right shape
-becomes obvious from use.
-
 **render.py projection vs canonical engine math.** Rasterizer uses
 `YAW=45°`, `ELEV=29.5°` hardcoded, both empirically calibrated
 against the flat tile. The canonical math is
