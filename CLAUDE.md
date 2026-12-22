@@ -417,6 +417,14 @@ Conventions, in order:
   For the same bytes a baker takes dot products and lengths
   from `render.dot` and `render.unit`, not `np.dot` or `np.linalg.norm`:
   numpy hands those to BLAS, whose last bit depends on the CPU.
+- **Unchanged models are not rendered again.**
+  `render.render` keeps its images in `.render_cache/`
+  under a hash of what they are drawn from:
+  data by its value, code by the source of its module and what that imports
+  (`tools/threed/render_cache.py`).
+  A shader must not read a file or a changing global, but capture the value.
+  Shared ones live in `tools/threed/shaders.py`,
+  so that an edit to a kit does not render every model again.
 - **Source art for complex bespoke assets is kept** (e.g. the bridge
   PNG/dat) even after a model exists, both because models start out
   incomplete and because we want to keep them in sync with upstream

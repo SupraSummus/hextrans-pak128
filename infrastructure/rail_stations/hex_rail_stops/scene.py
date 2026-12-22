@@ -28,10 +28,10 @@ from infrastructure.road_stops.hex_stops.scene import (
 from infrastructure.road_stops.hex_terminals.scene import junction_preview
 from tools.threed.bespoke import bake_atlas
 from tools.threed.building_kit import (
-    STOREY, Palette, add_beam, facade, gabled_block, set_layouts,
-    speckle_shader)
+    STOREY, Palette, add_beam, facade, gabled_block, set_layouts)
 from tools.threed.hex_synth import hash_noise01
 from tools.threed.render import HexCamera, Model, render
+from tools.threed.shaders import speckle_shader
 from tools.threed.solids import (
     Frame, add_block, add_frustum, add_prism, add_roof)
 from tools.threed.way_surface import APOTHEM

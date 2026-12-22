@@ -26,13 +26,12 @@ from pathlib import Path
 from infrastructure.road_stops.hex_parking.scene import ERAS, car
 from tools.threed.building_kit import (
     FRONT_S, RHOMBUS_FRAME as FRAME, STOREY, Palette, add_beam, SQRT3,
-    centre_frame, facade, ground, side_frame,
-    speckle_shader)
+    centre_frame, facade, ground, side_frame)
 from tools.threed.factory_kit import (
     SOOT, STEEL, YELLOW, bake_factories, chimney, cylinder, fenced_plot,
-    ground_shader, lattice_tower, log, preview_factories, pumpjack,
-    windows_band)
+    lattice_tower, log, preview_factories, pumpjack, windows_band)
 from tools.threed.render import METAL, Model
+from tools.threed.shaders import ground_shader, speckle_shader
 from tools.threed.solids import add_block, add_frustum, add_spheroid
 
 FACTORIES_DIR = Path(__file__).resolve().parent.parent

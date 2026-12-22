@@ -24,8 +24,9 @@ from infrastructure.road_stops.hex_terminals.scene import (
     FACES, ROAD_050, apron, junction_preview, ribbed_shader)
 from tools.threed.building_kit import (
     AMBIENT, Palette, bake_layers, facade, gabled_block, rewrite_images,
-    set_layouts, speckle_shader, wall_quad)
+    set_layouts, wall_quad)
 from tools.threed.render import HexCamera, Model, render
+from tools.threed.shaders import speckle_shader
 from tools.threed.solids import Frame, add_block, add_roof
 from tools.threed.way import edge_midpoint
 

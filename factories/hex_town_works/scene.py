@@ -18,12 +18,14 @@ import numpy as np
 
 from infrastructure.road_stops.hex_parking.scene import ERAS, car
 from tools.threed.building_kit import (
-    FRONT_S, RHOMBUS_FRAME as FRAME, STOREY, Palette, add_beam, facade,
-    ground, side_frame, speckle_shader, vault, wall_quad)
+    FRONT_S, RHOMBUS_FRAME as FRAME, STOREY, Palette, add_beam, facade, ground,
+    side_frame, vault, wall_quad)
 from tools.threed.factory_kit import (
-    bake_factories, preview_factories, YELLOW, conveyor, cylinder, ground_shader, legs, lorry, windows_band)
+    bake_factories, preview_factories, YELLOW, conveyor, cylinder, legs, lorry,
+    windows_band)
 from tools.threed.hex_synth import hash_noise01
 from tools.threed.render import Model
+from tools.threed.shaders import ground_shader, speckle_shader
 from tools.threed.solids import (
     Frame, add_block, add_face, add_frustum, add_roof)
 

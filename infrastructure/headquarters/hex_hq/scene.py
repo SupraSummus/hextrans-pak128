@@ -22,12 +22,12 @@ import numpy as np
 from infrastructure.road_stops.hex_parking.scene import ERAS, car
 from tools.threed.building import tile_centre
 from tools.threed.building_kit import (
-    STOREY, Palette, add_beam, bake_tiles, course_shader, facade,
-    footprint_outline, gabled_block, outside_distance, preview,
-    rewrite_images, speckle_shader)
+    STOREY, Palette, add_beam, bake_tiles, facade, footprint_outline,
+    gabled_block, outside_distance, preview, rewrite_images)
 from tools.threed.factory_kit import lorry
 from tools.threed.hex_synth import hash_noise01
 from tools.threed.render import Model
+from tools.threed.shaders import course_shader, speckle_shader
 from tools.threed.solids import Frame, add_block, add_face, add_frustum
 
 HQ_DIR = Path(__file__).resolve().parent.parent

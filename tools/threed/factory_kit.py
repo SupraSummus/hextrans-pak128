@@ -18,9 +18,10 @@ from .building import (
     footprint, layout_frame, layout_tile, layout_turn, tile_centre)
 from .building_kit import (
     add_beam, bake_tiles, edit_dat, ground, plot_corners, preview,
-    rewrite_images, set_layouts, speckle_shader, wall_quad)
+    rewrite_images, set_layouts, wall_quad)
 from .hex_synth import HexGeom, hash_noise01
 from .render import plan_turn, world_to_screen_hex
+from .shaders import speckle_shader
 from .solids import (Frame, add_block, add_face, add_frustum, add_roof,
                      add_spheroid)
 
@@ -31,25 +32,6 @@ YELLOW = (220, 180, 40)
 BARK = (112, 80, 54)
 CUT_WOOD = (204, 168, 112)
 PLANK = (186, 150, 98)
-
-
-# --- Ground -------------------------------------------------------------------
-
-def ground_shader(base, *, grain=0.16, patches=()):
-    """Plain ground with per-pixel grain; `patches` are `(frame, s, p,
-    radius, colour)` discs painted over it with a ragged rim."""
-    base = np.array(base, float)
-
-    def shader(wx, wy, sx, sy):
-        n = hash_noise01(sx.astype(np.uint32), sy.astype(np.uint32))
-        rgb = base * (1 - grain / 2 + grain * n)[:, None]
-        for fr, s, p, r, colour in patches:
-            ls, lp = fr.local(wx, wy)
-            inside = np.hypot(ls - s, lp - p) < r * (0.85 + 0.3 * n)
-            rgb[inside] = np.array(colour, float) * (0.9 + 0.2 * n[inside])[:, None]
-        return rgb, np.ones(len(wx), bool)
-
-    return shader
 
 
 # --- Structures ---------------------------------------------------------------

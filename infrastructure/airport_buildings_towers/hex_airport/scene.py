@@ -20,9 +20,9 @@ from tools.threed.blocks import (
     DARK, WHITE, Block, Building, bake_catalogue, block, canopy, hip,
     preview)
 from tools.threed.building_kit import (
-    STOREY, Palette, add_beam, facade, gabled_block, speckle_shader,
-    wall_quad)
+    STOREY, Palette, add_beam, facade, gabled_block, wall_quad)
 from tools.threed.factory_kit import lorry
+from tools.threed.shaders import speckle_shader
 from tools.threed.solids import Frame, add_block, add_face, add_frustum
 
 AIRPORT_DIR = Path(__file__).resolve().parent.parent

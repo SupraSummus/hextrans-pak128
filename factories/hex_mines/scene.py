@@ -21,10 +21,11 @@ import numpy as np
 
 from tools.threed.building_kit import (
     FRONT_S, RHOMBUS_FRAME as FRAME, STOREY, Palette, add_beam, gabled_block,
-    ground, outside_distance, side_frame, speckle_shader)
+    ground, outside_distance, side_frame)
 from tools.threed.factory_kit import bake_factories, preview_factories
 from tools.threed.hex_synth import hash_noise01
 from tools.threed.render import Model
+from tools.threed.shaders import speckle_shader
 from tools.threed.solids import add_block, add_frustum
 
 FACTORIES_DIR = Path(__file__).resolve().parent.parent

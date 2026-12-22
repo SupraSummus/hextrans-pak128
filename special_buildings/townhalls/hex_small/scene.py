@@ -22,10 +22,10 @@ from infrastructure.road_stops.hex_terminals.scene import FACES
 from tools.threed.building import composite, ground_cell, render_tiles
 from tools.threed.building_kit import (
     AMBIENT, STOREY, Palette, bake_rotations, facade, gabled_block,
-    rewrite_images, set_layouts, speckle_shader)
-from tools.threed.factory_kit import ground_shader
+    rewrite_images, set_layouts)
 from tools.threed.hex_synth import HexGeom
 from tools.threed.render import Model
+from tools.threed.shaders import ground_shader, speckle_shader
 from tools.threed.solids import Frame, add_block, add_face, add_frustum
 from tools.threed.way import edge_midpoint
 

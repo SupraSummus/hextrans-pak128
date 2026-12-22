@@ -27,10 +27,10 @@ import numpy as np
 from .bespoke import bake_atlas
 from .blocks import hip
 from .building import render_tiles
-from .building_kit import AMBIENT, STOREY, edit_dat, speckle_shader, wall_quad
-from .factory_kit import ground_shader
-from .hex_synth import hash_noise01
+from .building_kit import AMBIENT, STOREY, edit_dat, wall_quad
 from .render import Model
+from .shaders import (facade_shader, garden_shader, ground_shader,
+                      speckle_shader, timber_shader)
 from .solids import (Frame, add_block, add_face, add_frustum, add_roof,
                      add_spheroid)
 from .way import edge_midpoint
@@ -65,38 +65,6 @@ def lot(model, fr: Frame, colour, snow: bool):
              shader=ground_shader(base, grain=0.12))
 
 
-def facade_shader(fr: Frame, a, b, wall, storeys, bays, z0, *,
-                  glass=GLASS, frame=FRAME_WHITE, h=0.12, w=0.36):
-    """Wall colour with `bays` windows a storey along the wall from `a`
-    to `b` (frame `(s, p)`), the first storey's sill at `z0`."""
-    wall = np.array(wall, float)
-    glass, frame = np.array(glass, float), np.array(frame, float)
-    ax, ay = fr.world(*a, 0)[:2]
-    bx, by = fr.world(*b, 0)[:2]
-    length = math.dist((ax, ay), (bx, by))
-    ux, uy = (bx - ax) / length, (by - ay) / length
-    pitch = length / bays
-
-    def shader(wx, wy, sx, sy, wz):
-        t = ((wx - ax) * ux + (wy - ay) * uy) / pitch
-        n = hash_noise01(sx.astype(np.uint32) // 2, sy.astype(np.uint32))
-        rgb = wall * np.where(n < 0.12, 0.88, 0.96 + 0.06 * n)[:, None]
-        zz = (wz - z0 - 0.05) / STOREY
-        k = np.floor(zz)
-        fz = (zz - k) * STOREY
-        fx = np.abs(t % 1.0 - 0.5) * pitch
-        in_storeys = (k >= 0) & (k < storeys) & (t > 0) & (t < bays)
-        win = in_storeys & (fz < h) & (fx < pitch * w / 2)
-        rim = in_storeys & (fz < h + 0.008) & (fx < pitch * w / 2 + 0.008) \
-            & ~win
-        rgb[rim] = frame
-        rgb[win] = glass * (0.9 + 0.25 * n[win])[:, None]
-        return rgb, np.ones(len(wx), bool)
-
-    shader.wants_z = True
-    return shader
-
-
 def walls(model, fr: Frame, s0, s1, w, z0, z1, colour, storeys, *,
           sill=0.06, pitch=0.16, glass=GLASS, frame=FRAME_WHITE,
           win_w=0.36, win_h=0.12):
@@ -110,8 +78,8 @@ def walls(model, fr: Frame, s0, s1, w, z0, z1, colour, storeys, *,
                          fr.world(*b, z1), fr.world(*a, z1)], colour,
                  outward=inside,
                  shader=facade_shader(fr, a, b, colour, storeys, bays, sill,
-                                      glass=glass, frame=frame, h=win_h,
-                                      w=win_w))
+                                      STOREY, glass=glass, frame=frame,
+                                      h=win_h, w=win_w))
 
 
 # --- Apartment blocks ---------------------------------------------------------
@@ -240,49 +208,12 @@ def tree(model, fr: Frame, s, p, h, colour, snow):
 
 def garden_lot(model, fr: Frame, h: House):
     """Lawn over the tile with a path from the door to the road."""
-    lawn = np.array(tuple(int(c * 0.3 + s * 0.7) for c, s in
-                          zip(LAWN, SNOW)) if h.snow else LAWN, float)
-    path = np.array(PATH, float)
-
-    def shader(wx, wy, sx, sy):
-        s, p = fr.local(wx, wy)
-        n = hash_noise01(sx.astype(np.uint32), sy.astype(np.uint32))
-        rgb = lawn * (0.88 + 0.22 * n)[:, None]
-        on_path = (np.abs(p) < 0.07) & (s > h.s1)
-        rgb[on_path] = path * (0.92 + 0.12 * n[on_path])[:, None]
-        return rgb, np.ones(len(wx), bool)
-
+    lawn = tuple(int(c * 0.3 + s * 0.7) for c, s in zip(LAWN, SNOW)) \
+        if h.snow else LAWN
     pts = [fr.world(s, p, 0.003) for s, p in
            ((-1, -1), (1, -1), (1, 1), (-1, 1))]
     add_face(model, pts, (0, 0, 0), outward=fr.world(0, 0, -1),
-             shader=shader)
-
-
-def timber_shader(fr: Frame, a, b, wall, z0, z1):
-    """Plaster between dark posts and rails, a brace in every bay."""
-    wall = np.array(wall, float)
-    beam = np.array((70, 50, 36), float)
-    ax, ay = fr.world(*a, 0)[:2]
-    bx, by = fr.world(*b, 0)[:2]
-    length = math.dist((ax, ay), (bx, by))
-    ux, uy = (bx - ax) / length, (by - ay) / length
-    bays = max(2, round(length / 0.12))
-    pitch = length / bays
-
-    def shader(wx, wy, sx, sy, wz):
-        t = ((wx - ax) * ux + (wy - ay) * uy) / pitch
-        n = hash_noise01(sx.astype(np.uint32), sy.astype(np.uint32))
-        rgb = wall * (0.95 + 0.07 * n)[:, None]
-        fz = (wz - z0) / STOREY
-        fx = t % 1.0
-        post = (fx < 0.12) | (fx > 0.88)
-        rail = (np.abs(fz % 1.0) < 0.08) | (np.abs(fz % 1.0 - 0.5) < 0.04)
-        brace = np.abs((fz % 1.0) * 0.5 - np.abs(fx - 0.5)) < 0.05
-        rgb[post | rail | brace] = beam
-        return rgb, np.ones(len(wx), bool)
-
-    shader.wants_z = True
-    return shader
+             shader=garden_shader(fr, lawn, PATH, h.s1))
 
 
 def house(h: House, face: str) -> Model:
@@ -304,7 +235,7 @@ def house(h: House, face: str) -> Model:
             pts = [fr.world(*a, STOREY + 0.04), fr.world(*b, STOREY + 0.04),
                    fr.world(*b, top), fr.world(*a, top)]
             add_face(model, pts, h.wall, outward=inside, shader=
-                     timber_shader(fr, a, b, h.wall, STOREY + 0.04, top))
+                     timber_shader(fr, a, b, h.wall, STOREY + 0.04, STOREY))
     add_block(model, fr, h.s0 - 0.01, h.s1 + 0.01, -h.w - 0.01, h.w + 0.01,
               0.0, 0.04, h.trim)
     # The door, a step and, maybe, a porch roof over them.
