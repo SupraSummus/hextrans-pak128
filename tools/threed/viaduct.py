@@ -29,7 +29,7 @@ from . import way_topology as wt
 from .building_kit import AMBIENT, rewrite_images
 from .frame import Frame
 from .render import (
-    HexCamera, Model, dot, engine_z_per_step, face_shade)
+    LIT, HexCamera, Model, dot, engine_z_per_step, face_shade)
 from .solids import add_block, add_face, add_solid
 from .textures import masonry, render_coat
 from .way import HEX_CORNERS, HEX_EDGES, edge_midpoint, edge_unit_dir
@@ -158,10 +158,11 @@ def _run(side: Side, t0, t1) -> Frame:
 
 
 def strip(model, side: Side, bottom, top, colour, *, shader=None, thick=0.0,
-          pitch=0.09, layer="back") -> None:
+          pitch=0.09, layer="back", material=None) -> None:
     """A wall along the whole side between the heights `bottom(t)` and
     `top(t)`, functions of the fraction along it or numbers, `thick`
-    inwards.  `shader(frame)` makes its shader."""
+    inwards.  `shader(frame)` makes its shader; its faces, but for the
+    top, are of `material`."""
     lo = bottom if callable(bottom) else lambda t: bottom
     hi = top if callable(top) else lambda t: top
     # A straight wall of one height is one piece.
@@ -174,13 +175,14 @@ def strip(model, side: Side, bottom, top, colour, *, shader=None, thick=0.0,
         sh = shader(fr) if shader else None
         out = [fr.world(a, 0, lo(t0)), fr.world(b, 0, lo(t1)),
                fr.world(b, 0, hi(t1)), fr.world(a, 0, hi(t0))]
-        add_face(model, out, colour, lay, shader=sh,
+        add_face(model, out, colour, lay, shader=sh, material=material,
                  outward=np.array(fr.world((a + b) / 2, 1.0, 0.0)))
         if thick:
             inn = [fr.world(s, thick, z) for s, z in (
                 (a, lo(t0)), (b, lo(t1)), (b, hi(t1)), (a, hi(t0)))]
             mid = np.mean(out + inn, axis=0)
-            add_face(model, inn, colour, lay, shader=sh, outward=mid)
+            add_face(model, inn, colour, lay, shader=sh, outward=mid,
+                     material=material)
             add_face(model, [out[3], out[2], inn[2], inn[3]], colour, lay,
                      outward=mid)
 
@@ -579,8 +581,9 @@ class Rail:
 
 @dataclass(frozen=True)
 class Wall:
-    """A solid wall on the deck's edge down to `foot`; `panels` colours
-    it in turn, `back` those on the far side."""
+    """A solid wall on the deck's edge down to `foot`; the `far`
+    colours take turns on the far side, in paint as bright as
+    pak128 shows it."""
     top: float
     colour: RGB
     foot: float = 0.0
@@ -592,21 +595,18 @@ class Wall:
         for side in plan.sides(half_w):
             if side.length < 0.08:
                 continue
-            colours = self.far if self.far and \
-                side.layer(0.5) == "back" else (self.colour,)
+            far = self.far and side.layer(0.5) == "back"
+            colours = self.far if far else (self.colour,)
             strip(model, side, self.foot, self.top, self.colour,
                   shader=lambda fr: panelled(fr, colours, self.joint),
-                  thick=self.thick, layer=None)
+                  thick=self.thick, layer=None,
+                  material=LIT if far else None)
 
 
 def panelled(fr: Frame, colours, joint):
     """Wall panels `joint` long in `colours` taken in turn, a dark joint
-    between them.  Several colours are paint, those pak128 shows, so the
-    shade of the side facing the camera is divided out."""
+    between them."""
     table = np.array(colours, float)
-    if len(colours) > 1:
-        side = 1.0 if fr.v[1] < 0.0 else -1.0
-        table /= face_shade((side * fr.v[0], side * fr.v[1], 0.0), AMBIENT)
 
     def shader(wx, wy, sx, sy):
         s, _ = fr.local(wx, wy)
