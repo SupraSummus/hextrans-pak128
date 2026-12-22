@@ -131,6 +131,8 @@ where the tree breaks one, that is debt.
 | road, canal, river | `infrastructure/roads/road_params.py`, `devdocs/hex-road-style.md` | `way_surface.py`, `way_bake.py`, `way_preview.py` |
 | elevated road or track | `infrastructure/road_elevated/hex_road_elevated/` | `viaduct.py` |
 | bridge | `infrastructure/rail_bridges/rail_060_bridge/`, `infrastructure/road_bridges/hex_road_bridges/` | `bridge.py`, `road_bridge.py` |
+| way object, power line | `infrastructure/catenary_all/hex_catenary/`, `infrastructure/powerlines/hex_powerlines/` (176 px cells) | `wires.py`, `way_bake.py`, `way_topology.py` |
+| sign, signal | `infrastructure/road_signs/hex_road_signs/`, `infrastructure/rail_signals/hex_rail_signals/` | `signs.py`, `building_kit.bake_keyed` |
 | crossing | `infrastructure/road_rail_crossings/hex_crossings/`, `infrastructure/road_water_crossings/hex_drawbridges/` | `crossing.py` |
 | stop, depot | `infrastructure/road_stops/hex_stops/` | `building_kit.py` |
 | city building | `cityhouses/hex_houses/` | `city.py`, `blocks.py` |
