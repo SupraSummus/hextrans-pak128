@@ -29,43 +29,26 @@ from itertools import product
 from pathlib import Path
 from typing import Callable
 
-from tools.threed.bespoke import bake_distinct
-from tools.threed.building_kit import rewrite_images
-from tools.threed.render import HexCamera, Model, glowing, render
-from tools.threed.solids import Frame, add_block, add_face, add_roof
-from tools.threed.way import HEX_CORNERS, RIBI_BIT_NAMES, edge_midpoint, \
-    ribi_label, right_corner
+from tools.threed.building_kit import bake_keyed
+from tools.threed.render import Model
+from tools.threed.signs import (
+    BARS, BOARD_HALF_W, END, FORK, GREEN, POST_HALF_W, POST_RGB, RED, YELLOW,
+    board, lamp, plate, post, rect, sign_cells, stand)
+from tools.threed.solids import Frame, add_block, add_roof
 
 SIGNALS_DIR = Path(__file__).resolve().parent.parent
 NAME = "p128_sign_rail_signals_classic_modern"
 
 HOME, DISTANT = "home", "distant"
-RED, GREEN, YELLOW = range(3)
 
-# From the tile centre to the corner the post stands by.
-CORNER_PULL = 0.8
-
-POST_RGB = (214, 196, 176)
-FOOT_RGB = (120, 104, 92)
 ARM_RGB = {HOME: (255, 84, 40), DISTANT: (255, 228, 40)}
 ARM_BAND_RGB = {HOME: (255, 255, 250), DISTANT: (26, 26, 28)}
 ARM_BACK_RGB = (255, 255, 250)
 HOUSING_RGB = (30, 30, 32)
 HOOD_RGB = (140, 140, 146)
-BOARD_RGB = (22, 22, 24)
-GLYPH_RGB = (255, 255, 255)
-SLASH_RGB = (255, 60, 40)
 CABINET_RGB = (220, 220, 222)
 HUT_WALL_RGB = (230, 200, 160)
 HUT_ROOF_RGB = (152, 72, 56)
-# Lit and dark.
-LAMPS = {RED: ((255, 44, 32), (70, 22, 18)),
-         GREEN: ((60, 236, 110), (16, 60, 30)),
-         YELLOW: ((255, 200, 24), (72, 58, 14))}
-
-POST_HALF_W = 0.016
-FOOT_HALF_W = 0.022
-FOOT_TOP = 0.04
 # A post is UNITS_BOTTOM high, and PITCH more for each arm or light.
 UNITS_BOTTOM = 0.3
 PITCH = 0.08
@@ -83,8 +66,6 @@ HOUSING_DEPTH = 0.03
 # From the post to the lamps, towards the track.
 BRACKET = 0.05
 
-BOARD_HALF_W = 0.03
-BOARD_HALF_H = 0.042
 BOARD_Z = 0.2
 
 
@@ -94,33 +75,6 @@ def colour(role: str, clear: bool) -> int:
     if clear:
         return GREEN
     return YELLOW if role == DISTANT else RED
-
-
-def plate(m: Model, fr: Frame, s: float, corners, rgb, *, facing=1,
-          shader=None) -> None:
-    """Face at `s` looking along `facing` times `+s`, over `(p, z)`
-    corners."""
-    add_face(m, [fr.world(s, p, z) for p, z in corners], rgb,
-             outward=fr.world(s - facing, 0.0, 0.0), shader=shader)
-
-
-def rect(p0, p1, z0, z1):
-    return [(p0, z0), (p1, z0), (p1, z1), (p0, z1)]
-
-
-def lamp(m: Model, fr: Frame, s: float, p: float, z: float, r: float,
-         shown: int) -> None:
-    """Lamp of radius `r`, lit in the colour `shown`."""
-    lit, dark = LAMPS[shown]
-    plate(m, fr, s, rect(p - r, p + r, z - r, z + r), dark,
-          shader=glowing(lit, (*fr.u, 0.0)))
-
-
-def post(m: Model, fr: Frame, top: float) -> None:
-    add_block(m, fr, -FOOT_HALF_W, FOOT_HALF_W, -FOOT_HALF_W, FOOT_HALF_W,
-              0.0, FOOT_TOP, FOOT_RGB)
-    add_block(m, fr, -POST_HALF_W, POST_HALF_W, -POST_HALF_W, POST_HALF_W,
-              FOOT_TOP, top, POST_RGB)
 
 
 def arm(m: Model, fr: Frame, z: float, role: str, clear: bool) -> None:
@@ -188,31 +142,6 @@ CLASSIC = Style(arm, hut)
 MODERN = Style(light, cabinet)
 
 
-# Marks on a board, `(rgb, (p, z) corners)` from its centre, drawn in
-# order, each over the last: a fork for a choose area, struck through
-# at its end, and bars for one way.
-_G = 0.006
-FORK = [(GLYPH_RGB, rect(-_G / 2, _G / 2, -0.026, 0.004))] + [
-    (GLYPH_RGB, [(0.0, 0.0), (side * 0.016, 0.022),
-                 (side * (0.016 - _G), 0.026), (-side * _G, 0.006)])
-    for side in (-1, 1)]
-END = FORK + [(SLASH_RGB, [(-0.02, -0.03), (-0.012, -0.03),
-                           (0.02, 0.03), (0.012, 0.03)])]
-BARS = [(GLYPH_RGB, rect(-0.014, 0.014, dz - _G / 2, dz + _G / 2))
-        for dz in (-0.018, 0.0, 0.018)]
-
-
-def board(m: Model, fr: Frame, marks) -> None:
-    """Black board on the post's track side, with `marks` on it."""
-    c = -POST_HALF_W - BOARD_HALF_W
-    plate(m, fr, POST_HALF_W,
-          rect(c - BOARD_HALF_W, c + BOARD_HALF_W,
-               BOARD_Z - BOARD_HALF_H, BOARD_Z + BOARD_HALF_H), BOARD_RGB)
-    for i, (rgb, corners) in enumerate(marks, 1):
-        plate(m, fr, POST_HALF_W + 0.001 * i,
-              [(c + p, BOARD_Z + z) for p, z in corners], rgb)
-
-
 @dataclass(frozen=True)
 class Kind:
     # The units of each state, top first, as `(role, clear)`.
@@ -257,14 +186,6 @@ SIGNALS = {
 }
 
 
-def frame(edge: str) -> Frame:
-    """Frame at the post for the trains leaving over `edge`, `+s`
-    facing them and `+p` away from the track."""
-    mx, my = edge_midpoint(edge)
-    cx, cy = HEX_CORNERS[right_corner(edge, inward=False)]
-    return Frame((-mx, -my), origin=(CORNER_PULL * cx, CORNER_PULL * cy))
-
-
 def build(kind: Kind, style: Style, state: int, fr: Frame) -> Model:
     units = kind.aspects[state]
     top = UNITS_BOTTOM + len(units) * PITCH
@@ -273,29 +194,23 @@ def build(kind: Kind, style: Style, state: int, fr: Frame) -> Model:
     for i, (role, clear) in enumerate(units):
         style.unit(m, fr, top - (i + 0.5) * PITCH, role, clear)
     if kind.board:
-        board(m, fr, kind.board)
+        # On the post's track side.
+        board(m, fr, POST_HALF_W, -POST_HALF_W - BOARD_HALF_W, BOARD_Z,
+              kind.board)
     if kind.box:
         style.box(m, fr)
     return m
 
 
-def bake_pakset() -> None:
-    """Atlas of the distinct cells, and the image lines of each signal
-    keyed on it."""
-    keys, cells = [], []
+def cells():
     for name, (kind, styles) in SIGNALS.items():
-        for row, (style, state) in enumerate(
-                product(styles, range(len(kind.aspects)))):
-            for b, edge in enumerate(RIBI_BIT_NAMES):
-                keys.append((name, f"image[{ribi_label(1 << b)}][{row}]"))
-                cells.append(render(build(kind, style, state, frame(edge)),
-                                    HexCamera()))
-    refs = bake_distinct(SIGNALS_DIR / f"{NAME}_hex.png", cells,
-                         len(RIBI_BIT_NAMES))
-    lines: dict[str, list[str]] = {name: [] for name in SIGNALS}
-    for (name, key), ref in zip(keys, refs):
-        lines[name].append(f"{key}={ref}")
-    rewrite_images(SIGNALS_DIR / f"{NAME}.dat", lines)
+        rows = list(product(styles, range(len(kind.aspects))))
+        yield from sign_cells(name, len(rows), lambda row, edge: build(
+            kind, *rows[row], stand(edge, inward=False)))
+
+
+def bake_pakset() -> None:
+    bake_keyed(SIGNALS_DIR / f"{NAME}.dat", cells())
 
 
 if __name__ == "__main__":

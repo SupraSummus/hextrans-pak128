@@ -21,7 +21,7 @@ from pathlib import Path
 import numpy as np
 
 from infrastructure.road_stops.hex_stops.scene import (
-    AXES, LAYOUTS, PLATFORM_IN, PLATFORM_OUT, POST, STOPS_DIR, edge_frame,
+    AXES, LAYOUTS, PLATFORM_IN, PLATFORM_OUT, POST, STOPS_DIR,
     platform_poly)
 from infrastructure.road_stops.hex_terminals.scene import junction_preview
 from tools.threed.bespoke import bake_atlas
@@ -29,6 +29,7 @@ from tools.threed.building_kit import rewrite_images, set_layouts
 from tools.threed.hex_synth import hash_noise01
 from tools.threed.render import HexCamera, Model, render
 from tools.threed.solids import Frame, add_block, add_prism
+from tools.threed.way import edge_frame
 
 LANE = (84, 84, 88)
 LINE = (226, 226, 220)

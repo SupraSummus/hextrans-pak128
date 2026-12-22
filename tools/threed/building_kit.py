@@ -15,11 +15,12 @@ import math
 import re
 from dataclasses import dataclass
 from pathlib import Path
+from typing import Iterable
 
 import numpy as np
 from PIL import Image
 
-from .bespoke import bake_atlas
+from .bespoke import bake_atlas, bake_distinct
 from .building import (
     NEIGHBOURS, SQRT3, composite, footprint, ground_cell, layout_frame,
     layout_tile, layout_turn, render_tiles, tile_centre)
@@ -434,7 +435,7 @@ def set_layouts(dat: Path, layouts: int | dict[str, int]) -> None:
 # out ones too, and what only qualifies them.
 IMAGE_LINE = re.compile(
     r"^\s*#?\s*(\w*(Image|Diagonal)\w*|(back|front)(start|ramp|pillar)2?|"
-    r"cell|free_corners)\[|^\s*animation_time\s*=", re.I)
+    r"crossing|nomast|cell|free_corners)\[|^\s*animation_time\s*=", re.I)
 
 # Where an object starts, one commented out as well.
 OBJ_LINE = re.compile(r"^\s*#?\s*obj\s*=", re.I)
@@ -465,6 +466,37 @@ def rewrite_images(dat: Path, images: dict[str, list[str]]) -> None:
         return [new for i, line in enumerate(lines)
                 for new in put.get(i, () if i in gone else (line,))]
     edit_dat(dat, edit)
+
+
+def at_foot(img: np.ndarray, size: int) -> np.ndarray:
+    """`img` at the foot, on the left, of an empty cell of `size` px."""
+    h, w = img.shape[:2]
+    if img[:max(0, h - size), :, 3].any():
+        raise ValueError(f"image is taller than its cell of {size} px")
+    out = np.zeros((size, size, 4), np.uint8)
+    out[-min(h, size):, :w] = img[-size:]
+    return out
+
+
+def bake_keyed(dat: Path, cells: Iterable[tuple[str, str, np.ndarray]],
+               cols: int = 6, extra: Iterable[str] = (),
+               size: int = 128) -> None:
+    """Atlas `<dat>_hex.png` of the distinct images among `cells`,
+    `(object, key, image)`, and the image lines of each object of `dat`
+    keyed on it, followed by the `extra` ones; an empty image is `-`.
+    In a directory packed with cells of `size` px the tile is drawn at
+    the foot of one, and the key lifts it back into place."""
+    cells = [(name, key, at_foot(img, size)) for name, key, img in cells]
+    lift = f",0,{128 - size}" if size > 128 else ""
+    drawn = [img[..., 3].any() for _, _, img in cells]
+    refs = iter(bake_distinct(dat.with_name(f"{dat.stem}_hex.png"),
+                              [c[2] for c, d in zip(cells, drawn) if d],
+                              cols))
+    lines: dict[str, list[str]] = {}
+    for (name, key, _), d in zip(cells, drawn):
+        lines.setdefault(name, []).append(
+            f"{key}={next(refs) + lift if d else '-'}")
+    rewrite_images(dat, {name: [*own, *extra] for name, own in lines.items()})
 
 
 def preview(models: list[Model], dims, out: Path, *, levels: int = 4,

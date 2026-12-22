@@ -33,7 +33,7 @@ from .shaders import (facade_shader, garden_shader, ground_shader,
                       speckle_shader, timber_shader)
 from .solids import (Frame, add_block, add_face, add_frustum, add_roof,
                      add_spheroid)
-from .way import edge_midpoint
+from .way import edge_frame
 
 FACES = ("S", "SE", "N", "NW", "NE", "SW")
 SNOW = (238, 240, 244)
@@ -102,7 +102,7 @@ class Apartment:
 
 def apartment(a: Apartment, face: str) -> Model:
     model = Model()
-    fr = Frame(edge_midpoint(face))
+    fr = edge_frame(face)
     lot(model, fr, (150, 146, 138), a.snow)
     top = a.storeys * STOREY + 0.06
     walls(model, fr, a.s0, a.s1, a.w, 0.0, top, a.wall, a.storeys)
@@ -218,7 +218,7 @@ def garden_lot(model, fr: Frame, h: House):
 
 def house(h: House, face: str) -> Model:
     model = Model()
-    fr = Frame(edge_midpoint(face))
+    fr = edge_frame(face)
     if h.garden:
         garden_lot(model, fr, h)
     else:
@@ -335,7 +335,7 @@ class Shop:
 
 def shop(h: Shop, face: str) -> Model:
     model = Model()
-    fr = Frame(edge_midpoint(face))
+    fr = edge_frame(face)
     lot(model, fr, (110, 110, 114) if h.parking else (160, 154, 144), h.snow)
     ground = STOREY * 1.15
     top = ground + (h.storeys - 1) * STOREY + 0.03
@@ -392,7 +392,7 @@ class Office:
 
 def office(o: Office, face: str) -> Model:
     model = Model()
-    fr = Frame(edge_midpoint(face))
+    fr = edge_frame(face)
     lot(model, fr, (168, 164, 156), o.snow)
     top = o.storeys * STOREY + 0.08
     walls(model, fr, o.s0, o.s1, o.w, 0.0, top, o.wall, o.storeys,
@@ -439,7 +439,7 @@ def works(h: Works, face: str) -> Model:
     from .building_kit import Palette
     from .factory_kit import chimney, crate_stack, cylinder, sawtooth_roof
     model = Model()
-    fr = Frame(edge_midpoint(face))
+    fr = edge_frame(face)
     lot(model, fr, (140, 134, 122), h.snow)
     top = h.storeys * STOREY + 0.06
     walls(model, fr, h.s0, h.s1, h.w, 0.0, top, h.wall, h.storeys,

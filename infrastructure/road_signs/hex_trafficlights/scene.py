@@ -22,14 +22,11 @@ from __future__ import annotations
 
 from pathlib import Path
 
-import numpy as np
-
-from tools.threed.bespoke import bake_distinct
-from tools.threed.building_kit import rewrite_images
-from tools.threed.render import HexCamera, Model, glowing, render
-from tools.threed.solids import Frame, add_block, add_face
-from tools.threed.way import HEX_CORNERS, RIBI_BIT_NAMES, edge_midpoint, \
-    ribi_label, right_corner
+from tools.threed.building_kit import bake_keyed
+from tools.threed.render import HexCamera, Model, render
+from tools.threed.signs import GREEN, RED, YELLOW, lamp, stand
+from tools.threed.solids import Frame, add_block
+from tools.threed.way import RIBI_BIT_NAMES, ribi_label
 
 SIGNS_DIR = Path(__file__).resolve().parent.parent
 NAME = "p128_sign_road_trafficlights"
@@ -40,39 +37,23 @@ UPPER_HALF = ("NW", "N", "NE")
 AXIS = {"N": 0, "S": 0, "NW": 1, "SE": 1, "NE": 2, "SW": 2}
 STATES = 6
 
-# From the tile centre to the corner a post stands by.
-CORNER_PULL = 0.8
-
 POST_RGB = (104, 104, 110)
 HOUSING_RGB = (38, 38, 40)
-# Lit and dark, top to bottom.
-LAMPS = (((255, 44, 32), (72, 22, 18)),
-         ((255, 196, 20), (74, 60, 14)),
-         ((48, 232, 72), (16, 62, 24)))
-RED, YELLOW, GREEN = range(3)
 
 POST_HALF_W = 0.012
 POST_TOP = 0.2
 HEAD_HALF_W = 0.04
 HEAD_DEPTH = 0.045
 HEAD_TOP = 0.37
-LAMP_HALF = 0.021
+LAMP_R = 0.021
 LAMP_PITCH = 0.052
 
 
-def lamp(edge: str, state: int) -> int:
+def shown(edge: str, state: int) -> int:
     """The lamp lit on the head of `edge`'s arm in `state`."""
     if AXIS[edge] != state % 3:
         return RED
     return GREEN if state < 3 else YELLOW
-
-
-def post_frame(edge: str, left: bool) -> Frame:
-    """Frame at the post of `edge`'s arm, `+s` facing the traffic that
-    comes in on it."""
-    cx, cy = HEX_CORNERS[right_corner(edge, inward=not left)]
-    return Frame(edge_midpoint(edge),
-                 origin=(CORNER_PULL * cx, CORNER_PULL * cy))
 
 
 def light(model: Model, fr: Frame, lit: int) -> None:
@@ -83,13 +64,9 @@ def light(model: Model, fr: Frame, lit: int) -> None:
     add_block(model, fr, -HEAD_DEPTH / 2, HEAD_DEPTH / 2,
               -HEAD_HALF_W, HEAD_HALF_W, head_bottom, HEAD_TOP, HOUSING_RGB)
     face = HEAD_DEPTH / 2 + 0.002
-    for i, (on, off) in enumerate(LAMPS):
-        z = HEAD_TOP - 0.005 - LAMP_PITCH * (i + 0.5)
-        pts = [fr.world(face, p, z + dz) for p, dz in
-               ((-LAMP_HALF, -LAMP_HALF), (LAMP_HALF, -LAMP_HALF),
-                (LAMP_HALF, LAMP_HALF), (-LAMP_HALF, LAMP_HALF))]
-        add_face(model, pts, off, outward=fr.world(0, 0, z),
-                 shader=glowing(on, (*fr.u, 0.0)) if i == lit else None)
+    for i, colour in enumerate((RED, YELLOW, GREEN)):
+        lamp(model, fr, face, 0.0, HEAD_TOP - 0.005 - LAMP_PITCH * (i + 0.5),
+             LAMP_R, colour, colour == lit)
 
 
 def half_mask(half: tuple[str, ...]) -> int:
@@ -101,25 +78,22 @@ ARM_SETS = [r for r in range(1, 64)
             if not r & half_mask(LOWER_HALF) or not r & half_mask(UPPER_HALF)]
 
 
-def cell(arms: int, state: int, left: bool) -> np.ndarray:
-    m = Model()
-    for b, edge in enumerate(RIBI_BIT_NAMES):
-        if arms >> b & 1:
-            light(m, post_frame(edge, left), lamp(edge, state))
-    return render(m, HexCamera())
-
-
-def bake_pakset() -> None:
-    """Atlas of the distinct cells, and the light lists keyed on it."""
-    keys, cells = [], []
+def cells():
     for name in ("lightimage", "lightimage_left"):
         for state in range(STATES):
             for arms in ARM_SETS:
-                keys.append(f"{name}[{ribi_label(arms)}][{state}]")
-                cells.append(cell(arms, state, name.endswith("_left")))
-    refs = bake_distinct(SIGNS_DIR / f"{NAME}_hex.png", cells, len(ARM_SETS))
-    rewrite_images(SIGNS_DIR / f"{NAME}.dat", {
-        "traffic_light": [f"{k}={r}" for k, r in zip(keys, refs)]})
+                m = Model()
+                for b, edge in enumerate(RIBI_BIT_NAMES):
+                    if arms >> b & 1:
+                        light(m, stand(edge, inward=True,
+                                       left=name.endswith("_left")),
+                              shown(edge, state))
+                yield ("traffic_light", f"{name}[{ribi_label(arms)}][{state}]",
+                       render(m, HexCamera()))
+
+
+def bake_pakset() -> None:
+    bake_keyed(SIGNS_DIR / f"{NAME}.dat", cells(), cols=len(ARM_SETS))
 
 
 if __name__ == "__main__":

@@ -31,7 +31,7 @@ from tools.threed.building_kit import (
 from tools.threed.render import HexCamera, Model, render
 from tools.threed.shaders import speckle_shader
 from tools.threed.solids import Frame, add_block, add_roof
-from tools.threed.way import edge_midpoint
+from tools.threed.way import edge_frame
 
 HANGARS_DIR = Path(__file__).resolve().parent.parent
 
@@ -149,7 +149,7 @@ def skylights(model, fr: Frame, h: HangarParams):
 
 def build(h: HangarParams, face: str) -> Model:
     model = Model()
-    fr = Frame(edge_midpoint(face))
+    fr = edge_frame(face)
     hall(model, fr, S0, S1, h.profile, h.pal,
          roof_shader=h.roof_shader and h.roof_shader(fr, h.pal.roof))
     doors(model, fr, h)
@@ -167,7 +167,7 @@ def build(h: HangarParams, face: str) -> Model:
 def render_layers(h: HangarParams, face: str):
     camera = HexCamera(ambient=AMBIENT)
     floor = Model()
-    apron(floor, slab_shader(Frame(edge_midpoint(face))))
+    apron(floor, slab_shader(edge_frame(face)))
     layers = cut_at_centre(build(h, face), camera)
     back = layers["back"]
     layers["back"] = np.where(back[..., 3:] > 0, back, render(floor, camera))

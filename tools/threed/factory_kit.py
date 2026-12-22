@@ -273,24 +273,24 @@ def tractor(model, fr: Frame, s, p, colour=(190, 40, 30)):
 
 
 def lattice_tower(model, fr: Frame, s, p, base, top, h, color, *,
-                  levels=None, w=0.025):
-    """Four legs leaning in from `base` to `top` half-width, braced
-    across every face at each level."""
+                  levels=None, w=0.025, z0=0.0):
+    """Four legs leaning in from `base` to `top` half-width, `h` high
+    from `z0`, braced across every face at each level."""
     levels = levels or max(3, round(h / 0.25))
 
     def corner(i, z):
         r = base + (top - base) * z / h
         return fr.world(s + (-1 if i in (0, 3) else 1) * r,
-                        p + (-1 if i in (0, 1) else 1) * r, z)
+                        p + (-1 if i in (0, 1) else 1) * r, z0 + z)
 
     for i in range(4):
         add_beam(model, corner(i, 0), corner(i, h), w, color)
     for k in range(1, levels + 1):
-        z0, z1 = h * (k - 1) / levels, h * k / levels
+        low, high = h * (k - 1) / levels, h * k / levels
         for i in range(4):
             j = (i + 1) % 4
-            add_beam(model, corner(i, z1), corner(j, z1), w * 0.8, color)
-            add_beam(model, corner(i, z0), corner(j, z1), w * 0.6, color)
+            add_beam(model, corner(i, high), corner(j, high), w * 0.8, color)
+            add_beam(model, corner(i, low), corner(j, high), w * 0.6, color)
 
 
 def pumpjack(model, fr: Frame, s, p, *, tilt=0.15, color=(40, 40, 44),

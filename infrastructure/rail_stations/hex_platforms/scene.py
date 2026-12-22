@@ -27,7 +27,7 @@ import numpy as np
 
 from infrastructure.rail_stations.hex_rail_stops.scene import (
     DARK, GLASS, IRON, P_IN, P_Z, RAIL_060, WHITE, YELLOW, glass_shader)
-from infrastructure.road_stops.hex_stops.scene import AXES, RAMP, edge_frame
+from infrastructure.road_stops.hex_stops.scene import AXES, RAMP
 from infrastructure.road_stops.hex_terminals.scene import junction_preview
 from tools.threed.bespoke import bake_atlas
 from tools.threed.building_kit import add_beam, rewrite_images, set_layouts
@@ -35,6 +35,7 @@ from tools.threed.hex_synth import hash_noise01
 from tools.threed.render import HexCamera, Model, render
 from tools.threed.shaders import course_shader, speckle_shader
 from tools.threed.solids import Frame, add_block, add_face, add_prism
+from tools.threed.way import edge_frame
 from tools.threed.way_surface import APOTHEM
 
 STATIONS_DIR = Path(__file__).resolve().parent.parent

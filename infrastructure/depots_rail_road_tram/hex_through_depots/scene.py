@@ -27,7 +27,7 @@ from tools.threed.building_kit import (
     rewrite_images, set_layouts, wall_quad)
 from tools.threed.render import HexCamera, Model
 from tools.threed.solids import Frame, add_roof
-from tools.threed.way import edge_midpoint
+from tools.threed.way import edge_frame
 
 DEPOTS_DIR = Path(__file__).resolve().parent.parent
 
@@ -92,7 +92,7 @@ def skylight(model, fr: Frame, d: ThroughParams):
 
 def build(d: ThroughParams, axis: str) -> Model:
     model = Model()
-    fr = Frame(edge_midpoint(axis))
+    fr = edge_frame(axis)
     hall(model, fr, -S1, S1, d.profile, d.pal,
          roof_shader=ribbed_shader(fr, d.pal.roof))
     openings(model, fr, d)

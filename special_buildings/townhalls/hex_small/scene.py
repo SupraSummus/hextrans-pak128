@@ -27,7 +27,7 @@ from tools.threed.hex_synth import HexGeom
 from tools.threed.render import Model
 from tools.threed.shaders import ground_shader, speckle_shader
 from tools.threed.solids import Frame, add_block, add_face, add_frustum
-from tools.threed.way import edge_midpoint
+from tools.threed.way import edge_frame
 
 TOWNHALLS_DIR = Path(__file__).resolve().parent.parent
 
@@ -77,7 +77,7 @@ def hip_roof(model, fr: Frame, s0, s1, w, z, rise, color):
 def desert(face: str) -> Model:
     """Red brick, two storeys, a corner tower with a spire."""
     model = Model()
-    fr = Frame(edge_midpoint(face))
+    fr = edge_frame(face)
     apron(model, fr)
     s0, s1, w = -0.62, 0.2, 0.36
     gabled_block(model, fr, s0, s1, w, 2, RED_BRICK, pitch=0.3, door=True,
@@ -103,7 +103,7 @@ def desert(face: str) -> Model:
 def rmax(face: str) -> Model:
     """Orange brick under a hipped roof, a portico on four columns."""
     model = Model()
-    fr = Frame(edge_midpoint(face))
+    fr = edge_frame(face)
     apron(model, fr)
     s0, s1, w = -0.6, 0.22, 0.42
     eave = 2 * STOREY + 0.04

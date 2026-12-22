@@ -29,7 +29,7 @@ from .hex_synth import HexGeom
 from .render import Model
 from .shaders import ground_shader, speckle_shader
 from .solids import Frame, add_block, add_face, add_roof, add_solid
-from .way import edge_midpoint
+from .way import edge_frame
 
 # Layout -> the hex side a one-tile building faces (ribi_t::layout_to_ribi).
 FACES = ("S", "SE", "N", "NW", "NE", "SW")
@@ -191,7 +191,7 @@ def canopy(model, fr: Frame, s, w, z, colour):
 
 def build(b: Building, face: str) -> Model:
     model = Model()
-    fr = Frame(edge_midpoint(face))
+    fr = edge_frame(face)
     apron(model, fr, b.ground)
     for blk in b.blocks:
         block(model, fr, blk)
