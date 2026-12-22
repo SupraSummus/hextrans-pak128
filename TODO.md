@@ -14,19 +14,6 @@ and have `tools/bake_all.py` delete the images a full bake did not use,
 or the cache grows with every change to the renderer
 (one flat bake is 270 MB on disk).
 
-**Way .dat migration to hex ribi keys.**
-Wires and powerlines are what is left.
-The catenaries, the third rails
-and the runway's extra markings (`airport_ways_items/runway_addon.dat`)
-are way-objects, whose engine writer still reads square keys
-(`way_obj_writer.cc`);
-they migrate when it widens, with the first hex way-object bake.
-The powerlines, their conduits, bridge and tunnel are a cell repoint
-(`infrastructure/powerlines/way-power_lines-128.dat`)
-without the N-S axis.
-Next move: a bake of masts and wires as a `CrossSection`
-in `infrastructure/powerlines`.
-
 **Factory smoke in layouts 4 and 5.**
 Every factory bakes six layouts,
 but the engine's `factory_desc_t` keeps four `SmokeTile`s,
@@ -55,6 +42,13 @@ and about 1.5 times too tall for the hex tunnel mouths and station roofs.
 Next move: bake a first vehicle through the hex camera,
 a rail engine modelled against its pak128 sheet.
 
+**Viaducts divide the light out of their paint.**
+`viaduct.panelled` divides a wall's paint by its shade
+to show it as bright as pak128 does,
+which `render.Material.glow` now says directly.
+Next move: let `strip` take a material,
+and give `panelled`'s painted walls `glow=1`.
+
 **Rail and tunnel image blocks by hand.**
 The rail tiers keep hand-written image blocks in their `.dat`,
 where every other hex way has its block written by the bake
@@ -66,23 +60,6 @@ with `lone=True`, as the roads' `make_tier` does,
 which needs a no-edge cell from `RailCrossSection`.
 The road and rail tunnels keep hand-written blocks too;
 `tunnel_params`' `bake_pakset` would write them the same way.
-
-**Signs and signals on the third axis.**
-A sign or signal has an image for each of the six edges it can face,
-`image[<edge>][<state>]` (engine `roadsign_desc_t::place`).
-`rail_signals/hex_rail_signals` bakes the classic and modern signals
-of `p128_sign_rail_signals_classic_modern.dat`.
-The other `.dat` files under `infrastructure/road_signs/`, `rail_signals/`,
-`schwebebahn_all/` and `airport_ways_items/` point `ne` and `sw`
-at the square art of `n` and `s`,
-and the `n` and `s` art was drawn for a way that runs 60° off the hex N-S one,
-so a signal on the N-S axis stands well away from its track.
-Next move: the early signals and the rail gate
-on the parts of `hex_rail_signals`,
-moved into a kit in `tools/threed/` that `hex_trafficlights` takes too,
-then the monorail signals and the road signs.
-Signals on the left wait on the engine
-(its `TODO.md`, "Signals on the left stand on the track").
 
 **Cliff back-wall notch at indices 9 and 10.**
 `landscape/grounds/back_wall/render.py` bakes the middle-slope indices 9 and 10
