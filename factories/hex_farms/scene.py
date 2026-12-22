@@ -20,9 +20,10 @@ from tools.threed.building_kit import (
     FRONT_S, RHOMBUS_FRAME as FRAME, Palette, add_beam, gabled_block, ground,
     side_frame)
 from tools.threed.factory_kit import (
-    bake_factories, cylinder, ground_shader, lattice_tower, legs, lorry,
-    preview_factories, tractor)
+    bake_factories, cylinder, lattice_tower, legs, lorry, preview_factories,
+    tractor)
 from tools.threed.render import Model
+from tools.threed.shaders import ground_shader
 from tools.threed.solids import Frame, add_block, add_frustum
 
 FACTORIES_DIR = Path(__file__).resolve().parent.parent

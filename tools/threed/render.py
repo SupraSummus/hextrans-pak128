@@ -20,7 +20,7 @@ Model / camera split:
   `,0,32`-style dat shift; hex composites the cell pixels directly —
   so a single camera abstraction can't represent both without a
   pile of "this only applies if projection=…" flags.
-- `render(model, camera, layer_filter=…, out_path=…)` dispatches on
+- `render(model, camera, layer_filter=…)` dispatches on
   camera type and emits one RGBA buffer per call.  Multi-projection
   baking is a model built once + multiple `render` calls with
   different cameras.
@@ -31,8 +31,8 @@ Usage in a scene file:
     m = Model()
     m.add_box((-0.5,-0.2,0), (0.5,0.2,0.05), (130,95,60))
     ...
-    render(m, SquareCamera(screen_center_y=64), out_path="out.png")
-    render(m, HexCamera(),                       out_path="out_hex.png")
+    square = render(m, SquareCamera(screen_center_y=64))
+    hexed = render(m, HexCamera())
 
 Conventions:
 - World axes: +x, +y horizontal; +z up.  Square tile spans [-0.5, 0.5]
@@ -63,11 +63,11 @@ import os
 from dataclasses import astuple, dataclass, field
 
 import numpy as np
-from PIL import Image
 
 from .hex_synth import (
     HEIGHT_STEP_RADII, HEX_ELEV, HexGeom, hash_noise01
 )
+from .render_cache import cached
 from .way import HEX_TILE_RADIUS
 
 # --- Camera / projection -----------------------------------------------------
@@ -300,6 +300,11 @@ class Model:
         self.verts: list[tuple] = []
         self.quads: list[tuple] = []
 
+    def __getstate__(self):
+        # The geometry alone, without the shadow maps kept on it.
+        return {"verts": np.asarray(self.verts, dtype=np.float64),
+                "quads": self.quads}
+
     def add_quad(self, points, color, layer="back", dither_keep=1.0,
                  shader=None, *, material=None, normals=None):
         """Append a quad given 4 world-space points (CCW from outside).
@@ -525,12 +530,12 @@ def _hex_frame(camera: HexCamera, plan_keep=None):
     return (geom.w, geom.h + lift), project, unproject, keep_plan
 
 
+@cached
 def render(model: Model, camera, *, layer_filter=None, plan_keep=None,
-           ground=False, out_path=None) -> np.ndarray:
+           ground=False) -> np.ndarray:
     """Render `model` through `camera`; return an `(h, w, 4)` uint8 RGBA
-    buffer and optionally save it as `out_path`.  Output dimensions are
-    set by the camera (`SquareCamera.img_size` square; hex `geom.w` ×
-    `geom.h`).
+    buffer.  Output dimensions are set by the camera
+    (`SquareCamera.img_size` square; hex `geom.w` × `geom.h`).
 
     `layer_filter`: if not None, only quads whose layer matches are
     drawn — used to emit one PNG per pak128 sheet entry (Back vs.
@@ -548,12 +553,8 @@ def render(model: Model, camera, *, layer_filter=None, plan_keep=None,
              if layer_filter is None or q[5] in (layer_filter, GROUND)]
     # An empty model has nothing to light, nor a shadow to throw.
     if getattr(camera, "lighting", None) is not None and model.quads:
-        rgba = _render_lit(model, quads, camera, plan_keep, ground)
-    else:
-        rgba = _render_flat(model, quads, camera, plan_keep)
-    if out_path is not None:
-        Image.fromarray(rgba, mode="RGBA").save(out_path)
-    return rgba
+        return _render_lit(model, quads, camera, plan_keep, ground)
+    return _render_flat(model, quads, camera, plan_keep)
 
 
 def _render_flat(model: Model, quads, camera, plan_keep) -> np.ndarray:

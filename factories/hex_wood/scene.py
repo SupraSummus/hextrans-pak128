@@ -16,13 +16,13 @@ from pathlib import Path
 
 from tools.threed.building_kit import (
     FRONT_S, RHOMBUS_FRAME as FRAME, STOREY, Palette, facade,
-    footprint_outline, gabled_block, ground, side_frame, speckle_shader,
-    wall_quad)
+    footprint_outline, gabled_block, ground, side_frame, wall_quad)
 from tools.threed.factory_kit import (
-    STEEL, bake_factories, preview_factories, chimney, crate_stack, cylinder, fence, gantry, ground_shader, legs,
-    log, log_pile, lorry, open_shed, plank_stack, sawtooth_roof,
-    windows_band)
+    STEEL, bake_factories, preview_factories, chimney, crate_stack, cylinder,
+    fence, gantry, legs, log, log_pile, lorry, open_shed, plank_stack,
+    sawtooth_roof, windows_band)
 from tools.threed.render import Model
+from tools.threed.shaders import ground_shader, speckle_shader
 from tools.threed.solids import add_block
 
 FACTORIES_DIR = Path(__file__).resolve().parent.parent

@@ -76,7 +76,8 @@ def verify_square(*, scene_mod, sheet_path: Path, here: Path,
     for _row, _col, name, yaw, _label in straights:
         m = Model()
         lay_square_straight(scene_mod.CS, m, axis_yaw_deg=yaw)
-        render(m, SquareCamera(), out_path=str(here / f"out_{name}.png"))
+        Image.fromarray(render(m, SquareCamera())).save(
+            here / f"out_{name}.png")
 
     scene_mod.bake_pakset()
 

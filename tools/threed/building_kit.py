@@ -23,8 +23,9 @@ from .bespoke import bake_atlas
 from .building import (
     NEIGHBOURS, SQRT3, composite, footprint, ground_cell, layout_frame,
     layout_tile, layout_turn, render_tiles, tile_centre)
-from .hex_synth import HEX_CORNER_XY, HexGeom, hash_noise01
+from .hex_synth import HEX_CORNER_XY, HexGeom
 from .render import Model, plan_turn, render, unit
+from .shaders import course_shader, speckle_shader
 from .solids import Frame, add_block, add_face, add_roof, add_solid
 
 RHOMBUS_FRAME = Frame((0.5, -SQRT3 / 2), origin=(0.5, -SQRT3 / 2))
@@ -125,36 +126,6 @@ def ground(model: Model, shader, dims=(2, 2), outline=None):
     pts = [(x, y, 0.002) for x, y in outline]
     add_face(model, pts, (0, 0, 0), outward=(*outline[0], -1.0),
              shader=shader)
-
-
-# --- Shaders ------------------------------------------------------------------
-
-def speckle_shader(base):
-    """Brick or plaster grain: per-pixel noise, a few darker and
-    lighter flecks."""
-    base = np.array(base, float)
-
-    def shader(wx, wy, sx, sy):
-        n = hash_noise01(sx.astype(np.uint32) // 2, sy.astype(np.uint32))
-        k = np.where(n < 0.12, 0.84, np.where(n > 0.93, 1.1,
-                                              0.96 + 0.06 * n))
-        return base * k[:, None], np.ones(len(wx), bool)
-
-    return shader
-
-
-def course_shader(fr: Frame, base, pitch=0.045):
-    """Slate or tile courses parallel to a ridge along the frame's `s`."""
-    base = np.array(base, float)
-
-    def shader(wx, wy, sx, sy):
-        d = np.abs(fr.local(wx, wy)[1]) / pitch
-        n = hash_noise01(sx.astype(np.uint32), sy.astype(np.uint32))
-        k = 0.95 + 0.08 * n
-        k = np.where(d % 1.0 < 0.22, 0.84, k)
-        return base * k[:, None], np.ones(len(wx), bool)
-
-    return shader
 
 
 # --- Walls --------------------------------------------------------------------

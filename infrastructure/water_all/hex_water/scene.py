@@ -36,11 +36,12 @@ from tools.threed.bespoke import bake_atlas
 from tools.threed.building import (
     SQRT3, composite, ground_cell, render_tiles, tile_centre)
 from tools.threed.building_kit import (
-    AMBIENT, STOREY, Palette, add_beam, course_shader, gabled_block,
-    rewrite_images, set_layouts, speckle_shader)
+    AMBIENT, STOREY, Palette, add_beam, gabled_block, rewrite_images,
+    set_layouts)
 from tools.threed.hex_synth import HexGeom, hash_noise01
 from tools.threed.render import (
     HexCamera, Model, engine_z_per_step, render, unit)
+from tools.threed.shaders import course_shader, speckle_shader
 from tools.threed.solids import (
     Frame, add_block, add_frustum, add_prism, add_roof)
 from tools.threed.way_surface import APOTHEM

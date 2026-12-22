@@ -5,6 +5,15 @@ Open debt for the pak 3D-modelling work;
 
 ## Open
 
+**The nightly renders every lit image on each push to `main`.**
+That step took 33 and 41 minutes in two runs of December 2026,
+and most pushes change few models.
+Next move: keep `.render_cache/` between runs with `actions/cache`
+in `.github/workflows/pak128-nightly.yml`,
+and have `tools/bake_all.py` delete the images a full bake did not use,
+or the cache grows with every change to the renderer
+(one flat bake is 270 MB on disk).
+
 **Way .dat migration to hex ribi keys.**
 The engine's `way_writer` reads 64 flat images keyed by hex ribi
 (`Image[se]`, `Image[se_nw]`, …) and 54 slope images

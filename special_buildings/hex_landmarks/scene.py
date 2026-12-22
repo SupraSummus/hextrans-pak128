@@ -27,10 +27,11 @@ from PIL import Image
 from tools.threed.blocks import FACES
 from tools.threed.building import composite, ground_cell, render_tiles
 from tools.threed.building_kit import (
-    AMBIENT, STOREY, Palette, add_beam, bake_rotations, facade,
-    gabled_block, rewrite_images, speckle_shader, wall_quad)
+    AMBIENT, STOREY, Palette, add_beam, bake_rotations, facade, gabled_block,
+    rewrite_images, wall_quad)
 from tools.threed.hex_synth import HexGeom, hash_noise01
 from tools.threed.render import Model
+from tools.threed.shaders import speckle_shader
 from tools.threed.solids import (
     Frame, add_block, add_face, add_frustum, add_roof, add_spheroid)
 from tools.threed.way import edge_midpoint

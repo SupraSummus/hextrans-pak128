@@ -20,9 +20,9 @@ from pathlib import Path
 from infrastructure.road_stops.hex_parking.scene import ERAS, car
 from tools.threed.blocks import (
     WHITE, Block, Building, bake_catalogue, block, hip, preview)
-from tools.threed.building_kit import (
-    STOREY, Palette, add_beam, gabled_block, speckle_shader)
+from tools.threed.building_kit import STOREY, Palette, add_beam, gabled_block
 from tools.threed.factory_kit import crate_stack, cylinder, lorry
+from tools.threed.shaders import speckle_shader
 from tools.threed.solids import Frame, add_block, add_frustum, add_spheroid
 
 STATIONS_DIR = Path(__file__).resolve().parent.parent

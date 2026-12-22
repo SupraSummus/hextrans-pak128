@@ -21,11 +21,11 @@ import numpy as np
 
 from tools.threed.building_kit import (
     FRONT_S, RHOMBUS_FRAME as FRAME, STOREY, bake_tiles, footprint_outline,
-    ground, outside_distance, preview, rewrite_images, speckle_shader,
-    wall_quad)
+    ground, outside_distance, preview, rewrite_images, wall_quad)
 from tools.threed.factory_kit import palm
 from tools.threed.hex_synth import hash_noise01
 from tools.threed.render import Model
+from tools.threed.shaders import speckle_shader
 from tools.threed.solids import add_block, add_frustum, add_solid
 
 TOWNHALLS_DIR = Path(__file__).resolve().parent.parent

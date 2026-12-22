@@ -23,10 +23,11 @@ from PIL import Image
 from .building import composite, ground_cell, render_tiles
 from .building_kit import (
     AMBIENT, STOREY, Palette, bake_rotations, facade, gabled_block,
-    rewrite_images, speckle_shader, wall_quad)
-from .factory_kit import ground_shader, sawtooth_roof
+    rewrite_images, wall_quad)
+from .factory_kit import sawtooth_roof
 from .hex_synth import HexGeom
 from .render import Model
+from .shaders import ground_shader, speckle_shader
 from .solids import Frame, add_block, add_face, add_roof, add_solid
 from .way import edge_midpoint
 

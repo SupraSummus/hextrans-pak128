@@ -20,6 +20,8 @@ jobs:
       # One BLAS kernel whatever CPU the runner has, so a baker that
       # depends on it fails on every run, not on some runners.
       OPENBLAS_CORETYPE: Prescott
+      # Draw every image: this job is what would catch a wrong cache key.
+      PAK_RENDER_CACHE: 0
     steps:
       - uses: actions/checkout@v6
       - uses: actions/setup-python@v5
