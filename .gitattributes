@@ -2,3 +2,5 @@
 * text=auto
 
 *.tab text eol=lf
+# Every review only adds a line (tools/reviews.py).
+devdocs/reviews.tsv merge=union

@@ -106,6 +106,10 @@ where the tree breaks one, that is debt.
   its bake in `scene.py`, or `build_pakset.py` for the ground tiles.
   `python3 -m tools.bake_all` runs them all.
 - Rendering, projection, kits of parts and diffing are in `tools/threed/`.
+- `devdocs/reviews.tsv` records which objects were reviewed and when.
+  `python3 -m tools.reviews` suggests what to look at next
+  and adds a review with `--add`;
+  what is wrong with the object goes in `TODO.md`.
 - The Makefile's `DIRS128` lists every directory with a `.dat` to pack.
 - A bake that replaces a pak128 deliverable keeps its `.dat`.
 - Legacy art stays while something is compared against it or drawn from it,
