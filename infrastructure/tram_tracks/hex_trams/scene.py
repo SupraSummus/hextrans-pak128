@@ -6,7 +6,7 @@ Only tram_track_090_a lays ties;
 tram_track_050_a is bare rails, for laying in a road.
 Bed colours are band medians of each tier's pak128 straights
 over the top-face shade, as `measure_tier.py` reads rail tiers.
-`Image[-]`, the cursor and the icon stay on the legacy sheet.
+The cursor and the icon stay on the legacy sheet.
 
     python3 -m infrastructure.tram_tracks.hex_trams.scene
 """
@@ -34,7 +34,8 @@ def _bed(core, edge) -> tuple[BallastBand, ...]:
 def _tier(name, bed=(), *, n_ties=0, **kw) -> RailParams:
     """Ties, where a tier lays them, span the core."""
     return RailParams(name=name, ballast_bands=bed, tie_color=TIE,
-                      rail_color=RAIL, tie_half_w=CORE, n_ties=n_ties, **kw)
+                      rail_color=RAIL, tie_half_w=CORE, n_ties=n_ties,
+                      buffer_stops=False, **kw)
 
 
 TIERS = (
@@ -57,11 +58,11 @@ TIERS = (
 
 def bake_pakset() -> None:
     for p in TIERS:
+        kw = dict(has_double_slopes=p.has_double_slopes, lone=True)
         bake_way_atlases(RailCrossSection(p), out_dir=TRAM_DIR, name=p.name,
-                         has_double_slopes=p.has_double_slopes)
-        lines = [f"Image[-][0]={p.name}.1.0"] + dat_image_lines(
-            p.name, has_double_slopes=p.has_double_slopes)
-        rewrite_images(TRAM_DIR / f"{p.name}.dat", {p.name: lines})
+                         **kw)
+        rewrite_images(TRAM_DIR / f"{p.name}.dat",
+                       {p.name: dat_image_lines(p.name, **kw)})
 
 
 if __name__ == "__main__":

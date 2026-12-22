@@ -13,7 +13,7 @@ intro_month = 9
 # skin
 cursor=tram_track_070_a.0.6,0,-16
 icon=> tram_track_070_a.0.7
-Image[-][0]=tram_track_070_a.1.0
+Image[-][0]=tram_track_070_a_hex_lone.0.0
 Image[se][0]=tram_track_070_a_hex.0.0
 Image[s][0]=tram_track_070_a_hex.0.1
 Image[sw][0]=tram_track_070_a_hex.0.2
