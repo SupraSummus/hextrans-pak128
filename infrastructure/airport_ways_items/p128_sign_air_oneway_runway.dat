@@ -3,7 +3,7 @@
 
 obj=roadsign
 name=airport_oneway
-copyright=Shunter
+copyright=Shunter & hextrans
 
 waytype=air
 min_speed=0
@@ -13,8 +13,12 @@ maintenance=500
 # cannot shift left
 offset_left=0
 
-Image[n,se,s,nw][0]=p128_sign_air_oneway_runway.0.<$0>
-Image[ne,sw][0]=p128_sign_air_oneway_runway.0.<2*$0>
+image[se][0]=p128_sign_air_oneway_runway_hex.0.0
+image[s][0]=p128_sign_air_oneway_runway_hex.0.1
+image[sw][0]=p128_sign_air_oneway_runway_hex.0.2
+image[nw][0]=p128_sign_air_oneway_runway_hex.0.3
+image[n][0]=p128_sign_air_oneway_runway_hex.0.4
+image[ne][0]=p128_sign_air_oneway_runway_hex.0.5
 
 Icon=> p128_sign_air_oneway_runway.0.4
 Cursor=p128_sign_air_oneway_runway.0.5
