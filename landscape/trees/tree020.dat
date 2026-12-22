@@ -2,13 +2,13 @@
 
 obj=tree
 name=tree020
-copyright=Hajo
+copyright=Hajo & hextrans
 climates=tropic,mediterran,temperate
 DistributionWeight=25
 seasons=1
 
-image[0][0]=tree020.1.0,4,-5
-image[1][0]=tree020.1.1,3,-6
-image[2][0]=tree020.1.2,4,-5
-image[3][0]=tree020.1.3,4,-6
-image[4][0]=tree020.1.4,2,-5
+Image[0][0]=tree020_hex.0.0
+Image[1][0]=tree020_hex.0.1
+Image[2][0]=tree020_hex.0.2
+Image[3][0]=tree020_hex.0.3
+Image[4][0]=tree020_hex.0.4
