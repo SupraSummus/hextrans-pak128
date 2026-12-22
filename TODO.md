@@ -42,13 +42,6 @@ and about 1.5 times too tall for the hex tunnel mouths and station roofs.
 Next move: bake a first vehicle through the hex camera,
 a rail engine modelled against its pak128 sheet.
 
-**Viaducts divide the light out of their paint.**
-`viaduct.panelled` divides a wall's paint by its shade
-to show it as bright as pak128 does,
-which `render.Material.glow` now says directly.
-Next move: let `strip` take a material,
-and give `panelled`'s painted walls `glow=1`.
-
 **Rail and tunnel image blocks by hand.**
 The rail tiers keep hand-written image blocks in their `.dat`,
 where every other hex way has its block written by the bake
