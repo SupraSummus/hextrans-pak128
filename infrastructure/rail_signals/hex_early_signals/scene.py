@@ -1,0 +1,229 @@
+"""The hand signals of the first railways and the rail gate, for the hex
+grid.
+
+A signalman's hut stands on the right of the trains that leave the tile,
+as the posts of `hex_rail_signals` do, a board on it in the colour of
+the signal.  He comes out to wave a flag, white for clear and yellow for
+caution; what stops a train is a striped post, the barrier of the long
+block signal, or on a choose signal the lever frame by the mast.
+
+The gate closes one axis: two pillars across it and a pair of leaves,
+swung open along the track.
+
+The icons and the cursors stay on the legacy sheets.
+
+    python3 -m infrastructure.rail_signals.hex_early_signals.scene
+"""
+from __future__ import annotations
+
+from dataclasses import dataclass
+from pathlib import Path
+
+from tools.threed.building_kit import bake_keyed
+from tools.threed.render import LIT, Model
+from tools.threed.shaders import speckle_shader
+from tools.threed.signs import (
+    AXES, BOARD_RGB, FORK, board, plate, rect, sign_cells, stand)
+from tools.threed.solids import Frame, add_block, add_roof
+from tools.threed.way import edge_frame
+
+SIGNALS_DIR = Path(__file__).resolve().parent.parent
+
+RED, YELLOW = (255, 30, 24), (255, 244, 40)
+WHITE = (255, 255, 255)
+STRIPE_RGB = (222, 70, 20)
+BARRIER_RGB = (212, 16, 16)
+WALL_RGB = (196, 172, 156)
+ROOF_RGB = (214, 104, 92)
+WINDOW_RGB = (96, 116, 134)
+DOOR_RGB = (74, 48, 38)
+STONE_RGB = (214, 214, 214)
+TIMBER_RGB = (142, 122, 110)
+TIMBER_DARK_RGB = (84, 62, 50)
+IRON_RGB = (30, 28, 28)
+COAT_RGB = (240, 140, 20)
+TROUSERS_RGB = (72, 68, 66)
+SKIN_RGB = (236, 160, 160)
+
+GATE_RGB = (128, 196, 250)
+GATE_DARK_RGB = (78, 140, 194)
+PILLAR_RGB = (206, 196, 192)
+
+# In the frame of `signs.stand`: the hut outside, then towards the track
+# the signalman and what stops the train.
+HUT = (-0.06, 0.09, -0.035, 0.095)       # s0, s1, p0, p1
+HUT_EAVE, HUT_RIDGE = 0.15, 0.19
+MAN = (0.12, -0.07)
+STOP = (0.05, -0.12)
+
+
+def hut(m: Model, fr: Frame, colour) -> None:
+    s0, s1, p0, p1 = HUT
+    add_block(m, fr, s0, s1, p0, p1, 0.0, HUT_EAVE, WALL_RGB,
+              side_shader=speckle_shader(WALL_RGB))
+    pm = (p0 + p1) / 2
+    # The gables, on the two ends the ridge runs between.
+    for s, facing in ((s0, -1), (s1, 1)):
+        plate(m, fr, s, [(p0, HUT_EAVE), (p1, HUT_EAVE), (pm, HUT_RIDGE)],
+              WALL_RGB, facing=facing)
+    for eave in (p0 - 0.012, p1 + 0.012):
+        add_roof(m, fr, s0 - 0.012, s1 + 0.012, eave, pm, HUT_EAVE - 0.006,
+                 HUT_RIDGE, 0.01, ROOF_RGB, shader=speckle_shader(ROOF_RGB))
+    # The board faces the train, the window the track, the door the end.
+    plate(m, fr, s1 + 0.002, rect(pm - 0.034, pm + 0.034, 0.06, 0.135),
+          BOARD_RGB)
+    plate(m, fr, s1 + 0.004, rect(pm - 0.02, pm + 0.02, 0.074, 0.121),
+          colour, material=LIT)
+    plate(m, fr, s0 - 0.002, rect(pm - 0.025, pm + 0.025, 0.0, 0.11),
+          DOOR_RGB, facing=-1)
+    add_block(m, fr, s0 + 0.05, s1 - 0.03, p0 - 0.003, p0, 0.08, 0.125,
+              WINDOW_RGB)
+
+
+def man(m: Model, fr: Frame, s: float, p: float, z: float, flag=None):
+    """A signalman on a floor at `z`, waving a `flag` over the track."""
+    add_block(m, fr, s - 0.014, s + 0.014, p - 0.018, p + 0.018, z, z + 0.045,
+              TROUSERS_RGB)
+    add_block(m, fr, s - 0.016, s + 0.016, p - 0.024, p + 0.024, z + 0.045,
+              z + 0.09, COAT_RGB)
+    add_block(m, fr, s - 0.012, s + 0.012, p - 0.014, p + 0.014, z + 0.09,
+              z + 0.115, SKIN_RGB)
+    if flag:
+        add_block(m, fr, s, s + 0.008, p - 0.075, p - 0.024, z + 0.085,
+                  z + 0.093, TROUSERS_RGB)
+        add_block(m, fr, s - 0.008, s + 0.016, p - 0.115, p - 0.06, z + 0.08,
+                  z + 0.125, flag)
+
+
+def stop_post(m: Model, fr: Frame, clear: bool) -> None:
+    """Striped post beside the track."""
+    s, p = STOP
+    add_block(m, fr, s - 0.022, s + 0.022, p - 0.022, p + 0.022, 0.0, 0.012,
+              (120, 120, 120))
+    for k in range(6):
+        add_block(m, fr, s - 0.012, s + 0.012, p - 0.012, p + 0.012,
+                  0.012 + k * 0.022, 0.012 + (k + 1) * 0.022,
+                  STRIPE_RGB if k % 2 else WHITE)
+
+
+def plinth(m: Model, fr: Frame) -> None:
+    s, p = STOP
+    add_block(m, fr, s - 0.04, s + 0.04, p - 0.045, p + 0.045, 0.0, 0.035,
+              STONE_RGB)
+
+
+def barrier(m: Model, fr: Frame, clear: bool) -> None:
+    """Barrier on a plinth, down over the track or raised."""
+    plinth(m, fr)
+    s, p = STOP
+    for ds in (-0.018, 0.018):
+        add_block(m, fr, s + ds - 0.006, s + ds + 0.006, p - 0.01, p + 0.01,
+                  0.035, 0.09, TIMBER_DARK_RGB)
+    for k in range(10):
+        t0, t1 = 0.03 * k - 0.02, 0.03 * (k + 1) - 0.02
+        rgb = WHITE if k % 2 else BARRIER_RGB
+        if clear:
+            add_block(m, fr, s - 0.01, s + 0.01, p - 0.01, p + 0.01,
+                      0.075 + t0, 0.075 + t1, rgb)
+        else:
+            add_block(m, fr, s - 0.01, s + 0.01, p - t1, p - t0,
+                      0.075, 0.095, rgb)
+
+
+def lever_frame(m: Model, fr: Frame, clear: bool) -> None:
+    """The lever that sets the points, worked for a clear signal, and
+    the mast with the board of a choose area."""
+    plinth(m, fr)
+    s, p = STOP
+    add_block(m, fr, s - 0.006, s + 0.006, p - 0.03, p - 0.018, 0.035, 0.09,
+              IRON_RGB)
+    if clear:
+        man(m, fr, s, p + 0.015, 0.035)
+    ms, mp = -0.02, -0.06
+    add_block(m, fr, ms - 0.016, ms + 0.016, mp - 0.016, mp + 0.016, 0.0,
+              0.24, TIMBER_RGB)
+    add_block(m, fr, ms - 0.026, ms + 0.026, mp - 0.026, mp + 0.026, 0.24,
+              0.252, TIMBER_DARK_RGB)
+    add_block(m, fr, ms - 0.01, ms + 0.01, mp - 0.01, mp + 0.01, 0.252, 0.35,
+              TIMBER_RGB)
+    board(m, fr, ms + 0.02, mp, 0.2, FORK)
+
+
+@dataclass(frozen=True)
+class Kind:
+    """The colour of the hut's board, what stops the train, and the
+    state and the flag of each of the signal's states."""
+    board: tuple
+    stop: object | None
+    states: tuple
+
+
+STAY, GO, SLOW = (False, None), (True, WHITE), (True, YELLOW)
+
+SIGNALS = {
+    "Early_Signals_right": Kind(RED, stop_post, (STAY, GO)),
+    "Early_preSignals_right": Kind(YELLOW, None, (STAY, GO, STAY)),
+    "Early_prioritySignals": Kind(YELLOW, stop_post, (STAY, GO, SLOW)),
+    "Early_LongSignals_right": Kind(RED, barrier, (STAY, GO)),
+    "Early_ChooseSignals_right": Kind(RED, lever_frame, (STAY, GO)),
+}
+
+
+def build(kind: Kind, state: int, fr: Frame) -> Model:
+    clear, flag = kind.states[state]
+    m = Model()
+    hut(m, fr, kind.board)
+    if kind.stop:
+        kind.stop(m, fr, clear)
+    if flag:
+        man(m, fr, *MAN, 0.0, flag)
+    return m
+
+
+# --- The gate -----------------------------------------------------------------
+
+GATE_HALF_W = 0.42
+PILLAR = (0.1, 0.05)          # half its size along the track and across
+LEAF_PLANKS = 8
+
+
+def gate(open_: int, edge: str) -> Model:
+    """The gate over the way through `edge`."""
+    m = Model()
+    fr = edge_frame(edge)
+    ps, pp = PILLAR
+    inner = GATE_HALF_W - pp
+    plank = inner / LEAF_PLANKS
+    for side in (-1, 1):
+        p0, p1 = sorted((side * inner, side * (GATE_HALF_W + pp)))
+        add_block(m, fr, -ps, ps, p0, p1, 0.0, 0.26, PILLAR_RGB,
+                  side_shader=speckle_shader(PILLAR_RGB))
+        for k in range(LEAF_PLANKS):
+            # The top edge sags towards the middle, as pak128's does.
+            z = 0.24 - 0.07 * ((k + 0.5) / LEAF_PLANKS) ** 0.7
+            rgb = GATE_DARK_RGB if k % 2 else GATE_RGB
+            a, b = plank * k, plank * (k + 1)
+            if open_:
+                p0, p1 = sorted((side * inner, side * (inner - 0.02)))
+                add_block(m, fr, ps + a, ps + b, p0, p1, 0.02, z, rgb)
+            else:
+                p0, p1 = sorted((side * (inner - a), side * (inner - b)))
+                add_block(m, fr, -0.012, 0.012, p0, p1, 0.02, z, rgb)
+    return m
+
+
+def signal_cells():
+    for name, kind in SIGNALS.items():
+        yield from sign_cells(name, len(kind.states), lambda state, edge:
+                              build(kind, state, stand(edge, inward=False)))
+
+
+def bake_pakset() -> None:
+    bake_keyed(SIGNALS_DIR / "p128_sign_rail_signals_early.dat",
+               signal_cells())
+    bake_keyed(SIGNALS_DIR / "p128_sign_railgate.dat",
+               sign_cells("Railgate", 2, gate, AXES), cols=len(AXES))
+
+
+if __name__ == "__main__":
+    bake_pakset()

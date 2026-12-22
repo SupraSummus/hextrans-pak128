@@ -6,15 +6,19 @@
 
 obj=roadsign
 name=Railgate
-copyright=Fabio Gonella
+copyright=Fabio Gonella & hextrans
 
 waytype=track
 is_private=1
 cost=8000
 maintenance=8000
 
-Image[s_n,se_nw][0-1]=p128_sign_railgate.1.<2*$1 + $0>
-Image[sw_ne][0-1]=p128_sign_railgate.1.<2*$0>
+image[se_nw][0]=p128_sign_railgate_hex.0.0
+image[s_n][0]=p128_sign_railgate_hex.0.1
+image[sw_ne][0]=p128_sign_railgate_hex.0.2
+image[se_nw][1]=p128_sign_railgate_hex.1.0
+image[s_n][1]=p128_sign_railgate_hex.1.1
+image[sw_ne][1]=p128_sign_railgate_hex.1.2
 Icon=> p128_sign_railgate.1.4
 Cursor=p128_sign_railgate.1.5
 
