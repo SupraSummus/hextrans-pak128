@@ -17,6 +17,7 @@
 #
 Obj=ground
 Name=Borders
+copyright=hextrans
 
 # atlas: 12 cols x 12 rows, cells named borders.<row>.<col>
 

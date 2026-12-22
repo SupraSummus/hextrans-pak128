@@ -11,7 +11,7 @@ Name=bus_terminus
 type=stop
 waytype=road
 
-copyright=Timothy Baldock
+copyright=Timothy Baldock & hextrans
 
 enables_pax=1
 enables_post=1

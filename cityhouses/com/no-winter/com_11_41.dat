@@ -1,7 +1,7 @@
 obj=building
 name=COM_11_41
 dims=1,1,8
-copyright=MHz
+copyright=MHz & hextrans
 type=com
 level=41
 intro_year=2023

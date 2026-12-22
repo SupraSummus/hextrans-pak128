@@ -19,7 +19,7 @@
 --------------------------------------------------------------------------------
 Obj=way
 Name=river_0a
-copyright=Fabio Gonella
+copyright=Fabio Gonella & hextrans
 cost=0
 maintenance=0
 topspeed=0
@@ -233,7 +233,7 @@ ImageUp[nw_wide_high_half][1]=river_0a_winter_hex_slope_half.1.5
 --------------------------------------------------------------------------------
 Obj=way
 Name=river_0b
-copyright=Fabio Gonella
+copyright=Fabio Gonella & hextrans
 cost=0
 maintenance=0
 topspeed=0
@@ -447,7 +447,7 @@ ImageUp[nw_wide_high_half][1]=river_0b_winter_hex_slope_half.1.5
 --------------------------------------------------------------------------------
 Obj=way
 Name=river_10
-copyright=Fabio Gonella
+copyright=Fabio Gonella & hextrans
 cost=0
 maintenance=0
 topspeed=10
@@ -661,7 +661,7 @@ ImageUp[nw_wide_high_half][1]=river_10_winter_hex_slope_half.1.5
 --------------------------------------------------------------------------------
 Obj=way
 Name=river_20
-copyright=Fabio Gonella
+copyright=Fabio Gonella & hextrans
 cost=0
 maintenance=0
 topspeed=20
@@ -875,7 +875,7 @@ ImageUp[nw_wide_high_half][1]=river_20_winter_hex_slope_half.1.5
 --------------------------------------------------------------------------------
 Obj=way
 Name=river_30
-copyright=Fabio Gonella
+copyright=Fabio Gonella & hextrans
 cost=0
 maintenance=0
 topspeed=30

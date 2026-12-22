@@ -1,6 +1,6 @@
 #TUNNEL
 # Baked from `highway_110_tunnel/scene.py`: the 6x3 atlas
-# highway_110_tunnel.png,
+# highway_110_tunnel_hex.png,
 # 6 columns in `hex_keys::edge_names` order {n, s, ne, se, sw, nw},
 # row 0 = FrontImage, row 1 = BackImage, row 2 = icon and cursor;
 # key layout as in `rail_060_tunnel.dat`.  Single season.
@@ -10,7 +10,7 @@ obj=tunnel
 name=Highway_110_Tunnel
 way=Highway_110
 waytype=road
-copyright=Fabio Gonella + hextrans
+copyright=Fabio Gonella & hextrans
 cost=210000
 maintenance=2900
 topspeed=110
@@ -18,18 +18,18 @@ intro_year=1930
 intro_month=1
 retire_year=1980
 retire_month=1
-icon=> highway_110_tunnel.2.0
-cursor=highway_110_tunnel.2.1,0,-16
+icon=> highway_110_tunnel_hex.2.0
+cursor=highway_110_tunnel_hex.2.1,0,-16
 #SUMMER
-FrontImage[n][0]=highway_110_tunnel.0.0
-FrontImage[s][0]=highway_110_tunnel.0.1
-FrontImage[ne][0]=highway_110_tunnel.0.2
-FrontImage[se][0]=highway_110_tunnel.0.3
-FrontImage[sw][0]=highway_110_tunnel.0.4
-FrontImage[nw][0]=highway_110_tunnel.0.5
-BackImage[n][0]=highway_110_tunnel.1.0
-BackImage[s][0]=highway_110_tunnel.1.1
-BackImage[ne][0]=highway_110_tunnel.1.2
-BackImage[se][0]=highway_110_tunnel.1.3
-BackImage[sw][0]=highway_110_tunnel.1.4
-BackImage[nw][0]=highway_110_tunnel.1.5
+FrontImage[n][0]=highway_110_tunnel_hex.0.0
+FrontImage[s][0]=highway_110_tunnel_hex.0.1
+FrontImage[ne][0]=highway_110_tunnel_hex.0.2
+FrontImage[se][0]=highway_110_tunnel_hex.0.3
+FrontImage[sw][0]=highway_110_tunnel_hex.0.4
+FrontImage[nw][0]=highway_110_tunnel_hex.0.5
+BackImage[n][0]=highway_110_tunnel_hex.1.0
+BackImage[s][0]=highway_110_tunnel_hex.1.1
+BackImage[ne][0]=highway_110_tunnel_hex.1.2
+BackImage[se][0]=highway_110_tunnel_hex.1.3
+BackImage[sw][0]=highway_110_tunnel_hex.1.4
+BackImage[nw][0]=highway_110_tunnel_hex.1.5

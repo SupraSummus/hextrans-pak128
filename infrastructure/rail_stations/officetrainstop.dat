@@ -1,7 +1,7 @@
 
 Obj=building
 Name=OfficeTrainStop
-copyright=Raven
+copyright=Raven & hextrans
 
 type=stop
 waytype=track

@@ -1,7 +1,7 @@
 
 Obj=building
 Name=BigTerminal1950_AirportBlg_S
-copyright=MHz
+copyright=MHz & hextrans
 
 type=extension
 waytype=air

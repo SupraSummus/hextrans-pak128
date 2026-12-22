@@ -5,7 +5,7 @@
 
 Obj=building
 Name=TramDepot
-copyright=MHz
+copyright=MHz & hextrans
 type=depot
 waytype=tram_track
 # must be 1*1

@@ -15,7 +15,7 @@ intro_month=5
 retire_year=1960
 # give player some time to build it!
 
-copyright=Raven
+copyright=Raven & hextrans
 
 BackImage[0][0][0][0][0][0]=almuthof_stationblg_hex.0.0
 BackImage[1][0][0][0][0][0]=almuthof_stationblg_hex.0.1

@@ -22,6 +22,7 @@
 #
 Obj=ground
 Name=Sidewalk
+copyright=hextrans
 
 # atlas: 12 cols x 6 rows, cells named sidewalk.<row>.<col>
 

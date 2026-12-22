@@ -28,7 +28,7 @@
 # normal signal right side
 obj=roadsign
 name=Classic_Signals_right
-copyright=Fabio Gonella
+copyright=Fabio Gonella & hextrans
 
 waytype=track
 is_signal=1
@@ -58,7 +58,7 @@ Cursor=p128_sign_rail_signals_classic_modern.1.12
 # presignal right side
 obj=roadsign
 Name=Classic_preSignals_right
-copyright=Fabio Gonella
+copyright=Fabio Gonella & hextrans
 
 waytype=track
 is_presignal=1
@@ -94,7 +94,7 @@ Cursor=p128_sign_rail_signals_classic_modern.3.12
 # priority signal right side
 obj=roadsign
 Name=Classic_prioritySignals_right
-copyright=Fabio Gonella and Gauthier
+copyright=Fabio Gonella and Gauthier & hextrans
 
 waytype=track
 is_prioritysignal=1
@@ -130,7 +130,7 @@ Cursor=p128_sign_rail_signals_classic_modern.5.12
 # long block signal right side
 obj=roadsign
 Name=Classic_LongSignals_right
-copyright=Fabio Gonella
+copyright=Fabio Gonella & hextrans
 
 waytype=track
 is_longblocksignal=1
@@ -160,7 +160,7 @@ Cursor=p128_sign_rail_signals_classic_modern.7.12
 # choose signal right side
 obj=roadsign
 Name=Classic_ChooseSignals_right
-copyright=Fabio Gonella
+copyright=Fabio Gonella & hextrans
 
 waytype=track
 is_signal=1
@@ -198,7 +198,7 @@ Cursor=p128_sign_rail_signals_classic_modern.9.12
 
 obj=roadsign
 name=Signals
-copyright=Fabio Gonella
+copyright=Fabio Gonella & hextrans
 
 waytype=track
 is_signal=1
@@ -241,7 +241,7 @@ Cursor=p128_sign_rail_signals_classic_modern.1.13
 
 obj=roadsign
 Name=preSignals
-copyright=Fabio Gonella
+copyright=Fabio Gonella & hextrans
 
 waytype=track
 is_presignal=1
@@ -296,7 +296,7 @@ Cursor=p128_sign_rail_signals_classic_modern.3.13
 
 obj=roadsign
 Name=prioritySignals
-copyright=Fabio Gonella and Gauthier
+copyright=Fabio Gonella and Gauthier & hextrans
 
 waytype=track
 is_prioritysignal=1
@@ -350,7 +350,7 @@ Cursor=p128_sign_rail_signals_classic_modern.5.13
 # long block signal right side
 obj=roadsign
 Name=LongSignals
-copyright=Fabio Gonella
+copyright=Fabio Gonella & hextrans
 
 waytype=track
 is_longblocksignal=1
@@ -394,7 +394,7 @@ Cursor=p128_sign_rail_signals_classic_modern.7.13
 
 obj=roadsign
 Name=ChooseSignals
-copyright=Fabio Gonella
+copyright=Fabio Gonella & hextrans
 
 waytype=track
 is_signal=1
@@ -438,7 +438,7 @@ Cursor=p128_sign_rail_signals_classic_modern.9.13
 
 obj=roadsign
 Name=EndOfChooseSignals
-copyright=Fabio Gonella
+copyright=Fabio Gonella & hextrans
 
 waytype=track
 end_of_choose=1
@@ -462,7 +462,7 @@ Cursor=p128_sign_rail_signals_classic_modern.11.13
 # one way sign, right side (NO SIGNAL)
 obj=roadsign
 name=OneWaySignals
-copyright=Fabio Gonella
+copyright=Fabio Gonella & hextrans
 
 waytype=track
 single_way=1
@@ -494,7 +494,7 @@ Cursor=p128_sign_rail_signals_classic_modern.13.13
 
 obj=roadsign
 name=Modern_Signals_right
-copyright=Fabio Gonella
+copyright=Fabio Gonella & hextrans
 
 waytype=track
 is_signal=1
@@ -523,7 +523,7 @@ Cursor=p128_sign_rail_signals_classic_modern.1.14
 # presignal right side
 
 obj=roadsign
-copyright=Fabio Gonella
+copyright=Fabio Gonella & hextrans
 Name=Modern_preSignals_right
 
 waytype=track
@@ -559,7 +559,7 @@ Cursor=p128_sign_rail_signals_classic_modern.3.14
 # priority signal right side
 obj=roadsign
 Name=Modern_prioritySignals_right
-copyright=Fabio Gonella and Gauthier
+copyright=Fabio Gonella and Gauthier & hextrans
 
 waytype=track
 is_prioritysignal=1
@@ -595,7 +595,7 @@ Cursor=p128_sign_rail_signals_classic_modern.5.14
 
 obj=roadsign
 Name=Modern_LongSignals_right
-copyright=Fabio Gonella
+copyright=Fabio Gonella & hextrans
 
 waytype=track
 cost=2000
@@ -625,7 +625,7 @@ Cursor=p128_sign_rail_signals_classic_modern.7.14
 
 obj=roadsign
 Name=Modern_ChooseSignals_right
-copyright=Fabio Gonella
+copyright=Fabio Gonella & hextrans
 
 waytype=track
 is_signal=1
@@ -655,7 +655,7 @@ Cursor=p128_sign_rail_signals_classic_modern.9.14
 # end choose sign right side (NO SIGNAL)
 obj=roadsign
 Name=Modern_EndOfChooseSignals_right
-copyright=Fabio Gonella
+copyright=Fabio Gonella & hextrans
 
 waytype=track
 end_of_choose=1
@@ -679,7 +679,7 @@ Cursor=p128_sign_rail_signals_classic_modern.11.14
 # one way sign, right side (NO SIGNAL)
 obj=roadsign
 name=Modern_OneWaySignals_right
-copyright=Fabio Gonella
+copyright=Fabio Gonella & hextrans
 
 waytype=track
 single_way=1

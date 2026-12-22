@@ -3,7 +3,7 @@ Name=canal_ware_stop
 type=stop
 waytype=water
 
-copyright=Patrick
+copyright=Patrick & hextrans
 
 enables_pax=0
 enables_post=0

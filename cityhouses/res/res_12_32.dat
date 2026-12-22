@@ -3,7 +3,7 @@
 obj=building
 name=RES_12_32
 dims=1,1,8
-copyright=Raven
+copyright=Raven & hextrans
 type=res
 level=32
 intro_year=1960

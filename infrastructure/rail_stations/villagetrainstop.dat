@@ -1,6 +1,6 @@
 Obj=building
 Name=VillageTrainStop
-copyright=Raven & mEGa
+copyright=Raven & mEGa & hextrans
 type=stop
 waytype=track
 enables_pax=1

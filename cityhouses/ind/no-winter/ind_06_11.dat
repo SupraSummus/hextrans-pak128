@@ -1,7 +1,7 @@
 obj=building
 name=IND_06_11
 dims=1,1,8
-copyright=MHz
+copyright=MHz & hextrans
 type=ind
 climates=mediterran,temperate,tundra,rocky
 level=11

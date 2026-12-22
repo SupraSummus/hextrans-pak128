@@ -89,6 +89,7 @@ def main():
         "#",
         "Obj=ground",
         f"Name={obj_name}",
+        "copyright=hextrans",
         "",
         f"# atlas: {cols} cols x {rows} rows, cells named {asset_name}.<row>.<col>",
         "",

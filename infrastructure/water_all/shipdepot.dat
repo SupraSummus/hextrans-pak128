@@ -1,6 +1,6 @@
 
 Obj=building
-copyright=MHz
+copyright=MHz & hextrans
 Name=ShipDepot
 type=depot
 waytype=water

@@ -21,6 +21,7 @@
 #
 Obj=ground
 Name=Marker
+copyright=hextrans
 
 # atlas: 12 cols x 24 rows, cells named marker.<row>.<col>
 

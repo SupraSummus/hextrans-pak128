@@ -5,7 +5,7 @@
 obj=building
 name=IND_02_01
 dims=1,1,8
-copyright=Raven
+copyright=Raven & hextrans
 type=ind
 climates=tropic,desert,mediterran,temperate,tundra,rocky,arctic
 level=1

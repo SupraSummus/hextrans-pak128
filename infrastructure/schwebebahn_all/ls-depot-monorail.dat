@@ -16,7 +16,7 @@ Obj=building
 Name=MonorailDepot
 type=depot
 waytype=monorail_track
-copyright=vilvoh
+copyright=vilvoh & hextrans
 # must be 1*1
 Dims=1,1,6
 NoInfo=1

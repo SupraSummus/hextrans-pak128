@@ -7,7 +7,7 @@
 obj=way
 name=Highway_200
 waytype=road
-copyright=Fabio Gonella
+copyright=Fabio Gonella & hextrans
 draw_as_ding=1
 cost=80000
 maintenance=2200

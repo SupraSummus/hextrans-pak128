@@ -807,7 +807,8 @@ def corner_atom_entries(geom):
 
 def bake_pakset(*, script_path: Path, asset_name: str, obj_name: str,
                 header_doc: str, render_cell, iter_entries,
-                default_cols: int = 12, argv=None):
+                default_cols: int = 12, copyright: str = "hextrans",
+                argv=None):
     """Run argparse, bake atlas + .dat for one ground family.
 
     Each per-asset `build_pakset.py` shrinks to a single call to this
@@ -847,6 +848,7 @@ def bake_pakset(*, script_path: Path, asset_name: str, obj_name: str,
             `(idx // cols, idx % cols)`.  Slope-keyed callers pass
             `slope_keyed_entries(halves)`; new families write their
             own.
+        copyright: the authors, the original's first in a remake.
     """
     p = argparse.ArgumentParser()
     p.add_argument("--w", type=int, default=DEFAULT_W,
@@ -880,6 +882,7 @@ def bake_pakset(*, script_path: Path, asset_name: str, obj_name: str,
         "#",
         "Obj=ground",
         f"Name={obj_name}",
+        f"copyright={copyright}",
         "",
         f"# atlas: {args.cols} cols x {rows} rows, "
         f"cells named {asset_name}.<row>.<col>",

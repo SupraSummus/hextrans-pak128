@@ -13,6 +13,7 @@
 #
 Obj=ground
 Name=Water
+copyright=hextrans
 
 # atlas: 16 cols x 12 rows, cells named water_ani.<row>.<col>
 

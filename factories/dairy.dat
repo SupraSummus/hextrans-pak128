@@ -1,6 +1,6 @@
 Obj=factory
 name=dairy
-copyright=BlackBox
+copyright=BlackBox & hextrans
 
 Location=City
 DistributionWeight=1

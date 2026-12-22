@@ -1,6 +1,6 @@
 Obj=building
 Name=Modern_Warehouse
-copyright=Zeno
+copyright=Zeno & hextrans
 
 type=extension
 enables_ware=1

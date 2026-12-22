@@ -16,6 +16,7 @@
 #
 Obj=ground
 Name=WayGround
+copyright=hextrans
 
 # atlas: 12 cols x 5 rows, cells named way_ground.<row>.<col>
 

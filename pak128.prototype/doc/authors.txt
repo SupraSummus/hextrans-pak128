@@ -104,6 +104,7 @@ Timeshock
 Tobu
 Boomer
 MHD
+Jan Rydzewski - hextrans (3D remakes for the hex grid)
 
 
 Initial Building Description Authors:

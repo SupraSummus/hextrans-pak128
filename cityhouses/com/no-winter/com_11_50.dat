@@ -2,7 +2,7 @@
 obj=building
 name=COM_11_50
 dims=1,1,8
-copyright=Frans van Nispen
+copyright=Frans van Nispen & hextrans
 type=com
 level=50
 intro_year=2054

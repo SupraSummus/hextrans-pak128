@@ -1,7 +1,7 @@
 
 Obj=building
 Name=1930AirDepot
-copyright=MHz
+copyright=MHz & hextrans
 type=depot
 waytype=air
 # must be 1*1

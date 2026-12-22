@@ -5,7 +5,7 @@
 
 Obj=building
 Name=CarDepot
-copyright=MHz
+copyright=MHz & hextrans
 type=depot
 waytype=road
 intro_year=1810

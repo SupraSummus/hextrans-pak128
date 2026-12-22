@@ -7,7 +7,7 @@
 obj=way
 name=Highway_110
 waytype=road
-copyright=Fabio Gonella
+copyright=Fabio Gonella & hextrans
 draw_as_ding=0
 cost=44000
 maintenance=1200

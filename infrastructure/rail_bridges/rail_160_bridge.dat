@@ -1,7 +1,7 @@
 #BRIDGE
 obj=bridge
 name=Rail_160_Bridge
-copyright=Fabio Gonella
+copyright=Fabio Gonella & hextrans
 waytype=track
 cost=80000
 maintenance=1600
