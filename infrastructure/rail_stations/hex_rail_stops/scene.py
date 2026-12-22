@@ -24,7 +24,7 @@ from pathlib import Path
 import numpy as np
 
 from infrastructure.road_stops.hex_stops.scene import (
-    AXES, LAYOUTS, bench, dat_lines, edge_frame, platform_poly, ramps)
+    AXES, LAYOUTS, bench, dat_lines, platform_poly, ramps)
 from infrastructure.road_stops.hex_terminals.scene import junction_preview
 from tools.threed.bespoke import bake_atlas
 from tools.threed.building_kit import (
@@ -35,6 +35,7 @@ from tools.threed.render import HexCamera, Model, render
 from tools.threed.shaders import speckle_shader
 from tools.threed.solids import (
     Frame, add_block, add_frustum, add_prism, add_roof)
+from tools.threed.way import edge_frame
 from tools.threed.way_surface import APOTHEM
 
 STATIONS_DIR = Path(__file__).resolve().parent.parent

@@ -28,7 +28,7 @@ from tools.threed.building_kit import (
 from tools.threed.render import HexCamera, Model, render
 from tools.threed.shaders import speckle_shader
 from tools.threed.solids import Frame, add_block, add_roof
-from tools.threed.way import edge_midpoint
+from tools.threed.way import edge_frame
 
 DEPOTS_DIR = Path(__file__).resolve().parent.parent
 RAIL_060 = DEPOTS_DIR.parent / "rail_tracks" / "rail_060_tracks.dat"
@@ -87,7 +87,7 @@ DEPOTS = [
 
 def shed_in_front(d: DepotParams, face: str) -> bool:
     """The shed is on the camera side of the tile centre."""
-    return Frame(edge_midpoint(face)).world(d.back_s / 2, 0, 0)[1] < 0
+    return edge_frame(face).world(d.back_s / 2, 0, 0)[1] < 0
 
 
 def doors(model, fr: Frame, d: DepotParams):
@@ -151,7 +151,7 @@ def lean_to(model, fr: Frame, d: DepotParams, z_eave):
 
 def build(d: DepotParams, face: str, *, yard=True, shed=True) -> Model:
     model = Model()
-    fr = Frame(edge_midpoint(face))
+    fr = edge_frame(face)
     if yard and d.setts:
         apron(model, speckle_shader(SETTS))
     if not shed:

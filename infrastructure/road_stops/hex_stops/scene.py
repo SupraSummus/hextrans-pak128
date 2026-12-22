@@ -36,7 +36,7 @@ from tools.threed.hex_synth import hash_noise01
 from tools.threed.render import HexCamera, Model, render
 from tools.threed.building_kit import rewrite_images, set_layouts
 from tools.threed.solids import Frame, add_block, add_face, add_prism, add_roof
-from tools.threed.way import edge_midpoint
+from tools.threed.way import edge_frame
 from tools.threed.way_surface import APOTHEM
 
 STOPS_DIR = Path(__file__).resolve().parent.parent
@@ -103,12 +103,6 @@ STOPS = [
 
 
 # --- Geometry helpers ---------------------------------------------------------
-
-def edge_frame(edge: str) -> Frame:
-    """Frame of one axis: `s` along the road (towards the axis edge),
-    `p` across it."""
-    return Frame(edge_midpoint(edge))
-
 
 def cobble_shader(kerb_p, fr: Frame, side: int):
     """Cobble speckle; the strip nearest the road is a lighter kerb."""

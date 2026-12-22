@@ -34,7 +34,7 @@ from tools.threed.render import Model
 from tools.threed.shaders import speckle_shader
 from tools.threed.solids import (
     Frame, add_block, add_face, add_frustum, add_roof, add_spheroid)
-from tools.threed.way import edge_midpoint
+from tools.threed.way import edge_frame
 
 SPECIAL_DIR = Path(__file__).resolve().parent.parent
 FOLDERS = ("monuments", "city", "landscape")
@@ -795,7 +795,7 @@ def faces(layouts: int):
 
 def model_of(name, face, snow=False) -> Model:
     model = Model()
-    LANDMARKS[name](model, Frame(edge_midpoint(face)), Look(snow))
+    LANDMARKS[name](model, edge_frame(face), Look(snow))
     return model
 
 

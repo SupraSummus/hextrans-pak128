@@ -327,7 +327,8 @@ class Model:
         as a fifth argument, for patterns on walls (windows).
 
         `material` and `normals` (one per point, for a facet of a curved
-        surface) are read by `Lighting` only; flat shading ignores them.
+        surface) are read by `Lighting` only; flat shading ignores them,
+        but for the `glow` of a material.
         """
         base = len(self.verts)
         self.verts.extend(map(tuple, points))
@@ -392,15 +393,21 @@ class Material:
     """How a surface takes light under `Lighting`: `gloss` adds a
     highlight towards the sun, broad for a low `shine`; `reflect` mixes
     in the sky the surface mirrors, by a Fresnel term that starts at
-    `f0` seen head-on and rises to 1 at grazing angles."""
+    `f0` seen head-on and rises to 1 at grazing angles.
+
+    `glow` is the least light the surface takes, whichever way it faces
+    and flat shading too: 1 for a lamp that is lit, less for a sign
+    that has to be read on its dark side."""
     gloss: float = 0.0
     shine: float = 4.0
     reflect: float = 0.0
     f0: float = 0.04
+    glow: float = 0.0
 
 
 METAL = Material(gloss=0.65, shine=8.0, reflect=0.35, f0=0.5)
 GLASS = Material(gloss=0.7, shine=24.0, reflect=0.8, f0=0.15)
+LIT = Material(glow=1.0)
 
 
 @dataclass(frozen=True)
@@ -492,16 +499,6 @@ def face_shade(normal, ambient: float = HexCamera.ambient,
     return ambient + (1.0 - ambient) * max(0.0, -dot(sun, normal))
 
 
-def glowing(rgb, normal):
-    """Shader that draws a face of this normal in `rgb` whatever the
-    sun: a lamp that is lit."""
-    paint = np.array(rgb, float) / face_shade(normal)
-
-    def shader(wx, wy, sx, sy):
-        return np.tile(paint, (len(wx), 1)), np.ones(len(wx), bool)
-    return shader
-
-
 def _hex_frame(camera: HexCamera, plan_keep=None):
     """Where a hex camera draws: output `(w, h)`, `levels` cells
     stacked; world to screen, and back from a screen point to the
@@ -557,7 +554,7 @@ def render(model: Model, camera, *, layer_filter=None, plan_keep=None,
 
 
 def _render_flat(model: Model, quads, camera, plan_keep) -> np.ndarray:
-    """One shade per quad, `face_shade` of its normal."""
+    """One shade per quad, `face_shade` of its normal or its `glow`."""
     if isinstance(camera, HexCamera):
         (out_w, out_h), project, _, keep_plan = _hex_frame(camera,
                                                            plan_keep)
@@ -573,9 +570,11 @@ def _render_flat(model: Model, quads, camera, plan_keep) -> np.ndarray:
     verts = np.asarray(model.verts, dtype=np.float64)
     rgba = np.zeros((out_h, out_w, 4), dtype=np.uint8)
     zbuf = np.full((out_h, out_w), -np.inf, dtype=np.float32)
-    for v0, v1, v2, v3, color, layer, dither_keep, shader, _, _ in quads:
+    for v0, v1, v2, v3, color, layer, dither_keep, shader, material, _ \
+            in quads:
         wq = verts[[v0, v1, v2, v3]]
-        shade = face_shade(_quad_normal(wq), camera.ambient, sun)
+        shade = max(face_shade(_quad_normal(wq), camera.ambient, sun),
+                    material.glow if material else 0.0)
         c = (np.array(color) * shade).clip(0, 255).astype(np.uint8)
         sq = project(wq)
         for tri in ((0, 1, 2), (0, 2, 3)):
@@ -788,7 +787,8 @@ def _render_lit(model: Model, quads, camera: HexCamera, plan_keep,
     pos = np.zeros((H, W, 3), np.float32)
     nrm = np.zeros((H, W, 3), np.float32)
     base = np.zeros((H, W, 3), np.float32)
-    mat = np.zeros((H, W, 4), np.float32)   # gloss, shine, reflect, f0
+    # gloss, shine, reflect, f0, glow
+    mat = np.zeros((H, W, 5), np.float32)
     ground_hit = np.zeros((H, W), bool)
 
     for v0, v1, v2, v3, color, layer, dither_keep, shader, material, normals \
@@ -854,7 +854,7 @@ def _render_lit(model: Model, quads, camera: HexCamera, plan_keep,
     # A surface: the light on its colour, the sky it mirrors as far as it
     # sees it, and the sun's highlight; then the accents of its edges.
     sy, sx, n = iy[surf], ix[surf], n[surf]
-    g, shine, reflect, f0 = (mat[sy, sx, k] for k in range(4))
+    g, shine, reflect, f0, glow = (mat[sy, sx, k] for k in range(5))
     view = hex_view(geom).to_camera()
     half = unit(to_sun + view).astype(np.float32)
     view = view.astype(np.float32)
@@ -865,7 +865,8 @@ def _render_lit(model: Model, quads, camera: HexCamera, plan_keep,
     fresnel = f0 + (1.0 - f0) * (m * m) * (m * m) * m
     k = (reflect * fresnel * sky_vis[surf])[:, None]
     shaded = np.zeros((H, W, 3), np.float32)
-    shaded[sy, sx] = base[sy, sx] * light[surf] * (1.0 - k) \
+    shaded[sy, sx] = base[sy, sx] * np.maximum(light[surf], glow[:, None]) \
+        * (1.0 - k) \
         + _sky(mirror[:, 2]) * k \
         + (255.0 * spec * sunlit[surf])[:, None] * sun_rgb
     convex, outline = _edges(drawn, pos, nrm, zbuf, behind, ss)

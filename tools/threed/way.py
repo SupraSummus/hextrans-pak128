@@ -14,6 +14,8 @@ from __future__ import annotations
 
 import math
 
+from .frame import Frame
+
 
 # ---- Hex ribi -------------------------------------------------------------
 # Bit order matches `way_writer.cc::hex_dir_name`: SE=0, S=1, SW=2, NW=3,
@@ -149,6 +151,12 @@ def edge_midpoint(edge: str) -> tuple[float, float]:
     ax, ay = HEX_CORNERS[a]
     bx, by = HEX_CORNERS[b]
     return ((ax + bx) / 2.0, (ay + by) / 2.0)
+
+
+def edge_frame(edge: str) -> Frame:
+    """Frame of the way over `edge`: `s` from the tile's centre out to
+    it."""
+    return Frame(edge_midpoint(edge))
 
 
 def right_corner(edge: str, inward: bool) -> str:

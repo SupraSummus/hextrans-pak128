@@ -65,16 +65,28 @@ def render_flat(cs: wt.CrossSection, edges, layer: Layer = Layer()):
     return _render(cs, layer, cs.paint_edges, edges)
 
 
-def _render_slope(cs: wt.CrossSection, low_edge: str, layer: Layer, *,
-                  steps: int):
-    return _render(cs, layer, partial(wt.lay_axis_slope, cs), low_edge,
-                   steps=steps)
-
-
-def _render_slope_half(cs: wt.CrossSection, low_edge: str, layer: Layer, *,
-                       steps: int, high_half: bool):
-    return _render(cs, layer, partial(wt.lay_axis_slope_half, cs), low_edge,
-                   steps=steps, high_half=high_half)
+def slope_cells(has_double_slopes: bool) -> dict[str, list]:
+    """The slopes a way is drawn on, by the suffix of their atlas: the
+    `ImageUp` keys of each, and `lay(cs, model)`, which lays the way on
+    it.  A narrow and a wide ramp climb the same chord, so their keys
+    share a cell; a double ramp has no wide form."""
+    ramps, halves = [], []
+    for steps, axes, ends in (
+            (1, SLOPE_HEX_ENTRIES, SLOPE_HEX_HALF_ENTRIES),
+            (2, SLOPE_HEX_DOUBLE_ENTRIES, SLOPE_HEX_HALF_DOUBLE_ENTRIES),
+    )[:1 + has_double_slopes]:
+        def keys(label):
+            axis, *rest = label.split("_", 1)
+            wide = ["_".join([axis, "wide", *rest])] if steps == 1 else []
+            return [f"ImageUp[{slot}]" for slot in [label, *wide]]
+        ramps += [(keys(label), partial(wt.lay_axis_slope, low_edge=edge,
+                                        steps=steps))
+                  for label, edge in axes]
+        halves += [(keys(label), partial(wt.lay_axis_slope_half,
+                                         low_edge=edge, steps=steps,
+                                         high_half=high))
+                   for label, edge, high in ends]
+    return {"_slope": ramps, "_slope_half": halves}
 
 
 def bake_way_atlases(cs: wt.CrossSection, *, out_dir: Path, name: str,
@@ -101,9 +113,13 @@ def bake_way_atlases(cs: wt.CrossSection, *, out_dir: Path, name: str,
     """
     for layer in layers:
         stem = f"{name}_hex{layer.suffix}"
-        if slopes:
-            _bake_slopes(cs, out_dir=out_dir, stem=stem, layer=layer,
-                         has_double_slopes=has_double_slopes)
+        for suffix, cells in (slope_cells(has_double_slopes).items()
+                              if slopes else ()):
+            bake_atlas(out_png=out_dir / f"{stem}{suffix}.png",
+                       entries=[(keys[0], partial(_render, cs, layer,
+                                                  partial(lay, cs)))
+                                for keys, lay in cells],
+                       cols_per_row=6)
         bake_atlas(out_png=out_dir / f"{stem}.png",
                    entries=[(ribi, partial(render_flat, cs, edges, layer))
                             for ribi, edges in HEX_ENTRIES],
@@ -113,32 +129,14 @@ def bake_way_atlases(cs: wt.CrossSection, *, out_dir: Path, name: str,
                        entries=[("-", partial(render_flat, cs, (), layer))])
 
 
-def _bake_slopes(cs: wt.CrossSection, *, out_dir: Path, stem: str,
-                 layer: Layer, has_double_slopes: bool) -> None:
-    ramps, halves = [], []
-    for steps, axes, ends in (
-            (1, SLOPE_HEX_ENTRIES, SLOPE_HEX_HALF_ENTRIES),
-            (2, SLOPE_HEX_DOUBLE_ENTRIES, SLOPE_HEX_HALF_DOUBLE_ENTRIES),
-    )[:1 + has_double_slopes]:
-        ramps += [(label, partial(_render_slope, cs, edge, layer, steps=steps))
-                  for label, edge in axes]
-        halves += [(label, partial(_render_slope_half, cs, edge, layer,
-                                   steps=steps, high_half=high))
-                   for label, edge, high in ends]
-    bake_atlas(out_png=out_dir / f"{stem}_slope.png", entries=ramps,
-               cols_per_row=6)
-    bake_atlas(out_png=out_dir / f"{stem}_slope_half.png", entries=halves,
-               cols_per_row=6)
-
-
-def dat_image_lines(name: str, *, season: int = 0,
+def dat_image_lines(name: str, *, season: int | None = 0,
                     has_double_slopes: bool = False,
                     lone: bool = False, slopes: bool = True,
                     layers: tuple[Layer, ...] = (Layer(),)) -> list[str]:
     """The `.dat` lines keying the cells `bake_way_atlases` writes for
-    `name`, for one season.  A narrow and a wide ramp climb the same
-    chord, so their keys share a cell; a double ramp has no wide form."""
-    k = f"[{season}]"
+    `name`, for one season, or for a way object, which has none, with
+    `season=None`."""
+    k = "" if season is None else f"[{season}]"
     lines = []
     for layer in layers:
         prefix, stem = layer.key, f"{name}_hex{layer.suffix}"
@@ -147,27 +145,8 @@ def dat_image_lines(name: str, *, season: int = 0,
             lines.append(f"{prefix}Image[-]{k}={stem}_lone.0.0{at}")
         lines += [f"{prefix}Image[{label}]{k}={stem}.{i // 8}.{i % 8}{at}"
                   for i, (label, _) in enumerate(HEX_ENTRIES)]
-        if slopes:
-            lines += _slope_lines(f"{prefix}ImageUp", k, stem, at,
-                                  has_double_slopes)
-    return lines
-
-
-def _slope_lines(key, k, stem, at, has_double_slopes):
-    def keyed(label, cell):
-        axis, rest = (label.split("_", 1) + [""])[:2]
-        keys = [label]
-        if "double" not in label:
-            keys.append(f"{axis}_wide_{rest}" if rest else f"{axis}_wide")
-        return [f"{key}[{slot}]{k}={cell}{at}" for slot in keys]
-
-    lines = []
-    ramps = SLOPE_HEX_ENTRIES + (SLOPE_HEX_DOUBLE_ENTRIES
-                                 if has_double_slopes else [])
-    for i, (label, _) in enumerate(ramps):
-        lines += keyed(label, f"{stem}_slope.{i // 6}.{i % 6}")
-    halves = SLOPE_HEX_HALF_ENTRIES + (SLOPE_HEX_HALF_DOUBLE_ENTRIES
-                                       if has_double_slopes else [])
-    for i, (label, _, _) in enumerate(halves):
-        lines += keyed(label, f"{stem}_slope_half.{i // 6}.{i % 6}")
+        for suffix, cells in (slope_cells(has_double_slopes).items()
+                              if slopes else ()):
+            lines += [f"{prefix}{key}{k}={stem}{suffix}.{i // 6}.{i % 6}{at}"
+                      for i, (keys, _) in enumerate(cells) for key in keys]
     return lines
