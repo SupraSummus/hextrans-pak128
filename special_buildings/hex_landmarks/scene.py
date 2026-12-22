@@ -11,6 +11,10 @@ trees) are above it.  A building with one layout faces SE, so it
 shows two sides as pak128's did; one with two faces S and SE.  Winter,
 where the `.dat` has it, puts snow on roofs and lawns.
 
+Sizes are read off the original (`tools/threed/square_stitch.py`).  Its
+square tile, 128 px wide, becomes the plot of `PLOT`, so 1 px across is
+0.0138 of a world unit and 1 px up 0.0159.
+
     python3 -m special_buildings.hex_landmarks.scene
     python3 -m special_buildings.hex_landmarks.scene --preview out.png
 """
@@ -28,12 +32,17 @@ from tools.threed.blocks import FACES
 from tools.threed.building import composite, ground_cell, render_tiles
 from tools.threed.building_kit import (
     AMBIENT, STOREY, Palette, add_beam, bake_rotations, facade, gabled_block,
-    rewrite_images, wall_quad)
+    plot_corners, rewrite_images, wall_quad)
+from tools.threed.factory_kit import fence, fence_round, palm
 from tools.threed.hex_synth import HexGeom, hash_noise01
+from tools.threed.props import along, lantern, leafy, pitched, shrub
 from tools.threed.render import Model
 from tools.threed.shaders import speckle_shader
+from tools.threed.sights import arch_door, cross
 from tools.threed.solids import (
-    Frame, add_block, add_face, add_frustum, add_roof, add_spheroid)
+    Frame, add_block, add_face, add_frustum, add_roof, add_solid,
+    add_spheroid)
+from tools.threed.textures import render_coat, windows, yard
 from tools.threed.way import edge_frame
 
 SPECIAL_DIR = Path(__file__).resolve().parent.parent
@@ -56,6 +65,7 @@ GLASS = (60, 72, 92)
 LEAF = (64, 112, 52)
 CONIFER = (40, 92, 54)
 TRUNK = (84, 60, 42)
+PLOT = 0.62     # half a square plot that just fits in the hex
 
 
 class Look:
@@ -94,6 +104,15 @@ def plaza(model, fr: Frame, look: Look, *, lawn_ring=0.62, paving=PAVING):
 
 def lawn(model, fr: Frame, look: Look):
     plaza(model, fr, look, lawn_ring=0.0)
+
+
+def paved(model, fr: Frame, look: Look, colour, half=1.0):
+    """Paving on the square `half` either side of the centre, on all of
+    the hex by default (`CLAUDE.md`, "Buildings and their ground")."""
+    add_face(model, [fr.world(s, p, 0.003) for s, p in
+                     ((-half, -half), (half, -half), (half, half),
+                      (-half, half))], colour, outward=fr.world(0, 0, -1),
+             shader=yard(fr, look.lawn(colour)))
 
 
 def plinth(model, fr: Frame, w, h, colour=DARK_STONE, s=0.0, p=0.0):
@@ -157,14 +176,36 @@ def dome(model, fr: Frame, s, p, z, r, colour, *, n=16, rise=1.0):
                  rings=5, n=n)
 
 
-def onion(model, fr: Frame, s, p, z, r, colour, finial=GOLD):
+def onion(model, fr: Frame, s, p, z, r, colour, finial=GOLD, *, rise=1.0,
+          **kw):
     prof = [(1.0, 0.0), (1.15, 0.35), (1.0, 0.7), (0.6, 1.05), (0.15, 1.35),
             (0.0, 1.5)]
     for (r0, z0), (r1, z1) in zip(prof, prof[1:]):
         add_frustum(model, fr, s, p, max(r * r0, 0.004), max(r * r1, 0.004),
-                    z + r * z0, z + r * z1, colour, n=12)
-    add_frustum(model, fr, s, p, 0.008, 0.0, z + r * 1.5, z + r * 1.5 + 0.07,
-                finial, n=4)
+                    z + r * rise * z0, z + r * rise * z1, colour, n=12, **kw)
+    top = z + r * rise * 1.5
+    add_frustum(model, fr, s, p, 0.008, 0.0, top, top + 0.07, finial, n=4)
+
+
+def swirl(fr: Frame, s, p, a, b, *, turns=6, twist=9.0):
+    """Stripes of `a` and `b` winding up round the axis at `(s, p)`."""
+    a, b = np.array(a, float), np.array(b, float)
+
+    def shader(wx, wy, sx, sy, wz):
+        ds, dp = fr.local(wx, wy)
+        t = turns * np.arctan2(dp - p, ds - s) / (2 * math.pi) + twist * wz
+        return np.where((t % 1.0 < 0.5)[:, None], a, b), np.ones(len(wx), bool)
+    shader.wants_z = True
+    return shader
+
+
+def stack(model, fr: Frame, s, p, rings, *, n=20):
+    """Frusta on one axis: `rings` of `(z, r, colour)` from the ground up,
+    the colour that of the side up to the next.  Two rings at one height
+    make a step."""
+    for (z0, r0, colour), (z1, r1, _) in zip(rings, rings[1:]):
+        if z1 > z0:
+            add_frustum(model, fr, s, p, r0, r1, z0, z1, colour, n=n)
 
 
 def spire(model, fr: Frame, s, p, z, w, h, colour):
@@ -239,11 +280,6 @@ def mast(model, fr: Frame, s, p, base, top, h, *, levels=8):
             add_beam(model, corner(i, z0), corner(i, z1), 0.02, colour)
             add_beam(model, corner(i, z1), corner(j, z1), 0.014, colour)
             add_beam(model, corner(i, z0), corner(j, z1), 0.01, colour)
-
-
-def columns(model, fr: Frame, s, p0, p1, n, h, colour=WHITE, z=0.0, r=0.025):
-    for p in np.linspace(p0, p1, n):
-        add_frustum(model, fr, s, p, r, r * 0.9, z, z + h, colour, n=8)
 
 
 # --- Monuments ---------------------------------------------------------------
@@ -357,20 +393,76 @@ def church_03(model, fr, look):
 
 
 def church_04(model, fr, look):
-    plaza(model, fr, look)
-    gabled_block(model, fr, -0.55, 0.3, 0.3, 2, Palette(
-        wall=(150, 120, 100), trim=(190, 170, 150),
-        roof=look.roof((150, 120, 100)), glass=GLASS), pitch=0.0001,
-        stepped=False, bays=3)
-    dome(model, fr, -0.12, 0.0, 2 * STOREY + 0.02, 0.3, (80, 110, 112))
-    tower(model, fr, 0.4, -0.3, 0.1, 0.65, Palette(
-        wall=(150, 120, 100), trim=(190, 170, 150), roof=(80, 110, 112),
-        glass=GLASS), look, top="dome")
+    """A mosque: a stone cube under a wide dome, two gates in its left
+    wall, a round minaret behind it and a garden along the right one."""
+    wall, leaf = (156, 134, 115), look.lawn((84, 146, 52))
+    stone, copper = look.roof((153, 139, 122)), look.roof((119, 150, 140))
+    paved(model, fr, look, (147, 135, 117), PLOT)
+
+    s0, s1, p0, p1, h = -0.59, 0.31, -0.52, 0.31, 0.84
+    add_block(model, fr, s0, s1, p0, p1, 0.0, h, stone,
+              side_shader=render_coat(fr, wall))
+    s, p = (s0 + s1) / 2, (p0 + p1) / 2
+    add_frustum(model, fr, s, p, 0.41, 0.41, h, h + 0.02, stone, n=24)
+    dome(model, fr, s, p, h + 0.02, 0.39, copper, n=24)
+    for gate, post in ((s0 + 0.23, s0 + 0.03), (s1 - 0.23, s1 - 0.03)):
+        arch_door(model, fr, (gate - 0.13, p0), (gate + 0.13, p0), (0, 1),
+                  0.55, (186, 130, 58), (62, 46, 36))
+        lantern(model, fr, post, p0 - 0.06, 0.24)
+
+    s, p = 0.3, 0.44
+    for r, z0, z1 in ((0.145, 0.0, 0.95), (0.175, 0.95, 1.07),
+                      (0.11, 1.07, 1.24)):
+        add_frustum(model, fr, s, p, r, r, z0, z1, stone, n=16,
+                    side_shader=render_coat(fr, wall))
+    dome(model, fr, s, p, 1.24, 0.1, copper)
+
+    for edge in ((0.39, 0.61, -0.5, -0.47), (0.58, 0.61, -0.5, 0.6),
+                 (0.39, 0.61, 0.57, 0.6)):
+        add_block(model, fr, *edge, 0.0, 0.05, (57, 58, 30))
+    for p in np.linspace(-0.4, 0.45, 5):
+        shrub(model, fr, 0.5, p, 0.085, colour=leaf)
+        palm(model, fr, 0.44, p + 0.06, 0.34, lean=(0.02, 0.0), frond=leaf)
 
 
 def church_06(model, fr, look):
-    lawn(model, fr, look)
-    church(model, fr, WHITE_CHURCH, look, tower_h=0.8, top_h=0.3)
+    """A white church under dark roofs, its tower before the gable on the
+    left; a tree at the corner, a churchyard fence along the right."""
+    white, dark = (236, 230, 222), look.roof((58, 48, 40))
+    paved(model, fr, look, (150, 146, 134), PLOT)
+    f = along(fr, -0.07, 0.0, -90)      # `s` towards the tower
+    coat = render_coat(f, white)
+    pitched(model, f, -0.49, 0.3, -0.48, 0.48, 0.53, 0.88, coat, dark,
+            wall_colour=white)
+    for s in (-0.36, -0.12, 0.12):
+        arch_door(model, f, (s - 0.05, 0.48), (s + 0.05, 0.48), (0, -1), 0.42,
+                  GLASS, STONE)
+    for p in (-0.33, 0.33):
+        arch_door(model, f, (0.3, p - 0.06), (0.3, p + 0.06), (-1, 0), 0.3,
+                  (92, 62, 48), STONE)
+
+    s = 0.36
+    for w, z0, z1, lights in ((0.145, 0.0, 1.29, (0.57, 0.99)),
+                              (0.12, 1.29, 1.68, (1.38,))):
+        add_block(model, f, s - w, s + w, -w, w, z0, z1, white,
+                  side_shader=coat)
+        spire(model, f, s, 0.0, z1, w + 0.03, 0.12, dark)
+        for z in lights:
+            for d in (-0.05, 0.05):
+                wall_quad(model, f, (s + w, d - 0.025), (s + w, d + 0.025), z,
+                          z + 0.2, 0.008, GLASS, (-1, 0))
+                wall_quad(model, f, (s + d - 0.025, w), (s + d + 0.025, w), z,
+                          z + 0.2, 0.008, GLASS, (0, -1))
+    arch_door(model, f, (s + 0.145, -0.06), (s + 0.145, 0.06), (-1, 0), 0.3,
+              (92, 62, 48), STONE)
+    stack(model, f, s, 0.0, [(1.72, 0.1, white), (1.88, 0.1, dark),
+                             (1.88, 0.13, dark), (2.5, 0.0, dark)], n=8)
+
+    leafy(model, fr, 0.55, -0.42, 0.5, colour=look.lawn((104, 134, 58)))
+    for p in np.linspace(-0.1, 0.5, 4):
+        shrub(model, fr, 0.5, p, 0.07, colour=look.lawn(LEAF))
+    fence(model, [(fr.world(0.6, -0.2, 0)[:2], fr.world(0.6, 0.58, 0)[:2])],
+          DARK_STONE, h=0.14, post_every=0.1)
 
 
 def st_peter(model, fr, look):
@@ -429,38 +521,77 @@ def mosque(model, fr, look):
 
 
 def russian_cathedral(model, fr, look):
-    plaza(model, fr, look)
-    add_block(model, fr, -0.45, 0.4, -0.4, 0.4, 0.0, 0.4, (176, 66, 52),
-              side_shader=speckle_shader((176, 66, 52)))
-    facade(model, fr, (0.4, -0.4), (0.4, 0.4), (-1, 0), Palette(
-        wall=(176, 66, 52), trim=WHITE, roof=GOLD, glass=GLASS),
-        storeys=1, bays=3, door=True)
-    colours = ((60, 120, 180), (60, 150, 80), GOLD, (200, 60, 50),
-               (240, 200, 60))
-    spots = ((0.0, 0.0, 0.16, 0.7), (-0.3, -0.25, 0.09, 0.5),
-             (-0.3, 0.25, 0.09, 0.5), (0.25, -0.25, 0.09, 0.5),
-             (0.25, 0.25, 0.09, 0.55))
-    for k, (s, p, r, h) in enumerate(spots):
-        add_frustum(model, fr, s, p, r, r, 0.4, h, (176, 66, 52), n=10)
-        onion(model, fr, s, p, h, r * 1.1, look.roof(colours[k]))
+    """St Basil's: a tent tower among eight domes, the larger four on the
+    corners and the smaller on the sides."""
+    brick, green = (190, 98, 66), look.roof((26, 104, 36))
+    red, blue = (190, 60, 66), (62, 84, 190)
+    cream, bottle = (232, 224, 200), (96, 124, 92)
+    paved(model, fr, look, (150, 158, 152))
+    add_block(model, fr, -0.33, 0.33, -0.33, 0.33, 0.0, 0.4, brick,
+              side_shader=windows(fr, brick, GLASS, WHITE, t=0.165, z=0.2,
+                                  w=0.6, h=0.7))
+    add_block(model, fr, -0.36, 0.36, -0.36, 0.36, 0.4, 0.45, green)
+
+    def domed(s, p, r, foot, h, c0, c1):
+        """A round tower `r` across the middle, up to `h`, on `foot`."""
+        stack(model, fr, s, p, [
+            *foot, (h * 0.75, r, WHITE), (h * 0.79, r, brick),
+            (h - 0.06, r * 1.1, GOLD), (h + 0.01, r * 1.1, GOLD)], n=14)
+        onion(model, fr, s, p, h, r * 1.1, c0, rise=1.7,
+              side_shader=swirl(fr, s, p, c0, c1))
+        cross(model, fr, s, p, h + r * 2.8, 0.22, WHITE, w=0.024)
+
+    corner = [(0.0, 0.165, brick), (0.3, 0.155, WHITE), (0.33, 0.125, brick)]
+    for s, p, c0, c1 in ((0.32, -0.32, blue, cream),
+                         (-0.32, -0.32, cream, bottle),
+                         (0.32, 0.32, red, bottle),
+                         (-0.32, 0.32, GOLD, bottle)):
+        domed(s, p, 0.125, corner, 0.86, c0, c1)
+    for s, p, c0, c1 in ((0.0, -0.27, blue, red), (0.27, 0.0, red, cream),
+                         (-0.27, 0.0, red, cream), (0.0, 0.27, blue, cream)):
+        domed(s, p, 0.09, [(0.45, 0.09, brick)], 0.76, c0, c1)
+    stack(model, fr, 0.0, 0.0, [
+        (0.45, 0.19, brick), (0.9, 0.19, WHITE), (0.94, 0.17, brick),
+        (1.08, 0.17, WHITE), (1.12, 0.16, brick), (1.2, 0.16, green),
+        (1.24, 0.15, brick), (1.44, 0.095, WHITE), (1.47, 0.09, brick),
+        (1.7, 0.04, WHITE), (1.74, 0.055, brick), (1.8, 0.07, GOLD),
+        (1.82, 0.07, GOLD)], n=8)
+    onion(model, fr, 0.0, 0.0, 1.82, 0.075, GOLD, rise=1.6)
+    cross(model, fr, 0.0, 0.0, 2.0, 0.3, WHITE, w=0.024)
 
 
 def justice(model, fr, look):
-    plaza(model, fr, look)
-    add_block(model, fr, -0.55, 0.4, -0.5, 0.5, 0.0, 0.06, STONE)
-    add_block(model, fr, -0.5, 0.2, -0.45, 0.45, 0.06, 0.52, (70, 80, 120))
-    columns(model, fr, 0.33, -0.4, 0.4, 7, 0.46, WHITE, z=0.06)
-    add_block(model, fr, -0.52, 0.38, -0.48, 0.48, 0.52, 0.6, WHITE)
-    add_face(model, [fr.world(0.38, -0.48, 0.6), fr.world(0.38, 0.48, 0.6),
-                     fr.world(0.38, 0, 0.76)], WHITE,
-             outward=fr.world(0, 0, 0.6))
-    add_roof(model, fr, -0.52, 0.38, -0.48, 0.0, 0.6, 0.76, 0.01,
-             look.roof(SLATE))
-    add_roof(model, fr, -0.52, 0.38, 0.48, 0.0, 0.6, 0.76, 0.01,
-             look.roof(SLATE))
-    tower(model, fr, -0.15, 0.0, 0.1, 0.95, Palette(
-        wall=(70, 80, 120), trim=WHITE, roof=GOLD, glass=GLASS), look,
-        top="dome")
+    """Two storeys of pilasters under a flat blue roof, and on it a belfry
+    with a lantern and a spire."""
+    cream, cornice = (206, 180, 134), (84, 48, 34)
+    blue, navy = look.roof((72, 118, 146)), (36, 62, 92)
+    paved(model, fr, look, (146, 148, 142))
+    w = 0.52
+    add_block(model, fr, -w, w, -w, w, 0.0, 0.47, cream,
+              side_shader=windows(fr, cream, (50, 46, 46), cream, t=0.08,
+                                  z=0.235, w=0.55, h=0.76, sill=0.08))
+    for z, c in ((0.225, cream), (0.45, cream), (0.485, cornice)):
+        add_block(model, fr, -w - 0.03, w + 0.03, -w - 0.03, w + 0.03, z,
+                  z + 0.035, c)
+    add_block(model, fr, -w, w, -w, w, 0.5, 0.53, blue,
+              top_shader=speckle_shader(blue))
+
+    w = 0.215
+    add_block(model, fr, -w, w, -w, w, 0.5, 1.16, cream,
+              side_shader=render_coat(fr, cream))
+    for s, p in ((w, -w), (-w, -w), (w, w)):
+        add_block(model, fr, s - 0.03, s + 0.03, p - 0.03, p + 0.03, 0.72,
+                  1.16, navy)
+    arch_door(model, fr, (w, -0.09), (w, 0.09), (-1, 0), 1.05, GLASS, STONE)
+    arch_door(model, fr, (-0.09, -w), (0.09, -w), (0, 1), 1.05, GLASS, STONE)
+    add_block(model, fr, -w - 0.06, w + 0.06, -w - 0.06, w + 0.06, 1.16, 1.24,
+              cream)
+    spire(model, fr, 0.0, 0.0, 1.24, w, 0.2, blue)
+    copper = (188, 118, 98)
+    stack(model, fr, 0.0, 0.0, [
+        (1.28, 0.18, (74, 44, 46)), (1.5, 0.18, copper), (1.52, 0.2, copper),
+        (2.0, 0.0, copper)], n=8)
+    cross(model, fr, 0.0, 0.0, 1.95, 0.38, cornice, w=0.024)
 
 
 def observatory(model, fr, look):
@@ -631,25 +762,31 @@ def lighthouse(colours, base):
     return build
 
 
-def tv_tower(modern):
-    def build(model, fr, look):
-        plaza(model, fr, look)
-        if modern:
-            ring_tower(model, fr, 0.0, 0.0, 0.14, 0.08, 1.6,
-                       ((220, 220, 216),), bands=4)
-            for z, r in ((1.2, 0.22), (1.32, 0.18)):
-                add_frustum(model, fr, 0, 0, r * 0.7, r, z, z + 0.06,
-                            (200, 200, 196), n=16)
-                add_frustum(model, fr, 0, 0, r, r * 0.7, z + 0.06, z + 0.1,
-                            (60, 80, 110), n=16)
-            add_beam(model, fr.world(0, 0, 1.6), fr.world(0, 0, 1.95), 0.03,
-                     RED)
-        else:
-            ring_tower(model, fr, 0.0, 0.0, 0.18, 0.12, 1.5,
-                       ((230, 230, 226), (210, 210, 206)), bands=6)
-            add_block(model, fr, 0.2, 0.55, -0.4, -0.1, 0.0, 0.16,
-                      (180, 180, 176))
-    return build
+def tv_tower_0(model, fr, look):
+    plaza(model, fr, look)
+    ring_tower(model, fr, 0.0, 0.0, 0.18, 0.12, 1.5,
+               ((230, 230, 226), (210, 210, 206)), bands=6)
+    add_block(model, fr, 0.2, 0.55, -0.4, -0.1, 0.0, 0.16, (180, 180, 176))
+
+
+def tv_tower_1(model, fr, look):
+    """A concrete shaft, a pod on a black cone, a stack of aerial decks and
+    a mast; 0.88 of its size, to fit in the heights of `render_tiles`."""
+    concrete, steel = (255, 250, 232), (146, 146, 148)
+    black, copper = (44, 44, 46), (146, 96, 48)
+    stack(model, fr, 0.0, 0.0, [
+        (0.0, 0.207, concrete), (3.29, 0.11, steel), (3.29, 0.158, steel),
+        (3.34, 0.158, concrete), (3.34, 0.11, concrete), (3.48, 0.11, black),
+        (4.0, 0.565, concrete), (4.06, 0.572, copper), (4.06, 0.51, copper),
+        (4.13, 0.51, look.roof(concrete)), (4.31, 0.123, steel),
+        (5.03, 0.088, steel), (5.03, 0.048, concrete), (6.14, 0.031, RED)],
+        n=28)
+    for z in np.linspace(4.36, 5.0, 6):
+        add_frustum(model, fr, 0.0, 0.0, 0.15, 0.185, z, z + 0.044, steel,
+                    n=20)
+    stack(model, fr, 0.0, 0.0, [
+        (6.14 + 0.1 * k, 0.026, WHITE if k % 2 else RED) for k in range(6)],
+        n=6)
 
 
 def radio_tower(model, fr, look):
@@ -682,9 +819,35 @@ def radar(model, fr, look):
 
 
 def futuristic(model, fr, look):
-    plaza(model, fr, look)
-    add_frustum(model, fr, 0, 0, 0.25, 0.04, 0.0, 1.8, (236, 236, 240), n=4)
-    add_frustum(model, fr, 0, 0, 0.26, 0.26, 0.0, 0.05, (60, 70, 90), n=4)
+    """A shaft of three tapering fins under a round restaurant, a lift in
+    the groove between two of them, a railing round the square."""
+    concrete, teal = (252, 246, 234), (118, 198, 188)
+    tan, glass = (214, 192, 174), (52, 66, 66)
+    paved(model, fr, look, (166, 164, 166), PLOT)
+
+    def star(k):
+        return [(k * r * math.cos(math.radians(a)),
+                 k * r * math.sin(math.radians(a)))
+                for fin in (315, 75, 195) for a, r in (
+                    (fin - 13, 0.4), (fin + 13, 0.4), (fin + 60, 0.12))]
+    add_solid(model, [fr.world(s, p, 0.0) for s, p in star(1.0)],
+              [fr.world(s, p, 2.85) for s, p in star(0.45)], concrete)
+    lift = along(fr, 0.0, 0.0, 255)
+    add_beam(model, lift.world(0.14, 0, 0), lift.world(0.07, 0, 2.8), 0.035,
+             (120, 118, 122))
+    for r, z in ((0.17, 0.12), (0.15, 0.62)):
+        s, p = fr.local(*lift.world(r, 0, 0)[:2])
+        add_block(model, fr, s - 0.05, s + 0.05, p - 0.05, p + 0.05, z,
+                  z + 0.13, (222, 172, 40))
+    stack(model, fr, 0.0, 0.0, [
+        (2.78, 0.2, tan), (2.88, 0.35, glass), (2.95, 0.37, tan),
+        (3.0, 0.385, glass), (3.07, 0.4, tan), (3.24, 0.43, look.roof(teal)),
+        (3.32, 0.12, teal), (3.48, 0.12, teal)], n=28)
+    add_beam(model, fr.world(0, 0, 3.4), fr.world(0, 0, 3.9), 0.025, tan)
+    add_beam(model, fr.world(0, 0, 3.86), fr.world(0, 0, 3.92), 0.035, RED)
+
+    fence_round(model, plot_corners(fr, PLOT, PLOT, 0.02), teal, h=0.09,
+                post_every=0.15)
 
 
 def windmill(model, fr, look):
@@ -756,8 +919,8 @@ LANDMARKS = {
     "RADIO_TOWER_0": radio_tower,
     "Secession_Chapel": secession_chapel,
     "SMALL_MANOR": manor,
-    "TV_TOWER_0": tv_tower(False),
-    "TV_TOWER_1": tv_tower(True),
+    "TV_TOWER_0": tv_tower_0,
+    "TV_TOWER_1": tv_tower_1,
     "Windmill": windmill,
     "WOODEN_CHURCH": wooden_church,
 }
