@@ -17,10 +17,8 @@ HERE = Path(__file__).resolve().parent
 PARAMS = RAIL_060_BRIDGE
 bake_pakset = make_tier(PARAMS)
 
-# Imported by the rail_060 tunnel: its portal stone, and the edge frames
-# so a tunnel approach composes with a bridge end.
+# Imported by the rail_060 tunnel: its portal stone.
 STONE_GREY = (140, 130, 115)
-ORIENT_HEX_EDGE = br.ORIENT_HEX_EDGE
 
 
 def main() -> None:

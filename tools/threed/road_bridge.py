@@ -15,7 +15,7 @@ from .hex_synth import hash_noise01
 from .render import Model
 
 # The edges a tile's way joins, by the bridge's turn in plan
-# (`bridge.Orient.rot_deg`).
+# (`bridge.HEX_EDGE_TURNS`).
 EDGES = {0.0: ("N", "S"), -60.0: ("NE", "SW"), -120.0: ("SE", "NW")}
 EDGES |= {(a + 180.0): e for a, e in EDGES.items()}
 
@@ -28,7 +28,7 @@ class RoadDeck:
 
     def build(self, add: Emit, span, deck) -> None:
         m = Model()
-        self.section.paint_edges(m, EDGES[add.orient.rot_deg])
+        self.section.paint_edges(m, EDGES[add.turn])
         ax, ay, _ = add._rot((0.0, 1.0, 0.0))
         first = len(add.model.verts)
         add.model.verts += [(x, y, z + span.deck_at(x * ax + y * ay))
@@ -86,7 +86,7 @@ class Bow:
         if span.kind != "span":
             return
         model = add.model
-        sides = vd.Plan(EDGES[add.orient.rot_deg]).sides(
+        sides = vd.Plan(EDGES[add.turn]).sides(
             deck.half_w - self.inset)
         for side in sides:
             ts = [k / 20 for k in range(21)]

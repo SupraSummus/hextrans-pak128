@@ -49,7 +49,7 @@ Facts that are easy to get wrong:
 ## Modelling
 
 One scene serves the square and the hex projection and every sheet entry:
-camera, depth clip and lighting are arguments of the renderer
+camera, layer and lighting are arguments of the renderer
 (`tools/threed/render.py`), not part of the scene.
 
 An asset's source never reads its reference PNG.
