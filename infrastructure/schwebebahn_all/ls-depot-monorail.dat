@@ -41,7 +41,7 @@ cursor=ls-depot-monorail.0.5
 
 Obj=building
 Name=MonorailGround
-copyright=none
+copyright=unknown & hextrans
 # intro_year=1985
 # intro_month=2
 intro_year=1901
@@ -49,19 +49,19 @@ intro_month=3
 # must be 1*1
 Dims=1,1
 NoInfo=1
-BackImage[0][0][0][0][0]=ls-depot-monorail.0.6
+BackImage[0][0][0][0][0][0]=monorail_foundation_hex.0.0
 
 --------------------
 
 Obj=building
 Name=MonorailFoundation
-copyright=none
+copyright=unknown & hextrans
 type=extension
 waytype=monorail_track
 # must be 1*1
 Dims=1,1
 NoInfo=1
-BackImage[0][0][0][0][0]=ls-depot-monorail.0.6
+BackImage[0][0][0][0][0][0]=monorail_foundation_hex.0.0
 icon=> ls-depot-monorail.1.4
 cursor=ls-depot-monorail.1.5
 

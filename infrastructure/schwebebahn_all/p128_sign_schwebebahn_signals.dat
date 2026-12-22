@@ -3,37 +3,63 @@
 ------------------------------------------------------
 
 obj=roadsign
-copyright=yoshi
+copyright=yoshi & hextrans
 name=Signal_Monorail
 waytype=monorail_track
 cost=1000
 maintenance=1000
 is_signal=1
 
-Image[n,se,s,nw][0-1]=p128_sign_schwebebahn_signals.0.<4*$1 + $0>
-Image[ne,sw][0-1]=p128_sign_schwebebahn_signals.0.<4*$1 + 2*$0>
+image[se][0]=p128_sign_schwebebahn_signals_hex.0.0
+image[s][0]=p128_sign_schwebebahn_signals_hex.0.1
+image[sw][0]=p128_sign_schwebebahn_signals_hex.0.2
+image[nw][0]=p128_sign_schwebebahn_signals_hex.0.3
+image[n][0]=p128_sign_schwebebahn_signals_hex.0.4
+image[ne][0]=p128_sign_schwebebahn_signals_hex.0.5
+image[se][1]=p128_sign_schwebebahn_signals_hex.0.0
+image[s][1]=p128_sign_schwebebahn_signals_hex.0.1
+image[sw][1]=p128_sign_schwebebahn_signals_hex.0.2
+image[nw][1]=p128_sign_schwebebahn_signals_hex.1.0
+image[n][1]=p128_sign_schwebebahn_signals_hex.1.1
+image[ne][1]=p128_sign_schwebebahn_signals_hex.1.2
 Icon=> p128_sign_schwebebahn_signals.0.12
 Cursor=p128_sign_schwebebahn_signals.0.13
 
 ------------------------------------------------------
 
 obj=roadsign
-copyright=yoshi&gauthier
+copyright=yoshi&gauthier & hextrans
 Name=preSignal_Monorail
 waytype=monorail_track
 cost=1500
 maintenance=1500
 is_presignal=1
 
-Image[n,se,s,nw][0-1]=p128_sign_schwebebahn_signals.1.<4*$1 + $0>
-Image[ne,sw][0-1]=p128_sign_schwebebahn_signals.1.<4*$1 + 2*$0>
+image[se][0]=p128_sign_schwebebahn_signals_hex.0.0
+image[s][0]=p128_sign_schwebebahn_signals_hex.0.1
+image[sw][0]=p128_sign_schwebebahn_signals_hex.0.2
+image[nw][0]=p128_sign_schwebebahn_signals_hex.1.3
+image[n][0]=p128_sign_schwebebahn_signals_hex.1.4
+image[ne][0]=p128_sign_schwebebahn_signals_hex.1.5
+image[se][1]=p128_sign_schwebebahn_signals_hex.0.0
+image[s][1]=p128_sign_schwebebahn_signals_hex.0.1
+image[sw][1]=p128_sign_schwebebahn_signals_hex.0.2
+image[nw][1]=p128_sign_schwebebahn_signals_hex.2.0
+image[n][1]=p128_sign_schwebebahn_signals_hex.2.1
+image[ne][1]=p128_sign_schwebebahn_signals_hex.2.2
+image[se][2]=p128_sign_schwebebahn_signals_hex.0.0
+image[s][2]=p128_sign_schwebebahn_signals_hex.0.1
+image[sw][2]=p128_sign_schwebebahn_signals_hex.0.2
+image[nw][2]=p128_sign_schwebebahn_signals_hex.1.3
+image[n][2]=p128_sign_schwebebahn_signals_hex.1.4
+image[ne][2]=p128_sign_schwebebahn_signals_hex.1.5
 Icon=> p128_sign_schwebebahn_signals.1.12
 Cursor=p128_sign_schwebebahn_signals.1.13
 
 ------------------------------------------------------
 
 obj=roadsign
-copyright=yoshi&gauthier
+copyright=yoshi&gauthier & hextrans
 Name=choose_signal_monorail
 waytype=monorail_track
 cost=4000
@@ -41,68 +67,112 @@ maintenance=4000
 is_signal=1
 free_route=1
 
-Image[n,se,s,nw][0-1]=p128_sign_schwebebahn_signals.2.<4*$1 + $0>
-Image[ne,sw][0-1]=p128_sign_schwebebahn_signals.2.<4*$1 + 2*$0>
+image[se][0]=p128_sign_schwebebahn_signals_hex.2.3
+image[s][0]=p128_sign_schwebebahn_signals_hex.2.4
+image[sw][0]=p128_sign_schwebebahn_signals_hex.2.5
+image[nw][0]=p128_sign_schwebebahn_signals_hex.3.0
+image[n][0]=p128_sign_schwebebahn_signals_hex.3.1
+image[ne][0]=p128_sign_schwebebahn_signals_hex.3.2
+image[se][1]=p128_sign_schwebebahn_signals_hex.2.3
+image[s][1]=p128_sign_schwebebahn_signals_hex.2.4
+image[sw][1]=p128_sign_schwebebahn_signals_hex.2.5
+image[nw][1]=p128_sign_schwebebahn_signals_hex.3.3
+image[n][1]=p128_sign_schwebebahn_signals_hex.3.4
+image[ne][1]=p128_sign_schwebebahn_signals_hex.3.5
 Icon=> p128_sign_schwebebahn_signals.2.12
 Cursor=p128_sign_schwebebahn_signals.2.13
 
 ------------------------------------------------------
 
 obj=roadsign
-copyright=yoshi&gauthier
+copyright=yoshi&gauthier & hextrans
 Name=long_signal_monorail
 waytype=monorail_track
 cost=4000
 maintenance=4000
 is_longblocksignal=1
 
-Image[n,se,s,nw][0-1]=p128_sign_schwebebahn_signals.3.<4*$1 + $0>
-Image[ne,sw][0-1]=p128_sign_schwebebahn_signals.3.<4*$1 + 2*$0>
+image[se][0]=p128_sign_schwebebahn_signals_hex.4.0
+image[s][0]=p128_sign_schwebebahn_signals_hex.4.1
+image[sw][0]=p128_sign_schwebebahn_signals_hex.4.2
+image[nw][0]=p128_sign_schwebebahn_signals_hex.4.3
+image[n][0]=p128_sign_schwebebahn_signals_hex.4.4
+image[ne][0]=p128_sign_schwebebahn_signals_hex.4.5
+image[se][1]=p128_sign_schwebebahn_signals_hex.4.0
+image[s][1]=p128_sign_schwebebahn_signals_hex.4.1
+image[sw][1]=p128_sign_schwebebahn_signals_hex.4.2
+image[nw][1]=p128_sign_schwebebahn_signals_hex.5.0
+image[n][1]=p128_sign_schwebebahn_signals_hex.5.1
+image[ne][1]=p128_sign_schwebebahn_signals_hex.5.2
 Icon=> p128_sign_schwebebahn_signals.3.12
 Cursor=p128_sign_schwebebahn_signals.3.13
 
 ------------------------------------------------------
 
 obj=roadsign
-copyright=yoshi&gauthier
+copyright=yoshi&gauthier & hextrans
 Name=end_of_choose_monorail
 waytype=monorail_track
 cost=4000
 maintenance=4000
 end_of_choose=1
 
-Image[n,se,s,nw][0]=p128_sign_schwebebahn_signals.4.<$0>
-Image[ne,sw][0]=p128_sign_schwebebahn_signals.4.<2*$0>
+image[se][0]=p128_sign_schwebebahn_signals_hex.5.3
+image[s][0]=p128_sign_schwebebahn_signals_hex.5.4
+image[sw][0]=p128_sign_schwebebahn_signals_hex.5.5
+image[nw][0]=p128_sign_schwebebahn_signals_hex.6.0
+image[n][0]=p128_sign_schwebebahn_signals_hex.6.1
+image[ne][0]=p128_sign_schwebebahn_signals_hex.6.2
 Icon=> p128_sign_schwebebahn_signals.4.12
 Cursor=p128_sign_schwebebahn_signals.4.13
 
 ------------------------------------------------------
 
 obj=roadsign
-copyright=yoshi&gauthier
+copyright=yoshi&gauthier & hextrans
 Name=one_way_signal_monorail
 waytype=monorail_track
 cost=4000
 maintenance=4000
 single_way=1
 
-Image[n,se,s,nw][0]=p128_sign_schwebebahn_signals.5.<$0>
-Image[ne,sw][0]=p128_sign_schwebebahn_signals.5.<2*$0>
+image[se][0]=p128_sign_schwebebahn_signals_hex.5.3
+image[s][0]=p128_sign_schwebebahn_signals_hex.5.4
+image[sw][0]=p128_sign_schwebebahn_signals_hex.5.5
+image[nw][0]=p128_sign_schwebebahn_signals_hex.6.3
+image[n][0]=p128_sign_schwebebahn_signals_hex.6.4
+image[ne][0]=p128_sign_schwebebahn_signals_hex.6.5
 Icon=> p128_sign_schwebebahn_signals.5.12
 Cursor=p128_sign_schwebebahn_signals.5.13
 
 ------------------------------------------------------
 
 obj=roadsign
-copyright=yoshi&gauthier
+copyright=yoshi&gauthier & hextrans
 Name=prioritySignal_Monorail
 waytype=monorail_track
 cost=1500
 maintenance=1500
 is_prioritysignal=1
 
-Image[n,se,s,nw][0-2]=p128_sign_schwebebahn_signals.6.<4*$1 + $0>
-Image[ne,sw][0-2]=p128_sign_schwebebahn_signals.6.<4*$1 + 2*$0>
+image[se][0]=p128_sign_schwebebahn_signals_hex.7.0
+image[s][0]=p128_sign_schwebebahn_signals_hex.7.1
+image[sw][0]=p128_sign_schwebebahn_signals_hex.7.2
+image[nw][0]=p128_sign_schwebebahn_signals_hex.7.3
+image[n][0]=p128_sign_schwebebahn_signals_hex.7.4
+image[ne][0]=p128_sign_schwebebahn_signals_hex.7.5
+image[se][1]=p128_sign_schwebebahn_signals_hex.7.0
+image[s][1]=p128_sign_schwebebahn_signals_hex.7.1
+image[sw][1]=p128_sign_schwebebahn_signals_hex.7.2
+image[nw][1]=p128_sign_schwebebahn_signals_hex.8.0
+image[n][1]=p128_sign_schwebebahn_signals_hex.8.1
+image[ne][1]=p128_sign_schwebebahn_signals_hex.8.2
+image[se][2]=p128_sign_schwebebahn_signals_hex.7.0
+image[s][2]=p128_sign_schwebebahn_signals_hex.7.1
+image[sw][2]=p128_sign_schwebebahn_signals_hex.7.2
+image[nw][2]=p128_sign_schwebebahn_signals_hex.8.3
+image[n][2]=p128_sign_schwebebahn_signals_hex.8.4
+image[ne][2]=p128_sign_schwebebahn_signals_hex.8.5
 Icon=> p128_sign_schwebebahn_signals.6.12
 Cursor=p128_sign_schwebebahn_signals.6.13
 
