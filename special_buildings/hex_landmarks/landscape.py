@@ -8,6 +8,10 @@ import numpy as np
 
 from tools.threed.building_kit import add_beam, plot_corners
 from tools.threed.factory_kit import fence, fence_round
+from tools.threed.plot import (
+    COBBLE, CORNERS, GLASS, GOLD, PLOT, RED, SLATE, WHITE, arches, broadleaf,
+    cypress, dome, gabled, lathe, limb, loft, on_wall, paved, railing, slab,
+    spire, viewer)
 from tools.threed.props import (
     along, fir, hedge, lantern, motorcar, shade, shrub)
 from tools.threed.render import unit
@@ -15,11 +19,6 @@ from tools.threed.sights import cross, dormer, steps
 from tools.threed.solids import (
     add_block, add_face, add_frustum, add_roof, add_solid, add_spheroid)
 from tools.threed.textures import foliage, masonry, sheeting, windows
-
-from .parts import (
-    COBBLE, CORNERS, GLASS, GOLD, PLOT, RED, SLATE, WHITE, arches, broadleaf,
-    cypress, dome, gabled, lathe, limb, loft, on_wall, paved, railing, slab,
-    spire, viewer)
 
 FIR = (48, 66, 44)
 

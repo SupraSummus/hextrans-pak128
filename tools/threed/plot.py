@@ -1,16 +1,27 @@
-"""What the landmarks share: colours, the season, the ground they stand
-on, walls, trees, domes."""
+"""Kit for a one-tile building that follows its pak128 original.
+
+The square tile, 128 px wide, becomes the plot of `PLOT`, so in a cell
+of the original, `x` px right of its middle and `y` px above its lower
+tip,
+
+    x = 51.6 (s + p)        y = 32 + 63.5 z - 25.4 (s - p)
+
+and what stands on the plot is read off the cell with these.  `s` runs
+towards the lower right and `p` towards the upper right, so the walls
+that show face `+s` and `-p`.  `tools/threed/square_diff.py` lays the
+model over the original.
+"""
 from __future__ import annotations
 
 import math
 
-from tools.threed.building_kit import add_beam, wall_quad
-from tools.threed.props import along, pitched, shade
-from tools.threed.shaders import speckle_shader
-from tools.threed.sights import arch_door
-from tools.threed.solids import (
+from .building_kit import add_beam, wall_quad
+from .props import along, pitched, shade
+from .shaders import speckle_shader
+from .sights import arch_door
+from .solids import (
     Frame, add_face, add_frustum, add_solid, add_spheroid, ngon)
-from tools.threed.textures import foliage, render_coat, yard
+from .textures import foliage, render_coat, yard
 
 SNOW = (238, 240, 244)
 COBBLE = (124, 128, 114)
@@ -105,16 +116,14 @@ def railing(model, fr: Frame, s, p, r, z, h, colour, *, n=14):
             limb(model, fr, [(a, b, z + q), (c, d, z + q)], 0.01, colour)
 
 
-# How a wall is named, by the side of the frame it faces, and its inward
-# direction.  The camera sees "s" and "p" of a building in the first or
-# only layout of its original.
+# The walls, by the side of the frame they face, and their inward
+# directions: +s, -p and the two behind them.
 INWARD = {"s": (-1, 0), "p": (0, 1), "back s": (1, 0), "back p": (0, -1)}
 
 
 def bays(side, wall, at, w):
     """Ends and inward direction of stretches `w` wide at each of `at`
-    along the wall at `wall` that faces `+s` (`side` "s"), `-p` ("p"),
-    `-s` ("back s") or `+p` ("back p")."""
+    along the wall at `wall` on a `side` of `INWARD`."""
     for t in at:
         a, b = t - w / 2, t + w / 2
         yield (((a, wall), (b, wall)) if side.endswith("p") else

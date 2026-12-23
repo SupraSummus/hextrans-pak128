@@ -1,28 +1,28 @@
 """The one-tile station buildings, each after its pak128 original.
 
 A builder takes the frame of the picture pak128 drew of its first
-layout, `s` towards the lower right and `p` towards the upper right:
-its left wall, `-p`, faces the side the building faces.
+layout (`tools/threed/plot.py`): the left wall, `-p`, faces the side the
+building faces.
 """
 from __future__ import annotations
 
 import math
 
-from special_buildings.hex_landmarks.parts import (
-    GLASS, LAWN, PLOT, SLATE, WHITE, arches, broadleaf, gabled,
-    lathe, limb, on_wall, paved, railing)
 from tools.threed.hex_synth import HEX_CORNER_XY
+from tools.threed.plot import (
+    GLASS, LAWN, PLOT, SLATE, WHITE, arches, broadleaf, gabled, lathe, limb,
+    on_wall, paved, railing)
 from tools.threed.props import (
     along, hedge, pitched, rect, ring_solid, shade, shrub, steel_tank, truck,
-    wheels)
+    wall_sign, wheels)
 from tools.threed.render import METAL
 from tools.threed.shaders import speckle_shader
 from tools.threed.sights import dormer, stack, steps
 from tools.threed.solids import (
     Frame, add_block, add_face, add_frustum, add_prism, add_spheroid, ngon)
 from tools.threed.textures import (
-    felt, flowers, lettering, masonry, render_coat, roofing, seams,
-    sheeting, weathered, windows, yard)
+    felt, flowers, masonry, render_coat, roofing, seams, sheeting,
+    weathered, windows, yard)
 
 SIDES = ("s", "p", "back s", "back p")
 YELLOW = (236, 204, 20)
@@ -33,9 +33,9 @@ SHUTTER = (84, 84, 80)
 BRICK = (176, 74, 52)
 
 
-# --- Parts --------------------------------------------------------------------
+# --- Parts -------------------------------------------------------------------
 
-def slab(model, fr: Frame, look, corners, h, colour=CONCRETE):
+def platform(model, fr: Frame, look, corners, h, colour=CONCRETE):
     """A platform over plan `corners`, `h` high."""
     top = look.lawn(colour)
     add_prism(model, fr, corners, 0.0, h, top, side_color=colour,
@@ -51,6 +51,19 @@ def panes(model, fr: Frame, side, wall, at, w, z0, z1, *, glass=GLASS,
             [a + (k - (leaves - 1) / 2) * leaf for a in at
              for k in range(leaves)],
             leaf - t, z0 + t, z1 - t, glass, 0.012)
+
+
+def on_ground(model, fr: Frame, s0, s1, p0, p1, colour, z=0.005):
+    """A painted line."""
+    add_face(model, [fr.world(s, p, z) for s, p in rect(s0, s1, p0, p1)],
+             colour, outward=fr.world(0, 0, -1))
+
+
+def normal(a, b, c, d):
+    """Left of the way from `(a, b)` to `(c, d)`, out of a ring that runs
+    clockwise."""
+    n = math.dist((a, b), (c, d))
+    return (b - d) / n, (c - a) / n
 
 
 def quoins(model, fr: Frame, corners, z0, z1, colour, w=0.022):
@@ -101,7 +114,7 @@ def booth(model, fr: Frame, s0, s1, p0, p1, h):
               glass=(44, 48, 50), frame=(150, 150, 144))
 
 
-# --- Stations and post --------------------------------------------------------
+# --- Stations and post -------------------------------------------------------
 
 def almuthof(model, fr, look):
     """A small timber station on its own platform at the back of the
@@ -109,7 +122,8 @@ def almuthof(model, fr, look):
     at its right end."""
     red, boards = (178, 72, 68), (150, 96, 54)
     slates, z = look.roof((90, 90, 86)), 0.1
-    slab(model, fr, look, rect(-PLOT, PLOT, 0.12, PLOT), z, (112, 114, 114))
+    platform(model, fr, look, rect(-PLOT, PLOT, 0.12, PLOT), z,
+             (112, 114, 114))
     coat = sheeting(fr, red, pitch=0.04, depth=0.1)
     gabled(model, fr, -0.54, 0.2, 0.2, 0.56, 0.27, 0.47, red, slates,
            coat=coat, z0=z)
@@ -185,12 +199,8 @@ def post_office(model, fr, look):
     # The passage from the front into the yard.
     for side, wall, s in (("p", -0.15, 0.38), ("back p", back, 0.42)):
         arches(model, fr, side, wall, (s,), 0.17, 0.25, (58, 54, 56), stone)
-    add_face(model, [fr.world(s, back + 0.035, z) for s, z in
-                     ((0.3, 0.385), (-0.3, 0.385), (-0.3, 0.505),
-                      (0.3, 0.505))],
-             stone, outward=fr.world(0, 0, 0.4),
-             shader=lettering(fr, "POSTAMT", (64, 64, 66), stone, along="s",
-                              start=0.27, z0=0.388, dot=-0.0156))
+    wall_sign(model, fr, "POSTAMT", (0.0, back), "s", 1, 0.388, dot=0.0156,
+              ink=(64, 64, 66), board=stone, off=0.035)
     on_wall(model, fr, "back p", back, (0.0,), 0.08, 0.05, 0.25, (92, 56, 40))
     steps(model, along(fr, 0.0, back, 90), 0.0, 0.1, -0.1, 0.1, 0.05,
           (200, 200, 196))
@@ -240,8 +250,8 @@ def modern_post_office(model, fr, look):
         out = []
         for i, (s, p) in enumerate(outline):
             (a, b), (c, e) = outline[i - 1], outline[(i + 1) % n]
-            na = _normal(a, b, s, p)
-            nb = _normal(s, p, c, e)
+            na = normal(a, b, s, p)
+            nb = normal(s, p, c, e)
             k = d / (1 + na[0] * nb[0] + na[1] * nb[1])
             out.append((s + (na[0] + nb[0]) * k, p + (na[1] + nb[1]) * k))
         return out
@@ -252,12 +262,10 @@ def modern_post_office(model, fr, look):
     fan = outline[k:] + outline[:k]
     add_prism(model, fr, fan, 0.0, h, dark, top_shader=felt(fr, roof),
               side_color=grey, side_shader=render_coat(fr, grey, stain=0.05))
-    rim, wide = outline, grown(0.012)
-    inner = grown(-0.045)
-    for i in range(len(rim)):
-        j = (i + 1) % len(rim)
-        ring_solid(model, fr, [wide[i], wide[j], inner[j], inner[i]], h - 0.03,
-                   [wide[i], wide[j], inner[j], inner[i]], h + 0.02, dark)
+    wide, inner = grown(0.012), grown(-0.045)
+    for i in range(len(outline)):
+        quad = [wide[i - 1], wide[i], inner[i], inner[i - 1]]
+        ring_solid(model, fr, quad, h - 0.03, quad, h + 0.02, dark)
 
     # The front: glass round the corner, the band above it.
     front = [(s0, -0.1), *arc, (0.3, p1)]
@@ -265,7 +273,7 @@ def modern_post_office(model, fr, look):
     for path, off, z0, z1, colour in ((front, 0.006, 0.02, 0.23, glass),
                                       (band, 0.03, 0.23, 0.3, YELLOW)):
         for (a, b), (c, d) in zip(path, path[1:]):
-            ns, np_ = _normal(a, b, c, d)
+            ns, np_ = normal(a, b, c, d)
             quad = [(a, b), (c, d), (c + ns * off, d + np_ * off),
                     (a + ns * off, b + np_ * off)]
             ring_solid(model, fr, quad, z0, quad, z1, colour)
@@ -275,12 +283,8 @@ def modern_post_office(model, fr, look):
                   0.23, (34, 38, 36))
     on_wall(model, fr, "back p", p1, (0.45,), 0.2, 0.0, 0.23, (110, 110, 110))
     limb(model, fr, [(0.35, 0.45, 0.04), (0.55, 0.45, 0.04)], 0.02, gold)
-    add_face(model, [fr.world(s, p1 + 0.006, z) for s, z in
-                     ((0.42, 0.36), (-0.14, 0.36), (-0.14, 0.5),
-                      (0.42, 0.5))],
-             grey, outward=fr.world(0, 0, 0.4),
-             shader=lettering(fr, "POSTAMT", (74, 74, 74), grey, along="s",
-                              start=0.4, z0=0.375, dot=-0.0156))
+    wall_sign(model, fr, "POSTAMT", (0.13, p1), "s", 1, 0.375, dot=0.0156,
+              ink=(74, 74, 74), board=grey, off=0.006)
     on_wall(model, fr, "back s", s0, (-0.44, -0.36), 0.03, 0.07, 0.2, slot)
 
     # The yard.
@@ -306,14 +310,7 @@ def modern_post_office(model, fr, look):
         mail_bike(model, fr, s, p, 20)
 
 
-def _normal(a, b, c, d):
-    """Left of the way from `(a, b)` to `(c, d)`, out of a ring that runs
-    clockwise."""
-    n = math.dist((a, b), (c, d))
-    return (b - d) / n, (c - a) / n
-
-
-# --- The Avila town houses ----------------------------------------------------
+# --- The Avila town houses ---------------------------------------------------
 
 def avila(floors, eave):
     """A town house as wide as the plot: `floors` of five windows a side,
@@ -389,7 +386,8 @@ def avila_warehouse(model, fr, look):
     wall, white = (150, 130, 96), (232, 230, 214)
     grey, z = (120, 120, 112), 0.1
     tin = look.roof((124, 123, 116))
-    slab(model, fr, look, rect(-PLOT, PLOT, -PLOT, PLOT), z, (186, 184, 168))
+    platform(model, fr, look, rect(-PLOT, PLOT, -PLOT, PLOT), z,
+             (186, 184, 168))
     s0, s1, p0, p1, eave = -0.57, 0.57, -0.47, 0.52, 0.43
     pitched(model, fr, s0, s1, p0, p1, eave, 0.67, render_coat(fr, wall), tin,
             z0=z, wall_colour=wall, over=0.05, tiles=lambda f, c: seams(
@@ -428,7 +426,7 @@ def avila_warehouse(model, fr, look):
           n=8)
 
 
-# --- Goods --------------------------------------------------------------------
+# --- Goods -------------------------------------------------------------------
 
 def bulk(model, fr, look):
     """A cobbled yard in the corner of two brick walls: a hopper on orange
@@ -476,12 +474,6 @@ def bulk(model, fr, look):
     limb(model, fr, [(0.08, 0.45, 0.09), (0.2, 0.45, 0.05)], 0.04, YELLOW)
     for t in (-0.3, -0.15, 0.0, 0.15):
         on_ground(model, fr, t, t + 0.08, 0.14, 0.16, YELLOW)
-
-
-def on_ground(model, fr: Frame, s0, s1, p0, p1, colour, z=0.005):
-    """A painted line."""
-    add_face(model, [fr.world(s, p, z) for s, p in rect(s0, s1, p0, p1)],
-             colour, outward=fr.world(0, 0, -1))
 
 
 def big_car(model, fr: Frame, s, p, colour):
@@ -597,9 +589,8 @@ def control(model, fr, look):
               side_shader=flowers(green, (240, 20, 10), share=0.4))
     shrub(model, fr, 0.14, 0.18, 0.12, colour=(74, 24, 84))
     leaf = (92, 130, 48)
-    for s, p, h, r in ((-0.44, -0.3, 0.36, 0.15), (0.33, -0.3, 0.36, 0.15),
-                       (0.4, 0.09, 0.36, 0.15)):
-        broadleaf(model, fr, s, p, h, r, look, leaf)
+    for s, p in ((-0.44, -0.3), (0.33, -0.3), (0.4, 0.09)):
+        broadleaf(model, fr, s, p, 0.36, 0.15, look, leaf)
     for s in (-0.38, 0.4):
         limb(model, fr, [(s, -0.41, 0), (s, -0.41, 0.13)], 0.014, dark)
         add_spheroid(model, fr, s, -0.41, 0.15, 0.022, (252, 244, 60),
@@ -718,8 +709,8 @@ def goods(model, fr, look):
             limb(model, fr, [(0.585, p, 0), (0.585, p, 0.22 + up)], 0.016,
                  (80, 80, 76))
     add_block(model, fr, 0.43, 0.53, -0.4, 0.56, 0.0, 0.05, (112, 106, 92))
-    for p, c in ((-0.3, LAWN), (0.05, LAWN), (0.2, LAWN), (0.45, LAWN)):
-        add_block(model, fr, 0.45, 0.51, p - 0.05, p + 0.05, 0.05, 0.1, c)
+    for p in (-0.3, 0.05, 0.2, 0.45):
+        add_block(model, fr, 0.45, 0.51, p - 0.05, p + 0.05, 0.05, 0.1, LAWN)
     for s, p in ((0.5, -0.54), (0.5, -0.46), (0.55, 0.02), (0.5, 0.36)):
         add_frustum(model, fr, s, p, 0.035, 0.035, 0.0, 0.11, (92, 90, 84),
                     n=9)
@@ -730,7 +721,8 @@ def modern_warehouse(model, fr, look):
     of roller doors at either end, machines on the flat roof."""
     wall, blue, door = (232, 228, 222), (120, 158, 204), (70, 120, 164)
     dark, z = (54, 52, 50), 0.09
-    slab(model, fr, look, rect(-PLOT, PLOT, -PLOT, PLOT), z, (186, 184, 176))
+    platform(model, fr, look, rect(-PLOT, PLOT, -PLOT, PLOT), z,
+             (186, 184, 176))
     w, top = 0.57, 0.64
     add_block(model, fr, -w, w, -w, w, z, 0.59, wall,
               side_shader=render_coat(fr, wall),
@@ -766,14 +758,12 @@ def modern_warehouse(model, fr, look):
         for q in (-0.05, 0.05):
             limb(model, fr, [(s + q, 0.36, 0.59), (s + q, 0.36, 0.68)],
                  0.014, SLATE)
-        add_face(model, [fr.world(s + a, 0.3 + b, h) for a, b, h in
-                         ((-0.075, -0.075, 0.61), (0.075, -0.075, 0.61),
-                          (0.075, 0.075, 0.7), (-0.075, 0.075, 0.7))],
-                 (44, 52, 56), outward=fr.world(s, 0.3, 0.5))
-        add_face(model, [fr.world(s + a, 0.301 + b, h) for a, b, h in
-                         ((-0.075, -0.075, 0.61), (0.075, -0.075, 0.61),
-                          (0.075, 0.075, 0.7), (-0.075, 0.075, 0.7))],
-                 (92, 96, 98), outward=fr.world(s, 0.3, 0.8))
+        for q, h, colour in ((0.0, 0.5, (44, 52, 56)),
+                             (0.001, 0.8, (92, 96, 98))):   # face and back
+            add_face(model, [fr.world(s + a, 0.3 + q + b, z1) for a, b, z1 in
+                             ((-0.075, -0.075, 0.61), (0.075, -0.075, 0.61),
+                              (0.075, 0.075, 0.7), (-0.075, 0.075, 0.7))],
+                     colour, outward=fr.world(s, 0.3, h))
     add_block(model, fr, 0.14, 0.42, -0.38, -0.14, 0.59, 0.594,
               look.roof((132, 114, 102)))
     s, p = -0.2, -0.3
@@ -782,18 +772,15 @@ def modern_warehouse(model, fr, look):
     add_spheroid(model, fr, s, p, 0.86, 0.022, (250, 40, 32), rings=4, n=8)
 
 
-# --- High platforms -----------------------------------------------------------
-
-def hexagon(fr: Frame):
-    """The tile's own outline in `fr`: a platform joins the next one."""
-    return [fr.local(x, y) for x, y in HEX_CORNER_XY]
-
+# --- High platforms ----------------------------------------------------------
 
 PLATFORM = (188, 188, 188)
 
 
 def plain_platform(model, fr, look):
-    slab(model, fr, look, hexagon(fr), 0.03, PLATFORM)
+    """A slab as wide as the tile, to join the next one."""
+    platform(model, fr, look, [fr.local(x, y) for x, y in HEX_CORNER_XY], 0.03,
+             PLATFORM)
 
 
 def ramp_platform(model, fr, look):
@@ -802,11 +789,13 @@ def ramp_platform(model, fr, look):
     z, w, back = 0.09, 0.3, 0.36
     edge, side = math.sqrt(3) / 2, 1 - back / math.sqrt(3)
     f = along(fr, 0.0, 0.0, -90)        # `s` out over the ramp
-    slab(model, f, look, [(back, -side), (back, side), (0, 1), (-edge, 0.5),
-                          (-edge, -0.5), (0, -1)], z, PLATFORM)
+    platform(model, f, look, [(back, -side), (back, side), (0, 1),
+                              (-edge, 0.5), (-edge, -0.5), (0, -1)], z,
+             PLATFORM)
     for q in (-1, 1):
-        slab(model, f, look, [(back, q * w), (edge, q * w), (edge, q * 0.5),
-                              (back, q * side)], z, PLATFORM)
+        platform(model, f, look, [(back, q * w), (edge, q * w),
+                                  (edge, q * 0.5), (back, q * side)], z,
+                 PLATFORM)
         for k in range(12):
             a = back + (edge - back) * k / 12
             add_block(model, f, a, a + (edge - back) / 12,

@@ -149,8 +149,8 @@ where the tree breaks one, that is debt.
 | crossing | `infrastructure/road_rail_crossings/hex_crossings/`, `infrastructure/road_water_crossings/hex_drawbridges/` | `crossing.py` |
 | stop, depot | `infrastructure/road_stops/hex_stops/` | `building_kit.py` |
 | city building | `cityhouses/hex_houses/` | `city.py`, `blocks.py` |
-| one-tile attraction | `special_buildings/hex_landmarks/` | `building_kit.py`, `props.py`, `sights.py` |
-| one-tile station building | `infrastructure/station_buildings/hex_station_buildings/` | `hex_landmarks/parts.py`, `props.py` |
+| one-tile attraction | `special_buildings/hex_landmarks/` | `plot.py`, `props.py`, `sights.py` |
+| one-tile station building | `infrastructure/station_buildings/hex_station_buildings/` | `plot.py`, `props.py` |
 | town hall | `special_buildings/townhalls/hex_townhalls/` | `building_kit.py` |
 | factory | `factories/hex_mines/`, `factories/hex_oil/` (3x3) | `sites.py`, `factory_kit.py` |
 | attraction, large station | `special_buildings/hex_city_sights/`, `infrastructure/station_buildings/hex_large_stations/` | `sites.py`, `props.py`, `sights.py`, `textures.py` |

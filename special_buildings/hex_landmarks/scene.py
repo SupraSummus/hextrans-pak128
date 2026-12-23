@@ -4,19 +4,10 @@ hex grid.
 Forty-eight landmarks, each its own `.dat` under
 `special_buildings/monuments`, `city` and `landscape`.  `LANDMARKS`
 maps each building's name to a function that builds it in the frame of
-the side it faces, in the module named after its folder; `parts.py` is
-what they share.  A building with one layout faces SE, so it shows two
-sides as pak128's did; one with two faces S and SE.  Winter, where the
-`.dat` has it, puts snow on roofs and lawns.
-
-Each follows its original.  The square tile, 128 px wide, becomes the
-plot of `PLOT`, so in a cell of the original, `x` px right of its middle
-and `y` px above its lower tip,
-
-    x = 51.6 (s + p)        y = 32 + 63.5 z - 25.4 (s - p)
-
-and what stands on the plot is read off the cell with these.
-`tools/threed/square_diff.py` lays the two over each other.
+the side it faces, in the module named after its folder, on the plot of
+`tools/threed/plot.py`.  A building with one layout faces SE, so it
+shows two sides as pak128's did; one with two faces S and SE.  Winter,
+where the `.dat` has it, puts snow on roofs and lawns.
 
     python3 -m special_buildings.hex_landmarks.scene
     python3 -m special_buildings.hex_landmarks.scene --preview out.png
@@ -30,18 +21,14 @@ import re
 from functools import partial
 from pathlib import Path
 
-from PIL import Image
-
 from tools.threed.blocks import FACES
-from tools.threed.building import composite, ground_cell, render_tiles
-from tools.threed.building_kit import AMBIENT, bake_seasons
-from tools.threed.hex_synth import HexGeom
+from tools.threed.building_kit import bake_seasons, preview
+from tools.threed.plot import PLOT, Look
 from tools.threed.render import Model
 from tools.threed.square_diff import View
 from tools.threed.way import edge_frame
 
 from . import city, landscape, monuments
-from .parts import Look, PLOT
 
 SPECIAL_DIR = Path(__file__).resolve().parent.parent
 LEVELS = 5          # heights a landmark may take, for the tallest tower
@@ -108,23 +95,6 @@ def bake_pakset() -> None:
                      levels=LEVELS)
 
 
-def preview(out: Path) -> None:
-    grass = ground_cell(HexGeom())
-    names = list(LANDMARKS)
-    cells = [composite(render_tiles(model_of(n, "SE"), (1, 1),
-                                    levels=LEVELS, ambient=AMBIENT), grass)
-             for n in names]
-    w = max(c.width for c in cells)
-    h = max(c.height for c in cells)
-    cols = 8
-    sheet = Image.new("RGBA",
-                      (w * cols, h * ((len(cells) + cols - 1) // cols)))
-    for k, c in enumerate(cells):
-        sheet.alpha_composite(c, ((k % cols) * w,
-                                  (k // cols) * h + h - c.height))
-    sheet.save(out)
-
-
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("--preview", type=Path,
@@ -132,6 +102,7 @@ if __name__ == "__main__":
                          "instead of baking")
     a = ap.parse_args()
     if a.preview:
-        preview(a.preview)
+        preview([model_of(name, "SE") for name in LANDMARKS], (1, 1),
+                a.preview, levels=LEVELS, cols=8)
     else:
         bake_pakset()
