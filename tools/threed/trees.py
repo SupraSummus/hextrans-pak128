@@ -55,7 +55,7 @@ def shell(model, fr: Frame, s, p, z0, z1, r, outline, shader, bulge, n=9):
                      shader=shader)
 
 
-def boughs(model, fr: Frame, s, p, z0, z1, r, thick, n=9):
+def boughs(model, fr: Frame, s, p, z0, z1, r, thick, bark=BARK, n=9):
     """From the trunk at `(s, p)` up to the edge of the crown, two twigs
     on each."""
     for k in range(n):
@@ -68,23 +68,25 @@ def boughs(model, fr: Frame, s, p, z0, z1, r, thick, n=9):
             return fr.world(s + q * along * math.cos(a + turn),
                             p + q * along * math.sin(a + turn),
                             foot + (z - foot) * up)
-        add_beam(model, at(0, 0, 0), at(0, 1, 1), thick, BARK)
+        add_beam(model, at(0, 0, 0), at(0, 1, 1), thick, bark)
         for turn, up in ((0.6, 0.8), (-0.6, 1.15)):
             x, y = at(0, 0.45, 0.45), at(turn, 0.95, up)
             add_face(model, [x, y, (*y[:2], y[2] + 0.02),
-                             (*x[:2], x[2] + 0.02)], BARK)
+                             (*x[:2], x[2] + 0.02)], bark)
 
 
 def tree(model, fr: Frame, s, p, h, r, colour, outline=BROAD, *, z=0.0,
          foot=0.22, evergreen=False, snow=False, bark=BARK, airy=False):
     """A tree `h` tall on `z`, its crown `r` round from `foot * h` up;
-    the winter one with `snow`.  `bark` is the trunk's."""
+    the winter one with `snow`.  `bark` is that of the trunk and the
+    boughs."""
     z0, z1 = z + foot * h, z + h
     if foot:
         add_frustum(model, fr, s, p, 0.008 + 0.02 * h, 0.006 + 0.008 * h,
                     z, z + 0.75 * h, bark, n=6)
     if not evergreen:
-        boughs(model, fr, s, p, z0, z1, r, 0.012 + (not airy) * 0.012 * h)
+        boughs(model, fr, s, p, z0, z1, r, 0.012 + (not airy) * 0.012 * h,
+               bark)
     centre = fr.world(s, p, 0)[:2]
     size = 0.035 if airy else 0.03 + 0.18 * r
     for layer, (reach, tone, gaps) in enumerate(AIRY if airy else SHELLS,
