@@ -152,7 +152,8 @@ where the tree breaks one, that is debt.
 | city building | `cityhouses/measure.py`, `cityhouses/hex_work/` | `city.py` |
 | one-tile attraction | `special_buildings/hex_landmarks/` | `plot.py`, `props.py`, `sights.py` |
 | one-tile station building | `infrastructure/station_buildings/hex_station_buildings/` | `plot.py`, `props.py` |
-| town hall | `special_buildings/townhalls/hex_townhalls/` | `building_kit.py` |
+| town hall | `special_buildings/townhalls/hex_townhalls/`, `…/hex_palace/` | `sites.py`, `plot.py`, `drawn.py` |
+| headquarters | `infrastructure/headquarters/hex_hq/` | `sites.py`, `plot.py`, `trees.py` |
 | factory | `factories/hex_mines/`, `factories/hex_oil/` (3x3) | `sites.py`, `props.py`, `factory_kit.py` |
 | attraction, large station | `special_buildings/hex_city_sights/`, `infrastructure/station_buildings/hex_large_stations/` | `sites.py`, `props.py`, `sights.py`, `textures.py` |
 | vehicle, private car | `vehicles/hex_vehicles/` | `sprite_kit.py` |

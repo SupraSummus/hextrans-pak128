@@ -8,14 +8,13 @@ import math
 import numpy as np
 
 from tools.threed.building_kit import wall_quad
+from tools.threed.drawn import area, drawn, fine_tiles
 from tools.threed.plot import lathe, limb, on_wall
 from tools.threed.props import along, fir, plot_of, rect, shade, shrub
 from tools.threed.render import Model
 from tools.threed.solids import (
     Frame, add_block, add_face, add_frustum, add_spheroid)
 from tools.threed.textures import cloud, sheeting, yard
-
-from .drawn import area, drawn, fine_tiles
 
 DIMS = (2, 2)
 PLOT = plot_of(DIMS, (120, 1.24, 1.24))
