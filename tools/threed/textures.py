@@ -63,6 +63,20 @@ def masonry(fr: Frame, base, *, h=0.036, w=0.085, vary=0.22, joint=0.86):
     return _z(shader)
 
 
+def streaked(fr: Frame, wall, dark, *, length=0.35, h=0.024, share=0.45):
+    """`wall`, a shader, under soot of colour `dark` in level streaks
+    `length` long and `h` high."""
+    dark = np.array(dark, float)
+
+    def shader(wx, wy, sx, sy, wz):
+        rgb, keep = wall(wx, wy, sx, sy, wz)
+        s, p = fr.local(wx, wy)
+        n = cloud((s + p) / length, wz / h, 1.0)
+        m = np.clip((n - 1 + share) * 2.4, 0, 0.8)[:, None]
+        return rgb * (1 - m) + dark * m, keep
+    return _z(shader)
+
+
 def render_coat(fr: Frame, base, *, stain=0.12):
     """Plaster or concrete, darker in streaks and towards the ground."""
     base = np.array(base, float)
@@ -238,6 +252,32 @@ def yard(fr: Frame, base, *, zones=(), discs=(), lines=(), blotch=0.16,
             m = np.hypot(s - s0 - t * ds, p - p0 - t * dp) < w / 2
             rgb[m] = np.array(colour, float) * k[m]
         return _all(rgb)
+    return shader
+
+
+def gravelled(plot, rim, drives, *, lawn=(104, 126, 50), stone=(124, 124, 100),
+              tarmac=(90, 93, 94)):
+    """Pebbles, tufts among them, as far as a ragged `rim` of grass along
+    the edges of the plot `(frame, half_s, half_p)`, and `drives` of
+    asphalt, `(s0, s1, p0, p1)`."""
+    fr, half_s, half_p = plot
+    grass = yard(fr, lawn, blotch=0.4, grain=0.3)
+    asphalt = yard(fr, tarmac, blotch=0.36, grain=0.1)
+    stones = np.array(stone, float)
+
+    def shader(wx, wy, sx, sy):
+        s, p = fr.local(wx, wy)
+        rgb, keep = grass(wx, wy, sx, sy)
+        n = _grain(sx, sy)
+        edge = np.minimum(half_s - np.abs(s), half_p - np.abs(p))
+        bare = (edge > rim * (0.45 + 1.1 * cloud(s, p, 0.13))) \
+            & (cloud(s, p, 0.17, 2) + 0.2 * n < 0.94)
+        rgb[bare] = (stones * (0.5 + n)[:, None])[bare]
+        paved = np.zeros(len(wx), bool)
+        for s0, s1, p0, p1 in drives:
+            paved |= (s > s0) & (s < s1) & (p > p0) & (p < p1)
+        rgb[paved] = asphalt(wx, wy, sx, sy)[0][paved]
+        return np.clip(rgb, 0, 255), keep
     return shader
 
 

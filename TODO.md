@@ -15,13 +15,13 @@ or the cache grows with every change to the renderer
 (one flat bake is 270 MB on disk).
 
 **Factory smoke in layouts 4 and 5.**
-Every factory bakes six layouts,
-but the engine's `factory_desc_t` keeps four `SmokeTile`s,
-so the smoke of layouts 4 and 5 leaves from where it does in 0 and 1.
-Next move: widen `smoketile` and `smokeoffset` to six
-in `factory_desc_t`, `factory_writer` and `factory_reader`
-under a new node version,
-then drop `factory_kit.SMOKE_LAYOUTS`.
+The engine takes six `SmokeTile`s now, our `.dat`s name four,
+and the engine guesses the other two from layout 0.
+Next move: drop `factory_kit.SMOKE_LAYOUTS`, so that `smoke_lines` writes
+one per layout, and bake every factory with a chimney.
+In the same bake lower the smoke:
+the puff in `base/smokes/misc-smoke-128.png` is drawn 30 px
+above the point `smoke_lines` aims at, and starts in the air over the chimney.
 
 **Town halls and headquarters bake one layout.**
 `hex_townhalls`, `hex_palace` and `hex_hq` call `building_kit.bake_tiles`
@@ -149,13 +149,13 @@ and let `sites.main` bake them.
 **Many factories follow only the kind of their original.**
 `python3 -m tools.threed.square_diff` ranks every scene;
 at the bottom are the ones not read off their sheets:
-`hex_mines`, `hex_farms`, `hex_industry`, `hex_town_works`, `hex_wood`,
+`hex_town_works`, `hex_wood`,
 the oil rig, `container_crane_span`,
 and in `hex_country_sights` the ski resort, the temple and the oasis.
 Most of the factories also pave all of their hexes,
 where the original has a square plot or no ground of its own.
-Next move: remodel `hex_mines` and `hex_farms`
-the way `hex_city_sights` maps a cell of the original to its plot.
+Next move: remodel `hex_town_works` and `hex_wood`
+the way `hex_farms` stands on the plot of its originals.
 
 **The shoal is not pak128's.**
 `fish_swarm` in `factories/hex_sea` has fish twice as long as pak128's,

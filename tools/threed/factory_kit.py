@@ -18,12 +18,15 @@ from .building import (
 from .building_kit import (
     add_beam, edit_dat, ground, plot_corners, wall_quad)
 from .hex_synth import HexGeom, hash_noise01
-from .render import plan_turn, world_to_screen_hex
+from .render import LIT, plan_turn, world_to_screen_hex
 from .shaders import speckle_shader
 from .solids import (Frame, add_block, add_face, add_frustum, add_roof,
                      add_spheroid)
+from .special_colours import LAMPS
+from .textures import masonry, streaked
 
 BRICK = (150, 72, 52)
+STACK = (186, 64, 38)
 SOOT = (46, 42, 40)
 STEEL = (120, 124, 130)
 YELLOW = (220, 180, 40)
@@ -78,6 +81,33 @@ def chimney(model, fr: Frame, s, p, h, *, r0=0.07, r1=0.05, color=BRICK):
     add_frustum(model, fr, s, p, r1 * 1.15, r1 * 1.1, h - 0.05, h, SOOT,
                 n=12)
     return fr.world(s, p, h)
+
+
+def warning_lights(model, fr: Frame, s, p, r, z):
+    """The red lights round the top of a chimney, lit at night."""
+    for k in range(4):
+        a = math.pi / 4 + k * math.pi / 2
+        add_spheroid(model, fr, s + r * math.cos(a), p + r * math.sin(a), z,
+                     0.014, LAMPS[3], rings=3, n=6, material=LIT)
+
+
+def brick_stack(model, fr: Frame, s, p, steps):
+    """A round chimney in drums, each a little narrower than the one
+    below: `steps` of `(z, r)`, the top of a drum and its radius.
+    Returns its mouth."""
+    brick = streaked(fr, masonry(fr, STACK, h=0.03, w=0.05, vary=0.3),
+                     (60, 22, 18), length=0.09, h=0.2, share=0.42)
+    foot = 0.0
+    for z, r in steps:
+        add_frustum(model, fr, s, p, r * 1.05, r * 0.96, foot, z, STACK, n=14,
+                    side_shader=brick)
+        add_frustum(model, fr, s, p, r * 1.04, r * 1.04, z - 0.012, z,
+                    tuple(c // 2 for c in STACK), n=14)
+        foot = z
+    add_frustum(model, fr, s, p, r * 0.7, r * 0.7, foot, foot + 0.005, SOOT,
+                n=12)
+    warning_lights(model, fr, s, p, r * 1.15, foot - 0.07)
+    return fr.world(s, p, foot)
 
 
 def cylinder(model, fr: Frame, s, p, r, z0, z1, color, *, roof="flat",
