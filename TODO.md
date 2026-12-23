@@ -140,12 +140,29 @@ and let `sites.main` bake them.
 **Many factories follow only the kind of their original.**
 `python3 -m tools.threed.square_diff` ranks every scene;
 at the bottom are the ones not read off their sheets:
-`hex_town_works`, `hex_wood`, `container_crane_span`,
+`hex_town_works`, `container_crane_span`,
 and in `hex_country_sights` the ski resort, the temple and the oasis.
 Most of the factories also pave all of their hexes,
 where the original has a square plot or no ground of its own.
-Next move: remodel `hex_town_works` and `hex_wood`
+Next move: remodel `hex_town_works`
 the way `hex_farms` stands on the plot of its originals.
+
+**Pale walls are darker than pak128 painted them.**
+A wall gets at most 0.75 of its colour in the square view,
+and 0.5 when it faces away from the sun
+(`building_kit.AMBIENT` is 0.5),
+so a white one comes out no brighter than 191 or 128 of 255.
+The cream panels of `Moebelfabrik` are 240 and 180 in the original.
+On the 45 buildings of nine scenes
+whose original's lower left walls average 130 or more,
+the median brightness of those walls is 152 there and 129 in ours,
+and 108 and 85 for the lower right ones.
+The contrast between the two sides is right:
+0.72 in the originals, 0.67 in ours, the median of 100 buildings.
+Next move: bake `hex_city_sights` with `AMBIENT` 0.6
+and look at it on the hex and in the fine bake.
+Base colours chosen to make up for the dark walls
+(`hex_industry` got worse at 0.6) then have to come down.
 
 **Parked cars are two thirds the size pak128 drew them.**
 On the buildings a parked car measures 26 to 30 px across
