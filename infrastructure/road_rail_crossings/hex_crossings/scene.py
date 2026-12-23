@@ -5,9 +5,8 @@ and keys its art by the ordered pair of axes,
 `openimage[<road axis>][<rail axis>]` and likewise for the closed
 and front lists (engine `crossing_desc_t::get_image`).
 The track's ballast and ties are drawn over the road,
-so a crossing repaints the patch where the road's band and the track's
-bed overlap: its own road surface, a deck between the rails,
-the rails on top.
+so a crossing covers the patch where the carriageway and the track's
+bed overlap with a deck, the rails on top.
 Outside that patch the ways on the tile show through.
 
 Barriers and warning lights stand off the corners of the patch,
@@ -36,7 +35,7 @@ from tools.threed import way_topology as wt
 from tools.threed.building_kit import add_beam
 from tools.threed.crossing import AXES, axis_frame, bake, corner
 from tools.threed.hex_synth import hash_noise01
-from tools.threed.render import HexCamera, Model, render
+from tools.threed.render import LIT, HexCamera, Model, render
 from tools.threed.solids import Frame, add_block
 
 CROSSINGS_DIR = Path(__file__).resolve().parent.parent
@@ -44,18 +43,17 @@ CROSSINGS_DIR = Path(__file__).resolve().parent.parent
 @dataclass(frozen=True)
 class Deck:
     """What lies between and beside the rails: a colour, and the mask
-    of its joints over `(s, v)`, along and across the track, for a
-    deck `w` either side of it."""
+    of its joints over `(s, v)`, along and across the track."""
     color: tuple[int, int, int]
-    joints: Callable[[np.ndarray, np.ndarray, float], np.ndarray]
+    joints: Callable[[np.ndarray, np.ndarray], np.ndarray]
 
 
 # Boards along the track, their ends staggered.
-TIMBER = Deck((112, 86, 58), lambda s, v, w: ((v / 0.034) % 1 < 0.15)
+TIMBER = Deck((146, 120, 97), lambda s, v: ((v / 0.034) % 1 < 0.15)
               | ((s + 0.11 * (np.floor(v / 0.034) % 3)) % 0.3 < 0.012))
-# Panels across the track, a seam down each side.
-CONCRETE = Deck((168, 164, 156), lambda s, v, w: (s % 0.2 < 0.01)
-                | (np.abs(np.abs(v) - w) < 0.008))
+# Panels across the track, a seam down each side of the rails.
+CONCRETE = Deck((168, 164, 156), lambda s, v: (s % 0.2 < 0.016)
+                | (np.abs(np.abs(v) - 0.1) < 0.008))
 
 
 @dataclass(frozen=True)
@@ -89,26 +87,22 @@ GROOVE_W = 0.014        # flangeway inside each rail
 
 def lay_patch(m: Model, params: CrossingParams, road_axis: int,
               rail_axis: int) -> None:
-    """Road surface where the road's band and the track's bed overlap,
-    the deck on the ties' width with a flangeway inside each rail,
-    and the rails across."""
+    """Where the carriageway and the track's bed overlap,
+    the deck all over it with a flangeway inside each rail, and the
+    rails across."""
     road, rail = axis_frame(road_axis), axis_frame(rail_axis)
-    surface, track = RoadSurface(params.road), params.rail
-    road_w, bed = surface.outer_w, bed_half_w(track)
-    deck_w = track.tie_half_w + 0.01
+    track = params.rail
+    road_w, bed = params.road.half_w, bed_half_w(track)
     groove = track.rail_gauge_half - track.rail_half_w - GROOVE_W / 2
 
     def shader(wx, wy, sx, sy):
-        f = ws.centreline_field(AXES[road_axis][1], wx, wy)
-        rgb, _ = surface.shade(f, sx, sy)
         s, v = rail.local(wx, wy)
         tone = 1 + 0.08 * (hash_noise01(sx.astype(np.uint32) + np.uint32(17),
                                         sy.astype(np.uint32) + np.uint32(9931))
                            - 0.5)
         paint = np.outer(tone, params.deck.color)
-        paint[params.deck.joints(s, v, deck_w)] *= 0.72
-        deck = np.abs(v) < deck_w
-        rgb[deck] = paint[deck] / ws.FLAT_SHADE
+        paint[params.deck.joints(s, v)] *= 0.72
+        rgb = paint / ws.FLAT_SHADE
         rgb[np.abs(np.abs(v) - groove) < GROOVE_W / 2] = \
             np.array(GROOVE_RGB) / ws.FLAT_SHADE
         keep = (np.abs(road.local(wx, wy)[1]) < road_w) & (np.abs(v) < bed)
@@ -128,13 +122,13 @@ HOUSING_RGB = (62, 62, 66)
 RED = (196, 32, 28)
 WHITE = (226, 226, 220)
 LAMP_OFF = (70, 20, 18)
-LAMP_ON = (255, 60, 40)
+LAMP_ON = (255, 33, 29)
 PANEL_RGB = (30, 30, 32)
 
 SET_BACK = 0.04         # from the track's bed to a post
 ROAD_GAP = 0.08         # from the road's edge to a post
 PIVOT_Z = 0.125
-BOOM_W = 0.022
+BOOM_W = 0.03
 STRIPE = 0.06
 
 
@@ -150,7 +144,7 @@ def striped_beam(model, a, b, w, layer):
 def barrier(model, fr: Frame, layer, closed: bool, length: float):
     """Housing at the frame's origin and a boom pivoting over it;
     closed, the boom lies across the road, which is towards `-p`."""
-    add_block(model, fr, -0.035, 0.035, -0.035, 0.035, 0.0, PIVOT_Z - 0.015,
+    add_block(model, fr, -0.045, 0.045, -0.045, 0.045, 0.0, PIVOT_Z - 0.015,
               HOUSING_RGB, layer)
     pivot = fr.world(0, 0, PIVOT_Z)
     end = fr.world(0, -length, PIVOT_Z) if closed \
@@ -162,17 +156,21 @@ def barrier(model, fr: Frame, layer, closed: bool, length: float):
 
 
 def lights(model, fr: Frame, layer, closed: bool):
-    """Post at the frame's origin with two lamps facing `+s`, under a
-    crossbuck."""
-    add_block(model, fr, -0.01, 0.01, -0.01, 0.01, 0.0, 0.22, POST_RGB, layer)
-    add_block(model, fr, -0.006, 0.006, -0.055, 0.055, 0.13, 0.17,
+    """Striped post at the frame's origin with two lamps facing `+s` on a
+    black board, under a crossbuck."""
+    add_block(model, fr, -0.035, 0.035, -0.035, 0.035, 0.0, 0.02, POST_RGB,
+              layer)
+    striped_beam(model, fr.world(0, 0, 0.02), fr.world(0, 0, 0.2), 0.026,
+                 layer)
+    add_block(model, fr, -0.01, 0.01, -0.07, 0.07, 0.2, 0.265,
               PANEL_RGB, layer)
-    for p in (-0.035, 0.035):
-        add_block(model, fr, 0.006, 0.018, p - 0.014, p + 0.014, 0.136, 0.164,
-                  LAMP_ON if closed else LAMP_OFF, layer)
+    for p in (-0.038, 0.038):
+        add_block(model, fr, 0.01, 0.022, p - 0.02, p + 0.02, 0.213, 0.252,
+                  LAMP_ON if closed else LAMP_OFF, layer,
+                  material=LIT if closed else None)
     for lo in (-1, 1):
-        add_beam(model, fr.world(0.006, lo * 0.06, 0.18),
-                 fr.world(0.006, -lo * 0.06, 0.25), 0.014, WHITE, layer=layer)
+        add_beam(model, fr.world(0.0, lo * 0.07, 0.275),
+                 fr.world(0.0, -lo * 0.07, 0.355), 0.02, WHITE, layer=layer)
 
 
 def lay_gates(m: Model, params: CrossingParams, road_axis: int,
