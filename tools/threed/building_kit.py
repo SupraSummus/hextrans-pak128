@@ -34,6 +34,10 @@ FRONT_S = 2.0
 # 3.3 m: the rail gauge (`rail_params`, 0.0948) puts a world unit at 15 m.
 STOREY = 0.22
 AMBIENT = 0.5   # walls read too dark under the ways' 0.25
+# A turn of the map by 60° turns every building to the layout facing the
+# next side; with fewer layouts the engine would show a folded layout's
+# images on the turned footprint (`building_desc_t::adjust_layout`).
+LAYOUTS = 6
 
 
 @dataclass(frozen=True)
@@ -284,10 +288,10 @@ def add_beam(model, a, b, w, color, *, up=(0.0, 0.0, 1.0), **kw):
 # --- Bake ---------------------------------------------------------------------
 
 def bake_tiles(model: Model, dims, out_png: Path, *, levels: int = 4,
-               layouts: int = 1, uncovered=None,
-               leave_out: bool = False, **camera) -> list[str]:
+               uncovered=None, leave_out: bool = False,
+               **camera) -> list[str]:
     """Write the atlas of `model` sliced over `dims` tiles, one column
-    per tile of each of `layouts` layouts and one row per height;
+    per tile of each of the `LAYOUTS` and one row per height;
     return the `.dat` image lines.  `model` faces S on layout 0, the
     other layouts turn it (`building.layout_turn`).  With `leave_out`,
     a tile outside the hexagon round the tiles the model draws on is
@@ -299,15 +303,15 @@ def bake_tiles(model: Model, dims, out_png: Path, *, levels: int = 4,
     uncovered, frees the tile corners there (`free_corners`).
     `levels` is the most heights a tile may take; `camera` goes to
     `HexCamera`."""
-    tiles = {(lo, x, y): stack for lo in range(layouts)
+    tiles = {(lo, x, y): stack for lo in range(LAYOUTS)
              for (x, y), stack in render_tiles(model, dims, levels=levels,
                                                ambient=AMBIENT, layout=lo,
                                                **camera).items()}
-    kept = {key for lo in range(layouts)
+    kept = {key for lo in range(LAYOUTS)
             for key in hex_hull(lo, dims, [k for k, s in tiles.items()
                                            if k[0] == lo and s], tiles)
             } if leave_out else set(tiles)
-    if len({sum(k[0] == lo for k in kept) for lo in range(layouts)}) > 1:
+    if len({sum(k[0] == lo for k in kept) for lo in range(LAYOUTS)}) > 1:
         raise ValueError("the layouts leave out different tiles: the model "
                          "reaches a sliver of one, seen from some sides only")
     keys = list(tiles)
@@ -318,7 +322,7 @@ def bake_tiles(model: Model, dims, out_png: Path, *, levels: int = 4,
                for z in range(rows) for key in keys]
     bake_atlas(out_png=out_png, entries=entries, cols_per_row=len(keys))
     stem = out_png.stem
-    free = free_corners(uncovered, dims, layouts) if uncovered else {}
+    free = free_corners(uncovered, dims) if uncovered else {}
     return [f"BackImage[{lo}][{y}][{x}][{z}][0][0]={stem}.{z}.{col}"
             for col, (lo, x, y) in enumerate(keys)
             for z in range(len(tiles[(lo, x, y)]))] + [
@@ -332,18 +336,14 @@ def bake_tiles(model: Model, dims, out_png: Path, *, levels: int = 4,
 CORNERS = ("E", "SE", "SW", "W", "NW", "NE")
 
 
-def free_corners(uncovered, dims, layouts: int
-                 ) -> dict[tuple[int, int, int], list[str]]:
+def free_corners(uncovered, dims) -> dict[tuple[int, int, int], list[str]]:
     """The corners of each tile `(layout, x, y)` where the ground under
     the building may move anywhere (`surface_t::is_corner_movable`):
     those that, turned back to layout 0 (`building.layout_turn`), lie
     where `uncovered` is true.  So they turn with every 60° step of the
-    map, as the engine wants (`building_desc_t::tiles_take_steps`),
-    which needs all six layouts."""
-    if layouts != 6:
-        raise ValueError("free corners need all six layouts")
+    map, as the engine wants (`building_desc_t::tiles_take_steps`)."""
     out = {}
-    for lo in range(layouts):
+    for lo in range(LAYOUTS):
         angle, pivot, to = layout_turn(dims, lo)
         back = plan_turn(-angle, to, pivot)
         for x, y in footprint(layout_frame(lo, dims)[2]):
