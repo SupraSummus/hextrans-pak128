@@ -323,37 +323,6 @@ def lattice_tower(model, fr: Frame, s, p, base, top, h, color, *,
             add_beam(model, corner(i, low), corner(j, high), w * 0.6, color)
 
 
-def pumpjack(model, fr: Frame, s, p, *, tilt=0.15, color=(40, 40, 44),
-             head=(214, 170, 40)):
-    """A beam pump along `s`, the horse head over the well at `+s`."""
-    base = (96, 96, 100)
-    add_block(model, fr, s - 0.22, s + 0.2, p - 0.05, p + 0.05, 0.0, 0.03,
-              base)
-    pivot = fr.world(s, p, 0.27)
-    for side in (-1, 1):
-        for ds in (-0.07, 0.05):
-            add_beam(model, fr.world(s + ds, p + side * 0.045, 0.03), pivot,
-                     0.022, color)
-    rise = math.sin(tilt) * 0.2
-    a = fr.world(s - 0.19, p, 0.27 - rise)
-    b = fr.world(s + 0.19, p, 0.27 + rise)
-    add_beam(model, a, b, 0.035, color)
-    add_block(model, fr, s + 0.17, s + 0.23, p - 0.025, p + 0.025,
-              0.17 + rise, 0.31 + rise, head)
-    add_beam(model, fr.world(s + 0.23, p, 0.0), fr.world(s + 0.23, p,
-                                                          0.18 + rise),
-             0.01, (180, 180, 184))
-    # Gearbox and the crank's counterweights at the back.
-    add_block(model, fr, s - 0.2, s - 0.11, p - 0.04, p + 0.04, 0.03, 0.11,
-              color)
-    for side in (-1, 1):
-        add_block(model, fr, s - 0.22, s - 0.12, p + side * 0.05,
-                  p + side * 0.065, 0.05, 0.15, head)
-        add_beam(model, fr.world(s - 0.16, p + side * 0.06, 0.1), a, 0.014,
-                 color)
-    add_frustum(model, fr, s + 0.23, p, 0.03, 0.03, 0.0, 0.06, base, n=8)
-
-
 def palm(model, fr: Frame, s, p, h=0.7, *, lean=(0.05, 0.03),
          frond=(70, 120, 50), trunk=(126, 98, 70)):
     """A palm: a leaning trunk and a crown of drooping fronds."""

@@ -1,14 +1,13 @@
 """3D models of pak128's sheep farm, cattle yard and fish pond for the
 hex grid.
 
-Each stands on a fenced rectangular plot along the long diagonal of
-its rhombus, as the refinery does (`factories/hex_oil`); a tile the
-plot does not reach stays empty.  The sheep farm is `Dims=3,3`: the
-farmhouse at the back of the plot, sheep on the pasture in front of
-it.  The cattle yard is `Dims=5,5`: two barrel-roofed cow sheds and a
-thatched farmhouse at the back, the pen and the lorry yard at the
-front.  The fish pond is `Dims=3,4`: one long pond behind a dike, a
-hut and a jetty at its back end.
+The two farms stand on a fenced rectangular plot along the long diagonal
+of their rhombus; a tile the plot does not reach stays empty.
+The sheep farm is `Dims=3,3`: the farmhouse at the back of the plot,
+sheep on the pasture in front of it.  The cattle yard is `Dims=5,5`: two
+barrel-roofed cow sheds and a thatched farmhouse at the back, the pen
+and the lorry yard at the front.  The fish pond is `Dims=3,4`, on the
+plot of its original.
 
     python3 -m factories.hex_livestock.scene
     python3 -m factories.hex_livestock.scene --preview sheet.png
@@ -22,16 +21,20 @@ from pathlib import Path
 import numpy as np
 
 from tools.threed.building_kit import (
-    SQRT3, STOREY, Palette, centre_frame, gabled_block, hall, plot_corners,
-    vault, wall_quad)
+    SQRT3, STOREY, Palette, add_beam, centre_frame, gabled_block, hall,
+    plot_corners, vault, wall_quad)
 from tools.threed.city import tree
 from tools.threed.factory_kit import (
-    cylinder, fence, fence_round, fenced_plot, lorry, open_shed, tractor,
+    cylinder, fence, fence_round, fenced_plot, log, lorry, open_shed, tractor,
     windows_band)
 from tools.threed.hex_synth import hash_noise01
+from tools.threed.props import along, plot_ground, plot_of, shade
 from tools.threed.render import Model
+from tools.threed.shaders import speckle_shader
 from tools.threed.sites import Site, main
-from tools.threed.solids import Frame, add_block, add_spheroid
+from tools.threed.solids import (
+    Frame, add_block, add_frustum, add_spheroid)
+from tools.threed.textures import cloud, foliage
 
 FACTORIES_DIR = Path(__file__).resolve().parent.parent
 
@@ -224,80 +227,140 @@ def cow_farm() -> tuple[Model, None]:
 # --- Fish pond ----------------------------------------------------------------
 
 POND_DIMS = (3, 4)
-PONDS = centre_frame(POND_DIMS)
-POND_PLOT = (2.75, 0.75 * SQRT3)
-WATER_RECT = (-1.85, 2.35, -0.92, 0.92)
-HUT = Palette(wall=(150, 110, 70), trim=(110, 80, 52), roof=(90, 70, 60),
-              glass=(56, 66, 84), plinth=(120, 110, 96))
+POND_PLOT = plot_of(POND_DIMS, (90, 2.48, 1.86))    # as large as the original's
+PONDS = POND_PLOT[0]
+# The shore of the original, `s` towards the lower left of its screen and
+# `p` towards the lower right.
+SHORE = np.array((
+    (1.87, -1.66), (2.0, -1.05), (2.2, -0.21), (2.36, 0.79), (2.26, 1.02),
+    (1.97, 1.25), (1.55, 1.41), (1.03, 1.54), (0.61, 1.57), (0.39, 1.47),
+    (-0.06, 1.6), (-0.48, 1.76), (-0.94, 1.7), (-1.39, 1.44), (-1.87, 1.34),
+    (-2.34, 1.3), (-2.41, 1.17), (-2.36, 0.92), (-2.26, 0.57), (-1.87, 0.18),
+    (-1.55, 0.12), (-1.16, 0.05), (-0.71, -0.14), (-0.29, -0.24), (0.39, -0.72),
+    (0.66, -0.97), (0.88, -1.24), (1.32, -1.47)))
+MEADOW, MEADOW_DARK = (140, 158, 74), (74, 94, 20)
+REEDS, REEDS_DARK = (198, 168, 112), (112, 92, 54)
+POND_WATER, POND_SKY = (142, 158, 186), (190, 196, 210)
+DUCKWEED = (152, 160, 130)
+
+
+def offshore(s, p):
+    """Distance from the shore, negative on the land."""
+    near = np.full(len(s), np.inf)
+    inside = np.zeros(len(s), bool)
+    for (s0, p0), (s1, p1) in zip(SHORE, np.roll(SHORE, -1, axis=0)):
+        ds, dp = s1 - s0, p1 - p0
+        t = np.clip(((s - s0) * ds + (p - p0) * dp) / (ds * ds + dp * dp), 0, 1)
+        near = np.minimum(near, np.hypot(s - s0 - t * ds, p - p0 - t * dp))
+        if dp:
+            inside ^= ((p0 > p) != (p1 > p)) & (s < s0 + (p - p0) * ds / dp)
+    return np.where(inside, near, -near)
 
 
 def pond_shader():
-    """Grass on the dike, a pond with rounded corners inside it: a muddy
-    rim, the water darker away from the bank, ripples."""
-    grass, mud = np.array(PASTURE, float), np.array(MUD, float)
-    water = np.array(WATER, float)
-    s0, s1, p0, p1 = WATER_RECT
-    r = 0.3
+    """Rough grass, darker towards the edges of the plot, a rim of dry
+    reeds and the pond: the sky lies paler on its far end, duckweed
+    drifts at both."""
+    def mix(a, b, k):
+        return np.array(a, float) * (1 - k[:, None]) \
+            + np.array(b, float) * k[:, None]
 
     def shader(wx, wy, sx, sy):
-        n = hash_noise01(sx.astype(np.uint32), sy.astype(np.uint32))
         s, p = PONDS.local(wx, wy)
-        # Distance inside the rounded rectangle (negative outside).
-        ds = np.minimum(s - s0, s1 - s)
-        dp = np.minimum(p - p0, p1 - p)
-        qs, qp = np.maximum(r - ds, 0), np.maximum(r - dp, 0)
-        inside = np.minimum(ds, dp)
-        inside = np.where((qs > 0) & (qp > 0), r - np.hypot(qs, qp), inside)
-        rgb = grass * (0.92 + 0.16 * n)[:, None]
-        rim = (inside > -0.02) & (inside < 0.07)
-        rgb[rim] = mud * (0.9 + 0.2 * n[rim])[:, None]
-        wet = inside >= 0.07
-        depth = np.clip((inside[wet] - 0.07) / 0.5, 0, 1)
-        ripple = 0.95 + 0.1 * (np.sin(sy[wet] * 0.9 + sx[wet] * 0.15) > 0.7)
-        rgb[wet] = water * ((1.15 - 0.25 * depth) * ripple)[:, None]
-        return rgb, np.ones(len(wx), bool)
-
+        n = hash_noise01(sx.astype(np.uint32), sy.astype(np.uint32))
+        off = offshore(s, p)
+        edge = np.minimum(2.48 - np.abs(s), 1.86 - np.abs(p))
+        light = np.clip(edge / 0.55, 0, 1) * (0.45 + 0.75 * cloud(s, p, 0.5))
+        rgb = mix(MEADOW_DARK, MEADOW, np.clip(light, 0, 1)) \
+            * (0.78 + 0.44 * n)[:, None]
+        reeds = np.abs(off) < 0.02 + 0.05 * cloud(s, p, 0.12)
+        rgb[reeds] = (mix(REEDS_DARK, REEDS, cloud(s, p, 0.3, 1))
+                      * (0.86 + 0.28 * n)[:, None])[reeds]
+        wet = (off > 0) & ~reeds
+        far = np.clip(0.35 - 0.3 * s, 0, 1)
+        water = mix(POND_WATER, POND_SKY, far) * (0.97 + 0.05 * n)[:, None]
+        weed = np.clip(3 * cloud(s, p, 0.13, 2) - 1.9, 0, 0.6) \
+            * np.clip(2 * np.abs(s + 0.1) - 2.4, 0, 1) * (0.5 + n)
+        water = water * (1 - weed[:, None]) \
+            + np.array(DUCKWEED, float) * weed[:, None]
+        rgb[wet] = water[wet]
+        return np.clip(rgb, 0, 255), np.ones(len(wx), bool)
     return shader
 
 
-def fish_pond() -> tuple[Model, None]:
+def crown(model, s, p, z, r, colour, *, rise=1.0, seed=0):
+    """A loose crown of clumps round `(s, p, z)`, `r` wide and `rise * r`
+    up and down."""
+    rng = random.Random(seed)
+    add_spheroid(model, PONDS, s, p, z, 0.8 * r, colour, rise=rise, rings=6,
+                 n=9, shader=foliage(colour))
+    for k in range(9):
+        a, h = 2.4 * k, 0.16 * (k - 4.5)
+        d = 0.62 * r * math.sqrt(1 - h * h)
+        c = shade(colour, rng.uniform(0.86, 1.1) + 0.05 * h)
+        add_spheroid(model, PONDS, s + d * math.cos(a), p + d * math.sin(a),
+                     z + h * rise * r, 0.42 * r, c, rings=5, n=7,
+                     shader=foliage(c))
+
+
+def birch(model, s, p, h, r, colour):
+    add_frustum(model, PONDS, s, p, 0.026, 0.016, 0.0, 0.5 * h,
+                (226, 218, 210), n=7,
+                side_shader=speckle_shader((226, 218, 210)))
+    crown(model, s, p, 0.6 * h, r, colour, rise=0.44 * h / r, seed=1)
+
+
+def twigs(model, s, p, h, colour, *, n=11, spread=0.35):
+    """A bare shrub: stems fanning out from one root, forked."""
+    for k in range(n):
+        a, q = 2.4 * k, spread * h * (0.3 + 0.7 * (k % 4) / 3)
+        end = (s + q * math.cos(a), p + q * math.sin(a), h * (1 - 0.1 * (k % 4)))
+        fork = tuple(x + (y - x) * 0.55 for x, y in zip((s, p, 0.0), end))
+        for x, y, w in (((s, p, 0.0), end, 0.016),
+                        (fork, (fork[0] + 0.12 * h * math.cos(a + 1.3),
+                                fork[1] + 0.12 * h * math.sin(a + 1.3),
+                                0.86 * h), 0.012)):
+            add_beam(model, PONDS.world(*x), PONDS.world(*y), w, colour)
+
+
+def fish_pond():
+    """The pond in its meadow: two birches and three bushes on the bank,
+    willows and bare dogwood along the near shore, islands of reeds."""
     model = Model()
-    fenced_plot(model, PONDS, *POND_PLOT, pond_shader(), POND_DIMS, WOOD)
-    # Hut at the back end, a jetty out into the pond, a boat.
-    hut = Frame(PONDS.v, origin=PONDS.world(-2.35, -0.55, 0)[:2])
-    gabled_block(model, hut, -0.3, 0.3, 0.2, 1, HUT, pitch=0.16, door=True,
-                 stepped=False, bays=2)
-    add_block(model, PONDS, -2.0, -1.3, -0.62, -0.5, 0.02, 0.035, (150, 120,
-                                                                    84))
-    for s in (-1.7, -1.4):
-        for p in (-0.62, -0.5):
-            add_block(model, PONDS, s - 0.012, s + 0.012, p - 0.012,
-                      p + 0.012, 0.0, 0.035, WOOD)
-    boat = Frame(PONDS.u, origin=PONDS.world(-1.1, -0.25, 0)[:2])
-    add_block(model, boat, -0.14, 0.14, -0.05, 0.05, 0.0, 0.035, (150, 76,
-                                                                   50))
-    add_block(model, boat, -0.12, 0.12, -0.035, 0.035, 0.03, 0.036,
-              (80, 56, 40))
-    # The outlet monk at the front end of the dike.
-    add_block(model, PONDS, 2.4, 2.55, -0.08, 0.08, 0.0, 0.14, (170, 166,
-                                                                 156))
-    # Reeds in the corners, willows along the far bank.
-    rng = random.Random(3)
-    for cs, cp in ((-1.6, 0.7), (2.1, -0.7), (1.0, 0.8)):
-        for _ in range(10):
-            s, p = cs + rng.uniform(-0.15, 0.15), cp + rng.uniform(-0.08, 0.08)
-            add_block(model, PONDS, s - 0.006, s + 0.006, p - 0.006,
-                      p + 0.006, 0.0, rng.uniform(0.06, 0.11), (96, 120, 56))
-    for s in (-1.2, 0.0, 1.3):
-        tree(model, PONDS, s, 1.12, 0.6, TREE, False)
-    return model, None
+    plot_ground(model, POND_PLOT, POND_DIMS, pond_shader())
+    birch(model, -0.49, -1.42, 1.18, 0.28, (108, 160, 88))
+    birch(model, -1.87, -0.9, 1.02, 0.2, (136, 150, 58))
+    for s, p, r in ((0.32, -1.58, 0.15), (-0.27, -1.61, 0.17),
+                    (0.36, -1.11, 0.17)):
+        crown(model, s, p, 0.7 * r, r, (96, 116, 58), seed=r)
+    pink = (196, 140, 130)
+    for s, p, h in ((-0.55, -0.27, 0.42), (-0.81, -0.2, 0.75), (0.34, -0.62, 0.28),
+                    (-0.02, -0.36, 0.26), (-0.72, -0.08, 0.32), (-1.6, 0.22, 0.34)):
+        twigs(model, s, p, h, pink)
+    twigs(model, 0.16, -0.48, 0.2, (150, 120, 60))
+    crown(model, 0.16, -0.48, 0.25, 0.17, (190, 160, 66), rise=0.7, seed=4)
+    twigs(model, -1.16, -0.08, 0.3, (150, 140, 70), spread=0.15)
+    crown(model, -1.16, -0.08, 0.4, 0.1, (176, 172, 78), rise=1.5, seed=5)
+    crown(model, -1.6, 0.22, 0.38, 0.2, (136, 126, 70), rise=0.95, seed=6)
+    crown(model, -2.02, 0.32, 0.08, 0.15, (128, 118, 96), rise=0.7, seed=7)
+    crown(model, -0.24, -0.38, 0.13, 0.06, (92, 120, 62), seed=8)
+    for s, p, rs, colour in ((-0.65, 1.11, 0.22, (178, 146, 78)),
+                             (-2.02, 0.9, 0.19, (150, 146, 100))):
+        for d, k in ((-0.45, 0.62), (0.0, 1.0), (0.45, 0.62)):
+            add_spheroid(model, PONDS, s - d * rs, p + d * rs, 0.0, rs * k, colour,
+                         rise=0.4, dome=True, rings=4, n=12,
+                         shader=foliage(colour))
+    # A drifting log.
+    log(model, along(PONDS, 1.45, 0.92, 115), 0, 0, 0.012, 0.32, 0.028,
+        bark=(134, 112, 100), end=(166, 146, 126))
+    return model
 
 
 SITES = {
     "sheep_farm": Site("sheep_farm", SHEEP_DIMS, sheep_farm,
                        (SHEEP, *SHEEP_PLOT)),
     "cow_farm": Site("cow_farm", COW_DIMS, cow_farm, (COWS, *COW_PLOT)),
-    "fish_pond": Site("fish_pond", POND_DIMS, fish_pond, (PONDS, *POND_PLOT)),
+    "fish_pond": Site("fish_pond", POND_DIMS, fish_pond, POND_PLOT),
 }
 
 
