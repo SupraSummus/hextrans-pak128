@@ -12,7 +12,7 @@ from pathlib import Path
 from typing import Callable, NamedTuple
 
 from .building_kit import bake_tiles, preview, rewrite_images, set_layouts
-from .factory_kit import SMOKE_LAYOUTS, outside_plot, set_smoke, smoke_lines
+from .factory_kit import outside_plot, set_smoke
 from .props import snowed
 
 # A turn of the map by 60° turns every building to the layout facing the
@@ -85,7 +85,7 @@ def bake_site(name: str, site: Site, root: Path) -> None:
     rewrite_images(dat, {name: lines})
     set_layouts(dat, {name: LAYOUTS})
     if mouth is not None:
-        set_smoke(dat, smoke_lines(mouth, site.dims, SMOKE_LAYOUTS))
+        set_smoke(dat, mouth, site.dims, LAYOUTS)
 
 
 def main(sites: dict[str, Site], root: Path) -> None:

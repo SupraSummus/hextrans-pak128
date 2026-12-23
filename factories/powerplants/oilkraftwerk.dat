@@ -10,13 +10,17 @@ Range=400
 
 Smoke=industry_smoke
 SmokeTile[0]=1,0
-SmokeOffset[0]=3,-60
+SmokeOffset[0]=4,-53
 SmokeTile[1]=0,1
-SmokeOffset[1]=15,-66
+SmokeOffset[1]=16,-59
 SmokeTile[2]=1,2
-SmokeOffset[2]=-3,-78
+SmokeOffset[2]=-2,-71
 SmokeTile[3]=2,1
-SmokeOffset[3]=-15,-72
+SmokeOffset[3]=-14,-65
+SmokeTile[4]=1,2
+SmokeOffset[4]=12,-68
+SmokeTile[5]=0,1
+SmokeOffset[5]=-10,-56
 #SmokeUplift=0
 
 Electricity_amount=800

@@ -18,13 +18,17 @@ Passenger_boost=500
 
 Smoke=industry_smoke
 SmokeTile[0]=2,0
-SmokeOffset[0]=-16,-45
+SmokeOffset[0]=-15,-38
 SmokeTile[1]=0,0
-SmokeOffset[1]=-8,-37
+SmokeOffset[1]=-7,-30
 SmokeTile[2]=0,2
-SmokeOffset[2]=16,-45
+SmokeOffset[2]=17,-38
 SmokeTile[3]=2,2
-SmokeOffset[3]=8,-53
+SmokeOffset[3]=9,-46
+SmokeTile[4]=0,2
+SmokeOffset[4]=9,-30
+SmokeTile[5]=0,2
+SmokeOffset[5]=-7,-46
 #SmokeUplift=0
 
 #Average input total 1600t

@@ -46,6 +46,7 @@ row, W to E:
   the station tool next to a bus stop on a short road S of them,
   anything else with the house tool, which wants a city on the map:
   one is founded in a corner, away from the screenshots.
+  A factory shows no smoke here: it lacks its goods, or its store is full.
 
 WAY is a way's .dat name or one of `WAYS` (the first flat way of that
 type the timeline offers).  Depots are built with the depot tool,

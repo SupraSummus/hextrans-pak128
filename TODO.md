@@ -14,15 +14,6 @@ and have `tools/bake_all.py` delete the images a full bake did not use,
 or the cache grows with every change to the renderer
 (one flat bake is 270 MB on disk).
 
-**Factory smoke in layouts 4 and 5.**
-The engine takes six `SmokeTile`s now, our `.dat`s name four,
-and the engine guesses the other two from layout 0.
-Next move: drop `factory_kit.SMOKE_LAYOUTS`, so that `smoke_lines` writes
-one per layout, and bake every factory with a chimney.
-In the same bake lower the smoke:
-the puff in `base/smokes/misc-smoke-128.png` is drawn 30 px
-above the point `smoke_lines` aims at, and starts in the air over the chimney.
-
 **Town halls and headquarters bake one layout.**
 `hex_townhalls`, `hex_palace` and `hex_hq` call `building_kit.bake_tiles`
 with its default of one layout,

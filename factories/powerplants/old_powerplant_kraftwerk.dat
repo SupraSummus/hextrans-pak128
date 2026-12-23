@@ -24,13 +24,17 @@ Passenger_boost=800
 
 Smoke=industry_smoke
 SmokeTile[0]=0,1
-SmokeOffset[0]=16,-65
+SmokeOffset[0]=17,-58
 SmokeTile[1]=1,2
-SmokeOffset[1]=0,-70
+SmokeOffset[1]=1,-63
 SmokeTile[2]=2,1
-SmokeOffset[2]=-16,-54
+SmokeOffset[2]=-15,-47
 SmokeTile[3]=1,0
-SmokeOffset[3]=0,-49
+SmokeOffset[3]=1,-42
+SmokeTile[4]=2,1
+SmokeOffset[4]=-15,-58
+SmokeTile[5]=1,0
+SmokeOffset[5]=17,-47
 #SmokeUplift=0
 
 InputGood[0]=Kohle

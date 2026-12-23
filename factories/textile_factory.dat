@@ -21,13 +21,17 @@ Passenger_boost=500
 
 Smoke=industry_smoke
 SmokeTile[0]=1,0
-SmokeOffset[0]=-10,-74
+SmokeOffset[0]=-9,-67
 SmokeTile[1]=0,0
-SmokeOffset[1]=-12,-66
+SmokeOffset[1]=-11,-59
 SmokeTile[2]=0,1
-SmokeOffset[2]=10,-65
+SmokeOffset[2]=11,-58
 SmokeTile[3]=1,1
-SmokeOffset[3]=12,-72
+SmokeOffset[3]=13,-65
+SmokeTile[4]=0,1
+SmokeOffset[4]=-1,-55
+SmokeTile[5]=0,1
+SmokeOffset[5]=3,-70
 #SmokeUplift=0
 
 # total wool input 660
