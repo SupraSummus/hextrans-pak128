@@ -209,6 +209,15 @@ are also a shade browner and darker than the originals.
 Next move: raise the far platform by 0.1 there
 and look in the game whether the two still join over a row.
 
+**A pale line runs between two platforms back to back in a lit bake.**
+Where the platforms of two parallel tracks meet,
+the outer edge of each shows as a faint line along the island.
+The joints along a row had the same,
+until `Reach.end` in `tools/threed/through_stop.py` let them lap by `LAP`.
+Next move: let the outer side of a one-sided platform
+go as far past `ROW` where another may stand,
+and look at two rows with `PAK_RENDER=fine`.
+
 **The old post office stands without its forecourt.**
 `old_post` in `station_buildings/hex_large_stations/posts.py`
 is 0.94 as wide as the original and lacks the wall and lawn in front,
