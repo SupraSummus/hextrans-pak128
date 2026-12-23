@@ -20,8 +20,9 @@ is missing from the model, blue is extra, grey is how far a colour is off.
 Red on one side of a part and blue on the other: it is out of place.
 One of them all round: it is too small or too large.
 
-It tells what to look at, not what is right: ground carried beyond the
-square plot counts as extra, and the texture of a wall always differs.
+It tells what to look at, not what is right: the texture of a wall always
+differs, and ground beyond the square plot counts as extra unless the
+scene leaves it out of its views, as those with a `TO_HEX` do.
 Small things strewn about, the shoal of `fish_swarm`, hardly overlap
 however good they are: judge their size, number and colour by eye.
 

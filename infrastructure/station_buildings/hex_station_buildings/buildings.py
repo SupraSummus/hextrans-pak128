@@ -8,10 +8,9 @@ from __future__ import annotations
 
 import math
 
-from tools.threed.hex_synth import HEX_CORNER_XY
 from tools.threed.plot import (
     GLASS, LAWN, PLOT, SLATE, WHITE, arches, broadleaf, gabled, lathe, limb,
-    on_wall, paved, railing)
+    on_wall, paved, platform, railing)
 from tools.threed.props import (
     along, hedge, pitched, rect, ring_solid, shade, shrub, steel_tank, truck,
     wall_sign, wheels)
@@ -34,13 +33,6 @@ BRICK = (176, 74, 52)
 
 
 # --- Parts -------------------------------------------------------------------
-
-def platform(model, fr: Frame, look, corners, h, colour=CONCRETE):
-    """A platform over plan `corners`, `h` high."""
-    top = look.lawn(colour)
-    add_prism(model, fr, corners, 0.0, h, top, side_color=colour,
-              top_shader=yard(fr, top, blotch=0.12, grain=0.08))
-
 
 def panes(model, fr: Frame, side, wall, at, w, z0, z1, *, glass=GLASS,
           frame=WHITE, t=0.016, leaves=1):
@@ -122,7 +114,7 @@ def almuthof(model, fr, look):
     at its right end."""
     red, boards = (178, 72, 68), (150, 96, 54)
     slates, z = look.roof((90, 90, 86)), 0.1
-    platform(model, fr, look, rect(-PLOT, PLOT, 0.12, PLOT), z,
+    platform(model, fr, look, -PLOT, PLOT, 0.12, PLOT, z,
              (112, 114, 114))
     coat = sheeting(fr, red, pitch=0.04, depth=0.1)
     gabled(model, fr, -0.54, 0.2, 0.2, 0.56, 0.27, 0.47, red, slates,
@@ -165,7 +157,7 @@ def post_office(model, fr, look):
     glass, brown = (176, 166, 184), (110, 92, 92)
     tiles, setts = look.roof((114, 98, 96)), (150, 150, 148)
     back = 0.37         # the front wall, on the far side
-    paved(model, fr, look, setts, PLOT, setts=0.05, grain=0.3)
+    paved(model, fr, look, setts, setts=0.05, grain=0.3)
     coat = render_coat(fr, cream)
     for s0, s1, p0, p1, on in ((-0.54, -0.02, -0.56, back, "p"),
                                (-0.54, 0.56, -0.15, back, "s")):
@@ -237,7 +229,7 @@ def modern_post_office(model, fr, look):
     grey, dark, gold = (208, 208, 208), (92, 92, 92), (244, 200, 24)
     glass, slot, h = (130, 160, 144), (190, 172, 206), 0.57
     roof = look.roof((202, 202, 202))
-    paved(model, fr, look, (168, 168, 168), PLOT, setts=0.05, grain=0.3)
+    paved(model, fr, look, (168, 168, 168), setts=0.05, grain=0.3)
     s0, s1, p0, p1, r = -0.57, 0.57, -0.56, 0.41, 0.36
     arc = [(s0 + r - r * math.cos(a), p1 - r + r * math.sin(a))
            for a in (math.pi / 2 * k / 6 for k in range(7))]
@@ -386,7 +378,7 @@ def avila_warehouse(model, fr, look):
     wall, white = (150, 130, 96), (232, 230, 214)
     grey, z = (120, 120, 112), 0.1
     tin = look.roof((124, 123, 116))
-    platform(model, fr, look, rect(-PLOT, PLOT, -PLOT, PLOT), z,
+    platform(model, fr, look, -PLOT, PLOT, -PLOT, PLOT, z,
              (186, 184, 168))
     s0, s1, p0, p1, eave = -0.57, 0.57, -0.47, 0.52, 0.43
     pitched(model, fr, s0, s1, p0, p1, eave, 0.67, render_coat(fr, wall), tin,
@@ -433,7 +425,7 @@ def bulk(model, fr, look):
     legs over the lane of the lorries, a loader and a belt behind it."""
     blue, orange, green = (166, 206, 250), (255, 134, 62), (0, 176, 0)
     belt = (18, 112, 112)
-    paved(model, fr, look, (156, 164, 144), PLOT, setts=0.045, grain=0.5,
+    paved(model, fr, look, (156, 164, 144), setts=0.045, grain=0.5,
           zones=[(-0.5, 0.42, -0.12, 0.5, (100, 100, 100))])
     wall = (210, 122, 108)
     for s0, s1, p0, p1 in ((-0.62, -0.58, -0.16, 0.62),
@@ -495,7 +487,7 @@ def big_car(model, fr: Frame, s, p, colour):
 def car_park(model, fr, look):
     """Six big cars inside a palisade under lamps, a hut at the gate."""
     pale = (212, 212, 212)
-    paved(model, fr, look, (138, 146, 128), PLOT, setts=0.045, grain=0.5)
+    paved(model, fr, look, (138, 146, 128), setts=0.045, grain=0.5)
     for (s, p), colour in zip(
             ((s, p) for s in (-0.35, -0.02, 0.31) for p in (-0.28, 0.2)),
             ((226, 208, 144), (186, 98, 84), (40, 92, 130), (176, 62, 140),
@@ -533,7 +525,7 @@ def control(model, fr, look):
     quoin, dark = (214, 194, 152), (64, 84, 30)
     grass, kerb = (112, 148, 56), (124, 116, 146)
     roof = look.roof((66, 64, 56))
-    paved(model, fr, look, (150, 152, 138), PLOT, zones=[
+    paved(model, fr, look, (150, 152, 138), zones=[
         (-PLOT, 0.57, -0.61, -0.47, (172, 100, 88)),
         (-0.57, 0.52, -0.47, 0.56, kerb), (-0.55, 0.5, -0.44, 0.54, grass),
         (-0.07, 0.07, -0.47, -0.36, kerb), (0.3, 0.5, 0.25, 0.42,
@@ -601,7 +593,7 @@ def control(model, fr, look):
 
 def tank_yard(model, fr, look):
     """The bare ground of a tank farm inside its railing."""
-    paved(model, fr, look, DIRT, PLOT, discs=[(0.0, 0.0, 0.52,
+    paved(model, fr, look, DIRT, discs=[(0.0, 0.0, 0.52,
                                                (124, 122, 112))])
     rails(model, fr, PLOT - 0.02, 0.11, (128, 126, 118))
 
@@ -680,7 +672,7 @@ def goods(model, fr, look):
     """Two rows of old board sheds, each of two houses end to end; the
     right one has a loading verandah down its side."""
     board, tin = (146, 145, 136), look.roof((134, 133, 126))
-    paved(model, fr, look, DIRT, PLOT)
+    paved(model, fr, look, DIRT)
     coat = sheeting(fr, board, pitch=0.06, rust=(96, 92, 84))
     for s0, s1 in ((-0.6, -0.19), (0.02, 0.43)):
         for p0, p1, up in ((-0.59, 0.0, 0.0), (0.0, 0.59, 0.01)):
@@ -721,7 +713,7 @@ def modern_warehouse(model, fr, look):
     of roller doors at either end, machines on the flat roof."""
     wall, blue, door = (232, 228, 222), (120, 158, 204), (70, 120, 164)
     dark, z = (54, 52, 50), 0.09
-    platform(model, fr, look, rect(-PLOT, PLOT, -PLOT, PLOT), z,
+    platform(model, fr, look, -PLOT, PLOT, -PLOT, PLOT, z,
              (186, 184, 176))
     w, top = 0.57, 0.64
     add_block(model, fr, -w, w, -w, w, z, 0.59, wall,
@@ -778,38 +770,28 @@ PLATFORM = (188, 188, 188)
 
 
 def plain_platform(model, fr, look):
-    """A slab as wide as the tile, to join the next one."""
-    platform(model, fr, look, [fr.local(x, y) for x, y in HEX_CORNER_XY], 0.03,
-             PLATFORM)
+    platform(model, fr, look, -PLOT, PLOT, -PLOT, PLOT, 0.03, PLATFORM)
 
 
 def ramp_platform(model, fr, look):
     """A high platform with a ramp cut into the front, an office beside
     it and a floodlight mast in the far corner."""
-    z, w, back = 0.09, 0.3, 0.36
-    edge, side = math.sqrt(3) / 2, 1 - back / math.sqrt(3)
-    f = along(fr, 0.0, 0.0, -90)        # `s` out over the ramp
-    platform(model, f, look, [(back, -side), (back, side), (0, 1),
-                              (-edge, 0.5), (-edge, -0.5), (0, -1)], z,
-             PLATFORM)
-    for q in (-1, 1):
-        platform(model, f, look, [(back, q * w), (edge, q * w),
-                                  (edge, q * 0.5), (back, q * side)], z,
-                 PLATFORM)
-        for k in range(12):
-            a = back + (edge - back) * k / 12
-            add_block(model, f, a, a + (edge - back) / 12,
-                      q * w + min(q, 0) * 0.02, q * w + max(q, 0) * 0.02, z,
-                      z + 0.004, (YELLOW, SLATE)[k % 2])
+    z, w, back = 0.09, 0.3, -0.155
+    paved(model, fr, look, PLATFORM, blotch=0.12, grain=0.08)
+    platform(model, fr, look, -PLOT, PLOT, back, PLOT, z, PLATFORM)
+    for s0, s1, edge in ((-PLOT, -w, -w - 0.02), (w, PLOT, w)):
+        platform(model, fr, look, s0, s1, -PLOT, back, z, PLATFORM, zones=[
+            (edge, edge + 0.02, back - 0.04 * (k + 1), back - 0.04 * k,
+             (YELLOW, SLATE)[k % 2]) for k in range(22)])
     top = look.lawn(PLATFORM)
-    add_face(model, [f.world(back, -w, z), f.world(back, w, z),
-                     f.world(edge, w, 0.002), f.world(edge, -w, 0.002)], top,
-             outward=f.world(0, 0, -1), shader=yard(f, top, blotch=0.12,
-                                                    grain=0.08))
+    add_face(model, [fr.world(-w, back, z), fr.world(w, back, z),
+                     fr.world(w, -PLOT, 0.004), fr.world(-w, -PLOT, 0.004)],
+             top, outward=fr.world(0, 0, -1),
+             shader=yard(fr, top, blotch=0.12, grain=0.08))
     white = (240, 240, 236)
-    gabled(model, fr, 0.34, 0.64, -0.6, -0.12, 0.29, 0.36, white,
+    gabled(model, fr, 0.34, 0.62, -0.6, -0.12, 0.29, 0.36, white,
            look.roof((142, 138, 138)), ridge_on="p", z0=z, over=0.015)
-    for side, wall in (("back s", 0.34), ("s", 0.64)):
+    for side, wall in (("back s", 0.34), ("s", 0.62)):
         panes(model, fr, side, wall, (-0.5, -0.4, -0.3, -0.2), 0.07, 0.17,
               0.25, glass=(76, 76, 76), frame=white)
     panes(model, fr, "p", -0.6, (0.44, 0.54), 0.07, 0.17, 0.25,

@@ -50,7 +50,7 @@ def desert(model, fr: Frame, look: Look):
     brick, trim = (206, 136, 100), (214, 180, 142)
     slates, copper = look.roof((172, 165, 145)), look.roof((96, 124, 136))
     dark, timber = (64, 56, 62), (150, 98, 66)
-    paved(model, fr, look, (236, 200, 164), PLOT, setts=0.05, grain=0.08)
+    paved(model, fr, look, (236, 200, 164), setts=0.05, grain=0.08)
     coat = masonry(fr, brick, vary=0.12)
     s0, s1, p0, p1, eave, ridge = -0.5, 0.42, -0.28, 0.32, 0.67, 1.06
     pitched(model, fr, s0, s1, p0, p1, eave, ridge, coat, slates,
@@ -158,7 +158,7 @@ def rmax(model, fr: Frame, look: Look):
     brick, white, green = (232, 142, 48), (244, 244, 236), look.roof(
         (88, 130, 98))
     glass, red = (96, 116, 142), (186, 24, 24)
-    paved(model, fr, look, (150, 152, 138), PLOT, zones=[
+    paved(model, fr, look, (150, 152, 138), zones=[
         (-0.52, -0.14, -0.6, -0.39, (126, 158, 64)),
         (0.2, 0.5, -0.6, -0.39, (126, 158, 64))], setts=0.045, grain=0.4)
     s0, s1, p0, p1, eave, ridge = -0.43, 0.46, -0.39, 0.55, 0.72, 0.96

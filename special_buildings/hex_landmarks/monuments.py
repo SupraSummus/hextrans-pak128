@@ -29,7 +29,7 @@ def plinth(model, fr: Frame, look: Look, top, **kw):
     with a strip of grass round its foot; `top` colours what lies on it,
     painted by `kw` as by `textures.yard`.  Returns its height."""
     w, h, rim = 0.35, 0.295, (150, 152, 142)
-    paved(model, fr, look, COBBLE, PLOT, setts=0.045, grain=0.4, zones=[
+    paved(model, fr, look, COBBLE, setts=0.045, grain=0.4, zones=[
         (-w - 0.04, w + 0.04, -w - 0.04, w + 0.04, (98, 112, 44))])
     add_block(model, fr, -w, w, -w, w, 0.0, h, rim,
               side_shader=speckle_shader(BASALT))
@@ -44,7 +44,7 @@ def mosaic(model, fr: Frame, look: Look, colours, discs=()):
     """A square of 5 by 5 coloured fields with white joints; `colours` is
     read from the centre out by the distance to it."""
     n, w = 5, 2 * PLOT / 5
-    paved(model, fr, look, (206, 204, 196), PLOT, zones=[
+    paved(model, fr, look, (206, 204, 196), zones=[
         (i * w - w / 2 + 0.012, i * w + w / 2 - 0.012,
          j * w - w / 2 + 0.012, j * w + w / 2 - 0.012,
          colours[(i * i + j * j + (i * j > 0)) % len(colours)])
@@ -206,7 +206,7 @@ def town_house(model, fr, look):
 def gardener(model, fr, look):
     """A man in black on a stepped round stage among flowers."""
     soil, red = (112, 122, 40), (196, 44, 30)
-    paved(model, fr, look, soil, PLOT, blotch=0.5, zones=[
+    paved(model, fr, look, soil, blotch=0.5, zones=[
         (min(a * 0.42, a * PLOT), max(a * 0.42, a * PLOT),
          min(b * 0.42, b * PLOT), max(b * 0.42, b * PLOT), (96, 28, 92))
         for a, b in CORNERS], discs=[
@@ -532,7 +532,7 @@ def bust(model, fr, look):
 
 def roundabout(model, fr, look):
     """A great tree in a round garden, lamps and posts outside its fence."""
-    paved(model, fr, look, (134, 136, 122), PLOT, discs=[
+    paved(model, fr, look, (134, 136, 122), discs=[
         (0, 0, 0.56, (112, 122, 60)), (0, 0, 0.47, (94, 128, 14))])
     fence_ring(model, fr, 0, 0, 0.49, (86, 62, 40), 0.13)
     broadleaf(model, fr, 0, 0, 1.3, 0.42, look, (66, 118, 36))
