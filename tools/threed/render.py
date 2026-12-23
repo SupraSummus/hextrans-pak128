@@ -769,9 +769,10 @@ def _edges(drawn, pos, nrm, zbuf, behind, d):
     next tile is an outline, while what stands above the ground is."""
     convex = np.zeros(drawn.shape, np.float32)
     outline = np.zeros(drawn.shape, np.float32)
+    # What shows only where the tile's prism ends is inside the model.
+    outer = drawn & (behind < zbuf + 0.01)
     for dy, dx in ((0, d), (0, -d), (d, 0), (-d, 0)):
-        nd = _shift(drawn, dy, dx, False)
-        both = drawn & nd
+        both = outer & _shift(outer, dy, dx, False)
         turn = 1.0 - _dot3(nrm, _shift(nrm, dy, dx, 0.0))
         plane = _dot3(_shift(pos, dy, dx, 0.0) - pos, nrm)
         sign = np.where(plane < -0.002, 1.0, np.where(plane > 0.002, -1.0, 0))
