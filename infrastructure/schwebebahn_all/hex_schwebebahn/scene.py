@@ -1,5 +1,5 @@
 """The suspended monorail of Wuppertal: its track over the ground and
-raised two steps, its bridge and its stop.
+raised two steps, its bridge and its stop (`station.py`).
 
 The track is a lattice beam over the vehicles, which hang under it, on
 a pair of leaning lattice legs where it crosses each edge of the tile.
@@ -7,25 +7,26 @@ The beam and the tops of the legs are front images; the feet, up to
 `SPLIT` over the way, are back ones, drawn lower in their cell, for the
 whole is taller than one cell on a double ramp.
 
-The bridge is the beam alone, on legs at both its ends.  The stop is a
-platform beside the track (`hex_platforms`) under a glass hall.
+The bridge is the beam alone, on legs at both its ends.
 """
 from __future__ import annotations
 
-from dataclasses import dataclass, replace
+from dataclasses import dataclass
+from functools import partial
 from pathlib import Path
 
 import numpy as np
 
-from infrastructure.rail_stations.hex_platforms import scene as platforms
 from tools.threed import bridge as br
 from tools.threed import road_bridge as rb
+from tools.threed import through_stop
 from tools.threed import viaduct as vd
 from tools.threed import way_surface as ws
-from tools.threed.bespoke import bake_atlas
-from tools.threed.building_kit import rewrite_images, set_layouts
+from tools.threed.building_kit import rewrite_images
 from tools.threed.way import edge_midpoint
 from tools.threed.way_bake import back_front, bake_way_atlases, dat_image_lines
+
+from .station import station
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -149,10 +150,12 @@ class Hanging:
 BRIDGE = br.BridgeParams(
     name="schwebebahn_p_bridge", track=Hanging())
 
-STOP = replace(
-    next(p for p in platforms.PLATFORMS
-         if p.name == "train_big_station_modern_ext"),
-    name="schwebebahn_bahnhof")
+STOPS = [through_stop.Stop("Suspended_Monorail_Bahnhof_Modern",
+                           "schwebebahn_bahnhof", station)]
+# pak128 drew it in one state, which does not end.
+square_views = partial(through_stop.square_views,
+                       "infrastructure/schwebebahn_all", STOPS,
+                       drawn=((0, False),))
 
 
 def bake_pakset() -> None:
@@ -166,16 +169,7 @@ def bake_pakset() -> None:
     rewrite_images(dat, lines)
     br.bake_pakset(BRIDGE, ROOT, dat=dat.name)
 
-    bake_atlas(out_png=ROOT / f"{STOP.name}_hex.png", cols_per_row=8,
-               entries=[(f"{layer}[{layout}]",
-                         lambda lo=layout, la=layer:
-                         platforms.render_layer(STOP, lo, la))
-                        for layout in range(STOP.layouts)
-                        for layer in ("back", "front")])
-    dat = ROOT / "schwebebahn_bahnhof.dat"
-    name = "Suspended_Monorail_Bahnhof_Modern"
-    rewrite_images(dat, {name: platforms.image_lines(STOP)})
-    set_layouts(dat, {name: STOP.layouts})
+    through_stop.bake(ROOT, STOPS)
 
 
 if __name__ == "__main__":

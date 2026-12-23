@@ -9,6 +9,11 @@ It is modelled on the plot of `plot.py`, the way along `p` and the side
 nearer the camera at `+s`.  What lines the way reaches (`Reach`) from
 one end of the plot to the other, as pak128 drew it; where the row goes
 on, it reaches the edge of the hex, to meet that of the next stop.
+
+A stop with its platform on one side (`Stop.sided`) has 24 layouts, 12
+more for the other side: side 0 is left of the way looking from its S,
+SE or SW end.  The engine lets two of them on parallel ways face each
+other, so the platform goes out to `ROW`, where it meets the other.
 """
 from __future__ import annotations
 
@@ -29,6 +34,7 @@ from .way import edge_frame
 
 AXES = ("N", "NW", "NE")    # the edge of end bit 1
 LAYOUTS = 4 * len(AXES)
+ROW = 0.75      # half way to the middle of a parallel way
 
 
 class Reach(NamedTuple):
@@ -36,15 +42,38 @@ class Reach(NamedTuple):
     p1: float
     ends: tuple[bool, bool]     # whether the row ends at `p0`, at `p1`
     mirrored: bool = False
+    way: float = 0.0            # the `s` of its middle
+    edge: float = -0.12         # that of the edge of a one-sided platform
+    near: bool = False          # whether that is on the camera's side
 
     def at(self, p):
         """The place `p` on a stop of which pak128 did not turn the N-S
         view to draw the E-W one, but mirrored it: `-p` is towards the
-        camera in both."""
+        camera in both.  Of the sides of a one-sided stop some are such
+        mirror images of the others, `mirrored` if their `p0` end is not
+        that of ends bit 0 on N-S."""
         return -p if self.mirrored else p
 
+    def turned(self) -> "Reach":
+        """That of the frame with `p` the other way."""
+        return self._replace(p0=-self.p1, p1=-self.p0, ends=self.ends[::-1],
+                             mirrored=not self.mirrored)
 
-# Builds a stop into the parts of `shelter.py`.
+    def end(self, k, s):
+        """The `p` at which end `k` of the row lies at `s`.  Past 0.5 from
+        the way a cell is narrower than the row: the next stop's draws the
+        corner it cuts off, so a joined end leans over there."""
+        p = self.p1 if k else self.p0
+        past = max(0.0, abs(s - self.way) - 0.5) / 3 ** 0.5
+        return p if abs(p) <= PLOT else p + (past if k else -past)
+
+
+# Builds a stop into the parts of `shelter.py`.  A one-sided stop comes in
+# other parts, and always as if on the far side of the way: what stands on
+# its platform, at `-s`; what stands beyond the way; and the roof over it.
+# Its frame may be a mirror image, as the views are of each other: the `p0`
+# end is the nearer the camera.  On a hex the platform is wider, and all of
+# this but `Reach.way` and `Reach.edge` keeps its place from the outer side.
 Build = Callable[[Model, Model, Model, Frame, Reach, Look], None]
 
 
@@ -54,6 +83,12 @@ class Stop(NamedTuple):
     build: Build
     winter: bool = False
     png: str = ""       # stem of the sheet, if not that of the .dat
+    sided: bool = False
+    both: bool = False  # of a `sided` one, a platform on either side
+
+    @property
+    def layouts(self) -> int:
+        return LAYOUTS * (1 + (self.sided and not self.both))
 
 
 def stop_frame(axis: int) -> tuple[Frame, bool]:
@@ -70,9 +105,45 @@ def in_parts(build: Build, fr: Frame, reach: Reach, snow=False) -> Model:
     return joined(floor=under, house=house, roof=over)
 
 
-def model_of(build: Build, layout: int, snow=False) -> Model:
-    fr, flip = stop_frame(layout // 4)
+def side_frame(side: int, away, out=0.0) -> Frame:
+    """The frame of a one-sided stop: `p` runs `away` from the camera and
+    `s` from the platform to the way, `out` further than on the square."""
+    left = Frame(away).v
+    k = 1 if side else -1       # the platform lies to `-k` of it
+    fr = Frame((k * left[0], k * left[1]),
+               origin=(-k * out * left[0], -k * out * left[1]))
+    fr.v = away
+    return fr
+
+
+def on_sides(build: Build, sides, snow=False) -> Model:
+    """A stop with a platform on each of the `sides`, `(frame, reach)`."""
+    under, over = Model(), Model()
+    for fr, reach in sides:
+        # The E-W image of the far side has the camera's left at `p1`, and
+        # so has that of the near side.
+        left = fr.u[0] * fr.v[1] - fr.u[1] * fr.v[0] > 0
+        reach = reach._replace(mirrored=left == reach.near)
+        here, there = (over, under) if reach.near else (under, over)
+        build(here, there, over, fr, reach, Look(snow))
+    return joined(floor=under, roof=over)
+
+
+def model_of(st: Stop, layout: int, snow=False) -> Model:
+    build = st.build
     ends = bool(layout & 1), bool(layout & 2)
+    if st.sided:
+        side, axis = divmod(layout // 4, len(AXES))
+        away, out = edge_frame(AXES[axis]).u, ROW - PLOT
+        p0, p1 = (PLOT if end else APOTHEM for end in ends)
+
+        def one(side):
+            fr = side_frame(side, away, out)
+            near = fr.u[1] > 1e-6 or (axis == 0 and side == 1)
+            return fr, Reach(-p0, p1, ends, way=out, edge=out - GAP,
+                             near=near)
+        return on_sides(build, map(one, (0, 1) if st.both else (side,)), snow)
+    fr, flip = stop_frame(layout // 4)
     ends = ends[::-1] if flip else ends
     p0, p1 = (PLOT if end else APOTHEM for end in ends)
     return in_parts(build, fr, Reach(-p0, p1, ends, flip), snow)
@@ -84,15 +155,40 @@ def square_model(build: Build, lone: bool, mirrored: bool) -> Model:
                     Reach(-PLOT, PLOT, (lone, lone), mirrored))
 
 
+def square_side(st: Stop, layout: int) -> Model:
+    """`layout` of pak128's 16 of a one-sided stop, turned to have the way
+    N-S: bit 0 has it E-W, bits 1 and 2 are the ends and 3 the near side;
+    or of its 8 of one with a platform on either side."""
+    away = (0.0, -1.0 if layout & 1 else 1.0)
+    ends = bool(layout & 2), bool(layout & 4)
+    return on_sides(st.build, [
+        (side_frame(near ^ (layout & 1), away),
+         Reach(-PLOT, PLOT, ends, near=near))
+        for near in ((False, True) if st.both else (bool(layout & 8),))])
+
+
 def square_views(root: str, stops: list[Stop], drawn=((0, True),)):
     """What `square_diff` compares: for each of `drawn`, `(layout, lone)`,
     this layout of pak128's with the way N-S and the next with it E-W,
-    of a stop in a row or a `lone` one."""
+    of a stop in a row or a `lone` one; of a one-sided stop both sides,
+    in a row and alone."""
+    for st in stops:
+        for layout in range(16) if st.sided else ():
+            if layout & 7 not in (0, 1, 6, 7) or (st.both and layout & 8):
+                continue
+            yield View(f"{root}/{st.dat}.dat/{st.name}",
+                       partial(square_side, st, layout),
+                       -90.0 * (layout & 1), 2 * PLOT, layout)
+    stops = [st for st in stops if not st.sided]
     for st, (first, lone), k in product(stops, drawn, range(2)):
         yield View(f"{root}/{st.dat}.dat/{st.name}",
                    partial(square_model, st.build, lone, bool(k)),
                    -90.0 * k, 2 * PLOT, first + k)
 
+
+# From the way to a platform.  The tracks of the hex grid are wider for
+# their tile than pak128's, where it is that of `Reach.edge`.
+GAP = 0.165
 
 # A platform past `s = 0.5` also hangs below the cell where the row runs
 # aslant.  So the cells are drawn this many pixels up, and the `.dat`
@@ -102,7 +198,7 @@ UP = 8
 
 def render_layers(st: Stop, layout: int, snow=False, up=0):
     camera = HexCamera(ambient=AMBIENT)
-    return wide_layers(model_of(st.build, layout, snow),
+    return wide_layers(model_of(st, layout, snow),
                        replace(camera, anchor_y=camera.geom.mid_y - up))
 
 
@@ -114,10 +210,10 @@ def bake(directory: Path, stops: list[Stop]) -> None:
             lines += [line.replace("[0]=", f"[{season}]=") + f",0,{UP}"
                       for line in
                       bake_layers([render_layers(st, layout, bool(season), UP)
-                                   for layout in range(LAYOUTS)], out)]
+                                   for layout in range(st.layouts)], out)]
         dat = directory / f"{st.dat}.dat"
         rewrite_images(dat, {st.name: lines})
-        set_layouts(dat, LAYOUTS)
+        set_layouts(dat, {st.name: st.layouts})
 
 
 def straight(st: Stop):
@@ -134,16 +230,17 @@ def spaced(reach: Reach, pitch) -> list[float]:
     return [reach.p0 + step * (k + 0.5) for k in range(n)]
 
 
-def slab(model, fr: Frame, reach: Reach, s0, s1, z, colour, **kw):
-    """A platform `z` high from `s0` to `s1`.  Past `s = 0.5` a cell is
-    narrower than the row: the next stop's draws the corner it cuts off,
-    so a joined end leans over there."""
-    def lean(s, p, end):
-        past = 0.0 if end else max(0.0, abs(s) - 0.5) / 3 ** 0.5
-        return s, p + (past if p > 0 else -past)
-    across = [s0, *(m for m in (-0.5, 0.5) if s0 < m < s1), s1]
-    ring = [lean(s, reach.p0, reach.ends[0]) for s in across] \
-        + [lean(s, reach.p1, reach.ends[1]) for s in reversed(across)]
-    for i in range(len(across) - 1):
-        add_prism(model, fr, [ring[i], ring[i + 1], ring[-2 - i],
-                              ring[-1 - i]], 0.0, z, colour, **kw)
+def bays(reach: Reach, s0, s1):
+    """The row from `s0` to `s1` in four-cornered pieces, ends as
+    `Reach.end`."""
+    across = [s0, *(m for m in (reach.way - 0.5, reach.way + 0.5)
+                    if s0 < m < s1), s1]
+    for a, b in zip(across, across[1:]):
+        yield [(a, reach.end(0, a)), (b, reach.end(0, b)),
+               (b, reach.end(1, b)), (a, reach.end(1, a))]
+
+
+def slab(model, fr: Frame, reach: Reach, s0, s1, z, colour, *, z0=0.0, **kw):
+    """A platform from `s0` to `s1`, its top at `z`."""
+    for piece in bays(reach, s0, s1):
+        add_prism(model, fr, piece, z0, z, colour, **kw)

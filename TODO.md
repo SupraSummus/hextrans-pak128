@@ -68,16 +68,6 @@ as single-step half-cliffs, one corner at 0 and one at 1,
 in place of pak128's double-height notch.
 Next move: model the notch in `render.py` and rebake those two indices.
 
-**The one-sided platforms are not on `through_stop.py`.**
-`hex_platforms` works out its frame, layouts and platforms by itself,
-cuts them with `hex_poly` and always runs them to the edge of the hex;
-the other stops take these from `tools/threed/through_stop.py`
-and end a row where pak128's plot does.
-What stands on them are still boxes of a kit.
-Next move: give `Stop` a side, for the 24 layouts,
-measure `hex_platforms` with `square_diff` on the plot,
-and model `train_platform_early` anew on it as the first.
-
 **The suspended monorail lies on the roof of its depot.**
 The beam of `Schwebebahn_p_ground` is a front image
 (`hex_schwebebahn.scene.Beam`),

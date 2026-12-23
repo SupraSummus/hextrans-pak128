@@ -148,7 +148,7 @@ where the tree breaks one, that is debt.
 | way object, power line | `infrastructure/catenary_all/hex_catenary/`, `infrastructure/powerlines/hex_powerlines/` (176 px cells) | `wires.py`, `way_bake.py`, `way_topology.py` |
 | sign, signal | `infrastructure/road_signs/hex_road_signs/`, `infrastructure/rail_signals/hex_rail_signals/` | `signs.py`, `building_kit.bake_keyed` |
 | crossing | `infrastructure/road_rail_crossings/hex_crossings/`, `infrastructure/road_water_crossings/hex_drawbridges/` | `crossing.py` |
-| stop, parking | `infrastructure/road_stops/hex_stops/`, `infrastructure/rail_stations/hex_rail_stops/` | `through_stop.py`, `shelter.py`, `plot.py` |
+| stop, platform, parking | `infrastructure/road_stops/hex_stops/`, `infrastructure/rail_stations/hex_platforms/` | `through_stop.py`, `shelter.py`, `plot.py` |
 | terminal, depot | `infrastructure/road_stops/hex_terminals/`, `infrastructure/depots_rail_road_tram/hex_depots/` | `plot.py`, `shelter.py`, `livery.py` |
 | harbour | `infrastructure/water_all/hex_water/` | `plot.py` |
 | city building | `cityhouses/measure.py`, `cityhouses/hex_work/` | `city.py` |
