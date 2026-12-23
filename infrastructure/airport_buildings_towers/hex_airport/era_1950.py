@@ -18,7 +18,7 @@ from .parts import (
     BLACK, DUSK, H, LILAC, SLATE, WHITE, forecourt, glazed, windows)
 
 RED = (232, 70, 66)
-STONE = (255, 255, 224)
+STONE = (286, 290, 260)
 WOOD = (255, 176, 80)
 FELT = (184, 178, 198)
 ASPHALT, KERB = (122, 132, 144), (84, 92, 136)

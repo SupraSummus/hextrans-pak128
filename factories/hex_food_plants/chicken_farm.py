@@ -18,7 +18,7 @@ import numpy as np
 
 PHASES = 2
 
-WHITEWASH = (255, 255, 255)
+WHITEWASH = (329, 329, 329)
 FOOTING = (150, 132, 126)
 TARRED = (12, 22, 20)
 SASH = (136, 98, 84)
@@ -58,7 +58,7 @@ def meadow():
 
 def coat():
     """Whitewash, grey where it wears off."""
-    return weathered(WHITEWASH, (204, 204, 204), size=0.11, share=0.42)
+    return weathered(WHITEWASH, (263, 263, 263), size=0.11, share=0.42)
 
 
 def fan(model, side, wall, p, phase):

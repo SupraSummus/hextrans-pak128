@@ -25,12 +25,12 @@ DIMS = (4, 4)
 PLOT = (turned_frame(DIMS, 120), 2.48, 2.48)
 FR = PLOT[0]
 
-LIME = (255, 246, 236)
+LIME = (304, 290, 280)
 TILES = (150, 82, 70)
 SLATE = (150, 158, 152)
-RUBBLE = (238, 208, 184)
+RUBBLE = (282, 254, 230)
 CORNICE = (164, 162, 150)
-WALL = (255, 250, 232)
+WALL = (310, 305, 290)
 YARD = (174, 166, 170)
 GLASS = (52, 58, 106)
 IRON = (26, 26, 28)
@@ -153,7 +153,7 @@ def left_hall(model):
            glass=GLASS, frame=(164, 188, 180))
     # The firm's name on a board on the roof, stayed behind.
     p, a, b, z0, z1 = -1.34, -0.57, 0.6, 0.555, 0.95
-    add_block(model, FR, a, b, p - 0.012, p + 0.012, z0, z1, (255, 246, 214))
+    add_block(model, FR, a, b, p - 0.012, p + 0.012, z0, z1, (329, 314, 274))
     for r in ((a, b, z0 - 0.012, z0 + 0.008), (a, b, z1 - 0.008, z1 + 0.012),
               (a - 0.008, a + 0.012, z0, z1), (b - 0.012, b + 0.008, z0, z1)):
         add_block(model, FR, r[0], r[1], p - 0.018, p + 0.018, r[2], r[3], IRON)
@@ -181,9 +181,9 @@ def silo(model, s, p):
     yard."""
     f = along(FR, s, p, 45 + 22.5)
     r, h = 0.23, 1.13
-    side = weathered((250, 236, 220), (226, 208, 192), size=0.3, share=0.4)
+    side = weathered((302, 281, 259), (273, 250, 230), size=0.3, share=0.4)
     lead = (112, 124, 128)
-    add_frustum(model, f, 0, 0, r, r, 0.0, h, (250, 236, 220), n=8,
+    add_frustum(model, f, 0, 0, r, r, 0.0, h, (302, 281, 259), n=8,
                 side_shader=side)
     for z0, r0, z1, r1 in ((h, r * 1.03, h + 0.12, 0.15),
                            (h + 0.12, 0.15, h + 0.19, 0.0)):
@@ -207,7 +207,7 @@ def silo(model, s, p):
 
 def lager_tank(model, s, p):
     """A steel tank on four legs, the brewery's yellow band round it."""
-    white, green = (240, 240, 232), (130, 166, 154)
+    white, green = (312, 311, 302), (130, 166, 154)
     for a in (-0.09, 0.09):
         for b in (-0.09, 0.09):
             limb(model, FR, [(s + a, p + b, 0.0), (s + a, p + b, 0.3)], 0.016,
@@ -342,7 +342,7 @@ def brewery():
     # An old tank wagon's body between the silos and the store.
     ring_solid(model, FR, rect(1.27, 1.98, -0.84, -0.68), 0.06,
                rect(1.27, 2.0, -0.88, -0.65), 0.32, (206, 210, 206),
-               side_color=(236, 234, 214))
+               side_color=(306, 302, 286))
     for s in (1.4, 1.85):
         add_block(model, FR, s - 0.03, s + 0.03, -0.86, -0.67, 0.0, 0.07,
                   (96, 58, 36))

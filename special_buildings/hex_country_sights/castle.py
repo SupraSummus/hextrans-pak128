@@ -17,7 +17,7 @@ from tools.threed.trees import tree
 DIMS = (3, 3)
 # The original's square; `Site.shrink` brings it inside the hexes.
 PLOT = (turned_frame(DIMS, 60), 1.86, 1.86)
-CREAM, PINK = (255, 222, 170), (252, 222, 222)
+CREAM, PINK = (308, 266, 210), (252, 222, 222)
 TILES, PINK_TILES = (246, 104, 108), (252, 122, 154)
 PLASTER, BEAM = (244, 226, 208), (126, 74, 58)
 STONE = (232, 228, 226)

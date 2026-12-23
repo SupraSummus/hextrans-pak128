@@ -372,7 +372,7 @@ def low_lighthouse(model, fr, look):
 def tall_lighthouse(model, fr, look):
     """A tower in red and white bands with a lantern off the middle of its
     gallery and three round oriels under it."""
-    white, red = (228, 220, 208), (206, 20, 20)
+    white, red = (260, 251, 236), (206, 20, 20)
     lathe(model, fr, 0, 0, [
         (0.0, 0.275, white), (0.3, 0.225, red), (0.64, 0.19, white),
         (0.9, 0.175, red), (1.4, 0.17, (196, 122, 50)), (1.42, 0.23,
@@ -465,14 +465,15 @@ def tv_tower_0(model, fr, look):
 def tv_tower_1(model, fr, look):
     """A concrete shaft, a pod on a black cone, a stack of aerial decks and
     a mast."""
-    concrete, steel = (255, 250, 232), (146, 146, 148)
+    concrete, steel = (302, 297, 274), (146, 146, 148)
+    pod = (226, 222, 206)
     black, copper = (44, 44, 46), (146, 96, 48)
     lathe(model, fr, 0.0, 0.0, [
         (0.0, 0.235, concrete), (3.739, 0.125, steel), (3.739, 0.18, steel),
         (3.795, 0.18, concrete), (3.795, 0.125, concrete), (3.955, 0.125,
                                                             black),
-        (4.545, 0.642, concrete), (4.614, 0.65, copper), (4.614, 0.58, copper),
-        (4.693, 0.58, look.roof(concrete)), (4.898, 0.14, steel),
+        (4.545, 0.642, pod), (4.614, 0.65, copper), (4.614, 0.58, copper),
+        (4.693, 0.58, look.roof(pod)), (4.898, 0.14, steel),
         (5.716, 0.1, steel), (5.716, 0.055, concrete), (6.977, 0.035, RED)],
         n=28)
     for z in np.linspace(4.955, 5.682, 6):
@@ -565,7 +566,7 @@ def radar(model, fr, look):
 def futuristic(model, fr, look):
     """A shaft of three tapering fins under a round restaurant, a lift in
     the groove between two of them, a railing round the square."""
-    concrete, teal = (252, 246, 234), (118, 198, 188)
+    concrete, teal = (277, 272, 258), (118, 198, 188)
     tan, glass = (214, 192, 174), (52, 66, 66)
     paved(model, fr, look, (166, 164, 166))
 

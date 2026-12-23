@@ -252,7 +252,7 @@ def apple(model, fr, look):
     for a, b in CORNERS[:3]:
         bench(model, viewer(fr, 0.43 * a, 0.43 * b), 0.0, 0.0,
               colour=(104, 40, 44))
-    stone = (238, 198, 148)
+    stone = (322, 264, 200)
     add_block(model, fr, -0.22, 0.22, -0.22, 0.22, 0.0, 0.27, (150, 146, 140),
               side_shader=speckle_shader(stone))
     wall_quad(model, fr, (-0.12, -0.22), (0.04, -0.22), 0.12, 0.22, 0.004,

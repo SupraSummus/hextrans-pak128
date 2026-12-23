@@ -19,7 +19,7 @@ DIMS = (4, 4)
 # The original's square; `Site.shrink` brings it inside the hexes.
 PLOT = (turned_frame(DIMS, 120), 2.48, 2.48)
 STONE, BLUESTONE = (164, 158, 156), (166, 172, 188)
-PLASTER = (252, 240, 248)
+PLASTER = (286, 270, 268)
 OCHRE, FLOOR = (196, 160, 108), (164, 88, 70)
 BRICK = (190, 72, 84)
 SURROUND = (128, 120, 120)

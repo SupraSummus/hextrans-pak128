@@ -15,8 +15,8 @@ from tools.threed.solids import add_block
 from tools.threed.textures import masonry, weathered, yard
 from tools.threed.trees import SPINDLE, tree
 
-STUCCO = (255, 216, 170)
-COPING = (252, 212, 168)
+STUCCO = (306, 252, 194)
+COPING = (264, 220, 174)
 TAR = (40, 40, 40)
 TARMAC = (84, 88, 92)
 MEADOW = (98, 114, 46)
@@ -49,7 +49,7 @@ def lot():
 
 def hall(model, s0, s1, p0, p1, top):
     """A stuccoed block under a tarred roof behind a parapet."""
-    coat = weathered(STUCCO, (206, 160, 118), size=0.09, share=0.36)
+    coat = weathered(STUCCO, (247, 187, 135), size=0.09, share=0.36)
     flat_block(model, FR, s0, s1, p0, p1, top - 0.035, coat, roof=TAR,
                wall_colour=STUCCO, trim=COPING)
 

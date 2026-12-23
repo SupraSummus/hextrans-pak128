@@ -17,7 +17,7 @@ from .parts import (
     ASH, BRIGHT, DIM, GREY, H, LILAC, MILK, PALE, SLATE, forecourt, lamp_post,
     pane, terrace)
 
-CREAM, NAVY = (255, 240, 200), (20, 50, 116)
+CREAM, NAVY = (268, 251, 210), (20, 50, 116)
 ROOF, SHEET = (88, 130, 164), (78, 116, 168)
 TEAL, RIB = (12, 142, 170), (240, 222, 188)
 FIRST, STOREY = 0.31, 0.331     # floor of the first storey, one more

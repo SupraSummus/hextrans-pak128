@@ -17,7 +17,7 @@ from tools.threed.solids import add_block, add_solid, ngon
 from tools.threed.textures import masonry, yard
 from tools.threed.trees import SPINDLE, tree
 
-STONE = (244, 226, 204)
+STONE = (266, 243, 217)
 ROOF = (124, 124, 124)
 RED = (240, 8, 8)
 FRAME = (20, 24, 24)
@@ -58,7 +58,7 @@ def block(model, s0, s1, p0, p1, top):
     """A stone block, the red line round it at the height of a door."""
     coat = masonry(FR, STONE, h=0.03, w=0.035, vary=0.36, joint=1.0)
     flat_block(model, FR, s0, s1, p0, p1, top - 0.03, coat, roof=ROOF,
-               parapet=0.03, wall_colour=(226, 206, 182))
+               parapet=0.03, wall_colour=(262, 239, 213))
     for side, wall, a, b in (("s", s1, p0, p1), ("back s", s0, p0, p1),
                              ("p", p0, s0, s1), ("back p", p1, s0, s1)):
         plate(model, FR, side, wall, box(a, b, 0.135, 0.172), RED, off=0.004)

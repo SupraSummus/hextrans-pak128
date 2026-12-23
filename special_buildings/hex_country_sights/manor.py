@@ -16,7 +16,7 @@ from tools.threed.trees import SPINDLE, tree
 DIMS = (2, 2)
 PLOT = plot_of(DIMS, (120, 1.24, 1.24))
 TURN = -18              # of the house on its plot
-BRICK, RED, CREAM = (196, 140, 100), (226, 108, 100), (252, 228, 180)
+BRICK, RED, CREAM = (196, 140, 100), (226, 108, 100), (320, 288, 236)
 SASH, PANE = (246, 242, 246), (122, 116, 138)
 EAVE, RIDGE = 0.46, 0.88
 # The wings, `(s0, s1, p0, p1)`, the front corner of the house in the

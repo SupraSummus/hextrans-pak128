@@ -13,7 +13,7 @@ from .shell import BACK, EXIT, LEFT, RIGHT, panel, side, vent, wall
 SHEET, BASE = (188, 175, 183), (172, 172, 172)
 TRIM = (182, 192, 196)
 PURPLE = (82, 77, 114)
-FRAME, PANES = (44, 42, 38), (212, 216, 212)
+FRAME, PANES = (44, 42, 38), (262, 268, 266)
 DARK = (62, 58, 62)
 H = 0.61                        # half its plan
 EAVE, VALLEY, EDGE = 0.655, 0.85, 0.98
@@ -25,7 +25,7 @@ def hazard(f: Frame, sign):
     """Yellow and black bands that climb towards the middle."""
     def shader(wx, wy, sx, sy, wz):
         t = (f.local(wx, wy)[0] * sign * 2.3 - wz) / 0.27
-        rgb = np.where((t % 1.0 < 0.55)[:, None], (250, 214, 16),
+        rgb = np.where((t % 1.0 < 0.55)[:, None], (320, 286, 20),
                        (52, 54, 50)).astype(float)
         return _all(rgb)
     return _z(shader)
