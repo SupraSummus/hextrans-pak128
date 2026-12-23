@@ -20,17 +20,17 @@ level=3
 
 Smoke=Steam_ship
 SmokeTile[0]=1,1
-SmokeOffset[0]=-3,-21
+SmokeOffset[0]=6,-20
 SmokeTile[1]=1,1
-SmokeOffset[1]=2,-20
+SmokeOffset[1]=9,-24
 SmokeTile[2]=1,1
-SmokeOffset[2]=4,-25
+SmokeOffset[2]=-5,-27
 SmokeTile[3]=1,1
-SmokeOffset[3]=-1,-26
+SmokeOffset[3]=-8,-22
 SmokeTile[4]=1,1
-SmokeOffset[4]=5,-22
+SmokeOffset[4]=3,-28
 SmokeTile[5]=1,1
-SmokeOffset[5]=-4,-23
+SmokeOffset[5]=-2,-19
 #SmokeUplift=0
 
 needs_ground=1
