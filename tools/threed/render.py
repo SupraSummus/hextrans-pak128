@@ -187,10 +187,11 @@ def world_to_screen_hex(p, geom: HexGeom, anchor_y=None):
 
 
 # --- Rasterizer --------------------------------------------------------------
-def _quad_normal(verts):
-    a = verts[1] - verts[0]
-    b = verts[3] - verts[0]
-    n = np.cross(a, b)
+def quad_normal(verts):
+    """Of its two diagonals, so a triangle is a quad with any corner
+    doubled."""
+    n = np.cross(np.subtract(verts[2], verts[0]),
+                 np.subtract(verts[3], verts[1]))
     return unit(n) if n.any() else np.array([0.0, 0.0, 1.0])
 
 
@@ -443,11 +444,12 @@ LIGHTING = Lighting() if os.environ.get("PAK_RENDER") == "fine" else None
 
 
 # Light colours: what a white surface turns under each light.  Green is
-# 1 in sun and sky, so a sunlit top in the open keeps the green, and
-# near enough the grey, of flat shading, and the pak's palette with it.
+# 1 in all three, so in the open a surface keeps the green, and near
+# enough the grey, of flat shading whichever way it faces, and the pak's
+# palette with it: models are compared with pak128 under flat shading.
 SUN_LIGHT = (1.03, 1.0, 0.95)
 SKY_LIGHT = (0.95, 1.0, 1.1)
-BOUNCE_LIGHT = (0.68, 0.64, 0.56)
+BOUNCE_LIGHT = (1.06, 1.0, 0.88)
 # What a mirror shows, by the height of the ray it reflects.
 SKY_ZENITH = (124.0, 162.0, 214.0)
 SKY_HORIZON = (236.0, 240.0, 242.0)
@@ -594,7 +596,7 @@ def _render_flat(model: Model, quads, camera, plan_keep) -> np.ndarray:
     for v0, v1, v2, v3, color, layer, dither_keep, shader, material, _ \
             in quads:
         wq = verts[[v0, v1, v2, v3]]
-        shade = max(face_shade(_quad_normal(wq), camera.ambient, sun),
+        shade = max(face_shade(quad_normal(wq), camera.ambient, sun),
                     material.glow if material else 0.0)
         c = (np.array(color) * shade).clip(0, 255).astype(np.uint8)
         sq = project(wq)
@@ -819,7 +821,7 @@ def _render_lit(model: Model, quads, camera: HexCamera, plan_keep,
         sq = project(wq)
         sq[:, :2] *= ss
         sq[:, 1] -= r0
-        vn = (np.tile(_quad_normal(wq), (4, 1)) if normals is None
+        vn = (np.tile(quad_normal(wq), (4, 1)) if normals is None
               else np.asarray(normals, dtype=np.float64))
         m = astuple(material or Material())
         for tri in ((0, 1, 2), (0, 2, 3)):

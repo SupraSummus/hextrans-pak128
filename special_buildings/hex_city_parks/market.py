@@ -83,9 +83,8 @@ def half_hipped(model, s0, s1, p0, p1, eave, ridge):
                          shader=sh)
     for wall, out in ((p0, -1), (p1, 1)):
         edge = wall + o * out
-        # Wound outwards already: `snowed` misses a triangle turned round.
-        add_face(model, [FR.world(mid + out * slope(clip), edge, clip + 0.022),
-                         FR.world(mid - out * slope(clip), edge, clip + 0.022),
+        add_face(model, [FR.world(mid - slope(clip), edge, clip + 0.022),
+                         FR.world(mid + slope(clip), edge, clip + 0.022),
                          FR.world(mid, wall - inset * out, ridge + 0.022)],
                  TILES, outward=inside, shader=paint)
         add_face(model, [FR.world(mid - half, wall, eave),

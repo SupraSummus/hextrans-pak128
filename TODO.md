@@ -163,17 +163,6 @@ and bake their several tiles in their own way.
 Next move: list their buildings in a `SITES` each
 and let `sites.main` bake them.
 
-**A triangle that `add_face` turns round gets no snow.**
-`solids.add_face` repeats the last corner of a triangle
-and reverses the four when the face looks inwards.
-The repeated corner is then the first,
-so `props.snowed` measures a normal of zero and takes the face for a wall:
-hips and the like may stay bare in winter.
-`half_hipped` in `hex_city_parks/market.py` goes round it by the order
-of its corners.
-Next move: let `snowed` take the normal from the diagonals of the face,
-rebake the scenes with a winter and drop that order.
-
 **Many factories follow only the kind of their original.**
 `python3 -m tools.threed.square_diff` ranks every scene;
 at the bottom are the ones not read off their sheets:
@@ -186,34 +175,20 @@ Then `shopping_mall`, `Moebelhaus`, `car_dealer`, `chicken_farm`,
 `brewery` and `cannery`, the worst left of `hex_shops`
 and `hex_food_plants`.
 
-**Pale walls are darker than pak128 painted them.**
-A wall gets at most 0.75 of its colour in the square view,
-and 0.5 when it faces away from the sun
-(`building_kit.AMBIENT` is 0.5),
-so a white one comes out no brighter than 191 or 128 of 255.
-The cream panels of `Moebelfabrik` are 240 and 180 in the original.
-On the 45 buildings of nine scenes
-whose original's lower left walls average 130 or more,
-the median brightness of those walls is 152 there and 129 in ours,
-and 108 and 85 for the lower right ones.
-The contrast between the two sides is right:
-0.72 in the originals, 0.67 in ours, the median of 100 buildings.
-Next move: bake `hex_city_sights` with `AMBIENT` 0.6
-and look at it on the hex and in the fine bake.
-Base colours chosen to make up for the dark walls
-(`hex_industry` got worse at 0.6) then have to come down.
-
-**One gable of a pitched house is lit like a flat roof.**
-`solids.add_face` doubles the last corner of a triangle
-and turns the points round when they wind the wrong way;
-the doubled corner is then the first two points,
-`render._quad_normal` gets no normal from them and takes "up",
-so the triangle shows its full base colour above a wall at 0.75 or 0.5 of it.
-`props.pitched` does it at one end of every house,
-`add_solid` in tops with an odd number of corners;
-`plot.plate` and the `profiled` of `hex_food_plants` wind theirs right.
-Next move: in `add_face`, reverse the three corners before doubling the last,
-and rebake every scene in a change of its own.
+**pak128 is lit from lower than our buildings.**
+Measured on 199 views of the originals, faces of one paint against each other:
+a flat top is as bright as the lower left wall (ours is 1.24 times it),
+the lower right wall 0.7 of it (ours 0.67).
+That is a sun 45° up over an ambient light of 0.63,
+where `SUN_DIR` is 60° up and `building_kit.AMBIENT` 0.5.
+Our colours were chosen under the present light and make up for it:
+with one factor a scene for its walls and one for its roofs
+every light tried comes to the same `colour` in `square_diff`,
+0.395 to 0.399 on average.
+Only every paint chosen anew would gain, 0.449 to 0.465,
+0.467 to 0.501 on the 74 pale buildings.
+Next move: when a tool reads the paints off the originals for all scenes,
+as `cityhouses/measure.py` does for the houses, change the light with it.
 
 **Parked cars are two thirds the size pak128 drew them.**
 On the buildings a parked car measures 26 to 30 px across
