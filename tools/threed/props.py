@@ -22,7 +22,7 @@ from .shaders import speckle_shader
 from .solids import (
     Frame, add_block, add_face, add_frustum, add_solid, add_spheroid)
 from .textures import (
-    felt, foliage, lettering, masonry, render_coat, roofing,
+    cloud, felt, foliage, lettering, masonry, render_coat, roofing,
     sheeting, weathered)
 
 LEAVES = ((66, 112, 46), (84, 128, 52), (52, 96, 44), (104, 136, 58))
@@ -639,6 +639,19 @@ def terrain(model, fr: Frame, height, s0, s1, p0, p1, ns, np_, shader):
             low = (*fr.world(ss[i], ps[j], 0)[:2], -100.0)
             add_face(model, pts, (128, 120, 110), outward=low, shader=shader,
                      normals=[normal(a, b) for a, b in ring])
+
+
+def pile(model, fr: Frame, s, p, r, h, colour):
+    """A tipped heap, its foot and its slopes uneven."""
+    def height(a, b):
+        x, y = np.array([a]), np.array([b])
+        k = 0.8 + 0.4 * float(cloud(x, y, r * 0.6)[0])
+        d = math.dist((a, b), (s, p)) / (r * k)
+        return h * max(0.0, 1.0 - d) ** 0.85
+    q = r * 1.2
+    n = round(q / 0.035)
+    terrain(model, fr, height, s - q, s + q, p - q, p + q, n, n,
+            speckle_shader(colour))
 
 
 def bump(s, p, cs, cp, r, h, sharp=1.5):

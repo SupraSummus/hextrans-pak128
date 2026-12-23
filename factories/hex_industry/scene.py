@@ -22,7 +22,7 @@ from tools.threed.building_kit import add_beam
 from tools.threed.factory_kit import SOOT, brick_stack, warning_lights
 from tools.threed.plot import INWARD, gateway, lathe, on_wall, sashes
 from tools.threed.props import (
-    along, fir, pitched, plot_ground, plot_of, rect, shade, shrub, terrain,
+    along, fir, pile, pitched, plot_ground, plot_of, rect, shade, shrub,
     truck)
 from tools.threed.render import METAL, Model
 from tools.threed.shaders import speckle_shader
@@ -46,19 +46,6 @@ IRON = (28, 28, 34)
 
 
 # --- Parts --------------------------------------------------------------------
-
-def pile(model, fr: Frame, s, p, r, h, colour):
-    """A tipped heap, its foot and its slopes uneven."""
-    def height(a, b):
-        x, y = np.array([a]), np.array([b])
-        k = 0.8 + 0.4 * float(cloud(x, y, r * 0.6)[0])
-        d = math.dist((a, b), (s, p)) / (r * k)
-        return h * max(0.0, 1.0 - d) ** 0.85
-    q = r * 1.2
-    n = round(q / 0.035)
-    terrain(model, fr, height, s - q, s + q, p - q, p + q, n, n,
-            speckle_shader(colour))
-
 
 def bushes(model, fr: Frame, side, wall, t0, t1, *, r=0.05, seed=0):
     """A ragged row of low bushes against a wall."""

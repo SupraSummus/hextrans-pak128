@@ -140,11 +140,11 @@ and let `sites.main` bake them.
 **Many factories follow only the kind of their original.**
 `python3 -m tools.threed.square_diff` ranks every scene;
 at the bottom are the ones not read off their sheets:
-`hex_town_works`, `container_crane_span`,
+`container_crane_span`,
 and in `hex_country_sights` the ski resort, the temple and the oasis.
 Most of the factories also pave all of their hexes,
 where the original has a square plot or no ground of its own.
-Next move: remodel `hex_town_works`
+Next move: remodel the three of `hex_country_sights`
 the way `hex_farms` stands on the plot of its originals.
 
 **Pale walls are darker than pak128 painted them.**
@@ -177,7 +177,8 @@ the plots are 1.24 times larger than pak128's, the traffic is not.
 **Each phase of an animation is a whole sheet.**
 `sites.bake_site` writes all cells again for every phase,
 so the two flames of `oilkraftwerk`,
-which differ in one cell per layout, take 530 KB each.
+which differ in one cell per layout, take 530 KB each,
+and the three turns of the fans of `dairy` 270 KB each.
 Next move: have it point a cell that did not change
 at the sheet of the phase before,
 then give the flare the four flames of the original.
@@ -232,6 +233,13 @@ that no shadow runs onto the next tile's way.
 which `factories/hex_livestock` and `factories/hex_country` still use.
 Next move: when those two are remodelled after their originals,
 move the new one to `props.py` and delete the other.
+
+**Three tipped heaps.**
+`props.pile`, `hex_quarries.pile` and `factory_kit.heap`
+draw the same loose heap,
+the first two as uneven ground, the last as stacked cones.
+Next move: use `props.pile` in the scenes with the other two,
+its shader an argument for the strata of the quarries.
 
 **Steel parts of `factory_kit` carry a brick grain.**
 Tanks, silos and steel chimneys are painted by `speckle_shader`,
