@@ -37,7 +37,7 @@ def behind_glass(pane, share):
         m = cloud(wx - wz, wy + wz, 0.05, 1)
         seen = np.clip(share + 0.9 * (m - 0.5) - 0.8 * wz, 0.1, 0.9)[:, None]
         rgb = pane * (1 - seen) + (dark + (light - dark) * n * n) * seen
-        return np.clip(rgb, 0, 255), np.ones(len(wx), bool)
+        return rgb, np.ones(len(wx), bool)
     shader.wants_z = True
     return shader
 

@@ -70,7 +70,7 @@ def stones(wx, wy, sx, sy, wz):
     rgb[grass] = (lay(np.repeat(np.array(GRASS, float)[None], len(s), 0),
                       STRAW, 0.5 + 2.2 * b)
                   * (0.78 + 0.44 * n)[:, None])[grass]
-    return np.clip(rgb, 0, 255), np.ones(len(s), bool)
+    return rgb, np.ones(len(s), bool)
 
 
 def crane(model, f):

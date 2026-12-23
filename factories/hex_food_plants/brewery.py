@@ -245,7 +245,7 @@ def rubble(fr, base, *, size=0.1, joint=0.3):
                 tone = np.where(first, hash_noise01(a + 5, b + 9), tone)
                 near = np.where(first, d, near)
         k = np.where(second - near < 0.13, joint, 0.82 + 0.3 * tone)
-        return np.clip(base * k[:, None], 0, 255), np.ones(len(wx), bool)
+        return base * k[:, None], np.ones(len(wx), bool)
     shader.wants_z = True
     return shader
 

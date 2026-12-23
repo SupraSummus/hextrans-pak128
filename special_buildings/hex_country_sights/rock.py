@@ -80,7 +80,7 @@ def columns(fr):
         rubble = scree * (0.55 + 0.4 * cloud(t, wz, 0.12, 4)
                           + 0.45 * fleck)[:, None]
         rgb = rgb * (1 - low[:, None]) + rubble * low[:, None]
-        return np.clip(rgb, 0, 255), np.ones(len(s), bool)
+        return rgb, np.ones(len(s), bool)
     shader.wants_z = True
     return shader
 

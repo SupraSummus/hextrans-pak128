@@ -1123,7 +1123,7 @@ def dish(model, fr, s, p, r, *, a=-25, rise=42, z=None, colour=MIRROR,
             tone = 1.0 + (0.16 if facets and (i + k) % 2 else 0.0) \
                 - 0.05 * (k % 2)
             m = np.mean(ring, axis=0)
-            col = tuple(min(255, int(v * tone)) for v in colour)
+            col = tuple(int(v * tone) for v in colour)
             add_face(model, ring, col, outward=tuple(m - d), material=GLASS)
             add_face(model, [tuple(np.array(q) - d * 0.014) for q in ring],
                      (120, 124, 132), outward=tuple(m + d))

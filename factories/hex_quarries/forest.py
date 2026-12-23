@@ -57,7 +57,7 @@ def track(wx, wy, sx, sy):
         + 0.05 * (cloud(s, p, 0.12) - 0.5)
     rgb = lay(np.repeat(np.array(EARTH, float)[None], len(s), 0), DARK,
               1.8 * cloud(s, p, 0.16, 1) - 0.6)
-    return np.clip(rgb * (0.86 + 0.28 * n)[:, None], 0, 255), off < 0.085
+    return rgb * (0.86 + 0.28 * n)[:, None], off < 0.085
 
 
 def stack(model, s0, s1, p0, p1, rows, *, across=False, r=0.031):

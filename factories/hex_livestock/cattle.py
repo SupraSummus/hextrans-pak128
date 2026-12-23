@@ -62,7 +62,7 @@ def tarmac(wx, wy, sx, sy):
         0.93 + 0.08 * cloud(s, p, 0.5, 2) + 0.06 * n)[:, None]
     rgb[off < 0.03] = VERGE
     rgb[trodden] = np.outer(0.85 + 0.3 * n[trodden], PATH)
-    return np.clip(rgb, 0, 255), (off > 0) | trodden
+    return rgb, (off > 0) | trodden
 
 
 def leaf(model, fr, side, wall, at, w, h):
@@ -154,7 +154,7 @@ def thatch(fr, colour):
         n = hash_noise01(sx.astype(np.uint32), sy.astype(np.uint32))
         low = np.clip((np.abs(p) - 0.3) / 0.12, 0, 1)
         k = 0.8 + 0.34 * n + 0.1 * cloud(s, p, 0.2) - 0.2 * low
-        return np.clip(base * k[:, None], 0, 255), np.ones(len(wx), bool)
+        return base * k[:, None], np.ones(len(wx), bool)
     return shader
 
 

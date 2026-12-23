@@ -55,8 +55,7 @@ def ground_shader(base, *, grain=0.16, patches=()):
 
 
 def plaster(wall):
-    """A wall.  Its colour may go over 255, since no wall gets all of the
-    light: a white one could not look white otherwise."""
+    """A wall, its colour up to `building_kit.WHITEST`."""
     wall = np.array(wall, float)
 
     def shader(wx, wy, sx, sy):

@@ -840,8 +840,7 @@ def panelled(fr: Frame, colours, joint, split):
         n = np.floor(s / joint + 1e-6).astype(int)
         rgb = table[n % len(table), (wz < split).astype(int)]
         dark = (s / joint) % 1.0 < 0.07
-        return np.clip(np.where(dark[:, None], rgb * 0.82, rgb), 0, 255), \
-            np.ones(len(wx), bool)
+        return np.where(dark[:, None], rgb * 0.82, rgb), np.ones(len(wx), bool)
     shader.wants_z = True
     return shader
 
@@ -948,7 +947,7 @@ class Shell:
 
 
 def shade(colour, k):
-    return tuple(min(255, round(c * k)) for c in colour)
+    return tuple(round(c * k) for c in colour)
 
 
 # --- The way ------------------------------------------------------------------

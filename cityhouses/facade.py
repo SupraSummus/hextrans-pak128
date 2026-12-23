@@ -10,10 +10,10 @@ from typing import NamedTuple
 
 import numpy as np
 
+from tools.threed.building_kit import WHITEST
+
 SIDES = "SWNE"          # of a building, `S` its front
 BIN = 1 / 64            # of a wall: about a pixel
-WHITE = 340             # shows as 255 on a wall, which gets 3/4 of the light
-                        # at most, in pak128's view and on the hex
 PANEL = 2500            # what a panel must explain: 25 pixels of 100
 GRID = 1500             # and a grid of windows,
 RUN = 300               # besides this for each of its rows and columns
@@ -59,7 +59,7 @@ def rgb_of(colours) -> list[int]:
     """The paint that has the `(rgb, light, weight)` best."""
     up = sum(w * k * np.asarray(c) for c, k, w in colours)
     c = up / sum(w * k * k for _, k, w in colours)
-    return [int(round(v)) for v in c * min(1, WHITE / max(c.max(), 1))]
+    return [int(round(v)) for v in c * min(1, WHITEST / max(c.max(), 1))]
 
 
 class Wall:

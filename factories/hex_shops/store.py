@@ -55,7 +55,7 @@ def paved_in_hexes(base, tarmac, size=0.14):
         s0, s1, p0, p1 = tarmac
         off = ~((s > s0) & (s < s1) & (p > p0) & (p < p1))
         rgb[off] *= k[off, None]
-        return np.clip(rgb, 0, 255), keep
+        return rgb, keep
     return shader
 
 

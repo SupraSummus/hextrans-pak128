@@ -88,8 +88,7 @@ def workings(wx, wy, sx, sy, wz):
     wall *= np.where(down > 0.9, 0.72 + 0.5 * streak, 1.0)[:, None]
     rgb = np.where((off > 0.02)[:, None], wall, rgb)
     rgb = lay(rgb, (60, 48, 46), 0.8 - np.abs(off - 0.02) / 0.025)
-    return np.clip(rgb * (0.86 + 0.28 * n)[:, None], 0, 255), \
-        np.ones(len(s), bool)
+    return rgb * (0.86 + 0.28 * n)[:, None], np.ones(len(s), bool)
 
 
 def lumps(wx, wy, sx, sy):

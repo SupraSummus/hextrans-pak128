@@ -58,7 +58,7 @@ def tin(fr: Frame, *, lights=()):
             here = (np.abs(s) > s0) & (np.abs(s) < s1) & (p > p0) & (p < p1)
             keep &= ~(here & ((p / 0.029) % 1.0 < 0.5))
             rgb[here] *= 1.08
-        return np.clip(rgb, 0, 255), keep
+        return rgb, keep
     return shader
 
 

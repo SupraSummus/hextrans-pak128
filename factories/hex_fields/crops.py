@@ -81,7 +81,7 @@ def soil_shader(rows: Frame, soil: Soil):
         if soil.fleck is not None:
             at = noise(s / 0.022, p / 0.022, 7) < soil.share
             rgb[at] = soil.fleck
-        return np.clip(rgb, 0, 255), np.ones(len(wx), bool)
+        return rgb, np.ones(len(wx), bool)
     return shader
 
 

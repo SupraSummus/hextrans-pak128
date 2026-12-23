@@ -55,7 +55,7 @@ def fieldwork(wx, wy, sx, sy):
         < 0.045 + 0.02 * cloud(s, p, 0.1, 1)
     track = worn & ~field
     rgb[track] = np.outer(0.9 + 0.2 * n[track], TRACK)
-    return np.clip(rgb, 0, 255), field | track
+    return rgb, field | track
 
 
 def cotton(fr):
@@ -87,7 +87,7 @@ def logs(fr):
         s, p = fr.local(wx, wy)
         k = 0.84 + 0.3 * cloud((s + p) * 0.6, wz * 6, 0.12)
         rgb = np.where((wz / 0.068 % 1.0 < 0.36)[:, None], gap, log)
-        return np.clip(rgb * k[:, None], 0, 255), np.ones(len(s), bool)
+        return rgb * k[:, None], np.ones(len(s), bool)
     shader.wants_z = True
     return shader
 

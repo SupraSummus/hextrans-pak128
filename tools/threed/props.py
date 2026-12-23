@@ -39,7 +39,7 @@ WINDSCREEN = (206, 232, 236)
 
 
 def shade(colour, k):
-    return tuple(min(255, int(c * k)) for c in colour)
+    return tuple(int(c * k) for c in colour)
 
 
 # --- Plots --------------------------------------------------------------------

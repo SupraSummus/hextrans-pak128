@@ -57,6 +57,7 @@ def _snowy(shader, colour, depth, light, snow):
             rgb, keep = shader(wx, wy, sx, sy, wz)
         else:
             rgb, keep = shader(wx, wy, sx, sy)
+        rgb = np.minimum(rgb, 255 / light)      # a wall's white, on its top
         return whitened(rgb, depth, light, snow), keep
     at.wants_z = getattr(shader, "wants_z", False)
     return at

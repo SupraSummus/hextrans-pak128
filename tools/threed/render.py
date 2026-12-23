@@ -587,6 +587,14 @@ def render(model: Model, camera, *, layer_filter=None, plan_keep=None,
     return _render_flat(model, quads, camera, plan_keep)
 
 
+def _shown(rgb):
+    """Lit colours as an image holds them: a paint may be brighter than
+    255, since no wall takes all of the light, and what is still too
+    bright once lit is dimmed, keeping its hue."""
+    over = np.maximum(rgb.max(-1, keepdims=True), 255.0) / 255.0
+    return (rgb / over).clip(0, 255).astype(np.uint8)
+
+
 def _in_frame(quads, screen, w, h):
     """The quads that reach into a `w` by `h` image, the vertices being
     at `screen`: of a building of many tiles most miss any one of them."""
@@ -626,7 +634,7 @@ def _render_flat(model: Model, quads, camera, plan_keep) -> np.ndarray:
         wq = verts[[v0, v1, v2, v3]]
         shade = max(face_shade(quad_normal(wq), camera.ambient, sun),
                     material.glow if material else 0.0)
-        c = (np.array(color) * shade).clip(0, 255).astype(np.uint8)
+        c = _shown(np.array(color) * shade)
         sq = project(wq)
         for tri in ((0, 1, 2), (0, 2, 3)):
             f = _fragments(zbuf, sq, wq, tri, dither_keep=dither_keep,
@@ -638,8 +646,7 @@ def _render_flat(model: Model, quads, camera, plan_keep) -> np.ndarray:
             if layer == GROUND:
                 rgba[gy, gx] = 0
                 continue
-            rgba[gy, gx, :3] = c if rgb is None else \
-                (rgb * shade).clip(0, 255).astype(np.uint8)
+            rgba[gy, gx, :3] = c if rgb is None else _shown(rgb * shade)
             rgba[gy, gx, 3] = 255
     return rgba
 
