@@ -13,11 +13,12 @@ import math
 from tools.threed.building_kit import ground, plot_corners
 from tools.threed.plot import gateway, limb, on_wall, sashes
 from tools.threed.props import (
-    along, leafy, pitched, rect, ring_solid, shade, turned_frame,
+    along, pitched, rect, ring_solid, shade, turned_frame,
     wall_sign)
 from tools.threed.render import Model
 from tools.threed.sights import steps
 from tools.threed.solids import add_block, add_frustum, add_solid
+from tools.threed.trees import tree
 from tools.threed.textures import (
     felt, masonry, render_coat, roofing, yard)
 
@@ -33,8 +34,8 @@ DEPTH = 0.51        # half of the plot's
 CREAM = (255, 246, 198)
 TILES = (104, 91, 92)
 STONE = (188, 188, 190)
-GLASS, SASH, REVEAL = (190, 184, 200), (240, 236, 236), (110, 92, 84)
-FLOORS = ((0.05, 0.18), (0.28, 0.18), (0.6, 0.11))
+GLASS, SASH, REVEAL = (160, 152, 170), (240, 236, 236), (110, 92, 84)
+FLOORS = ((0.07, 0.15), (0.3, 0.15), (0.6, 0.11))
 
 
 def tiles(fr, colour):
@@ -42,8 +43,8 @@ def tiles(fr, colour):
 
 
 def lights(model, fr, side, wall, at, w, z, h, *, rows=2):
-    """Windows with lace behind them, in dark reveals."""
-    on_wall(model, fr, side, wall, at, w + 0.024, z - 0.012, z + h, REVEAL,
+    """Windows with lace behind them, on dark sills."""
+    on_wall(model, fr, side, wall, at, w + 0.02, z - 0.016, z, REVEAL,
             0.004)
     sashes(model, fr, side, wall, at, w, z, h, rows=rows, glass=GLASS,
            frame=SASH)
@@ -78,15 +79,16 @@ def old_post():
     for p0, p1 in ((a0, a1), (b0, b1)):
         old_house(model, fr, -0.2, front, p0, p1, 0.99, 0.3, coat)
     for z, h in FLOORS:
-        lights(model, fr, "s", front, (-0.75, -0.53, 0.37, 0.6), 0.1, z, h)
-        lights(model, fr, "s", inner, [-0.22], 0.09, z, h)
+        lights(model, fr, "s", front, (-0.75, -0.53, 0.37, 0.6), 0.09, z, h)
+        lights(model, fr, "s", inner, [-0.22], 0.085, z, h)
         for face, wall in (("back p", b1), ("p", a0)):
             lights(model, fr, face, wall, (0.37, 0.19, 0.01, -0.17, -0.34),
-                   0.09, z, h)
-        lights(model, fr, "back s", back, (-0.78, -0.58, 0.41, 0.61), 0.1, z, h)
+                   0.085, z, h)
+        lights(model, fr, "back s", back, (-0.78, -0.58, 0.41, 0.61), 0.09,
+               z, h)
         if z > 0.1:
-            lights(model, fr, "s", inner, [0.0], 0.09, z, h)
-    lights(model, fr, "back s", back, (-0.24, -0.06, 0.12), 0.09, *FLOORS[2])
+            lights(model, fr, "s", inner, [0.0], 0.085, z, h)
+    lights(model, fr, "back s", back, (-0.24, -0.06, 0.12), 0.085, *FLOORS[2])
     porch(model, back, -0.06)
     # The door between the wings, its canopy and the sign over it.
     gateway(model, fr, "s", inner, 0.0, 0.12, 0.25, leaf=(206, 188, 226),
@@ -122,8 +124,9 @@ def old_post():
                       STONE, side_shader=masonry(MIDDLE, STONE, h=0.04,
                                                  w=0.09))
     green = (96, 146, 44)
-    for s, p, h in ((0.2, 1.0, 0.62), (-0.24, 1.05, 0.62), (0.1, -1.08, 0.9)):
-        leafy(model, MIDDLE, s, p, h, colour=green)
+    for s, p, h in ((0.2, 1.0, 0.62), (-0.24, 1.05, 0.62), (0.26, -1.05, 0.66),
+                    (-0.14, -1.08, 0.66)):
+        tree(model, MIDDLE, s, p, h, 0.38 * h, green, airy=True)
     return model
 
 

@@ -13,7 +13,7 @@ from tools.threed.plot import limb, on_wall
 from tools.threed.props import (
     along, bench, flat_block, leafy, motorcar, person, plot_of, poplar,
     ring_solid, rect, shrub, wall_sign)
-from tools.threed.render import GLASS, Model
+from tools.threed.render import GLASS, Material, Model
 from tools.threed.solids import add_block, add_face, add_frustum
 from tools.threed.textures import (
     curtain, felt, glazing, render_coat, stripes, yard)
@@ -28,6 +28,7 @@ VERGE = (104, 94, 40)
 PANE, BAR = (92, 112, 124), (206, 200, 200)
 BLUE = (166, 194, 238)
 DRUM = (-0.77, -0.77)
+PLASTER = Material(glow=0.85)   # white all round
 
 
 def rotunda(z0, z1, half, *, slits=False):
@@ -57,7 +58,8 @@ def drum(model):
     add_frustum(model, FR, s, p, r - 0.05, r - 0.05, 0.0, 0.18, PANE, n=n,
                 side_shader=rotunda(0.0, 0.18, 36))
     add_frustum(model, FR, s, p, r, r, 0.18, 0.58, WHITE, n=n,
-                side_shader=rotunda(0.29, 0.55, 33, slits=True))
+                side_shader=rotunda(0.29, 0.55, 33, slits=True),
+                material=PLASTER)
     add_frustum(model, FR, s, p, r + 0.02, r + 0.02, 0.58, 0.62,
                 (190, 190, 192), n=n)
     seam = (150, 160, 162)

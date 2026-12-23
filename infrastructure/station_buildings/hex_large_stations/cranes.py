@@ -10,7 +10,7 @@ from tools.threed.building import SQRT3, footprint
 from tools.threed.plot import limb, on_wall
 from tools.threed.props import (
     along, container, rect, ring_solid, shade, turned_frame, wheels)
-from tools.threed.render import Model
+from tools.threed.render import Material, Model
 from tools.threed.solids import (
     Frame, add_block, add_frustum, add_solid)
 from tools.threed.textures import felt, render_coat, yard
@@ -115,6 +115,7 @@ def container_crane(square=False):
 SPAN_DIMS = (3, 4)
 DECK = 0.09
 STEEL = (86, 180, 250)
+PAINT = Material(glow=0.68)     # it is bright on its dark side too
 HOOK = (255, 196, 12)
 SOOT = (30, 28, 28)
 LONG, WIDE, HIGH = 0.446, 0.068, 0.16
@@ -155,7 +156,8 @@ def girder(model, fr, p, half):
     for (a, x), (b, y) in zip(low, low[1:]):
         plan = ((a, p - w, x), (b, p - w, y), (b, p + w, y), (a, p + w, x))
         add_solid(model, [fr.world(*q) for q in plan],
-                  [fr.world(s, q, z1) for s, q, _ in plan], STEEL)
+                  [fr.world(s, q, z1) for s, q, _ in plan], STEEL,
+                  material=PAINT)
     for q in (p - w + 0.008, p + w - 0.008):
         add_block(model, fr, -half, half, q - 0.012, q + 0.012, z1, z1 + 0.012,
                   (124, 220, 255))
@@ -176,7 +178,8 @@ def gantry(model, fr, rail, half):
             ring_solid(model, fr, rect(s - 0.03, s + 0.03, p - 0.035,
                                        p + 0.035), DECK + 0.05,
                        rect(s - 0.075 + out * 0.4, s + 0.075 + out * 0.4,
-                            p - 0.043, p + 0.043), 0.95, STEEL)
+                            p - 0.043, p + 0.043), 0.95, STEEL,
+                       material=PAINT)
     for s in (-half + 0.04, half - 0.04):
         add_block(model, fr, s - 0.04, s + 0.04, -gauge, gauge, 1.03, 1.125,
                   (92, 190, 255))
