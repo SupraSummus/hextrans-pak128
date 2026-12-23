@@ -15,7 +15,7 @@ from __future__ import annotations
 from pathlib import Path
 
 from infrastructure.rail_tracks.rail_params import (
-    BallastBand, RailCrossSection, RailParams)
+    FINE, BallastBand, RailCrossSection, RailParams)
 from tools.threed.building_kit import rewrite_images
 from tools.threed.square_diff import straights
 from tools.threed.way_bake import bake_way_atlases, dat_image_lines
@@ -33,27 +33,30 @@ def _bed(core, edge) -> tuple[BallastBand, ...]:
 
 
 def _tier(name, bed=(), *, n_ties=0, **kw) -> RailParams:
-    """Ties, where a tier lays them, span the core."""
+    """Ties, where a tier lays them, span the core.  The rails lie sunk in
+    the street, lower than a railway's."""
     return RailParams(name=name, ballast_bands=bed, tie_colors=TIE,
                       rail_colors=RAIL, tie_half_w=CORE, n_ties=n_ties,
-                      rail_foot_half_w=0.016, buffer_stops=False, **kw)
+                      rail_foot_half_w=0.021, buffer_stops=False,
+                      tie_top_z=0.007, rail_foot_z=0.009, rail_top_z=0.01,
+                      grain=FINE, **kw)
 
 
 TIERS = (
     _tier("tram_track_050_a", has_double_slopes=True),
     # Asphalt edged in ochre.
-    _tier("tram_track_070_a", _bed((128, 119, 100), (183, 158, 70)),
+    _tier("tram_track_070_a", _bed((120, 112, 90), (183, 158, 70)),
           has_double_slopes=True),
     # Grey paving.
-    _tier("tram_track_070_b", _bed((168, 161, 156), (150, 149, 148)),
+    _tier("tram_track_070_b", _bed((162, 154, 149), (150, 149, 148)),
           has_double_slopes=True),
     # Olive ties on ochre gravel.
     _tier("tram_track_090_a", _bed((193, 167, 66), (186, 160, 70)),
           n_ties=RailParams.n_ties),
     # Grass between kerbs.
-    _tier("tram_track_090_b", _bed((122, 161, 66), (148, 149, 139))),
+    _tier("tram_track_090_b", _bed((118, 154, 62), (148, 149, 139))),
     # Pale concrete.
-    _tier("tram_track_110_a", _bed((188, 190, 192), (166, 167, 168))),
+    _tier("tram_track_110_a", _bed((182, 183, 184), (166, 167, 168))),
 )
 
 
