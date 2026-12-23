@@ -136,13 +136,13 @@ of one family off its sheets into a table,
 as `vehicles/hex_vehicles/measure.py` does for vehicles,
 and have `city.py` build from it.
 
-**`square_diff` covers only buildings of one tile.**
-The landmarks, the station buildings and the small town halls
-have a `square_views()`; no other scene does,
-so its models can't be ranked by how far they are from their originals.
-Next move: let `square_diff.pair`, which cuts to one tile,
-take a building of several,
-and add `square_views()` to `hex_city_sights` and `hex_townhalls`.
+**`square_diff` misses the town halls and headquarters.**
+`tools/threed/square_diff.py` ranks the scenes
+that list `SITES` or have a `square_views()`.
+`hex_townhalls`, `hex_palace` and `hex_hq` have neither,
+and bake their several tiles in their own way.
+Next move: list their buildings in a `SITES` each
+and let `sites.main` bake them.
 
 **The grain of a building's paint shifts with its height limit.**
 `render` hands a shader rows counted from the top of the image,

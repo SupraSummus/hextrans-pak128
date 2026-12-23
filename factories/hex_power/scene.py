@@ -663,21 +663,24 @@ def bake_fields() -> None:
 
 SITES = {
     "old_powerplant_kraftwerk": Site(
-        "old_powerplant_kraftwerk", (3, 3), old_powerplant, OLD),
+        "powerplants/old_powerplant_kraftwerk", (3, 3), old_powerplant, OLD),
     "waste_incinerator_kraftwerk": Site(
-        "waste_incinerator_kraftwerk", (2, 2), waste_incinerator, WASTE),
+        "powerplants/waste_incinerator_kraftwerk", (2, 2), waste_incinerator,
+        WASTE),
     "Geothermal powerplant_kraftwerk": Site(
-        "geothermal_powerplant_kraftwerk", (3, 3), geothermal, GEO, True),
+        "powerplants/geothermal_powerplant_kraftwerk", (3, 3), geothermal, GEO,
+        True),
     "SolarThermalOne_kraftwerk": Site(
-        "solarthermalone", (3, 3), solar_thermal_one, SOLAR_ONE),
+        "powerplants/solarthermalone", (3, 3), solar_thermal_one, SOLAR_ONE),
     "SolarPowerTowerPS10_kraftwerk": Site(
-        "solarpowertowerps10", (3, 3), solar_tower, PS10),
+        "powerplants/solarpowertowerps10", (3, 3), solar_tower, PS10),
     "Solar Pond_kraftwerk": Site(
-        "solar_pond_kraftwerk", (2, 2), solar_pond, POND),
-    "wind_kraftwerk": Site("wind_kraftwerk", (1, 1), wind_turbine,
+        "powerplants/solar_pond_kraftwerk", (2, 2), solar_pond, POND),
+    "wind_kraftwerk": Site("powerplants/wind_kraftwerk", (1, 1), wind_turbine,
                            phases=WIND_PHASES, frame_ms=80),
 } | {
-    name: Site(stem, (1, 1), stirling_depot) for name, stem in (
+    name: Site(f"powerplants/{stem}", (1, 1), stirling_depot)
+    for name, stem in (
         ("StirlingParabolicCollectorsFarm_kraftwerk",
          "stirlingparaboliccollectorsfarm"),
         ("StirlingThermalCollectorsFarm_kraftwerk",
@@ -692,4 +695,4 @@ if __name__ == "__main__":
     import sys
     if len(sys.argv) == 1:
         bake_fields()
-    main(SITES, POWER_DIR)
+    main(SITES, POWER_DIR.parent)

@@ -66,7 +66,7 @@ a composite of layers hides errors in them,
 and a single tile of a building shows only a piece.
 `tools/threed/crop_ref.py` crops a cell,
 `tools/threed/square_stitch.py` stitches a building from the history.
-`tools/threed/square_diff.py` lays the models of a scene
+`tools/threed/square_diff.py` lays the models of a scene, or of all,
 over the views pak128 drew and lists the worst first,
 to choose what to work on.
 The diff score (also of `tools/threed/diff.py`)

@@ -1,14 +1,15 @@
 #!/usr/bin/env python3
-"""Rank the hex remakes of a scene by how far they are from the pak128
-buildings they remake: which ones to work on, and where they differ.
+"""Rank the hex remakes by how far they are from the pak128 buildings
+they remake: which ones to work on, and where they differ.
 
+    python3 -m tools.threed.square_diff [SCENE...] [NAME...] [-o sheet.png]
     python3 -m tools.threed.square_diff \\
-        special_buildings.hex_landmarks.scene [NAME...] [-o sheet.png]
+        special_buildings.hex_landmarks.scene Windmill -o diff.png
 
-The scene has `square_views()`, a `View` for each building.  Its model is
-drawn through pak128's square camera at the size of the original and laid
-over it, as `square_stitch.py` has it from the history.  The list starts
-with the worst; the columns are
+Without a scene it takes every one, without a name all its buildings.
+A model is drawn through pak128's square camera at the size of the
+original and laid over it, as `square_stitch.py` has it from the
+history.  The list starts with the worst; the columns are
 
 - `shape`: the share of the pixels either image draws that both draw;
 - `colour`: the share of them within 32 of 255 in every channel;
@@ -19,27 +20,42 @@ is missing from the model, blue is extra, grey is how far a colour is off.
 Red on one side of a part and blue on the other: it is out of place.
 One of them all round: it is too small or too large.
 
-It tells what to look at, not what is right: a plot paved to the edges
-of the hex counts as extra, and the texture of a wall always differs.
+It tells what to look at, not what is right: ground carried beyond the
+square plot counts as extra, and the texture of a wall always differs.
+Small things strewn about, the shoal of `fish_swarm`, hardly overlap
+however good they are: judge their size, number and colour by eye.
+
+A scene says how its models lie on the original in `square_views()`,
+a `View` each.  One that lists `SITES` needs none (`site_views`).
 """
 from __future__ import annotations
 
 import argparse
 import importlib
 import math
+import os
+from concurrent.futures import ProcessPoolExecutor
+from functools import partial
 from pathlib import Path
 from typing import Callable, NamedTuple
 
 import numpy as np
 from PIL import Image, ImageDraw
 
+from tools.bake_all import modules
+
+from .building import tile_centre
 from .building_kit import AMBIENT
+from .old_sheets import REPO
 from .render import Model, SquareCamera, render
+from .sites import Site, models
 from .square_stitch import canvas
 
 GRASS = (90, 130, 60, 255)
 RED, BLUE = (255, 0, 0, 255), (0, 90, 255, 255)
 NEAR = 32       # of 255, a colour that counts as the same
+MARGIN = 128    # px above the original that a taller model may take
+TILE = 1.24     # `View.tile` of the buildings with a plot to fill
 
 
 class View(NamedTuple):
@@ -48,7 +64,57 @@ class View(NamedTuple):
     turn: float         # degrees that bring it on the square grid
     tile: float         # world units that a side of the square tile became
     layout: int = 0     # of the original that it is laid over
+    middle: tuple = (0.0, 0.0)  # of the footprint, in the model's plan
 
+
+# --- Sites --------------------------------------------------------------------
+
+def off_grid(model: Model) -> int:
+    """The degrees, -30, 0 or 30, that turn a model facing S or 30° to
+    a side of it square to the grid: the ones that bring the most of its
+    level edges along the axes."""
+    p = np.array(model.verts)[[q[:4] for q in model.quads]]
+    edge = (np.roll(p, -1, axis=1) - p).reshape(-1, 3)
+    edge = edge[np.abs(edge[:, 2]) < 1e-6]
+    angle = np.degrees(np.arctan2(edge[:, 1], edge[:, 0]))
+
+    def squared(turn):
+        off = np.abs((angle + turn + 45) % 90 - 45)
+        return np.hypot(edge[:, 0], edge[:, 1])[off < 2].sum()
+    return max((0, 30, -30), key=squared)
+
+
+def first_phase(site: Site) -> Model:
+    return models(site)[0][0]
+
+
+def middle(site: Site) -> tuple[float, float]:
+    return tile_centre(*((n - 1) / 2 for n in site.dims))
+
+
+def site_views(scene) -> list[tuple[View, View]]:
+    """Two views of each of a scene's `SITES`.  A model faces S, or as
+    near to it as the hexes let its walls; an original shows its front
+    to the camera, on its S or its E side."""
+    root = Path(scene.__file__).parent.parent.relative_to(REPO)
+    out = []
+    for name, site in scene.SITES.items():
+        turn = off_grid(first_phase(site))
+        out.append(tuple(
+            View(f"{root}/{site.stem}.dat/{name}", partial(first_phase, site), t,
+                 TILE, middle=middle(site)) for t in (turn, turn + 90)))
+    return out
+
+
+def views(scene) -> list[tuple[View, ...]]:
+    """What a scene has to compare, each as the views to take the best
+    of."""
+    if hasattr(scene, "SITES"):
+        return site_views(scene)
+    return [(v,) for v in getattr(scene, "square_views", tuple)()]
+
+
+# --- Comparing ----------------------------------------------------------------
 
 def scaled(model: Model, k: float) -> Model:
     """`model` at `k` of its size; shaders see it unscaled."""
@@ -67,14 +133,16 @@ def scaled(model: Model, k: float) -> Model:
 
 def pair(view: View) -> tuple[np.ndarray, np.ndarray]:
     """The original and the model on one canvas."""
-    im, ground = canvas(view.path, view.layout)
-    ref = np.asarray(im)[:ground + 32, :128]
-    model = view.build().turned(math.radians(view.turn), (0, 0), (0, 0))
-    model = scaled(model, 1 / view.tile)
+    im, (col, row) = canvas(view.path, view.layout)
+    ref = np.pad(np.asarray(im), ((MARGIN, 0), (0, 0), (0, 0)))
+    h, w = ref.shape[:2]
+    # The camera has the origin in column 64; this is a step to the right.
+    right = (col - 64) / 128
+    model = view.build().turned(math.radians(view.turn), view.middle, (0, 0))
+    model = scaled(model, 1 / view.tile).turned(0, (0, 0), (right, right))
     got = render(model, SquareCamera(
-        screen_center_y=ground, ambient=AMBIENT,
-        img_size=max(ground + 32, 128)))
-    return ref, got[:ground + 32, :128]
+        screen_center_y=row + MARGIN, ambient=AMBIENT, img_size=max(h, w)))
+    return ref, got[:h, :w]
 
 
 def score(ref: np.ndarray, got: np.ndarray) -> dict[str, float]:
@@ -102,46 +170,70 @@ def difference(ref: np.ndarray, got: np.ndarray) -> np.ndarray:
     return out
 
 
-def sheet(rows, out: Path, columns: int = 4) -> None:
-    """The panels of `rows`, `(name, ref, got)`, at twice their size."""
+def sheet(rows, out: Path, width: int = 3104) -> None:
+    """The panels of `rows`, `(name, ref, got)`, at twice their size, in
+    columns of the widest."""
     panels = []
     for name, ref, got in rows:
-        top = min(np.nonzero(im[..., 3].any(1))[0][0] for im in (ref, got))
-        im = Image.new("RGBA", (3 * 128, len(ref) - top), GRASS)
-        for i, part in enumerate((ref, got, difference(ref, got))):
-            im.alpha_composite(Image.fromarray(part[top:]), (128 * i, 0))
+        box = Image.fromarray(np.maximum(ref, got)[..., 3]).getbbox()
+        parts = [Image.fromarray(im).crop(box)
+                 for im in (ref, got, difference(ref, got))]
+        w, h = parts[0].size
+        im = Image.new("RGBA", (3 * w, h), GRASS)
+        for i, part in enumerate(parts):
+            im.alpha_composite(part, (w * i, 0))
         im = im.resize((2 * im.width, 2 * im.height), Image.NEAREST)
         ImageDraw.Draw(im).text((4, 2), name, fill=(255, 255, 255))
         panels.append(im)
+    pitch = 8 + max(p.width for p in panels)
+    columns = max(1, min(len(panels), width // pitch))
     lines = [panels[i:i + columns] for i in range(0, len(panels), columns)]
     heights = [max(p.height for p in line) + 8 for line in lines]
-    im = Image.new("RGBA", (columns * 776, sum(heights)), (30, 30, 30, 255))
+    im = Image.new("RGBA", (columns * pitch, sum(heights)), (30, 30, 30, 255))
     for i, line in enumerate(lines):
         for j, p in enumerate(line):
-            im.paste(p, (776 * j, sum(heights[:i + 1]) - 8 - p.height))
+            im.paste(p, (pitch * j, sum(heights[:i + 1]) - 8 - p.height))
     im.save(out)
 
 
-def _measured(view: View):
-    ref, got = pair(view)
-    name = view.path.rsplit("/", 1)[1] + (f" [{view.layout}]" if view.layout
-                                          else "")
-    return name, ref, got, score(ref, got)
+def closeness(s: dict[str, float]) -> float:
+    return s["shape"] + s["colour"]
+
+
+def measured(choice: tuple[View, ...]):
+    """`(name, ref, got, score)` of the view that is the closest."""
+    rows = []
+    for view in choice:
+        ref, got = pair(view)
+        name = view.path.rsplit("/", 1)[1] + (
+            f" [{view.layout}]" if view.layout else "")
+        rows.append((name, ref, got, score(ref, got)))
+    return max(rows, key=lambda r: closeness(r[3]))
 
 
 def main() -> None:
     ap = argparse.ArgumentParser(
         description=__doc__, formatter_class=argparse.RawTextHelpFormatter)
-    ap.add_argument("scene", help="module of the scene")
-    ap.add_argument("names", nargs="*", help="buildings, by default all")
+    ap.add_argument("what", nargs="*",
+                    help="modules of scenes and names of buildings")
     ap.add_argument("-o", "--out", type=Path, help="write the panels here")
+    ap.add_argument("-j", "--jobs", type=int, default=os.cpu_count())
     a = ap.parse_args()
-    views = [v for v in importlib.import_module(a.scene).square_views()
-             if not a.names or v.path.rsplit("/", 1)[1] in a.names]
-    rows = sorted(map(_measured, views),
-                  key=lambda r: r[3]["shape"] + r[3]["colour"])
+    known = [m for m in modules() if m.endswith(".scene")]
+    scenes = [w for w in a.what if w in known]
+    names = [w for w in a.what if w not in known]
+    choices = [c for m in scenes or known
+               for c in views(importlib.import_module(m))
+               if not names or c[0].path.rsplit("/", 1)[1] in names]
+    if not choices:
+        raise SystemExit("nothing to compare")
+    with ProcessPoolExecutor(a.jobs) as pool:
+        rows = sorted(pool.map(measured, choices),
+                      key=lambda r: closeness(r[3]))
     for name, _, _, s in rows:
         print("  ".join(f"{k} {v:.2f}" for k, v in s.items()), "", name)
+    print(f"mean {np.mean([closeness(r[3]) for r in rows]):.3f} of 2"
+          f" over {len(rows)}")
     if a.out:
         sheet([r[:3] for r in rows], a.out)
 
