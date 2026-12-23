@@ -18,6 +18,7 @@ front images included.
 from __future__ import annotations
 
 import argparse
+import itertools
 import posixpath
 import re
 from pathlib import Path
@@ -37,6 +38,16 @@ def _block(dat: str, name: str) -> list[str]:
         if re.search(rf"^Name={re.escape(name)}\s*$", block, re.M | re.I):
             return block.splitlines()
     raise SystemExit(f"Name={name} not in .dat")
+
+
+def _cell(dat: str, ref: str) -> Image.Image:
+    """The cell `ref`, `<sheet>.<row>.<column>`, of an object in `dat`."""
+    png, row, col = ref.rsplit(".", 2)
+    png = posixpath.normpath(f"{posixpath.dirname(dat)}/{png}.png")
+    r, c = int(row) * 128, int(col) * 128
+    rgb = sheet(UPSTREAM, png)[r:r + 128, c:c + 128].astype(np.uint8)
+    return Image.fromarray(np.dstack(
+        (rgb, np.where((rgb == KEY).all(-1), 0, 255).astype(np.uint8))))
 
 
 def canvas(path: str, layout: int = 0
@@ -64,16 +75,49 @@ def canvas(path: str, layout: int = 0
     out = Image.new("RGBA", (64 * (w + d), top + 32 * (w + d - 2)),
                     (0, 0, 0, 0))
     for _, (x, y, h), ref in sorted(layers):
-        png, row, col = ref.rsplit(".", 2)
-        png = posixpath.normpath(f"{posixpath.dirname(dat)}/{png}.png")
-        r, c = int(row) * 128, int(col) * 128
-        rgb = sheet(UPSTREAM, png)[r:r + 128, c:c + 128].astype(np.uint8)
-        cell = np.dstack((rgb, np.where((rgb == KEY).all(-1), 0, 255)
-                          .astype(np.uint8)))
-        out.alpha_composite(Image.fromarray(cell),
+        out.alpha_composite(_cell(dat, ref),
                             (64 * (d - 1 + x - y),
                              top - 128 + (x + y) * 32 - 128 * h))
     return out, (32 * (w + d), top - 32 + 16 * (w + d - 2))
+
+
+def _expand(key: str, value: str):
+    """The lines `key=value` stands for: a parameter `[N,S]` or `[0-3]`
+    counts through its values, and `<..>` holds a sum over them, `$0`
+    the first; both `/` and `%` are of whole numbers (engine `tabfile_t`)."""
+    params = re.findall(r"\[([^]]*)\]", key)
+    values = []
+    for p in params:
+        span = re.fullmatch(r"(\d+)-(\d+)", p)
+        values.append([str(i) for i in range(int(span[1]), int(span[2]) + 1)]
+                      if span else p.split(","))
+    counted = [i for i, v in enumerate(values) if len(v) > 1]
+    for at in itertools.product(*(range(len(v)) for v in values)):
+        def number(m):
+            i = counted[int(m[1])]
+            v = values[i][at[i]]
+            return v if v.isdigit() else str(at[i])
+
+        def total(m):
+            return str(eval(re.sub(r"\$(\d)", number, m[1])
+                            .replace("/", "//"), {}))
+        yield (key.split("[")[0] + "".join(
+            f"[{v[i]}]" for v, i in zip(values, at)),
+            re.sub(r"<([^>]*)>", total, value))
+
+
+def keyed(path: str, key: str) -> tuple[Image.Image, tuple[int, int]]:
+    """The summer cell that the `.dat` of a way or a sign has under `key`,
+    `image[ns]`, and the pixel of it the middle of the tile lies on."""
+    dat, name = path.rsplit("/", 1)
+    text = git("show", f"{UPSTREAM}:{dat}").decode(errors="replace")
+    for line in _block(text, name):
+        m = re.match(r"^(\w+(?:\[[^]]*\])+)=([^,]+\..+)",
+                     line.replace(" ", ""))
+        for k, ref in _expand(*m.groups()) if m else ():
+            if k.lower() in (key, f"{key}[0]"):
+                return _cell(dat, ref.split(",")[0]), (64, 96)
+    raise SystemExit(f"{key} not in {path}")
 
 
 def stitch(path: str, layout: int = 0) -> Image.Image:
