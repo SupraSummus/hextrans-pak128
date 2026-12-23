@@ -77,33 +77,15 @@ Next move: in junction cells, lay the setts on one fixed grid
 keyed to plan coordinates along the hex axis nearest the through
 route, and keep the courses along a path only in two-edge cells.
 
-**Platforms break at the joins between stop tiles.**
-`hex_stops.platform_poly` runs a platform out to `PLATFORM_OUT`, 0.62,
-from the middle of the way;
-past 0.5 it crosses the corner of the hex beside the way,
-which the stop's image is clipped off,
-so a row of road stops
-shows a V-shaped gap at each join.
-Next move: clip the stop's image to its hex plus the corners it crosses,
-and check with `tools/ingame_check` that the neighbour's ground,
-drawn later, does not paint over them.
-If it does, the gaps stay and this entry goes.
-
 **The one-sided platforms are not on `through_stop.py`.**
 `hex_platforms` works out its frame, layouts and platforms by itself,
 cuts them with `hex_poly` and always runs them to the edge of the hex;
-the rail stops take these from `tools/threed/through_stop.py`
+the other stops take these from `tools/threed/through_stop.py`
 and end a row where pak128's plot does.
 What stands on them are still boxes of a kit.
 Next move: give `Stop` a side, for the 24 layouts,
 measure `hex_platforms` with `square_diff` on the plot,
 and model `train_platform_early` anew on it as the first.
-
-**The road stops are boxes of a kit.**
-They score 0.31 of 2 in `tools.threed.square_diff`:
-only their platforms and ground were laid out for the hex.
-Next move: model them on `tools/threed/through_stop.py`,
-as the rail stops are.
 
 **The suspended monorail lies on the roof of its depot.**
 The beam of `Schwebebahn_p_ground` is a front image
