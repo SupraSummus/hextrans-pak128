@@ -163,6 +163,17 @@ and bake their several tiles in their own way.
 Next move: list their buildings in a `SITES` each
 and let `sites.main` bake them.
 
+**A triangle that `add_face` turns round gets no snow.**
+`solids.add_face` repeats the last corner of a triangle
+and reverses the four when the face looks inwards.
+The repeated corner is then the first,
+so `props.snowed` measures a normal of zero and takes the face for a wall:
+hips and the like may stay bare in winter.
+`half_hipped` in `hex_city_parks/market.py` goes round it by the order
+of its corners.
+Next move: let `snowed` take the normal from the diagonals of the face,
+rebake the scenes with a winter and drop that order.
+
 **Many factories follow only the kind of their original.**
 `python3 -m tools.threed.square_diff` ranks every scene;
 at the bottom are the ones not read off their sheets:
@@ -278,11 +289,10 @@ that no shadow runs onto the next tile's way.
 
 **Backs that pak128 drew are not compared.**
 `site_views` of `square_diff` lays a model over layout 0 only,
-but 11 more of the objects under `SITES` were drawn in four layouts:
+but 8 more of the objects under `SITES` were drawn in four layouts:
 `Corn_Farm`, `cotton_farm_w_fields`, `electronics_factory_new`,
-`Moebelhaus`, `MaterialsWholesales`, `tennis_court`, `STADIUM_RUGBY`,
-`MARKET_PLACE_0`, `radiant_house`, `Cross_Country_skiing_resort`
-and `Percival_Maya_Temple`.
+`Moebelhaus`, `MaterialsWholesales`, `radiant_house`,
+`Cross_Country_skiing_resort` and `Percival_Maya_Temple`.
 Next move: look at their layouts 1 to 3 (`square_stitch.canvas`),
 correct the sides that were made up,
 and list the views with `square_diff.all_sides`.
