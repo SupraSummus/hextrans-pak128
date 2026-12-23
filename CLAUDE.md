@@ -51,6 +51,10 @@ Facts that are easy to get wrong:
   For a bridge span it is the deck top, on every tier,
   so an upgraded bridge doesn't tilt;
   `bridge.TILES` says where the ground lies under it.
+- **Two ramps of eight colours are the owner's** (`special_colours.py`):
+  the engine swaps them by exact RGB, which shading would change.
+  pak128 paints the blue steel of its ways in them.
+  Paint a model in them and render it through `livery.py`.
 
 ## Modelling
 
@@ -68,8 +72,7 @@ and a single tile of a building shows only a piece.
 `tools/threed/square_stitch.py` stitches a building from the history.
 `tools/threed/square_diff.py` lays the models of a scene, or of all,
 over the views pak128 drew and lists the worst first,
-to choose what to work on;
-`infrastructure/rail_bridges/bridge_diff.py` does it for the rail bridges.
+to choose what to work on.
 The diff score (also of `tools/threed/diff.py`)
 catches regressions and shifts;
 it is not the goal, and a better structure may lower it.
@@ -143,8 +146,9 @@ where the tree breaks one, that is debt.
 | ground tile | `landscape/grounds/texture_lightmap/` | `hex_synth.py` |
 | track | `infrastructure/rail_tracks/rail_params.py` | `way_topology.py`, `way_bake.py` |
 | road, canal, river | `infrastructure/roads/road_params.py`, `devdocs/hex-road-style.md` | `way_surface.py`, `way_bake.py`, `way_preview.py` |
-| elevated road or track | `infrastructure/road_elevated/hex_road_elevated/` | `viaduct.py` |
-| bridge | `infrastructure/rail_bridges/rail_060_bridge/`, `infrastructure/road_bridges/hex_road_bridges/` | `bridge.py`, `road_bridge.py` |
+| elevated road or track | `infrastructure/road_elevated/hex_road_elevated/` | `viaduct.py`, `stonework.py` |
+| bridge | `infrastructure/rail_bridges/rail_060_bridge/`, `infrastructure/road_bridges/hex_road_bridges/` | `bridge.py`, `road_bridge.py`, `viaduct.py` |
+| tunnel | `infrastructure/tunnel_params.py` | `stonework.py`, `viaduct.py` |
 | way object, power line | `infrastructure/catenary_all/hex_catenary/`, `infrastructure/powerlines/hex_powerlines/` (176 px cells) | `wires.py`, `way_bake.py`, `way_topology.py` |
 | sign, signal | `infrastructure/road_signs/hex_road_signs/`, `infrastructure/rail_signals/hex_rail_signals/` | `signs.py`, `building_kit.bake_keyed` |
 | crossing | `infrastructure/road_rail_crossings/hex_crossings/`, `infrastructure/road_water_crossings/hex_drawbridges/` | `crossing.py` |

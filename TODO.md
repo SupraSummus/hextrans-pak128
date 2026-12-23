@@ -266,18 +266,15 @@ Tanks, silos and steel chimneys are painted by `speckle_shader`,
 so under lighting they read as brick, not metal.
 Next move: `material=METAL` in place of the grain on those parts.
 
-**Two sets of bridge and viaduct parts.**
-`bridge.py` and `viaduct.py` both have a parapet, a shell,
-a railing, an arch and a lattice:
-the bridge's emits into the frame of one straight tile (`bridge.Emit`),
-the viaduct's follows the sides of any tile (`viaduct.Plan`).
-Each also has its own rule for Back and Front
-(`Emit.face`, `viaduct.Side.layer`).
-A viaduct part already stands on a bridge through `road_bridge.RoadDeck`,
-as on every road bridge.
-Next move: give the rail bridges `viaduct.Parapet` and `viaduct.Shell`
-that way, compare rail_120 and rail_320 with their pak128 sheets,
-and delete the bridge's own.
+**Two sets of parts for the steel tiers.**
+The walls, arches, parapets and slabs of the bridges are `viaduct.py`'s,
+through `road_bridge.RoadDeck`,
+but the rail bridges of open steel up to rail_120b still stand on
+`bridge.Truss`, `Portals`, `TwinPillar` and `OpenDeck`,
+beside `viaduct.Lattice`, `Portals`, `Legs` and `Floor`.
+Next move: build rail_100 and rail_120b from the parts of their
+elevated tiers (`hex_rail_elevated.scene`) as `road_bridge.arches` does,
+then the others, and delete the bridge's own.
 
 **Bridge generator bypasses way_topology.**
 `tools/threed/bridge.py` builds every part along the `length_half`
@@ -334,17 +331,14 @@ laid out like the summer cells.
 So are the elevated roads and tracks (`tools/threed/viaduct.py`),
 where snow would lie on the parapets, girders and verges.
 
-**Three tunnels are set by eye.**
-`RAIL_060_TUNNEL`, `ROAD_070_TUNNEL` and `HIGHWAY_110_TUNNEL`
-(`infrastructure/tunnel_params.py`) are not measured from their legacy cells
-like the other tunnels.
-The legacy rail_060 sheet has its own layout
-(`rail_060_tunnel/src/`: portal cell 1.0, wing wedge 0.0),
-and the wing walls and trim of the other two run past the face,
-so its top corners cannot be read off the cell.
-Next move: pick a convention for the front panel between the wings,
-add `MARKS` entries to `infrastructure/measure_tunnel.py`,
-check them with `--overlay`, take the values over and re-bake.
+**The heights of the tunnels are set by eye.**
+`infrastructure/measure_tunnel.py` marks the top of a portal with the
+steps of its crown on it, and has no marks for
+rail_060, road_070 and highway_110;
+`tunnel_params.py` splits what it reads into the wall and the `crown`
+by eye.
+Next move: a mark for the top of the wall under the crown,
+and the three missing tunnels.
 
 **Tunnel winter art.**
 The hex tunnels are single-season.
@@ -365,24 +359,31 @@ it was not seen in a screenshot.
 Next move: scroll one of those layouts over the edge of the window in game,
 and if the beam breaks off, widen that margin in the engine.
 
-**The rail viaducts have pak128's shape, not its surfaces.**
-`bridge_diff` puts rail_120 to rail_180 right in outline,
-but their edges are simpler:
-pak128 has brick corners round the rubble of rail_120,
-a lattice of blue steel between the parapet's posts
-over a kerb (`Parapet` dithers a blue panel),
-and on rail_180 a high white kerb under the railing
-and spandrels with a sunk mesh panel.
-Next move: a kerb, and `Truss`'s lattice for the panel;
-see "Two sets of bridge and viaduct parts" first.
+**Smaller things missing from bridges and tunnels.**
+- `road_050_tunnel`: the sunk panels beside the arch and in the sides;
+- `water_bridge`: the lock keeper's house and yard on the ramps;
+- `Schwebebahn_p_bridge`: the legs at the upper end of a ramp;
+- the monorail's beam, a front image, is drawn over the wall of its depot;
+- the pillars stand in the middle of a tile, pak128's on its edge,
+  and those of rail_060b lack the pointed tops;
+- the drawbridges: on a NW-SE canal the bow of a passing ship is drawn
+  over the left back tower, which is in the back image.
 
-**Smaller things missing from the ways.**
-`rail_120b_elevated` has no bracing over the track,
-the road tunnels no name plate over the portal,
-rail_100 and rail_140's portals are redder than pak128's brick,
-and the rails of the tram tracks lie a pixel higher than pak128's.
-Next move: `Truss(top_bracing=True)`'s web over `viaduct.Lattice`,
-then a plate and the measured brick in `tunnel_params.py`.
+Next move: `viaduct.Arcade`'s sunk spandrels as a shader for a portal,
+then a yard beside the lock, which is as wide as the canal.
+
+**The owner's colours are missing from the way objects.**
+pak128 paints the catenaries, power lines, transformers, bollards,
+railway gates and the plates of rail_400 in the owner's colours;
+the remakes have blues that the engine does not swap.
+Next move: `special_colours.PLAYER` for those blues.
+`way_bake` renders through `livery.render_owned` already,
+the signs, signals and transformers would have to.
+
+**Rail_080's high span is the low one.**
+pak128 draws it with a deeper girder two steps over the ground (`Image2`),
+as it does the taller arches, which `road_bridge.arches` has.
+Next move: `high` parts and `BridgeParams.high` for rail_080.
 
 **The steel tiers stop short at the bridge's ends.**
 pak128 stands a pier under the bridge edge of a start and a ramp,
@@ -393,8 +394,8 @@ and stands the ramp's posts on concrete feet.
 Next move: the cross ties in `Truss`,
 then decide in game whether an end wants a pier of its own.
 
-**Rail bridges have no winter images.**
-Every tier bakes a single season.
+**Bridges have no winter images.**
+Every tier bakes a single season, on road, rail and water.
 The pak128 snow cells of each `rail_*_bridge.png`
 sit in the rows after its summer block,
 in the summer block's order
@@ -403,13 +404,6 @@ Next move: a winter colour for each material of `BridgeParams`
 (snow on decks, walls and girders),
 a second bake to `<name>_hex_winter.png`,
 and the `[1]` season keys from `hex_entries`.
-
-**High bridges use the single-height span.**
-pak128 draws a span two steps over the ground (`Image2`)
-with taller arches, and rail_080 with a deeper girder;
-the engine draws ours as the span one step up.
-Next move: a span two steps over the ground in `TILES` (`bridge.py`),
-and its `BackImage2` / `FrontImage2` from `hex_entries`.
 
 **render.py projection vs canonical engine math.** Rasterizer uses
 `YAW=45°`, `ELEV=29.5°` hardcoded, both empirically calibrated
