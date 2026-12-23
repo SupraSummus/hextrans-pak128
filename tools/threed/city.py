@@ -1,11 +1,11 @@
-"""City buildings for the hex grid: one-tile houses from a few
-parameters, and their bake.
+"""City buildings for the hex grid, one tile each, and their bake.
 
 pak128 has well over a thousand city buildings, each a hand-drawn
-square sprite.  Here a family of them is a function from a building's
-`.dat` (name, level, climates, intro year) to a parameter set, and a
-parameter set to a model, so a family bakes in one pass and each
-building keeps its own look through `pick`, a choice keyed to its name.
+square sprite, so a family of them bakes in one pass from a description
+of each.  `measured` builds what `cityhouses/measure.py` read off the
+original.  The families not measured yet (`hex_blocks`, `hex_work`) make
+one up from the building's `.dat`, level, climates and year, and `pick`,
+a choice keyed to its name.
 
 A city building turns to face its road on any of the six hex sides:
 `stadt_t::orient_city_building` uses layouts 0..5 of an 8-layout
@@ -20,6 +20,7 @@ import hashlib
 import math
 import re
 from dataclasses import dataclass, replace
+from functools import partial
 from pathlib import Path
 
 import numpy as np
@@ -28,11 +29,14 @@ from .bespoke import bake_atlas
 from .blocks import hip
 from .building import render_tiles
 from .building_kit import AMBIENT, STOREY, edit_dat, wall_quad
+from .plot import PLOT, Look
 from .render import Model
-from .shaders import (facade_shader, garden_shader, ground_shader,
-                      speckle_shader, timber_shader)
-from .solids import (Frame, add_block, add_face, add_frustum, add_roof,
-                     add_spheroid)
+from .shaders import (facade_shader, grid_shader, ground_shader,
+                      speckle_shader)
+from .square_diff import View
+from .solids import Frame, add_block, add_face, add_roof
+from .textures import felt, foliage, render_coat, roofing, yard
+from .trees import BROAD, SKIRTS, tree
 from .way import edge_frame
 
 FACES = ("S", "SE", "N", "NW", "NE", "SW")
@@ -170,138 +174,119 @@ def wing(model, fr: Frame, a: Apartment):
               top + 0.005, top + 0.025, SNOW if a.snow else a.roof_colour)
 
 
-# --- Houses -------------------------------------------------------------------
+# --- Measured buildings ---------------------------------------------------------
 
-LAWN = (96, 140, 62)
-PATH = (176, 168, 150)
-LEAF = ((70, 120, 50), (90, 130, 56), (60, 104, 52))
-TRUNK = (84, 60, 42)
+TILE = 2 * PLOT     # what a side of pak128's square tile becomes
+LOW = 0.04          # a lower block is ground, not a building
 
 
-@dataclass(frozen=True)
-class House:
-    storeys: int
-    s0: float                   # back wall
-    s1: float                   # front wall, towards the road
-    w: float                    # half width across
-    wall: tuple[int, int, int]
-    trim: tuple[int, int, int]
-    roof_colour: tuple[int, int, int]
-    roof: str = "gable"         # gable (ridge across the front), hip, flat
-    pitch: float = 0.24
-    garden: bool = True         # lawn, a hedge, trees; paving otherwise
-    timber: bool = False        # dark beams over the walls
-    dormers: bool = False
-    porch: bool = False
-    trees: int = 1
-    seed: str = ""
-    snow: bool = False
+def leafy(rgb) -> bool:
+    r, g, b = rgb
+    return g > 0.9 * r and b < 0.75 * g
 
 
-def tree(model, fr: Frame, s, p, h, colour, snow):
-    add_frustum(model, fr, s, p, 0.025, 0.02, 0.0, h * 0.4, TRUNK, n=6)
-    crown = tuple(int(c * 0.4 + w * 0.6) for c, w in zip(colour, SNOW)) \
-        if snow else colour
-    add_spheroid(model, fr, s, p, h * 0.62, 0.16 + 0.06 * h, crown, rings=6,
-                 n=10, shader=speckle_shader(crown))
+def hedge(block) -> bool:
+    return "roof" not in block and leafy(block["top"])
 
 
-def garden_lot(model, fr: Frame, h: House):
-    """Lawn over the tile with a path from the door to the road."""
-    lawn = tuple(int(c * 0.3 + s * 0.7) for c, s in zip(LAWN, SNOW)) \
-        if h.snow else LAWN
-    pts = [fr.world(s, p, 0.003) for s, p in
-           ((-1, -1), (1, -1), (1, 1), (-1, 1))]
-    add_face(model, pts, (0, 0, 0), outward=fr.world(0, 0, -1),
-             shader=garden_shader(fr, lawn, PATH, h.s1))
-
-
-def house(h: House, face: str) -> Model:
+def measured(spec: dict, face: str, snow: bool = False,
+             to_hex: bool = True) -> Model:
+    """The building `spec` describes, as `cityhouses/measure.py` read it
+    off the original.  A plot paved all over is carried on `to_hex`,
+    where the neighbours' paving goes on; a garden ends where the
+    original's does."""
     model = Model()
     fr = edge_frame(face)
-    if h.garden:
-        garden_lot(model, fr, h)
-    else:
-        lot(model, fr, (160, 154, 144), h.snow)
-    top = h.storeys * STOREY + 0.04
-    walls(model, fr, h.s0, h.s1, h.w, 0.0, top, h.wall, h.storeys,
-          sill=0.04, pitch=0.15)
-    if h.timber:
-        # The upper storeys framed, over the ground-floor plaster.
-        corners = ((h.s1, -h.w), (h.s1, h.w), (h.s0, h.w), (h.s0, -h.w))
-        inside = fr.world((h.s0 + h.s1) / 2, 0, top / 2)
-        for i in range(4):
-            a, b = corners[i], corners[(i + 1) % 4]
-            pts = [fr.world(*a, STOREY + 0.04), fr.world(*b, STOREY + 0.04),
-                   fr.world(*b, top), fr.world(*a, top)]
-            add_face(model, pts, h.wall, outward=inside, shader=
-                     timber_shader(fr, a, b, h.wall, STOREY + 0.04, STOREY))
-    add_block(model, fr, h.s0 - 0.01, h.s1 + 0.01, -h.w - 0.01, h.w + 0.01,
-              0.0, 0.04, h.trim)
-    # The door, a step and, maybe, a porch roof over them.
-    wall_quad(model, fr, (h.s1, -0.05), (h.s1, 0.05), 0.0, 0.17, 0.008,
-              (96, 60, 40), (-1, 0))
-    add_block(model, fr, h.s1, h.s1 + 0.05, -0.08, 0.08, 0.0, 0.02, h.trim)
-    if h.porch:
-        add_block(model, fr, h.s1, h.s1 + 0.14, -0.13, 0.13, 0.2, 0.225,
-                  h.roof_colour if not h.snow else SNOW)
-        for q in (-0.11, 0.11):
-            add_block(model, fr, h.s1 + 0.11, h.s1 + 0.13, q - 0.01, q + 0.01,
-                      0.0, 0.2, h.trim)
-    house_roof(model, fr, h, top)
-    if h.garden:
-        hedge = (60, 100, 52) if not h.snow else (210, 216, 214)
-        for q in (-0.75, 0.75):
-            add_block(model, fr, -0.6, 0.65, q - 0.03, q + 0.03, 0.0, 0.07,
-                      hedge, side_shader=speckle_shader(hedge))
-        spots = ((-0.65, -0.55), (0.55, 0.55), (-0.6, 0.6), (0.6, -0.55))
-        for k in range(h.trees):
-            s, p = spots[k % len(spots)]
-            tree(model, fr, s, p, 0.55 + 0.25 * unit(h.seed, f"tree{k}"),
-                 pick(h.seed, f"leaf{k}", LEAF), h.snow)
+    look = Look(snow, to_hex)
+    for i, b in enumerate(spec["blocks"]):
+        # Where two share a wall or a top, the first is seen.
+        s0, s1, p0, p1 = (TILE * v + d * i for v, d in zip(
+            b["plan"], (4e-4, -4e-4, 4e-4, -4e-4)))
+        z = max(TILE * b["z"], 0.012) - 4e-4 * i
+        if b["z"] <= LOW:
+            if min(s1, -s0, p1, -p0) > 0.9 * PLOT and not leafy(b["top"]) \
+                    and max(b["top"]) < 1.3 * min(b["top"]):
+                s0, s1, p0, p1 = (look.out(math.copysign(PLOT, v))
+                                  for v in (s0, s1, p0, p1))
+            colour = look.lawn(b["top"])
+            add_block(model, fr, s0, s1, p0, p1, 0.0, z, colour,
+                      top_shader=yard(fr, colour, setts=None if leafy(
+                          b["top"]) else 0.07))
+        else:
+            _block(model, fr, b, (s0, s1, p0, p1), z, look)
+    for t in spec["trees"]:
+        _tree(model, fr, t, snow)
     return model
 
 
-def house_roof(model, fr: Frame, h: House, top):
-    colour = SNOW if h.snow else h.roof_colour
-    sh = speckle_shader(colour)
-    if h.roof == "flat":
-        add_block(model, fr, h.s0 - 0.015, h.s1 + 0.015, -h.w - 0.015,
-                  h.w + 0.015, top, top + 0.035, h.trim)
-        add_block(model, fr, h.s0 + 0.02, h.s1 - 0.02, -h.w + 0.02,
-                  h.w - 0.02, top + 0.005, top + 0.025, colour)
+def square_view(path: str, spec: dict, view: int) -> View:
+    """The model over the original's layout `view`, a quarter turn
+    from the one before."""
+    return View(path, partial(measured, spec, "S", to_hex=False),
+                90.0 * view, TILE, view)
+
+
+def _block(model, fr: Frame, b: dict, plan, z, look: Look):
+    s0, s1, p0, p1 = plan
+    roof, wall = b.get("roof", "flat"), b["wall"]
+    leaves = hedge(b) and foliage(b["top"], 0.05, snow=look.snow)
+    corners = {"S": ((s1, p0), (s1, p1)), "E": ((s1, p1), (s0, p1)),
+               "N": ((s0, p1), (s0, p0)), "W": ((s0, p0), (s1, p0))}
+    inside = fr.world((s0 + s1) / 2, (p0 + p1) / 2, z / 2)
+    for side, (c, d) in corners.items():
+        add_face(model, [fr.world(*c, 0), fr.world(*d, 0), fr.world(*d, z),
+                         fr.world(*c, z)], wall, outward=inside,
+                 shader=leaves or _wall(fr, c, d, b, side))
+    colour = look.roof(b["top"])
+    if roof == "flat":
+        add_face(model, [fr.world(*c, z) for c, _ in corners.values()],
+                 colour, outward=inside,
+                 shader=leaves or felt(fr, colour))
         return
-    if h.roof == "hip":
-        hip(model, fr, h.s0, h.s1, h.w, top, h.pitch, colour)
-        return
-    # Gable: the ridge runs across the front, the gables at the sides.
-    o = 0.04
-    inside = fr.world((h.s0 + h.s1) / 2, 0, top)
-    sm = (h.s0 + h.s1) / 2
-    for s_eave in (h.s0 - o, h.s1 + o):
-        add_face(model, [fr.world(s_eave, -h.w - o, top),
-                         fr.world(s_eave, h.w + o, top),
-                         fr.world(sm, h.w + o, top + h.pitch),
-                         fr.world(sm, -h.w - o, top + h.pitch)],
-                 colour, outward=inside, shader=sh)
-    for q in (-h.w, h.w):
-        add_face(model, [fr.world(h.s0, q, top), fr.world(h.s1, q, top),
-                         fr.world(sm, q, top + h.pitch)], h.wall,
-                 outward=inside)
-    if h.dormers:
-        for q in (-h.w * 0.5, h.w * 0.5):
-            s = (sm + h.s1) / 2
-            z = top + h.pitch * 0.35
-            add_block(model, fr, s - 0.02, s + 0.05, q - 0.05, q + 0.05,
-                      z - 0.02, z + 0.09, h.wall)
-            add_block(model, fr, s + 0.05, s + 0.054, q - 0.035, q + 0.035,
-                      z, z + 0.07, GLASS)
-            add_block(model, fr, s - 0.03, s + 0.07, q - 0.06, q + 0.06,
-                      z + 0.09, z + 0.11, colour)
-    # A chimney on the ridge.
-    add_block(model, fr, sm - 0.04, sm + 0.04, h.w * 0.4 - 0.04,
-              h.w * 0.4 + 0.04, top + h.pitch * 0.6, top + h.pitch + 0.1,
-              (150, 80, 60))
+    top, o = z + TILE * b["rise"], 0.02
+    along_s = roof == "gable_s" or roof == "hip" and s1 - s0 > p1 - p0
+    # The ridge runs along `a` of the frame that has it for its axis.
+    if along_s:
+        rf, a0, a1, w = Frame(fr.u, fr.world(0, (p0 + p1) / 2, 0)[:2]), \
+            s0, s1, (p1 - p0) / 2
+    else:
+        rf, a0, a1, w = Frame(fr.v, fr.world((s0 + s1) / 2, 0, 0)[:2]), \
+            p0, p1, (s1 - s0) / 2
+    cut = w if roof == "hip" else 0.0
+    ridge = [rf.world(a0 + cut, 0, top), rf.world(a1 - cut, 0, top)]
+    if roof == "hip":
+        o = 0.0
+    for q in (-w, w):
+        low = z - o * (top - z) / w
+        out = q + math.copysign(o, q)
+        add_face(model, [rf.world(a0, out, low), rf.world(a1, out, low),
+                         ridge[1], ridge[0]], colour, outward=inside,
+                 shader=roofing(rf, colour))
+    for a, r in ((a0, ridge[0]), (a1, ridge[1])):
+        end = [rf.world(a, -w, z), rf.world(a, w, z), r]
+        if roof == "hip":
+            turned = Frame(rf.v, rf.world(a, 0, 0)[:2])
+            add_face(model, end, colour, outward=inside,
+                     shader=roofing(turned, colour))
+        else:
+            add_face(model, end, wall, outward=inside,
+                     shader=render_coat(fr, wall))
+
+
+def _wall(fr: Frame, c, d, b: dict, side: str):
+    rows = b.get("windows", {}).get(side)
+    if not rows:
+        return render_coat(fr, b["wall"])
+    return grid_shader(fr, c, d, b["wall"], *(
+        [(TILE * v, TILE * w) for v, w in rows[k]] for k in ("cols", "rows")),
+        rows["glass"], rows.get("shutters"))
+
+
+def _tree(model, fr: Frame, t: dict, snow):
+    s, p, r, h = (TILE * v for v in (*t["at"], t["r"], t["h"]))
+    fir = t["kind"] == "fir"
+    tree(model, fr, s, p, h, r, t["colour"], SKIRTS if fir else BROAD,
+         foot=0.1 if fir else 0.14, evergreen=fir, snow=snow)
 
 
 # --- Shops and offices --------------------------------------------------------

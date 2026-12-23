@@ -58,21 +58,6 @@ def ground_shader(base, *, grain=0.16, patches=()):
     return shader
 
 
-def garden_shader(fr: Frame, lawn, path, s0):
-    """Lawn with a path along the frame's `s` from `s0` outwards."""
-    lawn, path = np.array(lawn, float), np.array(path, float)
-
-    def shader(wx, wy, sx, sy):
-        s, p = fr.local(wx, wy)
-        n = hash_noise01(sx.astype(np.uint32), sy.astype(np.uint32))
-        rgb = lawn * (0.88 + 0.22 * n)[:, None]
-        on_path = (np.abs(p) < 0.07) & (s > s0)
-        rgb[on_path] = path * (0.92 + 0.12 * n[on_path])[:, None]
-        return rgb, np.ones(len(wx), bool)
-
-    return shader
-
-
 def facade_shader(fr: Frame, a, b, wall, storeys, bays, z0, storey, *,
                   glass, frame, h, w):
     """Wall colour with `bays` windows a storey along the wall from `a`
@@ -105,27 +90,32 @@ def facade_shader(fr: Frame, a, b, wall, storeys, bays, z0, storey, *,
     return shader
 
 
-def timber_shader(fr: Frame, a, b, wall, z0, storey):
-    """Plaster between dark posts and rails, a brace in every bay."""
-    wall = np.array(wall, float)
-    beam = np.array((70, 50, 36), float)
+def grid_shader(fr: Frame, a, b, wall, cols, rows, glass, shutters=None):
+    """Wall colour with a window where one of the `cols`, `(from, to)`
+    along the wall from `a` to `b` (frame `(s, p)`), crosses one of the
+    `rows`, `(from, to)` in height; each has a pale or dark rim, and
+    `shutters` over a fifth of its width on either side."""
+    wall, glass = np.array(wall, float), np.array(glass, float)
+    rim = 0.7 * wall + 0.3 * (235 if wall.mean() > glass.mean() else 40)
     ax, ay = fr.world(*a, 0)[:2]
     bx, by = fr.world(*b, 0)[:2]
     length = math.dist((ax, ay), (bx, by))
     ux, uy = (bx - ax) / length, (by - ay) / length
-    bays = max(2, round(length / 0.12))
-    pitch = length / bays
 
     def shader(wx, wy, sx, sy, wz):
-        t = ((wx - ax) * ux + (wy - ay) * uy) / pitch
-        n = hash_noise01(sx.astype(np.uint32), sy.astype(np.uint32))
-        rgb = wall * (0.95 + 0.07 * n)[:, None]
-        fz = (wz - z0) / storey
-        fx = t % 1.0
-        post = (fx < 0.12) | (fx > 0.88)
-        rail = (np.abs(fz % 1.0) < 0.08) | (np.abs(fz % 1.0 - 0.5) < 0.04)
-        brace = np.abs((fz % 1.0) * 0.5 - np.abs(fx - 0.5)) < 0.05
-        rgb[post | rail | brace] = beam
+        t = (wx - ax) * ux + (wy - ay) * uy
+        n = hash_noise01(sx.astype(np.uint32) // 2, sy.astype(np.uint32))
+        rgb = wall * np.where(n < 0.12, 0.88, 0.96 + 0.06 * n)[:, None]
+        # How far inside a row, and then a window.
+        up = np.max([np.minimum(wz - c, d - wz) for c, d in rows], 0)
+        for c, d in cols:
+            inside = np.minimum(up, np.minimum(t - c, d - t))
+            rgb[(inside > -0.01) & (inside <= 0)] = rim
+            pane = inside > 0
+            rgb[pane] = glass * (0.9 + 0.25 * n[pane])[:, None]
+            if shutters:
+                at = np.abs((t - c) / (d - c) - 0.5)
+                rgb[pane & (at > 0.3)] = shutters
         return rgb, np.ones(len(wx), bool)
 
     shader.wants_z = True

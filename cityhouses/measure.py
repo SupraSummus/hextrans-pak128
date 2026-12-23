@@ -1,0 +1,668 @@
+"""Measure the pak128 city buildings from their sheets.
+
+    python3 -m cityhouses.measure hex_houses [NAME ...] [--paint]
+
+Writes `<family>/specs.json`: for each of the family's `buildings()` the
+solids it is made of, which `tools/threed/city.py` builds.  The bake
+reads only that file, never the sheets.  All of `hex_houses` take an hour
+on four cores; with names, the rest of the file is kept.
+
+A building is a pile of boxes on the ground, each with a flat, gabled or
+hipped roof, and of trees.  A lawn, a path or a pool is a box of no
+height, a tower on a shop two boxes, one inside the other, a chimney
+a thin one.  So a park or a pool needs no case of its own.
+
+They are found by drawing them.  `fit` adds the one that brings the
+drawing closest to the original, moves its sides until nothing improves,
+and goes on until another would explain too little.  It draws a face in
+one colour, the average of the original under it.  Of several fits the
+one stays whose bake is the closest, windows (`facade.py`) and all.
+
+Where pak128 drew the building turned, two views are fitted at once, to
+see its back; `views` in the spec tells which.  `unread` is the share of
+the original that the solids leave unexplained.
+
+An entry with a key `solids` has them from elsewhere, where the closest
+pile of boxes is not what a person sees: "by hand", or "as" another house
+that is the same but for its colours.  They are kept, and only colours and
+windows are read, as `--paint` does for all.
+
+Lengths are in sides of the square tile, `s` counted from its middle to
+the front (layout 0 faces S) and `p` to the left of one looking out.
+"""
+from __future__ import annotations
+
+import argparse
+import importlib
+import json
+from concurrent.futures import ProcessPoolExecutor
+from functools import partial
+from pathlib import Path
+from typing import NamedTuple
+
+import numpy as np
+
+from cityhouses.facade import SIDES, main_colour, rgb_of, unseen, windows
+from tools.threed.building_kit import AMBIENT
+from tools.threed.city import hedge, leafy, square_view
+from tools.threed.old_sheets import REPO
+from tools.threed.render import (ELEV, PIXELS_PER_UNIT, SQUARE_VIEW, SUN_DIR,
+                                 face_shade)
+from tools.threed.square_diff import closeness, pair, score
+from tools.threed.square_stitch import canvas
+
+ACROSS = 64.0                           # px right, a unit east or south
+DOWN = float(SQUARE_VIEW.screen((1, 0, 0), 0, 0)[1])
+UP = float(PIXELS_PER_UNIT * np.cos(ELEV))      # px, a unit of height
+# A point of the screen shows the ground `(x, y)`, east and south, and all
+# the points `(x + LEAN z, y + LEAN z, z)` over it.
+LEAN = UP / (2 * DOWN)
+
+FAR = 70.0          # summed over r, g and b: a pixel this far off is wrong
+EXTRA = 1.2         # cost of a pixel drawn where the original has none
+# Wrong pixels, at half size, that a primitive must save, in each of the
+# fits to choose from; and those that a chimney must.
+PENALTIES = 18, 18, 30, 45
+SMALL = 7
+UNLIKELY = 0.2      # cost of a pixel of an unlikely wall (`doubt`)
+MOST = 14           # primitives
+
+
+class Solid(NamedTuple):
+    kind: str           # flat, gable_s or gable_p (along the ridge), hip
+    p0: float
+    p1: float
+    s0: float
+    s1: float
+    z: float            # height of the eaves
+    rise: float         # of the roof over them
+
+
+class Tree(NamedTuple):
+    kind: str           # tree (round) or fir (a cone)
+    p: float
+    s: float
+    r: float
+    h: float
+
+
+# --- The original -------------------------------------------------------------
+
+def turned(p0, p1, s0, s1, view: int):
+    """The plan of a box, `(east0, east1, south0, south1)` in `view`:
+    each layout stands a quarter anticlockwise from the one before."""
+    for _ in range(view):
+        p0, p1, s0, s1 = s0, s1, -p1, -p0
+    return p0, p1, s0, s1
+
+
+class Target:
+    """Pixels of some views of a building in one row, at half size."""
+
+    def __init__(self, cells: dict[int, tuple[np.ndarray, int]]):
+        self.views = list(cells)
+        self.shapes, self.parts, self.tops = [], [], []
+        rows = []
+        for i, (cell, middle) in enumerate(cells.values()):
+            top = max(0, np.nonzero(cell[..., 3].any(1))[0][0] // 2 * 2 - 8)
+            cell = cell[top:].astype(float)
+            h = len(cell) // 2
+            four = cell.reshape(h, 2, 64, 2, 4).transpose(0, 2, 1, 3, 4) \
+                .reshape(-1, 4, 4)
+            drawn = four[..., 3] > 0
+            n = drawn.sum(1)
+            rgb = (four[..., :3] * drawn[..., None]).sum(1) \
+                / np.maximum(n, 1)[:, None]
+            sy, sx = np.mgrid[0:h, 0:64].reshape(2, -1) * 2 + 1.0
+            sx, sy = (sx - 64) / ACROSS, (sy + top - middle) / DOWN
+            # A shadow on the climate's ground is black, every other pixel.
+            solid = (n > 2) | (n == 2) & (rgb.sum(1) > 90)
+            rows.append(((sx + sy) / 2, (sy - sx) / 2, rgb, solid,
+                         np.full(len(sx), i)))
+            start = self.parts[-1].stop if self.parts else 0
+            self.tops.append((top - middle) / 2)
+            self.parts.append(slice(start, start + len(sx)))
+            self.shapes.append((h, 64))
+        self.x, self.y, self.rgb, self.on, self.view = map(
+            np.concatenate, zip(*rows))
+
+
+    def window(self, i: int, box, height: float) -> np.ndarray:
+        """The pixels of view `i` round a box, in rows."""
+        h, w = self.shapes[i]
+        x0, x1, y0, y1 = box
+        left = max(0, int((x0 - y1) * ACROSS / 2) + w // 2 - 2)
+        right = min(w, int((x1 - y0) * ACROSS / 2) + w // 2 + 3)
+        rows = [v / 2 - self.tops[i] for v in
+                ((x0 + y0) * DOWN - height * UP, (x1 + y1) * DOWN)]
+        top, low = max(0, int(rows[0]) - 2), min(h, int(rows[1]) + 3)
+        return (self.parts[i].start + np.arange(top, low)[:, None] * w
+                + np.arange(left, max(left, right))).ravel()
+
+
+def cells_of(path: str) -> dict[int, tuple[np.ndarray, int]]:
+    """The layouts to measure: the first and, where there are four, the
+    third, which together show all sides.  A second one is not of use if
+    it is the first one's mirror image."""
+    out = {}
+    for layout in range(8):
+        try:
+            im, (_, middle) = canvas(path, layout)
+        except ValueError:
+            break
+        out[layout] = np.asarray(im)[:middle + 32, :128], middle
+    if len(out) not in (2, 4) or mirrored(out[0][0], out[1][0]):
+        return {0: out[0]}
+    return {i: out[i] for i in ((0, 1) if len(out) == 2 else (0, 2))}
+
+
+def mirrored(a, b) -> bool:
+    if a.shape != b.shape:
+        return False
+    off = np.abs(a.astype(int) - b[:, ::-1]).max(-1) > 40
+    return off[(a[..., 3] > 0) | (b[:, ::-1, 3] > 0)].mean() < 0.25
+
+
+# --- Drawing primitives -------------------------------------------------------
+
+FACES = 5           # of a primitive: its top, the walls E and S, the slopes
+E, S = 1, 2
+ROOF, WALL = (0, 3, 4), (1, 2)
+
+
+def slopes(a: Solid, x0, x1, y0, y1, view: int, x, y):
+    """`(z, faces up to the viewer)` along the rays at each roof slope."""
+    along_x = (a.kind == "gable_p") != bool(view % 2)
+    half_x, half_y = (x1 - x0) / 2, (y1 - y0) / 2
+    x, y, top = x - (x0 + x1) / 2, y - (y0 + y1) / 2, a.z + a.rise
+    if a.kind == "hip":
+        dirs = [(x, min(half_x, half_y)), (y, min(half_x, half_y))]
+    else:
+        dirs = [(y, half_y)] if along_x else [(x, half_x)]
+    for d, half in dirs:
+        g = a.rise / half
+        yield (top - g * d) / (1 + g * LEAN), True
+        if abs(1 - g * LEAN) > 1e-6:
+            yield (top + g * d) / (1 - g * LEAN), g * LEAN < 1
+
+
+def cast(t: Target, a) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+    """The pixels that show `a` when nothing hides it, the height at
+    which the ray of each meets it, and the face it meets."""
+    out = []
+    for i, view in enumerate(t.views):
+        if isinstance(a, Tree):
+            x, _, y, _ = turned(a.p, a.p, a.s, a.s, view)
+            r = a.r * PIXELS_PER_UNIT / ACROSS / 2
+            box = x - r, x + r, y - r, y + r
+            at = t.window(i, box, a.h)
+            near = x + y - t.x[at] - t.y[at]
+            q = near * DOWN / (a.h * UP)        # 0 the foot, 1 the top
+            half = np.sqrt(np.clip(1 - ((q - 0.57) / 0.43) ** 2, 0, None)) \
+                if a.kind == "tree" else np.where(q > 0.1, (1 - q) / 0.9, 0)
+            aside = np.abs(t.x[at] - t.y[at] - (x - y)) / 2
+            hit = (half > 0) & (aside < half * r)
+            out.append((at[hit], near[hit] / (2 * LEAN) + 0.05,
+                        np.zeros(hit.sum(), int)))
+            continue
+        x0, x1, y0, y1 = box = turned(*a[1:5], view)
+        at = t.window(i, box, a.z + a.rise)
+        x, y = t.x[at], t.y[at]
+        over = [np.full(len(x), a.z + a.rise), (x1 - x) / LEAN,
+                (y1 - y) / LEAN]
+        under = np.maximum(np.maximum(x0 - x, y0 - y) / LEAN, 0)
+        if a.kind != "flat":
+            for z, up in slopes(a, x0, x1, y0, y1, view, x, y):
+                if up:
+                    over.append(z)
+                else:
+                    under = np.maximum(under, z)
+        z, face = over[0], np.zeros(len(x), int)
+        for k, other in enumerate(over[1:], 1):
+            less = other < z
+            z = np.where(less, other, z)
+            face[less] = min(k, FACES - 1)
+        hit = z >= under - 1e-9
+        out.append((at[hit], z[hit], face[hit]))
+    return tuple(map(np.concatenate, zip(*out)))
+
+
+def paint(k, rgb, primitives: int, views: int) -> np.ndarray:
+    """The colour of each label `k`: its own brightness, in the hue its
+    walls or its roof have over all views."""
+    n = views * primitives * FACES
+    total = np.stack([np.bincount(k, c, n) for c in rgb.T], 1)
+    light = total.sum(1) / np.maximum(np.bincount(k, minlength=n), 1)
+    by_face = total.reshape(views, primitives, FACES, 3).sum(0)
+    hue = np.zeros(by_face.shape)
+    for group in (ROOF, WALL):
+        hue[:, group] = by_face[:, group].sum(1, keepdims=True)
+    hue /= np.maximum(hue.sum(-1, keepdims=True), 1e-9)
+    return light[:, None] * np.tile(hue.reshape(-1, 3), (views, 1))
+
+
+def wrong(t: Target, labels: np.ndarray, primitives: int, at=slice(None)):
+    """How wrong each pixel, or each of those `at`, is: 0 to 1, or
+    `EXTRA`."""
+    n = max(primitives, 1)
+    on = t.on[at]
+    both = (labels >= 0) & on
+    k = (labels + t.view[at] * n * FACES)[both]
+    rgb = t.rgb[at][both]
+    # The colour of most of a face, not the mean of it and its windows.
+    off = np.abs(rgb - paint(k, rgb, n, len(t.views))[k]).sum(1)
+    near = off < FAR
+    off = np.abs(rgb - paint(k[near], rgb[near], n, len(t.views))[k]).sum(1)
+    out = np.zeros(len(labels))
+    out[both] = np.minimum(off / FAR, 1)
+    out[on & (labels < 0)] = 1
+    out[(labels >= 0) & ~on] = EXTRA
+    return out
+
+
+def green(rgb) -> bool:
+    return rgb[1] > rgb[0] and leafy(rgb)
+
+
+def doubt(a, face, rgb) -> float:
+    """What it costs to take the pixels `rgb` for `a`: trees are green
+    or purple, what is green all over has no pitched roof, and a wall that
+    is green or painted like the roof is more often a hedge or a roof slope."""
+    if isinstance(a, Tree):
+        if not len(rgb):
+            return np.inf
+        r, g, b = c = np.median(rgb, 0)
+        purple = r > 1.5 * g and b > max(1.2 * g, r / 2)
+        return 0.0 if leafy(c) or purple else np.inf
+    walls = np.isin(face, WALL)
+    if not walls.any():
+        return 0.0
+    wall = rgb[walls].mean(0)
+    alike = green(wall)
+    if not walls.all():
+        top = rgb[~walls].mean(0)
+        if a.kind != "flat" and alike and green(top):
+            return np.inf
+        if np.ptp(wall) > 0.25 * wall.max():
+            alike |= np.abs(wall / max(wall.sum(), 1)
+                            - top / max(top.sum(), 1)).sum() < 0.08
+    if a.z <= 0.15:
+        return 0.0
+    return UNLIKELY * walls.sum() * bool(alike)
+
+
+class Scene:
+    """Primitives, the later ones hidden by the earlier where they meet."""
+
+    def __init__(self, t: Target, penalty: float):
+        self.penalty = penalty
+        self.t, self.solids, self.rays, self.prices = t, [], [], []
+
+    def labels(self, skip: int | None = None):
+        """`(z, label)` of what each pixel shows, -1 for nothing."""
+        z = np.full(len(self.t.x), -0.5)
+        label = np.full(len(self.t.x), -1)
+        rays = [r for i, r in enumerate(self.rays) if i != skip]
+        for i, (at, zs, face) in enumerate(rays):
+            near = zs > z[at] + 1e-6
+            z[at[near]] = zs[near]
+            label[at[near]] = i * FACES + face[near]
+        return z, label
+
+    def errors(self, skip: int | None = None) -> np.ndarray:
+        return wrong(self.t, self.labels(skip)[1],
+                     len(self.solids) - (skip is not None))
+
+    def cost(self, skip: int | None = None) -> float:
+        return self.errors(skip).sum() + sum(
+            c for i, c in enumerate(self.prices) if i != skip)
+
+    def trial(self, skip: int | None = None):
+        """The cost with one more primitive, or another one for `skip`,
+        the colours of what it does not hide left as they are."""
+        t = self.t
+        z, _ = self.labels(skip)
+        errors, rest = self.errors(skip), self.cost(skip)
+
+        def cost(a) -> float:
+            at, zs, face = cast(t, a)
+            near = zs > z[at] + 1e-6
+            seen, face = at[near], face[near]
+            return rest + self.price(a, seen, face) - errors[seen].sum() \
+                + wrong(t, face, 1, seen).sum()
+        return cost
+
+    def price(self, a, seen, face) -> float:
+        """What a primitive must explain to be worth it; a pitched roof
+        counts too."""
+        on = self.t.on[seen]
+        return doubt(a, face[on], self.t.rgb[seen][on]) \
+            + self.penalty * len(self.t.views) * (
+                1 if isinstance(a, Tree) or a.kind == "flat" else 1.5)
+
+    def put(self, a, at: int | None = None) -> None:
+        """Add `a`, or have it in place of number `at`."""
+        z, _ = self.labels(at)
+        ray = cast(self.t, a)
+        near = ray[1] > z[ray[0]] + 1e-6
+        price = self.price(a, ray[0][near], ray[2][near])
+        if at is None:
+            at = len(self.solids)
+        self.solids[at:at + 1] = [a]
+        self.rays[at:at + 1] = [ray]
+        self.prices[at:at + 1] = [price]
+
+    def drop(self, i: int) -> None:
+        del self.solids[i], self.rays[i], self.prices[i]
+
+
+# --- Search -------------------------------------------------------------------
+
+ROOFS = ("flat", "gable_p", "gable_s", "hip")
+THIN = 0.03         # the least side of a block
+
+
+def span(a: Solid) -> float:
+    """What the roof spans, the ridge in its middle."""
+    p, s = a.p1 - a.p0, a.s1 - a.s0
+    return {"gable_p": s, "gable_s": p}.get(a.kind, min(p, s))
+
+
+def allowed(a) -> bool:
+    edge = 0.5 + 1e-6
+    if isinstance(a, Tree):
+        return max(abs(a.p), abs(a.s)) <= edge and 0.04 < a.r < 0.35 \
+            and 2 * a.r < a.h < 1.5
+    return min(a.p0, a.s0) >= -edge and max(a.p1, a.s1) <= edge \
+        and min(a.p1 - a.p0, a.s1 - a.s0) >= THIN and a.z >= 0 \
+        and (a.kind == "flat" or
+             (a.z > 0.1 and 0.2 * span(a) <= a.rise <= 0.7 * span(a)))
+
+
+def neighbours(a, h: float):
+    """`a` with a side or the whole of it moved by `h`, or another roof."""
+    def moved(**by):
+        return a._replace(**{k: getattr(a, k) + v for k, v in by.items()})
+    for d in (h, -h):
+        if isinstance(a, Tree):
+            yield from (moved(p=d), moved(s=d), moved(r=d), moved(h=d))
+            continue
+        yield from (moved(p0=d), moved(p1=d), moved(s0=d), moved(s1=d),
+                    moved(z=d), moved(p0=d, p1=d), moved(s0=d, s1=d))
+        # Towards the viewer: the same outline.
+        n = d * LEAN
+        yield moved(p0=n, p1=n, s0=n, s1=n, z=d)
+        if a.kind != "flat":
+            yield from (moved(rise=d), moved(z=-d, rise=d))
+    if isinstance(a, Tree):
+        yield a._replace(kind="fir" if a.kind == "tree" else "tree")
+    else:
+        for kind in ROOFS:
+            if kind != a.kind:
+                b = a._replace(kind=kind)
+                yield b._replace(rise=0.0 if kind == "flat" else
+                                 min(max(
+                                     a.rise, 0.2 * span(b)), 0.7 * span(b)))
+
+
+def refine(cost, a, step: float, ok=allowed):
+    best = cost(a)
+    while step > 0.01:
+        moved = True
+        while moved:
+            moved = False
+            for b in neighbours(a, step):
+                if ok(b) and (c := cost(b)) < best - 1e-9:
+                    a, best, moved = b, c, True
+        step /= 2
+    return best, a
+
+
+def propose(rng, t: Target, errors):
+    """A random primitive over a pixel that is wrong."""
+    while True:
+        i = rng.choice(len(errors), p=errors / errors.sum())
+        x, y, kind = t.x[i], t.y[i], rng.random()
+        if kind < 0.2:
+            r = rng.uniform(0.05, 0.3)
+            h = r * rng.uniform(2.2, 5)
+            z = h * rng.uniform(0.3, 0.9)
+        elif kind < 0.45:
+            z = 0.0
+        else:
+            z = rng.uniform() ** 2 * max(0.05, (0.5 - max(x, y)) / LEAN)
+        x, y = x + LEAN * z, y + LEAN * z
+        p, _, s, _ = turned(x, x, y, y, -t.views[t.view[i]] % 4)
+        if kind < 0.2:
+            a = Tree("fir" if kind < 0.05 else "tree", p, s, r, h)
+        else:
+            left, right, back, front = rng.uniform(0.03, 1, 4) ** 1.5
+            roof = ROOFS[rng.integers(4)] if z > 0.12 else "flat"
+            a = Solid(roof, max(p - left, -0.5), min(p + right, 0.5),
+                      max(s - back, -0.5), min(s + front, 0.5), z, 0.0)
+            if roof != "flat":
+                a = a._replace(rise=rng.uniform(0.2, 0.6) * span(a))
+        if allowed(a):
+            return a
+
+
+def best_of(scene: Scene, some, step: float, ok=allowed):
+    """`(cost, primitive)`: the best to add, from the six best of
+    `some`."""
+    cost = scene.trial()
+    some = sorted(((cost(a), a) for a in some), key=lambda c: c[0])
+    return min((refine(cost, a, step, ok) for _, a in some[:6]),
+               key=lambda c: c[0], default=(np.inf, None))
+
+
+def polish(scene: Scene) -> None:
+    for i, a in enumerate(scene.solids):
+        scene.put(refine(scene.trial(i), a, 0.03)[1], i)
+
+
+def chimneys(scene: Scene, rng) -> None:
+    """What is still wrong on the roofs: up to two small boxes that stand
+    on them."""
+    t = scene.t
+    houses = {i: a for i, a in enumerate(scene.solids)
+              if isinstance(a, Solid) and a.z > 0.15}
+
+    def stands(a) -> bool:
+        return a.kind == "flat" and THIN <= a.p1 - a.p0 < 0.2 \
+            and THIN <= a.s1 - a.s0 < 0.2 and any(
+                h.p0 + 0.02 < a.p0 and a.p1 < h.p1 - 0.02 and a.z > h.z
+                and h.s0 + 0.02 < a.s0 and a.s1 < h.s1 - 0.02
+                for h in houses.values())
+    scene.penalty = SMALL
+    for _ in range(2):
+        z, label = scene.labels()
+        errors = scene.errors() * (np.isin(label // FACES, list(houses))
+                                   & np.isin(label % FACES, ROOF))
+        if errors.sum() < SMALL:
+            return
+        some = []
+        for i in rng.choice(len(z), 200, p=errors / errors.sum()):
+            x, y = t.x[i] + LEAN * z[i], t.y[i] + LEAN * z[i]
+            p, _, s, _ = turned(x, x, y, y, -t.views[t.view[i]] % 4)
+            w = rng.uniform(0.02, 0.06)
+            some.append(Solid("flat", p - w, p + w, s - w, s + w,
+                              z[i] + rng.uniform(0.04, 0.2), 0.0))
+        cost, a = best_of(scene, filter(stands, some), 0.03, stands)
+        if cost >= scene.cost():
+            return
+        scene.put(a)
+
+
+def fit(t: Target, seed: int) -> Scene:
+    rng = np.random.default_rng(seed)
+    scene = Scene(t, PENALTIES[seed])
+    while len(scene.solids) < MOST:
+        errors = scene.errors() + 1e-3
+        cost, a = best_of(scene, [propose(rng, t, errors)
+                                  for _ in range(350)], 0.125)
+        if cost >= scene.cost():
+            break
+        scene.put(a)
+        if len(scene.solids) % 3 == 0:
+            polish(scene)
+    for i in reversed(range(len(scene.solids))):
+        if scene.cost(i) < scene.cost():
+            scene.drop(i)
+    polish(scene)
+    chimneys(scene, rng)
+    return scene
+
+
+# --- The spec -----------------------------------------------------------------
+
+
+
+def light(view_face: int) -> float:
+    """How bright the square camera's sun makes a face."""
+    normal = {0: (0, 0, 1), E: (1, 0, 0), S: (0, -1, 0)}[view_face]
+    return face_shade(normal, AMBIENT, SUN_DIR)
+
+
+def spec_of(scene: Scene, cells) -> dict:
+    t = scene.t
+    _, labels = scene.labels()
+    errors = scene.errors()
+    tops, walls = {}, {}
+    for part, shape, view, (cell, _) in zip(t.parts, t.shapes, t.views,
+                                            cells.values()):
+        # At full size, for the windows.
+        label = labels[part].reshape(shape).repeat(2, 0).repeat(2, 1)
+        cell = cell[len(cell) - len(label):]
+        sy, sx = np.mgrid[0:len(cell), 0:128]
+        sx = (sx + 0.5 - 64) / ACROSS
+        sy = (sy + 0.5 - (len(cell) - 32)) / DOWN
+        x, y = (sx + sy) / 2, (sy - sx) / 2
+        for i, a in enumerate(scene.solids):
+            for face in range(FACES):
+                m = (label == i * FACES + face) & (cell[..., 3] > 0)
+                if m.sum() < 6:
+                    continue
+                rgb = cell[m][:, :3].astype(float)
+                colour = main_colour(rgb)
+                if isinstance(a, Tree) or face in ROOF:
+                    tops.setdefault(i, []).append(
+                        (colour, light(0), m.sum()))
+                    continue
+                x0, x1, y0, y1 = turned(*a[1:5], view)
+                z = ((x1 - x if face == E else y1 - y) / LEAN)[m]
+                u = (y if face == E else x)[m] + LEAN * z
+                lo, hi = (y0, y1) if face == E else (x0, x1)
+                side = SIDES[(view + (3 if face == E else 0)) % 4]
+                flat = z < a.z
+                u = u - lo if face == S else hi - u     # from its left
+                flat &= (u > 0) & (u < hi - lo)
+                walls.setdefault(i, {})[side] = (
+                    u[flat], z[flat], rgb[flat], colour, light(face))
+    blocks, trees = [], []
+    for i, a in enumerate(scene.solids):
+        if i not in tops and i not in walls:
+            continue
+        top = tops.get(i)
+        if isinstance(a, Tree):
+            trees.append({"kind": a.kind, "at": [round(a.s, 3),
+                                                 round(a.p, 3)],
+                          "r": round(a.r, 3), "h": round(a.h, 3),
+                          "colour": rgb_of(top)})
+            continue
+        # A wall with few windows shows its colour best.
+        wall = [(w[3], w[4], (np.abs(w[2] - w[3]).sum(1) < 60).sum() ** 2 + 1)
+                for w in walls.get(i, {}).values()]
+        paint = rgb_of(top or wall)
+        if a.kind == "flat" and a.z < 0.15 and green(paint) \
+                and min(a.p1 - a.p0, a.s1 - a.s0) > 0.2:
+            a = a._replace(z=0.0)       # a lawn, with a hedge at its edge
+        block = {"plan": [round(v, 3) for v in (a.s0, a.s1, a.p0, a.p1)],
+                 "z": round(a.z, 3), "top": paint}
+        if a.kind != "flat":
+            block |= {"roof": a.kind, "rise": round(a.rise, 3)}
+        if a.z > 0.02:
+            block["wall"] = rgb_of(wall or top)
+        # Not on a hedge, a plinth or a chimney.
+        if a.z > 0.16 and min(a.p1 - a.p0, a.s1 - a.s0) > 0.15 \
+                and not hedge(block):
+            block["windows"] = unseen(
+                {k: windows(*w) for k, w in walls.get(i, {}).items()},
+                dict(zip(SIDES, (a.p1 - a.p0, a.s1 - a.s0) * 2)))
+        blocks.append(block)
+    return {"views": t.views, "unread": round(float(
+        errors.sum() / t.on.sum()), 2), "blocks": blocks, "trees": trees}
+
+
+def solids_of(spec: dict) -> list:
+    out = [Solid(b.get("roof", "flat"), *b["plan"][2:], *b["plan"][:2],
+                 b["z"], b.get("rise", 0.0)) for b in spec["blocks"]]
+    return out + [Tree(t["kind"], *t["at"][::-1], t["r"], t["h"])
+                  for t in spec["trees"]]
+
+
+def measure(path: str, known: dict | None = None) -> dict:
+    """The spec of a building; only its colours and windows, if the
+    solids are `known`."""
+    cells = cells_of(path)
+    if known:
+        cells = {v: cells[v] for v in known["views"]}
+        scene = Scene(Target(cells), PENALTIES[0])
+        for a in solids_of(known):
+            scene.put(a)
+        by = {k: known[k] for k in ("solids",) if k in known}
+        return by | spec_of(scene, cells)
+    best = max((spec_of(fit(Target(cells), seed), cells)
+                for seed in range(len(PENALTIES))),
+               key=partial(likeness, path, cells))
+    if len(cells) > 1:
+        # Where another view spoils the first, it is not the same building.
+        first = {0: cells[0]}
+        alone = spec_of(fit(Target(first), 0), first)
+        if likeness(path, first, alone) > likeness(path, first, best) + 0.1:
+            return alone
+    return best
+
+
+def likeness(path: str, views, spec: dict) -> float:
+    """How close to the original in `views` the bake will be."""
+    return np.mean([closeness(score(*pair(square_view(path, spec, v))))
+                    for v in views])
+
+
+def write(out: Path, specs: dict[str, dict]) -> None:
+    lines = [f" {json.dumps(k)}: {json.dumps(v)}"
+             for k, v in sorted(specs.items())]
+    out.write_text("{\n" + ",\n".join(lines) + "\n}\n")
+
+
+def main() -> None:
+    ap = argparse.ArgumentParser(
+        description=__doc__, formatter_class=argparse.RawTextHelpFormatter)
+    ap.add_argument("family", help="a directory here with a scene.py")
+    ap.add_argument("names", nargs="*", help="buildings, by default all")
+    ap.add_argument("--paint", action="store_true",
+                    help="keep all solids, read only colours and windows")
+    ap.add_argument("-j", type=int, default=3)
+    a = ap.parse_args()
+    scene = importlib.import_module(f"cityhouses.{a.family}.scene")
+    paths = {f["name"]: f"{dat.relative_to(REPO)}/{f['name']}"
+             for dat, f in scene.buildings()}
+    out = Path(scene.__file__).with_name("specs.json")
+    specs = json.loads(out.read_text()) if out.exists() else {}
+    names = a.names or list(paths)
+    if unknown := set(names) - set(paths):
+        ap.error(f"not in {a.family}: {', '.join(sorted(unknown))}")
+    known = [specs.get(n) if a.paint or "solids" in specs.get(n, ())
+             else None for n in names]
+    with ProcessPoolExecutor(a.j) as pool:
+        for name, spec in zip(names, pool.map(
+                measure, map(paths.get, names), known)):
+            specs[name] = spec
+            print(name, spec["unread"], len(spec["blocks"]),
+                  len(spec["trees"]), flush=True)
+    specs = {k: v for k, v in specs.items() if k in paths}
+    write(out, specs)
+
+
+if __name__ == "__main__":
+    main()

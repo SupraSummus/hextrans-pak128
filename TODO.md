@@ -110,24 +110,50 @@ build `platform_poly` on it,
 share one `bench` that takes the platform height,
 and rebake the road stops, rail stops and parking.
 
-**City buildings: parks, pools and statues bake as buildings.**
-`cityhouses/hex_blocks`, `hex_houses` and `hex_work` bake every pak128
-city building from `tools/threed/city.py`, mapped from its `.dat`
-by level, climates, year and a hash of its name.
-Some of them were drawn as a park, a pool, a statue, a field, a car park
-or a construction site; they now bake as a house, shop or workshop
-of their level, `res_02_39` (four statues) as a tower block.
-Next move: a table of those names in the family scenes
-and a `Park` model in `city.py` (lawn, paths, trees, a fountain or a statue).
+**The blocks, shops and works of the cities don't follow their originals.**
+`cityhouses/hex_blocks` and `hex_work` make their buildings up
+from the level, climates and year in the `.dat`,
+so none has the shape or the colours of its own original,
+and a park, a pool or a car park among them bakes as a shop or a workshop.
+The houses follow theirs (`cityhouses/measure.py`).
+Next move: give both scenes `buildings()` and `square_views()`,
+measure them, bake with `city.measured`,
+and delete `Apartment`, `Shop`, `Office`, `Works`
+and `pick` from `city.py`.
+Layouts 4 to 7 of the blocks are corner buildings,
+which the measuring leaves out.
 
-**City buildings don't follow their originals.**
-`tools/threed/city.py` draws all of `cityhouses`
-from the level, climates and year of each building,
-so none has the shape or the colours of its own original.
-Next move: read the outline, height, roof and main colours
-of one family off its sheets into a table,
-as `vehicles/hex_vehicles/measure.py` does for vehicles,
-and have `city.py` build from it.
+**What the measured houses miss.**
+`cityhouses/measure.py` piles up boxes with three kinds of roof
+and two kinds of tree, and `facade.py` paints windows on them.
+What is left, the most seen first:
+- the light frame round a window,
+  which gives pak128's houses most of their contrast,
+  is a faint rim of a guessed colour;
+- a flat roof has no parapet (`RES_07_38` and its many sisters),
+  and is sometimes read as a hip or a gable
+  (`RES_09_35`, `RES_13_60`, `RES_13_31`, `RES_06_58`);
+- there are no balconies, doors, or lean-to and mansard roofs,
+  dormers are at best small boxes on the roof,
+  and a statue is a post (`RES_00_52`, `RES_02_33`);
+- two wings with a yard between them get one roof
+  (`RES_00_06`, `RES_03_18`, `RES_06_17`);
+- where glass covers most of a wall, it is taken for the wall
+  and no windows are found (`RES_06_60`).
+
+Next move: read the frame's colour beside the glass in `facade.windows`
+and give it to `shaders.grid_shader`,
+then give flat roofs a parapet in `city._block`
+and make a pitched roof on a tower cost more in `measure.doubt`.
+
+**Should the houses without winter images return?**
+The 117 houses in `cityhouses/res/no-winter` are baked but not packed.
+pak128 left them out on purpose (2459c33a):
+their summer images spoiled the look of towns in snow.
+Our models can bring winter images, so that reason can go;
+whether the houses return is for the owner to decide.
+Next move, if they do: give their `.dat` files two seasons,
+bake, and add the directory to `DIRS128` in the Makefile.
 
 **`square_diff` misses the town halls and headquarters.**
 `tools/threed/square_diff.py` ranks the scenes
@@ -196,11 +222,6 @@ and the three turns of the fans of `dairy` 270 KB each.
 Next move: have it point a cell that did not change
 at the sheet of the phase before,
 then give the flare the four flames of the original.
-
-**The city's garden trees are balls.**
-Those of `city.py` keep their leaves in winter,
-where `trees.py` has a crown that sheds them.
-Next move: call `trees.tree` there with `snow=h.snow`.
 
 **A bare tree throws the shadow of a full crown.**
 The lit render's shadow maps (`render._ShadowMap`) take a face as solid,
