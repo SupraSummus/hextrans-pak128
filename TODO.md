@@ -87,35 +87,30 @@ Next move: move it to `building_kit.py` and delete the module.
 `cityhouses/measure.py` piles up boxes, drums, trees and fences,
 and `facade.py` paints windows and plain rectangles on them.
 What is left, the most seen first:
-- the 504 blocks have every balcony as a rail along one storey,
-  so the storeys that pak128 closed with a wall are open
-  (`RES_20_24`, `RES_26_45`, `RES_30_33`),
-  and some doors behind the rails are missing (`RES_22_44`);
-- a staircase window has stripes and no crossbars (`RES_29_32`);
-- small windows of the blocks are drawn a bit tall and narrow (`RES_23_59`);
-- the side away from the sun is darker than pak128 drew it,
-  two thirds of the front's light and not five sixths (`RES_21_45`),
-  which is the light of `building_kit.AMBIENT`, so of all buildings;
-- ornate fronts get columns of glass instead of windows (`RES_01_45`),
+- the facades of corner houses with bay windows and arches
+  are flat grids of slits (`RES_01_31`, `RES_01_33`),
   and glass over most of a wall is taken for the wall (`RES_06_60`);
-- mansard and vaulted roofs are gables, dormers are missing
-  (`RES_01_35`, `IND_06_10`);
-- the decks inside the parking houses are closed (`COM_07_18`);
-- wire and picket fences are walls or missing (`IND_06_01`, `IND_05_21`),
+- villas with a plan of many corners are one or two boxes,
+  without their oriels, porches and curved gables (`RES_02_22`, `RES_00_22`);
+- the rounded wing and the black railings of `RES_15_15` and its kin
+  (`RES_14_15`, `RES_14_19`, `RES_15_19`);
+- a ramp and lamps are missing on the parking decks (`COM_07_18`);
+- the scaffolds and diagonal braces of the building sites are missing
+  (`COM_11_57`, `COM_06_52`);
+- picket and wire fences are low walls but for two
+  (`RES_07_19`, `RES_00_16`),
   forklifts and some hidden cars are missing (`IND_10_24`, `RES_06_03`);
-- a statue is a pile of drums (`RES_00_52`);
 - each of these has one building or two:
-  the diagonal crane jib of `COM_11_42`, the market of `COM_06_03`,
   the notched plan of `COM_06_47`, the sloping top of `COM_06_42`,
-  the striped balloons of `COM_08_01`, the burger of `COM_07_02`,
-  the lattice mast and dish of `COM_10_12`,
-  the shadow of `RES_01_15`, which was read as a shed;
+  the burger of `COM_07_02`, the lattice mast and dish of `COM_10_12`,
+  the open sides and struts of the hall `IND_10_12`;
 - signs that cannot be read in the original stay rectangles
   (`COM_00_05`, `COM_01_21`, `COM_06_04`, `IND_07_18`).
 
-Next move: give `balcony` in the blocks a second kind,
-closed on the storeys where the original's wall runs through,
-which `openings` in `facade.py` can tell from the fold of a storey.
+Next move: go through the yards with a `fence` on a sheet of originals
+and give those with posts a `picket`, their pitch, as `IND_05_21` has;
+then let a block name its wall colour by hand, kept by `--paint`,
+so that `facade.py` finds the glass of `RES_06_60`.
 
 **The corner blocks of flats are not drawn.**
 Layouts 4 to 7 of the 504 blocks in `cityhouses/res/blocks`

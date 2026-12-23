@@ -44,7 +44,6 @@ from .trees import BROAD, SKIRTS, tree
 from .way import edge_frame
 
 FACES = ("S", "SE", "N", "NW", "NE", "SW")
-SNOW = (238, 240, 244)
 
 
 # --- Measured buildings ---------------------------------------------------------
