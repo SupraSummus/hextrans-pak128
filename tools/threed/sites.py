@@ -40,7 +40,9 @@ class Site(NamedTuple):
     shader of a ground that goes on past the `plot` to the edges of the
     hexes, which `build` then leaves out; it is kept clear of snow.
     `shrink` goes with a `plot` of the original that is larger than the
-    hexes hold: the bake makes the whole model smaller until it fits."""
+    hexes hold: the bake makes the whole model smaller until it fits.
+    `dug`: the model reaches below z = 0, into the ground
+    (`HexCamera.dug`)."""
     stem: str
     dims: tuple[int, int]
     build: Callable
@@ -50,6 +52,7 @@ class Site(NamedTuple):
     frame_ms: int = 0
     to_hex: Callable | None = None
     shrink: bool = False
+    dug: bool = False
 
 
 def scaled(model: Model, k: float, about=(0.0, 0.0)) -> Model:
@@ -141,7 +144,8 @@ def bake_site(name: str, site: Site, root: Path) -> None:
                 dat.with_name(f"{dat.stem}_hex{tag}.png"), layouts=LAYOUTS,
                 levels=LEVELS, leave_out=factory,
                 uncovered=outside_plot(*plot)
-                if plot and not site.to_hex else None)
+                if plot and not site.to_hex else None,
+                dug=site.dug)
             lines += [IMAGE.sub(f"[{k}][{season}]=", line, count=1)
                       for line in got
                       if line.startswith("BackImage") or not (k or season)]
@@ -168,6 +172,6 @@ def main(sites: dict[str, Site], root: Path, bake=bake_site) -> None:
                 tag = f"{name}_winter" if season else name
                 preview(models(site, snow=bool(season))[0][:1], site.dims,
                         a.preview.with_stem(f"{a.preview.stem}_{tag}"),
-                        layouts=LAYOUTS, levels=LEVELS)
+                        layouts=LAYOUTS, levels=LEVELS, dug=site.dug)
         else:
             bake(name, site, root)

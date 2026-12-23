@@ -224,6 +224,10 @@ A larger building gives that ground apart from its model, in `Site.to_hex`.
   and leaves the engine's own ground outside it (`factory_kit.fenced_plot`);
   the plot goes in the `Site` entry too,
   so that the engine lets the ground move at the tile corners outside it.
+- **Pits.**
+  A model may reach below z=0, into the ground, with `Site(dug=True)`:
+  each tile then shows what is seen through its own ground.
+  `factories/hex_quarries/ground.py` builds such ground.
 - **Lighting.**
   `render_tiles` darkens the engine's ground round a building.
   Pass `ground=False` where that ground is not flat at z=0, as the docks do.

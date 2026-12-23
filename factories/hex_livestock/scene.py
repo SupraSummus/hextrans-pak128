@@ -18,6 +18,7 @@ import numpy as np
 from tools.threed.building_kit import add_beam
 from tools.threed.factory_kit import log
 from tools.threed.hex_synth import hash_noise01
+from tools.threed.outline import depth
 from tools.threed.props import along, plot_ground, plot_of
 from tools.threed.render import Model
 from tools.threed.sites import Site, main
@@ -27,7 +28,6 @@ from tools.threed.textures import cloud, foliage
 from tools.threed.trees import tree
 
 from .cattle import CATTLE_DIMS, CATTLE_PLOT, FARM, cow_farm
-from .ground import depth
 from .sheep import SHEEP_DIMS, SHEEP_PLOT, sheep_farm
 
 FACTORIES_DIR = Path(__file__).resolve().parent.parent

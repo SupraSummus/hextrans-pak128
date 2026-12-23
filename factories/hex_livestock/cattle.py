@@ -16,6 +16,7 @@ import numpy as np
 from tools.threed.building_kit import ground, plot_corners
 from tools.threed.factory_kit import fence
 from tools.threed.hex_synth import hash_noise01
+from tools.threed.outline import depth, distance, from_original
 from tools.threed.plot import gateway, limb, on_wall, sashes
 from tools.threed.props import (
     along, lying_tank, pitched, rect, ring_solid, shade, tractor,
@@ -23,8 +24,6 @@ from tools.threed.props import (
 from tools.threed.render import GLASS, Model
 from tools.threed.solids import add_block, add_face, add_solid
 from tools.threed.textures import cloud, seams, sheeting, timbered, weathered
-
-from .ground import depth, distance, from_original
 
 CATTLE_DIMS = (5, 5)
 FARM = along(turned_frame(CATTLE_DIMS, 120), -0.29, 0.0)

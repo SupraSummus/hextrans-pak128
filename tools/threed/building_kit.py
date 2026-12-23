@@ -285,7 +285,7 @@ def add_beam(model, a, b, w, color, *, up=(0.0, 0.0, 1.0), **kw):
 
 def bake_tiles(model: Model, dims, out_png: Path, *, levels: int = 4,
                layouts: int = 1, uncovered=None,
-               leave_out: bool = False) -> list[str]:
+               leave_out: bool = False, **camera) -> list[str]:
     """Write the atlas of `model` sliced over `dims` tiles, one column
     per tile of each of `layouts` layouts and one row per height;
     return the `.dat` image lines.  `model` faces S on layout 0, the
@@ -297,15 +297,19 @@ def bake_tiles(model: Model, dims, out_png: Path, *, levels: int = 4,
     (`building_desc_t::init_cells`).
     `uncovered`, true at the plan points of layout 0 the images leave
     uncovered, frees the tile corners there (`free_corners`).
-    `levels` is the most heights a tile may take."""
+    `levels` is the most heights a tile may take; `camera` goes to
+    `HexCamera`."""
     tiles = {(lo, x, y): stack for lo in range(layouts)
              for (x, y), stack in render_tiles(model, dims, levels=levels,
-                                               ambient=AMBIENT,
-                                               layout=lo).items()}
+                                               ambient=AMBIENT, layout=lo,
+                                               **camera).items()}
     kept = {key for lo in range(layouts)
             for key in hex_hull(lo, dims, [k for k, s in tiles.items()
                                            if k[0] == lo and s], tiles)
             } if leave_out else set(tiles)
+    if len({sum(k[0] == lo for k in kept) for lo in range(layouts)}) > 1:
+        raise ValueError("the layouts leave out different tiles: the model "
+                         "reaches a sliver of one, seen from some sides only")
     keys = list(tiles)
     rows = max(len(c) for c in tiles.values())
     blank = np.zeros_like(next(c for c in tiles.values() if c)[0])
@@ -514,14 +518,14 @@ def bake_keyed(dat: Path, cells: Iterable[tuple[str, str, np.ndarray]],
 
 
 def preview(models: list[Model], dims, out: Path, *, levels: int = 4,
-            layouts: int = 1, cols: int | None = None) -> None:
+            layouts: int = 1, cols: int | None = None, **camera) -> None:
     """The models side by side on grass, as the engine draws them, in
     each of their first `layouts` layouts; a new row every `cols`."""
     grass = ground_cell(HexGeom())
     sheets = [composite({layout_tile(lo, dims, x, y): stack
                          for (x, y), stack in render_tiles(
                              m, dims, levels=levels, ambient=AMBIENT,
-                             layout=lo).items()}, grass)
+                             layout=lo, **camera).items()}, grass)
               for m in models for lo in range(layouts)]
     rows = [sheets[i:i + (cols or len(sheets))]
             for i in range(0, len(sheets), cols or len(sheets))]

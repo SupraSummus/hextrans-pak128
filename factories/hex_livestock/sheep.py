@@ -12,14 +12,13 @@ import math
 import numpy as np
 
 from tools.threed.hex_synth import hash_noise01
+from tools.threed.outline import distance, from_original
 from tools.threed.plot import gateway, limb, on_wall, sashes
 from tools.threed.props import (
     along, pitched, plot_ground, plot_of, shrub, tractor, wheel)
 from tools.threed.render import Model
 from tools.threed.solids import Frame, add_block, add_face
 from tools.threed.textures import cloud, masonry, seams, sheeting
-
-from .ground import distance, from_original
 
 SHEEP_DIMS = (3, 3)
 SHEEP_PLOT = plot_of(SHEEP_DIMS, (60, 1.86, 1.73))
