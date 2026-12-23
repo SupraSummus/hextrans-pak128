@@ -20,8 +20,9 @@ jobs:
       # One BLAS kernel whatever CPU the runner has, so a baker that
       # depends on it fails on every run, not on some runners.
       OPENBLAS_CORETYPE: Prescott
-      # Draw every image: this job is what would catch a wrong cache key.
-      PAK_RENDER_CACHE: 0
+      # A PR draws only the models it changes, main every image: red there
+      # after a green PR can mean a wrong key (tools/threed/render_cache.py).
+      PAK_REDRAW: ${{ github.event_name == 'push' }}
     steps:
       - uses: actions/checkout@v6
       - uses: actions/setup-python@v5
@@ -29,6 +30,12 @@ jobs:
           python-version: '3.13'
       # Pinned, so a new release does not change the bytes under main.
       - run: pip install numpy==2.5.4 Pillow==12.3.0
+      # From the last green run of the PR, or else of main.
+      - uses: actions/cache@v5
+        with:
+          path: .render_cache
+          key: render-flat-${{ github.sha }}
+          restore-keys: render-flat-
       - name: Re-run parametric + bespoke bakers
         run: python3 -m tools.bake_all
       - name: Verify byte-identical output
