@@ -211,9 +211,22 @@ def difference(ref: np.ndarray, got: np.ndarray) -> np.ndarray:
     return out
 
 
-def sheet(rows, out: Path, width: int = 3104) -> None:
-    """The panels of `rows`, `(name, ref, got)`, at twice their size, in
-    columns of the widest."""
+def tiled(panels: list[Image.Image], out: Path, width: int) -> None:
+    """The `panels` in columns of the widest, on a sheet about `width`
+    wide."""
+    pitch = 8 + max(p.width for p in panels)
+    columns = max(1, min(len(panels), width // pitch))
+    lines = [panels[i:i + columns] for i in range(0, len(panels), columns)]
+    heights = [max(p.height for p in line) + 8 for line in lines]
+    im = Image.new("RGBA", (columns * pitch, sum(heights)), (30, 30, 30, 255))
+    for i, line in enumerate(lines):
+        for j, p in enumerate(line):
+            im.paste(p, (pitch * j, sum(heights[:i + 1]) - 8 - p.height))
+    im.save(out)
+
+
+def sheet(rows, out: Path) -> None:
+    """The panels of `rows`, `(name, ref, got)`, at twice their size."""
     panels = []
     for name, ref, got in rows:
         box = Image.fromarray(np.maximum(ref, got)[..., 3]).getbbox()
@@ -226,15 +239,7 @@ def sheet(rows, out: Path, width: int = 3104) -> None:
         im = im.resize((2 * im.width, 2 * im.height), Image.NEAREST)
         ImageDraw.Draw(im).text((4, 2), name, fill=(255, 255, 255))
         panels.append(im)
-    pitch = 8 + max(p.width for p in panels)
-    columns = max(1, min(len(panels), width // pitch))
-    lines = [panels[i:i + columns] for i in range(0, len(panels), columns)]
-    heights = [max(p.height for p in line) + 8 for line in lines]
-    im = Image.new("RGBA", (columns * pitch, sum(heights)), (30, 30, 30, 255))
-    for i, line in enumerate(lines):
-        for j, p in enumerate(line):
-            im.paste(p, (pitch * j, sum(heights[:i + 1]) - 8 - p.height))
-    im.save(out)
+    tiled(panels, out, 3104)
 
 
 def closeness(s: dict[str, float]) -> float:
