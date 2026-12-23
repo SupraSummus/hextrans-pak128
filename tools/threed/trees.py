@@ -1,0 +1,101 @@
+"""The trees and shrubs that stand by buildings.
+
+A crown is a dark core within two shells of leaves with gaps in them, all
+of one outline: light tufts, the shade between them and a ragged edge,
+for few faces.  Under snow a tree that sheds its leaves loses the core,
+and its shells turn into twigs round the boughs; an evergreen turns white
+on top of its tufts.  A shell's shader keeps that other look in `winter`,
+for `props.snowed`.
+
+The trees of `landscape/trees` are drawn apart, each from its measurements.
+"""
+from __future__ import annotations
+
+import math
+import random
+
+from .building_kit import add_beam
+from .solids import Frame, add_face, add_frustum, ngon
+from .textures import foliage
+
+BARK = (92, 68, 48)
+TWIGS = (100, 77, 57)
+
+# Outlines from the foot of the crown to its top, `(height, radius)` in
+# shares of the whole.
+BROAD = ((0.0, 0.3), (0.12, 0.74), (0.34, 1.0), (0.58, 0.95), (0.8, 0.68),
+         (0.94, 0.34), (1.0, 0.04))
+SPINDLE = ((0.0, 0.4), (0.1, 0.9), (0.3, 1.0), (0.55, 0.88), (0.78, 0.56),
+           (0.92, 0.26), (1.0, 0.03))
+MOUND = ((0.0, 0.8), (0.3, 1.0), (0.62, 0.88), (0.86, 0.52), (1.0, 0.06))
+# A conifer's five skirts, each drawn in under the next.
+SKIRTS = (*(q for k in range(5) for q in
+            ((k / 5, 1 - k / 5), ((k + 0.8) / 5, 0.5 - 0.09 * k))),
+          (1.0, 0.02))
+
+# From the core out: `(radius, tone, share of gaps)`.
+SHELLS = ((0.66, 0.6, 0.0), (0.84, 0.9, 0.4), (1.0, 1.15, 0.5))
+
+
+def shell(model, fr: Frame, s, p, z0, z1, r, outline, shader, bulge, n=9):
+    """The outline turned round the axis at `(s, p)`, each corner moved
+    in or out by up to the share `bulge`."""
+    chance = random.Random(f"{s:.3f} {p:.3f}").uniform
+    rings = []
+    for t, w in outline:
+        spokes = [1 + chance(-bulge, bulge) for _ in range(n)]
+        rings.append([fr.world(s + k * a, p + k * b, z0 + t * (z1 - z0))
+                      for k, (a, b) in zip(spokes, ngon(0, 0, r * w, n))])
+    for low, high in zip(rings, rings[1:]):
+        for i in range(n):
+            j = (i + 1) % n
+            add_face(model, [low[i], low[j], high[j], high[i]], BARK,
+                     shader=shader)
+
+
+def boughs(model, fr: Frame, s, p, z0, z1, r, thick, n=9):
+    """From the trunk at `(s, p)` up to the edge of the crown, two twigs
+    on each."""
+    for k in range(n):
+        a = 2.4 * k + 5 * s
+        z = z0 + (z1 - z0) * (0.35 + 0.6 * k / n)
+        q = r * (0.95 - 0.5 * k / n)
+        foot = z - 0.8 * q
+
+        def at(turn, along, up):
+            return fr.world(s + q * along * math.cos(a + turn),
+                            p + q * along * math.sin(a + turn),
+                            foot + (z - foot) * up)
+        add_beam(model, at(0, 0, 0), at(0, 1, 1), thick, BARK)
+        for turn, up in ((0.6, 0.8), (-0.6, 1.15)):
+            x, y = at(0, 0.45, 0.45), at(turn, 0.95, up)
+            add_face(model, [x, y, (*y[:2], y[2] + 0.02),
+                             (*x[:2], x[2] + 0.02)], BARK)
+
+
+def tree(model, fr: Frame, s, p, h, r, colour, outline=BROAD, *, z=0.0,
+         foot=0.22, evergreen=False, snow=False, bark=BARK):
+    """A tree `h` tall on `z`, its crown `r` round from `foot * h` up;
+    the winter one with `snow`.  `bark` is the trunk's."""
+    z0, z1 = z + foot * h, z + h
+    if foot:
+        add_frustum(model, fr, s, p, 0.008 + 0.02 * h, 0.006 + 0.008 * h,
+                    z, z + 0.75 * h, bark, n=6)
+    if not evergreen:
+        boughs(model, fr, s, p, z0, z1, r, 0.012 + 0.012 * h)
+    centre = fr.world(s, p, 0)[:2]
+    size = 0.03 + 0.18 * r
+    for layer, (reach, tone, gaps) in enumerate(SHELLS):
+        coat = foliage(colour, size, centre, tone, gaps, layer)
+        if evergreen:
+            coat.winter = foliage(colour, size, centre, tone, gaps, layer,
+                                  snow=layer > 0)
+        elif layer:
+            coat.winter = foliage(TWIGS, 0.4 * size, centre, 1.0, 0.68, layer)
+        else:
+            coat.winter = None
+        if snow:
+            coat = coat.winter
+        if coat:
+            shell(model, fr, s, p, z0, z0 + (z1 - z0) * (0.9 + 0.1 * reach),
+                  reach * r, outline, coat, 0.05 if evergreen else 0.18)

@@ -77,10 +77,12 @@ def church_02(model, fr, look):
     for q in (0.42, 0.0):
         cross(model, fr, 0.4 if q else -0.1, 0.19 if q else -0.26, 0.77, 0.09,
               DARK_STONE)
-    fir(model, fr, 0.42, 0.52, 0.72, r=0.17, colour=look.lawn((84, 122, 62)))
-    fir(model, fr, -0.42, -0.36, 0.42, r=0.1, colour=look.lawn((84, 122, 62)))
+    fir(model, fr, 0.42, 0.52, 0.72, r=0.17, colour=(84, 122, 62),
+        snow=look.snow)
+    fir(model, fr, -0.42, -0.36, 0.42, r=0.1, colour=(84, 122, 62),
+        snow=look.snow)
     for s, p in ((0.42, -0.12), (0.42, 0.0), (0.16, -0.6)):
-        shrub(model, fr, s, p, 0.08, colour=look.lawn((88, 136, 44)))
+        shrub(model, fr, s, p, 0.08, colour=(88, 136, 44), snow=look.snow)
     for edge in ((-0.61, -0.57, -0.6, 0.6), (-0.57, -0.34, -0.61, -0.57)):
         add_block(model, fr, *edge, 0.0, 0.13, wall)
 
@@ -186,7 +188,7 @@ def church_06(model, fr, look):
 
     broadleaf(model, fr, 0.55, -0.42, 0.5, 0.17, look, (104, 134, 58))
     for p in np.linspace(-0.1, 0.5, 4):
-        shrub(model, fr, 0.5, p, 0.07, colour=look.lawn(LEAF))
+        shrub(model, fr, 0.5, p, 0.07, colour=LEAF, snow=look.snow)
     fence(model, [(fr.world(0.6, -0.2, 0)[:2], fr.world(0.6, 0.58, 0)[:2])],
           DARK_STONE, h=0.14, post_every=0.1)
 
@@ -484,7 +486,7 @@ def observatory(model, fr, look):
     green = look.lawn((78, 96, 44))
     hedge(model, fr, 0.5, 0.56, -0.3, 0.3, 0.07, green)
     hedge(model, fr, -0.2, 0.36, -0.56, -0.5, 0.07, green)
-    shrub(model, fr, 0.42, 0.36, 0.09, colour=look.lawn((104, 32, 100)))
+    shrub(model, fr, 0.42, 0.36, 0.09, colour=(104, 32, 100), snow=look.snow)
     for s, p in ((0.58, -0.54), (0.58, -0.05), (0.58, 0.34), (0.1, 0.6)):
         limb(model, fr, [(s, p, 0.0), (s, p, 0.15)], 0.014, (90, 90, 96))
         add_spheroid(model, fr, s, p, 0.17, 0.024, WHITE, rings=4, n=6)
@@ -673,7 +675,7 @@ def triumph(model, fr, look):
     on_wall(model, fr, "s", s + 0.02, (0.0,), 0.3, 0.0, 0.16, (104, 104, 130),
             0.02)
     for a, b in ((0.43, -0.43), (0.42, 0.42), (-0.43, -0.44)):
-        fir(model, fr, a, b, 0.62, r=0.14, colour=look.lawn((62, 82, 54)))
+        fir(model, fr, a, b, 0.62, r=0.14, colour=(62, 82, 54), snow=look.snow)
 
 
 def atomium(model, fr, look):

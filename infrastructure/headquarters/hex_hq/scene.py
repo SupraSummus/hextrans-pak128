@@ -26,6 +26,7 @@ from tools.threed.building_kit import (
     gabled_block, outside_distance, preview, rewrite_images)
 from tools.threed.factory_kit import lorry
 from tools.threed.hex_synth import hash_noise01
+from tools.threed.props import fir, leafy
 from tools.threed.render import Model
 from tools.threed.shaders import course_shader, speckle_shader
 from tools.threed.solids import Frame, add_block, add_face, add_frustum
@@ -37,9 +38,6 @@ FRAME = Frame((0.5, -math.sqrt(3) / 2), origin=tile_centre(1, 1))
 GRAVEL = (168, 156, 132)
 ASPHALT = (86, 86, 90)
 PAVING = (178, 172, 160)
-TRUNK = (90, 64, 40)
-CONIFER = (44, 84, 44)
-LEAVES = (78, 120, 50)
 TIMBER = Palette(wall=(132, 92, 58), trim=(196, 180, 150),
                  roof=(84, 72, 66), glass=(52, 62, 84))
 OFFICE = Palette(wall=(222, 224, 226), trim=(196, 200, 206),
@@ -115,23 +113,6 @@ def ground_shader(hq: HqParams):
 
 
 # --- Parts --------------------------------------------------------------------
-
-def conifer(model, s, p, height=0.7):
-    k = height / 0.7
-    add_frustum(model, FRAME, s, p, 0.03, 0.03, 0, 0.08, TRUNK, n=6)
-    for r, z0, z1 in ((0.18, 0.06, 0.42), (0.14, 0.28, 0.6), (0.09, 0.46, 0.75)):
-        add_frustum(model, FRAME, s, p, r * k, 0.0, z0 * k, z1 * k, CONIFER,
-                    n=10)
-
-
-def broadleaf(model, s, p, height=0.6):
-    k = height / 0.6
-    add_frustum(model, FRAME, s, p, 0.03, 0.025, 0, 0.22 * k, TRUNK, n=6)
-    for r0, r1, z0, z1 in ((0.08, 0.2, 0.16, 0.34), (0.2, 0.17, 0.34, 0.48),
-                           (0.17, 0.04, 0.48, 0.62)):
-        add_frustum(model, FRAME, s, p, r0 * k, r1 * k, z0 * k, z1 * k, LEAVES,
-                    n=10, side_shader=speckle_shader(LEAVES))
-
 
 def fence(model) -> None:
     """Posts and two rails round the yard, just inside its edge, open
@@ -214,9 +195,9 @@ def yard(model, hq: HqParams):
                                 (2.4, 0.9), (1.5, 1.35), (2.9, 0.0),
                                 (-2.0, -0.1), (-1.0, -0.9))):
         if (k + len(hq.name)) % 3 == 0:
-            broadleaf(model, s, p, 0.5 + 0.15 * (k % 3))
+            leafy(model, FRAME, s, p, 0.5 + 0.15 * (k % 3))
         else:
-            conifer(model, s, p, 0.55 + 0.12 * (k % 4))
+            fir(model, FRAME, s, p, 0.55 + 0.12 * (k % 4))
 
 
 # --- Office block (HQ4..HQ6) --------------------------------------------------
@@ -277,10 +258,10 @@ def car_park(model, hq: HqParams):
             k += 1
     for s in (PARK_S[0] + 0.2, PARK_S[1] - 0.1):
         for side in (-1, 1):
-            conifer(model, s, side * 1.15, 0.5)
+            fir(model, FRAME, s, side * 1.15, 0.5)
     for s, p in ((-2.6, 0.0), (-2.0, -0.6), (-2.0, 0.6), (-1.0, 1.25),
                  (-1.0, -1.25), (0.2, 1.5), (0.2, -1.5)):
-        broadleaf(model, s, p, 0.5)
+        leafy(model, FRAME, s, p, 0.5)
     flagpole(model, PARK_S[0] - 0.1, 0.85)
 
 

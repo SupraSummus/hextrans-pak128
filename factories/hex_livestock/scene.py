@@ -23,18 +23,17 @@ import numpy as np
 from tools.threed.building_kit import (
     SQRT3, STOREY, Palette, add_beam, centre_frame, gabled_block, hall,
     plot_corners, vault, wall_quad)
-from tools.threed.city import tree
 from tools.threed.factory_kit import (
     cylinder, fence, fence_round, fenced_plot, log, lorry, open_shed, tractor,
     windows_band)
 from tools.threed.hex_synth import hash_noise01
-from tools.threed.props import along, plot_ground, plot_of, shade
+from tools.threed.props import along, leafy, plot_ground, plot_of
 from tools.threed.render import Model
-from tools.threed.shaders import speckle_shader
 from tools.threed.sites import Site, main
 from tools.threed.solids import (
-    Frame, add_block, add_frustum, add_spheroid)
+    Frame, add_block, add_spheroid)
 from tools.threed.textures import cloud, foliage
+from tools.threed.trees import tree
 
 FACTORIES_DIR = Path(__file__).resolve().parent.parent
 
@@ -45,6 +44,7 @@ MUD = (110, 96, 72)
 WATER = (64, 104, 132)
 WOOD = (104, 74, 50)
 TREE = (70, 118, 50)
+BIRCH = (226, 218, 210)
 
 
 def zone_shader(fr: Frame, base, zones=(), discs=(), grain=0.16):
@@ -129,7 +129,7 @@ def sheep_farm() -> tuple[Model, None]:
     open_shed(model, shed, -0.3, 0.3, 0.2, 0.2, SHED, posts=3)
     tractor(model, SHEEP, -1.05, -0.65)
     for s, p in ((1.55, -1.3), (1.0, -1.45), (-0.3, 1.45)):
-        tree(model, SHEEP, s, p, 0.6, TREE, False)
+        leafy(model, SHEEP, s, p, 0.6, colour=TREE)
     rng = random.Random(1)
     flock = scatter(rng, 20, -0.6, 1.8, -1.5, 1.5, lambda s, p: (
         math.dist((s, p), (ps, pp)) > pr + 0.12
@@ -203,7 +203,7 @@ def cow_farm() -> tuple[Model, None]:
     add_block(model, house, -0.3, -0.22, 0.05, 0.13, 0.3, 0.65,
               (150, 80, 60))
     for s, p in ((-2.9, -0.9), (-1.2, -1.95), (-0.6, -1.6)):
-        tree(model, COWS, s, p, 0.65, TREE, False)
+        leafy(model, COWS, s, p, 0.65, colour=TREE)
     # The pen, a hay rack in it and the herd.
     pen = Frame(COWS.u, origin=COWS.world(cs, cp, 0)[:2])
     fence_round(model, plot_corners(pen, hs, hp), RAIL)
@@ -288,26 +288,9 @@ def pond_shader():
     return shader
 
 
-def crown(model, s, p, z, r, colour, *, rise=1.0, seed=0):
-    """A loose crown of clumps round `(s, p, z)`, `r` wide and `rise * r`
-    up and down."""
-    rng = random.Random(seed)
-    add_spheroid(model, PONDS, s, p, z, 0.8 * r, colour, rise=rise, rings=6,
-                 n=9, shader=foliage(colour))
-    for k in range(9):
-        a, h = 2.4 * k, 0.16 * (k - 4.5)
-        d = 0.62 * r * math.sqrt(1 - h * h)
-        c = shade(colour, rng.uniform(0.86, 1.1) + 0.05 * h)
-        add_spheroid(model, PONDS, s + d * math.cos(a), p + d * math.sin(a),
-                     z + h * rise * r, 0.42 * r, c, rings=5, n=7,
-                     shader=foliage(c))
-
-
-def birch(model, s, p, h, r, colour):
-    add_frustum(model, PONDS, s, p, 0.026, 0.016, 0.0, 0.5 * h,
-                (226, 218, 210), n=7,
-                side_shader=speckle_shader((226, 218, 210)))
-    crown(model, s, p, 0.6 * h, r, colour, rise=0.44 * h / r, seed=1)
+def crown(model, s, p, z, r, colour, *, rise=1.0):
+    """Leaves round `(s, p, z)`, `r` wide and `rise * r` up and down."""
+    tree(model, PONDS, s, p, 2 * rise * r, r, colour, z=z - rise * r, foot=0.0)
 
 
 def twigs(model, s, p, h, colour, *, n=11, spread=0.35):
@@ -328,22 +311,22 @@ def fish_pond():
     willows and bare dogwood along the near shore, islands of reeds."""
     model = Model()
     plot_ground(model, POND_PLOT, POND_DIMS, pond_shader())
-    birch(model, -0.49, -1.42, 1.18, 0.28, (108, 160, 88))
-    birch(model, -1.87, -0.9, 1.02, 0.2, (136, 150, 58))
+    tree(model, PONDS, -0.49, -1.42, 1.18, 0.28, (108, 160, 88), bark=BIRCH)
+    tree(model, PONDS, -1.87, -0.9, 1.02, 0.2, (136, 150, 58), bark=BIRCH)
     for s, p, r in ((0.32, -1.58, 0.15), (-0.27, -1.61, 0.17),
                     (0.36, -1.11, 0.17)):
-        crown(model, s, p, 0.7 * r, r, (96, 116, 58), seed=r)
+        crown(model, s, p, 0.7 * r, r, (96, 116, 58))
     pink = (196, 140, 130)
     for s, p, h in ((-0.55, -0.27, 0.42), (-0.81, -0.2, 0.75), (0.34, -0.62, 0.28),
                     (-0.02, -0.36, 0.26), (-0.72, -0.08, 0.32), (-1.6, 0.22, 0.34)):
         twigs(model, s, p, h, pink)
     twigs(model, 0.16, -0.48, 0.2, (150, 120, 60))
-    crown(model, 0.16, -0.48, 0.25, 0.17, (190, 160, 66), rise=0.7, seed=4)
+    crown(model, 0.16, -0.48, 0.25, 0.17, (190, 160, 66), rise=0.7)
     twigs(model, -1.16, -0.08, 0.3, (150, 140, 70), spread=0.15)
-    crown(model, -1.16, -0.08, 0.4, 0.1, (176, 172, 78), rise=1.5, seed=5)
-    crown(model, -1.6, 0.22, 0.38, 0.2, (136, 126, 70), rise=0.95, seed=6)
-    crown(model, -2.02, 0.32, 0.08, 0.15, (128, 118, 96), rise=0.7, seed=7)
-    crown(model, -0.24, -0.38, 0.13, 0.06, (92, 120, 62), seed=8)
+    crown(model, -1.16, -0.08, 0.4, 0.1, (176, 172, 78), rise=1.5)
+    crown(model, -1.6, 0.22, 0.38, 0.2, (136, 126, 70), rise=0.95)
+    crown(model, -2.02, 0.32, 0.08, 0.15, (128, 118, 96), rise=0.7)
+    crown(model, -0.24, -0.38, 0.13, 0.06, (92, 120, 62))
     for s, p, rs, colour in ((-0.65, 1.11, 0.22, (178, 146, 78)),
                              (-2.02, 0.9, 0.19, (150, 146, 100))):
         for d, k in ((-0.45, 0.62), (0.0, 1.0), (0.45, 0.62)):

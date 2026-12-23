@@ -934,7 +934,7 @@ def museum():
             (-0.68, -0.42, 0.34), (-0.7, 0.05, 0.34), (-0.7, 0.32, 0.36),
             (-0.72, 0.58, 0.36), (-0.45, 0.62, 0.32), (-0.2, 0.62, 0.3))):
         leafy(model, fr, s, p, h, seed=k,
-              colour=((34, 178, 44), (46, 160, 40))[k % 2])
+              colour=((28, 180, 26), (32, 160, 24))[k % 2])
     crimson, canvas = (178, 34, 34), (220, 188, 120)
     add_frustum(model, fr, -0.33, -0.2, 0.085, 0.085, 0.0, 0.03, crimson, n=12)
     for k in range(6):
@@ -947,8 +947,8 @@ def museum():
     vaulted(model, cart, -0.09, 0.09, -0.05, 0.05, 0.08, 0.06,
             render_coat(cart, canvas), canvas, z0=0.04, wall_colour=canvas, n=8)
     wheels(model, cart, (-0.06, 0.06), 0.052, 0.03)
-    leafy(model, fr, 0.3, 0.98, 0.8, colour=(182, 188, 24), seed=9)
-    leafy(model, fr, 0.7, 1.02, 0.6, colour=(186, 166, 40), seed=11)
+    leafy(model, fr, 0.3, 0.98, 0.8, colour=(146, 172, 8), seed=9)
+    leafy(model, fr, 0.7, 1.02, 0.6, colour=(152, 148, 14), seed=11)
     for k, (s, p) in enumerate(((1.17, 0.1), (1.12, -0.2), (-0.1, 0.1))):
         person(model, fr, s, p, k=k)
     return model

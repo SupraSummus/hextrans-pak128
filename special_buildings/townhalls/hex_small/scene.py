@@ -134,14 +134,15 @@ def desert(model, fr: Frame, look: Look):
     add_roof(model, f, v0 - 0.03, v1 + 0.03, -0.6, -s1, 0.31, 0.42, 0.015,
              copper, shader=fine(f, copper))
 
-    leaf = look.lawn((196, 176, 66))
-    broadleaf(model, fr, 0.49, 0.5, 0.5, 0.15, look, (196, 176, 66))
-    shrub(model, fr, -0.52, -0.48, 0.09, colour=leaf)
+    leaf = (196, 176, 66)
+    broadleaf(model, fr, 0.49, 0.5, 0.5, 0.15, look, leaf)
+    shrub(model, fr, -0.52, -0.48, 0.09, colour=leaf, snow=look.snow)
     for s, p, h in ((-0.3, -0.52, 0.19), (0.32, -0.42, 0.2),
                     (0.5, -0.53, 0.13), (-0.52, 0.5, 0.2)):
-        fir(model, fr, s, p, h, r=0.4 * h, colour=shade(leaf, 0.85))
-    shrub(model, fr, 0.27, -0.55, 0.05, colour=leaf)
-    shrub(model, fr, 0.55, -0.33, 0.05, colour=leaf)
+        fir(model, fr, s, p, h, r=0.4 * h, colour=shade(leaf, 0.85),
+            snow=look.snow)
+    shrub(model, fr, 0.27, -0.55, 0.05, colour=leaf, snow=look.snow)
+    shrub(model, fr, 0.55, -0.33, 0.05, colour=leaf, snow=look.snow)
 
 
 def disc(model, f: Frame, s, z, r, colour):

@@ -29,6 +29,7 @@ from tools.threed.building_kit import (
     gabled_block, ground, outside_distance, preview, rewrite_images,
     side_frame, wall_quad)
 from tools.threed.hex_synth import hash_noise01
+from tools.threed.props import fir
 from tools.threed.render import Model
 from tools.threed.shaders import speckle_shader
 from tools.threed.solids import add_block, add_frustum
@@ -45,8 +46,6 @@ LAWN = (98, 142, 64)
 KERB = (206, 202, 190)
 STONE = (196, 192, 182)
 WATER = (96, 148, 196)
-CONIFER = (46, 98, 58)
-TRUNK = (70, 44, 32)
 COPPER = (88, 160, 120)
 
 
@@ -159,14 +158,6 @@ def fountain(model):
     add_frustum(model, FRAME, s, p, 0.03, 0.0, 0.24, 0.33, WATER, n=6)
 
 
-def conifer(model, s, p, height=0.75):
-    k = height / 0.75
-    add_frustum(model, FRAME, s, p, 0.03, 0.03, 0, 0.08, TRUNK, n=6)
-    for r, z0, z1 in ((0.2, 0.06, 0.45), (0.15, 0.3, 0.65), (0.1, 0.5, 0.8)):
-        add_frustum(model, FRAME, s, p, r * k, 0.0, z0 * k, z1 * k, CONIFER,
-                    n=10)
-
-
 def build(h: TownhallParams) -> Model:
     model = Model()
     ground(model, ground_shader(h))
@@ -185,9 +176,9 @@ def build(h: TownhallParams) -> Model:
                          pitch=0.32)
     fountain(model)
     for p in (-0.62, 0.62):
-        conifer(model, FRONT_S - 0.55, p)
+        fir(model, FRAME, FRONT_S - 0.55, p, 0.75)
         if not h.wings:
-            conifer(model, 0.25, p * 1.75, height=0.6)
+            fir(model, FRAME, 0.25, p * 1.75, 0.6)
     return model
 
 

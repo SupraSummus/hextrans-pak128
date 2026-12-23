@@ -18,7 +18,7 @@ from tools.threed.render import unit
 from tools.threed.sights import cross, dormer, steps
 from tools.threed.solids import (
     add_block, add_face, add_frustum, add_roof, add_solid, add_spheroid)
-from tools.threed.textures import foliage, masonry, sheeting, windows
+from tools.threed.textures import masonry, sheeting, windows
 
 FIR = (48, 66, 44)
 
@@ -60,8 +60,8 @@ def secession_chapel(model, fr, look):
                 (70, 54, 44))
     dome(model, fr, s, p, 1.27, 0.14, teal, n=8, rise=1.4)
     add_beam(model, fr.world(s, p, 1.44), fr.world(s, p, 1.56), 0.022, GOLD)
-    fir(model, fr, -0.38, 0.1, 1.28, r=0.16, colour=look.lawn(FIR))
-    fir(model, fr, 0.2, 0.48, 1.14, r=0.15, colour=look.lawn(FIR))
+    fir(model, fr, -0.38, 0.1, 1.28, r=0.16, colour=FIR, snow=look.snow)
+    fir(model, fr, 0.2, 0.48, 1.14, r=0.15, colour=FIR, snow=look.snow)
     wood = (120, 86, 50)
     f = viewer(fr, -0.5, -0.32)
     limb(model, f, [(0, 0, 0), (0, 0, 0.5)], 0.032, wood)
@@ -70,7 +70,7 @@ def secession_chapel(model, fr, look):
     fence(model, [(fr.world(0.52, -0.48, 0)[:2], fr.world(0.52, 0.38, 0)[:2])],
           (42, 92, 96), h=0.17, post_every=0.05)
     for s, p in ((-0.28, -0.4), (0.24, -0.58)):
-        shrub(model, fr, s, p, 0.05, colour=look.lawn((48, 74, 40)))
+        shrub(model, fr, s, p, 0.05, colour=(48, 74, 40), snow=look.snow)
     slab(model, fr, look, (0.34, 0.54, 0.34, 0.5), COBBLE)
     slab(model, fr, look, (-0.02, 0.32, -0.7, -0.57), COBBLE)
 
@@ -104,12 +104,12 @@ def wooden_church(model, fr, look):
     spire(model, fr, s, p, 0.74, 0.115, 0.1, roof)
     fir(model, along(fr, 0, 0, 45), -0.56, -0.05, 0.66, r=0.13,
         colour=look.lawn(FIR))
-    fir(model, fr, 0.45, -0.46, 0.7, r=0.15, colour=look.lawn(FIR))
+    fir(model, fr, 0.45, -0.46, 0.7, r=0.15, colour=FIR, snow=look.snow)
     for p, c in ((-0.1, (176, 170, 156)), (0.06, (186, 40, 36)),
                  (0.24, (184, 178, 164))):
         add_spheroid(model, fr, 0.45, p, 0.02, 0.075, look.roof(c), rings=4,
                      n=8, rise=0.6, dome=True)
-    shrub(model, fr, 0.42, 0.44, 0.1, colour=look.lawn((84, 140, 44)))
+    shrub(model, fr, 0.42, 0.44, 0.1, colour=(84, 140, 44), snow=look.snow)
 
 
 def pagoda(model, fr, look):
@@ -235,7 +235,7 @@ def manor(model, fr, look):
     for s, p, r, c in ((-0.45, -0.38, 0.1, (40, 70, 40)),
                        (-0.2, -0.38, 0.1, (120, 40, 40)),
                        (0.42, -0.36, 0.09, (84, 30, 76))):
-        shrub(model, fr, s, p, r, colour=look.lawn(c))
+        shrub(model, fr, s, p, r, colour=c, snow=look.snow)
     for s in (-0.16, 0.1):
         lantern(model, fr, s, -0.5, 0.2)
 
@@ -456,7 +456,8 @@ def tv_tower_0(model, fr, look):
                                       t=0.13, z=0.24, w=0.5, h=0.6))
         add_block(model, fr, s0 - 0.015, s1 + 0.015, p0 - 0.015, p1 + 0.015, h,
                   h + 0.025, look.roof((164, 158, 150)))
-    fir(model, fr, -0.42, -0.1, 0.96, r=0.21, colour=look.lawn((116, 124, 28)))
+    fir(model, fr, -0.42, -0.1, 0.96, r=0.21, colour=(116, 124, 28),
+        snow=look.snow)
     broadleaf(model, fr, 0.42, 0.36, 0.6, 0.23, look, (44, 104, 48))
     motorcar(model, fr, -0.14, -0.52, (206, 206, 208), a=90, kind="van")
 
@@ -554,10 +555,9 @@ def radar(model, fr, look):
                             (-0.3, -0.45, 0.15, (92, 98, 66)),
                             (-0.48, -0.1, 0.15, (76, 86, 56)),
                             (0.26, 0.38, 0.13, (34, 74, 48))):
-        add_spheroid(model, fr, s, p, 0.1, r, colour, rings=5, n=9,
-                     shader=foliage(look.lawn(colour)))
+        shrub(model, fr, s, p, r, colour=colour, snow=look.snow)
     for s, p in ((0.3, 0.02), (0.3, 0.14), (0.3, 0.26)):
-        shrub(model, fr, s, p, 0.075, colour=look.lawn((180, 46, 32)))
+        shrub(model, fr, s, p, 0.075, colour=(180, 46, 32), snow=look.snow)
     steps(model, along(fr, 0.3, -0.34, -90), 0.0, 0.14, -0.05, 0.05, 0.15,
           (160, 92, 70))
 
