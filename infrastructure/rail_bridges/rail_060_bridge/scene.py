@@ -4,10 +4,7 @@ from infrastructure.rail_bridges.rail_bridge_params import (
     RAIL_060_BRIDGE, make_tier,
 )
 
-bake_pakset = make_tier(RAIL_060_BRIDGE)
-
-# Imported by the rail_060 tunnel: its portal stone.
-STONE_GREY = (140, 130, 115)
+bake_pakset, square_views = make_tier(RAIL_060_BRIDGE)
 
 if __name__ == "__main__":
     bake_pakset()

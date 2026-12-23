@@ -18,7 +18,7 @@ from __future__ import annotations
 
 import math
 from concurrent.futures import ProcessPoolExecutor
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from pathlib import Path
 from typing import Protocol
 
@@ -29,23 +29,33 @@ from . import way_topology as wt
 from .building_kit import AMBIENT, rewrite_images
 from .frame import Frame
 from .render import (
-    LIT, HexCamera, Model, dot, engine_z_per_step, face_shade, quad_normal)
-from .solids import add_block, add_face, add_solid
-from .textures import masonry, render_coat
+    ELEV, LIT, PIXELS_PER_UNIT, SQUARE_VIEW, HexCamera, Model,
+    engine_z_per_step, face_shade, quad_normal)
+from .old_sheets import REPO
+from .solids import add_block, add_face, add_solid, steady
+from .square_diff import View, straights
+from .special_colours import PLAYER
+from .stonework import TRIM, PLINTH, Stone
+from .textures import render_coat
 from .way import HEX_CORNERS, HEX_EDGES, edge_midpoint, edge_unit_dir
 from .way_bake import back_front, bake_way_atlases, dat_image_lines
 
 RGB = tuple[int, int, int]
 
-# What pak128 builds them of.
-CONCRETE = (236, 236, 232)
-STONE, STONE_TRIM = (236, 200, 156), (212, 206, 194)
-BLUE = (62, 124, 168)
+# The owner's colours, as light and as dark as pak128 has them in this
+# light: steel, its darker members and the panels of a parapet.
+STEEL, STEEL_DARK = PLAYER[0][5], PLAYER[0][4]
+RAILING = PLAYER[0][6]
 
 # The deck's height over the ground, pak128's `way_height_clearance`
 # of two steps, in pixels of the image and in world units.
 DROP = 32
 GROUND = -engine_z_per_step(2)
+
+# On pak128's square grid: the direction to its camera, and the height of
+# a step in shares of that on the hexes.
+SQUARE_TO_CAMERA = tuple(SQUARE_VIEW.to_camera()[:2])
+SQUARE_STEP = 16 / (PIXELS_PER_UNIT * math.cos(ELEV)) / engine_z_per_step(1)
 
 ARC_STEPS = 16
 
@@ -56,6 +66,7 @@ class Side:
     with the deck on its left; `end` closes a dead end instead."""
     pts: np.ndarray
     end: bool = False
+    to_camera: tuple[float, float] = (0.0, -1.0)
 
     def __post_init__(self):
         d = np.diff(self.pts, axis=0)
@@ -77,7 +88,8 @@ class Side:
     def layer(self, t):
         """Layer of what stands above the deck there.  A side along the
         view hides nothing and stays behind."""
-        return "front" if self.outward(t)[1] < -1e-6 else "back"
+        out, to = self.outward(t), self.to_camera
+        return "front" if out[0] * to[0] + out[1] * to[1] > 1e-6 else "back"
 
     def nodes(self, pitch):
         n = max(1, round(self.length / pitch))
@@ -89,19 +101,35 @@ class Side:
 
 
 class Plan:
-    """The deck of the way through `edges`."""
+    """The deck of the way through `edges`.  `ends` has the middle of
+    each and the direction of the tile's side there; `pier`, where along
+    a straight the piers stand, 0 at its ends or 0.5 in its middle, and
+    `ground`, how high the ground lies to the deck."""
 
-    def __init__(self, edges):
+    def __init__(self, edges, pier: float = 0.0, ground: float = GROUND):
         self.edges = sorted(
             edges, key=lambda e: math.atan2(*edge_midpoint(e)[::-1]))
+        self.ends = [(np.array(edge_midpoint(e)), np.array(edge_unit_dir(e)))
+                     for e in self.edges]
+        self.pier, self.ground = pier, ground
+        self.way = tuple(edges)
+
+    def field(self, px, py) -> ws.Field:
+        return ws.centreline_field(self.way, px, py)
+
+    def cover(self, w, z):
+        """A quad at the height `z` that the deck lies in."""
+        return ws.hex_cover_quad(z)
+
+    def lay(self, way, model) -> None:
+        way.paint_edges(model, self.way)
 
     def sides(self, w) -> list[Side]:
         if not self.edges:
             a = np.arange(13) * math.tau / 12
             return [Side(w * np.stack([np.cos(a), np.sin(a)], 1), end=True)]
         if len(self.edges) == 1:
-            m = np.array(edge_midpoint(self.edges[0]))
-            along = np.array(edge_unit_dir(self.edges[0]))
+            (m, along), = self.ends
             back = -m / math.hypot(*m) * w
             ring = [m + along * w, back + along * w,
                     back - along * w, m - along * w]
@@ -128,6 +156,34 @@ class Plan:
         turn = (a1 - a0 + math.pi) % math.tau - math.pi
         ang = a0 + turn * np.arange(ARC_STEPS + 1) / ARC_STEPS
         return Side(c + r * np.stack([np.cos(ang), np.sin(ang)], 1))
+
+
+class Straight(Plan):
+    """The deck of the way along a `StraightPath` on pak128's square grid
+    (`square_diff`)."""
+
+    def __init__(self, path: wt.StraightPath, pier: float = 0.0,
+                 ground: float = GROUND):
+        self.path, self.pier, self.ground = path, pier, ground
+        self.ends = [(np.array(p), np.array(cap)) for p, cap in
+                     ((path.start, path.cap_a), (path.end, path.cap_b))]
+
+    def field(self, px, py):
+        return ws.straight_field(self.path, px, py)
+
+    def cover(self, w, z):
+        return [(*side.point(t), z)
+                for side in self.sides(w) for t in (0.0, 1.0)]
+
+    def lay(self, way, model) -> None:
+        way.paint_straight(model, self.path)
+
+    def sides(self, w):
+        (a, u), (b, v) = self.ends
+        u, v = (c if c[0] * (b - a)[1] - c[1] * (b - a)[0] > 0 else -c
+                for c in (u, v))
+        return [Side(np.array(pts), to_camera=SQUARE_TO_CAMERA) for pts in (
+            [a + w * u, b + w * v], [b - w * v, a - w * u])]
 
 
 # --- Solids -------------------------------------------------------------------
@@ -207,124 +263,170 @@ class Slab:
 
 @dataclass(frozen=True)
 class Arcade:
-    """One arch to a side, on piers `pier` thick at the tile's edges,
-    which the next tile's double: a wall down from the deck, `ring`
-    the colour of the arch stones.  `block` is the size `(w, h)` of the
-    stones, None for concrete."""
-    colour: RGB
-    ring: RGB
-    pier: float = 0.16
-    crown: float = -0.1
-    spring: float = -0.42
-    block: tuple[float, float] | None = (0.085, 0.045)
-    ring_w: float = 0.035
-
-    def _coat(self, colour):
-        if self.block is None:
-            return lambda fr: render_coat(fr, colour)
-        w, h = self.block
-        return lambda fr: masonry(fr, colour, w=w, h=h, vary=0.34, joint=0.8)
+    """One arch to a side, from pier to pier (`Plan.pier`), which are
+    `pier` long either side of their middle: a wall of `stone` down from
+    the deck.  Masonry stands on a plinth and has a ring of dressed stones
+    round the arch; concrete has a panel let into each spandrel."""
+    stone: Stone
+    pier: float = 0.115
+    crown: float = -0.13
+    foot: float = 0.07
+    ring_w: float = 0.08
 
     def build(self, model, plan, half_w):
-        for side in plan.sides(half_w):
-            self._wall(model, side)
-        for e in plan.edges:
-            self._pier(model, e, half_w)
+        spring = plan.ground + self.foot
+        sides = plan.sides(half_w)
+        for side in sides:
+            soffit = self._soffit(side, plan, spring)
+            self._wall(model, side, soffit, spring, plan)
+            if soffit and self.stone.h:
+                self._plinths(model, side, plan)
+        if plan.pier:
+            (a, _), (b, _) = plan.ends
+            piers = [(Frame(b - a, origin=tuple((a + b) / 2)), -self.pier)]
+        else:
+            piers = [(Frame(-m, origin=tuple(m)), 0.0) for m, _ in plan.ends]
+        for fr, s in piers:
+            self._pier(model, fr, s, half_w, plan.ground)
+        if len(sides) == 2:
+            self._vault(model, sides, plan, spring)
 
-    def _pier(self, model, edge, half_w):
-        """The pier across the way: its flanks show through the arch."""
-        m = np.array(edge_midpoint(edge))
-        fr = Frame(-m, origin=tuple(m))
-        w = half_w - 0.004
-        add_block(model, fr, 0.0, self.pier, -w, w, GROUND, -0.02,
-                  self.colour, side_shader=self._coat(self.colour)(fr))
+    def _soffit(self, side, plan, spring):
+        """The height of the arch over a fraction of the side, or None if
+        that is too short for one."""
+        length = side.length
+        reach = length / 2 - self.pier
+        if side.end or reach < 0.1:
+            return None
 
-    def _wall(self, model, side):
-        length, pier = side.length, self.pier
-        coat = self._coat(self.colour)
-        if side.end or length < 2 * pier + 0.2:
-            strip(model, side, GROUND, 0.0, self.colour, shader=coat)
+        def at(t):
+            off = (t - plan.pier) % 1.0
+            x = abs(off - 0.5) * length / reach
+            return spring + (self.crown - spring) * math.sqrt(1 - x * x) \
+                if x < 1.0 else plan.ground
+        return at
+
+    def _wall(self, model, side, soffit, spring, plan):
+        if soffit is None:
+            strip(model, side, spring - self.foot, 0.0, self.stone.colour,
+                  shader=self.stone.coat)
             return
-        half = length / 2
-
-        def soffit(t):
-            x = min(1.0, abs(t * length - half) / (half - pier))
-            return self.spring + (self.crown - self.spring) * \
-                math.sqrt(1 - x * x)
-
-        # The arch in steps of equal angle, steep where it springs.
-        n = 18
-        xs = [half - (half - pier) * math.cos(math.pi * k / n)
-              for k in range(n + 1)]
-        for a, b in ((0.0, pier), (length - pier, length)):
-            self._panel(model, side, a, b, GROUND, GROUND, coat)
-        for a, b in zip(xs, xs[1:]):
-            za, zb = soffit(a / length), soffit(b / length)
-            self._panel(model, side, a, b, za, zb, coat)
-            self._ring(model, side, half, (a, za), (b, zb))
-        # The impost the arch springs from.
-        for a, b in ((0.0, pier), (length - pier, length)):
-            self._panel(model, side, a, b, self.spring - 0.03,
-                        self.spring - 0.03, None, top=self.spring, out=0.012,
-                        colour=self.ring)
-
-    def _panel(self, model, side, a, b, za, zb, coat, *, top=0.0, out=0.0,
-               colour=None):
-        # Straight pieces of a curve, short enough to follow it.
-        n = max(1, math.ceil((b - a) / 0.09)) if side.curved else 1
-        for k in range(n):
-            f0, f1 = k / n, (k + 1) / n
-            s0, s1 = a + (b - a) * f0, a + (b - a) * f1
-            fr = _run(side, s0 / side.length, s1 / side.length)
-            colour_ = colour or self.colour
+        cuts = self._cuts(side, soffit)
+        for t0, t1 in zip(cuts, cuts[1:]):
+            fr = _run(side, t0, t1)
+            a, b = t0 * side.length, t1 * side.length
+            eps = 1e-6
             add_face(model, [
-                fr.world(s0, -out, za + (zb - za) * f0),
-                fr.world(s1, -out, za + (zb - za) * f1),
-                fr.world(s1, -out, top), fr.world(s0, -out, top)],
-                colour_, shader=coat(fr) if coat else None,
-                outward=np.array(fr.world((s0 + s1) / 2, 1.0, 0.0)))
+                fr.world(a, 0.0, soffit(t0 + eps)),
+                fr.world(b, 0.0, soffit(t1 - eps)),
+                fr.world(b, 0.0, 0.0), fr.world(a, 0.0, 0.0)],
+                self.stone.colour, shader=self._coat(fr, side, soffit, plan),
+                outward=np.array(fr.world((a + b) / 2, 1.0, 0.0)))
 
-    def _ring(self, model, side, half, p0, p1):
-        """One arch stone, standing proud of the wall."""
-        fr = _run(side, p0[0] / side.length, p1[0] / side.length)
+    def _cuts(self, side, soffit):
+        """Fractions of the side, close together where the arch is steep."""
+        ts = [k / 400 for k in range(401)]
+        out = [0.0]
+        for t, u in zip(ts, ts[1:]):
+            if abs(soffit(u) - soffit(out[-1])) > 0.02 or \
+                    (u - out[-1]) * side.length > 0.09:
+                out += [t] if t > out[-1] else []
+        return out + [1.0]
 
-        def outer(s, z):
-            d = np.array([s - half, (z - self.spring) + 0.12])
-            d = d / math.hypot(*d) * self.ring_w
-            return s + d[0], min(z + d[1], -0.012)
+    def _coat(self, fr, side, soffit, plan):
+        """The wall's stone, the ring along the arch and the panels."""
+        length, stone = side.length, self.stone.coat(fr)
+        # The arch as a polyline, for the distance to it.
+        ts = np.linspace(0.0, 1.0, 97)
+        curve = np.array([(t * length, soffit(t)) for t in ts])
+        ring, w = np.array(TRIM, float), self.ring_w
+        base, sunk = np.array(self.stone.colour, float), not self.stone.h
+        pier = plan.pier * length
 
-        q0, q1 = outer(*p0), outer(*p1)
-        add_face(model, [fr.world(s, -0.008, z) for s, z in
-                         (p0, p1, q1, q0)], self.ring,
-                 outward=np.array(fr.world(half, 1.0, 0.0)))
+        def shader(wx, wy, sx, sy, wz):
+            rgb, keep = stone(wx, wy, sx, sy, wz)
+            s, _ = fr.local(wx, wy)
+            near = np.sqrt(np.min((s[:, None] - curve[:, 0]) ** 2
+                                  + (wz[:, None] - curve[:, 1]) ** 2, axis=1))
+            if not sunk:
+                stones = ring * (0.94 + 0.1 * ws.pixel_noise(sx, sy, 3)
+                                 )[:, None]
+                return np.where((near < w)[:, None], stones, rgb), keep
+            # In from the arch, the deck and the middle of the pier.
+            off = np.abs((s - pier + length / 2) % length - length / 2)
+            inside = np.minimum(np.minimum(near - 0.06, -0.06 - wz),
+                                off - 0.75 * self.pier)
+            low = near - 0.06 < np.minimum(-0.06 - wz,
+                                           off - 0.75 * self.pier)
+            edge = np.where(low, 1.15, 0.4)[:, None]
+            rgb = np.where((inside > 0)[:, None], base * 0.68, rgb)
+            return np.where((np.abs(inside - 0.01) < 0.014)[:, None],
+                            base * edge, rgb), keep
+        shader.wants_z = True
+        return shader
+
+    def _plinths(self, model, side, plan):
+        spring = plan.ground + self.foot
+        at = plan.pier * side.length
+        for a, b in ((at - self.pier, at + self.pier),
+                     (at + side.length - self.pier, at + side.length)):
+            a, b = max(a, 0.0), min(b, side.length)
+            if b - a < 0.01:
+                continue
+            fr = _run(side, a / side.length, b / side.length)
+            for lo, hi, out, colour, shader in (
+                    (plan.ground, spring - 0.022, 0.006, PLINTH.colour,
+                     PLINTH.coat(fr)),
+                    (spring - 0.022, spring, 0.014, TRIM, None)):
+                add_face(model, [fr.world(a, -out, lo), fr.world(b, -out, lo),
+                                 fr.world(b, -out, hi), fr.world(a, -out, hi)],
+                         colour, shader=shader,
+                         outward=np.array(fr.world(a, 1.0, 0.0)))
+
+    def _pier(self, model, fr, s, half_w, ground):
+        """The pier across the way: its flanks show through the arch."""
+        w = half_w - 0.004
+        add_block(model, fr, s, self.pier, -w, w, ground, -0.02,
+                  self.stone.colour, side_shader=self.stone.coat(fr))
+
+    def _vault(self, model, sides, plan, spring):
+        """The underside of the arch."""
+        one, two = sides
+        under, over = (self._soffit(side, plan, spring) for side in sides)
+        if not (under and over):
+            return
+        ts = [k / 24 for k in range(25)]
+        for t0, t1 in zip(ts, ts[1:]):
+            if min(under(t0), under(t1)) <= plan.ground:
+                continue
+            p, q = (np.append(one.point(t), under(t)) for t in (t0, t1))
+            r, s = (np.append(two.point(1 - t), under(t)) for t in (t1, t0))
+            add_face(model, [p, q, r, s], shade(self.stone.colour, 0.8),
+                     outward=np.array((0.0, 0.0, 9.0)))
 
 
 @dataclass(frozen=True)
 class Columns:
-    """Piers under the deck, `inset` from its sides, one to every
-    `pitch` of a side: square ones, or round with `round_`."""
-    half: float
+    """Piers in a row across the way at the tile's edge, or under the
+    middle of a lone tile: one at each of `at` from the centreline, `half`
+    either way along and across, or round of the radius `half[0]`."""
+    half: tuple[float, float]
     colour: RGB
-    inset: float = 0.13
-    pitch: float = ws.STRAIGHT
+    at: tuple[float, ...] = (0.0,)
     round_: bool = False
 
     def build(self, model, plan, half_w):
-        for side in plan.sides(half_w):
-            if side.length < 0.35:
-                continue
-            n = max(1, round(side.length / self.pitch))
-            for k in range(n):
-                t = (k + 0.5) / n
-                out = side.outward(t)
-                c = side.point(t) - out * (self.inset + self.half)
-                fr = Frame((-out[1], out[0]), origin=tuple(c))
-                h = self.half
-                poly = [(h * math.cos(a), h * math.sin(a)) for a in
-                        np.arange(10) * math.tau / 10] if self.round_ else \
-                    [(-h, -h), (h, -h), (h, h), (-h, h)]
-                add_solid(model, [fr.world(*p, GROUND) for p in poly],
-                          [fr.world(*p, -0.02) for p in poly], self.colour,
+        h, w = self.half
+        poly = [(h * math.cos(a), h * math.sin(a)) for a in
+                np.arange(12) * math.tau / 12] if self.round_ else \
+            [(-h, -w), (h, -w), (h, w), (-h, w)]
+        for fr in [Frame(-m, origin=tuple(m)) for m, _ in plan.ends] \
+                or [Frame((0.0, 1.0))]:
+            for at in self.at:
+                add_solid(model,
+                          [fr.world(s, at + p, plan.ground) for s, p in poly],
+                          [fr.world(s, at + p, -0.02) for s, p in poly],
+                          self.colour,
                           side_shader=render_coat(fr, self.colour),
                           smooth=self.round_)
 
@@ -339,20 +441,21 @@ class Stem:
     neck: float = -0.3
 
     def build(self, model, plan, half_w):
-        if len(plan.edges) == 2:
-            a, b = (np.array(edge_midpoint(e)) for e in plan.edges)
+        mids = [m for m, _ in plan.ends]
+        if len(mids) == 2:
+            a, b = mids
             mid = (a + b) / 2
-            straight = math.hypot(*(a - b)) > 1.0
+            straight = math.hypot(*mid) < 0.45
             # A sharp bend passes half-way to its corner.
             centre = mid if straight else mid / math.hypot(*mid) * 0.5
             fr, square = Frame(b - a, origin=tuple(centre)), False
-        elif len(plan.edges) == 1:
-            m = np.array(edge_midpoint(plan.edges[0]))
+        elif len(mids) == 1:
+            m, = mids
             fr, square = Frame(m, origin=tuple(m * 0.25)), False
         else:
             # Under the middle of the junction, off the tile's when its
             # ways leave on one side.
-            mids = [edge_midpoint(e) for e in plan.edges] or [(0.0, 0.0)]
+            mids = mids or [(0.0, 0.0)]
             fr, square = Frame((0.0, 1.0), origin=tuple(
                 sum(m[k] for m in mids) / len(mids) for k in (0, 1))), True
 
@@ -365,7 +468,7 @@ class Stem:
                 (-s, p - c), (-s, -p + c), (-s + c, -p), (s - c, -p))]
 
         coat = render_coat(fr, self.colour)
-        rings = [ring(self.foot, GROUND), ring(self.foot, self.neck),
+        rings = [ring(self.foot, plan.ground), ring(self.foot, self.neck),
                  ring(self.head, -0.05)]
         for lo, hi in zip(rings, rings[1:]):
             add_solid(model, lo, hi, self.colour, side_shader=coat)
@@ -373,51 +476,52 @@ class Stem:
 
 @dataclass(frozen=True)
 class Legs:
-    """A leg under each side where the way crosses the tile's edge, its
-    other half the next tile's, and a cross-beam between them.  Of
-    masonry of `block`s, of concrete, or a lattice of `steel`."""
+    """A leg on either hand where the way crosses the tile's edge, its
+    other half the next tile's, and a beam across to both, `out` from the
+    middle.  Of `stone`, or a lattice of steel of that colour."""
     half: float
-    colour: RGB
+    stone: Stone | RGB
     beam_colour: RGB
-    block: tuple[float, float] | None = None
-    steel: bool = False
-    top: float = -0.1
+    top: float = -0.06
+    out: float = 0.49
 
     def build(self, model, plan, half_w):
-        for e in plan.edges:
-            m = np.array(edge_midpoint(e))
+        half_w = self.out
+        for m, _ in plan.ends:
             fr = Frame(-m, origin=tuple(m))
             for sign in (-1, 1):
-                self._leg(model, fr, 0.0, sign * (half_w - self.half))
+                self._leg(model, fr, 0.0, sign * (half_w - self.half),
+                          plan.ground)
             add_block(model, fr, 0.0, 0.03, -half_w, half_w,
-                      self.top, -0.03, self.beam_colour)
-        if len(plan.edges) == 1:
+                      self.top, 0.0, self.beam_colour)
+        if len(plan.ends) == 1:
             # `fr` is the frame of that edge; the dead end needs legs too.
             end = next(s for s in plan.sides(half_w) if s.end)
             for t in (0.0, 1.0):
                 s, p = fr.local(*end.point(t))
-                self._leg(model, fr, s - self.half,
-                          p - math.copysign(self.half, p))
+                self._leg(model, fr, s - self.half, math.copysign(
+                    half_w - self.half, p), plan.ground)
+            add_block(model, fr, s - 0.03, s, -half_w, half_w, self.top, 0.0,
+                      self.beam_colour)
 
-    def _leg(self, model, fr, s, p):
+    def _leg(self, model, fr, s, p, ground):
         h = self.half
-        if not self.steel:
-            shader = masonry(fr, self.colour, w=self.block[0],
-                             h=self.block[1], vary=0.4, joint=0.75) \
-                if self.block else render_coat(fr, self.colour)
-            add_block(model, fr, s - h, s + h, p - h, p + h, GROUND, self.top,
-                      self.colour, side_shader=shader)
+        if isinstance(self.stone, Stone):
+            add_block(model, fr, s - h, s + h, p - h, p + h, ground, self.top,
+                      self.stone.colour, side_shader=self.stone.coat(fr))
             return
         corners = [(s - h, p - h), (s + h, p - h), (s + h, p + h),
                    (s - h, p + h)]
-        zs = np.linspace(GROUND, self.top, 6)
-        for (s0, p0), (s1, p1) in zip(corners, corners[1:] + corners[:1]):
-            beam(model, fr.world(s0, p0, zs[0]), fr.world(s0, p0, zs[-1]),
-                 0.014, self.colour)
-            for k, (z0, z1) in enumerate(zip(zs, zs[1:])):
-                a, b = ((s0, p0), (s1, p1))[::1 if k % 2 else -1]
-                beam(model, fr.world(*a, z0), fr.world(*b, z1), 0.009,
-                     self.colour)
+        n = max(2, round((self.top - ground) / (2.4 * h)))
+        zs = np.linspace(ground, self.top, n + 1)
+        for q0, q1 in zip(corners, corners[1:] + corners[:1]):
+            beam(model, fr.world(*q0, zs[0]), fr.world(*q0, zs[-1]), 0.014,
+                 self.stone)
+            for z0, z1 in zip(zs, zs[1:]):
+                for a, b, za, zb in ((q0, q1, z0, z1), (q1, q0, z0, z1),
+                                     (q0, q1, z1, z1)):
+                    beam(model, fr.world(*a, za), fr.world(*b, zb), 0.009,
+                         self.stone)
 
 
 @dataclass(frozen=True)
@@ -425,7 +529,8 @@ class Lattice:
     """A lattice girder along each side between the heights `bottom`
     and `top`, a panel every `pitch`, crossed once (`"warren"`) or
     twice (`"x"`).  `lean` lets the top chord start that far from the
-    tile's edge, for a truss to each tile."""
+    tile's edge, for a truss to each tile.  `braced` crosses the top
+    chords of the two sides together over the way."""
     bottom: float
     top: float
     colour: RGB
@@ -436,8 +541,11 @@ class Lattice:
     lean: float = 0.0
     inset: float = 0.0
     shortest: float = 0.1
+    braced: bool = False
 
     def build(self, model, plan, half_w):
+        if self.braced:
+            self._brace(model, plan, half_w - self.inset)
         for side in plan.sides(half_w - self.inset):
             if side.length < self.shortest or (self.lean and side.end):
                 continue
@@ -470,79 +578,186 @@ class Lattice:
                     bar(high(t0), low(t1))
 
 
+    def _brace(self, model, plan, half_w):
+        pairs = crossways(plan, half_w, self.pitch, self.lean)
+        pairs = [[(*p, self.top) for p in pair] for pair in pairs]
+        for a, b in pairs:
+            beam(model, a, b, self.member, self.colour, "front")
+        for (a, b), (c, d) in zip(pairs, pairs[1:]):
+            for p, q in ((a, d), (b, c)):
+                beam(model, p, q, 0.7 * self.member, self.colour, "front")
+
+
+def crossways(plan, half_w, pitch, inset=0.0) -> list:
+    """Pairs of points across the way from each other on its two sides,
+    a pair about every `pitch`, from `inset` in: none in a junction."""
+    if len(plan.ends) not in (1, 2):
+        return []
+    one, *_, two = plan.sides(half_w)
+    length = max(one.length, two.length)
+    n, f = max(1, round(length / pitch)), inset / length
+    return [(one.point(t), two.point(1 - t))
+            for t in (f + (1 - 2 * f) * k / n for k in range(n + 1))]
+
+
 @dataclass(frozen=True)
-class Portals:
-    """Beams over the way between the tops of the lattices on its two
-    sides, `z` high, at the fractions `at` of a straight or a bend."""
-    z: float
+class Floor:
+    """The bare steel frame of a deck: beams across it, a pair of points
+    of its two edges about every `pitch`, and one along either edge."""
     colour: RGB
-    at: tuple[float, ...] = (0.2, 0.5, 0.8)
-    half: float = 0.014
-    depth: float = 0.05
+    pitch: float = 0.25
+    depth: float = 0.035
 
     def build(self, model, plan, half_w):
-        if len(plan.edges) != 2:
-            return
-        one, two = plan.sides(half_w)
-        for t in self.at:
-            a, b = one.point(t), two.point(1 - t)
-            for z in (self.z, self.z - self.depth):
-                beam(model, (*a, z), (*b, z), self.half, self.colour, "front")
-            n = 6
+        for side in plan.sides(half_w):
+            strip(model, side, -self.depth, 0.0, self.colour,
+                  thick=0.04)
+        for a, b in crossways(plan, half_w, self.pitch):
+            beam(model, (*a, -0.018), (*b, -0.018), 0.018, self.colour)
+
+
+@dataclass(frozen=True)
+class Portals:
+    """A frame of built-up lattice members over the way, each a strip
+    `depth` deep: along either side a chord at `top` and legs in pairs, a
+    pair about every `pitch`, that lean together from `foot`, `lean`
+    along for each unit up; over the middle of each pair a beam across."""
+    foot: float
+    top: float
+    depth: float
+    colour: RGB
+    pitch: float = 1.0
+    lean: float = 0.65
+    panel: float = 0.125
+    member: float = 0.012
+
+    def build(self, model, plan, half_w):
+        for side in plan.sides(half_w):
+            if side.length < 0.5:
+                continue
+            n = max(1, round(side.length / self.pitch))
+            run = min(self.lean * (self.top - self.foot) / side.length,
+                      0.5 / n)
+            m = 2 * n if side.curved else 1
+            layer = side.layer(0.5)
+            for k in range(m):
+                self._strip(model, *((*side.point(t), self.top)
+                                     for t in (k / m, (k + 1) / m)), layer)
             for k in range(n):
-                p, q = (a + (b - a) * f for f in (k / n, (k + 1) / n))
-                z0, z1 = (self.z, self.z - self.depth)[::1 if k % 2 else -1]
-                beam(model, (*p, z0), (*q, z1), self.half * 0.6, self.colour,
-                     "front")
+                for foot, way in ((k / n, 1), ((k + 1) / n, -1)):
+                    self._strip(model, (*side.point(foot), self.foot),
+                                (*side.point(foot + way * run), self.top),
+                                side.layer(foot), 2 * self.panel)
+        pairs = crossways(plan, half_w, 0.5 * self.pitch)
+        for a, b in pairs[1::2]:
+            self._strip(model, (*a, self.top), (*b, self.top), "front")
+
+    def _strip(self, model, p0, p1, layer, panel=None) -> None:
+        lattice_strip(model, p0, p1, self.depth, panel or self.panel,
+                      self.member, self.colour, layer)
+
+
+def lattice_strip(model, p0, p1, depth, panel, member, colour, layer):
+    """A flat lattice from `p0` to `p1`, hanging `depth` below the line, a
+    post about every `panel`."""
+    p0, p1 = np.asarray(p0, float), np.asarray(p1, float)
+    d = p1 - p0
+    n = max(1, round(math.hypot(*d) / panel))
+    down = np.cross(np.cross(d, (0.0, 0.0, -1.0)), d)
+    down = depth * down / math.hypot(*down)
+    beam(model, p0, p1, member, colour, layer)
+    beam(model, p0 + down, p1 + down, member, colour, layer)
+    for k in range(n + 1):
+        a = p0 + d * k / n
+        beam(model, a, a + down, member, colour, layer)
+        if k < n:
+            b = p0 + d * (k + 1) / n
+            p, q = (a, b + down) if k % 2 else (a + down, b)
+            beam(model, p, q, 0.75 * member, colour, layer)
+
+
+@dataclass(frozen=True)
+class Knees:
+    """Struts of lattice from the legs at the piers, `depth` under the
+    deck, up to its edge `reach` further on, either way."""
+    reach: float
+    depth: float
+    colour: RGB
+
+    def build(self, model, plan, half_w):
+        for side in plan.sides(half_w):
+            if side.length < 2.5 * self.reach:
+                continue
+            f = self.reach / side.length
+            for foot, head in ((plan.pier, plan.pier + f),
+                               (1.0 - plan.pier, 1.0 - plan.pier - f)):
+                lattice_strip(model, (*side.point(foot), -self.depth),
+                              (*side.point(head), -0.02), 0.12, 0.13, 0.012,
+                              self.colour, "back")
 
 
 @dataclass(frozen=True)
 class Parapet:
-    """Stone posts every `pitch` with iron panels between."""
-    post: RGB
-    panel: RGB
-    height: float = 0.1
-    pitch: float = 0.29
-    half: float = 0.022
+    """Pillars of `post` stone, the `share` of every `pitch`, under a
+    `coping`, and iron `panels` between them under a rail, the far side's
+    darker, on a kerb if it has a colour for one."""
+    post: Stone
+    panels: tuple[RGB, RGB] = (STEEL_DARK, RAILING)
+    rail: RGB = RAILING
+    coping: RGB = TRIM
+    share: float = 0.38
+    height: float = 0.115
+    pitch: float = 0.25
+    half: float = 0.02
     kerb: RGB | None = None
 
     def build(self, model, plan, half_w):
         for side in plan.sides(half_w - self.half):
             if side.length < 0.1:
                 continue
-            strip(model, side, 0.0, 0.028, self.kerb or self.post,
-                  thick=self.half, layer=None)
+            if self.kerb:
+                strip(model, side, 0.0, 0.02, self.kerb, layer=None,
+                      thick=2.5 * self.half)
             ts = side.nodes(self.pitch)
+            r = 0.5 * self.share * (ts[1] - ts[0])
             for t in ts:
-                self._post(model, side, t)
+                self._post(model, side, max(t - r, 0.0), min(t + r, 1.0))
             for t0, t1 in zip(ts, ts[1:]):
-                self._panel(model, side, t0, t1)
+                self._panel(model, side, t0 + r, t1 - r)
 
-    def _post(self, model, side, t):
-        out, h = side.outward(t), self.half
-        fr = Frame((-out[1], out[0]), origin=tuple(side.point(t)))
-        layer = side.layer(t)
-        add_block(model, fr, -h, h, -h, h, 0.0, self.height + 0.012,
-                  self.post, layer)
-        h *= 1.25
-        add_block(model, fr, -h, h, -h, h, self.height + 0.012,
-                  self.height + 0.026, self.post, layer)
+    def _post(self, model, side, t0, t1):
+        fr = _run(side, t0, t1)
+        a, b = t0 * side.length, t1 * side.length
+        layer, h, top = side.layer((t0 + t1) / 2), self.half, self.height
+        add_block(model, fr, a, b, -h, h, 0.0, top, self.post.colour, layer,
+                  side_shader=self.post.coat(fr))
+        add_block(model, fr, a, b, -h - 0.006, h + 0.006, top, top + 0.02,
+                  self.coping, layer)
 
     def _panel(self, model, side, t0, t1):
+        fr = _run(side, t0, t1)
+        a, b = t0 * side.length, t1 * side.length
+        lo, hi = 0.012, self.height
         layer = side.layer((t0 + t1) / 2)
-        lo, hi = 0.036, self.height - 0.004
+        panel = self.panels[layer == "front"]
+        add_face(model, [fr.world(a, 0, lo), fr.world(b, 0, lo),
+                         fr.world(b, 0, hi), fr.world(a, 0, hi)], panel,
+                 layer, shader=ironwork(panel),
+                 outward=np.array(fr.world(a, 1.0, 0.0)))
+        beam(model, fr.world(a, 0, hi), fr.world(b, 0, hi), 0.008, self.rail,
+             layer)
 
-        def bar(f0, z0, f1, z1, half):
-            a, b = (side.point(t0 + (t1 - t0) * f) for f in (f0, f1))
-            beam(model, (*a, z0), (*b, z1), half, self.panel, layer)
 
-        for z in (lo, hi):
-            bar(0, z, 1, z, 0.008)
-        for k in range(3):
-            f0, f1 = k / 3, (k + 1) / 3
-            bar(f1, lo, f1, hi, 0.006)
-            bar(f0, lo, f1, hi, 0.005)
-            bar(f0, hi, f1, lo, 0.005)
+def ironwork(colour: RGB):
+    """Panels of cast iron, a hole through every other pixel of every
+    third column."""
+    base = np.array(colour, float)
+
+    def shader(wx, wy, sx, sy):
+        col = sx % 3
+        return np.tile(base, (len(sx), 1)), \
+            (col != 0) | ((sy + sx // 3) % 3 == 0)
+    return shader
 
 
 @dataclass(frozen=True)
@@ -556,14 +771,16 @@ class Rail:
     pitch: float = 0.145
     half: float = 0.009
     kerb: RGB | None = None
+    kerb_size: tuple[float, float] = (0.04, 0.03)
     end: tuple[RGB, RGB] | None = None
 
     def build(self, model, plan, half_w):
-        for side in plan.sides(half_w - 0.025):
+        for side in plan.sides(half_w - 0.015):
             if side.length < 0.1:
                 continue
             if self.kerb:
-                strip(model, side, 0.0, 0.03, self.kerb, thick=0.03,
+                strip(model, side, 0.0, self.kerb_size[1], self.kerb,
+                      thick=self.kerb_size[0],
                       layer=None)
             stripes = self.end if side.end else None
             ts = side.nodes(0.08 if stripes else self.pitch)
@@ -581,14 +798,14 @@ class Rail:
 
 @dataclass(frozen=True)
 class Wall:
-    """A solid wall on the deck's edge down to `foot`; the `far`
-    colours take turns on the far side, in paint as bright as
-    pak128 shows it."""
+    """A solid wall on the deck's edge down to `foot`.  On the far side
+    the pairs of `far` take turns, the first of each over the second, in
+    paint as bright as pak128 shows it."""
     top: float
     colour: RGB
     foot: float = 0.0
     thick: float = 0.03
-    far: tuple[RGB, ...] | None = None
+    far: tuple[tuple[RGB, RGB], ...] | None = None
     joint: float = 0.29
 
     def build(self, model, plan, half_w):
@@ -596,77 +813,129 @@ class Wall:
             if side.length < 0.08:
                 continue
             far = self.far and side.layer(0.5) == "back"
-            colours = self.far if far else (self.colour,)
+            colours = self.far if far else ((self.colour, self.colour),)
             strip(model, side, self.foot, self.top, self.colour,
-                  shader=lambda fr: panelled(fr, colours, self.joint),
+                  shader=lambda fr: panelled(fr, colours, self.joint,
+                                            0.55 * self.top),
                   thick=self.thick, layer=None,
                   material=LIT if far else None)
 
 
-def panelled(fr: Frame, colours, joint):
-    """Wall panels `joint` long in `colours` taken in turn, a dark joint
-    between them."""
+def panelled(fr: Frame, colours, joint, split):
+    """Wall panels `joint` long, in the pairs of `colours` taken in turn,
+    the first over the height `split`, and a dark joint between them."""
     table = np.array(colours, float)
 
-    def shader(wx, wy, sx, sy):
+    def shader(wx, wy, sx, sy, wz):
         s, _ = fr.local(wx, wy)
         n = np.floor(s / joint + 1e-6).astype(int)
-        rgb = table[n % len(table)]
+        rgb = table[n % len(table), (wz < split).astype(int)]
         dark = (s / joint) % 1.0 < 0.07
         return np.clip(np.where(dark[:, None], rgb * 0.82, rgb), 0, 255), \
             np.ones(len(wx), bool)
+    shader.wants_z = True
     return shader
 
 
 @dataclass(frozen=True)
 class Shell:
-    """A concrete shell over the way, from its foot under the deck's
-    edge up: `profile` of `(half_w, z)`.  Between the heights of
-    `windows`, pairs of profile fractions, it is open between ribs that
-    take `rib` of every `pitch`."""
+    """A wall of `stone` along the deck, `thick`, whose outer face follows
+    `profile` of `(half_w, z)` from the foot up; one that ends on the
+    middle of the way closes over it into a vault.  `openings` cut windows
+    through it, each `(z0, z1, share)`: between those heights `share` of
+    every bay, `pitch` long, is open."""
     profile: tuple[tuple[float, float], ...]
-    colour: RGB
-    windows: tuple[tuple[int, int], ...] = ()
-    pitch: float = 0.29
-    rib: float = 0.4
+    stone: Stone
+    openings: tuple[tuple[float, float, float], ...] = ()
+    pitch: float = 0.25
+    thick: float = 0.06
+
+    def standing(self, ground):
+        """The shell with its foot straight down on the ground."""
+        above = tuple(p for p in self.profile if p[1] >= 0.0)
+        return replace(self, profile=((above[0][0], ground), *above))
+
+    def _section(self):
+        """The points of the outer and of the inner face, `(half_w, z)`,
+        wherever the profile bends or a window begins or ends."""
+        pts = np.asarray(self.profile, dtype=float)
+        seg = np.diff(pts, axis=0)
+        n = np.stack([seg[:, 1], -seg[:, 0]], axis=1)
+        n /= np.hypot(n[:, 0], n[:, 1])[:, None]
+        # Vertex normals: the mean of the segments meeting there.
+        n = np.vstack([n[:1], n[:-1] + n[1:], n[-1:]])
+        n /= np.hypot(n[:, 0], n[:, 1])[:, None]
+        zs = sorted({z for o in self.openings for z in o[:2]}
+                    | set(pts[:, 1].tolist()))
+        out, normal = (np.stack([np.interp(zs, pts[:, 1], v[:, k])
+                                 for k in (0, 1)], axis=1) for v in (pts, n))
+        return out, out - self.thick * normal
 
     def build(self, model, plan, half_w):
-        lines = [plan.sides(w) for w, _ in self.profile]
-        zs = [z for _, z in self.profile]
-        for i, base in enumerate(lines[0]):
-            n = max(1, round(lines[0][i].length / self.pitch))
-            r = self.rib / 2
-            # Half a rib at both ends of a panel.
-            cuts = [(k + f) / n for k in range(n) for f in (0, r, 1 - r)]
-            cuts.append(1.0)
-            for j in range(len(zs) - 1):
-                open_ = any(a <= j < b for a, b in self.windows)
-                lo, hi = lines[j][i], lines[j + 1][i]
-                for k, (t0, t1) in enumerate(zip(cuts, cuts[1:])):
-                    if open_ and k % 3 == 1:
-                        continue
-                    self._facet(model, lo, hi, zs[j], zs[j + 1], t0, t1)
+        outer, inner = self._section()
+        closed = outer[-1][0] < 0.02
+        faces = [[plan.sides(max(w, 0.002)) for w, _ in line]
+                 for line in (outer, inner)]
+        for i, side in enumerate(faces[0][0]):
+            n = max(1, round(side.length / self.pitch))
+            cuts = sorted({0.0, 1.0} | {
+                (k + 0.5 + r * share / 2) / n for k in range(n)
+                for r in (-1, 1) for _, _, share in self.openings})
+            if side.curved:
+                cuts = sorted(set(cuts) | {k / 12 for k in range(13)})
+            self._wall(model, [[lines[i] for lines in f] for f in faces],
+                       (outer[:, 1], inner[:, 1]), cuts, n, closed)
 
-    def _facet(self, model, lo, hi, z0, z1, t0, t1):
-        a, b = lo.point(t0), lo.point(t1)
-        c, d = hi.point(t1), hi.point(t0)
-        if min(math.hypot(*(b - a)), math.hypot(*(c - d))) < 1e-4 and \
-                math.hypot(*(d - a)) < 1e-4:
-            return
-        layer = "back" if z1 <= 0.0 else lo.layer((t0 + t1) / 2)
-        out = np.append(lo.outward((t0 + t1) / 2), 0.0)
-        quad = [(*a, z0), (*b, z0), (*c, z1), (*d, z1)]
-        mid = np.mean(quad, axis=0)
-        # Its outside and, a little further in, its inside.
-        n = quad_normal(quad)
-        n = n if dot(n, out + np.array((0.0, 0.0, 0.3))) > 0 else -n
-        fr = Frame((-out[1], out[0]))
-        coat = render_coat(fr, self.colour)
-        add_face(model, quad, self.colour, layer, outward=mid - n,
-                 shader=coat)
-        inner = [tuple(np.subtract(q, n * 0.014)) for q in quad]
-        add_face(model, inner, shade(self.colour, 0.86), layer,
-                 outward=mid + n)
+    def _wall(self, model, lines, heights, cuts, n, closed):
+        """One side: `lines` and `heights` of the outer face and of the
+        inner one at each point of the section."""
+        zs, last = heights[0], len(heights[0]) - 1
+
+        def solid(i, j):
+            if not (0 <= i < len(cuts) - 1 and 0 <= j < last):
+                return False
+            z = 0.5 * (zs[j] + zs[j + 1])
+            off = abs(0.5 * (cuts[i] + cuts[i + 1]) * n % 1.0 - 0.5)
+            return not any(z0 < z < z1 and off < 0.5 * share
+                           for z0, z1, share in self.openings)
+
+        def at(face, i, j):
+            return (*lines[face][j].point(cuts[i]), heights[face][j])
+
+        for i in range(len(cuts) - 1):
+            t = 0.5 * (cuts[i] + cuts[i + 1])
+            out = lines[0][0].outward(t)
+            fr = Frame((-out[1], out[0]))
+            coat = self.stone.coat(fr)
+            for j in range(last):
+                if not solid(i, j):
+                    continue
+                # Inside, to the camera's eye: the middle of the wall.
+                mid = np.mean([at(f, a, b) for f in (0, 1) for a in (i, i + 1)
+                               for b in (j, j + 1)], axis=0)
+                w = lines[0][j].point(t) - lines[0][last].point(t) \
+                    if closed else out * 0.5
+                tx, ty = lines[0][0].to_camera
+                near = float(w[0] * tx + w[1] * ty)
+                layer = "back" if zs[j + 1] <= 0.0 or \
+                    near + 0.577 * (mid[2] - 0.12) <= 0.0 else "front"
+                quads = [[(0, i, j), (0, i + 1, j), (0, i + 1, j + 1),
+                          (0, i, j + 1)],
+                         [(1, i, j), (1, i + 1, j), (1, i + 1, j + 1),
+                          (1, i, j + 1)]]
+                if not solid(i, j + 1) and not (closed and j == last - 1):
+                    quads.append([(0, i, j + 1), (0, i + 1, j + 1),
+                                  (1, i + 1, j + 1), (1, i, j + 1)])
+                if not solid(i, j - 1):
+                    quads.append([(0, i, j), (0, i + 1, j), (1, i + 1, j),
+                                  (1, i, j)])
+                for k, beside in ((i, i - 1), (i + 1, i + 1)):
+                    if not solid(beside, j):
+                        quads.append([(0, k, j), (1, k, j), (1, k, j + 1),
+                                      (0, k, j + 1)])
+                for q in quads:
+                    add_face(model, [at(*p) for p in q], self.stone.colour,
+                             layer, outward=mid, shader=coat)
 
 
 def shade(colour, k):
@@ -688,20 +957,39 @@ class Viaduct(wt.CrossSection):
         self.floor = floor
 
     def paint_edges(self, model, edges) -> None:
-        edges = tuple(edges)
+        self.paint_on(model, Plan(tuple(edges)))
+
+    def paint_straight(self, model, path) -> None:
+        self.paint_on(model, Straight(path))
+
+    def paint_on(self, model, plan: Plan) -> None:
         first = len(model.quads)
         if self.floor is not None:
             floor, half_w = self.floor, self.half_w
 
             def shader(wx, wy, sx, sy):
-                f = ws.centreline_field(edges, wx, wy)
+                f = plan.field(wx, wy)
                 return floor(f, sx, sy), f.d < half_w
-            model.add_quad(ws.hex_cover_quad(0.004), (0, 0, 0), shader=shader)
-        self.way.paint_edges(model, edges)
+            model.add_quad(plan.cover(half_w, 0.004), (0, 0, 0),
+                           shader=shader)
+        plan.lay(self.way, model)
         relight(model, first)
-        plan = Plan(edges)
-        for part in self.parts:
-            part.build(model, plan, self.half_w)
+        build(model, plan, self.half_w, self.parts)
+
+
+def build(model, plan: Plan, half_w: float, parts) -> None:
+    """Add the `parts` of a deck."""
+    start, first = len(model.verts), len(model.quads)
+    for part in parts:
+        part.build(model, plan, half_w)
+    steady(model, start)
+    if isinstance(plan, Straight):
+        # What is under the deck is as much of the steps down to the
+        # ground as on the hexes.
+        model.verts[start:] = [(x, y, z * SQUARE_STEP if z < 0.0 else z)
+                               for x, y, z in model.verts[start:]]
+        model.quads[first:] = [(*q[:7], _raised(q[7]), *q[8:]) if q[7] else q
+                               for q in model.quads[first:]]
 
 
 def relight(model, first: int) -> None:
@@ -711,12 +999,23 @@ def relight(model, first: int) -> None:
         q = model.quads[i]
         n = quad_normal([model.verts[v] for v in q[:4]])
         k = face_shade(n, HexCamera.ambient) / face_shade(n, AMBIENT)
-        shader = None if q[7] is None else _scaled(q[7], k)
+        shader = None if q[7] is None else scaled(q[7], k)
         model.quads[i] = (*q[:4], tuple(c * k for c in q[4]), *q[5:7],
                           shader, *q[8:])
 
 
-def _scaled(shader, k):
+def _raised(shader):
+    """`shader` for a wall under the deck of the square grid."""
+    if not getattr(shader, "wants_z", False):
+        return shader
+
+    def at(wx, wy, sx, sy, wz):
+        return shader(wx, wy, sx, sy, np.where(wz < 0, wz / SQUARE_STEP, wz))
+    at.wants_z = True
+    return at
+
+
+def scaled(shader, k):
     def at(*args):
         rgb, keep = shader(*args)
         return rgb * k, keep
@@ -737,6 +1036,12 @@ class Ballast:
 
 
 # --- Bake ---------------------------------------------------------------------
+
+def square_views(tiers, root: Path) -> list[View]:
+    return [v for name, tier in tiers.items()
+            for v in straights(f"{root.relative_to(REPO)}/{name}.dat/{name}",
+                               tier)]
+
 
 def bake(tiers, root: Path) -> None:
     """The atlases and `.dat` image lines of `tiers`, `{name: Viaduct}`,

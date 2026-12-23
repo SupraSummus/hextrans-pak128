@@ -282,7 +282,8 @@ def report(name: str, overlay: bool = False) -> None:
         print(f"  WARNING: top corners disagree by {p.top_corner_gap:.3f}")
     if len(px) < 30:
         print(f"  WARNING: only {len(px)} wall pixels sampled")
-    print(f"  TunnelParams(name=\"{name}\", wall_color={color}, "
+    print(f"  wall colour {color}")
+    print(f"  TunnelParams(name=\"{name}\", "
           f"face_half_w={p.face_half_w:.3f}, "
           f"opening_half_w={p.opening_half_w:.3f}, "
           f"face_top_z={p.face_top_z:.3f}, "

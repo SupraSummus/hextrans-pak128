@@ -4,7 +4,7 @@ from infrastructure.rail_bridges.rail_bridge_params import (
     RAIL_320_BRIDGE, make_tier,
 )
 
-bake_pakset = make_tier(RAIL_320_BRIDGE)
+bake_pakset, square_views = make_tier(RAIL_320_BRIDGE)
 
 if __name__ == "__main__":
     bake_pakset()
