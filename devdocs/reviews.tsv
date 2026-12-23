@@ -1972,3 +1972,97 @@
 2026-12-23	infrastructure/water_all/Canals.dat/water_bridge	f2e8c923e0cd
 2026-12-23	infrastructure/water_all/canal_020.dat/canal_020	0e9e75a3f609
 2026-12-23	infrastructure/water_all/canal_030.dat/canal_030	4af412685f55
+2026-12-23	base/pedestrians/Pedestrians.dat/BICYCLE_RIDER_0	9136fc0bada6
+2026-12-23	base/pedestrians/Pedestrians.dat/BICYCLE_RIDER_1	7df93655116f
+2026-12-23	base/pedestrians/Pedestrians.dat/DOG_WALKER_0	0ab68a338950
+2026-12-23	base/pedestrians/Pedestrians.dat/DOG_WALKER_1	a130ad8a8e57
+2026-12-23	base/pedestrians/Pedestrians.dat/GROUP_0	112311f78318
+2026-12-23	base/pedestrians/Pedestrians.dat/GROUP_1	bb2d0375921a
+2026-12-23	base/pedestrians/Pedestrians.dat/GROUP_2	67336fac260b
+2026-12-23	base/pedestrians/Pedestrians.dat/MOTOBIKER_0	8b510de44659
+2026-12-23	base/pedestrians/Pedestrians.dat/MOTOBIKER_1	08a045d5fae5
+2026-12-23	base/pedestrians/Pedestrians.dat/MOTOBIKER_2	8cf2b6ee9be2
+2026-12-23	base/pedestrians/Pedestrians.dat/pedestrian 1	80ec96291f21
+2026-12-23	base/pedestrians/Pedestrians.dat/pedestrian 2	9e3f727b27e0
+2026-12-23	base/pedestrians/Pedestrians.dat/pedestrian 3	dbb20bad638e
+2026-12-23	base/pedestrians/Pedestrians.dat/pedestrian 4	3f0b145d6dcb
+2026-12-23	base/pedestrians/Pedestrians.dat/pedestrian 5	1e487c7dd499
+2026-12-23	base/pedestrians/Pedestrians.dat/pedestrian 6	dd05289de2da
+2026-12-23	base/pedestrians/Pedestrians.dat/pedestrian 7	01e395ffc66a
+2026-12-23	base/pedestrians/Pedestrians.dat/pedestrian 8	b2e58cd45d67
+2026-12-23	citycars/avg_car_0.dat/AVG_car_0	b1f292b92158
+2026-12-23	landscape/groundobj_static/cactus000_0.dat/cactus000_0	1ddf37a9e1ac
+2026-12-23	landscape/groundobj_static/cactus000_1.dat/cactus000_1	a0daaf285b08
+2026-12-23	landscape/groundobj_static/cactus000_2.dat/cactus000_2	25d0581c9585
+2026-12-23	landscape/groundobj_static/cactus000_3.dat/cactus000_3	faa7bd6d6699
+2026-12-23	landscape/groundobj_static/cactus000_4.dat/cactus000_4	dd06c391584e
+2026-12-23	landscape/groundobj_static/cactus001_0.dat/cactus001_0	8a7d3210fd9f
+2026-12-23	landscape/groundobj_static/cactus001_1.dat/cactus001_1	9531e3aba32f
+2026-12-23	landscape/groundobj_static/cactus001_2.dat/cactus001_2	0e055029e8cd
+2026-12-23	landscape/groundobj_static/cactus001_3.dat/cactus001_3	e451c785d418
+2026-12-23	landscape/groundobj_static/cactus001_4.dat/cactus001_4	219231f72102
+2026-12-23	landscape/groundobj_static/cactus002_0.dat/cactus002_0	e852718140df
+2026-12-23	landscape/groundobj_static/cactus002_1.dat/cactus002_1	49063bef3e0e
+2026-12-23	landscape/groundobj_static/cactus002_2.dat/cactus002_2	2fdd423aea42
+2026-12-23	landscape/groundobj_static/cactus002_3.dat/cactus002_3	4c69e8e966f2
+2026-12-23	landscape/groundobj_static/cactus002_4.dat/cactus002_4	f6e6c653b44d
+2026-12-23	landscape/trees/tree025.dat/tree025	6ee9236f0cc3
+2026-12-23	landscape/trees/tree042.dat/tree042	27527e723a46
+2026-12-23	landscape/trees/tree080.dat/tree080	973e1846f2c0
+2026-12-23	landscape/trees/tree131.dat/tree131	5d0be02f2f2a
+2026-12-23	vehicles/airplanes/sac-airbus_a330-200f_goods_128_set.dat/SAC-Airbus_A330-200f_goods_128_set	93ee5642c5fb
+2026-12-23	vehicles/airplanes/sac-airbus_a340-300_128_set.dat/SAC-Airbus_A340-300_128_set	18aeae56ad22
+2026-12-23	vehicles/airplanes/sac-bombardier_crj-200.dat/SAC-Bombardier_CRJ-200	e506d84a975c
+2026-12-23	vehicles/airplanes/sac-fokker_f-27_128_set.dat/SAC-Fokker_F-27_128_set	b846568ad44a
+2026-12-23	vehicles/airplanes/sac-junkers_ju-52_128_set.dat/SAC-Junkers_Ju-52_128_set	5ec613fadc5c
+2026-12-23	vehicles/airplanes/sac-lockheed_c-130c_hercules_128_set.dat/SAC-Lockheed_C-130C_Hercules_128_set	b89415b6a054
+2026-12-23	vehicles/monorail/yoshi_wup1950.dat/yoshi_wup1950	6e866bcd9202
+2026-12-23	vehicles/rail-cargo/fluid_07_esso_xl_tank_wagon.dat/fluid_07_Esso_XL_Tank_Wagon	ebb2fa0213f8
+2026-12-23	vehicles/rail-engines/ckd_750.dat/CKD_750	e026573c4a3c
+2026-12-23	vehicles/rail-engines/e_423.dat/E_423	c25a75cf3f5f
+2026-12-23	vehicles/rail-engines/rvg-1-5-0-goliath.dat/RVg-1-5-0-Goliath	f479759221fb
+2026-12-23	vehicles/rail-engines/rvg-heavy-tender.dat/RVg-Heavy-Tender	04a5ca8b54fe
+2026-12-23	vehicles/road-cargo/fluid_trailer_1.dat/Fluid_trailer_1	7506137a01d6
+2026-12-23	vehicles/road-cargo/fluid_truck_1.dat/Fluid_Truck_1	a31162792dd0
+2026-12-23	vehicles/road-psg+mail/skoda_11_tr_128.dat/skoda_11_tr_128	fcf1e51ddb95
+2026-12-23	vehicles/ships-cargo/black_osprey.dat/Black_Osprey	ac5d3948886b
+2026-12-23	vehicles/ships-cargo/brigantin.dat/brigantin	c93bb7016599
+2026-12-23	vehicles/ships-ferries/queen_elisabeth_2.dat/Queen_Elisabeth_2	5456954634d0
+2026-12-23	vehicles/trams/t_211_eurotram_b.dat/T_211_Eurotram_B	f4684b987878
+2026-12-23	vehicles/airplanes/sac-douglas_dc-3_128_set.dat/SAC-Douglas_DC-3_128_set	6a081d0aeb60
+2026-12-23	vehicles/airplanes/sac-douglas_dc-5_128_set.dat/SAC-Douglas_DC-5_128_set	d0382cf909f2
+2026-12-23	vehicles/airplanes/sac-handley_page_w8b_128_set.dat/SAC-Handley_Page_W8B_128_set	518643117289
+2026-12-23	vehicles/airplanes/sac-lockheed_constellation_128_set.dat/SAC-Lockheed_Constellation_128_set	0b51c4c50a55
+2026-12-23	vehicles/airplanes/sac-airbus_a380-800p_128_set.dat/SAC-Airbus_A380-800P_128_set	10d0c888d84d
+2026-12-23	vehicles/airplanes/sac-aerospatiale_concorde_128_set.dat/SAC-Aerospatiale_Concorde_128_set	2ad0cc40ac1a
+2026-12-23	vehicles/ships-cargo/rvg-sail_goods_ship_0.dat/RVg-Sail_Goods_Ship_0	03c90b2b7d9c
+2026-12-23	vehicles/ships-cargo/rvg-steam_goods_ship_0.dat/RVg-Steam_Goods_Ship_0	8fe017a13160
+2026-12-23	vehicles/ships-ferries/ferry_mail_extension_(small).dat/Ferry_Mail_Extension_(small)	d27f9e744e6d
+2026-12-23	vehicles/ships-ferries/liner_mail_extension_(large).dat/Liner_Mail_Extension_(large)	d27f9e744e6d
+2026-12-23	vehicles/ships-ferries/rvg-sail_passanger_ship_0.dat/RVg-Sail_Passanger_Ship_0	0bb458c6ec97
+2026-12-23	vehicles/ships-ferries/rvg-steam_passanger_ship_0.dat/RVg-Steam_Passanger_Ship_0	ad429bf0eaad
+2026-12-23	vehicles/ships-ferries/sail_post_ship_0.dat/Sail_Post_Ship_0	e91e5cbc2c85
+2026-12-23	vehicles/trams/mhz_tram_1930.dat/MHz_TRAM_1930	7432f2091ee3
+2026-12-23	vehicles/road-horses/horses.dat/Horse_team	a4257eeb3e04
+2026-12-23	vehicles/road-horses/horses.dat/Horse_Carriage_2	b43b32f87e12
+2026-12-23	base/pedestrians/Pedestrians.dat/BICYCLE_RIDER_0	9136fc0bada6
+2026-12-23	base/pedestrians/Pedestrians.dat/BICYCLE_RIDER_1	7df93655116f
+2026-12-23	base/pedestrians/Pedestrians.dat/DOG_WALKER_0	0ab68a338950
+2026-12-23	base/pedestrians/Pedestrians.dat/DOG_WALKER_1	a130ad8a8e57
+2026-12-23	base/pedestrians/Pedestrians.dat/GROUP_0	2ebe8dd71fa8
+2026-12-23	base/pedestrians/Pedestrians.dat/GROUP_1	bb2d0375921a
+2026-12-23	base/pedestrians/Pedestrians.dat/GROUP_2	67336fac260b
+2026-12-23	base/pedestrians/Pedestrians.dat/MOTOBIKER_0	8b510de44659
+2026-12-23	base/pedestrians/Pedestrians.dat/MOTOBIKER_1	08a045d5fae5
+2026-12-23	base/pedestrians/Pedestrians.dat/MOTOBIKER_2	8cf2b6ee9be2
+2026-12-23	base/pedestrians/Pedestrians.dat/pedestrian 1	80ec96291f21
+2026-12-23	base/pedestrians/Pedestrians.dat/pedestrian 2	9e3f727b27e0
+2026-12-23	base/pedestrians/Pedestrians.dat/pedestrian 3	dbb20bad638e
+2026-12-23	base/pedestrians/Pedestrians.dat/pedestrian 4	3f0b145d6dcb
+2026-12-23	base/pedestrians/Pedestrians.dat/pedestrian 5	1e487c7dd499
+2026-12-23	base/pedestrians/Pedestrians.dat/pedestrian 6	dd05289de2da
+2026-12-23	base/pedestrians/Pedestrians.dat/pedestrian 7	01e395ffc66a
+2026-12-23	base/pedestrians/Pedestrians.dat/pedestrian 8	b2e58cd45d67
+2026-12-23	citycars/avg_car_0.dat/AVG_car_0	622e39670b9e
+2026-12-23	vehicles/rail-engines/e_423.dat/E_423	3e2bd8ea1e3b
+2026-12-23	vehicles/ships-cargo/black_osprey.dat/Black_Osprey	53dd6681d312

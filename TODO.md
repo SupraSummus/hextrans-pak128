@@ -251,6 +251,48 @@ and list the views with `square_diff.all_sides`.
 are blocks on wheels, where pak128 drew bonnets, windows and tipping tubs.
 Next move: model them after `vehicles/hex_vehicles/`'s wagons at this size.
 
+**What the measured vehicles miss.**
+`tools.threed.sprite_diff` lists them by family, the worst first.
+A `body` is a row of closed sections,
+so the open frames of the car transporters are walls,
+the round hoppers of `Cement_Waggon_1` and the bottles of
+`milk_00_bottled_milk_wagon` boxes,
+and the motorcycles among the private cars
+(`MOTO_RIDER_0`, `MOTO_RIDER_1`, `police_bike_0`) heaps.
+The load of `Bulk_Truck_4` hides the cab from ahead,
+for pak128's side view has the cab lower than its end views do.
+Next move: draw the motorcycles with `motorcycle` of `hex_pedestrians`,
+moved to `sprite_kit.py`;
+then a section kind `frame`, posts and a floor, for the transporters.
+
+**Lettering and small windows of vehicles.**
+A band keeps a stretch of another colour only if it is a few pixels long,
+so letters blur into the paint
+("COOLED" on the refrigerated A330, the names on the wings of
+`SAC-Douglas_DC-3_128_set` and the Constellation)
+and some coaches lost their small windows.
+Next move: a mark of its own in the spec, as `lamps` are:
+a text with its place and colour, drawn a pixel wide,
+and for windows a pitch and a width instead of every stretch.
+
+**Ships are a hull and boxes.**
+`vehicles/hex_vehicles/ship.py` stands all that rises over the deck
+in the middle and as wide as a house,
+so cranes, lifeboats, gangways and the paddle boxes of `Veveri_ship_128set`
+and the two early steamers are missing or full width.
+Next move: read from the `se` view how wide each house is,
+where nothing before it hides it.
+
+**Trees are round.**
+`landscape/trees/hex_trees` measures the left half of a crown
+and turns it round the trunk,
+so an acacia that leans (`tree062`, `tree072`) stands upright,
+the palms have nine even fronds where pak128's have five or six,
+and the fallen oaks (`tree060`, `tree061`, age 4)
+are half as large as pak128's.
+Next move: measure both halves, the right one above the shadow,
+and let `half_width` turn from one to the other round the trunk.
+
 **Four ladders.**
 `plot.ladder` and those of `hex_mines`, `hex_power` and `hex_food_plants`
 draw the same rungs between two rails.
