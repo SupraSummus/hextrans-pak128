@@ -22,7 +22,7 @@ from .shaders import speckle_shader
 from .solids import (
     Frame, add_block, add_face, add_frustum, add_solid, add_spheroid)
 from .textures import (
-    cloud, felt, foliage, lettering, masonry, render_coat, roofing,
+    cloud, courses, felt, foliage, lettering, masonry, render_coat,
     sheeting, tin, weathered)
 from .trees import MOUND, SKIRTS, SPINDLE, tree
 
@@ -130,20 +130,31 @@ def flat_block(model, fr: Frame, s0, s1, p0, p1, top, wall, *, z0=0.0,
         add_block(model, fr, *a, top, top + parapet, trim or c)
 
 
+COURSE = 0.05       # between the lines of a roof, along its slope
+
+
 def pitched(model, fr: Frame, s0, s1, p0, p1, eave, ridge, wall, roof, *,
             z0=0.0, wall_colour=(190, 186, 176), over=0.04, hip=0.0,
-            thick=0.022, tiles=None):
+            thick=0.022, tiles=None, lines=0.12):
     """A block under a pitched roof, its ridge along `s`.  `wall` paints
     the walls and gables; `hip` draws the ridge in from both ends.
-    `tiles` is the roof's shader maker (`roofing`, `seams`)."""
+    `tiles` is the roof's shader maker (`roofing`, `seams`); by default
+    `courses`, as wide on a steep slope as on a flat one, `lines` darker
+    than the slates."""
     mid, half = (p0 + p1) / 2, (p1 - p0) / 2
+
+    def laid(frame, run):
+        if tiles:
+            return tiles(frame, roof)
+        slope = math.hypot(run, ridge - eave) / run
+        return courses(frame, roof, course=COURSE / slope, depth=lines)
     rf = Frame(fr.u, origin=fr.world(0, mid, 0)[:2])
     add_block(model, fr, s0, s1, p0, p1, z0, eave, wall_colour,
               side_shader=wall)
     drop = over * (ridge - eave) / half
     a0, a1 = s0 - over, s1 + over
     r0, r1 = (s0 - over, s1 + over) if not hip else (s0 + hip, s1 - hip)
-    paint = (tiles or roofing)(rf, roof)
+    paint = laid(rf, half)
     low, z_low = half + over, eave - drop
     centre = rf.world((s0 + s1) / 2, 0, eave)
     for side in (-1, 1):
@@ -164,7 +175,7 @@ def pitched(model, fr: Frame, s0, s1, p0, p1, eave, ridge, wall, roof, *,
             add_face(model, [rf.world(a, -low, z_low + thick),
                              rf.world(a, low, z_low + thick),
                              rf.world(r, 0, ridge + thick)], roof,
-                     outward=centre, shader=(tiles or roofing)(ef, roof))
+                     outward=centre, shader=laid(ef, hip + over))
             continue
         add_face(model, [rf.world(s, -half, eave), rf.world(s, half, eave),
                          rf.world(s, 0, ridge)], wall_colour, outward=centre,

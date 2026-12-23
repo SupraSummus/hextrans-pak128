@@ -18,17 +18,20 @@ import math
 import numpy as np
 
 from .building_kit import add_beam, wall_quad
-from .hex_synth import HEX_CORNER_XY
+from .hex_synth import HEX_CORNER_XY, hash_noise01
 from .props import along, pitched, rect
+from .render import HEX_SUN_DIR, unit
 from .shaders import speckle_shader
 from .sights import arch_door
 from .solids import (
     Frame, add_face, add_frustum, add_prism, add_solid, add_spheroid, ngon)
-from .textures import render_coat, yard
-from .trees import SPINDLE, tree
+from .textures import flowers, render_coat, yard
+from .trees import SKIRTS, SPINDLE, tree
 
 SNOW = (238, 240, 244)
-COBBLE = (124, 128, 114)
+COBBLE = (144, 150, 132)
+SETTS = {"setts": 0.045, "grain": 0.55}     # its stones, light and dark
+KERB = (198, 200, 188)
 LAWN = (96, 140, 62)
 DARK_STONE = (58, 56, 62)
 GOLD = (222, 186, 70)
@@ -127,25 +130,38 @@ def in_hex(fr: Frame, poly):
     return poly
 
 
+BLOOMS = ((190, 60, 160), (60, 180, 180), (220, 210, 40))
 CORNERS = ((-1, -1), (1, -1), (1, 1), (-1, 1))     # left, front, right, back
 
 
-def bed_square(model, fr: Frame, look: Look, colour=(96, 140, 48)):
-    """Cobbles with a square bed in each corner, a pale kerb round it."""
+def bed_square(model, fr: Frame, look: Look, colour=(108, 166, 50)):
+    """Cobbles with a square bed in each corner, a pale kerb round it, a
+    flower here and there."""
     beds = [(min(a * 0.25, a * 0.6), max(a * 0.25, a * 0.6),
              min(b * 0.25, b * 0.6), max(b * 0.25, b * 0.6))
             for a, b in CORNERS]
-    paved(model, fr, look, COBBLE, setts=0.045, grain=0.4, zones=[
-        z for s0, s1, p0, p1 in beds for z in (
-            (s0 - 0.02, s1 + 0.02, p0 - 0.02, p1 + 0.02, (176, 178, 166)),
-            (s0, s1, p0, p1, colour))])
+    paved(model, fr, look, COBBLE, **SETTS, zones=[
+        (s0 - 0.02, s1 + 0.02, p0 - 0.02, p1 + 0.02, KERB)
+        for s0, s1, p0, p1 in beds])
+    leaf = look.lawn(colour)
+    bloom = flowers(leaf, *((leaf,) if look.snow else BLOOMS), share=0.07)
+    for s0, s1, p0, p1 in beds:
+        add_face(model, [fr.world(s, p, 0.005) for s, p in
+                         rect(*map(look.out, (s0, s1, p0, p1)))], leaf,
+                 outward=fr.world(0, 0, -1), shader=bloom)
 
 
-def cypress(model, fr: Frame, s, p, r, h, look: Look, colour=(46, 134, 28),
+def cypress(model, fr: Frame, s, p, r, h, look: Look, colour=(58, 164, 24),
             z=0.0):
     """A slim evergreen on a short trunk, standing on `z`."""
     tree(model, fr, s, p, h, r, colour, SPINDLE, z=z, foot=0.12,
          evergreen=True, snow=look.snow)
+
+
+def pine(model, fr: Frame, s, p, h, r, look: Look, colour, *, foot=0.1):
+    """A conifer, its trunk bare up to `foot` of its height."""
+    tree(model, fr, s, p, h, 1.3 * r, colour, SKIRTS, foot=foot, evergreen=True,
+         snow=look.snow)
 
 
 def broadleaf(model, fr: Frame, s, p, h, r, look: Look, colour=(62, 100, 44)):
@@ -246,10 +262,11 @@ def gateway(model, fr: Frame, side, wall, at, w, h, *, leaf=(164, 164, 172),
             inner - 0.018, 0.0, h - 0.018, leaf, 0.012)
 
 
-def arches(model, fr: Frame, side, wall, at, w, h, colour, surround):
+def arches(model, fr: Frame, side, wall, at, w, h, colour, surround,
+           **kw):
     """An `arch_door` on each of the `bays`."""
     for a, b, inward in bays(side, wall, at, w):
-        arch_door(model, fr, a, b, inward, h, colour, surround)
+        arch_door(model, fr, a, b, inward, h, colour, surround, **kw)
 
 
 def gabled(model, fr: Frame, s0, s1, p0, p1, eave, ridge, wall, roof, *,
@@ -268,19 +285,53 @@ def viewer(fr: Frame, s=0.0, p=0.0) -> Frame:
     return along(fr, s, p, -45)
 
 
-def loft(model, f: Frame, rings, colour, *, n=10):
-    """A skin over ovals `(z, s, p, half s, half p)`, one above another."""
+def loft(model, f: Frame, rings, colour, *, n=10, **kw):
+    """A skin over ovals `(z, s, p, half s, half p)`, one above another.
+    `kw` goes to `add_solid`."""
     def oval(z, s, p, rs, rp):
         return [f.world(s + rs * math.cos(a), p + rp * math.sin(a), z)
                 for a in (2 * math.pi * k / n for k in range(n))]
     for a, b in zip(rings, rings[1:]):
-        add_solid(model, oval(*a), oval(*b), colour)
+        add_solid(model, oval(*a), oval(*b), colour, **kw)
 
 
 def limb(model, f: Frame, points, w, colour):
     """A beam `w` thick through `(s, p, z)` points."""
     for a, b in zip(points, points[1:]):
         add_beam(model, f.world(*a), f.world(*b), w, colour)
+
+
+def polished(centre, r, base):
+    """The sheen of a steel ball round `centre`: a pale patch where it
+    faces the sun, darker away from it."""
+    centre, base = np.array(centre, float), np.array(base, float)
+    sun = -np.array(HEX_SUN_DIR, float)
+
+    def shader(wx, wy, sx, sy, wz):
+        up = (np.stack([wx, wy, wz], 1) - centre) / r
+        d = np.clip(up[:, 0] * sun[0] + up[:, 1] * sun[1] + up[:, 2] * sun[2],
+                    0, 1)
+        k = 0.62 + 0.3 * d + 0.4 * d ** 6
+        k = k * (0.94 + 0.12 * hash_noise01(sx.astype(np.uint32),
+                                            sy.astype(np.uint32)))
+        return base * k[:, None], np.ones(len(wx), bool)
+    shader.wants_z = True
+    return shader
+
+
+def rod(model, f: Frame, points, r, colour, *, n=8, **kw):
+    """A round bar `r` thick to all sides through `(s, p, z)` points."""
+    at = [np.array(f.world(*q)) for q in points]
+    for a, b in zip(at, at[1:]):
+        d = unit(b - a)
+        u = unit(np.cross(d, (0.0, 0.0, 1.0) if abs(d[2]) < 0.9
+                          else (1.0, 0.0, 0.0)))
+        v = np.cross(d, u)
+        out = [math.cos(t) * u + math.sin(t) * v
+               for t in (2 * math.pi * k / n for k in range(n))]
+        for x, y in zip(out, out[1:] + out[:1]):
+            add_face(model, [a + r * x, a + r * y, b + r * y, b + r * x],
+                     colour, outward=(a + b) / 2, normals=[x, y, y, x], **kw)
 
 
 def dome(model, fr: Frame, s, p, z, r, colour, *, n=16, rise=1.0):
@@ -298,9 +349,18 @@ def lathe(model, fr: Frame, s, p, rings, *, n=20, **kw):
             add_frustum(model, fr, s, p, r0, r1, z0, z1, colour, n=n, **kw)
 
 
+def pyramid(model, fr: Frame, s, p, rings, colour, **kw):
+    """A roof over a square tower, its eaves along the walls: `rings` of
+    `(z, half width)` from the eaves up.  `kw` goes to `add_solid`."""
+    square = [[fr.world(s + a * w, p + b * w, z) for a, b in CORNERS]
+              for z, w in rings]
+    for low, high in zip(square, square[1:]):
+        add_solid(model, low, high, colour, **kw)
+
+
 def spire(model, fr: Frame, s, p, z, w, h, colour):
-    add_frustum(model, fr, s, p, w * 1.42, 0.0, z, z + h, colour, n=4,
-                side_shader=speckle_shader(colour))
+    pyramid(model, fr, s, p, [(z, w), (z + h, 0.0)], colour,
+            side_shader=speckle_shader(colour))
 
 
 def slab(model, fr: Frame, look: Look, rect, colour):

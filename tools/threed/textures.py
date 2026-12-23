@@ -121,6 +121,19 @@ def roofing(fr: Frame, base, *, course=0.05, tab=0.06, vary=0.16):
     return shader
 
 
+def courses(fr: Frame, base, *, course=0.05, depth=0.12):
+    """Slates seen from afar: thin straight lines parallel to a ridge along
+    `s`, `depth` darker than the slates."""
+    base = np.array(base, float)
+
+    def shader(wx, wy, sx, sy):
+        s, p = fr.local(wx, wy)
+        k = 1 - depth * (np.abs(p) / course % 1.0 > 0.6)
+        k = k * (0.94 + 0.12 * cloud(s, p, 0.3))
+        return _all(base * k[:, None])
+    return shader
+
+
 def seams(fr: Frame, base, *, pitch=0.09, across=False):
     """Sheet roof with standing seams running down from a ridge along
     `s` (along the ridge when `across`)."""

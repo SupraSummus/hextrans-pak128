@@ -110,7 +110,7 @@ def desert(model, fr: Frame, look: Look):
         add_block(model, fr, s + a * 0.055 - 0.012, s + a * 0.055 + 0.012,
                   p + b * 0.055 - 0.012, p + b * 0.055 + 0.012, top + 0.06,
                   top + 0.2, timber)
-    spire(model, along(fr, s, p, 45), 0.0, 0.0, top + 0.2, 0.075, 0.27, slates)
+    spire(model, fr, s, p, top + 0.2, 0.075, 0.27, slates)
     add_frustum(model, fr, s, p, 0.008, 0.004, top + 0.44, top + 0.59, timber,
                 n=4)
 
