@@ -36,13 +36,13 @@ are by hand too, and kept.  Only by hand come the balconies and what stands
 on a `foot` over the ground: a tank on legs, a sign on its pole.  A ball or
 a cooling tower is a stack of drums, three at least, which the model smooths.
 
-The solids of `hex_blocks` follow a rule.  They are six plans, under a flat
-or a pitched roof, and blocks of one plan have the same `plan`s in their
-`blocks`.  `RES_<scheme>_<level>` has a storey, 0.1904, more every six
-levels, in the `z` of all that stands on the ground plate.  So a plan is
-changed in one block and copied to the others, their `z` moved by storeys.
-They have the same windows on each storey too, which `--paint` therefore
-looks for in all blocks of a plan at once (`ALIKE` in their scene).
+So do `things` that are not made of boxes (`city_things.py`), and of a
+block the shape of its roof: a `vault`, the `bend` of a mansard, an end of
+a gable that is `hipped`, `dormers` (`city_roofs.py`); the storeys of open
+parking `deck`s, from where up and how high; and how far apart the posts
+of a `picket` fence are.
+
+The blocks of flats have a kit and a reader of their own, in `hex_blocks`.
 
 Lengths are in sides of the square tile, `s` counted from its middle to
 the front (layout 0 faces S) and `p` to the left of one looking out.
@@ -59,9 +59,8 @@ from typing import NamedTuple
 
 import numpy as np
 
-from cityhouses.facade import (BIN, SIDES, Wall, differ, main_colour, openings,
-                               panels, repeated, rgb_of, stretched, unseen,
-                               windows)
+from cityhouses.facade import (BIN, SIDES, Wall, differ, main_colour, panels,
+                               rgb_of, stretched, unseen, windows)
 from tools.threed.building_kit import AMBIENT
 from tools.threed.city import hedge, leafy, square_view
 from tools.threed.old_sheets import REPO
@@ -70,7 +69,8 @@ from tools.threed.render import (ELEV, PIXELS_PER_UNIT, SQUARE_VIEW, SUN_DIR,
 from tools.threed.square_diff import closeness, pair, score
 from tools.threed.square_stitch import canvas
 
-BY_HAND = "solids", "cars", "signs"      # keys of a spec
+BY_HAND = "solids", "cars", "signs", "things"       # keys of a spec,
+ITS_OWN = "vault", "bend", "hipped", "dormers", "deck", "picket", "clip"
 ACROSS = 64.0                           # px right, a unit east or south
 DOWN = float(SQUARE_VIEW.screen((1, 0, 0), 0, 0)[1])
 UP = float(PIXELS_PER_UNIT * np.cos(ELEV))      # px, a unit of height
@@ -687,10 +687,8 @@ def light(view_face: int) -> float:
     return face_shade(normal, AMBIENT, SUN_DIR)
 
 
-def spec_of(scene: Scene, cells, known=None, keep=None) -> dict:
-    """What the solids of `scene` look like in `cells`.  `known` has the
-    `openings` of the walls of `alike` buildings, by plan and side; `keep`
-    gets all the walls, to find them."""
+def spec_of(scene: Scene, cells) -> dict:
+    """What the solids of `scene` look like in `cells`."""
     t = scene.t
     _, labels = scene.labels()
     errors = scene.errors()
@@ -768,12 +766,7 @@ def spec_of(scene: Scene, cells, known=None, keep=None) -> dict:
                 and not hedge(block) \
                 and a.kind not in ("round", "balcony", "fence"):
             # A side of which only a strip shows is not known.
-            plan = tuple(block["plan"])
-            if keep is not None:
-                keep |= {(plan, k): w for k, w in walls.get(i, {}).items()}
-                continue
-            read = {k: (windows(w) if known is None else
-                        repeated(w, known.get((plan, k), [])), w)
+            read = {k: (windows(w), w)
                     for k, w in walls.get(i, {}).items()
                     if (w.count > 0).sum() * BIN ** 2 > 0.12 * (a.z - a.foot)
                     * (a.p1 - a.p0 if k in "SN" else a.s1 - a.s0)}
@@ -822,50 +815,30 @@ def solids_of(spec: dict) -> list:
                   for t in spec["trees"]]
 
 
-def read(solids: list, cells, known=None, keep=None) -> dict:
+def read(solids: list, cells) -> dict:
     """The spec of `solids`, painted as in `cells`."""
     scene = Scene(Target(cells), PENALTIES[0])
     for a in solids:
         scene.put(a)
-    return spec_of(scene, cells, known, keep)
+    return spec_of(scene, cells)
 
 
-def walls_of(path: str, known: dict) -> dict:
-    """The walls of a building of `known` solids by plan and side."""
-    walls = {}
-    read(solids_of(known), cells_of(path), keep=walls)
-    return walls
-
-
-def storeys_of(specs: dict, paths: dict, pool) -> dict[str, dict]:
-    """The openings, by plan and side, of each building of a scene that has
-    many of every plan."""
-    alike = {}
-    for name in paths:
-        alike.setdefault(str([b["plan"] for b in specs[name]["blocks"]]),
-                         []).append(name)
-    out = {}
-    for names in alike.values():
-        some = {}
-        for walls in pool.map(walls_of, map(paths.get, names),
-                              map(specs.get, names)):
-            for k, wall in walls.items():
-                some.setdefault(k, []).append(wall)
-        out |= dict.fromkeys(names, {k: openings(v)
-                                     for k, v in some.items()})
-    return out
-
-
-def measure(path: str, known: dict | None = None,
-            storeys: dict | None = None) -> dict:
+def measure(path: str, known: dict | None = None) -> dict:
     """The spec of a building; only its colours and windows, if the
-    solids are `known`, and the windows after `storeys` if those are."""
+    solids are `known`."""
     cells = cells_of(path)
     first = {0: cells[0]}
     if known:
         by = {k: known[k] for k in BY_HAND if k in known}
-        return by | read(solids_of(known),
-                         first if known["views"] == [0] else cells, storeys)
+        spec = read(solids_of(known),
+                    first if known["views"] == [0] else cells)
+        at = {(*b["plan"], b["z"]): b for b in known["blocks"]}
+        for b in spec["blocks"]:
+            old = at.get((*b["plan"], b["z"]), {})
+            b |= {k: v for k, v in old.items() if k in ITS_OWN}
+            if "picket" in b:       # which lets show what is behind it
+                b["wall"] = old["wall"]
+        return by | spec
     # The first and the third view together show all sides.
     two = {v: cells[v] for v in ((0, 2) if len(cells) == 4 else cells)}
     best = max((read(fit(Target(two), seed).solids, cells)
@@ -911,11 +884,8 @@ def main() -> None:
     known = [specs.get(n) if a.paint or "solids" in specs.get(n, ())
              else None for n in names]
     with ProcessPoolExecutor(a.j) as pool:
-        storeys = storeys_of(specs, paths, pool) \
-            if a.paint and getattr(scene, "ALIKE", False) else {}
         for name, spec in zip(names, pool.map(
-                measure, map(paths.get, names), known,
-                map(storeys.get, names))):
+                measure, map(paths.get, names), known)):
             kept = {k: v for k, v in specs.get(name, {}).items()
                     if k in BY_HAND}
             specs[name] = kept | spec

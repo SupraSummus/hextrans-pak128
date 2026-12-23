@@ -30,6 +30,8 @@ from PIL import Image
 from .bespoke import bake_atlas
 from .building import composite, ground_cell, render_tiles
 from .building_kit import AMBIENT, rewrite_images
+from .city_roofs import pitched
+from .city_things import thing
 from .hex_synth import HexGeom
 from .plot import PLOT, Look
 from .props import motorcar, text_width, wall_sign
@@ -37,7 +39,7 @@ from .render import Model
 from .shaders import grid_shader, plaster
 from .square_diff import View
 from .solids import Frame, add_block, add_face, add_frustum
-from .textures import felt, foliage, roofing, yard
+from .textures import felt, foliage, yard
 from .trees import BROAD, SKIRTS, tree
 from .way import edge_frame
 
@@ -109,13 +111,15 @@ def measured(spec: dict, face: str, snow: bool = False,
         _car(model, fr, c)
     for t in spec.get("signs", ()):
         _sign(model, fr, t)
+    for t in spec.get("things", ()):
+        thing(model, fr, t, TILE)
     return model
 
 
-def square_view(path: str, spec: dict, view: int) -> View:
+def square_view(path: str, spec: dict, view: int, build=measured) -> View:
     """The model over the original's layout `view`, a quarter turn
     from the one before."""
-    return View(path, partial(measured, spec, "S", to_hex=False),
+    return View(path, partial(build, spec, "S", to_hex=False),
                 90.0 * view, TILE, view)
 
 
@@ -150,6 +154,14 @@ def _block(model, fr: Frame, b: dict, plan, z, look: Look, beside):
                 add_block(model, fr, *rail, low + w, z, wall)
             z -= storey
         return
+    if "deck" in b:
+        foot = TILE * b["deck"][0]
+        _decks(model, fr, b, plan, foot, z, look)
+        if foot < 0.1:
+            return
+        z = foot
+        b = {k: v for k, v in b.items() if k != "parapet"}
+        foot = TILE * b.get("foot", 0.0)
     leaves = hedge(b) and foliage(b["top"], 0.05, snow=look.snow)
     corners = {"S": ((s1, p0), (s1, p1)), "E": ((s1, p1), (s0, p1)),
                "N": ((s0, p1), (s0, p0)), "W": ((s0, p0), (s1, p0))}
@@ -167,34 +179,31 @@ def _block(model, fr: Frame, b: dict, plan, z, look: Look, beside):
                  colour, outward=inside,
                  shader=leaves or felt(fr, colour))
         return
-    top, o = z + TILE * b["rise"], 0.02
-    along_s = roof == "gable_s" or roof == "hip" and s1 - s0 > p1 - p0
-    # The ridge runs along `a` of the frame that has it for its axis.
-    if along_s:
-        rf, a0, a1, w = Frame(fr.u, fr.world(0, (p0 + p1) / 2, 0)[:2]), \
-            s0, s1, (p1 - p0) / 2
-    else:
-        rf, a0, a1, w = Frame(fr.v, fr.world((s0 + s1) / 2, 0, 0)[:2]), \
-            p0, p1, (s1 - s0) / 2
-    cut = w if roof == "hip" else 0.0
-    ridge = [rf.world(a0 + cut, 0, top), rf.world(a1 - cut, 0, top)]
-    if roof == "hip":
-        o = 0.0
-    for q in (-w, w):
-        low = z - o * (top - z) / w
-        out = q + math.copysign(o, q)
-        add_face(model, [rf.world(a0, out, low), rf.world(a1, out, low),
-                         ridge[1], ridge[0]], colour, outward=inside,
-                 shader=roofing(rf, colour))
-    for a, r in ((a0, ridge[0]), (a1, ridge[1])):
-        end = [rf.world(a, -w, z), rf.world(a, w, z), r]
-        if roof == "hip":
-            turned = Frame(rf.v, rf.world(a, 0, 0)[:2])
-            add_face(model, end, colour, outward=inside,
-                     shader=roofing(turned, colour))
-        else:
-            add_face(model, end, wall, outward=inside,
-                     shader=plaster(wall))
+    pitched(model, fr, b, plan, z, z + TILE * b["rise"], wall, colour, TILE)
+
+
+def _decks(model, fr: Frame, b: dict, plan, foot, top, look: Look):
+    """The open storeys of a parking house from `foot` up to its roof at
+    `top`, as high as `deck` says: floors with a parapet, on columns."""
+    s0, s1, p0, p1 = plan
+    storey, w, wall = TILE * b["deck"][1], 0.035, b["wall"]
+    n = round((top - foot) / storey)
+    edges = ((s1 - w, s1, p0, p1), (s0, s0 + w, p0, p1),
+             (s0, s1, p1 - w, p1), (s0, s1, p0, p0 + w))
+    for k in range(n + 1):
+        z = foot + k * storey
+        floor = look.roof(b["top"]) if k == n else b["top"]
+        add_block(model, fr, *plan, max(z - 0.03, 0.0), z + 4e-3, floor,
+                  side_color=wall, top_shader=felt(fr, floor))
+        for edge in edges:
+            add_block(model, fr, *edge, max(z - 0.03, 0.0), z + 0.24 * storey,
+                      wall, side_shader=plaster(wall))
+    spots = {(s, p) for i in range(4) for s, p in (
+        (s0 + (s1 - s0) * i / 3, p0), (s0 + (s1 - s0) * i / 3, p1),
+        (s0, p0 + (p1 - p0) * i / 3), (s1, p0 + (p1 - p0) * i / 3))}
+    for s, p in sorted(spots):
+        s, p = min(max(s, s0 + w), s1 - w), min(max(p, p0 + w), p1 - w)
+        add_block(model, fr, s - w, s + w, p - w, p + w, foot, top, wall)
 
 
 def turned_bodies(blocks: list[dict]) -> list[list[dict]]:
@@ -296,8 +305,26 @@ def _fence(model, fr: Frame, b: dict, plan, z, look: Look):
         else plaster(b["wall"])
     for strip in ((s0, s0 + w, p0, p1), (s1 - w, s1, p0, p1),
                   (s0, s1, p0, p0 + w), (s0, s1, p1 - w, p1)):
+        if "picket" in b:
+            _picket(model, fr, strip, z, b["wall"], **b["picket"])
+            continue
         add_block(model, fr, *strip, 0.0, z, b["wall"], side_shader=shader,
                   top_shader=shader if green else None)
+
+
+def _picket(model, fr: Frame, strip, z, colour, pitch, rails=None):
+    """A fence one sees through: two rails, or wires of a colour of their
+    own, and a post every `pitch`."""
+    s0, s1, p0, p1 = strip
+    for k in (0.45, 0.85):
+        add_block(model, fr, *strip, k * z - 0.008, k * z + 0.008,
+                  rails or colour)
+    n = max(1, round(max(s1 - s0, p1 - p0) / TILE / pitch))
+    w = min(s1 - s0, p1 - p0) / 2
+    for i in range(n + 1):
+        s, p = s0 + w + (s1 - s0 - 2 * w) * i / n, \
+            p0 + w + (p1 - p0 - 2 * w) * i / n
+        add_block(model, fr, s - w, s + w, p - w, p + w, 0.0, z, colour)
 
 
 def _parapet(model, fr: Frame, side: str, plan, z, b: dict, look: Look,
@@ -400,9 +427,11 @@ def city_buildings(dat: Path) -> list[dict[str, str]]:
 
 class Family:
     """The buildings of some folders of `cityhouses`, and the `specs.json`
-    beside their scene that says what each looks like."""
+    beside their scene that says what each looks like, for `build` to
+    make a model of."""
 
-    def __init__(self, scene: str, *folders: str):
+    def __init__(self, scene: str, *folders: str, build=measured):
+        self.build = build      # of a spec, a face and the season
         self.home = Path(scene).resolve().parent
         self.folders = [self.home.parent / f for f in folders]
 
@@ -416,6 +445,9 @@ class Family:
                 for dat in sorted(folder.glob("*.dat"))
                 for f in city_buildings(dat)]
 
+    def square_view(self, path: str, spec: dict, view: int) -> View:
+        return square_view(path, spec, view, self.build)
+
     def square_views(self):
         """What `tools.threed.square_diff` compares: the views each spec
         was read from."""
@@ -423,10 +455,10 @@ class Family:
             path = dat.relative_to(self.home.parents[1]) / f["name"]
             spec = self.specs[f["name"]]
             for view in spec["views"]:
-                yield square_view(str(path), spec, view)
+                yield self.square_view(str(path), spec, view)
 
     def bake_one(self, dat: Path, f: dict[str, str]) -> None:
-        models = [[measured(self.specs[f["name"]], face, season == 1)
+        models = [[self.build(self.specs[f["name"]], face, season == 1)
                    for face in FACES] for season in range(int(f["seasons"]))]
         png = dat.with_name(f"{dat.stem}_hex.png")
         rewrite_images(dat, {f["name"]: bake_city(models, png, 8)})
@@ -435,7 +467,7 @@ class Family:
         """`count` buildings from `start`, each facing a different side."""
         grass = ground_cell(HexGeom())
         cells = [composite(render_tiles(
-                     measured(self.specs[f["name"]], FACES[k % 6], snow),
+                     self.build(self.specs[f["name"]], FACES[k % 6], snow),
                      (1, 1), levels=6, ambient=AMBIENT), grass)
                  for k, (_, f) in enumerate(
                      self.buildings()[start:start + count])]
