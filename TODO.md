@@ -165,15 +165,12 @@ and let `sites.main` bake them.
 
 **Many factories follow only the kind of their original.**
 `python3 -m tools.threed.square_diff` ranks every scene;
-at the bottom are the ones not read off their sheets:
-in `hex_country_sights` the ski resort, the temple and the oasis.
+at the bottom are the ones not read off their sheets.
 Most of the factories also pave all of their hexes,
 where the original has a square plot or no ground of its own.
-Next move: remodel the three of `hex_country_sights`
-the way `hex_farms` stands on the plot of its originals.
-Then `shopping_mall`, `Moebelhaus`, `car_dealer`, `chicken_farm`,
-`brewery` and `cannery`, the worst left of `hex_shops`
-and `hex_food_plants`.
+Next move: remodel the worst, each in a module of its own
+as in `factories/hex_shops`, on the plot of its original;
+`Site.shrink` fits one that is too large for the hexes.
 
 **pak128 is lit from lower than our buildings.**
 Measured on 199 views of the originals, faces of one paint against each other:
@@ -254,10 +251,9 @@ that no shadow runs onto the next tile's way.
 
 **Backs that pak128 drew are not compared.**
 `site_views` of `square_diff` lays a model over layout 0 only,
-but 8 more of the objects under `SITES` were drawn in four layouts:
-`Corn_Farm`, `cotton_farm_w_fields`, `electronics_factory_new`,
-`Moebelhaus`, `MaterialsWholesales`, `radiant_house`,
-`Cross_Country_skiing_resort` and `Percival_Maya_Temple`.
+but 4 more of the objects under `SITES` were drawn in four layouts:
+`Corn_Farm`, `cotton_farm_w_fields`, `electronics_factory_new`
+and `radiant_house`.
 Next move: look at their layouts 1 to 3 (`square_stitch.canvas`),
 correct the sides that were made up,
 and list the views with `square_diff.all_sides`.
