@@ -153,7 +153,7 @@ where the tree breaks one, that is debt.
 | one-tile attraction | `special_buildings/hex_landmarks/` | `plot.py`, `props.py`, `sights.py` |
 | one-tile station building | `infrastructure/station_buildings/hex_station_buildings/` | `plot.py`, `props.py` |
 | town hall | `special_buildings/townhalls/hex_townhalls/` | `building_kit.py` |
-| factory | `factories/hex_mines/`, `factories/hex_oil/` (3x3) | `sites.py`, `factory_kit.py` |
+| factory | `factories/hex_mines/`, `factories/hex_oil/` (3x3) | `sites.py`, `props.py`, `factory_kit.py` |
 | attraction, large station | `special_buildings/hex_city_sights/`, `infrastructure/station_buildings/hex_large_stations/` | `sites.py`, `props.py`, `sights.py`, `textures.py` |
 | vehicle, private car | `vehicles/hex_vehicles/` | `sprite_kit.py` |
 | pedestrian | `base/pedestrians/hex_pedestrians/` | `sprite_kit.py` |
@@ -199,10 +199,10 @@ what reaches the edge of the plot goes on past it (`plot.Look`).
 - **Footprint.**
   `BackImage[layout][y][x][h]` lands on axial tile `pos + (x, y)`,
   +x SE and +y S, so `Dims=w,h` is a rhombus of hexes.
-  Stand the building on its compact cluster
-  and leave the tiles that stick out as yards or empty,
-  so it carries over once the engine has footprints of other shapes.
-  In `Dims=2,2` the cluster is the back three tiles round their shared vertex
+  Stand the building on the plot of its original,
+  a rectangle inside the rhombus (`props.plot_of`).
+  Scenes not yet remade so stand on a compact cluster of tiles:
+  in `Dims=2,2` the back three round their shared vertex
   (`building_kit.RHOMBUS_FRAME`),
   in an odd `Dims=n,n` the disc round the centre tile (`centre_frame`).
   `sites.py` leaves the tiles outside the hexagon round the drawn ones
