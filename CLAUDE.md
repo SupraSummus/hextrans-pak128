@@ -149,7 +149,7 @@ where the tree breaks one, that is debt.
 | sign, signal | `infrastructure/road_signs/hex_road_signs/`, `infrastructure/rail_signals/hex_rail_signals/` | `signs.py`, `building_kit.bake_keyed` |
 | crossing | `infrastructure/road_rail_crossings/hex_crossings/`, `infrastructure/road_water_crossings/hex_drawbridges/` | `crossing.py` |
 | stop, depot | `infrastructure/road_stops/hex_stops/` | `building_kit.py` |
-| city building | `cityhouses/hex_houses/`, `cityhouses/measure.py` | `city.py`, `blocks.py` |
+| city building | `cityhouses/measure.py`, `cityhouses/hex_work/` | `city.py` |
 | one-tile attraction | `special_buildings/hex_landmarks/` | `plot.py`, `props.py`, `sights.py` |
 | one-tile station building | `infrastructure/station_buildings/hex_station_buildings/` | `plot.py`, `props.py` |
 | town hall | `special_buildings/townhalls/hex_townhalls/` | `building_kit.py` |

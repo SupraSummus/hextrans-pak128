@@ -30,6 +30,12 @@ are read, as `--paint` does for all.  Only by hand come the balconies and
 what stands on a `foot` over the ground: a tank on legs, a sign on its
 pole.  A ball or a cooling tower is a stack of drums.
 
+The solids of `hex_blocks` follow a rule.  They are six plans, under a flat
+or a pitched roof, and blocks of one plan have the same `plan`s in their
+`blocks`.  `RES_<scheme>_<level>` has a storey, 0.1904, more every six
+levels, in the `z` of all that stands on the ground plate.  So a plan is
+changed in one block and copied to the others, their `z` moved by storeys.
+
 Lengths are in sides of the square tile, `s` counted from its middle to
 the front (layout 0 faces S) and `p` to the left of one looking out.
 """
