@@ -52,6 +52,7 @@ from typing import Callable, NamedTuple, Protocol
 
 import numpy as np
 
+from tools.threed import way_surface as ws
 from tools.threed.bespoke import bake_atlas
 from tools.threed.building_kit import AMBIENT, rewrite_images
 from tools.threed.frame import Frame
@@ -212,6 +213,14 @@ class Emit:
         return masonry(Frame((ax, ay)), color, w=block[0], h=block[1],
                        vary=0.34, joint=0.8)
 
+    def gravel(self, color, grain):
+        """Shader of a track's bed along the bridge."""
+        half = self.span.length_half
+        (ax, ay, _), (ox, oy, _) = (
+            self._rot((0.0, y, 0.0)) for y in (1.0, -half))
+        return ws.gravel(color, grain, Frame((ax, ay), origin=(ox, oy)),
+                         2 * half)
+
     def face(self, q, color, force_layer: str | None = None,
              dither_keep: float = 1.0, shader=None) -> None:
         """The NS-frame face `q`, its points counter-clockwise seen from
@@ -299,12 +308,14 @@ class Part(Protocol):
 @dataclass(frozen=True)
 class Deck:
     """Slab from `bottom_z` to the deck top, `half_w` either side of
-    the axis, its top in the colour `floor` if that is another.  Back
-    layer: the vehicle draws on top of it."""
+    the axis, its top in the colour `floor` if that is another, and
+    gravel if it has a `grain`.  Back layer: the vehicle draws on top of
+    it."""
     half_w: float
     bottom_z: float
     color: RGB
     floor: RGB | None = None
+    grain: ws.Grain | None = None
 
     def build(self, add, span, deck):
         add(-span.length_half, +span.length_half, -self.half_w, +self.half_w,
@@ -313,7 +324,8 @@ class Deck:
         if self.floor:
             add(-span.length_half, +span.length_half, -self.half_w,
                 +self.half_w, span.z(0.0), span.z(0.002), self.floor,
-                force_layer="back")
+                force_layer="back",
+                shader=self.grain and add.gravel(self.floor, self.grain))
 
 
 @dataclass(frozen=True)
@@ -757,14 +769,11 @@ class DeckTrack:
     """Rail on the deck: the joining track tier's cross-section
     (`rail_params.RailParams`) at the heights it has on the ground, so
     the deck track lines up with the standalone track.  `bed_half_w` 0
-    stands undithered cross-ties straight on the deck top (an open
+    stands cross-ties straight on the deck top (an open
     timber or steel deck); otherwise the tier's ballast bands, cut at
-    `bed_half_w` off the axis, carry the ties.  Tie count is the tier's
-    `n_ties` across the bridge length, tie thickness along the track
-    `tie_half_along`."""
+    `bed_half_w` off the axis, carry the ties."""
     rail: object  # infrastructure.rail_tracks.rail_params.RailParams
     bed_half_w: float = 0.0
-    tie_half_along: float = 0.025
 
     def build(self, add, span, deck):
         p = self.rail
@@ -778,17 +787,13 @@ class DeckTrack:
                 lo, hi = sorted((sign * band.inner, sign * outer))
                 add(-length_half, +length_half, lo, hi,
                     span.z(0.0), span.z(bed), band.color,
-                    force_layer="back", dither_keep=band.keep)
-        for i in range(p.n_ties):
-            along = -length_half + ((i + 0.5) / p.n_ties) * 2 * length_half
-            z = span.deck_at(along)
-            add(along - self.tie_half_along, along + self.tie_half_along,
-                -p.tie_half_w, +p.tie_half_w, z + bed, z + p.tie_top_z,
-                p.tie_color, force_layer="back")
-        for x in (-p.rail_gauge_half, +p.rail_gauge_half):
-            add(-length_half, +length_half, x - p.rail_half_w, x + p.rail_half_w,
-                span.z(p.tie_top_z), span.z(p.rail_top_z),
-                p.rail_color, force_layer="back")
+                    force_layer="back", dither_keep=band.keep,
+                    shader=p.grain and add.gravel(band.color, p.grain))
+        for lo, hi, x0, x1, z, color in p.track(2 * length_half, away=True):
+            add.face([(x, along, z + span.deck_at(along)) for x, along in (
+                (x0, lo - length_half), (x1, lo - length_half),
+                (x1, hi - length_half), (x0, hi - length_half))],
+                color, "back")
 
 
 @dataclass(frozen=True)
@@ -837,7 +842,7 @@ class OpenDeck:
         both(inner, inner + self.stringer, -self.depth, p.tie_top_z,
              self.stringer_color)
         both(inner, inner + 2.0 * p.rail_half_w, p.tie_top_z, p.rail_top_z,
-             p.rail_color)
+             p.rail_colors[0])
 
 
 @dataclass(frozen=True)

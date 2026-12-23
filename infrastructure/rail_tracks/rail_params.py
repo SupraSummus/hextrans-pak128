@@ -28,9 +28,11 @@ from dataclasses import dataclass, replace
 from pathlib import Path
 from typing import NamedTuple
 
+from tools.threed import way_surface as ws
 from tools.threed import way_topology as wt
 from tools.threed import way_verify
 from tools.threed.building_kit import rewrite_images
+from tools.threed.solids import Frame
 from tools.threed.way import STRAIGHT_CHORD, edge_midpoint, edge_unit_dir
 from tools.threed.way_bake import bake_way_atlases, dat_image_lines
 
@@ -38,11 +40,6 @@ from tools.threed.way_bake import bake_way_atlases, dat_image_lines
 RAIL_DIR = Path(__file__).resolve().parent
 
 RGB = tuple[int, int, int]
-
-# Cross-tie thickness along the track and dither density of the tie
-# slab; the same in every tier, so painter constants, not parameters.
-TIE_HALF_ALONG = 0.025
-TIE_DITHER_KEEP = 0.75
 
 
 # --- Per-tier parameter type ------------------------------------------------
@@ -64,30 +61,53 @@ class RailParams:
     # dir `<name>/`.
     name: str
     ballast_bands: tuple[BallastBand, ...]
-    tie_color: RGB
-    rail_color: RGB
+    # The light line and the dark one that pak128 draws of each: of a
+    # tie its far and its near half, of a rail its head and its foot.
+    tie_colors: tuple[RGB, RGB]
+    rail_colors: tuple[RGB, RGB]
+    # The stones of the bed, or a bed of one colour.
+    grain: ws.Grain | None = None
     # Family constants, the same in every tier.  `measure_tier.py`
-    # finds the half-gauge at 0.0474 and ties 0.18 long in every tier
-    # whose ties it can read; keep it working, and re-run it after a
-    # pak128 refresh, rather than tweaking the numbers by eye.  The tie
-    # cadence is not pak128's 15.9 per unit (about 27 per chord): at the
-    # hex cell's pixel pitch that many ties merge into one band, so the
-    # family keeps 12 per chord.
+    # finds the half-gauge at 0.0474 and ties 0.19 long in every tier;
+    # re-run it after a pak128 refresh rather than tweak them by eye.
     tie_half_w: float = 0.09
     rail_half_w: float = 0.008       # rail head thickness (perpendicular)
+    rail_foot_half_w: float = 0.011
     rail_gauge_half: float = 0.0474  # half the rail-to-rail spacing
     # Stack heights above ground (z=0), on a bridge deck top too
     # (`bridge.DeckTrack`).
-    ballast_top_z: float = 0.020
-    tie_top_z: float = 0.030
-    rail_top_z: float = 0.045
-    # Cross-ties across a through-tile chord (`STRAIGHT_CHORD`).
-    n_ties: int = 12
+    ballast_top_z: float = 0.004
+    tie_top_z: float = 0.012
+    rail_foot_z: float = 0.014
+    rail_top_z: float = 0.026
+    # Cross-ties across a through-tile chord (`STRAIGHT_CHORD`).  At
+    # pak128's 15.9 to the unit it would be 27, but the N-S chord is 64
+    # pixels long and a tie takes three: a light one, a dark one and the
+    # gap.  Closer ones drop out here and there.
+    n_ties: int = 21
     # `has_double_slopes=1` in the tier's .dat: the bake adds the 0→2
     # ramps (`bake_way_atlases`).
     has_double_slopes: bool = False
     # At the ends of a track that leads nowhere (`Image[-]`).
     buffer_stops: bool = True
+
+    def track(self, length: float, *, away: bool):
+        """Ties and rails of `length` of track: flat strips
+        `(along0, along1, across0, across1, z, color)`.  `away` tells
+        whether the way along leads away from the camera."""
+        n = round(self.n_ties * length / STRAIGHT_CHORD)
+        halves = self.tie_colors[::-1] if away else self.tie_colors
+        w = self.tie_half_w
+        for i in range(n):
+            for k, color in zip((1 / 6, 1 / 2), halves):
+                yield ((i + k) / n * length, (i + k + 1 / 3) / n * length,
+                       -w, w, self.tie_top_z, color)
+        head, foot = self.rail_colors
+        for x in (-self.rail_gauge_half, self.rail_gauge_half):
+            for w, z, color in (
+                    (self.rail_foot_half_w, self.rail_foot_z, foot),
+                    (self.rail_half_w, self.rail_top_z, head)):
+                yield 0.0, length, x - w, x + w, z, color
 
 
 # How far towards the edge a track with no neighbour reaches.
@@ -99,17 +119,27 @@ LONE = 0.72
 # (`python3 -m infrastructure.rail_tracks.measure_tier rail_080_tracks`),
 # colours as model colours (observed / top-face shade).
 
+# Of the 20% darkest and lightest stones, over the median of the bed:
+# brown gravel, the redder of rail_060 and rail_080b, grey, pale, and the
+# finest of rail_280 and up.
+BROWN = ((0.77, 0.76, 0.73), (1.29, 1.29, 1.21))
+RUSTY = ((0.78, 0.76, 0.76), (1.38, 1.25, 1.05))
+GREY = ((0.87, 0.86, 0.86), (1.13, 1.14, 1.14))
+PALE = ((0.94, 0.92, 0.915), (1.07, 1.08, 1.09))
+FINE = ((0.95, 0.94, 0.94), (1.05, 1.055, 1.06))
+
 # rail_060 — timber ties on a thin dithered gravel bed, the same rails
 # and ties pak128 draws for rail_080 and rail_100; the bed is sparser.
 RAIL_060 = RailParams(
     name="rail_060_tracks",
     ballast_bands=(
-        BallastBand(0.000, 0.090, 0.95, (117, 97, 72)),
+        BallastBand(0.000, 0.090, 0.95, (121, 101, 73)),
         BallastBand(0.090, 0.195, 0.72, (123, 102, 76)),
         BallastBand(0.195, 0.300, 0.30, (110, 91, 69)),
     ),
-    tie_color=(63, 44, 28),
-    rail_color=(193, 177, 147),
+    tie_colors=((80, 62, 45), (51, 34, 19)),
+    rail_colors=((193, 177, 147), (103, 66, 39)),
+    grain=RUSTY,
 )
 
 
@@ -131,8 +161,9 @@ RAIL_080 = RailParams(
     name="rail_080_tracks",
     ballast_bands=_bed(_GRAVEL_PROFILE,
                        (130, 113, 92), (130, 117, 93), (178, 155, 122)),
-    tie_color=(68, 51, 34),
-    rail_color=(193, 177, 147),
+    tie_colors=((83, 65, 47), (56, 38, 23)),
+    rail_colors=((193, 177, 147), (103, 66, 39)),
+    grain=BROWN,
 )
 RAIL_100 = replace(RAIL_080, name="rail_100_tracks")
 
@@ -140,45 +171,50 @@ RAIL_100 = replace(RAIL_080, name="rail_100_tracks")
 RAIL_080B = RailParams(
     name="rail_080b_tracks",
     ballast_bands=_bed(_GRAVEL_PROFILE,
-                       (120, 100, 74), (117, 98, 74), (166, 129, 84)),
-    tie_color=(90, 63, 38),
-    rail_color=(232, 220, 198),
+                       (117, 98, 74), (117, 98, 74), (166, 129, 84)),
+    tie_colors=((127, 99, 71), (81, 54, 30)),
+    rail_colors=((232, 220, 198), (113, 86, 68)),
+    grain=RUSTY,
 )
 
 # rail_120 — grey gravel, bright cream rails.
 RAIL_120 = RailParams(
     name="rail_120_tracks",
     ballast_bands=_bed(_GRAVEL_PROFILE,
-                       (143, 137, 128), (145, 140, 130), (167, 163, 151)),
-    tie_color=(68, 51, 36),
-    rail_color=(248, 226, 188),
+                       (145, 138, 129), (145, 140, 130), (167, 163, 151)),
+    tie_colors=((83, 66, 50), (56, 40, 25)),
+    rail_colors=((248, 226, 188), (132, 83, 50)),
+    grain=GREY,
 )
 
 # rail_120b — brown gravel like rail_080's under pale rails, lighter ties.
 RAIL_120B = RailParams(
     name="rail_120b_tracks",
     ballast_bands=_bed(_GRAVEL_PROFILE,
-                       (132, 115, 92), (130, 117, 93), (178, 155, 122)),
-    tie_color=(93, 66, 39),
-    rail_color=(235, 222, 200),
+                       (130, 113, 92), (130, 117, 93), (178, 155, 122)),
+    tie_colors=((127, 99, 72), (84, 57, 33)),
+    rail_colors=((235, 222, 200), (113, 86, 68)),
+    grain=BROWN,
 )
 
 # rail_140 — bed and rails like rail_120's, lighter ties.
 RAIL_140 = RailParams(
     name="rail_140_tracks",
     ballast_bands=_bed(_GRAVEL_PROFILE,
-                       (143, 136, 128), (145, 140, 130), (167, 163, 151)),
-    tie_color=(92, 66, 40),
-    rail_color=(248, 226, 188),
+                       (145, 138, 129), (145, 140, 130), (167, 163, 151)),
+    tie_colors=((128, 101, 75), (85, 59, 36)),
+    rail_colors=((248, 226, 188), (132, 83, 50)),
+    grain=GREY,
 )
 
 # rail_160 — grey gravel, pale rails, pale grey ties.
 RAIL_160 = RailParams(
     name="rail_160_tracks",
     ballast_bands=_bed(_GRAVEL_PROFILE,
-                       (146, 139, 131), (145, 140, 130), (167, 163, 151)),
-    tie_color=(158, 156, 149),
-    rail_color=(235, 222, 200),
+                       (145, 138, 129), (145, 140, 130), (167, 163, 151)),
+    tie_colors=((177, 176, 169), (124, 124, 116)),
+    rail_colors=((235, 222, 200), (113, 86, 68)),
+    grain=GREY,
 )
 
 # rail_180 — bed and rails like rail_160's, paler ties.
@@ -186,8 +222,9 @@ RAIL_180 = RailParams(
     name="rail_180_tracks",
     ballast_bands=_bed(_GRAVEL_PROFILE,
                        (145, 138, 129), (145, 140, 130), (167, 163, 151)),
-    tie_color=(188, 187, 177),
-    rail_color=(235, 222, 200),
+    tie_colors=((213, 212, 204), (144, 143, 133)),
+    rail_colors=((235, 222, 200), (113, 86, 68)),
+    grain=GREY,
 )
 
 # rail_200 — light-grey gravel, steel-grey rails, dark-grey ties.
@@ -195,17 +232,19 @@ RAIL_200 = RailParams(
     name="rail_200_tracks",
     ballast_bands=_bed(_GRAVEL_PROFILE,
                        (180, 176, 168), (180, 178, 168), (197, 195, 186)),
-    tie_color=(126, 125, 118),
-    rail_color=(215, 217, 221),
+    tie_colors=((179, 178, 172), (126, 126, 118)),
+    rail_colors=((215, 217, 221), (87, 92, 96)),
+    grain=PALE,
 )
 
 # rail_240 — bed and rails like rail_200's, ties paler than the bed.
 RAIL_240 = RailParams(
     name="rail_240_tracks",
     ballast_bands=_bed(_GRAVEL_PROFILE,
-                       (180, 177, 168), (180, 178, 168), (197, 195, 186)),
-    tie_color=(181, 181, 174),
-    rail_color=(215, 217, 221),
+                       (180, 176, 168), (180, 178, 168), (197, 195, 186)),
+    tie_colors=((215, 215, 206), (146, 146, 135)),
+    rail_colors=((215, 217, 221), (87, 92, 96)),
+    grain=PALE,
 )
 
 # Tiers 280 and up: a wider bed, the taper starting near the tile edge
@@ -216,9 +255,10 @@ _WIDE_PROFILE = ((0.00, 0.44, 1.00), (0.44, 0.47, 0.68), (0.47, 0.50, 0.32))
 RAIL_280 = RailParams(
     name="rail_280_tracks",
     ballast_bands=_bed(_WIDE_PROFILE,
-                       (203, 198, 192), (202, 199, 192), (212, 211, 206)),
-    tie_color=(127, 126, 120),
-    rail_color=(255, 255, 255),
+                       (203, 199, 192), (202, 199, 192), (212, 211, 206)),
+    tie_colors=((151, 150, 144), (120, 118, 112)),
+    rail_colors=((255, 255, 255), (166, 170, 172)),
+    grain=FINE,
 )
 
 # rail_320 — rail_280 on a concrete slab: flat cool grey out to 0.18 off
@@ -227,27 +267,31 @@ RAIL_280 = RailParams(
 RAIL_320 = RailParams(
     name="rail_320_tracks",
     ballast_bands=(
-        BallastBand(0.00, 0.18, 1.00, (209, 210, 210)),
+        BallastBand(0.00, 0.18, 1.00, (210, 210, 210)),
         BallastBand(0.18, 0.44, 1.00, (201, 196, 190)),
         BallastBand(0.44, 0.47, 0.68, (201, 193, 188)),
         BallastBand(0.47, 0.50, 0.32, (208, 205, 199)),
     ),
-    tie_color=(135, 135, 135),
-    rail_color=(255, 255, 255),
+    tie_colors=((208, 208, 209), (134, 134, 134)),
+    rail_colors=((255, 255, 255), (166, 170, 172)),
+    grain=FINE,
 )
 
 # rail_400 — slab track: concrete across the whole tile.
 RAIL_400 = RailParams(
     name="rail_400_tracks",
     ballast_bands=(
-        BallastBand(0.00, 0.50, 1.00, (209, 210, 210)),
+        BallastBand(0.00, 0.50, 1.00, (210, 210, 210)),
     ),
-    tie_color=(135, 135, 135),
-    rail_color=(255, 255, 255),
+    tie_colors=((208, 208, 209), (134, 134, 134)),
+    rail_colors=((255, 255, 255), (166, 170, 172)),
+    grain=FINE,
 )
 
 
 # --- Cross-section painter --------------------------------------------------
+
+
 
 class RailCrossSection(wt.CrossSection):
     """Ballast bed + cross-ties + twin rails on top, configured by
@@ -288,33 +332,22 @@ class RailCrossSection(wt.CrossSection):
         add_slab, chord_len = wt.make_slab_emitter(model, path)
 
         # 1. Ballast bands.
+        fr = Frame((path.end[0] - path.start[0], path.end[1] - path.start[1]),
+                   origin=path.start)
         for band in p.ballast_bands:
             for sign in (-1, +1):
                 a, b = sign * band.inner, sign * band.outer
                 add_slab(0.0, 1.0, min(a, b), max(a, b),
                          0.0, p.ballast_top_z, band.color,
-                         dither_keep=band.keep)
+                         dither_keep=band.keep, sides=False,
+                         shader=p.grain and ws.gravel(
+                             band.color, p.grain, fr, chord_len))
 
-        # 2. Cross-ties.  Tie thickness in chord direction is fixed in
-        #    world units; convert to the s-parameter.  Ties span the
-        #    chord from a margin in (so the angled caps don't clip them
-        #    off-tile).
-        n_ties = round(p.n_ties * chord_len / STRAIGHT_CHORD)
-        if n_ties > 0:
-            tie_half_along_s = TIE_HALF_ALONG / chord_len
-            margin_s = 1.5 * tie_half_along_s
-            for i in range(n_ties):
-                s_centre = margin_s + (i + 0.5) / n_ties * (1.0 - 2 * margin_s)
-                add_slab(s_centre - tie_half_along_s,
-                         s_centre + tie_half_along_s,
-                         -p.tie_half_w, +p.tie_half_w,
-                         p.ballast_top_z, p.tie_top_z, p.tie_color,
-                         dither_keep=TIE_DITHER_KEEP)
-
-        # 3. Twin rails on top of the ties.
-        for x in (-p.rail_gauge_half, +p.rail_gauge_half):
-            add_slab(0.0, 1.0, x - p.rail_half_w, x + p.rail_half_w,
-                     p.tie_top_z, p.rail_top_z, p.rail_color)
+        # 2. Cross-ties and rails.
+        for s0, s1, x0, x1, z, color in p.track(
+                chord_len, away=path.end[1] >= path.start[1]):
+            add_slab(s0 / chord_len, s1 / chord_len, x0, x1, z, z, color,
+                     sides=False)
 
 
 # --- Per-tier scene helper --------------------------------------------------

@@ -21,18 +21,13 @@ What it measures, per tier:
           line to each rail's head pixels (perpendicular distance
           between the two fits, over the dimetric perpendicular
           px-per-world factor).
-  ties    The along-track period of the luminance between the rails
-          (grid search).  Then 2-means on the luminance of the pixels
-          between the rails: the cluster farther from the ballast
-          outside the tie ends is the tie colour (pak128 ties are a
-          lattice of dark or pale pixels, never a solid fill).  Tie
-          length: the perpendicular run around the axis where
-          tie-like pixels stay at least half-way from their density
-          outside the tie ends to their density near the axis; n/a
-          where the ties are too faint for that.
+  ties    Their pixels are those in which rail_140 and rail_160 differ,
+          which lie on the same bed; every tier has them in the same
+          places.  Their pitch, length, and the light and the dark
+          colour that each one shows.
   ballast Opaque coverage by perpendicular distance (the silhouette's
           dither) and the median colour of the ballast pixels (rails
-          and tie-like pixels excluded), fitted into bands by
+          and ties excluded), fitted into bands by
           `fit_bands`.  The output lines paste into `RailParams`.
 
 Geometry: pixels are unprojected onto the ground plane (z = 0), which
@@ -50,6 +45,7 @@ from __future__ import annotations
 import math
 import sys
 from collections import Counter
+from functools import cache
 from pathlib import Path
 
 import numpy as np
@@ -132,6 +128,13 @@ class Cell:
         self.in_track = self.opaque & (np.abs(self.along) < ALONG_MAX)
 
 
+def _cells(name: str) -> list[Cell]:
+    """The two straights of a tier."""
+    sheet = Image.open(HERE / f"{name}.png").convert("RGB")
+    return [Cell(sheet, row, col, yaw)
+            for row, col, _name, yaw, _label in DEFAULT_STRAIGHTS]
+
+
 # --- Rails ------------------------------------------------------------------
 
 def _clusters(cell: Cell, min_px: int = 60):
@@ -199,67 +202,35 @@ def measure_rails(cell: Cell):
 
 # --- Ties -------------------------------------------------------------------
 
-def _two_means(values, iters=20):
-    """1-D 2-means seeded at the 15th / 85th percentile."""
-    centres = np.percentile(values, [15, 85])
-    for _ in range(iters):
-        label = np.abs(values[:, None] - centres[None, :]).argmin(axis=1)
-        centres = np.array([values[label == k].mean() if (label == k).any()
-                            else centres[k] for k in (0, 1)])
-    return centres, label
+@cache
+def tie_masks() -> tuple[np.ndarray, ...]:
+    """The pixels of the ties in the two straights, the same in every
+    tier: rail_140 and rail_160 lie on one bed and differ in nothing but
+    the ties and the rails."""
+    out = []
+    for wood, concrete in zip(_cells("rail_140_tracks"),
+                              _cells("rail_160_tracks")):
+        out.append((wood.rgba != concrete.rgba).any(axis=2)
+                   & ~measure_rails(wood)["mask"])
+    return tuple(out)
 
 
-def measure_ties(cell: Cell, rails: np.ndarray):
-    """Pitch, tie colour, tie length (full length, perpendicular), and
-    the mask of tie-like pixels (for excluding them from ballast)."""
-    # Ballast outside the tie ends (0.13..0.19 off the axis) is the
-    # reference the tie colour is judged against.
-    outside = (cell.in_track & ~rails & (np.abs(cell.perp) >= 0.13)
-               & (np.abs(cell.perp) < 0.19))
-    ref_lum = float(np.median(cell.lum[outside]))
-
-    strip = cell.in_track & ~rails & (np.abs(cell.perp) < 0.035)
-    along, lum = cell.along[strip], cell.lum[strip]
-    dev = lum - lum.mean()
+def measure_ties(cell: Cell, mask: np.ndarray):
+    """Pitch and length of the ties at `mask`, and the mean
+    colours of their light half and of the dark one, which is on the side
+    of the camera."""
+    strip = cell.in_track & mask & (np.abs(cell.perp) < 0.035)
+    phase = cell.along[strip]
     period = max(np.arange(0.04, 0.2, 0.0005), key=lambda per: abs(
-        (dev * np.exp(-2j * math.pi * along / per)).sum()))
-
-    centres, label = _two_means(lum)
-    k = int(np.argmax(np.abs(centres - ref_lum)))
-    tie_rgb = np.median(cell.rgb[strip][label == k], axis=0)
-
-    # Tie-like: luminance nearer the tie cluster than the ballast.
-    like = cell.in_track & ~rails & (
-        np.abs(cell.lum - centres[k]) < np.abs(cell.lum - ref_lum))
-    edges = np.arange(-0.24, 0.2401, BIN * 2)
-    centre_bins = (edges[:-1] + edges[1:]) / 2
-    dens = []
-    for lo, hi in zip(edges[:-1], edges[1:]):
-        sel = cell.in_track & ~rails & (cell.perp >= lo) & (cell.perp < hi)
-        dens.append(like[sel].mean() if sel.sum() >= 10 else np.nan)
-    dens = np.array(dens)
-    baseline = np.nanmean(dens[np.abs(centre_bins) > 0.15])
-    core = np.nanmean(dens[np.abs(centre_bins) < 0.08])
-    # The run of bins around the axis whose density holds at least
-    # half-way from the baseline to the core (bins covered by the
-    # rails have no data and are crossed).  A run, not every such
-    # bin: slab seams outside the ties are dark lines too.
-    tie_len = float("nan")
-    if core - baseline > 0.15:
-        thr = baseline + 0.5 * (core - baseline)
-        i0 = int(np.argmin(np.abs(centre_bins)))
-        lo_i = hi_i = i0
-        while lo_i > 0 and not dens[lo_i - 1] < thr:
-            lo_i -= 1
-        while hi_i < len(dens) - 1 and not dens[hi_i + 1] < thr:
-            hi_i += 1
-        tie_len = edges[hi_i + 1] - edges[lo_i]
-        zone = (cell.perp >= edges[lo_i]) & (cell.perp < edges[hi_i + 1])
-    else:
-        zone = np.abs(cell.perp) < 0.1
+        np.exp(-2j * math.pi * phase / per).sum()))
+    lum = cell.lum[cell.in_track & mask]
+    rgb = cell.rgb[cell.in_track & mask]
+    light = lum > np.median(lum)
     return {
-        "period": period, "tie_rgb": tie_rgb, "tie_len": tie_len,
-        "mask": like & zone,
+        "period": period,
+        "light_rgb": rgb[light].mean(axis=0),
+        "dark_rgb": rgb[~light].mean(axis=0),
+        "tie_len": float(np.ptp(cell.perp[mask])),
     }
 
 
@@ -284,7 +255,7 @@ def coverage_profile(cells):
 
 def _ballast_pixels(cells, rail_masks, tie_masks, lo, hi):
     """RGB of ballast pixels with `lo <= |perp| < hi`: opaque, not a
-    rail pixel, not tie-like."""
+    rail pixel, not a tie."""
     px = [cell.rgb[cell.in_track & ~rails & ~ties
                    & (np.abs(cell.perp) >= lo) & (np.abs(cell.perp) < hi)]
           for cell, rails, ties in zip(cells, rail_masks, tie_masks)]
@@ -385,11 +356,9 @@ def _ints(rgb):
 
 
 def measure(name: str):
-    sheet = Image.open(HERE / f"{name}.png").convert("RGB")
-    cells = [Cell(sheet, row, col, yaw)
-             for row, col, _name, yaw, _label in DEFAULT_STRAIGHTS]
+    cells = _cells(name)
     rails = [measure_rails(c) for c in cells]
-    ties = [measure_ties(c, r["mask"]) for c, r in zip(cells, rails)]
+    ties = [measure_ties(c, mask) for c, mask in zip(cells, tie_masks())]
     radius, cov = coverage_profile(cells)
     return cells, rails, ties, radius, cov
 
@@ -398,24 +367,24 @@ def report(name: str):
     cells, rails, ties, radius, cov = measure(name)
     print(f"=== {name} ===")
     for (_r, _c, label, _y, _l), rl, ti in zip(DEFAULT_STRAIGHTS, rails, ties):
-        length = (f"{ti['tie_len']:.2f}" if ti["tie_len"] == ti["tie_len"]
-                  else "n/a (ties too faint)")
         print(f"  {label}: rail head {_ints(rl['head_rgb'])} shadow "
               f"{_ints(rl['shadow_rgb'])} half-gauge {rl['half_gauge']:.5f}; "
-              f"tie {_ints(ti['tie_rgb'])} pitch {ti['period']:.4f} "
-              f"length {length}")
+              f"tie {_ints(ti['light_rgb'])} and {_ints(ti['dark_rgb'])} "
+              f"pitch {ti['period']:.4f} length {ti['tie_len']:.2f}")
     half_gauge = float(np.mean([r["half_gauge"] for r in rails]))
-    print(f"  rail_color = {_model(rails[0]['head_rgb'])}  "
+    print(f"  rail_colors = ({_model(rails[0]['head_rgb'])}, "
+          f"{_model(rails[0]['shadow_rgb'])})  "
           f"rail_gauge_half = {half_gauge:.4f}")
-    print(f"  tie_color = {_model(np.mean([t['tie_rgb'] for t in ties], axis=0))}")
+    light, dark = (_model(np.mean([t[k] for t in ties], axis=0))
+                   for k in ("light_rgb", "dark_rgb"))
+    print(f"  tie_colors = ({light}, {dark})")
     print("  coverage by |perp|, every 0.02: "
           + " ".join(f"{c:.2f}" for c in cov[::2]))
     print("  ballast_bands (inner, outer, keep, color):")
     for band in fit_bands(cells, [r["mask"] for r in rails],
-                          [t["mask"] for t in ties], radius, cov):
+                          tie_masks(), radius, cov):
         print(f"    BallastBand{band},")
-    lengths = [t["tie_len"] for t in ties if t["tie_len"] == t["tie_len"]]
-    return (half_gauge, float(np.mean(lengths)) if lengths else float("nan"),
+    return (half_gauge, float(np.mean([t["tie_len"] for t in ties])),
             float(np.mean([t["period"] for t in ties])))
 
 
@@ -424,7 +393,7 @@ def main(argv: list[str]) -> None:
     print(f"top-face shade {SHADE:.4f}; model colour = observed / shade")
     family = np.array([report(name) for name in names])
     if len(names) > 1:
-        lo, hi = np.nanmin(family, axis=0), np.nanmax(family, axis=0)
+        lo, hi = family.min(axis=0), family.max(axis=0)
         print("=== across tiers (min .. max) ===")
         for label, a, b in zip(("half-gauge", "tie length", "tie pitch"), lo, hi):
             print(f"  {label}: {a:.4f} .. {b:.4f}")

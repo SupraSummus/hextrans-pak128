@@ -17,12 +17,13 @@ from pathlib import Path
 from infrastructure.rail_tracks.rail_params import (
     BallastBand, RailCrossSection, RailParams)
 from tools.threed.building_kit import rewrite_images
+from tools.threed.square_diff import straights
 from tools.threed.way_bake import bake_way_atlases, dat_image_lines
 
 TRAM_DIR = Path(__file__).resolve().parent.parent
 
-RAIL = (198, 186, 179)
-TIE = (140, 126, 90)
+RAIL = ((198, 186, 179), (86, 67, 57))
+TIE = ((148, 133, 90), (128, 119, 100))
 CORE, EDGE = 0.12, 0.15
 
 
@@ -33,9 +34,9 @@ def _bed(core, edge) -> tuple[BallastBand, ...]:
 
 def _tier(name, bed=(), *, n_ties=0, **kw) -> RailParams:
     """Ties, where a tier lays them, span the core."""
-    return RailParams(name=name, ballast_bands=bed, tie_color=TIE,
-                      rail_color=RAIL, tie_half_w=CORE, n_ties=n_ties,
-                      buffer_stops=False, **kw)
+    return RailParams(name=name, ballast_bands=bed, tie_colors=TIE,
+                      rail_colors=RAIL, tie_half_w=CORE, n_ties=n_ties,
+                      rail_foot_half_w=0.016, buffer_stops=False, **kw)
 
 
 TIERS = (
@@ -63,6 +64,12 @@ def bake_pakset() -> None:
                          **kw)
         rewrite_images(TRAM_DIR / f"{p.name}.dat",
                        {p.name: dat_image_lines(p.name, **kw)})
+
+
+def square_views():
+    return [v for p in TIERS for v in straights(
+        f"infrastructure/tram_tracks/{p.name}.dat/{p.name}",
+        RailCrossSection(p))]
 
 
 if __name__ == "__main__":

@@ -30,9 +30,8 @@ RAIL_060_BRIDGE = br.BridgeParams(
     support=_TRESTLE,
     sides=(br.Railing(top_z=0.10, color=_TIMBER,
                       bars=((0.085, 0.10), (0.05, 0.062))),),
-    track=br.DeckTrack(replace(RAIL_060, tie_half_w=0.18, n_ties=18,
-                               tie_color=(112, 88, 50)),
-                       tie_half_along=0.02),
+    track=br.DeckTrack(replace(RAIL_060, tie_half_w=0.18,
+                               tie_colors=((140, 110, 64), (84, 66, 36)))),
     pillar=_TRESTLE,
 )
 
@@ -89,21 +88,25 @@ RAIL_400_BRIDGE = br.BridgeParams(
 # them, the pier pillar standing on below (`bridge.TILES`).
 _ARCH_DECK_BOTTOM = -0.04
 _BLUE_STEEL = (48, 100, 137)
+# Blocks of the masonry (`bridge.Emit.stone`), whose joints darken it.
+_RUBBLE, _BRICK = (0.065, 0.05), (0.085, 0.045)
 
 
-def _viaduct(name, rail, *, stone, ring, pier_half, parapet):
+def _viaduct(name, rail, *, stone, ring, pier_half, parapet, block=None):
     # The deck is ballasted edge to edge; the track's bed thins out
     # over a deck in its shoulder colour.
     deck = br.Deck(half_w=0.5, bottom_z=_ARCH_DECK_BOTTOM,
-                   color=rail.ballast_bands[1].color)
+                   color=stone, floor=rail.ballast_bands[1].color,
+                   grain=rail.grain)
     return br.BridgeParams(
         name=name,
         deck=deck,
         support=br.Arch(spring_z=-0.33, crown_z=-0.08, pier_half=pier_half,
-                        color=stone, ring_color=ring),
+                        color=stone, ring_color=ring, block=block),
         sides=(parapet,),
         track=br.DeckTrack(rail, bed_half_w=0.44),
-        pillar=br.BoxPillar(half_side=0.44, along_aspect=pier_half / 0.44, color=stone),
+        pillar=br.BoxPillar(half_side=0.44, along_aspect=pier_half / 0.44,
+                            color=stone, block=block),
     )
 
 
@@ -113,11 +116,13 @@ def _stone_parapet(post):
 
 
 RAIL_120_BRIDGE = _viaduct(
-    "rail_120_bridge", RAIL_120, stone=(159, 147, 135), ring=(195, 193, 187),
-    pier_half=0.125, parapet=_stone_parapet((195, 193, 187)))
+    "rail_120_bridge", RAIL_120, stone=(184, 170, 152), ring=(195, 193, 187),
+    pier_half=0.125, parapet=_stone_parapet((195, 193, 187)),
+    block=_RUBBLE)
 RAIL_140_BRIDGE = _viaduct(
-    "rail_140_bridge", RAIL_140, stone=(179, 159, 139), ring=(201, 195, 185),
-    pier_half=0.125, parapet=_stone_parapet((201, 195, 185)))
+    "rail_140_bridge", RAIL_140, stone=(208, 176, 138), ring=(201, 195, 185),
+    pier_half=0.125, parapet=_stone_parapet((201, 195, 185)),
+    block=_BRICK)
 RAIL_160_BRIDGE = _viaduct(
     "rail_160_bridge", RAIL_160, stone=(181, 181, 180), ring=(200, 200, 199),
     pier_half=0.125, parapet=_stone_parapet((200, 200, 199)))
@@ -146,9 +151,10 @@ def _open_deck(name, rail, pillar, **parts):
         **parts)
 
 
-def _wall_pier(color, half_across=0.188, half_along=0.063):
+def _wall_pier(color, half_across=0.188, half_along=0.063, block=None):
     return br.BoxPillar(half_side=half_across,
-                        along_aspect=half_along / half_across, color=color)
+                        along_aspect=half_along / half_across, color=color,
+                        block=block)
 
 
 # rail_060b / rail_080 — deck girder: the lattice under the deck edges.
@@ -159,7 +165,7 @@ RAIL_060B_BRIDGE = _open_deck(
     pillar=br.TwinPillar(half_w=0.17, leg_half=0.05, color=_STEEL))
 RAIL_080_BRIDGE = _open_deck(
     "rail_080_bridge", RAIL_080, support=_DECK_GIRDER,
-    pillar=_wall_pier((145, 137, 121)))
+    pillar=_wall_pier((168, 158, 140), block=_RUBBLE))
 
 # rail_080b — through girder: a low lattice beside the deck.
 RAIL_080B_BRIDGE = _open_deck(
@@ -169,7 +175,7 @@ RAIL_080B_BRIDGE = _open_deck(
 # rail_100 — through truss, one per tile.
 RAIL_100_BRIDGE = _open_deck(
     "rail_100_bridge", RAIL_100, sides=(replace(_TRUSS, leaning="tile"),),
-    pillar=_wall_pier((171, 148, 127)))
+    pillar=_wall_pier((198, 171, 147), block=_RUBBLE))
 
 # rail_120b — through truss running on over the whole bridge.
 RAIL_120B_BRIDGE = _open_deck(
@@ -181,7 +187,8 @@ RAIL_120B_BRIDGE = _open_deck(
 RAIL_200_BRIDGE = br.BridgeParams(
     name="rail_200_bridge",
     deck=br.Deck(half_w=0.47, bottom_z=-0.05, color=_STEEL,
-                 floor=RAIL_200.ballast_bands[1].color),
+                 floor=RAIL_200.ballast_bands[1].color,
+                 grain=RAIL_200.grain),
     sides=(replace(_GIRDER, half_w=0.485, on_ramp=True),),
     track=br.DeckTrack(RAIL_200, bed_half_w=0.44),
     pillar=br.TwinPillar(half_w=0.36, leg_half=0.14, color=_STEEL,

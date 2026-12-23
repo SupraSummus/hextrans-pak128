@@ -7,7 +7,7 @@ the bands look like.
 
 Shapes, by the set of edges the way leaves the tile through:
 
-- no edge: the centre point;
+- no edge: the centre point, `s` and `v` as on the N-S straight;
 - one edge: a leg from the midpoint to the centre, cut square there,
   or ending round (`round_end`);
 - two or more: the paths between them in turn around the tile,
@@ -143,7 +143,7 @@ def centreline_field(edges, px, py, *, round_end: bool = False) -> Field:
     py = np.asarray(py, dtype=np.float64)
     ones = np.ones_like(px)
     if not edges:
-        return Field(np.hypot(px, py), 0 * ones, 0 * ones, ones * STRAIGHT)
+        return Field(np.hypot(px, py), py + APOTHEM, px, ones * STRAIGHT)
     if len(edges) == 1:
         s, v, d = _legs(edges, px, py)
         if round_end:
@@ -196,6 +196,62 @@ def pixel_noise(sx, sy, salt: int):
     for the grain of a painted surface."""
     return hash_noise01(sx.astype(np.uint32) + np.uint32(salt * 7919),
                         sy.astype(np.uint32) + np.uint32(salt * 104729))
+
+
+def value_noise(u, v, salt: int, wrap=None):
+    """Noise in [0, 1) that varies smoothly over the unit cells of `u`
+    and `v`; `u` starts again after `wrap` cells, if given, so that a
+    texture laid along a way goes on into the next tile."""
+    iu, iv = np.floor(u), np.floor(v)
+    fu, fv = (f * f * (3 - 2 * f) for f in (u - iu, v - iv))
+
+    def at(du, dv):
+        k = (iu + du).astype(np.int64)
+        if wrap is not None:
+            k %= wrap
+        j = (iv + dv).astype(np.int64)
+        return hash_noise01((k + salt * 7919).astype(np.uint32),
+                            (j + salt * 104729).astype(np.uint32))
+    return (at(0, 0) * (1 - fu) + at(1, 0) * fu) * (1 - fv) + \
+        (at(0, 1) * (1 - fu) + at(1, 1) * fu) * fv
+
+
+# The texture of loose stone or worn asphalt: the colour of its dark and
+# of its light parts, as shares of the middle one by channel.
+Grain = tuple[tuple[float, float, float], tuple[float, float, float]]
+
+
+def grained(grain: Grain, s, v, length, noise, *, cell: float,
+            streak: float = 0.0):
+    """Factors `(n, 3)` for the ground at `s` along a way `length` long
+    and `v` across it: patches about `cell` wide and the grain of
+    `noise`, and stripes along the way for a share `streak` of it."""
+    n = np.maximum(1, np.round(length / cell)).astype(np.int64)
+    t = 3.2 * (value_noise(s * n / length, v / cell, 5, n) - 0.5) + \
+        1.5 * (noise - 0.5)
+    if streak:
+        n = np.maximum(1, np.round(length / (6 * cell))).astype(np.int64)
+        t = t + 3.2 * streak * (
+            value_noise(s * n / length, v / cell, 6, n) - 0.5)
+    dark, light = (np.array(g) - 1 for g in grain)
+    return 1 + np.where(t[:, None] < 0, -t[:, None] * dark,
+                        t[:, None] * light)
+
+
+# Width of the clumps of stones in a track's bed, and how much of it lies
+# in stripes along the track.
+STONES, STRIPES = 0.05, 0.8
+
+
+def gravel(color, grain: Grain, fr, length: float):
+    """Shader of a bed of stones along the ground frame `fr`
+    (`solids.Frame`), `length` long."""
+    def shader(wx, wy, sx, sy):
+        s, v = fr.local(wx, wy)
+        return np.array(color, float) * grained(
+            grain, s, v, length, pixel_noise(sx, sy, 4), cell=STONES,
+            streak=STRIPES), np.ones(len(wx), bool)
+    return shader
 
 
 def hex_cover_quad(z: float):
