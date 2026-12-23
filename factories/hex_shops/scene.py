@@ -230,7 +230,7 @@ def car_dealer():
               ink=(246, 206, 70), board=(40, 40, 44), off=0.006)
     add_block(model, fr, -0.78, -0.755, 0.52, 1.48, 0.5, 0.78, (150, 40, 36))
     wall_sign(model, fr, "SERVICE", (1.0, -0.75), "p", 1, 0.55, dot=0.026,
-              ink=WHITE, board=(180, 40, 36), off=0.0)
+              ink=WHITE, board=(180, 40, 36), off=0.0, bold=True)
     wall_sign(model, fr, "CARS", (-1.55, -0.6), "s", 1, 0.72, dot=0.03,
               ink=(246, 206, 70), board=(40, 40, 44))
     wall_sign(model, fr, "SALE", (-1.36, 2.0), "p", 1, 0.2, dot=0.028,
@@ -349,7 +349,7 @@ def furniture_store():
     add_block(model, fr, e - 0.17, e - 0.135, -1.24, 1.24, top + 0.03,
               top + 0.36, (60, 66, 160))
     wall_sign(model, fr, "HOME MARKET", (0.0, e - 0.14), "p", 1, top + 0.08,
-              dot=0.036, ink=(255, 255, 250), board=(60, 66, 160))
+              dot=0.036, ink=(255, 255, 250), board=(60, 66, 160), bold=True)
     # The entrance, sale boards on the flanks and in the car park.
     add_block(model, fr, e - 0.05, e + 0.18, -0.32, 0.32, 0.0, 0.3,
               (214, 216, 226), side_shader=curtain(
@@ -360,7 +360,8 @@ def furniture_store():
         wall_quad(model, fr, (-1.55, q), (-0.35, q), 0.2, 0.95, 0.01,
                   (238, 238, 234), (0, -side))
         wall_sign(model, fr, "SALE", (-0.95, q), "s", side, 0.62, dot=0.04,
-                  ink=(40, 40, 150), board=(238, 238, 234), off=0.02)
+                  ink=(40, 40, 150), board=(238, 238, 234), off=0.02,
+                  bold=True)
         for s0, s1, z0, z1 in ((-1.35, -0.55, 0.32, 0.42),
                                (-1.35, -1.22, 0.42, 0.55),
                                (-0.68, -0.55, 0.42, 0.55)):
@@ -373,7 +374,7 @@ def furniture_store():
                  (90, 92, 98))
     add_block(model, bb, -0.03, 0.0, -0.36, 0.36, 0.17, 0.46, (238, 238, 234))
     wall_sign(model, bb, "SALE", (0.0, 0.0), "p", 1, 0.22, dot=0.032,
-              ink=(190, 40, 40), board=(238, 238, 234), off=0.004)
+              ink=(190, 40, 40), board=(238, 238, 234), off=0.004, bold=True)
     parked(model, fr, [(1.52, -1.59 + 0.22 * k) for k in (0, 1, 3, 4, 7, 9, 11)],
            seed=3)
     parked(model, fr, [(2.25, -1.59 + 0.22 * k) for k in (1, 2, 5, 11)],
@@ -801,7 +802,8 @@ def red_station():
         add_block(model, FR, s - 0.024, s + 0.024, *r, GOLD)
     for side in (1, -1):
         wall_sign(model, FR, "GAS", (c, s + side * 0.02), "p", side, 0.497,
-                  dot=0.0185, ink=(16, 10, 10), board=None, off=0.006)
+                  dot=0.0185, ink=(16, 10, 10), board=None, off=0.006,
+                  bold=True)
     rng = random.Random(3)
     for _ in range(26):
         q = (rng.uniform(1.04, 1.24), rng.uniform(-0.62, -0.33))

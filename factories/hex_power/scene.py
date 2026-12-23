@@ -237,7 +237,7 @@ def old_powerplant():
     for text, s, z in (("POWER PLANT", 0.055, 0.82), ("RUG", -0.31, 0.98),
                        ("CORP", 0.34, 0.98)):
         wall_sign(model, FR, text, (s, -1.2), "s", -1, z, dot=0.0172,
-                  ink=red, board=None)
+                  ink=red, board=None, bold=True)
     on_wall(model, FR, "p", -1.2, (0.29,), 0.33, 0.45, 0.66, (58, 64, 66))
     on_wall(model, FR, "p", -1.2, (0.17, 0.25, 0.33, 0.41), 0.055, 0.47, 0.64,
             (206, 216, 220), 0.012)

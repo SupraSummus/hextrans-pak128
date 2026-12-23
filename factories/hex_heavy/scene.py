@@ -328,9 +328,9 @@ def car_assembly_plant():
         add_block(model, fr, -2.1, -1.85, -2.6 + 0.85 * k, -2.2 + 0.85 * k,
                   0.52, 0.58, (150, 176, 198), side_color=(190, 194, 196))
     wall_sign(model, fr, "SIMUCARS", (0.95, -0.1), "p", 1, 0.78, dot=0.03,
-              ink=(30, 34, 44), board=(236, 228, 178))
+              ink=(30, 34, 44), board=(236, 228, 178), bold=True)
     wall_sign(model, fr, "ASSEMBLY PLANT", (-0.05, 0.3), "p", 1, 0.585,
-              dot=0.014, ink=WHITE, board=BLUE)
+              dot=0.014, ink=WHITE, board=BLUE, bold=True)
     roof_units(model, fr, ((-0.9, 0.3), (-0.6, 1.8), (-1.0, 1.4)), 1.05,
                size=0.1)
     roof_units(model, fr, ((-1.9, 2.9), (0.1, -0.6)), 0.66, size=0.08)
@@ -517,7 +517,7 @@ def electronics_factory():
     solar(model, fr, -1.4, -0.2, 4, 5, 0.7)
     solar(model, fr, -0.3, -0.2, 4, 5, 0.7)
     wall_sign(model, fr, "ELECTRONICS", (0.17, 2.1), "p", 1, 0.76, dot=0.019,
-              ink=(196, 40, 36), board=PANEL)
+              ink=(196, 40, 36), board=PANEL, bold=True)
     # Ducts over the hall roof.
     for s in (-0.55, 0.65):
         pipe(model, fr, ((s, 0.9, 0.52), (s, 0.9, 0.7), (s, 2.62, 0.7),
@@ -630,7 +630,7 @@ def classical_goods():
     add_block(model, fr, -0.5, -0.1, -1.3, -0.95, top, top + 0.16, stone,
               top_shader=felt(fr, (110, 106, 100)))
     wall_sign(model, fr, "KUBES & CO", (0.8, 0.05), "p", 1, 0.98, dot=0.024,
-              ink=(240, 226, 200), board=(92, 54, 42))
+              ink=(240, 226, 200), board=(92, 54, 42), bold=True)
     # Gates in the re-entrant yard, an ornate front door.
     for p in (0.35, 0.78, 1.2):
         arched_door(model, fr, p, 0.05, 0.13, 0.2, (64, 54, 48))

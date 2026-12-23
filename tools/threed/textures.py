@@ -331,31 +331,54 @@ FONT = {
     "&": "4AA4AA5", "-": "0006000", ".": "0000004", "!": "4444404",
     " ": "0000000",
 }
+# The same letters six dots wide with uprights of two, a row in two octal
+# digits.
+BOLD = {
+    "A": "36636377636363", "B": "76636376636376", "C": "36636060606336",
+    "D": "76636363636376", "E": "77606076606077", "F": "77606076606060",
+    "G": "36636067636337", "H": "63636377636363", "I": "14141414141414",
+    "J": "03030303036336", "K": "63636674666363", "L": "60606060606077",
+    "M": "63777777636363", "N": "63737377676763", "O": "36636363636336",
+    "P": "76636376606060", "Q": "36636363676335", "R": "76636376666363",
+    "S": "36636036036336", "T": "77141414141414", "U": "63636363636336",
+    "V": "63636363363614", "W": "63636377777763", "X": "63633614366363",
+    "Y": "63633614141414", "Z": "77030614306077", "0": "36636363636336",
+    "1": "14341414141436", "2": "36630316306077", "3": "36630316036336",
+    "4": "07173363770303", "5": "77607603036336", "6": "36636076636336",
+    "7": "77030606141414", "8": "36636336636336", "9": "36636337036336",
+    "&": "34666634676235", "-": "00000036000000", ".": "00000000001414",
+    "!": "14141414140014", " ": "00000000000000",
+}
 
 
-def lettering(fr: Frame, text, ink, board, *, along, start, z0, dot):
+def lettering(fr: Frame, text, ink, board, *, along, start, z0, dot,
+              bold=False):
     """`text` in dots `dot` across on a board: the first letter's left
     edge at `start` of the frame axis `along` (`"s"` or `"p"`), reading
     towards larger values when `dot` counts up, its foot at `z0`.  With
     a negative `start` step (`dot < 0`) it reads the other way.
-    `board` None paints the letters only."""
-    rows = [[int(FONT[c][r], 16) for c in text] for r in range(7)]
-    bits = np.array([[bool(v >> (3 - k) & 1) if k < 4 else False
-                      for v in row for k in range(5)] for row in rows])
+    `board` None paints the letters only.  `bold` letters are as large,
+    in narrower dots."""
+    font, base, digits, wide = (BOLD, 8, 2, 6) if bold else (FONT, 16, 1, 4)
+    rows = [[int(font[c][r * digits:(r + 1) * digits], base) for c in text]
+            for r in range(7)]
+    bits = np.array([[bool(v << 1 >> (wide - k) & 1) for v in row
+                      for k in range(wide + 1)] for row in rows])
+    step = dot * (5 / (wide + 1))
     ink = np.array(ink, float)
-    base = None if board is None else np.array(board, float)
+    back = None if board is None else np.array(board, float)
 
     def shader(wx, wy, sx, sy, wz):
         t = fr.local(wx, wy)[0 if along == "s" else 1]
-        c = np.floor((t - start) / dot).astype(int)
+        c = np.floor((t - start) / step).astype(int)
         r = 6 - np.floor((wz - z0) / abs(dot) / 1.05).astype(int)
         ok = (c >= 0) & (c < bits.shape[1]) & (r >= 0) & (r < 7)
         on = np.zeros(len(wx), bool)
         on[ok] = bits[r[ok], c[ok]]
-        rgb = np.zeros((len(wx), 3)) if base is None \
-            else np.repeat(base[None], len(wx), 0)
+        rgb = np.zeros((len(wx), 3)) if back is None \
+            else np.repeat(back[None], len(wx), 0)
         rgb[on] = ink
-        return rgb, on if base is None else np.ones(len(wx), bool)
+        return rgb, on if back is None else np.ones(len(wx), bool)
     return _z(shader)
 
 

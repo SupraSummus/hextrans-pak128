@@ -351,7 +351,7 @@ def swift(model, side, wall, at, z0, dot=0.0194):
     axis, facing = ("p", 1) if side == "s" else (
         "s", 1 if side == "back p" else -1)
     wall_sign(model, FR, "SWIFT", (at, wall), axis, facing, z0, dot=dot,
-              ink=(255, 255, 255), board=None, off=0.008)
+              ink=(255, 255, 255), board=None, off=0.008, bold=True)
     half, h, t = 0.03 + text_width("SWIFT", dot) / 2, 7.4 * dot, 0.014
     a, b, low, high = at - half, at + half, z0 - 0.03, z0 + h + 0.03
     for r in ((a, b, low, low + t), (a, b, high - t, high),

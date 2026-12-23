@@ -354,7 +354,7 @@ def wheels(model, f: Frame, spots, half_w, r):
 
 
 def wheel(model, f: Frame, s, p, r, hub, *, w=0.036):
-    """A round wheel with a `hub`, for what is larger than a car."""
+    """A round wheel with a `hub`."""
     axle = along(f, s, p, 90)
     log(model, axle, 0, 0, r, w, r, 12, bark=TYRE, end=TYRE)
     log(model, axle, 0, 0, r, w + 0.006, r * 0.62, 10, bark=hub, end=hub)
@@ -587,7 +587,8 @@ def text_width(text, dot):
 
 
 def wall_sign(model, fr: Frame, text, at, along_axis, facing, z0, *, dot=0.022,
-              ink=(240, 236, 220), board=(150, 40, 34), off=0.014, pad=2):
+              ink=(240, 236, 220), board=(150, 40, 34), off=0.014, pad=2,
+              bold=False):
     """`text` on the wall that faces `facing` (±1) along the other axis,
     reading left to right from outside.  `at` is `(centre, wall)`: the
     middle of the sign along `along_axis` (`"s"` or `"p"`) and where the
@@ -601,7 +602,7 @@ def wall_sign(model, fr: Frame, text, at, along_axis, facing, z0, *, dot=0.022,
     half = width / 2 + pad * dot
     z1 = z0 + 7 * dot * 1.05
     paint = lettering(fr, text, ink, board, along=along_axis, start=start,
-                      z0=z0, dot=right * dot)
+                      z0=z0, dot=right * dot, bold=bold)
     q = wall + facing * off
     m = pad * dot * 0.7
     if along_axis == "p":

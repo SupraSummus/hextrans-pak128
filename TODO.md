@@ -269,15 +269,6 @@ which only `factories/hex_country` still uses.
 Next move: remodel its farms after their originals with the new one
 and delete the other.
 
-**Thin lettering.**
-`textures.lettering` draws strokes one dot wide,
-so signs such as GOODS and OFFICE on `modern_warehouse_big`
-are fainter than pak128's bold ones.
-Widening the strokes by half a dot was tried:
-it helps some signs and fills the holes of O, G and A on others.
-Next move: add a second, bold `FONT` with letters six dots wide,
-and use it where the original's sign is bold.
-
 **Three tipped heaps.**
 `props.pile`, `hex_quarries.pile` and `factory_kit.heap`
 draw the same loose heap,
