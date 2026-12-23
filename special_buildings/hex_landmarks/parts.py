@@ -1,0 +1,187 @@
+"""What the landmarks share: colours, the season, the ground they stand
+on, walls, trees, domes."""
+from __future__ import annotations
+
+import math
+
+from tools.threed.building_kit import add_beam, wall_quad
+from tools.threed.props import along, pitched, shade
+from tools.threed.shaders import speckle_shader
+from tools.threed.sights import arch_door
+from tools.threed.solids import (
+    Frame, add_face, add_frustum, add_solid, add_spheroid, ngon)
+from tools.threed.textures import foliage, render_coat, yard
+
+SNOW = (238, 240, 244)
+COBBLE = (124, 128, 114)
+LAWN = (96, 140, 62)
+DARK_STONE = (58, 56, 62)
+GOLD = (222, 186, 70)
+WHITE = (236, 236, 232)
+RED = (190, 46, 40)
+SLATE = (84, 86, 96)
+GLASS = (60, 72, 92)
+LEAF = (64, 112, 52)
+TRUNK = (84, 60, 42)
+PLOT = 0.62     # half a square plot that just fits in the hex
+
+
+class Look:
+    """What a builder needs besides the frame: the season."""
+
+    def __init__(self, snow: bool):
+        self.snow = snow
+
+    def roof(self, colour):
+        return SNOW if self.snow else colour
+
+    def lawn(self, colour=LAWN):
+        return tuple(int(c * 0.3 + s * 0.7) for c, s in zip(colour, SNOW)) \
+            if self.snow else colour
+
+
+def paved(model, fr: Frame, look: Look, colour, half=1.0, *, zones=(),
+          discs=(), **kw):
+    """Ground of `colour` on the square `half` either side of the centre,
+    on all of the hex by default (`CLAUDE.md`, "Buildings and their
+    ground"), painted over as by `textures.yard`, under snow in winter."""
+    add_face(model, [fr.world(s, p, 0.003) for s, p in
+                     ((-half, -half), (half, -half), (half, half),
+                      (-half, half))], colour, outward=fr.world(0, 0, -1),
+             shader=yard(fr, look.lawn(colour),
+                         zones=[(*z[:4], look.lawn(z[4])) for z in zones],
+                         discs=[(*d[:3], look.lawn(d[3])) for d in discs],
+                         **kw))
+
+
+CORNERS = ((-1, -1), (1, -1), (1, 1), (-1, 1))     # left, front, right, back
+
+
+def bed_square(model, fr: Frame, look: Look, colour=(96, 140, 48)):
+    """Cobbles with a square bed in each corner, a pale kerb round it."""
+    beds = [(min(a * 0.25, a * 0.6), max(a * 0.25, a * 0.6),
+             min(b * 0.25, b * 0.6), max(b * 0.25, b * 0.6))
+            for a, b in CORNERS]
+    paved(model, fr, look, COBBLE, PLOT, setts=0.045, grain=0.4, zones=[
+        z for s0, s1, p0, p1 in beds for z in (
+            (s0 - 0.02, s1 + 0.02, p0 - 0.02, p1 + 0.02, (176, 178, 166)),
+            (s0, s1, p0, p1, colour))])
+
+
+def cypress(model, fr: Frame, s, p, r, h, look: Look, colour=(46, 134, 28),
+            z=0.0):
+    """A slim tree on a short trunk, standing on `z`."""
+    add_frustum(model, fr, s, p, 0.015, 0.015, z, z + 0.2 * h, TRUNK, n=5)
+    colour = look.lawn(colour)
+    lathe(model, fr, s, p, [
+        (z + q * h, r * k, colour) for q, k in
+        ((0.12, 0.6), (0.35, 1.0), (0.7, 0.62), (1.0, 0.0))],
+        n=8, side_shader=foliage(colour))
+
+
+def broadleaf(model, fr: Frame, s, p, h, r, look: Look, colour=(62, 100, 44)):
+    """A tree `h` tall whose crown, `r` round, narrows to its top."""
+    add_frustum(model, fr, s, p, 0.05 * h, 0.025 * h, 0.0, 0.5 * h, TRUNK,
+                n=6)
+    colour = look.lawn(colour)
+    for k in range(5):
+        a = 2.4 * k + 5 * s
+        c = shade(colour, 0.84 + 0.07 * (k % 3))
+        add_spheroid(model, fr, s + 0.5 * r * math.cos(a),
+                     p + 0.5 * r * math.sin(a), (0.46 + 0.04 * (k % 3)) * h,
+                     0.52 * r, c, rings=5, n=8, shader=foliage(c))
+    for z, q, k in ((0.62, 0.68, 0.96), (0.77, 0.5, 1.06), (0.89, 0.26, 1.14)):
+        c = shade(colour, k)
+        add_spheroid(model, fr, s, p, z * h, q * r, c, rings=5, n=9,
+                     rise=0.9, shader=foliage(c))
+
+
+def railing(model, fr: Frame, s, p, r, z, h, colour, *, n=14):
+    """A round balustrade of posts and two rails, on `z`."""
+    ring = ngon(s, p, r, n)
+    for (a, b), (c, d) in zip(ring, ring[1:] + ring[:1]):
+        limb(model, fr, [(a, b, z), (a, b, z + h)], 0.012, colour)
+        for q in (h * 0.55, h):
+            limb(model, fr, [(a, b, z + q), (c, d, z + q)], 0.01, colour)
+
+
+def bays(side, wall, at, w):
+    """Ends and inward direction of stretches `w` wide at each of `at`
+    along a wall that shows: the one at `wall` that faces `+s` (`side`
+    "s") or `-p` ("p")."""
+    for t in at:
+        a, b = t - w / 2, t + w / 2
+        yield ((wall, a), (wall, b), (-1, 0)) if side == "s" else \
+            ((a, wall), (b, wall), (0, 1))
+
+
+def on_wall(model, fr: Frame, side, wall, at, w, z0, z1, colour, off=0.006):
+    """A plate on each of the `bays`."""
+    for a, b, inward in bays(side, wall, at, w):
+        wall_quad(model, fr, a, b, z0, z1, off, colour, inward)
+
+
+def arches(model, fr: Frame, side, wall, at, w, h, colour, surround):
+    """An `arch_door` on each of the `bays`."""
+    for a, b, inward in bays(side, wall, at, w):
+        arch_door(model, fr, a, b, inward, h, colour, surround)
+
+
+def gabled(model, fr: Frame, s0, s1, p0, p1, eave, ridge, wall, roof, *,
+           ridge_on="s", coat=None, **kw):
+    """`pitched`, its ridge along `s` or `p` of the frame."""
+    if ridge_on == "p":
+        fr = along(fr, 0.0, 0.0, 90)
+        s0, s1, p0, p1 = p0, p1, -s1, -s0
+    pitched(model, fr, s0, s1, p0, p1, eave, ridge,
+            coat or render_coat(fr, wall), roof, wall_colour=wall, **kw)
+
+
+def viewer(fr: Frame, s=0.0, p=0.0) -> Frame:
+    """Frame at `(s, p)` whose `s` comes towards the camera, `p` to the
+    right: the way the statues look."""
+    return along(fr, s, p, -45)
+
+
+def loft(model, f: Frame, rings, colour, *, n=10):
+    """A skin over ovals `(z, s, p, half s, half p)`, one above another."""
+    def oval(z, s, p, rs, rp):
+        return [f.world(s + rs * math.cos(a), p + rp * math.sin(a), z)
+                for a in (2 * math.pi * k / n for k in range(n))]
+    for a, b in zip(rings, rings[1:]):
+        add_solid(model, oval(*a), oval(*b), colour)
+
+
+def limb(model, f: Frame, points, w, colour):
+    """A beam `w` thick through `(s, p, z)` points."""
+    for a, b in zip(points, points[1:]):
+        add_beam(model, f.world(*a), f.world(*b), w, colour)
+
+
+def dome(model, fr: Frame, s, p, z, r, colour, *, n=16, rise=1.0):
+    """A hemisphere; `rise` scales its height."""
+    add_spheroid(model, fr, s, p, z, r, colour, rise=rise, dome=True,
+                 rings=5, n=n)
+
+
+def lathe(model, fr: Frame, s, p, rings, *, n=20, **kw):
+    """Frusta on one axis: `rings` of `(z, r, colour)` from the ground up,
+    the colour that of the side up to the next.  Two rings at one height
+    make a step."""
+    for (z0, r0, colour), (z1, r1, _) in zip(rings, rings[1:]):
+        if z1 > z0:
+            add_frustum(model, fr, s, p, r0, r1, z0, z1, colour, n=n, **kw)
+
+
+def spire(model, fr: Frame, s, p, z, w, h, colour):
+    add_frustum(model, fr, s, p, w * 1.42, 0.0, z, z + h, colour, n=4,
+                side_shader=speckle_shader(colour))
+
+
+def slab(model, fr: Frame, look: Look, rect, colour):
+    """Paving on `rect`, `(s0, s1, p0, p1)`, alone."""
+    s0, s1, p0, p1 = rect
+    add_face(model, [fr.world(s, p, 0.003) for s, p in
+                     ((s0, p0), (s1, p0), (s1, p1), (s0, p1))], colour,
+             outward=fr.world(0, 0, -1),
+             shader=yard(fr, look.lawn(colour), setts=0.045, grain=0.3))

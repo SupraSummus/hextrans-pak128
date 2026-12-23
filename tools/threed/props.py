@@ -305,14 +305,16 @@ def poplar(model, fr: Frame, s, p, h, *, colour=(70, 124, 48)):
                  rings=8, n=9, shader=foliage(colour))
 
 
-def fir(model, fr: Frame, s, p, h, *, colour=None, seed=0):
-    """A conifer in six skirts, each drooping over the one below."""
+def fir(model, fr: Frame, s, p, h, *, r=None, colour=None, seed=0):
+    """A conifer in six skirts, each drooping over the one below, the
+    lowest `r` round."""
     rng = random.Random(f"{seed} {s:.3f} {p:.3f}")
     colour = colour or rng.choice(FIR)
     add_frustum(model, fr, s, p, 0.03 * h, 0.025 * h, 0.0, h * 0.2, TRUNK, n=6)
+    foot = h * 0.2 if r is None else r
     for k in range(6):
         t = k / 6
-        r = h * 0.2 * (1 - t) + 0.02 * h
+        r = foot * (1 - t) + 0.02 * h
         z0 = h * (0.12 + 0.8 * t)
         c = shade(colour, 0.84 + 0.07 * k)
         add_frustum(model, along(fr, s, p, 23 * k), 0.0, 0.0, r, r * 0.18,
