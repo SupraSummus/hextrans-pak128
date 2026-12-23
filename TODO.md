@@ -110,6 +110,30 @@ build `platform_poly` on it,
 share one `bench` that takes the platform height,
 and rebake the road stops, rail stops and parking.
 
+**The airport, the hangars and some stops are boxes of a kit.**
+`tools.threed.square_diff` puts these furthest from pak128
+of the station buildings and depots:
+the airport (`hex_airport`, 0.76 of 2 on average),
+the hangars (`hex_hangars`, 0.64 to 1.21),
+the through depot (`hex_through_depots`, 0.80),
+the shipyard and the bulk dock (`hex_water`, 0.60 to 0.76)
+and the bus terminus (`hex_terminals`, 0.76 to 0.86).
+The road and rail stops and the parkings score lower still
+(0.20 to 0.60), but their platforms and ground follow the hex.
+Next move: model the airport on the plot of `tools/threed/plot.py`,
+then the hangars with the walls of `hex_depots/shell.py`.
+
+**The suspended monorail lies on the roof of its depot.**
+The beam of `Schwebebahn_p_ground` is a front image
+(`hex_schwebebahn.scene.Beam`),
+and in the game it is drawn over `MonorailDepot`,
+which should have it inside under the roof, 0.46 to 0.55 high.
+The depot's roof is a front image already, so the art can't help:
+`objlist_t::display_obj_fg` (`dataobj/objlist.cc`) draws the front images
+of a tile from the last object to the first, and a way comes first.
+Next move, in the engine: draw the front image of the way
+before that of a depot on the same tile.
+
 **What the measured city buildings miss.**
 `cityhouses/measure.py` piles up boxes, drums and trees,
 and `facade.py` paints windows and plain rectangles on them.

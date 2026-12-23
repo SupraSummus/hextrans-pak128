@@ -1637,3 +1637,9 @@
 2026-12-23	special_buildings/city/elementary_school_2.dat/ELEMENTARY_SCHOOL_2	bb1b5ef62d44
 2026-12-23	special_buildings/city/radiant_house.dat/radiant_house	3f4bd8932de0
 2026-12-23	special_buildings/city/no-winter/rmax_courthouse.dat/rmax_courthouse	66ed593a0379
+2026-12-23	infrastructure/depots_rail_road_tram/player-depot-tram_0-128.dat/TramDepot	2d726165bf95
+2026-12-23	infrastructure/depots_rail_road_tram/player-depot-road-128.dat/CarDepot	4193f73b1179
+2026-12-23	infrastructure/depots_rail_road_tram/player-depot-rail_2-128.dat/TrainDepot	bbf01d6734b8
+2026-12-23	infrastructure/schwebebahn_all/ls-depot-monorail.dat/MonorailDepot	bc21256bfad8
+2026-12-23	infrastructure/schwebebahn_all/ls-depot-monorail.dat/MonorailGround	0c67ac4770c8
+2026-12-23	infrastructure/schwebebahn_all/ls-depot-monorail.dat/MonorailFoundation	0c67ac4770c8
