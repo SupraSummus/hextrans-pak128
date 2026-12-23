@@ -8,6 +8,10 @@ import numpy as np
 
 from tools.threed.building_kit import wall_quad
 from tools.threed.factory_kit import fence, palm
+from tools.threed.plot import (
+    COBBLE, CORNERS, DARK_STONE, GLASS, GOLD, LEAF, PLOT, RED, SLATE, TRUNK,
+    WHITE, arches, bed_square, broadleaf, cypress, dome, gabled, lathe, limb,
+    loft, on_wall, paved, railing, slab, spire, viewer)
 from tools.threed.props import (
     along, fir, hedge, lantern, pitched, shade, shrub)
 from tools.threed.shaders import speckle_shader
@@ -17,11 +21,6 @@ from tools.threed.solids import (
     ngon)
 from tools.threed.textures import (
     flowers, foliage, masonry, render_coat, sheeting, windows)
-
-from .parts import (
-    COBBLE, CORNERS, DARK_STONE, GLASS, GOLD, LEAF, PLOT, RED, SLATE, TRUNK,
-    WHITE, arches, bed_square, broadleaf, cypress, dome, gabled, lathe, limb,
-    loft, on_wall, paved, railing, slab, spire, viewer)
 
 STONE = (196, 190, 176)
 

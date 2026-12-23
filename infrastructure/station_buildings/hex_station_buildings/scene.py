@@ -3,9 +3,9 @@
 Station extensions placed beside a stop: post offices, warehouses, the
 Avila town houses, a signal box, a car park, tanks for liquids and gas,
 a bulk loader and the high platform tiles.  `buildings.py` has a model
-of each after its original, on the plot and with the measures of
-`special_buildings/hex_landmarks`; the platforms alone fill the hex, as
-they join up.  The multi-tile ones are in `hex_large_stations`.
+of each after its original, on the plot of `tools/threed/plot.py`; the
+platforms alone fill the hex, as they join up.  The multi-tile ones are
+in `hex_large_stations`.
 
 Each is `Dims=1,1,6`: layouts 0..5 face S, SE, N, NW, NE, SW (`FACES`).
 
@@ -21,9 +21,9 @@ import argparse
 from functools import partial
 from pathlib import Path
 
-from special_buildings.hex_landmarks.parts import PLOT, Look
 from tools.threed.blocks import FACES
 from tools.threed.building_kit import bake_seasons, preview
+from tools.threed.plot import PLOT, Look
 from tools.threed.props import along
 from tools.threed.render import Model
 from tools.threed.square_diff import View

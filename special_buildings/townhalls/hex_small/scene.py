@@ -7,10 +7,8 @@ its road there (`stadt_t::check_bau_townhall`), so each gets a layout
 per side (`Dims=1,1,6`, layouts 0..5 facing S, SE, N, NW, NE, SW like
 the terminals), the entrance towards the road.
 
-Each follows its original on the plot and with the measures of
-`special_buildings/hex_landmarks`: `s` runs towards the lower right of
-the picture, `p` towards the upper right, and the entrance is in its
-left wall, `-p`.
+Each follows its original on the plot of `tools/threed/plot.py`, the
+entrance in the left wall of the picture, `-p`.
 
     python3 -m special_buildings.townhalls.hex_small.scene
     python3 -m special_buildings.townhalls.hex_small.scene --preview out.png
@@ -24,11 +22,11 @@ import math
 from functools import partial
 from pathlib import Path
 
-from special_buildings.hex_landmarks.parts import (
-    CORNERS, PLOT, Look, arches, broadleaf, gabled, lathe, on_wall, paved,
-    spire)
 from tools.threed.blocks import FACES
 from tools.threed.building_kit import bake_seasons, preview
+from tools.threed.plot import (
+    CORNERS, PLOT, Look, arches, broadleaf, gabled, lathe, on_wall, paved,
+    spire)
 from tools.threed.props import (
     along, bench, fir, pitched, rect, ring_solid, shade, shrub)
 from tools.threed.render import Model
@@ -150,10 +148,8 @@ def disc(model, f: Frame, s, z, r, colour):
     """A round plate standing at `s` of `f`, a clock."""
     ring = [f.world(s, r * math.cos(k * math.pi / 5),
                     z + r * math.sin(k * math.pi / 5)) for k in range(10)]
-    for k in range(1, 9, 2):
-        add_face(model, [ring[0], ring[k], ring[k + 1],
-                         ring[min(k + 2, 9)]], colour,
-                 outward=f.world(s - 1, 0, z))
+    for a, b in zip(ring[1:], ring[2:]):
+        add_face(model, [ring[0], a, b], colour, outward=f.world(s - 1, 0, z))
 
 
 def rmax(model, fr: Frame, look: Look):

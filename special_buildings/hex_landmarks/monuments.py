@@ -9,16 +9,15 @@ import numpy as np
 from tools.threed.building_kit import add_beam, wall_quad
 from tools.threed.factory_kit import fence_round
 from tools.threed.hex_synth import hash_noise01
+from tools.threed.plot import (
+    COBBLE, CORNERS, DARK_STONE, GOLD, LEAF, Look, PLOT, RED, SLATE, TRUNK,
+    WHITE, bed_square, broadleaf, cypress, dome, lathe, limb, loft, paved,
+    viewer)
 from tools.threed.props import bench, shade, shrub, wall_sign
 from tools.threed.shaders import speckle_shader
 from tools.threed.solids import (
     Frame, add_block, add_face, add_frustum, add_solid, add_spheroid, ngon)
 from tools.threed.textures import foliage, masonry, windows, yard
-
-from .parts import (
-    COBBLE, CORNERS, DARK_STONE, GOLD, LEAF, Look, PLOT, RED, SLATE, TRUNK,
-    WHITE, bed_square, broadleaf, cypress, dome, lathe, limb, loft, paved,
-    viewer)
 
 BASALT = (30, 40, 48)
 YEW = (62, 94, 50)
