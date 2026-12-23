@@ -82,7 +82,7 @@ route, and keep the courses along a path only in two-edge cells.
 from the middle of the way;
 past 0.5 it crosses the corner of the hex beside the way,
 which the stop's image is clipped off,
-so a row of road stops or parkings
+so a row of road stops
 shows a V-shaped gap at each join.
 Next move: clip the stop's image to its hex plus the corners it crosses,
 and check with `tools/ingame_check` that the neighbour's ground,
@@ -99,8 +99,8 @@ Next move: give `Stop` a side, for the 24 layouts,
 measure `hex_platforms` with `square_diff` on the plot,
 and model `train_platform_early` anew on it as the first.
 
-**The road stops and the parkings are boxes of a kit.**
-They score 0.20 to 0.31 of 2 in `tools.threed.square_diff`:
+**The road stops are boxes of a kit.**
+They score 0.31 of 2 in `tools.threed.square_diff`:
 only their platforms and ground were laid out for the hex.
 Next move: model them on `tools/threed/through_stop.py`,
 as the rail stops are.
