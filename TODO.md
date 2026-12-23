@@ -140,8 +140,7 @@ and let `sites.main` bake them.
 **Many factories follow only the kind of their original.**
 `python3 -m tools.threed.square_diff` ranks every scene;
 at the bottom are the ones not read off their sheets:
-`container_crane_span`,
-and in `hex_country_sights` the ski resort, the temple and the oasis.
+in `hex_country_sights` the ski resort, the temple and the oasis.
 Most of the factories also pave all of their hexes,
 where the original has a square plot or no ground of its own.
 Next move: remodel the three of `hex_country_sights`
@@ -215,17 +214,20 @@ Next move: draw a face into the maps with the share of it that is kept.
 where pak128 kept the ruts of `cotton_farm_w_fields` brown.
 Next move: give the ground a shader with a `winter` that leaves them out.
 
-**The ground goes on to the hex in two ways.**
+**The ground goes on to the hex in three ways.**
 A one-tile scene lists names in `TO_HEX`,
 and `plot.paved` moves what reaches the edge of the plot past it.
 A larger building gives `Site.to_hex`, a finished shader,
 whose zones have to run past the plot already
 (`OUT` in `factories/hex_shops`);
 it has no slab with sides, as a platform needs.
+`slab.py` of `station_buildings/hex_large_stations` has one,
+raised or flat, laid by the `build` itself.
 Next move: give `plot.Look` the half sizes of the plot
 and let `paved` and `platform` take them,
 pass a `Look` to the `build` of a `Site`,
-and make `Site.to_hex` the flag that the `Look` has.
+and make `Site.to_hex` the flag that the `Look` has;
+`slab.py` then goes into `platform`.
 
 **The grain of a building's paint shifts with its height limit.**
 `render` hands a shader rows counted from the top of the image,
@@ -253,12 +255,32 @@ whose open ground is the engine's flat ground,
 and check in `--preview` under `PAK_RENDER=fine`
 that no shadow runs onto the next tile's way.
 
+**Backs that pak128 drew are not compared.**
+`site_views` of `square_diff` lays a model over layout 0 only,
+but 11 more of the objects under `SITES` were drawn in four layouts:
+`Corn_Farm`, `cotton_farm_w_fields`, `electronics_factory_new`,
+`Moebelhaus`, `MaterialsWholesales`, `tennis_court`, `STADIUM_RUGBY`,
+`MARKET_PLACE_0`, `radiant_house`, `Cross_Country_skiing_resort`
+and `Percival_Maya_Temple`.
+Next move: look at their layouts 1 to 3 (`square_stitch.canvas`),
+correct the sides that were made up,
+and list the views with `square_diff.all_sides`.
+
 **Two farm tractors.**
 `props.tractor` is pak128's, with a bonnet, round wheels and hubs;
 `factory_kit.tractor` is the older one of blocks,
 which only `factories/hex_country` still uses.
 Next move: remodel its farms after their originals with the new one
 and delete the other.
+
+**Thin lettering.**
+`textures.lettering` draws strokes one dot wide,
+so signs such as GOODS and OFFICE on `modern_warehouse_big`
+are fainter than pak128's bold ones.
+Widening the strokes by half a dot was tried:
+it helps some signs and fills the holes of O, G and A on others.
+Next move: add a second, bold `FONT` with letters six dots wide,
+and use it where the original's sign is bold.
 
 **Three tipped heaps.**
 `props.pile`, `hex_quarries.pile` and `factory_kit.heap`
@@ -360,14 +382,16 @@ Next move: a colour variant of the same portal, with snow on deck and copings,
 baked to `<name>_hex_winter.png` and a `[1]` season block in the .dat,
 with the way winter art above.
 
-**The crane span has no beam over its gap.**
-pak128's `container_crane_span` is one gantry over a way or a canal.
-A tile with an image is taken by the building,
-so `station_buildings/hex_large_stations` stands a crane on each quay
-and leaves the middle rows empty.
-Next move: build one over a way in game;
-if the engine lets a front image alone leave the tile free,
-draw the beam there.
+**The crane span can lose a strip of its beam.**
+The beam over the gap hangs on the tiles of the quays
+(`station_buildings/hex_large_stations/span.py`),
+96 px beside them in the two layouts whose quays run N-S.
+The engine draws a tile only up to 64 px outside the screen
+or the strip of a drawing thread,
+so up to 32 px of the beam can be missing there;
+it was not seen in a screenshot.
+Next move: scroll one of those layouts over the edge of the window in game,
+and if the beam breaks off, widen that margin in the engine.
 
 **The rail viaducts have pak128's shape, not its surfaces.**
 `bridge_diff` puts rail_120 to rail_180 right in outline,
