@@ -1,8 +1,4 @@
-"""`Frame`, the plan-view frame solids and shaders are placed in.
-
-Apart from the solids, so that a shader that holds a frame does not
-depend on them (`shaders.py`).
-"""
+"""`Frame`, the plan-view frame solids and shaders are placed in."""
 from __future__ import annotations
 
 import math

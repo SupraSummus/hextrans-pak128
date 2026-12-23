@@ -1,9 +1,6 @@
 """Painted surfaces for buildings and yards, richer than the plain grain
 of `shaders.py`: masonry, sheeting, glass, foliage, lettering.
 
-Kept apart for the same reason as `shaders.py`: an edit here renders
-every model that uses it again, and one to a kit of parts does not.
-
 A wall's pattern runs along `s + p` of the building's frame: on a wall
 along either axis one of them is constant, so one shader serves all four
 walls, and a pattern turns its corner without a seam.

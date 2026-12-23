@@ -1,8 +1,4 @@
-"""Shaders the scenes share (see `render.Model.add_quad`).
-
-Apart from the kits, so that an edit to a kit does not render every
-model again (`render_cache.py`): import nothing here that changes often.
-"""
+"""Shaders the scenes share (see `render.Model.add_quad`)."""
 from __future__ import annotations
 
 import math
