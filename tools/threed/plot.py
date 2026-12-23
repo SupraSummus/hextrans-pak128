@@ -20,6 +20,7 @@ import numpy as np
 from .building_kit import add_beam, wall_quad
 from .hex_synth import HEX_CORNER_XY
 from .props import along, pitched, rect
+from .render import dot
 from .shaders import speckle_shader
 from .sights import arch_door
 from .solids import (
@@ -168,6 +169,42 @@ def on_wall(model, fr: Frame, side, wall, at, w, z0, z1, colour, off=0.006):
     """A plate on each of the `bays`."""
     for a, b, inward in bays(side, wall, at, w):
         wall_quad(model, fr, a, b, z0, z1, off, colour, inward)
+
+
+def edges(ring):
+    return zip(ring, ring[1:] + ring[:1])
+
+
+def plate(model, fr: Frame, side, wall, pts, colour, *, off=0.006, **kw):
+    """A flat convex shape on the wall at `wall` on a `side` of
+    `INWARD`: `pts` are `(t, z)`, `t` along the wall.  `kw` goes to
+    `add_face`."""
+    ds, dp = INWARD[side]
+    at = [(t - ds * off, wall - dp * off, z) if dp else
+          (wall - ds * off, t - dp * off, z) for t, z in pts]
+    q = [np.array(fr.world(*a)) for a in at]
+    inwards = np.array(fr.world(ds, dp, 0.0)) - fr.world(0.0, 0.0, 0.0)
+    if dot(np.cross(q[1] - q[0], q[-1] - q[0]), inwards) > 0:
+        q.reverse()
+    for i in range(1, len(q) - 1, 2):
+        add_face(model, [q[0], q[i], q[i + 1], q[min(i + 2, len(q) - 1)]],
+                 colour, **kw)
+
+
+def box(a, b, z0, z1):
+    return [(a, z0), (b, z0), (b, z1), (a, z1)]
+
+
+def guard(model, fr: Frame, points, z, h, colour, *, w=0.011, step=0.12,
+          closed=True):
+    """Railings through plan `points` on a platform `z` high."""
+    for a, b in edges(points) if closed else zip(points, points[1:]):
+        n = max(1, round(math.dist(a, b) / step))
+        for k in range(n + 1):
+            s, p = (a[i] + (b[i] - a[i]) * k / n for i in (0, 1))
+            limb(model, fr, [(s, p, z), (s, p, z + h)], w, colour)
+        for q in (h * 0.5, h):
+            limb(model, fr, [(*a, z + q), (*b, z + q)], w, colour)
 
 
 def sashes(model, fr: Frame, side, wall, at, w, z0, h, *, cols=2, rows=2,

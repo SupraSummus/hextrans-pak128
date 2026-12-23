@@ -22,12 +22,15 @@ One of them all round: it is too small or too large.
 
 It tells what to look at, not what is right: the texture of a wall always
 differs, and ground beyond the square plot counts as extra unless the
-scene leaves it out of its views, as those with a `TO_HEX` do.
+scene leaves it out of its views, as those in a `TO_HEX` or with
+a `Site.to_hex` do.
 Small things strewn about, the shoal of `fish_swarm`, hardly overlap
 however good they are: judge their size, number and colour by eye.
 
 A scene says how its models lie on the original in `square_views()`,
-a `View` each.  One that lists `SITES` needs none (`site_views`).
+a `View` each.  One that lists `SITES` needs them only for those of which
+pak128 drew several sides, or whose ground is another on the hexes than
+on the square; the rest are compared with layout 0 (`site_views`).
 """
 from __future__ import annotations
 
@@ -85,8 +88,10 @@ def off_grid(model: Model) -> int:
     return max((0, 30, -30), key=squared)
 
 
-def first_phase(site: Site) -> Model:
-    return models(site)[0][0]
+def first_phase(scene: str, name: str) -> Model:
+    """By name, since a `Site` with a shader does not go to a worker."""
+    site = importlib.import_module(scene).SITES[name]
+    return models(site, square=True)[0][0]
 
 
 def middle(site: Site) -> tuple[float, float]:
@@ -100,19 +105,30 @@ def site_views(scene) -> list[tuple[View, View]]:
     root = Path(scene.__file__).parent.parent.relative_to(REPO)
     out = []
     for name, site in scene.SITES.items():
-        turn = off_grid(first_phase(site))
+        build = partial(first_phase, scene.__name__, name)
+        turn = off_grid(build())
         out.append(tuple(
-            View(f"{root}/{site.stem}.dat/{name}", partial(first_phase, site), t,
-                 TILE, middle=middle(site)) for t in (turn, turn + 90)))
+            View(f"{root}/{site.stem}.dat/{name}", build, t, TILE,
+                 middle=middle(site)) for t in (turn, turn + 90)))
     return out
+
+
+def all_sides(scene: str, name: str, path: str, turn: float) -> list[View]:
+    """The four views pak128 drew of a site: `turn` brings the model on
+    the first, a quarter turn more on each of the others."""
+    site = importlib.import_module(scene).SITES[name]
+    return [View(path, partial(first_phase, scene, name), turn + 90 * k, TILE,
+                 k, middle(site)) for k in range(4)]
 
 
 def views(scene) -> list[tuple[View, ...]]:
     """What a scene has to compare, each as the views to take the best
     of."""
-    if hasattr(scene, "SITES"):
-        return site_views(scene)
-    return [(v,) for v in getattr(scene, "square_views", tuple)()]
+    own = [(v,) for v in getattr(scene, "square_views", tuple)()]
+    if not hasattr(scene, "SITES"):
+        return own
+    done = {v.path for v, in own}
+    return own + [c for c in site_views(scene) if c[0].path not in done]
 
 
 # --- Comparing ----------------------------------------------------------------
