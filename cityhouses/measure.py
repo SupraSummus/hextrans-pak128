@@ -8,9 +8,9 @@ reads only that file, never the sheets.  All of a family take hours on
 four cores; with names, the rest of the file is kept.
 
 A building is a pile of solids: boxes with a flat, gabled or hipped roof,
-drums, and trees.  A lawn, a path or a pool is a box of no height, a
-tower on a shop two boxes, one inside the other, a chimney a thin one.
-So a park or a pool needs no case of its own.
+drums, trees, and yards with a fence or a hedge round them.  A lawn, a path
+or a pool is a box of no height, a tower on a shop two boxes, one inside the
+other, a chimney a thin one.  So a park or a pool needs no case of its own.
 
 They are found by drawing them.  `fit` adds the one that brings the
 drawing closest to the original, moves its sides until nothing improves,
@@ -23,18 +23,26 @@ see its back, and the paint is read from all; `views` in the spec tells
 which.  `unread` is the share of the original that the solids leave
 unexplained.
 
+What fits best is not always what people build, so `settle` prefers the
+likelier where it costs little: ground at the height of the ground, a flat
+roof where both slopes would be equally bright, a round factory chimney.
+
 An entry with a key `solids` has them from elsewhere, where the closest
 pile is not what a person sees: "by hand", or "as" another house that is
-the same but for its colours.  They are kept, and only colours and windows
-are read, as `--paint` does for all.  Only by hand come the balconies and
-what stands on a `foot` over the ground: a tank on legs, a sign on its
-pole.  A ball or a cooling tower is a stack of drums.
+the same but for its colours and its number of storeys, a note of where they
+were copied from.  They are kept, and only colours and windows are read, as
+`--paint` does for all.  `cars` and `signs`, with the words of the original,
+are by hand too, and kept.  Only by hand come the balconies and what stands
+on a `foot` over the ground: a tank on legs, a sign on its pole.  A ball or
+a cooling tower is a stack of drums, three at least, which the model smooths.
 
 The solids of `hex_blocks` follow a rule.  They are six plans, under a flat
 or a pitched roof, and blocks of one plan have the same `plan`s in their
 `blocks`.  `RES_<scheme>_<level>` has a storey, 0.1904, more every six
 levels, in the `z` of all that stands on the ground plate.  So a plan is
 changed in one block and copied to the others, their `z` moved by storeys.
+They have the same windows on each storey too, which `--paint` therefore
+looks for in all blocks of a plan at once (`ALIKE` in their scene).
 
 Lengths are in sides of the square tile, `s` counted from its middle to
 the front (layout 0 faces S) and `p` to the left of one looking out.
@@ -51,8 +59,9 @@ from typing import NamedTuple
 
 import numpy as np
 
-from cityhouses.facade import (SIDES, Wall, differ, main_colour, panels, rgb_of,
-                               unseen, windows)
+from cityhouses.facade import (BIN, SIDES, Wall, differ, main_colour, openings,
+                               panels, repeated, rgb_of, stretched, unseen,
+                               windows)
 from tools.threed.building_kit import AMBIENT
 from tools.threed.city import hedge, leafy, square_view
 from tools.threed.old_sheets import REPO
@@ -61,6 +70,7 @@ from tools.threed.render import (ELEV, PIXELS_PER_UNIT, SQUARE_VIEW, SUN_DIR,
 from tools.threed.square_diff import closeness, pair, score
 from tools.threed.square_stitch import canvas
 
+BY_HAND = "solids", "cars", "signs"      # keys of a spec
 ACROSS = 64.0                           # px right, a unit east or south
 DOWN = float(SQUARE_VIEW.screen((1, 0, 0), 0, 0)[1])
 UP = float(PIXELS_PER_UNIT * np.cos(ELEV))      # px, a unit of height
@@ -80,7 +90,8 @@ MOST = 14           # primitives
 
 class Solid(NamedTuple):
     kind: str           # flat, gable_s or gable_p (along the ridge), hip,
-                        # round: an upright drum, its plan a square; or
+                        # round: an upright drum, its plan a square;
+                        # fence: ground with a fence, wall or hedge round it;
                         # balcony: a rail at each storey, one behind another
     p0: float
     p1: float
@@ -185,6 +196,11 @@ ROOF, WALL = (0, 3, 4), (1, 2)
 RIM = 0.05          # how wide that edge is
 RAIL = 0.45         # of a storey: the height of a balcony's rail and floor
 PITCHED = "gable_p", "gable_s", "hip"
+YARD = 0.25         # the least side of what is ground and not a building
+LOWEST = 0.2        # building
+RAISED = 60         # what a yard that is raised must explain over one that
+                    # is not,
+ALIKE = 25          # and a pitched roof whose slopes are alike over a flat one
 
 
 def slopes(a: Solid, x0, x1, y0, y1, view: int, x, y):
@@ -236,6 +252,18 @@ def cast(t: Target, a) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
             seen = z >= np.maximum((mid - half) / LEAN, a.foot)
             out.append((at[hit][seen], z[seen],
                         np.where(z < a.z, E, 0)[seen]))
+            continue
+        if a.kind == "fence":
+            z = np.where((x > x0) & (x < x1) & (y > y0) & (y < y1), 0.0, -1.0)
+            face = np.zeros(len(x), int)
+            for k, ahead, b0, b1, at_far in (
+                    (E, x, y0, y1, (x1, x0)), (S, y, x0, x1, (y1, y0))):
+                for far in at_far:
+                    up = (far - ahead) / LEAN
+                    b = (y if k == E else x) + LEAN * up
+                    on = (up > z) & (up > 0) & (up < a.z) & (b > b0) & (b < b1)
+                    z, face = np.where(on, up, z), np.where(on, k, face)
+            out.append((at[z >= 0], z[z >= 0], face[z >= 0]))
             continue
         over = [np.full(len(x), top), (x1 - x) / LEAN,
                 (y1 - y) / LEAN]
@@ -418,6 +446,9 @@ def allowed(a) -> bool:
 def roofed(a: Solid) -> bool:
     if a.kind == "round":
         return a.z > 0.1 and abs(a.p1 - a.p0 - a.s1 + a.s0) < 1e-6
+    if a.kind == "fence":
+        return 0.04 < a.z < LOWEST and \
+            min(a.p1 - a.p0, a.s1 - a.s0) > YARD
     if a.kind == "balcony":
         return a.z > a.rise > 0.12
     return a.kind == "flat" or \
@@ -516,6 +547,60 @@ def polish(scene: Scene) -> None:
         scene.put(refine(scene.trial(i), a, 0.03)[1], i)
 
 
+def yards(scene: Scene) -> None:
+    """A low slab is most often a yard, at the height of the ground and with
+    a fence round it if its sides have another colour."""
+    for i, a in enumerate(scene.solids):
+        if not (isinstance(a, Solid) and a.kind in ("flat", "fence")
+                and 0 < a.z < LOWEST
+                and min(a.p1 - a.p0, a.s1 - a.s0) > YARD):
+            continue
+        cost = scene.trial(i)
+        flat = a._replace(kind="flat")
+        some = [refine(cost, b, 0.03, lambda c, b=b: allowed(c)
+                       and c[0] == b.kind and (b.z > 0 or c.z == 0))
+                for b in (flat._replace(z=0.0), a._replace(kind="fence"))
+                if allowed(b)]
+        some.append((cost(flat) + RAISED * len(scene.t.views), flat))
+        _, new = min(some, key=lambda c: c[0])
+        scene.put(new, i)
+        if new.kind == "fence" and not fenced(scene, i):
+            scene.put(new._replace(kind="flat", z=0.0), i)
+
+
+def fenced(scene: Scene, i: int) -> bool:
+    """Whether the fence `i` has another colour than its ground."""
+    t = scene.t
+    _, labels = scene.labels()
+    colours = [np.median(t.rgb[m], 0) / light(face) for face in (0, E, S)
+               if (m := (labels == i * FACES + face) & t.on).sum() > 12]
+    return len(colours) < 2 or min(
+        np.abs(c - colours[0]).sum() for c in colours[1:]) > 75
+
+
+def flat_roofs(scene: Scene) -> None:
+    """The light falls on one slope of a hip more than on the other; where
+    it does not the roof is likely flat."""
+    _, labels = scene.labels()
+    for i, a in enumerate(scene.solids):
+        if a[0] != "hip":
+            continue
+        slopes = [scene.t.rgb[(labels == i * FACES + k) & scene.t.on].sum(1)
+                  for k in (3, 4)]
+        if min(map(len, slopes)) < 25:
+            continue
+        ratio = np.median(slopes[1]) / max(np.median(slopes[0]), 1)
+        if not 0.92 < ratio < 1.08:
+            continue
+        cost = scene.trial(i)
+        new = min((refine(cost, a._replace(kind="flat", rise=0.0,
+                                           z=a.z + k * a.rise), 0.06,
+                          lambda c: allowed(c) and c[0] == "flat")
+                   for k in (0.0, 0.5)), key=lambda c: c[0])
+        if new[0] < cost(a) + ALIKE * len(scene.t.views):
+            scene.put(new[1], i)
+
+
 def chimneys(scene: Scene, rng) -> None:
     """What is still wrong on the roofs: up to two small boxes that stand
     on them."""
@@ -565,13 +650,36 @@ def fit(t: Target, seed: int) -> Scene:
         if scene.cost(i) < scene.cost():
             scene.drop(i)
     polish(scene)
+    settle(scene)
     chimneys(scene, rng)
     return scene
 
 
+def settle(scene: Scene) -> None:
+    """What people build rather than what fits a little closer."""
+    flat_roofs(scene)
+    yards(scene)
+    stacks(scene)
+
+
+def stacks(scene: Scene) -> None:
+    """What rises over all beside it to several times its width is a
+    factory chimney or a mast, and round."""
+    for i, a in enumerate(scene.solids):
+        if a[0] != "flat":
+            continue
+        wide, long = sorted((a.p1 - a.p0, a.s1 - a.s0))
+        p, s = (a.p0 + a.p1) / 2, (a.s0 + a.s1) / 2
+        under = max((b.z for k, b in enumerate(scene.solids) if k != i
+                     and isinstance(b, Solid) and b.p0 < p < b.p1
+                     and b.s0 < s < b.s1 and b.z < a.z), default=0.0)
+        if long < 0.2 and long < 1.6 * wide and a.z - under > 4 * wide:
+            r = (wide + long) / 4
+            scene.put(a._replace(kind="round", p0=p - r, p1=p + r,
+                                 s0=s - r, s1=s + r), i)
+
+
 # --- The spec -----------------------------------------------------------------
-
-
 
 def light(view_face: int) -> float:
     """How bright the square camera's sun makes a face."""
@@ -579,11 +687,14 @@ def light(view_face: int) -> float:
     return face_shade(normal, AMBIENT, SUN_DIR)
 
 
-def spec_of(scene: Scene, cells) -> dict:
+def spec_of(scene: Scene, cells, known=None, keep=None) -> dict:
+    """What the solids of `scene` look like in `cells`.  `known` has the
+    `openings` of the walls of `alike` buildings, by plan and side; `keep`
+    gets all the walls, to find them."""
     t = scene.t
     _, labels = scene.labels()
     errors = scene.errors()
-    tops, edges, walls = {}, {}, {}
+    tops, edges, walls, best = {}, {}, {}, {}
     for part, shape, view, (cell, _) in zip(t.parts, t.shapes, t.views,
                                             cells.values()):
         # At full size, for the windows.
@@ -613,9 +724,17 @@ def spec_of(scene: Scene, cells) -> dict:
                 u = u - lo if face == S else hi - u     # from its left
                 flat &= (u > 0) & (u < hi - lo)
                 seen = walls.setdefault(i, {})
-                if side not in seen or len(seen[side].rgb) < flat.sum():
-                    seen[side] = Wall(u[flat], z[flat], rgb[flat], colour,
-                                      light(face))
+                # pak128 draws other windows on the darker side.
+                size = flat.sum() * (1.5 if face == S else 1)
+                if side not in seen or best[i, side][0] < size:
+                    # The brightest of a drum is its lit part, on both halves.
+                    best[i, side] = size, colour, light(
+                        S if a.kind == "round" else face)
+                    # In the light of the front, so that windows stand out
+                    # as well on the darker side.
+                    k = light(S) / light(face)
+                    seen[side] = Wall(u[flat], z[flat], k * rgb[flat],
+                                      k * colour, light(S))
     blocks, trees = [], []
     for i, a in enumerate(scene.solids):
         if i not in tops and i not in walls:
@@ -628,8 +747,8 @@ def spec_of(scene: Scene, cells) -> dict:
                           "colour": rgb_of(top)})
             continue
         # A wall with few windows shows its colour best.
-        wall = [(w.colour, w.light, (w.odd < 15).sum() ** 2 + 1)
-                for w in walls.get(i, {}).values()]
+        wall = [(*best[i, side][1:], (w.odd < 15).sum() ** 2 + 1)
+                for side, w in walls.get(i, {}).items()]
         paint = rgb_of(top or edges.get(i) or wall)
         if a.kind == "flat" and a.z < 0.15 and green(paint) \
                 and min(a.p1 - a.p0, a.s1 - a.s0) > 0.2:
@@ -646,42 +765,107 @@ def spec_of(scene: Scene, cells) -> dict:
             block["parapet"] = rgb_of(edges[i])
         # Not on a hedge, a plinth, a chimney or a drum.
         if a.z > 0.16 and min(a.p1 - a.p0, a.s1 - a.s0) > 0.15 \
-                and not hedge(block) and a.kind not in ("round", "balcony"):
-            read = {k: (windows(w), w) for k, w in walls.get(i, {}).items()}
+                and not hedge(block) \
+                and a.kind not in ("round", "balcony", "fence"):
+            # A side of which only a strip shows is not known.
+            plan = tuple(block["plan"])
+            if keep is not None:
+                keep |= {(plan, k): w for k, w in walls.get(i, {}).items()}
+                continue
+            read = {k: (windows(w) if known is None else
+                        repeated(w, known.get((plan, k), [])), w)
+                    for k, w in walls.get(i, {}).items()
+                    if (w.count > 0).sum() * BIN ** 2 > 0.12 * (a.z - a.foot)
+                    * (a.p1 - a.p0 if k in "SN" else a.s1 - a.s0)}
             block["windows"] = unseen(
-                {k: grid for k, (grid, _) in read.items()},
+                {k: grids for k, (grids, _) in read.items()},
                 dict(zip(SIDES, (a.p1 - a.p0, a.s1 - a.s0) * 2)))
-            block["panels"] = {k: p for k, (grid, w) in read.items()
-                               if (p := panels(w, grid))}
+            block["panels"] = {k: p for k, (grids, w) in read.items()
+                               if (p := panels(w, grids))}
+            block["seen"] = "".join(read)
         blocks.append(block)
+    for b in blocks:
+        borrowed(b, blocks)
+    for b in blocks:
+        b.pop("seen", None)
     return {"views": t.views, "unread": round(float(
         errors.sum() / t.on.sum()), 2), "blocks": blocks, "trees": trees}
 
 
+def borrowed(block: dict, blocks: list) -> None:
+    """Give a wing that shows no windows, on the sides that were not seen,
+    those of the largest block with walls of the same colour."""
+    if block.get("windows", True) or block["z"] - block.get("foot", 0) < 0.25:
+        return
+    like = [b for b in blocks if b.get("windows")
+            and not differ(b["wall"], block["wall"], 60)]
+    if not like:
+        return
+    like = max(like, key=lambda b: b["z"])
+    long = [dict(zip(SIDES, (b["plan"][3] - b["plan"][2],
+                             b["plan"][1] - b["plan"][0]) * 2))
+            for b in (like, block)]
+    for side, grids in like["windows"].items():
+        if side in block["seen"]:
+            continue
+        grids = [stretched(g, long[0][side], long[1][side]) for g in grids]
+        low, high = block.get("foot", 0), block["z"] - 0.02
+        block["windows"][side] = [g | {"rows": rows} for g in grids if (
+            rows := [r for r in g["rows"] if low < r[0] and r[1] < high])]
+
+
 def solids_of(spec: dict) -> list:
     out = [Solid(b.get("roof", "flat"), *b["plan"][2:], *b["plan"][:2],
-                 b["z"], b.get("rise", 0.0), b.get("foot", 0.0)) for b in spec["blocks"]]
+                 b["z"], b.get("rise", 0.0), b.get("foot", 0.0))
+           for b in spec["blocks"]]
     return out + [Tree(t["kind"], *t["at"][::-1], t["r"], t["h"])
                   for t in spec["trees"]]
 
 
-def read(solids: list, cells) -> dict:
+def read(solids: list, cells, known=None, keep=None) -> dict:
     """The spec of `solids`, painted as in `cells`."""
     scene = Scene(Target(cells), PENALTIES[0])
     for a in solids:
         scene.put(a)
-    return spec_of(scene, cells)
+    return spec_of(scene, cells, known, keep)
 
 
-def measure(path: str, known: dict | None = None) -> dict:
+def walls_of(path: str, known: dict) -> dict:
+    """The walls of a building of `known` solids by plan and side."""
+    walls = {}
+    read(solids_of(known), cells_of(path), keep=walls)
+    return walls
+
+
+def storeys_of(specs: dict, paths: dict, pool) -> dict[str, dict]:
+    """The openings, by plan and side, of each building of a scene that has
+    many of every plan."""
+    alike = {}
+    for name in paths:
+        alike.setdefault(str([b["plan"] for b in specs[name]["blocks"]]),
+                         []).append(name)
+    out = {}
+    for names in alike.values():
+        some = {}
+        for walls in pool.map(walls_of, map(paths.get, names),
+                              map(specs.get, names)):
+            for k, wall in walls.items():
+                some.setdefault(k, []).append(wall)
+        out |= dict.fromkeys(names, {k: openings(v)
+                                     for k, v in some.items()})
+    return out
+
+
+def measure(path: str, known: dict | None = None,
+            storeys: dict | None = None) -> dict:
     """The spec of a building; only its colours and windows, if the
-    solids are `known`."""
+    solids are `known`, and the windows after `storeys` if those are."""
     cells = cells_of(path)
     first = {0: cells[0]}
     if known:
-        by = {k: known[k] for k in ("solids",) if k in known}
+        by = {k: known[k] for k in BY_HAND if k in known}
         return by | read(solids_of(known),
-                         first if known["views"] == [0] else cells)
+                         first if known["views"] == [0] else cells, storeys)
     # The first and the third view together show all sides.
     two = {v: cells[v] for v in ((0, 2) if len(cells) == 4 else cells)}
     best = max((read(fit(Target(two), seed).solids, cells)
@@ -727,9 +911,14 @@ def main() -> None:
     known = [specs.get(n) if a.paint or "solids" in specs.get(n, ())
              else None for n in names]
     with ProcessPoolExecutor(a.j) as pool:
+        storeys = storeys_of(specs, paths, pool) \
+            if a.paint and getattr(scene, "ALIKE", False) else {}
         for name, spec in zip(names, pool.map(
-                measure, map(paths.get, names), known)):
-            specs[name] = spec
+                measure, map(paths.get, names), known,
+                map(storeys.get, names))):
+            kept = {k: v for k, v in specs.get(name, {}).items()
+                    if k in BY_HAND}
+            specs[name] = kept | spec
             print(name, spec["unread"], len(spec["blocks"]),
                   len(spec["trees"]), flush=True)
     specs = {k: v for k, v in specs.items() if k in paths}

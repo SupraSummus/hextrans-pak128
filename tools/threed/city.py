@@ -32,11 +32,12 @@ from .building import composite, ground_cell, render_tiles
 from .building_kit import AMBIENT, rewrite_images
 from .hex_synth import HexGeom
 from .plot import PLOT, Look
+from .props import motorcar, text_width, wall_sign
 from .render import Model
-from .shaders import grid_shader
+from .shaders import grid_shader, plaster
 from .square_diff import View
 from .solids import Frame, add_block, add_face, add_frustum
-from .textures import felt, foliage, render_coat, roofing, yard
+from .textures import felt, foliage, roofing, yard
 from .trees import BROAD, SKIRTS, tree
 from .way import edge_frame
 
@@ -49,6 +50,9 @@ SNOW = (238, 240, 244)
 TILE = 2 * PLOT     # what a side of pak128's square tile becomes
 LOW = 0.04          # a lower block is ground, not a building
 SUNK = 0.03         # a roof behind a parapet, and the parapet's width
+FENCE = 0.018       # how thick one is, and
+HEDGE = 0.05        # a hedge
+BEND = 0.05         # how near its ends a drum of a turned body bends
 
 
 def leafy(rgb) -> bool:
@@ -58,7 +62,7 @@ def leafy(rgb) -> bool:
 
 def hedge(block) -> bool:
     return "roof" not in block and "foot" not in block \
-        and block["z"] < 0.8 and leafy(block["top"])
+        and block["z"] < 0.4 and leafy(block["top"])
 
 
 def measured(spec: dict, face: str, snow: bool = False,
@@ -70,13 +74,24 @@ def measured(spec: dict, face: str, snow: bool = False,
     model = Model()
     fr = edge_frame(face)
     look = Look(snow, to_hex)
+    drums = {id(b): stack for stack in turned_bodies(spec["blocks"])
+             for b in stack}
     for i, b in enumerate(spec["blocks"]):
+        if id(b) in drums:
+            if drums[id(b)][0] is b:
+                _turned(model, fr, drums[id(b)], look)
+            continue
         # Where two share a wall or a top, the first is seen.
         s0, s1, p0, p1 = (TILE * v + d * i for v, d in zip(
             b["plan"], (4e-4, -4e-4, 4e-4, -4e-4)))
         z = max(TILE * b["z"], 0.012) - 4e-4 * i
-        if b["z"] <= LOW and "roof" not in b:
-            if min(s1, -s0, p1, -p0) > 0.9 * PLOT and not leafy(b["top"]) \
+        fence = b.get("roof") == "fence"
+        if fence:
+            _fence(model, fr, b, (s0, s1, p0, p1), z, look)
+            z = 0.012 - 4e-4 * i
+        if fence or b["z"] <= LOW and "roof" not in b:
+            if min(s1, -s0, p1, -p0) > 0.9 * PLOT and not fence \
+                    and not leafy(b["top"]) \
                     and max(b["top"]) < 1.3 * min(b["top"]):
                 s0, s1, p0, p1 = (look.out(math.copysign(PLOT, v))
                                   for v in (s0, s1, p0, p1))
@@ -90,6 +105,10 @@ def measured(spec: dict, face: str, snow: bool = False,
             _block(model, fr, b, (s0, s1, p0, p1), z, look, beside)
     for t in spec["trees"]:
         _tree(model, fr, t, snow)
+    for c in spec.get("cars", ()):
+        _car(model, fr, c)
+    for t in spec.get("signs", ()):
+        _sign(model, fr, t)
     return model
 
 
@@ -113,20 +132,21 @@ def _block(model, fr: Frame, b: dict, plan, z, look: Look, beside):
     if roof == "round":
         middle, r = ((s0 + s1) / 2, (p0 + p1) / 2), (s1 - s0) / 2
         add_frustum(model, fr, *middle, r, r, foot, z, wall, n=16,
-                    side_shader=render_coat(fr, wall),
+                    side_shader=plaster(wall),
                     top_shader=felt(fr, colour))
         return
     if roof == "balcony":
         storey, w = TILE * b["rise"], 0.02
         floor = tuple(0.55 * c for c in wall)
-        # On the front or the back, and no rail against the wall.
-        outer = s1 - w if s0 + s1 > 0 else s0
-        rails = ((outer, outer + w, p0, p1),
-                 (s0, s1, p0, p0 + w), (s0, s1, p1 - w, p1))
+        # No rail against the wall, which is on its long side to the middle.
+        rails = {"S": (s1 - w, s1, p0, p1), "N": (s0, s0 + w, p0, p1),
+                 "E": (s0, s1, p1 - w, p1), "W": (s0, s1, p0, p0 + w)}
+        rails.pop(("N" if s0 + s1 > 0 else "S") if p1 - p0 > s1 - s0
+                  else "W" if p0 + p1 > 0 else "E")
         while z > storey:
             low = z - 0.45 * storey
             add_block(model, fr, *plan, low, low + w, floor, side_color=wall)
-            for rail in rails:
+            for rail in rails.values():
                 add_block(model, fr, *rail, low + w, z, wall)
             z -= storey
         return
@@ -174,7 +194,110 @@ def _block(model, fr: Frame, b: dict, plan, z, look: Look, beside):
                      shader=roofing(turned, colour))
         else:
             add_face(model, end, wall, outward=inside,
-                     shader=render_coat(fr, wall))
+                     shader=plaster(wall))
+
+
+def turned_bodies(blocks: list[dict]) -> list[list[dict]]:
+    """Each pile of three and more drums on one axis, from the ground up:
+    a ball, a balloon, a cooling tower."""
+    piles = []
+    for b in sorted((b for b in blocks if b.get("roof") == "round"),
+                    key=lambda b: b["z"]):
+        for pile in piles:
+            a = pile[-1]
+            if abs(b.get("foot", 0.0) - a["z"]) < 0.02 and all(
+                    abs(sum(b["plan"][k:k + 2]) - sum(a["plan"][k:k + 2]))
+                    < 0.08 for k in (0, 2)):
+                pile.append(b)
+                break
+        else:
+            piles.append([b])
+    return [p for p in piles if len(p) > 2]
+
+
+def _turned(model, fr: Frame, drums: list[dict], look: Look):
+    """A body of revolution through the drums: each is as wide as it says
+    at its middle, a tall one between its ends."""
+    s, p = (TILE * sum(drums[0]["plan"][k:k + 2]) / 2 for k in (0, 2))
+    ring = []
+    for b in drums:
+        low, high = b.get("foot", 0.0), b["z"]
+        r = (b["plan"][1] - b["plan"][0]) / 2
+        inset = min(BEND, (high - low) / 2)
+        ring += [(low + inset, r), (high - inset, r)]
+
+    def end(z, near, next_):
+        # A ball is rounder at its ends than straight on.
+        (z0, r0), (z1, r1) = near, next_
+        slope = (r0 ** 2 - r1 ** 2) / (z0 - z1)
+        return z, math.sqrt(max(0.0, min(r0 ** 2, r0 ** 2 + slope * (z - z0))))
+    ring = [end(drums[0].get("foot", 0.0), ring[1], ring[2]), *ring,
+            end(drums[-1]["z"], ring[-2], ring[-3])]
+
+    def r_at(z):
+        return float(np.interp(z, *zip(*ring)))
+    for k, b in enumerate(drums):
+        low, high = b.get("foot", 0.0), b["z"]
+        cuts = [low, *(z for z, _ in ring if low + 1e-3 < z < high - 1e-3),
+                high]
+        for z0, z1 in zip(cuts, cuts[1:]):
+            if z1 - z0 < 2e-3:
+                continue
+            r0, r1 = r_at(z0), r_at(z1)
+            colour = look.roof(b["wall"]) if r0 - r1 > z1 - z0 else b["wall"]
+            add_frustum(model, fr, s, p, TILE * r0, TILE * r1, TILE * z0,
+                        TILE * z1, colour, n=20,
+                        side_shader=plaster(colour),
+                        top_shader=felt(fr, look.roof(b["top"])))
+
+
+def _car(model, fr: Frame, c: dict):
+    """A parked car; `turn` is where its bonnet points, 0 to the front
+    and 90 to `p`."""
+    car = Model()
+    motorcar(car, fr, *(TILE * v for v in c["at"]), c["colour"],
+             a=c["turn"], kind=c.get("kind", "saloon"))
+    up = TILE * c.get("z", 0.0)
+    base = len(model.verts)
+    model.verts.extend((x, y, z + up) for x, y, z in car.verts)
+    model.quads.extend((*(base + i for i in q[:4]), *q[4:])
+                       for q in car.quads)
+
+
+def _sign(model, fr: Frame, t: dict):
+    """The words of the original on a wall or, with `board`, on a board;
+    `down` writes them from the top down, `post` stands them on one."""
+    s, p, z, w, h = (TILE * t[k] for k in ("s", "p", "z", "w", "h"))
+    side, text, board = t["side"], t["text"], t.get("board")
+    along = "p" if side in "SN" else "s"
+    at = (p, s) if along == "p" else (s, p)
+    facing = 1 if side in "SE" else -1
+    if t.get("post"):
+        add_block(model, fr, s - 0.045, s - 0.015, p - 0.015, p + 0.015,
+                  0.0, z, (120, 120, 124))
+    if t.get("down"):
+        lines, h = list(text), h / len(text)
+        dot = min(h / 8.5, w / 4)
+    else:
+        # Letters a third taller than drawn still read as the same word.
+        lines, dot = [text], min(1.3 * h / 7.35, w / text_width(text, 1.0))
+    for k, line in enumerate(lines):
+        wall_sign(model, fr, line, at, along, facing,
+                  z + h * (len(lines) - 1 - k), dot=dot, ink=t["ink"],
+                  board=board, off=0.012, pad=1)
+
+
+def _fence(model, fr: Frame, b: dict, plan, z, look: Look):
+    """What stands round a yard: a hedge if it is green."""
+    s0, s1, p0, p1 = plan
+    green = leafy(b["wall"])
+    w = TILE * (HEDGE if green else FENCE)
+    shader = foliage(b["wall"], 0.05, snow=look.snow) if green \
+        else plaster(b["wall"])
+    for strip in ((s0, s0 + w, p0, p1), (s1 - w, s1, p0, p1),
+                  (s0, s1, p0, p0 + w), (s0, s1, p1 - w, p1)):
+        add_block(model, fr, *strip, 0.0, z, b["wall"], side_shader=shader,
+                  top_shader=shader if green else None)
 
 
 def _parapet(model, fr: Frame, side: str, plan, z, b: dict, look: Look,
@@ -203,13 +326,14 @@ def _parapet(model, fr: Frame, side: str, plan, z, b: dict, look: Look,
 
 
 def _wall(fr: Frame, c, d, b: dict, side: str):
-    grid, panels = (b.get(k, {}).get(side) for k in ("windows", "panels"))
-    if not grid and not panels:
-        return render_coat(fr, b["wall"])
-    grid = {k: [(TILE * v, TILE * w) for v, w in grid[k]]
-            if k in ("cols", "rows") else grid[k] for k in grid or ()}
-    return grid_shader(fr, c, d, b["wall"], grid, [
-        (*(TILE * v for v in p[:4]), p[4]) for p in panels or ()])
+    grids, panels = (b.get(k, {}).get(side, ()) for k in ("windows", "panels"))
+    if not grids and not panels:
+        return plaster(b["wall"])
+    return grid_shader(fr, c, d, b["wall"], [
+        {k: [(TILE * v, TILE * w, *c) for v, w, *c in g[k]]
+         if k in ("cols", "rows", "panes") else g[k] for k in g}
+        for g in grids], [
+        (*(TILE * v for v in p[:4]), p[4]) for p in panels])
 
 
 def _tree(model, fr: Frame, t: dict, snow):
