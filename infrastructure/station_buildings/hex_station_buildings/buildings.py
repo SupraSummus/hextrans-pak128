@@ -10,7 +10,7 @@ import math
 
 from tools.threed.plot import (
     GLASS, LAWN, PLOT, SLATE, WHITE, arches, broadleaf, gabled, lathe, limb,
-    on_wall, paved, platform, railing)
+    on_wall, palings, paved, platform, railing)
 from tools.threed.props import (
     along, hedge, motorcar, pitched, rect, ring_solid, shade, shrub,
     steel_tank, truck, wall_sign, wheels)
@@ -73,16 +73,6 @@ def rails(model, fr: Frame, half, h, colour, *, n=5):
         for k in range(n):
             s, p = (a[i] + (b[i] - a[i]) * k / n for i in (0, 1))
             limb(model, fr, [(s, p, 0), (s, p, h)], 0.02, colour)
-
-
-def palisade(model, fr: Frame, a, b, h, colour, pitch=0.05):
-    """Upright bars between plan points `a` and `b`, two rails on them."""
-    n = round(math.dist(a, b) / pitch)
-    for k in range(n + 1):
-        s, p = (a[i] + (b[i] - a[i]) * k / n for i in (0, 1))
-        limb(model, fr, [(s, p, 0), (s, p, h)], 0.014, colour)
-    for z in (h * 0.3, h * 0.85):
-        limb(model, fr, [(*a, z), (*b, z)], 0.012, colour)
 
 
 def mail_bike(model, fr: Frame, s, p, a=0.0):
@@ -423,11 +413,11 @@ def avila_warehouse(model, fr, look):
 def bulk(model, fr, look):
     """A cobbled yard in the corner of two brick walls: a hopper on orange
     legs over the lane of the lorries, a loader and a belt behind it."""
-    blue, orange, green = (166, 206, 250), (255, 134, 62), (0, 176, 0)
+    blue, orange, green = (166, 206, 250), (255, 112, 30), (0, 186, 0)
     belt = (18, 112, 112)
     paved(model, fr, look, (156, 164, 144), setts=0.045, grain=0.5,
           zones=[(-0.5, 0.42, -0.12, 0.5, (100, 100, 100))])
-    wall = (210, 122, 108)
+    wall = (244, 140, 124)
     for s0, s1, p0, p1 in ((-0.62, -0.58, -0.16, 0.62),
                            (-0.62, 0.48, 0.58, 0.62)):
         add_block(model, fr, s0, s1, p0, p1, 0.0, 0.25, wall,
@@ -460,10 +450,10 @@ def bulk(model, fr, look):
     limb(model, fr, [(-0.45, 0.3, 0.05), (0.42, 0.3, 0.05)], 0.05, belt)
     add_block(model, fr, 0.38, 0.5, 0.24, 0.4, 0.0, 0.1, (92, 140, 180))
     wheels(model, along(fr, 0.0, 0.45), (-0.16, 0.06), 0.07, 0.045)
-    for a, b, h in ((-0.22, 0.1, 0.1), (-0.2, -0.05, 0.19),
-                    (0.18, 0.26, 0.07)):
-        add_block(model, fr, a, b, 0.38, 0.52, 0.02, h, YELLOW)
-    limb(model, fr, [(0.08, 0.45, 0.09), (0.2, 0.45, 0.05)], 0.04, YELLOW)
+    for a, b, h in ((-0.2, 0.08, 0.08), (-0.19, -0.07, 0.15),
+                    (0.17, 0.23, 0.055)):
+        add_block(model, fr, a, b, 0.41, 0.51, 0.02, h, YELLOW)
+    limb(model, fr, [(0.06, 0.46, 0.07), (0.19, 0.46, 0.04)], 0.03, YELLOW)
     for t in (-0.3, -0.15, 0.0, 0.15):
         on_ground(model, fr, t, t + 0.08, 0.14, 0.16, YELLOW)
 
@@ -478,12 +468,12 @@ def car_park(model, fr, look):
              (200, 70, 160), (228, 236, 244))):
         motorcar(model, fr, s, p, colour, a=-90)
     c = 0.6
-    for a, b in (((-c, -c), (c, -c)), ((c, -c), (c, -0.05)),
-                 ((c, 0.33), (c, c)), ((c, c), (-c, c)), ((-c, c), (-c, -c))):
-        palisade(model, fr, a, b, 0.17, pale)
+    palings(model, fr, [(c, 0.33), (c, c), (-c, c), (-c, -c), (c, -c),
+                        (c, -0.05)], 0.0, 0.18, (240, 240, 240), pitch=0.058,
+            w=0.6, rails=())
     for p in (-0.05, 0.33):
         for k in range(6):
-            add_block(model, fr, c - 0.014, c + 0.014, p - 0.014, p + 0.014,
+            add_block(model, fr, c - 0.01, c + 0.01, p - 0.01, p + 0.01,
                       0.035 * k, 0.035 * (k + 1),
                       ((214, 40, 36), WHITE)[k % 2])
     limb(model, fr, [(c, -0.05, 0.17), (c, 0.33, 0.17)], 0.022, WHITE)
@@ -491,9 +481,9 @@ def car_park(model, fr, look):
         for s, p, ds, dp in ((-c, t, 0.05, 0), (t - 0.08, c, 0, -0.05),
                              (t - 0.02, -c, 0, 0.05)):
             limb(model, fr, [(s, p, 0), (s, p, 0.33), (s + ds, p + dp, 0.33)],
-                 0.016, pale)
-            add_block(model, fr, s + ds - 0.018, s + ds + 0.018,
-                      p + dp - 0.018, p + dp + 0.018, 0.3, 0.32,
+                 0.012, pale)
+            add_block(model, fr, s + ds - 0.013, s + ds + 0.013,
+                      p + dp - 0.013, p + dp + 0.013, 0.3, 0.32,
                       (255, 240, 90))
     blue = (150, 186, 232)
     pitched(model, fr, 0.41, 0.57, 0.38, 0.56, 0.2, 0.27,
@@ -590,10 +580,10 @@ def fluid(model, fr, look):
     steel_tank(model, fr, 0.0, 0.0, r, h, blue, bands=0, n=28, ladder=False,
                roof=0.09, stain=shade(blue, 0.8))
     lathe(model, fr, 0.0, 0.0, [(h, r, blue), (h + 0.015, r * 0.98,
-                                               (56, 104, 160)),
-                                (h + 0.05, 0.1, (56, 104, 160)),
+                                               (48, 90, 136)),
+                                (h + 0.05, 0.1, (48, 90, 136)),
                                 (h + 0.051, 0.0, blue)], n=28,
-          side_shader=weathered((62, 112, 168), (46, 88, 136), share=0.3))
+          side_shader=weathered((50, 94, 140), (38, 72, 106), share=0.3))
     railing(model, fr, 0.0, 0.0, r + 0.03, h - 0.06, 0.07, steel, n=28)
     for q in (-0.02, 0.02):
         limb(model, fr, [(-0.18 + q, -0.46 - q, h + 0.03),

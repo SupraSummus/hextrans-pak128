@@ -1884,3 +1884,13 @@
 2026-12-23	infrastructure/rail_stations/subway_station_2.dat/subway_double_modern_station	59900bf4e731
 2026-12-23	infrastructure/schwebebahn_all/schwebebahn_bahnhof.dat/Suspended_Monorail_Bahnhof_Modern	18940528b207
 2026-12-23	infrastructure/road_stops/bus_stops_43.dat/big_modern_bus_stop	6fdb1b2ef76d
+2026-12-23	factories/fields_agriculture.dat/cotton_field	7d44a572fe20
+2026-12-23	factories/fields_agriculture.dat/grain_field	725cebfec74e
+2026-12-23	factories/corn_farm.dat/corn_field	a6ee52f9a1ba
+2026-12-23	factories/forestplantation.dat/forestplantation_field	14153d2d5729
+2026-12-23	infrastructure/station_buildings/car_stationblg.dat/Car_StationBlg	60782fea1fd8
+2026-12-23	infrastructure/station_buildings/bulk_stationblg.dat/Bulk_StationBlg	89558ae0858d
+2026-12-23	infrastructure/station_buildings/fluid_stationblg.dat/Fluid_StationBlg	b51d4f08c351
+2026-12-23	infrastructure/station_buildings/postofficeoldlarge.dat/PostOfficeOldLarge	4df38cd2509a
+2026-12-23	infrastructure/station_buildings/hall_extended_station.dat/hall_extended_station	bf7bb58610f9
+2026-12-23	infrastructure/station_buildings/container_crane_span.dat/container_crane_span	f4e7ae9658a9

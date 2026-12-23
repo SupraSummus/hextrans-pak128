@@ -200,6 +200,23 @@ and `sites.LEVELS` has to be one number for all.
 Next move: count the rows from the ground in `render._hex_frame`,
 drop `levels` for the height of the model, and bake again.
 
+**The far platform of a double subway station lies too low.**
+pak128 drew it about 6 px above the ground,
+and `subway.py` of `rail_stations/hex_platforms` has both at one height,
+so its views score lowest of the platforms in `square_diff`.
+The gravel, kerbs and stairwells of the platforms
+are also a shade browner and darker than the originals.
+Next move: raise the far platform by 0.1 there
+and look in the game whether the two still join over a row.
+
+**The old post office stands without its forecourt.**
+`old_post` in `station_buildings/hex_large_stations/posts.py`
+is 0.94 as wide as the original and lacks the wall and lawn in front,
+since two hexes are 1.0 deep where they meet and the original's tile 1.24;
+`ModernPostOfficeLarge` has the same.
+Next move: model both at the size of the original
+and let `Site.shrink` fit them to the hexes.
+
 **One-tile scenes throw no shadow on the ground.**
 In a lit bake `render_tiles` darkens the open ground round a building
 (`render(ground=True)`),
