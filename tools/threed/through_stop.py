@@ -35,6 +35,7 @@ from .way import edge_frame
 AXES = ("N", "NW", "NE")    # the edge of end bit 1
 LAYOUTS = 4 * len(AXES)
 ROW = 0.75      # half way to the middle of a parallel way
+LAP = 0.02      # a joined end goes this far under the next stop
 
 
 class Reach(NamedTuple):
@@ -62,9 +63,10 @@ class Reach(NamedTuple):
     def end(self, k, s):
         """The `p` at which end `k` of the row lies at `s`.  Past 0.5 from
         the way a cell is narrower than the row: the next stop's draws the
-        corner it cuts off, so a joined end leans over there."""
+        corner it cuts off, so a joined end leans over there.  It also
+        laps over: a lit bake shows an end face in the joint as a line."""
         p = self.p1 if k else self.p0
-        past = max(0.0, abs(s - self.way) - 0.5) / 3 ** 0.5
+        past = LAP + max(0.0, abs(s - self.way) - 0.5) / 3 ** 0.5
         return p if abs(p) <= PLOT else p + (past if k else -past)
 
 
