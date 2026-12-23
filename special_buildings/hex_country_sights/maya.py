@@ -6,13 +6,12 @@ from __future__ import annotations
 import math
 
 from tools.threed.building_kit import wall_quad
+from tools.threed.drawn import area, band, drawn
 from tools.threed.props import along, rect, ring_solid, shade, turned_frame
 from tools.threed.render import Model
 from tools.threed.shaders import speckle_shader
 from tools.threed.solids import add_block, add_face
 from tools.threed.textures import masonry, render_coat, weathered, windows, yard
-
-from .drawn import area, band, drawn
 
 DIMS = (3, 3)
 # The original's square; `Site.shrink` brings it inside the hexes.

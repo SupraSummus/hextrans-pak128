@@ -5,6 +5,7 @@ from __future__ import annotations
 import math
 
 from tools.threed.building_kit import wall_quad
+from tools.threed.drawn import fine_tiles
 from tools.threed.plot import on_wall, plate
 from tools.threed.props import along, pitched, plot_ground, turned_frame
 from tools.threed.render import Model
@@ -12,8 +13,6 @@ from tools.threed.solids import (
     add_block, add_face, add_frustum, add_prism, add_spheroid)
 from tools.threed.textures import render_coat, timbered, yard
 from tools.threed.trees import tree
-
-from .drawn import fine_tiles
 
 DIMS = (3, 3)
 # The original's square; `Site.shrink` brings it inside the hexes.

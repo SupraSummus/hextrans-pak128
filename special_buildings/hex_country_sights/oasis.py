@@ -6,14 +6,12 @@ import math
 
 import numpy as np
 
-from tools.threed.props import along, plot_of, shade
+from tools.threed.drawn import area, drawn
+from tools.threed.props import along, palm, plot_of, shade
 from tools.threed.render import Model
-from tools.threed.shaders import speckle_shader
 from tools.threed.sights import rock
-from tools.threed.solids import add_face, add_frustum
+from tools.threed.solids import add_face
 from tools.threed.textures import cloud, weathered, yard
-
-from .drawn import area, drawn
 
 DIMS = (2, 2)
 PLOT = plot_of(DIMS, (120, 1.24, 1.24))
@@ -58,35 +56,6 @@ def ripples(fr, phase):
         k = np.where(wave * cloud(s, p, 0.12, 2) > 0.72, k * 1.12, k)
         return np.clip(base * k[:, None], 0, 255), np.ones(len(wx), bool)
     return shader
-
-
-def palm(model, fr, s, p, h, r, leaf, *, turn=0.0):
-    """A bare trunk under five fronds that arch out and droop, a rib and
-    leaflets hanging on both sides of it."""
-    trunk = (176, 140, 82)
-    lean = fr.world(s + 0.02, p, h)
-    for k in range(6):
-        a, b = k / 6, (k + 1) / 6
-        add_frustum(model, fr, s + 0.02 * a, p, 0.018 - 0.005 * a,
-                    0.015 - 0.005 * a, h * a, h * b,
-                    shade(trunk, 0.9 if k % 2 else 1.08), n=6)
-    top = np.array(lean)
-    for k in range(5):
-        a = turn + 2 * math.pi * k / 5
-        out = np.array((math.cos(a), math.sin(a), 0.0))
-        side = np.array((-out[1], out[0], 0.0))
-        rib = [top + out * r * t + np.array((0, 0, r * (1.5 * t - 1.6 * t * t)))
-               for t in (0.0, 0.25, 0.5, 0.75, 1.0)]
-        wide = [r * w for w in (0.03, 0.15, 0.2, 0.18, 0.03)]
-        for i in range(4):
-            for d in (-1, 1):
-                def edge(j):
-                    return rib[j] + side * d * wide[j] \
-                        - np.array((0, 0, 0.55 * wide[j]))
-                tone = shade(leaf, (1.12, 0.92)[(i + (d > 0)) % 2])
-                add_face(model, [rib[i], rib[i + 1], edge(i + 1), edge(i)],
-                         tone, outward=top - np.array((0, 0, 5.0)),
-                         shader=speckle_shader(tone))
 
 
 def tuft(model, fr, s, p, r, colour=REED):

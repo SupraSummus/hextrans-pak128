@@ -1,4 +1,4 @@
-"""Ground drawn only where a sight brings it along: the engine's shows
+"""Ground drawn only where a building brings it along: the engine's shows
 between the trails, the paths and the beds."""
 from __future__ import annotations
 
@@ -6,8 +6,8 @@ from functools import partial
 
 import numpy as np
 
-from tools.threed.props import plot_ground
-from tools.threed.textures import cloud, roofing
+from .props import plot_ground
+from .textures import cloud, roofing
 
 # The roofs of these originals are nearly smooth.
 fine_tiles = partial(roofing, course=0.03, tab=0.05, vary=0.08)

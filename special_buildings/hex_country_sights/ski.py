@@ -7,6 +7,7 @@ from __future__ import annotations
 import math
 
 from tools.threed.building_kit import add_beam, wall_quad
+from tools.threed.drawn import area, band, drawn
 from tools.threed.factory_kit import fence
 from tools.threed.plot import limb
 from tools.threed.props import (
@@ -16,8 +17,6 @@ from tools.threed.sights import netting
 from tools.threed.solids import add_block, add_frustum
 from tools.threed.textures import felt, masonry, yard
 from tools.threed.trees import boughs, tree
-
-from .drawn import area, band, drawn
 
 DIMS = (4, 5)
 # The original's square; `Site.shrink` brings it inside the hexes.

@@ -149,6 +149,36 @@ def arch_door(model, fr: Frame, a, b, inward, h, colour, surround, *, off=0.012)
                      outward=inside)
 
 
+def archway(model, fr: Frame, s0, s1, curve, top, colour, *, shader=None):
+    """The wall over an opening that runs along `s` from `s0` to `s1`,
+    from the arch `curve`, `(p, z)` points across it, up to `top`."""
+    for (p0, z0), (p1, z1) in zip(curve, curve[1:]):
+        for s, away in ((s0, s0 + 1), (s1, s1 - 1)):
+            add_face(model, [fr.world(s, p0, z0), fr.world(s, p1, z1),
+                             fr.world(s, p1, top), fr.world(s, p0, top)],
+                     colour, outward=fr.world(away, p0, z0), shader=shader)
+        add_face(model, [fr.world(s0, p0, z0), fr.world(s1, p0, z0),
+                         fr.world(s1, p1, z1), fr.world(s0, p1, z1)],
+                 shade(colour, 0.8), outward=fr.world(s0, p0, top + 1))
+        add_face(model, [fr.world(s0, p0, top), fr.world(s1, p0, top),
+                         fr.world(s1, p1, top), fr.world(s0, p1, top)],
+                 colour, outward=fr.world(s0, p0, 0))
+
+
+def arch_curve(p0, p1, spring, crown, *, n=8, pointed=False):
+    """The `(p, z)` points of an arch over `p0 .. p1`, round or
+    `pointed`."""
+    mid, half = (p0 + p1) / 2, (p1 - p0) / 2
+    out = []
+    for k in range(n + 1):
+        x = -math.cos(math.pi * k / n)
+        up = math.sqrt(1 - x * x)
+        if pointed:
+            up = 0.55 * up + 0.45 * (1 - abs(x))
+        out.append((mid + half * x, spring + (crown - spring) * up))
+    return out
+
+
 def cross(model, fr: Frame, s, p, z, h=0.12, colour=GOLD, *, w=0.014):
     add_beam(model, fr.world(s, p, z), fr.world(s, p, z + h), w, colour)
     add_beam(model, fr.world(s, p - h * 0.3, z + h * 0.66),
@@ -231,14 +261,16 @@ def stall(model, fr: Frame, s, p, colours, *, a=0.0, length=0.3, goods=()):
                  colours[0], outward=f.world(0, 0, 0), shader=paint)
 
 
-def picnic(model, fr: Frame, s, p, *, a=0.0, colour=(186, 44, 36)):
+def picnic(model, fr: Frame, s, p, *, a=0.0, colour=(186, 44, 36), size=1.0):
     f = along(fr, s, p, a)
-    add_block(model, f, -0.03, 0.03, -0.075, 0.075, 0.045, 0.055, colour)
+
+    def part(*box, c=colour):
+        add_block(model, f, *(size * v for v in box), c)
+    part(-0.03, 0.03, -0.075, 0.075, 0.045, 0.055)
     for q in (-0.055, 0.055):
-        add_block(model, f, q - 0.014, q + 0.014, -0.075, 0.075, 0.022, 0.03,
-                  colour)
-        add_block(model, f, -0.05, 0.05, q - 0.006, q + 0.006, 0.0, 0.045,
-                  shade(colour, 0.7))
+        part(q - 0.014, q + 0.014, -0.075, 0.075, 0.022, 0.03)
+        part(-0.05, 0.05, q - 0.006, q + 0.006, 0.0, 0.045,
+             c=shade(colour, 0.7))
 
 
 def netting(model, a, b, h, colour, *, posts=0.4, z0=0.0):
