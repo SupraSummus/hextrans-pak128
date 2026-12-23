@@ -1,5 +1,5 @@
 """What stands in the measured city buildings (`city.py`) and is not made
-of boxes: cranes, statues, balloons, people.
+of boxes: cranes, statues, balloons, people, corn.
 
 A spec lists them by hand under `things`, each a `kind` and its measures
 in sides of pak128's tile: `at` is `(s, p)`, `z` the foot.
@@ -8,8 +8,12 @@ from __future__ import annotations
 
 import math
 
+import numpy as np
+
 from .building_kit import add_beam
-from .props import along, person, shade
+from .hex_synth import hash_noise01
+from .props import along, lying_tank, person, shade
+from .render import SUN_DIR
 from .shaders import plaster, speckle_shader
 from .solids import Frame, add_block, add_face, add_frustum, add_spheroid
 from .textures import stripes
@@ -187,8 +191,110 @@ def posts(model, fr: Frame, at, z, *, size, n, h, colour):
                          shade(colour, 1.6))
 
 
+def crop(model, fr: Frame, at, z, *, size, n, colours, h=0.0, ears=0.6):
+    """What grows on a field in `n` rows that run front to back, soil between
+    them. `colours` are those of the plants, the last of their ears, which a
+    share `ears` of them has. Without `h` the plants are only painted."""
+    paints = np.array(colours, float)
+    m, q = size[0] / 2, size[1] / 2
+    pitch, plant = size[1] / n, 0.022
+
+    def in_row(p):
+        """How far `p` is from the middle of its row, 1 halfway to the next."""
+        return np.abs(((p - at[1] + q) / pitch) % 1 - 0.5) * 2
+
+    def cells(v):
+        return np.floor((v + 9) / plant).astype(np.uint32)
+
+    def leaves(u, v):
+        return paints[(hash_noise01(u, v) * (len(paints) - 1)).astype(int)] \
+            * (0.8 + 0.4 * hash_noise01(u + 5, v))[:, None]
+
+    def painted(wx, wy, sx, sy):
+        s, p = fr.local(wx, wy)
+        u, v = cells(s), cells(p)
+        return leaves(u, v), \
+            hash_noise01(u, v + 77) < 1.05 - in_row(p)
+
+    def ragged(k, across):
+        def shader(wx, wy, sx, sy, wz):
+            s, p = fr.local(wx, wy)
+            u = cells(p if across else s)
+            v = np.full(len(u), 7 * k + across, np.uint32)
+            up = (wz - z) / h / (0.65 + 0.35 * hash_noise01(u, v))
+            rgb = leaves(u, cells(wz) + v)
+            ear = (up > 0.6) & (hash_noise01(u + 11, v) < ears)
+            rgb[ear] = paints[-1]
+            # As light as the ground it covers, though upright, and dark
+            # below, where the next row takes the light.
+            rgb *= 1.7 * np.clip(0.2 + 1.2 * up, 0, 1)[:, None]
+            stands = (up < 1) & (hash_noise01(u, v + 77) < 0.8)
+            return rgb, stands & (in_row(p) < 0.5) if across else stands
+        shader.wants_z = True
+        return shader
+    if not h:
+        # Just clear of the plot (`city.py`).
+        add_face(model, [fr.world(at[0] + a * m, at[1] + b * q, z + 0.016)
+                         for a, b in ((-1, -1), (1, -1), (1, 1), (-1, 1))],
+                 colours[0], outward=fr.world(*at, z - 1), shader=painted)
+        return
+    # Seen from both sides, so all are lit as from where the sun is.
+    x, y, _ = fr.world(*at, z)
+    behind = x - 99 * SUN_DIR[0], y - 99 * SUN_DIR[1], z
+
+    def sheet(a, b, k, across):
+        a, b = ([c + d for c, d in zip(at, e)] for e in (a, b))
+        add_face(model, [fr.world(*a, z), fr.world(*b, z),
+                         fr.world(*b, z + h), fr.world(*a, z + h)],
+                 colours[0], outward=behind, shader=ragged(k, across))
+    for k in range(2 * n):
+        # Two abreast make a row.
+        p = (k // 2 + 0.38 + 0.24 * (k % 2)) * pitch - q
+        sheet((-m, p), (m, p), k, False)
+    across = round(4 * m / pitch)
+    for k in range(across):
+        s = (2 * k + 1) * m / across - m
+        sheet((s, -q), (s, q), k, True)
+
+
+def cow(model, fr: Frame, at, z, *, turn, colour):
+    """Looking `turn` degrees from the front."""
+    f = along(fr, *at, turn)
+    white = (230, 226, 222)
+    for s in (-0.07, 0.07):
+        for p in (-0.022, 0.022):
+            add_block(model, f, s - 0.011, s + 0.011, p - 0.011, p + 0.011,
+                      z, z + 0.06, shade(colour, 0.8))
+    add_block(model, f, -0.095, 0.085, -0.038, 0.038, z + 0.05, z + 0.135,
+              colour, side_shader=speckle_shader(colour))
+    add_block(model, f, 0.085, 0.135, -0.022, 0.022, z + 0.09, z + 0.145,
+              white)
+
+
+def table(model, fr: Frame, at, z, *, size, turn, colour):
+    """With a bench on either side."""
+    f = along(fr, *at, turn)
+    a, b = (v / 2 for v in size)
+    for k in (-1, 1):
+        for q in (-0.8 * b, 0.8 * b):
+            add_beam(model, f.world(k * 0.8 * a, q, z),
+                     f.world(-k * 0.3 * a, q, z + 0.07), 0.016, IRON)
+        add_block(model, f, *sorted((k * a, k * 0.7 * a)), -b, b, z + 0.04,
+                  z + 0.052, shade(colour, 0.7))
+    add_block(model, f, -0.5 * a, 0.5 * a, -b, b, z + 0.07, z + 0.085, colour)
+
+
+def tank(model, fr: Frame, at, z, *, size, r, colour, turn=0.0):
+    """A cylinder `size` long, `r` thick, that lies on two saddles."""
+    f = along(fr, *at, turn)
+    lying_tank(model, f, 0, 0, z, size, r, colour)
+    for s in (-0.3 * size, 0.3 * size):
+        add_block(model, f, s - 0.02, s + 0.02, -0.6 * r, 0.6 * r, 0.0,
+                  z + 0.4 * r, IRON)
+
+
 KINDS = {f.__name__: f for f in (crane, statue, balloon, awning, crowd,
-                                 posts)}
+                                 posts, crop, cow, table, tank)}
 LENGTHS = {"z", "h", "r", "w", "jib", "back", "hook", "size", "rise", "at"}
 
 
