@@ -4,6 +4,8 @@ a door, a sign or a shop front.
 """
 from __future__ import annotations
 
+import copy
+import warnings
 from typing import NamedTuple
 
 import numpy as np
@@ -17,10 +19,11 @@ GRID = 1500             # and a grid of windows,
 RUN = 300               # besides this for each of its rows and columns
 UNSEEN = -2             # what a window gains where the wall is hidden
 ODD = 25                # how far from the wall's a colour is a window's
-STOREY = 0.1904         # of pak128, and
-STEPS = 12              # the rows it is folded into
-OPEN = 40               # how much more another colour than beside it an
-                        # opening is, seen in all buildings at once
+SLIGHT, STARK = 45, 160  # what sets the least off from a wall, and glass
+TALL = 13               # bins, a window at most: no column of glass
+STOREYS = 8, 20          # bins, how high one may be, and
+ALIKE = 0.88            # how much liker they are than other rows
+REGULAR = 1.12          # how much worse windows on every storey may fit
 
 
 def main_colour(rgb) -> np.ndarray:
@@ -65,16 +68,56 @@ class Wall:
     def __init__(self, u, z, rgb, colour, light: float):
         self.i, self.j = (z / BIN).astype(int), (u / BIN).astype(int)
         self.rgb, self.colour = rgb, colour
-        self.light = light
+        self.light, self.times, self.slight = light, 1, SLIGHT
         self.shape = self.i.max(initial=0) + 1, self.j.max(initial=0) + 1
         self.count = np.zeros(self.shape)
         np.add.at(self.count, (self.i, self.j), 1)
         self.odd = self.off(rgb, colour)
         self.grid = self.mean(rgb)      # by row and column
 
+    def storey(self) -> "tuple[Wall, float, int] | None":
+        """One storey of the wall, as most of them are, if they are alike;
+        how many bins high it is, and where the lowest begins, between
+        two rows of windows."""
+        n, rows = self.shape[0], np.arange(self.shape[0])
+        seen = self.count > 0
+
+        def unlike(k: int) -> float:
+            both = seen[k:] & seen[:-k]
+            far = np.abs(self.grid[k:] - self.grid[:-k]).sum(-1)
+            return np.minimum(far, 200)[both].mean() if both.any() else 200
+        highs = np.arange(STOREYS[0], min(STOREYS[1], n / 2.7), 0.1)
+        if not len(highs):
+            return None
+        far = np.array([np.mean([unlike(round(k * h)) for k in range(
+            1, min(4, int((n - 4) / h)) + 1)]) for h in highs])
+        if far.min() > ALIKE * np.median(far):
+            return None
+        high = highs[np.argmax(far < far.min() + 0.15 * np.ptp(far))]
+        near = np.abs(highs - high) < 0.6
+        high = highs[near][far[near].argmin()]
+        step = (rows % high).astype(int)
+        dark = np.array([np.clip(self.colour.sum() - self.grid[step == k]
+                                 .sum(-1), 0, None)[seen[step == k]].mean()
+                         for k in range(int(high))])
+        # The middle of the brightest rows, between those of the windows.
+        first = int(np.argmin(dark + np.roll(dark, 1) + np.roll(dark, -1)))
+        starts = first + high * np.arange(-1, n / high)
+        at = np.round(starts).astype(int)[:, None] + np.arange(int(high))
+        ok = (at >= 0) & (at < n)
+        grid = np.where((ok[..., None] & seen[at.clip(0, n - 1)])[..., None],
+                        self.grid[at.clip(0, n - 1)], np.nan)
+        one = copy.copy(self)
+        one.count = (~np.isnan(grid[..., 0])).sum(0)
+        with warnings.catch_warnings():
+            warnings.simplefilter("ignore")
+            one.grid = np.nan_to_num(np.nanmedian(grid, 0))
+        one.shape, one.times = one.count.shape, len(at)
+        return one, high, first
+
     def off(self, rgb, colour):
         """How much of another colour than the wall's."""
-        return np.clip(np.abs(rgb - colour).sum(-1) - 45, 0, 150)
+        return np.clip(np.abs(rgb - colour).sum(-1) - self.slight, 0, 150)
 
     def mean(self, v) -> np.ndarray:
         """Of the pixels in each bin."""
@@ -172,9 +215,12 @@ def grid_of(wall: Wall, free, kind: str) -> Grid:
     bars = kind == "bars"
     was = np.where(free, wall.off(wall.grid, wall.colour), 0)
     shape, sizes = was.shape, (1, 3) if bars else (2, 99)
+    tall = sizes if bars else (
+        2, min(TALL, shape[0] - 2 * (wall.times > 1)))
 
     def gains(colour):
-        return np.where(free, was - wall.off(wall.grid, colour), UNSEEN)
+        return wall.times * np.where(
+            free, was - wall.off(wall.grid, colour), UNSEEN)
 
     def colours(g: Grid):
         """What each bin gains in the colour of a rim and of a glass."""
@@ -191,7 +237,7 @@ def grid_of(wall: Wall, free, kind: str) -> Grid:
         on = g.masks(shape)[0]
         return (rim if rim[on].sum() > glass[on].sum() else glass), glass
 
-    def across(spans, rim, glass, n):
+    def across(spans, rim, glass, n, sizes):
         """The best runs of the other axis for the `spans` of this one."""
         deep = inside(np.arange(n), spans)[0]
         if bars:
@@ -202,11 +248,11 @@ def grid_of(wall: Wall, free, kind: str) -> Grid:
                          *sizes)
     best, tried = Grid(0.0, [], [], kind), set()
     for k in range(1) if bars else range(0, shape[0] - 3, 3):
-        rim = glass = np.where(free, was - ODD, UNSEEN)
+        rim = glass = wall.times * np.where(free, was - ODD, UNSEEN)
         rows = [] if bars else [(k, k + 4)]
         for step in range(6):
-            cols = across(rows, rim, glass, shape[0])
-            rows = across(cols, rim.T, glass.T, shape[1])
+            cols = across(rows, rim, glass, shape[0], sizes)
+            rows = across(cols, rim.T, glass.T, shape[1], tall)
             g = Grid(0.0, rows, cols, kind)
             if step == 0 and (key := (*rows, None, *cols)) in tried \
                     or not (rows or bars) or not (cols or bars) \
@@ -225,144 +271,87 @@ def grid_of(wall: Wall, free, kind: str) -> Grid:
 
 
 def windows(wall: Wall) -> list[dict]:
-    """The windows of a wall: up to three grids of columns and rows,
-    the one that explains the most first."""
-    out = []
+    """What `found` finds, but for what no view shows the colour of."""
+    return [g for g in found(wall)
+            if any(g.get(k) for k in ("glass", "panes", "bars"))]
+
+
+def found(wall: Wall) -> list[dict]:
+    """The windows of a wall, as grids of columns and rows: those that
+    every storey has and what else there is, unless some that do not look
+    for storeys come much closer."""
     if len(wall.rgb) < 60 or wall.shape[0] < 8 or wall.shape[1] < 6:
+        return []
+    kinds, free = ("frame", "panes", "bars"), wall.count > 0
+    out = [described(wall, g) for g in grids(wall, free, kinds, 3)]
+    if (one := wall.storey()) is None or out and "bars" in out[0]:
         return out
-    free = wall.count > 0
-    while len(out) < 3:
-        g = max((grid_of(wall, free, k) for k in ("frame", "panes", "bars")),
+    same = []
+    for g in repeated(wall, *one):
+        same.append(described(wall, g))
+        free = free & ~np.any(g.masks(wall.shape), 0)
+    same += [described(wall, g) for g in grids(wall, free, kinds,
+                                               4 - len(same))]
+    return same if amiss(wall, same) < REGULAR * amiss(wall, out) else out
+
+
+def repeated(wall: Wall, one: Wall, high: float, first: int) -> list[Grid]:
+    """The windows of the storey `one` on all of them: the glass and what
+    else is stark first, so that it does not merge with the ornaments."""
+    stark, free, some = copy.copy(one), one.count > 0, []
+    stark.slight = STARK
+    for look, most in ((stark, 2), (one, 4)):
+        for g in grids(look, free, ("frame", "panes"), most - len(some)):
+            free = free & ~np.any(g.masks(one.shape), 0)
+            some.append(g)
+    out = []
+    for g in some:
+        rows = sorted((a + at, b + at) for at in (
+            round(first + k * high) for k in range(-1, one.times))
+            for a, b in g.rows if a + at >= 0 and b + at <= wall.shape[0])
+        if rows:
+            out.append(g._replace(rows=rows))
+    return out
+
+
+def amiss(wall: Wall, some: list[dict]) -> float:
+    """How far from the wall's its colours are with these windows."""
+    shown = np.tile(wall.colour, (*wall.shape, 1))
+    for g in some:
+        (up, _), (along, at) = (
+            inside(np.arange(n), [(round(v[0] / BIN), round(v[1] / BIN))
+                                  for v in g[k]])
+            for n, k in zip(wall.shape, ("rows", "cols")))
+        up = up[:, None]
+        if "bars" in g:
+            if g["bars"]:
+                shown[(up >= 0) | (along >= 0)] = np.multiply(
+                    g["bars"], wall.light)
+            continue
+        deep = np.minimum(up, along)
+        for a, b, colour in g.get("panes", ()):
+            j = np.arange(wall.shape[1])
+            shown[(deep >= 0) & (j >= round(a / BIN))
+                  & (j < round(b / BIN))] = np.multiply(colour, wall.light)
+        for k, m in (("glass", deep >= 0), ("shutters", (deep >= 0)
+                                            & (at > 0.3)),
+                     ("frame", deep == 0)):
+            if g.get(k):
+                shown[m] = np.multiply(g[k], wall.light)
+    off = np.minimum(np.abs(wall.grid - shown).sum(-1), 200)
+    return float(off[wall.count > 0].sum())
+
+
+def grids(wall: Wall, free, kinds, most: int) -> list[Grid]:
+    out = []
+    while len(out) < most:
+        g = max((grid_of(wall, free, k) for k in kinds),
                 key=lambda g: g.gain)
         if g.gain < GRID:
             break
-        out.append(described(wall, g))
+        out.append(g)
         free = free & ~np.any(g.masks(wall.shape), 0)
     return out
-
-
-# --- Buildings that are alike -------------------------------------------------
-
-class Opening(NamedTuple):
-    """The bins `a` to `b` of a wall, from `low` to `high` in storeys over the
-    floor of each; or of a staircase all the way up."""
-    a: int
-    b: int
-    low: float
-    high: float
-    stairs: bool
-
-
-def folded(walls: list[Wall]) -> tuple[np.ndarray, np.ndarray]:
-    """How far from the wall's the colours are, a storey of them on average,
-    by its step and the column, and how often each was seen.  Not of the
-    ground floor and the top one."""
-    n = max(w.shape[1] for w in walls)
-    total, seen = np.zeros((STEPS, n)), np.zeros((STEPS, n))
-    for w in walls:
-        z = (np.arange(w.shape[0]) + 0.5) * BIN / STOREY
-        m = (z >= 1) & (z < int(w.shape[0] * BIN / STOREY + 0.1))
-        step = (z % 1 * STEPS).astype(int)[m]
-        k = w.shape[1]
-        off = np.minimum(unlike(w), 200)
-        np.add.at(total[:, :k], step, (off * (w.count > 0))[m])
-        np.add.at(seen[:, :k], step, (w.count > 0)[m])
-    return total / np.maximum(seen, 1), seen
-
-
-def unlike(wall: Wall) -> np.ndarray:
-    """How far each bin is from the colour that the wall has at that step of
-    a storey, in the shade of a balcony another one than above it."""
-    step = ((np.arange(wall.shape[0]) + 0.5) * BIN / STOREY % 1
-            * STEPS).astype(int)
-    out = np.zeros(wall.shape)
-    for k in range(STEPS):
-        rgb, m = wall.grid[step == k], wall.count[step == k] > 0
-        if m.any():
-            far = np.abs(rgb - wall.colour).sum(-1)
-            near = rgb[m][far[m] <= np.quantile(far[m], 0.4)]
-            out[step == k] = np.abs(rgb - common_colour(near)).sum(-1)
-    return out
-
-
-def openings(walls: list[Wall]) -> list[Opening]:
-    """The windows and doors that the same wall of many buildings has on each
-    storey.  A window is open at breast height, which is round the end of
-    pak128's storey, a balcony door also lower."""
-    odd, seen = folded(walls)
-
-    def band(*steps):
-        steps = np.array(steps)
-        n = seen[steps].sum(0)
-        return np.where(n, (odd * seen)[steps].sum(0) / np.maximum(n, 1), -1)
-    window, door, sill = band(10, 11, 0, 1), band(7, 8), band(4, 5)
-
-    def runs(v):
-        if not (v >= 0).any():
-            return []
-        high = v > np.percentile(v[v >= 0], 20) + OPEN
-        edge = np.flatnonzero(np.diff(np.r_[0, high, 0]))
-        return [(a, b) for a, b in edge.reshape(-1, 2) if 5 <= b - a <= 14]
-
-    def tall(a, b, *steps):
-        """How far up and down from `steps` the columns stand out."""
-        v = np.where(seen[:, a:b].sum(1), odd[:, a:b].mean(1), 0)
-        rest = np.delete(odd, np.s_[a:b], 1).mean(1)
-        low, high = steps
-        while low > high - STEPS + 1 and v[(low - 1) % STEPS] \
-                > rest[(low - 1) % STEPS] + OPEN / 2 and low > 5:
-            low -= 1
-        while high < 17 and v[high % STEPS] > rest[high % STEPS] + OPEN / 2:
-            high += 1
-        return low / STEPS, high / STEPS
-    out = []
-    for a, b in runs(door):
-        same = (door - sill)[a:b][sill[a:b] >= 0]
-        stairs = len(same) > 7 and np.abs(same).max() < 24
-        out.append(Opening(a, b, *tall(a, b, 7, 9), stairs))
-    for a, b in runs(window):
-        if all(b <= o.a or a >= o.b for o in out):
-            out.append(Opening(a, b, *tall(a, b, 11, 13), False))
-    return out
-
-
-def repeated(wall: Wall, some: list[Opening]) -> list[dict]:
-    """The grids of a wall that has the openings `some`, each in the colours
-    and on the storeys where this wall shows them."""
-    off = unlike(wall)
-    seen, height = wall.count > 0, wall.shape[0] * BIN
-    out = []
-    for o in some:
-        if o.b > wall.shape[1]:
-            continue
-        cols = np.s_[o.a:o.b]
-        if o.stairs:
-            at = np.flatnonzero((off * seen)[:, cols].sum(1)
-                                > 60 * np.maximum(seen[:, cols].sum(1), 3))
-            rows = [(at[0], at[-1] + 1)] if len(at) else []
-        else:
-            rows = []
-            for k in range(int(height / STOREY) + 1):
-                a, b = (round((k + v) * STOREY / BIN) for v in o[2:4])
-                a = max(a, 0)
-                if b > wall.shape[0] or b - a < 4:
-                    continue
-                m = seen[a:b, cols]
-                if not m.any() or off[a:b, cols][m].mean() > 45:
-                    rows.append((a, b))
-        if not rows:
-            continue
-        g = Grid(0.0, rows, [(o.a, o.b)], "panes")
-        if stripes := described(wall, g):
-            out.append(stripes)
-    # Those of the same rows are one grid.
-    grids = {}
-    for g in out:
-        one = grids.setdefault(str(g["rows"]), g)
-        if one is not g:
-            one["cols"] += g["cols"]
-            one["panes"] += g["panes"]
-    return list(grids.values())
 
 
 def described(wall: Wall, g: Grid) -> dict:
