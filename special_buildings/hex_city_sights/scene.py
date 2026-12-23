@@ -2,8 +2,15 @@
 fire station, four schools, the library of Sainte-Genevieve, the Unite
 d'habitation, two churches, the walled museum and the court house.
 
-Each stands on its plot (`props.PLOTS`), `s` towards its front; the fire
-station covers its two whole tiles.
+Each stands on its plot (`props.PLOTS`, `FIRE_PLOT`), `s` towards its
+front.  All but the schools and the court house are read off their
+originals, `x` px to the right of the middle of the footprint and `y` px
+below it:
+
+    x = 51.6 (p - s)    y = 25.4 (p + s) - 63.5 z    front on the S side
+    x = 51.6 (s + p)    y = 25.4 (s - p) - 63.5 z    on the E: Unite, museum
+
+`tools/threed/square_diff.py` lays the two over each other.
 
     python3 -m special_buildings.hex_city_sights.scene [NAME...]
     python3 -m special_buildings.hex_city_sights.scene --preview out.png
@@ -16,7 +23,7 @@ from pathlib import Path
 import numpy as np
 
 from tools.threed.building_kit import (
-    add_beam, ground, wall_quad)
+    add_beam, ground, plot_corners, wall_quad)
 from tools.threed.factory_kit import fence, fence_round
 from tools.threed.hex_synth import hash_noise01
 from tools.threed.props import (
@@ -25,14 +32,16 @@ from tools.threed.props import (
     roof_units, shade, shrub, street_lamp, turned_frame, vaulted, wall_sign,
     wheels)
 from tools.threed.render import GLASS, METAL, Model
+from tools.threed.shaders import speckle_shader
 from tools.threed.sights import (
-    GOLD, arch_door, bed, colonnade, cross, dormer, fountain, round_tower,
+    GOLD, arch_door, bed, colonnade, cross, dormer, ring_crenels, round_tower,
     slide, stack, steps, swing)
 from tools.threed.sites import Site, main
 from tools.threed.solids import (
-    add_block, add_face, add_frustum, add_spheroid)
+    add_block, add_face, add_frustum, add_roof, add_solid, add_spheroid)
 from tools.threed.textures import (
-    curtain, felt, masonry, render_coat, seams, sheeting, windows, yard)
+    curtain, felt, glazing, masonry, render_coat, roofing, seams, sheeting,
+    stripes, windows, yard)
 
 SPECIAL_DIR = Path(__file__).resolve().parent.parent
 
@@ -70,6 +79,7 @@ def cornice(model, fr, s0, s1, p0, p1, z, colour, *, out=0.02, h=0.03):
 
 D12 = (1, 2)
 FIRE = turned_frame(D12, 90)
+FIRE_PLOT = (FIRE, 1.24, 0.6)
 
 
 def fire_engine(model, fr, s, p, a=0.0):
@@ -88,68 +98,124 @@ def fire_engine(model, fr, s, p, a=0.0):
     wheels(model, f, (-0.11, 0.1), 0.058, 0.03)
 
 
+def casements(model, f, at, w, z0, z1, *, frame=WHITE, glass=PANES, n=2):
+    """Windows of `n` lights at `at` along the wall whose foot is the `p`
+    axis of `f`, `s` pointing out of it."""
+    rim = 0.012
+    lights = np.linspace(-w / 2, w / 2, n + 1)
+    for t in at:
+        wall_quad(model, f, (0, t - w / 2), (0, t + w / 2), z0, z1, 0.005, frame,
+                  (-1, 0))
+        for a, b in zip(lights, lights[1:]):
+            wall_quad(model, f, (0, t + a + rim), (0, t + b - rim), z0 + rim,
+                      z1 - rim, 0.009, glass, (-1, 0))
+
+
+def lean_to(model, fr, s0, s1, p0, p1, za, zb, wall, roof, *, over=0.07):
+    """A block whose roof rises from `za` at `s0` to `zb` at `s1`."""
+    ring_low = rect(s0, s1, p0, p1)
+    add_solid(model, [fr.world(s, p, 0) for s, p in ring_low],
+              [fr.world(s, p, za if s == s0 else zb) for s, p in ring_low],
+              roof, side_shader=wall)
+    slope = over * (zb - za) / (s1 - s0)
+    side = along(fr, 0, 0, 90)
+    add_roof(model, side, p0 - over, p1 + over, -s1 - over, -s0 + over,
+             zb + slope, za - slope, 0.025, roof, shader=felt(fr, roof))
+
+
 def firestation():
     model = Model()
     fr = FIRE
-    drive = (120, 118, 114)
-    ground(model, yard(fr, GRASS, zones=((0.3, 1.8, -0.62, 0.62, drive),
-                                         (-1.0, 0.5, 0.2, 0.75, COBBLE)),
-                       lines=[(1.12, q, 1.7, q, 0.025, (226, 190, 60))
-                              for q in (-0.5, -0.2, 0.1, 0.4)]), D12)
-    brick = (166, 78, 62)
-    wall = masonry(fr, brick)
-    lit = windows(fr, wall, PANES, WHITE, t=0.2, z=0.3, z0=0.02, w=0.42,
-                  h=0.42, sill=0.34)
-    blue = (58, 82, 132)
+    ground(model, yard(fr, (128, 136, 116), grain=0.3, zones=(
+        (0.15, 1.24, 0.19, 0.6, (152, 142, 118)),
+        (0.15, 1.24, 0.19, 0.4, (136, 102, 106)),
+        (-0.42, -0.16, -0.6, 0.3, (172, 140, 124)),
+        (-1.18, -0.8, 0.2, 0.56, (44, 72, 28))),
+        lines=[(s, q, s, q + 0.03, 0.016, (240, 220, 40))
+               for s in (0.54, 0.91) for q in np.arange(0.22, 0.6, 0.05)]),
+        D12, plot_corners(*FIRE_PLOT))
+    boards, green, blue = (158, 86, 66), (194, 200, 150), (56, 92, 136)
+    timber = sheeting(fr, boards, pitch=0.035, depth=0.2)
     side = along(fr, 0, 0, 90)
-    # The engine hall in front, three doors, the middle one open.
-    pitched(model, side, -0.66, 0.56, -1.1, -0.38, 0.36, 0.58, lit, blue,
-            wall_colour=brick, hip=0.2)
-    for q, open_ in ((-0.35, False), (-0.05, True), (0.25, False)):
-        wall_quad(model, fr, (1.1, q - 0.13), (1.1, q + 0.13), 0.0, 0.29,
-                  0.006, WHITE, (-1, 0))
-        wall_quad(model, fr, (1.1, q - 0.11), (1.1, q + 0.11), 0.0, 0.27,
-                  0.01, (40, 38, 42) if open_ else (190, 34, 30), (-1, 0))
-        if not open_:
-            for z in (0.08, 0.16):
-                wall_quad(model, fr, (1.1, q - 0.11), (1.1, q + 0.11), z,
-                          z + 0.008, 0.012, (140, 24, 22), (-1, 0))
-            wall_quad(model, fr, (1.1, q - 0.09), (1.1, q + 0.09), 0.19, 0.25,
-                      0.013, (120, 150, 180), (-1, 0))
-    fire_engine(model, fr, 1.3, -0.05)
-    fire_engine(model, fr, -0.55, 0.35, 90)
-    wall_sign(model, fr, "FIRE STATION", (-0.05, 1.17), "p", 1, 0.34,
-              dot=0.0095, board=(150, 28, 26), pad=1)
-    add_frustum(model, fr, 0.72, 0.22, 0.04, 0.04, 0.5, 0.62, (70, 74, 80),
-                n=8)
-    for k in range(4):
-        a = k * math.pi / 2 + 0.4
-        add_beam(model, fr.world(0.72, 0.22, 0.62),
-                 fr.world(0.72 + 0.1 * math.cos(a), 0.22 + 0.1 * math.sin(a),
-                          0.635), 0.022, (52, 54, 60))
-    # The crew's house and the hose tower behind it.
-    pitched(model, side, -0.72, 0.1, 0.42, 1.12, 0.62, 0.84, lit, blue,
-            wall_colour=brick, hip=0.2)
-    green = (188, 184, 122)
-    tw = windows(fr, render_coat(fr, green), PANES, (232, 226, 200), t=0.36,
-                 z=0.3, z0=0.05, w=0.24, h=0.42, sill=0.34, top=1.3)
-    add_block(model, fr, -1.3, -0.94, 0.12, 0.48, 0.0, 1.35, green,
-              side_shader=tw)
-    for z in (0.35, 0.65, 0.95, 1.25):
-        cornice(model, fr, -1.3, -0.94, 0.12, 0.48, z, (166, 92, 74),
-                out=0.008, h=0.03)
-    pitched(model, side, 0.08, 0.52, 0.9, 1.34, 1.4, 1.58, tw, blue, z0=1.34,
-            wall_colour=green, hip=0.18)
+
+    def walls(wx, wy, sx, sy, wz):
+        rgb, keep = timber(wx, wy, sx, sy, wz)
+        up, _ = plaster(wx, wy, sx, sy, wz)
+        return np.where((wz > 0.27)[:, None], up, rgb), keep
+    walls.wants_z = True
+    plaster = render_coat(fr, green)
+
+    # The engine hall, its roof rising to the three doors.
+    lean_to(model, side, -0.43, 0.19, -1.22, -0.17, 0.24, 0.39, walls, blue)
+    door = along(fr, 0, 0.19, 90)
+    for s, open_ in ((1.03, True), (0.7, True), (0.37, False)):
+        wall_quad(model, door, (0, -s - 0.14), (0, -s + 0.14), 0.0, 0.27,
+                  0.005, (170, 176, 176), (-1, 0))
+        wall_quad(model, door, (0, -s - 0.12), (0, -s + 0.12), 0.0, 0.25,
+                  0.009, (64, 58, 66) if open_ else (226, 218, 200), (-1, 0))
+        casements(model, door, (-s,), 0.1, 0.29, 0.34)
+    casements(model, along(fr, 1.22, 0, 0), (-0.24, -0.03), 0.15, 0.09, 0.26,
+              glass=(130, 156, 170))
+    casements(model, along(fr, 0, -0.43, -90), (0.4, 0.7, 1.0), 0.15, 0.09,
+              0.2, glass=(130, 156, 170))
+    fire_engine(model, fr, 1.0, 0.27, 90)
+    fire_engine(model, fr, 0.68, 0.22, 90)
+    motorcar(model, fr, 0.34, 0.36, (236, 236, 232), a=90, kind="van")
+    # The siren on the roof: a ring of horns.
+    for k in range(8):
+        a = k * math.pi / 4
+        s, q = 0.51 + 0.09 * math.cos(a), -0.02 + 0.09 * math.sin(a)
+        add_beam(model, fr.world(0.51, -0.02, 0.44), fr.world(s, q, 0.44),
+                 0.016, (40, 42, 46))
+        add_spheroid(model, fr, s, q, 0.44, 0.026, WHITE, rings=4, n=8)
+    add_beam(model, fr.world(0.51, -0.02, 0.33), fr.world(0.51, -0.02, 0.47),
+             0.03, (40, 42, 46))
+    # The quarters behind, their roof falling to the back.
+    lean_to(model, fr, -1.05, -0.42, -0.54, 0.47, 0.28, 0.44, walls, blue)
+    for deg, s, q, at in ((0, -0.42, 0, (-0.4, -0.04)),
+                          (180, -1.05, 0, (-0.3, 0.1, 0.4)),
+                          (-90, 0, -0.54, (-0.85, -0.6)),
+                          (90, 0, 0.47, (0.95,))):
+        f = along(fr, s, q, deg)
+        casements(model, f, at, 0.13, 0.09, 0.21)
+        if deg == 0:
+            casements(model, f, at, 0.13, 0.31, 0.38)
+    top = (-0.66, -0.4, 0.38)
+    add_beam(model, fr.world(*top), fr.world(-0.66, -0.4, 0.83), 0.014,
+             (54, 56, 60))
     for k in range(3):
         a = 2 * math.pi * k / 3
-        add_beam(model, fr.world(-0.75 + 0.07 * math.cos(a),
-                                 -0.35 + 0.07 * math.sin(a), 0.78),
-                 fr.world(-0.75, -0.35, 1.12), 0.012, (90, 94, 100))
-    for s, p, h in ((-1.4, -0.45, 0.5), (0.35, -0.72, 0.42), (-0.55, 0.78, 0.4)):
-        leafy(model, fr, s, p, h, seed=2)
-    hedge(model, fr, 1.3, 1.6, 0.56, 0.61)
-    person(model, fr, 1.2, 0.3, k=0)
-    person(model, fr, 1.45, -0.42, k=4)
+        add_beam(model, fr.world(-0.66 + 0.11 * math.cos(a),
+                                 -0.4 + 0.11 * math.sin(a), 0.36),
+                 fr.world(-0.66, -0.4, 0.72), 0.01, (170, 172, 170))
+    # The hose tower: a storey of boards, four of plaster.
+    s0, s1, q0, q1 = -0.8, -0.42, 0.18, 0.55
+    add_block(model, fr, s0, s1, q0, q1, 0.0, 0.25, boards, side_shader=timber)
+    add_block(model, fr, s0, s1, q0, q1, 0.25, 1.3, green, side_shader=plaster)
+    for k in range(1, 5):
+        cornice(model, fr, s0, s1, q0, q1, 0.25 * k - 0.007, (206, 142, 60),
+                out=0.004, h=0.014)
+    ms, mq = (s0 + s1) / 2, (q0 + q1) / 2
+    for deg in (0, 90, 180, -90):
+        f = along(fr, ms, mq, deg)
+        f = along(f, 0.19 if deg in (0, 180) else 0.185, 0)
+        for k in range(5):
+            if deg or k == 4:
+                casements(model, f, (0.0,), 0.1, 0.25 * k + 0.1, 0.25 * k + 0.18)
+    hose = along(fr, s1, mq, 0)
+    wall_quad(model, hose, (0, -0.03), (0, 0.03), 0.62, 1.2, 0.008,
+              (126, 122, 124), (-1, 0))
+    wall_quad(model, hose, (0, -0.03), (0, 0.0), 1.02, 1.2, 0.012,
+              (190, 50, 46), (-1, 0))
+    wall_quad(model, hose, (0, -0.05), (0, 0.06), 0.0, 0.24, 0.008,
+              (30, 110, 66), (-1, 0))
+    steps(model, fr, s1, s1 + 0.12, 0.26, 0.46, 0.05, (120, 84, 78), n=3)
+    ring_solid(model, fr, rect(s0 - 0.07, s1 + 0.07, q0 - 0.07, q1 + 0.07), 1.3,
+               [(ms, mq)] * 4, 1.47, blue, side_shader=felt(fr, blue))
+    add_block(model, fr, s0 - 0.07, s1 + 0.07, q0 - 0.07, q1 + 0.07, 1.28, 1.3,
+              shade(blue, 0.8))
+    person(model, fr, -0.25, -0.2, k=0)
+    person(model, fr, 0.85, 0.5, k=4)
     return model
 
 
@@ -158,57 +224,75 @@ def firestation():
 def library():
     model = Model()
     fr, hs, hp = P22
-    cream = (226, 204, 176)
-    plot_ground(model, P22, D22, yard(fr, GRASS, zones=(
-        (0.4, 1.25, -1.25, 1.25, PAVING), (-0.5, 0.5, -0.25, 0.05, PAVING)),
-        blotch=0.24))
+    lane = (104, 114, 110)
+    plot_ground(model, P22, D22, yard(fr, (112, 104, 40), blotch=0.3, zones=(
+        (1.21, 1.25, -1.25, 1.25, lane), (0.2, 0.55, -0.25, 1.2, lane),
+        (-1.1, 0.5, -0.12, 0.22, lane), (-0.75, -0.45, -0.7, 0.0, lane))))
+    cream, white = (255, 216, 184), (255, 240, 226)
+    s0, s1, w = 0.51, 1.21, 1.21
     side = along(fr, 0, 0, 90)
-    s0, s1, w = 0.45, 1.08, 1.18
-    plain = render_coat(fr, cream)
-    wall = windows(fr, plain, PANES, (244, 236, 216), t=0.118, z=0.24, z0=0.03,
-                   w=0.3, h=0.4, sill=0.3, top=0.25)
-    pitched(model, side, -w, w, -s1, -s0, 0.68, 0.86, wall, SLATE,
+    # Slits below, the arcade of the reading room above, a low hipped roof.
+    add_block(model, fr, s0, s1, -w, w, 0.0, 0.26, white,
+              side_shader=render_coat(fr, white, stain=0.04))
+    add_block(model, fr, s0, s1, -w, w, 0.26, 0.54, cream,
+              side_shader=render_coat(fr, cream, stain=0.04))
+    cornice(model, fr, s0, s1, -w, w, 0.25, WHITE, out=0.012, h=0.02)
+    cornice(model, fr, s0, s1, -w, w, 0.53, (226, 230, 232), out=0.03, h=0.025)
+    ring_solid(model, fr, rect(s0, s1, -w, w), 0.55,
+               rect(s0 + 0.34, s1 - 0.34, -w + 0.34, w - 0.34), 0.66, SLATE,
+               side_shader=roofing(side, (112, 120, 120)))
+    mid = (s0 + s1) / 2
+    for deg, s, p, n, length in ((0, s1, 0, 14, 2 * w), (180, s0, 0, 14, 2 * w),
+                                 (90, mid, w, 4, s1 - s0),
+                                 (-90, mid, -w, 4, s1 - s0)):
+        f = along(fr, s, p, deg)
+        bay = length / n
+        for k in range(n):
+            c = (k + 0.5) * bay - length / 2
+            raised_arch(model, f, (0, c - 0.054), (0, c + 0.054), (-1, 0), 0.33,
+                        0.48, (66, 84, 88), WHITE)
+            wall_quad(model, f, (0, c - bay / 2 - 0.012),
+                      (0, c - bay / 2 + 0.012), 0.27, 0.53, 0.008,
+                      (226, 214, 204), (-1, 0))
+            if deg != 0 or abs(c) > 0.1:
+                wall_quad(model, f, (0, c - 0.02), (0, c + 0.02), 0.08, 0.18,
+                          0.006, (52, 70, 76), (-1, 0))
+    arch_door(model, fr, (s1, -0.055), (s1, 0.055), (-1, 0), 0.22,
+              (30, 28, 30), WHITE)
+    for p in (-0.11, 0.11):
+        add_beam(model, fr.world(s1, p, 0.2), fr.world(s1 + 0.03, p, 0.2), 0.012,
+                 (30, 28, 30))
+        add_spheroid(model, fr, s1 + 0.03, p, 0.175, 0.02, (250, 232, 110),
+                     rings=4, n=8)
+    # The wing into the garden.
+    pitched(model, fr, -0.47, 0.5, -0.64, -0.19, 0.18, 0.3,
+            windows(fr, render_coat(fr, cream), (66, 84, 88), WHITE, t=0.19,
+                    z=0.18, w=0.24, h=0.5, sill=0.3), (112, 120, 120),
             wall_colour=cream)
-    # The arcade of reading room windows round the upper floor.
-    cornice(model, fr, s0, s1, -w, w, 0.29, (242, 232, 210), out=0.012)
-    cornice(model, fr, s0, s1, -w, w, 0.63, (242, 232, 210), out=0.022,
-            h=0.04)
-    n = 14
-    for k in range(n):
-        c = -w + 2 * w * (k + 0.5) / n
-        arch_door_at = ((s1, c - 0.055), (s1, c + 0.055))
-        raised_arch(model, fr, *arch_door_at, (-1, 0), 0.35, 0.6, PANES,
-                    (244, 236, 216))
-    for p, inward in ((w, (0, -1)), (-w, (0, 1))):
-        for k in range(4):
-            c = s0 + (s1 - s0) * (k + 0.5) / 4
-            raised_arch(model, fr, (c - 0.05, p), (c + 0.05, p), inward, 0.35,
-                        0.6, PANES, (244, 236, 216))
-    arch_door(model, fr, (s1, -0.075), (s1, 0.075), (-1, 0), 0.25,
-              (86, 52, 36), (244, 236, 216))
-    steps(model, fr, s1, s1 + 0.09, -0.14, 0.14, 0.03, n=2)
-    for p in (-0.14, 0.14):
-        lantern(model, fr, s1 + 0.1, p, 0.22)
-    for p in (-0.8, 0.8):
-        stack(model, fr, (s0 + s1) / 2, p, 0.8, 0.98, colour=cream)
-    # A lodge in the garden, the garden wall.
-    pitched(model, fr, -0.75, -0.2, -0.6, -0.1, 0.3, 0.46,
-            windows(fr, plain, PANES, WHITE, t=0.19, z=0.3, w=0.4, h=0.42,
-                    sill=0.32), SLATE, wall_colour=cream)
-    white = (228, 224, 210)
-    for a in ((-1.24, -1.2, -1.24, 1.24), (-1.24, 0.45, 1.2, 1.24),
-              (-1.24, 0.45, -1.24, -1.2)):
-        low_wall(model, fr, *a, 0.12, white, render_coat(fr, white))
-    for k, (s, p, h) in enumerate((
-            (-0.95, -0.95, 0.66), (-1.0, -0.35, 0.6), (-0.95, 0.3, 0.7),
-            (-0.35, 0.45, 0.8), (-0.9, 0.95, 0.66), (0.05, 0.95, 0.62),
-            (-0.35, -0.98, 0.56), (0.18, 0.35, 0.45))):
-        leafy(model, fr, s, p, h, seed=k, colour=((54, 98, 44), (70, 112, 50),
-                                                  (92, 124, 54))[k % 3])
-    poplar(model, fr, -0.6, 0.72, 0.55)
-    poplar(model, fr, 0.15, -0.98, 0.5)
-    lantern(model, fr, 0.3, -0.3)
-    for k, (s, p) in enumerate(((1.17, 0.3), (1.15, -0.4), (0.1, -0.1))):
+    # The garden wall; railings on it along the back.
+    for a in ((-1.24, -1.2, -1.24, 1.24), (-1.2, 0.08, 1.2, 1.24),
+              (0.24, s0, 1.2, 1.24), (-1.2, s0, -1.24, -1.2)):
+        low_wall(model, fr, *a, 0.12, WHITE, render_coat(fr, WHITE))
+    for a, b in (((-1.22, -1.22), (-1.22, 1.22)), ((-1.22, 1.22), (-0.75, 1.22)),
+                 ((-1.22, -1.22), (0.5, -1.22))):
+        n = round(math.dist(a, b) / 0.06)
+        for k in range(n + 1):
+            s, p = (a[i] + (b[i] - a[i]) * k / n for i in (0, 1))
+            add_beam(model, fr.world(s, p, 0.12), fr.world(s, p, 0.22), 0.014,
+                     (58, 42, 36))
+        add_beam(model, fr.world(*a, 0.19), fr.world(*b, 0.19), 0.012,
+                 (58, 42, 36))
+    dark, olive = (46, 92, 40), (62, 96, 38)
+    for k, (s, p, h, colour) in enumerate((
+            (-0.26, 0.82, 0.98, dark), (-0.75, 1.0, 0.58, dark),
+            (-0.95, -0.54, 0.62, olive), (-0.7, -0.92, 0.6, olive),
+            (-0.15, -0.95, 0.52, olive), (-1.0, 0.6, 0.55, dark))):
+        leafy(model, fr, s, p, h, seed=k, colour=colour)
+    for s, p in ((-0.75, -0.3), (-0.74, 0.32), (-0.35, -0.8)):
+        poplar(model, fr, s, p, 0.36, colour=(92, 160, 24))
+    for s, p in ((0.02, 1.08), (-0.1, 0.3), (-0.5, 0.3), (-0.9, 0.3)):
+        lantern(model, fr, s, p, 0.24)
+    for k, (s, p) in enumerate(((0.35, 0.3), (-0.3, 0.05))):
         person(model, fr, s, p, k=k)
     return model
 
@@ -454,12 +538,13 @@ def high_2():
 
 # --- Unite d'habitation -------------------------------------------------------
 
-def loggias(fr, *, t=0.105, z=0.17, z0=0.24, top=9.0):
-    """Le Corbusier's facade: deep loggias between white fins, their
-    side walls in primary colours."""
-    paints = np.array(((206, 60, 44), (232, 190, 60), (60, 104, 170),
-                       (66, 140, 110), (70, 78, 90), (70, 78, 90),
-                       (88, 100, 112)), float)
+def loggias(fr, *, t=0.155, z=0.11, z0=0.18):
+    """Le Corbusier's facade: loggias in a pale frame, a dark window and
+    a coloured side wall in each."""
+    paints = np.array(((230, 74, 78), (30, 140, 176), (190, 186, 240),
+                       (250, 240, 196), (238, 238, 24), (40, 180, 92),
+                       (244, 150, 90), (250, 250, 250)), float)
+    frame, balcony = (252, 244, 242), (238, 230, 230)
 
     def shader(wx, wy, sx, sy, wz):
         s, p = fr.local(wx, wy)
@@ -468,14 +553,12 @@ def loggias(fr, *, t=0.105, z=0.17, z0=0.24, top=9.0):
         n = hash_noise01((ia & 0xffff).astype(np.uint32),
                          (ib & 0xffff).astype(np.uint32))
         fa, fb = a - ia, b - ib
-        rgb = paints[np.minimum((n * len(paints)).astype(int), len(paints) - 1)]
-        rgb = np.where((fb < 0.42)[:, None], (196, 194, 186), rgb)
-        inner = (fb >= 0.42) & (fa > 0.45)
-        rgb = np.where(inner[:, None], np.array((54, 66, 84), float)
-                       * (0.8 + 0.6 * n)[:, None], rgb)
-        rgb = np.where(((fa < 0.17) | (fb < 0.12))[:, None], (214, 212, 204),
-                       rgb)
-        rgb = np.where((wz > top)[:, None], (206, 204, 196), rgb)
+        rgb = np.array((62, 112, 118), float) * (0.75 + 0.5 * n)[:, None]
+        rgb = np.where((fb < 0.42)[:, None], balcony, rgb)
+        side = (fa > 0.84) & (fb > 0.2)
+        rgb = np.where(side[:, None],
+                       paints[(n * 97 % 1.0 * len(paints)).astype(int)], rgb)
+        rgb = np.where(((fa * t < 0.03) | (fb < 0.14))[:, None], frame, rgb)
         return rgb.astype(float), np.ones(len(wx), bool)
     shader.wants_z = True
     return shader
@@ -484,69 +567,94 @@ def loggias(fr, *, t=0.105, z=0.17, z0=0.24, top=9.0):
 def radiant():
     model = Model()
     fr, hs, hp = P33
-    plot_ground(model, P33, D33, yard(fr, (104, 128, 62), blotch=0.3, zones=(
-        (1.2, 1.95, -1.65, -0.2, ASPHALT), (0.45, 1.25, -0.75, -0.45, PAVING),
-        (-1.95, 1.95, -0.75, -0.62, PAVING)),
-        lines=bay_lines(-1.5, -0.5, 1.55, 5)))
-    conc = (196, 194, 186)
-    s0, s1, p0, p1 = -0.95, -0.2, -1.62, 1.62
-    top = 2.3
-    # Pilotis, the slab on them, the blank end wall, the roof terrace.
-    for k in range(8):
-        p = p0 + 0.14 + (p1 - p0 - 0.28) * k / 7
-        for s in (s0 + 0.14, s1 - 0.14):
-            ring_solid(model, fr, rect(s - 0.045, s + 0.045, p - 0.05, p + 0.05),
-                       0.0, rect(s - 0.075, s + 0.075, p - 0.07, p + 0.07), 0.24,
-                       conc)
-    add_block(model, fr, s0, s1, p0, p1, 0.24, top, conc, side_shader=loggias(fr),
-              top_shader=felt(fr, (176, 166, 156)))
-    blank = render_coat(fr, (150, 148, 144))
-    mid = -0.05
-    for p in (p0, p1):
-        a, b = sorted((p, p + (0.012 if p > 0 else -0.012)))
-        add_block(model, fr, s0, s1, a, b, 0.24, top, (150, 148, 144),
-                  side_shader=blank)
-    for s in (s0, s1):
-        a, b = sorted((s, s + (0.014 if s > -0.5 else -0.014)))
-        add_block(model, fr, a, b, mid - 0.16, mid + 0.16, 0.24, top,
-                  (206, 204, 198), side_shader=windows(
-                      fr, render_coat(fr, (206, 204, 198)), PANES, WHITE,
-                      t=0.11, z=0.17, z0=0.24, w=0.4, h=0.5, sill=0.3))
+    lane, kerb = (108, 112, 112), (92, 96, 84)
+    lines = [(0.9 + 0.17 * k, -1.62, 0.9 + 0.17 * k, -1.4, 0.016, WHITE)
+             for k in range(4)]
+    lines += [(s, -1.12, s, -0.6, 0.016, WHITE) for s in (1.3, 1.5, 1.72)]
+    plot_ground(model, P33, D33, yard(fr, (98, 116, 44), blotch=0.4, zones=(
+        (-1.25, 2.0, -1.73, -1.08, lane), (1.1, 2.0, -1.1, -0.5, lane),
+        (0.35, 0.78, -1.1, 1.73, kerb), (0.7, 2.0, -0.32, -0.14, kerb),
+        (0.7, 2.0, 0.8, 0.96, kerb), (0.7, 1.1, 0.2, 0.75, (112, 136, 160)),
+        (-2.0, -0.5, -0.1, 0.1, kerb), (-1.25, -0.5, -1.2, 1.3, kerb)),
+        lines=lines))
+    conc, pale = (206, 202, 200), (238, 228, 226)
+    s0, s1, p0, p1 = -0.52, 0.37, -1.68, 1.68
+    z0, top = 0.18, 1.95
+    # Pilotis splayed under the slab, the storeys of loggias on it.
+    add_block(model, fr, s0 + 0.2, s1 - 0.2, p0 + 0.05, p1 - 0.05, 0.0, z0,
+              (70, 84, 90), side_shader=curtain(fr, (70, 90, 96), (50, 56, 60)))
+    for p in np.linspace(p0 + 0.55, p1 - 0.08, 15):
+        for s, out in ((s0 + 0.12, -1), (s1 - 0.12, 1)):
+            a, b = sorted((s, s + 0.05 * out))
+            c, d = sorted((s - 0.05 * out, s + 0.11 * out))
+            ring_solid(model, fr, rect(a, b, p - 0.025, p + 0.025), 0.0,
+                       rect(c, d, p - 0.035, p + 0.035), z0, conc)
+    add_block(model, fr, s0, s1, p0, p1, z0, top, pale, side_shader=loggias(fr))
+    for a, b in ((p0 - 0.01, p0), (p1, p1 + 0.01)):
+        add_block(model, fr, s0, s1, a, b, z0, top, pale,
+                  side_shader=loggias(fr, t=0.2225))
+    # The blank end of the long walls and the shaft with its small panes.
+    blank = render_coat(fr, conc)
+    shaft = windows(fr, render_coat(fr, (228, 226, 226)), (120, 124, 128), WHITE,
+                    t=0.075, z=0.11, z0=z0, w=0.4, h=0.4, sill=0.3, vary=0.5)
+    for a, b in ((s0 - 0.014, s0), (s1, s1 + 0.014)):
+        add_block(model, fr, a, b, p0, -1.1, 0.0, top, conc, side_shader=blank)
+        add_block(model, fr, a, b, 0.27, 0.66, 0.0, top, WHITE,
+                  side_shader=shaft)
+    cornice(model, fr, s0, s1, p0, p1, top - 0.02, pale, out=0.018, h=0.03)
+    # The roof terrace: gymnasium, lift tower, vents, a sand pit.
+    add_block(model, fr, s0 + 0.02, s1 - 0.02, p0 + 0.02, p1 - 0.02, top,
+              top + 0.03, conc, top_shader=felt(fr, (184, 170, 166)))
     for a in ((s0, s1, p0, p0 + 0.03), (s0, s1, p1 - 0.03, p1),
               (s0, s0 + 0.03, p0, p1), (s1 - 0.03, s1, p0, p1)):
-        add_block(model, fr, *a, top, top + 0.07, conc)
-    add_block(model, fr, -0.8, -0.35, -1.2, -0.35, top, top + 0.12,
-              (96, 98, 102), side_shader=curtain(fr, (110, 130, 150), WHITE,
-                                                 t=0.1, z=0.13, z0=top))
-    add_block(model, fr, -0.72, -0.4, -0.18, 0.18, top, top + 0.27, conc,
-              side_shader=render_coat(fr, conc))
-    ring_solid(model, fr, rect(-0.7, -0.5, 0.62, 0.82), top,
-               rect(-0.76, -0.44, 0.56, 0.88), top + 0.24, conc)
-    vaulted(model, along(fr, 0, 0, 90), 1.1, 1.45, 0.4, 0.75, top, 0.13,
-            render_coat(fr, conc), conc, wall_colour=conc, n=8)
-    add_block(model, fr, -0.2, 0.12, -0.24, 0.14, 0.22, 0.25, conc)
-    for p in (-0.2, 0.1):
-        add_beam(model, fr.world(0.09, p, 0), fr.world(0.09, p, 0.22), 0.03, conc)
-    # The park round it.
-    parked(model, fr, [(1.55, -1.4), (1.55, -1.2), (1.55, -0.8)], seed=4)
-    street_lamp(model, fr, 1.2, -0.25)
-    street_lamp(model, fr, 1.2, -1.6)
-    trees = ((0.4, 0.3, 0), (0.7, 0.75, 1), (0.35, 1.0, 0), (1.0, 0.2, 2),
-             (1.35, 0.6, 1), (1.6, 1.2, 2), (0.95, 1.35, 1), (0.45, 1.55, 0),
-             (1.75, 0.2, 2), (0.3, -1.2, 0), (0.7, -1.5, 2), (-1.45, -1.3, 2),
-             (-1.6, -0.3, 1), (-1.35, 0.5, 0), (-1.6, 1.25, 2), (1.3, 1.55, 0))
-    for k, (s, p, kind) in enumerate(trees):
-        if kind == 0:
-            poplar(model, fr, s, p, 0.62)
-        elif kind == 1:
-            fir(model, fr, s, p, 0.55)
-        else:
-            leafy(model, fr, s, p, 0.55, seed=k)
-    for s, p in ((0.95, -0.2), (1.8, 0.7), (0.65, 0.05), (0.2, -0.95)):
-        shrub(model, fr, s, p, 0.09)
-    for k, (s, p) in enumerate(((0.3, -0.55), (0.7, -0.6), (1.1, -0.5))):
+        add_block(model, fr, *a, top, top + 0.1, (220, 212, 208))
+    roof = top + 0.03
+    add_block(model, fr, -0.42, 0.13, -0.98, 0.42, roof, roof + 0.11,
+              (70, 70, 74), side_shader=curtain(fr, (70, 74, 78), (120, 118, 112),
+                                                t=0.12, z=0.13, z0=roof))
+    add_block(model, fr, -0.45, 0.16, -1.01, 0.45, roof + 0.11, roof + 0.135,
+              WHITE, top_shader=felt(fr, (120, 120, 118)))
+    add_block(model, fr, 0.0, 0.22, 0.6, 0.85, roof, roof + 0.32,
+              (190, 172, 166), top_shader=felt(fr, (116, 114, 114)),
+              side_shader=render_coat(fr, (190, 172, 166)))
+    add_frustum(model, fr, 0.28, 0.82, 0.045, 0.045, roof, roof + 0.13,
+                (74, 62, 58), n=10)
+    for s, p in ((-0.35, -1.12), (-0.3, 1.5)):
+        add_frustum(model, fr, s, p, 0.035, 0.035, roof, roof + 0.14,
+                    (150, 148, 146), n=10)
+    add_frustum(model, fr, -0.2, -1.38, 0.11, 0.11, roof, roof + 0.008,
+                (208, 148, 90), n=14)
+    add_block(model, fr, 0.12, 0.22, -1.2, -1.12, roof, roof + 0.08,
+              (184, 168, 162))
+    person(model, fr, 0.05, -1.4, k=0, z=roof)
+    # Cars on the forecourt, a white fence round it.
+    motorcar(model, fr, 0.98, -1.5, (244, 232, 40), a=90)
+    motorcar(model, fr, 1.15, -1.5, (220, 30, 40), a=90)
+    motorcar(model, fr, 1.4, -0.85, (244, 208, 40), a=90, kind="van")
+    fence(model, [(fr.world(*a, 0)[:2], fr.world(*b, 0)[:2]) for a, b in (
+        ((0.8, -1.1), (1.12, -1.1)), ((1.12, -1.1), (1.12, -0.5)),
+        ((1.12, -0.5), (1.95, -0.5)))], (232, 230, 210), h=0.07,
+        post_every=0.05)
+    # The park round it: rows of poplars, dark firs, a round tree.
+    lime = (74, 156, 28)
+    for s, p, h in ((0.95, -0.78, 0.4), (0.94, -0.58, 0.4), (0.95, -0.4, 0.4),
+                    (0.85, 0.1, 0.42), (1.0, 0.18, 0.42), (1.32, 0.02, 0.62),
+                    (1.0, 0.7, 0.44), (1.05, 1.1, 0.7), (1.42, 1.02, 0.66),
+                    (1.2, 1.45, 0.45), (1.62, 1.4, 0.5), (-1.55, 0.35, 0.6),
+                    (-1.5, 0.7, 0.5), (-1.6, 1.1, 0.62), (-1.0, 1.55, 0.5)):
+        poplar(model, fr, s, p, h, colour=lime)
+    for s, p, h in ((1.55, 0.1, 0.56), (1.65, 0.45, 0.6), (1.65, 1.1, 0.42),
+                    (1.75, 0.65, 0.42), (-1.75, 0.6, 0.5), (-1.7, -0.5, 0.56)):
+        fir(model, fr, s, p, h, colour=(46, 70, 26))
+    leafy(model, fr, -1.5, -1.5, 0.66, colour=(150, 166, 58), seed=3)
+    leafy(model, fr, 0.95, 1.58, 0.42, colour=(150, 170, 84), seed=5)
+    leafy(model, fr, -1.55, -0.95, 0.5, colour=(110, 146, 50), seed=6)
+    for s, p in ((-1.2, -1.55), (-1.08, -1.6), (-0.95, -1.62), (0.6, -1.0),
+                 (1.05, -0.62), (1.02, -1.0), (1.05, -0.35)):
+        shrub(model, fr, s, p, 0.08, colour=(44, 104, 30))
+    for k, (s, p) in enumerate(((0.75, -0.95), (0.75, 0.0), (1.5, -0.22),
+                                (-0.9, -1.4), (0.7, 0.35))):
         person(model, fr, s, p, k=k)
-    bench(model, fr, 0.6, -0.36, a=-90)
     return model
 
 
@@ -555,138 +663,235 @@ def radiant():
 def church_05():
     model = Model()
     fr, hs, hp = P22
-    plot_ground(model, P22, D22, yard(fr, (176, 134, 108), setts=0.07, zones=(
-        (0.3, 1.2, 0.2, 1.2, GRASS), (-0.55, 0.22, 0.35, 1.2, ASPHALT))))
-    brick, red = (190, 140, 96), (150, 44, 48)
-    wall = windows(fr, masonry(fr, brick), PANES, (226, 200, 150), t=0.2, z=0.5,
-                   z0=0.05, w=0.32, h=0.6, sill=0.24, top=0.5)
-    p0, p1, mid = -1.12, -0.18, -0.65
-    # A barrel nave, lower aisles, the great arch of the front.
-    vaulted(model, fr, -0.9, 0.55, p0 + 0.12, p1 - 0.12, 0.55, 0.36, wall, red,
-            wall_colour=brick, n=12)
-    for a, b in ((p0, p0 + 0.14), (p1 - 0.14, p1)):
-        add_block(model, fr, -0.8, 0.45, a, b, 0.0, 0.34, brick, side_shader=wall)
-        add_block(model, fr, -0.82, 0.47, a - 0.015, b + 0.015, 0.34, 0.37, red)
-    for k, (r, c) in enumerate(((0.4, (206, 160, 100)), (0.35, red),
-                                (0.3, (226, 190, 120)), (0.25, (120, 60, 50)),
-                                (0.2, (60, 48, 60)))):
-        arch_door(model, fr, (0.55, mid - r), (0.55, mid + r), (-1, 0),
-                  0.55 + r * 0.85, c, c, off=0.012 + 0.012 * k)
-    wall_quad(model, fr, (0.57, mid - 0.07), (0.57, mid + 0.07), 0.0, 0.2, 0.05,
-              (110, 66, 40), (-1, 0))
-    vaulted(model, fr, 0.55, 0.78, mid - 0.12, mid + 0.12, 0.2, 0.1,
-            masonry(fr, brick), red, z0=0.17, wall_colour=brick, n=8)
-    for q in (-0.1, 0.1):
-        add_frustum(model, fr, 0.74, mid + q, 0.02, 0.018, 0.0, 0.19, WHITE, n=8)
-    steps(model, fr, 0.78, 0.9, mid - 0.16, mid + 0.16, 0.03, n=2)
-    # Apse behind, the drum and onion dome over the crossing.
-    add_frustum(model, fr, -0.9, mid, 0.3, 0.3, 0.0, 0.5, brick, n=14,
-                side_shader=wall)
-    add_spheroid(model, fr, -0.9, mid, 0.5, 0.32, red, dome=True, rings=4, n=14)
-    ds = -0.15
-    add_frustum(model, fr, ds, mid, 0.19, 0.17, 0.78, 1.18, brick, n=14,
-                side_shader=windows(fr, masonry(fr, brick), PANES,
-                                    (236, 210, 160), t=0.105, z=0.4, z0=0.8,
-                                    w=0.4, h=0.5, sill=0.35))
-    add_frustum(model, fr, ds, mid, 0.21, 0.21, 1.16, 1.19, GOLD, n=14)
-    prof = [(0.17, 0.0), (0.225, 0.08), (0.23, 0.15), (0.17, 0.25),
-            (0.08, 0.34), (0.025, 0.42), (0.004, 0.46)]
+    pink, cobble = (150, 116, 110), (130, 138, 116)
+    lawn = (108, 138, 58)
+    zebra = [(1.02, q, 1.24, q, 0.045, (190, 188, 176))
+             for q in np.arange(-1.0, -0.3, 0.13)]
+    plot_ground(model, P22, D22, yard(fr, cobble, grain=0.3, setts=0.05, zones=(
+        (-1.25, 1.12, 0.17, 0.42, pink), (-1.25, 1.12, 0.42, 1.25, lawn),
+        (-0.25, 0.0, 0.42, 1.25, pink), (0.2, 0.62, 0.53, 0.97, (166, 166, 156))),
+        discs=[(-0.7, q, 0.24, (54, 104, 214)) for q in (0.55, 0.8, 1.02)],
+        lines=zebra))
+    stone, edge = (222, 180, 126), (190, 122, 52)
+    red, brown, iron = (178, 78, 80), (150, 126, 104), (44, 36, 36)
+    mid = -0.63
+    wall = masonry(fr, stone, h=0.03, w=0.06, vary=0.26)
+
+    def barrel(f, s0, s1, p, r, eave, rise):
+        """A vault of half width `r` about `p`, ochre round its front."""
+        vaulted(model, f, s0, s1, p - r, p + r, eave, rise, wall, red,
+                wall_colour=stone, n=16, tiles=seams)
+        vaulted(model, f, s1 - 0.01, s1 + 0.005, p - r - 0.012, p + r + 0.012,
+                eave, rise + 0.012, wall, edge, wall_colour=stone, n=16)
+
+    # Three vaults step down to the door, two half vaults lean on them.
+    barrel(fr, 0.08, 0.64, mid, 0.54, 0.5, 0.55)
+    barrel(fr, 0.6, 0.86, mid, 0.42, 0.56, 0.44)
+    barrel(fr, 0.8, 1.02, mid, 0.18, 0.68, 0.18)
+    side = along(fr, 0, 0, 90)
+    for a, b in ((-0.42, -0.1), (-1.16, -0.84)):
+        vaulted(model, side, a, b, -0.98, -0.32, 0.24, 0.3, wall, red,
+                wall_colour=stone, n=14, tiles=seams)
+        casements(model, along(fr, 0.98, (a + b) / 2, 0), (-0.07, 0.07), 0.06,
+                  0.08, 0.2, frame=edge, glass=(120, 104, 90), n=1)
+    front = along(fr, 1.02, mid, 0)
+    arch_door(model, front, (0, -0.13), (0, 0.13), (-1, 0), 0.8, (64, 58, 62),
+              edge)
+    raised_arch(model, front, (0.012, -0.06), (0.012, 0.06), (-1, 0), 0.42, 0.72,
+                (120, 140, 168), (92, 76, 70))
+    wall_quad(model, front, (0, -0.06), (0, 0.06), 0.0, 0.2, 0.02,
+              (128, 74, 56), (-1, 0))
+    vaulted(model, front, 0.0, 0.14, -0.14, 0.14, 0.26, 0.1, wall, red,
+            z0=0.24, wall_colour=edge, n=8)
+    for q in (-0.13, 0.13):
+        add_beam(model, front.world(0.12, q, 0), front.world(0.12, q, 0.26),
+                 0.024, iron)
+    # A window of blue glass on each side under an arch of its own.
+    for q, deg in ((-0.09, 90), (-1.13, -90)):
+        g = along(fr, 0.39, q, deg)
+        barrel(g, -0.2, 0.09, 0.0, 0.19, 0.56, 0.18)
+        arch_door(model, g, (0.1, -0.14), (0.1, 0.14), (-1, 0), 0.69,
+                  (110, 190, 214), (84, 66, 48))
+        for a in (-0.05, 0.05):
+            wall_quad(model, g, (0.1, a - 0.007), (0.1, a + 0.007), 0.0, 0.62,
+                      0.018, (60, 84, 104), (-1, 0))
+        for a in (-0.17, 0.17):
+            add_beam(model, g.world(0.11, a, 0), g.world(0.11, a, 0.55), 0.026,
+                     iron)
+    # The drum, its lantern and the onion.
+    ds = 0.42
+    for r0, r1, z0, z1, c in ((0.18, 0.19, 0.98, 1.09, (200, 136, 62)),
+                              (0.2, 0.2, 1.09, 1.16, stone)):
+        add_frustum(model, fr, ds, mid, r0, r1, z0, z1, c, n=20,
+                    side_shader=masonry(fr, c, h=0.03, w=0.06))
+    add_frustum(model, fr, ds, mid, 0.165, 0.165, 1.16, 1.28, (228, 226, 220),
+                n=20)
+    for k in range(8):
+        g = along(fr, ds, mid, 45 * k + 22.5)
+        wall_quad(model, g, (0.165, -0.04), (0.165, 0.04), 1.175, 1.265, 0.004,
+                  (64, 70, 80), (-1, 0))
+    prof = [(0.17, 1.28), (0.185, 1.34), (0.188, 1.42), (0.165, 1.52),
+            (0.11, 1.62), (0.055, 1.7), (0.02, 1.77), (0.004, 1.82)]
     for (r0, z0), (r1, z1) in zip(prof, prof[1:]):
-        add_frustum(model, fr, ds, mid, r0, r1, 1.19 + z0, 1.19 + z1, red, n=16,
-                    material=METAL)
-    add_spheroid(model, fr, ds, mid, 1.66, 0.025, GOLD, rings=4, n=8,
-                 material=METAL)
-    cross(model, fr, ds, mid, 1.67, 0.18, w=0.018)
-    # The parish hall across the back.
-    pitched(model, along(fr, 0, 0, 90), -0.15, 1.15, 0.62, 1.12, 0.4, 0.62, wall,
-            red, wall_colour=brick)
-    colonnade(model, fr, -0.52, 0.05, 1.1, 6, 0.0, 0.26, colour=(120, 70, 60))
-    add_block(model, fr, -0.62, -0.48, -0.1, 1.15, 0.26, 0.285, (112, 104, 108))
-    parked(model, fr, [(-0.2, 0.55 + 0.21 * k) for k in range(3)], seed=5)
-    # The garden with a fountain.
-    fountain(model, fr, 0.75, 0.7, 0.13)
-    for a in ((0.36, 0.42, 0.28, 1.14), (1.08, 1.14, 0.28, 1.14),
-              (0.48, 1.02, 0.28, 0.34), (0.48, 1.02, 1.08, 1.14)):
-        hedge(model, fr, *a, h=0.06)
-    for a, b in ((0.52, 0.45), (0.98, 0.45), (0.52, 0.95), (0.98, 0.95)):
-        shrub(model, fr, a, b, 0.06, colour=(150, 90, 60))
-    for s, p in ((1.0, -0.95), (1.0, -0.35), (0.3, 0.12), (1.0, 0.1),
-                 (0.7, -1.1), (0.7, -0.2)):
-        lantern(model, fr, s, p, 0.25)
-    for k, (s, p) in enumerate(((1.0, -0.6), (1.08, -0.7), (0.95, -0.1))):
+        add_frustum(model, fr, ds, mid, r0, r1, z0, z1, (176, 66, 72), n=20)
+    cross(model, fr, ds, mid, 1.8, 0.28, w=0.024)
+    # The parish hall behind, a veranda along the garden.
+    hall = windows(fr, masonry(fr, brown, h=0.03, w=0.06), (150, 180, 196),
+                   (92, 70, 60), t=0.13, z=0.24, z0=0.5, w=0.42, h=0.72,
+                   sill=0.14)
+    flat_block(model, fr, -0.8, 0.12, -0.85, -0.17, 0.74, hall, roof=(178, 70, 72),
+               parapet=0.0, wall_colour=brown)
+    for a in ((-0.83, 0.12, -0.88, -0.82), (-0.83, 0.12, -0.2, -0.14),
+              (-0.83, -0.77, -0.82, -0.2)):
+        add_block(model, fr, *a, 0.73, 0.8, (172, 64, 68))
+    grey = (120, 110, 114)
+    add_roof(model, fr, -0.88, 0.1, -0.18, 0.17, 0.5, 0.42, 0.018, grey,
+             shader=felt(fr, grey))
+    for s in np.linspace(-0.86, 0.06, 6):
+        add_beam(model, fr.world(s, 0.15, 0), fr.world(s, 0.15, 0.42), 0.02, iron)
+    # The garden: a kiosk between hedges, a red bridge over the pond.
+    ivory = (244, 226, 160)
+    add_frustum(model, fr, 0.41, 0.75, 0.1, 0.1, 0.0, 0.05, stone, n=8)
+    add_frustum(model, fr, 0.41, 0.75, 0.04, 0.04, 0.05, 0.13, (214, 40, 36),
+                n=8)
+    for k in range(6):
+        a = k * math.pi / 3
+        s, q = 0.41 + 0.075 * math.cos(a), 0.75 + 0.075 * math.sin(a)
+        add_beam(model, fr.world(s, q, 0.05), fr.world(s, q, 0.16), 0.02, ivory)
+    add_frustum(model, fr, 0.41, 0.75, 0.115, 0.115, 0.16, 0.19, ivory, n=12)
+    add_spheroid(model, fr, 0.41, 0.75, 0.19, 0.075, (92, 90, 112), dome=True,
+                 rings=4, n=12)
+    for s in (0.86, 0.08):
+        hedge(model, fr, s - 0.045, s + 0.045, 0.48, 1.05, h=0.1,
+              colour=(66, 92, 42))
+    for a in ((0.15, 0.2, 0.48, 1.02), (0.62, 0.67, 0.48, 1.02),
+              (0.2, 0.62, 0.48, 0.53), (0.2, 0.62, 0.97, 1.02)):
+        hedge(model, fr, *a, h=0.04, colour=(22, 74, 26))
+    garden_bridge(model, along(fr, -0.69, 0.79), 0.33, 0.11)
+    for s, q in ((-0.42, 1.05), (-0.98, 1.08), (-0.95, 0.52), (-1.12, 1.12)):
+        shrub(model, fr, s, q, 0.06, colour=(70, 98, 48))
+    motorcar(model, fr, -0.33, 0.3, (24, 104, 232))
+    motorcar(model, fr, -0.82, 0.3, (34, 34, 40), kind="estate")
+    motorcar(model, fr, 0.34, 0.28, (240, 236, 176), kind="old")
+    for s, q in ((1.17, -0.95), (1.17, -0.3), (0.86, 0.07), (-0.2, 0.2),
+                 (-0.7, 0.2)):
+        lantern(model, fr, s, q, 0.2)
+        for k in range(4):
+            a = k * math.pi / 2
+            add_spheroid(model, fr, s + 0.045 * math.cos(a),
+                         q + 0.045 * math.sin(a), 0.18, 0.026, (246, 246, 252),
+                         rings=4, n=8)
+    for s in (0.92, 0.52, 0.12, -0.28, -0.68, -1.1):
+        lantern(model, fr, s, 1.16, 0.14)
+    for k, (s, p) in enumerate(((1.12, -0.6), (0.5, 0.42), (-0.1, 0.6))):
         person(model, fr, s, p, k=k)
-    fir(model, fr, -1.1, 1.05, 0.5)
-    leafy(model, fr, -1.1, 0.05, 0.5, seed=3)
+    fir(model, fr, -1.05, -0.9, 0.5)
+    leafy(model, fr, -1.05, -0.4, 0.45, seed=3)
     return model
+
+
+def garden_bridge(model, f, half_s, half_p, *, rise=0.13, n=8):
+    """An arched footbridge along `s` of `f`, ochre rails between posts."""
+    ochre, post = (240, 186, 50), (170, 82, 40)
+
+    def deck(s):
+        return 0.02 + rise * math.cos(math.pi * s / (2 * half_s))
+    at = np.linspace(-half_s, half_s, n + 1)
+    for a, b in zip(at, at[1:]):
+        add_face(model, [f.world(s, p, deck(s)) for s, p in rect(
+            a, b, -half_p, half_p)], (214, 140, 44), outward=f.world(0, 0, -1))
+        for p in (-half_p, half_p):
+            for up in (0.02, 0.085):
+                add_beam(model, f.world(a, p, deck(a) + up),
+                         f.world(b, p, deck(b) + up), 0.02, ochre)
+    for s in (-half_s, 0.0, half_s):
+        for p in (-half_p, half_p):
+            add_beam(model, f.world(s, p, 0), f.world(s, p, deck(s) + 0.13), 0.04,
+                     post)
 
 
 def sacred_heart():
     model = Model()
     fr, hs, hp = P22
-    plot_ground(model, P22, D22, yard(fr, PAVING, setts=0.09, zones=(
-        (-1.25, -0.95, -1.25, 1.25, GRASS), (0.6, 1.25, 0.1, 1.25, ASPHALT)),
-        lines=bay_lines(0.2, 1.1, 0.95, 4)))
-    glass, bar = (84, 112, 176), (170, 184, 210)
-    s0, s1, p0, p1, top = -0.8, 0.35, -0.55, 0.85, 0.95
-    add_block(model, fr, s0, s1, p0, p1, 0.05, top, glass,
-              side_shader=curtain(fr, glass, bar, t=0.1, z=0.13, z0=0.05,
-                                  bar=0.14, lit=0.35), material=GLASS,
-              top_shader=felt(fr, (206, 186, 156)))
-    add_block(model, fr, s0 - 0.03, s1 + 0.03, p0 - 0.03, p1 + 0.03, 0.0, 0.05,
-              (176, 172, 164))
-    for a in ((s0, s1, p0, p0 + 0.04), (s0, s1, p1 - 0.04, p1),
-              (s0, s0 + 0.04, p0, p1), (s1 - 0.04, s1, p0, p1)):
-        add_block(model, fr, *a, top, top + 0.035, (190, 196, 206))
-    # The two tall doors, closed, in a darker blue with their nails.
-    wall_quad(model, fr, (s1, p0 + 0.06), (s1, p1 - 0.06), 0.05, 0.62, 0.008,
-              (52, 78, 150), (-1, 0))
-    for k in range(9):
-        p = p0 + 0.1 + (p1 - p0 - 0.2) * k / 8
-        wall_quad(model, fr, (s1, p - 0.007), (s1, p + 0.007), 0.05, 0.62, 0.012,
-                  (130, 156, 210), (-1, 0))
-    wall_quad(model, fr, (s1, 0.14), (s1, 0.16), 0.05, 0.62, 0.016,
-              (226, 230, 236), (-1, 0))
-    # The bell tower: a steel frame wrapped in mesh, a white cross on it.
-    ts, tp, w, h = 0.55, -0.95, 0.14, 1.5
-    steel = (98, 88, 84)
-    for a in (-w, w):
-        for b in (-w, w):
-            add_beam(model, fr.world(ts + a, tp + b, 0),
-                     fr.world(ts + a, tp + b, h), 0.03, steel)
-    for k in range(9):
-        z0, z1 = h * k / 9, h * (k + 1) / 9
-        for (a, b), (c, d) in (((-w, -w), (-w, w)), ((-w, w), (w, w)),
-                               ((w, w), (w, -w)), ((w, -w), (-w, -w))):
+    asphalt, soil = (106, 110, 112), (70, 52, 42)
+    plot_ground(model, P22, D22, yard(fr, (142, 144, 140), zones=(
+        (-1.25, 1.25, 0.95, 1.25, asphalt),
+        (0.06, 0.74, 0.7, 0.96, WHITE), (0.08, 0.72, 0.72, 0.94, soil),
+        (-1.22, -0.08, 0.7, 0.96, WHITE), (-1.2, -0.1, 0.72, 0.94, soil),
+        (-1.25, 0.5, -1.25, -0.62, GRASS), (-1.25, -1.05, -0.62, 0.66, GRASS)),
+        lines=[(s, 0.97, s, 1.24, 0.02, WHITE)
+               for s in (0.62, 0.03, -0.1, -0.72)]))
+    # The glass box: a pale outer skin of small panes, the roof sunk in it.
+    glass, bar, rim, buff = ((138, 156, 212), (96, 108, 166), (176, 180, 206),
+                             (190, 172, 156))
+    s0, s1, p0, p1, top = -0.98, 0.69, -0.33, 0.45, 0.66
+    add_block(model, fr, s0, s1, p0, p1, 0.0, top, glass, material=GLASS,
+              side_shader=curtain(fr, glass, bar, t=0.075, z=0.075, bar=0.16,
+                                  lit=0.3))
+    inner = rect(s0 + 0.13, s1 - 0.13, p0 + 0.13, p1 - 0.13)
+    ring_solid(model, fr, rect(s0, s1, p0, p1), top, inner, top + 0.02, rim,
+               side_shader=glazing(fr, rim, (108, 108, 136), s=0.15, p=0.15,
+                                   w=0.1), material=GLASS)
+    ring_solid(model, fr, inner, top, inner, top + 0.024, buff,
+               top_shader=felt(fr, buff))
+    # The two tall doors fill the front, a wicket at their foot.
+    face = along(fr, s1, (p0 + p1) / 2, 0)
+    for a, b, z0, z1 in ((-0.35, -0.335, 0.0, 0.6), (0.335, 0.35, 0.0, 0.6),
+                         (-0.35, 0.35, 0.585, 0.6), (-0.006, 0.006, 0.0, 0.6)):
+        wall_quad(model, face, (0, a), (0, b), z0, z1, 0.006, (196, 208, 236),
+                  (-1, 0))
+    casements(model, face, (0.0,), 0.34, 0.0, 0.13, frame=(170, 184, 222),
+              glass=(70, 92, 168), n=4)
+    # The bell tower: an open steel frame, a white cross on its chamber.
+    ts, tp, w, h = 1.03, -0.51, 0.122, 1.38
+    steel = (112, 92, 90)
+    square = ((-w, -w), (-w, w), (w, w), (w, -w))
+    for a, b in square:
+        add_beam(model, fr.world(ts + a, tp + b, 0),
+                 fr.world(ts + a, tp + b, h), 0.034, (84, 74, 80))
+    for k in range(8):
+        z0, z1 = h * k / 8, h * (k + 1) / 8
+        for (a, b), (c, e) in zip(square, square[1:] + square[:1]):
             add_beam(model, fr.world(ts + a, tp + b, z1),
-                     fr.world(ts + c, tp + d, z1), 0.018, steel)
-            q = (a, b, c, d) if k % 2 else (c, d, a, b)
+                     fr.world(ts + c, tp + e, z1), 0.022, steel)
+            q = (a, b, c, e) if k % 2 else (c, e, a, b)
             add_beam(model, fr.world(ts + q[0], tp + q[1], z0),
-                     fr.world(ts + q[2], tp + q[3], z1), 0.012,
-                     shade(steel, 1.15))
-    add_block(model, fr, ts - 0.08, ts + 0.08, tp - 0.08, tp + 0.08, 1.02, 1.42,
-              (58, 54, 56))
-    # The cross hangs on all four sides of the bell chamber.
+                     fr.world(ts + q[2], tp + q[3], z1), 0.014, steel)
+    for a, b in square[:2]:
+        add_beam(model, fr.world(ts + a, tp + b, h), fr.world(ts - a, tp - b, h),
+                 0.02, steel)
+    add_block(model, fr, ts - 0.075, ts + 0.075, tp - 0.075, tp + 0.075, 0.92,
+              1.24, (72, 58, 58))
     for k in range(4):
         g = along(fr, ts, tp, 90 * k)
-        for a, b, z0, z1 in ((-0.024, 0.024, 1.02, 1.42),
-                             (-0.085, 0.085, 1.24, 1.29)):
-            wall_quad(model, g, (w, a), (w, b), z0, z1, 0.03, WHITE, (-1, 0))
+        for a, b, z0, z1 in ((-0.018, 0.018, 0.94, 1.24),
+                             (-0.07, 0.07, 1.09, 1.125)):
+            wall_quad(model, g, (w, a), (w, b), z0, z1, 0.022, (250, 250, 250),
+                      (-1, 0))
+    lime, green = (150, 184, 42), (104, 150, 34)
     for k, (s, p, hh) in enumerate((
-            (-1.08, -0.9, 0.55), (-1.1, -0.3, 0.5), (-1.08, 0.35, 0.58),
-            (-1.08, 0.95, 0.52), (-0.35, 1.08, 0.5), (0.3, 1.08, 0.5),
-            (0.55, 0.45, 0.46), (0.55, 0.95, 0.46), (-0.5, -0.9, 0.55))):
-        leafy(model, fr, s, p, hh, seed=k, colour=((70, 116, 46), (96, 136, 52),
-                                                   (120, 150, 60))[k % 3])
-    motorcar(model, fr, 0.95, 0.31, (150, 50, 44))
-    motorcar(model, fr, 0.95, 0.76, (60, 100, 150))
-    for p in (0.1, 1.15):
-        street_lamp(model, fr, 1.15, p, 0.45, a=180)
-    for p in (-0.3, -0.1):
-        add_beam(model, fr.world(0.75, p, 0), fr.world(0.75, p, 0.55), 0.012,
-                 WHITE)
-    for k, (s, p) in enumerate(((0.55, -0.4), (0.7, -0.5), (1.0, -0.6))):
+            (0.52, 0.82, 0.42), (0.2, 0.84, 0.38), (-0.28, 0.82, 0.55),
+            (-0.62, 0.8, 0.4), (-0.98, 0.82, 0.5), (0.4, -0.78, 0.48),
+            (0.05, -0.75, 0.4), (-0.42, -0.8, 0.5), (-0.75, -0.78, 0.42),
+            (-1.05, -0.72, 0.5), (-1.12, 0.1, 0.4))):
+        leafy(model, fr, s, p, hh, seed=k, colour=(green, lime)[k % 2])
+    motorcar(model, fr, 0.29, 1.09, (30, 110, 140), a=180)
+    motorcar(model, fr, -0.42, 1.09, (190, 90, 74), a=180)
+    for s, p in ((0.77, 0.97), (0.08, 0.95), (-0.55, 0.93), (-1.12, 0.96)):
+        add_beam(model, fr.world(s, p, 0), fr.world(s, p, 0.4), 0.016,
+                 (226, 226, 230))
+        add_beam(model, fr.world(s, p, 0.4), fr.world(s, p + 0.08, 0.41), 0.022,
+                 (170, 172, 182))
+    for s in (1.17, 1.03, 0.88):
+        add_beam(model, fr.world(s, 0.6, 0), fr.world(s, 0.6, 0.5), 0.014, WHITE)
+    # Low walls to sit on, a bronze in the square.
+    for a in ((0.5, 1.2, 0.665, 0.69), (1.18, 1.205, -0.17, 0.32),
+              (0.78, 1.2, -0.87, -0.845)):
+        add_block(model, fr, *a, 0.0, 0.035, (226, 214, 198))
+    add_frustum(model, fr, 0.95, 0.16, 0.05, 0.035, 0.0, 0.05, (70, 70, 74), n=8)
+    add_spheroid(model, fr, 0.95, 0.16, 0.08, 0.04, (54, 62, 92), rings=4, n=8)
+    for k, (s, p) in enumerate(((0.85, -0.15), (1.12, 0.1), (0.8, 0.52))):
         person(model, fr, s, p, k=k)
-    bench(model, fr, 1.0, -0.2, a=180)
     return model
 
 
@@ -695,53 +900,103 @@ def sacred_heart():
 def museum():
     model = Model()
     fr, hs, hp = P22
-    plot_ground(model, P22, D22, yard(fr, COBBLE, setts=0.07, zones=(
-        (-1.0, 0.25, -1.0, 1.0, GRASS), (-0.45, -0.3, -1.0, 1.0, (196, 176, 130)),
-        (-1.0, 0.25, -0.08, 0.08, (196, 176, 130)))))
-    stone = (128, 120, 108)
-    wall = masonry(fr, stone, h=0.045, w=0.09, vary=0.34)
-    for a in ((-1.14, -1.04, -1.1, 1.1), (-1.1, 0.4, -1.14, -1.04),
-              (-1.1, 0.4, 1.04, 1.14)):
-        low_wall(model, fr, *a, 0.34, stone, wall)
-    red = (142, 66, 52)
-    round_tower(model, fr, -1.06, 1.06, 0.14, 0.95, stone, roof=red, roof_h=0.3,
-                windows_at=(0.45, 0.8))
-    round_tower(model, fr, -1.06, -1.06, 0.14, 0.75, stone, roof=red,
-                roof_h=0.3, windows_at=(0.6,))
-    round_tower(model, fr, 0.35, -1.08, 0.12, 0.62, stone, roof=red,
-                roof_h=0.28, windows_at=(0.45,))
-    # The gallery across the front, a raised lantern over each hall.
-    timber = (150, 92, 76)
-    lit = windows(fr, masonry(fr, timber), PANES, (232, 220, 198), t=0.155,
-                  z=0.25, z0=0.05, w=0.42, h=0.5, sill=0.3)
-    side = along(fr, 0, 0, 90)
-    pitched(model, side, -0.92, 1.12, -0.98, -0.3, 0.55, 0.82, lit, red,
-            wall_colour=timber)
-    for q in (-0.45, 0.62):
-        pitched(model, side, q - 0.2, q + 0.2, -0.8, -0.48, 0.86, 0.98, lit, red,
-                z0=0.7, wall_colour=timber)
-        pitched(model, fr, 0.7, 1.08, q - 0.2, q + 0.2, 0.55, 0.76, lit, red,
-                wall_colour=timber)
-        arch_door(model, fr, (1.08, q - 0.05), (1.08, q + 0.05), (-1, 0), 0.22,
-                  (72, 44, 34), (232, 220, 198))
-    for q in (-0.82, 0.08, 1.0):
-        stack(model, fr, 0.62, q, 0.72, 0.96, colour=(120, 64, 52))
-    # Trees and the well in the yard.
-    for k, (s, p, h) in enumerate(((-0.75, -0.65, 0.55), (-0.75, 0.55, 0.6),
-                                   (-0.1, -0.7, 0.5), (-0.05, 0.75, 0.52),
-                                   (-0.8, -0.2, 0.46), (0.0, 0.35, 0.44))):
-        leafy(model, fr, s, p, h, seed=k, colour=(76, 150, 52))
-    add_frustum(model, fr, -0.37, 0.0, 0.1, 0.1, 0.0, 0.07, stone, n=12)
-    add_frustum(model, fr, -0.37, 0.0, 0.13, 0.02, 0.18, 0.26, (196, 130, 60),
-                n=10)
-    for d in (-0.08, 0.08):
-        add_beam(model, fr.world(-0.37, d, 0), fr.world(-0.37, d, 0.19), 0.014,
-                 (90, 66, 44))
-    for k, (s, p) in enumerate(((1.15, 0.1), (1.12, -0.2), (-0.3, 0.5))):
+    slate, dirt = (104, 96, 104), (132, 122, 108)
+    plot_ground(model, P22, D22, yard(
+        fr, (134, 142, 124), grain=0.4, setts=0.05, zones=(
+            (-0.85, 0.3, -0.95, 0.8, (106, 126, 48)),
+            (0.3, 1.0, -1.0, -0.8, dirt), (1.0, 1.12, -0.95, 0.95, slate),
+            (0.3, 1.0, 0.67, 1.0, (52, 76, 34)))))
+    stone, coping = (150, 152, 122), (168, 162, 154)
+    red, trim, joint = (190, 116, 96), (150, 62, 46), (104, 104, 88)
+    # Courtyard walls between two round towers.
+    slabs = windows(fr, masonry(fr, stone, h=0.045, w=0.09, vary=0.3), joint,
+                    joint, t=0.2, z=2.0, w=0.03, h=1.0, sill=0.0)
+    for a in ((-0.93, -0.85, -1.0, 0.86), (-0.9, 0.05, -1.0, -0.92),
+              (-0.9, 0.62, 0.78, 0.86), (-0.03, 0.05, -1.0, -0.6),
+              (0.05, 0.3, -0.68, -0.6)):
+        add_block(model, fr, *a, 0.0, 0.29, stone, side_shader=slabs)
+        cornice(model, fr, *a, 0.29, coping, out=0.012, h=0.02)
+    tile = (172, 92, 78)
+    for s, p, h in ((-0.87, -1.0, 0.74), (-0.87, 0.83, 0.72)):
+        round_tower(model, fr, s, p, 0.128, h, (146, 142, 120),
+                    windows_at=(0.3, 0.55), flare=1.06)
+        ring_crenels(model, fr, s, p, 0.14, h + 0.09, coping, n=12, h=0.03)
+        add_frustum(model, fr, s, p, 0.12, 0.0, h + 0.07, h + 0.34, tile, n=16,
+                    side_shader=speckle_shader(tile))
+        add_beam(model, fr.world(s, p, h + 0.3), fr.world(s, p, h + 0.45), 0.012,
+                 coping)
+    # Two pavilions, on each a railed platform with a cupola.
+    for q in (-0.435, 0.295):
+        pavilion(model, along(fr, 0.64, q), 0.36, 0.365, red, trim)
+    # The yard: bright shrubs, a kiosk under an orange dome, a covered cart.
+    for k, (s, p, h) in enumerate((
+            (-0.62, -0.72, 0.32), (-0.4, -0.72, 0.3), (-0.18, -0.74, 0.28),
+            (-0.68, -0.42, 0.34), (-0.7, 0.05, 0.34), (-0.7, 0.32, 0.36),
+            (-0.72, 0.58, 0.36), (-0.45, 0.62, 0.32), (-0.2, 0.62, 0.3))):
+        leafy(model, fr, s, p, h, seed=k,
+              colour=((34, 178, 44), (46, 160, 40))[k % 2])
+    crimson, canvas = (178, 34, 34), (220, 188, 120)
+    add_frustum(model, fr, -0.33, -0.2, 0.085, 0.085, 0.0, 0.03, crimson, n=12)
+    for k in range(6):
+        a = k * math.pi / 3
+        s, p = -0.33 + 0.08 * math.cos(a), -0.2 + 0.08 * math.sin(a)
+        add_beam(model, fr.world(s, p, 0), fr.world(s, p, 0.1), 0.016, crimson)
+    add_spheroid(model, fr, -0.33, -0.2, 0.1, 0.1, (246, 170, 92), dome=True,
+                 rings=4, n=12, rise=0.9)
+    cart = along(fr, -0.45, 0.2, 70)
+    vaulted(model, cart, -0.09, 0.09, -0.05, 0.05, 0.08, 0.06,
+            render_coat(cart, canvas), canvas, z0=0.04, wall_colour=canvas, n=8)
+    wheels(model, cart, (-0.06, 0.06), 0.052, 0.03)
+    leafy(model, fr, 0.3, 0.98, 0.8, colour=(182, 188, 24), seed=9)
+    leafy(model, fr, 0.7, 1.02, 0.6, colour=(186, 166, 40), seed=11)
+    for k, (s, p) in enumerate(((1.17, 0.1), (1.12, -0.2), (-0.1, 0.1))):
         person(model, fr, s, p, k=k)
-    lantern(model, fr, 1.17, 0.95)
-    lantern(model, fr, 1.17, -0.95)
     return model
+
+
+def pavilion(model, fr, half_s, half_p, red, trim):
+    """Two storeys under a hipped roof cut off by a railed platform, a
+    porch on `+s` and a cupola on top."""
+    eave, deck = 0.34, 0.52
+    walls = (-half_s, half_s, -half_p, half_p)
+    buff = (160, 146, 126)
+    plaster = render_coat(fr, buff)
+    add_block(model, fr, *walls, 0.0, eave, buff, side_shader=plaster)
+    cornice(model, fr, *walls, 0.165, trim, out=0.008, h=0.014)
+    cornice(model, fr, *walls, eave - 0.02, trim, out=0.03, h=0.02)
+    for s in walls[:2]:
+        for p in walls[2:]:
+            add_block(model, fr, s - 0.015, s + 0.015, p - 0.015, p + 0.015, 0.0,
+                      eave, trim)
+    ring_solid(model, fr, rect(-half_s - 0.04, half_s + 0.04, -half_p - 0.035,
+                               half_p + 0.035), eave,
+               rect(-0.15, 0.15, -0.15, 0.15), deck, red,
+               side_shader=stripes(along(fr, 0, 0, 45), red, shade(red, 0.88),
+                                   pitch=0.04))
+    for deg in (0, 90, 180, -90):
+        f = along(along(fr, 0, 0, deg), half_p if deg % 180 else half_s, 0)
+        for z in (0.04, 0.2):
+            casements(model, f, (-0.27, -0.09, 0.0, 0.09, 0.27), 0.055, z,
+                      z + 0.1, frame=trim, glass=(226, 214, 250), n=1)
+    # The porch: a pediment on two pale columns.
+    pitched(model, fr, half_s - 0.2, half_s + 0.05, -0.2, 0.2, 0.33, 0.44,
+            plaster, red, z0=0.3, wall_colour=buff, over=0.03)
+    colonnade(model, fr, half_s + 0.045, -0.09, 0.09, 2, 0.0, 0.31, r=0.018,
+              colour=(236, 230, 214))
+    arch_door(model, fr, (half_s + 0.012, -0.045), (half_s + 0.012, 0.045),
+              (-1, 0), 0.18, (92, 54, 44), trim)
+    for a in ((-0.17, 0.17, -0.17, -0.14), (-0.17, 0.17, 0.14, 0.17),
+              (-0.17, -0.14, -0.14, 0.14), (0.14, 0.17, -0.14, 0.14)):
+        add_block(model, fr, *a, deck, deck + 0.045, (134, 114, 112))
+    dark = (150, 84, 76)
+    add_frustum(model, fr, 0, 0, 0.055, 0.05, deck, deck + 0.11, (118, 84, 76),
+                n=12)
+    add_frustum(model, fr, 0, 0, 0.075, 0.07, deck + 0.11, deck + 0.13, dark,
+                n=12)
+    add_spheroid(model, fr, 0, 0, deck + 0.17, 0.062, dark, rings=6, n=12,
+                 rise=0.9)
+    add_beam(model, fr.world(0, 0, deck + 0.2), fr.world(0, 0, deck + 0.38),
+             0.014, dark)
 
 
 # --- Court house --------------------------------------------------------------
@@ -845,7 +1100,8 @@ def courthouse():
 
 
 SITES = {
-    "Firestation": Site("city/firestation", D12, firestation, winter=True),
+    "Firestation": Site("city/firestation", D12, firestation, FIRE_PLOT,
+                        winter=True),
     "library_holy_genevieve": Site("city/library_holy_genevieve", D22, library,
                                    P22, winter=True),
     "ELEMENTARY_SCHOOL_1": Site("city/elementary_school_1", D32, elementary_1,
