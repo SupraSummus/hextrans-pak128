@@ -11,6 +11,7 @@ from infrastructure.depots_rail_road_tram.hex_through_depots.train_1936 import (
 from infrastructure.road_stops.hex_terminals.bus import dotted
 from tools.threed.plot import PLOT, Look, limb, plate
 from tools.threed.props import along
+from tools.threed.render import Material
 from tools.threed.solids import Frame, add_block, add_face, add_frustum
 from tools.threed.textures import _all, _cells, _z, cloud
 from tools.threed.through_stop import Reach, spaced
@@ -119,6 +120,8 @@ def wooden(under, house, over, fr: Frame, reach: Reach, look: Look):
 
 # --- ModernTrainStop ----------------------------------------------------------
 
+# The light of the hall shows on both slopes.
+LAMPLIT = Material(glow=0.88)
 GLASS = [(-PLOT, 0.39), (-0.31, 0.545), (0.0, 0.575), (0.31, 0.545),
          (PLOT, 0.39)]
 
@@ -129,16 +132,16 @@ def modern(under, house, over, fr: Frame, reach: Reach, look: Look):
     for sign, model in ((-1, under), (1, over)):
         for p in spaced(reach, 0.41):
             add_block(model, fr, *sorted((sign * 0.575, sign * 0.61)),
-                      p - 0.018, p + 0.018, Z, 0.39, OWNER[5])
+                      p - 0.014, p + 0.014, Z, 0.39, OWNER[5])
     p0, p1 = reach.p0, reach.p1
-    pane, steel = (250, 250, 250), OWNER[5]
+    pane, steel = (250, 250, 250), OWNER[6]
     for quad in roof_over_way(fr, GLASS, p0, p1):
         add_face(over, quad, pane, outward=fr.world(0, 0, 0),
-                 shader=dotted(look.roof(pane)))
+                 shader=dotted(look.roof(pane), run=2), material=LAMPLIT)
     for s, z in GLASS[1:-1]:
         limb(over, fr, [(s, p0, z), (s, p1, z)], 0.013, steel)
     for s, z in GLASS[::4]:
-        limb(over, fr, [(s, p0, z), (s, p1, z)], 0.032, OWNER[4])
+        limb(over, fr, [(s, p0, z), (s, p1, z)], 0.028, OWNER[5])
     for p in spaced(reach, 0.41):
         limb(over, fr, [(s, p, z) for s, z in GLASS], 0.011, steel)
     for p, end in zip((p0, p1), reach.ends):
