@@ -762,7 +762,7 @@ def autoshop3():
     for facing, wall in ((1, s), (-1, s - 0.03)):
         wall_sign(model, FR, "AUTO SHOP", (c, wall), "p", facing, z0 + 0.035,
                   dot=0.0185, ink=(24, 66, 108), board=(255, 255, 255),
-                  off=0.006, pad=1)
+                  off=0.006, pad=1, bold=True)
     for k in range(9):
         p = c - half + 0.06 + 0.1 * k
         add_block(model, FR, s, s + 0.03, p - 0.018, p + 0.018, z0 + 0.215,

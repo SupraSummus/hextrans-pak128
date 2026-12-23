@@ -368,7 +368,7 @@ def moebelfabrik():
     on_wall(model, FR, "s", s1, (-1.02, -0.6), 0.38, 0.03, 0.28,
             (88, 116, 148))
     wall_sign(model, FR, "MOEBEL", (-0.81, s1), "p", 1, 0.09, dot=0.02,
-              ink=(196, 214, 230), board=None)
+              ink=(196, 214, 230), board=None, bold=True)
     hedge(model, FR, 1.03, 1.1, -1.0, -0.4, 0.09, (92, 160, 44))
     # Its loading bay, under an awning on the yard side.
     awning = seams(FR, (206, 204, 206), pitch=0.05)

@@ -290,7 +290,8 @@ def entrance(model, mid, half):
     on_wall(model, MARKET, "s", s1, (mid,), 0.1, 0.75, 0.91, (62, 56, 62))
     on_wall(model, MARKET, "s", s1, (mid,), 2 * half, 0.32, 0.58, (34, 92, 150))
     wall_sign(model, MARKET, "SUPERMARKET", (mid, s1), "p", 1, 0.355,
-              dot=0.027, board=(34, 92, 150), ink=(255, 255, 255), pad=1)
+              dot=0.027, board=(34, 92, 150), ink=(255, 255, 255), pad=1,
+              bold=True)
     on_wall(model, MARKET, "s", s1, (mid,), 2 * half - 0.12, 0.0, 0.31,
             (128, 116, 104))
     for q in np.linspace(-half + 0.07, half - 0.07, 11):
