@@ -1692,3 +1692,11 @@
 2026-12-23	infrastructure/depots_rail_road_tram/depot_train_1936.dat/Depot_train_1936	d56b456cafd1
 2026-12-23	infrastructure/road_stops/terminus.dat/bus_terminus	b1b5186f196d
 2026-12-23	infrastructure/road_stops/player-loadbay-128.dat/CarStop	f705aa1cf89b
+2026-12-23	infrastructure/water_all/canal_channelstop.dat/canal_ChannelStop	884a32d5d78a
+2026-12-23	infrastructure/water_all/canal_ware_stop.dat/canal_ware_stop	f31136d78f1b
+2026-12-23	infrastructure/water_all/shipstop.dat/ShipStop	5d5146832364
+2026-12-23	infrastructure/water_all/post_dock.dat/Post_Dock	06e3e72d9be4
+2026-12-23	infrastructure/water_all/long_goods_dock.dat/Long_Goods_Dock	b968259439d2
+2026-12-23	infrastructure/water_all/bulk_dock.dat/Bulk_Dock	80bc36ca73ae
+2026-12-23	infrastructure/water_all/crate_goods_dock.dat/Crate_Goods_Dock	ebaeb74da9b7
+2026-12-23	infrastructure/water_all/shipdepot.dat/ShipDepot	f0a23bac78b1

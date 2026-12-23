@@ -90,6 +90,16 @@ def plot_ground(model, plot, dims, shader):
 
 # --- Shapes -------------------------------------------------------------------
 
+def lifted(model: Model, dz: float, build) -> None:
+    """Run `build` on a fresh model and add its parts `dz` higher."""
+    sub = Model()
+    build(sub)
+    base = len(model.verts)
+    model.verts.extend((x, y, z + dz) for x, y, z in sub.verts)
+    model.quads.extend((i0 + base, i1 + base, i2 + base, i3 + base, *rest)
+                       for i0, i1, i2, i3, *rest in sub.quads)
+
+
 def along(fr: Frame, s, p, degrees=0.0) -> Frame:
     """Frame at `(s, p)` of `fr`, turned `degrees` counterclockwise."""
     a = math.radians(degrees)
