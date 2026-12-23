@@ -236,8 +236,8 @@ that no shadow runs onto the next tile's way.
 
 **Backs that pak128 drew are not compared.**
 `site_views` of `square_diff` lays a model over layout 0 only,
-but 3 more of the objects under `SITES` were drawn in four layouts:
-`Corn_Farm`, `cotton_farm_w_fields` and `radiant_house`.
+but 2 more of the objects under `SITES` were drawn in four layouts:
+`Corn_Farm` and `cotton_farm_w_fields`.
 Next move: look at their layouts 1 to 3 (`square_stitch.canvas`),
 correct the sides that were made up,
 and list the views with `square_diff.all_sides`.
