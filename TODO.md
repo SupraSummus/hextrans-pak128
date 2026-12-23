@@ -10,9 +10,9 @@ That step took 33 and 41 minutes in two runs of December 2026,
 and most pushes change few models.
 Next move: keep `.render_cache/` between runs with `actions/cache`
 in `.github/workflows/pak128-nightly.yml`,
-and have `tools/bake_all.py` delete the images a full bake did not use,
-or the cache grows with every change to the renderer
-(one flat bake is 270 MB on disk).
+as `lint.yml` does, under a `render-fine-` key.
+First measure a lit bake on disk (a flat one is 270 MB):
+both caches share the 10 GB GitHub gives a repository.
 
 **Town halls and headquarters bake one layout.**
 `hex_townhalls`, `hex_palace` and `hex_hq` call `building_kit.bake_tiles`

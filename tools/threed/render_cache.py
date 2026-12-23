@@ -11,8 +11,9 @@ Nothing checks that code depends on nothing else: a shader must not read
 a file, or a global that changes as the scene runs, but capture the value.
 
 The images are in `.render_cache/` at the repo root, safe to delete at
-any time; nothing else removes old ones.  `PAK_RENDER_CACHE=0` in the
-environment draws everything, as CI does to check the committed art.
+any time; a full bake (`tools/bake_all.py`) leaves only those it used.
+`PAK_REDRAW=true` in the environment draws every image again, wrong key
+or not, as CI does on `main`.
 """
 from __future__ import annotations
 
@@ -32,7 +33,7 @@ from PIL import Image
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 CACHE_DIR = REPO_ROOT / ".render_cache"
-ENABLED = os.environ.get("PAK_RENDER_CACHE") != "0"
+REDRAW = os.environ.get("PAK_REDRAW") == "true"
 
 
 @cache
@@ -81,11 +82,10 @@ def cached(draw):
     once."""
     @wraps(draw)
     def lookup(*args, **kwargs) -> np.ndarray:
-        if not ENABLED:
-            return draw(*args, **kwargs)
         key = _key(draw, args, kwargs)
         path = CACHE_DIR / key[:2] / f"{key}.png"
-        if path.exists():
+        if path.exists() and not REDRAW:
+            path.touch()        # in use: see `prune`
             with Image.open(path) as im:
                 return np.array(im)
         rgba = draw(*args, **kwargs)
@@ -96,3 +96,10 @@ def cached(draw):
         part.replace(path)
         return rgba
     return lookup
+
+
+def prune(since: float) -> None:
+    """Delete the images not used after the time `since`."""
+    for path in CACHE_DIR.glob("*/*"):
+        if path.stat().st_mtime < since:
+            path.unlink()

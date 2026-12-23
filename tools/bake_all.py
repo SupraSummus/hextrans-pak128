@@ -15,7 +15,8 @@ baker reads another's output.  `PAK_RENDER=fine` in the environment
 bakes the lit release art instead of the flat art the repository holds
 (`tools/threed/render.py`, `LIGHTING`).
 
-Then `tools/credits.py` credits the remakes.
+Then `tools/credits.py` credits the remakes, and the images no baker
+used leave the render cache.
 """
 from __future__ import annotations
 
@@ -23,10 +24,12 @@ import argparse
 import os
 import subprocess
 import sys
+import time
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 from tools import credits
+from tools.threed import render_cache
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 
@@ -53,12 +56,14 @@ def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("-j", "--jobs", type=int, default=os.cpu_count())
     args = ap.parse_args()
+    start = time.time()
     mods = modules()
     with ThreadPoolExecutor(args.jobs) as pool:
         failed = [m for m, code in zip(mods, pool.map(bake, mods)) if code]
     if failed:
         sys.exit("failed: " + " ".join(failed))
     credits.main()
+    render_cache.prune(start)
 
 
 if __name__ == "__main__":
