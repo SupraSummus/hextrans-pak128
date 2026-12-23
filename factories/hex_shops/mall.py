@@ -54,7 +54,7 @@ def grounds():
     lines += [(1.75, -1.83, 1.75, 2.44, 0.02, (238, 238, 234)),
               (0.84, -1.98, 0.84, E, 0.04, (84, 88, 84)),
               (0.88, -1.97, E, -1.97, 0.04, (112, 112, 110))]
-    return yard(FR, COBBLE, blotch=0.14, grain=0.4, lines=lines, zones=(
+    return yard(FR, COBBLE, blotch=0.14, grain=0.16, lines=lines, zones=(
         (0.84, E, -1.98, E, TARMAC), (-2.32, 2.3, -2.34, -2.0, GRASS),
         (-2.32, -1.78, -2.34, 0.72, GRASS), (-1.78, 2.3, -2.02, -1.99, KERB),
         (-1.8, -1.76, -2.0, 0.72, KERB)))

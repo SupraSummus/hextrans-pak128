@@ -10,11 +10,10 @@ import math
 
 from tools.threed.plot import (
     GLASS, LAWN, PLOT, SLATE, WHITE, arches, broadleaf, gabled, lathe, limb,
-    on_wall, palings, paved, platform, railing)
+    on_wall, palings, paved, platform, polished, railing)
 from tools.threed.props import (
     along, hedge, motorcar, pitched, rect, ring_solid, shade, shrub,
     steel_tank, truck, wall_sign, wheels)
-from tools.threed.render import METAL
 from tools.threed.shaders import speckle_shader
 from tools.threed.sights import dormer, stack, steps
 from tools.threed.solids import (
@@ -603,13 +602,13 @@ def fluid(model, fr, look):
 def gas(model, fr, look):
     """Two blue spheres in steel cradles, an open shed for the pumps and
     a guard box by the gate."""
-    blue, steel = (76, 122, 168), (84, 88, 88)
+    blue, steel = (70, 118, 168), (84, 88, 88)
     tank_yard(model, fr, look)
     r, z = 0.265, 0.36
     for p in (-0.34, 0.28):
         s = -0.17
         add_spheroid(model, fr, s, p, z, r, blue, rings=12, n=24,
-                     material=METAL)
+                     shader=polished(fr.world(s, p, z), r, blue))
         for a, b in ngon(s, p, r + 0.02, 10):
             limb(model, fr, [(a, b, 0), (a, b, z + 0.02)], 0.03, steel)
         railing(model, fr, s, p, r + 0.02, z - 0.08, 0.09, steel, n=10)

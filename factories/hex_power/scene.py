@@ -995,6 +995,18 @@ def solar_pond():
 ONE = plot_of((1, 1), (120, 0.62, 0.62))
 
 
+def barrel(z, r, base):
+    """The paint of a lying drum: pale along its crown, dark underneath."""
+    base = np.array(base, float)
+
+    def shader(wx, wy, sx, sy, wz):
+        up = np.clip((wz - z) / r, -1, 1)
+        k = 0.82 + 0.3 * up + 0.12 * (cloud(wx, wy, 0.07) - 0.5)
+        return base * k[:, None], np.ones(len(wx), bool)
+    shader.wants_z = True
+    return shader
+
+
 def stirling_depot():
     """Two copper pressure tanks in a railed frame: the station the
     dish and tracker farms share, and the field of the trough plant."""
@@ -1002,15 +1014,15 @@ def stirling_depot():
     slab = (128, 128, 126)
     s0, s1, p0, p1 = -0.53, 0.28, -0.5, 0.6
     add_block(model, fr, s0, s1, p0, p1, 0.0, 0.035, slab,
-              top_shader=felt(fr, (66, 66, 64)))
+              top_shader=felt(fr, (30, 28, 28)))
     patch(model, fr, (0.29, 0.45, -0.53, -0.36), (146, 146, 146))
     for s in (0.06, -0.34):
         for p in (-0.12, 0.36):
             add_block(model, fr, s - 0.12, s + 0.12, p - 0.03, p + 0.03, 0.035,
                       0.12, (40, 38, 38))
         lying_tank(model, along(fr, s, 0.13, 90), 0.0, 0.0, 0.195, 0.68, 0.163,
-                   COPPER, n=20, material=None, shader=weathered(
-                       COPPER, shade(COPPER, 0.86), size=0.14))
+                   COPPER, n=20, material=None, shader=barrel(
+                       0.195, 0.163, COPPER))
         ring = [(s + 0.167 * math.cos(a), 0.1, 0.195 + 0.167 * math.sin(a))
                 for a in (math.pi * k / 10 for k in range(11))]
         limb(model, fr, ring, 0.016, (150, 108, 88))
@@ -1062,8 +1074,8 @@ def wind_turbine(phase):
     """The rotor turns a third of a turn in `WIND_PHASES` steps."""
     model = Model()
     fr = turned_frame((1, 1), 120)
-    white, hub = (255, 255, 255), 2.39
-    lathe(model, fr, 0, 0, [(0.0, 0.1, white), (1.18, 0.083, (210, 212, 212)),
+    white, hub = (300, 300, 300), 2.39
+    lathe(model, fr, 0, 0, [(0.0, 0.1, white), (1.18, 0.083, (246, 248, 248)),
                             (1.19, 0.083, white), (2.3, 0.066, white)], n=20)
     on_wall(model, fr, "back s", -0.098, (0.0,), 0.05, 0.03, 0.17,
             (150, 154, 156))
