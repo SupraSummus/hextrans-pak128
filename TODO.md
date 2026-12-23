@@ -149,21 +149,30 @@ and let `sites.main` bake them.
 **Many factories follow only the kind of their original.**
 `python3 -m tools.threed.square_diff` ranks every scene;
 at the bottom are the ones not read off their sheets:
-`hex_town_works`, `hex_wood`,
-the oil rig, `container_crane_span`,
+`hex_town_works`, `hex_wood`, `container_crane_span`,
 and in `hex_country_sights` the ski resort, the temple and the oasis.
 Most of the factories also pave all of their hexes,
 where the original has a square plot or no ground of its own.
 Next move: remodel `hex_town_works` and `hex_wood`
 the way `hex_farms` stands on the plot of its originals.
 
-**The shoal is not pak128's.**
-`fish_swarm` in `factories/hex_sea` has fish twice as long as pak128's,
-grey and brown where those are gold with a dark back,
-and rings of foam as large as the fish where those are a few white pixels.
-Next move: halve the fish, take the colours from `fish_swarm.png`
-and shrink the rings;
-compare by eye, `square_diff` can't rank things so small.
+**Parked cars are two thirds the size pak128 drew them.**
+On the buildings a parked car measures 26 to 30 px across
+(`oilkraftwerk`, `shopping_mall`, `CHURCH_05`, `supermarket`),
+0.39 long at the scale of our plots;
+`props.motorcar` is 0.26 long, 19 px,
+the median length of the cars in `citycars/`.
+Next move: draw `motorcar` 1.5 times as large
+and look at it in game next to the traffic:
+the plots are 1.24 times larger than pak128's, the traffic is not.
+
+**Each phase of an animation is a whole sheet.**
+`sites.bake_site` writes all cells again for every phase,
+so the two flames of `oilkraftwerk`,
+which differ in one cell per layout, take 530 KB each.
+Next move: have it point a cell that did not change
+at the sheet of the phase before,
+then give the flare the four flames of the original.
 
 **Trees keep their leaves in winter.**
 `props.snowed` whitens the top of a crown;
