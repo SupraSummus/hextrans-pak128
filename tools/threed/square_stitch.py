@@ -30,7 +30,8 @@ from tools.threed.old_sheets import git, sheet
 
 UPSTREAM = "3e0530b2"       # pak128 2.10.3, the last release merged
 KEY = (231, 255, 255)
-IMAGE = re.compile(r"^(Back|Front)Image((?:\[\d+\])+)=([^\s,]+)", re.I)
+# `Image[k]` is the k-th of a field.
+IMAGE = re.compile(r"^(Back|Front|)Image((?:\[\d+\])+)=([^\s,]+)", re.I)
 
 
 def _block(dat: str, name: str) -> list[str]:
@@ -62,7 +63,7 @@ def canvas(path: str, layout: int = 0
         m = IMAGE.match(line.strip())
         if not m:
             continue
-        idx = [int(i) for i in re.findall(r"\d+", m.group(2))] + [0, 0]
+        idx = [int(i) for i in re.findall(r"\d+", m.group(2))] + [0] * 5
         lo, y, x, h, phase, season = idx[:6]
         if lo != layout or phase or season:
             continue
