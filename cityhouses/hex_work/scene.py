@@ -9,8 +9,7 @@ shops, offices, workshops and works.  pak128 drew one side of each.
 """
 from tools.threed.city import Family
 
-FAMILY = Family(__file__, "com", "com/no-winter", "ind",
-                "ind/no-winter")
+FAMILY = Family(__file__, "com", "ind")
 buildings, square_views = FAMILY.buildings, FAMILY.square_views
 
 if __name__ == "__main__":

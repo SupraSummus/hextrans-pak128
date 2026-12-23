@@ -35,7 +35,7 @@ from .city_roofs import pitched
 from .city_things import thing
 from .hex_synth import HexGeom
 from .plot import PLOT, Look
-from .props import motorcar, text_width, wall_sign
+from .props import motorcar, snowed, text_width, wall_sign
 from .render import Model
 from .shaders import grid_shader, plaster
 from .square_diff import View
@@ -54,12 +54,14 @@ LOW = 0.04          # a lower block is ground, not a building
 SUNK = 0.03         # a roof behind a parapet, and the parapet's width
 FENCE = 0.018       # how thick one is, and
 HEDGE = 0.05        # a hedge
+SNOWY = "tank", "table", "awning", "statue"      # things snow lies on
 BEND = 0.05         # how near its ends a drum of a turned body bends
 
 
 def leafy(rgb) -> bool:
+    """Green, and not the yellow of paint."""
     r, g, b = rgb
-    return g > 0.9 * r and b < 0.75 * g
+    return g > 0.9 * r and b < 0.75 * g and r < 205
 
 
 def paved(rgb) -> bool:
@@ -70,6 +72,16 @@ def paved(rgb) -> bool:
 def hedge(block) -> bool:
     return "roof" not in block and "foot" not in block \
         and block["z"] < 0.4 and leafy(block["top"])
+
+
+def _top(b: dict, look: Look):
+    """The colour of a roof in its season.  No snow lies on one that is
+    `bare`, steep glass or the open mouth of a cooling tower, nor on a
+    chimney or a pole."""
+    w = b["plan"][1] - b["plan"][0]
+    pole = b.get("roof") == "round" and w < 0.16 \
+        and b["z"] - b.get("foot", 0.0) > 4 * w
+    return b["top"] if pole or "bare" in b else look.roof(b["top"])
 
 
 def measured(spec: dict, face: str, snow: bool = False,
@@ -118,7 +130,11 @@ def measured(spec: dict, face: str, snow: bool = False,
     for t in spec.get("signs", ()):
         _sign(model, fr, t)
     for t in spec.get("things", ()):
-        if not (look.snow and t["kind"] == "crop"):
+        if not look.snow:
+            thing(model, fr, t, TILE)
+        elif t["kind"] in SNOWY:
+            _add(model, snowed(_thing(fr, t)))
+        elif t["kind"] != "crop":
             thing(model, fr, t, TILE)
     return model
 
@@ -139,7 +155,7 @@ def _block(model, fr: Frame, b: dict, plan, z, look: Look, beside):
     s0, s1, p0, p1 = plan
     roof, wall = b.get("roof", "flat"), b["wall"]
     foot = TILE * b.get("foot", 0.0)
-    colour = look.roof(b["top"])
+    colour = _top(b, look)
     if roof == "round":
         middle, r = ((s0 + s1) / 2, (p0 + p1) / 2), (s1 - s0) / 2
         add_frustum(model, fr, *middle, r, r, foot, z, wall, n=16,
@@ -264,7 +280,21 @@ def _turned(model, fr: Frame, drums: list[dict], look: Look):
             add_frustum(model, fr, s, p, TILE * r0, TILE * r1, TILE * z0,
                         TILE * z1, colour, n=20,
                         side_shader=plaster(colour),
-                        top_shader=felt(fr, look.roof(b["top"])))
+                        top_shader=felt(fr, _top(b, look)))
+
+
+def _thing(fr: Frame, t: dict) -> Model:
+    model = Model()
+    thing(model, fr, t, TILE)
+    return model
+
+
+def _add(model, part: Model, up=0.0):
+    """`part` in the model, raised by `up`."""
+    base = len(model.verts)
+    model.verts.extend((x, y, z + up) for x, y, z in part.verts)
+    model.quads.extend((*(base + i for i in q[:4]), *q[4:])
+                       for q in part.quads)
 
 
 def _car(model, fr: Frame, c: dict):
@@ -273,11 +303,7 @@ def _car(model, fr: Frame, c: dict):
     car = Model()
     motorcar(car, fr, *(TILE * v for v in c["at"]), c["colour"],
              a=c["turn"], kind=c.get("kind", "saloon"))
-    up = TILE * c.get("z", 0.0)
-    base = len(model.verts)
-    model.verts.extend((x, y, z + up) for x, y, z in car.verts)
-    model.quads.extend((*(base + i for i in q[:4]), *q[4:])
-                       for q in car.quads)
+    _add(model, car, TILE * c.get("z", 0.0))
 
 
 def _sign(model, fr: Frame, t: dict):

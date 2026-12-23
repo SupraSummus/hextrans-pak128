@@ -40,8 +40,9 @@ So do `things` that are not made of boxes (`city_things.py`), and of a
 block the shape of its roof: a `vault`, the `bend` of a mansard, an end of
 a gable that is `hipped`, `dormers` (`city_roofs.py`); the storeys of open
 parking `deck`s, from where up and how high; how far apart the posts of a
-`picket` fence are; and what is `painted` in a colour that the original
-hides, such as the soil under corn.
+`picket` fence are; what is `painted` in a colour that the original
+hides, such as the soil under corn; and which roof stays `bare` in winter,
+because it is steep glass or an open mouth.
 
 An entry with `bodies` is all by hand (`city_bodies.py`), and left alone.
 
@@ -74,7 +75,7 @@ from tools.threed.square_stitch import canvas
 
 BY_HAND = "solids", "cars", "signs", "things"       # keys of a spec,
 ITS_OWN = "vault", "bend", "hipped", "dormers", "deck", "picket", "clip", \
-    "painted"
+    "painted", "bare"
 ACROSS = 64.0                           # px right, a unit east or south
 DOWN = float(SQUARE_VIEW.screen((1, 0, 0), 0, 0)[1])
 UP = float(PIXELS_PER_UNIT * np.cos(ELEV))      # px, a unit of height
