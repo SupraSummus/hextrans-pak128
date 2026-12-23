@@ -37,13 +37,13 @@ def setts(fr: Frame):
     return shader
 
 
-def dotted(colour, *, rows=True):
+def dotted(colour, *, rows=True, run=1):
     """Glass as pak128 draws it, every other pixel, or every other
-    column of a wall."""
+    column of a wall; in its later roofs in dashes `run` pixels high."""
     base = np.array(colour, float)
 
     def shader(wx, wy, sx, sy):
-        k = np.floor(sx) + (np.floor(sy) if rows else 0)
+        k = np.floor(sx) + (np.floor(sy / run) if rows else 0)
         return np.repeat(base[None], len(wx), 0), k.astype(int) % 2 == 0
     return shader
 

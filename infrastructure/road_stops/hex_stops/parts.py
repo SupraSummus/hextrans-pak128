@@ -13,7 +13,7 @@ import numpy as np
 from infrastructure.road_stops.hex_terminals.bus import dotted, setts
 from tools.threed.plot import PLOT, box, limb, plate
 from tools.threed.props import along, lean_to, rect, ribbed
-from tools.threed.render import LIT
+from tools.threed.render import LIT, Material
 from tools.threed.solids import Frame, add_block, add_face
 from tools.threed.special_colours import LAMPS, PLAYER
 from tools.threed.textures import sheeting, weathered, yard
@@ -210,8 +210,8 @@ def canopy(model, f: Frame, reach: Reach, *, glass, foot, post):
                 side_color=(140, 140, 140))
         return
     rim = [(s0, p0, z0), (s1, p0, z1), (s1, p1, z1), (s0, p1, z0)]
-    add_face(model, [f.world(*q) for q in rim], PANE, outward=f.world(0, 0, 0),
-             shader=dotted(PANE))
+    add_face(model, [f.world(*q) for q in rim], PALE, outward=f.world(0, 0, 0),
+             shader=dotted(PALE, run=2), material=Material(glow=0.88))
     mid, zm = (s0 + s1) / 2, (z0 + z1) / 2
     for a, b, c in ((rim[0], rim[3], 3), (rim[1], rim[2], 3),
                     ((mid, p0, zm), (mid, p1, zm), 5),
