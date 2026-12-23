@@ -23,7 +23,7 @@ from .solids import (
     Frame, add_block, add_face, add_frustum, add_solid, add_spheroid)
 from .textures import (
     SNOW, cloud, felt, foliage, lettering, masonry, render_coat, roofing,
-    sheeting, weathered)
+    sheeting, tin, weathered)
 from .trees import MOUND, SKIRTS, SPINDLE, tree
 
 LEAVES = ((66, 112, 46), (84, 128, 52), (52, 96, 44), (104, 136, 58))
@@ -646,10 +646,12 @@ def dock_door(model, fr: Frame, a, b, inward, h=0.2, colour=(150, 154, 160),
 
 # --- Terrain ------------------------------------------------------------------
 
-def terrain(model, fr: Frame, height, s0, s1, p0, p1, ns, np_, shader):
+def terrain(model, fr: Frame, height, s0, s1, p0, p1, ns, np_, shader,
+            *, whole=False):
     """The surface `z = height(s, p)` over a rectangle in `ns` by `np_`
     facets, shaded smooth.  Its rim should meet the ground: nothing
-    closes it."""
+    closes it.  It lies on the plot's ground and leaves out where that
+    is as high, unless it is the `whole` of it, pits too."""
     ss = [s0 + (s1 - s0) * i / ns for i in range(ns + 1)]
     ps = [p0 + (p1 - p0) * j / np_ for j in range(np_ + 1)]
     z = [[height(s, p) for p in ps] for s in ss]
@@ -665,7 +667,7 @@ def terrain(model, fr: Frame, height, s0, s1, p0, p1, ns, np_, shader):
     for i in range(ns):
         for j in range(np_):
             ring = [(i, j), (i + 1, j), (i + 1, j + 1), (i, j + 1)]
-            if max(z[a][b] for a, b in ring) < 0.004:
+            if not whole and max(z[a][b] for a, b in ring) < 0.004:
                 continue
             pts = [fr.world(ss[a], ps[b], z[a][b]) for a, b in ring]
             low = (*fr.world(ss[i], ps[j], 0)[:2], -100.0)
@@ -762,3 +764,39 @@ def pallet(model, fr, s, p, colour, *, w=0.1, h=0.13, a=0.0):
     add_block(model, f, -w, w, -w * 0.8, w * 0.8, 0.0, 0.02, (120, 92, 62))
     add_block(model, f, -w, w, -w * 0.8, w * 0.8, 0.02, h, colour,
               side_shader=masonry(f, colour, h=0.028, w=0.05))
+
+
+TIN, TIN_RUST = (200, 200, 202), (216, 164, 154)
+BOARDS = (166, 152, 136)
+
+
+def tin_shed(model, fr: Frame, s0, s1, p0, p1, eave, ridge, *, wall=None,
+             wall_colour=BOARDS, open_end=False):
+    """The shed of pak128's yards: grey boards under a tin roof, its
+    ridge along `p`; with `open_end` it has no wall towards `+p`."""
+    side = along(fr, 0, 0, 90)          # its `s` is our `p`, its `p` our `-s`
+    wall = wall or sheeting(fr, wall_colour, pitch=0.05, depth=0.22)
+    pitched(model, side, p0, p1, -s1, -s0, eave, ridge, wall, TIN,
+            z0=eave - 0.01 if open_end else 0.0, wall_colour=wall_colour,
+            over=0.025, tiles=lambda f, c: tin(f, c, TIN_RUST))
+    if open_end:
+        t = 0.02
+        for a in ((s0, s1, p0, p0 + t), (s0, s0 + t, p0, p1),
+                  (s1 - t, s1, p0, p1)):
+            add_block(model, fr, *a, 0.0, eave, wall_colour, side_shader=wall)
+
+
+def old_pine(model, fr: Frame, s, p, h, *, a=0.0):
+    """An old pine, its bare red limbs to one side, `a` degrees from
+    `s`, and what needles it has left to the other."""
+    f, bark = along(fr, s, p, a), (150, 58, 34)
+    add_frustum(model, f, 0, 0, 0.016, 0.011, 0.0, 0.72 * h, bark, n=6)
+    for z, ds, dp, dz in ((0.3, 0.17, 0.05, 0.2), (0.36, 0.1, -0.12, 0.22),
+                          (0.45, 0.14, -0.02, 0.2), (0.4, -0.2, 0.0, 0.12)):
+        knee = (0.7 * ds * h, 0.7 * dp * h, (z + 0.35 * dz) * h)
+        add_beam(model, f.world(0, 0, z * h), f.world(*knee), 0.014, bark)
+        add_beam(model, f.world(*knee), f.world(ds * h, dp * h, (z + dz) * h),
+                 0.01, bark)
+    for ds, z, r in ((-0.08, 0.6, 0.14), (-0.2, 0.28, 0.15)):
+        tree(model, f, ds * h, 0, 0.42 * h, r * h, (112, 116, 44), z=z * h,
+             foot=0.0, evergreen=True)
