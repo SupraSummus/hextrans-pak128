@@ -10,8 +10,10 @@ import json
 import os
 import sys
 from concurrent.futures import ProcessPoolExecutor
+from functools import partial
 from pathlib import Path
 
+from tools.threed.sprite_diff import Sprite
 from tools.threed.sprite_kit import bake_headings, objects
 
 from . import body, plane, ship, team
@@ -43,9 +45,11 @@ def tank(name: str, keys) -> bool:
     return keys.get("freight", "").lower() == "oel" or "tank" in name.lower()
 
 
-def longest(spec) -> int:
-    lengths = [sec["s"][1] - sec["s"][0] for sec in spec["sections"]]
-    return lengths.index(max(lengths))
+def barrel(spec) -> list[int]:
+    """The sections of a tank: the longest and what is as high."""
+    longest = max(spec["sections"], key=lambda sec: sec["s"][1] - sec["s"][0])
+    return [i for i, sec in enumerate(spec["sections"])
+            if abs(max(sec["h"]) - max(longest["h"])) < 0.02]
 
 
 def model(family: str, keys, spec):
@@ -63,14 +67,21 @@ def model(family: str, keys, spec):
         m = body.build({**spec, "posts": []})
         body.hang(m, spec, BEAM)
         return m
+    if family.startswith("vehicles/road") and engine == "electric":
+        # Over a road there are two wires, so a pole for each.
+        spec = {**spec, "posts": [
+            body.abreast(post, 0.4, spec["w"]) if post[4] and not post[5]
+            else post for post in spec["posts"]]}
     round_ = ()
-    steam = family == "vehicles/rail-engines" and engine == "steam"
+    # A tender goes by "steam" too, without power.
+    steam = family == "vehicles/rail-engines" and engine == "steam" \
+        and int(keys.get("power", 0)) > 0
     if steam:
         heights = [max(sec["h"]) for sec in spec["sections"]]
         cab = heights.index(max(heights))
         round_ = range(cab + 1, len(heights))
     elif tank(name, keys):
-        round_ = (longest(spec),)
+        round_ = barrel(spec)
     m = body.build(spec, electric=engine == "electric", round_=round_)
     if steam and not spec["posts"]:
         body.funnel(m, spec)
@@ -88,15 +99,50 @@ def bake(family: str, dat: Path, specs) -> None:
         bake_headings(dat, states, FAMILIES[family])
 
 
+def specs_of(family: str) -> dict[str, dict]:
+    """Name -> its measurements by state."""
+    path = HERE / "specs" / f"{family.rsplit('/', 1)[-1]}.json"
+    return {s["name"]: s["states"] for s in json.loads(path.read_text())}
+
+
+def group(family: str, keys) -> str:
+    """The kind of vehicle, by which the scores are listed."""
+    stem = family.rsplit("/", 1)[-1]
+    engine = keys.get("engine_type", "").lower()
+    powered = int(keys.get("power", 0)) > 0
+    if stem == "rail-engines":
+        return f"{engine if engine in ('steam', 'electric') else 'diesel'}" \
+            " engines" if powered else "tenders"
+    if stem == "rail-psg+mail":
+        return "multiple units" if powered else "coaches"
+    if stem.startswith("ships"):
+        return "sailing ships" if keys["name"] in ship.SAILS else "ships"
+    return {"rail-cargo": "goods wagons", "road-psg+mail": "buses",
+            "road-cargo": "lorries" if powered else "lorry trailers",
+            "road-horses": "horses", "citycars": "private cars",
+            "airplanes": "aircraft"}.get(stem, stem)
+
+
+def originals() -> list[Sprite]:
+    out = []
+    for family, cell in FAMILIES.items():
+        specs = specs_of(family)
+        for dat in sorted((REPO / family).glob("*.dat")):
+            for keys in objects(dat):
+                for key, spec in specs.get(keys.get("name"), {}).items():
+                    out.append(Sprite(group(family, keys), family, cell,
+                                      keys["name"], key + "[%s]",
+                                      partial(model, family, keys, spec)))
+    return out
+
+
 def main(families) -> None:
     # As many at once as the machine has processors: the bakes of the
     # other scenes run beside this one, but it is by far the longest.
     with ProcessPoolExecutor(os.cpu_count()) as pool:
         jobs = []
         for family in families:
-            stem = family.rsplit("/", 1)[-1]
-            specs = {s["name"]: s["states"] for s in json.loads(
-                (HERE / "specs" / f"{stem}.json").read_text())}
+            specs = specs_of(family)
             for dat in sorted((REPO / family).glob("*.dat")):
                 names = {k.get("name") for k in objects(dat)}
                 own = {n: specs[n] for n in names if n in specs}
