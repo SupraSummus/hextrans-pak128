@@ -141,17 +141,6 @@ def legs(model, fr: Frame, s, p, r, h, color=STEEL):
                  0.018, color)
 
 
-def open_shed(model, fr: Frame, s0, s1, w, h, pal, *, pitch=0.16, posts=4):
-    """Posts along both sides under a pitched roof, open all round."""
-    for side in (-1, 1):
-        for s in np.linspace(s0 + 0.03, s1 - 0.03, posts):
-            add_block(model, fr, s - 0.018, s + 0.018, side * w - 0.018,
-                      side * w + 0.018, 0.0, h, pal.trim)
-        add_roof(model, fr, s0 - 0.04, s1 + 0.04, side * (w + 0.05), 0.0,
-                 h - 0.02, h + pitch, 0.025, pal.roof,
-                 shader=speckle_shader(pal.roof))
-
-
 def sawtooth_roof(model, fr: Frame, s0, s1, p0, p1, z, pal, *, teeth=4,
                   rise=0.14, glass=(150, 180, 200)):
     """North-light roof over the block `s0..s1` x `p0..p1` at `z`: each

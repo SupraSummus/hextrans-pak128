@@ -16,7 +16,7 @@ import numpy as np
 from .building import SQRT3, footprint, tile_centre
 from .building_kit import (
     add_beam, ground, outside_distance, plot_corners, wall_quad)
-from .factory_kit import SOOT, YELLOW
+from .factory_kit import SOOT, YELLOW, log
 from .render import GLASS, METAL, Model, unit
 from .shaders import speckle_shader
 from .solids import (
@@ -386,6 +386,40 @@ def parked(model, fr: Frame, spots, *, a=0.0, seed=0, kinds=("saloon",
     for k, (s, p) in enumerate(spots):
         motorcar(model, fr, s, p, CAR_PAINT[(k * 3 + seed) % len(CAR_PAINT)],
                  a=a + 180 * rng.randrange(2), kind=rng.choice(kinds))
+
+
+def wheel(model, f: Frame, s, p, r, hub, *, w=0.036):
+    """A round wheel with a `hub`, for what is larger than a car."""
+    axle = along(f, s, p, 90)
+    log(model, axle, 0, 0, r, w, r, 12, bark=TYRE, end=TYRE)
+    log(model, axle, 0, 0, r, w + 0.006, r * 0.62, 10, bark=hub, end=hub)
+
+
+def tractor(model, fr: Frame, s, p, colour, hub, *, a=0.0, cab=True):
+    """A farm tractor as pak128 draws them, larger than its cars; the
+    bonnet points `a` degrees from `s`."""
+    f = along(fr, s, p, a)
+    for side in (-1, 1):
+        wheel(model, f, -0.1, side * 0.075, 0.06, hub)
+        wheel(model, f, 0.115, side * 0.06, 0.04, hub)
+    add_block(model, f, -0.045, 0.165, -0.037, 0.037, 0.05, 0.115, colour)
+    add_block(model, f, -0.145, -0.035, -0.052, 0.052, 0.05, 0.1,
+              shade(colour, 0.7))
+    add_beam(model, f.world(0.05, 0.026, 0.11), f.world(0.05, 0.026, 0.18),
+             0.014, TYRE)
+    for q in (-0.022, 0.022):
+        add_block(model, f, 0.165, 0.169, q - 0.01, q + 0.01, 0.085, 0.105,
+                  (250, 240, 200))
+    if cab:
+        for ds in (-0.135, -0.04):
+            for q in (-0.047, 0.047):
+                add_beam(model, f.world(ds, q, 0.1), f.world(ds, q, 0.185),
+                         0.012, TYRE)
+        add_block(model, f, -0.15, -0.025, -0.058, 0.058, 0.185, 0.205, colour)
+    else:
+        add_block(model, f, -0.13, -0.08, -0.03, 0.03, 0.1, 0.14, TYRE)
+        add_beam(model, f.world(-0.045, 0, 0.11), f.world(-0.065, 0, 0.15),
+                 0.026, TYRE)
 
 
 def truck(model, fr: Frame, s, p, *, a=0.0, cab=(180, 44, 38),
