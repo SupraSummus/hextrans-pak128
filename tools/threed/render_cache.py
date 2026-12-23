@@ -1,14 +1,17 @@
 """Images kept by what they are drawn from.
 
 `cached` keeps what a function draws under a hash of the function and
-its arguments, by one rule: data counts by its value, code by the source
-of its module and of all the repo's modules that one imports.  The
-renderer and a shader are both code, a closure also the values it
-captured.  So a bake runs every scene script, which is quick, and
-rasterizes only the models that changed.
+its arguments: data by its value, code by its definition and all the
+definitions that one names, through the modules of the repo.  A module
+named as a whole (`from . import textures`) counts whole.  The renderer
+and a shader are both code, a closure also the values it captured.  So a
+bake runs every scene script, which is quick, and rasterizes only the
+models that changed.
 
-Nothing checks that code depends on nothing else: a shader must not read
-a file, or a global that changes as the scene runs, but capture the value.
+Nothing checks that code depends on nothing else.  A shader must not
+read a file, or a global that changes as the scene runs, but capture the
+value.  A module must fill its globals by assignment: `TABLE[k] = v` is
+seen, `TABLE.update(...)` is not.
 
 The images are in `.render_cache/` at the repo root, safe to delete at
 any time; a full bake (`tools/bake_all.py`) leaves only those it used.
@@ -17,14 +20,16 @@ or not, as CI does on `main`.
 """
 from __future__ import annotations
 
+import ast
 import hashlib
 import io
 import os
 import pickle
 import platform
 import sys
+from collections import defaultdict
 from functools import cache, wraps
-from modulefinder import ModuleFinder
+from importlib.util import resolve_name
 from pathlib import Path
 from types import FunctionType
 
@@ -33,40 +38,122 @@ from PIL import Image
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 CACHE_DIR = REPO_ROOT / ".render_cache"
+DEFINITIONS = ast.FunctionDef, ast.ClassDef
 REDRAW = os.environ.get("PAK_REDRAW") == "true"
 
 
+def _sets(stmt: ast.stmt) -> set[str]:
+    """The names a statement of a module defines, or changes a part of."""
+    if isinstance(stmt, DEFINITIONS):
+        return {stmt.name}
+    names = set()
+    for n in ast.walk(stmt):
+        if isinstance(n, DEFINITIONS):
+            names.add(n.name)
+        elif isinstance(n, ast.alias):
+            names.add(n.asname or n.name.partition(".")[0])
+        elif isinstance(getattr(n, "ctx", None), ast.Store):
+            while isinstance(n, (ast.Attribute, ast.Subscript)):
+                n = n.value
+            if isinstance(n, ast.Name):
+                names.add(n.id)
+    return names
+
+
 @cache
-def _source(module: str) -> str:
-    """Hash of the source of `module` and the repo's modules it imports."""
-    finder = ModuleFinder(path=[str(REPO_ROOT)])
-    finder.import_hook(module)
+def _module(name: str):
+    """The package of a module of the repo, its statements, an import of
+    several names split up, and by name those that set it; or None."""
+    base = REPO_ROOT.joinpath(*name.split("."))
+    path, package = base / "__init__.py", name
+    if not path.is_file():
+        path, package = base.with_suffix(".py"), name.rpartition(".")[0]
+    if not path.is_file():
+        return None
+    stmts = []
+    for stmt in ast.parse(path.read_bytes()).body:
+        if isinstance(stmt, (ast.Import, ast.ImportFrom)):
+            stmts += [type(stmt)(**{**vars(stmt), "names": [a]})
+                      for a in stmt.names]
+        else:
+            stmts.append(stmt)
+    by_name = defaultdict(list)
+    for i, stmt in enumerate(stmts):
+        for n in _sets(stmt):
+            by_name[n].append(i)
+    return package, stmts, by_name
+
+
+def _find(module: str, name: str | None) -> list[tuple[str, int]]:
+    """The statements that define `name` in `module`, all of them if it
+    is None or itself a module; none if they are not the repo's."""
+    if name and _module(f"{module}.{name}"):
+        module, name = f"{module}.{name}", None
+    if not (found := _module(module)):
+        return []
+    _, stmts, by_name = found
+    return [(module, i) for i in
+            (range(len(stmts)) if name is None else by_name.get(name, ()))]
+
+
+@cache
+def _read(module: str, i: int) -> tuple[str, list[tuple[str, int]]]:
+    """A statement without its layout and comments, and those that
+    define what it names."""
+    package, stmts, _ = _module(module)
+    named = set()
+    for n in ast.walk(stmts[i]):
+        if isinstance(n, ast.Name):
+            named.add((module, n.id))
+        elif isinstance(n, ast.Import):
+            named.update((a.name, None) for a in n.names)
+        elif isinstance(n, ast.ImportFrom):
+            origin = resolve_name("." * n.level + (n.module or ""), package)
+            named.update((origin, a.name) for a in n.names)
+    return ast.dump(stmts[i]), [at for n in named for at in _find(*n)]
+
+
+@cache
+def _source(*start: tuple[str, int]) -> str:
+    """Hash of these statements and of all they lead to."""
+    seen, todo = set(), list(start)
+    while todo:
+        if (at := todo.pop()) not in seen:
+            seen.add(at)
+            todo += _read(*at)[1]
     h = hashlib.sha256()
-    for name, m in sorted(finder.modules.items()):
-        if m.__file__:      # None for what is built into Python
-            h.update(f"\n{name}\n".encode() + Path(m.__file__).read_bytes())
+    for module, i in sorted(seen):
+        h.update(f"\n{module}\n{_read(module, i)[0]}".encode())
     return h.hexdigest()
 
 
 class _Describer(pickle.Pickler):
     """Pickles data as ever, and the repo's code, which pickle knows by
-    name only, by its source."""
+    name only, by its definition."""
 
     def reducer_override(self, x):
         if not isinstance(x, (FunctionType, type)):
             return NotImplemented
-        module = sys.modules[x.__module__]
-        file = getattr(module, "__file__", None) or "/"
-        if not Path(file).is_relative_to(REPO_ROOT):
-            return NotImplemented       # numpy's, say: its version counts
+        # Not `x.__module__`: that of a wrapper is the wrapped function's.
         # The spec knows the name of a script run with -m, `__main__`.
-        source = _source(module.__spec__.name)
+        spec = (x.__globals__.get("__spec__") if isinstance(x, FunctionType)
+                else sys.modules[x.__module__].__spec__)
+        if not spec or not _module(spec.name):
+            return NotImplemented       # numpy's, say: its version counts
         if isinstance(x, type):
-            return tuple, ((source, x.__qualname__),)
-        where = tuple(x.__code__.co_positions())    # tells lambdas apart
+            start = _find(spec.name, x.__qualname__.partition(".")[0])
+            if not start:
+                raise TypeError(f"no definition of {x} in {spec.name}")
+            return tuple, ((_source(*start), x.__qualname__),)
+        code = x.__code__
+        i, top = next((i, s) for i, s in enumerate(_module(spec.name)[1])
+                      if s.end_lineno >= code.co_firstlineno)
+        # Its place in the definition tells lambdas apart.
+        where = tuple((a and a - top.lineno, b and b - top.lineno, c, d)
+                      for a, b, c, d in code.co_positions())
         captured = [c.cell_contents for c in x.__closure__ or ()]
         # The last item, the state, may lead back to the function itself.
-        return tuple, ((source, where),), (
+        return tuple, ((_source((spec.name, i)), where),), (
             captured, x.__defaults__, x.__kwdefaults__, vars(x))
 
 

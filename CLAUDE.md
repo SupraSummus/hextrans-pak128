@@ -132,9 +132,9 @@ where the tree breaks one, that is debt.
   So a baker uses `render.dot` and `render.unit`,
   not `np.dot` or `np.linalg.norm`, whose last bit depends on the CPU.
 - **Unchanged models are not rendered again** (`tools/threed/render_cache.py`).
+  An edit to a function renders again only the models that use it,
+  so split modules by subject, not for the cache.
   A shader must not read a file or a changing global, but capture the value.
-  Shared ones live in `tools/threed/shaders.py`,
-  so that an edit to a kit does not render every model again.
 
 ## Where to start
 
