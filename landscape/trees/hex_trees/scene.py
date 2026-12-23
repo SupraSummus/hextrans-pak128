@@ -7,14 +7,27 @@ from __future__ import annotations
 
 import json
 from concurrent.futures import ProcessPoolExecutor
+from functools import partial
 from pathlib import Path
 
 from tools.threed.bespoke import bake_distinct
 from tools.threed.building_kit import rewrite_images
+from tools.threed.sprite_diff import Sprite
 
 from . import plants
 
 HERE = Path(__file__).resolve().parent
+
+
+TREES = HERE / "trees.json"
+
+
+def originals() -> list[Sprite]:
+    return [Sprite("trees", "landscape/trees", 128, name,
+                   f"image[{key.replace(',', '][')}]",
+                   partial(plants.grow, name, spec, last=key[0] == "4"))
+            for name, images in json.loads(TREES.read_text()).items()
+            for key, spec in images.items()]
 
 
 def bake(name: str, images) -> None:
@@ -28,6 +41,6 @@ def bake(name: str, images) -> None:
 
 
 if __name__ == "__main__":
-    trees = json.loads((HERE / "trees.json").read_text())
+    trees = json.loads(TREES.read_text())
     with ProcessPoolExecutor() as pool:
         list(pool.map(bake, trees, trees.values()))

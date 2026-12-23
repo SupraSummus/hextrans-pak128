@@ -2,7 +2,7 @@
 
 A crown is leaves on a surface of revolution with the outline measured,
 over a dark core; a bare one, which pak128 lets one see through, is a
-trunk with boughs that fill the outline.  Palms have fronds instead, and
+trunk that forks into boughs and twigs till they fill the outline.  Palms have fronds instead, and
 two oaks end as a trunk fallen over.  What varies is drawn from a hash of
 the tree's name, so that one tree keeps its shape as it ages.
 """
@@ -21,6 +21,10 @@ FALLEN = ("tree060", "tree061")
 CONIFERS = ("tree083", "tree091", "tree110", "tree120", "tree121", "tree122",
             "tree130", "tree131", "tree132", "tree133", "tree140")
 CAMERA = SpriteCamera()
+LEAVES = 9000       # an area of one unit
+LEAF = 0.018        # half a tuft
+REACH = (0.86, 1.10)    # of the leaves to the outline
+TWIGS = 1200        # an area of one unit
 SHADE = 78          # alpha of a shadow on the ground
 
 
@@ -46,6 +50,8 @@ def half_width(spec, z: float) -> float:
     j = min(i + 1, len(out) - 1)
     f = min(max(t - i, 0.0), 1.0)
     r = out[i] + (out[j] - out[i]) * f
+    if t > len(out) - 1:        # the last step closes to the top
+        r *= 1 - 1.4 * (t - len(out) + 1)
     if tiers := spec.get("tiers"):
         t = (z - low) / max(spec["h"] - low, 1e-6) * tiers
         r *= 1.12 - 0.50 * (t - math.floor(t))
@@ -87,7 +93,8 @@ def leafy(m: Body, spec, chance: Chance) -> None:
                    0.80 * half_width(spec, z) * math.sin(a), z)
                   for a in (math.tau * k / 8 for k in range(8))] for z in zs]
         for k, (lower, upper) in enumerate(zip(rings, rings[1:])):
-            m.solid(lower, upper, mid if 2 * k > len(rings) else dark)
+            m.solid(lower, upper, tuple((a + b) // 2 for a, b in zip(dark, mid))
+                    if 2 * k > len(rings) else dark)
     else:
         for k in range(12):     # the boughs one sees through the leaves
             z = low + (h - low) * (k + 0.6) / 12
@@ -96,51 +103,77 @@ def leafy(m: Body, spec, chance: Chance) -> None:
                   (r * math.cos(angle), r * math.sin(angle), z), 0.012,
                   spec["bark"])
     area = sum(spec["outline"]) / len(spec["outline"]) * (h - low)
-    count = int(min(max(area * 3200, 40), 800) * min(spec["full"] + 0.1, 1))
-    size = min(max(0.10 * max(spec["outline"]), 0.016), 0.032)
+    count = int(min(max(area * LEAVES, 60), 2400) * min(spec["full"] + 0.1, 1))
+    size = min(max(0.07 * max(spec["outline"]), 0.010), LEAF)
     for k in range(count):
         # evenly over the height, turning by the golden angle
         z = low + (h - low) * (k + chance()) / count
         angle = 2.399963 * k + chance(0.0, 0.5)
         r = half_width(spec, z)
         up = (half_width(spec, z - 0.05) - half_width(spec, z + 0.05)) / 0.1
-        rr = r * chance(0.84, 1.0)
+        rr = r * chance(*REACH)
         out = (math.cos(angle), math.sin(angle), min(max(up, -0.6), 2.0))
         size_ = math.hypot(*out)
         out = tuple(v / size_ for v in out)
         sun = -sum(a * b for a, b in zip(out, HEX_SUN_DIR))
         # the camera looks north, the sun stands behind it to the left
-        tone = 0.5 * sun + 0.40 * chance() + 0.30 * (z - low) / (h - low)
-        colour = dark if tone < 0.26 else mid if tone < 0.58 else light
+        tone = 0.4 * sun + 0.60 * chance() + 0.20 * (z - low) / (h - low)
+        colour = dark if tone < 0.32 else mid if tone < 0.60 else light
         leaf(m, (rr * math.cos(angle), rr * math.sin(angle), z), out,
              size * chance(0.8, 1.25), colour)
 
 
 def bare(m: Body, spec, chance: Chance) -> None:
-    """Boughs up from the trunk to the outline, each with twigs."""
+    """Boughs that fork till their twigs fill the outline: every tip, from
+    the trunk outwards, grows from the place on the tree that gives it the
+    shortest way to the ground, and rather up than down."""
     h, low = spec["h"], spec["trunk"]
     dark, mid, light = (tuple(c) for c in spec["leaves"])
-    trunk(m, spec, 0.9 * h)
-    m.bar((0.0, 0.0, 0.85 * h), (0.0, 0.0, h), 0.012, mid)
     widest = max(spec["outline"])
     conifer = spec["outline"].index(widest) < 0.45 * len(spec["outline"])
-    n = 22
-    for k in range(n):
-        z = low + (h - low) * (k + 0.7) / n
-        angle = 2.399963 * k + chance(0.0, 0.4)
-        r = half_width(spec, z)
-        drop = 0.1 * r if conifer else 0.75 * r
-        foot = max(z - drop, 0.7 * low)
-        tip = (r * math.cos(angle), r * math.sin(angle), z)
-        colour = (mid, dark, light)[k % 3] if k % 5 else spec["bark"]
-        m.bar((0.0, 0.0, foot), tip, 0.014, colour)
-        for way in (-0.55, 0.5):
-            f = chance(0.35, 0.6)
-            at = tuple(p * f for p in tip[:2]) + (foot + (z - foot) * f,)
-            q = 0.86 * r
-            end = (q * math.cos(angle + way), q * math.sin(angle + way),
-                   min(z + chance(-0.01, 0.07), h))
-            m.bar(at, end, 0.010, light if way > 0 else mid)
+    top = 0.95 * h if conifer else low + 0.25 * (h - low)
+    stem = 12
+    nodes = [(0.0, 0.0, top * k / stem) for k in range(stem + 1)]
+    way = [0.3 * z for _, _, z in nodes]    # to the ground
+    before = [k - 1 for k in range(stem + 1)]
+    for k in range(stem + 1):
+        if nodes[k][2] < 0.8 * low:
+            way[k] = 9.0                    # no boughs so low
+    area = sum(spec["outline"]) / len(spec["outline"]) * (h - low)
+    count = int(min(max(area * TWIGS * (0.4 + spec["full"]), 50), 320))
+    tips = []
+    for k in range(count):
+        z = low + (h - low) * (k + chance()) / count
+        angle = 2.399963 * k + chance(0.0, 0.5)
+        r = half_width(spec, z) * chance(0.45, 1.05)
+        x, y = r * math.cos(angle), r * math.sin(angle)
+        tips.append((x * x + y * y + (z - low) ** 2, (x, y, z)))
+    for _, tip in sorted(tips):
+        def cost(n):
+            a = nodes[n]
+            up = tip[2] - a[2]
+            return (math.sqrt(sum((p - q) ** 2 for p, q in zip(tip, a)))
+                    + 0.45 * way[n]
+                    + (0.5 if conifer else 1.5) * max(0.0, 0.01 - up))
+        n = min(range(len(nodes)), key=cost)
+        a = nodes[n]
+        length = math.sqrt(sum((p - q) ** 2 for p, q in zip(tip, a)))
+        for f in (0.5, 1.0):        # bent a little upwards on the way
+            bend = 0.12 * length if f < 1 else 0.0
+            nodes.append(tuple(p + (q - p) * f for p, q in zip(a, tip))[:2]
+                         + (a[2] + (tip[2] - a[2]) * f - bend,))
+            before.append(n)
+            way.append(way[n] + 0.5 * length)
+            n = len(nodes) - 1
+    load = [1] * len(nodes)
+    for n in range(len(nodes) - 1, 0, -1):
+        load[before[n]] += load[n]
+    thick = min(max(0.044 * h, 0.018), 0.05)
+    for n in range(1, len(nodes)):
+        w = max(thick * math.sqrt(load[n] / load[0]), 0.011)
+        m.bar(nodes[before[n]], nodes[n], w,
+              spec["bark"] if w > 0.6 * thick
+              else (mid, dark, light)[n // 2 % 3])
 
 
 def palm(m: Body, spec, chance: Chance) -> None:
@@ -222,8 +255,9 @@ def shadow(rgba: np.ndarray, m: Body, thin: float = 1.0) -> np.ndarray:
                            + ends[3][k] * (1 - u) * v for k in range(3))
                 x = s * math.cos(a) - p * math.sin(a) - z * sx / sz
                 y = s * math.sin(a) + p * math.cos(a) - z * sy / sz
-                col = int(math.floor(cx + 64 * x))
-                row = int(math.floor(cy - 64 * squash * y))
+                # whatever the last bit of a sine is (`solids.steady`)
+                col = math.floor(round(cx + 64 * x, 6))
+                row = math.floor(round(cy - 64 * squash * y, 6))
                 if 0 <= row < size and 0 <= col < size:
                     dark[row, col] = True
     out = rgba.copy()
