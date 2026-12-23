@@ -42,6 +42,10 @@ from tools.threed.hex_synth import (
 # the two bakers agree.  Value is the median of pak128's upstream
 # `src/sidewalk.png` flat cell — cool green-tinted mid-grey (G > R > B).
 PAVEMENT_RGB: tuple[int, int, int] = (135, 143, 124)
+# How far its cobbles, a pixel each, spread, as a share of the colour:
+# those of the upstream cell deviate by 0.24, evenly spread noise by 0.29
+# of its range.
+PAVEMENT_GRIT = 0.8
 
 
 class Surface(NamedTuple):
@@ -49,7 +53,7 @@ class Surface(NamedTuple):
     noise_amp: float  # per-pixel offsets in `[-noise_amp/2, +noise_amp/2]`
 
 
-BARE = Surface(PAVEMENT_RGB, 50.0)
+BARE = Surface(PAVEMENT_RGB, PAVEMENT_GRIT * PAVEMENT_RGB[1])
 # median and spread of the flat snow cell of upstream `src/sidewalk.png`
 SNOWY = Surface((223, 223, 236), 20.0)
 

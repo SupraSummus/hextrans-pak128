@@ -28,7 +28,7 @@ def open_track(params):
     """The track without ballast, its ties on two steel stringers."""
     bands = (rp.BallastBand(0.03, 0.065, 1.0, STEEL_DARK),)
     return rp.RailCrossSection(replace(
-        params, ballast_bands=bands, tie_half_w=0.13, n_ties=16))
+        params, ballast_bands=bands, grain=None, tie_half_w=0.13))
 
 
 def ballasted(params, parts, half_w=0.485):
@@ -36,7 +36,7 @@ def ballasted(params, parts, half_w=0.485):
     bed = params.ballast_bands[0].color
     bare = rp.RailCrossSection(replace(params, ballast_bands=(
         rp.BallastBand(0.0, 0.11, 0.6, bed),)))
-    return vd.Viaduct(bare, half_w, parts, floor=vd.Ballast(bed))
+    return vd.Viaduct(bare, half_w, parts, floor=vd.Ballast(bed, params.grain))
 
 
 def girder(**kw):

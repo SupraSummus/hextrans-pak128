@@ -68,15 +68,6 @@ as single-step half-cliffs, one corner at 0 and one at 1,
 in place of pak128's double-height notch.
 Next move: model the notch in `render.py` and rebake those two indices.
 
-**Setts change direction at junctions and bends.**
-road_040's sett rows follow the `s`/`v` of the nearest path
-(`RoadSurface._material`),
-so in a junction the courses switch direction
-along the seams between its paths, and on arcs the joints fan.
-Next move: in junction cells, lay the setts on one fixed grid
-keyed to plan coordinates along the hex axis nearest the through
-route, and keep the courses along a path only in two-edge cells.
-
 **The one-sided platforms are not on `through_stop.py`.**
 `hex_platforms` works out its frame, layouts and platforms by itself,
 cuts them with `hex_poly` and always runs them to the edge of the hex;
@@ -347,15 +338,22 @@ and if the beam breaks off, widen that margin in the engine.
 
 **The rail viaducts have pak128's shape, not its surfaces.**
 `bridge_diff` puts rail_120 to rail_180 right in outline,
-but their stone is one flat colour and their edges are simpler:
-pak128 has brick on rail_140 and rubble between brick corners on rail_120,
+but their edges are simpler:
+pak128 has brick corners round the rubble of rail_120,
 a lattice of blue steel between the parapet's posts
 over a kerb (`Parapet` dithers a blue panel),
 and on rail_180 a high white kerb under the railing
 and spandrels with a sunk mesh panel.
-Next move: `block` on their `Arch` and `BoxPillar`, as the road bridges have,
-a kerb, and `Truss`'s lattice for the panel;
+Next move: a kerb, and `Truss`'s lattice for the panel;
 see "Two sets of bridge and viaduct parts" first.
+
+**Smaller things missing from the ways.**
+`rail_120b_elevated` has no bracing over the track,
+the road tunnels no name plate over the portal,
+rail_100 and rail_140's portals are redder than pak128's brick,
+and the rails of the tram tracks lie a pixel higher than pak128's.
+Next move: `Truss(top_bracing=True)`'s web over `viaduct.Lattice`,
+then a plate and the measured brick in `tunnel_params.py`.
 
 **The steel tiers stop short at the bridge's ends.**
 pak128 stands a pier under the bridge edge of a start and a ramp,

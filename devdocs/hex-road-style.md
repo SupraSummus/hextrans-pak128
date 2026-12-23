@@ -19,7 +19,7 @@ which is the sheet to judge a change against.
    colour alone is not enough.
 3. **Pak128 at heart.**
    Same palette family, same pixel-art grain,
-   same conventions (cobble sidewalks, white dashes, zebras),
+   same conventions (cobble sidewalks, pale dashes, zebras),
    so a pak128 player feels at home.
 4. **Hex-native geometry, pak128 shapes.**
    Sharp bends are arcs, as in pak128's curve cells;
@@ -44,13 +44,13 @@ those before the carriageway are its front images, drawn over the vehicles.
 
 | Tier | Surface | Width | Edge | Markings |
 | --- | --- | --- | --- | --- |
-| road_030 | packed orange-brown earth, two dark ruts, grass in the middle | narrow | soft grass verge | none |
-| cityroad_030 | sandy earth, ruts, scattered pebbles | medium | sandy verge | none |
-| road_040 | brown stone setts | medium | cobble sidewalk, kerb line | none |
-| road_050 | grey asphalt | medium | cobble sidewalk, kerb line | white dashed centre, zebras at junctions |
-| road_055 | pinkish-grey gravel | narrow | soft verge | none |
-| road_070 | asphalt | medium | dark tarmac rim, no sidewalk | white dashed centre |
-| road_090 | asphalt | wide | dark rim, white solid edge lines | white dashed centre |
-| highway_110 | darker asphalt | full | dark rim, white solid edge lines | double solid centre, dashed lane lines |
-| highway_130 | as highway_110, darker | full | steel guardrail on posts | as highway_110 |
+| road_030 | orange-brown earth in dark and light streaks, two ruts | narrow | soft grass verge | none |
+| cityroad_030 | the same earth | medium | sandy verge | none |
+| road_040 | small brown setts | medium | cobble sidewalk, thin grey kerb | none |
+| road_050 | grey asphalt | medium | cobble sidewalk, thin grey kerb | pale solid centre, zebras at junctions |
+| road_055 | pinkish-grey gravel in soft patches | narrow | soft verge | none |
+| road_070 | asphalt | medium | clean tarmac, no sidewalk | pale dashed centre |
+| road_090 | asphalt | wide | pale solid lines close to it | pale dashed centre |
+| highway_110 | asphalt | full | pale solid lines a shoulder off it | pale dashed centre |
+| highway_130 | darker asphalt | full | steel guardrail on posts | as highway_110 |
 | highway_200 | as highway_130 | full | blue and yellow noise wall behind, concrete wall before | as highway_110 |

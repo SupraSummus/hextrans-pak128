@@ -728,12 +728,12 @@ def _scaled(shader, k):
 class Ballast:
     """A `Viaduct.floor` of gravel from side to side."""
     colour: RGB
+    grain: ws.Grain
 
     def __call__(self, f, sx, sy):
-        n1, n2 = (ws.pixel_noise(sx, sy, k) for k in (1, 2))
-        k = 0.9 + 0.16 * n1
-        k = np.where(n2 < 0.06, k * 0.84, np.where(n2 > 0.95, k * 1.1, k))
-        return np.clip(np.array(self.colour, float) * k[:, None], 0, 255)
+        return np.array(self.colour, float) * ws.grained(
+            self.grain, f.s, f.v, f.length, ws.pixel_noise(sx, sy, 4),
+            cell=ws.STONES, streak=ws.STRIPES)
 
 
 # --- Bake ---------------------------------------------------------------------

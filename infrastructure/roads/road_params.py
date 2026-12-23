@@ -20,7 +20,7 @@ from pathlib import Path
 
 import numpy as np
 
-from landscape.grounds.sidewalk.render import PAVEMENT_RGB
+from landscape.grounds.sidewalk.render import PAVEMENT_GRIT, PAVEMENT_RGB
 from tools.threed import way_surface as ws
 from tools.threed import way_topology as wt
 from tools.threed import way_verify
@@ -45,8 +45,20 @@ ASPHALT, SETTS, DIRT, GRAVEL = "asphalt", "setts", "dirt", "gravel"
 # carriageway's own ragged edge fading into grass.
 SIDEWALK, SAND, CLEAN, SOFT = "sidewalk", "sand", "clean", "soft"
 
-WHITE = (214, 218, 208)
-GRASS = (74, 110, 52)
+# Centre lines (`RoadParams.centre`).
+SOLID, DASHED = "solid", "dashed"
+
+PAINT = (198, 195, 189)
+
+# The grain of the loose and the worn surfaces, and the width of its
+# patches, read off road_050, road_030 and road_055 as `rail_params` does
+# off the beds, and how much of it lies in stripes along the way.
+GRAINS = {
+    ASPHALT: (((0.945, 0.943, 0.925), (1.08, 1.10, 1.11)), 0.075, 0.0),
+    DIRT: (((0.82, 0.80, 0.78), (1.31, 1.24, 1.12)), 0.04, 0.4),
+    GRAVEL: (((0.88, 0.84, 0.83), (1.135, 1.16, 1.17)), 0.065, 0.0),
+    SAND: (((0.98, 0.93, 0.93), (1.02, 1.05, 1.06)), 0.1, 0.0),
+}
 
 
 @dataclass(frozen=True)
@@ -84,10 +96,10 @@ class RoadParams:
     verge: str = SOFT
     verge_color: tuple[int, int, int] | None = None
     verge_half_w: float = 0.5
-    centre_dashes: bool = False
-    centre_double: bool = False
-    edge_lines: bool = False
-    lane_dashes: bool = False
+    # The line down the middle, and how far from it the solid lines
+    # along the edges are painted.
+    centre: str | None = None
+    edge_line: float | None = None
     zebras: bool = False
     ruts: bool = False
     # `has_double_slopes=1` opt-in in the tier's .dat.  When True the
@@ -105,11 +117,11 @@ class RoadParams:
 # Colours are medians of each tier's pak128 straight cell (1.5).
 
 ROAD_030 = RoadParams(
-    name="road_030", surface=DIRT, surface_color=(148, 116, 78),
+    name="road_030", surface=DIRT, surface_color=(142, 113, 78),
     half_w=0.24, ruts=True, has_double_slopes=True,
 )
 CITYROAD_030 = RoadParams(
-    name="cityroad_030", surface=DIRT, surface_color=(140, 108, 72),
+    name="cityroad_030", surface=DIRT, surface_color=(142, 113, 78),
     half_w=0.26, verge=SAND, verge_color=(206, 160, 108),
     ruts=True, has_double_slopes=True,
 )
@@ -119,49 +131,49 @@ ROAD_040 = RoadParams(
     has_double_slopes=True,
 )
 ROAD_050 = RoadParams(
-    name="road_050", surface=ASPHALT, surface_color=(115, 107, 90),
+    name="road_050", surface=ASPHALT, surface_color=(110, 103, 89),
     half_w=0.32, verge=SIDEWALK, verge_color=PAVEMENT_RGB,
-    centre_dashes=True, zebras=True, has_double_slopes=True,
+    centre=SOLID, zebras=True, has_double_slopes=True,
 )
 ROAD_055 = RoadParams(
-    name="road_055", surface=GRAVEL, surface_color=(162, 151, 145),
+    name="road_055", surface=GRAVEL, surface_color=(157, 146, 140),
     half_w=0.27, has_double_slopes=True,
 )
 ROAD_070 = RoadParams(
-    name="road_070", surface=ASPHALT, surface_color=(115, 107, 90),
-    half_w=0.36, verge=CLEAN, centre_dashes=True, has_double_slopes=True,
+    name="road_070", surface=ASPHALT, surface_color=(110, 103, 89),
+    half_w=0.36, verge=CLEAN, centre=DASHED, has_double_slopes=True,
 )
 ROAD_090 = RoadParams(
-    name="road_090", surface=ASPHALT, surface_color=(112, 105, 89),
-    half_w=0.43, verge=CLEAN, centre_dashes=True, edge_lines=True,
+    name="road_090", surface=ASPHALT, surface_color=(110, 103, 89),
+    half_w=0.43, verge=CLEAN, centre=DASHED, edge_line=0.375,
     has_double_slopes=True,
 )
 HIGHWAY_110 = RoadParams(
-    name="highway_110", surface=ASPHALT, surface_color=(98, 93, 80),
-    half_w=0.5, verge=CLEAN, centre_double=True, edge_lines=True,
-    lane_dashes=True,
+    name="highway_110", surface=ASPHALT, surface_color=(110, 103, 89),
+    half_w=0.5, verge=CLEAN, centre=DASHED, edge_line=0.35,
 )
 # The two autobahns differ from highway_110 by their barriers; colours
 # are those of their pak128 straight cells (1.5 and 4.5).
 HIGHWAY_130 = RoadParams(
-    name="highway_130", surface=ASPHALT, surface_color=(80, 71, 56),
-    half_w=0.5, verge=CLEAN, centre_double=True, edge_lines=True,
-    lane_dashes=True, barriers=(GUARDRAIL, GUARDRAIL),
+    name="highway_130", surface=ASPHALT, surface_color=(77, 70, 58),
+    half_w=0.5, verge=CLEAN, centre=DASHED, edge_line=0.35,
+    barriers=(GUARDRAIL, GUARDRAIL),
 )
 HIGHWAY_200 = RoadParams(
-    name="highway_200", surface=ASPHALT, surface_color=(80, 71, 56),
-    half_w=0.5, verge=CLEAN, centre_double=True, edge_lines=True,
-    lane_dashes=True, barriers=(NOISE_WALL, CONCRETE_WALL),
+    name="highway_200", surface=ASPHALT, surface_color=(77, 70, 58),
+    half_w=0.5, verge=CLEAN, centre=DASHED, edge_line=0.35,
+    barriers=(NOISE_WALL, CONCRETE_WALL),
 )
 
 
 # --- Surface painter --------------------------------------------------------
 
-DASH_PERIOD = ws.STRAIGHT / 3      # three dashes per straight tile
-LINE_W = 0.022                     # half-width of a painted line
+DASH_PERIOD = ws.STRAIGHT / 7      # pak128's four to the tile's edge
+LINE_W = 0.012                     # half-width of a painted line
 ZEBRA_GAP = 0.03                   # from a junction's edge to its zebra
 ZEBRA_LEN = 0.2
-KERB_W = 0.035                     # kerb stone band outside the carriageway
+KERB_W = 0.022                     # kerb stone band outside the carriageway
+KERB_RGB = (138, 138, 140)
 
 
 class RoadSurface(wt.CrossSection):
@@ -189,11 +201,11 @@ class RoadSurface(wt.CrossSection):
             return self.shade(ws.straight_field(path, wx, wy), sx, sy)
 
         r = self.outer_w + 0.05
-        (ax, ay), (bx, by) = path.start, path.end
-        lo_x, hi_x = min(ax, bx) - r, max(ax, bx) + r
-        lo_y, hi_y = min(ay, by) - r, max(ay, by) + r
-        model.add_quad([(lo_x, lo_y, 0.01), (hi_x, lo_y, 0.01),
-                        (hi_x, hi_y, 0.01), (lo_x, hi_y, 0.01)],
+        fr = Frame((path.end[0] - path.start[0], path.end[1] - path.start[1]),
+                   origin=path.start)
+        length = math.dist(path.start, path.end)
+        model.add_quad([fr.world(s, p, 0.01) for s, p in
+                        ((0, -r), (length, -r), (length, r), (0, r))],
                        (0, 0, 0), shader=shader)
 
     def add_barriers(self, model, edges) -> None:
@@ -233,34 +245,23 @@ class RoadSurface(wt.CrossSection):
         s, v = f.s, f.v
         rgb = np.empty(f.d.shape + (3,))
         rgb[:] = p.surface_color
-        if p.surface == ASPHALT:
-            rgb *= (1 + 0.10 * (n1 - 0.5))[:, None]
-            rgb[n2 < 0.05] *= 0.84
-            rgb[n2 > 0.975] *= 1.12
+        if p.surface in GRAINS:
+            grain, cell, streak = GRAINS[p.surface]
+            rgb *= ws.grained(grain, s, v, f.length, n1, cell=cell,
+                              streak=streak)
         elif p.surface == SETTS:
-            row_len, col_w = 0.07, 0.085
+            row_len, col_w = 0.054, 0.05
             row = np.floor(s / row_len)
             col = np.floor(v / col_w + 0.5 * (row % 2))
             tone = hash_noise01(row.astype(np.int64).astype(np.uint32),
                                 col.astype(np.int64).astype(np.uint32))
-            rgb *= (0.86 + 0.26 * tone + 0.06 * (n1 - 0.5))[:, None]
-            joint = ((s / row_len) % 1 < 0.2) | \
-                ((v / col_w + 0.5 * (row % 2)) % 1 < 0.16)
-            rgb[joint] *= 0.7
-        elif p.surface == DIRT:
-            rgb *= (1 + 0.28 * (n1 - 0.5))[:, None]
-            if p.ruts and not junction:
-                # Worn wheel tracks, soft and broken; they end at a
-                # junction, like the lines on a paved road.
-                lane = (np.abs(v) / p.half_w - 0.45) / 0.18
-                wear = np.clip(1 - lane * lane, 0, 1) * (n3 > 0.2)
-                rgb *= (1 - 0.22 * wear * (0.7 + 0.6 * n2))[:, None]
-                mid = (np.abs(v) < p.half_w * 0.14) & (n3 < 0.4)
-                rgb[mid] = np.array(GRASS) * (0.85 + 0.3 * n2[mid])[:, None]
-        elif p.surface == GRAVEL:
-            rgb *= (0.82 + 0.36 * n1)[:, None]
-            rgb[n2 < 0.12] *= 0.74
-            rgb[n2 > 0.94] *= 1.15
+            rgb *= (0.84 + 0.32 * tone + 0.16 * (n1 - 0.5))[:, None]
+        if p.ruts and not junction:
+            # Worn wheel tracks, soft and broken; they end at a
+            # junction, like the lines on a paved road.
+            lane = (np.abs(v) / p.half_w - 0.45) / 0.18
+            wear = np.clip(1 - lane * lane, 0, 1) * (n3 > 0.2)
+            rgb *= (1 - 0.2 * wear * (0.7 + 0.6 * n2))[:, None]
         return rgb
 
     def _verge(self, f, noise, rgb):
@@ -273,23 +274,18 @@ class RoadSurface(wt.CrossSection):
             # Ragged edge: the surface thins out into the grass.
             return d < p.half_w - 0.05 + 0.08 * n3
         if p.verge == CLEAN:
-            rgb[on_road & (d > p.half_w - 0.02)] *= 0.78
             return on_road
         band = (d >= p.half_w) & (d < self.outer_w)
-        vc = np.empty((band.sum(), 3))
-        vc[:] = p.verge_color
-        nb = n1[band]
-        if p.verge == SIDEWALK:
-            # Cobble speckle in three tones, kerb stones on the
-            # carriageway side.
-            vc *= np.where(nb < 0.3, 0.82,
-                           np.where(nb < 0.85, 1.0, 1.16))[:, None]
-            vc[d[band] < p.half_w + KERB_W] = np.array(p.verge_color) * 1.22
+        rgb[band] = p.verge_color
+        if p.verge == SAND:
+            grain, cell, _ = GRAINS[SAND]
+            rgb[band] *= ws.grained(grain, f.s, f.v, f.length, n1,
+                                    cell=cell)[band]
+            rgb[band & (n2 < 0.01)] *= 0.62
         else:
-            vc *= (1 + 0.16 * (nb - 0.5))[:, None]
-            vc[n2[band] < 0.02] *= 0.62
-        rgb[band] = vc
-        rgb[on_road & (d > p.half_w - 0.018)] *= 0.62     # gutter
+            rgb[band] *= (1 + PAVEMENT_GRIT * (n1[band] - 0.5))[:, None]
+            rgb[band & (d < p.half_w + KERB_W)] = KERB_RGB
+            rgb[on_road & (d > p.half_w - 0.018)] *= 0.62     # gutter
         return d < self.outer_w
 
     def _markings(self, f, noise, rgb, legs, edge):
@@ -299,27 +295,28 @@ class RoadSurface(wt.CrossSection):
         p = self.params
         d, s, v = f.d, f.s, f.v
         on_road = d < p.half_w
-        paint = on_road & (legs < 3)
+        paint = on_road & (0 < legs < 3)
         if legs == 1:
             paint &= s < ws.APOTHEM - 0.1
-        marks = np.zeros_like(on_road)
-        if p.centre_dashes:
-            marks |= paint & (np.abs(v) < LINE_W) & \
-                ws.dashes(s, f.length, period=DASH_PERIOD)
-        if p.centre_double:
-            marks |= paint & (np.abs(np.abs(v) - 0.035) < LINE_W * 0.8)
-        if p.lane_dashes:
-            marks |= paint & (np.abs(np.abs(v) - p.half_w * 0.5) < LINE_W) & \
-                ws.dashes(s, f.length, period=DASH_PERIOD)
-        if p.edge_lines:
-            marks |= on_road & (np.abs(d - (p.half_w - 0.055)) < LINE_W)
+        marks = np.zeros_like(d)
+
+        def line(where, off):
+            """Worn thin towards the edges."""
+            np.maximum(marks, where * np.clip(1.5 - off / LINE_W, 0, 1),
+                       out=marks)
+        if p.centre:
+            if p.centre == DASHED:
+                paint &= ws.dashes(s, f.length, period=DASH_PERIOD)
+            line(paint, np.abs(v))
+        if p.edge_line:
+            line(on_road, np.abs(d - p.edge_line))
         if p.zebras and edge is not None:
             depth, along = edge
-            marks |= on_road & (depth > ZEBRA_GAP) & \
-                (depth < ZEBRA_GAP + ZEBRA_LEN) & \
-                (np.abs(along) < p.half_w - 0.04) & \
-                ((along / 0.1 + 0.25) % 1 < 0.5)
-        rgb[marks] = np.array(WHITE) * (0.94 + 0.08 * noise[0][marks])[:, None]
+            line(on_road & (depth > ZEBRA_GAP)
+                 & (depth < ZEBRA_GAP + ZEBRA_LEN)
+                 & (np.abs(along) < p.half_w - 0.04)
+                 & ((along / 0.1 + 0.25) % 1 < 0.5), 0.0)
+        rgb += (marks * (0.86 + 0.14 * noise[0]))[:, None] * (PAINT - rgb)
 
 
 # --- Barriers ---------------------------------------------------------------

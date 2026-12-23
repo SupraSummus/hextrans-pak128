@@ -30,8 +30,8 @@ def make_slab_emitter(model, path: "StraightPath"):
     """Return `(add_slab, chord_len)` for one straight segment.
 
     `add_slab(s0, s1, perp0, perp1, z0, z1, color, dither_keep=1.0,
-    layer="back")` emits a slab in the chord+caps frame: `s` ∈ [0, 1]
-    runs from `path.start` to `path.end`; `perp` is the signed
+    layer="back", shader=None, sides=True)` emits a slab, or its top alone,
+    in the chord+caps frame: `s` ∈ [0, 1] runs from `path.start` to `path.end`; `perp` is the signed
     perpendicular distance from the chord centerline.
 
     Each end-cap (`path.cap_a` at s=0, `path.cap_b` at s=1) sets the
@@ -49,7 +49,6 @@ def make_slab_emitter(model, path: "StraightPath"):
     60° V-bend leg with cap_a along an edge and cap_b along the
     apex bisector crosses chord-parallel at s≈0.5).
 
-    Top face and both perpendicular side faces are always emitted.
     Chord-end side faces at s=s0 / s=s1 are suppressed by
     `path.skip_cap_a` / `path.skip_cap_b`, used for V-bend legs
     that meet at an interior apex with a coplanar opposing-normal
@@ -89,15 +88,18 @@ def make_slab_emitter(model, path: "StraightPath"):
     skip_b = path.skip_cap_b
 
     def add_slab(s0, s1, perp0, perp1, z0, z1, color,
-                 dither_keep=1.0, layer="back"):
+                 dither_keep=1.0, layer="back", shader=None,
+                 sides=True):
         corners = [
             world(s0, perp0, z0), world(s1, perp0, z0),
             world(s1, perp1, z0), world(s0, perp1, z0),
             world(s0, perp0, z1), world(s1, perp0, z1),
             world(s1, perp1, z1), world(s0, perp1, z1),
         ]
-        kw = {"layer": layer, "dither_keep": dither_keep}
+        kw = {"layer": layer, "dither_keep": dither_keep, "shader": shader}
         model.add_quad([corners[4], corners[5], corners[6], corners[7]], color, **kw)
+        if not sides:
+            return
         model.add_quad([corners[0], corners[1], corners[5], corners[4]], color, **kw)
         model.add_quad([corners[2], corners[3], corners[7], corners[6]], color, **kw)
         if not skip_b:
