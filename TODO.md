@@ -136,12 +136,20 @@ of one family off its sheets into a table,
 as `vehicles/hex_vehicles/measure.py` does for vehicles,
 and have `city.py` build from it.
 
-**`square_diff` covers only the landmarks.**
-No other scene has a `square_views()`,
+**`square_diff` covers only buildings of one tile.**
+The landmarks, the station buildings and the small town halls
+have a `square_views()`; no other scene does,
 so its models can't be ranked by how far they are from their originals.
 Next move: let `square_diff.pair`, which cuts to one tile,
 take a building of several,
 and add `square_views()` to `hex_city_sights` and `hex_townhalls`.
+
+**The kit of the one-tile plot lives in a scene.**
+`hex_station_buildings` and the town halls' `hex_small` import
+`special_buildings/hex_landmarks/parts.py`
+(`PLOT`, `Look`, `on_wall`, `paved`).
+Next move: move it to `tools/threed/plot.py`
+and change the imports of the three scenes.
 
 **The grain of a building's paint shifts with its height limit.**
 `render` hands a shader rows counted from the top of the image,

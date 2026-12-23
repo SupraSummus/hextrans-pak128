@@ -1,10 +1,16 @@
 Obj=building
 Name=plain_tile_high
+Dims=1,1,6
 type=extension
 enables_ware=1
 Level=1
 copyright=Raven & Vladimir Slavik & hextrans
 NoInfo=1
 BackImage[0][0][0][0][0][0]=plain_tile_high_hex.0.0
+BackImage[1][0][0][0][0][0]=plain_tile_high_hex.0.1
+BackImage[2][0][0][0][0][0]=plain_tile_high_hex.0.2
+BackImage[3][0][0][0][0][0]=plain_tile_high_hex.0.3
+BackImage[4][0][0][0][0][0]=plain_tile_high_hex.0.4
+BackImage[5][0][0][0][0][0]=plain_tile_high_hex.0.5
 cursor=plain_tile_high.1.2
 icon=> plain_tile_high.1.1
