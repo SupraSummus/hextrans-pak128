@@ -15,6 +15,8 @@ from __future__ import annotations
 
 import math
 
+import numpy as np
+
 from .building_kit import add_beam, wall_quad
 from .hex_synth import HEX_CORNER_XY
 from .props import along, pitched, rect, shade
@@ -181,6 +183,35 @@ def on_wall(model, fr: Frame, side, wall, at, w, z0, z1, colour, off=0.006):
     """A plate on each of the `bays`."""
     for a, b, inward in bays(side, wall, at, w):
         wall_quad(model, fr, a, b, z0, z1, off, colour, inward)
+
+
+def sashes(model, fr: Frame, side, wall, at, w, z0, h, *, cols=2, rows=2,
+           glass=(88, 102, 112), frame=(218, 222, 226)):
+    """Windows `w` by `h` centred on each of `at` along the wall at `wall`
+    on a `side` of `INWARD`, glazed in `cols` by `rows` panes."""
+    rim, bar = 0.018, 0.009
+    for a, b, inward in bays(side, wall, at, w):
+        a, b = np.array(a), np.array(b)
+        wall_quad(model, fr, a, b, z0, z0 + h, 0.006, frame, inward)
+        a, b, low = a + (b - a) * rim / w, b - (b - a) * rim / w, z0 + rim
+        step, rise = (b - a) / cols, (h - 2 * rim) / rows
+        d = bar / 2 * (b - a) / w
+        for i in range(cols):
+            for j in range(rows):
+                wall_quad(model, fr, a + i * step + d, a + (i + 1) * step - d,
+                          low + j * rise + bar / 2,
+                          low + (j + 1) * rise - bar / 2,
+                          0.01, glass, inward)
+
+
+def gateway(model, fr: Frame, side, wall, at, w, h, *, leaf=(164, 164, 172),
+            frame=(28, 28, 34), leaves=1):
+    """A gate of `leaves` in a dark frame."""
+    on_wall(model, fr, side, wall, [at], w, 0.0, h, frame, 0.006)
+    inner = (w - 0.03) / leaves
+    on_wall(model, fr, side, wall,
+            [at + inner * (k - (leaves - 1) / 2) for k in range(leaves)],
+            inner - 0.018, 0.0, h - 0.018, leaf, 0.012)
 
 
 def arches(model, fr: Frame, side, wall, at, w, h, colour, surround):
