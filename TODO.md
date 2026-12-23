@@ -146,6 +146,9 @@ Most of the factories also pave all of their hexes,
 where the original has a square plot or no ground of its own.
 Next move: remodel the three of `hex_country_sights`
 the way `hex_farms` stands on the plot of its originals.
+Then `shopping_mall`, `Moebelhaus`, `car_dealer`, `chicken_farm`,
+`brewery` and `cannery`, the worst left of `hex_shops`
+and `hex_food_plants`.
 
 **Pale walls are darker than pak128 painted them.**
 A wall gets at most 0.75 of its colour in the square view,
@@ -163,6 +166,18 @@ Next move: bake `hex_city_sights` with `AMBIENT` 0.6
 and look at it on the hex and in the fine bake.
 Base colours chosen to make up for the dark walls
 (`hex_industry` got worse at 0.6) then have to come down.
+
+**One gable of a pitched house is lit like a flat roof.**
+`solids.add_face` doubles the last corner of a triangle
+and turns the points round when they wind the wrong way;
+the doubled corner is then the first two points,
+`render._quad_normal` gets no normal from them and takes "up",
+so the triangle shows its full base colour above a wall at 0.75 or 0.5 of it.
+`props.pitched` does it at one end of every house,
+`add_solid` in tops with an odd number of corners;
+`plot.plate` and the `profiled` of `hex_food_plants` wind theirs right.
+Next move: in `add_face`, reverse the three corners before doubling the last,
+and rebake every scene in a change of its own.
 
 **Parked cars are two thirds the size pak128 drew them.**
 On the buildings a parked car measures 26 to 30 px across
@@ -200,15 +215,17 @@ Next move: draw a face into the maps with the share of it that is kept.
 where pak128 kept the ruts of `cotton_farm_w_fields` brown.
 Next move: give the ground a shader with a `winter` that leaves them out.
 
-**The ground of a larger building knows no hex outline.**
-`plot.paved` carries the ground of a one-tile building on to the hex,
-but `props.plot_ground` ends at the rectangle of `PLOTS`,
-and a scene that wants more calls `building_kit.ground` without a plot.
-Its paint is a finished shader,
-so what reaches the edge can't be carried on.
-Next move: let `plot_ground` take the zones and lines as `paved` does,
-share `Look.out` with the half sizes of the plot,
-and have `square_diff.site_views` build the model without it.
+**The ground goes on to the hex in two ways.**
+A one-tile scene lists names in `TO_HEX`,
+and `plot.paved` moves what reaches the edge of the plot past it.
+A larger building gives `Site.to_hex`, a finished shader,
+whose zones have to run past the plot already
+(`OUT` in `factories/hex_shops`);
+it has no slab with sides, as a platform needs.
+Next move: give `plot.Look` the half sizes of the plot
+and let `paved` and `platform` take them,
+pass a `Look` to the `build` of a `Site`,
+and make `Site.to_hex` the flag that the `Look` has.
 
 **The grain of a building's paint shifts with its height limit.**
 `render` hands a shader rows counted from the top of the image,

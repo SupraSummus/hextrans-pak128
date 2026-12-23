@@ -18,7 +18,7 @@ import numpy as np
 from tools.threed.frame import Frame
 from tools.threed.hex_synth import hash_noise01
 from tools.threed.plot import (
-    INWARD, gateway, lathe, limb, on_wall, railing, sashes)
+    box, edges, gateway, guard, lathe, limb, on_wall, plate, railing, sashes)
 from tools.threed.props import (
     PANE, along, fir, lying_tank, motorcar, pile, plot_ground, plot_of, rect,
     shade, street_lamp, wall_sign, wheels)
@@ -40,45 +40,12 @@ BLACK = (28, 28, 32)
 
 # --- Parts --------------------------------------------------------------------
 
-def edges(ring):
-    return zip(ring, ring[1:] + ring[:1])
-
-
-def plate(model, side, wall, pts, colour, *, off=0.006, shader=None):
-    """A flat convex shape on the wall at `wall` on a `side` of
-    `INWARD`: `pts` are `(t, z)`, `t` along the wall."""
-    ds, dp = INWARD[side]
-    at = [(t - ds * off, wall - dp * off, z) if dp else
-          (wall - ds * off, t - dp * off, z) for t, z in pts]
-    q = [FR.world(*a) for a in at]
-    inside = FR.world(at[0][0] + ds, at[0][1] + dp, at[0][2])
-    for i in range(1, len(q) - 1, 2):
-        add_face(model, [q[0], q[i], q[i + 1], q[min(i + 2, len(q) - 1)]],
-                 colour, outward=inside, shader=shader)
-
-
-def box(a, b, z0, z1):
-    return [(a, z0), (b, z0), (b, z1), (a, z1)]
-
-
 def arched(a, b, z0, spring, rise, n=8):
     """The outline of a window with an arched head."""
     mid, half = (a + b) / 2, (b - a) / 2
     return [(a, z0), (b, z0)] + [
         (mid + half * math.cos(math.pi * k / n),
          spring + rise * math.sin(math.pi * k / n)) for k in range(n + 1)]
-
-
-def guard(model, fr: Frame, points, z, h, colour, *, w=0.011, step=0.12,
-          closed=True):
-    """Railings through plan `points` on a platform `z` high."""
-    for a, b in edges(points) if closed else zip(points, points[1:]):
-        n = max(1, round(math.dist(a, b) / step))
-        for k in range(n + 1):
-            s, p = (a[i] + (b[i] - a[i]) * k / n for i in (0, 1))
-            limb(model, fr, [(s, p, z), (s, p, z + h)], w, colour)
-        for q in (h * 0.5, h):
-            limb(model, fr, [(*a, z + q), (*b, z + q)], w, colour)
 
 
 def walls_of(s0, s1, p0, p1, t):
@@ -225,10 +192,12 @@ def publisher():
     blue, steel = (62, 62, 130), (190, 190, 188)
     add_block(model, FR, a0, a1, p - 0.015, p, b0, b1, steel)
     for side, at in (("back p", p), ("p", p - 0.015)):
-        plate(model, side, at, box(a0 + 0.03, a1 - 0.03, b0, b1 - 0.02), blue)
+        plate(model, FR, side, at, box(a0 + 0.03, a1 - 0.03, b0, b1 - 0.02),
+              blue)
         for t0 in (-0.3, -0.48):
-            plate(model, side, at, [(t0, b1 - 0.02), (t0 + 0.055, b1 - 0.02),
-                                    (t0 - 0.12, b0), (t0 - 0.175, b0)],
+            plate(model, FR, side, at, [
+                (t0, b1 - 0.02), (t0 + 0.055, b1 - 0.02), (t0 - 0.12, b0),
+                (t0 - 0.175, b0)],
                   (160, 134, 40), off=0.012)
     for s in (-0.22, -0.48, -0.77, -1.07):
         limb(model, FR, [(s, p, z), (s, p, b0)], 0.02, steel)
@@ -638,7 +607,7 @@ def food_processing_plant():
         for c in at:
             a, b = c - 0.15, c + 0.15
             for z0, spring, rise in rows:
-                plate(model, side, at_wall, arched(a, b, z0, spring, rise)
+                plate(model, FR, side, at_wall, arched(a, b, z0, spring, rise)
                       if rise else box(a, b, z0, spring), FACTORY_GLASS,
                       shader=panes)
                 on_wall(model, FR, side, at_wall, (c,), 0.32, z0 - 0.02, z0,
@@ -679,11 +648,11 @@ def poster(model, side, wall, c):
     a, b, z0, z1 = c - 0.08, c + 0.08, 0.08, 0.27
     # `t` grows to the left on a wall that faces `+p`.
     k = 1 if side == "s" else -1
-    plate(model, side, wall, box(a, b, z0, z1), SIGN_RED)
-    plate(model, side, wall, [
+    plate(model, FR, side, wall, box(a, b, z0, z1), SIGN_RED)
+    plate(model, FR, side, wall, [
         (c - k * 0.08, z0 + 0.06), (c + k * 0.08, z0),
         (c + k * 0.08, z0 + 0.12), (c - k * 0.08, z1)], (255, 255, 255), off=0.01)
-    plate(model, side, wall, [
+    plate(model, FR, side, wall, [
         (c - 0.06, 0.14), (c + 0.06, 0.14), (c + 0.05, 0.175),
         (c - 0.03, 0.195)], (22, 60, 102), off=0.014)
 
@@ -891,16 +860,16 @@ def dairy(phase):
         for part in ((box(s0, s1, 0.0, eave),) if side < 0 else
                      (box(s0, d0, 0.0, eave), box(d1, s1, 0.0, eave),
                       box(d0, d1, 0.27, eave))):
-            plate(model, wall, mid + side * half, part, LIME_WASH, off=0.0,
+            plate(model, FR, wall, mid + side * half, part, LIME_WASH, off=0.0,
                   shader=coat)
-        plate(model, wall, mid + side * lift, box(s0, s1, low, high),
+        plate(model, FR, wall, mid + side * lift, box(s0, s1, low, high),
               (236, 234, 238), off=0.0)
         for k in range(8):
             s = -1.085 + 0.31 * k
-            plate(model, wall, mid + side * lift,
+            plate(model, FR, wall, mid + side * lift,
                   box(s - 0.07, s + 0.07, 0.768, 0.832), (236, 232, 226),
                   off=0.004)
-            plate(model, wall, mid + side * lift,
+            plate(model, FR, wall, mid + side * lift,
                   box(s - 0.055, s + 0.055, 0.78, 0.82), (74, 68, 62),
                   off=0.008)
     outline = [(half, 0.0)] + flank + middle
@@ -909,17 +878,18 @@ def dairy(phase):
                    z0=0.215, bar=0.2, lit=0.4)
     for side, wall in (("s", s1), ("back s", s0)):
         for (q0, z0), (q1, z1) in zip(outline, outline[1:]):
-            plate(model, side, wall, [(mid, 0.0), (mid + q0, z0),
-                                      (mid + q1, z1)], LIME_WASH, off=0.0,
+            plate(model, FR, side, wall, [(mid, 0.0), (mid + q0, z0),
+                                          (mid + q1, z1)], LIME_WASH, off=0.0,
                   shader=coat)
         for c, w, z1, rise in ((-0.87, 0.25, 0.36, 0.07), (-0.515, 0.16, 0.56,
                                0.05), (-0.24, 0.16, 0.56, 0.05),
                                (0.1, 0.25, 0.36, 0.07)):
-            plate(model, side, wall, arched(c - w / 2, c + w / 2, 0.215, z1,
-                                            rise), (44, 54, 196), shader=blue)
+            plate(model, FR, side, wall, arched(
+                c - w / 2, c + w / 2, 0.215, z1, rise), (44, 54, 196),
+                shader=blue)
 
     for c in (-1.0, -0.6, -0.2, 0.2, 0.6, 1.0):
-        plate(model, "p", mid - half,
+        plate(model, FR, "p", mid - half,
               arched(c - 0.1, c + 0.1, 0.14, 0.28, 0.06), (44, 54, 196),
               shader=blue)
 
@@ -941,7 +911,7 @@ def dairy(phase):
 
     # The street side: a door over a ramp, two oval windows, the dock.
     wall = mid + half
-    plate(model, "back p", wall, arched(0.84, 1.01, 0.1, 0.22, 0.05),
+    plate(model, FR, "back p", wall, arched(0.84, 1.01, 0.1, 0.22, 0.05),
           (92, 88, 92))
     add_solid(model, [FR.world(s, p, 0.0) for s, p in rect(0.83, 1.02, wall,
                                                           0.78)],
@@ -952,16 +922,16 @@ def dairy(phase):
     for s in (0.65, 0.455):
         for r, colour, off in ((1.25, (240, 238, 232), 0.005),
                                (1.0, (74, 68, 62), 0.009)):
-            plate(model, "back p", wall, [
+            plate(model, FR, "back p", wall, [
                 (s + 0.05 * r * math.cos(a), 0.195 + 0.035 * r * math.sin(a))
                 for a in (2 * math.pi * k / 12 for k in range(12))], colour,
                 off=off)
     add_block(model, FR, 0.89, 0.95, wall, wall + 0.02, 0.3, 0.32,
               (240, 226, 90))
-    plate(model, "back p", 0.18, box(d0, d1, 0.0, 0.27), (116, 114, 120),
+    plate(model, FR, "back p", 0.18, box(d0, d1, 0.0, 0.27), (116, 114, 120),
           off=0.0)
     for side, s in (("s", d0), ("back s", d1)):
-        plate(model, side, s, box(0.18, wall, 0.0, 0.27), (206, 204, 208),
+        plate(model, FR, side, s, box(0.18, wall, 0.0, 0.27), (206, 204, 208),
               off=0.0)
     for r in ((d0, d1, 0.18, 0.34), (0.19, 0.32, wall, 1.1),
               (d0, -0.59, 0.34, wall), (-0.72, -0.59, wall, 1.1)):
@@ -972,11 +942,12 @@ def dairy(phase):
                   0.06, TIMBER, top_shader=seams(FR, TIMBER, pitch=0.045,
                                                  across=b1 > 1))
     for s, strokes in ((-0.05, (0.0,)), (-0.34, (-0.022, 0.022))):
-        plate(model, "back p", wall, box(s - 0.06, s + 0.06, 0.325, 0.44),
+        plate(model, FR, "back p", wall, box(s - 0.06, s + 0.06, 0.325, 0.44),
               (178, 222, 30), off=0.008)
         for q in strokes:
-            plate(model, "back p", wall, box(s + q - 0.01, s + q + 0.01, 0.35,
-                                             0.415), (104, 40, 104), off=0.012)
+            plate(model, FR, "back p", wall, box(
+                s + q - 0.01, s + q + 0.01, 0.35, 0.415), (104, 40, 104),
+                off=0.012)
     # The milk tanks, piped to the hall.
     for p in (0.61, 0.89):
         add_frustum(model, FR, -0.85, p, 0.11, 0.11, 0.0, 0.5, STEEL_WHITE,

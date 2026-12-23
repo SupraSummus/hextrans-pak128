@@ -194,6 +194,7 @@ A one-tile building is modelled on the square plot of its original,
 and `square_diff` compares that.
 The scene's `TO_HEX` names those whose ground the bake carries on to the hex:
 what reaches the edge of the plot goes on past it (`plot.Look`).
+A larger building gives that ground apart from its model, in `Site.to_hex`.
 
 ### Multi-tile buildings
 

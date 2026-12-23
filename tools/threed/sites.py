@@ -11,7 +11,8 @@ import re
 from pathlib import Path
 from typing import Callable, NamedTuple
 
-from .building_kit import bake_tiles, preview, rewrite_images, set_layouts
+from .building_kit import (
+    bake_tiles, ground, plot_corners, preview, rewrite_images, set_layouts)
 from .factory_kit import outside_plot, set_smoke
 from .props import snowed
 
@@ -30,7 +31,9 @@ class Site(NamedTuple):
     is called with the phase, `0 .. phases - 1`, each shown for
     `frame_ms`.  `plot` is `props.plot_of`'s, `None` when the ground
     covers the whole footprint.  `winter` bakes the model under snow
-    (`props.snowed`) as the second season."""
+    (`props.snowed`) as the second season.  `to_hex` is the shader of a
+    ground that goes on past the `plot` to the edges of the hexes, which
+    `build` then leaves out; it is kept clear of snow."""
     stem: str
     dims: tuple[int, int]
     build: Callable
@@ -38,14 +41,22 @@ class Site(NamedTuple):
     winter: bool = False
     phases: int = 1
     frame_ms: int = 0
+    to_hex: Callable | None = None
 
 
-def models(site: Site) -> tuple[list, tuple | None]:
-    """The model of each phase, and the chimney's mouth."""
+def models(site: Site, snow=False,
+           square=False) -> tuple[list, tuple | None]:
+    """The model of each phase, under `snow` if need be, and the
+    chimney's mouth.  With `square` a `to_hex` ground ends with the plot."""
     out, mouth = [], None
     for k in range(site.phases):
         got = site.build(k) if site.phases > 1 else site.build()
         model, mouth = got if isinstance(got, tuple) else (got, None)
+        if snow:
+            model = snowed(model)
+        if site.to_hex:
+            ground(model, site.to_hex, site.dims,
+                   plot_corners(*site.plot) if square else None)
         out.append(model)
     return out, mouth
 
@@ -66,17 +77,18 @@ def is_factory(dat: Path, name: str) -> bool:
 
 def bake_site(name: str, site: Site, root: Path) -> None:
     dat = root / f"{site.stem}.dat"
-    phases, mouth = models(site)
     factory = is_factory(dat, name)
     lines = []
     for season in range(1 + site.winter):
+        phases, mouth = models(site, snow=bool(season))
         for k, model in enumerate(phases):
             tag = ("_winter" if season else "") + (f"_{k}" if k else "")
             got = bake_tiles(
-                snowed(model) if season else model, site.dims,
+                model, site.dims,
                 dat.with_name(f"{dat.stem}_hex{tag}.png"), layouts=LAYOUTS,
                 levels=LEVELS, leave_out=factory,
-                uncovered=outside_plot(*site.plot) if site.plot else None)
+                uncovered=outside_plot(*site.plot)
+                if site.plot and not site.to_hex else None)
             lines += [IMAGE.sub(f"[{k}][{season}]=", line, count=1)
                       for line in got
                       if line.startswith("BackImage") or not (k or season)]
