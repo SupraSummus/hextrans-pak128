@@ -16,6 +16,7 @@ from __future__ import annotations
 import argparse
 import math
 from dataclasses import dataclass
+from functools import partial
 from pathlib import Path
 
 import numpy as np
@@ -29,6 +30,7 @@ from tools.threed.render import HexCamera, Model, render
 from tools.threed.shaders import speckle_shader
 from tools.threed.solids import Frame, add_block, add_roof
 from tools.threed.way import edge_frame
+from tools.threed.square_diff import TILE, View
 
 DEPOTS_DIR = Path(__file__).resolve().parent.parent
 RAIL_060 = DEPOTS_DIR.parent / "rail_tracks" / "rail_060_tracks.dat"
@@ -179,6 +181,16 @@ def render_layers(d: DepotParams, face: str):
                 "front": render(build(d, face, yard=False), camera)}
     back = render(build(d, face), camera)
     return {"back": back, "front": np.zeros_like(back)}
+
+
+def square_views():
+    """What `tools.threed.square_diff` compares: layouts 0..3 of the
+    originals have the exit on the S, E, N and W, the first the model's SE."""
+    for d in DEPOTS:
+        root = d.folder.relative_to(d.folder.parent.parent)
+        for k in range(4):
+            yield View(f"{root}/{d.png}.dat/{d.name}", partial(build, d, "SE"),
+                       90.0 * k - 60.0, TILE, k)
 
 
 def bake_pakset() -> None:

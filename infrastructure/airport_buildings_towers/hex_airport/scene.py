@@ -12,18 +12,21 @@ from __future__ import annotations
 
 import argparse
 import math
+from functools import partial
 from pathlib import Path
 
 import numpy as np
 
 from tools.threed.blocks import (
-    DARK, WHITE, Block, Building, bake_catalogue, block, canopy, hip,
+    DARK, WHITE, Block, Building, bake_catalogue, block, build,
+    canopy, hip,
     preview)
 from tools.threed.building_kit import (
     STOREY, Palette, add_beam, facade, gabled_block, wall_quad)
 from tools.threed.factory_kit import lorry
 from tools.threed.shaders import speckle_shader
 from tools.threed.solids import Frame, add_block, add_face, add_frustum
+from tools.threed.square_diff import TILE, View
 
 AIRPORT_DIR = Path(__file__).resolve().parent.parent
 
@@ -238,6 +241,16 @@ BUILDINGS = [
              extras=tower1990),
     Building("Radar3", "radar3", 1, extras=radar),
 ]
+
+
+def square_views():
+    """What `tools.threed.square_diff` compares: layouts 0..3 of the
+    originals face S, E, N and W, the first the model's SE."""
+    for b in BUILDINGS:
+        for k in range(b.layouts):
+            yield View("infrastructure/airport_buildings_towers/"
+                       f"{b.stem}.dat/{b.name}", partial(build, b, "SE"),
+                       90.0 * k - 60.0, TILE, k)
 
 
 def bake_pakset() -> None:

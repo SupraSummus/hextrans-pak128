@@ -24,6 +24,7 @@ from __future__ import annotations
 import argparse
 import math
 from dataclasses import dataclass
+from functools import partial
 from pathlib import Path
 from typing import Callable
 
@@ -42,6 +43,7 @@ from tools.threed.solids import (
 from tools.threed.way import edge_midpoint
 from tools.threed.way_surface import APOTHEM
 from tools.threed.way_preview import STEP, dat_cells
+from tools.threed.square_diff import TILE, View
 
 STOPS_DIR = Path(__file__).resolve().parent.parent
 ROAD_050 = STOPS_DIR.parent / "roads" / "road_050.dat"
@@ -300,6 +302,15 @@ def render_layers(t: Terminal, face: str):
     model = t.build(face)
     return {layer: render(model, HexCamera(), layer_filter=layer)
             for layer in ("back", "front")}
+
+
+def square_views():
+    """What `tools.threed.square_diff` compares: layouts 0..3 of the
+    originals have the exit on the S, E, N and W, the first the model's SE."""
+    for t in TERMINALS:
+        for k in range(4):
+            yield View(f"infrastructure/road_stops/{t.dat}/{t.name}",
+                       partial(t.build, "SE"), 90.0 * k - 60.0, TILE, k)
 
 
 def bake_pakset() -> None:

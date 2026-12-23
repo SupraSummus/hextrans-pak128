@@ -15,6 +15,7 @@ from __future__ import annotations
 
 import argparse
 from dataclasses import dataclass
+from functools import partial
 from pathlib import Path
 
 import numpy as np
@@ -28,6 +29,7 @@ from tools.threed.building_kit import (
 from tools.threed.render import HexCamera, Model
 from tools.threed.solids import Frame, add_roof
 from tools.threed.way import edge_frame
+from tools.threed.square_diff import TILE, View
 
 DEPOTS_DIR = Path(__file__).resolve().parent.parent
 
@@ -103,6 +105,16 @@ def build(d: ThroughParams, axis: str) -> Model:
 
 def render_layers(d: ThroughParams, axis: str):
     return cut_at_centre(build(d, axis), HexCamera(ambient=AMBIENT))
+
+
+def square_views():
+    """What `tools.threed.square_diff` compares: layouts 0 and 1 of the
+    originals run N-S and E-W."""
+    for d in DEPOTS:
+        for k in range(2):
+            yield View("infrastructure/depots_rail_road_tram/"
+                       f"{d.png}.dat/{d.name}", partial(build, d, "N"),
+                       90.0 * k, TILE, k)
 
 
 def bake_pakset() -> None:

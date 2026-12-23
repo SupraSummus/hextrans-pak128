@@ -16,6 +16,7 @@ from __future__ import annotations
 
 import argparse
 from dataclasses import dataclass
+from functools import partial
 from pathlib import Path
 
 import numpy as np
@@ -29,7 +30,9 @@ from tools.threed.building_kit import rewrite_images, set_layouts
 from tools.threed.hex_synth import hash_noise01
 from tools.threed.render import HexCamera, Model, render
 from tools.threed.solids import Frame, add_block, add_prism
+from tools.threed.square_diff import View
 from tools.threed.way import edge_frame
+from tools.threed.way_surface import APOTHEM
 
 LANE = (84, 84, 88)
 LINE = (226, 226, 220)
@@ -181,6 +184,16 @@ def dat_lines(era_row: int) -> list[str]:
             lines.append(f"{key}Image[{layout}][0][0][0][0]="
                          f"parking_hex.{row}.{col + i}")
     return lines
+
+
+def square_views():
+    """What `tools.threed.square_diff` compares, on the way N-S and E-W.
+    A tile of the way goes from edge to edge, so the lanes compare
+    in width and everything on them comes out smaller."""
+    for era in ERAS:
+        for k in range(2):
+            yield View(f"infrastructure/road_stops/parking.dat/{era.name}",
+                       partial(build, era, 0), 90.0 * k, 2 * APOTHEM, k)
 
 
 def bake_pakset() -> None:

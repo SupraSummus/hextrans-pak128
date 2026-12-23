@@ -19,6 +19,7 @@ from __future__ import annotations
 import argparse
 import math
 from dataclasses import dataclass
+from functools import partial
 from pathlib import Path
 
 import numpy as np
@@ -35,6 +36,7 @@ from tools.threed.render import HexCamera, Model, render
 from tools.threed.shaders import speckle_shader
 from tools.threed.solids import (
     Frame, add_block, add_frustum, add_prism, add_roof)
+from tools.threed.square_diff import View
 from tools.threed.way import edge_frame
 from tools.threed.way_surface import APOTHEM
 
@@ -322,6 +324,16 @@ def build(st: RailStopParams, layout: int) -> Model:
 
 def render_layer(st, layout, layer):
     return render(build(st, layout), HexCamera(), layer_filter=layer)
+
+
+def square_views():
+    """What `tools.threed.square_diff` compares, on the way N-S and E-W.
+    A tile of the way goes from edge to edge, so the platforms compare
+    in width and everything on them comes out smaller."""
+    for st in STOPS:
+        for k in range(2):
+            yield View(f"infrastructure/rail_stations/{st.name}.dat/{st.name}",
+                       partial(build, st, 0), 90.0 * k, 2 * APOTHEM, k)
 
 
 def bake_pakset() -> None:

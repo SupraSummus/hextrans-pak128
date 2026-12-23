@@ -27,6 +27,7 @@ the `.dat`.
 from __future__ import annotations
 
 from dataclasses import dataclass
+from functools import partial
 from pathlib import Path
 
 import numpy as np
@@ -36,6 +37,7 @@ from tools.threed.hex_synth import hash_noise01
 from tools.threed.render import HexCamera, Model, render
 from tools.threed.building_kit import rewrite_images, set_layouts
 from tools.threed.solids import Frame, add_block, add_face, add_prism, add_roof
+from tools.threed.square_diff import View
 from tools.threed.way import edge_frame
 from tools.threed.way_surface import APOTHEM
 
@@ -358,6 +360,16 @@ def dat_lines(name: str) -> list[str]:
         lines.append(f"FrontImage[{layout}][0][0][0][0]="
                      f"{name}_hex.{row}.{col + 1}")
     return lines
+
+
+def square_views():
+    """What `tools.threed.square_diff` compares, on the way N-S and E-W.
+    A tile of the way goes from edge to edge, so the platforms compare
+    in width and everything on them comes out smaller."""
+    for st in STOPS:
+        for k in range(2):
+            yield View(f"infrastructure/road_stops/{st.name}.dat/{st.obj}",
+                       partial(build, st, 0), 90.0 * k, 2 * APOTHEM, k)
 
 
 def bake_pakset() -> None:
