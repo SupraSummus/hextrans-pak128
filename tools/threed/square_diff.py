@@ -52,7 +52,7 @@ from .building import tile_centre
 from .building_kit import AMBIENT
 from .old_sheets import REPO
 from .render import Model, SquareCamera, render
-from .sites import Site, models
+from .sites import Site, models, scaled
 from .square_stitch import canvas
 
 GRASS = (90, 130, 60, 255)
@@ -132,21 +132,6 @@ def views(scene) -> list[tuple[View, ...]]:
 
 
 # --- Comparing ----------------------------------------------------------------
-
-def scaled(model: Model, k: float) -> Model:
-    """`model` at `k` of its size; shaders see it unscaled."""
-    def unscaled(shader):
-        def at(wx, wy, sx, sy, *wz):
-            return shader(wx / k, wy / k, sx, sy, *(z / k for z in wz))
-        at.wants_z = getattr(shader, "wants_z", False)
-        return at
-
-    out = Model()
-    out.verts = [tuple(k * v for v in p) for p in model.verts]
-    out.quads = [q[:7] + (q[7] and unscaled(q[7]),) + q[8:]
-                 for q in model.quads]
-    return out
-
 
 def pair(view: View) -> tuple[np.ndarray, np.ndarray]:
     """The original and the model on one canvas."""
