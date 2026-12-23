@@ -39,25 +39,30 @@ def _block(dat: str, name: str) -> list[str]:
     raise SystemExit(f"Name={name} not in .dat")
 
 
-def canvas(path: str, layout: int = 0) -> tuple[Image.Image, int]:
-    """The building, and the row of the canvas the middle of tile (0, 0)
-    lies on."""
+def canvas(path: str, layout: int = 0
+           ) -> tuple[Image.Image, tuple[int, int]]:
+    """The building, and the pixel of the canvas the middle of its
+    footprint lies on."""
     dat, name = path.rsplit("/", 1)
     text = git("show", f"{UPSTREAM}:{dat}").decode(errors="replace")
     layers = []
+    w = d = 1
     for line in _block(text, name):
         m = IMAGE.match(line.strip())
-        if not m or m.group(3) == "-":
+        if not m:
             continue
         idx = [int(i) for i in re.findall(r"\d+", m.group(2))] + [0, 0]
         lo, y, x, h, phase, season = idx[:6]
         if lo != layout or phase or season:
             continue
+        w, d = max(w, x + 1), max(d, y + 1)
+        if m.group(3) == "-":
+            continue
         front = m.group(1).lower() == "front"
         layers.append(((x + y, h, front), (x, y, h), m.group(3)))
-    n = 1 + max(max(t[1][0], t[1][1]) for t in layers)
     top = 128 * (1 + max(t[1][2] for t in layers))
-    out = Image.new("RGBA", (128 * (2 * n), top + 64 * n), (0, 0, 0, 0))
+    out = Image.new("RGBA", (64 * (w + d), top + 32 * (w + d - 2)),
+                    (0, 0, 0, 0))
     for _, (x, y, h), ref in sorted(layers):
         png, row, col = ref.rsplit(".", 2)
         png = posixpath.normpath(f"{posixpath.dirname(dat)}/{png}.png")
@@ -66,9 +71,9 @@ def canvas(path: str, layout: int = 0) -> tuple[Image.Image, int]:
         cell = np.dstack((rgb, np.where((rgb == KEY).all(-1), 0, 255)
                           .astype(np.uint8)))
         out.alpha_composite(Image.fromarray(cell),
-                            (64 * (n - 1) + (x - y) * 64,
+                            (64 * (d - 1 + x - y),
                              top - 128 + (x + y) * 32 - 128 * h))
-    return out, top - 32
+    return out, (32 * (w + d), top - 32 + 16 * (w + d - 2))
 
 
 def stitch(path: str, layout: int = 0) -> Image.Image:
