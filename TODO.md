@@ -168,6 +168,7 @@ compare by eye, `square_diff` can't rank things so small.
 **Trees keep their leaves in winter.**
 `props.snowed` whitens the top of a crown;
 the broad trees and poplars in pak128's winter cells stand bare.
+The ruts of the cotton farm turn white too, where pak128 kept them brown.
 Next move: have `leafy` and `poplar` mark their crowns
 and `snowed` draw branches instead;
 this renders the winter of every building with such trees again.
@@ -207,6 +208,13 @@ Next move: pass `ground=True` for the back layer of those scenes,
 whose open ground is the engine's flat ground,
 and check in `--preview` under `PAK_RENDER=fine`
 that no shadow runs onto the next tile's way.
+
+**Two farm tractors.**
+`factories/hex_farms` draws pak128's, with a bonnet, round wheels and hubs;
+`factory_kit.tractor` is the older one of blocks,
+which `factories/hex_livestock` and `factories/hex_country` still use.
+Next move: when those two are remodelled after their originals,
+move the new one to `props.py` and delete the other.
 
 **Steel parts of `factory_kit` carry a brick grain.**
 Tanks, silos and steel chimneys are painted by `speckle_shader`,
