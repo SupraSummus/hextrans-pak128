@@ -3,7 +3,7 @@
 The SNFOS stations, `station_03_*` and the subway stations stand a
 platform on one side of the track.  The engine gives them 24 layouts,
 `12 * side + 4 * axis + ends`: axis and ends as in the through stops of
-`infrastructure.road_stops.hex_stops`, side 0 left of the track looking
+`tools/threed/through_stop.py`, side 0 left of the track looking
 from its S, SE or SW end and side 1 right of it.  A stop built beside
 another on the parallel track takes the other side, so two of them face
 each other across the strip between the tracks.
@@ -25,9 +25,7 @@ from pathlib import Path
 
 import numpy as np
 
-from infrastructure.rail_stations.hex_rail_stops.scene import (
-    DARK, GLASS, IRON, P_IN, P_Z, RAIL_060, WHITE, YELLOW, glass_shader)
-from infrastructure.road_stops.hex_stops.scene import AXES, RAMP
+from infrastructure.depots_rail_road_tram.hex_depots.scene import RAIL_060
 from infrastructure.road_stops.hex_terminals.scene import junction_preview
 from tools.threed.bespoke import bake_atlas
 from tools.threed.building_kit import add_beam, rewrite_images, set_layouts
@@ -35,6 +33,7 @@ from tools.threed.hex_synth import hash_noise01
 from tools.threed.render import HexCamera, Model, render
 from tools.threed.shaders import course_shader, speckle_shader
 from tools.threed.solids import Frame, add_block, add_face, add_prism
+from tools.threed.through_stop import AXES
 from tools.threed.way import edge_frame
 from tools.threed.way_surface import APOTHEM
 
@@ -50,6 +49,27 @@ WOOD = (120, 76, 46)
 SIGN = (40, 70, 150)
 CONCRETE_ROOF = (150, 148, 142)
 SLATE = (96, 96, 102)
+IRON = (96, 120, 156)
+WHITE = (226, 228, 230)
+GLASS = (170, 196, 214)
+DARK = (52, 50, 54)
+YELLOW = (226, 186, 40)
+P_IN, P_Z = 0.22, 0.05     # the platform's edge and height
+RAMP = 0.12                # its length at an open end
+
+
+def glass_shader(fr: Frame, glass, rib):
+    """Panes between ribs across the way."""
+    glass, rib = np.array(glass, float), np.array(rib, float)
+    pitch = 2 * APOTHEM / 19   # a whole number of panes per tile
+
+    def shader(wx, wy, sx, sy):
+        s = fr.local(wx, wy)[0]
+        n = hash_noise01(sx.astype(np.uint32), sy.astype(np.uint32))
+        rgb = glass * (0.95 + 0.1 * n)[:, None]
+        rgb[np.abs(((s + APOTHEM) / pitch) % 1.0 - 0.5) > 0.42] = rib
+        return rgb, np.ones(len(wx), bool)
+    return shader
 
 
 @dataclass(frozen=True)

@@ -1700,3 +1700,13 @@
 2026-12-23	infrastructure/water_all/bulk_dock.dat/Bulk_Dock	80bc36ca73ae
 2026-12-23	infrastructure/water_all/crate_goods_dock.dat/Crate_Goods_Dock	ebaeb74da9b7
 2026-12-23	infrastructure/water_all/shipdepot.dat/ShipDepot	f0a23bac78b1
+2026-12-23	infrastructure/rail_stations/trainstop.dat/TrainStop	e7cdbdce92c1
+2026-12-23	infrastructure/rail_stations/moderntrainstop.dat/ModernTrainStop	dd2864ee8af2
+2026-12-23	infrastructure/rail_stations/closedtrainstop.dat/ClosedTrainStop	2730ca6bb99a
+2026-12-23	infrastructure/rail_stations/villagetrainstop.dat/VillageTrainStop	9ab38bcd9327
+2026-12-23	infrastructure/rail_stations/officetrainstop.dat/OfficeTrainStop	af61e23d03b9
+2026-12-23	infrastructure/rail_stations/opentrainstop.dat/OpenTrainStop	81aa2c9e0ea6
+2026-12-23	infrastructure/rail_stations/freighttrainstop.dat/FreightTrainStop	3367c3cf4f2b
+2026-12-23	infrastructure/rail_stations/coaltrainstop.dat/CoalTrainStop	ba41be2c2103
+2026-12-23	infrastructure/rail_stations/container1trainstop.dat/Container1TrainStop	43ab0bea5d36
+2026-12-23	infrastructure/rail_stations/container2trainstop.dat/Container2TrainStop	484395c3b9a7
