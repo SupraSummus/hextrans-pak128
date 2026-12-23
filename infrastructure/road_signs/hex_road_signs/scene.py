@@ -14,7 +14,8 @@ A one-way sign has a plate on either side of the road, so it gives
 `image`, behind the vehicles, and `frontimage`, before them;
 the engine takes the two for a sign with one direction only
 (`roadsign_t::calc_image`), so the others give `image` alone.
-The second index is 1 for the plates where traffic drives on the left.
+`image_left` and `frontimage_left` are the same where traffic drives on
+the left.
 
 The bollards stand in the lanes, one at each end of the tile,
 and sink into the road for who may pass.
@@ -247,7 +248,7 @@ AUTOBAHN = {
 
 def cells(signs):
     for name, posts in signs.items():
-        for variant, left in enumerate((False, True)):
+        for side, left in (("", False), ("_left", True)):
             for key, edge in EDGES:
                 layers = {"image": Model()}
                 if len(posts) > 1:
@@ -258,7 +259,7 @@ def cells(signs):
                     post.part.build(layers["frontimage" if front
                                            else "image"], fr, left)
                 for layer, m in layers.items():
-                    yield name, f"{layer}[{key}][{variant}]", \
+                    yield name, f"{layer}{side}[{key}][0]", \
                         render(m, HexCamera())
 
 
