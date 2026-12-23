@@ -11,10 +11,14 @@ import re
 from pathlib import Path
 from typing import Callable, NamedTuple
 
+import numpy as np
+
 from .building_kit import (
-    bake_tiles, ground, plot_corners, preview, rewrite_images, set_layouts)
+    bake_tiles, ground, outside_distance, plot_corners, preview, rewrite_images,
+    set_layouts)
 from .factory_kit import outside_plot, set_smoke
 from .props import snowed
+from .render import Model
 
 # A turn of the map by 60° turns every building to the layout facing the
 # next side; with fewer layouts the engine would show a folded layout's
@@ -31,29 +35,76 @@ class Site(NamedTuple):
     is called with the phase, `0 .. phases - 1`, each shown for
     `frame_ms`.  `plot` is `props.plot_of`'s, `None` when the ground
     covers the whole footprint.  `winter` bakes the model under snow
-    (`props.snowed`) as the second season.  `to_hex` is the shader of a
-    ground that goes on past the `plot` to the edges of the hexes, which
-    `build` then leaves out; it is kept clear of snow."""
+    (`props.snowed`) as the second season; a function in its place builds
+    the model of a site that changes more than that.  `to_hex` is the
+    shader of a ground that goes on past the `plot` to the edges of the
+    hexes, which `build` then leaves out; it is kept clear of snow.
+    `shrink` goes with a `plot` of the original that is larger than the
+    hexes hold: the bake makes the whole model smaller until it fits."""
     stem: str
     dims: tuple[int, int]
     build: Callable
     plot: tuple | None = None
-    winter: bool = False
+    winter: bool | Callable = False
     phases: int = 1
     frame_ms: int = 0
     to_hex: Callable | None = None
+    shrink: bool = False
+
+
+def scaled(model: Model, k: float, about=(0.0, 0.0)) -> Model:
+    """`model` at `k` of its size, the plan point `about` in its place;
+    shaders see it unscaled."""
+    ox, oy = about
+
+    def unscaled(shader):
+        def at(wx, wy, sx, sy, *wz):
+            return shader(ox + (wx - ox) / k, oy + (wy - oy) / k, sx, sy,
+                          *(z / k for z in wz))
+        at.wants_z = getattr(shader, "wants_z", False)
+        return at
+
+    out = Model()
+    out.verts = [(ox + k * (x - ox), oy + k * (y - oy), k * z)
+                 for x, y, z in model.verts]
+    out.quads = [q[:7] + (q[7] and unscaled(q[7]),) + q[8:]
+                 for q in model.quads]
+    return out
+
+
+def share(site: Site) -> float:
+    """How large a `site` is baked, a share of what `build` gives: 1, or
+    with `shrink` the most hundredths at which its plot fits the hexes.
+    It keeps clear of the next hex: on its edge a layout or two would draw
+    pixels there, and all six have to leave out the same tiles."""
+    if not site.shrink:
+        return 1.0
+    fr, *half = site.plot
+    s, p = np.meshgrid(*(np.linspace(-h, h, 41) for h in half))
+
+    def fits(k):
+        x, y, _ = fr.world(k * s, k * p, 0.0)
+        return outside_distance(site.dims, x, y).min() > 0.002
+    return next(k / 100 for k in range(100, 0, -1) if fits(k / 100))
 
 
 def models(site: Site, snow=False,
            square=False) -> tuple[list, tuple | None]:
     """The model of each phase, under `snow` if need be, and the
-    chimney's mouth.  With `square` a `to_hex` ground ends with the plot."""
+    chimney's mouth.  With `square` they are as on the square grid: not
+    shrunk, and a `to_hex` ground ends with the plot."""
     out, mouth = [], None
-    for k in range(site.phases):
-        got = site.build(k) if site.phases > 1 else site.build()
+    build = site.winter if snow and callable(site.winter) else site.build
+    for phase in range(site.phases):
+        got = build(phase) if site.phases > 1 else build()
         model, mouth = got if isinstance(got, tuple) else (got, None)
         if snow:
             model = snowed(model)
+        if (k := 1.0 if square else share(site)) != 1:
+            at = site.plot[0].origin
+            model = scaled(model, k, at)
+            mouth = mouth and (*(o + k * (m - o) for o, m in zip(at, mouth)),
+                               k * mouth[2])
         if site.to_hex:
             ground(model, site.to_hex, site.dims,
                    plot_corners(*site.plot) if square else None)
@@ -78,8 +129,10 @@ def is_factory(dat: Path, name: str) -> bool:
 def bake_site(name: str, site: Site, root: Path) -> None:
     dat = root / f"{site.stem}.dat"
     factory = is_factory(dat, name)
+    plot = site.plot and (site.plot[0],
+                          *(share(site) * half for half in site.plot[1:]))
     lines = []
-    for season in range(1 + site.winter):
+    for season in range(1 + bool(site.winter)):
         phases, mouth = models(site, snow=bool(season))
         for k, model in enumerate(phases):
             tag = ("_winter" if season else "") + (f"_{k}" if k else "")
@@ -87,8 +140,8 @@ def bake_site(name: str, site: Site, root: Path) -> None:
                 model, site.dims,
                 dat.with_name(f"{dat.stem}_hex{tag}.png"), layouts=LAYOUTS,
                 levels=LEVELS, leave_out=factory,
-                uncovered=outside_plot(*site.plot)
-                if site.plot and not site.to_hex else None)
+                uncovered=outside_plot(*plot)
+                if plot and not site.to_hex else None)
             lines += [IMAGE.sub(f"[{k}][{season}]=", line, count=1)
                       for line in got
                       if line.startswith("BackImage") or not (k or season)]
@@ -102,8 +155,8 @@ def bake_site(name: str, site: Site, root: Path) -> None:
 
 def main(sites: dict[str, Site], root: Path, bake=bake_site) -> None:
     """The command line of a scene: bake, or `--preview FILE` to draw
-    each building on grass in its six layouts instead.  A scene with a
-    building that takes more passes a `bake` of its own."""
+    each building on grass in its six layouts instead, its winter too.
+    A scene with a building that takes more passes a `bake` of its own."""
     ap = argparse.ArgumentParser()
     ap.add_argument("names", nargs="*", help="only these buildings")
     ap.add_argument("--preview", type=Path)
@@ -111,8 +164,10 @@ def main(sites: dict[str, Site], root: Path, bake=bake_site) -> None:
     for name in a.names or sites:
         site = sites[name]
         if a.preview:
-            preview(models(site)[0][:1], site.dims,
-                    a.preview.with_stem(f"{a.preview.stem}_{name}"),
-                    layouts=LAYOUTS, levels=LEVELS)
+            for season in range(1 + bool(site.winter)):
+                tag = f"{name}_winter" if season else name
+                preview(models(site, snow=bool(season))[0][:1], site.dims,
+                        a.preview.with_stem(f"{a.preview.stem}_{tag}"),
+                        layouts=LAYOUTS, levels=LEVELS)
         else:
             bake(name, site, root)

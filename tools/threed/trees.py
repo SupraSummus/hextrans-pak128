@@ -35,6 +35,8 @@ SKIRTS = (*(q for k in range(5) for q in
 
 # From the core out: `(radius, tone, share of gaps)`.
 SHELLS = ((0.66, 0.6, 0.0), (0.84, 0.9, 0.4), (1.0, 1.15, 0.5))
+# Of an airy tree, whose boughs show through: no core and small leaves.
+AIRY = ((0.72, 1.05, 0.45), (1.0, 1.45, 0.62))
 
 
 def shell(model, fr: Frame, s, p, z0, z1, r, outline, shader, bulge, n=9):
@@ -74,7 +76,7 @@ def boughs(model, fr: Frame, s, p, z0, z1, r, thick, n=9):
 
 
 def tree(model, fr: Frame, s, p, h, r, colour, outline=BROAD, *, z=0.0,
-         foot=0.22, evergreen=False, snow=False, bark=BARK):
+         foot=0.22, evergreen=False, snow=False, bark=BARK, airy=False):
     """A tree `h` tall on `z`, its crown `r` round from `foot * h` up;
     the winter one with `snow`.  `bark` is the trunk's."""
     z0, z1 = z + foot * h, z + h
@@ -82,10 +84,11 @@ def tree(model, fr: Frame, s, p, h, r, colour, outline=BROAD, *, z=0.0,
         add_frustum(model, fr, s, p, 0.008 + 0.02 * h, 0.006 + 0.008 * h,
                     z, z + 0.75 * h, bark, n=6)
     if not evergreen:
-        boughs(model, fr, s, p, z0, z1, r, 0.012 + 0.012 * h)
+        boughs(model, fr, s, p, z0, z1, r, 0.012 + (not airy) * 0.012 * h)
     centre = fr.world(s, p, 0)[:2]
-    size = 0.03 + 0.18 * r
-    for layer, (reach, tone, gaps) in enumerate(SHELLS):
+    size = 0.035 if airy else 0.03 + 0.18 * r
+    for layer, (reach, tone, gaps) in enumerate(AIRY if airy else SHELLS,
+                                                 start=airy):
         coat = foliage(colour, size, centre, tone, gaps, layer)
         if evergreen:
             coat.winter = foliage(colour, size, centre, tone, gaps, layer,

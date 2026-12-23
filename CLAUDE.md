@@ -203,6 +203,8 @@ A larger building gives that ground apart from its model, in `Site.to_hex`.
   +x SE and +y S, so `Dims=w,h` is a rhombus of hexes.
   Stand the building on the plot of its original,
   a rectangle inside the rhombus (`props.plot_of`).
+  Where that is too large for the hexes, as a square of 3x3 or 4x4 is,
+  `Site.shrink` bakes the whole model smaller.
   Scenes not yet remade so stand on a compact cluster of tiles:
   in `Dims=2,2` the back three round their shared vertex
   (`building_kit.RHOMBUS_FRAME`),
