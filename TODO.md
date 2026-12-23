@@ -103,12 +103,10 @@ and rebake the road stops, rail stops and parking.
 **Some docks and stops are boxes of a kit.**
 `tools.threed.square_diff` puts these furthest from pak128
 of the station buildings:
-the shipyard and the bulk dock (`hex_water`, 0.60 to 0.76)
-and the bus terminus (`hex_terminals`, 0.76 to 0.86).
+the shipyard and the bulk dock (`hex_water`, 0.60 to 0.76).
 The road and rail stops and the parkings score lower still
 (0.20 to 0.60), but their platforms and ground follow the hex.
-Next move: model the bus terminus on the plot of `tools/threed/plot.py`,
-its roof in front of the vehicles as `tools/threed/shelter.py` has it.
+Next move: model the shipyard on the plot of `tools/threed/plot.py`.
 
 **The suspended monorail lies on the roof of its depot.**
 The beam of `Schwebebahn_p_ground` is a front image
