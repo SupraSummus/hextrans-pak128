@@ -1,0 +1,277 @@
+"""The modern filling station: a long shop and the pumps under green
+roofs with grey ribs, a price board, white lamps and kerbed beds with
+young trees."""
+from __future__ import annotations
+
+import math
+
+from tools.threed.building_kit import ground, plot_corners
+from tools.threed.plot import (
+    box, edges, gateway, lathe, limb, on_wall, plate, sashes)
+from tools.threed.props import (
+    lying_tank, motorcar, rect, ring_solid, text_width, truck, turned_frame,
+    wall_sign)
+from tools.threed.render import Model
+from tools.threed.shaders import speckle_shader
+from tools.threed.solids import add_block, add_frustum
+from tools.threed.textures import render_coat, weathered, yard
+from tools.threed.trees import SPINDLE, tree
+
+DIMS = (3, 3)
+# The original's square; `Site.shrink` brings it inside the hexes.
+PLOT = (turned_frame(DIMS, 60), 1.86, 1.86)
+FR = PLOT[0]
+
+TARMAC = (90, 90, 90)
+GRASS = (114, 126, 54)
+KERB = (176, 170, 168)
+STONE = (124, 142, 128)
+PANE = (168, 190, 255)
+DOT = 0.021         # of the signs on the roofs, larger than the original's
+LEAF, DEEP = (0, 158, 0), (0, 112, 0)       # the roof's two greens
+RIB = (164, 164, 164)
+MINT = (190, 236, 224)
+YELLOW = (252, 246, 80)
+IRON = (18, 18, 18)
+
+# Kerbed beds: `s0, s1, p0, p1`.
+BEDS = ((1.62, 1.84, -1.84, -0.85), (1.4, 1.84, -0.14, 1.4),
+        (0.95, 1.84, 1.66, 1.84), (-1.84, -0.86, 1.6, 1.84),
+        (-1.84, -1.62, -1.84, -0.92), (-1.84, -1.64, 0.0, 1.6))
+
+
+def grounds():
+    lines = [(0.9 - 0.27 * k, 1.8, 0.74 - 0.27 * k, 1.8, 0.03, (150, 146, 62))
+             for k in range(7)]
+    lines += [(1.84, -0.84, 1.84, -0.15, 0.04, KERB),
+              (0.93, 1.84, -0.85, 1.84, 0.04, KERB),
+              (-1.84, -0.9, -1.84, 0.0, 0.04, KERB)]
+    lines += [(1.36, 1.0, 0.98, 1.0, 0.018, (170, 170, 170))]
+    # Bays: hatched for deliveries behind the shop, blue for the disabled.
+    for k in range(3):
+        a = 1.5 - 0.24 * k
+        lines.append((a, -1.5 + 0.24 * k, a - 0.16, -1.2 + 0.24 * k, 0.09,
+                      (120, 114, 50)))
+        a = -1.34 - 0.12 * k
+        lines.append((a, -1.3 + 0.2 * k, a + 0.1, -1.0 + 0.2 * k, 0.07,
+                      (112, 106, 52)))
+    signs = [(-0.42 + 0.05 * a, -0.66 + 0.05 * b, 0.03, (176, 190, 214))
+             for a, b in ((-1, -2), (0, -1), (1, -1), (0, 0), (1, 1), (-1, 1),
+                          (0, 2))]
+    return yard(FR, TARMAC, blotch=0.36, grain=0.12, lines=lines, discs=signs,
+                zones=((-0.62, -0.2, -0.85, -0.48, (72, 104, 156)),))
+
+
+def beds(model):
+    for s0, s1, p0, p1 in BEDS:
+        add_block(model, FR, s0, s1, p0, p1, 0.0, 0.035, KERB,
+                  side_color=(112, 110, 108))
+        add_block(model, FR, s0 + 0.045, s1 - 0.045, p0 + 0.045, p1 - 0.045,
+                  0.035, 0.04, GRASS, top_shader=yard(FR, GRASS, grain=0.4))
+    for s0, s1, p in ((0.95, 1.84, 1.835), (-1.84, -0.86, 1.835)):
+        add_block(model, FR, s0, s1, p - 0.015, p + 0.012, 0.0, 0.045,
+                  (240, 236, 126))
+
+
+def green_roof(model, s0, s1, p0, p1, z, rise, signs, skirt=MINT):
+    """Panels in two slopes up to a flat top, ribbed, a pennon on each
+    rib; `signs` of `(text, s)` stand on both long edges."""
+    f = FR
+
+    def ring(d, h):
+        return rect(s0 + d, s1 - d, p0 + d, p1 - d), h
+    w = (p1 - p0) / 2
+    steps = [ring(0.0, z), ring(0.0, z + 0.045), ring(0.2 * w, z + 0.72 * rise),
+             ring(0.75 * w, z + rise)]
+    for (a, za), (b, zb), colour in zip(steps, steps[1:], (skirt, LEAF, DEEP)):
+        ring_solid(model, f, a, za, b, zb, (112, 150, 120), side_color=colour)
+    for ringed, h in steps:
+        for a, b in edges(ringed):
+            limb(model, f, [(*a, h), (*b, h)], 0.02, RIB)
+    # A green lip under the skirt.
+    for a, b in edges(steps[0][0]):
+        limb(model, f, [(*a, z + 0.006), (*b, z + 0.006)], 0.016, (0, 140, 0))
+    n = round((s1 - s0) / 0.29)
+    flags = ((20, 100, 230), (60, 220, 10), (255, 240, 20))
+    for k in range(1, n):
+        s = s1 + (s0 - s1) * k / n
+        if s < s0 + 0.75 * w or s > s1 - 0.75 * w:
+            continue
+        for sgn in (-1, 1):
+            m = (p0 + p1) / 2
+            limb(model, f, [(s, m + sgn * w, z), (s, m + sgn * w, z + 0.045),
+                            (s, m + sgn * 0.8 * w, z + 0.72 * rise),
+                            (s, m + sgn * 0.25 * w, z + rise)], 0.018, RIB)
+        limb(model, f, [(s, m - 0.25 * w, z + rise),
+                        (s, m - 0.25 * w, z + rise + 0.09)], 0.016, IRON)
+        limb(model, f, [(s, m - 0.25 * w, z + rise + 0.08),
+                        (s - 0.07, m - 0.25 * w, z + rise + 0.09)], 0.022,
+             flags[k % 3])
+    for text, s in signs:
+        half = text_width(text, DOT) / 2 + 2 * DOT
+        for sgn, p in ((-1, p0), (1, p1)):
+            add_block(model, f, s - half, s + half, p - 0.012, p + 0.012,
+                      z + 0.03, z + 0.06 + 8.5 * DOT, DEEP)
+            wall_sign(model, f, text, (s, p), "s", sgn, z + 0.05, dot=DOT,
+                      ink=(226, 250, 240), board=LEAF)
+
+
+def shop(model):
+    s0, s1, p0, p1 = -1.06, 0.9, -1.6, -1.14
+    add_block(model, FR, -1.2, 1.22, -1.72, -0.8, 0.0, 0.02, (150, 150, 150),
+              top_shader=weathered((158, 158, 158), (126, 126, 126), size=0.3))
+    add_block(model, FR, s0, s1, p0, p1, 0.0, 0.3, STONE,
+              side_shader=render_coat(FR, STONE))
+    green = (4, 106, 8)
+    for side, wall in (("back p", p1), ("p", p0)):
+        for a, b in ((0.7, 0.16), (-0.42, -0.95)):
+            m, w = (a + b) / 2, a - b
+            plate(model, FR, side, wall, box(m - w / 2, m + w / 2, 0.07, 0.24),
+                  PANE)
+            for k in range(1, 4):
+                on_wall(model, FR, side, wall, (b + w * k / 4,), 0.014, 0.07,
+                        0.24, (108, 130, 206), 0.01)
+        gateway(model, FR, side, wall, -0.13, 0.27, 0.25, leaf=PANE,
+                frame=green, leaves=2)
+    for p in (-1.52, -1.26):
+        gateway(model, FR, "s", s1, p, 0.09, 0.24, leaf=green, frame=IRON)
+    sashes(model, FR, "back s", s0, (-1.37,), 0.26, 0.1, 0.13, glass=PANE,
+           frame=green)
+    for s in (0.94, -1.1):
+        for p in (-1.62, -1.12):
+            lathe(model, FR, s, p, [(0.0, 0.055, (92, 102, 96)),
+                                    (0.03, 0.055, (92, 102, 96)),
+                                    (0.03, 0.036, (128, 138, 130)),
+                                    (0.3, 0.036, (128, 138, 130))], n=10)
+    green_roof(model, -1.2, 1.0, -1.66, -1.06, 0.25, 0.22, (
+        ("COFFEE", 0.6), ("SERTCO", -0.15),
+        ("DELI", -0.9)))
+    # An air dish on the roof, a drinks machine and a bench below.
+    limb(model, FR, [(0.86, -1.24, 0.38), (0.86, -1.24, 0.47)], 0.014, IRON)
+    for side in ("s", "back s"):
+        plate(model, FR, side, 0.86, [
+            (-1.24 + 0.05 * math.cos(a), 0.5 + 0.05 * math.sin(a))
+            for a in (math.pi * k / 6 for k in range(12))], (206, 206, 206))
+    add_block(model, FR, 0.1, 0.24, -1.12, -1.03, 0.03, 0.14, (142, 12, 16),
+              side_shader=speckle_shader((132, 12, 16)))
+    add_block(model, FR, -0.62, -0.4, -1.06, -0.98, 0.03, 0.09,
+              (70, 136, 134))
+
+
+def pumps(model):
+    p0, p1 = 0.24, 0.84
+    green_roof(model, -1.24, 0.94, p0, p1, 0.29, 0.26, (
+        ("UNLEADED", 0.33), ("ETHANOL", -0.75)),
+        skirt=(0, 104, 0))
+    grey = (150, 150, 150)
+    for s in (0.72, -0.12, -0.92):
+        add_block(model, FR, s - 0.09, s + 0.09, 0.27, 0.86, 0.0, 0.03,
+                  (122, 122, 122))
+        for p in (0.36, 0.74):
+            lathe(model, FR, s, p, [(0.03, 0.085, grey), (0.05, 0.085, grey),
+                                    (0.05, 0.065, grey), (0.32, 0.065, grey)],
+                  n=12)
+        # Two pumps between the columns, hoses and all.
+        for p in (0.48, 0.62):
+            add_block(model, FR, s - 0.05, s + 0.05, p - 0.035, p + 0.035, 0.03,
+                      0.17, (222, 222, 220), side_shader=speckle_shader(
+                          (120, 96, 84)))
+            add_block(model, FR, s - 0.05, s + 0.05, p - 0.037, p + 0.037, 0.17,
+                      0.2, (226, 186, 40))
+
+
+def price_board(model):
+    s0, s1, p0, p1 = 1.42, 1.74, 0.5, 0.65
+    pine = (0, 98, 4)
+    for s in (s0 + 0.06, s1 - 0.06):
+        lathe(model, FR, s, (p0 + p1) / 2, [(0.0, 0.05, (166, 166, 166)),
+                                            (0.22, 0.05, (166, 166, 166))],
+                                            n=10)
+    add_block(model, FR, s0, s1, p0, p1, 0.2, 0.92, pine)
+    add_block(model, FR, s0 - 0.008, s1 + 0.008, p0 - 0.008, p1 + 0.008, 0.9,
+              0.92, MINT, top_shader=speckle_shader((0, 84, 4)))
+    m = (s0 + s1) / 2
+    for side, wall, way in (("back p", p1, 1), ("p", p0, -1)):
+        wall_sign(model, FR, "SP", (m, wall), "s", way, 0.71, dot=0.0165,
+                  ink=MINT, board=None, off=0.006, bold=True)
+        plate(model, FR, side, wall, box(s0 + 0.05, s1 - 0.05, 0.27, 0.64),
+              (0, 66, 2))
+        for k in range(5):
+            z = 0.3 + 0.068 * k
+            plate(model, FR, side, wall, box(m - 0.09, m + 0.09, z, z + 0.036),
+                  (10, 190, 10), off=0.01)
+
+
+def tall_lamp(model, s, p, ds, dp):
+    white = (244, 244, 244)
+    add_block(model, FR, s - 0.07, s + 0.07, p - 0.07, p + 0.07, 0.0, 0.045,
+              (92, 96, 92))
+    limb(model, FR, [(s, p, 0.03), (s, p, 1.1), (s + ds, p + dp, 1.18)], 0.032,
+         white)
+    add_block(model, FR, s + ds - 0.03, s + ds + 0.03, p + dp - 0.03,
+              p + dp + 0.03, 1.13, 1.16, (255, 246, 70))
+
+
+CARS = (
+    (0.83, -0.47, -90, (232, 22, 36), "estate"),
+    (0.34, -0.6, -90, (10, 226, 100), "saloon"),
+    (-0.8, -0.48, -90, (190, 60, 150), "saloon"),
+    (-1.42, -1.12, -90, (10, 46, 176), "saloon"),
+    (0.33, 0.6, -90, (32, 76, 104), "saloon"),
+    (0.17, 1.02, -90, (252, 188, 60), "saloon"),
+    (-0.52, 0.98, -90, (226, 14, 20), "old"),
+    (-1.36, 0.42, -90, (136, 4, 30), "saloon"))
+
+
+def modern_fuel_station():
+    model = Model()
+    ground(model, grounds(), DIMS, plot_corners(*PLOT))
+    beds(model)
+    shop(model)
+    pumps(model)
+    price_board(model)
+    for s, p, ds, dp in ((1.72, -0.05, -0.22, 0.0), (1.7, 1.52, -0.22, 0.0),
+                         (-1.72, 0.0, 0.0, -0.2), (-1.68, 1.54, 0.0, -0.2)):
+        tall_lamp(model, s, p, ds, dp)
+    for s, p in ((1.72, -1.69), (1.74, -0.97), (-1.74, -1.67), (-1.74, -0.98)):
+        tree(model, FR, s, p, 0.72, 0.24, (92, 102, 26), foot=0.34, airy=True)
+    for s, p in ((1.6, 0.18), (1.6, 1.09), (-1.75, 0.2), (-1.75, 0.68),
+                 (-1.75, 1.14)):
+        tree(model, FR, s, p, 0.34, 0.095, (166, 186, 56), SPINDLE, foot=0.16)
+    for s, p, a, colour, kind in CARS:
+        motorcar(model, FR, s, p, colour, a=a, kind=kind)
+    # The delivery: a blue tanker inside a row of cones.
+    steel = (108, 126, 172)
+    truck(model, FR, -1.36, 1.38, a=180, cab=(74, 96, 140), load="flat",
+          colour=(110, 70, 80), length=0.66)
+    lying_tank(model, FR, -1.27, 1.38, 0.17, 0.44, 0.095, steel)
+    for side, wall in (("back p", 1.478), ("p", 1.282)):
+        plate(model, FR, side, wall, box(-1.45, -1.12, 0.16, 0.19),
+              (206, 200, 40))
+    for s, p in ((-1.42, 0.95), (-1.22, 1.1), (-0.9, 1.26), (-0.76, 1.5)):
+        add_frustum(model, FR, s, p, 0.045, 0.045, 0.0, 0.012, (240, 122, 10),
+                    n=6)
+        add_frustum(model, FR, s, p, 0.034, 0.008, 0.012, 0.12, (252, 132, 10),
+                    n=8)
+    # The skip behind the shop.
+    navy = (12, 12, 142)
+    ring_solid(model, FR, rect(1.36, 1.56, -1.66, -1.38), 0.0,
+               rect(1.32, 1.6, -1.7, -1.34), 0.17, navy)
+    add_block(model, FR, 1.36, 1.56, -1.66, -1.38, 0.17, 0.175, (30, 30, 50))
+    # Road signs and a hydrant at the drives.
+    for side, wall in (("s", 1.44), ("back s", 1.42)):
+        plate(model, FR, side, wall, [
+            (1.69 + 0.065 * math.cos(a), 0.17 + 0.065 * math.sin(a))
+            for a in (math.pi * k / 6 for k in range(12))], navy)
+        plate(model, FR, side, wall, box(1.672, 1.7, 0.14, 0.2),
+              (236, 236, 240), off=0.012)
+    limb(model, FR, [(1.43, 1.69, 0.0), (1.43, 1.69, 0.12)], 0.02, RIB)
+    lathe(model, FR, 1.07, 1.75, [(0.03, 0.035, (150, 10, 10)),
+                                  (0.1, 0.035, (150, 10, 10)),
+                                  (0.13, 0.0, (150, 10, 10))], n=8)
+    lathe(model, FR, -0.02, 1.72, [(0.0, 0.1, KERB), (0.03, 0.1, KERB)], n=10)
+    limb(model, FR, [(-0.02, 1.72, 0.03), (-0.02, 1.72, 0.19)], 0.014, RIB)
+    for side, wall in (("back p", 1.725), ("p", 1.715)):
+        plate(model, FR, side, wall, [(-0.02, 0.15), (0.03, 0.195),
+                                      (-0.02, 0.24), (-0.07, 0.195)], YELLOW)
+    return model
