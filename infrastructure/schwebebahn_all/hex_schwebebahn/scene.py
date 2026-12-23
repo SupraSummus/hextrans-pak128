@@ -12,7 +12,7 @@ The bridge is the beam alone, on legs at both its ends.
 from __future__ import annotations
 
 from dataclasses import dataclass
-from functools import partial
+from itertools import chain
 from pathlib import Path
 
 import numpy as np
@@ -23,78 +23,70 @@ from tools.threed import through_stop
 from tools.threed import viaduct as vd
 from tools.threed import way_surface as ws
 from tools.threed.building_kit import rewrite_images
-from tools.threed.way import edge_midpoint
+from tools.threed.old_sheets import REPO
+from tools.threed.square_diff import straights
 from tools.threed.way_bake import back_front, bake_way_atlases, dat_image_lines
 
 from .station import station
 
 ROOT = Path(__file__).resolve().parents[1]
 
-RUST, RUST_DARK = (196, 88, 28), (138, 52, 18)
-STEEL = (122, 164, 204)
-STEEL_DARK = (72, 104, 140)
+RUST, RUST_DARK = (190, 98, 24), (140, 62, 14)
+STEEL, STEEL_DARK = vd.RAILING, vd.STEEL_DARK
 
-BEAM_W = 0.095             # half the beam's width
-LOW, HIGH = 0.46, 0.55     # its foot and top
+BEAM_W = 0.058             # half the beam's width
+LOW, HIGH = 0.46, 0.53     # its foot and top
 SPLIT = 0.12
 
 
-@dataclass(frozen=True)
-class Beam(vd.wt.CrossSection):
-    """The top of the beam: a rusty plate, cross-ribs of steel on it."""
+class Beam(ws.Painted):
+    """The floor of the beam: a rusty plate between its lower chords."""
+    z, layer, outer_w = LOW + 0.012, "front", BEAM_W
 
-    def paint_edges(self, model, edges) -> None:
-        rust, steel = np.array(RUST, float), np.array(STEEL, float)
-
-        def shader(wx, wy, sx, sy):
-            f = ws.centreline_field(edges, wx, wy)
-            t = f.s / (ws.STRAIGHT / 12)
-            u = t - np.floor(t)
-            zig = np.where(np.floor(t) % 2 < 1, u, 1.0 - u)
-            rib = (u < 0.14) | \
-                (np.abs(zig * 2 - 1 - f.v / BEAM_W) < 0.22)
-            k = 0.86 + 0.24 * ws.pixel_noise(sx, sy, 1)
-            rgb = np.where(rib[:, None], steel, rust * k[:, None])
-            return rgb / ws.FLAT_SHADE, f.d < BEAM_W
-        model.add_quad(ws.hex_cover_quad(HIGH - 0.02), (0, 0, 0),
-                       layer="front", shader=shader)
+    def shade(self, f, sx, sy, *, legs=2, edge=None):
+        k = 0.86 + 0.24 * ws.pixel_noise(sx, sy, 1)
+        return np.array(RUST, float) * k[:, None] / ws.FLAT_SHADE, \
+            f.d < BEAM_W
 
 
 @dataclass(frozen=True)
 class Girders:
-    """The lattice sides of the beam."""
+    """The lower chords of the beam, a rail to each side, and struts from
+    them to the one chord on top, over the middle of the way."""
 
     def build(self, model, plan, half_w):
-        for side in plan.sides(half_w):
-            ts = side.nodes(0.12)
-            for k, (t0, t1) in enumerate(zip(ts, ts[1:])):
-                a, b = side.point(t0), side.point(t1)
-                for z, half, colour in ((LOW, 0.013, RUST),
-                                        (HIGH, 0.013, STEEL)):
-                    vd.beam(model, (*a, z), (*b, z), half, colour, "front")
-                z0, z1 = (LOW, HIGH)[::1 if k % 2 else -1]
-                vd.beam(model, (*a, z0), (*b, z1), 0.009, RUST_DARK, "front")
+        for side, ridge in zip(plan.sides(half_w), plan.sides(0.004)):
+            ts = side.nodes(0.125)
+            for t0, t1 in zip(ts, ts[1:]):
+                a, b = (*side.point(t0), LOW), (*side.point(t1), LOW)
+                c, d = (*ridge.point(t0), HIGH), (*ridge.point(t1), HIGH)
+                vd.beam(model, a, b, 0.012, RUST_DARK, "front")
+                vd.beam(model, c, d, 0.011, STEEL, "front")
+                vd.beam(model, a, c, 0.007, STEEL, "front")
+                vd.beam(model, b, c, 0.006, STEEL, "front")
 
 
 @dataclass(frozen=True)
 class Portals:
     """Legs from the ground, `ground` under the way, leaning in to a
-    cross-beam over the track, at each edge of the tile in `at`, or at
-    all the way crosses."""
+    cross-beam over the track, at each edge of the tile the way
+    crosses, or those `toward` that direction."""
     ground: float
-    at: tuple[str, ...] | None = None
-    foot: float = 0.46
-    head: float = 0.2
+    toward: tuple[float, float] | None = None
+    foot: float = 0.47
+    head: float = 0.3
 
     def build(self, model, plan, half_w):
-        for e in self.at or plan.edges:
-            m = np.array(edge_midpoint(e))
+        for m, _ in plan.ends:
+            if self.toward and \
+                    m[0] * self.toward[0] + m[1] * self.toward[1] < 0.0:
+                continue
             fr = vd.Frame(-m, origin=tuple(m))
-            top = HIGH + 0.05
+            top = HIGH + 0.03
             for sign in (-1, 1):
                 self._leg(model, fr, sign, top)
-            vd.beam(model, fr.world(0.0, -self.head - 0.05, top),
-                    fr.world(0.0, self.head + 0.05, top), 0.022, RUST,
+            vd.beam(model, fr.world(0.0, -self.head - 0.01, top),
+                    fr.world(0.0, self.head + 0.01, top), 0.02, RUST,
                     "front")
 
     def _leg(self, model, fr, sign, top):
@@ -103,17 +95,17 @@ class Portals:
         def at(z, s):
             f = (z - self.ground) / (top - self.ground)
             p = sign * (self.foot + (self.head - self.foot) * f)
-            return fr.world(s * (1.0 - 0.4 * f), p, z)
+            return fr.world(s, p, z)
 
         for lo, hi, layer in ((self.ground, SPLIT, "back"),
                               (SPLIT, top, "front")):
-            n = max(1, round((hi - lo) / 0.12))
+            n = max(1, round((hi - lo) / 0.08))
             zs = np.linspace(lo, hi, n + 1)
-            for s in (0.0, 0.07):
-                vd.beam(model, at(lo, s), at(hi, s), 0.016, STEEL, layer)
+            for s in (0.0, 0.045):
+                vd.beam(model, at(lo, s), at(hi, s), 0.012, STEEL, layer)
             for k, (z0, z1) in enumerate(zip(zs, zs[1:])):
-                s0, s1 = (0.0, 0.07)[::1 if k % 2 else -1]
-                vd.beam(model, at(z0, s0), at(z1, s1), 0.01, STEEL_DARK,
+                s0, s1 = (0.0, 0.045)[::1 if k % 2 else -1]
+                vd.beam(model, at(z0, s0), at(z1, s1), 0.007, STEEL_DARK,
                         layer)
 
 
@@ -137,13 +129,8 @@ class Hanging:
 
     def build(self, add, span, deck):
         ways = track()
-        if span.kind != "span":
-            inland = rb.EDGES[add.turn]
-            # The edge at the tile's landward end.
-            ax, ay, _ = add._rot((0.0, 1.0, 0.0))
-            edge = min(inland, key=lambda e: ax * edge_midpoint(e)[0]
-                       + ay * edge_midpoint(e)[1])
-            ways = track(Portals(0.0, at=(edge,)))
+        if span.kind not in br.SPANS:
+            ways = track(Portals(0.0, toward=add._rot((0.0, -1.0, 0.0))[:2]))
         rb.RoadDeck(ways).build(add, span, deck)
 
 
@@ -152,10 +139,17 @@ BRIDGE = br.BridgeParams(
 
 STOPS = [through_stop.Stop("Suspended_Monorail_Bahnhof_Modern",
                            "schwebebahn_bahnhof", station)]
-# pak128 drew it in one state, which does not end.
-square_views = partial(through_stop.square_views,
-                       "infrastructure/schwebebahn_all", STOPS,
-                       drawn=((0, False),))
+
+
+def square_views():
+    """What `square_diff` compares: the ways, the bridge and the stop,
+    which pak128 drew in one state, one that does not end."""
+    folder = ROOT.relative_to(REPO)
+    dat = folder / "SchwebebahnWays.dat"
+    ways = (straights(f"{dat}/{name}", way) for name, _, way, _ in WAYS)
+    return [*chain(*ways), *br.square_views((BRIDGE,), ROOT, dat.name),
+            *through_stop.square_views(folder.as_posix(), STOPS,
+                                       drawn=((0, False),))]
 
 
 def bake_pakset() -> None:

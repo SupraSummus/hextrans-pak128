@@ -58,6 +58,16 @@ def add_solid(model: Model, bottom, top, color, layer="back", *,
                  [normals[i], normals[j], normals[j], normals[i]])
 
 
+def steady(model: Model, start: int = 0) -> Model:
+    """Round the vertices from `start` on, the last step of a builder.
+    Many edges run through the middle of pixels: so they fall on the same
+    side of it whatever the last bit of a root or a sine is, which differs
+    from machine to machine."""
+    model.verts[start:] = [tuple(round(float(c), 9) for c in v)
+                           for v in model.verts[start:]]
+    return model
+
+
 def _ring_normals(bottom, top):
     """Normal at each corner of the side of a frustum between two
     horizontal rings: out from the axis, tilted up as the side leans

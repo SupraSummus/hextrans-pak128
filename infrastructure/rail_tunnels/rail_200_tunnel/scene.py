@@ -9,7 +9,7 @@ from pathlib import Path
 
 from infrastructure.tunnel_params import RAIL_200_TUNNEL, make_tunnel
 
-PORTAL, bake_pakset = make_tunnel(
+bake_pakset, square_views = make_tunnel(
     RAIL_200_TUNNEL, out_dir=Path(__file__).resolve().parent.parent)
 
 
