@@ -243,19 +243,10 @@ Next move: look at their layouts 1 to 3 (`square_stitch.canvas`),
 correct the sides that were made up,
 and list the views with `square_diff.all_sides`.
 
-**Two farm tractors.**
-`props.tractor` is pak128's, with a bonnet, round wheels and hubs;
-`factory_kit.tractor` is the older one of blocks,
-which only `factories/hex_country` still uses.
-Next move: remodel its farms after their originals with the new one
-and delete the other.
-
-**Three tipped heaps.**
-`props.pile`, `hex_quarries.pile` and `factory_kit.heap`
-draw the same loose heap,
-the first two as uneven ground, the last as stacked cones.
-Next move: use `props.pile` in the scenes with the other two,
-its shader an argument for the strata of the quarries.
+**Two tipped heaps.**
+`props.pile` and `factory_kit.heap` draw the same loose heap,
+the first as uneven ground, the other as stacked cones.
+Next move: use `props.pile` in the scenes with the other.
 
 **Steel parts of `factory_kit` carry a brick grain.**
 Tanks, silos and steel chimneys are painted by `speckle_shader`,

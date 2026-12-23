@@ -279,18 +279,6 @@ def lorry(model, fr: Frame, s, p, *, cab=(170, 40, 36), box=(214, 210, 200),
               p + w - 0.012, 0.09, 0.125, (70, 86, 104))
 
 
-def tractor(model, fr: Frame, s, p, colour=(190, 40, 30)):
-    """A small tractor along `s`, bonnet towards `+s`."""
-    for ds, r in ((-0.05, 0.045), (0.06, 0.03)):
-        for dp in (-0.05, 0.05):
-            add_block(model, fr, s + ds - r, s + ds + r, p + dp - 0.012,
-                      p + dp + 0.012, 0.0, 2 * r, (40, 40, 40))
-    add_block(model, fr, s - 0.06, s + 0.09, p - 0.035, p + 0.035, 0.03,
-              0.08, colour)
-    add_block(model, fr, s - 0.07, s - 0.01, p - 0.04, p + 0.04, 0.08, 0.15,
-              (70, 86, 104))
-
-
 def lattice_tower(model, fr: Frame, s, p, base, top, h, color, *,
                   levels=None, w=0.025, z0=0.0):
     """Four legs leaning in from `base` to `top` half-width, `h` high
