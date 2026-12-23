@@ -476,7 +476,7 @@ def grain_farm():
         for p in (0.95, 1.11):
             wheel(model, FR, s, p, 0.04, (90, 84, 60), w=0.02)
     motorcar(model, FR, -0.24, -0.74, (216, 164, 62), a=180)
-    motorcar(model, FR, -0.62, -0.24, (112, 122, 180), a=-90, kind="estate")
+    motorcar(model, FR, -0.62, -0.28, (112, 122, 180), a=-90, kind="estate")
     truck(model, FR, -0.32, -0.3, a=-67, cab=(226, 226, 220), load="flat")
     lorry = along(FR, -0.32, -0.3, -67)
     add_beam(model, lorry.world(0.05, 0, 0.05), lorry.world(0.05, 0, 0.23),

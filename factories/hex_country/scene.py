@@ -298,7 +298,7 @@ def cotton_field():
         for q in (-0.068, 0.068):
             add_block(model, f, x - 0.022, x + 0.022, q - 0.008, q + 0.008, 0,
                       0.044, (44, 42, 42))
-    motorcar(model, fr, -0.88, -0.62, (70, 96, 130), a=90, kind="old")
+    motorcar(model, fr, -0.88, -0.55, (70, 96, 130), a=90, kind="old")
     rails(model, fr, *edge_runs(hs, hp, (-0.25, 0.15)))
     for k, (s, p, h) in enumerate(((-1.8, -1.55, 0.85), (-1.8, -0.4, 0.75),
                                    (-1.8, 0.85, 0.7), (-0.75, -1.58, 0.55),

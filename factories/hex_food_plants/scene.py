@@ -41,7 +41,7 @@ GLASS = (62, 80, 108)
 WHITE = (232, 230, 222)
 
 
-def bays(s0, s1, p, n, *, across=False, length=0.17):
+def bays(s0, s1, p, n, *, across=False, length=0.22):
     """White lines round `n` parking bays from `s0` to `s1`, the bays
     crossing the line `p`."""
     out = []
@@ -257,7 +257,7 @@ def cannery():
                                    (1.0, -0.95, 0.6), (1.55, -1.35, 0.66),
                                    (1.6, -0.6, 0.55))):
         leafy(model, fr, s, p, h, seed=k)
-    parked(model, fr, [(-1.45 + 0.2 * k, 0.66) for k in (0, 2)], a=90, seed=1)
+    parked(model, fr, [(-0.55, 0.05), (-0.55, 0.5)], seed=1)
     return model, mouth
 
 
@@ -701,7 +701,7 @@ def chicken_farm():
     cp = along(fr, -1.35, 1.1)
     add_frustum(model, cp, 0, 0, 0.3, 0.3, 0.0, 0.008, (56, 86, 120), n=16,
                 top_shader=water(fr, (56, 86, 120)))
-    motorcar(model, fr, 1.75, 1.2, (52, 92, 170), a=90, kind="estate")
+    motorcar(model, fr, 1.75, 1.23, (52, 92, 170), a=90, kind="estate")
     truck(model, fr, 0.35, 0.57, cab=(190, 150, 50), colour=(214, 206, 180))
     # Hens at large.
     rng = random.Random(4)

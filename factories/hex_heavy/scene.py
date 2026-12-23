@@ -370,19 +370,19 @@ def car_assembly_plant():
         fir(model, fr, 0.54, p, 0.24, seed=k)
     for p in (1.15, 1.4, 1.65):
         fir(model, fr, 0.8, p, 0.3)
-    parked(model, fr, [(0.78, -0.85 + 0.21 * k) for k in (0, 1, 3, 5, 6, 8)],
+    parked(model, fr, [(0.8, -0.85 + 0.21 * k) for k in (0, 1, 3, 5, 6, 8)],
            seed=2)
     # New cars on the lot, row on row, a transporter loading.
     rng = random.Random(6)
-    for i in range(3):
+    for i in range(2):
         for j in range(17):
             if rng.random() < 0.12:
                 continue
-            motorcar(model, fr, 1.49 + 0.28 * i, -3.15 + 0.215 * j,
+            motorcar(model, fr, 1.46 + 0.43 * i, -3.15 + 0.215 * j,
                      CAR_PAINT[rng.randrange(len(CAR_PAINT))],
                      kind=("saloon", "estate")[i % 2])
     for j in range(15):
-        motorcar(model, fr, 2.36, -3.15 + 0.215 * j,
+        motorcar(model, fr, 2.32, -3.15 + 0.215 * j,
                  CAR_PAINT[(j // 2) % len(CAR_PAINT)])
     f = along(fr, 1.5, 1.35, 180)
     truck(model, fr, 1.5, 1.35, a=180, cab=(60, 110, 176), load="flat",

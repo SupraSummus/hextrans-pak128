@@ -12,8 +12,8 @@ from tools.threed.plot import (
     GLASS, LAWN, PLOT, SLATE, WHITE, arches, broadleaf, gabled, lathe, limb,
     on_wall, paved, platform, railing)
 from tools.threed.props import (
-    along, hedge, pitched, rect, ring_solid, shade, shrub, steel_tank, truck,
-    wall_sign, wheels)
+    along, hedge, motorcar, pitched, rect, ring_solid, shade, shrub,
+    steel_tank, truck, wall_sign, wheels)
 from tools.threed.render import METAL
 from tools.threed.shaders import speckle_shader
 from tools.threed.sights import dormer, stack, steps
@@ -468,31 +468,15 @@ def bulk(model, fr, look):
         on_ground(model, fr, t, t + 0.08, 0.14, 0.16, YELLOW)
 
 
-def big_car(model, fr: Frame, s, p, colour):
-    """A saloon along `p`, half a bay long as pak128 drew them here."""
-    f = along(fr, s, p, -90)
-    pane, lo = (206, 232, 236), shade(colour, 0.7)
-    wheels(model, f, (-0.13, 0.12), 0.09, 0.035)
-    ring_solid(model, f, rect(-0.21, 0.21, -0.09, 0.09), 0.03,
-               rect(-0.205, 0.205, -0.085, 0.085), 0.09, colour, side_color=lo)
-    ring_solid(model, f, rect(-0.14, 0.12, -0.08, 0.08), 0.09,
-               rect(-0.08, 0.04, -0.06, 0.06), 0.15, colour, side_color=pane)
-    for q in (-0.06, 0.06):
-        add_block(model, f, 0.2, 0.212, q - 0.02, q + 0.02, 0.055, 0.075,
-                  (250, 246, 214))
-        add_block(model, f, -0.212, -0.2, q - 0.02, q + 0.02, 0.055, 0.075,
-                  (190, 30, 26))
-
-
 def car_park(model, fr, look):
-    """Six big cars inside a palisade under lamps, a hut at the gate."""
+    """Six cars inside a palisade under lamps, a hut at the gate."""
     pale = (212, 212, 212)
     paved(model, fr, look, (138, 146, 128), setts=0.045, grain=0.5)
     for (s, p), colour in zip(
             ((s, p) for s in (-0.35, -0.02, 0.31) for p in (-0.28, 0.2)),
             ((226, 208, 144), (186, 98, 84), (40, 92, 130), (176, 62, 140),
              (200, 70, 160), (228, 236, 244))):
-        big_car(model, fr, s, p, colour)
+        motorcar(model, fr, s, p, colour, a=-90)
     c = 0.6
     for a, b in (((-c, -c), (c, -c)), ((c, -c), (c, -0.05)),
                  ((c, 0.33), (c, c)), ((c, c), (-c, c)), ((-c, c), (-c, -c))):

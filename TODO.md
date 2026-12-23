@@ -190,16 +190,6 @@ Only every paint chosen anew would gain, 0.449 to 0.465,
 Next move: when a tool reads the paints off the originals for all scenes,
 as `cityhouses/measure.py` does for the houses, change the light with it.
 
-**Parked cars are two thirds the size pak128 drew them.**
-On the buildings a parked car measures 26 to 30 px across
-(`oilkraftwerk`, `shopping_mall`, `CHURCH_05`, `supermarket`),
-0.39 long at the scale of our plots;
-`props.motorcar` is 0.26 long, 19 px,
-the median length of the cars in `citycars/`.
-Next move: draw `motorcar` 1.5 times as large
-and look at it in game next to the traffic:
-the plots are 1.24 times larger than pak128's, the traffic is not.
-
 **Each phase of an animation is a whole sheet.**
 `sites.bake_site` writes all cells again for every phase,
 so the two flames of `oilkraftwerk`,

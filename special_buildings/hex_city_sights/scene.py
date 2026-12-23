@@ -160,7 +160,7 @@ def firestation():
               0.2, glass=(130, 156, 170))
     fire_engine(model, fr, 1.0, 0.27, 90)
     fire_engine(model, fr, 0.68, 0.22, 90)
-    motorcar(model, fr, 0.34, 0.36, (236, 236, 232), a=90, kind="van")
+    motorcar(model, fr, 0.34, 0.42, (236, 236, 232), a=90, kind="van")
     # The siren on the roof: a ring of horns.
     for k in range(8):
         a = k * math.pi / 4
@@ -628,7 +628,7 @@ def radiant():
               (184, 168, 162))
     person(model, fr, 0.05, -1.4, k=0, z=roof)
     # Cars on the forecourt, a white fence round it.
-    motorcar(model, fr, 0.98, -1.5, (244, 232, 40), a=90)
+    motorcar(model, fr, 0.95, -1.5, (244, 232, 40), a=90)
     motorcar(model, fr, 1.15, -1.5, (220, 30, 40), a=90)
     motorcar(model, fr, 1.4, -0.85, (244, 208, 40), a=90, kind="van")
     fence(model, [(fr.world(*a, 0)[:2], fr.world(*b, 0)[:2]) for a, b in (

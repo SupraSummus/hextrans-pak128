@@ -200,8 +200,8 @@ def sand_quarry():
     conveyor(model, fr.world(0.45, 1.0, 0.03), fr.world(1.15, 0.45, 0.46),
              0.05)
     pile(model, fr, 1.2, 0.38, 0.27, 0.3, (232, 212, 146))
-    motorcar(model, fr, 2.0, -0.35, (70, 110, 170), a=90)
-    motorcar(model, fr, 2.2, 0.0, (230, 230, 226), a=90, kind="van")
+    motorcar(model, fr, 2.05, -0.35, (70, 110, 170), a=90)
+    motorcar(model, fr, 2.2, 0.1, (230, 230, 226), a=90, kind="van")
     for s, p in ((2.45, -2.0), (1.6, -2.0), (-2.5, -1.95), (-2.5, 1.95),
                  (2.45, 1.9), (0.9, 1.98), (2.5, 1.3)):
         shrub(model, fr, s, p, 0.09, colour=(96, 120, 52))
