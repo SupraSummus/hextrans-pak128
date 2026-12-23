@@ -16,7 +16,12 @@ import numpy as np
 
 from .bespoke import bake_distinct
 from .building_kit import rewrite_images
-from .render import HEX_SUN_DIR, Material, Model, SpriteCamera, dot, render
+from .hex_synth import HexGeom
+from .render import (
+    HEX_SUN_DIR, SQUARE_VIEW, SUN_DIR, Material, Model, SpriteCamera,
+    SquareCamera, dot, hex_view, render,
+)
+from .solids import steady
 from .special_colours import lit
 
 # The headings in the order the engine has them, clockwise from SE.
@@ -27,12 +32,15 @@ ANGLES = {h: math.radians(-30 - 30 * i) for i, h in enumerate(HEADINGS)}
 # `lit` has put the light in the colour.
 AS_PAINTED = Material(glow=1.0)
 
-# Cosine and sine of the camera's height over the horizon.
-_ELEV = math.sqrt(2 / 3), math.sqrt(1 / 3)
-_SUN = np.array(HEX_SUN_DIR[:2]) / math.hypot(*HEX_SUN_DIR[:2])
+# The same of pak128's eight views.
+SQUARE_ANGLES = {h: math.radians(45 * i) for i, h in enumerate(
+    ("e", "ne", "n", "nw", "w", "sw", "s", "se"))}
+# What has no heading is drawn once, as `draw("se")` shows it: forwards is
+# 30 degrees below the right of the screen, where "e" is 45 below it.
+SQUARE_STILL = math.radians(15)
 
 
-def light(normal) -> float:
+def light(normal, sun=HEX_SUN_DIR) -> float:
     """How bright a face shows its paint: a roof and a wall square to the
     camera as painted, a wall lighter towards the sun and darker away
     from it, so that a vehicle turns in the light as it drives."""
@@ -40,7 +48,7 @@ def light(normal) -> float:
     flat = math.hypot(x, y)
     if flat < 1e-6:
         return 1.0
-    towards = -(x * _SUN[0] + y * _SUN[1]) / flat
+    towards = -(x * sun[0] + y * sun[1]) / flat / math.hypot(*sun[:2])
     wall = 0.80 + 0.28 * max(towards, 0.0)
     return wall + (1.0 - wall) * max(z, 0.0)
 
@@ -116,9 +124,11 @@ class Body:
                            pts[i + 1][k]],
                           colours(i, (turn[k] + turn[k + 1]) / 2), mid)
 
-    def draw(self, heading: str, camera: SpriteCamera) -> np.ndarray:
-        c, s = math.cos(ANGLES[heading]), math.sin(ANGLES[heading])
+    def posed(self, angle: float, view, sun) -> Model:
+        """Turned by `angle` radians, with the faces that `view` shows."""
+        c, s = math.cos(angle), math.sin(angle)
         spin = np.array([[c, -s, 0.0], [s, c, 0.0], [0.0, 0.0, 1.0]])
+        eye = view.to_camera()
         m = Model()
         for pts, n, colour in self.faces:
             # exact sums, not a BLAS product (`render.dot`)
@@ -126,10 +136,25 @@ class Body:
                            for row in spin) for p in pts]
             normal = [math.sumprod(map(float, row), map(float, n))
                       for row in spin]
-            if normal[2] * _ELEV[1] - normal[1] * _ELEV[0] <= 1e-9:
+            if dot(normal, eye) <= 1e-9:
                 continue        # turned away; one sees through a gap
-            m.add_quad(world, lit(colour, light(normal)), material=AS_PAINTED)
-        return render(m, camera)
+            m.add_quad(world, lit(colour, light(normal, sun)),
+                       material=AS_PAINTED)
+        return steady(m)
+
+    def draw(self, heading: str, camera: SpriteCamera) -> np.ndarray:
+        return render(self.posed(ANGLES[heading], hex_view(HexGeom()),
+                                 HEX_SUN_DIR), camera)
+
+    def draw_square(self, heading: str, size: int) -> np.ndarray:
+        """The view of it that pak128 has, in the middle of `size` px;
+        `heading` is "" for what has none."""
+        m = self.posed(SQUARE_ANGLES.get(heading, SQUARE_STILL), SQUARE_VIEW,
+                       SUN_DIR)
+        # The camera has the origin in column 64; this is a step to the right.
+        right = (size / 2 - 64) / 128
+        return render(m.turned(0, (0, 0), (right, right)),
+                      SquareCamera(img_size=size, screen_center_y=size / 2))
 
 
 # --- Sheets ---------------------------------------------------------------------
