@@ -14,7 +14,7 @@ from .shaders import speckle_shader
 from .solids import (
     Frame, add_block, add_face, add_frustum, ngon)
 from .textures import (
-    curtain, flowers, foliage, glazing, masonry, mesh, render_coat, stripes)
+    flowers, foliage, masonry, mesh, render_coat, stripes)
 
 GOLD = (222, 186, 70)
 
@@ -278,13 +278,3 @@ def slide(model, fr: Frame, s, p, *, a=0.0, colour=(214, 74, 50)):
     pts = [f.world(-0.08, -0.03, 0.13), f.world(0.12, -0.03, 0.015),
            f.world(0.12, 0.03, 0.015), f.world(-0.08, 0.03, 0.13)]
     add_face(model, pts, colour, outward=f.world(0, 0, -1), material=METAL)
-
-
-def glass_house(model, fr: Frame, s0, s1, p0, p1, eave, ridge, *,
-                glass=(150, 184, 176), bar=(226, 232, 228)):
-    """A greenhouse."""
-    pitched(model, fr, s0, s1, p0, p1, eave, ridge,
-            curtain(fr, glass, bar, t=0.09, z=0.1, bar=0.16), glass,
-            wall_colour=glass, over=0.0, thick=0.012,
-            tiles=lambda f, c: glazing(f, c, bar, s=0.09, p=0.1))
-
