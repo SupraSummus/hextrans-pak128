@@ -170,6 +170,26 @@ def pitched(model, fr: Frame, s0, s1, p0, p1, eave, ridge, wall, roof, *,
                          rf.world(s, 0, ridge)], wall_colour, outward=centre,
                  shader=wall)
 
+def lean_to(model, fr: Frame, a, b, p0, p1, colour, *, t=0.014, **kw):
+    """A roof sloping from `a` to `b`, points `(s, z)`, `t` thick."""
+    ring = [(*a, p0), (*b, p0), (*b, p1), (*a, p1)]
+    add_solid(model, [fr.world(s, p, z - t) for s, z, p in ring],
+              [fr.world(s, p, z) for s, z, p in ring], colour, **kw)
+
+
+def ribbed(fr: Frame, base, *, pitch=0.054, dark=0.84, stain=None):
+    """Tin sheets, their ribs along `s`, blotched with `stain`."""
+    skin = weathered(base, stain or base, size=0.09, share=0.4)
+
+    def shader(wx, wy, *at):
+        p = fr.local(wx, wy)[1]
+        k = np.where((p / pitch) % 1.0 < 0.4, dark, 1.0)
+        rgb, keep = skin(wx, wy, *at)
+        return rgb * k[:, None], keep
+    shader.wants_z = True
+    return shader
+
+
 def vaulted(model, fr: Frame, s0, s1, p0, p1, eave, rise, wall, roof, *,
             z0=0.0, n=10, wall_colour=(190, 186, 176), tiles=None,
             material=None):
