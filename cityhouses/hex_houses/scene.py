@@ -1,5 +1,4 @@
-"""The pak128 houses (`cityhouses/res`, `res/no-winter`, `res/pioneer`)
-for the hex grid.
+"""The pak128 houses (`cityhouses/res`, `res/pioneer`) for the hex grid.
 
 352 residential buildings, one `.dat` each, from cottages to towers, with
 some gardens, parks and pools among them.
@@ -10,7 +9,7 @@ some gardens, parks and pools among them.
 """
 from tools.threed.city import Family
 
-FAMILY = Family(__file__, "res", "res/no-winter", "res/pioneer")
+FAMILY = Family(__file__, "res", "res/pioneer")
 buildings, square_views = FAMILY.buildings, FAMILY.square_views
 
 if __name__ == "__main__":

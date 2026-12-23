@@ -18,6 +18,7 @@ front images included.
 from __future__ import annotations
 
 import argparse
+import functools
 import itertools
 import posixpath
 import re
@@ -33,6 +34,20 @@ KEY = (231, 255, 255)
 SHIFT = 32      # px of room for the offsets of `keyed`
 # `Image[k]` is the k-th of a field.
 IMAGE = re.compile(r"^(Back|Front|)Image((?:\[\d+\])+)=([^\s,]+)", re.I)
+
+
+@functools.cache
+def _upstream_dats() -> list[str]:
+    return git("ls-tree", "-r", "--name-only", UPSTREAM).decode().split("\n")
+
+
+def _upstream(dat: str) -> str:
+    """Where upstream has `dat`, which may have moved since."""
+    if dat in _upstream_dats():
+        return dat
+    name = "/" + posixpath.basename(dat)
+    found = [p for p in _upstream_dats() if p.endswith(name)]
+    return found[0] if len(found) == 1 else dat
 
 
 def _block(dat: str, name: str) -> list[str]:
@@ -57,6 +72,7 @@ def canvas(path: str, layout: int = 0
     """The building, and the pixel of the canvas the middle of its
     footprint lies on."""
     dat, name = path.rsplit("/", 1)
+    dat = _upstream(dat)
     text = git("show", f"{UPSTREAM}:{dat}").decode(errors="replace")
     layers = []
     w = d = 1
