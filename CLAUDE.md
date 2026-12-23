@@ -8,8 +8,14 @@ and rendered through the hex camera.
 The goal is a structurally correct model that reads well from hex angles
 and stays recognisably pak128.
 
-Where pak128 has hand-drawn art of an asset, that art is the reference.
-Ground tiles have none, but their silhouettes must match `LightTexture`.
+Where pak128 has hand-drawn art of an asset, that art is the reference:
+a remake keeps the outline, the parts and the colours of that one object,
+not only its kind.
+It departs from them where the hexes force it:
+in the bends and junctions of ways, in the directions pak128 did not draw,
+and in the ground of a building ("Buildings and their ground").
+Ground tiles have no such art,
+but their silhouettes must match `LightTexture`.
 
 ## Engine facts
 
@@ -60,7 +66,11 @@ a composite of layers hides errors in them,
 and a single tile of a building shows only a piece.
 `tools/threed/crop_ref.py` crops a cell,
 `tools/threed/square_stitch.py` stitches a building from the history.
-The diff score (`tools/threed/diff.py`) catches regressions and shifts;
+`tools/threed/square_diff.py` lays the models of a scene
+over the views pak128 drew and lists the worst first,
+to choose what to work on.
+The diff score (also of `tools/threed/diff.py`)
+catches regressions and shifts;
 it is not the goal, and a better structure may lower it.
 Of the way axes, only N-S and NW-SE have a square counterpart to diff.
 
