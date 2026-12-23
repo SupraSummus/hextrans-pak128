@@ -202,7 +202,7 @@ so under lighting they read as brick, not metal.
 Next move: `material=METAL` in place of the grain on those parts.
 
 **Two sets of bridge and viaduct parts.**
-`bridge.py` and `viaduct.py` both have a parapet, a wall, a shell,
+`bridge.py` and `viaduct.py` both have a parapet, a shell,
 a railing, an arch and a lattice:
 the bridge's emits into the frame of one straight tile (`bridge.Emit`),
 the viaduct's follows the sides of any tile (`viaduct.Plan`).
@@ -215,15 +215,12 @@ that way, compare rail_120 and rail_320 with their pak128 sheets,
 and delete the bridge's own.
 
 **Bridge generator bypasses way_topology.**
-`tools/threed/bridge.py` builds every part along a `length_half`
-picked per projection (`length_half()`: chord 1.0 in square, √3 in hex
-with `HEX_TILE_RADIUS = 1.0`)
+`tools/threed/bridge.py` builds every part along the `length_half`
+of its `Grid` (chord 1.0 in square, √3 in hex)
 instead of the `StraightPath` chord that the track bakers get from
 `way_topology`, which hides that scale inside the chord it builds from
 `edge_midpoint`s.
-Port `build_segment` / `build_end` to take a `StraightPath` (or a
-shared "build along this chord" helper) and derive the length from it,
-so square and hex stop needing a separate constant.
+Port `Span` to take a `StraightPath` and derive the length from it.
 
 **Way-baker shared topology.** `tools/threed/way.py` +
 `tools/threed/way_topology.py` carry the asset-agnostic hex topology
@@ -309,32 +306,26 @@ Next move: render one of the two with the edge lightening of
 `render.LIGHTING` off, then over a single tile,
 to tell that pass from the seam between tile cells.
 
-**Rail bridge tiers are set from a few cell rows, not measured.**
-Every tier in `infrastructure/rail_bridges/rail_bridge_params.py`
-is a `BridgeParams` whose heights come from the top and bottom rows
-of its pak128 cells on the girder planes,
-and whose colours and piers come from `measure_bridge.py`.
-Next move: wire that script's plane helpers into `report`
-(deck half-width on the deck plane from the bed class,
-side z range on the side plane from the FrontImage cell,
-girder bottom from the Back cell's lower envelope),
-print each tier's values beside its `BridgeParams`,
-and refit those that differ.
-Two measurement facts found so far:
-the pillar face-step picks rail_160's buttress instead of the wall end,
-so take the rightmost strong step, not the largest;
-060b and 080 share one NS segment cell.
+**The rail viaducts have pak128's shape, not its surfaces.**
+`bridge_diff` puts rail_120 to rail_180 right in outline,
+but their stone is one flat colour and their edges are simpler:
+pak128 has brick on rail_140 and rubble between brick corners on rail_120,
+a lattice of blue steel between the parapet's posts
+over a kerb (`Parapet` dithers a blue panel),
+and on rail_180 a high white kerb under the railing
+and spandrels with a sunk mesh panel.
+Next move: `block` on their `Arch` and `BoxPillar`, as the road bridges have,
+a kerb, and `Truss`'s lattice for the panel;
+see "Two sets of bridge and viaduct parts" first.
 
-**rail_240's truss is not pak128's.**
-`RAIL_240_BRIDGE` puts a Warren truss of lattice members over each tile,
-its top nodes over the tile centres.
-pak128 draws a portal frame per tile,
-an inclined lattice leg on each side rising to a lattice beam across the deck,
-and the top of its cell reaches 22 px higher.
-Next move: crop the NS segment and start cells side by side
-with `tools/threed/crop_ref.py`,
-read off where the legs stand and how the beam runs,
-and rebuild the paths of its `LatticeFrame` from that.
+**The steel tiers stop short at the bridge's ends.**
+pak128 stands a pier under the bridge edge of a start and a ramp,
+as its piers stand on the tile edges;
+ours stand at the tile centres, so an end has none.
+It also ties the two girders of rail_060b and rail_080 at the bottom,
+and stands the ramp's posts on concrete feet.
+Next move: the cross ties in `Truss`,
+then decide in game whether an end wants a pier of its own.
 
 **Rail bridges have no winter images.**
 Every tier bakes a single season.
@@ -347,20 +338,13 @@ Next move: a winter colour for each material of `BridgeParams`
 a second bake to `<name>_hex_winter.png`,
 and the `[1]` season keys from `dat_image_lines`.
 
-**The concrete troughs lack their haunches and abutment.**
-pak128 deepens the trough walls into a curved haunch over each pier
-and runs the start's outer wall down to the ground as a wedge;
-rail_280 to rail_400 have walls on a level foot.
-Next move: a haunch on `Wall` and `Shell`, the foot dropping towards the pier
-at the tile centre where the hex bake stands it,
-and on starts the outer wall run down to the slope (`Span.ground_at`).
-
 **Bridge deep supports clip at the image bottom.**
 The hex cell is 128 px tall with the ground plane at y=96,
 the S edge of the tile on its bottom row,
 so what stands under the deck at a tile's front edge is cut off:
 a step of supports on every tile (`TILES` in `bridge.py`),
-two on start2.
+two on start2,
+and the keel of the concrete troughs, which breaks off there.
 pak128's double-height `Image2`
 (taller arches, rail_080's deeper girder) is not baked either,
 so the engine draws the single-height segment on high bridges.
@@ -368,16 +352,6 @@ Render the hex cells higher (`HexCamera(anchor_y=…)` less 32)
 and write them with the draw offset `,0,32`, as pak128's square cells are,
 then add a span two steps over the ground to `TILES`
 and bake `BackImage2` / `FrontImage2` from it.
-
-**rail_060_bridge front half.**
-The FrontImage score plateaus against pak128's cells,
-likely because pak128
-uses a fascia under the deck edge (front-side bar that extends
-below deck) rather than our kick-rail-on-top-of-deck geometry.
-Verify by eyeballing a front-half ref cell side-by-side with the
-candidate, then add the fascia geometry.  The kick-rail tweaks
-(RAILING_TOP_Z, TOP_BAR_THICKNESS) are still the wrong move —
-they fit the bbox by shrinking the railing to a hairline.
 
 **render.py projection vs canonical engine math.** Rasterizer uses
 `YAW=45°`, `ELEV=29.5°` hardcoded, both empirically calibrated

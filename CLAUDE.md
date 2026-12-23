@@ -68,7 +68,8 @@ and a single tile of a building shows only a piece.
 `tools/threed/square_stitch.py` stitches a building from the history.
 `tools/threed/square_diff.py` lays the models of a scene, or of all,
 over the views pak128 drew and lists the worst first,
-to choose what to work on.
+to choose what to work on;
+`infrastructure/rail_bridges/bridge_diff.py` does it for the rail bridges.
 The diff score (also of `tools/threed/diff.py`)
 catches regressions and shifts;
 it is not the goal, and a better structure may lower it.
