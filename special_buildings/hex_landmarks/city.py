@@ -20,7 +20,7 @@ from tools.threed.solids import (
     Frame, add_block, add_face, add_frustum, add_roof, add_solid, add_spheroid,
     ngon)
 from tools.threed.textures import (
-    flowers, foliage, masonry, render_coat, sheeting, windows)
+    flowers, foliage, masonry, render_coat, sheeting, windows, yard)
 
 STONE = (196, 190, 176)
 
@@ -52,7 +52,7 @@ def church_02(model, fr, look):
     """Sandstone under teal roofs: a cross of two gabled halls, a chapel
     towards the left and a square tower in the corner before them."""
     wall, teal = (178, 146, 100), look.roof((66, 140, 140))
-    paved(model, fr, look, (100, 126, 60), PLOT, zones=[
+    paved(model, fr, look, (100, 126, 60), zones=[
         (0.55, PLOT, -PLOT, PLOT, COBBLE), (0.41, 0.55, -PLOT, PLOT,
                                             (128, 66, 56))])
     gabled(model, fr, -0.38, 0.38, -0.02, 0.4, 0.5, 0.77, wall, teal)
@@ -90,7 +90,7 @@ def church_03(model, fr, look):
     on its right side, the tower behind it."""
     wall, roof = (98, 80, 62), look.roof((104, 92, 90))
     path = (122, 62, 54)
-    paved(model, fr, look, (92, 112, 56), PLOT, zones=[
+    paved(model, fr, look, (92, 112, 56), zones=[
         (0.47, 0.58, -PLOT, PLOT, path), (0.3, 0.47, -PLOT, -0.52, path)])
     stone = {"coat": masonry(fr, wall)}
     gabled(model, fr, -0.24, 0.2, -0.5, 0.5, 0.45, 0.82, wall, roof,
@@ -123,7 +123,7 @@ def church_04(model, fr, look):
     wall, a round minaret behind it and a garden along the right one."""
     wall, leaf = (156, 134, 115), look.lawn((84, 146, 52))
     stone, copper = look.roof((153, 139, 122)), look.roof((119, 150, 140))
-    paved(model, fr, look, (147, 135, 117), PLOT)
+    paved(model, fr, look, (147, 135, 117))
 
     s0, s1, p0, p1, h = -0.59, 0.31, -0.52, 0.31, 0.84
     add_block(model, fr, s0, s1, p0, p1, 0.0, h, stone,
@@ -155,7 +155,7 @@ def church_06(model, fr, look):
     """A white church under dark roofs, its tower before the gable on the
     left; a tree at the corner, a churchyard fence along the right."""
     white, dark = (236, 230, 222), look.roof((58, 48, 40))
-    paved(model, fr, look, (150, 146, 134), PLOT)
+    paved(model, fr, look, (150, 146, 134))
     f = along(fr, -0.11, 0.0, -90)      # `s` towards the tower
     coat = render_coat(f, white)
     pitched(model, f, -0.49, 0.3, -0.48, 0.48, 0.53, 0.84, coat, dark,
@@ -197,7 +197,7 @@ def st_peter(model, fr, look):
     lantern with a tall spire, a small one over the front."""
     white, brown = (250, 248, 244), (156, 92, 56)
     slate, dark = look.roof((56, 86, 108)), (44, 34, 30)
-    paved(model, fr, look, COBBLE, PLOT, setts=0.045)
+    paved(model, fr, look, COBBLE, setts=0.045)
 
     def coat(z, h=0.6):
         return windows(fr, white, dark, brown, t=0.14, z=z, w=0.34, h=h)
@@ -251,7 +251,7 @@ def st_benedict(model, fr, look):
     with an angel on top."""
     wall, green = (204, 162, 98), look.roof((44, 98, 70))
     pale, glass = (226, 196, 140), (126, 122, 160)
-    paved(model, fr, look, COBBLE, PLOT, setts=0.045)
+    paved(model, fr, look, COBBLE, setts=0.045)
     fill = windows(fr, wall, glass, pale, t=0.13, z=0.36, w=0.4, h=0.66)
     gabled(model, fr, -0.42, 0.08, -0.58, 0.5, 0.82, 1.08, wall, green,
            ridge_on="p", coat=fill)
@@ -319,7 +319,7 @@ def mosque(model, fr, look):
     behind them."""
     wall, pale, gold = (206, 172, 130), (224, 196,
                                          152), look.roof((222, 188, 44))
-    paved(model, fr, look, COBBLE, PLOT, setts=0.045, zones=[
+    paved(model, fr, look, COBBLE, setts=0.045, zones=[
         (0.32, PLOT, -PLOT, -0.24, (96, 110, 48))])
     coat = render_coat(fr, wall)
     for s0, s1, p0, p1 in ((-0.34, 0.28, -0.53, -0.2),
@@ -378,7 +378,10 @@ def russian_cathedral(model, fr, look):
     brick, green = (190, 98, 66), look.roof((26, 104, 36))
     red, blue = (190, 60, 66), (62, 84, 190)
     cream, bottle = (232, 224, 200), (96, 124, 92)
-    paved(model, fr, look, (150, 158, 152))
+    paved(model, fr, look, COBBLE, setts=0.045, grain=0.3)
+    teal = look.lawn((92, 132, 132))
+    add_frustum(model, fr, 0.0, 0.0, 0.6, 0.6, 0.0, 0.012, teal, n=24,
+                top_shader=yard(fr, teal, setts=0.045, grain=0.3))
     add_block(model, fr, -0.33, 0.33, -0.33, 0.33, 0.0, 0.4, brick,
               side_shader=windows(fr, brick, GLASS, WHITE, t=0.165, z=0.2,
                                   w=0.6, h=0.7))
@@ -393,7 +396,8 @@ def russian_cathedral(model, fr, look):
               side_shader=swirl(fr, s, p, c0, c1))
         cross(model, fr, s, p, h + r * 2.8, 0.22, WHITE, w=0.024)
 
-    corner = [(0.0, 0.165, brick), (0.3, 0.155, WHITE), (0.33, 0.125, brick)]
+    corner = [(0.0, 0.2, (122, 122, 124)), (0.03, 0.18, (122, 122, 124)),
+              (0.05, 0.165, brick), (0.3, 0.155, WHITE), (0.33, 0.125, brick)]
     for s, p, c0, c1 in ((0.32, -0.32, blue, cream),
                          (-0.32, -0.32, cream, bottle),
                          (0.32, 0.32, red, bottle),
@@ -417,7 +421,7 @@ def justice(model, fr, look):
     with a lantern and a spire."""
     cream, cornice = (206, 180, 134), (84, 48, 34)
     blue, navy = look.roof((72, 118, 146)), (36, 62, 92)
-    paved(model, fr, look, (146, 148, 142))
+    paved(model, fr, look, (156, 160, 156), setts=0.09)
     w = 0.52
     add_block(model, fr, -w, w, -w, w, 0.0, 0.47, cream,
               side_shader=windows(fr, cream, (50, 46, 46), cream, t=0.08,
@@ -449,7 +453,7 @@ def justice(model, fr, look):
 def observatory(model, fr, look):
     """A white dome with its slit open on a round drum, in a garden."""
     wall, white = (132, 114, 84), look.roof((222, 222, 230))
-    paved(model, fr, look, COBBLE, PLOT, zones=[
+    paved(model, fr, look, COBBLE, zones=[
         (-0.58, 0.58, -0.58, 0.58, (92, 112, 46)),
         (0.0, PLOT, 0.44, 0.56, (128, 62, 52))])
     r, z, c = 0.4, 0.4, -0.07
@@ -547,7 +551,7 @@ def old_house(model, fr, look):
     yellow, orange = (246, 222, 84), (214, 158, 70)
     red, rose = look.roof((136, 56, 54)), (196, 84, 88)
     grey = (124, 116, 116)
-    paved(model, fr, look, COBBLE, PLOT, setts=0.045, grain=0.4)
+    paved(model, fr, look, COBBLE, setts=0.045, grain=0.4)
     s0, s1, p0, p1, h = -0.36, 0.48, -0.47, 0.08, 0.92
 
     def rows(c, z0):
@@ -598,7 +602,7 @@ def clock_tower(model, fr, look):
     """A white tower in three tiers with red railings, a golden clock
     storey and a red pointed roof."""
     white, red = (224, 222, 208), (150, 30, 50)
-    paved(model, fr, look, (112, 130, 58), PLOT, lines=[
+    paved(model, fr, look, (112, 130, 58), lines=[
         (0.0, 0.0, 0.6 * a, 0.6 * b, 0.1, look.lawn(COBBLE))
         for a, b in CORNERS], discs=[(0.0, 0.0, 0.44, COBBLE)])
     for r0, r1, z0, z1 in ((0.34, 0.3, 0.0, 0.21), (0.255, 0.24, 0.21, 0.56),
@@ -714,7 +718,7 @@ def atomium(model, fr, look):
 def french_park(model, fr, look):
     """Four clipped beds of red flowers round a crossing with a statue."""
     sand, box = (224, 214, 180), look.lawn((144, 146, 74))
-    paved(model, fr, look, sand, PLOT)
+    paved(model, fr, look, sand)
     inner = (0.15, PLOT)
     for a, b in CORNERS:
         s0, s1 = sorted((a * inner[0], a * inner[1]))

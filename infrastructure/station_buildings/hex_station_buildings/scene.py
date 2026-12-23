@@ -3,9 +3,8 @@
 Station extensions placed beside a stop: post offices, warehouses, the
 Avila town houses, a signal box, a car park, tanks for liquids and gas,
 a bulk loader and the high platform tiles.  `buildings.py` has a model
-of each after its original, on the plot of `tools/threed/plot.py`; the
-platforms alone fill the hex, as they join up.  The multi-tile ones are
-in `hex_large_stations`.
+of each after its original, on the plot of `tools/threed/plot.py`.  The
+multi-tile ones are in `hex_large_stations`.
 
 Each is `Dims=1,1,6`: layouts 0..5 face S, SE, N, NW, NE, SW (`FACES`).
 
@@ -39,9 +38,15 @@ DRAWN = {"Almuthof_StationBlg": 2, "ModernPostOffice": 4,
          "Modern_Warehouse": 4, "PostOffice": 4, "ramp_tile_high": 4}
 
 
-def model_of(name, face, snow=False) -> Model:
+# The platforms join up, so their ground is carried on to the hex.
+TO_HEX = ("plain_tile_high", "ramp_tile_high")
+
+
+def model_of(name, face, snow=False, square=False) -> Model:
+    """`square` leaves the ground as pak128 has it."""
     model = Model()
-    BUILDINGS[name](model, along(edge_frame(face), 0.0, 0.0, 90), Look(snow))
+    BUILDINGS[name](model, along(edge_frame(face), 0.0, 0.0, 90),
+                    Look(snow, name in TO_HEX and not square))
     return model
 
 
@@ -52,8 +57,8 @@ def square_views():
         for layout in range(DRAWN.get(name, 1)):
             yield View("infrastructure/station_buildings/"
                        f"{name.lower()}.dat/{name}",
-                       partial(model_of, name, "SE"), 90.0 * layout - 60.0,
-                       2 * PLOT, layout)
+                       partial(model_of, name, "SE", square=True),
+                       90.0 * layout - 60.0, 2 * PLOT, layout)
 
 
 def bake_pakset() -> None:

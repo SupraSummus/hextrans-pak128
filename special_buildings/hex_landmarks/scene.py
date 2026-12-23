@@ -65,9 +65,15 @@ def faces(layouts: int):
     return ("SE",) if layouts == 1 else FACES[:layouts]
 
 
-def model_of(name, face, snow=False) -> Model:
+# On a town square, whose paving is carried on to the hex.
+TO_HEX = ("JUSTICE", "Russian_Cathedral")
+
+
+def model_of(name, face, snow=False, square=False) -> Model:
+    """`square` leaves the ground as pak128 has it."""
     model = Model()
-    LANDMARKS[name](model, edge_frame(face), Look(snow))
+    LANDMARKS[name](model, edge_frame(face),
+                    Look(snow, name in TO_HEX and not square))
     return model
 
 
@@ -83,8 +89,8 @@ def square_views():
             if name in TURNED_BACK:
                 quarter = -quarter
             yield View(f"{dat.relative_to(SPECIAL_DIR.parent)}/{name}",
-                       partial(model_of, name, "SE"), 30.0 - 90.0 * quarter,
-                       2 * PLOT, layout)
+                       partial(model_of, name, "SE", square=True),
+                       30.0 - 90.0 * quarter, 2 * PLOT, layout)
 
 
 def bake_pakset() -> None:

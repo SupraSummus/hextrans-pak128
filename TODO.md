@@ -113,7 +113,9 @@ If it does, the gaps stay and this entry goes.
 the hex between two lines along the track;
 `hex_stops` and `hex_rail_stops` use `platform_poly`, a trapezoid inside it,
 and the two modules each have their own `reach` and `bench`.
-Next move: build `platform_poly` on `hex_poly`,
+Next move: replace `hex_poly` with `plot.in_hex`,
+which cuts any convex polygon to the hex,
+build `platform_poly` on it,
 share one `bench` that takes the platform height,
 and rebake the road stops, rail stops and parking.
 
@@ -169,6 +171,16 @@ the broad trees and poplars in pak128's winter cells stand bare.
 Next move: have `leafy` and `poplar` mark their crowns
 and `snowed` draw branches instead;
 this renders the winter of every building with such trees again.
+
+**The ground of a larger building knows no hex outline.**
+`plot.paved` carries the ground of a one-tile building on to the hex,
+but `props.plot_ground` ends at the rectangle of `PLOTS`,
+and a scene that wants more calls `building_kit.ground` without a plot.
+Its paint is a finished shader,
+so what reaches the edge can't be carried on.
+Next move: let `plot_ground` take the zones and lines as `paved` does,
+share `Look.out` with the half sizes of the plot,
+and have `square_diff.site_views` build the model without it.
 
 **The grain of a building's paint shifts with its height limit.**
 `render` hands a shader rows counted from the top of the image,

@@ -185,8 +185,14 @@ so paint only what the building brings along, and decide how far it goes:
 
 - a plot of its own, a churchyard or a fenced square, is a rectangle
   with the engine's ground outside it;
-- a building on a town square is paved to the edges of the hex;
+- the paving of a building on a town square,
+  and a platform that joins the next one, go on to the edges of the hex;
 - one that stands in the open, such as a tower, paints nothing.
+
+A one-tile building is modelled on the square plot of its original,
+and `square_diff` compares that.
+The scene's `TO_HEX` names those whose ground the bake carries on to the hex:
+what reaches the edge of the plot goes on past it (`plot.Look`).
 
 ### Multi-tile buildings
 

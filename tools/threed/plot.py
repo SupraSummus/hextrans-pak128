@@ -16,11 +16,12 @@ from __future__ import annotations
 import math
 
 from .building_kit import add_beam, wall_quad
-from .props import along, pitched, shade
+from .hex_synth import HEX_CORNER_XY
+from .props import along, pitched, rect, shade
 from .shaders import speckle_shader
 from .sights import arch_door
 from .solids import (
-    Frame, add_face, add_frustum, add_solid, add_spheroid, ngon)
+    Frame, add_face, add_frustum, add_prism, add_solid, add_spheroid, ngon)
 from .textures import foliage, render_coat, yard
 
 SNOW = (238, 240, 244)
@@ -38,10 +39,12 @@ PLOT = 0.62     # half a square plot that just fits in the hex
 
 
 class Look:
-    """What a builder needs besides the frame: the season."""
+    """What a builder needs besides the frame: the season, and whether
+    the ground ends with the plot or is carried on to the edges of the
+    hex (`to_hex`)."""
 
-    def __init__(self, snow: bool):
-        self.snow = snow
+    def __init__(self, snow=False, to_hex=False):
+        self.snow, self.to_hex = snow, to_hex
 
     def roof(self, colour):
         return SNOW if self.snow else colour
@@ -50,19 +53,63 @@ class Look:
         return tuple(int(c * 0.3 + s * 0.7) for c, s in zip(colour, SNOW)) \
             if self.snow else colour
 
+    def out(self, v):
+        """A plan coordinate `v` at the edge of the plot moves to 1, past
+        the hex, when the ground is carried on.  What ends a kerb's width
+        short of the edge moves too, so that a bed covers the kerb
+        behind it."""
+        at_edge = abs(v) > PLOT - 0.03
+        return math.copysign(1.0, v) if self.to_hex and at_edge else v
 
-def paved(model, fr: Frame, look: Look, colour, half=1.0, *, zones=(),
-          discs=(), **kw):
-    """Ground of `colour` on the square `half` either side of the centre,
-    on all of the hex by default (`CLAUDE.md`, "Buildings and their
-    ground"), painted over as by `textures.yard`, under snow in winter."""
+
+def paved(model, fr: Frame, look: Look, colour, *, zones=(), discs=(),
+          lines=(), **kw):
+    """The ground of the plot, of `colour`, painted over as by
+    `textures.yard`, under snow in winter.  `render` cuts it to the hex."""
+    out = look.out
+    # A line that meets the edge goes on at a right angle to it.
+    ends = [(s, p, out(s), out(p), *rest) for s0, p0, s1, p1, *rest in lines
+            for s, p in ((s0, p0), (s1, p1)) if (out(s), out(p)) != (s, p)]
     add_face(model, [fr.world(s, p, 0.003) for s, p in
-                     ((-half, -half), (half, -half), (half, half),
-                      (-half, half))], colour, outward=fr.world(0, 0, -1),
+                     rect(*map(out, (-PLOT, PLOT, -PLOT, PLOT)))], colour,
+             outward=fr.world(0, 0, -1),
              shader=yard(fr, look.lawn(colour),
-                         zones=[(*z[:4], look.lawn(z[4])) for z in zones],
+                         zones=[(*map(out, z[:4]), look.lawn(z[4]))
+                                for z in zones],
                          discs=[(*d[:3], look.lawn(d[3])) for d in discs],
-                         **kw))
+                         lines=[*lines, *ends], **kw))
+
+
+def platform(model, fr: Frame, look: Look, s0, s1, p0, p1, h, colour,
+             **kw):
+    """A slab `h` high on part of the plot, carried on like the paving
+    but cut to the hex here, to have sides there.  `kw` goes to
+    `textures.yard` as it is: a pattern has to run past the plot itself."""
+    poly = rect(*map(look.out, (s0, s1, p0, p1)))
+    if look.to_hex:
+        poly = in_hex(fr, poly)
+    top = look.lawn(colour)
+    add_prism(model, fr, poly, 0.0, h, top, side_color=colour,
+              top_shader=yard(fr, top, blotch=0.12, grain=0.08, **kw))
+
+
+def in_hex(fr: Frame, poly):
+    """The part of a convex plan polygon inside the hex."""
+    hexagon = [fr.local(x, y) for x, y in HEX_CORNER_XY]
+    for (a, b), (c, d) in zip(hexagon, hexagon[1:] + hexagon[:1]):
+        # How far inside the edge a point is; the centre is 1.
+        def depth(q):
+            return 1 - (q[0] * (d - b) - q[1] * (c - a)) / (a * d - b * c)
+        kept = []
+        for q, r in zip(poly, poly[1:] + poly[:1]):
+            m, n = depth(q), depth(r)
+            if m >= 0:
+                kept.append(q)
+            if m * n < 0:
+                kept.append(tuple(u + (v - u) * m / (m - n)
+                                  for u, v in zip(q, r)))
+        poly = kept
+    return poly
 
 
 CORNERS = ((-1, -1), (1, -1), (1, 1), (-1, 1))     # left, front, right, back
@@ -73,7 +120,7 @@ def bed_square(model, fr: Frame, look: Look, colour=(96, 140, 48)):
     beds = [(min(a * 0.25, a * 0.6), max(a * 0.25, a * 0.6),
              min(b * 0.25, b * 0.6), max(b * 0.25, b * 0.6))
             for a, b in CORNERS]
-    paved(model, fr, look, COBBLE, PLOT, setts=0.045, grain=0.4, zones=[
+    paved(model, fr, look, COBBLE, setts=0.045, grain=0.4, zones=[
         z for s0, s1, p0, p1 in beds for z in (
             (s0 - 0.02, s1 + 0.02, p0 - 0.02, p1 + 0.02, (176, 178, 166)),
             (s0, s1, p0, p1, colour))])

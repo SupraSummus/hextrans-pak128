@@ -78,7 +78,7 @@ def secession_chapel(model, fr, look):
 def wooden_church(model, fr, look):
     """A log hall under shingles, an open porch and a belfry before it."""
     wood, roof = (176, 118, 62), look.roof((138, 108, 100))
-    paved(model, fr, look, COBBLE, PLOT, zones=[
+    paved(model, fr, look, COBBLE, zones=[
         (-0.57, 0.57, -0.57, 0.57, (92, 128, 50)),
         (-0.1, 0.16, -PLOT, -0.5, (190, 170, 130))])
     boards = sheeting(fr, wood, pitch=0.06, depth=0.3)
@@ -117,7 +117,7 @@ def pagoda(model, fr, look):
     stone base with curved stairs."""
     tiles, wood = look.roof((92, 64, 42)), (96, 40, 32)
     lattice, stone = (204, 190, 160), (178, 156, 116)
-    paved(model, fr, look, (112, 126, 48), PLOT, blotch=0.4)
+    paved(model, fr, look, (112, 126, 48), blotch=0.4)
     add_block(model, fr, -0.29, 0.29, -0.29, 0.29, 0.0, 0.09, stone,
               side_shader=masonry(fr, stone))
     for a in (0, -90):
@@ -176,7 +176,7 @@ def manor(model, fr, look):
     stone, red = (188, 156, 106), look.roof((168, 40, 42))
     trim, dark = (122, 62, 44), (92, 70, 52)
     coat = masonry(fr, stone, h=0.045, w=0.09, vary=0.14)
-    paved(model, fr, look, (90, 98, 52), PLOT, zones=[
+    paved(model, fr, look, (90, 98, 52), zones=[
         (0.5, PLOT, -PLOT, PLOT, COBBLE), (-0.1, 0.5, -PLOT, -0.35,
                                            (110, 110, 134))])
     s, p, w = -0.34, -0.13, 0.137
@@ -245,7 +245,7 @@ def abbey(model, fr, look):
     court, dormers in its roofs, two pointed towers behind."""
     brick, plaster = (146, 84, 68), (206, 144, 104)
     tiles, beam = look.roof((160, 82, 58)), (82, 46, 38)
-    paved(model, fr, look, (86, 116, 50), PLOT, zones=[
+    paved(model, fr, look, (86, 116, 50), zones=[
         (0.52, PLOT, -PLOT, PLOT, COBBLE), (-PLOT, PLOT, -PLOT, -0.59,
                                             COBBLE)])
 
@@ -287,7 +287,7 @@ def ruins(model, fr, look):
     roof fallen in, and the walls of its yard."""
     brick, grey = (176, 80, 34), (134, 120, 106)
     tiles, wall = look.roof((184, 88, 80)), (110, 62, 48)
-    paved(model, fr, look, (86, 88, 54), PLOT, blotch=0.5, zones=[
+    paved(model, fr, look, (86, 88, 54), blotch=0.5, zones=[
         (0.5, PLOT, -PLOT, PLOT, COBBLE)])
     gabled(model, fr, -0.38, 0.48, 0.16, 0.48, 0.9, 1.14, brick, tiles,
            over=0.01, coat=masonry(fr, brick))
@@ -486,7 +486,7 @@ def radio_tower(model, fr, look):
     """A guyed mast in red and white beside a brick bungalow, in a garden
     behind a white fence."""
     brick, black = (188, 140, 90), look.roof((54, 54, 58))
-    paved(model, fr, look, (112, 130, 54), PLOT, zones=[
+    paved(model, fr, look, (112, 130, 54), zones=[
         (0.05, 0.3, -0.5, -0.1, (150, 150, 150))])
     gabled(model, fr, -0.46, 0.02, -0.5, 0.32, 0.22, 0.38, brick, black,
            ridge_on="p", coat=masonry(fr, brick))
@@ -523,7 +523,7 @@ def radar(model, fr, look):
     """A great dish on a turning head over a round steel foot, in a garden
     behind a brick wall."""
     brick, steel = (184, 92, 66), (122, 136, 152)
-    paved(model, fr, look, COBBLE, PLOT, setts=0.045, zones=[
+    paved(model, fr, look, COBBLE, setts=0.045, zones=[
         (-0.56, 0.56, -0.56, 0.56, (98, 110, 58)),
         (-0.2, 0.4, -0.3, 0.5, (104, 122, 50))])
     coat = masonry(fr, brick)
@@ -567,7 +567,7 @@ def futuristic(model, fr, look):
     the groove between two of them, a railing round the square."""
     concrete, teal = (252, 246, 234), (118, 198, 188)
     tan, glass = (214, 192, 174), (52, 66, 66)
-    paved(model, fr, look, (166, 164, 166), PLOT)
+    paved(model, fr, look, (166, 164, 166))
 
     def star(k):
         return [(k * r * math.cos(math.radians(a)),
