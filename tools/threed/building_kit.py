@@ -362,11 +362,12 @@ def hex_hull(layout: int, dims, drawn, keys):
             and all(min(a) <= c <= max(a) for a, c in zip(span, axes(k)))]
 
 
-def bake_rotations(models: list[Model], out_png: Path) -> list[str]:
+def bake_rotations(models: list[Model], out_png: Path, *, levels: int = 4
+                   ) -> list[str]:
     """Write the atlas of a 1x1 building with one model per layout, a
     column per layout and a row per height; return the `.dat` image
     lines (`BackImage` only: nothing on the tile drives under it)."""
-    stacks = [render_tiles(m, (1, 1), ambient=AMBIENT)[(0, 0)]
+    stacks = [render_tiles(m, (1, 1), levels=levels, ambient=AMBIENT)[(0, 0)]
               for m in models]
     rows = max(len(s) for s in stacks)
     blank = np.zeros_like(stacks[0][0])

@@ -127,17 +127,21 @@ of their level, `res_02_39` (four statues) as a tower block.
 Next move: a table of those names in the family scenes
 and a `Park` model in `city.py` (lawn, paths, trees, a fountain or a statue).
 
-**Statues are blocks.**
-The figures of the monuments in `special_buildings/hex_landmarks`
-(`figure`) read as a post, not as a person.
-Next move: stitch the originals (`tools/threed/square_stitch.py`)
-and give `figure` legs, shoulders and arms in their poses.
+**City buildings don't follow their originals.**
+`tools/threed/city.py` draws all of `cityhouses`
+from the level, climates and year of each building,
+so none has the shape or the colours of its own original.
+Next move: read the outline, height, roof and main colours
+of one family off its sheets into a table,
+as `vehicles/hex_vehicles/measure.py` does for vehicles,
+and have `city.py` build from it.
 
-**Landmarks paint a lawn over the climate's ground.**
-`plaza` and `lawn` in `special_buildings/hex_landmarks`
-cover the whole hex, green in a desert too.
-Next move: use `paved` in their place, on a plot or on the whole hex
-(`CLAUDE.md`, "Buildings and their ground"), as each model is reviewed.
+**`square_diff` covers only the landmarks.**
+No other scene has a `square_views()`,
+so its models can't be ranked by how far they are from their originals.
+Next move: let `square_diff.pair`, which cuts to one tile,
+take a building of several,
+and add `square_views()` to `hex_city_sights` and `hex_townhalls`.
 
 **The grain of a building's paint shifts with its height limit.**
 `render` hands a shader rows counted from the top of the image,
