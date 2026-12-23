@@ -33,7 +33,7 @@ RED, YELLOW = (255, 30, 24), (255, 244, 40)
 WHITE = (255, 255, 255)
 STRIPE_RGB = (222, 70, 20)
 BARRIER_RGB = (212, 16, 16)
-WALL_RGB = (196, 172, 156)
+WALL_RGB = (226, 200, 182)
 ROOF_RGB = (214, 104, 92)
 WINDOW_RGB = (96, 116, 134)
 DOOR_RGB = (74, 48, 38)
@@ -57,7 +57,8 @@ MAN = (0.12, -0.07)
 STOP = (0.05, -0.12)
 
 
-def hut(m: Model, fr: Frame, colour) -> None:
+def hut(m: Model, fr: Frame, colour=None) -> None:
+    """The hut, with a board of the signal's `colour` if it has one."""
     s0, s1, p0, p1 = HUT
     add_block(m, fr, s0, s1, p0, p1, 0.0, HUT_EAVE, WALL_RGB,
               side_shader=speckle_shader(WALL_RGB))
@@ -70,10 +71,11 @@ def hut(m: Model, fr: Frame, colour) -> None:
         add_roof(m, fr, s0 - 0.012, s1 + 0.012, eave, pm, HUT_EAVE - 0.006,
                  HUT_RIDGE, 0.01, ROOF_RGB, shader=speckle_shader(ROOF_RGB))
     # The board faces the train, the window the track, the door the end.
-    plate(m, fr, s1 + 0.002, rect(pm - 0.034, pm + 0.034, 0.06, 0.135),
-          BOARD_RGB)
-    plate(m, fr, s1 + 0.004, rect(pm - 0.02, pm + 0.02, 0.074, 0.121),
-          colour, material=LIT)
+    if colour:
+        plate(m, fr, s1 + 0.002, rect(pm - 0.034, pm + 0.034, 0.06, 0.135),
+              BOARD_RGB)
+        plate(m, fr, s1 + 0.004, rect(pm - 0.02, pm + 0.02, 0.074, 0.121),
+              colour, material=LIT)
     plate(m, fr, s0 - 0.002, rect(pm - 0.025, pm + 0.025, 0.0, 0.11),
           DOOR_RGB, facing=-1)
     add_block(m, fr, s0 + 0.05, s1 - 0.03, p0 - 0.003, p0, 0.08, 0.125,
@@ -130,15 +132,19 @@ def barrier(m: Model, fr: Frame, clear: bool) -> None:
                       0.075, 0.095, rgb)
 
 
-def lever_frame(m: Model, fr: Frame, clear: bool) -> None:
-    """The lever that sets the points, worked for a clear signal, and
-    the mast with the board of a choose area."""
+def lever(m: Model, fr: Frame, clear: bool) -> None:
+    """The lever that sets the points, worked for a clear signal."""
     plinth(m, fr)
     s, p = STOP
     add_block(m, fr, s - 0.006, s + 0.006, p - 0.03, p - 0.018, 0.035, 0.09,
               IRON_RGB)
     if clear:
         man(m, fr, s, p + 0.015, 0.035)
+
+
+def lever_frame(m: Model, fr: Frame, clear: bool) -> None:
+    """The lever by the mast with the board of a choose area."""
+    lever(m, fr, clear)
     ms, mp = -0.02, -0.06
     add_block(m, fr, ms - 0.016, ms + 0.016, mp - 0.016, mp + 0.016, 0.0,
               0.24, TIMBER_RGB)
