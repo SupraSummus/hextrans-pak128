@@ -39,8 +39,11 @@ a cooling tower is a stack of drums, three at least, which the model smooths.
 So do `things` that are not made of boxes (`city_things.py`), and of a
 block the shape of its roof: a `vault`, the `bend` of a mansard, an end of
 a gable that is `hipped`, `dormers` (`city_roofs.py`); the storeys of open
-parking `deck`s, from where up and how high; and how far apart the posts
-of a `picket` fence are.
+parking `deck`s, from where up and how high; how far apart the posts of a
+`picket` fence are; and what is `painted` in a colour that the original
+hides, such as the soil under corn.
+
+An entry with `bodies` is all by hand (`city_bodies.py`), and left alone.
 
 The blocks of flats have a kit and a reader of their own, in `hex_blocks`.
 
@@ -70,7 +73,8 @@ from tools.threed.square_diff import closeness, pair, score
 from tools.threed.square_stitch import canvas
 
 BY_HAND = "solids", "cars", "signs", "things"       # keys of a spec,
-ITS_OWN = "vault", "bend", "hipped", "dormers", "deck", "picket", "clip"
+ITS_OWN = "vault", "bend", "hipped", "dormers", "deck", "picket", "clip", \
+    "painted"
 ACROSS = 64.0                           # px right, a unit east or south
 DOWN = float(SQUARE_VIEW.screen((1, 0, 0), 0, 0)[1])
 UP = float(PIXELS_PER_UNIT * np.cos(ELEV))      # px, a unit of height
@@ -828,6 +832,8 @@ def measure(path: str, known: dict | None = None) -> dict:
     solids are `known`."""
     cells = cells_of(path)
     first = {0: cells[0]}
+    if known and "bodies" in known:
+        return known
     if known:
         by = {k: known[k] for k in BY_HAND if k in known}
         spec = read(solids_of(known),
@@ -836,8 +842,7 @@ def measure(path: str, known: dict | None = None) -> dict:
         for b in spec["blocks"]:
             old = at.get((*b["plan"], b["z"]), {})
             b |= {k: v for k, v in old.items() if k in ITS_OWN}
-            if "picket" in b:       # which lets show what is behind it
-                b["wall"] = old["wall"]
+            b |= b.get("painted", {})
         return by | spec
     # The first and the third view together show all sides.
     two = {v: cells[v] for v in ((0, 2) if len(cells) == 4 else cells)}
@@ -889,7 +894,7 @@ def main() -> None:
             kept = {k: v for k, v in specs.get(name, {}).items()
                     if k in BY_HAND}
             specs[name] = kept | spec
-            print(name, spec["unread"], len(spec["blocks"]),
+            print(name, spec.get("unread"), len(spec["blocks"]),
                   len(spec["trees"]), flush=True)
     specs = {k: v for k, v in specs.items() if k in paths}
     write(out, specs)

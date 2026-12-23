@@ -144,7 +144,7 @@ def dormer(model, rf: Frame, d: dict, side: int, at, tile, line, z, wall,
                          pt(wide, back, ridge), pt(-wide, back, ridge)],
                  colour, outward=inside, shader=roofing(rf, colour))
     part = half / max(n, 1)
-    pane = (0.3 if n else 0.55) * part
+    pane = (0.3 if n else d.get("pane", 0.55)) * part
     for k in range(max(n, 1)):
         a = (2 * k + 1) * part - half
         add_face(model, [pt(a + u, front + 0.004, h) for u, h in (

@@ -156,7 +156,7 @@ where the tree breaks one, that is debt.
 | stop, platform, parking | `infrastructure/road_stops/hex_stops/`, `infrastructure/rail_stations/hex_platforms/` | `through_stop.py`, `shelter.py`, `plot.py` |
 | terminal, depot | `infrastructure/road_stops/hex_terminals/`, `infrastructure/depots_rail_road_tram/hex_depots/` | `plot.py`, `shelter.py`, `livery.py` |
 | harbour | `infrastructure/water_all/hex_water/` | `plot.py` |
-| city building | `cityhouses/measure.py`, `cityhouses/hex_work/` | `city.py`, `city_roofs.py`, `city_things.py` |
+| city building | `cityhouses/measure.py`, `cityhouses/hex_work/` | `city.py`, `city_roofs.py`, `city_bodies.py`, `city_things.py` |
 | block of flats | `cityhouses/hex_blocks/flats.py` (a kit), `read.py` | `city.py` |
 | one-tile attraction | `special_buildings/hex_landmarks/` | `plot.py`, `props.py`, `sights.py` |
 | one-tile station building | `infrastructure/station_buildings/hex_station_buildings/` | `plot.py`, `props.py` |

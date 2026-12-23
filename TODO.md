@@ -86,12 +86,13 @@ Next move: move it to `building_kit.py` and delete the module.
 **What the measured city buildings miss.**
 `cityhouses/measure.py` piles up boxes, drums, trees and fences,
 and `facade.py` paints windows and plain rectangles on them.
+A house that needs more is drawn by hand as `bodies` (`city_bodies.py`).
 What is left, the most seen first:
-- the facades of corner houses with bay windows and arches
-  are flat grids of slits (`RES_01_31`, `RES_01_33`),
-  and glass over most of a wall is taken for the wall (`RES_06_60`);
-- villas with a plan of many corners are one or two boxes,
-  without their oriels, porches and curved gables (`RES_02_22`, `RES_00_22`);
+- glass over most of a wall is taken for the wall (`RES_06_60`);
+- the timber frame, the shutters and the trees of `RES_02_18`
+  are blurred, and the tree stands in the way of the drive;
+- the statues and fountains of the small parks are piles of drums
+  (`RES_00_52`, `RES_01_23`, `RES_02_39`);
 - the rounded wing and the black railings of `RES_15_15` and its kin
   (`RES_14_15`, `RES_14_19`, `RES_15_19`);
 - a ramp and lamps are missing on the parking decks (`COM_07_18`);
@@ -104,13 +105,27 @@ What is left, the most seen first:
   the notched plan of `COM_06_47`, the sloping top of `COM_06_42`,
   the burger of `COM_07_02`, the lattice mast and dish of `COM_10_12`,
   the open sides and struts of the hall `IND_10_12`;
+- the corn of `IND_00_03` is darker in the release bake, where its rows
+  shade each other;
 - signs that cannot be read in the original stay rectangles
-  (`COM_00_05`, `COM_01_21`, `COM_06_04`, `IND_07_18`).
+  (`COM_00_05`, `COM_00_21`, `COM_01_21`, `COM_06_04`, `IND_07_18`).
 
-Next move: go through the yards with a `fence` on a sheet of originals
-and give those with posts a `picket`, their pitch, as `IND_05_21` has;
-then let a block name its wall colour by hand, kept by `--paint`,
-so that `facade.py` finds the glass of `RES_06_60`.
+Next move: draw `RES_02_18` as `bodies`, then go through the yards
+with a `fence` on a sheet of originals
+and give those with posts a `picket`, as `IND_05_21` has.
+
+**The game crashes when a town grows and a factory's origin is empty.**
+`stadt_t::check_bau_factory` calls `increase_industry_density(true)`
+each time a town reaches 5000 · 2^n inhabitants
+(`industry_increase_every` in `simuconf.tab`).
+To name the new factory in a message, `builder/fabrikbauer.cc` calls
+`fabrik_t::get_fab( pos.get_2d() )` with the origin of its footprint,
+and dereferences the result.
+A factory whose footprint leaves that tile out (`tools/threed/sites.py`),
+such as `oilkraftwerk` or `bakery` in layouts 0, 2, 4 and 5,
+is not found there: a null pointer.
+Next move, in the engine: look the factory up on the first tile of
+`get_building()->get_footprint( rotation )` instead.
 
 **The corner blocks of flats are not drawn.**
 Layouts 4 to 7 of the 504 blocks in `cityhouses/res/blocks`

@@ -30,6 +30,7 @@ from PIL import Image
 from .bespoke import bake_atlas
 from .building import composite, ground_cell, render_tiles
 from .building_kit import AMBIENT, rewrite_images
+from .city_bodies import add_bodies
 from .city_roofs import pitched
 from .city_things import thing
 from .hex_synth import HexGeom
@@ -40,7 +41,7 @@ from .shaders import grid_shader, plaster
 from .square_diff import View
 from .solids import Frame, add_block, add_face, add_frustum
 from .textures import felt, foliage, yard
-from .trees import BROAD, SKIRTS, tree
+from .trees import BROAD, SKIRTS, SPINDLE, tree
 from .way import edge_frame
 
 FACES = ("S", "SE", "N", "NW", "NE", "SW")
@@ -59,6 +60,11 @@ BEND = 0.05         # how near its ends a drum of a turned body bends
 def leafy(rgb) -> bool:
     r, g, b = rgb
     return g > 0.9 * r and b < 0.75 * g
+
+
+def paved(rgb) -> bool:
+    """And not grass, earth, sand or water."""
+    return not leafy(rgb) and max(rgb) < 1.3 * min(rgb)
 
 
 def hedge(block) -> bool:
@@ -92,18 +98,19 @@ def measured(spec: dict, face: str, snow: bool = False,
             z = 0.012 - 4e-4 * i
         if fence or b["z"] <= LOW and "roof" not in b:
             if min(s1, -s0, p1, -p0) > 0.9 * PLOT and not fence \
-                    and not leafy(b["top"]) \
-                    and max(b["top"]) < 1.3 * min(b["top"]):
+                    and paved(b["top"]):
                 s0, s1, p0, p1 = (look.out(math.copysign(PLOT, v))
                                   for v in (s0, s1, p0, p1))
             colour = look.lawn(b["top"])
             add_block(model, fr, s0, s1, p0, p1, 0.0, z, colour,
-                      top_shader=yard(fr, colour, setts=None if leafy(
-                          b["top"]) else 0.07))
+                      top_shader=yard(fr, colour, setts=0.07 if paved(
+                          b["top"]) else None))
         else:
             beside = [_edges(o) for o in spec["blocks"] if o is not b
                       and o["z"] > b["z"] - SUNK]
             _block(model, fr, b, (s0, s1, p0, p1), z, look, beside)
+    if "bodies" in spec:
+        add_bodies(model, fr, spec, look)
     for t in spec["trees"]:
         _tree(model, fr, t, snow)
     for c in spec.get("cars", ()):
@@ -111,7 +118,8 @@ def measured(spec: dict, face: str, snow: bool = False,
     for t in spec.get("signs", ()):
         _sign(model, fr, t)
     for t in spec.get("things", ()):
-        thing(model, fr, t, TILE)
+        if not (look.snow and t["kind"] == "crop"):
+            thing(model, fr, t, TILE)
     return model
 
 
@@ -364,9 +372,10 @@ def _wall(fr: Frame, c, d, b: dict, side: str):
 
 def _tree(model, fr: Frame, t: dict, snow):
     s, p, r, h = (TILE * v for v in (*t["at"], t["r"], t["h"]))
-    fir = t["kind"] == "fir"
-    tree(model, fr, s, p, h, r, t["colour"], SKIRTS if fir else BROAD,
-         foot=0.1 if fir else 0.14, evergreen=fir, snow=snow)
+    shape = {"tree": BROAD, "fir": SKIRTS, "cypress": SPINDLE}[t["kind"]]
+    tree(model, fr, s, p, h, r, t["colour"], shape,
+         foot=0.14 if shape is BROAD else 0.1, evergreen=shape is not BROAD,
+         snow=snow)
 
 
 # --- Bake ---------------------------------------------------------------------
@@ -436,7 +445,12 @@ class Family:
 
     @functools.cached_property
     def specs(self) -> dict[str, dict]:
-        return json.loads((self.home / "specs.json").read_text())
+        specs = json.loads((self.home / "specs.json").read_text())
+        for spec in specs.values():
+            # The same house in other colours, turned or higher.
+            if isinstance(spec.get("bodies"), str):
+                spec["bodies"] = specs[spec["bodies"]]["bodies"]
+        return specs
 
     def buildings(self) -> list[tuple[Path, dict[str, str]]]:
         """Each building's `.dat` and its fields."""
