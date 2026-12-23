@@ -14,16 +14,11 @@ from typing import Callable, NamedTuple
 import numpy as np
 
 from .building_kit import (
-    bake_tiles, ground, outside_distance, plot_corners, preview, rewrite_images,
-    set_layouts)
+    LAYOUTS, bake_tiles, ground, outside_distance, plot_corners, preview,
+    rewrite_images, set_layouts)
 from .factory_kit import outside_plot, set_smoke
 from .props import snowed
 from .render import Model
-
-# A turn of the map by 60° turns every building to the layout facing the
-# next side; with fewer layouts the engine would show a folded layout's
-# images on the turned footprint (`building_desc_t::adjust_layout`).
-LAYOUTS = 6
 
 # Room for the tallest.  The grain of the paint shifts with it.
 LEVELS = 6
@@ -42,7 +37,9 @@ class Site(NamedTuple):
     `shrink` goes with a `plot` of the original that is larger than the
     hexes hold: the bake makes the whole model smaller until it fits.
     `dug`: the model reaches below z = 0, into the ground
-    (`HexCamera.dug`)."""
+    (`HexCamera.dug`).
+    `sheet` names the image, less its `_hex`, where a `.dat` holds more
+    than one building."""
     stem: str
     dims: tuple[int, int]
     build: Callable
@@ -53,6 +50,7 @@ class Site(NamedTuple):
     to_hex: Callable | None = None
     shrink: bool = False
     dug: bool = False
+    sheet: str | None = None
 
 
 def scaled(model: Model, k: float, about=(0.0, 0.0)) -> Model:
@@ -141,7 +139,7 @@ def bake_site(name: str, site: Site, root: Path) -> None:
             tag = ("_winter" if season else "") + (f"_{k}" if k else "")
             got = bake_tiles(
                 model, site.dims,
-                dat.with_name(f"{dat.stem}_hex{tag}.png"), layouts=LAYOUTS,
+                dat.with_name(f"{site.sheet or dat.stem}_hex{tag}.png"),
                 levels=LEVELS, leave_out=factory,
                 uncovered=outside_plot(*plot)
                 if plot and not site.to_hex else None,

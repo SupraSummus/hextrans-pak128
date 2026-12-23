@@ -14,16 +14,6 @@ as `lint.yml` does, under a `render-fine-` key.
 First measure a lit bake on disk (a flat one is 270 MB):
 both caches share the 10 GB GitHub gives a repository.
 
-**Town halls and headquarters bake one layout.**
-`hex_townhalls`, `hex_palace` and `hex_hq` call `building_kit.bake_tiles`
-with its default of one layout,
-so a map turned by 60° shows them with their tiles in the wrong places
-(`CLAUDE.md`, "Multi-tile buildings").
-Next move: pass `layouts=6` in the three scenes
-and write the count with `building_kit.set_layouts`,
-as `sites.bake_site` does,
-then make six the default and drop `sites.LAYOUTS`.
-
 **Third rail changes sides along a zigzag.**
 `hex_catenary.FeedingRail` picks a side at the edge a way leaves by
 (`far_side`), and in the alternating 120° bends of a zigzag street
@@ -174,14 +164,6 @@ Our models can bring winter images, so that reason can go;
 whether the houses return is for the owner to decide.
 Next move, if they do: give their `.dat` files two seasons,
 bake, and add the directory to `DIRS128` in the Makefile.
-
-**`square_diff` misses the town halls and headquarters.**
-`tools/threed/square_diff.py` ranks the scenes
-that list `SITES` or have a `square_views()`.
-`hex_townhalls`, `hex_palace` and `hex_hq` have neither,
-and bake their several tiles in their own way.
-Next move: list their buildings in a `SITES` each
-and let `sites.main` bake them.
 
 **Many factories follow only the kind of their original.**
 `python3 -m tools.threed.square_diff` ranks every scene;

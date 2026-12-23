@@ -18,24 +18,23 @@ per-height images.
 """
 from __future__ import annotations
 
-import argparse
 from dataclasses import dataclass
+from functools import partial
 from pathlib import Path
 
 import numpy as np
 
 from tools.threed.building_kit import (
-    FRONT_S, RHOMBUS_FRAME as FRAME, STOREY, Palette, bake_tiles, facade,
-    gabled_block, ground, outside_distance, preview, rewrite_images,
-    side_frame, wall_quad)
+    FRONT_S, RHOMBUS_FRAME as FRAME, STOREY, Palette, facade,
+    gabled_block, ground, outside_distance, side_frame, wall_quad)
 from tools.threed.hex_synth import hash_noise01
 from tools.threed.props import fir
 from tools.threed.render import Model
 from tools.threed.shaders import speckle_shader
+from tools.threed.sites import Site, main
 from tools.threed.solids import add_block, add_frustum
 
 TOWNHALLS_DIR = Path(__file__).resolve().parent.parent
-DAT = TOWNHALLS_DIR / "city-townhalls-128.dat"
 DIMS = (2, 2)
 
 BRICK = (236, 92, 66)
@@ -182,21 +181,9 @@ def build(h: TownhallParams) -> Model:
     return model
 
 
-# --- Bake ---------------------------------------------------------------------
-
-def bake_pakset() -> None:
-    rewrite_images(DAT, {
-        h.name: bake_tiles(build(h), DIMS,
-                           TOWNHALLS_DIR / f"town{h.name[:2].lstrip('0')}_hex.png")
-        for h in TOWNHALLS})
+SITES = {h.name: Site("city-townhalls-128", DIMS, partial(build, h),
+                      sheet=f"town{h.name[1]}") for h in TOWNHALLS}
 
 
 if __name__ == "__main__":
-    ap = argparse.ArgumentParser()
-    ap.add_argument("--preview", type=Path,
-                    help="write all five on grass here instead of baking")
-    a = ap.parse_args()
-    if a.preview:
-        preview([build(h) for h in TOWNHALLS], DIMS, a.preview)
-    else:
-        bake_pakset()
+    main(SITES, TOWNHALLS_DIR)

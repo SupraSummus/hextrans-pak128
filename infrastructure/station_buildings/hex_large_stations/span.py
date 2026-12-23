@@ -14,8 +14,9 @@ import numpy as np
 
 from tools.threed.bespoke import bake_atlas
 from tools.threed.building import layout_tile, render_tiles
-from tools.threed.building_kit import AMBIENT, rewrite_images, set_layouts
-from tools.threed.sites import LAYOUTS, LEVELS, Site
+from tools.threed.building_kit import (
+    AMBIENT, LAYOUTS, rewrite_images, set_layouts)
+from tools.threed.sites import LEVELS, Site
 
 CELL = 128
 

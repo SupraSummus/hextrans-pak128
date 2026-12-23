@@ -33,7 +33,7 @@ IMAGE = re.compile(r"^(Back|Front)Image((?:\[\d+\])+)=([^\s,]+)", re.I)
 
 
 def _block(dat: str, name: str) -> list[str]:
-    for block in re.split(r"^-{3,}.*$", dat, flags=re.M):
+    for block in re.split(r"^-.*$", dat, flags=re.M):
         if re.search(rf"^Name={re.escape(name)}\s*$", block, re.M | re.I):
             return block.splitlines()
     raise SystemExit(f"Name={name} not in .dat")

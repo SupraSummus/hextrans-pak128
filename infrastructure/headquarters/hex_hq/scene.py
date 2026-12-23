@@ -1,6 +1,6 @@
 """3D models of the six player headquarters for the hex grid.
 
-`Dims=3,3,1`: one layout on the 9-hex rhombus.  The first three levels
+`Dims=3,3` is a rhombus of nine hexes.  The first three levels
 are a fenced yard among trees with a timber office, a Nissen hut for the
 lorries and, at the third, a picnic table and a second hut; the last
 three are an office block of 4, 9 and 16 storeys over a car park, the
@@ -12,9 +12,9 @@ along the rhombus's long diagonal, `+s` towards the camera.
 """
 from __future__ import annotations
 
-import argparse
 import math
 from dataclasses import dataclass
+from functools import partial
 from pathlib import Path
 
 import numpy as np
@@ -22,13 +22,14 @@ import numpy as np
 from infrastructure.road_stops.hex_parking.scene import ERAS, car
 from tools.threed.building import tile_centre
 from tools.threed.building_kit import (
-    STOREY, Palette, add_beam, bake_tiles, facade, footprint_outline,
-    gabled_block, outside_distance, preview, rewrite_images)
+    STOREY, Palette, add_beam, facade, footprint_outline, gabled_block,
+    outside_distance)
 from tools.threed.factory_kit import lorry
 from tools.threed.hex_synth import hash_noise01
 from tools.threed.props import fir, leafy
 from tools.threed.render import Model
 from tools.threed.shaders import course_shader, speckle_shader
+from tools.threed.sites import Site, main
 from tools.threed.solids import Frame, add_block, add_face, add_frustum
 
 HQ_DIR = Path(__file__).resolve().parent.parent
@@ -276,24 +277,8 @@ def build(hq: HqParams) -> Model:
     return model
 
 
-def levels(hq: HqParams) -> int:
-    return 4 + hq.storeys // 6
-
-
-def bake_pakset() -> None:
-    for hq in HQS:
-        lines = bake_tiles(build(hq), DIMS, HQ_DIR / f"{hq.dat}_hex.png",
-                           levels=levels(hq))
-        rewrite_images(HQ_DIR / f"{hq.dat}.dat", {hq.name: lines})
+SITES = {hq.name: Site(hq.dat, DIMS, partial(build, hq)) for hq in HQS}
 
 
 if __name__ == "__main__":
-    ap = argparse.ArgumentParser()
-    ap.add_argument("--preview", type=Path,
-                    help="write all six on grass here instead of baking")
-    a = ap.parse_args()
-    if a.preview:
-        preview([build(hq) for hq in HQS], DIMS, a.preview,
-                levels=max(levels(hq) for hq in HQS))
-    else:
-        bake_pakset()
+    main(SITES, HQ_DIR)
