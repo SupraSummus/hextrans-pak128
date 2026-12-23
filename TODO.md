@@ -298,14 +298,6 @@ Next move: build one over a way in game;
 if the engine lets a front image alone leave the tile free,
 draw the beam there.
 
-**Thin bright lines on lit flat roofs.**
-Under `PAK_RENDER=fine` some flat roofs
-(`car_dealer`, `Moebelhaus` in `factories/hex_shops`)
-show light lines 1 px wide.
-Next move: render one of the two with the edge lightening of
-`render.LIGHTING` off, then over a single tile,
-to tell that pass from the seam between tile cells.
-
 **The rail viaducts have pak128's shape, not its surfaces.**
 `bridge_diff` puts rail_120 to rail_180 right in outline,
 but their stone is one flat colour and their edges are simpler:
@@ -336,22 +328,14 @@ in the summer block's order
 Next move: a winter colour for each material of `BridgeParams`
 (snow on decks, walls and girders),
 a second bake to `<name>_hex_winter.png`,
-and the `[1]` season keys from `dat_image_lines`.
+and the `[1]` season keys from `hex_entries`.
 
-**Bridge deep supports clip at the image bottom.**
-The hex cell is 128 px tall with the ground plane at y=96,
-the S edge of the tile on its bottom row,
-so what stands under the deck at a tile's front edge is cut off:
-a step of supports on every tile (`TILES` in `bridge.py`),
-two on start2,
-and the keel of the concrete troughs, which breaks off there.
-pak128's double-height `Image2`
-(taller arches, rail_080's deeper girder) is not baked either,
-so the engine draws the single-height segment on high bridges.
-Render the hex cells higher (`HexCamera(anchor_y=…)` less 32)
-and write them with the draw offset `,0,32`, as pak128's square cells are,
-then add a span two steps over the ground to `TILES`
-and bake `BackImage2` / `FrontImage2` from it.
+**High bridges use the single-height span.**
+pak128 draws a span two steps over the ground (`Image2`)
+with taller arches, and rail_080 with a deeper girder;
+the engine draws ours as the span one step up.
+Next move: a span two steps over the ground in `TILES` (`bridge.py`),
+and its `BackImage2` / `FrontImage2` from `hex_entries`.
 
 **render.py projection vs canonical engine math.** Rasterizer uses
 `YAW=45°`, `ELEV=29.5°` hardcoded, both empirically calibrated

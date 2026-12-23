@@ -891,18 +891,58 @@ def build_tile(model: Model, params: BridgeParams, turn: float,
         part.build(add, span, params.deck)
 
 
-# Lit as buildings are (`building_kit.AMBIENT`): a bridge is mostly
-# walls, girders and piers.
-_CAMERA = HexCamera(ambient=AMBIENT)
+def append(model: Model, other: Model, lift: Callable) -> None:
+    """Add `other` to `model`, each point raised by `lift(x, y)`."""
+    first = len(model.verts)
+    model.verts += [(x, y, z + lift(x, y)) for x, y, z in other.verts]
+    model.quads += [(*(first + v for v in q[:4]), *q[4:])
+                    for q in other.quads]
 
 
-def render_tile(params: BridgeParams, turn: float,
-                kind: str) -> tuple[np.ndarray, np.ndarray]:
-    """Render the `TILES` tile `kind` turned by `turn`; return `(back, front)`."""
+def _with_neighbours(params: BridgeParams, turn: float, kind: str) -> Model:
+    """The tile, and the spans it goes on to.  They are cut off with the
+    rest of what leaves the tile, but the light and the edges at the seam
+    are those of one bridge."""
     m = Model()
     build_tile(m, params, turn, kind)
-    return (render(m, _CAMERA, layer_filter="back"),
-            render(m, _CAMERA, layer_filter="front"))
+    ends = {"span": (-1.0, 1.0), "pillar": ()}.get(kind, (1.0,))
+    span = tile_span(kind, GRIDS["hex"])
+    for end in ends:
+        beside = Model()
+        build_tile(beside, params, turn, "span")
+        a, along = math.radians(turn), end * 2.0 * span.length_half
+        append(m, beside.turned(0.0, (0.0, 0.0), (-math.sin(a) * along,
+                                                  math.cos(a) * along)),
+               lambda x, y: span.level)
+    return m
+
+
+def render_tile(params: BridgeParams, turn: float, kind: str,
+                layer: str) -> tuple[np.ndarray, int]:
+    """A layer of the `TILES` tile `kind` turned by `turn`: its cell, and
+    how many pixels lower the engine is to draw it (`_cell`)."""
+    return _cell(render(_with_neighbours(params, turn, kind), _CAMERA,
+                        layer_filter=layer))
+
+
+# Lit as buildings are (`building_kit.AMBIENT`): a bridge is mostly
+# walls, girders and piers.  Two cells high, with `_ROOM` rows more under
+# the tile than its cell has, for what stands on lower ground.
+_ROOM = 32
+_CAMERA = HexCamera(ambient=AMBIENT, anchor_y=HexGeom().mid_y - _ROOM, levels=2)
+
+
+def _cell(image: np.ndarray) -> tuple[np.ndarray, int]:
+    """The cell of `image`, a render through `_CAMERA`, moved down as far
+    as what it shows reaches under the tile, and by how much."""
+    h = HexGeom().h
+    rows = np.flatnonzero(image[..., 3].any(axis=1))
+    if not len(rows):
+        return image[-h:], 0
+    drop = max(0, rows[-1] + 1 - (len(image) - _ROOM))
+    top = len(image) - _ROOM + drop - h
+    assert rows[0] >= top, "higher than a cell"
+    return image[top:top + h], drop
 
 
 # --- Hex bake -----------------------------------------------------------------
@@ -912,44 +952,33 @@ def render_tile(params: BridgeParams, turn: float,
 HEX_COLS = 9
 
 
-def hex_entries(params: BridgeParams) -> list[tuple[str, Callable]]:
-    """`(dat key, render fn)` for every hex sheet entry, in atlas order:
-    Back/Front segment per axis, the 3 pillars, then Back/Front ramp,
-    start, start2 per edge."""
-    entries: list[tuple[str, Callable]] = []
-    for key, turn in HEX_AXIS_TURNS.items():
-        entries.extend([
-            (f"BackImage[{key}][0]",
-             lambda t=turn: render_tile(params, t, "span")[0]),
-            (f"FrontImage[{key}][0]",
-             lambda t=turn: render_tile(params, t, "span")[1]),
-        ])
-    for key, turn in HEX_AXIS_TURNS.items():
-        entries.append((f"backPillar[{key}][0]",
-                        lambda t=turn: render_tile(params, t, "pillar")[0]))
-    for kind, dat_key in (("ramp", "Ramp"), ("start", "Start"),
-                          ("start2", "Start2")):
-        for edge, turn in HEX_EDGE_TURNS.items():
-            entries.extend([
-                (f"Back{dat_key}[{edge}][0]",
-                 lambda t=turn, k=kind: render_tile(params, t, k)[0]),
-                (f"Front{dat_key}[{edge}][0]",
-                 lambda t=turn, k=kind: render_tile(params, t, k)[1]),
-            ])
-    return entries
+def hex_entries() -> list[tuple[str, str, float, str]]:
+    """`(dat key, kind, turn, layer)` of every hex sheet entry, in atlas
+    order: Back/Front segment per axis, the 3 pillars, then Back/Front
+    ramp, start, start2 per edge."""
+    def back_front(kind, name, turns):
+        return [(f"{layer}{name}[{key}][0]", kind, turn, layer.lower())
+                for key, turn in turns.items() for layer in ("Back", "Front")]
 
-
-def dat_image_lines(params: BridgeParams) -> list[str]:
-    """The `.dat` lines keying the cells `bake_pakset` writes."""
-    return [f"{key}={params.name}_hex.{i // HEX_COLS}.{i % HEX_COLS}"
-            for i, (key, _fn) in enumerate(hex_entries(params))]
+    return [*back_front("span", "Image", HEX_AXIS_TURNS),
+            *((f"backPillar[{key}][0]", "pillar", turn, "back")
+              for key, turn in HEX_AXIS_TURNS.items()),
+            *back_front("ramp", "Ramp", HEX_EDGE_TURNS),
+            *back_front("start", "Start", HEX_EDGE_TURNS),
+            *back_front("start2", "Start2", HEX_EDGE_TURNS)]
 
 
 def bake_pakset(params: BridgeParams, out_dir: Path,
                 dat: str | None = None) -> None:
     """Write `<name>_hex.png` and key it in `<name>.dat`, or `dat`, whose
     the object of that name in any case."""
+    entries, lines = [], []
+    for i, (key, kind, turn, layer) in enumerate(hex_entries()):
+        cell, drop = render_tile(params, turn, kind, layer)
+        entries.append((key, lambda cell=cell: cell))
+        lines.append(f"{key}={params.name}_hex.{i // HEX_COLS}.{i % HEX_COLS}"
+                     + (f",0,{drop}" if drop else ""))
     bake_atlas(out_png=out_dir / f"{params.name}_hex.png",
-               entries=hex_entries(params), cols_per_row=HEX_COLS)
+               entries=entries, cols_per_row=HEX_COLS)
     rewrite_images(out_dir / (dat or f"{params.name}.dat"),
-                   {params.name: dat_image_lines(params)})
+                   {params.name: lines})

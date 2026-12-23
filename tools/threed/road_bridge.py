@@ -10,7 +10,7 @@ import numpy as np
 
 from . import viaduct as vd
 from . import way_surface as ws
-from .bridge import Emit
+from .bridge import Emit, append
 from .hex_synth import hash_noise01
 from .render import Model
 
@@ -30,11 +30,7 @@ class RoadDeck:
         m = Model()
         self.section.paint_edges(m, EDGES[add.turn])
         ax, ay, _ = add._rot((0.0, 1.0, 0.0))
-        first = len(add.model.verts)
-        add.model.verts += [(x, y, z + span.deck_at(x * ax + y * ay))
-                            for x, y, z in m.verts]
-        add.model.quads += [(*(first + v for v in q[:4]), *q[4:])
-                            for q in m.quads]
+        append(add.model, m, lambda x, y: span.deck_at(x * ax + y * ay))
 
 
 @dataclass(frozen=True)
