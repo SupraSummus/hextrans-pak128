@@ -1,0 +1,49 @@
+"""A roof over a way: which of its two images each part of a stop or a
+through depot goes to.
+
+A model has three parts: the `floor`, always under a vehicle, the
+`roof`, always over it, and the `house`, whose half towards the camera
+is over it (as in `building_kit.cut_at_centre`).
+"""
+from __future__ import annotations
+
+from functools import partial
+
+import numpy as np
+
+from .livery import owned
+from .render import Model, render
+
+
+def joined(**parts: Model) -> Model:
+    """One model of the `floor`, `house` and `roof`, each on the layer of
+    its name."""
+    out = Model()
+    for layer, part in parts.items():
+        base = len(out.verts)
+        out.verts.extend(part.verts)
+        out.quads.extend((*(i + base for i in q[:4]), q[4], layer, *q[6:])
+                         for q in part.quads)
+    return out
+
+
+def _over(*images) -> np.ndarray:
+    under = Image.fromarray(images[0])
+    for im in images[1:]:
+        under.alpha_composite(Image.fromarray(im))
+    return np.array(under)
+
+
+def _draw(model: Model, camera) -> dict[str, np.ndarray]:
+    def part(layer, **kw):
+        return render(model, camera, layer_filter=layer, **kw)
+    return {"back": _over(part("floor", ground=True),
+                          part("house", plan_keep=lambda wx, wy: wy >= 0)),
+            "front": _over(part("house", plan_keep=lambda wx, wy: wy < 0),
+                           part("roof"))}
+
+
+def layers(model: Model, camera) -> dict[str, np.ndarray]:
+    """Back and front image of a `joined` model, the owner's colours in
+    it exact."""
+    return owned(partial(_draw, model), camera)
