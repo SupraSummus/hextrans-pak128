@@ -162,7 +162,7 @@ def cross_wing(model, f):
 
 def tower(model, f):
     s, p, r = -0.29, 0.03, 0.235
-    yellow, white = (255, 208, 118), (255, 250, 246)
+    yellow, white = (255, 208, 118), (302, 294, 289)
     rings = [(0.0, r, yellow)]
     for z in (0.86, 1.03, 1.2):     # a flared skirt over every storey
         rings += [(z, r, white), (z, r + 0.035, white), (z + 0.05, r, yellow)]

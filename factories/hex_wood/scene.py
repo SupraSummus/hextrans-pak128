@@ -274,7 +274,7 @@ def saegewerk():
 
 BRICK = (244, 144, 88)
 COPING = (142, 80, 48)
-CREAM = (255, 255, 208)
+CREAM = (318, 322, 260)
 CLAY_BAR = (190, 104, 56)
 SKY = (160, 192, 226)
 ROOF_BLUE = (126, 126, 158)

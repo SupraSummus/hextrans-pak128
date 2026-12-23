@@ -10,7 +10,7 @@ from tools.threed.special_colours import LAMPS
 from tools.threed.textures import yard
 
 PAVING = (204, 202, 194)
-BLIND = (226, 192, 128)
+BLIND = (264, 230, 174)
 # Glass and lamps have the colours the engine lights at night.
 SLATE, _, YELLOW, _, _, DIM, ASH, GREY, PALE, BRIGHT, MILK, LILAC, DUSK = \
     LAMPS[:13]

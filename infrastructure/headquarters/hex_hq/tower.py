@@ -194,7 +194,7 @@ def roof_sign(model, z):
     add_block(model, f, -0.012, 0.0, a - (a + b) / 2, b - (a + b) / 2,
               z + 0.05, z + 0.05 + h, (150, 142, 132))
     wall_sign(model, f, "SIMUTRANS WORLD", (0.0, 0.0), "p", 1, z + 0.085,
-              dot=0.0188, ink=(44, 48, 74), board=(228, 226, 228), off=0.004)
+              dot=0.0188, ink=(44, 48, 74), board=(296, 292, 297), off=0.004)
 
 
 def corner(model):

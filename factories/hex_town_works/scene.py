@@ -476,7 +476,7 @@ def grass_rim(tarmac):
 def trailer(model, s, p):
     """A box trailer along `p`, on its wheels and its rest."""
     f, l, w = along(FR, s, p, 90), 0.31, 0.08
-    white = (228, 230, 216)
+    white = (282, 284, 266)
     add_block(model, f, -l, l, -w, w, 0.07, 0.235, white,
               side_shader=render_coat(f, white))
     add_block(model, f, -l, l, -w * 0.7, w * 0.7, 0.235, 0.25, (214, 218, 210))
@@ -807,7 +807,7 @@ def autoshop3():
 
 # --- Dairy --------------------------------------------------------------------
 
-LIME_WASH = (250, 247, 245)
+LIME_WASH = (300, 294, 295)
 RIBBED = (110, 102, 92)
 STEEL_WHITE = (222, 224, 232)
 TIMBER = (160, 100, 54)
@@ -863,7 +863,7 @@ def dairy(phase):
             plate(model, FR, wall, mid + side * half, part, LIME_WASH, off=0.0,
                   shader=coat)
         plate(model, FR, wall, mid + side * lift, box(s0, s1, low, high),
-              (236, 234, 238), off=0.0)
+              (300, 295, 301), off=0.0)
         for k in range(8):
             s = -1.085 + 0.31 * k
             plate(model, FR, wall, mid + side * lift,

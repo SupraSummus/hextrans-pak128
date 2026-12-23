@@ -174,14 +174,12 @@ Our colours were chosen under the present light and make up for it:
 with them as they are, `colour` in `square_diff` loses by a lower sun,
 and with every paint chosen anew it gains 0.001.
 So leave the sun where it is.
-What does count is paint:
-a fifth of the originals have a front wall brighter
-than a paint of 255 comes out on ours,
-and 255 as the limit costs 0.018 of `colour`.
-The renderer takes a brighter paint in both bakes,
-the coats of `textures.py` cut it off at 255.
-Next move: take the limit out of them
-and give the palest walls, `HIGH_SCHOOL_2` first, their paint.
+What does count is paint, up to `building_kit.WHITEST`,
+and the palest walls have theirs.
+The specs of `cityhouses/` were measured under the light before this one:
+`hex_houses` lost 0.013 of `colour` by it on 73 views, `hex_blocks` gained,
+and reading the paint again brings back 0.004.
+Next move: run `cityhouses.measure --paint` for all three families.
 
 **Each phase of an animation is a whole sheet.**
 `sites.bake_site` writes all cells again for every phase,

@@ -16,9 +16,9 @@ DIMS = (2, 2)
 PLOT = plot_of(DIMS, (120, 1.24, 1.24))
 FR = PLOT[0]
 
-WALL = (255, 246, 238)
-PIER = (232, 218, 206)
-EDGE = (208, 192, 178)
+WALL = (298, 280, 266)
+PIER = (284, 266, 251)
+EDGE = (252, 234, 220)
 SLATE = (98, 106, 104)
 IRON = (34, 36, 38)
 
@@ -146,7 +146,7 @@ def high_school_2():
     model = Model()
     ground(model, yard(FR, (158, 154, 144), setts=0.07, discs=(
         (0.0, 0.0, 0.34, (94, 134, 58)),)), DIMS, plot_corners(*PLOT))
-    plaster = weathered(WALL, (246, 235, 226), size=0.12, share=0.4)
+    plaster = weathered(WALL, (288, 268, 254), size=0.12, share=0.4)
     for k in range(4):
         f = along(FR, 0, 0, 90 * k)
         reach = COURT if k % 2 else STREET      # the wings meet at the corners

@@ -172,7 +172,7 @@ GREEN_YARD = pebbled(
 
 RED = (222, 0, 0)
 GOLD = (255, 226, 0)
-CREAM = (255, 250, 236)
+CREAM = (312, 301, 278)
 
 
 def red_slab(model, s0, s1, p0, p1, z0, z1):

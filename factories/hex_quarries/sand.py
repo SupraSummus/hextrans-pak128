@@ -213,7 +213,7 @@ def works(model):
 
 def big_sign(model):
     """SUPER SAND, on both sides."""
-    s0, s1, p, white = 0.31, 0.83, 2.41, (236, 230, 228)
+    s0, s1, p, white = 0.31, 0.83, 2.41, (322, 320, 320)
     add_block(model, PIT, s0, s1, p - 0.01, p + 0.01, 0.03, 0.35, white)
     for facing in (1, -1):
         for text, z in (("SUPER", 0.195), ("SAND", 0.045)):

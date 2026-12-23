@@ -22,15 +22,15 @@ DIMS = (3, 4)
 PLOT = plot_of(DIMS, (90, 2.48, 1.86))
 FR = PLOT[0]
 
-CONCRETE = (224, 224, 234)
+CONCRETE = (268, 268, 281)
 ROOF = (174, 174, 180)
 SLAB = (255, 236, 190)
 TARMAC = (46, 56, 56)
-PANE, BAR = (82, 82, 160), (206, 200, 246)
+PANE, BAR = (82, 82, 160), (254, 247, 294)
 LETTER = (110, 116, 255)
 FRAME = (92, 96, 226)
 NAVY = (18, 18, 130)
-RED, WHITE = (216, 22, 24), (252, 252, 252)
+RED, WHITE = (258, 26, 28), (322, 322, 324)
 
 BACK, SIDE, MID = -1.72, 1.595, -0.165      # the hall's walls about `p = MID`
 BOW, TOP = 0.74, 0.86
@@ -100,7 +100,7 @@ def along_bow(d):
 
 def hall(model):
     plan = [(BACK, MID - SIDE), (BACK, MID + SIDE), *bow()]
-    coat = weathered(CONCRETE, (196, 196, 206), size=0.03, share=0.5)
+    coat = weathered(CONCRETE, (234, 234, 247), size=0.03, share=0.5)
     add_prism(model, FR, plan, 0.0, TOP - 0.02, CONCRETE, side_shader=coat,
               top_shader=speckle_shader(ROOF))
     # The parapet, a kerb round the roof.
@@ -112,7 +112,7 @@ def hall(model):
                  for e in (a, b)]
         ring = [a, b, inner[1], inner[0]]
         add_solid(model, [FR.world(*q, TOP - 0.03) for q in ring],
-                  [FR.world(*q, TOP) for q in ring], (196, 196, 206))
+                  [FR.world(*q, TOP) for q in ring], (234, 234, 247))
     # Three storeys of glass in the bow, all on one skin.
     n = 40
     skin = [((BOW + 0.008) * math.sin(math.pi * k / n),
@@ -246,7 +246,7 @@ def ducts(model):
 
 def back(model):
     """The stores and the gates."""
-    coat = weathered(CONCRETE, (196, 196, 206), size=0.03, share=0.5)
+    coat = weathered(CONCRETE, (234, 234, 247), size=0.03, share=0.5)
     s0, p0, p1 = -2.38, -1.55, -0.42
     add_block(model, FR, s0, BACK, p0, p1, 0.0, 0.4, CONCRETE,
               side_shader=coat, top_shader=speckle_shader(ROOF))

@@ -17,8 +17,8 @@ DIMS = (3, 3)
 FR = turned_frame(DIMS, 120)
 PLOT = (FR, 1.86, 1.86)
 
-STONE = (255, 246, 210)
-COPING = (236, 220, 180)
+STONE = (299, 289, 247)
+COPING = (262, 249, 208)
 ROOF = (58, 8, 4)
 FRAME = (156, 116, 100)
 GLASS = (112, 128, 140)
@@ -55,7 +55,7 @@ def door(model, side, wall, t):
 
 
 def block(model):
-    wall = weathered(STONE, (236, 224, 188), size=0.016, share=0.5)
+    wall = weathered(STONE, (277, 263, 221), size=0.016, share=0.5)
     red = yard(FR, ROOF, blotch=0.4, grain=0.7)
     boxes = [(SPINE, FRONT, P0, P1)] + [(BACK, SPINE, a, b) for a, b in WINGS]
     for b in boxes:

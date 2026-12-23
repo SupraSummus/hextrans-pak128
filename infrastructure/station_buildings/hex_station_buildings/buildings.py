@@ -685,7 +685,7 @@ def goods(model, fr, look):
 def modern_warehouse(model, fr, look):
     """A white store with two blue bands on a concrete platform: a pair
     of roller doors at either end, machines on the flat roof."""
-    wall, blue, door = (232, 228, 222), (120, 158, 204), (70, 120, 164)
+    wall, blue, door = (264, 259, 253), (120, 158, 204), (70, 120, 164)
     dark, z = (54, 52, 50), 0.09
     platform(model, fr, look, -PLOT, PLOT, -PLOT, PLOT, z,
              (186, 184, 176))

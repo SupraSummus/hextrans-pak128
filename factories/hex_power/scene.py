@@ -125,7 +125,7 @@ def aerial(model, fr: Frame, s, p, z, r, a, colour=(214, 214, 214)):
 
 BIG = plot_of((3, 3))
 FR = BIG[0]
-STUCCO = (255, 255, 242)
+STUCCO = (290, 294, 274)
 TAR = (76, 75, 68)
 LEAD = (112, 112, 103)
 BARS = (74, 84, 88)
@@ -865,12 +865,12 @@ def jetty(model, z=0.1):
 def pond_house(model):
     """The plant itself: pale sheets between green and cream bands."""
     fr, (s0, s1, p0, p1), z = POND_FR, (-1.15, -0.6, 0.27, 1.09), 0.39
-    pale, green = (210, 252, 254), (66, 138, 124)
+    pale, green = (266, 312, 314), (66, 138, 124)
     flat_block(model, fr, s0, s1, p0, p1, z - 0.03,
                sheeting(fr, pale, pitch=0.045, depth=0.07),
                roof=(176, 142, 128), parapet=0.03, trim=(36, 90, 80),
                wall_colour=pale)
-    lines = [(0.29, z, green), (0.2, 0.25, (250, 246, 222)),
+    lines = [(0.29, z, green), (0.2, 0.25, (312, 316, 302)),
              (0.075, 0.09, (76, 146, 132))]
     for side, wall, a, b in (("s", s1, p0, p1), ("back s", s0, p0, p1),
                              ("p", p0, s0, s1), ("back p", p1, s0, s1)):

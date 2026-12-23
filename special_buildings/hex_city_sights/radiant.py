@@ -24,7 +24,7 @@ PLOT = (FR, 1.86, 1.86)
 HOUSE = along(FR, 0.07, -0.07)
 
 CONCRETE = (222, 218, 216)
-PALE = (250, 242, 238)
+PALE = (298, 291, 286)
 LAWN = (110, 108, 26)
 PATH = (92, 94, 98)
 TARMAC = (112, 114, 118)
@@ -68,10 +68,10 @@ def loggias(t):
         rail = (y > 8) & (y < 9.5)
         balcony = ((y > 13) & (y < 16)) | (y > 19.5)
         rgb = np.where((rail & ~side)[:, None], (255, 252, 250), rgb)
-        slats = np.where((np.floor(x) % 2 < 1)[:, None], (244, 230, 226),
-                         (214, 200, 196))
+        slats = np.where((np.floor(x) % 2 < 1)[:, None], (300, 289, 286),
+                         (263, 251, 248))
         rgb = np.where(balcony[:, None], slats, rgb)
-        rgb = np.where((x < 1.3)[:, None], (252, 242, 238), rgb)
+        rgb = np.where((x < 1.3)[:, None], (300, 291, 286), rgb)
         return rgb.astype(float), np.ones(len(wx), bool)
     shader.wants_z = True
     return shader

@@ -197,7 +197,7 @@ def st_peter(model, fr, look):
     """A white basilica, its ribs and arches picked out in brown: a nave
     between aisles, a transept across the back under an octagonal
     lantern with a tall spire, a small one over the front."""
-    white, brown = (250, 248, 244), (156, 92, 56)
+    white, brown = (320, 317, 313), (156, 92, 56)
     slate, dark = look.roof((56, 86, 108)), (44, 34, 30)
     paved(model, fr, look, COBBLE, setts=0.045)
 

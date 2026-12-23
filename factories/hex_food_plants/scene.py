@@ -110,7 +110,7 @@ def canopy(model, fr, side, wall, a, b, z, depth=0.12, colour=TAR):
 
 # --- Meat packing -------------------------------------------------------------
 
-RED_BOARDS = (255, 122, 120)
+RED_BOARDS = (290, 144, 143)
 SLATES = (92, 92, 88)
 BLUE_TIN = (52, 60, 78)
 
@@ -138,7 +138,7 @@ def meat_packing_plant():
                       (e, 0.55), (0.95, 0.4)], 0.0, 0.15, (255, 192, 126),
           w=0.016, step=0.37, closed=False)
     boards = level_boards(FR, RED_BOARDS)
-    white = (255, 255, 255)
+    white = (322, 321, 321)
 
     def panes(side, wall, at, z0, h=0.095):
         sashes(model, FR, side, wall, at, 0.075, z0, h, cols=1,

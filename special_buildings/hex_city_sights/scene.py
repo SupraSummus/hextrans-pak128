@@ -218,7 +218,7 @@ def library():
     plot_ground(model, P22, D22, yard(fr, (112, 104, 40), blotch=0.3, zones=(
         (1.21, 1.25, -1.25, 1.25, lane), (0.2, 0.55, -0.25, 1.2, lane),
         (-1.1, 0.5, -0.12, 0.22, lane), (-0.75, -0.45, -0.7, 0.0, lane))))
-    cream, white = (255, 216, 184), (255, 240, 226)
+    cream, white = (312, 270, 238), (312, 288, 271)
     s0, s1, w = 0.51, 1.21, 1.21
     side = along(fr, 0, 0, 90)
     # Slits below, the arcade of the reading room above, a low hipped roof.

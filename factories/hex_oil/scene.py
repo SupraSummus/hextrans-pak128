@@ -608,7 +608,7 @@ def raffinerie() -> tuple[Model, tuple]:
 
 GRASS = (96, 116, 34)
 RUBBLE = (112, 106, 86)
-SKY_BLUE = (104, 184, 240)
+SKY_BLUE = (142, 246, 318)
 MAUVE = (164, 152, 158)
 MAIN = (238, 226, 40)       # the yellow oil mains
 PALE_ROOF = (218, 216, 208)

@@ -22,7 +22,7 @@ from tools.threed.trees import MOUND, SPINDLE, tree
 
 from .lorry import pickup
 
-WHITE, BLUE, NET = (246, 248, 244), (22, 62, 190), (104, 150, 124)
+WHITE, BLUE, NET = (310, 314, 308), (22, 62, 190), (104, 150, 124)
 BLACK, DOOR = (52, 52, 56), (170, 108, 36)
 LAWN, CHALK = (112, 136, 48), (206, 216, 178)
 FOOTBALL = plot_of((2, 2), (120, 1.02, 1.25))
@@ -307,7 +307,7 @@ def tennis():
     net(model, fr, (e, -e), (e, -0.23), 0.2)
     # The wall to play against.
     add_block(model, fr, 0.2, 1.24, -1.245, -1.215, 0.0, 0.27, (214, 150, 146),
-              side_color=(240, 216, 196))
+              side_color=(300, 281, 260))
     for k, word in enumerate(("TENNIS", "COURT")):
         wall_sign(model, fr, word, (0.52, -1.245), "s", -1, 0.14 - 0.125 * k,
                   dot=0.0165, board=None, ink=(255, 255, 255))
