@@ -22,6 +22,7 @@ from __future__ import annotations
 import argparse
 import math
 from dataclasses import dataclass
+from functools import partial
 from pathlib import Path
 
 import numpy as np
@@ -44,6 +45,7 @@ from tools.threed.render import (
 from tools.threed.shaders import course_shader, speckle_shader
 from tools.threed.solids import (
     Frame, add_block, add_frustum, add_prism, add_roof)
+from tools.threed.square_diff import View
 from tools.threed.way_surface import APOTHEM
 
 WATER_DIR = Path(__file__).resolve().parent.parent
@@ -408,6 +410,24 @@ def canal_stop_model(kind: str, layout: int) -> Model:
 
 
 # --- Bake ---------------------------------------------------------------------
+
+def square_views():
+    """What `tools.threed.square_diff` compares, a tile of the water
+    going from edge to edge.  Layouts 0..3 of a harbour have the water
+    on the S, E, N and W, a depot and a stop lie N-S and E-W."""
+    root, tile = "infrastructure/water_all", 2 * APOTHEM
+    for dock in DOCKS:
+        for k in range(4):
+            yield View(f"{root}/{dock.dat}.dat/{dock.name}",
+                       partial(dock_model, dock.kind, 0), 90.0 * k, tile, k,
+                       tile_centre(0, 0.5))
+    ways = [("ShipDepot", "shipdepot", partial(depot_model, 0))] + [
+        (name, stem, partial(canal_stop_model, kind, 0))
+        for name, stem, kind in CANAL_STOPS]
+    for name, stem, build in ways:
+        for k in range(2):
+            yield View(f"{root}/{stem}.dat/{name}", build, 90.0 * k, tile, k)
+
 
 def bake_pakset() -> None:
     for dock in DOCKS:

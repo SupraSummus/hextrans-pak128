@@ -18,6 +18,7 @@ from __future__ import annotations
 import argparse
 import math
 from dataclasses import dataclass
+from functools import partial
 from pathlib import Path
 from typing import Callable
 
@@ -32,6 +33,7 @@ from tools.threed.render import HexCamera, Model, render
 from tools.threed.shaders import speckle_shader
 from tools.threed.solids import Frame, add_block, add_roof
 from tools.threed.way import edge_frame
+from tools.threed.square_diff import TILE, View
 
 HANGARS_DIR = Path(__file__).resolve().parent.parent
 
@@ -172,6 +174,20 @@ def render_layers(h: HangarParams, face: str):
     back = layers["back"]
     layers["back"] = np.where(back[..., 3:] > 0, back, render(floor, camera))
     return layers
+
+
+def hangar(i: int) -> Model:
+    """By number, since a shader does not go to a worker."""
+    return build(HANGARS[i], "SE")
+
+
+def square_views():
+    """What `tools.threed.square_diff` compares: layouts 0..3 of the
+    originals have the exit on the S, E, N and W, the first the model's SE."""
+    for i, h in enumerate(HANGARS):
+        for k in range(4):
+            yield View(f"infrastructure/airport_depots/{h.png}.dat/{h.name}",
+                       partial(hangar, i), 90.0 * k - 60.0, TILE, k)
 
 
 def bake_pakset() -> None:
