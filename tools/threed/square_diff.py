@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
-"""Rank the hex remakes by how far they are from the pak128 buildings
+"""Rank the hex remakes by how far they are from the pak128 objects
 they remake: which ones to work on, and where they differ.
 
     python3 -m tools.threed.square_diff [SCENE...] [NAME...] [-o sheet.png]
     python3 -m tools.threed.square_diff \\
         special_buildings.hex_landmarks.scene Windmill -o diff.png
 
-Without a scene it takes every one, without a name all its buildings.
+Without a scene it takes every one, without a name all its objects.
 A model is drawn through pak128's square camera at the size of the
 original and laid over it, as `square_stitch.py` has it from the
 history.  The list starts with the worst; the columns are
@@ -21,7 +21,7 @@ Red on one side of a part and blue on the other: it is out of place.
 One of them all round: it is too small or too large.
 
 It tells what to look at, not what is right: the texture of a wall always
-differs, and ground beyond the square plot counts as extra unless the
+differs, that of a road or a bed too, and ground beyond the square plot counts as extra unless the
 scene leaves it out of its views, as those in a `TO_HEX` or with
 a `Site.to_hex` do.
 Small things strewn about, the shoal of `fish_swarm`, hardly overlap
@@ -31,6 +31,8 @@ A scene says how its models lie on the original in `square_views()`,
 a `View` each.  One that lists `SITES` needs them only for those of which
 pak128 drew several sides, or whose ground is another on the hexes than
 on the square; the rest are compared with layout 0 (`site_views`).
+Of a way only the straights have a square counterpart (`straights`);
+what stands along one, such as an autobahn's barrier, is left out.
 """
 from __future__ import annotations
 
@@ -38,6 +40,7 @@ import argparse
 import importlib
 import math
 import os
+import re
 from concurrent.futures import ProcessPoolExecutor
 from functools import partial
 from pathlib import Path
@@ -53,7 +56,8 @@ from .building_kit import AMBIENT
 from .old_sheets import REPO
 from .render import Model, SquareCamera, render
 from .sites import Site, models, scaled
-from .square_stitch import canvas
+from .square_stitch import canvas, keyed
+from .way_verify import lay_square_straight
 
 GRASS = (90, 130, 60, 255)
 RED, BLUE = (255, 0, 0, 255), (0, 90, 255, 255)
@@ -69,6 +73,8 @@ class View(NamedTuple):
     tile: float         # world units that a side of the square tile became
     layout: int = 0     # of the original that it is laid over
     middle: tuple = (0.0, 0.0)  # of the footprint, in the model's plan
+    key: str = ""       # in the `.dat`, of what has no layouts: `image[ns]`
+    ambient: float = AMBIENT
 
 
 # --- Sites --------------------------------------------------------------------
@@ -121,21 +127,46 @@ def all_sides(scene: str, name: str, path: str, turn: float) -> list[View]:
                  k, middle(site)) for k in range(4)]
 
 
+# --- Ways ---------------------------------------------------------------------
+
+def _straight(cs, turn: float) -> Model:
+    m = Model()
+    lay_square_straight(cs, m, axis_yaw_deg=turn)
+    return m
+
+
+def straights(path: str, cs) -> list[View]:
+    """The two straights of the way `path` with the cross-section `cs`."""
+    return [View(path, partial(_straight, cs, turn), 0, 1, key=key,
+                 ambient=cs.ambient)
+            for key, turn in (("image[ns]", 0.0), ("image[ew]", 90.0))]
+
+
+def way_views(scene) -> list[View]:
+    """Of a scene that is one tier of a way, with a cross-section `CS`."""
+    dat = Path(scene.__file__).parent.with_suffix(".dat")
+    name = re.search(r"^name=(\S+)", dat.read_text(), re.M | re.I)[1]
+    return straights(f"{dat.relative_to(REPO)}/{name}", scene.CS)
+
+
+# --- Comparing ----------------------------------------------------------------
+
 def views(scene) -> list[tuple[View, ...]]:
     """What a scene has to compare, each as the views to take the best
     of."""
     own = [(v,) for v in getattr(scene, "square_views", tuple)()]
+    if hasattr(scene, "CS"):
+        own += [(v,) for v in way_views(scene)]
     if not hasattr(scene, "SITES"):
         return own
     done = {v.path for v, in own}
     return own + [c for c in site_views(scene) if c[0].path not in done]
 
 
-# --- Comparing ----------------------------------------------------------------
-
 def pair(view: View) -> tuple[np.ndarray, np.ndarray]:
     """The original and the model on one canvas."""
-    im, (col, row) = canvas(view.path, view.layout)
+    im, (col, row) = (keyed(view.path, view.key) if view.key
+                      else canvas(view.path, view.layout))
     ref = np.pad(np.asarray(im), ((MARGIN, 0), (0, 0), (0, 0)))
     h, w = ref.shape[:2]
     # The camera has the origin in column 64; this is a step to the right.
@@ -143,7 +174,8 @@ def pair(view: View) -> tuple[np.ndarray, np.ndarray]:
     model = view.build().turned(math.radians(view.turn), view.middle, (0, 0))
     model = scaled(model, 1 / view.tile).turned(0, (0, 0), (right, right))
     got = render(model, SquareCamera(
-        screen_center_y=row + MARGIN, ambient=AMBIENT, img_size=max(h, w)))
+        screen_center_y=row + MARGIN, ambient=view.ambient,
+        img_size=max(h, w)))
     return ref, got[:h, :w]
 
 
@@ -208,7 +240,8 @@ def measured(choice: tuple[View, ...]):
     for view in choice:
         ref, got = pair(view)
         name = view.path.rsplit("/", 1)[1] + (
-            f" [{view.layout}]" if view.layout else "")
+            f" [{view.layout}]" if view.layout else "") + (
+            f" {view.key}" if view.key else "")
         rows.append((name, ref, got, score(ref, got)))
     return max(rows, key=lambda r: closeness(r[3]))
 
@@ -217,7 +250,7 @@ def main() -> None:
     ap = argparse.ArgumentParser(
         description=__doc__, formatter_class=argparse.RawTextHelpFormatter)
     ap.add_argument("what", nargs="*",
-                    help="modules of scenes and names of buildings")
+                    help="modules of scenes and names of objects")
     ap.add_argument("-o", "--out", type=Path, help="write the panels here")
     ap.add_argument("-j", "--jobs", type=int, default=os.cpu_count())
     a = ap.parse_args()
