@@ -223,14 +223,15 @@ def _triangle_coverage(verts_screen, H, W):
 
 
 def _fragments(zbuf, sq, wq, tri, *, ss=1, row0=0, dither_keep=1.0,
-               keep_plan=None, shader=None, zfull=None):
+               keep_plan=None, plan=None, shader=None, zfull=None):
     """Draw triangle `tri` of a quad into `zbuf`; return the samples it
     wins, `(gy, gx, weights, world, rgb)`, or None.  `sq` and `wq` are
     the quad's corners on screen, in samples (`ss` to a pixel, from
     sample row `row0`), and in the world.  `rgb` is None for the quad's
     own colour, else its `shader`'s (see `Model.add_quad`).  The plan
     clip `keep_plan` works in the world, so a part lifted over the tile
-    keeps its overshoot; dither and shader work on output pixels, so
+    keeps its overshoot; `plan` are the quad's corners for it, if not
+    `wq` (`_hex_frame`).  Dither and shader work on output pixels, so
     their grain is the same at any `ss`.  `zfull`, if given, takes the
     depth of every sample the triangle covers, unclipped."""
     cov = _triangle_coverage(sq[list(tri)], *zbuf.shape)
@@ -246,7 +247,12 @@ def _fragments(zbuf, sq, wq, tri, *, ss=1, row0=0, dither_keep=1.0,
     wy = w0 * a[1] + w1 * b[1] + w2 * c[1]
     wz = w0 * a[2] + w1 * b[2] + w2 * c[2]
     if keep_plan is not None:
-        write &= keep_plan(wx, wy)
+        if plan is None:
+            write &= keep_plan(wx, wy)
+        else:
+            a, b, c = (plan[i] for i in tri)
+            write &= keep_plan(w0 * a[0] + w1 * b[0] + w2 * c[0],
+                               w0 * a[1] + w1 * b[1] + w2 * c[1])
     iy, ix = np.nonzero(write)
     if not len(iy):
         return None
@@ -491,6 +497,10 @@ class HexCamera:
     # raster width higher, as the engine draws a building's heights.
     centre: tuple[float, float] = (0.0, 0.0)
     levels: int = 1
+    # What lies below z = 0 is dug into the ground, and belongs to the
+    # tile whose ground it is seen through.  Else it hangs below the
+    # image's plane, like a bridge's pillar, and stays on its own tile.
+    dug: bool = False
     lighting: Lighting | None = LIGHTING
 
 
@@ -518,8 +528,9 @@ def face_shade(normal, ambient: float = HexCamera.ambient,
 def _hex_frame(camera: HexCamera, plan_keep=None):
     """Where a hex camera draws: output `(w, h)`, `levels` cells
     stacked; world to screen, and back from a screen point to the
-    ground `z = 0` under it; and the plan clip, the tile of
-    `camera.centre` and `plan_keep`."""
+    ground `z = 0` under it; the plan clip, the tile of
+    `camera.centre` and `plan_keep`; and the corners of a quad to try it
+    at, for a `dug` camera those it is seen through on the ground."""
     geom = camera.geom
     lift = (camera.levels - 1) * geom.w
     anchor_y = (geom.mid_y if camera.anchor_y is None
@@ -539,7 +550,14 @@ def _hex_frame(camera: HexCamera, plan_keep=None):
     def keep_plan(wx, wy):
         keep = hex_plan_clip(wx - centre[0], wy - centre[1])
         return keep if plan_keep is None else keep & plan_keep(wx, wy)
-    return (geom.w, geom.h + lift), project, unproject, keep_plan
+
+    ray = view.to_camera()
+
+    def plan(wq):
+        if camera.dug:
+            return wq - np.minimum(wq[:, 2:], 0.0) * (ray / ray[2])
+        return None
+    return (geom.w, geom.h + lift), project, unproject, keep_plan, plan
 
 
 @cached
@@ -569,20 +587,29 @@ def render(model: Model, camera, *, layer_filter=None, plan_keep=None,
     return _render_flat(model, quads, camera, plan_keep)
 
 
+def _in_frame(quads, screen, w, h):
+    """The quads that reach into a `w` by `h` image, the vertices being
+    at `screen`: of a building of many tiles most miss any one of them."""
+    if not quads:
+        return quads
+    corners = screen[np.array([q[:4] for q in quads])][..., :2]
+    keep = ((corners.max(1) >= -1) & (corners.min(1) <= (w + 1, h + 1))).all(1)
+    return [q for q, k in zip(quads, keep) if k]
+
+
 def _render_flat(model: Model, quads, camera, plan_keep) -> np.ndarray:
     """One shade per quad, `face_shade` of its normal or its `glow`."""
+    keep_plan, plan = None, lambda wq: None
     if isinstance(camera, HexCamera):
-        (out_w, out_h), project, _, keep_plan = _hex_frame(camera,
-                                                           plan_keep)
+        (out_w, out_h), project, _, keep_plan, plan = _hex_frame(
+            camera, plan_keep)
     elif isinstance(camera, SquareCamera):
         out_w = out_h = camera.img_size
-        keep_plan = None
 
         def project(wq):
             return world_to_screen(wq, screen_center_y=camera.screen_center_y)
     elif isinstance(camera, SpriteCamera):
         out_w = out_h = camera.size
-        keep_plan = None
         view = hex_view(HexGeom())
 
         def project(wq):
@@ -590,11 +617,12 @@ def _render_flat(model: Model, quads, camera, plan_keep) -> np.ndarray:
     else:
         raise TypeError(f"unknown camera type: {type(camera).__name__}")
     sun = unit(camera.sun_dir)
-    verts = np.asarray(model.verts, dtype=np.float64)
+    # An empty model has no rows to tell the shape by.
+    verts = np.asarray(model.verts, dtype=np.float64).reshape(-1, 3)
     rgba = np.zeros((out_h, out_w, 4), dtype=np.uint8)
     zbuf = np.full((out_h, out_w), -np.inf, dtype=np.float32)
     for v0, v1, v2, v3, color, layer, dither_keep, shader, material, _ \
-            in quads:
+            in _in_frame(quads, project(verts), out_w, out_h):
         wq = verts[[v0, v1, v2, v3]]
         shade = max(face_shade(quad_normal(wq), camera.ambient, sun),
                     material.glow if material else 0.0)
@@ -603,7 +631,7 @@ def _render_flat(model: Model, quads, camera, plan_keep) -> np.ndarray:
         for tri in ((0, 1, 2), (0, 2, 3)):
             f = _fragments(zbuf, sq, wq, tri, dither_keep=dither_keep,
                            keep_plan=None if layer == GROUND else keep_plan,
-                           shader=shader)
+                           plan=plan(wq), shader=shader)
             if f is None:
                 continue
             gy, gx, _, _, rgb = f
@@ -798,12 +826,13 @@ def _render_lit(model: Model, quads, camera: HexCamera, plan_keep,
         raise ValueError("supersample must be odd: the centre sample "
                          "decides whether a pixel is drawn")
     geom = camera.geom
-    (out_w, out_h), project, unproject, keep_plan = _hex_frame(camera,
-                                                                plan_keep)
+    (out_w, out_h), project, unproject, keep_plan, plan = _hex_frame(
+        camera, plan_keep)
     verts = np.asarray(model.verts, dtype=np.float64)
     # Sample rows from `r0` down only, the model's top to the bottom
     # cell's ground: the cells of a stack are mostly empty.
-    r0 = int(np.clip(np.floor(project(verts)[:, 1].min()) - 1, 0,
+    screen = project(verts)
+    r0 = int(np.clip(np.floor(screen[:, 1].min()) - 1, 0,
                      out_h - geom.h)) * ss
     H, W = out_h * ss - r0, out_w * ss
     zbuf = np.full((H, W), -np.inf, dtype=np.float32)
@@ -816,7 +845,7 @@ def _render_lit(model: Model, quads, camera: HexCamera, plan_keep,
     ground_hit = np.zeros((H, W), bool)
 
     for v0, v1, v2, v3, color, layer, dither_keep, shader, material, normals \
-            in quads:
+            in _in_frame(quads, screen, out_w, out_h):
         wq = verts[[v0, v1, v2, v3]]
         sq = project(wq)
         sq[:, :2] *= ss
@@ -828,7 +857,7 @@ def _render_lit(model: Model, quads, camera: HexCamera, plan_keep,
             f = _fragments(zbuf, sq, wq, tri, ss=ss, row0=r0,
                            dither_keep=dither_keep,
                            keep_plan=None if layer == GROUND else keep_plan,
-                           shader=shader, zfull=zfull)
+                           plan=plan(wq), shader=shader, zfull=zfull)
             if f is None:
                 continue
             gy, gx, (w0, w1, w2), world, rgb = f
