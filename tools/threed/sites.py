@@ -100,9 +100,10 @@ def bake_site(name: str, site: Site, root: Path) -> None:
         set_smoke(dat, mouth, site.dims, LAYOUTS)
 
 
-def main(sites: dict[str, Site], root: Path) -> None:
+def main(sites: dict[str, Site], root: Path, bake=bake_site) -> None:
     """The command line of a scene: bake, or `--preview FILE` to draw
-    each building on grass in its six layouts instead."""
+    each building on grass in its six layouts instead.  A scene with a
+    building that takes more passes a `bake` of its own."""
     ap = argparse.ArgumentParser()
     ap.add_argument("names", nargs="*", help="only these buildings")
     ap.add_argument("--preview", type=Path)
@@ -114,4 +115,4 @@ def main(sites: dict[str, Site], root: Path) -> None:
                     a.preview.with_stem(f"{a.preview.stem}_{name}"),
                     layouts=LAYOUTS, levels=LEVELS)
         else:
-            bake_site(name, site, root)
+            bake(name, site, root)
