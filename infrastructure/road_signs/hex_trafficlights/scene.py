@@ -24,7 +24,7 @@ from pathlib import Path
 
 from tools.threed.building_kit import bake_keyed
 from tools.threed.render import HexCamera, Model, render
-from tools.threed.signs import GREEN, RED, YELLOW, lamp, stand
+from tools.threed.signs import FACE, GREEN, RED, YELLOW, lamp, stand
 from tools.threed.solids import Frame, add_block
 from tools.threed.way import RIBI_BIT_NAMES, ribi_label
 
@@ -37,14 +37,14 @@ UPPER_HALF = ("NW", "N", "NE")
 AXIS = {"N": 0, "S": 0, "NW": 1, "SE": 1, "NE": 2, "SW": 2}
 STATES = 6
 
-POST_RGB = (104, 104, 110)
+POST_RGB = (186, 186, 192)
 HOUSING_RGB = (38, 38, 40)
 
 POST_HALF_W = 0.012
-POST_TOP = 0.2
+POST_TOP = 0.3
 HEAD_HALF_W = 0.04
 HEAD_DEPTH = 0.045
-HEAD_TOP = 0.37
+HEAD_TOP = 0.45
 LAMP_R = 0.021
 LAMP_PITCH = 0.052
 
@@ -59,7 +59,7 @@ def shown(edge: str, state: int) -> int:
 def light(model: Model, fr: Frame, lit: int) -> None:
     """Post at the frame's origin and a head of three lamps facing `+s`."""
     add_block(model, fr, -POST_HALF_W, POST_HALF_W, -POST_HALF_W, POST_HALF_W,
-              0.0, POST_TOP, POST_RGB)
+              0.0, POST_TOP, POST_RGB, material=FACE)
     head_bottom = HEAD_TOP - 3 * LAMP_PITCH - 0.01
     add_block(model, fr, -HEAD_DEPTH / 2, HEAD_DEPTH / 2,
               -HEAD_HALF_W, HEAD_HALF_W, head_bottom, HEAD_TOP, HOUSING_RGB)

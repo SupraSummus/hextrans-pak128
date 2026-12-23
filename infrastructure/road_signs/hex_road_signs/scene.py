@@ -31,7 +31,8 @@ from pathlib import Path
 from tools.threed.building_kit import bake_keyed
 from tools.threed.render import HexCamera, Model, render
 from tools.threed.signs import (
-    AXES, EDGES, PIXEL_H, in_front, picture, sign_cells, stand)
+    AXES, EDGES, FACE, PIXEL_H, in_front, picture, sign_cells,
+    stand)
 from tools.threed.solids import Frame, add_block, add_frustum
 from tools.threed.way import HEX_OPPOSITE_EDGE, edge_frame
 
@@ -154,7 +155,8 @@ def framed(rows):
 
 
 def pole(m: Model, fr: Frame, p: float, top: float) -> None:
-    add_block(m, fr, -0.01, 0.01, p - 0.01, p + 0.01, 0.0, top, POST_RGB)
+    add_block(m, fr, -0.012, 0.012, p - 0.012, p + 0.012, 0.0, top, POST_RGB,
+              material=FACE)
 
 
 @dataclass(frozen=True)
