@@ -6,7 +6,8 @@ entry the engine reads (`descriptor/writer/bridge_writer.cc`):
 segments and pillars on the 3 hex way axes, ramps / starts / start2 on
 the 6 hex edges, each split into Back and Front layers (`Emit`).  The
 per-tier instances live next to the assets
-(`infrastructure/rail_bridges/rail_bridge_params.py`); this module holds the parts, the turns and the bake.
+(`infrastructure/rail_bridges/rail_bridge_params.py`); this module
+holds the parts, the turns and the bake.
 
 Parts, emitted in this order (the order is the z-buffer tie-break, so
 it is part of the output):
@@ -16,8 +17,8 @@ it is part of the output):
              (`Trestle` timber bents, ...); optional.
     sides    what stands along both deck edges (`Railing`, ...).
     track    the way surface on the deck top, supplied by the way
-             family (`DeckTrack` from a rail tier's `RailParams`; a
-             road deck would supply its carriageway the same way).
+             family (`DeckTrack` and `OpenDeck` from a rail tier's
+             `RailParams`, `road_bridge.RoadDeck`).
     pillar   the pillar image, alone in its tile: what stands under a
              span on the ground, the engine stacking one image per
              step of height (`BoxPillar`, or a support).
@@ -36,45 +37,52 @@ on it mid-span, so a bridge upgraded to another tier doesn't tilt, and
 the deck track stands on it at the heights of the same track on the
 ground, so a ramp meets the track beside it.
 
-Bridge length.  The chord between two opposite tile edges is 1.0 in
-square and √3 in hex once world units match the entry edge
-(`tools/threed/way.py::HEX_TILE_RADIUS`), hence the explicit
-`length_half` per projection (TODO.md, "rail_060_bridge bypasses
-way_topology").
+The grid.  The same parts stand on a hex tile and, to compare them with
+the original, on pak128's square one (`Grid`): a tile's length, a step's
+height and the place of the piers are the grid's.  Whatever repeats
+along the bridge does so at the same pitch on both, rounded to a whole
+number per tile.
 """
 from __future__ import annotations
 
 import math
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Callable, Protocol
+from typing import Callable, NamedTuple, Protocol
 
 import numpy as np
-from PIL import Image
 
 from tools.threed.bespoke import bake_atlas
 from tools.threed.building_kit import AMBIENT, rewrite_images
 from tools.threed.frame import Frame
 from tools.threed.hex_synth import HexGeom
-from tools.threed.render import (SCREEN_CENTER_Y_GROUND, SQUARE_VIEW, HexCamera,
-                                  Model, SquareCamera, dot,
-                                  engine_z_per_step, hex_view, render, unit)
+from tools.threed.render import (ELEV, PIXELS_PER_UNIT, SQUARE_VIEW, HexCamera,
+                                  Model, dot, engine_z_per_step, hex_view,
+                                  render, unit)
 from tools.threed.textures import masonry
 
 RGB = tuple[int, int, int]
 
 # --- Family constants -------------------------------------------------------
 
-BRIDGE_LEN_HALF_SQUARE = 0.5
-BRIDGE_LEN_HALF_HEX = math.sqrt(3.0) / 2.0
+
+class Grid(NamedTuple):
+    """What a tile of the bridge has from the grid it lies on, in world
+    units: half its length, a height step, and where along it the piers
+    stand."""
+    length_half: float
+    step: float
+    pier: float
+    to_camera: tuple[float, float, float]
 
 
-def length_half(projection: str) -> float:
-    return BRIDGE_LEN_HALF_HEX if projection == "hex" else BRIDGE_LEN_HALF_SQUARE
-
-
-# One engine height step in world z.
-STEP_Z = engine_z_per_step(1)
+GRIDS = {
+    "hex": Grid(math.sqrt(3.0) / 2.0, engine_z_per_step(1), 0.0,
+                hex_view(HexGeom()).to_camera()),
+    # pak128's: a step is 16 px high, and the piers stand on the tile's edge.
+    "square": Grid(0.5, 16.0 / (PIXELS_PER_UNIT * math.cos(ELEV)), -0.5,
+                   SQUARE_VIEW.to_camera()),
+}
 
 # Half the height of a train over the deck.
 TRAIN_MID_Z = 0.12
@@ -84,7 +92,6 @@ TRAIN_MID_Z = 0.12
 # Degrees counterclockwise that take the canonical NS frame onto a way
 # axis, or its +y onto the bridge edge an end tile's key names.
 
-SQUARE_EDGE_TURNS = {"N": 0.0, "S": 180.0, "E": -90.0, "W": 90.0}
 HEX_EDGE_TURNS = {"n": 0.0, "s": 180.0, "ne": -60.0, "se": -120.0,
                   "sw": 120.0, "nw": 60.0}
 HEX_AXIS_TURNS = {"s_n": 0.0, "sw_ne": -60.0, "se_nw": -120.0}
@@ -99,10 +106,23 @@ class Span:
     landward (-) and bridge (+) ends, linearly between.  `kind` names
     the tile (`TILES`); an end tile's +along points at the bridge edge
     its entry names (`n`, ...)."""
-    length_half: float
+    grid: Grid
     deck: tuple[float, float]
     ground: tuple[float, float]
     kind: str
+
+    @property
+    def length_half(self) -> float:
+        return self.grid.length_half
+
+    @property
+    def level(self) -> float:
+        """The height of the spans' deck, which an end tile meets."""
+        return self.deck[1]
+
+    @property
+    def lowest(self) -> float:
+        return min(self.ground)
 
     def _at(self, ends: tuple[float, float], along: float) -> float:
         t = (along + self.length_half) / (2.0 * self.length_half)
@@ -136,10 +156,10 @@ TILES = {
 }
 
 
-def tile_span(kind: str, length_half: float) -> Span:
-    deck, ground = TILES[kind]
-    return Span(length_half, deck=(deck[0] * STEP_Z, deck[1] * STEP_Z),
-                ground=(ground[0] * STEP_Z, ground[1] * STEP_Z), kind=kind)
+def tile_span(kind: str, grid: Grid) -> Span:
+    deck, ground = (tuple(steps * grid.step for steps in ends)
+                    for ends in TILES[kind])
+    return Span(grid, deck, ground, kind)
 
 
 # --- Emit -------------------------------------------------------------------
@@ -167,15 +187,15 @@ class Emit:
     The engine draws Back, the train, then Front.  So a face is Front
     where its centroid is nearer the camera than the middle of the
     train, beside it or over it; how far along the way it lies does not
-    count, as the train runs all along it.  `force_layer` overrides.
-    `to_camera` is the unit vector towards the camera."""
+    count, as the train runs all along it.  `force_layer` overrides."""
 
-    def __init__(self, model: Model, turn: float, span: Span, to_camera):
+    def __init__(self, model: Model, turn: float, span: Span):
         self.model = model
         self.turn = turn
         self.span = span
         a = math.radians(turn)
         self._cos, self._sin = math.cos(a), math.sin(a)
+        to_camera = span.grid.to_camera
         # to_camera across the way and up
         self._nearer = (self._cos * to_camera[0] + self._sin * to_camera[1],
                         to_camera[2])
@@ -237,15 +257,6 @@ class Emit:
         ):
             self.face(q, color, force_layer, dither_keep, shader)
 
-    def prism(self, along_lo: float, along_hi: float, section, lift,
-              color, force_layer: str | None = None) -> None:
-        """The convex quadrilateral `section`, four `(side, z)` points,
-        extruded from `along_lo` to `along_hi`, raised by the pair
-        `lift` at the two ends."""
-        self._solid([(x, along_lo, z + lift[0]) for x, z in section],
-                    [(x, along_hi, z + lift[1]) for x, z in section],
-                    color, force_layer)
-
     def beam(self, p0, p1, half: float, color,
              force_layer: str | None = None) -> None:
         """A square bar `2 * half` thick between the NS-frame points
@@ -280,7 +291,6 @@ class Emit:
             self.face(q, color, force_layer)
 
 
-
 # --- Parts ------------------------------------------------------------------
 
 class Part(Protocol):
@@ -290,15 +300,21 @@ class Part(Protocol):
 @dataclass(frozen=True)
 class Deck:
     """Slab from `bottom_z` to the deck top, `half_w` either side of
-    the axis.  Back layer: the vehicle draws on top of it."""
+    the axis, its top in the colour `floor` if that is another.  Back
+    layer: the vehicle draws on top of it."""
     half_w: float
     bottom_z: float
     color: RGB
+    floor: RGB | None = None
 
     def build(self, add, span, deck):
         add(-span.length_half, +span.length_half, -self.half_w, +self.half_w,
             span.z(self.bottom_z), span.z(0.0), self.color,
             force_layer="back")
+        if self.floor:
+            add(-span.length_half, +span.length_half, -self.half_w,
+                +self.half_w, span.z(0.0), span.z(0.002), self.floor,
+                force_layer="back")
 
 
 @dataclass(frozen=True)
@@ -307,14 +323,14 @@ class Trestle:
     about `pitch` apart and set off the tile edges, so neighbouring
     tiles' bents do not double.  A bent is `n_posts` posts from the
     ground into the deck, a cap beam under the deck, and a girt and an
-    X brace every step (`STEP_Z`) up from the ground, so the bents of
-    stacked pillar images run on into each other; where less than
+    X brace, if there is a `brace_color`, every height step up from the
+    ground, so the bents of stacked pillar images run on into each other; where less than
     `min_post` of post shows under the cap there is no bent.  As a pillar it
     is the same bents a step high.  Back layer: the viewer-side bent is
     part of the silhouette, not the FrontImage railing."""
     post_half: float
     color: RGB
-    brace_color: RGB
+    brace_color: RGB | None = None
     pitch: float = 0.29
     n_posts: int = 4
     brace_half: float = 0.009
@@ -340,49 +356,43 @@ class Trestle:
                 -deck.half_w, +deck.half_w, cap, cap + 2.0 * self.cap_half,
                 self.color, force_layer="back")
             lo = ground
-            while lo < cap - self.min_post:
-                hi = min(lo + STEP_Z, cap)
+            while self.brace_color and lo < cap - self.min_post:
+                hi = min(lo + span.grid.step, cap)
                 for a, b in ((-w, w), (w, -w)):
                     add.beam((a, along, hi), (b, along, lo), self.brace_half,
                              self.brace_color, force_layer="back")
                 add.beam((-w, along, lo), (w, along, lo), self.brace_half,
                          self.brace_color, force_layer="back")
-                lo += STEP_Z
+                lo += span.grid.step
 
 
 @dataclass(frozen=True)
 class Railing:
-    """Post-and-rail fence along both deck edges: `n_posts` posts per
-    side from the deck top to `top_z`, a top bar `top_bar` thick under
-    `top_z` and a bottom bar straddling the deck edge.  Layer per quad,
-    so the viewer-side railing lands in the Front slice."""
-    n_posts: int
+    """Post-and-rail fence along both deck edges: posts every `pitch`,
+    rounded to a whole number per tile, from the deck top to `top_z`, and
+    `bars`, each from one height to another.  Layer per quad, so the
+    viewer-side railing lands in the Front slice."""
     top_z: float
     color: RGB
-    post_half: float = 0.016
+    bars: tuple[tuple[float, float], ...]
+    pitch: float = 0.125
+    post_half: float = 0.012
     bar_half: float = 0.012
-    top_bar: float = 0.030
-    bottom_bar_lo: float = 0.010   # below the deck top
-    bottom_bar_hi: float = 0.020   # above the deck top
 
     def build(self, add, span, deck):
         length_half = span.length_half
-        for i in range(self.n_posts):
-            along = -length_half + ((i + 0.5) / self.n_posts) * 2 * length_half
-            lift = span.deck_at(along)
-            for side in (-deck.half_w, +deck.half_w):
+        n = max(1, round(2.0 * length_half / self.pitch))
+        for side in (-deck.half_w, +deck.half_w):
+            for i in range(n):
+                along = ((i + 0.5) / n * 2.0 - 1.0) * length_half
+                lift = span.deck_at(along)
                 add(along - self.post_half, along + self.post_half,
                     side - self.post_half, side + self.post_half,
                     lift, self.top_z + lift, self.color)
-        for side in (-deck.half_w, +deck.half_w):
-            add(-length_half, +length_half,
-                side - self.bar_half, side + self.bar_half,
-                span.z(self.top_z - self.top_bar), span.z(self.top_z),
-                self.color)
-            add(-length_half, +length_half,
-                side - self.bar_half, side + self.bar_half,
-                span.z(-self.bottom_bar_lo), span.z(self.bottom_bar_hi),
-                self.color)
+            for lo, hi in self.bars:
+                add(-length_half, +length_half,
+                    side - self.bar_half, side + self.bar_half,
+                    span.z(lo), span.z(hi), self.color)
 
 
 @dataclass(frozen=True)
@@ -425,9 +435,9 @@ class Parapet:
 class Arch:
     """Masonry under the deck: a solid between the deck edges from the
     deck bottom down to the intrados of an arch, `pier_half` long piers
-    at the tile centres, where the arch springs at `spring_z`, and its
-    crown, `crown_z`, at the tile edges, so the half arches of two
-    tiles make one span.  A ring band `ring` deep stands proud along
+    where the grid stands them, where the arch springs at `spring_z`, and
+    its crown, `crown_z`, halfway to the next, so the half arches of two
+    hex tiles make one span.  A ring band `ring` deep stands proud along
     the intrados in `ring_color`.  Where the ground rises over the
     intrados, on an end tile, the masonry stands on it, an abutment.
     Back layer: it is under the deck, as pak128 draws it."""
@@ -441,27 +451,38 @@ class Arch:
     steps: int = 10
     block: tuple[float, float] | None = None    # `Emit.stone`
 
-    def intrados(self, along: float, length_half: float) -> float:
-        """Mid-span height of the arch's underside at `along`."""
-        d = (length_half - abs(along)) / (length_half - self.pier_half)
+    def intrados(self, from_pier: float, length_half: float) -> float:
+        """Mid-span height of the arch's underside so far from the
+        middle of a pier."""
+        d = (length_half - from_pier) / (length_half - self.pier_half)
         if d >= 1.0:
             return self.spring_z
         rise = self.crown_z - self.spring_z
         return self.spring_z + rise * math.sqrt(1.0 - d * d)
 
     def build(self, add, span, deck):
-        length_half = span.length_half
+        length_half, pier = span.length_half, span.grid.pier
         stone = add.stone(self.color, self.block)
+
+        def from_pier(along):
+            d = abs(along - pier)
+            return min(d, 2.0 * length_half - d)
+
         curve = [self.pier_half + (length_half - self.pier_half) * i / self.steps
                  for i in range(self.steps + 1)]
-        cuts = [-a for a in curve[::-1]] + curve
+        cuts = {-length_half, length_half}
+        for along in (pier + s * d for d in curve for s in (-1.0, 1.0)):
+            if abs(along) > length_half:
+                along -= math.copysign(2.0 * length_half, along)
+            cuts.add(along)
+        cuts = sorted(cuts)
         for a0, a1 in zip(cuts, cuts[1:]):
             top = (deck.bottom_z + span.deck_at(a0), deck.bottom_z + span.deck_at(a1))
-            bottom = tuple(self.intrados(a, length_half) + span.deck_at(a)
+            bottom = tuple(self.intrados(from_pier(a), length_half) + span.deck_at(a)
                            for a in (a0, a1))
             add(a0, a1, -deck.half_w, +deck.half_w, bottom, top,
                 self.color, force_layer="back", shader=stone)
-            if a1 <= self.pier_half and a0 >= -self.pier_half:
+            if from_pier(0.5 * (a0 + a1)) < self.pier_half:
                 continue
             ring_top = tuple(min(z + self.ring, t) for z, t in zip(bottom, top))
             for sign in (-1.0, +1.0):
@@ -472,223 +493,241 @@ class Arch:
 
 
 @dataclass(frozen=True)
-class Wall:
-    """Solid wall along both deck edges, its outer face `half_w` off
-    the axis, `thickness` thick, from `bottom_z` to `top_z` at mid-span
-    (a concrete trough's sides).  Layer per quad, so the viewer-side
-    wall lands in the Front slice."""
-    half_w: float
-    thickness: float
-    bottom_z: float
-    top_z: float
-    color: RGB
-
-    def build(self, add, span, deck):
-        bottom = span.z(self.bottom_z)
-        for sign in (-1.0, +1.0):
-            lo, hi = sorted((sign * self.half_w,
-                             sign * (self.half_w - self.thickness)))
-            add(-span.length_half, +span.length_half, lo, hi,
-                bottom, span.z(self.top_z), self.color)
-
-
-@dataclass(frozen=True)
 class Shell:
-    """A wall of constant `thickness` whose cross-section follows
-    `profile`, the `(side, z)` polyline of its outer face on the +x side
-    from the foot up, mirrored onto -x; a profile that ends on the axis
-    closes over the deck into a vault.  `openings` cut windows through
-    it, each `(t0, t1, share)`: between arc-length fractions `t0` and
-    `t1` of the profile, `share` of every bay along the length is open.
-    Bays repeat every `bay_pitch` world units, rounded to a whole number
-    per tile so the pattern runs on into the next tile.  Layer per
-    quad, so the viewer-side half lands in the Front slice."""
+    """A wall along both deck edges, of constant `thickness`, whose
+    cross-section follows `profile`, the `(side, z)` polyline of its
+    outer face on the +x side from the foot up, mirrored onto -x; a
+    profile that ends on the axis closes over the deck into a vault.  It
+    runs level at the height of the bridge.  Below the deck it is as the
+    profile has it on a span, and stands straight on the ground on the
+    end tiles, an abutment.  `openings` cut windows through it, each
+    `(z0, z1, share)`: between those heights `share` of every bay along
+    the length is open.  Bays repeat every `bay_pitch` world units,
+    rounded to a whole number per tile so the pattern runs on into the
+    next tile.  Layer per quad, so the viewer-side half lands in the
+    Front slice."""
     profile: tuple[tuple[float, float], ...]
     thickness: float
     color: RGB
     openings: tuple[tuple[float, float, float], ...] = ()
     bay_pitch: float = 0.25
 
-    def _section(self):
-        """`(quad, share)` per piece of the cross-section, `share` the
-        open part of a bay (0 for solid)."""
-        pts = np.asarray(self.profile, dtype=float)
+    def _section(self, profile):
+        """The points of the outer and of the inner face, `(side, z)`, at
+        every height where the profile bends or a window begins or ends."""
+        pts = np.asarray(profile, dtype=float)
         seg = np.diff(pts, axis=0)
-        seg_len = np.hypot(seg[:, 0], seg[:, 1])
-        seg_n = np.stack([seg[:, 1], -seg[:, 0]], axis=1) / seg_len[:, None]
+        seg_n = np.stack([seg[:, 1], -seg[:, 0]], axis=1)
+        seg_n /= np.hypot(seg_n[:, 0], seg_n[:, 1])[:, None]
         # Vertex normals: the mean of the segments meeting there.
         vn = np.vstack([seg_n[:1], seg_n[:-1] + seg_n[1:], seg_n[-1:]])
         vn /= np.hypot(vn[:, 0], vn[:, 1])[:, None]
-        arc = np.concatenate([[0.0], np.cumsum(seg_len)]) / seg_len.sum()
-        cuts = sorted({t for o in self.openings for t in o[:2]}
-                      | set(arc.tolist()))
-
-        def at(t):
-            return (np.array([np.interp(t, arc, pts[:, k]) for k in (0, 1)]),
-                    np.array([np.interp(t, arc, vn[:, k]) for k in (0, 1)]))
-
-        out = []
-        for t0, t1 in zip(cuts, cuts[1:]):
-            (p0, n0), (p1, n1) = at(t0), at(t1)
-            inner0, inner1 = p0 - self.thickness * n0, p1 - self.thickness * n1
-            mid = 0.5 * (t0 + t1)
-            share = next((o[2] for o in self.openings if o[0] < mid < o[1]),
-                         0.0)
-            out.append(([tuple(p0), tuple(p1), tuple(inner1), tuple(inner0)],
-                        share))
-        return out
+        zs = sorted({z for o in self.openings for z in o[:2]}
+                    | set(pts[:, 1].tolist()))
+        out, normal = (np.stack([np.interp(zs, pts[:, 1], v[:, k])
+                                 for k in (0, 1)], axis=1) for v in (pts, vn))
+        return out, out - self.thickness * normal
 
     def build(self, add, span, deck):
         length_half = span.length_half
+        profile = self.profile
+        if span.kind != "span":
+            above = tuple(p for p in profile if p[1] >= 0.0)
+            profile = ((above[0][0], span.lowest - span.level),) + above
+        outer, inner = self._section(profile)
         n_bays = max(1, round(2.0 * length_half / self.bay_pitch))
         bay = 2.0 * length_half / n_bays
-        mids = [-length_half + (k + 0.5) * bay for k in range(n_bays)]
-        for quad, share in self._section():
-            if share > 0.0:
-                h = 0.5 * share * bay
-                edges = ([-length_half]
-                         + [e for m in mids for e in (m - h, m + h)]
-                         + [length_half])
-                runs = list(zip(edges[::2], edges[1::2]))
-            else:
-                runs = [(-length_half, +length_half)]
-            for sign in (+1.0, -1.0):
-                section = [(sign * x, z) for x, z in quad]
-                for a0, a1 in runs:
-                    add.prism(a0, a1, section,
-                              (span.deck_at(a0), span.deck_at(a1)), self.color)
+        cuts = sorted({-length_half, length_half}
+                      | {(k + 0.5 + s * share / 2.0) * bay - length_half
+                         for k in range(n_bays) for s in (-1.0, 1.0)
+                         for _, _, share in self.openings})
+
+        def solid(i, j):
+            """Whether there is wall between the cuts i and i + 1, the
+            heights j and j + 1."""
+            if not (0 <= i < len(cuts) - 1 and 0 <= j < len(outer) - 1):
+                return False
+            z = 0.5 * (outer[j][1] + outer[j + 1][1])
+            off = abs((0.5 * (cuts[i] + cuts[i + 1]) + length_half) % bay
+                      - 0.5 * bay)
+            return not any(z0 < z < z1 and off < 0.5 * share * bay
+                           for z0, z1, share in self.openings)
+
+        def emit(sign, *points):
+            face = [(sign * x, along, z + span.level)
+                    for along, (x, z) in points]
+            add.face(face[::int(sign)], self.color)
+
+        # Only the faces that show: one between two pieces of wall would
+        # come through as a dotted line.
+        closed = outer[-1][0] <= 0.0
+        for i, (a0, a1) in enumerate(zip(cuts, cuts[1:])):
+            for j in range(len(outer) - 1):
+                if not solid(i, j):
+                    continue
+                o0, o1, i0, i1 = outer[j], outer[j + 1], inner[j], inner[j + 1]
+                faces = [((a0, o0), (a1, o0), (a1, o1), (a0, o1)),
+                         ((a1, i0), (a0, i0), (a0, i1), (a1, i1))]
+                if not solid(i, j + 1) and not (closed and j == len(outer) - 2):
+                    faces.append(((a0, o1), (a1, o1), (a1, i1), (a0, i1)))
+                if not solid(i, j - 1):
+                    faces.append(((a0, i0), (a1, i0), (a1, o0), (a0, o0)))
+                if not solid(i - 1, j):
+                    faces.append(((a0, i0), (a0, o0), (a0, o1), (a0, i1)))
+                if not solid(i + 1, j):
+                    faces.append(((a1, o0), (a1, i0), (a1, i1), (a1, o1)))
+                for face in faces:
+                    for sign in (1.0, -1.0):
+                        emit(sign, *face)
 
 
-def _lattice(add, chord_a, chord_b, web: str, verticals: bool,
-             half: float, color, force_layer: str | None) -> None:
+def _lattice(add, chord_a, chord_b, web: str, half: float, color,
+             force_layer: str | None = None, web_half: float | None = None
+             ) -> None:
     """A planar lattice between two chords given as their node lists,
-    one node per panel end: both chords, a post at each pair of nodes
-    (only the end posts unless `verticals`), and the panel diagonals,
-    a zigzag (`"warren"`) or a cross (`"x"`)."""
-    n = len(chord_a) - 1
+    one node per panel end: both chords, a post at each pair of nodes,
+    and the panel diagonals, `web_half` thick, a zigzag (`"warren"`) or a
+    cross (`"x"`)."""
     for chord in (chord_a, chord_b):
         for p0, p1 in zip(chord, chord[1:]):
             add.beam(p0, p1, half, color, force_layer)
-    for k in range(n + 1):
-        if verticals or k in (0, n):
-            add.beam(chord_a[k], chord_b[k], half, color, force_layer)
-    for k in range(n):
-        if web == "x" or k % 2 == 0:
-            add.beam(chord_a[k], chord_b[k + 1], half, color, force_layer)
-        if web == "x" or k % 2 == 1:
-            add.beam(chord_b[k], chord_a[k + 1], half, color, force_layer)
+    for a, b in zip(chord_a, chord_b):
+        add.beam(a, b, half, color, force_layer)
+    for k in range(len(chord_a) - 1):
+        for a, b, odd in ((chord_a, chord_b, 0), (chord_b, chord_a, 1)):
+            if web == "x" or k % 2 == odd:
+                add.beam(a[k], b[k + 1], web_half or half, color, force_layer)
 
 
 @dataclass(frozen=True)
 class Truss:
     """Two planar trusses `half_w` off the axis, chords at `bottom_z`
     and `top_z`, a panel every `pitch` (rounded per tile) with the
-    `web` of `_lattice`.  `end_inset` stops the top chord short of both
-    tile ends, so the end posts lean in: one truss per tile.
-    `top_bracing` crosses the two top chords together.  Under the deck
-    (a deck girder) set `force_layer` "back"; above it the viewer-side
-    truss lands in the Front slice.  With `on_ramp` false a ramp tile,
-    still on the land, has none."""
+    `web` of `_lattice`.
+
+    `leaning` says where the truss ends in a post that leans in over a
+    panel: "" nowhere; "tile" at both ends of every tile, a truss of its
+    own; "bridge" at both ends of the bridge.  `top_bracing` crosses the
+    two top chords together.  Under the deck (a deck girder) set
+    `force_layer` "back"; above it the viewer-side truss lands in the
+    Front slice.  With `on_ramp` false a ramp tile, still on the land,
+    has none, or only the leaning post of the bridge's truss."""
     half_w: float
     bottom_z: float
     top_z: float
     color: RGB
     pitch: float = 0.25
     web: str = "warren"
-    verticals: bool = True
-    end_inset: float = 0.0
+    leaning: str = ""
     top_bracing: bool = False
     member: float = 0.012
+    web_half: float | None = None
     force_layer: str | None = None
     on_ramp: bool = True
 
     def build(self, add, span, deck):
-        if span.kind == "ramp" and not self.on_ramp:
-            return
         length_half = span.length_half
         n = max(1, round(2.0 * length_half / self.pitch))
+        # The nodes between which the truss has its full height.
+        lo, hi = 0, n
+        if self.leaning == "tile":
+            lo, hi = 1, n - 1
+        elif self.leaning == "bridge" and span.kind != "span":
+            lo = 1
+        post_only = span.kind == "ramp" and not self.on_ramp
+        if post_only:
+            if self.leaning != "bridge":
+                return
+            lo = n
 
-        def node(side, along, z):
-            return (side, along, z + span.deck_at(along))
+        def chord(side, z):
+            return [(side, a, z + span.deck_at(a))
+                    for a in (-length_half + k * 2.0 * length_half / n
+                              for k in range(n + 1))]
 
-        def chord(side, z, inset):
-            return [node(side, -length_half + inset
-                         + k * 2.0 * (length_half - inset) / n, z)
-                    for k in range(n + 1)]
+        def bar(p0, p1):
+            add.beam(p0, p1, self.member, self.color, self.force_layer)
 
         tops = []
-        for sign in (-1.0, +1.0):
-            side = sign * self.half_w
-            top = chord(side, self.top_z, self.end_inset)
-            _lattice(add, chord(side, self.bottom_z, 0.0), top, self.web,
-                     self.verticals, self.member, self.color,
-                     self.force_layer)
-            tops.append(top)
+        for side in (-self.half_w, +self.half_w):
+            bottom, top = chord(side, self.bottom_z), chord(side, self.top_z)
+            if not post_only:
+                _lattice(add, bottom[lo:hi + 1], top[lo:hi + 1], self.web,
+                         self.member, self.color, self.force_layer,
+                         self.web_half)
+            for foot, head in ((lo - 1, lo), (hi + 1, hi)):
+                if 0 <= foot <= n:
+                    bar(bottom[foot], top[head])
+                    if not post_only:
+                        bar(bottom[foot], bottom[head])
+            tops.append(top[lo:hi + 1])
         if self.top_bracing:
-            _lattice(add, tops[0], tops[1], "x", True, self.member,
-                     self.color, self.force_layer)
+            _lattice(add, *tops, "x", self.member, self.color,
+                     self.force_layer, self.web_half)
 
 
 @dataclass(frozen=True)
-class LatticeFrame:
-    """Built-up lattice members `depth` deep in the planes `half_w` off
-    the axis, each `paths` entry a polyline of `(t, z)` nodes, `t` the
-    fraction of the tile's half length (so a frame spans the tile in
-    either projection); each segment a lattice strip of `_lattice`
-    hanging `depth` below it, a post every `pitch`.  The nodes in
-    `cross` are tied across the deck by a lattice beam.  Layer per
-    quad; with `on_ramp` false a ramp tile has none."""
+class Portals:
+    """A frame of built-up lattice members, each a strip `depth` deep,
+    in the planes `half_w` off the axis: legs in pairs that lean together,
+    a pair about every `pitch`, from `foot_z` over the deck to a chord at
+    `top_z` over the bridge.  A leg goes `lean` along the bridge for each
+    unit up, at most to the middle of its pair, where a beam crosses the
+    deck.  At the landward end of the bridge the chord begins with the
+    first leg."""
     half_w: float
-    paths: tuple[tuple[tuple[float, float], ...], ...]
+    foot_z: float
+    top_z: float
     depth: float
     color: RGB
-    cross: tuple[tuple[float, float], ...] = ()
-    pitch: float = 0.1
-    member: float = 0.01
-    on_ramp: bool = False
+    pitch: float = 1.0
+    lean: float = 0.65
+    panel: float = 0.125
+    member: float = 0.012
 
-    def _member(self, add, span, p0, p1) -> None:
-        """One lattice strip from `p0` to `p1`, NS-frame `(side, along,
-        z)` points at mid-span height, hanging `depth` below the line."""
+    def _strip(self, add, p0, p1, panel) -> None:
+        """A lattice from `p0` to `p1`, `(side, along, z)` points, hanging
+        `depth` below the line, a post about every `panel`."""
         p0, p1 = np.asarray(p0, dtype=float), np.asarray(p1, dtype=float)
         d = p1 - p0
-        if math.sqrt(dot(d, d)) < 1e-9:
-            return  # a member clipped away to nothing
-        n = max(1, round(math.hypot(*d) / self.pitch))
-        # Down in the plane of the member and the vertical: a vertical
-        # member has none, and hangs towards the axis instead.
-        down = np.cross(np.cross(d, (0.0, 0.0, -1.0)), d)
-        if math.hypot(*down) < 1e-9:
-            down = np.array([-math.copysign(1.0, p0[0]), 0.0, 0.0])
-        down = self.depth * unit(down)
-
-        def chord(o):
-            pts = [p0 + o + d * k / n for k in range(n + 1)]
-            return [(x, a, z + span.deck_at(a)) for x, a, z in pts]
-
-        _lattice(add, chord(np.zeros(3)), chord(down), "warren", True,
-                 self.member, self.color, None)
+        n = max(1, round(math.hypot(*d) / panel))
+        down = self.depth * unit(np.cross(np.cross(d, (0.0, 0.0, -1.0)), d))
+        a, b = ([tuple(p + d * k / n) for k in range(n + 1)]
+                for p in (p0, p0 + down))
+        _lattice(add, a, b, "warren", self.member, self.color)
 
     def build(self, add, span, deck):
-        if span.kind == "ramp" and not self.on_ramp:
-            return
-        length_half = span.length_half
-        for sign in (-1.0, +1.0):
-            side = sign * self.half_w
-            for path in self.paths:
-                for (t0, z0), (t1, z1) in zip(path, path[1:]):
-                    self._member(add, span, (side, t0 * length_half, z0),
-                                 (side, t1 * length_half, z1))
-        for t, z in self.cross:
-            along = t * length_half
-            self._member(add, span, (-self.half_w, along, z),
-                         (+self.half_w, along, z))
+        length_half, top = span.length_half, self.top_z + span.level
+        n = max(1, round(2.0 * length_half / self.pitch))
+        bay = 2.0 * length_half / n
+        feet = [-length_half + k * bay for k in range(n + 1)]
+
+        def leg(foot, way):
+            """The foot and the head of the leg from `foot`, `(along, z)`,
+            leaning `way` along the bridge."""
+            z = self.foot_z + span.deck_at(foot)
+            run = min(self.lean * (top - z), 0.5 * bay)
+            return (foot, z), (foot + way * run, top)
+
+        legs = ([leg(foot, 1.0) for foot in feet[:-1]]
+                + [leg(foot, -1.0) for foot in feet[1:]])
+        begin = feet[0] if span.kind == "span" else legs[0][1][0]
+        for side in (-self.half_w, +self.half_w):
+            self._strip(add, (side, begin, top), (side, length_half, top),
+                        self.panel)
+            for foot, head in legs:
+                self._strip(add, (side, *foot), (side, *head),
+                            2.0 * self.panel)
+        for foot in feet[:-1]:
+            mid = foot + 0.5 * bay
+            self._strip(add, (-self.half_w, mid, top), (+self.half_w, mid, top),
+                        self.panel)
 
 
 @dataclass(frozen=True)
 class TwinPillar:
     """A lattice leg under each deck edge, `half_w` off the axis: four
-    corner posts `leg_half` either side of the tile centre, from the
+    corner posts `leg_half` either side of the pier's place, from the
     ground into the deck, each face crossed about every `pitch`, a
     whole number of times over the height, so stacked pillar images,
     each a step high, join.  Back layer."""
@@ -699,16 +738,18 @@ class TwinPillar:
     member: float = 0.009
 
     def build(self, add, span, deck):
-        ground, top = span.ground_at(0.0), span.deck_at(0.0)
+        pier = span.grid.pier
+        ground, top = span.ground_at(pier), span.deck_at(pier)
         n = max(1, round((top - ground) / self.pitch))
         zs = [top - k * (top - ground) / n for k in range(n + 1)]
         h = self.leg_half
         for sign in (-1.0, +1.0):
             cx = sign * self.half_w
-            corners = [(cx - h, -h), (cx + h, -h), (cx + h, +h), (cx - h, +h)]
+            corners = [(cx + a * h, pier + b * h)
+                       for a, b in ((-1, -1), (1, -1), (1, 1), (-1, 1))]
             for (x0, a0), (x1, a1) in zip(corners, corners[1:] + corners[:1]):
                 _lattice(add, [(x0, a0, z) for z in zs],
-                         [(x1, a1, z) for z in zs], "x", True, self.member,
+                         [(x1, a1, z) for z in zs], "x", self.member,
                          self.color, "back")
 
 
@@ -752,8 +793,57 @@ class DeckTrack:
 
 
 @dataclass(frozen=True)
+class OpenDeck:
+    """A steel deck without a floor, `half_w` either side of the axis:
+    floor beams across it about every `pitch`, and on them a stringer
+    under each rail, `stringer` wide, in place of sleepers.  On a ramp
+    beams run along its edges too, on posts from the ground.  The rails
+    are those of the joining track tier (`rail_params.RailParams`)."""
+    half_w: float
+    color: RGB
+    rail: object  # infrastructure.rail_tracks.rail_params.RailParams
+    stringer_color: RGB = (112, 118, 128)
+    stringer: float = 0.045
+    pitch: float = 0.25
+    beam_half: float = 0.022
+    depth: float = 0.05
+
+    def build(self, add, span, deck):
+        p, length_half = self.rail, span.length_half
+
+        def along(lo, hi, side_lo, side_hi, z_lo, z_hi, color):
+            add(lo, hi, side_lo, side_hi,
+                *((z + span.deck_at(lo), z + span.deck_at(hi))
+                  for z in (z_lo, z_hi)), color, force_layer="back")
+
+        def both(side_lo, side_hi, z_lo, z_hi, color):
+            along(-length_half, length_half, side_lo, side_hi, z_lo, z_hi, color)
+            along(-length_half, length_half, -side_hi, -side_lo, z_lo, z_hi, color)
+
+        n = max(1, round(2.0 * length_half / self.pitch))
+        for k in range(n + 1):
+            mid = -length_half + k * 2.0 * length_half / n
+            along(max(mid - self.beam_half, -length_half),
+                  min(mid + self.beam_half, length_half),
+                  -self.half_w, self.half_w, -self.depth, 0.0, self.color)
+            if span.kind == "ramp" and 0 < k < n:
+                for side in (-self.half_w, self.half_w):
+                    add.beam((side, mid, span.ground_at(mid)),
+                             (side, mid, span.deck_at(mid) - self.depth),
+                             self.beam_half * 0.7, self.color, "back")
+        if span.kind == "ramp":
+            both(self.half_w - 2.0 * self.beam_half, self.half_w,
+                 -self.depth, 0.0, self.color)
+        inner = p.rail_gauge_half - p.rail_half_w
+        both(inner, inner + self.stringer, -self.depth, p.tie_top_z,
+             self.stringer_color)
+        both(inner, inner + 2.0 * p.rail_half_w, p.tie_top_z, p.rail_top_z,
+             p.rail_color)
+
+
+@dataclass(frozen=True)
 class BoxPillar:
-    """Single column centred on the tile, `half_side` either side of
+    """Single column at the pier's place, `half_side` either side of
     the axis and `half_side * along_aspect` along it (aspect < 1 turns
     the broad face to the viewer), from the ground into the deck.
     Back layer."""
@@ -764,7 +854,8 @@ class BoxPillar:
 
     def build(self, add, span, deck):
         along_half = self.half_side * self.along_aspect
-        ends = (-along_half, +along_half)
+        pier = span.grid.pier
+        ends = (pier - along_half, pier + along_half)
         add(*ends, -self.half_side, +self.half_side,
             tuple(map(span.ground_at, ends)), tuple(map(span.deck_at, ends)),
             self.color, force_layer="back",
@@ -793,71 +884,25 @@ class BridgeParams:
 
 
 def build_tile(model: Model, params: BridgeParams, turn: float,
-               kind: str, projection: str) -> None:
-    span = tile_span(kind, length_half(projection))
-    add = Emit(model, turn, span, _VIEWS[projection].to_camera())
+               kind: str, grid: Grid = GRIDS["hex"]) -> None:
+    span = tile_span(kind, grid)
+    add = Emit(model, turn, span)
     for part in params.parts(kind):
         part.build(add, span, params.deck)
 
 
-# --- Cameras and render -------------------------------------------------------
-
-# Model z=0 lands on the tile's ground plane: in hex the cell's
-# `HexGeom.mid_y`, in square the pak128 cells' 32 px above it, which
-# their `,0,32` draw offset adds back.  Lit as buildings are
-# (`building_kit.AMBIENT`): a bridge is mostly walls, girders and piers.
-_SQ_CAMERA = SquareCamera(screen_center_y=SCREEN_CENTER_Y_GROUND - 32,
-                          ambient=AMBIENT)
-_HEX_CAMERA = HexCamera(ambient=AMBIENT)
-_VIEWS = {"square": SQUARE_VIEW, "hex": hex_view(HexGeom())}
+# Lit as buildings are (`building_kit.AMBIENT`): a bridge is mostly
+# walls, girders and piers.
+_CAMERA = HexCamera(ambient=AMBIENT)
 
 
-def camera(projection: str):
-    return _HEX_CAMERA if projection == "hex" else _SQ_CAMERA
-
-
-def render_tile(params: BridgeParams, turn: float, kind: str,
-                projection: str) -> tuple[np.ndarray, np.ndarray]:
+def render_tile(params: BridgeParams, turn: float,
+                kind: str) -> tuple[np.ndarray, np.ndarray]:
     """Render the `TILES` tile `kind` turned by `turn`; return `(back, front)`."""
     m = Model()
-    build_tile(m, params, turn, kind, projection)
-    cam = camera(projection)
-    return (render(m, cam, layer_filter="back"),
-            render(m, cam, layer_filter="front"))
-
-
-# --- Square verification renders --------------------------------------------
-
-def square_outputs(params: BridgeParams):
-    """`(out filename, render fn)` for every pak128 square sheet entry
-    the scene models: NS / EW segments, S / W pillars, and ramp / start
-    / start2 at N / S / E / W."""
-    out = [
-        ("out_back_ns.png",  lambda: render_tile(params, SQUARE_EDGE_TURNS["N"], "span", "square")[0]),
-        ("out_front_ns.png", lambda: render_tile(params, SQUARE_EDGE_TURNS["N"], "span", "square")[1]),
-        ("out_back_ew.png",  lambda: render_tile(params, SQUARE_EDGE_TURNS["E"], "span", "square")[0]),
-        ("out_front_ew.png", lambda: render_tile(params, SQUARE_EDGE_TURNS["E"], "span", "square")[1]),
-        ("out_pillar_s.png", lambda: render_tile(params, SQUARE_EDGE_TURNS["N"], "pillar", "square")[0]),
-        ("out_pillar_w.png", lambda: render_tile(params, SQUARE_EDGE_TURNS["E"], "pillar", "square")[0]),
-    ]
-    for kind in ("ramp", "start", "start2"):
-        for d in ("N", "S", "E", "W"):
-            turn = SQUARE_EDGE_TURNS[d]
-            stem = f"{kind}_{d.lower()}"
-            out.extend([
-                (f"out_back_{stem}.png",
-                 lambda turn=turn, kind=kind:
-                     render_tile(params, turn, kind, "square")[0]),
-                (f"out_front_{stem}.png",
-                 lambda turn=turn, kind=kind:
-                     render_tile(params, turn, kind, "square")[1]),
-            ])
-    return out
-
-
-def write_square_outputs(params: BridgeParams, here: Path) -> None:
-    for name, fn in square_outputs(params):
-        Image.fromarray(fn(), mode="RGBA").save(here / name)
+    build_tile(m, params, turn, kind)
+    return (render(m, _CAMERA, layer_filter="back"),
+            render(m, _CAMERA, layer_filter="front"))
 
 
 # --- Hex bake -----------------------------------------------------------------
@@ -875,21 +920,21 @@ def hex_entries(params: BridgeParams) -> list[tuple[str, Callable]]:
     for key, turn in HEX_AXIS_TURNS.items():
         entries.extend([
             (f"BackImage[{key}][0]",
-             lambda t=turn: render_tile(params, t, "span", "hex")[0]),
+             lambda t=turn: render_tile(params, t, "span")[0]),
             (f"FrontImage[{key}][0]",
-             lambda t=turn: render_tile(params, t, "span", "hex")[1]),
+             lambda t=turn: render_tile(params, t, "span")[1]),
         ])
     for key, turn in HEX_AXIS_TURNS.items():
         entries.append((f"backPillar[{key}][0]",
-                        lambda t=turn: render_tile(params, t, "pillar", "hex")[0]))
+                        lambda t=turn: render_tile(params, t, "pillar")[0]))
     for kind, dat_key in (("ramp", "Ramp"), ("start", "Start"),
                           ("start2", "Start2")):
         for edge, turn in HEX_EDGE_TURNS.items():
             entries.extend([
                 (f"Back{dat_key}[{edge}][0]",
-                 lambda t=turn, k=kind: render_tile(params, t, k, "hex")[0]),
+                 lambda t=turn, k=kind: render_tile(params, t, k)[0]),
                 (f"Front{dat_key}[{edge}][0]",
-                 lambda t=turn, k=kind: render_tile(params, t, k, "hex")[1]),
+                 lambda t=turn, k=kind: render_tile(params, t, k)[1]),
             ])
     return entries
 

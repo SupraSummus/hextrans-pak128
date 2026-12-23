@@ -4,6 +4,7 @@ Each tier's `scene.py` reduces to `make_tier(<TIER>)`; the parts and
 the bake live in `tools/threed/bridge.py`.  The deck track of each
 tier comes from the `RailParams` of the matching rail track tier, so
 the bridge's track lines up with the standalone track that joins it.
+`bridge_diff.py` lays the tiers over their pak128 cells.
 """
 from __future__ import annotations
 
@@ -19,68 +20,64 @@ from infrastructure.rail_tracks.rail_params import (
 RAIL_BRIDGES_DIR = Path(__file__).resolve().parent
 
 
-# rail_060 — timber trestle: open-tie deck on timber posts, post-and-
-# rail fence; the pillar is the same bents.  First-pass values set against pak128
-# cells by eye before `measure_bridge` existed (TODO.md, "rail_060_bridge
-# remaining sheet calibration").
-_TIMBER_DARK = (90, 65, 40)
-_TIMBER_MID = (130, 95, 60)
-_TIMBER_LIGHT = (170, 135, 90)
-_TRESTLE = br.Trestle(post_half=0.016, color=_TIMBER_DARK,
-                      brace_color=_TIMBER_MID)
+# rail_060 — timber trestle: a floor of sleepers from edge to edge on
+# bents of bare posts, between low rails.
+_TIMBER = (100, 78, 34)
+_TRESTLE = br.Trestle(post_half=0.018, color=(148, 120, 68), pitch=0.5)
 RAIL_060_BRIDGE = br.BridgeParams(
     name="rail_060_bridge",
-    # Wide enough to host the track's cross-ties.
-    deck=br.Deck(half_w=max(0.20, RAIL_060.tie_half_w + 0.04),
-                 bottom_z=-0.03, color=_TIMBER_MID),
+    deck=br.Deck(half_w=0.18, bottom_z=-0.05, color=(80, 62, 26)),
     support=_TRESTLE,
-    sides=(br.Railing(n_posts=10, top_z=0.11, color=_TIMBER_LIGHT),),
-    track=br.DeckTrack(RAIL_060),
+    sides=(br.Railing(top_z=0.10, color=_TIMBER,
+                      bars=((0.085, 0.10), (0.05, 0.062))),),
+    track=br.DeckTrack(replace(RAIL_060, tie_half_w=0.18, n_ties=18,
+                               tie_color=(112, 88, 50)),
+                       tie_half_along=0.02),
     pillar=_TRESTLE,
 )
 
 
 # rail_280 — concrete trough: a slab between two solid walls at the
-# deck edges, the ballasted track inside, a wall pier across the deck.
-# Walls and pier from `measure_bridge` (pier box) and the cell corners
-# of the NS segment (wall top 0.14, foot -0.04); the colour renders the
-# walls' shaded side and top to the pak128 pixels.
+# deck edges, which draw in under the deck; the ballasted track inside,
+# a wall pier across the deck.
 _CONCRETE = (228, 228, 230)
-_TROUGH_WALL = 0.05
+_KEEL = ((0.42, -0.20), (0.45, -0.12), (0.48, -0.06), (0.5, 0.0))
+_CONCRETE_DECK = br.Deck(half_w=0.46, bottom_z=-0.05, color=_CONCRETE)
 RAIL_280_BRIDGE = br.BridgeParams(
     name="rail_280_bridge",
-    deck=br.Deck(half_w=0.5, bottom_z=-0.04, color=_CONCRETE),
-    sides=(br.Wall(half_w=0.5, thickness=_TROUGH_WALL, bottom_z=-0.04,
-                   top_z=0.14, color=_CONCRETE),),
-    track=br.DeckTrack(RAIL_280, bed_half_w=0.5 - _TROUGH_WALL),
+    deck=_CONCRETE_DECK,
+    sides=(br.Shell(profile=_KEEL + ((0.5, 0.145),), thickness=0.06,
+                    color=_CONCRETE),),
+    track=br.DeckTrack(RAIL_280, bed_half_w=0.44),
     pillar=br.BoxPillar(half_side=0.30, along_aspect=0.26,
                         color=_CONCRETE),
 )
 
 
-# rail_320 — the trough's walls rise into a barrel section, bellied out
-# over the deck edge and leaning in at the top, pierced by tall windows.
-_BARREL_SIDE = ((0.42, -0.07), (0.49, 0.0), (0.50, 0.13), (0.48, 0.27),
-                (0.43, 0.38), (0.35, 0.45))
+# rail_320 — the trough's walls rise into a barrel section that leans in
+# at the top, pierced by tall windows.
+_BARREL = _KEEL + ((0.5, 0.38), (0.48, 0.44), (0.45, 0.49), (0.42, 0.54),
+                   (0.38, 0.59), (0.33, 0.63), (0.28, 0.655))
+_WINDOWS = (0.15, 0.52, 0.5)
 RAIL_320_BRIDGE = br.BridgeParams(
     name="rail_320_bridge",
-    deck=br.Deck(half_w=0.46, bottom_z=-0.04, color=_CONCRETE),
-    sides=(br.Shell(profile=_BARREL_SIDE, thickness=_TROUGH_WALL,
-                    color=_CONCRETE, openings=((0.32, 0.86, 0.5),)),),
-    track=br.DeckTrack(RAIL_320, bed_half_w=0.5 - _TROUGH_WALL),
+    deck=_CONCRETE_DECK,
+    sides=(br.Shell(profile=_BARREL, thickness=0.06, color=_CONCRETE,
+                    openings=(_WINDOWS,)),),
+    track=br.DeckTrack(RAIL_320, bed_half_w=0.44),
     pillar=RAIL_280_BRIDGE.pillar,
 )
 
-# rail_400 — the barrel closed over the track: the sides run on into
-# ribs that meet over the axis, open between the ribs at the crown.
-_BARREL_VAULT = _BARREL_SIDE + ((0.25, 0.48), (0.13, 0.50), (0.0, 0.505))
+# rail_400 — the barrel closed over the track, open between ribs at the
+# crown.
 RAIL_400_BRIDGE = br.BridgeParams(
     name="rail_400_bridge",
-    deck=RAIL_320_BRIDGE.deck,
-    sides=(br.Shell(profile=_BARREL_VAULT, thickness=_TROUGH_WALL,
-                    color=_CONCRETE,
-                    openings=((0.22, 0.60, 0.5), (0.68, 1.0, 0.75))),),
-    track=br.DeckTrack(RAIL_400, bed_half_w=0.5 - _TROUGH_WALL),
+    deck=_CONCRETE_DECK,
+    sides=(br.Shell(profile=_BARREL + ((0.17, 0.705), (0.09, 0.73),
+                                       (0.0, 0.745)),
+                    thickness=0.06, color=_CONCRETE,
+                    openings=(_WINDOWS, (0.665, 0.745, 0.5))),),
+    track=br.DeckTrack(RAIL_400, bed_half_w=0.44),
     pillar=RAIL_280_BRIDGE.pillar,
 )
 
@@ -90,8 +87,6 @@ RAIL_400_BRIDGE = br.BridgeParams(
 # at the tile centres and the crowns at the tile edges, so two tiles'
 # half arches make one span; the ground a step under the deck cuts
 # them, the pier pillar standing on below (`bridge.TILES`).
-# Parapet heights from the FrontImage cells (panel 0.10, posts 0.12),
-# piers from `measure_bridge`, colours its south-face model colours.
 _ARCH_DECK_BOTTOM = -0.04
 _BLUE_STEEL = (48, 100, 137)
 
@@ -130,17 +125,25 @@ RAIL_160_BRIDGE = _viaduct(
 RAIL_180_BRIDGE = _viaduct(
     "rail_180_bridge", RAIL_180, stone=(211, 211, 200), ring=(211, 211, 200),
     pier_half=0.063,
-    parapet=br.Railing(n_posts=8, top_z=0.10, color=(101, 151, 193)))
+    parapet=br.Railing(top_z=0.11, color=_BLUE_STEEL, bars=((0.095, 0.11),)))
 
 
-# The steel tiers: an open-tie deck on a steel plate between lattice
-# girders, under the deck (rail_060b, rail_080) or beside it (rail_080b
-# and up), or trusses over it (rail_100, rail_120b).  Heights from the
-# cells' top and bottom rows on the girder planes, colours and piers
-# from `measure_bridge`.
-_STEEL = (101, 151, 193)
-_STEEL_DARK = (76, 125, 165)
-_STEEL_DECK = br.Deck(half_w=0.22, bottom_z=-0.03, color=_STEEL_DARK)
+# The steel tiers, narrow ones first: an open deck, the lattice girders
+# under it (rail_060b, rail_080) or beside it (rail_080b), or trusses
+# over it (rail_100, rail_120b).
+_STEEL = (125, 182, 232)
+_HALF_W = 0.2
+_GIRDER = br.Truss(half_w=_HALF_W - 0.012, bottom_z=-0.035, top_z=0.13,
+                   color=_STEEL, pitch=0.1, web_half=0.01, on_ramp=False)
+_TRUSS = br.Truss(half_w=_HALF_W - 0.012, bottom_z=-0.04, top_z=0.35,
+                  color=_STEEL, web="x", member=0.015, web_half=0.009, top_bracing=True,
+                  on_ramp=False)
+
+
+def _open_deck(name, rail, pillar, **parts):
+    return br.BridgeParams(
+        name=name, track=br.OpenDeck(_HALF_W, _STEEL, rail), pillar=pillar,
+        **parts)
 
 
 def _wall_pier(color, half_across=0.188, half_along=0.063):
@@ -149,78 +152,60 @@ def _wall_pier(color, half_across=0.188, half_along=0.063):
 
 
 # rail_060b / rail_080 — deck girder: the lattice under the deck edges.
-_DECK_GIRDER = br.Truss(half_w=0.20, bottom_z=-0.17, top_z=-0.03,
-                        color=_STEEL, pitch=0.14, force_layer="back")
-RAIL_060B_BRIDGE = br.BridgeParams(
-    name="rail_060b_bridge", deck=_STEEL_DECK, support=_DECK_GIRDER,
-    sides=(), track=br.DeckTrack(RAIL_060),
-    pillar=br.TwinPillar(half_w=0.17, leg_half=0.05,
-                         color=(128, 176, 223)),
-)
-RAIL_080_BRIDGE = br.BridgeParams(
-    name="rail_080_bridge", deck=_STEEL_DECK, support=_DECK_GIRDER,
-    sides=(), track=br.DeckTrack(RAIL_080),
-    pillar=_wall_pier((145, 137, 121)),
-)
+_DECK_GIRDER = replace(_GIRDER, bottom_z=-0.165, top_z=-0.01,
+                       force_layer="back")
+RAIL_060B_BRIDGE = _open_deck(
+    "rail_060b_bridge", RAIL_060, support=_DECK_GIRDER,
+    pillar=br.TwinPillar(half_w=0.17, leg_half=0.05, color=_STEEL))
+RAIL_080_BRIDGE = _open_deck(
+    "rail_080_bridge", RAIL_080, support=_DECK_GIRDER,
+    pillar=_wall_pier((145, 137, 121)))
 
 # rail_080b — through girder: a low lattice beside the deck.
-RAIL_080B_BRIDGE = br.BridgeParams(
-    name="rail_080b_bridge",
-    deck=replace(_STEEL_DECK, half_w=0.24),
-    sides=(br.Truss(half_w=0.23, bottom_z=-0.01, top_z=0.11,
-                    color=_STEEL_DARK, pitch=0.125, verticals=False),),
-    track=br.DeckTrack(RAIL_080B),
-    pillar=_wall_pier((180, 181, 185)),
-)
+RAIL_080B_BRIDGE = _open_deck(
+    "rail_080b_bridge", RAIL_080B, sides=(_GIRDER,),
+    pillar=_wall_pier((180, 181, 185)))
 
-# rail_100 — through truss, one per tile, its end posts leaning in.
-RAIL_100_BRIDGE = br.BridgeParams(
-    name="rail_100_bridge",
-    deck=replace(_STEEL_DECK, half_w=0.24),
-    sides=(br.Truss(half_w=0.23, bottom_z=-0.01, top_z=0.27, color=_STEEL,
-                    pitch=0.2, web="x", end_inset=0.15, top_bracing=True,
-                    on_ramp=False),),
-    track=br.DeckTrack(RAIL_100),
-    pillar=_wall_pier((171, 148, 127)),
-)
+# rail_100 — through truss, one per tile.
+RAIL_100_BRIDGE = _open_deck(
+    "rail_100_bridge", RAIL_100, sides=(replace(_TRUSS, leaning="tile"),),
+    pillar=_wall_pier((171, 148, 127)))
 
-# rail_120b — through truss with parallel chords, running on.
-RAIL_120B_BRIDGE = br.BridgeParams(
-    name="rail_120b_bridge",
-    deck=replace(_STEEL_DECK, half_w=0.24),
-    sides=(br.Truss(half_w=0.23, bottom_z=-0.01, top_z=0.33, color=_STEEL,
-                    pitch=0.2, web="x", top_bracing=True, on_ramp=False),),
-    track=br.DeckTrack(RAIL_120B),
-    pillar=_wall_pier((179, 181, 185), half_across=0.094),
-)
+# rail_120b — through truss running on over the whole bridge.
+RAIL_120B_BRIDGE = _open_deck(
+    "rail_120b_bridge", RAIL_120B, sides=(replace(_TRUSS, leaning="bridge"),),
+    pillar=_wall_pier((179, 181, 185), half_across=0.094))
 
 # rail_200 — a ballasted deck edge to edge between low lattice girders,
 # on lattice legs.
 RAIL_200_BRIDGE = br.BridgeParams(
     name="rail_200_bridge",
-    deck=br.Deck(half_w=0.5, bottom_z=-0.04,
-                 color=RAIL_200.ballast_bands[1].color),
-    sides=(br.Truss(half_w=0.48, bottom_z=-0.03, top_z=0.12,
-                    color=_STEEL_DARK, pitch=0.125),),
+    deck=br.Deck(half_w=0.47, bottom_z=-0.05, color=_STEEL,
+                 floor=RAIL_200.ballast_bands[1].color),
+    sides=(replace(_GIRDER, half_w=0.485, on_ramp=True),),
     track=br.DeckTrack(RAIL_200, bed_half_w=0.44),
-    pillar=br.TwinPillar(half_w=0.40, leg_half=0.07,
-                         color=_STEEL),
+    pillar=br.TwinPillar(half_w=0.36, leg_half=0.14, color=_STEEL,
+                         pitch=0.2, member=0.015),
 )
 
 
-# rail_240 — rail_200's deck and girders under a large Warren truss of
-# built-up lattice members: its bottom nodes on the tile edges, its top
-# nodes over the tile centres, braced across the deck there.
-_TRUSS_TOP = 0.49
+# rail_240 — rail_200's deck and legs, higher girders and over them a
+# frame of built-up lattice members.
 RAIL_240_BRIDGE = replace(
     RAIL_200_BRIDGE,
     name="rail_240_bridge",
-    sides=RAIL_200_BRIDGE.sides + (br.LatticeFrame(
-        half_w=0.46, depth=0.08, color=_STEEL,
-        paths=(((-1.0, 0.12), (0.0, _TRUSS_TOP), (1.0, 0.12)),
-               ((-1.0, _TRUSS_TOP), (1.0, _TRUSS_TOP))),
-        cross=((0.0, _TRUSS_TOP),)),),
+    sides=(replace(RAIL_200_BRIDGE.sides[0], top_z=0.18),
+           br.Portals(half_w=0.485, foot_z=0.18, top_z=0.69, depth=0.15,
+                      color=_STEEL)),
     track=br.DeckTrack(RAIL_240, bed_half_w=0.44),
+)
+
+
+TIERS = (
+    RAIL_060_BRIDGE, RAIL_060B_BRIDGE, RAIL_080_BRIDGE, RAIL_080B_BRIDGE,
+    RAIL_100_BRIDGE, RAIL_120_BRIDGE, RAIL_120B_BRIDGE, RAIL_140_BRIDGE,
+    RAIL_160_BRIDGE, RAIL_180_BRIDGE, RAIL_200_BRIDGE, RAIL_240_BRIDGE,
+    RAIL_280_BRIDGE, RAIL_320_BRIDGE, RAIL_400_BRIDGE,
 )
 
 
