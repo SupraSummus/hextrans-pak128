@@ -105,14 +105,20 @@ def railing(model, fr: Frame, s, p, r, z, h, colour, *, n=14):
             limb(model, fr, [(a, b, z + q), (c, d, z + q)], 0.01, colour)
 
 
+# How a wall is named, by the side of the frame it faces, and its inward
+# direction.  The camera sees "s" and "p" of a building in the first or
+# only layout of its original.
+INWARD = {"s": (-1, 0), "p": (0, 1), "back s": (1, 0), "back p": (0, -1)}
+
+
 def bays(side, wall, at, w):
     """Ends and inward direction of stretches `w` wide at each of `at`
-    along a wall that shows: the one at `wall` that faces `+s` (`side`
-    "s") or `-p` ("p")."""
+    along the wall at `wall` that faces `+s` (`side` "s"), `-p` ("p"),
+    `-s` ("back s") or `+p` ("back p")."""
     for t in at:
         a, b = t - w / 2, t + w / 2
-        yield ((wall, a), (wall, b), (-1, 0)) if side == "s" else \
-            ((a, wall), (b, wall), (0, 1))
+        yield (((a, wall), (b, wall)) if side.endswith("p") else
+               ((wall, a), (wall, b))) + (INWARD[side],)
 
 
 def on_wall(model, fr: Frame, side, wall, at, w, z0, z1, colour, off=0.006):

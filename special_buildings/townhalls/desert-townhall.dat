@@ -11,9 +11,9 @@ NoConstruction=1
 climates=desert, mediterran, temperate, tundra, rocky
 needs_ground=0
 #Summer
-BackImage[0][0][0][0][0][0]=desert_townhall_hex.0.0
-BackImage[1][0][0][0][0][0]=desert_townhall_hex.0.1
-BackImage[2][0][0][0][0][0]=desert_townhall_hex.0.2
-BackImage[3][0][0][0][0][0]=desert_townhall_hex.0.3
-BackImage[4][0][0][0][0][0]=desert_townhall_hex.0.4
-BackImage[5][0][0][0][0][0]=desert_townhall_hex.0.5
+BackImage[0][0][0][0][0][0]=desert-townhall_hex.0.0
+BackImage[1][0][0][0][0][0]=desert-townhall_hex.0.1
+BackImage[2][0][0][0][0][0]=desert-townhall_hex.0.2
+BackImage[3][0][0][0][0][0]=desert-townhall_hex.0.3
+BackImage[4][0][0][0][0][0]=desert-townhall_hex.0.4
+BackImage[5][0][0][0][0][0]=desert-townhall_hex.0.5

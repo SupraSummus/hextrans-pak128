@@ -1,6 +1,7 @@
 
 Obj=building
 Name=Control_StationBlg
+Dims=1,1,6
 #part of station, no specific purpose
 type=extension
 # waytype=track
@@ -10,6 +11,11 @@ intro_year = 1887
 intro_month = 1
 NoInfo=1
 BackImage[0][0][0][0][0][0]=control_stationblg_hex.0.0
+BackImage[1][0][0][0][0][0]=control_stationblg_hex.0.1
+BackImage[2][0][0][0][0][0]=control_stationblg_hex.0.2
+BackImage[3][0][0][0][0][0]=control_stationblg_hex.0.3
+BackImage[4][0][0][0][0][0]=control_stationblg_hex.0.4
+BackImage[5][0][0][0][0][0]=control_stationblg_hex.0.5
 icon=> control_stationblg.1.1
 cursor=control_stationblg.1.2
 

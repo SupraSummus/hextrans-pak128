@@ -34,7 +34,7 @@ from PIL import Image
 
 from tools.threed.blocks import FACES
 from tools.threed.building import composite, ground_cell, render_tiles
-from tools.threed.building_kit import AMBIENT, bake_rotations, rewrite_images
+from tools.threed.building_kit import AMBIENT, bake_seasons
 from tools.threed.hex_synth import HexGeom
 from tools.threed.render import Model
 from tools.threed.square_diff import View
@@ -102,17 +102,10 @@ def square_views():
 
 def bake_pakset() -> None:
     for dat, name, layouts, seasons in buildings():
-        png = dat.with_name(f"{dat.stem}_hex.png")
-        lines = []
-        for season in range(seasons):
-            stem = png.stem if season == 0 else f"{png.stem}_winter"
-            out = png.with_name(f"{stem}.png")
-            got = bake_rotations([model_of(name, f, season == 1)
-                                  for f in faces(layouts)], out,
-                                 levels=LEVELS)
-            lines += [re.sub(r"\]\[0\]=", f"][{season}]=", line, count=1)
-                      for line in got]
-        rewrite_images(dat, {name: lines})
+        bake_seasons(dat, name, [[model_of(name, f, snow)
+                                  for f in faces(layouts)]
+                                 for snow in (False, True)[:seasons]],
+                     levels=LEVELS)
 
 
 def preview(out: Path) -> None:

@@ -22,7 +22,7 @@ from PIL import Image
 
 from .bespoke import bake_atlas, bake_distinct
 from .building import (
-    NEIGHBOURS, SQRT3, composite, footprint, ground_cell, layout_frame,
+    NEIGHBOURS, SKY, SQRT3, composite, footprint, ground_cell, layout_frame,
     layout_tile, layout_turn, render_tiles, tile_centre)
 from .hex_synth import HEX_CORNER_XY, HexGeom
 from .render import Model, plan_turn, render, unit
@@ -379,6 +379,19 @@ def bake_rotations(models: list[Model], out_png: Path, *, levels: int = 4
             for lo, s in enumerate(stacks) for z in range(len(s))]
 
 
+def bake_seasons(dat: Path, name: str, seasons: list[list[Model]], *,
+                 levels: int = 4) -> None:
+    """Bake the 1x1 building `name` of `dat`, for each season one model
+    per layout (`bake_rotations`), into `<dat>_hex.png` and, for winter,
+    `<dat>_hex_winter.png`, and rewrite its image lines."""
+    lines = []
+    for season, models in enumerate(seasons):
+        out = dat.with_name(f"{dat.stem}_hex{'_winter' * season}.png")
+        lines += [line.replace("[0]=", f"[{season}]=")
+                  for line in bake_rotations(models, out, levels=levels)]
+    rewrite_images(dat, {name: lines})
+
+
 def bake_layers(cells: list[dict[str, np.ndarray]], out_png: Path
                 ) -> list[str]:
     """Write the back and front cell of each layout of a 1x1 building
@@ -501,19 +514,23 @@ def bake_keyed(dat: Path, cells: Iterable[tuple[str, str, np.ndarray]],
 
 
 def preview(models: list[Model], dims, out: Path, *, levels: int = 4,
-            layouts: int = 1) -> None:
+            layouts: int = 1, cols: int | None = None) -> None:
     """The models side by side on grass, as the engine draws them, in
-    each of their first `layouts` layouts."""
+    each of their first `layouts` layouts; a new row every `cols`."""
     grass = ground_cell(HexGeom())
     sheets = [composite({layout_tile(lo, dims, x, y): stack
                          for (x, y), stack in render_tiles(
                              m, dims, levels=levels, ambient=AMBIENT,
                              layout=lo).items()}, grass)
               for m in models for lo in range(layouts)]
-    sheet = Image.new("RGBA", (sum(s.width for s in sheets),
-                               max(s.height for s in sheets)))
-    x = 0
-    for s in sheets:
-        sheet.alpha_composite(s, (x, sheet.height - s.height))
-        x += s.width
+    rows = [sheets[i:i + (cols or len(sheets))]
+            for i in range(0, len(sheets), cols or len(sheets))]
+    heights = [max(s.height for s in row) for row in rows]
+    sheet = Image.new("RGBA", (max(sum(s.width for s in row) for row in rows),
+                               sum(heights)), (*SKY, 255))
+    for i, row in enumerate(rows):
+        x = 0
+        for s in row:
+            sheet.alpha_composite(s, (x, sum(heights[:i + 1]) - s.height))
+            x += s.width
     sheet.save(out)
