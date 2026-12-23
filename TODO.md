@@ -100,13 +100,11 @@ build `platform_poly` on it,
 share one `bench` that takes the platform height,
 and rebake the road stops, rail stops and parking.
 
-**Some docks and stops are boxes of a kit.**
-`tools.threed.square_diff` puts these furthest from pak128
-of the station buildings:
-the shipyard and the bulk dock (`hex_water`, 0.60 to 0.76).
-The road and rail stops and the parkings score lower still
-(0.20 to 0.60), but their platforms and ground follow the hex.
-Next move: model the shipyard on the plot of `tools/threed/plot.py`.
+**The road and rail stops and the parkings are boxes of a kit.**
+They score 0.20 to 0.60 of 2 in `tools.threed.square_diff`:
+only their platforms and ground were laid out for the hex.
+Next move: model them on `tools/threed/through_stop.py`,
+as `hex_water/canal.py` does, the rail stops first.
 
 **The suspended monorail lies on the roof of its depot.**
 The beam of `Schwebebahn_p_ground` is a front image

@@ -16,8 +16,8 @@ row, W to E:
   the middle tile of each (stops on the middle three).
 - `island`: as `through`, with a second way beside each and stops on
   its middle three too, so one-sided platforms meet between the two.
-- `dock`: a harbour on each of the four faces a dock is built on
-  (S, SE, N, NW), each on a shore slope with a pond in front;
+- `dock`: a harbour on each of the six faces a dock is built on,
+  each on a shore slope with a pond in front;
   WAY is ignored (`-`).
 - `network`: the way alone, laid as `tools/threed/way_preview.py`'s
   network of straights, both bend angles, junctions and dead ends;
@@ -181,9 +181,10 @@ function island(pl, c, way, desc)
 function dock(pl, c, way, desc)
 {
 	local faces = [[dir.south, slope.south_narrow], [dir.southeast, slope.southeast_narrow],
-	               [dir.north, slope.north_narrow], [dir.northwest, slope.northwest_narrow]]
+	               [dir.north, slope.north_narrow], [dir.northwest, slope.northwest_narrow],
+	               [dir.northeast, slope.northeast_narrow], [dir.southwest, slope.southwest_narrow]]
 	foreach (i, f in faces) {
-		local k = coord3d(c.x + (i % 2) * 6 - 3, c.y + (i / 2) * 6 - 3, c.z)
+		local k = coord3d(c.x + (i % 2) * 6 - 3, c.y + (i / 2) * 6 - 6, c.z)
 		local v = dir.to_coord(f[0])
 		local m = coord3d(k.x + 2 * v.x, k.y + 2 * v.y, k.z)
 		// the pond: the tile two out from the shore and its six neighbours

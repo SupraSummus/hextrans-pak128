@@ -7,10 +7,13 @@ is over it (as in `building_kit.cut_at_centre`).
 """
 from __future__ import annotations
 
+from dataclasses import replace
 from functools import partial
 
 import numpy as np
+from PIL import Image
 
+from .building import tile_centre
 from .livery import owned
 from .render import Model, render
 
@@ -37,7 +40,7 @@ def _over(*images) -> np.ndarray:
 def _draw(model: Model, camera) -> dict[str, np.ndarray]:
     def part(layer, **kw):
         return render(model, camera, layer_filter=layer, **kw)
-    return {"back": _over(part("floor", ground=True),
+    return {"back": _over(part("floor", ground=camera.centre == (0.0, 0.0)),
                           part("house", plan_keep=lambda wx, wy: wy >= 0)),
             "front": _over(part("house", plan_keep=lambda wx, wy: wy < 0),
                            part("roof"))}
@@ -47,3 +50,26 @@ def layers(model: Model, camera) -> dict[str, np.ndarray]:
     """Back and front image of a `joined` model, the owner's colours in
     it exact."""
     return owned(partial(_draw, model), camera)
+
+
+def wide_layers(model: Model, camera) -> dict[str, np.ndarray]:
+    """`layers` that are not cut to the tile, but drawn on over the
+    corners of those round it, as far as the cell goes."""
+    def draw(camera):
+        out = _draw(model, camera)
+        for dx, dy in ((0, 1), (1, 0), (0, -1), (-1, 0), (1, -1), (-1, 1)):
+            x, y = tile_centre(dx, dy)
+            beside = _draw(model, replace(camera, centre=(x, y)))
+            right, down = round(x * 64), round(-y * 64 / 3 ** 0.5)
+            for layer, im in beside.items():
+                im = _shifted(im, right, down)
+                out[layer] = _over(*((im, out[layer]) if y > 0 else
+                                     (out[layer], im)))
+        return out
+    return owned(draw, camera)
+
+
+def _shifted(im, right, down) -> np.ndarray:
+    out = Image.new("RGBA", im.shape[1::-1])
+    out.paste(Image.fromarray(im), (right, down))
+    return np.array(out)
