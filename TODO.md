@@ -144,6 +144,32 @@ and bake their several tiles in their own way.
 Next move: list their buildings in a `SITES` each
 and let `sites.main` bake them.
 
+**Many factories follow only the kind of their original.**
+`python3 -m tools.threed.square_diff` ranks every scene;
+at the bottom are the ones not read off their sheets:
+`hex_mines`, `hex_farms`, `hex_industry`, `hex_town_works`, `hex_wood`,
+the oil rig, `container_crane_span`,
+and in `hex_country_sights` the ski resort, the temple and the oasis.
+Most of the factories also pave all of their hexes,
+where the original has a square plot or no ground of its own.
+Next move: remodel `hex_mines` and `hex_farms`
+the way `hex_city_sights` maps a cell of the original to its plot.
+
+**The shoal is not pak128's.**
+`fish_swarm` in `factories/hex_sea` has fish twice as long as pak128's,
+grey and brown where those are gold with a dark back,
+and rings of foam as large as the fish where those are a few white pixels.
+Next move: halve the fish, take the colours from `fish_swarm.png`
+and shrink the rings;
+compare by eye, `square_diff` can't rank things so small.
+
+**Trees keep their leaves in winter.**
+`props.snowed` whitens the top of a crown;
+the broad trees and poplars in pak128's winter cells stand bare.
+Next move: have `leafy` and `poplar` mark their crowns
+and `snowed` draw branches instead;
+this renders the winter of every building with such trees again.
+
 **The grain of a building's paint shifts with its height limit.**
 `render` hands a shader rows counted from the top of the image,
 so `levels`, the heights a tile may take, moves the noise of the paint,
