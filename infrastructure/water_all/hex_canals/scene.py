@@ -18,11 +18,13 @@ import numpy as np
 
 from infrastructure.roads.road_params import (
     CLEAN, SIDEWALK, RoadParams, RoadSurface)
+from tools.threed import way_surface as ws
 from tools.threed.building_kit import rewrite_images
 from tools.threed.way_bake import bake_way_atlases, dat_image_lines
 
 WATER_DIR = Path(__file__).resolve().parent.parent
-WATER = (56, 84, 124)
+# pak128's water, and how much a ripple lightens or darkens each channel.
+WATER, RIPPLE = (80, 92, 118), (76, 70, 54)
 
 CANAL_020 = RoadParams(
     name="canal_020", surface="water", surface_color=WATER,
@@ -40,17 +42,12 @@ REED = (96, 120, 58)
 class CanalSurface(RoadSurface):
     """Water between banks; no markings."""
 
-    def _material(self, f, noise, *, junction):
-        n1, n2, _ = noise
-        rgb = np.empty(f.d.shape + (3,))
-        rgb[:] = WATER
-        # Ripples across the flow.
-        ripple = np.sin(f.s * 60 + 3 * n1) > 0.85
-        rgb *= (0.94 + 0.1 * n2)[:, None]
-        rgb[ripple] *= 1.12
-        # Darker deep water down the middle.
-        rgb[np.abs(f.v) < self.params.half_w * 0.5] *= 0.92
-        return rgb
+    def _material(self, f, noise, pixel, *, junction):
+        # Ripples lie level in the picture, whichever way the canal runs.
+        sx, sy = pixel
+        tone = 0.75 * ws.value_noise(sx / 6, sy / 1.7, 1) \
+            + 0.25 * noise[1] - 0.5
+        return np.array(WATER) + tone[:, None] * np.array(RIPPLE)
 
     def _verge(self, f, noise, rgb):
         p = self.params

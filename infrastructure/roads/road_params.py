@@ -176,7 +176,7 @@ KERB_W = 0.022                     # kerb stone band outside the carriageway
 KERB_RGB = (138, 138, 140)
 
 
-class RoadSurface(wt.CrossSection):
+class RoadSurface(ws.Painted):
     """Paints a road tier as one flat surface per cell (see
     `tools/threed/way_surface.py`): carriageway, verge and markings are
     bands and patterns over the centreline field."""
@@ -187,26 +187,21 @@ class RoadSurface(wt.CrossSection):
             if params.verge in (SIDEWALK, SAND) else params.half_w
 
     def paint_edges(self, model, edges) -> None:
-        def shader(wx, wy, sx, sy):
-            f = ws.centreline_field(edges, wx, wy)
-            edge = ws.edge_frame(edges, wx, wy) if len(edges) >= 3 else None
-            return self.shade(f, sx, sy, legs=len(edges), edge=edge)
-
-        model.add_quad(ws.hex_cover_quad(0.01), (0, 0, 0), shader=shader)
+        super().paint_edges(model, edges)
         if self.params.barriers:
             self.add_barriers(model, edges)
 
     def paint_straight(self, model, path: wt.StraightPath) -> None:
-        def shader(wx, wy, sx, sy):
-            return self.shade(ws.straight_field(path, wx, wy), sx, sy)
-
-        r = self.outer_w + 0.05
-        fr = Frame((path.end[0] - path.start[0], path.end[1] - path.start[1]),
-                   origin=path.start)
-        length = math.dist(path.start, path.end)
-        model.add_quad([fr.world(s, p, 0.01) for s, p in
-                        ((0, -r), (length, -r), (length, r), (0, r))],
-                       (0, 0, 0), shader=shader)
+        super().paint_straight(model, path)
+        for kind, side in zip(self.params.barriers or (), (1, -1)):
+            # Of the two sides the second is before the way.
+            a, b = np.array(path.start), np.array(path.end)
+            (x, y), w = (b - a) / math.dist(a, b), self.params.half_w
+            out = side * (w - BARRIER_INSET) * np.array((-y, x))
+            if (out[0] - out[1]) * side > 0:
+                out = -out
+            _barrier(model, kind, a + out, b + out, 0.0, math.dist(a, b),
+                     "back" if side > 0 else "front")
 
     def add_barriers(self, model, edges) -> None:
         """Barriers just inside the carriageway's edge.  Those facing
@@ -230,16 +225,13 @@ class RoadSurface(wt.CrossSection):
                      "front" if front[i] else "back")
 
     def shade(self, f: ws.Field, sx, sy, *, legs: int = 2, edge=None):
-        """Colour and draw mask for the pixels of field `f`; `legs` is
-        the number of edges the way leaves the cell through, `edge` the
-        `way_surface.edge_frame` of a junction, for its zebras."""
         noise = [ws.pixel_noise(sx, sy, k) for k in (1, 2, 3)]
-        rgb = self._material(f, noise, junction=legs >= 3)
+        rgb = self._material(f, noise, (sx, sy), junction=legs >= 3)
         keep = self._verge(f, noise, rgb)
         self._markings(f, noise, rgb, legs, edge)
         return rgb / ws.FLAT_SHADE, keep
 
-    def _material(self, f, noise, *, junction):
+    def _material(self, f, noise, pixel, *, junction):
         p = self.params
         n1, n2, n3 = noise
         s, v = f.s, f.v
