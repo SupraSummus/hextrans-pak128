@@ -100,18 +100,15 @@ build `platform_poly` on it,
 share one `bench` that takes the platform height,
 and rebake the road stops, rail stops and parking.
 
-**Some depots, docks and stops are boxes of a kit.**
+**Some docks and stops are boxes of a kit.**
 `tools.threed.square_diff` puts these furthest from pak128
-of the station buildings and depots:
-the through depot (`hex_through_depots`, 0.80 of 2),
+of the station buildings:
 the shipyard and the bulk dock (`hex_water`, 0.60 to 0.76)
 and the bus terminus (`hex_terminals`, 0.76 to 0.86).
 The road and rail stops and the parkings score lower still
 (0.20 to 0.60), but their platforms and ground follow the hex.
-Next move: model the through depot on the plot of `tools/threed/plot.py`
-with the walls of `hex_depots/shell.py`,
-as `hex_hangars/hangars.py` does,
-then the bus terminus.
+Next move: model the bus terminus on the plot of `tools/threed/plot.py`,
+its roof in front of the vehicles as `tools/threed/shelter.py` has it.
 
 **The suspended monorail lies on the roof of its depot.**
 The beam of `Schwebebahn_p_ground` is a front image

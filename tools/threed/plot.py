@@ -39,6 +39,12 @@ GLASS = (60, 72, 92)
 LEAF = (64, 112, 52)
 TRUNK = (84, 60, 42)
 PLOT = 0.62     # half a square plot that just fits in the hex
+# The outline of the plot and that of the hex tile, from the left end of
+# the edge at `-p` on.
+SQUARE_RING = [(-PLOT, -PLOT), (PLOT, -PLOT), (PLOT, PLOT), (-PLOT, PLOT)]
+APOTHEM = math.sqrt(3) / 2
+HEX_RING = [(-0.5, -APOTHEM), (0.5, -APOTHEM), (1.0, 0.0), (0.5, APOTHEM),
+            (-0.5, APOTHEM), (-1.0, 0.0)]
 
 
 class Look:
@@ -94,6 +100,12 @@ def platform(model, fr: Frame, look: Look, s0, s1, p0, p1, h, colour,
     top = look.lawn(colour)
     add_prism(model, fr, poly, 0.0, h, top, side_color=colour,
               top_shader=yard(fr, top, blotch=0.12, grain=0.08, **kw))
+
+
+def shrunk(ring, t):
+    """A `ring` as above drawn in by `t` on all sides."""
+    k = 1 + t / ring[0][1]
+    return [(s * k, p * k) for s, p in ring]
 
 
 def in_hex(fr: Frame, poly):
