@@ -6,7 +6,7 @@ type=extension
 waytype=air
 # must be 1*1
 #one view
-Dims=1,1,1
+Dims=1,1,6
 NoInfo=1
 enables_post=1
 intro_year = 1930
@@ -17,4 +17,9 @@ Level=4
 cursor=airport1930postoffice.1.2
 icon=> airport1930postoffice.1.1
 BackImage[0][0][0][0][0][0]=airport1930postoffice_hex.0.0
+BackImage[1][0][0][0][0][0]=airport1930postoffice_hex.0.1
+BackImage[2][0][0][0][0][0]=airport1930postoffice_hex.0.2
+BackImage[3][0][0][0][0][0]=airport1930postoffice_hex.0.3
+BackImage[4][0][0][0][0][0]=airport1930postoffice_hex.0.4
+BackImage[5][0][0][0][0][0]=airport1930postoffice_hex.0.5
 
