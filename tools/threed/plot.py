@@ -298,3 +298,37 @@ def slab(model, fr: Frame, look: Look, rect, colour):
                      ((s0, p0), (s1, p0), (s1, p1), (s0, p1))], colour,
              outward=fr.world(0, 0, -1),
              shader=yard(fr, look.lawn(colour), setts=0.045, grain=0.3))
+
+
+def ladder(model, fr: Frame, a, b, z0, z1, colour=(44, 58, 86), *, w=0.05,
+           step=0.05):
+    """A ladder on plan point `a`, its rungs towards `b`."""
+    d = math.dist(a, b)
+    far = tuple(u + (v - u) * w / d for u, v in zip(a, b))
+    for q in (a, far):
+        limb(model, fr, [(*q, z0), (*q, z1)], 0.014, colour)
+    for k in range(int((z1 - z0) / step)):
+        z = z0 + step * (k + 0.5)
+        limb(model, fr, [(*a, z), (*far, z)], 0.012, colour)
+
+
+def palings(model, fr: Frame, points, z0, z1, colour, *, pitch=0.058, w=0.45,
+            rails=(1.0,), closed=False):
+    """A fence of upright bars through plan `points`, `w` of each `pitch`
+    a bar, with rails at shares of its height."""
+    base = np.array(colour, float)
+    for (a, b), (c, d) in edges(points) if closed else zip(points, points[1:]):
+        f = along(fr, a, b, math.degrees(math.atan2(d - b, c - a)))
+
+        def bars(wx, wy, sx, sy, wz, f=f):
+            z = (wz - z0) / (z1 - z0)
+            keep = (f.local(wx, wy)[0] / pitch) % 1.0 < w
+            for r in rails:
+                keep |= np.abs(z - r) < 0.02 / (z1 - z0)
+            return np.repeat(base[None], len(wx), 0), keep
+        bars.wants_z = True
+        face = [fr.world(*q, z) for q, z in
+                (((a, b), z0), ((c, d), z0), ((c, d), z1), ((a, b), z1))]
+        for side in (-1, 1):
+            add_face(model, face, colour, shader=bars,
+                     outward=f.world(0.0, side, z0))
