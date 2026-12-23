@@ -68,7 +68,7 @@ def pasture(wx, wy, sx, sy):
     wet = shore < 0
     rgb[wet] = np.outer(0.94 + 0.12 * n[wet], WATER)
     rgb[wet & (n > 0.94)] = SHORE
-    return np.clip(rgb, 0, 255), np.ones(len(s), bool)
+    return rgb, np.ones(len(s), bool)
 
 
 def rails(model):

@@ -56,8 +56,7 @@ def stubble(wx, wy, sx, sy):
     rgb = lay(rgb, PATH, (np.maximum(s - 1.6, p - 1.63) + wob) / 0.04)
     grass = np.minimum(HALF - np.abs(s), HALF - p) + wob < 0.13
     rgb[grass] = np.where((n[grass] > 0.8)[:, None], TUFT, VERGE)
-    return np.clip(rgb * (0.86 + 0.28 * n)[:, None], 0, 255), \
-        np.ones(len(s), bool)
+    return rgb * (0.86 + 0.28 * n)[:, None], np.ones(len(s), bool)
 
 
 def ripe(fr):
@@ -73,8 +72,7 @@ def ripe(fr):
         t, q = s / 0.078 + 40, (p + wz) / 0.078 + 40
         gap = (t % 1.0 < 0.4) & (q % 1.0 < 0.4) & (cells(t, q) < 0.6)
         rgb = np.where((gap | (wz < 0.07 * n))[:, None], dark, rgb)
-        return np.clip(rgb * (0.94 + 0.12 * n)[:, None], 0, 255), \
-            np.ones(len(s), bool)
+        return rgb * (0.94 + 0.12 * n)[:, None], np.ones(len(s), bool)
     shader.wants_z = True
     return shader
 

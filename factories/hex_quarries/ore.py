@@ -122,8 +122,7 @@ def ore(wx, wy, sx, sy, wz):
     rock = np.where((road & (s < 0.3) & (p - s > -0.6) & (p - s < 3.0)
                      & (s + p < 0.2))[:, None], LEDGE, rock)
     rgb = np.where((off > 0)[:, None], rock, rgb)
-    return np.clip(rgb * (0.92 + 0.16 * n)[:, None], 0, 255), \
-        np.ones(len(s), bool)
+    return rgb * (0.92 + 0.16 * n)[:, None], np.ones(len(s), bool)
 
 
 def headframe(model, s, p, h=0.56):

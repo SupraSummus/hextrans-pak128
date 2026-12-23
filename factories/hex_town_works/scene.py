@@ -261,7 +261,7 @@ def silo_side(fr: Frame, height):
         red = (cloud(t * 9, t * 0, 0.8, 5) > 0.82) \
             & (height - wz < 0.16 * cloud(t * 9, t * 0, 0.12, 2))
         rgb[red] = (120, 62, 54)
-        return np.clip(rgb, 0, 255), np.ones(len(wx), bool)
+        return rgb, np.ones(len(wx), bool)
     shader.wants_z = True
     return shader
 

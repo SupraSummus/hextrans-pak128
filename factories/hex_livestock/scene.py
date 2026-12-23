@@ -80,7 +80,7 @@ def pond_shader():
         water = water * (1 - weed[:, None]) \
             + np.array(DUCKWEED, float) * weed[:, None]
         rgb[wet] = water[wet]
-        return np.clip(rgb, 0, 255), np.ones(len(wx), bool)
+        return rgb, np.ones(len(wx), bool)
     return shader
 
 

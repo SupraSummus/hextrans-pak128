@@ -54,7 +54,7 @@ def ripples(fr, phase):
         wave = np.sin(2 * math.pi * (way / 0.15 - phase / PHASES))
         k = 0.97 + 0.07 * cloud(s, p, 0.4, 1) + 0.05 * wave
         k = np.where(wave * cloud(s, p, 0.12, 2) > 0.72, k * 1.12, k)
-        return np.clip(base * k[:, None], 0, 255), np.ones(len(wx), bool)
+        return base * k[:, None], np.ones(len(wx), bool)
     return shader
 
 

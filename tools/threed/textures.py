@@ -36,7 +36,7 @@ def _grain(sx, sy):
 
 
 def _all(rgb):
-    return np.clip(rgb, 0, 255), np.ones(len(rgb), bool)
+    return rgb, np.ones(len(rgb), bool)
 
 
 def _z(shader):
@@ -185,7 +185,7 @@ def windows(fr: Frame, wall, glass, frame, *, t=0.2, z=0.22, z0=0.0, w=0.5,
         k = 1 - vary / 2 + vary * _cells(a, b + 11) \
             + 0.25 * np.clip((fb - sill) / h, 0, 1)
         rgb[pane] = glass * k[pane][:, None]
-        return np.clip(rgb, 0, 255), keep
+        return rgb, keep
     return _z(shader)
 
 
@@ -234,7 +234,7 @@ def foliage(base, size=0.045, centre=(0.0, 0.0), tone=1.0, gaps=0.0, layer=0,
         if snow:
             white = up + 0.4 * (g - 0.5) > -0.06
             rgb[white] = SNOW * (0.9 + 0.2 * g[white])[:, None]
-        return np.clip(rgb, 0, 255), 0.75 * t + 0.25 * g >= gaps
+        return np.maximum(rgb, 0), 0.75 * t + 0.25 * g >= gaps
     return _z(shader)
 
 
@@ -298,7 +298,7 @@ def gravelled(plot, rim, drives, *, lawn=(104, 126, 50), stone=(124, 124, 100),
         for s0, s1, p0, p1 in drives:
             paved |= (s > s0) & (s < s1) & (p > p0) & (p < p1)
         rgb[paved] = asphalt(wx, wy, sx, sy)[0][paved]
-        return np.clip(rgb, 0, 255), keep
+        return rgb, keep
     return shader
 
 

@@ -148,7 +148,7 @@ def corrugated(rf, colour):
     def shader(wx, wy, sx, sy):
         s, _ = FR.local(wx, wy)
         k = 0.92 + 0.13 * np.sin(2 * math.pi * s / 0.05)
-        return np.minimum(colour * k[:, None], 255.0), np.ones(len(s), bool)
+        return colour * k[:, None], np.ones(len(s), bool)
     return shader
 
 

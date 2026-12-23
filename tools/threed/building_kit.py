@@ -27,7 +27,7 @@ from .building import (
     layout_tile, layout_turn, render_tiles, tile_centre)
 from .dat import OBJ_LINE, edit_dat
 from .hex_synth import HEX_CORNER_XY, HexGeom
-from .render import Model, plan_turn, render, unit
+from .render import SUN_DIR, Model, face_shade, plan_turn, render, unit
 from .shaders import course_shader, speckle_shader
 from .solids import Frame, add_block, add_face, add_roof, add_solid
 
@@ -35,10 +35,13 @@ RHOMBUS_FRAME = Frame((0.5, -SQRT3 / 2), origin=(0.5, -SQRT3 / 2))
 FRONT_S = 2.0
 # 3.3 m: the rail gauge (`rail_params`, 0.0948) puts a world unit at 15 m.
 STOREY = 0.22
-# With it pak128's two walls differ as ours do: the one away from the sun
-# has 0.7 of the light of the other (TODO.md, "pak128 is lit from lower").
-# A wall gets at most 0.775, so paint for a white one may exceed 255.
+# The wall away from the sun gets 0.7 of the light of the other, as in
+# pak128 (TODO.md, "pak128 is lit from lower").
 AMBIENT = 0.55
+# No wall takes all of the light, so 255 comes out grey: a white wall has
+# this paint, which shows as 255 on the brightest one.  A flat top takes
+# more light: give it a paint of its own, up to 255.
+WHITEST = 255 / face_shade((0.0, -1.0, 0.0), AMBIENT, SUN_DIR)
 # A turn of the map by 60° turns every building to the layout facing the
 # next side; with fewer layouts the engine would show a folded layout's
 # images on the turned footprint (`building_desc_t::adjust_layout`).

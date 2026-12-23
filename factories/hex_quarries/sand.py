@@ -79,8 +79,7 @@ def sand(wx, wy, sx, sy, wz):
         rgb = lay(rgb, WET, 1 - off / 0.09)
         rgb[off < 0] = WATER
     ragged = depth(SPREAD, s, p) + 0.34 * (cloud(s, p, 0.13, 1) - 0.45)
-    return np.clip(rgb * (0.96 + 0.08 * n)[:, None], 0, 255), \
-        ragged > 0.03 * (n - 0.5)
+    return rgb * (0.96 + 0.08 * n)[:, None], ragged > 0.03 * (n - 0.5)
 
 
 def netting(model, points, h=0.17):

@@ -241,7 +241,7 @@ def streaked_roof(base, rust):
         k = np.where(t % 1.0 < 0.14, 0.74, np.where(t % 1.0 < 0.3, 1.1, 1.0))
         m = np.clip(cloud(s / 0.045, p / 0.3, 1.0) * 2.4 - 1.75, 0, 0.7)
         rgb = (base * (1 - m[:, None]) + rust * m[:, None]) * k[:, None]
-        return np.clip(rgb, 0, 255), np.ones(len(wx), bool)
+        return rgb, np.ones(len(wx), bool)
     return shader
 
 

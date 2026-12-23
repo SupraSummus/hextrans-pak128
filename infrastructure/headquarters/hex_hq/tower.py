@@ -40,7 +40,7 @@ def plaster(wx, wy, sx, sy, wz):
     k = 0.9 + 0.2 * cloud(s + p, wz + 0.3 * (s - p), 0.16)
     k = np.where((wz - FIRST + 0.045) % PITCH < 0.012, k * 0.92, k)
     rgb = np.array(WALL, float) * k[:, None]
-    return np.minimum(rgb, 255.0), np.ones(len(wx), bool)
+    return rgb, np.ones(len(wx), bool)
 
 
 plaster.wants_z = True
