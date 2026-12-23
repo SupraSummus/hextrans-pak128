@@ -430,3 +430,27 @@ Next move: ask on the pak128 forum, and write the names in.
 `factory_kit.palm` in `special_buildings/hex_landmarks/city.py` alone.
 Next move: draw the landmarks' palm with `props.palm`,
 compare it with the original, and delete the other.
+
+**Small parts are missing from six landmarks.**
+In `special_buildings/hex_landmarks/`,
+`ST_PETER` has rows of equal windows for its uneven ones,
+`st_benedict_church` no gable windows and corner turrets,
+the green dots of `Russian_Cathedral` are blots,
+the clothes of `DenkHajo` and `DenkOwen` are plain,
+and `rmax_fabio_bust` has no carpet with a wreath before it.
+Next move: add them from the original,
+`python3 -m tools.threed.square_diff special_buildings.hex_landmarks.scene`.
+
+**Seven factories and stations are off in colour or a detail.**
+Against the pak128 originals:
+the shaded wall of `Moebelhaus` is too light;
+the drums of the Stirling farms (`factories/hex_power/`)
+lack the black shadow between them;
+the girders of `container_crane_span` are too dull a blue;
+the roofs of `Avila_Big_StationBlg` are grey, not nearly black;
+the engines of `Firestation` are dark red, one lacks its ladder;
+the troughs of `SolarThermalOne_kraftwerk` lack highlights
+and the dark ribs between panels;
+the elephants of `CIRCUS_0` are blocks.
+Next move: compare each with `tools.threed.square_diff`
+and repair the colours first, a line or two each.
