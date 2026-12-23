@@ -89,8 +89,10 @@ and `facade.py` paints windows and plain rectangles on them.
 A house that needs more is drawn by hand as `bodies` (`city_bodies.py`).
 What is left, the most seen first:
 - glass over most of a wall is taken for the wall (`RES_06_60`);
-- the timber frame, the shutters and the trees of `RES_02_18`
-  are blurred, and the tree stands in the way of the drive;
+- among the older houses these are the weakest:
+  the towered villa `RES_02_21`, the timbered `RES_02_28` and `RES_11_21`,
+  the terraces of `RES_10_19`, the balconies of `RES_11_30` and `RES_12_30`,
+  and `RES_01_18`, `RES_02_10`, `RES_06_13`, `RES_07_19`;
 - the statues and fountains of the small parks are piles of drums
   (`RES_00_52`, `RES_01_23`, `RES_02_39`);
 - the rounded wing and the black railings of `RES_15_15` and its kin
@@ -110,7 +112,7 @@ What is left, the most seen first:
 - signs that cannot be read in the original stay rectangles
   (`COM_00_05`, `COM_00_21`, `COM_01_21`, `COM_06_04`, `IND_07_18`).
 
-Next move: draw `RES_02_18` as `bodies`, then go through the yards
+Next move: draw the ten weak houses as `bodies`, then go through the yards
 with a `fence` on a sheet of originals
 and give those with posts a `picket`, as `IND_05_21` has.
 
@@ -127,21 +129,20 @@ is not found there: a null pointer.
 Next move, in the engine: look the factory up on the first tile of
 `get_building()->get_footprint( rotation )` instead.
 
+**Fifteen buildings name a climate that does not exist.**
+`climates` of `RES_00_14`, twelve more houses and two works says `artic`,
+as in pak128 since 58276aff,
+and `get_climate_bits` in the engine skips words it does not know,
+so these are never built in the arctic.
+Next move: write `arctic` (`git grep -lw artic -- '*.dat'` finds them)
+and offer it upstream.
+
 **The corner blocks of flats are not drawn.**
 Layouts 4 to 7 of the 504 blocks in `cityhouses/res/blocks`
 were corner buildings in pak128, and the measuring leaves them out:
 on a hex layouts 4 and 5 are two of the six sides, and 6 and 7 repeat 0 and 1.
 Next move: find out whether the engine could ask for a corner building
 where two roads meet, before anything is drawn.
-
-**Should the houses without winter images return?**
-The 117 houses in `cityhouses/res/no-winter` are baked but not packed.
-pak128 left them out on purpose (2459c33a):
-their summer images spoiled the look of towns in snow.
-Our models can bring winter images, so that reason can go;
-whether the houses return is for the owner to decide.
-Next move, if they do: give their `.dat` files two seasons,
-bake, and add the directory to `DIRS128` in the Makefile.
 
 **Many factories follow only the kind of their original.**
 `python3 -m tools.threed.square_diff` ranks every scene;
