@@ -111,9 +111,7 @@ makeobj.exe pak128 simutrans/pak128/citycar.all.pak citycars/
 
 echo Compiling Cityhouses
 makeobj.exe pak128 simutrans/pak128/city_com.all.pak cityhouses/com/
-makeobj.exe pak128 simutrans/pak128/city_com.no-winter.pak cityhouses/com/no-winter
 makeobj.exe pak128 simutrans/pak128/city_ind.all.pak cityhouses/ind/
-makeobj.exe pak128 simutrans/pak128/city_ind.no-winter.pak cityhouses/ind/no-winter
 makeobj.exe pak128 simutrans/pak128/city_res.all.pak cityhouses/res/
 makeobj.exe pak128 simutrans/pak128/city_res.blocks.pak cityhouses/res/blocks
 makeobj.exe pak128 simutrans/pak128/city_res.pioneer.pak cityhouses/res/pioneer
