@@ -81,7 +81,7 @@ def deck(m: Model, st: Drawbridge, land: int, canal: int, z: float,
         else:
             tone = 0.92 + 0.16 * ws.pixel_noise(sx, sy, 1)
             rgb = np.outer(tone, TIMBER.color)
-            rgb[TIMBER.joints(s, v, st.half_w)] *= 0.72
+            rgb[TIMBER.joints(s, v)] *= 0.72
             rgb = rgb / ws.FLAT_SHADE
         across = np.abs(water.local(wx, wy)[1])
         end = across > QUAY - 0.045
