@@ -165,19 +165,23 @@ as in `factories/hex_shops`, on the plot of its original;
 `Site.shrink` fits one that is too large for the hexes.
 
 **pak128 is lit from lower than our buildings.**
-Measured on 199 views of the originals, faces of one paint against each other:
-a flat top is as bright as the lower left wall (ours is 1.24 times it),
-the lower right wall 0.7 of it (ours 0.67).
-That is a sun 45° up over an ambient light of 0.63,
-where `SUN_DIR` is 60° up and `building_kit.AMBIENT` 0.5.
+Measured on 598 views of the originals, faces of one paint against each other:
+a flat top is 1.06 times as bright as the lower left wall (ours 1.21),
+the lower right wall 0.70 of it (ours 0.71),
+half of the originals between 0.60 and 0.81: there is no one light.
+`SUN_DIR` is 60° up; a sun at 45° would come closer to the tops.
 Our colours were chosen under the present light and make up for it:
-with one factor a scene for its walls and one for its roofs
-every light tried comes to the same `colour` in `square_diff`,
-0.395 to 0.399 on average.
-Only every paint chosen anew would gain, 0.449 to 0.465,
-0.467 to 0.501 on the 74 pale buildings.
-Next move: when a tool reads the paints off the originals for all scenes,
-as `cityhouses/measure.py` does for the houses, change the light with it.
+with them as they are, `colour` in `square_diff` loses by a lower sun,
+and with every paint chosen anew it gains 0.001.
+So leave the sun where it is.
+What does count is paint:
+a fifth of the originals have a front wall brighter
+than a paint of 255 comes out on ours,
+and 255 as the limit costs 0.018 of `colour`.
+The renderer takes a brighter paint in both bakes,
+the coats of `textures.py` cut it off at 255.
+Next move: take the limit out of them
+and give the palest walls, `HIGH_SCHOOL_2` first, their paint.
 
 **Each phase of an animation is a whole sheet.**
 `sites.bake_site` writes all cells again for every phase,

@@ -35,7 +35,10 @@ RHOMBUS_FRAME = Frame((0.5, -SQRT3 / 2), origin=(0.5, -SQRT3 / 2))
 FRONT_S = 2.0
 # 3.3 m: the rail gauge (`rail_params`, 0.0948) puts a world unit at 15 m.
 STOREY = 0.22
-AMBIENT = 0.5   # walls read too dark under the ways' 0.25
+# With it pak128's two walls differ as ours do: the one away from the sun
+# has 0.7 of the light of the other (TODO.md, "pak128 is lit from lower").
+# A wall gets at most 0.775, so paint for a white one may exceed 255.
+AMBIENT = 0.55
 # A turn of the map by 60° turns every building to the layout facing the
 # next side; with fewer layouts the engine would show a folded layout's
 # images on the turned footprint (`building_desc_t::adjust_layout`).
