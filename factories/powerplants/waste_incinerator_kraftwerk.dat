@@ -21,13 +21,17 @@ Passenger_boost=500
 
 Smoke=industry_smoke
 SmokeTile[0]=1,1
-SmokeOffset[0]=-14,-56
+SmokeOffset[0]=-13,-49
 SmokeTile[1]=1,0
-SmokeOffset[1]=-14,-46
+SmokeOffset[1]=-13,-39
 SmokeTile[2]=0,0
-SmokeOffset[2]=14,-46
+SmokeOffset[2]=15,-39
 SmokeTile[3]=0,1
-SmokeOffset[3]=14,-55
+SmokeOffset[3]=15,-48
+SmokeTile[4]=0,0
+SmokeOffset[4]=1,-35
+SmokeTile[5]=1,1
+SmokeOffset[5]=1,-53
 #SmokeUplift=0
 
 InputGood[0]=waste

@@ -19,14 +19,6 @@ Mail_boost=500
 Passenger_demand=20
 Passenger_boost=800
 
-SmokeTile[0]=0,1
-SmokeOffset[0]=-11,-37
-SmokeTile[1]=1,2
-SmokeOffset[1]=0,-33
-SmokeTile[2]=2,1
-SmokeOffset[2]=11,-44
-SmokeTile[3]=1,0
-SmokeOffset[3]=0,-48
 #SmokeUplift=0
 
 # total flour input 500

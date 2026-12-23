@@ -21,13 +21,17 @@ Passenger_boost=500
 
 Smoke=industry_smoke
 SmokeTile[0]=0,0
-SmokeOffset[0]=14,-60
+SmokeOffset[0]=15,-53
 SmokeTile[1]=0,1
-SmokeOffset[1]=1,-65
+SmokeOffset[1]=2,-58
 SmokeTile[2]=1,1
-SmokeOffset[2]=-14,-52
+SmokeOffset[2]=-13,-45
 SmokeTile[3]=1,0
-SmokeOffset[3]=-1,-47
+SmokeOffset[3]=0,-40
+SmokeTile[4]=1,1
+SmokeOffset[4]=-12,-54
+SmokeTile[5]=0,0
+SmokeOffset[5]=14,-44
 #SmokeUplift=0
 
 # stone input 350 (assume some stone from quarry intended for concrete factory.)
