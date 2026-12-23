@@ -30,6 +30,7 @@ from tools.threed.old_sheets import git, sheet
 
 UPSTREAM = "3e0530b2"       # pak128 2.10.3, the last release merged
 KEY = (231, 255, 255)
+SHIFT = 32      # px of room for the offsets of `keyed`
 # `Image[k]` is the k-th of a field.
 IMAGE = re.compile(r"^(Back|Front|)Image((?:\[\d+\])+)=([^\s,]+)", re.I)
 
@@ -108,17 +109,28 @@ def _expand(key: str, value: str):
 
 
 def keyed(path: str, key: str) -> tuple[Image.Image, tuple[int, int]]:
-    """The summer cell that the `.dat` of a way or a sign has under `key`,
-    `image[ns]`, and the pixel of it the middle of the tile lies on."""
+    """The summer image that the `.dat` of a way, a bridge or a sign has
+    under `key`, `image[ns]`, its back and its front together and each where
+    its offset puts it, and the pixel the middle of the tile lies on."""
     dat, name = path.rsplit("/", 1)
     text = git("show", f"{UPSTREAM}:{dat}").decode(errors="replace")
+    cells = {}
     for line in _block(text, name):
-        m = re.match(r"^(\w+(?:\[[^]]*\])+)=([^,]+\..+)",
+        m = re.match(r"^(\w+(?:\[[^]]*\])+)=(?:>)?([^,]+\..+)",
                      line.replace(" ", ""))
         for k, ref in _expand(*m.groups()) if m else ():
-            if k.lower() in (key, f"{key}[0]"):
-                return _cell(dat, ref.split(",")[0]), (64, 96)
-    raise SystemExit(f"{key} not in {path}")
+            layer, k = re.match(r"(back|front_?|)(.*)", k.lower()).groups()
+            if k in (key, f"{key}[0]"):
+                cells[layer[:5] == "front"] = ref
+    if not cells:
+        raise SystemExit(f"{key} not in {path}")
+    out = Image.new("RGBA", (128 + 2 * SHIFT, 128 + 3 * SHIFT))
+    for _, ref in sorted(cells.items()):
+        ref, dx, dy = (*ref.split(","), 0, 0)[:3]
+        cell = Image.new("RGBA", out.size)
+        cell.paste(_cell(dat, ref), (SHIFT + int(dx), SHIFT + int(dy)))
+        out.alpha_composite(cell)
+    return out, (SHIFT + 64, SHIFT + 96)
 
 
 def stitch(path: str, layout: int = 0) -> Image.Image:

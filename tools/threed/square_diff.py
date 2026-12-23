@@ -31,8 +31,9 @@ A scene says how its models lie on the original in `square_views()`,
 a `View` each.  One that lists `SITES` needs them only for those of which
 pak128 drew several sides, or whose ground is another on the hexes than
 on the square; the rest are compared with layout 0 (`site_views`).
-Of a way only the straights have a square counterpart (`straights`);
-what stands along one, such as an autobahn's barrier, is left out.
+Of a way only the straights have a square counterpart (`straights`).
+What is drawn before and behind the vehicles, the two sides of a bridge,
+is compared as one image.
 """
 from __future__ import annotations
 
@@ -53,8 +54,9 @@ from tools.bake_all import modules
 
 from .building import tile_centre
 from .building_kit import AMBIENT
+from .livery import render_owned
 from .old_sheets import REPO
-from .render import Model, SquareCamera, render
+from .render import Model, SquareCamera
 from .sites import Site, models, scaled
 from .square_stitch import canvas, keyed
 from .way_verify import lay_square_straight
@@ -173,10 +175,15 @@ def pair(view: View) -> tuple[np.ndarray, np.ndarray]:
     right = (col - 64) / 128
     model = view.build().turned(math.radians(view.turn), view.middle, (0, 0))
     model = scaled(model, 1 / view.tile).turned(0, (0, 0), (right, right))
-    got = render(model, SquareCamera(
-        screen_center_y=row + MARGIN, ambient=view.ambient,
-        img_size=max(h, w)))
-    return ref, got[:h, :w]
+    camera = SquareCamera(screen_center_y=row + MARGIN, ambient=view.ambient,
+                          img_size=max(h, w))
+    if not view.key:
+        return ref, render_owned(model, camera)[:h, :w]
+    # The engine draws the front of a way over its back.
+    got, front = (Image.fromarray(render_owned(model, camera, layer))
+                  for layer in ("back", "front"))
+    got.alpha_composite(front)
+    return ref, np.asarray(got)[:h, :w]
 
 
 def score(ref: np.ndarray, got: np.ndarray) -> dict[str, float]:

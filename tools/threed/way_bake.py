@@ -22,7 +22,8 @@ from pathlib import Path
 from . import way_topology as wt
 from .bespoke import bake_atlas
 from .hex_synth import HexGeom
-from .render import HexCamera, Model, render
+from .livery import render_owned
+from .render import HexCamera, Model
 from .way import (
     HEX_ENTRIES,
     SLOPE_HEX_DOUBLE_ENTRIES,
@@ -58,7 +59,7 @@ def camera(drop: int, ambient: float) -> HexCamera:
 def _render(cs: wt.CrossSection, layer: Layer, lay, *args, **kw):
     m = Model()
     lay(m, *args, **kw)
-    return render(m, camera(layer.drop, cs.ambient), layer_filter=layer.name)
+    return render_owned(m, camera(layer.drop, cs.ambient), layer.name)
 
 
 def render_flat(cs: wt.CrossSection, edges, layer: Layer = Layer()):
