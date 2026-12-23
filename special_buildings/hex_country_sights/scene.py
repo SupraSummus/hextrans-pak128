@@ -167,7 +167,7 @@ def ski_resort():
     for k, (s, p, kind, colour) in enumerate((
             (2.3, 0.75, "estate", (196, 198, 202)), (2.3, 1.05, "saloon",
                                                     (186, 44, 38)),
-            (2.72, 0.95, "van", (60, 110, 180)))):
+            (2.71, 0.95, "van", (60, 110, 180)))):
         motorcar(model, fr, s, p, colour, kind=kind)
     motorcar(model, fr, 2.72, 0.4, (236, 206, 60), kind="van", a=90)
     rng = random.Random(12)
@@ -1069,7 +1069,8 @@ def rocket_pad():
     for a, b, d in ((1.4, -0.9, 60), (1.55, 0.35, 70)):
         motorcar(model, fr, a, b, WHITE, a=d)
         f = along(fr, a, b, d)
-        add_block(model, f, -0.01, 0.01, -0.03, 0.03, 0.085, 0.1, (60, 90, 230))
+        add_block(model, f, -0.04, -0.015, -0.045, 0.045, 0.13, 0.145,
+                  (60, 90, 230))
     e, g = 0.05, 0.3
     c = [(hs - e, 0.6 - g), (hs - e, -hp + e), (-hs + e, -hp + e),
          (-hs + e, hp - e), (hs - e, hp - e), (hs - e, 0.6 + g)]

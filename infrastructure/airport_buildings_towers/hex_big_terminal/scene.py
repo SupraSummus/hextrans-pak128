@@ -168,7 +168,7 @@ def terminal():
     for k, p in enumerate((-0.8, 0.8)):
         flag(model, fr, 1.85, p, 0.62, ((40, 80, 170), WHITE, (200, 44, 40)))
     motorcar(model, fr, 1.92, -0.45, (240, 206, 40), a=90)
-    motorcar(model, fr, 1.92, 0.42, (240, 206, 40), a=90)
+    motorcar(model, fr, 1.92, 0.45, (240, 206, 40), a=90)
     for p in (-0.6, 0.6):
         bench(model, fr, 1.66, p)
         lantern(model, fr, 1.8, p)

@@ -34,6 +34,8 @@ CONTAINERS = ((178, 54, 40), (44, 96, 150), (70, 122, 80), (214, 168, 60),
               (120, 74, 120), (196, 196, 190), (206, 104, 40), (54, 62, 80))
 TYRE = (34, 34, 36)
 PANE = (66, 84, 106)
+CAR_PANE = (62, 92, 100)
+WINDSCREEN = (206, 232, 236)
 
 
 def shade(colour, k):
@@ -351,32 +353,56 @@ def wheels(model, f: Frame, spots, half_w, r):
                          TYRE, outward=back)
 
 
+def wheel(model, f: Frame, s, p, r, hub, *, w=0.036):
+    """A round wheel with a `hub`, for what is larger than a car."""
+    axle = along(f, s, p, 90)
+    log(model, axle, 0, 0, r, w, r, 12, bark=TYRE, end=TYRE)
+    log(model, axle, 0, 0, r, w + 0.006, r * 0.62, 10, bark=hub, end=hub)
+
+
+def chamfered(l0, l1, w, c):
+    """A plan rectangle about the `s` axis without its corners."""
+    return [(l0, c - w), (l0 + c, -w), (l1 - c, -w), (l1, c - w),
+            (l1, w - c), (l1 - c, w), (l0 + c, w), (l0, w - c)]
+
+
 def motorcar(model, fr: Frame, s, p, colour, *, a=0.0, kind="saloon"):
     """A car centred on `(s, p)`, its bonnet turned `a` degrees from
-    `s`: `saloon`, `estate`, `van` or `old`."""
+    `s`: `saloon`, `estate`, `van` or `old`.  0.41 long, as pak128 draws
+    those parked by its buildings; its traffic is smaller."""
     f = along(fr, s, p, a)
-    l, w = 0.13, 0.052
-    zs, zw = 0.016, 0.05
-    lo = shade(colour, 0.78)
-    ring_solid(model, f, rect(-l, l, -w, w), zs,
-               rect(-l * 0.97, l * 0.97, -w, w), zw, colour, side_color=lo)
-    base, top = {"saloon": ((-0.075, 0.05), (-0.05, 0.018)),
-                 "estate": ((-0.12, 0.05), (-0.108, 0.018)),
-                 "van": ((-0.125, 0.085), (-0.122, 0.06)),
-                 "old": ((-0.095, 0.02), (-0.085, 0.012))}[kind]
-    zt = zw + {"van": 0.062, "old": 0.05}.get(kind, 0.036)
-    ring_solid(model, f, rect(*base, -w * 0.92, w * 0.92), zw,
-               rect(*top, -w * 0.76, w * 0.76), zt, PANE,
-               side_color=colour if kind == "van" else PANE, material=GLASS)
-    ring_solid(model, f, rect(top[0] - 0.004, top[1] + 0.004, -w * 0.78, w * 0.78),
-               zt, rect(top[0], top[1], -w * 0.7, w * 0.7), zt + 0.008,
-               shade(colour, 1.08))
+    l, w, c = 0.205, 0.08, 0.032
+    zs, zw = 0.022, 0.074
+    ring_solid(model, f, chamfered(-l, l, w, c), zs,
+               chamfered(0.01 - l, l - 0.012, w - 0.005, c), zw, colour,
+               side_color=shade(colour, 0.78))
+    # The cabin: its foot and its roof, from back to front.
+    foot, top = {"saloon": ((-0.13, 0.085), (-0.075, 0.02)),
+                 "estate": ((-0.19, 0.085), (-0.165, 0.02)),
+                 "van": ((-0.195, 0.14), (-0.185, 0.09)),
+                 "old": ((-0.14, 0.035), (-0.12, 0.015))}[kind]
+    zt = zw + {"van": 0.085, "old": 0.065}.get(kind, 0.048)
+    ring_solid(model, f, rect(*foot, -w * 0.88, w * 0.88), zw,
+               rect(*top, -w * 0.72, w * 0.72), zt, CAR_PANE,
+               side_color=colour if kind == "van" else CAR_PANE, material=GLASS)
+    ring_solid(model, f, rect(*top, -w * 0.74, w * 0.74), zt,
+               rect(*top, -w * 0.68, w * 0.68), zt + 0.008, colour)
+    # The windscreen and the rear window, a van has none, catch the sky.
+    for end, out in ((1, 0.003), (0, -0.003))[:1 if kind == "van" else 2]:
+        ring = [(foot[end] + (top[end] - foot[end]) * t + out, side * q,
+                 zw + (zt - zw) * t)
+                for t, q, side in ((0.1, 0.06, -1), (0.1, 0.06, 1),
+                                   (0.9, 0.053, 1), (0.9, 0.053, -1))]
+        add_face(model, [f.world(*at) for at in ring], WINDSCREEN,
+                 outward=f.world(0, 0, 0))
     for side in (-1, 1):
-        add_block(model, f, l * 0.95, l * 0.985, side * w * 0.68 - 0.009,
-                  side * w * 0.68 + 0.009, 0.033, 0.046, (250, 246, 214))
-        add_block(model, f, -l * 0.99, -l * 0.96, side * w * 0.7 - 0.009,
-                  side * w * 0.7 + 0.009, 0.034, 0.046, (170, 30, 26))
-    wheels(model, f, (-0.08, 0.08), w, 0.022)
+        for end, lamp in ((l, (250, 246, 214)), (-l, (170, 30, 26))):
+            add_block(model, f, *sorted((end * 0.93, end * 0.985)),
+                      side * 0.044 - 0.014, side * 0.044 + 0.014, 0.046, 0.066,
+                      lamp)
+        for at in (-0.12, 0.125):
+            wheel(model, f, at, side * (w - 0.012), 0.032, (186, 188, 192),
+                  w=0.026)
 
 
 def parked(model, fr: Frame, spots, *, a=0.0, seed=0, kinds=("saloon",
@@ -386,13 +412,6 @@ def parked(model, fr: Frame, spots, *, a=0.0, seed=0, kinds=("saloon",
     for k, (s, p) in enumerate(spots):
         motorcar(model, fr, s, p, CAR_PAINT[(k * 3 + seed) % len(CAR_PAINT)],
                  a=a + 180 * rng.randrange(2), kind=rng.choice(kinds))
-
-
-def wheel(model, f: Frame, s, p, r, hub, *, w=0.036):
-    """A round wheel with a `hub`, for what is larger than a car."""
-    axle = along(f, s, p, 90)
-    log(model, axle, 0, 0, r, w, r, 12, bark=TYRE, end=TYRE)
-    log(model, axle, 0, 0, r, w + 0.006, r * 0.62, 10, bark=hub, end=hub)
 
 
 def tractor(model, fr: Frame, s, p, colour, hub, *, a=0.0, cab=True):

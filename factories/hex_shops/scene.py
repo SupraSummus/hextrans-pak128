@@ -245,7 +245,7 @@ def car_dealer():
            kinds=("saloon", "estate", "old", "saloon"))
     parked(model, fr, [(-0.42, -0.66 + 0.24 * k) for k in (0, 2, 3, 5)],
            seed=2)
-    parked(model, fr, [(0.07 + 0.24 * k, -0.45) for k in (0, 1, 3, 4, 6, 7)],
+    parked(model, fr, [(0.07 + 0.24 * k, -0.45) for k in (0, 1, 2, 4, 5, 6)],
            a=90, seed=6)
     motorcar(model, fr, 1.27, 0.5, (206, 40, 36), a=30)
     motorcar(model, fr, 1.27, 0.12, (46, 110, 196), a=30)
@@ -695,7 +695,7 @@ def green_station():
             limb(model, FR, [(s, p, 0.0), (s, p, low)], 0.032, (24, 98, 18))
     pumps(model, 0.13, -0.24, 0.24, (214, 214, 210))
     motorcar(model, FR, 0.29, -0.1, (176, 116, 30), a=90, kind="estate")
-    motorcar(model, FR, -0.04, 0.18, (236, 236, 236), a=90, kind="van")
+    motorcar(model, FR, -0.04, 0.165, (236, 236, 236), a=90, kind="van")
     motorcar(model, FR, -0.38, 0.14, (140, 140, 214), a=90, kind="old")
     # The price board on the lawn by the road.
     s0, s1, p = 1.02, 1.24, 0.06
@@ -1001,8 +1001,8 @@ def fried_chicken(phase):
                   (90, 96, 124))
     on_wall(model, FR, "back s", -0.206, (-0.2,), 0.05, 0.085, 0.145,
             (176, 204, 250))
-    motorcar(model, FR, -0.48, 0.18, (24, 30, 224))
-    motorcar(model, FR, -0.48, 0.43, (196, 180, 10))
+    motorcar(model, FR, -0.49, 0.18, (24, 30, 224))
+    motorcar(model, FR, -0.49, 0.43, (196, 180, 10))
     return model
 
 

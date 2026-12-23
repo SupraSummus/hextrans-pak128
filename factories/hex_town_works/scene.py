@@ -676,7 +676,7 @@ def tow_truck(model, s, p):
         limb(model, f, [(-0.12, q, 0.09), (-0.13, q, 0.17)], 0.018,
              (62, 92, 150))
     limb(model, f, [(-0.24, 0.0, 0.22), (-0.26, 0.0, 0.06)], 0.012, BLACK)
-    motorcar(model, f, -0.4, 0.0, (240, 142, 10))
+    motorcar(model, f, -0.47, 0.0, (240, 142, 10))
 
 
 def autoshop3():

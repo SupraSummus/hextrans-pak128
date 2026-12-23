@@ -327,17 +327,6 @@ def cactus(model, s, p, h):
                  MARKET.world(a, p, h * (z + 0.3)), 0.032, shade(green, 1.1))
 
 
-def parked_car(model, s, p, colour, kind="saloon", k=1.4):
-    """`props.motorcar` at the size pak128 drew the cars here, `k` times."""
-    own = Model()
-    motorcar(own, MARKET, s, p, colour, kind=kind)
-    x, y, _ = MARKET.world(s, p, 0)
-    at = [(x + k * (a - x), y + k * (b - y), k * z) for a, b, z in own.verts]
-    for q in own.quads:
-        model.add_quad([at[i] for i in q[:4]], q[4], shader=q[7],
-                       material=q[8], normals=q[9])
-
-
 def lamp(model, s, p, h=0.55):
     """A mast with a light over each row."""
     dark = (56, 58, 66)
@@ -415,7 +404,7 @@ def supermarket() -> Model:
             (1.8, 8, (30, 100, 124), "saloon"),
             (1.8, 9, (120, 180, 236), "old"),
             (1.8, 13, (160, 40, 116), "saloon")):
-        parked_car(model, s, stall(k), colour, kind)
+        motorcar(model, MARKET, s, stall(k), colour, kind=kind)
     for k in (2, 6, 9, 13):
         lamp(model, 1.56, -2.28 * NARROW + bay * (k + 0.2))
     return model
