@@ -4,13 +4,13 @@
 
 Writes `<family>/specs.json`: for each of the family's `buildings()` the
 solids it is made of, which `tools/threed/city.py` builds.  The bake
-reads only that file, never the sheets.  All of `hex_houses` take an hour
-on four cores; with names, the rest of the file is kept.
+reads only that file, never the sheets.  All of a family take hours on
+four cores; with names, the rest of the file is kept.
 
-A building is a pile of boxes on the ground, each with a flat, gabled or
-hipped roof, and of trees.  A lawn, a path or a pool is a box of no
-height, a tower on a shop two boxes, one inside the other, a chimney
-a thin one.  So a park or a pool needs no case of its own.
+A building is a pile of solids: boxes with a flat, gabled or hipped roof,
+drums, and trees.  A lawn, a path or a pool is a box of no height, a
+tower on a shop two boxes, one inside the other, a chimney a thin one.
+So a park or a pool needs no case of its own.
 
 They are found by drawing them.  `fit` adds the one that brings the
 drawing closest to the original, moves its sides until nothing improves,
@@ -19,13 +19,16 @@ one colour, the average of the original under it.  Of several fits the
 one stays whose bake is the closest, windows (`facade.py`) and all.
 
 Where pak128 drew the building turned, two views are fitted at once, to
-see its back; `views` in the spec tells which.  `unread` is the share of
-the original that the solids leave unexplained.
+see its back, and the paint is read from all; `views` in the spec tells
+which.  `unread` is the share of the original that the solids leave
+unexplained.
 
 An entry with a key `solids` has them from elsewhere, where the closest
-pile of boxes is not what a person sees: "by hand", or "as" another house
-that is the same but for its colours.  They are kept, and only colours and
-windows are read, as `--paint` does for all.
+pile is not what a person sees: "by hand", or "as" another house that is
+the same but for its colours.  They are kept, and only colours and windows
+are read, as `--paint` does for all.  Only by hand come the balconies and
+what stands on a `foot` over the ground: a tank on legs, a sign on its
+pole.  A ball or a cooling tower is a stack of drums.
 
 Lengths are in sides of the square tile, `s` counted from its middle to
 the front (layout 0 faces S) and `p` to the left of one looking out.
@@ -42,7 +45,8 @@ from typing import NamedTuple
 
 import numpy as np
 
-from cityhouses.facade import SIDES, main_colour, rgb_of, unseen, windows
+from cityhouses.facade import (SIDES, Wall, differ, main_colour, panels, rgb_of,
+                               unseen, windows)
 from tools.threed.building_kit import AMBIENT
 from tools.threed.city import hedge, leafy, square_view
 from tools.threed.old_sheets import REPO
@@ -69,13 +73,16 @@ MOST = 14           # primitives
 
 
 class Solid(NamedTuple):
-    kind: str           # flat, gable_s or gable_p (along the ridge), hip
+    kind: str           # flat, gable_s or gable_p (along the ridge), hip,
+                        # round: an upright drum, its plan a square; or
+                        # balcony: a rail at each storey, one behind another
     p0: float
     p1: float
     s0: float
     s1: float
-    z: float            # height of the eaves
-    rise: float         # of the roof over them
+    z: float            # height of the eaves, or of the topmost rail
+    rise: float         # of the roof over them, or from rail to rail
+    foot: float = 0.0   # what is under it: a tank on legs, a sign
 
 
 class Tree(NamedTuple):
@@ -141,9 +148,9 @@ class Target:
 
 
 def cells_of(path: str) -> dict[int, tuple[np.ndarray, int]]:
-    """The layouts to measure: the first and, where there are four, the
-    third, which together show all sides.  A second one is not of use if
-    it is the first one's mirror image."""
+    """The layouts that show the building turned: all of two or four, and
+    the first four of eight, the others being for corners.  A second one
+    is not of use if it is the first one's mirror image."""
     out = {}
     for layout in range(8):
         try:
@@ -151,9 +158,10 @@ def cells_of(path: str) -> dict[int, tuple[np.ndarray, int]]:
         except ValueError:
             break
         out[layout] = np.asarray(im)[:middle + 32, :128], middle
-    if len(out) not in (2, 4) or mirrored(out[0][0], out[1][0]):
+    if len(out) not in (2, 4, 8) or \
+            len(out) < 8 and mirrored(out[0][0], out[1][0]):
         return {0: out[0]}
-    return {i: out[i] for i in ((0, 1) if len(out) == 2 else (0, 2))}
+    return {i: out[i] for i in range(min(len(out), 4))}
 
 
 def mirrored(a, b) -> bool:
@@ -166,8 +174,11 @@ def mirrored(a, b) -> bool:
 # --- Drawing primitives -------------------------------------------------------
 
 FACES = 5           # of a primitive: its top, the walls E and S, the slopes
-E, S = 1, 2
+E, S, EDGE = 1, 2, 3    # the third the edge of a flat roof
 ROOF, WALL = (0, 3, 4), (1, 2)
+RIM = 0.05          # how wide that edge is
+RAIL = 0.45         # of a storey: the height of a balcony's rail and floor
+PITCHED = "gable_p", "gable_s", "hip"
 
 
 def slopes(a: Solid, x0, x1, y0, y1, view: int, x, y):
@@ -206,12 +217,24 @@ def cast(t: Target, a) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
                         np.zeros(hit.sum(), int)))
             continue
         x0, x1, y0, y1 = box = turned(*a[1:5], view)
-        at = t.window(i, box, a.z + a.rise)
+        at = t.window(i, box, top := a.z + a.rise * (a.kind in PITCHED))
         x, y = t.x[at], t.y[at]
-        over = [np.full(len(x), a.z + a.rise), (x1 - x) / LEAN,
+        if a.kind == "round":
+            # The ray crosses the drum from `mid - half` to `mid + half`.
+            r = (x1 - x0) / 2
+            x, y = x - (x0 + x1) / 2, y - (y0 + y1) / 2
+            mid, half = -(x + y) / 2, 2 * r * r - (x - y) ** 2
+            hit = half > 0
+            mid, half = mid[hit], np.sqrt(half[hit]) / 2
+            z = np.minimum((mid + half) / LEAN, a.z)
+            seen = z >= np.maximum((mid - half) / LEAN, a.foot)
+            out.append((at[hit][seen], z[seen],
+                        np.where(z < a.z, E, 0)[seen]))
+            continue
+        over = [np.full(len(x), top), (x1 - x) / LEAN,
                 (y1 - y) / LEAN]
         under = np.maximum(np.maximum(x0 - x, y0 - y) / LEAN, 0)
-        if a.kind != "flat":
+        if a.kind in PITCHED:
             for z, up in slopes(a, x0, x1, y0, y1, view, x, y):
                 if up:
                     over.append(z)
@@ -222,7 +245,15 @@ def cast(t: Target, a) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
             less = other < z
             z = np.where(less, other, z)
             face[less] = min(k, FACES - 1)
-        hit = z >= under - 1e-9
+        if a.kind == "flat" and a.z > 0.16 and \
+                min(x1 - x0, y1 - y0) > 4 * RIM:
+            x, y = x + LEAN * z, y + LEAN * z
+            face[(face == 0) & (np.min(
+                [x - x0, x1 - x, y - y0, y1 - y], 0) < RIM)] = EDGE
+        hit = z >= np.maximum(under, a.foot) - 1e-9
+        if a.kind == "balcony":
+            hit &= (face != 0) & (z > 0.8 * a.rise) \
+                & ((a.z - z) % a.rise < RAIL * a.rise)
         out.append((at[hit], z[hit], face[hit]))
     return tuple(map(np.concatenate, zip(*out)))
 
@@ -281,7 +312,7 @@ def doubt(a, face, rgb) -> float:
     alike = green(wall)
     if not walls.all():
         top = rgb[~walls].mean(0)
-        if a.kind != "flat" and alike and green(top):
+        if a.kind in PITCHED and alike and green(top):
             return np.inf
         if np.ptp(wall) > 0.25 * wall.max():
             alike |= np.abs(wall / max(wall.sum(), 1)
@@ -338,7 +369,7 @@ class Scene:
         on = self.t.on[seen]
         return doubt(a, face[on], self.t.rgb[seen][on]) \
             + self.penalty * len(self.t.views) * (
-                1 if isinstance(a, Tree) or a.kind == "flat" else 1.5)
+                1.5 if a.kind in PITCHED else 1)
 
     def put(self, a, at: int | None = None) -> None:
         """Add `a`, or have it in place of number `at`."""
@@ -358,7 +389,7 @@ class Scene:
 
 # --- Search -------------------------------------------------------------------
 
-ROOFS = ("flat", "gable_p", "gable_s", "hip")
+ROOFS = ("flat", "round", *PITCHED)
 THIN = 0.03         # the least side of a block
 
 
@@ -372,11 +403,27 @@ def allowed(a) -> bool:
     edge = 0.5 + 1e-6
     if isinstance(a, Tree):
         return max(abs(a.p), abs(a.s)) <= edge and 0.04 < a.r < 0.35 \
-            and 2 * a.r < a.h < 1.5
+            and 2 * a.r < a.h < 1
     return min(a.p0, a.s0) >= -edge and max(a.p1, a.s1) <= edge \
         and min(a.p1 - a.p0, a.s1 - a.s0) >= THIN and a.z >= 0 \
-        and (a.kind == "flat" or
-             (a.z > 0.1 and 0.2 * span(a) <= a.rise <= 0.7 * span(a)))
+        and roofed(a)
+
+
+def roofed(a: Solid) -> bool:
+    if a.kind == "round":
+        return a.z > 0.1 and abs(a.p1 - a.p0 - a.s1 + a.s0) < 1e-6
+    if a.kind == "balcony":
+        return a.z > a.rise > 0.12
+    return a.kind == "flat" or \
+        a.z > 0.1 and 0.2 * span(a) <= a.rise <= 0.7 * span(a)
+
+
+def squared(a: Solid) -> Solid:
+    if a.kind != "round":
+        return a
+    p, s = (a.p0 + a.p1) / 2, (a.s0 + a.s1) / 2
+    r = min(a.p1 - a.p0, a.s1 - a.s0) / 2
+    return a._replace(p0=p - r, p1=p + r, s0=s - r, s1=s + r)
 
 
 def neighbours(a, h: float):
@@ -388,19 +435,20 @@ def neighbours(a, h: float):
             yield from (moved(p=d), moved(s=d), moved(r=d), moved(h=d))
             continue
         yield from (moved(p0=d), moved(p1=d), moved(s0=d), moved(s1=d),
-                    moved(z=d), moved(p0=d, p1=d), moved(s0=d, s1=d))
+                    moved(z=d), moved(p0=d, p1=d), moved(s0=d, s1=d),
+                    moved(p0=-d, p1=d, s0=-d, s1=d))
         # Towards the viewer: the same outline.
         n = d * LEAN
         yield moved(p0=n, p1=n, s0=n, s1=n, z=d)
-        if a.kind != "flat":
+        if a.rise:
             yield from (moved(rise=d), moved(z=-d, rise=d))
     if isinstance(a, Tree):
         yield a._replace(kind="fir" if a.kind == "tree" else "tree")
     else:
         for kind in ROOFS:
             if kind != a.kind:
-                b = a._replace(kind=kind)
-                yield b._replace(rise=0.0 if kind == "flat" else
+                b = squared(a._replace(kind=kind))
+                yield b._replace(rise=0.0 if kind in ("flat", "round") else
                                  min(max(
                                      a.rise, 0.2 * span(b)), 0.7 * span(b)))
 
@@ -437,10 +485,12 @@ def propose(rng, t: Target, errors):
             a = Tree("fir" if kind < 0.05 else "tree", p, s, r, h)
         else:
             left, right, back, front = rng.uniform(0.03, 1, 4) ** 1.5
-            roof = ROOFS[rng.integers(4)] if z > 0.12 else "flat"
+            roof = ROOFS[rng.integers(len(ROOFS))] if z > 0.12 else "flat"
             a = Solid(roof, max(p - left, -0.5), min(p + right, 0.5),
                       max(s - back, -0.5), min(s + front, 0.5), z, 0.0)
-            if roof != "flat":
+            if roof == "round":
+                a = squared(a)
+            elif roof != "flat":
                 a = a._replace(rise=rng.uniform(0.2, 0.6) * span(a))
         if allowed(a):
             return a
@@ -527,7 +577,7 @@ def spec_of(scene: Scene, cells) -> dict:
     t = scene.t
     _, labels = scene.labels()
     errors = scene.errors()
-    tops, walls = {}, {}
+    tops, edges, walls = {}, {}, {}
     for part, shape, view, (cell, _) in zip(t.parts, t.shapes, t.views,
                                             cells.values()):
         # At full size, for the windows.
@@ -545,8 +595,8 @@ def spec_of(scene: Scene, cells) -> dict:
                 rgb = cell[m][:, :3].astype(float)
                 colour = main_colour(rgb)
                 if isinstance(a, Tree) or face in ROOF:
-                    tops.setdefault(i, []).append(
-                        (colour, light(0), m.sum()))
+                    (edges if a[0] == "flat" and face == EDGE else tops
+                     ).setdefault(i, []).append((colour, light(0), m.sum()))
                     continue
                 x0, x1, y0, y1 = turned(*a[1:5], view)
                 z = ((x1 - x if face == E else y1 - y) / LEAN)[m]
@@ -556,8 +606,10 @@ def spec_of(scene: Scene, cells) -> dict:
                 flat = z < a.z
                 u = u - lo if face == S else hi - u     # from its left
                 flat &= (u > 0) & (u < hi - lo)
-                walls.setdefault(i, {})[side] = (
-                    u[flat], z[flat], rgb[flat], colour, light(face))
+                seen = walls.setdefault(i, {})
+                if side not in seen or len(seen[side].rgb) < flat.sum():
+                    seen[side] = Wall(u[flat], z[flat], rgb[flat], colour,
+                                      light(face))
     blocks, trees = [], []
     for i, a in enumerate(scene.solids):
         if i not in tops and i not in walls:
@@ -570,9 +622,9 @@ def spec_of(scene: Scene, cells) -> dict:
                           "colour": rgb_of(top)})
             continue
         # A wall with few windows shows its colour best.
-        wall = [(w[3], w[4], (np.abs(w[2] - w[3]).sum(1) < 60).sum() ** 2 + 1)
+        wall = [(w.colour, w.light, (w.odd < 15).sum() ** 2 + 1)
                 for w in walls.get(i, {}).values()]
-        paint = rgb_of(top or wall)
+        paint = rgb_of(top or edges.get(i) or wall)
         if a.kind == "flat" and a.z < 0.15 and green(paint) \
                 and min(a.p1 - a.p0, a.s1 - a.s0) > 0.2:
             a = a._replace(z=0.0)       # a lawn, with a hedge at its edge
@@ -580,14 +632,21 @@ def spec_of(scene: Scene, cells) -> dict:
                  "z": round(a.z, 3), "top": paint}
         if a.kind != "flat":
             block |= {"roof": a.kind, "rise": round(a.rise, 3)}
+        if a.foot:
+            block["foot"] = round(a.foot, 3)
         if a.z > 0.02:
-            block["wall"] = rgb_of(wall or top)
-        # Not on a hedge, a plinth or a chimney.
+            block["wall"] = rgb_of(wall or top or edges[i])
+        if i in edges and differ(rgb_of(edges[i]), paint, 45):
+            block["parapet"] = rgb_of(edges[i])
+        # Not on a hedge, a plinth, a chimney or a drum.
         if a.z > 0.16 and min(a.p1 - a.p0, a.s1 - a.s0) > 0.15 \
-                and not hedge(block):
+                and not hedge(block) and a.kind not in ("round", "balcony"):
+            read = {k: (windows(w), w) for k, w in walls.get(i, {}).items()}
             block["windows"] = unseen(
-                {k: windows(*w) for k, w in walls.get(i, {}).items()},
+                {k: grid for k, (grid, _) in read.items()},
                 dict(zip(SIDES, (a.p1 - a.p0, a.s1 - a.s0) * 2)))
+            block["panels"] = {k: p for k, (grid, w) in read.items()
+                               if (p := panels(w, grid))}
         blocks.append(block)
     return {"views": t.views, "unread": round(float(
         errors.sum() / t.on.sum()), 2), "blocks": blocks, "trees": trees}
@@ -595,29 +654,36 @@ def spec_of(scene: Scene, cells) -> dict:
 
 def solids_of(spec: dict) -> list:
     out = [Solid(b.get("roof", "flat"), *b["plan"][2:], *b["plan"][:2],
-                 b["z"], b.get("rise", 0.0)) for b in spec["blocks"]]
+                 b["z"], b.get("rise", 0.0), b.get("foot", 0.0)) for b in spec["blocks"]]
     return out + [Tree(t["kind"], *t["at"][::-1], t["r"], t["h"])
                   for t in spec["trees"]]
+
+
+def read(solids: list, cells) -> dict:
+    """The spec of `solids`, painted as in `cells`."""
+    scene = Scene(Target(cells), PENALTIES[0])
+    for a in solids:
+        scene.put(a)
+    return spec_of(scene, cells)
 
 
 def measure(path: str, known: dict | None = None) -> dict:
     """The spec of a building; only its colours and windows, if the
     solids are `known`."""
     cells = cells_of(path)
+    first = {0: cells[0]}
     if known:
-        cells = {v: cells[v] for v in known["views"]}
-        scene = Scene(Target(cells), PENALTIES[0])
-        for a in solids_of(known):
-            scene.put(a)
         by = {k: known[k] for k in ("solids",) if k in known}
-        return by | spec_of(scene, cells)
-    best = max((spec_of(fit(Target(cells), seed), cells)
+        return by | read(solids_of(known),
+                         first if known["views"] == [0] else cells)
+    # The first and the third view together show all sides.
+    two = {v: cells[v] for v in ((0, 2) if len(cells) == 4 else cells)}
+    best = max((read(fit(Target(two), seed).solids, cells)
                 for seed in range(len(PENALTIES))),
                key=partial(likeness, path, cells))
     if len(cells) > 1:
         # Where another view spoils the first, it is not the same building.
-        first = {0: cells[0]}
-        alone = spec_of(fit(Target(first), 0), first)
+        alone = read(fit(Target(first), 0).solids, first)
         if likeness(path, first, alone) > likeness(path, first, best) + 0.1:
             return alone
     return best

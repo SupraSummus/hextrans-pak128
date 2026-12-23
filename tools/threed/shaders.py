@@ -90,13 +90,17 @@ def facade_shader(fr: Frame, a, b, wall, storeys, bays, z0, storey, *,
     return shader
 
 
-def grid_shader(fr: Frame, a, b, wall, cols, rows, glass, shutters=None):
-    """Wall colour with a window where one of the `cols`, `(from, to)`
-    along the wall from `a` to `b` (frame `(s, p)`), crosses one of the
-    `rows`, `(from, to)` in height; each has a pale or dark rim, and
-    `shutters` over a fifth of its width on either side."""
-    wall, glass = np.array(wall, float), np.array(glass, float)
-    rim = 0.7 * wall + 0.3 * (235 if wall.mean() > glass.mean() else 40)
+def grid_shader(fr: Frame, a, b, wall, windows: dict, panels):
+    """Wall colour, along the wall from `a` to `b` (frame `(s, p)`), with
+    `windows`, and over them `panels`, `(from, to, low, high, colour)`.
+    There is a window where one of the `cols`, `(from, to)`, crosses
+    one of the `rows`, of `glass`, in a `frame` and with `shutters`
+    over a fifth of its width on either side if they have a colour."""
+    wall = np.array(wall, float)
+    cols, rows = (windows.get(k, ()) for k in ("cols", "rows"))
+    glass, frame, shutters = (
+        windows.get(k) and np.array(windows[k], float)
+        for k in ("glass", "frame", "shutters"))
     ax, ay = fr.world(*a, 0)[:2]
     bx, by = fr.world(*b, 0)[:2]
     length = math.dist((ax, ay), (bx, by))
@@ -107,15 +111,20 @@ def grid_shader(fr: Frame, a, b, wall, cols, rows, glass, shutters=None):
         n = hash_noise01(sx.astype(np.uint32) // 2, sy.astype(np.uint32))
         rgb = wall * np.where(n < 0.12, 0.88, 0.96 + 0.06 * n)[:, None]
         # How far inside a row, and then a window.
-        up = np.max([np.minimum(wz - c, d - wz) for c, d in rows], 0)
+        up = np.max([np.minimum(wz - c, d - wz) for c, d in rows]
+                    or [np.full(len(t), -1.0)], 0)
         for c, d in cols:
             inside = np.minimum(up, np.minimum(t - c, d - t))
-            rgb[(inside > -0.01) & (inside <= 0)] = rim
             pane = inside > 0
             rgb[pane] = glass * (0.9 + 0.25 * n[pane])[:, None]
-            if shutters:
+            if shutters is not None:
                 at = np.abs((t - c) / (d - c) - 0.5)
                 rgb[pane & (at > 0.3)] = shutters
+            if frame is not None:
+                rgb[pane & (inside < 0.018)] = frame
+        for c, d, low, high, colour in panels:
+            on = (t > c) & (t < d) & (wz > low) & (wz < high)
+            rgb[on] = np.multiply(colour, 0.95 + 0.1 * n[on, None])
         return rgb, np.ones(len(wx), bool)
 
     shader.wants_z = True
