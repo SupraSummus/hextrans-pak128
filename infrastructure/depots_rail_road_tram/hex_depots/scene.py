@@ -65,10 +65,10 @@ def render_layers(d: Depot, face: str):
     return cut_at_centre(model_of(d, face), HexCamera(ambient=AMBIENT))
 
 
-def square_views():
+def views(depots):
     """What `tools.threed.square_diff` compares: layouts 0..3 of the
     originals have the exit on the S, E, N and W, the first the model's SE."""
-    for d in DEPOTS:
+    for d in depots:
         root = f"infrastructure/{d.folder.name}"
         for k in range(4):
             yield View(f"{root}/{d.png}.dat/{d.name}",
@@ -76,13 +76,27 @@ def square_views():
                        2 * PLOT, k)
 
 
-def bake_pakset() -> None:
-    for d in DEPOTS:
+def bake(depots) -> None:
+    for d in depots:
         lines = bake_layers([render_layers(d, face) for face in FACES],
                             d.folder / f"{d.png}_hex.png")
         dat = d.folder / f"{d.png}.dat"
         rewrite_images(dat, {d.name: lines})
         set_layouts(dat, len(FACES))
+
+
+def preview(depots, out: Path) -> None:
+    for d in depots:
+        junction_preview([lambda f, d=d: render_layers(d, f)],
+                         out.with_stem(f"{out.stem}_{d.name}"), d.preview_way)
+
+
+def square_views():
+    return views(DEPOTS)
+
+
+def bake_pakset() -> None:
+    bake(DEPOTS)
 
 
 if __name__ == "__main__":
@@ -92,9 +106,6 @@ if __name__ == "__main__":
                          "per depot suffixed with its name, instead of baking")
     a = ap.parse_args()
     if a.preview:
-        for d in DEPOTS:
-            junction_preview([lambda f, d=d: render_layers(d, f)],
-                             a.preview.with_stem(f"{a.preview.stem}_{d.name}"),
-                             d.preview_way)
+        preview(DEPOTS, a.preview)
     else:
         bake_pakset()
