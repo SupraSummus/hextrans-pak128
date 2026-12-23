@@ -425,9 +425,10 @@ def chamfered(l0, l1, w, c):
             (l1, w - c), (l1 - c, w), (l0 + c, w), (l0, w - c)]
 
 
-def motorcar(model, fr: Frame, s, p, colour, *, a=0.0, kind="saloon"):
+def motorcar(model, fr: Frame, s, p, colour, *, a=0.0, kind="saloon",
+             hood=None):
     """A car centred on `(s, p)`, its bonnet turned `a` degrees from
-    `s`: `saloon`, `estate`, `van` or `old`.  0.41 long, as pak128 draws
+    `s`: `saloon`, `estate`, `van` or `old`, its roof of colour `hood`.  0.41 long, as pak128 draws
     those parked by its buildings; its traffic is smaller."""
     f = along(fr, s, p, a)
     l, w, c = 0.205, 0.08, 0.032
@@ -445,7 +446,8 @@ def motorcar(model, fr: Frame, s, p, colour, *, a=0.0, kind="saloon"):
                rect(*top, -w * 0.72, w * 0.72), zt, CAR_PANE,
                side_color=colour if kind == "van" else CAR_PANE, material=GLASS)
     ring_solid(model, f, rect(*top, -w * 0.74, w * 0.74), zt,
-               rect(*top, -w * 0.68, w * 0.68), zt + 0.008, colour)
+               rect(*top, -w * 0.68, w * 0.68), zt + 0.008,
+               hood or colour)
     # The windscreen and the rear window, a van has none, catch the sky.
     for end, out in ((1, 0.003), (0, -0.003))[:1 if kind == "van" else 2]:
         ring = [(foot[end] + (top[end] - foot[end]) * t + out, side * q,
