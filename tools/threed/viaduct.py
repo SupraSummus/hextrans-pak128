@@ -29,7 +29,7 @@ from . import way_topology as wt
 from .building_kit import AMBIENT, rewrite_images
 from .frame import Frame
 from .render import (
-    LIT, HexCamera, Model, dot, engine_z_per_step, face_shade)
+    LIT, HexCamera, Model, dot, engine_z_per_step, face_shade, quad_normal)
 from .solids import add_block, add_face, add_solid
 from .textures import masonry, render_coat
 from .way import HEX_CORNERS, HEX_EDGES, edge_midpoint, edge_unit_dir
@@ -658,12 +658,7 @@ class Shell:
         quad = [(*a, z0), (*b, z0), (*c, z1), (*d, z1)]
         mid = np.mean(quad, axis=0)
         # Its outside and, a little further in, its inside.
-        n = np.cross(np.subtract(quad[1], quad[0]),
-                     np.subtract(quad[3], quad[0]))
-        if math.hypot(*n) < 1e-9:
-            n = np.cross(np.subtract(quad[2], quad[1]),
-                         np.subtract(quad[3], quad[1]))
-        n = n / math.hypot(*n)
+        n = quad_normal(quad)
         n = n if dot(n, out + np.array((0.0, 0.0, 0.3))) > 0 else -n
         fr = Frame((-out[1], out[0]))
         coat = render_coat(fr, self.colour)
@@ -714,12 +709,7 @@ def relight(model, first: int) -> None:
     camera, so that the structures' camera shows them alike."""
     for i in range(first, len(model.quads)):
         q = model.quads[i]
-        a, b, _, d = (np.array(model.verts[v]) for v in q[:4])
-        n = np.cross(b - a, d - a)
-        size = math.hypot(*n)
-        if size < 1e-12:
-            continue
-        n = n / size
+        n = quad_normal([model.verts[v] for v in q[:4]])
         k = face_shade(n, HexCamera.ambient) / face_shade(n, AMBIENT)
         shader = None if q[7] is None else _scaled(q[7], k)
         model.quads[i] = (*q[:4], tuple(c * k for c in q[4]), *q[5:7],

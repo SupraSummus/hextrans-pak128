@@ -17,7 +17,7 @@ from .building import SQRT3, footprint, tile_centre
 from .building_kit import (
     add_beam, ground, outside_distance, plot_corners, wall_quad)
 from .factory_kit import SOOT, YELLOW, log
-from .render import GLASS, METAL, Model, unit
+from .render import GLASS, METAL, Model, quad_normal, unit
 from .shaders import speckle_shader
 from .solids import (
     Frame, add_block, add_face, add_frustum, add_solid, add_spheroid)
@@ -701,9 +701,7 @@ def snowed(model: Model) -> Model:
             if q[7].winter:
                 out.quads.append(q[:7] + (q[7].winter,) + q[8:])
             continue
-        a, b, _, d = (np.array(model.verts[i]) for i in q[:4])
-        n = np.cross(b - a, d - a)
-        up = n[2] / max(math.hypot(*n), 1e-12)
+        up = quad_normal([model.verts[i] for i in q[:4]])[2]
         if up > 0.45:
             depth = min(0.88, 0.35 + 0.75 * (up - 0.45) / 0.55)
             q = q[:7] + (_snowy(q[7], q[4], depth), None, q[9])

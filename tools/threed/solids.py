@@ -12,7 +12,7 @@ import math
 import numpy as np
 
 from .frame import Frame
-from .render import Model, dot, unit
+from .render import Model, dot, quad_normal, unit
 
 
 def add_face(model: Model, pts, color, layer="back", *, outward=None,
@@ -28,8 +28,7 @@ def add_face(model: Model, pts, color, layer="back", *, outward=None,
         if normals is not None:
             normals.append(normals[2])
     if outward is not None:
-        n = np.cross(np.subtract(pts[1], pts[0]), np.subtract(pts[3], pts[0]))
-        if dot(n, np.mean(pts, axis=0) - outward) < 0:
+        if dot(quad_normal(pts), np.mean(pts, axis=0) - outward) < 0:
             pts = pts[::-1]
             normals = None if normals is None else normals[::-1]
     model.add_quad(pts, color, layer=layer, shader=shader,

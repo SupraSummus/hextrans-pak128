@@ -58,7 +58,7 @@ from tools.threed.frame import Frame
 from tools.threed.hex_synth import HexGeom
 from tools.threed.render import (ELEV, PIXELS_PER_UNIT, SQUARE_VIEW, HexCamera,
                                   Model, dot, engine_z_per_step, hex_view,
-                                  render, unit)
+                                  quad_normal, render, unit)
 from tools.threed.textures import masonry
 
 RGB = tuple[int, int, int]
@@ -285,8 +285,7 @@ class Emit:
         centre = np.mean(lo + hi, axis=0)
         for q in faces:
             v = np.asarray(q)
-            normal = np.cross(v[1] - v[0], v[3] - v[0])
-            if dot(normal, v.mean(axis=0) - centre) < 0.0:
+            if dot(quad_normal(v), v.mean(axis=0) - centre) < 0.0:
                 q = q[::-1]
             self.face(q, color, force_layer)
 

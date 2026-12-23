@@ -20,7 +20,6 @@ import numpy as np
 from .building_kit import add_beam, wall_quad
 from .hex_synth import HEX_CORNER_XY
 from .props import along, pitched, rect
-from .render import dot
 from .shaders import speckle_shader
 from .sights import arch_door
 from .solids import (
@@ -182,13 +181,12 @@ def plate(model, fr: Frame, side, wall, pts, colour, *, off=0.006, **kw):
     ds, dp = INWARD[side]
     at = [(t - ds * off, wall - dp * off, z) if dp else
           (wall - ds * off, t - dp * off, z) for t, z in pts]
-    q = [np.array(fr.world(*a)) for a in at]
-    inwards = np.array(fr.world(ds, dp, 0.0)) - fr.world(0.0, 0.0, 0.0)
-    if dot(np.cross(q[1] - q[0], q[-1] - q[0]), inwards) > 0:
-        q.reverse()
+    q = [fr.world(*a) for a in at]
+    inside = np.add(q[0], np.subtract(fr.world(ds, dp, 0.0),
+                                      fr.world(0.0, 0.0, 0.0)))
     for i in range(1, len(q) - 1, 2):
         add_face(model, [q[0], q[i], q[i + 1], q[min(i + 2, len(q) - 1)]],
-                 colour, **kw)
+                 colour, outward=inside, **kw)
 
 
 def box(a, b, z0, z1):
