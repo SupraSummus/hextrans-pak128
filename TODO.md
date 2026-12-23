@@ -236,12 +236,21 @@ that no shadow runs onto the next tile's way.
 
 **Backs that pak128 drew are not compared.**
 `site_views` of `square_diff` lays a model over layout 0 only,
-but 4 more of the objects under `SITES` were drawn in four layouts:
-`Corn_Farm`, `cotton_farm_w_fields`, `electronics_factory_new`
-and `radiant_house`.
+but 3 more of the objects under `SITES` were drawn in four layouts:
+`Corn_Farm`, `cotton_farm_w_fields` and `radiant_house`.
 Next move: look at their layouts 1 to 3 (`square_stitch.canvas`),
 correct the sides that were made up,
 and list the views with `square_diff.all_sides`.
+
+**The engines and wagons of the steel mill are boxes.**
+`locomotive`, `wagon` and `ladle` in `factories/hex_heavy/steel.py`
+are blocks on wheels, where pak128 drew bonnets, windows and tipping tubs.
+Next move: model them after `vehicles/hex_vehicles/`'s wagons at this size.
+
+**Four ladders.**
+`plot.ladder` and those of `hex_mines`, `hex_power` and `hex_food_plants`
+draw the same rungs between two rails.
+Next move: use `plot.ladder` in the three scenes.
 
 **Two tipped heaps.**
 `props.pile` and `factory_kit.heap` draw the same loose heap,
