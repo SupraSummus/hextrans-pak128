@@ -19,12 +19,13 @@ import numpy as np
 
 from .building_kit import add_beam, wall_quad
 from .hex_synth import HEX_CORNER_XY
-from .props import along, pitched, rect, shade
+from .props import along, pitched, rect
 from .shaders import speckle_shader
 from .sights import arch_door
 from .solids import (
     Frame, add_face, add_frustum, add_prism, add_solid, add_spheroid, ngon)
-from .textures import foliage, render_coat, yard
+from .textures import render_coat, yard
+from .trees import SPINDLE, tree
 
 SNOW = (238, 240, 244)
 COBBLE = (124, 128, 114)
@@ -130,30 +131,14 @@ def bed_square(model, fr: Frame, look: Look, colour=(96, 140, 48)):
 
 def cypress(model, fr: Frame, s, p, r, h, look: Look, colour=(46, 134, 28),
             z=0.0):
-    """A slim tree on a short trunk, standing on `z`."""
-    add_frustum(model, fr, s, p, 0.015, 0.015, z, z + 0.2 * h, TRUNK, n=5)
-    colour = look.lawn(colour)
-    lathe(model, fr, s, p, [
-        (z + q * h, r * k, colour) for q, k in
-        ((0.12, 0.6), (0.35, 1.0), (0.7, 0.62), (1.0, 0.0))],
-        n=8, side_shader=foliage(colour))
+    """A slim evergreen on a short trunk, standing on `z`."""
+    tree(model, fr, s, p, h, r, colour, SPINDLE, z=z, foot=0.12,
+         evergreen=True, snow=look.snow)
 
 
 def broadleaf(model, fr: Frame, s, p, h, r, look: Look, colour=(62, 100, 44)):
-    """A tree `h` tall whose crown, `r` round, narrows to its top."""
-    add_frustum(model, fr, s, p, 0.05 * h, 0.025 * h, 0.0, 0.5 * h, TRUNK,
-                n=6)
-    colour = look.lawn(colour)
-    for k in range(5):
-        a = 2.4 * k + 5 * s
-        c = shade(colour, 0.84 + 0.07 * (k % 3))
-        add_spheroid(model, fr, s + 0.5 * r * math.cos(a),
-                     p + 0.5 * r * math.sin(a), (0.46 + 0.04 * (k % 3)) * h,
-                     0.52 * r, c, rings=5, n=8, shader=foliage(c))
-    for z, q, k in ((0.62, 0.68, 0.96), (0.77, 0.5, 1.06), (0.89, 0.26, 1.14)):
-        c = shade(colour, k)
-        add_spheroid(model, fr, s, p, z * h, q * r, c, rings=5, n=9,
-                     rise=0.9, shader=foliage(c))
+    """A tree `h` tall, its crown `r` round."""
+    tree(model, fr, s, p, h, r, colour, snow=look.snow)
 
 
 def railing(model, fr: Frame, s, p, r, z, h, colour, *, n=14):

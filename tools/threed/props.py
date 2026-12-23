@@ -22,12 +22,12 @@ from .shaders import speckle_shader
 from .solids import (
     Frame, add_block, add_face, add_frustum, add_solid, add_spheroid)
 from .textures import (
-    cloud, felt, foliage, lettering, masonry, render_coat, roofing,
+    SNOW, cloud, felt, foliage, lettering, masonry, render_coat, roofing,
     sheeting, weathered)
+from .trees import MOUND, SKIRTS, SPINDLE, tree
 
 LEAVES = ((66, 112, 46), (84, 128, 52), (52, 96, 44), (104, 136, 58))
 FIR = ((36, 78, 46), (44, 90, 50), (30, 68, 44))
-TRUNK = (92, 70, 50)
 CAR_PAINT = ((186, 40, 36), (230, 230, 226), (52, 92, 170), (60, 62, 68),
              (206, 176, 62), (58, 120, 74), (150, 154, 160), (120, 40, 60))
 CONTAINERS = ((178, 54, 40), (44, 96, 150), (70, 122, 80), (214, 168, 60),
@@ -280,50 +280,28 @@ def roof_units(model, fr: Frame, spots, z, *, size=0.08):
 # --- Trees --------------------------------------------------------------------
 
 def leafy(model, fr: Frame, s, p, h, *, colour=None, seed=0):
-    """A broad crown of five clumps on a trunk."""
+    """A broad crown on a trunk."""
     rng = random.Random(f"{seed} {s:.3f} {p:.3f}")
-    colour = colour or rng.choice(LEAVES)
-    r = h * 0.3
-    add_frustum(model, fr, s, p, 0.03 * h + 0.008, 0.02 * h + 0.006, 0.0,
-                h * 0.55, TRUNK, n=6)
-    turn = rng.uniform(0, 6.28)
-    clumps = [(0.0, 0.0, h * 0.72, r)] + [
-        (r * 0.62 * math.cos(turn + k * 1.5708),
-         r * 0.62 * math.sin(turn + k * 1.5708),
-         h * (0.52 + 0.1 * (k % 2)), r * (0.68 + 0.12 * rng.random()))
-        for k in range(4)]
-    for k, (ds, dp, z, cr) in enumerate(clumps):
-        c = shade(colour, 1.1 if k == 0 else 0.86 + 0.07 * k)
-        add_spheroid(model, fr, s + ds, p + dp, z, cr, c, rise=0.88, rings=5,
-                     n=9, shader=foliage(c))
+    tree(model, fr, s, p, h, 0.38 * h, colour or rng.choice(LEAVES))
 
 
-def poplar(model, fr: Frame, s, p, h, *, colour=(70, 124, 48)):
+def poplar(model, fr: Frame, s, p, h, *, colour=(56, 164, 20)):
     """A narrow upright tree."""
-    add_frustum(model, fr, s, p, 0.02, 0.016, 0.0, h * 0.2, TRUNK, n=6)
-    add_spheroid(model, fr, s, p, h * 0.55, h * 0.13, colour, rise=3.4,
-                 rings=8, n=9, shader=foliage(colour))
+    tree(model, fr, s, p, h, 0.14 * h, colour, SPINDLE, foot=0.1)
 
 
-def fir(model, fr: Frame, s, p, h, *, r=None, colour=None, seed=0):
-    """A conifer in six skirts, each drooping over the one below, the
-    lowest `r` round."""
+def fir(model, fr: Frame, s, p, h, *, r=None, colour=None, seed=0,
+        snow=False):
+    """A conifer, its lowest skirt `r` round."""
     rng = random.Random(f"{seed} {s:.3f} {p:.3f}")
-    colour = colour or rng.choice(FIR)
-    add_frustum(model, fr, s, p, 0.03 * h, 0.025 * h, 0.0, h * 0.2, TRUNK, n=6)
-    foot = h * 0.2 if r is None else r
-    for k in range(6):
-        t = k / 6
-        r = foot * (1 - t) + 0.02 * h
-        z0 = h * (0.12 + 0.8 * t)
-        c = shade(colour, 0.84 + 0.07 * k)
-        add_frustum(model, along(fr, s, p, 23 * k), 0.0, 0.0, r, r * 0.18,
-                    z0, z0 + h * 0.23, c, n=9, side_shader=foliage(c))
+    tree(model, fr, s, p, h, r or 0.22 * h, colour or rng.choice(FIR),
+         SKIRTS, foot=0.1, evergreen=True, snow=snow)
 
 
-def shrub(model, fr: Frame, s, p, r, *, colour=(62, 104, 46)):
-    add_spheroid(model, fr, s, p, r * 0.55, r, colour, rise=0.8, rings=4, n=8,
-                 shader=foliage(colour))
+def shrub(model, fr: Frame, s, p, r, *, colour=(62, 104, 46), snow=False):
+    """A round bush, `r` round."""
+    tree(model, fr, s, p, 1.35 * r, r, colour, MOUND, foot=0.0,
+         evergreen=True, snow=snow)
 
 
 def hedge(model, fr: Frame, s0, s1, p0, p1, h=0.08, colour=(56, 98, 44)):
@@ -662,9 +640,6 @@ def bump(s, p, cs, cp, r, h, sharp=1.5):
 
 # --- Seasons ------------------------------------------------------------------
 
-SNOW = np.array((236, 239, 245), float)
-
-
 def _snowy(shader, colour, depth):
     base = np.array(colour, float)
 
@@ -683,10 +658,15 @@ def _snowy(shader, colour, depth):
 
 def snowed(model: Model) -> Model:
     """The model under snow: every face that lies flatter than a steep
-    roof turns white, the flatter the whiter."""
+    roof turns white, the flatter the whiter.  A shader with a `winter`
+    says itself what it turns into, `None` for nothing (`trees.py`)."""
     out = Model()
     out.verts = list(model.verts)
     for q in model.quads:
+        if hasattr(q[7], "winter"):
+            if q[7].winter:
+                out.quads.append(q[:7] + (q[7].winter,) + q[8:])
+            continue
         a, b, _, d = (np.array(model.verts[i]) for i in q[:4])
         n = np.cross(b - a, d - a)
         up = n[2] / max(math.hypot(*n), 1e-12)

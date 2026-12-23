@@ -28,8 +28,9 @@ from tools.threed.bespoke import bake_atlas
 from tools.threed.building import composite, ground_cell
 from tools.threed.building_kit import AMBIENT, rewrite_images
 from tools.threed.hex_synth import HexGeom, hash_noise01
+from tools.threed.props import fir
 from tools.threed.render import HexCamera, Model, render
-from tools.threed.solids import Frame, add_block, add_frustum
+from tools.threed.solids import Frame, add_block
 
 FACTORIES_DIR = Path(__file__).resolve().parent.parent
 OUT_PNG = FACTORIES_DIR / "fields_hex.png"
@@ -147,15 +148,9 @@ def build(season: Season) -> Model:
 
 def conifers(snow: bool) -> Model:
     model = Model()
-    green = (220, 228, 230) if snow else (44, 96, 54)
     for s, p, h in ((-0.35, -0.2, 0.8), (0.3, -0.3, 0.7), (0.0, 0.3, 0.9),
                     (0.45, 0.35, 0.65), (-0.45, 0.4, 0.6)):
-        add_frustum(model, ROWS, s, p, 0.03, 0.03, 0, 0.08, (70, 44, 32), n=6)
-        for r, z0, z1 in ((0.2, 0.06, 0.45), (0.15, 0.3, 0.65),
-                          (0.1, 0.5, 0.82)):
-            k = h / 0.8
-            add_frustum(model, ROWS, s, p, r * k, 0.0, z0 * k, z1 * k, green,
-                        n=10)
+        fir(model, ROWS, s, p, h, r=0.25 * h, colour=(44, 96, 54), snow=snow)
     return model
 
 

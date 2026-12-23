@@ -33,8 +33,9 @@ from tools.threed.sites import Site, main
 from tools.threed.solids import (
     add_block, add_face, add_frustum, add_spheroid, ngon)
 from tools.threed.textures import (
-    foliage, masonry, render_coat, sheeting, timbered, water, weathered,
+    masonry, render_coat, sheeting, timbered, water, weathered,
     windows, yard)
+from tools.threed.trees import tree
 
 SPECIAL_DIR = Path(__file__).resolve().parent.parent
 
@@ -764,20 +765,15 @@ def castle_wings():
                h=0.13)
     # Birches: white stems under loose crowns.
     rng = random.Random(6)
-    for k, (a, b, h) in enumerate((
+    for a, b, h in (
             (1.4, -1.25, 0.8), (1.6, -0.85, 0.75), (1.35, -0.55, 0.7),
             (1.7, 0.6, 0.75), (1.45, 0.95, 0.7), (1.3, 1.5, 0.8),
             (0.3, 1.5, 0.9), (-0.9, 1.52, 1.0), (-1.75, 0.6, 1.0),
             (-1.75, -0.6, 1.0), (-0.3, -1.52, 0.9), (0.6, -1.5, 0.85),
-            (1.8, 1.35, 0.7), (1.8, -1.5, 0.75))):
-        add_beam(model, fr.world(a, b, 0), fr.world(a, b, h * 0.6), 0.03,
-                 (226, 224, 216))
-        for d in range(5):
-            t = 2 * math.pi * d / 5 + k
-            c = rng.choice(((112, 160, 66), (96, 146, 60), (130, 172, 80)))
-            add_spheroid(model, fr, a + 0.09 * math.cos(t), b + 0.09 *
-                         math.sin(t), h * rng.uniform(0.5, 0.85), h * 0.17, c,
-                         rise=1.25, rings=5, n=8, shader=foliage(c))
+            (1.8, 1.35, 0.7), (1.8, -1.5, 0.75)):
+        tree(model, fr, a, b, h, 0.3 * h, rng.choice((
+            (112, 160, 66), (96, 146, 60), (130, 172, 80))),
+            bark=(226, 224, 216))
     for k, (a, b) in enumerate(((1.2, 0.12), (1.5, 0.2), (0.2, 0.1))):
         person(model, fr, a, b, k=k)
     lantern(model, fr, 1.1, 0.33)

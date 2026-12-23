@@ -205,16 +205,40 @@ def weathered(base, stain, *, size=0.12, share=0.45):
     return _z(shader)
 
 
-def foliage(base):
-    """Leaves: clumps two pixels across, lit from above."""
-    base = np.array(base, float)
+def tufts(x, y, z):
+    """Smooth noise in 0..1 in space, with blotches about 1 across, and
+    how fast it falls upwards."""
+    k = np.floor(z)
+    f = z - k
+    low = cloud(x + 57 * k, y + 113 * k, 1)
+    high = cloud(x + 57 * (k + 1), y + 113 * (k + 1), 1)
+    return (low + (high - low) * f * f * (3 - 2 * f),
+            (low - high) * 6 * f * (1 - f))
 
-    def shader(wx, wy, sx, sy):
-        n = hash_noise01((sx // 2).astype(np.uint32), (sy // 2).astype(np.uint32))
-        m = _grain(sx, sy)
-        k = np.where(n < 0.28, 0.68, np.where(n > 0.76, 1.24, 0.98))
-        return _all(base * (k * (0.88 + 0.24 * m))[:, None])
-    return shader
+
+SNOW = np.array((236, 239, 245), float)
+
+
+def foliage(base, size=0.045, centre=(0.0, 0.0), tone=1.0, gaps=0.0, layer=0,
+            *, snow=False):
+    """Leaves in tufts `size` across, light on top and dark below, with
+    `snow` on them; about the share `gaps` of them is missing.  The tufts
+    are laid out from the plan point `centre`, another way in each
+    `layer`."""
+    base, (x0, y0) = np.array(base, float), centre
+
+    def shader(wx, wy, sx, sy, wz):
+        x = (wx - x0) / size + 7.3 * x0
+        y = (wy - y0) / size + 5.1 * y0
+        z = wz / size + 9 * layer
+        t, up = tufts(x, y, z)
+        g = _grain(sx, sy + 31 * layer)
+        rgb = base * (tone + 0.7 * up + 0.5 * (g - 0.5))[:, None]
+        if snow:
+            white = up + 0.4 * (g - 0.5) > -0.06
+            rgb[white] = SNOW * (0.9 + 0.2 * g[white])[:, None]
+        return np.clip(rgb, 0, 255), 0.75 * t + 0.25 * g >= gaps
+    return _z(shader)
 
 
 def yard(fr: Frame, base, *, zones=(), discs=(), lines=(), blotch=0.16,

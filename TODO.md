@@ -183,13 +183,22 @@ Next move: have it point a cell that did not change
 at the sheet of the phase before,
 then give the flare the four flames of the original.
 
-**Trees keep their leaves in winter.**
-`props.snowed` whitens the top of a crown;
-the broad trees and poplars in pak128's winter cells stand bare.
-The ruts of the cotton farm turn white too, where pak128 kept them brown.
-Next move: have `leafy` and `poplar` mark their crowns
-and `snowed` draw branches instead;
-this renders the winter of every building with such trees again.
+**The city's garden trees are balls.**
+Those of `city.py` keep their leaves in winter,
+where `trees.py` has a crown that sheds them.
+Next move: call `trees.tree` there with `snow=h.snow`.
+
+**A bare tree throws the shadow of a full crown.**
+The lit render's shadow maps (`render._ShadowMap`) take a face as solid,
+also where its shader leaves pixels out,
+so in winter the twigs of `trees.py` shade the snow like leaves,
+and a mesh fence like a wall.
+Next move: draw a face into the maps with the share of it that is kept.
+
+**Snow lies on the ruts of the cotton farm.**
+`props.snowed` whitens all flat ground,
+where pak128 kept the ruts of `cotton_farm_w_fields` brown.
+Next move: give the ground a shader with a `winter` that leaves them out.
 
 **The ground of a larger building knows no hex outline.**
 `plot.paved` carries the ground of a one-tile building on to the hex,

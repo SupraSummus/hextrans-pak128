@@ -537,7 +537,7 @@ def roundabout(model, fr, look):
     fence_ring(model, fr, 0, 0, 0.49, (86, 62, 40), 0.13)
     broadleaf(model, fr, 0, 0, 1.3, 0.42, look, (66, 118, 36))
     for s, p in ((-0.14, -0.2), (0.3, -0.13), (-0.03, 0.22)):
-        shrub(model, fr, s, p, 0.14, colour=look.lawn((52, 104, 74)))
+        shrub(model, fr, s, p, 0.14, colour=(52, 104, 74), snow=look.snow)
     grey = (176, 180, 182)
     for s, p in ((-0.05, -0.55), (0.55, 0.05), (-0.55, -0.05), (0.05, 0.55)):
         f = viewer(fr, s, p)
