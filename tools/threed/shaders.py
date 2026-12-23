@@ -58,38 +58,6 @@ def ground_shader(base, *, grain=0.16, patches=()):
     return shader
 
 
-def facade_shader(fr: Frame, a, b, wall, storeys, bays, z0, storey, *,
-                  glass, frame, h, w):
-    """Wall colour with `bays` windows a storey along the wall from `a`
-    to `b` (frame `(s, p)`), the first `storey`'s sill at `z0`."""
-    wall = np.array(wall, float)
-    glass, frame = np.array(glass, float), np.array(frame, float)
-    ax, ay = fr.world(*a, 0)[:2]
-    bx, by = fr.world(*b, 0)[:2]
-    length = math.dist((ax, ay), (bx, by))
-    ux, uy = (bx - ax) / length, (by - ay) / length
-    pitch = length / bays
-
-    def shader(wx, wy, sx, sy, wz):
-        t = ((wx - ax) * ux + (wy - ay) * uy) / pitch
-        n = hash_noise01(sx.astype(np.uint32) // 2, sy.astype(np.uint32))
-        rgb = wall * np.where(n < 0.12, 0.88, 0.96 + 0.06 * n)[:, None]
-        zz = (wz - z0 - 0.05) / storey
-        k = np.floor(zz)
-        fz = (zz - k) * storey
-        fx = np.abs(t % 1.0 - 0.5) * pitch
-        in_storeys = (k >= 0) & (k < storeys) & (t > 0) & (t < bays)
-        win = in_storeys & (fz < h) & (fx < pitch * w / 2)
-        rim = in_storeys & (fz < h + 0.008) & (fx < pitch * w / 2 + 0.008) \
-            & ~win
-        rgb[rim] = frame
-        rgb[win] = glass * (0.9 + 0.25 * n[win])[:, None]
-        return rgb, np.ones(len(wx), bool)
-
-    shader.wants_z = True
-    return shader
-
-
 def grid_shader(fr: Frame, a, b, wall, windows: dict, panels):
     """Wall colour, along the wall from `a` to `b` (frame `(s, p)`), with
     `windows`, and over them `panels`, `(from, to, low, high, colour)`.

@@ -110,41 +110,33 @@ build `platform_poly` on it,
 share one `bench` that takes the platform height,
 and rebake the road stops, rail stops and parking.
 
-**The blocks, shops and works of the cities don't follow their originals.**
-`cityhouses/hex_blocks` and `hex_work` make their buildings up
-from the level, climates and year in the `.dat`,
-so none has the shape or the colours of its own original,
-and a park, a pool or a car park among them bakes as a shop or a workshop.
-The houses follow theirs (`cityhouses/measure.py`).
-Next move: give both scenes `buildings()` and `square_views()`,
-measure them, bake with `city.measured`,
-and delete `Apartment`, `Shop`, `Office`, `Works`
-and `pick` from `city.py`.
-Layouts 4 to 7 of the blocks are corner buildings,
-which the measuring leaves out.
-
-**What the measured houses miss.**
-`cityhouses/measure.py` piles up boxes with three kinds of roof
-and two kinds of tree, and `facade.py` paints windows on them.
+**What the measured city buildings miss.**
+`cityhouses/measure.py` piles up boxes, drums and trees,
+and `facade.py` paints windows and plain rectangles on them.
 What is left, the most seen first:
-- the light frame round a window,
-  which gives pak128's houses most of their contrast,
-  is a faint rim of a guessed colour;
-- a flat roof has no parapet (`RES_07_38` and its many sisters),
-  and is sometimes read as a hip or a gable
-  (`RES_09_35`, `RES_13_60`, `RES_13_31`, `RES_06_58`);
-- there are no balconies, doors, or lean-to and mansard roofs,
-  dormers are at best small boxes on the roof,
-  and a statue is a post (`RES_00_52`, `RES_02_33`);
+- a sign is a rectangle of its main colour, without letters
+  (`COM_07_02`, `COM_05_17`),
+  and a drum has no windows (`COM_11_33`);
+- lean-to and mansard roofs, dormers, statues
+  and parked cars are boxes at best, or missing
+  (`RES_00_52`, `COM_05_02`, `COM_06_02`, `IND_06_01`);
 - two wings with a yard between them get one roof
-  (`RES_00_06`, `RES_03_18`, `RES_06_17`);
+  (`RES_00_06`, `RES_03_18`, `COM_08_18`);
+- every balcony is a rail along one storey,
+  so the storeys that pak128 closed with a wall are open
+  (`RES_20_24`, `RES_30_33`);
 - where glass covers most of a wall, it is taken for the wall
   and no windows are found (`RES_06_60`).
 
-Next move: read the frame's colour beside the glass in `facade.windows`
-and give it to `shaders.grid_shader`,
-then give flat roofs a parapet in `city._block`
-and make a pitched roof on a tower cost more in `measure.doubt`.
+Next move: let a panel in `specs.json` carry a text by hand,
+and draw it with the bold letters of `textures.lettering`.
+
+**The corner blocks of flats are not drawn.**
+Layouts 4 to 7 of the 504 blocks in `cityhouses/res/blocks`
+were corner buildings in pak128, and the measuring leaves them out:
+on a hex layouts 4 and 5 are two of the six sides, and 6 and 7 repeat 0 and 1.
+Next move: find out whether the engine could ask for a corner building
+where two roads meet, before anything is drawn.
 
 **Should the houses without winter images return?**
 The 117 houses in `cityhouses/res/no-winter` are baked but not packed.
@@ -229,13 +221,6 @@ so `levels`, the heights a tile may take, moves the noise of the paint,
 and `sites.LEVELS` has to be one number for all.
 Next move: count the rows from the ground in `render._hex_frame`,
 drop `levels` for the height of the model, and bake again.
-
-**City buildings write their `.dat` their own way.**
-`city.rewrite_city_dat` and `rewrite_city_building` repeat
-`building_kit.rewrite_images`,
-the one to find a building by its file, the other to set `dims`.
-Next move: name the building in both calls,
-set the `dims` in `building_kit.set_layouts`, and delete the two.
 
 **One-tile scenes throw no shadow on the ground.**
 In a lit bake `render_tiles` darkens the open ground round a building
