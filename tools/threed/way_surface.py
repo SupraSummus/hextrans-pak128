@@ -45,9 +45,11 @@ from dataclasses import dataclass
 
 import numpy as np
 
+from .frame import Frame
 from .hex_synth import hash_noise01
 from .render import face_shade, hex_plan_clip
 from .way import HEX_CORNERS, HEX_EDGES, edge_midpoint, shared_corner
+from .way_topology import CrossSection
 
 APOTHEM = math.sqrt(3) / 2
 STRAIGHT = 2 * APOTHEM
@@ -258,6 +260,40 @@ def hex_cover_quad(z: float):
     """A plan-view quad covering the whole hex at height `z`; the hex
     camera's plan clip trims it to the tile."""
     return [(-1.0, -1.0, z), (1.0, -1.0, z), (1.0, 1.0, z), (-1.0, 1.0, z)]
+
+
+class Painted(CrossSection):
+    """A way painted on one flat quad at the height `z`, up to
+    `outer_w` from its centreline.  `shade` gives the colour and the draw
+    mask of the pixels of a `Field`; `legs` is the number of edges the
+    way leaves the cell through, `edge` the `edge_frame` of a junction."""
+    z = 0.01
+    layer = "back"
+    outer_w: float
+
+    def shade(self, f: Field, sx, sy, *, legs: int = 2, edge=None):
+        raise NotImplementedError
+
+    def paint_edges(self, model, edges) -> None:
+        def shader(wx, wy, sx, sy):
+            f = centreline_field(edges, wx, wy)
+            edge = edge_frame(edges, wx, wy) if len(edges) >= 3 else None
+            return self.shade(f, sx, sy, legs=len(edges), edge=edge)
+
+        model.add_quad(hex_cover_quad(self.z), (0, 0, 0), layer=self.layer,
+                       shader=shader)
+
+    def paint_straight(self, model, path) -> None:
+        def shader(wx, wy, sx, sy):
+            return self.shade(straight_field(path, wx, wy), sx, sy)
+
+        r = self.outer_w + 0.05
+        fr = Frame((path.end[0] - path.start[0], path.end[1] - path.start[1]),
+                   origin=path.start)
+        length = math.dist(path.start, path.end)
+        model.add_quad([fr.world(s, p, self.z) for s, p in
+                        ((0, -r), (length, -r), (length, r), (0, r))],
+                       (0, 0, 0), layer=self.layer, shader=shader)
 
 
 def band_outline(edges, w: float, *, step: float = 0.02):
