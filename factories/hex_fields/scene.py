@@ -1,12 +1,10 @@
 """Farm fields for the hex grid.
 
-A field is a hex just inside its tile, so a strip of grass parts
-neighbouring fields, under rows of crop along the NW-SE axis.  Each
-field has four seasonal images and one for snow (`field_t` picks by
-month; the last image shows above the snowline): bare soil, young
-rows, grown rows, ripe or harvested, snow.  `CROPS` gives the soil,
-row height and colours per season; the forest plantation's field is
-a stand of conifers instead.
+A field covers its tile to the edges, as pak128's do, and joins the next
+one.  It has four seasonal images and one for snow: `field_t` picks by
+month, and shows the last above the snowline.  `CROPS` gives the soil and
+the plants of each; those of the forest plantation are four firs on the
+engine's grass (`crops.py`).
 
 Writes `fields_hex.png` (a row per field, a column per image) next to
 the factories and rewrites each field's `Image[k]` lines.
@@ -18,162 +16,102 @@ from __future__ import annotations
 
 import argparse
 import math
-from dataclasses import dataclass
+from functools import partial
 from pathlib import Path
 
-import numpy as np
 from PIL import Image
 
 from tools.threed.bespoke import bake_atlas
 from tools.threed.building import composite, ground_cell
 from tools.threed.building_kit import AMBIENT, rewrite_images
-from tools.threed.hex_synth import HexGeom, hash_noise01
-from tools.threed.props import fir
+from tools.threed.hex_synth import HEX_CORNER_XY, HexGeom
+from tools.threed.plot import PLOT, SQUARE_RING
 from tools.threed.render import HexCamera, Model, render
-from tools.threed.solids import Frame, add_block
+from tools.threed.solids import Frame
+from tools.threed.square_diff import View
+
+from .crops import Plants, Soil, field, firs
 
 FACTORIES_DIR = Path(__file__).resolve().parent.parent
 OUT_PNG = FACTORIES_DIR / "fields_hex.png"
 
-ROWS = Frame((math.sqrt(3) / 2, -0.5))   # rows run NW-SE
-INSET = 0.9                              # the field's hex, against the tile's
-PITCH = 0.09                             # between rows
-SNOW = (236, 238, 242)
+EAST = (math.sqrt(3) / 2, 0.5)
+SOUTH_EAST = (math.sqrt(3) / 2, -0.5)
+
+SOIL = Soil((124, 64, 4), (70, 44, 18))
+SNOW = Soil((212, 212, 226), (196, 196, 210), fleck=(188, 174, 166),
+            share=0.3)
+DARK = Soil((54, 45, 22), (26, 20, 6), furrow=0.45)
+STALKS = (1.1, 0.6, None)       # a light side, a dark one and a gap
+LEAVES = (1.0, 0.7, 0.9)
+
+# The `.dat` of each, the way its rows run and its five images.
+CROPS = {
+    "grain_field": ("fields_agriculture", SOUTH_EAST, (
+        (SOIL, None),
+        (SOIL, Plants(0.08, (178, 214, 86), (96, 92, 34), STALKS)),
+        (SOIL, Plants(0.11, (168, 216, 74), (92, 98, 36), STALKS)),
+        (SOIL, Plants(0.15, (238, 236, 80), (176, 164, 46), STALKS)),
+        (SNOW, None))),
+    "cotton_field": ("fields_agriculture", SOUTH_EAST, (
+        (Soil(SOIL.light, SOIL.dark, fleck=(60, 124, 50), share=0.05), None),
+        (SOIL, Plants(0.05, (66, 146, 56), (48, 84, 28), LEAVES,
+                      0.6, 0.6)),
+        (SOIL, Plants(0.055, (66, 150, 58), (34, 74, 34), LEAVES)),
+        (SOIL, Plants(0.068, (244, 238, 234), (112, 96, 82), LEAVES,
+                      fleck=(120, 70, 28), share=0.08)),
+        (SNOW, None))),
+    "corn_field": ("corn_farm", EAST, (
+        (DARK, None),
+        (DARK, Plants(0.15, (56, 110, 66), (16, 44, 24), LEAVES, rough=0.6)),
+        (DARK, Plants(0.225, (42, 98, 56), (12, 38, 20), LEAVES, 0.9, 0.6,
+                      fleck=(176, 168, 112), share=0.2)),
+        (DARK, Plants(0.19, (160, 152, 114), (62, 56, 34), LEAVES,
+                      rough=0.6)),
+        (Soil((240, 238, 232), (108, 106, 104), furrow=0.3), None))),
+}
+FOREST = "forestplantation_field"
 
 
-@dataclass(frozen=True)
-class Season:
-    soil: tuple[int, int, int]
-    height: float = 0.0                  # of the rows, 0 for bare soil
-    crop: tuple[int, int, int] = (0, 0, 0)
-    fleck: tuple[int, int, int] | None = None   # flowers, bolls, tassels
+def hex_model(name: str, k: int) -> Model:
+    if name == FOREST:
+        return firs(Frame((math.sqrt(0.5), -math.sqrt(0.5))), snow=k == 4)
+    _, way, seasons = CROPS[name]
+    return field([tuple(map(float, q)) for q in HEX_CORNER_XY], Frame(way),
+                 *seasons[k])
 
 
-@dataclass(frozen=True)
-class Crop:
-    name: str                            # the field object
-    dat: str
-    seasons: tuple[Season, Season, Season, Season, Season]
+def square_model(name: str, k: int) -> Model:
+    """On the plot of `tools/threed/plot.py`, its `s` along x."""
+    if name == FOREST:
+        return firs(Frame((1.0, 0.0)))
+    _, way, seasons = CROPS[name]
+    return field(SQUARE_RING, Frame((1.0, 0.0) if way == SOUTH_EAST
+                                    else (0.0, 1.0)), *seasons[k])
 
 
-SOIL = (122, 82, 50)
-DARK_SOIL = (70, 56, 44)
-CROPS = [
-    Crop("grain_field", "fields_agriculture.dat", (
-        Season(SOIL),
-        Season(SOIL, 0.012, (120, 160, 60)),
-        Season(SOIL, 0.03, (120, 170, 60)),
-        Season(SOIL, 0.035, (222, 196, 70), fleck=(240, 220, 110)),
-        Season(SNOW))),
-    Crop("cotton_field", "fields_agriculture.dat", (
-        Season(SOIL),
-        Season(SOIL, 0.015, (70, 140, 60)),
-        Season(SOIL, 0.035, (60, 130, 56)),
-        Season(SOIL, 0.035, (90, 120, 70), fleck=(246, 246, 240)),
-        Season(SNOW))),
-    Crop("corn_field", "corn_farm.dat", (
-        Season(DARK_SOIL),
-        Season(DARK_SOIL, 0.03, (50, 110, 50)),
-        Season(DARK_SOIL, 0.07, (46, 104, 52), fleck=(200, 180, 90)),
-        Season(DARK_SOIL, 0.07, (160, 140, 90)),
-        Season(SNOW, 0.04, (220, 222, 226))),),
-]
-
-
-def field_hex(r=INSET):
-    return [(r * math.cos(math.pi / 3 * k), r * math.sin(math.pi / 3 * k))
-            for k in range(6)]
-
-
-def inside(x, y, r=INSET):
-    """Plan points inside the flat-top hex of circumradius `r`."""
-    s = math.sqrt(3)
-    return (np.abs(y) <= s * r / 2) & (s * np.abs(x) + np.abs(y) <= s * r)
-
-
-def soil_shader(colour, furrows=True):
-    base = np.array(colour, float)
-
-    def shader(wx, wy, sx, sy):
-        n = hash_noise01(sx.astype(np.uint32), sy.astype(np.uint32))
-        rgb = base * (0.88 + 0.2 * n)[:, None]
-        if furrows:
-            p = ROWS.local(wx, wy)[1]
-            rgb[np.abs((p / PITCH) % 1.0 - 0.5) > 0.32] *= 0.78
-        rgb[~inside(wx, wy, INSET - 0.02)] *= 0.85
-        return rgb, inside(wx, wy)
-
-    return shader
-
-
-def row_shader(colour, fleck):
-    base = np.array(colour, float)
-
-    def shader(wx, wy, sx, sy):
-        n = hash_noise01(sx.astype(np.uint32) * 3 + 1, sy.astype(np.uint32))
-        rgb = base * (0.8 + 0.35 * n)[:, None]
-        if fleck is not None:
-            rgb[n > 0.82] = fleck
-        return rgb, np.ones(len(wx), bool)
-
-    return shader
-
-
-def build(season: Season) -> Model:
-    model = Model()
-    pts = [(x, y, 0.002) for x, y in field_hex(1.0)]
-    shader = soil_shader(season.soil, furrows=season.soil != SNOW)
-    model.add_quad(pts[:4], (0, 0, 0), shader=shader)
-    model.add_quad([pts[0], pts[3], pts[4], pts[5]], (0, 0, 0), shader=shader)
-    if season.height:
-        # Rows as low ridges across the field, cut to its hex.
-        for k in range(-int(INSET / PITCH) - 1, int(INSET / PITCH) + 2):
-            p = k * PITCH
-            # the row's extent along `s` inside the field's hex
-            ts = [t for t in np.linspace(-1.2, 1.2, 97)
-                  if inside(*ROWS.world(t, p, 0)[:2])]
-            if len(ts) < 2:
-                continue
-            s0, s1 = min(ts) + 0.03, max(ts) - 0.03
-            if s1 <= s0:
-                continue
-            add_block(model, ROWS, s0, s1, p - PITCH * 0.28, p + PITCH * 0.28,
-                      0.0, season.height, season.crop,
-                      top_shader=row_shader(season.crop, season.fleck),
-                      side_shader=row_shader(
-                          tuple(int(c * 0.8) for c in season.crop),
-                          season.fleck))
-    return model
-
-
-def conifers(snow: bool) -> Model:
-    model = Model()
-    for s, p, h in ((-0.35, -0.2, 0.8), (0.3, -0.3, 0.7), (0.0, 0.3, 0.9),
-                    (0.45, 0.35, 0.65), (-0.45, 0.4, 0.6)):
-        fir(model, ROWS, s, p, h, r=0.25 * h, colour=(44, 96, 54), snow=snow)
-    return model
+def square_views():
+    """For `tools.threed.square_diff`: a view for each image."""
+    fields = [(dat, name, 5) for name, (dat, *_) in CROPS.items()]
+    for dat, name, n in fields + [("forestplantation", FOREST, 1)]:
+        for k in range(n):
+            yield View(f"factories/{dat}.dat/{name}",
+                       partial(square_model, name, k), 0.0, 2 * PLOT, k)
 
 
 def cells():
     camera = HexCamera(ambient=AMBIENT)
-    out = []
-    for crop in CROPS:
-        out.append([render(build(s), camera) for s in crop.seasons])
-    forest = [render(conifers(False), camera)] * 4 + \
-        [render(conifers(True), camera)]
-    out.append(forest)
-    return out
+    return [[render(hex_model(name, k), camera) for k in range(5)]
+            for name in (*CROPS, FOREST)]
 
 
 def bake_pakset() -> None:
-    rows = cells()
-    entries = [(f"{r}.{c}", lambda im=im: im)
-               for r, row in enumerate(rows) for c, im in enumerate(row)]
-    bake_atlas(out_png=OUT_PNG, entries=entries, cols_per_row=5)
-    fields = [(crop.dat, crop.name) for crop in CROPS] + [
-        ("forestplantation.dat", "forestplantation_field")]
-    for row, (dat, name) in enumerate(fields):
-        rewrite_images(FACTORIES_DIR / dat, {name: [
+    bake_atlas(out_png=OUT_PNG, cols_per_row=5, entries=[
+        (f"{r}.{c}", lambda im=im: im)
+        for r, row in enumerate(cells()) for c, im in enumerate(row)])
+    dats = [dat for dat, *_ in CROPS.values()] + ["forestplantation"]
+    for row, (dat, name) in enumerate(zip(dats, (*CROPS, FOREST))):
+        rewrite_images(FACTORIES_DIR / f"{dat}.dat", {name: [
             f"Image[{k}]={OUT_PNG.stem}.{row}.{k}" for k in range(5)]})
 
 
