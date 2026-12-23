@@ -128,8 +128,10 @@ def colonnade(model, fr: Frame, s, p0, p1, n, z0, z1, *, r=0.022,
                       b + r * 1.3, z, z + 0.02, colour)
 
 
-def arch_door(model, fr: Frame, a, b, inward, h, colour, surround, *, off=0.012):
-    """A round-headed opening in the wall from `a` to `b`, `h` high."""
+def arch_door(model, fr: Frame, a, b, inward, h, colour, surround, *, off=0.012,
+              z0=0.0):
+    """A round-headed opening in the wall from `a` to `b`, from `z0` up to
+    `h`."""
     length = math.dist(a, b)
     mid = ((a[0] + b[0]) / 2, (a[1] + b[1]) / 2)
     d = ((b[0] - a[0]) / length, (b[1] - a[1]) / length)
@@ -137,7 +139,8 @@ def arch_door(model, fr: Frame, a, b, inward, h, colour, surround, *, off=0.012)
     for grow, c, o in ((0.025, surround, off * 0.6), (0.0, colour, off)):
         r = length / 2 + grow
         z = h - length / 2
-        pts = [(-r, 0.0), (r, 0.0)] + [
+        foot = z0 - grow if z0 else 0.0
+        pts = [(-r, foot), (r, foot)] + [
             (r * math.cos(math.pi * k / 8), z + r * math.sin(math.pi * k / 8))
             for k in range(9)]
         world = [fr.world(mid[0] + d[0] * t + n[0] * o,
@@ -183,6 +186,18 @@ def cross(model, fr: Frame, s, p, z, h=0.12, colour=GOLD, *, w=0.014):
     add_beam(model, fr.world(s, p, z), fr.world(s, p, z + h), w, colour)
     add_beam(model, fr.world(s, p - h * 0.3, z + h * 0.66),
              fr.world(s, p + h * 0.3, z + h * 0.66), w, colour)
+
+
+def crescent(model, fr: Frame, s, p, z, h=0.15, colour=GOLD, *, r=0.036,
+             w=0.016):
+    """A new moon `r` round on a pole, `h` tall in all, seen from `+s` and
+    open to the upper right."""
+    mid = z + h - r
+    add_beam(model, fr.world(s, p, z), fr.world(s, p, mid - r), w, colour)
+    arc = [fr.world(s, p + r * math.cos(a), mid + r * math.sin(a))
+           for a in (math.radians(80 + 32 * k) for k in range(9))]
+    for a, b in zip(arc, arc[1:]):
+        add_beam(model, a, b, w, colour)
 
 
 # --- Garden and square --------------------------------------------------------

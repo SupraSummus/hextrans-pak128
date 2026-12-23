@@ -9,107 +9,151 @@ import numpy as np
 from tools.threed.building_kit import add_beam, plot_corners
 from tools.threed.factory_kit import fence, fence_round
 from tools.threed.plot import (
-    COBBLE, CORNERS, GLASS, GOLD, PLOT, RED, SLATE, WHITE, arches, broadleaf,
-    cypress, dome, gabled, lathe, limb, loft, on_wall, paved, railing, slab,
+    COBBLE, CORNERS, LAWN, PLOT, RED, SETTS, SLATE, WHITE, arches,
+    bays, broadleaf, cypress, gabled, lathe, limb, loft, on_wall,
+    palings, paved, pine, plate, pyramid, railing, sashes, slab,
     spire, viewer)
 from tools.threed.props import (
-    along, fir, hedge, lantern, motorcar, shade, shrub)
+    along, hedge, lantern, lean_to, motorcar, shade, shrub)
 from tools.threed.render import unit
-from tools.threed.sights import cross, dormer, steps
+from tools.threed.sights import arch_door, cross, dormer, steps
 from tools.threed.solids import (
-    add_block, add_face, add_frustum, add_roof, add_solid, add_spheroid)
-from tools.threed.textures import masonry, sheeting, windows
+    add_block, add_face, add_frustum, add_roof, add_solid, add_spheroid,
+    ngon)
+from tools.threed.shaders import speckle_shader
+from tools.threed.textures import (
+    courses, flowers, masonry, sheeting, windows)
 
 FIR = (48, 66, 44)
 
 
 def secession_chapel(model, fr, look):
-    """A yellow chapel: a round-headed front between piers above its
-    steps, a lantern with a dome on the ridge, a crucifix and firs."""
-    wall, pale = (232, 206, 142), (250, 232, 180)
-    teal, red = look.roof((98, 134, 146)), (142, 58, 52)
-    s0, s1, p0, p1 = -0.1, 0.32, -0.44, 0.24
-    gabled(model, fr, s0, s1, p0 + 0.05, p1, 0.78, 0.98, wall, teal,
-           ridge_on="p")
-    mid = (s0 + s1) / 2
-    arch = [(s0 - 0.03, 0.0), (s1 + 0.03, 0.0), (s1 + 0.03, 0.84)] + [
-        (mid + 0.2 * math.cos(a), 0.9 + 0.2 * math.sin(a))
-        for a in (math.pi * k / 8 for k in range(9))] + [(s0 - 0.03, 0.84)]
-    add_solid(model, [fr.world(s, p0 + 0.08, z) for s, z in arch],
-              [fr.world(s, p0, z) for s, z in arch], pale)
-    arches(model, fr, "p", p0, (mid,), 0.17, 0.56, (170, 140, 90), wall)
-    on_wall(model, fr, "p", p0, (mid,), 0.09, 0.12, 0.42, (62, 44, 38), 0.02)
-    on_wall(model, fr, "p", p0, (mid,), 0.08, 0.76, 0.92, (56, 50, 50), 0.01)
-    add_block(model, fr, s0 - 0.04, s1 + 0.02, p0 - 0.01, p1 + 0.01, 0.1, 0.13,
-              red)
-    arches(model, fr, "s", s1, (-0.2, 0.0, 0.18), 0.12, 0.6, (72, 88, 122),
-           pale)
-    on_wall(model, fr, "s", s1, (-0.2, 0.0, 0.18), 0.13, 0.0, 0.17, wall, 0.02)
-    on_wall(model, fr, "s", s1, (-0.2, 0.0, 0.18), 0.13, 0.17, 0.2, red, 0.022)
+    """A yellow chapel under a rounded roof that slopes down over its far
+    end: a round-headed front above its steps, a square belfry with a dome
+    on the ridge, a crucifix and firs."""
+    wall, pale = (236, 208, 144), (258, 236, 186)
+    ochre, red = (206, 172, 112), (150, 54, 50)
+    teal = look.roof((104, 136, 142))
+    s0, s1, p0, p1, eave, top = -0.2, 0.3, -0.32, 0.3, 0.78, 1.05
+    mid, half, end = (s0 + s1) / 2, (s1 - s0) / 2 + 0.02, 0.04
+    add_block(model, fr, s0, s1, p0 + 0.04, p1, 0.0, eave, wall)
+    arc = [(-math.cos(math.pi * k / 8), math.sin(math.pi * k / 8))
+           for k in range(9)]
+
+    def rib(p):
+        rise = (top - eave) * min(1.0, (p1 + 0.02 - p) / (p1 + 0.02 - end))
+        return [fr.world(mid + half * a, p, eave + rise * b) for a, b in arc]
+    tiles = courses(fr, teal, course=0.045)
+    under = fr.world(mid, 0.0, 0.0)
+    for a, b in ((p0 + 0.05, end), (end, p1 + 0.02)):
+        near, far = rib(a), rib(b)
+        for k in range(8):
+            for tri in ((near[k], near[k + 1], far[k + 1]),
+                        (near[k], far[k + 1], far[k])):
+                add_face(model, tri, teal, outward=under, shader=tiles)
+    front = [(s0 - 0.02, 0.0), (s1 + 0.02, 0.0)] + [
+        (mid - (half + 0.01) * a, eave - 0.02 + (top - 0.02 - eave) * b)
+        for a, b in arc]
+    add_solid(model, [fr.world(s, p0 + 0.08, z) for s, z in front],
+              [fr.world(s, p0, z) for s, z in front], pale)
+    arches(model, fr, "p", p0, (mid,), 0.27, 0.92, wall, ochre)
+    arches(model, fr, "p", p0 - 0.008, (mid,), 0.17, 0.6, ochre, pale)
+    on_wall(model, fr, "p", p0, (mid,), 0.12, 0.18, 0.52, (58, 46, 40), 0.03)
+    dark = (56, 52, 50)
+    plate(model, fr, "p", p0, [(mid + 0.05 * a, 0.8 + 0.075 * b) for a, b in
+                               ngon(0, 0, 1.0, 8)], dark, off=0.024)
+    for side, c, q0, q1 in (("s", s1, p0, 0.2), ("p", p0, s1 - 0.08, s1),
+                            ("p", p0, s0, s0 + 0.04)):
+        on_wall(model, fr, side, c, ((q0 + q1) / 2,), q1 - q0, 0.13, 0.16, red)
+    for p in (-0.16, 0.07):
+        for a, b, inward in bays("s", s1, (p,), 0.13):
+            arch_door(model, fr, a, b, inward, 0.68, (118, 136, 158), ochre)
+        on_wall(model, fr, "s", s1, (p,), 0.022, 0.27, 0.66, (92, 84, 78),
+                0.016)
+        on_wall(model, fr, "s", s1, (p,), 0.18, 0.0, 0.24, wall, 0.016)
+        on_wall(model, fr, "s", s1, (p,), 0.18, 0.24, 0.275, red, 0.02)
+    add_block(model, fr, s1, s1 + 0.04, 0.2, p1, 0.0, 0.7, wall)
     f = along(fr, mid, p0, -90)
-    steps(model, f, 0.0, 0.17, -0.1, 0.1, 0.12, pale)
-    for q in (-0.12, 0.12):
-        add_block(model, f, 0.0, 0.18, q - 0.02, q + 0.02, 0.0, 0.17, pale)
-    cross(model, fr, mid, p0 + 0.04, 1.08, 0.24, GOLD, w=0.026)
-    s, p = mid, -0.1
-    lathe(model, fr, s, p, [(0.86, 0.14, wall), (1.24, 0.14, wall),
-                            (1.24, 0.155, pale), (1.27, 0.155, pale)], n=8)
-    for k in range(8):
-        on_wall(model, along(fr, s, p, 22.5 + 45 * k), "s",
-                0.14 * math.cos(math.pi / 8), (0.0,), 0.05, 1.02, 1.22,
-                (70, 54, 44))
-    dome(model, fr, s, p, 1.27, 0.14, teal, n=8, rise=1.4)
-    add_beam(model, fr.world(s, p, 1.44), fr.world(s, p, 1.56), 0.022, GOLD)
-    fir(model, fr, -0.38, 0.1, 1.28, r=0.16, colour=FIR, snow=look.snow)
-    fir(model, fr, 0.2, 0.48, 1.14, r=0.15, colour=FIR, snow=look.snow)
-    wood = (120, 86, 50)
-    f = viewer(fr, -0.5, -0.32)
-    limb(model, f, [(0, 0, 0), (0, 0, 0.5)], 0.032, wood)
-    limb(model, f, [(0, -0.1, 0.42), (0, 0.1, 0.37)], 0.028, wood)
-    limb(model, f, [(0.03, 0, 0.2), (0.03, 0, 0.4)], 0.03, (206, 164, 116))
-    fence(model, [(fr.world(0.52, -0.48, 0)[:2], fr.world(0.52, 0.38, 0)[:2])],
-          (42, 92, 96), h=0.17, post_every=0.05)
-    for s, p in ((-0.28, -0.4), (0.24, -0.58)):
-        shrub(model, fr, s, p, 0.05, colour=(48, 74, 40), snow=look.snow)
-    slab(model, fr, look, (0.34, 0.54, 0.34, 0.5), COBBLE)
-    slab(model, fr, look, (-0.02, 0.32, -0.7, -0.57), COBBLE)
+    steps(model, f, 0.0, 0.19, -0.13, 0.13, 0.2, pale, n=6)
+    for q in (-0.15, 0.15):
+        lean_to(model, f, (0.0, 0.25), (0.2, 0.19), q - 0.022, q + 0.022,
+                red, t=0.03)
+        add_block(model, f, 0.0, 0.2, q - 0.022, q + 0.022, 0.0, 0.18, pale)
+    add_spheroid(model, fr, mid, p0 + 0.04, 1.08, 0.035, pale, rings=4, n=8)
+    cross(model, fr, mid, p0 + 0.04, 1.08, 0.2, (206, 170, 96), w=0.028)
+
+    w, p = 0.1, 0.01
+    add_block(model, fr, mid - w, mid + w, p - w, p + w, 0.86, 1.21, wall)
+    for side, c, at in (("s", mid + w, p), ("p", p - w, mid)):
+        arches(model, fr, side, c, (at - 0.045, at + 0.045), 0.045, 1.16,
+               (86, 76, 74), pale)
+    pyramid(model, fr, mid, p, ((1.2, 0.108), (1.27, 0.1), (1.33, 0.075),
+                                (1.37, 0.045), (1.4, 0.0)), teal,
+            side_shader=courses(fr, teal))
+    limb(model, fr, [(mid, p, 1.37), (mid, p, 1.47)], 0.03, (178, 146, 84))
+    pine(model, fr, -0.35, 0.1, 1.26, 0.15, look, FIR, foot=0.5)
+    pine(model, fr, 0.3, 0.4, 1.17, 0.14, look, FIR, foot=0.47)
+    wood, flesh = (84, 60, 42), (226, 176, 104)
+    f = viewer(fr, -0.37, -0.37)
+    limb(model, f, [(0, 0, 0), (0, 0, 0.6)], 0.028, wood)
+    limb(model, f, [(0, -0.09, 0.52), (0, 0.09, 0.44)], 0.024, wood)
+    limb(model, f, [(0.02, -0.02, 0.2), (0.02, -0.01, 0.36),
+                    (0.02, 0.0, 0.48)], 0.032, flesh)
+    palings(model, fr, [(0.4, -0.35), (0.46, 0.42), (0.22, 0.45)], 0.0, 0.16,
+            (44, 88, 100), rails=())
+    for s, p in ((-0.165, -0.515), (0.28, -0.47)):
+        cypress(model, fr, s, p, 0.05, 0.15, look, (52, 74, 46))
+    slab(model, fr, look, (0.38, 0.5, 0.36, 0.55), (118, 136, 140))
+    slab(model, fr, look, (-0.1, 0.2, -0.68, -0.52), (118, 136, 140))
 
 
 def wooden_church(model, fr, look):
     """A log hall under shingles, an open porch and a belfry before it."""
-    wood, roof = (176, 118, 62), look.roof((138, 108, 100))
-    paved(model, fr, look, COBBLE, zones=[
-        (-0.57, 0.57, -0.57, 0.57, (92, 128, 50)),
-        (-0.1, 0.16, -PLOT, -0.5, (190, 170, 130))])
-    boards = sheeting(fr, wood, pitch=0.06, depth=0.3)
-    gabled(model, fr, -0.24, 0.3, -0.3, 0.5, 0.33, 0.68, wood, roof,
-           ridge_on="p", coat=boards)
-    on_wall(model, fr, "s", 0.3, (-0.16, 0.02, 0.18, 0.34), 0.07, 0.1, 0.26,
-            WHITE)
-    on_wall(model, fr, "s", 0.3, (-0.16, 0.02, 0.18, 0.34), 0.05, 0.11, 0.25,
-            GLASS, 0.012)
-    add_block(model, fr, -0.22, 0.24, -0.56, -0.3, 0.0, 0.03, (216, 184, 140))
-    add_block(model, fr, -0.2, 0.22, -0.32, -0.3, 0.0, 0.3, (222, 184, 132))
-    on_wall(model, fr, "p", -0.32, (0.02,), 0.12, 0.03, 0.22, (110, 66, 36))
-    for s in (-0.19, -0.06, 0.09, 0.21):
-        limb(model, fr, [(s, -0.53, 0.0), (s, -0.53, 0.22)], 0.032, wood)
-    limb(model, fr, [(-0.2, -0.53, 0.22), (0.22, -0.53, 0.22)], 0.032, wood)
-    gabled(model, fr, -0.2, 0.22, -0.54, -0.28, 0.23, 0.4, wood, roof,
-           ridge_on="p", z0=0.21)
-    w, s, p = 0.085, -0.06, -0.3
-    add_block(model, fr, s - w, s + w, p - w, p + w, 0.3, 0.74, wood,
-              side_shader=boards)
+    wood, roof = (182, 118, 58), look.roof((150, 120, 116))
+    paved(model, fr, look, COBBLE, **SETTS, zones=[
+        (-0.57, 0.57, -0.57, 0.57, (84, 134, 40))])
+    boards = sheeting(fr, wood, pitch=0.06, depth=0.16)
+    lines = 0.3
+    gabled(model, fr, -0.26, 0.38, -0.2, 0.41, 0.46, 0.69, wood, roof,
+           ridge_on="p", coat=boards, over=0.055, lines=lines)
+    sashes(model, fr, "s", 0.38, (-0.11, 0.05, 0.2), 0.065, 0.18, 0.17,
+           cols=1, rows=2, frame=(96, 62, 40), glass=(120, 136, 150))
+    # The porch: a lit floor and back wall behind its posts.
+    glow = (252, 220, 164)
+    add_block(model, fr, -0.32, 0.19, -0.49, -0.2, 0.0, 0.03, glow)
+    on_wall(model, fr, "p", -0.2, (-0.06,), 0.5, 0.0, 0.4, glow, 0.01)
+    on_wall(model, fr, "p", -0.2, (-0.06,), 0.12, 0.03, 0.24, (120, 72, 38),
+            0.02)
+    for p in (-0.48, -0.22):
+        for s in (-0.31, -0.18, 0.05, 0.18)[:4 if p < -0.3 else 1]:
+            limb(model, fr, [(s, p, 0.0), (s, p, 0.29)], 0.034, wood)
+    limb(model, fr, [(0.18, -0.22, 0.0), (0.18, -0.22, 0.29)], 0.034, wood)
+    gabled(model, fr, -0.32, 0.19, -0.49, -0.18, 0.3, 0.49, wood, roof,
+           ridge_on="p", z0=0.27, lines=lines)
+    for side in (-1, 1):
+        limb(model, fr, [(-0.065 + side * 0.28, -0.53, 0.29),
+                         (-0.065, -0.53, 0.51)], 0.03, (214, 158, 76))
+    w, s, p = 0.075, -0.13, -0.26
+    light = (236, 168, 82)
+    add_block(model, fr, s - w, s + w, p - w, p + w, 0.3, 0.66, light,
+              side_shader=sheeting(fr, light, pitch=0.075, depth=0.35))
     for side, at, c in (("s", p, s + w), ("p", s, p - w)):
-        on_wall(model, fr, side, c, (at,), 0.08, 0.56, 0.69, (66, 44, 30))
-    spire(model, fr, s, p, 0.74, 0.115, 0.1, roof)
-    fir(model, along(fr, 0, 0, 45), -0.56, -0.05, 0.66, r=0.13,
-        colour=look.lawn(FIR))
-    fir(model, fr, 0.45, -0.46, 0.7, r=0.15, colour=FIR, snow=look.snow)
-    for p, c in ((-0.1, (176, 170, 156)), (0.06, (186, 40, 36)),
-                 (0.24, (184, 178, 164))):
-        add_spheroid(model, fr, 0.45, p, 0.02, 0.075, look.roof(c), rings=4,
-                     n=8, rise=0.6, dome=True)
-    shrub(model, fr, 0.42, 0.44, 0.1, colour=(84, 140, 44), snow=look.snow)
+        on_wall(model, fr, side, c, (at,), 0.045, 0.5, 0.62, (92, 84, 88))
+    pyramid(model, fr, s, p, ((0.65, 0.115), (0.77, 0.0)), roof,
+            side_shader=courses(fr, roof, depth=lines))
+    dark = (34, 66, 38)
+    pine(model, fr, -0.4, -0.43, 0.73, 0.15, look, dark, foot=0.03)
+    pine(model, fr, 0.445, -0.425, 0.73, 0.14, look, dark, foot=0.03)
+    for s, p, r in ((0.5, -0.09, 0.1), (0.5, 0.29, 0.1), (0.47, 0.36, 0.08)):
+        add_spheroid(model, fr, s, p, 0.02, r, look.roof((248, 240, 216)),
+                     rings=4, n=8, rise=0.6, dome=True)
+    tree_bed = flowers(look.lawn((74, 110, 36)), (226, 20, 20), (240, 190, 40),
+                       share=0.55)
+    add_block(model, fr, 0.42, 0.55, 0.0, 0.2, 0.0, 0.07, LAWN,
+              top_shader=tree_bed, side_shader=tree_bed)
+    shrub(model, fr, 0.46, 0.46, 0.12, colour=(84, 140, 44), snow=look.snow)
+    for s, p in ((-0.37, -0.46), (0.02, -0.55)):
+        lantern(model, fr, s, p, 0.13)
 
 
 def pagoda(model, fr, look):
@@ -243,18 +287,18 @@ def manor(model, fr, look):
 def abbey(model, fr, look):
     """A brick house with a timbered upper floor round two sides of a
     court, dormers in its roofs, two pointed towers behind."""
-    brick, plaster = (146, 84, 68), (206, 144, 104)
+    brick, plaster = (178, 98, 78), (244, 182, 130)
     tiles, beam = look.roof((160, 82, 58)), (82, 46, 38)
     paved(model, fr, look, (86, 116, 50), zones=[
         (0.52, PLOT, -PLOT, PLOT, COBBLE), (-PLOT, PLOT, -PLOT, -0.59,
                                             COBBLE)])
 
     def wing(s0, s1, p0, p1, ridge, ridge_on):
-        lower = windows(fr, masonry(fr, brick), (120, 72, 52), beam, t=0.12,
+        lower = windows(fr, masonry(fr, brick), (112, 122, 134), beam, t=0.16,
                         z=0.28, w=0.36, h=0.5)
         add_block(model, fr, s0, s1, p0, p1, 0.0, 0.28, brick,
                   side_shader=lower)
-        upper = windows(fr, plaster, (232, 216, 130), beam, t=0.12, z=0.28,
+        upper = windows(fr, plaster, (232, 216, 130), beam, t=0.16, z=0.28,
                         z0=0.3, w=0.36, h=0.56)
         gabled(model, fr, s0 - 0.015, s1 + 0.015, p0 - 0.015, p1 + 0.015, 0.56,
                ridge, plaster, tiles, ridge_on=ridge_on, coat=upper, z0=0.3,
@@ -266,9 +310,9 @@ def abbey(model, fr, look):
     add_block(model, fr, 0.44, 0.5, -0.02, 0.1, 0.0, 0.56, shade(brick, 0.7))
     steps(model, fr, 0.48, 0.58, -0.02, 0.1, 0.08, (150, 120, 100))
     for s in (-0.28, -0.05, 0.2):
-        dormer(model, fr, s, -0.5, 0.58, -90, plaster, tiles, w=0.06, h=0.08)
+        dormer(model, fr, s, -0.53, 0.62, -90, plaster, tiles, w=0.06, h=0.08)
     for p in (-0.3, 0.2, 0.4):
-        dormer(model, fr, 0.38, p, 0.6, 0, plaster, tiles, w=0.06, h=0.08)
+        dormer(model, fr, 0.41, p, 0.64, 0, plaster, tiles, w=0.06, h=0.08)
     for s, p, h, top, tip in ((-0.4, -0.38, 0.78, 1.14, 1.36),
                               (-0.22, 0.33, 0.92, 1.3, 1.52)):
         lathe(model, fr, s, p, [
@@ -372,7 +416,7 @@ def low_lighthouse(model, fr, look):
 def tall_lighthouse(model, fr, look):
     """A tower in red and white bands with a lantern off the middle of its
     gallery and three round oriels under it."""
-    white, red = (260, 251, 236), (206, 20, 20)
+    white, red = (268, 259, 244), (270, 18, 18)
     lathe(model, fr, 0, 0, [
         (0.0, 0.275, white), (0.3, 0.225, red), (0.64, 0.19, white),
         (0.9, 0.175, red), (1.4, 0.17, (196, 122, 50)), (1.42, 0.23,
@@ -425,29 +469,31 @@ def tv_tower_0(model, fr, look):
     shaft, deck = (176, 176, 180), look.roof((138, 120, 126))
     fr = along(fr, 0.035, 0.035)
     dark, amber = (88, 88, 94), (170, 122, 34)
-    lathe(model, fr, 0, 0, [(0.0, 0.13, shaft), (1.5, 0.12, dark),
-                            (1.52, 0.2, dark), (1.6, 0.36, dark)], n=20)
+    lathe(model, fr, 0, 0, [(0.0, 0.13, shaft), (1.52, 0.12, dark),
+                            (1.58, 0.2, dark), (1.68, 0.33, dark)], n=20)
     f = along(fr, 0, 0, 22.5)
     lathe(model, f, 0, 0, [
-        (1.6, 0.4, (176, 178, 188)), (1.68, 0.41, dark), (1.7, 0.41, (150, 152,
-                                                                      160)),
-        (1.84, 0.42, dark), (1.87, 0.43, dark), (1.9, 0.4, deck),
-        (1.92, 0.0, deck)], n=8)
+        (1.66, 0.36, (176, 178, 188)), (1.72, 0.38, dark),
+        (1.74, 0.39, (150, 152, 160)), (1.85, 0.39, dark), (1.88, 0.4, dark),
+        (1.9, 0.38, deck), (1.92, 0.0, deck)], n=8)
     for k in range(8):
-        on_wall(model, along(fr, 0, 0, 45 * k), "s", 0.39, (0.0,), 0.22, 1.71,
-                1.82, amber if k % 2 else (84, 92, 108), 0.004)
-    limb(model, fr, [(0, 0, 1.9), (0, 0, 2.12)], 0.03, WHITE)
-    limb(model, fr, [(0, 0, 2.05), (0, 0, 2.38)], 0.044, (214, 16, 16))
-    limb(model, fr, [(0, 0, 2.38), (0, 0, 2.86)], 0.036, WHITE)
-    limb(model, fr, [(0, 0, 2.86), (0, 0, 2.92)], 0.04, RED)
+        on_wall(model, along(fr, 0, 0, 45 * k), "s", 0.36, (0.0,), 0.24, 1.75,
+                1.84, amber if k == 7 else (84, 92, 108), 0.004)
+        on_wall(model, along(fr, 0, 0, 45 * k), "s", 0.355, (0.0,), 0.28, 1.7,
+                1.72, (228, 228, 232), 0.004)
     f = viewer(fr)
-    for s, p, z, r, way in ((0.05, -0.14, 2.03, 0.1, (0.6, -0.5, 0.3)),
-                            (0.05, 0.12, 2.03, 0.1, (0.6, 0.6, 0.3)),
-                            (-0.15, -0.06, 2.06, 0.08, (-0.5, -0.5, 0.4)),
-                            (0.03, 0.03, 2.46, 0.075, (0.8, 0.4, 0.2))):
+    white, red = (300, 300, 300), (330, 10, 10)
+    lathe(model, f, 0.12, 0.0, [
+        (1.92, 0.012, white), (2.02, 0.012, red), (2.02, 0.03, red),
+        (2.41, 0.028, white), (2.92, 0.024, red), (2.98, 0.016, red)], n=8)
+    for s, p, z, r, way in ((0.13, -0.12, 2.06, 0.1, (0.6, -0.5, 0.3)),
+                            (0.13, 0.11, 2.06, 0.1, (0.6, 0.6, 0.3)),
+                            (-0.1, -0.09, 2.1, 0.085, (-0.5, -0.5, 0.4)),
+                            (-0.1, 0.07, 2.1, 0.085, (-0.5, 0.5, 0.4)),
+                            (0.15, 0.05, 2.5, 0.09, (0.8, 0.4, 0.2))):
         n = np.subtract(f.world(*way), f.world(0, 0, 0))
         dish(model, np.array(f.world(s, p, z)), unit(n), r, 0.04,
-             (226, 226, 232))
+             (262, 262, 268))
     grey = (150, 146, 146)
     for s0, s1, p0, p1, h in ((0.2, 0.42, -0.4, -0.15, 0.21),
                               (0.16, 0.5, -0.15, 0.2, 0.27)):
@@ -456,81 +502,140 @@ def tv_tower_0(model, fr, look):
                                       t=0.13, z=0.24, w=0.5, h=0.6))
         add_block(model, fr, s0 - 0.015, s1 + 0.015, p0 - 0.015, p1 + 0.015, h,
                   h + 0.025, look.roof((164, 158, 150)))
-    fir(model, fr, -0.42, -0.1, 0.96, r=0.21, colour=(116, 124, 28),
-        snow=look.snow)
+    pine(model, fr, -0.41, -0.11, 0.98, 0.21, look, (104, 124, 20),
+         foot=0.03)
     broadleaf(model, fr, 0.42, 0.36, 0.6, 0.23, look, (44, 104, 48))
-    motorcar(model, fr, -0.14, -0.52, (206, 206, 208), a=90, kind="van")
+    motorcar(model, fr, -0.14, -0.52, (214, 214, 214), a=90, kind="estate",
+             hood=(176, 178, 182))
 
 
 def tv_tower_1(model, fr, look):
-    """A concrete shaft, a pod on a black cone, a stack of aerial decks and
-    a mast."""
+    """A concrete shaft cast in rings, a pod on a black cone, small dishes
+    on its rim and roof, a stack of aerial decks and a mast."""
     concrete, steel = (302, 297, 274), (146, 146, 148)
-    pod = (226, 222, 206)
-    black, copper = (44, 44, 46), (146, 96, 48)
-    lathe(model, fr, 0.0, 0.0, [
-        (0.0, 0.235, concrete), (3.739, 0.125, steel), (3.739, 0.18, steel),
-        (3.795, 0.18, concrete), (3.795, 0.125, concrete), (3.955, 0.125,
-                                                            black),
-        (4.545, 0.642, pod), (4.614, 0.65, copper), (4.614, 0.58, copper),
-        (4.693, 0.58, look.roof(pod)), (4.898, 0.14, steel),
-        (5.716, 0.1, steel), (5.716, 0.055, concrete), (6.977, 0.035, RED)],
-        n=28)
+    pod, cap = (232, 230, 220), look.roof((200, 199, 189))
+    black, copper = (44, 44, 46), (166, 102, 44)
+    f = viewer(fr, 0.113, -0.113)       # it stands before the middle
+    base = np.array(concrete, float)
+
+    def cast(wx, wy, sx, sy, wz):
+        """A lip of shadow under every ring of the shaft."""
+        k = np.where(wz / 0.11 % 1.0 < 0.3, 0.91, 1.0)
+        return base * k[:, None], np.ones(len(wx), bool)
+    cast.wants_z = True
+    lathe(model, f, 0.0, 0.0, [
+        (0.0, 0.235, concrete), (3.739, 0.125, concrete)], n=28,
+        side_shader=cast)
+    lathe(model, f, 0.0, 0.0, [
+        (3.739, 0.18, steel), (3.795, 0.18, concrete),
+        (3.795, 0.125, concrete), (3.955, 0.125, black), (4.545, 0.642, pod),
+        (4.614, 0.65, copper), (4.614, 0.58, copper), (4.693, 0.58, cap),
+        (4.898, 0.14, steel), (5.716, 0.1, steel), (5.716, 0.055, concrete),
+        (7.05, 0.035, RED)], n=28)
     for z in np.linspace(4.955, 5.682, 6):
-        add_frustum(model, fr, 0.0, 0.0, 0.17, 0.21, z, z + 0.05, steel,
-                    n=20)
-    lathe(model, fr, 0.0, 0.0, [
-        (6.977 + 0.114 * k, 0.03, WHITE if k % 2 else RED) for k in range(6)],
-        n=6)
+        add_frustum(model, f, 0.0, 0.0, 0.17, 0.21, z, z + 0.05, steel, n=20)
+    lathe(model, f, 0.0, 0.0, [
+        (7.05 + 0.114 * k, 0.03, (300, 300, 300) if k % 2 else
+         (330, 20, 20)) for k in range(6)], n=6)
+    # `(degrees to the right, out, up, across)` of each dish.
+    for a, r, z, size in ((-40, 0.6, 4.68, 0.05), (-20, 0.62, 4.68, 0.05),
+                          (-6, 0.62, 4.68, 0.05), (16, 0.62, 4.68, 0.05),
+                          (30, 0.5, 4.78, 0.07), (2, 0.42, 4.8, 0.065),
+                          (-85, 0.46, 4.82, 0.06), (-115, 0.5, 4.78, 0.05),
+                          (-70, 0.17, 5.13, 0.045),
+                          (60, 0.17, 5.42, 0.045)):
+        g = along(f, 0.0, 0.0, a)
+        way = np.subtract(g.world(1.0, 0.0, 0.25), g.world(0.0, 0.0, 0.0))
+        dish(model, np.array(g.world(r, 0.0, z)), unit(way), size, 0.02,
+             (262, 262, 268))
 
 
 def radio_tower(model, fr, look):
-    """A guyed mast in red and white beside a brick bungalow, in a garden
-    behind a white fence."""
-    brick, black = (188, 140, 90), look.roof((54, 54, 58))
-    paved(model, fr, look, (112, 130, 54), zones=[
-        (0.05, 0.3, -0.5, -0.1, (150, 150, 150))])
-    gabled(model, fr, -0.46, 0.02, -0.5, 0.32, 0.22, 0.38, brick, black,
-           ridge_on="p", coat=masonry(fr, brick))
-    add_face(model, [fr.world(s, -0.505, z) for s, z in
-                     ((-0.46, 0.22), (0.02, 0.22), (-0.22, 0.37))], WHITE,
-             outward=fr.world(-0.22, 0, 0.2))
-    on_wall(model, fr, "p", -0.5, (-0.34, -0.12), 0.1, 0.07, 0.17, SLATE)
-    on_wall(model, fr, "s", 0.02, (-0.36, -0.08, 0.16), 0.1, 0.07, 0.17, SLATE)
-    add_block(model, fr, -0.2, -0.14, 0.18, 0.24, 0.3, 0.44, WHITE)
-    s, p, white, red = 0.2, -0.35, (232, 232, 234), (232, 84, 80)
+    """A mast in red and white with drums of aerials, in a blue cage beside
+    a brick bungalow, in a garden behind a white fence."""
+    brick, black = (208, 146, 92), look.roof((44, 44, 46))
+    paving = (164, 162, 164)
+    paved(model, fr, look, (112, 134, 48), blotch=0.3, grain=0.24, zones=[
+        (0.0, 0.26, -0.58, -0.16, paving), (-PLOT, -0.3, 0.42, PLOT, paving),
+        (-PLOT, -0.5, -0.56, -0.38, COBBLE)])
+    s0, s1, p0, p1, eave, ridge = -0.5, 0.0, -0.48, 0.34, 0.21, 0.38
+    mid = (s0 + s1) / 2
+    add_block(model, fr, s0, s1, p0, p1, 0.0, eave, brick,
+              side_shader=masonry(fr, brick))
+    # A gable at the near end, a hip at the far one.
+    tiles = courses(along(fr, mid, 0, 90), black, course=0.03)
+    a, b, z = 0.05, p0 - 0.03, eave - 0.02
+    top, end = (mid, b, ridge), (mid, p1 - 0.2, ridge)
+    low = [(s1 + a, b, z), (s1 + a, p1 + a, z), (s0 - a, p1 + a, z),
+           (s0 - a, b, z)]
+    for face in ((low[0], low[1], end, top), (low[1], low[2], end),
+                 (low[2], low[3], top, end)):
+        add_face(model, [fr.world(*q) for q in face], black, shader=tiles,
+                 outward=fr.world(mid, 0, 0))
+    white = (340, 340, 340)
+    plate(model, fr, "p", p0, [(s0, eave), (s1, eave), (mid + 0.07, ridge
+                                                        - 0.04),
+                               (mid - 0.07, ridge - 0.04)], white, off=0.02)
+    frame, glass = (132, 104, 82), (100, 112, 120)
+    sashes(model, fr, "p", p0, (-0.4, -0.15), 0.15, 0.04, 0.15, cols=2,
+           rows=1, frame=frame, glass=glass)
+    sashes(model, fr, "s", s1, (-0.2, 0.05, 0.27), 0.15, 0.04, 0.15, cols=2,
+           rows=1, frame=frame, glass=glass)
+    sashes(model, fr, "back s", s0, (-0.18, 0.0), 0.15, 0.04, 0.15, cols=2,
+           rows=1, frame=frame, glass=glass)
+    dark = (74, 66, 54)         # the entrance cuts the corner
+    on_wall(model, fr, "p", p0, (s1 - 0.05,), 0.1, 0.0, 0.2, dark, 0.01)
+    on_wall(model, fr, "s", s1, (p0 + 0.05,), 0.1, 0.0, 0.2, dark, 0.01)
+    add_block(model, fr, -0.3, -0.24, 0.12, 0.18, 0.3, 0.42, (206, 206, 206))
+
+    s, p, red, cap = 0.11, -0.25, (330, 92, 88), (330, 24, 24)
     lathe(model, fr, s, p, [
-        (0.0, 0.034, white), (0.78, 0.03, red), (1.28, 0.03, white),
-        (1.72, 0.028, red), (2.2, 0.026, white), (2.66, 0.024, RED),
-        (2.7, 0.0, RED)], n=8)
-    for z in (1.72, 2.3):
-        for k in range(5):
-            f = along(fr, s, p, 72 * k + 20)
-            limb(model, f, [(0.0, 0.0, z), (0.09, 0.0, z)], 0.02,
-                 (150, 150, 150))
-            add_frustum(model, f, 0.09, 0.0, 0.034, 0.034, z - 0.04, z + 0.04,
-                        (186, 186, 188), n=6)
-    blue = (90, 122, 178)
-    cage = [fr.world(a, b, 0)[:2] for a, b in
-            ((0.08, -0.45), (0.32, -0.45), (0.32, -0.22), (0.08, -0.22))]
-    fence_round(model, cage, blue, h=0.16, post_every=0.06)
-    broadleaf(model, fr, 0.36, 0.42, 0.6, 0.23, look, (52, 88, 46))
-    cypress(model, fr, 0.48, -0.47, 0.06, 0.36, look)
-    cypress(model, fr, 0.46, -0.24, 0.06, 0.36, look)
-    fence_round(model, plot_corners(fr, PLOT, PLOT, 0.02), WHITE, h=0.09,
+        (0.0, 0.034, white), (0.7, 0.034, red), (1.18, 0.032, white),
+        (1.72, 0.032, red), (2.11, 0.03, white), (2.58, 0.028, cap),
+        (2.6, 0.02, cap)], n=8)
+    for z in (0.69, 1.17, 1.56, 1.71, 2.07, 2.56):
+        add_frustum(model, fr, s, p, 0.042, 0.042, z, z + 0.012, cap, n=8)
+    for z in (1.63, 2.21):
+        for k in range(4):
+            f = along(fr, s, p, 90 * k + 30)
+            n = unit(np.subtract(f.world(1, 0, 0), f.world(0, 0, 0)))
+            add_beam(model, f.world(0, 0, z), f.world(0.09, 0, z), 0.04,
+                     (240, 240, 240))
+            dish(model, np.array(f.world(0.1, 0, z)), n, 0.045, 0.025,
+                 (290, 290, 290))
+            add_beam(model, f.world(0.09, 0, z), f.world(0.11, 0, z), 0.018,
+                     (70, 70, 72))
+    cage = [(0.0, -0.33), (0.2, -0.33), (0.2, -0.1), (0.0, -0.1)]
+    palings(model, fr, cage, 0.0, 0.14, (98, 140, 214), pitch=0.05,
+            rails=(1.0, 0.5), closed=True)
+    # The hoarding behind the house: sky, a wood and a red car.
+    add_block(model, fr, -0.54, -0.52, 0.1, 0.32, 0.12, 0.32, (90, 190, 250))
+    for at, w, z0, z1, colour in (
+            (0.25, 0.12, 0.2, 0.3, (240, 250, 250)),
+            (0.16, 0.12, 0.13, 0.22, (30, 110, 60)),
+            (0.24, 0.12, 0.13, 0.2, (240, 50, 70))):
+        on_wall(model, fr, "back s", -0.54, (at,), w, z0, z1, colour)
+    for q in (0.1, 0.32):
+        limb(model, fr, [(-0.53, q, 0.0), (-0.53, q, 0.34)], 0.022,
+             (170, 170, 172))
+    broadleaf(model, fr, 0.41, 0.4, 0.61, 0.24, look, (40, 84, 42))
+    cypress(model, fr, 0.52, -0.5, 0.075, 0.5, look)
+    cypress(model, fr, 0.52, -0.25, 0.075, 0.42, look)
+    fence_round(model, plot_corners(fr, PLOT, PLOT, 0.02), white, h=0.09,
                 post_every=0.045)
 
 
 def radar(model, fr, look):
     """A great dish on a turning head over a round steel foot, in a garden
     behind a brick wall."""
-    brick, steel = (184, 92, 66), (122, 136, 152)
-    paved(model, fr, look, COBBLE, setts=0.045, zones=[
+    brick, steel = (196, 88, 54), (150, 170, 196)
+    paved(model, fr, look, COBBLE, **SETTS, zones=[
         (-0.56, 0.56, -0.56, 0.56, (98, 110, 58)),
-        (-0.2, 0.4, -0.3, 0.5, (104, 122, 50))])
+        (0.56, PLOT, 0.0, PLOT, (124, 124, 160)),
+        (-0.2, 0.5, -0.32, 0.48, (112, 130, 54))])
     coat = masonry(fr, brick)
-    for e in ((-0.2, 0.42, -0.34, -0.3), (0.38, 0.42, -0.3, 0.5),
-              (-0.2, 0.42, 0.46, 0.5), (-0.2, -0.16, -0.3, 0.5)):
+    for e in ((-0.2, 0.51, -0.34, -0.3), (0.47, 0.51, -0.3, 0.48),
+              (-0.2, 0.51, 0.44, 0.48), (-0.2, -0.16, -0.3, 0.48)):
         add_block(model, fr, *e, 0.0, 0.17, brick, side_shader=coat)
     f = viewer(fr, -0.05, 0.0)
     lathe(model, f, 0, 0, [
@@ -541,89 +646,122 @@ def radar(model, fr, look):
     dark = (72, 80, 88)
     add_block(model, f, -0.2, 0.1, -0.16, 0.12, 0.46, 0.62, dark)
     add_block(model, f, -0.34, -0.1, -0.22, 0.04, 0.55, 0.92, shade(dark, 0.9))
-    limb(model, f, [(-0.2, -0.05, 0.75), (0.05, 0.13, 0.98)], 0.2, dark)
-    n = unit(np.subtract(f.world(0.72, 0.5, 0.42), f.world(0, 0, 0)))
-    c = np.array(f.world(0.08, 0.2, 1.06))
-    dish(model, c, n, 0.58, 0.18, (222, 222, 246))
-    hub, rust = tuple(c + 0.26 * n), (66, 36, 34)
+    limb(model, f, [(-0.2, -0.05, 0.75), (-0.08, 0.1, 0.95)], 0.2, dark)
+    n = unit(np.subtract(f.world(0.55, 0.5, 0.67), f.world(0, 0, 0)))
+    c = np.array(f.world(0.08, 0.26, 1.06))
+    dish(model, c, n, 0.58, 0.18, (252, 252, 284))
+    hub, rust = tuple(c + 0.36 * n), (58, 32, 30)
     u = unit(np.cross((0.0, 0.0, 1.0), n))
     v = np.cross(n, u)
     for a in (0.4, 1.9, 3.4, 5.0):
         rim = c + 0.48 * (math.cos(a) * u + math.sin(a) * v) - 0.04 * n
         add_beam(model, tuple(rim), hub, 0.022, rust)
-    add_beam(model, tuple(c + 0.17 * n), tuple(c + 0.32 * n), 0.13, rust)
+    add_beam(model, tuple(c + 0.24 * n), tuple(c + 0.42 * n), 0.17, rust)
     for s, p, r, colour in ((-0.48, -0.36, 0.2, (84, 92, 62)),
                             (-0.3, -0.45, 0.15, (92, 98, 66)),
                             (-0.48, -0.1, 0.15, (76, 86, 56)),
-                            (0.26, 0.38, 0.13, (34, 74, 48))):
+                            (0.22, 0.38, 0.16, (24, 58, 40))):
         shrub(model, fr, s, p, r, colour=colour, snow=look.snow)
-    for s, p in ((0.3, 0.02), (0.3, 0.14), (0.3, 0.26)):
-        shrub(model, fr, s, p, 0.075, colour=(180, 46, 32), snow=look.snow)
+    bloom = flowers(look.lawn((70, 104, 26)), (230, 10, 10), share=0.6)
+    for s0, s1, p0, p1 in ((0.38, 0.46, -0.26, 0.26), (0.24, 0.38, 0.02, 0.2)):
+        add_block(model, fr, s0, s1, p0, p1, 0.0, 0.07, LAWN,
+                  top_shader=bloom, side_shader=bloom)
     steps(model, along(fr, 0.3, -0.34, -90), 0.0, 0.14, -0.05, 0.05, 0.15,
           (160, 92, 70))
 
 
 def futuristic(model, fr, look):
-    """A shaft of three tapering fins under a round restaurant, a lift in
-    the groove between two of them, a railing round the square."""
+    """A shaft of three tapering fins under a round restaurant with two
+    decks of windows, lifts in the grooves between the fins, a railing
+    round the square."""
     concrete, teal = (277, 272, 258), (118, 198, 188)
-    tan, glass = (214, 192, 174), (52, 66, 66)
+    tan, line = (250, 226, 204), (124, 110, 100)
     paved(model, fr, look, (166, 164, 166))
 
     def star(k):
         return [(k * r * math.cos(math.radians(a)),
                  k * r * math.sin(math.radians(a)))
-                for fin in (315, 75, 195) for a, r in (
-                    (fin - 13, 0.4), (fin + 13, 0.4), (fin + 60, 0.12))]
-    add_solid(model, [fr.world(s, p, 0.0) for s, p in star(0.88)],
+                for fin, reach in ((323, 0.48), (83, 0.31), (203, 0.4))
+                for a, r in ((fin - 13, reach), (fin + 13, reach),
+                             (fin + 60, 0.11))]
+    add_solid(model, [fr.world(s, p, 0.0) for s, p in star(1.0)],
               [fr.world(s, p, 2.85) for s, p in star(0.45)], concrete)
-    lift = along(fr, 0.0, 0.0, 255)
-    add_beam(model, lift.world(0.14, 0, 0), lift.world(0.07, 0, 2.8), 0.035,
-             (120, 118, 122))
-    for r, z in ((0.17, 0.12), (0.15, 0.62)):
-        s, p = fr.local(*lift.world(r, 0, 0)[:2])
-        add_block(model, fr, s - 0.05, s + 0.05, p - 0.05, p + 0.05, z,
-                  z + 0.13, (222, 172, 40))
-    lathe(model, fr, 0.0, 0.0, [
-        (2.78, 0.2, tan), (2.88, 0.35, glass), (2.95, 0.37, tan),
-        (3.0, 0.385, glass), (3.07, 0.4, tan), (3.24, 0.43, look.roof(teal)),
-        (3.32, 0.12, teal), (3.48, 0.12, teal)], n=28)
-    add_beam(model, fr.world(0, 0, 3.4), fr.world(0, 0, 3.9), 0.025, tan)
-    add_beam(model, fr.world(0, 0, 3.86), fr.world(0, 0, 3.92), 0.035, RED)
+    f, steel, gold = viewer(fr), (128, 126, 126), (246, 190, 20)
+    for p in (-0.095, -0.055):
+        limb(model, f, [(0.19, p, 0.0), (0.1, p, 2.8)], 0.016, steel)
+    for s, p, z in ((0.19, -0.075, 0.47), (0.1, 0.16, 0.0)):
+        lathe(model, f, s, p, [(z, 0.04, gold), (z + 0.04, 0.04, (64, 74, 84)),
+                               (z + 0.09, 0.04, gold), (z + 0.13, 0.03, gold)],
+              n=10)
 
-    fence_round(model, plot_corners(fr, PLOT, PLOT, 0.02), teal, h=0.09,
-                post_every=0.15)
+    glass, lit = (np.array(c, float) for c in ((40, 48, 46), (84, 98, 108)))
+
+    def panes(wx, wy, sx, sy):
+        s, p = f.local(wx, wy)
+        m = np.arctan2(p, s) / (2 * math.pi) * 44 % 1.0 < 0.5
+        return np.where(m[:, None], lit, glass), np.ones(len(wx), bool)
+    rings = [(2.8, 0.21, tan), (2.9, 0.345, tan), (2.93, 0.355, None),
+             (2.97, 0.36, tan), (3.01, 0.37, None), (3.055, 0.38, tan),
+             (3.12, 0.395, line), (3.135, 0.4, tan), (3.19, 0.415, line),
+             (3.205, 0.42, tan), (3.24, 0.43, look.roof(teal)),
+             (3.27, 0.12, teal), (3.44, 0.12, teal)]
+    for low, high in zip(rings, rings[1:]):
+        lathe(model, f, 0.0, 0.0, [low if low[2] else (*low[:2], lit), high],
+              n=28, **({} if low[2] else {"side_shader": panes}))
+    add_frustum(model, f, 0.0, 0.0, 0.095, 0.095, 3.44, 3.445, (190, 152, 136),
+                n=20)
+    add_beam(model, fr.world(0, 0, 3.4), fr.world(0, 0, 3.8), 0.025, tan)
+    add_beam(model, fr.world(0, 0, 3.8), fr.world(0, 0, 3.84), 0.025, RED)
+
+    edge = PLOT - 0.02
+    palings(model, fr, [(a * edge, b * edge) for a, b in CORNERS], 0.0, 0.08,
+            (190, 280, 268), pitch=0.09, w=0.18, closed=True)
 
 
 def windmill(model, fr, look):
     """A white tower mill, its sails square to the camera."""
-    white, wood = (226, 218, 198), (104, 52, 38)
+    white, wood = (240, 230, 200), (78, 36, 26)
     fr = along(fr, 0.02, 0.02)
     lathe(model, fr, 0, 0, [
-        (0.0, 0.29, (58, 44, 38)), (0.09, 0.28, white), (0.4, 0.2, white),
-        (0.72, 0.15, wood), (0.72, 0.165, wood), (0.82, 0.16, wood),
-        (0.94, 0.07, wood)], n=16)
-    f, hub = viewer(fr, -0.01, 0.02), 0.86
-    limb(model, f, [(0.0, 0.0, hub), (0.3, 0.0, hub)], 0.07, wood)
-    cloth = (232, 224, 196)
+        (0.0, 0.27, (58, 44, 38)), (0.1, 0.285, white), (0.24, 0.255, white),
+        (0.42, 0.205, white), (0.6, 0.18, wood)], n=18)
+    cap = (176, 100, 80)
+    lathe(model, fr, 0, 0, [
+        (0.59, 0.19, cap), (0.72, 0.19, cap), (0.82, 0.17, cap),
+        (0.9, 0.12, cap), (0.95, 0.04, cap), (0.96, 0.0, cap)], n=16)
+    f, hub = viewer(fr, -0.01, -0.005), 0.83
+    limb(model, f, [(0.1, 0.0, hub), (0.33, 0.0, hub)], 0.05, wood)
+    cloth, lath = np.array((330, 318, 280), float), \
+        np.array((236, 206, 172), float)
 
     def lattice(wx, wy, sx, sy):
-        """Canvas behind laths, two pixels of one to one of the other."""
-        lath = (sx % 3 == 0) | (sy % 4 == 0)
-        return np.where(lath[:, None], np.array((150, 120, 88), float),
-                        np.array(cloth, float)), np.ones(len(sx), bool)
+        """Canvas behind laths, one pixel to two of the cloth."""
+        thin = (sx % 3 == 0) | (sy % 3 == 0)
+        rgb = np.where(thin[:, None], lath, cloth)
+        rgb[(sx % 3 == 0) & (sy % 3 == 0)] *= 0.55
+        return rgb, np.ones(len(sx), bool)
     for k in range(4):
-        # Along the arm and to its trailing side, on the plane s = 0.27.
+        # Along the arm and to its trailing side, on the plane s = 0.31.
         (a, b), (c, d) = ((1, 0), (0, 1), (-1, 0), (0, -1))[k], \
             ((0, 1), (-1, 0), (0, -1), (1, 0))[k]
-        limb(model, f, [(0.27, 0.0, hub), (0.27, 0.79 * a, hub + 0.79 * b)],
-             0.035, wood)
-        add_face(model, [f.world(0.27, q * a + w * c, hub + q * b + w * d)
-                         for q, w in ((0.16, 0.0), (0.79, 0.0), (0.79, 0.17),
-                                      (0.16, 0.17))], cloth,
-                 outward=f.world(0, 0, hub), shader=lattice)
-    on_wall(model, along(f, 0, 0, -30), "s", 0.255, (0.0,), 0.05, 0.14, 0.24,
-            (206, 170, 60), 0.0)
+
+        def on_sail(q, w, s=0.31):
+            return f.world(s, q * a + w * c, hub + q * b + w * d)
+        for w0, w1, colour, s in ((-0.075, -0.005, (178, 98, 46), 0.31),
+                                  (-0.035, 0.012, wood, 0.315)):
+            add_face(model, [on_sail(q, w, s) for q, w in
+                             ((0.0, w0), (0.8, w0), (0.8, w1), (0.0, w1))],
+                     colour, outward=f.world(0, 0, hub),
+                     shader=speckle_shader(colour))
+            add_face(model, [on_sail(q, w, 0.29) for q, w in
+                             ((0.0, w0), (0.8, w0), (0.8, w1), (0.0, w1))],
+                     colour, outward=f.world(1, 0, hub))
+        ring = ((0.15, 0.01), (0.8, 0.01), (0.8, 0.16), (0.15, 0.16))
+        for away in (0, 1):
+            add_face(model, [on_sail(*q) for q in ring], WHITE,
+                     outward=f.world(away, 0, hub), shader=lattice)
+    on_wall(model, along(f, 0, 0, -40), "s", 0.255, (0.0,), 0.05, 0.12, 0.22,
+            (226, 190, 60), 0.0)
 
 
 LANDMARKS = {
