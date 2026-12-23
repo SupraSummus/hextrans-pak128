@@ -17,7 +17,7 @@ from pathlib import Path
 
 import numpy as np
 
-from tools.threed.old_sheets import REV, git, sheet
+from tools.threed.old_sheets import REV, git, sheet, without_shadow
 from tools.threed.render import ELEV, PIXELS_PER_UNIT
 from tools.threed.special_colours import TRANSPARENT
 
@@ -36,12 +36,7 @@ def measure(rev: str, ref: str) -> dict:
     dx, dy = map(int, offset or (0, 0))
     r, c = int(row) * CELL, int(col) * CELL
     rgb = sheet(rev, f"landscape/trees/{stem}.png")[r:r + CELL, c:c + CELL]
-    drawn = (rgb != TRANSPARENT).any(-1)
-    black = drawn & (rgb.sum(-1) < 16)
-    padded = np.pad(drawn, 1)
-    alone = ~(padded[:-2, 1:-1] | padded[2:, 1:-1] | padded[1:-1, :-2]
-              | padded[1:-1, 2:])
-    drawn &= ~(black & alone)
+    drawn = without_shadow(rgb, (rgb != TRANSPARENT).any(-1))
     # The engine puts (64, 96) of the cell, less the offset, on the ground.
     foot = 96 - dy
     # The trunk's axis: the middle of what stands on the ground, or, under
