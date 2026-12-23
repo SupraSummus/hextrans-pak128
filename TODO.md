@@ -254,11 +254,11 @@ and check in `--preview` under `PAK_RENDER=fine`
 that no shadow runs onto the next tile's way.
 
 **Two farm tractors.**
-`factories/hex_farms` draws pak128's, with a bonnet, round wheels and hubs;
+`props.tractor` is pak128's, with a bonnet, round wheels and hubs;
 `factory_kit.tractor` is the older one of blocks,
-which `factories/hex_livestock` and `factories/hex_country` still use.
-Next move: when those two are remodelled after their originals,
-move the new one to `props.py` and delete the other.
+which only `factories/hex_country` still uses.
+Next move: remodel its farms after their originals with the new one
+and delete the other.
 
 **Three tipped heaps.**
 `props.pile`, `hex_quarries.pile` and `factory_kit.heap`
