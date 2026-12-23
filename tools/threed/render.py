@@ -247,6 +247,8 @@ def _fragments(zbuf, sq, wq, tri, *, ss=1, row0=0, dither_keep=1.0,
     if keep_plan is not None:
         write &= keep_plan(wx, wy)
     iy, ix = np.nonzero(write)
+    if not len(iy):
+        return None
     cx, cy = (ix + x0) // ss, (iy + y0 + row0) // ss
     if dither_keep < 1.0:
         # Position-deterministic punch-through, the pak128 ballast grain.
