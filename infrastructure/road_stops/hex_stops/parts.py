@@ -31,11 +31,14 @@ PANE = (250, 251, 252)
 
 
 def sides(fr: Frame, reach: Reach):
-    """The frame and reach of the near and of the far side."""
+    """The frame and reach of the near and of the far side, each moved as
+    near to the road as in pak128."""
+    aside = reach.beside(IN) - IN
+    reach = reach._replace(way=-aside)
     p0, p1, ends = reach.p0, reach.p1, reach.ends
-    return ((fr, reach),
-            (along(fr, 0.0, 0.0, 180), reach._replace(p0=-p1, p1=-p0,
-                                                 ends=ends[::-1])))
+    return ((along(fr, aside, 0.0), reach),
+            (along(fr, -aside, 0.0, 180), reach._replace(p0=-p1, p1=-p0,
+                                                   ends=ends[::-1])))
 
 
 def pavement(model, f: Frame, reach: Reach):

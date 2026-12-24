@@ -1,8 +1,4 @@
-"""What the rail stops share: two platforms and what stands on them.
-
-The tracks of the hex grid are wider for their tile than pak128's, so
-the platforms begin at `IN` from the middle, not at 0.11.
-"""
+"""What the rail stops share: two platforms and what stands on them."""
 from __future__ import annotations
 
 import numpy as np
@@ -12,10 +8,10 @@ from tools.threed.props import along
 from tools.threed.solids import Frame, add_block, add_face
 from tools.threed.special_colours import LAMPS, PLAYER
 from tools.threed.textures import yard
-from tools.threed.through_stop import Reach, slab
+from tools.threed.through_stop import TRACK, Reach, slab
 
 OWNER = PLAYER[0]
-IN, Z = 0.165, 0.05
+Z = 0.05
 PALE, STONE = (208, 200, 200), (178, 176, 170)
 SIDE = (146, 144, 140)
 MAROON, SIGN = (100, 40, 42), (212, 204, 52)
@@ -26,10 +22,11 @@ def platforms(under, over, fr: Frame, reach: Reach, look: Look, colour, *,
               line=None, seam=False, zones=()):
     """Both, with a coloured `line` along the track or pak128's grey
     `seam`; in winter with snow along the outside."""
+    edge = reach.beside(TRACK)
     marks = [(sign, 0.0, 0.018, line) for sign in (-1, 1) if line]
     marks += [(sign, 0.055, 0.07, (120, 118, 114)) for sign in (-1, 1)
               if seam]
-    paint = [(*sorted((sign * (IN + a), sign * (IN + b))), -1, 1, c)
+    paint = [(*sorted((sign * (edge + a), sign * (edge + b))), -1, 1, c)
              for sign, a, b, c in marks]
     if look.snow:
         for sign in (-1, 1):
@@ -37,7 +34,7 @@ def platforms(under, over, fr: Frame, reach: Reach, look: Look, colour, *,
                 paint.append((*sorted((sign * 0.52, sign * 0.6)), p0, p1,
                               look.roof(colour)))
     for sign, model in ((-1, under), (1, over)):
-        slab(model, fr, reach, *sorted((sign * IN, sign * PLOT)), Z, colour,
+        slab(model, fr, reach, *sorted((sign * edge, sign * PLOT)), Z, colour,
              side_color=SIDE,
              top_shader=yard(fr, colour, blotch=0.05, grain=0.07,
                              zones=[*zones, *paint]))

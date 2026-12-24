@@ -13,12 +13,12 @@ from tools.threed.plot import PLOT, limb, plate
 from tools.threed.solids import Frame, add_block, add_face
 from tools.threed.special_colours import PLAYER
 from tools.threed.textures import _all, _cells, _grain, _z, cloud
+from tools.threed.through_stop import TRACK
 
 OWNER = PLAYER[0]
 STONE, TIN, TIMBER = (172, 172, 158), (182, 182, 172), (40, 40, 36)
 ROSE, GAP, INSIDE = (232, 134, 108), (18, 20, 18), (124, 122, 112)
-DECK = 0.09                     # the platforms, `IN` from the middle
-IN = 0.165
+DECK = 0.09                     # the platforms, `TRACK` from the middle
 W, EAVE, RIDGE = 0.605, 0.44, 0.665     # half the house, square in plan
 DOOR, HEAD = 0.345, 0.375       # half the way in, and its height
 VENT = 0.2, 0.29                # half the raised vent
@@ -85,10 +85,10 @@ def platforms(model, fr: Frame):
         k -= 0.3 * np.clip((PLOT - np.abs(p)) / 0.5, 0, 1)      # in the shade
         return _all(np.array(STONE, float) * k[:, None])
     for sign in (-1, 1):
-        s0, s1 = sorted((sign * IN, sign * PLOT))
+        s0, s1 = sorted((sign * TRACK, sign * PLOT))
         add_block(model, fr, s0, s1, -PLOT, PLOT, 0.0, DECK, STONE,
                   top_shader=slabs)
-        a, b = sorted((sign * IN, sign * (IN + 0.03)))
+        a, b = sorted((sign * TRACK, sign * (TRACK + 0.03)))
         add_block(model, fr, a, b, -PLOT, PLOT, DECK, DECK + 0.004, OWNER[4])
 
 
