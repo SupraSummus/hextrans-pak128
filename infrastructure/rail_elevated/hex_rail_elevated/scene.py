@@ -14,7 +14,8 @@ from pathlib import Path
 
 from infrastructure.rail_tracks import rail_params as rp
 from tools.threed import viaduct as vd
-from tools.threed.stonework import BLOCKS, BRICK, CONCRETE, RUBBLE, TRIM
+from tools.threed.stonework import (
+    BLOCKS, BRICK, CONCRETE, DARK_RUBBLE, RUBBLE, TRIM)
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -70,12 +71,12 @@ VAULT = TUBE + ((0.17, 0.705), (0.09, 0.73), (0.0, 0.745))
 WINDOWS, RIBS = (0.15, 0.52, 0.5), (0.665, 0.745, 0.5)
 STEM = vd.Stem((0.12, 0.26), (0.16, 0.42), CONCRETE.colour, neck=-0.4)
 
-TOWERS = vd.Legs(0.13, STEEL, STEEL, top=-0.03)
+TOWERS = vd.Legs(0.13, STEEL, STEEL, top=-0.03, split=True)
 PARAPET = vd.Lattice(-0.03, 0.15, STEEL, pitch=0.125)
 
 TIERS = {
     "rail_60_elevated": steel(rp.RAIL_060, on(STEEL), GIRDER),
-    "rail_80_elevated": steel(rp.RAIL_080, on(RUBBLE), GIRDER),
+    "rail_80_elevated": steel(rp.RAIL_080, on(DARK_RUBBLE), GIRDER),
     "rail_80b_elevated": steel(rp.RAIL_080B, on(CONCRETE)),
     "rail_100_elevated": steel(
         rp.RAIL_100, on(BLOCKS), replace(TRUSS, lean=0.23)),
@@ -96,7 +97,7 @@ TIERS = {
         PARAPET)),
     "rail_240_elevated": ballasted(rp.RAIL_240, (
         vd.Slab(0.03, STEEL), TOWERS, replace(PARAPET, top=0.18),
-        vd.Portals(0.18, 0.69, 0.15, STEEL))),
+        vd.Portals(0.18, 0.69, 0.15, STEEL, member=0.015))),
     "rail_280_elevated": ballasted(rp.RAIL_280, (
         vd.Shell(TROUGH, CONCRETE), STEM)),
     "rail_320_elevated": ballasted(rp.RAIL_320, (

@@ -59,7 +59,7 @@ from tools.threed import way_surface as ws
 from tools.threed.bespoke import bake_atlas
 from tools.threed.building_kit import AMBIENT, rewrite_images
 from tools.threed.frame import Frame
-from tools.threed.hex_synth import HexGeom
+from tools.threed.hex_synth import HexGeom, hash_noise01
 from tools.threed.livery import render_owned
 from tools.threed.old_sheets import REPO
 from tools.threed.render import (ELEV, PIXELS_PER_UNIT, SQUARE_VIEW, HexCamera,
@@ -381,17 +381,64 @@ class Deck:
 
 
 @dataclass(frozen=True)
+class Logs(Deck):
+    """A deck of logs from edge to edge, one about every `log`: their round
+    backs on top, dark between them, darkest under the rails of a track,
+    `track_half` from the axis.  From the side it shows beams under them,
+    the sawn end of one about every `pitch`."""
+    log: float = 1 / 15
+    pitch: float = 0.125
+    end_color: RGB = (232, 198, 116)
+    track_half: float = 0.0
+
+    def build(self, add, span, deck):
+        half = span.length_half
+        (ax, ay, _), (ox, oy, _) = (
+            add._rot((0.0, y, 0.0)) for y in (1.0, -half))
+        fr = Frame((ax, ay), origin=(ox, oy))
+        base, end = (np.array(c, float) for c in (self.color, self.end_color))
+        log, pitch = (2 * half / round(2 * half / d)
+                      for d in (self.log, self.pitch))
+        track, thick, climb = self.track_half, -self.bottom_z, span.deck_at
+
+        def top(wx, wy, sx, sy):
+            s, p = fr.local(wx, wy)
+            n, at = np.floor(s / log), s / log % 1.0
+            k = np.where(at < 0.3, 0.74, np.where(at < 0.7, 1.16, 1.0))
+            k = np.where((at < 0.3) & (np.abs(p) < track), 0.5, k)
+            k = k * (0.92 + 0.16 * _grain(n + 50, np.floor(p / 0.05) + 50))
+            return base * k[:, None], np.ones(len(wx), bool)
+
+        def side(wx, wy, sx, sy, wz):
+            s, p = fr.local(wx, wy)
+            down = (climb(s - half) - wz) / thick
+            sawn = (np.abs(s / pitch % 1.0 - 0.5) * pitch < 0.021) \
+                & (np.abs(down - 0.6) < 0.32) & (np.abs(p) > self.half_w - 0.01)
+            k = np.where(np.abs(p) < self.half_w - 0.01, 0.6, 1.0) \
+                + 0.5 * _grain(np.floor(s / 0.03) + 50,
+                                   np.floor(down * 4) + 50)
+            return np.where(sawn[:, None], end, base * k[:, None]), \
+                np.ones(len(wx), bool)
+        side.wants_z = True
+        add(-half, half, -self.half_w, self.half_w, span.z(self.bottom_z),
+            span.z(-0.002), self.color, force_layer="back", shader=side)
+        add(-half, half, -self.half_w, self.half_w, span.z(-0.002),
+            span.z(0.0), self.color, force_layer="back", shader=top)
+
+
+def _grain(a, b):
+    return hash_noise01(a.astype(np.uint32), b.astype(np.uint32))
+
+
+@dataclass(frozen=True)
 class Trestle:
     """Timber trestle: bents across the deck, a whole number per tile
-    about `pitch` apart and set off the tile edges, so neighbouring
-    tiles' bents do not double.  A bent is `n_posts` round posts from the
-    ground into the deck, a cap beam under the deck and another every
-    height step up from the ground, so the bents of stacked pillar images
-    run on into each other; where less than `min_post` of post shows
-    under the cap there is no bent.  As a pillar it is the same bents a
-    step high.  Back layer, as the viewer-side bent is no railing."""
+    about `pitch` apart, one at the pier's place.  A bent is `n_posts`
+    round posts from the ground into the deck and a cap beam; where less
+    than `min_post` of post shows under the cap there is no bent.  Back
+    layer."""
     post_half: float = 0.028
-    color: RGB = (150, 130, 82)
+    color: RGB = (142, 120, 74)
     cap_color: RGB = (86, 68, 28)
     pitch: float = 0.5
     n_posts: int = 5
@@ -399,12 +446,14 @@ class Trestle:
     min_post: float = 0.04
 
     def build(self, add, span, deck):
-        n = max(1, round(2.0 * span.length_half / self.pitch))
+        half = span.length_half
+        n = max(1, round(2.0 * half / self.pitch))
         w = deck.half_w - self.post_half
-        thick = self.post_half + 0.006  # the caps clasp the posts
+        thick = self.post_half + 0.006  # the cap clasps the posts
         for i in range(n):
-            along = (-span.length_half
-                     + (i + 0.5) * 2.0 * span.length_half / n)
+            along = span.pier(thick) - i * 2.0 * half / n
+            if along < -half:
+                along += 2.0 * half
             ground, top = span.ground_at(along), span.deck_at(along)
             cap = top + deck.bottom_z - 2.0 * self.cap_half
             if cap - ground < self.min_post:
@@ -416,42 +465,49 @@ class Trestle:
                         add.face([(side + x, along + y, z) for (x, y), z in (
                             (p, ground), (q, ground), (q, top), (p, top))],
                             self.color, "back")
-            beams = [cap]
-            while beams[-1] - span.grid.step > ground:
-                beams.append(beams[-1] - span.grid.step)
-            for z in beams:
-                add(along - thick, along + thick,
-                    -deck.half_w, deck.half_w, z, z + 2.0 * self.cap_half,
-                    self.cap_color, force_layer="back")
+            add(along - thick, along + thick, -deck.half_w, deck.half_w,
+                cap, cap + 2.0 * self.cap_half, self.cap_color,
+                force_layer="back")
 
 
 @dataclass(frozen=True)
 class Railing:
-    """Post-and-rail fence along both deck edges: posts every `pitch`,
-    rounded to a whole number per tile, from the deck top to `top_z`, and
-    `bars`, each from one height to another.  Layer per quad, so the
-    viewer-side railing lands in the Front slice."""
+    """Timber fence along both deck edges: posts every `pitch`, rounded to
+    a whole number per tile, from `foot_z`, down the side of the deck, to
+    a light rail at `top_z` over a dark one, both on two struts from each
+    post, and a bar between.  Layer per quad, so the viewer-side railing
+    lands in the Front slice."""
     top_z: float
     color: RGB
-    bars: tuple[tuple[float, float], ...]
+    rail_color: RGB
+    foot_z: float = 0.0
     pitch: float = 0.125
-    post_half: float = 0.012
-    bar_half: float = 0.012
+    half: float = 0.011
 
     def build(self, add, span, deck):
-        length_half = span.length_half
+        length_half, h, top = span.length_half, self.half, self.top_z
         n = max(1, round(2.0 * length_half / self.pitch))
-        for side in (-deck.half_w, +deck.half_w):
-            for i in range(n):
-                along = ((i + 0.5) / n * 2.0 - 1.0) * length_half
+        bay = 2.0 * length_half / n
+        for side in (-deck.half_w - h, deck.half_w + h):
+            def at(along, z):
+                return (side, along, z + span.deck_at(along))
+            for i in range(n + 1):
+                along = i * bay - length_half
+                lo, hi = max(along - h, -length_half), min(along + h,
+                                                           length_half)
                 lift = span.deck_at(along)
-                add(along - self.post_half, along + self.post_half,
-                    side - self.post_half, side + self.post_half,
-                    lift, self.top_z + lift, self.color)
-            for lo, hi in self.bars:
-                add(-length_half, +length_half,
-                    side - self.bar_half, side + self.bar_half,
-                    span.z(lo), span.z(hi), self.color)
+                add(lo, hi, side - h, side + h, self.foot_z + lift,
+                    top + lift, self.color)
+                for way in (-1, 1):
+                    if 0 <= i + way <= n:
+                        for foot, head, reach in ((0.35, 0.6, 0.35),
+                                                  (0.6, 0.9, 0.5)):
+                            add.beam(at(along, foot * top),
+                                     at(along + way * reach * bay, head * top),
+                                     0.6 * h, self.color)
+            for z, c in ((0.65 * top, self.color), (top, self.rail_color)):
+                add(-length_half, length_half, side - h, side + h,
+                    span.z(z - 0.015), span.z(z), c)
 
 
 def _lattice(add, chord_a, chord_b, web: str, half: float, color,
@@ -776,7 +832,7 @@ class BridgeParams:
     ground.  `name` is the asset stem; the hex atlas is `<name>_hex.png`
     next to the tier's `.dat`."""
     name: str
-    track: Part
+    track: Part | None = None
     sides: tuple[Part, ...] = ()
     deck: Deck | None = None
     support: Part | None = None
