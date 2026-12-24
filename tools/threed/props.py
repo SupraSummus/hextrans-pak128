@@ -453,10 +453,12 @@ def chamfered(l0, l1, w, c):
 
 
 def motorcar(model, fr: Frame, s, p, colour, *, a=0.0, kind="saloon",
-             hood=None):
+             hood=None, glass=None):
     """A car centred on `(s, p)`, its bonnet turned `a` degrees from
-    `s`: `saloon`, `estate`, `van` or `old`, its roof of colour `hood`.  0.41 long, as pak128 draws
-    those parked by its buildings; its traffic is smaller."""
+    `s`: `saloon`, `hatch`, `estate`, `van`, `old` or the upright
+    `vintage`, its roof of colour `hood` and all its panes of colour
+    `glass`.  0.41 long, as pak128 draws those parked by its buildings;
+    its traffic is smaller."""
     f = along(fr, s, p, a)
     l, w, c = 0.205, 0.08, 0.032
     zs, zw = 0.022, 0.074
@@ -467,11 +469,15 @@ def motorcar(model, fr: Frame, s, p, colour, *, a=0.0, kind="saloon",
     foot, top = {"saloon": ((-0.13, 0.085), (-0.075, 0.02)),
                  "estate": ((-0.19, 0.085), (-0.165, 0.02)),
                  "van": ((-0.195, 0.14), (-0.185, 0.09)),
-                 "old": ((-0.14, 0.035), (-0.12, 0.015))}[kind]
-    zt = zw + {"van": 0.085, "old": 0.065}.get(kind, 0.048)
+                 "old": ((-0.14, 0.035), (-0.12, 0.015)),
+                 "hatch": ((-0.17, 0.1), (-0.14, 0.04)),
+                 "vintage": ((-0.16, 0.02), (-0.155, 0.01))}[kind]
+    zt = zw + {"van": 0.085, "old": 0.065, "hatch": 0.057,
+               "vintage": 0.09}.get(kind, 0.048)
     ring_solid(model, f, rect(*foot, -w * 0.88, w * 0.88), zw,
-               rect(*top, -w * 0.72, w * 0.72), zt, CAR_PANE,
-               side_color=colour if kind == "van" else CAR_PANE, material=GLASS)
+               rect(*top, -w * 0.72, w * 0.72), zt,
+               glass or CAR_PANE, material=GLASS,
+               side_color=colour if kind == "van" else glass or CAR_PANE)
     ring_solid(model, f, rect(*top, -w * 0.74, w * 0.74), zt,
                rect(*top, -w * 0.68, w * 0.68), zt + 0.008,
                hood or colour)
@@ -481,8 +487,8 @@ def motorcar(model, fr: Frame, s, p, colour, *, a=0.0, kind="saloon",
                  zw + (zt - zw) * t)
                 for t, q, side in ((0.1, 0.06, -1), (0.1, 0.06, 1),
                                    (0.9, 0.053, 1), (0.9, 0.053, -1))]
-        add_face(model, [f.world(*at) for at in ring], WINDSCREEN,
-                 outward=f.world(0, 0, 0))
+        add_face(model, [f.world(*at) for at in ring],
+                 glass or WINDSCREEN, outward=f.world(0, 0, 0))
     for side in (-1, 1):
         for end, lamp in ((l, (250, 246, 214)), (-l, (170, 30, 26))):
             add_block(model, f, *sorted((end * 0.93, end * 0.985)),
