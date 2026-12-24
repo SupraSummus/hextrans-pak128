@@ -8,7 +8,7 @@ from __future__ import annotations
 
 from tools.threed.plot import gateway, limb, on_wall, sashes
 from tools.threed.props import (
-    along, person, plot_ground, plot_of, shade)
+    along, person, pitched, plot_ground, plot_of, shade)
 from tools.threed.render import Model
 from tools.threed.sights import parasol
 from tools.threed.solids import (
@@ -189,7 +189,7 @@ def cart(model):
 
 
 def cafe(model):
-    """A laid table, two parasols and the telephone box."""
+    """A laid table and two parasols."""
     f = along(FR, 0.56, 0.95)
     add_block(model, f, -0.07, 0.07, -0.13, 0.13, 0.05, 0.085, LINEN,
               top_shader=flowers(LINEN, (200, 220, 240), (240, 200, 200),
@@ -200,6 +200,10 @@ def cafe(model):
         add_block(model, f, x - 0.02, x + 0.02, q - 0.02, q + 0.02, 0.0, 0.09, c)
     for s, p in ((0.42, 1.03), (0.27, 0.88)):
         parasol(model, FR, s, p, ((255, 20, 20), WHITE), r=0.12, h=0.19)
+
+
+def telephone(model):
+    """The box, yellow."""
     s, p, yellow = -0.07, 1.04, (255, 206, 40)
     for a in (-0.045, 0.045):
         for b in (-0.045, 0.045):
@@ -211,15 +215,8 @@ def cafe(model):
               yellow)
 
 
-def market():
-    model = Model()
-    plot_ground(model, PLOT, DIMS, yard(FR, COBBLE, setts=0.035, blotch=0.2,
-                                        grain=0.5))
-    old_wall(model, -1.23, 0.86, -1.23, -1.17, 0.25)
-    old_wall(model, -1.23, -1.17, -1.17, 1.23, 0.27)
-    tower(model)
-    inn(model)
-
+def booths(model):
+    """The stalls of the summer."""
     for p, colours in ((-0.375, ((46, 112, 176), (166, 220, 246))),
                        (0.115, ((206, 112, 132), (244, 184, 196))),
                        (0.71, ((170, 34, 62), (232, 140, 168)))):
@@ -228,8 +225,57 @@ def market():
           back=True)
     booth(model, -0.45, -0.17, 0.4, STALL_YELLOW,
           ((255, 40, 240), (255, 240, 60)), back=True)
+
+
+def hut(model, s, p, *, back=False):
+    """A stall of the Christmas market: a boarded hut with a string of
+    lights along the open side, that towards `+s` unless it is `back`."""
+    f = along(FR, s, p, 180 if back else 0)
+    boards = masonry(f, STALL_WOOD, h=0.044, w=0.34, vary=0.2, joint=0.7)
+    pitched(model, f, -0.1, 0.1, -0.1, 0.1, 0.17, 0.25, boards, STALL_WOOD,
+            wall_colour=STALL_WOOD, over=0.012, thick=0.015)
+    on_wall(model, f, "s", 0.1, [0.0], 0.18, 0.07, 0.15, (70, 40, 24))
+    for k in range(6):
+        q = -0.1 + 0.04 * k
+        add_block(model, f, 0.115, 0.125, q - 0.011, q + 0.011, 0.15, 0.17,
+                  ((40, 170, 60), (240, 40, 40), WHITE)[k % 3])
+
+
+def christmas(model):
+    for p in (-0.6, -0.375, -0.15, 0.5, 0.725):
+        hut(model, 1.09, p, back=True)
+    for p in (-0.84, -0.615, -0.39):
+        hut(model, -0.5, p)
+    for p in (0.2, 0.425, 0.65):
+        hut(model, 0.42, p)
+    for p in (0.3, 0.525):
+        hut(model, 0.1, p)
+    hut(model, 0.42, -0.44, back=True)
+    wood = (84, 40, 30)
+    for s, a, b in ((1.18, 0.2, 1.1), (-0.32, -0.95, 0.0)):
+        for p in (a, b):
+            limb(model, FR, [(s, p, 0.0), (s, p, 0.42)], 0.024, wood)
+        for z in (0.41, 0.36):
+            limb(model, FR, [(s, a, z), (s, (a + b) / 2, z - 0.05), (s, b, z)],
+                 0.012, WHITE)
+
+
+def market(snow=False):
+    model = Model()
+    plot_ground(model, PLOT, DIMS, yard(FR, COBBLE, setts=0.035, blotch=0.2,
+                                        grain=0.5))
+    old_wall(model, -1.23, 0.86, -1.23, -1.17, 0.25)
+    old_wall(model, -1.23, -1.17, -1.17, 1.23, 0.27)
+    tower(model)
+    inn(model)
+
+    if snow:
+        christmas(model)
+    else:
+        booths(model)
+        cafe(model)
+    telephone(model)
     cart(model)
-    cafe(model)
     # The column for posters.
     add_frustum(model, FR, 0.185, -0.165, 0.09, 0.09, 0.0, 0.29,
                 (240, 240, 130), n=18)

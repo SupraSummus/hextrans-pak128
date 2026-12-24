@@ -114,8 +114,8 @@ def canopy(here, there, over, fr: Frame, reach: Reach, look: Look):
     furniture(here, fr, reach, z=0.27, posts=False)
     pillars(here, fr, reach, 0.31)
     surface(over, fr, reach, [(-PLOT, 0.31), (-0.225, 0.375)],
-            look.roof(PLANK), t=0.032, side=FASCIA,
-            shader=planks(fr, look, reach))
+            PLANK, t=0.032, side=FASCIA,
+            shader=planks(fr))
 
 
 # The arch over the platform and the way, as places on pak128's plot.
@@ -137,7 +137,7 @@ def arch(here, there, over, fr: Frame, reach: Reach, look: Look):
     for p in (0.0, *frames(reach)):
         limb(here, fr, [(BACK, p, 0.31), (BACK, p, 0.41)], 0.035, OWNER[4])
     roof = [(across(reach, s), z) for s, z in ARCH]
-    surface(over, fr, reach, roof, look.roof(PLANK), t=0.026,
-            side=FASCIA, shader=planks(fr, look, reach))
+    surface(over, fr, reach, roof, PLANK, t=0.026,
+            side=FASCIA, shader=planks(fr))
     end_beam(over, fr, reach, [(s, z - 0.015) for s, z in roof], 0.026,
              OWNER[5])

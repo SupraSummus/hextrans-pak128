@@ -17,7 +17,7 @@ from tools.threed.render import Model
 from tools.threed.sights import netting, parasol
 from tools.threed.solids import (
     add_block, add_face, add_frustum, add_solid)
-from tools.threed.textures import stripes, yard
+from tools.threed.textures import _cells, stripes, thawed, yard
 from tools.threed.trees import MOUND, SPINDLE, tree
 
 from .lorry import pickup
@@ -64,7 +64,12 @@ def turf(fr, box, lines, ground, *, pitch, worn=()):
         on = over.sum(1) > 1
         rgb[on] = over[on]
         return rgb, keep
-    return shader
+
+    def tufts(wx, wy, sx, sy):
+        s, p = fr.local(wx, wy)
+        return (s > s0) & (s < s1) & (p > p0) & (p < p1) \
+            & (_cells(sx, sy) < 0.12)
+    return thawed(shader, tufts)
 
 
 def corner_flag(model, fr, s, p):

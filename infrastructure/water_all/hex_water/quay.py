@@ -86,7 +86,7 @@ def quay(model, fr: Frame, shore: Shore, look: Look, deck, *, wall=-0.02,
                  shader=masonry(f, STONE, h=0.072, w=0.2, vary=0.16,
                                 joint=0.92))
     top = [fr.world(s, p, shore.step) for s, p in shore.ring]
-    floor = yard(fr, look.lawn(deck), **paint)
+    floor = yard(fr, deck, **paint)
     for k in range(1, len(top) - 1, 2):
         add_face(model, [top[0], top[k], top[k + 1],
                          top[min(k + 2, len(top) - 1)]], deck,
@@ -96,7 +96,7 @@ def quay(model, fr: Frame, shore: Shore, look: Look, deck, *, wall=-0.02,
         out, inn = (shore.upto(line, wall, 1)
                     for line in (list(shore.ring), shore.inner(0.05)))
         for (a, b), (c, d) in zip(zip(out, out[1:]), zip(inn, inn[1:])):
-            curb(m, fr, (a, b, d, c), 0.0, 0.13, look.roof(COPING))
+            curb(m, fr, (a, b, d, c), 0.0, 0.13, COPING)
         line = shore.upto(shore.inner(0.02), wall, -1)
         if rails:
             guard(m, fr, line, 0.0, 0.1, RAIL, step=0.13, closed=False)

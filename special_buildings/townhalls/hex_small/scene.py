@@ -30,6 +30,7 @@ from tools.threed.plot import (
 from tools.threed.props import (
     along, bench, fir, pitched, rect, ring_solid, shade, shrub)
 from tools.threed.render import Model
+from tools.threed.snow import under_snow
 from tools.threed.sights import steps
 from tools.threed.solids import (
     Frame, add_block, add_face, add_frustum, add_roof, add_spheroid)
@@ -48,7 +49,7 @@ def desert(model, fr: Frame, look: Look):
         return roofing(f, colour, course=0.035, tab=0.045)
 
     brick, trim = (206, 136, 100), (214, 180, 142)
-    slates, copper = look.roof((172, 165, 145)), look.roof((96, 124, 136))
+    slates, copper = (172, 165, 145), (96, 124, 136)
     dark, timber = (64, 56, 62), (150, 98, 66)
     paved(model, fr, look, (236, 200, 164), setts=0.05, grain=0.08)
     coat = masonry(fr, brick, vary=0.12)
@@ -80,7 +81,7 @@ def desert(model, fr: Frame, look: Look):
                          f.world(out + 0.07, wide + 0.07, 0.34),
                          f.world(out, wide, 0.4), f.world(out, -wide, 0.4)],
                  slates, outward=f.world(0, 0, 0),
-                 shader=fine(along(f, 0, 0, 90), look.roof((200, 172, 140))))
+                 shader=fine(along(f, 0, 0, 90), (200, 172, 140)))
         add_block(model, f, out, out + 0.07, -wide - 0.07, wide + 0.07, 0.32,
                   0.34, trim)
 
@@ -136,13 +137,12 @@ def desert(model, fr: Frame, look: Look):
 
     leaf = (196, 176, 66)
     broadleaf(model, fr, 0.49, 0.5, 0.5, 0.15, look, leaf)
-    shrub(model, fr, -0.52, -0.48, 0.09, colour=leaf, snow=look.snow)
+    shrub(model, fr, -0.52, -0.48, 0.09, colour=leaf)
     for s, p, h in ((-0.3, -0.52, 0.19), (0.32, -0.42, 0.2),
                     (0.5, -0.53, 0.13), (-0.52, 0.5, 0.2)):
-        fir(model, fr, s, p, h, r=0.4 * h, colour=shade(leaf, 0.85),
-            snow=look.snow)
-    shrub(model, fr, 0.27, -0.55, 0.05, colour=leaf, snow=look.snow)
-    shrub(model, fr, 0.55, -0.33, 0.05, colour=leaf, snow=look.snow)
+        fir(model, fr, s, p, h, r=0.4 * h, colour=shade(leaf, 0.85))
+    shrub(model, fr, 0.27, -0.55, 0.05, colour=leaf)
+    shrub(model, fr, 0.55, -0.33, 0.05, colour=leaf)
 
 
 def disc(model, f: Frame, s, z, r, colour):
@@ -156,8 +156,7 @@ def disc(model, f: Frame, s, z, r, colour):
 def rmax(model, fr: Frame, look: Look):
     """Orange brick under one green gable, a white portico over the red
     door, topiary on the lawn, cobbles and a red bench down the side."""
-    brick, white, green = (232, 142, 48), (244, 244, 236), look.roof(
-        (88, 130, 98))
+    brick, white, green = (232, 142, 48), (244, 244, 236), (88, 130, 98)
     glass, red = (96, 116, 142), (186, 24, 24)
     paved(model, fr, look, (150, 152, 138), zones=[
         (-0.52, -0.14, -0.6, -0.39, (126, 158, 64)),
@@ -205,7 +204,7 @@ def rmax(model, fr: Frame, look: Look):
     pitched(model, f, 0.0, 0.15, -0.2, 0.2, 0.67, 0.79, dentils,
             shade(white, 0.95), z0=0.59, wall_colour=white, over=0.015)
 
-    leaf = look.lawn((24, 124, 20))
+    leaf = (24, 124, 20)
     for s in (-0.31, 0.34):
         for z, r in ((0.11, 0.06), (0.21, 0.045)):
             add_spheroid(model, fr, s, -0.5, z, r, leaf, rings=6, n=10)
@@ -226,7 +225,7 @@ def model_of(name, face, snow=False) -> Model:
     model = Model()
     TOWNHALLS[name][2](model, along(edge_frame(face), 0.0, 0.0, 90),
                        Look(snow))
-    return model
+    return under_snow(model) if snow else model
 
 
 def square_views():

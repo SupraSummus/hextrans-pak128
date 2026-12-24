@@ -67,12 +67,12 @@ def silo(model, fr: Frame, look: Look):
     add_block(model, fr, s0, s1, p0, p1, 0.0, H, SILO,
               side_shader=ringed(fr, SILO, shade(SILO, 0.62), pitch=0.105,
                                  stain=(146, 122, 104)),
-              top_shader=felt(fr, look.roof((160, 154, 140))))
+              top_shader=felt(fr, (160, 154, 140)))
     rim = [(s0 + 0.01, p0 + 0.01), (s1 - 0.01, p0 + 0.01),
            (s1 - 0.01, p1 - 0.01), (s0 + 0.01, p1 - 0.01)]
     guard(model, fr, rim, H, 0.11, (132, 126, 128), step=0.14)
     add_block(model, fr, s0 + 0.03, s0 + 0.2, p0 + 0.08, p0 + 0.24, H, H + 0.06,
-              look.roof((158, 152, 138)), side_color=(120, 116, 108))
+              (158, 152, 138), side_color=(120, 116, 108))
     limb(model, fr, [(0.42, 0.36, H + 0.02), (0.55, 0.46, H + 0.06)], 0.02,
          IRON)
     for q in (0.345, 0.385):            # the ladder up the front
@@ -113,7 +113,7 @@ def hopper(model, fr: Frame, look: Look):
         add_face(model, [fr.world(*a[:2], 0.0), fr.world(*b[:2], 0.0),
                          fr.world(*b), fr.world(*a)], HOPPER, outward=inside,
                  shader=coat)
-    top = weathered(look.roof((166, 172, 178)), look.roof((150, 116, 92)),
+    top = weathered((166, 172, 178), (150, 116, 92),
                     size=0.16, share=0.35)
     a, b, c, d = (fr.world(*q) for q in ring)
     for face in ((a, b, d), (b, c, d)):
@@ -126,7 +126,7 @@ def hopper(model, fr: Frame, look: Look):
     on_wall(model, fr, "back s", s0, (0.14,), 0.18, 0.02, 0.09, (150, 118, 26))
     # The gallery round the roof and the stair along its falling edge.
     e = 0.025
-    deck = look.roof(LILAC)
+    deck = LILAC
     walk = [(s0 + e, p1 - e, 0.89), (s0 + e, p0 + e, 0.82)]
     stair = [(s0 + e, p0 + e, 0.82), (s1 - e, p0 + e, 0.57),
              (TOWER[0], TOWER[2] + e, 0.44)]
@@ -153,7 +153,7 @@ def belt(model, fr: Frame, look: Look):
     """The roof over the belt from side to side, lit along its edge, and
     the coal under and before it."""
     s0, s1, z = -0.57, 0.57, 0.25
-    top = felt(fr, look.roof(SLAB))
+    top = felt(fr, SLAB)
     for a, b, c, d in ((s0, s1, -0.01, 0.16), (BUNKER[1], TOWER[0], 0.16, 0.5)):
         add_block(model, fr, a, b, c, d, z, z + 0.028, SLAB, top_shader=top)
     for k in range(15):
@@ -165,8 +165,8 @@ def belt(model, fr: Frame, look: Look):
             limb(model, fr, [(s, p, 0.0), (s, p, z)], 0.035,
                  (156, 92, 44) if s > 0 else (110, 104, 116))
     add_block(model, fr, 0.5, 0.56, 0.03, 0.14, 0.0, z, (150, 122, 30))
-    coal = weathered(COAL, look.roof((40, 38, 34)), size=0.05,
-                     share=0.35 if look.snow else 0.55)
+    coal = weathered(COAL, (40, 38, 34), size=0.05,
+                     share=0.55)
     for s, p, r, h in ((0.22, -0.13, 0.26, 0.17), (-0.08, -0.12, 0.24, 0.2),
                        (-0.36, -0.12, 0.2, 0.17), (0.05, -0.28, 0.15, 0.07)):
         add_frustum(model, fr, s, p, r, r * 0.62, 0.0, h * 0.55, COAL, n=12,

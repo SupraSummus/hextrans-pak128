@@ -1,17 +1,29 @@
-"""Snow on a model, by one rule for buildings, ways and bridges: it lies
-on whatever faces up, but for what wheels keep clear."""
+"""Snow on a model, as pak128 drew it: `snowed` whitens ways and bridges,
+whose surface shows through, and `under_snow` covers buildings but for
+their edges and what is sheltered.
+
+It lies on whatever faces up.  A thing that has none, such as a car, is
+built `kept_clear` or of a `Swept` material, and a shader that changes in
+another way, as leaves and trodden ground do (`textures.thawed`), has the
+other one as its `winter`.
+"""
 from __future__ import annotations
 
+import functools
 import math
-from dataclasses import dataclass
+from dataclasses import asdict, dataclass
 
 import numpy as np
 
 from .hex_synth import value_noise
-from .render import Material, Model, quad_normal
+from .render import Material, Model, _triangle_coverage, quad_normal
 
-# The snow on ways and bridges, near that of the ground they lie on; roofs
-# have the whiter `textures.SNOW`.
+# On a level face of a building it comes out as (207, 207, 220): pak128
+# covered its buildings with the texture of the snowy climate.  Its pitched
+# roofs are whiter, (228, 226, 237) in the median, 190 off the sun.
+SNOW = np.array((220, 220, 234), float)
+ON_PITCH = np.array((236, 235, 246), float)
+# The snow on ways and bridges.
 ON_WAYS = np.array((224, 222, 236), float)
 DEEP = 0.88         # how white the snow turns what lies level
 
@@ -30,6 +42,24 @@ def on_bar(p0, p1) -> Swept | None:
     return Swept() if abs(p1[2] - p0[2]) > 0.5 * run else None
 
 
+def kept_clear(build):
+    """`build(model, ...)` of a thing that no snow lies on: a car, a man."""
+    @functools.wraps(build)
+    def clear(model, *args, **kw):
+        n = len(model.quads)
+        out = build(model, *args, **kw)
+        sweep(model, n)
+        return out
+    return clear
+
+
+def sweep(model: Model, start: int) -> None:
+    """Keep the snow off the faces from `start` on."""
+    model.quads[start:] = [
+        q[:8] + (Swept(**asdict(q[8] or Material())), q[9])
+        for q in model.quads[start:]]
+
+
 def whitened(rgb, depth: float = DEEP, light: float = 1.0, snow=ON_WAYS):
     """The colours `(n, 3)` under `snow`; `light` is what a level face
     gets in the camera they are painted for."""
@@ -46,25 +76,27 @@ def drift(x, y):
         + 0.3 * value_noise(x / 0.12, y / 0.12, 8) - 1.0
 
 
-def _snowy(shader, colour, depth, light, snow):
-    base = np.array(colour, float)
+def _painted(shader, colour, wx, wy, sx, sy, wz):
+    """What a face shows without snow."""
+    if shader is None:
+        return np.tile(np.array(colour, float), (len(wx), 1)), \
+            np.ones(len(wx), bool)
+    if getattr(shader, "wants_z", False):
+        return shader(wx, wy, sx, sy, wz)
+    return shader(wx, wy, sx, sy)
 
+
+def _snowy(shader, colour, depth, light):
     def at(wx, wy, sx, sy, wz=None):
-        if shader is None:
-            rgb = np.repeat(base[None], len(wx), 0)
-            keep = np.ones(len(wx), bool)
-        elif getattr(shader, "wants_z", False):
-            rgb, keep = shader(wx, wy, sx, sy, wz)
-        else:
-            rgb, keep = shader(wx, wy, sx, sy)
+        rgb, keep = _painted(shader, colour, wx, wy, sx, sy, wz)
         rgb = np.minimum(rgb, 255 / light)      # a wall's white, on its top
-        return whitened(rgb, depth, light, snow), keep
+        return whitened(rgb, depth, light), keep
     at.wants_z = getattr(shader, "wants_z", False)
     return at
 
 
-def snowed(model: Model, light: float = 1.0, snow=ON_WAYS) -> Model:
-    """The model under snow: every face that lies flatter than a steep
+def snowed(model: Model, light: float = 1.0) -> Model:
+    """A way or a bridge under snow: every face that lies flatter than a steep
     roof turns white, the flatter the whiter.  A shader with a `winter`
     says itself what it turns into, `None` for nothing (`trees.py`), and
     a `Swept` material how little of the snow stays."""
@@ -80,6 +112,149 @@ def snowed(model: Model, light: float = 1.0, snow=ON_WAYS) -> Model:
         if up > 0.45 and not (swept and not q[8].snow):
             depth = min(DEEP, 0.35 + 0.75 * (up - 0.45) / 0.55)
             q = q[:7] + (_snowy(q[7], q[4], depth * q[8].snow if swept
-                                else depth, light, snow), None, q[9])
+                                else depth, light), None, q[9])
+        out.quads.append(q)
+    return out
+
+
+# --- Buildings ----------------------------------------------------------------
+
+HOLDS = 0.2         # no snow stays on a face that points up less,
+ON_BALLS = 0.6      # nor on one of a dome
+SHELTER = 0.06, 0.8     # how far above a face something keeps it off
+BLOWN = 0.1         # and how far in the snow drifts under that
+RIDGE = 0.03        # how far down from its ridge a roof is bare
+BURIED = 0.035      # what ends lower than this over the ground is lost in it
+CELL = 0.01
+THIN = 0.02         # to either side: what is narrower keeps none off
+NARROW = 0.07       # and a ledge that is has no bare edge
+FAR = -9.0          # where there is nothing
+
+
+class _Tops:
+    """How high the model without its trees reaches over each point of the
+    plan, and how high what is wide enough to `shelter` it, no pole, wire
+    or rail, `BLOWN` from its edge."""
+
+    def __init__(self, model: Model):
+        verts = np.array(model.verts, float)
+        self.origin = verts[:, :2].min(0) - 0.05
+        w, h = np.ceil((verts[:, :2].max(0) + 0.05 - self.origin)
+                       / CELL).astype(int)
+        self.high = np.full((h, w), FAR, np.float32)
+        plan = np.c_[(verts[:, :2] - self.origin) / CELL, verts[:, 2]]
+        for q in model.quads:
+            if hasattr(q[7], "winter"):
+                continue
+            at = plan[list(q[:4])]
+            for tri in ((0, 1, 2), (0, 2, 3)):
+                got = _triangle_coverage(at[list(tri)], h, w)
+                if got is None:
+                    continue
+                y, x, _, inside, z = got
+                part = self.high[y:y + z.shape[0], x:x + z.shape[1]]
+                np.maximum(part, np.where(inside, z, FAR), out=part)
+        self.shelter = self.high
+        for pick, reach in ((np.minimum, THIN), (np.maximum, THIN),
+                            (np.minimum, BLOWN)):
+            n = round(reach / CELL)
+            for axis in (0, 1):
+                self.shelter = functools.reduce(pick, (
+                    np.roll(self.shelter, k, axis) for k in range(-n, n + 1)))
+
+
+def _width(p) -> float:
+    """How wide a flat face of four corners is, whichever way it runs."""
+    p = np.asarray(p, float)
+    longest = max(math.dist(a, b) for a, b in zip(p, np.roll(p, -1, 0)))
+    return math.hypot(*np.cross(p[2] - p[0], p[3] - p[1])) / 2 \
+        / max(longest, 1e-9)
+
+
+def _buried(p) -> bool:
+    """Whether a side stands on the ground and is lower than the snow is
+    deep: a kerb, or the rim of a plot."""
+    z = [q[2] for q in p]
+    return min(z) > -BURIED and max(z) < BURIED
+
+
+def _top(high, origin, x, y):
+    h, w = high.shape
+    i = np.floor((x - origin[0]) / CELL).astype(int)
+    j = np.floor((y - origin[1]) / CELL).astype(int)
+    on = (i >= 0) & (i < w) & (j >= 0) & (j < h)
+    return np.where(on, high[np.clip(j, 0, h - 1), np.clip(i, 0, w - 1)], FAR)
+
+
+ROUND = [(1, 0), (0.7, 0.7), (0, 1), (-0.7, 0.7), (-1, 0), (-0.7, -0.7),
+         (0, -1), (0.7, -0.7)]
+
+
+def _domed(q) -> bool:
+    """Whether a quad is a piece of a ball: a cone leans alike all over."""
+    return q[9] is not None and abs(q[9][0][2] - q[9][2][2]) > 1e-3
+
+
+def _covered(shader, colour, normal, narrow, high, shelter, origin):
+    """Snow over what `shader` paints on a face, but where something keeps
+    it off, and unless it is `narrow` along its edge and its ridge."""
+    least, most = SHELTER
+    nx, ny, nz = (float(c) for c in normal)
+    gx, gy = -nx / nz, -ny / nz             # how it climbs
+    slope = math.sqrt(gx * gx + gy * gy)
+    snow = SNOW + (ON_PITCH - SNOW) * min(slope / 0.35, 1)
+
+    def at(wx, wy, sx, sy, wz):
+        rgb, keep = _painted(shader, colour, wx, wy, sx, sy, wz)
+        wave = drift(2.5 * wx, 2.5 * wy)
+
+        def edge(r):
+            """Within `r` of a drop."""
+            near = np.zeros(len(wx), bool)
+            for a, b in ROUND:
+                dx, dy = a * r, b * r
+                near |= wz + gx * dx + gy * dy \
+                    - _top(high, origin, wx + dx, wy + dy) > least
+            return near & (wz > least)
+        r = 0.004 + 0.012 * wave
+        over = _top(shelter, origin, wx + 0.03 * wave, wy + 0.03 * wave) - wz
+        bare = (over > least) & (over < most)
+        if not narrow:
+            bare |= edge(r)
+        if slope > 0.2 and not narrow:
+            up = RIDGE * (1 + wave)
+            # Not nearer than the map can tell.
+            bare |= (up > 1.5 * CELL) & (_top(
+                high, origin, wx + up * gx / slope, wy + up * gy / slope) < wz)
+        k = 0.97 + 0.06 * value_noise(wx / 0.09, wy / 0.09, 3)
+        k = np.where(edge(r + 0.016), 1.1 * k, k)
+        if getattr(shader, "pane", False):
+            keep = keep | ~bare
+        return np.where(bare[:, None], rgb, snow * k[:, None]), keep
+    at.wants_z = True
+    return at
+
+
+def under_snow(model: Model) -> Model:
+    """A building under snow, which covers every face that is not steep
+    and has nothing above it, and buries a kerb.  A shader with a `winter`
+    says itself what it turns into, and nothing lies on a `Swept`
+    material."""
+    tops = _Tops(model)
+    out = Model()
+    out.verts = list(model.verts)
+    for q in model.quads:
+        if hasattr(q[7], "winter"):
+            if q[7].winter:
+                out.quads.append(q[:7] + (q[7].winter,) + q[8:])
+            continue
+        at = [model.verts[i] for i in q[:4]]
+        n, swept = quad_normal(at), isinstance(q[8], Swept)
+        if n[2] <= HOLDS and not swept and _buried(at):
+            continue
+        if n[2] > (ON_BALLS if _domed(q) else HOLDS) and not swept:
+            q = q[:7] + (_covered(q[7], q[4], n, _width(at) < NARROW,
+                                  tops.high, tops.shelter, tops.origin),
+                         None, q[9])
         out.quads.append(q)
     return out

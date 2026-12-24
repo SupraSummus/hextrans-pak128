@@ -4,7 +4,7 @@ from __future__ import annotations
 import numpy as np
 
 from tools.threed.solids import Frame
-from tools.threed.textures import water
+from tools.threed.textures import _cells, cloud, thawed, water
 
 
 def shore(s, p, outline):
@@ -23,9 +23,11 @@ def shore(s, p, outline):
 
 def pools(fr: Frame, ground, colour, outlines, *, bank=(120, 128, 84),
           rim=0.025):
-    """`ground` with water in the `outlines`, each in a `rim` of `bank`."""
+    """`ground` with water in the `outlines`, each in a `rim` of `bank`;
+    in winter it is ice with the marks of skates, and tufts of the ground
+    show through the snow."""
     wet = water(fr, colour)
-    bank = np.array(bank, float)
+    bank, ice = np.array(bank, float), np.array((206, 216, 240), float)
 
     def shader(wx, wy, sx, sy):
         rgb, keep = ground(wx, wy, sx, sy)
@@ -35,4 +37,14 @@ def pools(fr: Frame, ground, colour, outlines, *, bank=(120, 128, 84),
         on = deep > 0
         rgb[on] = wet(wx, wy, sx, sy)[0][on]
         return rgb, keep
+
+    def frozen(wx, wy, sx, sy):
+        rgb, keep = ground.winter(wx, wy, sx, sy)
+        s, p = fr.local(wx, wy)
+        on = np.max([shore(s, p, o) for o in outlines], axis=0) > 0
+        marks = np.abs(cloud(s, p, 0.3, 5) - 0.5) % 0.12 < 0.02
+        rgb[on] = (ice * np.where(marks, 0.86, 1.0)[:, None])[on]
+        return rgb, keep
+    thawed(ground, lambda wx, wy, sx, sy: _cells(sx, sy) < 0.12)
+    shader.winter = frozen
     return shader

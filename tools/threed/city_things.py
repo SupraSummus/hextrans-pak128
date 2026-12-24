@@ -17,6 +17,7 @@ from .props import (
     truck)
 from .render import METAL, SUN_DIR
 from .shaders import plaster, speckle_shader
+from .snow import sweep
 from .solids import (
     Frame, add_block, add_face, add_frustum, add_solid, add_spheroid)
 from .textures import stripes
@@ -118,8 +119,9 @@ def statue(model, fr: Frame, at, z, *, h, colour, pose="standing", turn=0.0,
     """A figure `h` high looking `turn` degrees from the front: `standing`
     in a long robe with a staff at its shoulder, `sitting` in a wide one,
     a `bust` in a cloak, a `rider` with his lance on a horse, or a `stone`
-    table, the wind having worn away its foot."""
-    f = along(fr, *at, turn)
+    table, the wind having worn away its foot.  Snow lies on the stone
+    only."""
+    f, start = along(fr, *at, turn), len(model.quads)
     stone = carved(colour)
 
     def limb(a, b, w, c=colour):
@@ -207,6 +209,8 @@ def statue(model, fr: Frame, at, z, *, h, colour, pose="standing", turn=0.0,
         boulder(model, f, (0.02 * h, 0), z + 0.66 * h,
                 size=(0.42 * h, 0.76 * h), h=0.26 * h, colour=colour,
                 top=shade(colour, 1.12))
+    if pose != "stone":
+        sweep(model, start)
 
 
 def bench(model, fr: Frame, at, z, *, size, colour, turn=0.0):

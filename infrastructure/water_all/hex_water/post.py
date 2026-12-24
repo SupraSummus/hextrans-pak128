@@ -24,7 +24,7 @@ def dock(model, fr: Frame, shore: Shore, look: Look):
 
 
 def tin_roof(model, f: Frame, a, b, c, d, eave, rise, look: Look):
-    vaulted(model, f, a, b, c, d, eave, rise, None, look.roof(ROOF), z0=eave,
+    vaulted(model, f, a, b, c, d, eave, rise, None, ROOF, z0=eave,
             n=8, wall_colour=shade(ROOF, 0.55),
             tiles=lambda g, col: seams(g, col, pitch=0.05))
 
@@ -81,14 +81,14 @@ def office(model, fr: Frame, look: Look):
         on_wall(model, fr, side, wall, (-0.18,), 0.012, z + 0.09, z + 0.18,
                 OFFICE, 0.01)
     add_block(model, fr, -0.1, -0.02, -0.065, 0.025, eave, 0.57,
-              look.roof((112, 116, 94)), side_color=(84, 88, 68))
+              (112, 116, 94), side_color=(84, 88, 68))
     for k in range(3):
         c = 0.5 + 0.025 * k
         add_block(model, fr, -0.103, -0.017, -0.068, 0.028, c, c + 0.008, IRON)
     # The balcony on two posts, a stair down along its edge.
     q0 = -0.52
     add_block(model, fr, s0, s1, q0, p0, z - 0.025, z,
-              look.roof((176, 160, 148)), side_color=(120, 92, 84))
+              (176, 160, 148), side_color=(120, 92, 84))
     guard(model, fr, [(s0 + 0.01, p0), (s0 + 0.01, q0), (s1 - 0.01, q0),
                       (s1 - 0.01, p0)], z, 0.075, (136, 116, 116), step=0.1,
           closed=False)
@@ -103,4 +103,4 @@ def office(model, fr: Frame, look: Look):
         t = (k + 0.5) / 9
         add_block(model, fr, 0.2 - 0.42 * t - 0.022, 0.2 - 0.42 * t + 0.022,
                   q0 - 0.075, q0 - 0.01, z * (1 - t) - 0.006, z * (1 - t),
-                  look.roof((168, 152, 144)))
+                  (168, 152, 144))

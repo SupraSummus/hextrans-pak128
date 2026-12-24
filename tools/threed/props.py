@@ -19,10 +19,11 @@ from .building_kit import (
 from .factory_kit import SOOT, YELLOW, log
 from .render import GLASS, METAL, Model, unit
 from .shaders import speckle_shader
+from .snow import kept_clear
 from .solids import (
     Frame, add_block, add_face, add_frustum, add_solid, add_spheroid)
 from .textures import (
-    cloud, courses, felt, foliage, lettering, masonry, render_coat,
+    clipped, cloud, courses, felt, lettering, masonry, render_coat,
     sheeting, tin, weathered)
 from .trees import MOUND, SKIRTS, SPINDLE, tree
 
@@ -287,6 +288,13 @@ def pipe(model, fr: Frame, points, w, colour, **kw):
         add_beam(model, a, b, w, colour, **kw)
 
 
+@kept_clear
+def hoop(model, fr: Frame, s, p, r, z, half, colour, n, material=None):
+    """Round a tank, too narrow for snow; `half` its height from `z`."""
+    add_frustum(model, fr, s, p, r, r, z - half, z + half, colour, n=n,
+                material=material)
+
+
 def steel_tank(model, fr: Frame, s, p, r, h, colour, *, z0=0.0, roof=0.18,
                bands=2, n=20, ladder=True, stain=None, side=None, cap=None):
     """An upright steel tank under a shallow cone, hooped, a ladder up
@@ -303,8 +311,8 @@ def steel_tank(model, fr: Frame, s, p, r, h, colour, *, z0=0.0, roof=0.18,
                 h + roof * r + 0.03, shade(cap, 0.7), n=8)
     for k in range(1, bands + 1):
         z = z0 + (h - z0) * k / (bands + 1)
-        add_frustum(model, fr, s, p, r * 1.025, r * 1.025, z - 0.008,
-                    z + 0.008, shade(colour, 0.78), n=n, material=METAL)
+        hoop(model, fr, s, p, r * 1.025, z, 0.008, shade(colour, 0.78), n,
+             METAL)
     if ladder:
         a = -0.8
         ls, lp = s + r * 1.04 * math.cos(a), p + r * 1.04 * math.sin(a)
@@ -320,8 +328,7 @@ def silo(model, fr: Frame, s, p, r, h, colour, *, z0=0.0, cone=0.9, n=18,
                 side_shader=None if material else render_coat(fr, colour))
     for k in range(bands):
         z = z0 + (h - z0) * (k + 0.7) / bands
-        add_frustum(model, fr, s, p, r * 1.02, r * 1.02, z - 0.006, z + 0.006,
-                    shade(colour, 0.8), n=n)
+        hoop(model, fr, s, p, r * 1.02, z, 0.006, shade(colour, 0.8), n)
     add_frustum(model, fr, s, p, r * 1.06, 0.015, h, h + cone * r,
                 shade(colour, 0.86), n=n, material=material)
 
@@ -349,12 +356,11 @@ def poplar(model, fr: Frame, s, p, h, *, colour=(56, 164, 20)):
     tree(model, fr, s, p, h, 0.14 * h, colour, SPINDLE, foot=0.1)
 
 
-def fir(model, fr: Frame, s, p, h, *, r=None, colour=None, seed=0,
-        snow=False):
+def fir(model, fr: Frame, s, p, h, *, r=None, colour=None, seed=0):
     """A conifer, its lowest skirt `r` round."""
     rng = random.Random(f"{seed} {s:.3f} {p:.3f}")
     tree(model, fr, s, p, h, r or 0.22 * h, colour or rng.choice(FIR),
-         SKIRTS, foot=0.1, evergreen=True, snow=snow)
+         SKIRTS, foot=0.1, evergreen=True)
 
 
 def palm(model, fr: Frame, s, p, h, r, leaf, *, turn=0.0, fronds=5,
@@ -386,16 +392,16 @@ def palm(model, fr: Frame, s, p, h, r, leaf, *, turn=0.0, fronds=5,
                          shader=speckle_shader(tone))
 
 
-def shrub(model, fr: Frame, s, p, r, *, colour=(62, 104, 46), snow=False):
+def shrub(model, fr: Frame, s, p, r, *, colour=(62, 104, 46)):
     """A round bush, `r` round."""
     tree(model, fr, s, p, 1.35 * r, r, colour, MOUND, foot=0.0,
-         evergreen=True, snow=snow)
+         evergreen=True)
 
 
 def hedge(model, fr: Frame, s0, s1, p0, p1, h=0.08, colour=(56, 98, 44)):
     add_block(model, fr, s0, s1, p0, p1, 0.0, h, colour,
-              top_shader=foliage(shade(colour, 1.12)),
-              side_shader=foliage(shade(colour, 0.85)))
+              top_shader=clipped(shade(colour, 1.12)),
+              side_shader=clipped(shade(colour, 0.85)))
 
 
 def wood(model, fr: Frame, rng, n, region, keep=lambda s, p: True, *,
@@ -452,6 +458,7 @@ def chamfered(l0, l1, w, c):
             (l1, w - c), (l1 - c, w), (l0 + c, w), (l0, w - c)]
 
 
+@kept_clear
 def motorcar(model, fr: Frame, s, p, colour, *, a=0.0, kind="saloon",
              hood=None, glass=None):
     """A car centred on `(s, p)`, its bonnet turned `a` degrees from
@@ -508,6 +515,7 @@ def parked(model, fr: Frame, spots, *, a=0.0, seed=0, kinds=("saloon",
                  a=a + 180 * rng.randrange(2), kind=rng.choice(kinds))
 
 
+@kept_clear
 def tractor(model, fr: Frame, s, p, colour, hub, *, a=0.0, cab=True):
     """A farm tractor as pak128 draws them, larger than its cars; the
     bonnet points `a` degrees from `s`."""
@@ -535,6 +543,7 @@ def tractor(model, fr: Frame, s, p, colour, hub, *, a=0.0, cab=True):
                  0.026, TYRE)
 
 
+@kept_clear
 def truck(model, fr: Frame, s, p, *, a=0.0, cab=(180, 44, 38),
           load="box", colour=(226, 224, 216), length=0.42):
     """A lorry centred on `(s, p)`; `load` is `box`, `tank`, `tipper`,
@@ -571,6 +580,7 @@ def truck(model, fr: Frame, s, p, *, a=0.0, cab=(180, 44, 38),
                       side_shader=sheeting(f, c, pitch=0.035))
 
 
+@kept_clear
 def digger(model, fr: Frame, s, p, *, a=0.0, colour=YELLOW):
     """A tracked excavator, its arm along the frame."""
     f = along(fr, s, p, a)
@@ -588,6 +598,7 @@ def digger(model, fr: Frame, s, p, *, a=0.0, colour=YELLOW):
     add_block(model, f, 0.26, 0.33, -0.055, 0.015, 0.02, 0.07, (70, 66, 60))
 
 
+@kept_clear
 def loader(model, fr: Frame, s, p, *, a=0.0, colour=YELLOW):
     """A wheel loader, its bucket along the frame."""
     f = along(fr, s, p, a)
@@ -656,6 +667,7 @@ COATS = ((180, 60, 50), (60, 90, 150), (220, 200, 90), (80, 130, 90),
          (230, 226, 216), (90, 70, 110))
 
 
+@kept_clear
 def person(model, fr: Frame, s, p, *, k=0, z=0.0):
     c = COATS[k % len(COATS)]
     add_block(model, fr, s - 0.01, s + 0.01, p - 0.013, p + 0.013, z, z + 0.045,
@@ -666,6 +678,7 @@ def person(model, fr: Frame, s, p, *, k=0, z=0.0):
                  n=6)
 
 
+@kept_clear
 def flag(model, fr: Frame, s, p, h, stripes, *, w=0.16, fh=0.1, a=0.0):
     """A pole with a flag of `stripes` flying `a` degrees from `s`."""
     f = along(fr, s, p, a)
@@ -795,6 +808,7 @@ def cross_lines(s, at, n, pitch, half, colour=(224, 222, 210)):
             for k in range(n + 1)]
 
 
+@kept_clear
 def forklift(model, fr, s, p, a, colour=YELLOW):
     """A forklift, its fork towards the frame's `s` turned by `a`."""
     f = along(fr, s, p, a)

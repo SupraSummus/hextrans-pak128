@@ -102,7 +102,7 @@ def almuthof(model, fr, look):
     tile: a long house under slates and a cross wing with a boarded gable
     at its right end."""
     red, boards = (178, 72, 68), (150, 96, 54)
-    slates, z = look.roof((90, 90, 86)), 0.1
+    slates, z = (90, 90, 86), 0.1
     platform(model, fr, look, -PLOT, PLOT, 0.12, PLOT, z,
              (112, 114, 114))
     coat = sheeting(fr, red, pitch=0.04, depth=0.1)
@@ -144,7 +144,7 @@ def post_office(model, fr, look):
     mail cart; the front, with lamps and steps, faces away."""
     cream, stone, plinth = (250, 242, 196), (236, 236, 232), (190, 190, 188)
     glass, brown = (176, 166, 184), (110, 92, 92)
-    tiles, setts = look.roof((114, 98, 96)), (150, 150, 148)
+    tiles, setts = (114, 98, 96), (150, 150, 148)
     back = 0.37         # the front wall, on the far side
     paved(model, fr, look, setts, setts=0.05, grain=0.3)
     coat = render_coat(fr, cream)
@@ -217,7 +217,7 @@ def modern_post_office(model, fr, look):
     band."""
     grey, dark, gold = (208, 208, 208), (92, 92, 92), (244, 200, 24)
     glass, slot, h = (130, 160, 144), (190, 172, 206), 0.57
-    roof = look.roof((202, 202, 202))
+    roof = (202, 202, 202)
     paved(model, fr, look, (168, 168, 168), setts=0.05, grain=0.3)
     s0, s1, p0, p1, r = -0.57, 0.57, -0.56, 0.41, 0.36
     arc = [(s0 + r - r * math.cos(a), p1 - r + r * math.sin(a))
@@ -299,7 +299,7 @@ def avila(floors, eave):
     cornice at `eave`."""
     def build(model, fr, look):
         wall, stone = (146, 124, 88), (244, 242, 228)
-        slates = look.roof((60, 58, 52))
+        slates = (60, 58, 52)
         h, ground = 0.6, 0.5
         add_block(model, fr, -PLOT, PLOT, -PLOT, PLOT, 0.0, 0.1,
                   (182, 180, 168))
@@ -368,7 +368,7 @@ def avila_warehouse(model, fr, look):
     piers, arched windows between them, a wide door in the end."""
     wall, white = (150, 130, 96), (232, 230, 214)
     grey, z = (120, 120, 112), 0.1
-    tin = look.roof((124, 123, 116))
+    tin = (124, 123, 116)
     platform(model, fr, look, -PLOT, PLOT, -PLOT, PLOT, z,
              (186, 184, 168))
     s0, s1, p0, p1, eave = -0.57, 0.57, -0.47, 0.52, 0.43
@@ -488,7 +488,7 @@ def car_park(model, fr, look):
                       (255, 240, 90))
     blue = (150, 186, 232)
     pitched(model, fr, 0.41, 0.57, 0.38, 0.56, 0.2, 0.27,
-            sheeting(fr, blue), look.roof((140, 140, 142)), wall_colour=blue,
+            sheeting(fr, blue), (140, 140, 142), wall_colour=blue,
             over=0.015, thick=0.012)
     panes(model, fr, "p", 0.38, (0.49,), 0.1, 0.1, 0.17,
           glass=(226, 226, 252), frame=blue)
@@ -499,7 +499,7 @@ def control(model, fr, look):
     glazed cabin; a garden inside hedges, a brick path past the door."""
     quoin, dark = (214, 194, 152), (64, 84, 30)
     grass, kerb = (112, 148, 56), (124, 116, 146)
-    roof = look.roof((66, 64, 56))
+    roof = (66, 64, 56)
     paved(model, fr, look, (150, 152, 138), zones=[
         (-PLOT, 0.57, -0.61, -0.47, (172, 100, 88)),
         (-0.57, 0.52, -0.47, 0.56, kerb), (-0.55, 0.5, -0.44, 0.54, grass),
@@ -545,15 +545,14 @@ def control(model, fr, look):
     limb(model, fr, [(-0.44, -0.1, 0.94), (-0.36, -0.1, 0.94)], 0.012,
          (72, 40, 32))
 
-    green = look.lawn(dark)
     for edge in ((0.49, 0.55, -0.12, 0.58), (-0.05, 0.5, 0.52, 0.58)):
-        hedge(model, fr, *edge, 0.13, colour=green)
+        hedge(model, fr, *edge, 0.13, colour=dark)
     for edge in ((-0.56, -0.2, -0.47, -0.43), (0.14, 0.53, -0.47, -0.43),
                  (0.33, 0.5, -0.14, -0.1)):
-        hedge(model, fr, *edge, 0.06, colour=green)
-    add_block(model, fr, 0.0, 0.42, 0.44, 0.5, 0.0, 0.07, green,
-              top_shader=flowers(green, (240, 20, 10), share=0.6),
-              side_shader=flowers(green, (240, 20, 10), share=0.4))
+        hedge(model, fr, *edge, 0.06, colour=dark)
+    add_block(model, fr, 0.0, 0.42, 0.44, 0.5, 0.0, 0.07, dark,
+              top_shader=flowers(dark, (240, 20, 10), share=0.6),
+              side_shader=flowers(dark, (240, 20, 10), share=0.4))
     shrub(model, fr, 0.14, 0.18, 0.12, colour=(74, 24, 84))
     leaf = (92, 130, 48)
     for s, p in ((-0.44, -0.3), (0.33, -0.3), (0.4, 0.09)):
@@ -629,7 +628,7 @@ def gas(model, fr, look):
         add_block(model, fr, *box, 0.0, 0.27, grey,
                   side_shader=render_coat(fr, grey, stain=0.25))
     add_block(model, fr, s0 - 0.01, s1 + 0.01, p0 - 0.01, p1 + 0.01, 0.27,
-              0.3, grey, top_shader=felt(fr, look.roof((128, 124, 114)),
+              0.3, grey, top_shader=felt(fr, (128, 124, 114),
                                          patch=0.12))
     panes(model, fr, "s", s1, (0.28,), 0.1, 0.17, 0.22, glass=(40, 42, 42),
           frame=grey)
@@ -646,7 +645,7 @@ def gas(model, fr, look):
 def goods(model, fr, look):
     """Two rows of old board sheds, each of two houses end to end; the
     right one has a loading verandah down its side."""
-    board, tin = (146, 145, 136), look.roof((134, 133, 126))
+    board, tin = (146, 145, 136), (134, 133, 126)
     paved(model, fr, look, DIRT)
     coat = sheeting(fr, board, pitch=0.06, rust=(96, 92, 84))
     for s0, s1 in ((-0.6, -0.19), (0.02, 0.43)):
@@ -693,7 +692,7 @@ def modern_warehouse(model, fr, look):
     w, top = 0.57, 0.64
     add_block(model, fr, -w, w, -w, w, z, 0.59, wall,
               side_shader=render_coat(fr, wall),
-              top_shader=felt(fr, look.roof((186, 182, 176))))
+              top_shader=felt(fr, (186, 182, 176)))
     t = 0.03
     for box in ((-w, w, -w, t - w), (-w, w, w - t, w), (-w, t - w, -w, w),
                 (w - t, w, -w, w)):
@@ -732,7 +731,7 @@ def modern_warehouse(model, fr, look):
                               (0.075, 0.075, 0.7), (-0.075, 0.075, 0.7))],
                      colour, outward=fr.world(s, 0.3, h))
     add_block(model, fr, 0.14, 0.42, -0.38, -0.14, 0.59, 0.594,
-              look.roof((132, 114, 102)))
+              (132, 114, 102))
     s, p = -0.2, -0.3
     add_frustum(model, fr, s, p, 0.09, 0.03, 0.59, 0.64, blue, n=4)
     limb(model, fr, [(s, p, 0.64), (s, p, 0.84)], 0.03, (48, 46, 46))
@@ -758,14 +757,13 @@ def ramp_platform(model, fr, look):
         platform(model, fr, look, s0, s1, -PLOT, back, z, PLATFORM, zones=[
             (edge, edge + 0.02, back - 0.04 * (k + 1), back - 0.04 * k,
              (YELLOW, SLATE)[k % 2]) for k in range(22)])
-    top = look.lawn(PLATFORM)
     add_face(model, [fr.world(-w, back, z), fr.world(w, back, z),
                      fr.world(w, -PLOT, 0.004), fr.world(-w, -PLOT, 0.004)],
-             top, outward=fr.world(0, 0, -1),
-             shader=yard(fr, top, blotch=0.12, grain=0.08))
+             PLATFORM, outward=fr.world(0, 0, -1),
+             shader=yard(fr, PLATFORM, blotch=0.12, grain=0.08))
     white = (240, 240, 236)
     gabled(model, fr, 0.34, 0.62, -0.6, -0.12, 0.29, 0.36, white,
-           look.roof((142, 138, 138)), ridge_on="p", z0=z, over=0.015)
+           (142, 138, 138), ridge_on="p", z0=z, over=0.015)
     for side, wall in (("back s", 0.34), ("s", 0.62)):
         panes(model, fr, side, wall, (-0.5, -0.4, -0.3, -0.2), 0.07, 0.17,
               0.25, glass=(76, 76, 76), frame=white)

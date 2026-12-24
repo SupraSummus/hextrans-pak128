@@ -11,10 +11,11 @@ from tools.threed.factory_kit import fence_round
 from tools.threed.hex_synth import hash_noise01
 from tools.threed.plot import (
     BLOOMS, COBBLE, CORNERS, DARK_STONE, GOLD, LEAF, PLOT, RED, SETTS, SLATE,
-    SNOW, TRUNK, Look, bed_square, cypress, dome, lathe, limb, loft, on_wall,
+    TRUNK, Look, bed_square, cypress, dome, lathe, limb, loft, on_wall,
     paved, polished, rod, viewer)
 from tools.threed.props import along, bench, shade, shrub, wall_sign
 from tools.threed.shaders import speckle_shader
+from tools.threed.snow import sweep
 from tools.threed.solids import (
     Frame, add_block, add_face, add_frustum, add_solid, add_spheroid, ngon)
 from tools.threed.textures import (
@@ -69,7 +70,7 @@ def wreath(model, fr: Frame, s, p, r0, r1, shader, *, z=0.008, n=20):
         a, b = math.tau * k / n, math.tau * (k + 1) / n
         add_face(model, [fr.world(s + r * math.cos(t), p + r * math.sin(t), z)
                          for r, t in ((r0, a), (r1, a), (r1, b), (r0, b))],
-                 SNOW, outward=fr.world(s, p, -9), shader=shader)
+                 (0, 0, 0), outward=fr.world(s, p, -9), shader=shader)
 
 
 def carpet(model, fr: Frame, corners, colour, *, z=0.006, **kw):
@@ -240,7 +241,7 @@ def goddess(model, fr, look):
     base, stone = (268, 226, 178), (250, 200, 176)
     add_block(model, fr, -0.115, 0.115, -0.115, 0.115, 0.0, 0.19, base,
               side_shader=speckle_shader(base))
-    f, z = viewer(fr, 0.02, 0.02), 0.19
+    f, z, start = viewer(fr, 0.02, 0.02), 0.19, len(model.quads)
     dark = shade(stone, 0.5)
     folds = {"side_shader": drapery(f, stone, lean=0.0, hang=1.5, fold=0.13,
                                     depth=0.6), "n": 14}
@@ -281,6 +282,7 @@ def goddess(model, fr, look):
                     (z + 1.13, 0.05, 0.12, 0.035, 0.04),
                     (z + 1.24, 0.05, 0.11, 0.02, 0.02)], shade(stone, 0.9),
          n=8)
+    sweep(model, start)
 
 
 def town_house(model, fr, look):
@@ -290,7 +292,7 @@ def town_house(model, fr, look):
     for a, b in CORNERS[:3]:
         topiary(model, fr, 0.5 * a, 0.5 * b, 0.115, 0.56, look, BOX)
     wall, frame = (176, 166, 250), (250, 124, 70)
-    roof, dark = look.roof((126, 160, 190)), (44, 52, 84)
+    roof, dark = (126, 160, 190), (44, 52, 84)
     f = along(fr, 0.0, 0.03)
     w, top = 0.15, z + 0.38
     add_block(model, f, -w, w, -w, w, z, top, wall,
@@ -321,7 +323,7 @@ def town_house(model, fr, look):
                     (-20, 20, 0.05)):
         s, p = plan(x, y, z)
         tree(model, fr, s, p, 1.35 * r, r, (70, 100, 60), MOUND, z=z,
-             foot=0.0, evergreen=True, snow=look.snow)
+             foot=0.0, evergreen=True)
     for x, y, c in ((-9, 14, (240, 200, 110)), (11, 17, (240, 90, 20)),
                     (-19, 20, (240, 90, 20)), (1, 10, (240, 190, 90))):
         s, p = plan(x, y, z)
@@ -334,7 +336,7 @@ def gardener(model, fr, look):
         (min(a * 0.35, a * PLOT), max(a * 0.35, a * PLOT),
          min(b * 0.35, b * PLOT), max(b * 0.35, b * PLOT), (84, 26, 84))
         for a, b in CORNERS])
-    bloom = flowers(look.lawn((64, 96, 24)), (232, 24, 12), (206, 30, 10),
+    bloom = flowers((64, 96, 24), (232, 24, 12), (206, 30, 10),
                     (240, 210, 40), share=0.62)
     for k in range(12):         # beds round the stage
         q = [(r * math.cos(a), r * math.sin(a)) for r, a in
@@ -528,6 +530,7 @@ def knight(model, fr, look):
     add_block(model, fr, -0.115, 0.115, -0.115, 0.115, 0.0, 0.18, base,
               side_shader=speckle_shader(base))
     f, z, h = viewer(fr, 0.03, 0.03), 0.18, 1.28
+    start = len(model.quads)
     sheen = {"side_shader": reflecting(f, steel, low=0.2)}
     figure(model, f, z, h, steel, steel, (150, 146, 130), arms="hilt",
            shoes=(54, 56, 66), broad=0.74, hair=(150, 146, 130), **sheen)
@@ -544,6 +547,7 @@ def knight(model, fr, look):
              0.035, (66, 64, 62))
     add_block(model, f, 0.07, 0.095, -0.06, 0.06, z + 0.925 * h,
               z + 0.94 * h, (50, 48, 46))             # the visor's slit
+    sweep(model, start)
 
 
 def lecturer(model, fr, look):
@@ -791,17 +795,16 @@ def roundabout(model, fr, look):
     # A thin crown round a dense dark one.
     for h, r, leaf, airy in ((1.27, 0.46, (60, 112, 18), True),
                              (1.12, 0.3, (40, 78, 12), False)):
-        tree(model, fr, 0, 0, h, r, leaf, crown, foot=0.3, snow=look.snow,
+        tree(model, fr, 0, 0, h, r, leaf, crown, foot=0.3,
              bark=(44, 46, 20), airy=airy)
     for s, p, r in ((-0.14, -0.2, 0.15), (0.3, -0.1, 0.15),
                     (-0.02, 0.18, 0.11)):
-        shrub(model, fr, s, p, r, colour=(66, 128, 66), snow=look.snow)
-    bloom = look.lawn((92, 126, 12))
-    for k in range(20):         # flowers along the fence
+        shrub(model, fr, s, p, r, colour=(66, 128, 66))
+    for k in range(0 if look.snow else 20):     # flowers along the fence
         a = math.tau * k / 20
         r = 0.36 + 0.05 * (k % 2)
         add_spheroid(model, fr, r * math.cos(a), r * math.sin(a), 0.015,
-                     0.018, bloom if look.snow else BLOOMS[k % 3], rings=3,
+                     0.018, BLOOMS[k % 3], rings=3,
                      n=6)
     grey, head = (330, 330, 326), (190, 200, 214)
     for s, p in ((0.0, -0.59), (0.59, 0.0), (-0.59, 0.0), (0.0, 0.59)):

@@ -21,18 +21,13 @@ BLACK, LIGHT = (20, 20, 22), LAMPS[10]
 def platforms(under, over, fr: Frame, reach: Reach, look: Look, colour, *,
               line=None, seam=False, zones=()):
     """Both, with a coloured `line` along the track or pak128's grey
-    `seam`; in winter with snow along the outside."""
+    `seam`."""
     edge = reach.beside(TRACK)
     marks = [(sign, 0.0, 0.018, line) for sign in (-1, 1) if line]
     marks += [(sign, 0.055, 0.07, (120, 118, 114)) for sign in (-1, 1)
               if seam]
     paint = [(*sorted((sign * (edge + a), sign * (edge + b))), -1, 1, c)
              for sign, a, b, c in marks]
-    if look.snow:
-        for sign in (-1, 1):
-            for p0, p1 in ((-1, -0.35), (-0.1, 0.3), (0.42, 1)):
-                paint.append((*sorted((sign * 0.52, sign * 0.6)), p0, p1,
-                              look.roof(colour)))
     for sign, model in ((-1, under), (1, over)):
         slab(model, fr, reach, *sorted((sign * edge, sign * PLOT)), Z, colour,
              side_color=SIDE,

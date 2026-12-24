@@ -488,14 +488,23 @@ the stairs of `Pagoda01` are straight, not arched bridges.
 Next move: the bridges in `special_buildings/hex_landmarks/landscape.py`,
 from `sights.arch_curve`.
 
-**The winter of buildings is not compared.**
-`square_diff --winter` takes only ways, bridges and tunnels,
-though pak128 drew many buildings under snow.
-Laid side by side once, the landmarks differ in the snow on their roofs:
-`textures.courses` draws the lines of the slates through it,
-and `plot.Look.lawn` leaves the ground greenish where pak128's is bluish.
-Next move: `square_stitch.canvas` skips every season but the first;
-let it take one, and give the landmarks' `View` a `winter`.
+**What pak128 cleared of snow lies under it in ours.**
+In its winter views cars leave tracks (`HIGH_SCHOOL_1`,
+`hall_extended_station`, `TRIUMPH`),
+and paths are swept to the cobbles
+(`rmax_clock_tower`, `CUR_01_128_JH`, `CHURCH_02`, `ELEMENTARY_SCHOOL_2`).
+Next move: give the `yard` of each a `textures.thawed` along its lines,
+as `factories/hex_shops/builders.py` does.
+
+**Small things of pak128's winter are missing.**
+Stumps with a white cap (`ForestPlantation`),
+the heap of cleared snow of `Simutrans_Fried_Chicken`,
+icicles, and the frozen pool and the snowed shrubs of `RES_13_16`.
+The roofs of `station_03_02` and `station_03_03` keep a wide bare eave there,
+and the spires of `Russian_Cathedral` and `CHURCH_06` are white in part,
+where ours are all white or all bare.
+Next move: the stumps and the heap, in the scenes' own `winter`,
+as `factories/hex_heavy/electronics.py` heaps up its `banks`.
 
 **pak128 shifted some views of a building on its plot.**
 Layouts 2 and 3 of `meat_packing_plant`,

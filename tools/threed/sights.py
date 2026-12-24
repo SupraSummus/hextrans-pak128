@@ -14,7 +14,7 @@ from .shaders import speckle_shader
 from .solids import (
     Frame, add_block, add_face, add_frustum, ngon)
 from .textures import (
-    flowers, foliage, masonry, mesh, render_coat, stripes)
+    clipped, flowers, masonry, mesh, render_coat, stripes)
 
 GOLD = (222, 186, 70)
 
@@ -210,8 +210,8 @@ def bed(model, fr: Frame, s0, s1, p0, p1, *blooms, h=0.035, rim=True,
         for a in ((s0, s1, p0, p0 + t), (s0, s1, p1 - t, p1),
                   (s0, s0 + t, p0, p1), (s1 - t, s1, p0, p1)):
             add_block(model, fr, *a, 0.0, h * 2.0, (52, 92, 42),
-                      top_shader=foliage((66, 110, 50)),
-                      side_shader=foliage((46, 82, 38)))
+                      top_shader=clipped((66, 110, 50)),
+                      side_shader=clipped((46, 82, 38)))
     add_block(model, fr, s0, s1, p0, p1, 0.0, h, leaf,
               top_shader=flowers(leaf, *blooms))
 

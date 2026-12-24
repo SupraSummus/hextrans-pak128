@@ -5,7 +5,7 @@ of one outline: light tufts, the shade between them and a ragged edge,
 for few faces.  Under snow a tree that sheds its leaves loses the core,
 and its shells turn into twigs round the boughs; an evergreen turns white
 on top of its tufts.  A shell's shader keeps that other look in `winter`,
-for `snow.snowed`.
+for `snow.under_snow`.
 
 The trees of `landscape/trees` are drawn apart, each from its measurements.
 """
@@ -15,11 +15,12 @@ import math
 import random
 
 from .building_kit import add_beam
+from .snow import kept_clear
 from .solids import Frame, add_face, add_frustum, ngon
 from .textures import foliage
 
 BARK = (92, 68, 48)
-TWIGS = (100, 77, 57)
+TWIGS = (65, 58, 44)
 
 # Outlines from the foot of the crown to its top, `(height, radius)` in
 # shares of the whole.
@@ -55,6 +56,7 @@ def shell(model, fr: Frame, s, p, z0, z1, r, outline, shader, bulge, n=9):
                      shader=shader)
 
 
+@kept_clear
 def boughs(model, fr: Frame, s, p, z0, z1, r, thick, bark=BARK, n=9):
     """From the trunk at `(s, p)` up to the edge of the crown, two twigs
     on each."""
@@ -76,10 +78,9 @@ def boughs(model, fr: Frame, s, p, z0, z1, r, thick, bark=BARK, n=9):
 
 
 def tree(model, fr: Frame, s, p, h, r, colour, outline=BROAD, *, z=0.0,
-         foot=0.22, evergreen=False, snow=False, bark=BARK, airy=False):
-    """A tree `h` tall on `z`, its crown `r` round from `foot * h` up;
-    the winter one with `snow`.  `bark` is that of the trunk and the
-    boughs."""
+         foot=0.22, evergreen=False, bark=BARK, airy=False):
+    """A tree `h` tall on `z`, its crown `r` round from `foot * h` up.
+    `bark` is that of the trunk and the boughs."""
     z0, z1 = z + foot * h, z + h
     if foot:
         add_frustum(model, fr, s, p, 0.008 + 0.02 * h, 0.006 + 0.008 * h,
@@ -99,11 +100,8 @@ def tree(model, fr: Frame, s, p, h, r, colour, outline=BROAD, *, z=0.0,
             coat.winter = foliage(TWIGS, 0.4 * size, centre, 1.0, 0.68, layer)
         else:
             coat.winter = None
-        if snow:
-            coat = coat.winter
-        if coat:
-            shell(model, fr, s, p, z0, z0 + (z1 - z0) * (0.9 + 0.1 * reach),
-                  reach * r, outline, coat, 0.05 if evergreen else 0.18)
+        shell(model, fr, s, p, z0, z0 + (z1 - z0) * (0.9 + 0.1 * reach),
+              reach * r, outline, coat, 0.05 if evergreen else 0.18)
 
 
 def ragged(model, fr: Frame, s, p, h, r, colour, outline=BROAD, *, z=0.0,

@@ -14,6 +14,7 @@ footprint and `y` px below it,
 """
 from __future__ import annotations
 
+from functools import partial
 from pathlib import Path
 
 from factories.hex_heavy import cars, electronics, ethanol, goods, steel
@@ -29,7 +30,8 @@ SITES = {
                                cars.PLOT, shrink=True),
     "electronics_factory_new": Site(
         "electronics_factory_new", electronics.DIMS,
-        electronics.electronics_works, electronics.PLOT, winter=True,
+        electronics.electronics_works, electronics.PLOT,
+        winter=partial(electronics.electronics_works, snow=True),
         shrink=True),
     "classical_goods_factory": Site(
         "classical_goods_factory", goods.DIMS, goods.goods_factory, goods.PLOT,

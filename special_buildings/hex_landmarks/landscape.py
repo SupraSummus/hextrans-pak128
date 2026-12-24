@@ -40,7 +40,7 @@ def secession_chapel(model, fr, look):
     on the ridge, a crucifix and firs."""
     wall, pale = (236, 208, 144), (258, 236, 186)
     ochre, red = (206, 172, 112), (150, 54, 50)
-    teal = look.roof((104, 136, 142))
+    teal = (104, 136, 142)
     s0, s1, p0, p1, eave, top = -0.2, 0.3, -0.32, 0.3, 0.78, 1.05
     mid, half, end = (s0 + s1) / 2, (s1 - s0) / 2 + 0.02, 0.04
     add_block(model, fr, s0, s1, p0 + 0.04, p1, 0.0, eave, wall)
@@ -116,7 +116,7 @@ def secession_chapel(model, fr, look):
 
 def wooden_church(model, fr, look):
     """A log hall under shingles, an open porch and a belfry before it."""
-    wood, roof = (176, 112, 58), look.roof((168, 136, 128))
+    wood, roof = (176, 112, 58), (168, 136, 128)
     paved(model, fr, look, COBBLE, **SETTS, zones=[
         (-0.57, 0.57, -0.57, 0.57, (84, 134, 40))])
     boards = sheeting(fr, wood, pitch=0.06, depth=0.16)
@@ -152,13 +152,13 @@ def wooden_church(model, fr, look):
     pine(model, fr, -0.4, -0.43, 0.73, 0.15, look, dark, foot=0.03)
     pine(model, fr, 0.445, -0.425, 0.73, 0.14, look, dark, foot=0.03)
     for s, p, r in ((0.5, -0.09, 0.1), (0.5, 0.29, 0.1), (0.47, 0.36, 0.08)):
-        add_spheroid(model, fr, s, p, 0.02, r, look.roof((226, 214, 190)),
+        add_spheroid(model, fr, s, p, 0.02, r, (226, 214, 190),
                      rings=4, n=8, rise=0.4, dome=True)
-    tree_bed = flowers(look.lawn((74, 110, 36)), (226, 20, 20), (240, 190, 40),
+    tree_bed = flowers((74, 110, 36), (226, 20, 20), (240, 190, 40),
                        share=0.55)
     add_block(model, fr, 0.42, 0.55, 0.0, 0.2, 0.0, 0.07, LAWN,
               top_shader=tree_bed, side_shader=tree_bed)
-    shrub(model, fr, 0.46, 0.46, 0.12, colour=(56, 112, 24), snow=look.snow)
+    shrub(model, fr, 0.46, 0.46, 0.12, colour=(56, 112, 24))
     for s, p in ((-0.37, -0.46), (0.02, -0.55)):
         lantern(model, fr, s, p, 0.13)
 
@@ -176,7 +176,7 @@ def checked(base):
 def pagoda(model, fr, look):
     """Five storeys, each under a wide roof with lifted corners, on a
     stone base with curved stairs."""
-    tiles, wood = look.roof((74, 53, 29)), (110, 46, 36)
+    tiles, wood = (74, 53, 29), (110, 46, 36)
     lattice, stone = (204, 190, 160), (178, 156, 116)
     paved(model, fr, look, (92, 118, 46), blotch=0.6, grain=0.3)
     add_block(model, fr, -0.29, 0.29, -0.29, 0.29, 0.0, 0.09, stone,
@@ -191,7 +191,7 @@ def pagoda(model, fr, look):
             limb(model, f, [(0.46, q * 1.5, 0.05), (0.4, q * 1.1, 0.1),
                             (0.3, q, 0.19), (0.28, 2.2 * q, 0.19)], 0.014,
                  (120, 40, 34))
-    shingled = (speckle_shader if look.snow else checked)(tiles)
+    shingled = checked(tiles)
     z = 0.09
     # Half widths of the walls and the eaves, and the heights of these.
     storeys = ((0.23, 0.325, 0.27), (0.2, 0.285, 0.47), (0.17, 0.25, 0.64),
@@ -236,14 +236,14 @@ def pagoda(model, fr, look):
         limb(model, v, [(0.0, 0.03, 0.0), (0.0, -0.05, 0.07),
                         (0.0, -0.03, 0.15), (0.0, 0.03, 0.2)], 0.022, bark)
         tree(model, fr, s, p, h, 0.17, (54, 96, 50), MOUND, foot=0.45,
-             evergreen=True, snow=look.snow, airy=True)
-    rock(model, fr, -0.41, 0.49, 0.08, 0.09, look.roof((150, 150, 148)))
+             evergreen=True, airy=True)
+    rock(model, fr, -0.41, 0.49, 0.08, 0.09, (150, 150, 148))
 
 
 def manor(model, fr, look):
     """A tower house: a high gabled block with chimneys, a bartizan and
     oriels, a tall watch-tower beside it, a garden before them."""
-    stone, red = (188, 156, 106), look.roof((168, 40, 42))
+    stone, red = (188, 156, 106), (168, 40, 42)
     trim, dark = (122, 62, 44), (92, 70, 52)
     coat = masonry(fr, stone, h=0.045, w=0.09, vary=0.14)
     paved(model, fr, look, (90, 98, 52), zones=[
@@ -296,8 +296,8 @@ def manor(model, fr, look):
                                 (z1, r, red), (z1, r * 1.2, red),
                                 (top, 0.0, red)], n=10)
     on_wall(model, fr, "s", s1 + 0.105, (p1 + 0.02,), 0.05, 0.88, 0.98, trim)
-    hedge(model, fr, -0.6, -0.12, -0.61, -0.53, 0.1, look.lawn((132, 158, 34)))
-    hedge(model, fr, 0.12, 0.55, -0.61, -0.53, 0.1, look.lawn((132, 158, 34)))
+    hedge(model, fr, -0.6, -0.12, -0.61, -0.53, 0.1, (132, 158, 34))
+    hedge(model, fr, 0.12, 0.55, -0.61, -0.53, 0.1, (132, 158, 34))
     fence(model, [(fr.world(-0.6, -0.48, 0)[:2], fr.world(-0.1, -0.48, 0)[:2]),
                   (fr.world(0.14, -0.48, 0)[:2],
                    fr.world(0.55, -0.48, 0)[:2])],
@@ -305,8 +305,7 @@ def manor(model, fr, look):
     for s, p, r, h, c in ((-0.45, -0.36, 0.13, 0.24, (34, 72, 34)),
                           (-0.17, -0.34, 0.14, 0.28, (40, 76, 30)),
                           (0.4, -0.32, 0.12, 0.16, (84, 26, 76))):
-        tree(model, fr, s, p, h, r, c, MOUND, foot=0.0, evergreen=True,
-             snow=look.snow)
+        tree(model, fr, s, p, h, r, c, MOUND, foot=0.0, evergreen=True)
     if not look.snow:           # one in bloom
         tree(model, fr, -0.17, -0.34, 0.28, 0.145, (220, 26, 26), MOUND,
              foot=0.0, evergreen=True, airy=True)
@@ -318,8 +317,8 @@ def abbey(model, fr, look):
     """A brick house with a timbered upper floor round two sides of a
     court, dormers in its roofs, two pointed towers behind."""
     brick, plaster = (178, 98, 78), (244, 182, 130)
-    tiles, beam = look.roof((176, 92, 66)), (82, 46, 38)
-    stone, dull = (156, 122, 112), look.roof((126, 74, 60))
+    tiles, beam = (176, 92, 66), (82, 46, 38)
+    stone, dull = (156, 122, 112), (126, 74, 60)
     paved(model, fr, look, (86, 116, 50), zones=[
         (0.52, PLOT, -PLOT, PLOT, COBBLE), (-PLOT, PLOT, -PLOT, -0.59,
                                             COBBLE)])
@@ -356,15 +355,14 @@ def abbey(model, fr, look):
         limb(model, fr, [(s, p, top - 0.03), (s, p, tip)], 0.018, (40, 28, 26))
     for s, p, h in ((-0.55, -0.42, 0.44), (-0.5, 0.1, 0.72),
                     (0.55, 0.45, 0.42)):
-        tree(model, fr, s, p, h, 0.16, (74, 116, 30), snow=look.snow,
-             airy=True)
+        tree(model, fr, s, p, h, 0.16, (74, 116, 30), airy=True)
 
 
 def ruins(model, fr, look):
     """A tall gabled house still whole, the grey one beside it with its
     roof fallen in, and the walls of its yard."""
     brick, grey = (176, 80, 34), (134, 120, 106)
-    tiles, wall = look.roof((184, 88, 80)), (110, 62, 48)
+    tiles, wall = (184, 88, 80), (110, 62, 48)
     paved(model, fr, look, (86, 88, 54), blotch=0.5, zones=[
         (0.5, PLOT, -PLOT, PLOT, COBBLE)])
     gabled(model, fr, -0.38, 0.48, 0.16, 0.48, 0.9, 1.14, brick, tiles,
@@ -428,13 +426,13 @@ def low_lighthouse(model, fr, look):
     lamp = (176, 16, 16)
     lathe(model, fr, 0, 0, [
         (0.0, 0.43, (190, 148, 104)), (0.04, 0.4, navy), (0.17, 0.4, tan),
-        (0.17, 0.435, tan), (0.22, 0.435, look.roof(tan)),
+        (0.17, 0.435, tan), (0.22, 0.435, tan),
         (0.25, 0.285, white),
         (0.9, 0.24, navy), (0.97, 0.305, tan), (1.0, 0.305, tan),
         (1.0, 0.16, navy), (1.2, 0.15, tan), (1.2, 0.165, tan),
         (1.23, 0.165, tan), (1.23, 0.1, navy), (1.31, 0.09, navy),
         (1.31, 0.08, (250, 240, 20)), (1.41, 0.08, lamp), (1.41, 0.088, lamp),
-        (1.45, 0.08, look.roof(lamp)), (1.47, 0.0, lamp)], n=24)
+        (1.45, 0.08, lamp), (1.47, 0.0, lamp)], n=24)
     for r, z, h, c in ((0.435, 0.0, 0.17, (150, 108, 74)),
                        (0.305, 1.0, 0.14, navy), (0.17, 1.23, 0.12, navy)):
         railing(model, fr, 0, 0, r, z, h, c, n=16)
@@ -463,7 +461,7 @@ def tall_lighthouse(model, fr, look):
     on_wall(model, f, "s", 0.185, (-0.04,), 0.1, 1.3, 1.5, (150, 14, 14), 0.0)
     on_wall(model, f, "s", 0.185, (-0.04,), 0.07, 1.32, 1.46, (104, 112, 118),
             0.01)
-    cap = look.roof((226, 16, 16))
+    cap = (226, 16, 16)
     for s, p, r, z0, z1, top in ((0.02, -0.24, 0.065, 1.2, 1.56, None),
                                  (0.14, 0.15, 0.07, 1.2, 1.74, 0.085),
                                  (-0.2, 0.1, 0.065, 1.2, 1.56, None),
@@ -503,7 +501,7 @@ def dish(model, c, n, r, depth, colour, **kw):
 def tv_tower_0(model, fr, look):
     """A concrete shaft under an eight-sided restaurant with dishes and a
     mast on its roof; at the foot its offices, trees and a jeep."""
-    shaft, deck = (188, 190, 190), look.roof((134, 112, 118))
+    shaft, deck = (188, 190, 190), (134, 112, 118)
     fr = along(fr, 0.035, 0.035)
     dark, amber = (88, 88, 94), (170, 122, 34)
     lathe(model, fr, 0, 0, [(0.0, 0.13, shaft), (1.52, 0.12, dark),
@@ -539,13 +537,13 @@ def tv_tower_0(model, fr, look):
                   side_shader=windows(fr, grey, (52, 72, 116), (110, 108, 112),
                                       t=0.2, z=0.24, w=0.36, h=0.5))
         add_block(model, fr, s0 - 0.015, s1 + 0.015, p0 - 0.015, p1 + 0.015, h,
-                  h + 0.025, look.roof((158, 156, 146)),
-                  top_shader=None if look.snow else speckle_shader(
+                  h + 0.025, (158, 156, 146),
+                  top_shader=speckle_shader(
                       (158, 156, 146)))
     tree(model, fr, -0.4, -0.14, 1.02, 0.25, (104, 120, 14), SKIRTS, foot=0.07,
-         evergreen=True, snow=look.snow, airy=True)
+         evergreen=True, airy=True)
     pine(model, fr, -0.4, -0.14, 0.9, 0.12, look, (62, 74, 8), foot=0.1)
-    tree(model, fr, 0.4, 0.33, 0.6, 0.25, (32, 78, 28), snow=look.snow,
+    tree(model, fr, 0.4, 0.33, 0.6, 0.25, (32, 78, 28),
          airy=True)
     motorcar(model, fr, -0.2, -0.55, (214, 214, 214), a=90, kind="estate",
              hood=(176, 178, 182))
@@ -555,7 +553,7 @@ def tv_tower_1(model, fr, look):
     """A concrete shaft cast in rings, a pod on a black cone, small dishes
     on its rim and roof, a stack of aerial decks and a mast."""
     concrete, steel = (302, 297, 274), (146, 146, 148)
-    pod, cap = (232, 230, 220), look.roof((200, 199, 189))
+    pod, cap = (232, 230, 220), (200, 199, 189)
     black, copper = (44, 44, 46), (166, 102, 44)
     f = viewer(fr, 0.113, -0.113)       # it stands before the middle
     base = np.array(concrete, float)
@@ -595,7 +593,7 @@ def tv_tower_1(model, fr, look):
 def radio_tower(model, fr, look):
     """A mast in red and white with drums of aerials, in a blue cage beside
     a brick bungalow, in a garden behind a white fence."""
-    brick, black = (222, 150, 92), look.roof((38, 38, 40))
+    brick, black = (222, 150, 92), (38, 38, 40)
     paving = (164, 162, 164)
     paved(model, fr, look, (104, 140, 44), blotch=0.3, grain=0.24, zones=[
         (0.0, 0.26, -0.58, -0.16, paving), (-PLOT, -0.3, 0.42, PLOT, paving),
@@ -661,7 +659,7 @@ def radio_tower(model, fr, look):
     for q in (0.11, 0.33):
         limb(model, fr, [(-0.54, q, 0.0), (-0.54, q, 0.24)], 0.018,
              (170, 170, 172))
-    tree(model, fr, 0.41, 0.4, 0.61, 0.26, (34, 72, 26), snow=look.snow,
+    tree(model, fr, 0.41, 0.4, 0.61, 0.26, (34, 72, 26),
          airy=True)
     flame(model, fr, 0.52, -0.5, 0.068, 0.44, look, YARD_CYPRESS)
     flame(model, fr, 0.52, -0.25, 0.068, 0.44, look, YARD_CYPRESS)
@@ -725,11 +723,11 @@ def radar(model, fr, look):
         for layer, leaf in enumerate(((60, 64, 38), (92, 92, 62))):
             tree(model, fr, s, p, h - 0.06 * (1 - layer),
                  r * (0.8 + 0.2 * layer), leaf, MOUND, foot=0.0, airy=True,
-                 snow=look.snow, bark=(74, 66, 48))
+                 bark=(74, 66, 48))
     clipped(model, fr, 0.25, 0.41, 0.15, 0.32, look,
             ((14, 72, 44), (4, 30, 20)),
             ((0.0, 0.8), (0.2, 1.0), (0.5, 0.96), (0.8, 0.62), (1.0, 0.1)))
-    bloom = flowers(look.lawn((70, 104, 26)), look.roof((230, 10, 10)),
+    bloom = flowers((70, 104, 26), (230, 10, 10),
                     share=0.6)
     for s0, s1, p0, p1 in ((0.36, 0.46, -0.27, 0.26),
                            (0.2, 0.36, -0.02, 0.22)):
@@ -772,7 +770,7 @@ def futuristic(model, fr, look):
     rings = [(2.8, 0.21, tan), (2.9, 0.345, tan), (2.93, 0.355, None),
              (2.97, 0.36, tan), (3.01, 0.37, None), (3.055, 0.38, tan),
              (3.12, 0.395, line), (3.135, 0.4, tan), (3.19, 0.415, line),
-             (3.205, 0.42, tan), (3.24, 0.43, look.roof(teal)),
+             (3.205, 0.42, tan), (3.24, 0.43, teal),
              (3.27, 0.12, teal), (3.44, 0.12, teal)]
     for low, high in zip(rings, rings[1:]):
         lathe(model, f, 0.0, 0.0, [low if low[2] else (*low[:2], lit), high],

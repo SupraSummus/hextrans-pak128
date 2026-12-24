@@ -26,6 +26,7 @@ from tools.threed.blocks import FACES
 from tools.threed.building_kit import bake_seasons, preview
 from tools.threed.plot import PLOT, Look
 from tools.threed.render import Model
+from tools.threed.snow import under_snow
 from tools.threed.square_diff import View
 from tools.threed.way import edge_frame
 
@@ -75,7 +76,7 @@ def model_of(name, face, snow=False, square=False) -> Model:
     model = Model()
     LANDMARKS[name](model, edge_frame(face),
                     Look(snow, name in TO_HEX and not square))
-    return model
+    return under_snow(model) if snow else model
 
 
 TURNED_BACK = ("RADIO_TOWER_0",)     # its layout 0 faces N, not S

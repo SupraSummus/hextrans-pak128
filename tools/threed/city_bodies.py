@@ -44,7 +44,7 @@ import numpy as np
 from .building_kit import add_beam
 from .city_roofs import dormer
 from .hex_synth import hash_noise01
-from .plot import PLOT, Look
+from .plot import PLOT
 from .render import ELEV, PIXELS_PER_UNIT
 from .solids import Frame, add_block, add_face
 from .textures import cloud, felt
@@ -54,13 +54,13 @@ UP = float(2 * PLOT / (PIXELS_PER_UNIT * np.cos(ELEV)))
 RIM = 1.0
 
 
-def add_bodies(model, fr: Frame, spec: dict, look: Look) -> None:
+def add_bodies(model, fr: Frame, spec: dict) -> None:
     turn = spec.get("turn", 0)
     a, b = spec.get("at", (0, 0))
     u = [fr.u, fr.v, (-fr.u[0], -fr.u[1]), (-fr.v[0], -fr.v[1])][turn]
     fr = Frame(u, fr.world(b * PX, a * PX, 0)[:2])
     for body in spec["bodies"]:
-        Body(model, fr, spec["paint"], look, body, spec.get("storeys")).draw()
+        Body(model, fr, spec["paint"], body, spec.get("storeys")).draw()
 
 
 class Wall:
@@ -150,9 +150,9 @@ def framed(u, h, length, pitch, w=1.2, low=0.0, brace=0, colour=None):
 
 
 class Body:
-    def __init__(self, model, fr: Frame, paint: dict, look: Look, body: dict,
+    def __init__(self, model, fr: Frame, paint: dict, body: dict,
                  storeys: int | None):
-        self.model, self.fr, self.paint, self.look = model, fr, paint, look
+        self.model, self.fr, self.paint = model, fr, paint
         self.body = body
         self.floors = [0.0]
         self.top = body.get("top", 0.0)
@@ -212,7 +212,7 @@ class Body:
         if roof:
             self.roof(outline, roof)
         else:
-            top = self.look.roof(paint[body.get("deck", body["wall"])])
+            top = paint[body.get("deck", body["wall"])]
             self.prism(outline, foot, self.top, paint[body["wall"]],
                        sides=False, top=top)
 
@@ -323,7 +323,7 @@ class Body:
         return parts
 
     def roof(self, outline, roof: dict) -> None:
-        colour = self.look.roof(self.paint[roof["colour"]])
+        colour = self.paint[roof["colour"]]
         ring = grown(outline, roof.get("eaves", 0))
         sides = walls_of(ring)
         gables = roof.get("gables", ())
