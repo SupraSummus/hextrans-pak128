@@ -10,7 +10,7 @@ tile only draws its top/back edges; the south neighbour's back
 edges cover this tile's south side, so the union over all tiles
 paints every grid edge exactly once.
 
-Style also follows the legacy: thin dark-grey lines on a
+Style also follows the legacy: thin black lines on a
 transparent background.
 
 Usage:
@@ -29,15 +29,15 @@ from PIL import Image
 from tools.threed import hex_synth
 
 
-# Pak128 grid-line colour, matching the legacy `borders.png`.
-OUTLINE_COLOR_RGB = (32, 32, 32)
+# The grid lines of pak128 are black.
+OUTLINE_COLOR_RGB = (0, 0, 0)
 
 
 def render_border(slope: int, geom: hex_synth.HexGeom | None = None) -> np.ndarray:
     """Render one slope's grid-border cell.
 
     Output is HxWx4 RGBA: outline pixels along the back path are
-    opaque dark-grey; everything else stays alpha=0 so makeobj's PNG →
+    opaque black; everything else stays alpha=0 so makeobj's PNG →
     RLE encoder skips them at compile time.
     """
     if geom is None:
