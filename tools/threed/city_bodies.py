@@ -18,6 +18,8 @@ runs to the right of one looking at the front, `b` to the front and `h` up,
               rails `pitch` apart, `w` thick, a brace in each `brace`th field
     brick     `(colour, share, stain)`: that many bricks are burnt darker,
               and the wall is stained, by 0.27 unless it says how much
+    shade     of the walls to the right and left, which pak128 often drew
+              darker than its light explains
     open      the walls that are not there, since another body goes on
     courses   `(z, height, out, colour)`: ledges all round
     rail      `(height, colour)`: a balustrade round the top
@@ -280,6 +282,7 @@ class Body:
         frame, brick = body.get("timber"), body.get("brick")
         base, local = np.array(paint[body["wall"]], float), self.fr.local
         (a0, b0), (da, db) = wall.c, wall.along
+        shade = body.get("shade", 1) if abs(db) > abs(da) else 1
 
         def shader(wx, wy, sx, sy, wz):
             b, a = local(wx, wy)
@@ -307,7 +310,7 @@ class Body:
                 else:
                     rgb[m] = colour
             n = hash_noise01(sx.astype(np.uint32), sy.astype(np.uint32))
-            return rgb * (0.94 + 0.12 * n)[:, None], solid
+            return rgb * (shade * (0.94 + 0.12 * n))[:, None], solid
         shader.wants_z = True
         return shader
 

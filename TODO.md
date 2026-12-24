@@ -124,7 +124,12 @@ What is left, the most seen first:
   `RES_01_27`, `RES_02_19`, `RES_02_27` and `RES_05_19`,
   `RES_06_48`, `RES_06_56` and `RES_07_60`;
 - the towers `COM_06_32` and those like it are smooth
-  where pak128 has stained panels, and their windows lack the red frames;
+  where pak128 has stained panels;
+- the loggias of the slabs `RES_08_38` and those like them are painted flat,
+  where pak128 shows another side of the recess in each view:
+  next a window of `city_bodies.py` that is as deep as it says;
+- the vines on their posts beside `RES_05_02` are missing,
+  and the tree in front of `RES_02_15`;
 - each of these has one building or two:
   the notched plan of `COM_06_47`, the sloping top of `COM_06_42`,
   the two boxes on the glass slope of `COM_11_59`,
