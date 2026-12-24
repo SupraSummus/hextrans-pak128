@@ -8,22 +8,28 @@ runs to the right of one looking at the front, `b` to the front and `h` up,
 
     outline   the plan, convex, `(a, b)`; its walls are counted from the
               one between the first two points
+    round     or `(a, b, r)`, a drum: a turret under a cone
     foot, top     the heights of the walls, or instead of `top`
     storeys   `(floor of the first, height, number)`: a `z` of a string
               such as "+6" is over each of the floors
     wall      the colour; `bands` `(z, height, colour)` over it, `posts`
               `(width, colour)` at the ends of each wall
+    timber    the frame of a half-timbered wall, from `low` up: posts and
+              rails `pitch` apart, `w` thick, a brace in each `brace`th field
     open      the walls that are not there, since another body goes on
     courses   `(z, height, out, colour)`: ledges all round
     rail      `(height, colour)`: a balustrade round the top
     windows   `on` the walls numbered, `at` from their left ends, `z`,
-              `size`; `rim` and `hood` are painted round and over the glass
+              `size`; `rim` and `hood` are painted round and over the glass,
+              and with `glass` null one looks through, under an arcade
     roof      `line`, `(in, up)` from the eaves, on all walls but the
-              `gables`, flat over its end; `eaves` how far it stands out,
+              `gables`, flat over its end; `clips`, `(gable, h)`, hip one
+              from `h` over the eaves on; `eaves` how far it stands out,
               `trim` and `verge` the colours of its hips and gables,
               `cap` `(out, height)` a slab on the flat top, `dormers` as in
               `city_roofs.py` with `on` for their wall
-    boxes     beside or instead: `(a0, a1, b0, b1, h0, h1, colour)`
+    boxes     beside or instead: `(a0, a1, b0, b1, h0, h1, colour)`, on
+              each floor where the heights are such strings
 """
 from __future__ import annotations
 
@@ -70,9 +76,19 @@ class Wall:
     def depth(self, q):
         return sum((x - p) * n for x, p, n in zip(q, self.c, self.inn))
 
+    def moved(self, out):
+        return Wall(*(self.point(u, -out) for u in (0, self.length)))
+
 
 def walls_of(outline) -> list[Wall]:
     return [Wall(c, d) for c, d in zip(outline, outline[1:] + outline[:1])]
+
+
+def drum(a, b, r, n=12) -> list[tuple[float, float]]:
+    """A round plan, its walls outside a circle."""
+    r /= math.cos(math.pi / n)
+    return [(a + r * math.sin(t), b + r * math.cos(t)) for t in (
+        2 * math.pi * (k + 0.5) / n for k in range(n))]
 
 
 def grown(outline, out: float):
@@ -112,6 +128,23 @@ def cut(poly, depth):
     return kept
 
 
+def framed(u, h, length, pitch, w=1.2, low=0.0, brace=0, colour=None):
+    """Where the timbers of a wall `length` long are."""
+    across, up = pitch
+    n = max(1, round((length - w) / across))
+    x, y = (u - w / 2) / (length - w) * n, (h - low) / up
+    col, row = np.floor(x), np.floor(y)
+    fx, fy = x - col, y - row
+    wx, wy = w * n / (length - w), w / up
+    on = (np.minimum(fx, 1 - fx) < wx / 2) | (fy < wy)
+    if brace:
+        # The two ends of a wall lean against each other.
+        lean = np.where(x < n / 2, fx, 1 - fx)
+        on |= ((col + 2 * row) % brace == 0) & (
+            np.abs(lean - fy) < 0.6 * (wx + wy))
+    return on & (h > low)
+
+
 class Body:
     def __init__(self, model, fr: Frame, paint: dict, look: Look, body: dict,
                  storeys: int | None):
@@ -149,11 +182,15 @@ class Body:
         body, paint = self.body, self.paint
         for *plan, h0, h1, colour in body.get("boxes", ()):
             a0, a1, b0, b1 = (v * PX for v in plan)
-            add_block(self.model, self.fr, b0, b1, a0, a1, h0 * UP, h1 * UP,
-                      paint[colour])
-        if "outline" not in body:
+            for low, high in zip(self.heights(h0), self.heights(h1)):
+                add_block(self.model, self.fr, b0, b1, a0, a1, low * UP,
+                          high * UP, paint[colour])
+        if "round" in body:
+            outline = drum(*body["round"])
+        elif "outline" in body:
+            outline = [tuple(q) for q in body["outline"]]
+        else:
             return
-        outline = [tuple(q) for q in body["outline"]]
         foot = body.get("foot", 0.0)
         self.middle = tuple(sum(v) / len(outline) for v in zip(*outline))
         for i, w in enumerate(walls_of(outline)):
@@ -219,29 +256,36 @@ class Body:
             for low in self.heights(g["z"]):
                 for u in g["at"]:
                     some += self.window(g, u - w / 2, u + w / 2, low, low + h)
-        some = [(*q[:4], np.array(q[4], float), q[5]) for q in some]
+        some = [(*q[:4], q[4] and np.array(q[4], float), q[5]) for q in some]
+        frame = body.get("timber")
         base, local = np.array(paint[body["wall"]], float), self.fr.local
         (a0, b0), (da, db) = wall.c, wall.along
 
         def shader(wx, wy, sx, sy, wz):
             b, a = local(wx, wy)
             u, h = (a / PX - a0) * da + (b / PX - b0) * db, wz / UP
-            rgb = np.tile(base, (len(u), 1))
+            rgb, solid = np.tile(base, (len(u), 1)), np.ones(len(u), bool)
+            if frame:
+                rgb[framed(u, h, wall.length, **frame)] = paint[
+                    frame["colour"]]
             for u0, u1, low, high, colour, arch in some:
                 m = (u > u0) & (u < u1) & (h > low) & (h < high)
                 if arch:
                     r = (u1 - u0) / 2
                     m &= np.hypot(u - u0 - r, np.maximum(
                         h - high + r, 0)) < r
-                rgb[m] = colour
+                if colour is None:
+                    solid[m] = False
+                else:
+                    rgb[m] = colour
             n = hash_noise01(sx.astype(np.uint32), sy.astype(np.uint32))
-            return rgb * (0.94 + 0.12 * n)[:, None], np.ones(len(u), bool)
+            return rgb * (0.94 + 0.12 * n)[:, None], solid
         shader.wants_z = True
         return shader
 
     def window(self, g: dict, u0, u1, low, high):
         """`(from, to, low, high, colour, arched)` of its parts."""
-        paint, arch = self.paint, g.get("arch", False)
+        paint, arch = self.paint | {None: None}, g.get("arch", False)
         parts = []
         if "hood" in g:
             h, c = g["hood"]
@@ -269,6 +313,9 @@ class Body:
         slopes = [w for i, w in enumerate(sides) if i not in gables]
         line = [(d, self.top + up) for d, up in roof["line"]]
         ds, hs = zip(*line)
+        # A hip over a gable is the slope of a wall further out.
+        slopes += [sides[i].moved(float(np.interp(self.top + up, hs, ds)))
+                   for i, up in roof.get("clips", ())]
         low = self.middle, self.top
 
         def high(q):
