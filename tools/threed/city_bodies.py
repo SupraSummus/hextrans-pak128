@@ -24,12 +24,13 @@ runs to the right of one looking at the front, `b` to the front and `h` up,
     windows   `on` the walls numbered, `at` from their left ends, `z`,
               `size`; `rim` and `hood` are painted round and over the glass,
               `reveal`, `(colour, right)`, the shadow at its foot and its
-              left or right side,
+              left or right side, `shutters` `(width, colour)` beside it,
               and with `glass` null one looks through, under an arcade
     roof      `line`, `(in, up)` from the eaves, on all walls but the
               `gables`, flat over its end; `clips`, `(gable, h)`, hip one
               from `h` over the eaves on; `eaves` how far it stands out,
               `trim` and `verge` the colours of its hips and gables,
+              `sheets` for corrugated iron instead of slates,
               `cap` `(out, height)` a slab on the flat top, `dormers` as in
               `city_roofs.py` with `on` for their wall
     boxes     beside or instead: `(a0, a1, b0, b1, h0, h1, colour)`, on
@@ -117,6 +118,21 @@ def slates(fr: Frame, colour):
         k = 0.88 + 0.1 * n + 0.1 * cloud(s, p, 0.3)
         k[np.abs(p) / 0.04 % 1 > 0.7] *= 0.93
         return colour * k[:, None], np.ones(len(s), bool)
+    return shader
+
+
+def sheets(fr: Frame, colour):
+    """Corrugated iron, some lengths of it rustier or newer."""
+    colour = np.array(colour, float)
+
+    def shader(wx, wy, sx, sy):
+        s, p = fr.local(wx, wy)
+        length = np.floor(s / (6 * PX) + 99).astype(np.uint32)
+        k = 0.82 + 0.3 * hash_noise01(length, length // 5)
+        k[s / (2 * PX) % 1 > 0.5] *= 0.9
+        rust = 0.1 * hash_noise01(length + 7, length // 3) - 0.05
+        return colour * (k[:, None] + rust[:, None] * (1, 0, -1)), \
+            np.ones(len(s), bool)
     return shader
 
 
@@ -303,6 +319,10 @@ class Body:
             h, c = g["hood"]
             parts += [(u0 - 2, u1 + 2, high + RIM, high + RIM + h, paint[c],
                        False)]
+        if "shutters" in g:
+            w, c = g["shutters"]
+            out = u0 - RIM - w, u1 + RIM + w
+            parts += [(*out, low - RIM, high + RIM, paint[c], False)]
         if "rim" in g:
             parts += [(u0 - RIM, u1 + RIM, low - RIM, high + RIM,
                        paint[g["rim"]], arch)]
@@ -338,7 +358,7 @@ class Body:
         def high(q):
             return float(np.interp(min(w.depth(q) for w in slopes), ds, hs))
         for w in slopes:
-            tiles = slates(Frame(
+            tiles = (sheets if roof.get("sheets") else slates)(Frame(
                 [y - x for x, y in zip(self.at(w.c, 0), self.at(w.d, 0))][:2],
                 self.at(w.c, 0)[:2]), colour)
             mine = ring
