@@ -13,7 +13,7 @@ from tools.threed.textures import masonry, roofing
 
 from .shell import INSIDE, panel, shade_floor, wall
 
-STONE, TILES = (250, 244, 226), (180, 102, 68)
+STONE, TILES = (250, 244, 226), (176, 104, 66)
 DOOR = (100, 24, 34)
 # The plan and the height of its eaves, from the left of the exit round.
 RING = ((-0.27, -0.42, 0.2), (0.22, -0.42, 0.2), (0.38, 0.0, 0.26),
@@ -53,13 +53,13 @@ def depot(model, fr: Frame):
         j = (i + 1) % len(ring)
         run = ring[j][:2] - ring[i][:2]
         f = along(fr, *top[:2], math.degrees(math.atan2(run[1], run[0])))
-        tiles = roofing(f, TILES, course=0.034, tab=0.042, vary=0.5)
+        tiles = roofing(f, TILES, course=0.045, tab=0.03, vary=0.5)
         for face in ((out[i], out[j], mid[j]), (out[i], mid[j], mid[i]),
                      (mid[i], mid[j], top)):
             add_face(model, [fr.world(*q) for q in face], TILES,
                      outward=inside, shader=tiles)
     for s in (0.27, -0.03, -0.33):
-        limb(model, fr, [(s, 0.28, 0.26), (s, 0.28, 0.38)], 0.026,
+        limb(model, fr, [(s, 0.28, 0.26), (s, 0.28, 0.36)], 0.018,
              (52, 58, 68))
     for s in (0.21, 0.0, -0.21):
         light(model, fr, s, -0.17, out, mid, top)
@@ -70,10 +70,10 @@ def light(model, fr: Frame, s, p, out, mid, top):
     faces = [face for i in range(len(out)) for j in ((i + 1) % len(out),)
              for face in ((out[i], out[j], mid[j]), (out[i], mid[j], mid[i]),
                           (mid[i], mid[j], top))]
-    pts = [(s - 0.07, p - 0.05), (s + 0.05, p - 0.05), (s + 0.07, p + 0.03),
-           (s - 0.05, p + 0.03)]
+    pts = [(s - 0.05, p - 0.03), (s + 0.03, p - 0.03), (s + 0.05, p + 0.015),
+           (s - 0.03, p + 0.015)]
     add_face(model, [fr.world(*q, 0.012 + height(faces, *q)) for q in pts],
-             (92, 116, 140), outward=fr.world(s, p, 0.0))
+             (80, 92, 104), outward=fr.world(s, p, 0.0))
 
 
 def height(faces, s, p):

@@ -176,7 +176,7 @@ def roof(model, fr: Frame):
                 (edge, slope(edge)), (0.0, RIDGE), (0.0, RIDGE + lift),
                 (edge, slope(edge) + lift))], IRON,
                 outward=fr.world(0, 0, 0.4))
-    add_block(model, fr, -0.14, -0.08, -0.03, 0.03, 0.6, 0.77, FRAME)
+    add_block(model, fr, -0.125, -0.095, 0.115, 0.145, 0.6, 0.77, FRAME)
 
 
 def canopy(model, fr: Frame):
