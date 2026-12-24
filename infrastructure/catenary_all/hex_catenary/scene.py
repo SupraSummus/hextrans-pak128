@@ -510,6 +510,7 @@ OBJECTS = (
     ("tramway_aps", "tramway_aps", GroundFeed()),
     ("tramway_classic", "tramway_classic",
      Overhead(street_masts, GREEN, (CONTACT, (0.325, 0.325)), ties=7)),
+    # pak128's straight leaves the near gantry to the next tile
     ("tramway_classic_pc", "tramway_classic_2",
      Overhead(partial(street_masts, own=True), GREEN,
               (CONTACT, (0.325, 0.325)), ties=7)),

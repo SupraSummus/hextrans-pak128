@@ -347,16 +347,18 @@ Next move: a braced frame as a third kind in `other_rigs`,
 tried on `Edmund_Fitzgerald` first.
 
 **What the trees miss.**
-`landscape/trees/hex_trees` reads clumps, stems and boughs off one view.
-The white boughs that arch through `tree021`,
-the forks of `tree030` and `tree081`,
+`landscape/trees/hex_trees` traces the boughs of a bare tree
+off its winter image, but a crown in leaf is still a heap of clumps:
+the white boughs that arch through `tree021`,
+the lobes of `tree030` with gaps between them,
 the gaps in the crown of `tree061`
 and the white specks of bark all over the crown of `tree082`
-are not in the model,
-and the twigs of the bare trees are more regular than pak128's
-(`tree122`, `tree072`), which is where they score lowest.
-Next move: trace the thin dark or white pixels of a winter image
-as a tree of strokes in `measure.py`, and let `bare` grow along them.
+are not in the model.
+Next move: let a tree in leaf carry its clumps on the boughs of its winter,
+as `plants.OPEN` does for `tree081` alone;
+for `tree030`, `tree062` and `tree090` it was tried
+and showed bare boughs on the outside of the crown,
+since the clumps lie nearer the stem than the twigs reach.
 
 **Four ladders.**
 `plot.ladder` and those of `hex_mines`, `hex_power` and `hex_food_plants`
