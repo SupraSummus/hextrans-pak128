@@ -52,7 +52,7 @@ OWN = PLAYER[0][5]
 WIRE_RGB = PLAYER[0][0]
 FOOT, RUST = (150, 148, 148), (102, 51, 0)
 RED, WHITE = (214, 24, 20), (246, 246, 246)
-YELLOW, BLACK = (250, 226, 20), (30, 30, 30)
+YELLOW, BLACK = (255, 244, 0), (30, 30, 30)
 CABLE = (160, 14, 10)
 # A sign that can be read, and a pale wall that stays pale, in the shade.
 SIGN, PALE = Material(glow=0.8), Material(glow=0.6)
@@ -79,9 +79,9 @@ def spread(z: float) -> float:
 
 
 def lattice(m: Model, fr: Frame, foot: float, top: float) -> None:
-    """The legs of a mast and, on the two sides to the camera, a zigzag
-    of braces."""
-    levels = 8
+    """The legs of a mast and the braces between them, crossed above and a
+    single one near the ground."""
+    levels = 6
     left, front, right, back = ((-1, 1), (-1, -1), (1, -1), (1, 1))
 
     def at(corner, k):
@@ -91,11 +91,13 @@ def lattice(m: Model, fr: Frame, foot: float, top: float) -> None:
 
     for leg, colour in ((back, DARK), (right, DARK), (left, LIGHT),
                         (front, LIGHT)):
-        add_beam(m, at(leg, 0), at(leg, levels), 0.015, colour, material=LIT)
-    for leg, colour in ((right, DARK), (left, LIGHT)):
-        for k in range(levels):
-            a, b = (leg, front)[::1 if k % 2 else -1]
-            add_beam(m, at(a, k), at(b, k + 1), 0.01, colour, material=LIT)
+        add_beam(m, at(leg, 0), at(leg, levels), 0.013, colour, material=LIT)
+    for a, b, colour in ((left, back, DARK), (right, back, DARK),
+                         (right, front, DARK), (left, front, LIGHT)):
+        for k in range(1, levels):
+            add_beam(m, at(a, k), at(b, k + 1), 0.006, colour, material=LIT)
+            add_beam(m, at(b, k), at(a, k + 1), 0.006, colour, material=LIT)
+        add_beam(m, at(a, 1), at(b, 1), 0.006, colour, material=LIT)
 
 
 def mast(m: Model, axes, foot: float = 0.0, head: float = 0.0) -> None:
@@ -231,8 +233,8 @@ class Conduit(wt.CrossSection):
         for k, (a, b) in enumerate(runs(*ends, 0.03)):
             fr, size = piece(a, b)
             add_face(model, [fr.world(s, p, 0.008) for s, p in (
-                (0, -0.018), (size, -0.018), (size, 0.018), (0, 0.018))],
-                     BLACK if k % 2 else YELLOW,
+                (0, -0.025), (size, -0.025), (size, 0.025), (0, 0.025))],
+                     BLACK if k % 2 else YELLOW, material=LIT,
                      outward=fr.world(0, 0, -1))
 
 
