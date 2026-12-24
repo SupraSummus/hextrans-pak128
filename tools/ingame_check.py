@@ -41,6 +41,10 @@ row, W to E:
   running along each hex axis and along a zigzag of 120-degree bends,
   whose chords lie between the axes;
   `--shots N` takes N screenshots, so that it is seen both ways.
+- `hill`: the way along each hex axis over a hill one step high,
+  with the vehicles BUILDING names on it as for `convoy`, or `-`.
+- `tunnel`: hills two steps high with a tunnel through each;
+  BUILDING is the tunnel, joined by `+` to the vehicles if any.
 - `building`: one copy per layout, W to E.
   WAY, unless `-`, is laid along the four sides of each copy,
   on the tiles next to it, to show how the building meets a road.
@@ -54,6 +58,9 @@ row, W to E:
 WAY is a way's .dat name or one of `WAYS` (the first flat way of that
 type the timeline offers).  Depots are built with the depot tool,
 stops with the station tool.
+
+`--snow` lays it all out in the arctic climate, so the ways show their
+winter images.
 
 `--any-year` rebuilds the pak of each placed object's directory with
 the `intro_*` / `retire_*` lines of its .dat dropped, so an object
@@ -91,8 +98,10 @@ STEP = 6                # tiles between groups
 # Width in tiles of a group of each kind but `building`, which is as wide
 # as its copies.
 KINDS = {"terminal": STEP, "through": STEP, "island": STEP, "dock": 2 * STEP,
-         "network": STEP, "sign": STEP, "wire": STEP,
-         "convoy": 3 * STEP, "bridge": 2 * STEP, "crossing": 3 * STEP}
+         "network": 10, "sign": 10, "wire": 10,
+         "convoy": 3 * STEP, "hill": 3 * STEP, "tunnel": 3 * STEP,
+         "bridge": 2 * STEP,
+         "crossing": 3 * STEP}
 
 WAYS = {
     "road": "way_desc_x.get_available_ways(wt_road, st_flat)[0]",
@@ -292,38 +301,77 @@ function stop_or_depot(type, wt)
 	throw "no station or depot for waytype " + wt
 }
 
+// `n` steps from (x, y) off `c`, the first two along dirs[0], then in turn
+function steps(c, x, y, dirs, n)
+{
+	local path = [coord3d(c.x + x, c.y + y, c.z)]
+	for (local i = 0; i < n; i++) path.append(path[i] + dir.to_coord(dirs[i < 2 ? 0 : i % dirs.len()]))
+	return path
+}
+
+// a depot at the start of the path, a stop next to it and one at the end,
+// and a convoy between them
+function run(pl, path, way, names)
+{
+	local wt = vehicle_desc_x(names[0]).get_waytype()   // a tram way says rail
+	local stop = stop_or_depot(building_desc_x.station, way.get_waytype())
+	if (names.filter(@(i, n) vehicle_desc_x(n).needs_electrification()).len() > 0) {
+		local wire = wayobj_desc_x.get_available_wayobjs(wt).filter(@(i, w) w.is_overhead_line())[0]
+		for (local i = 0; i + 1 < path.len(); i++) report("wire", command_x.build_wayobj(pl, path[i], path[i + 1], wire))
+	}
+	local ends = [path.top(), path[1]]
+	foreach (t in ends) report("stop", command_x.build_station(pl, t, stop))
+	report("depot", command_x.build_depot(pl, path[0], stop_or_depot(building_desc_x.depot, wt)))
+	local d = depot_x(path[0].x, path[0].y, path[0].z)
+	foreach (i, name in names) {
+		// the depot sells a tender with its engine
+		if (i > 0  &&  d.get_convoy_list()[0].get_vehicles().len() > i) continue
+		d.append_vehicle(pl, i == 0 ? convoy_x(0) : d.get_convoy_list()[0], vehicle_desc_x(name))
+	}
+	if (d.get_convoy_list().len() == 0) {
+		report("convoy", "not bought")
+		return
+	}
+	d.get_convoy_list()[0].change_schedule(pl, schedule_x(wt, ends.map(@(t) schedule_entry_x(t, 0, 0))))
+	d.start_all_convoys(pl)
+	if (d.get_convoy_list().len() > 0) report("convoy", "stays in the depot")
+}
+
 function convoy(pl, c, way, names)
 {
 	local s = dir.south, se = dir.southeast, sw = dir.southwest
-	local wt = vehicle_desc_x(names[0]).get_waytype()   // a tram way says rail
-	local stop = stop_or_depot(building_desc_x.station, way.get_waytype())
-	local depot = stop_or_depot(building_desc_x.depot, wt)
-	foreach (line in [[-5, -3, [s, s]], [-2, -4, [se, se]], [5, -2, [sw, sw]], [-4, -1, [se, s]]]) {
-		local path = [coord3d(c.x + line[0], c.y + line[1], c.z)]
-		// the first two steps alike: a stop stands on a straight
-		for (local i = 0; i < 7; i++) path.append(path[i] + dir.to_coord(line[2][i < 2 ? 0 : i % 2]))
+	foreach (line in [[-5, -3, [s]], [-2, -4, [se]], [5, -2, [sw]], [-4, -1, [se, s]]]) {
+		// a stop stands on a straight
+		local path = steps(c, line[0], line[1], line[2], 7)
 		for (local i = 0; i < 7; i++) report("way", command_x.build_way(pl, path[i], path[i + 1], way, true))
-		if (names.filter(@(i, n) vehicle_desc_x(n).needs_electrification()).len() > 0) {
-			local wire = wayobj_desc_x.get_available_wayobjs(wt).filter(@(i, w) w.is_overhead_line())[0]
-			for (local i = 0; i < 7; i++) report("wire", command_x.build_wayobj(pl, path[i], path[i + 1], wire))
-		}
-		local ends = [path[7], path[1]]
-		foreach (t in ends) report("stop", command_x.build_station(pl, t, stop))
-		report("depot", command_x.build_depot(pl, path[0], depot))
-		local d = depot_x(path[0].x, path[0].y, path[0].z)
-		foreach (i, name in names) {
-			// the depot sells a tender with its engine
-			if (i > 0  &&  d.get_convoy_list()[0].get_vehicles().len() > i) continue
-			d.append_vehicle(pl, i == 0 ? convoy_x(0) : d.get_convoy_list()[0], vehicle_desc_x(name))
-		}
-		if (d.get_convoy_list().len() == 0) {
-			report("convoy", "not bought")
-			continue
-		}
-		d.get_convoy_list()[0].change_schedule(pl, schedule_x(wt, ends.map(@(t) schedule_entry_x(t, 0, 0))))
-		d.start_all_convoys(pl)
-		if (d.get_convoy_list().len() > 0) report("convoy", "stays in the depot")
+		run(pl, path, way, names)
 	}
+}
+
+// the hill takes tiles 2 to 5 of each path
+function hill(pl, c, way, names, tunnel = null)
+{
+	local high = tunnel == null ? 1 : 2
+	local ramp = tunnel == null ? "_narrow" : "_double"
+	foreach (line in [[-4, -3, "south", "north"], [-2, -4, "southeast", "northwest"], [6, -4, "southwest", "northeast"]]) {
+		local path = steps(c, line[0], line[1], [dir[line[2]]], 7)
+		report("slope", command_x.set_slope(pl, path[2], slope[line[3] + ramp]))
+		foreach (t in [path[3], path[4]]) for (local i = 0; i < high; i++) {
+			report("slope", command_x.set_slope(pl, square_x(t.x, t.y).get_ground_tile(), slope.all_up_slope))
+		}
+		report("slope", command_x.set_slope(pl, path[5], slope[line[2] + ramp]))
+		path = path.map(@(t) square_x(t.x, t.y).get_ground_tile())
+		for (local i = 0; i < 7; i++) {
+			if (tunnel == null  ||  i < 1  ||  i > 5) report("way", command_x.build_way(pl, path[i], path[i + 1], way, true))
+		}
+		if (tunnel != null) report("tunnel", command_x(tool_build_tunnel).work(pl, path[2], tunnel))
+		if (names.len() > 0) run(pl, path, way, names)
+	}
+}
+
+function tunnel(pl, c, way, names)
+{
+	hill(pl, c, way, names.slice(1), names[0])
 }
 
 function building(pl, c, layouts, name, factory, way, size)
@@ -427,7 +475,7 @@ def find_object(name: str):
     """The .dat defining the building, factory, bridge, sign or way object
     `name`:
     `(path, kind, (x, y, layouts))`, kind `building`, `extension`,
-    `factory`, `bridge`, `roadsign` or `way`."""
+    `factory`, `bridge`, `roadsign`, `way`, `tunnel` or `vehicle`."""
     for dat in sorted(REPO.rglob("*.dat")):
         if dat.is_relative_to(PAKDIR) or "src" in dat.parts:
             continue
@@ -438,7 +486,7 @@ def find_object(name: str):
                 continue
             obj = re.match(r"\s*(\w+)", block).group(1).lower()
             if obj not in ("building", "factory", "bridge", "roadsign", "way",
-                           "vehicle"):
+                           "tunnel", "vehicle"):
                 continue
             if obj == "building" and re.search(
                     r"(?im)^\s*type\s*=\s*extension\s*$", block):
@@ -468,7 +516,8 @@ def plan(places):
     return groups
 
 
-def write_scenario(groups, flat: Path, size: int) -> list[tuple[int, int]]:
+def write_scenario(groups, flat: Path, size: int,
+                   snow: bool) -> list[tuple[int, int]]:
     """Write the scenario; return the centre tile of each group."""
     y = size // 2
     x = (size - sum(g[3] for g in groups)) // 2
@@ -499,8 +548,8 @@ def write_scenario(groups, flat: Path, size: int) -> list[tuple[int, int]]:
             desc_cls = {"bridge": "bridge_desc_x", "sign": "sign_desc_x",
                         "wire": "wayobj_desc_x"}.get(kind, "building_desc_x")
             if name == "-":
-                desc_expr = "null"
-            elif kind == "convoy":
+                desc_expr = "[]" if kind == "hill" else "null"
+            elif kind in ("convoy", "hill", "tunnel"):
                 desc_expr = "[" + ", ".join(
                     f'"{n}"' for n in name.split("+")) + "]"
             elif kind == "crossing":
@@ -510,6 +559,11 @@ def write_scenario(groups, flat: Path, size: int) -> list[tuple[int, int]]:
             calls.append(f'\t{kind}(pl, {c}, {way_expr}, {desc_expr})')
         centres.append(centre)
         x += width
+    if snow:
+        # last, since a slope takes the climate of its height
+        calls.append(f'\treport("snow", command_x(tool_set_climate).work(pl, '
+                     f'coord3d(1, {y - 14}, z), '
+                     f'coord3d({size - 2}, {y + 14}, z), "" + cl_arctic))')
     d = PAKDIR / "scenario" / SCENARIO
     d.mkdir(parents=True, exist_ok=True)
     shutil.copy(flat, d / "flat.sve")
@@ -518,6 +572,7 @@ def write_scenario(groups, flat: Path, size: int) -> list[tuple[int, int]]:
     city = ['\treport("city", command_x(tool_add_city).work(player_x(1), '
             'coord3d(3, 3, z), ""))'] if houses else []
     start = ["function start()", "{", "\tlocal pl = player_x(0)",
+             "\tpl.book_cash(2000000000)",
              f"\tlocal z = square_x({centres[0][0]}, {y}).get_ground_tile().z",
              *city, *calls, '\tprint("ingame_check: done")', "}"]
     # the network round its middle tile
@@ -528,7 +583,8 @@ def write_scenario(groups, flat: Path, size: int) -> list[tuple[int, int]]:
         "[" + ", ".join(f"[{q - mq}, {r - mr}]" for q, r in path) + "]"
         for path in NETWORK) + "]"
     (d / "scenario.nut").write_text(
-        SCENARIO_NUT + network + "\n\n" + "\n".join(start) + "\n")
+        f"{SCENARIO_NUT}{network}\n\n"
+        + "\n".join(start) + "\n")
     return centres
 
 
@@ -615,6 +671,8 @@ def main() -> None:
     ap.add_argument("--scale", type=int, default=1)
     ap.add_argument("--shots", type=int, default=1,
                     help="screenshots of each group, one after another")
+    ap.add_argument("--snow", action="store_true",
+                    help="in the arctic climate")
     ap.add_argument("--no-make", action="store_true",
                     help="use the pakset as last built")
     ap.add_argument("--engine", type=Path, default=REPO.parent / "hextrans")
@@ -633,13 +691,13 @@ def main() -> None:
     if not a.no_make:
         make_pakset(makeobj)
     if a.any_year is not None:
-        any_year(a.any_year or [find_object(n)[0] for kind, _, names in a.place
-                                for n in (names.split("+") if kind == "convoy"
-                                          else [names])],
+        any_year(a.any_year or [find_object(n)[0] for _, _, names in a.place
+                                for n in names.split("+") if n != "-"],
                  makeobj)
     groups = plan(a.place)
     size = max(32, sum(g[3] for g in groups) + 24)
-    jumps = write_scenario(groups, flat_map(binary, workdir, size), size)
+    jumps = write_scenario(groups, flat_map(binary, workdir, size), size,
+                           a.snow)
     jumps = [j for j in jumps for _ in range(a.shots)]
     CACHE.mkdir(exist_ok=True)
     a.out.parent.mkdir(parents=True, exist_ok=True)
