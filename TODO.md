@@ -37,12 +37,6 @@ Next move: `building_kit.rewrite_images` writes both keys as well,
 the icon cut from the straight of a way or the first layout of a building,
 starting with the roads.
 
-**Other menu buttons show square tiles.**
-`base/misc_GUI_64/hex_terraform` draws the terraforming toolbar;
-in `wkz_icons.png` the buttons of the grid, the underground view
-and the city road still show the square one.
-Next move: draw them in that scene too, from its `tile`.
-
 **The ramp buttons share one tooltip.**
 All of them say "Build artificial slopes",
 the text of `tool_setslope_t::get_tooltip` in the engine's `simtool.h`.
