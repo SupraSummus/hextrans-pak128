@@ -12,37 +12,26 @@ laid round the farm by the engine.
 """
 from __future__ import annotations
 
-import math
 from pathlib import Path
 
 import numpy as np
 
-from tools.threed.building_kit import (
-    add_beam, ground, plot_corners, wall_quad)
-from tools.threed.factory_kit import fence, lattice_tower, legs
+from factories.hex_farms import corn
+from factories.hex_farms.parts import (
+    ACROSS, DARK, DIMS, FR, HP, HS, PLOT, WHITE, barn_door, panes)
+from tools.threed.building_kit import add_beam, ground, plot_corners, wall_quad
 from tools.threed.hex_synth import hash_noise01
 from tools.threed.props import (
-    along, fir, leafy, motorcar, pitched, plot_ground, plot_of, shrub, tractor,
-    truck, wheel)
+    along, motorcar, pitched, plot_ground, shrub, tractor, truck, wheel)
 from tools.threed.render import Model
 from tools.threed.shaders import speckle_shader
 from tools.threed.sites import Site, main
-from tools.threed.solids import (
-    Frame, add_block, add_face, add_frustum, add_spheroid)
+from tools.threed.solids import Frame, add_block, add_face, add_frustum
+from tools.threed.square_diff import all_sides
 from tools.threed.textures import (
     flowers, masonry, render_coat, roofing, seams, sheeting, weathered, yard)
 
 FACTORIES_DIR = Path(__file__).resolve().parent.parent
-DIMS = (2, 2)
-PLOT = plot_of(DIMS)
-FR, HS, HP = PLOT
-# `s` of this one is `p` of the plot, and its `p` is `-s`: for a roof
-# with its ridge across.
-ACROSS = along(FR, 0, 0, 90)
-
-WHITE = (236, 234, 224)
-DARK = (34, 34, 30)
-PANES = (58, 72, 76)
 
 
 # --- Parts --------------------------------------------------------------------
@@ -77,6 +66,7 @@ def ruts(fr: Frame, lines, colour, *, w=0.09):
                         / (ds * ds + dp * dp), 0, 1)
             near = np.minimum(near, np.hypot(s - s0 - t * ds, p - p0 - t * dp))
         return colour * (0.86 + 0.28 * n)[:, None], near < w * (0.25 + 0.5 * n)
+    shader.winter = shader      # the snow leaves them brown
     return shader
 
 
@@ -87,200 +77,6 @@ def gable_end(model, fr: Frame, s, p0, p1, eave, ridge, shader):
                 ((p0, eave), (p1, eave), ((p0 + p1) / 2, ridge))):
         add_face(model, [fr.world(s + 0.006, p, z) for p, z in pts],
                  (0, 0, 0), outward=inside, shader=shader)
-
-
-def barn_door(model, fr: Frame, q0, q1, h, leaf, trim, *, s, open_=0.42):
-    """A doorway from `q0` to `q1` in the wall that faces `+s` at `s`, its
-    two leaves slid aside and braced with a cross."""
-    wall_quad(model, fr, (s, q0), (s, q1), 0.0, h, 0.006, (48, 44, 24), (-1, 0))
-    w = (q1 - q0) * (1 - open_) / 2
-    for a, b in ((q0, q0 + w), (q1 - w, q1)):
-        wall_quad(model, fr, (s, a), (s, b), 0.0, h, 0.012, leaf, (-1, 0))
-        a, b, x = a + 0.01, b - 0.01, s + 0.014
-        for (p, z), (q, y) in (((a, 0), (a, h)), ((b, 0), (b, h)),
-                               ((a, 0.01), (b, 0.01)), ((a, h), (b, h)),
-                               ((a, 0), (b, h)), ((b, 0), (a, h))):
-            add_beam(model, fr.world(x, p, z), fr.world(x, q, y), 0.017, trim)
-
-
-def panes(model, fr: Frame, a, b, inward, n, sills, h, *, w=0.05, glass=PANES,
-          frame=WHITE):
-    """`n` windows `w` by `h` at each of the `sills` on the wall from `a`
-    to `b`, framed all round."""
-    length = math.dist(a, b)
-    d = ((b[0] - a[0]) / length, (b[1] - a[1]) / length)
-
-    def at(t):
-        return a[0] + d[0] * t, a[1] + d[1] * t
-    for z in sills:
-        for k in range(n):
-            c = length * (k + 0.5) / n
-            for rim, off, colour in ((0.014, 0.006, frame), (0, 0.01, glass)):
-                wall_quad(model, fr, at(c - w / 2 - rim), at(c + w / 2 + rim),
-                          z - rim, z + h + rim, off, colour, inward)
-
-
-# --- Corn farm ----------------------------------------------------------------
-
-LAWN = (92, 102, 42)
-RED = (206, 24, 20)
-CREAM = (214, 206, 174)
-SLATE = (84, 84, 86)
-CHIMNEY = (156, 88, 66)
-RAILS = (88, 60, 48)
-
-
-def farmhouse(model):
-    """The cream house: a wing along `p` with the two tall gables, one
-    along `s` before it with a cross gable, a porch along its outer side
-    and a low scullery on the other."""
-    wall = render_coat(FR, CREAM)
-
-    def wing(fr, *plan, eave, ridge, over=0.035):
-        pitched(model, fr, *plan, eave, ridge, wall, SLATE, wall_colour=CREAM,
-                over=over, tiles=roofing)
-    wing(ACROSS, 0.28, 0.93, 0.69, 1.05, eave=0.31, ridge=0.48)
-    wing(FR, -0.75, -0.14, 0.43, 0.73, eave=0.26, ridge=0.42)
-    wing(ACROSS, 0.58, 0.75, 0.3, 0.54, eave=0.25, ridge=0.38, over=0.02)
-    floors = (0.06, 0.2)
-    panes(model, FR, (-1.05, 0.93), (-0.69, 0.93), (0, -1), 2, floors, 0.08)
-    panes(model, FR, (-1.05, 0.28), (-1.05, 0.93), (1, 0), 3, floors, 0.07)
-    panes(model, FR, (-0.69, 0.28), (-0.69, 0.43), (-1, 0), 1, floors, 0.08)
-    panes(model, FR, (-0.14, 0.43), (-0.14, 0.73), (-1, 0), 2, (0.22,), 0.07)
-    panes(model, FR, (-0.49, 0.75), (-0.35, 0.75), (0, -1), 1, (0.26,), 0.05)
-
-    def lean_to(p_low, p_high, z_low, z_high, s0, s1):
-        side = 1 if p_low > p_high else -1
-        q0, q1 = p_low + side * 0.03, p_high
-        pts = [(s0, q0, z_low), (s1, q0, z_low), (s1, q1, z_high),
-               (s0, q1, z_high)]
-        mid = FR.world((s0 + s1) / 2, (p_low + p_high) / 2, 0)
-        for dz in (0.0, 0.02):
-            add_face(model, [FR.world(s, p, z + dz) for s, p, z in pts], SLATE,
-                     outward=mid, shader=speckle_shader(SLATE))
-    # Porch: a parapet, posts and the dark behind them.
-    add_block(model, FR, -0.66, -0.08, 0.73, 0.94, 0.0, 0.065, CREAM)
-    add_block(model, FR, -0.65, -0.09, 0.73, 0.93, 0.065, 0.16, (50, 52, 50))
-    for k in range(7):
-        s = -0.65 + 0.0933 * k
-        add_block(model, FR, s - 0.012, s + 0.012, 0.92, 0.94, 0.06, 0.16,
-                  CREAM)
-    for p in (0.75, 0.84):
-        add_block(model, FR, -0.1, -0.08, p - 0.012, p + 0.012, 0.06, 0.16,
-                  CREAM)
-    lean_to(0.95, 0.73, 0.16, 0.24, -0.68, -0.05)
-    # Scullery, one floor under a flat pitch.
-    add_block(model, FR, -0.69, -0.1, 0.24, 0.43, 0.0, 0.16, CREAM,
-              side_shader=wall)
-    panes(model, FR, (-0.69, 0.24), (-0.1, 0.24), (0, 1), 3, (0.06,), 0.07)
-    panes(model, FR, (-0.1, 0.24), (-0.1, 0.43), (-1, 0), 1, (0.06,), 0.07)
-    lean_to(0.24, 0.43, 0.165, 0.23, -0.72, -0.07)
-    # The entrance under a roof of its own on the far gable.
-    lean_to(0.1, 0.28, 0.15, 0.2, -1.05, -0.72)
-    for s in (-1.03, -0.88, -0.74):
-        add_block(model, FR, s - 0.01, s + 0.01, 0.1, 0.12, 0.0, 0.15, CREAM)
-    for s, p, z in ((-0.25, 0.58, 0.55), (-0.87, 0.58, 0.6)):
-        add_block(model, FR, s - 0.032, s + 0.032, p - 0.032, p + 0.032, 0.35,
-                  z, CHIMNEY, side_shader=masonry(FR, CHIMNEY))
-        add_block(model, FR, s - 0.042, s + 0.042, p - 0.042, p + 0.042,
-                  z - 0.025, z, CHIMNEY)
-    for s, p, z in ((-0.87, 0.28, 0.48), (-0.87, 0.95, 0.48),
-                    (-0.12, 0.58, 0.42)):
-        add_beam(model, FR.world(s, p, z), FR.world(s, p, z + 0.11), 0.012,
-                 SLATE)
-    for k in range(6):
-        shrub(model, FR, -1.02 + 0.065 * k, 0.985, 0.045, colour=(50, 112, 26))
-
-
-def wind_pump(model, fr: Frame, s, p, h=0.93):
-    """A lattice wind pump on a slab: tower, a fan of blades, a vane."""
-    steel = (150, 150, 154)
-    add_block(model, fr, s - 0.12, s + 0.12, p - 0.12, p + 0.12, 0.0, 0.03,
-              (112, 114, 110))
-    lattice_tower(model, fr, s, p, 0.1, 0.03, h - 0.1, steel, levels=4, w=0.017,
-                  z0=0.03)
-    add_block(model, fr, s - 0.04, s + 0.04, p - 0.04, p + 0.04, h - 0.09,
-              h - 0.075, steel)
-    add_beam(model, fr.world(s, p, h - 0.08), fr.world(s, p, h), 0.03, steel)
-    r, x = 0.135, s + 0.05
-    for k in range(16):
-        a = 2 * math.pi * k / 16
-        c, d = math.cos(a), math.sin(a)
-        add_beam(model, fr.world(x, p + 0.05 * c, h + 0.05 * d),
-                 fr.world(x, p + r * c, h + r * d), 0.024, (176, 172, 170))
-        add_beam(model, fr.world(x, p, h),
-                 fr.world(x, p + 0.05 * c, h + 0.05 * d), 0.01, (120, 60, 54))
-    add_beam(model, fr.world(x, p, h), fr.world(s - 0.2, p, h), 0.014, steel)
-    add_block(model, fr, s - 0.25, s - 0.12, p - 0.004, p + 0.004, h - 0.045,
-              h + 0.045, (150, 150, 152))
-
-
-def corn_farm():
-    model = Model()
-    grey, blue = (102, 104, 92), (124, 122, 136)
-    way = [(1.25, 0.2), (0.6, 0.22), (-0.1, 0.16), (-0.45, 0.0), (-0.72, -0.35)]
-    reaches = list(zip(way, way[1:]))
-    plot_ground(model, PLOT, DIMS, yard(FR, LAWN, blotch=0.4, grain=0.2, discs=[
-        (0.8, 0.8, 0.42, (52, 62, 24)), (0.55, 0.4, 0.2, (112, 108, 46)),
-        (0.5, -0.3, 0.3, (106, 106, 44)), (-0.1, -1.15, 0.2, (60, 70, 30))],
-        lines=[(*a, *b, 0.3, grey) for a, b in reaches] + [
-            (a[0], a[1] + q, b[0], b[1] + q, 0.09, blue)
-            for a, b in reaches for q in (-0.1, 0.1)]))
-    rail = plot_corners(FR, HS, HP, inset=0.02)
-    gate = [FR.world(HS - 0.02, p, 0)[:2] for p in (0.03, 0.4)]
-    fence(model, [(rail[0], rail[1]), (rail[1], gate[0]), (gate[1], rail[2]),
-                  (rail[2], rail[3]), (rail[3], rail[0])], RAILS, h=0.09,
-          post_every=0.26)
-
-    pitched(model, FR, -1.0, 0.03, -1.02, -0.4, 0.25, 0.46,
-            sheeting(FR, RED, pitch=0.045, depth=0.1), (44, 36, 24),
-            wall_colour=RED)
-    for a, b, inward in (((0.03, -0.98), (0.03, -0.46), (-1, 0)),
-                         ((-0.4, -1.02), (0.0, -1.02), (0, 1))):
-        panes(model, FR, a, b, inward, 2, (0.1,), 0.045, glass=(150, 160, 170))
-    barn_door(model, ACROSS, 0.46, 0.9, 0.21, RED, (222, 214, 214), s=-0.4,
-              open_=0.46)
-    add_beam(model, FR.world(-0.4, -0.71, 0.44), FR.world(-0.4, -0.71, 0.55),
-             0.025, (90, 90, 90))
-
-    s, p, r = 0.62, -0.94, 0.175
-    concrete = (142, 142, 142)
-    add_frustum(model, FR, s, p, r, r, 0.0, 0.74, concrete, n=20,
-                side_shader=masonry(FR, concrete, h=0.055, w=0.07, vary=0.14,
-                                    joint=0.9))
-    add_frustum(model, FR, s, p, r, r, 0.74, 0.88, WHITE, n=20,
-                side_shader=sheeting(FR, (204, 206, 206), pitch=0.055,
-                                     depth=0.4))
-    add_spheroid(model, FR, s, p, 0.88, r, (252, 252, 246), rise=1.25,
-                 dome=True, rings=6, n=20)
-    add_frustum(model, FR, s, p, 0.06, 0.05, 1.08, 1.105, (124, 140, 124), n=10)
-    q = r * 0.76
-    add_beam(model, FR.world(s + q, p + q, 0.16), FR.world(s + q, p + q, 0.9),
-             0.03, (224, 224, 224))
-
-    legs(model, FR, 1.04, -0.53, 0.07, 0.25, (96, 58, 46))
-    add_frustum(model, FR, 1.04, -0.53, 0.062, 0.062, 0.25, 0.38,
-                (188, 190, 192), n=12)
-    add_frustum(model, FR, 1.04, -0.53, 0.065, 0.01, 0.38, 0.4, (206, 206, 206),
-                n=12)
-    wind_pump(model, FR, 1.07, -0.12)
-    # The hay cart by the barn.
-    cart = along(FR, 0.2, -0.52, 60)
-    add_block(model, cart, -0.12, 0.12, -0.055, 0.055, 0.05, 0.11, (98, 70, 52))
-    for ds in (-0.08, 0.08):
-        for q in (-0.06, 0.06):
-            wheel(model, cart, ds, q, 0.035, (98, 70, 52), w=0.012)
-    add_beam(model, cart.world(0.12, 0, 0.05), cart.world(0.3, 0, 0.015), 0.014,
-             (124, 100, 84))
-    farmhouse(model)
-
-    for p in (-0.89, -0.6, -0.27):
-        fir(model, FR, -1.12, p, 0.9, r=0.11, colour=(36, 84, 30))
-    leafy(model, FR, 0.8, 0.77, 0.98, colour=(56, 104, 38), seed=1)
-    leafy(model, FR, 0.14, 0.86, 0.52, colour=(50, 66, 40), seed=2)
-    shrub(model, FR, 0.9, -1.1, 0.1, colour=(52, 66, 40))
-    shrub(model, FR, 0.45, 0.62, 0.06, colour=(116, 124, 40))
-    return model
 
 
 # --- Cotton farm --------------------------------------------------------------
@@ -356,6 +152,8 @@ def cotton_farm():
               side_shader=masonry(FR, BRICK, h=0.034, w=0.06, vary=0.5),
               top_shader=speckle_shader((120, 60, 52)))
     tractor(model, FR, 0.1, 0.5, (216, 10, 14), (200, 200, 200))
+    # A tub at the back wall.
+    add_block(model, FR, -1.34, -1.25, 0.43, 0.65, 0.0, 0.09, (250, 248, 232))
     return model
 
 
@@ -487,11 +285,18 @@ def grain_farm():
 
 
 SITES = {
-    "Corn_Farm": Site("corn_farm", DIMS, corn_farm, PLOT, winter=True),
+    "Corn_Farm": Site("corn_farm", DIMS, corn.corn_farm, PLOT, winter=True),
     "cotton_farm_w_fields": Site("cotton_farm_w_fields", DIMS, cotton_farm,
                                  PLOT, winter=True),
     "grain_farm_w_fields": Site("grain_farm_w_fields", DIMS, grain_farm, PLOT),
 }
+
+
+def square_views():
+    """The two of which pak128 drew all four sides."""
+    for name in ("Corn_Farm", "cotton_farm_w_fields"):
+        yield from all_sides(__name__, name,
+                             f"factories/{name.lower()}.dat/{name}", 30)
 
 
 if __name__ == "__main__":

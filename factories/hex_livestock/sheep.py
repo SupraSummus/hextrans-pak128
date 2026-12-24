@@ -2,8 +2,7 @@
 pasture, the pond in one corner of it and a rail fence round it.
 
 `s` runs towards the lower left of the original's screen and `p` towards
-the lower right.  The hexes are 1.73 to either side along `p` where the
-original has 1.86, so its fence stands a little closer there.
+the lower right.
 """
 from __future__ import annotations
 
@@ -15,29 +14,32 @@ from tools.threed.hex_synth import hash_noise01
 from tools.threed.outline import distance, from_original
 from tools.threed.plot import gateway, limb, on_wall, sashes
 from tools.threed.props import (
-    along, pitched, plot_ground, plot_of, shrub, tractor, wheel)
+    along, pitched, plot_ground, shrub, tractor, turned_frame, wheel)
 from tools.threed.render import Model
 from tools.threed.solids import Frame, add_block, add_face
 from tools.threed.textures import cloud, masonry, seams, sheeting
+from tools.threed.trees import tree
 
 SHEEP_DIMS = (3, 3)
-SHEEP_PLOT = plot_of(SHEEP_DIMS, (60, 1.86, 1.73))
+# The original's square; `Site.shrink` brings it inside the hexes.
+SHEEP_PLOT = (turned_frame(SHEEP_DIMS, 60), 1.86, 1.86)
 FOLD = SHEEP_PLOT[0]
 
-GRASS, PALE = (98, 114, 42), (142, 158, 78)
+GRASS, PALE = (92, 108, 38), (136, 150, 70)
 WORN, STRAW = (120, 94, 38), (158, 156, 44)
 WATER, SHORE = (40, 62, 98), (152, 152, 44)
-POND = (1.2, -1.16, 0.32)
+POND = (1.27, -1.13, 0.34)
 # The ruts of the yard and how deep they are, then the paths of the flock
 # from its gate.
-RUTS = ((1.0, ((-0.69, -1.73), (-0.59, -0.79), (-0.78, 0.39), (-1.12, 1.2),
-         (-1.6, 1.73))),
+RUTS = ((1.0, ((-0.7, -1.86), (-0.59, -0.79), (-0.78, 0.39), (-1.12, 1.2),
+         (-1.62, 1.86))),
         (0.6, ((-0.7, -0.3), (-0.09, -0.22), (0.6, 0.0), (1.5, 1.38))),
         (0.5, ((0.3, -0.12), (0.85, -0.8))))
 # The fence from its gate round the pasture and back to it.
-RAILS = ((-0.09, -0.03), (-0.66, 1.05), (-0.8, 1.66), (0.6, 1.68),
-         (1.74, 1.66), (1.8, 0.64), (1.72, -0.22), (1.78, -1.68),
-         (-0.39, -1.58), (-0.17, -0.66), (-0.1, -0.41))
+RAILS = ((-0.07, 0.03), (-0.64, 1.07), (-0.8, 1.73), (0.6, 1.77),
+         (1.21, 1.84), (1.8, 1.8), (1.83, 0.64), (1.69, -0.37),
+         (1.8, -1.8), (0.7, -1.72), (0.52, -1.54), (-0.33, -1.54),
+         (-0.17, -0.66), (-0.07, -0.36))
 # The sheep, written as the `HERD` of `cattle.py`.
 FLOCK = ((-67, 25, 1), (-45, 8, 0), (-134, -9, 1), (-107, -16, 0),
          (-76, -32, 0), (-52, -36, 1), (-11, -24, 1), (14, -29, 0),
@@ -55,13 +57,13 @@ def pasture(wx, wy, sx, sy):
         return rgb * (1 - k) + np.array(colour, float) * k
     rgb = np.repeat(np.array(GRASS, float)[None], len(s), 0)
     rgb = lay(rgb, PALE, 1.8 * a - 0.5)
-    rgb = lay(rgb, WORN, 2.4 * cloud(s, p, 0.6, 3) + 0.8 * b - 2.0)
+    rgb = lay(rgb, WORN, 2.4 * cloud(s, p, 0.6, 3) + 0.8 * b - 2.4)
     for worn, line in RUTS:
         off = np.abs(distance(line, s, p) - 0.07)
         rgb = lay(rgb, WORN, worn * (1.5 - off / 0.045) * (0.3 + b))
     ps, pp, r = POND
     shore = np.hypot(s - ps, p - pp) - r - 0.05 * (b - 0.5)
-    rgb = lay(rgb, WORN, 1.2 - shore / 0.4 + a - 0.7)
+    rgb = lay(rgb, WORN, 0.8 - shore / 0.4 + a - 0.7)
     rgb = lay(rgb, SHORE, 1.4 - shore / 0.13)
     rgb = lay(rgb, STRAW, 1.4 - np.hypot(s + 0.35, p - 1.05) / 0.35 + b - 0.5)
     rgb *= (0.8 + 0.4 * n)[:, None]
@@ -86,14 +88,26 @@ def rails(model):
         limb(model, FOLD, [(s0, p0, a), (s1, p1, b)], 0.018, white)
 
 
+def rusty(fr, colour):
+    """Sheets of a roof, rust in patches on them."""
+    sheets = seams(fr, colour, pitch=0.06)
+
+    def shader(wx, wy, sx, sy):
+        rgb, keep = sheets(wx, wy, sx, sy)
+        rust = np.clip(6 * cloud(*fr.local(wx, wy), 0.13, 2) - 4, 0, 0.6)
+        return rgb * (1 - rust[:, None]) \
+            + rust[:, None] * np.array((126, 84, 80), float), keep
+    return shader
+
+
 def farmhouse(model):
-    s0, s1, p0, p1, eave, ridge = -1.7, -0.96, -1.39, 0.18, 0.3, 0.43
-    brick, slate = (240, 150, 124), (138, 134, 133)
+    s0, s1, p0, p1, eave, ridge = -1.7, -0.96, -1.39, 0.19, 0.3, 0.475
+    brick, slate = (240, 150, 124), (122, 121, 119)
     side = along(FOLD, 0, 0, 90)        # its `s` is our `p`, its `p` our `-s`
     walls = masonry(FOLD, brick, h=0.075, w=0.9, vary=0.1, joint=0.62)
     pitched(model, side, p0, p1, -s1, -s0, eave, ridge, walls, slate,
             wall_colour=brick, over=0.04,
-            tiles=lambda f, c: seams(f, c, pitch=0.06))
+            tiles=rusty)
     add_block(model, FOLD, s0 - 0.01, s1 + 0.01, p0 - 0.01, p1 + 0.01, 0.0,
               0.035, (206, 186, 176))
     for p, out in ((p0 - 0.004, 1), (p1 + 0.004, -1)):     # the gables
@@ -147,15 +161,12 @@ def trailer(model, s, p):
 
 def sheep(model, s, p, a):
     f: Frame = along(FOLD, s, p, a)
-    fleece = (250, 242, 220)
-    for ds in (-0.045, 0.035):
-        for q in (-0.018, 0.018):
-            limb(model, f, [(ds, q, 0.0), (ds, q, 0.045)], 0.014,
-                 (150, 138, 120))
-    add_block(model, f, -0.055, 0.045, -0.03, 0.03, 0.04, 0.088, fleece)
-    add_block(model, f, -0.045, 0.04, -0.022, 0.022, 0.088, 0.1, fleece)
-    add_block(model, f, 0.035, 0.085, -0.016, 0.016, 0.09, 0.132,
-              (236, 222, 196))
+    fleece, skin = (255, 250, 230), (232, 216, 188)
+    for ds in (-0.038, 0.028):
+        for q in (-0.013, 0.013):
+            limb(model, f, [(ds, q, 0.0), (ds, q, 0.045)], 0.013, skin)
+    add_block(model, f, -0.05, 0.038, -0.022, 0.022, 0.04, 0.078, fleece)
+    add_block(model, f, 0.03, 0.06, -0.013, 0.013, 0.07, 0.105, skin)
 
 
 def sheep_farm():
@@ -170,11 +181,8 @@ def sheep_farm():
     tractor(model, FOLD, -1.56, 1.14, red, hub, a=90)
     for x, y, a in FLOCK:
         sheep(model, *from_original(x, y), -20 if a else 100)
-    # A bush by the pond, a pale one at the corner of the fence.
-    for ds, dp, r in ((0.0, 0.0, 0.17), (0.09, -0.12, 0.13),
-                      (-0.1, 0.12, 0.14)):
+    # A bush by the pond, a pale tree at the corner of the fence.
+    for ds, dp, r in ((0.0, 0.0, 0.14), (0.07, -0.1, 0.11), (-0.07, 0.1, 0.11)):
         shrub(model, FOLD, 1.12 + ds, -0.45 + dp, r, colour=(56, 118, 60))
-    for ds, dp, r in ((0.0, 0.0, 0.2), (0.09, 0.05, 0.14),
-                      (-0.08, -0.08, 0.15)):
-        shrub(model, FOLD, -0.4 + ds, 1.5 + dp, r, colour=(156, 170, 80))
+    tree(model, FOLD, -0.37, 1.58, 0.44, 0.19, (176, 190, 84), foot=0.05)
     return model
