@@ -156,6 +156,10 @@ class CrossSection:
         (roads) override it to draw the whole cell at once."""
         self.paint(model, for_edges_paths(edges))
 
+    def paint_climb(self, model, edges, low_edge: str, steps: int) -> None:
+        """Add what the way through `edges` has only on a slope `steps`
+        high up from `low_edge`, at its height there."""
+
     def paint(self, model, paths) -> None:
         """Walk a path list, dispatching each path to `paint_straight`.
         Used by `render_hex_cell` to consume whatever
@@ -306,6 +310,7 @@ def lay_axis_slope(cs: CrossSection, model, low_edge: str,
     high_edge = HEX_OPPOSITE_EDGE[low_edge]
     cs.paint_edges(model, (low_edge, high_edge))
     _tilt_ramp(model, low_edge, steps=steps)
+    cs.paint_climb(model, (low_edge, high_edge), low_edge, steps)
 
 
 def lay_axis_slope_half(cs: CrossSection, model, low_edge: str,
@@ -322,3 +327,4 @@ def lay_axis_slope_half(cs: CrossSection, model, low_edge: str,
     edge = HEX_OPPOSITE_EDGE[low_edge] if high_half else low_edge
     cs.paint_edges(model, (edge,))
     _tilt_ramp(model, low_edge, steps=steps)
+    cs.paint_climb(model, (edge,), low_edge, steps)

@@ -31,9 +31,9 @@ from tools.threed.building_kit import rewrite_images
 from tools.threed.hex_synth import hash_noise01
 from tools.threed.render import LIT
 from tools.threed.snow import Swept
-from tools.threed.solids import Frame, add_block
+from tools.threed.solids import Frame, add_block, steady
 from tools.threed.way import HEX_OPPOSITE_EDGE, edge_midpoint
-from tools.threed.way_bake import bake_way_atlases, dat_image_lines
+from tools.threed.way_bake import bake_way_atlases
 
 # Markers keep pak128's colours on their dark side too.
 # No snow lies on what the pilot looks for.
@@ -163,8 +163,8 @@ def _markers(edges):
             -(out[i, 0] * mx + out[i, 1] * my) > 0.5 * math.hypot(mx, my)
         ta, tb = (fa.v[i], fb.v[i]) if ends else (fa.s[i], fb.s[i])
         lo, hi = sorted((ta, tb))
-        k = math.floor(hi / MARKER_STEP - 0.5)
-        at = (k + 0.5) * MARKER_STEP
+        k = math.floor(round(hi / MARKER_STEP - 0.5, 6))
+        at = round((k + 0.5) * MARKER_STEP, 9)
         if lo < at <= hi:
             x, y = a[i] + (b[i] - a[i]) * (at - ta) / (tb - ta)
             yield Frame(tuple(b[i] - a[i]), origin=(x, y))
@@ -220,6 +220,7 @@ class AirwaySurface(wt.CrossSection):
                 marker(model, fr)
         elif len(edges) == 1:
             _end_lights(model, edges[0])
+        steady(model)
 
     def paint(self, f, runs, sx, sy, *, legs):
         """Colour and draw mask of the cell of field `f` with `runs`,
@@ -304,11 +305,10 @@ def _end_lights(m, edge) -> None:
 def bake_pakset() -> None:
     for a in WAYS:
         # The concrete is cleared in winter; pak128 has no snow on it.
-        kw = dict(lone=True, slopes=False, winter=a.grass)
-        bake_way_atlases(AirwaySurface(a), out_dir=AIRWAYS_DIR, name=a.stem,
-                         **kw)
-        rewrite_images(AIRWAYS_DIR / f"{a.stem}.dat",
-                       {a.way: dat_image_lines(a.stem, **kw)})
+        rewrite_images(AIRWAYS_DIR / f"{a.stem}.dat", {
+            a.way: bake_way_atlases(
+                AirwaySurface(a), out_dir=AIRWAYS_DIR, name=a.stem,
+                lone=True, slopes=False, winter=a.grass)})
 
 
 if __name__ == "__main__":

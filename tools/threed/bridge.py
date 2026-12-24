@@ -668,7 +668,7 @@ class OpenDeck:
     """A steel deck without a floor, `half_w` either side of the axis:
     floor beams across it about every `pitch`, and on them a stringer
     under each rail, `stringer` wide, in place of sleepers.  On a ramp
-    beams run along its edges too, on posts from the ground.  The rails
+    beams run along its edges too, on posts that stand on `foot`.  The rails
     are those of the joining track tier (`rail_params.RailParams`)."""
     half_w: float
     color: RGB
@@ -678,6 +678,7 @@ class OpenDeck:
     pitch: float = 0.25
     beam_half: float = 0.022
     depth: float = 0.05
+    foot: RGB = (112, 108, 108)
 
     def build(self, add, span, deck):
         p, length_half = self.rail, span.length_half
@@ -704,6 +705,9 @@ class OpenDeck:
                     add.beam((side, mid, span.ground_at(mid)),
                              (side, mid, span.deck_at(mid) - self.depth),
                              self.beam_half * 0.7, self.color, "back")
+                    ground, half = span.ground_at(mid), self.beam_half
+                    add(mid - half, mid + half, side - half, side + half,
+                        ground, ground + 0.015, self.foot, force_layer="back")
         if span.climbs:
             both(self.half_w - 2.0 * self.beam_half, self.half_w,
                  -self.depth, 0.0, self.color)

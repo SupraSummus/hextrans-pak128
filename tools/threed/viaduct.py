@@ -40,7 +40,7 @@ from .special_colours import PLAYER
 from .stonework import TRIM, PLINTH, Stone
 from .textures import render_coat
 from .way import HEX_CORNERS, HEX_EDGES, edge_midpoint, edge_unit_dir
-from .way_bake import back_front, bake_way_atlases, dat_image_lines
+from .way_bake import back_front, bake_way_atlases
 
 RGB = tuple[int, int, int]
 
@@ -269,12 +269,15 @@ class Arcade:
     """One arch to a side, from pier to pier (`Plan.pier`), which are
     `pier` long either side of their middle: a wall of `stone` down from
     the deck.  Masonry stands on a plinth and has a ring of dressed stones
-    round the arch; concrete has a panel let into each spandrel."""
+    round the arch; concrete has a panel let into each spandrel.  The wall
+    that closes a dead end is a pier: plain, and open between two feet
+    `leg` wide."""
     stone: Stone
     pier: float = 0.115
     crown: float = -0.13
     foot: float = 0.07
     ring_w: float = 0.08
+    leg: float = 0.25
 
     def build(self, model, plan, half_w):
         spring = plan.ground + self.foot
@@ -288,7 +291,10 @@ class Arcade:
             (a, _), (b, _) = plan.ends
             piers = [(Frame(b - a, origin=tuple((a + b) / 2)), -self.pier)]
         else:
-            piers = [(Frame(-m, origin=tuple(m)), 0.0) for m, _ in plan.ends]
+            at = [(m, -m) for m, _ in plan.ends]
+            at += [(side.point(0.5), at[0][0] - side.point(0.5))
+                   for side in sides if side.end and at]
+            piers = [(Frame(u, origin=tuple(m)), 0.0) for m, u in at]
         for fr, s in piers:
             self._pier(model, fr, s, half_w, plan.ground)
         if len(sides) == 2:
@@ -297,17 +303,24 @@ class Arcade:
     def _soffit(self, side, plan, spring):
         """The height of the arch over a fraction of the side, or None if
         that is too short for one."""
-        length = side.length
-        reach = length / 2 - self.pier
-        if side.end or reach < 0.1:
+        length, (middle, foot) = side.length, self._foot(side, plan)
+        reach = length / 2 - foot
+        if not plan.ends or reach < 0.1:
             return None
 
         def at(t):
-            off = (t - plan.pier) % 1.0
+            off = (t - middle) % 1.0
             x = abs(off - 0.5) * length / reach
+            if side.end and not self.stone.h and x < 1.0:
+                return self.crown
             return spring + (self.crown - spring) * math.sqrt(1 - x * x) \
                 if x < 1.0 else plan.ground
         return at
+
+    def _foot(self, side, plan):
+        """Where along the side the wall comes down, as a fraction, and
+        how far it reaches either way."""
+        return (0.0, self.leg) if side.end else (plan.pier, self.pier)
 
     def _wall(self, model, side, soffit, spring, plan):
         if soffit is None:
@@ -339,6 +352,8 @@ class Arcade:
     def _coat(self, fr, side, soffit, plan):
         """The wall's stone, the ring along the arch and the panels."""
         length, stone = side.length, self.stone.coat(fr)
+        if side.end:
+            return stone
         # The arch as a polyline, for the distance to it.
         ts = np.linspace(0.0, 1.0, 97)
         curve = np.array([(t * length, soffit(t)) for t in ts])
@@ -370,9 +385,10 @@ class Arcade:
 
     def _plinths(self, model, side, plan):
         spring = plan.ground + self.foot
-        at = plan.pier * side.length
-        for a, b in ((at - self.pier, at + self.pier),
-                     (at + side.length - self.pier, at + side.length)):
+        middle, foot = self._foot(side, plan)
+        at = middle * side.length
+        for a, b in ((at - foot, at + foot),
+                     (at + side.length - foot, at + side.length)):
             a, b = max(a, 0.0), min(b, side.length)
             if b - a < 0.01:
                 continue
@@ -387,10 +403,12 @@ class Arcade:
                          outward=np.array(fr.world(a, 1.0, 0.0)))
 
     def _pier(self, model, fr, s, half_w, ground):
-        """The pier across the way: its flanks show through the arch."""
+        """The two feet of the pier across the way, one under either
+        wall: their flanks show through the arch."""
         w = half_w - 0.004
-        add_block(model, fr, s, self.pier, -w, w, ground, -0.02,
-                  self.stone.colour, side_shader=self.stone.coat(fr))
+        for a, b in ((-w, self.leg - w), (w - self.leg, w)):
+            add_block(model, fr, s, self.pier, a, b, ground, -0.02,
+                      self.stone.colour, side_shader=self.stone.coat(fr))
 
     def _vault(self, model, sides, plan, spring):
         """The underside of the arch."""
@@ -417,18 +435,19 @@ class Columns:
     colour: RGB
     at: tuple[float, ...] = (0.0,)
     round_: bool = False
+    top: float = -0.08
 
     def build(self, model, plan, half_w):
         h, w = self.half
         poly = [(h * math.cos(a), h * math.sin(a)) for a in
-                np.arange(12) * math.tau / 12] if self.round_ else \
+                np.arange(16) * math.tau / 16] if self.round_ else \
             [(-h, -w), (h, -w), (h, w), (-h, w)]
         for fr in [Frame(-m, origin=tuple(m)) for m, _ in plan.ends] \
                 or [Frame((0.0, 1.0))]:
             for at in self.at:
                 add_solid(model,
                           [fr.world(s, at + p, plan.ground) for s, p in poly],
-                          [fr.world(s, at + p, -0.02) for s, p in poly],
+                          [fr.world(s, at + p, self.top) for s, p in poly],
                           self.colour,
                           side_shader=render_coat(fr, self.colour),
                           smooth=self.round_)
@@ -488,7 +507,7 @@ class Legs:
     top: float = -0.06
     out: float = 0.49
 
-    def build(self, model, plan, half_w):
+    def build(self, model, plan, deck_w):
         half_w = self.out
         for m, _ in plan.ends:
             fr = Frame(-m, origin=tuple(m))
@@ -499,11 +518,11 @@ class Legs:
                       self.top, 0.0, self.beam_colour)
         if len(plan.ends) == 1:
             # `fr` is the frame of that edge; the dead end needs legs too.
-            end = next(s for s in plan.sides(half_w) if s.end)
-            for t in (0.0, 1.0):
-                s, p = fr.local(*end.point(t))
-                self._leg(model, fr, s - self.half, math.copysign(
-                    half_w - self.half, p), plan.ground)
+            end = next(s for s in plan.sides(deck_w) if s.end)
+            s, _ = fr.local(*end.point(0.5))
+            for sign in (-1, 1):
+                self._leg(model, fr, s - self.half,
+                          sign * (half_w - self.half), plan.ground)
             add_block(model, fr, s - 0.03, s, -half_w, half_w, self.top, 0.0,
                       self.beam_colour)
 
@@ -515,15 +534,23 @@ class Legs:
             return
         corners = [(s - h, p - h), (s + h, p - h), (s + h, p + h),
                    (s - h, p + h)]
-        n = max(2, round((self.top - ground) / (2.4 * h)))
+        # Panels as high as wide, two abreast on the face of a tower.
+        wide = h > 0.1
+        n = max(2, round((self.top - ground) / (h if wide else 2.0 * h)))
         zs = np.linspace(ground, self.top, n + 1)
         for q0, q1 in zip(corners, corners[1:] + corners[:1]):
-            beam(model, fr.world(*q0, zs[0]), fr.world(*q0, zs[-1]), 0.014,
-                 self.stone)
-            for z0, z1 in zip(zs, zs[1:]):
-                for a, b, za, zb in ((q0, q1, z0, z1), (q1, q0, z0, z1),
-                                     (q0, q1, z1, z1)):
-                    beam(model, fr.world(*a, za), fr.world(*b, zb), 0.009,
+            mid = tuple((a + b) / 2 for a, b in zip(q0, q1))
+            abreast = ((q0, mid), (mid, q1)) if wide else ((q0, q1),)
+            for q, _ in abreast:
+                beam(model, fr.world(*q, ground), fr.world(*q, self.top),
+                     0.014 if q is q0 else 0.01, self.stone)
+            for k, (z0, z1) in enumerate(zip(zs, zs[1:])):
+                beam(model, fr.world(*q0, z0), fr.world(*q1, z0), 0.01,
+                     self.stone)
+                for a, b in abreast:
+                    if k % 2:
+                        a, b = b, a
+                    beam(model, fr.world(*a, z0), fr.world(*b, z1), 0.009,
                          self.stone)
 
 
@@ -531,7 +558,8 @@ class Legs:
 class Lattice:
     """A lattice girder along each side between the heights `bottom`
     and `top`, a panel every `pitch`, crossed once (`"warren"`) or
-    twice (`"x"`).  `lean` lets the top chord start that far from the
+    twice (`"x"`).  `tied` joins the two at the bottom at the tile's
+    edges.  `lean` lets the top chord start that far from the
     tile's edge, for a truss to each tile.  `braced` crosses the top
     chords of the two sides together over the way."""
     bottom: float
@@ -545,10 +573,15 @@ class Lattice:
     inset: float = 0.0
     shortest: float = 0.1
     braced: bool = False
+    tied: bool = False
 
     def build(self, model, plan, half_w):
         if self.braced:
             self._brace(model, plan, half_w - self.inset)
+        if self.tied:
+            for a, b in crossways(plan, half_w - self.inset, 9.0):
+                beam(model, (*a, self.bottom), (*b, self.bottom),
+                     1.3 * self.member, self.colour)
         for side in plan.sides(half_w - self.inset):
             if side.length < self.shortest or (self.lean and side.end):
                 continue
@@ -616,7 +649,7 @@ class Floor:
             strip(model, side, -self.depth, 0.0, self.colour,
                   thick=0.04)
         for a, b in crossways(plan, half_w, self.pitch):
-            beam(model, (*a, -0.018), (*b, -0.018), 0.018, self.colour)
+            beam(model, (*a, -0.018), (*b, -0.018), 0.022, self.colour)
 
 
 @dataclass(frozen=True)
@@ -699,13 +732,18 @@ class Knees:
                               self.colour, "back")
 
 
+# Cast iron and its ornaments, as dark as pak128 has them on either side of
+# a way.
+IRON = PLAYER[0][0], PLAYER[0][2]
+
+
 @dataclass(frozen=True)
 class Parapet:
     """Pillars of `post` stone, the `share` of every `pitch`, under a
-    `coping`, and iron `panels` between them under a rail, the far side's
-    darker, on a kerb if it has a colour for one."""
+    `coping`, and iron `panels` between them under a rail,
+    on a kerb if it has a colour for one; at a dead end a plain wall."""
     post: Stone
-    panels: tuple[RGB, RGB] = (STEEL_DARK, RAILING)
+    iron: tuple[RGB, RGB] = IRON
     rail: RGB = RAILING
     coping: RGB = TRIM
     share: float = 0.38
@@ -721,6 +759,9 @@ class Parapet:
             if self.kerb:
                 strip(model, side, 0.0, 0.02, self.kerb, layer=None,
                       thick=2.5 * self.half)
+            if side.end:
+                self._post(model, side, 0.0, 1.0)
+                continue
             ts = side.nodes(self.pitch)
             r = 0.5 * self.share * (ts[1] - ts[0])
             for t in ts:
@@ -734,7 +775,7 @@ class Parapet:
         layer, h, top = side.layer((t0 + t1) / 2), self.half, self.height
         add_block(model, fr, a, b, -h, h, 0.0, top, self.post.colour, layer,
                   side_shader=self.post.coat(fr))
-        add_block(model, fr, a, b, -h - 0.006, h + 0.006, top, top + 0.02,
+        add_block(model, fr, a, b, -h - 0.006, h + 0.006, top, top + 0.015,
                   self.coping, layer)
 
     def _panel(self, model, side, t0, t1):
@@ -742,24 +783,25 @@ class Parapet:
         a, b = t0 * side.length, t1 * side.length
         lo, hi = 0.012, self.height
         layer = side.layer((t0 + t1) / 2)
-        panel = self.panels[layer == "front"]
         add_face(model, [fr.world(a, 0, lo), fr.world(b, 0, lo),
-                         fr.world(b, 0, hi), fr.world(a, 0, hi)], panel,
-                 layer, shader=ironwork(panel),
+                         fr.world(b, 0, hi), fr.world(a, 0, hi)], self.iron[0],
+                 layer, shader=ironwork(self.iron), material=LIT,
                  outward=np.array(fr.world(a, 1.0, 0.0)))
         beam(model, fr.world(a, 0, hi), fr.world(b, 0, hi), 0.008, self.rail,
              layer)
 
 
-def ironwork(colour: RGB):
-    """Panels of cast iron, a hole through every other pixel of every
-    third column."""
-    base = np.array(colour, float)
+# The pattern of cast iron: a dark bar, then one with holes and lighter
+# ornaments.
+PATTERN = np.array([[1, 1, 1, 1], [1, 2, 0, 2], [1, 0, 2, 0], [1, 2, 1, 2]])
+
+
+def ironwork(colours):
+    table = np.array((colours[0], *colours), float)
 
     def shader(wx, wy, sx, sy):
-        col = sx % 3
-        return np.tile(base, (len(sx), 1)), \
-            (col != 0) | ((sy + sx // 3) % 3 == 0)
+        kind = PATTERN[(sy + sx // 4) % 4, sx % 4]
+        return table[kind], kind > 0
     return shader
 
 
@@ -781,6 +823,14 @@ class Rail:
         for side in plan.sides(half_w - 0.015):
             self.stand(model, side)
 
+    def _posts(self, model, side, top):
+        """One in the middle of every `pitch`."""
+        ts = side.nodes(self.pitch)
+        for t0, t1 in zip(ts, ts[1:]):
+            m = side.point((t0 + t1) / 2)
+            beam(model, (*m, 0.0), (*m, top), self.half * 0.9, self.post,
+                 side.layer((t0 + t1) / 2))
+
     def stand(self, model, side):
         if side.length < 0.1:
             return
@@ -788,17 +838,64 @@ class Rail:
             strip(model, side, 0.0, self.kerb_size[1], self.kerb,
                   thick=self.kerb_size[0], layer=None)
         stripes = self.end if side.end else None
-        ts = side.nodes(0.08 if stripes else self.pitch)
+        if not stripes:
+            ts = side.nodes(self.pitch)
+            for t0, t1 in zip(ts, ts[1:]):
+                a, b = side.point(t0), side.point(t1)
+                for z in self.bars:
+                    beam(model, (*a, z), (*b, z), self.half, self.colour,
+                         side.layer((t0 + t1) / 2))
+            self._posts(model, side, self.bars[-1])
+            return
+        ts = side.nodes(0.08)
         for k, (t0, t1) in enumerate(zip(ts, ts[1:])):
             layer = side.layer((t0 + t1) / 2)
             a, b = side.point(t0), side.point(t1)
-            colour = stripes[k % 2] if stripes else self.colour
             for z in self.bars:
-                beam(model, (*a, z), (*b, z), self.half, colour, layer)
-            if not stripes or k % 3 == 1:
+                beam(model, (*a, z), (*b, z), self.half, stripes[k % 2], layer)
+            if k % 3 == 1:
                 m = (a + b) / 2
                 beam(model, (*m, 0.0), (*m, self.bars[-1]),
                      self.half * 0.9, self.post, layer)
+
+
+@dataclass(frozen=True)
+class GuardRail(Rail):
+    """A guard rail of sheet steel, two ridges between the heights
+    `sheet`, before its posts: they stand on the side away from the way,
+    so the sheet hides those beyond the way but for their feet.  A dead
+    end has `bars` in the colours of `end`."""
+    sheet: tuple[float, float] = (0.028, 0.08)
+
+    def stand(self, model, side):
+        if side.end:
+            super().stand(model, side)
+            return
+        if side.length < 0.1:
+            return
+        self._posts(model, side, self.sheet[1] - 0.015)
+        self._sheet(model, side)
+
+    def _sheet(self, model, side):
+        lo, hi = self.sheet
+        table = np.array((PLAYER[0][2], PLAYER[0][4]), float)
+
+        def shader(wx, wy, sx, sy, wz):
+            k = np.floor((wz - lo) / (hi - lo) * 4).astype(int)
+            return table[k % 2], np.ones(len(wx), bool)
+        shader.wants_z = True
+        nodes = side.nodes(0.09) if side.curved else [0.0, 1.0]
+        for t0, t1 in zip(nodes, nodes[1:]):
+            fr = _run(side, t0, t1)
+            a, b, p = t0 * side.length, t1 * side.length, 1.5 * self.half
+            add_face(model, [fr.world(a, p, lo), fr.world(b, p, lo),
+                             fr.world(b, p, hi), fr.world(a, p, hi)],
+                     table[1], side.layer((t0 + t1) / 2), shader=shader,
+                     material=LIT)
+            add_face(model, [fr.world(a, p, hi), fr.world(b, p, hi),
+                             fr.world(b, p + 0.02, hi),
+                             fr.world(a, p + 0.02, hi)],
+                     table[1], side.layer((t0 + t1) / 2), material=LIT)
 
 
 @dataclass(frozen=True)
@@ -840,7 +937,7 @@ def panelled(fr: Frame, colours, joint, split):
         n = np.floor(s / joint + 1e-6).astype(int)
         rgb = table[n % len(table), (wz < split).astype(int)]
         dark = (s / joint) % 1.0 < 0.07
-        return np.where(dark[:, None], rgb * 0.82, rgb), np.ones(len(wx), bool)
+        return np.where(dark[:, None], rgb * 0.9, rgb), np.ones(len(wx), bool)
     shader.wants_z = True
     return shader
 
@@ -990,6 +1087,7 @@ def build(model, plan: Plan, half_w: float, parts) -> None:
     start, first = len(model.verts), len(model.quads)
     for part in parts:
         part.build(model, plan, half_w)
+    steel_tops(model, first)
     steady(model, start)
     if isinstance(plan, Straight):
         # What is under the deck is as much of the steps down to the
@@ -998,6 +1096,16 @@ def build(model, plan: Plan, half_w: float, parts) -> None:
                                for x, y, z in model.verts[start:]]
         model.quads[first:] = [(*q[:7], _raised(q[7]), *q[8:]) if q[7] else q
                                for q in model.quads[first:]]
+
+
+def steel_tops(model, first: int) -> None:
+    """Paint what is level of the owner's steel a step lighter, as
+    pak128 has it: brighter against its walls than stone is."""
+    for i in range(first, len(model.quads)):
+        q = model.quads[i]
+        if tuple(q[4]) == STEEL and q[7] is None and \
+                quad_normal([model.verts[v] for v in q[:4]])[2] > 0.7:
+            model.quads[i] = (*q[:4], RAILING, *q[5:])
 
 
 def relight(model, first: int, made: float = HexCamera.ambient,
@@ -1046,7 +1154,7 @@ class Ballast:
 
     def __call__(self, f, sx, sy):
         return np.array(self.colour, float) * ws.grained(
-            self.grain, f.s, f.v, f.length, ws.pixel_noise(sx, sy, 4),
+            self.grain, f.s, f.v, f.length, sx, sy,
             cell=ws.STONES, streak=ws.STRIPES)
 
 
@@ -1062,14 +1170,10 @@ def bake(tiers, root: Path) -> None:
     """The atlases and `.dat` image lines of `tiers`, `{name: Viaduct}`,
     with double ramps where the way on it has them.  `way_preview` shows
     them."""
-    kws = {name: dict(has_double_slopes=tier.way.params.has_double_slopes,
-                      lone=True, layers=back_front(DROP, DROP), winter=True)
-           for name, tier in tiers.items()}
     with ProcessPoolExecutor() as pool:
-        done = [pool.submit(bake_way_atlases, tier, out_dir=root, name=name,
-                            **kws[name]) for name, tier in tiers.items()]
-        for job in done:
-            job.result()
-    for name, kw in kws.items():
-        rewrite_images(root / f"{name}.dat",
-                       {name: dat_image_lines(name, **kw)})
+        jobs = {name: pool.submit(
+            bake_way_atlases, tier, out_dir=root, name=name, lone=True,
+            has_double_slopes=tier.way.params.has_double_slopes, winter=True,
+            layers=back_front(DROP, DROP)) for name, tier in tiers.items()}
+        for name, job in jobs.items():
+            rewrite_images(root / f"{name}.dat", {name: job.result()})

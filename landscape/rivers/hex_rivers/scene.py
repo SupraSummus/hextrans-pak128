@@ -1,7 +1,8 @@
 """The five rivers for the hex grid.
 
 Painted over the centreline field (`tools/threed/way_surface.py`),
-as the canals are: water between gravel banks that fray into the ground.
+as the canals are: their water,
+between gravel banks that fray into the ground.
 A river's dead ends are round,
 and `swirl` turns each cell's plan so a run of tiles winds.
 Water widths are pak128's;
@@ -20,19 +21,16 @@ import numpy as np
 from tools.threed import way_surface as ws
 from tools.threed import way_topology as wt
 from tools.threed.building_kit import rewrite_images
-from tools.threed.hex_synth import hash_noise01
-from tools.threed.way_bake import bake_way_atlases, dat_image_lines
+from tools.threed.hex_synth import value_noise
+from tools.threed.way_bake import bake_way_atlases
 
 RIVERS_DIR = Path(__file__).resolve().parent.parent
 
-WATER = (81, 93, 117)          # medians of pak128's river cells
-SHALLOW = (104, 114, 122)
-GRAVEL = (128, 131, 121)
-WET = (100, 100, 88)
-REED = (92, 116, 56)
-WINTER_WATER = (70, 80, 102)
-ICE = (176, 190, 206)
-SNOW = (216, 220, 232)
+# Medians of pak128's river cells.
+GRAVEL, STONES = (133, 135, 122), ws.Grain((0.66, 0.67, 0.65),
+                                           (1.34, 1.33, 1.38), 0.1, 0.05)
+TUFT = (152, 124, 62)
+SNOW, ICE = (206, 206, 217), (185, 187, 202)
 
 
 @dataclass(frozen=True)
@@ -43,12 +41,12 @@ class RiverParams:
     bank_w: float           # gravel beyond the water
     turn: float             # `swirl` at the tile centre, in radians
     winter_open: float      # share of the water left open in winter
-    reeds: float            # share of the outer bank grown with reeds
+    reeds: float            # share of the bank grown with tufts
 
 
 RIVERS = (
     RiverParams("river_0a", 0.12, 0.13, 0.4, 0.0, 0.2),
-    RiverParams("river_0b", 0.17, 0.13, 0.4, 0.6, 0.2),
+    RiverParams("river_0b", 0.22, 0.13, 0.4, 0.45, 0.2),
     RiverParams("river_10", 0.28, 0.12, 0.3, 0.55, 0.2),
     RiverParams("river_20", 0.36, 0.11, 0.15, 1.0, 0.0),
     RiverParams("river_30", 0.41, 0.09, 0.08, 1.0, 0.0),
@@ -70,13 +68,6 @@ def swirl(wx, wy, turn: float):
     return c * wx - s * wy, s * wx + c * wy
 
 
-def _streaks(f: ws.Field):
-    """Noise drawn out along the flow, for glints on the water."""
-    a = np.floor(f.s * 24).astype(np.int64).astype(np.uint32)
-    b = np.floor(f.v * 90).astype(np.int64).astype(np.uint32)
-    return hash_noise01(a, b)
-
-
 class RiverSurface(wt.CrossSection):
     """Paints one season of a river: water, gravel banks fraying into
     the ground, and in winter snow and ice."""
@@ -91,64 +82,43 @@ class RiverSurface(wt.CrossSection):
         def shader(wx, wy, sx, sy):
             f = ws.centreline_field(edges, *swirl(wx, wy, p.turn),
                                     round_end=True)
-            return self.shade(f, sx, sy)
+            return self.shade(f, wx, wy, sx, sy)
 
         model.add_quad(ws.hex_cover_quad(0.01), (0, 0, 0), shader=shader)
 
-    def shade(self, f: ws.Field, sx, sy):
+    def shade(self, f: ws.Field, wx, wy, sx, sy):
         p = self.params
-        noise = [ws.pixel_noise(sx, sy, k) for k in (1, 2, 3)]
-        water = f.d < p.half_w + 0.015 * (noise[0] - 0.5)
-        keep = f.d < p.half_w + p.bank_w - 0.03 + 0.06 * noise[2]
-        paint = self._winter if self.winter else self._summer
-        return paint(f, water, noise) / ws.FLAT_SHADE, keep
-
-    def _summer(self, f, water, noise):
-        p = self.params
-        n1, n2, n3 = noise
-        rgb = np.empty(f.d.shape + (3,))
-        rgb[:] = GRAVEL
-        rgb *= (0.8 + 0.4 * n1)[:, None]
-        rgb[n2 > 0.9] *= 1.2
-        rgb[n2 < 0.1] *= 0.75
-        wet = ~water & (f.d < p.half_w + 0.025)
-        rgb[wet] = np.array(WET) * (0.9 + 0.2 * n1[wet])[:, None]
-        reed = ~water & (f.d > p.half_w + 0.4 * p.bank_w) & (n3 > 1 - p.reeds)
-        rgb[reed] = np.array(REED) * (0.8 + 0.4 * n2[reed])[:, None]
-        w = np.empty((water.sum(), 3))
-        w[:] = WATER
-        w *= (0.95 + 0.1 * n2[water])[:, None]
-        w[f.d[water] > p.half_w - 0.035] = SHALLOW
-        w[f.d[water] < p.half_w * 0.5] *= 0.92
-        w[_streaks(f)[water] > 0.93] *= 1.15
-        rgb[water] = w
-        return rgb
-
-    def _winter(self, f, water, noise):
-        p = self.params
-        n1, n2, _ = noise
-        rgb = np.empty(f.d.shape + (3,))
-        rgb[:] = SNOW
-        rgb *= (0.92 + 0.1 * n1)[:, None]
-        rgb[n2 < 0.08] = np.array(GRAVEL) * 0.9
-        # Snow over the water, ice showing through in patches.
-        ice = water & (n2 > 0.4)
-        rgb[ice] = np.array(ICE) * (0.95 + 0.1 * n1[ice])[:, None]
-        open_ = f.d < p.half_w * p.winter_open
-        rgb[open_] = np.array(WINTER_WATER) * (0.95 + 0.1 * n2[open_])[:, None]
-        rgb[open_ & (_streaks(f) > 0.95)] *= 1.15
-        return rgb
+        n1, n2, n3 = (ws.pixel_noise(sx, sy, k) for k in (1, 2, 3))
+        # The water's edge wanders, but is where the next tile's is.
+        inside = np.clip(np.minimum(f.s, f.length - f.s) / 0.12, 0, 1)
+        wander = (2 * value_noise(wx / 0.09, wy / 0.09, 9) - 1) * inside
+        keep = f.d < p.half_w + p.bank_w - 0.03 + 0.06 * n3
+        water = ws.ripples(sx, sy)
+        if self.winter:
+            rgb = np.repeat(np.array([SNOW], float), len(f.d), 0)
+            if not p.winter_open:
+                rgb[f.d < p.half_w + 0.03 * wander] = ICE
+            rgb *= (0.95 + 0.1 * n1)[:, None]
+            rgb[n2 < 0.05] *= 0.85
+            open_ = f.d < p.half_w * p.winter_open * (1 + 0.25 * wander)
+        else:
+            rgb = np.array(GRAVEL) * ws.grained(
+                STONES, f.s, f.v, f.length, sx, sy, cell=0.035)
+            over = f.d - p.half_w
+            # Water runs in among the stones, and tufts grow there.
+            tuft = (over > 0) & (over < 0.6 * p.bank_w) & (n3 > 1 - p.reeds)
+            rgb[tuft] = np.array(TUFT) * (0.7 + 0.6 * n2[tuft])[:, None]
+            open_ = over < 0.03 * wander + 0.05 * (n1 - 0.5)
+        rgb[open_] = water[open_]
+        return rgb / ws.FLAT_SHADE, keep
 
 
 def bake_pakset() -> None:
-    lines = {}
-    for p in RIVERS:
-        lines[p.name] = []
-        for season, stem in ((0, p.name), (1, f"{p.name}_winter")):
-            bake_way_atlases(RiverSurface(p, winter=season == 1),
-                             out_dir=RIVERS_DIR, name=stem, lone=True)
-            lines[p.name] += dat_image_lines(stem, season=season, lone=True)
-    rewrite_images(RIVERS_DIR / "rivers.dat", lines)
+    rewrite_images(RIVERS_DIR / "rivers.dat", {p.name: [
+        line for season, stem in ((0, p.name), (1, f"{p.name}_winter"))
+        for line in bake_way_atlases(
+            RiverSurface(p, winter=season == 1), out_dir=RIVERS_DIR,
+            name=stem, lone=True, season=season)] for p in RIVERS})
 
 
 if __name__ == "__main__":

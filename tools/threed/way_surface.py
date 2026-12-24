@@ -41,13 +41,17 @@ takes `edge_frame`.
 from __future__ import annotations
 
 import math
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
+from functools import partial
+from typing import NamedTuple
 
 import numpy as np
 
+from .building_kit import AMBIENT
 from .frame import Frame
-from .hex_synth import hash_noise01, value_noise
-from .render import face_shade, hex_plan_clip
+from .hex_synth import HexGeom, hash_noise01, value_noise
+from .render import (
+    HEX_SUN_DIR, SQUARE_VIEW, SUN_DIR, face_shade, hex_plan_clip, hex_view)
 from .snow import drift, whitened
 from .way import HEX_CORNERS, HEX_EDGES, edge_midpoint, shared_corner
 from .way_topology import CrossSection
@@ -56,6 +60,7 @@ APOTHEM = math.sqrt(3) / 2
 STRAIGHT = 2 * APOTHEM
 
 FLAT_SHADE = face_shade((0.0, 0.0, 1.0))
+HEX_TO_CAMERA = hex_view(HexGeom()).to_camera()
 
 
 @dataclass
@@ -64,6 +69,38 @@ class Field:
     s: np.ndarray
     v: np.ndarray
     length: np.ndarray
+    # Of a way with a `Painted.depth`, the `d` of what the camera sees that
+    # far below this point of the ground, and the light on a wall there.
+    beyond: np.ndarray | None = None
+    lit: np.ndarray | None = None
+
+    def __post_init__(self):
+        """Rounded, since a band's edge that falls on a pixel must fall on
+        the same side of it on every CPU (`solids.steady`)."""
+        self.d, self.s, self.v, self.length = (
+            np.round(a, 9) for a in (self.d, self.s, self.v, self.length))
+        if self.beyond is not None:
+            self.beyond = np.round(self.beyond, 9)
+
+    def seen_down(self, dist, px, py, depth, to_camera, sun) -> "Field":
+        """With `beyond` and `lit`, where `dist(px, py)` gives `d`."""
+        x, y, z = (c * depth / to_camera[2] for c in to_camera)
+        px, py, eps = px - x, py - y, 1e-3
+        d = dist(px, py)
+        faces = (sun[0] * (dist(px + eps, py) - d)
+                 + sun[1] * (dist(px, py + eps) - d)) / eps
+        return replace(self, beyond=d, lit=AMBIENT
+                       + (1 - AMBIENT) * np.maximum(faces, 0.0))
+
+
+def _from_way(edges, px, py):
+    """The `d` of `centreline_field`, but beyond the tile, where the way
+    runs on square to the edge it leaves by."""
+    d = centreline_field(edges, px, py).d
+    if not edges:
+        return d
+    s, v = edge_frame(edges, px, py)
+    return np.where((s < 0) & (np.abs(v) < 0.5), np.abs(v), d)
 
 
 def _segment(px, py, a, b):
@@ -120,6 +157,11 @@ def _path(px, py, edge_a, edge_b):
     return _chord(px, py, edge_a, edge_b)
 
 
+def _nearest(distances):
+    """Index of the least, the first of those as near."""
+    return np.argmin(np.round(distances, 9), axis=0)
+
+
 def _legs(edges, px, py):
     """Along and lateral coordinates of the leg in from the nearest of
     `edges`, and the square-ended distance to it.  A leg runs from its
@@ -134,7 +176,7 @@ def _legs(edges, px, py):
         ts.append(t)
         vs.append(v)
         square.append(np.maximum(np.abs(v), t - n))
-    nearest = np.argmin(square, axis=0)
+    nearest = _nearest(square)
     return (np.choose(nearest, ts), np.choose(nearest, vs),
             np.choose(nearest, square))
 
@@ -166,7 +208,7 @@ def centreline_field(edges, px, py, *, round_end: bool = False) -> Field:
     # the through routes of a junction among them.
     pairs = [_path(px, py, a, b) for i, a in enumerate(edges)
              for b in edges[i + 1:]]
-    nearest = np.argmin([path[0] for path in pairs], axis=0)
+    nearest = _nearest([path[0] for path in pairs])
     s, v = (np.choose(nearest, [path[k] for path in pairs]) for k in (1, 2))
     length = np.choose(nearest, [ones * path[3] for path in pairs])
     return Field(d, s, v, length)
@@ -176,7 +218,7 @@ def edge_frame(edges, px, py):
     """Depth in from the nearest of `edges` and offset along it, for
     what is laid out from an edge rather than along a path."""
     s, v, _ = _legs(edges, px, py)
-    return s, v
+    return np.round(s, 9), np.round(v, 9)
 
 
 def straight_field(path, px, py) -> Field:
@@ -201,42 +243,78 @@ def pixel_noise(sx, sy, salt: int):
                         sy.astype(np.uint32) + np.uint32(salt * 104729))
 
 
-# The texture of loose stone or worn asphalt: the colour of its dark and
-# of its light parts, as shares of the middle one by channel.
-Grain = tuple[tuple[float, float, float], tuple[float, float, float]]
+class Grain(NamedTuple):
+    """The texture of loose stone or worn asphalt: the colour of its dark
+    and of its light parts, as shares of the middle one by channel, how
+    much the channels of a pixel stray each by itself, which makes stones
+    of pink and green, and how much patches are warmer or cooler.  With a
+    `joint` it is concrete, cast in slabs that long, a strip of them
+    `SLAB_W` to either side of the middle."""
+    dark: tuple[float, float, float]
+    light: tuple[float, float, float]
+    hue: float = 0.0
+    warmth: float = 0.0
+    joint: float = 0.0
 
 
-def grained(grain: Grain, s, v, length, noise, *, cell: float,
+SLAB_W = 0.18
+WARM = np.array((1.0, 0.1, -1.0))
+
+
+def grained(grain: Grain, s, v, length, sx, sy, *, cell: float,
             streak: float = 0.0):
     """Factors `(n, 3)` for the ground at `s` along a way `length` long
-    and `v` across it: patches about `cell` wide and the grain of
-    `noise`, and stripes along the way for a share `streak` of it."""
-    n = np.maximum(1, np.round(length / cell)).astype(np.int64)
-    t = 3.2 * (value_noise(s * n / length, v / cell, 5, n) - 0.5) + \
-        1.5 * (noise - 0.5)
-    if streak:
-        n = np.maximum(1, np.round(length / (6 * cell))).astype(np.int64)
-        t = t + 3.2 * streak * (
-            value_noise(s * n / length, v / cell, 6, n) - 0.5)
-    dark, light = (np.array(g) - 1 for g in grain)
-    return 1 + np.where(t[:, None] < 0, -t[:, None] * dark,
-                        t[:, None] * light)
+    and `v` across it: patches about `cell` wide and the grain of the
+    pixels `sx`, `sy`, and stripes along the way for a share `streak` of
+    it."""
+    def patches(size, salt):
+        """Between -1 and 1; whole along the way, to meet the next tile's."""
+        n = np.maximum(1, np.round(length / (size * cell))).astype(np.int64)
+        return 2 * value_noise(s * n / length, v / cell, salt, n) - 1
 
+    t = 1.6 * patches(1, 5) + 1.5 * (pixel_noise(sx, sy, 4) - 0.5)
+    if streak:
+        t = t + 1.6 * streak * patches(6, 6)
+    dark, light = (np.array(g) - 1 for g in (grain.dark, grain.light))
+    out = 1 + np.where(t[:, None] < 0, -t[:, None] * dark, t[:, None] * light)
+    if grain.hue:
+        out += grain.hue * (2 * np.stack(
+            [pixel_noise(sx, sy, k) for k in (5, 6, 7)], axis=1) - 1)
+    if grain.warmth:
+        out += grain.warmth * patches(1, 7)[:, None] * WARM
+    if grain.joint:
+        pitch = length / np.maximum(1, np.round(length / grain.joint))
+        across = np.abs((s / pitch) % 1.0 - 0.5) * pitch
+        out[np.minimum(across, np.abs(np.abs(v) - SLAB_W)) < 0.009] *= 0.93
+    return out
+
+
+# pak128's water, and how much a ripple lightens or darkens each channel.
+WATER, RIPPLE = (82, 93, 118), (74, 69, 53)
 
 # Width of the clumps of stones in a track's bed, and how much of it lies
 # in stripes along the track.
-STONES, STRIPES = 0.05, 0.8
+STONES, STRIPES = 0.04, 0.4
 
 
 def gravel(color, grain: Grain, fr, length: float):
     """Shader of a bed of stones along the ground frame `fr`
     (`solids.Frame`), `length` long."""
+    length = round(length, 9)
     def shader(wx, wy, sx, sy):
-        s, v = fr.local(wx, wy)
+        s, v = (np.round(a, 9) for a in fr.local(wx, wy))
         return np.array(color, float) * grained(
-            grain, s, v, length, pixel_noise(sx, sy, 4), cell=STONES,
-            streak=STRIPES), np.ones(len(wx), bool)
+            grain, s, v, length, sx, sy, cell=STONES, streak=STRIPES), \
+            np.ones(len(wx), bool)
     return shader
+
+
+def ripples(sx, sy):
+    """The colour `(n, 3)` of pak128's water in the pixels `sx`, `sy`.  The
+    ripples lie level in the picture, whichever way the water runs."""
+    tone = 0.75 * value_noise(sx / 7, sy / 1.3, 1) \
+        + 0.25 * pixel_noise(sx, sy, 2) - 0.5
+    return np.array(WATER) + tone[:, None] * np.array(RIPPLE)
 
 
 def hex_cover_quad(z: float):
@@ -256,6 +334,10 @@ class Painted(CrossSection):
     # How far from the centreline the wheels keep the snow away; without
     # it the way is snowed over from side to side.
     swept_w: float | None = None
+    wander: float = 0.05        # of the snow's edge
+    # How far below its edges the way lies, for the side of a kerb or the
+    # wall of a canal (`Field.seen_down`).
+    depth: float = 0.0
 
     def shade(self, f: Field, sx, sy, *, legs: int = 2, edge=None):
         raise NotImplementedError
@@ -263,6 +345,9 @@ class Painted(CrossSection):
     def paint_edges(self, model, edges) -> None:
         def shade(wx, wy, sx, sy):
             f = centreline_field(edges, wx, wy)
+            if self.depth:
+                f = f.seen_down(partial(_from_way, edges), wx, wy,
+                                self.depth, HEX_TO_CAMERA, HEX_SUN_DIR)
             edge = edge_frame(edges, wx, wy) if len(edges) >= 3 else None
             return f, *self.shade(f, sx, sy, legs=len(edges), edge=edge)
 
@@ -272,6 +357,10 @@ class Painted(CrossSection):
     def paint_straight(self, model, path) -> None:
         def shade(wx, wy, sx, sy):
             f = straight_field(path, wx, wy)
+            if self.depth:
+                f = f.seen_down(lambda x, y: straight_field(path, x, y).d,
+                                wx, wy, self.depth, SQUARE_VIEW.to_camera(),
+                                SUN_DIR)
             return f, *self.shade(f, sx, sy)
 
         r = self.outer_w + 0.05
@@ -285,22 +374,27 @@ class Painted(CrossSection):
 
     def _shader(self, shade):
         """The shader for `shade`, which gives the `Field` too, and its
-        `winter`: snow with a wavy edge beside what is swept."""
+        `winter`: snow, with a wavy edge beside what is swept."""
         def shader(*at):
             return shade(*at)[1:]
-        if self.swept_w is not None:
-            swept = self.swept_w
-
-            def winter(*at):
-                f, rgb, keep = shade(*at)
+        def winter(*at):
+            f, rgb, keep = shade(*at)
+            if self.swept_w is None:
+                lies = np.ones(len(rgb), bool)
+            else:
                 # The next tile has a bank of its own: they meet midway.
                 inside = np.minimum(f.s, f.length - f.s)
                 wander = drift(*at[:2]) * np.clip(inside / 0.15, 0, 1)
-                lies = f.d > swept - 0.05 * wander
-                rgb[lies] = whitened(rgb[lies], light=FLAT_SHADE)
-                return rgb, keep
-            shader.winter = winter
+                lies = f.d > self.swept_w - self.wander * wander
+            rgb[lies] = whitened(rgb[lies], light=FLAT_SHADE)
+            return rgb, self.covered(f, *at[2:4], keep)
+        shader.winter = winter
         return shader
+
+    def covered(self, f: Field, sx, sy, keep):
+        """`keep` under snow: what of the way still shows in the snow of
+        the ground."""
+        return keep
 
 
 def band_outline(edges, w: float, *, step: float = 0.02):
@@ -343,7 +437,7 @@ def band_outline(edges, w: float, *, step: float = 0.02):
             cuts = cuts[1:] + cuts[:1]
         pieces += [cuts[k:k + 2] for k in range(0, len(cuts), 2)]
 
-    seg = np.array(pieces, dtype=np.float64).reshape(-1, 2, 2)
+    seg = np.round(np.array(pieces, dtype=np.float64).reshape(-1, 2, 2), 9)
     a, b = seg[:, 0], seg[:, 1]
     mid = (a + b) / 2
     keep = hex_plan_clip(mid[:, 0], mid[:, 1]) & \

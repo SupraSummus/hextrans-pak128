@@ -35,7 +35,7 @@ from tools.threed.building_kit import rewrite_images
 from tools.threed.snow import Swept
 from tools.threed.solids import Frame
 from tools.threed.way import STRAIGHT_CHORD, edge_midpoint, edge_unit_dir
-from tools.threed.way_bake import bake_way_atlases, dat_image_lines
+from tools.threed.way_bake import bake_way_atlases
 
 
 RAIL_DIR = Path(__file__).resolve().parent
@@ -56,6 +56,9 @@ class BallastBand(NamedTuple):
     outer: float
     keep: float
     color: RGB
+    grain: ws.Grain | None = None   # if not that of the tier
+    # The heights between which it is a beam, not the top of the bed.
+    beam: tuple[float, float] | None = None
 
 
 @dataclass(frozen=True)
@@ -75,6 +78,9 @@ class RailParams:
     # finds the half-gauge at 0.0474 and ties 0.19 long in every tier;
     # re-run it after a pak128 refresh rather than tweak them by eye.
     tie_half_w: float = 0.09
+    # On concrete there are no ties, only a pair of plates under each
+    # rail that reach so far to its either side.
+    plates: float | None = None
     rail_half_w: float = 0.008       # rail head thickness (perpendicular)
     rail_foot_half_w: float = 0.011
     rail_gauge_half: float = 0.0474  # half the rail-to-rail spacing
@@ -103,11 +109,13 @@ class RailParams:
         whether the way along leads away from the camera."""
         n = round(self.n_ties * length / STRAIGHT_CHORD)
         halves = self.tie_colors[::-1] if away else self.tie_colors
-        w = self.tie_half_w
+        w, g, p = self.tie_half_w, self.rail_gauge_half, self.plates
+        across = [(-w, w)] if p is None else [(-g - p, p - g), (g - p, g + p)]
         for i in range(n):
             for k, color in zip((1 / 6, 1 / 2), halves):
-                yield ((i + k) / n * length, (i + k + 1 / 3) / n * length,
-                       -w, w, self.tie_top_z, color, TIE)
+                for a, b in across:
+                    yield ((i + k) / n * length, (i + k + 1 / 3) / n * length,
+                           a, b, self.tie_top_z, color, TIE)
         head, foot = self.rail_colors
         for x in (-self.rail_gauge_half, self.rail_gauge_half):
             for w, z, color in (
@@ -125,14 +133,17 @@ LONE = 0.72
 # (`python3 -m infrastructure.rail_tracks.measure_tier rail_080_tracks`),
 # colours as model colours (observed / top-face shade).
 
-# Of the 20% darkest and lightest stones, over the median of the bed:
-# brown gravel, the redder of rail_060 and rail_080b, grey, pale, and the
-# finest of rail_280 and up.
-BROWN = ((0.77, 0.76, 0.73), (1.29, 1.29, 1.21))
-RUSTY = ((0.78, 0.76, 0.76), (1.38, 1.25, 1.05))
-GREY = ((0.87, 0.86, 0.86), (1.13, 1.14, 1.14))
-PALE = ((0.94, 0.92, 0.915), (1.07, 1.08, 1.09))
-FINE = ((0.95, 0.94, 0.94), (1.05, 1.055, 1.06))
+# The colours of the darkest and lightest stones over the median of the
+# bed, set so that the bed and one averaged over a few pixels vary as much
+# as pak128's, and how far the channels stray (`ws.Grain`):
+# brown gravel, the redder of rail_060 and rail_080b, grey, pale, the
+# finest of rail_280 and up, and concrete.
+BROWN = ws.Grain((0.80, 0.79, 0.765), (1.25, 1.25, 1.18), 0.07)
+RUSTY = ws.Grain((0.80, 0.79, 0.79), (1.33, 1.22, 1.04), 0.035)
+GREY = ws.Grain((0.885, 0.88, 0.88), (1.115, 1.12, 1.12), 0.055)
+PALE = ws.Grain((0.945, 0.93, 0.925), (1.06, 1.07, 1.08), 0.04)
+FINE = ws.Grain((0.955, 0.945, 0.945), (1.045, 1.05, 1.055), 0.025)
+SLAB = ws.Grain((0.97, 0.97, 0.97), (1.03, 1.03, 1.03), 0.005, joint=0.5)
 
 # rail_060 — timber ties on a thin dithered gravel bed, the same rails
 # and ties pak128 draws for rail_080 and rail_100; the bed is sparser.
@@ -140,8 +151,8 @@ RAIL_060 = RailParams(
     name="rail_060_tracks",
     ballast_bands=(
         BallastBand(0.000, 0.090, 0.95, (121, 101, 73)),
-        BallastBand(0.090, 0.195, 0.72, (123, 102, 76)),
-        BallastBand(0.195, 0.300, 0.30, (110, 91, 69)),
+        BallastBand(0.090, 0.180, 0.76, (123, 102, 76)),
+        BallastBand(0.180, 0.260, 0.54, (110, 91, 69)),
     ),
     tie_colors=((80, 62, 45), (51, 34, 19)),
     rail_colors=((193, 177, 147), (103, 66, 39)),
@@ -267,18 +278,22 @@ RAIL_280 = RailParams(
     grain=FINE,
 )
 
+# The slab under the rails of the fastest tracks.
+CONCRETE = BallastBand(0.0, ws.SLAB_W, 1.0, (210, 210, 210), SLAB)
+
 # rail_320 — rail_280 on a concrete slab: flat cool grey out to 0.18 off
 # the axis (the bed's colour spread is 3..5 there against 9+ in the
 # gravel beside it).
 RAIL_320 = RailParams(
     name="rail_320_tracks",
     ballast_bands=(
-        BallastBand(0.00, 0.18, 1.00, (210, 210, 210)),
+        CONCRETE,
         BallastBand(0.18, 0.44, 1.00, (201, 196, 190)),
         BallastBand(0.44, 0.47, 0.68, (201, 193, 188)),
         BallastBand(0.47, 0.50, 0.32, (208, 205, 199)),
     ),
     tie_colors=((208, 208, 209), (134, 134, 134)),
+    plates=0.024,
     rail_colors=((255, 255, 255), (166, 170, 172)),
     grain=FINE,
 )
@@ -287,9 +302,11 @@ RAIL_320 = RailParams(
 RAIL_400 = RailParams(
     name="rail_400_tracks",
     ballast_bands=(
-        BallastBand(0.00, 0.50, 1.00, (210, 210, 210)),
+        CONCRETE,
+        BallastBand(ws.SLAB_W, 0.50, 1.00, CONCRETE.color, SLAB),
     ),
     tie_colors=((208, 208, 209), (134, 134, 134)),
+    plates=0.024,
     rail_colors=((255, 255, 255), (166, 170, 172)),
     grain=FINE,
 )
@@ -323,6 +340,15 @@ class RailCrossSection(wt.CrossSection):
             if self.params.buffer_stops:
                 self._buffers(model, path)
 
+    def paint(self, model, paths) -> None:
+        """Each path lies a hair over the one before, so that where they
+        cross, which one shows does not hang on the last bit."""
+        for i, path in enumerate(paths):
+            first = len(model.verts)
+            self.paint_straight(model, path)
+            model.verts[first:] = [(x, y, z + 2e-5 * i)
+                                   for x, y, z in model.verts[first:]]
+
     def _buffers(self, model, path) -> None:
         add_slab, length = wt.make_slab_emitter(model, path)
         g, top = self.params.rail_gauge_half, self.params.rail_top_z
@@ -341,14 +367,15 @@ class RailCrossSection(wt.CrossSection):
         fr = Frame((path.end[0] - path.start[0], path.end[1] - path.start[1]),
                    origin=path.start)
         for band in p.ballast_bands:
+            grain = band.grain or p.grain
             for sign in (-1, +1):
                 a, b = sign * band.inner, sign * band.outer
                 add_slab(0.0, 1.0, min(a, b), max(a, b),
-                         0.0, p.ballast_top_z, band.color,
-                         dither_keep=band.keep, sides=False,
+                         *(band.beam or (0.0, p.ballast_top_z)), band.color,
+                         dither_keep=band.keep, sides=bool(band.beam),
                          material=RAIL if p.swept else None,
-                         shader=p.grain and ws.gravel(
-                             band.color, p.grain, fr, chord_len))
+                         shader=grain and ws.gravel(
+                             band.color, grain, fr, chord_len))
 
         # 2. Cross-ties and rails.
         for s0, s1, x0, x1, z, color, material in p.track(
@@ -378,11 +405,10 @@ def make_tier(params: RailParams):
     cs = RailCrossSection(params)
 
     def bake_pakset() -> None:
-        kw = dict(has_double_slopes=params.has_double_slopes, lone=True,
-                  winter=True)
-        bake_way_atlases(cs, out_dir=RAIL_DIR, name=params.name, **kw)
-        rewrite_images(RAIL_DIR / f"{params.name}.dat",
-                       {params.name: dat_image_lines(params.name, **kw)})
+        rewrite_images(RAIL_DIR / f"{params.name}.dat", {
+            params.name: bake_way_atlases(
+                cs, out_dir=RAIL_DIR, name=params.name, lone=True,
+                has_double_slopes=params.has_double_slopes, winter=True)})
 
     return cs, bake_pakset
 

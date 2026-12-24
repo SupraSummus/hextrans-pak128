@@ -40,7 +40,7 @@ def pier(across, along, *at, **kw):
     return br.BoxPillar(across, along, CONCRETE, at or (0.0,), **kw)
 
 
-GUARD_RAIL, HIGH_RAIL = (rp.GUARD_RAIL,), (rp.HIGH_RAIL,)
+GUARD_RAIL = (rp.GUARD_RAIL,)
 
 TIERS = (
     br.BridgeParams(
@@ -57,7 +57,7 @@ TIERS = (
     rb.arches("road_055_bridge", vd.Viaduct(
         elevated.road(rp.ROAD_055), 0.36,
         (vd.Arcade(RUBBLE, pier=0.16), vd.Parapet(
-            RUBBLE, panels=(IRON, IRON), rail=TIMBER)),
+            RUBBLE, iron=(IRON, IRON), rail=TIMBER)),
         floor=vd.Ballast(rp.ROAD_055.surface_color,
                          rp.GRAINS[rp.GRAVEL][0])), ramp2=True),
     slab("road_070_bridge", rp.ROAD_070, 0.42,
@@ -67,10 +67,10 @@ TIERS = (
          floor=vd.Ballast((176, 176, 172), rp.GRAINS[rp.GRAVEL][0])),
     slab("road_090_bridge", rp.ROAD_090, 0.43, GUARD_RAIL, pier(0.11, 0.11),
          rb.Abutment(0.43, CONCRETE), ramp2=True),
-    slab("highway_110_bridge", rp.HIGHWAY_110, 0.485, HIGH_RAIL,
+    slab("highway_110_bridge", rp.HIGHWAY_110, 0.485, GUARD_RAIL,
          pier(0.075, 0.075, -0.35, 0.0, 0.35, round_=True),
          rb.Abutment(0.48, CONCRETE)),
-    slab("highway_130_bridge", rp.HIGHWAY_130, 0.485, HIGH_RAIL,
+    slab("highway_130_bridge", rp.HIGHWAY_130, 0.485, GUARD_RAIL,
          pier(0.12, 0.1, -0.3, 0.3)),
     slab("highway_200_bridge", rp.HIGHWAY_200, 0.485,
          (elevated.NOISE_WALL,), pier(0.32, 0.11)),

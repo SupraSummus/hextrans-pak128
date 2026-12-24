@@ -12,7 +12,7 @@ The bridge is the beam alone, on legs at both its ends.
 from __future__ import annotations
 
 from dataclasses import dataclass
-from itertools import chain
+from functools import partial
 from pathlib import Path
 
 import numpy as np
@@ -25,28 +25,29 @@ from tools.threed import way_surface as ws
 from tools.threed.building_kit import rewrite_images
 from tools.threed.old_sheets import REPO
 from tools.threed.square_diff import straights
-from tools.threed.way_bake import back_front, bake_way_atlases, dat_image_lines
+from tools.threed.way_bake import back_front, bake_way_atlases
 
 from .station import station
 
 ROOT = Path(__file__).resolve().parents[1]
 
-RUST, RUST_DARK = (190, 98, 24), (140, 62, 14)
+RUST, RUST_DARK = (160, 84, 8), (150, 30, 6)
 STEEL, STEEL_DARK = vd.RAILING, vd.STEEL_DARK
 
-BEAM_W = 0.058             # half the beam's width
+BEAM_W = 0.085             # half the beam's width
 LOW, HIGH = 0.46, 0.53     # its foot and top
 SPLIT = 0.12
 
 
 class Beam(ws.Painted):
-    """The floor of the beam: a rusty plate between its lower chords."""
+    """The floor of the beam: a rusty plate between its lower chords, along
+    each way through a junction."""
     z, layer, outer_w = LOW + 0.012, "front", BEAM_W
 
     def shade(self, f, sx, sy, *, legs=2, edge=None):
         k = 0.86 + 0.24 * ws.pixel_noise(sx, sy, 1)
         return np.array(RUST, float) * k[:, None] / ws.FLAT_SHADE, \
-            f.d < BEAM_W
+            np.maximum(f.d, np.abs(f.v)) < BEAM_W
 
 
 @dataclass(frozen=True)
@@ -86,7 +87,7 @@ class Portals:
             for sign in (-1, 1):
                 self._leg(model, fr, sign, top)
             vd.beam(model, fr.world(0.0, -self.head - 0.01, top),
-                    fr.world(0.0, self.head + 0.01, top), 0.02, RUST,
+                    fr.world(0.0, self.head + 0.01, top), 0.026, RUST,
                     "front")
 
     def _leg(self, model, fr, sign, top):
@@ -116,8 +117,8 @@ def track(*portals):
 # Name in the `.dat`, the atlases' stem, the way, and how much lower
 # its feet are drawn.
 WAYS = (
-    ("Suspended_Monorail_Track", "schwebebahn_p", track(Portals(vd.GROUND)),
-     vd.DROP),
+    ("Suspended_Monorail_Track", "schwebebahn_p",
+     track(Portals(vd.GROUND, head=0.2)), vd.DROP),
     ("Schwebebahn_p_ground", "schwebebahn_p_ground", track(Portals(0.0)), 0),
 )
 
@@ -141,13 +142,23 @@ STOPS = [through_stop.Stop("Suspended_Monorail_Bahnhof_Modern",
                            "schwebebahn_bahnhof", station)]
 
 
+def _squashed(build):
+    """The model as high in pixels on pak128's grid as it is on the
+    hexes, where the vehicles hang (`vd.SQUARE_STEP`)."""
+    m = build()
+    m.verts = [(x, y, z * vd.SQUARE_STEP) for x, y, z in m.verts]
+    return m
+
+
 def square_views():
     """What `square_diff` compares: the ways, the bridge and the stop,
     which pak128 drew in one state, one that does not end."""
     folder = ROOT.relative_to(REPO)
     dat = folder / "SchwebebahnWays.dat"
-    ways = (straights(f"{dat}/{name}", way) for name, _, way, _ in WAYS)
-    return [*chain(*ways), *br.square_views((BRIDGE,), ROOT, dat.name),
+    ways = (v._replace(build=partial(_squashed, v.build))
+            for name, _, way, _ in WAYS
+            for v in straights(f"{dat}/{name}", way))
+    return [*ways, *br.square_views((BRIDGE,), ROOT, dat.name),
             *through_stop.square_views(folder.as_posix(), STOPS,
                                        drawn=((0, False),))]
 
@@ -156,10 +167,9 @@ def bake_pakset() -> None:
     dat = ROOT / "SchwebebahnWays.dat"
     lines = {}
     for name, stem, way, drop in WAYS:
-        kw = dict(has_double_slopes=True, lone=True,
-                  layers=back_front(back=drop))
-        bake_way_atlases(way, out_dir=ROOT, name=stem, **kw)
-        lines[name] = dat_image_lines(stem, **kw)
+        lines[name] = bake_way_atlases(
+            way, out_dir=ROOT, name=stem, has_double_slopes=True, lone=True,
+            layers=back_front(back=drop))
     rewrite_images(dat, lines)
     br.bake_pakset(BRIDGE, ROOT, dat=dat.name, winter=False)
 

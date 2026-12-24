@@ -19,14 +19,15 @@ from tools.threed.stonework import BLOCKS, BRICK, CONCRETE, RUBBLE, TRIM
 ROOT = Path(__file__).resolve().parents[1]
 
 STEEL = vd.STEEL
-STRINGER = (72, 76, 84)
+STRINGER = (124, 130, 140)
 PALE = (236, 236, 234)
 
 
 def open_track(params):
     """The track without ballast or ties, on a steel stringer to each
     rail."""
-    bands = (rp.BallastBand(0.03, 0.095, 1.0, STRINGER),)
+    bands = (rp.BallastBand(0.039, 0.084, 1.0, STRINGER,
+                            beam=(-0.05, params.tie_top_z)),)
     return rp.RailCrossSection(replace(
         params, ballast_bands=bands, grain=None, n_ties=0))
 
@@ -45,11 +46,11 @@ def steel(params, legs, *more):
                       (legs, vd.Floor(STEEL), *more))
 
 
-def on(stone, half=0.0625):
-    return vd.Legs(half, stone, STEEL)
+def on(stone, half=0.058):
+    return vd.Legs(half, stone, STEEL, out=0.47)
 
 
-GIRDER = vd.Lattice(-0.23, -0.02, STEEL, pitch=0.125)
+GIRDER = vd.Lattice(-0.23, -0.02, STEEL, pitch=0.125, tied=True)
 TRUSS = vd.Lattice(0.0, 0.35, STEEL, pitch=0.25, web="x", member=0.013,
                    shortest=0.6, braced=True)
 
@@ -70,7 +71,7 @@ WINDOWS, RIBS = (0.15, 0.52, 0.5), (0.665, 0.745, 0.5)
 STEM = vd.Stem((0.12, 0.26), (0.16, 0.42), CONCRETE.colour, neck=-0.4)
 
 TOWERS = vd.Legs(0.13, STEEL, STEEL, top=-0.03)
-PARAPET = vd.Lattice(-0.03, 0.13, STEEL, pitch=0.125)
+PARAPET = vd.Lattice(-0.03, 0.15, STEEL, pitch=0.125)
 
 TIERS = {
     "rail_60_elevated": steel(rp.RAIL_060, on(STEEL), GIRDER),
@@ -91,7 +92,7 @@ TIERS = {
             colour=vd.RAILING, post=vd.STEEL_DARK, kerb=PALE, bars=(0.125,),
             pitch=0.125, kerb_size=(0.075, 0.05)), pier=0.07),
     "rail_200_elevated": ballasted(rp.RAIL_200, (
-        vd.Slab(0.03, STEEL), TOWERS, vd.Knees(0.3, 0.42, STEEL),
+        vd.Slab(0.03, STEEL), TOWERS, vd.Knees(0.24, 0.55, STEEL),
         PARAPET)),
     "rail_240_elevated": ballasted(rp.RAIL_240, (
         vd.Slab(0.03, STEEL), TOWERS, replace(PARAPET, top=0.18),
