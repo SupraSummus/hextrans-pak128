@@ -105,6 +105,8 @@ What is left, the most seen first:
   forklifts and some hidden cars are missing (`IND_10_24`, `RES_06_03`);
 - each of these has one building or two:
   the notched plan of `COM_06_47`, the sloping top of `COM_06_42`,
+  the two boxes on the glass slope of `COM_11_59`,
+  misread from the lines between its panes,
   the burger of `COM_07_02`, the lattice mast and dish of `COM_10_12`,
   the open sides and struts of the hall `IND_10_12`;
 - the corn of `IND_00_03` is darker in the release bake, where its rows
@@ -129,12 +131,17 @@ is not found there: a null pointer.
 Next move, in the engine: look the factory up on the first tile of
 `get_building()->get_footprint( rotation )` instead.
 
-**Fifteen buildings name a climate that does not exist.**
+**Seventeen buildings name a climate that does not exist.**
 `climates` of `RES_00_14`, twelve more houses and two works says `artic`,
 as in pak128 since 58276aff,
 and `get_climate_bits` in the engine skips words it does not know,
 so these are never built in the arctic.
-Next move: write `arctic` (`git grep -lw artic -- '*.dat'` finds them)
+`COM_00_01` and `COM_01_47` say `climates=climates=…`,
+so the first word is lost:
+the one is never built in the mediterranean climate,
+the other never in the tropics.
+Next move: write `arctic` (`git grep -lw artic -- '*.dat'` finds them),
+drop the second `climates=`,
 and offer it upstream.
 
 **The corner blocks of flats are not drawn.**
