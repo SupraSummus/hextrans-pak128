@@ -135,7 +135,7 @@ class Hanging:
 
 
 BRIDGE = br.BridgeParams(
-    name="schwebebahn_p_bridge", track=Hanging())
+    name="schwebebahn_p_bridge", track=Hanging(), ramp2=True)
 
 STOPS = [through_stop.Stop("Suspended_Monorail_Bahnhof_Modern",
                            "schwebebahn_bahnhof", station)]

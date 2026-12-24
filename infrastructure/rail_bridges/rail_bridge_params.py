@@ -17,7 +17,7 @@ from tools.threed import road_bridge as rb
 from tools.threed import viaduct as vd
 from tools.threed.stonework import BRICK, CONCRETE, RUBBLE
 from infrastructure.rail_elevated.hex_rail_elevated.scene import (
-    FRAME_TOP, PARAPET, STEEL, TIERS as ELEVATED)
+    PARAPET, STEEL, TIERS as ELEVATED)
 from infrastructure.rail_tracks.rail_params import (
     RAIL_060, RAIL_080, RAIL_080B, RAIL_100, RAIL_120B)
 
@@ -134,7 +134,7 @@ RAIL_200_BRIDGE = _girders(
     span=(vd.Knees(0.3, 0.26, STEEL),))
 RAIL_240_BRIDGE = _girders(
     "rail_240_bridge", ELEVATED["rail_240_elevated"], 0.18,
-    sides=(br.Portals(half_w=0.485, foot_z=0.18, top_z=FRAME_TOP, depth=0.15,
+    sides=(br.Portals(half_w=0.485, foot_z=0.18, top_z=0.69, depth=0.15,
                       color=STEEL),))
 
 

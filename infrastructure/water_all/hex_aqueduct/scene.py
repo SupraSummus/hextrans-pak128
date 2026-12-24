@@ -75,7 +75,7 @@ class LockGates:
 WATER_BRIDGE = replace(
     rb.arches("water_bridge", vd.Viaduct(
         CanalSurface(CANAL_030), HALF_W,
-        (vd.Arcade(STONE, pier=0.17), Coping()))),
+        (vd.Arcade(STONE, pier=0.17), Coping())), ramp2=True),
     sides=(MooringPosts(), LockGates()), high=False)
 
 square_views = partial(br.square_views, (WATER_BRIDGE,), ROOT, "Canals.dat")
