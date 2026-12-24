@@ -21,6 +21,8 @@ from .parts import (
     signpost, walled_stairs)
 
 WOOD = (124, 104, 78)
+# The light of the hall shows on both slopes.
+LAMPLIT = Material(glow=0.88)
 
 
 def gables(fr: Frame, reach: Reach):
@@ -50,13 +52,13 @@ def furniture(under, over, fr: Frame, reach: Reach, way_down):
 # From the wooden roof down to the girder.
 ARC = [(0.31, 0.765), (0.42, 0.71), (0.5, 0.63), (0.57, 0.53), (0.61, 0.43),
        (0.62, 0.34)]
-CROWN = 0.905
+CROWN = 0.94
 
 
 def lattice(f: Frame, axis, *, pitch=0.08, row=0.062, t0=-PLOT):
     """Panes that show only their bars, up along `z` and across on the
     frame's `axis`."""
-    light, dim = (np.array(OWNER[k], float) for k in (7, 5))
+    light, dim = (np.array(OWNER[k], float) for k in (7, 6))
 
     def shader(wx, wy, sx, sy, wz):
         t = (f.local(wx, wy)[axis] - t0) / pitch
@@ -90,18 +92,19 @@ def wooden(under, house, over, fr: Frame, reach: Reach, look: Look):
     for sign, model in ((-1, under), (1, over)):
         for p in spaced(reach, 0.62):
             add_frustum(model, fr, sign * 0.595, p, 0.028, 0.028, Z, foot,
-                        OWNER[5], n=8)
+                        OWNER[6], n=8)
             add_frustum(model, fr, sign * 0.595, p, 0.042, 0.042, Z, Z + 0.03,
                         OWNER[3], n=8)
         limb(over, fr, [(sign * PLOT, p0, foot), (sign * PLOT, p1, foot)],
-             0.04, OWNER[2])
+             0.036, OWNER[4])
         limb(over, fr, [(sign * 0.31, p0, 0.765), (sign * 0.31, p1, 0.765)],
              0.024, OWNER[3])
         arc = [(sign * s, z) for s, z in ARC]
         for quad in roof_over_way(fr, arc, p0, p1):
             for away in (inside, fr.world(sign * 3, 0, 2)):
                 add_face(over, quad, OWNER[7], outward=away,
-                         shader=lattice(fr, 1))
+                         shader=lattice(fr, 1),
+                         material=LAMPLIT)
         lines = [p0 + 0.012, p1 - 0.012]
         for p in lines + spaced(reach, 0.41):
             limb(over, fr, [(s * 0.965, p, z - 0.01) for s, z in arc], 0.02,
@@ -114,14 +117,13 @@ def wooden(under, house, over, fr: Frame, reach: Reach, look: Look):
             add_face(over, quad, (78, 64, 48), outward=away, **kw)
     outline = [(-s, z) for s, z in reversed(ARC)] + [(0.0, CROWN), *ARC]
     for f, at in gables(fr, reach):
-        plate(house, f, "p", at, outline, OWNER[7], shader=lattice(f, 0))
-        limb(house, f, [(-PLOT, at, foot), (PLOT, at, foot)], 0.04, OWNER[2])
+        plate(house, f, "p", at, outline, OWNER[7], shader=lattice(f, 0),
+              material=LAMPLIT)
+        limb(house, f, [(-PLOT, at, foot), (PLOT, at, foot)], 0.036, OWNER[4])
 
 
 # --- ModernTrainStop ----------------------------------------------------------
 
-# The light of the hall shows on both slopes.
-LAMPLIT = Material(glow=0.88)
 GLASS = [(-PLOT, 0.39), (-0.31, 0.545), (0.0, 0.575), (0.31, 0.545),
          (PLOT, 0.39)]
 
