@@ -174,15 +174,13 @@ so its highlight turns with the building, away from the sun.
 Next move: let the flat shading in `render.py` follow a steeper curve
 for a face of `METAL`, measured on these three.
 
-**Three factories miss a detail of their original.**
+**Two factories miss a detail of their original.**
 `cotton_farm_w_fields`: the chimney stands on the ground outside the wall
 in pak128, and the grass along the barn grows in rows;
-`old_fish_cannery` is drawn about 4 px higher in pak128, in all four views;
 the ladles of `steel_mill` are too neat,
 and the glow in its casting hall is a ball without a halo.
 Next move: the chimney and the tufts in `factories/hex_farms/scene.py`,
-measured on layouts 2 and 3 with `square_diff`;
-then see if the cannery's offset is in its `.dat` or in the drawing.
+measured on layouts 2 and 3 with `square_diff`.
 
 **pak128 is lit from lower than our buildings.**
 Measured on 598 views of the originals, faces of one paint against each other:
@@ -467,22 +465,29 @@ Next move: ask on the pak128 forum, and write the names in.
 Next move: draw the landmarks' palm with `props.palm`,
 compare it with the original, and delete the other.
 
-**Small parts are missing from six landmarks.**
-In `special_buildings/hex_landmarks/`,
-`ST_PETER` has rows of equal windows for its uneven ones,
-`st_benedict_church` no gable windows and corner turrets,
-the green dots of `Russian_Cathedral` are blots,
-the clothes of `DenkHajo` and `DenkOwen` are plain,
-and `rmax_fabio_bust` has no carpet with a wreath before it.
-Next move: add them from the original,
-`python3 -m tools.threed.square_diff special_buildings.hex_landmarks.scene`.
-
-**Five factories and stations are off in colour or a detail.**
+**What the remodelled sights still miss.**
 Against the pak128 originals:
-the shaded wall of `Moebelhaus` is too light;
-the girders of `container_crane_span` are too dull a blue;
-the roofs of `Avila_Big_StationBlg` are grey, not nearly black;
-the engines of `Firestation` are dark red, one lacks its ladder;
-the elephants of `CIRCUS_0` are blocks.
-Next move: compare each with `tools.threed.square_diff`
-and repair the colours first, a line or two each.
+the pool of `sh_oasis_seasons` mirrors nothing,
+where pak128 drew its palms and boulders upside down in the water;
+the birches of `CASTLE_0` are round, not hanging;
+the stairs of `Pagoda01` are straight, not arched bridges.
+Next move: the bridges in `special_buildings/hex_landmarks/landscape.py`,
+from `sights.arch_curve`.
+
+**The winter of buildings is not compared.**
+`square_diff --winter` takes only ways, bridges and tunnels,
+though pak128 drew many buildings under snow.
+Laid side by side once, the landmarks differ in the snow on their roofs:
+`textures.courses` draws the lines of the slates through it,
+and `plot.Look.lawn` leaves the ground greenish where pak128's is bluish.
+Next move: `square_stitch.canvas` skips every season but the first;
+let it take one, and give the landmarks' `View` a `winter`.
+
+**pak128 shifted some views of a building on its plot.**
+Layouts 2 and 3 of `meat_packing_plant`,
+all four of `old_fish_cannery` and layout 2 of `PostOfficeOldLarge`
+lie 3 to 5 px off where layout 0 puts the same model,
+so no place on the plot fits all of them, and `square_diff` counts it
+as a wrong shape.
+Next move: let `square_diff.measured` try shifts of a few pixels
+and report the best one beside the score.
