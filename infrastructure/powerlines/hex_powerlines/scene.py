@@ -5,8 +5,8 @@ pit where the line goes down to it.
 A tile of the line has a mast at its centre, or none on every second
 one along a straight (`nomast`, engine `leitung_t::calc_image`) and
 over another way (`crossing`, its wires marked by balls).
-The wires hang between masts two tiles apart, so they cross every edge
-at one height and one slope, whichever tile lies behind it.
+The wires are taut, as pak128 draws them, so they cross every edge at
+one height, whichever tile lies behind it.
 
 A mast on a slope is taller than one image cell of the pakset, so the
 Makefile packs this directory with cells of 176 px.
@@ -23,42 +23,48 @@ import numpy as np
 
 from tools.threed import way_topology as wt
 from tools.threed.bridge import HEX_EDGE_TURNS
-from tools.threed.building_kit import AMBIENT, bake_keyed
-from tools.threed.factory_kit import lattice_tower
+from tools.threed.building_kit import AMBIENT, add_beam, bake_keyed
+from tools.threed.livery import render_owned
+from tools.threed.old_sheets import REPO
 from tools.threed.render import (
-    GROUND, HexCamera, Material, Model, engine_z_per_step, render)
+    GROUND, LIT, HexCamera, Material, Model, engine_z_per_step)
 from tools.threed.shaders import ground_shader
 from tools.threed.signs import AXES
 from tools.threed.solids import (
     Frame, add_block, add_face, add_solid, add_spheroid)
+from tools.threed.special_colours import PLAYER
+from tools.threed.square_diff import straights
 from tools.threed.way import (
     HEX_ENTRIES, HEX_OPPOSITE_EDGE, RIBI_BIT_NAMES, edge_frame)
 from tools.threed.way_bake import slope_cells
 from tools.threed.way_surface import APOTHEM
-from tools.threed.wires import bar, far_side, piece, runs
+from tools.threed.wires import WIRE, bar, far_side, piece, runs
 
 POWER_DIR = Path(__file__).resolve().parent.parent
 
 STEP = engine_z_per_step(1)
 
-STEEL = (206, 206, 200)
-WIRE_RGB = (44, 92, 140)
-BASE = (120, 104, 92)
+STEEL = (214, 216, 214)
+# Of a mast's lattice, on its light side and in the shade.  Its bars are a
+# pixel thin, and the light on their own sides would only speckle them.
+LIGHT, DARK = (206, 206, 206), (146, 146, 146)
+OWN = PLAYER[0][5]
+WIRE_RGB = PLAYER[0][0]
+FOOT, RUST = (150, 148, 148), (102, 51, 0)
 RED, WHITE = (214, 24, 20), (246, 246, 246)
 YELLOW, BLACK = (250, 226, 20), (30, 30, 30)
+CABLE = (160, 14, 10)
 # A sign that can be read, and a pale wall that stays pale, in the shade.
 SIGN, PALE = Material(glow=0.8), Material(glow=0.6)
 
-# Where the three wires hang at a mast, beside the axis and over the
-# ground, how much lower midway to the next one, and how far that is.
-WIRES = ((-0.17, 0.98), (0.17, 0.98), (0.17, 0.84))
-ARM = 0.2               # half the length of the arms that hold them
-SAG, HALF_SPAN = 0.065, 2 * APOTHEM
-MAST_TOP = 1.0
+# Where the three wires hang at a mast: how far to the far side of the
+# way, and how high over the ground; each at the tip of an arm of its own.
+WIRES = ((-0.08, 0.955), (0.07, 0.88), (-0.105, 0.815))
+LATTICE, TOP = 1.02, 1.15       # of a mast, without and with its rod
 
 
 def cell(m: Model, layer: str | None = None) -> np.ndarray:
-    return render(m, HexCamera(levels=2, ambient=AMBIENT), layer_filter=layer)
+    return render_owned(m, HexCamera(levels=2, ambient=AMBIENT), layer)
 
 
 # --- The line -----------------------------------------------------------------
@@ -67,40 +73,61 @@ def level(x, y) -> float:
     return 0.0
 
 
+def spread(z: float) -> float:
+    """Half the width of a mast `z` below its lattice's top."""
+    return 0.016 + 0.05 * z / LATTICE
+
+
+def lattice(m: Model, fr: Frame, foot: float, top: float) -> None:
+    """The legs of a mast and, on the two sides to the camera, a zigzag
+    of braces."""
+    levels = 8
+    left, front, right, back = ((-1, 1), (-1, -1), (1, -1), (1, 1))
+
+    def at(corner, k):
+        z = foot + (top - foot) * k / levels
+        s, p = np.multiply(corner, spread(top - z))
+        return fr.world(s, p, z)
+
+    for leg, colour in ((back, DARK), (right, DARK), (left, LIGHT),
+                        (front, LIGHT)):
+        add_beam(m, at(leg, 0), at(leg, levels), 0.015, colour, material=LIT)
+    for leg, colour in ((right, DARK), (left, LIGHT)):
+        for k in range(levels):
+            a, b = (leg, front)[::1 if k % 2 else -1]
+            add_beam(m, at(a, k), at(b, k + 1), 0.01, colour, material=LIT)
+
+
 def mast(m: Model, axes, foot: float = 0.0, head: float = 0.0) -> None:
     """A lattice mast from the ground at `foot` to the wires, raised by
-    `head`, with a pair of arms across each of the `axes`."""
-    fr, top = Frame((1.0, 0.0)), MAST_TOP + head
-    spread = 0.022 + 0.09 * (top - foot)
-    lattice_tower(m, fr, 0.0, 0.0, spread, 0.022, top - foot, STEEL, w=0.02,
-                  z0=foot)
-    for s in (-spread, spread):
-        for p in (-spread, spread):
-            add_block(m, fr, s - 0.022, s + 0.022, p - 0.022, p + 0.022, foot,
-                      foot + 0.03, BASE)
-    bar(m, fr, (0, 0, top), (0, 0, top + 0.16), 0.012, STEEL)
+    `head`, with an arm for each wire across each of the `axes`."""
+    # A corner to the front, and off the border of two pixels.
+    fr, top = Frame((1.0, 1.0), origin=(1 / 128, 0.0)), LATTICE + head
+    wide = spread(top - foot)
+    lattice(m, fr, foot, top)
+    for s in (-wide, wide):
+        for p in (-wide, wide):
+            add_spheroid(m, fr, s, p, foot + 0.015, 0.027, FOOT, rings=4, n=8,
+                         dome=True)
+            add_block(m, fr, s - 0.02, s + 0.02, p - 0.02, p + 0.02, foot,
+                      foot + 0.015, RUST)
+    bar(m, fr, (0, 0, top), (0, 0, head + TOP), 0.01, STEEL)
     for ax in axes:
-        for z in sorted({head + z for _, z in WIRES}):
-            bar(m, ax, (0, -ARM, z), (0, ARM, z), 0.012, STEEL)
-            for tip in (-ARM, ARM):
-                bar(m, ax, (0, tip, z), (0, 0, z + 0.09), 0.008, STEEL)
+        for p, z in WIRES:
+            tip = (0, far_side(ax) * p, head + z)
+            for root in (head + z, head + z + 0.07):
+                bar(m, ax, (0, 0, root), tip, WIRE, STEEL)
 
 
-def wires(m: Model, edge: str, mast_s: float, lift=level,
+def wires(m: Model, fr: Frame, reach: float = APOTHEM, lift=level,
           balls: bool = False) -> None:
-    """The wires from the middle of the tile out over `edge`, slung from
-    a mast `mast_s` along the way, `lift(x, y)` higher than on the
-    flat, with `balls` that aircraft and ships can see."""
-    fr = edge_frame(edge)
+    """The wires from the middle of the tile along `fr` to its edge at
+    `reach`, `lift(x, y)` higher than on the flat, with `balls` that
+    aircraft and ships can see."""
     for w, (p, z) in enumerate(WIRES):
         def at(s):
-            q = far_side(fr) * p
-            free = 1.0 - abs(s - mast_s) / HALF_SPAN
-            return s, q, z - SAG * (1.0 - free ** 2) \
-                + lift(*fr.world(s, 0.0, 0.0)[:2])
-        points = [at(APOTHEM * i / 4) for i in range(5)]
-        for a, b in zip(points, points[1:]):
-            bar(m, fr, a, b, 0.008, WIRE_RGB)
+            return s, far_side(fr) * p, z + lift(*fr.world(s, 0.0, 0.0)[:2])
+        bar(m, fr, at(0.0), at(reach), WIRE, WIRE_RGB)
         if balls:
             s, q, h = at(0.2 + 0.18 * w)
             add_spheroid(m, fr, s, q, h, 0.036, RED, rings=4, n=8)
@@ -113,14 +140,14 @@ def line(m: Model, edges, foot: float = 0.0, lift=level) -> None:
     axes = {min(e, HEX_OPPOSITE_EDGE[e]) for e in edges} or {"N"}
     mast(m, [edge_frame(e) for e in sorted(axes)], foot, lift(0.0, 0.0))
     for e in edges:
-        wires(m, e, 0.0, lift)
+        wires(m, edge_frame(e), lift=lift)
 
 
 def span(edges, *, balls: bool) -> Model:
     """The wires alone, between masts on the next tiles."""
     m = Model()
     for e in edges:
-        wires(m, e, HALF_SPAN, balls=balls)
+        wires(m, edge_frame(e), balls=balls)
     return m
 
 
@@ -129,6 +156,12 @@ class Line(wt.CrossSection):
 
     def paint_edges(self, model, edges) -> None:
         line(model, edges)
+
+    def paint_straight(self, model, path) -> None:
+        d = np.subtract(path.end, path.start)
+        mast(model, [Frame(d)])
+        for fr in (Frame(d), Frame(-d)):
+            wires(model, fr, math.hypot(*d) / 2)
 
 
 def bridge_end(edge: str, rise: int, drop: int) -> Model:
@@ -154,33 +187,53 @@ def warning_sign(m, fr, s, p, z, h) -> None:
                  colour, outward=fr.world(s - 1.0, p, foot), material=SIGN)
 
 
-def cable_box(m: Model) -> None:
-    fr = Frame((0.5, -math.sqrt(3) / 2))
-    add_block(m, fr, -0.1, 0.1, -0.17, 0.17, 0.0, 0.22, (112, 158, 214),
-              side_color=(96, 140, 196))
-    add_block(m, fr, -0.112, 0.112, -0.182, 0.182, 0.22, 0.235,
-              (150, 188, 232))
-    warning_sign(m, fr, 0.104, -0.09, 0.07, 0.1)
-    for z in (0.07, 0.11, 0.15):
-        add_block(m, fr, 0.1, 0.104, 0.02, 0.13, z, z + 0.015,
-                  (180, 180, 176))
+BOX = (0.065, 0.15, 0.175)      # half its depth and width, its height
+
+
+def cable_box(m: Model, fr: Frame) -> None:
+    """The owner's box, its sign and louvres on the front, `+s`."""
+    d, w, h = BOX
+    add_block(m, fr, -d, d, -w, w, 0.0, h, OWN)
+    # Seen from the front the left is at `-p`.
+    warning_sign(m, fr, d + 0.004, -0.075, 0.035, 0.11)
+    for i in range(5):
+        z = 0.03 + 0.026 * i
+        add_block(m, fr, d, d + 0.004, 0.0, 0.12, z, z + 0.017,
+                  (190, 188, 184))
 
 
 class Conduit(wt.CrossSection):
-    """A striped cable on the ground, and the box it ends or parts at."""
+    """A striped cable on the ground, and the box it ends or parts at.
+    At an end the box stands past the middle, broad across the cable."""
 
     def paint_edges(self, model, edges) -> None:
         if len(edges) == 2:
             lines = [(p.start, p.end) for p in wt.curve_paths(*edges)]
         else:
-            cable_box(model)
-            lines = [((0.0, 0.0), edge_frame(e).world(APOTHEM, 0, 0)[:2])
+            at = (0.0, 0.0)
+            fr = Frame((0.5, -math.sqrt(3) / 2))
+            if len(edges) == 1:
+                out = edge_frame(edges[0])
+                at = out.world(-0.25, 0.0, 0.0)[:2]
+                u = out.u
+                fr = Frame(tuple(-v for v in u) if u[1] > 0 else u, origin=at)
+            cable_box(model, fr)
+            lines = [(at, edge_frame(e).world(APOTHEM, 0, 0)[:2])
                      for e in edges]
         for ends in lines:
-            for k, (a, b) in enumerate(runs(*ends, 0.045)):
-                fr, size = piece(a, b)
-                add_block(model, fr, 0.0, size, -0.022, 0.022, 0.0, 0.04,
-                          BLACK if k % 2 else YELLOW)
+            self._cable(model, *ends)
+
+    def paint_straight(self, model, path) -> None:
+        self._cable(model, path.start, path.end)
+
+    @staticmethod
+    def _cable(model, *ends) -> None:
+        for k, (a, b) in enumerate(runs(*ends, 0.03)):
+            fr, size = piece(a, b)
+            add_face(model, [fr.world(s, p, 0.008) for s, p in (
+                (0, -0.018), (size, -0.018), (size, 0.018), (0, 0.018))],
+                     BLACK if k % 2 else YELLOW,
+                     outward=fr.world(0, 0, -1))
 
 
 # --- The pit ------------------------------------------------------------------
@@ -233,13 +286,15 @@ def pit(edge: str, season: int) -> Model:
         warning_sign(m, fr, back + 0.004, p, 0.12, 0.13)
 
     line(m, [edge])
+    # Down the leg before the camera.
+    leg = Frame((0.0, -1.0))
     for p, z in WIRES:
-        k = far_side(fr) * math.copysign(1, p)
-        route = [(0.0, abs(p), z), (-0.03, 0.05, z - 0.12),
-                 (-0.1, 0.09, 0.02), (back, 0.04, 0.02)]
-        for (s0, p0, z0), (s1, p1, z1) in zip(route, route[1:]):
-            bar(m, fr, (s0, k * p0, z0), (s1, k * p1, z1), 0.013,
-                (200, 20, 20))
+        x, y, _ = fr.world(0.0, far_side(fr) * p, 0.0)
+        down = [(*leg.local(x, y), z)] + [
+            (math.sqrt(2) * spread(LATTICE - h) + 0.012, 0.0, h)
+            for h in (z - 0.1, 0.0)]
+        for a, b in zip(down, down[1:]):
+            bar(m, leg, a, b, 0.008, CABLE)
     return m
 
 
@@ -289,6 +344,12 @@ def line_cells():
         for edge in HEX_EDGE_TURNS:
             yield ("PowerBridge", f"{key}[{edge}]",
                    cell(bridge_end(edge.upper(), rise, drop)))
+
+
+def square_views():
+    root = f"{POWER_DIR.relative_to(REPO)}/way-power_lines-128.dat"
+    return [*straights(f"{root}/Powerline", Line(), south=True),
+            *straights(f"{root}/PowerConduits", Conduit())]
 
 
 def bake_pakset() -> None:

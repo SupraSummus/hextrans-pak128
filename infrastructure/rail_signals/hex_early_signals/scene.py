@@ -23,19 +23,21 @@ from tools.threed.building_kit import bake_keyed
 from tools.threed.render import LIT, Model
 from tools.threed.shaders import speckle_shader
 from tools.threed.signs import (
-    AXES, BOARD_RGB, FORK, board, plate, rect, sign_cells, stand)
+    BOARD_RGB, FORK, axis_cells, axis_views, board, plate, rect, sign_cells,
+    stand)
 from tools.threed.solids import Frame, add_block, add_roof
-from tools.threed.way import edge_frame
+from tools.threed.special_colours import PLAYER
 
 SIGNALS_DIR = Path(__file__).resolve().parent.parent
 
-RED, YELLOW = (255, 30, 24), (255, 244, 40)
+# The boards and the window shine at night (`special_colours.LAMPS`).
+RED, YELLOW = (255, 33, 29), (255, 255, 83)
 WHITE = (255, 255, 255)
 STRIPE_RGB = (222, 70, 20)
 BARRIER_RGB = (212, 16, 16)
 WALL_RGB = (226, 200, 182)
 ROOF_RGB = (214, 104, 92)
-WINDOW_RGB = (96, 116, 134)
+WINDOW_RGB = (87, 101, 111)
 DOOR_RGB = (74, 48, 38)
 STONE_RGB = (214, 214, 214)
 TIMBER_RGB = (142, 122, 110)
@@ -45,9 +47,9 @@ COAT_RGB = (240, 140, 20)
 TROUSERS_RGB = (72, 68, 66)
 SKIN_RGB = (236, 160, 160)
 
-GATE_RGB = (128, 196, 250)
-GATE_DARK_RGB = (78, 140, 194)
-PILLAR_RGB = (206, 196, 192)
+# The owner's, of the planks in turn and of their upper edge.
+GATE_RGB, GATE_DARK_RGB, GATE_EDGE_RGB = (PLAYER[0][k] for k in (4, 2, 5))
+PILLAR_RGB = (182, 173, 173)
 
 # In the frame of `signs.stand`: the hut outside, then towards the track
 # the signalman and what stops the train.
@@ -79,7 +81,7 @@ def hut(m: Model, fr: Frame, colour=None) -> None:
     plate(m, fr, s0 - 0.002, rect(pm - 0.025, pm + 0.025, 0.0, 0.11),
           DOOR_RGB, facing=-1)
     add_block(m, fr, s0 + 0.05, s1 - 0.03, p0 - 0.003, p0, 0.08, 0.125,
-              WINDOW_RGB)
+              WINDOW_RGB, material=LIT)
 
 
 def man(m: Model, fr: Frame, s: float, p: float, z: float, flag=None):
@@ -188,34 +190,43 @@ def build(kind: Kind, state: int, fr: Frame) -> Model:
 
 # --- The gate -----------------------------------------------------------------
 
-GATE_HALF_W = 0.42
-PILLAR = (0.1, 0.05)          # half its size along the track and across
+GATE_TOP = 0.26
+# From and to where a pillar stands across the track, half its size along
+# it, and how high the leaves arch over the rails.
+PILLAR, PILLAR_HALF, ARCH = (0.3, 0.5), 0.032, 0.075
 LEAF_PLANKS = 8
 
 
-def gate(open_: int, edge: str) -> Model:
-    """The gate over the way through `edge`."""
+def gate(open_: int, fr: Frame) -> Model:
+    """The gate over the way along `fr`, open away from the camera."""
     m = Model()
-    fr = edge_frame(edge)
-    ps, pp = PILLAR
-    inner = GATE_HALF_W - pp
-    plank = inner / LEAF_PLANKS
+    inner, outer = PILLAR
+    away = 1 if fr.u[1] > 0 else -1
     for side in (-1, 1):
-        p0, p1 = sorted((side * inner, side * (GATE_HALF_W + pp)))
-        add_block(m, fr, -ps, ps, p0, p1, 0.0, 0.26, PILLAR_RGB,
-                  side_shader=speckle_shader(PILLAR_RGB))
+        add_block(m, fr, -PILLAR_HALF, PILLAR_HALF,
+                  *sorted((side * inner, side * outer)), 0.0, GATE_TOP,
+                  PILLAR_RGB, side_shader=speckle_shader(PILLAR_RGB))
         for k in range(LEAF_PLANKS):
-            # The top edge sags towards the middle, as pak128's does.
-            z = 0.24 - 0.07 * ((k + 0.5) / LEAF_PLANKS) ** 0.7
-            rgb = GATE_DARK_RGB if k % 2 else GATE_RGB
-            a, b = plank * k, plank * (k + 1)
-            if open_:
-                p0, p1 = sorted((side * inner, side * (inner - 0.02)))
-                add_block(m, fr, ps + a, ps + b, p0, p1, 0.02, z, rgb)
-            else:
-                p0, p1 = sorted((side * (inner - a), side * (inner - b)))
-                add_block(m, fr, -0.012, 0.012, p0, p1, 0.02, z, rgb)
+            a, b = (inner * t / LEAF_PLANKS for t in (k, k + 1))
+            foot = ARCH * max(0.0, 1 - ((inner - b) / 0.22) ** 2)
+            for z0, z1, colour in (
+                    (foot, GATE_TOP - 0.022,
+                     GATE_DARK_RGB if k % 2 else GATE_RGB),
+                    (GATE_TOP - 0.022, GATE_TOP - 0.01, GATE_EDGE_RGB)):
+                if open_:
+                    along = [away * (PILLAR_HALF + t) for t in (a, b)]
+                    over = [side * inner, side * (inner - 0.02)]
+                else:
+                    along = [-0.01, 0.01]
+                    over = [side * (inner - a), side * (inner - b)]
+                add_block(m, fr, *sorted(along), *sorted(over), z0, z1,
+                          colour)
     return m
+
+
+def square_views():
+    return axis_views("infrastructure/rail_signals/p128_sign_railgate.dat/"
+                      "Railgate", gate)
 
 
 def signal_cells():
@@ -228,7 +239,7 @@ def bake_pakset() -> None:
     bake_keyed(SIGNALS_DIR / "p128_sign_rail_signals_early.dat",
                signal_cells())
     bake_keyed(SIGNALS_DIR / "p128_sign_railgate.dat",
-               sign_cells("Railgate", 2, gate, AXES), cols=len(AXES))
+               axis_cells("Railgate", gate), cols=3)
 
 
 if __name__ == "__main__":
