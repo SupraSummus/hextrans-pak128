@@ -62,6 +62,10 @@ One scene serves the square and the hex projection and every sheet entry:
 camera, layer and lighting are arguments of the renderer
 (`tools/threed/render.py`), not part of the scene.
 
+Winter is the summer model under snow (`tools/threed/snow.py`),
+baked for what pak128 drew in winter;
+`square_diff --winter` compares the two.
+
 An asset's source never reads its reference PNG.
 Pakset textures, such as the climate ground, may be used as materials.
 
