@@ -14,7 +14,7 @@ from .quay import LAMP, Shore, lamp, quay, slewing_crane
 
 WALL, ROOF = (176, 172, 156), (124, 134, 130)
 RED, BAY = (186, 72, 68), (196, 104, 26)
-S0, S1, P0, P1, EAVE = -0.55, 0.46, -0.39, 0.56, 0.34
+S0, S1, P0, P1, EAVE = -0.55, 0.46, -0.39, 0.57, 0.355
 
 
 def dock(model, fr: Frame, shore: Shore, look: Look):
@@ -41,17 +41,17 @@ def on_quay(model, fr: Frame, look: Look):
 
 def shed(model, fr: Frame, look: Look):
     coat = sheeting(fr, WALL, pitch=0.075, depth=0.12)
-    vaulted(model, fr, S0, S1, P0, P1, EAVE, 0.07, coat, look.roof(ROOF),
+    vaulted(model, fr, S0, S1, P0, P1, EAVE, 0.085, coat, look.roof(ROOF),
             wall_colour=WALL, n=8)
     roof = look.roof(ROOF)
     vaulted(model, fr, S0 - 0.03, S1 + 0.03, P0 - 0.03, P1 + 0.03, EAVE + 0.008,
-            0.075, None, roof, z0=EAVE + 0.008, n=8, wall_colour=shade(ROOF, 0.7),
+            0.09, None, roof, z0=EAVE + 0.008, n=8, wall_colour=shade(ROOF, 0.7),
             tiles=lambda f, c: seams(f, c, pitch=0.05))
     for i in range(4):              # vents, in rows down the roof
         for j in range(4):
             s, p = -0.42 + 0.25 * i, -0.22 + 0.2 * j + 0.02
             t = abs(p - (P0 + P1) / 2) / ((P1 - P0) / 2)
-            z = EAVE + 0.02 + 0.075 * (1 - t * t) ** 0.5
+            z = EAVE + 0.02 + 0.09 * (1 - t * t) ** 0.5
             add_block(model, fr, s - 0.015, s + 0.015, p - 0.015, p + 0.015,
                       z - 0.02, z + 0.006, (72, 78, 80))
     for side, wall, inside in (("s", S1, BAY), ("back s", S0, (92, 52, 30))):

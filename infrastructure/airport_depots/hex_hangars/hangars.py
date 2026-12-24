@@ -151,7 +151,7 @@ def hangar_1930(model, fr: Frame):
 
 def hangar_1940(model, fr: Frame):
     """A round hut of rusty corrugated iron, open at both ends."""
-    w, rise = 0.5, 0.59
+    w, rise = 0.515, 0.605
     concrete, iron = (196, 184, 180), (166, 170, 176)
     kerb(model, fr, w - 0.02, concrete)
     line = vault(w, 0.0, rise, n=14)
