@@ -20,7 +20,7 @@ from tools.threed.plot import (
     INWARD, box, gateway, guard, lathe, limb, on_wall, plate, profiled, sashes)
 from tools.threed.props import (
     along, rect, shade, text_width, truck, turned_frame, wall_sign)
-from tools.threed.render import Model
+from tools.threed.render import METAL, Model
 from tools.threed.sites import Site, main
 from tools.threed.solids import add_block, add_frustum, add_solid
 from tools.threed.square_diff import all_sides
@@ -177,7 +177,7 @@ def meat_packing_plant():
 
 BOARDS = (244, 240, 200)
 RED_TRIM = (172, 66, 74)
-VAT = (232, 186, 112)
+VAT = (226, 180, 108)
 LID = shade(VAT, 0.78)
 DIRT = (116, 84, 58)
 
@@ -307,7 +307,7 @@ def old_fish_cannery():
     for p, z in ((-1.335, 0.535), (-1.035, 0.79), (-0.735, 0.645)):
         s = 0.73
         lathe(model, fr, s, p, [(0.0, 0.123, VAT), (z, 0.13, LID),
-                                (z + 0.035, 0.02, VAT)], n=20)
+                                (z + 0.035, 0.02, VAT)], n=20, material=METAL)
         limb(model, fr, ((s, p, z), (s, p, z + 0.09), (s - 0.1, p, z + 0.12),
                          (s1, p, z)), 0.014, BLACK)
 
@@ -393,7 +393,7 @@ def old_fish_cannery():
         add_block(model, fr, s - 0.18, s + 0.18, p + q - 0.02, p + q + 0.02,
                   0.655, 0.69, (190, 146, 92))
     lathe(model, fr, s, p, [(0.69, r, VAT), (0.99, r, LID),
-                            (1.02, 0.02, VAT)], n=20)
+                            (1.02, 0.02, VAT)], n=20, material=METAL)
     limb(model, fr, ((0.57, 0.45, 0.72), (0.57, 0.45, 1.07), (0.3, 0.92, 1.07),
                      (0.3, 0.92, 1.0)), 0.022, BLACK)
     limb(model, fr, ((0.04, 0.58, 0.72), (0.04, 0.58, 1.09),

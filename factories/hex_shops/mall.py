@@ -386,7 +386,7 @@ CARS = (
 # The trees behind: broad at the foot of the crown and at its top.
 LIME = ((0.0, 0.6), (0.14, 1.0), (0.4, 0.96), (0.52, 0.8), (0.8, 0.84),
         (0.96, 0.55), (1.0, 0.1))
-AUTUMN = ((140, 132, 20), (72, 84, 26), (122, 152, 14))
+AUTUMN = ((148, 146, 24), (74, 104, 28), (126, 162, 16))
 
 
 def shopping_mall():
