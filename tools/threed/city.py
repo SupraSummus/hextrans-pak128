@@ -55,7 +55,8 @@ LOW = 0.04          # a lower block is ground, not a building
 SUNK = 0.03         # a roof behind a parapet, and the parapet's width
 FENCE = 0.018       # how thick one is, and
 HEDGE = 0.05        # a hedge
-SNOWY = "tank", "table", "awning", "statue"      # things snow lies on
+SNOWY = (           # things snow lies on
+    "tank", "table", "awning", "statue", "boulder", "bench", "bridge")
 BEND = 0.05         # how near its ends a drum of a turned body bends
 
 
@@ -109,6 +110,8 @@ def measured(spec: dict, face: str, snow: bool = False,
         if fence:
             _fence(model, fr, b, (s0, s1, p0, p1), z, look)
             z = 0.012 - 4e-4 * i
+            if b["top"] is None:    # the engine's own ground
+                continue
         if fence or b["z"] <= LOW and "roof" not in b:
             if min(s1, -s0, p1, -p0) > 0.9 * PLOT and not fence \
                     and paved(b["top"]):
@@ -350,6 +353,9 @@ def _picket(model, fr: Frame, strip, z, colour, pitch, rails=None):
     """A fence one sees through: two rails, or wires of a colour of their
     own, and a post every `pitch`."""
     s0, s1, p0, p1 = strip
+    # A post leaves half of the pitch open.
+    slim = max(0.0, min(s1 - s0, p1 - p0) - 0.5 * pitch * TILE) / 2
+    s0, s1, p0, p1 = strip = s0 + slim, s1 - slim, p0 + slim, p1 - slim
     for k in (0.45, 0.85):
         add_block(model, fr, *strip, k * z - 0.008, k * z + 0.008,
                   rails or colour)

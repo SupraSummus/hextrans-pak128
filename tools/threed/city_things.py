@@ -12,10 +12,11 @@ import numpy as np
 
 from .building_kit import add_beam
 from .hex_synth import hash_noise01
-from .props import along, lying_tank, person, shade
+from .props import along, lying_tank, person, ring_solid, shade
 from .render import SUN_DIR
 from .shaders import plaster, speckle_shader
-from .solids import Frame, add_block, add_face, add_frustum, add_spheroid
+from .solids import (
+    Frame, add_block, add_face, add_frustum, add_solid, add_spheroid)
 from .textures import stripes
 
 IRON = (74, 74, 72)
@@ -65,62 +66,179 @@ def crane(model, fr: Frame, at, z, *, h, jib, back, turn, colour,
                   low - hook, IRON)
 
 
-def statue(model, fr: Frame, at, z, *, h, colour, pose="standing", turn=0.0,
-           hair=None):
-    """A figure `h` high looking `turn` degrees from the front: `standing`
-    in a robe with a load on its shoulder, `sitting`, a `bust`, or a
-    `stone` on another."""
+def carved(colour, depth=0.22):
+    """Stone cut by hand: light and dark in patches of a few pixels."""
+    colour = np.array(colour, float)
+
+    def shader(wx, wy, sx, sy):
+        x, y = sx.astype(np.uint32), sy.astype(np.uint32)
+        k = 1 + depth * (0.65 * hash_noise01(x // 2, y // 2)
+                         + 0.6 * hash_noise01(x // 3 + 7, y // 4) - 0.62)
+        return colour * k[:, None], np.ones(len(x), bool)
+    return shader
+
+
+def folds(f: Frame, colour, n=9):
+    """Cloth that hangs round the origin of `f` in `n` folds."""
+    colour = np.array(colour, float)
+
+    def shader(wx, wy, sx, sy):
+        s, p = f.local(wx, wy)
+        a = np.arctan2(p, s) * n / (2 * math.pi)
+        k = 0.74 + 0.3 * np.abs((a % 1) * 2 - 1) + 0.1 * hash_noise01(
+            sx.astype(np.uint32), sy.astype(np.uint32) // 3)
+        return colour * k[:, None], np.ones(len(s), bool)
+    return shader
+
+
+def boulder(model, fr: Frame, at, z, *, size, h, colour, top, turn=0.0):
+    """A block of rough stone, `size` deep and long."""
     f = along(fr, *at, turn)
-    stone = speckle_shader(colour)
+    a, b = (v / 2 for v in size)
 
-    def limb(a, b, w):
+    def ring(k, c):
+        # The corners are cut, no two alike.
+        return [(k * s * (a - i * c * a), k * p * (b - j * c * b))
+                for s, p, i, j in (
+                    (1, -1, 0, 1), (1, 1, 0, 0.6), (1, 1, 1, 0),
+                    (-1, 1, 0.7, 0), (-1, 1, 0, 0.8), (-1, -1, 0, 0.5),
+                    (-1, -1, 0.9, 0), (1, -1, 0.6, 0))]
+    rings = (0.0, 0.94, 0.14), (0.3, 1.0, 0.16), (0.8, 0.97, 0.2), \
+        (1.0, 0.8, 0.3)
+    for (z0, *r0), (z1, *r1) in zip(rings, rings[1:]):
+        c = top if z1 == 1 else colour
+        ring_solid(model, f, ring(*r0), z + h * z0, ring(*r1), z + h * z1, c,
+                   side_shader=carved(c), top_shader=carved(top, 0.1))
+
+
+def statue(model, fr: Frame, at, z, *, h, colour, pose="standing", turn=0.0,
+           hair=None, skin=(228, 190, 160)):
+    """A figure `h` high looking `turn` degrees from the front: `standing`
+    in a long robe with a staff at its shoulder, `sitting` in a wide one,
+    a `bust` in a cloak, a `rider` with his lance on a horse, or a `stone`
+    table, the wind having worn away its foot."""
+    f = along(fr, *at, turn)
+    stone = carved(colour)
+
+    def limb(a, b, w, c=colour):
         add_beam(model, f.world(*(h * v for v in a[:2]), z + h * a[2]),
-                 f.world(*(h * v for v in b[:2]), z + h * b[2]), h * w, colour)
+                 f.world(*(h * v for v in b[:2]), z + h * b[2]), h * w, c)
 
-    def part(s, p, r0, r1, z0, z1):
+    def part(s, p, r0, r1, z0, z1, shader=stone, n=10):
         add_frustum(model, f, h * s, h * p, h * r0, h * r1, z + h * z0,
-                    z + h * z1, colour, n=10, side_shader=stone)
+                    z + h * z1, colour, n=n, side_shader=shader,
+                    top_shader=stone)
 
     def ball(s, p, up, r, c=colour, rise=1.2):
         add_spheroid(model, f, h * s, h * p, z + h * up, h * r, c, rise=rise,
-                     rings=6, n=10, shader=speckle_shader(c))
+                     rings=6, n=10, shader=carved(c))
     if pose == "standing":
-        part(0, 0, 0.11, 0.09, 0.0, 0.08)
-        for p in (-0.045, 0.05):
-            part(0.01, p, 0.05, 0.065, 0.06, 0.42)
-        part(-0.02, 0, 0.125, 0.1, 0.2, 0.5)
-        part(0, 0, 0.1, 0.13, 0.48, 0.72)
-        part(0, 0, 0.13, 0.045, 0.72, 0.8)
-        ball(0.01, 0, 0.88, 0.068)
-        part(0, 0, 0.075, 0.02, 0.92, 1.0)
-        # An arm on the belt, the other holds the load on the shoulder.
-        limb((0, -0.11, 0.73), (0.03, -0.135, 0.56), 0.06)
-        limb((0.03, -0.135, 0.56), (0.12, -0.02, 0.52), 0.055)
-        limb((0, 0.11, 0.73), (0.06, 0.14, 0.62), 0.06)
-        limb((0.06, 0.14, 0.62), (0.05, 0.13, 0.82), 0.055)
-        part(0, 0.13, 0.05, 0.06, 0.78, 0.95)
-        limb((-0.1, 0.1, 0.75), (-0.13, 0.1, 0.1), 0.09)
+        cloth = folds(f, colour)
+        for p in (-0.038, 0.04):
+            part(0.01, p, 0.036, 0.04, 0.0, 0.24)
+        # The cloak behind, and the robe with a belt.
+        for p in (-0.05, 0, 0.05):
+            part(-0.045, p, 0.05, 0.04, 0.19, 0.76, cloth)
+        part(0, 0, 0.1, 0.082, 0.2, 0.52, cloth, 14)
+        part(0, 0, 0.088, 0.088, 0.52, 0.545)
+        part(0, 0, 0.082, 0.098, 0.545, 0.74, cloth, 14)
+        part(0, 0, 0.098, 0.035, 0.74, 0.8)
+        # A head with long hair under a pointed cap.
+        ball(-0.01, 0, 0.83, 0.062, rise=1.1)
+        ball(0.012, 0, 0.87, 0.052)
+        part(0, 0, 0.06, 0.012, 0.9, 1.0)
+        # An arm bent across the belt, the other holds the staff.
+        limb((0, -0.1, 0.74), (0.02, -0.12, 0.58), 0.05)
+        limb((0.02, -0.12, 0.58), (0.1, -0.01, 0.62), 0.045)
+        limb((0, 0.09, 0.73), (0.05, 0.11, 0.66), 0.05)
+        part(0.02, 0.122, 0.026, 0.03, 0.2, 0.9)
+        part(0.02, 0.122, 0.034, 0.012, 0.9, 0.97)
     elif pose == "sitting":
-        ball(0.1, 0, 0.12, 0.3, rise=0.5)
-        part(-0.05, 0, 0.17, 0.13, 0.1, 0.6)
-        limb((0, -0.14, 0.55), (0.2, -0.08, 0.28), 0.07)
-        limb((0, 0.14, 0.55), (0.2, 0.08, 0.28), 0.07)
-        ball(-0.02, 0, 0.8, 0.13, (228, 190, 160))
-        ball(-0.06, 0, 0.85, 0.15, hair or shade(colour, 0.8))
+        cloth = folds(f, colour, 7)
+        part(0.05, 0, 0.3, 0.25, 0.0, 0.14, cloth)
+        part(0.02, 0, 0.25, 0.14, 0.14, 0.5, cloth)
+        part(-0.02, 0, 0.14, 0.17, 0.5, 0.62)
+        limb((-0.02, -0.17, 0.62), (0.13, -0.2, 0.34), 0.09)
+        limb((-0.02, 0.17, 0.62), (0.13, 0.2, 0.34), 0.09)
+        part(-0.02, 0, 0.17, 0.05, 0.62, 0.7)
+        ball(0.0, 0, 0.8, 0.11, skin)
+        ball(-0.04, 0, 0.87, 0.13, hair or shade(colour, 0.8), 1.0)
     elif pose == "bust":
-        part(0, 0, 0.2, 0.27, 0.0, 0.18)
-        ball(0, 0, 0.26, 0.33, rise=0.62)
-        part(0, 0, 0.13, 0.11, 0.35, 0.6)
-        ball(0.03, 0, 0.74, 0.19, rise=1.3)
-        ball(-0.04, 0, 0.82, 0.2, hair or shade(colour, 0.85), rise=0.95)
-        limb((0.2, 0, 0.7), (0.25, 0, 0.66), 0.06)
+        cloth = folds(f, colour, 13)
+        # Broad shoulders in a cloak, thrown over the left.
+        for p, up in ((-0.17, 0), (0, 0.03), (0.17, 0.06)):
+            part(0, p, 0.13, 0.2, 0.0, 0.16 + up, cloth)
+            ball(0, p, 0.22 + up, 0.2, rise=0.8)
+        limb((0.15, -0.16, 0.26), (0.12, 0.16, 0.4), 0.08)
+        part(0, 0, 0.13, 0.12, 0.3, 0.52)
+        # A beard, a face and thick hair.
+        ball(0.09, 0, 0.53, 0.12, rise=1.0)
+        ball(0.05, 0, 0.67, 0.16, rise=1.2)
+        limb((0.22, 0, 0.7), (0.26, 0, 0.61), 0.06)
+        for s, p, up, r in ((-0.05, 0, 0.76, 0.19), (0, -0.11, 0.7, 0.11),
+                            (0, 0.11, 0.7, 0.11), (0.08, 0, 0.87, 0.11)):
+            ball(s, p, up, r, hair or colour, 1.0)
+    elif pose == "rider":
+        for s, p, lift in ((0.28, -0.07, 0.16), (0.25, 0.07, 0.0),
+                           (-0.24, -0.07, 0.0), (-0.28, 0.07, 0.05)):
+            limb((0.75 * s, p, 0.42), (s, p, 0.2 + lift), 0.075)
+            limb((s, p, 0.2 + lift), (0.95 * s, p, lift), 0.05)
+        for s, up, r in ((-0.2, 0.47, 0.13), (0, 0.46, 0.12),
+                         (0.2, 0.48, 0.13)):
+            ball(s, 0, up, r, rise=1.0)
+        limb((0.24, 0, 0.52), (0.4, 0, 0.72), 0.13)
+        limb((0.36, 0, 0.74), (0.56, 0, 0.62), 0.1)
+        limb((-0.3, 0, 0.52), (-0.42, 0, 0.3), 0.06)
+        for p in (-0.13, 0.13):
+            limb((0, p, 0.58), (0.08, p, 0.3), 0.08)
+        part(-0.02, 0, 0.1, 0.12, 0.54, 0.84)
+        ball(-0.02, 0, 0.93, 0.08)
+        limb((0, -0.12, 0.8), (0.14, -0.2, 0.68), 0.07)
+        limb((0.05, -0.2, 0.42), (0.34, -0.2, 1.5), 0.045)
+        limb((0, 0.12, 0.8), (0.2, 0.06, 0.62), 0.07)
     elif pose == "stone":
-        part(0, 0, 0.17, 0.14, 0.0, 0.5)
-        part(0.01, 0.02, 0.2, 0.42, 0.45, 0.68)
-        part(0.01, 0.02, 0.44, 0.36, 0.68, 1.0)
-        for s, p, r in ((0.26, 0.2, 0.15), (-0.16, 0.3, 0.13),
-                        (0.16, -0.28, 0.14)):
-            ball(s, p, 0.86, r, rise=0.8)
+        boulder(model, f, (0, 0), z, size=(0.34 * h, 0.4 * h), h=0.22 * h,
+                colour=colour, top=shade(colour, 1.1))
+        part(-0.02, 0, 0.17, 0.12, 0.18, 0.4)
+        ball(0.02, 0.03, 0.44, 0.17, rise=0.8)
+        part(0, 0, 0.13, 0.22, 0.48, 0.68)
+        boulder(model, f, (0.02 * h, 0), z + 0.66 * h,
+                size=(0.42 * h, 0.76 * h), h=0.26 * h, colour=colour,
+                top=shade(colour, 1.12))
+
+
+def bench(model, fr: Frame, at, z, *, size, colour, turn=0.0):
+    """A seat `size` long with a back, looking `turn` degrees from the
+    front."""
+    f = along(fr, *at, turn)
+    b = size / 2
+    for p in (-0.8 * b, 0.8 * b):
+        add_block(model, f, -0.03, 0.03, p - 0.01, p + 0.01, z, z + 0.06,
+                  shade(colour, 0.6))
+    add_block(model, f, -0.045, 0.045, -b, b, z + 0.06, z + 0.08, colour)
+    add_block(model, f, -0.06, -0.035, -b, b, z + 0.06, z + 0.17, colour)
+
+
+def bridge(model, fr: Frame, at, z, *, size, rise, colour, post, turn=0.0):
+    """A humped footbridge, `size` long and wide, with a post at each end
+    and in the middle of its rails."""
+    f = along(fr, *at, turn)
+    a, b, n = size[0] / 2, size[1] / 2, 10
+    line = [(-a + 2 * a * k / n, z + 0.02 + rise * math.sin(math.pi * k / n))
+            for k in range(n + 1)]
+    for (s0, z0), (s1, z1) in zip(line, line[1:]):
+        add_solid(model, [f.world(s, p, up - 0.03) for s, p, up in (
+            (s0, -b, z0), (s1, -b, z1), (s1, b, z1), (s0, b, z0))],
+            [f.world(s, p, up) for s, p, up in (
+                (s0, -b, z0), (s1, -b, z1), (s1, b, z1), (s0, b, z0))],
+            shade(colour, 1.0 if (s0 + a) // (4 * a / n) % 2 else 0.85))
+        for p in (-b, b):
+            for up in (0.06, 0.11):
+                add_beam(model, f.world(s0, p, z0 + up),
+                         f.world(s1, p, z1 + up), 0.014, shade(colour, 1.25))
+    for s, up in (line[0], line[n // 2], line[-1]):
+        for p in (-b, b):
+            add_frustum(model, f, s, p, 0.026, 0.026, z, up + 0.16, post, n=6)
 
 
 def balloon(model, fr: Frame, at, z, *, h, r, colours):
@@ -293,8 +411,9 @@ def tank(model, fr: Frame, at, z, *, size, r, colour, turn=0.0):
                   z + 0.4 * r, IRON)
 
 
-KINDS = {f.__name__: f for f in (crane, statue, balloon, awning, crowd,
-                                 posts, crop, cow, table, tank)}
+KINDS = {f.__name__: f for f in (crane, statue, boulder, bench, bridge,
+                                 balloon, awning, crowd, posts, crop, cow,
+                                 table, tank)}
 LENGTHS = {"z", "h", "r", "w", "jib", "back", "hook", "size", "rise", "at"}
 
 
