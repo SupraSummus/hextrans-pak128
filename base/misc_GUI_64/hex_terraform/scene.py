@@ -94,9 +94,10 @@ def tile(climate: int = TEMPERATE, slope: int = 0,
         tops = [(-height if far else height + corners[c]) * GEOM.lift
                 for c in ends]
         if min(tops) >= 0:
-            # opposite walls show the camera faces that look the same way
+            # the tools leave brick walls;
+            # opposite ones show the camera faces that look the same way
             paint(hex_synth.wall_mask(wall, 0, *tops, GEOM),
-                  FACE_COLOR[False, wall % hex_synth.BACK_WALL_COUNT])
+                  FACE_COLOR[True, wall % hex_synth.BACK_WALL_COUNT])
     texture = climate_texture(climate)
     for mask, light in hex_synth.iter_region_shading(
             slope, hex_synth.find_min_partition(slope), GEOM):
