@@ -26,14 +26,14 @@ ROOF = [(-PLOT, 0.455, -PLOT), (-0.28, 0.595, -0.3), (0.0, 0.612, -0.3),
 
 
 def setts(fr: Frame):
-    """Cobbles, some light, some green."""
-    tones = np.array([(104, 112, 96), (138, 146, 126), (172, 178, 164),
-                      (124, 134, 108)], float)
+    """Cobbles about a pixel wide, some light, some green."""
+    tones = np.array([(88, 93, 71), (108, 117, 97), (130, 138, 119),
+                      (157, 167, 148), (194, 203, 188)], float)
 
     def shader(wx, wy, sx, sy):
         s, p = fr.local(wx, wy)
-        n = _cells(s / 0.024, p / 0.024)
-        return tones[(n * 3.99).astype(int)], np.ones(len(wx), bool)
+        n = _cells(s / 0.0155, p / 0.0155)
+        return tones[(n * 4.99).astype(int)], np.ones(len(wx), bool)
     return shader
 
 

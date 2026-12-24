@@ -22,8 +22,8 @@ from tools.threed import through_stop
 from tools.threed.through_stop import Stop
 
 from .parts import (
-    BROWN, SUN, YELLOW, canopy, crates, letter_box, loading_bank, pavement,
-    post_sign, shelter, sides, stop_sign, zigzag)
+    BROWN, CRATES, SUN, YELLOW, canopy, crates, letter_box, loading_bank,
+    pavement, post_sign, shelter, sides, stop_sign, zigzag)
 
 STOPS_DIR = Path(__file__).resolve().parent.parent
 
@@ -52,7 +52,7 @@ def bus(under, house, over, fr, reach, look, *, bay=True, hut=None, roof=None,
 def mail(under, house, over, fr, reach, look):
     """A letter box under the post's sign on either side."""
     for k, (f, r) in enumerate(sides(fr, reach)):
-        model, p = under if k else over, 0.03 if k else -0.03
+        model, p = under if k else over, -0.08 if r.mirrored else 0.08
         pavement(under, f, r)
         zigzag(under, f, r)
         post_sign(model, f, p)
@@ -64,14 +64,12 @@ def cargo(under, house, over, fr, reach, look):
         model = under if k else over
         loading_bank(model, f, r)
         zigzag(under, f, r)
-        row = -0.25, 0.44
-        crates(model, f, [row] if k else [(-0.42, 0.11)])
-        for p in () if any(r.ends) else (0.32,) if k else (-0.1, 0.4):
-            crates(model, f, [(p, 0.11)])
+        crates(model, f, CRATES[r.mirrored][any(r.ends)][k])
 
 
 STOPS = [
-    Stop("small_early_bus_stop", "bus_stops_11", partial(bus, bay=False)),
+    Stop("small_early_bus_stop", "bus_stops_11", partial(bus, bay=False,
+                                                        wooden=True)),
     Stop("small_classic_bus_stop", "bus_stops_12", bus),
     Stop("medium_early_bus_stop", "bus_stops_21",
          partial(bus, bay=False, hut="wood", wooden=True)),
