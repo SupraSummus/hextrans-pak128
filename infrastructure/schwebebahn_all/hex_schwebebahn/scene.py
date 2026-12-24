@@ -33,8 +33,9 @@ from .station import station
 
 ROOT = Path(__file__).resolve().parents[1]
 
-RUST, RUST_DARK = (160, 84, 8), (150, 10, 6)
+RUST, RUST_DARK = (152, 78, 4), (150, 10, 6)
 OLIVE = (140, 136, 68)      # the top of a cross-beam
+OLIVE_EDGE = (150, 142, 8)
 STEEL, STEEL_DARK = vd.RAILING, vd.STEEL_DARK
 
 BEAM_W = 0.08              # half the beam's width
@@ -51,29 +52,37 @@ class Beam(ws.Painted):
     z, layer, outer_w = LOW + 0.012, "front", BEAM_W
 
     def shade(self, f, sx, sy, *, legs=2, edge=None):
-        k = 0.86 + 0.24 * ws.pixel_noise(sx, sy, 1)
+        k = 0.9 + 0.1 * ws.pixel_noise(sx, sy, 1)
         return np.array(RUST, float) * k[:, None] / ws.FLAT_SHADE, \
             np.maximum(f.d, np.abs(f.v)) < BEAM_W
 
 
 @dataclass(frozen=True)
 class Girders:
-    """The lower chords of the beam, a rail to each side, the one chord on
-    top, over the middle of the way, and struts to it: a pair every
-    eighth of a unit and a brace between two on one side."""
+    """The lower chords of the beam, red inside and olive outside, the one
+    chord on top, over the middle of the way, and struts to it: a pair every
+    eighth of a unit, with a tie zigzagging over the floor between them and
+    a brace up to the top in every other bay."""
 
     def build(self, model, plan, half_w):
-        for k, (side, ridge) in enumerate(zip(plan.sides(half_w),
-                                              plan.sides(0.001))):
-            ts = side.nodes(0.125)
-            for t0, t1 in zip(ts, ts[1:]):
-                a, b = (*side.point(t0), LOW), (*side.point(t1), LOW)
-                c, d = (*ridge.point(t0), HIGH), (*ridge.point(t1), HIGH)
-                vd.beam(model, a, b, 0.009, RUST_DARK, "front")
-                vd.beam(model, c, d, 0.009, STEEL, "front")
-                vd.beam(model, a, c, 0.006, STEEL, "front")
-                if k % 2:
-                    vd.beam(model, b, c, 0.005, STEEL_DARK, "front")
+        inner, outer, ridge = (plan.sides(w) for w in (
+            0.8 * half_w, 0.96 * half_w, 0.001))
+        for k, (chord, edge, top) in enumerate(zip(inner, outer, ridge)):
+            ts = chord.nodes(0.125)
+            for n, (t0, t1) in enumerate(zip(ts, ts[1:])):
+                a, b = (*chord.point(t0), LOW + 0.014), \
+                    (*chord.point(t1), LOW + 0.014)
+                c, d = (*top.point(t0), HIGH), (*top.point(t1), HIGH)
+                vd.beam(model, a, b, 0.006, RUST_DARK, "front")
+                vd.beam(model, (*edge.point(t0), LOW), (*edge.point(t1), LOW),
+                        0.008, OLIVE_EDGE, "front")
+                vd.beam(model, c, d, 0.0065, STEEL, "front")
+                vd.beam(model, a, c, 0.004, STEEL, "front")
+                m = (*(0.5 * (np.array(top.point(t0))
+                              + np.array(top.point(t1)))), LOW + 0.021)
+                vd.beam(model, b if n % 2 else a, m, 0.004, STEEL, "front")
+                if n % 2:
+                    vd.beam(model, b, c, 0.004, STEEL_DARK, "front")
 
 
 @dataclass(frozen=True)
