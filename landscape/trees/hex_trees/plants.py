@@ -1,10 +1,15 @@
 """Trees grown from their measurements (`measure.py`).
 
-A crown is leaves on a surface of revolution with the outline measured,
-over a dark core; a bare one, which pak128 lets one see through, is a
-trunk that forks into boughs and twigs till they fill the outline.  Palms have fronds instead, and
-two oaks end as a trunk fallen over.  What varies is drawn from a hash of
-the tree's name, so that one tree keeps its shape as it ages.
+pak128 has one picture of a tree, so the place of every part is known as
+the eye sees it, `x` to the right and `v` up; how far it stands towards
+the eye follows from the crown being as deep as it is wide (`at`).
+
+A crown is clumps of leaves, each a ball lit from the left; a conifer is
+boughs round a stem, which rise or droop as `BOUGHS` says; a bare tree
+forks till its twigs reach where the clumps were.  Palms have their
+fronds one by one.  Leaves take the colours pak128 used in the shares it
+used them.  What varies is drawn from a hash of the tree's name, so that
+one tree keeps its shape as it ages.
 """
 from __future__ import annotations
 
@@ -13,19 +18,56 @@ import math
 import numpy as np
 
 from tools.threed.hex_synth import HEX_ELEV
-from tools.threed.render import HEX_SUN_DIR, SpriteCamera
+from tools.threed.render import ELEV, HEX_SUN_DIR, SpriteCamera
 from tools.threed.sprite_kit import Body
 
-BARE = 0.60         # a crown less full than this has lost its leaves
+THIN = 0.88         # one sees through a crown less full than this
+LEAF = 0.013        # half a leaf, two pixels of pak128's or one and a half
+PALMS = ("palm010", "palm011")
 FALLEN = ("tree060", "tree061")
-CONIFERS = ("tree083", "tree091", "tree110", "tree120", "tree121", "tree122",
-            "tree130", "tree131", "tree132", "tree133", "tree140")
+UPRIGHT = ("tree072", "tree122", "tree132")     # to the top, when bare
+SEVERAL = ("tree025",)               # stems
+BUNDLE = {"tree082": 3}              # stems close together
+# How much the boughs rise over their length, how many tiers they stand
+# in (0: none to be seen) and how wide one is, in heights of the tree.
+BOUGHS = {
+    "tree050": (0.7, 0, 0.09), "tree083": (-0.35, 0, 0.022),
+    "tree091": (0.10, 0, 0.026), "tree120": (-0.15, 0, 0.022),
+    "tree121": (1.0, 0, 0.028), "tree130": (1.0, 0, 0.028),
+    "tree131": (-0.15, 6, 0.028), "tree133": (-0.15, 6, 0.028),
+    "tree140": (1.0, 0, 0.028),
+}
+# How far up the crown the stem shows through the leaves.
+SHOWN = {"tree021": 0.70, "tree025": 0.45, "tree061": 0.55,
+         "tree080": 0.80, "tree083": 0.5}
+# Leaves that hang in strands, and flames of leaves: height over width.
+STREAKS = {"tree020": 2.0, "tree021": 3.0, "tree051": 2.6, "tree052": 2.6,
+           "tree122": 2.2, "tree132": 2.2}
+# Fronds in heights of the tree from the foot of the crown: the highest
+# point `(x, v)` and the tip.
+FRONDS = {
+    "palm010": (((-0.20, 0.11), (-0.38, 0.02)),
+                ((-0.12, -0.02), (-0.20, -0.24)),
+                ((0.07, 0.21), (0.20, 0.25)), ((-0.03, 0.15), (-0.05, 0.22)),
+                ((0.15, 0.10), (0.30, 0.05)), ((0.19, 0.0), (0.34, -0.18))),
+    "palm011": (((-0.06, 0.23), (-0.14, 0.31)),
+                ((0.08, 0.21), (0.20, 0.26)), ((-0.17, 0.13), (-0.31, 0.09)),
+                ((0.20, 0.06), (0.36, -0.02)),
+                ((-0.09, -0.02), (-0.15, -0.15))),
+}
 CAMERA = SpriteCamera()
-LEAVES = 9000       # an area of one unit
-LEAF = 0.018        # half a tuft
-REACH = (0.86, 1.10)    # of the leaves to the outline
-TWIGS = 1200        # an area of one unit
 SHADE = 78          # alpha of a shadow on the ground
+SIX = [math.tau * k / 6 for k in range(6)]
+
+# The frame of a model seen by the eye, `draw("se")`: right, towards it
+# on the ground, up the picture and out of it.
+RIGHT = (math.cos(math.pi / 6), 0.5, 0.0)
+TOWARDS = (0.5, -math.cos(math.pi / 6), 0.0)
+UPWARDS = tuple(-math.sin(ELEV) * t + math.cos(ELEV) * z
+                for t, z in zip(TOWARDS, (0, 0, 1)))
+OUTWARDS = tuple(math.cos(ELEV) * t + math.sin(ELEV) * z
+                 for t, z in zip(TOWARDS, (0, 0, 1)))
+RISE = math.tan(ELEV)
 
 
 class Chance:
@@ -41,193 +83,398 @@ class Chance:
         return lo + (hi - lo) * ((self.state >> 8) % 65536) / 65536
 
 
-def half_width(spec, z: float) -> float:
-    """Half width of the crown at the height `z`; that of a conifer drawn
-    in under every tier of its boughs."""
-    out, low = spec["outline"], spec["trunk"]
-    t = (z - low) / max(spec["h"] - low, 1e-6) * len(out) - 0.5
-    i = min(max(int(math.floor(t)), 0), len(out) - 1)
-    j = min(i + 1, len(out) - 1)
-    f = min(max(t - i, 0.0), 1.0)
-    r = out[i] + (out[j] - out[i]) * f
-    if t > len(out) - 1:        # the last step closes to the top
-        r *= 1 - 1.4 * (t - len(out) + 1)
-    if tiers := spec.get("tiers"):
-        t = (z - low) / max(spec["h"] - low, 1e-6) * tiers
-        r *= 1.12 - 0.50 * (t - math.floor(t))
-    return r
+def at(x: float, v: float, d: float = 0.0) -> tuple[float, float, float]:
+    """The point seen at `x`, `v`, `d` nearer to the eye than the stem."""
+    return (x * RIGHT[0] + d * TOWARDS[0], x * RIGHT[1] + d * TOWARDS[1],
+            v + d * RISE)
 
 
-def trunk(m: Body, spec, top: float) -> None:
-    r = min(max(0.022 * spec["h"], 0.010), 0.028)
-    m.solid([(r * math.cos(a), r * math.sin(a), 0.0) for a in SIX],
-            [(0.6 * r * math.cos(a), 0.6 * r * math.sin(a), top) for a in SIX],
-            spec["bark"])
+def moved(p, *steps) -> tuple[float, float, float]:
+    """`p` and each `(length, direction)` of `steps`."""
+    return tuple(p[i] + sum(n * way[i] for n, way in steps)
+                 for i in range(3))
 
 
-SIX = [math.tau * k / 6 for k in range(6)]
+class Leaves:
+    """Leaves with a tone each; `paint` gives them the colours of `spec`
+    in equal shares, from the darkest to the lightest."""
+
+    def __init__(self):
+        self.all: list[tuple[float, list]] = []
+
+    def add(self, tone: float, corners) -> None:
+        self.all.append((tone, corners))
+
+    def tuft(self, tone, p, a, b, turn) -> None:
+        """At `p`, `a` and `b` its half axes, askew by `turn`."""
+        self.add(tone, [moved(p, (u, a), (v, b)) for u, v in
+                        ((-1, -turn), (turn, -1), (1, turn), (-turn, 1))])
+
+    def paint(self, m: Body, colours) -> None:
+        for k, (_, corners) in enumerate(sorted(self.all,
+                                                key=lambda leaf: leaf[0])):
+            # seen from behind too, where the sun looks
+            m.face(corners, colours[k * len(colours) // len(self.all)],
+                   moved(corners[0], (-1.0, OUTWARDS)))
 
 
-def leaf(m: Body, at, out, size, colour) -> None:
-    """A tuft at `at` turned to face `out`."""
-    x, y, z = out
-    flat = math.hypot(x, y) or 1.0
-    a = (-y / flat, x / flat, 0.0)
-    b = (-x / flat * z, -y / flat * z, flat)
-    corners = [tuple(at[i] + size * (u * a[i] + v * b[i]) for i in range(3))
-               for u, v in ((-1, -0.35), (0.35, -1), (1, 0.35), (-0.35, 1))]
-    m.face(corners, colour, tuple(at[i] - out[i] for i in range(3)))
+def scaled(v, n: float):
+    return tuple(n * c for c in v)
 
 
-def leafy(m: Body, spec, chance: Chance) -> None:
-    h, low = spec["h"], spec["trunk"]
-    dark, mid, light = (tuple(c) for c in spec["leaves"])
-    trunk(m, spec, low + 0.4 * (h - low))
-    if spec["full"] > 0.8:
-        n = 9
-        zs = [low + (h - low) * (0.03 + 0.90 * k / n) for k in range(n + 1)]
-        if tiers := spec.get("tiers"):
-            zs = [low + (h - low) * (k + f) / tiers for k in range(tiers)
-                  for f in (0.0, 0.94)]
-        rings = [[(0.80 * half_width(spec, z) * math.cos(a),
-                   0.80 * half_width(spec, z) * math.sin(a), z)
-                  for a in (math.tau * k / 8 for k in range(8))] for z in zs]
-        for k, (lower, upper) in enumerate(zip(rings, rings[1:])):
-            m.solid(lower, upper, tuple((a + b) // 2 for a, b in zip(dark, mid))
-                    if 2 * k > len(rings) else dark)
-    else:
-        for k in range(12):     # the boughs one sees through the leaves
-            z = low + (h - low) * (k + 0.6) / 12
-            angle, r = 2.399963 * k, 0.85 * half_width(spec, z)
-            m.bar((0.0, 0.0, max(z - 0.6 * r, 0.7 * low)),
-                  (r * math.cos(angle), r * math.sin(angle), z), 0.012,
-                  spec["bark"])
-    area = sum(spec["outline"]) / len(spec["outline"]) * (h - low)
-    count = int(min(max(area * LEAVES, 60), 2400) * min(spec["full"] + 0.1, 1))
-    size = min(max(0.07 * max(spec["outline"]), 0.010), LEAF)
-    for k in range(count):
-        # evenly over the height, turning by the golden angle
-        z = low + (h - low) * (k + chance()) / count
-        angle = 2.399963 * k + chance(0.0, 0.5)
-        r = half_width(spec, z)
-        up = (half_width(spec, z - 0.05) - half_width(spec, z + 0.05)) / 0.1
-        rr = r * chance(*REACH)
-        out = (math.cos(angle), math.sin(angle), min(max(up, -0.6), 2.0))
-        size_ = math.hypot(*out)
-        out = tuple(v / size_ for v in out)
-        sun = -sum(a * b for a, b in zip(out, HEX_SUN_DIR))
-        # the camera looks north, the sun stands behind it to the left
-        tone = 0.4 * sun + 0.60 * chance() + 0.20 * (z - low) / (h - low)
-        colour = dark if tone < 0.32 else mid if tone < 0.60 else light
-        leaf(m, (rr * math.cos(angle), rr * math.sin(angle), z), out,
-             size * chance(0.8, 1.25), colour)
+def across(along) -> tuple[float, float, float]:
+    """The direction in the picture square to `along`, the lit side."""
+    a, b = math.sumprod(along, RIGHT), math.sumprod(along, UPWARDS)
+    size = math.hypot(a, b) or 1.0
+    if a < -1e-9:       # what runs straight up has its left side lit
+        a, b = -a, -b
+    return moved(scaled(RIGHT, -b / size), (a / size, UPWARDS))
 
 
-def bare(m: Body, spec, chance: Chance) -> None:
+def lit_from_left(a: float, b: float, out: float) -> float:
+    """The sunlight, 1 at most, on what faces `a` to the right, `b` up the
+    picture and `out` of it."""
+    return -0.35 * a + 0.75 * b + 0.45 * out
+
+
+# --- Stems ----------------------------------------------------------------------
+
+def stem(m: Body, points, widths, spec, chance: Chance) -> None:
+    """A round stem through `points`, flecked with its darker colour, the
+    more the nearer to the shade of the crown."""
+    dark, light = spec["bark"]
+    rings = [[(p[0] + w / 2 * math.cos(a), p[1] + w / 2 * math.sin(a), p[2])
+              for a in SIX] for p, w in zip(points, widths)]
+    for lower, upper in zip(rings, rings[1:]):
+        m.solid(lower, upper, light)
+    for p, q, w in zip(points, points[1:], widths):
+        for _ in range(int(math.dist(p, q) * w * 1300)):
+            f = math.sqrt(chance())
+            x = chance(-0.1, 0.5) * w
+            c = moved(tuple(a + (b - a) * f for a, b in zip(p, q)),
+                      (x, RIGHT), (0.9 * w, TOWARDS))
+            m.face([moved(c, (u * 0.010, RIGHT), (v * 0.007, UPWARDS))
+                    for u, v in ((-1, -1), (1, -1), (1, 1), (-1, 1))], dark,
+                   moved(c, (-1.0, OUTWARDS)))
+
+
+def stems(m: Body, spec, chance: Chance, up_to=None, d: float = 0.0,
+          lean: float = 0.7):
+    """The stems of `spec`, drawn on to `up_to` in the crown, where they
+    come `d` nearer to the eye."""
+    for points, widths in spec["stems"]:
+        widths = [max(w, 0.022) for w in widths]
+        line = [at(x, z) for x, z in points]
+        w = widths[-1]
+        if up_to and up_to[1] > points[-1][1]:
+            (x, low), (x1, top) = points[-1], up_to
+            line += [at(x + lean / 2 * (x1 - x), (low + top) / 2, 0.7 * d),
+                     at(x + lean * (x1 - x), top, d)]
+            widths += [0.7 * w, 0.45 * w]
+        stem(m, line, widths, spec, chance)
+
+
+# --- Crowns ---------------------------------------------------------------------
+
+class Crown:
+    """The outline of a crown of clumps, and how deep it is."""
+
+    def __init__(self, clumps):
+        self.clumps = clumps
+        self.low = min(z - r for _, z, r, _ in clumps)
+        self.top = max(z + r for _, z, r, _ in clumps)
+
+    def ends(self, v: float) -> tuple[float, float]:
+        near = [(x, r) for x, z, r, _ in self.clumps if abs(z - v) <= r]
+        if not near:
+            x, _, r, _ = min(self.clumps, key=lambda c: abs(c[1] - v))
+            near = [(x, r)]
+        return min(x - r for x, r in near), max(x + r for x, r in near)
+
+    def depth(self, x: float, v: float, r: float = 0.0) -> float:
+        """How far before the stem the crown reaches at `x`, `v`."""
+        a, b = self.ends(v)
+        half = max((b - a) / 2 - r, 0.0)
+        return 0.8 * math.sqrt(max(half * half - (x - (a + b) / 2) ** 2, 0.0))
+
+    def tone(self, x: float, v: float) -> float:
+        """How light the leaves are at `x`, `v`, from clump to clump."""
+        near = [(1.0 / (((x - a) ** 2 + (v - b) ** 2) / (r * r) + 0.15) ** 2,
+                 t) for a, b, r, t in self.clumps]
+        return 0.1 * sum(w * t for w, t in near) / sum(w for w, _ in near)
+
+
+def leafy(m: Body, name: str, spec, chance: Chance) -> None:
+    crown = Crown(spec["clumps"])
+    h = spec["h"]
+    long = STREAKS.get(name, 1.0)
+    shown = crown.low + SHOWN.get(name, 0.0) * (crown.top - crown.low)
+    a, b = crown.ends(shown)
+    middle = (a + b) / 2, max(shown, crown.low + 0.3 * (crown.top - crown.low))
+    stems(m, spec, chance, middle,
+          *((crown.depth(*middle), 0.0) if name in SHOWN else ()))
+    bared = [(points[-1][0], w[-1]) for points, w in spec["stems"]]
+    if spec["full"] <= THIN:    # the boughs one sees through the leaves
+        for x, v, r, _ in crown.clumps[:8]:
+            points, (*_, w) = min(spec["stems"],
+                                  key=lambda s: abs(s[0][-1][0] - x))
+            fork = at(*points[-1])
+            end = at(x, v, crown.depth(x, v, r))
+            knee = moved(fork, (0.5, tuple(b - a for a, b in zip(fork, end))),
+                         (-0.10 * math.dist(fork, end), (0, 0, 1)))
+            m.bar(fork, knee, max(0.55 * w, 0.014), spec["bark"][1])
+            m.bar(knee, end, max(0.35 * w, 0.012), spec["bark"][0])
+    leaves = Leaves()
+    size = min(LEAF, 0.05 * h)
+    dense = spec["full"] * (1.6 if spec["full"] > THIN else 2.3)
+    broad = max(1 / long, 0.7)      # of a strand, or it would break up
+    for x, v, r, tone in crown.clumps:
+        d = crown.depth(x, v, r)
+        c = at(x, v, d)
+        if spec["full"] > THIN:
+            # the dark within, seen between the leaves
+            colour = spec["leaves"][max(tone * len(spec["leaves"]) // 10 - 2,
+                                        0)]
+            back = moved(c, (-0.3 * r, OUTWARDS))
+            rim = [moved(back, (r * math.cos(t), RIGHT),
+                         (r * math.sin(t), UPWARDS)) for t in SIX]
+            for quad in (rim[:4], rim[3:] + rim[:1]):
+                m.face(quad, colour, moved(c, (-1.0, OUTWARDS)))
+        for _ in range(int(dense * r * r / (size * size)) + 1):
+            t, far = chance(0.0, math.tau), math.sqrt(chance())
+            u, w = far * math.cos(t), far * math.sin(t)
+            out = math.sqrt(max(1.0 - far * far, 0.0))
+            px, pv = x + 1.06 * r * u, v + 1.06 * r * w
+            if pv < shown and chance() < 0.7 and any(
+                    abs(px - s) < 0.6 * wide + 0.01 for s, wide in bared):
+                continue        # the stem shows here
+            p = moved(c, (1.06 * r * u, RIGHT), (1.06 * r * w, UPWARDS),
+                      (r * out, OUTWARDS))
+            s = size * chance(0.75, 1.25)
+            leaves.tuft(crown.tone(px, pv) + 0.18 * lit_from_left(u, w, out)
+                        + chance(0.0, 0.45), p, scaled(RIGHT, s * broad),
+                        scaled(UPWARDS, s * long), chance(0.1, 0.5))
+    leaves.paint(m, spec["leaves"])
+
+
+def outline(spec, v: float) -> tuple[float, float]:
+    """How far a conifer reaches to the left and right at the height `v`."""
+    left, right = spec["left"], spec["right"]
+    t = (v - spec["low"]) / max(spec["h"] - spec["low"], 1e-6) * len(left)
+    k = min(max(int(t), 0), len(left) - 1)
+    return left[k], right[k]
+
+
+def boughs(m: Body, name: str, spec, chance: Chance) -> None:
+    """A conifer: at every height a bough to the left and one to the
+    right as long as pak128's, and others between them towards the eye."""
+    slope, tiers, wide = BOUGHS[name]
+    h, low = spec["h"], spec["low"]
+    wide = max(wide * h, 0.018)
+    foot = spec["stems"][0][0][-1][0]
+    stems(m, spec, chance,
+          (0.3 * foot, low + SHOWN.get(name, 0.15) * (h - low)))
+    leaves = Leaves()
+    n = len(spec["left"])
+    for k in range(n):
+        v = low + (h - low) * (k + 0.5) / n
+        left, right = outline(spec, v)
+        # the dark within
+        above = outline(spec, v + (h - low) / n)
+        m.face([at(-0.6 * left, v), at(0.6 * right, v),
+                at(0.6 * above[1], v + (h - low) / n),
+                at(-0.6 * above[0], v + (h - low) / n)],
+               spec["leaves"][1], at(0.0, v, -1.0))
+        row = spec["tones"][min(5 * k // n, 4)]
+        sides = [-1.0, 1.0] + [chance(-0.9, 0.9) for _ in range(5)]
+        for side in sides:
+            x = side * (left if side < 0 else right)
+            reach = max(left if side < 0 else right, 0.01)
+            d = 0.8 * reach * math.sqrt(1 - side * side)
+            tip = at(x, v + chance(-0.02, 0.02) * h * (abs(side) < 1), d)
+            root = at(0.0, tip[2] - (slope + chance(-0.2, 0.2))
+                      * math.hypot(x, d))
+            root = (root[0], root[1], max(root[2], 0.0))
+            tone = 0.12 * row[int(1.5 * (side + 1) - 1e-6)] + chance(0, 0.25)
+            bough(leaves, root, tip, wide * min(1.0, 0.5 + 4 * reach), tone,
+                  tiers and (v - low) / (h - low) * tiers,
+                  0.75 if abs(side) == 1 else 0.45, chance)
+    leaves.paint(m, spec["leaves"])
+
+
+def bough(leaves: Leaves, root, tip, wide, tone, tier, share,
+          chance) -> None:
+    """Needles along the outer `share` of a bough, lighter above and
+    towards its tip."""
+    along = tuple(b - a for a, b in zip(root, tip))
+    length = math.hypot(*along)
+    side = across(along)
+    # as long as the eye sees it, not less than a third
+    seen = max(math.hypot(math.sumprod(along, RIGHT),
+                          math.sumprod(along, UPWARDS)), length / 3, 0.022)
+    n = max(int(share * length / 0.018), 1)
+    for k in range(n):
+        f = 1 - share * (k + chance()) / n
+        p = moved(root, (f, along))
+        w = 0.5 * wide * (1.15 - 0.6 * f)
+        lift = scaled(side, w)
+        reach = scaled(along, 0.022 / seen)
+        shade = 0.55 * f
+        if tier:        # light where a tier ends, dark in the gap below it
+            shade += 0.9 * math.cos(math.tau * tier) * (1.25 - f)
+        for up, more in ((0.7, 0.35), (-0.7, -0.15)):
+            leaves.tuft(tone + shade + more + chance(0.0, 0.2),
+                        moved(p, (up, lift)), reach, lift, chance(0.1, 0.6))
+
+
+# --- Bare trees, palms ----------------------------------------------------------
+
+def tips_of(spec, chance: Chance):
+    """Where the twigs of a bare tree end."""
+    if "left" in spec:
+        h, low = spec["h"], spec["low"]
+        n = int(700 * max(spec["full"] - 0.25, 0.1))
+        for k in range(n):
+            v = low + (h - low) * (k + chance()) / n
+            left, right = outline(spec, v)
+            side = chance(-1.0, 1.0)
+            side = math.copysign(math.sqrt(abs(side)), side)
+            reach = left if side < 0 else right
+            yield at(side * reach, v, chance(-0.7, 0.7) * reach
+                     * math.sqrt(1 - side * side))
+        return
+    crown = Crown(spec["clumps"])
+    area = sum(r * r for _, _, r, _ in crown.clumps)
+    count = min(max(6000 * area * spec["full"], 60), 480)
+    for x, v, r, _ in crown.clumps:
+        for _ in range(int(count * r * r / area) + 1):
+            t, far = chance(0.0, math.tau), r * math.sqrt(chance())
+            px, pv = x + far * math.cos(t), v + far * math.sin(t)
+            yield at(px, pv, chance(-0.9, 0.9) * crown.depth(px, pv))
+
+
+def bare(m: Body, name: str, spec, chance: Chance, lying=False) -> None:
     """Boughs that fork till their twigs fill the outline: every tip, from
     the trunk outwards, grows from the place on the tree that gives it the
     shortest way to the ground, and rather up than down."""
-    h, low = spec["h"], spec["trunk"]
-    dark, mid, light = (tuple(c) for c in spec["leaves"])
-    widest = max(spec["outline"])
-    conifer = spec["outline"].index(widest) < 0.45 * len(spec["outline"])
-    top = 0.95 * h if conifer else low + 0.25 * (h - low)
-    stem = 12
-    nodes = [(0.0, 0.0, top * k / stem) for k in range(stem + 1)]
-    way = [0.3 * z for _, _, z in nodes]    # to the ground
-    before = [k - 1 for k in range(stem + 1)]
-    for k in range(stem + 1):
-        if nodes[k][2] < 0.8 * low:
-            way[k] = 9.0                    # no boughs so low
-    area = sum(spec["outline"]) / len(spec["outline"]) * (h - low)
-    count = int(min(max(area * TWIGS * (0.4 + spec["full"]), 50), 320))
-    tips = []
-    for k in range(count):
-        z = low + (h - low) * (k + chance()) / count
-        angle = 2.399963 * k + chance(0.0, 0.5)
-        r = half_width(spec, z) * chance(0.45, 1.05)
-        x, y = r * math.cos(angle), r * math.sin(angle)
-        tips.append((x * x + y * y + (z - low) ** 2, (x, y, z)))
-    for _, tip in sorted(tips):
+    h = spec["h"]
+    upright = "left" in spec
+    nodes, way, before, thick = [], [], [], []
+    tips = list(tips_of(spec, chance))
+    for points, widths in spec["stems"]:
+        line = [at(*p) for p in points]
+        w = widths[-1]
+        x, low = points[-1]
+        if lying:
+            line += [at(0.62 * max(math.sumprod(t, RIGHT) for t in tips),
+                        1.05 * low)]
+        elif upright:
+            line += [at(0.0, 0.97 * h)]
+        else:
+            line += [at(x, low + 0.2 * (h - low))]
+        for p, q in zip(line, line[1:]):
+            n = max(int(round(math.dist(p, q) / 0.04, 6)), 1)
+            for k in range(n + 1):
+                nodes.append(tuple(a + (b - a) * k / n for a, b in zip(p, q)))
+                before.append(len(nodes) - 2 if k or p is not line[0] else -1)
+                bearing = lying or nodes[-1][2] > 0.8 * low
+                way.append(0.3 * nodes[-1][2] if bearing else 9.0)
+                thick.append(max(w, 0.018))
+        stem(m, line, [max(w, 0.022) for w in widths]
+             + [0.014 if upright else max(0.7 * w, 0.018)], spec, chance)
+    grown = len(nodes)
+    tips.sort(key=lambda t: round(min(
+        math.dist(t, n) for n, far in zip(nodes, way) if far < 9.0), 9))
+    droop = 0.0 if lying else 0.5 if upright else 1.5
+    for tip in tips:
         def cost(n):
             a = nodes[n]
-            up = tip[2] - a[2]
-            return (math.sqrt(sum((p - q) ** 2 for p, q in zip(tip, a)))
-                    + 0.45 * way[n]
-                    + (0.5 if conifer else 1.5) * max(0.0, 0.01 - up))
+            # rounded, so that the last bit of a sine settles no tie
+            return round(math.dist(tip, a) + 0.45 * way[n]
+                         + droop * max(0.0, 0.01 - (tip[2] - a[2])), 9)
         n = min(range(len(nodes)), key=cost)
-        a = nodes[n]
-        length = math.sqrt(sum((p - q) ** 2 for p, q in zip(tip, a)))
+        a, trunk = nodes[n], thick[n]
+        length = math.dist(tip, a)
         for f in (0.5, 1.0):        # bent a little upwards on the way
-            bend = 0.12 * length if f < 1 else 0.0
-            nodes.append(tuple(p + (q - p) * f for p, q in zip(a, tip))[:2]
-                         + (a[2] + (tip[2] - a[2]) * f - bend,))
+            p = moved(a, (f, tuple(q - o for o, q in zip(a, tip))))
+            nodes.append((p[0], p[1], p[2] - (0.12 * length if f < 1 else 0)))
             before.append(n)
+            thick.append(trunk)
             way.append(way[n] + 0.5 * length)
             n = len(nodes) - 1
     load = [1] * len(nodes)
     for n in range(len(nodes) - 1, 0, -1):
-        load[before[n]] += load[n]
-    thick = min(max(0.044 * h, 0.018), 0.05)
-    for n in range(1, len(nodes)):
-        w = max(thick * math.sqrt(load[n] / load[0]), 0.011)
+        if before[n] >= 0:
+            load[before[n]] += load[n]
+    colours, whole = spec["leaves"], max(load)
+    crown = Crown(spec["clumps"]) if "clumps" in spec else None
+    for n in range(grown, len(nodes)):
+        w = max(thick[n] * math.sqrt(load[n] / whole), 0.011)
+        x, v = (math.sumprod(nodes[n], RIGHT),
+                math.sumprod(nodes[n], UPWARDS) / math.cos(ELEV))
+        tone = crown.tone(x, v) if crown else 0.5
         m.bar(nodes[before[n]], nodes[n], w,
-              spec["bark"] if w > 0.6 * thick
-              else (mid, dark, light)[n // 2 % 3])
+              colours[min(max(int((tone + chance(-0.25, 0.25))
+                                  * len(colours)), 0), len(colours) - 1)])
 
 
-def palm(m: Body, spec, chance: Chance) -> None:
+def palm(m: Body, name: str, spec, chance: Chance) -> None:
     h = spec["h"]
-    dark, mid, light = (tuple(c) for c in spec["leaves"])
-    reach = max(max(spec["outline"]) * 1.25, 0.12)
-    head = h - 0.30 * reach
-    trunk(m, spec, head)
-    n = 9
-    for k in range(n):
-        angle = math.tau * k / n + chance(-0.2, 0.2)
-        c, s = math.cos(angle), math.sin(angle)
-        lift = chance(0.18, 0.34)
-        spine = [(reach * t * c, reach * t * s,
-                  head + reach * (lift * 4 * t * (1 - t) - 0.42 * t * t))
-                 for t in (0.0, 0.35, 0.7, 1.0)]
-        wide = [w * reach for w in (0.05, 0.13, 0.12, 0.02)]
-        for i in range(3):
-            for way, colour in ((1, light if k % 2 else mid), (-1, dark
-                                if k % 3 else mid)):
-                a, b = spine[i], spine[i + 1]
-                e, f = way * wide[i], way * wide[i + 1]
-                quad = [a, b, (b[0] - s * f, b[1] + c * f, b[2] - 0.4 * abs(f)),
-                        (a[0] - s * e, a[1] + c * e, a[2] - 0.4 * abs(e))]
-                m.face(quad, colour)
-                m.face(quad[::-1], colour)
+    points, (*_, w) = spec["stems"][0]
+    head = 0.74 * h if name == "palm010" else 0.68 * h
+    stems(m, spec, chance)
+    x0, low = points[-1]
+    w = max(w, 0.026)
+    stem(m, [at(x0, low), at(x0, head)], [0.9 * w, 0.8 * w], spec, chance)
+    leaves = Leaves()
+    for k, frond in enumerate(FRONDS[name]):
+        (x1, v1), (x2, v2) = (scaled(p, h) for p in frond)
+        reach = 0.36 * h
+        # a frond that hangs low in the picture comes towards the eye
+        d = math.sqrt(max(reach ** 2 - x2 * x2, 0.0)) * (
+            0.8 if v2 < 0 else -0.8)
+        a, b, c = (at(x0, head), at(x0 + x1, head + v1, 0.45 * d),
+                   at(x0 + x2, head + v2, d))
+        n = 9
+        # a curve through the three, a blade on either side of it
+        spine = [tuple(2 * (f - 0.5) * (f - 1) * i + 4 * f * (1 - f) * j
+                       + 2 * f * (f - 0.5) * k_ for i, j, k_ in zip(a, b, c))
+                 for f in (i / n for i in range(n + 1))]
+        shade = 0.25 * (k % 3) - (0.5 if x2 > 0 and k % 2 == 0 else 0.0)
+        for i, (p, q) in enumerate(zip(spine, spine[1:])):
+            side = across(tuple(v - u for u, v in zip(p, q)))
+            w0, w1 = (0.040 * h * math.sin(math.pi * (0.06 + 0.86 * j / n))
+                      ** 0.5 for j in (i, i + 1))
+            for way, more in ((1, 0.35), (-1, 0.0)):
+                leaves.add(shade + more + chance(0.0, 0.4), [
+                    p, q, moved(q, (way * w1 * chance(0.6, 1.1), side)),
+                    moved(p, (way * w0, side))])
+    leaves.paint(m, spec["leaves"])
 
 
-def fallen(m: Body, spec, chance: Chance) -> None:
-    dark, mid, light = (tuple(c) for c in spec["leaves"])
-    bark = spec["bark"]
-    m.box(-0.03, 0.03, -0.03, 0.03, 0.0, 0.16, bark, light)
-    m.bar((0.0, 0.0, 0.15), (0.40, 0.10, 0.05), 0.05, bark)
-    for k in range(16):
-        t = chance(0.35, 1.0)
-        a = (0.40 * t, 0.10 * t, 0.15 - 0.10 * t)
-        angle = chance(-1.9, 1.9)
-        r = chance(0.08, 0.20)
-        m.bar(a, (a[0] + r * math.cos(angle), a[1] + r * math.sin(angle),
-                  a[2] + chance(0.0, 0.16)), 0.012, (dark, mid, light)[k % 3])
+def is_bare(name: str, spec, key: str) -> bool:
+    """Whether the image `key`, an age and a season, shows a tree without
+    leaves: in the winter, or when it is dead, and one sees through it."""
+    age, _, season = key.partition(",")
+    if name in BOUGHS:
+        return spec["full"] < 0.80
+    return spec["full"] < (0.73 if age == "4" or season in ("2", "4")
+                           else 0.60)
 
 
-def grow(name: str, spec, *, last=False) -> Body:
+def grow(name: str, spec, key: str) -> Body:
+    """The tree that the image `key` shows."""
     m, chance = Body(), Chance(name)
-    if name in CONIFERS:
-        spec = {**spec, "tiers": 3 + int(4 * spec["h"])}
-    if name.startswith("palm"):
-        palm(m, spec, chance)
-    elif last and name in FALLEN:
-        fallen(m, spec, chance)
-    elif spec["full"] < BARE:
-        bare(m, spec, chance)
+    if name in PALMS:
+        palm(m, name, spec, chance)
+    elif key[0] == "4" and name in FALLEN:
+        bare(m, name, spec, chance, lying=True)
+    elif is_bare(name, spec, key):
+        bare(m, name, spec, chance)
+    elif name in BOUGHS:
+        boughs(m, name, spec, chance)
     else:
-        leafy(m, spec, chance)
+        leafy(m, name, spec, chance)
     return m
 
 
@@ -240,26 +487,30 @@ def shadow(rgba: np.ndarray, m: Body, thin: float = 1.0) -> np.ndarray:
     squash = math.sin(HEX_ELEV)
     dark = np.zeros((size, size), bool)
     a = math.radians(-30)       # `draw("se")`
+    alike: dict[tuple[int, int], list] = {}
     for pts, _, _ in m.faces:
         ends = [[float(v) for v in p] for p in pts]
         # often enough to leave no gap between the pixels
-        along, across = (
-            int(80 * max(math.dist(ends[e], ends[f]),
-                         math.dist(ends[g], ends[h]))) + 2
-            for e, f, g, h in ((0, 1, 3, 2), (0, 3, 1, 2)))
+        grid = tuple(int(round(80 * max(math.dist(ends[e], ends[f]),
+                                        math.dist(ends[g], ends[h])), 6)) + 2
+                     for e, f, g, h in ((0, 1, 3, 2), (0, 3, 1, 2)))
+        alike.setdefault(grid, []).append(ends)
+    for (along, across_), faces in alike.items():
+        corners = np.array(faces)
         for i in range(along + 1):
-            for j in range(across + 1):
-                u, v = i / along, j / across
-                s, p, z = (ends[0][k] * (1 - u) * (1 - v)
-                           + ends[1][k] * u * (1 - v) + ends[2][k] * u * v
-                           + ends[3][k] * (1 - u) * v for k in range(3))
-                x = s * math.cos(a) - p * math.sin(a) - z * sx / sz
-                y = s * math.sin(a) + p * math.cos(a) - z * sy / sz
+            for j in range(across_ + 1):
+                u, v = i / along, j / across_
+                s, p, z = ((corners[:, 0] * ((1 - u) * (1 - v))
+                            + corners[:, 1] * (u * (1 - v))
+                            + corners[:, 2] * (u * v)
+                            + corners[:, 3] * ((1 - u) * v)).T)
+                x = s * math.cos(a) - p * math.sin(a) - z * (sx / sz)
+                y = s * math.sin(a) + p * math.cos(a) - z * (sy / sz)
                 # whatever the last bit of a sine is (`solids.steady`)
-                col = math.floor(round(cx + 64 * x, 6))
-                row = math.floor(round(cy - 64 * squash * y, 6))
-                if 0 <= row < size and 0 <= col < size:
-                    dark[row, col] = True
+                col = np.floor(np.round(cx + 64 * x, 6)).astype(int)
+                row = np.floor(np.round(cy - 64 * squash * y, 6)).astype(int)
+                seen = (0 <= row) & (row < size) & (0 <= col) & (col < size)
+                dark[row[seen], col[seen]] = True
     out = rgba.copy()
     empty = dark & (rgba[..., 3] == 0)
     out[empty] = (0, 0, 0, int(round(SHADE * thin)))

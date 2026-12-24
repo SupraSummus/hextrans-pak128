@@ -25,7 +25,7 @@ TREES = HERE / "trees.json"
 def originals() -> list[Sprite]:
     return [Sprite("trees", "landscape/trees", 128, name,
                    f"image[{key.replace(',', '][')}]",
-                   partial(plants.grow, name, spec, last=key[0] == "4"))
+                   partial(plants.grow, name, spec, key))
             for name, images in json.loads(TREES.read_text()).items()
             for key, spec in images.items()]
 
@@ -34,7 +34,7 @@ def bake(name: str, images) -> None:
     dat = HERE.parent / f"{name}.dat"
     refs = bake_distinct(
         dat.with_name(f"{name}_hex.png"),
-        [plants.draw(plants.grow(name, spec, last=key[0] == "4"))
+        [plants.draw(plants.grow(name, spec, key))
          for key, spec in images.items()], 5)
     rewrite_images(dat, {name: [f"Image[{key.replace(',', '][')}]={ref}"
                                 for key, ref in zip(images, refs)]})
