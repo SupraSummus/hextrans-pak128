@@ -25,7 +25,7 @@ from pathlib import Path
 from tools.threed.blocks import FACES
 from tools.threed.building_kit import bake_seasons, preview
 from tools.threed.plot import (
-    CORNERS, PLOT, Look, arches, broadleaf, gabled, lathe, on_wall, paved,
+    CORNERS, PLOT, Look, arches, gabled, lathe, on_wall, paved,
     spire)
 from tools.threed.props import (
     along, bench, fir, pitched, rect, ring_solid, shade, shrub)
@@ -36,6 +36,7 @@ from tools.threed.solids import (
     Frame, add_block, add_face, add_frustum, add_roof, add_spheroid)
 from tools.threed.square_diff import View
 from tools.threed.textures import masonry, roofing, sheeting
+from tools.threed.trees import SPINDLE, tree
 from tools.threed.way import edge_frame
 
 TOWNHALLS_DIR = Path(__file__).resolve().parent.parent
@@ -48,10 +49,10 @@ def desert(model, fr: Frame, look: Look):
     def fine(f, colour):
         return roofing(f, colour, course=0.035, tab=0.045)
 
-    brick, trim = (206, 136, 100), (214, 180, 142)
-    slates, copper = (172, 165, 145), (96, 124, 136)
-    dark, timber = (64, 56, 62), (150, 98, 66)
-    paved(model, fr, look, (236, 200, 164), setts=0.05, grain=0.08)
+    brick, trim = (176, 110, 82), (184, 150, 118)
+    slates, copper = (146, 150, 138), (84, 104, 112)
+    dark, timber = (56, 44, 50), (122, 76, 54)
+    paved(model, fr, look, (222, 184, 150), setts=0.05, grain=0.08)
     coat = masonry(fr, brick, vary=0.12)
     s0, s1, p0, p1, eave, ridge = -0.5, 0.42, -0.28, 0.32, 0.67, 1.06
     pitched(model, fr, s0, s1, p0, p1, eave, ridge, coat, slates,
@@ -81,7 +82,7 @@ def desert(model, fr: Frame, look: Look):
                          f.world(out + 0.07, wide + 0.07, 0.34),
                          f.world(out, wide, 0.4), f.world(out, -wide, 0.4)],
                  slates, outward=f.world(0, 0, 0),
-                 shader=fine(along(f, 0, 0, 90), (200, 172, 140)))
+                 shader=fine(along(f, 0, 0, 90), (176, 146, 118)))
         add_block(model, f, out, out + 0.07, -wide - 0.07, wide + 0.07, 0.32,
                   0.34, trim)
 
@@ -111,8 +112,8 @@ def desert(model, fr: Frame, look: Look):
         add_block(model, fr, s + a * 0.055 - 0.012, s + a * 0.055 + 0.012,
                   p + b * 0.055 - 0.012, p + b * 0.055 + 0.012, top + 0.06,
                   top + 0.2, timber)
-    spire(model, fr, s, p, top + 0.2, 0.075, 0.27, slates)
-    add_frustum(model, fr, s, p, 0.008, 0.004, top + 0.44, top + 0.59, timber,
+    spire(model, fr, s, p, top + 0.2, 0.075, 0.33, slates)
+    add_frustum(model, fr, s, p, 0.008, 0.004, top + 0.5, top + 0.68, timber,
                 n=4)
 
     # The porch at its foot, and the veranda.
@@ -135,8 +136,8 @@ def desert(model, fr: Frame, look: Look):
     add_roof(model, f, v0 - 0.03, v1 + 0.03, -0.6, -s1, 0.31, 0.42, 0.015,
              copper, shader=fine(f, copper))
 
-    leaf = (196, 176, 66)
-    broadleaf(model, fr, 0.49, 0.5, 0.5, 0.15, look, leaf)
+    leaf = (166, 158, 84)
+    tree(model, fr, 0.49, 0.5, 0.52, 0.13, leaf, SPINDLE, dense=True)
     shrub(model, fr, -0.52, -0.48, 0.09, colour=leaf)
     for s, p, h in ((-0.3, -0.52, 0.19), (0.32, -0.42, 0.2),
                     (0.5, -0.53, 0.13), (-0.52, 0.5, 0.2)):
