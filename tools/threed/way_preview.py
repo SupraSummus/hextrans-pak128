@@ -49,8 +49,9 @@ NETWORK = [
 LEGACY_CELLS = ((1, 5), (2, 5), (1, 7))
 
 
-def dat_cells(dat: Path, png_stem: str) -> dict[str, tuple[int, int]]:
-    """`Image[<ribi>]` → (row, col) in `<png_stem>.png`, from the .dat."""
+def dat_cells(dat: Path, png_stem: str) -> dict[str, tuple[int, int, int]]:
+    """`Image[<ribi>]` → (row, col) in `<png_stem>.png` and how many
+    pixels lower the engine draws the cell, from the .dat."""
     cells = {}
     for line in dat.read_text(errors="replace").splitlines():
         line = line.strip()
@@ -60,8 +61,10 @@ def dat_cells(dat: Path, png_stem: str) -> dict[str, tuple[int, int]]:
         if not val.startswith(png_stem + "."):
             continue
         ribi = key[len("Image["):key.index("]")]
-        row, col = val[len(png_stem) + 1:].split(".")[:2]
-        cells.setdefault(ribi, (int(row), int(col)))
+        ref, *offset = val.split(",")
+        row, col = ref[len(png_stem) + 1:].split(".")
+        cells.setdefault(ribi, (int(row), int(col),
+                                int(offset[1]) if offset else 0))
     return cells
 
 
@@ -85,13 +88,14 @@ def render_network(atlases: list[Image.Image], cells: dict, geom: HexGeom,
     for (q, r), ribi in _network_ribis().items():
         key = "_".join(d for d in DIRS if d in ribi)
         if key in cells:
-            row, col = cells[key]
+            row, col, drop = cells[key]
             box = (col * geom.w, row * geom.h,
                    (col + 1) * geom.w, (row + 1) * geom.h)
             cell = atlases[0].crop(box)
             for atlas in atlases[1:]:
                 cell.alpha_composite(atlas.crop(box))
-            tiles[(q, r)] = [np.asarray(cell)]
+            tiles[(q, r)] = [np.pad(np.asarray(cell),
+                                    ((drop, 0), (0, 0), (0, 0)))]
     return composite(tiles, ground)
 
 

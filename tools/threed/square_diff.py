@@ -192,7 +192,8 @@ def pair(view: View) -> tuple[np.ndarray, np.ndarray]:
     right = (col - 64) / 128
     model = view.build().turned(math.radians(view.turn), view.middle, (0, 0))
     model = scaled(model, 1 / view.tile).turned(0, (0, 0), (right, right))
-    camera = SquareCamera(screen_center_y=row + MARGIN, ambient=view.ambient,
+    camera = SquareCamera(screen_center_y=row + 0.5 + MARGIN,
+                          ambient=view.ambient,
                           img_size=max(h, w))
     if not view.key:
         return ref, render_owned(model, camera)[:h, :w]
