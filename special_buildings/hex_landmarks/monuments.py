@@ -10,27 +10,29 @@ from tools.threed.building_kit import add_beam, wall_quad
 from tools.threed.factory_kit import fence_round
 from tools.threed.hex_synth import hash_noise01
 from tools.threed.plot import (
-    BLOOMS, COBBLE, CORNERS, DARK_STONE, GOLD, LEAF, Look, PLOT, RED, SETTS,
-    SLATE, TRUNK, bed_square, cypress, dome, lathe, limb, loft, paved,
-    polished, rod, viewer)
+    BLOOMS, COBBLE, CORNERS, DARK_STONE, GOLD, LEAF, PLOT, RED, SETTS, SLATE,
+    SNOW, TRUNK, Look, bed_square, cypress, dome, lathe, limb, loft, on_wall,
+    paved, polished, rod, viewer)
 from tools.threed.props import along, bench, shade, shrub, wall_sign
 from tools.threed.shaders import speckle_shader
 from tools.threed.solids import (
     Frame, add_block, add_face, add_frustum, add_solid, add_spheroid, ngon)
 from tools.threed.textures import (
-    cloud, flowers, foliage, masonry, weathered, windows, yard)
-from tools.threed.trees import tree
+    cloud, flowers, foliage, weathered, windows, yard)
+from tools.threed.trees import MOUND, tree
 
-BASALT, VEIN = (28, 38, 46), (84, 98, 102)
-YEW = (104, 134, 62)
-BOX = (176, 172, 108)
+from .parts import HOLLY, clipped, flame, plan
+
+BASALT, VEIN = (34, 50, 60), (66, 84, 92)
+YEW = ((150, 176, 92), (20, 50, 22))    # its leaves in the sun, in the shade
+BOX = ((222, 212, 150), (30, 42, 14))
 
 
 def plinth(model, fr: Frame, look: Look, top, **kw):
     """The black stone block most monuments stand on, in a cobbled square
     with a strip of grass round its foot; `top` colours what lies on it,
     painted by `kw` as by `textures.yard`.  Returns its height."""
-    w, h, rim = 0.35, 0.295, (150, 152, 142)
+    w, h, rim = 0.35, 0.325, (150, 152, 142)
     paved(model, fr, look, COBBLE, **SETTS, zones=[
         (-w - 0.04, w + 0.04, -w - 0.04, w + 0.04, (98, 112, 44))])
     add_block(model, fr, -w, w, -w, w, 0.0, h, rim,
@@ -42,27 +44,49 @@ def plinth(model, fr: Frame, look: Look, top, **kw):
     return h
 
 
-def mosaic(model, fr: Frame, look: Look, colours, discs=()):
-    """A square of 5 by 5 coloured fields with white joints; `colours` is
-    read from the centre out by the distance to it."""
-    n, w = 5, 2 * PLOT / 5
+def mosaic(model, fr: Frame, look: Look, fields, n, **kw):
+    """A square of `n` by `n` coloured fields with white joints; `fields`
+    holds the colour by how many fields off the middle a field lies, the
+    nearer axis first."""
+    w, m = 2 * PLOT / n, n // 2
     paved(model, fr, look, (214, 212, 204), grain=0.42, zones=[
-        (i * w - w / 2 + 0.012, i * w + w / 2 - 0.012,
-         j * w - w / 2 + 0.012, j * w + w / 2 - 0.012,
-         colours[(i * i + j * j + (i * j > 0)) % len(colours)])
-        for i in range(-(n // 2), n // 2 + 1)
-        for j in range(-(n // 2), n // 2 + 1)], discs=discs)
+        (i * w - w / 2 + 0.01, i * w + w / 2 - 0.01,
+         j * w - w / 2 + 0.01, j * w + w / 2 - 0.01,
+         fields[tuple(sorted((abs(i), abs(j))))])
+        for i in range(-m, m + 1) for j in range(-m, m + 1)], **kw)
 
 
-def needles(base):
-    """Clipped twigs, pale tips over deep shade from pixel to pixel."""
-    base = np.array(base, float)
+def topiary(model, fr: Frame, s, p, r, h, look: Look, colours=YEW):
+    """A tree clipped to a cone with a round shoulder."""
+    clipped(model, fr, s, p, r, h, look, colours, (
+        (0.0, 0.8), (0.16, 1.0), (0.42, 0.9), (0.66, 0.66), (0.86, 0.36),
+        (0.96, 0.14), (1.0, 0.03)), grain=0.8)
 
-    def shader(wx, wy, sx, sy):
-        n = hash_noise01(sx.astype(np.uint32), sy.astype(np.uint32))
-        k = np.where(n < 0.32, 0.25 + 0.5 * n, 0.7 + 0.95 * (n - 0.32))
-        return base * k[:, None], np.ones(len(wx), bool)
-    return shader
+
+def wreath(model, fr: Frame, s, p, r0, r1, shader, *, z=0.008, n=20):
+    """A flat ring on the ground from `r0` to `r1` round `(s, p)`."""
+    for k in range(n):
+        a, b = math.tau * k / n, math.tau * (k + 1) / n
+        add_face(model, [fr.world(s + r * math.cos(t), p + r * math.sin(t), z)
+                         for r, t in ((r0, a), (r1, a), (r1, b), (r0, b))],
+                 SNOW, outward=fr.world(s, p, -9), shader=shader)
+
+
+def carpet(model, fr: Frame, corners, colour, *, z=0.006, **kw):
+    """A flat field of the paving through convex plan `corners`."""
+    add_face(model, [fr.world(s, p, z) for s, p in corners], colour,
+             outward=fr.world(0, 0, -9), shader=yard(fr, colour, **kw))
+
+
+def blossom(model, f: Frame, s, p, z, colour=(250, 232, 60)):
+    """A yellow flower as large as a head on its stalk, six petals round
+    an eye, looking along `f`."""
+    limb(model, f, [(s, p, 0.0), (s, p, z)], 0.013, (84, 96, 104))
+    for k in range(6):
+        a = math.tau * k / 6
+        add_spheroid(model, f, s + 0.01, p + 0.038 * math.cos(a),
+                     z + 0.038 * math.sin(a), 0.021, colour, rings=3, n=6)
+    add_spheroid(model, f, s, p, z, 0.02, (178, 130, 20), rings=3, n=6)
 
 
 def reflecting(f: Frame, base, *, low=0.32):
@@ -71,8 +95,8 @@ def reflecting(f: Frame, base, *, low=0.32):
 
     def shader(wx, wy, sx, sy, wz):
         s, p = f.local(wx, wy)
-        t = cloud(p - 0.7 * s, 0.22 * wz, 0.03)
-        k = low + (1.25 - low) * np.clip(1.5 * t - 0.25, 0, 1)
+        t = cloud(p - 0.7 * s, 0.16 * wz, 0.03)
+        k = low + (1.25 - low) * np.clip(1.9 * t - 0.45, 0, 1)
         return base * k[:, None], np.ones(len(wx), bool)
     shader.wants_z = True
     return shader
@@ -91,15 +115,6 @@ def drapery(f: Frame, base, *, fold=0.075, lean=0.7, hang=0.0, depth=0.6):
         return base * k[:, None], np.ones(len(wx), bool)
     shader.wants_z = True
     return shader
-
-
-def topiary(model, fr: Frame, s, p, r, h, look: Look, colour=YEW):
-    """A tree clipped to a cone with a round shoulder."""
-    colour = look.lawn(colour)
-    lathe(model, fr, s, p, [
-        (z * h, r * k, colour) for z, k in
-        ((0.0, 0.8), (0.18, 1.0), (0.45, 0.86), (0.75, 0.5), (1.0, 0.05))],
-        n=10, side_shader=needles(colour))
 
 
 def jet(model, fr: Frame, s, p, z, h=0.13):
@@ -140,7 +155,8 @@ def figure(model, f: Frame, z, h, top, legs=None, skin=None, *,
            shoes=None, arms="down", broad=1.0, hat=None, hair=None, **kw):
     """A person `h` tall on `z`, looking along `f`: `top` on the body,
     `legs` and `skin` of the same stone unless given.  `arms` hang
-    `down`, are `folded` or meet at a sword's `hilt`; `kw` goes to
+    `down`, one bent in a `crook`, are `folded` or meet at a sword's
+    `hilt`; `kw` goes to
     the lofts of the body."""
     legs, skin = legs or top, skin or top
     b = broad * h
@@ -157,6 +173,10 @@ def figure(model, f: Frame, z, h, top, legs=None, skin=None, *,
         shoulder = (0.0, side * 0.11 * b, z + 0.78 * h)
         way = {"down": [(0.0, side * 0.145 * b, z + 0.62 * h),
                         (0.04 * h, side * 0.135 * b, z + 0.46 * h)],
+               "crook": [(0.0, side * 0.15 * b, z + 0.62 * h),
+                         (0.08 * h, side * 0.07 * b, z + 0.6 * h)
+                         if side > 0 else
+                         (0.04 * h, side * 0.135 * b, z + 0.46 * h)],
                "folded": [(0.02 * h, side * 0.15 * b, z + 0.65 * h),
                           (0.1 * h, -side * 0.06 * b, z + 0.68 * h)],
                "hilt": [(0.02 * h, side * 0.165 * b, z + 0.62 * h),
@@ -216,14 +236,14 @@ def goddess(model, fr, look):
     """A tall stone woman in a robe between two clipped trees."""
     bed_square(model, fr, look)
     for d in (-0.4, 0.4):
-        topiary(model, fr, d, d, 0.145, 0.72, look)
-    base, stone = (236, 198, 146), (222, 172, 140)
+        topiary(model, fr, d, d, 0.145, 0.73, look)
+    base, stone = (268, 226, 178), (250, 200, 176)
     add_block(model, fr, -0.115, 0.115, -0.115, 0.115, 0.0, 0.19, base,
               side_shader=speckle_shader(base))
     f, z = viewer(fr, 0.02, 0.02), 0.19
     dark = shade(stone, 0.5)
-    folds = {"side_shader": drapery(f, stone, lean=0.0, hang=1.5, fold=0.16,
-                                    depth=0.3), "n": 14}
+    folds = {"side_shader": drapery(f, stone, lean=0.0, hang=1.5, fold=0.13,
+                                    depth=0.6), "n": 14}
     for side in (-1, 1):        # bare shins, the shawl beside them
         loft(model, f, [(z, 0.03, side * 0.045, 0.05, 0.035),
                         (z + 0.05, 0.0, side * 0.04, 0.035, 0.03),
@@ -265,79 +285,119 @@ def goddess(model, fr, look):
 
 def town_house(model, fr, look):
     """A blue house in miniature, turrets on its corners."""
-    z = plinth(model, fr, look, (104, 112, 64), blotch=0.4)
+    z = plinth(model, fr, look, (150, 158, 152), setts=0.07, zones=[
+        (-0.25, 0.25, -0.25, 0.25, (92, 108, 56))])
     for a, b in CORNERS[:3]:
-        topiary(model, fr, 0.5 * a, 0.5 * b, 0.12, 0.58, look, BOX)
-    wall, frame = (142, 138, 200), (196, 104, 84)
-    roof = look.roof((112, 146, 176))
-    w, top = 0.15, z + 0.42
-    add_block(model, fr, -w, w, -w, w, z, top, wall,
-              side_shader=windows(fr, wall, (70, 66, 108), frame, t=0.1,
-                                  z=0.14, z0=z, w=0.5, h=0.7))
+        topiary(model, fr, 0.5 * a, 0.5 * b, 0.115, 0.56, look, BOX)
+    wall, frame = (176, 166, 250), (250, 124, 70)
+    roof, dark = look.roof((126, 160, 190)), (44, 52, 84)
+    f = along(fr, 0.0, 0.03)
+    w, top = 0.15, z + 0.38
+    add_block(model, f, -w, w, -w, w, z, top, wall,
+              side_shader=windows(f, wall, (104, 92, 176), (226, 130, 100),
+                                  t=0.1, z=0.19, z0=z, w=0.55, h=0.8))
     for a, b in CORNERS:
-        add_block(model, fr, a * w - 0.015, a * w + 0.015, b * w - 0.015,
-                  b * w + 0.015, z, top, frame)
-    add_solid(model, [fr.world(a * 0.17, b * 0.17, top) for a, b in CORNERS],
-              [fr.world(a * 0.12, b * 0.12, top + 0.14) for a, b in CORNERS],
-              roof)
-    for a, b in CORNERS:
-        lathe(model, fr, 0.145 * a, 0.145 * b, [
-            (top - 0.06, 0.035, (54, 60, 88)), (top + 0.1, 0.035,
-                                                (54, 60, 88)),
-            (top + 0.18, 0.0, SLATE)], n=8)
-    for s, p in ((0.25, -0.12), (0.1, -0.27), (-0.2, 0.2)):
-        add_spheroid(model, fr, s, p, z + 0.04, 0.05, (74, 100, 60), rings=4,
-                     n=8, shader=foliage((74, 100, 60)))
+        add_block(model, f, a * w - 0.013, a * w + 0.013, b * w - 0.013,
+                  b * w + 0.013, z, top, frame)
+    for q in (0.0, 0.19, 0.38):       # string courses
+        add_block(model, f, -w - 0.008, w + 0.008, -w - 0.008, w + 0.008,
+                  z + q - 0.008, z + q + 0.008, frame)
+    add_solid(model, [f.world(a * 0.165, b * 0.165, top) for a, b in CORNERS],
+              [f.world(a * 0.13, b * 0.13, top + 0.1) for a, b in CORNERS],
+              roof, side_shader=speckle_shader(shade(roof, 0.75)),
+              top_shader=speckle_shader(roof))
+    for a, b in CORNERS:                    # turrets, chimneys, dormers
+        lathe(model, f, 0.15 * a, 0.15 * b, [
+            (top - 0.03, 0.024, dark), (top + 0.07, 0.024, dark),
+            (top + 0.13, 0.0, SLATE)], n=8)
+        add_block(model, f, 0.05 * a - 0.012, 0.05 * a + 0.012,
+                  0.09 * b - 0.012, 0.09 * b + 0.012, top + 0.08,
+                  top + 0.15, dark)
+    for t in (-0.05, 0.05):
+        for side, at in (("s", 0.165), ("p", -0.165)):
+            on_wall(model, f, side, at, [t], 0.05, top + 0.005, top + 0.06,
+                    (240, 214, 130))
+    for x, y, r in ((-16, 24, 0.075), (3, 13, 0.05), (20, 23, 0.06),
+                    (-20, 20, 0.05)):
+        s, p = plan(x, y, z)
+        tree(model, fr, s, p, 1.35 * r, r, (70, 100, 60), MOUND, z=z,
+             foot=0.0, evergreen=True, snow=look.snow)
+    for x, y, c in ((-9, 14, (240, 200, 110)), (11, 17, (240, 90, 20)),
+                    (-19, 20, (240, 90, 20)), (1, 10, (240, 190, 90))):
+        s, p = plan(x, y, z)
+        add_spheroid(model, fr, s, p, z + 0.01, 0.025, c, rings=3, n=6)
 
 
 def gardener(model, fr, look):
     """A man in black on a stepped round stage among flowers."""
-    soil = (128, 128, 52)
-    paved(model, fr, look, soil, blotch=0.5, zones=[
-        (min(a * 0.42, a * PLOT), max(a * 0.42, a * PLOT),
-         min(b * 0.42, b * PLOT), max(b * 0.42, b * PLOT), (96, 28, 92))
+    paved(model, fr, look, (112, 114, 46), blotch=0.7, grain=0.4, zones=[
+        (min(a * 0.35, a * PLOT), max(a * 0.35, a * PLOT),
+         min(b * 0.35, b * PLOT), max(b * 0.35, b * PLOT), (84, 26, 84))
         for a, b in CORNERS])
-    bloom = flowers(look.lawn((84, 104, 32)), (226, 20, 16), (236, 60, 20),
-                    share=0.55)
+    bloom = flowers(look.lawn((64, 96, 24)), (232, 24, 12), (206, 30, 10),
+                    (240, 210, 40), share=0.62)
     for k in range(12):         # beds round the stage
-        q = [(r * math.cos(a), r * math.sin(a), z) for r, a, z in
-             ((0.4, k * math.pi / 6 - 0.2, 0.006),
-              (0.55, k * math.pi / 6 - 0.17, 0.006),
-              (0.55, k * math.pi / 6 + 0.17, 0.006),
-              (0.4, k * math.pi / 6 + 0.2, 0.006))]
-        add_face(model, [fr.world(*c) for c in q], LEAF,
+        q = [(r * math.cos(a), r * math.sin(a)) for r, a in
+             ((0.41, k * math.pi / 6 - 0.17), (0.57, k * math.pi / 6 - 0.15),
+              (0.57, k * math.pi / 6 + 0.15), (0.41, k * math.pi / 6 + 0.17))]
+        add_face(model, [fr.world(*c, 0.006) for c in q], LEAF,
                  outward=fr.world(0, 0, -1), shader=bloom)
     for a, b in CORNERS[:3]:
-        topiary(model, fr, 0.45 * a, 0.45 * b, 0.125, 0.46, look,
-                (48, 104, 40))
-    grey, ring = (136, 136, 144), (150, 82, 86)
+        clipped(model, fr, 0.415 * a, 0.415 * b, 0.112, 0.45, look,
+                ((74, 150, 50), (18, 54, 18)),
+                ((0.0, 0.8), (0.12, 0.94), (0.45, 1.0),
+                                (0.7, 0.86), (0.88, 0.58), (1.0, 0.1)))
+    grey, ring, dark = (150, 150, 162), (178, 96, 98), (40, 34, 36)
     lathe(model, fr, 0.0, 0.0, [
-        (0.0, 0.37, (134, 144, 88)), (0.04, 0.35, (34, 30, 32)),
-        (0.14, 0.37, ring),
-        (0.19, 0.39, ring), (0.2, 0.32, grey), (0.24, 0.31, shade(grey, 0.6)),
-        (0.25, 0.27, grey), (0.28, 0.26, shade(grey, 0.6)), (0.29, 0.21, grey),
-        (0.32, 0.2, shade(grey, 0.6)), (0.33, 0.15, grey), (0.36, 0.14, grey)],
-        n=28)
-    for s, p in ((-0.1, -0.5), (0.5, 0.05), (0.1, 0.5), (0.35, -0.5)):
-        add_beam(model, fr.world(s, p, 0), fr.world(s, p, 0.22), 0.015, LEAF)
-        add_spheroid(model, fr, s, p, 0.24, 0.05, (236, 214, 40), rings=3, n=6)
-    figure(model, viewer(fr), 0.36, 0.68, (38, 38, 42), (20, 20, 24),
-           (196, 160, 130), hat=(222, 192, 112), hair=(90, 64, 40))
+        (0.0, 0.37, ring), (0.025, 0.36, (190, 200, 140)),
+        (0.03, 0.29, dark), (0.13, 0.29, dark), (0.14, 0.34, ring),
+        (0.185, 0.35, ring), (0.186, 0.32, grey)], n=28)
+    for k in range(10):         # the pillars under its rim
+        a = math.tau * (k + 0.5) / 10
+        limb(model, fr, [(0.33 * math.cos(a), 0.33 * math.sin(a), 0.02),
+                         (0.33 * math.cos(a), 0.33 * math.sin(a), 0.15)],
+             0.03, dark)
+    for k in range(6):
+        r, z = 0.32 - 0.035 * k, 0.185 + 0.028 * k
+        lathe(model, fr, 0.0, 0.0, [
+            (z, r, shade(grey, 0.5)), (z + 0.018, r, grey),
+            (z + 0.028, r - 0.02, grey), (z + 0.028, r - 0.035, grey)], n=28)
+    for x, y, h in ((17, 8, 0.45), (-39, -3, 0.18), (-14, -22, 0.29),
+                    (41, 6, 0.32)):
+        blossom(model, viewer(fr, *plan(x, y)), 0.0, 0.0, h)
+    f, z, h = viewer(fr, 0.02, 0.02), 0.35, 0.66
+    black, skin = (62, 62, 68), (210, 160, 130)
+    figure(model, f, z, h, black, (26, 26, 30), skin, broad=1.15,
+           hat=(236, 206, 124), hair=(130, 80, 60), shoes=(90, 60, 40),
+           arms="crook")
+    add_block(model, f, 0.08, 0.09, -0.08, -0.03, z + 0.45, z + 0.47,
+              (220, 200, 50))                         # the badge
 
 
 def boatman(model, fr, look):
     """A man on the shore, his boat on end beside him, before the sea."""
-    z = plinth(model, fr, look, (226, 214, 214), zones=[
-        (-0.32, 0.32, 0.03, 0.32, (28, 32, 104))])
-    figure(model, viewer(fr, -0.06, -0.14), z, 0.45, (222, 200, 206),
-           (24, 24, 28), (200, 150, 130), hair=(112, 70, 60))
-    f, wood = viewer(fr, 0.17, -0.02), (150, 98, 54)
-    for k, colour in ((1.0, wood), (0.7, (196, 140, 84))):
-        d = 0.0 if k == 1.0 else 0.035
-        loft(model, f, [(z, d, 0.0, 0.03 * k, 0.035 * k),
-                        (z + 0.1, d, 0.0, 0.035 * k, 0.065 * k),
-                        (z + 0.22, d, 0.0, 0.035 * k, 0.06 * k),
-                        (z + 0.33 * k, d, 0.0, 0.01, 0.01)], colour)
+    shore, sea = (232, 216, 214), (24, 30, 104)
+    z = plinth(model, fr, look, shore, zones=[(-0.32, 0.32, 0.03, 0.32, sea)])
+    add_face(model, [fr.world(s, p, z + 0.006) for s, p in
+                     ((-0.32, 0.03), (0.32, 0.03), (0.32, 0.32),
+                      (-0.32, 0.32))], sea, outward=fr.world(0, 0, 0),
+             shader=flowers(sea, (96, 170, 214), share=0.06))
+    figure(model, viewer(fr, -0.03, -0.15), z, 0.43, (290, 264, 270),
+           (24, 20, 24), (214, 150, 126), broad=0.85, hair=(170, 96, 90))
+    f, wood, inside = viewer(fr, 0.19, -0.025), (246, 186, 116), (112, 40, 22)
+    hull = [(0.0, 0.02), (0.02, 0.045), (0.06, 0.06), (0.22, 0.06),
+            (0.26, 0.045), (0.28, 0.02)]
+    loft(model, f, [(z + a, -0.02, 0.0, 0.03, w) for a, w in hull], wood)
+    for (a, v), (b, w) in zip(hull, hull[1:]):
+        for side, colour in ((-1, inside), (1, wood)):
+            rim = [(0.05, side * v, z + a), (0.05, side * w, z + b)]
+            add_face(model, [f.world(*q) for q in
+                             (*rim, (0.012, 0, z + b), (0.012, 0, z + a))],
+                     colour, outward=f.world(-1, 0, z))
+            limb(model, f, rim, 0.016, shade(wood, 0.8))
+    for a in (0.09, 0.18):      # the thwarts
+        limb(model, f, [(0.045, -0.055, z + a), (0.045, 0.055, z + a)], 0.016,
+             shade(wood, 0.5))
 
 
 def apple(model, fr, look):
@@ -415,38 +475,48 @@ def thinker(model, fr, look):
     """A white man, arms folded, a plate for a head, on a goblet of a
     column, slim trees in the corners."""
     bed_square(model, fr, look)
-    for a, b, d in ((-0.4, -0.4, 0.0), (0.42, -0.42, 0.06), (0.4, 0.4, 0.05),
-                    (-0.36, 0.36, 0.1)):
-        for side in ((-1, 1) if d else (1,)):
-            cypress(model, fr, a + side * d, b + side * d, 0.105, 0.74, look)
+    for x, y, h in ((-42, -5, 0.8), (-7, 22, 0.62), (10, 22, 0.62),
+                    (37, 4, 0.67), (43, -3, 0.66), (-6, -21, 0.66),
+                    (6, -21, 0.66)):
+        flame(model, fr, *plan(x, y), 0.105, h, look)
     white, line = (276, 268, 278), (44, 38, 46)
     lathe(model, fr, 0, 0, [
-        (0.0, 0.03, white), (0.45, 0.085, line), (0.47, 0.095, line),
-        (0.49, 0.12, white), (0.53, 0.145, white), (0.57, 0.15, line),
-        (0.585, 0.15, white), (0.6, 0.13, white)], n=16)
-    f = viewer(fr)
-    for side in (-1, 1):
-        loft(model, f, [(0.6, 0.03, side * 0.045, 0.055, 0.035),
-                        (0.64, 0.0, side * 0.045, 0.035, 0.032),
-                        (0.86, 0.0, side * 0.04, 0.05, 0.05)], white, n=10)
-    loft(model, f, [(0.84, 0.0, 0.0, 0.07, 0.088),
-                    (0.93, 0.0, 0.0, 0.06, 0.07),
-                    (1.05, 0.0, 0.0, 0.075, 0.105),
-                    (1.11, 0.0, 0.0, 0.06, 0.105),
-                    (1.14, 0.0, 0.0, 0.03, 0.04)], white, n=14)
-    limb(model, f, [(0.055, 0.0, 0.62), (0.055, 0.0, 0.84)], 0.018, line)
-    limb(model, f, [(0.07, -0.08, 0.845), (0.075, 0.0, 0.83),
-                    (0.07, 0.08, 0.845)], 0.014, line)
-    for side in (-1, 1):        # the arms, a shadow under each
-        rod(model, f, [(0.0, side * 0.115, 1.09), (0.03, side * 0.125, 0.97),
-                       (0.1, -side * 0.05, 1.0 + 0.025 * side)], 0.03, white)
-        limb(model, f, [(0.09, side * 0.09, 0.945),
-                        (0.125, -side * 0.05, 0.97 + 0.025 * side)], 0.014,
-             line)
+        (0.0, 0.02, white), (0.44, 0.09, line), (0.455, 0.095, line),
+        (0.47, 0.1, white), (0.51, 0.13, line), (0.525, 0.14, line),
+        (0.54, 0.15, white), (0.575, 0.15, white), (0.59, 0.135, white)],
+        n=16)
+    f = viewer(fr, 0.02, 0.02)
+    # The body, on a dark one a little wider that draws its outline.
+    for wide, back, c in ((0.0, 0.0, white), (0.012, -0.03, line)):
+        for side in (-1, 1):
+            loft(model, f, [(0.59, 0.02 + back, side * 0.04, 0.05,
+                             0.03 + wide),
+                            (0.63, back, side * 0.04, 0.03, 0.03 + wide),
+                            (0.74, back, side * 0.04, 0.04, 0.034 + wide),
+                            (0.85, back, side * 0.038, 0.045, 0.04 + wide)],
+                 c, n=10)
+        loft(model, f, [(0.83, back, 0.0, 0.06, 0.082 + wide),
+                        (0.92, back, 0.0, 0.055, 0.062 + wide),
+                        (1.04, back, 0.0, 0.07, 0.1 + wide),
+                        (1.09, back, 0.0, 0.055, 0.1 + wide),
+                        (1.12, back, 0.0, 0.03, 0.04)], c, n=14)
+        lathe(model, f, back, 0.0, [
+            (1.1, 0.03 + wide, c), (1.23, 0.034 + wide, c),
+            (1.24, 0.08 + wide, c), (1.255, 0.12 + wide, c)], n=18)
     lathe(model, f, 0.0, 0.0, [
-        (1.12, 0.036, white), (1.19, 0.036, line), (1.2, 0.08, white),
-        (1.225, 0.125, white), (1.25, 0.125, white), (1.29, 0.07, white),
-        (1.3, 0.0, white)], n=18)
+        (1.25, 0.12, white), (1.275, 0.12, white), (1.3, 0.07, white),
+        (1.305, 0.0, white)], n=18)
+    limb(model, f, [(0.055, 0.0, 0.6), (0.055, 0.0, 0.83)], 0.02, line)
+    limb(model, f, [(0.07, -0.08, 0.835), (0.075, 0.0, 0.82),
+                    (0.07, 0.08, 0.835)], 0.014, line)
+    limb(model, f, [(0.07, 0.0, 1.03), (0.05, 0.0, 1.1)], 0.014, line)
+    for side in (-1, 1):        # the arms, a shadow under each
+        rod(model, f, [(0.0, side * 0.105, 1.07), (0.03, side * 0.115, 0.95),
+                       (0.1, -side * 0.05, 0.98 + 0.025 * side)], 0.028,
+            white)
+        limb(model, f, [(0.09, side * 0.085, 0.925),
+                        (0.125, -side * 0.05, 0.95 + 0.025 * side)], 0.014,
+             line)
 
 
 def knight(model, fr, look):
@@ -454,11 +524,11 @@ def knight(model, fr, look):
     bed_square(model, fr, look)
     for a, b in CORNERS:
         topiary(model, fr, 0.41 * a, 0.41 * b, 0.12, 0.55, look, BOX)
-    base, steel = (232, 188, 148), (214, 209, 190)
+    base, steel = (268, 212, 170), (206, 206, 184)
     add_block(model, fr, -0.115, 0.115, -0.115, 0.115, 0.0, 0.18, base,
               side_shader=speckle_shader(base))
     f, z, h = viewer(fr, 0.03, 0.03), 0.18, 1.28
-    sheen = {"side_shader": reflecting(f, steel)}
+    sheen = {"side_shader": reflecting(f, steel, low=0.2)}
     figure(model, f, z, h, steel, steel, (150, 146, 130), arms="hilt",
            shoes=(54, 56, 66), broad=0.74, hair=(150, 146, 130), **sheen)
     loft(model, f, [(z + 0.42 * h, 0.0, 0.0, 0.1, 0.125),
@@ -469,7 +539,7 @@ def knight(model, fr, look):
                     (z + 0.81 * h, 0.0, 0.0, 0.07, 0.11)], steel, **sheen)
     for side in (-1, 1):
         add_spheroid(model, f, 0.0, side * 0.12, z + 0.77 * h, 0.065, steel,
-                     rings=6, n=10, shader=reflecting(f, steel, low=0.45))
+                     rings=6, n=10, shader=reflecting(f, steel, low=0.3))
     add_beam(model, f.world(0.15, 0.0, z + 0.5 * h), f.world(0.11, 0.0, z),
              0.035, (66, 64, 62))
     add_block(model, f, 0.07, 0.095, -0.06, 0.06, z + 0.925 * h,
@@ -534,169 +604,219 @@ def stupa(model, fr, look):
          GOLD)
 
 
-MOSAIC = ((178, 168, 100), (176, 166, 98), (126, 120, 150), (134, 138, 126),
-          (168, 128, 116), (120, 148, 150), (134, 138, 126),
-          (120, 148, 150), COBBLE, COBBLE)
-
-
 def torch(model, fr, look):
-    """Liberty's forearm holding up the torch."""
-    olive, red = (104, 104, 50), (164, 72, 62)
-    mosaic(model, fr, look, MOSAIC, [
-        (-0.5, -0.5, 0.13, olive), (0.5, 0.5, 0.13, olive),
-        (0.44, -0.44, 0.17, red), (0.44, -0.44, 0.1, (196, 176, 140))])
-    for d in (-0.48, 0.48):
-        cypress(model, fr, d, d, 0.07, 0.4, look, (32, 108, 40))
-    base, arm = (108, 128, 142), (104, 148, 178)
-    add_block(model, fr, -0.19, 0.19, -0.19, 0.19, 0.0, 0.18, base,
-              side_shader=masonry(fr, base, h=0.07, w=0.12))
-    f = viewer(fr)
-    loft(model, f,
-         [(0.18, 0.0, 0.03, 0.13, 0.155), (0.3, 0.0, 0.03, 0.12, 0.14),
-                    (0.5, 0.0, 0.08, 0.11, 0.125), (0.7, 0.0, 0.13, 0.08, 0.1),
-                    (0.78, 0.0, 0.15, 0.07, 0.08)], arm)
-    limb(model, f, [(0.06, 0.09, 0.72), (0.08, 0.2, 0.68), (0.06, 0.22, 0.6)],
-         0.05, shade(arm, 0.85))
-    f = viewer(fr, 0.1, 0.1)
-    lathe(model, f, 0, 0, [
-        (0.74, 0.07, arm), (0.8, 0.09, arm), (0.86, 0.15, arm),
-        (0.9, 0.16, shade(arm, 0.8)), (0.93, 0.13, arm), (0.99, 0.14, arm),
-        (1.0, 0.1, arm)], n=16)
-    flame = (232, 186, 56)
-    loft(model, f, [(0.99, 0, 0, 0.09, 0.1), (1.08, 0, 0.0, 0.12, 0.13),
-                    (1.18, 0, 0.0, 0.1, 0.13), (1.26, 0, 0.03, 0.06, 0.09),
-                    (1.31, 0, 0.07, 0.02, 0.03)], flame)
-    loft(model, f,
-         [(1.12, 0.02, -0.06, 0.06, 0.07), (1.25, 0.02, -0.08, 0.04, 0.05),
-                    (1.38, 0.02, -0.12, 0.005, 0.01)], shade(flame, 1.08), n=8)
+    """Liberty's hand holding up the torch."""
+    olive, red, sand = (108, 108, 46), (160, 62, 52), (168, 156, 116)
+    slate, joint, w = (134, 146, 148), (214, 214, 206), 0.3
+    paved(model, fr, look, slate, grain=0.4, zones=[
+        (-0.27, 0.27, -0.27, 0.27, (146, 128, 140))] + [
+        (min(a * w, a * PLOT), max(a * w, a * PLOT),
+         min(b * w, b * PLOT), max(b * w, b * PLOT),
+         olive if a == b else sand) for a, b in CORNERS], lines=[
+        (*q, 0.02, joint) for v in (-w, w)
+        for q in ((v, -PLOT, v, PLOT), (-PLOT, v, PLOT, v))])
+    for d in (-1, 1):
+        s, p = plan(0, -20 * d)
+        wreath(model, fr, s, p, 0.14, 0.19, flowers(sand, red, share=0.6))
+        carpet(model, fr, ngon(s, p, 0.155, 20), red, grain=0.5, z=0.009)
+        carpet(model, fr, ngon(s, p, 0.1, 16), (214, 200, 164), z=0.012)
+        flame(model, fr, d * 0.455, d * 0.455, 0.07, 0.4, look, HOLLY)
+    base, arm = (104, 124, 140), (140, 196, 232)
+    add_block(model, fr, -0.185, 0.185, -0.185, 0.185, 0.0, 0.17, base,
+              side_shader=weathered((112, 132, 148), (58, 72, 88), size=0.07,
+                                    share=0.6))
+    f, pole = viewer(fr), 0.15
+    loft(model, f, [(0.17, 0.0, -0.03, 0.09, 0.1), (0.3, 0.0, -0.025, 0.09,
+                                                    0.095),
+                    (0.42, 0.0, 0.0, 0.085, 0.09), (0.52, 0.0, 0.04, 0.08,
+                                                    0.085),
+                    (0.6, 0.01, 0.08, 0.085, 0.09),
+                    (0.68, 0.01, 0.105, 0.085, 0.09),
+                    (0.76, 0.0, 0.12, 0.07, 0.075),
+                    (0.8, 0.0, 0.13, 0.03, 0.04)], arm, n=16)
+    rod(model, f, [(0.02, pole, 0.22), (0.0, pole, 0.86)], 0.036, arm, n=10)
+    for k in range(4):          # the fingers, closed round it
+        z, r = 0.5 + 0.062 * k, 0.033
+        rod(model, f, [(0.09, 0.05 + 0.012 * k, z + 0.03),
+                       (0.115, 0.13 + 0.012 * k, z + 0.01),
+                       (0.05, 0.215 - 0.006 * k, z - 0.005)], r, arm)
+        add_spheroid(model, f, 0.05, 0.215 - 0.006 * k, z - 0.005, r, arm,
+                     rings=4, n=8)
+    rod(model, f, [(0.06, 0.06, 0.68), (0.1, 0.13, 0.77)], 0.032, arm)
+    add_spheroid(model, f, 0.1, 0.13, 0.77, 0.032, arm, rings=4, n=8)
+    lathe(model, f, 0, pole, [
+        (0.78, 0.06, arm), (0.82, 0.08, arm), (0.85, 0.14, arm),
+        (0.88, 0.15, shade(arm, 0.75)), (0.9, 0.145, arm),
+        (0.92, 0.135, shade(arm, 0.8)), (0.95, 0.13, arm), (1.0, 0.15, arm),
+        (1.03, 0.145, shade(arm, 0.8)), (1.05, 0.08, arm)], n=20)
+    fire = (246, 206, 48)
+    add_spheroid(model, f, 0.0, 0.165, 1.16, 0.14, fire, rise=0.95, rings=8,
+                 n=16)
+    for tip, z in ((-0.045, 1.33), (0.07, 1.36)):
+        loft(model, f, [
+            (1.12, 0.03, 0.1 + 0.4 * tip, 0.1, 0.09),
+            (1.22, 0.03, 0.1 + 0.6 * tip, 0.075, 0.07),
+            (0.5 * (1.22 + z), 0.03, 0.04 + 0.9 * tip, 0.045, 0.045),
+            (z, 0.03, tip, 0.005, 0.01)], fire, n=10)
 
 
 def dictator(model, fr, look):
     """A bearded giant wrapped in a cloak on a red stone inside a ring of
     red posts."""
-    mosaic(model, fr, look, MOSAIC)
+    yellow, brick, stone = (176, 162, 70), (150, 102, 90), (118, 126, 112)
+    mosaic(model, fr, look, {
+        (0, 0): yellow, (0, 1): yellow, (1, 1): yellow, (0, 2): (104, 98, 122),
+        (1, 2): brick, (2, 2): brick, (0, 3): (108, 142, 138), (1, 3): stone,
+        (2, 3): stone, (3, 3): (112, 112, 50)}, 7)
     for a, b in CORNERS[:3]:
-        cypress(model, fr, 0.53 * a, 0.53 * b, 0.075, 0.42, look,
-                (32, 124, 36))
-    red = (212, 48, 34)
-    posts = [(0.33 * a, 0.33 * b) for a, b in
-             ((-1, -0.5), (-0.5, -1), (0.5, -1), (1, -0.5), (1, 0.5), (0.5, 1),
-              (-0.5, 1), (-1, 0.5))]
+        flame(model, fr, 0.53 * a, 0.53 * b, 0.07, 0.4, look, HOLLY)
+    red = (232, 34, 18)
+    posts = [(a * u, b * v) for (a, b), ends in zip(CORNERS, (
+        ((0.33, 0.14), (0.3, 0.3), (0.14, 0.33)),
+        ((0.14, 0.33), (0.33, 0.14)),
+        ((0.33, 0.14), (0.3, 0.3), (0.14, 0.33)),
+        ((0.14, 0.33), (0.33, 0.14)))) for u, v in ends]
     for (s, p), (s1, p1) in zip(posts, posts[1:] + posts[:1]):
-        add_frustum(model, fr, s, p, 0.024, 0.024, 0.0, 0.14, red, n=6)
-        limb(model, fr, [(s, p, 0.12), ((s + s1) / 2, (p + p1) / 2, 0.05),
-                         (s1, p1, 0.12)], 0.008, (60, 50, 50))
-    add_block(model, fr, -0.125, 0.125, -0.125, 0.125, 0.0, 0.13, red)
-    f, z, stone = viewer(fr, 0.0, -0.03), 0.13, (134, 206, 184)
+        lathe(model, fr, s, p, [(0.0, 0.021, red), (0.11, 0.021, red),
+                                (0.125, 0.005, red)], n=8)
+        limb(model, fr, [(s, p, 0.1), ((s + s1) / 2, (p + p1) / 2, 0.05),
+                         (s1, p1, 0.1)], 0.008, (60, 50, 50))
+    add_block(model, fr, -0.125, 0.125, -0.125, 0.125, 0.0, 0.13,
+              (206, 40, 20))
+    f, z, stone = viewer(fr, 0.02, -0.02), 0.12, (140, 208, 188)
     folds = {"side_shader": drapery(f, stone, lean=-0.9, hang=3.0,
-                                    fold=0.12), "n": 16}
-    dark = shade(stone, 0.5)
-    for side, s in ((-1, 0.05), (1, 0.0)):      # one foot before the other
-        loft(model, f, [(z, s + 0.05, side * 0.045, 0.06, 0.04),
-                        (z + 0.05, s, side * 0.045, 0.04, 0.036),
-                        (z + 0.3, s, side * 0.05, 0.05, 0.05),
-                        (z + 0.45, s, side * 0.05, 0.06, 0.06)], stone)
-    loft(model, f, [(z + 0.22, -0.02, 0.05, 0.06, 0.075),
-                    (z + 0.4, 0.0, 0.01, 0.09, 0.105),
-                    (z + 0.62, 0.0, 0.0, 0.1, 0.12),
-                    (z + 0.8, 0.0, 0.0, 0.1, 0.13),
-                    (z + 0.9, 0.0, 0.0, 0.07, 0.115),
-                    (z + 0.95, 0.0, 0.0, 0.04, 0.05)], stone, **folds)
-    for side in (-1, 1):        # an arm down, the other across
-        way = [(0.0, side * 0.12, z + 0.86), (0.03, side * 0.14, z + 0.66),
-               (0.12, -0.02 * side, z + 0.68 - 0.1 * (side > 0))]
+                                    fold=0.12, depth=0.75), "n": 16}
+    legs = {"side_shader": drapery(f, stone, lean=0.5, fold=0.16,
+                                   depth=0.4), "n": 12}
+    dark = shade(stone, 0.35)
+    for side, s, foot in ((-1, 0.0, 0.0), (1, -0.03, 0.045)):
+        # His weight is on the leg to the right, the other knee bent.
+        loft(model, f, [(z, s + 0.05, foot, 0.06, 0.034),
+                        (z + 0.05, s, foot, 0.04, 0.034),
+                        (z + 0.25, s, foot + side * 0.012, 0.05, 0.045),
+                        (z + 0.45, s, side * 0.04, 0.07, 0.065),
+                        (z + 0.6, s, side * 0.04, 0.07, 0.075)], stone,
+             **legs)
+    limb(model, f, [(0.05, 0.02, z + 0.06), (0.075, 0.01, z + 0.42)], 0.016,
+         dark)
+    loft(model, f, [(z + 0.2, -0.06, 0.05, 0.03, 0.06),
+                    (z + 0.45, -0.05, 0.03, 0.06, 0.12),
+                    (z + 0.7, -0.05, 0.01, 0.06, 0.15),
+                    (z + 0.88, -0.03, 0.0, 0.06, 0.11)], shade(stone, 0.8),
+         **folds)                                       # the cloak behind
+    loft(model, f, [(z + 0.44, 0.0, -0.01, 0.08, 0.1),
+                    (z + 0.62, 0.0, -0.01, 0.085, 0.11),
+                    (z + 0.78, 0.0, -0.01, 0.095, 0.125),
+                    (z + 0.87, 0.0, -0.02, 0.07, 0.1),
+                    (z + 0.92, 0.0, -0.03, 0.04, 0.045)], stone, **folds)
+    for way in ([(0.0, -0.12, z + 0.82), (0.02, -0.16, z + 0.62),
+                 (0.1, -0.06, z + 0.55)],          # one hand on his belt
+                [(0.0, 0.11, z + 0.82), (0.0, 0.165, z + 0.64),
+                 (0.08, 0.09, z + 0.5)]):
         rod(model, f, way, 0.036, stone,
-            shader=drapery(f, stone, fold=0.09, depth=0.5))
-        limb(model, f, [(s + 0.03, p, q - 0.04) for s, p, q in way[1:]],
+            shader=drapery(f, stone, fold=0.09, depth=0.6))
+        limb(model, f, [(s + 0.03, p, q - 0.045) for s, p, q in way[1:]],
              0.02, dark)
-        add_spheroid(model, f, *way[-1], 0.04, shade(stone, 1.1), rings=5,
-                     n=8)
-    head(model, f, 0.02, 0.0, z + 1.0, 0.07, stone, shade(stone, 0.66),
+        add_spheroid(model, f, *way[-1], 0.038, stone, rings=5, n=8)
+    head(model, f, 0.01, -0.035, z + 0.98, 0.066, stone, shade(stone, 0.75),
          beard=True, locks=0.09)
 
 
 def bust(model, fr, look):
     """A golden bust between two standards."""
-    white, red = (220, 214, 190), (176, 56, 48)
-    mosaic(model, fr, look, ((158, 124, 108), (164, 140, 168),
-                             (178, 172, 88), (150, 172, 100),
-                             (124, 156, 156)), [
-        (0.36 * a, 0.36 * b, r, c) for a, b in ((-1, -1), (1, 1))
-        for r, c in ((0.2, red), (0.155, white))] + [
-        (0.4, -0.4, 0.16, (176, 134, 50)), (0.4, -0.4, 0.11, (176, 160, 130))])
+    white, red = (222, 216, 190), (170, 52, 46)
+    rose, yellow, grass = (146, 112, 126), (176, 168, 74), (138, 160, 78)
+    mosaic(model, fr, look, {
+        (0, 0): rose, (0, 1): rose, (1, 1): yellow, (0, 2): yellow,
+        (1, 2): grass, (2, 2): (150, 122, 150)}, 5, discs=[
+        (0.36 * a, 0.36 * a, r, c) for a in (-1, 1)
+        for r, c in ((0.2, red), (0.16, white))])
     for d in (-0.36, 0.36):
+        wreath(model, fr, d, d, 0.09, 0.13, flowers(white, (90, 130, 100),
+                                                    share=0.6))
         f = viewer(fr, d, d)
-        add_beam(model, f.world(0, 0, 0), f.world(0, 0, 0.5), 0.018,
-                 (62, 80, 48))
-        for side in (-1, 1):
-            add_block(model, f, 0.02, 0.05, side * 0.045 - 0.033,
-                      side * 0.045 + 0.033, 0.14, 0.38, (250, 20, 24))
-        add_spheroid(model, f, 0.0, 0.0, 0.56, 0.12, (86, 88, 28), rings=6,
-                     n=10, shader=foliage((86, 88, 28)))
-    base, gold = (92, 92, 130), (182, 116, 26)
+        limb(model, f, [(0, 0, 0), (0, 0, 0.5)], 0.014, (52, 84, 52))
+        add_block(model, f, -0.02, 0.02, -0.08, 0.08, 0.37, 0.385,
+                  (90, 110, 80))
+        for side in (-1, 1):    # two rolled banners
+            lathe(model, f, 0.0, side * 0.045, [
+                (0.14, 0.03, (150, 0, 0)), (0.2, 0.035, (200, 0, 0)),
+                (0.37, 0.035, (200, 0, 0))], n=8)
+        add_spheroid(model, f, 0.0, 0.0, 0.56, 0.12, (78, 78, 26), rings=6,
+                     n=12, shader=foliage((78, 78, 26), 0.02))
+    laurel = flowers((150, 40, 44), (226, 196, 60), (120, 124, 60), share=0.6)
+    s, p = plan(0, -18)
+    wreath(model, fr, s, p, 0.115, 0.175, laurel)
+    base, gold = (78, 84, 130), (212, 138, 30)
     add_block(model, fr, -0.155, 0.155, -0.155, 0.155, 0.0, 0.14, base,
-              side_shader=weathered(base, (40, 40, 66), size=0.1))
+              side_shader=weathered(base, (30, 34, 60), size=0.08, share=0.6))
     f = viewer(fr)
+    robe = drapery(f, gold, lean=0.5, hang=2.4, fold=0.1, depth=0.5)
     loft(model, f, [(0.14, 0, 0, 0.09, 0.1), (0.2, 0, 0, 0.07, 0.07),
-                    (0.24, 0, 0, 0.1, 0.12), (0.3, 0.0, 0.0, 0.16, 0.3),
-                    (0.42, 0.0, 0.0, 0.17, 0.355), (0.52, 0, 0, 0.16, 0.33),
-                    (0.61, 0, 0, 0.13, 0.23), (0.66, 0, 0, 0.1, 0.12)], gold,
-         n=20, side_shader=drapery(f, gold, lean=0.4, hang=2.0,
-                                    fold=0.1, depth=0.4))
-    loft(model, f, [(0.62, 0, -0.02, 0.09, 0.09),
-                    (0.84, 0, -0.03, 0.085, 0.085)], gold)
-    f = along(f, 0.0, -0.03, -12)       # the head, turned a little
-    loft(model, f, [(0.755, 0.05, 0, 0.07, 0.06), (0.79, 0.03, 0, 0.11, 0.1),
-                    (0.87, 0.0, 0, 0.145, 0.125), (0.98, 0.0, 0, 0.145, 0.14),
-                    (1.03, -0.01, 0, 0.13, 0.13), (1.07, -0.02, 0, 0.09, 0.1),
+                    (0.23, 0, 0, 0.1, 0.12), (0.27, 0.0, 0.0, 0.16, 0.26),
+                    (0.4, 0.0, 0.0, 0.17, 0.35), (0.52, 0, 0, 0.16, 0.34),
+                    (0.61, 0, 0, 0.13, 0.25), (0.66, 0, 0, 0.1, 0.12)], gold,
+         n=20, side_shader=robe)
+    loft(model, f, [(0.62, 0, -0.03, 0.085, 0.085),
+                    (0.84, -0.01, -0.05, 0.08, 0.08)], gold)
+    f = along(f, 0.0, -0.055, -34)       # the head, turned aside
+    loft(model, f, [(0.755, 0.05, 0, 0.07, 0.05), (0.79, 0.03, 0, 0.11, 0.085),
+                    (0.87, 0.0, 0, 0.145, 0.115), (0.98, 0.0, 0, 0.145, 0.13),
+                    (1.03, -0.01, 0, 0.13, 0.125), (1.07, -0.02, 0, 0.09, 0.1),
                     (1.09, -0.02, 0, 0.03, 0.03)],
          gold, n=20, side_shader=polished(f.world(0.0, 0, 0.94), 0.18,
-                                          (255, 190, 40)))
-    dark, light = shade(gold, 0.5), (255, 196, 70)
+                                          (300, 220, 50)))
+    dark, light = shade(gold, 0.4), (290, 230, 80)
     for side in (-1, 1):        # brows, eyes, cheeks, ears
-        for z, s, c in ((0.95, 0.145, shade(gold, 0.7)), (0.925, 0.145, dark)):
+        for z, s, c in ((0.955, 0.145, shade(gold, 0.6)), (0.93, 0.145, dark)):
             limb(model, f, [(s, side * 0.025, z), (s - 0.025, side * 0.08, z)],
-                 0.016, c)
-        limb(model, f, [(0.12, side * 0.075, 0.89),
-                        (0.12, side * 0.05, 0.82)], 0.014, shade(gold, 0.75))
-        add_spheroid(model, f, -0.01, side * 0.14, 0.92, 0.035, gold, rings=5,
+                 0.013, c)
+        limb(model, f, [(0.13, side * 0.075, 0.89),
+                        (0.125, side * 0.05, 0.83)], 0.012, shade(gold, 0.7))
+        add_spheroid(model, f, -0.02, side * 0.13, 0.92, 0.035, gold, rings=5,
                      n=8)
-    limb(model, f, [(0.15, 0.0, 0.95), (0.175, 0.0, 0.88)], 0.024, light)
-    limb(model, f, [(0.165, -0.025, 0.865), (0.165, 0.025, 0.865)], 0.012,
+    limb(model, f, [(0.15, 0.0, 0.95), (0.175, 0.0, 0.88)], 0.022, light)
+    limb(model, f, [(0.168, -0.022, 0.868), (0.168, 0.022, 0.868)], 0.01,
          dark)
-    limb(model, f, [(0.145, -0.04, 0.825), (0.145, 0.04, 0.825)], 0.014, dark)
+    limb(model, f, [(0.148, -0.035, 0.83), (0.148, 0.035, 0.83)], 0.012, dark)
 
 
 def roundabout(model, fr, look):
     """A great tree in a round garden, lamps and posts outside its fence."""
-    paved(model, fr, look, (156, 158, 144), grain=0.8, blotch=0.3, discs=[
-        (0, 0, 0.6, (118, 128, 62)), (0, 0, 0.47, (118, 142, 14))])
-    fence_ring(model, fr, 0, 0, 0.49, (112, 84, 58), 0.13)
-    tree(model, fr, 0, 0, 1.26, 0.42, (82, 134, 34),
-         ((0.0, 0.55), (0.06, 1.0), (0.3, 0.84), (0.62, 0.74), (0.8, 0.52),
-          (0.93, 0.26), (1.0, 0.04)), foot=0.28, snow=look.snow,
-         bark=(40, 38, 26))
+    paved(model, fr, look, (150, 154, 138), grain=0.9, blotch=0.3, discs=[
+        (0, 0, 0.62, (122, 130, 78)), (0, 0, 0.47, (92, 126, 12))])
+    fence_ring(model, fr, 0, 0, 0.48, (150, 136, 84), 0.09)
+    crown = ((0.0, 0.7), (0.06, 0.96), (0.14, 1.0), (0.3, 0.82), (0.62, 0.7),
+             (0.8, 0.5), (0.93, 0.24), (1.0, 0.04))
+    # A thin crown round a dense dark one.
+    for h, r, leaf, airy in ((1.27, 0.46, (60, 112, 18), True),
+                             (1.12, 0.3, (40, 78, 12), False)):
+        tree(model, fr, 0, 0, h, r, leaf, crown, foot=0.3, snow=look.snow,
+             bark=(44, 46, 20), airy=airy)
     for s, p, r in ((-0.14, -0.2, 0.15), (0.3, -0.1, 0.15),
                     (-0.02, 0.18, 0.11)):
-        shrub(model, fr, s, p, r, colour=(102, 146, 108), snow=look.snow)
-    bloom = look.lawn((118, 142, 14))
-    for k in range(10):         # flowers along the fence
-        a = math.tau * k / 10
-        add_spheroid(model, fr, 0.4 * math.cos(a), 0.4 * math.sin(a), 0.02,
-                     0.03, bloom if look.snow else BLOOMS[k % 3], rings=3,
+        shrub(model, fr, s, p, r, colour=(66, 128, 66), snow=look.snow)
+    bloom = look.lawn((92, 126, 12))
+    for k in range(20):         # flowers along the fence
+        a = math.tau * k / 20
+        r = 0.36 + 0.05 * (k % 2)
+        add_spheroid(model, fr, r * math.cos(a), r * math.sin(a), 0.015,
+                     0.018, bloom if look.snow else BLOOMS[k % 3], rings=3,
                      n=6)
-    grey, head = (204, 204, 204), (160, 170, 180)
+    grey, head = (330, 330, 326), (190, 200, 214)
     for s, p in ((0.0, -0.59), (0.59, 0.0), (-0.59, 0.0), (0.0, 0.59)):
         f = viewer(fr, s, p)
         out = -1 if s + p < 0 else 1
-        add_beam(model, f.world(0, 0, 0), f.world(0, 0, 0.38), 0.018, grey)
-        limb(model, f, [(0, 0, 0.38), (0, out * 0.09, 0.38)], 0.025, head)
-    white = (300, 300, 300)
+        limb(model, f, [(0, 0, 0), (0, 0, 0.37)], 0.015, grey)
+        limb(model, f, [(0, 0, 0.37), (0, out * 0.03, 0.385)], 0.015, grey)
+        limb(model, f, [(0, out * 0.02, 0.38), (0, out * 0.09, 0.37)], 0.026,
+             head)
+    white = (400, 400, 400)
     for a, b in ((0.585, 0.315), (0.315, 0.585)):
         for m, n in CORNERS:
             for z, c in ((0.0, white), (0.06, DARK_STONE), (0.1, white)):
                 add_beam(model, fr.world(a * m, b * n, z),
-                         fr.world(a * m, b * n, z + 0.05), 0.02, c)
+                         fr.world(a * m, b * n, z + 0.05), 0.016, c)
 
 
 def server(model, fr, look):
