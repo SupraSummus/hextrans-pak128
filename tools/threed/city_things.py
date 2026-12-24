@@ -215,10 +215,10 @@ def bench(model, fr: Frame, at, z, *, size, colour, turn=0.0):
     f = along(fr, *at, turn)
     b = size / 2
     for p in (-0.8 * b, 0.8 * b):
-        add_block(model, f, -0.03, 0.03, p - 0.01, p + 0.01, z, z + 0.06,
+        add_block(model, f, -0.03, 0.03, p - 0.01, p + 0.01, z, z + 0.04,
                   shade(colour, 0.6))
-    add_block(model, f, -0.045, 0.045, -b, b, z + 0.06, z + 0.08, colour)
-    add_block(model, f, -0.06, -0.035, -b, b, z + 0.06, z + 0.17, colour)
+    add_block(model, f, -0.045, 0.045, -b, b, z + 0.04, z + 0.055, colour)
+    add_block(model, f, -0.06, -0.035, -b, b, z + 0.04, z + 0.12, colour)
 
 
 def bridge(model, fr: Frame, at, z, *, size, rise, colour, post, turn=0.0):
@@ -519,14 +519,17 @@ def aerial(model, fr: Frame, at, z, *, h, turn=0.0, colour=(214, 214, 216)):
                  f.world(0, p, top + 0.035), 0.014, grey)
 
 
-def fence(model, fr: Frame, at, z, *, to, h, colour, pitch=0.045, rails=2):
-    """Palings from `at` to `to`, one sees through between them."""
+def fence(model, fr: Frame, at, z, *, to, h, colour, pitch=0.045, rails=2,
+          rail=None):
+    """Palings from `at` to `to`, one sees through between them; the
+    `rails` are of the colour `rail` where that is another."""
     o, d = np.array(at, float), np.subtract(to, at)
     n = max(1, round(math.hypot(*d) / pitch))
-    w = 0.15 * pitch
+    w = min(0.15 * pitch, 0.01)
     for k in range(rails):
-        up = z + h * (0.85 - 0.45 * k)
-        add_beam(model, fr.world(*at, up), fr.world(*to, up), 0.014, colour)
+        up = z + h * (0.85 - 0.9 * k / rails)
+        add_beam(model, fr.world(*at, up), fr.world(*to, up), 0.014,
+                 rail or colour)
     for k in range(n + 1):
         s, p = o + d * k / n
         add_block(model, fr, s - w, s + w, p - w, p + w, z, z + h, colour)

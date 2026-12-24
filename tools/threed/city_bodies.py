@@ -23,6 +23,8 @@ runs to the right of one looking at the front, `b` to the front and `h` up,
     rail      `(height, colour)`: a balustrade round the top
     windows   `on` the walls numbered, `at` from their left ends, `z`,
               `size`; `rim` and `hood` are painted round and over the glass,
+              `reveal`, `(colour, right)`, the shadow at its foot and its
+              left or right side,
               and with `glass` null one looks through, under an arcade
     roof      `line`, `(in, up)` from the eaves, on all walls but the
               `gables`, flat over its end; `clips`, `(gable, h)`, hip one
@@ -313,6 +315,11 @@ class Body:
             for k in range(1, n):
                 u = u0 + (u1 - u0) * k / n
                 parts += [(u - 0.6, u + 0.6, low, high, c, False)]
+        if "reveal" in g:
+            c, right = g["reveal"]
+            u, c = u1 - RIM if right else u0, paint[c]
+            parts += [(u, u + RIM, low, high, c, False),
+                      (u0, u1, low, low + RIM, c, False)]
         return parts
 
     def roof(self, outline, roof: dict) -> None:
