@@ -16,6 +16,8 @@ runs to the right of one looking at the front, `b` to the front and `h` up,
               `(width, colour)` at the ends of each wall
     timber    the frame of a half-timbered wall, from `low` up: posts and
               rails `pitch` apart, `w` thick, a brace in each `brace`th field
+    brick     `(colour, share, stain)`: that many bricks are burnt darker,
+              and the wall is stained, by 0.27 unless it says how much
     open      the walls that are not there, since another body goes on
     courses   `(z, height, out, colour)`: ledges all round
     rail      `(height, colour)`: a balustrade round the top
@@ -257,7 +259,7 @@ class Body:
                 for u in g["at"]:
                     some += self.window(g, u - w / 2, u + w / 2, low, low + h)
         some = [(*q[:4], q[4] and np.array(q[4], float), q[5]) for q in some]
-        frame = body.get("timber")
+        frame, brick = body.get("timber"), body.get("brick")
         base, local = np.array(paint[body["wall"]], float), self.fr.local
         (a0, b0), (da, db) = wall.c, wall.along
 
@@ -265,6 +267,14 @@ class Body:
             b, a = local(wx, wy)
             u, h = (a / PX - a0) * da + (b / PX - b0) * db, wz / UP
             rgb, solid = np.tile(base, (len(u), 1)), np.ones(len(u), bool)
+            if brick:
+                row = np.floor(h / 1.6)
+                burnt = hash_noise01((u / 0.9 + row % 2 / 2 + 99).astype(np.uint32),
+                                     (row + 7 * i).astype(np.uint32))
+                dirt = brick[2] if len(brick) > 2 else 0.27
+                rgb *= (1.0 + dirt * (cloud(u + 40 * i, h, 14.0) - 0.74)
+                        )[:, None]
+                rgb[burnt < brick[1]] = paint[brick[0]]
             if frame:
                 rgb[framed(u, h, wall.length, **frame)] = paint[
                     frame["colour"]]

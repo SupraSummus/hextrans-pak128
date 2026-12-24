@@ -12,8 +12,10 @@ import numpy as np
 
 from .building_kit import add_beam
 from .hex_synth import hash_noise01
-from .props import along, lying_tank, person, ring_solid, shade
-from .render import SUN_DIR
+from .props import (
+    along, forklift, lying_tank, person, pipe, ring_solid, shade, steel_tank,
+    truck)
+from .render import METAL, SUN_DIR
 from .shaders import plaster, speckle_shader
 from .solids import (
     Frame, add_block, add_face, add_frustum, add_solid, add_spheroid)
@@ -292,6 +294,204 @@ def crowd(model, fr: Frame, at, z, *, size, n):
         person(model, fr, at[0] + a * size[0], at[1] + b * size[1], k=k, z=z)
 
 
+def flue(model, fr: Frame, at, z, *, h, r=0.03, colour=(226, 226, 228),
+         taper=0.8, cowl=True):
+    """A steel chimney, sooty at its mouth, a cowl over it."""
+    k = z + h * (0.86 if cowl else 0.95)
+    add_frustum(model, fr, *at, r, taper * r, z, k, colour, n=8)
+    add_frustum(model, fr, *at, 0.7 * r, 0.7 * r, k, z + h, IRON, n=6)
+    if cowl:
+        add_frustum(model, fr, *at, r, 0.7 * r, z + 0.92 * h,
+                    z + 0.96 * h, IRON, n=8)
+
+
+def vent(model, fr: Frame, at, z, *, size=0.2, h=0.09, colour=(150, 150, 166),
+         turn=0.0):
+    """A ventilator on a roof: a box with cut corners, a grating on it."""
+    f, b, grey = along(fr, *at, turn), size / 2, np.array(colour, float)
+    c = 0.6 * b
+    ring = [(b, -c), (b, c), (c, b), (-c, b), (-b, c), (-b, -c), (-c, -b),
+            (c, -b)]
+
+    def grating(wx, wy, sx, sy):
+        s, p = f.local(wx, wy)
+        hole = (np.maximum(np.abs(s), np.abs(p)) < 0.72 * b) \
+            & (np.floor(s / 0.031 + 99) % 2 == np.floor(p / 0.031 + 99) % 2)
+        return np.where(hole[:, None], 26.0, grey), np.ones(len(s), bool)
+    ring_solid(model, f, ring, z, [(0.88 * s, 0.88 * p) for s, p in ring],
+               z + h, colour, top_shader=grating)
+
+
+def silo(model, fr: Frame, at, z, *, h, r, colour, stain=None, roof=0.3,
+         bands=2, ladder=True, cap=None):
+    """An upright steel tank of rolled plates, `stain` the rust that runs
+    down from its rim, `cap` the colour of its roof."""
+    steel_tank(model, fr, *at, r, z + h, colour, z0=z, roof=roof,
+               bands=bands, ladder=ladder, cap=cap,
+               side=streaked(fr, at, colour, stain, z + h, h))
+
+
+def streaked(fr: Frame, at, colour, stain, top, deep):
+    """Plates round a tank, some lighter and some darker, and rust in runs
+    from the `top`."""
+    colour = np.array(colour, float)
+    rust = np.array(stain or colour, float)
+    seed = int(abs(at[0]) * 97 + abs(at[1]) * 389)
+
+    def shader(wx, wy, sx, sy, wz):
+        s, p = fr.local(wx, wy)
+        turn = np.arctan2(p - at[1], s - at[0]) / (2 * math.pi) + 0.5
+        plate, run = (np.floor(turn * k).astype(np.uint32) for k in (15, 46))
+        flat = np.zeros(len(s), np.uint32)
+        k = 0.82 + 0.075 * ((plate * 7 + seed) % 5)
+        far = hash_noise01(run + seed, flat + 5)
+        m = np.where((stain is not None) & (far > 0.7), np.clip(
+            1 - (top - wz) / (deep * (far - 0.62) * 2.2), 0, 0.75), 0)
+        return (colour * k[:, None]) * (1 - m[:, None]) \
+            + rust * m[:, None], np.ones(len(s), bool)
+    shader.wants_z = True
+    return shader
+
+
+def basin(model, fr: Frame, at, z, *, h, r, colour, water):
+    """A round settling basin, open, a smaller one in its middle."""
+    add_frustum(model, fr, *at, r, r, z, z + h, colour, n=20,
+                material=METAL, top_shader=plaster(colour))
+    for q, up, c in ((0.74, 0.002, shade(water, 0.45)), (0.7, 0.003, water),
+                     (0.32, 0.004, shade(water, 0.3)),
+                     (0.24, 0.02, shade(colour, 0.6))):
+        add_frustum(model, fr, *at, q * r, q * r, z + h, z + h + up, c, n=20)
+    n = 20
+    for k in range(n):
+        a, b = ((at[0] + 0.96 * r * math.cos(t), at[1] + 0.96 * r
+                 * math.sin(t)) for t in (2 * math.pi * k / n,
+                                          2 * math.pi * (k + 1) / n))
+        add_beam(model, fr.world(*a, z + h), fr.world(*a, z + h + 0.04),
+                 0.012, IRON)
+        add_beam(model, fr.world(*a, z + h + 0.04),
+                 fr.world(*b, z + h + 0.04), 0.012, colour)
+
+
+def chimney(model, fr: Frame, at, z, *, h, r, colour, steps=3):
+    """Of bricks, narrower in `steps`, black with soot at its mouth."""
+    for k in range(steps):
+        n = steps - 1 - k
+        low, high = (h * (j / steps) ** 0.8 for j in (k, k + 1))
+        q = r * (1 + 0.16 * n)
+        add_frustum(model, fr, *at, q, 0.96 * q, z + low, z + high, colour,
+                    n=10, side_shader=sooty(colour, z + h, 0.3 * h),
+                    top_shader=speckle_shader(colour))
+    add_frustum(model, fr, *at, 0.72 * r, 0.72 * r, z + h - 0.02,
+                z + h + 0.004, (30, 28, 28), n=10)
+
+
+def sooty(colour, top, deep):
+    """Bricks blackened from the `top` down."""
+    colour = np.array(colour, float)
+
+    def shader(wx, wy, sx, sy, wz):
+        n = hash_noise01(sx.astype(np.uint32), sy.astype(np.uint32) // 2)
+        soot = np.clip(1 - (top - wz) / deep, 0, 1) * (0.4 + 0.6 * n)
+        return colour * ((0.88 + 0.2 * n) * (1 - 0.7 * soot))[:, None], \
+            np.ones(len(wx), bool)
+    shader.wants_z = True
+    return shader
+
+
+def piping(model, fr: Frame, at, z, *, points, w, colour):
+    """A pipe from `at` through the `points`, `(s, p, z)` too."""
+    pipe(model, fr, [(*at, z), *points], w, colour)
+
+
+def lift_truck(model, fr: Frame, at, z, *, turn=0.0, colour=(236, 220, 40)):
+    """A fork-lift truck."""
+    forklift(model, fr, *at, turn, colour=colour)
+
+
+def dish(model, fr: Frame, at, z, *, r=0.055, turn=45.0,
+         colour=(232, 232, 230)):
+    """A dish for satellites on its foot, looking up `turn` degrees from the
+    front."""
+    f = along(fr, *at, turn)
+    lean, n = 0.6, 14
+    add_beam(model, f.world(0, 0, z), f.world(0, 0, z + 1.3 * r), 0.012, IRON)
+
+    def point(k, out, rad):
+        a = 2 * math.pi * k / n
+        up = rad * math.cos(a)
+        return f.world(out * math.cos(lean) - up * math.sin(lean),
+                       rad * math.sin(a),
+                       z + 1.7 * r + up * math.cos(lean)
+                       + out * math.sin(lean))
+    rim, bowl, *behind = ([point(k, *q) for k in range(n)] for q in (
+        (0.3 * r, r), (0.0, 0.3 * r), (0.24 * r, r), (-0.12 * r, 0.3 * r)))
+    for k in range(n):
+        j = (k + 1) % n
+        for ring, back, c, out in ((rim, bowl, colour, -9),
+                                   (*behind, shade(colour, 0.7), 9)):
+            add_face(model, [ring[k], ring[j], back[j], back[k]], c,
+                     outward=point(0, out, 0))
+    # The middle of the bowl.
+    for m in range(1, n - 2, 2):
+        add_face(model, [bowl[0], *bowl[m:m + 3]], colour,
+                 outward=point(0, -9, 0))
+    add_beam(model, point(0, 0, 0), point(0, 0.8 * r, 0), 0.016, IRON)
+
+
+def aerial(model, fr: Frame, at, z, *, h, turn=0.0, colour=(214, 214, 216)):
+    """A lattice mast with the rods of an aerial on its top."""
+    f, w = along(fr, *at, turn), 0.022
+    for s, p in ((-w, -w), (w, -w), (w, w), (-w, w)):
+        add_beam(model, f.world(s, p, z), f.world(s, p, z + h), 0.012, colour)
+    n = round(h / 0.05)
+    for k in range(1, n + 1):
+        up = z + h * k / n
+        for a, b in (((-w, -w), (w, -w)), ((w, -w), (w, w)),
+                     ((w, w), (-w, w)), ((-w, w), (-w, -w))):
+            add_beam(model, f.world(*a, up), f.world(*b, up), 0.01, colour)
+    top, grey = z + h + 0.05, shade(colour, 0.7)
+    add_beam(model, f.world(0, 0, z + h), f.world(0, 0, top + 0.02), 0.014,
+             grey)
+    add_beam(model, f.world(0, -0.11, top), f.world(0, 0.11, top), 0.016,
+             grey)
+    for p in (-0.11, -0.05, 0.05, 0.11):
+        add_beam(model, f.world(0, p, top - 0.035),
+                 f.world(0, p, top + 0.035), 0.014, grey)
+
+
+def fence(model, fr: Frame, at, z, *, to, h, colour, pitch=0.045, rails=2):
+    """Palings from `at` to `to`, one sees through between them."""
+    o, d = np.array(at, float), np.subtract(to, at)
+    n = max(1, round(math.hypot(*d) / pitch))
+    w = 0.15 * pitch
+    for k in range(rails):
+        up = z + h * (0.85 - 0.45 * k)
+        add_beam(model, fr.world(*at, up), fr.world(*to, up), 0.014, colour)
+    for k in range(n + 1):
+        s, p = o + d * k / n
+        add_block(model, fr, s - w, s + w, p - w, p + w, z, z + h, colour)
+
+
+def barrier(model, fr: Frame, at, z, *, length, lift=0.0, turn=0.0,
+            colours=((236, 236, 236), (150, 20, 20))):
+    """The striped pole of a gate from its stand to the left, its far end
+    `lift` up."""
+    f, n = along(fr, *at, turn), max(4, round(length / 0.045))
+    add_block(model, f, -0.02, 0.02, -0.02, 0.02, z, z + 0.08, colours[1])
+    a, b = (0.0, 0.07), (-length, 0.07 + lift)
+    for k in range(n):
+        p, q = ([u + (v - u) * j / n for u, v in zip(a, b)]
+                for j in (k, k + 1))
+        add_beam(model, f.world(0, p[0], z + p[1]),
+                 f.world(0, q[0], z + q[1]), 0.024, colours[k % 2])
+
+
+def lorry(model, fr: Frame, at, z, *, turn=0.0, cab=(20, 160, 20),
+          load=(160, 10, 10), length=0.42):
+    """A lorry with a box on it."""
+    truck(model, fr, *at, a=turn, cab=cab, colour=load, length=length)
+
+
 def posts(model, fr: Frame, at, z, *, size, n, h, colour):
     """`n` by `n` columns over an area of `size`, the starter bars of the
     next storey on them."""
@@ -413,8 +613,12 @@ def tank(model, fr: Frame, at, z, *, size, r, colour, turn=0.0):
 
 KINDS = {f.__name__: f for f in (crane, statue, boulder, bench, bridge,
                                  balloon, awning, crowd, posts, crop, cow,
-                                 table, tank)}
-LENGTHS = {"z", "h", "r", "w", "jib", "back", "hook", "size", "rise", "at"}
+                                 table, tank, flue, vent, dish, aerial,
+                                 barrier, lorry, fence, silo, basin, chimney,
+                                 piping,
+                                 lift_truck)}
+LENGTHS = {"z", "h", "r", "w", "jib", "back", "hook", "size", "rise", "at",
+           "points", "to", "pitch"}
 
 
 def thing(model, fr: Frame, spec: dict, tile: float) -> None:
@@ -422,6 +626,6 @@ def thing(model, fr: Frame, spec: dict, tile: float) -> None:
     def scaled(k, v):
         if k not in LENGTHS:
             return v
-        return [tile * x for x in v] if isinstance(v, list) else tile * v
+        return [scaled(k, x) for x in v] if isinstance(v, list) else tile * v
     how = {k: scaled(k, v) for k, v in spec.items() if k != "kind"}
     KINDS[spec["kind"]](model, fr, how.pop("at"), how.pop("z", 0.0), **how)
