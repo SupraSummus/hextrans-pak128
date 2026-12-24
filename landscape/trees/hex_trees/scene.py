@@ -18,15 +18,26 @@ from . import plants
 
 HERE = Path(__file__).resolve().parent
 
-
 TREES = HERE / "trees.json"
+
+
+def trees() -> dict[str, dict[str, dict]]:
+    """The images of each tree, with the boughs of its winter for one that
+    is `plants.OPEN`."""
+    out = json.loads(TREES.read_text())
+    for name in plants.OPEN:
+        for key, spec in out[name].items():
+            if "clumps" in spec:
+                spec |= {"boughs": out[name][f"{key[0]},2"]["boughs"],
+                         "twigs": spec["bark"]}
+    return out
 
 
 def originals() -> list[Sprite]:
     return [Sprite("trees", "landscape/trees", 128, name,
                    f"image[{key.replace(',', '][')}]",
                    partial(plants.grow, name, spec, key))
-            for name, images in json.loads(TREES.read_text()).items()
+            for name, images in trees().items()
             for key, spec in images.items()]
 
 
@@ -41,6 +52,6 @@ def bake(name: str, images) -> None:
 
 
 if __name__ == "__main__":
-    trees = json.loads(TREES.read_text())
+    known = trees()
     with ProcessPoolExecutor() as pool:
-        list(pool.map(bake, trees, trees.values()))
+        list(pool.map(bake, known, known.values()))
