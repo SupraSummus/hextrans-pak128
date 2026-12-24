@@ -20,6 +20,7 @@ DUMPED, POURED = ("kohle",), ("milk", "cement", "concrete")
 # A body of the shape its goods ask for may lie this much worse over the
 # drawings than a closed box, whose paint is of what was drawn inside.
 SLACK = 0.1
+HATCHES = 0.03         # the same of a ship: a hold may be shut
 
 
 def refined(sheets: Sheets, keys, side, spec) -> dict:
@@ -40,7 +41,8 @@ def refined(sheets: Sheets, keys, side, spec) -> dict:
         return best[2] if best and best[0] > fit(build, views, spec) - slack \
             else spec
     if goods in DUMPED:
-        return shaped(spec, other_beds(spec), SLACK)
+        return shaped(spec, other_beds(spec), HATCHES if "deck" in spec
+                      else SLACK)
     if "deck" in spec:
         return spec
     vats = shaped(spec, other_vats(side, sheets, spec), SLACK)

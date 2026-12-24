@@ -52,7 +52,7 @@ import argparse
 import json
 from concurrent.futures import ProcessPoolExecutor
 from functools import partial
-from itertools import repeat
+from itertools import product, repeat
 from pathlib import Path
 
 import numpy as np
@@ -64,9 +64,10 @@ from tools.threed.sprite_diff import drawn_views
 from .body import abreast
 from .goods import refined
 from .measure_plane import measure_plane
-from .reading import Sheets, alike, bands, chosen, clusters, fitted, tried
+from .reading import Sheets, alike, bands, chosen, clusters, fit, fitted, tried
 from .scene import FAMILIES, model
-from .ship import BOWS, STERNS
+from .sail import SHIPS
+from .ship import BOWS, STERNS, bare, housed
 
 SPECS = Path(__file__).resolve().parent / "specs"
 
@@ -90,11 +91,11 @@ def width_of(drawn, unit) -> float:
     return float(np.percentile(rows[rows > 0], 75)) / unit
 
 
-def sections(top, rgb, drawn, max_n=6, slopes=1):
+def sections(top, rgb, drawn, max_n=6, slopes=1, colours=1.0):
     """Cut the columns of a side view where its outline or its colours
     change: the split into at most `max_n` runs of columns with the least
     error, a run's outline a line, or level with `slopes` 0, its colours
-    their mean."""
+    their mean, counted `colours` times."""
     n = len(top)
     ys = np.linspace(0, 1, 10)
     feat = []
@@ -114,7 +115,8 @@ def sections(top, rgb, drawn, max_n=6, slopes=1):
             x = np.arange(a, b)
             fit = np.polyfit(x, t[a:b], slopes)
             err = ((np.polyval(fit, x) - t[a:b]) ** 2).sum() * 6
-            err += ((feat[a:b] - feat[a:b].mean(0)) ** 2).sum() / 9000
+            err += colours * ((feat[a:b] - feat[a:b].mean(0)) ** 2).sum() \
+                / 9000
             cost[a, b] = err + 28
     best = [(0.0, [])] + [(np.inf, [])] * n
     for b in range(3, n + 1):
@@ -125,10 +127,11 @@ def sections(top, rgb, drawn, max_n=6, slopes=1):
     return best[n][1] or [(0, n)]
 
 
-def coarse_sections(top, rgb, drawn):
+def coarse_sections(colours: float, top, rgb, drawn):
     """The same of a ship, level ones, at half the size: it is large, and
     its parts are not finer."""
-    cuts = sections(top[::2] // 2, rgb[::2, ::2], drawn[::2, ::2], 10, 0)
+    cuts = sections(top[::2] // 2, rgb[::2, ::2], drawn[::2, ::2], 10, 0,
+                    colours)
     return [(2 * a, min(2 * b, len(top))) for a, b in cuts]
 
 
@@ -241,6 +244,7 @@ class Side:
     the body, its top in each, and the row of the ground."""
 
     def __init__(self, sheets: Sheets, ref: str, left: bool):
+        self.sheets = sheets
         self.rgb, self.drawn = sheets.view(ref)
         at = sheets.cx
         if left:
@@ -352,29 +356,16 @@ def measure_body(sheets: Sheets, keys, prefix) -> dict | None:
     roof_px = width * sheets.roof
     lift = (sheets.cy + roof_px / 2 - (ground + 1)) / sheets.side
 
-    out, seams = [], []
-    for a, b in (coarse_sections if at_sea else sections)(
-            top, left.rgb[:, x0:x1], left.drawn[:, x0:x1]):
-        xs = np.arange(a, b)
-        fit = np.polyfit(xs, top[a:b], 1) if b - a > 3 and not at_sea \
-            else (0, top[a:b].mean())
-        h = [(ground + 1 - np.polyval(fit, x) - roof_px) / sheets.side
-             for x in (a, b - 1)]
-        views = {"side": left.rows(a, b, roof_px)}
-        # The other side has its doors and its lettering elsewhere.
-        if right.drawn.any() and abs(right.x1 - right.x0 - (x1 - x0)) < 4:
-            f = (right.x1 - right.x0) / (x1 - x0)
-            c, d = round(a * f), round(b * f)
-            views["right"] = right.rows(c, max(d, c + 1), roof_px)
-        paints = [painted(sheets, views, width, by) for by in SEAMS]
-        out.append({"s": [round(left.s_of(x0 + a), 3),
-                          round(left.s_of(x0 + b), 3)],
-                    "h": [round(max(v, 0.02), 3) for v in h], **paints[0]})
-        seams.append([p for p in paints[1:] if p])
     thin = left.drawn & ~left.body
     for i, x in enumerate(range(x0, x1)):
         thin[top[i]:, x] = False
-    spec = {"w": round(width, 3), "z": round(lift, 3),
+
+    def described(cuts):
+        """The spec with the sections `cuts` makes, and for each of them its
+        other `SEAMS`."""
+        out, seams = measured_sections(left, right, width, cuts, at_sea)
+        return {
+            "w": round(width, 3), "z": round(lift, 3),
             "ends": [corner(d, sheets.unit, sheets.roof)
                      for d in (b_drawn, f_drawn)], "bevel": 0.12,
             "sections": out,
@@ -386,8 +377,17 @@ def measure_body(sheets: Sheets, keys, prefix) -> dict | None:
             "posts": [[s0, s1, round((lo - roof_px / 2) / sheets.side, 3),
                        round((hi - roof_px / 2) / sheets.side, 3), lean, 0.0,
                        colour] for s0, s1, lo, hi, lean, colour in
-                      posts(thin, left.rgb, left.s_of, ground)]}
-    if "-cargo" in sheets.family and not at_sea \
+                      posts(thin, left.rgb, left.s_of, ground)]}, seams
+    build = partial(model, sheets.family, keys)
+    views = drawn_views(sheets, keys, prefix + "[%s]")
+    carries = sheets.family.endswith("cargo") and prefix == "emptyimage"
+    if at_sea:
+        spec = measure_ship(sheets, key("sw", "sw"), build, views, described)
+        return refined(sheets, keys, left, spec) if carries else spec
+
+    spec, seams = described(sections)
+    out = spec["sections"]
+    if "-cargo" in sheets.family \
             and sum(p[1] - p[0] < STAKE and not p[4]
                     for p in spec["posts"]) > 1:
         # a row of them are stakes, on either side
@@ -411,22 +411,62 @@ def measure_body(sheets: Sheets, keys, prefix) -> dict | None:
                  for i in range(len(out)) if sheets.family != "citycars"),
                *(partial(other_seams, i, paints)
                  for i, paints in enumerate(seams)))
-    if at_sea:
-        spec |= {"deck": 0.08, "plan": ["round", "slim"], "house": 0.7,
+    spec = fitted(build, views, spec, options)
+    return refined(sheets, keys, left, spec) if carries else spec
+
+
+def measured_sections(left: Side, right: Side, width, cuts, level):
+    """The sections that `cuts` makes of a side view, their tops `level` or
+    on a slope, and for each its paints with the edge of the roof elsewhere
+    (`painted`)."""
+    sheets, x0, x1, top = left.sheets, left.x0, left.x1, left.top
+    roof_px = width * sheets.roof
+    out, seams = [], []
+    for a, b in cuts(top, left.rgb[:, x0:x1], left.drawn[:, x0:x1]):
+        xs = np.arange(a, b)
+        line = np.polyfit(xs, top[a:b], 1) if b - a > 3 and not level \
+            else (0, top[a:b].mean())
+        h = [(left.ground + 1 - np.polyval(line, x) - roof_px) / sheets.side
+             for x in (a, b - 1)]
+        views = {"side": left.rows(a, b, roof_px)}
+        # The other side has its doors and its lettering elsewhere.
+        if right.drawn.any() and abs(right.x1 - right.x0 - (x1 - x0)) < 4:
+            f = (right.x1 - right.x0) / (x1 - x0)
+            c, d = round(a * f), round(b * f)
+            views["right"] = right.rows(c, max(d, c + 1), roof_px)
+        paints = [painted(sheets, views, width, by) for by in SEAMS]
+        out.append({"s": [round(left.s_of(x0 + a), 3),
+                          round(left.s_of(x0 + b), 3)],
+                    "h": [round(max(v, 0.02), 3) for v in h], **paints[0]})
+        seams.append([p for p in paints[1:] if p])
+    return out, seams
+
+
+def measure_ship(sheets: Sheets, ref: str, build, views, described) -> dict:
+    """A ship is long, and what lies on its deck in rows, such as hatches,
+    is one section with stretches or one each: cut at its colours, unless
+    the outline alone, which leaves out more, lies better by `SLIM`."""
+    found = []
+    for colours in (1.0, 0.0):
+        spec, _ = described(partial(coarse_sections, colours))
+        spec |= {"deck": 0.08, "plan": ["round", "slim"],
+                 "lines": [[0.0, 0.0], [0.0, 0.035]], "house": 0.7,
                  "rig": []}
-        options = (other_beams, other_decks, other_plans,
-                   tried("house", 0.5, 0.85, 1.0), other_decks,
-                   other_plans, *(partial(other_houses, i)
-                                  for i in range(len(out))))
-    spec = fitted(partial(model, sheets.family, keys),
-                  drawn_views(sheets, keys, prefix + "[%s]"), spec, options)
-    if at_sea:
-        spec["rig"] = rigging(sheets, key("sw", "sw"), spec)
-    if sheets.family.endswith("cargo") and prefix == "emptyimage":
-        spec = refined(sheets, keys, left, spec)
-    return spec
+        each = range(len(spec["sections"]))
+        spec = fitted(build, views, spec, (
+            other_beams, other_decks, other_plans,
+            tried("house", 0.5, 0.85, 1.0), other_decks, other_plans,
+            partial(other_lines, 0), partial(other_lines, 1),
+            *(partial(other_houses, i) for i in each),
+            *(partial(other_roofs, i) for i in each)))
+        spec["rig"] = rigging(sheets, ref, spec)
+        spec = fitted(build, views, spec, [(partial(other_rigs, i), REACH)
+                                           for i in range(len(spec["rig"]))])
+        found.append((fit(build, views, spec) + SLIM * colours, spec))
+    return max(found, key=lambda f: f[0])[1]
 
 
+REACH = 0.003           # what a rig across the ship has to gain
 KINDS = "diamond", "ahead", "behind"
 
 
@@ -649,7 +689,7 @@ def other_roofs(i: int, spec):
 
 
 # Where one sees frames, boilers and tanks narrower than the vehicle, and
-# what a narrower section has to gain.
+# what a narrower section, or a ship cut at its outline alone, has to gain.
 FRAMED = "vehicles/rail-engines", "vehicles/road-cargo"
 SLIM = 0.01
 PLAIN = 0.02            # what a roof without its details has to gain
@@ -713,10 +753,12 @@ def other_places(spec):
 
 
 def other_decks(spec):
-    """How high the hull of a ship is, and where its houses begin."""
-    highest = max(h for sec in spec["sections"] for h in sec["h"])
+    """How high the hull of a ship is, and where its houses begin: not far
+    below its lowest section, or all of the hull would be a house."""
+    tops = [h for sec in spec["sections"] for h in sec["h"]]
     for k in range(3, 30):
-        if 0.01 * k < highest and 0.01 * k != spec["deck"]:
+        if min(tops) - 0.03 < 0.01 * k < max(tops) \
+                and 0.01 * k != spec["deck"]:
             yield {**spec, "deck": 0.01 * k}
 
 
@@ -727,6 +769,19 @@ def other_houses(i: int, spec):
     if max(secs[i]["h"]) > spec["deck"] + 0.03:
         for wide in (0.35, 0.5, 0.65, 0.8, 1.0):
             yield with_section(spec, i, wide=wide)
+
+
+def other_rigs(i: int, spec):
+    """Piece `i` of what stands on the deck, if nothing is on it, as the end of
+    what reaches across, `[share of the beam, whether a wall]`
+    (`ship.gantry`)."""
+    rig = spec["rig"]
+    a, b, z0, z1, _, base = rig[i]
+    if base and b - a < 0.05 and z1 > spec["deck"] + 0.04 \
+            and bare(spec, a, b, z1) and not housed(spec, a, b):
+        for across in product((0.5, 0.75, 1.0), (0, 1)):
+            yield {**spec, "rig": [*rig[:i], [*rig[i], *across],
+                                   *rig[i + 1:]]}
 
 
 def other_beams(spec):
@@ -740,9 +795,21 @@ def other_beams(spec):
 
 
 def other_plans(spec):
-    for stern in STERNS:
-        for bow in BOWS:
-            yield {**spec, "plan": [stern, bow]}
+    """How the hull narrows to its ends, the bow level or rising: a square
+    one would not be found while it rises."""
+    stern_line, (rake, _) = spec["lines"]
+    for stern, bow, rise in product(STERNS, BOWS, (0.0, 0.035)):
+        yield {**spec, "plan": [stern, bow],
+               "lines": [stern_line, [rake, rise]]}
+
+
+def other_lines(end: int, spec):
+    """How far the stern (0) or the bow (1) of a ship leans out over the
+    water, and how much higher than amidships it is."""
+    for line in product((0.0, 0.03, 0.06, 0.09), (0.0, 0.02, 0.035, 0.05)):
+        lines = [*spec["lines"]]
+        lines[end] = list(line)
+        yield {**spec, "lines": lines}
 
 
 # --- Objects --------------------------------------------------------------------
@@ -777,7 +844,9 @@ def main() -> None:
     with ProcessPoolExecutor() as pool:
         for family in args.families:
             sheets = Sheets(args.rev, family)
-            specs = list(pool.map(measure, repeat(sheets), sheets.objects(),
+            measured = [keys for keys in sheets.objects()
+                        if keys["name"] not in SHIPS]
+            specs = list(pool.map(measure, repeat(sheets), measured,
                                   chunksize=8))
             path = SPECS / (family.rsplit("/", 1)[-1] + ".json")
             path.write_text("[\n" + ",\n".join(
