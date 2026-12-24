@@ -32,9 +32,9 @@ indexed by depth tier (0..{last_depth}) and animation frame
 (0..{last_stage}).  All 6 × 32 = 192 cells declared — wasser_t::display
 queries `sea->get_image(depth, stage)` on every depth tier, so missing
 cells flicker the sprite out.  Engine clamps the depth axis at
-`water_depth_levels = count - 2`; flat-only on slope.  See
-landscape/grounds/water_ani/render.py for the renderer and the per-tier
-mean-RGB calibration against the legacy pak128 `water_ani.png`.
+`water_depth_levels = count - 2`.  Only the flat tile is needed:
+`ground_desc_t::init_ground_textures` cuts the water of a sloped shore
+from depth 0.  See landscape/grounds/water_ani/render.py.
 """
 
 
@@ -89,7 +89,7 @@ def main():
         "#",
         "Obj=ground",
         f"Name={obj_name}",
-        "copyright=hextrans",
+        "copyright=Fabio Gonella & hextrans",
         "",
         f"# atlas: {cols} cols x {rows} rows, cells named {asset_name}.<row>.<col>",
         "",
