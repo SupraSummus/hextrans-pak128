@@ -77,7 +77,10 @@ class Look:
 def paved(model, fr: Frame, look: Look, colour, *, zones=(), discs=(),
           lines=(), **kw):
     """The ground of the plot, of `colour`, painted over as by
-    `textures.yard`, under snow in winter.  `render` cuts it to the hex."""
+    `textures.yard`, under smooth snow in winter.  `render` cuts it to
+    the hex."""
+    if look.snow:
+        kw = {}
     out = look.out
     # A line that meets the edge goes on at a right angle to it.
     ends = [(s, p, out(s), out(p), *rest) for s0, p0, s1, p1, *rest in lines

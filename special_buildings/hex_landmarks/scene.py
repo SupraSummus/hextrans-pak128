@@ -5,7 +5,8 @@ Forty-eight landmarks, each its own `.dat` under
 `special_buildings/monuments`, `city` and `landscape`.  `LANDMARKS`
 maps each building's name to a function that builds it in the frame of
 the side it faces, in the module named after its folder, on the plot of
-`tools/threed/plot.py`.  A building with one layout faces SE, so it
+`tools/threed/plot.py`, with the trees and flowers they share in
+`parts.py`.  A building with one layout faces SE, so it
 shows two sides as pak128's did; one with two faces S and SE.  Winter,
 where the `.dat` has it, puts snow on roofs and lawns.
 
