@@ -79,12 +79,12 @@ def render_shore(slope: int, water_mask: int,
     ys = np.arange(geom.h, dtype=np.uint32)
     gx, gy = np.meshgrid(xs, ys)
     # Symmetric ±0.2 dither — keeps a soft gritty edge ~3 px wide
-    # without smearing the wet/dry boundary.  Threshold 0.65 biases
+    # without smearing the wet/dry boundary.  Threshold 0.6 biases
     # the cut further toward land so the bake reads as "land tile
     # with a water bite", not "half-and-half blend".
     jitter = (hex_synth.hash_noise01(gx, gy) - 0.5) * 0.4
 
-    is_wet = silhouette & ((wetness + jitter) >= 0.65)
+    is_wet = silhouette & ((wetness + jitter) >= 0.6)
     is_dry = silhouette & ~is_wet
 
     buf = np.zeros((geom.h, geom.w, 4), dtype=np.uint8)

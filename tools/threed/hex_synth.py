@@ -554,11 +554,14 @@ def hash_noise01(x: np.ndarray, y: np.ndarray) -> np.ndarray:
 
 def centre_fan_field(slope: int, corner_values,
                      geom: HexGeom) -> np.ndarray:
-    """Per-pixel barycentric mix over the slope's 6 centre-fan triangles.
+    """Per-pixel mix of the corners over the slope's 6 centre-fan triangles.
 
-    Each triangle `(corner_i, corner_(i+1), centre)` gets a 2D
-    barycentric interpolation of `(corner_values[i],
-    corner_values[i+1], 0)`.  Pixels outside every
+    A pixel takes the mix of its triangle's two corners, by its bearing,
+    times its distance from the centre, 1 at a corner.
+    So a line of equal strength is an arc round the centre,
+    as pak128's shores curve round a corner,
+    and along the outline it depends on the edge alone, so that
+    neighbours meet.  Pixels outside every
     centre-fan triangle (rare slivers near the silhouette boundary)
     are 0 — only `silhouette_mask` decides
     whether they get painted at all.
@@ -591,7 +594,10 @@ def centre_fan_field(slope: int, corner_values,
         v = ((cy - ay) * (px - cx) + (ax - cx) * (py - cy)) / denom
         w = 1.0 - u - v
         in_tri = (u >= 0) & (v >= 0) & (w >= 0) & ~assigned
-        field[in_tri] = u[in_tri] * aw + v[in_tri] * bw
+        u, v = u[in_tri], v[in_tri]
+        # corners a and b are 60 degrees apart, both at distance 1
+        distance = np.sqrt(u * u + u * v + v * v)
+        field[in_tri] = (u * aw + v * bw) / (u + v) * distance
         assigned |= in_tri
 
     return field
