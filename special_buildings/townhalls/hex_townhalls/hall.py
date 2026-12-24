@@ -13,8 +13,8 @@ from .parts import (
     fountain, gallery, gateway, portal, ridge_along_p, ridge_along_s,
     side_steps, tower, windows, wing)
 
-COBBLE, KERB = (146, 154, 142), (232, 230, 190)
-TOPIARY, YEW = (92, 128, 70), (96, 100, 58)
+COBBLE, KERB = (136, 140, 120), (232, 230, 190)
+TOPIARY, YEW = (62, 112, 48), (84, 92, 46)
 CLIPPED = ((0.0, 0.8), (0.1, 1.0), (0.3, 0.98), (0.55, 0.8), (0.78, 0.55),
            (0.93, 0.28), (1.0, 0.04))
 
@@ -36,7 +36,7 @@ def cobbles(model, beds, kerbs=()):
 
 def topiary(model, s, p, h=0.7, r=0.155, colour=TOPIARY):
     tree(model, FR, s, p, h, r, colour, CLIPPED, foot=0.03, evergreen=True,
-         bark=(130, 96, 58))
+         dense=True, bark=(130, 96, 58))
 
 
 # --- One wing, or two under a tower -------------------------------------------
@@ -70,7 +70,8 @@ def small_hall(phase=0, *, eave=EAVE, towered=False) -> Model:
     windows(model, "p", p0, (s1 - 0.17, s1 - 0.4), eave)
     portal(model, s1, p1, eave)
     fountain(model, 0.655, -0.083, phase)
-    for s, p in ((0.747, -0.707), (0.79, 0.705), (-0.58, 0.78)):
+    # The third stood where the taller ones have their side wing.
+    for s, p in ((0.747, -0.707), (0.79, 0.705), (-0.58, 0.78))[:3 - towered]:
         topiary(model, s, p)
     return model
 

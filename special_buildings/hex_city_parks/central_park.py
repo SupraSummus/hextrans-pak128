@@ -8,6 +8,7 @@ rest to the engine's ground.
 """
 from __future__ import annotations
 
+import functools
 import itertools
 
 from tools.threed.factory_kit import fence
@@ -17,7 +18,7 @@ from tools.threed.props import (
 from tools.threed.render import Model
 from tools.threed.solids import add_block
 from tools.threed.textures import masonry, render_coat, yard
-from tools.threed.trees import BROAD, MOUND, SKIRTS, SPINDLE, ragged
+from tools.threed.trees import BROAD, MOUND, SKIRTS, SPINDLE, clumped, ragged, tree
 
 from .pools import pools
 
@@ -64,14 +65,14 @@ POOLS = (
     [(0.85, 3.18), (0.87, 3.5), (0.97, 3.44), (0.95, 3.16)],
     [(0.08, 3.42), (0.01, 3.58), (0.07, 3.58), (0.15, 3.4)])
 
-GROWN = 1.18
 LAMPS = ((0.92, 1.89), (0.93, 1.2), (0.86, 0.23), (0.13, 0.15), (0.88, -0.84),
          (-0.69, 0.05), (0.92, -2.15), (-0.5, -2.2), (0.94, -2.68),
          (0.19, -2.84), (-1.14, -1.2))
-# `(s, p, height, radius)` of the trees of each kind, as they measure on
-# the sheet; the ragged edge of a crown is made up for by `GROWN`.
+dense = functools.partial(tree, dense=True)
+# How the trees of each kind are made, and `(s, p, height, radius)` of
+# each as they measure on the sheet.
 TREES = (
-    (dict(colour=(66, 142, 24), outline=SPINDLE, foot=0.06), (
+    (dense, dict(colour=(74, 160, 26), outline=SPINDLE, foot=0.06), (
         (0.77, -2.67, 0.41, 0.06), (1.06, -2.24, 0.34, 0.06),
         (1.05, -2.73, 0.33, 0.06), (1.12, 0.17, 0.49, 0.08),
         (1.03, 0.55, 0.67, 0.1), (1.08, 1.33, 0.37, 0.06),
@@ -79,32 +80,32 @@ TREES = (
         (-0.09, 3.6, 0.68, 0.1), (0.22, 3.6, 0.66, 0.1),
         (0.83, 3.44, 0.89, 0.1), (1.06, 3.38, 0.74, 0.1),
         (0.99, 3.6, 0.78, 0.1))),
-    (dict(colour=(52, 130, 40), outline=SPINDLE, foot=0.07), (
+    (dense, dict(colour=(48, 136, 44), outline=SPINDLE, foot=0.07), (
         (-1.08, -3.48, 1.2, 0.15), (-1.08, -3.12, 1.2, 0.15),
         (0.05, -1.36, 1.2, 0.15), (0.02, -1.15, 0.9, 0.11))),
-    (dict(colour=(92, 126, 22), outline=BROAD, foot=0.1), (
+    (clumped, dict(colour=(98, 136, 22)), (
         (-0.35, -3.4, 0.94, 0.25), (0.93, -1.41, 0.82, 0.28))),
-    (dict(colour=(26, 68, 22), outline=MOUND, foot=0.16), (
+    (dense, dict(colour=(34, 82, 34), outline=MOUND, foot=0.16), (
         (-0.48, -2.81, 0.51, 0.2), (0.15, -1.06, 0.53, 0.21),
         (0.94, -1.97, 0.61, 0.21), (0.08, 0.27, 0.61, 0.21),
         (0.96, -0.39, 0.7, 0.24), (0.83, -0.6, 0.51, 0.21),
         (-0.63, 1.89, 0.51, 0.21), (0.15, 2.38, 0.41, 0.21),
         (0.74, 3.07, 0.53, 0.22), (-0.95, 3.5, 0.46, 0.15))),
-    (dict(colour=(128, 158, 52), outline=BROAD, foot=0.1), (
+    (clumped, dict(colour=(134, 168, 52)), (
         (-1.04, -2.08, 0.6, 0.15), (-1.08, -0.2, 0.54, 0.14),
         (-1.08, 0.11, 0.53, 0.14), (-1.06, 2.31, 0.5, 0.16))),
-    (dict(colour=(70, 118, 80), outline=MOUND, foot=0.08), (
+    (dense, dict(colour=(70, 118, 80), outline=MOUND, foot=0.08), (
         (-1.0, -1.59, 0.54, 0.21), (-0.84, 3.33, 0.91, 0.22),
         (-0.43, 3.48, 0.59, 0.21))),
-    (dict(colour=(22, 98, 24), outline=SKIRTS, foot=0.06, evergreen=True), (
+    (dense, dict(colour=(22, 98, 24), outline=SKIRTS, foot=0.06, evergreen=True), (
         (-1.02, -0.93, 0.68, 0.2), (0.91, -1.02, 0.59, 0.15),
         (1.02, 0.91, 0.67, 0.2), (-1.02, 1.32, 0.68, 0.21),
         (0.81, 2.12, 0.61, 0.2))),
-    (dict(colour=(50, 60, 18), outline=SKIRTS, foot=0.05, evergreen=True), (
+    (dense, dict(colour=(50, 60, 18), outline=SKIRTS, foot=0.05, evergreen=True), (
         (0.34, -2.56, 0.88, 0.28),)),
-    (dict(colour=(44, 110, 62), outline=BROAD, foot=0.2), (
+    (ragged, dict(colour=(44, 110, 62), outline=BROAD, foot=0.2), (
         (-0.24, -1.45, 0.92, 0.27), (-0.19, 2.19, 1.35, 0.39))),
-    (dict(colour=(40, 82, 40), outline=BROAD, foot=0.28), (
+    (ragged, dict(colour=(40, 82, 40), outline=BROAD, foot=0.28), (
         (-1.0, 0.45, 0.59, 0.21), (-0.58, -0.33, 0.53, 0.21),
         (0.59, -0.58, 0.53, 0.16), (1.02, 1.52, 0.51, 0.2),
         (0.85, 2.54, 0.49, 0.2))))
@@ -176,9 +177,9 @@ def central_park():
         FR, GRASS, lines=gravel, blotch=0.24, grain=0.24), WATER, POOLS))
     wall(model)
     furniture(model)
-    for look, places in TREES:
+    for grow, look, places in TREES:
         for s, p, h, r in places:
-            ragged(model, FR, s, p, 1.05 * h, GROWN * r, **look)
+            grow(model, FR, s, p, h, r, **look)
     for s, p, r in SHRUBS:
         shrub(model, FR, s, p, r, colour=(38, 92, 34))
     return model

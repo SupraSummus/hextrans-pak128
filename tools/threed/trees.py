@@ -39,6 +39,9 @@ SHELLS = ((0.66, 0.6, 0.0), (0.84, 0.9, 0.4), (1.0, 1.15, 0.5))
 # Of an airy tree, whose boughs show through: no core and small leaves.
 AIRY = ((0.72, 1.05, 0.45), (1.0, 1.45, 0.62))
 
+# Of a dense tree, a rounded mass with a lit and a shaded side.
+DENSE = ((0.94, 0.72, 0.0), (1.0, 1.02, 0.3))
+
 
 def shell(model, fr: Frame, s, p, z0, z1, r, outline, shader, bulge, n=9):
     """The outline turned round the axis at `(s, p)`, each corner moved
@@ -78,20 +81,22 @@ def boughs(model, fr: Frame, s, p, z0, z1, r, thick, bark=BARK, n=9):
 
 
 def tree(model, fr: Frame, s, p, h, r, colour, outline=BROAD, *, z=0.0,
-         foot=0.22, evergreen=False, bark=BARK, airy=False):
+         foot=0.22, evergreen=False, bark=BARK, airy=False,
+         dense=False):
     """A tree `h` tall on `z`, its crown `r` round from `foot * h` up.
-    `bark` is that of the trunk and the boughs."""
+    `bark` is that of the trunk and the boughs.  An `airy` crown shows its
+    boughs, a `dense` one only leaves."""
     z0, z1 = z + foot * h, z + h
     if foot:
         add_frustum(model, fr, s, p, 0.008 + 0.02 * h, 0.006 + 0.008 * h,
                     z, z + 0.75 * h, bark, n=6)
     if not evergreen:
-        boughs(model, fr, s, p, z0, z1, r, 0.012 + (not airy) * 0.012 * h,
+        boughs(model, fr, s, p, z0, z1, r * (0.8 if dense else 1.0), 0.012 + (not airy) * 0.012 * h,
                bark)
     centre = fr.world(s, p, 0)[:2]
-    size = 0.035 if airy else 0.03 + 0.18 * r
-    for layer, (reach, tone, gaps) in enumerate(AIRY if airy else SHELLS,
-                                                 start=airy):
+    size = 0.035 if airy or dense else 0.03 + 0.18 * r
+    shells = AIRY if airy else DENSE if dense else SHELLS
+    for layer, (reach, tone, gaps) in enumerate(shells, start=airy):
         coat = foliage(colour, size, centre, tone, gaps, layer)
         if evergreen:
             coat.winter = foliage(colour, size, centre, tone, gaps, layer,
@@ -101,7 +106,17 @@ def tree(model, fr: Frame, s, p, h, r, colour, outline=BROAD, *, z=0.0,
         else:
             coat.winter = None
         shell(model, fr, s, p, z0, z0 + (z1 - z0) * (0.9 + 0.1 * reach),
-              reach * r, outline, coat, 0.05 if evergreen else 0.18)
+              reach * r, outline, coat, 0.05 if evergreen else 0.1 if dense else 0.18)
+
+
+def clumped(model, fr: Frame, s, p, h, r, colour, *, foot=0.1, **look):
+    """A tree whose crown is four rounded clumps, each lit on its own."""
+    for k, (a, b, top, w) in enumerate((
+            (0.0, 0.0, 1.0, 0.62), (0.42, 0.36, 0.76, 0.56),
+            (0.36, -0.44, 0.68, 0.56), (-0.36, -0.3, 0.82, 0.56))):
+        tree(model, fr, s + a * r, p + b * r, top * h, w * r,
+             [(1.0 - 0.05 * k) * c for c in colour], MOUND, foot=foot,
+             dense=True, **look)
 
 
 def ragged(model, fr: Frame, s, p, h, r, colour, outline=BROAD, *, z=0.0,
