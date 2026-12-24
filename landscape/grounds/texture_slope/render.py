@@ -63,8 +63,8 @@ def render_slope(slope: int, corner_mask: int,
     own biome wins at the centre even when every corner
     transitions, so a tile reads as "own biome with a transition
     bite" rather than a 50/50 blend (same land-bias structure as
-    `texture_shore`, looser parameters).  Band thresholds: 0.5
-    (RED→GREEN) and 0.85 (GREEN→BLUE), with a ±0.4 hashed-noise
+    `texture_shore`, looser parameters).  Band thresholds: 0.46
+    (RED→GREEN) and 0.8 (GREEN→BLUE), with a ±0.4 hashed-noise
     jitter — wider grit than shore's ±0.2, so band boundaries
     feather across ~6 px rather than collapsing toward a 3 px line.
     Note the snowline path reuses this atlas: biasing toward RED
@@ -83,8 +83,8 @@ def render_slope(slope: int, corner_mask: int,
     jitter = (hex_synth.hash_noise01(gx, gy) - 0.5) * 0.8
     s = strength + jitter
 
-    is_blue  = silhouette & (s >= 0.85)
-    is_green = silhouette & (s >= 0.5) & ~is_blue
+    is_blue  = silhouette & (s >= 0.8)
+    is_green = silhouette & (s >= 0.46) & ~is_blue
     is_red   = silhouette & ~is_blue & ~is_green
 
     buf = np.zeros((geom.h, geom.w, 4), dtype=np.uint8)
