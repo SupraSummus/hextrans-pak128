@@ -6,6 +6,6 @@ climates=desert
 seasons=4
 
 image[0][0]=cactus002_4_hex.0.0
-image[0][1]=cactus002_4_hex.0.1
-image[0][2]=cactus002_4_hex.0.2
-image[0][3]=cactus002_4_hex.0.3
+image[0][1]=cactus002_4_hex.0.0
+image[0][2]=cactus002_4_hex.0.0
+image[0][3]=cactus002_4_hex.0.0
