@@ -39,7 +39,7 @@ from tools.threed.special_colours import PLAYER
 from tools.threed.square_diff import straights
 from tools.threed.viaduct import Plan, Straight, beam
 from tools.threed.way import edge_frame
-from tools.threed.way_bake import Layer, bake_way_atlases, dat_image_lines
+from tools.threed.way_bake import Layer, bake_way_atlases
 from tools.threed.way_surface import APOTHEM
 from tools.threed.wires import WIRE, bar, far_side, layer_at, piece, runs
 
@@ -525,11 +525,9 @@ def square_views():
 
 
 def bake_object(stem: str, name: str, cs: wt.CrossSection) -> None:
-    kw = dict(has_double_slopes=True,
-              layers=(BACK, FRONT) if isinstance(cs, Overhead) else (BACK,))
-    bake_way_atlases(cs, out_dir=CATENARY_DIR, name=stem, **kw)
-    rewrite_images(CATENARY_DIR / f"{stem}.dat",
-                   {name: dat_image_lines(stem, season=None, **kw)})
+    rewrite_images(CATENARY_DIR / f"{stem}.dat", {name: bake_way_atlases(
+        cs, out_dir=CATENARY_DIR, name=stem, season=None,
+        has_double_slopes=True, layers=(BACK, FRONT))})
 
 
 def bake_pakset() -> None:

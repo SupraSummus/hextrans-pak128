@@ -23,16 +23,7 @@ STONE = replace(BLOCKS, colour=(222, 194, 170), w=0.12, h=0.05)
 COPING = (222, 210, 188)
 OAK, IRON = (118, 80, 46), (70, 72, 78)
 WHITE, BLACK = (236, 236, 232), (36, 36, 40)
-HALF_W = 0.42
-
-
-@dataclass(frozen=True)
-class Coping:
-    """The stones along the water."""
-
-    def build(self, model, plan, half_w):
-        for side in plan.sides(half_w - 0.035):
-            vd.strip(model, side, 0.0, 0.015, COPING, thick=0.035, layer=None)
+HALF_W = 0.45
 
 
 @dataclass(frozen=True)
@@ -74,8 +65,8 @@ class LockGates:
 
 WATER_BRIDGE = replace(
     rb.arches("water_bridge", vd.Viaduct(
-        CanalSurface(CANAL_030), HALF_W,
-        (vd.Arcade(STONE, pier=0.17), Coping())), ramp2=True),
+        CanalSurface(replace(CANAL_030, outer_w=HALF_W, coping=COPING)),
+        HALF_W, (vd.Arcade(STONE, pier=0.17),)), ramp2=True),
     sides=(MooringPosts(), LockGates()), high=False)
 
 square_views = partial(br.square_views, (WATER_BRIDGE,), ROOT, "Canals.dat")

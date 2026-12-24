@@ -41,12 +41,12 @@ TIERS = {
         rp.GUARD_RAIL)),
     "highway_110_elevated": vd.Viaduct(road(rp.HIGHWAY_110), 0.485, (
         vd.Slab(0.09, CONCRETE),
-        vd.Columns((0.075, 0.0), CONCRETE, (-0.35, 0.0, 0.35), round_=True),
-        rp.HIGH_RAIL)),
+        vd.Columns((0.055, 0.0), CONCRETE, (-0.35, 0.0, 0.35), round_=True),
+        rp.GUARD_RAIL)),
     "highway_130_elevated": vd.Viaduct(road(rp.HIGHWAY_130), 0.485, (
         vd.Slab(0.07, CONCRETE),
         vd.Columns((0.1, 0.11), CONCRETE, (-0.3, 0.3)),
-        rp.HIGH_RAIL)),
+        rp.GUARD_RAIL)),
     "highway_200_elevated": vd.Viaduct(road(rp.HIGHWAY_200), 0.485, (
         vd.Slab(0.07, CONCRETE),
         vd.Stem((0.12, 0.26), (0.16, 0.42), CONCRETE, neck=-0.4),

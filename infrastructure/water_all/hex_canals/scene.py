@@ -1,10 +1,13 @@
-"""The two canal tiers for the hex grid, painted like the roads.
+"""The two canals for the hex grid, painted like the roads.
 
-A canal is a road tier's painted cross-section with water for the
-carriageway: `CanalSurface` reuses `RoadSurface` (centreline field,
-bands, junctions) and paints rippled water between banks, stone
-for `canal_030` and earth and reeds for the older `canal_020`.  The bake
-writes the same three atlases as a road (`tools/threed/way_bake.py`),
+A canal lies between walls whose copings are level with the ground:
+rubble along the narrow `canal_020`, concrete along `canal_030`,
+which is as wide as the tile's edge, as in pak128.
+Of the far wall the camera sees a strip over the water.
+Up a slope a canal climbs in a lock:
+its walls stand level with the upper end.
+
+The bake writes the same atlases as a road (`tools/threed/way_bake.py`),
 without the double slopes a canal never takes,
 and a pool for a canal tile with no neighbour.
 
@@ -12,76 +15,89 @@ and a pool for a canal tile with no neighbour.
 """
 from __future__ import annotations
 
+from dataclasses import dataclass
+from functools import partial
 from pathlib import Path
 
 import numpy as np
 
-from infrastructure.roads.road_params import (
-    CLEAN, SIDEWALK, RoadParams, RoadSurface)
-from tools.threed.building_kit import rewrite_images
-from tools.threed.hex_synth import value_noise
-from tools.threed.way_bake import bake_way_atlases, dat_image_lines
+from tools.threed import viaduct as vd
+from tools.threed import way_surface as ws
+from tools.threed.building_kit import AMBIENT, rewrite_images
+from tools.threed.render import engine_z_per_step
+from tools.threed.square_diff import straights
+from tools.threed.stonework import CONCRETE, RUBBLE, Stone
+from tools.threed.way import HEX_OPPOSITE_EDGE, edge_midpoint
+from tools.threed.way_bake import back_front, bake_way_atlases
 
 WATER_DIR = Path(__file__).resolve().parent.parent
-# pak128's water, and how much a ripple lightens or darkens each channel.
-WATER, RIPPLE = (80, 92, 118), (76, 70, 54)
-
-CANAL_020 = RoadParams(
-    name="canal_020", surface="water", surface_color=WATER,
-    half_w=0.3, verge=CLEAN,
-)
-CANAL_030 = RoadParams(
-    name="canal_030", surface="water", surface_color=WATER,
-    half_w=0.32, verge=SIDEWALK, verge_color=(150, 140, 124),
-    verge_half_w=0.42,
-)
-EARTH = (122, 100, 70)
-REED = (96, 120, 58)
+COPING_W = 0.03
 
 
-class CanalSurface(RoadSurface):
-    """Water between banks; no markings."""
+@dataclass(frozen=True)
+class CanalParams:
+    name: str
+    outer_w: float              # to the outside of the copings
+    wall: Stone
+    coping: tuple[int, int, int]
+    grit: float                 # how rough the walls are
 
-    def __init__(self, params: RoadParams) -> None:
-        super().__init__(params)
-        self.swept_w = params.half_w        # no snow on the water
 
-    def _material(self, f, noise, pixel, *, junction):
-        # Ripples lie level in the picture, whichever way the canal runs.
-        sx, sy = pixel
-        tone = 0.75 * value_noise(sx / 6, sy / 1.7, 1) \
-            + 0.25 * noise[1] - 0.5
-        return np.array(WATER) + tone[:, None] * np.array(RIPPLE)
+CANAL_020 = CanalParams("canal_020", 0.34, RUBBLE, (192, 187, 176), 0.7)
+CANAL_030 = CanalParams("canal_030", 0.5, CONCRETE, (182, 183, 186), 0.1)
 
-    def _verge(self, f, noise, rgb):
+
+class CanalSurface(ws.Painted):
+    depth = 0.045
+    wander = 0.0
+
+    def __init__(self, params: CanalParams) -> None:
+        self.params = params
+        self.outer_w = params.outer_w
+        self.half_w = params.outer_w - COPING_W
+        self.swept_w = self.half_w          # no snow on the water
+
+    def shade(self, f, sx, sy, *, legs=2, edge=None):
         p = self.params
-        if p.verge == SIDEWALK:
-            keep = super()._verge(f, noise, rgb)
-            # A coping stone along the water's edge.
-            edge = (f.d >= p.half_w) & (f.d < p.half_w + 0.03)
-            rgb[edge] = np.array((196, 188, 172)) * \
-                (0.94 + 0.1 * noise[0][edge])[:, None]
-            return keep
-        # Earth bank, reeds along the water.
-        n1, n2, n3 = noise
-        bank = (f.d >= p.half_w - 0.04) & (f.d < p.half_w + 0.05)
-        rgb[bank] = np.array(EARTH) * (0.85 + 0.3 * n1[bank])[:, None]
-        reed = bank & (n3 > 0.55)
-        rgb[reed] = np.array(REED) * (0.8 + 0.4 * n2[reed])[:, None]
-        return f.d < p.half_w + 0.03 + 0.03 * n3
+        n1 = ws.pixel_noise(sx, sy, 1)
+        rgb = ws.ripples(sx, sy)
+        wall = f.beyond > self.half_w
+        rgb[wall] = np.array(p.wall.colour) * (
+            f.lit * (1 + p.grit * (n1 - 0.5)))[wall, None]
+        rgb[f.d > self.half_w] = p.coping
+        rgb[f.d > self.half_w] *= (0.96 + 0.08 * n1)[f.d > self.half_w, None]
+        return rgb / ws.FLAT_SHADE, f.d < self.outer_w
 
-    def _markings(self, f, noise, rgb, legs, edge):
-        pass
+    def paint_climb(self, model, edges, low_edge, steps) -> None:
+        """The walls of the lock."""
+        low = np.array(edge_midpoint(low_edge))
+        up = np.array(edge_midpoint(HEX_OPPOSITE_EDGE[low_edge])) - low
+        top, p = engine_z_per_step(steps), self.params
+
+        def water(side, t):
+            return top * float((side.point(t) - low) @ up / (up @ up))
+
+        first = len(model.quads)
+        for side in vd.Plan(edges).sides(self.outer_w):
+            vd.strip(model, side, partial(water, side), top, p.wall.colour,
+                     shader=p.wall.coat, thick=COPING_W, layer=None)
+            vd.strip(model, side, top, top + 0.012, p.coping,
+                     thick=COPING_W, layer=None)
+        vd.relight(model, first, AMBIENT, self.ambient)
+
+
+def square_views():
+    return [v for p in (CANAL_020, CANAL_030)
+            for v in straights(f"infrastructure/water_all/{p.name}.dat/"
+                               f"{p.name}", CanalSurface(p))]
 
 
 def bake_pakset() -> None:
     for params in (CANAL_020, CANAL_030):
-        bake_way_atlases(CanalSurface(params), out_dir=WATER_DIR,
-                         name=params.name, lone=True, winter=True)
-        rewrite_images(WATER_DIR / f"{params.name}.dat",
-                       {params.name: dat_image_lines(params.name,
-                                                     lone=True,
-                                                     winter=True)})
+        rewrite_images(WATER_DIR / f"{params.name}.dat", {
+            params.name: bake_way_atlases(
+                CanalSurface(params), out_dir=WATER_DIR, name=params.name,
+                lone=True, winter=True, layers=back_front())})
 
 
 if __name__ == "__main__":

@@ -9,8 +9,8 @@ threads a `CrossSection` through `for_edges_paths` / `lay_axis_slope`
 
 Caller responsibility shrinks to: define a `CrossSection`, point at
 an output dir, declare whether the tier has `has_double_slopes`.
-`dat_image_lines` gives the `.dat` keys of the cells this writer lays
-down; the key vocabulary is the engine's
+The writer returns the `.dat` lines that key the cells it lays down, in
+the vocabulary of the engine's
 `descriptor/way_image_keys::slope_slot_keys`.
 """
 from __future__ import annotations
@@ -61,17 +61,21 @@ def camera(drop: int, ambient: float) -> HexCamera:
     return HexCamera(anchor_y=HexGeom().mid_y - drop, ambient=ambient)
 
 
-def _render(cs: wt.CrossSection, layer: Layer, winter: bool, lay, *args):
+def _render(cs: wt.CrossSection, layer: Layer, winter: bool, lay):
     m = Model()
-    lay(m, *args)
+    lay(cs, m)
     if winter:
         m = snowed(m, face_shade((0.0, 0.0, 1.0), cs.ambient))
     return render_owned(m, camera(layer.drop, cs.ambient), layer.name)
 
 
-def render_flat(cs: wt.CrossSection, edges, layer: Layer = Layer(),
-                winter: bool = False):
-    return _render(cs, layer, winter, cs.paint_edges, edges)
+def flat(edges):
+    """`lay(cs, model)` for the way through `edges` on level ground."""
+    return lambda cs, model: cs.paint_edges(model, edges)
+
+
+def render_flat(cs: wt.CrossSection, edges):
+    return _render(cs, Layer(), False, flat(edges))
 
 
 def slope_cells(has_double_slopes: bool) -> dict[str, list]:
@@ -102,72 +106,52 @@ def bake_way_atlases(cs: wt.CrossSection, *, out_dir: Path, name: str,
                      has_double_slopes: bool = False,
                      lone: bool = False, slopes: bool = True,
                      layers: tuple[Layer, ...] = (Layer(),),
-                     winter: bool = False) -> None:
-    """Bake the hex atlases for one way asset.
+                     winter: bool = False,
+                     season: int | None = 0) -> list[str]:
+    """Bake the hex atlases for one way asset and return the `.dat`
+    lines that key their cells.
 
     - `<name>_hex.png` — 8×8 ribi atlas (63 cells, last slot empty),
       in `HEX_ENTRIES` popcount-then-ribi order.
-    - `<name>_hex_slope.png`, when `slopes` — axis crossings.  1×6 for single-height
-      only; 2×6 for `has_double_slopes` tiers (row 0 single, row 1
-      `0→2` double).
-    - `<name>_hex_slope_half.png`, when `slopes` — half-slope stubs (way ends on the
-      ramp's low or high edge).  2×6 (row 0 = low halves, row 1 =
-      high halves) for single-height only; 4×6 with rows 2-3 carrying
-      the matching double-height variants when `has_double_slopes`.
+    - `<name>_hex_slope.png`, when `slopes` — axis crossings.  1×6 for
+      single-height only; 2×6 for `has_double_slopes` tiers (row 0
+      single, row 1 `0→2` double).
+    - `<name>_hex_slope_half.png`, when `slopes` — half-slope stubs (way
+      ends on the ramp's low or high edge).  2×6 (row 0 = low halves,
+      row 1 = high halves) for single-height only; 4×6 with rows 2-3
+      carrying the matching double-height variants when
+      `has_double_slopes`.
     - `<name>_hex_lone.png`, when `lone` — the way through no edge,
       for `Image[-]`, a tile with no neighbour.
 
     Each of `layers` gets a set of these atlases, `<name>_hex<suffix>*`,
     and with `winter` one under snow (`snow.snowed`),
-    `<name>_hex_winter<suffix>*`.
+    `<name>_hex_winter<suffix>*`.  An atlas of a further layer with
+    nothing drawn on it is left out, and so are its keys; the first
+    layer is kept whole, as the engine wants an `Image[-]`.
 
-    `dat_image_lines` gives the `.dat` key of each cell.
+    The keys are of `season`; a way object has none, `None`.
     """
-    for layer, snow in product(layers, (False, True)[:1 + winter]):
-        stem = f"{name}_hex{WINTER * snow}{layer.suffix}"
-        for suffix, cells in (slope_cells(has_double_slopes).items()
-                              if slopes else ()):
-            bake_atlas(out_png=out_dir / f"{stem}{suffix}.png",
-                       entries=[(keys[0], partial(_render, cs, layer, snow,
-                                                  partial(lay, cs)))
-                                for keys, lay in cells],
-                       cols_per_row=6)
-        bake_atlas(out_png=out_dir / f"{stem}.png",
-                   entries=[(ribi, partial(render_flat, cs, edges, layer,
-                                     snow))
-                            for ribi, edges in HEX_ENTRIES],
-                   cols_per_row=8)
-        if lone:
-            bake_atlas(out_png=out_dir / f"{stem}_lone.png",
-                       entries=[("-", partial(render_flat, cs, (), layer,
-                                           snow))])
-
-
-def dat_image_lines(name: str, *, season: int | None = 0,
-                    has_double_slopes: bool = False,
-                    lone: bool = False, slopes: bool = True,
-                    layers: tuple[Layer, ...] = (Layer(),),
-                    winter: bool = False) -> list[str]:
-    """The `.dat` lines keying the cells `bake_way_atlases` writes for
-    `name`, for one season, or for a way object, which has none, with
-    `season=None`; with `winter` for both."""
+    sheets = [("_lone", 1, [(["Image[-]"], flat(()))])] if lone else []
+    sheets += [("", 8, [([f"Image[{ribi}]"], flat(edges))
+                        for ribi, edges in HEX_ENTRIES])]
+    if slopes:
+        sheets += [(suffix, 6, cells) for suffix, cells
+                   in slope_cells(has_double_slopes).items()]
     lines = []
-    if winter:
-        lines = dat_image_lines(
-            name, has_double_slopes=has_double_slopes, lone=lone,
-            slopes=slopes, layers=layers)
-        season = 1
-    k = "" if season is None else f"[{season}]"
-    for layer in layers:
-        prefix = layer.key
-        stem = f"{name}_hex{WINTER * winter}{layer.suffix}"
+    for snow, layer, (suffix, cols, cells) in product(
+            (False, True)[:1 + winter], layers, sheets):
+        stem = f"{name}_hex{WINTER * snow}{layer.suffix}{suffix}"
+        out_png = out_dir / f"{stem}.png"
+        images = [_render(cs, layer, snow, lay) for _, lay in cells]
+        if layer != layers[0] and not any(im[..., 3].any() for im in images):
+            out_png.unlink(missing_ok=True)
+            continue
+        bake_atlas(out_png=out_png, cols_per_row=cols,
+                   entries=[(keys[0], lambda im=im: im)
+                            for (keys, _), im in zip(cells, images)])
+        k = "" if season is None else f"[{season + snow}]"
         at = f",0,{layer.drop}" if layer.drop else ""
-        if lone:
-            lines.append(f"{prefix}Image[-]{k}={stem}_lone.0.0{at}")
-        lines += [f"{prefix}Image[{label}]{k}={stem}.{i // 8}.{i % 8}{at}"
-                  for i, (label, _) in enumerate(HEX_ENTRIES)]
-        for suffix, cells in (slope_cells(has_double_slopes).items()
-                              if slopes else ()):
-            lines += [f"{prefix}{key}{k}={stem}{suffix}.{i // 6}.{i % 6}{at}"
-                      for i, (keys, _) in enumerate(cells) for key in keys]
+        lines += [f"{layer.key}{key}{k}={stem}.{i // cols}.{i % cols}{at}"
+                  for i, (keys, _) in enumerate(cells) for key in keys]
     return lines

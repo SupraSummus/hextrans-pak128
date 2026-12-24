@@ -19,7 +19,7 @@ from infrastructure.rail_tracks.rail_params import (
     FINE, BallastBand, RailCrossSection, RailParams)
 from tools.threed.building_kit import rewrite_images
 from tools.threed.square_diff import straights
-from tools.threed.way_bake import bake_way_atlases, dat_image_lines
+from tools.threed.way_bake import bake_way_atlases
 
 TRAM_DIR = Path(__file__).resolve().parent.parent
 
@@ -64,12 +64,10 @@ TIERS = (
 
 def bake_pakset() -> None:
     for p in TIERS:
-        kw = dict(has_double_slopes=p.has_double_slopes, lone=True,
-                  winter=not p.swept)
-        bake_way_atlases(RailCrossSection(p), out_dir=TRAM_DIR, name=p.name,
-                         **kw)
-        rewrite_images(TRAM_DIR / f"{p.name}.dat",
-                       {p.name: dat_image_lines(p.name, **kw)})
+        rewrite_images(TRAM_DIR / f"{p.name}.dat", {
+            p.name: bake_way_atlases(
+                RailCrossSection(p), out_dir=TRAM_DIR, name=p.name, lone=True,
+                has_double_slopes=p.has_double_slopes, winter=not p.swept)})
 
 
 def square_views():
