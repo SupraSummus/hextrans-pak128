@@ -14,8 +14,6 @@ at the corner on that traffic's right, or on its left under drive-on-left.
 Every corner is on the right of one edge and on the left of the other,
 so the posts of a junction never meet.
 
-The icon and the cursor stay on the legacy sheet.
-
     python3 -m infrastructure.road_signs.hex_trafficlights.scene
 """
 from __future__ import annotations

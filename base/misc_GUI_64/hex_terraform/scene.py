@@ -68,7 +68,7 @@ LETTERS = {"U": ("#..#", "#..#", "#..#", "#..#", ".##."),
 NE_SW = "SW", "NE"        # the way of a button, like pak128's
 GRID_LINE = (104, 52, 0)
 SERVED, SERVED_LINE = (174, 209, 255), (255, 128, 0)
-STOP_NE = 8     # layout of a stop on a NE-SW way, alone (`through_stop`)
+STOP_NE = 11    # layout of a stop on a NE-SW way, alone (`through_stop`)
 DOZER = 1, 1    # of `wkz_icons.png`
 BOX, POST = (255, 255, 0), (248, 144, 64)
 

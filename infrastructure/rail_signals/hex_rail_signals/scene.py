@@ -18,8 +18,6 @@ track (`signal_t::calc_image`).
 The states are red, green and, for the pre- and priority signals,
 yellow (engine `roadsign_t::STATE_RED` and on).
 
-The icon and the cursor stay on the legacy sheet.
-
     python3 -m infrastructure.rail_signals.hex_rail_signals.scene
 """
 from __future__ import annotations

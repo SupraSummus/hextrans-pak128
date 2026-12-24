@@ -10,8 +10,6 @@ block signal, or on a choose signal the lever frame by the mast.
 The gate closes one axis: two pillars across it and a pair of leaves,
 swung open along the track.
 
-The icons and the cursors stay on the legacy sheets.
-
     python3 -m infrastructure.rail_signals.hex_early_signals.scene
 """
 from __future__ import annotations

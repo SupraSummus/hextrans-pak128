@@ -7,8 +7,6 @@ the traffic: `image[<edge>]` is a way open to who comes in over the edge
 with an aeroplane for who comes in there and a red one, no entry, for
 who would leave.
 
-The icons and the cursors stay on the legacy sheets.
-
     python3 -m infrastructure.airport_ways_items.hex_air_signs.scene
 """
 from __future__ import annotations

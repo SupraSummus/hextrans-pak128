@@ -9,8 +9,6 @@ A head has a green lamp over a red one, or over a yellow one where it
 tells of the next signal; the long block signal has two green ones, and
 the priority signal a red one to the side of a distant head.
 
-The icons and the cursors stay on the legacy sheet.
-
     python3 -m infrastructure.schwebebahn_all.hex_schwebebahn_signals.scene
 """
 from __future__ import annotations

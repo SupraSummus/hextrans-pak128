@@ -46,11 +46,9 @@ from functools import partial
 from pathlib import Path
 
 import numpy as np
-from PIL import Image
 
 from infrastructure.rail_tracks import rail_params as rail
 from infrastructure.roads import road_params as road
-from tools.threed import crop_ref
 from tools.threed import viaduct as vd
 from tools.threed.bespoke import bake_atlas
 from tools.threed.bridge import HEX_EDGE_TURNS
@@ -788,8 +786,6 @@ class Portal:
     def __init__(self, params: TunnelParams, out_dir: Path) -> None:
         self.params = params
         self.out_dir = out_dir
-        # Scratch (refs, candidate renders) and legacy art live here.
-        self.model_dir = out_dir / params.name
 
     def square_views(self) -> list[View]:
         """What `square_diff` compares: the portals pak128 drew."""
@@ -823,21 +819,6 @@ class Portal:
                          self.render_hex(edge, layer, winter)))
         return entries
 
-    def menu_entries(self):
-        """pak128's build menu icon and cursor, copied as they are."""
-        src = self.model_dir / "src"
-        dat = (src / f"{self.params.name}.dat").read_text(errors="replace")
-        sheet = Image.open(src / f"{self.params.name}.png").convert("RGB")
-        entries = []
-        for key in ("icon", "cursor"):
-            row, col = map(int, re.search(
-                rf"^{key}=(?:> )?[\w\-]+\.(\d+)\.(\d+)", dat, re.M).groups())
-            cell = crop_ref.mask_transparent(
-                crop_ref.crop_tile(sheet, row, col, crop_ref.DEFAULT_TILE_SIZE),
-                crop_ref.PAK128_TRANSPARENT)
-            entries.append((key, lambda cell=cell: np.asarray(cell)))
-        return entries
-
 
 def make_tunnel(params: TunnelParams, *, out_dir: Path):
     """Wire one tunnel up for the hex bake and `square_diff`.
@@ -854,20 +835,18 @@ def make_tunnel(params: TunnelParams, *, out_dir: Path):
             bake_pakset()
 
     `bake_pakset()` writes the hex atlas `<out_dir>/<name>_hex.png`
-    (6 columns in `EDGE_ORDER`, row 0 = FrontImage, row 1 = BackImage,
-    row 2 = icon and cursor), `<name>_hex_winter.png` under snow, and their keys in the sibling
-    .dat.
+    (6 columns in `EDGE_ORDER`, row 0 = FrontImage, row 1 = BackImage),
+    `<name>_hex_winter.png` under snow, and their keys in the sibling .dat.
     """
     portal = Portal(params, out_dir)
 
     def bake_pakset() -> None:
         lines, n = [], len(EDGE_ORDER)
-        for suffix, entries, menu in (
-                ("", portal.hex_entries(), portal.menu_entries()),
-                (WINTER, portal.hex_entries(winter=True), [])):
+        for suffix, entries in (("", portal.hex_entries()),
+                                (WINTER, portal.hex_entries(winter=True))):
             stem = f"{params.name}_hex{suffix}"
             bake_atlas(out_png=out_dir / f"{stem}.png",
-                       entries=entries + menu, cols_per_row=n)
+                       entries=entries, cols_per_row=n)
             lines += [f"{key}={stem}.{i // n}.{i % n}"
                       for i, (key, _) in enumerate(entries)]
         dat = out_dir / f"{params.name}.dat"

@@ -8,7 +8,6 @@ Bed colours are band medians of each tier's pak128 straights
 over the top-face shade, as `measure_tier.py` reads rail tiers.
 Traffic keeps the paved ones clear of snow; pak128 drew it lying on the
 other two alone, tram_track_070_b and tram_track_090_b.
-The cursor and the icon stay on the legacy sheet.
 
     python3 -m infrastructure.tram_tracks.hex_trams.scene
 """
