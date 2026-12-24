@@ -8,8 +8,8 @@ waytype=tram_track
 own_waytype=electrified_track
 copyright=Timothy Baldock&Gwalch & hextrans
 
-cursor=elec_tramway_classical.2.5
-icon=> elec_tramway_classical.3.5
+cursor=tramway_classic_hex_icon.0.1,0,-16
+icon=> tramway_classic_hex_icon.0.0
 
 BackImage[se]=tramway_classic_hex.0.0
 BackImage[s]=tramway_classic_hex.0.1

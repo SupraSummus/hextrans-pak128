@@ -9,8 +9,8 @@ waytype=track
 own_waytype=electrified_track
 copyright=Gwalch & hextrans
 
-cursor=elec_ogivemidi.2.5
-icon=> elec_ogivemidi.3.5
+cursor=ogivemidicatenary_hex_icon.0.1,0,-16
+icon=> ogivemidicatenary_hex_icon.0.0
 
 BackImage[se]=ogivemidicatenary_hex.0.0
 BackImage[s]=ogivemidicatenary_hex.0.1

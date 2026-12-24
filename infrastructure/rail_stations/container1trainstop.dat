@@ -11,8 +11,8 @@ Dims=1,1,12
 NoInfo=1
 intro_year =1948
 retire_year=1968
-icon=> container1trainstop.1.4
-cursor=container1trainstop.1.5
+icon=> container1trainstop_hex_icon.0.0
+cursor=container1trainstop_hex_icon.0.1,0,-16
 # Layouts 4 * axis + ends: axes N-S, NW-SE, NE-SW; end bit 0
 # at the S/SE/SW end, bit 1 at N/NW/NE.  Baked by
 # hex_stops/scene.py.

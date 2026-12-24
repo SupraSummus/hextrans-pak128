@@ -9,8 +9,8 @@ waytype=track
 own_waytype=electrified_track
 copyright=Gwalch & hextrans
 
-cursor=elec_treillismetal.2.5
-icon=> elec_treillismetal.3.5
+cursor=metalmeshcatenary_hex_icon.0.1,0,-16
+icon=> metalmeshcatenary_hex_icon.0.0
 
 BackImage[se]=metalmeshcatenary_hex.0.0
 BackImage[s]=metalmeshcatenary_hex.0.1

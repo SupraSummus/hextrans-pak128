@@ -1,7 +1,7 @@
 #TUNNEL
-# Baked from `road_090_tunnel/scene.py`: the 6x3 atlas road_090_tunnel_hex.png,
+# Baked from `road_090_tunnel/scene.py`: the 6x2 atlas road_090_tunnel_hex.png,
 # 6 columns in `hex_keys::edge_names` order {n, s, ne, se, sw, nw},
-# row 0 = FrontImage, row 1 = BackImage, row 2 = icon and cursor;
+# row 0 = FrontImage, row 1 = BackImage;
 # key layout as in `rail_060_tunnel.dat`.
 # The legacy art, with its winter cells in row 2, is in `road_090_tunnel/src/`,
 # no longer packaged.
@@ -15,8 +15,8 @@ maintenance=2400
 topspeed=90
 intro_year=1945
 intro_month=1
-icon=> road_090_tunnel_hex.2.0
-cursor=road_090_tunnel_hex.2.1,0,-16
+icon=> road_090_tunnel_hex_icon.0.0
+cursor=road_090_tunnel_hex_icon.0.1,0,-16
 #SUMMER
 FrontImage[n][0]=road_090_tunnel_hex.0.0
 FrontImage[s][0]=road_090_tunnel_hex.0.1

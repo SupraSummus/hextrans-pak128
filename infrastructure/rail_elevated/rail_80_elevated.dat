@@ -12,8 +12,8 @@ intro_month=1
 retire_year=1950
 retire_month=1
 
-icon=> rail_80_elevated.0.2
-cursor=rail_80_elevated.0.3,0,-48
+icon=> rail_80_elevated_hex_icon.0.0
+cursor=rail_80_elevated_hex_icon.0.1,0,-16
 
 Image[-][0]=rail_80_elevated_hex_lone.0.0,0,32
 Image[se][0]=rail_80_elevated_hex.0.0,0,32

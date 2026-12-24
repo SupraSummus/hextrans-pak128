@@ -12,8 +12,8 @@ allow_underground=2
 intro_year=1960
 intro_month=1
 
-icon=> cargohighstop.3.0
-cursor=cargohighstop.3.2
+icon=> cargohighstop_hex_icon.0.0
+cursor=cargohighstop_hex_icon.0.1,0,-16
 
 # Layouts 4 * axis + ends: axes N-S, NW-SE, NE-SW; end bit 0
 # at the S/SE/SW end, bit 1 at N/NW/NE.  Baked by

@@ -12,8 +12,8 @@ topspeed=50
 max_weight=60
 intro_year=1930
 intro_month=1
-icon=> road_050_elevated.0.6
-cursor=road_050_elevated.0.7,0,-48
+icon=> road_050_elevated_hex_icon.0.0
+cursor=road_050_elevated_hex_icon.0.1,0,-16
 #SUMMER
 Image[-][0]=road_050_elevated_hex_lone.0.0,0,32
 Image[se][0]=road_050_elevated_hex.0.0,0,32

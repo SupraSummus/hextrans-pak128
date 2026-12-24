@@ -19,8 +19,8 @@ Level=2
 intro_year = 1918
 intro_month = 1
 
-cursor=airstop_airportblg.1.4
-icon=> airstop_airportblg.1.5
+cursor=airstop_airportblg_hex_icon.0.1,0,-16
+icon=> airstop_airportblg_hex_icon.0.0
 
 BackImage[0][0][0][0][0][0]=airstop_airportblg_hex.0.0
 BackImage[1][0][0][0][0][0]=airstop_airportblg_hex.0.1

@@ -18,8 +18,8 @@ intro_year=1
 intro_month=1
 retire_year=1930
 retire_month=1
-icon=> road_055.0.6
-cursor=road_055.0.7,0,-16
+icon=> road_055_hex_icon.0.0
+cursor=road_055_hex_icon.0.1,0,-16
 # The images are baked by road_055/scene.py, which writes the block below.
 Image[-][0]=road_055_hex_lone.0.0
 Image[se][0]=road_055_hex.0.0

@@ -212,8 +212,8 @@ FrontImage[5][0][1][0][13][0]=-
 FrontImage[5][0][0][0][14][0]=alsf-2-dt_hex.16.5
 FrontImage[5][0][1][0][14][0]=-
 animation_time=50
-icon=> alsf-2-dt.0.4
-cursor=alsf-2-dt.1.4
+icon=> alsf-2-dt_hex_icon.0.0
+cursor=alsf-2-dt_hex_icon.0.1,0,-16
 
 
 

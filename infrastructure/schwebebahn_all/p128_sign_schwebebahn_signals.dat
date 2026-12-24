@@ -22,8 +22,8 @@ image[sw][1]=p128_sign_schwebebahn_signals_hex.0.2
 image[nw][1]=p128_sign_schwebebahn_signals_hex.1.0
 image[n][1]=p128_sign_schwebebahn_signals_hex.1.1
 image[ne][1]=p128_sign_schwebebahn_signals_hex.1.2
-Icon=> p128_sign_schwebebahn_signals.0.12
-Cursor=p128_sign_schwebebahn_signals.0.13
+icon=> p128_sign_schwebebahn_signals_hex_icon.0.0
+cursor=p128_sign_schwebebahn_signals_hex_icon.0.1,0,-16
 
 ------------------------------------------------------
 
@@ -53,8 +53,8 @@ image[sw][2]=p128_sign_schwebebahn_signals_hex.0.2
 image[nw][2]=p128_sign_schwebebahn_signals_hex.1.3
 image[n][2]=p128_sign_schwebebahn_signals_hex.1.4
 image[ne][2]=p128_sign_schwebebahn_signals_hex.1.5
-Icon=> p128_sign_schwebebahn_signals.1.12
-Cursor=p128_sign_schwebebahn_signals.1.13
+icon=> p128_sign_schwebebahn_signals_hex_icon.1.0
+cursor=p128_sign_schwebebahn_signals_hex_icon.1.1,0,-16
 
 ------------------------------------------------------
 
@@ -79,8 +79,8 @@ image[sw][1]=p128_sign_schwebebahn_signals_hex.2.5
 image[nw][1]=p128_sign_schwebebahn_signals_hex.3.3
 image[n][1]=p128_sign_schwebebahn_signals_hex.3.4
 image[ne][1]=p128_sign_schwebebahn_signals_hex.3.5
-Icon=> p128_sign_schwebebahn_signals.2.12
-Cursor=p128_sign_schwebebahn_signals.2.13
+icon=> p128_sign_schwebebahn_signals_hex_icon.2.0
+cursor=p128_sign_schwebebahn_signals_hex_icon.2.1,0,-16
 
 ------------------------------------------------------
 
@@ -104,8 +104,8 @@ image[sw][1]=p128_sign_schwebebahn_signals_hex.4.2
 image[nw][1]=p128_sign_schwebebahn_signals_hex.5.0
 image[n][1]=p128_sign_schwebebahn_signals_hex.5.1
 image[ne][1]=p128_sign_schwebebahn_signals_hex.5.2
-Icon=> p128_sign_schwebebahn_signals.3.12
-Cursor=p128_sign_schwebebahn_signals.3.13
+icon=> p128_sign_schwebebahn_signals_hex_icon.3.0
+cursor=p128_sign_schwebebahn_signals_hex_icon.3.1,0,-16
 
 ------------------------------------------------------
 
@@ -123,8 +123,8 @@ image[sw][0]=p128_sign_schwebebahn_signals_hex.5.5
 image[nw][0]=p128_sign_schwebebahn_signals_hex.6.0
 image[n][0]=p128_sign_schwebebahn_signals_hex.6.1
 image[ne][0]=p128_sign_schwebebahn_signals_hex.6.2
-Icon=> p128_sign_schwebebahn_signals.4.12
-Cursor=p128_sign_schwebebahn_signals.4.13
+icon=> p128_sign_schwebebahn_signals_hex_icon.4.0
+cursor=p128_sign_schwebebahn_signals_hex_icon.4.1,0,-16
 
 ------------------------------------------------------
 
@@ -142,8 +142,8 @@ image[sw][0]=p128_sign_schwebebahn_signals_hex.5.5
 image[nw][0]=p128_sign_schwebebahn_signals_hex.6.3
 image[n][0]=p128_sign_schwebebahn_signals_hex.6.4
 image[ne][0]=p128_sign_schwebebahn_signals_hex.6.5
-Icon=> p128_sign_schwebebahn_signals.5.12
-Cursor=p128_sign_schwebebahn_signals.5.13
+icon=> p128_sign_schwebebahn_signals_hex_icon.5.0
+cursor=p128_sign_schwebebahn_signals_hex_icon.5.1,0,-16
 
 ------------------------------------------------------
 
@@ -173,7 +173,7 @@ image[sw][2]=p128_sign_schwebebahn_signals_hex.7.2
 image[nw][2]=p128_sign_schwebebahn_signals_hex.8.3
 image[n][2]=p128_sign_schwebebahn_signals_hex.8.4
 image[ne][2]=p128_sign_schwebebahn_signals_hex.8.5
-Icon=> p128_sign_schwebebahn_signals.6.12
-Cursor=p128_sign_schwebebahn_signals.6.13
+icon=> p128_sign_schwebebahn_signals_hex_icon.6.0
+cursor=p128_sign_schwebebahn_signals_hex_icon.6.1,0,-16
 
 ------------------------------------------------------

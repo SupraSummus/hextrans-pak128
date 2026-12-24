@@ -12,8 +12,8 @@ intro_year=1810
 # must be 1*1
 Dims=1,1,6
 NoInfo=1
-icon=> player-depot-road-128.1.2
-cursor=player-depot-road-128.1.3
+icon=> player-depot-road-128_hex_icon.0.0
+cursor=player-depot-road-128_hex_icon.0.1,0,-16
 BackImage[0][0][0][0][0][0]=player-depot-road-128_hex.0.0
 FrontImage[0][0][0][0][0][0]=player-depot-road-128_hex.0.1
 BackImage[1][0][0][0][0][0]=player-depot-road-128_hex.0.2

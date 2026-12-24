@@ -22,8 +22,8 @@ topspeed=150
 intro_year=1901
 intro_month=3
 
-icon=> schwebebahn_p_back.6.2
-cursor=schwebebahn_p_back.6.3
+icon=> SchwebebahnWays_hex_icon.0.0
+cursor=SchwebebahnWays_hex_icon.0.1,0,-16
 
 Image[-][0]=schwebebahn_p_hex_lone.0.0,0,32
 Image[se][0]=schwebebahn_p_hex.0.0,0,32
@@ -282,8 +282,8 @@ topspeed=150
 intro_year=1901
 intro_month=3
 
-icon=> schwebebahn_p_ground_back.6.2
-cursor=schwebebahn_p_ground_back.6.3
+icon=> SchwebebahnWays_hex_icon.1.0
+cursor=SchwebebahnWays_hex_icon.1.1,0,-16
 
 Image[-][0]=schwebebahn_p_ground_hex_lone.0.0
 Image[se][0]=schwebebahn_p_ground_hex.0.0
@@ -537,8 +537,8 @@ waytype=monorail_track
 max_lenght=6
 clip_below=0
 
-icon=> schwebebahn_p_bridge.0.2
-cursor=schwebebahn_p_bridge.0.0
+icon=> SchwebebahnWays_hex_icon.2.0
+cursor=SchwebebahnWays_hex_icon.2.1,0,-16
 
 BackImage[s_n][0]=schwebebahn_p_bridge_hex.0.0
 FrontImage[s_n][0]=schwebebahn_p_bridge_hex.0.1

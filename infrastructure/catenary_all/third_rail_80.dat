@@ -9,8 +9,8 @@ intro_year=1840
 waytype=track
 own_waytype=electrified_track
 copyright=Gauthier & hextrans
-cursor=third_rail_80.3.5
-icon=> third_rail_80.3.4
+cursor=third_rail_80_hex_icon.0.1,0,-16
+icon=> third_rail_80_hex_icon.0.0
 
 BackImage[se]=third_rail_80_hex.0.0
 BackImage[s]=third_rail_80_hex.0.1

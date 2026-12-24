@@ -19,8 +19,8 @@ cost=1500
 maintenance=1500
 # cannot shift left
 offset_left=0
-cursor=p128_sign_road_autobahn.1.4
-icon=> p128_sign_road_autobahn.1.5
+cursor=p128_sign_road_autobahn_hex_icon.0.1,0,-16
+icon=> p128_sign_road_autobahn_hex_icon.0.0
 
 image[se][0]=p128_sign_road_autobahn_hex.0.0
 frontimage[se][0]=p128_sign_road_autobahn_hex.0.1
@@ -63,8 +63,8 @@ cost=1500
 maintenance=1500
 # cannot shift left
 offset_left=0
-cursor=p128_sign_road_autobahn.2.4
-icon=> p128_sign_road_autobahn.2.5
+cursor=p128_sign_road_autobahn_hex_icon.1.1,0,-16
+icon=> p128_sign_road_autobahn_hex_icon.1.0
 
 image[se][0]=p128_sign_road_autobahn_hex.3.2
 frontimage[se][0]=p128_sign_road_autobahn_hex.3.3
@@ -106,8 +106,8 @@ cost=2000
 maintenance=2000
 # cannot shift left
 offset_left=0
-cursor=p128_sign_road_autobahn.3.4
-icon=> p128_sign_road_autobahn.3.5
+cursor=p128_sign_road_autobahn_hex_icon.2.1,0,-16
+icon=> p128_sign_road_autobahn_hex_icon.2.0
 
 image[se][0]=p128_sign_road_autobahn_hex.6.4
 frontimage[se][0]=p128_sign_road_autobahn_hex.0.1
@@ -149,8 +149,8 @@ cost=2000
 maintenance=2000
 # cannot shift left
 offset_left=0
-cursor=p128_sign_road_autobahn.4.4
-icon=> p128_sign_road_autobahn.4.5
+cursor=p128_sign_road_autobahn_hex_icon.3.1,0,-16
+icon=> p128_sign_road_autobahn_hex_icon.3.0
 
 image[se][0]=p128_sign_road_autobahn_hex.8.4
 frontimage[se][0]=p128_sign_road_autobahn_hex.3.3

@@ -16,8 +16,8 @@ topspeed=90
 max_weight=80
 intro_year=1945
 intro_month=1
-icon=> road_090.0.6
-cursor=road_090.0.7,0,-16
+icon=> road_090_hex_icon.0.0
+cursor=road_090_hex_icon.0.1,0,-16
 # The images are baked by road_090/scene.py, which writes the block below.
 Image[-][0]=road_090_hex_lone.0.0
 Image[se][0]=road_090_hex.0.0

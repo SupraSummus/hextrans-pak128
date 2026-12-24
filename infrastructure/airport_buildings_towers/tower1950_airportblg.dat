@@ -16,8 +16,8 @@ retire_month = 5
 
 Level=11
 
-icon=> tower1950_airportblg.1.1
-cursor=tower1950_airportblg.1.2
+icon=> tower1950_airportblg_hex_icon.0.0
+cursor=tower1950_airportblg_hex_icon.0.1,0,-16
 
 BackImage[0][0][0][0][0][0]=tower1950_airportblg_hex.0.0
 BackImage[1][0][0][0][0][0]=tower1950_airportblg_hex.0.1

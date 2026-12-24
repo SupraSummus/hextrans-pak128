@@ -22,6 +22,6 @@ BackImage[4][0][0][0][0][0]=1920_airdepot_hex.0.8
 FrontImage[4][0][0][0][0][0]=1920_airdepot_hex.0.9
 BackImage[5][0][0][0][0][0]=1920_airdepot_hex.0.10
 FrontImage[5][0][0][0][0][0]=1920_airdepot_hex.0.11
-icon=> 1920_airdepot.2.0
-cursor=1920_airdepot.2.1
+icon=> 1920_airdepot_hex_icon.0.0
+cursor=1920_airdepot_hex_icon.0.1,0,-16
 

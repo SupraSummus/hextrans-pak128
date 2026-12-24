@@ -9,8 +9,8 @@ allow_underground=0
 Dims=1,1,12
 NoInfo=1
 intro_year = 1810
-icon=> villagetrainstop.1.4
-cursor=villagetrainstop.1.5
+icon=> villagetrainstop_hex_icon.0.0
+cursor=villagetrainstop_hex_icon.0.1,0,-16
 # Layouts 4 * axis + ends: axes N-S, NW-SE, NE-SW; end bit 0
 # at the S/SE/SW end, bit 1 at N/NW/NE.  Baked by
 # hex_stops/scene.py.

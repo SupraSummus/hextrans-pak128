@@ -8,8 +8,8 @@ Copyright=mEGa & hextrans
 enables_pax=1
 enables_post=1
 level=6
-icon=> hall_extended_station.5.0
-cursor=hall_extended_station.5.1
+icon=> hall_extended_station_hex_icon.0.0
+cursor=hall_extended_station_hex_icon.0.1,0,-16
 
 dims=2,2,6
 BackImage[0][0][0][0][0][0]=hall_extended_station_hex.0.0

@@ -8,8 +8,8 @@ level=128
 NoInfo=1
 Dims=3,3,6
 needs_ground=1
-icon=player-hq-128.0.1
-cursor=player-hq-128.0.2
+icon=> hq06_hex_icon.0.0
+cursor=hq06_hex_icon.0.1,0,-16
 
 ### summer view ###
 BackImage[0][0][1][0][0][0]=hq06_hex.0.1

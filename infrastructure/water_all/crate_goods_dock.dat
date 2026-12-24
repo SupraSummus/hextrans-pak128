@@ -13,8 +13,8 @@ Dims=1,2,6
 
 NoInfo=1
 
-icon=> crate_goods_dock.0.2
-cursor=crate_goods_dock.0.3
+icon=> crate_goods_dock_hex_icon.0.0
+cursor=crate_goods_dock_hex_icon.0.1,0,-16
 
 BackImage[0][0][0][0][0][0]=crate_goods_dock_hex.0.0
 BackImage[0][1][0][0][0][0]=crate_goods_dock_hex.0.1
