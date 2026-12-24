@@ -1,8 +1,9 @@
-"""3D model of pak128's Very_Big_Terminal for the hex grid: an arena of
-a terminal, stone piers round eight glazed sides under a blue rim, and a
-ribbed blue roof swept up to two long lanterns.
+"""3D model of pak128's Very_Big_Terminal for the hex grid: a hall as
+large as a stadium, galleries of stone behind buttresses under a blue rim,
+and a blue roof hung like a tent from the raised hall along its middle.
 
-It stands on its paved plot (`props.PLOTS`), `s` towards the entrance.
+It stands on its paved plot of the original's size, `s` towards the
+entrance, and `Site.shrink` brings that inside the hexes.
 
     python3 -m infrastructure.airport_buildings_towers.hex_big_terminal.scene \
         [NAME...] [--preview out.png]
@@ -12,25 +13,33 @@ from __future__ import annotations
 import math
 from pathlib import Path
 
-from tools.threed.building_kit import (
-    add_beam, ground, plot_corners, wall_quad)
-from tools.threed.factory_kit import fence
-from tools.threed.props import (
-    along, bench, flag, lantern, motorcar, person, plot_of, rect, ring_solid,
-    shade, shrub, street_lamp, wall_sign)
-from tools.threed.render import METAL, Model
+import numpy as np
+
+from tools.threed.building_kit import add_beam, ground, plot_corners
+from tools.threed.plot import limb
+from tools.threed.props import along, rect, ring_solid, shade, turned_frame
+from tools.threed.render import Model, hash_noise01
 from tools.threed.sites import Site, main
 from tools.threed.solids import add_block, add_face, add_solid
-from tools.threed.textures import curtain, masonry, seams, yard
+from tools.threed.textures import curtain, felt, masonry, yard
 
 AIRPORT_DIR = Path(__file__).resolve().parent.parent
 
-STONE = (178, 166, 138)
-RIM = (24, 66, 140)
-ROOF = (74, 112, 156)
-WHITE = (236, 236, 232)
+STONE = (196, 184, 148)
+TRIM = (236, 226, 204)
+GLASS = (160, 156, 208)
+RIM = (10, 72, 144)
+ROOF = (78, 118, 160)
+CREASE = (20, 34, 52)
+FRAME = (188, 118, 90)
 D33 = (3, 3)
-P33 = plot_of(D33)
+# The original's square of three tiles.
+P33 = (turned_frame(D33, 60), 1.86, 1.86)
+
+# Half the hall across and along, and its cut corners.
+WALL = (1.33, 1.71, 0.5)
+EAVES = 0.9
+LANTERN = (0.54, 1.07, 1.47)    # half the raised hall, and its foot
 
 
 def octagon(hs, hp, cut):
@@ -50,137 +59,197 @@ def ring(model, fr, a, b, z0, z1, colour, **kw):
                  **kw)
 
 
-def terminal():
-    model = Model()
-    fr, hs, hp = P33
-    ground(model, yard(fr, (190, 186, 174), setts=0.12, lines=(
-        (1.86, -1.7, 1.86, 1.7, 0.03, (150, 146, 136)),)), D33,
-        plot_corners(fr, hs, hp))
-    body = (1.4, 1.38, 0.42)
-    glass = curtain(fr, (112, 118, 172), (206, 204, 214), t=0.085, z=0.13,
-                    bar=0.16, lit=0.25)
-    ring(model, fr, body, body, 0.0, 0.86, (112, 118, 172), shader=glass)
-    stone = masonry(fr, STONE, h=0.05, w=0.1)
-    grown = (1.46, 1.44, 0.44)
-    for z in (0.0, 0.3, 0.58):
-        ring(model, fr, grown, grown, z, z + 0.055, STONE, shader=stone)
-        ring(model, fr, grown, body, z + 0.055, z + 0.056, shade(STONE, 1.1))
-    # Leaning piers, a doubled one at each corner.
-    pts = octagon(*body)
+def draped(fr, across):
+    """The hung roof: folds from the ridge to the rim, `across` them the
+    `s` or the `p` of the frame."""
+    base = np.array(ROOF, float)
+
+    def shader(wx, wy, sx, sy):
+        t = fr.local(wx, wy)[0 if across == "s" else 1] / 0.3
+        fold = t - np.floor(t)
+        k = 0.88 + 0.24 * np.abs(2 * fold - 1)
+        k *= 0.97 + 0.06 * hash_noise01(sx, sy)
+        tint = np.array((0.96, 0.96, 1.06))
+        return base * k[:, None] * np.where(fold[:, None] < 0.3, tint, 1.0), \
+            np.ones(len(wx), bool)
+    return shader
+
+
+def galleries(model, fr):
+    """Three floors of glass behind stone parapets and thin columns, a
+    buttress at each corner and two to a side."""
+    ring(model, fr, WALL, WALL, 0.0, EAVES, GLASS, shader=curtain(
+        fr, GLASS, (206, 196, 168), t=0.13, z=0.28, bar=0.1, lit=0.2))
+    stone = masonry(fr, STONE, h=0.05, w=0.1, vary=0.1)
+    grown = tuple(q + d for q, d in zip(WALL, (0.05, 0.05, 0.02)))
+    for z0, z1 in ((0.0, 0.05), (0.2, 0.31), (0.47, 0.58), (0.74, 0.8)):
+        ring(model, fr, grown, grown, z0, z1, STONE, shader=stone)
+        ring(model, fr, grown, WALL, z1, z1 + 0.001, shade(STONE, 1.08))
+        ring(model, fr, WALL, grown, z0 - 0.001, z0, shade(STONE, 0.6))
+    pts = octagon(*WALL)
     for i in range(8):
         a, b = pts[i], pts[(i + 1) % 8]
         length = math.dist(a, b)
-        deg = math.degrees(math.atan2(b[1] - a[1], b[0] - a[0]))
-        f = along(fr, *a, deg - 90)
-        n = max(2, round(length / 0.25))
+        f = along(fr, *a, math.degrees(math.atan2(b[1] - a[1], b[0] - a[0]))
+                  - 90)
+        mid = (length / 2,) if i % 2 else (
+            length / 2 - 0.36 * length, length / 2 + 0.36 * length)
+        n = round(length / 0.13)
         for k in range(n + 1):
             q = length * k / n
-            w = 0.05 if k in (0, n) else 0.028
-            d = 0.17 if k in (0, n) else 0.12
-            if i == 0 and abs(q - length / 2) < 0.4:
-                continue
-            add_solid(model, [f.world(s, p, 0) for s, p in
-                              rect(-0.02, d, q - w, q + w)],
-                      [f.world(s, p, 0.86) for s, p in
-                       rect(-0.02, d * 0.5, q - w * 0.8, q + w * 0.8)], STONE,
+            add_block(model, f, 0.03, 0.065, q - 0.009, q + 0.009, 0.0, EAVES,
+                      STONE)
+        for q in mid:
+            add_solid(model, [f.world(s, p, 0.0) for s, p in
+                              rect(0.0, 0.2, q - 0.062, q + 0.062)],
+                      [f.world(s, p, 0.52) for s, p in
+                       rect(0.0, 0.16, q - 0.054, q + 0.054)], STONE,
                       side_shader=stone)
-    # The rim: white line, blue band, white line.
-    rim = (1.56, 1.54, 0.47)
-    ring(model, fr, body, rim, 0.86, 0.9, shade(STONE, 0.8))
-    for z0, z1, c in ((0.9, 0.93, WHITE), (0.93, 1.06, RIM), (1.06, 1.08, WHITE),
-                      (1.08, 1.16, RIM)):
-        ring(model, fr, rim, rim, z0, z1, c, material=METAL)
-    inner = (1.48, 1.46, 0.45)
-    ring(model, fr, rim, inner, 1.16, 1.161, shade(RIM, 1.2))
-    # The roof sweeps up concave from the rim to the lantern base.
-    prof = ((1.48, 1.46, 0.45, 1.13), (1.22, 1.24, 0.34, 1.21),
-            (0.98, 1.1, 0.2, 1.31), (0.8, 1.02, 0.06, 1.43))
-    for (a, b, c, z0), (d, e, g, z1) in zip(prof, prof[1:]):
-        ring(model, fr, (a, b, c), (d, e, g), z0, z1, ROOF,
-             shader=seams(fr, ROOF))
-    top = [fr.world(s, p, 1.43) for s, p in rect(-0.8, 0.8, -1.02, 1.02)]
-    add_face(model, top, ROOF, outward=fr.world(0, 0, 0), shader=seams(fr, ROOF))
-    # Ribs running down the sweep.
+            add_solid(model, [f.world(s, p, 0.52) for s, p in
+                              rect(0.0, 0.18, q - 0.068, q + 0.068)],
+                      [f.world(s, p, z) for (s, p), z in zip(
+                          rect(0.0, 0.1, q - 0.068, q + 0.068),
+                          (0.66, 0.62, 0.62, 0.66))], TRIM)
+            add_block(model, f, 0.18, 0.205, q - 0.04, q + 0.04, 0.24, 0.36,
+                      (150, 150, 152))
+
+
+def rim(model, fr):
+    """The blue rim leans out over the galleries, a pale line along its
+    foot and one along its head."""
+    foot, head = (1.38, 1.76, 0.51), (1.43, 1.81, 0.53)
+    ring(model, fr, WALL, foot, EAVES - 0.06, EAVES, (204, 198, 200))
+    for z0, z1, c in ((0.0, 0.02, TRIM), (0.02, 0.2, RIM), (0.2, 0.22, TRIM),
+                      (0.22, 0.27, RIM)):
+        ring(model, fr, *(foot if z < 0.02 else head for z in (z0, z1)),
+             EAVES + z0, EAVES + z1, c)
+    inner = (1.34, 1.72, 0.5)
+    ring(model, fr, head, inner, EAVES + 0.27, EAVES + 0.271, shade(RIM, 0.9))
+    lo, z = octagon(*inner), EAVES + 0.27
+    for a, b in zip(lo, lo[1:] + lo[:1]):
+        limb(model, fr, [(*a, z), (*b, z)], 0.018, TRIM)
+
+
+def roof(model, fr):
+    """The tent from the rim up to the raised hall, sagging between."""
+    hs, hp, top = LANTERN
+    prof = ((1.35, 1.73, 0.5, EAVES + 0.22), (1.02, 1.46, 0.3, 1.19),
+            (0.76, 1.25, 0.12, 1.31), (hs, hp, 0.02, top))
     rows = [octagon(*q[:3]) for q in prof]
+    for r0, r1, q0, q1 in zip(rows, rows[1:], prof, prof[1:]):
+        for i in range(8):
+            j = (i + 1) % 8
+            add_face(model, [fr.world(*r0[i], q0[3]), fr.world(*r0[j], q0[3]),
+                             fr.world(*r1[j], q1[3]), fr.world(*r1[i], q1[3])],
+                     ROOF, outward=fr.world(0, 0, -1.0),
+                     shader=draped(fr, "s" if i in (2, 6) else "p"))
     for i in range(8):
-        m = 4 if i % 2 == 0 else 1
-        for k in range(m + 1):
-            t = k / m
-            line = [fr.world(r[i][0] + (r[(i + 1) % 8][0] - r[i][0]) * t,
-                             r[i][1] + (r[(i + 1) % 8][1] - r[i][1]) * t,
-                             z + 0.012)
-                    for r, z in zip(rows, (q[3] for q in prof))]
-            for a, b in zip(line, line[1:]):
-                add_beam(model, a, b, 0.024, (52, 86, 130), material=METAL)
-    # Two long lanterns, louvred, each under humped shells.
-    for c in (-0.4, 0.4):
-        add_block(model, fr, c - 0.27, c + 0.27, -0.96, 0.96, 1.43, 1.55,
-                  (206, 212, 220), side_shader=curtain(
-                      fr, (60, 74, 100), (216, 222, 230), t=0.05, z=0.12,
-                      z0=1.43, bar=0.3))
-        n = 4
-        for k in range(n):
-            p0, p1 = -1.0 + 2.0 * k / n, -1.0 + 2.0 * (k + 1) / n
-            m = 8
-            arc = [(c + 0.31 * math.cos(math.pi * j / m),
-                    1.55 + 0.17 * math.sin(math.pi * j / m)) for j in range(m + 1)]
-            for (s0, z0), (s1, z1) in zip(arc, arc[1:]):
-                add_face(model, [fr.world(s0, p0, z0), fr.world(s0, p1, z0),
-                                 fr.world(s1, p1, z1), fr.world(s1, p0, z1)],
-                         ROOF, outward=fr.world(c, (p0 + p1) / 2, 1.4),
-                         shader=seams(fr, ROOF, across=True))
-            for (s0, z0), (s1, z1) in zip(arc, arc[1:]):
-                add_beam(model, fr.world(s0, p1, z0 + 0.012),
-                         fr.world(s1, p1, z1 + 0.012), 0.03, (52, 86, 130))
-        for p, inside in ((-1.0, 0.0), (1.0, 0.0)):
-            for (s0, z0), (s1, z1) in zip(arc, arc[1:]):
-                add_face(model, [fr.world(s0, p, 1.55), fr.world(s0, p, z0),
-                                 fr.world(s1, p, z1), fr.world(s1, p, 1.55)],
-                         (120, 150, 186), outward=fr.world(c, inside, 1.6))
-    add_block(model, fr, -0.09, 0.09, -1.0, 1.0, 1.43, 1.47, (52, 86, 130))
-    # The entrance: a glass prow under a blue canopy.
-    for z0, z1, colour, kw in (
-            (0.0, 0.4, (150, 176, 206), dict(
-                side_shader=curtain(fr, (150, 176, 206), WHITE, t=0.08, z=0.13,
-                                    bar=0.18, lit=0.4))),
-            (0.4, 0.46, RIM, {}), (0.46, 0.475, WHITE, {})):
-        grow = 0.05 if z0 >= 0.4 else 0.0
-        poly = [(1.3, -0.42 - grow), (1.62 + grow, -0.34 - grow),
-                (1.76 + grow, 0.0), (1.62 + grow, 0.34 + grow),
-                (1.3, 0.42 + grow)]
-        ring_solid(model, fr, poly, z0, poly, z1, colour, **kw)
-    for p in (-0.12, 0.12):
-        f = along(fr, 1.69, p, -22 if p < 0 else 22)
-        wall_quad(model, f, (0.02, -0.08), (0.02, 0.08), 0.0, 0.24, 0.012,
-                  (64, 80, 110), (-1, 0))
-    wall_sign(model, fr, "TERMINAL", (0.0, 1.57), "p", 1, 0.945, dot=0.0165,
-              ink=WHITE, board=RIM, pad=0)
-    # The forecourt: planted islands behind red rails, taxis, flags.
-    for p in (-1.32, 1.32):
-        poly = [(1.7 + 0.13 * math.cos(math.pi * k / 6),
-                 p + 0.26 * math.sin(math.pi * k / 6)) for k in range(12)]
-        ring_solid(model, fr, poly, 0.0, poly, 0.03, (176, 170, 156))
-        for q in (-0.12, 0.0, 0.12):
-            shrub(model, fr, 1.7, p + q, 0.05)
-        c = [fr.world(1.86, p - 0.24, 0)[:2], fr.world(1.86, p + 0.24, 0)[:2]]
-        fence(model, [(c[0], c[1])], (206, 90, 50), h=0.09)
-        street_lamp(model, fr, 1.72, p, 0.62)
-    for k, p in enumerate((-0.8, 0.8)):
-        flag(model, fr, 1.85, p, 0.62, ((40, 80, 170), WHITE, (200, 44, 40)))
-    motorcar(model, fr, 1.92, -0.45, (240, 206, 40), a=90)
-    motorcar(model, fr, 1.92, 0.45, (240, 206, 40), a=90)
-    for p in (-0.6, 0.6):
-        bench(model, fr, 1.66, p)
-        lantern(model, fr, 1.8, p)
-    for s, p in ((-1.85, -1.55), (-1.85, 1.55), (0.0, 1.62), (0.0, -1.62)):
-        street_lamp(model, fr, s, p, 0.5, a=0 if s < 0 else math.copysign(90, -p))
-    for k, (s, p) in enumerate(((1.86, 0.05), (1.84, -0.15), (1.86, 0.2),
-                                (1.9, 0.95), (1.88, -1.0), (1.75, 0.55))):
-        person(model, fr, s, p, k=k)
+        line = [fr.world(*r[i], q[3] + 0.008) for r, q in zip(rows, prof)]
+        for a, b in zip(line, line[1:]):
+            add_beam(model, a, b, 0.018, shade(ROOF, 0.72))
+    # Gaping folds towards the ends.
+    for side in (-1, 1):
+        for p, s0, s1 in ((-0.86, 0.72, 1.06), (-0.5, 0.8, 1.1),
+                          (0.66, 0.62, 0.8), (0.9, 0.62, 0.8)):
+            z = [1.25 + (0.9 - s) * 0.42 for s in (s0, s1)]
+            add_face(model, [fr.world(side * s0, side * (p - 0.04), z[0]),
+                             fr.world(side * s1, side * p, z[1]),
+                             fr.world(side * s1, side * p, z[1]),
+                             fr.world(side * s0, side * (p + 0.04), z[0] + .02)],
+                     CREASE, outward=fr.world(0, 0, -1.0))
+
+
+def lantern_hall(model, fr):
+    """The raised hall: louvres under a roof bent down at its edges,
+    slits in it between the bays, and the tube it all hangs from."""
+    hs, hp, z = LANTERN
+    add_block(model, fr, -hs, hs, -hp, hp, z, z + 0.1, TRIM,
+              side_shader=curtain(fr, (44, 60, 84), TRIM, t=0.06, z=0.3,
+                                  bar=0.5, lit=0.1))
+    prof = ((hs + 0.05, hp + 0.05, z + 0.09), (hs + 0.03, hp + 0.03, z + 0.16),
+            (hs - 0.08, hp - 0.08, z + 0.21), (0.0, hp - 0.16, z + 0.24))
+    for (a, b, z0), (c, d, z1) in zip(prof, prof[1:]):
+        lo, hi = (rect(-u, u, -v, v) for u, v in ((a, b), (c, d)))
+        for i in range(4):
+            j = (i + 1) % 4
+            add_face(model, [fr.world(*lo[i], z0), fr.world(*lo[j], z0),
+                             fr.world(*hi[j], z1), fr.world(*hi[i], z1)],
+                     ROOF if z0 > z + 0.1 else shade(ROOF, 0.55),
+                     outward=fr.world(0, 0, 0),
+                     shader=felt(fr, ROOF) if z0 > z + 0.1 else None)
+    for k in range(5):
+        p = -0.8 + 0.4 * k
+        for side in (-1, 1):
+            s0, s1 = 0.16, hs - 0.06
+            q = p + 0.05 * side
+            add_face(model, [fr.world(side * s, y, z + 0.247 - 0.05 * abs(s))
+                             for s, y in ((s0, q), (s1, q - 0.045),
+                                          (s1, q + 0.02), (s0, q))],
+                     CREASE, outward=fr.world(0, 0, 0))
+    top = z + 0.3
+    limb(model, fr, [(0.0, -hp - 0.05, z - 0.06), (0.0, -hp - 0.05, top),
+                     (0.0, hp + 0.05, top), (0.0, hp + 0.05, z - 0.06)], 0.06,
+         shade(ROOF, 1.02))
+    for s, p in ((-0.4, -0.98), (0.5, -0.9), (-0.46, 0.86), (0.4, 0.92)):
+        limb(model, fr, [(s, p, z + 0.18), (s, p, z + 0.36)], 0.014,
+             (24, 34, 60))
+
+
+def entrance(model, fr):
+    """A glazed wedge, a blue terrace on it behind a stone parapet."""
+    def plan(g):
+        return [(WALL[0], 0.42 + g), (WALL[0], -0.42 - g), (1.74 + g, 0.0)]
+    ring_solid(model, fr, plan(0.0), 0.0, plan(0.0), 0.37, (206, 206, 210),
+               side_shader=curtain(fr, (212, 212, 216), (140, 140, 142), t=0.045,
+                                   z=0.092, bar=0.25, lit=0.05))
+    ring_solid(model, fr, plan(0.05), 0.37, plan(0.06), 0.45, STONE)
+    ring_solid(model, fr, plan(0.0), 0.45, plan(0.0), 0.58, (96, 144, 190))
+    ring_solid(model, fr, plan(-0.03), 0.58, plan(-0.03), 0.581, RIM)
+
+
+def bus_stop(model, fr, s, p):
+    """A shelter of orange bars on an island, a lamp at either end."""
+    f = along(fr, s, p)
+    island = [(0.17 * math.cos(a), 0.37 * math.sin(a))
+              for a in (math.pi * k / 8 for k in range(16))]
+    ring_solid(model, f, island, 0.0, island, 0.025, (150, 148, 148))
+    for q in (-0.28, 0.0, 0.28):
+        limb(model, f, [(-0.08, q, 0.02), (-0.08, q, 0.2)], 0.02, FRAME)
+        limb(model, f, [(0.08, q, 0.02), (0.08, q, 0.17)], 0.02, FRAME)
+    for k in range(5):
+        a = -0.1 + 0.05 * k
+        limb(model, f, [(a, -0.32, 0.2 - 0.008 * k), (a, 0.32, 0.2 - 0.008 * k)],
+             0.02, FRAME)
+    for k in range(9):
+        q = -0.32 + 0.08 * k
+        limb(model, f, [(-0.11, q, 0.202), (0.11, q, 0.17)], 0.014,
+             shade(FRAME, 1.15))
+    limb(model, f, [(-0.08, -0.28, 0.08), (-0.08, 0.28, 0.08)], 0.03,
+         shade(FRAME, 0.8))
+    for q in (-0.3, 0.3):
+        limb(model, f, [(-0.1, q, 0.2), (-0.1, q, 0.32), (0.0, q, 0.33)], 0.014,
+             (176, 160, 130))
+        add_block(model, f, -0.02, 0.06, q - 0.02, q + 0.02, 0.31, 0.33,
+                  (255, 236, 90))
+
+
+def terminal():
+    model = Model()
+    fr, hs, hp = P33
+    ground(model, yard(fr, (222, 216, 206), setts=0.1, blotch=0.08), D33,
+           plot_corners(fr, hs, hp))
+    galleries(model, fr)
+    rim(model, fr)
+    roof(model, fr)
+    lantern_hall(model, fr)
+    entrance(model, fr)
+    for p in (-1.42, 1.36):
+        bus_stop(model, fr, 1.56, p)
     return model
 
 
-SITES = {"Very_Big_Terminal": Site("very_big_terminal", D33, terminal, P33)}
+SITES = {"Very_Big_Terminal": Site("very_big_terminal", D33, terminal, P33,
+                                   shrink=True)}
 
 
 if __name__ == "__main__":
