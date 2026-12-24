@@ -34,7 +34,7 @@ from .city_bodies import add_bodies
 from .city_roofs import pitched
 from .city_things import thing
 from .hex_synth import HexGeom
-from .plot import SETTS, PLOT, Look
+from .plot import PLOT, Look
 from .props import motorcar, text_width, wall_sign
 from .render import Model
 from .shaders import grid_shader, plaster
@@ -42,7 +42,7 @@ from .square_diff import View
 from .solids import Frame, add_block, add_face, add_frustum
 from .snow import snowed
 from .textures import SNOW, felt, foliage, yard
-from .trees import BROAD, SKIRTS, SPINDLE, tree
+from .trees import BARK, BROAD, SKIRTS, SPINDLE, tree
 from .way import edge_frame
 
 FACES = ("S", "SE", "N", "NW", "NE", "SW")
@@ -58,6 +58,7 @@ HEDGE = 0.05        # a hedge
 SNOWY = (           # things snow lies on
     "tank", "table", "awning", "statue", "boulder", "bench", "bridge", "silo",
     "water_tower", "lorry")
+RED_BARK = (190, 92, 40)     # of a pine
 BEND = 0.05         # how near its ends a drum of a turned body bends
 
 
@@ -70,11 +71,6 @@ def leafy(rgb) -> bool:
 def paved(rgb) -> bool:
     """And not grass, earth, sand or water."""
     return not leafy(rgb) and max(rgb) < 1.3 * min(rgb)
-
-
-def cobbled(rgb) -> bool:
-    """And not asphalt, which is dark and grey."""
-    return paved(rgb) and sum(rgb) > (270 if rgb[2] < rgb[0] - 5 else 330)
 
 
 def hedge(block) -> bool:
@@ -125,8 +121,8 @@ def measured(spec: dict, face: str, snow: bool = False,
                                   for v in (s0, s1, p0, p1))
             colour = look.lawn(b["top"])
             add_block(model, fr, s0, s1, p0, p1, 0.0, z, colour,
-                      top_shader=yard(fr, colour, **(
-                          SETTS if cobbled(b["top"]) else {})))
+                      top_shader=yard(fr, colour, setts=0.07 if paved(
+                          b["top"]) else None))
         else:
             beside = [_edges(o) for o in spec["blocks"] if o is not b
                       and o["z"] > b["z"] - SUNK]
@@ -312,7 +308,7 @@ def _car(model, fr: Frame, c: dict):
     and 90 to `p`."""
     car = Model()
     motorcar(car, fr, *(TILE * v for v in c["at"]), c["colour"],
-             a=c["turn"], kind=c.get("kind", "saloon"))
+             a=c["turn"], kind=c.get("kind", "saloon"), hood=c.get("hood"))
     _add(model, car, TILE * c.get("z", 0.0))
 
 
@@ -411,12 +407,12 @@ def _wall(fr: Frame, c, d, b: dict, side: str):
 
 def _tree(model, fr: Frame, t: dict, snow):
     s, p, r, h = (TILE * v for v in (*t["at"], t["r"], t["h"]))
-    shape = {"tree": BROAD, "fir": SKIRTS, "cypress": SPINDLE}[t["kind"]]
-    m = Model()
-    tree(m, fr, s, p, h, r, t["colour"], shape,
-         foot=0.14 if shape is BROAD else 0.1, evergreen=shape is not BROAD,
-         snow=snow)
-    _add(model, m, TILE * t.get("z", 0.0))
+    pine, green = t["kind"] == "pine", t["kind"] != "tree"
+    shape = {"fir": SKIRTS, "cypress": SPINDLE}.get(t["kind"], BROAD)
+    tree(model, fr, s, p, h, r, t["colour"], shape,
+         z=TILE * t.get("z", 0.0),
+         foot=0.45 if pine else 0.1 if green else 0.14, evergreen=green,
+         snow=snow, airy=pine, bark=RED_BARK if pine else BARK)
 
 
 # --- Bake ---------------------------------------------------------------------

@@ -98,6 +98,14 @@ What is left, the most seen first:
   the bungalows round `RES_05_02`, the carport of `RES_08_14`,
   the fair `COM_06_03`, the terrace `COM_00_02`, the watermill `IND_03_05`,
   the empty frame `IND_06_27`;
+- pak128 drew the second side of the villas (`RES_15_15`, `RES_14_19`)
+  as the mirror image of the first, and both sides of `RES_06_60` alike,
+  so no model is close to both and `square_diff` keeps them near the top;
+- the woman of `RES_00_52` is the `goddess` of the landmark `denkforum`,
+  drawn better there (`special_buildings/hex_landmarks/monuments.py`);
+  she is one function with her beds and trees,
+  so first split her off into a kit, `tools/threed/sights.py` say;
+- the vans in the yards of the masts (`IND_07_01`) are a fifth too small;
 - `COM_11_48` and `COM_11_49` have a dome that cuts into the glass slab
   behind it, since the three towers do not fit the tile as they were drawn;
 - a ramp and lamps are missing on the parking decks (`COM_07_18`);
