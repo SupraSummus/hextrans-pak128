@@ -23,20 +23,20 @@ PLOT = plot_of(DIMS, (90, 2.48, 1.86))
 FR = PLOT[0]
 
 CONCRETE = (268, 268, 281)
-ROOF = (174, 174, 180)
+ROOF = (166, 166, 172)
 SLAB = (255, 236, 190)
 TARMAC = (46, 56, 56)
-PANE, BAR = (82, 82, 160), (254, 247, 294)
+PANE, BAR = (92, 92, 166), (254, 247, 294)
 LETTER = (110, 116, 255)
 FRAME = (92, 96, 226)
 NAVY = (18, 18, 130)
 RED, WHITE = (258, 26, 28), (322, 322, 324)
 
 BACK, SIDE, MID = -1.72, 1.595, -0.165      # the hall's walls about `p = MID`
-BOW, TOP = 0.74, 0.86
+BOW, TOP = 0.74, 0.83
 
 
-def paved_in_hexes(base, tarmac, size=0.14):
+def paved_in_hexes(base, tarmac, size=0.1):
     """Hexagonal slabs, each of its own shade; the car park over them."""
     n = 1.732
 
@@ -50,7 +50,7 @@ def paved_in_hexes(base, tarmac, size=0.14):
         near = np.hypot(x - ax, (y - ay) * n) < np.hypot(x - bx, (y - by) * n)
         cx, cy = np.where(near, ax, bx), np.where(near, ay, by)
         dx, dy = np.abs(x - cx), np.abs(y - cy) * n
-        k = np.where(np.maximum(dx, dx / 2 + dy * n / 2) > 0.42, 0.78, 1.0)
+        k = np.where(np.maximum(dx, dx / 2 + dy * n / 2) > 0.45, 0.84, 1.0)
         k = k * (0.95 + 0.1 * ((cx * 7.3 + cy * 4.1) % 1.0))
         s0, s1, p0, p1 = tarmac
         off = ~((s > s0) & (s < s1) & (p > p0) & (p < p1))
@@ -67,12 +67,16 @@ def grounds():
         p = -1.55 + 0.19 * k
         lines.append((1.27, p, 1.58, p, 0.02, pale))
         lines.append((2.08, p, 2.38, p, 0.02, pale))
-    # Arrows for the way in and the way out.
-    for p, d in ((-1.42, -1), (1.52, 1)):
-        lines += [(1.66, p - 0.02 * d, 1.86, p + 0.06 * d, 0.045, WHITE),
-                  (1.86, p + 0.06 * d, 1.9, p - 0.16 * d, 0.045, WHITE),
-                  (1.9, p - 0.18 * d, 1.83, p - 0.1 * d, 0.045, WHITE),
-                  (1.9, p - 0.18 * d, 1.97, p - 0.1 * d, 0.045, WHITE)]
+    # Arrows for the way out, at the one end, and the way in, at the other.
+    for d in (-1, 1):
+        way = [(1.71, 1.32 * d), (1.71, 1.5 * d), (1.74, 1.57 * d),
+               (1.82, 1.6 * d), (1.98, 1.6 * d)][::-d]
+        (s0, p0), (s, p) = way[-2:]
+        k = 0.09 / math.hypot(s - s0, p - p0)
+        ds, dp = k * (s - s0), k * (p - p0)
+        lines += [(*a, *b, 0.05, WHITE) for a, b in zip(way, way[1:])]
+        lines += [(s - ds + q * dp, p - dp - q * ds, s, p, 0.045, WHITE)
+                  for q in (-1, 1)]
     return paved_in_hexes(
         yard(FR, SLAB, blotch=0.1, grain=0.06, zones=((*park, TARMAC),),
              lines=lines), park)
@@ -112,13 +116,13 @@ def hall(model):
                  for e in (a, b)]
         ring = [a, b, inner[1], inner[0]]
         add_solid(model, [FR.world(*q, TOP - 0.03) for q in ring],
-                  [FR.world(*q, TOP) for q in ring], (234, 234, 247))
+                  [FR.world(*q, TOP) for q in ring], (206, 206, 214))
     # Three storeys of glass in the bow, all on one skin.
     n = 40
     skin = [((BOW + 0.008) * math.sin(math.pi * k / n),
              MID + (SIDE + 0.008) * math.cos(math.pi * k / n))
             for k in range(n + 1)]
-    storey = 0.235
+    storey = 0.23
     for a, b in zip(skin, skin[1:]):
         for k in range(3):
             z0 = 0.012 + k * storey
@@ -189,19 +193,19 @@ def sale(model, side, wall, a, b, z0, z1, *, off=0.012):
     put(((0, 0), (1, 0), (1, 0.28), (0.62, 0.42), (0, 0.4)), (54, 54, 214),
         0.003)
     dark, deep = (134, 16, 18), (24, 12, 14)
-    put(((0.17, 0.55), (0.17, 0.42), (0.55, 0.1), (0.62, 0.12), (0.7, 0.38),
-         (0.36, 0.55)), dark, 0.006)
-    put(((0.36, 0.48), (0.7, 0.3), (0.7, 0.5), (0.4, 0.71)), RED, 0.009)
-    put(((0.17, 0.55), (0.36, 0.47), (0.36, 0.55), (0.2, 0.62)), deep, 0.012)
-    put(((0.6, 0.1), (0.76, 0.2), (0.76, 0.36), (0.6, 0.3)), deep, 0.012)
-    text = "ON SALE!"
+    put(((0.16, 0.58), (0.16, 0.44), (0.56, 0.08), (0.66, 0.1), (0.78, 0.36),
+         (0.36, 0.6)), dark, 0.006)
+    put(((0.32, 0.5), (0.74, 0.26), (0.76, 0.5), (0.38, 0.72)), RED, 0.009)
+    put(((0.16, 0.58), (0.34, 0.5), (0.36, 0.6), (0.22, 0.64)), deep, 0.012)
+    put(((0.6, 0.08), (0.78, 0.18), (0.78, 0.36), (0.6, 0.28)), deep, 0.012)
+    text = "On Sale!"
     dot = 0.92 * abs(w) / text_width(text, 1.0)
     facing = {"s": 1, "back p": 1, "p": -1, "back s": -1}[side]
     axis = "p" if side.endswith("s") else "s"
     q = wall + facing * (off + 0.003)
     ink = lettering(FR, text, (16, 16, 226), WHITE, along=axis,
                     start=a + way * 0.05 * abs(w), z0=z0 + 0.72 * h,
-                    dot=way * dot, bold=True)
+                    dot=way * dot, bold=True, tall=1.15)
     top, foot = z0 + 0.98 * h, z0 + 0.7 * h
     pts = [(a + 0.02 * w, foot), (b - 0.02 * w, foot), (b - 0.02 * w, top),
            (a + 0.02 * w, top)]
@@ -270,13 +274,13 @@ def back(model):
 
 def shelter(model):
     """Trolleys under glass."""
-    s0, s1, p0, p1 = 0.86, 1.07, -1.68, -1.3
+    s0, s1, p0, p1 = 0.88, 1.05, -1.66, -1.4
     for s in (s0, s1):
         for p in (p0, p1):
-            limb(model, FR, [(s, p, 0.0), (s, p, 0.23)], 0.022, FRAME)
-        limb(model, FR, [(s, p0, 0.23), (s, p1, 0.23)], 0.022, FRAME)
+            limb(model, FR, [(s, p, 0.0), (s, p, 0.19)], 0.016, FRAME)
+        limb(model, FR, [(s, p0, 0.19), (s, p1, 0.19)], 0.016, FRAME)
     for p in (p0, p1):
-        limb(model, FR, [(s0, p, 0.23), (s1, p, 0.23)], 0.022, FRAME)
+        limb(model, FR, [(s0, p, 0.19), (s1, p, 0.19)], 0.016, FRAME)
     add_block(model, FR, s0 + 0.03, s1 - 0.03, p0 + 0.03, p1 - 0.03, 0.02, 0.11,
               (30, 130, 170), top_shader=speckle_shader((40, 150, 190)))
 
@@ -309,7 +313,7 @@ def furniture_store():
     model = Model()
     ground(model, grounds(), DIMS, plot_corners(FR, *PLOT[1:]))
     hall(model)
-    sale(model, "back p", MID + SIDE, -0.22, -1.27, 0.03, 0.8)
+    sale(model, "back p", MID + SIDE, -0.2, -1.28, 0.03, 0.8)
     door(model, "back p", MID + SIDE, -1.52)
     door(model, "p", MID - SIDE, -1.52)
     ducts(model)
@@ -318,11 +322,11 @@ def furniture_store():
     shelter(model)
     # The hoarding at the street, to be read from both sides.
     s = 2.43
-    add_block(model, FR, s - 0.012, s + 0.012, 0.65, 1.4, 0.16, 0.58, NAVY)
-    sale(model, "s", s + 0.012, 0.65, 1.4, 0.165, 0.575, off=0.004)
-    sale(model, "back s", s - 0.012, 1.4, 0.65, 0.165, 0.575, off=0.004)
+    add_block(model, FR, s - 0.012, s + 0.012, 0.67, 1.38, 0.25, 0.68, NAVY)
+    sale(model, "s", s + 0.012, 0.67, 1.38, 0.255, 0.675, off=0.004)
+    sale(model, "back s", s - 0.012, 1.38, 0.67, 0.255, 0.675, off=0.004)
     for p in (0.8, 1.26):
-        limb(model, FR, [(s, p, 0.0), (s, p, 0.17)], 0.032, WHITE)
+        limb(model, FR, [(s, p, 0.0), (s, p, 0.26)], 0.026, WHITE)
     for s, p, a, colour in CARS:
         motorcar(model, FR, s, p, colour, a=a)
     return model

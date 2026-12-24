@@ -86,7 +86,7 @@ def canopy(model, fr, side, wall, a, b, z, depth=0.12, colour=TAR):
 # --- Meat packing -------------------------------------------------------------
 
 RED_BOARDS = (290, 144, 143)
-SLATES = (92, 92, 88)
+SLATES = (76, 76, 74)
 BLUE_TIN = (52, 60, 78)
 
 
@@ -94,21 +94,21 @@ def swift(model, side, wall, at, z0, dot=0.0194):
     """The packer's name in a white frame."""
     axis, facing = ("p", 1) if side == "s" else (
         "s", 1 if side == "back p" else -1)
-    wall_sign(model, FR, "SWIFT", (at, wall), axis, facing, z0, dot=dot,
-              ink=(255, 255, 255), board=None, off=0.008, bold=True)
-    half, h, t = 0.03 + text_width("SWIFT", dot) / 2, 7.4 * dot, 0.014
+    wall_sign(model, FR, "Swift", (at, wall), axis, facing, z0, dot=dot,
+              ink=(330, 330, 330), board=None, off=0.008, bold=True)
+    half, h, t = 0.03 + text_width("Swift", dot) / 2, 7.4 * dot, 0.014
     a, b, low, high = at - half, at + half, z0 - 0.03, z0 + h + 0.03
     for r in ((a, b, low, low + t), (a, b, high - t, high),
               (a, a + t, low, high), (b - t, b, low, high)):
-        plate(model, FR, side, wall, box(*r), (255, 255, 255))
+        plate(model, FR, side, wall, box(*r), (330, 330, 330))
 
 
 def meat_packing_plant():
     model = Model()
     painted(model, FR, yard(FR, (128, 128, 126), blotch=0.24, grain=0.14),
-            (-0.92, 0.72, -0.83, 1.27), (-0.9, 0.55, -1.0, -0.83),
-            (0.72, 1.24, 0.08, 0.36))
-    e, q = 1.21, 1.83
+            (-0.95, 0.74, -0.86, 1.3), (-0.9, 0.55, -1.0, -0.83),
+            (0.74, 1.2, 0.08, 0.36))
+    e, q = 1.175, 1.785
     guard(model, FR, [(e, 0.03), (e, -q), (-e, -q), (-e, q), (e, q),
                       (e, 0.55), (0.95, 0.4)], 0.0, 0.15, (255, 192, 126),
           w=0.016, step=0.37, closed=False)
@@ -123,7 +123,7 @@ def meat_packing_plant():
     across = along(FR, 0.0, 0.0, 90)
     profiled(model, across, q0, q1, ridged(-b1, -b0, 0.52, 0.79), RED_BOARDS,
              SLATES, boards, tiles=lambda f, c: roofing(
-                 f, c, course=0.03, tab=0.045, vary=0.5))
+                 f, c, course=0.022, tab=0.03, vary=0.4))
     panes("s", b1, (0.72, 0.94), 0.1)
     panes("s", b1, (0.72,), 0.36)
     panes("back p", q1, (-0.32, -0.475, -0.63), 0.37)
@@ -207,7 +207,7 @@ def name_board(model, fr, text, s0, s1, p, z0, z1, dot, foot):
     for side in (1, -1):
         wall_sign(model, fr, text, ((s0 + s1) / 2, p + side * 0.014), "s",
                   side, (z0 + z1) / 2 - 3.7 * dot, dot=dot,
-                  ink=(250, 255, 255), board=None, off=0.005)
+                  ink=(300, 306, 306), board=None, off=0.005)
 
 
 def old_fish_cannery():
@@ -252,8 +252,8 @@ def old_fish_cannery():
             limb(model, fr, [(s, p, 0.6), (s, p, 0.9)], 0.03, RED_TRIM)
     for side, wall in (("back p", r1), ("p", r0)):
         panes(side, wall, (-0.2, -0.455, -0.71), 0.74, 0.13, 0.18, cols=3)
-    name_board(model, fr, "SIMUCANS CO", -1.1, 0.04, -1.02, 1.045, 1.205,
-               0.0194, 0.93)
+    name_board(model, fr, "SimuCans Co.", -1.1, 0.04, -1.02, 1.045, 1.205,
+               0.0178, 0.93)
     lathe(model, fr, 0.1, -1.02, [(0.85, 0.036, BLACK), (1.5, 0.036, BLACK)],
           n=10)
     lathe(model, fr, 0.34, -1.02, [
@@ -322,7 +322,7 @@ def old_fish_cannery():
     # The front house: gable and flat roof side by side.
     s0, s1, p0, mid, p1 = -0.12, 0.82, 0.16, 0.67, 1.24
     profiled(model, across, p0, mid, ridged(-s1, -s0, 0.53, 0.95), BOARDS,
-             (88, 88, 88), boards,
+             (52, 52, 54), boards,
              tiles=lambda f, c: seams(f, c, pitch=0.08))
     add_block(model, fr, s0, s1, mid, p1, 0.0, 0.63, BOARDS, side_shader=boards)
     add_block(model, fr, s0 - 0.025, s1 + 0.025, mid - 0.02, p1 + 0.025, 0.63,
