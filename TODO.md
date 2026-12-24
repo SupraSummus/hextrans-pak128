@@ -62,11 +62,17 @@ All of them say "Build artificial slopes",
 the text of `tool_setslope_t::get_tooltip` in the engine's `simtool.h`.
 Next move: name the edge and the height there, from the tool's parameter.
 
-**Cliff back-wall notch at indices 9 and 10.**
-`landscape/grounds/back_wall/render.py` bakes the middle-slope indices 9 and 10
-as single-step half-cliffs, one corner at 0 and one at 1,
-in place of pak128's double-height notch.
-Next move: model the notch in `render.py` and rebake those two indices.
+**Slopes that face away from the sun are darker than pak128's.**
+Against flat ground the darkest slope of one step has 0.24 of the light here
+(behind a single raised south-west corner), and 0.51 with an edge raised;
+in pak128 it was 0.80, and 0.51 for a slope of two steps.
+The engine only multiplies by the `LightTexture` cell,
+so this is a choice of the bake:
+`GROUND_SUN`, `GROUND_AMBIENT`, `RELIEF` and `SLOPE_DARKENING`
+in `tools/threed/hex_synth.py`, set so that every slope shows.
+Next move: raise `GROUND_AMBIENT` until the darkest face has about 0.5,
+keep `_check_slopes_show` in `texture_lightmap/render.py` true,
+and judge it on hilly ground in the game.
 
 **The suspended monorail lies on the roof of its depot.**
 The beam of `Schwebebahn_p_ground` is a front image
@@ -479,45 +485,6 @@ against the flat tile. The canonical math is
 dimetric exactly. Cross-check that the rasterizer reproduces the
 engine projection bit-for-bit, not just close enough — pick this
 up before scaling to many assets where rounding errors compound.
-
-**`Image[<slope>][k]` second-axis semantics on the engine writer.**
-The marker baker emits `Image[<slope>][0]` (front) and
-`Image[<slope>][1]` (back) under one `Obj=ground / Name=Marker`
-block — using `[k]` as a front/back discriminator rather than the
-season axis it conventionally is.  Lightmap and borders only use
-`[0]`, so this encoding hasn't been exercised yet.  Whether
-`descriptor/writer/ground_writer.cc` (or whatever ends up parsing
-the hex marker block) preserves `[k]>0` for `Obj=ground` is
-unverified.  If it doesn't, the alternatives are a split-by-
-offset encoding (`Image[<slope>][0]` front, `Image[<slope>+4096][0]`
-back) or a separate `Obj=ground / Name=MarkerBack` block.  Pin
-this when wiring the engine-side hex marker lookup, before any
-in-game test depends on the current shape.
-
-**Per-slope water_ani.** The `landscape/grounds/water_ani/` baker
-covers all 6 × 32 (depth, stage) cells but only at the flat slope.
-`get_water_tile`'s slope axis (`stage + water_animation_stages *
-doubleslope_to_imgnr[slope]`) is still collapsed to slope_idx = 0.
-The shore-side equivalent is now done —
-`landscape/grounds/texture_shore/` bakes one ALPHA_RED-keyed alpha
-cell per slope and corner atom,
-and the wet/dry boundary lives there — so
-this is the last slope-axis collapse in the parametric ground
-family.
-
-**Water_ani art is procedural-placeholder.** The renderer is a
-top-K hash speckle that reads as uniform-random sparkle rather
-than the layered, clustered glints of pak128's palette art.  Two
-measurable gaps remain against the legacy: (a) motion energy/cycle
-392 vs 201 — per-frame ~1 / GLINT_PERSISTENCE re-hash is still
-roughly twice the legacy shimmer rate; raising GLINT_PERSISTENCE
-or cross-fading two hash sets phased on `cos(2π t/32)` /
-`sin(2π t/32)` would lower it.  (b) Per-frame stddev 13.8 vs 8.8 —
-single-tier glint amplitude too high; multi-tier brightness (e.g.
-4% + 4% + 4% at staggered deltas) would lower contrast while
-keeping mean exact.  Both deferred until the deliverable is in-game
-and the cartoon-vs-realistic balance can be judged against the
-rest of the hex tileset.
 
 **Ten monuments, two level crossings, two menus and the tool cursors
 don't say who drew the original.**
