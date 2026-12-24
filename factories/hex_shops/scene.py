@@ -17,13 +17,12 @@ from pathlib import Path
 
 import numpy as np
 
-from factories.hex_shops import builders, dealer, fuel, mall, store
+from factories.hex_shops import builders, dealer, fuel, mall, store, waste
 from tools.threed.hex_synth import hash_noise01
 from tools.threed.plot import (
     Look, box, cypress, edges, gabled, gateway, lathe, limb, on_wall, plate)
 from tools.threed.props import (
-    along, hedge, lying_tank, motorcar, plot_ground, rect, shade, shrub,
-    terrain, turned_frame, wall_sign)
+    along, hedge, lying_tank, motorcar, rect, shrub, turned_frame, wall_sign)
 from tools.threed.render import LIT, Model
 from tools.threed.shaders import speckle_shader
 from tools.threed.sites import Site, main
@@ -32,8 +31,7 @@ from tools.threed.solids import (
 from tools.threed.special_colours import LAMPS
 from tools.threed.square_diff import all_sides
 from tools.threed.textures import (
-    cloud, felt, foliage, masonry, render_coat, seams, sheeting, weathered,
-    yard)
+    felt, foliage, masonry, render_coat, seams, yard)
 
 FACTORIES_DIR = Path(__file__).resolve().parent.parent
 
@@ -46,8 +44,7 @@ KERB = (186, 182, 172)
 
 # The column is only 1 wide where its two hexes meet, the plot of the
 # original 1.24.  So the shops are paved to the edges of the hexes, and
-# what they build keeps clear of the corners between the two; the walled
-# waste yard is narrower than its original.
+# what they build keeps clear of the corners between the two.
 COLUMN_DIMS = (1, 2)
 FR = turned_frame(COLUMN_DIMS, 90)      # `p` to the right of `s`, the front
 COLUMN = (FR, 1.24, 0.62)
@@ -463,159 +460,6 @@ CHICKEN_YARD = pebbled(yard(
     (0.02, OUT, 0.5, OUT), (1.1, OUT, -OUT, OUT), (0.475, OUT, -OUT, -0.5))
 
 
-# --- Waste yard ---------------------------------------------------------------
-
-WASTE = (FR, 1.24, 0.5)
-CONCRETE = (214, 212, 222)
-TIMBER = (192, 158, 106)
-
-
-def splintered(s, p):
-    """Splintered boards tipped from `(s, p)`, lying down the slope."""
-    light = np.array((206, 170, 114), float)
-    dark = np.array((60, 44, 30), float)
-
-    def shader(wx, wy, sx, sy):
-        a, b = FR.local(wx, wy)
-        turn = np.arctan2(b - p, a - s) + 0.5 * cloud(a, b, 0.16)
-        r = np.hypot(a - s, b - p)
-        k = 0.55 * cloud(turn * 14, r * 6, 1.0) + 0.45 * cloud(
-            turn * 30, r * 11, 1.0, 2)
-        k = np.clip((k - 0.25) * 1.9, 0, 1)[:, None]
-        return dark + (light - dark) * k, np.ones(len(wx), bool)
-    return shader
-
-
-def scrap_heap(model):
-    """Broken timber as high as a house, a shoulder beside its peak."""
-    s0, s1, half = 0.04, 1.2, 0.46
-    mid = (s0 + s1) / 2
-
-    def height(s, p):
-        d = max(abs(s - mid) / (s1 - mid), abs(p) / half)
-        r = 0.5 * d + 0.5 * min(1.0, math.hypot((s - mid) / (s1 - mid),
-                                                p / half))
-        rough = 0.05 * float(cloud(np.array([s]), np.array([p]), 0.13)[0])
-        side = 0.13 * max(0.0, 1 - math.dist((s, p), (mid + 0.16, -0.1)) / 0.2)
-        return max(0.0, 0.6 * (1 - r) + side * (1 - d) + rough * (1 - d) * 2)
-    terrain(model, FR, height, s0, s1, -half, half, 30, 24,
-            splintered(mid, 0.0))
-    rng = random.Random(7)
-    for _ in range(210):
-        r, a = rng.uniform(0.08, 0.8), rng.uniform(0, 2 * math.pi)
-        s, p = mid + 0.56 * r * math.cos(a), 0.44 * r * math.sin(a)
-        b = a + rng.uniform(-0.7, 0.7)
-        l = rng.uniform(0.05, 0.12)
-        ends = [(s + k * l * math.cos(b), p + k * l * math.sin(b))
-                for k in (-1, 1)]
-        limb(model, FR, [(*q, height(*q) + 0.012) for q in ends],
-             rng.uniform(0.016, 0.028), shade(TIMBER, rng.uniform(0.4, 1.2)))
-
-
-def bale(model, s, p, z, r, colour, seed):
-    """A crumpled bale of film or wire."""
-    def crumpled(wx, wy, sx, sy, wz):
-        n = cloud(wx * 1.0 + wz, wy + wz * 0.7, 0.02, seed)
-        k = np.clip((n - 0.3) * 2.2, 0, 1)[:, None]
-        return np.array(colour, float) * (1 - k) + 250 * k, \
-            np.ones(len(wx), bool)
-    crumpled.wants_z = True
-    add_spheroid(model, FR, s, p, z, r, colour, rings=6, n=12, shader=crumpled)
-
-
-def barrier(model, p, s0, s1):
-    """A gate of two red posts and a striped pole."""
-    for s in (s0, s1):
-        add_block(model, FR, s - 0.022, s + 0.022, p - 0.022, p + 0.022, 0.0,
-                  0.11, (240, 10, 10))
-    n = 7
-    for k in range(n):
-        a, b = (s0 + (s1 - s0) * (k + j) / n for j in (0, 1))
-        limb(model, FR, [(a, p, 0.1), (b, p, 0.1)], 0.018,
-             ((250, 250, 250), (240, 20, 20))[k % 2])
-
-
-def waste_disposal():
-    model = Model()
-    plot_ground(model, WASTE, COLUMN_DIMS, yard(
-        FR, (92, 98, 120), blotch=0.34, grain=0.4,
-        discs=((-0.55, 0.05, 0.3, (112, 116, 138)),)))
-    scrap_heap(model)
-    # A concrete wall with a post every few steps, a gate on either side.
-    face = render_coat(FR, CONCRETE, stain=0.24)
-    e, half, t, h = 1.22, 0.48, 0.016, 0.16
-    walls = [((-e, -half), (-e, half)), ((e, -half), (e, half)),
-             ((-e, -half), (-0.5, -half)), ((-0.12, -half), (e, -half)),
-             ((-e, half), (-0.9, half)), ((-0.3, half), (e, half)),
-             ((-0.01, -half), (-0.01, -0.08))]
-    for (a, b), (c, d) in walls:
-        add_block(model, FR, a - t, c + t, b - t, d + t, 0.0, h, CONCRETE,
-                  side_shader=face)
-        n = round(math.dist((a, b), (c, d)) / 0.2)
-        for k in range(n + 1):
-            q = (a + (c - a) * k / n, b + (d - b) * k / n)
-            limb(model, FR, [(*q, 0.0), (*q, h + 0.07)], 0.024,
-                 (176, 176, 182))
-    barrier(model, half, -0.82, -0.4)
-    barrier(model, -half, -0.45, -0.17)
-    limb(model, FR, [(-0.3, 0.44, 0.0), (-0.3, 0.44, 0.24)], 0.02,
-         (170, 172, 178))
-    add_block(model, FR, -0.33, -0.27, 0.41, 0.47, 0.24, 0.27, (206, 210, 206))
-    # The garage, askew.
-    f = along(FR, -0.38, -0.2, 45)
-    planks = (112, 78, 56)
-    gabled(model, f, -0.17, 0.15, -0.2, 0.2, 0.22, 0.31, planks,
-           (120, 146, 134), over=0.045, coat=sheeting(f, planks, pitch=0.03),
-           tiles=lambda fr, c: seams(fr, c, pitch=0.05))
-    for side, wall in (("s", 0.15), ("back s", -0.17)):
-        plate(model, f, side, wall, [(-0.2, 0.215), (0.2, 0.215),
-                                     (0.0, 0.295)], (166, 150, 140))
-        on_wall(model, f, side, wall, (-0.19, -0.06, 0.19), 0.022, 0.0, 0.215,
-                (128, 118, 108), 0.01)
-    on_wall(model, f, "s", 0.15, (0.0, 0.055, 0.11), 0.04, 0.13, 0.16,
-            (150, 160, 164), 0.012)
-    for side, wall in (("s", 0.15), ("p", -0.2), ("back p", 0.2)):
-        on_wall(model, f, side, wall, (-0.125 if side == "s" else 0.0,), 0.04,
-                0.11, 0.16, (150, 160, 164), 0.012)
-    # The open shed across the back: sorted scrap in dark bays.
-    s0, s1, z = -1.2, -0.88, 0.34
-    add_solid(model, *[[FR.world(s, p, z + dz) for s, p in
-                        rect(s0 - 0.01, s1 + 0.02, -0.47, 0.5)]
-                       for dz in (0.0, 0.016)], (150, 84, 84),
-              top_shader=streaked_roof(FR))
-    for p in (-0.42, -0.12, 0.18, 0.47):
-        limb(model, FR, [(s1, p, 0.0), (s1, p, z)], 0.028, (140, 144, 146))
-        limb(model, FR, [(s0 + 0.03, p, 0.0), (s0 + 0.03, p, z)], 0.028,
-             (110, 112, 116))
-        add_block(model, FR, s0 + 0.03, s0 + 0.16, p - 0.01, p + 0.01, 0.0, 0.2,
-                  (84, 66, 54))
-    add_block(model, FR, s0, s0 + 0.015, -0.44, 0.46, 0.0, 0.25,
-              (112, 112, 120), side_shader=sheeting(FR, (112, 112, 120)))
-    for p in (-0.27, 0.03, 0.33):
-        on_wall(model, FR, "s", s0 + 0.015, (p,), 0.2, 0.0, 0.18, (82, 62, 50))
-    bale(model, -0.86, -0.24, 0.12, 0.12, (206, 80, 86), 3)
-    for s, p, r in ((-0.78, 0.32, 0.1), (-0.62, 0.34, 0.085), (-0.9, 0.38, 0.1),
-                    (-0.52, 0.4, 0.06)):
-        bale(model, s, p, r * 0.7, r, (226, 170, 200), 5)
-    lying_tank(model, FR, -0.7, 0.02, 0.06, 0.17, 0.058, (136, 150, 164))
-    for s, p in ((-0.96, 0.02), (-0.9, 0.11), (-0.99, 0.16), (-1.05, 0.06)):
-        lathe(model, FR, s, p, [
-            (0.0, 0.043, (110, 26, 32)), (0.06, 0.043, (70, 14, 20)),
-            (0.07, 0.043, (110, 26, 32)), (0.13, 0.043, (110, 26, 32))], n=12)
-    return model
-
-
-def streaked_roof(fr):
-    """Pale sheet, dirty in streaks across its fall."""
-    base = weathered((214, 206, 208), (164, 158, 164), size=0.2, share=0.5)
-
-    def shader(wx, wy, sx, sy, wz):
-        s, p = fr.local(wx, wy)
-        return base(p * 0.7, s * 3, sx, sy, wz)
-    shader.wants_z = True
-    return shader
-
-
 SITES = {
     "shopping_mall": Site("shopping_mall", mall.DIMS, mall.shopping_mall,
                           mall.PLOT, shrink=True),
@@ -636,8 +480,8 @@ SITES = {
     "Simutrans_Fried_Chicken": Site(
         "simutrans_fried_chicken", COLUMN_DIMS, fried_chicken, COLUMN,
         winter=True, phases=BUCKET_PHASES, frame_ms=250, to_hex=CHICKEN_YARD),
-    "waste_disposal": Site("waste_disposal", COLUMN_DIMS, waste_disposal,
-                           WASTE),
+    "waste_disposal": Site("waste_disposal", waste.DIMS, waste.waste_disposal,
+                           waste.PLOT, shrink=True),
 }
 
 
