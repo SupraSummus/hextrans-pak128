@@ -37,14 +37,6 @@ Next move: `building_kit.rewrite_images` writes both keys as well,
 the icon cut from the straight of a way or the first layout of a building,
 starting with the roads.
 
-**Construction sites are square.**
-`base/misc_GUI/construction.dat` draws ten pak128 sites,
-each on the diamond of a square tile,
-on the ground a city building, factory or attraction is rising on.
-Next move: a scene beside it with one site
-per kind of building the `.dat` lists:
-a pit inside a `factory_kit.fence`, and a crane over the larger ones.
-
 **Other menu buttons show square tiles.**
 `base/misc_GUI_64/hex_terraform` draws the terraforming toolbar;
 in `wkz_icons.png` the buttons of the grid, the underground view

@@ -70,14 +70,20 @@ def land(model, plot, height, paint, step=0.07):
             -hs, hs, -hp, hp, ns, np_, painted(plot, height, paint), whole=True)
     if z.min() >= 0:
         return
+    around(model, fr, rect(-hs, hs, -hp, hp))
+
+
+def around(model, fr, ring):
+    """The engine's ground round the rectangle `ring` of plan corners, for
+    a model that reaches below it."""
+    (s0, p0), (s1, p1) = ring[0], ring[2]
     # A little lower than the real one, where it shades nothing.
     low, far = -0.1, 3.0
-    S, P = hs + far, hp + far
-    for a in ((hs, S, -P, P), (-S, -hs, -P, P), (-hs, hs, hp, P),
-              (-hs, hs, -P, -hp)):
+    S0, S1, P0, P1 = s0 - far, s1 + far, p0 - far, p1 + far
+    for a in ((s1, S1, P0, P1), (S0, s0, P0, P1), (s0, s1, p1, P1),
+              (s0, s1, P0, p0)):
         add_face(model, [fr.world(*q, low) for q in rect(*a)], (0, 0, 0),
                  GROUND, outward=fr.world(0, 0, -9))
-    ring = rect(-hs, hs, -hp, hp)
     for a, b in zip(ring, ring[1:] + ring[:1]):
         add_face(model, [fr.world(*a, low), fr.world(*b, low),
                          fr.world(*b, 0), fr.world(*a, 0)], (0, 0, 0),
