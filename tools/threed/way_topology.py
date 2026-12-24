@@ -30,9 +30,9 @@ def make_slab_emitter(model, path: "StraightPath"):
     """Return `(add_slab, chord_len)` for one straight segment.
 
     `add_slab(s0, s1, perp0, perp1, z0, z1, color, dither_keep=1.0,
-    layer="back", shader=None, sides=True)` emits a slab, or its top alone,
-    in the chord+caps frame: `s` ∈ [0, 1] runs from `path.start` to `path.end`; `perp` is the signed
-    perpendicular distance from the chord centerline.
+    layer="back", shader=None, sides=True, material=None)` emits a slab,
+    or its top alone, in the chord+caps frame: `s` ∈ [0, 1] runs from
+    `path.start` to `path.end`; `perp` is the signed perpendicular distance from the chord centerline.
 
     Each end-cap (`path.cap_a` at s=0, `path.cap_b` at s=1) sets the
     lateral shear of that end face — the cap line, not the cap
@@ -89,14 +89,15 @@ def make_slab_emitter(model, path: "StraightPath"):
 
     def add_slab(s0, s1, perp0, perp1, z0, z1, color,
                  dither_keep=1.0, layer="back", shader=None,
-                 sides=True):
+                 sides=True, material=None):
         corners = [
             world(s0, perp0, z0), world(s1, perp0, z0),
             world(s1, perp1, z0), world(s0, perp1, z0),
             world(s0, perp0, z1), world(s1, perp0, z1),
             world(s1, perp1, z1), world(s0, perp1, z1),
         ]
-        kw = {"layer": layer, "dither_keep": dither_keep, "shader": shader}
+        kw = {"layer": layer, "dither_keep": dither_keep, "shader": shader,
+              "material": material}
         model.add_quad([corners[4], corners[5], corners[6], corners[7]], color, **kw)
         if not sides:
             return

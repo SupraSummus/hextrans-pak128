@@ -2,7 +2,7 @@
 # Baked from `road_040_tunnel/scene.py`: the 6x3 atlas road_040_tunnel_hex.png,
 # 6 columns in `hex_keys::edge_names` order {n, s, ne, se, sw, nw},
 # row 0 = FrontImage, row 1 = BackImage, row 2 = icon and cursor;
-# key layout as in `rail_060_tunnel.dat`.  Single season.
+# key layout as in `rail_060_tunnel.dat`.
 # The legacy art, with its winter cells in row 2, is in `road_040_tunnel/src/`,
 # no longer packaged.
 obj=tunnel
@@ -32,3 +32,15 @@ BackImage[ne][0]=road_040_tunnel_hex.1.2
 BackImage[se][0]=road_040_tunnel_hex.1.3
 BackImage[sw][0]=road_040_tunnel_hex.1.4
 BackImage[nw][0]=road_040_tunnel_hex.1.5
+FrontImage[n][1]=road_040_tunnel_hex_winter.0.0
+FrontImage[s][1]=road_040_tunnel_hex_winter.0.1
+FrontImage[ne][1]=road_040_tunnel_hex_winter.0.2
+FrontImage[se][1]=road_040_tunnel_hex_winter.0.3
+FrontImage[sw][1]=road_040_tunnel_hex_winter.0.4
+FrontImage[nw][1]=road_040_tunnel_hex_winter.0.5
+BackImage[n][1]=road_040_tunnel_hex_winter.1.0
+BackImage[s][1]=road_040_tunnel_hex_winter.1.1
+BackImage[ne][1]=road_040_tunnel_hex_winter.1.2
+BackImage[se][1]=road_040_tunnel_hex_winter.1.3
+BackImage[sw][1]=road_040_tunnel_hex_winter.1.4
+BackImage[nw][1]=road_040_tunnel_hex_winter.1.5

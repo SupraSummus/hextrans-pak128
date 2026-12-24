@@ -552,6 +552,24 @@ def hash_noise01(x: np.ndarray, y: np.ndarray) -> np.ndarray:
             / np.float32(65536.0))
 
 
+def value_noise(u, v, salt: int, wrap=None):
+    """Noise in [0, 1) that varies smoothly over the unit cells of `u`
+    and `v`; `u` starts again after `wrap` cells, if given, so that a
+    texture laid along a way goes on into the next tile."""
+    iu, iv = np.floor(u), np.floor(v)
+    fu, fv = (f * f * (3 - 2 * f) for f in (u - iu, v - iv))
+
+    def at(du, dv):
+        k = (iu + du).astype(np.int64)
+        if wrap is not None:
+            k %= wrap
+        j = (iv + dv).astype(np.int64)
+        return hash_noise01((k + salt * 7919).astype(np.uint32),
+                            (j + salt * 104729).astype(np.uint32))
+    return (at(0, 0) * (1 - fu) + at(1, 0) * fu) * (1 - fv) + \
+        (at(0, 1) * (1 - fu) + at(1, 1) * fu) * fv
+
+
 def centre_fan_field(slope: int, corner_values,
                      geom: HexGeom) -> np.ndarray:
     """Per-pixel mix of the corners over the slope's 6 centre-fan triangles.

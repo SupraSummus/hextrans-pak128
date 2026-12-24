@@ -58,7 +58,7 @@ from __future__ import annotations
 
 import math
 import os
-from dataclasses import astuple, dataclass, field
+from dataclasses import dataclass, field
 
 import numpy as np
 
@@ -852,7 +852,9 @@ def _render_lit(model: Model, quads, camera: HexCamera, plan_keep,
         sq[:, 1] -= r0
         vn = (np.tile(quad_normal(wq), (4, 1)) if normals is None
               else np.asarray(normals, dtype=np.float64))
-        m = astuple(material or Material())
+        lit_by = material or Material()
+        m = (lit_by.gloss, lit_by.shine, lit_by.reflect, lit_by.f0,
+             lit_by.glow)
         for tri in ((0, 1, 2), (0, 2, 3)):
             f = _fragments(zbuf, sq, wq, tri, ss=ss, row0=r0,
                            dither_keep=dither_keep,

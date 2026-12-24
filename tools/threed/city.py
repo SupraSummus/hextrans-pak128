@@ -35,12 +35,13 @@ from .city_roofs import pitched
 from .city_things import thing
 from .hex_synth import HexGeom
 from .plot import PLOT, Look
-from .props import motorcar, snowed, text_width, wall_sign
+from .props import motorcar, text_width, wall_sign
 from .render import Model
 from .shaders import grid_shader, plaster
 from .square_diff import View
 from .solids import Frame, add_block, add_face, add_frustum, steady
-from .textures import felt, foliage, yard
+from .snow import snowed
+from .textures import SNOW, felt, foliage, yard
 from .trees import BROAD, SKIRTS, SPINDLE, tree
 from .way import edge_frame
 
@@ -142,7 +143,7 @@ def measured(spec: dict, face: str, snow: bool = False,
         if not look.snow:
             thing(model, fr, t, TILE)
         elif t["kind"] in SNOWY:
-            _add(model, snowed(_thing(fr, t)))
+            _add(model, snowed(_thing(fr, t), snow=SNOW))
         elif t["kind"] != "crop":
             thing(model, fr, t, TILE)
     return model

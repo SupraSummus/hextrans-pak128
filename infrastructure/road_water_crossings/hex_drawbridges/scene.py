@@ -44,8 +44,8 @@ FLOOR, UNDER = (150, 150, 150), (120, 120, 120)
 LINE = (216, 216, 212)
 WHITE, BLACK = (246, 246, 242), (22, 22, 24)
 # The lamps from the top, as they shine and as they don't.
-LAMPS = (((255, 32, 28), (74, 14, 12)), (None, (126, 120, 0)),
-         ((0, 236, 20), (0, 58, 8)))
+LAMPS = (((255, 33, 29), (74, 14, 12)), (None, (126, 120, 0)),
+         ((1, 221, 1), (0, 58, 8)))
 
 QUAY = 0.47                # half the canal between the deck's ends
 TOWER = 0.0625             # half a tower's side

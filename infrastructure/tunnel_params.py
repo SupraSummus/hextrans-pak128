@@ -54,6 +54,7 @@ from tools.threed import crop_ref
 from tools.threed import viaduct as vd
 from tools.threed.bespoke import bake_atlas
 from tools.threed.bridge import HEX_EDGE_TURNS
+from tools.threed.building_kit import rewrite_images
 from tools.threed.hex_synth import hash_noise01
 from tools.threed.livery import render_owned
 from tools.threed.old_sheets import REPO
@@ -61,12 +62,15 @@ from tools.threed.render import (
     GROUND, SQUARE_VIEW, HexCamera, Model, SquareCamera, engine_z_per_step,
     hex_view,
 )
+from tools.threed.snow import drift, snowed, whitened
 from tools.threed.solids import Frame, add_block, add_face, steady
 from tools.threed.square_diff import View
 from tools.threed.stonework import (
     BRICK, CONCRETE, PLINTH, RUBBLE, TRIM, Stone)
 from tools.threed.way import HEX_TILE_RADIUS
 from tools.threed.viaduct import shade
+from tools.threed.way_bake import WINTER
+from tools.threed.way_surface import FLAT_SHADE
 from tools.threed.way_topology import CrossSection, StraightPath
 
 
@@ -121,9 +125,10 @@ class TunnelParams:
     parapet: vd.Parapet | None = None
     # A name plate over the opening.
     plate: bool = False
-    # A bare round tube in the colour of `roof`,
-    # instead of a square head wall under a deck.
+    # A bare tube, half an oval, in the colour of `roof` instead of a square
+    # head wall under a deck, and how far its mouth leans back for its height.
     tube: bool = False
+    lean: float = 0.0
 
 
 # --- Per-tunnel instances ---------------------------------------------------
@@ -134,7 +139,8 @@ class TunnelParams:
 # face plane; the rest is read by eye.  Colours are model colours; the
 # pale concretes all sit at the top of the range because pak128 paints
 # them brighter than this lighting can render.  rail_060, road_070 and
-# highway_110 are all set by eye (`TODO.md`).
+# highway_110 are all set by eye (`TODO.md`), and so are the two tubes,
+# whose mouths lean back.
 
 # rail_060 — dark stone; the opening is rail_080's.
 RAIL_060_TUNNEL = TunnelParams(
@@ -263,11 +269,11 @@ RAIL_400_TUNNEL = replace(
 # highway_130 — concrete tube across the whole tile edge.
 HIGHWAY_130_TUNNEL = TunnelParams(
     name="highway_130_tunnel",
-    way=road.RoadSurface(replace(road.HIGHWAY_130, barriers=None)),
+    way=road.RoadSurface(replace(road.HIGHWAY_130, barrier=None)),
     stone=CONCRETE,
-    face_half_w=0.492, opening_half_w=0.438,
-    face_top_z=0.604, opening_top_z=0.543,
-    face_out=0.81, roof=TUBE_GREY, tube=True,
+    face_half_w=0.476, opening_half_w=0.45,
+    face_top_z=0.5, opening_top_z=0.47,
+    face_out=1.0, roof=TUBE_GREY, tube=True, lean=0.6,
 )
 
 # road_040 — brick wall with an arch under a road deck.
@@ -297,9 +303,9 @@ ROAD_090_TUNNEL = TunnelParams(
     name="road_090_tunnel",
     way=road.RoadSurface(road.ROAD_090),
     stone=CONCRETE,
-    face_half_w=0.492, opening_half_w=0.414,
-    face_top_z=0.585, opening_top_z=0.515,
-    face_out=0.86, roof=TUBE_GREY, tube=True,
+    face_half_w=0.38, opening_half_w=0.35,
+    face_top_z=0.465, opening_top_z=0.435,
+    face_out=1.0, roof=TUBE_GREY, tube=True, lean=0.6,
 )
 
 # road_070 — concrete arch under stone copings.
@@ -342,7 +348,7 @@ def _noise(a, b):
 def _speckle(color: RGB, amount: float):
     base = np.array(color, float)
 
-    def shader(wx, wy, sx, sy):
+    def shader(wx, wy, sx, sy, *_):
         tone = 1 + amount * (_noise(sx, sy) - 0.5)
         return base * tone[:, None], np.ones(len(wx), bool)
     return shader
@@ -378,18 +384,19 @@ RING_W = 0.045       # width of the stones around the opening
 COPING_H = 0.03
 OVERHANG = 0.012     # of a coping
 PORCH = (0.05, 0.03)  # width of a porch's pilasters, height of its lintel
-DARK_WITHIN = 0.4    # the daylight ends this far behind the opening
+DARK_WITHIN = 0.8    # the daylight ends this far behind the opening
 CURVE_PIECES = 24    # a multiple of 4, so a box has its corners
 GROUND_REACH = 2.0   # the ground drawn past the tile, enough to hide all
 LIFT = 2e-4          # keeps a surface clear of the one it lies on
 
 
-def _curve(half_w: float, top: float, *, box: bool = False):
+def _curve(half_w: float, top: float, *, box: bool = False,
+           oval: bool = False):
     """An arch from foot to foot, `(x, z)` with x rising: upright sides
     as far as half a circle on them leaves room for.  With `box`, a box
-    of that size.  Every curve has the same number of points, so any
-    two bound a strip."""
-    spring = top / 2 if box else max(0.0, top - half_w)
+    of that size, and with `oval` half an oval.  Every curve has the same
+    number of points, so any two bound a strip."""
+    spring = 0.0 if oval else top / 2 if box else max(0.0, top - half_w)
     points = [(-half_w, 0.0)]
     for i in range(CURVE_PIECES + 1):
         c = math.cos(math.pi * i / CURVE_PIECES)
@@ -410,7 +417,8 @@ class _Builder:
         self.model = Model()
         self.frame = Frame((1, 0))
         self.face_y = p.face_out * ramp.edge
-        self.half_w = min(0.5, p.face_half_w + WALL_T)
+        self.half_w = p.face_half_w if p.tube \
+            else min(0.5, p.face_half_w + WALL_T)
         # The roof of all but a tube is level, a little below the top of
         # the face.
         self.roof_z = p.face_top_z if p.tube \
@@ -419,7 +427,23 @@ class _Builder:
         self.slab = _speckle(p.coping or shade(p.stone.colour, 1.13), 0.08)
 
     def outline(self, top: float):
-        return _curve(self.half_w, top, box=not self.p.tube)
+        return _curve(self.half_w, top, box=not self.p.tube, oval=self.p.tube)
+
+    def hung(self, shader, top: float, gain: float = WALL_GAIN):
+        """The `shader` of a wall that ends `top` high, over which the snow
+        hangs in winter; `gain` is that of the shader."""
+        def bare(*at):
+            return shader(*at)
+
+        def winter(wx, wy, sx, sy, wz):
+            rgb, keep = shader(wx, wy, sx, sy, wz)
+            lies = wz > top - 0.05 * (1 + drift(wx, wy))
+            rgb = rgb.copy()
+            rgb[lies] = whitened(rgb[lies], light=FLAT_SHADE / gain)
+            return rgb, keep
+        bare.wants_z = winter.wants_z = True
+        bare.winter = winter
+        return bare
 
     def strip(self, line_a, line_b, shader, layer) -> None:
         """The surface between two lines of as many points; it faces
@@ -435,7 +459,8 @@ class _Builder:
     def coped(self, x0, x1, y0, y1, z0, z1, layer) -> None:
         """A piece of wall under a coping."""
         if not self.p.coping:
-            self.block(x0, x1, y0, y1, z0, z1 + COPING_H, self.wall, layer)
+            self.block(x0, x1, y0, y1, z0, z1 + COPING_H,
+                       self.hung(self.wall, z1 + COPING_H), layer)
             return
         self.block(x0, x1, y0, y1, z0, z1, self.wall, layer)
         self.block(x0 - OVERHANG, x1 + OVERHANG, y0, y1 + OVERHANG,
@@ -511,9 +536,12 @@ class _Builder:
 
         def at(y, curve):
             return [(x, y, z) for x, z in curve]
+
+        def mouth(curve):
+            return [(x, f - p.lean * z, z) for x, z in curve]
         f, back = self.face_y, -self.ramp.edge
         inner = f - p.porch
-        opening = _curve(p.opening_half_w, p.opening_top_z)
+        opening = _curve(p.opening_half_w, p.opening_top_z, oval=p.tube)
         ring = opening
         if p.ring:
             ring = _curve(p.opening_half_w + RING_W, p.opening_top_z + RING_W)
@@ -523,13 +551,13 @@ class _Builder:
         for half_w, rise in p.crown:
             steps.append((half_w, steps[-1][1] + rise))
         if p.tube:
-            self.strip(at(f, self.outline(p.face_top_z)), at(f, ring),
-                       self.wall, "front")
+            self.strip(mouth(self.outline(p.face_top_z)), mouth(opening),
+                       _speckle(p.roof, 0.06), "front")
         elif p.porch:
             rim = _curve(p.face_half_w - PORCH[0], p.face_top_z - PORCH[1],
                          box=True)
             self.strip(at(f, self.outline(p.face_top_z)), at(f, rim),
-                       self.wall, "front")
+                       self.hung(self.wall, p.face_top_z), "front")
             # A side of the porch on the camera's side hides the way.
             for k, (a, b) in enumerate(zip(rim, rim[1:])):
                 near = (a[0] + b[0]) * self.near_x > 1e-6
@@ -542,15 +570,17 @@ class _Builder:
         dark = max(back, inner - DARK_WITHIN)
         # Inside, the arch is as low as the roof is over its far end.
         low = min(p.opening_top_z, self.roof_z - 0.02, self.ramp.top - 0.02)
-        end = _curve(p.opening_half_w, low)
-        self.strip(at(inner, opening), at(dark, end),
+        end = _curve(p.opening_half_w, low, oval=p.tube)
+        self.strip(mouth(opening) if p.tube else at(inner, opening),
+                   at(dark, end),
                    vd.scaled(self.wall, 0.55), "back")
         self.strip(at(dark, end), at(dark, [(x, 0.0) for x, _ in end]),
                    _speckle((0, 0, 0), 0), "back")
-        if p.tube:  # Down to the hilltop where that is lower.
-            far = self.outline(min(self.roof_z, self.ramp.top))
-            self.strip(at(back, far), at(f, self.outline(self.roof_z)),
-                       _speckle(p.roof, 0.06), "front")
+        if p.tube:
+            tube = self.outline(self.roof_z)
+            self.strip(at(back, tube), mouth(tube),
+                       self.hung(_speckle(p.roof, 0.06), 0.7 * self.roof_z,
+                                 gain=1.0), "front")
             return
         w, z = self.half_w, self.roof_z
         for x in (-w, w):
@@ -569,12 +599,14 @@ class _Builder:
                       else 0.0 for x in (x0, x1))
             self.model.add_quad(
                 [(x0, y, top), (x1, y, top), (x1, y, b1), (x0, y, b0)],
-                (0, 0, 0), "front", shader=self.wall)
+                (0, 0, 0), "front", shader=self.hung(self.wall, top))
 
     def outside(self):
         """The wall of the sides, masonry on a plinth along the ground
         under what stands on the roof."""
-        if not (self.p.parapet and self.p.stone.h):
+        if not self.p.parapet:
+            return self.hung(self.wall, self.roof_z)
+        if not self.p.stone.h:
             return self.wall
         foot = vd.scaled(PLINTH.coat(self.frame), WALL_GAIN)
         trim = np.array(TRIM, float) * WALL_GAIN
@@ -607,7 +639,7 @@ class _Builder:
     def add_posts(self) -> None:
         """A striped post on either side of a tube's mouth."""
         y, r = self.ramp.edge - 0.03, 0.018
-        for x in (-0.45, 0.45):
+        for x in (-self.half_w - 0.02, self.half_w + 0.02):
             for k in range(4):
                 add_block(self.model, self.frame, x - r, x + r, y - r, y + r,
                           0.032 * k, 0.032 * (k + 1),
@@ -655,6 +687,26 @@ class _Builder:
                            z + rise, "front")
             z += rise
 
+    def snowed(self) -> Model:
+        """The portal under snow, none of which falls inside."""
+        out = snowed(self.model, FLAT_SHADE)
+        inside = self.face_y - self.p.porch
+
+        def sheltered(dry, snowy):
+            def shader(wx, wy, sx, sy, wz):
+                (a, keep), (b, _) = (
+                    s(wx, wy, sx, sy, *[wz] * getattr(s, "wants_z", False))
+                    for s in (dry, snowy))
+                return np.where((wy < inside)[:, None], a, b), keep
+            shader.wants_z = True
+            return shader
+        out.quads = [
+            w[:7] + (sheltered(*(s[7] or _speckle(s[4], 0)
+                                 for s in (q, w))),) + w[8:]
+            if q[5] == "back" else w
+            for q, w in zip(self.model.quads, out.quads)]
+        return out
+
     def darken(self) -> None:
         """Let the daylight end behind the opening."""
         def darkened(shader):
@@ -663,15 +715,16 @@ class _Builder:
                 behind = self.face_y - self.p.porch - wy
                 light = np.where(
                     behind > 1e-4,
-                    np.clip(0.85 * (1 - behind / DARK_WITHIN), 0.05, 1), 1.0)
+                    np.clip(1 - 0.6 * behind / DARK_WITHIN, 0.05, 1), 1.0)
                 return rgb * light[:, None], keep
             dark.wants_z = getattr(shader, "wants_z", False)
             return dark
+
         self.model.quads = [
             q[:7] + (darkened(q[7] or _speckle(q[4], 0)),) + q[8:]
             if q[5] == "back" else q for q in self.model.quads]
 
-    def build(self) -> Model:
+    def build(self, winter: bool) -> Model:
         self.add_ground()
         self.add_way()
         self.add_wings()
@@ -683,6 +736,8 @@ class _Builder:
             self.add_posts()
         if self.p.plate:
             self.add_plate()
+        if winter:
+            self.model = self.snowed()
         self.darken()
         return self.model
 
@@ -707,13 +762,14 @@ def _lowered(shader, ys, zs):
 
 
 def build_portal(params: TunnelParams, ramp: Ramp, rot_deg: float,
-                 view) -> Model:
-    """The portal turned by `rot_deg`, for the camera of `view`."""
+                 view, winter: bool = False) -> Model:
+    """The portal turned by `rot_deg`, for the camera of `view`, under
+    snow in `winter`."""
     turn = math.radians(rot_deg)
     x, y, _ = view.to_camera()
     near_x = math.cos(turn) * x + math.sin(turn) * y
-    return steady(
-        _Builder(params, ramp, near_x).build().turned(turn, (0, 0), (0, 0)))
+    return steady(_Builder(params, ramp, near_x).build(winter).turned(
+        turn, (0, 0), (0, 0)))
 
 
 # The turn that gives what pak128 drew under a key, which names the high
@@ -739,29 +795,32 @@ class Portal:
         """What `square_diff` compares: the portals pak128 drew."""
         name = self.params.name
         root = self.out_dir.relative_to(REPO)
-        return [View(f"{root}/{name}.dat/{name}",
-                     partial(build_portal, self.params, SQUARE, turn,
-                             SQUARE_VIEW),
-                     0, 1, key=f"image[{key}]", ambient=SquareCamera.ambient)
-                for key, turn in SQUARE_TURNS.items()]
+        return [View(f"{root}/{name}.dat/{name}", build,
+                     0, 1, key=f"image[{key}]", ambient=SquareCamera.ambient,
+                     winter=partial(build, winter=True))
+                for key, turn in SQUARE_TURNS.items()
+                for build in [partial(build_portal, self.params, SQUARE, turn,
+                                      SQUARE_VIEW)]]
 
-    def render_hex(self, low_edge: str, layer: str) -> np.ndarray:
+    def render_hex(self, low_edge: str, layer: str, winter: bool
+                   ) -> np.ndarray:
         """Render one portal sprite through the hex camera, oriented so
-        the low edge / portal opening points along `low_edge`."""
+        the low edge / portal opening points along `low_edge`, under snow
+        in `winter`."""
         camera = HexCamera()
         m = build_portal(self.params, HEX, HEX_EDGE_TURNS[low_edge],
-                         hex_view(camera.geom))
+                         hex_view(camera.geom), winter)
         return render_owned(m, camera, layer)
 
-    def hex_entries(self):
+    def hex_entries(self, winter: bool = False):
         entries = []
         for layer_name, layer in (("FrontImage", "front"),
                                   ("BackImage", "back")):
             for edge in EDGE_ORDER:
                 entries.append(
-                    (f"{layer_name}[{edge}][0]",
+                    (f"{layer_name}[{edge}][{int(winter)}]",
                      lambda edge=edge, layer=layer:
-                         self.render_hex(edge, layer)))
+                         self.render_hex(edge, layer, winter)))
         return entries
 
     def menu_entries(self):
@@ -794,17 +853,25 @@ def make_tunnel(params: TunnelParams, *, out_dir: Path):
         if __name__ == "__main__":
             bake_pakset()
 
-    `bake_pakset()` writes the hex atlas `<out_dir>/<name>_hex.png` (6 columns in `EDGE_ORDER`,
-    row 0 = FrontImage, row 1 = BackImage, row 2 = icon and cursor)
-    that the sibling .dat points at.
+    `bake_pakset()` writes the hex atlas `<out_dir>/<name>_hex.png`
+    (6 columns in `EDGE_ORDER`, row 0 = FrontImage, row 1 = BackImage,
+    row 2 = icon and cursor), `<name>_hex_winter.png` under snow, and their keys in the sibling
+    .dat.
     """
     portal = Portal(params, out_dir)
 
     def bake_pakset() -> None:
-        bake_atlas(
-            out_png=out_dir / f"{params.name}_hex.png",
-            entries=portal.hex_entries() + portal.menu_entries(),
-            cols_per_row=len(EDGE_ORDER),
-        )
+        lines, n = [], len(EDGE_ORDER)
+        for suffix, entries, menu in (
+                ("", portal.hex_entries(), portal.menu_entries()),
+                (WINTER, portal.hex_entries(winter=True), [])):
+            stem = f"{params.name}_hex{suffix}"
+            bake_atlas(out_png=out_dir / f"{stem}.png",
+                       entries=entries + menu, cols_per_row=n)
+            lines += [f"{key}={stem}.{i // n}.{i % n}"
+                      for i, (key, _) in enumerate(entries)]
+        dat = out_dir / f"{params.name}.dat"
+        name = re.search(r"^name=(\S+)", dat.read_text(), re.M | re.I)[1]
+        rewrite_images(dat, {name: lines})
 
     return bake_pakset, portal.square_views

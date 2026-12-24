@@ -14,25 +14,20 @@ from pathlib import Path
 
 from infrastructure.roads import road_params as rp
 from tools.threed import viaduct as vd
-from tools.threed.special_colours import PLAYER
 from tools.threed.stonework import BRICK, CONCRETE as STONE
 
 ROOT = Path(__file__).resolve().parents[1]
 
 CONCRETE, PALE = STONE.colour, (236, 236, 234)
-STRIPES = ((236, 32, 70), (244, 246, 244))
 
 
 def road(params):
-    """The road's surface without its own barriers."""
-    return rp.RoadSurface(replace(params, barriers=None))
+    """The road's surface without its own barrier."""
+    return rp.RoadSurface(replace(params, barrier=None))
 
 
-GUARD_RAIL = vd.Rail(colour=vd.RAILING, post=(250, 250, 250),
-                     bars=(0.065,), pitch=0.096, end=STRIPES)
-HIGH_RAIL = replace(GUARD_RAIL, bars=(0.062, 0.092), half=0.008)
-NOISE_WALL = vd.Wall(0.12, (206, 204, 196), foot=-0.05, joint=0.125,
-                     far=tuple(ramp[1:3] for ramp in PLAYER))
+# On a deck the wall reaches over its edge.
+NOISE_WALL = replace(rp.NOISE_WALL, foot=-0.05)
 
 TIERS = {
     "road_040_elevated": vd.Viaduct(road(rp.ROAD_040), 0.485, (
@@ -43,15 +38,15 @@ TIERS = {
     "road_090_elevated": vd.Viaduct(road(rp.ROAD_090), 0.43, (
         vd.Slab(0.09, CONCRETE),
         vd.Columns((0.1, 0.11), CONCRETE),
-        GUARD_RAIL)),
+        rp.GUARD_RAIL)),
     "highway_110_elevated": vd.Viaduct(road(rp.HIGHWAY_110), 0.485, (
         vd.Slab(0.09, CONCRETE),
         vd.Columns((0.075, 0.0), CONCRETE, (-0.35, 0.0, 0.35), round_=True),
-        HIGH_RAIL)),
+        rp.HIGH_RAIL)),
     "highway_130_elevated": vd.Viaduct(road(rp.HIGHWAY_130), 0.485, (
         vd.Slab(0.07, CONCRETE),
         vd.Columns((0.1, 0.11), CONCRETE, (-0.3, 0.3)),
-        HIGH_RAIL)),
+        rp.HIGH_RAIL)),
     "highway_200_elevated": vd.Viaduct(road(rp.HIGHWAY_200), 0.485, (
         vd.Slab(0.07, CONCRETE),
         vd.Stem((0.12, 0.26), (0.16, 0.42), CONCRETE, neck=-0.4),

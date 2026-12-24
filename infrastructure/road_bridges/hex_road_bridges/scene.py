@@ -38,7 +38,7 @@ def pier(across, along, *at, **kw):
     return br.BoxPillar(across, along, CONCRETE, at or (0.0,), **kw)
 
 
-GUARD_RAIL, HIGH_RAIL = (elevated.GUARD_RAIL,), (elevated.HIGH_RAIL,)
+GUARD_RAIL, HIGH_RAIL = (rp.GUARD_RAIL,), (rp.HIGH_RAIL,)
 
 TIERS = (
     br.BridgeParams(

@@ -31,7 +31,8 @@ from tools.threed.old_sheets import git, sheet
 
 UPSTREAM = "3e0530b2"       # pak128 2.10.3, the last release merged
 KEY = (231, 255, 255)
-SHIFT = 32      # px of room for the offsets of `keyed`
+SHIFT = 80      # px of room for the offsets of `keyed`
+POWER = "infrastructure/powerlines/"        # has cells of 176 px
 # `Image[k]` is the k-th of a field.
 IMAGE = re.compile(r"^(Back|Front|)Image((?:\[\d+\])+)=([^\s,]+)", re.I)
 
@@ -59,10 +60,11 @@ def _block(dat: str, name: str) -> list[str]:
 
 def _cell(dat: str, ref: str) -> Image.Image:
     """The cell `ref`, `<sheet>.<row>.<column>`, of an object in `dat`."""
+    n = 176 if dat.startswith(POWER) else 128
     png, row, col = ref.rsplit(".", 2)
     png = posixpath.normpath(f"{posixpath.dirname(dat)}/{png}.png")
-    r, c = int(row) * 128, int(col) * 128
-    rgb = sheet(UPSTREAM, png)[r:r + 128, c:c + 128].astype(np.uint8)
+    r, c = int(row) * n, int(col) * n
+    rgb = sheet(UPSTREAM, png)[r:r + n, c:c + n].astype(np.uint8)
     return Image.fromarray(np.dstack(
         (rgb, np.where((rgb == KEY).all(-1), 0, 255).astype(np.uint8))))
 
@@ -124,10 +126,8 @@ def _expand(key: str, value: str):
             re.sub(r"<([^>]*)>", total, value))
 
 
-def keyed(path: str, key: str) -> tuple[Image.Image, tuple[int, int]]:
-    """The summer image that the `.dat` of a way, a bridge or a sign has
-    under `key`, `image[ns]`, its back and its front together and each where
-    its offset puts it, and the pixel the middle of the tile lies on."""
+def _keyed(path: str, key: str) -> dict[bool, str]:
+    """The cells a `.dat` has under `key`, by whether it is the front."""
     dat, name = path.rsplit("/", 1)
     text = git("show", f"{UPSTREAM}:{dat}").decode(errors="replace")
     cells = {}
@@ -138,8 +138,22 @@ def keyed(path: str, key: str) -> tuple[Image.Image, tuple[int, int]]:
             layer, k = re.match(r"(back|front_?|)(.*)", k.lower()).groups()
             if k in (key, f"{key}[0]"):
                 cells[layer[:5] == "front"] = ref
+    return cells
+
+
+def has_key(path: str, key: str) -> bool:
+    return bool(_keyed(path, key))
+
+
+def keyed(path: str, key: str) -> tuple[Image.Image, tuple[int, int]]:
+    """The summer image that the `.dat` of a way, a bridge or a sign has
+    under `key`, `image[ns]`, its back and its front together and each where
+    its offset puts it, and the pixel the middle of the tile lies on.
+    `image[ns][1]` is that under snow."""
+    cells = _keyed(path, key)
     if not cells:
         raise SystemExit(f"{key} not in {path}")
+    dat = path.rsplit("/", 1)[0]
     out = Image.new("RGBA", (128 + 2 * SHIFT, 128 + 3 * SHIFT))
     for _, ref in sorted(cells.items()):
         ref, dx, dy = (*ref.split(","), 0, 0)[:3]

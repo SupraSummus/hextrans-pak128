@@ -32,6 +32,7 @@ from tools.threed import way_surface as ws
 from tools.threed import way_topology as wt
 from tools.threed import way_verify
 from tools.threed.building_kit import rewrite_images
+from tools.threed.snow import Swept
 from tools.threed.solids import Frame
 from tools.threed.way import STRAIGHT_CHORD, edge_midpoint, edge_unit_dir
 from tools.threed.way_bake import bake_way_atlases, dat_image_lines
@@ -40,6 +41,9 @@ from tools.threed.way_bake import bake_way_atlases, dat_image_lines
 RAIL_DIR = Path(__file__).resolve().parent
 
 RGB = tuple[int, int, int]
+
+# What the wheels leave of the snow, on a rail and between them.
+RAIL, TIE = Swept(), Swept(snow=0.5)
 
 
 # --- Per-tier parameter type ------------------------------------------------
@@ -88,12 +92,14 @@ class RailParams:
     # `has_double_slopes=1` in the tier's .dat: the bake adds the 0→2
     # ramps (`bake_way_atlases`).
     has_double_slopes: bool = False
+    # Whether the bed lies in a street that is kept clear of snow.
+    swept: bool = False
     # At the ends of a track that leads nowhere (`Image[-]`).
     buffer_stops: bool = True
 
     def track(self, length: float, *, away: bool):
         """Ties and rails of `length` of track: flat strips
-        `(along0, along1, across0, across1, z, color)`.  `away` tells
+        `(along0, along1, across0, across1, z, color, material)`.  `away` tells
         whether the way along leads away from the camera."""
         n = round(self.n_ties * length / STRAIGHT_CHORD)
         halves = self.tie_colors[::-1] if away else self.tie_colors
@@ -101,13 +107,13 @@ class RailParams:
         for i in range(n):
             for k, color in zip((1 / 6, 1 / 2), halves):
                 yield ((i + k) / n * length, (i + k + 1 / 3) / n * length,
-                       -w, w, self.tie_top_z, color)
+                       -w, w, self.tie_top_z, color, TIE)
         head, foot = self.rail_colors
         for x in (-self.rail_gauge_half, self.rail_gauge_half):
             for w, z, color in (
                     (self.rail_foot_half_w, self.rail_foot_z, foot),
                     (self.rail_half_w, self.rail_top_z, head)):
-                yield 0.0, length, x - w, x + w, z, color
+                yield 0.0, length, x - w, x + w, z, color, RAIL
 
 
 # How far towards the edge a track with no neighbour reaches.
@@ -340,14 +346,15 @@ class RailCrossSection(wt.CrossSection):
                 add_slab(0.0, 1.0, min(a, b), max(a, b),
                          0.0, p.ballast_top_z, band.color,
                          dither_keep=band.keep, sides=False,
+                         material=RAIL if p.swept else None,
                          shader=p.grain and ws.gravel(
                              band.color, p.grain, fr, chord_len))
 
         # 2. Cross-ties and rails.
-        for s0, s1, x0, x1, z, color in p.track(
+        for s0, s1, x0, x1, z, color, material in p.track(
                 chord_len, away=path.end[1] >= path.start[1]):
             add_slab(s0 / chord_len, s1 / chord_len, x0, x1, z, z, color,
-                     sides=False)
+                     sides=False, material=material)
 
 
 # --- Per-tier scene helper --------------------------------------------------
@@ -371,7 +378,8 @@ def make_tier(params: RailParams):
     cs = RailCrossSection(params)
 
     def bake_pakset() -> None:
-        kw = dict(has_double_slopes=params.has_double_slopes, lone=True)
+        kw = dict(has_double_slopes=params.has_double_slopes, lone=True,
+                  winter=True)
         bake_way_atlases(cs, out_dir=RAIL_DIR, name=params.name, **kw)
         rewrite_images(RAIL_DIR / f"{params.name}.dat",
                        {params.name: dat_image_lines(params.name, **kw)})

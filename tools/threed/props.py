@@ -17,12 +17,12 @@ from .building import SQRT3, footprint, tile_centre
 from .building_kit import (
     add_beam, ground, outside_distance, plot_corners, wall_quad)
 from .factory_kit import SOOT, YELLOW, log
-from .render import GLASS, METAL, Model, quad_normal, unit
+from .render import GLASS, METAL, Model, unit
 from .shaders import speckle_shader
 from .solids import (
     Frame, add_block, add_face, add_frustum, add_solid, add_spheroid)
 from .textures import (
-    SNOW, cloud, felt, foliage, lettering, masonry, render_coat, roofing,
+    cloud, felt, foliage, lettering, masonry, render_coat, roofing,
     sheeting, tin, weathered)
 from .trees import MOUND, SKIRTS, SPINDLE, tree
 
@@ -753,43 +753,6 @@ def bump(s, p, cs, cp, r, h, sharp=1.5):
     """A hill `h` high and `r` round, for `terrain` heights."""
     d = math.hypot(s - cs, p - cp) / r
     return h * max(0.0, 1 - d ** sharp)
-
-
-# --- Seasons ------------------------------------------------------------------
-
-def _snowy(shader, colour, depth):
-    base = np.array(colour, float)
-
-    def at(wx, wy, sx, sy, wz=None):
-        if shader is None:
-            rgb, keep = np.repeat(base[None], len(wx), 0), np.ones(len(wx), bool)
-        elif getattr(shader, "wants_z", False):
-            rgb, keep = shader(wx, wy, sx, sy, wz)
-        else:
-            rgb, keep = shader(wx, wy, sx, sy)
-        k = rgb @ np.array((0.3, 0.59, 0.11)) / 255
-        return rgb * (1 - depth) + SNOW * (0.82 + 0.3 * k)[:, None] * depth, keep
-    at.wants_z = getattr(shader, "wants_z", False)
-    return at
-
-
-def snowed(model: Model) -> Model:
-    """The model under snow: every face that lies flatter than a steep
-    roof turns white, the flatter the whiter.  A shader with a `winter`
-    says itself what it turns into, `None` for nothing (`trees.py`)."""
-    out = Model()
-    out.verts = list(model.verts)
-    for q in model.quads:
-        if hasattr(q[7], "winter"):
-            if q[7].winter:
-                out.quads.append(q[:7] + (q[7].winter,) + q[8:])
-            continue
-        up = quad_normal([model.verts[i] for i in q[:4]])[2]
-        if up > 0.45:
-            depth = min(0.88, 0.35 + 0.75 * (up - 0.45) / 0.55)
-            q = q[:7] + (_snowy(q[7], q[4], depth), None, q[9])
-        out.quads.append(q)
-    return out
 
 
 def cross_lines(s, at, n, pitch, half, colour=(224, 222, 210)):

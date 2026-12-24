@@ -82,4 +82,5 @@ square_views = partial(br.square_views, (WATER_BRIDGE,), ROOT, "Canals.dat")
 
 
 if __name__ == "__main__":
-    br.bake_pakset(WATER_BRIDGE, ROOT, dat="Canals.dat")
+    br.bake_pakset(WATER_BRIDGE, ROOT, dat="Canals.dat",
+                   winter=False)

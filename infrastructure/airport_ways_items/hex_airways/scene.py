@@ -29,13 +29,15 @@ from tools.threed import way_surface as ws
 from tools.threed import way_topology as wt
 from tools.threed.building_kit import rewrite_images
 from tools.threed.hex_synth import hash_noise01
-from tools.threed.render import LIT, Material
+from tools.threed.render import LIT
+from tools.threed.snow import Swept
 from tools.threed.solids import Frame, add_block
 from tools.threed.way import HEX_OPPOSITE_EDGE, edge_midpoint
 from tools.threed.way_bake import bake_way_atlases, dat_image_lines
 
 # Markers keep pak128's colours on their dark side too.
-PAINTED = Material(glow=0.85)
+# No snow lies on what the pilot looks for.
+PAINTED, SHINING = Swept(glow=0.85), Swept(glow=1.0)
 
 AIRWAYS_DIR = Path(__file__).resolve().parent.parent
 
@@ -178,7 +180,7 @@ def _board(m, fr) -> None:
                  fr.world(s1, 0.0, 0.05), fr.world(s0, 0.0, 0.05)]
             m.add_quad(q if side < 0 else q[::-1], colour, material=PAINTED)
     add_block(m, fr, -0.007, 0.007, -0.007, 0.007, 0.05, 0.066, AMBER,
-              material=LIT)
+              material=SHINING)
 
 
 def _post(m, fr) -> None:
@@ -189,7 +191,7 @@ def _post(m, fr) -> None:
 
 def _lamp(m, fr) -> None:
     add_block(m, fr, -0.007, 0.007, -0.007, 0.007, 0.0, 0.055, BLUE,
-              material=LIT)
+              material=SHINING)
 
 
 class AirwaySurface(wt.CrossSection):
@@ -301,11 +303,12 @@ def _end_lights(m, edge) -> None:
 
 def bake_pakset() -> None:
     for a in WAYS:
+        # The concrete is cleared in winter; pak128 has no snow on it.
+        kw = dict(lone=True, slopes=False, winter=a.grass)
         bake_way_atlases(AirwaySurface(a), out_dir=AIRWAYS_DIR, name=a.stem,
-                         lone=True, slopes=False)
+                         **kw)
         rewrite_images(AIRWAYS_DIR / f"{a.stem}.dat",
-                       {a.way: dat_image_lines(a.stem, lone=True,
-                                               slopes=False)})
+                       {a.way: dat_image_lines(a.stem, **kw)})
 
 
 if __name__ == "__main__":

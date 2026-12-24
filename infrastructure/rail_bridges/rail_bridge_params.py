@@ -72,7 +72,7 @@ _GIRDER = br.Truss(half_w=_HALF_W - 0.012, bottom_z=-0.035, top_z=0.13,
                    color=STEEL, pitch=0.1, web_half=0.01, on_ramp=False)
 _TRUSS = br.Truss(half_w=_HALF_W - 0.012, bottom_z=-0.04, top_z=0.35,
                   color=STEEL, web="x", member=0.015, web_half=0.009,
-                  top_bracing=True, on_ramp=False)
+                  bracing="x", on_ramp=False)
 
 
 def _open_deck(name, rail, pillar, **parts):
@@ -86,13 +86,15 @@ def _wall_pier(stone, half_across=0.188, half_along=0.063):
 
 
 # rail_060b / rail_080 — deck girder: the lattice under the deck edges.
-_DECK_GIRDER = replace(_GIRDER, bottom_z=-0.165, top_z=-0.01,
-                       force_layer="back")
+_DECK_GIRDER = replace(_GIRDER, bottom_z=-0.01, top_z=-0.165,
+                       bracing="ends", force_layer="back")
 RAIL_060B_BRIDGE = _open_deck(
     "rail_060b_bridge", RAIL_060, support=_DECK_GIRDER,
     pillar=br.TwinPillar(half_w=0.17, leg_half=0.05, color=STEEL))
 RAIL_080_BRIDGE = _open_deck(
-    "rail_080_bridge", RAIL_080, support=_DECK_GIRDER,
+    "rail_080_bridge", RAIL_080, support=_DECK_GIRDER, high=True,
+    high_support=replace(_DECK_GIRDER, top_z=-0.235, pitch=0.25, web="x",
+                         leaning="tile"),
     pillar=_wall_pier(RUBBLE))
 
 # rail_080b — through girder: a low lattice beside the deck.
@@ -117,18 +119,19 @@ _LATTICE_LEGS = br.TwinPillar(half_w=0.355, leg_half=0.13, color=STEEL,
                               pitch=0.2, member=0.014)
 
 
-def _girders(name, tier, top_z, **parts):
+def _girders(name, tier, top_z, *, span=(), **parts):
     return br.BridgeParams(
         name=name, ends=(_LATTICE_LEGS,), pillar=_LATTICE_LEGS,
         track=rb.RoadDeck(
             vd.Viaduct(tier.way, tier.half_w,
                        (vd.Slab(0.03, STEEL), replace(PARAPET, top=top_z)),
                        floor=tier.floor),
-            span=(vd.Knees(0.3, 0.26, STEEL),)), **parts)
+            span=span), **parts)
 
 
 RAIL_200_BRIDGE = _girders(
-    "rail_200_bridge", ELEVATED["rail_200_elevated"], 0.13)
+    "rail_200_bridge", ELEVATED["rail_200_elevated"], 0.13,
+    span=(vd.Knees(0.3, 0.26, STEEL),))
 RAIL_240_BRIDGE = _girders(
     "rail_240_bridge", ELEVATED["rail_240_elevated"], 0.18,
     sides=(br.Portals(half_w=0.485, foot_z=0.18, top_z=FRAME_TOP, depth=0.15,

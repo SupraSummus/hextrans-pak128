@@ -161,7 +161,7 @@ def bake_pakset() -> None:
         bake_way_atlases(way, out_dir=ROOT, name=stem, **kw)
         lines[name] = dat_image_lines(stem, **kw)
     rewrite_images(dat, lines)
-    br.bake_pakset(BRIDGE, ROOT, dat=dat.name)
+    br.bake_pakset(BRIDGE, ROOT, dat=dat.name, winter=False)
 
     through_stop.bake(ROOT, STOPS)
 
