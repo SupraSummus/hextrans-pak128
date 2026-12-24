@@ -49,7 +49,7 @@ def village(under, house, over, fr: Frame, reach: Reach, look: Look):
 def station(model, fr: Frame, look: Look):
     """A tall house under a round roof with a lower wing, a glazed front
     and a porch."""
-    s0, s1, p0, p1, eave = -0.605, -0.2, -0.11, 0.53, 0.4
+    s0, s1, p0, p1, eave = -0.605, -0.2, -0.11, 0.55, 0.385
     f = turned(fr, (s0 + s1) / 2, (p0 + p1) / 2)
     half, long = (s1 - s0) / 2, (p1 - p0) / 2
     roof = look.roof(TILE)
@@ -99,7 +99,7 @@ def office(under, house, over, fr: Frame, reach: Reach, look: Look):
     behind a red balcony."""
     platforms(under, over, fr, reach, look, STONE, seam=True)
     back, front, out = -0.61, -0.28, -0.165
-    p0, p1, wing, floor, top = -0.36, 0.54, 0.155, 0.17, 0.455
+    p0, p1, wing, floor, top = -0.38, 0.56, 0.155, 0.17, 0.475
     coat = render_coat(fr, BRICK, stain=0.2)
     flat = (150, 86, 56)
     paint = tiled(fr, flat)

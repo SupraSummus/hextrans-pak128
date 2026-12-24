@@ -75,7 +75,7 @@ def lamp(model, fr: Frame, s, p, *, h=0.36, arm=0.06):
 STAIRS = 0.11, 0.155            # half the way down, across and along
 
 
-def stairs(model, fr: Frame, s, p):
+def stairs(model, fr: Frame, s, p, foot=(112, 78, 46)):
     """The dark way down to the underpass."""
     a, b = STAIRS
     add_face(model, [fr.world(s + ds * a, p + dp * b, Z + 0.003) for ds, dp in
@@ -83,7 +83,7 @@ def stairs(model, fr: Frame, s, p):
              outward=fr.world(s, p, -1),
              shader=yard(fr, (92, 92, 92),
                          zones=[(-1, 1, p + b - 0.09, p + b, (146, 144, 144)),
-                                (-1, 1, p - b, p - b + 0.08, (112, 78, 46))]))
+                                (-1, 1, p - b, p - b + 0.08, foot)]))
 
 
 def fenced_stairs(model, fr: Frame, s, p):
@@ -101,13 +101,13 @@ def fenced_stairs(model, fr: Frame, s, p):
 
 def walled_stairs(model, fr: Frame, s, p):
     """Stairs between low walls of the owner's colour."""
-    stairs(model, fr, s, p)
+    stairs(model, fr, s, p, (112, 112, 112))
     a, b, t = *STAIRS, 0.022
     for s0, s1, p0, p1 in ((s - a, s - a + t, p - b, p + b),
                            (s + a - t, s + a, p - b, p + b),
                            (s - a, s + a, p + b - t, p + b)):
-        add_block(model, fr, s0, s1, p0, p1, Z, Z + 0.085, OWNER[4],
-                  side_color=OWNER[3])
+        add_block(model, fr, s0, s1, p0, p1, Z, Z + 0.085, OWNER[5],
+                  side_color=OWNER[4])
 
 
 def roof_over_way(fr: Frame, profile, p0, p1):
