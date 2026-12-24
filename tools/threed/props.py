@@ -96,8 +96,21 @@ def lifted(model: Model, dz: float, build) -> None:
     build(sub)
     base = len(model.verts)
     model.verts.extend((x, y, z + dz) for x, y, z in sub.verts)
-    model.quads.extend((i0 + base, i1 + base, i2 + base, i3 + base, *rest)
-                       for i0, i1, i2, i3, *rest in sub.quads)
+    model.quads.extend((*(i + base for i in q[:4]), *q[4:7],
+                        raised(q[7], dz), *q[8:]) for q in sub.quads)
+
+
+def raised(shader, dz):
+    """What paints a face `dz` higher as `shader` painted it below."""
+    if not getattr(shader, "wants_z", False):
+        return shader
+
+    def at(wx, wy, sx, sy, wz):
+        return shader(wx, wy, sx, sy, wz - dz)
+    at.wants_z = True
+    if hasattr(shader, "winter"):
+        at.winter = shader.winter and raised(shader.winter, dz)
+    return at
 
 
 def along(fr: Frame, s, p, degrees=0.0) -> Frame:
