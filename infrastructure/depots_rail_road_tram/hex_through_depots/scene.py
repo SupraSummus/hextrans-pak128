@@ -22,10 +22,10 @@ from typing import Callable
 from infrastructure.depots_rail_road_tram.hex_depots.scene import RAIL_060
 from infrastructure.road_stops.hex_terminals.scene import junction_preview
 from tools.threed.building_kit import (
-    AMBIENT, bake_layers, rewrite_images, set_layouts)
+    CAMERA, bake_layers, rewrite_images, set_layouts)
 from tools.threed.plot import PLOT
 from tools.threed.props import along
-from tools.threed.render import HexCamera, Model
+from tools.threed.render import Model
 from tools.threed.shelter import joined, layers
 from tools.threed.solids import Frame
 from tools.threed.square_diff import View
@@ -58,7 +58,7 @@ def model_of(d: ThroughDepot, axis: str) -> Model:
 
 
 def render_layers(d: ThroughDepot, axis: str):
-    return layers(model_of(d, axis), HexCamera(ambient=AMBIENT))
+    return layers(model_of(d, axis), CAMERA)
 
 
 def square_views():

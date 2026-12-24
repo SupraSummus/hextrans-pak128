@@ -25,11 +25,11 @@ from PIL import Image
 
 from tools.threed.building import composite, ground_cell
 from tools.threed.building_kit import (
-    AMBIENT, bake_layers, rewrite_images, set_layouts)
+    CAMERA, bake_layers, rewrite_images, set_layouts)
 from tools.threed.hex_synth import HexGeom
 from tools.threed.plot import HEX_RING, PLOT, SQUARE_RING
 from tools.threed.props import along
-from tools.threed.render import HexCamera, Model
+from tools.threed.render import Model
 from tools.threed.shelter import joined, layers
 from tools.threed.solids import Frame
 from tools.threed.square_diff import View
@@ -69,7 +69,7 @@ def model_of(t: Terminal, face: str, ring=HEX_RING) -> Model:
 
 
 def render_layers(t: Terminal, face: str):
-    return layers(model_of(t, face), HexCamera(ambient=AMBIENT))
+    return layers(model_of(t, face), CAMERA)
 
 
 def square_views():

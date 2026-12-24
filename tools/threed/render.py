@@ -590,9 +590,10 @@ def render(model: Model, camera, *, layer_filter=None, plan_keep=None,
 def _shown(rgb):
     """Lit colours as an image holds them: a paint may be brighter than
     255, since no wall takes all of the light, and what is still too
-    bright once lit is dimmed, keeping its hue."""
+    bright once lit is dimmed, keeping its hue.  A hair more, so that the
+    last bit, which differs between CPUs, takes no whole number down."""
     over = np.maximum(rgb.max(-1, keepdims=True), 255.0) / 255.0
-    return (rgb / over).clip(0, 255).astype(np.uint8)
+    return (rgb / over + 1e-6).clip(0, 255).astype(np.uint8)
 
 
 def _in_frame(quads, screen, w, h):

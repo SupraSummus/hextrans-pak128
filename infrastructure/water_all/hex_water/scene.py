@@ -28,10 +28,10 @@ from typing import Callable
 from tools.threed import through_stop
 from tools.threed.building import tile_centre
 from tools.threed.building_kit import (
-    AMBIENT, LAYOUTS, bake_layers, bake_tiles, preview, rewrite_images,
+    CAMERA, LAYOUTS, bake_layers, bake_tiles, preview, rewrite_images,
     set_layouts)
 from tools.threed.plot import PLOT, Look
-from tools.threed.render import HexCamera, Model, render
+from tools.threed.render import Model, render
 from tools.threed.solids import Frame
 from tools.threed.square_diff import View
 from tools.threed.through_stop import AXES, Stop
@@ -111,10 +111,9 @@ def yard_layers(axis: int):
 
     def near(wx, wy):
         return fr.local(wx, wy)[0] > shipyard.WAY
-    camera = HexCamera(ambient=AMBIENT)
-    return {"back": render(model, camera, ground=True,
+    return {"back": render(model, CAMERA, ground=True,
                            plan_keep=lambda *at: ~near(*at)),
-            "front": render(model, camera, plan_keep=near)}
+            "front": render(model, CAMERA, plan_keep=near)}
 
 
 def bake_yard() -> None:

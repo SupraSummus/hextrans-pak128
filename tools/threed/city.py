@@ -39,7 +39,7 @@ from .props import motorcar, text_width, wall_sign
 from .render import Model
 from .shaders import grid_shader, plaster
 from .square_diff import View
-from .solids import Frame, add_block, add_face, add_frustum, steady
+from .solids import Frame, add_block, add_face, add_frustum
 from .snow import snowed
 from .textures import SNOW, felt, foliage, yard
 from .trees import BROAD, SKIRTS, SPINDLE, tree
@@ -85,15 +85,6 @@ def _top(b: dict, look: Look):
     return b["top"] if pole or "bare" in b else look.roof(b["top"])
 
 
-def plot_frame(face: str) -> Frame:
-    """`edge_frame`, a ten-thousandth of a pixel off its place and along
-    no wall.  Many walls and windows would end exactly in the middle of a
-    pixel, where the last bit of a sine, which differs from machine to
-    machine, chooses the colour."""
-    fr = edge_frame(face)
-    return Frame(fr.u, (2e-6, 6e-7))
-
-
 def measured(spec: dict, face: str, snow: bool = False,
              to_hex: bool = True) -> Model:
     """The building `spec` describes, as `cityhouses/measure.py` read it
@@ -101,7 +92,7 @@ def measured(spec: dict, face: str, snow: bool = False,
     where the neighbours' paving goes on; a garden ends where the
     original's does."""
     model = Model()
-    fr = plot_frame(face)
+    fr = edge_frame(face)
     look = Look(snow, to_hex)
     drums = {id(b): stack for stack in turned_bodies(spec["blocks"])
              for b in stack}
@@ -480,7 +471,7 @@ class Family:
         self.folders = [self.home.parent / f for f in folders]
 
     def build(self, *args, **kw) -> Model:
-        return steady(self.builder(*args, **kw))
+        return self.builder(*args, **kw)
 
     @functools.cached_property
     def specs(self) -> dict[str, dict]:

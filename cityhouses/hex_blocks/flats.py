@@ -27,13 +27,14 @@ from __future__ import annotations
 
 import numpy as np
 
-from tools.threed.city import TILE, plot_frame
+from tools.threed.city import TILE
 from tools.threed.frame import Frame
 from tools.threed.hex_synth import hash_noise01
 from tools.threed.plot import PLOT, SNOW, Look
 from tools.threed.render import ELEV, PIXELS_PER_UNIT, Model
 from tools.threed.solids import add_block, add_face
 from tools.threed.textures import cloud
+from tools.threed.way import edge_frame
 
 PARTS = ("wall", "accent", "plinth", "glass", "frame", "lattice", "panes",
          "floor", "rail", "rim", "roof", "slab_roof", "hut", "pipe",
@@ -474,7 +475,7 @@ def on_top(side: Side, spec):
 def flats(spec: dict, face: str, snow: bool = False, to_hex: bool = True,
           plain: bool = False) -> Model:
     """The block `spec` on the side `face`; `plain` without any texture."""
-    model, fr, look = Model(), plot_frame(face), Look(snow, to_hex)
+    model, fr, look = Model(), edge_frame(face), Look(snow, to_hex)
     paint = dict.fromkeys(PARTS, GREY) | spec["paint"] | {"soot": (30, 30, 32)}
     ground = paint["ground"]
     if snow:
