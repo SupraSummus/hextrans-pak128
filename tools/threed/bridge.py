@@ -854,15 +854,18 @@ _CAMERA = HexCamera(ambient=AMBIENT, anchor_y=HexGeom().mid_y - _ROOM, levels=2)
 
 def _cell(image: np.ndarray) -> tuple[np.ndarray, int]:
     """The cell of `image`, a render through `_CAMERA`, moved down as far
-    as what it shows reaches under the tile, and by how much."""
+    as what it shows reaches under the tile, or up as far as it is too
+    high for the cell, and by how much."""
     h = HexGeom().h
     rows = np.flatnonzero(image[..., 3].any(axis=1))
     if not len(rows):
         return image[-h:], 0
-    drop = max(0, rows[-1] + 1 - (len(image) - _ROOM))
-    top = len(image) - _ROOM + drop - h
-    assert rows[0] >= top, "higher than a cell"
-    return image[top:top + h], drop
+    top = len(image) - _ROOM - h
+    drop = max(0, rows[-1] + 1 - h - top) or min(0, rows[0] - top)
+    cell = image[top + drop:][:h]
+    assert cell[..., 3].any(axis=1).sum() == len(rows), \
+        "higher than a cell"
+    return cell, drop
 
 
 # --- On pak128's grid ---------------------------------------------------------
@@ -877,17 +880,19 @@ SQUARE_TILES = (
     ("start2[n]", "start2", 0.0), ("pillar[s]", "pillar", 0.0))
 
 
-def _square_tile(params: BridgeParams, turn: float, kind: str) -> Model:
+def _square_tile(params: BridgeParams, turn: float, kind: str,
+                 grid: Grid) -> Model:
     m = Model()
-    build_tile(m, params, turn, kind, GRIDS["square"])
+    build_tile(m, params, turn, kind, grid)
     return m
 
 
-def square_views(tiers, root: Path, dat: str | None = None) -> list[View]:
+def square_views(tiers, root: Path, dat: str | None = None,
+                 grid: Grid = GRIDS["square"]) -> list[View]:
     """What `square_diff` compares of the bridges `tiers`, each in its own
     `.dat` or all in `dat`."""
     return [View(f"{root.relative_to(REPO)}/{dat or p.name + '.dat'}/{p.name}",
-                 partial(_square_tile, p, turn, kind), 0, 1, key=key)
+                 partial(_square_tile, p, turn, kind, grid), 0, 1, key=key)
             for p in tiers for key, kind, turn in SQUARE_TILES
             if p.parts(kind) and (p.high or kind != "span2")]
 

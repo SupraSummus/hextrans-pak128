@@ -4,14 +4,14 @@ raised two steps, its bridge and its stop (`station.py`).
 The track is a lattice beam over the vehicles, which hang under it, on
 a pair of leaning lattice legs where it crosses each edge of the tile.
 The beam and the tops of the legs are front images; the feet, up to
-`SPLIT` over the way, are back ones, drawn lower in their cell, for the
-whole is taller than one cell on a double ramp.
+`SPLIT` over the way, are back ones, drawn lower in their cell and the
+front ones `UP`, for the whole is taller than one cell on a double ramp.
 
 The bridge is the beam alone, on legs at both its ends.
 """
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from functools import partial
 from pathlib import Path
 
@@ -24,6 +24,8 @@ from tools.threed import viaduct as vd
 from tools.threed import way_surface as ws
 from tools.threed.building_kit import rewrite_images
 from tools.threed.old_sheets import REPO
+from tools.threed.render import engine_z_per_step
+from tools.threed.solids import add_block
 from tools.threed.square_diff import straights
 from tools.threed.way_bake import back_front, bake_way_atlases
 
@@ -31,12 +33,16 @@ from .station import station
 
 ROOT = Path(__file__).resolve().parents[1]
 
-RUST, RUST_DARK = (160, 84, 8), (150, 30, 6)
+RUST, RUST_DARK = (160, 84, 8), (150, 10, 6)
+OLIVE = (140, 136, 68)      # the top of a cross-beam
 STEEL, STEEL_DARK = vd.RAILING, vd.STEEL_DARK
 
-BEAM_W = 0.085             # half the beam's width
-LOW, HIGH = 0.46, 0.53     # its foot and top
+BEAM_W = 0.08              # half the beam's width
+LOW, HIGH = 0.475, 0.64    # its foot and top
+HEAD = 0.59               # the middle of the cross-beam of the legs
 SPLIT = 0.12
+UP = 4      # the pixels the front images are drawn up, to fit in the cell
+LACE = 0.036               # between the two posts of a leg
 
 
 class Beam(ws.Painted):
@@ -52,19 +58,22 @@ class Beam(ws.Painted):
 
 @dataclass(frozen=True)
 class Girders:
-    """The lower chords of the beam, a rail to each side, and struts from
-    them to the one chord on top, over the middle of the way."""
+    """The lower chords of the beam, a rail to each side, the one chord on
+    top, over the middle of the way, and struts to it: a pair every
+    eighth of a unit and a brace between two on one side."""
 
     def build(self, model, plan, half_w):
-        for side, ridge in zip(plan.sides(half_w), plan.sides(0.004)):
+        for k, (side, ridge) in enumerate(zip(plan.sides(half_w),
+                                              plan.sides(0.001))):
             ts = side.nodes(0.125)
             for t0, t1 in zip(ts, ts[1:]):
                 a, b = (*side.point(t0), LOW), (*side.point(t1), LOW)
                 c, d = (*ridge.point(t0), HIGH), (*ridge.point(t1), HIGH)
-                vd.beam(model, a, b, 0.012, RUST_DARK, "front")
-                vd.beam(model, c, d, 0.011, STEEL, "front")
-                vd.beam(model, a, c, 0.007, STEEL, "front")
-                vd.beam(model, b, c, 0.006, STEEL, "front")
+                vd.beam(model, a, b, 0.009, RUST_DARK, "front")
+                vd.beam(model, c, d, 0.009, STEEL, "front")
+                vd.beam(model, a, c, 0.006, STEEL, "front")
+                if k % 2:
+                    vd.beam(model, b, c, 0.005, STEEL_DARK, "front")
 
 
 @dataclass(frozen=True)
@@ -83,12 +92,12 @@ class Portals:
                     m[0] * self.toward[0] + m[1] * self.toward[1] < 0.0:
                 continue
             fr = vd.Frame(-m, origin=tuple(m))
-            top = HIGH + 0.03
+            top = HEAD
             for sign in (-1, 1):
                 self._leg(model, fr, sign, top)
-            vd.beam(model, fr.world(0.0, -self.head - 0.01, top),
-                    fr.world(0.0, self.head + 0.01, top), 0.026, RUST,
-                    "front")
+            add_block(model, fr, -0.026, 0.026, -self.head - 0.03,
+                      self.head + 0.03, top - 0.026, top + 0.026, OLIVE,
+                      side_color=RUST, layer="front")
 
     def _leg(self, model, fr, sign, top):
         """Two posts laced together, drawn to `SPLIT` in the back layer
@@ -102,10 +111,10 @@ class Portals:
                               (SPLIT, top, "front")):
             n = max(1, round((hi - lo) / 0.08))
             zs = np.linspace(lo, hi, n + 1)
-            for s in (0.0, 0.045):
+            for s in (0.0, LACE):
                 vd.beam(model, at(lo, s), at(hi, s), 0.012, STEEL, layer)
             for k, (z0, z1) in enumerate(zip(zs, zs[1:])):
-                s0, s1 = (0.0, 0.045)[::1 if k % 2 else -1]
+                s0, s1 = (0.0, LACE)[::1 if k % 2 else -1]
                 vd.beam(model, at(z0, s0), at(z1, s1), 0.007, STEEL_DARK,
                         layer)
 
@@ -125,13 +134,18 @@ WAYS = (
 
 @dataclass(frozen=True)
 class Hanging:
-    """The track of a bridge tile: legs at the landward end, on the
-    ground there, and at the far end down to the ground under a start."""
+    """The track of a bridge tile: legs at both ends of a ramp or start, on
+    the ground there."""
 
     def build(self, add, span, deck):
         ways = track()
         if span.kind not in br.SPANS:
-            ways = track(Portals(0.0, toward=add._rot((0.0, -1.0, 0.0))[:2]))
+            land, over = (add._rot((0.0, y, 0.0))[:2] for y in (-1.0, 1.0))
+            steps = br.TILES[span.kind]
+            drop = steps[1][1] - steps[0][1]
+            ways = track(Portals(0.0, toward=land),
+                         Portals(engine_z_per_step(1) * drop, toward=over,
+                                 head=0.3 + 0.05 * drop))
         rb.RoadDeck(ways).build(add, span, deck)
 
 
@@ -152,13 +166,17 @@ def _squashed(build):
 
 def square_views():
     """What `square_diff` compares: the ways, the bridge and the stop,
-    which pak128 drew in one state, one that does not end."""
+    which pak128 drew in one state, one that does not end.  A tile of
+    its ways has the legs at the far end alone, the next tile the others;
+    ours at both, since the next may be another way or none."""
     folder = ROOT.relative_to(REPO)
     dat = folder / "SchwebebahnWays.dat"
-    ways = (v._replace(build=partial(_squashed, v.build))
-            for name, _, way, _ in WAYS
-            for v in straights(f"{dat}/{name}", way))
-    return [*ways, *br.square_views((BRIDGE,), ROOT, dat.name),
+    ways = [view for name, _, way, _ in WAYS
+            for view in straights(f"{dat}/{name}", track(
+                *(replace(p, toward=(-1.0, 1.0)) for p in way.parts[1:])))]
+    ways += br.square_views((BRIDGE,), ROOT, dat.name, grid=br.GRIDS[
+        "square"]._replace(step=engine_z_per_step(1)))
+    return [*(v._replace(build=partial(_squashed, v.build)) for v in ways),
             *through_stop.square_views(folder.as_posix(), STOPS,
                                        drawn=((0, False),))]
 
@@ -169,7 +187,7 @@ def bake_pakset() -> None:
     for name, stem, way, drop in WAYS:
         lines[name] = bake_way_atlases(
             way, out_dir=ROOT, name=stem, has_double_slopes=True, lone=True,
-            layers=back_front(back=drop))
+            layers=back_front(back=drop, front=-UP))
     rewrite_images(dat, lines)
     br.bake_pakset(BRIDGE, ROOT, dat=dat.name, winter=False)
 
