@@ -8,14 +8,15 @@ attached to one of the tile's three north-side edges:
   * wall 1 — N  edge (NW -> NE corners)
   * wall 2 — NE edge (NE -> E  corners)
 
-Polygon geometry and `(h1, h2)` encoding live in
-`hex_synth.render_cliff_cell` / `hex_synth.decode_cliff_index` so any
-future camera-near cliff baker can reuse the same primitive; only
-the per-(artificial, wall) palette lives here.
+Geometry and `(h1, h2)` encoding live in `hex_synth.wall_mask` /
+`hex_synth.decode_cliff_index`; the faces are here.
 
-Style: drab brown for natural cliffs, drab grey for the man-made
-fundament platform; per-wall darkening so adjacent faces read as
-separate planes.
+They follow Fabio Gonella's walls for pak128: a natural cliff is
+grey rock in upright streaks with dark cracks, a man-made one is
+a brick wall with pilasters.  Rock and brick keep his size in pixels
+on every wall, though the N edge is drawn twice as wide.  As there,
+the wall that faces left on the screen is in the light and the one that
+faces right in shade; the N edge, which pak128 did not have, lies between.
 
 Usage:
     render.py <wall> <index> {natural,fundament} <out.png>
@@ -31,45 +32,87 @@ import numpy as np
 from PIL import Image
 
 from tools.threed import hex_synth
+from tools.threed.noise import ONE, box, to_one, white
 
 
 WALL_COUNT = hex_synth.BACK_WALL_COUNT
 IMAGE_COUNT = hex_synth.CLIFF_IMAGE_COUNT
 
 
-# Flat-colour palette, indexed by (artificial, wall).  Wall 0 (NW
-# edge) faces screen-up-left, wall 1 (N) faces screen-up, wall 2 (NE)
-# faces screen-up-right; per-wall darkening hand-picked to keep
-# adjacent walls visually distinct under vertical cliff lighting.
-# Values are RGB555 quantisation points (5-bit per channel,
-# `(13, 11, 7)` natural / `(20, 20, 20)` fundament, scaled by
-# `WALL_SHADE / 256` then expanded to 8-bit via the standard
-# replicate-high `x_8 = (x_5 << 3) | (x_5 >> 2)` rule), so the on-disk
-# pixels round to a fixed 5-bit point that the engine's RGB555
-# pipeline preserves bit-for-bit.
+# Mean colour by (artificial, wall): pak128's for the walls 0 and 2.
 FACE_COLOR = {
-    (False, 0): ( 74,  66,  41),  # natural,   wall 0 (darkest)
-    (False, 1): ( 90,  74,  49),  # natural,   wall 1
-    (False, 2): (107,  90,  57),  # natural,   wall 2 (lightest)
-    (True,  0): (123, 123, 123),  # fundament, wall 0
-    (True,  1): (140, 140, 140),  # fundament, wall 1
-    (True,  2): (165, 165, 165),  # fundament, wall 2
+    (False, 0): ( 67,  70,  61),
+    (False, 1): ( 93,  96,  86),
+    (False, 2): (119, 122, 110),
+    (True,  0): ( 93,  82,  69),
+    (True,  1): (120, 106,  89),
+    (True,  2): (147, 129, 108),
 }
+
+# Rms of the light and dark of the rock round its mean colour.
+ROCK_CONTRAST = np.array((33, 34, 35))
+
+# Bricks are `BRICK` pixels wide and one high.  Their tones, in percent of
+# the wall's colour more or less: burnt, dark, plain, red, grey and pale.
+BRICK = 3
+BRICK_TONES = np.array([(-32, -34, -37), (-12, -18, -20), (-3, -4, -4),
+                        (26, 8, -4), (4, 13, 18), (26, 29, 30)])
+# A pilaster every `PILASTER_PITCH` pixels: one side in shadow, the other
+# in a light that depends on the wall; in percent of the brick's colour.
+PILASTER_PITCH = 16
+PILASTER_SHADOW = 64
+PILASTER_SIDE = (175, 125, 78)
+
+
+def _rock(xs: np.ndarray, zs: np.ndarray, wall: int,
+          geom: hex_synth.HexGeom) -> np.ndarray:
+    """RGB of the rock at column `xs` of wall `wall`, `zs` pixels up."""
+    grid = np.mgrid[0:2 * geom.lift, 0:2 * geom.u][::-1]
+    # cracks run where a smooth field crosses zero
+    blocks = to_one(box(box(white(*grid, 3 * wall), 11, 13), 5, 7))
+    cracks = to_one(np.minimum(np.abs(blocks), ONE // 2))
+    streaks = to_one(box(box(white(*grid, 3 * wall + 1), 1, 5), 1, 3))
+    broken = to_one(box(white(*grid, 3 * wall + 2), 2, 3))
+    light = to_one(4 * streaks + 2 * broken + 3 * cracks)
+    return (np.array(FACE_COLOR[False, wall])
+            + light[zs, xs, None] * ROCK_CONTRAST // ONE)
+
+
+def _bricks(xs: np.ndarray, zs: np.ndarray, wall: int,
+            geom: hex_synth.HexGeom) -> np.ndarray:
+    """RGB of the brick wall at column `xs` of wall `wall`, `zs` pixels up."""
+    brick = (xs + zs % 2 * (BRICK // 2)) // BRICK
+    tone = BRICK_TONES[white(brick, zs, 9) % len(BRICK_TONES)]
+    light = np.full(PILASTER_PITCH, 100)
+    light[3:5] = PILASTER_SHADOW
+    light[12] = PILASTER_SIDE[wall]
+    return (np.array(FACE_COLOR[True, wall]) * (100 + tone)
+            * light[xs % PILASTER_PITCH, None] // 10000)
 
 
 def render_back_wall(wall: int, index: int, artificial: bool,
                      geom: hex_synth.HexGeom | None = None) -> np.ndarray:
-    """Render one cliff-face cell.
+    """Render one cliff-face cell: HxWx4 RGBA, `alpha = 0` off the wall.
 
-    Output is HxWx4 RGBA: cliff-face pixels are opaque shaded base,
-    everything else stays alpha=0 so makeobj's PNG -> RLE encoder
-    skips them at compile time.  Index 0 is never baked (no cliff,
-    empty cell); other indices with `h1 == h2 == 0` shouldn't occur
-    under the encoding but render as empty for safety.
+    The engine piles the level walls of one and two steps up under
+    the others, so the texture repeats every two steps.
     """
+    if geom is None:
+        geom = hex_synth.HexGeom()
     h1, h2 = hex_synth.decode_cliff_index(index)
-    return hex_synth.render_cliff_cell(wall, h1, h2,
-                                        FACE_COLOR[(artificial, wall)], geom)
+    mask = hex_synth.wall_mask(wall, 0, h1 * geom.lift, h2 * geom.lift, geom)
+    # the lowest row of a wall one step high all along is its foot
+    level = hex_synth.wall_mask(wall, 0, geom.lift, geom.lift, geom)
+    foot = geom.h - 1 - np.argmax(level[::-1], axis=0)
+    ys, xs = np.nonzero(mask)
+    zs = (foot[xs] - ys) % (2 * geom.lift)
+    face = _bricks if artificial else _rock
+    buf = np.zeros((geom.h, geom.w, 4), dtype=np.uint8)
+    left = geom.vx[hex_synth.CLIFF_WALL_ENDPOINTS[wall][0]]
+    rgb = face(xs - left, zs, wall, geom)
+    buf[ys, xs, :3] = np.clip(rgb, 0, 255)
+    buf[ys, xs, 3] = 255
+    return buf
 
 
 def main():

@@ -2,15 +2,14 @@
 """Bake the hex pakset's back-wall (cliff-face) deliverable from `render.py`.
 
 Emits two ground descriptors in lockstep, one per palette flavor,
-under the legacy pak128 `Slopes` / `Basement` namespace -- replaces
-the upstream Fabio Gonella rock-photo deliverables of the same name
-(kept for reference under `src/`):
+under the legacy pak128 `Slopes` / `Basement` names, after Fabio
+Gonella's walls of those names:
 
   * `slopes.{png,dat}`    - Name=Slopes    (natural cliff faces)
   * `basement.{png,dat}`  - Name=Basement  (man-made fundament platform)
 
 Both share the same `(wall, index)` key space (3 walls x 10 indices
-= 30 cells per atlas) and the same geometry; only the palette
+= 30 cells per atlas) and the same geometry; only the face
 differs.  Engine consumption:
     `(artificial ? fundament : slopes)->get_image(wall, index)`
 in `ground_desc_t::get_back_wall_image` and
@@ -35,9 +34,8 @@ Cliff-face sprites attached to the tile's three north-side edges --
 wall 0 = NW edge, wall 1 = N edge, wall 2 = NE edge.  One
 `Image[<wall>][<index>]` entry per (wall, index) cell, with `index in
 1..{}` under the `index = h1 + 3*h2` encoding produced by
-`get_back_image_from_diff` in the engine's `grund.cc`: 1..8 are the
-single-step `(h1, h2)` shapes and 9..10 are placeholder half-cliffs
-for the missing double-height notch (see hextrans `TODO.md`).  Index 0
+`get_back_image_from_diff` in the engine's `grund.cc` for 1..8;
+in 9 and 10 the ground behind crosses the edge halfway.  Index 0
 is "no cliff" and is not emitted; the engine treats the absent slot
 as IMG_EMPTY.
 
@@ -74,6 +72,7 @@ def _bake_flavor(*, asset_name: str, obj_name: str, artificial: bool,
         render_cell=lambda wall, index, art, geom: render.render_back_wall(
             wall, index, artificial=art, geom=geom),
         iter_entries=_wall_index_entries(artificial),
+        copyright="Fabio Gonella & hextrans",
         default_cols=IMAGE_COUNT - 1,  # one row per wall
     )
 
@@ -81,9 +80,8 @@ def _bake_flavor(*, asset_name: str, obj_name: str, artificial: bool,
 if __name__ == "__main__":
     _bake_flavor(asset_name="slopes", obj_name="Slopes",
                  artificial=False,
-                 flavor_doc="Natural cliff palette: drab brown shaded "
-                            "per wall.  Companion descriptor: Basement.")
+                 flavor_doc="Natural cliffs of grey rock.  Companion descriptor: Basement.")
     _bake_flavor(asset_name="basement", obj_name="Basement",
                  artificial=True,
-                 flavor_doc="Man-made fundament-platform palette: drab grey "
-                            "shaded per wall.  Companion descriptor: Slopes.")
+                 flavor_doc="Man-made platforms, walled in brick.  "
+                            "Companion descriptor: Slopes.")

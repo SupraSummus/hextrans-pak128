@@ -142,10 +142,10 @@ HEX_FRONT_PATH = (E, SE, SW, W_C)
 # edges that face the camera as a cliff).
 #
 # `(h1, h2)` packs into `index = h1 + 3*h2` for `h1, h2 in {0, 1, 2}`
-# (indices 1..8 = single-step cliffs), with indices 9..10 reserved as
-# placeholder half-cliffs for the legacy double-height notch (one
-# corner at 0, one at 1; see hextrans `TODO.md` for the missing notch
-# shape).  Index 0 = "no cliff" and is not emitted.
+# (indices 1..8).  In 9 and 10 the ground behind crosses the edge
+# halfway: a step below its foot at one end, a step above at the other;
+# no slope does so today, as corners side by side differ by a step at most.
+# Index 0 = "no cliff" and is not emitted.
 #
 # Six entries kept (one per hex edge) even though only 0..2 have a
 # consumer today, so the (wall ↔ edge) mapping stays topologically
@@ -171,14 +171,12 @@ BACK_WALL_EDGE_NAMES = ("NW", "N", "NE")
 def decode_cliff_index(index: int) -> tuple[int, int]:
     """`(h1, h2)` for a cliff cell's two endpoint lifts.
 
-    Indices 1..8 are the standard `index = h1 + 3*h2` encoding;
-    indices 9 and 10 are placeholder half-cliffs for the legacy
-    double-height notch.
+    See `get_back_image_from_diff` in the engine's `ground/grund.cc`.
     """
     if index == 10:
-        return 1, 0
+        return 1, -1
     if index == 9:
-        return 0, 1
+        return -1, 1
     return index % 3, index // 3
 
 
@@ -186,27 +184,12 @@ def wall_mask(wall: int, foot: int, top_a: int, top_b: int,
               geom: HexGeom) -> np.ndarray:
     """Boolean (H, W) mask of a wall standing on edge `wall` of the flat
     tile (`CLIFF_WALL_ENDPOINTS`): from `foot` pixels above the edge up
-    to `top_a` and `top_b` above its two corners."""
+    to `top_a` and `top_b` above its two corners, where that is higher."""
     a, b = CLIFF_WALL_ENDPOINTS[wall]
-    ax, ay = geom.vx[a], geom.vy_base[a]
-    bx, by = geom.vx[b], geom.vy_base[b]
-    return polygon_mask([ax, bx, bx, ax],
-                        [ay - foot, by - foot, by - top_b, ay - top_a], geom)
-
-
-def render_cliff_cell(wall: int, h1: int, h2: int, color,
-                      geom: HexGeom | None = None) -> "np.ndarray":
-    """Render one cliff-face cell into a HxWx4 RGBA buffer.
-
-    `(h1, h2)` are the endpoint lifts in height-steps; `color` is the
-    flat RGB fill.  `(0, 0)`, the engine's "no cliff", covers nothing.
-    """
-    if geom is None:
-        geom = HexGeom()
-
-    buf = np.zeros((geom.h, geom.w, 4), dtype=np.uint8)
-    buf[wall_mask(wall, 0, h1 * geom.lift, h2 * geom.lift, geom)] = (*color, 255)
-    return buf
+    xs = [geom.vx[a], geom.vx[b]]
+    ay, by = geom.vy_base[a], geom.vy_base[b]
+    return (below_path(xs, [ay - top_a, by - top_b], geom)
+            & ~below_path(xs, [ay - foot, by - foot], geom))
 
 
 # ---- Way-axis geometry (nasyp / way-cut) ----------------------------------
