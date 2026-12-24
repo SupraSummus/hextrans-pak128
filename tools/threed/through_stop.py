@@ -8,7 +8,9 @@ the S, SE or SW end and bit 1 at the other.
 It is modelled on the plot of `plot.py`, the way along `p` and the side
 nearer the camera at `+s`.  What lines the way reaches (`Reach`) from
 one end of the plot to the other, as pak128 drew it; where the row goes
-on, it reaches the edge of the hex, to meet that of the next stop.
+on, it reaches the edge of the hex, to meet that of the next stop.  The
+plot is wider than pak128's tile, but a way and what runs on it are not,
+so what stands beside the way comes nearer to it (`Reach.beside`).
 
 A stop with its platform on one side (`Stop.sided`) has 24 layouts, 12
 more for the other side: side 0 is left of the way looking from its S,
@@ -35,6 +37,7 @@ from .way import edge_frame
 AXES = ("N", "NW", "NE")    # the edge of end bit 1
 LAYOUTS = 4 * len(AXES)
 ROW = 0.75      # half way to the middle of a parallel way
+TRACK = 0.12    # from the middle of a track to a platform, on pak128's plot
 LAP = 0.02      # a joined end goes this far under the next stop
 
 
@@ -44,8 +47,13 @@ class Reach(NamedTuple):
     ends: tuple[bool, bool]     # whether the row ends at `p0`, at `p1`
     mirrored: bool = False
     way: float = 0.0            # the `s` of its middle
-    edge: float = -0.12         # that of the edge of a one-sided platform
+    edge: float = -TRACK        # that of the edge of a one-sided platform
     near: bool = False          # whether that is on the camera's side
+    on_hex: bool = False        # or on a square, to compare it
+
+    def beside(self, s):
+        """Where on the plot lies what pak128 has at `s` beside the way."""
+        return s / (2 * PLOT) if self.on_hex else s
 
     def at(self, p):
         """The place `p` on a stop of which pak128 did not turn the N-S
@@ -138,17 +146,19 @@ def model_of(st: Stop, layout: int, snow=False) -> Model:
         side, axis = divmod(layout // 4, len(AXES))
         away, out = edge_frame(AXES[axis]).u, ROW - PLOT
         p0, p1 = (PLOT if end else APOTHEM for end in ends)
+        edge = out - TRACK / (2 * PLOT)
 
         def one(side):
             fr = side_frame(side, away, out)
             near = fr.u[1] > 1e-6 or (axis == 0 and side == 1)
-            return fr, Reach(-p0, p1, ends, way=out, edge=out - GAP,
-                             near=near)
+            return fr, Reach(-p0, p1, ends, way=out, edge=edge,
+                             near=near, on_hex=True)
         return on_sides(build, map(one, (0, 1) if st.both else (side,)), snow)
     fr, flip = stop_frame(layout // 4)
     ends = ends[::-1] if flip else ends
     p0, p1 = (PLOT if end else APOTHEM for end in ends)
-    return in_parts(build, fr, Reach(-p0, p1, ends, flip), snow)
+    return in_parts(build, fr, Reach(-p0, p1, ends, flip, on_hex=True),
+                    snow)
 
 
 def square_model(build: Build, lone: bool, mirrored: bool) -> Model:
@@ -187,10 +197,6 @@ def square_views(root: str, stops: list[Stop], drawn=((0, True),)):
                    partial(square_model, st.build, lone, bool(k)),
                    -90.0 * k, 2 * PLOT, first + k)
 
-
-# From the way to a platform.  The tracks of the hex grid are wider for
-# their tile than pak128's, where it is that of `Reach.edge`.
-GAP = 0.165
 
 # A platform past `s = 0.5` also hangs below the cell where the row runs
 # aslant.  So the cells are drawn this many pixels up, and the `.dat`
