@@ -98,7 +98,7 @@ def dormers(model, f):
     for d in (-1, 1):
         for mid in (-0.53, 0.56):
             low, high, w = d * 0.43, d * 0.1, 0.29
-            z = 0.65
+            z = 0.6
             y0, y1 = mid - w, mid + w
             # Cheeks and front under the shallower roof.
             top = [(low, y0, z), (low, y1, z), (high, y1, slope(high)),
@@ -162,7 +162,7 @@ def cross_wing(model, f):
 
 def tower(model, f):
     s, p, r = -0.29, 0.03, 0.235
-    yellow, white = (255, 208, 118), (302, 294, 289)
+    yellow, white = (300, 236, 136), (302, 294, 289)
     rings = [(0.0, r, yellow)]
     for z in (0.86, 1.03, 1.2):     # a flared skirt over every storey
         rings += [(z, r, white), (z, r + 0.035, white), (z + 0.05, r, yellow)]
@@ -190,7 +190,7 @@ def tower(model, f):
     wall_quad(model, g, (0.088, -0.022), (0.088, 0.022), 1.39, 1.52, 0.006,
               (74, 34, 38), (-1, 0))
     add_spheroid(model, f, s, p, 1.98, 0.05, white, rings=6, n=12)
-    limb(model, f, [(s, p, 2.0), (s, p, 2.42)], 0.024, (120, 134, 152))
+    limb(model, f, [(s, p, 2.0), (s, p, 2.42)], 0.013, (176, 188, 200))
     limb(model, f, [(s, p, 2.42), (s, p, 2.47)], 0.028, (236, 30, 30))
 
 

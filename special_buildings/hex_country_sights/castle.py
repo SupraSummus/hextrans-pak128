@@ -12,7 +12,7 @@ from tools.threed.render import Model
 from tools.threed.solids import (
     add_block, add_face, add_frustum, add_prism, add_spheroid)
 from tools.threed.textures import render_coat, timbered, yard
-from tools.threed.trees import tree
+from tools.threed.trees import ragged
 
 DIMS = (3, 3)
 # The original's square; `Site.shrink` brings it inside the hexes.
@@ -187,6 +187,6 @@ def castle():
             (1.72, -0.5, 1.06, 0.29, light), (1.62, 0.98, 1.3, 0.32, deep),
             (1.0, 1.5, 1.36, 0.4, mid), (-1.6, -0.5, 1.3, 0.36, light),
             (-1.55, 0.3, 1.2, 0.34, mid)):
-        tree(model, fr, s, p, h, 1.15 * r, colour, HANGING, foot=0.24,
-             bark=BIRCH, airy=True)
+        ragged(model, fr, s, p, h, 1.25 * r, colour, HANGING, foot=0.26,
+               bark=BIRCH)
     return model

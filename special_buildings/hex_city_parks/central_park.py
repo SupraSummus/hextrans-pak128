@@ -17,7 +17,7 @@ from tools.threed.props import (
 from tools.threed.render import Model
 from tools.threed.solids import add_block
 from tools.threed.textures import masonry, render_coat, yard
-from tools.threed.trees import BROAD, MOUND, SKIRTS, SPINDLE, tree
+from tools.threed.trees import BROAD, MOUND, SKIRTS, SPINDLE, ragged
 
 from .pools import pools
 
@@ -178,7 +178,7 @@ def central_park():
     furniture(model)
     for look, places in TREES:
         for s, p, h, r in places:
-            tree(model, FR, s, p, 1.05 * h, GROWN * r, **look)
+            ragged(model, FR, s, p, 1.05 * h, GROWN * r, **look)
     for s, p, r in SHRUBS:
         shrub(model, FR, s, p, r, colour=(38, 92, 34))
     return model

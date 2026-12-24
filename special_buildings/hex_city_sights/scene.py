@@ -73,18 +73,25 @@ FIRE_PLOT = (FIRE, 1.24, 0.6)
 
 
 def fire_engine(model, fr, s, p, a=0.0):
+    """Red all over, a cab before and a ladder on a rack above its back."""
     f = along(fr, s, p, a)
-    red = (196, 30, 28)
+    red = (255, 26, 44)
     add_block(model, f, -0.17, 0.17, -0.058, 0.058, 0.03, 0.12, red,
               side_color=shade(red, 0.85))
-    add_block(model, f, -0.171, 0.171, -0.0595, 0.0595, 0.065, 0.08, WHITE)
+    add_block(model, f, -0.171, 0.171, -0.0595, 0.0595, 0.062, 0.07, WHITE)
     add_block(model, f, 0.09, 0.165, -0.055, 0.055, 0.12, 0.155, PANES,
               material=GLASS)
     add_block(model, f, 0.085, 0.17, -0.058, 0.058, 0.155, 0.165, red)
     add_block(model, f, 0.11, 0.13, -0.03, 0.03, 0.165, 0.18, (70, 130, 230))
-    for q in (-0.022, 0.022):
-        add_beam(model, f.world(-0.17, q, 0.15), f.world(0.08, q, 0.17), 0.01,
-                 (220, 222, 224))
+    steel = (226, 228, 232)
+
+    def rung(a, b):
+        add_beam(model, f.world(*a), f.world(*b), 0.014, steel)
+    for q in (-0.03, 0.03):
+        rung((-0.19, q, 0.15), (0.09, q, 0.185))
+    for k in range(6):
+        t = -0.17 + 0.048 * k
+        rung((t, -0.03, 0.153 + 0.006 * k), (t, 0.03, 0.153 + 0.006 * k))
     wheels(model, f, (-0.11, 0.1), 0.058, 0.03)
 
 
@@ -148,7 +155,7 @@ def firestation():
               glass=(130, 156, 170))
     casements(model, along(fr, 0, -0.43, -90), (0.4, 0.7, 1.0), 0.15, 0.09,
               0.2, glass=(130, 156, 170))
-    fire_engine(model, fr, 1.0, 0.27, 90)
+    fire_engine(model, fr, 1.0, 0.25, 90)
     fire_engine(model, fr, 0.68, 0.22, 90)
     motorcar(model, fr, 0.34, 0.42, (236, 236, 232), a=90, kind="van")
     # The siren on the roof: a ring of horns.

@@ -298,8 +298,8 @@ def avila(floors, eave):
     the arched ones at street level, and a mansard with dormers over a
     cornice at `eave`."""
     def build(model, fr, look):
-        wall, stone = (156, 136, 100), (240, 238, 226)
-        slates = look.roof((96, 95, 88))
+        wall, stone = (146, 124, 88), (244, 242, 228)
+        slates = look.roof((60, 58, 52))
         h, ground = 0.6, 0.5
         add_block(model, fr, -PLOT, PLOT, -PLOT, PLOT, 0.0, 0.1,
                   (182, 180, 168))
@@ -310,8 +310,9 @@ def avila(floors, eave):
             add_block(model, fr, -h - 0.015, h + 0.015, -h - 0.015, h + 0.015,
                       z, z + 0.035, stone)
         quoins(model, fr, rect(-h, h, -h, h), 0.1, eave, stone)
-        for d, z0, z1, colour in ((0.02, levels[-1] - 0.04, eave - 0.07,
+        for d, z0, z1, colour in ((0.02, levels[-1] - 0.04, levels[-1],
                                    stone),
+                                  (0.02, eave - 0.11, eave - 0.07, stone),
                                   (0.035, eave - 0.07, eave, (128, 108, 78))):
             add_block(model, fr, -h - d, h + d, -h - d, h + d, z0, z1, colour)
         at = [0.25 * k for k in range(-2, 3)]
@@ -346,17 +347,18 @@ def avila(floors, eave):
                        slates, w=0.08, h=0.07, depth=0.16, glass=GLASS,
                        frame=(190, 172, 138))
         ring_solid(model, fr, rect(-0.3, 0.3, -0.3, 0.3), eave + 0.33,
-                   rect(-0.22, 0.22, -0.01, 0.01), eave + 0.45,
+                   rect(-0.2, 0.2, -0.01, 0.01), eave + 0.5,
                    shade(slates, 0.9),
                    side_shader=seams(fr, shade(slates, 0.9), pitch=0.06))
-        for s, p in ((-0.18, -0.22), (0.04, 0.02)):
-            stack(model, fr, s, p, eave + 0.35, eave + 0.52, w=0.05,
+        for s, p in ((-0.13, -0.33), (0.0, 0.01)):
+            z = eave + (0.44 if p < 0 else 0.6)
+            stack(model, fr, s, p, eave + 0.2, z, w=0.05,
                   colour=(140, 118, 84), pots=0)
             add_block(model, fr, s - 0.045, s + 0.045, p - 0.065, p + 0.065,
-                      eave + 0.52, eave + 0.55, stone)
+                      z, z + 0.03, stone)
             for q in (-0.03, 0.03):
                 add_block(model, fr, s - 0.015, s + 0.015, p + q - 0.015,
-                          p + q + 0.015, eave + 0.55, eave + 0.6,
+                          p + q + 0.015, z + 0.03, z + 0.08,
                           (84, 80, 76))
     return build
 
@@ -468,7 +470,7 @@ def car_park(model, fr, look):
         motorcar(model, fr, s, p, colour, a=-90)
     c = 0.6
     palings(model, fr, [(c, 0.33), (c, c), (-c, c), (-c, -c), (c, -c),
-                        (c, -0.05)], 0.0, 0.18, (240, 240, 240), pitch=0.058,
+                        (c, -0.05)], 0.0, 0.18, (256, 256, 256), pitch=0.05,
             w=0.6, rails=())
     for p in (-0.05, 0.33):
         for k in range(6):
