@@ -20,8 +20,6 @@ the left.
 The bollards stand in the lanes, one at each end of the tile,
 and sink into the road for who may pass.
 
-The icons and the cursors stay on the legacy sheets.
-
     python3 -m infrastructure.road_signs.hex_road_signs.scene
 """
 from __future__ import annotations

@@ -28,14 +28,32 @@ and in the largest crowns of `hex_trees` it runs past the 128 px cell.
 Next move: bake those trees in the 176 px cell with its offset,
 as `sprite_kit.CELLS` does.
 
-**Icons and cursors show the square art.**
-The `icon` and `cursor` of most ways, signs, stations and docks
-still come from the pak128 sheets,
-so the toolbar shows another object than the map
-and the cursor a square tile, and those sheets have to stay.
-Next move: `building_kit.rewrite_images` writes both keys as well,
-the icon cut from the straight of a way or the first layout of a building,
-starting with the roads.
+**Unused pak128 sheets lie in `infrastructure/`.**
+`tools/threed/icons.py` cuts the icons and cursors from the hex sheets,
+so no `.dat` names 238 of the PNGs left there, 47 MB of them.
+Next move: let the scripts that still open one,
+`rail_tracks/measure_tier.py` and `tools/threed/way_preview.py`,
+read it from the history (`tools/threed/old_sheets.py`), then delete them.
+
+**The transformers keep a square icon.**
+The images of `infrastructure/powerlines/Trafo_128.png` are lists
+that hold the icon and the cursor among the others,
+so `icons.bake`, which goes by the keys `icon` and `cursor`, passes them by.
+Next move: write both cells in `hex_transformers`' own bake
+with `icons.icon` and `icons.cursor`.
+
+**Some icons say less than pak128's.**
+Its signals of both eras show the two posts on one plate,
+its subway stops an `M` and whether they have one track or two;
+`icons.py` knows only what the `.dat` says, so it shows one post
+and the platform.
+On the airfield `AirStop` is its yellow lines on the bare plate
+and `airport_oneway` its white arrow, where pak128 had a paved square
+and a warning sign, and on the plates of `old_runway` and `old_taxiway`
+the marker is cut off at the corner.
+Next move: see in play whether anyone mistakes them;
+then take the post from the images of the second era,
+and lay `AirStop` over the cell of the taxiway it is built on.
 
 **The ramp buttons share one tooltip.**
 All of them say "Build artificial slopes",

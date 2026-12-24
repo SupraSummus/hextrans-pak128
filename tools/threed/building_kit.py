@@ -20,10 +20,12 @@ from typing import Iterable
 import numpy as np
 from PIL import Image
 
+from . import icons
 from .bespoke import bake_atlas, bake_distinct
 from .building import (
     NEIGHBOURS, SKY, SQRT3, composite, footprint, ground_cell, layout_frame,
     layout_tile, layout_turn, render_tiles, tile_centre)
+from .dat import OBJ_LINE, edit_dat
 from .hex_synth import HEX_CORNER_XY, HexGeom
 from .render import Model, plan_turn, render, unit
 from .shaders import course_shader, speckle_shader
@@ -417,15 +419,6 @@ def cut_at_centre(model: Model, camera) -> dict[str, np.ndarray]:
             "front": render(model, camera, plan_keep=lambda wx, wy: wy < 0)}
 
 
-def edit_dat(dat: Path, edit) -> None:
-    """Rewrite `dat` through `edit`, a function of its list of lines,
-    keeping the file's line ends and its bytes that are not UTF-8."""
-    raw = dat.read_bytes()
-    nl = "\r\n" if b"\r\n" in raw else "\n"
-    lines = edit(raw.decode(errors="surrogateescape").splitlines())
-    dat.write_bytes((nl.join(lines) + nl).encode(errors="surrogateescape"))
-
-
 DIMS = re.compile(r"(?i)^(dims\s*=\s*\d+\s*,\s*\d+)(\s*,\s*\d+)?")
 
 
@@ -455,16 +448,13 @@ IMAGE_LINE = re.compile(
     r"^\s*#?\s*((?!freightimagetype)\w*(Image|Diagonal)\w*|"
     r"(back|front)(start|ramp|pillar)2?|crossing|nomast|cell|free_corners)\[|^\s*animation_time\s*=", re.I)
 
-# Where an object starts, one commented out as well.
-OBJ_LINE = re.compile(r"^\s*#?\s*obj\s*=", re.I)
-
-
 def rewrite_images(dat: Path, images: dict[str, list[str]]) -> None:
     """In `dat`, put the lines `images[name]` in place of the
     `IMAGE_LINE`s of each object named, where the first of them was; the
     comments among them described the old cells and go too.  Names match
     in any case, so a file stem can name its object; one without image
-    lines is an error."""
+    lines is an error.  The sheets the lines name are written already: the
+    icons and cursors are cut from them (`icons.bake`)."""
     images = {name.lower(): lines for name, lines in images.items()}
 
     def edit(lines):
@@ -484,6 +474,7 @@ def rewrite_images(dat: Path, images: dict[str, list[str]]) -> None:
         return [new for i, line in enumerate(lines)
                 for new in put.get(i, () if i in gone else (line,))]
     edit_dat(dat, edit)
+    icons.bake(dat)
 
 
 def at_foot(img: np.ndarray, size: int) -> np.ndarray:

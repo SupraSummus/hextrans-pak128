@@ -16,7 +16,8 @@ import numpy as np
 from .building import (
     footprint, layout_frame, layout_tile, layout_turn, tile_centre)
 from .building_kit import (
-    add_beam, edit_dat, ground, plot_corners, wall_quad)
+    add_beam, ground, plot_corners, wall_quad)
+from .dat import edit_dat
 from .hex_synth import HexGeom, hash_noise01
 from .render import LIT, plan_turn, world_to_screen_hex
 from .shaders import speckle_shader
