@@ -95,7 +95,7 @@ What is left, the most seen first:
 - the worst by shape and colour together
   are the building sites `RES_06_15`, `RES_06_09`,
   the wooden house `RES_20_01`, the L of `RES_00_12`, the cottage `RES_00_07`,
-  the bungalows round `RES_05_02`, the carport of `RES_08_14`,
+  the carport of `RES_08_14`,
   the fair `COM_06_03`, the terrace `COM_00_02`, the watermill `IND_03_05`,
   the empty frame `IND_06_27`;
 - pak128 drew the second side of the villas (`RES_15_15`, `RES_14_19`)
@@ -115,6 +115,16 @@ What is left, the most seen first:
   and the walled substations `IND_05_05` and `IND_06_05`,
   the sheds `IND_06_06` and `IND_06_09` and the tanks `IND_05_04`
   and `IND_07_04` are still piles of boxes and drums;
+- a good half of the houses and four in five of the workplaces
+  are still boxes with window rows read off the picture
+  (`solids` other than `by hand` in `specs.json`), blurred where
+  the window finder failed: the houses of a type first,
+  `RES_08_12`, `RES_12_09` and `RES_12_12`,
+  `RES_05_22`, `RES_06_31`, `RES_06_32` and `RES_06_36`,
+  `RES_01_27`, `RES_02_19`, `RES_02_27` and `RES_05_19`,
+  `RES_06_48`, `RES_06_56` and `RES_07_60`;
+- the towers `COM_06_32` and those like it are smooth
+  where pak128 has stained panels, and their windows lack the red frames;
 - each of these has one building or two:
   the notched plan of `COM_06_47`, the sloping top of `COM_06_42`,
   the two boxes on the glass slope of `COM_11_59`,
@@ -127,8 +137,9 @@ What is left, the most seen first:
   (`COM_00_05`, `COM_00_21`, `COM_01_21`, `COM_06_04`, `IND_07_18`).
 
 Next move: the tanks with the `silo` of `city_things.py`,
-as `IND_05_25` has it, then `RES_00_12` and `RES_00_07` as `bodies`,
-as `RES_06_02` is.
+as `IND_05_25` has it, then `RES_08_12`, `RES_12_09` and `RES_12_12`
+as `bodies` in one shape with the paints of three,
+as `RES_11_40` and `RES_06_47` are.
 
 **The game crashes when a town grows and a factory's origin is empty.**
 `stadt_t::check_bau_factory` calls `increase_industry_density(true)`
