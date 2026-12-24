@@ -46,8 +46,9 @@ from dataclasses import dataclass
 import numpy as np
 
 from .frame import Frame
-from .hex_synth import hash_noise01
+from .hex_synth import hash_noise01, value_noise
 from .render import face_shade, hex_plan_clip
+from .snow import drift, whitened
 from .way import HEX_CORNERS, HEX_EDGES, edge_midpoint, shared_corner
 from .way_topology import CrossSection
 
@@ -200,24 +201,6 @@ def pixel_noise(sx, sy, salt: int):
                         sy.astype(np.uint32) + np.uint32(salt * 104729))
 
 
-def value_noise(u, v, salt: int, wrap=None):
-    """Noise in [0, 1) that varies smoothly over the unit cells of `u`
-    and `v`; `u` starts again after `wrap` cells, if given, so that a
-    texture laid along a way goes on into the next tile."""
-    iu, iv = np.floor(u), np.floor(v)
-    fu, fv = (f * f * (3 - 2 * f) for f in (u - iu, v - iv))
-
-    def at(du, dv):
-        k = (iu + du).astype(np.int64)
-        if wrap is not None:
-            k %= wrap
-        j = (iv + dv).astype(np.int64)
-        return hash_noise01((k + salt * 7919).astype(np.uint32),
-                            (j + salt * 104729).astype(np.uint32))
-    return (at(0, 0) * (1 - fu) + at(1, 0) * fu) * (1 - fv) + \
-        (at(0, 1) * (1 - fu) + at(1, 1) * fu) * fv
-
-
 # The texture of loose stone or worn asphalt: the colour of its dark and
 # of its light parts, as shares of the middle one by channel.
 Grain = tuple[tuple[float, float, float], tuple[float, float, float]]
@@ -270,22 +253,26 @@ class Painted(CrossSection):
     z = 0.01
     layer = "back"
     outer_w: float
+    # How far from the centreline the wheels keep the snow away; without
+    # it the way is snowed over from side to side.
+    swept_w: float | None = None
 
     def shade(self, f: Field, sx, sy, *, legs: int = 2, edge=None):
         raise NotImplementedError
 
     def paint_edges(self, model, edges) -> None:
-        def shader(wx, wy, sx, sy):
+        def shade(wx, wy, sx, sy):
             f = centreline_field(edges, wx, wy)
             edge = edge_frame(edges, wx, wy) if len(edges) >= 3 else None
-            return self.shade(f, sx, sy, legs=len(edges), edge=edge)
+            return f, *self.shade(f, sx, sy, legs=len(edges), edge=edge)
 
         model.add_quad(hex_cover_quad(self.z), (0, 0, 0), layer=self.layer,
-                       shader=shader)
+                       shader=self._shader(shade))
 
     def paint_straight(self, model, path) -> None:
-        def shader(wx, wy, sx, sy):
-            return self.shade(straight_field(path, wx, wy), sx, sy)
+        def shade(wx, wy, sx, sy):
+            f = straight_field(path, wx, wy)
+            return f, *self.shade(f, sx, sy)
 
         r = self.outer_w + 0.05
         fr = Frame((path.end[0] - path.start[0], path.end[1] - path.start[1]),
@@ -293,12 +280,32 @@ class Painted(CrossSection):
         length = math.dist(path.start, path.end)
         model.add_quad([fr.world(s, p, self.z) for s, p in
                         ((0, -r), (length, -r), (length, r), (0, r))],
-                       (0, 0, 0), layer=self.layer, shader=shader)
+                       (0, 0, 0), layer=self.layer,
+                       shader=self._shader(shade))
+
+    def _shader(self, shade):
+        """The shader for `shade`, which gives the `Field` too, and its
+        `winter`: snow with a wavy edge beside what is swept."""
+        def shader(*at):
+            return shade(*at)[1:]
+        if self.swept_w is not None:
+            swept = self.swept_w
+
+            def winter(*at):
+                f, rgb, keep = shade(*at)
+                # The next tile has a bank of its own: they meet midway.
+                inside = np.minimum(f.s, f.length - f.s)
+                wander = drift(*at[:2]) * np.clip(inside / 0.15, 0, 1)
+                lies = f.d > swept - 0.05 * wander
+                rgb[lies] = whitened(rgb[lies], light=FLAT_SHADE)
+                return rgb, keep
+            shader.winter = winter
+        return shader
 
 
 def band_outline(edges, w: float, *, step: float = 0.02):
     """The line `d = w` of the way through `edges` inside the hex,
-    for what stands along a band's edge (barriers, walls).
+    for what stands along a band's edge.
 
     Returns `(a, b, out)`, `(n, 2)` arrays: the ends of each straight
     piece and its unit normal pointing away from the way.  The pieces

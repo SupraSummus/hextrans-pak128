@@ -6,6 +6,8 @@ Only tram_track_090_a lays ties;
 tram_track_050_a is bare rails, for laying in a road.
 Bed colours are band medians of each tier's pak128 straights
 over the top-face shade, as `measure_tier.py` reads rail tiers.
+Traffic keeps the paved ones clear of snow; pak128 drew it lying on the
+other two alone, tram_track_070_b and tram_track_090_b.
 The cursor and the icon stay on the legacy sheet.
 
     python3 -m infrastructure.tram_tracks.hex_trams.scene
@@ -43,26 +45,28 @@ def _tier(name, bed=(), *, n_ties=0, **kw) -> RailParams:
 
 
 TIERS = (
-    _tier("tram_track_050_a", has_double_slopes=True),
+    _tier("tram_track_050_a", swept=True, has_double_slopes=True),
     # Asphalt edged in ochre.
     _tier("tram_track_070_a", _bed((120, 112, 90), (183, 158, 70)),
-          has_double_slopes=True),
+          swept=True, has_double_slopes=True),
     # Grey paving.
     _tier("tram_track_070_b", _bed((162, 154, 149), (150, 149, 148)),
           has_double_slopes=True),
     # Olive ties on ochre gravel.
     _tier("tram_track_090_a", _bed((193, 167, 66), (186, 160, 70)),
-          n_ties=RailParams.n_ties),
+          n_ties=RailParams.n_ties, swept=True),
     # Grass between kerbs.
     _tier("tram_track_090_b", _bed((118, 154, 62), (148, 149, 139))),
     # Pale concrete.
-    _tier("tram_track_110_a", _bed((182, 183, 184), (166, 167, 168))),
+    _tier("tram_track_110_a", _bed((182, 183, 184), (166, 167, 168)),
+          swept=True),
 )
 
 
 def bake_pakset() -> None:
     for p in TIERS:
-        kw = dict(has_double_slopes=p.has_double_slopes, lone=True)
+        kw = dict(has_double_slopes=p.has_double_slopes, lone=True,
+                  winter=not p.swept)
         bake_way_atlases(RailCrossSection(p), out_dir=TRAM_DIR, name=p.name,
                          **kw)
         rewrite_images(TRAM_DIR / f"{p.name}.dat",

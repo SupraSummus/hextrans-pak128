@@ -5,7 +5,7 @@ of one outline: light tufts, the shade between them and a ragged edge,
 for few faces.  Under snow a tree that sheds its leaves loses the core,
 and its shells turn into twigs round the boughs; an evergreen turns white
 on top of its tufts.  A shell's shader keeps that other look in `winter`,
-for `props.snowed`.
+for `snow.snowed`.
 
 The trees of `landscape/trees` are drawn apart, each from its measurements.
 """

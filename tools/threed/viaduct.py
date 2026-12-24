@@ -28,10 +28,12 @@ from . import way_surface as ws
 from . import way_topology as wt
 from .building_kit import AMBIENT, rewrite_images
 from .frame import Frame
+from .livery import OWNER
 from .render import (
     ELEV, LIT, PIXELS_PER_UNIT, SQUARE_VIEW, HexCamera, Model,
     engine_z_per_step, face_shade, quad_normal)
 from .old_sheets import REPO
+from .snow import on_bar
 from .solids import add_block, add_face, add_solid, steady
 from .square_diff import View, straights
 from .special_colours import PLAYER
@@ -202,7 +204,8 @@ def beam(model: Model, p0, p1, half, colour, layer="back") -> None:
     v = half * v / math.hypot(*v)
     ring = [u + v, u - v, -u - v, -u + v]
     add_solid(model, [tuple(p0 + r) for r in ring],
-              [tuple(p1 + r) for r in ring], colour, layer)
+              [tuple(p1 + r) for r in ring], colour, layer,
+              material=on_bar(p0, p1))
 
 
 def _run(side: Side, t0, t1) -> Frame:
@@ -776,40 +779,46 @@ class Rail:
 
     def build(self, model, plan, half_w):
         for side in plan.sides(half_w - 0.015):
-            if side.length < 0.1:
-                continue
-            if self.kerb:
-                strip(model, side, 0.0, self.kerb_size[1], self.kerb,
-                      thick=self.kerb_size[0],
-                      layer=None)
-            stripes = self.end if side.end else None
-            ts = side.nodes(0.08 if stripes else self.pitch)
-            for k, (t0, t1) in enumerate(zip(ts, ts[1:])):
-                layer = side.layer((t0 + t1) / 2)
-                a, b = side.point(t0), side.point(t1)
-                colour = stripes[k % 2] if stripes else self.colour
-                for z in self.bars:
-                    beam(model, (*a, z), (*b, z), self.half, colour, layer)
-                if not stripes or k % 3 == 1:
-                    m = (a + b) / 2
-                    beam(model, (*m, 0.0), (*m, self.bars[-1]),
-                         self.half * 0.9, self.post, layer)
+            self.stand(model, side)
+
+    def stand(self, model, side):
+        if side.length < 0.1:
+            return
+        if self.kerb:
+            strip(model, side, 0.0, self.kerb_size[1], self.kerb,
+                  thick=self.kerb_size[0], layer=None)
+        stripes = self.end if side.end else None
+        ts = side.nodes(0.08 if stripes else self.pitch)
+        for k, (t0, t1) in enumerate(zip(ts, ts[1:])):
+            layer = side.layer((t0 + t1) / 2)
+            a, b = side.point(t0), side.point(t1)
+            colour = stripes[k % 2] if stripes else self.colour
+            for z in self.bars:
+                beam(model, (*a, z), (*b, z), self.half, colour, layer)
+            if not stripes or k % 3 == 1:
+                m = (a + b) / 2
+                beam(model, (*m, 0.0), (*m, self.bars[-1]),
+                     self.half * 0.9, self.post, layer)
 
 
 @dataclass(frozen=True)
 class Wall:
     """A solid wall on the deck's edge down to `foot`.  On the far side
     the pairs of `far` take turns, the first of each over the second, in
-    paint as bright as pak128 shows it."""
+    paint as bright as pak128 shows it.  The rail `end` closes a dead end."""
     top: float
     colour: RGB
     foot: float = 0.0
     thick: float = 0.03
     far: tuple[tuple[RGB, RGB], ...] | None = None
     joint: float = 0.29
+    end: Rail | None = None
 
     def build(self, model, plan, half_w):
         for side in plan.sides(half_w):
+            if self.end and side.end:
+                self.end.stand(model, side)
+                continue
             if side.length < 0.08:
                 continue
             far = self.far and side.layer(0.5) == "back"
@@ -992,13 +1001,18 @@ def build(model, plan: Plan, half_w: float, parts) -> None:
                                for q in model.quads[first:]]
 
 
-def relight(model, first: int) -> None:
-    """Repaint the quads from `first` on, a way's, painted for the ways'
-    camera, so that the structures' camera shows them alike."""
+def relight(model, first: int, made: float = HexCamera.ambient,
+            shown: float = AMBIENT) -> None:
+    """Repaint the quads from `first` on, a way's, painted for the ambient
+    light `made` of the ways' camera, so that the structures' `shown`
+    shows them alike.  What glows and the owner's colours, which
+    `livery.owned` finds by their value, stay as they are."""
     for i in range(first, len(model.quads)):
         q = model.quads[i]
+        if q[8] == LIT or (q[7] is None and tuple(q[4]) in OWNER):
+            continue
         n = quad_normal([model.verts[v] for v in q[:4]])
-        k = face_shade(n, HexCamera.ambient) / face_shade(n, AMBIENT)
+        k = face_shade(n, made) / face_shade(n, shown)
         shader = None if q[7] is None else scaled(q[7], k)
         model.quads[i] = (*q[:4], tuple(c * k for c in q[4]), *q[5:7],
                           shader, *q[8:])
@@ -1020,6 +1034,8 @@ def scaled(shader, k):
         rgb, keep = shader(*args)
         return rgb * k, keep
     at.wants_z = getattr(shader, "wants_z", False)
+    if hasattr(shader, "winter"):
+        at.winter = scaled(shader.winter, k)
     return at
 
 
@@ -1048,7 +1064,7 @@ def bake(tiers, root: Path) -> None:
     with double ramps where the way on it has them.  `way_preview` shows
     them."""
     kws = {name: dict(has_double_slopes=tier.way.params.has_double_slopes,
-                      lone=True, layers=back_front(DROP, DROP))
+                      lone=True, layers=back_front(DROP, DROP), winter=True)
            for name, tier in tiers.items()}
     with ProcessPoolExecutor() as pool:
         done = [pool.submit(bake_way_atlases, tier, out_dir=root, name=name,

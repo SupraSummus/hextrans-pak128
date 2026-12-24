@@ -3,6 +3,7 @@
 they remake: which ones to work on, and where they differ.
 
     python3 -m tools.threed.square_diff [SCENE...] [NAME...] [-o sheet.png]
+    python3 -m tools.threed.square_diff --winter SCENE...
     python3 -m tools.threed.square_diff \\
         special_buildings.hex_landmarks.scene Windmill -o diff.png
 
@@ -14,6 +15,9 @@ history.  The list starts with the worst; the columns are
 - `shape`: the share of the pixels either image draws that both draw;
 - `colour`: the share of them within 32 of 255 in every channel;
 - `height`, `width`: of the model in shares of the original.
+
+`--winter` compares the ways, bridges and tunnels that pak128 drew
+under snow with the models under it (`snow.snowed`).
 
 `-o` draws the original, the model and the difference side by side: red
 is missing from the model, blue is extra, grey is how far a colour is off.
@@ -56,9 +60,10 @@ from .building import tile_centre
 from .building_kit import AMBIENT
 from .livery import render_owned
 from .old_sheets import REPO
-from .render import Model, SquareCamera
+from .render import Model, SquareCamera, face_shade
 from .sites import Site, models, scaled
-from .square_stitch import canvas, keyed
+from .snow import snowed
+from .square_stitch import canvas, has_key, keyed
 from .way_verify import lay_square_straight
 
 GRASS = (90, 130, 60, 255)
@@ -77,6 +82,15 @@ class View(NamedTuple):
     middle: tuple = (0.0, 0.0)  # of the footprint, in the model's plan
     key: str = ""       # in the `.dat`, of what has no layouts: `image[ns]`
     ambient: float = AMBIENT
+    winter: Callable[[], Model] | None = None   # if not `snowed` as it is
+
+    def under_snow(self) -> "View":
+        return self._replace(key=self.key + "[1]",
+                             build=self.winter or partial(_snowed, self))
+
+
+def _snowed(view: View) -> Model:
+    return snowed(view.build(), face_shade((0.0, 0.0, 1.0), view.ambient))
 
 
 # --- Sites --------------------------------------------------------------------
@@ -137,9 +151,12 @@ def _straight(cs, turn: float) -> Model:
     return m
 
 
-def straights(path: str, cs) -> list[View]:
-    """The two straights of the way `path` with the cross-section `cs`."""
-    return [View(path, partial(_straight, cs, turn), 0, 1, key=key,
+def straights(path: str, cs, south: bool = False) -> list[View]:
+    """The two straights of the way `path` with the cross-section `cs`,
+    which is laid before a camera in the `south`, as on the hexes, if it
+    asks there which side of the way is the near one (`wires`)."""
+    off = 45 if south else 0
+    return [View(path, partial(_straight, cs, turn - off), off, 1, key=key,
                  ambient=cs.ambient)
             for key, turn in (("image[ns]", 0.0), ("image[ew]", 90.0))]
 
@@ -263,6 +280,8 @@ def main() -> None:
         description=__doc__, formatter_class=argparse.RawTextHelpFormatter)
     ap.add_argument("what", nargs="*",
                     help="modules of scenes and names of objects")
+    ap.add_argument("--winter", action="store_true",
+                    help="compare what pak128 drew under snow")
     ap.add_argument("-o", "--out", type=Path, help="write the panels here")
     ap.add_argument("-j", "--jobs", type=int, default=os.cpu_count())
     a = ap.parse_args()
@@ -272,6 +291,9 @@ def main() -> None:
     choices = [c for m in scenes or known
                for c in views(importlib.import_module(m))
                if not names or c[0].path.rsplit("/", 1)[1] in names]
+    if a.winter:
+        choices = [(v.under_snow(),) for c in choices for v in c
+                   if v.key and has_key(v.path, v.key + "[1]")]
     if not choices:
         raise SystemExit("nothing to compare")
     with ProcessPoolExecutor(a.jobs) as pool:

@@ -65,9 +65,11 @@ from tools.threed.old_sheets import REPO
 from tools.threed.render import (ELEV, PIXELS_PER_UNIT, SQUARE_VIEW, HexCamera,
                                   Model, dot, engine_z_per_step, hex_view,
                                   quad_normal, unit)
+from tools.threed.snow import Swept, on_bar, snowed
 from tools.threed.solids import steady
 from tools.threed.square_diff import View
 from tools.threed.stonework import Stone
+from tools.threed.way_bake import WINTER
 
 RGB = tuple[int, int, int]
 
@@ -275,7 +277,7 @@ class Emit:
                          2 * half)
 
     def face(self, q, color, force_layer: str | None = None,
-             dither_keep: float = 1.0, shader=None) -> None:
+             dither_keep: float = 1.0, shader=None, material=None) -> None:
         """The NS-frame face `q`, its points counter-clockwise seen from
         outside, as `Model.add_quad` expects."""
         if force_layer is not None:
@@ -287,12 +289,13 @@ class Emit:
             layer = "front" if across * side + up * over > 0.0 else "back"
         for quad in cut(list(q), lambda p: p[2] - self.span.ground_at(p[1])):
             self.model.add_quad([self._rot(p) for p in quad], color, layer=layer,
-                                dither_keep=dither_keep, shader=shader)
+                                dither_keep=dither_keep, shader=shader,
+                                material=material)
 
     def __call__(self, along_lo: float, along_hi: float,
                  side_lo: float, side_hi: float, z_lo, z_hi, color,
                  force_layer: str | None = None,
-                 dither_keep: float = 1.0, shader=None) -> None:
+                 dither_keep: float = 1.0, shader=None, material=None) -> None:
         """A box: `side` across, `along` the length, `z_lo` and `z_hi` a
         height or a pair of heights at `along_lo` and `along_hi` for a
         box that climbs along its length (a ramp).  Five faces, no
@@ -312,7 +315,7 @@ class Emit:
             (c[1], c[2], c[6], c[5]),  # +side face
             (c[0], c[4], c[7], c[3]),  # -side face
         ):
-            self.face(q, color, force_layer, dither_keep, shader)
+            self.face(q, color, force_layer, dither_keep, shader, material)
 
     def beam(self, p0, p1, half: float, color,
              force_layer: str | None = None) -> None:
@@ -330,9 +333,10 @@ class Emit:
         v = half * unit(np.cross(unit(d), u))
         ring = [u + v, u - v, -u - v, -u + v]
         self._solid([tuple(p0 + r) for r in ring],
-                    [tuple(p1 + r) for r in ring], color, force_layer)
+                    [tuple(p1 + r) for r in ring], color, force_layer,
+                    on_bar(p0, p1))
 
-    def _solid(self, lo, hi, color, force_layer) -> None:
+    def _solid(self, lo, hi, color, force_layer, material) -> None:
         """The prism between two quadrilaterals of NS-frame points, `hi`
         the translate of `lo`, each face wound to face away from its
         centre, which is what the shading reads."""
@@ -344,7 +348,7 @@ class Emit:
             v = np.asarray(q)
             if dot(quad_normal(v), v.mean(axis=0) - centre) < 0.0:
                 q = q[::-1]
-            self.face(q, color, force_layer)
+            self.face(q, color, force_layer, material=material)
 
 
 # --- Parts ------------------------------------------------------------------
@@ -476,8 +480,9 @@ class Truss:
 
     `leaning` says where the truss ends in a post that leans in over a
     panel: "" nowhere; "tile" at both ends of every tile, a truss of its
-    own; "bridge" at both ends of the bridge.  `top_bracing` crosses the
-    two top chords together.  Under the deck (a deck girder) set
+    own; "bridge" at both ends of the bridge.  `bracing` joins the two
+    top chords, "x" crosswise all along, "ends" by a bar at each end.
+    Under the deck (a deck girder) "top" is the chord further down, and
     `force_layer` "back"; above it the viewer-side truss lands in the
     Front slice.  With `on_ramp` false a ramp tile, still on the land,
     has none, or only the leaning post of the bridge's truss."""
@@ -488,7 +493,7 @@ class Truss:
     pitch: float = 0.25
     web: str = "warren"
     leaning: str = ""
-    top_bracing: bool = False
+    bracing: str = ""
     member: float = 0.012
     web_half: float | None = None
     force_layer: str | None = None
@@ -530,8 +535,11 @@ class Truss:
                     if not post_only:
                         bar(bottom[foot], bottom[head])
             tops.append(top[lo:hi + 1])
-        if self.top_bracing:
-            _lattice(add, *tops, "x", self.member, self.color,
+        if self.bracing == "ends":
+            for k in (0, -1):
+                bar(tops[0][k], tops[1][k])
+        elif self.bracing:
+            _lattice(add, *tops, self.bracing, self.member, self.color,
                      self.force_layer, self.web_half)
 
 
@@ -647,11 +655,12 @@ class DeckTrack:
                     span.z(0.0), span.z(bed), band.color,
                     force_layer="back", dither_keep=band.keep,
                     shader=p.grain and add.gravel(band.color, p.grain))
-        for lo, hi, x0, x1, z, color in p.track(2 * length_half, away=True):
+        for lo, hi, x0, x1, z, color, material in p.track(
+                2 * length_half, away=True):
             add.face([(x, along, z + span.deck_at(along)) for x, along in (
                 (x0, lo - length_half), (x1, lo - length_half),
                 (x1, hi - length_half), (x0, hi - length_half))],
-                color, "back")
+                color, "back", material=material)
 
 
 @dataclass(frozen=True)
@@ -673,14 +682,16 @@ class OpenDeck:
     def build(self, add, span, deck):
         p, length_half = self.rail, span.length_half
 
-        def along(lo, hi, side_lo, side_hi, z_lo, z_hi, color):
+        def along(lo, hi, side_lo, side_hi, z_lo, z_hi, color,
+                  material=None):
             add(lo, hi, side_lo, side_hi,
                 *((z + span.deck_at(lo), z + span.deck_at(hi))
-                  for z in (z_lo, z_hi)), color, force_layer="back")
+                  for z in (z_lo, z_hi)), color, force_layer="back",
+                material=material)
 
-        def both(side_lo, side_hi, z_lo, z_hi, color):
-            along(-length_half, length_half, side_lo, side_hi, z_lo, z_hi, color)
-            along(-length_half, length_half, -side_hi, -side_lo, z_lo, z_hi, color)
+        def both(side_lo, side_hi, *rest):
+            for lo, hi in ((side_lo, side_hi), (-side_hi, -side_lo)):
+                along(-length_half, length_half, lo, hi, *rest)
 
         n = max(1, round(2.0 * length_half / self.pitch))
         for k in range(n + 1):
@@ -700,7 +711,7 @@ class OpenDeck:
         both(inner, inner + self.stringer, -self.depth, p.tie_top_z,
              self.stringer_color)
         both(inner, inner + 2.0 * p.rail_half_w, p.tie_top_z, p.rail_top_z,
-             p.rail_colors[0])
+             p.rail_colors[0], Swept())
 
 
 @dataclass(frozen=True)
@@ -763,6 +774,7 @@ class BridgeParams:
     sides: tuple[Part, ...] = ()
     deck: Deck | None = None
     support: Part | None = None
+    high_support: Part | None = None    # in its place on a high span
     ends: tuple[Part, ...] = ()
     pillar: Part | None = None
     high: bool = False
@@ -773,7 +785,8 @@ class BridgeParams:
             parts = (self.pillar,)
         else:
             ends = () if kind in SPANS else self.ends
-            parts = (self.deck, self.support, *ends, *self.sides, self.track)
+            support = (kind == "span2" and self.high_support) or self.support
+            parts = (self.deck, support, *ends, *self.sides, self.track)
         return tuple(p for p in parts if p is not None)
 
 
@@ -785,21 +798,25 @@ def build_tile(model: Model, params: BridgeParams, turn: float,
         part.build(add, span, params.deck)
 
 
-def _with_neighbours(params: BridgeParams, turn: float, kind: str) -> Model:
-    """The tile, and the spans it goes on to from its edges.  They are cut
-    off with the rest of what leaves the tile, but the light and the edges
-    at the seam are those of one bridge."""
-    m = Model()
-    build_tile(m, params, turn, kind)
+def _with_neighbours(params: BridgeParams, turn: float, kind: str,
+                     winter: bool) -> Model:
+    """The tile, under snow in `winter`, and the spans it goes on to from
+    its edges.  They are cut off with the rest of what leaves the
+    tile, but the light and the edges at the seam are those of one
+    bridge."""
+    def tile(kind):
+        m = Model()
+        build_tile(m, params, turn, kind)
+        return snowed(m) if winter else m
+
+    m = tile(kind)
     ends = {"span": (-1.0, 1.0), "span2": (-1.0, 1.0),
             "pillar": ()}.get(kind, (1.0,))
     span = tile_span(kind, GRIDS["hex"])
     for end in ends:
-        beside = Model()
-        build_tile(beside, params, turn, "span")
         a = math.radians(turn)
         ax, ay = -math.sin(a) * end, math.cos(a) * end
-        beside = beside.turned(0.0, (0.0, 0.0), (
+        beside = tile("span").turned(0.0, (0.0, 0.0), (
             2.0 * span.length_half * ax, 2.0 * span.length_half * ay))
         for *corners, colour, layer, keep, shader, material, normals \
                 in beside.quads:
@@ -813,11 +830,12 @@ def _with_neighbours(params: BridgeParams, turn: float, kind: str) -> Model:
 
 
 def render_tile(params: BridgeParams, turn: float, kind: str,
-                layer: str) -> tuple[np.ndarray, int]:
+                layer: str, winter: bool = False
+                ) -> tuple[np.ndarray, int]:
     """A layer of the `TILES` tile `kind` turned by `turn`: its cell, and
     how many pixels lower the engine is to draw it (`_cell`)."""
-    return _cell(render_owned(_with_neighbours(params, turn, kind), _CAMERA,
-                              layer))
+    return _cell(render_owned(_with_neighbours(params, turn, kind, winter),
+                              _CAMERA, layer))
 
 
 # Lit as buildings are (`building_kit.AMBIENT`): a bridge is mostly
@@ -877,16 +895,16 @@ HEX_COLS = 9
 
 
 def hex_entries(high: bool = False) -> list[tuple[str, str, float, str]]:
-    """`(dat key, kind, turn, layer)` of every hex sheet entry, in atlas
-    order: Back/Front segment per axis, the 3 pillars, Back/Front ramp,
-    start, start2, ramp2 per edge, then with `high` the segments over two
-    steps and more."""
+    """`(dat key less its season, kind, turn, layer)` of every hex sheet
+    entry, in atlas order: Back/Front segment per axis, the 3 pillars,
+    Back/Front ramp, start, start2, ramp2 per edge, then with `high` the
+    segments over two steps and more."""
     def back_front(kind, name, turns):
-        return [(f"{layer}{name}[{key}][0]", kind, turn, layer.lower())
+        return [(f"{layer}{name}[{key}]", kind, turn, layer.lower())
                 for key, turn in turns.items() for layer in ("Back", "Front")]
 
     return [*back_front("span", "Image", HEX_AXIS_TURNS),
-            *((f"backPillar[{key}][0]", "pillar", turn, "back")
+            *((f"backPillar[{key}]", "pillar", turn, "back")
               for key, turn in HEX_AXIS_TURNS.items()),
             *back_front("ramp", "Ramp", HEX_EDGE_TURNS),
             *back_front("start", "Start", HEX_EDGE_TURNS),
@@ -897,17 +915,21 @@ def hex_entries(high: bool = False) -> list[tuple[str, str, float, str]]:
 
 
 def bake_pakset(params: BridgeParams, out_dir: Path,
-                dat: str | None = None) -> None:
-    """Write `<name>_hex.png` and key it in `<name>.dat`, or `dat`, whose
+                dat: str | None = None, winter: bool = True) -> None:
+    """Write `<name>_hex.png`, and with `winter` the same under snow,
+    `<name>_hex_winter.png`, and key them in `<name>.dat`, or `dat`, whose
     the object of that name in any case."""
-    entries, lines = [], []
-    for i, (key, kind, turn, layer) in enumerate(
-            hex_entries(params.high)):
-        cell, drop = render_tile(params, turn, kind, layer)
-        entries.append((key, lambda cell=cell: cell))
-        lines.append(f"{key}={params.name}_hex.{i // HEX_COLS}.{i % HEX_COLS}"
-                     + (f",0,{drop}" if drop else ""))
-    bake_atlas(out_png=out_dir / f"{params.name}_hex.png",
-               entries=entries, cols_per_row=HEX_COLS)
+    lines = []
+    for season, suffix in enumerate(("", WINTER)[:1 + winter]):
+        entries, stem = [], f"{params.name}_hex{suffix}"
+        for i, (key, kind, turn, layer) in enumerate(
+                hex_entries(params.high)):
+            cell, drop = render_tile(params, turn, kind, layer, season == 1)
+            key += f"[{season}]"
+            entries.append((key, lambda cell=cell: cell))
+            lines.append(f"{key}={stem}.{i // HEX_COLS}.{i % HEX_COLS}"
+                         + (f",0,{drop}" if drop else ""))
+        bake_atlas(out_png=out_dir / f"{stem}.png",
+                   entries=entries, cols_per_row=HEX_COLS)
     rewrite_images(out_dir / (dat or f"{params.name}.dat"),
                    {params.name: lines})

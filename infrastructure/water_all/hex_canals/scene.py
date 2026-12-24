@@ -18,8 +18,8 @@ import numpy as np
 
 from infrastructure.roads.road_params import (
     CLEAN, SIDEWALK, RoadParams, RoadSurface)
-from tools.threed import way_surface as ws
 from tools.threed.building_kit import rewrite_images
+from tools.threed.hex_synth import value_noise
 from tools.threed.way_bake import bake_way_atlases, dat_image_lines
 
 WATER_DIR = Path(__file__).resolve().parent.parent
@@ -42,10 +42,14 @@ REED = (96, 120, 58)
 class CanalSurface(RoadSurface):
     """Water between banks; no markings."""
 
+    def __init__(self, params: RoadParams) -> None:
+        super().__init__(params)
+        self.swept_w = params.half_w        # no snow on the water
+
     def _material(self, f, noise, pixel, *, junction):
         # Ripples lie level in the picture, whichever way the canal runs.
         sx, sy = pixel
-        tone = 0.75 * ws.value_noise(sx / 6, sy / 1.7, 1) \
+        tone = 0.75 * value_noise(sx / 6, sy / 1.7, 1) \
             + 0.25 * noise[1] - 0.5
         return np.array(WATER) + tone[:, None] * np.array(RIPPLE)
 
@@ -73,10 +77,11 @@ class CanalSurface(RoadSurface):
 def bake_pakset() -> None:
     for params in (CANAL_020, CANAL_030):
         bake_way_atlases(CanalSurface(params), out_dir=WATER_DIR,
-                         name=params.name, lone=True)
+                         name=params.name, lone=True, winter=True)
         rewrite_images(WATER_DIR / f"{params.name}.dat",
                        {params.name: dat_image_lines(params.name,
-                                                     lone=True)})
+                                                     lone=True,
+                                                     winter=True)})
 
 
 if __name__ == "__main__":
