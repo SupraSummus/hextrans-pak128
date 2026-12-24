@@ -733,11 +733,11 @@ def spec_of(scene: Scene, cells) -> dict:
                     # The brightest of a drum is its lit part, on both halves.
                     best[i, side] = size, colour, light(
                         S if a.kind == "round" else face)
-                    # In the light of the front, so that windows stand out
-                    # as well on the darker side.
-                    k = light(S) / light(face)
+                    # Brighter on the darker side, so that windows stand out
+                    # as well there.
+                    k = 1.5 if face == E else 1.0
                     seen[side] = Wall(u[flat], z[flat], k * rgb[flat],
-                                      k * colour, light(S))
+                                      k * colour, k * light(face))
     blocks, trees = [], []
     for i, a in enumerate(scene.solids):
         if i not in tops and i not in walls:
