@@ -1,0 +1,26 @@
+# The engine theme pak64german draws the same two (hextrans, themes.src).
+Obj=symbol
+name=CompassIso
+copyright=FrankP & hextrans
+Image[0]=> compass_iso.0.0
+Image[1]=> compass_iso.0.1
+Image[2]=> compass_iso.0.2
+Image[3]=> compass_iso.0.3
+Image[4]=> compass_iso.0.4
+Image[5]=> compass_iso.0.5
+--------------------
+Obj=symbol
+name=CompassMap
+copyright=prissi & hextrans
+Image[0]=> compass_map.0.0
+Image[1]=> compass_map.0.1
+Image[2]=> compass_map.0.2
+Image[3]=> compass_map.0.3
+Image[4]=> compass_map.0.4
+Image[5]=> compass_map.0.5
+Image[6]=> compass_map.1.0
+Image[7]=> compass_map.1.1
+Image[8]=> compass_map.1.2
+Image[9]=> compass_map.1.3
+Image[10]=> compass_map.1.4
+Image[11]=> compass_map.1.5

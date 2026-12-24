@@ -57,6 +57,7 @@ Image[48]=> wkz_icons.1.48
 --
 Obj=menu
 name=SimpleTools
+copyright=unknown & hextrans
 Image[0]=> wkz_icons.2.0
 Image[1]=> wkz_icons.2.1
 Image[2]=> wkz_icons.2.2
@@ -73,7 +74,7 @@ Image[12]=> wkz_icons.2.12
 Image[13]=> wkz_icons.2.13
 Image[14]=> wkz_icons.2.14
 Image[15]=> wkz_icons.2.15
-Image[16]=> wkz_icons.2.16
+Image[16]=> terraform_icons_hex.0.3
 Image[17]=> wkz_icons.2.17
 Image[18]=> wkz_icons.2.18
 Image[19]=-
