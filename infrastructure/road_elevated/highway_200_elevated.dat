@@ -11,8 +11,8 @@ topspeed=200
 max_weight=80
 intro_year=1980
 intro_month=1
-icon=> highway_200_elevated.0.6
-cursor=highway_200_elevated.0.7,0,-48
+icon=> highway_200_elevated_hex_icon.0.0
+cursor=highway_200_elevated_hex_icon.0.1,0,-16
 #SUMMER BACK
 Image[-][0]=highway_200_elevated_hex_lone.0.0,0,32
 Image[se][0]=highway_200_elevated_hex.0.0,0,32

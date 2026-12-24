@@ -34,8 +34,8 @@ BackImage[4][0][0][0][0][0]=ls-depot-monorail_hex.0.8
 FrontImage[4][0][0][0][0][0]=ls-depot-monorail_hex.0.9
 BackImage[5][0][0][0][0][0]=ls-depot-monorail_hex.0.10
 FrontImage[5][0][0][0][0][0]=ls-depot-monorail_hex.0.11
-icon=> ls-depot-monorail.0.4
-cursor=ls-depot-monorail.0.5
+icon=> ls-depot-monorail_hex_icon.0.0
+cursor=ls-depot-monorail_hex_icon.0.1,0,-16
 
 --------------------------------------------------------------------------------
 
@@ -62,7 +62,7 @@ waytype=monorail_track
 Dims=1,1
 NoInfo=1
 BackImage[0][0][0][0][0][0]=monorail_foundation_hex.0.0
-icon=> ls-depot-monorail.1.4
-cursor=ls-depot-monorail.1.5
+icon=> ls-depot-monorail_hex_icon.1.0
+cursor=ls-depot-monorail_hex_icon.1.1,0,-16
 
 # EOF

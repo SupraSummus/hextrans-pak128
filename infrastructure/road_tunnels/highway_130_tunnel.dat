@@ -1,8 +1,8 @@
 #TUNNEL
-# Baked from `highway_130_tunnel/scene.py`: the 6x3 atlas
+# Baked from `highway_130_tunnel/scene.py`: the 6x2 atlas
 # highway_130_tunnel_hex.png,
 # 6 columns in `hex_keys::edge_names` order {n, s, ne, se, sw, nw},
-# row 0 = FrontImage, row 1 = BackImage, row 2 = icon and cursor;
+# row 0 = FrontImage, row 1 = BackImage;
 # key layout as in `rail_060_tunnel.dat`.
 # The legacy art, with its winter cells in row 2, is in `highway_130_tunnel/src/`,
 # no longer packaged.
@@ -16,8 +16,8 @@ maintenance=3100
 topspeed=130
 intro_year=1965
 intro_month=1
-icon=> highway_130_tunnel_hex.2.0
-cursor=highway_130_tunnel_hex.2.1,0,-16
+icon=> highway_130_tunnel_hex_icon.0.0
+cursor=highway_130_tunnel_hex_icon.0.1,0,-16
 #SUMMER
 FrontImage[n][0]=highway_130_tunnel_hex.0.0
 FrontImage[s][0]=highway_130_tunnel_hex.0.1

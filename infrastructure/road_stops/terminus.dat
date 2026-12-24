@@ -36,8 +36,8 @@ FrontImage[4][0][0][0][0][0]=terminus_hex.0.9
 BackImage[5][0][0][0][0][0]=terminus_hex.0.10
 FrontImage[5][0][0][0][0][0]=terminus_hex.0.11
 
-icon=> terminus.2.0
-cursor=terminus.2.1
+icon=> terminus_hex_icon.0.0
+cursor=terminus_hex_icon.0.1,0,-16
 
 ----------------------------
 

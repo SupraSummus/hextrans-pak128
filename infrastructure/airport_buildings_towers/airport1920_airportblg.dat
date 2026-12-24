@@ -19,6 +19,6 @@ BackImage[2][0][0][0][0][0]=airport1920_airportblg_hex.0.2
 BackImage[3][0][0][0][0][0]=airport1920_airportblg_hex.0.3
 BackImage[4][0][0][0][0][0]=airport1920_airportblg_hex.0.4
 BackImage[5][0][0][0][0][0]=airport1920_airportblg_hex.0.5
-icon=> airport1920_airportblg.1.2
-cursor=airport1920_airportblg.1.3
+icon=> airport1920_airportblg_hex_icon.0.0
+cursor=airport1920_airportblg_hex_icon.0.1,0,-16
 

@@ -1,8 +1,8 @@
 #TUNNEL
 # Baked from `rail_060_tunnel/scene.py::bake_pakset` —
-# `rail_060_tunnel_hex.png` is the 6×3 atlas (6 columns in
+# `rail_060_tunnel_hex.png` is the 6×2 atlas (6 columns in
 # `hex_keys::edge_names` order {n, s, ne, se, sw, nw}, row 0 =
-# FrontImage, row 1 = BackImage, row 2 = icon and cursor).
+# FrontImage, row 1 = BackImage).
 # Legacy upstream art lives at `rail_060_tunnel/src/`
 # and is no longer packaged.
 #
@@ -22,8 +22,8 @@ intro_year=1810
 intro_month=1
 retire_year=1970
 retire_month=1
-icon=> rail_060_tunnel_hex.2.0
-cursor=rail_060_tunnel_hex.2.1,0,-16
+icon=> rail_060_tunnel_hex_icon.0.0
+cursor=rail_060_tunnel_hex_icon.0.1,0,-16
 #SUMMER
 FrontImage[n][0]=rail_060_tunnel_hex.0.0
 FrontImage[s][0]=rail_060_tunnel_hex.0.1

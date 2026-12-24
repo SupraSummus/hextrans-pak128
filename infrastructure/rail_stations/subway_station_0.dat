@@ -14,8 +14,8 @@ Dims=1,1,12
 allow_underground=2
 
 
-icon=> subway_station_0.0.8
-cursor=subway_station_0.1.8
+icon=> subway_station_0_hex_icon.0.0
+cursor=subway_station_0_hex_icon.0.1,0,-16
 
 BackImage[0][0][0][0][0][0]=subway_single_old_station_hex.0.0,0,8
 FrontImage[0][0][0][0][0][0]=subway_single_old_station_hex.0.1,0,8
@@ -61,8 +61,8 @@ Dims=1,1,24
 allow_underground=2
 
 
-icon=> subway_station_double_icon.0.0
-cursor=subway_station_0.1.8
+icon=> subway_station_0_hex_icon.1.0
+cursor=subway_station_0_hex_icon.1.1,0,-16
 
 BackImage[0][0][0][0][0][0]=subway_double_old_station_hex.0.0,0,8
 FrontImage[0][0][0][0][0][0]=subway_double_old_station_hex.0.1,0,8

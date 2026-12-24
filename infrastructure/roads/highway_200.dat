@@ -15,8 +15,8 @@ topspeed=200
 max_weight=80
 intro_year=1980
 intro_month=1
-icon=> highway_200.0.6
-cursor=highway_200.0.7,0,-16
+icon=> highway_200_hex_icon.0.0
+cursor=highway_200_hex_icon.0.1,0,-16
 # The images are baked by highway_200/scene.py, which writes the block below.
 Image[-][0]=highway_200_hex_lone.0.0
 Image[se][0]=highway_200_hex.0.0

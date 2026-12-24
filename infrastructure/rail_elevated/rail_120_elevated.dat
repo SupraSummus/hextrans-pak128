@@ -13,8 +13,8 @@ intro_year=1840
 intro_month=1
 retire_year=1940
 retire_month=1
-icon=> rail_120_elevated.0.6
-cursor=rail_120_elevated.0.7,0,-48
+icon=> rail_120_elevated_hex_icon.0.0
+cursor=rail_120_elevated_hex_icon.0.1,0,-16
 #SUMMER
 Image[-][0]=rail_120_elevated_hex_lone.0.0,0,32
 Image[se][0]=rail_120_elevated_hex.0.0,0,32

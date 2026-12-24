@@ -14,8 +14,8 @@ Level=9
 NoInfo=1
 Dims=2,1,6
 
-cursor=postofficeoldlarge.3.1
-icon=> postofficeoldlarge.3.0
+cursor=postofficeoldlarge_hex_icon.0.1,0,-16
+icon=> postofficeoldlarge_hex_icon.0.0
 
 BackImage[0][0][0][0][0][0]=postofficeoldlarge_hex.0.0
 BackImage[0][0][1][0][0][0]=postofficeoldlarge_hex.0.1

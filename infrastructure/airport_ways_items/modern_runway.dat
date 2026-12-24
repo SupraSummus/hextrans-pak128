@@ -80,6 +80,6 @@ Image[se_s_nw_n_ne][0]=modern_runway_hex.7.3
 Image[se_sw_nw_n_ne][0]=modern_runway_hex.7.4
 Image[s_sw_nw_n_ne][0]=modern_runway_hex.7.5
 Image[se_s_sw_nw_n_ne][0]=modern_runway_hex.7.6
-icon=> modern_runway.2.0
-cursor=modern_runway.2.1
+icon=> modern_runway_hex_icon.0.0
+cursor=modern_runway_hex_icon.0.1,0,-16
 

@@ -50,8 +50,8 @@ image[sw][1]=p128_sign_rail_signals_classic_modern_hex.1.2
 image[nw][1]=p128_sign_rail_signals_classic_modern_hex.1.3
 image[n][1]=p128_sign_rail_signals_classic_modern_hex.1.4
 image[ne][1]=p128_sign_rail_signals_classic_modern_hex.1.5
-Icon=> p128_sign_rail_signals_classic_modern.0.12
-Cursor=p128_sign_rail_signals_classic_modern.1.12
+icon=> p128_sign_rail_signals_classic_modern_hex_icon.0.0
+cursor=p128_sign_rail_signals_classic_modern_hex_icon.0.1,0,-16
 
 --------------------------------------------------------------------------------
 
@@ -86,8 +86,8 @@ image[sw][2]=p128_sign_rail_signals_classic_modern_hex.2.2
 image[nw][2]=p128_sign_rail_signals_classic_modern_hex.2.3
 image[n][2]=p128_sign_rail_signals_classic_modern_hex.2.4
 image[ne][2]=p128_sign_rail_signals_classic_modern_hex.2.5
-Icon=> p128_sign_rail_signals_classic_modern.2.12
-Cursor=p128_sign_rail_signals_classic_modern.3.12
+icon=> p128_sign_rail_signals_classic_modern_hex_icon.1.0
+cursor=p128_sign_rail_signals_classic_modern_hex_icon.1.1,0,-16
 
 --------------------------------------------------------------------------------
 
@@ -122,8 +122,8 @@ image[sw][2]=p128_sign_rail_signals_classic_modern_hex.6.2
 image[nw][2]=p128_sign_rail_signals_classic_modern_hex.6.3
 image[n][2]=p128_sign_rail_signals_classic_modern_hex.6.4
 image[ne][2]=p128_sign_rail_signals_classic_modern_hex.6.5
-Icon=> p128_sign_rail_signals_classic_modern.4.12
-Cursor=p128_sign_rail_signals_classic_modern.5.12
+icon=> p128_sign_rail_signals_classic_modern_hex_icon.2.0
+cursor=p128_sign_rail_signals_classic_modern_hex_icon.2.1,0,-16
 
 --------------------------------------------------------------------------------
 
@@ -152,8 +152,8 @@ image[sw][1]=p128_sign_rail_signals_classic_modern_hex.8.2
 image[nw][1]=p128_sign_rail_signals_classic_modern_hex.8.3
 image[n][1]=p128_sign_rail_signals_classic_modern_hex.8.4
 image[ne][1]=p128_sign_rail_signals_classic_modern_hex.8.5
-Icon=> p128_sign_rail_signals_classic_modern.6.12
-Cursor=p128_sign_rail_signals_classic_modern.7.12
+icon=> p128_sign_rail_signals_classic_modern_hex_icon.3.0
+cursor=p128_sign_rail_signals_classic_modern_hex_icon.3.1,0,-16
 
 --------------------------------------------------------------------------------
 
@@ -183,8 +183,8 @@ image[sw][1]=p128_sign_rail_signals_classic_modern_hex.10.2
 image[nw][1]=p128_sign_rail_signals_classic_modern_hex.10.3
 image[n][1]=p128_sign_rail_signals_classic_modern_hex.10.4
 image[ne][1]=p128_sign_rail_signals_classic_modern_hex.10.5
-Icon=> p128_sign_rail_signals_classic_modern.8.12
-Cursor=p128_sign_rail_signals_classic_modern.9.12
+icon=> p128_sign_rail_signals_classic_modern_hex_icon.4.0
+cursor=p128_sign_rail_signals_classic_modern_hex_icon.4.1,0,-16
 
 --------------------------------------------------------------------------------
 
@@ -232,8 +232,8 @@ image[sw][3]=p128_sign_rail_signals_classic_modern_hex.11.2
 image[nw][3]=p128_sign_rail_signals_classic_modern_hex.12.0
 image[n][3]=p128_sign_rail_signals_classic_modern_hex.12.1
 image[ne][3]=p128_sign_rail_signals_classic_modern_hex.12.2
-Icon=> p128_sign_rail_signals_classic_modern.0.13
-Cursor=p128_sign_rail_signals_classic_modern.1.13
+icon=> p128_sign_rail_signals_classic_modern_hex_icon.5.0
+cursor=p128_sign_rail_signals_classic_modern_hex_icon.5.1,0,-16
 
 --------------------------------------------------------------------------------
 
@@ -287,8 +287,8 @@ image[sw][5]=p128_sign_rail_signals_classic_modern_hex.11.2
 image[nw][5]=p128_sign_rail_signals_classic_modern_hex.12.3
 image[n][5]=p128_sign_rail_signals_classic_modern_hex.12.4
 image[ne][5]=p128_sign_rail_signals_classic_modern_hex.12.5
-Icon=> p128_sign_rail_signals_classic_modern.2.13
-Cursor=p128_sign_rail_signals_classic_modern.3.13
+icon=> p128_sign_rail_signals_classic_modern_hex_icon.6.0
+cursor=p128_sign_rail_signals_classic_modern_hex_icon.6.1,0,-16
 
 --------------------------------------------------------------------------------
 
@@ -342,8 +342,8 @@ image[sw][5]=p128_sign_rail_signals_classic_modern_hex.13.2
 image[nw][5]=p128_sign_rail_signals_classic_modern_hex.14.3
 image[n][5]=p128_sign_rail_signals_classic_modern_hex.14.4
 image[ne][5]=p128_sign_rail_signals_classic_modern_hex.14.5
-Icon=> p128_sign_rail_signals_classic_modern.4.13
-Cursor=p128_sign_rail_signals_classic_modern.5.13
+icon=> p128_sign_rail_signals_classic_modern_hex_icon.7.0
+cursor=p128_sign_rail_signals_classic_modern_hex_icon.7.1,0,-16
 
 --------------------------------------------------------------------------------
 
@@ -385,8 +385,8 @@ image[sw][3]=p128_sign_rail_signals_classic_modern_hex.15.2
 image[nw][3]=p128_sign_rail_signals_classic_modern_hex.16.0
 image[n][3]=p128_sign_rail_signals_classic_modern_hex.16.1
 image[ne][3]=p128_sign_rail_signals_classic_modern_hex.16.2
-Icon=> p128_sign_rail_signals_classic_modern.6.13
-Cursor=p128_sign_rail_signals_classic_modern.7.13
+icon=> p128_sign_rail_signals_classic_modern_hex_icon.8.0
+cursor=p128_sign_rail_signals_classic_modern_hex_icon.8.1,0,-16
 
 --------------------------------------------------------------------------------
 
@@ -429,8 +429,8 @@ image[sw][3]=p128_sign_rail_signals_classic_modern_hex.16.5
 image[nw][3]=p128_sign_rail_signals_classic_modern_hex.17.3
 image[n][3]=p128_sign_rail_signals_classic_modern_hex.17.4
 image[ne][3]=p128_sign_rail_signals_classic_modern_hex.17.5
-Icon=> p128_sign_rail_signals_classic_modern.8.13
-Cursor=p128_sign_rail_signals_classic_modern.9.13
+icon=> p128_sign_rail_signals_classic_modern_hex_icon.9.0
+cursor=p128_sign_rail_signals_classic_modern_hex_icon.9.1,0,-16
 
 --------------------------------------------------------------------------------
 
@@ -454,8 +454,8 @@ image[sw][0]=p128_sign_rail_signals_classic_modern_hex.18.2
 image[nw][0]=p128_sign_rail_signals_classic_modern_hex.18.3
 image[n][0]=p128_sign_rail_signals_classic_modern_hex.18.4
 image[ne][0]=p128_sign_rail_signals_classic_modern_hex.18.5
-Icon=> p128_sign_rail_signals_classic_modern.10.13
-Cursor=p128_sign_rail_signals_classic_modern.11.13
+icon=> p128_sign_rail_signals_classic_modern_hex_icon.10.0
+cursor=p128_sign_rail_signals_classic_modern_hex_icon.10.1,0,-16
 
 --------------------------------------------------------------------------------
 
@@ -478,8 +478,8 @@ image[sw][0]=p128_sign_rail_signals_classic_modern_hex.19.2
 image[nw][0]=p128_sign_rail_signals_classic_modern_hex.19.3
 image[n][0]=p128_sign_rail_signals_classic_modern_hex.19.4
 image[ne][0]=p128_sign_rail_signals_classic_modern_hex.19.5
-Icon=> p128_sign_rail_signals_classic_modern.12.13
-Cursor=p128_sign_rail_signals_classic_modern.13.13
+icon=> p128_sign_rail_signals_classic_modern_hex_icon.11.0
+cursor=p128_sign_rail_signals_classic_modern_hex_icon.11.1,0,-16
 
 --------------------------------------------------------------------------------
 
@@ -515,8 +515,8 @@ image[sw][1]=p128_sign_rail_signals_classic_modern_hex.11.2
 image[nw][1]=p128_sign_rail_signals_classic_modern_hex.12.0
 image[n][1]=p128_sign_rail_signals_classic_modern_hex.12.1
 image[ne][1]=p128_sign_rail_signals_classic_modern_hex.12.2
-Icon=> p128_sign_rail_signals_classic_modern.0.14
-Cursor=p128_sign_rail_signals_classic_modern.1.14
+icon=> p128_sign_rail_signals_classic_modern_hex_icon.12.0
+cursor=p128_sign_rail_signals_classic_modern_hex_icon.12.1,0,-16
 
 --------------------------------------------------------------------------------
 
@@ -551,8 +551,8 @@ image[sw][2]=p128_sign_rail_signals_classic_modern_hex.11.2
 image[nw][2]=p128_sign_rail_signals_classic_modern_hex.12.3
 image[n][2]=p128_sign_rail_signals_classic_modern_hex.12.4
 image[ne][2]=p128_sign_rail_signals_classic_modern_hex.12.5
-Icon=> p128_sign_rail_signals_classic_modern.2.14
-Cursor=p128_sign_rail_signals_classic_modern.3.14
+icon=> p128_sign_rail_signals_classic_modern_hex_icon.13.0
+cursor=p128_sign_rail_signals_classic_modern_hex_icon.13.1,0,-16
 
 --------------------------------------------------------------------------------
 
@@ -586,8 +586,8 @@ image[sw][2]=p128_sign_rail_signals_classic_modern_hex.13.2
 image[nw][2]=p128_sign_rail_signals_classic_modern_hex.14.3
 image[n][2]=p128_sign_rail_signals_classic_modern_hex.14.4
 image[ne][2]=p128_sign_rail_signals_classic_modern_hex.14.5
-Icon=> p128_sign_rail_signals_classic_modern.4.14
-Cursor=p128_sign_rail_signals_classic_modern.5.14
+icon=> p128_sign_rail_signals_classic_modern_hex_icon.14.0
+cursor=p128_sign_rail_signals_classic_modern_hex_icon.14.1,0,-16
 
 --------------------------------------------------------------------------------
 
@@ -616,8 +616,8 @@ image[sw][1]=p128_sign_rail_signals_classic_modern_hex.15.2
 image[nw][1]=p128_sign_rail_signals_classic_modern_hex.16.0
 image[n][1]=p128_sign_rail_signals_classic_modern_hex.16.1
 image[ne][1]=p128_sign_rail_signals_classic_modern_hex.16.2
-Icon=> p128_sign_rail_signals_classic_modern.6.14
-Cursor=p128_sign_rail_signals_classic_modern.7.14
+icon=> p128_sign_rail_signals_classic_modern_hex_icon.15.0
+cursor=p128_sign_rail_signals_classic_modern_hex_icon.15.1,0,-16
 
 --------------------------------------------------------------------------------
 
@@ -647,8 +647,8 @@ image[sw][1]=p128_sign_rail_signals_classic_modern_hex.16.5
 image[nw][1]=p128_sign_rail_signals_classic_modern_hex.17.3
 image[n][1]=p128_sign_rail_signals_classic_modern_hex.17.4
 image[ne][1]=p128_sign_rail_signals_classic_modern_hex.17.5
-Icon=> p128_sign_rail_signals_classic_modern.8.14
-Cursor=p128_sign_rail_signals_classic_modern.9.14
+icon=> p128_sign_rail_signals_classic_modern_hex_icon.16.0
+cursor=p128_sign_rail_signals_classic_modern_hex_icon.16.1,0,-16
 
 --------------------------------------------------------------------------------
 
@@ -670,8 +670,8 @@ image[sw][0]=p128_sign_rail_signals_classic_modern_hex.20.2
 image[nw][0]=p128_sign_rail_signals_classic_modern_hex.20.3
 image[n][0]=p128_sign_rail_signals_classic_modern_hex.20.4
 image[ne][0]=p128_sign_rail_signals_classic_modern_hex.20.5
-Icon=> p128_sign_rail_signals_classic_modern.10.14
-Cursor=p128_sign_rail_signals_classic_modern.11.14
+icon=> p128_sign_rail_signals_classic_modern_hex_icon.17.0
+cursor=p128_sign_rail_signals_classic_modern_hex_icon.17.1,0,-16
 
 
 --------------------------------------------------------------------------------
@@ -694,6 +694,6 @@ image[sw][0]=p128_sign_rail_signals_classic_modern_hex.21.2
 image[nw][0]=p128_sign_rail_signals_classic_modern_hex.21.3
 image[n][0]=p128_sign_rail_signals_classic_modern_hex.21.4
 image[ne][0]=p128_sign_rail_signals_classic_modern_hex.21.5
-Icon=> p128_sign_rail_signals_classic_modern.12.14
-Cursor=p128_sign_rail_signals_classic_modern.13.14
+icon=> p128_sign_rail_signals_classic_modern_hex_icon.18.0
+cursor=p128_sign_rail_signals_classic_modern_hex_icon.18.1,0,-16
 

@@ -128,6 +128,6 @@ free_corners[5][2][1]=SW
 free_corners[5][2][2]=E,SE,SW,W,NW
 
 
-icon=> very_big_terminal.3.5
-cursor=very_big_terminal.3.6
+icon=> very_big_terminal_hex_icon.0.0
+cursor=very_big_terminal_hex_icon.0.1,0,-16
 

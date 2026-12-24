@@ -8,8 +8,8 @@ waytype=road
 own_waytype=electrified_track
 copyright=Timothy Baldock&Gwalch & hextrans
 
-cursor=elec_trolleybus.2.5
-icon=> elec_trolleybus.3.5
+cursor=electrolley_hex_icon.0.1,0,-16
+icon=> electrolley_hex_icon.0.0
 
 BackImage[se]=electrolley_hex.0.0
 BackImage[s]=electrolley_hex.0.1

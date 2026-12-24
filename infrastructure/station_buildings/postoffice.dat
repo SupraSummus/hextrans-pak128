@@ -14,8 +14,8 @@ Level=5
 NoInfo=1
 Dims=1,1,6
 
-cursor=postoffice.2.1
-icon=> postoffice.2.0
+cursor=postoffice_hex_icon.0.1,0,-16
+icon=> postoffice_hex_icon.0.0
 
 BackImage[0][0][0][0][0][0]=postoffice_hex.0.0
 BackImage[1][0][0][0][0][0]=postoffice_hex.0.1

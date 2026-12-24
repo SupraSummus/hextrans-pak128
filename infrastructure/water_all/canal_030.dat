@@ -270,8 +270,8 @@ topspeed=30
 max_weight=60
 intro_year=1850
 intro_month=1
-icon=> canal_030.0.6
-cursor=canal_030.0.7,0,-16
+icon=> canal_030_hex_icon.0.0
+cursor=canal_030_hex_icon.0.1,0,-16
 #SUMMER
 Image[-][0]=canal_030_hex_lone.0.0
 Image[se][0]=canal_030_hex.0.0

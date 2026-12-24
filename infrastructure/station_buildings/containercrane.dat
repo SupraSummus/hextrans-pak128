@@ -26,8 +26,8 @@ BackImage[4][2][0][0][0][0]=containercrane_hex.0.14
 BackImage[5][0][0][0][0][0]=containercrane_hex.0.15
 BackImage[5][0][1][0][0][0]=containercrane_hex.0.16
 BackImage[5][0][2][0][0][0]=containercrane_hex.0.17
-icon=> containercrane.1.6
-cursor=containercrane.1.7
+icon=> containercrane_hex_icon.0.0
+cursor=containercrane_hex_icon.0.1,0,-16
 
 
 

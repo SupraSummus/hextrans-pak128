@@ -47,7 +47,7 @@ FrontImage[10][0][0][0][0][0]=canal_ware_stop_hex.0.21,0,8
 BackImage[11][0][0][0][0][0]=canal_ware_stop_hex.0.22,0,8
 FrontImage[11][0][0][0][0][0]=canal_ware_stop_hex.0.23,0,8
 
-icon=> canal_ware_stop.1.4
-cursor=canal_ware_stop.1.5
+icon=> canal_ware_stop_hex_icon.0.0
+cursor=canal_ware_stop_hex_icon.0.1,0,-16
 
 #EOF

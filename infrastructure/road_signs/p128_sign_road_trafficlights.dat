@@ -185,7 +185,7 @@ lightimage_left[ne][5]=p128_sign_road_trafficlights_hex.3.5
 lightimage_left[nw_ne][5]=p128_sign_road_trafficlights_hex.3.6
 lightimage_left[n_ne][5]=p128_sign_road_trafficlights_hex.3.7
 lightimage_left[nw_n_ne][5]=p128_sign_road_trafficlights_hex.3.8
-Icon=> p128_sign_road_trafficlights.0.8
-Cursor=p128_sign_road_trafficlights.0.9
+icon=> p128_sign_road_trafficlights_hex_icon.0.0
+cursor=p128_sign_road_trafficlights_hex_icon.0.1,0,-16
 
 --------------------------------------------------------------------------------

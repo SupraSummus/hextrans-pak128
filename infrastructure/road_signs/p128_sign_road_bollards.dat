@@ -21,7 +21,7 @@ image[sw_ne][0]=p128_sign_road_bollards_hex.0.2
 image[se_nw][1]=p128_sign_road_bollards_hex.1.0
 image[s_n][1]=p128_sign_road_bollards_hex.1.1
 image[sw_ne][1]=p128_sign_road_bollards_hex.1.2
-Icon=> p128_sign_road_bollards.1.4
-Cursor=p128_sign_road_bollards.1.5
+icon=> p128_sign_road_bollards_hex_icon.0.0
+cursor=p128_sign_road_bollards_hex_icon.0.1,0,-16
 
 --------------------------------------------------------------------------------

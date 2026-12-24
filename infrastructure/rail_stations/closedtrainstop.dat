@@ -11,8 +11,8 @@ Level=7
 allow_underground=0
 intro_year = 1936
 intro_month = 1
-icon=> closedtrainstop.1.4
-cursor=closedtrainstop.1.5
+icon=> closedtrainstop_hex_icon.0.0
+cursor=closedtrainstop_hex_icon.0.1,0,-16
 # Layouts 4 * axis + ends: axes N-S, NW-SE, NE-SW; end bit 0
 # at the S/SE/SW end, bit 1 at N/NW/NE.  Baked by
 # hex_stops/scene.py.

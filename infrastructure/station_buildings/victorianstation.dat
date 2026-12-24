@@ -24,6 +24,6 @@ BackImage[4][0][1][0][0][0]=victorianstation_hex.0.9
 BackImage[4][0][1][1][0][0]=victorianstation_hex.1.9
 BackImage[5][0][0][0][0][0]=victorianstation_hex.0.10
 BackImage[5][1][0][0][0][0]=victorianstation_hex.0.11
-icon=> victorianstation.1.4
-cursor=victorianstation.1.5
+icon=> victorianstation_hex_icon.0.0
+cursor=victorianstation_hex_icon.0.1,0,-16
 
