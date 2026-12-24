@@ -3,9 +3,9 @@
 A bridge tier is a small set of structural parts with per-tier
 dimensions and materials, composed by one builder for every sheet
 entry the engine reads (`descriptor/writer/bridge_writer.cc`):
-segments and pillars on the 3 hex way axes, ramps / starts / start2 on
-the 6 hex edges, each split into Back and Front layers (`Emit`).  The
-per-tier instances live next to the assets
+segments and pillars on the 3 hex way axes, ramps and starts, one and
+two steps high, on the 6 hex edges, each split into Back and Front
+layers (`Emit`).  The per-tier instances live next to the assets
 (`infrastructure/rail_bridges/rail_bridge_params.py`); this module
 holds the parts, the turns and the bake.
 
@@ -129,6 +129,11 @@ class Span:
         return self.deck[1]
 
     @property
+    def climbs(self) -> bool:
+        """Whether the deck rises along the tile, as on a ramp."""
+        return self.deck[0] != self.deck[1]
+
+    @property
     def lowest(self) -> float:
         return min(self.ground)
 
@@ -162,15 +167,16 @@ class Span:
 # The deck top and the ground at the landward and bridge ends of every
 # tile the engine draws, in height steps over the plane it draws the
 # image on.  A span is drawn at the bridge's height, at least a step
-# over the ground; a ramp on the flat tile it climbs from; a start at
-# the high side of the slope it stands on, one step high (start2: two)
-# at the bridge edge; and under a span the engine stacks one pillar
-# image per step of height, the top one a step below the span
-# (`builder/brueckenbauer.cc`).
+# over the ground; a ramp on the flat tile it climbs from, one step
+# (ramp2: two); a start at the high side of the slope it stands on, one
+# step high (start2: two) at the bridge edge; and under a span the
+# engine stacks one pillar image per step of height, the top one a step
+# below the span (`builder/brueckenbauer.cc`).
 TILES = {
     "span":   ((0, 0), (-1, -1)),
     "span2":  ((0, 0), (-2, -2)),
     "ramp":   ((0, 1), (0, 0)),
+    "ramp2":  ((0, 2), (0, 0)),
     "start":  ((0, 0), (0, -1)),
     "start2": ((0, 0), (0, -2)),
     "pillar": ((1, 1), (0, 0)),
@@ -497,7 +503,7 @@ class Truss:
             lo, hi = 1, n - 1
         elif self.leaning == "bridge" and span.kind not in SPANS:
             lo = 1
-        post_only = span.kind == "ramp" and not self.on_ramp
+        post_only = span.climbs and not self.on_ramp
         if post_only:
             if self.leaning != "bridge":
                 return
@@ -682,12 +688,12 @@ class OpenDeck:
             along(max(mid - self.beam_half, -length_half),
                   min(mid + self.beam_half, length_half),
                   -self.half_w, self.half_w, -self.depth, 0.0, self.color)
-            if span.kind == "ramp" and 0 < k < n:
+            if span.climbs and 0 < k < n:
                 for side in (-self.half_w, self.half_w):
                     add.beam((side, mid, span.ground_at(mid)),
                              (side, mid, span.deck_at(mid) - self.depth),
                              self.beam_half * 0.7, self.color, "back")
-        if span.kind == "ramp":
+        if span.climbs:
             both(self.half_w - 2.0 * self.beam_half, self.half_w,
                  -self.depth, 0.0, self.color)
         inner = p.rail_gauge_half - p.rail_half_w
@@ -822,16 +828,18 @@ _CAMERA = HexCamera(ambient=AMBIENT, anchor_y=HexGeom().mid_y - _ROOM, levels=2)
 
 
 def _cell(image: np.ndarray) -> tuple[np.ndarray, int]:
-    """The cell of `image`, a render through `_CAMERA`, moved down as far
-    as what it shows reaches under the tile, and by how much."""
+    """The cell of `image`, a render through `_CAMERA`, and how many pixels
+    down from the tile's place it lies: 0 unless what it shows reaches
+    over the cell or under it."""
     h = HexGeom().h
     rows = np.flatnonzero(image[..., 3].any(axis=1))
     if not len(rows):
         return image[-h:], 0
-    drop = max(0, rows[-1] + 1 - (len(image) - _ROOM))
-    top = len(image) - _ROOM + drop - h
-    assert rows[0] >= top, "higher than a cell"
-    return image[top:top + h], drop
+    foot = len(image) - _ROOM
+    lowest, highest = rows[-1] + 1, rows[0] + h
+    assert lowest <= highest, "higher than a cell"
+    end = min(max(foot, lowest), highest)
+    return image[end - h:end], end - foot
 
 
 # --- On pak128's grid ---------------------------------------------------------
@@ -871,8 +879,8 @@ HEX_COLS = 9
 def hex_entries(high: bool = False) -> list[tuple[str, str, float, str]]:
     """`(dat key, kind, turn, layer)` of every hex sheet entry, in atlas
     order: Back/Front segment per axis, the 3 pillars, Back/Front ramp,
-    start, start2 per edge, then with `high` the segments over two steps
-    and more."""
+    start, start2, ramp2 per edge, then with `high` the segments over two
+    steps and more."""
     def back_front(kind, name, turns):
         return [(f"{layer}{name}[{key}][0]", kind, turn, layer.lower())
                 for key, turn in turns.items() for layer in ("Back", "Front")]
@@ -883,6 +891,7 @@ def hex_entries(high: bool = False) -> list[tuple[str, str, float, str]]:
             *back_front("ramp", "Ramp", HEX_EDGE_TURNS),
             *back_front("start", "Start", HEX_EDGE_TURNS),
             *back_front("start2", "Start2", HEX_EDGE_TURNS),
+            *back_front("ramp2", "Ramp2", HEX_EDGE_TURNS),
             *(back_front("span2", "Image2", HEX_AXIS_TURNS) if high
               else ())]
 

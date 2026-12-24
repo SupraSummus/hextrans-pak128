@@ -29,6 +29,7 @@ row, W to E:
   a catenary, along all of it.
 - `bridge`: BUILDING is a bridge, built along each hex axis.
   WAY is the ground its ends stand on: `flat` shows the ramps,
+  `road` too, over a road that makes them climb two steps,
   `narrow` the starts, `double` start2 and two pillars a tile.
 - `crossing`: WAY is a road and BUILDING a track,
   crossing on each of the six ordered pairs of hex axes,
@@ -244,11 +245,17 @@ function bridge(pl, c, ground, desc)
 	local at = [[-3, 1], [1, -2], [1, 1]]
 	local edges = [["south", "north"], ["southeast", "northwest"],
 	               ["southwest", "northeast"]]
-	foreach (i, d in [dir.south, dir.southeast, dir.southwest]) {
+	local axes = [dir.south, dir.southeast, dir.southwest]
+	foreach (i, d in axes) {
 		local v = dir.to_coord(d)
 		local m = coord3d(c.x + at[i][0], c.y + at[i][1], c.z)
 		local ends = [m - v - v, m + v + v]
-		if (ground != "flat") {
+		if (ground == "road") {
+			local w = dir.to_coord(axes[(i + 1) % 3])
+			local road = way_desc_x.get_available_ways(wt_road, st_flat)[0]
+			report("road", command_x.build_way(pl, m - w, m + w, road, true))
+		}
+		else if (ground != "flat") {
 			// each end a slope down towards the other
 			foreach (k, e in ends) {
 				report("slope", command_x.set_slope(pl, e, slope[edges[i][k] + "_" + ground]))

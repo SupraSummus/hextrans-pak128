@@ -58,7 +58,7 @@ class LockGates:
     copings, each with its balance beam."""
 
     def build(self, add, span, deck):
-        if span.kind != "ramp":
+        if not span.climbs:
             return
         w = HALF_W - 0.08
         for at in (-0.45, 0.45):

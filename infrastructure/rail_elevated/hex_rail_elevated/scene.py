@@ -71,6 +71,9 @@ STEM = vd.Stem((0.12, 0.26), (0.16, 0.42), CONCRETE.colour, neck=-0.4)
 
 TOWERS = vd.Legs(0.13, STEEL, STEEL, top=-0.03)
 PARAPET = vd.Lattice(-0.03, 0.13, STEEL, pitch=0.125)
+# The frames over the 240, here and on its bridge.  pak128's stand 0.69
+# high, but over a bridge ramp of two steps a cell holds no more than this.
+FRAME_TOP = 0.62
 
 TIERS = {
     "rail_60_elevated": steel(rp.RAIL_060, on(STEEL), GIRDER),
@@ -95,7 +98,7 @@ TIERS = {
         PARAPET)),
     "rail_240_elevated": ballasted(rp.RAIL_240, (
         vd.Slab(0.03, STEEL), TOWERS, replace(PARAPET, top=0.18),
-        vd.Portals(0.18, 0.69, 0.15, STEEL))),
+        vd.Portals(0.18, FRAME_TOP, 0.15, STEEL))),
     "rail_280_elevated": ballasted(rp.RAIL_280, (
         vd.Shell(TROUGH, CONCRETE), STEM)),
     "rail_320_elevated": ballasted(rp.RAIL_320, (
