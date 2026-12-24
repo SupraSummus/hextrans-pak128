@@ -22,34 +22,32 @@ from pathlib import Path
 
 import numpy as np
 
+from factories.hex_power import solar
+from factories.hex_power.parts import (
+    BIG, CONCRETE, DARK, FR, lamp, patch, rounded)
 from tools.threed.bespoke import bake_atlas
-from tools.threed.building_kit import (
-    AMBIENT, add_beam, rewrite_images)
+from tools.threed.building_kit import AMBIENT, add_beam, rewrite_images
 from tools.threed.factory_kit import lattice_tower, warning_lights
 from tools.threed.plot import (
-    dome, gabled, gateway, lathe, limb, on_wall, sashes)
+    aerial, dome, gabled, gateway, lathe, limb, on_wall, sashes)
 from tools.threed.props import (
-    along, flat_block, lying_tank, motorcar, pipe, plot_of, rect, ring_solid,
-    shade, turned_frame, vaulted, wall_sign)
+    along, flat_block, lying_tank, pipe, plot_of, rect, ring_solid, shade,
+    turned_frame, vaulted, wall_sign)
 from tools.threed.render import (
     GLASS, LIT, METAL, HexCamera, Model, render, unit)
 from tools.threed.shaders import speckle_shader
 from tools.threed.sites import Site, main
 from tools.threed.solids import (
-    Frame, add_block, add_face, add_frustum, add_prism, add_solid,
-    add_spheroid)
+    add_block, add_face, add_frustum, add_prism, add_solid, add_spheroid)
 from tools.threed.special_colours import LAMPS
 from tools.threed.textures import (
-    cloud, curtain, felt, glazing, masonry, render_coat, seams, sheeting,
-    water, weathered, yard)
+    cloud, curtain, felt, glazing, masonry, render_coat, seams, sheeting, water,
+    weathered, yard)
 
 POWER_DIR = Path(__file__).resolve().parent.parent / "powerplants"
 
-CONCRETE = (190, 188, 180)
 STEEL = (178, 182, 188)
-DARK = (58, 60, 66)
 PANE = (62, 78, 104)
-COPPER = (236, 178, 146)
 MIRROR = (96, 146, 206)
 
 
@@ -63,68 +61,8 @@ def world_dir(fr, a, rise):
                      math.sin(r)))
 
 
-def patch(model, fr: Frame, r, colour, shader=None):
-    """Ground on the plan rectangle `r`, `(s0, s1, p0, p1)`, alone,
-    swept in winter."""
-    shader = shader or yard(fr, colour, blotch=0.1)
-    shader.winter = shader
-    add_face(model, [fr.world(s, p, 0.003) for s, p in rect(*r)], colour,
-             outward=fr.world(0, 0, -1), shader=shader)
-
-
-def lamp(model, fr: Frame, s, p, h, a=90.0):
-    """A thin mast, its light `a` degrees from `s`, lit at night."""
-    f = along(fr, s, p, a)
-    limb(model, f, [(0, 0, 0), (0, 0, h)], 0.016, (150, 152, 152))
-    add_block(model, f, 0.0, 0.035, -0.01, 0.01, h - 0.025, h - 0.008, LAMPS[2],
-              material=LIT)
-    add_block(model, f, 0.0, 0.035, -0.01, 0.01, h - 0.008, h, DARK)
-
-
-def hollow(model, fr: Frame, poly, inner, floor, top, colour, inside,
-           **kw):
-    """The upper end of a wall round `poly`, open above a roof at
-    `floor`: its outside, the rim as far as `inner` and the inside."""
-    mid = tuple(np.mean(poly, axis=0))
-    n = len(poly)
-    for k in range(n):
-        a, b, c, d = poly[k], poly[(k + 1) % n], inner[(k + 1) % n], inner[k]
-        add_face(model, [fr.world(*a, floor), fr.world(*b, floor),
-                         fr.world(*b, top), fr.world(*a, top)], colour,
-                 outward=fr.world(*mid, floor), **kw)
-        add_face(model, [fr.world(*q, top) for q in (a, b, c, d)],
-                 shade(colour, 0.9), outward=fr.world(*mid, floor - 9))
-        away = [2 * q - m for q, m in zip(d, mid)]
-        add_face(model, [fr.world(*d, floor), fr.world(*c, floor),
-                         fr.world(*c, top), fr.world(*d, top)], inside,
-                 outward=fr.world(*away, floor))
-
-
-def rounded(s0, s1, p0, p1, r, n=4):
-    """The plan of a block with round corners."""
-    return [(s + r * math.cos(a), p + r * math.sin(a))
-            for q, (s, p) in enumerate(((s1 - r, p1 - r), (s0 + r, p1 - r),
-                                        (s0 + r, p0 + r), (s1 - r, p0 + r)))
-            for a in ((q + k / n) * math.pi / 2 for k in range(n + 1))]
-
-
-def aerial(model, fr: Frame, s, p, z, r, a, colour=(214, 214, 214)):
-    """A small aerial at `z`, facing `a` degrees from `s`."""
-    f = along(fr, s, p, a)
-    ring = [(r * math.cos(k * math.pi / 5), r * math.sin(k * math.pi / 5))
-            for k in range(10)]
-    for (a0, b0), (a1, b1) in zip(ring, ring[1:] + ring[:1]):
-        tri = [(0.0, 0.0, z), (r * 0.4, a0, z + b0), (r * 0.4, a1, z + b1)]
-        for side, tone in ((-1, colour), (1, shade(colour, 0.7))):
-            add_face(model, [f.world(*q) for q in tri], tone,
-                     outward=f.world(side, 0, z))
-    limb(model, f, [(0, 0, z), (r * 0.7, 0, z)], 0.012, DARK)
-
-
 # --- Old power plant ----------------------------------------------------------
 
-BIG = plot_of((3, 3))
-FR = BIG[0]
 STUCCO = (290, 294, 274)
 TAR = (76, 75, 68)
 LEAD = (112, 112, 103)
@@ -639,198 +577,6 @@ def geothermal():
     return model, mouth
 
 
-# --- Solar plants -------------------------------------------------------------
-
-TROUGH, TROUGH_BACK = (112, 180, 255), (120, 160, 206)
-
-
-def trough(model, p, modules, *, z=0.175, w=0.125, lean=0.8):
-    """Parabolic mirrors along `s` tipped towards `-p`, one on each span
-    `(s0, s1)` of `modules`, posts between them."""
-    n = 6
-    c, sn = math.cos(lean), math.sin(lean)
-
-    def at(t):
-        q, h = w * t, 0.075 * t * t - 0.03
-        return p + q * c - h * sn, z + q * sn + h * c
-    joint = (58, 100, 148)
-    panes, shell = (curtain(FR, colour, joint, t=0.1367, z=9.0, z0=-1.0,
-                            bar=0.07, lit=0.22)
-                    for colour in (TROUGH, TROUGH_BACK))
-    pts = [at(-1 + 2 * k / n) for k in range(n + 1)]
-    for s0, s1 in modules:
-        for (pa, za), (pb, zb) in zip(pts, pts[1:]):
-            quad = [FR.world(s0, pa, za), FR.world(s1, pa, za),
-                    FR.world(s1, pb, zb), FR.world(s0, pb, zb)]
-            mid = (s0 + s1) / 2
-            add_face(model, quad, TROUGH, shader=panes, material=GLASS,
-                     outward=FR.world(mid, p + 5 * sn, z - 5))
-            back = [FR.world(s, q + 0.02 * sn, h - 0.02 * c) for s, q, h in
-                    ((s0, pa, za), (s1, pa, za), (s1, pb, zb), (s0, pb, zb))]
-            add_face(model, back, TROUGH_BACK, shader=shell,
-                     outward=FR.world(mid, p - 5 * sn, z + 5))
-        for q, h in (pts[1], pts[-2]):
-            limb(model, FR, [(s0, q, h), (s1, q, h)], 0.007, joint)
-        for s in (s0 + 0.01, s1 - 0.01):
-            limb(model, FR, [(s, p, 0.0), (s, p, z - 0.03)], 0.016,
-                 (112, 116, 110))
-
-
-def solar_thermal_one():
-    """Twelve rows of nine mirrors.  Those of the original are 6 % further
-    apart, more than the hexes have room for."""
-    model = Model()
-    pitch = 0.41
-    spans = [(-1.845 + pitch * k, -1.845 + pitch * k + pitch - 0.022)
-             for k in range(9)]
-    for k in range(12):
-        trough(model, -1.615 + 0.297 * k, spans)
-    return model
-
-
-TOWER = (0.25, -1.85)       # where the mirrors of PS10 look
-
-
-def heliostat(model, s, p, *, size=0.165):
-    """Four mirrors on a post, turned to the tower, the upper ones a
-    little further back."""
-    z = 0.175
-    to = np.subtract(FR.world(*TOWER, 0.0), FR.world(s, p, 0.0))
-    side = unit(np.cross((0, 0, 1), to))
-    c = np.array(FR.world(s, p, z))
-    limb(model, FR, [(s, p, 0.0), (s, p, z)], 0.022, (28, 30, 32))
-    add_beam(model, tuple(c - side * size), tuple(c + side * size), 0.014,
-             (28, 30, 32))
-    for j, rise, colour in ((-1, 0.2, (200, 226, 236)),
-                            (1, 0.42, (160, 186, 204))):
-        n = unit(unit(to) + np.array((0.0, 0.0, rise)))
-        up = np.cross(n, side)
-        for i in (-1, 1):
-            m = c + side * i * size * 0.52 + up * j * size * 0.52 + n * 0.012
-            quad = [tuple(m + size * 0.47 * (side * a + up * b))
-                    for a, b in ((-1, -1), (1, -1), (1, 1), (-1, 1))]
-            add_face(model, quad, colour, outward=tuple(m - n), material=GLASS)
-            add_face(model, [tuple(np.array(q) - n * 0.012) for q in quad],
-                     (128, 140, 146), outward=tuple(m + n))
-
-
-def brick_house(model, s0, s1, p0, p1, z, floors):
-    """A block of pale brick with round corners, its roof sunk behind the
-    walls."""
-    brick, lip = (196, 160, 144), 0.035
-    plan = rounded(s0, s1, p0, p1, 0.05)
-    inner = rounded(s0 + lip, s1 - lip, p0 + lip, p1 - lip, 0.03)
-    coat = masonry(FR, brick, h=0.03, w=0.06, vary=0.24)
-    add_prism(model, FR, plan, 0.0, z - 0.05, brick, side_shader=coat,
-              top_shader=felt(FR, (76, 20, 28)))
-    hollow(model, FR, plan, inner, z - 0.049, z, brick, (120, 92, 80),
-           shader=coat)
-    step = z / floors
-    for k in range(1, floors):
-        ring_solid(model, FR, rounded(s0 - 0.015, s1 + 0.015, p0 - 0.015,
-                                      p1 + 0.015, 0.06), k * step - 0.015,
-                   rounded(s0 - 0.015, s1 + 0.015, p0 - 0.015, p1 + 0.015,
-                           0.06), k * step + 0.01, shade(brick, 0.8))
-    for side, wall, a, b in (("s", s1, p0, p1), ("back s", s0, p0, p1),
-                             ("p", p0, s0, s1), ("back p", p1, s0, s1)):
-        n = round((b - a) / 0.13)
-        at = [a + (b - a) * (k + 0.5) / n for k in range(n)]
-        for k in range(floors):
-            low = k * step
-            on_wall(model, FR, side, wall, at, 0.06, low + 0.04, low + 0.145,
-                    (118, 62, 56))
-            for z0 in (0.05, 0.1):
-                on_wall(model, FR, side, wall, at, 0.036, low + z0,
-                        low + z0 + 0.036, (92, 100, 100), 0.01)
-
-
-def solar_tower():
-    model = Model()
-    # The tower, hollow at the top; the receiver sits in the slot that
-    # looks at the mirrors, another opens to the back.
-    cream, s0, s1, p0, p1 = (250, 242, 222), -0.17, 0.35, -1.78, -1.42
-    plan = rounded(s0, s1, p0, p1, 0.09)
-    inner = rounded(s0 + 0.035, s1 - 0.035, p0 + 0.035, p1 - 0.035, 0.06)
-    coat = render_coat(FR, cream, stain=0.07)
-    add_prism(model, FR, plan, 0.0, 2.05, cream, side_shader=coat,
-              top_shader=felt(FR, (146, 122, 74)))
-    hollow(model, FR, plan, inner, 2.05, 2.23, cream, (196, 160, 96),
-           shader=coat)
-    mid = (s0 + s1) / 2
-    slot = [(-0.1, 0.76), (0.04, 0.57), (0.2, 0.72), (0.2, 1.47),
-            (0.04, 1.64), (-0.1, 1.475)]
-    for wall, out, flip in ((p0, -1, 1), (p1, 1, -1)):
-        def face(points, colour, off):
-            pts = [FR.world(mid + flip * (s - 0.09), wall + out * off, z)
-                   for s, z in points]
-            mean = tuple(np.mean(points, axis=0))
-            for a, b, c in zip(pts[1:], pts[2:], pts[3:] + pts[:1]):
-                add_face(model, [pts[0], a, b], colour,
-                         outward=FR.world(mean[0], wall - out, mean[1]))
-        face(slot, (96, 86, 70), 0.004)
-        face([(-0.1, 0.77), (0.04, 0.57), (0.2, 0.72), (0.2, 1.02)],
-             (18, 16, 14), 0.008)
-        wall_sign(model, FR, "PS10", (mid - 0.02 * flip, wall), "s", out, 1.93,
-                  dot=0.0145, ink=(244, 146, 112), board=(255, 240, 226))
-    add_block(model, FR, 0.03, 0.24, -1.68, -1.52, 2.05, 2.17, (216, 216, 212))
-    add_block(model, FR, 0.08, 0.2, -1.64, -1.56, 2.17, 2.175, DARK)
-    s, p = -0.05, -1.62
-    limb(model, FR, [(s, p, 2.05), (s, p, 2.88)], 0.02, (250, 250, 250))
-    for z in (2.38, 2.65, 2.87):
-        add_spheroid(model, FR, s, p, z, 0.014, LAMPS[3], rings=3, n=6,
-                     material=LIT)
-    for a in (-100, 0, -50, 130):
-        aerial(model, along(FR, s, p, a), 0.045, 0.0, 2.52, 0.045, 0)
-
-    # The mirrors in seven arcs of six.  The hexes end at the last one,
-    # so the arcs lie 5 % closer than in the original.  The first has no
-    # room for one behind the workshop.
-    for row in range(7):
-        for s in (-1.62, -1.06, -0.37, 0.25, 0.84, 1.42)[row == 0:]:
-            heliostat(model, s, -0.45 + 0.36 * row
-                      - (0.05 + 0.015 * (6 - row)) * (s - 0.1) ** 2)
-
-    # The workshop, steam drums and offices along the front.
-    blue = (44, 104, 164)
-    a0, a1, b0, b1 = -1.86, -1.34, -1.7, -1.1
-    gabled(model, FR, a0, a1, b0, b1, 0.22, 0.36, blue, (216, 216, 216),
-           over=0.03, coat=sheeting(FR, blue, pitch=0.09, depth=0.08),
-           tiles=lambda f, c: seams(f, c, pitch=0.075))
-    on_wall(model, FR, "s", a1, ((b0 + b1) / 2 - 0.03,), 0.2, 0.13, 0.18,
-            (140, 150, 156))
-    for side, wall in (("p", b0), ("back p", b1)):
-        on_wall(model, FR, side, wall, (-1.75, -1.45), 0.014, 0.0, 0.2,
-                (24, 60, 100))
-        on_wall(model, FR, side, wall, (-1.6,), 0.2, 0.1, 0.16, (120, 134, 142))
-        on_wall(model, FR, side, wall, (-1.8, -1.395), 0.05, 0.1, 0.15,
-                (120, 134, 142))
-    for s, p, r, h, top in ((-0.6, -1.5, 0.21, 0.41, 0.72),
-                            (-1.09, -1.61, 0.12, 0.17, 0.75),
-                            (-1.1, -1.36, 0.1, 0.18, 0.75)):
-        white = (250, 250, 248)
-        lathe(model, FR, s, p, [(0.0, r, white), (h, r, white)], n=22)
-        dome(model, FR, s, p, h, r, white, rise=top)
-        f = along(FR, s, p, -55)
-        for d in (-0.018, 0.018):
-            limb(model, f, [(r + 0.006, d, 0.0), (r + 0.006, d, h)], 0.01,
-                 (96, 98, 104))
-        for k in range(int(h / 0.035)):
-            z = 0.035 * (k + 0.5)
-            limb(model, f, [(r + 0.006, -0.018, z), (r + 0.006, 0.018, z)],
-                 0.01, (96, 98, 104))
-    brick_house(model, 0.5, 1.0, -1.73, -1.3, 0.4, 2)
-    brick_house(model, 1.0, 1.37, -1.72, -1.37, 0.21, 1)
-    add_block(model, FR, 0.66, 0.79, -1.63, -1.4, 0.35, 0.46, (150, 148, 142),
-              side_shader=sheeting(FR, (150, 148, 142), pitch=0.03, depth=0.3))
-    limb(model, FR, [(0.6, -1.62, 0.35), (0.6, -1.62, 0.47)], 0.035,
-         (226, 226, 224))
-    limb(model, FR, [(1.18, -1.55, 0.16), (1.18, -1.55, 0.25)], 0.014, DARK)
-    aerial(model, FR, 1.18, -1.55, 0.26, 0.055, -45)
-    motorcar(model, FR, 1.56, -1.52, (186, 92, 78), a=90)
-    lamp(model, FR, 1.4, -1.3, 0.2)
-    return model
-
-
 POND = plot_of((2, 2))
 POND_FR = POND[0]
 
@@ -992,77 +738,6 @@ def solar_pond():
     return model
 
 
-ONE = plot_of((1, 1), (120, 0.62, 0.62))
-
-
-def barrel(z, r, base):
-    """The paint of a lying drum: pale along its crown, dark underneath."""
-    base = np.array(base, float)
-
-    def shader(wx, wy, sx, sy, wz):
-        up = np.clip((wz - z) / r, -1, 1)
-        k = 0.82 + 0.3 * up + 0.12 * (cloud(wx, wy, 0.07) - 0.5)
-        return base * k[:, None], np.ones(len(wx), bool)
-    shader.wants_z = True
-    return shader
-
-
-def stirling_depot():
-    """Two copper pressure tanks in a railed frame: the station the
-    dish and tracker farms share, and the field of the trough plant."""
-    model, fr = Model(), ONE[0]
-    slab = (128, 128, 126)
-    s0, s1, p0, p1 = -0.53, 0.28, -0.5, 0.6
-    add_block(model, fr, s0, s1, p0, p1, 0.0, 0.035, slab,
-              top_shader=felt(fr, (30, 28, 28)))
-    patch(model, fr, (0.29, 0.45, -0.53, -0.36), (146, 146, 146))
-    for s in (0.06, -0.34):
-        for p in (-0.12, 0.36):
-            add_block(model, fr, s - 0.12, s + 0.12, p - 0.03, p + 0.03, 0.035,
-                      0.12, (40, 38, 38))
-        lying_tank(model, along(fr, s, 0.13, 90), 0.0, 0.0, 0.195, 0.68, 0.163,
-                   COPPER, n=20, material=None, shader=barrel(
-                       0.195, 0.163, COPPER))
-        ring = [(s + 0.167 * math.cos(a), 0.1, 0.195 + 0.167 * math.sin(a))
-                for a in (math.pi * k / 10 for k in range(11))]
-        limb(model, fr, ring, 0.016, (150, 108, 88))
-    pipe(model, fr, ((-0.14, -0.1, 0.24), (-0.14, 0.5, 0.24)), 0.04,
-         (120, 88, 74), material=None)
-    # Water runs over the tanks in a main and two branches.
-    rail, z = (146, 150, 150), 0.372
-    pipe(model, fr, ((0.25, -0.13, 0.03), (0.25, -0.13, z), (-0.47, -0.13, z),
-                     (-0.47, 0.56, z), (-0.47, 0.56, 0.03)), 0.024, rail)
-    pipe(model, fr, ((-0.14, -0.13, z), (-0.14, 0.56, z), (-0.14, 0.56, 0.03)),
-         0.024, rail)
-
-    # The railing leaves a gate at the left of the front.
-    run = [(s1, -0.32), (s1, p1), (s0, p1), (s0, p0), (s1, p0)]
-    for (a, b), (c, d) in zip(run, run[1:]):
-        for h in (0.08, 0.2):
-            limb(model, fr, [(a, b, h), (c, d, h)], 0.012, (186, 188, 188))
-        n = round(math.dist((a, b), (c, d)) / 0.045)
-        for k in range(n):
-            t = k / n
-            s, p = a + (c - a) * t, b + (d - b) * t
-            limb(model, fr, [(s, p, 0.03), (s, p, 0.22)], 0.015,
-                 (186, 188, 188))
-    for s, p in run:
-        lamp(model, fr, s, p, 0.35)
-
-    # The pump at the front and its drain.
-    cream = (250, 238, 214)
-    lathe(model, fr, 0.5, 0.03, [(0.0, 0.062, cream), (0.2, 0.066, cream),
-                                 (0.215, 0.05, cream), (0.23, 0.0, cream)],
-          n=16)
-    pipe(model, fr, ((0.5, -0.11, 0.16), (0.5, 0.17, 0.1)), 0.055, cream,
-         material=None)
-    pipe(model, fr, ((0.5, 0.17, 0.05), (0.5, 0.56, 0.05), (0.5, 0.56, 0.0)),
-         0.025, (150, 152, 146))
-    pipe(model, fr, ((0.5, -0.12, 0.15), (0.5, -0.16, 0.12),
-                     (0.5, -0.16, 0.0)), 0.025, (150, 152, 146))
-    return model
-
-
 # --- Wind turbine -------------------------------------------------------------
 
 WIND_PHASES = 12
@@ -1177,7 +852,7 @@ def field(kind):
     fr = turned_frame((1, 1), 90)
     model = Model()
     if kind == "SolarDepot":
-        return stirling_depot()
+        return solar.stirling_depot()
     if kind == "spondf":
         pts = [(0.86 * math.cos(a), 0.86 * math.sin(a))
                for a in (k * math.pi / 3 for k in range(6))]
@@ -1231,15 +906,17 @@ SITES = {
         "powerplants/geothermal_powerplant_kraftwerk", (3, 3), geothermal, BIG,
         True),
     "SolarThermalOne_kraftwerk": Site(
-        "powerplants/solarthermalone", (3, 3), solar_thermal_one, BIG),
+        "powerplants/solarthermalone", (3, 3), solar.solar_thermal_one,
+        solar.PLOT, shrink=True),
     "SolarPowerTowerPS10_kraftwerk": Site(
-        "powerplants/solarpowertowerps10", (3, 3), solar_tower, BIG),
+        "powerplants/solarpowertowerps10", (3, 3), solar.solar_tower,
+        solar.PLOT, shrink=True),
     "Solar Pond_kraftwerk": Site(
         "powerplants/solar_pond_kraftwerk", (2, 2), solar_pond, POND),
     "wind_kraftwerk": Site("powerplants/wind_kraftwerk", (1, 1), wind_turbine,
                            phases=WIND_PHASES, frame_ms=WIND_MS),
 } | {
-    name: Site(f"powerplants/{stem}", (1, 1), stirling_depot)
+    name: Site(f"powerplants/{stem}", (1, 1), solar.stirling_depot)
     for name, stem in (
         ("StirlingParabolicCollectorsFarm_kraftwerk",
          "stirlingparaboliccollectorsfarm"),
