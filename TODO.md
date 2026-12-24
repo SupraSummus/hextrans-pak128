@@ -359,9 +359,10 @@ The bridge's are the truer ones:
 with the viaduct's the spans of rail_080, rail_100 and rail_120b
 fall from 0.8 to 0.7 in shape (`square_diff`),
 and the leaning ends of a truss and the ramps on posts are missing.
-Next move: give `viaduct.Floor` the bridge's wide stringers and floor beams,
-which rail_60_elevated to rail_120b_elevated lack beside their originals,
-and only then see what `bridge.py` can take over.
+The elevated tracks have the bridge's wide stringers now, as bands of the bed
+(`hex_rail_elevated/scene.py`).
+Next move: see which of `bridge.OpenDeck` and `viaduct.Floor`
+can draw both.
 
 **Bridge generator bypasses way_topology.**
 `tools/threed/bridge.py` builds every part along the `length_half`
@@ -386,14 +387,39 @@ atlas.  Open work: rail wants a buffer-stop short beam at the
 centre end of single-edge stubs (currently a clean cut reads as
 "track ending mid-air").
 
-**The heights of the tunnels are set by eye.**
-`infrastructure/measure_tunnel.py` marks the top of a portal with the
-steps of its crown on it, and has no marks for
-rail_060, road_070 and highway_110;
-`tunnel_params.py` splits what it reads into the wall and the `crown`
-by eye.
-Next move: a mark for the top of the wall under the crown,
-and the three missing tunnels.
+**The highway_110 tunnel has an upright mouth.**
+pak128's leans back with the raking walls beside it,
+and its arch reaches down to their feet.
+Next move: `lean`, which only a tube has in `tunnel_params.py`,
+for the head wall too.
+
+**`square_diff` compares the monorail's bridge at the wrong height.**
+The heights of the Schwebebahn are those of the hexes,
+where a step is 0.306 of the unit and not 0.663.
+Its ways are scaled for the square view (`hex_schwebebahn._squashed`),
+the spans and ramps of `Schwebebahn_p_bridge` are not,
+so they score 0.2 of 2 whatever they look like.
+Next move: scale the model in `bridge.square_views` too, for a tier that asks.
+
+**The canal stops leave grass beside the narrow canal.**
+Their boards begin 0.455 off the middle, at the edge of `canal_030`,
+and `canal_020` is only 0.34 wide to either side,
+so a strip of grass lies between it and the stop.
+Next move: let the boards reach in to 0.34 (`hex_water/canal.py`, `IN`),
+as a jetty over the water of the wide canal,
+and see whether the ships there still have room.
+
+**The button of the wide canal shows only water.**
+`icons.icon` lays the middle of a way on the middle of the plate,
+and the wall of `canal_030` falls outside it.
+Next move: lay a way that wide lower,
+so that its far edge is on the plate, and see what that does to the highways.
+
+**The bricks of the tunnels are coarse.**
+The courses of the older tunnels, rail_060 to rail_140,
+are taller than those pak128 drew.
+Next move: measure a course on `rail_100_tunnel`
+and give `stonework` that height for a portal.
 
 **The crane span can lose a strip of its beam.**
 The beam over the gap hangs on the tiles of the quays
@@ -407,19 +433,16 @@ Next move: scroll one of those layouts over the edge of the window in game,
 and if the beam breaks off, widen that margin in the engine.
 
 **Smaller things missing from bridges and tunnels.**
-- `road_050_tunnel`: the sunk panels beside the arch and in the sides;
 - `water_bridge`: the lock keeper's house and yard on the ramps;
 - `Schwebebahn_p_bridge`: the legs at the upper end of a ramp;
 - the monorail's beam, a front image, is drawn over the wall of its depot;
 - the pillars stand in the middle of a tile, pak128's on its edge,
   and those of rail_060b lack the pointed tops;
 - the struts of rail_200 lean on every pillar, pak128's on one side only;
-- the posts under the ramps of the steel tiers lack their concrete feet;
 - the drawbridges: on a NW-SE canal the bow of a passing ship is drawn
   over the left back tower, which is in the back image.
 
-Next move: `viaduct.Arcade`'s sunk spandrels as a shader for a portal,
-then a yard beside the lock, which is as wide as the canal.
+Next move: a yard beside the lock, which is as wide as the canal.
 
 **render.py projection vs canonical engine math.** Rasterizer uses
 `YAW=45°`, `ELEV=29.5°` hardcoded, both empirically calibrated
