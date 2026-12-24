@@ -29,6 +29,18 @@ from PIL import Image
 CellFn = Callable[[], np.ndarray]
 
 
+def in_256_colours(atlas: np.ndarray) -> Image.Image:
+    """The atlas in a palette spread over all its colours, so that none is
+    off by more than a few of 255; the first entry is transparent."""
+    found = Image.fromarray(atlas[..., :3]).quantize(
+        255, method=Image.Quantize.MAXCOVERAGE, dither=Image.Dither.NONE)
+    index = np.where(atlas[..., 3] > 0, np.asarray(found) + 1, 0)
+    image = Image.fromarray(index.astype(np.uint8), mode="P")
+    image.putpalette([0, 0, 0] + found.getpalette())
+    image.info["transparency"] = 0
+    return image
+
+
 def bake_atlas(*, out_png: Path, entries: Iterable[tuple[str, CellFn]],
                cols_per_row: int | None = None, palette: bool = False,
                verbose: bool = True) -> None:
@@ -47,8 +59,8 @@ def bake_atlas(*, out_png: Path, entries: Iterable[tuple[str, CellFn]],
     wide; sheet rows fill in entry order, last row may be partial.
     Atlas size is `cols_per_row × cell_w` by `ceil(n/cols) × cell_h`.
 
-    `palette`: write a 256-colour PNG, a quarter the size for grainy
-    art and not visibly different at 128 px; makeobj expands it.
+    `palette`: write a PNG `in_256_colours`, less than half the size for
+    grainy art, unless it has soft shadows; makeobj expands it.
     `verbose`: print the per-cell summary.
     """
     entries = list(entries)
@@ -66,8 +78,8 @@ def bake_atlas(*, out_png: Path, entries: Iterable[tuple[str, CellFn]],
 
     out_png.parent.mkdir(parents=True, exist_ok=True)
     image = Image.fromarray(atlas, mode="RGBA")
-    if palette:
-        image = image.quantize(256, method=Image.Quantize.FASTOCTREE)
+    if palette and np.isin(atlas[..., 3], (0, 255)).all():
+        image = in_256_colours(atlas)
     image.save(out_png, optimize=palette)
 
     label_w = max(len(label) for label, _ in entries)
