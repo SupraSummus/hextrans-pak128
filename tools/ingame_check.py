@@ -29,7 +29,8 @@ row, W to E:
   a catenary, along all of it.
 - `bridge`: BUILDING is a bridge, built along each hex axis.
   WAY is the ground its ends stand on: `flat` shows the ramps,
-  `road` too, over a road that makes them climb two steps,
+  `road` too, over a road that makes them climb two steps
+  if the bridge has images of such ramps,
   `narrow` the starts, `double` start2 and two pillars a tile.
 - `crossing`: WAY is a road and BUILDING a track,
   crossing on each of the six ordered pairs of hex axes,

@@ -767,8 +767,10 @@ class BoxPillar:
 class BridgeParams:
     """One bridge tier: the structural parts above, with this tier's
     dimensions and materials, and whether its spans two steps and more
-    over the ground have images of their own (`high`).  `name` is the asset stem; the hex atlas
-    is `<name>_hex.png` next to the tier's `.dat`."""
+    over the ground have images of their own (`high`).  Only a bridge with
+    images of ramps two steps high (`ramp2`) climbs that far from flat
+    ground.  `name` is the asset stem; the hex atlas is `<name>_hex.png`
+    next to the tier's `.dat`."""
     name: str
     track: Part
     sides: tuple[Part, ...] = ()
@@ -778,6 +780,7 @@ class BridgeParams:
     ends: tuple[Part, ...] = ()
     pillar: Part | None = None
     high: bool = False
+    ramp2: bool = False
 
     def parts(self, kind: str) -> tuple:
         """The parts of a `TILES` tile, in emission order."""
@@ -846,18 +849,16 @@ _CAMERA = HexCamera(ambient=AMBIENT, anchor_y=HexGeom().mid_y - _ROOM, levels=2)
 
 
 def _cell(image: np.ndarray) -> tuple[np.ndarray, int]:
-    """The cell of `image`, a render through `_CAMERA`, and how many pixels
-    down from the tile's place it lies: 0 unless what it shows reaches
-    over the cell or under it."""
+    """The cell of `image`, a render through `_CAMERA`, moved down as far
+    as what it shows reaches under the tile, and by how much."""
     h = HexGeom().h
     rows = np.flatnonzero(image[..., 3].any(axis=1))
     if not len(rows):
         return image[-h:], 0
-    foot = len(image) - _ROOM
-    lowest, highest = rows[-1] + 1, rows[0] + h
-    assert lowest <= highest, "higher than a cell"
-    end = min(max(foot, lowest), highest)
-    return image[end - h:end], end - foot
+    drop = max(0, rows[-1] + 1 - (len(image) - _ROOM))
+    top = len(image) - _ROOM + drop - h
+    assert rows[0] >= top, "higher than a cell"
+    return image[top:top + h], drop
 
 
 # --- On pak128's grid ---------------------------------------------------------
@@ -894,11 +895,11 @@ def square_views(tiers, root: Path, dat: str | None = None) -> list[View]:
 HEX_COLS = 9
 
 
-def hex_entries(high: bool = False) -> list[tuple[str, str, float, str]]:
+def hex_entries(params: BridgeParams) -> list[tuple[str, str, float, str]]:
     """`(dat key less its season, kind, turn, layer)` of every hex sheet
     entry, in atlas order: Back/Front segment per axis, the 3 pillars,
-    Back/Front ramp, start, start2, ramp2 per edge, then with `high` the
-    segments over two steps and more."""
+    Back/Front ramp, start, start2 per edge, then what only some tiers
+    have, `ramp2` per edge and the `high` segments."""
     def back_front(kind, name, turns):
         return [(f"{layer}{name}[{key}]", kind, turn, layer.lower())
                 for key, turn in turns.items() for layer in ("Back", "Front")]
@@ -909,9 +910,10 @@ def hex_entries(high: bool = False) -> list[tuple[str, str, float, str]]:
             *back_front("ramp", "Ramp", HEX_EDGE_TURNS),
             *back_front("start", "Start", HEX_EDGE_TURNS),
             *back_front("start2", "Start2", HEX_EDGE_TURNS),
-            *back_front("ramp2", "Ramp2", HEX_EDGE_TURNS),
-            *(back_front("span2", "Image2", HEX_AXIS_TURNS) if high
-              else ())]
+            *(back_front("ramp2", "Ramp2", HEX_EDGE_TURNS)
+              if params.ramp2 else ()),
+            *(back_front("span2", "Image2", HEX_AXIS_TURNS)
+              if params.high else ())]
 
 
 def bake_pakset(params: BridgeParams, out_dir: Path,
@@ -922,8 +924,7 @@ def bake_pakset(params: BridgeParams, out_dir: Path,
     lines = []
     for season, suffix in enumerate(("", WINTER)[:1 + winter]):
         entries, stem = [], f"{params.name}_hex{suffix}"
-        for i, (key, kind, turn, layer) in enumerate(
-                hex_entries(params.high)):
+        for i, (key, kind, turn, layer) in enumerate(hex_entries(params)):
             cell, drop = render_tile(params, turn, kind, layer, season == 1)
             key += f"[{season}]"
             entries.append((key, lambda cell=cell: cell))

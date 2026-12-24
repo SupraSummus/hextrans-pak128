@@ -141,7 +141,7 @@ class Abutment:
         return shader
 
 
-def arches(name, viaduct: vd.Viaduct) -> br.BridgeParams:
+def arches(name, viaduct: vd.Viaduct, ramp2=False) -> br.BridgeParams:
     """The bridge of the elevated way `viaduct`, an `Arcade` its first
     part: the end tiles are solid."""
     arcade, *edge = viaduct.parts
@@ -152,7 +152,7 @@ def arches(name, viaduct: vd.Viaduct) -> br.BridgeParams:
         pillar=br.BoxPillar(
             half_w - 0.004, arcade.pier, arcade.stone,
             ends=BLOCKS if arcade.stone.h else arcade.stone),
-        high=True,
+        high=True, ramp2=ramp2,
         track=RoadDeck(vd.Viaduct(viaduct.way, half_w, edge,
                                   floor=viaduct.floor), (arcade,)))
 
