@@ -452,7 +452,6 @@ Next move: scroll one of those layouts over the edge of the window in game,
 and if the beam breaks off, widen that margin in the engine.
 
 **Smaller things missing from bridges and tunnels.**
-- `water_bridge`: the lock keeper's house and yard on the ramps;
 - the monorail's beam, a front image, is drawn over the wall of its depot;
 - the pillars stand in the middle of a tile, pak128's on its edge,
   and those of rail_060b lack the pointed tops;
@@ -460,7 +459,7 @@ and if the beam breaks off, widen that margin in the engine.
 - the drawbridges: on a NW-SE canal the bow of a passing ship is drawn
   over the left back tower, which is in the back image.
 
-Next move: a yard beside the lock, which is as wide as the canal.
+Next move: the pointed tops of rail_060b's pillars.
 
 **render.py projection vs canonical engine math.** Rasterizer uses
 `YAW=45°`, `ELEV=29.5°` hardcoded, both empirically calibrated
