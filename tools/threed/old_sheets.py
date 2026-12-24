@@ -29,11 +29,24 @@ def sheet(rev: str, path: str) -> np.ndarray:
 
 
 def without_shadow(rgb: np.ndarray, drawn: np.ndarray) -> np.ndarray:
-    """`drawn` less the shadow of a tree or cactus, a chequer of black."""
-    padded = np.pad(drawn, 1)
-    alone = ~(padded[:-2, 1:-1] | padded[2:, 1:-1] | padded[1:-1, :-2]
-              | padded[1:-1, 2:])
-    return drawn & ~((rgb.sum(-1) < 16) & alone)
+    """`drawn` less the shadow of a tree or cactus, a chequer of black,
+    or of the dark green that some have: dark pixels that touch nothing
+    but by their corners, in the middle of the chequer or at its edge."""
+    def shifted(mask, dy, dx):
+        big = np.pad(mask, 1)
+        return big[1 + dy:big.shape[0] - 1 + dy, 1 + dx:big.shape[1] - 1 + dx]
+
+    def corners(mask):
+        return sum(shifted(mask, dy, dx).astype(int)
+                   for dy in (-1, 1) for dx in (-1, 1))
+
+    beside = (shifted(drawn, 0, 1) | shifted(drawn, 0, -1)
+              | shifted(drawn, 1, 0) | shifted(drawn, -1, 0))
+    alone = drawn & ~beside & (rgb.sum(-1) < 130)
+    chequer = alone & ((corners(alone) >= 3) | (rgb.sum(-1) < 16))
+    for _ in range(4):
+        chequer |= alone & (corners(chequer) > 0)
+    return drawn & ~chequer
 
 
 def expanded(key: str, value: str) -> dict[str, str]:
