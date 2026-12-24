@@ -7,15 +7,18 @@ has them along `s`; the `outline`, plan points, is that of the tile.
 """
 from __future__ import annotations
 
+import json
 import math
 from dataclasses import dataclass
 
 import numpy as np
 
+from landscape.trees.hex_trees import plants
+from landscape.trees.hex_trees.scene import TREES
 from tools.threed.hex_synth import hash_noise01
-from tools.threed.props import fir
 from tools.threed.render import LIT, Model
 from tools.threed.solids import Frame, add_face
+from tools.threed.sprite_kit import Body
 from tools.threed.textures import cloud
 
 # On the hexes a plant is 3 px to the right and 1 down from the last in its
@@ -143,15 +146,29 @@ def field(outline, rows: Frame, soil: Soil, plants: Plants | None) -> Model:
     return model
 
 
-# Where they stand in the original, how tall and how wide.
-FIRS = ((-0.185, -0.105, 1.35, 0.27, (40, 74, 14)),
-        (-0.18, -0.46, 1.27, 0.38, (46, 88, 26)),
-        (0.165, 0.205, 1.27, 0.34, (46, 88, 26)),
-        (0.45, -0.45, 1.2, 0.28, (78, 94, 8)))
+# Where they stand in the original, to the right and towards the camera,
+# how tall, and as which of its trees.
+FIRS = ((-0.15, -0.05, 1.15, "tree130"),
+        (-0.35, 0.15, 1.05, "tree120"),
+        (0.2, -0.02, 1.05, "tree120"),
+        (0.0, 0.5, 0.98, "tree140"))
+SNOWY = (236, 240, 248)
 
 
-def firs(plot: Frame, snow=False) -> Model:
-    model = Model()
-    for s, p, h, r, colour in FIRS:
-        fir(model, plot, s, p, h, r=r, colour=colour, snow=snow)
-    return model
+def firs(spread: float = 1.0, snow=False) -> Body:
+    """Trees of the woods, to be drawn like them (`plants.draw`), `spread`
+    further apart than on pak128's tile."""
+    known = json.loads(TREES.read_text())
+    out = Body()
+    for x, d, h, name in FIRS:
+        spec = known[name]["3,0"]
+        if snow:        # on what the light falls on
+            dark = 2 * len(spec["leaves"]) // 3
+            spec = spec | {"leaves": spec["leaves"][:dark]
+                           + [SNOWY] * (len(spec["leaves"]) - dark)}
+        k = h / spec["h"]
+        at = [spread * (x * a + d * b)
+              for a, b in zip(plants.RIGHT, plants.TOWARDS)]
+        for points, *_, colour in plants.grow(name, spec, "3,0").faces:
+            out.face(k * points + at, colour)
+    return out
