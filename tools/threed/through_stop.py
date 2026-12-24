@@ -161,13 +161,14 @@ def model_of(st: Stop, layout: int, snow=False) -> Model:
                     snow)
 
 
-def square_model(build: Build, lone: bool, mirrored: bool) -> Model:
+def square_model(build: Build, lone: bool, mirrored: bool,
+                 snow=False) -> Model:
     """The stop as pak128 has it: its plot is all of the tile."""
     return in_parts(build, stop_frame(0)[0],
-                    Reach(-PLOT, PLOT, (lone, lone), mirrored))
+                    Reach(-PLOT, PLOT, (lone, lone), mirrored), snow)
 
 
-def square_side(st: Stop, layout: int) -> Model:
+def square_side(st: Stop, layout: int, snow=False) -> Model:
     """`layout` of pak128's 16 of a one-sided stop, turned to have the way
     N-S: bit 0 has it E-W, bits 1 and 2 are the ends and 3 the near side;
     or of its 8 of one with a platform on either side."""
@@ -176,7 +177,7 @@ def square_side(st: Stop, layout: int) -> Model:
     return on_sides(st.build, [
         (side_frame(near ^ (layout & 1), away),
          Reach(-PLOT, PLOT, ends, near=near))
-        for near in ((False, True) if st.both else (bool(layout & 8),))])
+        for near in ((False, True) if st.both else (bool(layout & 8),))], snow)
 
 
 def square_views(root: str, stops: list[Stop], drawn=((0, True),)):

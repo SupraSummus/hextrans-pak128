@@ -12,8 +12,8 @@ shallow clone needs `git fetch --depth=1000 origin main` first.
 
 Image keys are `BackImage[layout][y][x][height][phase][season]`: tile
 `(x, y)` sits at screen `((x - y)·64, (x + y)·32)` and each height
-128 px higher.  Draws one layout (0 by default), phase 0, season 0,
-front images included.
+128 px higher.  Draws one layout (0 by default), phase 0, front images
+included; the summer, or with `--winter` the image under snow.
 """
 from __future__ import annotations
 
@@ -51,6 +51,11 @@ def _upstream(dat: str) -> str:
     return found[0] if len(found) == 1 else dat
 
 
+@functools.cache
+def _text(dat: str) -> str:
+    return git("show", f"{UPSTREAM}:{dat}").decode(errors="replace")
+
+
 def _block(dat: str, name: str) -> list[str]:
     for block in re.split(r"^-.*$", dat, flags=re.M):
         if re.search(rf"^Name={re.escape(name)}\s*$", block, re.M | re.I):
@@ -69,28 +74,35 @@ def _cell(dat: str, ref: str) -> Image.Image:
         (rgb, np.where((rgb == KEY).all(-1), 0, 255).astype(np.uint8))))
 
 
-def canvas(path: str, layout: int = 0
+@functools.cache
+def _images(path: str) -> list[tuple[bool, tuple[int, ...], str]]:
+    """The image lines of a building: whether it is in front, its six
+    indices, and its cell."""
+    dat, name = path.rsplit("/", 1)
+    text = _text(_upstream(dat))
+    return [(m[1].lower() == "front", (*map(int, re.findall(r"\d+", m[2])),
+                                       *[0] * 5)[:6], m[3])
+            for line in _block(text, name) if (m := IMAGE.match(line.strip()))]
+
+
+def has_winter(path: str, layout: int = 0) -> bool:
+    """Whether pak128 drew this side of the building under snow."""
+    return any(at[0] == layout and at[5] == 1 for _, at, _ in _images(path))
+
+
+def canvas(path: str, layout: int = 0, season: int = 0
            ) -> tuple[Image.Image, tuple[int, int]]:
     """The building, and the pixel of the canvas the middle of its
-    footprint lies on."""
-    dat, name = path.rsplit("/", 1)
-    dat = _upstream(dat)
-    text = git("show", f"{UPSTREAM}:{dat}").decode(errors="replace")
-    layers = []
-    w = d = 1
-    for line in _block(text, name):
-        m = IMAGE.match(line.strip())
-        if not m:
-            continue
-        idx = [int(i) for i in re.findall(r"\d+", m.group(2))] + [0] * 5
-        lo, y, x, h, phase, season = idx[:6]
-        if lo != layout or phase or season:
-            continue
-        w, d = max(w, x + 1), max(d, y + 1)
-        if m.group(3) == "-":
-            continue
-        front = m.group(1).lower() == "front"
-        layers.append(((x + y, h, front), (x, y, h), m.group(3)))
+    footprint lies on.  A tile with no winter image keeps its summer one."""
+    dat = _upstream(path.rsplit("/", 1)[0])
+    cells = {(x + y, h, front, x, y): ref       # the later season's stays
+             for when in range(season + 1)
+             for front, (lo, y, x, h, *rest), ref in _images(path)
+             if (lo, *rest) == (layout, 0, when)}
+    w = 1 + max((at[3] for at in cells), default=0)
+    d = 1 + max((at[4] for at in cells), default=0)
+    layers = [(at[:3], (at[3], at[4], at[1]), ref)
+              for at, ref in cells.items() if ref != "-"]
     top = 128 * (1 + max(t[1][2] for t in layers))
     out = Image.new("RGBA", (64 * (w + d), top + 32 * (w + d - 2)),
                     (0, 0, 0, 0))
@@ -129,9 +141,8 @@ def _expand(key: str, value: str):
 def _keyed(path: str, key: str) -> dict[bool, str]:
     """The cells a `.dat` has under `key`, by whether it is the front."""
     dat, name = path.rsplit("/", 1)
-    text = git("show", f"{UPSTREAM}:{dat}").decode(errors="replace")
     cells = {}
-    for line in _block(text, name):
+    for line in _block(_text(dat), name):
         m = re.match(r"^(\w+(?:\[[^]]*\])+)=(?:>)?([^,]+\..+)",
                      line.replace(" ", ""))
         for k, ref in _expand(*m.groups()) if m else ():
@@ -163,8 +174,8 @@ def keyed(path: str, key: str) -> tuple[Image.Image, tuple[int, int]]:
     return out, (SHIFT + 64, SHIFT + 96)
 
 
-def stitch(path: str, layout: int = 0) -> Image.Image:
-    im, _ = canvas(path, layout)
+def stitch(path: str, layout: int = 0, season: int = 0) -> Image.Image:
+    im, _ = canvas(path, layout, season)
     return im.crop(im.getbbox())
 
 
@@ -172,9 +183,10 @@ def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("object")
     ap.add_argument("--layout", type=int, default=0)
+    ap.add_argument("--winter", action="store_true")
     ap.add_argument("-o", "--out", type=Path, required=True)
     a = ap.parse_args()
-    stitch(a.object, a.layout).save(a.out)
+    stitch(a.object, a.layout, int(a.winter)).save(a.out)
 
 
 if __name__ == "__main__":

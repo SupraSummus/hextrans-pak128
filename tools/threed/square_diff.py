@@ -22,8 +22,9 @@ A hole two pixels wide stays one, as does a slit but for its ends;
 the pixels between the bars of a tight lattice do not.
 A pane that should be glass and is solid shows in `colour` only.
 
-`--winter` compares the ways, bridges and tunnels that pak128 drew
-under snow with the models under it (`snow.snowed`).
+`--winter` compares what pak128 drew under snow with the models under
+it.  A building's `build` takes `snow=True` for that, and a way, a bridge
+or a tunnel is `snow.snowed`.
 
 `-o` draws the original, the model and the difference side by side: red
 is missing from the model, blue is extra, grey is how far a colour is off.
@@ -69,7 +70,7 @@ from .old_sheets import REPO
 from .render import Model, SquareCamera, face_shade
 from .sites import Site, models, scaled
 from .snow import snowed
-from .square_stitch import canvas, has_key, keyed
+from .square_stitch import canvas, has_key, has_winter, keyed
 from .way_verify import lay_square_straight
 
 GRASS = (90, 130, 60, 255)
@@ -88,9 +89,17 @@ class View(NamedTuple):
     middle: tuple = (0.0, 0.0)  # of the footprint, in the model's plan
     key: str = ""       # in the `.dat`, of what has no layouts: `image[ns]`
     ambient: float = AMBIENT
-    winter: Callable[[], Model] | None = None   # if not `snowed` as it is
+    winter: Callable[[], Model] | None = None   # of a way, if not `snowed`
+    season: int = 0
+
+    def has_winter(self) -> bool:
+        return has_key(self.path, self.key + "[1]") if self.key \
+            else has_winter(self.path, self.layout)
 
     def under_snow(self) -> "View":
+        if not self.key:
+            return self._replace(season=1,
+                                 build=partial(self.build, snow=True))
         return self._replace(key=self.key + "[1]",
                              build=self.winter or partial(_snowed, self))
 
@@ -116,10 +125,10 @@ def off_grid(model: Model) -> int:
     return max((0, 30, -30), key=squared)
 
 
-def first_phase(scene: str, name: str) -> Model:
+def first_phase(scene: str, name: str, snow=False) -> Model:
     """By name, since a `Site` with a shader does not go to a worker."""
     site = importlib.import_module(scene).SITES[name]
-    return models(site, square=True)[0][0]
+    return models(site, snow, square=True)[0][0]
 
 
 def middle(site: Site) -> tuple[float, float]:
@@ -191,7 +200,7 @@ def views(scene) -> list[tuple[View, ...]]:
 def pair(view: View) -> tuple[np.ndarray, np.ndarray]:
     """The original and the model on one canvas."""
     im, (col, row) = (keyed(view.path, view.key) if view.key
-                      else canvas(view.path, view.layout))
+                      else canvas(view.path, view.layout, view.season))
     ref = np.pad(np.asarray(im), ((MARGIN, 0), (0, 0), (0, 0)))
     h, w = ref.shape[:2]
     # The camera has the origin in column 64; this is a step to the right.
@@ -318,8 +327,8 @@ def main() -> None:
                for c in views(importlib.import_module(m))
                if not names or c[0].path.rsplit("/", 1)[1] in names]
     if a.winter:
-        choices = [(v.under_snow(),) for c in choices for v in c
-                   if v.key and has_key(v.path, v.key + "[1]")]
+        choices = [tuple(v.under_snow() for v in c) for c in choices
+                   if c[0].has_winter()]
     if not choices:
         raise SystemExit("nothing to compare")
     with ProcessPoolExecutor(a.jobs) as pool:
