@@ -13,7 +13,7 @@ from factories.hex_heavy.parts import mast_lamp, plated, stack
 from tools.threed.building_kit import ground, plot_corners
 from tools.threed.factory_kit import lattice_tower
 from tools.threed.plot import (
-    box, gabled, ladder, lathe, limb, on_wall, plate)
+    box, gabled, ladder, lathe, limb, on_wall, plate, rod)
 from tools.threed.props import (
     along, pile, rect, shade, shrub, turned_frame, wheels)
 from tools.threed.render import LIT, Model
@@ -159,31 +159,52 @@ def railway(model):
               side_shader=weathered((130, 84, 84), SOOT, size=0.2))
 
 
-def locomotive(model, s, p, z=0.0, a=90.0, colour=BLUE):
+def locomotive(model, s, p, z=0.0, a=90.0):
+    """A diesel shunter: a cab between two bonnets, a handrail round it."""
     f = along(FR, s, p, a)
     low = len(model.verts)
-    wheels(model, f, (-0.13, -0.04, 0.05, 0.14), 0.07, 0.03)
-    add_block(model, f, -0.19, 0.19, -0.075, 0.075, 0.035, 0.065, (52, 56, 66))
-    add_block(model, f, -0.17, 0.17, -0.055, 0.055, 0.065, 0.13, colour,
-              side_color=shade(colour, 0.9))
-    add_block(model, f, -0.06, 0.05, -0.075, 0.075, 0.065, 0.185, colour,
-              side_color=(120, 132, 156))
-    add_block(model, f, -0.07, 0.06, -0.08, 0.08, 0.185, 0.2, (150, 156, 160))
+    wheels(model, f, (-0.14, -0.05, 0.05, 0.14), 0.07, 0.03)
+    add_block(model, f, -0.2, 0.2, -0.08, 0.08, 0.045, 0.075, (92, 96, 108))
+    for x0, x1, top in ((-0.18, -0.05, 0.165), (0.05, 0.18, 0.165),
+                        (-0.05, 0.05, 0.215)):
+        w = 0.055 if top < 0.2 else 0.075
+        add_block(model, f, x0, x1, -w, w, 0.075, top, BLUE)
+        for side in ("p", "back p"):
+            wall = -w if side == "p" else w
+            mid = (x0 + x1) / 2
+            on_wall(model, f, side, wall, (mid - 0.03, mid + 0.03), 0.035,
+                    top - 0.06, top - 0.02,
+                    (222, 230, 244) if top > 0.2 else (66, 78, 128))
+    for side, wall in (("back s", -0.05), ("s", 0.05)):
+        on_wall(model, f, side, wall, (0.0,), 0.1, 0.172, 0.2, (222, 230, 244))
+    add_block(model, f, -0.065, 0.065, -0.085, 0.085, 0.215, 0.232,
+              (150, 156, 164))
+    for x in (-0.12, 0.12):
+        add_block(model, f, x - 0.035, x + 0.035, -0.03, 0.03, 0.165, 0.178,
+                  (150, 156, 164))
+    for q in (-0.078, 0.078):
+        for x0, x1 in ((-0.195, -0.06), (0.06, 0.195)):
+            limb(model, f, [(x0, q, 0.075), (x0, q, 0.13), (x1, q, 0.13)],
+                 0.01, (176, 182, 196))
     raised(model, low, z)
 
 
 def steam_engine(model, s, p, a):
+    """A black tank engine, its chimney at the `s` end."""
     f = along(FR, s, p, a)
-    black = (46, 44, 46)
-    wheels(model, f, (-0.12, 0.0, 0.1), 0.07, 0.04)
-    add_block(model, f, -0.2, 0.2, -0.07, 0.07, 0.05, 0.075, (150, 40, 34))
-    for z, h in ((0.08, 0.14), (0.1, 0.17)):
-        add_block(model, f, -0.02, 0.19, -0.045 if h > 0.15 else -0.06,
-                  0.045 if h > 0.15 else 0.06, z, h, black)
-    add_block(model, f, -0.2, -0.04, -0.075, 0.075, 0.075, 0.22, black)
-    add_block(model, f, -0.22, -0.02, -0.085, 0.085, 0.22, 0.235, (80, 80, 82))
-    lathe(model, f, 0.14, 0.0, [(0.16, 0.022, black), (0.25, 0.03, black),
-                                (0.252, 0.0, black)], n=8)
+    black, edge = (46, 44, 46), (78, 78, 82)
+    wheels(model, f, (-0.13, -0.02, 0.09), 0.07, 0.04)
+    add_block(model, f, -0.21, 0.21, -0.08, 0.08, 0.055, 0.075, edge)
+    add_block(model, f, -0.05, 0.12, -0.075, 0.075, 0.075, 0.15, black)
+    rod(model, f, [(-0.05, 0, 0.14), (0.2, 0, 0.14)], 0.05, black)
+    for x, r, top in ((0.16, 0.022, 0.255), (0.07, 0.024, 0.215)):
+        lathe(model, f, x, 0.0, [(0.17, r, black), (top, r * 1.25, edge),
+                                 (top + 0.002, 0.0, black)], n=8)
+    add_block(model, f, -0.19, -0.05, -0.078, 0.078, 0.075, 0.225, black)
+    for side, wall in (("p", -0.078), ("back p", 0.078)):
+        on_wall(model, f, side, wall, (-0.12,), 0.06, 0.15, 0.2, (150, 132, 84))
+    add_block(model, f, -0.205, -0.035, -0.09, 0.09, 0.225, 0.24, edge)
+    add_block(model, f, 0.208, 0.214, -0.08, 0.08, 0.045, 0.075, (150, 40, 34))
 
 
 def raised(model, start, z):
@@ -191,35 +212,50 @@ def raised(model, start, z):
 
 
 def wagon(model, s, p, z=0.0, *, ore=False):
-    """An open wagon along `p`, heaped with ore."""
+    """A short open wagon along `p`: planks between iron posts, heaped
+    with ore or empty."""
     low = len(model.verts)
     f = along(FR, s, p, 90)
-    wheels(model, f, (-0.08, 0.08), 0.065, 0.026)
-    add_block(model, f, -0.14, 0.14, -0.07, 0.07, 0.035, 0.05, (54, 56, 58))
+    half, w, floor, top = 0.115, 0.08, 0.06, 0.165
+    wheels(model, f, (-0.07, 0.07), 0.065, 0.03)
+    add_block(model, f, -half - 0.03, half + 0.03, -0.05, 0.05, 0.04, floor,
+              (70, 72, 76))
     wood = sheeting(FR, WAGON, pitch=0.05, depth=0.22)
-    for q in ((-0.14, 0.14, -0.08, -0.065), (-0.14, 0.14, 0.065, 0.08),
-              (-0.14, -0.125, -0.08, 0.08), (0.125, 0.14, -0.08, 0.08)):
-        add_block(model, f, *q, 0.05, 0.14, shade(WAGON, 1.15),
+    for q in ((-half, half, -w, 0.015 - w), (-half, half, w - 0.015, w),
+              (-half, 0.015 - half, -w, w), (half - 0.015, half, -w, w)):
+        add_block(model, f, *q, floor, top, shade(WAGON, 1.15),
                   side_shader=wood)
-    add_block(model, f, -0.125, 0.125, -0.065, 0.065, 0.05, 0.075, (60, 62, 64))
+    for x in (-half, 0.0, half):
+        for q in (-w, w):
+            add_block(model, f, x - 0.01, x + 0.01, q - 0.008, q + 0.008,
+                      floor - 0.01, top, (72, 52, 48))
+    x, q = half - 0.015, w - 0.015
+    add_block(model, f, -x, x, -q, q, floor, floor + 0.02, (60, 62, 64))
     if ore:
-        add_solid(model, [f.world(x, y, 0.11) for x, y in
-                          rect(-0.125, 0.125, -0.065, 0.065)],
-                  [f.world(x, y, 0.2) for x, y in
-                   rect(-0.05, 0.03, -0.015, 0.015)], ORE,
+        add_solid(model, [f.world(*c, top - 0.02) for c in rect(-x, x, -q, q)],
+                  [f.world(*c, top + 0.075) for c in
+                   rect(-0.05, 0.04, -0.02, 0.015)], ORE,
                   side_shader=weathered(ORE, (120, 66, 20), size=0.05))
     raised(model, low, z)
 
 
 def ladle(model, s, p):
-    """A tub of iron on its wagon."""
+    """An iron tub that tips between the two stands of its wagon."""
     f = along(FR, s, p, 0)
-    wheels(model, f, (-0.1, 0.1), 0.065, 0.026)
-    add_block(model, f, -0.15, 0.15, -0.06, 0.06, 0.035, 0.06, SOOT)
-    skin = weathered((150, 100, 92), (98, 62, 56), size=0.09)
-    lathe(model, f, 0, 0, [(0.05, 0.075, PLATE), (0.1, 0.125, PLATE),
-                           (0.19, 0.125, PLATE), (0.25, 0.085, PLATE),
-                           (0.251, 0.0, PLATE)], n=12, side_shader=skin)
+    wheels(model, f, (-0.11, 0.11), 0.065, 0.026)
+    add_block(model, f, -0.17, 0.17, -0.06, 0.06, 0.035, 0.06, SOOT)
+    iron = (164, 112, 102)
+    skin = weathered(iron, (98, 62, 56), size=0.09)
+    lathe(model, f, 0, 0, [(0.065, 0.05, iron), (0.1, 0.095, iron),
+                           (0.225, 0.118, iron), (0.24, 0.124, iron),
+                           (0.241, 0.0, iron)], n=12, side_shader=skin)
+    add_frustum(model, f, 0, 0, 0.1, 0.1, 0.241, 0.243, (64, 42, 40), n=12)
+    for x in (-0.145, 0.145):
+        add_solid(model, [f.world(x + a, q, 0.06) for a, q in
+                          rect(-0.014, 0.014, -0.055, 0.055)],
+                  [f.world(x + a, q, 0.2) for a, q in
+                   rect(-0.014, 0.014, -0.02, 0.02)], iron)
+        limb(model, f, [(x, 0, 0.18), (x * 0.7, 0, 0.18)], 0.03, SOOT)
 
 
 def trains(model):
@@ -233,7 +269,7 @@ def trains(model):
         ladle(model, s, 1.62)
     ladle(model, 0.95, 1.35)
     locomotive(model, -1.42, 1.62, a=0)
-    steam_engine(model, 2.13, -1.62, 60)
+    steam_engine(model, 2.14, -1.5, 0)
 
 
 # --- Furnace, bins and pipes --------------------------------------------------
@@ -594,7 +630,7 @@ def shed(model):
 
 
 def heaps(model):
-    pile(model, FR, 1.8, -1.96, 0.46, 0.62, (62, 62, 62))
+    pile(model, FR, 1.83, -2.02, 0.46, 0.62, (62, 62, 62))
     pile(model, FR, 1.02, -0.95, 0.46, 0.62, ORE)
 
 
