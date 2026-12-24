@@ -176,10 +176,9 @@ and with every paint chosen anew it gains 0.001.
 So leave the sun where it is.
 What does count is paint, up to `building_kit.WHITEST`,
 and the palest walls have theirs.
-The specs of `cityhouses/` were measured under the light before this one:
-`hex_houses` lost 0.013 of `colour` by it on 73 views, `hex_blocks` gained,
-and reading the paint again brings back 0.004.
-Next move: run `cityhouses.measure --paint` for all three families.
+The one light is kept for all buildings, though `hex_houses` loses a little:
+the houses that lose have a side wall of 0.55 of the front, not our 0.71,
+and one painted darker would turn away with the building.
 
 **Each phase of an animation is a whole sheet.**
 `sites.bake_site` writes all cells again for every phase,
