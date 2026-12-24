@@ -6,12 +6,18 @@ from functools import partial
 
 import numpy as np
 
-from tools.threed.sprite_diff import drawn_views
+from tools.threed.special_colours import SPECIAL, lit
+from tools.threed.sprite_diff import drawn_views, overlaid
 
 from .plane import FINS, T_TAIL, mounted
 from .reading import (Sheets, alike, bands, chosen, clusters, family_of,
                       fitted, tried)
 from .scene import model
+
+# Discs of turning propellers, `[radius, colour]`.
+PROPELLERS = [[radius, list(colour)] for radius in (0.05, 0.035, 0.065)
+              for colour in ((130, 134, 142), (180, 180, 170),
+                             (222, 214, 150), (226, 226, 222))]
 
 
 def theil(x, y):
@@ -41,28 +47,27 @@ def wing_rows(drawn, rows, lo, hi):
     return out
 
 
-# What the two measured views of an aircraft hide: chord and sweep of the
-# tailplane; the chords of the fin and its sweep; size of the engines' pods,
-# how far before the wing and how far under it they hang.
-other_tails = tried("tail", (0.07, 0.4), (0.07, 0.8), (0.09, 0.0),
-                    (0.09, 0.8), (0.12, 0.0), (0.12, 0.4))
-other_fins = tried("fin", (0.12, 0.04, 0.4), (0.12, 0.05, 0.9),
-                   (0.16, 0.06, 0.9), (0.18, 0.09, 0.1), (0.20, 0.06, 0.6))
+def moved(tail, by, stern) -> list:
+    """A `tail`plane further to the front `by` that much, and no further
+    back than the `stern` it stands on."""
+    half, lead, trail = tail
+    by = max(by, stern - trail[1])
+    return [half, *([a, round(b + by, 3)] for a, b in (lead, trail))]
 
 
-def other_whites(spec):
-    """White a little whiter: the side a view shows may lie in shadow."""
-    for more in (1.1, 1.2, 1.3):
-        yield {**spec, "paint": [
-            [a, b, c if c is None or family_of(c) or max(c) - min(c) > 24
-             or min(c) < 130 else [min(int(v * more), 245) for v in c], runs]
-            for a, b, c, runs in spec["paint"]]}
+# What the two measured views of an aircraft hide: where the tailplane is,
+# and the size of the engines, how far before the wing they are and how far
+# under it.
+def other_tails(spec):
+    """A tailplane a little more to the front or the back."""
+    for by in (-0.05, -0.025, 0.025, 0.05):
+        yield {**spec, "tail": moved(spec["tail"], by, spec["s"][0])}
 
 
 def other_pods(spec):
     for size in (0.45, 0.65, 0.9):
         for ahead in (0.05, 0.09, 0.13):
-            for under in (1.1, 1.6):
+            for under in (-1.6, 0.0, 1.1, 1.6):
                 yield {**spec, "pods": [size, ahead, under]}
 
 
@@ -70,6 +75,112 @@ def other_pod_colours(spec):
     for colour in (spec["fin_colour"], [214, 214, 214], [150, 152, 156],
                    [70, 72, 78]):
         yield {**spec, "pod_colour": colour}
+
+
+PARTS = "paint", "stern", "wing", "tail_colour", "fin_colour"
+LETTERING = 70          # as far from the paint as this is something else
+ENOUGH = 20             # pixels to tell a colour by
+
+
+def colours_in(value) -> list:
+    """The colours in `value` of a spec, but for the owner's and the
+    lamps."""
+    if not isinstance(value, (list, tuple)):
+        return []
+    if len(value) == 3 and all(isinstance(v, (int, np.integer))
+                               for v in value):
+        return [] if tuple(value) in SPECIAL else [value]
+    return [c for v in value for c in colours_in(v)]
+
+
+def recoloured(value, old, new):
+    """`value` of a spec with the colour `new` for `old`."""
+    if not isinstance(value, (list, tuple)):
+        return value
+    if tuple(value) == tuple(old):
+        return [int(v) for v in new]
+    return [recoloured(v, old, new) for v in value]
+
+
+def levelled(build, views, spec) -> dict:
+    """`spec` with each paint as light, over all the views, as the original
+    is where the model shows it: one view has it in the sun or in the
+    shade."""
+    for part in PARTS:
+        for colour in dict.fromkeys(map(tuple, colours_in(spec[part]))):
+            def painted(new):
+                return {**spec, part: recoloured(spec[part], colour, new)}
+            body, marked = build(spec), build(painted((1, 2, 3)))
+            there, here = [], []
+            for heading, ref in views.items():
+                ref, got = overlaid(ref, body, heading)
+                _, mark = overlaid(ref, marked, heading)
+                on = (ref[..., 3] > 0) & (got != mark).any(-1)
+                there.append(ref[on][:, :3].mean(1))
+                here.append(got[on][:, :3].mean(1))
+            there, here = np.concatenate(there), np.concatenate(here)
+            if len(there) < ENOUGH:
+                continue
+            paint = np.abs(there - np.median(there)) < LETTERING
+            factor = there[paint].mean() / max(here[paint].mean(), 1)
+            spec = painted(lit(colour, min(factor, 255 / max(*colour, 1))))
+    return spec
+
+
+def _at(paint, up):
+    """The colour of the bands `paint` at `up`."""
+    return next(c for _, b, c, _ in paint if up <= b)
+
+
+def edges(rows, at):
+    """Lines through both ends of the runs `(place, from, to)`, in the
+    lengths that `at` makes of columns or rows."""
+    places = [p for p, _, _ in rows]
+    return [[round(v, 3) for v in theil(places, [at(e[k]) for e in rows])]
+            for k in (1, 2)]
+
+
+def cabins(rgb, drawn, rows, cols, s_of, crown, thick, unit) -> list:
+    """The rows of windows in the side view, `[up, from, to, pitch, long,
+    high, colour]` (`plane.cabin`): dark marks as far apart as each other
+    on lighter paint."""
+    out = []
+    y = rows[0]
+    while y < rows[-1]:
+        line = rgb[y, cols].sum(-1).astype(float)
+        paint = np.median(np.lib.stride_tricks.sliding_window_view(
+            np.pad(line, 6, "edge"), 13), -1)
+        upper = np.maximum(paint, np.percentile(np.lib.stride_tricks
+                           .sliding_window_view(np.pad(line, 3, "edge"), 7),
+                           70, -1))
+        dark = drawn[y, cols] & (line < 0.72 * upper)
+        on = np.nonzero(dark)[0]
+        runs = [r for r in np.split(on, np.nonzero(np.diff(on) > 1)[0] + 1)
+                if 0 < len(r) <= 3]
+        steps = np.diff([r[0] for r in runs])
+        if len(runs) < 6 or (steps <= 5).mean() < 0.7:
+            y += 1
+            continue
+        small = steps[steps <= 5]
+        pitch = float(small.mean())
+        long = float(np.mean([len(r) for r in runs]))
+        high = 1
+        below = drawn[y + 1, cols] & (rgb[y + 1, cols].sum(-1)
+                                      < 0.72 * upper)
+        if (below & dark).sum() > 0.6 * dark.sum():
+            high = 2
+        colour = np.median(rgb[y, cols][dark], 0)
+        starts = np.split(np.arange(len(runs)), np.nonzero(steps > 5)[0] + 1)
+        for group in starts:
+            if len(group) > 2:
+                a, b = (runs[group[k]][0] for k in (0, -1))
+                out.append([round((crown + thick - y - high / 2) / thick, 3),
+                            round(s_of(cols[a]), 3), round(s_of(cols[b]), 3),
+                            round(pitch / unit, 4), round(long / unit, 3),
+                            round(high / unit, 3),
+                            [int(v) for v in colour]])
+        y += high + 1
+    return out
 
 
 def measure_plane(sheets: Sheets, keys) -> dict:
@@ -147,6 +258,11 @@ def measure_plane(sheets: Sheets, keys) -> dict:
         if not stripes or not alike(stripes[-1][1], colour, 90):
             stripes.append([round(1 - (len(row) - q0) / 10, 2), colour])
     stripes[0][0] = 0.0
+    # What lies between twice the same paint is lettering, or the paint
+    # itself where it covers the most.
+    if len(stripes) == 3 and alike(stripes[0][1], stripes[2][1], 150):
+        wide = stripes[2][0] - stripes[1][0] > 0.4
+        stripes = [[0.0, stripes[1 if wide else 0][1]]]
 
     # The tailplane, in the view from ahead before the wing begins.
     behind = plan[tail:tail + int(0.35 * (nose - tail))].sum(1) / 2 / unit
@@ -156,24 +272,74 @@ def measure_plane(sheets: Sheets, keys) -> dict:
     tail_px = [tuple(plan_rgb[y, x]) for y in range(tail, tail + max(end, 1))
                for x in range(xs.min(), xs.max() + 1)
                if plan[y, x] and abs(x - mid) > off]
+    half_tail = float(max(behind[:end], default=0.3 * span))
+    standing = re.search(f"{T_TAIL}|{FINS}", keys["name"])
 
     # The fin: what rises over the fuselage at the tail, before the tip of
-    # the farther wing does.
+    # the farther wing does.  The farther half of the tailplane, or the fin
+    # on it, is what rises highest where it stands on the fin or carries
+    # fins.
     aft = range(x0, x0 + int(0.2 * (x1 - x0)))
     top = min(np.nonzero(drawn[:, x])[0][0] for x in aft if drawn[:, x].any())
-    # The farther half of the tailplane, or the fin on it, is what rises
-    # highest where it stands on the fin or carries fins.
-    half_tail = float(max(behind[:end], default=0.3 * span))
-    fin = (crown - top - (half_tail * roof if re.search(
-        f"{T_TAIL}|{FINS}", keys["name"]) else 0)) / sheets.side
-    fy = int(top + 0.4 * (crown - top))
-    fin_px = [tuple(rgb[y, x]) for y in range(top + 1, fy + 2)
+    high = max((axis - top - (half_tail * roof if standing else 0))
+               / sheets.side, r + 0.06)
+    top = int(round(axis - high * sheets.side))
+    # away from the tailplane, which is at one end of it
+    clear = (0.5, 1.0) if re.search(T_TAIL, keys["name"]) else (0.0, 0.4)
+    first, last = (int(top + at * (crown - top)) for at in clear)
+    fin_px = [tuple(rgb[y, x]) for y in range(first + 1, last + 2)
               for x in aft if drawn[y, x]]
     # The livery on it, rather than the bare metal round it.
     labels, colours = clusters(fin_px or [(200, 200, 200)])
     fin_colour = next((c for i, c in enumerate(colours)
                        if max(c) - min(c) > 40
                        and (labels == i).mean() > 0.12), colours[0])
+
+    def finned(y, x):
+        return drawn[y, x] and (
+            family_of(rgb[y, x]) == family_of(fin_colour)
+            and np.abs(rgb[y, x] - fin_colour).sum() < 200)
+    rows, lo, hi = [], x0, x0 + int(0.36 * (x1 - x0))
+    for y in range(crown - 2, top - 1, -1):     # from the fuselage up
+        on = np.array([x for x in range(lo, hi) if finned(y, x)], int)
+        runs = [q for q in np.split(on, np.nonzero(np.diff(on) > 2)[0] + 1)
+                if len(q) > 1]
+        if runs:
+            run = max(runs, key=len)
+            lo, hi = max(run[0] - 4, 0), run[-1] + 3
+            rows.append(((axis - y - 0.5) / sheets.side, run[-1] + 1, run[0]))
+    fin = [round(float(high), 3), *(
+        edges(rows, s_of) if len(rows) > 4 else
+        [[-0.4, round(s0 + 0.2 * length, 3)],
+         [-0.4, round(s0 + 0.06 * length, 3)]])]
+    # The far half of the tailplane may run into its back edge.
+    slope, at = fin[2]
+    fin[2] = [min(max(slope, -1.2), 0.0),
+              max(at + slope * r, s0 + 0.02 * length)
+              - min(max(slope, -1.2), 0.0) * r]
+    fin[2] = [round(v, 3) for v in fin[2]]
+
+    # The edges of the tailplane, along the columns of the view from ahead.
+    lift = high * sheets.side if re.search(T_TAIL, keys["name"]) \
+        else 0.5 * r * sheets.side
+
+    def along(y):
+        """Where a point as high as the tailplane is on the row `y`."""
+        return s0 + length - (nose + 1 - y - lift - 0.22 * r * sheets.side) \
+            / roof
+    rows = []
+    for x in range(xs.min(), xs.max() + 1):
+        place = abs(x + 0.5 - mid) / unit
+        on = np.nonzero(plan[tail:tail + end, x])[0] + tail
+        if off / unit < place < half_tail - 0.5 / unit and len(on):
+            rows.append((place, on[-1] + 1, on[0]))
+    tails = edges(rows, along) if len(rows) > 8 else [[0.0, 0.0]] * 2
+    (la, lb), (ta, tb) = tails
+    root, tip = lb - tb, (la - ta) * half_tail + lb - tb
+    if root < 0.05 * length or not 0.15 * root < tip < 1.1 * root:
+        # not a tailplane: the fin or the fuselage ran into it
+        tails = [[-0.4, round(s0 + 0.13 * length, 3)],
+                 [-0.2, round(s0 + 0.03 * length, 3)]]
 
     def painted(a, b):
         """The paint of a part of the fuselage from the belly up."""
@@ -198,26 +364,32 @@ def measure_plane(sheets: Sheets, keys) -> dict:
     def other_sterns(spec):
         """The tail in a paint of its own, as far as some ring of it."""
         for rings, b in ((2, 0.22), (4, 0.36)):
-            yield {**spec, "stern": [rings, painted(b - 0.1, b)]}
+            paint = painted(b - 0.1, b)
+            if any(not alike(_at(paint, up), _at(spec["paint"], up), 150)
+                   for up in (0.2, 0.5, 0.8)):
+                yield {**spec, "stern": [rings, paint]}
 
     pods = fin_colour if max(fin_colour) - min(fin_colour) > 30 \
         else [150, 152, 156]
     spec = {
         "s": [round(s0, 3), round(s0 + length, 3)], "r": round(r, 3),
         "paint": painted(0.78, 0.95), "stern": None,
-        "windows": 1,
+        "windows": cabins(
+            rgb, drawn, range(crown + 1, int(crown + 0.85 * thick)),
+            np.arange(int(x0 + 0.12 * (x1 - x0)), int(x0 + 0.95 * (x1 - x0))),
+            s_of, crown, thick, unit),
         "lead": [round(v, 3) for v in lead],
         "trail": [round(v, 3) for v in trail],
         "span": round(span, 3), "rise": round(float(rise), 3),
         "wing": stripes,
-        "tail": [round(half_tail, 3), 0.09, 0.4],
+        "tail": moved([round(half_tail, 3), *tails], 0.0, round(s0, 3)),
         "tail_colour": chosen(tail_px or row),
-        "fin": [round(float(fin), 3), 0.16, 0.06, 0.4],
+        "fin": fin,
         "fin_colour": fin_colour,
-        "pods": [0.55, 0.05, 1.1], "pod_colour": pods, "propeller": None}
-    return fitted(partial(model, sheets.family, keys),
-                  drawn_views(sheets, keys, "emptyimage[%s]"), spec,
-                  (other_leads, other_sterns, other_paints, other_whites,
-                   tried("windows", 0), other_tails, other_fins, other_pods,
-                   other_pod_colours, tried("propeller", [222, 214, 150],
-                                            [226, 226, 222], [130, 134, 142])))
+        "pods": [0.55, 0.05, 1.1], "pod_colour": pods,
+        "propeller": PROPELLERS[0]}
+    build = partial(model, sheets.family, keys)
+    views = drawn_views(sheets, keys, "emptyimage[%s]")
+    return levelled(build, views, fitted(build, views, spec, (
+        other_leads, other_sterns, other_paints, other_tails, other_pods,
+        other_pod_colours, tried("propeller", *PROPELLERS))))

@@ -23,15 +23,13 @@ class Sheets(Directory):
     """The vehicles of a directory of `FAMILIES` and how its cells are
     measured."""
 
-    def __init__(self, rev: str, family: str, grain: int | None = None):
+    def __init__(self, rev: str, family: str):
         super().__init__(family, FAMILIES[family], rev)
         self.family = family
         self.road = "road" in family or family == "citycars"
         camera, _ = CELLS[self.cell]
-        # px to a sample: a ship is large, and its parts are not finer
-        self.grain = grain or (2 if self.cell == 250 else 1)
-        self.cx, self.cy = camera.cx / self.grain, camera.cy / self.grain
-        self.unit = float(PIXELS_PER_UNIT) / self.grain
+        self.cx, self.cy = camera.cx, camera.cy
+        self.unit = float(PIXELS_PER_UNIT)
         self.side = float(self.unit * np.cos(ELEV))    # a unit of height
         self.roof = float(self.unit * np.sin(ELEV))    # a unit of depth
 
@@ -39,9 +37,6 @@ class Sheets(Directory):
         """The keys of each object that has direction images."""
         return (keys for keys in super().objects()
                 if "emptyimage[s]" in keys or "image[s]" in keys)
-
-    def view(self, ref: str):
-        return tuple(a[::self.grain, ::self.grain] for a in super().view(ref))
 
 
 # --- Colours --------------------------------------------------------------------
@@ -110,10 +105,10 @@ def chosen(px):
 
 # --- Bands ----------------------------------------------------------------------
 
-COLOURS = 4             # of a band: the paint, windows, doors, a sign
+COLOURS = 5             # of a band: the paint, windows, doors, a sign
 GAP_ERROR = 120.0       # error of a pixel where one of two is a gap
 OWNER_ERROR = 60.0      # one is a player's colour, the other not
-BAND_COST = 9.0         # error a pixel a further band has to save
+BAND_COST = 5.0         # error a pixel a further band has to save
 
 
 def band_of(rows):
@@ -196,14 +191,18 @@ def fit(build, views, spec) -> float:
                     for h, ref in views.items()])
 
 
+GAIN = 0.002
+
+
 def fitted(build, views, spec, options):
     """`spec` with the choice of each of `options`, functions of the spec
     that list what it may be instead, whose model lies the best over all
-    the views."""
+    the views; `(option, gain)` for one that has to gain more than most."""
     best = fit(build, views, spec)
     for option in options:
+        option, gain = option if isinstance(option, tuple) else (option, GAIN)
         for other in option(spec):
-            if (got := fit(build, views, other)) > best + 0.002:
+            if (got := fit(build, views, other)) > best + gain:
                 spec, best = other, got
     return spec
 

@@ -283,34 +283,56 @@ The rear views of pak128 were often drawn from higher up than its side views
 so a cab stands lower behind its load in the model than there.
 The cab of a lorry is one block without a bonnet below it
 where its colours do not change (`PMNV_50_Mack`),
-the stakes of the timber wagons stand too high seen along the train
-(`Plank_waggon_0`, `Sentinel_Wood_Trailer`),
-and the drum of a concrete mixer is a barrel of one width.
+the drum of a concrete mixer is a barrel of one width,
+and a single stake (`Sentinel_Wood_Lorry`) stands in the middle of the deck.
+The two decks of a car transporter (`Car_Transporter_0`)
+hide what stands between them in half of the views.
+Some diamond pantographs are read as single arms (`EM400_1`).
 Next move: let `measure.end_walls` raise a section
-that the view from behind shows higher than the side view does,
-and fit the height of posts that stand abreast.
+that the view from behind shows higher than the side view does.
 
-**Lettering and small windows of vehicles.**
-A band keeps a stretch of another colour only if it is a few pixels long,
-so letters blur into the paint
-("COOLED" on the refrigerated A330, the names on the wings of
-`SAC-Douglas_DC-3_128_set` and the Constellation)
-and some coaches lost their small windows.
+**Lettering on vehicles.**
+A band keeps a stretch of another colour from one pixel on,
+so large letters can be read from the side ("IORE" on the ore train),
+but in the slanted headings of the hex view, of 64 px to a unit,
+the strokes fall between the pixels,
+and those on the wings and fuselages of aircraft
+("COOLED" on the refrigerated A330, "TWA" on the Constellation,
+"AIRBUS" on the Beluga) are left out.
 Next move: a mark of its own in the spec, as `lamps` are:
-a text with its place and colour, drawn a pixel wide,
-and for windows a pitch and a width instead of every stretch.
+a text with its place and colour, drawn a pixel wide in every heading.
+
+**What the aircraft miss.**
+`vehicles/hex_vehicles/plane.py` has one round fuselage of one width:
+the Beluga (`SAC-Airbus_A300-600ST_128_set`) has no hump
+and the 747 none before the wing,
+the striped fins of the Constellation are one red,
+and `measure_plane.cabins` misses a row of windows
+that is little darker than the paint it is in
+(the lower deck of `SAC-Boeing_747-200_128_set` behind the wing,
+`SAC-BAC_1-11`).
+The wings are of one shade where pak128 drew them darker towards a side,
+the black tops of the nacelles of the Ju-52 are lost,
+and the engines of `SAC-Rohrbach_Rocco_128_set`,
+which pak128 has on struts over the wing with white propellers,
+hang below it.
+Next move: read the top of the fuselage along the side view
+as the sections of the other vehicles are, and give `SHAPE` its height.
 
 **The houses of ships are boxes.**
-`vehicles/hex_vehicles/ship.py` makes every house of a ship as wide as `house`,
-one share of the beam for the whole ship,
+`vehicles/hex_vehicles/ship.py` gives each house a width,
+but walls straight up from the deck and one step to a section,
+so the bridge of `MHz-R2A_Push-Tug` is a block to the deck
+where pak128's stands on posts,
 and derricks stand in the plane amidships,
 where those of `New_Zealand_Star` and `Edmund_Fitzgerald` reach across.
-A bridge that is short and has a funnel in one section with it
-is a red block on `RVg-Steam_Passanger_Ship_0`,
-the tank barges have no tank on their deck,
-and the hatch amidships of `Black_Osprey` stands a little high.
-Next move: read from the `se` view how wide each house is,
-where nothing before it hides it.
+The hatch amidships of `Black_Osprey` stands a little high,
+and the two rows of hatches of `Owari_Maru` with a dark gap between them
+are read as hatches and gaps across the whole deck.
+The funnels of the two `RVg-Steam` ships and the tanks of the barges
+are placed by hand (`FUNNELS`, `TANKS`).
+Next move: a derrick as a kind of its own in `measure.rigging`,
+with its foot amidships and its boom to a side, as `arms` are for trains.
 
 **What the trees miss.**
 `landscape/trees/hex_trees` reads clumps, stems and boughs off one view.
