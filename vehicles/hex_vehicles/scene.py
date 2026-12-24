@@ -16,7 +16,7 @@ from pathlib import Path
 from tools.threed.sprite_diff import Sprite
 from tools.threed.sprite_kit import bake_headings, objects
 
-from . import bikes, body, plane, ship, team, transporter, vessels
+from . import bikes, body, plane, sail, ship, team, transporter, vessels
 
 HERE = Path(__file__).resolve().parent
 REPO = HERE.parents[1]
@@ -94,14 +94,22 @@ def model(family: str, keys, spec, empty=None):
     return m
 
 
+def states_of(family: str, keys, specs) -> dict:
+    """What builds the model of an object for each image key it draws."""
+    name = keys.get("name")
+    if name in sail.SHIPS:
+        return {key: partial(sail.model, name)
+                for key in ("emptyimage", "freightimage")
+                if any(k.startswith(key) for k in keys)}
+    own = specs.get(name, {})
+    return {key: partial(model, family, keys, spec, own.get("emptyimage"))
+            for key, spec in own.items()}
+
+
 def bake(family: str, dat: Path, specs) -> None:
-    states = {}
-    for keys in objects(dat):
-        own = specs.get(keys.get("name"))
-        if own:
-            states[keys["name"]] = {
-                key: model(family, keys, spec, own.get("emptyimage"))
-                for key, spec in own.items()}
+    states = {keys["name"]: {key: build() for key, build in own.items()}
+              for keys in objects(dat)
+              if (own := states_of(family, keys, specs))}
     if states:
         bake_headings(dat, states, FAMILIES[family])
 
@@ -123,7 +131,7 @@ def group(family: str, keys) -> str:
     if stem == "rail-psg+mail":
         return "multiple units" if powered else "coaches"
     if stem.startswith("ships"):
-        return "sailing ships" if keys["name"] in ship.SAILS else "ships"
+        return "sailing ships" if keys["name"] in sail.SHIPS else "ships"
     return {"rail-cargo": "goods wagons", "road-psg+mail": "buses",
             "road-cargo": "lorries" if powered else "lorry trailers",
             "road-horses": "horses", "citycars": "private cars",
@@ -136,12 +144,10 @@ def originals() -> list[Sprite]:
         specs = specs_of(family)
         for dat in sorted((REPO / family).glob("*.dat")):
             for keys in objects(dat):
-                own = specs.get(keys.get("name"), {})
-                for key, spec in own.items():
-                    out.append(Sprite(group(family, keys), family, cell,
-                                      keys["name"], key + "[%s]",
-                                      partial(model, family, keys, spec,
-                                              own.get("emptyimage"))))
+                out += [Sprite(group(family, keys), family, cell,
+                               keys["name"], key + "[%s]", build)
+                        for key, build in states_of(family, keys,
+                                                    specs).items()]
     return out
 
 

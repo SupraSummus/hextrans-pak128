@@ -300,36 +300,51 @@ Next move: a mark of its own in the spec, as `lamps` are:
 a text with its place and colour, drawn a pixel wide in every heading.
 
 **What the aircraft miss.**
-`vehicles/hex_vehicles/plane.py` has one round fuselage of one width:
-the Beluga (`SAC-Airbus_A300-600ST_128_set`) has no hump
-and the 747 none before the wing,
-the striped fins of the Constellation are one red,
-and `measure_plane.cabins` misses a row of windows
-that is little darker than the paint it is in
-(the lower deck of `SAC-Boeing_747-200_128_set` behind the wing,
-`SAC-BAC_1-11`).
-The wings are of one shade where pak128 drew them darker towards a side,
-the black tops of the nacelles of the Ju-52 are lost,
-and the engines of `SAC-Rohrbach_Rocco_128_set`,
-which pak128 has on struts over the wing with white propellers,
-hang below it.
-Next move: read the top of the fuselage along the side view
-as the sections of the other vehicles are, and give `SHAPE` its height.
+`vehicles/hex_vehicles/plane.py` has one round fuselage of one paint
+between the nose and the tail.
+The Beluga (`SAC-Airbus_A300-600ST_128_set`) is as high as pak128's
+but its forehead is too blunt:
+a nose that falls from 0.80 of the length on scores less,
+for the cockpit, at the `VISOR`th ring, then lies on the forehead.
+The hump of the 747 ends in a step and has no windows of its own,
+winglets (`SAC-Boeing_747-400_128_set`) are missing,
+and the noses of the Ju-52 and of its nacelles are not black.
+Next move: let each entry of `NOSES` say which ring has the cockpit,
+and add a nose for the Beluga.
 
 **The houses of ships are boxes.**
 `vehicles/hex_vehicles/ship.py` gives each house a width,
 but walls straight up from the deck and one step to a section,
 so the bridge of `MHz-R2A_Push-Tug` is a block to the deck
-where pak128's stands on posts,
-and derricks stand in the plane amidships,
-where those of `New_Zealand_Star` and `Edmund_Fitzgerald` reach across.
-The hatch amidships of `Black_Osprey` stands a little high,
-and the two rows of hatches of `Owari_Maru` with a dark gap between them
-are read as hatches and gaps across the whole deck.
+where pak128's stands on posts.
+A derrick reaches across the ship where it stands clear (`ship.gantry`),
+but those of `New_Zealand_Star` that touch a house are left as fragments
+in the plane amidships.
+The hatch amidships of `Black_Osprey` stands too high,
+for what lies on its far edge is drawn over its middle.
 The funnels of the two `RVg-Steam` ships and the tanks of the barges
 are placed by hand (`FUNNELS`, `TANKS`).
 Next move: a derrick as a kind of its own in `measure.rigging`,
 with its foot amidships and its boom to a side, as `arms` are for trains.
+
+**Sailing ships are rigged by hand.**
+`vehicles/hex_vehicles/sail.py` holds the masts, sails and yards of five ships
+as a table, for no one view shows how a yard stands.
+pak128 braces the yards another way when a ship is seen from behind,
+which `Tacking` follows only from side to side,
+and its sails have a slight texture, ours are flat.
+Next move: let `Tacking` ask whether the ship sails away from the camera,
+and shade each sail in two or three cloths.
+
+**Vehicles whose thin parts are plain.**
+`ship.gantry` draws two posts and a beam, or a wall,
+where pak128's gantries are open frames with braces.
+The monorail hangs from a rod up to the beam that pak128 did not draw,
+which costs it in the score and is right.
+The horses (`team.py`) are modelled by hand,
+their legs and shafts near a pixel wide.
+Next move: a braced frame as a third kind in `other_rigs`,
+tried on `Edmund_Fitzgerald` first.
 
 **What the trees miss.**
 `landscape/trees/hex_trees` reads clumps, stems and boughs off one view.
