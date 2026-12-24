@@ -68,12 +68,12 @@ Image[6]=> wkz_icons.2.6
 Image[7]=-
 Image[8]=> wkz_icons.2.8
 Image[9]=> wkz_icons.2.9
-Image[10]=> wkz_icons.2.10
+Image[10]=> terraform_icons_hex.1.7
 Image[11]=> wkz_icons.2.11
-Image[12]=> wkz_icons.2.12
+Image[12]=> terraform_icons_hex.0.4
 Image[13]=> wkz_icons.2.13
 Image[14]=> wkz_icons.2.14
-Image[15]=> wkz_icons.2.15
+Image[15]=> terraform_icons_hex.0.6
 Image[16]=> terraform_icons_hex.0.3
 Image[17]=> wkz_icons.2.17
 Image[18]=> wkz_icons.2.18
@@ -173,21 +173,21 @@ Image[13]=-
 Image[14]=-
 Image[15]=-
 # wayremover tool icons
-Image[16]=> wkz_icons.4.16	# remove rail
+Image[16]=> terraform_icons_hex.1.1	# remove rail
 Image[17]=> wkz_icons.4.17	# remove monorail
-Image[18]=> wkz_icons.4.18	# remove water
-Image[19]=> wkz_icons.4.19	# remove airplane
-Image[20]=> wkz_icons.4.20	# remove road
-Image[21]=> wkz_icons.4.21	# remove tram
+Image[18]=> terraform_icons_hex.1.2	# remove water
+Image[19]=> terraform_icons_hex.1.3	# remove airplane
+Image[20]=> terraform_icons_hex.1.4	# remove road
+Image[21]=> terraform_icons_hex.1.5	# remove tram
 # slice underground up and down
-Image[22]=> wkz_icons.4.22
-Image[23]=> wkz_icons.4.23
+Image[22]=> terraform_icons_hex.0.7
+Image[23]=> terraform_icons_hex.1.0
 Image[24]=> wkz_icons.4.24
 # increase decrease population
 Image[25]=> wkz_icons.4.25
 Image[26]=> wkz_icons.4.26
 # builds city road
-Image[27]=> wkz_icons.4.27
+Image[27]=> terraform_icons_hex.1.6
 # wayobject remover tool icons moved to general tools
 Image[28]=-
 # Settings toolbar
@@ -208,7 +208,7 @@ Image[41]=-
 Image[42]=-
 Image[43]=-
 # full underground view
-Image[44]=> wkz_icons.4.44
+Image[44]=> terraform_icons_hex.0.5
 # start new game
 Image[45]=> wkz_icons.4.45
 # maglev and narrow gauge
@@ -217,27 +217,27 @@ Image[47]=> wkz_icons.5.1
 Image[48]=> wkz_icons.5.2
 Image[49]=> wkz_icons.5.3
 # terraforming toolbar, written by hex_terraform/scene.py
-Image[50]=> terraform_icons_hex.1.0
-Image[51]=> terraform_icons_hex.1.1
-Image[52]=> terraform_icons_hex.1.2
-Image[53]=> terraform_icons_hex.1.3
-Image[54]=> terraform_icons_hex.1.4
-Image[55]=> terraform_icons_hex.1.5
-Image[56]=> terraform_icons_hex.1.6
-Image[57]=> terraform_icons_hex.1.7
-Image[58]=> terraform_icons_hex.2.0
-Image[59]=> terraform_icons_hex.2.1
-Image[60]=> terraform_icons_hex.2.2
-Image[61]=> terraform_icons_hex.2.3
-Image[62]=> terraform_icons_hex.2.4
-Image[63]=> terraform_icons_hex.2.5
-Image[64]=> terraform_icons_hex.2.6
-Image[65]=> terraform_icons_hex.2.7
-Image[66]=> terraform_icons_hex.3.0
-Image[67]=> terraform_icons_hex.3.1
-Image[68]=> terraform_icons_hex.3.2
-Image[69]=> terraform_icons_hex.3.3
-Image[70]=> terraform_icons_hex.3.4
-Image[71]=> terraform_icons_hex.3.5
-Image[72]=> terraform_icons_hex.3.6
-Image[73]=> terraform_icons_hex.3.7
+Image[50]=> terraform_icons_hex.2.0
+Image[51]=> terraform_icons_hex.2.1
+Image[52]=> terraform_icons_hex.2.2
+Image[53]=> terraform_icons_hex.2.3
+Image[54]=> terraform_icons_hex.2.4
+Image[55]=> terraform_icons_hex.2.5
+Image[56]=> terraform_icons_hex.2.6
+Image[57]=> terraform_icons_hex.2.7
+Image[58]=> terraform_icons_hex.3.0
+Image[59]=> terraform_icons_hex.3.1
+Image[60]=> terraform_icons_hex.3.2
+Image[61]=> terraform_icons_hex.3.3
+Image[62]=> terraform_icons_hex.3.4
+Image[63]=> terraform_icons_hex.3.5
+Image[64]=> terraform_icons_hex.3.6
+Image[65]=> terraform_icons_hex.3.7
+Image[66]=> terraform_icons_hex.4.0
+Image[67]=> terraform_icons_hex.4.1
+Image[68]=> terraform_icons_hex.4.2
+Image[69]=> terraform_icons_hex.4.3
+Image[70]=> terraform_icons_hex.4.4
+Image[71]=> terraform_icons_hex.4.5
+Image[72]=> terraform_icons_hex.4.6
+Image[73]=> terraform_icons_hex.4.7
