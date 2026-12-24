@@ -14,6 +14,7 @@ the lifted deck go to the front images, over the vehicles and the boats.
 """
 from __future__ import annotations
 
+import math
 from dataclasses import dataclass, replace
 from functools import partial
 from pathlib import Path
@@ -39,7 +40,7 @@ INFRASTRUCTURE = Path(__file__).resolve().parents[2]
 
 WHITE_STEEL, CAP = (226, 224, 216), (232, 230, 224)
 FOOT = (170, 146, 130)
-CABLE, STEEL = PLAYER[0][6:]
+STEEL = PLAYER[0][7]
 FLOOR, UNDER = (150, 150, 150), (120, 120, 120)
 LINE = (216, 216, 212)
 WHITE, BLACK = (246, 246, 242), (22, 22, 24)
@@ -129,23 +130,30 @@ def deck(m: Model, st: Drawbridge, road: Frame, water: Frame, z: float,
             truss(m, ts, z, own)
     if not paved:
         for c, d in zip(*frames):
-            vd.beam(m, (*c, z + TRUSS), (*d, z + TRUSS), 0.018, STEEL,
+            vd.beam(m, (*c, z + TRUSS), (*d, z + TRUSS), 0.013, STEEL,
                     "front")
 
 
 def truss(m: Model, ts, z: float, layer: str) -> None:
-    """One side of the box a track runs in: a low girder, a post at each
-    of `ts` and crossed cables between them, the end ones stouter."""
+    """One side of the box a track runs in: a plate girder below and a
+    plate at each end, a post at each of `ts` and crossed cables between
+    them."""
     a, b = ts[0], ts[-1]
-    vd.beam(m, (*a, z + 0.05), (*b, z + 0.05), 0.02, STEEL, layer)
-    vd.beam(m, (*a, z + 0.015), (*b, z + 0.015), 0.02, STEEL, layer)
-    vd.beam(m, (*a, z + TRUSS), (*b, z + TRUSS), 0.024, STEEL, layer)
-    for k, c in enumerate(ts):
-        half = 0.028 if k in (0, len(ts) - 1) else 0.018
-        vd.beam(m, (*c, z), (*c, z + TRUSS), half, STEEL, layer)
+    length = math.dist(a, b)
+    fr = Frame(tuple(b - a), origin=tuple(a))
+
+    def plate(s0, s1, z0, z1, half=0.012):
+        add_block(m, fr, s0, s1, -half, half, z + z0, z + z1, STEEL, layer)
+    plate(0.0, length, 0.0, 0.055)
+    plate(0.0, length, 0.055, 0.075, 0.02)
+    for s in (0.0, length - 0.075):
+        plate(s, s + 0.075, 0.075, TRUSS)
+    vd.beam(m, (*a, z + TRUSS), (*b, z + TRUSS), 0.016, STEEL, layer)
+    for c in ts[1:-1]:
+        vd.beam(m, (*c, z), (*c, z + TRUSS), 0.015, STEEL, layer)
     for c, d in zip(ts, ts[1:]):
         for lo, hi in ((c, d), (d, c)):
-            vd.beam(m, (*lo, z + 0.07), (*hi, z + TRUSS - 0.02), 0.005, CABLE,
+            vd.beam(m, (*lo, z + 0.07), (*hi, z + TRUSS - 0.02), 0.005, STEEL,
                     layer)
 
 
