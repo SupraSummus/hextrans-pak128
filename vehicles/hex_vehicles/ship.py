@@ -10,7 +10,7 @@ from __future__ import annotations
 import math
 
 from tools.threed.special_colours import lit
-from tools.threed.sprite_kit import Body
+from tools.threed.sprite_kit import Body, Shades
 
 from .body import bed_ends, main_colour, pieces, trough
 
@@ -34,8 +34,12 @@ STACK = 0.13            # a house shorter than this is no house
 # this height would (`render.ELEV`).
 INSET = math.tan(math.radians(29.5))
 
-# How far the yards are turned to the wind.
-BRACE = math.radians(75)
+# Of the square sails of a rig: how many one over the other, how far the
+# yards are turned to the wind, and how far the sails belly before them, in
+# shares of half their width: so they show from everywhere.
+SQUARE = {"square": (3, math.radians(62), 0.5),
+          "topsail": (2, math.radians(62), 0.5),
+          "ship": (5, math.radians(40), 0.8)}
 # Paddle boxes, `(from, to, top, out, box, trim, round)`: where in shares of
 # the length from the stern, how high and how far over the side.
 PADDLES = {
@@ -45,6 +49,23 @@ PADDLES = {
                                (176, 158, 122), True),
     "RVg-Steam_Passanger_Ship_0": (0.38, 0.62, 0.085, 0.035, (84, 72, 56),
                                    (176, 158, 122), True),
+}
+# Funnels that run into the mast or the house by them in every view, `(place,
+# half its width, top, paint, soot)`, the place in shares of the length.
+FUNNELS = {
+    "RVg-Steam_Goods_Ship_0": (
+        (0.445, 0.030, 0.25, (91, 103, 82), (42, 48, 34)),
+        (0.605, 0.030, 0.25, (91, 103, 82), (42, 48, 34))),
+    "RVg-Steam_Passanger_Ship_0": (
+        (0.440, 0.032, 0.27, (112, 33, 31), (72, 22, 20)),),
+}
+# Tanks that lie on the deck, `(from, to, radius, height of the middle, paint,
+# deck, rail)`: the reader takes them for a hull as high.
+TANKS = {
+    "MHz-OT5_Oil_Barge": (0.345, 0.855, 0.066, 0.115, (112, 112, 122),
+                          (118, 116, 130), (22, 98, 60)),
+    "MHz-MT7_Milk_Barge": (0.345, 0.855, 0.066, 0.115, (222, 222, 222),
+                           (232, 232, 240), (22, 98, 60)),
 }
 # A wheel behind the stern: how far it reaches forwards, its height.
 STERN_WHEEL = {"Willamette_Chief": (0.10, 0.105)}
@@ -67,37 +88,47 @@ DECKS = {
         (0.13, 0.80, 0.06, 0.180, 0.202, TAN, (96, 52, 12), 0.052, 0.018,
          BLUE)),
 }
-# The hull and the house they stand on, for the fit would hide them.
+# The hull and the house they stand on, for the fit would hide them, and
+# masts a funnel stands before.
 UNDER = {
     "Freya": {"deck": 0.11, "plan": ["pointed", "slim"], "house": 0.7},
     "Willamette_Chief": {"deck": 0.06, "house": 0.5},
+    "RVg-Steam_Goods_Ship_0": {"posts": [
+        [s - 0.08, s + 0.08, 0.10, top, 0, 0.0, [246, 246, 220]]
+        for s, top in ((-0.40, 0.471), (-0.11, 0.56), (0.34, 0.471))]},
 }
 RED_BLADE, BLADE = (122, 74, 26), (58, 36, 18)
 
 PAPER, INK = (206, 206, 212), (58, 58, 66)
-THIN = 0.007            # half the thickness of a mast
+THIN = 0.008            # half the thickness of a mast
 ROOT = 0.05             # how far a funnel goes down into its house
 YARD = 0.17             # length of an arm
 
 WOOD, CANVAS = (112, 92, 58), (206, 202, 186)
 
 # Masts as (fraction of the length, height, rig), and the jibs' reach over
-# the bow; colours of the hull, its waterline, the deck, the sails.
+# the bow; the colours of the hull and up to what share of its height each
+# goes, of the deck, the sails.
 SAILS = {
     "brigantin": (((0.62, 0.62, "square"), (0.30, 0.56, "gaff")), 0.16,
-                  (44, 40, 38), (196, 190, 176), (172, 148, 104), CANVAS),
+                  (((44, 40, 38), 0.72), ((196, 190, 176), 1.0)),
+                  (172, 148, 104), CANVAS),
     "brick_goelette": (((0.62, 0.62, "topsail"), (0.30, 0.56, "gaff")), 0.16,
-                       (44, 40, 38), (196, 190, 176), (172, 148, 104), CANVAS),
+                       (((44, 40, 38), 0.72), ((196, 190, 176), 1.0)),
+                       (172, 148, 104), CANVAS),
     "RVg-Sail_Goods_Ship_0": (((0.68, 0.52, "gaff"), (0.32, 0.44, "gaff")),
-                              0.14, (104, 112, 92), (132, 136, 112),
+                              0.14, (((104, 112, 92), 0.72),
+                                     ((132, 136, 112), 1.0)),
                               (150, 136, 100), (186, 180, 158)),
     "RVg-Sail_Passanger_Ship_0": (((0.62, 0.44, "stay"), (0.30, 0.60, "gaff")),
-                                  0.14, (70, 66, 60), (92, 86, 78),
+                                  0.14, (((70, 66, 60), 0.72),
+                                         ((92, 86, 78), 1.0)),
                                   (104, 96, 84), (176, 170, 158)),
     "Sail_Post_Ship_0": (((0.80, 0.68, "ship"), (0.56, 0.70, "ship"),
                           (0.32, 0.68, "ship"), (0.12, 0.56, "gaff")), 0.12,
-                         (30, 30, 36), (236, 236, 236), (150, 120, 70),
-                         (238, 238, 234)),
+                         (((116, 24, 34), 0.18), ((236, 236, 236), 0.42),
+                          ((26, 26, 32), 0.92), ((220, 220, 216), 1.0)),
+                         (134, 106, 62), (238, 238, 234)),
 }
 
 
@@ -173,6 +204,38 @@ def rigged(m: Body, s, deck, z0, z1, canvas) -> None:
         m.bar((s, -YARD, z), (s, YARD, z), 0.026, canvas)
     m.bar((s - 0.03, 0.0, low), (s - 0.13, 0.0, (low + high) / 2), 0.014,
           WOOD)
+
+
+def on_deck(spec, a, b, floor, rail) -> dict:
+    """The `spec` of a ship with nothing but a deck and its rail between
+    `a` and `b` and before it."""
+    deck = spec["deck"]
+    secs = []
+    for sec in spec["sections"]:
+        s0, s1 = sec["s"]
+        if s1 <= a:
+            secs.append(sec)
+            continue
+        side = [[z0, min(z1, deck - 0.012), *rest] for z0, z1, *rest in
+                sec["side"] if z0 < deck - 0.012]
+        side.append([deck - 0.012, deck, rail, []])
+        flat = {"s": [max(s0, a), s1], "h": [deck, deck], "side": side,
+                "roof": [[0.0, 1.0, floor, []]]}
+        if s0 < a:
+            secs.append({**sec, "s": [s0, a]})
+        secs.append(flat)
+    return {**spec, "sections": secs,
+            "rig": [piece for piece in spec["rig"] if piece[1] < a]}
+
+
+def tank(m: Body, a, b, r, z, colour) -> None:
+    """A lying tank from `a` to `b` with round ends."""
+    shades = Shades(lit(colour, f) for f in (0.62, 0.78, 0.92, 1.0, 1.08))
+    ends = [(r * (1 - math.cos(v)), r * math.sin(v))
+            for v in (0.2, 0.7, 1.2, math.pi / 2)]
+    m.tube([(a + d, 0.0, z, q, q) for d, q in ends]
+           + [(b - d, 0.0, z, q, q) for d, q in ends[::-1]],
+           lambda i, angle: shades)
 
 
 def beam(spec):
@@ -251,7 +314,8 @@ def build(spec) -> Body:
                 sec = {**sec, "h": [around, around],
                        "side": [x for x in sec["side"] if x[0] < around]}
             if around > deck + 0.01 or sec["h"][0] > around:
-                build_house(m, sec, w, spec["house"], deck, half)
+                build_house(m, sec, w, sec.get("wide", spec["house"]), deck,
+                            half)
     for s, way in ((s0, -1), (s1, 1)):
         z = 0.0
         for z0, z1, colour, _ in hull:
@@ -260,7 +324,7 @@ def build(spec) -> Body:
             z = z1
     sails = any(z1 - z0 > 0.2 and colour and min(colour) > 170
                 for *_, z0, z1, _, _, colour in spec["posts"])
-    rig = [] if sails else spec.get("rig", [])
+    rig = [] if sails else spec["rig"]
     if rig:
         for a, b, z0, z1, colour, base in rig:
             if base and z1 - z0 < b - a and alone(spec, a, b, z1):
@@ -398,12 +462,13 @@ def build_house(m: Body, sec, w, share, deck, half) -> None:
 
 
 def sheet(m: Body, pts, colour) -> None:
-    """A sail, seen from both sides, the lee side darker."""
-    m.face(pts, colour)
-    m.face(pts[::-1], lit(colour, 0.86))
+    """A sail, seen from both sides; the light shines through it."""
+    shades = Shades(lit(colour, f) for f in (0.84, 0.90, 0.96, 1.0, 1.0))
+    m.face(pts, shades)
+    m.face(pts[::-1], shades)
 
 
-def sailing_ship(spec, masts, reach, hull, line, deck, canvas) -> Body:
+def sailing_ship(spec, masts, reach, hull, deck, canvas) -> Body:
     """A hull `reach` shorter than what was measured, which is the
     bowsprit and its jibs."""
     m = Body()
@@ -420,7 +485,7 @@ def sailing_ship(spec, masts, reach, hull, line, deck, canvas) -> Body:
         return 0.075 + 0.10 * (t - 0.45) ** 2
     for a, b in zip(at, at[1:]):
         inside = ((a + b) / 2, 0.0, 0.0)
-        for lo, hi, colour in ((0.0, 0.72, hull), (0.72, 1.0, line)):
+        for (colour, hi), lo in zip(hull, (0.0, *(h for _, h in hull))):
             for side in (1, -1):
                 m.face([(a, side * half(a), lo * top(a)),
                         (b, side * half(b), lo * top(b)),
@@ -428,7 +493,8 @@ def sailing_ship(spec, masts, reach, hull, line, deck, canvas) -> Body:
                         (a, side * half(a), hi * top(a))], colour, inside)
         m.face([(a, half(a), top(a)), (b, half(b), top(b)),
                 (b, -half(b), top(b)), (a, -half(a), top(a))], deck, inside)
-    m.box(s0 - 0.001, s0, -half(s0), half(s0), 0.0, top(s0), hull)
+    m.box(s0 - 0.001, s0, -half(s0), half(s0), 0.0, top(s0),
+          max(hull, key=lambda h: -sum(h[0]))[0])
     mid = (s0 + s1) / 2
     m.box(mid - 0.05, mid + 0.05, -0.03, 0.03, top(mid), top(mid) + 0.025,
           WOOD)
@@ -437,21 +503,26 @@ def sailing_ship(spec, masts, reach, hull, line, deck, canvas) -> Body:
     places = [(s0 + (s1 - s0) * t, h, rig) for t, h, rig in masts]
     for k, (s, h, rig) in enumerate(places):
         m.bar((s, 0.0, 0.05), (s, 0.0, h), 0.02, WOOD)
-        rows = {"square": 3, "topsail": 2, "ship": 5}.get(rig, 0)
+        rows, turn, belly = SQUARE.get(rig, (0, 0.0, 0.0))
         low = 0.16 if rig != "topsail" else 0.36
         z = [low + (h - 0.02 - low) * i / max(rows, 1)
              for i in range(rows + 1)]
         for i in range(rows):
             # braced round to the wind, bellying forwards
             wa, wb = ((0.17 - 0.09 * (v - 0.16) / 0.5) for v in z[i:i + 2])
-            for side in (-1, 1):
-                (sa, pa), (sb, pb) = (
-                    (s + 0.02 - side * w * math.sin(BRACE),
-                     side * w * math.cos(BRACE)) for w in (wa, wb))
-                sheet(m, [(s + 0.02, 0.0, z[i] + 0.008),
-                          (sa, pa, z[i] + 0.008), (sb, pb, z[i + 1]),
-                          (s + 0.03, 0.0, z[i + 1])], canvas)
-                m.bar((s + 0.02, 0.0, z[i + 1]), (sb, pb, z[i + 1]), 0.012,
+
+            def on(u, w):
+                """Where a sail `w` to either side is at the share `u`."""
+                out, fore = w * u, 0.02 + belly * w * (1 - u * u)
+                return (s + fore * math.cos(turn) - out * math.sin(turn),
+                        out * math.cos(turn) + fore * math.sin(turn))
+            edges = [u / 2 for u in range(-2, 3)]
+            for u, v in zip(edges, edges[1:]):
+                sheet(m, [(*on(u, wa), z[i] + 0.008),
+                          (*on(v, wa), z[i] + 0.008),
+                          (*on(v, wb), z[i + 1]), (*on(u, wb), z[i + 1])],
+                      canvas)
+                m.bar((*on(u, wb), z[i + 1]), (*on(v, wb), z[i + 1]), 0.012,
                       WOOD)
         behind = places[k + 1][0] if k + 1 < len(places) else s0 - 0.04
         if rig in ("gaff", "topsail"):
@@ -503,14 +574,24 @@ def model(name: str, spec) -> Body:
     if "Mail_Extension" in name:
         return Envelope(spec["w"])
     decked = next((start for start in DECKS if name.startswith(start)), None)
-    spec = {**spec, **UNDER.get(decked, {})}
-    m = build(spec)
+    spec = {**spec, **UNDER.get(decked or name, {})}
     s0 = spec["sections"][0]["s"][0]
     long = spec["sections"][-1]["s"][1] - s0
+    if name in TANKS:
+        a, b, r, z, paint, *deck = TANKS[name]
+        a, b = s0 + a * long, s0 + b * long
+        m = build(on_deck(spec, a, b, *deck))
+        tank(m, a, b, r, z, paint)
+        return m
+    m = build(spec)
     if name in PADDLES:
         a, b, top, out, *paint = PADDLES[name]
         paddle_box(m, s0 + a * long, s0 + b * long, top,
                    0.5 * spec["w"] - 0.5 * out, out, *paint)
+    for at, half, top, paint, soot in FUNNELS.get(name, ()):
+        s = s0 + at * long
+        drum(m, s - half, s + half, spec["deck"], top - 0.03, paint)
+        drum(m, s - half, s + half, top - 0.03, top, soot)
     for a, b, *rest in DECKS.get(decked, ()):
         storey(m, spec, s0 + a * long, s0 + b * long, *rest)
     for start, (reach, top) in STERN_WHEEL.items():

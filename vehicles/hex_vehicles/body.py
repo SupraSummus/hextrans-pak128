@@ -9,6 +9,7 @@ import math
 from tools.threed.render import ELEV
 from tools.threed.sprite_kit import Body, Shades
 
+ARM = 0.016         # thickness of a pole, a pixel of the hex view
 RIM = 0.010         # thickness of the boards round an open bed
 ROUND = 0.30        # share of the width a boiler's or a tank's bevel takes
 # A height is measured as if the roof were flat.  A barrel that ends as high
@@ -67,6 +68,56 @@ class Plan:
         stops = [a, *(s for s, _ in self.at[1:3] if a + 1e-6 < s < b - 1e-6),
                  b]
         return zip(stops, stops[1:])
+
+
+class Slim:
+    """A `share` of the half width of a plan."""
+
+    def __init__(self, plan: Plan, share: float):
+        self.plan, self.share, self.cut = plan, share, plan.cut
+
+    def __call__(self, s: float) -> float:
+        return self.share * self.plan(s)
+
+
+def clipped(bands, lo, hi, down=0.0) -> list:
+    """What `bands` have between `lo` and `hi`, brought `down`."""
+    return [[max(a, lo) - down, min(b, hi) - down, *rest]
+            for a, b, *rest in bands if min(b, hi) > max(a, lo)]
+
+
+def stepped(sec, w) -> list[tuple[dict, float]]:
+    """A section and the share of the width it takes; two where it is
+    narrower, `sec["wide"]`, from the ledge at the height `sec["step"]`
+    up, as a boiler over its running plate or a frame between its wheels.
+    It was measured as wide as the vehicle: a wall that stands further in
+    is seen higher, and begins where the ledge before it ends."""
+    if "wide" not in sec:
+        return [(sec, 1.0)]
+    share, step, slope = sec["wide"], sec["step"], math.tan(ELEV)
+    up = (1.0 - share) * w / 2 * slope
+    low = max(sec["h"])
+    upper = {**sec, "h": [h + up for h in sec["h"]]}
+    for side in ("side", "right"):
+        if side in sec:
+            seen = [*sec[side], *([low + a * slope, low + b * slope, *rest]
+                                  for a, b, *rest in sec["roof"])]
+            upper[side] = clipped(seen, step + up if step else 0.0,
+                                  low + 2 * up, up if step else 0.0)
+    a, b = 2 * up / slope, sec["roof"][-1][1]
+    upper["roof"] = clipped(sec["roof"], min(a, 0.8 * b), b, min(a, 0.8 * b))
+    for end in ("front", "back"):
+        if end in sec:
+            upper[end] = [
+                [z0, z1, c, [[*(min(max((v - 0.5) / share + 0.5, 0.0), 1.0)
+                                for v in run[:2]), *run[2:]] for run in runs]]
+                for z0, z1, c, runs in sec[end]]
+    if not step:
+        return [(upper, share)]
+    ledge = next((band for band in sec["side"] if band[1] > step + up / 2),
+                 sec["side"][-1])
+    lower = {**sec, "h": [step, step], "roof": [[0.0, 1.0, *ledge[2:]]]}
+    return [(lower, 1.0), (upper, share)]
 
 
 def section(m: Body, sec, bevel, plan: Plan, ends=(True, True)) -> None:
@@ -240,17 +291,25 @@ def wheel(m: Body, s, r, tyre, hub, plan: Plan) -> None:
                 m.face([pts[0], pts[i], pts[i + 1]], colour, (s, 0.0, r))
 
 
-def pantograph(m: Body, s0, s1, z0, z1, w, colour) -> None:
-    """Two frames that meet under the collector, their knees apart, or a
-    single one, which is drawn narrower."""
-    mid = (s0 + s1) / 2
-    knees = [s0 + 0.006, s1 - 0.006] if s1 - s0 > 0.07 else [s1 - 0.006]
-    knee = (z0 + z1) / 2
-    for p in (-0.2 * w, 0.2 * w):
-        for s in knees:
-            m.bar((mid + 0.4 * (s - mid), p, z0), (s, p, knee), 0.012, colour)
-            m.bar((s, p, knee), (mid, 0.5 * p, z1), 0.012, colour)
-    m.bar((mid, -0.3 * w, z1), (mid, 0.3 * w, z1), 0.014, colour)
+def pantograph(m: Body, s0, s1, z0, z1, kind, w, colour) -> None:
+    """The arms between a roof at `z0` and the collector across it at
+    `z1`: a `diamond`, or a single arm with its knee `ahead` of its foot
+    or `behind` it."""
+    knee = z0 + 0.45 * (z1 - z0)
+    mid, half = (s0 + s1) / 2, (s1 - s0) / 2
+    if kind == "diamond":
+        head = mid
+        arms = [((mid + 0.3 * way * half, 0.22 * w), way * half + mid)
+                for way in (1, -1)]
+    else:
+        way = 1 if kind == "ahead" else -1
+        head = mid - 0.6 * way * half
+        arms = [((mid - way * half, 0.0), mid + way * half)]
+    for (foot, out), s in arms:
+        for p in sorted({out, -out}):
+            m.bar((foot, p, z0), (s, p, knee), ARM, colour)
+            m.bar((s, p, knee), (head, 0.5 * p, z1), ARM, colour)
+    m.bar((head, -0.42 * w, z1), (head, 0.42 * w, z1), ARM, colour)
 
 
 def bed_ends(secs, i: int) -> tuple[bool, bool]:
@@ -260,36 +319,47 @@ def bed_ends(secs, i: int) -> tuple[bool, bool]:
                  for j in (i - 1, i + 1))
 
 
-def build(spec, *, electric=False, round_=()) -> Body:
+def build(spec, *, round_=()) -> Body:
     """`round_` holds the numbers of the sections with a round back."""
     m = Body()
     w, plan = spec["w"], Plan(spec)
-    secs = [{**sec, "h": [h + BARREL * w for h in sec["h"]]}
-            if i in round_ else sec
-            for i, sec in enumerate(spec["sections"])]
-    bevels = [0.0 if "bed" in sec
-              else (ROUND if i in round_ else spec["bevel"]) * w
-              for i, sec in enumerate(secs)]
+    secs, parts = spec["sections"], []
     for i, sec in enumerate(secs):
-        section(m, sec, bevels[i], plan, bed_ends(secs, i))
+        for part, share in stepped(sec, w):
+            across = share * w
+            top = i in round_ and max(part["h"]) >= max(sec["h"])
+            if top:
+                part = {**part, "h": [h + BARREL * across for h in part["h"]]}
+            bevel = 0.0 if "bed" in part else \
+                (ROUND if top else spec["bevel"]) * across
+            parts.append((i, part, share, bevel))
+    for i, sec, share, bevel in parts:
+        own = plan if share == 1.0 else Slim(plan, share)
+        section(m, sec, bevel, own, bed_ends(secs, i))
         colour = main_colour(sec["side"])
         for end, other, key in ((1, i + 1, "front"), (0, i - 1, "back")):
-            # What the neighbour covers, up to the shoulders of its roof.
-            crown = shoulder = 0.0
-            if 0 <= other < len(secs):
-                crown = secs[other]["h"][1 - end]
-                shoulder = crown - bevels[other]
+            # What a neighbour as wide covers, up to the shoulders of its
+            # roof.
+            crown, shoulder = max(
+                ((part["h"][1 - end], part["h"][1 - end] - round_off)
+                 for k, part, wide, round_off in parts
+                 if k == other and wide >= share), default=(0.0, 0.0))
             if sec["h"][end] > crown + 0.005 \
-                    or sec["h"][end] - bevels[i] > shoulder + 0.005:
+                    or sec["h"][end] - bevel > shoulder + 0.005:
                 end_wall(m, sec["s"][end], max(shoulder, 0.0), sec["h"][end],
-                         plan(sec["s"][end]), bevels[i], sec.get(key, []),
+                         own(sec["s"][end]), bevel, sec.get(key, []),
                          colour, end == 1)
+    secs = [part for i, part, *_ in parts]
     for item in spec.get("vats", ()):
         vat(m, *item)
     for item in spec["lamps"]:
         lamp(m, item, plan)
     for item in spec["wheels"]:
         wheel(m, *item, plan)
+    for s0, s1, z1, kind, colour in spec.get("arms", ()):
+        roof = max((max(sec["h"]) for sec in secs
+                    if sec["s"][0] < s1 and s0 < sec["s"][1]), default=0.0)
+        pantograph(m, s0, s1, min(roof, z1 - 0.02), z1, kind, w, colour)
     for s0, s1, z0, z1, lean, across, colour in spec["posts"]:
         if colour is None:
             continue
@@ -302,37 +372,45 @@ def build(spec, *, electric=False, round_=()) -> Body:
                 max((z0 + z1) / 2, 0.03)
             m.bar((min(s0, at), 0.0, z), (max(s1, at), 0.0, z), 0.02, colour)
             continue
-        z0 = min(z0, roof)
+        under = [max(sec["h"]) for sec in secs
+                 if sec["s"][0] < s1 and s0 < sec["s"][1]]
+        z0 = min(z0, max(under) if across and under else roof)
         wide = s1 - s0
         places = (-across * w / 2, across * w / 2) if across else (0.0,)
         if lean and wide > 0.035:
             ends = ((s0, z0), (s1, z1)) if lean > 0 else ((s1, z0), (s0, z1))
             for p in places:
-                m.bar(*((s, p, z) for s, z in ends), 0.012, colour)
-        elif electric and wide > 0.035:
-            pantograph(m, s0, s1, z0, z1, w, colour)
+                m.bar(*((s, p, z) for s, z in ends), ARM, colour)
         else:
             mid = (s0 + s1) / 2
-            half = min(max(wide / 2, 0.006), 0.015 if across else 0.035)
+            half = min(max(wide / 2, ARM / 2), 0.009 if across else 0.035)
             for p in places:
                 m.box(mid - half, mid + half, p - half, p + half, z0, z1,
                       colour)
     return m
 
 
-def hang(m: Body, spec, beam, colour=(100, 78, 44)) -> None:
+HANGER, FRAME, WHEEL = (126, 82, 54), (120, 116, 112), (130, 4, 10)
+WHEELBASE = 0.13        # of a bogie on the rail
+
+
+def hang(m: Body, spec, beam) -> None:
     """Lift the car `m` as far off the ground as it was drawn, and hang it
-    from a rail at the height `beam`: a yoke at either end, or one where
-    the car is short."""
+    from a rail at the height `beam`: from a bogie at either end, or one
+    where the car is short."""
     lift = spec["z"]
     m.faces = [(pts + (0.0, 0.0, lift), n, c) for pts, n, c in m.faces]
     s0 = spec["sections"][0]["s"][0]
     s1 = spec["sections"][-1]["s"][1]
     roof = lift + min(sec["h"][0] for sec in spec["sections"])
-    reach = 0.28 * (s1 - s0) if s1 - s0 > 0.3 else 0.0
+    reach = 0.32 * (s1 - s0) if s1 - s0 > 0.39 else 0.0
+    half = min(WHEELBASE / 2, 0.2 * (s1 - s0))
     for at in sorted({(s0 + s1) / 2 - reach, (s0 + s1) / 2 + reach}):
-        m.box(at - 0.02, at + 0.02, -0.02, 0.02, roof, beam, colour)
-        m.box(at - 0.05, at + 0.05, -0.03, 0.03, beam - 0.02, beam, colour)
+        m.box(at - 0.011, at + 0.011, -0.011, 0.011, roof, beam, HANGER)
+        m.box(at - half, at + half, -0.010, 0.010, beam - 0.016, beam, FRAME)
+        for s in (at - half, at + half):
+            m.box(s - 0.014, s + 0.014, -0.016, 0.016, beam - 0.022,
+                  beam + 0.010, WHEEL)
 
 
 def funnel(m: Body, spec, colour=(42, 42, 44)) -> None:

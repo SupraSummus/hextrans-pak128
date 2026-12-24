@@ -7,13 +7,14 @@ from __future__ import annotations
 import math
 
 from tools.threed.riders import head
-from tools.threed.sprite_kit import Body
+from tools.threed.special_colours import lit
+from tools.threed.sprite_kit import Body, Shades
 
 HARNESS, POLE = (46, 40, 36), (84, 74, 66)
 
 # Name -> coat, mane and tail, legs below, horns, how high the head is.
 TEAMS = {
-    "Pure-bred_Horses": ((214, 212, 206), (240, 240, 236), (180, 178, 172),
+    "Pure-bred_Horses": ((184, 182, 176), (222, 222, 216), (150, 148, 142),
                          False, 0.055),
     "Horse_team": ((116, 70, 40), (190, 184, 172), (206, 200, 190), False,
                    0.045),
@@ -22,25 +23,37 @@ TEAMS = {
 }
 
 
+def hide(colour) -> Shades:
+    """A coat, dark along the belly and glossy on the back."""
+    return Shades(lit(colour, f) for f in (0.45, 0.62, 0.80, 1.0, 1.12))
+
+
 def animal(m: Body, s, p, coat, mane, legs, horns, head) -> None:
-    """One of them, its middle at `(s, p)`."""
-    b, low, top = 0.032, 0.075, 0.145
-    m.tube([(s - 0.115, p, 0.115, 0.020, 0.026), (s - 0.09, p, 0.112, b, 0.036),
-            (s + 0.05, p, 0.110, b, 0.036), (s + 0.10, p, 0.115, 0.022, 0.030)],
+    """One of them, its middle at `(s, p)`: a round croup and chest, the
+    belly drawn in between them."""
+    coat, dark = hide(coat), lit(coat, 0.62)
+    b, low, top = 0.032, 0.080, 0.145
+    m.tube([(s - 0.115, p, 0.120, 0.014, 0.016),
+            (s - 0.100, p, 0.116, 0.028, 0.028),
+            (s - 0.065, p, 0.114, b, 0.032),
+            (s - 0.010, p, 0.114, 0.029, 0.026),
+            (s + 0.050, p, 0.113, b, 0.031),
+            (s + 0.085, p, 0.116, 0.027, 0.028),
+            (s + 0.100, p, 0.120, 0.014, 0.016)],
            lambda i, a: coat)
     for at in (-0.045, 0.04):       # straps
-        m.box(s + at, s + at + 0.012, p - b - 0.003, p + b + 0.003, 0.09,
-              top + 0.004, HARNESS)
+        m.box(s + at, s + at + 0.012, p - b - 0.002, p + b + 0.002, 0.10,
+              top + 0.003, HARNESS)
     for k, (ds, dp) in enumerate(((-0.09, -1), (-0.09, 1), (0.07, -1),
                                   (0.07, 1))):
-        step = 0.018 if k in (0, 3) else -0.012
+        step = 0.026 if k in (0, 3) else -0.016
         hip = (s + ds, p + 0.018 * dp, low + 0.015)
         knee = (s + ds + step, p + 0.018 * dp, 0.04)
-        m.bar(hip, knee, 0.018, coat)
+        m.bar(hip, knee, 0.020, dark)
         m.bar(knee, (s + ds + 0.4 * step, p + 0.018 * dp, 0.0), 0.015, legs)
     neck = (s + 0.085, p, 0.125)
     poll = (s + 0.13, p, top + head + 0.02)
-    m.bar(neck, poll, 0.044, coat)
+    m.bar(neck, poll, 0.040, coat)
     m.bar((neck[0] - 0.014, p, neck[2] + 0.018),
           (poll[0] - 0.014, p, poll[2] + 0.012), 0.014, mane)
     m.bar((poll[0] - 0.012, p, poll[2] + 0.004),
@@ -96,7 +109,7 @@ def carriage(spec, closed: bool, wheels) -> Body:
     s1 = spec["sections"][-1]["s"][1]
     # The wheels were too thin to be measured: room for both pairs.
     s0 = min(spec["sections"][0]["s"][0], s1 - 0.34)
-    body, seat = (62, 60, 62), (140, 92, 58)
+    body, seat = (62, 60, 62), (112, 76, 50)
     back, front = s0 + 0.08, s1 - 0.08
     for s, r in ((back, 0.075), (front, 0.055)):
         for p in (-0.095, 0.095):
@@ -116,12 +129,14 @@ def carriage(spec, closed: bool, wheels) -> Body:
                (24, 26, 30), (a, 0.0, 0.15))
     else:
         a, b = back - 0.04, front - 0.04
-        m.box(a, b, -0.075, 0.075, 0.075, 0.11, body, (96, 66, 44))
+        m.box(a, b, -0.075, 0.075, 0.075, 0.11, body, (40, 38, 38))
         for s, h in ((a, 0.17), (a + 0.09, 0.145)):
             m.box(s, s + 0.02, -0.075, 0.075, 0.11, h, body)
-            m.box(s + 0.02, s + 0.07, -0.065, 0.065, 0.11, 0.128, seat)
-    m.box(front - 0.03, front + 0.03, -0.06, 0.06, 0.09, 0.13, body, seat)
+            m.box(s + 0.02, s + 0.055, -0.065, 0.065, 0.11, 0.128, seat)
+    m.box(front - 0.03, front + 0.03, -0.06, 0.06, 0.09, 0.13, body)
     m.bar((front + 0.03, 0.0, 0.09), (s1, 0.0, 0.085), 0.02, body)
+    # as low and narrow as pak128 drew them
+    m.faces = [(pts * (1.0, 0.8, 0.9), n, c) for pts, n, c in m.faces]
     return m
 
 

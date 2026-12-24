@@ -64,7 +64,7 @@ def model(family: str, keys, spec, empty=None):
     if m := bikes.model(name, spec) or team.model(name, spec):
         return m
     if family == "vehicles/monorail":
-        m = body.build({**spec, "posts": []})
+        m = body.build({**spec, "posts": [], "arms": []})
         body.hang(m, spec, BEAM)
         return m
     if family.startswith("vehicles/road") and engine == "electric":
@@ -88,7 +88,7 @@ def model(family: str, keys, spec, empty=None):
         round_ = barrel(spec)
     else:
         round_ = spec.get("round", ())
-    m = body.build(spec, electric=engine == "electric", round_=round_)
+    m = body.build(spec, round_=round_)
     if steam and not spec["posts"]:
         body.funnel(m, spec)
     return m

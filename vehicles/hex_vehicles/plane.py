@@ -7,7 +7,8 @@ from __future__ import annotations
 import math
 import re
 
-from tools.threed.sprite_kit import Body
+from tools.threed.special_colours import lit
+from tools.threed.sprite_kit import Body, Shades
 
 # What the name says -> (kind, distances from the axis as a fraction of
 # the half span).  The first match counts; most are twin jets.
@@ -27,15 +28,25 @@ HIGH_WING = "F-27|C-130|IL-76|DC-5|Rohrbach"
 FINS = "Constellation"  # a fin at either tip of the tailplane too
 T_TAIL = "727|BAC_1-11|DC-9|MD-80|MD-90|CRJ|IL-76"
 SQUARE_ELEV = math.radians(29.5)
-DISC = 0.065            # radius of a turning propeller
 BELLY = 0.035           # height over the runway, on its wheels
 GREY, DARK = (150, 152, 156), (52, 54, 58)
+METAL, SOOT = (208, 210, 212), (34, 34, 36)
+GLASS = (46, 50, 58)
 
 # Along the fuselage from the tail: (fraction of the length, radius,
 # how far the axis rises), the last two in fuselage radii.
 SHAPE = ((0.0, 0.12, 0.55), (0.10, 0.45, 0.38), (0.24, 0.90, 0.08),
          (0.32, 1.0, 0.0), (0.44, 1.0, 0.0), (0.88, 1.0, 0.0),
-         (0.94, 0.80, -0.08), (0.98, 0.45, -0.18), (1.0, 0.12, -0.22))
+         (0.94, 0.80, -0.08), (0.965, 0.62, -0.14), (0.985, 0.40, -0.20),
+         (1.0, 0.12, -0.24))
+VISOR = 6               # the ring of `SHAPE` with the windows of the cockpit
+
+
+def rounded(colour):
+    """The paint of a round thing in the light that falls on it, darker in
+    the shade by as much as it is lighter towards the sun."""
+    return Shades(lit(colour, 1 + f) for f in
+                  (-0.14, -0.08, -0.04, 0.0, 0.04, 0.08, 0.12))
 
 
 def plate(m: Body, root, tip, thick, colour) -> None:
@@ -49,26 +60,47 @@ def plate(m: Body, root, tip, thick, colour) -> None:
 
 
 def nacelle(m: Body, s0, s1, p, z, r, colour) -> None:
-    rings = [(s0, p, z, 0.45 * r, 0.45 * r),
-             (s0 + 0.4 * (s1 - s0), p, z, r, r),
+    """An engine: the hot end, the cowling, a lip of bare metal round the
+    dark intake."""
+    long = s1 - s0
+    rings = [(s0 - 0.25 * long, p, z, 0.35 * r, 0.35 * r),
+             (s0 + 0.05 * long, p, z, 0.62 * r, 0.62 * r),
+             (s0 + 0.05 * long, p, z, 0.85 * r, 0.85 * r),
+             (s0 + 0.45 * long, p, z, r, r),
+             (s1 - 0.12 * long, p, z, r, r),
              (s1, p, z, 0.92 * r, 0.92 * r)]
-    m.tube(rings, lambda i, a: colour)
-    turn = [math.radians(60 * k) for k in range(6)]
+    paint = (SOOT, SOOT, rounded(colour), rounded(colour), rounded(METAL))
+    m.tube(rings, lambda i, a: paint[i])
+    turn = [math.tau * k / 8 for k in range(8)]
     face = [(s1, p + 0.92 * r * math.cos(a), z + 0.92 * r * math.sin(a))
             for a in turn]
     for a, b in zip(face[1:], face[2:]):
-        m.face([face[0], a, b], DARK, (s0, p, z))
+        m.face([face[0], a, b], SOOT, (s0, p, z))
 
 
-def propeller(m: Body, s, p, z, colour) -> None:
-    """The disc a turning one is seen as; pak128 left many out."""
-    if colour:
-        disc = [(p + DISC * math.cos(math.tau * (k + 0.5) / 8),
-                 z + DISC * math.sin(math.tau * (k + 0.5) / 8))
-                for k in range(8)]
-        m.solid([(s, *q) for q in disc], [(s + 0.008, *q) for q in disc],
-                tuple(colour))
-        m.box(s, s + 0.02, p - 0.012, p + 0.012, z - 0.012, z + 0.012, DARK)
+def propeller(m: Body, s, p, z, radius, colour) -> None:
+    """The disc a turning one is seen as."""
+    disc = [(p + radius * math.cos(math.tau * (k + 0.5) / 8),
+             z + radius * math.sin(math.tau * (k + 0.5) / 8))
+            for k in range(8)]
+    m.solid([(s, *q) for q in disc], [(s + 0.008, *q) for q in disc],
+            tuple(colour))
+    m.box(s, s + 0.02, p - 0.012, p + 0.012, z - 0.012, z + 0.012, DARK)
+
+
+def cabin(m: Body, z, r, up, a, b, pitch, long, high, colour) -> None:
+    """A row of windows from `a` to `b` along both sides of a fuselage of
+    the radius `r` about `z`, `up` of the way up what the camera sees of
+    the side, each `long` and `high`."""
+    turn = math.asin(min(max(2 * up - 1, -1.0), 1.0)) + SQUARE_ELEV
+    low, top = (turn + way * high / r / 2 for way in (-1, 1))
+    for k in range(int((b - a) / pitch + 1e-6) + 1):
+        s = a + k * pitch
+        for side in (1, -1):
+            m.face([(t, side * 1.02 * r * math.cos(angle),
+                     z + 1.02 * r * math.sin(angle)) for t, angle in
+                    ((s, low), (s + long, low), (s + long, top), (s, top))],
+                   tuple(colour), (s, 0.0, z))
 
 
 def mounted(name: str, r: float) -> tuple[float, float]:
@@ -94,22 +126,15 @@ def build(name: str, spec) -> Body:
         paint = stern if i < rings else spec["paint"]
         return next((colour for _, q1, colour, _ in paint
                      if colour and up <= q1 + 1e-9), GREY)
+
+    def painted(i, angle):
+        if i == VISOR and 0.3 < math.sin(angle) < 0.99:
+            return GLASS
+        return rounded(shade(i, angle))
     m.tube([(s0 + length * t, 0.0, z + r * rise, r * f, r * f)
-            for t, f, rise in SHAPE], shade)
-    # Cabin windows and the cockpit, where the round side is steepest.
-    for side in (1, -1):
-        n = int(length * 0.56 / 0.045) if spec["windows"] else 0
-        for k in range(n):
-            s = s0 + length * 0.31 + 0.045 * k
-            p = side * r * 1.01
-            m.face([(s, p, z + 0.08 * r), (s + 0.02, p, z + 0.08 * r),
-                    (s + 0.02, p, z + 0.34 * r), (s, p, z + 0.34 * r)],
-                   (70, 78, 88), (s, 0.0, z))
-        a, b = s0 + 0.935 * length, s0 + 0.965 * length
-        m.face([(a, side * 0.72 * r, z + 0.42 * r), (b, side * 0.5 * r, z
-                + 0.30 * r), (b, side * 0.2 * r, z + 0.52 * r),
-                (a, side * 0.3 * r, z + 0.80 * r)], (40, 46, 56),
-               (a, 0.0, z - r))
+            for t, f, rise in SHAPE], painted)
+    for row in spec["windows"]:
+        cabin(m, z, r, *row)
 
     # The wing, its measured edges carried on to the axis.
     span = spec["span"]
@@ -133,38 +158,27 @@ def build(name: str, spec) -> Body:
                 for s, p, h in on(chord(f * span)):
                     m.bar((s, p, h), (s, p, h + gap), 0.01, DARK)
 
-    # Fin and tailplane.
-    fin, root, point, lean = spec["fin"]
-    fin = min(max(fin, 0.06), 0.17 * length)
-    foot, top = z + 0.75 * r, z + r + fin
-    tail, chord_, sweep = spec["tail"]
-    tail = max(tail, 0.12)
+    # Fin and tailplane, their edges measured as the wing's are.
+    top, *fin_edges = spec["fin"]
+    foot = 0.75 * r
+    tail, tail_lead, tail_trail = spec["tail"]
     high_tail = re.search(T_TAIL, name)
-    # How far the tailplane reaches behind the front of its root.  Nothing
-    # stands behind `s0`, where the drawing ends.
-    reach = max(1.2 * chord_ * length, sweep * tail + 0.6 * chord_ * length)
-    heel = s0 + max(0.02 * length, lean * fin)
-    if high_tail:
-        heel = max(heel, s0 + reach + lean * fin - (point + 0.02) * length)
-    ends = [(heel + root * length, foot), (heel, foot),
-            (heel - lean * fin, top),
-            (heel - lean * fin + point * length, top)]
+    ends = [(a * h + b, z + h) for (a, b), hs in
+            zip(fin_edges, ((foot, top), (top, foot))) for h in hs]
     for p in (0.0, tail, -tail) if re.search(FINS, name) else (0.0,):
-        middle = (s0 + 0.05 * length, p, foot)
+        middle = (s0 + 0.05 * length, p, z + foot)
         for q in (p + 0.01, p - 0.01):
             m.face([(s, q, h) for s, h in ends], fin_colour, middle)
-        for (a, ha), (b, hb) in zip(ends[1:], ends[2:] + ends[:1]):
+        for (a, ha), (b, hb) in zip(ends, ends[1:] + ends[:1]):
             m.face([(a, p - 0.01, ha), (a, p + 0.01, ha), (b, p + 0.01, hb),
                     (b, p - 0.01, hb)], fin_colour, middle)
     if "Concorde" not in name:
-        tz = top - 0.01 if high_tail else z + 0.5 * r
-        a = heel - lean * fin + (point + 0.02) * length if high_tail \
-            else s0 + max(0.13 * length, reach)
+        tz = z + (top - 0.01 if high_tail else 0.5 * r)
         for side in (1, -1):
-            plate(m, [(a, 0.0, tz), (a - 1.2 * chord_ * length, 0.0, tz)],
-                  [(a - sweep * tail, side * tail, tz + 0.01),
-                   (a - sweep * tail - 0.6 * chord_ * length, side * tail,
-                    tz + 0.01)], 0.014, tuple(spec["tail_colour"]))
+            plate(m, *([(edge[0] * p + edge[1], side * p, tz + 0.1 * p)
+                        for edge in (tail_lead, tail_trail)]
+                       for p in (0.0, tail)),
+                  0.014, tuple(spec["tail_colour"]))
 
     # Engines.
     kind, places = next((k, q) for pattern, k, q in ENGINES
@@ -180,8 +194,10 @@ def build(name: str, spec) -> Body:
                 nacelle(m, lead + ahead - 0.12, lead + ahead + 0.02, side * p,
                         h - under * er, er, pod)
             elif kind in ("prop", "prop3"):
-                nacelle(m, lead - 0.10, lead + 0.06, side * p, h, er, pod)
-                propeller(m, lead + 0.07, side * p, h, spec["propeller"])
+                nacelle(m, lead + ahead - 0.15, lead + ahead + 0.01, side * p,
+                        h - under * er, er, pod)
+                propeller(m, lead + ahead + 0.02, side * p, h - under * er,
+                          *spec["propeller"])
             elif kind == "slab":
                 trail = chord(p)[1][0]
                 m.box(trail, trail + 0.2, side * p - 0.02, side * p + 0.02,
@@ -190,13 +206,13 @@ def build(name: str, spec) -> Body:
                 m.box(lead - 0.01, lead + 0.005, side * p - 0.016,
                       side * p + 0.016, h - 0.012, h + 0.014, DARK)
     if kind == "prop3":
-        propeller(m, s1, 0.0, z - 0.2 * r, spec["propeller"])
+        propeller(m, s1, 0.0, z - 0.2 * r, *spec["propeller"])
     if kind.startswith("rear"):
         for side in (1, -1):
             nacelle(m, s0 + 0.17 * length, s0 + 0.32 * length,
                     side * (r + 0.8 * er), z + 0.45 * r, 0.8 * er, pod)
     if kind == "tri":
-        nacelle(m, s0 - 0.01, s0 + 0.13 * length, 0.0, z + r + 0.35 * fin,
+        nacelle(m, s0 - 0.01, s0 + 0.13 * length, 0.0, z + r + 0.35 * (top - r),
                 0.9 * er, pod)
     if kind == "rear3":
         nacelle(m, s0 + 0.08 * length, s0 + 0.24 * length, 0.0, z + 1.35 * r,
@@ -204,6 +220,6 @@ def build(name: str, spec) -> Body:
     # Lights at the tips of the wing, green to starboard.
     for side, colour in ((1, (255, 1, 127)), (-1, (1, 221, 1))):
         (s, _, h), _ = chord(span)
-        m.box(s - 0.03, s, side * span, side * (span + 0.012), h - 0.01,
-              h + 0.01, colour)
+        m.box(s - 0.016, s, side * (span - 0.004), side * (span + 0.008),
+              h - 0.006, h + 0.006, colour)
     return m
