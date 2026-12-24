@@ -405,15 +405,24 @@ class Material:
 
     `glow` is the least light the surface takes, whichever way it faces
     and flat shading too: 1 for a lamp that is lit, less for a sign
-    that has to be read on its dark side."""
+    that has to be read on its dark side.
+
+    `sheen` stands in for the highlight in flat shading: points of a
+    curve from the cosine between a curved surface and the sun to a
+    share of its light."""
     gloss: float = 0.0
     shine: float = 4.0
     reflect: float = 0.0
     f0: float = 0.04
     glow: float = 0.0
+    sheen: tuple = ()
 
 
-METAL = Material(gloss=0.65, shine=8.0, reflect=0.35, f0=0.5)
+# In flat shading a streak on the side towards the sun and an edge nearly
+# black on the other, as on pak128's tanks and vaults.
+METAL = Material(gloss=0.65, shine=8.0, reflect=0.35, f0=0.5, sheen=(
+    (-1.0, 0.45), (-0.35, 0.58), (0.0, 0.74), (0.3, 0.93), (0.42, 1.05),
+    (0.5, 1.12), (0.6, 1.0), (1.0, 1.0)))
 GLASS = Material(gloss=0.7, shine=24.0, reflect=0.8, f0=0.15)
 LIT = Material(glow=1.0)
 
@@ -525,6 +534,16 @@ def face_shade(normal, ambient: float = HexCamera.ambient,
     return ambient + (1.0 - ambient) * max(0.0, -dot(sun, normal))
 
 
+def _sheen(material: Material | None, normals, sun) -> float:
+    """What `material.sheen` makes of the light on a facet of a curved
+    surface; its lid is as bright as any other roof."""
+    if normals is None or not (material and material.sheen):
+        return 1.0
+    n = unit(np.mean(normals, axis=0))
+    k = np.interp(-dot(sun, n), *zip(*material.sheen))
+    return float(k + (1.0 - k) * max(n[2], 0.0) ** 6)
+
+
 def _hex_frame(camera: HexCamera, plan_keep=None):
     """Where a hex camera draws: output `(w, h)`, `levels` cells
     stacked; world to screen, and back from a screen point to the
@@ -607,7 +626,8 @@ def _in_frame(quads, screen, w, h):
 
 
 def _render_flat(model: Model, quads, camera, plan_keep) -> np.ndarray:
-    """One shade per quad, `face_shade` of its normal or its `glow`."""
+    """One shade per quad, `face_shade` of its normal or its `glow`,
+    times the `sheen` of a curved one."""
     keep_plan, plan = None, lambda wq: None
     if isinstance(camera, HexCamera):
         (out_w, out_h), project, _, keep_plan, plan = _hex_frame(
@@ -630,11 +650,12 @@ def _render_flat(model: Model, quads, camera, plan_keep) -> np.ndarray:
     verts = np.asarray(model.verts, dtype=np.float64).reshape(-1, 3)
     rgba = np.zeros((out_h, out_w, 4), dtype=np.uint8)
     zbuf = np.full((out_h, out_w), -np.inf, dtype=np.float32)
-    for v0, v1, v2, v3, color, layer, dither_keep, shader, material, _ \
+    for v0, v1, v2, v3, color, layer, dither_keep, shader, material, nrm \
             in _in_frame(quads, project(verts), out_w, out_h):
         wq = verts[[v0, v1, v2, v3]]
         shade = max(face_shade(quad_normal(wq), camera.ambient, sun),
                     material.glow if material else 0.0)
+        shade *= _sheen(material, nrm, sun)
         c = _shown(np.array(color) * shade)
         sq = project(wq)
         for tri in ((0, 1, 2), (0, 2, 3)):
