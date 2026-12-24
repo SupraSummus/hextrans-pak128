@@ -2,14 +2,15 @@
 over a platform, on this side of it a platform of which the wall is cut
 low, to see the trains.
 
-pak128 has the far platform a few pixels above the ground of its tile;
-here both lie on it, as at any other station.
+pak128 has the far platform a few pixels above the ground of its tile, and
+so it is here (`RAISED`), which leaves the wheels of a train in sight.
 """
 from __future__ import annotations
 
 import numpy as np
 
 from tools.threed.plot import Look, limb
+from tools.threed.props import lifted
 from tools.threed.render import LIT, Material, Model
 from tools.threed.solids import Frame, add_block, add_face
 from tools.threed.textures import _all, _cells, _z, cloud
@@ -18,32 +19,41 @@ from tools.threed.through_stop import Reach, spaced
 from .parts import OWNER, Z, block, platform
 
 EARTH = (112, 108, 106)
-STONE, SKIRT = (174, 169, 165), (150, 144, 138)
+STONE, SKIRT = (178, 174, 172), (156, 150, 148)
 RIM, PALE, TILE = (250, 250, 250), (218, 218, 218), (232, 226, 216)
 DARK = (74, 74, 74)
+RAISED = 0.1, 0.018              # the far and the near platform
 LILAC, YELLOW = (190, 172, 212), (255, 255, 83)
 # Under the vault the lamps light all sides alike, in the cut half less.
 GLOW, SHINE = Material(glow=0.9), Material(glow=0.7)
-FOOT, OUT, TOP, CUT = -0.47, -0.55, 0.6, 0.15
+FOOT, OUT, TOP, CUT = -0.47, -0.55, 0.555, 0.15
+RIND = 0.055                     # thickness of the vault
 # The inside of the vault, as `(s, z)`.
-VAULT = [(FOOT, Z), (-0.5, 0.12), (-0.51, 0.25), (-0.5, 0.44), (-0.46, 0.54),
-         (-0.42, 0.575)]
+VAULT = [(FOOT, Z), (-0.505, 0.11), (-0.525, 0.24), (-0.51, 0.4),
+         (-0.465, 0.5), (-0.42, 0.53)]
 
 
 def station(here, there, over, fr: Frame, reach: Reach, look: Look, era):
     # pak128 turned these for the other direction and did not mirror them,
     # but for one alone, whose wall away from the camera is whole.
-    if reach.mirrored and not (all(reach.ends) and not reach.near):
-        fr, reach = side_turned(fr), reach.turned()
-    part = Model()
-    (cut if reach.near else vault)(part, fr, reach, era)
-    if era == "modern":
-        screen(part, fr, reach)
+    # What stands along that wall is turned all the same.
+    whole = all(reach.ends) and not reach.near
+    inside = side_turned(fr) if reach.mirrored else fr
+    if reach.mirrored and not whole:
+        fr, reach = inside, reach.turned()
     glow = SHINE if reach.near else GLOW
-    base = len(here.verts)
-    here.verts.extend(part.verts)
-    here.quads.extend((*(i + base for i in q[:4]), *q[4:8], q[8] or glow,
-                       q[9]) for q in part.quads)
+
+    def build(model):
+        part = Model()
+        if reach.near:
+            cut(part, fr, reach, era)
+        else:
+            vault(part, fr, inside, reach, era)
+        if era == "modern":
+            screen(part, fr, reach)
+        model.verts = part.verts
+        model.quads = [(*q[:8], q[8] or glow, q[9]) for q in part.quads]
+    lifted(here, RAISED[reach.near], build)
 
 
 def side_turned(fr: Frame) -> Frame:
@@ -76,11 +86,13 @@ def screen(model, fr: Frame, reach: Reach):
 
 # --- Behind the way: the vault ------------------------------------------------
 
-def vault(model, fr: Frame, reach: Reach, era):
+def vault(model, fr: Frame, inside: Frame, reach: Reach, era):
+    """`inside` is the frame of what stands along the wall."""
     floor(model, fr, reach, OUT, SKIRT)
     box, close = reach.ends[0] and not reach.ends[1], reach.ends[1]
     ring = [*VAULT, (-0.42, TOP), (-0.5, TOP), (OUT, TOP - 0.04), (OUT, 0.0)]
-    skin(model, fr, reach, ring, len(VAULT) - 1, vaulting(fr, reach, close))
+    skin(model, fr, reach, ring, len(VAULT) - 1,
+         vaulting(inside, reach, close))
     cable(model, fr, reach, era)
     if box:
         stairs(model, fr, reach.p0, reach.p0 + 0.39)
@@ -89,10 +101,10 @@ def vault(model, fr: Frame, reach: Reach, era):
         seats(model, fr, 0.4, era)
     elif close:
         end_wall(model, fr, reach.p1, era)
-        way_out(model, fr)
-        name(model, fr, -0.27)
-        seats(model, fr, -0.27, era)
-        kiosk(model, fr, era)
+        way_out(model, inside)
+        name(model, inside, -0.27)
+        seats(model, inside, -0.27, era)
+        kiosk(model, inside, era)
         if reach.ends[0]:
             add_block(model, fr, OUT, reach.edge - 0.03, reach.p0,
                       reach.p0 + 0.035, Z, 0.17, (206, 200, 192))
@@ -103,7 +115,7 @@ def vault(model, fr: Frame, reach: Reach, era):
         if era == "modern":
             network(model, fr, -0.39)
     if era == "modern" and close:
-        network(model, fr, 0.27)
+        network(model, inside, 0.27)
 
 
 def skin(model, fr: Frame, reach: Reach, ring, inside, shader):
@@ -127,8 +139,8 @@ def skin(model, fr: Frame, reach: Reach, ring, inside, shader):
     for k in range(2):
         away = fr.world(0, 0, 0.3)
         for a, b in zip(ring[:n], ring[1:n]):
-            add_face(model, [at(k, *a), at(k, *b), at(k, OUT, b[1]),
-                             at(k, OUT, a[1])],
+            add_face(model, [at(k, *a), at(k, *b), at(k, b[0] - RIND, b[1]),
+                             at(k, a[0] - RIND, a[1])],
                      DARK, outward=away, shader=_z(cut_through))
 
 
@@ -158,7 +170,7 @@ def vaulting(fr: Frame, reach: Reach, arch):
 
 def cable(model, fr: Frame, reach: Reach, era):
     """The lamps, on a wire under the vault or in strips."""
-    s, z = -0.455, 0.515
+    s, z = -0.455, 0.475
     ends = [(s, reach.end(k, s), z) for k in range(2)]
     limb(model, fr, ends, 0.012, DARK if era == "early" else LILAC)
     for p in spaced(reach, 0.31 if era == "early" else 0.41):
@@ -184,20 +196,22 @@ def plate(model, fr: Frame, p0, p1, z0, z1, colour, *, off=0.004,
 
 def advert(model, fr: Frame, era):
     """The poster three windows wide; what it shows only in its colours."""
-    p0, p1, z0, z1 = -0.1, 0.39, 0.1, 0.47
+    p0, p1, z0, z1 = -0.1, 0.39, 0.09, 0.44
     frame = (214, 206, 200) if era == "early" else LILAC
     plate(model, fr, p0 - 0.015, p1 + 0.015, z0 - 0.015, z1 + 0.015, frame)
     ground, patches = {
-        # An orange car, a portrait, a night of coloured lights.
+        # An orange car; a portrait, its hair, dress, neck and face; a
+        # night of coloured lights.
         "early": ((246, 200, 70), ((0.45, 0.4, 0.45, 0.3, (232, 110, 50)),
                                    (0.8, 0.8, 0.22, 0.2, (232, 72, 40)),
                                    (0.8, 0.35, 0.2, 0.22, (30, 24, 26)),
                                    (0.3, 0.14, 0.25, 0.08, (40, 60, 66)),
                                    (0.05, 0.6, 0.12, 0.5, (250, 214, 190)))),
-        "med": ((196, 206, 226), ((0.55, 0.62, 0.22, 0.32, (110, 78, 56)),
-                                  (0.55, 0.62, 0.11, 0.17, (226, 184, 156)),
-                                  (0.55, 0.1, 0.36, 0.26, (240, 236, 214)),
-                                  (0.9, 0.35, 0.08, 0.2, (222, 180, 150)))),
+        "med": ((196, 206, 226), ((0.5, 0.64, 0.19, 0.27, (122, 84, 56)),
+                                  (0.45, 0.02, 0.44, 0.34, (240, 236, 214)),
+                                  (0.64, 0.36, 0.12, 0.3, (122, 84, 56)),
+                                  (0.43, 0.38, 0.12, 0.12, (222, 178, 148)),
+                                  (0.43, 0.64, 0.11, 0.17, (232, 192, 164)))),
         "modern": ((14, 10, 22), ((0.3, 0.55, 0.16, 0.3, (112, 44, 104)),
                                   (0.42, 0.3, 0.1, 0.14, (196, 110, 190)),
                                   (0.72, 0.6, 0.2, 0.28, (60, 52, 140)),
@@ -210,7 +224,7 @@ def advert(model, fr: Frame, era):
         p = fr.local(wx, wy)[1]
         u, v = (p - p0) / (p1 - p0), (wz - z0) / (z1 - z0)
         rgb = np.repeat(ground[None], len(wx), 0)
-        rag = 0.75 + 0.5 * cloud(p, wz, 0.07)
+        rag = 0.88 + 0.24 * cloud(p, wz, 0.07)
         for cu, cv, ru, rv, colour in patches:
             rgb[np.hypot((u - cu) / ru, (v - cv) / rv) < rag] = colour
         return _all(rgb * (0.86 + 0.28 * cloud(p, wz, 0.05, 3))[:, None])
@@ -318,7 +332,7 @@ def stairs(model, fr: Frame, p0, p1):
 
 def way_out(model, fr: Frame):
     """The stairs behind the arch, outside the vault."""
-    s0, p0, p1, z = -0.73, -0.24, 0.16, 0.5
+    s0, p0, p1, z = -0.82, -0.3, 0.13, 0.5
     add_block(model, fr, s0, OUT, p0, p1, 0.0, z - 0.004, (186, 184, 182))
     well(model, fr, s0, OUT + 0.03, p0, p1, z)
 
