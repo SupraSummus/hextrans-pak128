@@ -28,7 +28,6 @@ from .solids import (
 from .textures import flowers, render_coat, seams, yard
 from .trees import SKIRTS, SPINDLE, tree
 
-SNOW = (238, 240, 244)
 COBBLE = (144, 150, 132)
 SETTS = {"setts": 0.045, "grain": 0.55}     # its stones, light and dark
 KERB = (198, 200, 188)
@@ -51,19 +50,13 @@ HEX_RING = [(-0.5, -APOTHEM), (0.5, -APOTHEM), (1.0, 0.0), (0.5, APOTHEM),
 
 
 class Look:
-    """What a builder needs besides the frame: the season, and whether
-    the ground ends with the plot or is carried on to the edges of the
-    hex (`to_hex`)."""
+    """What a builder needs besides the frame: whether there is `snow`,
+    for what stands there in one season only (`snow.under_snow` covers the
+    rest), and whether the ground ends with the plot or is carried on to
+    the edges of the hex (`to_hex`)."""
 
     def __init__(self, snow=False, to_hex=False):
         self.snow, self.to_hex = snow, to_hex
-
-    def roof(self, colour):
-        return SNOW if self.snow else colour
-
-    def lawn(self, colour=LAWN):
-        return tuple(int(c * 0.3 + s * 0.7) for c, s in zip(colour, SNOW)) \
-            if self.snow else colour
 
     def out(self, v):
         """A plan coordinate `v` at the edge of the plot moves to 1, past
@@ -77,10 +70,7 @@ class Look:
 def paved(model, fr: Frame, look: Look, colour, *, zones=(), discs=(),
           lines=(), **kw):
     """The ground of the plot, of `colour`, painted over as by
-    `textures.yard`, under smooth snow in winter.  `render` cuts it to
-    the hex."""
-    if look.snow:
-        kw = {}
+    `textures.yard`.  `render` cuts it to the hex."""
     out = look.out
     # A line that meets the edge goes on at a right angle to it.
     ends = [(s, p, out(s), out(p), *rest) for s0, p0, s1, p1, *rest in lines
@@ -88,11 +78,9 @@ def paved(model, fr: Frame, look: Look, colour, *, zones=(), discs=(),
     add_face(model, [fr.world(s, p, 0.003) for s, p in
                      rect(*map(out, (-PLOT, PLOT, -PLOT, PLOT)))], colour,
              outward=fr.world(0, 0, -1),
-             shader=yard(fr, look.lawn(colour),
-                         zones=[(*map(out, z[:4]), look.lawn(z[4]))
-                                for z in zones],
-                         discs=[(*d[:3], look.lawn(d[3])) for d in discs],
-                         lines=[*lines, *ends], **kw))
+             shader=yard(fr, colour,
+                         zones=[(*map(out, z[:4]), z[4]) for z in zones],
+                         discs=discs, lines=[*lines, *ends], **kw))
 
 
 def platform(model, fr: Frame, look: Look, s0, s1, p0, p1, h, colour,
@@ -103,9 +91,8 @@ def platform(model, fr: Frame, look: Look, s0, s1, p0, p1, h, colour,
     poly = rect(*map(look.out, (s0, s1, p0, p1)))
     if look.to_hex:
         poly = in_hex(fr, poly)
-    top = look.lawn(colour)
-    add_prism(model, fr, poly, 0.0, h, top, side_color=colour,
-              top_shader=yard(fr, top, blotch=0.12, grain=0.08, **kw))
+    add_prism(model, fr, poly, 0.0, h, colour,
+              top_shader=yard(fr, colour, blotch=0.12, grain=0.08, **kw))
 
 
 def shrunk(ring, t):
@@ -146,11 +133,10 @@ def bed_square(model, fr: Frame, look: Look, colour=(108, 166, 50)):
     paved(model, fr, look, COBBLE, **SETTS, zones=[
         (s0 - 0.02, s1 + 0.02, p0 - 0.02, p1 + 0.02, KERB)
         for s0, s1, p0, p1 in beds])
-    leaf = look.lawn(colour)
-    bloom = flowers(leaf, *((leaf,) if look.snow else BLOOMS), share=0.07)
+    bloom = flowers(colour, *BLOOMS, share=0.07)
     for s0, s1, p0, p1 in beds:
         add_face(model, [fr.world(s, p, 0.005) for s, p in
-                         rect(*map(look.out, (s0, s1, p0, p1)))], leaf,
+                         rect(*map(look.out, (s0, s1, p0, p1)))], colour,
                  outward=fr.world(0, 0, -1), shader=bloom)
 
 
@@ -158,18 +144,17 @@ def cypress(model, fr: Frame, s, p, r, h, look: Look, colour=(58, 164, 24),
             z=0.0):
     """A slim evergreen on a short trunk, standing on `z`."""
     tree(model, fr, s, p, h, r, colour, SPINDLE, z=z, foot=0.12,
-         evergreen=True, snow=look.snow)
+         evergreen=True)
 
 
 def pine(model, fr: Frame, s, p, h, r, look: Look, colour, *, foot=0.1):
     """A conifer, its trunk bare up to `foot` of its height."""
-    tree(model, fr, s, p, h, 1.3 * r, colour, SKIRTS, foot=foot, evergreen=True,
-         snow=look.snow)
+    tree(model, fr, s, p, h, 1.3 * r, colour, SKIRTS, foot=foot, evergreen=True)
 
 
 def broadleaf(model, fr: Frame, s, p, h, r, look: Look, colour=(62, 100, 44)):
     """A tree `h` tall, its crown `r` round."""
-    tree(model, fr, s, p, h, r, colour, snow=look.snow)
+    tree(model, fr, s, p, h, r, colour)
 
 
 def railing(model, fr: Frame, s, p, r, z, h, colour, *, n=14):
@@ -410,7 +395,7 @@ def slab(model, fr: Frame, look: Look, rect, colour):
     add_face(model, [fr.world(s, p, 0.003) for s, p in
                      ((s0, p0), (s1, p0), (s1, p1), (s0, p1))], colour,
              outward=fr.world(0, 0, -1),
-             shader=yard(fr, look.lawn(colour), setts=0.045, grain=0.3))
+             shader=yard(fr, colour, setts=0.045, grain=0.3))
 
 
 def ladder(model, fr: Frame, a, b, z0, z1, colour=(44, 58, 86), *, w=0.05,

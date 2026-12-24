@@ -18,8 +18,7 @@ from .building_kit import (
     rewrite_images, set_layouts)
 from .factory_kit import outside_plot, set_smoke
 from .render import Model
-from .snow import snowed
-from .textures import SNOW
+from .snow import under_snow
 
 # Room for the tallest.  The grain of the paint shifts with it.
 LEVELS = 6
@@ -31,7 +30,7 @@ class Site(NamedTuple):
     is called with the phase, `0 .. phases - 1`, each shown for
     `frame_ms`.  `plot` is `props.plot_of`'s, `None` when the ground
     covers the whole footprint.  `winter` bakes the model under snow
-    (`snow.snowed`) as the second season; a function in its place builds
+    (`snow.under_snow`) as the second season; a function in its place builds
     the model of a site that changes more than that.  `to_hex` is the
     shader of a ground that goes on past the `plot` to the edges of the
     hexes, which `build` then leaves out; it is kept clear of snow.
@@ -101,7 +100,7 @@ def models(site: Site, snow=False,
         got = build(phase) if site.phases > 1 else build()
         model, mouth = got if isinstance(got, tuple) else (got, None)
         if snow:
-            model = snowed(model, snow=SNOW)
+            model = under_snow(model)
         if (k := 1.0 if square else share(site)) != 1:
             at = site.plot[0].origin
             model = scaled(model, k, at)

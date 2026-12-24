@@ -33,7 +33,7 @@ def house(model, fr: Frame, sign, look: Look):
     vaulted(model, fr, s0, s1, p0, p1, EAVE, 0.07, render_coat(fr, WALL),
             WALL, wall_colour=WALL, n=8)
     vaulted(model, fr, s0 - 0.03, s1 + 0.03, p0 - 0.035, p1 + 0.035,
-            EAVE - 0.005, 0.085, None, look.roof(ROOF), z0=EAVE, n=8,
+            EAVE - 0.005, 0.085, None, ROOF, z0=EAVE, n=8,
             wall_colour=shade(ROOF, 0.6),
             tiles=lambda f, c: roofing(f, c, course=0.04, tab=0.05, vary=0.2))
     mid = (s0 + s1) / 2
@@ -50,7 +50,7 @@ def house(model, fr: Frame, sign, look: Look):
            **kw)
     s = sign * 0.49
     add_block(model, fr, s - 0.055, s + 0.055, -0.335, -0.265, EAVE, 0.39,
-              look.roof((96, 108, 110)), side_color=(62, 72, 74))
+              (96, 108, 110), side_color=(62, 72, 74))
     for k in range(2):
         z = 0.335 + 0.025 * k
         add_block(model, fr, s - 0.058, s + 0.058, -0.338, -0.262, z, z + 0.008,
@@ -65,9 +65,9 @@ def hut(model, fr: Frame, s, look: Look):
     vaulted(model, f, -half, half, -a, a, eave, 0.06, coat, TIN,
             wall_colour=(206, 206, 210), n=8)
     vaulted(model, f, -half - 0.01, half + 0.01, -a - 0.012, a + 0.012, eave - 0.003,
-            0.07, None, look.roof(TIN), z0=eave - 0.003, n=8,
+            0.07, None, TIN, z0=eave - 0.003, n=8,
             wall_colour=shade(TIN, 0.6),
-            tiles=lambda g, c: tin(g, c, look.roof(RUST), pitch=0.05,
+            tiles=lambda g, c: tin(g, c, RUST, pitch=0.05,
                                    share=0.62))
     on_wall(model, f, "s", half, (0.0,), 2 * a, 0.0, eave, (214, 214, 218))
     on_wall(model, f, "back s", -half, (0.0,), a * 1.4, 0.0, 0.15,

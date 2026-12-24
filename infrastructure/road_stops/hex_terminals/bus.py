@@ -45,6 +45,7 @@ def dotted(colour, *, rows=True, run=1):
     def shader(wx, wy, sx, sy):
         k = np.floor(sx) + (np.floor(sy / run) if rows else 0)
         return np.repeat(base[None], len(wx), 0), k.astype(int) % 2 == 0
+    shader.pane = True          # that snow closes
     return shader
 
 

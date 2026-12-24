@@ -32,6 +32,7 @@ from tools.threed.building_kit import (
     set_layouts)
 from tools.threed.plot import PLOT, Look
 from tools.threed.render import Model, render
+from tools.threed.snow import under_snow
 from tools.threed.solids import Frame
 from tools.threed.square_diff import View
 from tools.threed.through_stop import AXES, Stop
@@ -71,6 +72,8 @@ def dock_model(dock: Dock, shore: Shore = HEX, snow=False) -> Model:
     fr = Frame((1.0, 0.0), origin=tile_centre(0, 0))
     model = Model()
     dock.build(model, fr, shore, Look(snow))
+    if snow:
+        model = under_snow(model)
     buoys(model, fr, shore)
     return model
 

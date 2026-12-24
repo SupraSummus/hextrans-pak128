@@ -11,6 +11,7 @@ import numpy as np
 
 from .frame import Frame
 from .hex_synth import hash_noise01
+from .snow import SNOW
 
 
 def _cells(*axes):
@@ -41,6 +42,18 @@ def _all(rgb):
 
 def _z(shader):
     shader.wants_z = True
+    return shader
+
+
+def thawed(shader, bare):
+    """Ground that in winter shows through the snow by the share
+    `bare(wx, wy, sx, sy)` of each pixel."""
+    def winter(wx, wy, sx, sy):
+        rgb, keep = shader(wx, wy, sx, sy)
+        k = np.asarray(bare(wx, wy, sx, sy), float)[:, None]
+        white = SNOW * (0.97 + 0.06 * cloud(wx, wy, 0.09))[:, None]
+        return rgb * k + white * (1 - k), keep
+    shader.winter = winter
     return shader
 
 
@@ -226,9 +239,6 @@ def tufts(x, y, z):
             (low - high) * 6 * f * (1 - f))
 
 
-SNOW = np.array((236, 239, 245), float)
-
-
 def foliage(base, size=0.045, centre=(0.0, 0.0), tone=1.0, gaps=0.0, layer=0,
             *, snow=False):
     """Leaves in tufts `size` across, light on top and dark below, with
@@ -236,6 +246,8 @@ def foliage(base, size=0.045, centre=(0.0, 0.0), tone=1.0, gaps=0.0, layer=0,
     are laid out from the plan point `centre`, another way in each
     `layer`."""
     base, (x0, y0) = np.array(base, float), centre
+    if snow:        # The leaves look nearly grey beside it.
+        base = base.mean() + (base - base.mean()) / 3
 
     def shader(wx, wy, sx, sy, wz):
         x = (wx - x0) / size + 7.3 * x0
@@ -245,10 +257,20 @@ def foliage(base, size=0.045, centre=(0.0, 0.0), tone=1.0, gaps=0.0, layer=0,
         g = _grain(sx, sy + 31 * layer)
         rgb = base * (tone + 0.7 * up + 0.5 * (g - 0.5))[:, None]
         if snow:
-            white = up + 0.4 * (g - 0.5) > -0.06
-            rgb[white] = SNOW * (0.9 + 0.2 * g[white])[:, None]
+            white = up + 0.25 * (g - 0.5) > 0.03
+            rgb[white] = SNOW * (0.95 + 0.2 * g[white])[:, None]
         return np.maximum(rgb, 0), 0.75 * t + 0.25 * g >= gaps
+    if not snow:
+        shader.winter = foliage(base, size, centre, tone, gaps, layer,
+                                snow=True)
     return _z(shader)
+
+
+def clipped(base, size=0.045):
+    """The leaves of a hedge, which carries the snow like a wall."""
+    leaves = foliage(base, size)
+    del leaves.winter
+    return leaves
 
 
 def yard(fr: Frame, base, *, zones=(), discs=(), lines=(), blotch=0.16,
@@ -419,7 +441,8 @@ def flowers(leaf, *blooms, share=0.4):
         k = np.minimum((m * len(blooms)).astype(int), len(blooms) - 1)
         rgb[on] = blooms[k[on]] * (0.86 + 0.2 * n[on] / share)[:, None]
         return _all(rgb)
-    return shader
+
+    return thawed(shader, lambda wx, wy, sx, sy: _grain(sx + 7, sy) < 0.06)
 
 
 def glazing(fr: Frame, glass, bar, *, s=0.12, p=0.12, w=0.16):

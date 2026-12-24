@@ -38,10 +38,9 @@ def log(model, fr: Frame, s0, s1, p, z, r, look: Look, tone):
     axis = fr.world((s0 + s1) / 2, p, z)
     for k, (a, y0) in enumerate(ring):
         b, y1 = ring[(k + 1) % 6]
-        up = (y0 + y1) / 2 - z
         add_face(model, [fr.world(s0, a, y0), fr.world(s1, a, y0),
                          fr.world(s1, b, y1), fr.world(s0, b, y1)],
-                 look.roof(bark) if up > r * 0.7 else bark, outward=axis)
+                 bark, outward=axis)
     for s in (s0, s1):
         for k in (0, 2):
             add_face(model, [fr.world(s, *ring[0]), fr.world(s, *ring[k + 1]),
@@ -74,9 +73,8 @@ def boards(model, fr: Frame, look: Look):
             add_block(model, fr, s0 + 0.01, s1 - 0.01, p0 + 0.01, p1 - 0.01,
                       z + 0.02, z + 0.03, RAILS)
         add_block(model, fr, s0, s1, p0 + 0.01, p0 + 0.09, h, h + 0.02,
-                  look.roof(ORANGE), side_color=ORANGE,
-                  top_shader=None if look.snow else
-                  weathered(ORANGE, (170, 84, 20), size=0.08, share=0.5))
+                  ORANGE, top_shader=weathered(ORANGE, (170, 84, 20),
+                                               size=0.08, share=0.5))
 
 
 def gantry(model, fr: Frame, look: Look):
@@ -91,7 +89,7 @@ def gantry(model, fr: Frame, look: Look):
             for y in (z, z + 0.05):
                 limb(model, fr, [(a[0] + sign * ds, a[1] + sign * dp, y),
                                  (b[0] + sign * ds, b[1] + sign * dp, y)],
-                     0.019, look.roof(YELLOW) if y > z else YELLOW)
+                     0.019, YELLOW)
         limb(model, fr, [(*a, z + 0.025), (*b, z + 0.025)], 0.03, dark)
     for s in (-S, S):
         girder((s, P0), (s, P1), H - 0.03)
@@ -114,9 +112,9 @@ def gantry(model, fr: Frame, look: Look):
     for p in (-0.24, -0.08):
         limb(model, fr, [(-S, p, H + 0.02), (S, p, H + 0.02)], 0.022, YELLOW)
     add_block(model, fr, -0.1, 0.1, -0.23, -0.09, H + 0.02, H + 0.08,
-              look.roof(YELLOW), side_color=dark)
+              YELLOW, side_color=dark)
     add_block(model, fr, -0.05, 0.03, -0.2, -0.13, H + 0.08, H + 0.11,
-              look.roof(YELLOW), side_color=dark)
+              YELLOW, side_color=dark)
     add_block(model, fr, -0.06, 0.06, -0.21, -0.11, H - 0.06, H - 0.01,
               (142, 34, 40))
     for s in (-0.05, 0.05):

@@ -3,13 +3,16 @@ the shop, the others open racks of timber; pallets, sheets and boards on
 bare earth inside a fence."""
 from __future__ import annotations
 
+import numpy as np
+
 from tools.threed.building_kit import ground, plot_corners
 from tools.threed.plot import box, gateway, limb, on_wall, plate, sashes
 from tools.threed.props import along, forklift, turned_frame, wall_sign
 from tools.threed.render import Model
 from tools.threed.shaders import speckle_shader
 from tools.threed.solids import add_block, add_face, add_solid
-from tools.threed.textures import masonry, seams, sheeting, weathered, yard
+from tools.threed.textures import (
+    cloud, masonry, seams, sheeting, thawed, weathered, yard)
 
 DIMS = (3, 2)
 # As the original's plot, 2.48 by 3.72, the gate in a long side.
@@ -37,7 +40,13 @@ def earth():
             (0.3, -0.25, -0.6, -0.3, 0.08, (82, 76, 62)),
             (0.1, 0.35, -0.5, 0.6, 0.08, (80, 74, 62)),
             (1.2, 0.2, 0.5, 0.35, 0.07, (84, 78, 64))]
-    return yard(FR, EARTH, blotch=0.5, grain=0.1, lines=ruts)
+
+    def trodden(wx, wy, sx, sy):
+        s, p = FR.local(wx, wy)
+        way = np.hypot((s - 0.35) / 1.1, (p - 0.1) / 0.62)
+        return np.clip(1.4 - 1.4 * way, 0, 0.6) \
+            * (0.4 + cloud(s, p, 0.14))
+    return thawed(yard(FR, EARTH, blotch=0.5, grain=0.1, lines=ruts), trodden)
 
 
 def ridges():

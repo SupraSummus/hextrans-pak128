@@ -32,7 +32,7 @@ def on_quay(model, fr: Frame, look: Look):
                     (0.5, -0.56, 0.08), (-0.42, -0.5, 0.09),
                     (-0.5, -0.55, 0.13), (0.55, -0.25, 0.06)):
         add_block(model, fr, s - 0.045, s + 0.045, p - 0.04, p + 0.04, 0.0, h,
-                  look.roof((196, 202, 182)), side_color=(150, 156, 134))
+                  (196, 202, 182), side_color=(150, 156, 134))
     for s in (-0.46, 0.4):
         lamp(model, fr, s, P0 - 0.05, h=0.2)
         limb(model, fr, [(s + 0.05, P0 - 0.03, 0.0), (s + 0.05, P0 - 0.03,
@@ -41,11 +41,11 @@ def on_quay(model, fr: Frame, look: Look):
 
 def shed(model, fr: Frame, look: Look):
     coat = sheeting(fr, WALL, pitch=0.075, depth=0.12)
-    vaulted(model, fr, S0, S1, P0, P1, EAVE, 0.085, coat, look.roof(ROOF),
+    vaulted(model, fr, S0, S1, P0, P1, EAVE, 0.085, coat, ROOF,
             wall_colour=WALL, n=8)
-    roof = look.roof(ROOF)
     vaulted(model, fr, S0 - 0.03, S1 + 0.03, P0 - 0.03, P1 + 0.03, EAVE + 0.008,
-            0.09, None, roof, z0=EAVE + 0.008, n=8, wall_colour=shade(ROOF, 0.7),
+            0.09, None, ROOF, z0=EAVE + 0.008, n=8,
+            wall_colour=shade(ROOF, 0.7),
             tiles=lambda f, c: seams(f, c, pitch=0.05))
     for i in range(4):              # vents, in rows down the roof
         for j in range(4):

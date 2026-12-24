@@ -30,7 +30,8 @@ import numpy as np
 from tools.threed.city import TILE
 from tools.threed.frame import Frame
 from tools.threed.hex_synth import hash_noise01
-from tools.threed.plot import PLOT, SNOW, Look
+from tools.threed.plot import PLOT, Look
+from tools.threed.snow import under_snow
 from tools.threed.render import ELEV, PIXELS_PER_UNIT, Model
 from tools.threed.solids import add_block, add_face
 from tools.threed.textures import cloud
@@ -475,17 +476,14 @@ def on_top(side: Side, spec):
 def flats(spec: dict, face: str, snow: bool = False, to_hex: bool = True,
           plain: bool = False) -> Model:
     """The block `spec` on the side `face`; `plain` without any texture."""
-    model, fr, look = Model(), edge_frame(face), Look(snow, to_hex)
+    model, fr, look = Model(), edge_frame(face), Look(to_hex=to_hex)
     paint = dict.fromkeys(PARTS, GREY) | spec["paint"] | {"soot": (30, 30, 32)}
     ground = paint["ground"]
-    if snow:
-        for key in ("roof", "slab_roof", "floor", "rim", "hut"):
-            paint[key] = SNOW
     spec = spec | {"paint": paint}
     PLANS[spec["kind"]](model, fr, look, spec, plain)
     on_top(Side(model, fr, paint, plain=plain), spec)
     edge = look.out(PLOT)
     add_block(model, fr, -edge, edge, -edge, edge, 0.0, 0.004,
-              look.lawn(ground), top_shader=None if plain else cobbles(
-                  Side(model, fr, paint), look.lawn(ground)))
-    return model
+              ground, top_shader=None if plain else cobbles(
+                  Side(model, fr, paint), ground))
+    return under_snow(model) if snow else model

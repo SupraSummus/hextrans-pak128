@@ -7,6 +7,7 @@ plot.
 """
 from __future__ import annotations
 
+from functools import partial
 from pathlib import Path
 
 from tools.threed.sites import Site, main
@@ -32,7 +33,8 @@ SITES = {
     "GRASS_STADIUM": Site("city/grass_stadium", (2, 2), sports.football,
                           sports.FOOTBALL, winter=True),
     "MARKET_PLACE_0": Site("city/market_place_0", market.DIMS, market.market,
-                           market.PLOT, winter=True),
+                           market.PLOT,
+                           winter=partial(market.market, snow=True)),
     "CIRCUS_0": Site("city/no-winter/circus_0", circus.DIMS, circus.circus,
                      circus.PLOT),
     "WHEEL": Site("city/no-winter/wheel", wheel.DIMS, wheel.wheel, wheel.PLOT,

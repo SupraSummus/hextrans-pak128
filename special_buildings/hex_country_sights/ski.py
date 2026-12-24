@@ -14,6 +14,7 @@ from tools.threed.props import (
     along, motorcar, person, pitched, rect, ring_solid, turned_frame)
 from tools.threed.render import Model
 from tools.threed.sights import netting
+from tools.threed.snow import SNOW, kept_clear
 from tools.threed.solids import add_block, add_frustum
 from tools.threed.textures import felt, masonry, yard
 from tools.threed.trees import SKIRTS, boughs, ragged, tree
@@ -60,10 +61,15 @@ WOOD = (92, 42, 24)
 
 def grounds(model, snow):
     fr = PLOT[0]
-    gravel = yard(fr, (232, 224, 196), blotch=0.06, grain=0.14)
-    straw = yard(fr, (156, 130, 66), blotch=0.3, grain=0.4)
-    tarmac = yard(fr, (86, 88, 92), blotch=0.3, grain=0.16)
-    rut = yard(fr, (70, 72, 80), grain=0.0)
+    if snow:
+        gravel = yard(fr, 1.06 * SNOW, blotch=0.04, grain=0.04)
+        straw = tarmac = yard(fr, SNOW, blotch=0.06, grain=0.06)
+        rut = yard(fr, 0.86 * SNOW, grain=0.0)
+    else:
+        gravel = yard(fr, (232, 224, 196), blotch=0.06, grain=0.14)
+        straw = yard(fr, (156, 130, 66), blotch=0.3, grain=0.4)
+        tarmac = yard(fr, (86, 88, 92), blotch=0.3, grain=0.16)
+        rut = None
     trails = ((LOOP, True), (SHORT_CUT, False), (TO_LOT, False))
     layers = [(band([(a - 0.12, b - 0.05), (a + 0.12, b + 0.05)], 0.36),
                straw) for a, b in TABLES]
@@ -174,6 +180,7 @@ def skier(model, fr, s, p, a, k):
          (214, 176, 90))
 
 
+@kept_clear
 def groomer(model, fr, s, p):
     """A red snow groomer on tracks, a blade before and a tiller behind."""
     f = along(fr, s, p)
@@ -235,7 +242,7 @@ def winter_life(model, fr):
 def ski_resort(snow=False):
     model = Model()
     fr = PLOT[0]
-    grounds(model, snow)
+    kept_clear(grounds)(model, snow)
     for s, p, h, r, colour in FIRS:
         ragged(model, fr, s, p, h, 1.3 * r, colour, SKIRTS, foot=0.05,
                evergreen=True)

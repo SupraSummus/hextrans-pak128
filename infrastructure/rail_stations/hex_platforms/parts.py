@@ -123,22 +123,14 @@ def _up(fr: Frame, ring):
 PLANK = (134, 112, 88)
 
 
-def planks(fr: Frame, look, reach: Reach, colour=PLANK):
-    """Boards across the row, weathered, in winter under snow but for a
-    strip along the outer side and the ends."""
-    base, snow = np.array(colour, float), np.array(look.roof(colour), float)
+def planks(fr: Frame, colour=PLANK):
+    """Boards across the row, weathered."""
+    base = np.array(colour, float)
 
     def shader(wx, wy, sx, sy):
         s, p = fr.local(wx, wy)
         t = p / 0.077
         k = 0.84 + 0.2 * cloud(s / 2, p, 0.2) + 0.08 * _cells(t, s / 0.1) \
             - 0.09 * (t % 1.0 < 0.4)
-        rgb = base * k[:, None]
-        if look.snow:
-            rim = 0.05 + 0.04 * cloud(p, s, 0.07)
-            on = s + PLOT > rim
-            for k, end in enumerate((p - reach.p0, reach.p1 - p)):
-                on &= (end > rim - 0.02) | (not reach.ends[k])
-            rgb[on] = snow
-        return _all(rgb)
+        return _all(base * k[:, None])
     return shader

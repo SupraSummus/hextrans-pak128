@@ -40,8 +40,8 @@ from .render import Model
 from .shaders import grid_shader, plaster
 from .square_diff import View
 from .solids import Frame, add_block, add_face, add_frustum
-from .snow import snowed
-from .textures import SNOW, felt, foliage, yard
+from .snow import kept_clear, sweep, under_snow
+from .textures import clipped, felt, yard
 from .trees import BARK, BROAD, SKIRTS, SPINDLE, tree
 from .way import edge_frame
 
@@ -57,7 +57,7 @@ FENCE = 0.018       # how thick one is, and
 HEDGE = 0.05        # a hedge
 SNOWY = (           # things snow lies on
     "tank", "table", "awning", "statue", "boulder", "bench", "bridge", "silo",
-    "water_tower", "lorry")
+    "water_tower")
 RED_BARK = (190, 92, 40)     # of a pine
 BEND = 0.05         # how near its ends a drum of a turned body bends
 
@@ -78,14 +78,13 @@ def hedge(block) -> bool:
         and block["z"] < 0.4 and leafy(block["top"])
 
 
-def _top(b: dict, look: Look):
-    """The colour of a roof in its season.  No snow lies on one that is
-    `bare`, steep glass or the open mouth of a cooling tower, nor on a
-    chimney or a pole."""
+def _bare(b: dict) -> bool:
+    """Whether no snow lies on the block: a `bare` one, steep glass or the
+    open mouth of a cooling tower, a chimney or a pole."""
     w = b["plan"][1] - b["plan"][0]
     pole = b.get("roof") == "round" and w < 0.16 \
         and b["z"] - b.get("foot", 0.0) > 4 * w
-    return b["top"] if pole or "bare" in b else look.roof(b["top"])
+    return pole or "bare" in b
 
 
 def measured(spec: dict, face: str, snow: bool = False,
@@ -96,13 +95,13 @@ def measured(spec: dict, face: str, snow: bool = False,
     original's does."""
     model = Model()
     fr = edge_frame(face)
-    look = Look(snow, to_hex)
+    look = Look(to_hex=to_hex)
     drums = {id(b): stack for stack in turned_bodies(spec["blocks"])
              for b in stack}
     for i, b in enumerate(spec["blocks"]):
         if id(b) in drums:
             if drums[id(b)][0] is b:
-                _turned(model, fr, drums[id(b)], look)
+                _turned(model, fr, drums[id(b)])
             continue
         # Where two share a wall or a top, the first is seen.
         s0, s1, p0, p1 = (TILE * v + d * i for v, d in zip(
@@ -110,7 +109,7 @@ def measured(spec: dict, face: str, snow: bool = False,
         z = max(TILE * b["z"], 0.012) - 4e-4 * i
         fence = b.get("roof") == "fence"
         if fence:
-            _fence(model, fr, b, (s0, s1, p0, p1), z, look)
+            _fence(model, fr, b, (s0, s1, p0, p1), z)
             z = 0.012 - 4e-4 * i
             if b["top"] is None:    # the engine's own ground
                 continue
@@ -119,30 +118,31 @@ def measured(spec: dict, face: str, snow: bool = False,
                     and paved(b["top"]):
                 s0, s1, p0, p1 = (look.out(math.copysign(PLOT, v))
                                   for v in (s0, s1, p0, p1))
-            colour = look.lawn(b["top"])
+            colour = b["top"]
             add_block(model, fr, s0, s1, p0, p1, 0.0, z, colour,
                       top_shader=yard(fr, colour, setts=0.07 if paved(
                           b["top"]) else None))
         else:
             beside = [_edges(o) for o in spec["blocks"] if o is not b
                       and o["z"] > b["z"] - SUNK]
-            _block(model, fr, b, (s0, s1, p0, p1), z, look, beside)
+            n = len(model.quads)
+            _block(model, fr, b, (s0, s1, p0, p1), z, beside)
+            if _bare(b):
+                sweep(model, n)
     if "bodies" in spec:
-        add_bodies(model, fr, spec, look)
+        add_bodies(model, fr, spec)
     for t in spec["trees"]:
-        _tree(model, fr, t, snow)
+        _tree(model, fr, t)
     for c in spec.get("cars", ()):
         _car(model, fr, c)
     for t in spec.get("signs", ()):
         _sign(model, fr, t)
     for t in spec.get("things", ()):
-        if not look.snow:
-            thing(model, fr, t, TILE)
-        elif t["kind"] in SNOWY:
-            _add(model, snowed(_thing(fr, t), snow=SNOW))
-        elif t["kind"] != "crop":
-            thing(model, fr, t, TILE)
-    return model
+        if snow and t["kind"] == "crop":
+            continue
+        (thing if t["kind"] in SNOWY else kept_clear(thing))(
+            model, fr, t, TILE)
+    return under_snow(model) if snow else model
 
 
 def square_view(path: str, spec: dict, view: int, build=measured) -> View:
@@ -156,12 +156,12 @@ def _edges(b: dict) -> tuple[float, ...]:
     return tuple(TILE * v for v in b["plan"])
 
 
-def _block(model, fr: Frame, b: dict, plan, z, look: Look, beside):
+def _block(model, fr: Frame, b: dict, plan, z, beside):
     """A box and its roof; `beside` are the plans of the blocks as high."""
     s0, s1, p0, p1 = plan
     roof, wall = b.get("roof", "flat"), b["wall"]
     foot = TILE * b.get("foot", 0.0)
-    colour = _top(b, look)
+    colour = b["top"]
     if roof == "round":
         middle, r = ((s0 + s1) / 2, (p0 + p1) / 2), (s1 - s0) / 2
         add_frustum(model, fr, *middle, r, r, foot, z, wall, n=16,
@@ -185,19 +185,19 @@ def _block(model, fr: Frame, b: dict, plan, z, look: Look, beside):
         return
     if "deck" in b:
         foot = TILE * b["deck"][0]
-        _decks(model, fr, b, plan, foot, z, look)
+        _decks(model, fr, b, plan, foot, z)
         if foot < 0.1:
             return
         z = foot
         b = {k: v for k, v in b.items() if k != "parapet"}
         foot = TILE * b.get("foot", 0.0)
-    leaves = hedge(b) and foliage(b["top"], 0.05, snow=look.snow)
+    leaves = hedge(b) and clipped(b["top"], 0.05)
     corners = {"S": ((s1, p0), (s1, p1)), "E": ((s1, p1), (s0, p1)),
                "N": ((s0, p1), (s0, p0)), "W": ((s0, p0), (s1, p0))}
     if "parapet" in b:
         z -= TILE * SUNK
         for side in corners:
-            _parapet(model, fr, side, plan, z, b, look, beside)
+            _parapet(model, fr, side, plan, z, b, beside)
     inside = fr.world((s0 + s1) / 2, (p0 + p1) / 2, z / 2)
     for side, (c, d) in corners.items():
         add_face(model, [fr.world(*c, foot), fr.world(*d, foot),
@@ -211,7 +211,7 @@ def _block(model, fr: Frame, b: dict, plan, z, look: Look, beside):
     pitched(model, fr, b, plan, z, z + TILE * b["rise"], wall, colour, TILE)
 
 
-def _decks(model, fr: Frame, b: dict, plan, foot, top, look: Look):
+def _decks(model, fr: Frame, b: dict, plan, foot, top):
     """The open storeys of a parking house from `foot` up to its roof at
     `top`, as high as `deck` says: floors with a parapet, on columns."""
     s0, s1, p0, p1 = plan
@@ -221,9 +221,8 @@ def _decks(model, fr: Frame, b: dict, plan, foot, top, look: Look):
              (s0, s1, p1 - w, p1), (s0, s1, p0, p0 + w))
     for k in range(n + 1):
         z = foot + k * storey
-        floor = look.roof(b["top"]) if k == n else b["top"]
-        add_block(model, fr, *plan, max(z - 0.03, 0.0), z + 4e-3, floor,
-                  side_color=wall, top_shader=felt(fr, floor))
+        add_block(model, fr, *plan, max(z - 0.03, 0.0), z + 4e-3, b["top"],
+                  side_color=wall, top_shader=felt(fr, b["top"]))
         for edge in edges:
             add_block(model, fr, *edge, max(z - 0.03, 0.0), z + 0.24 * storey,
                       wall, side_shader=plaster(wall))
@@ -253,7 +252,7 @@ def turned_bodies(blocks: list[dict]) -> list[list[dict]]:
     return [p for p in piles if len(p) > 2]
 
 
-def _turned(model, fr: Frame, drums: list[dict], look: Look):
+def _turned(model, fr: Frame, drums: list[dict]):
     """A body of revolution through the drums: each is as wide as it says
     at its middle, a tall one between its ends."""
     s, p = (TILE * sum(drums[0]["plan"][k:k + 2]) / 2 for k in (0, 2))
@@ -282,17 +281,10 @@ def _turned(model, fr: Frame, drums: list[dict], look: Look):
             if z1 - z0 < 2e-3:
                 continue
             r0, r1 = r_at(z0), r_at(z1)
-            colour = look.roof(b["wall"]) if r0 - r1 > z1 - z0 else b["wall"]
             add_frustum(model, fr, s, p, TILE * r0, TILE * r1, TILE * z0,
-                        TILE * z1, colour, n=20,
-                        side_shader=plaster(colour),
-                        top_shader=felt(fr, _top(b, look)))
-
-
-def _thing(fr: Frame, t: dict) -> Model:
-    model = Model()
-    thing(model, fr, t, TILE)
-    return model
+                        TILE * z1, b["wall"], n=20,
+                        side_shader=plaster(b["wall"]),
+                        top_shader=felt(fr, b["top"]))
 
 
 def _add(model, part: Model, up=0.0):
@@ -335,12 +327,12 @@ def _sign(model, fr: Frame, t: dict):
                   board=board, off=0.012, pad=1)
 
 
-def _fence(model, fr: Frame, b: dict, plan, z, look: Look):
+def _fence(model, fr: Frame, b: dict, plan, z):
     """What stands round a yard: a hedge if it is green."""
     s0, s1, p0, p1 = plan
     green = leafy(b["wall"])
     w = TILE * (HEDGE if green else FENCE)
-    shader = foliage(b["wall"], 0.05, snow=look.snow) if green \
+    shader = clipped(b["wall"], 0.05) if green \
         else plaster(b["wall"])
     for strip in ((s0, s0 + w, p0, p1), (s1 - w, s1, p0, p1),
                   (s0, s1, p0, p0 + w), (s0, s1, p1 - w, p1)):
@@ -369,8 +361,7 @@ def _picket(model, fr: Frame, strip, z, colour, pitch, rails=None):
         add_block(model, fr, s - w, s + w, p - w, p + w, 0.0, z, colour)
 
 
-def _parapet(model, fr: Frame, side: str, plan, z, b: dict, look: Look,
-             beside):
+def _parapet(model, fr: Frame, side: str, plan, z, b: dict, beside):
     """The strip round a flat roof at `z` on one side, but not where the
     roof goes on in a block of `beside`."""
     s0, s1, p0, p1 = plan
@@ -390,7 +381,7 @@ def _parapet(model, fr: Frame, side: str, plan, z, b: dict, look: Look,
                     if q[1] - q[0] > 0.01]
     for c, d in free:
         strip = (s0, s1, c, d) if along_p else (c, d, p0, p1)
-        add_block(model, fr, *strip, z, z + w, look.roof(b["parapet"]),
+        add_block(model, fr, *strip, z, z + w, b["parapet"],
                   side_color=b["wall"])
 
 
@@ -405,14 +396,14 @@ def _wall(fr: Frame, c, d, b: dict, side: str):
         (*(TILE * v for v in p[:4]), p[4]) for p in panels])
 
 
-def _tree(model, fr: Frame, t: dict, snow):
+def _tree(model, fr: Frame, t: dict):
     s, p, r, h = (TILE * v for v in (*t["at"], t["r"], t["h"]))
     pine, green = t["kind"] == "pine", t["kind"] != "tree"
     shape = {"fir": SKIRTS, "cypress": SPINDLE}.get(t["kind"], BROAD)
     tree(model, fr, s, p, h, r, t["colour"], shape,
          z=TILE * t.get("z", 0.0),
          foot=0.45 if pine else 0.1 if green else 0.14, evergreen=green,
-         snow=snow, airy=pine, bark=RED_BARK if pine else BARK)
+         airy=pine, bark=RED_BARK if pine else BARK)
 
 
 # --- Bake ---------------------------------------------------------------------

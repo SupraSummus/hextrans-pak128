@@ -69,17 +69,13 @@ def lattice(f: Frame, axis, *, pitch=0.08, row=0.062, t0=-PLOT):
     return _z(shader)
 
 
-def planks(fr: Frame, look: Look):
+def planks(fr: Frame):
     base = np.array(WOOD, float)
 
     def shader(wx, wy, sx, sy):
         s, p = fr.local(wx, wy)
         k = 0.8 + 0.3 * cloud(s * 3, p, 0.2) + 0.1 * _cells(s / 0.03, p / 0.05)
-        rgb = base * k[:, None]
-        if look.snow:
-            rgb[np.abs(s) > 0.13 + 0.05 * cloud(p, p * 0, 0.1)] = \
-                look.roof(WOOD)
-        return _all(rgb)
+        return _all(base * k[:, None])
     return shader
 
 
@@ -110,7 +106,7 @@ def wooden(under, house, over, fr: Frame, reach: Reach, look: Look):
             limb(over, fr, [(s * 0.965, p, z - 0.01) for s, z in arc], 0.02,
                  OWNER[4] if p in lines else (150, 110, 62))
     roof = [(-0.335, 0.755), (0.0, CROWN), (0.335, 0.755)]
-    for dz, away, kw in ((0.02, inside, {"shader": planks(fr, look)}),
+    for dz, away, kw in ((0.02, inside, {"shader": planks(fr)}),
                          (0.0, fr.world(0, 0, 3), {})):
         for quad in roof_over_way(fr, [(s, z + dz) for s, z in roof],
                                   p0, p1):
@@ -139,7 +135,7 @@ def modern(under, house, over, fr: Frame, reach: Reach, look: Look):
     pane, steel = (250, 250, 250), OWNER[6]
     for quad in roof_over_way(fr, GLASS, p0, p1):
         add_face(over, quad, pane, outward=fr.world(0, 0, 0),
-                 shader=dotted(look.roof(pane), run=2), material=LAMPLIT)
+                 shader=dotted(pane, run=2), material=LAMPLIT)
     for s, z in GLASS[1:-1]:
         limb(over, fr, [(s, p0, z), (s, p1, z)], 0.013, steel)
     for s, z in GLASS[::4]:

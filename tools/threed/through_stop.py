@@ -30,6 +30,7 @@ from .plot import APOTHEM, PLOT, Look
 from .props import along
 from .render import Model
 from .shelter import joined, wide_layers
+from .snow import under_snow
 from .solids import Frame, add_prism
 from .square_diff import View
 from .way import edge_frame
@@ -112,7 +113,8 @@ def stop_frame(axis: int) -> tuple[Frame, bool]:
 def in_parts(build: Build, fr: Frame, reach: Reach, snow=False) -> Model:
     under, house, over = Model(), Model(), Model()
     build(under, house, over, fr, reach, Look(snow))
-    return joined(floor=under, house=house, roof=over)
+    model = joined(floor=under, house=house, roof=over)
+    return under_snow(model) if snow else model
 
 
 def side_frame(side: int, away, out=0.0) -> Frame:
@@ -136,7 +138,8 @@ def on_sides(build: Build, sides, snow=False) -> Model:
         reach = reach._replace(mirrored=left == reach.near)
         here, there = (over, under) if reach.near else (under, over)
         build(here, there, over, fr, reach, Look(snow))
-    return joined(floor=under, roof=over)
+    model = joined(floor=under, roof=over)
+    return under_snow(model) if snow else model
 
 
 def model_of(st: Stop, layout: int, snow=False) -> Model:

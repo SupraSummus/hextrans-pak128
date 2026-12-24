@@ -14,6 +14,7 @@ from tools.threed.props import (
     vaulted, wall_sign)
 from tools.threed.render import Model
 from tools.threed.sights import picnic
+from tools.threed.snow import SNOW
 from tools.threed.solids import add_block
 from tools.threed.textures import cloud, masonry, yard
 from tools.threed.trees import BROAD, SKIRTS, SPINDLE, tree
@@ -27,7 +28,6 @@ FR = along(PLOT[0], -OFF, -OFF)
 EDGE = E + OFF
 
 LAWN, EARTH, TARMAC = (124, 158, 60), (156, 108, 44), (124, 124, 130)
-SNOW = (222, 222, 232)
 POST, WIRE = (150, 76, 6), (196, 196, 200)
 TIMBER, RUST, SHINGLE = (126, 78, 26), (116, 36, 20), (132, 132, 126)
 FLAGS = (192, 150, 146)
