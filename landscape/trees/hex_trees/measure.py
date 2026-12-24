@@ -12,10 +12,16 @@ units as the eye sees them, `x` to the right of the foot and `z` up:
 `leaves`  colours of the crown in equal shares, from dark to light
 `clumps`  the crown as discs `(x, z, radius, tone)`: how light the clump
           is among the others, 0 to 9
+`grain`   how alike in lightness two pixels of the crown are that lie one
+          and three pixels apart: high for soft shades, low for specks
 `full`    the share of the clumps that is leaf or twig, not sky
 
-A tree that grows by boughs (`plants.BOUGHS`, `UPRIGHT`) has instead of
-the clumps
+A bare tree (`plants.is_bare`) has instead of the clumps
+
+`boughs`  its boughs and twigs in pixels of the image, the longest first:
+          the tone of one, then `x, z` along it, from an earlier one out
+
+A tree that grows by boughs in leaf (`plants.BOUGHS`) has
 
 `left`, `right`  the outline from the foot of the crown to its top
 `low`            where the crown begins
@@ -27,7 +33,9 @@ them; the bake reads only the JSON.
 from __future__ import annotations
 
 import argparse
+import heapq
 import json
+import math
 import re
 from pathlib import Path
 
@@ -37,7 +45,7 @@ from tools.threed.old_sheets import REV, git, sheet, without_shadow
 from tools.threed.render import ELEV, PIXELS_PER_UNIT
 from tools.threed.special_colours import TRANSPARENT
 
-from .plants import BOUGHS, BUNDLE, FALLEN, PALMS, SEVERAL, UPRIGHT
+from .plants import BOUGHS, BUNDLE, FALLEN, PALMS, SEVERAL, is_bare
 
 HERE = Path(__file__).resolve().parent
 CELL = 128
@@ -45,6 +53,9 @@ UP = float(PIXELS_PER_UNIT * np.cos(ELEV))      # px a unit of height
 ACROSS = float(PIXELS_PER_UNIT)
 SHARES = 8          # colours of a crown
 MOST = 34           # clumps of a crown
+TWIGS = 200         # at most, and pixels of the shortest
+SHORTEST = 3
+GAP = 3             # pixels between two parts of a twig
 SIZES = (0.17, 0.12, 0.08, 0.05)     # radii of them, of its width
 # Their shadow is not black: the rows of it, and how far it is from the foot.
 COLOURED_SHADOW = {("tree021", "1"): (16, 5), ("tree022", "0"): (8, 4)}
@@ -104,6 +115,9 @@ def cut_out(rgb: np.ndarray, foot: int, bush: bool, lying: bool,
                  key=lambda e: e[1] - e[0])[:4]
     if low and not bush and max(b - a for a, b in low) < 14:
         axis = float(np.median([(a + b) / 2 for a, b in low]))
+        base = runs(drawn[np.nonzero(drawn[:foot].any(1))[0][-1]])
+        if min(abs(axis - x) for run in base for x in run) > 8:
+            axis = sum(base[0]) / 2     # that was a twig which hangs low
     else:               # a bush or conifer: the middle of its upper quarter
         tall = [e for line in drawn[:foot] if (e := ends(line))]
         axis = float(np.median([(a + b) / 2
@@ -241,7 +255,88 @@ def clumps_of(shape: np.ndarray, light: np.ndarray, drawn: np.ndarray,
     return out
 
 
-def measure(name: str, age: str, rev: str, ref: str) -> dict:
+def alike(light: np.ndarray, drawn: np.ndarray, far: int) -> float:
+    """How far `light` goes together at two pixels `far` apart in a row or a
+    column, as a correlation."""
+    here = light - light[drawn].mean()
+    both = [(here[far:] * here[:-far])[drawn[far:] & drawn[:-far]],
+            (here[:, far:] * here[:, :-far])[drawn[:, far:]
+                                             & drawn[:, :-far]]]
+    both = np.concatenate(both)
+    spread_ = float((here[drawn] ** 2).mean())
+    return round(float(both.mean()) / spread_, 2) if len(both) and spread_ \
+        else 0.0
+
+
+def ways_to(foot: tuple[int, int], drawn: np.ndarray):
+    """`(way, before)`: of each pixel of `drawn` the way from `foot`, over
+    gaps no wider than `GAP`, and the pixel before it on that way.  It keeps
+    to where the bough is thick."""
+    thick = spread(drawn, disc(1.5))
+    steps = [(dy, dx) for dy in range(-GAP, GAP + 1)
+             for dx in range(-GAP, GAP + 1) if (dy, dx) != (0, 0)
+             and dy * dy + dx * dx <= GAP * GAP]
+    way, before = {foot: 0.0}, {}
+    todo = [(0.0, foot)]
+    while todo:
+        far, at = heapq.heappop(todo)
+        if far > way[at]:
+            continue
+        for dy, dx in steps:
+            y, x = to = at[0] + dy, at[1] + dx
+            if not (0 <= y < CELL and 0 <= x < CELL and drawn[to]):
+                continue
+            size = math.sqrt(dy * dy + dx * dx)
+            # a gap is dear, and so is the edge of a thick bough
+            cost = far + size * size * (1.0 + 2.0 / int(thick[to]))
+            if cost < way.get(to, math.inf):
+                way[to], before[to] = cost, at
+                heapq.heappush(todo, (cost, to))
+    return way, before
+
+
+def straightened(path: list, off: float) -> list:
+    """The corners of `path`, the points between them less than `off` from
+    the line."""
+    (y0, x0), (y1, x1) = path[0], path[-1]
+    size = math.sqrt((y1 - y0) ** 2 + (x1 - x0) ** 2) or 1.0
+    away = [abs((y1 - y0) * (x - x0) - (x1 - x0) * (y - y0)) / size
+            for y, x in path]
+    k = max(range(len(path)), key=away.__getitem__)
+    if away[k] < off:
+        return [path[0], path[-1]]
+    return straightened(path[:k + 1], off)[:-1] + straightened(path[k:], off)
+
+
+def boughs_of(drawn: np.ndarray, light: np.ndarray, foot: tuple[int, int],
+              thick: float) -> list[list[int]]:
+    """The boughs and twigs that cover `drawn`: again and again the one to
+    the pixel farthest from `foot` that none reaches yet, from where it
+    leaves the others.  The stem is `thick`, the rest a pixel or two."""
+    way, before = ways_to(foot, drawn)
+    left = set(way)
+    kept, out = {foot}, []
+    for tip in sorted(way, key=lambda at: (-way[at], at)):
+        if tip not in left or len(out) == TWIGS:
+            continue
+        path = [tip]
+        while path[-1] not in kept:
+            path.append(before[path[-1]])
+        kept.update(path)
+        for k, (y, x) in enumerate(path):
+            n = 1 if out else max(int(thick / 2), 1)
+            left -= {(y + dy, x + dx) for dy in range(-n, n + 1)
+                     for dx in range(-n, n + 1)}
+        if out and len(path) < SHORTEST:
+            continue
+        tone = np.mean([light[at] for at in path])
+        out.append([min(int(10 * tone), 9)] + [
+            v for y, x in straightened(path[::-1], 0.8)
+            for v in (x - foot[1], foot[0] + 1 - y)])
+    return out
+
+
+def measure(name: str, age: str, season: str, rev: str, ref: str) -> dict:
     cell, *offset = ref.split(",")
     stem, row, col = cell.rsplit(".", 2)
     foot = GROUND - int(offset[1]) if offset else GROUND
@@ -298,8 +393,23 @@ def measure(name: str, age: str, rev: str, ref: str) -> dict:
                        kind="stable")
     light = np.zeros(crown.shape)
     light[crown] = order / max(len(order), 1)
-    out |= {"full": round(full, 2), "leaves": quantiles(rgb[crown], SHARES)}
-    if name in BOUGHS or name in UPRIGHT and full < 0.73:
+    out |= {"full": round(full, 2),
+            "leaves": quantiles(rgb[crown], SHARES)}
+    if is_bare(name, out, f"{age},{season}"):
+        whole = without_crumbs(closed(drawn, 4.0)) & drawn
+        base = np.nonzero(whole.any(1))[0][-1]
+        a, b = max((runs(line)[0] for line in whole[base - 2:base + 1]
+                    if line.any()), key=lambda e: e[0] - e[1])
+        at = int(base), min(np.nonzero(whole[base])[0],
+                            key=lambda x: abs(int(x) - (a + b) // 2))
+        black = rgb.sum(-1) < 16
+        if black[:, :at[1]].sum() < 0.05 * whole[:, :at[1]].sum():
+            # twigs that are not black themselves: what is, is shadow
+            whole[:, at[1] + 3:] &= ~black[:, at[1] + 3:]
+        light = np.where(crown, light, 0.5)
+        return out | {"boughs": boughs_of(
+            whole, light, (at[0], int(at[1])), max(stems[0][1]))}
+    if name in BOUGHS:
         lines = [(e[0], e[1]) if (e := ends(drawn[y])) else (axis, axis)
                  for y in range(low - 1, top - 1, -1)]
         steps = np.array_split(np.array(lines), max(min(len(lines) // 2, 40),
@@ -323,7 +433,8 @@ def measure(name: str, age: str, rev: str, ref: str) -> dict:
                 line.append(min(int(10 * np.mean(got)), 9) if got else 5)
             tones.append(line)
         return out | {"tones": tones}
-    return out | {"clumps": [[x(a), z(b), round(r / ACROSS, 3),
+    return out | {"grain": [alike(light, crown, d) for d in (1, 3)],
+                  "clumps": [[x(a), z(b), round(r / ACROSS, 3),
                               min(int(10 * t), 9)]
                              for a, b, r, t in clumps_of(whole, light, crown)]}
 
@@ -342,7 +453,8 @@ def main() -> None:
         refs = re.findall(r"(?mi)^image\[(\d)\](?:\[(\d)\])?\s*=\s*(\S+)",
                           text)
         out[tree] = {f"{age},{season}" if season else age:
-                     measure(tree, age, rev, ref) for age, season, ref in refs}
+                     measure(tree, age, season, rev, ref)
+                     for age, season, ref in refs}
     (HERE / "trees.json").write_text("{\n" + ",\n".join(
         f'"{k}":' + "{\n" + ",\n".join(
             f'"{a}":' + json.dumps(s, separators=(",", ":"))
