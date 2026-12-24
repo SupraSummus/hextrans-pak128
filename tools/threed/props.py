@@ -275,16 +275,19 @@ def pipe(model, fr: Frame, points, w, colour, **kw):
 
 
 def steel_tank(model, fr: Frame, s, p, r, h, colour, *, z0=0.0, roof=0.18,
-               bands=2, n=20, ladder=True, stain=None):
+               bands=2, n=20, ladder=True, stain=None, side=None, cap=None):
     """An upright steel tank under a shallow cone, hooped, a ladder up
-    its side."""
-    side = weathered(colour, stain) if stain else None
+    its side.  `side` is a shader of its own, `cap` the colour of the
+    cone."""
+    if stain and side is None:
+        side = weathered(colour, stain)
+    cap = cap or colour
     add_frustum(model, fr, s, p, r, r, z0, h, colour, n=n, material=METAL,
                 side_shader=side)
     add_frustum(model, fr, s, p, r * 1.02, r * 0.12, h, h + roof * r,
-                shade(colour, 0.93), n=n, material=METAL)
+                shade(cap, 0.93), n=n, material=METAL)
     add_frustum(model, fr, s, p, r * 0.13, r * 0.13, h + roof * r * 0.9,
-                h + roof * r + 0.03, shade(colour, 0.7), n=8)
+                h + roof * r + 0.03, shade(cap, 0.7), n=8)
     for k in range(1, bands + 1):
         z = z0 + (h - z0) * k / (bands + 1)
         add_frustum(model, fr, s, p, r * 1.025, r * 1.025, z - 0.008,

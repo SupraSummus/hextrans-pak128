@@ -34,7 +34,7 @@ from .city_bodies import add_bodies
 from .city_roofs import pitched
 from .city_things import thing
 from .hex_synth import HexGeom
-from .plot import PLOT, Look
+from .plot import SETTS, PLOT, Look
 from .props import motorcar, text_width, wall_sign
 from .render import Model
 from .shaders import grid_shader, plaster
@@ -69,6 +69,11 @@ def leafy(rgb) -> bool:
 def paved(rgb) -> bool:
     """And not grass, earth, sand or water."""
     return not leafy(rgb) and max(rgb) < 1.3 * min(rgb)
+
+
+def cobbled(rgb) -> bool:
+    """And not asphalt, which is dark and grey."""
+    return paved(rgb) and sum(rgb) > (270 if rgb[2] < rgb[0] - 5 else 330)
 
 
 def hedge(block) -> bool:
@@ -119,8 +124,8 @@ def measured(spec: dict, face: str, snow: bool = False,
                                   for v in (s0, s1, p0, p1))
             colour = look.lawn(b["top"])
             add_block(model, fr, s0, s1, p0, p1, 0.0, z, colour,
-                      top_shader=yard(fr, colour, setts=0.07 if paved(
-                          b["top"]) else None))
+                      top_shader=yard(fr, colour, **(
+                          SETTS if cobbled(b["top"]) else {})))
         else:
             beside = [_edges(o) for o in spec["blocks"] if o is not b
                       and o["z"] > b["z"] - SUNK]
@@ -353,8 +358,8 @@ def _picket(model, fr: Frame, strip, z, colour, pitch, rails=None):
     """A fence one sees through: two rails, or wires of a colour of their
     own, and a post every `pitch`."""
     s0, s1, p0, p1 = strip
-    # A post leaves half of the pitch open.
-    slim = max(0.0, min(s1 - s0, p1 - p0) - 0.5 * pitch * TILE) / 2
+    # A square post, so that one sees through from any side.
+    slim = max(0.0, min(s1 - s0, p1 - p0) - 0.3 * pitch * TILE) / 2
     s0, s1, p0, p1 = strip = s0 + slim, s1 - slim, p0 + slim, p1 - slim
     for k in (0.45, 0.85):
         add_block(model, fr, *strip, k * z - 0.008, k * z + 0.008,
