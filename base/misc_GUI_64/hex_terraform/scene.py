@@ -1,11 +1,12 @@
-"""The buttons of the terraforming toolbar and the cursor of its slope tools.
+"""The buttons of the terraforming toolbar, the cursor of its slope tools
+and the button that turns the map.
 
     python3 -m base.misc_GUI_64.hex_terraform.scene
 
 Each button is drawn from its line in `menuconf.tab`, so it shows what it
 does: to add, drop or change one, edit the toolbar there and bake.
 The bake writes the buttons into the menu `BarTools` of `new_menus.dat`.
-Row 0 of the sheet holds the three without a parameter (`fixed`),
+Row 0 of the sheet holds those without a parameter (`fixed`),
 which that file names by hand.
 
 The ground is the map's own, `hex_synth.HexGeom` in small, with its height
@@ -138,9 +139,10 @@ def picture(tool: int, parameter: int) -> np.ndarray:
 
 
 def fixed() -> list[np.ndarray]:
-    """The toolbar's own button, and those that raise and lower land."""
+    """The toolbar's own button, those that raise and lower land, and the
+    one that turns the map, on which the engine draws the compass."""
     return [tile(height=2), arrow(tile(), True, "U"),
-            arrow(tile(), False, "D")]
+            arrow(tile(), False, "D"), button()]
 
 
 def cursor() -> Image.Image:
