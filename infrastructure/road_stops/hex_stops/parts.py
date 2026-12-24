@@ -20,14 +20,14 @@ from tools.threed.textures import sheeting, weathered, yard
 from tools.threed.through_stop import Reach, slab, spaced
 
 OWNER = PLAYER[0]
-IN, Z = 0.42, 0.05              # the kerb, the platform
+IN, Z = 0.4, 0.044              # the kerb, the platform
 KERB, IRON = (152, 152, 152), (52, 54, 60)
-YELLOW, BLACK = (240, 208, 8), (18, 18, 20)
+YELLOW, BLACK = (255, 226, 0), (18, 18, 20)
 PALE, SUN = (240, 240, 244), (255, 249, 60)
 BEIGE, BROWN = (204, 186, 174), (160, 84, 16)
 TIN, STAIN = (176, 176, 176), (196, 160, 160)
 MAROON, BENCH = (104, 44, 48), (84, 42, 28)
-PANE = (226, 232, 236)
+PANE = (250, 251, 252)
 
 
 def sides(fr: Frame, reach: Reach):
@@ -57,10 +57,15 @@ def pavement(model, f: Frame, reach: Reach):
         if not end:
             continue
         low = foot + kerb * (1 if foot < 0 else -1)
-        paint([(IN, top, Z), (PLOT, top, Z), (PLOT, foot, 0.004),
-               (IN, foot, 0.004)], KERB)
-        paint([(a, top, Z + up), (b, top, Z + up), (b, low, 0.016 + up),
-               (a, low, 0.016 + up)], KERB, cobbles)
+        tip = 0.014
+        paint([(IN, top, Z), (PLOT, top, Z), (PLOT, foot, tip),
+               (IN, foot, tip)], KERB)
+        paint([(a, top, Z + up), (b, top, Z + up), (b, low, tip + 0.01 + up),
+               (a, low, tip + 0.01 + up)], KERB, cobbles)
+        for s in (IN, PLOT):
+            add_face(model, [f.world(s, top, 0.0), f.world(s, top, Z),
+                             f.world(s, foot, tip), f.world(s, foot, 0.0)],
+                     IRON, outward=f.world((IN + PLOT) / 2, foot, 0.0))
 
 
 def zigzag(model, f: Frame, reach: Reach):
@@ -68,11 +73,19 @@ def zigzag(model, f: Frame, reach: Reach):
     that lean one way, the other where pak128 mirrored its view."""
     n = round((reach.p1 - reach.p0) / 0.31)
     step, w = (reach.p1 - reach.p0) / n, 0.014
-    lean = 0.64 if reach.mirrored else 0.36
-    line = [(0.385, reach.p0)]
-    for k in range(n):
-        p = reach.p0 + step * k
-        line += [(0.185, p + step * lean), (0.385, p + step)]
+    lean, begin = (0.64, 0.31) if reach.mirrored else (0.36, 0.5)
+    near, far = IN - 0.03, IN - 0.23
+    line = [(far, reach.p0 + step * (lean + begin - 1))]
+    for k in range(n + 1):
+        p = reach.p0 + step * (k + begin)
+        line += [(near, p), (far, p + step * lean)]
+    line = _between(line, reach.p0, reach.p1)
+    # At an open end it stops at the kerb.
+    if reach.ends[0]:
+        line = line[1:] if line[1][0] == near else [(IN, reach.p0), *line[1:]]
+    if reach.ends[1]:
+        line = line[:-1] if line[-2][0] == near else [*line[:-1],
+                                                      (IN, reach.p1)]
     for (a, p), (b, q) in zip(line, line[1:]):
         k = w / math.hypot(b - a, q - p)
         da, dp = (p - q) * k, (b - a) * k
@@ -82,9 +95,20 @@ def zigzag(model, f: Frame, reach: Reach):
                  (216, 172, 24), outward=f.world(0, 0, -1))
 
 
-def pole(model, f: Frame, s, p, top, colour, *, foot=None, band=None):
+def _between(line, p0, p1):
+    """The part of a `line` along `p` from `p0` to `p1`."""
+    out = []
+    for (a, p), (b, q) in zip(line, line[1:]):
+        t0, t1 = max(0, (p0 - p) / (q - p)), min(1, (p1 - p) / (q - p))
+        if t0 < t1:
+            ends = [(a + (b - a) * t, p + (q - p) * t) for t in (t0, t1)]
+            out += ends if not out else ends[1:]
+    return out
+
+
+def pole(model, f: Frame, s, p, top, colour, *, foot=None, band=None,
+         w=0.0105):
     """A post up to `top`, its `foot` painted, an owner's `band` above."""
-    w = 0.014
     cuts = [Z, Z + 0.13, Z + 0.22, top]
     for z0, z1, c in zip(cuts, cuts[1:], (foot or colour, band or colour,
                                           colour)):
@@ -113,9 +137,9 @@ HORN = [(0.25, 0.7, 0.62, 0.8), (0.25, 0.4, 0.3, 0.62),
 def stop_sign(model, f: Frame, reach: Reach, *, foot=None, colour=BEIGE,
               ink=PALE):
     """At the end of the row, over the platform."""
-    p = reach.p1 - 0.15
-    pole(model, f, 0.57, p, 0.5, colour, foot=foot)
-    flag(model, f, 0.385, 0.556, p, 0.38, ink, DOTS)
+    p = reach.p1 - (0.15 if reach.mirrored else 0.19)
+    pole(model, f, 0.57, p, 0.52, colour, foot=foot)
+    flag(model, f, 0.385, 0.558, p, 0.415, ink, DOTS)
 
 
 def seat(model, f: Frame, s, p, colour, *, half=0.085):
@@ -131,7 +155,7 @@ def seat(model, f: Frame, s, p, colour, *, half=0.085):
 
 def letter_box(model, f: Frame, s, p):
     """Yellow and round-topped, its slot to the road."""
-    w = 0.048
+    w = 0.04
     add_block(model, f, s - w, s + w, p - w, p + w, Z + 0.015, Z + 0.125,
               YELLOW, side_color=(226, 188, 4))
     add_block(model, f, s - w * 0.7, s + w * 0.7, p - w * 0.7, p + w * 0.7,
@@ -143,14 +167,14 @@ def letter_box(model, f: Frame, s, p):
 def post_sign(model, f: Frame, p):
     """The horn, facing the road from between two poles."""
     for q in (-0.09, 0.09):
-        pole(model, f, 0.55, p + q, 0.45, (204, 190, 182))
-    flag(model, along(f, 0.55, p, 90), -0.076, 0.076, 0.0, 0.33, SUN, HORN)
+        pole(model, f, 0.55, p + q, 0.42, (204, 190, 182))
+    flag(model, along(f, 0.55, p, 90), -0.076, 0.076, 0.0, 0.3, SUN, HORN)
 
 
 def shelter(model, f: Frame, kind):
     """A hut open to the road, a bench inside: of `wood`, `tin` or
     `glass`."""
-    s0, s1, half, top, t = 0.475, 0.6, 0.115, 0.255, 0.014
+    s0, s1, half, top, t = 0.475, 0.6, 0.11, 0.24, 0.014
     if kind == "glass":
         for s in (s0, s1):
             for p in (-half, half):
@@ -182,7 +206,7 @@ def shelter(model, f: Frame, kind):
     seat(model, f, 0.55, 0.0, MAROON, half=0.08)
 
 
-ROOF = (0.25, 0.62), (0.63, 0.47)       # the edges of the canopy, `(s, z)`
+ROOF = (0.27, 0.63), (0.65, 0.48)       # the edges of the canopy, `(s, z)`
 
 
 def canopy(model, f: Frame, reach: Reach, *, glass, foot, post):
@@ -191,10 +215,12 @@ def canopy(model, f: Frame, reach: Reach, *, glass, foot, post):
     the row ends on the other side."""
     (s0, z0), (s1, z1) = ROOF
     p0, p1 = reach.p0, reach.p1 - 0.27 * reach.ends[1]
-    steel = OWNER[5] if glass else TIN
-    posts = spaced(Reach(p0, p1, reach.ends), 0.41)
+    steel = OWNER[6] if glass else TIN
+    aside = 0.04 * reach.mirrored
+    posts = [p - aside for p in spaced(Reach(p0, p1, reach.ends), 0.41)]
     for k, p in enumerate(posts):
-        pole(model, f, 0.58, p, 0.47, steel, foot=foot, band=OWNER[4])
+        pole(model, f, 0.58, p, 0.49, steel, foot=foot, band=OWNER[5],
+             w=0.013)
         limb(model, f, [(0.565, p, 0.31), (0.53, p, 0.31)], 0.012, KERB)
         add_block(model, f, 0.5, 0.535, p - 0.014, p + 0.014, 0.285, 0.302,
                   LAMPS[2])
@@ -222,22 +248,34 @@ def canopy(model, f: Frame, reach: Reach, *, glass, foot, post):
 
 # --- The goods platform -------------------------------------------------------
 
-HIGH = 0.115
+HIGH = 0.095
+# The boxes on the bank in a row and at its end, on the near and the far
+# side, and the same where pak128 mirrored the view: the place, the length
+# and the height of each.
+CRATES = {
+    False: ((((-0.45, 0.06, 0.04), (-0.09, 0.11, 0.08), (0.4, 0.13, 0.055)),
+             ((-0.23, 0.5, 0.08), (0.33, 0.07, 0.045))),
+            (((-0.3, 0.12, 0.08),), ((-0.38, 0.16, 0.08),))),
+    True: ((((0.0, 0.46, 0.08), (0.32, 0.09, 0.055)),
+            ((0.45, 0.12, 0.09), (-0.18, 0.3, 0.075))),
+           (((-0.43, 0.12, 0.08), (-0.24, 0.14, 0.08)),
+            ((-0.27, 0.13, 0.08),)))}
 
 
 def loading_bank(model, f: Frame, reach: Reach):
     """A platform as high as a lorry's bed, dashes along its edge."""
     grey = (176, 176, 174)
-    edge = [(IN - 1, IN + 0.02, a, a + 0.045, SUN if k % 2 else BLACK)
+    edge = [(IN - 1, IN + 0.03, a, a + 0.045, SUN if k % 2 else BLACK)
             for k, a in enumerate(np.arange(-0.99, 0.99, 0.045))]
-    slab(model, f, reach, IN, PLOT, HIGH, grey, side_color=(136, 136, 136),
+    slab(model, f, reach, IN + 0.01, PLOT, HIGH, grey,
+         side_color=(136, 136, 136),
          top_shader=yard(f, grey, blotch=0.05, grain=0.08, zones=edge))
     for p, end, side in ((reach.p0, reach.ends[0], "p"),
                          (reach.p1, reach.ends[1], "back p")):
         if not end:
             continue
         for k in range(4):              # and up its corner
-            plate(model, f, side, p, box(IN, IN + 0.014, HIGH * k / 4,
+            plate(model, f, side, p, box(IN + 0.01, IN + 0.026, HIGH * k / 4,
                                          HIGH * (k + 1) / 4),
                   SUN if k % 2 else BLACK)
         q = p + (0.05 if p < 0 else -0.05)
@@ -250,9 +288,10 @@ def loading_bank(model, f: Frame, reach: Reach):
 
 
 def crates(model, f: Frame, places):
-    """Boxes at `(p, length)` along the back of the bank."""
-    wood = (200, 138, 88)
-    for p, long in places:
-        add_block(model, f, 0.5, 0.595, p - long / 2, p + long / 2, HIGH,
-                  HIGH + 0.095, wood, top_shader=weathered(
-                      wood, (150, 92, 52), size=0.04))
+    """Boxes along the back of the bank."""
+    wood = (198, 146, 94)
+    grain = weathered(wood, (150, 92, 52), size=0.04)
+    for p, long, high in places:
+        add_block(model, f, 0.55 - 0.6 * high, 0.55 + 0.6 * high,
+                  p - long / 2, p + long / 2, HIGH, HIGH + high, wood,
+                  top_shader=grain, side_shader=grain)
