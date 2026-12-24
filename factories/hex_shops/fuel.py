@@ -22,7 +22,7 @@ DIMS = (3, 3)
 PLOT = (turned_frame(DIMS, 60), 1.86, 1.86)
 FR = PLOT[0]
 
-TARMAC = (90, 90, 90)
+TARMAC = (80, 80, 80)
 GRASS = (114, 126, 54)
 KERB = (176, 170, 168)
 STONE = (124, 142, 128)
@@ -74,18 +74,20 @@ def beds(model):
 
 
 def green_roof(model, s0, s1, p0, p1, z, rise, signs, skirt=MINT):
-    """Panels in two slopes up to a flat top, ribbed, a pennon on each
-    rib; `signs` of `(text, s)` stand on both long edges."""
+    """A low vault of green panels, ribbed, a pennon on each rib; `signs`
+    of `(text, s)` stand on both long edges, no higher than its crown."""
     f = FR
 
     def ring(d, h):
         return rect(s0 + d, s1 - d, p0 + d, p1 - d), h
     w = (p1 - p0) / 2
-    steps = [ring(0.0, z), ring(0.0, z + 0.045), ring(0.2 * w, z + 0.72 * rise),
-             ring(0.75 * w, z + rise)]
-    for (a, za), (b, zb), colour in zip(steps, steps[1:], (skirt, LEAF, DEEP)):
+    bow = ((0.0, 0.045 / rise), (0.08, 0.5), (0.25, 0.8), (0.52, 0.96),
+           (0.8, 1.0))
+    steps = [ring(0.0, z), *(ring(d * w, z + h * rise) for d, h in bow)]
+    for (a, za), (b, zb), colour in zip(steps, steps[1:],
+                                        (skirt, LEAF, LEAF, LEAF, DEEP)):
         ring_solid(model, f, a, za, b, zb, (112, 150, 120), side_color=colour)
-    for ringed, h in steps:
+    for ringed, h in steps[:2]:
         for a, b in edges(ringed):
             limb(model, f, [(*a, h), (*b, h)], 0.02, RIB)
     # A green lip under the skirt.
@@ -95,13 +97,13 @@ def green_roof(model, s0, s1, p0, p1, z, rise, signs, skirt=MINT):
     flags = ((20, 100, 230), (60, 220, 10), (255, 240, 20))
     for k in range(1, n):
         s = s1 + (s0 - s1) * k / n
-        if s < s0 + 0.75 * w or s > s1 - 0.75 * w:
+        if s < s0 + 0.8 * w or s > s1 - 0.8 * w:
             continue
         for sgn in (-1, 1):
             m = (p0 + p1) / 2
-            limb(model, f, [(s, m + sgn * w, z), (s, m + sgn * w, z + 0.045),
-                            (s, m + sgn * 0.8 * w, z + 0.72 * rise),
-                            (s, m + sgn * 0.25 * w, z + rise)], 0.018, RIB)
+            limb(model, f, [(s, m + sgn * w, z), *(
+                (s, m + sgn * (1 - d) * w, z + h * rise) for d, h in bow),
+                (s, m, z + rise)], 0.018, RIB)
         limb(model, f, [(s, m - 0.25 * w, z + rise),
                         (s, m - 0.25 * w, z + rise + 0.09)], 0.016, IRON)
         limb(model, f, [(s, m - 0.25 * w, z + rise + 0.08),
@@ -110,10 +112,10 @@ def green_roof(model, s0, s1, p0, p1, z, rise, signs, skirt=MINT):
     for text, s in signs:
         half = text_width(text, DOT) / 2 + 2 * DOT
         for sgn, p in ((-1, p0), (1, p1)):
-            add_block(model, f, s - half, s + half, p - 0.012, p + 0.012,
-                      z + 0.03, z + 0.06 + 8.5 * DOT, DEEP)
-            wall_sign(model, f, text, (s, p), "s", sgn, z + 0.05, dot=DOT,
-                      ink=(226, 250, 240), board=LEAF)
+            add_block(model, f, s - half, s + half, p - 0.028, p + 0.028,
+                      z - 0.01, z + 7.5 * DOT, LEAF)
+            wall_sign(model, f, text, (s, p), "s", sgn, z, dot=DOT,
+                      ink=(226, 250, 240), board=LEAF, off=0.03)
 
 
 def shop(model):
@@ -143,7 +145,7 @@ def shop(model):
                                     (0.03, 0.055, (92, 102, 96)),
                                     (0.03, 0.036, (128, 138, 130)),
                                     (0.3, 0.036, (128, 138, 130))], n=10)
-    green_roof(model, -1.2, 1.0, -1.66, -1.06, 0.25, 0.22, (
+    green_roof(model, -1.2, 1.0, -1.66, -1.06, 0.25, 0.27, (
         ("COFFEE", 0.6), ("SERTCO", -0.15),
         ("DELI", -0.9)))
     # An air dish on the roof, a drinks machine and a bench below.
@@ -160,7 +162,7 @@ def shop(model):
 
 def pumps(model):
     p0, p1 = 0.24, 0.84
-    green_roof(model, -1.24, 0.94, p0, p1, 0.29, 0.26, (
+    green_roof(model, -1.24, 0.94, p0, p1, 0.29, 0.29, (
         ("UNLEADED", 0.33), ("ETHANOL", -0.75)),
         skirt=(0, 104, 0))
     grey = (150, 150, 150)
@@ -234,10 +236,10 @@ def modern_fuel_station():
                          (-1.72, 0.0, 0.0, -0.2), (-1.68, 1.54, 0.0, -0.2)):
         tall_lamp(model, s, p, ds, dp)
     for s, p in ((1.72, -1.69), (1.74, -0.97), (-1.74, -1.67), (-1.74, -0.98)):
-        tree(model, FR, s, p, 0.72, 0.24, (92, 102, 26), foot=0.34, airy=True)
+        tree(model, FR, s, p, 0.72, 0.24, (88, 110, 26), foot=0.34, airy=True)
     for s, p in ((1.6, 0.18), (1.6, 1.09), (-1.75, 0.2), (-1.75, 0.68),
                  (-1.75, 1.14)):
-        tree(model, FR, s, p, 0.34, 0.095, (166, 186, 56), SPINDLE, foot=0.16)
+        tree(model, FR, s, p, 0.34, 0.095, (130, 160, 44), SPINDLE, foot=0.16)
     for s, p, a, colour, kind in CARS:
         motorcar(model, FR, s, p, colour, a=a, kind=kind)
     # The delivery: a blue tanker inside a row of cones.

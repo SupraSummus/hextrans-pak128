@@ -242,24 +242,22 @@ def stirling_depot():
     dish and tracker farms share, and the field of the trough plant."""
     model, fr = Model(), ONE[0]
     slab = (128, 128, 126)
-    s0, s1, p0, p1 = -0.53, 0.28, -0.5, 0.6
+    s0, s1, p0, p1 = -0.53, 0.28, -0.52, 0.6
     add_block(model, fr, s0, s1, p0, p1, 0.0, 0.035, slab,
               top_shader=felt(fr, (30, 28, 28)))
     patch(model, fr, (0.29, 0.45, -0.53, -0.36), (146, 146, 146))
     # It is black between the tanks.
-    add_block(model, fr, -0.24, -0.08, -0.3, 0.56, 0.035, 0.2, (22, 18, 18))
-    for s in (0.05, -0.36):
+    add_block(model, fr, -0.24, -0.06, -0.36, 0.5, 0.035, 0.28, (22, 18, 18))
+    for s in (0.07, -0.36):
         for p in (-0.12, 0.36):
             add_block(model, fr, s - 0.12, s + 0.12, p - 0.03, p + 0.03, 0.035,
                       0.12, (40, 38, 38))
-        lying_tank(model, along(fr, s, 0.11, 90), 0.0, 0.0, 0.19, 0.8, 0.18,
-                   COPPER, n=20, material=None, shader=barrel(
-                       0.19, 0.18, COPPER))
-        ring = [(s + 0.184 * math.cos(a), 0.0, 0.19 + 0.184 * math.sin(a))
+        lying_tank(model, along(fr, s, 0.08, 90), 0.0, 0.0, 0.185, 0.84, 0.17,
+                   COPPER, n=20, shader=barrel(
+                       0.185, 0.17, COPPER))
+        ring = [(s + 0.174 * math.cos(a), 0.0, 0.185 + 0.174 * math.sin(a))
                 for a in (math.pi * k / 10 for k in range(11))]
         limb(model, fr, ring, 0.016, (150, 108, 88))
-    pipe(model, fr, ((-0.14, -0.1, 0.24), (-0.14, 0.5, 0.24)), 0.04,
-         (120, 88, 74), material=None)
     # Water runs over the tanks in a main and two branches.
     rail, z = (156, 158, 158), 0.36
     pipe(model, fr, ((0.25, -0.13, 0.03), (0.25, -0.13, z), (-0.47, -0.13, z),

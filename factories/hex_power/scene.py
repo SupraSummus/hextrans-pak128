@@ -424,7 +424,7 @@ def mains(points, *, gauge):
 def geothermal():
     model = Model()
     tar = (62, 66, 76)
-    for r in ((-1.33, 0.72, 0.52, 1.72), (-1.9, -1.33, 0.52, 0.74)):
+    for r in ((-1.33, 0.84, 0.52, 1.78), (-1.9, -1.33, 0.52, 0.74)):
         patch(model, FR, r, tar)
     patch(model, FR, (-0.4, 1.7, -1.2, 1.2), (128, 90, 24), ruts(
         ((0.05, -0.38), (0.0, -0.72), (0.18, -0.9), (1.2, -0.9), (1.38, -0.7),
@@ -436,7 +436,7 @@ def geothermal():
     steel, s0, s1, p0, p1 = (240, 230, 220), -1.18, 0.69, 1.1, 1.68
     vaulted(model, FR, s0, s1, p0, p1, 0.45, 0.135,
             sheeting(FR, steel, pitch=0.045, depth=0.03), steel, n=16,
-            wall_colour=steel)
+            wall_colour=steel, material=METAL)
     mid, half = (p0 + p1) / 2, (p1 - p0) / 2 - 0.025
     for s, out in ((s1, 1), (s0, -1)):
         for k in range(8):
@@ -464,7 +464,7 @@ def geothermal():
                                   (0.86, 0.03, DARK)], n=10)
     # The store behind it, a hopper before that.
     box = (166, 160, 156)
-    gabled(model, FR, -1.9, -1.51, 1.22, 1.48, 0.26, 0.29, box, (128, 124, 120),
+    gabled(model, FR, -1.9, -1.51, 1.22, 1.48, 0.2, 0.225, box, (128, 124, 120),
            tiles=seams, over=0.0)
     on_wall(model, FR, "back s", -1.9, (1.35,), 0.16, 0.0, 0.18, DARK)
     lathe(model, FR, -1.3, 1.32, [(0.0, 0.026, DARK), (0.6, 0.03, DARK),
@@ -480,10 +480,10 @@ def geothermal():
                                     (0.09, 0.0, slag)], n=20,
           side_shader=speckle_shader(slag))
     cream = (246, 236, 200)
-    add_frustum(model, FR, -1.7, 0.03, 0.165, 0.165, 0.0, 0.42, cream, n=24,
+    add_frustum(model, FR, -1.63, 0.0, 0.155, 0.155, 0.0, 0.41, cream, n=24,
                 side_shader=sheeting(FR, cream, pitch=0.11, depth=0.25))
-    lathe(model, FR, -1.7, 0.03, [(0.42, 0.165, cream), (0.455, 0.13, cream),
-                                  (0.475, 0.0, cream)], n=24)
+    lathe(model, FR, -1.63, 0.0, [(0.41, 0.155, cream), (0.44, 0.12, cream),
+                                  (0.455, 0.0, cream)], n=24)
 
     # Three stacks before the pump house, each with its box of valves.
     pump = (92, 90, 88)
@@ -522,13 +522,13 @@ def geothermal():
 
     # Four mains come from the wells, bend twice as they stretch and end
     # in the valves.
-    tube = (172, 174, 168)
+    tube = (214, 212, 204)
     for a, b in ((-1.65, -1.1), (0.4, 0.95)):
         patch(model, FR, (a, b, -1.52, -1.36), (138, 138, 130))
-    wells = (((-1.6, -1.44), (-0.67, -1.44), (-0.67, -0.47), (-1.22, -0.47),
-              (-1.22, 0.16), (-0.85, 0.16)),
-             ((0.86, -1.44), (-0.5, -1.44), (-0.5, -0.38), (-0.94, -0.38),
-              (-0.94, -0.14), (-0.7, -0.14)))
+    wells = (((-1.6, -1.44), (-0.67, -1.44), (-0.67, -0.62), (-1.13, -0.62),
+              (-1.13, 0.16), (-0.85, 0.16)),
+             ((0.86, -1.44), (-0.5, -1.44), (-0.5, -0.5), (-0.89, -0.5),
+              (-0.89, -0.14), (-0.7, -0.14)))
     for path in wells:
         for run in mains(path, gauge=0.09):
             pipe(model, FR, run, 0.034, tube)
@@ -749,20 +749,20 @@ def wind_turbine(phase):
     """The rotor turns a third of a turn in `WIND_PHASES` steps."""
     model = Model()
     fr = turned_frame((1, 1), 120)
-    white, hub = (300, 300, 300), 2.39
+    white, hub = (275, 275, 275), 2.39
     lathe(model, fr, 0, 0, [(0.0, 0.1, white), (1.18, 0.083, (246, 248, 248)),
-                            (1.19, 0.083, white), (2.3, 0.066, white)], n=20)
+                            (1.19, 0.083, white), (2.3, 0.066, white)], n=20,
+          material=METAL)
     on_wall(model, fr, "back s", -0.098, (0.0,), 0.05, 0.03, 0.17,
             (150, 154, 156))
     # The nacelle, a drum with cooling ribs on a cradle.
     add_block(model, fr, -0.22, 0.1, -0.06, 0.06, 2.27, 2.37, (196, 198, 198))
-    lying_tank(model, fr, -0.07, 0.0, hub, 0.3, 0.068, white, n=16,
-               material=None)
+    lying_tank(model, fr, -0.07, 0.0, hub, 0.3, 0.068, white, n=16)
     for s in (-0.15, -0.19, -0.23):
         lying_tank(model, fr, s, 0.0, hub, 0.012, 0.077, (206, 208, 208), n=16,
-                   material=None, cap=0.05)
+                   cap=0.05)
     lying_tank(model, fr, 0.16, 0.0, hub, 0.03, 0.06, (214, 216, 216), n=14,
-               material=None, cap=0.8)
+               cap=0.8)
     c = np.array(fr.world(0.175, 0.0, hub))
     axis = np.array((*fr.u, 0.0))
     across, up = np.array((*fr.v, 0.0)), np.array((0.0, 0.0, 1.0))
