@@ -16,6 +16,12 @@ history.  The list starts with the worst; the columns are
 - `colour`: the share of them within 32 of 255 in every channel;
 - `height`, `width`: of the model in shares of the original.
 
+Glass, drawn as every other pixel, counts as whole: a clear pixel with
+three of its four neighbours drawn is filled on both sides (`filled`).
+A hole two pixels wide stays one, as does a slit but for its ends;
+the pixels between the bars of a tight lattice do not.
+A pane that should be glass and is solid shows in `colour` only.
+
 `--winter` compares the ways, bridges and tunnels that pak128 drew
 under snow with the models under it (`snow.snowed`).
 
@@ -204,7 +210,25 @@ def pair(view: View) -> tuple[np.ndarray, np.ndarray]:
     return ref, np.asarray(got)[:h, :w]
 
 
+def filled(im: np.ndarray) -> np.ndarray:
+    """`im` with every clear pixel that has at least three of its four
+    neighbours drawn, as those of glass, in their mean colour.  Else two
+    panes alike score by whether they begin on the same pixel."""
+    on = np.pad(im[..., 3] > 0, 1)
+    rgb = np.pad(im[..., :3].astype(int), ((1, 1), (1, 1), (0, 0)))
+    sides = [(slice(0, -2), slice(1, -1)), (slice(2, None), slice(1, -1)),
+             (slice(1, -1), slice(0, -2)), (slice(1, -1), slice(2, None))]
+    n = sum(on[s].astype(int) for s in sides)
+    total = sum(rgb[s] * on[s][..., None] for s in sides)
+    gap = (n >= 3) & (im[..., 3] == 0)
+    out = im.copy()
+    out[gap, :3] = total[gap] // n[gap][:, None]
+    out[gap, 3] = 255
+    return out
+
+
 def score(ref: np.ndarray, got: np.ndarray) -> dict[str, float]:
+    ref, got = filled(ref), filled(got)
     a, b = ref[..., 3] > 0, got[..., 3] > 0
     off = np.abs(ref[..., :3].astype(int) - got[..., :3]).max(-1)
     either = (a | b).sum()
@@ -219,6 +243,7 @@ def score(ref: np.ndarray, got: np.ndarray) -> dict[str, float]:
 
 
 def difference(ref: np.ndarray, got: np.ndarray) -> np.ndarray:
+    ref, got = filled(ref), filled(got)
     a, b = ref[..., 3] > 0, got[..., 3] > 0
     off = np.abs(ref[..., :3].astype(int) - got[..., :3]).max(-1)
     out = np.zeros_like(ref)
