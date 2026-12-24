@@ -57,9 +57,10 @@ def wide_layers(model: Model, camera) -> dict[str, np.ndarray]:
     corners of those round it, as far as the cell goes."""
     def draw(camera):
         out = _draw(model, camera)
+        cx, cy = camera.centre
         for dx, dy in ((0, 1), (1, 0), (0, -1), (-1, 0), (1, -1), (-1, 1)):
             x, y = tile_centre(dx, dy)
-            beside = _draw(model, replace(camera, centre=(x, y)))
+            beside = _draw(model, replace(camera, centre=(cx + x, cy + y)))
             right, down = round(x * 64), round(-y * 64 / 3 ** 0.5)
             for layer, im in beside.items():
                 im = _shifted(im, right, down)

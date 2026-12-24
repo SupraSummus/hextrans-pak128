@@ -22,10 +22,10 @@ from typing import Callable
 from infrastructure.road_stops.hex_terminals.scene import (
     FACES, ROAD_050, junction_preview)
 from tools.threed.building_kit import (
-    AMBIENT, bake_layers, cut_at_centre, rewrite_images, set_layouts)
+    CAMERA, bake_layers, cut_at_centre, rewrite_images, set_layouts)
 from tools.threed.plot import PLOT
 from tools.threed.props import along
-from tools.threed.render import HexCamera, Model
+from tools.threed.render import Model
 from tools.threed.solids import Frame
 from tools.threed.square_diff import View
 from tools.threed.way import edge_frame
@@ -62,7 +62,7 @@ def model_of(d: Depot, face: str) -> Model:
 
 
 def render_layers(d: Depot, face: str):
-    return cut_at_centre(model_of(d, face), HexCamera(ambient=AMBIENT))
+    return cut_at_centre(model_of(d, face), CAMERA)
 
 
 def views(depots):

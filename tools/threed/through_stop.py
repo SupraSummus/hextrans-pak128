@@ -23,10 +23,10 @@ from itertools import product
 from pathlib import Path
 from typing import Callable, NamedTuple
 
-from .building_kit import AMBIENT, bake_layers, rewrite_images, set_layouts
+from .building_kit import CAMERA, bake_layers, rewrite_images, set_layouts
 from .plot import APOTHEM, PLOT, Look
 from .props import along
-from .render import HexCamera, Model
+from .render import Model
 from .shelter import joined, wide_layers
 from .solids import Frame, add_prism
 from .square_diff import View
@@ -199,9 +199,8 @@ UP = 8
 
 
 def render_layers(st: Stop, layout: int, snow=False, up=0):
-    camera = HexCamera(ambient=AMBIENT)
     return wide_layers(model_of(st, layout, snow),
-                       replace(camera, anchor_y=camera.geom.mid_y - up))
+                       replace(CAMERA, anchor_y=CAMERA.geom.mid_y - up))
 
 
 def bake(directory: Path, stops: list[Stop]) -> None:

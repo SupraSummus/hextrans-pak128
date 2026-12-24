@@ -18,6 +18,7 @@ from PIL import Image
 
 from .hex_synth import HexGeom, silhouette_mask
 from .render import HexCamera, Model, render
+from .solids import steady
 
 SQRT3 = math.sqrt(3)
 # Axial steps to the six neighbours.
@@ -26,6 +27,10 @@ CLIMATE_PNG = (Path(__file__).resolve().parents[2]
                / "landscape/grounds/texture-climate.png")
 TEMPERATE = 4  # climate index in texture-climate.dat
 SKY = (231, 255, 255)
+# A ten-thousandth of a pixel, along no wall.  Many walls and windows would
+# end exactly in the middle of a pixel, where the last bit of a sine, which
+# differs from machine to machine, chooses the colour.
+ASIDE = -2e-6, -6e-7      # of `HexCamera.centre`
 
 
 def tile_centre(x: int, y: int) -> tuple[float, float]:
@@ -86,11 +91,11 @@ def render_tiles(model: Model, dims: tuple[int, int], *, levels: int = 4,
     `render`); a cell holding only the shadow the model throws on it
     counts as empty.  `model` faces S on layout 0's tiles, and is turned
     to `layout` (`layout_turn`)."""
-    model = model.turned(*layout_turn(dims, layout))
+    model = steady(model.turned(*layout_turn(dims, layout)))
     out = {}
     for x, y in footprint(layout_frame(layout, dims)[2]):
-        im = render(model, HexCamera(centre=tile_centre(
-                        *layout_tile(layout, dims, x, y)),
+        cx, cy = tile_centre(*layout_tile(layout, dims, x, y))
+        im = render(model, HexCamera(centre=(cx + ASIDE[0], cy + ASIDE[1]),
                                      levels=levels, **camera),
                     ground=ground)
         w = im.shape[1]

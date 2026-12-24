@@ -40,7 +40,8 @@ def painted(plot, height, paint):
     fr, hs, hp = plot
     i, j = (k.ravel() for k in np.indices(
         (round(2 * hs / PAINT) + 1, round(2 * hp / PAINT) + 1)))
-    s, p = i * PAINT - hs, j * PAINT - hp
+    # Off the round numbers, where a colour ends: see `building.ASIDE`.
+    s, p = (i + 1e-4) * PAINT - hs, (j + 3e-5) * PAINT - hp
     wx, wy = (np.array(fr.origin)[:, None] + np.outer(fr.u, s)
               + np.outer(fr.v, p))
     rgb, keep = paint(wx, wy, i, j, height(s, p))

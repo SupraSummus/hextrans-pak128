@@ -19,6 +19,7 @@ from __future__ import annotations
 
 import argparse
 import math
+from dataclasses import replace
 from functools import partial
 from pathlib import Path
 
@@ -26,18 +27,18 @@ import numpy as np
 
 from factories.hex_quarries.ground import around, place
 from tools.threed.bespoke import bake_atlas
-from tools.threed.building_kit import AMBIENT, preview
-from tools.threed.city import plot_frame
+from tools.threed.building_kit import AMBIENT, CAMERA, preview
 from tools.threed.factory_kit import log
 from tools.threed.plot import PLOT, Look, edges, limb, paved, plate
 from tools.threed.props import (
     TYRE, along, chamfered, lifted, motorcar, pile, rect, ring_solid, shade,
     terrain, wheel)
-from tools.threed.render import HexCamera, Model, render
+from tools.threed.render import Model, render
 from tools.threed.solids import (
     Frame, add_block, add_face, add_frustum, add_prism, add_spheroid, steady)
 from tools.threed.square_diff import View
 from tools.threed.textures import cloud, masonry, mesh, sheeting, yard
+from tools.threed.way import edge_frame
 
 SHEET = Path(__file__).resolve().parents[1] / "construction_hex.png"
 
@@ -532,7 +533,7 @@ TO_HEX = (yard_site, hoarding, works_site)
 def model_of(site, square=False) -> Model:
     """`square` leaves the ground as pak128 has it."""
     model = Model()
-    site(model, plot_frame("SE"), Look(to_hex=site in TO_HEX and not square))
+    site(model, edge_frame("SE"), Look(to_hex=site in TO_HEX and not square))
     return steady(model)
 
 
@@ -545,7 +546,7 @@ def square_views():
 
 
 def bake_pakset() -> None:
-    camera = HexCamera(ambient=AMBIENT, dug=True)
+    camera = replace(CAMERA, dug=True)
     cells = {site: render(model_of(site), camera, ground=True)
              for site in dict.fromkeys(KINDS)}
     bake_atlas(out_png=SHEET, entries=[
