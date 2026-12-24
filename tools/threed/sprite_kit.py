@@ -18,9 +18,10 @@ from .bespoke import bake_distinct
 from .building_kit import rewrite_images
 from .hex_synth import HexGeom
 from .render import (
-    HEX_SUN_DIR, SQUARE_VIEW, SUN_DIR, Material, Model, SpriteCamera,
-    SquareCamera, dot, hex_view, render, unit,
+    HEX_SUN_DIR, SQUARE_VIEW, SUN_DIR, Model, SpriteCamera,
+    dot, hex_view, unit,
 )
+from .render_cache import cached
 from .solids import steady
 from .special_colours import lit
 
@@ -28,9 +29,6 @@ from .special_colours import lit
 HEADINGS = ("se", "se_s", "s", "s_sw", "sw", "sw_nw",
             "nw", "nw_n", "n", "n_ne", "ne", "se_ne")
 ANGLES = {h: math.radians(-30 - 30 * i) for i, h in enumerate(HEADINGS)}
-
-# `lit` has put the light in the colour.
-AS_PAINTED = Material(glow=1.0)
 
 # The same of pak128's eight views.
 SQUARE_ANGLES = {h: math.radians(45 * i) for i, h in enumerate(
@@ -145,37 +143,93 @@ class Body:
 
     def posed(self, angle: float, view, sun) -> Model:
         """Turned by `angle` radians, with the faces that `view` shows."""
-        c, s = math.cos(angle), math.sin(angle)
-        spin = np.array([[c, -s, 0.0], [s, c, 0.0], [0.0, 0.0, 1.0]])
-        eye = view.to_camera()
         m = Model()
-        for pts, n, colour in self.faces:
-            # exact sums, not a BLAS product (`render.dot`)
-            world = [tuple(math.sumprod(map(float, row), map(float, p))
-                           for row in spin) for p in pts]
-            normal = [math.sumprod(map(float, row), map(float, n))
-                      for row in spin]
-            if dot(normal, eye) <= 1e-9:
-                continue        # turned away; one sees through a gap
-            painted = lit(colour.of(normal, eye, sun), 1.0) \
+        if not self.faces:
+            return m
+        c, s = math.cos(angle), math.sin(angle)
+        eye = view.to_camera()
+        pts, normals = (np.array(part) for part in list(zip(*self.faces))[:2])
+
+        def spun(v):
+            # products and sums one by one, not a BLAS product (`render.dot`)
+            return np.stack([c * v[..., 0] - s * v[..., 1],
+                             s * v[..., 0] + c * v[..., 1], v[..., 2]], -1)
+        pts, normals = spun(pts), spun(normals)
+        towards = normals[:, 0] * eye[0] + normals[:, 1] * eye[1] \
+            + normals[:, 2] * eye[2]
+        # what is turned away is not drawn; one sees through a gap
+        for i in np.nonzero(towards > 1e-9)[0]:
+            normal, colour = normals[i].tolist(), self.faces[i][2]
+            paint = lit(colour.of(normal, eye, sun), 1.0) \
                 if isinstance(colour, Shades) \
                 else lit(colour, light(normal, sun))
-            m.add_quad(world, painted, material=AS_PAINTED)
+            m.add_quad([tuple(v) for v in pts[i].tolist()], paint)
         return steady(m)
 
     def draw(self, heading: str, camera: SpriteCamera) -> np.ndarray:
-        return render(self.posed(ANGLES[heading], hex_view(HexGeom()),
-                                 HEX_SUN_DIR), camera)
+        view = hex_view(HexGeom())
+        m = self.posed(ANGLES[heading], view, HEX_SUN_DIR)
+        return painted(m.verts, m.quads, view, camera.size,
+                       (camera.cx, camera.cy))
 
     def draw_square(self, heading: str, size: int) -> np.ndarray:
         """The view of it that pak128 has, in the middle of `size` px;
-        `heading` is "" for what has none."""
+        `heading` is "" for what has none.  Not kept as other images are
+        (`render_cache.py`), for a fit looks at each of many once."""
         m = self.posed(SQUARE_ANGLES.get(heading, SQUARE_STILL), SQUARE_VIEW,
                        SUN_DIR)
-        # The camera has the origin in column 64; this is a step to the right.
-        right = (size / 2 - 64) / 128
-        return render(m.turned(0, (0, 0), (right, right)),
-                      SquareCamera(img_size=size, screen_center_y=size / 2))
+        return painted.__wrapped__(m.verts, m.quads, SQUARE_VIEW, size,
+                                   (size / 2, size / 2))
+
+
+@cached
+def painted(verts, quads, view, size: int, middle) -> np.ndarray:
+    """What `render` makes of a model whose light is in its colours, in a
+    cell `size` square with the origin at `middle`, many times faster: no
+    plan to clip by, no shader, no light, and all triangles at once."""
+    rgba = np.zeros((size, size, 4), np.uint8)
+    if not verts:
+        return rgba
+    corners = np.array([q[:4] for q in quads])[:, [0, 1, 2, 0, 2, 3]]
+    colours = np.array([q[4] for q in quads], np.uint8).repeat(2, 0)
+    screen = view.screen(np.array(verts), *middle)
+    x, y, z = screen[corners].reshape(-1, 3, 3).transpose(2, 1, 0)
+    area = (y[1] - y[2]) * (x[0] - x[2]) + (x[2] - x[1]) * (y[0] - y[2])
+
+    # Every pixel of the box round every triangle `t`, in their order.
+    x0, y0 = (np.maximum(np.floor(v.min(0)), 0).astype(int) for v in (x, y))
+    x1, y1 = (np.minimum(np.ceil(v.max(0)), size - 1).astype(int)
+              for v in (x, y))
+    wide, high = np.maximum(x1 - x0 + 1, 0), np.maximum(y1 - y0 + 1, 0)
+    many = np.where(np.abs(area) < 1e-9, 0, wide * high)
+    t = np.arange(len(many)).repeat(many)
+    k = np.arange(len(t)) - (np.cumsum(many) - many).repeat(many)
+    row, col = y0[t] + k // wide[t], x0[t] + k % wide[t]
+
+    # Those inside it, and how near they are.
+    x, y, z = x[:, t], y[:, t], z[:, t]
+    dx, dy = col + 0.5 - x[2], row + 0.5 - y[2]
+    a = ((y[1] - y[2]) * dx + (x[2] - x[1]) * dy) / area[t]
+    b = ((y[2] - y[0]) * dx + (x[0] - x[2]) * dy) / area[t]
+    c = 1.0 - a - b
+    inside = (a >= 0) & (b >= 0) & (c >= 0)
+    depth = (a * z[0] + b * z[1] + c * z[2])[inside]
+    pixel, t = (row * size + col)[inside], t[inside]
+
+    # The first triangle of each pixel, then the second over it, and so on.
+    order = np.argsort(pixel, kind="stable")
+    pixel, depth, t = pixel[order], depth[order], t[order]
+    start = np.nonzero(np.diff(pixel, prepend=-1))[0]
+    count = np.diff(start, append=len(pixel))
+    near = np.full(size * size, -np.inf, np.float32)
+    out = rgba.reshape(-1, 4)
+    for k in range(count.max(initial=0)):
+        at = start[count > k] + k
+        at = at[depth[at] > near[pixel[at]]]
+        near[pixel[at]] = depth[at]
+        out[pixel[at], :3] = colours[t[at]]
+        out[pixel[at], 3] = 255
+    return rgba
 
 
 # --- Sheets ---------------------------------------------------------------------
