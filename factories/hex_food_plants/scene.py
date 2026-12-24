@@ -13,18 +13,17 @@ from __future__ import annotations
 import math
 from pathlib import Path
 
-from factories.hex_food_plants import (
-    bakery, brewery, cannery, chicken_farm)
+from factories.hex_food_plants import bakery, brewery, cannery, chicken_farm
 from factories.hex_food_plants.parts import DIMS, PLOT
 from tools.threed.building_kit import ground
 from tools.threed.plot import (
-    INWARD, box, gateway, guard, lathe, limb, on_wall, plate, sashes)
+    INWARD, box, gateway, guard, lathe, limb, on_wall, plate, profiled, sashes)
 from tools.threed.props import (
     along, rect, shade, text_width, truck, turned_frame, wall_sign)
 from tools.threed.render import Model
 from tools.threed.sites import Site, main
-from tools.threed.square_diff import all_sides
 from tools.threed.solids import add_block, add_frustum, add_solid
+from tools.threed.square_diff import all_sides
 from tools.threed.textures import felt, masonry, roofing, seams, yard
 
 FACTORIES_DIR = Path(__file__).resolve().parent.parent
@@ -56,30 +55,6 @@ def level_boards(fr, colour):
 def ridged(p0, p1, eave, ridge):
     """The section of a pitched roof, for `profiled`."""
     return [(p0, eave), ((p0 + p1) / 2, ridge), (p1, eave)]
-
-
-def profiled(model, f, s0, s1, profile, wall, roof, coat, *, z0=0.0, over=0.02,
-             tiles=seams):
-    """A block along `s` of `f`, from `z0`, under the roof whose section is
-    `profile`, `(p, z)` points from its low to its high `p`."""
-    (p0, low), (p1, high) = profile[0], profile[-1]
-    for side, at, z in (("p", p0, low), ("back p", p1, high)):
-        plate(model, f, side, at, box(s0, s1, z0, z), wall, off=0.0,
-              shader=coat)
-    for side, at in (("back s", s0), ("s", s1)):
-        plate(model, f, side, at, [(p0, z0), *profile, (p1, z0)], wall,
-              off=0.0, shader=coat)
-    for (a, za), (b, zb) in zip(profile, profile[1:]):
-        # The eaves hang past the walls down the slope.
-        slope = (zb - za) / (b - a)
-        if a == p0:
-            a, za = a - over, za - over * slope
-        if b == p1:
-            b, zb = b + over, zb + over * slope
-        low, high = ([f.world(s, p, z + dz) for s, p, z in (
-            (s0 - over, a, za), (s1 + over, a, za), (s1 + over, b, zb),
-            (s0 - over, b, zb))] for dz in (0.0, 0.02))
-        add_solid(model, low, high, roof, top_shader=tiles(f, roof))
 
 
 def small_print(model, fr, side, wall, a, b, z0, z1):

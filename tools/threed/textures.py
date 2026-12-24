@@ -362,13 +362,13 @@ BOLD = {
 
 
 def lettering(fr: Frame, text, ink, board, *, along, start, z0, dot,
-              bold=False):
+              bold=False, tall=1.05):
     """`text` in dots `dot` across on a board: the first letter's left
     edge at `start` of the frame axis `along` (`"s"` or `"p"`), reading
     towards larger values when `dot` counts up, its foot at `z0`.  With
     a negative `start` step (`dot < 0`) it reads the other way.
     `board` None paints the letters only.  `bold` letters are as large,
-    in narrower dots."""
+    in narrower dots.  A row is `tall` times as high as a dot is wide."""
     font, base, digits, wide = (BOLD, 8, 2, 6) if bold else (FONT, 16, 1, 4)
     rows = [[int(font[c][r * digits:(r + 1) * digits], base) for c in text]
             for r in range(7)]
@@ -381,7 +381,7 @@ def lettering(fr: Frame, text, ink, board, *, along, start, z0, dot,
     def shader(wx, wy, sx, sy, wz):
         t = fr.local(wx, wy)[0 if along == "s" else 1]
         c = np.floor((t - start) / step).astype(int)
-        r = 6 - np.floor((wz - z0) / abs(dot) / 1.05).astype(int)
+        r = 6 - np.floor((wz - z0) / abs(dot) / tall).astype(int)
         ok = (c >= 0) & (c < bits.shape[1]) & (r >= 0) & (r < 7)
         on = np.zeros(len(wx), bool)
         on[ok] = bits[r[ok], c[ok]]

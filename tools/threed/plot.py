@@ -19,13 +19,13 @@ import numpy as np
 
 from .building_kit import add_beam, wall_quad
 from .hex_synth import HEX_CORNER_XY, hash_noise01
-from .props import along, pitched, rect
+from .props import along, pitched, rect, shade
 from .render import HEX_SUN_DIR, unit
 from .shaders import speckle_shader
 from .sights import arch_door
 from .solids import (
     Frame, add_face, add_frustum, add_prism, add_solid, add_spheroid, ngon)
-from .textures import flowers, render_coat, yard
+from .textures import flowers, render_coat, seams, yard
 from .trees import SKIRTS, SPINDLE, tree
 
 SNOW = (238, 240, 244)
@@ -279,6 +279,30 @@ def gabled(model, fr: Frame, s0, s1, p0, p1, eave, ridge, wall, roof, *,
             coat or render_coat(fr, wall), roof, wall_colour=wall, **kw)
 
 
+def profiled(model, f: Frame, s0, s1, profile, wall, roof, coat, *,
+             z0=0.0, over=0.02, tiles=seams):
+    """A block along `s` of `f`, from `z0`, under the roof whose section is
+    `profile`, `(p, z)` points from its low to its high `p`."""
+    (p0, low), (p1, high) = profile[0], profile[-1]
+    for side, at, z in (("p", p0, low), ("back p", p1, high)):
+        plate(model, f, side, at, box(s0, s1, z0, z), wall, off=0.0,
+              shader=coat)
+    for side, at in (("back s", s0), ("s", s1)):
+        plate(model, f, side, at, [(p0, z0), *profile, (p1, z0)], wall,
+              off=0.0, shader=coat)
+    for (a, za), (b, zb) in zip(profile, profile[1:]):
+        # The eaves hang past the walls down the slope.
+        slope = (zb - za) / (b - a)
+        if a == p0:
+            a, za = a - over, za - over * slope
+        if b == p1:
+            b, zb = b + over, zb + over * slope
+        low, high = ([f.world(s, p, z + dz) for s, p, z in (
+            (s0 - over, a, za), (s1 + over, a, za), (s1 + over, b, zb),
+            (s0 - over, b, zb))] for dz in (0.0, 0.02))
+        add_solid(model, low, high, roof, top_shader=tiles(f, roof))
+
+
 def viewer(fr: Frame, s=0.0, p=0.0) -> Frame:
     """Frame at `(s, p)` whose `s` comes towards the camera, `p` to the
     right: the way the statues look."""
@@ -338,6 +362,20 @@ def dome(model, fr: Frame, s, p, z, r, colour, *, n=16, rise=1.0):
     """A hemisphere; `rise` scales its height."""
     add_spheroid(model, fr, s, p, z, r, colour, rise=rise, dome=True,
                  rings=5, n=n)
+
+
+def aerial(model, fr: Frame, s, p, z, r, a, colour=(214, 214, 214)):
+    """A small aerial at `z`, facing `a` degrees from `s`."""
+    f = along(fr, s, p, a)
+    ring = [(r * math.cos(k * math.pi / 5), r * math.sin(k * math.pi / 5))
+            for k in range(10)]
+    for (a0, b0), (a1, b1) in zip(ring, ring[1:] + ring[:1]):
+        tri = [(0.0, 0.0, z), (r * 0.4, a0, z + b0), (r * 0.4, a1, z + b1)]
+        for side, tone in ((1, colour), (-1, shade(colour, 0.7))):
+            add_face(model, [f.world(q + side * 0.003, *rest)
+                             for q, *rest in tri], tone,
+                     outward=f.world(-side, 0, z))
+    limb(model, f, [(0, 0, z), (r * 0.7, 0, z)], 0.012, (58, 60, 66))
 
 
 def lathe(model, fr: Frame, s, p, rings, *, n=20, **kw):
