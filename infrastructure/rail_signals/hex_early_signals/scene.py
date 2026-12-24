@@ -21,10 +21,11 @@ from tools.threed.building_kit import bake_keyed
 from tools.threed.render import LIT, Model
 from tools.threed.shaders import speckle_shader
 from tools.threed.signs import (
-    BOARD_RGB, FORK, axis_cells, axis_views, board, plate, rect, sign_cells,
-    stand)
+    BOARD_RGB, FACE, FORK, axis_cells, axis_views, board, plate, rect,
+    sign_cells, stand)
 from tools.threed.solids import Frame, add_block, add_roof
 from tools.threed.special_colours import PLAYER
+from tools.threed.textures import masonry, roofing
 
 SIGNALS_DIR = Path(__file__).resolve().parent.parent
 
@@ -33,13 +34,14 @@ RED, YELLOW = (255, 33, 29), (255, 255, 83)
 WHITE = (255, 255, 255)
 STRIPE_RGB = (222, 70, 20)
 BARRIER_RGB = (212, 16, 16)
-WALL_RGB = (226, 200, 182)
-ROOF_RGB = (214, 104, 92)
+WALL_RGB = (214, 190, 166)
+ROOF_RGB = (214, 96, 84)
 WINDOW_RGB = (87, 101, 111)
 DOOR_RGB = (74, 48, 38)
 STONE_RGB = (214, 214, 214)
-TIMBER_RGB = (142, 122, 110)
-TIMBER_DARK_RGB = (84, 62, 50)
+TIMBER_RGB = (194, 170, 154)
+TIMBER_DARK_RGB = (92, 70, 55)
+LADDER_RGB = (58, 44, 35)
 IRON_RGB = (30, 28, 28)
 COAT_RGB = (240, 140, 20)
 TROUSERS_RGB = (72, 68, 66)
@@ -54,23 +56,32 @@ PILLAR_RGB = (182, 173, 173)
 HUT = (-0.06, 0.09, -0.035, 0.095)       # s0, s1, p0, p1
 HUT_EAVE, HUT_RIDGE = 0.15, 0.19
 MAN = (0.12, -0.07)
-STOP = (0.05, -0.12)
+STOP = (0.0, -0.12)
+MAST = (-0.03, -0.035)
+
+# Half as wide as the stout and as the slim part of a mast.
+MAST_HALF_W, MAST_TOP_HALF_W = 0.016, 0.0095
+PLATFORM_Z, BOARD_Z = 0.265, 0.205
+LADDER_W, RUNG_STEP = 0.034, 0.052
 
 
 def hut(m: Model, fr: Frame, colour=None) -> None:
     """The hut, with a board of the signal's `colour` if it has one."""
     s0, s1, p0, p1 = HUT
+    rubble = masonry(fr, WALL_RGB, h=0.026, w=0.04, vary=0.45, joint=0.9)
     add_block(m, fr, s0, s1, p0, p1, 0.0, HUT_EAVE, WALL_RGB,
-              side_shader=speckle_shader(WALL_RGB))
+              side_shader=rubble)
     pm = (p0 + p1) / 2
     # The gables, on the two ends the ridge runs between.
     for s, facing in ((s0, -1), (s1, 1)):
         plate(m, fr, s, [(p0, HUT_EAVE), (p1, HUT_EAVE), (pm, HUT_RIDGE)],
-              WALL_RGB, facing=facing)
+              WALL_RGB, facing=facing, shader=rubble)
     for eave in (p0 - 0.012, p1 + 0.012):
         add_roof(m, fr, s0 - 0.012, s1 + 0.012, eave, pm, HUT_EAVE - 0.006,
-                 HUT_RIDGE, 0.01, ROOF_RGB, shader=speckle_shader(ROOF_RGB))
-    # The board faces the train, the window the track, the door the end.
+                 HUT_RIDGE, 0.01, ROOF_RGB, shader=roofing(
+                     Frame(fr.u, origin=fr.world(0.0, pm, 0.0)[:2]), ROOF_RGB,
+                     course=0.022, tab=0.03, vary=0.5))
+    # The board faces the train, the windows the sides, the door the end.
     if colour:
         plate(m, fr, s1 + 0.002, rect(pm - 0.034, pm + 0.034, 0.06, 0.135),
               BOARD_RGB)
@@ -78,8 +89,9 @@ def hut(m: Model, fr: Frame, colour=None) -> None:
               colour, material=LIT)
     plate(m, fr, s0 - 0.002, rect(pm - 0.025, pm + 0.025, 0.0, 0.11),
           DOOR_RGB, facing=-1)
-    add_block(m, fr, s0 + 0.05, s1 - 0.03, p0 - 0.003, p0, 0.08, 0.125,
-              WINDOW_RGB, material=LIT)
+    for p in (p0 - 0.003, p1):
+        add_block(m, fr, s0 + 0.04, s1 - 0.03, p, p + 0.003, 0.08, 0.125,
+                  WINDOW_RGB, material=LIT)
 
 
 def man(m: Model, fr: Frame, s: float, p: float, z: float, flag=None):
@@ -87,14 +99,14 @@ def man(m: Model, fr: Frame, s: float, p: float, z: float, flag=None):
     add_block(m, fr, s - 0.014, s + 0.014, p - 0.018, p + 0.018, z, z + 0.045,
               TROUSERS_RGB)
     add_block(m, fr, s - 0.016, s + 0.016, p - 0.024, p + 0.024, z + 0.045,
-              z + 0.09, COAT_RGB)
+              z + 0.09, COAT_RGB, material=FACE)
     add_block(m, fr, s - 0.012, s + 0.012, p - 0.014, p + 0.014, z + 0.09,
               z + 0.115, SKIN_RGB)
     if flag:
         add_block(m, fr, s, s + 0.008, p - 0.075, p - 0.024, z + 0.085,
                   z + 0.093, TROUSERS_RGB)
         add_block(m, fr, s - 0.008, s + 0.016, p - 0.115, p - 0.06, z + 0.08,
-                  z + 0.125, flag)
+                  z + 0.125, flag, material=FACE)
 
 
 def stop_post(m: Model, fr: Frame, clear: bool) -> None:
@@ -105,7 +117,7 @@ def stop_post(m: Model, fr: Frame, clear: bool) -> None:
     for k in range(6):
         add_block(m, fr, s - 0.012, s + 0.012, p - 0.012, p + 0.012,
                   0.012 + k * 0.022, 0.012 + (k + 1) * 0.022,
-                  STRIPE_RGB if k % 2 else WHITE)
+                  STRIPE_RGB if k % 2 else WHITE, material=FACE)
 
 
 def plinth(m: Model, fr: Frame) -> None:
@@ -126,10 +138,10 @@ def barrier(m: Model, fr: Frame, clear: bool) -> None:
         rgb = WHITE if k % 2 else BARRIER_RGB
         if clear:
             add_block(m, fr, s - 0.01, s + 0.01, p - 0.01, p + 0.01,
-                      0.075 + t0, 0.075 + t1, rgb)
+                      0.075 + t0, 0.075 + t1, rgb, material=FACE)
         else:
             add_block(m, fr, s - 0.01, s + 0.01, p - t1, p - t0,
-                      0.075, 0.095, rgb)
+                      0.075, 0.095, rgb, material=FACE)
 
 
 def lever(m: Model, fr: Frame, clear: bool) -> None:
@@ -142,17 +154,39 @@ def lever(m: Model, fr: Frame, clear: bool) -> None:
         man(m, fr, s, p + 0.015, 0.035)
 
 
+def mast(m: Model, fr: Frame, top: float) -> None:
+    """The mast of a signal: a tarred foot, a post to the platform, which
+    juts out on both sides, and above it a slim one.  The ladder stands next
+    to it, behind, or to the side where the eye looks along the track."""
+    w, t = MAST_HALF_W, MAST_TOP_HALF_W
+    add_block(m, fr, -w, w, -w, w, 0.0, 0.08, TIMBER_DARK_RGB)
+    add_block(m, fr, -w, w, -w, w, 0.08, PLATFORM_Z, TIMBER_RGB)
+    add_block(m, fr, -t, t, -t, t, PLATFORM_Z, top, TIMBER_RGB)
+    add_block(m, fr, -w - 0.01, w + 0.01, -w - 0.028, w + 0.028,
+              PLATFORM_Z - 0.01, PLATFORM_Z + 0.008, TIMBER_DARK_RGB)
+    out = Frame(fr.u if fr.front_sign() else fr.v,
+                origin=fr.world(0.0, 0.0, 0.0)[:2])
+    near, far = -w - 0.008, -w - 0.008 - LADDER_W
+    for s in (near, far):
+        add_block(m, out, s - 0.007, s + 0.007, -0.006, 0.006, 0.0,
+                  PLATFORM_Z, LADDER_RGB)
+    for k in range(int(PLATFORM_Z / RUNG_STEP)):
+        z = (k + 0.5) * RUNG_STEP
+        add_block(m, out, far, near, -0.004, 0.004, z - 0.008, z + 0.008,
+                  LADDER_RGB)
+
+
+def mast_board(m: Model, fr: Frame, rows) -> None:
+    """The board of a signal, held out before its mast."""
+    board(m, fr, MAST_HALF_W + 0.028, 0.0, BOARD_Z, rows)
+
+
 def lever_frame(m: Model, fr: Frame, clear: bool) -> None:
-    """The lever by the mast with the board of a choose area."""
+    """The lever and a bare mast with the board of a choose area."""
     lever(m, fr, clear)
-    ms, mp = -0.02, -0.06
-    add_block(m, fr, ms - 0.016, ms + 0.016, mp - 0.016, mp + 0.016, 0.0,
-              0.24, TIMBER_RGB)
-    add_block(m, fr, ms - 0.026, ms + 0.026, mp - 0.026, mp + 0.026, 0.24,
-              0.252, TIMBER_DARK_RGB)
-    add_block(m, fr, ms - 0.01, ms + 0.01, mp - 0.01, mp + 0.01, 0.252, 0.35,
-              TIMBER_RGB)
-    board(m, fr, ms + 0.02, mp, 0.2, FORK)
+    at = Frame(fr.u, origin=fr.world(*MAST, 0.0)[:2])
+    mast(m, at, PLATFORM_Z + 0.12)
+    mast_board(m, at, FORK)
 
 
 @dataclass(frozen=True)
