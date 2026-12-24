@@ -52,15 +52,15 @@ from infrastructure.roads import road_params as road
 from tools.threed import viaduct as vd
 from tools.threed.bespoke import bake_atlas
 from tools.threed.bridge import HEX_EDGE_TURNS
-from tools.threed.building_kit import rewrite_images
+from tools.threed.building_kit import AMBIENT, rewrite_images
 from tools.threed.hex_synth import hash_noise01
 from tools.threed.livery import render_owned
 from tools.threed.old_sheets import REPO
 from tools.threed.render import (
-    GROUND, SQUARE_VIEW, HexCamera, Model, SquareCamera, engine_z_per_step,
-    hex_view,
+    GROUND, LIT, SQUARE_VIEW, HexCamera, Model, SquareCamera,
+    engine_z_per_step, face_shade, hex_view,
 )
-from tools.threed.snow import drift, snowed, whitened
+from tools.threed.snow import ON_WAYS, drift, snowed, whitened
 from tools.threed.solids import Frame, add_block, add_face, steady
 from tools.threed.square_diff import View
 from tools.threed.stonework import (
@@ -68,7 +68,6 @@ from tools.threed.stonework import (
 from tools.threed.way import HEX_TILE_RADIUS
 from tools.threed.viaduct import shade
 from tools.threed.way_bake import WINTER
-from tools.threed.way_surface import FLAT_SHADE
 from tools.threed.way_topology import CrossSection, StraightPath
 
 
@@ -77,10 +76,14 @@ RGB = tuple[int, int, int]
 
 ROOF_GREY: RGB = (118, 115, 106)
 TUBE_GREY: RGB = (205, 206, 210)
-ROOF_COBBLE: RGB = (160, 172, 148)
+ROOF_COBBLE: RGB = (138, 146, 128)
+ROOF_SLATE: RGB = (108, 111, 110)
 SANDSTONE: RGB = (206, 198, 170)
 PLATE, INK = (250, 250, 250), (150, 150, 156)
 DARK_RUBBLE = replace(RUBBLE, colour=(168, 154, 128))
+# pak128 has two concretes: the pale one of rail_180 and of rail_240 on, and
+# this one of the other portals.
+GREY_CONCRETE = replace(CONCRETE, colour=(202, 202, 205))
 
 STRIPES = ((214, 30, 62), (244, 246, 244))
 
@@ -121,6 +124,8 @@ class TunnelParams:
     roof: RGB = ROOF_GREY
     # What stands along the sides of the roof.
     parapet: vd.Parapet | None = None
+    # Whether a panel is sunk in each spandrel and two in each side.
+    panels: bool = False
     # A name plate over the opening.
     plate: bool = False
     # A bare tube, half an oval, in the colour of `roof` instead of a square
@@ -131,12 +136,10 @@ class TunnelParams:
 
 # --- Per-tunnel instances ---------------------------------------------------
 
-# Sizes and wall colours are `python3 -m infrastructure.measure_tunnel
+# Sizes are `python3 -m infrastructure.measure_tunnel
 # <name>` output on the legacy cell (the method, and its precision of
 # about 0.03, are in that module's docstring), and `face_out` is its
-# face plane; the rest is read by eye.  Colours are model colours; the
-# pale concretes all sit at the top of the range because pak128 paints
-# them brighter than this lighting can render.  rail_060, road_070 and
+# face plane; the rest is read by eye.  rail_060, road_070 and
 # highway_110 are all set by eye (`TODO.md`), and so are the two tubes,
 # whose mouths lean back.
 
@@ -145,7 +148,7 @@ RAIL_060_TUNNEL = TunnelParams(
     name="rail_060_tunnel", way=rail.RailCrossSection(rail.RAIL_060),
     stone=DARK_RUBBLE, ring=True, rake=True,
     face_half_w=0.312, opening_half_w=0.15,
-    face_top_z=0.39, opening_top_z=0.3,
+    face_top_z=0.41, opening_top_z=0.3,
 )
 
 # rail_080 — stone arch.
@@ -162,7 +165,7 @@ RAIL_080_TUNNEL = TunnelParams(
 RAIL_080B_TUNNEL = TunnelParams(
     name="rail_080b_tunnel",
     way=rail.RailCrossSection(rail.RAIL_080B),
-    stone=CONCRETE,
+    stone=GREY_CONCRETE,
     face_half_w=0.312, opening_half_w=0.203,
     face_top_z=0.4, opening_top_z=0.387,
     crown=((0.24, 0.05),),
@@ -194,7 +197,7 @@ RAIL_120_TUNNEL = TunnelParams(
 RAIL_120B_TUNNEL = TunnelParams(
     name="rail_120b_tunnel",
     way=rail.RailCrossSection(rail.RAIL_120B),
-    stone=CONCRETE,
+    stone=GREY_CONCRETE,
     face_half_w=0.414, opening_half_w=0.203,
     face_top_z=0.4, opening_top_z=0.387,
     crown=((0.27, 0.07),),
@@ -215,7 +218,7 @@ RAIL_140_TUNNEL = TunnelParams(
 RAIL_160_TUNNEL = TunnelParams(
     name="rail_160_tunnel",
     way=rail.RailCrossSection(rail.RAIL_160),
-    stone=CONCRETE,
+    stone=GREY_CONCRETE,
     face_half_w=0.492, opening_half_w=0.219,
     face_top_z=0.48, opening_top_z=0.37,
     face_out=0.44, coping_depth=0.2, porch=0.08,
@@ -227,15 +230,15 @@ RAIL_180_TUNNEL = TunnelParams(
     way=rail.RailCrossSection(rail.RAIL_180),
     stone=CONCRETE,
     face_half_w=0.492, opening_half_w=0.172,
-    face_top_z=0.447, opening_top_z=0.38,
-    face_out=0.28, coping_depth=0.2, porch=0.12, wing_step=0.4,
+    face_top_z=0.477, opening_top_z=0.38,
+    face_out=0.4, coping_depth=0.2, porch=0.12, wing_step=0.4,
 )
 
 # rail_200 — concrete box, a wider opening than any arch.
 RAIL_200_TUNNEL = TunnelParams(
     name="rail_200_tunnel",
     way=rail.RailCrossSection(rail.RAIL_200),
-    stone=CONCRETE,
+    stone=GREY_CONCRETE,
     face_half_w=0.5, opening_half_w=0.27,
     face_top_z=0.53, opening_top_z=0.37,
     face_out=0.88, coping_depth=0.25, porch=0.07,
@@ -248,8 +251,8 @@ RAIL_240_TUNNEL = TunnelParams(
     way=rail.RailCrossSection(rail.RAIL_240),
     stone=CONCRETE,
     face_half_w=0.5, opening_half_w=0.24,
-    face_top_z=0.51, opening_top_z=0.39,
-    face_out=0.83, coping_depth=0.25, porch=0.13,
+    face_top_z=0.48, opening_top_z=0.39,
+    face_out=0.95, coping_depth=0.25, porch=0.13,
 )
 
 RAIL_280_TUNNEL = replace(
@@ -289,11 +292,12 @@ ROAD_040_TUNNEL = TunnelParams(
 ROAD_050_TUNNEL = TunnelParams(
     name="road_050_tunnel",
     way=road.RoadSurface(road.ROAD_050),
-    stone=CONCRETE,
+    stone=GREY_CONCRETE,
     face_half_w=0.5, opening_half_w=0.359,
     face_top_z=0.422, opening_top_z=0.384,
     face_out=0.97, roof=ROOF_COBBLE, plate=True,
-    parapet=vd.Parapet(CONCRETE, share=0.16, coping=(236, 236, 234)),
+    parapet=vd.Parapet(GREY_CONCRETE, share=0.16, coping=(236, 236, 234)),
+    coping=(196, 197, 199), panels=True,
 )
 
 # road_090 — concrete tube, highway_130's portal narrower.
@@ -310,10 +314,11 @@ ROAD_090_TUNNEL = TunnelParams(
 ROAD_070_TUNNEL = TunnelParams(
     name="road_070_tunnel",
     way=road.RoadSurface(road.ROAD_070),
-    stone=CONCRETE,
+    stone=GREY_CONCRETE,
     face_half_w=0.44, opening_half_w=0.34,
     face_top_z=0.4, opening_top_z=0.41,
-    face_out=0.25, coping=SANDSTONE, plate=True, wing_step=0.1,
+    face_out=0.13, coping=SANDSTONE, roof=ROOF_SLATE, plate=True,
+    wing_step=0.1,
     crown=((0.36, 0.05), (0.26, 0.05)),
 )
 
@@ -321,20 +326,19 @@ ROAD_070_TUNNEL = TunnelParams(
 HIGHWAY_110_TUNNEL = TunnelParams(
     name="highway_110_tunnel",
     way=road.RoadSurface(road.HIGHWAY_110),
-    stone=CONCRETE,
+    stone=GREY_CONCRETE,
     face_half_w=0.5, opening_half_w=0.42,
-    face_top_z=0.5, opening_top_z=0.4,
-    face_out=0.45, coping=SANDSTONE, rake=True, plate=True,
+    face_top_z=0.47, opening_top_z=0.4,
+    face_out=0.33, coping=SANDSTONE, roof=ROOF_SLATE, rake=True, plate=True,
 )
 
 
 # --- Surfaces ---------------------------------------------------------------
 # Shaders for `Model.add_quad`, in the portal's own frame.
 
-# Walls are painted lighter than their colour: pak128 draws the portals
-# brighter than this light, and those of the hex se portal get ambient
-# light only.
-WALL_GAIN = 1.5
+# Walls are painted a little lighter than their colour, and stand in the
+# light of the buildings (`build_portal`).
+WALL_GAIN = 1.05
 
 
 def _noise(a, b):
@@ -413,6 +417,9 @@ class _Builder:
         p = params
         self.p, self.ramp, self.near_x = params, ramp, near_x
         self.model = Model()
+        # pak128 lights a portal as its buildings, a tube as its ways.
+        self.ambient = HexCamera.ambient if p.tube else AMBIENT
+        self.level_shade = face_shade((0.0, 0.0, 1.0), self.ambient)
         self.frame = Frame((1, 0))
         self.face_y = p.face_out * ramp.edge
         self.half_w = p.face_half_w if p.tube \
@@ -437,7 +444,7 @@ class _Builder:
             rgb, keep = shader(wx, wy, sx, sy, wz)
             lies = wz > top - 0.05 * (1 + drift(wx, wy))
             rgb = rgb.copy()
-            rgb[lies] = whitened(rgb[lies], light=FLAT_SHADE / gain)
+            rgb[lies] = whitened(rgb[lies], light=self.level_shade / gain)
             return rgb, keep
         bare.wants_z = winter.wants_z = True
         bare.winter = winter
@@ -486,8 +493,10 @@ class _Builder:
         e, w = self.ramp.edge, self.half_w
         self.strip([(-w, -e, 0), (w, -e, 0)], [(-w, e, 0), (w, e, 0)],
                    _speckle((150, 146, 128), 0.5), "back")
+        first = len(self.model.quads)
         self.p.way.paint_straight(
             self.model, StraightPath((0, e), (0, -e), (1, 0), (1, 0)))
+        vd.relight(self.model, first, HexCamera.ambient, self.ambient)
 
     def add_wings(self) -> None:
         """Walls along the trench, stepped down with the ramp."""
@@ -563,7 +572,8 @@ class _Builder:
                            "front" if near else "back")
             self.fill(inner, [(rim[-1][0], p.face_top_z - PORCH[1])], ring)
         else:
-            self.fill(f, steps, ring)
+            self.fill(f, steps, ring, self.sunk(self.wall, self._spandrels)
+                      if p.panels else None)
         # Beyond the daylight there is nothing to see.
         dark = max(back, inner - DARK_WITHIN)
         # Inside, the arch is as low as the roof is over its far end.
@@ -585,7 +595,7 @@ class _Builder:
             self.face([(x, back, 0), (x, f, 0), (x, f, z), (x, back, z)],
                       (x, 0, 0), self.outside(), "front")
 
-    def fill(self, y, steps, ring) -> None:
+    def fill(self, y, steps, ring, wall=None) -> None:
         """The wall at `y` round the curve `ring`, as high within each
         `half_w` as the last of `steps`, `(half_w, z)`, that reaches it."""
         xs, zs = zip(*ring)
@@ -597,13 +607,49 @@ class _Builder:
                       else 0.0 for x in (x0, x1))
             self.model.add_quad(
                 [(x0, y, top), (x1, y, top), (x1, y, b1), (x0, y, b0)],
-                (0, 0, 0), "front", shader=self.hung(self.wall, top))
+                (0, 0, 0), "front", shader=self.hung(wall or self.wall, top))
+
+    @staticmethod
+    def sunk(wall, edges):
+        """`wall` with panels let into it.  `edges(x, y, z)` gives, for
+        each panel, how far a point lies in from each of its edges, those
+        that catch the light last."""
+        def shader(wx, wy, sx, sy, wz):
+            rgb, keep = wall(wx, wy, sx, sy, wz)
+            for dark, light in edges(wx, wy, wz):
+                dark, light = (np.minimum.reduce(e) for e in (dark, light))
+                rim = np.minimum(dark, light)
+                rgb = np.where(((rim > 0) & (rim < 0.018))[:, None],
+                               rgb * np.where(dark < light, 0.4, 1.2)[:, None],
+                               rgb)
+            return rgb, keep
+        shader.wants_z = True
+        return shader
+
+    def _spandrels(self, x, y, z):
+        """One over either haunch of the arch, along its curve."""
+        p = self.p
+        spring = max(0.0, p.opening_top_z - p.opening_half_w)
+        arch = np.hypot(x, z - spring) - p.opening_half_w - 0.05
+        out = self.half_w - 0.06 - np.abs(x)
+        top = p.face_top_z - 0.07 - z
+        yield (top, np.where(x < 0, out, arch), np.abs(x) - 0.17), \
+            (np.where(x < 0, arch, out), z - 0.2)
+
+    def _flanks(self, x, y, z):
+        """Two in a side, one behind the other."""
+        foot, top = z - self.ramp.z(y) - 0.05, self.roof_z - 0.07 - z
+        back = self.face_y - y
+        for near, far in ((0.06, 0.28), (0.38, 0.6)):
+            yield (top, back - near), (foot, far - back)
 
     def outside(self):
         """The wall of the sides, masonry on a plinth along the ground
         under what stands on the roof."""
         if not self.p.parapet:
             return self.hung(self.wall, self.roof_z)
+        if self.p.panels:
+            return self.sunk(self.wall, self._flanks)
         if not self.p.stone.h:
             return self.wall
         foot = vd.scaled(PLINTH.coat(self.frame), WALL_GAIN)
@@ -641,17 +687,19 @@ class _Builder:
             for k in range(4):
                 add_block(self.model, self.frame, x - r, x + r, y - r, y + r,
                           0.032 * k, 0.032 * (k + 1),
-                          shade(STRIPES[k % 2], 1.8), "front")
+                          shade(STRIPES[k % 2], 1.3), "front")
 
     def add_deck(self) -> None:
-        """What covers the roof and goes on up the ramp to the hilltop."""
+        """What covers the roof and goes on up the ramp to the hilltop;
+        the snow on it is smooth, whatever lies below."""
         w = self.half_w
+        roof = _speckle(self.p.roof, 1.0 if self.p.parapet else 0.4)
+        roof.winter = _speckle(ON_WAYS / self.level_shade, 0.09)
         line = [(y, max(self.roof_z, self.ramp.z(y)) + LIFT) for y in
                 (-self.ramp.edge, self.ramp.y(self.roof_z), self.face_y)]
         for (y0, z0), (y1, z1) in zip(line, line[1:]):
             self.strip([(-w, y0, z0), (w, y0, z0)],
-                       [(-w, y1, z1), (w, y1, z1)],
-                       _speckle(self.p.roof, 0.4), "front")
+                       [(-w, y1, z1), (w, y1, z1)], roof, "front")
         if self.p.parapet:
             self.add_railings(line)
 
@@ -670,7 +718,8 @@ class _Builder:
                 shader = _lowered(shader, ys, zs)
             self.model.quads.append(
                 (*(first + v for v in q[:4]), q[4], "front", q[6],
-                 shader and vd.scaled(shader, 1.7), *q[8:]))
+                 shader if q[8] == LIT else
+                 shader and vd.scaled(shader, WALL_GAIN), *q[8:]))
 
     def add_parapet(self) -> None:
         """The head wall above the deck and the steps of its crown."""
@@ -687,7 +736,7 @@ class _Builder:
 
     def snowed(self) -> Model:
         """The portal under snow, none of which falls inside."""
-        out = snowed(self.model, FLAT_SHADE)
+        out = snowed(self.model, self.level_shade)
         inside = self.face_y - self.p.porch
 
         def sheltered(dry, snowy):
@@ -766,8 +815,10 @@ def build_portal(params: TunnelParams, ramp: Ramp, rot_deg: float,
     turn = math.radians(rot_deg)
     x, y, _ = view.to_camera()
     near_x = math.cos(turn) * x + math.sin(turn) * y
-    return steady(_Builder(params, ramp, near_x).build(winter).turned(
-        turn, (0, 0), (0, 0)))
+    builder = _Builder(params, ramp, near_x)
+    model = builder.build(winter).turned(turn, (0, 0), (0, 0))
+    vd.relight(model, 0, builder.ambient, HexCamera.ambient)
+    return steady(model)
 
 
 # The turn that gives what pak128 drew under a key, which names the high

@@ -65,9 +65,10 @@ import numpy as np
 from PIL import Image, ImageDraw
 
 from tools.threed import crop_ref
+from tools.threed.building_kit import AMBIENT
 from tools.threed.render import (
     ELEV, PIXELS_PER_UNIT, SCREEN_CENTER_X, SCREEN_CENTER_Y_GROUND,
-    SUN_DIR, YAW, SquareCamera, world_to_screen,
+    SUN_DIR, YAW, world_to_screen,
 )
 
 INFRA = Path(__file__).resolve().parent
@@ -120,8 +121,7 @@ MARKS: dict[str, Marks] = {
 
 # Brightness the renderer gives a wall facing the camera side (normal
 # -y): the face the legacy [N] cell shows.
-_AMBIENT = SquareCamera().ambient
-FACE_SHADE = _AMBIENT + (1.0 - _AMBIENT) * max(0.0, float(SUN_DIR[1]))
+FACE_SHADE = AMBIENT + (1.0 - AMBIENT) * max(0.0, float(SUN_DIR[1]))
 
 
 def model_dir(name: str) -> Path:
