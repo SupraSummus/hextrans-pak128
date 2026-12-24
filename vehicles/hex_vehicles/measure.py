@@ -29,6 +29,11 @@ vehicle and its `lamps`, exact special colours.  Thin things over the
 roof (`posts`: funnels, masts, pantographs) are told from it by a
 morphological opening.
 
+What carries goods is read once more for its shape (`goods.py`): the
+sections of an open body have a floor `bed` lower than their boards, a
+tank's are `round`, and `vats` are round vessels in a row on a flat wagon.
+What stands over a ship is its `rig` (`rigging`).
+
 What no single view shows, such as the roundness of an end or the deck
 of a ship among its houses, is `fitted`: of a few values the one whose
 model overlays all the drawn views best.
@@ -55,6 +60,7 @@ from tools.threed.render import ELEV
 from tools.threed.sprite_diff import drawn_views
 
 from .body import abreast
+from .goods import refined
 from .measure_plane import measure_plane
 from .reading import Sheets, alike, bands, chosen, clusters, fitted, tried
 from .scene import FAMILIES, model
@@ -148,6 +154,74 @@ def posts(thin, rgb, s_of, ground):
                     int(ground - ys.max()), int(ground - ys.min() + 1),
                     lean, cols[0]))
     return sorted(out)
+
+
+RIG = 11                # px of a ship's sheet: what is narrower is rigging
+
+
+def rigging(sheets: Sheets, ref: str, spec) -> list:
+    """What stands over the houses of a ship, funnels, masts and cranes,
+    at the sheet's full grain: pieces `[s, s, z, z, colour, base]` as wide
+    and high as their patch of one colour in the side view, in the plane
+    amidships; `base` is true of those that stand on the ship."""
+    fine = Sheets(sheets.rev, sheets.family, 1)
+    rgb, drawn = (a[:, ::-1] for a in fine.view(ref))
+    at = len(rgb) - fine.cx
+    thin = drawn & ~opened(drawn, 3, RIG)
+    ground = np.nonzero(drawn.any(1))[0][-1] + 1
+    first = np.where(drawn.any(0), drawn.argmax(0), len(rgb))
+    solid = opened(drawn, 3, RIG)
+    top = np.where(solid.any(0), solid.argmax(0), ground)
+    out, open_ = [], []
+    lift = spec["w"] / 2 * np.tan(ELEV)
+
+    def close(piece):
+        x0, x1, y0, y1, px = piece
+        if (x1 - x0) * (y1 - y0) < 2:
+            return
+        base = any(y1 >= top[x] for x in range(x0, x1))
+        z0, z1 = ((ground - y) / fine.side - lift for y in (y1, y0))
+        if z1 > spec["deck"] + 0.01:
+            out.append([round((x0 - at) / fine.unit, 3),
+                        round((x1 - at) / fine.unit, 3), round(float(z0), 3),
+                        round(float(z1), 3), list(chosen(px)), base])
+    for y in range(first.min(), ground + 1):
+        runs, x = [], 0
+        while y < ground and x < len(rgb):
+            a = x
+            while x < len(rgb) and thin[y, x] and y < top[x] \
+                    and alike(rgb[y, x], rgb[y, a], 90):
+                x += 1
+            if x > a:
+                runs.append((a, x))
+            x = max(x, a + 1)
+        still = []
+        for a, b in runs:
+            px = [tuple(rgb[y, x]) for x in range(a, b)]
+            for piece in open_:
+                if abs(piece[0] - a) + abs(piece[1] - b) < 2 \
+                        and alike(chosen(piece[4]), chosen(px), 90):
+                    open_.remove(piece)
+                    piece[3], piece[4] = y + 1, piece[4] + px
+                    still.append(piece)
+                    break
+            else:
+                still.append([a, b, y, y + 1, px])
+        for piece in open_:
+            close(piece)
+        open_ = still
+    return held(out, 1.5 / fine.unit)
+
+
+def held(pieces, gap) -> list:
+    """Those that stand on the ship, or on or by one another, and not the
+    flag on a mast too thin to see."""
+    up = [p for p in pieces if p[-1]]
+    for p in up:            # grows as it goes
+        up += [q for q in pieces if q not in up
+               and q[0] < p[1] + gap and p[0] < q[1] + gap
+               and q[2] < p[3] + gap and p[2] < q[3] + gap]
+    return up
 
 
 class Side:
@@ -293,8 +367,13 @@ def measure_body(sheets: Sheets, keys, prefix) -> dict | None:
         options = (other_beams, other_decks, other_plans,
                    tried("house", 0.5, 0.85, 1.0), other_decks,
                    other_plans)
-    return fitted(partial(model, sheets.family, keys),
+    spec = fitted(partial(model, sheets.family, keys),
                   drawn_views(sheets, keys, prefix + "[%s]"), spec, options)
+    if at_sea:
+        spec["rig"] = rigging(sheets, key("sw", "sw"), spec)
+    if sheets.family.endswith("cargo") and prefix == "emptyimage":
+        spec = refined(sheets, keys, left, spec)
+    return spec
 
 
 def without_poles(rgb, lo, hi, poles):

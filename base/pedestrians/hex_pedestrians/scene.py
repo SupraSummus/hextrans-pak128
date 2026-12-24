@@ -7,17 +7,15 @@ of its clothes.
 """
 from __future__ import annotations
 
-import math
 from functools import partial
 from pathlib import Path
 
+from tools.threed.riders import SKIN, STEEL, head, motorcycle, rider, ring
 from tools.threed.sprite_diff import Sprite
 from tools.threed.sprite_kit import Body, bake_headings
 
 HERE = Path(__file__).resolve().parent
 DAT = HERE.parent / "Pedestrians.dat"
-
-SKIN, STEEL, TYRE = (240, 180, 144), (150, 150, 154), (24, 24, 26)
 
 # Hair, top, trousers or skirt, shoes; whether it is a skirt.
 PEOPLE = {
@@ -64,14 +62,6 @@ def person(m: Body, who: str, s=0.0, p=0.0) -> None:
     head(m, s, p, 0.102, hair)
 
 
-def head(m: Body, s, p, z, hair) -> None:
-    m.box(s - 0.004, s + 0.013, p - 0.012, p + 0.012, z, z + 0.022, SKIN)
-    m.box(s - 0.014, s - 0.004, p - 0.013, p + 0.013, z - 0.004, z + 0.022,
-          hair)
-    m.box(s - 0.014, s + 0.010, p - 0.013, p + 0.013, z + 0.022, z + 0.032,
-          hair)
-
-
 def dog(m: Body, coat, ears, s, p, z) -> None:
     m.box(s - 0.024, s + 0.024, p - 0.009, p + 0.009, z, z + 0.018, coat)
     m.box(s + 0.020, s + 0.040, p - 0.008, p + 0.008, z + 0.010, z + 0.032,
@@ -80,35 +70,6 @@ def dog(m: Body, coat, ears, s, p, z) -> None:
         m.box(s + a, s + a + 0.008, p - 0.009, p + 0.009, 0.0, z, ears)
     m.bar((s - 0.024, p, z + 0.014), (s - 0.036, p, z + 0.032), 0.008, ears)
     m.bar((s + 0.02, p, z + 0.02), (0.01, -0.02, 0.07), 0.006, STEEL)
-
-
-def ring(m: Body, s, r, thick, w, colour) -> None:
-    """A wheel standing along the heading."""
-    n = 12
-    at = [(math.cos(math.tau * k / n), math.sin(math.tau * k / n))
-          for k in range(n)]
-    for (a, b), (c, d) in zip(at, at[1:] + at[:1]):
-        for side in (-w, w):
-            m.face([(s + r * a, side, r + r * b), (s + r * c, side, r + r * d),
-                    (s + (r - thick) * c, side, r + (r - thick) * d),
-                    (s + (r - thick) * a, side, r + (r - thick) * b)],
-                   colour, (s, 0.0, r))
-        m.face([(s + r * a, -w, r + r * b), (s + r * c, -w, r + r * d),
-                (s + r * c, w, r + r * d), (s + r * a, w, r + r * b)],
-               colour, (s, 0.0, r))
-
-
-def rider(m: Body, hair, top, legs, seat, bar, foot) -> None:
-    """Someone on a saddle at `seat`, the hands on the `bar`."""
-    s, z = seat
-    m.bar((s, 0.0, z), (s + 0.015, 0.0, z + 0.048), 0.030, top)
-    head(m, s + 0.020, 0.0, z + 0.048, hair)
-    for side in (-1, 1):
-        q = 0.016 * side
-        m.bar((s + 0.015, q, z + 0.045), (bar[0], q, bar[1]), 0.013, top)
-        knee = (s + 0.045, q, z - 0.008)
-        m.bar((s, q, z), knee, 0.018, legs)
-        m.bar(knee, (foot, q, 0.03), 0.015, legs)
 
 
 def bicycle(top, legs) -> Body:
@@ -123,22 +84,6 @@ def bicycle(top, legs) -> Body:
         m.bar((a[0], 0.0, a[1]), (b[0], 0.0, b[1]), 0.009, frame)
     m.bar((0.036, -0.018, 0.085), (0.036, 0.018, 0.085), 0.009, frame)
     rider(m, (166, 144, 6), top, legs, (-0.018, 0.078), (0.036, 0.09), 0.0)
-    return m
-
-
-def motorcycle(paint, top, legs) -> Body:
-    m = Body()
-    for s in (-0.075, 0.085):
-        ring(m, s, 0.036, 0.020, 0.011, TYRE)
-    m.box(-0.045, 0.04, -0.018, 0.018, 0.022, 0.056, STEEL)
-    m.box(-0.01, 0.055, -0.018, 0.018, 0.056, 0.082, paint)
-    m.box(-0.105, -0.01, -0.017, 0.017, 0.062, 0.076, TYRE)
-    m.box(0.06, 0.11, -0.013, 0.013, 0.07, 0.078, paint)
-    m.bar((0.085, 0.0, 0.036), (0.055, 0.0, 0.108), 0.014, STEEL)
-    m.bar((0.052, -0.036, 0.108), (0.052, 0.036, 0.108), 0.009, STEEL)
-    m.box(0.066, 0.074, -0.01, 0.01, 0.084, 0.10, (255, 255, 83))
-    m.bar((-0.10, -0.022, 0.03), (0.0, -0.022, 0.03), 0.012, STEEL)
-    rider(m, (142, 104, 8), top, legs, (-0.03, 0.08), (0.048, 0.112), 0.01)
     return m
 
 

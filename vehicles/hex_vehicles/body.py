@@ -7,8 +7,9 @@ from __future__ import annotations
 import math
 
 from tools.threed.render import ELEV
-from tools.threed.sprite_kit import Body
+from tools.threed.sprite_kit import Body, Shades
 
+RIM = 0.010         # thickness of the boards round an open bed
 ROUND = 0.30        # share of the width a boiler's or a tank's bevel takes
 # A height is measured as if the roof were flat.  A barrel that ends as high
 # on the screen stands higher by this share of its width.
@@ -68,7 +69,7 @@ class Plan:
         return zip(stops, stops[1:])
 
 
-def section(m: Body, sec, bevel, plan: Plan) -> None:
+def section(m: Body, sec, bevel, plan: Plan, ends=(True, True)) -> None:
     s0, s1 = sec["s"]
     h0, h1 = sec["h"]
 
@@ -90,6 +91,10 @@ def section(m: Body, sec, bevel, plan: Plan) -> None:
                         (sb, pb, tb if last else min(z1, tb)),
                         (sa, pa, ta if last else min(z1, ta))], c,
                        ((sa + sb) / 2, 0.0, (z0 + z1) / 2))
+    if "bed" in sec:
+        stops = [s0, *(b for _, b in plan.cut(s0, s1))]
+        trough(m, sec, plan, high, stops, ends)
+        return
     depth = sec["roof"][-1][1] or 1.0
     for k, (q0, q1, colour, runs) in enumerate(sec["roof"]):
         for sa, sb, c in stretches(runs, colour):
@@ -110,6 +115,74 @@ def section(m: Body, sec, bevel, plan: Plan) -> None:
                             (sb, way * (pb - bevel), hb),
                             (sa, way * (pa - bevel), ha)], c,
                            ((sa + sb) / 2, 0.0, 0.0))
+
+
+def at(bands, share):
+    """The band at a `share` of the way through `bands`."""
+    end = share * bands[-1][1]
+    return next(b for b in bands if b[1] >= end)
+
+
+def trough(m: Body, sec, half, high, stops, ends) -> None:
+    """What a section that is open on top has in the place of a roof: the
+    rim of its boards, their insides and a floor `sec["bed"]` lower.  It
+    is `half(s)` wide and `high(s)` high, straight between the `stops`,
+    and has an inner wall at those of its `ends` that are true."""
+    s0, s1 = sec["s"]
+    _, _, floor, runs = at(sec["roof"], 0.4)
+    deep, wall = sec["bed"], at(sec["roof"], 0.8)[2] or floor
+    rim = max((c for c in (sec["side"][-1][2], sec["roof"][0][2],
+                           sec["roof"][-1][2]) if c), key=sum, default=wall)
+    for a, b in zip(stops, stops[1:]):
+        za, zb = high(a), high(b)
+        for way in (1, -1):
+            pa, pb = way * half(a), way * half(b)
+            qa, qb = pa - way * RIM, pb - way * RIM
+            m.face([(a, pa, za), (b, pb, zb), (b, qb, zb), (a, qa, za)],
+                   rim, (a, 0.0, -1.0))
+            m.face([(a, qa, za), (b, qb, zb), (b, qb, zb - deep),
+                    (a, qa, za - deep)], wall, ((a + b) / 2, 2 * pa, za))
+    for a, b, c in pieces(runs, floor):
+        at_ = [s0 + (s1 - s0) * a, s0 + (s1 - s0) * b]
+        at_[1:1] = [s for s in stops if at_[0] < s < at_[1]]
+        for a, b in zip(at_, at_[1:]):
+            za, zb = high(a) - deep, high(b) - deep
+            pa, pb = half(a) - RIM, half(b) - RIM
+            m.face([(a, pa, za), (b, pb, zb), (b, -pb, zb), (a, -pa, za)],
+                   c or wall, (a, 0.0, -1.0))
+    for s, way, closed in ((s0, 1, ends[0]), (s1, -1, ends[1])):
+        if closed:
+            p, z = half(s) - RIM, high(s)
+            m.box(*sorted((s, s + way * RIM)), -p, p, z - deep, z, wall, rim)
+
+
+def flat(secs, height, floor) -> list[dict]:
+    """The sections `secs` cut down to a wagon as high as `height`, with a
+    `floor` of that colour."""
+    return [{"s": sec["s"], "h": [height, height],
+             **{side: sec[side] for side in ("side", "right") if side in sec},
+             "roof": [[0.0, 1.0, floor, []]]} for sec in secs]
+
+
+def vat(m: Body, s, p, long, wide, z0, z1, colours, upright=False) -> None:
+    """A round vessel standing on `z0`, `long` along the vehicle: the
+    first of its `colours` is that of its foot, the others are its shades;
+    an `upright` one is as wide below as in the middle."""
+    foot, shades = tuple(colours[0]), Shades(map(tuple, colours[1:]))
+    n, k = 20, 12
+    rings = []
+    for i in range(k + 1):
+        up = -math.pi / 2 + math.pi * i / k
+        out = 1.0 if upright and up < 0 else math.cos(up)
+        rings.append([(s + long / 2 * out * math.cos(math.tau * j / n),
+                       p + wide / 2 * out * math.sin(math.tau * j / n),
+                       (z0 + z1) / 2 + (z1 - z0) / 2 * math.sin(up))
+                      for j in range(n)])
+    inside = (s, p, (z0 + z1) / 2)
+    for i, (low, high) in enumerate(zip(rings, rings[1:])):
+        for j in range(n):
+            m.face([low[j], low[(j + 1) % n], high[(j + 1) % n], high[j]],
+                   foot if i < k // 5 else shades, inside)
 
 
 def end_wall(m: Body, s, z_from, height, half, bevel, bands, colour,
@@ -180,6 +253,13 @@ def pantograph(m: Body, s0, s1, z0, z1, w, colour) -> None:
     m.bar((mid, -0.3 * w, z1), (mid, 0.3 * w, z1), 0.014, colour)
 
 
+def bed_ends(secs, i: int) -> tuple[bool, bool]:
+    """Whether the open section `i` has a wall at its back and its front,
+    or goes on in the next one."""
+    return tuple(not (0 <= j < len(secs) and "bed" in secs[j])
+                 for j in (i - 1, i + 1))
+
+
 def build(spec, *, electric=False, round_=()) -> Body:
     """`round_` holds the numbers of the sections with a round back."""
     m = Body()
@@ -187,10 +267,11 @@ def build(spec, *, electric=False, round_=()) -> Body:
     secs = [{**sec, "h": [h + BARREL * w for h in sec["h"]]}
             if i in round_ else sec
             for i, sec in enumerate(spec["sections"])]
-    bevels = [(ROUND if i in round_ else spec["bevel"]) * w
-              for i in range(len(secs))]
+    bevels = [0.0 if "bed" in sec
+              else (ROUND if i in round_ else spec["bevel"]) * w
+              for i, sec in enumerate(secs)]
     for i, sec in enumerate(secs):
-        section(m, sec, bevels[i], plan)
+        section(m, sec, bevels[i], plan, bed_ends(secs, i))
         colour = main_colour(sec["side"])
         for end, other, key in ((1, i + 1, "front"), (0, i - 1, "back")):
             # What the neighbour covers, up to the shoulders of its roof.
@@ -203,6 +284,8 @@ def build(spec, *, electric=False, round_=()) -> Body:
                 end_wall(m, sec["s"][end], max(shoulder, 0.0), sec["h"][end],
                          plan(sec["s"][end]), bevels[i], sec.get(key, []),
                          colour, end == 1)
+    for item in spec.get("vats", ()):
+        vat(m, *item)
     for item in spec["lamps"]:
         lamp(m, item, plan)
     for item in spec["wheels"]:
@@ -210,7 +293,8 @@ def build(spec, *, electric=False, round_=()) -> Body:
     for s0, s1, z0, z1, lean, across, colour in spec["posts"]:
         if colour is None:
             continue
-        roof = max(sec["h"][0] for sec in secs)
+        roof = max([sec["h"][0] for sec in secs]
+                   + [item[5] for item in spec.get("vats", ())])
         if z1 < roof / 2:       # a drawbar
             at, z = min(((abs(e - s), e)
                          for sec in secs for e in sec["s"]

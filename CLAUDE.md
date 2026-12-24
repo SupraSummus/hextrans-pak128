@@ -163,8 +163,8 @@ where the tree breaks one, that is debt.
 | headquarters | `infrastructure/headquarters/hex_hq/` | `sites.py`, `plot.py`, `trees.py` |
 | factory | `factories/hex_mines/`, `factories/hex_oil/` (3x3) | `sites.py`, `props.py`, `factory_kit.py` |
 | attraction, large station | `special_buildings/hex_city_sights/`, `infrastructure/station_buildings/hex_large_stations/` | `sites.py`, `props.py`, `sights.py`, `textures.py` |
-| vehicle, private car | `vehicles/hex_vehicles/` | `sprite_kit.py` |
-| pedestrian | `base/pedestrians/hex_pedestrians/` | `sprite_kit.py` |
+| vehicle, private car | `vehicles/hex_vehicles/` | `sprite_kit.py`, `riders.py` |
+| pedestrian | `base/pedestrians/hex_pedestrians/` | `sprite_kit.py`, `riders.py` |
 | tree, cactus | `landscape/trees/hex_trees/`, `landscape/groundobj_static/hex_cacti/` | `sprite_kit.py` |
 | tree by a building | `special_buildings/hex_city_parks/` | `trees.py`, called through `props.py` and `plot.py` |
 | menu button, tool cursor | `base/misc_GUI_64/hex_terraform/` | `hex_synth.py` |

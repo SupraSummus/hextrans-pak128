@@ -16,7 +16,7 @@ from pathlib import Path
 from tools.threed.sprite_diff import Sprite
 from tools.threed.sprite_kit import bake_headings, objects
 
-from . import body, plane, ship, team
+from . import bikes, body, plane, ship, team, transporter, vessels
 
 HERE = Path(__file__).resolve().parent
 REPO = HERE.parents[1]
@@ -52,16 +52,16 @@ def barrel(spec) -> list[int]:
             if abs(max(sec["h"]) - max(longest["h"])) < 0.02]
 
 
-def model(family: str, keys, spec):
+def model(family: str, keys, spec, empty=None):
     """The model of one state of an object: `keys` of its `.dat`, `spec`
-    from its measurements."""
+    from its measurements, `empty` those of it without freight."""
     name = keys["name"]
     engine = keys.get("engine_type", "").lower()
     if family == "vehicles/airplanes":
         return plane.build(name, spec)
     if family.startswith("vehicles/ships"):
         return ship.model(name, spec)
-    if family == "vehicles/road-horses" and (m := team.model(name, spec)):
+    if m := bikes.model(name, spec) or team.model(name, spec):
         return m
     if family == "vehicles/monorail":
         m = body.build({**spec, "posts": []})
@@ -72,6 +72,10 @@ def model(family: str, keys, spec):
         spec = {**spec, "posts": [
             body.abreast(post, 0.4, spec["w"]) if post[4] and not post[5]
             else post for post in spec["posts"]]}
+    if name in transporter.FRAMES:
+        return transporter.build(name, spec, empty or spec)
+    if name in vessels.RACKS:
+        return body.build(vessels.racked(name, spec))
     round_ = ()
     # A tender goes by "steam" too, without power.
     steam = family == "vehicles/rail-engines" and engine == "steam" \
@@ -82,6 +86,8 @@ def model(family: str, keys, spec):
         round_ = range(cab + 1, len(heights))
     elif tank(name, keys):
         round_ = barrel(spec)
+    else:
+        round_ = spec.get("round", ())
     m = body.build(spec, electric=engine == "electric", round_=round_)
     if steam and not spec["posts"]:
         body.funnel(m, spec)
@@ -93,8 +99,9 @@ def bake(family: str, dat: Path, specs) -> None:
     for keys in objects(dat):
         own = specs.get(keys.get("name"))
         if own:
-            states[keys["name"]] = {key: model(family, keys, spec)
-                                    for key, spec in own.items()}
+            states[keys["name"]] = {
+                key: model(family, keys, spec, own.get("emptyimage"))
+                for key, spec in own.items()}
     if states:
         bake_headings(dat, states, FAMILIES[family])
 
@@ -129,10 +136,12 @@ def originals() -> list[Sprite]:
         specs = specs_of(family)
         for dat in sorted((REPO / family).glob("*.dat")):
             for keys in objects(dat):
-                for key, spec in specs.get(keys.get("name"), {}).items():
+                own = specs.get(keys.get("name"), {})
+                for key, spec in own.items():
                     out.append(Sprite(group(family, keys), family, cell,
                                       keys["name"], key + "[%s]",
-                                      partial(model, family, keys, spec)))
+                                      partial(model, family, keys, spec,
+                                              own.get("emptyimage"))))
     return out
 
 

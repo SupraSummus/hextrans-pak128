@@ -19,7 +19,7 @@ from .building_kit import rewrite_images
 from .hex_synth import HexGeom
 from .render import (
     HEX_SUN_DIR, SQUARE_VIEW, SUN_DIR, Material, Model, SpriteCamera,
-    SquareCamera, dot, hex_view, render,
+    SquareCamera, dot, hex_view, render, unit,
 )
 from .solids import steady
 from .special_colours import lit
@@ -53,6 +53,18 @@ def light(normal, sun=HEX_SUN_DIR) -> float:
     return wall + (1.0 - wall) * max(z, 0.0)
 
 
+class Shades(tuple):
+    """The colours of a round thing, in equal shares of what one sees of
+    it, from dark to light: a face shows the one of its place on a ball,
+    lightest halfway between the eye and the sun."""
+
+    def of(self, normal, eye, sun):
+        towards = unit(eye - unit(sun))
+        # as much of a ball's disc is darker as the square of this
+        share = round(max(dot(normal, towards), 0.0) ** 2, 6)
+        return self[min(int(share * len(self)), len(self) - 1)]
+
+
 class Body:
     """Faces in the frame of a thing that moves, each one colour."""
 
@@ -61,7 +73,8 @@ class Body:
 
     def face(self, pts, colour, outward=None) -> None:
         """A plane face of 3 or 4 points, turned away from the point
-        `outward`; None for a colour draws nothing."""
+        `outward`; None for a colour draws nothing, and it may be
+        `Shades`."""
         if colour is None:
             return
         pts = [tuple(map(float, p)) for p in pts]
@@ -77,7 +90,13 @@ class Body:
         n = n / size
         if outward is not None and dot(n, np.mean(pts, 0) - outward) < 0:
             pts, n = pts[::-1], -n
-        self.faces.append((np.array(pts), n, tuple(colour)))
+        if not isinstance(colour, Shades):
+            colour = tuple(colour)
+        self.faces.append((np.array(pts), n, colour))
+
+    def add(self, other: Body, s=0.0, p=0.0, z=0.0) -> None:
+        """All of `other`, moved."""
+        self.faces += [(pts + (s, p, z), n, c) for pts, n, c in other.faces]
 
     def solid(self, bottom, top, colour, top_colour=None) -> None:
         """Between two rings of as many points."""
@@ -138,8 +157,10 @@ class Body:
                       for row in spin]
             if dot(normal, eye) <= 1e-9:
                 continue        # turned away; one sees through a gap
-            m.add_quad(world, lit(colour, light(normal, sun)),
-                       material=AS_PAINTED)
+            painted = lit(colour.of(normal, eye, sun), 1.0) \
+                if isinstance(colour, Shades) \
+                else lit(colour, light(normal, sun))
+            m.add_quad(world, painted, material=AS_PAINTED)
         return steady(m)
 
     def draw(self, heading: str, camera: SpriteCamera) -> np.ndarray:
