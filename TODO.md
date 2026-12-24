@@ -155,14 +155,34 @@ on a hex layouts 4 and 5 are two of the six sides, and 6 and 7 repeat 0 and 1.
 Next move: find out whether the engine could ask for a corner building
 where two roads meet, before anything is drawn.
 
-**Many factories follow only the kind of their original.**
-`python3 -m tools.threed.square_diff` ranks every scene;
-at the bottom are the ones not read off their sheets.
-Most of the factories also pave all of their hexes,
-where the original has a square plot or no ground of its own.
-Next move: remodel the worst, each in a module of its own
-as in `factories/hex_shops`, on the plot of its original;
-`Site.shrink` fits one that is too large for the hexes.
+**A few factories are still squeezed onto the hexes.**
+`grain_mill` and `cow_farm` were narrowed by hand,
+before `Site.shrink` could make a whole model smaller,
+so their yards are too narrow for what stands in them.
+Next move: measure the plots again on the originals,
+and set `shrink=True`, as for `waste_disposal`.
+
+**Steel has no sheen in the flat art.**
+`METAL` adds its highlight in the lit bake only,
+so in the committed sheets the tanks of the refinery,
+the vaults of `Geothermal powerplant_kraftwerk`
+and the mast of `wind_kraftwerk` run evenly from light to dark,
+where pak128 drew a bright streak beside a black edge.
+`plot.polished` is no way out:
+a shader sees the plan before the building is turned,
+so its highlight turns with the building, away from the sun.
+Next move: let the flat shading in `render.py` follow a steeper curve
+for a face of `METAL`, measured on these three.
+
+**Three factories miss a detail of their original.**
+`cotton_farm_w_fields`: the chimney stands on the ground outside the wall
+in pak128, and the grass along the barn grows in rows;
+`old_fish_cannery` is drawn about 4 px higher in pak128, in all four views;
+the ladles of `steel_mill` are too neat,
+and the glow in its casting hall is a ball without a halo.
+Next move: the chimney and the tufts in `factories/hex_farms/scene.py`,
+measured on layouts 2 and 3 with `square_diff`;
+then see if the cannery's offset is in its `.dat` or in the drawing.
 
 **pak128 is lit from lower than our buildings.**
 Measured on 598 views of the originals, faces of one paint against each other:
@@ -195,11 +215,6 @@ also where its shader leaves pixels out,
 so in winter the twigs of `trees.py` shade the snow like leaves,
 and a mesh fence like a wall.
 Next move: draw a face into the maps with the share of it that is kept.
-
-**Snow lies on the ruts of the cotton farm.**
-`snow.snowed` whitens all flat ground,
-where pak128 kept the ruts of `cotton_farm_w_fields` brown.
-Next move: give the ground a shader with a `winter` that leaves them out.
 
 **The ground goes on to the hex in three ways.**
 A one-tile scene lists names in `TO_HEX`,
@@ -261,19 +276,6 @@ whose open ground is the engine's flat ground,
 and check in `--preview` under `PAK_RENDER=fine`
 that no shadow runs onto the next tile's way.
 
-**Backs that pak128 drew are not compared.**
-`site_views` of `square_diff` lays a model over layout 0 only,
-but 2 more of the objects under `SITES` were drawn in four layouts:
-`Corn_Farm` and `cotton_farm_w_fields`.
-Next move: look at their layouts 1 to 3 (`square_stitch.canvas`),
-correct the sides that were made up,
-and list the views with `square_diff.all_sides`.
-
-**The engines and wagons of the steel mill are boxes.**
-`locomotive`, `wagon` and `ladle` in `factories/hex_heavy/steel.py`
-are blocks on wheels, where pak128 drew bonnets, windows and tipping tubs.
-Next move: model them after `vehicles/hex_vehicles/`'s wagons at this size.
-
 **What the measured vehicles miss.**
 `tools.threed.sprite_diff` lists them by family, the worst first.
 The rear views of pak128 were often drawn from higher up than its side views
@@ -326,16 +328,6 @@ as a tree of strokes in `measure.py`, and let `bare` grow along them.
 `plot.ladder` and those of `hex_mines`, `hex_power` and `hex_food_plants`
 draw the same rungs between two rails.
 Next move: use `plot.ladder` in the three scenes.
-
-**Two tipped heaps.**
-`props.pile` and `factory_kit.heap` draw the same loose heap,
-the first as uneven ground, the other as stacked cones.
-Next move: use `props.pile` in the scenes with the other.
-
-**Steel parts of `factory_kit` carry a brick grain.**
-Tanks, silos and steel chimneys are painted by `speckle_shader`,
-so under lighting they read as brick, not metal.
-Next move: `material=METAL` in place of the grain on those parts.
 
 **Two sets of parts for the steel tiers.**
 The rail bridges of open steel up to rail_120b stand on
@@ -440,16 +432,12 @@ and `rmax_fabio_bust` has no carpet with a wreath before it.
 Next move: add them from the original,
 `python3 -m tools.threed.square_diff special_buildings.hex_landmarks.scene`.
 
-**Seven factories and stations are off in colour or a detail.**
+**Five factories and stations are off in colour or a detail.**
 Against the pak128 originals:
 the shaded wall of `Moebelhaus` is too light;
-the drums of the Stirling farms (`factories/hex_power/`)
-lack the black shadow between them;
 the girders of `container_crane_span` are too dull a blue;
 the roofs of `Avila_Big_StationBlg` are grey, not nearly black;
 the engines of `Firestation` are dark red, one lacks its ladder;
-the troughs of `SolarThermalOne_kraftwerk` lack highlights
-and the dark ribs between panels;
 the elephants of `CIRCUS_0` are blocks.
 Next move: compare each with `tools.threed.square_diff`
 and repair the colours first, a line or two each.
