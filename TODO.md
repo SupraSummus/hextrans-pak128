@@ -253,17 +253,17 @@ Next move: model them after `vehicles/hex_vehicles/`'s wagons at this size.
 
 **What the measured vehicles miss.**
 `tools.threed.sprite_diff` lists them by family, the worst first.
-A `body` is a row of closed sections,
-so the open frames of the car transporters are walls,
-the round hoppers of `Cement_Waggon_1` and the bottles of
-`milk_00_bottled_milk_wagon` boxes,
-and the motorcycles among the private cars
-(`MOTO_RIDER_0`, `MOTO_RIDER_1`, `police_bike_0`) heaps.
-The load of `Bulk_Truck_4` hides the cab from ahead,
-for pak128's side view has the cab lower than its end views do.
-Next move: draw the motorcycles with `motorcycle` of `hex_pedestrians`,
-moved to `sprite_kit.py`;
-then a section kind `frame`, posts and a floor, for the transporters.
+The rear views of pak128 were often drawn from higher up than its side views
+(`Bulk_Truck_4`, `mja-Zil130-128set`),
+so a cab stands lower behind its load in the model than there.
+The cab of a lorry is one block without a bonnet below it
+where its colours do not change (`PMNV_50_Mack`),
+the stakes of the timber wagons stand too high seen along the train
+(`Plank_waggon_0`, `Sentinel_Wood_Trailer`),
+and the drum of a concrete mixer is a barrel of one width.
+Next move: let `measure.end_walls` raise a section
+that the view from behind shows higher than the side view does,
+and fit the height of posts that stand abreast.
 
 **Lettering and small windows of vehicles.**
 A band keeps a stretch of another colour only if it is a few pixels long,
@@ -275,23 +275,29 @@ Next move: a mark of its own in the spec, as `lamps` are:
 a text with its place and colour, drawn a pixel wide,
 and for windows a pitch and a width instead of every stretch.
 
-**Ships are a hull and boxes.**
-`vehicles/hex_vehicles/ship.py` stands all that rises over the deck
-in the middle and as wide as a house,
-so cranes, lifeboats, gangways and the paddle boxes of `Veveri_ship_128set`
-and the two early steamers are missing or full width.
+**The houses of ships are boxes.**
+`vehicles/hex_vehicles/ship.py` makes every house of a ship as wide as `house`,
+one share of the beam for the whole ship,
+and derricks stand in the plane amidships,
+where those of `New_Zealand_Star` and `Edmund_Fitzgerald` reach across.
+A bridge that is short and has a funnel in one section with it
+is a red block on `RVg-Steam_Passanger_Ship_0`,
+the tank barges have no tank on their deck,
+and the hatch amidships of `Black_Osprey` stands a little high.
 Next move: read from the `se` view how wide each house is,
 where nothing before it hides it.
 
-**Trees are round.**
-`landscape/trees/hex_trees` measures the left half of a crown
-and turns it round the trunk,
-so an acacia that leans (`tree062`, `tree072`) stands upright,
-the palms have nine even fronds where pak128's have five or six,
-and the fallen oaks (`tree060`, `tree061`, age 4)
-are half as large as pak128's.
-Next move: measure both halves, the right one above the shadow,
-and let `half_width` turn from one to the other round the trunk.
+**What the trees miss.**
+`landscape/trees/hex_trees` reads clumps, stems and boughs off one view.
+The white boughs that arch through `tree021`,
+the forks of `tree030` and `tree081`,
+the gaps in the crown of `tree061`
+and the white specks of bark all over the crown of `tree082`
+are not in the model,
+and the twigs of the bare trees are more regular than pak128's
+(`tree122`, `tree072`), which is where they score lowest.
+Next move: trace the thin dark or white pixels of a winter image
+as a tree of strokes in `measure.py`, and let `bare` grow along them.
 
 **Four ladders.**
 `plot.ladder` and those of `hex_mines`, `hex_power` and `hex_food_plants`
