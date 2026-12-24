@@ -64,7 +64,7 @@ from tools.threed.snow import ON_WAYS, drift, snowed, whitened
 from tools.threed.solids import Frame, add_block, add_face, steady
 from tools.threed.square_diff import View
 from tools.threed.stonework import (
-    BRICK, CONCRETE, PLINTH, RUBBLE, TRIM, Stone)
+    BRICK, CONCRETE, DARK_RUBBLE, PLINTH, RUBBLE, TRIM, Stone)
 from tools.threed.way import HEX_TILE_RADIUS
 from tools.threed.viaduct import shade
 from tools.threed.way_bake import WINTER
@@ -80,7 +80,6 @@ ROOF_COBBLE: RGB = (138, 146, 128)
 ROOF_SLATE: RGB = (108, 111, 110)
 SANDSTONE: RGB = (206, 198, 170)
 PLATE, INK = (250, 250, 250), (150, 150, 156)
-DARK_RUBBLE = replace(RUBBLE, colour=(168, 154, 128))
 # pak128 has two concretes: the pale one of rail_180 and of rail_240 on, and
 # this one of the other portals.
 GREY_CONCRETE = replace(CONCRETE, colour=(202, 202, 205))

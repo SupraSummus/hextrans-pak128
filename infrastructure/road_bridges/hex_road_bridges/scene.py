@@ -22,7 +22,7 @@ from tools.threed.stonework import CONCRETE, RUBBLE
 
 ROOT = Path(__file__).resolve().parents[1]
 
-TIMBER, TIMBER_DARK = (134, 108, 60), (88, 68, 36)
+TIMBER = (134, 108, 60)
 IRON = (104, 88, 44)
 
 
@@ -44,12 +44,9 @@ GUARD_RAIL = (rp.GUARD_RAIL,)
 
 TIERS = (
     br.BridgeParams(
-        name="road_030_bridge", deck=br.Deck(0.32, -0.03, TIMBER),
-        support=br.Trestle(), pillar=br.Trestle(), ramp2=True,
-        track=rb.RoadDeck(vd.Viaduct(
-            rb.Planks(0.32, (104, 90, 58)), 0.32,
-            (vd.Rail(colour=TIMBER_DARK, post=TIMBER_DARK, bars=(0.05, 0.1),
-                     half=0.011, pitch=0.125),)))),
+        name="road_030_bridge", deck=br.Logs(0.235, -0.065, rb.TIMBER),
+        sides=(rb.TIMBER_RAIL,), ends=(br.Trestle(),), pillar=br.Trestle(),
+        ramp2=True),
     rb.arches("road_040_bridge", elevated.TIERS["road_040_elevated"],
               ramp2=True),
     rb.arches("road_050_bridge", elevated.TIERS["road_050_elevated"],

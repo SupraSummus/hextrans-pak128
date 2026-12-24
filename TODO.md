@@ -186,18 +186,6 @@ so their yards are too narrow for what stands in them.
 Next move: measure the plots again on the originals,
 and set `shrink=True`, as for `waste_disposal`.
 
-**Steel has no sheen in the flat art.**
-`METAL` adds its highlight in the lit bake only,
-so in the committed sheets the tanks of the refinery,
-the vaults of `Geothermal powerplant_kraftwerk`
-and the mast of `wind_kraftwerk` run evenly from light to dark,
-where pak128 drew a bright streak beside a black edge.
-`plot.polished` is no way out:
-a shader sees the plan before the building is turned,
-so its highlight turns with the building, away from the sun.
-Next move: let the flat shading in `render.py` follow a steeper curve
-for a face of `METAL`, measured on these three.
-
 **Two factories miss a detail of their original.**
 `cotton_farm_w_fields`: the chimney stands on the ground outside the wall
 in pak128, and the grass along the barn grows in rows;
@@ -451,12 +439,6 @@ then the pipe of the dock (`hex_water/bulk.py`).
 and the wall of `canal_030` falls outside it.
 Next move: lay a way that wide lower,
 so that its far edge is on the plate, and see what that does to the highways.
-
-**The bricks of the tunnels are coarse.**
-The courses of the older tunnels, rail_060 to rail_140,
-are taller than those pak128 drew.
-Next move: measure a course on `rail_100_tunnel`
-and give `stonework` that height for a portal.
 
 **The crane span can lose a strip of its beam.**
 The beam over the gap hangs on the tiles of the quays

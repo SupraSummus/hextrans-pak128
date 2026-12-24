@@ -47,6 +47,7 @@ RGB = tuple[int, int, int]
 # The owner's colours, as light and as dark as pak128 has them in this
 # light: steel, its darker members and the panels of a parapet.
 STEEL, STEEL_DARK = PLAYER[0][5], PLAYER[0][4]
+STEEL_FAR = PLAYER[0][3]    # seen from inside, through a frame
 RAILING = PLAYER[0][6]
 
 # The deck's height over the ground, pak128's `way_height_clearance`
@@ -107,6 +108,7 @@ class Plan:
     each and the direction of the tile's side there; `pier`, where along
     a straight the piers stand, 0 at its ends or 0.5 in its middle, and
     `ground`, how high the ground lies to the deck."""
+    to_camera = (0.0, -1.0)
 
     def __init__(self, edges, pier: float = 0.0, ground: float = GROUND):
         self.edges = sorted(
@@ -163,6 +165,7 @@ class Plan:
 class Straight(Plan):
     """The deck of the way along a `StraightPath` on pak128's square grid
     (`square_diff`)."""
+    to_camera = SQUARE_TO_CAMERA
 
     def __init__(self, path: wt.StraightPath, pier: float = 0.0,
                  ground: float = GROUND):
@@ -184,7 +187,7 @@ class Straight(Plan):
         (a, u), (b, v) = self.ends
         u, v = (c if c[0] * (b - a)[1] - c[1] * (b - a)[0] > 0 else -c
                 for c in (u, v))
-        return [Side(np.array(pts), to_camera=SQUARE_TO_CAMERA) for pts in (
+        return [Side(np.array(pts), to_camera=self.to_camera) for pts in (
             [a + w * u, b + w * v], [b - w * v, a - w * u])]
 
 
@@ -498,22 +501,27 @@ class Stem:
 
 @dataclass(frozen=True)
 class Legs:
-    """A leg on either hand where the way crosses the tile's edge, its
-    other half the next tile's, and a beam across to both, `out` from the
-    middle.  Of `stone`, or a lattice of steel of that colour."""
+    """A beam across the way where it crosses the tile's edge, `out` from
+    the middle, and a leg under either end of it, of `stone` or a lattice
+    of steel of that colour.  The legs at an edge are those of the tile
+    behind it, as in pak128: a tile further to the front is drawn later
+    and would cover them, and one's own behind the far edge would show
+    over the next deck."""
     half: float
     stone: Stone | RGB
     beam_colour: RGB
     top: float = -0.06
     out: float = 0.49
+    split: bool = False
 
     def build(self, model, plan, deck_w):
         half_w = self.out
         for m, _ in plan.ends:
             fr = Frame(-m, origin=tuple(m))
-            for sign in (-1, 1):
-                self._leg(model, fr, 0.0, sign * (half_w - self.half),
-                          plan.ground)
+            near = m @ np.array(plan.to_camera) > 0
+            for sign in (-1, 1) if near or self.split else ():
+                self._leg(model, fr, (1 - 0.5 * self.split) * self.half,
+                          sign * (half_w - self.half), plan)
             add_block(model, fr, 0.0, 0.03, -half_w, half_w,
                       self.top, 0.0, self.beam_colour)
         if len(plan.ends) == 1:
@@ -522,36 +530,43 @@ class Legs:
             s, _ = fr.local(*end.point(0.5))
             for sign in (-1, 1):
                 self._leg(model, fr, s - self.half,
-                          sign * (half_w - self.half), plan.ground)
+                          sign * (half_w - self.half), plan)
             add_block(model, fr, s - 0.03, s, -half_w, half_w, self.top, 0.0,
                       self.beam_colour)
 
-    def _leg(self, model, fr, s, p, ground):
-        h = self.half
+    def _leg(self, model, fr, s, p, plan):
+        h, ground = self.half, plan.ground
         if isinstance(self.stone, Stone):
             add_block(model, fr, s - h, s + h, p - h, p + h, ground, self.top,
                       self.stone.colour, side_shader=self.stone.coat(fr))
             return
-        corners = [(s - h, p - h), (s + h, p - h), (s + h, p + h),
-                   (s - h, p + h)]
-        # Panels as high as wide, two abreast on the face of a tower.
-        wide = h > 0.1
-        n = max(2, round((self.top - ground) / (h if wide else 2.0 * h)))
+        d = h / 2 if self.split else h
+        corners = [(s - d, p - h), (s + d, p - h), (s + d, p + h),
+                   (s - d, p + h)]
+        n = max(2, round((self.top - ground) / (3.0 * d)))
         zs = np.linspace(ground, self.top, n + 1)
+        centre = np.array(fr.world(s, p, 0.0)[:2])
         for q0, q1 in zip(corners, corners[1:] + corners[:1]):
             mid = tuple((a + b) / 2 for a, b in zip(q0, q1))
+            # Across the way a half tower is two panels wide.
+            wide = self.split and q0[0] == q1[0]
+            out = np.array(fr.world(*mid, 0.0)[:2]) - centre
+            far = out @ np.array(plan.to_camera) < 1e-6
+            steel = STEEL_FAR if far else self.stone
             abreast = ((q0, mid), (mid, q1)) if wide else ((q0, q1),)
-            for q, _ in abreast:
-                beam(model, fr.world(*q, ground), fr.world(*q, self.top),
-                     0.014 if q is q0 else 0.01, self.stone)
+            if wide:
+                beam(model, fr.world(*mid, ground), fr.world(*mid, self.top),
+                     0.014, steel)
+            beam(model, fr.world(*q0, ground), fr.world(*q0, self.top), 0.017,
+                 self.stone)
+            for z in zs:
+                beam(model, fr.world(*q0, z), fr.world(*q1, z), 0.012, steel)
             for k, (z0, z1) in enumerate(zip(zs, zs[1:])):
-                beam(model, fr.world(*q0, z0), fr.world(*q1, z0), 0.01,
-                     self.stone)
                 for a, b in abreast:
                     if k % 2:
                         a, b = b, a
-                    beam(model, fr.world(*a, z0), fr.world(*b, z1), 0.009,
-                         self.stone)
+                    beam(model, fr.world(*a, z0), fr.world(*b, z1), 0.012,
+                         steel)
 
 
 @dataclass(frozen=True)
@@ -587,32 +602,35 @@ class Lattice:
                 continue
             above = self.top > 0.02
             ts = side.nodes(self.pitch)
-            n = len(ts) - 1
-
-            def low(t):
-                return (*side.point(t), self.bottom)
-
-            def high(t):
+            if self.lean:       # its ends are a leaning bar and no panel
                 f = self.lean / side.length
-                return (*side.point(f + t * (1 - 2 * f)), self.top)
+                n = max(1, round((side.length - 2 * self.lean) / self.pitch))
+                ts = [0.0, *(f + (1 - 2 * f) * k / n for k in range(n + 1)),
+                      1.0]
+            low, high = ([(*side.point(t), z) for t in ts]
+                         for z in (self.bottom, self.top))
+            if self.lean:
+                high[0], high[-1] = low[0], low[-1]
 
+            n = len(ts) - 1
             for k, (t0, t1) in enumerate(zip(ts, ts[1:])):
                 layer = side.layer((t0 + t1) / 2) if above else "back"
 
                 def bar(p, q, half=self.member):
                     beam(model, p, q, half, self.colour, layer)
 
-                bar(low(t0), low(t1), self.member * 1.3)
-                bar(high(t0), high(t1), self.member * 1.3)
+                bar(low[k], low[k + 1], self.member * 1.3)
+                bar(high[k], high[k + 1], self.member * 1.3)
                 if self.posts or k == 0:
-                    bar(low(t0), high(t0))
+                    bar(low[k], high[k])
                 if k == n - 1:
-                    bar(low(t1), high(t1))
+                    bar(low[k + 1], high[k + 1])
+                if self.lean and k in (0, n - 1):
+                    continue
                 if self.web == "x" or k % 2 == 0:
-                    bar(low(t0), high(t1))
+                    bar(low[k], high[k + 1])
                 if self.web == "x" or k % 2:
-                    bar(high(t0), low(t1))
-
+                    bar(high[k], low[k + 1])
 
     def _brace(self, model, plan, half_w):
         pairs = crossways(plan, half_w, self.pitch, self.lean)
@@ -631,7 +649,7 @@ def crossways(plan, half_w, pitch, inset=0.0) -> list:
         return []
     one, *_, two = plan.sides(half_w)
     length = max(one.length, two.length)
-    n, f = max(1, round(length / pitch)), inset / length
+    n, f = max(1, round((length - 2 * inset) / pitch)), inset / length
     return [(one.point(t), two.point(1 - t))
             for t in (f + (1 - 2 * f) * k / n for k in range(n + 1))]
 

@@ -24,18 +24,16 @@ from infrastructure.rail_tracks.rail_params import (
 RAIL_BRIDGES_DIR = Path(__file__).resolve().parent
 
 
-# rail_060 — timber trestle: a floor of sleepers from edge to edge on
-# bents of bare posts, between low rails.
-_TIMBER = (100, 78, 34)
+# rail_060 — timber trestle: a floor of logs from edge to edge on bents of
+# bare posts, between low rails.
+_BENTS = br.Trestle(n_posts=4)
 RAIL_060_BRIDGE = br.BridgeParams(
     name="rail_060_bridge",
-    deck=br.Deck(half_w=0.18, bottom_z=-0.05, color=(80, 62, 26)),
-    support=br.Trestle(n_posts=4),
-    sides=(br.Railing(top_z=0.10, color=_TIMBER,
-                      bars=((0.085, 0.10), (0.05, 0.062))),),
-    track=br.DeckTrack(replace(RAIL_060, tie_half_w=0.18,
-                               tie_colors=((140, 110, 64), (84, 66, 36)))),
-    pillar=br.Trestle(n_posts=4),
+    deck=br.Logs(half_w=0.165, bottom_z=-0.08, color=rb.TIMBER, pitch=1 / 16,
+                 track_half=RAIL_060.rail_gauge_half + 0.03),
+    sides=(replace(rb.TIMBER_RAIL, foot_z=-0.08),),
+    track=br.DeckTrack(replace(RAIL_060, n_ties=0)),
+    ends=(_BENTS,), pillar=_BENTS,
 )
 
 

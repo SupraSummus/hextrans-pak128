@@ -11,11 +11,9 @@ from dataclasses import dataclass
 import numpy as np
 
 from . import viaduct as vd
-from . import way_surface as ws
 from . import bridge as br
 from .bridge import GRIDS, SPANS, Emit, cut
 from .frame import Frame
-from .hex_synth import hash_noise01
 from .render import Model, engine_z_per_step
 from .stonework import BLOCKS, PLINTH, TRIM, Stone
 
@@ -23,6 +21,10 @@ from .stonework import BLOCKS, PLINTH, TRIM, Stone
 # (`bridge.HEX_EDGE_TURNS`).
 EDGES = {0.0: ("N", "S"), -60.0: ("NE", "SW"), -120.0: ("SE", "NW")}
 EDGES |= {(a + 180.0): e for a, e in EDGES.items()}
+
+# The trestles of rail_060 and road_030.
+TIMBER = (102, 86, 54)
+TIMBER_RAIL = br.Railing(0.115, (84, 62, 26), (128, 102, 50), foot_z=-0.065)
 
 
 @dataclass(frozen=True)
@@ -92,22 +94,6 @@ def _plan(add: Emit, span) -> vd.Plan:
         (0.0, span.length_half, 0.0), (1.0, 0.0, 0.0)))
     return vd.Straight(vd.wt.StraightPath(
         (-ax, -ay), (ax, ay), cap[:2], cap[:2]), 0.0, ground)
-
-
-@dataclass(frozen=True)
-class Planks(ws.Painted):
-    """A deck of boards laid across the way."""
-    outer_w: float
-    colour: vd.RGB
-
-    def shade(self, f, sx, sy, *, legs=2, edge=None):
-        board = f.s / (ws.STRAIGHT / 28)
-        n = np.floor(board)
-        tone = hash_noise01(n.astype(np.uint32), (f.v > 0).astype(np.uint32))
-        k = 0.9 + 0.15 * tone + 0.1 * ws.pixel_noise(sx, sy, 1)
-        k = np.where(board - n < 0.2, k * 0.62, k)
-        return np.array(self.colour, float) * k[:, None] / ws.FLAT_SHADE, \
-            f.d < self.outer_w
 
 
 @dataclass(frozen=True)
