@@ -42,7 +42,7 @@ from .square_diff import View
 from .solids import Frame, add_block, add_face, add_frustum
 from .snow import kept_clear, sweep, under_snow
 from .textures import clipped, felt, yard
-from .trees import BARK, BROAD, SKIRTS, SPINDLE, tree
+from .trees import BARK, BROAD, SKIRTS, SPINDLE, ragged, tree
 from .way import edge_frame
 
 FACES = ("S", "SE", "N", "NW", "NE", "SW")
@@ -399,11 +399,15 @@ def _wall(fr: Frame, c, d, b: dict, side: str):
 def _tree(model, fr: Frame, t: dict):
     s, p, r, h = (TILE * v for v in (*t["at"], t["r"], t["h"]))
     pine, green = t["kind"] == "pine", t["kind"] != "tree"
+    z = TILE * t.get("z", 0.0)
+    if not green:       # a broad tree stands on its trunk, a bush does not
+        ragged(model, fr, s, p, h, r, t["colour"], BROAD, z=z,
+               foot=0.3 if h > 2 * r else 0.05)
+        return
     shape = {"fir": SKIRTS, "cypress": SPINDLE}.get(t["kind"], BROAD)
-    tree(model, fr, s, p, h, r, t["colour"], shape,
-         z=TILE * t.get("z", 0.0),
-         foot=0.45 if pine else 0.1 if green else 0.14, evergreen=green,
-         airy=pine, bark=RED_BARK if pine else BARK)
+    tree(model, fr, s, p, h, r, t["colour"], shape, z=z,
+         foot=0.45 if pine else 0.1, evergreen=True, airy=pine,
+         bark=RED_BARK if pine else BARK)
 
 
 # --- Bake ---------------------------------------------------------------------
