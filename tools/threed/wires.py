@@ -12,6 +12,8 @@ import numpy as np
 from .frame import Frame
 from .viaduct import beam
 
+WIRE = 0.006            # half a wire's thickness, a pixel on the hexes
+
 
 def far_side(fr: Frame) -> int:
     """The sign of `p` on the side away from the camera, the west of a

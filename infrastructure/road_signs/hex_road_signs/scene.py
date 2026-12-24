@@ -27,22 +27,26 @@ The icons and the cursors stay on the legacy sheets.
 from __future__ import annotations
 
 from dataclasses import dataclass
+from functools import partial
 from pathlib import Path
 
 from tools.threed.building_kit import bake_keyed
-from tools.threed.render import HexCamera, Model, render
+from tools.threed.livery import render_owned
+from tools.threed.render import HexCamera, Model
 from tools.threed.signs import (
-    AXES, EDGES, FACE, PIXEL_H, in_front, picture, sign_cells,
-    stand)
+    EDGES, FACE, PIXEL_H, axis_cells, axis_views, in_front, picture, stand)
 from tools.threed.solids import Frame, add_block, add_frustum
-from tools.threed.way import HEX_OPPOSITE_EDGE, edge_frame
+from tools.threed.special_colours import PLAYER
+from tools.threed.way import HEX_OPPOSITE_EDGE
+from tools.threed.way_surface import APOTHEM
 
 SIGNS_DIR = Path(__file__).resolve().parent.parent
 
 POST_RGB = (196, 196, 200)
 # Seen from the side the light does not reach, like the plates.
+# The plates of a choose area are the owner's.
 COLOURS = {"R": (255, 24, 70), "B": (20, 110, 255), "W": (255, 255, 255),
-           "L": (176, 216, 255), "D": (70, 104, 140), "U": (30, 40, 255),
+           "L": PLAYER[0][7], "D": PLAYER[0][2], "U": (30, 40, 255),
            "E": (176, 176, 255)}
 RED_BACK, BLUE_BACK = (190, 10, 10), (20, 60, 140)
 GREY_BACK, PALE_BACK = (120, 120, 126), (150, 146, 172)
@@ -260,39 +264,45 @@ def cells(signs):
                                            else "image"], fr, left)
                 for layer, m in layers.items():
                     yield name, f"{layer}{side}[{key}][0]", \
-                        render(m, HexCamera())
+                        render_owned(m, HexCamera())
 
 
 # --- Bollards -----------------------------------------------------------------
 
-BOLLARD_RGB = (214, 214, 220)
-CAP_RGB = (40, 40, 44)
-RING_RGB = (92, 140, 184)
-# Along the way from the middle of the tile, and out from its axis.
-BOLLARD_AT = (0.6, 0.2)
+BOLLARD_RGB = (206, 206, 206)
+CAP_RGB = (40, 42, 44)
+RING_RGB = PLAYER[0][2]
+# On the way from the middle of the tile to its edge, and out from its axis.
+BOLLARD_AT = (0.87, 0.2)
 
 
-def bollards(open_: int, edge: str) -> Model:
+def bollards(open_: int, fr: Frame, reach: float = APOTHEM) -> Model:
+    """The pair on the way along `fr`, its edges at `reach`."""
     m = Model()
-    fr = edge_frame(edge)
     for sign in (-1, 1):
-        s, p = (sign * at for at in BOLLARD_AT)
-        add_frustum(m, fr, s, p, 0.05, 0.05, 0.0, 0.012, RING_RGB, n=12)
-        top = 0.014 if open_ else 0.13
+        s, p = sign * BOLLARD_AT[0] * reach, sign * BOLLARD_AT[1]
+        add_frustum(m, fr, s, p, 0.036, 0.036, 0.0, 0.006, RING_RGB, n=12)
+        top = 0.012 if open_ else 0.07
         if not open_:
-            add_frustum(m, fr, s, p, 0.03, 0.03, 0.0, top - 0.02,
+            add_frustum(m, fr, s, p, 0.024, 0.024, 0.0, top - 0.015,
                         BOLLARD_RGB, n=12)
-        add_frustum(m, fr, s, p, 0.03, 0.028, top - 0.02, top, CAP_RGB, n=12)
+        add_frustum(m, fr, s, p, 0.024, 0.022, top - 0.015, top, CAP_RGB,
+                    n=12)
         add_block(m, fr, s - 0.01, s + 0.01, p - 0.01, p + 0.01, top,
-                  top + 0.004, (40, 255, 40) if open_ else (255, 40, 30))
+                  top + 0.004, (1, 221, 1) if open_ else (255, 33, 29))
     return m
+
+
+def square_views():
+    return axis_views("infrastructure/road_signs/p128_sign_road_bollards.dat/"
+                      "RisingBollards", partial(bollards, reach=0.5))
 
 
 def bake_pakset() -> None:
     for stem, art, cols in (("misc", cells(MISC), 6),
                             ("autobahn", cells(AUTOBAHN), 6),
-                            ("bollards", sign_cells(
-                                "RisingBollards", 2, bollards, AXES), 3)):
+                            ("bollards", axis_cells(
+                                "RisingBollards", bollards), 3)):
         bake_keyed(SIGNS_DIR / f"p128_sign_road_{stem}.dat", art, cols)
 
 

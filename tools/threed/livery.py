@@ -12,6 +12,7 @@ from dataclasses import replace
 import numpy as np
 
 from .render import render
+from .solids import steady
 from .special_colours import PLAYER, SPECIAL, lit
 
 OWNER = frozenset(PLAYER[0]) | frozenset(PLAYER[1])
@@ -35,9 +36,12 @@ def owned(draw, camera, colours=SPECIAL) -> dict[str, np.ndarray]:
     return images
 
 
-def render_owned(model, camera, layer_filter=None) -> np.ndarray:
+def render_owned(model, camera, layer_filter=None, lamps=()) -> np.ndarray:
     """`render` with the owner's colours exact, as on the steel of the
-    ways.  A grey there that happens to be a lamp's stays a grey."""
+    ways, and the `lamps` named.  A grey there that happens to be a
+    lamp's stays a grey."""
+    steady(model)
+
     def draw(camera):
         return {None: render(model, camera, layer_filter=layer_filter)}
-    return owned(draw, camera, OWNER)[None]
+    return owned(draw, camera, OWNER.union(lamps))[None]

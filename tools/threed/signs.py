@@ -9,12 +9,16 @@ and `+p` on the right of who reads it.
 """
 from __future__ import annotations
 
+from functools import partial
+
 import numpy as np
 
-from .render import LIT, HexCamera, Material, Model, render
+from .building_kit import AMBIENT
+from .livery import render_owned
+from .render import LIT, HexCamera, Material, Model
 from .solids import Frame, add_block, add_face
-from .way import HEX_CORNERS, RIBI_BIT_NAMES, edge_midpoint, ribi_label, \
-    right_corner
+from .way import HEX_CORNERS, RIBI_BIT_NAMES, edge_frame, edge_midpoint, \
+    ribi_label, right_corner
 
 # From the tile centre to the corner a sign stands by.
 CORNER_PULL = 0.8
@@ -33,10 +37,11 @@ FOOT_HALF_W = 0.022
 FOOT_TOP = 0.04
 
 RED, GREEN, YELLOW = range(3)
-# Lit and dark.
-LAMPS = {RED: ((255, 44, 32), (70, 22, 18)),
-         GREEN: ((60, 236, 110), (16, 60, 30)),
-         YELLOW: ((255, 200, 24), (72, 58, 14))}
+# Lit, in the colours that the engine keeps bright at night
+# (`special_colours.LAMPS`), and dark.
+LAMPS = {RED: ((255, 33, 29), (70, 22, 18)),
+         GREEN: ((1, 221, 1), (16, 60, 30)),
+         YELLOW: ((255, 255, 83), (72, 58, 14))}
 
 BOARD_RGB = (22, 22, 24)
 GLYPH_RGB = (255, 255, 255)
@@ -158,7 +163,27 @@ def picture(m: Model, fr: Frame, s: float, p: float, z: float, rows,
 def sign_cells(name: str, states: int, build, sides=EDGES):
     """The images of the sign `name` for `bake_keyed`: the model
     `build(state, edge)` for each of its states and `sides`."""
+    yield from _cells(name, states, build, sides, HexCamera())
+
+
+def axis_cells(name: str, build):
+    """Those of what stands on both ways of an axis, `build(state, fr)`
+    open or closed on the way along `fr`, in the light of a building."""
+    yield from _cells(name, 2, lambda state, edge: build(
+        state, edge_frame(edge)), AXES, HexCamera(ambient=AMBIENT))
+
+
+def _cells(name, states, build, sides, camera):
     for state in range(states):
         for key, edge in sides:
             yield name, f"image[{key}][{state}]", \
-                render(build(state, edge), HexCamera())
+                render_owned(build(state, edge), camera)
+
+
+def axis_views(path: str, build) -> list:
+    """What stands on both ways of an axis over pak128's, `image[0-3]`:
+    N-S and E-W in the first state of `build(state, fr)`, then in the
+    second."""
+    from .square_diff import View
+    return [View(path, partial(build, k // 2, Frame(((0, 1), (1, 0))[k % 2])), 0, 1,
+                 key=f"image[{k}]", ambient=AMBIENT) for k in range(4)]
