@@ -63,6 +63,12 @@ class Shades(tuple):
         return self[min(int(share * len(self)), len(self) - 1)]
 
 
+def across(a, b, c):
+    """The cross product of the ways from `a` to `b` and to `c`."""
+    (x, y, z), (u, v, w) = ([q - p for p, q in zip(a, end)] for end in (b, c))
+    return [y * w - z * v, z * u - x * w, x * v - y * u]
+
+
 class Body:
     """Faces in the frame of a thing that moves, each one colour."""
 
@@ -78,19 +84,21 @@ class Body:
         pts = [tuple(map(float, p)) for p in pts]
         if len(pts) == 3:
             pts.append(pts[2])
-        n = np.cross(np.subtract(pts[1], pts[0]), np.subtract(pts[2], pts[0]))
-        if not n.any():
-            n = np.cross(np.subtract(pts[2], pts[0]),
-                         np.subtract(pts[3], pts[0]))
+        # plain numbers, many times faster here than arrays of three
+        n = across(pts[0], pts[1], pts[2])
+        if not any(n):
+            n = across(pts[0], pts[2], pts[3])
         size = math.hypot(*n)
         if size < 1e-12:
             return
-        n = n / size
-        if outward is not None and dot(n, np.mean(pts, 0) - outward) < 0:
-            pts, n = pts[::-1], -n
+        n = [v / size for v in n]
+        if outward is not None and sum(
+                v * (sum(q) / 4 - o) for v, q, o in
+                zip(n, zip(*pts), outward)) < 0:
+            pts, n = pts[::-1], [-v for v in n]
         if not isinstance(colour, Shades):
             colour = tuple(colour)
-        self.faces.append((np.array(pts), n, colour))
+        self.faces.append((np.array(pts), np.array(n), colour))
 
     def add(self, other: Body, s=0.0, p=0.0, z=0.0) -> None:
         """All of `other`, moved."""
