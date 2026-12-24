@@ -16,24 +16,21 @@ import numpy as np
 from .building import (
     footprint, layout_frame, layout_tile, layout_turn, tile_centre)
 from .building_kit import (
-    add_beam, ground, plot_corners, wall_quad)
+    add_beam, ground, plot_corners)
 from .dat import edit_dat
-from .hex_synth import HexGeom, hash_noise01
+from .hex_synth import HexGeom
 from .render import LIT, plan_turn, world_to_screen_hex
-from .shaders import speckle_shader
-from .solids import (Frame, add_block, add_face, add_frustum, add_roof,
-                     add_spheroid)
+from .solids import (
+    Frame, add_block, add_face, add_frustum, add_spheroid)
 from .special_colours import LAMPS
 from .textures import masonry, streaked
 
-BRICK = (150, 72, 52)
 STACK = (186, 64, 38)
 SOOT = (46, 42, 40)
 STEEL = (120, 124, 130)
 YELLOW = (220, 180, 40)
 BARK = (112, 80, 54)
 CUT_WOOD = (204, 168, 112)
-PLANK = (186, 150, 98)
 
 
 # --- Structures ---------------------------------------------------------------
@@ -74,16 +71,6 @@ def fence(model, edges, color, *, h=0.07, post_every=0.18):
             add_beam(model, (ax, ay, z), (bx, by, z), 0.01, color)
 
 
-def chimney(model, fr: Frame, s, p, h, *, r0=0.07, r1=0.05, color=BRICK):
-    """Tapered round stack with a dark band at the top; returns the
-    world point of its mouth, where smoke leaves."""
-    add_frustum(model, fr, s, p, r0, r1, 0.0, h, color, n=12,
-                side_shader=speckle_shader(color))
-    add_frustum(model, fr, s, p, r1 * 1.15, r1 * 1.1, h - 0.05, h, SOOT,
-                n=12)
-    return fr.world(s, p, h)
-
-
 def warning_lights(model, fr: Frame, s, p, r, z):
     """The red lights round the top of a chimney, lit at night."""
     for k in range(4):
@@ -114,10 +101,7 @@ def brick_stack(model, fr: Frame, s, p, steps):
 def cylinder(model, fr: Frame, s, p, r, z0, z1, color, *, roof="flat",
              n=16, shader=None, dome=0.5, material=None):
     """Upright tank or silo; `roof` is `flat`, `cone` or `dome`, the
-    dome `dome * r` high.  The side is brick or plaster grain unless a
-    `shader` or a `material` (a steel tank) says otherwise."""
-    if shader is None and material is None:
-        shader = speckle_shader(color)
+    dome `dome * r` high."""
     add_frustum(model, fr, s, p, r, r, z0, z1, color, n=n,
                 side_shader=shader, material=material)
     shade = tuple(int(c * 0.9) for c in color)
@@ -142,33 +126,6 @@ def legs(model, fr: Frame, s, p, r, h, color=STEEL):
                  0.018, color)
 
 
-def sawtooth_roof(model, fr: Frame, s0, s1, p0, p1, z, pal, *, teeth=4,
-                  rise=0.14, glass=(150, 180, 200)):
-    """North-light roof over the block `s0..s1` x `p0..p1` at `z`: each
-    tooth rises along `p` and drops back behind a glazed face."""
-    pitch = (p1 - p0) / teeth
-    for k in range(teeth):
-        a, b = p0 + k * pitch, p0 + (k + 1) * pitch
-        add_roof(model, fr, s0, s1, a, b, z, z + rise, 0.02, pal.roof,
-                 shader=speckle_shader(pal.roof))
-        add_face(model, [fr.world(s0, b, z), fr.world(s1, b, z),
-                         fr.world(s1, b, z + rise), fr.world(s0, b, z + rise)],
-                 glass, outward=fr.world((s0 + s1) / 2, a, z))
-        for s in (s0, s1):
-            add_face(model, [fr.world(s, a, z), fr.world(s, b, z),
-                             fr.world(s, b, z + rise)], pal.wall,
-                     outward=fr.world((s0 + s1) / 2, (a + b) / 2, z))
-
-
-def conveyor(model, a, b, w=0.06, color=STEEL):
-    """Inclined belt from world point `a` to `b`, on trestles."""
-    add_beam(model, a, b, w, color)
-    a, b = np.asarray(a, float), np.asarray(b, float)
-    for t in (0.35, 0.7):
-        top = a + (b - a) * t
-        add_beam(model, (top[0], top[1], 0.0), top, 0.025, color)
-
-
 def gantry(model, fr: Frame, s0, s1, w, h, color=YELLOW):
     """A crane bridge `2w` wide across `p` on legs at `s0` and `s1`."""
     for s in (s0, s1):
@@ -184,19 +141,6 @@ def gantry(model, fr: Frame, s0, s1, w, h, color=YELLOW):
 
 
 # --- Stock --------------------------------------------------------------------
-
-def log_pile(model, fr: Frame, s, p, length, *, rows=3, r=0.035,
-             seed=0):
-    """Logs along `s`, stacked in a pyramid across `p`."""
-    for row in range(rows):
-        count = rows - row
-        z = r + row * r * 1.7
-        for k in range(count):
-            q = p + (k - (count - 1) / 2) * r * 2.05
-            key = np.array([seed * 31 + row * 7 + k], np.uint32)
-            jitter = (hash_noise01(key, key + 5)[0] - 0.5) * 0.06
-            log(model, fr, s + jitter, q, z, length, r)
-
 
 def log(model, fr: Frame, s, p, z, length, r, n=8, *, bark=BARK,
         end=CUT_WOOD):
@@ -214,53 +158,6 @@ def log(model, fr: Frame, s, p, z, length, r, n=8, *, bark=BARK,
             pts = [ring[0], ring[k], ring[k + 1], ring[min(k + 2, n - 1)]]
             add_face(model, [fr.world(se, q, zz) for q, zz in pts], end,
                      outward=fr.world(se - (out - se), p, z))
-
-
-def plank_stack(model, fr: Frame, s, p, length, width, h, *, layers=4,
-                color=PLANK):
-    """Sawn timber in layers on bearers, gaps between the layers."""
-    lh = h / layers
-    for k in range(layers):
-        z0 = k * lh + 0.01
-        add_block(model, fr, s - length / 2, s + length / 2, p - width / 2,
-                  p + width / 2, z0 + lh * 0.25, z0 + lh, color,
-                  side_color=tuple(int(c * 0.8) for c in color))
-        for ds in (-length * 0.35, 0.0, length * 0.35):
-            add_block(model, fr, s + ds - 0.01, s + ds + 0.01,
-                      p - width / 2, p + width / 2, z0, z0 + lh * 0.25,
-                      (90, 70, 52))
-
-
-def heap(model, fr: Frame, s, p, r, h, color):
-    """A loose heap (sand, coal, gravel): stacked flattened cones."""
-    shader = speckle_shader(color)
-    for rr, z0, z1 in ((1.0, 0.0, 0.42), (0.7, 0.36, 0.76), (0.38, 0.7, 1.0)):
-        add_frustum(model, fr, s, p, r * rr, r * rr * 0.75, z0 * h, z1 * h,
-                    color, n=14, top_shader=shader, side_shader=shader)
-
-
-def crate_stack(model, fr: Frame, s, p, *, n=3, size=0.07,
-                color=(150, 104, 58)):
-    for k in range(n):
-        add_block(model, fr, s - size, s + size, p - size + k * 0.02,
-                  p + size + k * 0.02, k * size * 1.6, (k + 1) * size * 1.6,
-                  color, side_color=tuple(int(c * 0.82) for c in color))
-
-
-def windows_band(model, fr: Frame, a, b, inward, z0, z1, n, glass,
-                 frame=(230, 226, 214)):
-    """`n` windows evenly along the wall from `a` to `b`."""
-    length = math.dist(a, b)
-    d = ((b[0] - a[0]) / length, (b[1] - a[1]) / length)
-    pitch = length / n
-    for k in range(n):
-        c = (k + 0.5) * pitch
-        w = pitch * 0.3
-        p0 = (a[0] + d[0] * (c - w), a[1] + d[1] * (c - w))
-        p1 = (a[0] + d[0] * (c + w), a[1] + d[1] * (c + w))
-        wall_quad(model, fr, p0, p1, z0 - 0.01, z1 + 0.01, 0.006, frame,
-                  inward)
-        wall_quad(model, fr, p0, p1, z0, z1, 0.01, glass, inward)
 
 
 def lorry(model, fr: Frame, s, p, *, cab=(170, 40, 36), box=(214, 210, 200),

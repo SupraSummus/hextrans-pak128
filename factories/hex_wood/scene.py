@@ -17,11 +17,11 @@ import numpy as np
 
 from tools.threed.building_kit import add_beam
 from tools.threed.factory_kit import (
-    SOOT, cylinder, heap, log)
+    SOOT, cylinder, log)
 from tools.threed.plot import (
     gabled, gateway, lathe, limb, on_wall, sashes)
 from tools.threed.props import (
-    along, fir, forklift, hedge, pipe, plot_ground, plot_of, rect, shade,
+    along, fir, forklift, hedge, pile, pipe, plot_ground, plot_of, rect, shade,
     street_lamp, truck, wall_sign)
 from tools.threed.render import METAL, Model
 from tools.threed.shaders import speckle_shader
@@ -254,7 +254,7 @@ def saegewerk():
         round_log(model, 0.78, p, 0.05, 0.62, 0.03, (122, 66, 44), end=PLANK)
     boards(model, 0.7, 1.06, -0.18, 0.29, 0.0, 0.05, (222, 146, 80), on="p")
     for s, p, r in ((0.55, -0.82, 0.18), (-1.06, 1.0, 0.18)):
-        heap(model, FR, s, p, r, 0.07, SAWDUST)
+        pile(model, FR, s, p, r, 0.07, SAWDUST)
 
     hut(model, 0.05, 0.37, -1.23, -0.945, 0.17,
         door=("back p", -0.945, 0.25, 0.09, 0.0))
@@ -439,7 +439,7 @@ def moebelfabrik():
                          FR.world(c, d, 0.19), FR.world(a, b, 0.19)], white,
                  outward=FR.world((c0 + c1) / 2, (d0 + d1) / 2, 0.1),
                  shader=mesh(white, step=3))
-    heap(model, FR, (c0 + c1) / 2, (d0 + d1) / 2, 0.1, 0.07, (176, 152, 120))
+    pile(model, FR, (c0 + c1) / 2, (d0 + d1) / 2, 0.1, 0.07, (176, 152, 120))
     for s in (-0.72, -0.88):
         limb(model, FR, [(s, 1.12, 0.0), (s, 1.12, 0.24)], 0.024,
              (104, 108, 112))
@@ -602,7 +602,8 @@ def papierfabrik():
         c, d = feet[(k + 1) % 8]
         limb(model, FR, [(a, b, z0 * (k % 2)), (c, d, z0 * ((k + 1) % 2))],
              0.014, POST_BLUE)
-    cylinder(model, FR, -1.13, 0.2, 0.085, 0.0, 0.52, (176, 158, 116))
+    cylinder(model, FR, -1.13, 0.2, 0.085, 0.0, 0.52, (176, 158, 116),
+             material=METAL)
     add_frustum(model, FR, -1.13, 0.2, 0.09, 0.01, 0.52, 0.57, TIN, n=14,
                 material=METAL)
     s0, s1, p0, p1 = -1.2, -0.9, 0.34, 0.84

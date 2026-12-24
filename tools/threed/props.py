@@ -660,7 +660,7 @@ def text_width(text, dot):
 
 def wall_sign(model, fr: Frame, text, at, along_axis, facing, z0, *, dot=0.022,
               ink=(240, 236, 220), board=(150, 40, 34), off=0.014, pad=2,
-              bold=False):
+              bold=False, tall=1.05):
     """`text` on the wall that faces `facing` (±1) along the other axis,
     reading left to right from outside.  `at` is `(centre, wall)`: the
     middle of the sign along `along_axis` (`"s"` or `"p"`) and where the
@@ -672,9 +672,9 @@ def wall_sign(model, fr: Frame, text, at, along_axis, facing, z0, *, dot=0.022,
     width = text_width(text, dot)
     start = mid - right * width / 2
     half = width / 2 + pad * dot
-    z1 = z0 + 7 * dot * 1.05
+    z1 = z0 + 7 * dot * tall
     paint = lettering(fr, text, ink, board, along=along_axis, start=start,
-                      z0=z0, dot=right * dot, bold=bold)
+                      z0=z0, dot=right * dot, bold=bold, tall=tall)
     q = wall + facing * off
     m = pad * dot * 0.7
     if along_axis == "p":
