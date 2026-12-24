@@ -244,15 +244,6 @@ and `sites.LEVELS` has to be one number for all.
 Next move: count the rows from the ground in `render._hex_frame`,
 drop `levels` for the height of the model, and bake again.
 
-**The far platform of a double subway station lies too low.**
-pak128 drew it about 6 px above the ground,
-and `subway.py` of `rail_stations/hex_platforms` has both at one height,
-so its views score lowest of the platforms in `square_diff`.
-The gravel, kerbs and stairwells of the platforms
-are also a shade browner and darker than the originals.
-Next move: raise the far platform by 0.1 there
-and look in the game whether the two still join over a row.
-
 **A pale line runs between two platforms back to back in a lit bake.**
 Where the platforms of two parallel tracks meet,
 the outer edge of each shows as a faint line along the island.
@@ -399,21 +390,20 @@ and its arch reaches down to their feet.
 Next move: `lean`, which only a tube has in `tunnel_params.py`,
 for the head wall too.
 
-**`square_diff` compares the monorail's bridge at the wrong height.**
-The heights of the Schwebebahn are those of the hexes,
-where a step is 0.306 of the unit and not 0.663.
-Its ways are scaled for the square view (`hex_schwebebahn._squashed`),
-the spans and ramps of `Schwebebahn_p_bridge` are not,
-so they score 0.2 of 2 whatever they look like.
-Next move: scale the model in `bridge.square_views` too, for a tier that asks.
+**What the stops and depots still miss.**
+The worst views of `square_diff` after the shared causes are gone:
+- the platforms (`hex_platforms`) have one post per joint of a row,
+  pak128 one at both ends of every tile,
+  which only the comparison of a lone tile shows;
+- `TrainDepot` has lilac panes on the gables and grey ones on the long walls,
+  pak128 lilac ones on whatever side catches the sky;
+- the cranes of `Crate_Goods_Dock` and `Long_Goods_Dock` point one way,
+  pak128's differ from view to view;
+- `Bulk_Dock` lacks the pipe from the silo to the tower.
 
-**The canal stops leave grass beside the narrow canal.**
-Their boards begin 0.455 off the middle, at the edge of `canal_030`,
-and `canal_020` is only 0.34 wide to either side,
-so a strip of grass lies between it and the stop.
-Next move: let the boards reach in to 0.34 (`hex_water/canal.py`, `IN`),
-as a jetty over the water of the wide canal,
-and see whether the ships there still have room.
+Next move: choose the panes of `hex_depots/train.py`
+by the side of the screen their wall faces, in every layout,
+then the pipe of the dock (`hex_water/bulk.py`).
 
 **The button of the wide canal shows only water.**
 `icons.icon` lays the middle of a way on the middle of the plate,
@@ -440,7 +430,6 @@ and if the beam breaks off, widen that margin in the engine.
 
 **Smaller things missing from bridges and tunnels.**
 - `water_bridge`: the lock keeper's house and yard on the ramps;
-- `Schwebebahn_p_bridge`: the legs at the upper end of a ramp;
 - the monorail's beam, a front image, is drawn over the wall of its depot;
 - the pillars stand in the middle of a tile, pak128's on its edge,
   and those of rail_060b lack the pointed tops;
