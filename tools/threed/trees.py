@@ -82,22 +82,24 @@ def boughs(model, fr: Frame, s, p, z0, z1, r, thick, bark=BARK, n=9):
 
 def tree(model, fr: Frame, s, p, h, r, colour, outline=BROAD, *, z=0.0,
          foot=0.22, evergreen=False, bark=BARK, airy=False,
-         dense=False):
+         dense=False, hang=1.0):
     """A tree `h` tall on `z`, its crown `r` round from `foot * h` up.
     `bark` is that of the trunk and the boughs.  An `airy` crown shows its
-    boughs, a `dense` one only leaves."""
+    boughs, a `dense` one only leaves; `hang` draws the leaves out in
+    strands, as a birch's."""
     z0, z1 = z + foot * h, z + h
     if foot:
         add_frustum(model, fr, s, p, 0.008 + 0.02 * h, 0.006 + 0.008 * h,
                     z, z + 0.75 * h, bark, n=6)
     if not evergreen:
-        boughs(model, fr, s, p, z0, z1, r * (0.8 if dense else 1.0), 0.012 + (not airy) * 0.012 * h,
-               bark)
+        boughs(model, fr, s, p, z0, z1, 0.8 * r if dense else r,
+               0.012 + (not airy) * 0.012 * h, bark)
     centre = fr.world(s, p, 0)[:2]
     size = 0.035 if airy or dense else 0.03 + 0.18 * r
     shells = AIRY if airy else DENSE if dense else SHELLS
+    bulge = 0.05 if evergreen else 0.1 if dense else 0.18
     for layer, (reach, tone, gaps) in enumerate(shells, start=airy):
-        coat = foliage(colour, size, centre, tone, gaps, layer)
+        coat = foliage(colour, size, centre, tone, gaps, layer, hang=hang)
         if evergreen:
             coat.winter = foliage(colour, size, centre, tone, gaps, layer,
                                   snow=layer > 0)
@@ -106,7 +108,7 @@ def tree(model, fr: Frame, s, p, h, r, colour, outline=BROAD, *, z=0.0,
         else:
             coat.winter = None
         shell(model, fr, s, p, z0, z0 + (z1 - z0) * (0.9 + 0.1 * reach),
-              reach * r, outline, coat, 0.05 if evergreen else 0.1 if dense else 0.18)
+              reach * r, outline, coat, bulge)
 
 
 def clumped(model, fr: Frame, s, p, h, r, colour, *, foot=0.1, **look):

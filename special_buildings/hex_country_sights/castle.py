@@ -12,7 +12,7 @@ from tools.threed.render import Model
 from tools.threed.solids import (
     add_block, add_face, add_frustum, add_prism, add_spheroid)
 from tools.threed.textures import render_coat, timbered, yard
-from tools.threed.trees import ragged
+from tools.threed.trees import tree
 
 DIMS = (3, 3)
 # The original's square; `Site.shrink` brings it inside the hexes.
@@ -177,16 +177,16 @@ def castle():
     for s, p in ((0.3, -0.8), (-1.14, -0.8), (-1.14, -0.1), (0.3, -0.08),
                  (0.38, 0.9), (0.38, 1.62), (-0.74, 1.62), (-1.12, 0.86)):
         bartizan(model, fr, s, p)
-    light, mid, deep = (116, 168, 84), (92, 150, 62), (64, 156, 44)
+    light, mid, deep = (100, 138, 74), (82, 126, 56), (58, 122, 42)
     for s, p, h, r, colour in (
-            (-1.37, -1.58, 1.4, 0.36, (112, 156, 88)),
+            (-1.37, -1.58, 1.4, 0.36, (98, 130, 76)),
             (-0.82, -1.62, 1.32, 0.29, deep), (-0.58, -1.36, 0.85, 0.17, mid),
-            (0.68, -1.62, 0.8, 0.29, (86, 132, 62)),
-            (1.42, -1.55, 1.02, 0.36, (70, 160, 60)),
+            (0.68, -1.62, 0.8, 0.29, (66, 104, 48)),
+            (1.42, -1.55, 1.02, 0.36, (54, 124, 46)),
             (1.3, -0.95, 1.36, 0.33, light), (1.64, -0.86, 1.12, 0.26, mid),
             (1.72, -0.5, 1.06, 0.29, light), (1.62, 0.98, 1.3, 0.32, deep),
             (1.0, 1.5, 1.36, 0.4, mid), (-1.6, -0.5, 1.3, 0.36, light),
             (-1.55, 0.3, 1.2, 0.34, mid)):
-        ragged(model, fr, s, p, h, 1.25 * r, colour, HANGING, foot=0.26,
-               bark=BIRCH)
+        tree(model, fr, s, p, h, 1.2 * r, colour, HANGING, foot=0.38,
+             bark=BIRCH, hang=4.0, airy=True)
     return model
