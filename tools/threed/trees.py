@@ -104,3 +104,12 @@ def tree(model, fr: Frame, s, p, h, r, colour, outline=BROAD, *, z=0.0,
         if coat:
             shell(model, fr, s, p, z0, z0 + (z1 - z0) * (0.9 + 0.1 * reach),
                   reach * r, outline, coat, 0.05 if evergreen else 0.18)
+
+
+def ragged(model, fr: Frame, s, p, h, r, colour, outline=BROAD, *, z=0.0,
+           foot=0.22, evergreen=False, bark=BARK):
+    """A tree `r` round whose light leaves stand out before a dark inside."""
+    tree(model, fr, s, p, 0.95 * h, 0.8 * r, [0.62 * c for c in colour],
+         outline, z=z, foot=foot, evergreen=evergreen, bark=bark)
+    tree(model, fr, s, p, h, 1.08 * r, colour, outline, z=z, foot=0.9 * foot,
+         evergreen=evergreen, bark=bark, airy=True)

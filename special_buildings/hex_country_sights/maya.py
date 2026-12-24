@@ -17,7 +17,7 @@ DIMS = (3, 3)
 # The original's square; `Site.shrink` brings it inside the hexes.
 PLOT = (turned_frame(DIMS, 60), 1.86, 1.86)
 SAND = (204, 168, 112)
-RUBBLE = (142, 128, 114)
+RUBBLE = (124, 111, 98)
 EARTH = (96, 72, 40)
 MIDDLE = -0.2           # of the pyramid along `s`
 TIER, TIERS = 0.12, 7
@@ -27,8 +27,8 @@ STAIR = 0.13            # half its width between the balustrades
 
 def pyramid(model, fr):
     c = along(fr, MIDDLE, 0.0)
-    blocks = masonry(fr, SAND, h=0.03, w=0.07, vary=0.3)
-    ledge = speckle_shader(SAND)
+    blocks = masonry(fr, SAND, h=0.022, w=0.035, vary=0.35)
+    ledge = speckle_shader(shade(SAND, 0.8))
     top = TIER * TIERS
     for k in range(TIERS):
         r = FOOT + (HEAD - FOOT) * k / (TIERS - 1)
@@ -46,28 +46,28 @@ def pyramid(model, fr):
                 for side in (-1, 1):
                     q = side * (STAIR + 0.12 + 0.17 * j)
                     if abs(q) < r - 0.03:
-                        wall_quad(model, f, (r, q - 0.02), (r, q + 0.02),
+                        wall_quad(model, f, (r, q - 0.024), (r, q + 0.024),
                                   z + 0.015, z + 0.08, 0.004, (44, 30, 18),
                                   (-1, 0))
     for turn in range(4):
         stair(model, along(c, 0.0, 0.0, 90 * turn), top, blocks)
     # The shrine: a dark gap, a slab over it and the thick roof.
-    add_block(model, c, -0.25, 0.25, -0.25, 0.25, top, top + 0.05,
+    add_block(model, c, -0.22, 0.22, -0.22, 0.22, top, top + 0.03,
               shade(SAND, 0.4))
-    add_block(model, c, -0.27, 0.27, -0.27, 0.27, top + 0.03, top + 0.07,
-              SAND)
-    add_block(model, c, -0.29, 0.29, -0.29, 0.29, top + 0.08, top + 0.17,
+    add_block(model, c, -0.23, 0.23, -0.23, 0.23, top + 0.03, top + 0.055,
+              shade(SAND, 0.7))
+    add_block(model, c, -0.24, 0.24, -0.24, 0.24, top + 0.055, top + 0.13,
               SAND, side_shader=render_coat(fr, SAND),
-              top_shader=speckle_shader(shade(SAND, 0.98)))
+              top_shader=yard(fr, SAND, blotch=0.05, grain=0.3))
 
 
 def stair(model, f, top, blocks):
     """A stair up the `+s` side between two balustrades."""
-    foot, head, n = 1.0, HEAD - 0.06, 28
+    foot, head, n = 1.0, HEAD - 0.06, 42
     for k in range(n):
         s = foot - (foot - head) * k / n
         add_block(model, f, head - 0.02, s, -STAIR, STAIR, top * k / n,
-                  top * (k + 1) / n, shade(SAND, 0.84 if k % 2 else 0.72))
+                  top * (k + 1) / n, shade(SAND, 0.86 if k % 2 else 0.74))
     w = 0.045
     for side in (-1, 1):
         q0, q1 = sorted((side * STAIR, side * (STAIR + w)))
@@ -123,12 +123,12 @@ def coach(model, fr, s, p, a):
     add_block(model, f, -l, l, -w, w, 0.02, 0.04, (150, 150, 156))
     add_block(model, f, -l, l, -w, w, 0.04, 0.055, blue)
     glazed = windows(f, render_coat(f, white, stain=0.04), (22, 24, 30),
-                     (90, 92, 98), t=0.066, z=0.09, z0=0.055, w=0.78, h=0.5,
+                     (90, 92, 98), t=0.066, z=0.115, z0=0.055, w=0.78, h=0.5,
                      sill=0.24)
-    add_block(model, f, -l, l, -w, w, 0.055, 0.145, white, side_shader=glazed)
+    add_block(model, f, -l, l, -w, w, 0.055, 0.17, white, side_shader=glazed)
     for end in (-1, 1):
         wall_quad(model, f, (end * l, -w * 0.8), (end * l, w * 0.8), 0.075,
-                  0.125, 0.004, (22, 24, 30), (-end, 0))
+                  0.13, 0.004, (22, 24, 30), (-end, 0))
 
 
 def maya_temple():

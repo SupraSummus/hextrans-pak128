@@ -11,12 +11,12 @@ from tools.threed.drawn import area, band, drawn
 from tools.threed.factory_kit import fence
 from tools.threed.plot import limb
 from tools.threed.props import (
-    along, fir, motorcar, person, pitched, rect, ring_solid, turned_frame)
+    along, motorcar, person, pitched, rect, ring_solid, turned_frame)
 from tools.threed.render import Model
 from tools.threed.sights import netting
 from tools.threed.solids import add_block, add_frustum
 from tools.threed.textures import felt, masonry, yard
-from tools.threed.trees import boughs, tree
+from tools.threed.trees import SKIRTS, boughs, ragged, tree
 
 DIMS = (4, 5)
 # The original's square; `Site.shrink` brings it inside the hexes.
@@ -237,13 +237,15 @@ def ski_resort(snow=False):
     fr = PLOT[0]
     grounds(model, snow)
     for s, p, h, r, colour in FIRS:
-        fir(model, fr, s, p, h, r=1.3 * r, colour=colour)
+        ragged(model, fr, s, p, h, 1.3 * r, colour, SKIRTS, foot=0.05,
+               evergreen=True)
     # A dead tree in the wood and a small one by the car park.
     s, p, h = 1.27, 0.82, 1.0
     dead = (46, 30, 22)
     add_frustum(model, fr, s, p, 0.03, 0.008, 0.0, h, dead, n=6)
-    boughs(model, fr, s, p, 0.12, h, 0.26, 0.02, n=13)
-    tree(model, fr, 1.95, -0.28, 0.58, 0.22, (44, 92, 40), foot=0.3)
+    boughs(model, fr, s, p, 0.05, h, 0.32, 0.016, n=24)
+    tree(model, fr, 1.95, -0.28, 0.58, 0.25, (36, 78, 26), foot=0.3,
+         airy=True)
     cabin(model, fr)
     gate(model, fr)
     for a, b in (((1.2, -1.86), (1.2, -1.52)), ((1.2, -1.12), (1.2, -0.64)),

@@ -11,19 +11,19 @@ from tools.threed.props import plot_ground, plot_of
 from tools.threed.render import Model
 from tools.threed.solids import add_face
 from tools.threed.textures import cloud, weathered, yard
-from tools.threed.trees import SKIRTS, tree
+from tools.threed.trees import SKIRTS, ragged
 
 DIMS = (2, 2)
 PLOT = plot_of(DIMS, (120, 1.24, 1.24))
 # Half the width at each height, and how far the columns stand apart there.
 PROFILE = ((0.0, 0.76, 0.3), (0.1, 0.7, 0.5), (0.24, 0.59, 0.8),
            (0.4, 0.49, 1.0), (0.62, 0.43, 1.0), (0.9, 0.385, 1.0),
-           (1.2, 0.335, 1.0), (1.36, 0.31, 0.8), (1.41, 0.26, 0.1))
-CENTRE = (-0.14, -0.05)
+           (1.2, 0.335, 1.0), (1.36, 0.325, 0.8), (1.385, 0.28, 0.1))
+CENTRE = (-0.17, -0.08)
 ROCK, LIT, CLEFT = (208, 128, 70), (248, 180, 112), (112, 58, 42)
 SCREE = (176, 122, 88)
-GREY, BRIGHT, OLIVE, DEEP = ((96, 116, 88), (84, 142, 28), (66, 86, 34),
-                             (32, 76, 44))
+GREY, BRIGHT, OLIVE, DEEP = ((92, 112, 84), (74, 122, 32), (62, 80, 34),
+                             (32, 72, 42))
 # `(s, p, height, colour)`, those on the sides that pak128 did not draw last.
 FIRS = (
     (-1.18, 0.19, 0.18, DEEP), (-1.01, -0.21, 0.18, DEEP),
@@ -101,11 +101,29 @@ def tower(model, fr):
             add_face(model, [at(k, *low), at(k + 1, *low), at(k + 1, *high),
                              at(k, *high)], ROCK,
                      outward=fr.world(*CENTRE, low[0] - 0.2), shader=coat)
-    peak = fr.world(*CENTRE, 1.43)
+    peak = fr.world(*CENTRE, 1.39)
     for k in range(n):
         add_face(model, [at(k, *PROFILE[-1]), at(k + 1, *PROFILE[-1]), peak],
                  ROCK, outward=fr.world(*CENTRE, 0.0),
                  shader=weathered((226, 146, 78), CLEFT, size=0.05))
+
+
+# The shoulder beside the tower, dark with brush: `(s, p, z)` round it.
+SHOULDER = ((0.0, 0.62, 0.42), (0.45, 0.76, 0.4), (0.84, 0.74, 0.28),
+            (1.12, 0.32, 0.04), (0.84, -0.06, 0.03), (0.3, -0.1, 0.26))
+
+
+def shoulder(model, fr):
+    brush = yard(fr, (84, 64, 40), blotch=0.7, grain=0.6)
+    turf = yard(fr, (92, 104, 38), blotch=0.3, grain=0.4)
+    s, p = 0.56, 0.36
+    for a, b in zip(SHOULDER, SHOULDER[1:] + SHOULDER[:1]):
+        add_face(model, [fr.world(*a), fr.world(*b), fr.world(s, p, 0.24)],
+                 SCREE, outward=fr.world(s, p, -9), shader=brush)
+        # Behind it falls away in grass.
+        add_face(model, [fr.world(*a[:2], 0), fr.world(*b[:2], 0), fr.world(*b),
+                         fr.world(*a)], SCREE, outward=fr.world(s, p, 0),
+                 shader=turf)
 
 
 def rock():
@@ -120,7 +138,8 @@ def rock():
             (0.55, 0.8, 0.2, earth), (-1.0, -0.4, 0.16, earth),
             (-1.0, 0.6, 0.18, orange), (-0.3, 0.95, 0.2, earth))))
     tower(model, fr)
+    shoulder(model, fr)
     for s, p, h, colour in FIRS:
-        tree(model, fr, s, p, h, 0.22 * h, colour, SKIRTS,
-             z=max(0.0, height(s, p) - 0.02), foot=0.08, evergreen=True)
+        ragged(model, fr, s, p, h, 0.27 * h, colour, SKIRTS,
+               z=max(0.0, height(s, p) - 0.02), foot=0.08, evergreen=True)
     return model

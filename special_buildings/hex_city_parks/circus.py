@@ -35,13 +35,14 @@ GLASS = (54, 40, 40)
 
 TOP = (-0.25, -0.22)        # the middle of the big top
 EAVE = 0.46
-ROOF = ((0.88, EAVE), (0.7, 0.6), (0.5, 0.7), (0.28, 0.77), (0.0, 0.8))
+ROOF = ((0.88, EAVE), (0.7, 0.62), (0.5, 0.74), (0.28, 0.83), (0.0, 0.88))
 
 
 # --- Tents --------------------------------------------------------------------
 
-def gores(s, p, a, b, pairs):
-    """Stripes that run up to the middle of a tent; every second one ends
+def gores(s, p, a, b, pairs, twist=0.0):
+    """Stripes that run up to the middle of a tent, bent round it
+    by `twist`; every second one ends
     where they would get too narrow to see."""
     a, b = np.array(a, float), np.array(b, float)
 
@@ -49,7 +50,7 @@ def gores(s, p, a, b, pairs):
         x, y = FR.local(wx, wy)
         r = np.maximum(np.hypot(x - s, y - p), 1e-6)
         n = pairs / 2 ** np.ceil(np.maximum(np.log2(0.52 / r), 0))
-        t = np.arctan2(y - p, x - s) / (2 * math.pi) * n
+        t = (np.arctan2(y - p, x - s) / math.tau + twist * r * r) * n
         return np.where((t % 1.0 < 0.5)[:, None], a, b), np.ones(len(wx), bool)
     return shader
 
@@ -78,7 +79,7 @@ def big_top(model):
         add_face(model, [FR.world(*a, 0.0), FR.world(*b, 0.0),
                          FR.world(*b, EAVE), FR.world(*a, EAVE)],
                  CLOTH if k % 2 else PALE, outward=FR.world(s, p, 0.2))
-    skin(model, s, p, ROOF, RED, gores(s, p, RED, CREAM, 96))
+    skin(model, s, p, ROOF, RED, gores(s, p, RED, CREAM, 96, twist=0.16))
     # Scallops hang from the eave.
     ring = ngon(s, p, 0.885, n)
     for k, (a, b) in enumerate(zip(ring, ring[1:] + ring[:1])):
@@ -89,9 +90,9 @@ def big_top(model):
                  NAVY if k % 2 else GOLD, outward=FR.world(s, p, 0.2))
     for ds, dp in ((0.31, 0), (-0.31, 0), (0, 0.31), (0, -0.31)):
         skin(model, s + ds, p + dp,
-             ((0.23, 0.68), (0.16, 0.77), (0.095, 0.86), (0.055, 0.96),
-              (0.025, 1.08), (0.008, 1.2)), CRIMSON, n=20)
-        flag(model, s + ds, p + dp, 1.36,
+             ((0.25, 0.7), (0.17, 0.82), (0.1, 0.9), (0.055, 0.99),
+              (0.025, 1.1), (0.008, 1.22)), CRIMSON, n=20)
+        flag(model, s + ds, p + dp, 1.38,
              (250, 240, 30) if ds + dp > 0 else (255, 20, 24))
 
 
@@ -178,27 +179,46 @@ def van(model, s, p, a):
 
 # --- Animals ------------------------------------------------------------------
 
+def torso(model, f, rings, colour, n=10):
+    """A skin over upright ovals `(s, z, half p, half z)`, one behind
+    another."""
+    def oval(s, z, rp, rz):
+        return [f.world(s, rp * math.cos(a), z + rz * math.sin(a))
+                for a in (math.tau * k / n for k in range(n))]
+    for u, v in zip(rings, rings[1:]):
+        a, b = oval(*u), oval(*v)
+        inside = f.world((u[0] + v[0]) / 2, 0, (u[1] + v[1]) / 2)
+        for k in range(n):
+            m = (k + 1) % n
+            add_face(model, [a[k], a[m], b[m], b[k]], colour, outward=inside)
+
+
 def elephant(model, s, p, a):
     f = along(FR, s, p, a)
-    grey = (128, 138, 176)
-    for x, z in ((-0.11, 0.2), (0.07, 0.2)):
-        for q in (-0.045, 0.045):
-            limb(model, f, [(x, q, 0.0), (x, q, z)], 0.052, grey)
-    loft(model, f, ((0.11, 0, 0, 0.12, 0.06), (0.17, -0.02, 0, 0.17, 0.09),
-                    (0.25, -0.03, 0, 0.15, 0.08), (0.3, -0.04, 0, 0.06, 0.03)),
+    grey, dark = (134, 142, 184), (96, 102, 136)
+    for x in (-0.1, 0.08):
+        for q in (-0.04, 0.04):
+            limb(model, f, [(x, q, 0.0), (x, q, 0.17)], 0.046,
+                 grey if q > 0 else dark)
+    # Rump, back and shoulders, then the head held high.
+    torso(model, f, ((-0.17, 0.2, 0.01, 0.02), (-0.15, 0.2, 0.055, 0.075),
+                     (-0.08, 0.2, 0.08, 0.1), (0.02, 0.2, 0.085, 0.095),
+                     (0.1, 0.21, 0.07, 0.09), (0.14, 0.25, 0.04, 0.055)), grey)
+    torso(model, f, ((0.1, 0.27, 0.02, 0.03), (0.14, 0.28, 0.046, 0.056),
+                     (0.19, 0.27, 0.042, 0.052), (0.225, 0.24, 0.022, 0.028)),
+          shade(grey, 1.1))
+    limb(model, f, [(0.215, 0, 0.25), (0.25, 0, 0.18), (0.25, 0, 0.09)], 0.026,
          grey)
-    loft(model, f, ((0.17, 0.19, 0, 0.03, 0.03), (0.21, 0.17, 0, 0.055, 0.055),
-                    (0.27, 0.15, 0, 0.055, 0.05), (0.31, 0.13, 0, 0.02, 0.02)),
-         shade(grey, 1.08))
-    limb(model, f, [(0.2, 0, 0.21), (0.235, 0, 0.12), (0.23, 0, 0.03)], 0.03,
-         grey)
+    limb(model, f, [(0.25, 0, 0.09), (0.275, 0, 0.03)], 0.018, grey)
+    limb(model, f, [(-0.17, 0, 0.21), (-0.19, 0, 0.1)], 0.01, dark)
     for q in (-1, 1):
-        ear = [f.world(0.13, q * 0.055, 0.28), f.world(0.1, q * 0.1, 0.27),
-               f.world(0.1, q * 0.09, 0.17), f.world(0.14, q * 0.055, 0.19)]
+        ear = [f.world(0.15, q * 0.045, 0.32), f.world(0.09, q * 0.09, 0.31),
+               f.world(0.06, q * 0.1, 0.24), f.world(0.09, q * 0.09, 0.17),
+               f.world(0.14, q * 0.045, 0.22)]
         for face in (ear, ear[::-1]):
-            add_face(model, face, shade(grey, 0.85))
-        limb(model, f, [(0.2, q * 0.03, 0.18), (0.27, q * 0.035, 0.16)], 0.012,
-             (250, 248, 236))
+            add_face(model, face, dark)
+        limb(model, f, [(0.2, q * 0.026, 0.21), (0.25, q * 0.034, 0.16),
+                        (0.3, q * 0.034, 0.17)], 0.012, (250, 248, 236))
 
 
 def camel(model, s, p, a):

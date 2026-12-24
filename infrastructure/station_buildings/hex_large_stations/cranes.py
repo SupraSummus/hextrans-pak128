@@ -115,7 +115,7 @@ def container_crane(square=False):
 SPAN_DIMS = (3, 4)
 DECK = 0.09
 STEEL = (86, 180, 250)
-PAINT = Material(glow=0.68)     # it is bright on its dark side too
+PAINT = Material(glow=0.72)     # it is bright on its dark side too
 HOOK = (255, 196, 12)
 SOOT = (30, 28, 28)
 LONG, WIDE, HIGH = 0.446, 0.068, 0.16
@@ -175,8 +175,8 @@ def gantry(model, fr, rail, half):
             add_block(model, fr, s - 0.045, s + 0.045, p - 0.075, p + 0.075,
                       DECK, DECK + 0.05, SOOT)
             out = 0.05 if s > 0 else -0.05
-            ring_solid(model, fr, rect(s - 0.03, s + 0.03, p - 0.035,
-                                       p + 0.035), DECK + 0.05,
+            ring_solid(model, fr, rect(s - 0.022, s + 0.022, p - 0.03,
+                                       p + 0.03), DECK + 0.05,
                        rect(s - 0.075 + out * 0.4, s + 0.075 + out * 0.4,
                             p - 0.043, p + 0.043), 0.95, STEEL,
                        material=PAINT)
