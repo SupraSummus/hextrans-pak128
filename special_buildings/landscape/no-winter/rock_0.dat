@@ -30,6 +30,7 @@ BackImage[4][0][0][0][0][0]=rock_0_hex.0.16
 BackImage[4][0][1][0][0][0]=rock_0_hex.0.17
 BackImage[4][1][0][0][0][0]=rock_0_hex.0.18
 BackImage[4][1][1][0][0][0]=rock_0_hex.0.19
+BackImage[4][1][1][1][0][0]=rock_0_hex.1.19
 BackImage[5][0][0][0][0][0]=rock_0_hex.0.20
 BackImage[5][0][1][0][0][0]=rock_0_hex.0.21
 BackImage[5][1][0][0][0][0]=rock_0_hex.0.22
