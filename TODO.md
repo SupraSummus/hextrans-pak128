@@ -92,21 +92,21 @@ Next move: move it to `building_kit.py` and delete the module.
 and `facade.py` paints windows and plain rectangles on them.
 A house that needs more is drawn by hand as `bodies` (`city_bodies.py`).
 What is left, the most seen first:
-- glass over most of a wall is taken for the wall (`RES_06_60`);
-- among the older houses these are the weakest:
-  the towered villa `RES_02_21`, the timbered `RES_02_28` and `RES_11_21`,
-  the terraces of `RES_10_19`, the balconies of `RES_11_30` and `RES_12_30`,
-  and `RES_01_18`, `RES_02_10`, `RES_06_13`, `RES_07_19`;
-- the statues and fountains of the small parks are piles of drums
-  (`RES_00_52`, `RES_01_23`, `RES_02_39`);
-- the rounded wing and the black railings of `RES_15_15` and its kin
-  (`RES_14_15`, `RES_14_19`, `RES_15_19`);
+- the worst by shape and colour together
+  are the building sites `RES_06_15`, `RES_06_09`,
+  the wooden house `RES_20_01`, the L of `RES_00_12`, the cottage `RES_00_07`,
+  the bungalows round `RES_05_02`, the carport of `RES_08_14`,
+  the fair `COM_06_03`, the terrace `COM_00_02`, the watermill `IND_03_05`,
+  the empty frame `IND_06_27`;
+- `COM_11_48` and `COM_11_49` have a dome that cuts into the glass slab
+  behind it, since the three towers do not fit the tile as they were drawn;
 - a ramp and lamps are missing on the parking decks (`COM_07_18`);
 - the scaffolds and diagonal braces of the building sites are missing
   (`COM_11_57`, `COM_06_52`);
-- picket and wire fences are low walls but for two
-  (`RES_07_19`, `RES_00_16`),
-  forklifts and some hidden cars are missing (`IND_10_24`, `RES_06_03`);
+- forklifts and some hidden cars are missing (`IND_10_24`, `RES_06_03`),
+  and the walled substations `IND_05_05` and `IND_06_05`,
+  the sheds `IND_06_06` and `IND_06_09` and the tanks `IND_05_04`
+  and `IND_07_04` are still piles of boxes and drums;
 - each of these has one building or two:
   the notched plan of `COM_06_47`, the sloping top of `COM_06_42`,
   the two boxes on the glass slope of `COM_11_59`,
@@ -118,9 +118,9 @@ What is left, the most seen first:
 - signs that cannot be read in the original stay rectangles
   (`COM_00_05`, `COM_00_21`, `COM_01_21`, `COM_06_04`, `IND_07_18`).
 
-Next move: draw the ten weak houses as `bodies`, then go through the yards
-with a `fence` on a sheet of originals
-and give those with posts a `picket`, as `IND_05_21` has.
+Next move: the tanks with the `silo` of `city_things.py`,
+as `IND_05_25` has it, then `RES_00_12` and `RES_00_07` as `bodies`,
+as `RES_06_02` is.
 
 **The game crashes when a town grows and a factory's origin is empty.**
 `stadt_t::check_bau_factory` calls `increase_industry_density(true)`

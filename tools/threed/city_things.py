@@ -353,6 +353,66 @@ def streaked(fr: Frame, at, colour, stain, top, deep):
     return shader
 
 
+def turned(model, fr: Frame, at, z, *, profile, colours, steel=False, n=20):
+    """Round, as from a lathe: the rings `(r, z)` of its `profile`, from the
+    foot up, and between each two a colour."""
+    for (r0, z0), (r1, z1), c in zip(profile, profile[1:], colours):
+        add_frustum(model, fr, *at, r0, r1, z + z0, z + z1, c, n=n,
+                    material=METAL if steel else None)
+
+
+def water_tower(model, fr: Frame, at, z, *, h, r, colour, leg, foot, floor,
+                deck, legs, rise, shaft, roof=None, pit=None):
+    """A tank `r` wide between `floor` and `h` and its conical roof on four
+    splayed `legs`, `leg` thick and `foot` from the middle, a `deck` of
+    `(r or half a side, colour, square, railing)` under it.  `shaft`, `(r,
+    colour)`, runs up its middle, `pit` `(r, z)` is a narrower tank below."""
+    steel_tank(model, fr, *at, r, z + h, colour, z0=z + floor, roof=0.01,
+               ladder=False,
+               side=streaked(fr, at, colour, None, z + h, h - floor))
+    turned(model, fr, at, z + h, steel=True,
+           profile=[(1.12 * r, 0), (0.1 * r, rise), (0.1 * r, rise + 0.03)],
+           colours=[roof or colour, shade(colour, 0.6)])
+    add_frustum(model, fr, *at, shaft[0], shaft[0], z, z + floor, shaft[1],
+                n=8)
+    if pit:
+        add_frustum(model, fr, *at, *(pit[0],) * 2, z + pit[1], z + floor,
+                    shade(colour, 0.8), n=16)
+    wide, floor_colour, square, railing = deck
+    low = z + floor - 0.045
+    if square:
+        s, p = at
+        add_block(model, fr, s - wide, s + wide, p - wide, p + wide, low,
+                  z + floor, floor_colour)
+    else:
+        add_frustum(model, fr, *at, wide, wide, low, z + floor, floor_colour,
+                    n=20)
+    if railing:
+        n, up = 20, z + floor
+        ring = [(at[0] + wide * math.cos(q), at[1] + wide * math.sin(q))
+                for q in (2 * math.pi * k / n for k in range(n))]
+        for a, b in zip(ring, ring[1:] + ring[:1]):
+            for k in (0.09, 0.18):
+                add_beam(model, fr.world(*a, up + k), fr.world(*b, up + k),
+                         0.012, IRON)
+            add_beam(model, fr.world(*a, up), fr.world(*a, up + 0.18), 0.012,
+                     IRON)
+
+    def corner(k, up):
+        """Of the `k`th leg, `up` of its height."""
+        q = foot + (0.52 * wide - foot) * up if not square \
+            else foot + (0.9 * wide - foot) * up
+        s, p = ((1, 1), (1, -1), (-1, -1), (-1, 1))[k % 4]
+        return fr.world(at[0] + s * q, at[1] + p * q, z + (low - z) * up)
+    for k in range(4):
+        add_beam(model, corner(k, 0), corner(k, 1), leg, legs)
+        for a, b in ((0.05, 0.5), (0.5, 0.96)):
+            for one, two in ((a, b), (b, a)):
+                add_beam(model, corner(k, one), corner(k + 1, two), 0.35 * leg,
+                         legs)
+        add_beam(model, corner(k, 0.5), corner(k + 1, 0.5), 0.5 * leg, legs)
+
+
 def basin(model, fr: Frame, at, z, *, h, r, colour, water):
     """A round settling basin, open, a smaller one in its middle."""
     add_frustum(model, fr, *at, r, r, z, z + h, colour, n=20,
@@ -615,10 +675,11 @@ KINDS = {f.__name__: f for f in (crane, statue, boulder, bench, bridge,
                                  balloon, awning, crowd, posts, crop, cow,
                                  table, tank, flue, vent, dish, aerial,
                                  barrier, lorry, fence, silo, basin, chimney,
-                                 piping,
-                                 lift_truck)}
+                                 piping, lift_truck, turned,
+                                 water_tower)}
 LENGTHS = {"z", "h", "r", "w", "jib", "back", "hook", "size", "rise", "at",
-           "points", "to", "pitch"}
+           "points", "to", "pitch", "profile", "leg", "foot", "floor", "deck",
+           "shaft", "pit"}
 
 
 def thing(model, fr: Frame, spec: dict, tile: float) -> None:
@@ -626,6 +687,10 @@ def thing(model, fr: Frame, spec: dict, tile: float) -> None:
     def scaled(k, v):
         if k not in LENGTHS:
             return v
-        return [scaled(k, x) for x in v] if isinstance(v, list) else tile * v
+        if isinstance(v, list):
+            # Not the colour of a part.
+            return v if isinstance(v[0], int) and v[0] > 9 \
+                else [scaled(k, x) for x in v]
+        return v if isinstance(v, bool) else tile * v
     how = {k: scaled(k, v) for k, v in spec.items() if k != "kind"}
     KINDS[spec["kind"]](model, fr, how.pop("at"), how.pop("z", 0.0), **how)

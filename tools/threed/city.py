@@ -56,7 +56,8 @@ SUNK = 0.03         # a roof behind a parapet, and the parapet's width
 FENCE = 0.018       # how thick one is, and
 HEDGE = 0.05        # a hedge
 SNOWY = (           # things snow lies on
-    "tank", "table", "awning", "statue", "boulder", "bench", "bridge")
+    "tank", "table", "awning", "statue", "boulder", "bench", "bridge", "silo",
+    "water_tower", "lorry")
 BEND = 0.05         # how near its ends a drum of a turned body bends
 
 
@@ -411,9 +412,11 @@ def _wall(fr: Frame, c, d, b: dict, side: str):
 def _tree(model, fr: Frame, t: dict, snow):
     s, p, r, h = (TILE * v for v in (*t["at"], t["r"], t["h"]))
     shape = {"tree": BROAD, "fir": SKIRTS, "cypress": SPINDLE}[t["kind"]]
-    tree(model, fr, s, p, h, r, t["colour"], shape,
+    m = Model()
+    tree(m, fr, s, p, h, r, t["colour"], shape,
          foot=0.14 if shape is BROAD else 0.1, evergreen=shape is not BROAD,
          snow=snow)
+    _add(model, m, TILE * t.get("z", 0.0))
 
 
 # --- Bake ---------------------------------------------------------------------
