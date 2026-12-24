@@ -44,10 +44,6 @@ LAMPS = {RED: ((255, 33, 29), (70, 22, 18)),
          YELLOW: ((255, 255, 83), (72, 58, 14))}
 
 BOARD_RGB = (22, 22, 24)
-GLYPH_RGB = (255, 255, 255)
-SLASH_RGB = (255, 60, 40)
-BOARD_HALF_W = 0.03
-BOARD_HALF_H = 0.042
 
 
 def stand(edge: str, *, inward: bool, left: bool = False) -> Frame:
@@ -97,29 +93,6 @@ def post(m: Model, fr: Frame, top: float) -> None:
               FOOT_TOP, top, POST_RGB)
 
 
-# Marks on a board, `(rgb, (p, z) corners)` from its centre, drawn in
-# order, each over the last: a fork for a choose area, struck through
-# at its end, and bars for one way.
-_G = 0.006
-FORK = [(GLYPH_RGB, rect(-_G / 2, _G / 2, -0.026, 0.004))] + [
-    (GLYPH_RGB, [(0.0, 0.0), (side * 0.016, 0.022),
-                 (side * (0.016 - _G), 0.026), (-side * _G, 0.006)])
-    for side in (-1, 1)]
-END = FORK + [(SLASH_RGB, [(-0.02, -0.03), (-0.012, -0.03),
-                           (0.02, 0.03), (0.012, 0.03)])]
-BARS = [(GLYPH_RGB, rect(-0.014, 0.014, dz - _G / 2, dz + _G / 2))
-        for dz in (-0.018, 0.0, 0.018)]
-
-
-def board(m: Model, fr: Frame, s: float, p: float, z: float, marks) -> None:
-    """Black board centred on `(p, z)`, with `marks` on it."""
-    plate(m, fr, s, rect(p - BOARD_HALF_W, p + BOARD_HALF_W,
-                         z - BOARD_HALF_H, z + BOARD_HALF_H), BOARD_RGB)
-    for i, (rgb, corners) in enumerate(marks, 1):
-        plate(m, fr, s + 0.001 * i,
-              [(p + dp, z + dz) for dp, dz in corners], rgb)
-
-
 # A plate, its face and its back, or its picture could not be read on
 # whichever side the sun is not.
 FACE, BACK = Material(glow=0.85), Material(glow=0.6)
@@ -158,26 +131,57 @@ def picture(m: Model, fr: Frame, s: float, p: float, z: float, rows,
           shader=painted(np.full_like(face, back)), material=BACK)
 
 
+# The boards of the signals: a fork for a choose area, struck through at
+# its end, and bars for one way.
+FORK = ("KKKKK",
+        "KWKWK",
+        "KWKWK",
+        "KKWKK",
+        "KKWKK",
+        "KKKKK")
+END = ("KKKKR",
+       "KWKRK",
+       "KWRWK",
+       "KRWKK",
+       "RKWKK",
+       "KKKKK")
+BARS = ("KWWWK",
+        "KKKKK",
+        "KWWWK",
+        "KKKKK",
+        "KWWWK")
+BOARD_HALF_W = 5 * PIXEL_W / 2
+
+
+def board(m: Model, fr: Frame, s: float, p: float, z: float, rows) -> None:
+    """Black board centred on `(p, z)`, with the mark `rows` on it."""
+    picture(m, fr, s, p, z, rows, {
+        "K": BOARD_RGB, "W": (255, 255, 255), "R": (255, 60, 40)}, BOARD_RGB)
+
+
 # --- Bake ---------------------------------------------------------------------
+
+CAMERA = HexCamera(ambient=AMBIENT)     # in the light of a building
+
 
 def sign_cells(name: str, states: int, build, sides=EDGES):
     """The images of the sign `name` for `bake_keyed`: the model
     `build(state, edge)` for each of its states and `sides`."""
-    yield from _cells(name, states, build, sides, HexCamera())
+    yield from _cells(name, states, build, sides)
 
 
 def axis_cells(name: str, build):
     """Those of what stands on both ways of an axis, `build(state, fr)`
-    open or closed on the way along `fr`, in the light of a building."""
+    open or closed on the way along `fr`."""
     yield from _cells(name, 2, lambda state, edge: build(
-        state, edge_frame(edge)), AXES, HexCamera(ambient=AMBIENT))
+        state, edge_frame(edge)), AXES)
 
 
-def _cells(name, states, build, sides, camera):
+def _cells(name, states, build, sides):
     for state in range(states):
         for key, edge in sides:
             yield name, f"image[{key}][{state}]", \
-                render_owned(build(state, edge), camera)
+                render_owned(build(state, edge), CAMERA)
 
 
 def axis_views(path: str, build) -> list:

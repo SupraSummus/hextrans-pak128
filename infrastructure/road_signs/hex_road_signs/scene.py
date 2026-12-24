@@ -30,9 +30,9 @@ from pathlib import Path
 
 from tools.threed.building_kit import bake_keyed
 from tools.threed.livery import render_owned
-from tools.threed.render import HexCamera, Model
+from tools.threed.render import Model
 from tools.threed.signs import (
-    EDGES, FACE, PIXEL_H, axis_cells, axis_views, in_front, picture, stand)
+    CAMERA, EDGES, FACE, PIXEL_H, axis_cells, axis_views, in_front, picture, stand)
 from tools.threed.solids import Frame, add_block, add_frustum
 from tools.threed.special_colours import PLAYER
 from tools.threed.way import HEX_OPPOSITE_EDGE
@@ -262,7 +262,7 @@ def cells(signs):
                                            else "image"], fr, left)
                 for layer, m in layers.items():
                     yield name, f"{layer}{side}[{key}][0]", \
-                        render_owned(m, HexCamera())
+                        render_owned(m, CAMERA)
 
 
 # --- Bollards -----------------------------------------------------------------

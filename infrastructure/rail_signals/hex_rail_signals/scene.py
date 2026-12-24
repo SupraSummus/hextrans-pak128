@@ -30,11 +30,12 @@ from pathlib import Path
 from typing import Callable
 
 from infrastructure.rail_signals.hex_early_signals import scene as early
+from infrastructure.rail_signals.hex_early_signals.scene import (
+    MAST_TOP_HALF_W as TOP_HALF_W, PLATFORM_Z, TIMBER_RGB)
 from tools.threed.building_kit import add_beam, bake_keyed
-from tools.threed.render import Model
+from tools.threed.render import LIT, Model
 from tools.threed.signs import (
-    BARS, END, FACE, FORK, GREEN, RED, YELLOW, board, lamp, plate, sign_cells,
-    stand)
+    BARS, END, FORK, GREEN, RED, YELLOW, lamp, plate, sign_cells, stand)
 from tools.threed.solids import Frame, add_block, add_solid, ngon
 from tools.threed.square_diff import View
 from tools.threed.way import HEX_OPPOSITE_EDGE
@@ -45,26 +46,18 @@ NAME = "p128_sign_rail_signals_classic_modern"
 HOME, DISTANT = "home", "distant"
 
 # The painted plates keep pak128's colours on whichever side the light
-# falls (`signs.FACE`); the mast takes the light.
-ARM_RGB = {HOME: (244, 76, 10), DISTANT: (250, 242, 20)}
-ARM_BAND_RGB = {HOME: (255, 255, 250), DISTANT: (16, 16, 18)}
-ARM_BACK_RGB = (255, 255, 250)
-IRON_RGB = (22, 22, 24)
+# falls (`LIT`); the mast takes the light.
+ARM_RGB = {HOME: (208, 64, 8), DISTANT: (240, 228, 20)}
+ARM_BAND_RGB = {HOME: (248, 248, 240), DISTANT: (16, 16, 18)}
+ARM_BACK_RGB = (248, 248, 240)
+IRON_RGB = (10, 10, 12)
 HOOD_RGB = (74, 78, 80)
-TIMBER_RGB = (236, 214, 198)
-FOOT_RGB = (118, 92, 72)
-PLATFORM_RGB = (128, 102, 82)
-LADDER_RGB = (58, 44, 35)
 
-# The mast: a tarred foot, a stout post to the platform with a ladder
-# up its back, and above it a slim one, PITCH more for each arm or light
-# over another.
-FOOT_TOP = 0.08
-PLATFORM_Z = 0.265
-PITCH = 0.1
-MAST_HALF_W = 0.019
-TOP_HALF_W = 0.011
-RUNG_STEP = 0.058
+# How high over the platform the first arm or light is and the slim post
+# ends, and how far the next one is above it; two lights stand one on the
+# platform and one over it.
+FIRST, TOP, PITCH = 0.115, 0.135, 0.1
+LIGHTS = {1: (0.12,), 2: (0.115, 0.0)}
 
 ARM_LEN = 0.17
 ARM_HALF_H = 0.021
@@ -76,18 +69,17 @@ ARM_DROPPED = math.radians(50.0)
 ARM_BAND = (0.62, 0.76)
 NOTCH = 0.16
 
-HEAD_R = 0.05
+HEAD_R = 0.04
 HEAD_DEPTH = 0.03
 LAMP_R = 0.02
 # From the post to the heads, towards the track.
-BRACKET = 0.07
-
-BOARD_Z = 0.2
+BRACKET = 0.075
 
 # Where pak128 stands a signal, towards the edge its image is keyed by
 # and to the right of it: at the edge its trains leave over, or, an
 # inward one, at that they come in over and farther off the track.
-SQUARE_AT = {False: (0.47, 0.3), True: (-0.45, 0.44)}
+SQUARE_AT = {False: (0.485, 0.345), True: (-0.45, 0.44)}
+D = math.sqrt(0.5)
 
 
 def colour(role: str, clear: bool) -> int:
@@ -96,23 +88,6 @@ def colour(role: str, clear: bool) -> int:
     if clear:
         return GREEN
     return YELLOW if role == DISTANT else RED
-
-
-def mast(m: Model, fr: Frame, top: float) -> None:
-    w, t = MAST_HALF_W, TOP_HALF_W
-    add_block(m, fr, -w, w, -w, w, 0.0, FOOT_TOP, FOOT_RGB)
-    add_block(m, fr, -w, w, -w, w, FOOT_TOP, PLATFORM_Z, TIMBER_RGB)
-    add_block(m, fr, -t, t, -t, t, PLATFORM_Z, top, TIMBER_RGB)
-    add_block(m, fr, -w - 0.03, w + 0.012, -w - 0.014, w + 0.014,
-              PLATFORM_Z - 0.01, PLATFORM_Z + 0.008, PLATFORM_RGB)
-    back = -w - 0.026
-    for p in (-0.028, 0.028):
-        add_block(m, fr, back - 0.004, back + 0.004, p - 0.004, p + 0.004,
-                  0.0, PLATFORM_Z, LADDER_RGB)
-    for k in range(int(PLATFORM_Z / RUNG_STEP)):
-        z = (k + 0.5) * RUNG_STEP
-        add_block(m, fr, back - 0.004, back + 0.004, -0.028, 0.028, z - 0.006,
-                  z + 0.006, LADDER_RGB)
 
 
 def arm(m: Model, fr: Frame, z: float, role: str, clear: bool) -> None:
@@ -138,10 +113,10 @@ def arm(m: Model, fr: Frame, z: float, role: str, clear: bool) -> None:
         blade = [quad(0.0, ARM_LEN)]
     band = quad(ARM_BAND[0] * ARM_LEN, ARM_BAND[1] * ARM_LEN)
     for corners in blade:
-        plate(m, fr, s, corners, ARM_RGB[role], material=FACE)
+        plate(m, fr, s, corners, ARM_RGB[role], material=LIT)
         plate(m, fr, s - 0.002, corners, ARM_BACK_RGB, facing=-1,
-              material=FACE)
-    plate(m, fr, s + 0.001, band, ARM_BAND_RGB[role], material=FACE)
+              material=LIT)
+    plate(m, fr, s + 0.001, band, ARM_BAND_RGB[role], material=LIT)
     plate(m, fr, s - 0.003, band, IRON_RGB, facing=-1)
     add_block(m, fr, -TOP_HALF_W, s + 0.002, -0.018, 0.016, z - 0.03,
               z + 0.024, IRON_RGB)
@@ -167,31 +142,29 @@ def light(m: Model, fr: Frame, z: float, role: str, clear: bool,
 
 
 def arms(m: Model, fr: Frame, units, beside: bool) -> None:
-    n = len(units)
-    mast(m, fr, PLATFORM_Z + n * PITCH + 0.02)
+    more = PITCH * max(len(units) - 1, 0)
+    early.mast(m, fr, PLATFORM_Z + TOP + more)
     for i, unit in enumerate(units):
-        arm(m, fr, PLATFORM_Z + (n - i) * PITCH, *unit)
+        arm(m, fr, PLATFORM_Z + FIRST + more - i * PITCH, *unit)
 
 
 def lights(m: Model, fr: Frame, units, beside: bool) -> None:
     """The lights over each other or, `beside`, the lower on the
     bracket and the upper on the post next to it."""
+    early.mast(m, fr, PLATFORM_Z + TOP)
     if beside:
-        mast(m, fr, PLATFORM_Z + PITCH)
-        (role, clear), home = units
-        light(m, fr, PLATFORM_Z + PITCH, role, clear, 0.02)
-        light(m, fr, PLATFORM_Z + PITCH, *home, -2 * HEAD_R + 0.01)
+        distant, home = units
+        light(m, fr, PLATFORM_Z + FIRST, *distant, 0.012)
+        light(m, fr, PLATFORM_Z + FIRST, *home, 0.012 - 0.1)
         return
-    n = len(units)
-    mast(m, fr, PLATFORM_Z + n * PITCH)
-    for i, unit in enumerate(units):
-        light(m, fr, PLATFORM_Z + (n - i) * PITCH, *unit)
+    for unit, z in zip(units, LIGHTS.get(len(units), ())):
+        light(m, fr, PLATFORM_Z + z, *unit)
 
 
 def by_hand(m: Model, fr: Frame, clear: bool) -> None:
     """The signalman's lever beside the track, his hut on the far side."""
     early.lever(m, fr, clear)
-    early.hut(m, Frame(fr.u, origin=fr.world(0.05, 0.1, 0.0)[:2]))
+    early.hut(m, Frame(fr.u, origin=fr.world(0.1, 0.11, 0.0)[:2]))
 
 
 def by_relay(m: Model, fr: Frame, clear: bool) -> None:
@@ -268,8 +241,7 @@ def build(kind: Kind, style: Style, state: int, fr: Frame) -> Model:
     m = Model()
     style.units(m, fr, kind.aspects[state], kind.beside)
     if kind.board:
-        # On the post's track side.
-        board(m, fr, MAST_HALF_W, -MAST_HALF_W - 0.012, BOARD_Z, kind.board)
+        early.mast_board(m, fr, kind.board)
     if kind.box:
         style.box(m, fr, kind.aspects[state][0][1])
     return m
@@ -288,17 +260,18 @@ def cells():
 
 
 def square_views():
-    """Each signal in its first state and style on pak128's grid."""
+    """Each signal in its first state and style on pak128's grid, built
+    askew to the view, so that `mast` has its ladder behind as pak128 does."""
     out = []
     for name, (kind, styles) in SIGNALS.items():
-        for key, u in (("n", (0, 1)), ("e", (1, 0)), ("s", (0, -1)),
-                       ("w", (-1, 0))):
+        for key, u in (("n", (D, D)), ("e", (D, -D)), ("s", (-D, -D)),
+                       ("w", (-D, D))):
             along, right = SQUARE_AT[kind.inward]
             fr = Frame((-u[0], -u[1]), origin=(
                 along * u[0] + right * u[1], along * u[1] - right * u[0]))
             out.append(View(
                 f"infrastructure/rail_signals/{NAME}.dat/{name}",
-                partial(build, kind, styles[0], 0, fr), 0, 1,
+                partial(build, kind, styles[0], 0, fr), 45, 1,
                 key=f"image[{key}]"))
     return out
 
