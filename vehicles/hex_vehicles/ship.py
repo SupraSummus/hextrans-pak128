@@ -12,7 +12,7 @@ import math
 from tools.threed.special_colours import lit
 from tools.threed.sprite_kit import Body
 
-from .body import main_colour, pieces
+from .body import bed_ends, main_colour, pieces, trough
 
 # Fraction of the length from the stern -> of the beam.
 STERNS = {
@@ -36,7 +36,47 @@ INSET = math.tan(math.radians(29.5))
 
 # How far the yards are turned to the wind.
 BRACE = math.radians(75)
+# Paddle boxes, `(from, to, top, out, box, trim, round)`: where in shares of
+# the length from the stern, how high and how far over the side.
+PADDLES = {
+    "Freya": (0.345, 0.50, 0.095, 0.045, (190, 190, 190), (122, 122, 122),
+              False),
+    "RVg-Steam_Goods_Ship_0": (0.38, 0.60, 0.085, 0.035, (76, 76, 68),
+                               (176, 158, 122), True),
+    "RVg-Steam_Passanger_Ship_0": (0.38, 0.62, 0.085, 0.035, (84, 72, 56),
+                                   (176, 158, 122), True),
+}
+# A wheel behind the stern: how far it reaches forwards, its height.
+STERN_WHEEL = {"Willamette_Chief": (0.10, 0.105)}
+TAN, BROWN, BLUE = (142, 116, 102), (50, 36, 19), (36, 75, 103)
+GREY, GLASS = (92, 92, 92), (28, 26, 26)
+# Decks whose windows the reader blurs, `(from, to, width, z, z, wall, glass,
+# pitch, size, edge)`: where in shares of the length from the stern, how wide
+# (0: the ship's side itself), how far apart and how long the windows are, and
+# the edge of the deck above.
+DECKS = {
+    "Freya": ((0.06, 0.78, 0.0, 0.045, 0.098, BROWN, GREY, 0.11, 0.033, BLUE),
+              (0.22, 0.62, 0.11, 0.110, 0.160, BROWN, GREY, 0.075, 0.030,
+               BLUE),
+              (0.28, 0.48, 0.07, 0.160, 0.180, (206, 206, 206), (110, 60, 20),
+               0.05, 0.012, (170, 170, 170))),
+    "Willamette_Chief": (
+        (0.10, 0.86, 0.12, 0.060, 0.120, (104, 98, 94), (70, 66, 64), 0.055,
+         0.040, BLUE),
+        (0.10, 0.86, 0.12, 0.120, 0.180, TAN, GLASS, 0.022, 0.011, BLUE),
+        (0.13, 0.80, 0.06, 0.180, 0.202, TAN, (96, 52, 12), 0.052, 0.018,
+         BLUE)),
+}
+# The hull and the house they stand on, for the fit would hide them.
+UNDER = {
+    "Freya": {"deck": 0.11, "plan": ["pointed", "slim"], "house": 0.7},
+    "Willamette_Chief": {"deck": 0.06, "house": 0.5},
+}
+RED_BLADE, BLADE = (122, 74, 26), (58, 36, 18)
+
 PAPER, INK = (206, 206, 212), (58, 58, 66)
+THIN = 0.007            # half the thickness of a mast
+ROOT = 0.05             # how far a funnel goes down into its house
 YARD = 0.17             # length of an arm
 
 WOOD, CANVAS = (112, 92, 58), (206, 202, 186)
@@ -78,6 +118,51 @@ def cut(runs, colour, sec, stops):
             yield q0, q1, c
 
 
+def drum(m: Body, a, b, z0, z1, colour) -> None:
+    """A funnel or another round thing amidships, from `a` to `b`."""
+    r = (b - a) / 2 / math.cos(math.pi / 8)
+    ring = [((a + b) / 2 + r * math.cos(math.tau * (k + 0.5) / 8),
+             r * math.sin(math.tau * (k + 0.5) / 8)) for k in range(8)]
+    m.solid([(*q, z0) for q in ring], [(*q, z1) for q in ring], colour)
+
+
+def alone(spec, a, b, z) -> bool:
+    """Whether a piece of the rigging from `a` to `b` lies on a house, and
+    nothing stands on it at `z`."""
+    mid = (a + b) / 2
+    return any(sec["s"][0] <= mid <= sec["s"][1]
+               and sec["h"][0] > spec["deck"] + 0.03
+               for sec in spec["sections"]) \
+        and not any(c < b and a < d and z - 0.004 < low < z + 0.02
+                    for c, d, low, *_ in spec["rig"])
+
+
+def tall(rig, a, b) -> float:
+    """How high the pieces of the rigging over the middle of `a` to `b`
+    stand on one another."""
+    over = [z for c, d, low, high, *_ in rig if c < (a + b) / 2 < d
+            for z in (low, high)]
+    return max(over) - min(over)
+
+
+def piece(m: Body, a, b, z0, z1, colour, stack, room) -> None:
+    """One of the pieces of `measure.rigging`: of a funnel, or a chest or a
+    house up to `room` to either side where the `stack` it is of is low,
+    or a length of a mast or a boom."""
+    if b - a > 0.05 and z1 - z0 > 0.4 * (b - a):
+        if stack > 1.2 * (b - a):
+            drum(m, a, b, z0, z1, colour)
+        else:
+            # more than half of what one sees of a chest is its lid
+            half = min(room, 0.3 * (z1 - z0) / INSET)
+            m.box(a, b, -half, half, z0 + half * INSET, z1 - half * INSET,
+                  colour)
+        return
+    s, half = (a + b) / 2, max((b - a) / 2, THIN)
+    m.box(s - half, s + half, -min(half, 0.014), min(half, 0.014), z0,
+          max(z1, z0 + 2 * THIN), colour)
+
+
 def rigged(m: Body, s, deck, z0, z1, canvas) -> None:
     """A steamer's mast: a gaff, and two yards with their sails furled.
     From the side the yards are seen end on, a pale stripe from `z0` to
@@ -90,17 +175,23 @@ def rigged(m: Body, s, deck, z0, z1, canvas) -> None:
           WOOD)
 
 
+def beam(spec):
+    """Half the ship's width as a function of the place along it, and the
+    places between which it is straight."""
+    s0, s1 = spec["sections"][0]["s"][0], spec["sections"][-1]["s"][1]
+    stern, bow = spec["plan"]
+    plan = STERNS[stern] + BOWS[bow]
+    return (lambda s: spec["w"] / 2 * across(plan, (s - s0) / (s1 - s0)),
+            [s0 + (s1 - s0) * t for t, _ in plan])
+
+
 def build(spec) -> Body:
     m = Body()
     secs, w = spec["sections"], spec["w"]
     s0, s1 = secs[0]["s"][0], secs[-1]["s"][1]
-    stern, bow = spec["plan"]
-    plan = STERNS[stern] + BOWS[bow]
-    stops = [s0 + (s1 - s0) * t for t, _ in plan]
+    bow = spec["plan"][1]
+    half, stops = beam(spec)
     deck = spec["deck"]
-
-    def half(s):
-        return w / 2 * across(plan, (s - s0) / (s1 - s0))
 
     def sheer(s):
         """The hull rises towards the bow."""
@@ -124,31 +215,39 @@ def build(spec) -> Body:
                     m.face([(a, side * half(a), low), (b, side * half(b), low),
                             (b, side * half(b), tb), (a, side * half(a), ta)],
                            colour, ((a + b) / 2, 0.0, 0.0))
-        house = max(sec["h"]) > deck + 0.03
+        house = max(sec["h"]) > deck + 0.03 and "bed" not in sec
         floor = sec["roof"] if not house else \
             [[0, 1, main_colour(middle["side"]), []]]
         depth = floor[-1][1] or w
+        if "bed" in sec:
+            a, b = sec["s"]
+            trough(m, sec, half, sheer,
+                   [a, *(q for q in stops if a < q < b), b],
+                   bed_ends(secs, i))
+            continue
         for q0, q1, colour, runs in floor:
             u, v = 1 - 2 * q0 / depth, 1 - 2 * q1 / depth
             for a, b, c in cut(runs, colour, full, stops):
                 m.face([(a, half(a) * u, sheer(a)), (b, half(b) * u, sheer(b)),
-                        (b, half(b) * v, sheer(b)), (a, half(a) * v, sheer(a))],
+                        (b, half(b) * v, sheer(b)),
+                        (a, half(a) * v, sheer(a))],
                        c, ((a + b) / 2, 0.0, -1.0))
         if house:
             around = max([deck] + [x["h"][0] for x in secs[max(i - 1, 0):i + 2]
                                    if x is not sec])
             a, b = sec["s"]
             top = sec["h"][0]
-            if b - a < STACK and top > around + 0.05:
-                # A funnel or a mast house stands in the middle.
-                r = 0.4 * (b - a)
+            r = 0.4 * (b - a)
+            if b - a < STACK and top + (w / 2 - r) * INSET - around \
+                    > 1.5 * (b - a):
+                # A funnel stands in the middle.
                 top += (w / 2 - r) * INSET
                 paint = [x for x in [*sec["side"], *sec["roof"]]
                          if x in sec["roof"] or x[1] > around + 0.005]
                 for k, (_, _, colour, _) in enumerate(paint):
                     z0, z1 = (around + (top - around) * f / len(paint)
                               for f in (k, k + 1))
-                    m.box(a, b, -r, r, z0, z1, colour or WOOD)
+                    drum(m, a, b, z0, z1, colour or WOOD)
                 sec = {**sec, "h": [around, around],
                        "side": [x for x in sec["side"] if x[0] < around]}
             if around > deck + 0.01 or sec["h"][0] > around:
@@ -159,7 +258,23 @@ def build(spec) -> Body:
             m.face([(s, -half(s), z), (s, half(s), z), (s, half(s), z1),
                     (s, -half(s), z1)], colour, (s - way, 0.0, 0.0))
             z = z1
-    for a, b, z0, z1, *_, colour in spec["posts"]:
+    sails = any(z1 - z0 > 0.2 and colour and min(colour) > 170
+                for *_, z0, z1, _, _, colour in spec["posts"])
+    rig = [] if sails else spec.get("rig", [])
+    if rig:
+        for a, b, z0, z1, colour, base in rig:
+            if base and z1 - z0 < b - a and alone(spec, a, b, z1):
+                # Too low for a funnel: a lifeboat, on the far side of the
+                # roof, and so another on the near one.
+                p = 0.8 * spec["house"] * w / 2
+                down = p * INSET
+                for q in (-p, p):
+                    m.box(a, b, q - 0.016, q + 0.016, z0 - down - 0.01,
+                          z1 - down, colour)
+                continue
+            piece(m, a, b, max(z0 - ROOT, deck) if base else z0, z1, colour,
+                  tall(rig, a, b), spec["house"] * w / 2)
+    for a, b, z0, z1, *_, colour in spec["posts"] if not rig else ():
         if colour is None or z1 < deck + 0.02:
             continue
         mid, wide, measured = (a + b) / 2, b - a, (z0, z1)
@@ -169,10 +284,81 @@ def build(spec) -> Body:
             rigged(m, mid, deck, *measured, colour)
         elif 0.03 < wide < 0.13 and z1 - z0 < 0.2:
             r = min(wide / 2, 0.035)
-            m.box(mid - r, mid + r, -0.7 * r, 0.7 * r, deck, z1, colour)
+            drum(m, mid - r, mid + r, deck, z1, colour)
         else:
             m.bar((mid, 0.0, deck), (mid, 0.0, z1), 0.02, colour)
     return m
+
+
+def paddle_box(m: Body, a, b, top, inner, out, box, trim, round_) -> None:
+    """A box over either wheel, from `a` to `b` along the ship and `out`
+    beyond its side at `inner`: arched over a wheel that shows below, or
+    square with portholes."""
+    mid, r = (a + b) / 2, (b - a) / 2
+    n = 8 if round_ else 1
+    arch = [(mid - r * math.cos(math.pi * k / n),
+             0.02 + (top - 0.02) * math.sin(math.pi * k / n))
+            for k in range(n + 1)] if round_ else [(a, top), (b, top)]
+    for way in (1, -1):
+        p, q = way * inner, way * (inner + out)
+        inside = (mid, 0.0, 0.0)
+        if round_:
+            for k in range(n):
+                (s, z), (t, y) = arch[k], arch[k + 1]
+                m.face([(s, q, z), (t, q, y), (mid, q, 0.02)], box, inside)
+                m.face([(s, 0.0, z), (t, 0.0, y), (t, q, y), (s, q, z)],
+                       box, (mid, 0.0, 0.0))
+            for k in range(3, n - 2):   # the paddles below
+                s = a + (b - a) * k / n
+                m.box(s - 0.008, s + 0.008, *sorted((p, q)), 0.0, 0.02, trim)
+        else:
+            m.box(a, b, *sorted((way * 0.85 * inner, q)), 0.0, top, box)
+            for share in (0.25, 0.5, 0.75):
+                s = a + (b - a) * share
+                m.box(s - 0.007, s + 0.007, *sorted((p, q + way * 0.001)),
+                      0.62 * top, 0.62 * top + 0.014, trim)
+
+
+def storey(m: Body, spec, a, b, wide, z0, z1, wall, glass, pitch, size,
+           edge) -> None:
+    """One of the `DECKS`."""
+    half, stops = beam(spec)
+    if wide:
+        half, stops = (lambda s: wide / 2), ()
+        m.box(a, b, -wide / 2, wide / 2, z0, z1, wall)
+        m.box(a - 0.006, b + 0.006, -wide / 2 - 0.006, wide / 2 + 0.006,
+              z1 - 0.010, z1, edge, wall)
+
+    def strip(c, d, low, high, colour, out):
+        ends = [c, *(s for s in stops if c < s < d), d]
+        for s, t in zip(ends, ends[1:]):
+            for way in (1, -1):
+                p, q = way * (half(s) + out), way * (half(t) + out)
+                m.face([(s, p, low), (t, q, low), (t, q, high), (s, p, high)],
+                       colour, (s, 0.0, low))
+    if not wide:
+        strip(a, b, z0, z1, wall, 0.001)
+        strip(a, b, z1, z1 + 0.010, edge, 0.001)
+    n = int((b - a) / pitch)
+    for k in range(n):
+        s = a + (b - a) * (k + 0.5) / n
+        strip(s - size / 2, s + size / 2, z0 + 0.25 * (z1 - z0),
+              z0 + 0.62 * (z1 - z0), glass, 0.002)
+
+
+def stern_wheel(m: Body, s0, reach, top, half) -> None:
+    """A wheel across the stern, its blades light and dark by turns."""
+    r = top / 2
+    at = [(s0 + reach / 2 + reach / 2 * math.cos(math.tau * k / 10),
+           r + r * math.sin(math.tau * k / 10)) for k in range(10)]
+    middle = (s0 + reach / 2, 0.0, r)
+    for k in range(10):
+        (s, z), (t, y) = at[k], at[(k + 1) % 10]
+        m.face([(s, -half, z), (s, half, z), (t, half, y), (t, -half, y)],
+               RED_BLADE if k % 2 else BLADE, middle)
+        for p in (-half, half):
+            m.face([(s, p, z), (t, p, y), (middle[0], p, r)],
+                   BLADE if k % 2 else RED_BLADE, middle)
 
 
 def build_house(m: Body, sec, w, share, deck, half) -> None:
@@ -316,4 +502,18 @@ def model(name: str, spec) -> Body:
         return sailing_ship(spec, *SAILS[name])
     if "Mail_Extension" in name:
         return Envelope(spec["w"])
-    return build(spec)
+    decked = next((start for start in DECKS if name.startswith(start)), None)
+    spec = {**spec, **UNDER.get(decked, {})}
+    m = build(spec)
+    s0 = spec["sections"][0]["s"][0]
+    long = spec["sections"][-1]["s"][1] - s0
+    if name in PADDLES:
+        a, b, top, out, *paint = PADDLES[name]
+        paddle_box(m, s0 + a * long, s0 + b * long, top,
+                   0.5 * spec["w"] - 0.5 * out, out, *paint)
+    for a, b, *rest in DECKS.get(decked, ()):
+        storey(m, spec, s0 + a * long, s0 + b * long, *rest)
+    for start, (reach, top) in STERN_WHEEL.items():
+        if name.startswith(start):
+            stern_wheel(m, s0 - 0.01, reach * long, top, 0.4 * spec["w"])
+    return m

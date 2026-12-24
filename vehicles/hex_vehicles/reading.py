@@ -23,13 +23,13 @@ class Sheets(Directory):
     """The vehicles of a directory of `FAMILIES` and how its cells are
     measured."""
 
-    def __init__(self, rev: str, family: str):
+    def __init__(self, rev: str, family: str, grain: int | None = None):
         super().__init__(family, FAMILIES[family], rev)
         self.family = family
         self.road = "road" in family or family == "citycars"
         camera, _ = CELLS[self.cell]
         # px to a sample: a ship is large, and its parts are not finer
-        self.grain = 2 if self.cell == 250 else 1
+        self.grain = grain or (2 if self.cell == 250 else 1)
         self.cx, self.cy = camera.cx / self.grain, camera.cy / self.grain
         self.unit = float(PIXELS_PER_UNIT) / self.grain
         self.side = float(self.unit * np.cos(ELEV))    # a unit of height
@@ -189,18 +189,21 @@ def bands(rows, unit, most):
 
 # --- Fitting --------------------------------------------------------------------
 
+def fit(build, views, spec) -> float:
+    """How well the model of `spec` lies over all the views."""
+    body = build(spec)
+    return np.mean([closeness(score(*overlaid(ref, body, h)))
+                    for h, ref in views.items()])
+
+
 def fitted(build, views, spec, options):
     """`spec` with the choice of each of `options`, functions of the spec
     that list what it may be instead, whose model lies the best over all
     the views."""
-    def fit(spec):
-        body = build(spec)
-        return np.mean([closeness(score(*overlaid(ref, body, h)))
-                        for h, ref in views.items()])
-    best = fit(spec)
+    best = fit(build, views, spec)
     for option in options:
         for other in option(spec):
-            if (got := fit(other)) > best + 0.002:
+            if (got := fit(build, views, other)) > best + 0.002:
                 spec, best = other, got
     return spec
 

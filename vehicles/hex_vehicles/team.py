@@ -6,6 +6,7 @@ from __future__ import annotations
 
 import math
 
+from tools.threed.riders import head
 from tools.threed.sprite_kit import Body
 
 HARNESS, POLE = (46, 40, 36), (84, 74, 66)
@@ -124,7 +125,36 @@ def carriage(spec, closed: bool, wheels) -> Body:
     return m
 
 
+def fiacre(spec) -> Body:
+    """The small carriage among the private cars: a pair of horses, a
+    driver and a passenger with a white hat in the deep seat behind."""
+    m, pair = Body(), Body()
+    s0, s1 = spec["sections"][0]["s"][0], spec["sections"][-1]["s"][1]
+    for p in (-0.04, 0.04):
+        animal(pair, 0.0, p, (156, 112, 94), (96, 66, 54), (128, 98, 86),
+               False, 0.0)
+    m.faces = [(0.72 * pts + (s1 - 0.13, 0.0, 0.0), n, c)
+               for pts, n, c in pair.faces]
+    body, rim, spokes = (62, 62, 56), (116, 118, 100), (92, 92, 92)
+    for s, r in ((s0 + 0.045, 0.038), (s0 + 0.135, 0.027)):
+        for p in (-0.045, 0.045):
+            wheel(m, s, p, r, spokes)
+    m.box(s0, s0 + 0.16, -0.036, 0.036, 0.040, 0.062, body, (40, 40, 40))
+    m.box(s0, s0 + 0.012, -0.036, 0.036, 0.062, 0.104, body, rim)
+    for p in (-0.036, 0.030):
+        m.box(s0, s0 + 0.05, p, p + 0.006, 0.062, 0.088, body, rim)
+    m.box(s0 + 0.02, s0 + 0.05, -0.02, 0.02, 0.062, 0.104, (226, 226, 150))
+    head(m, s0 + 0.03, 0.0, 0.104, (240, 240, 240))
+    m.box(s0 + 0.115, s0 + 0.14, -0.018, 0.018, 0.062, 0.098, (48, 74, 104))
+    head(m, s0 + 0.125, 0.0, 0.098, (150, 150, 150))
+    for p in (-0.012, 0.012):
+        m.bar((s0 + 0.16, p, 0.05), (s1 - 0.12, p, 0.066), 0.007, HARNESS)
+    return m
+
+
 def model(name: str, spec) -> Body | None:
+    if name == "Horse_Carriage_For_2_public":
+        return fiacre(spec)
     if name in TEAMS:
         return team(name, spec)
     if name in ("Horse_Carriage_1", "Horse_Carriage_2"):
