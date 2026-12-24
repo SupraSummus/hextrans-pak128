@@ -24,7 +24,7 @@ PLOT = plot_of(DIMS)
 FR = PLOT[0]
 
 SETTS, KERB, LAWN = (124, 128, 116), (166, 166, 164), (122, 130, 48)
-WATER, BANK = (98, 126, 144), (120, 108, 82)
+WATER, BANK = (86, 106, 118), (96, 88, 70)
 PALE, SAND, BROWN = (240, 244, 230), (232, 206, 140), (130, 100, 84)
 OLIVE, SLATE = (128, 134, 108), (90, 100, 124)
 LAWNS = ((-1.14, -0.52, -1.14, -0.6), (-0.1, 0.82, -1.14, -0.62),
@@ -104,10 +104,10 @@ def pond_park():
             *kerbed(LAWNS)), discs=((0.05, 0.0, 0.92, (112, 106, 88)),)),
         WATER, (POOL, LOWER), bank=BANK))
     rocks(model)
-    tree(model, FR, -0.93, 0.72, 0.8, 0.26, (58, 104, 42), SPINDLE, foot=0.04)
-    tree(model, FR, 0.46, 1.03, 0.72, 0.15, (92, 124, 58), SPINDLE, foot=0.03,
-         evergreen=True)
-    tree(model, FR, -0.7, -0.85, 0.4, 0.21, (54, 134, 14), MOUND, foot=0.06)
+    tree(model, FR, -0.93, 0.72, 0.8, 0.24, (44, 88, 32), SPINDLE, foot=0.12)
+    tree(model, FR, 0.46, 1.03, 0.72, 0.15, (62, 112, 48), SPINDLE, foot=0.03,
+         evergreen=True, dense=True)
+    tree(model, FR, -0.7, -0.85, 0.4, 0.2, (58, 138, 16), MOUND, foot=0.06, dense=True)
     for s, p, r in ((-0.02, -0.84, 0.13), (0.14, -0.82, 0.14), (0.3, -0.8, 0.1)):
         shrub(model, FR, s, p, r, colour=(124, 124, 24))
     tree(model, FR, -0.14, -0.72, 0.26, 0.06, (56, 88, 80), SPINDLE, foot=0.0,

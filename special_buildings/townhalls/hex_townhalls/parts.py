@@ -68,8 +68,8 @@ def wing(model, s0, s1, p0, p1, top):
     """A block of the hall up to its eaves, a cornice round it."""
     add_block(model, FR, s0, s1, p0, p1, 0.0, top, BRICK,
               side_shader=coat(top))
-    for z0, z1, w in ((top - 0.03, top, 0.04),
-                      *(((*LEDGE, 0.03),) if top > 1 else ())):
+    for z0, z1, w in ((top - 0.03, top, 0.02),
+                      *(((*LEDGE, 0.014),) if top > 1 else ())):
         add_block(model, FR, s0 - w, s1 + w, p0 - w, p1 + w, z0, z1, CREAM)
 
 
@@ -215,8 +215,8 @@ def portal(model, s1, p1, eave):
                 CREAM, 0.006)
         glazed(model, "s", face, [mid + d for d in (-0.075, 0.0, 0.075)],
                0.066, z0, z1, cols=1)
-    for z0, z1, w in ((eave - 0.03, eave, 0.02),
-                      *(((*LEDGE, 0.015),) if eave > 1 else ())):
+    for z0, z1, w in ((eave - 0.03, eave, 0.014),
+                      *(((*LEDGE, 0.01),) if eave > 1 else ())):
         add_block(model, FR, s1, face + w, a - w, b + w, z0, z1, CREAM)
     for d in (-1, 1):
         slope(model, [(face, mid + d * half, eave),
@@ -273,8 +273,8 @@ def tower(model, s1, p1, *, lift=0.0):
     s0, p0, top = s1 - SIDE, p1 - SIDE, 1.89 + lift
     add_block(model, FR, s0, s1, p0, p1, 0.0, top, BRICK, side_shader=coat(9))
     on = 0.012
-    for z0, z1, w in ((PLINTH, BAND, on), (0.93, 1.0, 0.025),
-                      (top, top + 0.1, 0.02)):
+    for z0, z1, w in ((PLINTH, BAND, on), (0.93, 1.0, 0.014),
+                      (top, top + 0.1, 0.006)):
         add_block(model, FR, s0 - w, s1 + w, p0 - w, p1 + w, z0, z1, CREAM)
     stone = (190, 182, 158)
     mid_s, mid_p = (s0 + s1) / 2, (p0 + p1) / 2
@@ -389,7 +389,7 @@ def gateway(model, s0, s1, p0, p1, top):
     limb(model, FR, [(s1 + 0.004, p0, 0.0), *((s1 + 0.004, p, z)
                                               for p, z in curve),
                      (s1 + 0.004, p1, 0.0)], 0.022, (128, 32, 28))
-    for z0, z1, w in ((top - 0.03, top, 0.04), (*LEDGE, 0.03)):
+    for z0, z1, w in ((top - 0.03, top, 0.02), (*LEDGE, 0.014)):
         add_block(model, FR, s0 - w, s1 + w, p0, p1, z0, z1, CREAM)
 
 

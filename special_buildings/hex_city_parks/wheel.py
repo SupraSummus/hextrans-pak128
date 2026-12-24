@@ -20,12 +20,12 @@ PLOT = plot_of(DIMS, (60, 0.62, 0.62))
 FR = PLOT[0]
 PHASES = 6
 CABINS = 8
-HUB, RADIUS, HALF = (0.05, 0.78), 0.61, 0.1    # `(p, z)`, and half its width
+HUB, RADIUS, HALF = (0.05, 0.8), 0.61, 0.1    # `(p, z)`, and half its width
 
 RED, YELLOW = (250, 14, 20), (255, 250, 20)
-INSIDE = (196, 168, 16)
+INSIDE = (238, 214, 20)
 PILLAR = (164, 24, 18)
-LAWN, PLANKS = (98, 118, 50), (84, 42, 42)
+LAWN, PLANKS = (98, 118, 50), (108, 56, 52)
 LEAVES = (62, 118, 22)
 
 
@@ -34,17 +34,18 @@ def rim(a, r=RADIUS):
 
 
 def cabin(model, p, z):
-    """It hangs from `(p, z)`, a tub under a canopy."""
+    """It hangs from `(p, z)`: a red tub on a yellow floor, open above to
+    its yellow inside under a red roof."""
     s, w = 0.06, 0.06
     z -= 0.09
-    add_block(model, FR, -s, s, p - w, p + w, z, z + 0.075, RED)
+    add_block(model, FR, -s, s, p - w, p + w, z, z + 0.05, RED)
     for a in (-s, s):
         for b in (-w, w):
-            limb(model, FR, [(a, p + b, z + 0.07), (a, p + b, z + 0.15)],
-                 0.012, RED)
-    add_block(model, FR, -s + 0.02, s - 0.02, p - w + 0.02, p + w - 0.02,
-              z + 0.06, z + 0.15, INSIDE)
-    add_block(model, FR, -s, s, p - w, p + w, z - 0.015, z, YELLOW)
+            limb(model, FR, [(a, p + b, z + 0.05), (a, p + b, z + 0.15)],
+                 0.016, RED)
+    add_block(model, FR, -s + 0.012, s - 0.012, p - w + 0.012, p + w - 0.012,
+              z + 0.05, z + 0.15, INSIDE)
+    add_block(model, FR, -s, s, p - w, p + w, z - 0.03, z, YELLOW)
     top, k = FR.world(0, p, z + 0.18), 0.8
     ring = [(-k * s, p - k * w), (k * s, p - k * w), (k * s, p + k * w),
             (-k * s, p + k * w)]
@@ -70,8 +71,10 @@ def booth(model, s0, s1, p0, p1, h):
                                   pitch=0.075, along="p"))
     on_wall(model, FR, "s", s1, [(p0 + p1) / 2], 0.09, 0.03, h - 0.05,
             (150, 86, 30))
-    on_wall(model, FR, "p", p1, [(s0 + s1) / 2], 0.1, 0.0, h - 0.04,
-            (176, 100, 24))
+    on_wall(model, FR, "back p", p1, [(s0 + s1) / 2], 0.9 * (s1 - s0), 0.0,
+            h - 0.03, (236, 196, 40), 0.004)
+    on_wall(model, FR, "back p", p1, [(s0 + s1) / 2 + 0.02], 0.08, 0.0,
+            h - 0.04, (190, 104, 24), 0.008)
     d = 0.02
     add_block(model, FR, s0 - d, s1 + d, p0 - d, p1 + d, h - 0.025, h,
               (255, 90, 60), side_shader=stripes(FR, RED, (255, 236, 200),
@@ -96,8 +99,8 @@ def wheel(phase):
         pillar(model, s)
         for foot in ((side * 0.5, HUB[0]), (side * 0.07, HUB[0] + 0.2),
                      (side * 0.07, HUB[0] - 0.2)):
-            limb(model, FR, [(side * 0.12, *HUB), (*foot, 0.0)], 0.015, YELLOW)
-    limb(model, FR, [(-0.14, *HUB), (0.14, *HUB)], 0.04, YELLOW)
+            limb(model, FR, [(side * 0.12, *HUB), (*foot, 0.0)], 0.012, YELLOW)
+    limb(model, FR, [(-0.14, *HUB), (0.14, *HUB)], 0.034, RED)
     for a in angles:
         limb(model, FR, [(-HALF, *rim(a)), (HALF, *rim(a))], 0.018, RED)
         cabin(model, *rim(a))
@@ -109,7 +112,7 @@ def wheel(phase):
         hedge(model, FR, *a, h=0.085, colour=LEAVES)
     ragged(model, FR, -0.32, -0.27, 0.8, 0.38, (52, 96, 52), foot=0.1)
     for s, p, h, r in ((-0.41, 0.4, 0.42, 0.2), (-0.26, 0.5, 0.16, 0.12)):
-        ragged(model, FR, s, p, h, r, (112, 128, 76), foot=0.1)
+        ragged(model, FR, s, p, h, r, (100, 116, 66), foot=0.1)
     for s, p, r in ((-0.05, 0.12, 0.09), (-0.2, 0.28, 0.08), (0.3, 0.42, 0.06)):
         shrub(model, FR, s, p, r, colour=LEAVES)
     return model

@@ -15,7 +15,7 @@ from tools.threed.props import (
 from tools.threed.render import Model
 from tools.threed.solids import add_block, add_face
 from tools.threed.textures import cloud, flowers, masonry, roofing, yard
-from tools.threed.trees import MOUND, SKIRTS, ragged
+from tools.threed.trees import MOUND, SKIRTS, clumped, ragged, tree
 
 DIMS = (1, 2)
 PLOT = plot_of(DIMS, (90, 1.24, 0.5))
@@ -68,21 +68,21 @@ def hall(model):
     front, back, top = -0.04, -1.02, 0.41
     glazed(model, ((front, 0.0), (front, 0.29), (front - 0.15, top),
                    (back + 0.15, top), (back, 0.29), (back, 0.0)),
-           -0.3, 0.47, 4, IRON, (186, 192, 190), 0.75, 0.02)
+           -0.3, 0.47, 4, IRON, (206, 212, 210), 0.6, 0.02)
     # The end towards the lower right is a wall of posts.
     for k in range(1, 6):
         s = front + (back - front) * k / 6
         limb(model, FR, [(s, 0.475, 0.0), (s, 0.475, top)], 0.022, IRON)
     for z in (0.02, 0.28):
         limb(model, FR, [(front, 0.475, z), (back, 0.475, z)], 0.02, IRON)
-    for p in (-0.05, 0.2):
+    for p in (0.08,):
         limb(model, FR, [(front - 0.15, p, top), (back + 0.15, p, top)], 0.026,
              IRON)
 
 
 def house(model):
     s0, s1, p0, p1 = 0.3, 0.98, -0.52, 0.16
-    pitched(model, FR, s0, s1, p0, p1, 0.33, 0.64,
+    pitched(model, FR, s0, s1, p0, p1, 0.34, 0.62,
             masonry(FR, BRICK, h=0.03, w=0.06), SLATE, wall_colour=BRICK,
             hip=0.32, over=0.09)
     lilac, blue = (226, 206, 250), (58, 86, 170)
@@ -100,7 +100,7 @@ def house(model):
     cream = (255, 232, 196)
     for f, wide in ((along(FR, 0.95, -0.17), 0.36),
                     (along(FR, 0.66, 0.12, 90), 0.24)):
-        a, b, low, high = -wide / 2, wide / 2, 0.37, 0.465
+        a, b, low, high = -wide / 2, wide / 2, 0.37, 0.49
         add_block(model, f, -0.1, 0.0, a, b, low, high, cream)
         sashes(model, f, "s", 0.0, (a / 2, b / 2), b - 0.02, low + 0.012,
                0.065, rows=1, glass=lilac, frame=(70, 74, 140))
@@ -109,14 +109,14 @@ def house(model):
                          f.world(-0.16, b, high + 0.05),
                          f.world(-0.16, a, high + 0.05)], SLATE,
                  outward=f.world(0, 0, 0), shader=roofing(f, SLATE))
-    add_block(model, FR, 0.36, 0.42, -0.24, -0.18, 0.4, 0.66, (250, 214, 176))
-    add_block(model, FR, 0.365, 0.415, -0.235, -0.185, 0.66, 0.68, (30, 26, 24))
+    add_block(model, FR, 0.36, 0.42, -0.2, -0.14, 0.4, 0.6, (250, 214, 176))
+    add_block(model, FR, 0.355, 0.425, -0.205, -0.135, 0.6, 0.63, (30, 26, 24))
 
 
 def lean_to(model):
     """White glass against the wall of the house."""
     s0, s1, p0, p1 = 0.43, 1.02, 0.16, 0.42
-    coat = behind_glass((214, 222, 220), 0.75)
+    coat = behind_glass((226, 232, 228), 0.5)
     middle = FR.world(0.7, 0.2, 0.05)
     section = ((p1, 0.0), (p1, 0.14), (p0, 0.26))
     for a, b in zip(section, section[1:]):
@@ -134,11 +134,11 @@ def lean_to(model):
 
 def garden(model):
     trunk = (168, 104, 46)
-    for s, p, h, r, colour in ((-0.02, -0.3, 1.08, 0.25, (80, 104, 20)),
-                               (0.1, -0.22, 0.74, 0.22, (80, 104, 20)),
-                               (0.2, 0.12, 0.64, 0.27, (104, 146, 68))):
-        ragged(model, FR, s, p, h, r, colour, MOUND, foot=0.3, bark=trunk)
-    ragged(model, FR, 0.22, -0.4, 0.95, 0.22, (86, 120, 84), SKIRTS, foot=0.1,
+    clumped(model, FR, 0.02, -0.28, 1.08, 0.31, (92, 116, 20), foot=0.34,
+            bark=trunk)
+    tree(model, FR, 0.18, 0.12, 0.62, 0.25, (122, 166, 82), MOUND, foot=0.12,
+         bark=trunk, dense=True)
+    ragged(model, FR, 0.24, -0.44, 0.92, 0.25, (86, 120, 84), SKIRTS, foot=0.1,
            evergreen=True)
     # The wire fence between the lean-to and the hall.
     for s in (0.3, 0.13):
