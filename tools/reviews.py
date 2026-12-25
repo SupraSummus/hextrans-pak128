@@ -11,6 +11,8 @@ A review is of an object as it is drawn: `devdocs/reviews.tsv` keeps the
 date, the object and a digest of its images, so an object that has
 changed since counts as not reviewed.  It says that the object was
 looked at, not that it is fine; what is wrong goes in `TODO.md`.
+The file holds the last review of each object, sorted by object,
+so that two branches that review different things seldom conflict.
 
 What has no review is listed first, then the oldest reviews, in random
 order within a date.  Add none on top of a `PAK_RENDER=fine` bake: the
@@ -96,6 +98,22 @@ def digest(o: Object) -> str:
     return h.hexdigest()[:12]
 
 
+def reviews() -> list[list[str]]:
+    """`[date, object, digest]` each."""
+    return [line.split("\t")
+            for line in LOG.read_text(encoding="utf-8").splitlines()]
+
+
+def add(drawn: list[tuple[str, str]]) -> None:
+    """A review of today in place of any before it."""
+    today, new = datetime.date.today().isoformat(), dict(drawn)
+    log = [row for row in reviews() if row[1] not in new]
+    log += [[today, path, d] for path, d in new.items()]
+    log.sort(key=lambda row: row[1])
+    LOG.write_text("".join("\t".join(row) + "\n" for row in log),
+                   encoding="utf-8", newline="\n")
+
+
 def main() -> None:
     ap = argparse.ArgumentParser(
         description=__doc__, formatter_class=argparse.RawTextHelpFormatter)
@@ -116,13 +134,9 @@ def main() -> None:
         drawn = [(o.path, d) for o, d in zip(objs, digests)]
 
     if a.add:
-        today = datetime.date.today().isoformat()
-        with LOG.open("a", encoding="utf-8", newline="\n") as f:
-            f.writelines(f"{today}\t{path}\t{d}\n" for path, d in drawn)
+        add(drawn)
 
-    log = sorted(line.split("\t")
-                 for line in LOG.read_text(encoding="utf-8").splitlines())
-    last = {(path, d): date for date, path, d in log}
+    last = {(path, d): date for date, path, d in reviews()}
     print(f"{sum(o in last for o in drawn)} of {len(drawn)} reviewed")
     random.shuffle(drawn)
     for o in sorted(drawn, key=lambda o: last.get(o, ""))[:a.n]:
