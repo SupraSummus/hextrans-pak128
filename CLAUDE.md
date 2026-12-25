@@ -191,9 +191,12 @@ The bake of a way or a building also writes the image block of its `.dat`.
   and the front lies a quarter of an edge ahead of the origin.
 - Player colours and lights are exact RGB values (`special_colours.py`),
   so these sprites are flat in the release bake too.
-- What parts a private car has is written by hand
-  (`hex_vehicles/kinds.py`, `cars.py`), and `fit.py` finds its numbers.
-  The other vehicles and the trees are built
+- A vehicle is measured off its pak128 sheet, as sections with bands of paint,
+  unless sections cannot draw it: a nose, a bonnet, a leaning drum.
+  Then its parts are written by hand and `fit.py` finds the numbers
+  (`hex_vehicles/cars.py`, `heads.py`, `lorries.py`),
+  or only its ends are (`wuppertal.py`).
+  The measured ones and the trees are built
   from `specs/*.json` and `trees.json`,
   which `measure.py` read off the pak128 sheets;
   the sheets are in the history only.
