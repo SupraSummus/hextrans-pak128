@@ -180,35 +180,15 @@ on a hex layouts 4 and 5 are two of the six sides, and 6 and 7 repeat 0 and 1.
 Next move: find out whether the engine could ask for a corner building
 where two roads meet, before anything is drawn.
 
-**A few factories are still squeezed onto the hexes.**
-`grain_mill` and `cow_farm` were narrowed by hand,
-before `Site.shrink` could make a whole model smaller,
-so their yards are too narrow for what stands in them.
-Next move: measure the plots again on the originals,
-and set `shrink=True`, as for `waste_disposal`.
+**The yard of `grain_mill` is too narrow.**
+It was cut by hand to the hexes, before `Site.shrink`:
+a strip of gravel 0.12 wide is missing before the mill and behind it.
+Next move: give it the plot of the original and `shrink=True`,
+if the mill, a fifth smaller, still reads well.
 
-**The streak on curved metal is weak.**
-In the flat bake `Material.sheen` goes by the cosine to the sun,
-one curve between the refinery's tanks and the mast of `wind_kraftwerk`.
-pak128's mast is white where the cosine is 0.5
-and the foot of the lean-to at `Geothermal powerplant_kraftwerk` dark:
-its streak lies where a surface comes nearest to the sun,
-whatever the cosine is there.
-So the mast darkens to 97 of 255 where pak128's falls to 3,
-and the vault and the lean-to of the power plant show no streak at all.
-On the hexes the sun stands behind what one sees,
-and an upright drum shows only the darker half of the curve.
-Next move: a curve by the share of the largest cosine the drum or vault has,
-known where `add_frustum`, `vaulted` and `lying_tank` build it,
-and a look at the hexes, where the front of a mast must not turn black.
-
-**Two factories miss a detail of their original.**
-`cotton_farm_w_fields`: the chimney stands on the ground outside the wall
-in pak128, and the grass along the barn grows in rows;
-the ladles of `steel_mill` are too neat,
-and the glow in its casting hall is a ball without a halo.
-Next move: the chimney and the tufts in `factories/hex_farms/scene.py`,
-measured on layouts 2 and 3 with `square_diff`.
+**The casting hall of `steel_mill` is too neat.**
+Its ladles stand in line, and the glow is a ball without a halo.
+Next move: the hall in `factories/hex_heavy/`, beside `square_diff`.
 
 **The mirrors of the solar trackers are a dish.**
 `SolarTrackerField` in pak128 is a fan of curved strips of glass,
