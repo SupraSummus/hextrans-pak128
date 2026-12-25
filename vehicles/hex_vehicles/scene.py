@@ -19,7 +19,7 @@ from tools.threed.sprite_diff import Sprite
 from tools.threed.sprite_kit import bake_headings, objects
 
 from . import bikes, body, cars, heads, lorries, parts, plane, sail, ship, \
-    team, transporter, vessels, wuppertal
+    team, transporter, vessels, wagons, wuppertal
 from .loads import loaded
 from .shapes import Shape, specs
 
@@ -58,7 +58,9 @@ TABLES = {"citycars": Table("citycars", "image", cars.SHAPES),
           "heads": Table("vehicles/rail-psg+mail", "emptyimage",
                          heads.SHAPES),
           "lorries": Table("vehicles/road-cargo", "emptyimage",
-                           lorries.SHAPES)}
+                           lorries.SHAPES),
+          "wagons": Table("vehicles/rail-cargo", "emptyimage",
+                          wagons.SHAPES)}
 
 # What is of parts too thin to be found in a drawing.
 BY_HAND = {**{name: partial(sail.model, name) for name in sail.SHIPS},

@@ -10,6 +10,7 @@ A part is `[paint, back, front]`, with a dict of what it has besides:
 `r`             how round its long edges are, from 0, a box, to 1
 `top`           the share of its width that it has at the top, 1 if not said
 `p`             how far from the middle it is, one on either side
+`only`          1 or -1 of these, the one on the left or on the right
 `row`           `[n, step]`: so many, so far from one another along `s`
 `wheel`         it is round seen from the side
 
@@ -53,6 +54,23 @@ def axles(s, d, p, row=(1, 0)):
                 wheel=True, row=row)]
 
 
+def drum(paints, s0, s1, wide, low, high, flat=0.4, end=1.5):
+    """A round vessel lying along the vehicle: its belly, its sides and its
+    crown, each with one of the `paints`, a side of the eight `flat` of its
+    width.  Its ends are drawn in by a pixel, over `end` of its length."""
+    def bands(s, less):
+        w, z0, z1 = wide - 2 * less, low + less, high - less
+        cut = (1 - flat) / 2 * (z1 - z0)
+        return ((s, w * flat, z0, z0 + cut), (s, w, z0 + cut, z1 - cut),
+                (s, w, z1 - cut, z1))
+    rings = [bands(s0, 1), bands(s0 + end, 0), bands(s1 - end, 0),
+             bands(s1, 1)]
+    return [hull(paint, back, front, top=top)
+            for a, b in zip(rings, rings[1:])
+            for paint, back, front, top in zip(paints, a, b,
+                                               (1 / flat, 1, flat))]
+
+
 @lru_cache(None)
 def outline(r: float) -> np.ndarray:
     """A square from -1 to 1, its corners rounded by the share `r`."""
@@ -71,8 +89,9 @@ def hulls(part) -> list[np.ndarray]:
     _, *sections, more = part if isinstance(part[-1], dict) else (*part, {})
     many, step = more.get("row", (1, 0))
     out = []
-    for p, k in product((more["p"], -more["p"]) if "p" in more else (0.0,),
-                        range(many)):
+    sides = (more["only"],) if "only" in more else (1, -1)
+    for p, k in product([way * more["p"] for way in sides]
+                        if "p" in more else (0.0,), range(many)):
         if more.get("wheel"):
             (s0, w, z0, z1), (s1, *_) = sections
             y, z = outline(1.0).T
