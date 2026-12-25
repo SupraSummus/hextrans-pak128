@@ -18,8 +18,9 @@ from typing import NamedTuple
 from tools.threed.sprite_diff import Sprite
 from tools.threed.sprite_kit import bake_headings, objects
 
-from . import bikes, body, cars, heads, parts, plane, sail, ship, team, \
-    transporter, vessels
+from . import bikes, body, cars, heads, lorries, parts, plane, sail, ship, \
+    team, transporter, vessels
+from .loads import loaded
 from .shapes import Shape, specs
 
 HERE = Path(__file__).resolve().parent
@@ -43,9 +44,10 @@ FAMILIES = {
 
 
 class Table(NamedTuple):
-    """Vehicles whose nose or bonnet sections cannot draw, such as cars and
-    some heads of trains: their parts are written by hand.  `fit.py` finds
-    the numbers, which are in `specs/` under the name of the table.
+    """Vehicles whose nose or bonnet sections cannot draw, such as cars,
+    lorries and some heads of trains: their parts are written by hand.
+    `fit.py` finds the rest, which is in `specs/` under the name of the
+    table.
     The rest is measured (`measure.py`)."""
     family: str
     key: str
@@ -54,7 +56,9 @@ class Table(NamedTuple):
 
 TABLES = {"citycars": Table("citycars", "image", cars.SHAPES),
           "heads": Table("vehicles/rail-psg+mail", "emptyimage",
-                         heads.SHAPES)}
+                         heads.SHAPES),
+          "lorries": Table("vehicles/road-cargo", "emptyimage",
+                           lorries.SHAPES)}
 
 # What is of parts too thin to be found in a drawing.
 BY_HAND = {**{name: partial(sail.model, name) for name in sail.SHIPS},
@@ -128,6 +132,8 @@ def states_of(family: str, keys, specs) -> dict:
                 for key in ("image", "emptyimage", "freightimage")
                 if any(k.startswith(key) for k in keys)}
     own = specs.get(name, {})
+    if own.get("emptyimage", {}).get("parts"):
+        own = loaded(keys, own["emptyimage"])
     return {key: partial(model, family, keys, spec, own.get("emptyimage"))
             for key, spec in own.items()}
 

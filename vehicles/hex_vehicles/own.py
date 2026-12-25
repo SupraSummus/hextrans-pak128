@@ -2,15 +2,15 @@
 a kind (`kinds.py`), with its numbers read off pak128's drawing."""
 from __future__ import annotations
 
+from .lorries import cab
 from .parts import axles, box, hull
 
 
 def lorry_cab(s0, s1):
     """The cab of the two dust carts."""
-    return [box("cab", s0, s1, 10, 3, 11), box("low", s0, s1 - 4, 10.2, 3, 5),
-            box("glass", s1 - 4, s1 - 1, 10.4, 7, 10),
-            box("glass", s1 - 7, s1 - 5, 10.4, 8, 10),
-            box("glass", s1 - 0.5, s1 + 0.2, 8, 7, 10.3),
+    return [*cab(s0, s1, 7, 10.3, window=(2, 1))(10.6),
+            box("cab", s1 - 5, s1 - 4, 10.2, 7, 10),
+            box("low", s0, s1 - 4, 10.2, 3, 5),
             box("head", s1, s1 + 0.2, 2, 3, 4, p=3.5),
             *axles(s0 + 4, 4, 4.8), *axles(-13, 4, 4.8, (2, 5))]
 
@@ -18,7 +18,7 @@ def lorry_cab(s0, s1):
 def dust_cart(m):
     return [*lorry_cab(9, 22),
             box("wall", -15, 9, 10, 3, 14),
-            box("roof", -15, 9, 10, 13.5, 14.5, r=0.3),
+            box("top", -15, 9, 10, 13.5, 14.5, r=0.3),
             box("skirt", -15, 9, 10.2, 3, 6),
             box("rib", -13, -12, 10.6, 3, 14, row=(8, 3)),
             box("tail", -22, -15, 10, 3, 12),
@@ -31,7 +31,7 @@ def dust_cart(m):
 def skip_lorry(m):
     return [*lorry_cab(7, 18),
             box("wall", -21, 2, 10, 3, 11), box("rim", -21, 2, 10, 11, 12),
-            box("load", -20, 1, 8, 11, 12.2),
+            box("heap", -20, 1, 8, 11, 12.2),
             box("rib", -20, -19, 10.3, 5, 11, row=(8, 3)),
             box("skirt", -21, 2, 10.4, 3, 5),
             box("lift", 4, 6, 10, 3, 12.5), box("frame", 2, 7, 9.6, 2, 8),

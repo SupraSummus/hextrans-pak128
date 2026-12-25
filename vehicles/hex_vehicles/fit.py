@@ -1,5 +1,7 @@
-"""Finds the measures of the shapes in a table (`cars.py`, `heads.py`)
-that look most like pak128's drawings, and the paints of each vehicle.
+"""Finds the measures of the shapes in a table (`cars.py`, `heads.py`,
+`lorries.py`) that look most like pak128's drawings, and the paints of each
+vehicle.  One without a start in `kinds.STARTS` has its numbers from a
+person; only the light on it and its paints are looked for.
 
     python3 -m vehicles.hex_vehicles.fit TABLE [NAME ...]
 
@@ -122,7 +124,8 @@ class Fit:
     def look(self, measures):
         """Which part shows in each pixel of each view, and how light."""
         spec = self.shape.spec(measures, {})
-        self.roles = list(dict.fromkeys(p[0] for p in spec["parts"]))
+        self.roles = list(dict.fromkeys(
+            p[0] for p in spec["parts"] if not p[0].startswith("load")))
         body = parts.build(spec | {"paints": {
             r: (i, 0, 0) for i, r in enumerate(self.roles)}})
         shown = body.shown
@@ -209,7 +212,7 @@ class Fit:
     def found(self) -> dict:
         seen = self.look(self.now)
         return {"measures": self.now, "paints": {
-            name: {r: [int(v) for v in p]
+            name: {r: np.array(p, int).tolist()
                    for r, p in self.paints(name, seen).items()}
             for name in self.cars}}
 
