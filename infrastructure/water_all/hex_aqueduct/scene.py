@@ -17,7 +17,7 @@ from tools.threed import bridge as br
 from tools.threed import viaduct as vd
 from tools.threed import way_surface as ws
 from tools.threed.frame import Frame
-from tools.threed.render import LIT
+from tools.threed.render import LIT, dot
 from tools.threed.solids import add_block, add_roof, add_solid
 from tools.threed.stonework import BLOCKS
 
@@ -76,7 +76,7 @@ class Lock:
         h, low, w = plan.reach, plan.ground, self.half_w
         end = -h + 2 * h * self.yard          # of the yard
         fr = plan.axis
-        near = 1 if np.dot(fr.v, plan.to_camera) > 1e-6 else -1
+        near = 1 if dot(fr.v, plan.to_camera) > 1e-6 else -1
         coat, inner = STONE.coat(fr), 0.36
         stone = STONE.colour
 
