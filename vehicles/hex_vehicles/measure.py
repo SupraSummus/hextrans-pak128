@@ -28,7 +28,9 @@ where they show (`front`, `back`), and what share of the width it takes
 its plan (`ends`), the `bevel` of its roof edge, the wheels of a road
 vehicle and its `lamps`, exact special colours.  Thin things over the
 roof (`posts`: funnels, masts, trolley poles; `arms`: pantographs) are
-told from it by a morphological opening.
+told from it by a morphological opening.  `light` is how bright its
+flanks and its ends are in the shade and in the sun (`daylight`), as each
+author lit a vehicle in a light of their own.
 
 What carries goods is read once more for its shape (`goods.py`): the
 sections of an open body have a floor `bed` lower than their boards, a
@@ -59,13 +61,17 @@ import numpy as np
 
 from tools.threed.old_sheets import REPO, REV
 from tools.threed.render import ELEV
+from tools.threed.special_colours import lit
 from tools.threed.sprite_diff import drawn_views
+from tools.threed.sprite_kit import Body
 
-from .body import abreast
-from .goods import refined
+from .body import COLLECTOR, abreast
+from .goods import DUMPED, refined
 from .measure_plane import measure_plane
-from .reading import Sheets, alike, bands, chosen, clusters, fit, fitted, tried
-from .scene import FAMILIES, model
+from .reading import (
+    Sheets, alike, bands, chosen, clusters, fit, fitted, overlaid, tried,
+)
+from .scene import FAMILIES, group, model
 from .sail import SHIPS
 from .ship import BOWS, STERNS, bare, housed
 
@@ -238,12 +244,18 @@ def held(pieces, gap) -> list:
     return up
 
 
+# How high and long a part is at least that belongs to the body, in px.  The
+# drawbar of a trailer is lower than the second of `HITCHED` leaves in, and
+# the chimney of an engine shorter than that of `STEAM`.
+BODY, HITCHED, STEAM = (2, 5), (5, 5), (2, 9)
+
+
 class Side:
     """A view of one side with the front turned to the right, so that
     columns count forwards: what it draws, the columns `x0` to `x1` of
     the body, its top in each, and the row of the ground."""
 
-    def __init__(self, sheets: Sheets, ref: str, left: bool):
+    def __init__(self, sheets: Sheets, ref: str, left: bool, least=BODY):
         self.sheets = sheets
         self.rgb, self.drawn = sheets.view(ref)
         at = sheets.cx
@@ -255,7 +267,7 @@ class Side:
             return
         self.body = opened(self.drawn, *(
             (3, RIG) if sheets.family.startswith("vehicles/ships")
-            else (2, 5)))
+            else least))
         solid = self.body.any(0)
         if solid.sum() < 6:
             self.body, solid = self.drawn, self.drawn.any(0)
@@ -267,6 +279,14 @@ class Side:
             self.ground = low
         # a drawbar is thinner than the opening keeps
         self.top = np.array([self.first(x) for x in range(self.x0, self.x1)])
+
+    def gap(self, end: int) -> int:
+        """How many rows over the ground the underside of the back (0) or
+        of the front (1) hangs."""
+        xs = range(self.x0, self.x0 + 2) if end == 0 \
+            else range(self.x1 - 2, self.x1)
+        low = max(np.nonzero(self.body[:, x])[0].max(initial=0) for x in xs)
+        return int(min(max(self.ground - low, 0), 6))
 
     def first(self, x: int) -> int:
         for mask in (self.body, self.drawn):
@@ -342,11 +362,30 @@ def painted(sheets: Sheets, views, width, by: int) -> dict | None:
 
 
 def measure_body(sheets: Sheets, keys, prefix) -> dict | None:
+    """The state `prefix` of an object: of the readings with all in the body
+    and with a drawbar or a chimney apart, the one that lies better."""
+    bodies = [BODY]
+    if sheets.road and not int(keys.get("power", 0)):
+        bodies.append(HITCHED)
+    if keys.get("engine_type", "").lower() == "steam" and not sheets.road:
+        bodies.append(STEAM)
+    found = [read for body in bodies
+             if (read := read_body(sheets, keys, prefix, body))]
+    if not found:
+        return None
+    _, spec, left = max(found, key=lambda read: read[0])
+    carries = sheets.family.endswith("cargo") and prefix == "emptyimage"
+    return refined(sheets, keys, left, spec) if carries else spec
+
+
+def read_body(sheets: Sheets, keys, prefix, least):
+    """How well it lies, the spec and its `Side`, whose body has only what
+    is as large as `least`."""
     at_sea = sheets.family.startswith("vehicles/ships")
     def key(h, other):
         return keys.get(f"{prefix}[{h}]") or keys[f"{prefix}[{other}]"]
-    left = Side(sheets, key("sw", "sw"), True)
-    right = Side(sheets, key("ne", "sw"), f"{prefix}[ne]" not in keys)
+    left = Side(sheets, key("sw", "sw"), True, least)
+    right = Side(sheets, key("ne", "sw"), f"{prefix}[ne]" not in keys, least)
     f_rgb, f_drawn = sheets.view(key("se", "se"))
     b_rgb, b_drawn = sheets.view(key("nw", "se"))
     if not left.drawn.any():
@@ -370,20 +409,37 @@ def measure_body(sheets: Sheets, keys, prefix) -> dict | None:
                      for d in (b_drawn, f_drawn)], "bevel": 0.12,
             "sections": out,
             "lamps": side_lamps(sheets, left, "left", out)
-            + side_lamps(sheets, right, "right", out)
-            + end_lamps(sheets, out[::-1], "front", f_rgb, f_drawn)
-            + end_lamps(sheets, out, "back", b_rgb, b_drawn),
+            + side_lamps(sheets, right, "right", out),
             "wheels": wheels(sheets, left) if sheets.road else [],
             "posts": [[s0, s1, round((lo - roof_px / 2) / sheets.side, 3),
                        round((hi - roof_px / 2) / sheets.side, 3), lean, 0.0,
                        colour] for s0, s1, lo, hi, lean, colour in
                       posts(thin, left.rgb, left.s_of, ground)]}, seams
+
+    def closed(under, spec):
+        """The `spec` with what its ends show, their lowest rows as many
+        over the ground as `under` says."""
+        secs = [{k: v for k, v in sec.items() if k not in ("front", "back")}
+                for sec in spec["sections"]]
+        lamps = [lamp for lamp in spec["lamps"]
+                 if lamp[0] not in ("front", "back")] \
+            + end_lamps(sheets, secs[::-1], "front", f_rgb, f_drawn,
+                        under[1]) \
+            + end_lamps(sheets, secs, "back", b_rgb, b_drawn, under[0])
+        if not at_sea:
+            poles = [p[-1] for p in spec["posts"]
+                     if p[4] and max(p[-1]) - min(p[-1]) > 60]
+            end_walls(sheets, secs[::-1], "front", f_rgb, f_drawn, poles,
+                      under[1])
+            end_walls(sheets, secs, "back", b_rgb, b_drawn, poles, under[0])
+        return {**spec, "sections": secs, "lamps": lamps}
     build = partial(model, sheets.family, keys)
     views = drawn_views(sheets, keys, prefix + "[%s]")
-    carries = sheets.family.endswith("cargo") and prefix == "emptyimage"
     if at_sea:
-        spec = measure_ship(sheets, key("sw", "sw"), build, views, described)
-        return refined(sheets, keys, left, spec) if carries else spec
+        spec = measure_ship(
+            sheets, key("sw", "sw"), build, views,
+            lambda cuts: (closed((0, 0), described(cuts)[0]), None))
+        return fit(build, views, spec), spec, left
 
     spec, seams = described(sections)
     out = spec["sections"]
@@ -392,14 +448,23 @@ def measure_body(sheets: Sheets, keys, prefix) -> dict | None:
                     for p in spec["posts"]) > 1:
         # a row of them are stakes, on either side
         spec["posts"] = [abreast(p, 0.9, spec["w"]) for p in spec["posts"]]
-    poles = [p[-1] for p in spec["posts"]
-             if p[4] and max(p[-1]) - min(p[-1]) > 60]
-    end_walls(sheets, out[::-1], "front", f_rgb, f_drawn, poles)
-    end_walls(sheets, out, "back", b_rgb, b_drawn, poles)
+    spec = closed((0, 0), spec)
     if keys.get("engine_type", "").lower() == "electric" \
             and not sheets.road:
         spec = pantographs(spec)
-    options = (other_ends, other_backs, other_places,
+
+    # Under the bumpers of a lorry or a bus one sees its wheels, but the ends
+    # of a train or a trailer hang as far over the ground as its sides do.
+    gaps = [0, 0] if sheets.road and int(keys.get("power", 0)) \
+        else [left.gap(end) for end in (0, 1)]
+
+    def hung(spec):
+        for under in {(0, gaps[1]), (gaps[0], 0), tuple(gaps)} - {(0, 0)}:
+            yield closed(under, spec)
+    # A heap of coal or grain is rough, though plain it may lie better.
+    rough = group(sheets.family, keys) == "tenders" or prefix != "emptyimage" \
+        and keys.get("freight", "").lower() in DUMPED
+    options = (other_ends, other_backs, other_places, other_funnels,
                *(partial(other_arms, i) for i in range(2)),
                *(partial(other_roofs, i) for i in range(len(out))),
                *((partial(other_widths, i, seen_widths(
@@ -408,11 +473,20 @@ def measure_body(sheets: Sheets, keys, prefix) -> dict | None:
                  if sheets.family in FRAMED),
                *((partial(plain_roofs, sheets, b_rgb, b_drawn, i), PLAIN)
                  # the glass of a car leans in, so it is in its roof's rows
-                 for i in range(len(out)) if sheets.family != "citycars"),
+                 for i in range(len(out))
+                 if sheets.family != "citycars" and not rough),
                *(partial(other_seams, i, paints)
-                 for i, paints in enumerate(seams)))
+                 for i, paints in enumerate(seams)),
+               hung)
     spec = fitted(build, views, spec, options)
-    return refined(sheets, keys, left, spec) if carries else spec
+    if not rough:
+        tops = [seen_roofs(sheets, end, up, spec) for up in (0, 3) for end in (
+            (b_rgb, b_drawn, gaps[0], 0), (f_rgb, f_drawn, gaps[1], 1))]
+        spec = fitted(build, views, spec, [
+            partial(other_tops, i, roofs)
+            for i, roofs in enumerate(zip(*tops))])
+    spec = lighted(build, views, spec)
+    return fit(build, views, spec), spec, left
 
 
 def measured_sections(left: Side, right: Side, width, cuts, level):
@@ -468,6 +542,7 @@ def measure_ship(sheets: Sheets, ref: str, build, views, described) -> dict:
 
 REACH = 0.003           # what a rig across the ship has to gain
 KINDS = "diamond", "ahead", "behind"
+DIAMOND = 0.06          # a shorter foot shows no four arms, only a clump
 
 
 def pantographs(spec) -> dict:
@@ -487,7 +562,13 @@ def pantographs(spec) -> dict:
             arms[-1][1:3] = [s1, max(high, z1)]
         else:
             arms.append([s0, s1, z1, KINDS[0], colour])
-    for arm in arms:            # an upright one has its knee somewhere
+    for arm in arms:
+        # What stands highest is the far end of the collector.
+        reach = COLLECTOR * spec["w"] * float(np.tan(ELEV))
+        arm[2] = round(max(arm[2] - reach, roof + 0.02), 3)
+        if arm[1] - arm[0] < DIAMOND:
+            arm[3] = KINDS[1]
+        # an upright one has its knee somewhere
         short = max(0.044 - (arm[1] - arm[0]), 0.0) / 2
         arm[:2] = [round(arm[0] - short, 3), round(arm[1] + short, 3)]
     return {**spec, "arms": arms, "posts": posts_}
@@ -495,7 +576,10 @@ def pantographs(spec) -> dict:
 
 def other_arms(i: int, spec):
     if i < len(arms := spec.get("arms", ())):
-        for kind in KINDS[1:]:
+        for kind in KINDS:
+            if kind == arms[i][3] or \
+                    kind == KINDS[0] and arms[i][1] - arms[i][0] < DIAMOND:
+                continue
             yield {**spec, "arms": [
                 [*arm[:3], kind, arm[4]] if k == i else arm
                 for k, arm in enumerate(arms)]}
@@ -512,16 +596,18 @@ def without_poles(rgb, lo, hi, poles):
     return rgb
 
 
-def end_walls(sheets: Sheets, secs, key: str, rgb, drawn, poles) -> None:
+def end_walls(sheets: Sheets, secs, key: str, rgb, drawn, poles,
+              under: int) -> None:
     """Paint the walls that a view along the vehicle shows, one wherever a
     section stands higher than the one before it: `key` of the section
     holds its bands, `[z, z, colour, stretches]`, the stretches
-    from left to right.  `secs` begin at the end that is seen."""
+    from left to right.  `secs` begin at the end that is seen, whose lowest
+    row is `under` rows over the ground."""
     if not drawn.any():
         return
     solid = opened(drawn, 2, 4)
     ys, xs = np.nonzero(solid if solid.any() else drawn)
-    ground, lo, hi = ys.max(), xs.min(), xs.max() + 1
+    ground, lo, hi = ys.max() + under, xs.min(), xs.max() + 1
     rgb = without_poles(rgb, lo, hi, poles)
     near = 0 if key == "back" else 1
     nose, below = secs[0]["s"][near], 0.0
@@ -532,7 +618,8 @@ def end_walls(sheets: Sheets, secs, key: str, rgb, drawn, poles) -> None:
         first, last = (int(round(up + z * sheets.side))
                        for z in (below, height))
         if last - first >= 2 and height > below + 0.005:
-            rows = [[tuple(rgb[y, x]) if y >= 0 and drawn[y, x] else None
+            rows = [[tuple(rgb[y, x]) if 0 <= y < len(rgb) and drawn[y, x]
+                     else None
                      for x in range(lo, hi)]
                     for y in range(ground - first, ground - last, -1)]
             sec[key] = [[round(z0 + below, 3), round(z1 + below, 3), *rest]
@@ -570,7 +657,8 @@ def lamps_of(rgb, drawn) -> list:
     return sorted(out) if len(out) <= 6 else []
 
 
-def end_lamps(sheets: Sheets, secs, where: str, rgb, drawn) -> list:
+def end_lamps(sheets: Sheets, secs, where: str, rgb, drawn,
+              under: int) -> list:
     """The lamps on the walls of `end_walls`, `[where, across, across, z,
     z, s, colour]`, across in shares of the width from left to right."""
     if not drawn.any():
@@ -578,7 +666,7 @@ def end_lamps(sheets: Sheets, secs, where: str, rgb, drawn) -> list:
     ys, xs = np.nonzero(opened(drawn, 2, 4))
     if not len(ys):
         return []
-    ground, lo, wide = ys.max() + 1, xs.min(), xs.max() + 1 - xs.min()
+    ground, lo, wide = ys.max() + 1 + under, xs.min(), xs.max() + 1 - xs.min()
     near = 0 if where == "back" else 1
     nose = secs[0]["s"][near]
     out = []
@@ -688,6 +776,50 @@ def other_roofs(i: int, spec):
               for a, b, *rest in half[::-1])])
 
 
+def seen_roofs(sheets: Sheets, end, up: int, spec) -> list:
+    """The roof of each section as a view along the vehicle shows it, the
+    `end` of it and whether that is the front, where its whole width is drawn,
+    rather than from the side, where a board hides what lies behind it.  The
+    wall before them was drawn `up` rows higher than the side has it."""
+    secs, n = spec["sections"], round(spec["w"] * sheets.unit)
+    roofs = [sec["roof"] for sec in secs]
+    rgb, drawn, under, front = end
+    solid = opened(drawn, 2, 4)
+    if not solid.any() or n < 5:
+        return roofs
+    ys, xs = np.nonzero(solid)
+    first, last = (secs[-1], secs[0]) if front else (secs[0], secs[-1])
+    nose, ground = first["s"][front], ys.max() + 1 + under
+
+    def row(s, h):
+        """How far over the ground such a place is."""
+        return abs(s - nose) * sheets.roof + h * sheets.side
+    wall = row(nose, first["h"][front])
+    far = row(last["s"][1 - front], last["h"][1 - front]) - wall
+    # Most were drawn a little longer than they are from the side.
+    long = min(max((ground - ys.min() - wall - up) / max(far, 1), 0.9), 1.25)
+    # from the left to the right
+    cols = np.clip(((xs.min() + xs.max() + 1) / 2 - n / 2
+                    + np.arange(n)).astype(int), xs.min(), xs.max())
+    cols = cols[::-1] if front else cols
+    for i, sec in enumerate(secs):
+        y0, y1 = (ground - wall - up - (row(s, h) - wall) * long
+                  for s, h in zip(sec["s"], sec["h"]))
+        k = max(round(abs(y1 - y0)), 1)
+        rows = np.clip(np.linspace(y0, y1, 2 * k + 1)[1::2], 0,
+                       len(rgb) - 1).astype(int)
+        px = [[tuple(rgb[y, x]) for y in rows if drawn[y, x]] for x in cols]
+        if "wide" not in sec and all(len(p) == k for p in px) \
+                and not hatched(roof := bands(px, n / spec["w"], 5)):
+            roofs[i] = roof
+    return roofs
+
+
+def other_tops(i: int, roofs, spec):
+    for roof in roofs:
+        yield with_section(spec, i, roof=roof)
+
+
 # Where one sees frames, boilers and tanks narrower than the vehicle, and
 # what a narrower section, or a ship cut at its outline alone, has to gain.
 FRAMED = "vehicles/rail-engines", "vehicles/road-cargo"
@@ -739,6 +871,11 @@ def other_widths(i: int, widths, spec):
     for wide in widths:
         for step in steps:
             yield with_section(spec, i, wide=wide, step=step)
+
+
+def other_funnels(spec):
+    """A chimney and a dome too low to be measured."""
+    yield {**spec, "funnel": True}
 
 
 def other_places(spec):
@@ -810,6 +947,51 @@ def other_lines(end: int, spec):
         lines = [*spec["lines"]]
         lines[end] = list(line)
         yield {**spec, "lines": lines}
+
+
+GLARE = 0.70, 1.35      # what is more is paint
+USUAL = 0.88, 1.05      # of all the vehicles
+
+
+def lighted(build, views, spec) -> dict:
+    """The `spec` in its own `daylight`, in the usual one or halfway: what is
+    of many paints may have been lit unevenly."""
+    own = daylight(build, views, spec)
+    return max(({**spec, "light": [[round(b + (a - b) * share, 2)
+                                    for a, b in zip(pair, USUAL)]
+                                   for pair in own]}
+                for share in (1.0, 0.5, 0.0)),
+               key=lambda other: fit(build, views, other))
+
+
+def daylight(build, views, spec) -> list[list[float]]:
+    """How bright the flanks and the ends are away from the sun and towards
+    it (`body.sunlight`): in the slanted views, over all that the drawings
+    and the model have of them."""
+    body = build(spec)
+    if not body.faces:
+        return [USUAL, USUAL]
+    plain, marks = Body(), Body()
+    plain.shown = marks.shown = lambda paint, *_: lit(paint, 1.0)
+    plain.faces = body.faces
+    for pts, n, _ in body.faces:
+        wall = abs(n[2]) < 0.5
+        marks.faces.append((pts, n, (1 + int(abs(n[0]) > abs(n[1]) and wall)
+                                    + 9 * (not wall), 0, 0)))
+    seen = np.zeros((2, 2, 2))      # flank or end, away or towards; ref, model
+    for h, ref in views.items():
+        if len(h) == 1:
+            ref_, got = overlaid(ref, plain, h)
+            _, mark = overlaid(ref, marks, h)
+            both = (ref_[..., 3] > 0) & (got[..., 3] > 0)
+            for end in (0, 1):
+                on = both & (mark[..., 0] == 1 + end)
+                # the sun is at the left of the picture
+                facing = int((h in "ns") == bool(end))
+                seen[end, facing] += [im[on][:, :3].sum(dtype=float)
+                                    for im in (ref_, got)]
+    return [[round(float(np.clip(a / b, *GLARE)), 2) if b else usual
+             for usual, (a, b) in zip(USUAL, pair)] for pair in seen]
 
 
 # --- Objects --------------------------------------------------------------------

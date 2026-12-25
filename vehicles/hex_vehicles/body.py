@@ -7,14 +7,43 @@ from __future__ import annotations
 import math
 
 from tools.threed.render import ELEV
+from tools.threed.special_colours import lit
 from tools.threed.sprite_kit import Body, Shades
 
 ARM = 0.016         # thickness of a pole, a pixel of the hex view
+COLLECTOR = 0.40    # half of a pantograph's, a share of the vehicle's width
 RIM = 0.010         # thickness of the boards round an open bed
 ROUND = 0.30        # share of the width a boiler's or a tank's bevel takes
 # A height is measured as if the roof were flat.  A barrel that ends as high
 # on the screen stands higher by this share of its width.
 BARREL = (1 - (1 - math.sin(ELEV)) / math.cos(ELEV)) / 2
+
+
+def sunlight(shares):
+    """The light on a vehicle whose drawings show its flanks and its ends,
+    `shares` of either, as bright turned away from the sun and towards it,
+    where the side view shows them as painted: `Body.shown`."""
+    def light(own, normal, sun):
+        x, y, z = normal
+        flat = math.hypot(x, y)
+        if flat < 1e-6:
+            return 1.0
+        towards = -(x * sun[0] + y * sun[1]) / flat / math.hypot(*sun[:2])
+        away, facing = shares[int(abs(own[0]) > abs(own[1]))]
+        half = math.sqrt(0.5)       # of the way: a wall square to the camera
+        wall = away + (1.0 - away) * max(towards, 0.0) / half \
+            if towards < half else \
+            1.0 + (facing - 1.0) * (towards - half) / (1.0 - half)
+        return wall + (1.0 - wall) * max(z, 0.0)
+
+    def shown(paint, own, normal, sun):
+        share = light(own, normal, sun)
+        if abs(share - 1.0) > 0.05 and len(set(paint)) == 1:
+            # The greys that do not darken at night are paint here, which
+            # pak128 shaded as any other.
+            paint = (*paint[:2], paint[2] - (paint[2] > 0))
+        return lit(paint, share)
+    return shown
 
 
 def pieces(stretches, colour):
@@ -44,6 +73,13 @@ def abreast(post, across, w):
     s0, s1, z0, z1, lean, _, colour = post
     up = across * w / 2 * math.tan(ELEV)
     return [s0, s1, round(z0 + up, 3), round(z1 - up, 3), lean, across, colour]
+
+
+def closed(roof) -> list:
+    """The bands of a `roof` that one cannot see through, as a boiler's."""
+    own = main_colour(roof)
+    return [[a, b, colour or own, [[p, q, c or own] for p, q, c in runs]]
+            for a, b, colour, runs in roof]
 
 
 class Plan:
@@ -309,7 +345,7 @@ def pantograph(m: Body, s0, s1, z0, z1, kind, w, colour) -> None:
         for p in sorted({out, -out}):
             m.bar((foot, p, z0), (s, p, knee), ARM, colour)
             m.bar((s, p, knee), (head, 0.5 * p, z1), ARM, colour)
-    m.bar((head, -0.42 * w, z1), (head, 0.42 * w, z1), ARM, colour)
+    m.bar((head, -COLLECTOR * w, z1), (head, COLLECTOR * w, z1), ARM, colour)
 
 
 def bed_ends(secs, i: int) -> tuple[bool, bool]:
@@ -322,6 +358,8 @@ def bed_ends(secs, i: int) -> tuple[bool, bool]:
 def build(spec, *, round_=()) -> Body:
     """`round_` holds the numbers of the sections with a round back."""
     m = Body()
+    if "light" in spec:
+        m.shown = sunlight(spec["light"])
     w, plan = spec["w"], Plan(spec)
     secs, parts = spec["sections"], []
     for i, sec in enumerate(secs):
@@ -329,7 +367,8 @@ def build(spec, *, round_=()) -> Body:
             across = share * w
             top = i in round_ and max(part["h"]) >= max(sec["h"])
             if top:
-                part = {**part, "h": [h + BARREL * across for h in part["h"]]}
+                part = {**part, "h": [h + BARREL * across for h in part["h"]],
+                        "roof": closed(part["roof"])}
             bevel = 0.0 if "bed" in part else \
                 (ROUND if top else spec["bevel"]) * across
             parts.append((i, part, share, bevel))
@@ -385,7 +424,9 @@ def build(spec, *, round_=()) -> Body:
             mid = (s0 + s1) / 2
             half = min(max(wide / 2, ARM / 2), 0.009 if across else 0.035)
             for p in places:
-                m.box(mid - half, mid + half, p - half, p + half, z0, z1,
+                # its far edge is what was measured
+                m.box(mid - half, mid + half, p - half, p + half, z0,
+                      z1 - (half - ARM / 2) * math.tan(ELEV),
                       colour)
     return m
 
@@ -413,7 +454,7 @@ def hang(m: Body, spec, beam) -> None:
                   beam + 0.010, WHEEL)
 
 
-def funnel(m: Body, spec, colour=(42, 42, 44)) -> None:
+def funnel(m: Body, spec) -> None:
     """Chimney near the front and a dome behind it, on an engine whose own
     were too low to measure."""
     front = spec["sections"][-1]["s"][1]
@@ -422,5 +463,7 @@ def funnel(m: Body, spec, colour=(42, 42, 44)) -> None:
         sec = next((x for x in spec["sections"] if x["s"][0] <= s < x["s"][1]),
                    spec["sections"][-1])
         z = max(sec["h"]) + BARREL * spec["w"]
+        colour = [int(0.7 * v) for v in main_colour(sec["roof"])
+                  or (60, 60, 60)]
         m.box(s - half, s + half, -half, half,
               z - 0.02, z + height, colour)

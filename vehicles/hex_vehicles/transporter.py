@@ -90,6 +90,8 @@ def build(name: str, spec, empty) -> Body:
     one."""
     f, loaded = FRAMES[name], spec is not empty
     m, plan = Body(), body.Plan(empty)
+    if "light" in empty:
+        m.shown = body.sunlight(empty["light"])
     s0, s1 = empty["sections"][0]["s"][0], empty["sections"][-1]["s"][1]
     long, p = s1 - s0, empty["w"] / 2
     q = p - 0.005               # the middle of a post

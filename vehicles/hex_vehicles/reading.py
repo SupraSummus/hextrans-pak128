@@ -4,6 +4,7 @@ choice of the best of a few specs."""
 from __future__ import annotations
 
 from functools import lru_cache
+from operator import add
 
 import numpy as np
 
@@ -43,6 +44,11 @@ class Sheets(Directory):
 
 def family_of(rgb) -> tuple | None:
     """What a special colour is one of: a player ramp or itself."""
+    return _family(tuple(rgb))
+
+
+@lru_cache(None)
+def _family(rgb):
     rgb = tuple(int(c) for c in rgb)
     for i, ramp in enumerate(PLAYER):
         if rgb in ramp:
@@ -55,6 +61,7 @@ def clusters(pixels):
     `(labels, colours)`, the most common first."""
     groups, labels = [], []
     for p in pixels:
+        p = p and tuple(map(float, p))  # not of numpy's, which are slow
         fam = None if p is None else family_of(p)
         for i, g in enumerate(groups):
             if p is None or g["gap"]:
@@ -62,13 +69,17 @@ def clusters(pixels):
             elif fam or g["fam"]:
                 same = fam == g["fam"]
             else:
-                same = np.abs(np.mean(g["px"], 0) - p).sum() < 60
+                n = len(g["px"])
+                same = sum(abs(t / n - v) for t, v in zip(g["sum"], p)) < 60
             if same:
                 break
         else:
-            groups.append({"gap": p is None, "fam": fam, "px": []})
+            groups.append({"gap": p is None, "fam": fam, "px": [],
+                           "sum": (0.0, 0.0, 0.0)})
             i = len(groups) - 1
         groups[i]["px"].append(p)
+        if p is not None:
+            groups[i]["sum"] = tuple(map(add, groups[i]["sum"], p))
         labels.append(i)
     order = sorted(range(len(groups)), key=lambda i: -len(groups[i]["px"]))
     rank = {g: r for r, g in enumerate(order)}
@@ -84,7 +95,7 @@ def colour_of(group):
         at = np.mean([ramp.index(tuple(int(c) for c in p))
                       for p in group["px"]])
         return list(ramp[int(round(at))])
-    return [int(round(c)) for c in np.mean(group["px"], 0)]
+    return [int(round(t / len(group["px"]))) for t in group["sum"]]
 
 
 def alike(a, b, tol=45) -> bool:
@@ -125,7 +136,8 @@ def band_of(rows):
             _, colours = clusters(col)
             columns.append(tuple(colours[0]))
         else:
-            columns.append(tuple(np.mean(col, 0)))
+            columns.append(tuple(sum(map(float, c)) / len(col)
+                                 for c in zip(*col)))
     labels, colours = clusters(columns)
     share = np.bincount(labels, minlength=len(colours)) / n
     colours = [c for c, f in zip(colours, share) if f >= 0.05][:COLOURS] \
@@ -147,7 +159,8 @@ def error(a, b) -> float:
     if a is None or b is None:
         return 0.0 if a is b else GAP_ERROR
     miss = OWNER_ERROR if owners(a) != owners(b) else 0.0
-    return miss + sum(abs(x - y) for x, y in zip(a, b)) / 3
+    (x, y, z), (u, v, w) = a, b
+    return miss + (abs(x - u) + abs(y - v) + abs(z - w)) / 3
 
 
 @lru_cache(None)
@@ -158,7 +171,7 @@ def _owners(rgb):
 
 def owners(rgb):
     """The player ramp a colour is of, or None."""
-    return _owners(tuple(float(c) for c in rgb))
+    return _owners(tuple(rgb))
 
 
 def bands(rows, unit, most):
@@ -166,6 +179,7 @@ def bands(rows, unit, most):
     bands `[from, to, colour, stretches]`, the split with the
     least error."""
     n = len(rows)
+    rows = [[p and tuple(map(float, p)) for p in row] for row in rows]
     fits = {(a, b): band_of(rows[a:b])
             for a in range(n) for b in range(a + 1, n + 1)}
     cost = BAND_COST * len(rows[0])

@@ -32,6 +32,7 @@ def racked(name: str, spec) -> dict:
     wagon = {"s": [s0, s1], "h": [foot + 0.008, foot + 0.008],
              "side": [[0.0, 0.030, None, []], [0.030, foot, FRAME, []]],
              "roof": [[0.0, 1.0, floor, []]]}
+    wagon["front"] = wagon["back"] = wagon["side"]
     wheels = [[s0 + share * (s1 - s0), 0.022, (12, 12, 11), (78, 78, 78)]
               for share in WHEELS]
     return {**spec, "sections": [wagon], "wheels": wheels,

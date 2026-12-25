@@ -16,10 +16,11 @@ from .reading import Sheets, fit
 from .scene import model
 
 # Goods that lie in an open body, and that may travel in a tank.
-DUMPED, POURED = ("kohle",), ("milk", "cement", "concrete")
+DUMPED, POURED = ("kohle", "grain"), ("milk", "cement", "concrete")
 # A body of the shape its goods ask for may lie this much worse over the
 # drawings than a closed box, whose paint is of what was drawn inside.
 SLACK = 0.1
+LIDS = 0.0             # the same of grain on a train, which may be covered
 HATCHES = 0.03         # the same of a ship: a hold may be shut
 
 
@@ -41,8 +42,9 @@ def refined(sheets: Sheets, keys, side, spec) -> dict:
         return best[2] if best and best[0] > fit(build, views, spec) - slack \
             else spec
     if goods in DUMPED:
-        return shaped(spec, other_beds(spec), HATCHES if "deck" in spec
-                      else SLACK)
+        slack = HATCHES if "deck" in spec else \
+            LIDS if goods == "grain" and not sheets.road else SLACK
+        return shaped(spec, other_beds(spec), slack)
     if "deck" in spec:
         return spec
     vats = shaped(spec, other_vats(side, sheets, spec), SLACK)
