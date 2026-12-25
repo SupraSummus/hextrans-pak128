@@ -19,7 +19,7 @@ from tools.threed.sprite_diff import Sprite
 from tools.threed.sprite_kit import bake_headings, objects
 
 from . import bikes, body, cars, heads, lorries, parts, plane, sail, ship, \
-    team, transporter, vessels
+    team, transporter, vessels, wuppertal
 from .loads import loaded
 from .shapes import Shape, specs
 
@@ -94,7 +94,9 @@ def model(family: str, keys, spec, empty=None):
     if m := team.model(name, spec):
         return m
     if family == "vehicles/monorail":
-        m = body.build({**spec, "posts": [], "arms": []})
+        bare = {**spec, "posts": [], "arms": []}
+        m = wuppertal.build(name, bare) if name in wuppertal.ENDS \
+            else body.build(bare)
         body.hang(m, spec, BEAM)
         return m
     if family.startswith("vehicles/road") and engine == "electric":
