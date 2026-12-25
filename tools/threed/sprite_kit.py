@@ -22,7 +22,6 @@ from .render import (
     dot, hex_view, unit,
 )
 from .render_cache import cached
-from .solids import steady
 from .special_colours import lit
 
 # The headings in the order the engine has them, clockwise from SE.
@@ -153,11 +152,11 @@ class Body:
                            pts[i + 1][k]],
                           colours(i, (turn[k] + turn[k + 1]) / 2), mid)
 
-    def posed(self, angle: float, view, sun) -> Model:
-        """Turned by `angle` radians, with the faces that `view` shows."""
-        m = Model()
+    def posed(self, angle: float, view, sun):
+        """The faces that `view` shows of it turned by `angle` radians:
+        `(corners, colours)`, four points and a colour to each."""
         if not self.faces:
-            return m
+            return np.empty((0, 4, 3)), np.empty((0, 3), np.uint8)
         c, s = math.cos(angle), math.sin(angle)
         eye = view.to_camera()
         pts, normals = (np.array(part) for part in list(zip(*self.faces))[:2])
@@ -170,54 +169,66 @@ class Body:
         towards = normals[:, 0] * eye[0] + normals[:, 1] * eye[1] \
             + normals[:, 2] * eye[2]
         # what is turned away is not drawn; one sees through a gap
-        for i in np.nonzero(towards > 1e-9)[0]:
+        seen = np.nonzero(towards > 1e-9)[0]
+        colours = []
+        for i, normal in zip(seen.tolist(), normals[seen].tolist()):
             _, own, colour = self.faces[i]
-            normal = normals[i].tolist()
-            paint = lit(colour.of(normal, eye, sun), 1.0) \
-                if isinstance(colour, Shades) \
-                else self.shown(colour, own, normal, sun)
-            m.add_quad([tuple(v) for v in pts[i].tolist()], paint)
-        return steady(m)
+            colours.append(lit(colour.of(normal, eye, sun), 1.0)
+                           if isinstance(colour, Shades)
+                           else self.shown(colour, own, normal, sun))
+        # rounded for the reason `solids.steady` gives
+        return (pts[seen].round(9),
+                np.array(colours, np.uint8).reshape(-1, 3))
 
     def draw(self, heading: str, camera: SpriteCamera) -> np.ndarray:
         view = hex_view(HexGeom())
-        m = self.posed(ANGLES[heading], view, HEX_SUN_DIR)
-        return painted(m.verts, m.quads, view, camera.size,
-                       (camera.cx, camera.cy))
+        return painted(*self.posed(ANGLES[heading], view, HEX_SUN_DIR),
+                       view, camera.size, (camera.cx, camera.cy))
 
     def draw_square(self, heading: str, size: int) -> np.ndarray:
         """The view of it that pak128 has, in the middle of `size` px;
         `heading` is "" for what has none.  Not kept as other images are
         (`render_cache.py`), for a fit looks at each of many once."""
-        m = self.posed(SQUARE_ANGLES.get(heading, SQUARE_STILL), SQUARE_VIEW,
-                       SUN_DIR)
-        return painted.__wrapped__(m.verts, m.quads, SQUARE_VIEW, size,
-                                   (size / 2, size / 2))
+        return painted.__wrapped__(
+            *self.posed(SQUARE_ANGLES.get(heading, SQUARE_STILL), SQUARE_VIEW,
+                        SUN_DIR), SQUARE_VIEW, size, (size / 2, size / 2))
 
 
 @cached
-def painted(verts, quads, view, size: int, middle) -> np.ndarray:
-    """What `render` makes of a model whose light is in its colours, in a
+def painted(corners, colours, view, size: int, middle) -> np.ndarray:
+    """What `render` makes of faces whose light is in their colours, in a
     cell `size` square with the origin at `middle`, many times faster: no
     plan to clip by, no shader, no light, and all triangles at once."""
     rgba = np.zeros((size, size, 4), np.uint8)
-    if not verts:
+    if not len(corners):
         return rgba
-    corners = np.array([q[:4] for q in quads])[:, [0, 1, 2, 0, 2, 3]]
-    colours = np.array([q[4] for q in quads], np.uint8).repeat(2, 0)
-    screen = view.screen(np.array(verts), *middle)
-    x, y, z = screen[corners].reshape(-1, 3, 3).transpose(2, 1, 0)
+    colours = colours.repeat(2, 0)
+    screen = view.screen(corners, *middle)[:, [0, 1, 2, 0, 2, 3]]
+    x, y, z = screen.reshape(-1, 3, 3).transpose(2, 1, 0)
     area = (y[1] - y[2]) * (x[0] - x[2]) + (x[2] - x[1]) * (y[0] - y[2])
 
-    # Every pixel of the box round every triangle `t`, in their order.
-    x0, y0 = (np.maximum(np.floor(v.min(0)), 0).astype(int) for v in (x, y))
-    x1, y1 = (np.minimum(np.ceil(v.max(0)), size - 1).astype(int)
-              for v in (x, y))
-    wide, high = np.maximum(x1 - x0 + 1, 0), np.maximum(y1 - y0 + 1, 0)
-    many = np.where(np.abs(area) < 1e-9, 0, wide * high)
-    t = np.arange(len(many)).repeat(many)
-    k = np.arange(len(t)) - (np.cumsum(many) - many).repeat(many)
-    row, col = y0[t] + k // wide[t], x0[t] + k % wide[t]
+    def runs(first, last):
+        """Every number of each run `first` to `last`, and whose it is."""
+        many = np.maximum(last - first + 1, 0)
+        of = np.arange(len(many)).repeat(many)
+        return first[of] + np.arange(len(of)) \
+            - (np.cumsum(many) - many)[of], of
+
+    # Every row of pixels each triangle `t` reaches, and in it the pixels
+    # between its sides, with one to spare at both ends, in their order.
+    y0 = np.maximum(np.floor(y.min(0)), 0).astype(int)
+    y1 = np.minimum(np.ceil(y.max(0)), size - 1).astype(int)
+    row, t = runs(y0, np.where(np.abs(area) < 1e-9, -1, y1))
+    x_, y_, rise = x[:, t], y[:, t], np.roll(y, -1, 0)[:, t] - y[:, t]
+    with np.errstate(divide="ignore", invalid="ignore"):
+        way = (row + 0.5 - y_) / rise
+    side = x_ + way.clip(0, 1) * (np.roll(x_, -1, 0) - x_)
+    off = ~((way >= -0.01) & (way <= 1.01))
+    x0 = np.where(off, size, side).min(0)
+    x1 = np.where(off, -1, side).max(0)
+    col, of = runs(np.maximum(np.floor(x0) - 1, 0).astype(int),
+                   np.minimum(np.ceil(x1) + 1, size - 1).astype(int))
+    row, t = row[of], t[of]
 
     # Those inside it, and how near they are.
     x, y, z = x[:, t], y[:, t], z[:, t]

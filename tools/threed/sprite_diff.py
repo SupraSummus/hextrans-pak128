@@ -80,18 +80,29 @@ def views_of(sprite: Sprite) -> dict[str, np.ndarray]:
     return drawn_views(old, objects[sprite.name], sprite.key)
 
 
-def overlaid(ref: np.ndarray, body: Body, heading: str):
-    """`(ref, model)` on a canvas, the model where it overlaps most."""
+@functools.lru_cache(64)
+def on_canvas(shape, data: bytes):
+    """A drawing in the middle of a square canvas, and the transform of its
+    outline: a fit lays many models over each drawing."""
+    ref = np.frombuffer(data, np.uint8).reshape(shape)
     ys, xs = np.nonzero(ref[..., 3])
     ref = ref[ys.min():ys.max() + 1, xs.min():xs.max() + 1]
     h, w = ref.shape[:2]
     # Room for a model twice as large, and its way from the origin.
     n = (2 * max(h, w) + 71) // 32 * 32
-    got = body.draw_square(heading, n)
-    canvas = np.zeros_like(got)
+    canvas = np.zeros((n, n, 4), np.uint8)
     top, left = (n - h) // 2, (n - w) // 2
     canvas[top:top + h, left:left + w] = ref
-    a, b = (np.fft.rfft2(im[..., 3] > 0) for im in (canvas, got))
+    canvas.flags.writeable = False
+    return canvas, np.fft.rfft2(canvas[..., 3] > 0)
+
+
+def overlaid(ref: np.ndarray, body: Body, heading: str):
+    """`(ref, model)` on a canvas, the model where it overlaps most."""
+    canvas, a = on_canvas(ref.shape, ref.tobytes())
+    n = len(canvas)
+    got = body.draw_square(heading, n)
+    b = np.fft.rfft2(got[..., 3] > 0)
     both = np.fft.irfft2(a * np.conj(b), (n, n)).round()
     dy, dx = np.unravel_index(both.argmax(), both.shape)
     return canvas, np.roll(got, (dy, dx), (0, 1))
