@@ -123,6 +123,7 @@ where the tree breaks one, that is debt.
 - A model lives in a directory of its own next to the asset it generates,
   its bake in `scene.py`, or `build_pakset.py` for the ground tiles.
   `python3 -m tools.bake_all` runs them all.
+  The tiers of a way, bridge or tunnel are one table in one `scene.py`.
 - Rendering, projection, kits of parts and diffing are in `tools/threed/`.
 - `devdocs/reviews.tsv` records which objects were reviewed and when.
   `python3 -m tools.reviews` suggests what to look at next
@@ -151,11 +152,11 @@ where the tree breaks one, that is debt.
 | Asset | Look at | Shared code |
 | --- | --- | --- |
 | ground tile | `landscape/grounds/texture_lightmap/` | `hex_synth.py` |
-| track | `infrastructure/rail_tracks/rail_params.py` | `way_topology.py`, `way_bake.py` |
-| road, canal, river | `infrastructure/roads/road_params.py`, `devdocs/hex-road-style.md` | `way_surface.py`, `way_bake.py`, `way_preview.py` |
+| track | `infrastructure/rail_tracks/hex_rail_tracks/`, `rail_params.py` | `way_topology.py`, `way_bake.py` |
+| road, canal, river | `infrastructure/roads/hex_roads/`, `road_params.py`, `devdocs/hex-road-style.md` | `way_surface.py`, `way_bake.py`, `way_preview.py` |
 | elevated road or track | `infrastructure/road_elevated/hex_road_elevated/` | `viaduct.py`, `stonework.py` |
-| bridge | `infrastructure/rail_bridges/rail_060_bridge/`, `infrastructure/road_bridges/hex_road_bridges/` | `bridge.py`, `road_bridge.py`, `viaduct.py` |
-| tunnel | `infrastructure/tunnel_params.py` | `stonework.py`, `viaduct.py` |
+| bridge | `infrastructure/rail_bridges/hex_rail_bridges/`, `infrastructure/road_bridges/hex_road_bridges/` | `bridge.py`, `viaduct.py` |
+| tunnel | `infrastructure/rail_tunnels/hex_rail_tunnels/`, `infrastructure/tunnel_params.py` | `stonework.py`, `viaduct.py` |
 | way object, power line | `infrastructure/catenary_all/hex_catenary/`, `infrastructure/powerlines/hex_powerlines/` (176 px cells) | `wires.py`, `way_bake.py`, `way_topology.py` |
 | sign, signal | `infrastructure/road_signs/hex_road_signs/`, `infrastructure/rail_signals/hex_rail_signals/` | `signs.py`, `building_kit.bake_keyed` |
 | crossing | `infrastructure/road_rail_crossings/hex_crossings/`, `infrastructure/road_water_crossings/hex_drawbridges/` | `crossing.py` |
