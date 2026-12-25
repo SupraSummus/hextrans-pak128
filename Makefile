@@ -72,7 +72,6 @@ DIRS128 += landscape/grounds/texture_slope
 DIRS128 += landscape/grounds/water_ani
 DIRS128 += landscape/grounds/way_ground
 DIRS128 += landscape/rivers
-DIRS128 += landscape/trees
 DIRS128 += special_buildings/city
 DIRS128 += special_buildings/city/no-winter
 DIRS128 += special_buildings/landscape
@@ -90,6 +89,7 @@ DIRS128 += vehicles/trams
 
 DIRS176 :=
 DIRS176 += infrastructure/powerlines
+DIRS176 += landscape/trees
 DIRS176 += vehicles/airplanes
 
 DIRS250 :=
