@@ -1,5 +1,5 @@
-"""Bake a scene of multi-tile buildings, factories or any other object
-that takes `Dims`, with a winter image and phases of an animation.
+"""Bake a scene of buildings, factories or any other object that takes
+`Dims`, with a winter image and phases of an animation.
 
 A scene lists its buildings in `SITES`, `name: Site(...)`, and ends in
 `main(SITES, root)`.
@@ -7,7 +7,6 @@ A scene lists its buildings in `SITES`, `name: Site(...)`, and ends in
 from __future__ import annotations
 
 import argparse
-import re
 from pathlib import Path
 from typing import Callable, NamedTuple
 
@@ -17,19 +16,19 @@ from .building_kit import (
     LAYOUTS, bake_tiles, outside_distance, preview, rewrite_images,
     set_layouts)
 from .factory_kit import outside_plot, set_smoke
+from .frame import Frame
 from .render import Model
 from .snow import under_snow
-
-# Room for the tallest.  The grain of the paint shifts with it.
-LEVELS = 6
 
 
 class Site(NamedTuple):
     """`stem` names the `.dat` under the scene's root.  `build` gives the
     model facing S, or it and the mouth of its chimney; with `phases` it
     is called with the phase, `0 .. phases - 1`, each shown for
-    `frame_ms`.  `plot` is `props.plot_of`'s, `None` when the ground
-    covers the whole footprint (`building_kit.apron`).
+    `frame_ms`.  `plot` is `props.plot_of`'s: the engine may move the
+    corners of the tiles outside it (`building_kit.free_corners`).
+    Without one it moves none: the ground covers them all, or the plot is
+    that of a single tile (`one_tile`).
     `winter` bakes the model under snow (`snow.under_snow`) as the second
     season; a function in its place builds the model of a site that
     changes more than that.
@@ -38,7 +37,9 @@ class Site(NamedTuple):
     `dug`: the model reaches below z = 0, into the ground
     (`HexCamera.dug`).
     `sheet` names the image, less its `_hex`, where a `.dat` holds more
-    than one building."""
+    than one building.
+    `layouts` fewer than all six are for a building that pak128 shows
+    from one side only, or two."""
     stem: str
     dims: tuple[int, int]
     build: Callable
@@ -49,6 +50,18 @@ class Site(NamedTuple):
     shrink: bool = False
     dug: bool = False
     sheet: str | None = None
+    layouts: int = LAYOUTS
+
+
+def one_tile(draw: Callable, fr: Frame = Frame((1.0, 0.0))) -> Callable:
+    """The `build` of a `Site` of one tile that `draw(model, fr)`, with
+    phases `draw(model, fr, phase)`, draws on its plot (`plot.PLOT`); its
+    front looks along `-p`, unless the scene gives another frame."""
+    def build(*phase):
+        model = Model()
+        draw(model, fr, *phase)
+        return model
+    return build
 
 
 def scaled(model: Model, k: float, about=(0.0, 0.0)) -> Model:
@@ -108,9 +121,6 @@ def models(site: Site, snow=False,
     return out, mouth
 
 
-IMAGE = re.compile(r"\[0\]\[0\]=")
-
-
 def is_factory(dat: Path, name: str) -> bool:
     kind = None
     for line in dat.read_text(errors="replace").splitlines():
@@ -130,28 +140,25 @@ def bake_site(name: str, site: Site, root: Path) -> None:
     lines = []
     for season in range(1 + bool(site.winter)):
         phases, mouth = models(site, snow=bool(season))
-        for k, model in enumerate(phases):
-            tag = ("_winter" if season else "") + (f"_{k}" if k else "")
-            got = bake_tiles(
-                model, site.dims,
-                dat.with_name(f"{site.sheet or dat.stem}_hex{tag}.png"),
-                levels=LEVELS, leave_out=factory,
-                uncovered=outside_plot(*plot) if plot else None,
-                dug=site.dug)
-            lines += [IMAGE.sub(f"[{k}][{season}]=", line, count=1)
-                      for line in got
-                      if line.startswith("BackImage") or not (k or season)]
+        got = bake_tiles(
+            phases, site.dims, dat.with_name(
+                f"{site.sheet or dat.stem}_hex{'_winter' * season}.png"),
+            layouts=site.layouts, season=season, leave_out=factory,
+            uncovered=outside_plot(*plot) if plot else None, dug=site.dug)
+        # The footprint is that of the summer.
+        lines += [line for line in got
+                  if line.startswith("BackImage") or not season]
     if site.phases > 1:
         lines.insert(0, f"animation_time={site.frame_ms}")
     rewrite_images(dat, {name: lines})
-    set_layouts(dat, {name: LAYOUTS})
+    set_layouts(dat, {name: site.layouts})
     if mouth is not None:
-        set_smoke(dat, mouth, site.dims, LAYOUTS)
+        set_smoke(dat, mouth, site.dims, site.layouts)
 
 
 def main(sites: dict[str, Site], root: Path, bake=bake_site) -> None:
     """The command line of a scene: bake, or `--preview FILE` to draw
-    each building on grass in its six layouts instead, its winter too.
+    each building on grass in its layouts instead, its winter too.
     A scene with a building that takes more passes a `bake` of its own."""
     ap = argparse.ArgumentParser()
     ap.add_argument("names", nargs="*", help="only these buildings")
@@ -164,6 +171,6 @@ def main(sites: dict[str, Site], root: Path, bake=bake_site) -> None:
                 tag = f"{name}_winter" if season else name
                 preview(models(site, snow=bool(season))[0][:1], site.dims,
                         a.preview.with_stem(f"{a.preview.stem}_{tag}"),
-                        layouts=LAYOUTS, levels=LEVELS, dug=site.dug)
+                        layouts=site.layouts, dug=site.dug)
         else:
             bake(name, site, root)

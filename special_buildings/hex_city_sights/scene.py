@@ -36,7 +36,7 @@ from tools.threed.sights import (
 from tools.threed.sites import Site, main
 from tools.threed.solids import (
     add_block, add_face, add_frustum, add_roof, add_solid, add_spheroid)
-from tools.threed.square_diff import all_sides
+from tools.threed.square_diff import sides
 from tools.threed.textures import (
     curtain, felt, glazing, masonry, render_coat, roofing, seams, sheeting,
     stripes, windows, yard)
@@ -688,8 +688,7 @@ def square_views():
                                     ("HIGH_SCHOOL_1", 30, 2),
                                     ("HIGH_SCHOOL_2", 30, 2),
                                     ("ELEMENTARY_SCHOOL_2", 30, 2))
-            for v in all_sides(__name__, name, "special_buildings/"
-                               f"{SITES[name].stem}.dat/{name}", turn)[:n]]
+            for v in sides(__name__, name, turn, range(n))]
 
 
 if __name__ == "__main__":

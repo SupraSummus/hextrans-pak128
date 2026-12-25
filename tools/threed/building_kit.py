@@ -6,6 +6,7 @@ from __future__ import annotations
 
 import math
 import re
+from functools import partial
 from pathlib import Path
 from typing import Iterable
 
@@ -125,12 +126,13 @@ def add_beam(model, a, b, w, color, *, up=(0.0, 0.0, 1.0), **kw):
 
 # --- Bake ---------------------------------------------------------------------
 
-def bake_tiles(model: Model, dims, out_png: Path, *, levels: int = 4,
-               uncovered=None, leave_out: bool = False,
-               **camera) -> list[str]:
-    """Write the atlas of `model` sliced over `dims` tiles, one column
-    per tile of each of the `LAYOUTS` and one row per height;
-    return the `.dat` image lines.  `model` faces S on layout 0, the
+def bake_tiles(phases: list[Model], dims, out_png: Path, *,
+               layouts: int = LAYOUTS, season: int = 0, uncovered=None,
+               leave_out: bool = False, **camera) -> list[str]:
+    """Write the atlas of a building sliced over `dims` tiles, one column
+    per tile of each layout and one row per height, and under them the
+    cells that move, once more for every later one of its `phases`;
+    return the `.dat` image lines.  A model faces S on layout 0, the
     other layouts turn it (`building.layout_turn`).  With `leave_out`,
     a tile outside the hexagon round the tiles the model draws on is
     left out of the footprint (`cell[l][y][x]=0`), free for roads and
@@ -139,31 +141,41 @@ def bake_tiles(model: Model, dims, out_png: Path, *, levels: int = 4,
     (`building_desc_t::init_cells`).
     `uncovered`, true at the plan points of layout 0 the images leave
     uncovered, frees the tile corners there (`free_corners`).
-    `levels` is the most heights a tile may take; `camera` goes to
-    `HexCamera`."""
-    tiles = {(lo, x, y): stack for lo in range(LAYOUTS)
-             for (x, y), stack in render_tiles(model, dims, levels=levels,
-                                               ambient=AMBIENT, layout=lo,
-                                               **camera).items()}
-    kept = {key for lo in range(LAYOUTS)
-            for key in hex_hull(lo, dims, [k for k, s in tiles.items()
-                                           if k[0] == lo and s], tiles)
-            } if leave_out else set(tiles)
-    if len({sum(k[0] == lo for k in kept) for lo in range(LAYOUTS)}) > 1:
+    `camera` goes to `HexCamera`."""
+    stacks = [{(lo, x, y): stack for lo in range(layouts)
+               for (x, y), stack in render_tiles(
+                   model, dims, ambient=AMBIENT, layout=lo, **camera).items()}
+              for model in phases]
+    keys = list(stacks[0])
+    tall = {key: max(len(s[key]) for s in stacks) for key in keys}
+    kept = {key for lo in range(layouts)
+            for key in hex_hull(lo, dims, [k for k in keys
+                                           if k[0] == lo and tall[k]], keys)
+            } if leave_out else set(keys)
+    if len({sum(k[0] == lo for k in kept) for lo in range(layouts)}) > 1:
         raise ValueError("the layouts leave out different tiles: the model "
                          "reaches a sliver of one, seen from some sides only")
-    keys = list(tiles)
-    rows = max(len(c) for c in tiles.values())
-    blank = np.zeros_like(next(c for c in tiles.values() if c)[0])
-    entries = [(f"{key}[{z}]",
-                lambda c=(tiles[key][z] if z < len(tiles[key]) else blank): c)
-               for z in range(rows) for key in keys]
-    bake_atlas(out_png=out_png, entries=entries, cols_per_row=len(keys))
-    stem = out_png.stem
+    blank = np.zeros_like(next(c for c in stacks[0].values() if c)[0])
+
+    def cell(key, z, phase):
+        stack = stacks[phase][key]
+        return stack[z] if z < len(stack) else blank
+    still = [(key, z) for z in range(max(tall.values())) for key in keys]
+    later = range(1, len(phases))
+    # The engine shows phase 0 of a cell that has no others.
+    moving = [at for at in still if any(
+        not np.array_equal(cell(*at, 0), cell(*at, k)) for k in later)]
+    cells = [(*at, 0) for at in still] + [(*at, k) for k in later
+                                          for at in moving]
+    bake_atlas(out_png=out_png, cols_per_row=len(keys),
+               entries=[(str(c), partial(cell, *c)) for c in cells])
+    place = {c: divmod(i, len(keys)) for i, c in enumerate(cells)}
     free = free_corners(uncovered, dims) if uncovered else {}
-    return [f"BackImage[{lo}][{y}][{x}][{z}][0][0]={stem}.{z}.{col}"
-            for col, (lo, x, y) in enumerate(keys)
-            for z in range(len(tiles[(lo, x, y)]))] + [
+    return [f"BackImage[{lo}][{y}][{x}][{z}][{k}][{season}]="
+            f"{out_png.stem}.{at[0]}.{at[1]}"
+            for lo, x, y in keys for z in range(tall[(lo, x, y)])
+            for k in range(len(phases))
+            if (at := place.get(((lo, x, y), z, k)))] + [
         f"cell[{lo}][{y}][{x}]=0" for lo, x, y in keys
         if (lo, x, y) not in kept] + [
         f"free_corners[{lo}][{y}][{x}]={','.join(free[(lo, x, y)])}"
@@ -202,36 +214,6 @@ def hex_hull(layout: int, dims, drawn, keys):
     span = list(zip(*map(axes, drawn)))
     return [k for k in keys if k[0] == layout
             and all(min(a) <= c <= max(a) for a, c in zip(span, axes(k)))]
-
-
-def bake_rotations(models: list[Model], out_png: Path, *, levels: int = 4
-                   ) -> list[str]:
-    """Write the atlas of a 1x1 building with one model per layout, a
-    column per layout and a row per height; return the `.dat` image
-    lines (`BackImage` only: nothing on the tile drives under it)."""
-    stacks = [render_tiles(m, (1, 1), levels=levels, ambient=AMBIENT)[(0, 0)]
-              for m in models]
-    rows = max(len(s) for s in stacks)
-    blank = np.zeros_like(stacks[0][0])
-    entries = [(f"[{lo}][{z}]",
-                lambda c=(s[z] if z < len(s) else blank): c)
-               for z in range(rows) for lo, s in enumerate(stacks)]
-    bake_atlas(out_png=out_png, entries=entries, cols_per_row=len(models))
-    return [f"BackImage[{lo}][0][0][{z}][0][0]={out_png.stem}.{z}.{lo}"
-            for lo, s in enumerate(stacks) for z in range(len(s))]
-
-
-def bake_seasons(dat: Path, name: str, seasons: list[list[Model]], *,
-                 levels: int = 4) -> None:
-    """Bake the 1x1 building `name` of `dat`, for each season one model
-    per layout (`bake_rotations`), into `<dat>_hex.png` and, for winter,
-    `<dat>_hex_winter.png`, and rewrite its image lines."""
-    lines = []
-    for season, models in enumerate(seasons):
-        out = dat.with_name(f"{dat.stem}_hex{'_winter' * season}.png")
-        lines += [line.replace("[0]=", f"[{season}]=")
-                  for line in bake_rotations(models, out, levels=levels)]
-    rewrite_images(dat, {name: lines})
 
 
 def bake_layers(cells: list[dict[str, np.ndarray]], out_png: Path
@@ -344,15 +326,15 @@ def bake_keyed(dat: Path, cells: Iterable[tuple[str, str, np.ndarray]],
     rewrite_images(dat, {name: [*own, *extra] for name, own in lines.items()})
 
 
-def preview(models: list[Model], dims, out: Path, *, levels: int = 4,
+def preview(models: list[Model], dims, out: Path, *,
             layouts: int = 1, cols: int | None = None, **camera) -> None:
     """The models side by side on grass, as the engine draws them, in
     each of their first `layouts` layouts; a new row every `cols`."""
     grass = ground_cell(HexGeom())
     sheets = [composite({layout_tile(lo, dims, x, y): stack
                          for (x, y), stack in render_tiles(
-                             m, dims, levels=levels, ambient=AMBIENT,
-                             layout=lo, **camera).items()}, grass)
+                             m, dims, ambient=AMBIENT, layout=lo,
+                             **camera).items()}, grass)
               for m in models for lo in range(layouts)]
     rows = [sheets[i:i + (cols or len(sheets))]
             for i in range(0, len(sheets), cols or len(sheets))]

@@ -225,14 +225,10 @@ The one light is kept for all buildings, though `hex_houses` loses a little:
 the houses that lose have a side wall of 0.55 of the front, not our 0.71,
 and one painted darker would turn away with the building.
 
-**Each phase of an animation is a whole sheet.**
-`sites.bake_site` writes all cells again for every phase,
-so the two flames of `oilkraftwerk`,
-which differ in one cell per layout, take 530 KB each,
-and the three turns of the fans of `dairy` 270 KB each.
-Next move: have it point a cell that did not change
-at the sheet of the phase before,
-then give the flare the four flames of the original.
+**`oilkraftwerk` has two of its four flames.**
+A phase of an animation costs only the cells that move now
+(`building_kit.bake_tiles`).
+Next move: give the flare the four flames of the original.
 
 **A bare tree throws the shadow of a full crown.**
 The lit render's shadow maps (`render._ShadowMap`) take a face as solid,
@@ -243,10 +239,9 @@ Next move: draw a face into the maps with the share of it that is kept.
 
 **The grain of a building's paint shifts with its height limit.**
 `render` hands a shader rows counted from the top of the image,
-so `levels`, the heights a tile may take, moves the noise of the paint,
-and `sites.LEVELS` has to be one number for all.
+so `building.LEVELS`, the heights a tile may take, moves the noise of the paint.
 Next move: count the rows from the ground in `render._hex_frame`,
-drop `levels` for the height of the model, and bake again.
+drop `LEVELS` for the height of the model, and bake again.
 
 **A pale line runs between two platforms back to back in a lit bake.**
 Where the platforms of two parallel tracks meet,

@@ -10,29 +10,17 @@ a year share a style and a module: `era_1920.py`, `era_1930.py`,
 """
 from __future__ import annotations
 
-import argparse
-from functools import partial
 from pathlib import Path
 
-import numpy as np
-
-from tools.threed.bespoke import bake_atlas
-from tools.threed.building import render_tiles
-from tools.threed.building_kit import (
-    AMBIENT, FACES, preview, rewrite_images, set_layouts)
-from tools.threed.plot import PLOT
-from tools.threed.props import along
-from tools.threed.render import Model
-from tools.threed.square_diff import View
-from tools.threed.way import edge_frame
+from tools.threed.sites import Site, main, one_tile
+from tools.threed.square_diff import sides
 
 from . import aerials, era_1920, era_1930, era_1950, era_1990
 
 AIRPORT_DIR = Path(__file__).resolve().parent.parent
-ROOT = "infrastructure/airport_buildings_towers"
 
 # Builders by name of the object; its `.dat` has the name in small
-# letters.  The front of a building looks along `-p`.
+# letters.
 MODELS = {
     "Airport1920_AirportBlg": era_1920.airport,
     "PostOffice1920_AirportBlg": era_1920.post_office,
@@ -56,8 +44,12 @@ MODELS = {
     "Airport1990_Warehouse": era_1990.warehouse,
     "Tower1990_AirportBlg": era_1990.tower,
 }
-# The images of a full turn of an aerial, and the milliseconds each stays.
+# The phases of a full turn of an aerial, and the milliseconds each stays.
 TURNS = {"Radar3": (18, 100), "Tower1990_AirportBlg": (8, 300)}
+SITES = {name: Site(name.lower(), (1, 1), one_tile(draw), phases=phases,
+                    frame_ms=ms)
+         for name, draw in MODELS.items()
+         for phases, ms in (TURNS.get(name, (1, 0)),)}
 # The quarter turns from S to where the front looks in each layout of the
 # original, of those pak128 drew from more than one side.
 DRAWN = {
@@ -71,68 +63,11 @@ DRAWN = {
 }
 
 
-def model_of(name, face, turn=0) -> Model:
-    """`turn` counts the images of an aerial that turns."""
-    model = Model()
-    fr = along(edge_frame(face), 0.0, 0.0, 90)
-    MODELS[name](model, fr, *([turn] if name in TURNS else []))
-    return model
-
-
 def square_views():
-    """What `tools.threed.square_diff` compares."""
-    for name in MODELS:
-        for layout, k in enumerate(DRAWN.get(name, (0,))):
-            yield View(f"{ROOT}/{name.lower()}.dat/{name}",
-                       partial(model_of, name, "SE"), 90.0 * k - 60.0,
-                       2 * PLOT, layout)
-
-
-def bake_model(name: str) -> None:
-    """The six layouts, a column each, and a row for every height; one
-    where the aerial turns has a row for each of its images."""
-    images, pace = TURNS.get(name, (1, 0))
-    stacks = [[render_tiles(model_of(name, face, turn), (1, 1), levels=4,
-                            ambient=AMBIENT)[(0, 0)] for face in FACES]
-              for turn in range(images)]
-    blank = np.zeros_like(stacks[0][0][0])
-
-    def cell(turn, layout, z):
-        stack = stacks[turn][layout]
-        return stack[z] if z < len(stack) else blank
-    dat = AIRPORT_DIR / f"{name.lower()}.dat"
-    entries, lines = [], []
-    if pace:
-        lines.append(f"animation_time={pace}")
-    for z in range(max(len(s) for row in stacks for s in row)):
-        still = all(np.array_equal(cell(0, lo, z), cell(turn, lo, z))
-                    for turn in range(len(stacks)) for lo in range(len(FACES)))
-        for turn in range(1 if still else len(stacks)):
-            row = len(entries) // len(FACES)
-            for lo in range(len(FACES)):
-                entries.append((f"[{lo}][{z}][{turn}]",
-                                partial(cell, turn, lo, z)))
-                lines.append(f"BackImage[{lo}][0][0][{z}][{turn}][0]="
-                             f"{dat.stem}_hex.{row}.{lo}")
-    bake_atlas(out_png=dat.with_name(f"{dat.stem}_hex.png"), entries=entries,
-               cols_per_row=len(FACES))
-    rewrite_images(dat, {name: lines})
-    set_layouts(dat, {name: len(FACES)})
-
-
-def bake_pakset() -> None:
-    for name in MODELS:
-        bake_model(name)
+    """Those pak128 drew from more than one side."""
+    for name, quarters in DRAWN.items():
+        yield from sides(__name__, name, quarters=quarters)
 
 
 if __name__ == "__main__":
-    ap = argparse.ArgumentParser()
-    ap.add_argument("--preview", type=Path,
-                    help="write every layout on grass here, a row for each "
-                         "of the `MODELS`, instead of baking")
-    a = ap.parse_args()
-    if a.preview:
-        preview([model_of(name, face) for name in MODELS for face in FACES],
-                (1, 1), a.preview, cols=len(FACES))
-    else:
-        bake_pakset()
+    main(SITES, AIRPORT_DIR)

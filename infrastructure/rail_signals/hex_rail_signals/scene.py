@@ -66,7 +66,6 @@ LIGHTS = {1: (0.12,), 2: (0.115, 0.0)}
 
 ARM_LEN = 0.17
 ARM_HALF_H = 0.021
-ARM_HALF_T = 0.004
 # A clear arm drops, in the lower quadrant.
 ARM_DROPPED = math.radians(50.0)
 # The band across the arm, as shares of its length, and the notch in the

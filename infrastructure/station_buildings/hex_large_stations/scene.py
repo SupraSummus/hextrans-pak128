@@ -13,11 +13,12 @@ passes under `container_crane_span` (`span.py`).
 """
 from __future__ import annotations
 
+import sys
 from functools import partial
 from pathlib import Path
 
 from tools.threed.sites import Site, bake_site, main
-from tools.threed.square_diff import View, all_sides, middle
+from tools.threed.square_diff import View, middle, path_of, sides
 
 from .country import cunnersdorf, victorian
 from .cranes import QUAY, SMALL, SPAN_DIMS, container_crane, crane_span
@@ -45,28 +46,24 @@ SITES = {
 }
 
 
-def path(name):
-    return f"infrastructure/station_buildings/{SITES[name].stem}.dat/{name}"
-
-
 def square_views():
     """All the sides pak128 drew.  It mirrored the stations and the
     cranes for their second layout, so they have one, on its square
     ground."""
+    scene = sys.modules[__name__]
     for name, build, turn, tile in (
             ("VictorianStation", victorian, 30, TILE),
             ("CunnersdorfStopBlg", cunnersdorf, 30, TILE),
             ("containercrane", container_crane, 0, SMALL),
             ("container_crane_span", crane_span, 30, TILE)):
         site = SITES[name]
-        yield View(path(name), partial(build, square=True), turn, tile,
-                   middle=middle(site))
+        yield View(path_of(scene, name), partial(build, square=True), turn,
+                   tile, middle=middle(site))
     for name in ("PostOfficeOldLarge", "ModernPostOfficeLarge",
                  "hall_extended_station"):
-        yield from all_sides(__name__, name, path(name), 30)
+        yield from sides(__name__, name, 30)
     # Its layout 1 is the same picture as layout 0.
-    yield from (v for v in all_sides(
-        __name__, "modern_warehouse_big", path("modern_warehouse_big"), 30)
+    yield from (v for v in sides(__name__, "modern_warehouse_big", 30)
         if v.layout != 1)
 
 

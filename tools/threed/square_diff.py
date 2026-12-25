@@ -137,27 +137,35 @@ def middle(site: Site) -> tuple[float, float]:
     return tile_centre(*((n - 1) / 2 for n in site.dims))
 
 
+def path_of(scene, name: str) -> str:
+    root = Path(scene.__file__).parent.parent.relative_to(REPO)
+    return f"{root}/{scene.SITES[name].stem}.dat/{name}"
+
+
 def site_views(scene) -> list[tuple[View, View]]:
     """Two views of each of a scene's `SITES`.  A model faces S, or as
     near to it as the hexes let its walls; an original shows its front
     to the camera, on its S or its E side."""
-    root = Path(scene.__file__).parent.parent.relative_to(REPO)
     out = []
     for name, site in scene.SITES.items():
         build = partial(first_phase, scene.__name__, name)
         turn = off_grid(build())
         out.append(tuple(
-            View(f"{root}/{site.stem}.dat/{name}", build, t, TILE,
+            View(path_of(scene, name), build, t, TILE,
                  middle=middle(site)) for t in (turn, turn + 90)))
     return out
 
 
-def all_sides(scene: str, name: str, path: str, turn: float) -> list[View]:
-    """The four views pak128 drew of a site: `turn` brings the model on
-    the first, a quarter turn more on each of the others."""
-    site = importlib.import_module(scene).SITES[name]
-    return [View(path, partial(first_phase, scene, name), turn + 90 * k, TILE,
-                 k, middle(site)) for k in range(4)]
+def sides(scene: str, name: str, turn: float = 0.0,
+          quarters=range(4)) -> list[View]:
+    """The views of a site of which pak128 drew more than one: `turn`
+    brings the model on the square grid, and so many `quarters` more on
+    the original's layout 0, 1, ..."""
+    module = importlib.import_module(scene)
+    site = module.SITES[name]
+    return [View(path_of(module, name), partial(first_phase, scene, name),
+                 turn + 90 * q, TILE, k, middle(site))
+            for k, q in enumerate(quarters)]
 
 
 # --- Ways ---------------------------------------------------------------------

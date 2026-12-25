@@ -81,7 +81,12 @@ def layout_turn(dims, layout: int):
     return angle(layout) - angle(0), middle(0), middle(layout)
 
 
-def render_tiles(model: Model, dims: tuple[int, int], *, levels: int = 4,
+# The heights a tile may take, room for the tallest.  One number for all:
+# the grain of the paint shifts with it.
+LEVELS = 6
+
+
+def render_tiles(model: Model, dims: tuple[int, int], *,
                  ground: bool = True, layout: int = 0,
                  **camera) -> dict[tuple[int, int], list[np.ndarray]]:
     """Per tile of `layout`, the stack of cell images from the ground
@@ -96,18 +101,18 @@ def render_tiles(model: Model, dims: tuple[int, int], *, levels: int = 4,
     for x, y in footprint(layout_frame(layout, dims)[2]):
         cx, cy = tile_centre(*layout_tile(layout, dims, x, y))
         im = render(model, HexCamera(centre=(cx + ASIDE[0], cy + ASIDE[1]),
-                                     levels=levels, **camera),
+                                     levels=LEVELS, **camera),
                     ground=ground)
         w = im.shape[1]
         cells = [im[im.shape[0] - (h + 1) * w:im.shape[0] - h * w]
-                 for h in range(levels)]
+                 for h in range(LEVELS)]
         drawn = [(c[..., 3] == 255).any() for c in cells]
         n = max((h + 1 for h, d in enumerate(drawn) if d), default=0)
         if not all(drawn[:n]):
             raise ValueError(f"tile {(x, y)}: empty height under a drawn one")
         if drawn[-1]:
             raise ValueError(f"tile {(x, y)}: model reaches the top of "
-                             f"{levels} levels; pass more")
+                             f"{LEVELS} levels; raise LEVELS")
         out[(x, y)] = cells[:n]
     return out
 

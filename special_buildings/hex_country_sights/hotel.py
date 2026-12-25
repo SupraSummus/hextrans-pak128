@@ -209,7 +209,8 @@ def hotel():
                                        -half_p - k, half_p + k)])
                 for k in (0.02, 0.0)]
     paths = [flag(1.12, 0.07, 0.17, 0.2), flag(0.98, -0.6, 0.17, 0.17)]
-    drawn(model, PLOT, (area([(0.1, -1.2), (1.2, -1.2), (1.2, 1.15), (0.95, 1.1),
+    drawn(model, PLOT,
+          (area([(0.1, -1.2), (1.2, -1.2), (1.2, 1.15), (0.95, 1.1),
                  (0.3, 0.0)], ragged=0.09), grass),
           *((outer, kerb) for outer, _ in paths),
           *((inner, cobble) for _, inner in paths))

@@ -420,7 +420,7 @@ def bake_city(models: list[list[Model]], out_png: Path, layouts: int
     """Write the atlas of a one-tile city building, `models[season][face]`
     over the six faces, a column per face and a row per season and
     height; return the `.dat` image lines for `layouts` layouts."""
-    stacks = [[render_tiles(m, (1, 1), levels=6, ambient=AMBIENT)[(0, 0)]
+    stacks = [[render_tiles(m, (1, 1), ambient=AMBIENT)[(0, 0)]
                for m in row]
               for row in models]
     heights = max(len(s) for row in stacks for s in row)
@@ -514,7 +514,7 @@ class Family:
         grass = ground_cell(HexGeom())
         cells = [composite(render_tiles(
                      self.build(self.specs[f["name"]], FACES[k % 6], snow),
-                     (1, 1), levels=6, ambient=AMBIENT), grass)
+                     (1, 1), ambient=AMBIENT), grass)
                  for k, (_, f) in enumerate(
                      self.buildings()[start:start + count])]
         w = max(c.width for c in cells)

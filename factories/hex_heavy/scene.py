@@ -19,7 +19,7 @@ from pathlib import Path
 
 from factories.hex_heavy import cars, electronics, ethanol, goods, steel
 from tools.threed.sites import Site, main
-from tools.threed.square_diff import all_sides
+from tools.threed.square_diff import sides
 
 FACTORIES_DIR = Path(__file__).resolve().parent.parent
 
@@ -43,8 +43,7 @@ SITES = {
 
 def square_views():
     """That of which pak128 drew all four sides."""
-    name = "electronics_factory_new"
-    return all_sides(__name__, name, f"factories/{name}.dat/{name}", 30)
+    return sides(__name__, "electronics_factory_new", 30)
 
 
 if __name__ == "__main__":

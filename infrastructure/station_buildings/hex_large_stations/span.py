@@ -16,7 +16,7 @@ from tools.threed.bespoke import bake_atlas
 from tools.threed.building import layout_tile, render_tiles
 from tools.threed.building_kit import (
     AMBIENT, LAYOUTS, rewrite_images, set_layouts)
-from tools.threed.sites import LEVELS, Site
+from tools.threed.sites import Site
 
 CELL = 128
 
@@ -54,7 +54,7 @@ def between(lo: int, tile) -> bool:
 
 def layout_images(model, site: Site, lo: int):
     """`(tile, height, cell, offset)` of the images of a layout."""
-    kw = dict(levels=LEVELS, ambient=AMBIENT, layout=lo)
+    kw = dict(ambient=AMBIENT, layout=lo)
     tiles = render_tiles(model, site.dims, **kw)
     at = {t: layout_tile(lo, site.dims, *t) for t in tiles}
     own = {t: cells for t, cells in tiles.items() if not between(lo, t)}

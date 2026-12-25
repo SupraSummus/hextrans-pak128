@@ -84,9 +84,8 @@ def bake_dock(dock: Dock) -> None:
         out = WATER_DIR / f"{dock.stem}_hex{'_winter' * season}.png"
         # The shore and the water are no flat ground for a shadow to
         # fall on.
-        lines += [line.replace("[0]=", f"[{season}]=") for line in bake_tiles(
-            dock_model(dock, snow=bool(season)), DIMS, out, levels=6,
-            ground=False)]
+        lines += bake_tiles([dock_model(dock, snow=bool(season))], DIMS, out,
+                            season=season, ground=False)
     dat = WATER_DIR / f"{dock.stem}.dat"
     rewrite_images(dat, {dock.name: lines})
     set_layouts(dat, LAYOUTS)
@@ -161,7 +160,7 @@ if __name__ == "__main__":
     a = ap.parse_args()
     if a.preview:
         preview([dock_model(d, snow=snow) for d in DOCKS
-                 for snow in (False, True)], DIMS, a.preview, levels=6,
+                 for snow in (False, True)], DIMS, a.preview,
                 layouts=LAYOUTS, cols=LAYOUTS, ground=False)
     else:
         bake_pakset()

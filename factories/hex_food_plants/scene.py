@@ -23,7 +23,7 @@ from tools.threed.props import (
 from tools.threed.render import METAL, Model
 from tools.threed.sites import Site, main
 from tools.threed.solids import add_block, add_frustum, add_solid
-from tools.threed.square_diff import all_sides
+from tools.threed.square_diff import sides
 from tools.threed.textures import felt, masonry, roofing, seams, yard
 
 FACTORIES_DIR = Path(__file__).resolve().parent.parent
@@ -428,8 +428,7 @@ SITES = {
 def square_views():
     """The two of which pak128 drew all four sides."""
     for name in ("old_fish_cannery", "meat_packing_plant"):
-        yield from all_sides(__name__, name, f"factories/{name}.dat/{name}",
-                             30)
+        yield from sides(__name__, name, 30)
 
 
 if __name__ == "__main__":

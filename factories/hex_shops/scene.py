@@ -31,7 +31,7 @@ from tools.threed.snow import kept_clear
 from tools.threed.solids import (
     add_block, add_face, add_frustum, add_prism, add_solid, add_spheroid)
 from tools.threed.special_colours import LAMPS
-from tools.threed.square_diff import all_sides
+from tools.threed.square_diff import sides
 from tools.threed.textures import (
     felt, foliage, masonry, render_coat, seams, yard)
 
@@ -498,8 +498,7 @@ def square_views():
     """Those of which pak128 drew all four sides."""
     for name, turn in (("Simutrans_Fried_Chicken", 0), ("Moebelhaus", 0),
                        ("MaterialsWholesales", 30)):
-        yield from all_sides(__name__, name,
-                             f"factories/{SITES[name].stem}.dat/{name}", turn)
+        yield from sides(__name__, name, turn)
 
 
 if __name__ == "__main__":
