@@ -6,7 +6,7 @@ type=res
 level=14
 intro_year=1892
 retire_year=2999
-climates=tropic,desert,temperate,rocky,tundra,artic
+climates=tropic,desert,temperate,rocky,tundra,arctic
 
 needs_ground=1
 BackImage[0][0][0][0][0][0]=res_00_14_hex.0.0

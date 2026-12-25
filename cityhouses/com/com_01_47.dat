@@ -6,7 +6,7 @@ type=com
 level=47
 intro_year=1928
 retire_year=2000
-climates=climates=tropic,mediterran,temperate
+climates=tropic,mediterran,temperate
 BackImage[0][0][0][0][0][0]=com_01_47_hex.0.0
 BackImage[0][0][0][1][0][0]=com_01_47_hex.1.0
 BackImage[1][0][0][0][0][0]=com_01_47_hex.0.1
