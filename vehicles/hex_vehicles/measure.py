@@ -107,6 +107,18 @@ def width_of(drawn, unit) -> float:
     return float(np.percentile(rows[rows > 0], 75)) / unit
 
 
+def between(drawn, wide):
+    """A view along a road vehicle without the mirrors on either side of
+    the `wide` columns in its middle."""
+    xs = np.nonzero(drawn.any(0))[0]
+    if not len(xs):
+        return drawn
+    out = max(round((xs[-1] + 1 - xs[0] - wide) / 2), 0)
+    drawn = drawn.copy()
+    drawn[:, :xs[0] + out] = drawn[:, xs[-1] + 1 - out:] = False
+    return drawn
+
+
 def sections(top, rgb, drawn, max_n=6, slopes=1, colours=1.0):
     """Cut the columns of a side view where its outline or its colours
     change: the split into at most `max_n` runs of columns with the least
@@ -402,6 +414,9 @@ def read_body(sheets: Sheets, keys, prefix, least):
     if not left.drawn.any():
         return None
     width = width_of(f_drawn, sheets.unit) if f_drawn.any() else 0.12
+    if sheets.road:
+        f_drawn, b_drawn = (between(d, width * sheets.unit)
+                            for d in (f_drawn, b_drawn))
     x0, x1, top, ground = left.x0, left.x1, left.top, left.ground
     roof_px = width * sheets.roof
     lift = (sheets.cy + roof_px / 2 - (ground + 1)) / sheets.side
