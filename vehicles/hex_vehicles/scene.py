@@ -1,5 +1,6 @@
 """Bakes every vehicle and private car for the hex grid, in twelve
-headings each, from the measurements in `specs/` (`measure.py`).
+headings each, from what is in `specs/`: measures of the parts (`cars.py`,
+`fit.py`) of the private cars, sections (`measure.py`) of the others.
 
     python3 -m vehicles.hex_vehicles.scene            # all of them
     python3 -m vehicles.hex_vehicles.scene citycars   # one directory
@@ -16,7 +17,8 @@ from pathlib import Path
 from tools.threed.sprite_diff import Sprite
 from tools.threed.sprite_kit import bake_headings, objects
 
-from . import bikes, body, plane, sail, ship, team, transporter, vessels
+from . import bikes, body, cars, parts, plane, sail, ship, team, \
+    transporter, vessels
 
 HERE = Path(__file__).resolve().parent
 REPO = HERE.parents[1]
@@ -37,6 +39,11 @@ FAMILIES = {
     "vehicles/trams": 128,
 }
 
+# What is of parts too thin to be found in a drawing.
+BY_HAND = {**{name: partial(sail.model, name) for name in sail.SHIPS},
+           **{name: partial(bikes.model, name) for name in bikes.BIKES},
+           "Horse_Carriage_For_2_public": team.fiacre}
+
 # Underside of the rail a monorail hangs from.
 BEAM = 0.46
 
@@ -55,13 +62,15 @@ def barrel(spec) -> list[int]:
 def model(family: str, keys, spec, empty=None):
     """The model of one state of an object: `keys` of its `.dat`, `spec`
     from its measurements, `empty` those of it without freight."""
+    if "parts" in spec:
+        return parts.build(spec)
     name = keys["name"]
     engine = keys.get("engine_type", "").lower()
     if family == "vehicles/airplanes":
         return plane.build(name, spec)
     if family.startswith("vehicles/ships"):
         return ship.model(name, spec)
-    if m := bikes.model(name, spec) or team.model(name, spec):
+    if m := team.model(name, spec):
         return m
     if family == "vehicles/monorail":
         m = body.build({**spec, "posts": [], "arms": []})
@@ -97,9 +106,9 @@ def model(family: str, keys, spec, empty=None):
 def states_of(family: str, keys, specs) -> dict:
     """What builds the model of an object for each image key it draws."""
     name = keys.get("name")
-    if name in sail.SHIPS:
-        return {key: partial(sail.model, name)
-                for key in ("emptyimage", "freightimage")
+    if name in BY_HAND:
+        return {key: BY_HAND[name]
+                for key in ("image", "emptyimage", "freightimage")
                 if any(k.startswith(key) for k in keys)}
     own = specs.get(name, {})
     return {key: partial(model, family, keys, spec, own.get("emptyimage"))
@@ -117,7 +126,10 @@ def bake(family: str, dat: Path, specs) -> None:
 def specs_of(family: str) -> dict[str, dict]:
     """Name -> its measurements by state."""
     path = HERE / "specs" / f"{family.rsplit('/', 1)[-1]}.json"
-    return {s["name"]: s["states"] for s in json.loads(path.read_text())}
+    specs = json.loads(path.read_text())
+    if family == "citycars":
+        return {name: {"image": s} for name, s in cars.specs(specs).items()}
+    return {spec["name"]: spec["states"] for spec in specs}
 
 
 def group(family: str, keys) -> str:

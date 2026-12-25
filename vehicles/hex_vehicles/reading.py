@@ -27,7 +27,7 @@ class Sheets(Directory):
     def __init__(self, rev: str, family: str):
         super().__init__(family, FAMILIES[family], rev)
         self.family = family
-        self.road = "road" in family or family == "citycars"
+        self.road = "road" in family
         camera, _ = CELLS[self.cell]
         self.cx, self.cy = camera.cx, camera.cy
         self.unit = float(PIXELS_PER_UNIT)
@@ -37,7 +37,7 @@ class Sheets(Directory):
     def objects(self):
         """The keys of each object that has direction images."""
         return (keys for keys in super().objects()
-                if "emptyimage[s]" in keys or "image[s]" in keys)
+                if "emptyimage[s]" in keys)
 
 
 # --- Colours --------------------------------------------------------------------
