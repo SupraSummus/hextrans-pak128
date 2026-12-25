@@ -38,7 +38,7 @@ def open_deck(params):
     bands = (rp.BallastBand(0.039, 0.084, 1.0, STRINGER,
                             beam=(-0.07, params.tie_top_z)),)
     return vd.Viaduct(OpenTrack(replace(
-        params, ballast_bands=bands, grain=None, n_ties=0)), 0.2,
+        params, ballast_bands=bands, grain=None, n_ties=0, run_on=0.2)), 0.2,
         (vd.Floor(STEEL),))
 
 
@@ -46,7 +46,7 @@ def ballasted(params, parts, half_w=0.485):
     """The track on gravel from side to side, of its bed's colour."""
     bed = params.ballast_bands[0].color
     bare = rp.RailCrossSection(replace(params, ballast_bands=(
-        rp.BallastBand(0.0, 0.11, 0.6, bed),)))
+        rp.BallastBand(0.0, 0.11, 0.6, bed),), run_on=0.48))
     return vd.Viaduct(bare, half_w, parts, floor=vd.Ballast(bed, params.grain))
 
 
