@@ -109,13 +109,13 @@ What is left, the most seen first:
 - the scaffolds and diagonal braces of the building sites are missing
   (`COM_11_57`, `COM_06_52`);
 - forklifts and some hidden cars are missing (`IND_10_24`, `RES_06_03`),
-  and the sheds `IND_06_06` and `IND_06_09` and the tanks `IND_05_04`
-  and `IND_07_04` are still piles of boxes and drums;
-- 53 of the 352 houses and 79 of the 331 workplaces
+  and the tanks `IND_05_04` and `IND_07_04`
+  are still piles of boxes and drums;
+- 53 of the 352 houses and 30 of the 331 workplaces
   are still boxes with window rows read off the picture
   (`solids` other than `by hand` in `specs.json`), blurred where
   the window finder failed (`RES_08_12`, `RES_12_09`),
-  and another 46 and 113 are boxes by hand without `bodies`;
+  and another 46 and 69 are boxes by hand without `bodies`;
 - ten of those were tried as `bodies` and scored lower than their boxes,
   so the boxes stayed: the windmill `IND_01_16`,
   the building site `RES_06_16`, the mast and dish of `COM_10_12`,
@@ -136,7 +136,8 @@ What is left, the most seen first:
   where pak128 drew forked, airy ones (`RES_06_32`, `COM_11_33`):
   next a crown of several clumps in `tools/threed/trees.py`;
 - pictures and lettering on walls are plain patches
-  (the mural of `COM_10_19`, `MOVIE DROME` on `COM_05_17`),
+  (the mural of `COM_10_19`, `MOVIE DROME` on `COM_05_17`,
+  the face on `COM_09_22`),
   and the legs of `IND_06_27` stand upright instead of splayed;
 - the corn of `IND_00_03` is darker in the release bake, where its rows
   shade each other;
