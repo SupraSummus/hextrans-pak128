@@ -274,18 +274,15 @@ that no shadow runs onto the next tile's way.
 **What the measured vehicles miss.**
 `tools.threed.sprite_diff` lists them by family, the worst first.
 The rear views of pak128 were often drawn from higher up than its side views
-(`Bulk_Truck_4`, `mja-Zil130-128set`),
+(`Big_Erztruck`),
 so a cab stands lower behind its load in the model than there.
-The cab of a lorry is one block without a bonnet below it
-where its colours do not change (`PMNV_50_Mack`),
-the drum of a concrete mixer is a barrel of one width,
+The drum of a concrete mixer is a barrel of one width
+(`mja-ScaniaP420_concretemixer`),
 and a single stake (`Sentinel_Wood_Lorry`) stands in the middle of the deck.
 The two decks of a car transporter (`Car_Transporter_0`)
 hide what stands between them in half of the views.
 Some diamond pantographs are read as single arms,
 all of those too short to show four (`measure.DIAMOND`).
-An open body that is cut into sections of two heights (`MHz_Grain_Trailer_0`)
-is open in one of them only.
 The domes on a boiler are boxes of one colour (`Ceres`).
 Each coach is lit as its own drawing (`measure.daylight`),
 so one may be a little brighter in the sun than the next.
@@ -294,30 +291,27 @@ that the view from behind shows higher than the side view does.
 
 **Two descriptions of a vehicle.**
 Written is a vehicle whose nose or bonnet sections cannot draw:
-the private cars (`cars.py`) and 26 heads and tails of trains (`heads.py`).
+the private cars (`cars.py`), 26 heads and tails of trains (`heads.py`),
+34 lorries, tractors and a trailer (`lorries.py`)
+and the ends of the eleven `yoshi_wup` monorails (`wuppertal.py`).
 The rest is measured (`measure.py`), and stays so where it looks right.
 Still measured, though broken to the eye:
-
-- bonneted lorries: `Bulk_Truck_4`, `mja-Zil130-128set`, `PMNV_50_Mack`,
-  `PMNV-PB1970`, `PMNV_Concrete_Truck`, `Concrete_Truck_0`,
-  `Fluid_Truck_2`, `Fluid_Truck_3`, `Milk_Truck_1`, `Milk_Truck_2`,
-  the five `RVg_1064_White` and the two `VSYS_Tatra_138`;
-- old lorries with an open cab, whose windscreen became a post:
-  the `RVg-LK` ones but `Cooling`, and `Car_Transporter_1`;
-- tractors: the two `MHz_Tractor` and the two `Kord_TT`;
-- mixers: `Concrete_Truck_1` and `mja-20s_concretemixer`;
-- the cabs of `Goods_Truck_0` and `Goods_Truck_1`;
-- one by one: `Big_Erztruck`, `Steel_Truck_0` (its stakes),
-  `MHz_Grain_Trailer_0`, `RVg_Type_S_Cistern`, `Wood_Truck_1`,
-  `Cement_trailer_0` (its stripes);
-- all eleven `yoshi_wup` monorails, whose fronts are blank,
-  since pak128 drew them only from the side and on the slant.
+`Big_Erztruck`, whose body does not lean out over its cab,
+`Wood_Truck_1`, whose stakes are grey instead of red,
+and `Cement_trailer_0`, which lost the stripe along its tank.
 
 The steam engines and noses of `vehicles/rail-engines`
 and the end cars of a few trams
 have not been looked at with that question.
-Next move: a table for the lorries, with a cab, a bonnet and a load,
-as `kinds.py` has for the cars.
+Next move: write those three with the parts of `lorries.py`,
+then look at the engines beside pak128's drawings.
+
+**Milk in open lorries is magenta.**
+pak128 drew it so, as the mark of a picture still to be made
+(`freightimage[6]` of `Bulk_Truck_4`, `Kord_TT_bulk`, `VSYS_Tatra_138`
+and the bulk trailers), and the remakes keep it (`loads.LOADS`).
+Next move: decide whether bulk lorries should carry milk at all;
+if so, give it churns.
 
 **What the heads of trains miss.**
 The ends and roofs of `heads.py` are square, where pak128 rounds them
@@ -325,9 +319,6 @@ with a lane of another shade along either edge,
 so a head stands a pixel over its coach on the slant (`Eurostar-E320`).
 Next move: let `heads.body` cut the edge of the roof by a bevel,
 as `body.build` does for the coaches.
-The ground shows through the measured `JR_700` head and tail
-under the windscreen, and through the head behind it.
-Next move: print the sections of its spec and find the two that do not meet.
 
 **What the measured coaches miss.**
 The Talgo coaches (`TalgoRegionalCar`, `TalgoExpressMail`)
