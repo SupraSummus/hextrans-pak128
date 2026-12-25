@@ -51,7 +51,6 @@ from infrastructure.rail_tracks import rail_params as rail
 from infrastructure.roads import road_params as road
 from tools.threed import viaduct as vd
 from tools.threed.bespoke import bake_atlas
-from tools.threed.bridge import HEX_EDGE_TURNS
 from tools.threed.building_kit import AMBIENT, rewrite_images
 from tools.threed.hex_synth import hash_noise01
 from tools.threed.livery import render_owned
@@ -824,10 +823,11 @@ def build_portal(params: TunnelParams, ramp: Ramp, rot_deg: float,
 # edge, not the one the portal opens through at 0 degrees.
 SQUARE_TURNS = {"n": 180.0, "s": 0.0, "e": 90.0, "w": -90.0}
 
-# Hex atlas layout: one row per layer, one column per edge, in
-# `hex_keys::edge_names` order so a visual diff matches column index
-# against `tunnel_desc_t::slope_index`.
-EDGE_ORDER = ("n", "s", "ne", "se", "sw", "nw")
+# The turn that brings that portal to the edge a hex key names, in the order
+# of the cells, which is that of `hex_keys::edge_names`.
+HEX_TURNS = {"n": 0.0, "s": 180.0, "ne": -60.0, "se": -120.0, "sw": 120.0,
+             "nw": 60.0}
+
 
 
 class Portal:
@@ -854,7 +854,7 @@ class Portal:
         the low edge / portal opening points along `low_edge`, under snow
         in `winter`."""
         camera = HexCamera()
-        m = build_portal(self.params, HEX, HEX_EDGE_TURNS[low_edge],
+        m = build_portal(self.params, HEX, HEX_TURNS[low_edge],
                          hex_view(camera.geom), winter)
         return render_owned(m, camera, layer)
 
@@ -862,7 +862,7 @@ class Portal:
         entries = []
         for layer_name, layer in (("FrontImage", "front"),
                                   ("BackImage", "back")):
-            for edge in EDGE_ORDER:
+            for edge in HEX_TURNS:
                 entries.append(
                     (f"{layer_name}[{edge}][{int(winter)}]",
                      lambda edge=edge, layer=layer:
@@ -885,13 +885,13 @@ def make_tunnel(params: TunnelParams, *, out_dir: Path):
             bake_pakset()
 
     `bake_pakset()` writes the hex atlas `<out_dir>/<name>_hex.png`
-    (6 columns in `EDGE_ORDER`, row 0 = FrontImage, row 1 = BackImage),
+    (6 columns in `HEX_TURNS`, row 0 = FrontImage, row 1 = BackImage),
     `<name>_hex_winter.png` under snow, and their keys in the sibling .dat.
     """
     portal = Portal(params, out_dir)
 
     def bake_pakset() -> None:
-        lines, n = [], len(EDGE_ORDER)
+        lines, n = [], len(HEX_TURNS)
         for suffix, entries in (("", portal.hex_entries()),
                                 (WINTER, portal.hex_entries(winter=True))):
             stem = f"{params.name}_hex{suffix}"

@@ -22,7 +22,7 @@ from pathlib import Path
 import numpy as np
 
 from tools.threed import way_topology as wt
-from tools.threed.bridge import HEX_EDGE_TURNS
+from tools.threed.bridge import ENDS
 from tools.threed.building_kit import AMBIENT, add_beam, bake_keyed
 from tools.threed.livery import render_owned
 from tools.threed.old_sheets import REPO
@@ -343,9 +343,9 @@ def line_cells():
             span((edge, HEX_OPPOSITE_EDGE[edge]), balls=True)))
     for key, rise, drop in (("FrontRamp", 1, 0), ("FrontRamp2", 2, 0),
                             ("FrontStart", 0, 1), ("FrontStart2", 0, 2)):
-        for edge in HEX_EDGE_TURNS:
+        for edge, (_, toward) in ENDS.items():
             yield ("PowerBridge", f"{key}[{edge}]",
-                   cell(bridge_end(edge.upper(), rise, drop)))
+                   cell(bridge_end(toward, rise, drop)))
 
 
 def square_views():

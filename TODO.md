@@ -390,27 +390,6 @@ some of its boughs.
 Next move: cut the part that is the tree itself slid along pak128's
 sunlight, whose slope the free shadows of `tree042` and `tree131` show.
 
-**Two sets of parts for the steel tiers.**
-The rail bridges of open steel up to rail_120b stand on
-`bridge.Truss`, `TwinPillar` and `OpenDeck`,
-beside `viaduct.Lattice`, `Legs` and `Floor` of the elevated tracks.
-The bridge's are the truer ones:
-with the viaduct's the spans of rail_080, rail_100 and rail_120b
-fall from 0.8 to 0.7 in shape (`square_diff`),
-and the leaning ends of a truss and the ramps on posts are missing.
-The elevated tracks have the bridge's wide stringers now, as bands of the bed
-(`hex_rail_elevated/scene.py`).
-Next move: see which of `bridge.OpenDeck` and `viaduct.Floor`
-can draw both.
-
-**Bridge generator bypasses way_topology.**
-`tools/threed/bridge.py` builds every part along the `length_half`
-of its `Grid` (chord 1.0 in square, √3 in hex)
-instead of the `StraightPath` chord that the track bakers get from
-`way_topology`, which hides that scale inside the chord it builds from
-`edge_midpoint`s.
-Port `Span` to take a `StraightPath` and derive the length from it.
-
 **Way-baker shared topology.** `tools/threed/way.py` +
 `tools/threed/way_topology.py` carry the asset-agnostic hex topology
 (stub / chord / V-bend / junction / axis-slope path builders + a

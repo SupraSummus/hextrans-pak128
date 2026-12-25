@@ -1,6 +1,5 @@
 """The nine road bridges: the carriageway of the road tier each is
-named for (`road_params.py`) on the spans of the bridge generator
-(`tools/threed/road_bridge.py`).
+named for (`road_params.py`) on a bridge (`tools/threed/bridge.py`).
 
 As pak128 draws them: a timber trestle for the 30, arches of rubble,
 brick and concrete for the 55, 40 and 50, a tied concrete arch for the
@@ -9,14 +8,12 @@ as the elevated roads (`hex_road_elevated/scene.py`).
 """
 from __future__ import annotations
 
-from concurrent.futures import ProcessPoolExecutor
 from functools import partial
 from pathlib import Path
 
 from infrastructure.road_elevated.hex_road_elevated import scene as elevated
 from infrastructure.roads import road_params as rp
 from tools.threed import bridge as br
-from tools.threed import road_bridge as rb
 from tools.threed import viaduct as vd
 from tools.threed.stonework import CONCRETE, RUBBLE
 
@@ -26,58 +23,58 @@ TIMBER = (134, 108, 60)
 IRON = (104, 88, 44)
 
 
-def slab(name, params, half_w, edge, pillar, ends=None, floor=None, high=(),
+def trestle(name, half_w=0.235, depth=0.065):
+    deck = vd.Viaduct(None, half_w, (
+        vd.Logs(depth, vd.TIMBER), vd.timber_fence(depth)))
+    end = deck.plus(vd.Trestle())
+    return br.Bridge(name, span=deck, start=end, ramp=end,
+                     pillar=(vd.Trestle(),), ramp2=True)
+
+
+def slab(name, params, half_w, edge, pier, end=None, floor=None, bow=None,
          ramp2=False):
-    return br.BridgeParams(
-        name=name, pillar=pillar, ends=(ends or pillar,), high=bool(high),
-        ramp2=ramp2,
-        track=rb.RoadDeck(vd.Viaduct(
-            elevated.road(params), half_w,
-            (vd.Slab(0.09, CONCRETE.colour), *edge), floor=floor), high=high))
+    """A slab on piers, or at its ends on `end`, with a `bow` over a high
+    span."""
+    deck = vd.Viaduct(elevated.road(params), half_w,
+                      (vd.Slab(0.09, CONCRETE.colour), edge), floor)
+    end = deck.plus(end or pier)
+    return br.Bridge(name, span=deck, start=end, ramp=end, pillar=(pier,),
+                     high=bow and deck.plus(bow), ramp2=ramp2)
 
 
-def pier(across, along, *at, **kw):
-    return br.BoxPillar(across, along, CONCRETE, at or (0.0,), **kw)
+def pier(along, across, *at, **kw):
+    return vd.Pier((along, across), CONCRETE, at or (0.0,), **kw)
 
 
-GUARD_RAIL = (rp.GUARD_RAIL,)
-
-TIERS = (
-    br.BridgeParams(
-        name="road_030_bridge", deck=br.Logs(0.235, -0.065, rb.TIMBER),
-        sides=(rb.TIMBER_RAIL,), ends=(br.Trestle(),), pillar=br.Trestle(),
-        ramp2=True),
-    rb.arches("road_040_bridge", elevated.TIERS["road_040_elevated"],
+BRIDGES = (
+    trestle("road_030_bridge"),
+    br.arches("road_040_bridge", elevated.TIERS["road_040_elevated"],
               ramp2=True),
-    rb.arches("road_050_bridge", elevated.TIERS["road_050_elevated"],
+    br.arches("road_050_bridge", elevated.TIERS["road_050_elevated"],
               ramp2=True),
-    rb.arches("road_055_bridge", vd.Viaduct(
+    br.arches("road_055_bridge", vd.Viaduct(
         elevated.road(rp.ROAD_055), 0.36,
         (vd.Arcade(RUBBLE, pier=0.16), vd.Parapet(
             RUBBLE, iron=(IRON, IRON), rail=TIMBER)),
         floor=vd.Ballast(rp.ROAD_055.surface_color,
                          rp.GRAINS[rp.GRAVEL][0])), ramp2=True),
     slab("road_070_bridge", rp.ROAD_070, 0.42,
-         (vd.Parapet(CONCRETE, share=0.16, coping=elevated.PALE),),
-         pier(0.38, 0.1, ends=CONCRETE), high=(rb.Bow(0.42, CONCRETE.colour),),
-         ramp2=True,
+         vd.Parapet(CONCRETE, share=0.16, coping=elevated.PALE),
+         pier(0.1, 0.38), bow=vd.Bow(0.42, CONCRETE.colour), ramp2=True,
          floor=vd.Ballast((176, 176, 172), rp.GRAINS[rp.GRAVEL][0])),
-    slab("road_090_bridge", rp.ROAD_090, 0.43, GUARD_RAIL, pier(0.11, 0.11),
-         rb.Abutment(0.43, CONCRETE), ramp2=True),
-    slab("highway_110_bridge", rp.HIGHWAY_110, 0.485, GUARD_RAIL,
-         pier(0.075, 0.075, -0.35, 0.0, 0.35, round_=True),
-         rb.Abutment(0.48, CONCRETE)),
-    slab("highway_130_bridge", rp.HIGHWAY_130, 0.485, GUARD_RAIL,
-         pier(0.12, 0.1, -0.3, 0.3)),
-    slab("highway_200_bridge", rp.HIGHWAY_200, 0.485,
-         (elevated.NOISE_WALL,), pier(0.32, 0.11)),
+    slab("road_090_bridge", rp.ROAD_090, 0.43, rp.GUARD_RAIL,
+         pier(0.11, 0.11), vd.Abutment(0.43, CONCRETE), ramp2=True),
+    slab("highway_110_bridge", rp.HIGHWAY_110, 0.485, rp.GUARD_RAIL,
+         pier(0.075, 0.0, -0.35, 0.0, 0.35, round_=True),
+         vd.Abutment(0.48, CONCRETE)),
+    slab("highway_130_bridge", rp.HIGHWAY_130, 0.485, rp.GUARD_RAIL,
+         pier(0.1, 0.12, -0.3, 0.3)),
+    slab("highway_200_bridge", rp.HIGHWAY_200, 0.485, elevated.NOISE_WALL,
+         pier(0.11, 0.32)),
 )
 
-square_views = partial(br.square_views, TIERS, ROOT)
+square_views = partial(br.square_views, BRIDGES, ROOT)
 
 
 if __name__ == "__main__":
-    with ProcessPoolExecutor() as pool:
-        for job in [pool.submit(br.bake_pakset, tier, ROOT)
-                    for tier in TIERS]:
-            job.result()
+    br.bake(BRIDGES, ROOT)

@@ -14,23 +14,30 @@ from pathlib import Path
 
 from infrastructure.rail_tracks import rail_params as rp
 from tools.threed import viaduct as vd
+from tools.threed.building_kit import AMBIENT
 from tools.threed.stonework import (
     BLOCKS, BRICK, CONCRETE, DARK_RUBBLE, RUBBLE, TRIM)
 
 ROOT = Path(__file__).resolve().parents[1]
 
 STEEL = vd.STEEL
-STRINGER = (124, 130, 140)
+STRINGER = (112, 118, 128)
 PALE = (236, 236, 234)
 
 
-def open_track(params):
-    """The track without ballast or ties, on a steel stringer to each
-    rail."""
+class OpenTrack(rp.RailCrossSection):
+    """A track that is steelwork itself, for the light of the rest of it."""
+    ambient = AMBIENT
+
+
+def open_deck(params):
+    """The track without ballast or ties, on a steel stringer to each rail
+    and a frame of steel."""
     bands = (rp.BallastBand(0.039, 0.084, 1.0, STRINGER,
-                            beam=(-0.05, params.tie_top_z)),)
-    return rp.RailCrossSection(replace(
-        params, ballast_bands=bands, grain=None, n_ties=0))
+                            beam=(-0.07, params.tie_top_z)),)
+    return vd.Viaduct(OpenTrack(replace(
+        params, ballast_bands=bands, grain=None, n_ties=0)), 0.2,
+        (vd.Floor(STEEL),))
 
 
 def ballasted(params, parts, half_w=0.485):
@@ -42,18 +49,19 @@ def ballasted(params, parts, half_w=0.485):
 
 
 def steel(params, legs, *more):
-    """An open track on a frame of steel, on legs far out."""
-    return vd.Viaduct(open_track(params), 0.2,
-                      (legs, vd.Floor(STEEL), *more))
+    """An open track on legs far out."""
+    return open_deck(params).plus(legs, *more)
 
 
 def on(stone, half=0.058):
     return vd.Legs(half, stone, STEEL, out=0.47)
 
 
-GIRDER = vd.Lattice(-0.23, -0.02, STEEL, pitch=0.125, tied=True)
-TRUSS = vd.Lattice(0.0, 0.35, STEEL, pitch=0.25, web="x", member=0.013,
+GIRDER = vd.Lattice(-0.24, -0.02, STEEL, pitch=0.1, tied=True)
+TRUSS = vd.Lattice(-0.04, 0.35, STEEL, web="x", member=0.015, thin=0.009,
                    shortest=0.6, braced=True)
+# One to each tile.
+TILE_TRUSS = replace(TRUSS, full=(1, -1))
 
 
 def arches(params, stone, parapet=None, **kw):
@@ -72,14 +80,14 @@ WINDOWS, RIBS = (0.15, 0.52, 0.5), (0.665, 0.745, 0.5)
 STEM = vd.Stem((0.12, 0.26), (0.16, 0.42), CONCRETE.colour, neck=-0.4)
 
 TOWERS = vd.Legs(0.13, STEEL, STEEL, top=-0.03, split=True)
-PARAPET = vd.Lattice(-0.03, 0.15, STEEL, pitch=0.125)
+PARAPET = vd.Lattice(-0.03, 0.15, STEEL, pitch=0.125, inset=0.0)
 
 TIERS = {
     "rail_60_elevated": steel(rp.RAIL_060, on(STEEL), GIRDER),
     "rail_80_elevated": steel(rp.RAIL_080, on(DARK_RUBBLE), GIRDER),
     "rail_80b_elevated": steel(rp.RAIL_080B, on(CONCRETE)),
     "rail_100_elevated": steel(
-        rp.RAIL_100, on(BLOCKS), replace(TRUSS, lean=0.23)),
+        rp.RAIL_100, on(BLOCKS), TILE_TRUSS),
     "rail_120b_elevated": steel(rp.RAIL_120B, on(CONCRETE), TRUSS),
     "rail_120_elevated": arches(
         rp.RAIL_120, RUBBLE),

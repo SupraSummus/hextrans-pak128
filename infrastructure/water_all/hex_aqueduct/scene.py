@@ -14,7 +14,6 @@ import numpy as np
 
 from infrastructure.water_all.hex_canals.scene import CANAL_030, CanalSurface
 from tools.threed import bridge as br
-from tools.threed import road_bridge as rb
 from tools.threed import viaduct as vd
 from tools.threed import way_surface as ws
 from tools.threed.frame import Frame
@@ -38,19 +37,17 @@ HALF_W = 0.45
 
 @dataclass(frozen=True)
 class MooringPosts:
-    """Three striped posts along each side of a start."""
+    """Three striped posts along each side."""
 
-    def build(self, add, span, deck):
-        if not span.kind.startswith("start"):
-            return
-        w, r = HALF_W - 0.03, 0.014
-        for along in (-0.8, 0.0, 0.8):
-            along *= span.length_half
-            for sign in (-1, 1):
+    def build(self, model, plan, half_w):
+        r = 0.014
+        for side in plan.sides(half_w - 0.03):
+            for t in (0.1, 0.5, 0.9):
+                fr = Frame(plan.axis.u, tuple(side.point(t)))
                 for k in range(4):
-                    z = span.deck_at(along) + 0.015 + 0.03 * k
-                    add(along - r, along + r, sign * w - r, sign * w + r,
-                        z, z + 0.03, BLACK if k % 2 else WHITE)
+                    add_block(model, fr, -r, r, -r, r, 0.015 + 0.03 * k,
+                              0.045 + 0.03 * k, BLACK if k % 2 else WHITE,
+                              side.layer(t))
 
 
 def _water(wx, wy, sx, sy):
@@ -70,144 +67,146 @@ class Lock:
     under it and comes out in the basin.  The keeper's house stands on the
     side away from the camera and the stair to the yard comes up on the
     other.  `half_w` is half the width of the lock, `yard` the
-    share of the tile the yard takes."""
+    share of the tile the yard takes.  It is `level` with the bridge."""
+    level = True
     half_w: float = 0.5
     yard: float = 0.47
 
-    def build(self, add, span, deck):
-        h, top, w = span.length_half, span.level, self.half_w
+    def build(self, model, plan, half_w):
+        h, low, w = plan.reach, plan.ground, self.half_w
         end = -h + 2 * h * self.yard          # of the yard
-        near = 1 if add.seen(1.0, 0.0) or not add.seen(-1.0, 0.0) else -1
-        coat, inner = add.coat(STONE), 0.36
+        fr = plan.axis
+        near = 1 if np.dot(fr.v, plan.to_camera) > 1e-6 else -1
+        coat, inner = STONE.coat(fr), 0.36
         stone = STONE.colour
 
-        def box(a0, a1, s0, s1, z0, z1, colour, layer="front", **more):
-            """`s` counts from the axis towards the near side."""
-            add(a0, a1, *sorted((near * s0, near * s1)), z0, z1, colour,
-                force_layer=layer, **more)
+        def box(a0, a1, p0, p1, z0, z1, colour, layer="front", shader=None,
+                **more):
+            """`p` counts from the axis towards the near side."""
+            add_block(model, fr, a0, a1, *sorted((near * p0, near * p1)), z0,
+                      z1, colour, layer, side_shader=shader,
+                      top_shader=shader, **more)
 
         def wall(a0, a1, s0, s1, z0, z1, layer="front"):
             box(a0, a1, s0, s1, z0, z1, stone, layer, shader=coat)
             box(a0, a1, s0, s1, z1, z1 + 0.012, COPING, layer)
 
         # The water at both heights, and the ground beside the basin.
-        box(-h, end, -inner, inner, 0.0, 0.004, WATER, "back", shader=_water)
-        box(end - 0.02, h, -0.4, 0.4, 0.0, top - 0.012, stone, "back",
-            shader=coat)
-        box(end - 0.02, h, -0.37, 0.37, top - 0.012, top, WATER, "back",
+        box(-h, end, -inner, inner, low, low + 0.004, WATER, "back",
             shader=_water)
-        box(-h, h, 0.38, w, 0.0, 0.006, GRAVEL, "back", shader=_gravel)
-        wall(end, h, 0.37, 0.4, 0.0, top)
-        wall(end, h, -0.4, -0.37, 0.0, top, "back")
-        box(end, h, -w, -0.4, 0.0, top - 0.005, stone, "back", shader=coat)
-        box(end, h, -w, -0.4, top - 0.005, top, GRAVEL, "back",
+        box(end - 0.02, h, -0.4, 0.4, low, -0.012, stone, "back",
+            shader=coat)
+        box(end - 0.02, h, -0.37, 0.37, -0.012, 0.0, WATER, "back",
+            shader=_water)
+        box(-h, h, 0.38, w, low, low + 0.006, GRAVEL, "back", shader=_gravel)
+        wall(end, h, 0.37, 0.4, low, 0.0)
+        wall(end, h, -0.4, -0.37, low, 0.0, "back")
+        box(end, h, -w, -0.4, low, -0.005, stone, "back", shader=coat)
+        box(end, h, -w, -0.4, -0.005, 0.0, GRAVEL, "back",
             shader=_gravel)
-        fence = partial(self._fence, box, top)
+        fence = partial(self._fence, box)
         fence(end, h, -w, -w, "back")
 
         # The yard on its two walls, open below for the ships.
-        front, roof = -h + 0.05, top - 0.075
-        wall(-h, end, inner, w, 0.0, top)
-        wall(-h, end, -w, -inner, 0.0, top, "back")
-        box(front, end, -w, w, top - 0.01, top, stone)
-        box(front, front + 0.03, -inner, inner, roof, top, stone, shader=coat)
+        front, roof = -h + 0.05, -0.075
+        wall(-h, end, inner, w, low, 0.0)
+        wall(-h, end, -w, -inner, low, 0.0, "back")
+        box(front, end, -w, w, -0.01, 0.0, stone)
+        box(front, front + 0.03, -inner, inner, roof, 0.0, stone, shader=coat)
         for a0, a1 in ((front, front + 0.03), (end - 0.03, end)):
-            box(a0, a1, -w, w, top, top + 0.012, COPING)
-        box(front + 0.03, end - 0.03, 0.03 - w, w - 0.03, top, top + 0.014,
+            box(a0, a1, -w, w, 0.0, 0.012, COPING)
+        box(front + 0.03, end - 0.03, 0.03 - w, w - 0.03, 0.0, 0.014,
             GRAVEL, shader=_gravel)
-        box(end - 0.05, end - 0.04, -inner, inner, 0.004, roof, DARK, "back")
+        box(end - 0.05, end - 0.04, -inner, inner, low + 0.004, roof, DARK,
+            "back")
         fence(front, front, -w, w)
         fence(front, end, -w, -w)
         fence(front, end, w, w)
         fence(end, end, -w, w)
         mid = (front + end) / 2
-        self._stair(box, mid, span.grid.step, w)
+        self._stair(box, mid, low, w)
         fence(mid - 0.1, mid + 0.1, 0.22, 0.22)
         fence(mid + 0.1, mid + 0.1, 0.22, w)
         for a, s in ((end - 0.07, -0.02), (end - 0.08, 0.34),
                      (front + 0.12, 0.08)):
-            box(a - 0.03, a + 0.03, s - 0.025, s + 0.025, top, top + 0.05,
+            box(a - 0.03, a + 0.03, s - 0.025, s + 0.025, 0.0, 0.05,
                 BUSH)
-        self._house(add, near, mid - 0.05, -0.33, top)
+        self._house(model, fr, near, mid - 0.05, -0.33)
 
         # Lamps: on the piers of the gate and over the end of the basin.
         for s in (-1, 1):
             layer = "front" if s > 0 else "back"
-            for a, at, foot, pole in ((-h + 0.03, 0.43, top, 0.0),
-                                      (h - 0.07, 0.385, top, 0.2)):
+            for a, at, pole in ((-h + 0.03, 0.43, 0.0),
+                                (h - 0.07, 0.385, 0.2)):
                 at *= s
                 here = "front" if pole == 0.0 else layer
-                box(a - 0.009, a + 0.009, at - 0.009, at + 0.009, foot,
-                    foot + pole, POLE, here)
+                box(a - 0.009, a + 0.009, at - 0.009, at + 0.009, 0.0,
+                    pole, POLE, here)
                 box(a - 0.028, a + 0.028, at - 0.028, at + 0.028,
-                    foot + pole, foot + pole + 0.055, BLACK, here)
+                    pole, pole + 0.055, BLACK, here)
                 box(a - 0.03, a + 0.03, at - 0.012, at + 0.012,
-                    foot + pole + 0.015, foot + pole + 0.04, GLOW, here,
+                    pole + 0.015, pole + 0.04, GLOW, here,
                     material=LIT)
             for k in range(4):
                 box(-h - 0.001, -h + 0.02, s * (inner - 0.012),
-                    s * (inner + 0.016), 0.02 + 0.03 * k, 0.05 + 0.03 * k,
+                    s * (inner + 0.016), low + 0.02 + 0.03 * k,
+                    low + 0.05 + 0.03 * k,
                     BLACK if k % 2 else WHITE)
 
     @staticmethod
-    def _fence(box, z, a0, a1, s0, s1, layer="front"):
+    def _fence(box, a0, a1, s0, s1, layer="front"):
         """Bars under a rail along one line of the yard."""
         length, half = max(a1 - a0, s1 - s0), 0.006
         for k in range(n := round(length / 0.047)):
             t = (k + 0.5) / n
             a, s = a0 + t * (a1 - a0), s0 + t * (s1 - s0)
-            box(a - half, a + half, s - half, s + half, z, z + 0.075, BAR,
+            box(a - half, a + half, s - half, s + half, 0.0, 0.075, BAR,
                 layer)
-        box(a0 - half, a1 + half, s0 - half, s1 + half, z + 0.075, z + 0.092,
+        box(a0 - half, a1 + half, s0 - half, s1 + half, 0.075, 0.092,
             RAIL, layer)
 
     @staticmethod
-    def _stair(box, mid, top, w):
+    def _stair(box, mid, low, w):
         """The doorway in the near wall, with the foot of the stair."""
-        box(mid - 0.095, mid + 0.095, w, w + 0.001, 0.0, top - 0.03, FRAME)
-        box(mid - 0.08, mid + 0.08, w, w + 0.002, 0.0, top - 0.045, DARK)
+        box(mid - 0.095, mid + 0.095, w, w + 0.001, low,
+            vd.STEP + low - 0.03, FRAME)
+        box(mid - 0.08, mid + 0.08, w, w + 0.002, low,
+            vd.STEP + low - 0.045, DARK)
         for k in range(4):
             box(mid - 0.08, mid + 0.02 + 0.015 * k, w, w + 0.003,
-                0.012 + 0.03 * k, 0.026 + 0.03 * k, STEP)
+                low + 0.012 + 0.03 * k, low + 0.026 + 0.03 * k, STEP)
 
     @staticmethod
-    def _house(add, near, along, side, z):
+    def _house(model, axis, near, along, side):
         """The keeper's cabin under a tiled roof, its ridge along the way."""
-        out = add._rot((near, 0.0, 0.0))
-        at = add._rot((near * side, along, 0.0))
-        fr = Frame((out[1], -out[0]), origin=at[:2])    # +p to the near side
-        block = partial(add_block, add.model, fr, layer="front")
-        l, d, eaves, ridge = 0.13, 0.075, z + 0.115, z + 0.17
-        block(-l, l, -d, d, z, eaves, STONE.colour, side_shader=STONE.coat(fr))
+        # `+p` to the near side
+        fr = Frame([near * c for c in axis.u],
+                   origin=axis.world(along, near * side, 0.0)[:2])
+        block = partial(add_block, model, fr, layer="front")
+        l, d, eaves, ridge = 0.13, 0.075, 0.115, 0.17
+        block(-l, l, -d, d, 0.0, eaves, STONE.colour,
+              side_shader=STONE.coat(fr))
         for s in (-l, l):
-            add_solid(add.model, [fr.world(s, p, eaves) for p in (-d, d)],
+            add_solid(model, [fr.world(s, p, eaves) for p in (-d, d)],
                       [fr.world(s, 0.0, ridge)] * 2, STONE.colour, "front")
-            block(s - 0.002, s + 0.002, -0.035, 0.035, z + 0.05, z + 0.09,
+            block(s - 0.002, s + 0.002, -0.035, 0.035, 0.05, 0.09,
                   PANE)
         for e in (-d, d):
-            add_roof(add.model, fr, -l - 0.02, l + 0.02, 1.25 * e, 0.0,
+            add_roof(model, fr, -l - 0.02, l + 0.02, 1.25 * e, 0.0,
                      1.25 * eaves - 0.25 * ridge, ridge, 0.012, SLATE, "front")
-        block(-0.1, -0.05, d, d + 0.003, z, z + 0.1, DOOR)
-        block(0.01, 0.07, d, d + 0.003, z + 0.05, z + 0.09, PANE)
+        block(-0.1, -0.05, d, d + 0.003, 0.0, 0.1, DOOR)
+        block(0.01, 0.07, d, d + 0.003, 0.05, 0.09, PANE)
 
 
-@dataclass(frozen=True)
-class CanalBridge(br.BridgeParams):
-    """Its ramps are locks."""
-
-    def parts(self, kind):
-        return (Lock(),) if kind.startswith("ramp") else super().parts(kind)
-
-
-_ARCHES = rb.arches("water_bridge", vd.Viaduct(
+_ARCHES = br.arches("water_bridge", vd.Viaduct(
     CanalSurface(replace(CANAL_030, outer_w=HALF_W, coping=COPING)),
     HALF_W, (vd.Arcade(STONE, pier=0.17),)), ramp2=True)
-WATER_BRIDGE = CanalBridge(**{
-    **vars(_ARCHES), "sides": (MooringPosts(),), "high": False})
+WATER_BRIDGE = replace(
+    _ARCHES, start=_ARCHES.start.plus(MooringPosts()), high=None,
+    ramp=vd.Viaduct(None, HALF_W, (Lock(),)))
 
 square_views = partial(br.square_views, (WATER_BRIDGE,), ROOT, "Canals.dat")
 
 
 if __name__ == "__main__":
-    br.bake_pakset(WATER_BRIDGE, ROOT, dat="Canals.dat",
-                   winter=False)
+    br.bake((WATER_BRIDGE,), ROOT, dat="Canals.dat", winter=False)
