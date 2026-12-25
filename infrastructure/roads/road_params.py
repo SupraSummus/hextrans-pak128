@@ -2,8 +2,8 @@
 
 Parallel to `infrastructure/rail_tracks/rail_params.py` for the rail
 family — every road tier (road_030 ... road_090, cityroad_030,
-highway_110 ... highway_200) reduces to a `RoadParams` instance plus a
-short scene file that pipes it into the shared `RoadSurface`.
+highway_110 ... highway_200) reduces to a `RoadParams` instance that
+`hex_roads/scene.py` gives to the shared `RoadSurface`.
 
 Unlike rail, a road cell is not built from slabs: `RoadSurface`
 draws one flat quad over the hex and colours each pixel from the
@@ -15,7 +15,6 @@ What tells the tiers apart is set out in `devdocs/hex-road-style.md`.
 from __future__ import annotations
 
 from dataclasses import dataclass
-from pathlib import Path
 
 import numpy as np
 
@@ -23,16 +22,10 @@ from landscape.grounds.sidewalk.render import PAVEMENT_GRIT, PAVEMENT_RGB
 from tools.threed import viaduct as vd
 from tools.threed import way_surface as ws
 from tools.threed import way_topology as wt
-from tools.threed import way_verify
-from tools.threed.building_kit import AMBIENT, rewrite_images
+from tools.threed.building_kit import AMBIENT
 from tools.threed.hex_synth import hash_noise01
 from tools.threed.solids import add_solid
 from tools.threed.special_colours import PLAYER
-from tools.threed.way_bake import (
-    back_front, bake_way_atlases)
-
-
-ROADS_DIR = Path(__file__).resolve().parent
 
 
 # --- Per-tier parameter type ------------------------------------------------
@@ -142,11 +135,6 @@ class RoadParams:
     edge_line: float | None = None
     zebras: bool = False
     ruts: bool = False
-    # `has_double_slopes=1` opt-in in the tier's .dat.  When True the
-    # bake emits a second 1×6 row in `<name>_hex_slope.png` with the
-    # 0→2 chord climb; the .dat references those cells via
-    # `ImageUp[<axis>_double]`.
-    has_double_slopes: bool = False
     # Barrier along the carriageway.  What is before it is drawn over
     # the vehicles, from the `.dat`'s `FrontImage` keys.
     barrier: vd.Part | None = None
@@ -159,35 +147,33 @@ class RoadParams:
 
 ROAD_030 = RoadParams(
     name="road_030", surface=DIRT, surface_color=(142, 113, 78),
-    half_w=0.24, ruts=True, has_double_slopes=True,
+    half_w=0.24, ruts=True,
 )
 CITYROAD_030 = RoadParams(
     name="cityroad_030", surface=DIRT, surface_color=(142, 113, 78),
     half_w=0.26, verge=SAND, verge_color=(200, 154, 109),
-    ruts=True, has_double_slopes=True, strewn=Strewn(),
+    ruts=True, strewn=Strewn(),
 )
 ROAD_040 = RoadParams(
     name="road_040", surface=SETTS, surface_color=(101, 93, 74),
     half_w=0.32, verge=SIDEWALK, verge_color=PAVEMENT_RGB,
-    has_double_slopes=True,
 )
 ROAD_050 = RoadParams(
     name="road_050", surface=ASPHALT, surface_color=(110, 103, 89),
     half_w=0.32, verge=SIDEWALK, verge_color=PAVEMENT_RGB,
-    centre=SOLID, zebras=True, has_double_slopes=True,
+    centre=SOLID, zebras=True,
 )
 ROAD_055 = RoadParams(
     name="road_055", surface=GRAVEL, surface_color=(157, 146, 140),
-    half_w=0.27, has_double_slopes=True,
+    half_w=0.27,
 )
 ROAD_070 = RoadParams(
     name="road_070", surface=ASPHALT, surface_color=(110, 103, 89),
-    half_w=0.36, verge=CLEAN, centre=DASHED, has_double_slopes=True,
+    half_w=0.36, verge=CLEAN, centre=DASHED,
 )
 ROAD_090 = RoadParams(
     name="road_090", surface=ASPHALT, surface_color=(110, 103, 89),
     half_w=0.43, verge=CLEAN, centre=DASHED, edge_line=0.375,
-    has_double_slopes=True,
 )
 HIGHWAY_110 = RoadParams(
     name="highway_110", surface=ASPHALT, surface_color=(110, 103, 89),
@@ -350,53 +336,3 @@ class RoadSurface(ws.Painted):
                  & (np.abs(along) < p.half_w - 0.04)
                  & ((along / 0.1 + 0.25) % 1 < 0.5), 0.0)
         rgb += (marks * (0.86 + 0.14 * noise[0]))[:, None] * (PAINT - rgb)
-
-
-# --- Per-tier scene helper --------------------------------------------------
-
-def make_tier(params: RoadParams):
-    """Wire one road tier up for hex bake + square verification.
-
-    Each tier's `scene.py` reduces to::
-
-        from infrastructure.roads.road_params import ROAD_050, make_tier
-        CS, bake_pakset = make_tier(ROAD_050)
-        if __name__ == "__main__":
-            bake_pakset()
-
-    The returned `CS` is the per-tier `RoadSurface` instance
-    (consumed by `way_verify.verify_square` for the dimetric diff
-    against pak128 cells 1.5 / 1.6).  `bake_pakset()` writes the hex
-    atlases next to the tier's `.dat` (`tools.threed.way_bake`) and
-    the image block of that `.dat`.
-    """
-    cs = RoadSurface(params)
-
-    def bake_pakset() -> None:
-        rewrite_images(ROADS_DIR / f"{params.name}.dat", {
-            params.name: bake_way_atlases(
-                cs, out_dir=ROADS_DIR, name=params.name, lone=True,
-                has_double_slopes=params.has_double_slopes, winter=True,
-                layers=back_front())})
-
-    return cs, bake_pakset
-
-
-def verify_tier(scene_mod) -> None:
-    """Square-projection verification + hex bake for one road tier.
-
-    Cropped refs, candidate renders, debug diffs land in the tier's
-    own model dir under `infrastructure/roads/<name>/`.  Each tier's
-    `build.py` reduces to::
-
-        from . import scene
-        from infrastructure.roads.road_params import verify_tier
-        if __name__ == "__main__":
-            verify_tier(scene)
-    """
-    name = scene_mod.CS.params.name
-    way_verify.verify_square(
-        scene_mod=scene_mod,
-        sheet_path=ROADS_DIR / f"{name}.png",
-        here=ROADS_DIR / name,
-    )

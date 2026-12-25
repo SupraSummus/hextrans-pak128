@@ -1,10 +1,10 @@
 """Rail-family parameters and the shared cross-section painter.
 
 Counterpart of `infrastructure/roads/road_params.py`: every rail track
-tier reduces to a `RailParams` instance plus a short scene file that
-pipes it into the shared `RailCrossSection`.  `RAIL_060` is also the
-track-line source for `rail_060_bridge`, so the bridge deck carries the
-same ballast / tie / rail stack as the standalone track that joins it.
+tier reduces to a `RailParams` instance that `hex_rail_tracks/scene.py`
+gives to the shared `RailCrossSection`.  The bridges and the elevated
+tracks lay the same ones on their decks, so they join the track beside
+them.
 
 A tier's cross-section is a ballast bed, cross-ties and twin rails.
 The bed is a stack of concentric bands, each with its own colour and
@@ -25,20 +25,14 @@ in either projection.
 from __future__ import annotations
 
 from dataclasses import dataclass, replace
-from pathlib import Path
 from typing import NamedTuple
 
 from tools.threed import way_surface as ws
 from tools.threed import way_topology as wt
-from tools.threed import way_verify
-from tools.threed.building_kit import rewrite_images
 from tools.threed.snow import Swept
 from tools.threed.solids import Frame
 from tools.threed.way import STRAIGHT_CHORD, edge_midpoint, edge_unit_dir
-from tools.threed.way_bake import bake_way_atlases
 
-
-RAIL_DIR = Path(__file__).resolve().parent
 
 RGB = tuple[int, int, int]
 
@@ -64,8 +58,7 @@ class BallastBand(NamedTuple):
 @dataclass(frozen=True)
 class RailParams:
     """Cross-section + materials for one rail track tier."""
-    # Asset name: `<name>.png` / `<name>.dat` in `rail_tracks/`, model
-    # dir `<name>/`.
+    # The stem of its `.dat`.
     name: str
     ballast_bands: tuple[BallastBand, ...]
     # The light line and the dark one that pak128 draws of each: of a
@@ -95,9 +88,6 @@ class RailParams:
     # pixels long and a tie takes three: a light one, a dark one and the
     # gap.  Closer ones drop out here and there.
     n_ties: int = 21
-    # `has_double_slopes=1` in the tier's .dat: the bake adds the 0→2
-    # ramps (`bake_way_atlases`).
-    has_double_slopes: bool = False
     # Whether the bed lies in a street that is kept clear of snow.
     swept: bool = False
     # At the ends of a track that leads nowhere (`Image[-]`).
@@ -315,7 +305,6 @@ RAIL_400 = RailParams(
 # --- Cross-section painter --------------------------------------------------
 
 
-
 class RailCrossSection(wt.CrossSection):
     """Ballast bed + cross-ties + twin rails on top, configured by
     `RailParams`.  Tie count is proportional to the segment's chord
@@ -382,52 +371,3 @@ class RailCrossSection(wt.CrossSection):
                 chord_len, away=path.end[1] >= path.start[1]):
             add_slab(s0 / chord_len, s1 / chord_len, x0, x1, z, z, color,
                      sides=False, material=material)
-
-
-# --- Per-tier scene helper --------------------------------------------------
-
-def make_tier(params: RailParams):
-    """Wire one rail tier up for hex bake + square verification.
-
-    Each tier's `scene.py` reduces to::
-
-        from infrastructure.rail_tracks.rail_params import RAIL_080, make_tier
-        CS, bake_pakset = make_tier(RAIL_080)
-        if __name__ == "__main__":
-            bake_pakset()
-
-    The returned `CS` is the per-tier `RailCrossSection` instance
-    (consumed by `way_verify.verify_square` for the dimetric diff
-    against pak128 cells 1.5 / 1.6).  `bake_pakset()` delegates to
-    `tools.threed.way_bake`, which writes the hex atlases next to the
-    tier's `.dat` and the image block of that `.dat`.
-    """
-    cs = RailCrossSection(params)
-
-    def bake_pakset() -> None:
-        rewrite_images(RAIL_DIR / f"{params.name}.dat", {
-            params.name: bake_way_atlases(
-                cs, out_dir=RAIL_DIR, name=params.name, lone=True,
-                has_double_slopes=params.has_double_slopes, winter=True)})
-
-    return cs, bake_pakset
-
-
-def verify_tier(scene_mod) -> None:
-    """Square-projection verification + hex bake for one rail tier.
-
-    Cropped refs, candidate renders, debug diffs land in the tier's
-    own model dir under `infrastructure/rail_tracks/<name>/`.  Each
-    tier's `build.py` reduces to::
-
-        from . import scene
-        from infrastructure.rail_tracks.rail_params import verify_tier
-        if __name__ == "__main__":
-            verify_tier(scene)
-    """
-    name = scene_mod.CS.params.name
-    way_verify.verify_square(
-        scene_mod=scene_mod,
-        sheet_path=RAIL_DIR / f"{name}.png",
-        here=RAIL_DIR / name,
-    )

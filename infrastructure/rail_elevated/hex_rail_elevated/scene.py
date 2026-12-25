@@ -15,8 +15,10 @@ from pathlib import Path
 from infrastructure.rail_tracks import rail_params as rp
 from tools.threed import viaduct as vd
 from tools.threed.building_kit import AMBIENT
+from tools.threed.square_diff import tier_views
 from tools.threed.stonework import (
     BLOCKS, BRICK, CONCRETE, DARK_RUBBLE, RUBBLE, TRIM)
+from tools.threed.way_bake import bake_tiers
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -114,8 +116,8 @@ TIERS = {
         vd.Shell(VAULT, CONCRETE, (WINDOWS, RIBS)), STEM)),
 }
 
-square_views = partial(vd.square_views, TIERS, ROOT)
+square_views = partial(tier_views, TIERS, ROOT)
 
 
 if __name__ == "__main__":
-    vd.bake(TIERS, ROOT)
+    bake_tiers(TIERS, ROOT, layers=vd.LAYERS)

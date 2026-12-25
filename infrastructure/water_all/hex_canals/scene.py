@@ -23,14 +23,14 @@ import numpy as np
 
 from tools.threed import viaduct as vd
 from tools.threed import way_surface as ws
-from tools.threed.building_kit import AMBIENT, rewrite_images
+from tools.threed.building_kit import AMBIENT
 from tools.threed.render import engine_z_per_step
-from tools.threed.square_diff import straights
+from tools.threed.square_diff import tier_views
 from tools.threed.stonework import CONCRETE, RUBBLE, Stone
 from tools.threed.way import HEX_OPPOSITE_EDGE, edge_midpoint
-from tools.threed.way_bake import back_front, bake_way_atlases
+from tools.threed.way_bake import back_front, bake_tiers
 
-WATER_DIR = Path(__file__).resolve().parent.parent
+ROOT = Path(__file__).resolve().parents[1]
 COPING_W = 0.03
 
 
@@ -86,19 +86,10 @@ class CanalSurface(ws.Painted):
         vd.relight(model, first, AMBIENT, self.ambient)
 
 
-def square_views():
-    return [v for p in (CANAL_020, CANAL_030)
-            for v in straights(f"infrastructure/water_all/{p.name}.dat/"
-                               f"{p.name}", CanalSurface(p))]
+TIERS = {p.name: CanalSurface(p) for p in (CANAL_020, CANAL_030)}
 
-
-def bake_pakset() -> None:
-    for params in (CANAL_020, CANAL_030):
-        rewrite_images(WATER_DIR / f"{params.name}.dat", {
-            params.name: bake_way_atlases(
-                CanalSurface(params), out_dir=WATER_DIR, name=params.name,
-                lone=True, winter=True, layers=back_front())})
+square_views = partial(tier_views, TIERS, ROOT)
 
 
 if __name__ == "__main__":
-    bake_pakset()
+    bake_tiers(TIERS, ROOT, layers=back_front())

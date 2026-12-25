@@ -24,7 +24,8 @@ for the ways that go on in a straight chord through it.
 `tools/threed/icons.py` cuts the icons and cursors from the hex sheets,
 so no `.dat` names 238 of the PNGs left there, 47 MB of them.
 Next move: let the scripts that still open one,
-`rail_tracks/measure_tier.py` and `tools/threed/way_preview.py`,
+`rail_tracks/measure_tier.py`, `measure_tunnel.py`
+and `tools/threed/way_preview.py`,
 read it from the history (`tools/threed/old_sheets.py`), then delete them.
 
 **The transformers keep a square icon.**
@@ -390,20 +391,13 @@ some of its boughs.
 Next move: cut the part that is the tree itself slid along pak128's
 sunlight, whose slope the free shadows of `tree042` and `tree131` show.
 
-**Way-baker shared topology.** `tools/threed/way.py` +
-`tools/threed/way_topology.py` carry the asset-agnostic hex topology
-(stub / chord / V-bend / junction / axis-slope path builders + a
-`CrossSection` painter ABC).  Consumers today:
-the rail family (ballast + ties + rails cross-section,
-`RailCrossSection` in `infrastructure/rail_tracks/rail_params.py`,
-also laying the tram tracks) and
-the road family (every tier in `infrastructure/roads/road_params.py`,
-sharing the `RoadSurface` painter, which overrides `paint_edges`
-to shade the whole cell from `tools/threed/way_surface.py`) — every one bakes the full
-63-cell hex set into `<asset>_hex.png` plus a 6-cell axis-slope
-atlas.  Open work: rail wants a buffer-stop short beam at the
-centre end of single-edge stubs (currently a clean cut reads as
-"track ending mid-air").
+**A railway track that ends is cut off clean.**
+Only one with no neighbour at all has buffer stops
+(`RailCrossSection.paint_edges`),
+so a dead end reads as a track that breaks off.
+Next move: a buffer stop at the inner end of the way through one edge,
+and see that it does not stand in the depots and stations
+whose track ends there.
 
 **The highway_110 tunnel has an upright mouth.**
 pak128's leans back with the raking walls beside it,

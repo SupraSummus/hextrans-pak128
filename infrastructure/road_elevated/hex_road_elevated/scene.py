@@ -14,7 +14,9 @@ from pathlib import Path
 
 from infrastructure.roads import road_params as rp
 from tools.threed import viaduct as vd
+from tools.threed.square_diff import tier_views
 from tools.threed.stonework import BRICK, CONCRETE as STONE
+from tools.threed.way_bake import bake_tiers
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -53,8 +55,8 @@ TIERS = {
         NOISE_WALL)),
 }
 
-square_views = partial(vd.square_views, TIERS, ROOT)
+square_views = partial(tier_views, TIERS, ROOT)
 
 
 if __name__ == "__main__":
-    vd.bake(TIERS, ROOT)
+    bake_tiers(TIERS, ROOT, layers=vd.LAYERS)

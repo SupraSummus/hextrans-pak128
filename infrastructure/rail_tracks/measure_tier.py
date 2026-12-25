@@ -4,9 +4,7 @@
     python3 -m infrastructure.rail_tracks.measure_tier [rail_080_tracks ...]
 
 With no arguments, every `rail_*_tracks.png` in this directory.  Reads
-the NS and EW straights (sheet cells 1.5 / 1.6, the same crops
-`way_verify.verify_square` diffs against), so no build step has to run
-first.  Why this exists: eyeballing "the ballast looks about this wide,
+the NS and EW straights (sheet cells 1.5 / 1.6).  Why this exists: eyeballing "the ballast looks about this wide,
 the ties about that grey" mixes up screen distances with world
 distances (they differ by the dimetric projection's per-axis factors)
 and picks colours the lighting then shifts.  This script does both
@@ -56,7 +54,11 @@ from tools.threed.render import (
     ELEV, PIXELS_PER_UNIT, SCREEN_CENTER_X, SCREEN_CENTER_Y_GROUND,
     SUN_DIR, YAW, SquareCamera,
 )
-from tools.threed.way_verify import DEFAULT_STRAIGHTS
+
+# The straights on a sheet of pak128: `(row, column, turn, name)`, the turn
+# that of a way along world y.
+STRAIGHTS = ((1, 5, 0.0, "square NS (cell 1.5)"),
+             (1, 6, 90.0, "square EW (cell 1.6)"))
 
 
 HERE = Path(__file__).resolve().parent
@@ -132,7 +134,7 @@ def _cells(name: str) -> list[Cell]:
     """The two straights of a tier."""
     sheet = Image.open(HERE / f"{name}.png").convert("RGB")
     return [Cell(sheet, row, col, yaw)
-            for row, col, _name, yaw, _label in DEFAULT_STRAIGHTS]
+            for row, col, yaw, _ in STRAIGHTS]
 
 
 # --- Rails ------------------------------------------------------------------
@@ -366,7 +368,7 @@ def measure(name: str):
 def report(name: str):
     cells, rails, ties, radius, cov = measure(name)
     print(f"=== {name} ===")
-    for (_r, _c, label, _y, _l), rl, ti in zip(DEFAULT_STRAIGHTS, rails, ties):
+    for (*_, label), rl, ti in zip(STRAIGHTS, rails, ties):
         print(f"  {label}: rail head {_ints(rl['head_rgb'])} shadow "
               f"{_ints(rl['shadow_rgb'])} half-gauge {rl['half_gauge']:.5f}; "
               f"tie {_ints(ti['light_rgb'])} and {_ints(ti['dark_rgb'])} "

@@ -3,8 +3,8 @@
 
     python3 -m infrastructure.measure_tunnel [--overlay] [rail_080_tunnel ...]
 
-With no names, every tunnel that has legacy art in its model dir
-(`<family>/<name>/src/<name>.{png,dat}`).  Reads the cell the legacy
+With no names, every tunnel in `MARKS`, from its legacy art
+(`<family>/src/<name>.{png,dat}`).  Reads the cell the legacy
 .dat names `BackImage[N][0]`: the one tunnel cell in which the portal
 faces the viewer (legacy keys name the high edge, so `[N]` opens to the
 S, towards the camera) and the face, opening and dark interior are all
@@ -51,7 +51,7 @@ here against the dark interior where the cell has one (it must lie
 between the two edges) and against each other (the two top corners must
 agree on the face height, within 0.05).  `--overlay` writes the cell at
 8x with the marks' rectangles projected back onto it to
-`<model dir>/refs/measure_overlay.png`, to audit the reading by eye.
+`<name>_overlay.png` beside the art, to audit the reading by eye.
 """
 from __future__ import annotations
 
@@ -124,11 +124,11 @@ MARKS: dict[str, Marks] = {
 FACE_SHADE = AMBIENT + (1.0 - AMBIENT) * max(0.0, float(SUN_DIR[1]))
 
 
-def model_dir(name: str) -> Path:
+def art(name: str) -> Path:
     for fam in sorted(INFRA.glob("*_tunnels")):
-        if (fam / name / "src" / f"{name}.png").exists():
-            return fam / name
-    raise SystemExit(f"{name}: no legacy art in <family>/{name}/src/")
+        if (fam / "src" / f"{name}.png").exists():
+            return fam / "src"
+    raise SystemExit(f"{name}: no legacy art in <family>/src/")
 
 
 def legacy_back_n(dat: Path) -> tuple[int, int]:
@@ -142,7 +142,7 @@ def legacy_back_n(dat: Path) -> tuple[int, int]:
 
 
 def load_cell(name: str) -> np.ndarray:
-    src = model_dir(name) / "src"
+    src = art(name)
     row, col = legacy_back_n(src / f"{name}.dat")
     sheet = Image.open(src / f"{name}.png").convert("RGB")
     tile = crop_ref.crop_tile(sheet, row, col, crop_ref.DEFAULT_TILE_SIZE)
@@ -289,8 +289,7 @@ def report(name: str, overlay: bool = False) -> None:
           f"face_top_z={p.face_top_z:.3f}, "
           f"opening_top_z={p.opening_top_z:.3f})")
     if overlay:
-        out = model_dir(name) / "refs" / "measure_overlay.png"
-        out.parent.mkdir(parents=True, exist_ok=True)
+        out = art(name) / f"{name}_overlay.png"
         draw_overlay(cell, m, p).save(out)
         print(f"  wrote {out.relative_to(INFRA.parent)}")
 

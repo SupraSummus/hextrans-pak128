@@ -20,31 +20,27 @@ What stands above the deck on the camera's side of it goes to the
 from __future__ import annotations
 
 import math
-from concurrent.futures import ProcessPoolExecutor
 from dataclasses import dataclass, replace
-from pathlib import Path
 from typing import Callable, NamedTuple, Protocol
 
 import numpy as np
 
 from . import way_surface as ws
 from . import way_topology as wt
-from .building_kit import AMBIENT, rewrite_images
+from .building_kit import AMBIENT
 from .frame import Frame
 from .hex_synth import hash_noise01
 from .livery import OWNER
 from .render import (
     ELEV, LIT, PIXELS_PER_UNIT, SQUARE_VIEW, HexCamera, Model,
     engine_z_per_step, face_shade, quad_normal)
-from .old_sheets import REPO
 from .snow import on_bar
 from .solids import add_block, add_face, add_solid, ngon, steady
-from .square_diff import View, straights
 from .special_colours import PLAYER
 from .stonework import TRIM, PLINTH, Stone
 from .textures import render_coat
 from .way import HEX_CORNERS, HEX_EDGES, edge_midpoint, edge_unit_dir
-from .way_bake import back_front, bake_way_atlases
+from .way_bake import back_front
 
 RGB = tuple[int, int, int]
 
@@ -57,6 +53,7 @@ RAILING = PLAYER[0][6]
 # The deck's height over the ground, pak128's `way_height_clearance`
 # of two steps, in pixels of the image.
 DROP = 32
+LAYERS = back_front(DROP, DROP)
 STEP = engine_z_per_step(1)
 
 # On pak128's square grid: the direction to its camera, and the height of
@@ -1534,24 +1531,3 @@ class Ballast:
         return np.array(self.colour, float) * ws.grained(
             self.grain, f.s, f.v, f.length, sx, sy,
             cell=ws.STONES, streak=ws.STRIPES)
-
-
-# --- Bake ---------------------------------------------------------------------
-
-def square_views(tiers, root: Path) -> list[View]:
-    return [v for name, tier in tiers.items()
-            for v in straights(f"{root.relative_to(REPO)}/{name}.dat/{name}",
-                               tier)]
-
-
-def bake(tiers, root: Path) -> None:
-    """The atlases and `.dat` image lines of `tiers`, `{name: Viaduct}`,
-    with double ramps where the way on it has them.  `way_preview` shows
-    them."""
-    with ProcessPoolExecutor() as pool:
-        jobs = {name: pool.submit(
-            bake_way_atlases, tier, out_dir=root, name=name, lone=True,
-            has_double_slopes=tier.way.params.has_double_slopes, winter=True,
-            layers=back_front(DROP, DROP)) for name, tier in tiers.items()}
-        for name, job in jobs.items():
-            rewrite_images(root / f"{name}.dat", {name: job.result()})

@@ -1,22 +1,5 @@
-"""Shared plumbing for bespoke 3D assets (vehicles, bridges, buildings, …).
-
-Counterpart to `hex_synth.bake_pakset`, which is specific to slope-keyed
-parametric ground bakers (`Obj=ground` .dat header, `Image[<slope>][k]`
-keys).  Bespoke assets ship a hand-written .dat that already references
-sheet cells by row/col; the renderer's job is just to compose
-per-entry RGBA renders into a flat one-row atlas the .dat points at.
-
-A scene file's `bake_pakset()` reduces to:
-
-    HEX_ENTRIES = [
-        ("BackImage[NS][0]", lambda: render_segment("NS", "hex")[0]),
-        ...
-    ]
-
-    def bake_pakset() -> None:
-        bake_atlas(out_png=HERE.parent / "rail_060_bridge_hex.png",
-                   entries=HEX_ENTRIES)
-"""
+"""The atlas of an asset whose `.dat` names its cells by row and column:
+the baker of a scene renders them, `bake_atlas` lays them in a grid."""
 from __future__ import annotations
 
 import os
