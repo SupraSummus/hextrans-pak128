@@ -18,7 +18,7 @@ from typing import NamedTuple
 from tools.threed.sprite_diff import Sprite
 from tools.threed.sprite_kit import bake_headings, objects
 
-from . import bikes, body, cars, heads, lorries, mended, parts, \
+from . import bikes, body, buses, cars, heads, lorries, mended, parts, \
     plane, sail, ship, steam, team, transporter, vessels, wagons
 from .loads import loaded
 from .shapes import Shape, specs
@@ -54,7 +54,9 @@ class Table(NamedTuple):
     shapes: list[Shape]
 
 
-TABLES = {"citycars": Table("citycars", "image", cars.SHAPES),
+TABLES = {"buses": Table("vehicles/road-psg+mail", "emptyimage",
+                         buses.SHAPES),
+          "citycars": Table("citycars", "image", cars.SHAPES),
           "heads": Table("vehicles/rail-psg+mail", "emptyimage",
                          heads.SHAPES),
           "lorries": Table("vehicles/road-cargo", "emptyimage",

@@ -1,0 +1,25 @@
+{
+ "RVg-KS_4510-33": {
+  "measures": {"side_away": 0.75, "side_facing": 1.0, "end_away": 0.75, "end_facing": 1.0},
+  "paints": {
+   "RVg-KS_4510-33": {"tyre": [36, 34, 32], "hub": [110, 36, 26], "side": [104, 28, 24], "post": [126, 84, 78], "glass": [140, 150, 144], "roof": [140, 36, 32], "cab": [128, 32, 28], "hood": [146, 38, 34], "guard": [36, 34, 32], "grille": [150, 128, 118], "head": [206, 202, 190], "red": [255, 33, 29], "lid": [206, 202, 190]}}},
+ "RVg-KS_4510-45": {
+  "measures": {"side_away": 0.7, "side_facing": 1.0, "end_away": 0.85, "end_facing": 1.0},
+  "paints": {
+   "RVg-KS_4510-45": {"tyre": [36, 34, 32], "hub": [110, 36, 26], "side": [104, 28, 24], "post": [126, 84, 78], "glass": [140, 150, 144], "roof": [140, 36, 32], "cab": [128, 32, 28], "hood": [146, 38, 34], "guard": [36, 34, 32], "grille": [150, 128, 118], "head": [206, 202, 190], "red": [255, 33, 29], "lid": [206, 202, 190]}}},
+ "RVg_Post_Truck_0": {
+  "measures": {"side_away": 0.7, "side_facing": 1.05, "end_away": 0.85, "end_facing": 1.05},
+  "paints": {
+   "RVg_Post_Truck_0": {"tyre": [38, 38, 38], "hub": [50, 82, 104], "side": [46, 76, 96], "post": [100, 112, 118], "glass": [140, 150, 150], "roof": [66, 104, 130], "cab": [54, 88, 112], "hood": [68, 108, 134], "guard": [38, 38, 38], "grille": [120, 122, 122], "head": [62, 78, 85], "red": [255, 33, 29], "band": [98, 102, 104]}}},
+ "S_Kroytor_Gaz-3": {
+  "measures": {"side_away": 0.65, "side_facing": 1.0, "end_away": 0.8, "end_facing": 1.1},
+  "paints": {
+   "S_Kroytor_Gaz-3": {"tyre": [20, 20, 20], "hub": [107, 107, 107], "side": [116, 151, 189], "post": [214, 214, 214], "glass": [87, 101, 111], "roof": [228, 228, 228], "band": [170, 170, 166], "cab": [116, 151, 189], "hood": [116, 151, 189], "guard": [116, 151, 189], "grille": [206, 206, 206], "head": [255, 255, 83], "red": [255, 33, 29]}}},
+ "Praga_Bus": {
+  "measures": {"side_away": 1.0, "side_facing": 1.15, "end_away": 0.9, "end_facing": 1.05},
+  "paints": {
+   "Praga_Bus": {"tyre": [0, 0, 0], "hub": [123, 123, 123], "side": [136, 171, 211], "post": [136, 171, 211], "glass": [190, 190, 190], "roof": [136, 171, 211], "stripe": [142, 66, 66], "cab": [116, 151, 189], "hood": [136, 171, 211], "guard": [116, 128, 145], "grille": [200, 200, 136], "rack": [110, 110, 110], "trunk": [176, 88, 0], "head": [227, 227, 255], "red": [255, 33, 29]}}},
+ "Mail_Truck_2": {
+  "measures": {"tail": -12.5, "nose": 18.0, "rear": -8.0, "front": 13.0, "back": -12.5, "back_top": -10.5, "door": 2.5, "screen_top": 6.0, "screen": 12.5, "waist": 7.0, "roof": 11.0, "hood": 4.5, "boot": 7.0, "wide": 11.0, "cab": 9.0, "wheel": 4.0, "sill": 1.5, "side_away": 1.0, "side_facing": 1.0, "end_away": 1.0, "end_facing": 1.1},
+  "paints": {
+   "Mail_Truck_2": {"body": [76, 113, 145], "top": [176, 210, 255], "trim": [116, 151, 189], "glass": [130, 130, 130], "roof": [156, 190, 233], "tyre": [52, 52, 57], "hub": [108, 108, 115], "head": [193, 177, 209], "red": [255, 33, 29]}}}}
