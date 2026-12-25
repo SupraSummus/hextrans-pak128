@@ -11,7 +11,7 @@ from pathlib import Path
 
 import numpy as np
 
-from tools.threed.building_kit import bake_rotations, rewrite_images
+from tools.threed.building_kit import bake_tiles, rewrite_images
 from tools.threed.hex_synth import HEX_CORNER_XY
 from tools.threed.plot import edges
 from tools.threed.render import Model, engine_z_per_step
@@ -66,8 +66,8 @@ def block() -> Model:
 
 
 def bake_pakset() -> None:
-    lines = bake_rotations([block()],
-                           MONORAIL_DIR / "monorail_foundation_hex.png")
+    lines = bake_tiles([block()], (1, 1),
+                       MONORAIL_DIR / "monorail_foundation_hex.png", layouts=1)
     rewrite_images(MONORAIL_DIR / "ls-depot-monorail.dat",
                    {"MonorailGround": lines, "MonorailFoundation": lines})
 

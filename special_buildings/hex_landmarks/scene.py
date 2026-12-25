@@ -6,9 +6,8 @@ Forty-eight landmarks, each its own `.dat` under
 maps each building's name to a function that builds it in the frame of
 the side it faces, in the module named after its folder, on the plot of
 `tools/threed/plot.py`, with the trees and flowers they share in
-`parts.py`.  A building with one layout faces SE, so it
-shows two sides as pak128's did; one with two faces S and SE.  Winter,
-where the `.dat` has it, puts snow on roofs and lawns.
+`parts.py`.  pak128 drew most from one side: they have one layout and
+face SE, so that they show two walls as they did there.
 
     python3 -m special_buildings.hex_landmarks.scene
     python3 -m special_buildings.hex_landmarks.scene --preview out.png
@@ -17,93 +16,43 @@ where the `.dat` has it, puts snow on roofs and lawns.
 """
 from __future__ import annotations
 
-import argparse
-import re
-from functools import partial
 from pathlib import Path
 
-from tools.threed.building_kit import bake_seasons, FACES, preview
-from tools.threed.plot import PLOT
-from tools.threed.render import Model
-from tools.threed.snow import under_snow
-from tools.threed.square_diff import View
+from tools.threed.sites import Site, main, one_tile
+from tools.threed.square_diff import sides
 from tools.threed.way import edge_frame
 
 from . import city, landscape, monuments
 
 SPECIAL_DIR = Path(__file__).resolve().parent.parent
-LEVELS = 5          # heights a landmark may take, for the tallest tower
-FOLDERS = ("monuments", "city", "landscape")
-LANDMARKS = {**monuments.LANDMARKS, **city.LANDMARKS,
-             **landscape.LANDMARKS}
+
+# Those pak128 drew from two sides, which face S and SE, and the quarter
+# turns from S to where its layouts 0 and 1 look.
+TWO_SIDED = {"OBSERVATORY": (0, 1), "ST_PETER": (0, 1), "TRIUMPH": (0, 1),
+             "Pagoda01": (0, 1), "RADIO_TOWER_0": (2, 1)}
+# The monuments that have snow, and the one of the others that has none.
+SNOWY, BARE = ("denkforum", "denktrack", "roundabout"), ("Windmill",)
 
 
-def buildings():
-    """`(dat, name, layouts, seasons)` of every one-tile building here."""
-    out = []
-    for folder in FOLDERS:
-        for dat in sorted((SPECIAL_DIR / folder).glob("*.dat")):
-            text = dat.read_text(errors="replace")
-            for block in re.split(r"(?im)^\s*obj\s*=", text)[1:]:
-                if not block.strip().lower().startswith("building"):
-                    continue
-                name = re.search(r"(?im)^\s*name\s*=\s*(\S+)", block).group(1)
-                if name not in LANDMARKS:
-                    continue
-                dims = re.search(r"(?im)^\s*dims\s*=\s*([\d, ]+)", block)
-                parts = [int(x) for x in dims.group(1).split(",")] if dims \
-                    else [1, 1]
-                keys = re.findall(r"(?im)^\s*backimage((?:\[\d+\])+)", block)
-                seasons = 1 + max((int(re.findall(r"\d+", k)[5])
-                                   for k in keys if k.count("[") >= 6),
-                                  default=0)
-                out.append((dat, name, parts[2] if len(parts) > 2 else 1,
-                            seasons))
-    return out
+def landmark(folder, name, draw) -> Site:
+    two = name in TWO_SIDED
+    return Site(f"{folder}/{name.lower()}", (1, 1),
+                one_tile(draw, edge_frame("S" if two else "SE")),
+                winter=name in SNOWY if folder == "monuments"
+                else name not in BARE, layouts=1 + two)
 
 
-def faces(layouts: int):
-    return ("SE",) if layouts == 1 else FACES[:layouts]
-
-
-def model_of(name, face, snow=False) -> Model:
-    model = Model()
-    LANDMARKS[name](model, edge_frame(face))
-    return under_snow(model) if snow else model
-
-
-TURNED_BACK = ("RADIO_TOWER_0",)     # its layout 0 faces N, not S
+SITES = {name: landmark(module.__name__.rpartition(".")[2], name, draw)
+         for module in (monuments, city, landscape)
+         for name, draw in module.LANDMARKS.items()}
 
 
 def square_views():
-    """What `tools.threed.square_diff` compares: every view that the
-    original has, its E, or its only one, being the model's SE."""
-    for dat, name, layouts, _ in buildings():
-        for layout in range(layouts):
-            quarter = layouts - 1 - layout
-            if name in TURNED_BACK:
-                quarter = -quarter
-            yield View(f"{dat.relative_to(SPECIAL_DIR.parent)}/{name}",
-                       partial(model_of, name, "SE"),
-                       30.0 - 90.0 * quarter, 2 * PLOT, layout)
-
-
-def bake_pakset() -> None:
-    for dat, name, layouts, seasons in buildings():
-        bake_seasons(dat, name, [[model_of(name, f, snow)
-                                  for f in faces(layouts)]
-                                 for snow in (False, True)[:seasons]],
-                     levels=LEVELS)
+    """Every side pak128 drew: a model that faces SE is 30° short of E."""
+    for name in SITES:
+        yield from (sides(__name__, name, 0, TWO_SIDED[name])
+                    if name in TWO_SIDED else sides(__name__, name, 30, (0,)))
 
 
 if __name__ == "__main__":
-    ap = argparse.ArgumentParser()
-    ap.add_argument("--preview", type=Path,
-                    help="write every landmark facing SE on grass here "
-                         "instead of baking")
-    a = ap.parse_args()
-    if a.preview:
-        preview([model_of(name, "SE") for name in LANDMARKS], (1, 1),
-                a.preview, levels=LEVELS, cols=8)
-    else:
-        bake_pakset()
+    main(SITES, SPECIAL_DIR)

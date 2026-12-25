@@ -27,7 +27,7 @@ from tools.threed.render import Model
 from tools.threed.shaders import speckle_shader
 from tools.threed.sites import Site, main
 from tools.threed.solids import Frame, add_block, add_face, add_frustum
-from tools.threed.square_diff import all_sides
+from tools.threed.square_diff import sides
 from tools.threed.textures import (
     flowers, masonry, render_coat, roofing, seams, sheeting, weathered, yard)
 
@@ -295,8 +295,7 @@ SITES = {
 def square_views():
     """The two of which pak128 drew all four sides."""
     for name in ("Corn_Farm", "cotton_farm_w_fields"):
-        yield from all_sides(__name__, name,
-                             f"factories/{name.lower()}.dat/{name}", 30)
+        yield from sides(__name__, name, 30)
 
 
 if __name__ == "__main__":

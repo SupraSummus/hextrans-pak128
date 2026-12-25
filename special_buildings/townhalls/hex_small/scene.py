@@ -17,25 +17,19 @@ entrance in the left wall of the picture, `-p`.
 """
 from __future__ import annotations
 
-import argparse
 import math
-from functools import partial
 from pathlib import Path
 
-from tools.threed.building_kit import bake_seasons, FACES, preview
 from tools.threed.plot import (
-    CORNERS, PLOT, arches, gabled, lathe, on_wall, paved, spire)
+    CORNERS, arches, gabled, lathe, on_wall, paved, spire)
 from tools.threed.props import (
     along, bench, fir, pitched, rect, ring_solid, shade, shrub)
-from tools.threed.render import Model
-from tools.threed.snow import under_snow
 from tools.threed.sights import steps
+from tools.threed.sites import Site, main, one_tile
 from tools.threed.solids import (
     Frame, add_block, add_face, add_frustum, add_roof, add_spheroid)
-from tools.threed.square_diff import View
 from tools.threed.textures import masonry, roofing, sheeting
 from tools.threed.trees import SPINDLE, tree
-from tools.threed.way import edge_frame
 
 TOWNHALLS_DIR = Path(__file__).resolve().parent.parent
 
@@ -214,40 +208,11 @@ def rmax(model, fr: Frame):
     bench(model, along(fr, 0.52, 0.32), 0.0, 0.0, colour=red)
 
 
-TOWNHALLS = {           # name: the .dat, the seasons, the model
-    "02_CITYdesert": ("desert-townhall.dat", 1, desert),
-    "01_CITYrmax": ("rmax-townhall.dat", 2, rmax),
-}
-
-
-def model_of(name, face, snow=False) -> Model:
-    model = Model()
-    TOWNHALLS[name][2](model, along(edge_frame(face), 0.0, 0.0, 90))
-    return under_snow(model) if snow else model
-
-
-def square_views():
-    """What `tools.threed.square_diff` compares: the model's SE, turned so
-    that the entrance is in the left wall."""
-    for name, (dat, _, _) in TOWNHALLS.items():
-        yield View(f"special_buildings/townhalls/{dat}/{name}",
-                   partial(model_of, name, "SE"), -60.0, 2 * PLOT)
-
-
-def bake_pakset() -> None:
-    for name, (dat, seasons, _) in TOWNHALLS.items():
-        bake_seasons(TOWNHALLS_DIR / dat, name,
-                     [[model_of(name, face, snow) for face in FACES]
-                      for snow in (False, True)[:seasons]])
+SITES = {name: Site(stem, (1, 1), one_tile(draw), winter=winter)
+         for name, stem, draw, winter in (
+             ("02_CITYdesert", "desert-townhall", desert, False),
+             ("01_CITYrmax", "rmax-townhall", rmax, True))}
 
 
 if __name__ == "__main__":
-    ap = argparse.ArgumentParser()
-    ap.add_argument("--preview", type=Path,
-                    help="write every layout on grass here instead of baking")
-    a = ap.parse_args()
-    if a.preview:
-        preview([model_of(name, face) for name in TOWNHALLS
-                 for face in FACES], (1, 1), a.preview, cols=len(FACES))
-    else:
-        bake_pakset()
+    main(SITES, TOWNHALLS_DIR)

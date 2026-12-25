@@ -15,7 +15,7 @@ from functools import partial
 from pathlib import Path
 
 from tools.threed.sites import Site, main
-from tools.threed.square_diff import all_sides
+from tools.threed.square_diff import sides
 
 from . import (
     castle, fort, hotel, keep, manor, maya, oasis, radar, rock, rocket, ruin,
@@ -58,8 +58,7 @@ def square_views():
     """The sides pak128 drew of the sights that have several."""
     for name, turn in (("Percival_Maya_Temple", 60),
                        ("Cross_Country_skiing_resort", 0)):
-        path = f"{SPECIAL_DIR.name}/{SITES[name].stem}.dat/{name}"
-        yield from all_sides(__name__, name, path, turn)
+        yield from sides(__name__, name, turn)
 
 
 if __name__ == "__main__":

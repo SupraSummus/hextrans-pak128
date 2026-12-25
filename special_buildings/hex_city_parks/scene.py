@@ -11,7 +11,7 @@ from functools import partial
 from pathlib import Path
 
 from tools.threed.sites import Site, main
-from tools.threed.square_diff import all_sides
+from tools.threed.square_diff import sides
 
 from . import (
     central_park, circus, garden, greenhouse, market, pond, sports, wheel)
@@ -47,13 +47,12 @@ SITES = {
 def square_views():
     """The sides pak128 drew of the grounds that have several.  The other
     layout of GREEN_HOUSE is another house."""
-    for name, turn, sides in (("MARKET_PLACE_0", 30, 4),
+    for name, turn, n in (("MARKET_PLACE_0", 30, 4),
                               ("tennis_court", 30, 4),
                               ("STADIUM_RUGBY", 30, 4),
                               ("GRASS_STADIUM", 120, 2),
                               ("Little_Central_Park", 0, 2)):
-        path = f"{SPECIAL_DIR.name}/{SITES[name].stem}.dat/{name}"
-        yield from all_sides(__name__, name, path, turn)[:sides]
+        yield from sides(__name__, name, turn, range(n))
 
 
 if __name__ == "__main__":
