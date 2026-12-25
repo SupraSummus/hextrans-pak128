@@ -62,8 +62,10 @@ def add_bodies(model, fr: Frame, spec: dict) -> None:
     a, b = spec.get("at", (0, 0))
     u = [fr.u, fr.v, (-fr.u[0], -fr.u[1]), (-fr.v[0], -fr.v[1])][turn]
     fr = Frame(u, fr.world(b * PX, a * PX, 0)[:2])
-    for body in spec["bodies"]:
-        Body(model, fr, spec["paint"], body, spec.get("storeys")).draw()
+    for k, body in enumerate(spec["bodies"]):
+        # Of two walls in one plane the first is seen.
+        Body(model, fr, spec["paint"], body, spec.get("storeys"),
+             0.002 * k).draw()
 
 
 class Wall:
@@ -106,6 +108,10 @@ def grown(outline, out: float):
         # Where the two sides that meet here do now.
         (a, b), (c, d) = w.inn, v.inn
         det = a * d - b * c
+        if abs(det) < 1e-9:
+            # They run straight on.
+            ring.append(v.point(0, -out))
+            continue
         ring.append((v.c[0] - out * (d - b) / det, v.c[1] - out * (a - c) / det))
     return ring
 
@@ -169,9 +175,9 @@ def framed(u, h, length, pitch, w=1.2, low=0.0, brace=0, colour=None):
 
 class Body:
     def __init__(self, model, fr: Frame, paint: dict, body: dict,
-                 storeys: int | None):
+                 storeys: int | None, inset: float):
         self.model, self.fr, self.paint = model, fr, paint
-        self.body = body
+        self.body, self.inset = body, inset
         self.floors = [0.0]
         self.top = body.get("top", 0.0)
         if "storeys" in body:
@@ -214,6 +220,7 @@ class Body:
             outline = [tuple(q) for q in body["outline"]]
         else:
             return
+        outline = grown(outline, -self.inset)
         foot = body.get("foot", 0.0)
         self.middle = tuple(sum(v) / len(outline) for v in zip(*outline))
         for i, w in enumerate(walls_of(outline)):
