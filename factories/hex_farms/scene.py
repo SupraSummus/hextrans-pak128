@@ -114,9 +114,11 @@ def cotton_farm():
         q = -0.62 if s == 0.0 else 0.62
         panes(model, fr, (s, q - 0.05), (s, q + 0.05), (-1, 0), 1, (0.5,),
               0.075, glass=DARK, frame=(190, 186, 182))
-    for s, p in ((1.2, -1.12), (1.2, -1.02), (1.2, -0.93), (0.05, -0.9),
-                 (0.05, -0.3), (0.4, -1.23), (0.55, -1.23)):
-        shrub(model, FR, s, p, 0.05, colour=(86, 164, 34))
+    # Tufts along its walls.
+    for s, p, ds, dp in ((1.2, -1.02, 0.0, 0.055), (0.05, -0.9, 0.0, 0.055),
+                         (0.05, -0.3, 0.0, 0.04), (0.47, -1.23, 0.055, 0.0)):
+        for k, r in ((-1.5, 0.03), (-0.5, 0.045), (0.5, 0.035), (1.5, 0.045)):
+            shrub(model, FR, s + k * ds, p + k * dp, r, colour=(70, 134, 26))
 
     # The brick house: white boards in its gables, the back tiled darker.
     pitched(model, ACROSS, 0.15, 0.93, 0.455, 1.24, 0.235, 0.41,
@@ -148,7 +150,8 @@ def cotton_farm():
     panes(model, FR, (-0.455, 0.14), (-0.455, 0.3), (-1, 0), 1, (0.11,), 0.08,
           w=0.08, glass=glass, frame=grey)
     add_block(model, FR, -0.45, -0.4, 0.17, 0.27, 0.07, 0.12, (110, 106, 108))
-    add_block(model, FR, -1.19, -1.1, 0.8, 0.89, 0.25, 0.39, BRICK,
+    # The chimney stands out of the wall.
+    add_block(model, FR, -1.27, -1.18, 0.8, 0.89, 0.0, 0.37, BRICK,
               side_shader=masonry(FR, BRICK, h=0.034, w=0.06, vary=0.5),
               top_shader=speckle_shader((120, 60, 52)))
     tractor(model, FR, 0.1, 0.5, (216, 10, 14), (200, 200, 200))

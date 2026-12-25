@@ -423,6 +423,25 @@ def mains(points, *, gauge):
         yield out
 
 
+# How bright the bent sheets of the geothermal plant are at each height.
+HALL = ((0.0, 0.62), (0.3, 0.72), (0.45, 0.9), (0.52, 1.12), (0.55, 1.08),
+        (0.585, 0.72))
+LEAN_TO = ((0.04, 0.45), (0.09, 0.8), (0.13, 1.45), (0.16, 1.3), (0.19, 0.8),
+           (0.22, 0.66))
+
+
+def gleaming(colour, profile):
+    """Ribbed sheets bent over the hall, `profile` a streak along them."""
+    heights, shares = zip(*profile)
+
+    def shader(wx, wy, sx, sy, wz):
+        s, _ = FR.local(wx, wy)
+        k = np.interp(wz, heights, shares) * (1 - 0.05 * (s % 0.045 < 0.015))
+        return np.array(colour, float) * k[:, None], np.ones(len(wx), bool)
+    shader.wants_z = True
+    return shader
+
+
 def geothermal():
     model = Model()
     tar = (62, 66, 76)
@@ -437,8 +456,8 @@ def geothermal():
     # The turbine hall: a steel vault, the ends glazed.
     steel, s0, s1, p0, p1 = (240, 230, 220), -1.18, 0.69, 1.1, 1.68
     vaulted(model, FR, s0, s1, p0, p1, 0.45, 0.135,
-            sheeting(FR, steel, pitch=0.045, depth=0.03), steel, n=16,
-            wall_colour=steel, material=METAL)
+            gleaming(steel, HALL), steel, n=16, wall_colour=steel,
+            tiles=lambda _, colour: gleaming(colour, HALL))
     mid, half = (p0 + p1) / 2, (p1 - p0) / 2 - 0.025
     for s, out in ((s1, 1), (s0, -1)):
         for k in range(8):
@@ -457,7 +476,8 @@ def geothermal():
             (0.695, 0.026, (40, 44, 46)), (0.7, 0.0, DARK)], n=10)
     copper = (190, 168, 146)
     vaulted(model, FR, -0.84, 0.64, 0.92, 1.28, 0.04, 0.18, None, copper,
-            n=12, wall_colour=(120, 116, 112), material=METAL)
+            n=12, wall_colour=(120, 116, 112),
+            tiles=lambda _, colour: gleaming(colour, LEAN_TO))
     for q in (0.3, 0.82):
         gateway(model, FR, "back p", p1, -1.0 + q, 0.26, 0.24,
                 leaf=(168, 166, 160))
