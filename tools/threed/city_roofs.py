@@ -122,10 +122,10 @@ def dormer(model, rf: Frame, d: dict, side: int, at, tile, line, z, wall,
     def pt(a, q, h):
         return rf.world(at + a, side * q, h)
     inside = pt(0, (front + back) / 2, foot)
-    ring = [(-half, foot - 0.01), (half, foot - 0.01), (half, eave),
-            (0, eave if n else ridge), (-half, eave)]
-    add_face(model, [pt(a, front, h) for a, h in ring], wall, outward=inside)
     for k in (-1, 1):
+        add_face(model, [pt(a, front, h) for a, h in (
+            (0, foot - 0.01), (k * half, foot - 0.01), (k * half, eave),
+            (0, eave if n else ridge))], wall, outward=inside)
         add_face(model, [pt(k * half, front, foot - 0.01),
                          pt(k * half, back, foot - 0.01),
                          pt(k * half, back, ridge if n else eave), pt(k * half, front, eave)],
