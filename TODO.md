@@ -293,10 +293,45 @@ Next move: let `measure.end_walls` raise a section
 that the view from behind shows higher than the side view does.
 
 **Two descriptions of a vehicle.**
-The private cars are lists of parts of a few kinds (`kinds.py`, `cars.py`),
-the other families are measured sections (`measure.py`, `body.py`).
-Next move: write a kind for the coaches of `vehicles/rail-psg+mail`,
-which are the most alike, and compare the two by eye.
+Written is a vehicle whose nose or bonnet sections cannot draw:
+the private cars (`cars.py`) and 26 heads and tails of trains (`heads.py`).
+The rest is measured (`measure.py`), and stays so where it looks right.
+Still measured, though broken to the eye,
+are bonneted and mixer lorries of `vehicles/road-cargo`.
+The steam engines and noses of `vehicles/rail-engines`,
+the end cars of a few trams and the three `yoshi_wup` monorails
+have not been looked at with that question.
+Next move: a table for the lorries, with a cab, a bonnet and a load,
+as `kinds.py` has for the cars.
+
+**What the heads of trains miss.**
+The ends and roofs of `heads.py` are square, where pak128 rounds them
+with a lane of another shade along either edge,
+so a head stands a pixel over its coach on the slant (`Eurostar-E320`).
+Next move: let `heads.body` cut the edge of the roof by a bevel,
+as `body.build` does for the coaches.
+The ground shows through the measured `JR_700` head and tail
+under the windscreen, and through the head behind it.
+Next move: print the sections of its spec and find the two that do not meet.
+
+**What the measured coaches miss.**
+The Talgo coaches (`TalgoRegionalCar`, `TalgoExpressMail`)
+are drawn in at their ends more than pak128's,
+the cars of the `BR-373` have lost the stripes across their roof,
+the door of the `IPE3-407` cars shows only below the windows,
+a dome (`DB_ADm101`, `Budd_Lounge`) is a low block,
+`SMC_XT-300_Toasted_Duck` has one pantograph of two
+and `SMC_XT-500_Hot_Duck` no green lamps.
+Next move: print what `measure.corner` reads for the Talgo coaches,
+whose ends are square in pak128's side view.
+
+**The two sides of a drawing lie apart.**
+pak128 drew the views `ne` and `sw` of most vehicles
+up to 13 pixels from where the other says the vehicle is.
+Trains are placed by `sw`, as the coaches are, so that they couple,
+the private cars by `ne` (`fit.start`).
+Next move: place each by its front, a quarter of an edge ahead,
+as the engine wants it.
 
 **What the private cars miss.**
 The bed of a pickup is a lid of another colour, not a hollow,

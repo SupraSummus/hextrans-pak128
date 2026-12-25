@@ -4,38 +4,15 @@ be told from the drawing.  `fit.py` finds the numbers and the other paints,
 and keeps them in `specs/citycars.json` under the first of the names."""
 from __future__ import annotations
 
-from types import SimpleNamespace
-from typing import Callable, NamedTuple
-
 from . import own
-from .kinds import beetle, box, hull, open_car, pickup, saloon, vintage
+from .kinds import beetle, open_car, pickup, saloon, vintage
+from .parts import box, hull
+from .shapes import shape
 
 WINDOW = (87, 101, 111)         # lit at night
 YELLOW = (255, 255, 83)
 WHITE = (222, 222, 226)
 ORANGE = (196, 80, 14)
-
-
-class Shape(NamedTuple):
-    kind: Callable
-    names: list[str]
-    extra: Callable
-    known: dict
-
-    def spec(self, measures, paints) -> dict:
-        """What `parts.build` takes."""
-        m = SimpleNamespace(**measures)
-        return {"light": [[m.side_away, m.side_facing],
-                          [m.end_away, m.end_facing]],
-                "parts": [*self.kind(m), *self.extra(m)], "paints": paints}
-
-
-def nothing(m) -> list:
-    return []
-
-
-def shape(kind, names: str, extra=nothing, **known) -> Shape:
-    return Shape(kind, names.split(), extra, known)
 
 
 # --- What one car has besides ------------------------------------------------
@@ -188,10 +165,3 @@ SHAPES = [
     shape(own.skip_lorry, "RVg_dumptruck_4 RVg_dumptruck_5",
           cab=WHITE, lift=ORANGE),
 ]
-
-
-def specs(found) -> dict[str, dict]:
-    """Name -> what `parts.build` takes, of what `fit.py` found."""
-    return {name: s.spec(found[s.names[0]]["measures"], paints)
-            for s in SHAPES
-            for name, paints in found[s.names[0]]["paints"].items()}

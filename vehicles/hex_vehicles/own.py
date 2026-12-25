@@ -2,7 +2,7 @@
 a kind (`kinds.py`), with its numbers read off pak128's drawing."""
 from __future__ import annotations
 
-from .kinds import axles, box, hull
+from .parts import axles, box, hull
 
 
 def lorry_cab(s0, s1):
