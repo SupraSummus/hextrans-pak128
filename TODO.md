@@ -512,19 +512,11 @@ the stairs of `Pagoda01` are straight, not arched bridges.
 Next move: the bridges in `special_buildings/hex_landmarks/landscape.py`,
 from `sights.arch_curve`.
 
-**`ingame_check` sets a stop where a large extension goes.**
-`--place building` puts a bus stop S of a station extension,
-and `PostOfficeOldLarge` on layout 5 finds its second tile taken there,
-as the footprint reaches another way on each layout.
-Next move: in `extension` of `tools/ingame_check.py`
-place the stop on the side the building faces,
-`building.LAYOUT_EDGE`, beyond its depth.
-
-**Sights that lack a part of their original.**
-Seen beside pak128, in the order of how much it shows:
-- `sh_oasis_seasons` mirrors no palms in its pool;
-  a shader sees the plan of the unturned model,
-  so it does not know which way the camera looks.
+**The pool of `sh_oasis_seasons` mirrors no palms.**
+A shader sees the plan of the unturned model,
+so it does not know which way the camera looks.
+Next move: give the pool a dark upside-down palm per layout,
+if `Site.build` ever learns its layout.
 
 **Small things of pak128's winter are missing.**
 Stumps with a white cap (`ForestPlantation`),

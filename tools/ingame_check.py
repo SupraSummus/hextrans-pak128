@@ -89,6 +89,7 @@ from pathlib import Path
 
 from PIL import Image
 
+from tools.threed.building import LAYOUT_EDGE, NEIGHBOURS
 from tools.threed.way_preview import NETWORK
 
 REPO = Path(__file__).resolve().parents[1]
@@ -397,14 +398,16 @@ function building(pl, c, layouts, name, factory, way, size)
 	}
 }
 
-function extension(pl, c, layouts, name, size)
+// The footprint lies ahead of `at`, as its layout faces, so the stop is `behind`.
+function extension(pl, c, layouts, name, behind)
 {
 	local stop = building_desc_x.get_available_stations(building_desc_x.station, wt_road, good_desc_x.passenger)[0]
 	local road = way_desc_x.get_available_ways(wt_road, st_flat)[0]
 	for (local l = 0; l < layouts.len(); l++) {
 		local at = coord3d(c.x + layouts[l], c.y, c.z)
-		local s = coord3d(at.x, at.y + size[1], at.z)
-		report("road", command_x.build_way(pl, s, coord3d(s.x + 1, s.y, s.z), road, true))
+		local b = behind[l]
+		local s = coord3d(at.x + b[0], at.y + b[1], at.z)
+		report("road", command_x.build_way(pl, s, coord3d(s.x + b[0], s.y + b[1], s.z), road, true))
 		report("stop", command_x.build_station(pl, s, stop))
 		report(name + " layout " + l, command_x.build_station(pl, at, building_desc_x(name), l))
 	}
@@ -519,7 +522,8 @@ def plan(places):
             _, obj, (dx, dy, layouts) = find_object(name)
             # a layout may reach dy tiles W of its place; and room for
             # the ways round each copy
-            pitch = dx + dy + (0 if way == "-" else 2)
+            alone = way == "-" and obj != "extension"
+            pitch = dx + dy + (0 if alone else 2)
             groups.append((kind, way, name, pitch * layouts,
                            (pitch, layouts, obj, (dx, dy))))
         else:
@@ -533,6 +537,7 @@ def write_scenario(groups, flat: Path, size: int,
     y = size // 2
     x = (size - sum(g[3] for g in groups)) // 2
     calls, centres = [], []
+    behind = [[-dx, -dy] for dx, dy in (NEIGHBOURS[e] for e in LAYOUT_EDGE)]
     for kind, way, name, width, extra in groups:
         if kind == "building":
             pitch, layouts, obj, (dx, dy) = extra
@@ -542,7 +547,7 @@ def write_scenario(groups, flat: Path, size: int,
                          f"{width // 2 + 2})")
             if obj == "extension":
                 calls.append(f'\textension(pl, coord3d({x}, {y}, z), '
-                             f'[{offsets}], "{name}", [{dx}, {dy}])')
+                             f'[{offsets}], "{name}", {behind[:layouts]})')
             else:
                 way_expr = ("null" if way == "-"
                             else WAYS.get(way, f'way_desc_x("{way}")'))
