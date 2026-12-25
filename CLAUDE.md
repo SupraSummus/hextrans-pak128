@@ -128,7 +128,9 @@ where the tree breaks one, that is debt.
   `python3 -m tools.reviews` suggests what to look at next
   and adds a review with `--add`;
   what is wrong with the object goes in `TODO.md`.
-- The Makefile's `DIRS128` lists every directory with a `.dat` to pack.
+- The Makefile's `DIRS64`, `DIRS128`, `DIRS176` and `DIRS250`
+  list every directory with a `.dat` to pack:
+  the size of a cell belongs to the whole directory.
 - A bake that replaces a pak128 deliverable keeps its `.dat`.
 - Legacy art stays while something is compared against it or drawn from it,
   and is then deleted.
