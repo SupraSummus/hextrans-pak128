@@ -11,7 +11,7 @@ Passengers=24
 Chance=55
 dims=3,3,6
 needs_ground=1
-climates=desert,tropical,mediterran
+climates=desert,tropic,mediterran
 
 BackImage[0][0][1][0][0][0]=percival_maya_temple_hex.0.1
 BackImage[0][0][2][0][0][0]=percival_maya_temple_hex.0.2
