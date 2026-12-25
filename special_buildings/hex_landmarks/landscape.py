@@ -128,19 +128,19 @@ def wooden_church(model, fr):
            cols=1, rows=2, frame=(96, 62, 40), glass=(120, 136, 150))
     # The porch: a lit floor and back wall behind its posts.
     glow = (252, 220, 164)
-    add_block(model, fr, -0.32, 0.19, -0.49, -0.2, 0.0, 0.03, glow)
+    add_block(model, fr, -0.32, 0.19, -0.44, -0.2, 0.0, 0.03, glow)
     on_wall(model, fr, "p", -0.2, (-0.06,), 0.5, 0.0, 0.4, glow, 0.01)
     on_wall(model, fr, "p", -0.2, (-0.06,), 0.12, 0.03, 0.24, (120, 72, 38),
             0.02)
-    for p in (-0.48, -0.22):
+    for p in (-0.43, -0.22):
         for s in (-0.31, -0.18, 0.05, 0.18)[:4 if p < -0.3 else 1]:
             limb(model, fr, [(s, p, 0.0), (s, p, 0.29)], 0.034, wood)
     limb(model, fr, [(0.18, -0.22, 0.0), (0.18, -0.22, 0.29)], 0.034, wood)
-    gabled(model, fr, -0.32, 0.19, -0.49, -0.18, 0.3, 0.49, wood, roof,
-           ridge_on="p", z0=0.27, tiles=shingles)
+    gabled(model, fr, -0.32, 0.19, -0.44, -0.18, 0.28, 0.45, wood, roof,
+           ridge_on="p", z0=0.25, tiles=shingles)
     for side in (-1, 1):
-        limb(model, fr, [(-0.065 + side * 0.28, -0.53, 0.29),
-                         (-0.065, -0.53, 0.51)], 0.03, (214, 158, 76))
+        limb(model, fr, [(-0.065 + side * 0.28, -0.48, 0.27),
+                         (-0.065, -0.48, 0.47)], 0.03, (214, 158, 76))
     w, s, p = 0.075, -0.13, -0.26
     light = (236, 168, 82)
     add_block(model, fr, s - w, s + w, p - w, p + w, 0.3, 0.66, light,
@@ -533,8 +533,8 @@ def tv_tower_0(model, fr):
     f = viewer(fr)
     white, red = (300, 300, 300), (330, 10, 10)
     lathe(model, f, 0.12, 0.0, [
-        (1.92, 0.012, white), (2.02, 0.012, red), (2.02, 0.03, red),
-        (2.41, 0.028, white), (2.92, 0.024, red), (2.98, 0.016, red)], n=8)
+        (1.92, 0.01, white), (2.02, 0.01, red), (2.02, 0.022, red),
+        (2.41, 0.022, white), (2.92, 0.018, red), (2.98, 0.016, red)], n=8)
     for s, p, z, r, way in ((0.13, -0.12, 2.06, 0.1, (0.6, -0.5, 0.3)),
                             (0.13, 0.11, 2.06, 0.1, (0.6, 0.6, 0.3)),
                             (-0.1, -0.09, 2.1, 0.085, (-0.5, -0.5, 0.4)),
@@ -644,11 +644,11 @@ def radio_tower(model, fr):
 
     s, p, red, cap = 0.15, -0.27, (330, 92, 88), (330, 24, 24)
     lathe(model, fr, s, p, [
-        (0.0, 0.027, white), (0.7, 0.027, red), (1.18, 0.027, white),
-        (1.72, 0.027, red), (2.11, 0.026, white), (2.56, 0.026, cap),
-        (2.58, 0.018, cap)], n=8)
+        (0.0, 0.022, white), (0.7, 0.022, red), (1.18, 0.022, white),
+        (1.72, 0.022, red), (2.11, 0.022, white), (2.56, 0.022, cap),
+        (2.58, 0.016, cap)], n=8)
     for z in (0.69, 1.17, 1.56, 1.71, 2.07, 2.56):
-        add_frustum(model, fr, s, p, 0.033, 0.033, z, z + 0.012, cap, n=8)
+        add_frustum(model, fr, s, p, 0.028, 0.028, z, z + 0.012, cap, n=8)
     for z in (1.63, 2.21):
         for k in range(4):
             f = along(fr, s, p, 90 * k + 30)

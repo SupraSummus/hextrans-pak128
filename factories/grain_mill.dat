@@ -20,17 +20,17 @@ Passenger_boost=500
 
 Smoke=industry_smoke
 SmokeTile[0]=0,0
-SmokeOffset[0]=-10,-39
+SmokeOffset[0]=-8,-25
 SmokeTile[1]=0,0
-SmokeOffset[1]=4,-36
+SmokeOffset[1]=12,-26
 SmokeTile[2]=0,2
-SmokeOffset[2]=12,-50
+SmokeOffset[2]=10,-46
 SmokeTile[3]=2,0
-SmokeOffset[3]=-2,-53
+SmokeOffset[3]=-10,-45
 SmokeTile[4]=0,2
-SmokeOffset[4]=15,-42
+SmokeOffset[4]=21,-36
 SmokeTile[5]=0,0
-SmokeOffset[5]=-13,-47
+SmokeOffset[5]=-19,-35
 #SmokeUplift=0
 
 #total input 560t
@@ -64,9 +64,7 @@ BackImage[3][0][2][1][0][0]=grain_mill_hex.1.11
 BackImage[4][0][0][0][0][0]=grain_mill_hex.0.12
 BackImage[4][1][0][0][0][0]=grain_mill_hex.0.13
 BackImage[4][2][0][0][0][0]=grain_mill_hex.0.14
-BackImage[4][2][0][1][0][0]=grain_mill_hex.1.14
 BackImage[5][0][0][0][0][0]=grain_mill_hex.0.15
-BackImage[5][0][0][1][0][0]=grain_mill_hex.1.15
 BackImage[5][0][1][0][0][0]=grain_mill_hex.0.16
 BackImage[5][0][2][0][0][0]=grain_mill_hex.0.17
 free_corners[0][0][0]=E,W,NW,NE

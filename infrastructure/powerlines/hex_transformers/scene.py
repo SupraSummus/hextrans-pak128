@@ -72,7 +72,7 @@ def on_hexes(m: Model) -> Model:
     return scaled(m, TILE).turned(-math.radians(TURN), (0, 0), (0, 0))
 
 
-def pole(m: Model, s: float, p: float, h: float, half: float = 0.008,
+def pole(m: Model, s: float, p: float, h: float, half: float = 0.005,
          colour=POLE_RGB, z0: float = 0.0) -> None:
     add_block(m, PLOT, s - half, s + half, p - half, p + half, z0, h, colour)
 
@@ -117,7 +117,7 @@ def source() -> Model:
              outward=(0, 0, -1), shader=ground_shader((188, 180, 110),
                                                       grain=0.5))
     for s0, s1 in ((-h, -h + 0.06), (h - 0.06, h)):
-        hedge(m, PLOT, s0, s1, -h, h, 0.15, (62, 122, 50))
+        hedge(m, PLOT, s0, s1, -h, h, 0.15, (62, 104, 58))
     # Two gantries, and the wires from one to the other.
     ends, across, top = (-0.36, 0.3), (-0.05, 0.45), 0.5
     for s in ends:
@@ -132,24 +132,34 @@ def source() -> Model:
     add_block(m, PLOT, -0.04, 0.07, -0.114, -0.11, 0.03, 0.08, ORANGE)
     add_frustum(m, PLOT, 0.015, -0.025, 0.13, 0.07, 0.1, 0.17, GREEN, n=4)
     transformer(m, -0.22, -0.13, 0.06, 0.08, 0.1, rods=0)
-    transformer(m, -0.16, 0.2, 0.08, 0.09, 0.17)
+    transformer(m, -0.17, 0.17, 0.07, 0.08, 0.15)
     transformer(m, 0.19, 0.36, 0.08, 0.1, 0.24, rods=0)
-    for s, p in ((0.17, 0.14), (-0.28, 0.08)):
-        for i in range(6):
-            insulator(m, s + 0.045 * (i % 3), p + 0.05 * (i // 3), 0.0, 0.14)
-    for i in range(4):
-        pole(m, -0.02, 0.18 + 0.035 * i, 0.27, 0.007, ORANGE)
-    for z in (0.12, 0.2):
-        bar(m, PLOT, (-0.02, 0.18, z), (-0.02, 0.285, z), 0.007, ORANGE)
+    transformer(m, -0.24, 0.38, 0.07, 0.07, 0.2, rods=0)
+    # Insulators in rows on their feet, bushings with red heads.
+    for s, p, n in ((0.16, 0.1, 4), (0.24, 0.1, 4), (0.16, 0.17, 3),
+                    (-0.32, 0.03, 3), (-0.28, 0.08, 3), (-0.04, 0.33, 4)):
+        bar(m, PLOT, (s, p - 0.02, 0.05), (s, p + 0.04 * n, 0.05), 0.012,
+            BRICK)
+        for i in range(n):
+            insulator(m, s, p + 0.04 * i, 0.05, 0.17)
+    for s, p in ((-0.19, 0.15), (-0.13, 0.21), (-0.32, 0.17), (0.0, 0.12)):
+        insulator(m, s, p, 0.1, 0.23, (170, 112, 74))
+        insulator(m, s, p, 0.23, 0.26, (226, 86, 44))
+    for s, top in ((-0.05, 0.36), (0.02, 0.33)):        # two orange combs
+        for i in range(5):
+            pole(m, s, 0.17 + 0.03 * i, top - 0.02 * (i % 2), 0.005, ORANGE)
+        for z in (0.14, 0.22, 0.29):
+            bar(m, PLOT, (s, 0.17, z), (s, 0.29, z), 0.007, ORANGE)
     # The pole the line comes in on, others, and the lamps along the front.
-    pole(m, -0.31, -0.31, 0.43, 0.01)
+    pole(m, -0.31, -0.31, 0.43, 0.007)
     for z in (0.34, 0.4):
         bar(m, PLOT, (-0.31, -0.4, z), (-0.31, -0.22, z), 0.009, POLE_RGB)
     for s, p in ((0.09, -0.32), (0.28, -0.17)):
         pole(m, s, p, 0.34)
     for s in (-0.3, 0.02, 0.34):
-        pole(m, s, -0.45, 0.17, 0.007, (110, 52, 30))
-        pole(m, s, -0.45, 0.19, 0.011, (250, 240, 30), z0=0.17)
+        pole(m, s, -0.45, 0.17, 0.005, (110, 52, 30))
+        pole(m, s - 0.15, -0.45, 0.08, 0.005, RIB_GREEN)
+        pole(m, s, -0.45, 0.19, 0.009, (250, 240, 30), z0=0.17)
     return m
 
 
