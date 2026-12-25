@@ -347,7 +347,7 @@ def pantograph(m: Body, s0, s1, z0, z1, kind, w, colour) -> None:
     mid, half = (s0 + s1) / 2, (s1 - s0) / 2
     if kind == "diamond":
         head = mid
-        arms = [((mid + 0.3 * way * half, 0.22 * w), way * half + mid)
+        arms = [((mid + 0.3 * way * half, 0.0), way * half + mid)
                 for way in (1, -1)]
     else:
         way = 1 if kind == "ahead" else -1
