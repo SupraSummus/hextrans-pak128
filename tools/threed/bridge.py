@@ -84,7 +84,8 @@ class Bridge:
 def lie(kind: str, *piers: float) -> vd.Lie:
     """How the tile lies, with the `piers` of a span, or the one under an end
     of the bridge."""
-    return vd.Lie(*TILES[kind], piers if kind in MIDDLE else (1.0,))
+    lie = vd.Lie(*TILES[kind], piers if kind in MIDDLE else (1.0,))
+    return lie._replace(head=0.0) if kind == "pillar" else lie
 
 
 def arches(name: str, elevated: vd.Viaduct, ramp2: bool = False) -> Bridge:

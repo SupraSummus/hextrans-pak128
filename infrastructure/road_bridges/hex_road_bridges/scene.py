@@ -15,12 +15,13 @@ from infrastructure.road_elevated.hex_road_elevated import scene as elevated
 from infrastructure.roads import road_params as rp
 from tools.threed import bridge as br
 from tools.threed import viaduct as vd
-from tools.threed.stonework import CONCRETE, RUBBLE
+from tools.threed.stonework import CONCRETE, RUBBLE, Stone
 
 ROOT = Path(__file__).resolve().parents[1]
 
 TIMBER = (134, 108, 60)
 IRON = (104, 88, 44)
+WHITE_CONCRETE = Stone((290, 290, 292))
 
 
 def trestle(name, half_w=0.235, depth=0.065):
@@ -68,7 +69,7 @@ BRIDGES = (
          pier(0.075, 0.0, -0.35, 0.0, 0.35, round_=True),
          vd.Abutment(0.48, CONCRETE)),
     slab("highway_130_bridge", rp.HIGHWAY_130, 0.485, rp.GUARD_RAIL,
-         pier(0.1, 0.12, -0.3, 0.3)),
+         vd.Pier((0.1, 0.12), WHITE_CONCRETE, (-0.3, 0.3))),
     slab("highway_200_bridge", rp.HIGHWAY_200, 0.485, elevated.NOISE_WALL,
          pier(0.11, 0.32)),
 )

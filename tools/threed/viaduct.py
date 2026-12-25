@@ -32,7 +32,7 @@ from .frame import Frame
 from .hex_synth import hash_noise01
 from .livery import OWNER
 from .render import (
-    ELEV, LIT, PIXELS_PER_UNIT, SQUARE_VIEW, HexCamera, Model,
+    ELEV, LIT, PIXELS_PER_UNIT, SQUARE_VIEW, HexCamera, Model, cross,
     engine_z_per_step, face_shade, quad_normal)
 from .snow import on_bar
 from .solids import add_block, add_face, add_solid, ngon, steady
@@ -109,10 +109,12 @@ class Lie(NamedTuple):
     linearly between, in height steps over the plane the engine draws the
     image on, and where along it `piers` stand, from 0 to 1: at every end of
     an elevated way, in the middle of a span and under the end of a
-    bridge."""
+    bridge.  They reach up to `head` under the deck; a pillar the engine
+    draws without one, to the foot of the next."""
     deck: tuple[int, int] = (0, 0)
     ground: tuple[int, int] = (-2, -2)
     piers: tuple[float, ...] = (0.0, 1.0)
+    head: float = -0.05
 
 
 class Plan:
@@ -173,6 +175,15 @@ class Plan:
                 or [self.axis]
         s = (2 * self.pier - 1) * self.reach - half * self.lands
         return [Frame(self.axis.u, self.axis.world(s, 0.0, 0.0)[:2])]
+
+    def within(self, fr: Frame, line) -> list:
+        """What of the closed `line` of `(s, p)` points of `fr` lies on the
+        tile: of a pier on its edge the next tile draws the other half."""
+        for e in HEX_EDGES:
+            x, y = edge_midpoint(e)
+            line = clipped(line, lambda q: x * x + y * y - sum(
+                c * d for c, d in zip(fr.world(*q, 0.0), (x, y))))
+        return line
 
     def shows(self, fr: Frame, a, b) -> bool:
         """Whether the camera sees the wall from `a` to `b`, `(s, p)` points
@@ -246,6 +257,10 @@ class Straight(Plan):
         self.ends = [(np.array(p), np.array(cap)) for p, cap in
                      ((path.start, path.cap_a), (path.end, path.cap_b))]
 
+    def within(self, fr, line):
+        """All of it: pak128 draws a pier on the edge whole."""
+        return line
+
     def field(self, px, py):
         return ws.straight_field(self.path, px, py)
 
@@ -272,11 +287,11 @@ def beam(model: Model, p0, p1, half, colour, layer="back") -> None:
     d = p1 - p0
     if math.hypot(*d) < 1e-6:
         return
-    u = np.cross(d, (0.0, 0.0, 1.0))
+    u = cross(d, (0.0, 0.0, 1.0))
     if math.hypot(*u) < 1e-6:
         u = np.array((1.0, 0.0, 0.0))
     u = half * u / math.hypot(*u)
-    v = np.cross(d, u)
+    v = cross(d, u)
     v = half * v / math.hypot(*v)
     ring = [u + v, u - v, -u - v, -u + v]
     add_solid(model, [tuple(p0 + r) for r in ring],
@@ -505,16 +520,17 @@ class Arcade:
                      outward=np.array((0.0, 0.0, 9.0)))
 
 
-def upright(model, plan, fr: Frame, line, top, colour, shader=None) -> None:
-    """The walls over the closed `line` of `(s, p)` points of `fr`,
-    anticlockwise, from the ground to `top`: those that show and no lid, for
-    the engine stands the pillars of a bridge on one another and draws the
-    lower one last."""
+def upright(model, plan, fr: Frame, line, colour, shader=None) -> None:
+    """The walls of a pier over the closed `line` of `(s, p)` points of
+    `fr`, anticlockwise: those that show and no lid, for the engine stands
+    the pillars of a bridge on one another and draws the lower one last."""
+    line = plan.within(fr, line)
     for a, b in zip(line, line[1:] + line[:1]):
         if plan.shows(fr, a, b):
             add_face(model, [fr.world(*a, plan.ground),
                              fr.world(*b, plan.ground),
-                             fr.world(*b, top), fr.world(*a, top)],
+                             fr.world(*b, plan.lie.head),
+                             fr.world(*a, plan.lie.head)],
                      colour, shader=shader)
 
 
@@ -534,7 +550,7 @@ class Pier:
             [(-h, -w), (h, -w), (h, w), (-h, w)]
         for fr in plan.piers(h):
             for at in self.at:
-                upright(model, plan, fr, [(s, at + p) for s, p in line], 0.0,
+                upright(model, plan, fr, [(s, at + p) for s, p in line],
                         self.stone.colour, self.stone.coat(Frame(fr.u)))
 
 
@@ -547,14 +563,13 @@ class Towers:
     colour: RGB
     pitch: float = 0.18
     member: float = 0.0085
-    top: float = -0.03
 
     def build(self, model, plan, half_w):
         h = self.half
         for fr in plan.piers(h):
             for p in (-self.at, self.at):
-                tower(model, plan, fr, (0.0, p), (h, h), self.top,
-                      self.colour, pitch=self.pitch, web="x",
+                tower(model, plan, fr, (0.0, p), (h, h),
+                      plan.lie.head, self.colour, pitch=self.pitch, web="x",
                       half=self.member, thin=self.member)
 
 
@@ -609,7 +624,7 @@ class Trestle:
                 continue
             for i in range(self.n_posts):
                 p = (w - h) * (2 * i / (self.n_posts - 1) - 1)
-                upright(model, plan, fr, ngon(0.0, p, h, 8), 0.0, self.colour)
+                upright(model, plan, fr, ngon(0.0, p, h, 8), self.colour)
             add_block(model, fr, -h - 0.006, h + 0.006, -w, w, -0.1, -0.068,
                       self.cap)
 
@@ -728,16 +743,19 @@ def tower(model, plan, fr: Frame, at, half_size, top, colour, *, pitch, web,
 def lattice(model, a, b, web: str, half, thin, colour, layer) -> None:
     """A flat lattice between two chords given as their nodes: both, a post
     at each pair of nodes and across each panel a diagonal, `thin`, in a
-    zigzag (`"warren"`) or two (`"x"`)."""
+    zigzag (`"warren"`) or two (`"x"`).  `layer` is that of all of it or a
+    list, a panel each."""
+    panels = len(a) - 1
+    layers = [layer] * panels if isinstance(layer, str) else layer
     for chord in (a, b):
-        for p, q in zip(chord, chord[1:]):
-            beam(model, p, q, half, colour, layer)
-    for p, q in zip(a, b):
-        beam(model, p, q, half, colour, layer)
-    for k in range(len(a) - 1):
+        for p, q, lay in zip(chord, chord[1:], layers):
+            beam(model, p, q, half, colour, lay)
+    for p, q, lay in zip(a, b, [*layers, layers[-1]]):
+        beam(model, p, q, half, colour, lay)
+    for k, lay in enumerate(layers):
         for p, q, odd in ((a, b, 0), (b, a, 1)):
             if web == "x" or k % 2 == odd:
-                beam(model, p[k], q[k + 1], thin, colour, layer)
+                beam(model, p[k], q[k + 1], thin, colour, lay)
 
 
 @dataclass(frozen=True)
@@ -777,29 +795,32 @@ class Lattice:
 
     def _girder(self, model, side, plan, near, far):
         ts = plan.onward(side, side.nodes(self.pitch))
-        layer = side.layer(0.5) if self.top > 0.02 else "back"
+        layers = [side.layer((t0 + t1) / 2) if self.top > 0.02 else "back"
+                  for t0, t1 in zip(ts, ts[1:])]
         near, far = ([(*side.point(t), z) for t in ts] for z in (near, far))
         full = range(len(ts))[slice(*self.full)]
         if len(full) > 1:       # else the post is the next tile's
             lattice(model, *(c[slice(*self.full)] for c in (near, far)),
-                    self.web, self.member, self.thin, self.colour, layer)
+                    self.web, self.member, self.thin, self.colour,
+                    layers[full[0]:full[-1]])
         for foot, head in ((full[0] - 1, full[0]), (full[-1] + 1, full[-1])):
             if 0 <= foot < len(ts):
                 for end in (near, far):
                     beam(model, near[foot], end[head], self.member,
-                         self.colour, layer)
+                         self.colour, layers[min(foot, head)])
 
 
-def crossways(plan, half_w, pitch) -> list:
+def crossways(plan, half_w, pitch, at=0.0) -> list:
     """Pairs of points across the way from each other on its two sides,
-    a pair about every `pitch`: none in a junction."""
+    a pair about every `pitch`, or if `at` is not 0 one so far along each
+    of the bays between them: none in a junction."""
     if len(plan.ends) not in (1, 2):
         return []
     one, *_, two = plan.sides(half_w)
     length = max(one.length, two.length)
     n = max(1, round(length / pitch))
     return [(one.point(t), two.point(1 - t)) for t in
-            plan.onward(one, [k / n for k in range(n + 1)])]
+            plan.onward(one, [(k + at) / n for k in range(n + (at == 0))])]
 
 
 @dataclass(frozen=True)
@@ -878,9 +899,9 @@ class Portals:
                 ts[0] = plan.onward(side, heads)[0]
             for t0, t1 in zip(ts, ts[1:]):
                 self._strip(model, (*side.point(t0), self.top),
-                            (*side.point(t1), self.top), side.layer(0.5))
-        pairs = crossways(plan, half_w, 0.5 * self.pitch)
-        for a, b in pairs[1::2]:
+                            (*side.point(t1), self.top),
+                            side.layer((t0 + t1) / 2))
+        for a, b in crossways(plan, half_w, self.pitch, 0.5):
             self._strip(model, (*a, self.top), (*b, self.top), "front")
 
     def _strip(self, model, p0, p1, layer, panel=None) -> None:
@@ -894,7 +915,7 @@ def lattice_strip(model, p0, p1, depth, panel, member, colour, layer):
     p0, p1 = np.asarray(p0, float), np.asarray(p1, float)
     d = p1 - p0
     n = max(1, round(math.hypot(*d) / panel))
-    down = np.cross(np.cross(d, (0.0, 0.0, -1.0)), d)
+    down = cross(cross(d, (0.0, 0.0, -1.0)), d)
     down = depth * down / math.hypot(*down)
     upper = [p0 + d * k / n for k in range(n + 1)]
     lattice(model, [p + down for p in upper], upper, "warren", member,
@@ -1469,12 +1490,12 @@ def _lifted(shader, deck):
     return at
 
 
-def cut(face: list, over: Callable) -> list:
-    """`face` as it is, or the quads of its part where `over(p)`, linear
-    over it, is not negative."""
+def clipped(face: list, over: Callable) -> list:
+    """The outline `face` as it is, or that of its part where `over(p)`,
+    linear over it, is not negative."""
     at = [over(p) for p in face]
     if min(at) >= -1e-6:
-        return [face]
+        return face
     line = []
     for p, q, dp, dq in zip(face, face[1:] + face[:1], at, at[1:] + at[:1]):
         if dp >= 0.0:
@@ -1482,6 +1503,14 @@ def cut(face: list, over: Callable) -> list:
         if dp * dq < 0.0:
             t = dp / (dp - dq)
             line.append(tuple(a + t * (b - a) for a, b in zip(p, q)))
+    return line
+
+
+def cut(face: list, over: Callable) -> list:
+    """The quads of what is left of `face` (`clipped`)."""
+    line = clipped(face, over)
+    if line is face:
+        return [face]
     # A fan of quads, a triangle as one with its last corner doubled.
     fan = [line[:1] + line[k:k + 3] for k in range(1, len(line) - 1, 2)]
     return [q + q[-1:] * (4 - len(q)) for q in fan]
