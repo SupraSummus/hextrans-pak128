@@ -83,6 +83,12 @@ def dot(a, b):
     return math.sumprod(map(float, a), map(float, b))
 
 
+def cross(a, b):
+    """a×b of two single vectors, many times as fast as np.cross."""
+    (ax, ay, az), (bx, by, bz) = map(float, a), map(float, b)
+    return np.array([ay * bz - az * by, az * bx - ax * bz, ax * by - ay * bx])
+
+
 def unit(v):
     v = np.asarray(v, dtype=float)
     return v / math.hypot(*v)
@@ -190,8 +196,8 @@ def world_to_screen_hex(p, geom: HexGeom, anchor_y=None):
 def quad_normal(verts):
     """Of its two diagonals, so a triangle is a quad with any corner
     doubled."""
-    n = np.cross(np.subtract(verts[2], verts[0]),
-                 np.subtract(verts[3], verts[1]))
+    n = cross(np.subtract(verts[2], verts[0]),
+              np.subtract(verts[3], verts[1]))
     return unit(n) if n.any() else np.array([0.0, 0.0, 1.0])
 
 
@@ -241,37 +247,42 @@ def _fragments(zbuf, sq, wq, tri, *, ss=1, row0=0, dither_keep=1.0,
     sl = (slice(y0, y0 + z.shape[0]), slice(x0, x0 + z.shape[1]))
     if zfull is not None:
         np.maximum(zfull[sl], np.where(inside, z, -np.inf), out=zfull[sl])
-    write = inside & (z > zbuf[sl])
-    a, b, c = (wq[i] for i in tri)
-    wx = w0 * a[0] + w1 * b[0] + w2 * c[0]
-    wy = w0 * a[1] + w1 * b[1] + w2 * c[1]
-    wz = w0 * a[2] + w1 * b[2] + w2 * c[2]
-    if keep_plan is not None:
-        if plan is None:
-            write &= keep_plan(wx, wy)
-        else:
-            a, b, c = (plan[i] for i in tri)
-            write &= keep_plan(w0 * a[0] + w1 * b[0] + w2 * c[0],
-                               w0 * a[1] + w1 * b[1] + w2 * c[1])
-    iy, ix = np.nonzero(write)
+    iy, ix = np.nonzero(inside & (z > zbuf[sl]))
     if not len(iy):
         return None
-    cx, cy = (ix + x0) // ss, (iy + y0 + row0) // ss
+    weights = tuple(w[iy, ix] for w in (w0, w1, w2))
+
+    def at(corners):
+        a, b, c = (corners[i] for i in tri)
+        w0, w1, w2 = weights
+        return [w0 * a[k] + w1 * b[k] + w2 * c[k] for k in range(3)]
+
+    def only(keep):
+        nonlocal iy, ix, weights, world
+        iy, ix = iy[keep], ix[keep]
+        weights = tuple(w[keep] for w in weights)
+        world = [p[keep] for p in world]
+    world = at(wq)
+    if keep_plan is not None:
+        only(keep_plan(*(world if plan is None else at(plan))[:2]))
+        if not len(iy):
+            return None
     if dither_keep < 1.0:
         # Position-deterministic punch-through, the pak128 ballast grain.
-        keep = hash_noise01(cx.astype(np.uint32),
-                            cy.astype(np.uint32)) < dither_keep
-        iy, ix, cx, cy = iy[keep], ix[keep], cx[keep], cy[keep]
+        only(hash_noise01(((ix + x0) // ss).astype(np.uint32),
+                          ((iy + y0 + row0) // ss).astype(np.uint32))
+             < dither_keep)
     rgb = None
     if shader is not None:
-        args = (wx[iy, ix], wy[iy, ix], cx, cy)
+        wx, wy, wz = world
+        args = (wx, wy, (ix + x0) // ss, (iy + y0 + row0) // ss)
         if getattr(shader, "wants_z", False):
-            args += (wz[iy, ix],)
+            args += (wz,)
         rgb, keep = shader(*args)
-        iy, ix, rgb = iy[keep], ix[keep], rgb[keep]
+        rgb = rgb[keep]
+        only(keep)
     zbuf[sl][iy, ix] = z[iy, ix]
-    world = np.stack([wx[iy, ix], wy[iy, ix], wz[iy, ix]], -1)
-    return iy + y0, ix + x0, (w0[iy, ix], w1[iy, ix], w2[iy, ix]), world, rgb
+    return iy + y0, ix + x0, weights, np.stack(world, -1), rgb
 
 
 # --- Model --------------------------------------------------------------------
@@ -650,14 +661,14 @@ def _render_flat(model: Model, quads, camera, plan_keep) -> np.ndarray:
     verts = np.asarray(model.verts, dtype=np.float64).reshape(-1, 3)
     rgba = np.zeros((out_h, out_w, 4), dtype=np.uint8)
     zbuf = np.full((out_h, out_w), -np.inf, dtype=np.float32)
-    for v0, v1, v2, v3, color, layer, dither_keep, shader, material, nrm \
-            in _in_frame(quads, project(verts), out_w, out_h):
-        wq = verts[[v0, v1, v2, v3]]
+    screen = project(verts)
+    for *corners, color, layer, dither_keep, shader, material, nrm \
+            in _in_frame(quads, screen, out_w, out_h):
+        wq, sq = verts[corners], screen[corners]
         shade = max(face_shade(quad_normal(wq), camera.ambient, sun),
                     material.glow if material else 0.0)
         shade *= _sheen(material, nrm, sun)
         c = _shown(np.array(color) * shade)
-        sq = project(wq)
         for tri in ((0, 1, 2), (0, 2, 3)):
             f = _fragments(zbuf, sq, wq, tri, dither_keep=dither_keep,
                            keep_plan=None if layer == GROUND else keep_plan,
@@ -873,10 +884,9 @@ def _render_lit(model: Model, quads, camera: HexCamera, plan_keep,
     mat = np.zeros((H, W, 5), np.float32)
     ground_hit = np.zeros((H, W), bool)
 
-    for v0, v1, v2, v3, color, layer, dither_keep, shader, material, normals \
+    for *corners, color, layer, dither_keep, shader, material, normals \
             in _in_frame(quads, screen, out_w, out_h):
-        wq = verts[[v0, v1, v2, v3]]
-        sq = project(wq)
+        wq, sq = verts[corners], screen[corners]
         sq[:, :2] *= ss
         sq[:, 1] -= r0
         vn = (np.tile(quad_normal(wq), (4, 1)) if normals is None
