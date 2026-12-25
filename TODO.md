@@ -323,49 +323,57 @@ that the view from behind shows higher than the side view does.
 A band keeps a stretch of another colour from one pixel on,
 so large letters can be read from the side ("IORE" on the ore train),
 but in the slanted headings of the hex view, of 64 px to a unit,
-the strokes fall between the pixels,
-and those on the wings and fuselages of aircraft
-("COOLED" on the refrigerated A330, "TWA" on the Constellation,
-"AIRBUS" on the Beluga) are left out.
+the strokes fall between the pixels.
+The `marks` of an aircraft, read off its sides, fin and wings, do the same:
+"COOLED", "TWA" and "AIRBUS" read in the headings along the rows
+and are a line of specks in the steep ones.
+A mark is kept if a second view shows it too (`measure_plane.marked`),
+so the star on the fin of the IL-76 is on one side only.
 Next move: a mark of its own in the spec, as `lamps` are:
 a text with its place and colour, drawn a pixel wide in every heading.
 
 **What the aircraft miss.**
-`vehicles/hex_vehicles/plane.py` has one round fuselage of one paint
-between the nose and the tail.
-The Beluga (`SAC-Airbus_A300-600ST_128_set`) is as high as pak128's
-but its forehead is too blunt:
-a nose that falls from 0.80 of the length on scores less,
-for the cockpit, at the `VISOR`th ring, then lies on the forehead.
-The hump of the 747 ends in a step and has no windows of its own,
-winglets (`SAC-Boeing_747-400_128_set`) are missing,
-and the noses of the Ju-52 and of its nacelles are not black.
-Next move: let each entry of `NOSES` say which ring has the cockpit,
-and add a nose for the Beluga.
+The engines of the 747s stand a little too far out and look too large,
+and the hump ends in a step
+(`SAC-Boeing_747-200P_128_set`).
+The tailplane of `SAC-Airbus_A380-800C_128_set`
+is as deep at its tip as at its root, where pak128's tapers.
+Next move: read the edges of the tailplane from the view behind too,
+where the wing does not hide them.
+
+**The walls at the ends of a vehicle are read in two ways.**
+For ships `measure.walls_and_roofs` asks the drawing with the model over it
+what lies on a wall (`reading.Laid`);
+for land vehicles `measure.end_walls` counts the rows of the picture.
+Both write the same `front` and `back`.
+Next move: read the land vehicles with `Laid` too and drop `end_walls`,
+if what they lose in score is small.
 
 **The houses of ships are boxes.**
-`vehicles/hex_vehicles/ship.py` gives each house a width,
-but walls straight up from the deck and one step to a section,
+`vehicles/hex_vehicles/ship.py` gives each house a width
+and paints its ends and its roof as the views along the ship show them,
+but its walls go straight up from the deck, one step to a section,
 so the bridge of `MHz-R2A_Push-Tug` is a block to the deck
 where pak128's stands on posts.
+(A house open up to some height was tried and never lay better,
+for the reader takes the bridge and what is under it for one section.)
 A derrick reaches across the ship where it stands clear (`ship.gantry`),
 but those of `New_Zealand_Star` that touch a house are left as fragments
 in the plane amidships.
 The hatch amidships of `Black_Osprey` stands too high,
 for what lies on its far edge is drawn over its middle.
-The funnels of the two `RVg-Steam` ships and the tanks of the barges
-are placed by hand (`FUNNELS`, `TANKS`).
+The funnels of five ships, which the reader takes for a part of the house,
+the tanks of two barges and the holds of four
+are placed by hand (`ship.FUNNELS`, `ship.TANKS`, `goods.HOLDS`).
 Next move: a derrick as a kind of its own in `measure.rigging`,
 with its foot amidships and its boom to a side, as `arms` are for trains.
 
 **Sailing ships are rigged by hand.**
 `vehicles/hex_vehicles/sail.py` holds the masts, sails and yards of five ships
 as a table, for no one view shows how a yard stands.
-pak128 braces the yards another way when a ship is seen from behind,
-which `Tacking` follows only from side to side,
-and its sails have a slight texture, ours are flat.
-Next move: let `Tacking` ask whether the ship sails away from the camera,
-and shade each sail in two or three cloths.
+pak128's sails have a slight texture, ours are flat,
+and the staysails of `Sail_Post_Ship_0` are fewer than pak128's.
+Next move: shade each sail in two or three cloths.
 
 **Vehicles whose thin parts are plain.**
 `ship.gantry` draws two posts and a beam, or a wall,

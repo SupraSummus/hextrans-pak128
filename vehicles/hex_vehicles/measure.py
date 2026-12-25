@@ -1,10 +1,11 @@
 """Measure the parameters of the hex vehicles from their pak128 sheets.
 
-    python3 -m vehicles.hex_vehicles.measure [--rev REV] [family ...]
+    python3 -m vehicles.hex_vehicles.measure [--rev REV] [FAMILY|NAME ...]
 
-Writes one `specs/<family>.json` per directory in `FAMILIES`, the sheets
-taken from the commit `REV`, the last one that has them; the bake
-(`scene.py`) reads only those files, never the sheets.
+Writes one `specs/<family>.json` per directory in `FAMILIES`, or into them
+only the vehicles named, from the sheets of the commit `REV`, the last one
+that has them; the bake (`scene.py`) reads only those files, never the
+sheets.
 
 Four of the eight pak128 views show all that is measured, since a vehicle
 seen from straight ahead or straight aside is an elevation of itself:
@@ -40,9 +41,11 @@ What stands over a ship is its `rig` (`rigging`).
 What no single view shows, such as the roundness of an end, the deck of
 a ship among its houses or the row where a wall ends and the roof
 begins, is `fitted`: of a few values the one whose model overlays all
-the drawn views best.
+the drawn views best.  The measures of ships and aircraft are then
+`nudged`, a small step at a time, as long as that helps.
 
-An aircraft has a spec of its own (`measure_plane.py`).
+An aircraft has a spec of its own (`measure_plane.py`), and sailing ships
+are rigged by hand (`sail.py`).
 
 Lengths are in world units of the square camera, a tile's edge; the
 position along the vehicle is counted forwards from the point the engine
@@ -66,14 +69,17 @@ from tools.threed.sprite_diff import drawn_views
 from tools.threed.sprite_kit import Body
 
 from .body import COLLECTOR, abreast
-from .goods import DUMPED, refined
+from .goods import DUMPED, refined, with_hold
 from .measure_plane import measure_plane
 from .reading import (
-    Sheets, alike, bands, chosen, clusters, fit, fitted, overlaid, tried,
+    FINE, Laid, Sheets, alike, bands, chosen, clusters, fit, fitted, nudged,
+    overlaid, tried,
 )
 from .scene import FAMILIES, group, model
 from .sail import SHIPS
-from .ship import BOWS, STERNS, bare, housed
+from .ship import (
+    BOWS, STERNS, bare, beam, housed, is_house, roof_of,
+)
 
 SPECS = Path(__file__).resolve().parent / "specs"
 
@@ -439,6 +445,10 @@ def read_body(sheets: Sheets, keys, prefix, least):
         spec = measure_ship(
             sheets, key("sw", "sw"), build, views,
             lambda cuts: (closed((0, 0), described(cuts)[0]), None))
+        spec = fitted(build, views, spec, [other_plans])
+        if prefix == "emptyimage":
+            spec = with_hold(keys["name"], build, views, spec)
+        spec = sharpened(sheets, build, views, spec)
         return fit(build, views, spec), spec, left
 
     spec, seams = described(sections)
@@ -538,6 +548,84 @@ def measure_ship(sheets: Sheets, ref: str, build, views, described) -> dict:
                                            for i in range(len(spec["rig"]))])
         found.append((fit(build, views, spec) + SLIM * colours, spec))
     return max(found, key=lambda f: f[0])[1]
+
+
+def walls_and_roofs(sheets: Sheets, build, views, spec) -> list:
+    """For each house the options to have its roof, and the walls at its
+    ends, as the views along the ship show them.  A deck keeps the paint
+    it has from the side, where what stands on it hides less of it."""
+    body, half, w = build(spec), beam(spec)[0], spec["w"]
+    laid = {way: Laid(views[h], body, h) for h, way in
+            (("se", 1), ("nw", -1)) if h in views}
+    secs, out = spec["sections"], []
+    n = max(round(w * sheets.unit), 5)
+    across = 1 - 2 * (np.arange(n) + 0.5) / n        # from port
+
+    def high(i):
+        """What lies before a wall reaches so far up."""
+        return roof_of(spec, secs[i]) if 0 <= i < len(secs) \
+            and is_house(spec, secs[i]) else spec["deck"]
+    for i, sec in enumerate(secs):
+        if not is_house(spec, sec):
+            continue
+        (a, b), top = sec["s"], high(i)
+
+        def wide(s):
+            return min(sec.get("wide", spec["house"]) * w / 2, half(s))
+        long = max(round((b - a) * sheets.roof), 1)
+        # what reaches across it hides it from there
+        clear = not any(q[6:] and a < (q[0] + q[1]) / 2 < b
+                        for q in spec["rig"])
+        for view in laid.values() if clear else ():
+            rows = view.at([[(s, u * wide(s), top)
+                             for s in a + (b - a) * (np.arange(long) + 0.5)
+                             / long] for u in across])
+            out.append(partial(changed, i, {"roof": bands(rows, n / w, 5)}))
+        for way, view in laid.items():
+            s, m = (a, b)[way > 0], round((top - high(i + way)) * sheets.side)
+            if m >= 2 and wide(s) >= 0.02:
+                rows = view.at([[(s, -way * u * wide(s),
+                                  top - (k + 0.5) / sheets.side)
+                                 for u in across] for k in range(m)])
+                out.append(partial(changed, i, {
+                    ("back", "front")[way > 0]: bands(rows, sheets.side, 6)}))
+    return out
+
+
+def changed(i: int, changes, spec):
+    yield with_section(spec, i, **changes)
+
+
+def ship_steps(spec) -> list:
+    """What `nudged` moves of a ship."""
+    secs = range(len(spec["sections"]))
+
+    def h(i):
+        return tuple(("sections", i, "h", k) for k in (0, 1))
+    return [
+        ((("w",),), 0.01), ((("deck",),), 0.01), ((("house",),), 0.05),
+        (tuple(p for i in secs for p in h(i)), 0.01),
+        *(((("lines", i, k),), 0.01) for i in (0, 1) for k in (0, 1)),
+        ((("sections", 0, "s", 0),), 0.012),
+        ((("sections", secs[-1], "s", 1),), 0.012),
+        *(step for i in secs for step in [
+            (h(i), 0.01),
+            *([((("sections", i, "wide"),), 0.05)]
+              if "wide" in spec["sections"][i] else []),
+            *([((("sections", i, "s", 1), ("sections", i + 1, "s", 0)),
+                0.012)] if i < secs[-1] else [])])]
+
+
+def sharpened(sheets: Sheets, build, views, spec) -> dict:
+    """The `spec` of a ship once more, from what lies over the drawings
+    already."""
+    spec = nudged(build, views, spec, ship_steps(spec), 2)
+    spec = fitted(build, views, spec, [
+        (option, FINE) for option in
+        walls_and_roofs(sheets, build, views, spec)])
+    spec = fitted(build, views, spec, [
+        (partial(other_rigs, i), REACH) for i in range(len(spec["rig"]))])
+    return lighted(build, views, spec)
 
 
 REACH = 0.003           # what a rig across the ship has to gain
@@ -913,11 +1001,14 @@ def other_rigs(i: int, spec):
     what reaches across, `[share of the beam, whether a wall]`
     (`ship.gantry`)."""
     rig = spec["rig"]
-    a, b, z0, z1, _, base = rig[i]
-    if base and b - a < 0.05 and z1 > spec["deck"] + 0.04 \
-            and bare(spec, a, b, z1) and not housed(spec, a, b):
-        for across in product((0.5, 0.75, 1.0), (0, 1)):
-            yield {**spec, "rig": [*rig[:i], [*rig[i], *across],
+    a, b, z0, z1, _, base, *_ = rig[i]
+    if z1 > spec["deck"] + 0.04:
+        # only what stands alone on the deck has legs
+        legs = base and b - a < 0.05 and bare(spec, a, b, z1) \
+            and not housed(spec, a, b)
+        for across in product((0.25, 0.5, 0.75, 1.0),
+                              (0, 1) if legs else (1,)):
+            yield {**spec, "rig": [*rig[:i], [*rig[i][:6], *across],
                                    *rig[i + 1:]]}
 
 
@@ -1020,20 +1111,32 @@ def measure(sheets: Sheets, keys) -> dict:
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--rev", default=REV)
-    ap.add_argument("families", nargs="*", default=list(FAMILIES))
+    ap.add_argument("what", nargs="*", metavar="FAMILY|NAME",
+                    default=list(FAMILIES))
     args = ap.parse_args()
+    left = set(args.what)
     SPECS.mkdir(exist_ok=True)
     with ProcessPoolExecutor() as pool:
-        for family in args.families:
+        for family in FAMILIES if left - set(FAMILIES) else args.what:
             sheets = Sheets(args.rev, family)
-            measured = [keys for keys in sheets.objects()
-                        if keys["name"] not in SHIPS]
-            specs = list(pool.map(measure, repeat(sheets), measured,
-                                  chunksize=8))
+            objects = [keys for keys in sheets.objects()
+                       if keys["name"] not in SHIPS]
+            measured = [keys for keys in objects
+                        if {family, keys["name"]} & set(args.what)]
+            left -= {family, *(keys["name"] for keys in measured)}
+            if not measured:
+                continue
             path = SPECS / (family.rsplit("/", 1)[-1] + ".json")
+            specs = {s["name"]: s for s in json.loads(path.read_text())} \
+                if path.exists() else {}
+            specs |= zip((keys["name"] for keys in measured), pool.map(
+                measure, repeat(sheets), measured, chunksize=4))
             path.write_text("[\n" + ",\n".join(
-                json.dumps(s, separators=(",", ":")) for s in specs) + "\n]\n")
-            print(f"{path.relative_to(REPO)}: {len(specs)}")
+                json.dumps(specs[keys["name"]], separators=(",", ":"))
+                for keys in objects if keys["name"] in specs) + "\n]\n")
+            print(f"{path.relative_to(REPO)}: {len(measured)}", flush=True)
+    if left:
+        raise SystemExit(f"no such vehicle: {', '.join(sorted(left))}")
 
 
 if __name__ == "__main__":
