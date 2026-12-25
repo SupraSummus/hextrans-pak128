@@ -168,10 +168,20 @@ def section(m: Body, sec, bevel, plan: Plan, ends=(True, True)) -> None:
             for sa, sb in plan.cut(s0 + (s1 - s0) * a, s0 + (s1 - s0) * b):
                 yield sa, sb, c
 
+    def under(pieces, *heights):
+        """Cut also where a sloping top comes down to one of the `heights`,
+        so that a band ends on it as the bands next to it do."""
+        stops = [s0 + (z + bevel - h0) * (s1 - s0) / (h1 - h0)
+                 for z in heights] if h0 != h1 else []
+        for a, b, c in pieces:
+            cuts = [a, *sorted(s for s in stops if a + 1e-6 < s < b - 1e-6), b]
+            for sa, sb in zip(cuts, cuts[1:]):
+                yield sa, sb, c
+
     for way, side in ((1, sec["side"]), (-1, sec.get("right", sec["side"]))):
         for k, (z0, z1, colour, runs) in enumerate(side):
             last = k == len(side) - 1
-            for sa, sb, c in stretches(runs, colour):
+            for sa, sb, c in under(stretches(runs, colour), z0, z1):
                 ta, tb = (max(high(s) - bevel, 0.01) for s in (sa, sb))
                 pa, pb = way * plan(sa), way * plan(sb)
                 m.face([(sa, pa, min(z0, ta)), (sb, pb, min(z0, tb)),
