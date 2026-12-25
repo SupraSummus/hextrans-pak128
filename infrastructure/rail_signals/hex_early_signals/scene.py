@@ -37,7 +37,7 @@ WHITE = (255, 255, 255)
 STRIPE_RGB = (222, 70, 20)
 BARRIER_RGB = (212, 16, 16)
 WALL_RGB = (214, 190, 166)
-ROOF_RGB = (214, 96, 84)
+ROOF_RGB = (160, 76, 62)
 WINDOW_RGB = (87, 101, 111)
 DOOR_RGB = (74, 48, 38)
 STONE_RGB = (214, 214, 214)
@@ -74,7 +74,7 @@ LADDER_W, RUNG_STEP = 0.034, 0.052
 def hut(m: Model, fr: Frame, colour=None) -> None:
     """The hut, with a board of the signal's `colour` if it has one."""
     s0, s1, p0, p1 = HUT
-    rubble = masonry(fr, WALL_RGB, h=0.026, w=0.04, vary=0.45, joint=0.9)
+    rubble = masonry(fr, WALL_RGB, h=0.02, w=0.03, vary=0.7, joint=0.75)
     add_block(m, fr, s0, s1, p0, p1, 0.0, HUT_EAVE, WALL_RGB,
               side_shader=rubble)
     pm = (p0 + p1) / 2
@@ -86,7 +86,7 @@ def hut(m: Model, fr: Frame, colour=None) -> None:
         add_roof(m, fr, s0 - EAVES, s1 + EAVES, eave, pm, HUT_EAVE - 0.006,
                  HUT_RIDGE, 0.01, ROOF_RGB, shader=roofing(
                      Frame(fr.u, origin=fr.world(0.0, pm, 0.0)[:2]), ROOF_RGB,
-                     course=0.022, tab=0.03, vary=0.5))
+                     course=0.018, tab=0.02, vary=0.9))
     # The board faces the train, the windows the sides, the door the end.
     if colour:
         plate(m, fr, s1 + 0.002, rect(pm - 0.034, pm + 0.034, 0.06, 0.135),
