@@ -5,7 +5,7 @@ copyright=Patrick & Fabio Gonella & hextrans
 type=res
 level=25
 intro_year=1892
-climates=tropic,desert,temperate,rocky,tundra,artic
+climates=tropic,desert,temperate,rocky,tundra,arctic
 
 needs_ground=1
 BackImage[0][0][0][0][0][0]=res_00_25_hex.0.0

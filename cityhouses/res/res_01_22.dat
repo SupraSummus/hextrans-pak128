@@ -6,7 +6,7 @@ type=res
 level=22
 intro_year=1899
 retire_year=1959
-climates=mediterran,temperate,rocky,tundra,artic
+climates=mediterran,temperate,rocky,tundra,arctic
 
 needs_ground=1
 BackImage[0][0][0][0][0][0]=res_01_22_hex.0.0

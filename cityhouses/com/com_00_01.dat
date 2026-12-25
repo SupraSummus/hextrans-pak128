@@ -6,7 +6,7 @@ type=com
 level=1
 intro_year=1924
 retire_year=2024
-climates=climates=mediterran,temperate,tundra,rocky
+climates=mediterran,temperate,tundra,rocky
 BackImage[0][0][0][0][0][0]=com_00_01_hex.0.0
 BackImage[1][0][0][0][0][0]=com_00_01_hex.0.1
 BackImage[2][0][0][0][0][0]=com_00_01_hex.0.2
