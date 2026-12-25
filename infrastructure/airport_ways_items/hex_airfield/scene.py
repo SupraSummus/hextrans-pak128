@@ -22,7 +22,7 @@ from pathlib import Path
 import numpy as np
 
 from infrastructure.airport_ways_items.hex_airways.scene import (
-    CONCRETE, EDGE_LINE, HALF_W, YELLOW)
+    CONCRETE, EDGE_LINE, HALF_W)
 from tools.threed.building import (
     footprint, layout_frame, layout_tile, layout_turn, tile_centre)
 from tools.threed.building_kit import bake_keyed, set_layouts
@@ -41,6 +41,7 @@ PAVING_Z, PAINT_Z = 0.008, 0.012
 WHITE = (255, 255, 255)
 HOUSING = (44, 48, 44)
 ORANGE = (255, 146, 10)
+YELLOW = (236, 234, 40)         # brighter than the lines of a taxiway
 
 # The end lights of the runway on the tile diagonally ahead, half a tile
 # further in along `s` and `HALF_W` short of its centre.
@@ -67,9 +68,9 @@ def stroke(m: Model, fr: Frame, a, b, w, colour) -> None:
 
 
 def ground_light(m: Model, fr: Frame, s, p, shown) -> None:
-    """A lamp set into the paving."""
-    add_block(m, fr, s - 0.03, s, p - 0.012, p + 0.012, 0.0, 0.03, HOUSING)
-    lamp(m, fr, s + 0.001, p, 0.02, 0.012, shown)
+    """A lamp set into the paving, a pixel or two of it."""
+    add_block(m, fr, s - 0.016, s, p - 0.008, p + 0.008, 0.0, 0.02, HOUSING)
+    lamp(m, fr, s + 0.001, p, 0.01, 0.01, shown)
 
 
 # --- Buildings, in layout 0 ---------------------------------------------------

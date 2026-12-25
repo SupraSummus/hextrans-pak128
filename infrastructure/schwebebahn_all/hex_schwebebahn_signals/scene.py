@@ -5,6 +5,8 @@ Here a leg of the track stands on each edge it crosses
 (`hex_schwebebahn`), and the signal is on an arm from the leg on the
 right of the trains that leave over that edge, at the height of the
 cars.
+The lenses stand out of the head under thin hoods, so that a lit one
+shows from the side and past the edge too, as pak128 draws them.
 A head has a green lamp over a red one, or over a yellow one where it
 tells of the next signal; the long block signal has two green ones, and
 the priority signal a red one to the side of a distant head.
@@ -18,9 +20,9 @@ from functools import partial
 from pathlib import Path
 
 from tools.threed.building_kit import bake_keyed
-from tools.threed.render import Model
+from tools.threed.render import LIT, Model
 from tools.threed.signs import (
-    BARS, BOARD_HALF_W, END, FORK, GREEN, RED, YELLOW, board, lamp,
+    BARS, BOARD_HALF_W, END, FORK, GREEN, LAMPS, RED, YELLOW, board,
     sign_cells)
 from tools.threed.solids import Frame, add_block
 
@@ -38,6 +40,7 @@ PITCH = 0.066
 LAMP_R = 0.02
 HALF_W = 0.032
 HALF_T = 0.016
+LENS = 0.034                 # how far a lens stands out
 
 
 @dataclass(frozen=True)
@@ -69,9 +72,12 @@ def head(m: Model, fr: Frame, p: float, lamps, lit) -> None:
               TOP - PITCH * len(lamps), TOP, HOUSING_RGB)
     for i, (colour, on) in enumerate(zip(lamps, lit)):
         z = TOP - PITCH * (i + 0.5)
-        add_block(m, fr, HEAD_S + HALF_T, HEAD_S + HALF_T + 0.014, p - HALF_W,
-                  p + HALF_W, z + LAMP_R, z + LAMP_R + 0.01, HOOD_RGB)
-        lamp(m, fr, HEAD_S + HALF_T + 0.001, p, z, LAMP_R, colour, on)
+        add_block(m, fr, HEAD_S + HALF_T, HEAD_S + HALF_T + LENS, p - HALF_W,
+                  p + HALF_W, z + LAMP_R, z + LAMP_R + 0.008, HOOD_RGB)
+        add_block(m, fr, HEAD_S + HALF_T, HEAD_S + HALF_T + LENS, p - LAMP_R,
+                  p + LAMP_R, z - LAMP_R, z + LAMP_R,
+                  LAMPS[colour][0 if on else 1],
+                  material=LIT if on else None)
 
 
 def build(kind: Kind, state: int, fr: Frame) -> Model:
