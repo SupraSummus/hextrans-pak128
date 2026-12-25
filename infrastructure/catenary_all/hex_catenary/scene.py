@@ -327,7 +327,7 @@ def over_lanes(plan, paths):
 
 
 # Of the two wires from the middle of the road.
-LANE = (0.165, 0.215)
+LANE = (0.17, 0.215)
 
 
 def holds(edges) -> list[Frame]:
