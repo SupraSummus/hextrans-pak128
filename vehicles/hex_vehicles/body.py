@@ -469,18 +469,3 @@ def hang(m: Body, spec, beam) -> None:
         for s in (at - half, at + half):
             m.box(s - 0.014, s + 0.014, -0.016, 0.016, beam - 0.022,
                   beam + 0.010, WHEEL)
-
-
-def funnel(m: Body, spec) -> None:
-    """Chimney near the front and a dome behind it, on an engine whose own
-    were too low to measure."""
-    front = spec["sections"][-1]["s"][1]
-    for back, height, half in ((0.07, 0.014, 0.022), (0.17, 0.008, 0.026)):
-        s = front - back
-        sec = next((x for x in spec["sections"] if x["s"][0] <= s < x["s"][1]),
-                   spec["sections"][-1])
-        z = max(sec["h"]) + BARREL * spec["w"]
-        colour = [int(0.7 * v) for v in main_colour(sec["roof"])
-                  or (60, 60, 60)]
-        m.box(s - half, s + half, -half, half,
-              z - 0.02, z + height, colour)

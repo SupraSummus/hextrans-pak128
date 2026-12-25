@@ -259,9 +259,8 @@ def held(pieces, gap) -> list:
 
 
 # How high and long a part is at least that belongs to the body, in px.  The
-# drawbar of a trailer is lower than the second of `HITCHED` leaves in, and
-# the chimney of an engine shorter than that of `STEAM`.
-BODY, HITCHED, STEAM = (2, 5), (5, 5), (2, 9)
+# drawbar of a trailer is lower than the first of `HITCHED` leaves in.
+BODY, HITCHED = (2, 5), (5, 5)
 
 
 class Side:
@@ -377,12 +376,10 @@ def painted(sheets: Sheets, views, width, by: int) -> dict | None:
 
 def measure_body(sheets: Sheets, keys, prefix) -> dict | None:
     """The state `prefix` of an object: of the readings with all in the body
-    and with a drawbar or a chimney apart, the one that lies better."""
+    and with a drawbar apart, the one that lies better."""
     bodies = [BODY]
     if sheets.road and not int(keys.get("power", 0)):
         bodies.append(HITCHED)
-    if keys.get("engine_type", "").lower() == "steam" and not sheets.road:
-        bodies.append(STEAM)
     found = [read for body in bodies
              if (read := read_body(sheets, keys, prefix, body))]
     if not found:
@@ -482,7 +479,7 @@ def read_body(sheets: Sheets, keys, prefix, least):
     # A heap of coal or grain is rough, though plain it may lie better.
     rough = group(sheets.family, keys) == "tenders" or prefix != "emptyimage" \
         and keys.get("freight", "").lower() in DUMPED
-    options = (other_ends, other_backs, other_places, other_funnels,
+    options = (other_ends, other_backs, other_places,
                *(partial(other_arms, i) for i in range(2)),
                *(partial(other_roofs, i) for i in range(len(out))),
                *((partial(other_widths, i, seen_widths(
@@ -966,11 +963,6 @@ def other_widths(i: int, widths, spec):
     for wide in widths:
         for step in steps:
             yield with_section(spec, i, wide=wide, step=step)
-
-
-def other_funnels(spec):
-    """A chimney and a dome too low to be measured."""
-    yield {**spec, "funnel": True}
 
 
 def other_places(spec):

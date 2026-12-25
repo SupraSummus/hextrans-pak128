@@ -290,6 +290,7 @@ that the view from behind shows higher than the side view does.
 Written is a vehicle whose nose or bonnet sections cannot draw:
 the private cars (`cars.py`), 26 heads and tails of trains (`heads.py`),
 34 lorries, tractors and a trailer (`lorries.py`),
+19 steam engines (`steam.py`),
 11 tank wagons and one with steel beams (`wagons.py`)
 and the ends of the eleven `yoshi_wup` monorails (`wuppertal.py`).
 The rest is measured (`measure.py`), and stays so where it looks right.
@@ -300,16 +301,15 @@ and `Cement_trailer_0`, which lost the stripe along its tank.
 
 Next move: write those three with the parts of `lorries.py`.
 
-**Steam engines are blocks.**
-Seen beside pak128, 24 engines of `vehicles/rail-engines`
-have a square boiler as high as their domes and chimney,
-which are gone or boxes, and no smokebox door or running board:
-all with a boiler, from `1-3-0_Cavallina` to `vsys_garatt_1`.
-The worst are `RVg-1-5-0-Goliath`, `RVg-0-4-4-0`, `CB_ALBATROS`,
-`1-3-1T_Sceccu` and `1-1-1_Delizia_al_Limone`.
-Next move: write them as one kind, a boiler that is a lying drum,
-domes, a chimney, a cab, a running board and wheels,
-with the parts of `lorries.py`.
+**What the steam engines miss.**
+The parts of `steam.py` are plain, where pak128 shades each pixel:
+the wheels have no spokes and there is one rod where it drew two or three.
+`JNR_C62`, `JNR_D51`, `RVg-2-4-0`, `vsys_garatt_1` and `Fragolina_Nera`
+stay measured, as they look more like pak128's so,
+though `Fragolina_Nera` has a hole in its front
+and the lamps on the faces of the two `JNR` are faint.
+Next move: write a face for the two `JNR` with `steam.face`,
+over their measured body.
 
 **Pantographs are clumps.**
 A diamond is filled (`E_423`, both `LKAB_IORE`, both `MTAB_Dm`,
