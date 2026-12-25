@@ -10,6 +10,7 @@ from tools.threed.plot import (
     arches, box, broadleaf, cypress, ladder, lathe, limb, on_wall, plate)
 from tools.threed.props import along, bench, rect, shade, turned_frame
 from tools.threed.render import LIT, Model
+from tools.threed.sculpture import figure
 from tools.threed.sights import colonnade, picnic, steps
 from tools.threed.solids import (
     add_block, add_frustum, add_solid, add_spheroid)
@@ -339,13 +340,7 @@ def statue(model, s, p, a):
     f = along(FR, s, p, a)
     plate(model, along(FR, s, p), "back p", 0.115, box(-0.04, 0.04, 0.06, 0.12),
           (178, 116, 20), off=0.01)
-    for q in (-0.018, 0.018):
-        limb(model, f, [(0, q, 0.62), (0, q, 0.73)], 0.024, BRONZE)
-    limb(model, f, [(0, 0, 0.72), (0, 0, 0.83)], 0.062, BRONZE)
-    limb(model, f, [(0, 0.03, 0.82), (0.03, 0.08, 0.79), (0.06, 0.13, 0.84)],
-         0.022, BRONZE)
-    limb(model, f, [(0, -0.03, 0.82), (0.0, -0.06, 0.73)], 0.022, BRONZE)
-    add_spheroid(model, f, 0, 0, 0.865, 0.03, BRONZE, rings=5, n=8)
+    figure(model, f, 0.62, 0.28, BRONZE, arms="raised", cell=0.011)
 
 
 def grounds():
