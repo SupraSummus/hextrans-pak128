@@ -25,7 +25,7 @@ from PIL import Image
 
 from tools.threed.building import composite, ground_cell
 from tools.threed.building_kit import (
-    CAMERA, bake_layers, rewrite_images, set_layouts)
+    CAMERA, FACES, bake_layers, rewrite_images, set_layouts)
 from tools.threed.hex_synth import HexGeom
 from tools.threed.plot import HEX_RING, PLOT, SQUARE_RING
 from tools.threed.props import along
@@ -41,8 +41,6 @@ from . import bus, freight
 STOPS_DIR = Path(__file__).resolve().parent.parent
 ROAD_050 = STOPS_DIR.parent / "roads" / "road_050.dat"
 
-# Layout -> the hex edge the exit faces (ribi_t::layout_to_ribi).
-FACES = ("S", "SE", "N", "NW", "NE", "SW")
 
 
 @dataclass(frozen=True)

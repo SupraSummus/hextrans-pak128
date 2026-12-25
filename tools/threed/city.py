@@ -29,7 +29,7 @@ from PIL import Image
 
 from .bespoke import bake_atlas
 from .building import composite, ground_cell, render_tiles
-from .building_kit import AMBIENT, rewrite_images
+from .building_kit import AMBIENT, FACES, rewrite_images
 from .city_bodies import add_bodies
 from .city_roofs import pitched
 from .city_things import thing
@@ -44,8 +44,6 @@ from .snow import kept_clear, sweep, under_snow
 from .textures import clipped, felt, yard
 from .trees import BARK, BROAD, SKIRTS, SPINDLE, ragged, tree
 from .way import edge_frame
-
-FACES = ("S", "SE", "N", "NW", "NE", "SW")
 
 
 # --- Measured buildings ---------------------------------------------------------
