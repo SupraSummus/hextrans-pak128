@@ -19,7 +19,7 @@ import numpy as np
 from .building_kit import AMBIENT
 from .livery import render_owned
 from .render import LIT, HexCamera, Material, Model
-from .solids import Frame, add_block, add_face
+from .solids import Frame, add_face
 from .way import HEX_CORNERS, RIBI_BIT_NAMES, edge_frame, edge_midpoint, \
     ribi_label, right_corner
 
@@ -33,11 +33,6 @@ EDGES = tuple((ribi_label(1 << b), edge)
 AXES = tuple((ribi_label(1 << b | 1 << b + 3), RIBI_BIT_NAMES[b])
              for b in range(3))
 
-POST_RGB = (214, 196, 176)
-FOOT_RGB = (120, 104, 92)
-POST_HALF_W = 0.016
-FOOT_HALF_W = 0.022
-FOOT_TOP = 0.04
 
 RED, GREEN, YELLOW = range(3)
 # Lit, in the colours that the engine keeps bright at night
@@ -111,13 +106,6 @@ def lamp(m: Model, fr: Frame, s: float, p: float, z: float, r: float,
     lit, dark = LAMPS[shown]
     plate(m, fr, s, rect(p - r, p + r, z - r, z + r), lit if on else dark,
           material=LIT if on else None)
-
-
-def post(m: Model, fr: Frame, top: float) -> None:
-    add_block(m, fr, -FOOT_HALF_W, FOOT_HALF_W, -FOOT_HALF_W, FOOT_HALF_W,
-              0.0, FOOT_TOP, FOOT_RGB)
-    add_block(m, fr, -POST_HALF_W, POST_HALF_W, -POST_HALF_W, POST_HALF_W,
-              FOOT_TOP, top, POST_RGB)
 
 
 # A plate, its face and its back, or its picture could not be read on

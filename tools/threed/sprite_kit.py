@@ -18,9 +18,7 @@ from .bespoke import bake_distinct
 from .building_kit import rewrite_images
 from .hex_synth import HexGeom
 from .render import (
-    HEX_SUN_DIR, SQUARE_VIEW, SUN_DIR, Model, SpriteCamera,
-    dot, hex_view, unit,
-)
+    HEX_SUN_DIR, SQUARE_VIEW, SUN_DIR, SpriteCamera, dot, hex_view, unit)
 from .render_cache import cached
 from .special_colours import lit
 

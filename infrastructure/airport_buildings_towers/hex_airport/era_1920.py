@@ -7,8 +7,7 @@ import numpy as np
 from tools.threed.plot import limb, on_wall
 from tools.threed.props import leafy, rect
 from tools.threed.solids import Frame, add_block, add_face, add_roof
-from tools.threed.textures import (
-    _all, _grain, _z, cloud, roofing, sheeting, tin)
+from tools.threed.textures import _all, _grain, _z, cloud, roofing, sheeting
 
 from .parts import BLACK, BRIGHT, PALE, forecourt, old_car, pane
 
