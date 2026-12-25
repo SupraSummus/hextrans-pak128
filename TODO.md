@@ -22,12 +22,6 @@ so the rail jumps across the track at each join.
 Next move: `far_side` gives the two tiles that share an edge the same side
 for the ways that go on in a straight chord through it.
 
-**Shadows of the tallest trees are cut at the cell.**
-A tree's shadow falls half its height to the north-east,
-and in the largest crowns of `hex_trees` it runs past the 128 px cell.
-Next move: bake those trees in the 176 px cell with its offset,
-as `sprite_kit.CELLS` does.
-
 **Unused pak128 sheets lie in `infrastructure/`.**
 `tools/threed/icons.py` cuts the icons and cursors from the hex sheets,
 so no `.dat` names 238 of the PNGs left there, 47 MB of them.
@@ -384,18 +378,25 @@ Next move: a braced frame as a third kind in `other_rigs`,
 tried on `Edmund_Fitzgerald` first.
 
 **What the trees miss.**
-`landscape/trees/hex_trees` traces the boughs of a bare tree
-off its winter image, but a crown in leaf is still a heap of clumps:
-the white boughs that arch through `tree021`,
-the lobes of `tree030` with gaps between them,
-the gaps in the crown of `tree061`
-and the white specks of bark all over the crown of `tree082`
-are not in the model.
-Next move: let a tree in leaf carry its clumps on the boughs of its winter,
-as `plants.OPEN` does for `tree081` alone;
-for `tree030`, `tree062` and `tree090` it was tried
-and showed bare boughs on the outside of the crown,
-since the clumps lie nearer the stem than the twigs reach.
+The strokes of `landscape/trees/hex_trees` are never smaller
+than a few pixels of pak128,
+so what it strewed in single pixels is not in the model:
+the haze of twigs round the bare `tree024` and `tree032`,
+the white specks of bark all over the crown of `tree082`.
+Next move: measure how many single pixels a layer has and their colour,
+and let `plants.grow` strew as many.
+
+**Shadows left in the measurements of the trees.**
+`measure.shadow` tells pak128's shadow from the tree
+by its colour and its place,
+which fails where the two touch or look alike:
+`tree042` keeps a scrap of it left of its foot,
+`tree062` one under the right of its bare crown,
+the seedlings of `tree022` and `tree081` a piece on the ground,
+and the dead `tree072`, `tree122` and `tree133`, black themselves,
+some of its boughs.
+Next move: cut the part that is the tree itself slid along pak128's
+sunlight, whose slope the free shadows of `tree042` and `tree131` show.
 
 **Four ladders.**
 `plot.ladder` and those of `hex_mines`, `hex_power` and `hex_food_plants`
