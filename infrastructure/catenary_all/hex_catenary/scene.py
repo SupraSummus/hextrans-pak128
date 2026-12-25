@@ -6,15 +6,14 @@ a time, so it is a `CrossSection` too: its wire follows the routes the
 track takes through the tile (`way_topology`).
 As in pak128, the wire crosses each edge of the tile on a support that
 stands on the edge, and both tiles there draw it, each the half on its
-side of the edge; a dead end's wire ends on another, where the track
-stops.
+side of the edge; a dead end's wire ends on another, where the train
+stops, and the track runs on without it.
 What stands by the way on the camera's side, and all that hangs over it,
 is a front image, drawn over the vehicles; the rest is a back one.
 
-A mast on one side, or a feeding rail, stands on the side of the edge's
-axis away from the camera (`far_side`), so it comes to the same side
-from both tiles; only the curved pylons of the LGV stand on the near
-one, as pak128 drew them.
+A mast on one side stands on the side of the edge's axis away from the
+camera (`far_side`), so it comes to the same side from both tiles; only
+the curved pylons of the LGV stand on the near one, as pak128 drew them.
 
     python3 -m infrastructure.catenary_all.hex_catenary.scene
 """
@@ -332,7 +331,7 @@ LANE = (0.17, 0.215)
 
 def holds(edges) -> list[Frame]:
     """Where the wire over `edges` is held: on each edge, and at a dead
-    end where the track stops."""
+    end past the middle."""
     out = []
     for fr in map(edge_frame, edges):
         def at(s, sign):
@@ -403,8 +402,8 @@ class Overhead(wt.CrossSection):
 class FeedingRail(wt.CrossSection):
     """A conductor rail beside the running rails on chairs, under a
     `cover` if it has one; it breaks where it would lie across another
-    track.  Each half of a route has it on the `far_side` at the edge it
-    leaves by."""
+    track.  It keeps to the `far_side` of a route's chord, so a zigzag, whose
+    chords make one straight line, has it all along on one side."""
     rail: tuple[int, int, int]
     web: tuple[int, int, int]
     cover: tuple[int, int, int] | None = None
@@ -413,25 +412,17 @@ class FeedingRail(wt.CrossSection):
     ambient = AMBIENT
 
     def paint_edges(self, model: Model, edges) -> None:
-        self._lay(model, wt.for_edges_paths(edges),
-                  [edge_frame(e) for e in edges])
+        self._lay(model, wt.for_edges_paths(edges))
 
     def paint_straight(self, model: Model, path) -> None:
-        d = np.subtract(path.end, path.start)
-        self._lay(model, [path], [Frame(d), Frame(-d)])
+        self._lay(model, [path])
 
-    def _lay(self, model, paths, frames) -> None:
+    def _lay(self, model, paths) -> None:
         for path in paths:
             others = [p for p in paths if p is not path]
-            for n, (a, b) in enumerate(runs(path.start, path.end, 0.125)):
-                # Outwards, to the edge this half leaves by.
-                # Rounded, as two edges may be equally far.
-                out = max(frames,
-                          key=lambda f: round(f.local(*(a + b))[0], 9))
-                if out.local(*a)[0] > out.local(*b)[0] + 1e-9:
-                    a, b = b, a
+            k = far_side(piece(path.start, path.end)[0])
+            for a, b in runs(path.start, path.end, 0.125):
                 fr, size = piece(a, b)
-                k = far_side(out)
                 at = np.array(fr.world(size / 2, k * self.offset, 0.0)[:2])
                 if any(distance(at, o) < self.offset - 0.03 for o in others):
                     continue
