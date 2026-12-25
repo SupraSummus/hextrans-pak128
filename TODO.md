@@ -90,7 +90,8 @@ A house that needs more is drawn by hand as `bodies` (`city_bodies.py`).
 What is left, the most seen first:
 - the worst by shape and colour together
   are the building sites `RES_06_15`, `RES_06_09`,
-  the wooden house `RES_20_01`, the L of `RES_00_12`, the cottage `RES_00_07`,
+  the wooden house `RES_20_01`, the L of `RES_00_12`, the cottage `RES_00_07`
+  (that one was drawn as a photograph and leans),
   the fair `COM_06_03`, the watermill `IND_03_05`;
 - pak128 drew the second side of the villas (`RES_15_15`, `RES_14_19`)
   as the mirror image of the first, and both sides of `RES_06_60` alike,
@@ -103,18 +104,19 @@ What is left, the most seen first:
 - `COM_11_48` and `COM_11_49` have a dome that cuts into the glass slab
   behind it, since the three towers do not fit the tile as they were drawn;
 - the scaffolds and diagonal braces of the building sites are missing
-  (`COM_11_57`, `COM_06_52`);
+  (`COM_11_57`, `COM_06_52`),
+  and `RES_06_16` has a closed timber roof where pak128 shows the rafters;
 - forklifts and some hidden cars are missing (`IND_10_24`, `RES_06_03`),
   and the tanks `IND_05_04` and `IND_07_04`
   are still piles of boxes and drums;
-- 53 of the 352 houses and 30 of the 331 workplaces
+- 41 of the 352 houses and 30 of the 331 workplaces
   are still boxes with window rows read off the picture
   (`solids` other than `by hand` in `specs.json`), blurred where
-  the window finder failed (`RES_08_12`, `RES_12_09`),
-  and another 46 and 69 are boxes by hand without `bodies`;
-- ten of those were tried as `bodies` and scored lower than their boxes,
+  the window finder failed (`RES_08_12`),
+  and another 35 and 69 are boxes by hand without `bodies`;
+- nine of those were tried as `bodies` and scored lower than their boxes,
   so the boxes stayed: the windmill `IND_01_16`,
-  the building site `RES_06_16`, the mast and dish of `COM_10_12`,
+  the mast and dish of `COM_10_12`,
   the hotels `RES_01_50` and `RES_09_35`,
   `RES_06_52`, `COM_00_08`, `COM_00_19`, `COM_07_05` and `IND_05_19`:
   next measure the outline on the original before the details;
@@ -141,8 +143,8 @@ What is left, the most seen first:
   (`COM_00_05`, `COM_00_21`, `COM_01_21`, `COM_06_04`, `IND_07_18`).
 
 Next move: the tanks with the `silo` of `city_things.py`,
-as `IND_05_25` has it, then `RES_08_12` and `RES_12_09`
-in the `bodies` of `RES_12_12` with paints of their own,
+as `IND_05_25` has it, then `RES_08_12`
+in the `bodies` of `RES_12_12` with paints of its own,
 as `RES_11_40` and `RES_06_47` are.
 
 **The game crashes when a town grows and a factory's origin is empty.**
@@ -207,6 +209,15 @@ the ladles of `steel_mill` are too neat,
 and the glow in its casting hall is a ball without a halo.
 Next move: the chimney and the tufts in `factories/hex_farms/scene.py`,
 measured on layouts 2 and 3 with `square_diff`.
+
+**The mirrors of the solar trackers are a dish.**
+`SolarTrackerField` in pak128 is a fan of curved strips of glass,
+each bent by itself, high on the right and low on the left.
+Ours cuts the strips out of one round dish
+(`slatted` in `factories/hex_power/scene.py`),
+the shape the four fields of mirrors share.
+Next move: give each strip a bend of its own
+once a second object needs such a surface.
 
 **pak128 is lit from lower than our buildings.**
 Measured on 598 views of the originals, faces of one paint against each other:
