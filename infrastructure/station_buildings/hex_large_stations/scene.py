@@ -23,7 +23,7 @@ from tools.threed.square_diff import View, middle, path_of, sides
 from .country import cunnersdorf, victorian
 from .cranes import QUAY, SMALL, SPAN_DIMS, container_crane, crane_span
 from .hall import HALL_DIMS, HALL_PLOT, station_hall
-from .posts import PAIR, modern_post, old_post
+from .posts import PAIR, PLOT as POST_PLOT, modern_post, old_post
 from .slab import TILE
 from .span import bake_span
 from .warehouse import YARD_DIMS, YARD_PLOT, warehouse
@@ -36,7 +36,7 @@ SITES = {
     "ModernPostOfficeLarge": Site("modernpostofficelarge", PAIR, modern_post,
                                   winter=True),
     "PostOfficeOldLarge": Site("postofficeoldlarge", PAIR, old_post,
-                               winter=True),
+                               POST_PLOT, winter=True, shrink=True),
     "hall_extended_station": Site("hall_extended_station", HALL_DIMS,
                                   station_hall, HALL_PLOT, winter=True),
     "modern_warehouse_big": Site("modern_warehouse_big", YARD_DIMS, warehouse,
