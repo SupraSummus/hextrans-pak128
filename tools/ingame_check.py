@@ -30,8 +30,9 @@ row, W to E:
 - `bridge`: BUILDING is a bridge, built along each hex axis.
   WAY is the ground its ends stand on: `flat` shows the ramps,
   `road` too, over a road that makes them climb two steps
-  if the bridge has images of such ramps,
+  if the bridge has images of such ramps, and `water`, over a river;
   `narrow` the starts, `double` start2 and two pillars a tile.
+  On the first three, vehicles joined to it by `+` run over it.
 - `crossing`: WAY is a road and BUILDING a track,
   crossing on each of the six ordered pairs of hex axes,
   so the level crossing the engine picks for their speeds
@@ -100,8 +101,7 @@ STEP = 6                # tiles between groups
 KINDS = {"terminal": STEP, "through": STEP, "island": STEP, "dock": 2 * STEP,
          "network": 10, "sign": 10, "wire": 10,
          "convoy": 3 * STEP, "hill": 3 * STEP, "tunnel": 3 * STEP,
-         "bridge": 2 * STEP,
-         "crossing": 3 * STEP}
+         "bridge": 3 * STEP, "crossing": 3 * STEP}
 
 WAYS = {
     "road": "way_desc_x.get_available_ways(wt_road, st_flat)[0]",
@@ -248,30 +248,35 @@ function sign(pl, c, way, desc)
 	}
 }
 
-function bridge(pl, c, ground, desc)
+function bridge(pl, c, ground, names)
 {
-	// the N-S one on the left, the SE and SW ones stacked right of it,
-	// so no bridge hides another's ends or pillars
-	local at = [[-3, 1], [1, -2], [1, 1]]
+	local desc = bridge_desc_x(names[0]), wt = desc.get_waytype()
+	local axes = [dir.south, dir.southeast, dir.southwest]
 	local edges = [["south", "north"], ["southeast", "northwest"],
 	               ["southwest", "northeast"]]
-	local axes = [dir.south, dir.southeast, dir.southwest]
-	foreach (i, d in axes) {
-		local v = dir.to_coord(d)
-		local m = coord3d(c.x + at[i][0], c.y + at[i][1], c.z)
-		local ends = [m - v - v, m + v + v]
+	// the bridge takes tiles 2 to 6 of each path, and none hides another's
+	// ends or pillars
+	foreach (i, at in [[-4, -3], [-2, -4], [7, -4]]) {
+		local path = steps(c, at[0], at[1], [axes[i]], 8)
 		if (ground == "road") {
 			local w = dir.to_coord(axes[(i + 1) % 3])
 			local road = way_desc_x.get_available_ways(wt_road, st_flat)[0]
-			report("road", command_x.build_way(pl, m - w, m + w, road, true))
+			report("road", command_x.build_way(pl, path[4] - w, path[4] + w, road, true))
+		}
+		else if (ground == "water") {
+			foreach (t in path.slice(3, 6)) report("water", command_x(tool_set_climate).work(pl, t, t, "" + cl_water))
 		}
 		else if (ground != "flat") {
 			// each end a slope down towards the other
-			foreach (k, e in ends) {
+			foreach (k, e in [path[2], path[6]]) {
 				report("slope", command_x.set_slope(pl, e, slope[edges[i][k] + "_" + ground]))
 			}
 		}
-		report("bridge", command_x.build_bridge(pl, ends[0], ends[1], desc))
+		report("bridge", command_x.build_bridge(pl, path[2], path[6], desc))
+		if (names.len() == 1) continue
+		local way = way_desc_x.get_available_ways(wt, st_flat)[0]
+		foreach (k in [0, 1, 6, 7]) report("way", command_x.build_way(pl, path[k], path[k + 1], way, true))
+		run(pl, path, way, names.slice(1))
 	}
 }
 
@@ -545,11 +550,11 @@ def write_scenario(groups, flat: Path, size: int,
             way_expr = (f'"{way}"' if kind == "bridge"
                         else WAYS.get(way, f'way_desc_x("{way}")'))
             calls.append(f"\tclear(pl, {c}, {max(5, width // 2)})")
-            desc_cls = {"bridge": "bridge_desc_x", "sign": "sign_desc_x",
-                        "wire": "wayobj_desc_x"}.get(kind, "building_desc_x")
+            desc_cls = {"sign": "sign_desc_x", "wire": "wayobj_desc_x"
+                        }.get(kind, "building_desc_x")
             if name == "-":
                 desc_expr = "[]" if kind == "hill" else "null"
-            elif kind in ("convoy", "hill", "tunnel"):
+            elif kind in ("bridge", "convoy", "hill", "tunnel"):
                 desc_expr = "[" + ", ".join(
                     f'"{n}"' for n in name.split("+")) + "]"
             elif kind == "crossing":
