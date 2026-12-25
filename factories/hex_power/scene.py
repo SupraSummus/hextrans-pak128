@@ -18,16 +18,18 @@ A field is a single image on one tile, `power_fields_hex.png` beside the
 from __future__ import annotations
 
 import math
+from functools import partial
 from pathlib import Path
 
 import numpy as np
 
 from factories.hex_power import solar
 from factories.hex_power.parts import (
-    BIG, CONCRETE, DARK, FR, lamp, patch, rounded)
+    BIG, DARK, FR, lamp, patch, rounded)
 from tools.threed.bespoke import bake_atlas
 from tools.threed.building_kit import AMBIENT, add_beam, rewrite_images
 from tools.threed.factory_kit import lattice_tower, warning_lights
+from tools.threed.hex_synth import hash_noise01
 from tools.threed.plot import (
     aerial, dome, gabled, gateway, lathe, limb, on_wall, sashes)
 from tools.threed.props import (
@@ -40,6 +42,7 @@ from tools.threed.sites import Site, main
 from tools.threed.solids import (
     add_block, add_face, add_frustum, add_prism, add_solid, add_spheroid)
 from tools.threed.special_colours import LAMPS
+from tools.threed.square_diff import View
 from tools.threed.textures import (
     cloud, curtain, felt, glazing, masonry, render_coat, seams, sheeting, water,
     weathered, yard)
@@ -48,7 +51,6 @@ POWER_DIR = Path(__file__).resolve().parent.parent / "powerplants"
 
 STEEL = (178, 182, 188)
 PANE = (62, 78, 104)
-MIRROR = (96, 146, 206)
 
 
 # --- Parts --------------------------------------------------------------------
@@ -785,92 +787,129 @@ def wind_turbine(phase):
 
 # --- Fields -------------------------------------------------------------------
 
-def dish(model, fr, s, p, r, *, a=-25, rise=42, z=None, colour=MIRROR,
-         facets=False, n=16):
-    """A round dish `r` across its half on a post, facing `a` degrees
-    from `s` and `rise` up, a receiver on three struts at its focus."""
-    z = z or r * 1.15
-    c = np.array(fr.world(s, p, z))
-    d = world_dir(fr, a, rise)
+FACING = (-42, 46)      # of every collector: degrees from `s`, degrees up
+
+
+def sky(low, high, lean=0.3):
+    """Glass that mirrors the ground at its foot and the sky at the top, or
+    `lean` further to the right; `x` and `y` in halves of the dish."""
+    low, high = np.array(low, float), np.array(high, float)
+    return lambda x, y: low + (high - low) * np.clip(
+        0.55 + 0.7 * y + lean * x, 0, 1)[:, None]
+
+
+def dotted(coat, n=11):
+    """Of many small mirrors, each with a piece of the sky of its own, round
+    an open hub."""
+    def look(x, y):
+        grain = hash_noise01(*(np.floor((q + 2) * n).astype(np.uint32)
+                               for q in (x, y)))
+        k = np.interp(grain, (0, 0.1, 0.2, 0.7, 1), (0.1, 0.4, 0.85, 1.15, 1.7))
+        hub = np.hypot(x, y)
+        k = np.where(hub < 0.13, 0.2, k)
+        return coat(x, y) * k[:, None], (hub < 0.13) | (hub > 0.23)
+    return look
+
+
+def slatted(coat, n=7):
+    """Of `n` upright strips, dark between them, the lower part open where
+    the post is."""
+    def look(x, y):
+        at = (x + 1) * n / 2
+        mid = (np.floor(at) + 0.5) * 2 / n - 1
+        gap = abs(at % 1 - 0.5) > 0.4
+        end = np.sqrt(np.clip(1.08 - mid * mid, 0, 1))
+        return (np.where(gap[:, None], (52, 54, 64), coat(x, y)),
+                (y < end) & (y > np.where(abs(mid - 0.14) < 0.2, -0.25, -end)))
+    return look
+
+
+def glazed(coat):
+    """In one piece, a blue reflection on the right."""
+    def look(x, y):
+        k = np.hypot((x - 0.4) / 0.35, (y - 0.15) / 0.5) < 1
+        return (np.where(k[:, None], coat(x, y) * (0.84, 0.89, 0.98),
+                         coat(x, y)), np.ones(len(x), bool))
+    return look
+
+
+def collector(model, fr, s, p, r, z, look, focus, back, legs):
+    """A paraboloid `r` across its half, its middle at `z`, the receiver at
+    `focus` halves on three struts, if it has one; it stands on one post or
+    on several thin `legs`."""
+    c, d = np.array(fr.world(s, p, z)), world_dir(fr, *FACING)
     side = unit(np.cross((0, 0, 1), d))
     up = np.cross(d, side)
-    add_beam(model, fr.world(s, p, 0), tuple(c - d * 0.03), 0.03,
-             (120, 124, 130))
-    add_frustum(model, fr, s, p, 0.06, 0.05, 0.0, 0.02, CONCRETE, n=10)
 
-    def at(k, i):
-        q, t = r * k / 4, 2 * math.pi * i / n
-        return tuple(c + side * q * math.cos(t) + up * q * math.sin(t)
-                     + d * (0.32 * q * q / r))
-    for k in range(4):
-        for i in range(n):
-            ring = [at(k, i), at(k + 1, i), at(k + 1, i + 1), at(k, i + 1)]
-            if k == 0:
-                ring = [ring[0], ring[1], ring[2]]
-            tone = 1.0 + (0.16 if facets and (i + k) % 2 else 0.0) \
-                - 0.05 * (k % 2)
-            m = np.mean(ring, axis=0)
-            col = tuple(int(v * tone) for v in colour)
-            add_face(model, ring, col, outward=tuple(m - d), material=GLASS)
-            add_face(model, [tuple(np.array(q) - d * 0.014) for q in ring],
-                     (120, 124, 132), outward=tuple(m + d))
-    f = c + d * r * 0.85
-    for i in (1, 6, 11):
-        add_beam(model, at(4, i), tuple(f), 0.01, (92, 96, 102))
-    add_beam(model, tuple(f), tuple(f + d * 0.05), 0.04, (190, 150, 60))
+    def at(q, t, off=0.0):
+        return tuple(c + r * q * (side * math.cos(t) + up * math.sin(t))
+                     + d * (0.18 * r * q * q + off))
 
-
-def tracker(model, fr, s, p, *, a=-25, rise=45, z=0.3):
-    """A panel of photovoltaic cells on a post, its corners cut."""
-    c = np.array(fr.world(s, p, z))
-    d = world_dir(fr, a, rise)
-    side = unit(np.cross((0, 0, 1), d))
-    up = np.cross(d, side)
-    add_beam(model, fr.world(s, p, 0), tuple(c), 0.03, (120, 124, 130))
-    add_frustum(model, fr, s, p, 0.06, 0.05, 0.0, 0.02, CONCRETE, n=10)
-    e = 0.072
-    for i in range(-3, 4):
-        for j in range(-2, 3):
-            if abs(i) == 3 and abs(j) == 2:
-                continue
-            m = c + side * i * e + up * j * e
-            quad = [tuple(m + side * x * e * 0.44 + up * y * e * 0.44)
-                    for x, y in ((-1, -1), (1, -1), (1, 1), (-1, 1))]
-            col = (66, 96, 170) if (i + j) % 2 else (86, 120, 196)
-            add_face(model, quad, col, outward=tuple(m - d))
-    back = [tuple(c - d * 0.008 + side * x * e * 3.5 + up * y * e * 2.5)
-            for x, y in ((-0.86, -1), (0.86, -1), (0.86, 1), (-0.86, 1))]
-    add_face(model, back, (222, 226, 232), outward=tuple(c - d))
-    add_face(model, [tuple(np.array(q) - d * 0.012) for q in back],
-             (112, 116, 124), outward=tuple(c + d))
+    def shader(front):
+        def shade_at(wx, wy, sx, sy, wz):
+            v = (np.stack([wx, wy, wz], axis=1) - c) / r
+            rgb, there = look(v @ side, v @ up)
+            return rgb if front else np.full_like(rgb, back), there
+        shade_at.wants_z = True
+        return shade_at
+    front = {"shader": shader(True), "material": GLASS}
+    rear = {"shader": shader(False)}
+    n, rings = 20, (0.0, 0.4, 0.75, 1.0)
+    for q0, q1 in zip(rings, rings[1:]):
+        for k in range(n):
+            t0, t1 = (2 * math.pi * i / n for i in (k, k + 1))
+            for off, face in ((0.0, front), (-0.03, rear)):
+                ring = [at(q0, t0, off), at(q1, t0, off), at(q1, t1, off),
+                        at(q0, t1, off)][0 if q0 else 1:]
+                add_face(model, ring, back, outward=tuple(
+                    np.mean(ring, axis=0) + (d if off else -d)), **face)
+    if focus:
+        hot = c + d * r * focus
+        for t in (0.5, 2.6, 4.7):
+            add_beam(model, at(0.95, t), tuple(hot), 0.012, (88, 84, 84))
+        add_beam(model, tuple(hot - d * 0.03), tuple(hot + d * 0.05), 0.06,
+                 (214, 136, 32))
+    joint = c - d * 0.12
+    add_beam(model, tuple(c), tuple(joint), 0.04, DARK)
+    spread, thick, paint = (0.75, 0.018, (150, 150, 150)) if legs > 1 else (
+        0.0, 0.045, DARK)
+    for k in range(legs):
+        a = 2 * math.pi * k / legs
+        foot = joint[:2] + spread * r * np.array((math.cos(a), math.sin(a)))
+        add_beam(model, (*foot, 0.0), tuple(joint), thick, paint)
 
 
-FOUR = ((-0.36, 0.0), (0.0, -0.42), (0.0, 0.42), (0.42, 0.0))
+FOUR = ((-0.48, 0.0), (0.0, -0.48), (0.0, 0.48), (0.48, 0.0))
+BLUE = sky((62, 74, 88), (158, 156, 208))
+# field: where its collectors stand, then the rest of what `collector` takes
+COLLECTORS = {
+    "SolarTrackerField": (FOUR, 0.27, 0.36, slatted(
+        sky((112, 122, 142), (232, 232, 268), -0.5)), 0.9, (72, 76, 88), 1),
+    "ThermalCollectorField": (FOUR, 0.265, 0.36, glazed(BLUE), 1.4,
+                              (62, 64, 76), 1),
+    "ThermalTrackerField": (FOUR, 0.265, 0.36, dotted(
+        sky((86, 96, 108), (200, 198, 246), 0.0)), 0.0, DARK, 1),
+    "ParabolicDishField": (((-0.2, -0.3), (0.48, -0.3), (0.1, 0.36)), 0.27,
+                           0.33, glazed(sky((142, 134, 148), (250, 248, 262))),
+                           1.7, (24, 24, 28), 3),
+}
 
 
 def field(kind):
-    fr = turned_frame((1, 1), 90)
-    model = Model()
     if kind == "SolarDepot":
         return solar.stirling_depot()
-    if kind == "spondf":
-        pts = [(0.86 * math.cos(a), 0.86 * math.sin(a))
-               for a in (k * math.pi / 3 for k in range(6))]
-        ring_solid(model, fr, pts, 0.0, pts, 0.03, (92, 98, 116))
-        inner = [(s * 0.92, p * 0.92) for s, p in pts]
-        ring_solid(model, fr, inner, 0.02, inner, 0.034, (44, 98, 92),
-                   top_shader=water(fr, (44, 98, 92)))
+    model, fr = Model(), turned_frame((1, 1), 90)
+    if kind in COLLECTORS:
+        places, *made = COLLECTORS[kind]
+        for s, p in places:
+            collector(model, fr, s, p, *made)
         return model
-    for s, p in FOUR if kind != "ParabolicDishField" else (
-            (-0.3, -0.36), (-0.1, 0.38), (0.36, -0.1)):
-        if kind == "SolarTrackerField":
-            tracker(model, fr, s, p)
-        elif kind == "ParabolicDishField":
-            dish(model, fr, s, p, 0.29, colour=(206, 206, 216))
-        else:
-            dish(model, fr, s, p, 0.24, facets=kind == "ThermalTrackerField",
-                 colour=(94, 108, 168) if kind == "ThermalCollectorField"
-                 else MIRROR)
+    pts = [(0.86 * math.cos(a), 0.86 * math.sin(a))
+           for a in (k * math.pi / 3 for k in range(6))]
+    ring_solid(model, fr, pts, 0.0, pts, 0.03, (92, 98, 116))
+    inner, brine = [(s * 0.92, p * 0.92) for s, p in pts], (78, 86, 124)
+    ring_solid(model, fr, inner, 0.02, inner, 0.034, brine,
+               top_shader=water(turned_frame((1, 1), 0), brine))
     return model
 
 
@@ -894,6 +933,13 @@ def bake_fields() -> None:
     for col, (name, stem) in enumerate(FIELDS.items()):
         rewrite_images(POWER_DIR / f"{stem}.dat",
                        {name: [f"Image[0]={out.stem}.0.{col}"]})
+
+
+def square_views():
+    """Of the fields, for `tools.threed.square_diff`."""
+    for name, stem in FIELDS.items():
+        yield View(f"factories/powerplants/{stem}.dat/{name}",
+                   partial(field, name), 45.0, math.sqrt(2))
 
 
 SITES = {
