@@ -5,9 +5,9 @@ that is one of the private cars (`kinds.py`).
 from __future__ import annotations
 
 from .kinds import saloon
-from .lorries import bonnet, lamps, wheels
+from .lorries import bonnet, lamps
 from .parts import box
-from .shapes import block, made, on, shape
+from .shapes import made, on, shape, wheels
 
 
 def body(s0, s1, waist, eaves, up=0.9, low=2.8):
@@ -24,16 +24,16 @@ def body(s0, s1, waist, eaves, up=0.9, low=2.8):
 
 def panes(s0, n, step, z0, z1, wide):
     """Windows, `wide` each, in the sides."""
-    return lambda w: [box("glass", s0, s0 + wide, 0.8, z0, z1,
-                          p=w / 2 - 0.4, row=(n, step))]
+    return lambda w: box("glass", s0, s0 + wide, 0.8, z0, z1, p=w / 2 - 0.4,
+                         row=(n, step))
 
 
 def old(s, *rear):
     """The coaches of one maker, the windscreen at `s`."""
     return [wheels(*rear, s + 2), body(-22, s, 9, 11.4),
             bonnet(s, s + 7, 8.8, 7.2, s + 2, lid=2),
-            block("guard", -23, -21, 10, 2.6, 6),
-            block("guard", s + 6, s + 8.6, 10, 2, 3),
+            box("guard", -23, -21, 10, 2.6, 6),
+            box("guard", s + 6, s + 8.6, 10, 2, 3),
             on("guard", rear[-1] + 4, s + 2, 1.8, 3, -1),
             lamps(-22, s + 7, 5, 4, 2)]
 
@@ -48,10 +48,10 @@ LID = {"wide": 6, "z0": 12, "z1": 12.5}
 SHAPES = [
     shape(made(11, *old(-1, -16), panes(-21, 9, 2, 9, 11, 1.2),
                on("post", -9, -7, 5, 9),
-               block("lid", -18, -9, **LID)), "RVg-KS_4510-33", **RED),
+               box("lid", -18, -9, **LID)), "RVg-KS_4510-33", **RED),
     shape(made(11, *old(8, -15), panes(-21, 14, 2, 9, 11, 1.2),
                on("post", 2, 4, 5, 9),
-               block("lid", -18, -10, **LID)), "RVg-KS_4510-45", **RED),
+               box("lid", -18, -10, **LID)), "RVg-KS_4510-45", **RED),
     shape(made(11, *old(-5, -16), on("band", -22, -5, 7, 8.6),
                on("side", -22, -9, 8.6, 11.4)), "RVg_Post_Truck_0",
           side=(46, 76, 96), roof=(66, 104, 130), cab=(54, 88, 112),
@@ -68,10 +68,10 @@ SHAPES = [
     shape(made(10, wheels(-12.5, 7.5), body(-18, 5, 9.6, 13),
                panes(-17, 7, 3, 9.8, 12.6, 2.2),
                on("stripe", -18, 5, 8, 9), bonnet(5, 10.6, 8, 7, 7.5),
-               block("rack", -17, -16.2, 8, 14, 14.8, row=(8, 2)),
+               box("rack", -17, -16.2, 8, 14, 14.8, row=(8, 2)),
                on("rack", -17, -1, 14.6, 15.2, -1),
                on("rack", -3, -2.2, 3, 15), on("rack", -1.4, -0.6, 3, 15),
-               block("trunk", -8, -2, 7, 14.6, 15.8), lamps(-18, 10.6, 4)),
+               box("trunk", -8, -2, 7, 14.6, 15.8), lamps(-18, 10.6, 4)),
           "Praga_Bus", glass=(190, 190, 190), stripe=(142, 66, 66),
           rack=(110, 110, 110), trunk=(176, 88, 0),
           grille=(200, 200, 136)),

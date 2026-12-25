@@ -46,12 +46,11 @@ def box(paint, s0, s1, wide, z0, z1, **more):
     return hull(paint, (s0, wide, z0, z1), (s1, wide, z0, z1), **more)
 
 
-def axles(s, d, p, row=(1, 0)):
+def axles(s, d, p, row=(1, 0), paints=("tyre", "hub")):
     """Wheels `d` high about `s`, one `p` from the middle on either side."""
-    return [box("tyre", s - d / 2, s + d / 2, 1, 0, d, p=p, wheel=True,
-                row=row),
-            box("hub", s - d / 2 + 1, s + d / 2 - 1, 1, 1, d - 1, p=p + 0.1,
-                wheel=True, row=row)]
+    return [box(paint, s - d / 2 + less, s + d / 2 - less, 1, less, d - less,
+                p=p + less / 10, wheel=True, row=row)
+            for less, paint in enumerate(paints)]
 
 
 def drum(paints, s0, s1, wide, low, high, flat=0.4, end=1.5):

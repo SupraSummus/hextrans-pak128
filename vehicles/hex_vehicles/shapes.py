@@ -6,7 +6,7 @@ from __future__ import annotations
 from types import SimpleNamespace
 from typing import Callable, NamedTuple
 
-from .parts import box, hull
+from .parts import axles, box, drum
 
 
 class Shape(NamedTuple):
@@ -38,34 +38,40 @@ def specs(shapes, found) -> dict[str, dict]:
 # --- What a kind is put together from ----------------------------------------
 
 def made(wide: float, *things):
-    """All of the `things`, each a function of the width."""
-    return lambda m: [part for thing in things for part in thing(wide)]
+    """The kind of all these `things`: a thing is a part, a list of things
+    or a function that gives one for the width of the vehicle."""
+    def parts(thing):
+        if callable(thing):
+            thing = thing(wide)
+        return [thing] if isinstance(thing[0], str) \
+            else [part for one in thing for part in parts(one)]
+    return lambda _: parts(things)
+
+
+def wheels(*at, d=5, within=0.45, paints=("tyre", "hub")):
+    """A pair `d` high at each place, so far `within` the sides."""
+    return lambda wide: [axles(s, d, wide / 2 - within, paints=paints)
+                         for s in at]
 
 
 def on(paint, s0, s1, z0, z1, out=0.2):
     """A board or a stripe along both sides, `out` over them."""
-    return lambda wide: [box(paint, s0, s1, 1, z0, z1,
-                             p=(wide + out - 1) / 2)]
+    return lambda wide: box(paint, s0, s1, 1, z0, z1, p=(wide + out - 1) / 2)
 
 
 def ribs(paint, s0, n, step, z0, z1):
-    return lambda wide: [box(paint, s0, s0 + 1, 1, z0, z1,
-                             p=(wide - 0.7) / 2, row=(n, step))]
+    return lambda wide: box(paint, s0, s0 + 1, 1, z0, z1, p=(wide - 0.7) / 2,
+                            row=(n, step))
 
 
-def block(paint, s0, s1, wide, z0, z1, **more):
-    return lambda _: [box(paint, s0, s1, wide, z0, z1, **more)]
-
-
-def solid(paint, back, front, **more):
-    return lambda _: [hull(paint, back, front, **more)]
+def tank(s0, s1, wide, low, high, flat=0.4):
+    return drum(("belly", "tank", "crown"), s0, s1, wide, low, high, flat)
 
 
 def shine(s0, s1, wide, high, tall=None, flat=0.4):
     """The light along the shoulders of a `parts.drum`, from where they
     begin to lean in."""
     cut = (1 - flat) / 2
-    return lambda _: [box("shine", s0, s1, wide + 0.3,
-                          high - cut * (tall or wide),
-                          high - 0.35 * cut * (tall or wide),
-                          top=1 - 0.65 * (1 - flat))]
+    return box("shine", s0, s1, wide + 0.3, high - cut * (tall or wide),
+               high - 0.35 * cut * (tall or wide),
+               top=1 - 0.65 * (1 - flat))
