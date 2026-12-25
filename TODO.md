@@ -317,19 +317,13 @@ and patches of a wrong colour, without its dome and lettering:
 `milk_02`, `milk_04` to `milk_06` and `milk_08`.
 Next move: write them as one kind, the drum of `lorries.py` on a frame.
 
-**The two poles of a trolleybus are one beam.**
-All 23 trolleybuses with poles show a thick bar from the side,
-where pak128 has two thin lines.
-Next move: in `scene.model`, set the pair further apart than
-`body.abreast(post, 0.25, …)` does, and draw each a pixel thick.
-
 **Pantographs are clumps.**
 A diamond is filled (`E_423`, both `LKAB_IORE`, both `MTAB_Dm`,
 `Renfe_274`, `Renfe_276`) or read as a single arm where too short
 (`measure.DIAMOND`: `skoda180`, one of the two of `EM400_1`),
 a single arm is read as a diamond (`Haru-BR182_Taurus`,
 `Renfe_252_Altaria`), one of two is lost (`RVg-RHF401`),
-and two are pale (`MTAB_Dm_Back`, `Renfe_279`).
+and one is pale (`MTAB_Dm_Back`).
 Next move: write their kind, place and height as `heads.py` does,
 over the measured body.
 
@@ -357,18 +351,15 @@ Next move: write the ends with `heads.py`
 and keep the measured sides, as the monorails do.
 
 **Small things on measured vehicles.**
-The drawbar of the six post and passenger trailers is a thick plank.
 The frame of a container wagon (`RVg_1989_container_car`)
 lost its cross bars, and the empty bulk wagons look nearly full.
-`Stahlwagen_0` lost the stripes of its steel,
-`Autotransportwagen` is a closed box when empty,
-and half of the stakes of `Bretterwagen` are grey instead of blue.
+`Stahlwagen_0` lost the stripes of its steel.
 The green sign over the windscreen is gone
 on `skoda_22_tr_128`, `skoda_23_tr_128` and `Citadis302_Le_Mans_1`.
-`PMNV-TC-2_Turbo_Set_c` and `PMNV_TC-44-Hydrogen_Car` hang from two bogies
-and `PMNV_TC-119-Snake_b` from one, the other way round than pak128's.
-Next move: read the number of bogies off the drawing
-instead of the length in `body.hang`.
+`VSYS_Post_Bus_Trailer_2` has no drawbar: pak128's is one row of pixels,
+and `measure.posts` leaves out what is lower than three.
+Next move: write the cross bars as posts of `RVg_1989_container_car`,
+and let `posts` keep a low part that stands out before the body.
 
 **Milk in open lorries is magenta.**
 pak128 drew it so, as the mark of a picture still to be made

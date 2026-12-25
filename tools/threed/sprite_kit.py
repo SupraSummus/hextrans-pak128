@@ -121,8 +121,8 @@ class Body:
         self.solid([(*q, z0) for q in ring], [(*q, z1) for q in ring],
                    colour, top_colour)
 
-    def bar(self, a, b, w, colour) -> None:
-        """A square bar `w` thick from `a` to `b`."""
+    def bar(self, a, b, w, colour, high=None) -> None:
+        """A bar from `a` to `b`, `w` wide and as thick, or `high`."""
         a, b = np.array(a, float), np.array(b, float)
         if math.hypot(*(b - a)) < 1e-9:
             return
@@ -130,7 +130,7 @@ class Body:
         side = np.cross(d, (0.0, 0.0, 1.0) if abs(d[2]) < 0.9
                         else (1.0, 0.0, 0.0))
         side = side / math.hypot(*side) * w / 2
-        up = np.cross(side, d)
+        up = np.cross(side, d) * ((high or w) / w)
         ring = [side + up, side - up, -side - up, -side + up]
         self.solid([a + r for r in ring], [b + r for r in ring], colour)
 

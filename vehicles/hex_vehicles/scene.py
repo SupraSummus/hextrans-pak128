@@ -102,7 +102,7 @@ def model(family: str, keys, spec, empty=None):
     if family.startswith("vehicles/road") and engine == "electric":
         # Over a road there are two wires, so a pole for each.
         spec = {**spec, "posts": [
-            body.abreast(post, 0.25, spec["w"]) if post[4] and not post[5]
+            body.abreast(post, 0.4, spec["w"]) if post[4] and not post[5]
             else post for post in spec["posts"]]}
     if name in transporter.FRAMES:
         return transporter.build(name, spec, empty or spec)
