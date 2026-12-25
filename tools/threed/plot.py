@@ -17,8 +17,8 @@ import math
 
 import numpy as np
 
-from .building_kit import add_beam, wall_quad
-from .hex_synth import HEX_CORNER_XY, hash_noise01
+from .building_kit import APRON, add_beam, apron, ground, wall_quad
+from .hex_synth import hash_noise01
 from .props import along, pitched, rect, shade
 from .render import HEX_SUN_DIR, unit
 from .shaders import speckle_shader
@@ -49,50 +49,27 @@ HEX_RING = [(-0.5, -APOTHEM), (0.5, -APOTHEM), (1.0, 0.0), (0.5, APOTHEM),
             (-0.5, APOTHEM), (-1.0, 0.0)]
 
 
-class Look:
-    """What a builder needs besides the frame: whether there is `snow`,
-    for what stands there in one season only (`snow.under_snow` covers the
-    rest), and whether the ground ends with the plot or is carried on to
-    the edges of the hex (`to_hex`)."""
-
-    def __init__(self, snow=False, to_hex=False):
-        self.snow, self.to_hex = snow, to_hex
-
-    def out(self, v):
-        """A plan coordinate `v` at the edge of the plot moves to 1, past
-        the hex, when the ground is carried on.  What ends a kerb's width
-        short of the edge moves too, so that a bed covers the kerb
-        behind it."""
-        at_edge = abs(v) > PLOT - 0.03
-        return math.copysign(1.0, v) if self.to_hex and at_edge else v
-
-
-def paved(model, fr: Frame, look: Look, colour, *, zones=(), discs=(),
-          lines=(), **kw):
+def paved(model, fr: Frame, colour, *, to_hex=False, **paint):
     """The ground of the plot, of `colour`, painted over as by
-    `textures.yard`.  `render` cuts it to the hex."""
-    out = look.out
-    # A line that meets the edge goes on at a right angle to it.
-    ends = [(s, p, out(s), out(p), *rest) for s0, p0, s1, p1, *rest in lines
-            for s, p in ((s0, p0), (s1, p1)) if (out(s), out(p)) != (s, p)]
-    add_face(model, [fr.world(s, p, 0.003) for s, p in
-                     rect(*map(out, (-PLOT, PLOT, -PLOT, PLOT)))], colour,
-             outward=fr.world(0, 0, -1),
-             shader=yard(fr, colour,
-                         zones=[(*map(out, z[:4]), z[4]) for z in zones],
-                         discs=discs, lines=[*lines, *ends], **kw))
+    `textures.yard`; `to_hex` it goes on to the edges of the tile."""
+    shader = yard(fr, colour, **paint)
+    ground(model, (fr, PLOT, PLOT), shader)
+    if to_hex:
+        apron(model, (1, 1), shader)
 
 
-def platform(model, fr: Frame, look: Look, s0, s1, p0, p1, h, colour,
-             **kw):
-    """A slab `h` high on part of the plot, carried on like the paving
-    but cut to the hex here, to have sides there.  `kw` goes to
-    `textures.yard` as it is: a pattern has to run past the plot itself."""
-    poly = rect(*map(look.out, (s0, s1, p0, p1)))
-    if look.to_hex:
-        poly = in_hex(fr, poly)
-    add_prism(model, fr, poly, 0.0, h, colour,
-              top_shader=yard(fr, colour, blotch=0.12, grain=0.08, **kw))
+def platform(model, fr: Frame, s0, s1, p0, p1, h, colour, *, to_hex=False,
+             **paint):
+    """A slab `h` high on part of the plot, painted as by `textures.yard`;
+    `to_hex` its sides on the edge of the plot go out to that of the
+    tile."""
+    kw = dict(top_shader=yard(fr, colour, blotch=0.12, grain=0.08, **paint))
+    add_prism(model, fr, rect(s0, s1, p0, p1), 0.0, h, colour, **kw)
+    if to_hex:
+        far = (math.copysign(1.0, v) if abs(v) == PLOT else v
+               for v in (s0, s1, p0, p1))
+        add_prism(model, fr, within(HEX_RING, rect(*far)), 0.0, h, colour,
+                  APRON, **kw)
 
 
 def shrunk(ring, t):
@@ -101,15 +78,14 @@ def shrunk(ring, t):
     return [(s * k, p * k) for s, p in ring]
 
 
-def in_hex(fr: Frame, poly):
-    """The part of a convex plan polygon inside the hex."""
-    hexagon = [fr.local(x, y) for x, y in HEX_CORNER_XY]
-    for (a, b), (c, d) in zip(hexagon, hexagon[1:] + hexagon[:1]):
+def within(ring, poly):
+    """The part of a convex plan polygon inside a convex `ring`."""
+    for (a, b), (c, d) in edges(ring):
         # How far inside the edge a point is; the centre is 1.
         def depth(q):
             return 1 - (q[0] * (d - b) - q[1] * (c - a)) / (a * d - b * c)
         kept = []
-        for q, r in zip(poly, poly[1:] + poly[:1]):
+        for q, r in edges(poly):
             m, n = depth(q), depth(r)
             if m >= 0:
                 kept.append(q)
@@ -124,35 +100,35 @@ BLOOMS = ((190, 60, 160), (60, 180, 180), (220, 210, 40))
 CORNERS = ((-1, -1), (1, -1), (1, 1), (-1, 1))     # left, front, right, back
 
 
-def bed_square(model, fr: Frame, look: Look, colour=(108, 166, 50)):
+def bed_square(model, fr: Frame, colour=(108, 166, 50)):
     """Cobbles with a square bed in each corner, a pale kerb round it, a
     flower here and there."""
     beds = [(min(a * 0.25, a * 0.6), max(a * 0.25, a * 0.6),
              min(b * 0.25, b * 0.6), max(b * 0.25, b * 0.6))
             for a, b in CORNERS]
-    paved(model, fr, look, COBBLE, **SETTS, zones=[
+    paved(model, fr, COBBLE, **SETTS, zones=[
         (s0 - 0.02, s1 + 0.02, p0 - 0.02, p1 + 0.02, KERB)
         for s0, s1, p0, p1 in beds])
     bloom = flowers(colour, *BLOOMS, share=0.07)
     for s0, s1, p0, p1 in beds:
         add_face(model, [fr.world(s, p, 0.005) for s, p in
-                         rect(*map(look.out, (s0, s1, p0, p1)))], colour,
+                         rect(s0, s1, p0, p1)], colour,
                  outward=fr.world(0, 0, -1), shader=bloom)
 
 
-def cypress(model, fr: Frame, s, p, r, h, look: Look, colour=(58, 164, 24),
+def cypress(model, fr: Frame, s, p, r, h, colour=(58, 164, 24),
             z=0.0):
     """A slim evergreen on a short trunk, standing on `z`."""
     tree(model, fr, s, p, h, r, colour, SPINDLE, z=z, foot=0.12,
          evergreen=True)
 
 
-def pine(model, fr: Frame, s, p, h, r, look: Look, colour, *, foot=0.1):
+def pine(model, fr: Frame, s, p, h, r, colour, *, foot=0.1):
     """A conifer, its trunk bare up to `foot` of its height."""
     tree(model, fr, s, p, h, 1.3 * r, colour, SKIRTS, foot=foot, evergreen=True)
 
 
-def broadleaf(model, fr: Frame, s, p, h, r, look: Look, colour=(62, 100, 44)):
+def broadleaf(model, fr: Frame, s, p, h, r, colour=(62, 100, 44)):
     """A tree `h` tall, its crown `r` round."""
     tree(model, fr, s, p, h, r, colour)
 
@@ -389,7 +365,7 @@ def spire(model, fr: Frame, s, p, z, w, h, colour):
             side_shader=speckle_shader(colour))
 
 
-def slab(model, fr: Frame, look: Look, rect, colour):
+def slab(model, fr: Frame, rect, colour):
     """Paving on `rect`, `(s0, s1, p0, p1)`, alone."""
     s0, s1, p0, p1 = rect
     add_face(model, [fr.world(s, p, 0.003) for s, p in

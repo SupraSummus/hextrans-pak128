@@ -9,13 +9,12 @@ from __future__ import annotations
 
 import numpy as np
 
-from tools.threed.building_kit import add_beam
+from tools.threed.building_kit import add_beam, ground
 from tools.threed.hex_synth import hash_noise01
 from tools.threed.outline import distance
 from tools.threed.plot import gateway, on_wall, sashes
 from tools.threed.props import (
-    along, pitched, plot_ground, rect, ring_solid, shrub, tin_shed,
-    turned_frame, wheel)
+    along, pitched, rect, ring_solid, shrub, tin_shed, turned_frame, wheel)
 from tools.threed.render import GLASS, Model
 from tools.threed.solids import add_block, add_face
 from tools.threed.textures import cloud, masonry, tin
@@ -150,7 +149,7 @@ def old_car(model, s, p):
 
 def cotton_field():
     model = Model()
-    plot_ground(model, PLOT, DIMS, fieldwork)
+    ground(model, PLOT, fieldwork)
     rows = along(FARM, 0, 0, 90)
     crop(model, rows, -1.84, 1.84, -1.84, -FIELD, 0.07, cotton(rows),
          row=ROW, plant=0.04, gap=0.4, seed=3)

@@ -10,11 +10,12 @@ import math
 
 import numpy as np
 
+from tools.threed.building_kit import ground
 from tools.threed.hex_synth import hash_noise01
 from tools.threed.outline import distance, from_original
 from tools.threed.plot import gateway, limb, on_wall, sashes
 from tools.threed.props import (
-    along, pitched, plot_ground, shrub, tractor, turned_frame, wheel)
+    along, pitched, shrub, tractor, turned_frame, wheel)
 from tools.threed.render import Model
 from tools.threed.solids import Frame, add_block, add_face
 from tools.threed.textures import cloud, masonry, seams, sheeting
@@ -171,7 +172,7 @@ def sheep(model, s, p, a):
 
 def sheep_farm():
     model = Model()
-    plot_ground(model, SHEEP_PLOT, SHEEP_DIMS, pasture)
+    ground(model, SHEEP_PLOT, pasture)
     rails(model)
     farmhouse(model)
     shed(model)

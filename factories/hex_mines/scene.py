@@ -19,7 +19,7 @@ from pathlib import Path
 import numpy as np
 
 from tools.threed.building_kit import add_beam, ground, wall_quad
-from tools.threed.props import along, pitched, plot_of, rect, shade
+from tools.threed.props import along, part, pitched, plot_of, rect, shade
 from tools.threed.render import Model
 from tools.threed.shaders import speckle_shader
 from tools.threed.sites import Site, main
@@ -197,8 +197,8 @@ def heap(model, s, p, r, h, colour, dark):
 
 
 def paving(model, s0, s1, p0, p1, rails=()):
-    ground(model, yard(FR, PAVING, blotch=0.24, grain=0.24, lines=rails), DIMS,
-           [FR.world(s, p, 0)[:2] for s, p in rect(s0, s1, p0, p1)])
+    ground(model, part(FR, s0, s1, p0, p1),
+           yard(FR, PAVING, blotch=0.24, grain=0.24, lines=rails))
 
 
 # --- The mines ----------------------------------------------------------------

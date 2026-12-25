@@ -9,9 +9,9 @@ from __future__ import annotations
 
 import numpy as np
 
+from tools.threed.building_kit import ground
 from tools.threed.plot import gateway, limb, on_wall, sashes
-from tools.threed.props import (
-    along, person, pitched, plot_ground, plot_of)
+from tools.threed.props import along, person, pitched, plot_of
 from tools.threed.render import Model
 from tools.threed.solids import add_block, add_face
 from tools.threed.textures import cloud, flowers, masonry, roofing, yard
@@ -157,7 +157,7 @@ def garden(model):
 
 def green_house():
     model = Model()
-    plot_ground(model, PLOT, DIMS, yard(FR, LAWN, blotch=0.3, grain=0.35, zones=(
+    ground(model, PLOT, yard(FR, LAWN, blotch=0.3, grain=0.35, zones=(
         (-1.24, 0.0, -0.5, 0.5, BUSHES), (0.96, 1.06, -0.5, -0.33,
                                          (124, 120, 92)))))
     hall(model)

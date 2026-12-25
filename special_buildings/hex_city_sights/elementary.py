@@ -3,10 +3,9 @@ on an L, and a tall one of red brick with a second roof across its hipped
 one, each with its playground."""
 from __future__ import annotations
 
-from tools.threed.building_kit import ground, plot_corners
+from tools.threed.building_kit import ground
 from tools.threed.plot import (
-    box, broadleaf, cypress, gabled, lathe, limb, Look, on_wall, palings,
-    plate)
+    box, broadleaf, cypress, gabled, lathe, limb, on_wall, palings, plate)
 from tools.threed.props import (
     along, hedge, motorcar, plot_of, shrub)
 from tools.threed.render import LIT, Model
@@ -19,7 +18,6 @@ from tools.threed.textures import (
 PLOTS = {1: plot_of((3, 2), (120, 1.24, 1.86)),
          2: plot_of((2, 2), (120, 1.24, 1.24))}
 LAWN = (112, 128, 44)
-LOOK = Look()
 
 # --- The low one --------------------------------------------------------------
 
@@ -90,7 +88,7 @@ def pink_house(model):
     for p0, p1, s, p in ((-1.7, -1.4, 0.92, -1.57), (-1.04, -0.76, 0.93, -0.9)):
         add_block(model, LOW, 0.8, 1.07, p0, p1, 0, 0.012, (132, 66, 36),
                   top_shader=soil)
-        cypress(model, LOW, s, p, 0.07, 0.42, LOOK, (48, 152, 20))
+        cypress(model, LOW, s, p, 0.07, 0.42, (48, 152, 20))
     # Steps and rails at the other door.
     add_block(model, LOW, -0.95, -0.56, 0.37, 0.47, 0, 0.03, (150, 152, 150))
     add_block(model, LOW, -0.57, -0.51, 0.37, 0.5, 0, 0.06, (206, 206, 204))
@@ -140,9 +138,10 @@ def chute(model, s, p, a):
 def elementary_1():
     model = Model()
     asphalt = (86, 90, 92)
-    ground(model, yard(LOW, asphalt, blotch=0.12, grain=0.14, zones=(
-        (-0.62, 1.24, 0.63, 1.86, LAWN), (-1.24, -0.62, 0.72, 1.86, LAWN)),
-        ), (3, 2), plot_corners(LOW, 1.24, 1.86))
+    ground(model, PLOTS[1], yard(
+        LOW, asphalt, blotch=0.12, grain=0.14, zones=(
+            (-0.62, 1.24, 0.63, 1.86, LAWN),
+            (-1.24, -0.62, 0.72, 1.86, LAWN))))
     pink_house(model)
     for p, c, s in ((-0.62, (238, 242, 244), 0.03), (-0.32, (30, 92, 128), 0.01),
                     (0.0, (176, 92, 78), 0.04), (0.27, (182, 56, 140), 0.04)):
@@ -154,7 +153,7 @@ def elementary_1():
         steel_swing(model, s, p, a)
     chute(model, 0.85, 1.09, 90)
     chute(model, 0.8, 1.6, 0)
-    broadleaf(model, LOW, -0.55, 1.26, 0.86, 0.33, LOOK, (74, 86, 10))
+    broadleaf(model, LOW, -0.55, 1.26, 0.86, 0.33, (74, 86, 10))
     return model
 
 
@@ -345,12 +344,11 @@ def elementary_2():
     model = Model()
     fr = TALL
     cobble, rust = (150, 158, 142), (126, 82, 78)
-    ground(model, yard(fr, cobble, blotch=0.12, grain=0.6, zones=(
+    ground(model, PLOTS[2], yard(fr, cobble, blotch=0.12, grain=0.6, zones=(
         (-1.12, 1.03, -1.16, 1.12, (108, 152, 64)),
         (0.08, 1.0, -1.14, 1.04, rust), (-1.12, -0.84, -1.16, 1.12, (38, 74, 14)),
         (0.18, 0.95, -0.57, -0.5, (20, 62, 158)),
-        (0.62, 0.95, -0.72, -0.66, (20, 62, 158)))),
-        (2, 2), plot_corners(fr, 1.24, 1.24))
+        (0.62, 0.95, -0.72, -0.66, (20, 62, 158)))))
     red_house(model)
     shelter(model)
     playground(model)
@@ -366,5 +364,5 @@ def elementary_2():
     shrub(model, fr, -0.92, 1.0, 0.17, colour=(56, 78, 36))
     shrub(model, fr, -0.02, -1.08, 0.13, colour=(50, 70, 36))
     shrub(model, fr, 0.12, -1.06, 0.15, colour=(50, 70, 36))
-    broadleaf(model, fr, -0.8, -1.06, 0.72, 0.24, LOOK, (70, 160, 30))
+    broadleaf(model, fr, -0.8, -1.06, 0.72, 0.24, (70, 160, 30))
     return model

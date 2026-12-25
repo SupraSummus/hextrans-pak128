@@ -15,7 +15,7 @@ from infrastructure.airport_buildings_towers.hex_airport.parts import (
 from infrastructure.depots_rail_road_tram.hex_depots.shell import (
     BACK, EXIT, LEFT, RIGHT, shade_floor, side, wall)
 from tools.threed.building_kit import vault
-from tools.threed.plot import Look, box, edges, limb, on_wall, plate, slab
+from tools.threed.plot import box, edges, limb, on_wall, plate, slab
 from tools.threed.props import rect
 from tools.threed.solids import Frame, add_block, add_face, add_roof
 from tools.threed.textures import (
@@ -59,7 +59,7 @@ def kerb(model, fr: Frame, h, colour):
     """Paving round a house up to the edge of the plot."""
     e = 0.62
     for q in ((-e, e, -e, -h), (-e, e, h, e), (-e, -h, -h, h), (h, e, -h, h)):
-        slab(model, fr, Look(), q, colour)
+        slab(model, fr, q, colour)
 
 
 def hangar_1920(model, fr: Frame):
@@ -169,7 +169,7 @@ def hangar_1940(model, fr: Frame):
             add_face(model, [fr.world(a, p, 0.0), fr.world(b, p, 0.0),
                              fr.world(b, p, y1), fr.world(a, p, y0)],
                      (44, 46, 44), outward=fr.world(0, 0.56 - p, 0.1))
-    slab(model, fr, Look(), (-w, w, 0.29, 0.61), concrete)
+    slab(model, fr, (-w, w, 0.29, 0.61), concrete)
     shade_floor(model, fr, -w + 0.02, w - 0.02, -0.55, 0.27, 0.0)
     benches(model, fr, w - 0.02, (164, 160, 168), h=0.04)
 

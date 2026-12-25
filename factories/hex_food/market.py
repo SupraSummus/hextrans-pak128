@@ -5,10 +5,10 @@ from __future__ import annotations
 
 import numpy as np
 
-from tools.threed.building_kit import add_beam
+from tools.threed.building_kit import add_beam, ground
 from tools.threed.plot import on_wall
 from tools.threed.props import (
-    along, flat_block, hedge, motorcar, person, plot_ground, rect, shade, shrub,
+    along, flat_block, hedge, motorcar, person, rect, shade, shrub,
     turned_frame, wall_sign)
 from tools.threed.render import Model
 from tools.threed.solids import add_block, add_face, add_frustum
@@ -172,7 +172,7 @@ def lamp(model, s, p, h=0.55):
 
 def supermarket() -> Model:
     model = Model()
-    plot_ground(model, MARKET_PLOT, MARKET_DIMS, car_park())
+    ground(model, MARKET_PLOT, car_park())
     back, front, top = -2.44, -0.42, 0.63
     p0, p1 = -2.21, 2.36
     flat_block(model, MARKET, back, front, p0, p1, top, CLAD, roof=FELT,

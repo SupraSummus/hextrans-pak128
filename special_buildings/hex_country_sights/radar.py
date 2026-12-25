@@ -6,10 +6,9 @@ import math
 
 import numpy as np
 
-from tools.threed.building_kit import wall_quad
+from tools.threed.building_kit import ground, wall_quad
 from tools.threed.plot import limb
-from tools.threed.props import (
-    person, plot_ground, plot_of, shade, shrub)
+from tools.threed.props import person, plot_of, shade, shrub
 from tools.threed.render import Model
 from tools.threed.shaders import speckle_shader
 from tools.threed.solids import (
@@ -91,7 +90,7 @@ def radar():
     model = Model()
     fr = PLOT[0]
     s, p = DISH
-    plot_ground(model, PLOT, DIMS, yard(
+    ground(model, PLOT, yard(
         fr, (96, 84, 62), blotch=0.4, grain=0.4, zones=(
             (-0.62, 0.62, -0.62, -0.5, (96, 100, 58)),
             (0.54, 0.62, -0.62, 0.62, (156, 154, 128))),

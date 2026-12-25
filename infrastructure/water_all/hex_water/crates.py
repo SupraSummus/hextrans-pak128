@@ -4,7 +4,7 @@ pak128 turned the crane differently in its views; its jib points here as
 in those with the water on the E and the W."""
 from __future__ import annotations
 
-from tools.threed.plot import Look, limb, on_wall
+from tools.threed.plot import limb, on_wall
 from tools.threed.props import container, lifted, shade, vaulted
 from tools.threed.render import LIT
 from tools.threed.solids import Frame, add_block
@@ -17,13 +17,13 @@ RED, BAY = (186, 72, 68), (196, 104, 26)
 S0, S1, P0, P1, EAVE = -0.55, 0.46, -0.39, 0.57, 0.355
 
 
-def dock(model, fr: Frame, shore: Shore, look: Look):
-    quay(model, fr, shore, look, (120, 112, 126), blotch=0.12)
-    lifted(model, shore.step, lambda m: on_quay(m, fr, look))
+def dock(model, fr: Frame, shore: Shore):
+    quay(model, fr, shore, (120, 112, 126), blotch=0.12)
+    lifted(model, shore.step, lambda m: on_quay(m, fr))
 
 
-def on_quay(model, fr: Frame, look: Look):
-    shed(model, fr, look)
+def on_quay(model, fr: Frame):
+    shed(model, fr)
     slewing_crane(model, fr, 0.29, -0.56, 0.36, 1.0, RED, (-0.56, -0.53, 1.6),
                   mast=(74, 76, 88))
     container(model, fr, -0.14, -0.5, (226, 152, 14), length=0.38, w=0.075,
@@ -39,7 +39,7 @@ def on_quay(model, fr: Frame, look: Look):
                                                       0.15)], 0.036, BAY)
 
 
-def shed(model, fr: Frame, look: Look):
+def shed(model, fr: Frame):
     coat = sheeting(fr, WALL, pitch=0.075, depth=0.12)
     vaulted(model, fr, S0, S1, P0, P1, EAVE, 0.085, coat, ROOF,
             wall_colour=WALL, n=8)

@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import numpy as np
 
-from tools.threed.plot import Look, box, limb, on_wall, plate
+from tools.threed.plot import box, limb, on_wall, plate
 from tools.threed.props import (
     container, forklift, lean_to, lifted, rect, ribbed, ring_solid)
 from tools.threed.solids import Frame, add_block, add_frustum, ngon
@@ -18,14 +18,14 @@ from .parts import (
 # --- FreightTrainStop ---------------------------------------------------------
 
 
-def freight(under, house, over, fr: Frame, reach: Reach, look: Look):
+def freight(under, house, over, fr: Frame, reach: Reach):
     dashes = [(sign * 0.4 + 0.034 * k - 0.15, sign * 0.4 + 0.034 * (k + 1)
                - 0.15, p - 0.013, p + 0.013,
                (30, 30, 22) if k % 2 else (236, 226, 28))
               for sign in (-1, 1) for p in (-0.27, 0.2) for k in range(9)]
     worn = [(*sorted((sign * 0.36, sign * 0.56)), -0.24, 0.17, (156, 154, 144))
             for sign in (-1, 1)]
-    platforms(under, over, fr, reach, look, (182, 180, 168),
+    platforms(under, over, fr, reach, (182, 180, 168),
               line=(150, 140, 74), zones=worn + dashes)
     lifted(under, Z, lambda m: forklift(
         m, fr, -0.42, reach.at(0.45), reach.at(-20), (246, 236, 20)))
@@ -53,8 +53,8 @@ def crate(model, fr: Frame, s, p, w=0.095, h=0.205):
 IRON, SHEET, PLANK = (96, 96, 94), (134, 132, 126), (112, 88, 56)
 
 
-def coal(under, house, over, fr: Frame, reach: Reach, look: Look):
-    platforms(under, over, fr, reach, look, STONE)
+def coal(under, house, over, fr: Frame, reach: Reach):
+    platforms(under, over, fr, reach, STONE)
     tower(under, fr, -0.38, -0.47)
     gallery(under, over, fr)
     bunker(over, fr)
@@ -170,9 +170,9 @@ MANY = [(-0.55, -0.31, 0, WHITE), (-0.55, -0.31, 1, NAVY),
         (0.55, -0.31, 1, GREEN)]
 
 
-def containers(under, house, over, fr: Frame, reach: Reach, look: Look, *,
+def containers(under, house, over, fr: Frame, reach: Reach, *,
                load):
-    platforms(under, over, fr, reach, look, (158, 156, 152), seam=True)
+    platforms(under, over, fr, reach, (158, 156, 152), seam=True)
     w, h = 0.066, 0.136
     for s, p, storey, colour in load:
         model = over if s > 0 else under

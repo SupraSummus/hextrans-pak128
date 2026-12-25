@@ -15,14 +15,14 @@ from pathlib import Path
 
 import numpy as np
 
-from tools.threed.building_kit import add_beam
+from tools.threed.building_kit import add_beam, ground
 from tools.threed.factory_kit import (
     SOOT, cylinder, log)
 from tools.threed.plot import (
     gabled, gateway, lathe, limb, on_wall, sashes)
 from tools.threed.props import (
-    along, fir, forklift, hedge, pile, pipe, plot_ground, plot_of, rect, shade,
-    street_lamp, truck, wall_sign)
+    along, fir, forklift, hedge, pile, pipe, plot_of, rect, shade, street_lamp,
+    truck, wall_sign)
 from tools.threed.render import METAL, Model
 from tools.threed.shaders import speckle_shader
 from tools.threed.sites import Site, main
@@ -133,7 +133,7 @@ def rollers(model, s, p0, p1, bark):
 def saegewerk():
     model = Model()
     track = (106, 76, 58)
-    plot_ground(model, PLOT, DIMS, yard(
+    ground(model, PLOT, yard(
         FR, DIRT, blotch=0.6, grain=0.26, discs=[
             (0.3, -0.12, 0.5, (138, 104, 44)),
             (0.22, -0.65, 0.2, (146, 120, 76)),
@@ -353,7 +353,7 @@ def pack(model, s, p, h=0.2):
 
 def moebelfabrik():
     model = Model()
-    plot_ground(model, PLOT, DIMS, gravelled(PLOT, 0.0, [
+    ground(model, PLOT, gravelled(PLOT, 0.0, [
         (-1.1, 1.05, -0.12, 0.08), (-HS, -0.1, 0.98, HP),
         (-0.9, -0.6, -0.4, -0.1)], stone=(132, 139, 120),
         tarmac=(92, 90, 106)))
@@ -505,7 +505,7 @@ def tubes(model, s0, s1, p0, p1, colour, r=0.022):
 
 def papierfabrik():
     model = Model()
-    plot_ground(model, PLOT, DIMS, yard(
+    ground(model, PLOT, yard(
         FR, (194, 184, 154), blotch=0.24, grain=0.12, discs=[
             (-0.4, 0.2, 0.36, (140, 128, 136)),
             (0.45, 0.65, 0.4, (152, 140, 140)),
@@ -677,7 +677,7 @@ def strip(model, side, wall, at, w, z0, h, cols):
 
 def druckerei():
     model = Model()
-    plot_ground(model, PLOT, DIMS, gravelled(PLOT, 0.0, [],
+    ground(model, PLOT, gravelled(PLOT, 0.0, [],
                                              stone=(106, 102, 84)))
     # The press hall fills the plot but for the corner of the lorry.
     b, h, s_in, p_in = 1.22, 0.31, 0.68, -0.63

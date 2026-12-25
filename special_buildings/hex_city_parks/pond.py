@@ -9,8 +9,9 @@ from __future__ import annotations
 import math
 import random
 
+from tools.threed.building_kit import ground
 from tools.threed.plot import limb
-from tools.threed.props import along, plot_ground, plot_of, shade, shrub
+from tools.threed.props import along, plot_of, shade, shrub
 from tools.threed.render import Model
 from tools.threed.sights import rock
 from tools.threed.solids import add_block
@@ -95,7 +96,7 @@ def rocks(model):
 
 def pond_park():
     model = Model()
-    plot_ground(model, PLOT, DIMS, pools(FR, yard(
+    ground(model, PLOT, pools(FR, yard(
         FR, SETTS, setts=0.035, blotch=0.12, grain=0.5, zones=(
             *((a, b, -1.24, 1.24, KERB) for a, b in ((-1.24, -1.21),
                                                      (1.21, 1.24))),

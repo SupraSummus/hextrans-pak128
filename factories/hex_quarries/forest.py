@@ -12,11 +12,12 @@ import random
 
 import numpy as np
 
+from tools.threed.building_kit import ground
 from tools.threed.factory_kit import log
 from tools.threed.outline import distance
 from tools.threed.plot import on_wall, sashes
 from tools.threed.props import (
-    along, fir, plot_ground, shade, tin_shed, tractor, turned_frame)
+    along, fir, shade, tin_shed, tractor, turned_frame)
 from tools.threed.render import Model
 from tools.threed.solids import add_frustum
 from tools.threed.textures import cloud
@@ -102,7 +103,7 @@ def sheds(model):
 
 def forest_plantation():
     model = Model()
-    plot_ground(model, PLOT, DIMS, track)
+    ground(model, PLOT, track)
     sheds(model)
     stack(model, -1.12, -0.74, -1.36, -0.73, 4)
     stack(model, -1.66, -1.04, -0.5, -0.04, 4, across=True)

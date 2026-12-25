@@ -7,7 +7,7 @@ import math
 
 import numpy as np
 
-from tools.threed.building_kit import ground, plot_corners
+from tools.threed.building_kit import ground
 from tools.threed.hex_synth import hash_noise01
 from tools.threed.plot import (
     arches, box, gabled, gateway, lathe, limb, on_wall, plate, sashes)
@@ -313,7 +313,7 @@ def gate_post(model, s0, s1):
 
 def brewery():
     model = Model()
-    ground(model, yard_paint(), DIMS, plot_corners(*PLOT))
+    ground(model, PLOT, yard_paint())
     tower(model)
     left_hall(model)
     right_hall(model)

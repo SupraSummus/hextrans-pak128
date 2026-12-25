@@ -29,12 +29,12 @@ from PIL import Image
 
 from .bespoke import bake_atlas
 from .building import composite, ground_cell, render_tiles
-from .building_kit import AMBIENT, FACES, rewrite_images
+from .building_kit import AMBIENT, APRON, FACES, rewrite_images
 from .city_bodies import add_bodies
 from .city_roofs import pitched
 from .city_things import thing
 from .hex_synth import HexGeom
-from .plot import PLOT, Look
+from .plot import PLOT
 from .props import motorcar, text_width, wall_sign
 from .render import Model
 from .shaders import grid_shader, plaster
@@ -85,15 +85,13 @@ def _bare(b: dict) -> bool:
     return pole or "bare" in b
 
 
-def measured(spec: dict, face: str, snow: bool = False,
-             to_hex: bool = True) -> Model:
+def measured(spec: dict, face: str, snow: bool = False) -> Model:
     """The building `spec` describes, as `cityhouses/measure.py` read it
-    off the original.  A plot paved all over is carried on `to_hex`,
+    off the original.  A plot paved all over is carried on to the hex,
     where the neighbours' paving goes on; a garden ends where the
     original's does."""
     model = Model()
     fr = edge_frame(face)
-    look = Look(to_hex=to_hex)
     drums = {id(b): stack for stack in turned_bodies(spec["blocks"])
              for b in stack}
     for i, b in enumerate(spec["blocks"]):
@@ -112,14 +110,16 @@ def measured(spec: dict, face: str, snow: bool = False,
             if b["top"] is None:    # the engine's own ground
                 continue
         if fence or b["z"] <= LOW and "roof" not in b:
-            if min(s1, -s0, p1, -p0) > 0.9 * PLOT and not fence \
-                    and paved(b["top"]):
-                s0, s1, p0, p1 = (look.out(math.copysign(PLOT, v))
-                                  for v in (s0, s1, p0, p1))
             colour = b["top"]
-            add_block(model, fr, s0, s1, p0, p1, 0.0, z, colour,
-                      top_shader=yard(fr, colour, setts=0.07 if paved(
-                          b["top"]) else None))
+            floor = yard(fr, colour, setts=0.07 if paved(colour) else None)
+            plans = [((s0, s1, p0, p1), "back")]
+            if min(s1, -s0, p1, -p0) > 0.9 * PLOT and not fence \
+                    and paved(colour):
+                plans = [((-e, e, -e, e), layer) for e, layer in (
+                    (PLOT, "back"), (1.0, APRON))]
+            for plan, layer in plans:
+                add_block(model, fr, *plan, 0.0, z, colour, layer,
+                          top_shader=floor)
         else:
             beside = [_edges(o) for o in spec["blocks"] if o is not b
                       and o["z"] > b["z"] - SUNK]
@@ -146,7 +146,7 @@ def measured(spec: dict, face: str, snow: bool = False,
 def square_view(path: str, spec: dict, view: int, build=measured) -> View:
     """The model over the original's layout `view`, a quarter turn
     from the one before."""
-    return View(path, partial(build, spec, "S", to_hex=False),
+    return View(path, partial(build, spec, "S"),
                 90.0 * view, TILE, view)
 
 

@@ -2,7 +2,7 @@
 frame, paving, bands round a house, an old motor car."""
 from __future__ import annotations
 
-from tools.threed.plot import Look, box, limb, on_wall, paved, plate
+from tools.threed.plot import box, limb, on_wall, paved, plate
 from tools.threed.props import along, rect, wheels
 from tools.threed.render import LIT
 from tools.threed.solids import Frame, add_block, add_face, add_frustum
@@ -27,7 +27,7 @@ def terrace(model, fr: Frame, q, z):
 
 def forecourt(model, fr: Frame, colour=PAVING, **kw):
     """The plot in large slabs; `kw` goes to `textures.yard`."""
-    paved(model, fr, Look(), colour, **{
+    paved(model, fr, colour, **{
         "setts": 0.155, "grain": 0.12, "blotch": 0.08, **kw})
 
 

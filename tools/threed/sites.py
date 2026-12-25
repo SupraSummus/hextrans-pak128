@@ -14,8 +14,8 @@ from typing import Callable, NamedTuple
 import numpy as np
 
 from .building_kit import (
-    LAYOUTS, bake_tiles, ground, outside_distance, plot_corners, preview,
-    rewrite_images, set_layouts)
+    LAYOUTS, bake_tiles, outside_distance, preview, rewrite_images,
+    set_layouts)
 from .factory_kit import outside_plot, set_smoke
 from .render import Model
 from .snow import under_snow
@@ -29,11 +29,10 @@ class Site(NamedTuple):
     model facing S, or it and the mouth of its chimney; with `phases` it
     is called with the phase, `0 .. phases - 1`, each shown for
     `frame_ms`.  `plot` is `props.plot_of`'s, `None` when the ground
-    covers the whole footprint.  `winter` bakes the model under snow
-    (`snow.under_snow`) as the second season; a function in its place builds
-    the model of a site that changes more than that.  `to_hex` is the
-    shader of a ground that goes on past the `plot` to the edges of the
-    hexes, which `build` then leaves out; it is kept clear of snow.
+    covers the whole footprint (`building_kit.apron`).
+    `winter` bakes the model under snow (`snow.under_snow`) as the second
+    season; a function in its place builds the model of a site that
+    changes more than that.
     `shrink` goes with a `plot` of the original that is larger than the
     hexes hold: the bake makes the whole model smaller until it fits.
     `dug`: the model reaches below z = 0, into the ground
@@ -47,7 +46,6 @@ class Site(NamedTuple):
     winter: bool | Callable = False
     phases: int = 1
     frame_ms: int = 0
-    to_hex: Callable | None = None
     shrink: bool = False
     dug: bool = False
     sheet: str | None = None
@@ -93,7 +91,7 @@ def models(site: Site, snow=False,
            square=False) -> tuple[list, tuple | None]:
     """The model of each phase, under `snow` if need be, and the
     chimney's mouth.  With `square` they are as on the square grid: not
-    shrunk, and a `to_hex` ground ends with the plot."""
+    shrunk."""
     out, mouth = [], None
     build = site.winter if snow and callable(site.winter) else site.build
     for phase in range(site.phases):
@@ -106,9 +104,6 @@ def models(site: Site, snow=False,
             model = scaled(model, k, at)
             mouth = mouth and (*(o + k * (m - o) for o, m in zip(at, mouth)),
                                k * mouth[2])
-        if site.to_hex:
-            ground(model, site.to_hex, site.dims,
-                   plot_corners(*site.plot) if square else None)
         out.append(model)
     return out, mouth
 
@@ -141,8 +136,7 @@ def bake_site(name: str, site: Site, root: Path) -> None:
                 model, site.dims,
                 dat.with_name(f"{site.sheet or dat.stem}_hex{tag}.png"),
                 levels=LEVELS, leave_out=factory,
-                uncovered=outside_plot(*plot)
-                if plot and not site.to_hex else None,
+                uncovered=outside_plot(*plot) if plot else None,
                 dug=site.dug)
             lines += [IMAGE.sub(f"[{k}][{season}]=", line, count=1)
                       for line in got

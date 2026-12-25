@@ -6,8 +6,9 @@ import random
 
 import numpy as np
 
+from tools.threed.building_kit import ground
 from tools.threed.hex_synth import hash_noise01
-from tools.threed.props import plot_ground, plot_of
+from tools.threed.props import plot_of
 from tools.threed.render import Model
 from tools.threed.solids import add_face
 from tools.threed.textures import cloud, weathered, yard
@@ -130,7 +131,7 @@ def rock():
     model = Model()
     fr = PLOT[0]
     earth, orange = (176, 126, 66), (190, 132, 60)
-    plot_ground(model, PLOT, DIMS, yard(
+    ground(model, PLOT, yard(
         fr, (118, 136, 58), blotch=0.4, grain=0.35, discs=(
             (-0.1, 0.0, 0.98, (128, 130, 56)), (0.62, -0.5, 0.2, earth),
             (0.9, 0.2, 0.18, orange), (0.98, 0.72, 0.14, earth),

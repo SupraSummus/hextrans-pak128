@@ -5,9 +5,9 @@ from __future__ import annotations
 
 import numpy as np
 
-from tools.threed.building_kit import ground, plot_corners
+from tools.threed.building_kit import ground
 from tools.threed.plot import (
-    arches, box, broadleaf, cypress, ladder, lathe, limb, Look, on_wall, plate)
+    arches, box, broadleaf, cypress, ladder, lathe, limb, on_wall, plate)
 from tools.threed.props import along, bench, rect, shade, turned_frame
 from tools.threed.render import LIT, Model
 from tools.threed.sights import colonnade, picnic, steps
@@ -365,7 +365,7 @@ def grounds():
 
 def court_house():
     model = Model()
-    ground(model, grounds(), DIMS, plot_corners(*PLOT))
+    ground(model, PLOT, grounds())
     for p0, p1 in (LEFT, RIGHT):
         shell(model, BACK, FRONT, p0, p1, FLAT)
         parapet(model, BACK, FRONT, p0, p1,
@@ -389,14 +389,13 @@ def court_house():
     # where the other has its portico.
     tall(model, "p", LEFT[0], [0.32, 0.04, -0.24])
     roofs(model)
-    look = Look()
     for s, p, h, r, c in ((1.63, 1.63, 0.98, 0.34, (112, 62, 62)),
                           (1.6, -1.6, 0.93, 0.35, (44, 62, 32)),
                           (-1.59, 1.59, 0.94, 0.35, (164, 130, 66))):
-        broadleaf(model, FR, s, p, h, r, look, c)
+        broadleaf(model, FR, s, p, h, r, c)
     for s, p in ((1.66, -0.72), (1.69, 0.32), (0.61, 1.77), (-0.47, 1.77),
                  (-1.6, -0.6), (0.4, -1.76), (-0.6, -1.76)):
-        cypress(model, FR, s, p, 0.085, 0.68, look, (52, 160, 34))
+        cypress(model, FR, s, p, 0.085, 0.68, (52, 160, 34))
     picnic(model, FR, 1.62, -1.26, a=0, colour=(226, 46, 56))
     statue(model, 0.86, 1.32, 45)
     statue(model, -1.1, 1.3, 45)

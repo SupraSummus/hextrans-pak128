@@ -6,8 +6,8 @@ from __future__ import annotations
 import math
 
 from factories.hex_food_plants.parts import (
-    DIMS, FR, PLOT, cartons, cooler, hoist, pickets)
-from tools.threed.building_kit import ground, plot_corners
+    FR, PLOT, cartons, cooler, hoist, pickets)
+from tools.threed.building_kit import ground
 from tools.threed.factory_kit import brick_stack
 from tools.threed.plot import box, gateway, lathe, limb, plate, sashes
 from tools.threed.props import (
@@ -106,7 +106,7 @@ def loading_door(model, side, wall, at, w=0.3, h=0.225):
 
 def bakery():
     model = Model()
-    ground(model, forecourt(), DIMS, plot_corners(*PLOT))
+    ground(model, PLOT, forecourt())
     high, low = 0.64, 0.34
     a0, a1, b1, back = 0.7, 1.61, -0.02, -1.6
     left, mid, right = -1.77, -0.735, 0.32

@@ -8,7 +8,7 @@ from __future__ import annotations
 
 import numpy as np
 
-from tools.threed.building_kit import ground, plot_corners
+from tools.threed.building_kit import ground
 from tools.threed.plot import limb, on_wall
 from tools.threed.props import (
     along, bench, flat_block, leafy, motorcar, person, plot_of, poplar,
@@ -180,13 +180,12 @@ def cycles(model, s, p):
 def station_hall():
     model = Model()
     fr = FR
-    ground(model, yard(fr, TARMAC, blotch=0.12, zones=(
+    ground(model, HALL_PLOT, yard(fr, TARMAC, blotch=0.12, zones=(
         (-1.3, 1.3, -1.3, -0.45, FLAGS), (-1.3, -0.4, -1.3, 0.3, FLAGS),
         (0.05, 1.1, -0.02, 0.22, FLAGS), (-0.3, 1.3, 1.07, 1.3, VERGE)),
         lines=[(0.95, -0.4, 0.75, -0.4, 0.05, (226, 226, 224)),
                (-0.38, -0.44, 1.24, -0.44, 0.03, (70, 66, 62)),
-               (-0.38, -0.44, -0.38, 0.31, 0.03, (70, 66, 62))]),
-        HALL_DIMS, plot_corners(*HALL_PLOT))
+               (-0.38, -0.44, -0.38, 0.31, 0.03, (70, 66, 62))]))
     shops(model)
     drum(model)
     rental(model)

@@ -24,12 +24,11 @@ import numpy as np
 
 from special_buildings.hex_city_sights import (
     court, elementary, high_school, high_school_2, radiant)
-from tools.threed.building_kit import (
-    add_beam, ground, plot_corners, wall_quad)
+from tools.threed.building_kit import add_beam, ground, wall_quad
 from tools.threed.props import (
     along, fir, flat_block, hedge, lantern, leafy, motorcar, person, pitched,
-    plot_ground, plot_of, poplar, rect, ring_solid, shade, shrub, turned_frame,
-    vaulted, wheels)
+    plot_of, poplar, rect, ring_solid, shade, shrub, turned_frame, vaulted,
+    wheels)
 from tools.threed.render import GLASS, Model
 from tools.threed.shaders import speckle_shader
 from tools.threed.sights import (
@@ -123,14 +122,13 @@ def lean_to(model, fr, s0, s1, p0, p1, za, zb, wall, roof, *, over=0.07):
 def firestation():
     model = Model()
     fr = FIRE
-    ground(model, yard(fr, (128, 136, 116), grain=0.3, zones=(
+    ground(model, FIRE_PLOT, yard(fr, (128, 136, 116), grain=0.3, zones=(
         (0.15, 1.24, 0.19, 0.6, (152, 142, 118)),
         (0.15, 1.24, 0.19, 0.4, (136, 102, 106)),
         (-0.42, -0.16, -0.6, 0.3, (172, 140, 124)),
         (-1.18, -0.8, 0.2, 0.56, (44, 72, 28))),
         lines=[(s, q, s, q + 0.03, 0.016, (240, 220, 40))
-               for s in (0.54, 0.91) for q in np.arange(0.22, 0.6, 0.05)]),
-        D12, plot_corners(*FIRE_PLOT))
+               for s in (0.54, 0.91) for q in np.arange(0.22, 0.6, 0.05)]))
     boards, green, blue = (158, 86, 66), (194, 200, 150), (56, 92, 136)
     timber = sheeting(fr, boards, pitch=0.035, depth=0.2)
     side = along(fr, 0, 0, 90)
@@ -222,7 +220,7 @@ def library():
     model = Model()
     fr, hs, hp = P22
     lane = (104, 114, 110)
-    plot_ground(model, P22, D22, yard(fr, (112, 104, 40), blotch=0.3, zones=(
+    ground(model, P22, yard(fr, (112, 104, 40), blotch=0.3, zones=(
         (1.21, 1.25, -1.25, 1.25, lane), (0.2, 0.55, -0.25, 1.2, lane),
         (-1.1, 0.5, -0.12, 0.22, lane), (-0.75, -0.45, -0.7, 0.0, lane))))
     cream, white = (312, 270, 238), (312, 288, 271)
@@ -324,7 +322,7 @@ def church_05():
     lawn = (108, 138, 58)
     zebra = [(1.02, q, 1.24, q, 0.045, (190, 188, 176))
              for q in np.arange(-1.0, -0.3, 0.13)]
-    plot_ground(model, P22, D22, yard(fr, cobble, grain=0.3, setts=0.05, zones=(
+    ground(model, P22, yard(fr, cobble, grain=0.3, setts=0.05, zones=(
         (-1.25, 1.12, 0.17, 0.42, pink), (-1.25, 1.12, 0.42, 1.25, lawn),
         (-0.25, 0.0, 0.42, 1.25, pink), (0.2, 0.62, 0.53, 0.97, (166, 166, 156))),
         discs=[(-0.7, q, 0.24, (54, 104, 214)) for q in (0.55, 0.8, 1.02)],
@@ -471,7 +469,7 @@ def sacred_heart():
     model = Model()
     fr, hs, hp = P22
     asphalt, soil = (106, 110, 112), (70, 52, 42)
-    plot_ground(model, P22, D22, yard(fr, (142, 144, 140), zones=(
+    ground(model, P22, yard(fr, (142, 144, 140), zones=(
         (-1.25, 1.25, 0.95, 1.25, asphalt),
         (0.06, 0.74, 0.7, 0.96, WHITE), (0.08, 0.72, 0.72, 0.94, soil),
         (-1.22, -0.08, 0.7, 0.96, WHITE), (-1.2, -0.1, 0.72, 0.94, soil),
@@ -558,7 +556,7 @@ def museum():
     model = Model()
     fr, hs, hp = P22
     slate, dirt = (104, 96, 104), (132, 122, 108)
-    plot_ground(model, P22, D22, yard(
+    ground(model, P22, yard(
         fr, (134, 142, 124), grain=0.4, setts=0.05, zones=(
             (-0.85, 0.3, -0.95, 0.8, (106, 126, 48)),
             (0.3, 1.0, -1.0, -0.8, dirt), (1.0, 1.12, -0.95, 0.95, slate),

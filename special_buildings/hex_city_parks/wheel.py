@@ -8,7 +8,8 @@ from __future__ import annotations
 
 import math
 
-from tools.threed.props import hedge, plot_ground, plot_of, shade, shrub
+from tools.threed.building_kit import ground
+from tools.threed.props import hedge, plot_of, shade, shrub
 from tools.threed.plot import limb, on_wall
 from tools.threed.render import Model
 from tools.threed.solids import add_block, add_face
@@ -85,7 +86,7 @@ def booth(model, s0, s1, p0, p1, h):
 
 def wheel(phase):
     model = Model()
-    plot_ground(model, PLOT, DIMS, yard(FR, LAWN, blotch=0.3, grain=0.4, zones=(
+    ground(model, PLOT, yard(FR, LAWN, blotch=0.3, grain=0.4, zones=(
         (0.1, 0.62, -0.3, 0.16, PLANKS),)))
     turn = 2 * math.pi / CABINS * phase / PHASES + math.radians(30)
     angles = [turn + 2 * math.pi * k / CABINS for k in range(CABINS)]

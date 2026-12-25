@@ -20,8 +20,8 @@ import argparse
 from functools import partial
 from pathlib import Path
 
-from tools.threed.building_kit import FACES, bake_seasons, preview
-from tools.threed.plot import PLOT, Look
+from tools.threed.building_kit import bake_seasons, FACES, preview
+from tools.threed.plot import PLOT
 from tools.threed.props import along
 from tools.threed.render import Model
 from tools.threed.snow import under_snow
@@ -38,15 +38,9 @@ DRAWN = {"Almuthof_StationBlg": 2, "ModernPostOffice": 4,
          "Modern_Warehouse": 4, "PostOffice": 4, "ramp_tile_high": 4}
 
 
-# The platforms join up, so their ground is carried on to the hex.
-TO_HEX = ("plain_tile_high", "ramp_tile_high")
-
-
-def model_of(name, face, snow=False, square=False) -> Model:
-    """`square` leaves the ground as pak128 has it."""
+def model_of(name, face, snow=False) -> Model:
     model = Model()
-    BUILDINGS[name](model, along(edge_frame(face), 0.0, 0.0, 90),
-                    Look(snow, name in TO_HEX and not square))
+    BUILDINGS[name](model, along(edge_frame(face), 0.0, 0.0, 90))
     return under_snow(model) if snow else model
 
 
@@ -57,7 +51,7 @@ def square_views():
         for layout in range(DRAWN.get(name, 1)):
             yield View("infrastructure/station_buildings/"
                        f"{name.lower()}.dat/{name}",
-                       partial(model_of, name, "SE", square=True),
+                       partial(model_of, name, "SE"),
                        90.0 * layout - 60.0, 2 * PLOT, layout)
 
 

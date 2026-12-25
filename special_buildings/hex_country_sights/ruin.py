@@ -7,7 +7,8 @@ import random
 
 import numpy as np
 
-from tools.threed.props import along, plot_ground, rect, shade, turned_frame
+from tools.threed.building_kit import ground
+from tools.threed.props import along, rect, shade, turned_frame
 from tools.threed.render import Model
 from tools.threed.shaders import speckle_shader
 from tools.threed.solids import (
@@ -285,7 +286,7 @@ def ruin():
     model = Model()
     fr = PLOT[0]
     path = [(0.0, -0.86), (0.55, -1.26), (1.21, -1.42), (2.17, -1.21)]
-    plot_ground(model, PLOT, DIMS, yard(
+    ground(model, PLOT, yard(
         fr, (118, 142, 50), blotch=0.36, grain=0.3,
         zones=((-0.9, 0.3, -0.3, 0.9, (84, 82, 54)),),
         discs=((1.35, 0.9, 0.42, (92, 96, 66)), (0.7, 1.5, 0.5, (84, 92, 60)),

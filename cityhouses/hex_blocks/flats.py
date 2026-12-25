@@ -27,10 +27,11 @@ from __future__ import annotations
 
 import numpy as np
 
+from tools.threed.building_kit import APRON
 from tools.threed.city import TILE
 from tools.threed.frame import Frame
 from tools.threed.hex_synth import hash_noise01
-from tools.threed.plot import PLOT, Look
+from tools.threed.plot import PLOT
 from tools.threed.snow import under_snow
 from tools.threed.render import ELEV, PIXELS_PER_UNIT, Model
 from tools.threed.solids import add_block, add_face
@@ -197,7 +198,7 @@ def slope(b):
     return RISE * abs(b - MIDDLE)
 
 
-def body(side: Side, parts, eave, gable: bool, look: Look):
+def body(side: Side, parts, eave, gable: bool):
     """The top of a building of `parts`, `(a0, a1, back, front)`, side by
     side: a flat roof with a rim, or one gable over them all."""
     paint = side.paint
@@ -283,7 +284,7 @@ def cobbles(side: Side, colour):
 
 # --- The four plans -----------------------------------------------------------
 
-def terraces(model, fr, look, spec, plain):
+def terraces(model, fr, spec, plain):
     top = FIRST + STOREY * spec["storeys"]
     gable, closed = spec["roof"] == "gable", spec["closed"]
     paint = spec["paint"]
@@ -319,7 +320,7 @@ def terraces(model, fr, look, spec, plain):
         end_wall(side, end, lo, hi, top, gable,
                  [plinth, *stairs_zones(side, top)])
     body(side, [(-32, -8, -8, 16), (-8, 8, -8, 24), (8, 32, 0, 24)], top,
-         gable, look)
+         gable)
 
 
 def stairs_zones(side: Side, top):
@@ -342,7 +343,7 @@ def end_wall(side: Side, end, b0, b1, top, gable, zones, frames=()):
                 top + slope(24) - slope(u) for u in (u0, u1)), "wall")
 
 
-def galleries(model, fr, look, spec, plain):
+def galleries(model, fr, spec, plain):
     """Both "boxes" and "loggias"."""
     top = FIRST + STOREY * spec["storeys"]
     gable, closed = spec["roof"] == "gable", spec["closed"]
@@ -376,11 +377,10 @@ def galleries(model, fr, look, spec, plain):
         if spec["kind"] == "loggias":
             for a0, a1 in ((-32, -30), (30, 32)):
                 side.box(a0, a1, 24, 32, FIRST - 2, floors[-1], "accent")
-    body(Side(model, fr, paint, plain=plain), [(-32, 32, -8, 24)], top, gable,
-         look)
+    body(Side(model, fr, paint, plain=plain), [(-32, 32, -8, 24)], top, gable)
 
 
-def piers(model, fr, look, spec, plain):
+def piers(model, fr, spec, plain):
     top = FIRST + STOREY * spec["storeys"]
     gable, closed = spec["roof"] == "gable", spec["closed"]
     paint = spec["paint"]
@@ -429,7 +429,7 @@ def piers(model, fr, look, spec, plain):
     plain_top = Side(model, fr, paint, plain=plain)
     parts = [(-32, 32, -6, 22)]
     if gable:
-        body(plain_top, parts, top, True, look)
+        body(plain_top, parts, top, True)
         for side, spans in ((one, [(-12, 12)]), (two, [(-32, -10), (10, 32)])):
             for a0, a1 in spans:
                 side.level(a0 - 1, a1 + 1, 12, 33, high, "slab_roof")
@@ -473,17 +473,17 @@ def on_top(side: Side, spec):
     side.wall(1, a + 5.1, b - 3, b + 1, top + LOW, top + 9, "frame")
 
 
-def flats(spec: dict, face: str, snow: bool = False, to_hex: bool = True,
+def flats(spec: dict, face: str, snow: bool = False,
           plain: bool = False) -> Model:
     """The block `spec` on the side `face`; `plain` without any texture."""
-    model, fr, look = Model(), edge_frame(face), Look(to_hex=to_hex)
+    model, fr = Model(), edge_frame(face)
     paint = dict.fromkeys(PARTS, GREY) | spec["paint"] | {"soot": (30, 30, 32)}
     ground = paint["ground"]
     spec = spec | {"paint": paint}
-    PLANS[spec["kind"]](model, fr, look, spec, plain)
+    PLANS[spec["kind"]](model, fr, spec, plain)
     on_top(Side(model, fr, paint, plain=plain), spec)
-    edge = look.out(PLOT)
-    add_block(model, fr, -edge, edge, -edge, edge, 0.0, 0.004,
-              ground, top_shader=None if plain else cobbles(
-                  Side(model, fr, paint), ground))
+    setts = None if plain else cobbles(Side(model, fr, paint), ground)
+    for edge, layer in ((PLOT, "back"), (1.0, APRON)):
+        add_block(model, fr, -edge, edge, -edge, edge, 0.0, 0.004, ground,
+                  layer, top_shader=setts)
     return under_snow(model) if snow else model

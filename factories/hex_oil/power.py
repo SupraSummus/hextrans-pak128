@@ -4,11 +4,12 @@ car park before it."""
 from __future__ import annotations
 
 from factories.hex_oil.parts import (
-    ASPHALT, DIMS, FR, PLOT, piping, rusted, vessel, wall_plate)
+    ASPHALT, FR, PLOT, piping, rusted, vessel, wall_plate)
+from tools.threed.building_kit import ground
 from tools.threed.factory_kit import lattice_tower
 from tools.threed.plot import lathe, limb, palings
 from tools.threed.props import (
-    along, leafy, lying_tank, motorcar, plot_ground, ring_solid, shade)
+    along, leafy, lying_tank, motorcar, ring_solid, shade)
 from tools.threed.render import Model
 from tools.threed.shaders import speckle_shader
 from tools.threed.solids import add_block, add_frustum
@@ -310,7 +311,7 @@ def oilkraftwerk(phase):
     lot = [(0.93, -1.79), (0.93, -0.6), (1.37, -0.6), (1.37, 0.42),
            (1.84, 0.42), (1.84, 0.06), (1.745, 0.04), (1.745, -0.6),
            (1.79, -0.64), (1.79, -1.79)]
-    plot_ground(model, PLOT, DIMS, yard(
+    ground(model, PLOT, yard(
         FR, GRASS, grain=0.45, blotch=0.3,
         zones=[(-1.86, 0.68, -1.86, 0.35, RUBBLE),
                (-1.86, -0.4, 0.3, 1.86, RUBBLE),

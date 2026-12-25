@@ -6,7 +6,7 @@ from functools import partial
 
 import numpy as np
 
-from .props import plot_ground
+from .building_kit import ground
 from .textures import cloud, roofing
 
 # The roofs of these originals are nearly smooth.
@@ -45,7 +45,7 @@ def area(points, *, ragged=0.0):
     return inside
 
 
-def drawn(model, plot, dims, *layers, swept=False):
+def drawn(model, plot, *layers, swept=False):
     """The ground of a `plot` (`props.plot_of`) in `layers` of
     `(where, coat)`, the later over the earlier: `where` is a `band` or an
     `area` and `coat` the shader that paints it.  A `swept` ground is not
@@ -62,4 +62,4 @@ def drawn(model, plot, dims, *layers, swept=False):
         return rgb, keep
     if swept:
         shader.winter = shader
-    plot_ground(model, plot, dims, shader)
+    ground(model, plot, shader)

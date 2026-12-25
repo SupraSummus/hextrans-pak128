@@ -2,7 +2,7 @@
 platform, and one that arches out over the track."""
 from __future__ import annotations
 
-from tools.threed.plot import PLOT, Look, limb
+from tools.threed.plot import PLOT, limb
 from tools.threed.solids import Frame, add_block
 from tools.threed.textures import render_coat
 from tools.threed.through_stop import Reach, spaced
@@ -109,7 +109,7 @@ def pillars(model, fr: Frame, reach: Reach, top):
 
 # --- Roofs --------------------------------------------------------------------
 
-def canopy(here, there, over, fr: Frame, reach: Reach, look: Look):
+def canopy(here, there, over, fr: Frame, reach: Reach):
     ground(here, there, fr, reach)
     furniture(here, fr, reach, z=0.27, posts=False)
     pillars(here, fr, reach, 0.31)
@@ -123,7 +123,7 @@ ARCH = [(-PLOT, 0.43), (-0.25, 0.545), (0.08, 0.655), (0.33, 0.705),
         (PLOT, 0.715)]
 
 
-def arch(here, there, over, fr: Frame, reach: Reach, look: Look):
+def arch(here, there, over, fr: Frame, reach: Reach):
     ground(here, there, fr, reach)
     furniture(here, fr, reach, z=0.23, posts=True)
     pillars(here, fr, reach, 0.42)

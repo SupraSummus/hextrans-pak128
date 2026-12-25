@@ -9,7 +9,7 @@ from __future__ import annotations
 
 import numpy as np
 
-from tools.threed.plot import Look, limb
+from tools.threed.plot import limb
 from tools.threed.props import lifted
 from tools.threed.render import LIT, Material, Model
 from tools.threed.solids import Frame, add_block, add_face
@@ -33,7 +33,7 @@ VAULT = [(FOOT, Z), (-0.505, 0.11), (-0.525, 0.24), (-0.51, 0.4),
          (-0.465, 0.5), (-0.42, 0.53)]
 
 
-def station(here, there, over, fr: Frame, reach: Reach, look: Look, era):
+def station(here, there, over, fr: Frame, reach: Reach, era):
     # pak128 turned these for the other direction and did not mirror them,
     # but for one alone, whose wall away from the camera is whole.
     # What stands along that wall is turned all the same.

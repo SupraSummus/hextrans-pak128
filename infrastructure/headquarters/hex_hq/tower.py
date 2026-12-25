@@ -259,7 +259,7 @@ def grounds(model, *, sign):
     layers.append((area([(1.24, -1.72), (1.24, -1.66), (1.12, -1.66),
                          (1.12, -1.61), (1.0, -1.69), (1.12, -1.77),
                          (1.12, -1.72)]), yard(FR, (230, 230, 230))))
-    drawn(model, PLOT, DIMS, *layers)
+    drawn(model, PLOT, *layers)
 
     for s, p, colour, a, kind in (
             (0.62, -1.68, (44, 112, 132), 180, "saloon"),

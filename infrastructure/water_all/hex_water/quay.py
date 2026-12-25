@@ -15,7 +15,7 @@ import numpy as np
 
 from tools.threed.building_kit import add_beam
 from tools.threed.plot import (
-    APOTHEM, HEX_RING, PLOT, SQUARE_RING, Look, edges, guard, limb, shrunk)
+    APOTHEM, HEX_RING, PLOT, SQUARE_RING, edges, guard, limb, shrunk)
 from tools.threed.props import lifted, shade
 from tools.threed.render import LIT, engine_z_per_step, unit
 from tools.threed.solids import Frame, add_block, add_face, add_frustum
@@ -70,7 +70,7 @@ HEX = Shore(HEX_RING, engine_z_per_step(1), 2 * APOTHEM)
 SQUARE = Shore(SQUARE_RING, 16 / 63.5, 2 * PLOT)
 
 
-def quay(model, fr: Frame, shore: Shore, look: Look, deck, *, wall=-0.02,
+def quay(model, fr: Frame, shore: Shore, deck, *, wall=-0.02,
          rails=True, **paint):
     """The block of the quay, its foot on the slope: `deck` colours its
     top, `paint` goes to `textures.yard`; round the land side from `wall`

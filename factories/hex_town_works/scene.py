@@ -15,13 +15,14 @@ from pathlib import Path
 
 import numpy as np
 
+from tools.threed.building_kit import ground
 from tools.threed.frame import Frame
 from tools.threed.hex_synth import hash_noise01
 from tools.threed.plot import (
     box, edges, gateway, guard, lathe, limb, on_wall, plate, railing, sashes)
 from tools.threed.props import (
-    PANE, along, fir, lying_tank, motorcar, pile, plot_ground, plot_of, rect,
-    shade, street_lamp, wall_sign, wheels)
+    PANE, along, fir, lying_tank, motorcar, pile, plot_of, rect, shade,
+    street_lamp, wall_sign, wheels)
 from tools.threed.render import METAL, Model
 from tools.threed.sites import Site, main
 from tools.threed.solids import (
@@ -125,7 +126,7 @@ def yard_wall(model):
 def publisher():
     model = Model()
     slab = (124, 130, 130)
-    plot_ground(model, PLOT, DIMS, yard(
+    ground(model, PLOT, yard(
         FR, (138, 134, 118), setts=0.06, grain=0.5, blotch=0.3, zones=[
             (0.0, 0.62, -0.56, -0.02, slab), (0.12, 1.2, -1.0, -0.9, slab),
             (0.12, 1.2, -1.2, -1.0, (92, 72, 48)),
@@ -397,7 +398,7 @@ def garage(model):
 
 def concretefactory():
     model = Model()
-    plot_ground(model, PLOT, DIMS, yard(
+    ground(model, PLOT, yard(
         FR, SAND, blotch=0.2, grain=0.14,
         zones=[(0.0, 1.25, 0.06, 1.12, (72, 74, 74)),
                (-0.08, 1.2, 0.45, 1.16, MUD)],
@@ -577,7 +578,7 @@ def food_roof(model, z):
 
 def food_processing_plant():
     model = Model()
-    plot_ground(model, PLOT, DIMS, grass_rim((92, 82, 76)))
+    ground(model, PLOT, grass_rim((92, 82, 76)))
     s0, s1, inner = -1.12, 1.114, -0.09
     p0, p1, mid = -1.13, 1.15, 0.106
     floor, top, t = 1.4, 1.49, 0.085
@@ -700,7 +701,7 @@ def autoshop3():
         + [(max(-0.14, -0.14 + d), -0.61 + max(0.0, -d),
             min(0.28, -0.14 + d + 0.355), -0.61 + min(0.355, 0.42 - d))
            for d in np.arange(-0.28, 0.42, 0.07)]
-    plot_ground(model, PLOT, DIMS, yard(
+    ground(model, PLOT, yard(
         FR, TAR, blotch=0.7, grain=0.12, zones=out + inside,
         discs=[(0.07, -0.43, 0.13, (46, 46, 46))],
         lines=[(*v, 0.018, LINE) for v in stalls + hatch]))
@@ -832,7 +833,7 @@ def fan(model, s, p, z, phase):
 
 def dairy(phase):
     model = Model()
-    plot_ground(model, PLOT, DIMS, yard(
+    ground(model, PLOT, yard(
         FR, (134, 134, 140), setts=0.05, blotch=0.06, grain=0.04,
         zones=[(-0.6, 0.2, 0.3, HP, (72, 72, 78))]))
     # The hall across `p`: a low arch, a raised one over its middle.

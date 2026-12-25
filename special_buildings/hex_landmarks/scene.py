@@ -22,8 +22,8 @@ import re
 from functools import partial
 from pathlib import Path
 
-from tools.threed.building_kit import FACES, bake_seasons, preview
-from tools.threed.plot import PLOT, Look
+from tools.threed.building_kit import bake_seasons, FACES, preview
+from tools.threed.plot import PLOT
 from tools.threed.render import Model
 from tools.threed.snow import under_snow
 from tools.threed.square_diff import View
@@ -66,15 +66,9 @@ def faces(layouts: int):
     return ("SE",) if layouts == 1 else FACES[:layouts]
 
 
-# On a town square, whose paving is carried on to the hex.
-TO_HEX = ("JUSTICE", "Russian_Cathedral")
-
-
-def model_of(name, face, snow=False, square=False) -> Model:
-    """`square` leaves the ground as pak128 has it."""
+def model_of(name, face, snow=False) -> Model:
     model = Model()
-    LANDMARKS[name](model, edge_frame(face),
-                    Look(snow, name in TO_HEX and not square))
+    LANDMARKS[name](model, edge_frame(face))
     return under_snow(model) if snow else model
 
 
@@ -90,7 +84,7 @@ def square_views():
             if name in TURNED_BACK:
                 quarter = -quarter
             yield View(f"{dat.relative_to(SPECIAL_DIR.parent)}/{name}",
-                       partial(model_of, name, "SE", square=True),
+                       partial(model_of, name, "SE"),
                        30.0 - 90.0 * quarter, 2 * PLOT, layout)
 
 

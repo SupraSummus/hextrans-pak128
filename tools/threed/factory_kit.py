@@ -34,9 +34,8 @@ CUT_WOOD = (204, 168, 112)
 # --- Structures ---------------------------------------------------------------
 
 def outside_plot(fr: Frame, half_s, half_p):
-    """True at the plan points outside the plot of `fenced_plot`: there
-    its images leave the ground uncovered.  A point on its rim is
-    covered."""
+    """True at the plan points outside a plot, where the images leave the
+    ground uncovered.  A point on its rim is covered."""
     def outside(p):
         s, q = fr.local(*p)
         return abs(s) > half_s + 1e-6 or abs(q) > half_p + 1e-6

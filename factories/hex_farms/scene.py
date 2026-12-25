@@ -19,10 +19,10 @@ import numpy as np
 from factories.hex_farms import corn
 from factories.hex_farms.parts import (
     ACROSS, DARK, DIMS, FR, HP, HS, PLOT, WHITE, barn_door, panes)
-from tools.threed.building_kit import add_beam, ground, plot_corners, wall_quad
+from tools.threed.building_kit import add_beam, ground, wall_quad
 from tools.threed.hex_synth import hash_noise01
 from tools.threed.props import (
-    along, motorcar, pitched, plot_ground, shrub, tractor, truck, wheel)
+    along, motorcar, pitched, shrub, tractor, truck, wheel)
 from tools.threed.render import Model
 from tools.threed.shaders import speckle_shader
 from tools.threed.sites import Site, main
@@ -92,10 +92,10 @@ def tin_roof(fr, colour):
 
 def cotton_farm():
     model = Model()
-    ground(model, ruts(FR, [
+    ground(model, (FR, HS, HP), ruts(FR, [
         (0.52, 0.02, 0.62, 0.46), (0.74, 0.02, 0.84, 0.46),
         (0.62, 0.46, 1.2, 0.5), (0.0, 0.44, 1.2, 0.44), (0.0, 0.6, 1.2, 0.6)],
-        (126, 94, 26)), DIMS, plot_corners(FR, HS, HP))
+        (126, 94, 26)))
     # The barn: a raised strip along the ridge leaves a row of planks bare.
     planks = boards((206, 158, 134), (62, 72, 60))
     pitched(model, ACROSS, -1.23, 0.0, -1.16, -0.08, 0.45, 0.6, planks, TIN,
@@ -251,7 +251,7 @@ def straw_barn(model, s0, s1, p0, p1):
 
 def grain_farm():
     model = Model()
-    plot_ground(model, PLOT, DIMS, yard(
+    ground(model, PLOT, yard(
         FR, SOIL, blotch=0.3, grain=0.34, discs=[
             (-0.5, -0.4, 0.35, (80, 62, 30)), (0.4, 0.7, 0.4, (84, 74, 42)),
             (0.9, -0.1, 0.3, (100, 80, 44))]))

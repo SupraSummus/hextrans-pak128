@@ -4,9 +4,10 @@ from __future__ import annotations
 
 from functools import partial
 
+from tools.threed.building_kit import ground
 from tools.threed.plot import gabled, lathe, limb, on_wall
 from tools.threed.props import (
-    along, flat_block, plot_ground, plot_of, rect, ring_solid, shade, wheel)
+    along, flat_block, plot_of, rect, ring_solid, shade, wheel)
 from tools.threed.render import Model
 from tools.threed.solids import add_block, add_face, add_roof
 from tools.threed.textures import masonry, roofing, sheeting, yard
@@ -276,7 +277,7 @@ def coach(model, fr):
 def fort():
     model = Model()
     fr = PLOT[0]
-    plot_ground(model, PLOT, DIMS, yard(
+    ground(model, PLOT, yard(
         fr, (142, 158, 78), blotch=0.44, grain=0.5, zones=(
             (-0.38, 0.32, -1.24, 0.7, (152, 160, 92)),),
         discs=((0.5, 0.98, 0.09, (206, 208, 176)),)))

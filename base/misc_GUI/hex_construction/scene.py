@@ -29,7 +29,7 @@ from factories.hex_quarries.ground import around, place
 from tools.threed.bespoke import bake_atlas
 from tools.threed.building_kit import AMBIENT, CAMERA, preview
 from tools.threed.factory_kit import log
-from tools.threed.plot import PLOT, Look, edges, limb, paved, plate
+from tools.threed.plot import PLOT, edges, limb, paved, plate
 from tools.threed.props import (
     TYRE, along, chamfered, lifted, motorcar, pile, rect, ring_solid, shade,
     terrain, wheel)
@@ -272,13 +272,13 @@ def wheel_loader(model, f: Frame):
 
 # --- The sites ----------------------------------------------------------------
 
-def yard_site(model, fr: Frame, look: Look):
+def yard_site(model, fr: Frame):
     """A walled yard in town: earth heaved up in it, a bulldozer."""
     clods = [(s, p, 0.05, (96, 74, 24)) for s, p in (
         (-0.2, 0.36), (-0.1, 0.24), (-0.24, 0.12), (0.02, 0.3), (0.0, 0.02),
         (0.24, -0.16), (0.16, -0.3), (-0.02, -0.12))]
     r = 0.5
-    paved(model, fr, look, COBBLE, setts=0.055, grain=0.85)
+    paved(model, fr, COBBLE, to_hex=True, setts=0.055, grain=0.85)
     add_face(model, [fr.world(s, p, 0.005) for s, p in
                      rect(-0.46, r, -r, 0.46)], EARTH,
              outward=fr.world(0, 0, -9),
@@ -307,9 +307,9 @@ def yard_site(model, fr: Frame, look: Look):
     place(model, fr, -0.17, -0.36, 0.0, bulldozer, size=0.86)
 
 
-def hoarding(model, fr: Frame, look: Look):
+def hoarding(model, fr: Frame):
     """The yard with the hoarding of what is to come: a burger."""
-    yard_site(model, fr, look)
+    yard_site(model, fr)
     post = (138, 178, 220)
     for p in (-0.47, -0.1):
         add_block(model, fr, 0.5, 0.52, p - 0.025, p + 0.025, 0.0, 0.2, post)
@@ -385,7 +385,7 @@ def open_pit(model, fr: Frame, clad, colour, floor, margin, kerb):
     return -depth
 
 
-def boarded_pit(model, fr: Frame, look: Look):
+def boarded_pit(model, fr: Frame):
     """A pit lined with boards, a small bulldozer at work in it."""
     z = open_pit(model, fr, partial(masonry, fr, h=0.034, w=0.22, vary=0.16,
                                     joint=0.86), BOARD,
@@ -405,7 +405,7 @@ def boarded_pit(model, fr: Frame, look: Look):
     small_dozer(model, fr, 0.09, 0.0, z)
 
 
-def crane_pit(model, fr: Frame, look: Look):
+def crane_pit(model, fr: Frame):
     """The same pit behind sheet iron, a crane over it."""
     z = open_pit(model, fr, partial(sheeting, fr, pitch=0.05, depth=0.2),
                  SHEET_IRON,
@@ -424,7 +424,7 @@ def crane_pit(model, fr: Frame, look: Look):
          (200, 12, 14))
 
 
-def rubble_site(model, fr: Frame, look: Look):
+def rubble_site(model, fr: Frame):
     """An open site under a crane: heaved earth, stones, a wheel loader;
     the pit of the boards is filled in but for a corner."""
     def height(s, p):
@@ -472,10 +472,10 @@ def rubble_site(model, fr: Frame, look: Look):
     place(model, fr, 0.2, -0.44, 0.0, wheel_loader, size=0.94)
 
 
-def works_site(model, fr: Frame, look: Look):
+def works_site(model, fr: Frame):
     """A walled builder's yard: heaps of gravel, a hut by the gate, the
     boss's car on the cobbles."""
-    paved(model, fr, look, (128, 119, 97), setts=0.05, grain=0.65)
+    paved(model, fr, (128, 119, 97), to_hex=True, setts=0.05, grain=0.65)
     s0, s1, p0, p1, h = -0.35, 0.585, -0.375, 0.455, 0.185
     t = 0.022
     gate_s, gate_p = 0.35, -0.16
@@ -527,13 +527,11 @@ KINDS = (yard_site,       # a city building, and any while it is rising
          yard_site,       # houses
          hoarding,        # shops
          works_site)      # industry of a town
-TO_HEX = (yard_site, hoarding, works_site)
 
 
-def model_of(site, square=False) -> Model:
-    """`square` leaves the ground as pak128 has it."""
+def model_of(site) -> Model:
     model = Model()
-    site(model, edge_frame("SE"), Look(to_hex=site in TO_HEX and not square))
+    site(model, edge_frame("SE"))
     return steady(model)
 
 
@@ -541,7 +539,7 @@ def square_views():
     """What `tools.threed.square_diff` compares, each site once."""
     for site in dict.fromkeys(KINDS):
         yield View("base/misc_GUI/construction.dat/Construction",
-                   partial(model_of, site, True), 30.0, 2 * PLOT,
+                   partial(model_of, site), 30.0, 2 * PLOT,
                    key=f"image[{KINDS.index(site)}]", ambient=AMBIENT)
 
 

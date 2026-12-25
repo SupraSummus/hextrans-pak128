@@ -10,13 +10,13 @@ import math
 
 import numpy as np
 
+from tools.threed.building_kit import ground
 from tools.threed.factory_kit import fence
 from tools.threed.hex_synth import hash_noise01
 from tools.threed.outline import distance
 from tools.threed.plot import limb
 from tools.threed.props import (
-    along, old_pine, plot_ground, rect, ring_solid, shade, tractor,
-    turned_frame, wheel)
+    along, old_pine, rect, ring_solid, shade, tractor, turned_frame, wheel)
 from tools.threed.render import GLASS, Model
 from tools.threed.shaders import speckle_shader
 from tools.threed.solids import add_block, add_frustum
@@ -139,7 +139,7 @@ def crow(model, s, p, a):
 
 def cornfield():
     model = Model()
-    plot_ground(model, PLOT, DIMS, stubble)
+    ground(model, PLOT, stubble)
     crop(model, FIELD, *STANDING, 0.14, ripe(FIELD), row=0.115, gap=0.0,
          top=0.9, ragged=0.13, seed=1)
     harvester(model, -0.42, 0.7)

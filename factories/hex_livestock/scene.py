@@ -15,11 +15,11 @@ from pathlib import Path
 
 import numpy as np
 
-from tools.threed.building_kit import add_beam
+from tools.threed.building_kit import add_beam, ground
 from tools.threed.factory_kit import log
 from tools.threed.hex_synth import hash_noise01
 from tools.threed.outline import depth
-from tools.threed.props import along, plot_ground, plot_of
+from tools.threed.props import along, plot_of
 from tools.threed.render import Model
 from tools.threed.sites import Site, main
 from tools.threed.solids import add_spheroid
@@ -106,7 +106,7 @@ def fish_pond():
     """The pond in its meadow: two birches and three bushes on the bank,
     willows and bare dogwood along the near shore, islands of reeds."""
     model = Model()
-    plot_ground(model, POND_PLOT, POND_DIMS, pond_shader())
+    ground(model, POND_PLOT, pond_shader())
     tree(model, PONDS, -0.49, -1.42, 1.18, 0.28, (108, 160, 88), bark=BIRCH)
     tree(model, PONDS, -1.87, -0.9, 1.02, 0.2, (136, 150, 58), bark=BIRCH)
     for s, p, r in ((0.32, -1.58, 0.15), (-0.27, -1.61, 0.17),

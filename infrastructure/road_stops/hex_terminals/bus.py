@@ -7,8 +7,7 @@ from __future__ import annotations
 
 import numpy as np
 
-from tools.threed.plot import (
-    APOTHEM, HEX_RING, PLOT, in_hex, limb, on_wall)
+from tools.threed.plot import PLOT, limb, on_wall, within
 from tools.threed.props import rect
 from tools.threed.solids import Frame, add_block, add_face, add_prism
 from tools.threed.special_colours import PLAYER
@@ -50,7 +49,7 @@ def dotted(colour, *, rows=True, run=1):
 
 
 def terminus(floor, house, roof, fr: Frame, ring):
-    apron(floor, fr, ring is HEX_RING)
+    drive(floor, fr, ring)
     for p in (-0.46, -0.25, 0.17, 0.38):
         seat(house, fr, -0.52, p, 1)
     for p in (-0.34, -0.1):
@@ -65,13 +64,12 @@ def terminus(floor, house, roof, fr: Frame, ring):
     glass(roof, fr)
 
 
-def apron(model, fr: Frame, to_hex):
-    """The ground; on a hex it is cut from a rectangle past the tile."""
-    out, end = (1.1, APOTHEM) if to_hex else (PLOT, PLOT)
+def drive(model, fr: Frame, ring):
+    """The ground, to the edges of the tile, `ring`."""
+    out, end = map(max, zip(*ring))
 
-    def area(s0, s1, p0, p1):
-        poly = rect(s0, s1, p0, p1)
-        return in_hex(fr, poly) if to_hex else poly
+    def area(*sides):
+        return within(ring, rect(*sides))
     tar = (76, 80, 82)
     add_prism(model, fr, area(-out, out, -end, end), 0.0, 0.004, tar,
               top_shader=yard(fr, tar, blotch=0.12, grain=0.1, zones=[

@@ -9,7 +9,7 @@ from infrastructure.depots_rail_road_tram.hex_depots.shell import (
 from infrastructure.depots_rail_road_tram.hex_through_depots.train_1936 import (
     TIMBER, cover, roof_z)
 from infrastructure.road_stops.hex_terminals.bus import dotted
-from tools.threed.plot import PLOT, Look, limb, plate
+from tools.threed.plot import PLOT, limb, plate
 from tools.threed.props import along
 from tools.threed.render import Material
 from tools.threed.solids import Frame, add_block, add_face, add_frustum
@@ -79,8 +79,8 @@ def planks(fr: Frame):
     return shader
 
 
-def wooden(under, house, over, fr: Frame, reach: Reach, look: Look):
-    platforms(under, over, fr, reach, look, PALE, line=SIGN)
+def wooden(under, house, over, fr: Frame, reach: Reach):
+    platforms(under, over, fr, reach, PALE, line=SIGN)
     furniture(under, over, fr, reach, fenced_stairs)
     p0, p1 = reach.p0, reach.p1
     inside = fr.world(0, 0, 0.5)
@@ -124,8 +124,8 @@ GLASS = [(-PLOT, 0.39), (-0.31, 0.545), (0.0, 0.575), (0.31, 0.545),
          (PLOT, 0.39)]
 
 
-def modern(under, house, over, fr: Frame, reach: Reach, look: Look):
-    platforms(under, over, fr, reach, look, PALE, line=SIGN)
+def modern(under, house, over, fr: Frame, reach: Reach):
+    platforms(under, over, fr, reach, PALE, line=SIGN)
     furniture(under, over, fr, reach, walled_stairs)
     for sign, model in ((-1, under), (1, over)):
         for p in spaced(reach, 0.41):
@@ -166,8 +166,8 @@ def slats(f: Frame, foot):
     return _z(shader)
 
 
-def closed(under, house, over, fr: Frame, reach: Reach, look: Look):
-    platforms(under, over, fr, reach, look, (168, 170, 156))
+def closed(under, house, over, fr: Frame, reach: Reach):
+    platforms(under, over, fr, reach, (168, 170, 156))
     p0, p1 = reach.p0, reach.p1
     for sign, model in ((-1, under), (1, over)):
         for p in (-0.05, 0.25):

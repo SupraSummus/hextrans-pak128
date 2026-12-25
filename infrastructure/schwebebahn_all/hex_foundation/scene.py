@@ -11,8 +11,9 @@ from pathlib import Path
 
 import numpy as np
 
-from tools.threed.building_kit import (
-    bake_rotations, footprint_outline, rewrite_images)
+from tools.threed.building_kit import bake_rotations, rewrite_images
+from tools.threed.hex_synth import HEX_CORNER_XY
+from tools.threed.plot import edges
 from tools.threed.render import Model, engine_z_per_step
 from tools.threed.shaders import ground_shader
 from tools.threed.solids import Frame, add_face
@@ -52,8 +53,7 @@ def wall_shader(fr: Frame, middle: float):
 def block() -> Model:
     m = Model()
     roof = ground_shader(ROOF, grain=0.12)
-    segments = footprint_outline((1, 1))
-    for a, b in segments:
+    for a, b in edges(HEX_CORNER_XY[::-1]):
         d = np.subtract(b, a)
         size = math.hypot(*d)
         fr = Frame(tuple(d / size), origin=tuple(a))

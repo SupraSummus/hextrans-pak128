@@ -3,7 +3,7 @@ from __future__ import annotations
 
 import numpy as np
 
-from tools.threed.plot import PLOT, Look, box, limb, on_wall, plate
+from tools.threed.plot import PLOT, box, limb, on_wall, plate
 from tools.threed.props import along
 from tools.threed.solids import Frame, add_block, add_face
 from tools.threed.special_colours import LAMPS, PLAYER
@@ -18,7 +18,7 @@ MAROON, SIGN = (100, 40, 42), (212, 204, 52)
 BLACK, LIGHT = (20, 20, 22), LAMPS[10]
 
 
-def platforms(under, over, fr: Frame, reach: Reach, look: Look, colour, *,
+def platforms(under, over, fr: Frame, reach: Reach, colour, *,
               line=None, seam=False, zones=()):
     """Both, with a coloured `line` along the track or pak128's grey
     `seam`."""

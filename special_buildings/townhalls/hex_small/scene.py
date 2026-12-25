@@ -22,10 +22,9 @@ import math
 from functools import partial
 from pathlib import Path
 
-from tools.threed.building_kit import FACES, bake_seasons, preview
+from tools.threed.building_kit import bake_seasons, FACES, preview
 from tools.threed.plot import (
-    CORNERS, PLOT, Look, arches, gabled, lathe, on_wall, paved,
-    spire)
+    CORNERS, PLOT, arches, gabled, lathe, on_wall, paved, spire)
 from tools.threed.props import (
     along, bench, fir, pitched, rect, ring_solid, shade, shrub)
 from tools.threed.render import Model
@@ -41,7 +40,7 @@ from tools.threed.way import edge_frame
 TOWNHALLS_DIR = Path(__file__).resolve().parent.parent
 
 
-def desert(model, fr: Frame, look: Look):
+def desert(model, fr: Frame):
     """Red brick on a sandy court: a hall under slates, its right end a
     gable, a skirt roof round it between the storeys; the entrance in the
     foot of the tower, a veranda at the right end."""
@@ -51,7 +50,7 @@ def desert(model, fr: Frame, look: Look):
     brick, trim = (176, 110, 82), (184, 150, 118)
     slates, copper = (146, 150, 138), (84, 104, 112)
     dark, timber = (56, 44, 50), (122, 76, 54)
-    paved(model, fr, look, (222, 184, 150), setts=0.05, grain=0.08)
+    paved(model, fr, (222, 184, 150), setts=0.05, grain=0.08)
     coat = masonry(fr, brick, vary=0.12)
     s0, s1, p0, p1, eave, ridge = -0.5, 0.42, -0.28, 0.32, 0.67, 1.06
     pitched(model, fr, s0, s1, p0, p1, eave, ridge, coat, slates,
@@ -153,12 +152,12 @@ def disc(model, f: Frame, s, z, r, colour):
         add_face(model, [ring[0], a, b], colour, outward=f.world(s - 1, 0, z))
 
 
-def rmax(model, fr: Frame, look: Look):
+def rmax(model, fr: Frame):
     """Orange brick under one green gable, a white portico over the red
     door, topiary on the lawn, cobbles and a red bench down the side."""
     brick, white, green = (232, 142, 48), (244, 244, 236), (88, 130, 98)
     glass, red = (96, 116, 142), (186, 24, 24)
-    paved(model, fr, look, (150, 152, 138), zones=[
+    paved(model, fr, (150, 152, 138), zones=[
         (-0.52, -0.14, -0.6, -0.39, (126, 158, 64)),
         (0.2, 0.5, -0.6, -0.39, (126, 158, 64))], setts=0.045, grain=0.4)
     s0, s1, p0, p1, eave, ridge = -0.43, 0.46, -0.39, 0.55, 0.72, 0.96
@@ -223,8 +222,7 @@ TOWNHALLS = {           # name: the .dat, the seasons, the model
 
 def model_of(name, face, snow=False) -> Model:
     model = Model()
-    TOWNHALLS[name][2](model, along(edge_frame(face), 0.0, 0.0, 90),
-                       Look(snow))
+    TOWNHALLS[name][2](model, along(edge_frame(face), 0.0, 0.0, 90))
     return under_snow(model) if snow else model
 
 

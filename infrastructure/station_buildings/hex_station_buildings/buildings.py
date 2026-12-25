@@ -97,13 +97,13 @@ def booth(model, fr: Frame, s0, s1, p0, p1, h):
 
 # --- Stations and post -------------------------------------------------------
 
-def almuthof(model, fr, look):
+def almuthof(model, fr):
     """A small timber station on its own platform at the back of the
     tile: a long house under slates and a cross wing with a boarded gable
     at its right end."""
     red, boards = (178, 72, 68), (150, 96, 54)
     slates, z = (90, 90, 86), 0.1
-    platform(model, fr, look, -PLOT, PLOT, 0.12, PLOT, z,
+    platform(model, fr, -PLOT, PLOT, 0.12, PLOT, z,
              (112, 114, 114))
     coat = sheeting(fr, red, pitch=0.04, depth=0.1)
     gabled(model, fr, -0.54, 0.2, 0.2, 0.56, 0.27, 0.47, red, slates,
@@ -139,14 +139,14 @@ def almuthof(model, fr, look):
             limb(model, fr, [(s, 0.16, h), (s, 0.6, h)], 0.01, STEEL)
 
 
-def post_office(model, fr, look):
+def post_office(model, fr):
     """A hipped house of two wings round a yard with the bicycles and the
     mail cart; the front, with lamps and steps, faces away."""
     cream, stone, plinth = (250, 242, 196), (236, 236, 232), (190, 190, 188)
     glass, brown = (176, 166, 184), (110, 92, 92)
     tiles, setts = (114, 98, 96), (150, 150, 148)
     back = 0.37         # the front wall, on the far side
-    paved(model, fr, look, setts, setts=0.05, grain=0.3)
+    paved(model, fr, setts, setts=0.05, grain=0.3)
     coat = render_coat(fr, cream)
     for s0, s1, p0, p1, on in ((-0.54, -0.02, -0.56, back, "p"),
                                (-0.54, 0.56, -0.15, back, "s")):
@@ -211,14 +211,14 @@ def post_office(model, fr, look):
                      n=8, rise=1.2)
 
 
-def modern_post_office(model, fr, look):
+def modern_post_office(model, fr):
     """A concrete corner of two flat wings round a yard of post scooters;
     the glazed front, rounded at the corner, faces away under a yellow
     band."""
     grey, dark, gold = (208, 208, 208), (92, 92, 92), (244, 200, 24)
     glass, slot, h = (130, 160, 144), (190, 172, 206), 0.57
     roof = (202, 202, 202)
-    paved(model, fr, look, (168, 168, 168), setts=0.05, grain=0.3)
+    paved(model, fr, (168, 168, 168), setts=0.05, grain=0.3)
     s0, s1, p0, p1, r = -0.57, 0.57, -0.56, 0.41, 0.36
     arc = [(s0 + r - r * math.cos(a), p1 - r + r * math.sin(a))
            for a in (math.pi / 2 * k / 6 for k in range(7))]
@@ -297,7 +297,7 @@ def avila(floors, eave):
     """A town house as wide as the plot: `floors` of five windows a side,
     the arched ones at street level, and a mansard with dormers over a
     cornice at `eave`."""
-    def build(model, fr, look):
+    def build(model, fr):
         wall, stone = (146, 124, 88), (244, 242, 228)
         slates = (60, 58, 52)
         h, ground = 0.6, 0.5
@@ -363,13 +363,13 @@ def avila(floors, eave):
     return build
 
 
-def avila_warehouse(model, fr, look):
+def avila_warehouse(model, fr):
     """A long store on a loading platform, under a low sheet roof: stone
     piers, arched windows between them, a wide door in the end."""
     wall, white = (150, 130, 96), (232, 230, 214)
     grey, z = (120, 120, 112), 0.1
     tin = (124, 123, 116)
-    platform(model, fr, look, -PLOT, PLOT, -PLOT, PLOT, z,
+    platform(model, fr, -PLOT, PLOT, -PLOT, PLOT, z,
              (186, 184, 168))
     s0, s1, p0, p1, eave = -0.57, 0.57, -0.47, 0.52, 0.43
     pitched(model, fr, s0, s1, p0, p1, eave, 0.67, render_coat(fr, wall), tin,
@@ -411,12 +411,12 @@ def avila_warehouse(model, fr, look):
 
 # --- Goods -------------------------------------------------------------------
 
-def bulk(model, fr, look):
+def bulk(model, fr):
     """A cobbled yard in the corner of two brick walls: a hopper on orange
     legs over the lane of the lorries, a loader and a belt behind it."""
     blue, orange, green = (166, 206, 250), (255, 112, 30), (0, 186, 0)
     belt = (18, 112, 112)
-    paved(model, fr, look, (156, 164, 144), setts=0.045, grain=0.5,
+    paved(model, fr, (156, 164, 144), setts=0.045, grain=0.5,
           zones=[(-0.5, 0.42, -0.12, 0.5, (100, 100, 100))])
     wall = (244, 140, 124)
     for s0, s1, p0, p1 in ((-0.62, -0.58, -0.16, 0.62),
@@ -459,10 +459,10 @@ def bulk(model, fr, look):
         on_ground(model, fr, t, t + 0.08, 0.14, 0.16, YELLOW)
 
 
-def car_park(model, fr, look):
+def car_park(model, fr):
     """Six cars inside a palisade under lamps, a hut at the gate."""
     pale = (212, 212, 212)
-    paved(model, fr, look, (138, 146, 128), setts=0.045, grain=0.5)
+    paved(model, fr, (138, 146, 128), setts=0.045, grain=0.5)
     for (s, p), colour in zip(
             ((s, p) for s in (-0.35, -0.02, 0.31) for p in (-0.28, 0.2)),
             ((226, 208, 144), (186, 98, 84), (40, 92, 130), (176, 62, 140),
@@ -494,13 +494,13 @@ def car_park(model, fr, look):
           glass=(226, 226, 252), frame=blue)
 
 
-def control(model, fr, look):
+def control(model, fr):
     """A signal box: a brick stem with stone corners carries the wide
     glazed cabin; a garden inside hedges, a brick path past the door."""
     quoin, dark = (214, 194, 152), (64, 84, 30)
     grass, kerb = (112, 148, 56), (124, 116, 146)
     roof = (66, 64, 56)
-    paved(model, fr, look, (150, 152, 138), zones=[
+    paved(model, fr, (150, 152, 138), zones=[
         (-PLOT, 0.57, -0.61, -0.47, (172, 100, 88)),
         (-0.57, 0.52, -0.47, 0.56, kerb), (-0.55, 0.5, -0.44, 0.54, grass),
         (-0.07, 0.07, -0.47, -0.36, kerb), (0.3, 0.5, 0.25, 0.42,
@@ -556,7 +556,7 @@ def control(model, fr, look):
     shrub(model, fr, 0.14, 0.18, 0.12, colour=(74, 24, 84))
     leaf = (92, 130, 48)
     for s, p in ((-0.44, -0.3), (0.33, -0.3), (0.4, 0.09)):
-        broadleaf(model, fr, s, p, 0.36, 0.15, look, leaf)
+        broadleaf(model, fr, s, p, 0.36, 0.15, leaf)
     for s in (-0.38, 0.4):
         limb(model, fr, [(s, -0.41, 0), (s, -0.41, 0.13)], 0.014, dark)
         add_spheroid(model, fr, s, -0.41, 0.15, 0.022, (252, 244, 60),
@@ -565,17 +565,17 @@ def control(model, fr, look):
     add_block(model, fr, -0.27, -0.19, -0.405, -0.395, 0.07, 0.13, YELLOW)
 
 
-def tank_yard(model, fr, look):
+def tank_yard(model, fr):
     """The bare ground of a tank farm inside its railing."""
-    paved(model, fr, look, DIRT, discs=[(0.0, 0.0, 0.52,
+    paved(model, fr, DIRT, discs=[(0.0, 0.0, 0.52,
                                                (124, 122, 112))])
     rails(model, fr, PLOT - 0.02, 0.11, (128, 126, 118))
 
 
-def fluid(model, fr, look):
+def fluid(model, fr):
     """One wide blue tank under a shallow lid with a ladder over it."""
     blue, steel = (46, 82, 122), STEEL
-    tank_yard(model, fr, look)
+    tank_yard(model, fr)
     r, h = 0.49, 0.37
     steel_tank(model, fr, 0.0, 0.0, r, h, blue, bands=0, n=28, ladder=False,
                roof=0.09, stain=shade(blue, 0.8))
@@ -600,11 +600,11 @@ def fluid(model, fr, look):
     booth(model, fr, 0.4, 0.59, -0.59, -0.4, 0.28)
 
 
-def gas(model, fr, look):
+def gas(model, fr):
     """Two blue spheres in steel cradles, an open shed for the pumps and
     a guard box by the gate."""
     blue, steel = (70, 118, 168), (84, 88, 88)
-    tank_yard(model, fr, look)
+    tank_yard(model, fr)
     r, z = 0.265, 0.36
     for p in (-0.34, 0.28):
         s = -0.17
@@ -642,11 +642,11 @@ def gas(model, fr, look):
     limb(model, fr, [(0.5, -0.36, 0.12), (0.5, 0.02, 0.12)], 0.018, WHITE)
 
 
-def goods(model, fr, look):
+def goods(model, fr):
     """Two rows of old board sheds, each of two houses end to end; the
     right one has a loading verandah down its side."""
     board, tin = (146, 145, 136), (134, 133, 126)
-    paved(model, fr, look, DIRT)
+    paved(model, fr, DIRT)
     coat = sheeting(fr, board, pitch=0.06, rust=(96, 92, 84))
     for s0, s1 in ((-0.6, -0.19), (0.02, 0.43)):
         for p0, p1, up in ((-0.59, 0.0, 0.0), (0.0, 0.59, 0.01)):
@@ -682,12 +682,12 @@ def goods(model, fr, look):
                     n=9)
 
 
-def modern_warehouse(model, fr, look):
+def modern_warehouse(model, fr):
     """A white store with two blue bands on a concrete platform: a pair
     of roller doors at either end, machines on the flat roof."""
     wall, blue, door = (264, 259, 253), (120, 158, 204), (70, 120, 164)
     dark, z = (54, 52, 50), 0.09
-    platform(model, fr, look, -PLOT, PLOT, -PLOT, PLOT, z,
+    platform(model, fr, -PLOT, PLOT, -PLOT, PLOT, z,
              (186, 184, 176))
     w, top = 0.57, 0.64
     add_block(model, fr, -w, w, -w, w, z, 0.59, wall,
@@ -740,21 +740,23 @@ def modern_warehouse(model, fr, look):
 
 # --- High platforms ----------------------------------------------------------
 
+# They join up, so their ground goes on to the edges of the hex.
 PLATFORM = (188, 188, 188)
 
 
-def plain_platform(model, fr, look):
-    platform(model, fr, look, -PLOT, PLOT, -PLOT, PLOT, 0.03, PLATFORM)
+def plain_platform(model, fr):
+    platform(model, fr, -PLOT, PLOT, -PLOT, PLOT, 0.03, PLATFORM,
+             to_hex=True)
 
 
-def ramp_platform(model, fr, look):
+def ramp_platform(model, fr):
     """A high platform with a ramp cut into the front, an office beside
     it and a floodlight mast in the far corner."""
     z, w, back = 0.09, 0.3, -0.155
-    paved(model, fr, look, PLATFORM, blotch=0.12, grain=0.08)
-    platform(model, fr, look, -PLOT, PLOT, back, PLOT, z, PLATFORM)
+    paved(model, fr, PLATFORM, to_hex=True, blotch=0.12, grain=0.08)
+    platform(model, fr, -PLOT, PLOT, back, PLOT, z, PLATFORM, to_hex=True)
     for s0, s1, edge in ((-PLOT, -w, -w - 0.02), (w, PLOT, w)):
-        platform(model, fr, look, s0, s1, -PLOT, back, z, PLATFORM, zones=[
+        platform(model, fr, s0, s1, -PLOT, back, z, PLATFORM, to_hex=True, zones=[
             (edge, edge + 0.02, back - 0.04 * (k + 1), back - 0.04 * k,
              (YELLOW, SLATE)[k % 2]) for k in range(22)])
     add_face(model, [fr.world(-w, back, z), fr.world(w, back, z),

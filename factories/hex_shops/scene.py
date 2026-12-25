@@ -18,14 +18,16 @@ from pathlib import Path
 import numpy as np
 
 from factories.hex_shops import builders, dealer, fuel, mall, store, waste
+from tools.threed.building_kit import apron, ground
 from tools.threed.hex_synth import hash_noise01
 from tools.threed.plot import (
-    Look, box, cypress, edges, gabled, gateway, lathe, limb, on_wall, plate)
+    box, cypress, edges, gabled, gateway, lathe, limb, on_wall, plate)
 from tools.threed.props import (
     along, hedge, lying_tank, motorcar, rect, shrub, turned_frame, wall_sign)
 from tools.threed.render import LIT, Model
 from tools.threed.shaders import speckle_shader
 from tools.threed.sites import Site, main
+from tools.threed.snow import kept_clear
 from tools.threed.solids import (
     add_block, add_face, add_frustum, add_prism, add_solid, add_spheroid)
 from tools.threed.special_colours import LAMPS
@@ -69,6 +71,12 @@ def pebbled(paving, *beds):
     return shader
 
 
+def paved(model, shader):
+    """The ground of the plot and past it."""
+    ground(model, COLUMN, shader)
+    apron(model, COLUMN_DIMS, shader)
+
+
 def lit_panes(model, fr, side, wall, at, w, z0, z1, *, frame=None):
     """Windows `w` wide at each of `at` that light up at night."""
     for t in at:
@@ -97,6 +105,7 @@ TIN_GREEN = (22, 120, 14)
 
 def green_station():
     model = Model()
+    paved(model, GREEN_YARD)
     brick = masonry(FR, BRICK, h=0.024, w=0.05, vary=0.16, joint=0.92)
     # The shop, white gables on brick, under green tin.
     s0, s1, half, eave, ridge = -1.19, -0.6, 0.45, 0.31, 0.42
@@ -183,6 +192,7 @@ def red_slab(model, s0, s1, p0, p1, z0, z1):
 
 def red_station():
     model = Model()
+    paved(model, RED_YARD)
     s0, s1, p0, p1 = -1.17, -0.63, -0.48, 0.51
     coat = render_coat(FR, CREAM)
     add_block(model, FR, s0, s1, p0, p1, 0.0, 0.26, CREAM, side_shader=coat)
@@ -217,7 +227,7 @@ def red_station():
     lit_panes(model, FR, "back s", s0, (-0.25, 0.25), 0.18, 0.11, 0.22)
     on_wall(model, FR, "back s", s0, (0.0,), 0.12, 0.0, 0.22, dark)
     lit_panes(model, FR, "p", p0, (-0.9,), 0.24, 0.11, 0.22)
-    cypress(model, FR, -0.55, -0.53, 0.035, 0.22, Look())
+    cypress(model, FR, -0.55, -0.53, 0.035, 0.22)
 
     # The forecourt roof over a wall with a pump at each end.
     s, p0, p1 = 0.6, -0.15, 0.42
@@ -346,6 +356,7 @@ def planting(model, s, p0, p1, trees):
 
 def fried_chicken(phase):
     model = Model()
+    kept_clear(paved)(model, CHICKEN_YARD)
     s0, s1, p0, p1, cut, back = 0.475, 1.17, -0.55, 0.55, 0.21, 0.085
     corner = [(s1, p1 - cut), (s1 - cut, p1)]
     hall = [(s0, p0), (s1, p0), *corner, (s0, p1)]
@@ -473,13 +484,11 @@ SITES = {
     "modern_fuel_station": Site("modern_fuel_station", fuel.DIMS,
                                 fuel.modern_fuel_station, fuel.PLOT,
                                 shrink=True),
-    "TANKE1": Site("tanke1", COLUMN_DIMS, green_station, COLUMN,
-                   to_hex=GREEN_YARD),
-    "TANKE2": Site("tanke2", COLUMN_DIMS, red_station, COLUMN,
-                   to_hex=RED_YARD),
+    "TANKE1": Site("tanke1", COLUMN_DIMS, green_station),
+    "TANKE2": Site("tanke2", COLUMN_DIMS, red_station),
     "Simutrans_Fried_Chicken": Site(
-        "simutrans_fried_chicken", COLUMN_DIMS, fried_chicken, COLUMN,
-        winter=True, phases=BUCKET_PHASES, frame_ms=250, to_hex=CHICKEN_YARD),
+        "simutrans_fried_chicken", COLUMN_DIMS, fried_chicken, winter=True,
+        phases=BUCKET_PHASES, frame_ms=250),
     "waste_disposal": Site("waste_disposal", waste.DIMS, waste.waste_disposal,
                            waste.PLOT, shrink=True),
 }
