@@ -78,6 +78,7 @@ from .reading import (
     FINE, Laid, Sheets, alike, bands, chosen, clusters, fit, fitted, nudged,
     overlaid, tried,
 )
+from .loads import freights
 from .scene import FAMILIES, TABLES, group, model
 from .sail import SHIPS
 from .ship import (
@@ -1088,15 +1089,6 @@ def daylight(build, views, spec) -> list[list[float]]:
 
 
 # --- Objects --------------------------------------------------------------------
-
-def freights(keys) -> list[str]:
-    """The prefixes of an object's image keys, one per state it is drawn
-    in: empty, then each freight."""
-    many = [f"freightimage[{i}]" for i in range(127)
-            if f"freightimage[{i}][s]" in keys]
-    return ["emptyimage"] + (many or (["freightimage"]
-                                      if "freightimage[s]" in keys else []))
-
 
 def measure(sheets: Sheets, keys) -> dict:
     states = {}

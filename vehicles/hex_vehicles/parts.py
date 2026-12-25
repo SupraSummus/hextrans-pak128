@@ -8,11 +8,14 @@ A part is `[paint, back, front]`, with a dict of what it has besides:
 `back`, `front` a cross-section each, `[s, width, bottom, top]`, `s`
                 forwards from the point the engine moves
 `r`             how round its long edges are, from 0, a box, to 1
+`top`           the share of its width that it has at the top, 1 if not said
 `p`             how far from the middle it is, one on either side
 `row`           `[n, step]`: so many, so far from one another along `s`
 `wheel`         it is round seen from the side
 
 in pixels of pak128's side view, where the numbers can be read off.
+A paint of several shades is of grains.  What is painted `load`, or has a
+paint so called, is there only when `spec["loaded"]`.
 `shapes.py` says which vehicles have which.
 """
 from __future__ import annotations
@@ -20,6 +23,7 @@ from __future__ import annotations
 import math
 from functools import lru_cache
 from itertools import product
+from random import Random
 
 import numpy as np
 
@@ -30,6 +34,7 @@ from .body import sunlight
 
 # A pixel of the side view along, across and up, in world units.
 PIXEL = np.array([1.0, 1.0, 1 / math.cos(ELEV)]) / float(PIXELS_PER_UNIT)
+GRAIN = 1.2 / float(PIXELS_PER_UNIT)
 
 
 def hull(paint, back, front, **more):
@@ -77,6 +82,7 @@ def hulls(part) -> list[np.ndarray]:
                      for side in (-1, 1)]
         else:
             y, z = outline(more.get("r", 0)).T
+            y = np.where(z > 0, more.get("top", 1), 1) * y
             rings = [np.stack([np.full(len(y), float(s)), p + w / 2 * y,
                                (z0 + z1) / 2 + (z1 - z0) / 2 * z], -1)
                      for s, w, z0, z1 in sections]
@@ -84,14 +90,44 @@ def hulls(part) -> list[np.ndarray]:
     return out
 
 
+def heap(m: Body, back, front, shades, pick: Random) -> None:
+    """A hull of coal or the like: grains of all its `shades`."""
+    middle = (back.mean(0) + front.mean(0)) / 2
+    for corners in zip(back, np.roll(back, -1, 0), front,
+                       np.roll(front, -1, 0)):
+        a, b, c, d = corners
+        rows, columns = (max(round(float(np.abs(way).max()) / GRAIN), 1)
+                         for way in (c - a, b - a))
+
+        def at(i, k):
+            u, v = i / rows, k / columns
+            return (1 - u) * ((1 - v) * a + v * b) + u * ((1 - v) * c + v * d)
+        for i, k in product(range(rows), range(columns)):
+            m.face([at(i, k), at(i, k + 1), at(i + 1, k + 1), at(i + 1, k)],
+                   pick.choice(shades), middle)
+    for ring in (back, front):
+        for i in range(1, len(ring) - 1):
+            m.face(ring[[0, i, i + 1]], shades[len(shades) // 2], middle)
+
+
+def put(m: Body, parts) -> None:
+    """Add `parts`, each with its paint itself in place of a number."""
+    pick = Random(1)
+    for part in parts:
+        paint = part[0]
+        for back, front in hulls(part):
+            if np.ndim(paint) > 1:
+                heap(m, back, front, paint, pick)
+                continue
+            m.solid(back, front, paint)
+            for i in range(1, len(back) - 1):
+                m.face(back[[0, i, i + 1]], paint, front.mean(0))
+
+
 def build(spec) -> Body:
     """The model of a `spec`: its `light`, its `parts` and their `paints`."""
-    m, paints = Body(), spec["paints"]
+    m = Body()
     m.shown = sunlight(spec["light"])
-    for part in spec["parts"]:
-        for back, front in hulls(part):
-            paint, n = paints[part[0]], len(back)
-            m.solid(back, front, paint)
-            for i in range(1, n - 1):
-                m.face(back[[0, i, i + 1]], paint, front.mean(0))
+    put(m, [[spec["paints"][name], *part] for name, *part in spec["parts"]
+            if spec.get("loaded") or not name.startswith("load")])
     return m
