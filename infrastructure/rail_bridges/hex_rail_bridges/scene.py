@@ -32,15 +32,16 @@ def timber(params, half_w=0.165):
                      start=end, ramp=end, pillar=(bents,))
 
 
-def steel(name, params, girder, *pier, start=None, ramp=(), **kw):
+def steel(name, params, girder, pier, start=None, ramp=(), high=None):
     """An open deck with a `girder` on the spans and, as `start` if that is
-    another, on the first tile; a ramp stands on stilts."""
+    another, on the first tile, or `high` on a high one; a ramp stands on
+    stilts."""
     deck = open_deck(params)
     return br.Bridge(
         name, span=deck.plus(girder),
-        start=deck.plus(start or girder, *pier),
-        ramp=deck.plus(vd.Stilts(STEEL), *ramp, *pier), pillar=pier,
-        **{k: deck.plus(part) for k, part in kw.items()})
+        start=deck.plus(start or girder, pier),
+        ramp=deck.plus(vd.Stilts(STEEL), *ramp, pier), pillar=(pier,),
+        high=high and deck.plus(high))
 
 
 def wall(stone, across=0.188):
