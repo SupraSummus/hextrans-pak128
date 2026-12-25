@@ -95,9 +95,7 @@ What is left, the most seen first:
 - the worst by shape and colour together
   are the building sites `RES_06_15`, `RES_06_09`,
   the wooden house `RES_20_01`, the L of `RES_00_12`, the cottage `RES_00_07`,
-  the carport of `RES_08_14`,
-  the fair `COM_06_03`, the terrace `COM_00_02`, the watermill `IND_03_05`,
-  the empty frame `IND_06_27`;
+  the fair `COM_06_03`, the watermill `IND_03_05`;
 - pak128 drew the second side of the villas (`RES_15_15`, `RES_14_19`)
   as the mirror image of the first, and both sides of `RES_06_60` alike,
   so no model is close to both and `square_diff` keeps them near the top;
@@ -108,21 +106,23 @@ What is left, the most seen first:
 - the vans in the yards of the masts (`IND_07_01`) are a fifth too small;
 - `COM_11_48` and `COM_11_49` have a dome that cuts into the glass slab
   behind it, since the three towers do not fit the tile as they were drawn;
-- a ramp and lamps are missing on the parking decks (`COM_07_18`);
 - the scaffolds and diagonal braces of the building sites are missing
   (`COM_11_57`, `COM_06_52`);
 - forklifts and some hidden cars are missing (`IND_10_24`, `RES_06_03`),
-  and the walled substations `IND_05_05` and `IND_06_05`,
-  the sheds `IND_06_06` and `IND_06_09` and the tanks `IND_05_04`
+  and the sheds `IND_06_06` and `IND_06_09` and the tanks `IND_05_04`
   and `IND_07_04` are still piles of boxes and drums;
-- a good half of the houses and four in five of the workplaces
+- 53 of the 352 houses and 79 of the 331 workplaces
   are still boxes with window rows read off the picture
   (`solids` other than `by hand` in `specs.json`), blurred where
-  the window finder failed: the houses of a type first,
-  `RES_08_12`, `RES_12_09` and `RES_12_12`,
-  `RES_05_22`, `RES_06_31`, `RES_06_32` and `RES_06_36`,
-  `RES_01_27`, `RES_02_19`, `RES_02_27` and `RES_05_19`,
-  `RES_06_48`, `RES_06_56` and `RES_07_60`;
+  the window finder failed (`RES_08_12`, `RES_12_09`),
+  and another 46 and 113 are boxes by hand without `bodies`;
+- ten of those were tried as `bodies` and scored lower than their boxes,
+  so the boxes stayed: the windmill `IND_01_16`,
+  the building site `RES_06_16`, the mast and dish of `COM_10_12`,
+  the hotels `RES_01_50` and `RES_09_35`,
+  `RES_06_52`, `COM_00_08`, `COM_00_19`, `COM_07_05` and `IND_05_19`:
+  next measure the outline on the original before the details;
+- six workplaces have no window at the back (`IND_08_16`);
 - the towers `COM_06_32` and those like it are smooth
   where pak128 has stained panels;
 - the loggias of the slabs `RES_08_38` and those like them are painted flat,
@@ -130,20 +130,22 @@ What is left, the most seen first:
   next a window of `city_bodies.py` that is as deep as it says;
 - the vines on their posts beside `RES_05_02` are missing,
   and the tree in front of `RES_02_15`;
-- each of these has one building or two:
-  the notched plan of `COM_06_47`, the sloping top of `COM_06_42`,
-  the two boxes on the glass slope of `COM_11_59`,
-  misread from the lines between its panes,
-  the burger of `COM_07_02`, the lattice mast and dish of `COM_10_12`,
-  the open sides and struts of the hall `IND_10_12`;
+- the two boxes on the glass slope of `COM_11_59`
+  are misread from the lines between its panes;
+- the crowns of the trees are round and dense,
+  where pak128 drew forked, airy ones (`RES_06_32`, `COM_11_33`):
+  next a crown of several clumps in `tools/threed/trees.py`;
+- pictures and lettering on walls are plain patches
+  (the mural of `COM_10_19`, `MOVIE DROME` on `COM_05_17`),
+  and the legs of `IND_06_27` stand upright instead of splayed;
 - the corn of `IND_00_03` is darker in the release bake, where its rows
   shade each other;
 - signs that cannot be read in the original stay rectangles
   (`COM_00_05`, `COM_00_21`, `COM_01_21`, `COM_06_04`, `IND_07_18`).
 
 Next move: the tanks with the `silo` of `city_things.py`,
-as `IND_05_25` has it, then `RES_08_12`, `RES_12_09` and `RES_12_12`
-as `bodies` in one shape with the paints of three,
+as `IND_05_25` has it, then `RES_08_12` and `RES_12_09`
+in the `bodies` of `RES_12_12` with paints of their own,
 as `RES_11_40` and `RES_06_47` are.
 
 **The game crashes when a town grows and a factory's origin is empty.**
@@ -503,7 +505,6 @@ compare it with the original, and delete the other.
 Against the pak128 originals:
 the pool of `sh_oasis_seasons` mirrors nothing,
 where pak128 drew its palms and boulders upside down in the water;
-the birches of `CASTLE_0` are round, not hanging;
 the stairs of `Pagoda01` are straight, not arched bridges.
 Next move: the bridges in `special_buildings/hex_landmarks/landscape.py`,
 from `sights.arch_curve`.
