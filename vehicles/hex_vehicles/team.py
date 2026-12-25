@@ -19,7 +19,7 @@ TEAMS = {
     "Horse_team": ((116, 70, 40), (190, 184, 172), (206, 200, 190), False,
                    0.045),
     "Mule_team": ((128, 86, 58), (50, 40, 34), (150, 118, 90), False, 0.035),
-    "Ox_team": ((134, 96, 68), (110, 76, 52), (110, 78, 56), True, 0.01),
+    "Ox_team": ((134, 96, 68), (110, 76, 52), (110, 78, 56), True, -0.03),
 }
 
 
@@ -63,7 +63,7 @@ def animal(m: Body, s, p, coat, mane, legs, horns, head) -> None:
         for d in (-1, 1):
             m.bar((poll[0], p + 0.008 * d, poll[2] + 0.012),
                   (poll[0] + 0.025, p + 0.032 * d, poll[2] + 0.03), 0.009,
-                  (226, 218, 200))
+                  (160, 156, 146))
 
 
 def team(name: str, spec) -> Body:
@@ -86,7 +86,7 @@ def wheel(m: Body, s, p, r, colour) -> None:
         q = p + way * 0.007
         for k in range(n):
             (a, b), (c, d) = ring[k], ring[(k + 1) % n]
-            for f, g, paint in ((1.0, 0.78, (178, 172, 164)),
+            for f, g, paint in ((1.0, 0.8, (132, 128, 120)),
                                 (0.78, 0.2, colour if k % 2 else
                                  tuple(v * 2 // 3 for v in colour)),
                                 (0.2, 0.0, HARNESS)):
@@ -109,16 +109,16 @@ def carriage(spec, closed: bool, wheels) -> Body:
     s1 = spec["sections"][-1]["s"][1]
     # The wheels were too thin to be measured: room for both pairs.
     s0 = min(spec["sections"][0]["s"][0], s1 - 0.34)
-    body, seat = (62, 60, 62), (112, 76, 50)
-    back, front = s0 + 0.08, s1 - 0.08
-    for s, r in ((back, 0.075), (front, 0.055)):
+    body, seat = (50, 49, 50), (112, 76, 50)
+    back, front = s0 + 0.055, s1 - 0.08
+    for s, r in ((back, 0.064), (front, 0.052)):
         for p in (-0.095, 0.095):
             wheel(m, s, p, r, wheels)
         m.bar((s, -0.09, r), (s, 0.09, r), 0.014, HARNESS)
-    m.bar((back, 0.0, 0.07), (front, 0.0, 0.07), 0.02, HARNESS)
+    m.bar((back, 0.0, 0.055), (front, 0.0, 0.055), 0.02, HARNESS)
     if closed:
-        a, b = back - 0.03, back + 0.14
-        m.box(a, b, -0.075, 0.075, 0.075, 0.23, body, (78, 76, 78))
+        a, b = back + 0.01, back + 0.145
+        m.box(a, b, -0.075, 0.075, 0.05, 0.23, body, (88, 87, 84))
         for side in (1, -1):
             q = side * 0.0765
             m.face([(a + 0.035, q, 0.15), (b - 0.035, q, 0.15),
@@ -127,6 +127,7 @@ def carriage(spec, closed: bool, wheels) -> Body:
         m.face([(b + 0.001, -0.05, 0.15), (b + 0.001, 0.05, 0.15),
                 (b + 0.001, 0.05, 0.205), (b + 0.001, -0.05, 0.205)],
                (24, 26, 30), (a, 0.0, 0.15))
+        m.box(b, front - 0.03, -0.05, 0.05, 0.09, 0.14, body, seat)
     else:
         a, b = back - 0.04, front - 0.04
         m.box(a, b, -0.075, 0.075, 0.075, 0.11, body, (40, 38, 38))
