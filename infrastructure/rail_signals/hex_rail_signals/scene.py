@@ -1,4 +1,5 @@
-"""Rail signals for the hex grid, an image for each of the six edges.
+"""Rail signals for the hex grid, an image for each of the six edges and
+of the bends that lead to it.
 
 The engine shows a signal for the trains that leave its tile over an
 edge by the image of that edge in the signal's state,
@@ -6,7 +7,10 @@ edge by the image of that edge in the signal's state,
 the edges of the way the signal does not block).
 As in pak128, the signal stands on the right of those trains,
 by the corner they pass on the way out, and faces them;
-the board of a one-way track stands where they come in.
+the board of a one-way track stands where they come in,
+but on a bend, whose image does not tell over which edge that is.
+Where the track runs across the view, the mast is turned a little to
+the eye (`signs.to_eye`).
 
 A kind of signal shows a column of units in each state,
 a home unit at stop or clear and a distant one at caution or clear;
@@ -35,7 +39,8 @@ from infrastructure.rail_signals.hex_early_signals.scene import (
 from tools.threed.building_kit import add_beam, bake_keyed
 from tools.threed.render import LIT, Model
 from tools.threed.signs import (
-    BARS, END, FORK, GREEN, RED, YELLOW, lamp, plate, sign_cells, stand)
+    BARS, END, FORK, GREEN, RED, YELLOW, lamp, leaving, plate, sign_cells,
+    stand, to_eye)
 from tools.threed.solids import Frame, add_block, add_solid, ngon
 from tools.threed.square_diff import View
 from tools.threed.way import HEX_OPPOSITE_EDGE
@@ -162,7 +167,8 @@ def lights(m: Model, fr: Frame, units, beside: bool) -> None:
 
 
 def by_hand(m: Model, fr: Frame, clear: bool) -> None:
-    """The signalman's lever beside the track, his hut on the far side."""
+    """The signalman's lever beside the track, his hut on the far side,
+    past the end of the tile and so not drawn on the inside of a bend."""
     early.lever(m, fr, clear)
     early.hut(m, Frame(fr.u, origin=fr.world(0.1, 0.11, 0.0)[:2]))
 
@@ -239,24 +245,26 @@ SIGNALS = {
 
 def build(kind: Kind, style: Style, state: int, fr: Frame) -> Model:
     m = Model()
-    style.units(m, fr, kind.aspects[state], kind.beside)
+    facing = to_eye(fr)
+    style.units(m, facing, kind.aspects[state], kind.beside)
     if kind.board:
-        early.mast_board(m, fr, kind.board)
+        early.mast_board(m, facing, kind.board)
     if kind.box:
         style.box(m, fr, kind.aspects[state][0][1])
     return m
 
 
-def place(kind: Kind, edge: str) -> Frame:
-    return stand(HEX_OPPOSITE_EDGE[edge] if kind.inward else edge,
-                 inward=kind.inward)
+def place(kind: Kind, edge: str, lean: float) -> Frame:
+    if kind.inward and not lean:
+        return stand(HEX_OPPOSITE_EDGE[edge], inward=True)
+    return leaving(edge, lean)
 
 
 def cells():
     for name, (kind, styles) in SIGNALS.items():
         rows = list(product(styles, range(len(kind.aspects))))
-        yield from sign_cells(name, len(rows), lambda row, edge: build(
-            kind, *rows[row], place(kind, edge)))
+        yield from sign_cells(name, len(rows), lambda row, fr: build(
+            kind, *rows[row], fr), partial(place, kind))
 
 
 def square_views():

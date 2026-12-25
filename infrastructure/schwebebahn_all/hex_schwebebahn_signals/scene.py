@@ -14,13 +14,14 @@ the priority signal a red one to the side of a distant head.
 from __future__ import annotations
 
 from dataclasses import dataclass
+from functools import partial
 from pathlib import Path
 
 from tools.threed.building_kit import bake_keyed
 from tools.threed.render import Model
 from tools.threed.signs import (
     BARS, BOARD_HALF_W, END, FORK, GREEN, RED, YELLOW, board, lamp,
-    sign_cells, stand)
+    sign_cells)
 from tools.threed.solids import Frame, add_block
 
 DAT = Path(__file__).resolve().parents[1] / "p128_sign_schwebebahn_signals.dat"
@@ -92,8 +93,9 @@ def build(kind: Kind, state: int, fr: Frame) -> Model:
 
 def cells():
     for name, kind in SIGNALS.items():
-        yield from sign_cells(name, len(kind.lit), lambda state, edge:
-                              build(kind, state, stand(edge, inward=False)))
+        # the legs stand along the edge, however the track leads to it
+        yield from sign_cells(name, len(kind.lit), partial(build, kind),
+                              leans={"": 0})
 
 
 def bake_pakset() -> None:

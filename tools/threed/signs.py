@@ -4,11 +4,14 @@ parts it is made of.
 A sign has an image for each of the six edges, `image[<edge>][<state>]`
 (engine `roadsign_desc_t::place`), and stands beside the way
 at a corner of that edge (`stand`).
+It may have two more, `image[<edge>_cw]` and `image[<edge>_ccw]`,
+for the bends that lead to the edge (`LEANS`).
 Its frame has `+s` facing the traffic it is for,
 and `+p` on the right of who reads it.
 """
 from __future__ import annotations
 
+import math
 from functools import partial
 
 import numpy as np
@@ -46,14 +49,38 @@ LAMPS = {RED: ((255, 33, 29), (70, 22, 18)),
 BOARD_RGB = (22, 22, 24)
 
 
-def stand(edge: str, *, inward: bool, left: bool = False) -> Frame:
-    """Frame at the corner on the right of the traffic that crosses
+# How far anticlockwise a way heads off the axis of the edge it leaves over,
+# in degrees, by what the `.dat` key adds to the edge
+# (engine `roadsign_desc_t::get_lean`).
+LEANS = {"_cw": 30, "": 0, "_ccw": -30}
+
+
+def stand(edge: str, *, inward: bool, left: bool = False, lean: float = 0,
+          beside: float = CORNER_PULL / 2) -> Frame:
+    """Frame by the corner on the right of the traffic that crosses
     `edge`, into the tile (`inward`) or out of it, `+s` facing that
-    traffic; on its `left` where it drives on the left."""
+    traffic; on its `left` where it drives on the left.  The way heads out
+    over the edge `lean` degrees (`LEANS`) off its axis; the frame is
+    `beside` it, half an edge being to the corner of a straight one."""
     mx, my = edge_midpoint(edge)
     cx, cy = HEX_CORNERS[right_corner(edge, inward != left)]
-    return Frame((mx, my) if inward else (-mx, -my),
-                 origin=(CORNER_PULL * cx, CORNER_PULL * cy))
+    a = math.atan2(my, mx) + math.radians(lean)
+    ux, uy = math.cos(a), math.sin(a)
+    along = CORNER_PULL * (cx * ux + cy * uy) - (mx * ux + my * uy)
+    side = beside if inward != left else -beside    # left of the way out
+    return Frame((ux, uy) if inward else (-ux, -uy),
+                 origin=(mx + along * ux - side * uy,
+                         my + along * uy + side * ux))
+
+
+def to_eye(fr: Frame) -> Frame:
+    """`fr`, turned about its own post by 30 degrees towards the camera if
+    it stands edge-on to it, beside a way that runs across the view: what
+    a signal shows would not be seen there."""
+    x, y = fr.u
+    if abs(y) > 1e-6:
+        return fr
+    return Frame((math.copysign(math.sqrt(0.75), x), -0.5), origin=fr.origin)
 
 
 def in_front(fr: Frame) -> bool:
@@ -164,24 +191,33 @@ def board(m: Model, fr: Frame, s: float, p: float, z: float, rows) -> None:
 CAMERA = HexCamera(ambient=AMBIENT)     # in the light of a building
 
 
-def sign_cells(name: str, states: int, build, sides=EDGES):
+def leaving(edge: str, lean: float, **kw) -> Frame:
+    """Where a signal stands: for the trains that leave over `edge`."""
+    return stand(edge, inward=False, lean=lean, **kw)
+
+
+def sign_cells(name: str, states: int, build, place=leaving, leans=LEANS):
     """The images of the sign `name` for `bake_keyed`: the model
-    `build(state, edge)` for each of its states and `sides`."""
+    `build(state, fr)` for each of its states, standing at
+    `place(edge, lean)` for each edge and each of the `leans` it has
+    images for; the others show the straight one."""
+    sides = [(key + suffix, place(edge, lean)) for key, edge in EDGES
+             for suffix, lean in leans.items()]
     yield from _cells(name, states, build, sides)
 
 
 def axis_cells(name: str, build):
     """Those of what stands on both ways of an axis, `build(state, fr)`
     open or closed on the way along `fr`."""
-    yield from _cells(name, 2, lambda state, edge: build(
-        state, edge_frame(edge)), AXES)
+    yield from _cells(name, 2, build, [(key, edge_frame(edge))
+                                       for key, edge in AXES])
 
 
 def _cells(name, states, build, sides):
     for state in range(states):
-        for key, edge in sides:
+        for key, fr in sides:
             yield name, f"image[{key}][{state}]", \
-                render_owned(build(state, edge), CAMERA)
+                render_owned(build(state, fr), CAMERA)
 
 
 def axis_views(path: str, build) -> list:
