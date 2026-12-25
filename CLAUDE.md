@@ -164,7 +164,7 @@ where the tree breaks one, that is debt.
 | harbour | `infrastructure/water_all/hex_water/` | `plot.py` |
 | city building | `cityhouses/measure.py`, `cityhouses/hex_work/` | `city.py`, `city_roofs.py`, `city_bodies.py`, `city_things.py` |
 | block of flats | `cityhouses/hex_blocks/flats.py` (a kit), `read.py` | `city.py` |
-| one-tile attraction | `special_buildings/hex_landmarks/` | `plot.py`, `props.py`, `sights.py` |
+| one-tile attraction | `special_buildings/hex_landmarks/` | `sites.py`, `plot.py`, `props.py`, `sights.py` |
 | one-tile station building | `infrastructure/station_buildings/hex_station_buildings/` | `plot.py`, `props.py` |
 | town hall | `special_buildings/townhalls/hex_townhalls/`, `…/hex_palace/` | `sites.py`, `plot.py`, `drawn.py` |
 | headquarters | `infrastructure/headquarters/hex_hq/` | `sites.py`, `plot.py`, `trees.py` |
@@ -205,11 +205,12 @@ so paint only what the building brings along, and decide how far it goes:
   and a platform that joins the next one, go on to the edges of the hex;
 - one that stands in the open, such as a tower, paints nothing.
 
-A one-tile building is modelled on the square plot of its original,
+A building is modelled on the square plot of its original,
 and `square_diff` compares that.
-The scene's `TO_HEX` names those whose ground the bake carries on to the hex:
-what reaches the edge of the plot goes on past it (`plot.Look`).
-A larger building gives that ground apart from its model, in `Site.to_hex`.
+Ground that goes on to the edges of the hexes is laid twice:
+`building_kit.ground` on the plot and `building_kit.apron` past it,
+which `square_diff` leaves out
+(on one tile, `plot.paved(to_hex=True)` lays both).
 
 ### Multi-tile buildings
 
@@ -220,10 +221,6 @@ A larger building gives that ground apart from its model, in `Site.to_hex`.
   a rectangle inside the rhombus (`props.plot_of`).
   Where that is too large for the hexes, as a square of 3x3 or 4x4 is,
   `Site.shrink` bakes the whole model smaller.
-  Scenes not yet remade so stand on a compact cluster of tiles:
-  in `Dims=2,2` the back three round their shared vertex
-  (`building_kit.RHOMBUS_FRAME`),
-  in an odd `Dims=n,n` the disc round the centre tile (`centre_frame`).
   `sites.py` leaves the tiles outside the hexagon round the drawn ones
   out of a factory's footprint, free for roads and other buildings;
   the engine stops at load when any other building has such tiles.
@@ -234,9 +231,8 @@ A larger building gives that ground apart from its model, in `Site.to_hex`.
   on the turned footprint, its tiles in the wrong places
   (`building_desc_t::adjust_layout`).
 - **Fence.**
-  A fence along `footprint_outline` follows the hex teeth.
-  A straight one closes a plot inside the footprint
-  and leaves the engine's own ground outside it (`factory_kit.fenced_plot`);
+  A straight fence round the plot
+  leaves the engine's own ground outside it;
   the plot goes in the `Site` entry too,
   so that the engine lets the ground move at the tile corners outside it.
 - **Pits.**

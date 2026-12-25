@@ -1,8 +1,6 @@
 """Parts for factories, on top of `building_kit`.
 
-Each takes a `Frame` and plan coordinates in it, so a part placed in
-`RHOMBUS_FRAME` lands on the rhombus and one placed in a `side_frame`
-turns with that wing.  Round parts (chimneys, silos, tanks, logs) are
+Each takes a `Frame` and plan coordinates in it.  Round parts (chimneys, silos, tanks, logs) are
 polygons fine enough to read round at 128 px.
 """
 from __future__ import annotations
