@@ -1,9 +1,9 @@
-"""Finds the measures of the private cars (`cars.py`) that look most like
-pak128's drawings, and the paints of each car.
+"""Finds the measures of the shapes in a table (`cars.py`, `heads.py`)
+that look most like pak128's drawings, and the paints of each vehicle.
 
-    python3 -m vehicles.hex_vehicles.fit [NAME ...]
+    python3 -m vehicles.hex_vehicles.fit TABLE [NAME ...]
 
-Writes `specs/citycars.json`, or into it only the shapes named, from the
+Writes `specs/TABLE.json`, or into it only the shapes named, from the
 sheets of the last commit that has them.  A shape starts as `kinds.STARTS`
 says, and one measure at a time moves a step as long as the picture gets
 better, but no further than leaves a wheel a wheel and a window a window,
@@ -14,20 +14,19 @@ from __future__ import annotations
 import argparse
 import json
 from concurrent.futures import ProcessPoolExecutor
-from pathlib import Path
+from functools import partial
 
 import numpy as np
 
 from tools.threed.old_sheets import Directory
-
-from tools.threed.special_colours import LAMPS
+from tools.threed.special_colours import LAMPS, PLAYER
 from tools.threed.sprite_diff import drawn_views
 
-from . import parts
-from .cars import SHAPES
-from .kinds import ACROSS, ORDERS, STARTS
+from . import heads, kinds, parts
+from .kinds import ACROSS, ORDERS
+from .scene import FAMILIES, HERE, TABLES
 
-SPECS = Path(__file__).resolve().parent / "specs" / "citycars.json"
+STARTS = kinds.STARTS | heads.STARTS
 SKY = -1000.0
 RED = (255, 33, 29)
 HEADS = [c for c in LAMPS if len(set(c)) > 1 and c != RED]
@@ -54,6 +53,16 @@ def nearest(a, b):
                    for dy in (0, -1, 1) for dx in (0, -1, 1)], 0)
 
 
+def usual(pixels, light):
+    """The paint of `pixels` in that `light`, one of a player's
+    colours if most of them are."""
+    paint = np.median(pixels / light[:, None], 0)
+    for ramp in np.array(PLAYER):
+        if (pixels[:, None] == ramp).all(-1).any(-1).mean() > 0.5:
+            return ramp[np.abs(ramp - paint).sum(-1).argmin()].astype(float)
+    return paint
+
+
 def canvas(view, size):
     ys, xs = np.nonzero(view[..., 3])
     cut = view[ys.min():ys.max() + 1, xs.min():xs.max() + 1]
@@ -66,7 +75,11 @@ def start(kind, views) -> tuple[dict, dict]:
     """The measures to begin with, and how far each may go."""
     if kind not in STARTS:
         return LIGHT, dict.fromkeys(LIGHT, 0.4)
-    side, end = (views[h][..., 3] > 0 for h in ("ne", "se"))
+    # The two sides are not drawn in one place.  A head is placed by the
+    # one that `measure.py` places the coaches behind it by.
+    side = views["sw"][:, ::-1] if kind in heads.STARTS or "ne" not in views \
+        else views["ne"]
+    side, end = (view[..., 3] > 0 for view in (side, views["se"]))
     xs, ys = (np.nonzero(side.any(k))[0] for k in (0, 1))
     s0, s1 = (int(x) - side.shape[1] // 2 for x in (xs[0], xs[-1] + 1))
     wide = float(np.percentile(end.sum(1)[end.any(1)], 75))
@@ -78,6 +91,8 @@ def start(kind, views) -> tuple[dict, dict]:
           "wheel": wheel, "sill": 1.5}
     reach = {**dict.fromkeys(at, 1.0), **dict.fromkeys(along, 4.0),
              "wheel": 0.5}
+    if kind in heads.STARTS:      # its coats are counted from them
+        reach |= {"tail": 0, "nose": 0, "wide": 0}
     return ({k: round(2 * v) / 2 for k, v in at.items()} | LIGHT,
             reach | dict.fromkeys(LIGHT, 0.4))
 
@@ -142,7 +157,7 @@ class Fit:
             here = (on == i) & (ref[..., 0] > SKY)
             many = here.sum()
             here &= only.get(role, True)
-            out[role] = np.median(ref[here] / light[here][:, None], 0) \
+            out[role] = usual(ref[here], light[here]) \
                 if here.sum() > many / 4 else np.full(3, none.get(role, 80.0))
         out["red"] = np.array(RED, float)
         if self.heads[name]:
@@ -199,11 +214,15 @@ class Fit:
             for name in self.cars}}
 
 
-def fitted(shape) -> dict:
-    old = Directory("citycars")
-    return Fit(shape, {k["name"]: drawn_views(old, k, "image[%s]")
+def fitted(table: str, i: int) -> dict:
+    """What the `i`th shape of a table, which another process looks up,
+    comes to."""
+    table = TABLES[table]
+    shape = table.shapes[i]
+    old = Directory(table.family, FAMILIES[table.family])
+    return Fit(shape, {k["name"]: drawn_views(old, k, table.key + "[%s]")
                        for k in old.objects()
-                       if k["name"] in shape.names}).run().found()
+                       if k.get("name") in shape.names}).run().found()
 
 
 def written(found) -> str:
@@ -219,15 +238,19 @@ def written(found) -> str:
 def main() -> None:
     ap = argparse.ArgumentParser(
         description=__doc__, formatter_class=argparse.RawTextHelpFormatter)
+    ap.add_argument("table", choices=TABLES)
     ap.add_argument("names", nargs="*", metavar="NAME")
     ap.add_argument("-j", "--jobs", type=int)
     a = ap.parse_args()
-    found = json.loads(SPECS.read_text()) if a.names else {}
-    todo = [s for s in SHAPES if not a.names or set(a.names) & set(s.names)]
+    table, specs = TABLES[a.table], HERE / "specs" / f"{a.table}.json"
+    found = json.loads(specs.read_text()) if a.names else {}
+    todo = [i for i, s in enumerate(table.shapes)
+            if not a.names or set(a.names) & set(s.names)]
     with ProcessPoolExecutor(a.jobs) as pool:
-        found |= {s.names[0]: f for s, f in zip(
-            todo, pool.map(fitted, todo))}
-    SPECS.write_text(written({s.names[0]: found[s.names[0]] for s in SHAPES}))
+        found |= {table.shapes[i].names[0]: f for i, f in zip(
+            todo, pool.map(partial(fitted, a.table), todo))}
+    specs.write_text(written({s.names[0]: found[s.names[0]]
+                              for s in table.shapes}))
 
 
 if __name__ == "__main__":

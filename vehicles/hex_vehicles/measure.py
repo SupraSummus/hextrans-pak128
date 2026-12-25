@@ -3,9 +3,12 @@
     python3 -m vehicles.hex_vehicles.measure [--rev REV] [FAMILY|NAME ...]
 
 Writes one `specs/<family>.json` per directory in `FAMILIES`, except of the
-private cars (`fit.py`), or into them only the vehicles named, from the
+vehicles written by hand (`WRITTEN`), or into them only those named, from the
 sheets of the commit `REV`, the last one that has them; the bake
 (`scene.py`) reads only those files, never the sheets.
+
+The shape is a row of sections.  A vehicle whose nose or bonnet they cut
+into scattered steps is written instead (`scene.Table`).
 
 Four of the eight pak128 views show all that is measured, since a vehicle
 seen from straight ahead or straight aside is an elevation of itself:
@@ -75,7 +78,7 @@ from .reading import (
     FINE, Laid, Sheets, alike, bands, chosen, clusters, fit, fitted, nudged,
     overlaid, tried,
 )
-from .scene import FAMILIES, group, model
+from .scene import FAMILIES, TABLES, group, model
 from .sail import SHIPS
 from .ship import (
     BOWS, STERNS, bare, beam, housed, is_house, roof_of,
@@ -1105,8 +1108,13 @@ def measure(sheets: Sheets, keys) -> dict:
     return {"name": keys["name"], "states": states}
 
 
+# What is written by hand instead.
+WRITTEN = {*SHIPS, *(name for table in TABLES.values()
+                     for shape in table.shapes for name in shape.names)}
+
+
 def main() -> None:
-    families = [family for family in FAMILIES if family != "citycars"]
+    families = list(FAMILIES)
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--rev", default=REV)
     ap.add_argument("what", nargs="*", metavar="FAMILY|NAME",
@@ -1118,7 +1126,7 @@ def main() -> None:
         for family in families if left - set(families) else args.what:
             sheets = Sheets(args.rev, family)
             objects = [keys for keys in sheets.objects()
-                       if keys["name"] not in SHIPS]
+                       if keys["name"] not in WRITTEN]
             measured = [keys for keys in objects
                         if {family, keys["name"]} & set(args.what)]
             left -= {family, *(keys["name"] for keys in measured)}

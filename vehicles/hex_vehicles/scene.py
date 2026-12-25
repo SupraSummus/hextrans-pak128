@@ -1,6 +1,6 @@
 """Bakes every vehicle and private car for the hex grid, in twelve
-headings each, from what is in `specs/`: measures of the parts (`cars.py`,
-`fit.py`) of the private cars, sections (`measure.py`) of the others.
+headings each, from what is in `specs/`: measures of the parts (`fit.py`)
+of what is written (`Table`), sections (`measure.py`) of the others.
 
     python3 -m vehicles.hex_vehicles.scene            # all of them
     python3 -m vehicles.hex_vehicles.scene citycars   # one directory
@@ -13,12 +13,14 @@ import sys
 from concurrent.futures import ProcessPoolExecutor
 from functools import partial
 from pathlib import Path
+from typing import NamedTuple
 
 from tools.threed.sprite_diff import Sprite
 from tools.threed.sprite_kit import bake_headings, objects
 
-from . import bikes, body, cars, parts, plane, sail, ship, team, \
+from . import bikes, body, cars, heads, parts, plane, sail, ship, team, \
     transporter, vessels
+from .shapes import Shape, specs
 
 HERE = Path(__file__).resolve().parent
 REPO = HERE.parents[1]
@@ -38,6 +40,21 @@ FAMILIES = {
     "vehicles/ships-ferries": 250,
     "vehicles/trams": 128,
 }
+
+
+class Table(NamedTuple):
+    """Vehicles whose nose or bonnet sections cannot draw, such as cars and
+    some heads of trains: their parts are written by hand.  `fit.py` finds
+    the numbers, which are in `specs/` under the name of the table.
+    The rest is measured (`measure.py`)."""
+    family: str
+    key: str
+    shapes: list[Shape]
+
+
+TABLES = {"citycars": Table("citycars", "image", cars.SHAPES),
+          "heads": Table("vehicles/rail-psg+mail", "emptyimage",
+                         heads.SHAPES)}
 
 # What is of parts too thin to be found in a drawing.
 BY_HAND = {**{name: partial(sail.model, name) for name in sail.SHIPS},
@@ -125,11 +142,18 @@ def bake(family: str, dat: Path, specs) -> None:
 
 def specs_of(family: str) -> dict[str, dict]:
     """Name -> its measurements by state."""
-    path = HERE / "specs" / f"{family.rsplit('/', 1)[-1]}.json"
-    specs = json.loads(path.read_text())
-    if family == "citycars":
-        return {name: {"image": s} for name, s in cars.specs(specs).items()}
-    return {spec["name"]: spec["states"] for spec in specs}
+    def read(name):
+        return json.loads((HERE / "specs" / f"{name}.json").read_text())
+
+    out = {}
+    if family not in TABLES:
+        out = {spec["name"]: spec["states"]
+               for spec in read(family.rsplit("/", 1)[-1])}
+    for name, table in TABLES.items():
+        if table.family == family:
+            out |= {k: {table.key: s}
+                    for k, s in specs(table.shapes, read(name)).items()}
+    return out
 
 
 def group(family: str, keys) -> str:

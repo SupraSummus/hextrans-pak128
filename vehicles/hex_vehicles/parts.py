@@ -13,7 +13,7 @@ A part is `[paint, back, front]`, with a dict of what it has besides:
 `wheel`         it is round seen from the side
 
 in pixels of pak128's side view, where the numbers can be read off.
-`kinds.py` has the parts of the private cars.
+`shapes.py` says which vehicles have which.
 """
 from __future__ import annotations
 
@@ -30,6 +30,22 @@ from .body import sunlight
 
 # A pixel of the side view along, across and up, in world units.
 PIXEL = np.array([1.0, 1.0, 1 / math.cos(ELEV)]) / float(PIXELS_PER_UNIT)
+
+
+def hull(paint, back, front, **more):
+    return [paint, [*back], [*front], more]
+
+
+def box(paint, s0, s1, wide, z0, z1, **more):
+    return hull(paint, (s0, wide, z0, z1), (s1, wide, z0, z1), **more)
+
+
+def axles(s, d, p, row=(1, 0)):
+    """Wheels `d` high about `s`, one `p` from the middle on either side."""
+    return [box("tyre", s - d / 2, s + d / 2, 1, 0, d, p=p, wheel=True,
+                row=row),
+            box("hub", s - d / 2 + 1, s + d / 2 - 1, 1, 1, d - 1, p=p + 0.1,
+                wheel=True, row=row)]
 
 
 @lru_cache(None)
