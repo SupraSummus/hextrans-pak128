@@ -184,14 +184,13 @@ class Body:
         return self.fr.world(q[1] * PX, q[0] * PX, h * UP)
 
     def heights(self, z) -> list[float]:
-        """Of a `z` as the spec gives it: a number is from the ground or,
-        negative, from the top; a string from each floor, or with a "^"
-        from the top up."""
+        """Of a `z` as the spec gives it: a number is from the ground,
+        a string from each floor, or with a "^" from the top up."""
         if isinstance(z, str) and z[0] == "^":
             return [self.top + float(z[1:])]
         if isinstance(z, str):
             return [f + float(z) for f in self.floors]
-        return [z if z >= 0 else self.top + z]
+        return [z]
 
     def face(self, ring, colour, inside, shader=None):
         """Any convex face, `inside` a point behind it."""
@@ -205,6 +204,8 @@ class Body:
         for *plan, h0, h1, colour in body.get("boxes", ()):
             a0, a1, b0, b1 = (v * PX for v in plan)
             for low, high in zip(self.heights(h0), self.heights(h1)):
+                if not (a0 < a1 and b0 < b1 and low < high):
+                    raise ValueError(f"no such box: {plan, low, high}")
                 add_block(self.model, self.fr, b0, b1, a0, a1, low * UP,
                           high * UP, paint[colour])
         if "round" in body:
