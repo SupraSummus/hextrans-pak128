@@ -93,7 +93,10 @@ def square_model(name: str, k: int) -> Model:
 
 
 def square_firs() -> Model:
-    return firs().posed(SQUARE_STILL, SQUARE_VIEW, SUN_DIR)
+    m = Model()
+    for pts, colour in zip(*firs().posed(SQUARE_STILL, SQUARE_VIEW, SUN_DIR)):
+        m.add_quad(pts.tolist(), tuple(colour.tolist()))
+    return m
 
 
 def square_views():

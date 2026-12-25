@@ -3,6 +3,8 @@
 and keeps or lights the others at night, each by its exact RGB."""
 from __future__ import annotations
 
+from functools import lru_cache
+
 
 def _rgb(*codes: int):
     return tuple((c >> 16, c >> 8 & 255, c & 255) for c in codes)
@@ -28,6 +30,11 @@ def lit(colour, factor: float):
     """`colour` in light of `factor`: a player colour takes the step of
     its ramp nearest to it, a lamp or window stays as it is, and no other
     colour turns into a special one."""
+    return _lit(tuple(colour), factor)
+
+
+@lru_cache(1 << 16)
+def _lit(colour: tuple, factor: float):
     colour = tuple(int(c) for c in colour)
     for ramp in PLAYER:
         if colour in ramp:

@@ -226,30 +226,31 @@ def filled(im: np.ndarray) -> np.ndarray:
     """`im` with every clear pixel that has at least three of its four
     neighbours drawn, as those of glass, in their mean colour.  Else two
     panes alike score by whether they begin on the same pixel."""
-    on = np.pad(im[..., 3] > 0, 1)
-    rgb = np.pad(im[..., :3].astype(int), ((1, 1), (1, 1), (0, 0)))
-    sides = [(slice(0, -2), slice(1, -1)), (slice(2, None), slice(1, -1)),
-             (slice(1, -1), slice(0, -2)), (slice(1, -1), slice(2, None))]
-    n = sum(on[s].astype(int) for s in sides)
-    total = sum(rgb[s] * on[s][..., None] for s in sides)
-    gap = (n >= 3) & (im[..., 3] == 0)
+    on = np.pad(im[..., 3] > 0, 1).astype(np.uint8)
+    n = on[:-2, 1:-1] + on[2:, 1:-1] + on[1:-1, :-2] + on[1:-1, 2:]
+    y, x = np.nonzero((n >= 3) & (im[..., 3] == 0))
+    total = np.zeros((len(y), 3), int)
+    for v, u in ((y - 1, x), (y + 1, x), (y, x - 1), (y, x + 1)):
+        there = on[v + 1, u + 1] > 0
+        total[there] += im[v[there], u[there], :3]
     out = im.copy()
-    out[gap, :3] = total[gap] // n[gap][:, None]
-    out[gap, 3] = 255
+    out[y, x, :3] = total // n[y, x][:, None]
+    out[y, x, 3] = 255
     return out
 
 
 def score(ref: np.ndarray, got: np.ndarray) -> dict[str, float]:
     ref, got = filled(ref), filled(got)
     a, b = ref[..., 3] > 0, got[..., 3] > 0
-    off = np.abs(ref[..., :3].astype(int) - got[..., :3]).max(-1)
+    both = a & b
+    off = np.abs(ref[both][:, :3].astype(int) - got[both][:, :3]).max(-1)
     either = (a | b).sum()
 
     def size(mask, axis):
         on = np.nonzero(mask.any(axis))[0]
         return on[-1] - on[0] + 1
-    return {"shape": (a & b).sum() / either,
-            "colour": (a & b & (off <= NEAR)).sum() / either,
+    return {"shape": both.sum() / either,
+            "colour": (off <= NEAR).sum() / either,
             "height": size(b, 1) / size(a, 1),
             "width": size(b, 0) / size(a, 0)}
 
