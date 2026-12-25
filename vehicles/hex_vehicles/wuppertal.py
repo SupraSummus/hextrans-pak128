@@ -1,14 +1,11 @@
 """The ends of the cars of the Wuppertal Suspension Railway.  Their sides are
 measured, but pak128 has no view along the rail to measure an end in, only
-glimpses of it from the corners.  So each is written as in `parts.py`: a
+glimpses of it from the corners.  So each is written (`mended.py`): a
 driver's front, its stripes those of the side, or the bellows between the
 sections of a train."""
 from __future__ import annotations
 
-from tools.threed.sprite_kit import Body
-
-from . import body
-from .parts import PIXEL, box, hull, put
+from .parts import box, hull
 
 GLASS = (86, 100, 110)
 ROOF = (128, 128, 64)
@@ -71,13 +68,3 @@ ENDS = {"yoshi_wup01": (VIOLET, cab), "yoshi_wup02": (VIOLET, VIOLET),
         "yoshi_wup196501": (GREY, front(BLUE)),
         "yoshi_wup196502": (GREY, GREY),
         "yoshi_wup196503": (front(BLUE), GREY)}
-
-
-def build(name: str, spec) -> Body:
-    """A car: what is measured of it between the ends, and those."""
-    first, *middle, last = spec["sections"]
-    m = body.build({**spec, "sections": middle})
-    size = spec["w"] / PIXEL[1], middle[0]["h"][0] / PIXEL[2]
-    for end, (tip, inner) in zip(ENDS[name], (first["s"], last["s"][::-1])):
-        put(m, end(inner / PIXEL[0], tip / PIXEL[0], *size))
-    return m

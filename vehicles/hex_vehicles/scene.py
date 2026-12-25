@@ -18,8 +18,8 @@ from typing import NamedTuple
 from tools.threed.sprite_diff import Sprite
 from tools.threed.sprite_kit import bake_headings, objects
 
-from . import bikes, body, cars, heads, lorries, parts, plane, sail, ship, \
-    steam, team, transporter, vessels, wagons, wuppertal
+from . import bikes, body, cars, heads, lorries, mended, parts, \
+    plane, sail, ship, steam, team, transporter, vessels, wagons
 from .loads import loaded
 from .shapes import Shape, specs
 
@@ -99,7 +99,7 @@ def model(family: str, keys, spec, empty=None):
         return m
     if family == "vehicles/monorail":
         bare = {**spec, "posts": [], "arms": []}
-        m = wuppertal.build(name, bare) if name in wuppertal.ENDS \
+        m = mended.build(name, bare) if name in mended.VEHICLES \
             else body.build(bare)
         body.hang(m, spec, BEAM)
         return m
@@ -108,6 +108,8 @@ def model(family: str, keys, spec, empty=None):
         spec = {**spec, "posts": [
             body.abreast(post, 0.4, spec["w"]) if post[4] and not post[5]
             else post for post in spec["posts"]]}
+    if name in mended.VEHICLES:
+        return mended.build(name, spec)
     if name in transporter.FRAMES:
         return transporter.build(name, spec, empty or spec)
     if name in vessels.RACKS:
