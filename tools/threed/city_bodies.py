@@ -28,14 +28,19 @@ those of the spec's `paint`, by name.
               darker than its light explains
     open      the walls that are not there, since another body goes on
     courses   `(z, height, out, colour)`: ledges all round
-    rail      `(height, colour)`: a balustrade round the top
+    rail      `(height, colour)`: a balustrade round the top, but where it
+              is open
     windows   `on` each of the walls numbered, `at` from their left ends, at
               the height `z` or each of a list, `size`; `rim` and `hood` are
-              painted round and over the glass, `reveal`, `(colour, right)`,
-              the shadow at its foot and its left or right side, `shutters`
-              `(width, colour)` beside it, `glass` its colour if that is not
-              the paint `glass`, and null where one looks through, under an
-              arcade
+              painted round and over the glass, `shutters` `(width, colour)`
+              beside it, `glass` its colour if that is not the paint `glass`,
+              and null where one looks through, under an arcade; a later one
+              is painted over an earlier
+    depth     of a window, how far its glass lies behind the wall, 0 by
+              default: 1 for a sash in its reveal, 5 for a loggia.  `jamb`
+              and `sill` are the colours beside and under it if not the
+              wall's.  The glass is a wall in its turn, with `windows` of
+              its own, `at` and `z` from its left end and its foot
     roof      `line`, `(in, up)` from the eaves, on all walls but the
               `gables`, flat over its end; `clips`, `(gable, h)`, hip one
               from `h` over the eaves on; `eaves` how far it stands out,
@@ -63,6 +68,9 @@ from .textures import cloud, felt
 PX = 2 * PLOT / 64
 UP = float(2 * PLOT / (PIXELS_PER_UNIT * np.cos(ELEV)))
 RIM = 1.0
+# The centre of a pixel often falls on the edge of a window: on one side it
+# is in and on the other out, whatever the last bit says.
+TIE = 0.01
 
 
 def add_bodies(model, fr: Frame, spec: dict) -> None:
@@ -204,16 +212,16 @@ class Body:
     def at(self, q, h):
         return self.fr.world(q[1] * PX, q[0] * PX, h * UP)
 
-    def heights(self, z) -> list[float]:
-        """Of a `z` as the spec gives it: a number is from the ground,
+    def heights(self, z, foot=0) -> list[float]:
+        """Of a `z` as the spec gives it: a number is from the `foot`,
         a string from each floor, or with a "^" from the top up."""
         if isinstance(z, list):
-            return [h for one in z for h in self.heights(one)]
+            return [h for one in z for h in self.heights(one, foot)]
         if isinstance(z, str) and z[0] == "^":
             return [self.top + float(z[1:])]
         if isinstance(z, str):
             return [f + float(z) for f in self.floors]
-        return [z]
+        return [foot + z]
 
     def face(self, ring, colour, inside, shader=None):
         """Any convex face, `inside` a point behind it."""
@@ -245,7 +253,8 @@ class Body:
                 continue
             self.face([(w.c, foot), (w.d, foot), (w.d, self.top),
                        (w.c, self.top)], paint[body["wall"]],
-                      (self.middle, foot), self.shader(i, w))
+                      (self.middle, foot), self.wall(i, w))
+            self.recesses(w, self.windows(i), 0, body["wall"])
         for z, h, out, colour in body.get("courses", ()):
             for low in self.heights(z):
                 self.prism(grown(outline, out), low, low + h, paint[colour])
@@ -271,7 +280,10 @@ class Body:
 
     def rail(self, outline, high, colour):
         colour, local = np.array(self.paint[colour], float), self.fr.local
-        for w in walls_of(outline):
+        for i, w in enumerate(walls_of(outline)):
+            if i in self.body.get("open", ()):
+                continue
+
             def shader(wx, wy, sx, sy, wz, w=w):
                 b, a = local(wx, wy)
                 u = (a / PX - w.c[0]) * w.along[0] \
@@ -286,8 +298,11 @@ class Body:
             for q in (self.middle, w.point(w.length / 2, -9)):
                 self.face(ring, colour, (q, self.top), shader)
 
-    def shader(self, i: int, wall: Wall):
-        """The wall `i` with what is painted on it."""
+    def windows(self, i: int) -> list[dict]:
+        return [g for g in self.body.get("windows", ()) if i in g["on"]]
+
+    def wall(self, i: int, wall: Wall):
+        """The shader of the wall `i`."""
         body, paint = self.body, self.paint
         some = [(0, 99, low, low + h, paint[c], False)
                 for z, h, c in body.get("bands", ())
@@ -296,18 +311,20 @@ class Body:
             w, c = body["posts"]
             some += [(u, u + w, 0, 999, paint[c], False)
                      for u in (0, wall.length - w)]
-        for g in body.get("windows", ()):
-            if i not in g["on"]:
-                continue
-            w, h = g["size"]
-            for low in self.heights(g["z"]):
-                for u in g["at"]:
-                    some += self.window(g, u - w / 2, u + w / 2, low, low + h)
+        return self.painted(wall, body["wall"], some, self.windows(i), 0, i)
+
+    def painted(self, wall: Wall, base, some, windows, foot, i=None):
+        """The shader of a wall in the colour `base` under `some` patches,
+        `(from, to, low, high, colour, arched)`, and its `windows`; that of
+        the body itself, `i`, is also of brick or timber."""
+        some = [*some, *(part for g in windows for where in self.places(g, foot)
+                         for part in self.window(g, *where))]
         some = [(*q[:4], q[4] and np.array(q[4], float), q[5]) for q in some]
+        paint, body = self.paint, self.body if i is not None else {}
         frame, brick = body.get("timber"), body.get("brick")
-        base, local = np.array(paint[body["wall"]], float), self.fr.local
+        base, local = np.array(paint[base], float), self.fr.local
         (a0, b0), (da, db) = wall.c, wall.along
-        shade = body.get("shade", 1) if abs(db) > abs(da) else 1
+        shade = self.shade(wall)
 
         def shader(wx, wy, sx, sy, wz):
             b, a = local(wx, wy)
@@ -330,18 +347,29 @@ class Body:
                     r = (u1 - u0) / 2
                     m &= np.hypot(u - u0 - r, np.maximum(
                         h - high + r, 0)) < r
-                if colour is None:
-                    solid[m] = False
-                else:
+                solid[m] = colour is not None
+                if colour is not None:
                     rgb[m] = colour
             n = hash_noise01(sx.astype(np.uint32), sy.astype(np.uint32))
             return rgb * (shade * (0.94 + 0.12 * n))[:, None], solid
         shader.wants_z = True
         return shader
 
+    def shade(self, wall: Wall) -> float:
+        da, db = wall.along
+        return self.body.get("shade", 1) if abs(db) > abs(da) else 1
+
+    def places(self, g: dict, foot):
+        """`(from, to, low, high)` of the windows `g` of a wall that stands
+        on `foot`."""
+        w, h = g["size"]
+        return [(u - w / 2 - TIE, u + w / 2 - TIE, low - TIE, low + h - TIE)
+                for low in self.heights(g["z"], foot) for u in g["at"]]
+
     def window(self, g: dict, u0, u1, low, high):
-        """`(from, to, low, high, colour, arched)` of its parts."""
-        paint, arch = self.paint | {None: None}, g.get("arch", False)
+        """`(from, to, low, high, colour, arched)` of its parts in the
+        plane of the wall."""
+        paint, arch = self.paint, g.get("arch", False)
         parts = []
         if "hood" in g:
             h, c = g["hood"]
@@ -354,21 +382,52 @@ class Body:
         if "rim" in g:
             parts += [(u0 - RIM, u1 + RIM, low - RIM, high + RIM,
                        paint[g["rim"]], arch)]
-        parts += [(u0, u1, low, high, paint[g.get("glass", "glass")], arch)]
-        if "bar" in g:
-            # A transom, and as many posts as there are `leaves` but one.
-            c, n = paint[g["bar"]], g.get("leaves", 1)
-            up = low + 0.65 * (high - low)
-            parts += [(u0, u1, up, up + 1, c, False)]
-            for k in range(1, n):
-                u = u0 + (u1 - u0) * k / n
-                parts += [(u - 0.6, u + 0.6, low, high, c, False)]
-        if "reveal" in g:
-            c, right = g["reveal"]
-            u, c = u1 - RIM if right else u0, paint[c]
-            parts += [(u, u + RIM, low, high, c, False),
-                      (u0, u1, low, low + RIM, c, False)]
-        return parts
+        if g.get("depth"):
+            return [*parts, (u0, u1, low, high, None, arch)]
+        glass = g.get("glass", "glass")
+        return [*parts, (u0, u1, low, high, glass and paint[glass], arch),
+                *self.bars(g, u0, u1, low, high)]
+
+    def bars(self, g: dict, u0, u1, low, high):
+        """A transom, and as many posts as there are `leaves` but one."""
+        if "bar" not in g:
+            return []
+        c, n = self.paint[g["bar"]], g.get("leaves", 1)
+        up = low + 0.65 * (high - low)
+        return [(u0, u1, up, up + 1, c, False)] + [
+            (u - 0.6, u + 0.6, low, high, c, False)
+            for u in (u0 + (u1 - u0) * k / n for k in range(1, n))]
+
+    def recesses(self, wall: Wall, windows, foot, jamb) -> None:
+        """What is seen through the deep ones of the `windows`: the jambs,
+        and the pane, which is a wall in its turn."""
+        for g in windows:
+            if not g.get("depth"):
+                continue
+            side, glass = g.get("jamb", jamb), g.get("glass", "glass")
+            sill = g.get("sill", side)
+            for u0, u1, low, high in self.places(g, foot):
+                pane = Wall(*(wall.point(u, g["depth"]) for u in (u0, u1)))
+                c, d = wall.point(u0), wall.point(u1)
+                for e, q, out in ((c, pane.c, u0 - 9), (d, pane.d, u1 + 9)):
+                    self.face([(e, low), (q, low), (q, high), (e, high)],
+                              [self.shade(Wall(e, q)) * v
+                               for v in self.paint[side]],
+                              (wall.point(out), low))
+                # One on the ground lies on the floor of the body.
+                for h, inside, floor in ((low + 2 * TIE, low - 9, sill),
+                                         (high, high + 9, side)):
+                    self.face([(q, h) for q in (c, d, pane.d, pane.c)],
+                              self.paint[floor], (c, inside))
+                if glass is None:
+                    continue
+                mine = g.get("windows", ())
+                self.face([(pane.c, low), (pane.d, low), (pane.d, high),
+                           (pane.c, high)], self.paint[glass],
+                          (pane.point(0, 9), low),
+                          self.painted(pane, glass, self.bars(
+                              g, 0, u1 - u0, low, high), mine, low))
+                self.recesses(pane, mine, low, glass)
 
     def roof(self, outline, roof: dict) -> None:
         colour = self.paint[roof["colour"]]
@@ -433,7 +492,7 @@ class Body:
                            (wall.point(v * k), high(w.point(v))),
                            (wall.point(u * k), high(w.point(u)))],
                           self.paint[self.body["wall"]], low,
-                          self.shader(i, wall))
+                          self.wall(i, wall))
                 if "verge" in roof:
                     add_beam(self.model, *(self.at(wall.point(x * k), high(
                         w.point(x))) for x in (u, v)), 1.5 * PX,
