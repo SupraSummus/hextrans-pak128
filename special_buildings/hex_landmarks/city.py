@@ -785,8 +785,8 @@ def observatory(model, fr):
     f = along(fr, c, 0.0, 78)
     add_block(model, f, 0.36, 0.44, -0.06, 0.06, 0.0, 0.24, (170, 140, 100))
     on_wall(model, f, "s", 0.44, (0.0,), 0.08, 0.0, 0.2, (104, 44, 30))
-    for s, p, h, q in ((0.44, -0.42, 0.36, 0.15), (-0.32, -0.5, 0.42, 0.17),
-                       (-0.5, -0.36, 0.42, 0.15)):
+    for s, p, h, q in ((0.46, -0.44, 0.46, 0.17), (-0.32, -0.5, 0.42, 0.17),
+                       (-0.5, -0.36, 0.42, 0.15), (-0.46, 0.46, 0.46, 0.17)):
         broadleaf(model, fr, s, p, h, q, (88, 124, 48))
     green = (78, 96, 44)
     hedge(model, fr, 0.5, 0.56, -0.3, 0.3, 0.07, green)
@@ -813,7 +813,7 @@ def old_gate(model, fr):
     archway(model, fr, s0, s1, arch_curve(a0, a1, 0.3, 0.46), 0.8, stone,
             shader=coat)
     on_wall(model, fr, "p", a1, (ps,), s1 - s0 - 0.02, 0.0, 0.31,
-            (136, 116, 90), 0.002)
+            (112, 98, 80), 0.002)       # in the shade
     brown, rim = (120, 100, 80), shade(stone, 1.1)
     arches(model, fr, "s", s1, (0.05, 0.17, 0.25, 0.37), 0.06, 0.72, brown,
            rim, z0=0.56)
@@ -951,36 +951,34 @@ def old_house(model, fr):
 def clock_tower(model, fr):
     """A white tower in three tiers with red railings, a golden clock
     storey and a red pointed roof."""
-    white, red = (224, 222, 208), (150, 30, 50)
+    white, red = (234, 232, 206), (150, 30, 50)
     paved(model, fr, (112, 130, 58), lines=[
         (0.0, 0.0, 0.6 * a, 0.6 * b, 0.1, COBBLE)
         for a, b in CORNERS], discs=[(0.0, 0.0, 0.44, COBBLE)],
         swept=[trail([(0.0, 0.0), (PLOT * a, PLOT * b)], 0.12, 0.9)
                for a, b in CORNERS])
-    for r0, r1, z0, z1 in ((0.34, 0.3, 0.0, 0.21), (0.255, 0.24, 0.21, 0.56),
-                           (0.24, 0.235, 0.56, 0.93)):
+    for r0, r1, z0, z1 in ((0.33, 0.27, 0.0, 0.21), (0.235, 0.21, 0.21, 0.56),
+                           (0.205, 0.19, 0.56, 0.93)):
         add_frustum(model, fr, 0, 0, r0, r1, z0, z1, white, n=20)
-        add_frustum(model, fr, 0, 0, r1 + 0.02, r1 + 0.02, z1 - 0.02, z1, red,
-                    n=20)
-        railing(model, fr, 0, 0, r1 + 0.015, z1, 0.045, red, n=20)
+        add_frustum(model, fr, 0, 0, r1, r1 + 0.03, z1 - 0.04, z1, white, n=20)
+        railing(model, fr, 0, 0, r1 + 0.025, z1, 0.045, red, n=20)
     f = viewer(fr)
-    for r, zs, w, h in ((0.33, (0.05,), 0.075, 0.11),
-                        (0.25, (0.27, 0.41), 0.045,
-                                                      0.1),
-                        (0.238, (0.62, 0.77), 0.045, 0.1)):
+    for r, zs, w, h in ((0.31, (0.05,), 0.075, 0.11),
+                        (0.225, (0.27, 0.41), 0.045, 0.1),
+                        (0.2, (0.62, 0.77), 0.045, 0.1)):
         for a in (-68, -36, -12, 12, 36, 68):
             for z in zs:
                 on_wall(model, along(f, 0, 0, a), "s", r, (0.0,), w, z, z + h,
                         (74, 88, 108), 0.006)
-    on_wall(model, f, "s", 0.34, (0.0,), 0.13, 0.0, 0.17, white, 0.012)
-    on_wall(model, f, "s", 0.34, (0.0,), 0.08, 0.0, 0.14, (124, 36, 32), 0.02)
+    on_wall(model, f, "s", 0.325, (0.0,), 0.13, 0.0, 0.17, white, 0.012)
+    on_wall(model, f, "s", 0.325, (0.0,), 0.08, 0.0, 0.14, (124, 36, 32), 0.02)
     for a in (-32, 32):
         add_spheroid(model, along(f, 0, 0, a), 0.27, 0.0, 0.3, 0.04, RED,
                      rings=4, n=8)
-    add_frustum(model, fr, 0, 0, 0.215, 0.225, 0.93, 1.1, white, n=20)
+    add_frustum(model, fr, 0, 0, 0.175, 0.195, 0.93, 1.1, white, n=20)
     for k in range(20):
         a = math.tau * k / 20
-        limb(model, fr, [(0.225 * math.cos(a), 0.225 * math.sin(a), z)
+        limb(model, fr, [(0.19 * math.cos(a), 0.19 * math.sin(a), z)
                          for z in (0.97, 1.09)], 0.02, shade(white, 0.8))
     clock, gold = (224, 186, 62), (206, 160, 40)
     add_block(model, fr, -0.14, 0.14, -0.14, 0.14, 1.08, 1.34, clock)

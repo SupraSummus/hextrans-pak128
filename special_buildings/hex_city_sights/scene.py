@@ -234,7 +234,7 @@ def library():
     cornice(model, fr, s0, s1, -w, w, 0.25, WHITE, out=0.012, h=0.02)
     cornice(model, fr, s0, s1, -w, w, 0.53, (226, 230, 232), out=0.03, h=0.025)
     ring_solid(model, fr, rect(s0, s1, -w, w), 0.55,
-               rect(s0 + 0.34, s1 - 0.34, -w + 0.34, w - 0.34), 0.66, SLATE,
+               rect(s0 + 0.34, s1 - 0.34, -w + 0.34, w - 0.34), 0.73, SLATE,
                side_shader=roofing(side, (112, 120, 120)))
     mid = (s0 + s1) / 2
     for deg, s, p, n, length in ((0, s1, 0, 14, 2 * w), (180, s0, 0, 14, 2 * w),

@@ -207,6 +207,9 @@ def fence_ring(model, fr: Frame, s, p, r, colour, h, *, n=24):
     fence_round(model, ring, colour, h=h, post_every=0.045)
 
 
+FLOWERS = (108, 120, 40), (244, 190, 60), (226, 110, 40)
+
+
 def fountains(model, fr):
     """An angel over four fountains."""
     z = plinth(model, fr, (126, 116, 62), blotch=0.5, zones=[
@@ -215,6 +218,10 @@ def fountains(model, fr):
         for a, b in CORNERS])
     for a, b in CORNERS:
         jet(model, fr, 0.21 * a, 0.21 * b, z, 0.17)
+    for k in range(4):
+        add_block(model, along(fr, 0, 0, 90 * k), 0.1, 0.32, -0.11, 0.11, z,
+                  z + 0.025, FLOWERS[0], top_shader=flowers(*FLOWERS),
+                  side_shader=flowers(*FLOWERS))
     add_block(model, fr, -0.1, 0.1, -0.1, 0.1, z, z + 0.24, (176, 156, 128),
               side_shader=speckle_shader((176, 156, 128)))
     f, z = viewer(fr), z + 0.24
