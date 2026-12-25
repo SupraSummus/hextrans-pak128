@@ -19,7 +19,7 @@ from tools.threed.sprite_diff import Sprite
 from tools.threed.sprite_kit import bake_headings, objects
 
 from . import bikes, body, buses, cars, heads, lorries, mended, parts, \
-    plane, sail, ship, steam, team, transporter, vessels, wagons
+    plane, sail, ship, steam, team, vessels, wagons
 from .loads import loaded
 from .shapes import Shape, specs
 
@@ -46,9 +46,8 @@ FAMILIES = {
 class Table(NamedTuple):
     """Vehicles whose nose or bonnet sections cannot draw, such as cars,
     lorries and some heads of trains: their parts are written by hand.
-    `fit.py` finds the rest, which is in `specs/` under the name of the
-    table.
-    The rest is measured (`measure.py`)."""
+    `fit.py` finds their light and paints, which are in `specs/` under the
+    name of the table.  All other vehicles are measured (`measure.py`)."""
     family: str
     key: str
     shapes: list[Shape]
@@ -70,54 +69,32 @@ TABLES = {"buses": Table("vehicles/road-psg+mail", "emptyimage",
 BY_HAND = {**{name: partial(sail.model, name) for name in sail.SHIPS},
            **{name: partial(bikes.model, name) for name in bikes.BIKES},
            "Horse_Carriage_For_2_public": team.fiacre}
+# What has something by hand on or in place of a measured body.
+PARTLY = {name: partial(own.build, name)
+          for own, names in ((mended, mended.VEHICLES),
+                             (team, (*team.TEAMS, *team.CARRIAGES)),
+                             (vessels, vessels.RACKS)) for name in names}
 
 # Underside of the rail a monorail hangs from.
 BEAM = 0.46
 
 
-def tank(name: str, keys) -> bool:
-    return keys.get("freight", "").lower() == "oel" or "tank" in name.lower()
-
-
-def barrel(spec) -> list[int]:
-    """The sections of a tank: the longest and what is as high."""
-    longest = max(spec["sections"], key=lambda sec: sec["s"][1] - sec["s"][0])
-    return [i for i, sec in enumerate(spec["sections"])
-            if abs(max(sec["h"]) - max(longest["h"])) < 0.02]
-
-
-def model(family: str, keys, spec, empty=None):
+def model(family: str, keys, spec):
     """The model of one state of an object: `keys` of its `.dat`, `spec`
-    from its measurements, `empty` those of it without freight."""
+    from its measurements."""
     if "parts" in spec:
         return parts.build(spec)
     name = keys["name"]
-    engine = keys.get("engine_type", "").lower()
     if family == "vehicles/airplanes":
         return plane.build(name, spec)
     if family.startswith("vehicles/ships"):
         return ship.model(name, spec)
-    if m := team.model(name, spec):
-        return m
+    build = PARTLY.get(name, body.build)
     if family == "vehicles/monorail":
-        bare = {**spec, "posts": [], "arms": []}
-        m = mended.build(name, bare) if name in mended.VEHICLES \
-            else body.build(bare)
+        m = build({**spec, "posts": [], "arms": []})
         body.hang(m, spec, BEAM)
         return m
-    if family.startswith("vehicles/road") and engine == "electric":
-        # Over a road there are two wires, so a pole for each.
-        spec = {**spec, "posts": [
-            body.abreast(post, 0.4, spec["w"]) if post[4] and not post[5]
-            else post for post in spec["posts"]]}
-    if name in mended.VEHICLES:
-        return mended.build(name, spec)
-    if name in transporter.FRAMES:
-        return transporter.build(name, spec, empty or spec)
-    if name in vessels.RACKS:
-        return body.build(vessels.racked(name, spec))
-    return body.build(spec, round_=barrel(spec) if tank(name, keys)
-                      else spec.get("round", ()))
+    return build(spec)
 
 
 def states_of(family: str, keys, specs) -> dict:
@@ -130,7 +107,7 @@ def states_of(family: str, keys, specs) -> dict:
     own = specs.get(name, {})
     if own.get("emptyimage", {}).get("parts"):
         own = loaded(keys, own["emptyimage"])
-    return {key: partial(model, family, keys, spec, own.get("emptyimage"))
+    return {key: partial(model, family, keys, spec)
             for key, spec in own.items()}
 
 

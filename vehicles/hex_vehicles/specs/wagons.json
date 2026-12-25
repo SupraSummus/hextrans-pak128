@@ -46,4 +46,8 @@
  "Stahlwagen_0": {
   "measures": {"side_away": 0.8, "side_facing": 0.8, "end_away": 0.95, "end_facing": 0.65},
   "paints": {
-   "Stahlwagen_0": {"wheel": [0, 0, 0], "bogie": [44, 44, 44], "frame": [0, 0, 0], "floor": [188, 189, 189], "stake": [96, 132, 167], "red": [255, 33, 29], "load": [192, 161, 151], "load_gap": [156, 125, 115]}}}}
+   "Stahlwagen_0": {"wheel": [0, 0, 0], "bogie": [44, 44, 44], "frame": [0, 0, 0], "floor": [188, 189, 189], "stake": [96, 132, 167], "red": [255, 33, 29], "load": [192, 161, 151], "load_gap": [156, 125, 115]}}},
+ "Autotransportwagen": {
+  "measures": {"side_away": 0.7, "side_facing": 0.8, "end_away": 0.85, "end_facing": 0.75},
+  "paints": {
+   "Autotransportwagen": {"wheel": [76, 76, 76], "under": [16, 16, 16], "floor": [136, 171, 211], "rail": [136, 171, 211], "deck": [156, 190, 233], "post": [116, 151, 189], "brace": [96, 132, 167], "red": [255, 33, 29], "load_tyre": [26, 26, 26], "load_glass": [40, 52, 50], "load_red": [142, 10, 24], "load_yellow": [224, 212, 104], "load_cream": [240, 216, 176], "load_blue": [56, 100, 180], "load_navy": [0, 86, 150], "load_beige": [216, 186, 144], "load_violet": [128, 96, 208], "load_green": [44, 190, 142], "load_purple": [136, 30, 100], "load_orange": [250, 68, 0], "load_plum": [130, 80, 140], "load_maroon": [96, 20, 32], "load_olive": [160, 152, 70], "load_leaf": [40, 160, 50]}}}}

@@ -7,8 +7,9 @@ from itertools import product
 
 from tools.threed.special_colours import PLAYER
 
+from .decks import PAINTS, cars, decks
 from .parts import box, drum
-from .shapes import made, on, shape, shine, tank
+from .shapes import made, on, shape, shine, tank, wheels
 
 BLUE, _ = PLAYER                # from the darkest
 BLACK = (0, 0, 0)
@@ -186,4 +187,15 @@ SHAPES = [
                box("load_gap", -18, 25, 1, 7, 8, p=4)),
           "Stahlwagen_0", frame=BLACK, wheel=BLACK, bogie=(44, 44, 44),
           stake=BLUE[3], load=(192, 161, 151), load_gap=(156, 125, 115)),
+    shape(made(8.8, wheels(-15, -11, 18, 22, d=3, within=0.6,
+                           paints=("wheel",)),
+               box("under", -19, 26, 8, 0.6, 3.4),
+               decks(-20, 27, 4, 10, -19, 0, 6, 25,
+                     braces=((-18, 0), (25, 7))),
+               cars(4, 11.5, ("load_leaf", -14), ("load_olive", -2),
+                    ("load_maroon", 9), ("load_plum", 21)),
+               cars(10, 11.5, ("load_orange", -14), ("load_violet", -2),
+                    ("load_green", 9), ("load_purple", 21))),
+          "Autotransportwagen", **PAINTS, floor=BLUE[5], under=(16, 16, 16),
+          wheel=(76, 76, 76)),
 ]
