@@ -2,9 +2,7 @@
 the modern block with the stair in a steel cage.
 
 `s` runs towards the front, the lower left of the original's screen, and
-`p` along it towards the lower right.  Two hexes are 1.0 deep where they
-meet and the original's tile 1.24, so the strips of ground before and
-behind the houses are narrower here.
+`p` along it towards the lower right.
 """
 from __future__ import annotations
 
@@ -26,7 +24,9 @@ from .slab import TILE
 
 PAIR = (2, 1)
 MIDDLE = turned_frame(PAIR, 120)
-DEPTH = 0.51        # half of the plot's
+DEPTH = 0.51        # half of the modern one's plot, where the hexes meet
+# The original's two tiles; `Site.shrink` brings them inside the hexes.
+PLOT = MIDDLE, TILE / 2, TILE
 
 
 # --- The old one --------------------------------------------------------------
@@ -65,14 +65,13 @@ def old_house(model, fr, s0, s1, p0, p1, ridge, hip, coat):
 
 def old_post():
     model = Model()
-    ground(model, (MIDDLE, DEPTH, TILE), yard(
+    ground(model, PLOT, yard(
         MIDDLE, (112, 138, 66), blotch=0.3, grain=0.3, zones=(
             (0.4, 1.0, -TILE, 0.8, (150, 150, 150)),
             (0.2, 1.0, -0.3, 0.17, (150, 150, 150)))))
     fr = MIDDLE
     coat = render_coat(fr, CREAM, stain=0.05)
-    # With its eaves it fills the hexes where they meet.
-    back, inner, front = -0.435, 0.3, 0.475
+    back, inner, front = -0.48, 0.33, 0.52
     a0, a1, b0, b1 = -0.96, -0.32, 0.18, 0.785      # the two wings
     side = along(fr, 0, 0, 90)      # its `s` is our `p`, its `p` our `-s`
     old_house(model, side, a0, b1, -inner, -back, 1.15, 0.4, coat)
@@ -89,7 +88,8 @@ def old_post():
         if z > 0.1:
             lights(model, fr, "s", inner, [0.0], 0.085, z, h)
     lights(model, fr, "back s", back, (-0.24, -0.06, 0.12), 0.085, *FLOORS[2])
-    porch(model, back, -0.06)
+    e, gate = TILE / 2 - 0.03, -0.06
+    porch(model, fr, back, gate)
     # The door between the wings, its canopy and the sign over it.
     gateway(model, fr, "s", inner, 0.0, 0.12, 0.25, leaf=(206, 188, 226),
             frame=(70, 58, 60))
@@ -111,11 +111,11 @@ def old_post():
     brick = (128, 96, 80)
     add_block(model, fr, -0.03, 0.08, -0.42, -0.31, 0.9, 1.19, brick,
               side_shader=masonry(fr, brick, h=0.025, w=0.05))
-    # The wall round the garden, open before the house and beside it.
-    for line in (((-0.475, -1.2), (0.475, -1.2), (0.475, -1.0)),
-                 ((0.475, 0.84), (0.475, 1.2)),
-                 ((0.3, 1.2), (-0.475, 1.2), (-0.475, 0.84)),
-                 ((-0.475, -1.0), (-0.475, -1.2))):
+    # The wall round the garden, open before the house and beside it, a lamp
+    # on either side of the street gate.
+    for line in (((-e, gate - 0.33), (-e, -1.2), (e, -1.2), (e, -1.0)),
+                 ((e, 0.84), (e, 1.2)),
+                 ((0.3, 1.2), (-e, 1.2), (-e, gate + 0.33))):
         for (s0, p0), (s1, p1) in zip(line, line[1:]):
             s0, s1 = sorted((s0, s1))
             p0, p1 = sorted((p0, p1))
@@ -123,6 +123,11 @@ def old_post():
             add_block(model, MIDDLE, s0 - t, s1 + t, p0 - t, p1 + t, 0.0, 0.1,
                       STONE, side_shader=masonry(MIDDLE, STONE, h=0.04,
                                                  w=0.09))
+    green = (70, 116, 98)
+    for p in (gate - 0.33, gate + 0.33):
+        limb(model, fr, [(-e, p, 0.0), (-e, p, 0.22)], 0.024, green)
+        add_frustum(model, fr, -e, p, 0.045, 0.012, 0.22, 0.27, green,
+                    n=8)
     green = (96, 146, 44)
     for s, p, h in ((0.2, 1.0, 0.62), (-0.24, 1.05, 0.62), (0.26, -1.05, 0.66),
                     (-0.14, -1.08, 0.66)):
@@ -130,19 +135,19 @@ def old_post():
     return model
 
 
-def porch(model, wall, mid):
+def porch(model, fr, wall, mid):
     """The street door, in a bay that bows out of the back under a flat
-    roof.  The hexes leave it less depth than the original has."""
+    roof."""
     w, bow = 0.33, 0.055
     plan = [(wall, mid - w), (wall - bow, mid - w / 3),
             (wall - bow, mid + w / 3), (wall, mid + w)]
     top = [(s - 0.01, p) for s, p in plan]
     for outline, z0, z1, colour in ((plan, 0.0, 0.53, CREAM),
                                     (top, 0.53, 0.59, (150, 152, 154))):
-        add_solid(model, [MIDDLE.world(*q, z0) for q in outline],
-                  [MIDDLE.world(*q, z1) for q in outline], colour)
+        add_solid(model, [fr.world(*q, z0) for q in outline],
+                  [fr.world(*q, z1) for q in outline], colour)
     for k, ((s0, p0), (s1, p1)) in enumerate(zip(plan, plan[1:])):
-        f = along(MIDDLE, (s0 + s1) / 2, (p0 + p1) / 2,
+        f = along(fr, (s0 + s1) / 2, (p0 + p1) / 2,
                   180 - math.degrees(math.atan2(s1 - s0, p1 - p0)))
         if k == 1:
             gateway(model, f, "s", 0.0, 0.0, 0.11, 0.22,
@@ -152,13 +157,9 @@ def porch(model, wall, mid):
         lights(model, f, "s", 0.0, [0.0], 0.14, 0.32, 0.16)
         on_wall(model, f, "s", 0.0, [0.0], 0.18, 0.25, 0.29, (250, 206, 20),
                 0.012)
-    green = (70, 116, 98)
     for p in (mid - w, mid + w):
-        add_block(model, MIDDLE, wall - 0.035, wall + 0.01, p - 0.03, p + 0.03,
+        add_block(model, fr, wall - 0.035, wall + 0.01, p - 0.03, p + 0.03,
                   0.0, 0.64, CREAM)
-        limb(model, MIDDLE, [(-0.49, p, 0.0), (-0.49, p, 0.22)], 0.024, green)
-        add_frustum(model, MIDDLE, -0.49, p, 0.045, 0.012, 0.22, 0.27, green,
-                    n=8)
 
 
 def dormer(model, f):
