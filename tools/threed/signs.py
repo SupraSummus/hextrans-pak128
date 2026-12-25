@@ -5,7 +5,8 @@ A sign has an image for each of the six edges, `image[<edge>][<state>]`
 (engine `roadsign_desc_t::place`), and stands beside the way
 at a corner of that edge (`stand`).
 It may have two more, `image[<edge>_cw]` and `image[<edge>_ccw]`,
-for the bends that lead to the edge (`LEANS`).
+for the bends that lead to the edge (`LEANS`),
+and `image_left` of each for where traffic keeps to the left.
 Its frame has `+s` facing the traffic it is for,
 and `+p` on the right of who reads it.
 """
@@ -32,6 +33,10 @@ EDGES = tuple((ribi_label(1 << b), edge)
 # The key of each axis, and the lower of its edges.
 AXES = tuple((ribi_label(1 << b | 1 << b + 3), RIBI_BIT_NAMES[b])
              for b in range(3))
+
+# The edge that the mirror of `mirrored` shows in the place of each.
+IN_MIRROR = {edge: edge.translate(str.maketrans("EW", "WE"))
+             for edge in RIBI_BIT_NAMES}
 
 
 RED, GREEN, YELLOW = range(3)
@@ -184,14 +189,41 @@ def leaving(edge: str, lean: float, **kw) -> Frame:
     return stand(edge, inward=False, lean=lean, **kw)
 
 
+def mirrored(model: Model) -> Model:
+    """`model` as in a mirror along the N-S axis.  Its shaders see the plan
+    position in the model itself."""
+    def facing_it(shader):
+        def at(wx, wy, *rest):
+            return shader(-wx, wy, *rest)
+        at.wants_z = getattr(shader, "wants_z", False)
+        return at
+
+    out = Model()
+    out.verts = [(-x, y, z) for x, y, z in model.verts]
+    # Seen in a mirror, corners in counterclockwise order run clockwise.
+    out.quads = [
+        (a, d, c, b, *look,
+         None if shader is None else facing_it(shader), material,
+         None if normals is None else
+         [(-x, y, z) for x, y, z in (normals[k] for k in (0, 3, 2, 1))])
+        for a, b, c, d, *look, shader, material, normals in model.quads]
+    return out
+
+
 def sign_cells(name: str, states: int, build, place=leaving, leans=LEANS):
     """The images of the sign `name` for `bake_keyed`: the model
     `build(state, fr)` for each of its states, standing at
     `place(edge, lean)` for each edge and each of the `leans` it has
-    images for; the others show the straight one."""
-    sides = [(key + suffix, place(edge, lean)) for key, edge in EDGES
-             for suffix, lean in leans.items()]
-    yield from _cells(name, states, build, sides)
+    images for; the others show the straight one.  For trains that keep
+    to the left it is what a mirror shows beside the mirrored way, so its
+    arms still reach for the track."""
+    yield from _cells(name, states, build, [
+        (key + suffix, place(edge, lean)) for key, edge in EDGES
+        for suffix, lean in leans.items()])
+    yield from _cells(
+        name, states, lambda state, fr: mirrored(build(state, fr)),
+        [(key + suffix, place(IN_MIRROR[edge], -lean)) for key, edge in EDGES
+         for suffix, lean in leans.items()], "image_left")
 
 
 def axis_cells(name: str, build):
@@ -201,10 +233,10 @@ def axis_cells(name: str, build):
                                        for key, edge in AXES])
 
 
-def _cells(name, states, build, sides):
+def _cells(name, states, build, sides, image="image"):
     for state in range(states):
         for key, fr in sides:
-            yield name, f"image[{key}][{state}]", \
+            yield name, f"{image}[{key}][{state}]", \
                 render_owned(build(state, fr), CAMERA)
 
 
