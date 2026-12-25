@@ -15,8 +15,8 @@ from tools.threed.textures import _all, _z, cloud, felt, weathered
 
 from .quay import IRON, LAMP, Shore, lamp, quay
 
-SILO, HOPPER = (150, 145, 136), (106, 110, 124)
-RUST, LILAC = (132, 74, 58), (168, 162, 196)
+SILO, HOPPER = (150, 145, 136), (98, 102, 122)
+RUST, LILAC = (116, 78, 70), (168, 162, 196)
 DUCT, SLAB = (122, 118, 122), (178, 174, 158)
 COAL, WOOD = (74, 72, 60), (74, 40, 30)
 TOWER = 0.15, 0.58, 0.16, 0.6           # the silo's plan, `H` high
@@ -42,7 +42,7 @@ def ringed(fr: Frame, base, line, *, pitch, slant=0.0, stain=None):
         if slant:
             u = (t / slant) % 2.0
             joint |= np.abs(np.where(u < 1, u, 2 - u)
-                            - (row / 2) % 1.0) < 0.06
+                            - (row / 2) % 1.0) < 0.035
         rgb[joint] = line
         return _all(rgb)
     return _z(shader)

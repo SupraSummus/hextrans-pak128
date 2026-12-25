@@ -2,10 +2,8 @@
 
 Each stands on the plot of its original: `s` runs towards the side the
 original turned to the lower left of the screen, `p` towards the lower
-right.  The grain mill is `Dims=1,3`, a column of three hexes along
-`s` that is narrower than the original's plot, so the gravel is a narrower
-strip and the middle of the mill stands over its edge.
-The supermarket (`market.py`) is `Dims=4,4`.
+right.  The grain mill is `Dims=1,3`, a column of three hexes along `s`,
+the supermarket (`market.py`) `Dims=4,4`.
 
     python3 -m factories.hex_food.scene
     python3 -m factories.hex_food.scene --preview sheet.png
@@ -35,7 +33,7 @@ FACTORIES_DIR = Path(__file__).resolve().parent.parent
 
 MILL_DIMS = (1, 3)
 MILL = turned_frame(MILL_DIMS, 90)
-MILL_PLOT = (MILL, 1.86, 0.5)
+MILL_PLOT = (MILL, 1.86, 0.62)
 SETTS = (188, 172, 146)
 SLATE = (77, 77, 78)
 MILL_PANES = (88, 74, 62)
@@ -177,7 +175,8 @@ def grille(fr: Frame):
 
 
 SITES = {
-    "grain_mill": Site("grain_mill", MILL_DIMS, grain_mill, MILL_PLOT),
+    "grain_mill": Site("grain_mill", MILL_DIMS, grain_mill, MILL_PLOT,
+                       shrink=True),
     "supermarket": Site("supermarket", market.MARKET_DIMS, market.supermarket,
                         market.MARKET_PLOT, shrink=True),
 }

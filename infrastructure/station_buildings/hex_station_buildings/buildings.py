@@ -763,19 +763,20 @@ def ramp_platform(model, fr):
                      fr.world(w, -PLOT, 0.004), fr.world(-w, -PLOT, 0.004)],
              PLATFORM, outward=fr.world(0, 0, -1),
              shader=yard(fr, PLATFORM, blotch=0.12, grain=0.08))
-    white = (240, 240, 236)
+    white = (296, 296, 292)
     gabled(model, fr, 0.34, 0.62, -0.6, -0.12, 0.29, 0.36, white,
-           (142, 138, 138), ridge_on="p", z0=z, over=0.015)
+           (164, 160, 160), ridge_on="p", z0=z, over=0.015,
+           tiles=lambda f, c: render_coat(f, c, stain=0.12))
     for side, wall in (("back s", 0.34), ("s", 0.62)):
-        panes(model, fr, side, wall, (-0.5, -0.4, -0.3, -0.2), 0.07, 0.17,
+        panes(model, fr, side, wall, (-0.5, -0.4, -0.3, -0.2), 0.06, 0.15,
               0.25, glass=(76, 76, 76), frame=white)
-    panes(model, fr, "p", -0.6, (0.44, 0.54), 0.07, 0.17, 0.25,
+    panes(model, fr, "p", -0.6, (0.43, 0.53), 0.06, 0.15, 0.25,
           glass=(76, 76, 76), frame=white)
     on_wall(model, fr, "back p", -0.12, (0.43,), 0.08, z, 0.24, (126, 98, 84))
     # The mast, a ladder on each of its three sides.
     s, p, blue = -0.47, 0.47, (160, 194, 232)
     for k in range(6):
-        add_block(model, fr, s - 0.018, s + 0.018, p - 0.018, p + 0.018,
+        add_block(model, fr, s - 0.011, s + 0.011, p - 0.011, p + 0.011,
                   z + 0.035 * k, z + 0.035 * (k + 1), (YELLOW, SLATE)[k % 2])
     posts = ngon(s, p, 0.026, 3)
     for a, b in zip(posts, posts[1:] + posts[:1]):

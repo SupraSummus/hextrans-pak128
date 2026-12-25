@@ -364,8 +364,9 @@ def st_peter(model, fr):
     add_block(model, fr, -0.5, 0.56, -0.56, 0.56, 0.0, 0.31, white,
               side_shader=coat(0.31, 0.3))
     # Blind arcades: two courses of bricks set like teeth.
-    for side, c, ends in (("p", -0.56, (-0.18, 0.54)), ("s", 0.56, (-0.54,
-                                                                    0.54))):
+    for side, c, ends in (("p", -0.56, (-0.18, 0.54)),
+                          ("back p", 0.56, (-0.18, 0.54)),
+                          ("s", 0.56, (-0.54, 0.54))):
         for k in range(int((ends[1] - ends[0]) / 0.05)):
             at = ends[0] + 0.05 * k
             on_wall(model, fr, side, c, (at,), 0.022, 0.245, 0.27, brown)
@@ -379,18 +380,21 @@ def st_peter(model, fr):
                  outward=fr.world(0, 0, 0.3))
     gabled(model, fr, -0.4, 0.56, -0.25, 0.25, 0.64, 0.78, white, slate,
            over=0.015)
-    gabled(model, fr, -0.57, -0.2, -0.57, 0.42, 0.62, 0.79, white, slate,
+    gabled(model, fr, -0.57, -0.2, -0.57, 0.57, 0.62, 0.79, white, slate,
            ridge_on="p", coat=coat(0.22))
-    arches(model, fr, "p", -0.25, (-0.05, 0.14, 0.33), 0.1, 0.62, dark, brown)
-    on_wall(model, fr, "p", -0.25, (-0.05, 0.14, 0.33), 0.14, 0.49, 0.5, brown)
-    arches(model, fr, "s", 0.56, (0.0,), 0.13, 0.28, (110, 62, 42), brown)
+    for side, c in (("p", -0.25), ("back p", 0.25)):
+        arches(model, fr, side, c, (0.03, 0.29), 0.17, 0.62, dark, brown,
+               z0=0.48)
+    arches(model, fr, "s", 0.56, (0.0,), 0.15, 0.27, white, brown)
+    arches(model, fr, "s", 0.57, (0.0,), 0.08, 0.2, (130, 84, 60), brown)
     for q in (-0.12, 0.0, 0.12):
         on_wall(model, fr, "s", 0.56, (q,), 0.075, 0.42, 0.6, brown)
         on_wall(model, fr, "s", 0.56, (q,), 0.055, 0.43, 0.59, dark, 0.012)
     for s, p, z in ((0.56, -0.56, 0.31), (0.56, 0.56, 0.31),
                     (0.56, -0.25, 0.64),
                     (0.56, 0.25, 0.64), (-0.2, -0.57, 0.63),
-                    (-0.57, -0.57, 0.63)):
+                    (-0.57, -0.57, 0.63), (-0.2, 0.57, 0.63),
+                    (-0.57, 0.57, 0.63)):
         add_block(model, fr, s - 0.012, s + 0.012, p - 0.012, p + 0.012, 0.0,
                   z, brown)
     for z, p in ((0.3, 0.56), (0.64, 0.25)):
@@ -398,16 +402,19 @@ def st_peter(model, fr):
                   brown)
 
     # The rose and the lancets of the transept, lines across both fronts.
-    plate(model, fr, "p", -0.57, [(-0.385 + 0.055 * a, 0.52 + 0.065 * b)
-                                  for a, b in ngon(0, 0, 1.0, 10)], brown)
-    plate(model, fr, "p", -0.57, [(-0.385 + 0.04 * a, 0.52 + 0.05 * b)
-                                  for a, b in ngon(0, 0, 1.0, 10)], dark,
-          off=0.012)
-    for z in (0.32, 0.42, 0.62):
-        on_wall(model, fr, "p", -0.57, (-0.385,), 0.35, z, z + 0.012, brown)
-        on_wall(model, fr, "s", 0.56, (0.0,), 0.48, z, z + 0.012, brown)
-    for q in (-0.05, 0.0, 0.05):
-        on_wall(model, fr, "p", -0.57, (-0.385 + q,), 0.025, 0.65, 0.69, dark)
+    lines = [("s", 0.56, 0.0, 0.48)]
+    for side, c in (("p", -0.57), ("back p", 0.57)):
+        lines.append((side, c, -0.385, 0.35))
+        for a, b, colour, off in ((0.055, 0.065, brown, 0.008),
+                                  (0.04, 0.05, dark, 0.012)):
+            plate(model, fr, side, c, [(-0.385 + a * x, 0.52 + b * z)
+                                       for x, z in ngon(0, 0, 1.0, 10)],
+                  colour, off=off)
+        on_wall(model, fr, side, c, (-0.435, -0.385, -0.335), 0.025, 0.65,
+                0.69, dark)
+    for side, c, at, w in lines:
+        for z in (0.32, 0.42, 0.62):
+            on_wall(model, fr, side, c, (at,), w, z, z + 0.012, brown)
 
     s, r = -0.45, 0.2
     add_frustum(model, fr, s, 0.0, r, r, 0.7, 1.05, white, n=8)

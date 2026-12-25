@@ -249,7 +249,7 @@ def ladle(model, s, p):
     lathe(model, f, 0, 0, [(0.065, 0.05, iron), (0.1, 0.095, iron),
                            (0.225, 0.118, iron), (0.24, 0.124, iron),
                            (0.241, 0.0, iron)], n=12, side_shader=skin)
-    add_frustum(model, f, 0, 0, 0.1, 0.1, 0.241, 0.243, (64, 42, 40), n=12)
+    add_frustum(model, f, 0, 0, 0.07, 0.07, 0.241, 0.243, (84, 56, 52), n=12)
     for x in (-0.145, 0.145):
         add_solid(model, [f.world(x + a, q, 0.06) for a, q in
                           rect(-0.014, 0.014, -0.055, 0.055)],
@@ -265,9 +265,9 @@ def trains(model):
         wagon(model, 2.04, p, z, ore=True)
     for p in (0.03, 0.35, 0.67):
         wagon(model, 2.3, p)
-    for s in (0.42, -0.02, -0.5, -0.97):
-        ladle(model, s, 1.62)
-    ladle(model, 0.95, 1.35)
+    for s, p in ((-0.2, 1.62), (-0.58, 1.62), (-0.97, 1.62), (0.45, 1.4),
+                 (0.95, 1.35)):
+        ladle(model, s, p)
     locomotive(model, -1.42, 1.62, a=0)
     steam_engine(model, 2.14, -1.5, 0)
 
@@ -550,7 +550,7 @@ def casting_hall(model):
                               pts[min(i + 2, len(pts) - 1)])], colour,
                      shader=shader, **kw)
     # The glow of the iron on what stands round it.
-    def glowing(base, at=(0.1, 1.3, 0.28), reach=0.27):
+    def glowing(base, at=(-0.08, 1.3, 0.34), reach=0.3):
         base = np.array(base, float)
         centre = np.array(FR.world(*at))
 
@@ -558,7 +558,7 @@ def casting_hall(model):
             d2 = ((wx - centre[0]) ** 2 + (wy - centre[1]) ** 2
                   + (wz - centre[2]) ** 2)
             k = np.exp(-d2 / reach ** 2)[:, None]
-            return np.clip(base + k * np.array((330.0, 150.0, 30.0)), 0,
+            return np.clip(base + k * np.array((230.0, 80.0, 14.0)), 0,
                            255), np.ones(len(wx), bool)
         shader.wants_z = True
         return shader
@@ -595,11 +595,11 @@ def casting_hall(model):
         limb(model, FR, [(s, p1, 0.66), (s, p1, 0.75)], 0.014, IRON)
     limb(model, FR, [(s0, p1, 0.75), (s1, p1, 0.75)], 0.016, IRON)
     add_block(model, FR, -0.02, 0.2, 0.9, 1.45, 0.92, 0.99, (150, 62, 62))
-    add_spheroid(model, FR, 0.1, 1.34, 0.3, 0.07, (255, 176, 60), rings=6, n=12,
-                 material=LIT)
-    add_spheroid(model, FR, 0.1, 1.34, 0.3, 0.1, (255, 116, 24), rings=6, n=12,
-                 rise=0.6, material=LIT)
-    lathe(model, FR, 0.1, 1.24, [(0.0, 0.1, SOOT), (0.12, 0.15, PLATE),
+    add_spheroid(model, FR, -0.08, 1.3, 0.31, 0.06, (255, 176, 60), rings=6,
+                 n=12, material=LIT)
+    add_spheroid(model, FR, -0.08, 1.3, 0.31, 0.08, (255, 116, 24), rings=6,
+                 n=12, rise=0.6, material=LIT)
+    lathe(model, FR, -0.08, 1.24, [(0.0, 0.1, SOOT), (0.12, 0.15, PLATE),
                                  (0.26, 0.15, PLATE), (0.3, 0.12, PLATE)])
     # Walls of sheet between posts, tall windows.
     posts = [p0 + 0.02 + (p1 - p0 - 0.04) * k / 4 for k in range(5)]

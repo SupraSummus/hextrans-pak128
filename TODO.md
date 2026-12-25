@@ -171,25 +171,6 @@ on a hex layouts 4 and 5 are two of the six sides, and 6 and 7 repeat 0 and 1.
 Next move: find out whether the engine could ask for a corner building
 where two roads meet, before anything is drawn.
 
-**The yard of `grain_mill` is too narrow.**
-It was cut by hand to the hexes, before `Site.shrink`:
-a strip of gravel 0.12 wide is missing before the mill and behind it.
-Next move: give it the plot of the original and `shrink=True`,
-if the mill, a fifth smaller, still reads well.
-
-**The casting hall of `steel_mill` is too neat.**
-Its ladles stand in line, and the glow is a ball without a halo.
-Next move: `steel_mill` in `factories/hex_heavy/steel.py`.
-
-**The mirrors of the solar trackers are a dish.**
-`SolarTrackerField` in pak128 is a fan of curved strips of glass,
-each bent by itself, high on the right and low on the left.
-Ours cuts the strips out of one round dish
-(`slatted` in `factories/hex_power/scene.py`),
-the shape the four fields of mirrors share.
-Next move: give each strip a bend of its own
-once a second object needs such a surface.
-
 **pak128 is lit from lower than our buildings.**
 Measured on 598 views of the originals, faces of one paint against each other:
 a flat top is 1.06 times as bright as the lower left wall (ours 1.21),
@@ -541,14 +522,9 @@ place the stop on the side the building faces,
 
 **Sights that lack a part of their original.**
 Seen beside pak128, in the order of how much it shows:
-- `PowerSource` is sparse: pak128's yard is crowded with insulators;
-- `ST_PETER` has thinner brick round the windows of its aisle and transept;
-- the masts of `RADIO_TOWER_0` and `TV_TOWER_0` are a pixel too thick;
 - `sh_oasis_seasons` mirrors no palms in its pool;
-- the porch of `WOODEN_CHURCH` stands out too far.
-
-Next move: `source` in `powerlines/hex_transformers/scene.py`,
-more rows of `insulator`.
+  a shader sees the plan of the unturned model,
+  so it does not know which way the camera looks.
 
 **Small things of pak128's winter are missing.**
 Stumps with a white cap (`ForestPlantation`),
