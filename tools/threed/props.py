@@ -13,9 +13,8 @@ import random
 
 import numpy as np
 
-from .building import SQRT3, footprint, tile_centre
-from .building_kit import (
-    add_beam, ground, outside_distance, plot_corners, wall_quad)
+from .building import SQRT3, tile_centre
+from .building_kit import add_beam, ground, outside_distance, plot_corners
 from .factory_kit import SOOT, YELLOW, log
 from .render import GLASS, METAL, Model, unit
 from .shaders import speckle_shader
@@ -23,16 +22,11 @@ from .snow import kept_clear
 from .solids import (
     Frame, add_block, add_face, add_frustum, add_solid, add_spheroid)
 from .textures import (
-    clipped, cloud, courses, felt, lettering, masonry, render_coat,
-    sheeting, tin, weathered)
+    clipped, cloud, courses, felt, lettering, sheeting, tin, weathered)
 from .trees import MOUND, SKIRTS, SPINDLE, tree
 
 LEAVES = ((66, 112, 46), (84, 128, 52), (52, 96, 44), (104, 136, 58))
 FIR = ((36, 78, 46), (44, 90, 50), (30, 68, 44))
-CAR_PAINT = ((186, 40, 36), (230, 230, 226), (52, 92, 170), (60, 62, 68),
-             (206, 176, 62), (58, 120, 74), (150, 154, 160), (120, 40, 60))
-CONTAINERS = ((178, 54, 40), (44, 96, 150), (70, 122, 80), (214, 168, 60),
-              (120, 74, 120), (196, 196, 190), (206, 104, 40), (54, 62, 80))
 TYRE = (34, 34, 36)
 PANE = (66, 84, 106)
 CAR_PANE = (62, 92, 100)
@@ -321,28 +315,6 @@ def steel_tank(model, fr: Frame, s, p, r, h, colour, *, z0=0.0, roof=0.18,
                      0.009, (70, 72, 76))
 
 
-def silo(model, fr: Frame, s, p, r, h, colour, *, z0=0.0, cone=0.9, n=18,
-         material=METAL, bands=5):
-    """A hooped silo under a cone roof."""
-    add_frustum(model, fr, s, p, r, r, z0, h, colour, n=n, material=material,
-                side_shader=None if material else render_coat(fr, colour))
-    for k in range(bands):
-        z = z0 + (h - z0) * (k + 0.7) / bands
-        hoop(model, fr, s, p, r * 1.02, z, 0.006, shade(colour, 0.8), n)
-    add_frustum(model, fr, s, p, r * 1.06, 0.015, h, h + cone * r,
-                shade(colour, 0.86), n=n, material=material)
-
-
-def roof_units(model, fr: Frame, spots, z, *, size=0.08):
-    """Air handling units and vents on a flat roof."""
-    for k, (s, p) in enumerate(spots):
-        w = size * (1.0 + 0.3 * (k % 2))
-        add_block(model, fr, s - w, s + w, p - size * 0.7, p + size * 0.7, z,
-                  z + size * 0.85, (176, 178, 180), side_color=(136, 138, 142))
-        add_frustum(model, fr, s, p, size * 0.45, size * 0.45,
-                    z + size * 0.85, z + size * 0.98, (70, 72, 76), n=10)
-
-
 # --- Trees --------------------------------------------------------------------
 
 def leafy(model, fr: Frame, s, p, h, *, colour=None, seed=0):
@@ -402,31 +374,6 @@ def hedge(model, fr: Frame, s0, s1, p0, p1, h=0.08, colour=(56, 98, 44)):
     add_block(model, fr, s0, s1, p0, p1, 0.0, h, colour,
               top_shader=clipped(shade(colour, 1.12)),
               side_shader=clipped(shade(colour, 0.85)))
-
-
-def wood(model, fr: Frame, rng, n, region, keep=lambda s, p: True, *,
-         kinds=(fir,), h=(0.55, 0.95), gap=0.22):
-    """`n` trees of `kinds` scattered over `region` `(s0, s1, p0, p1)`
-    where `keep` is true; as many as fit."""
-    out = []
-    for _ in range(n * 40):
-        if len(out) == n:
-            break
-        s, p = rng.uniform(*region[:2]), rng.uniform(*region[2:])
-        if keep(s, p) and all(math.dist((s, p), q) > gap for q in out):
-            out.append((s, p))
-            rng.choice(kinds)(model, fr, s, p, rng.uniform(*h))
-    return out
-
-
-def fits(dims, fr: Frame, margin=0.12):
-    """True at frame points of the footprint at least `margin` inside."""
-    def keep(s, p):
-        x, y, _ = fr.world(s, p, 0.0)
-        return bool(outside_distance(dims, np.array([x]), np.array([y]))[0]
-                    > margin) and any(
-            math.dist((x, y), tile_centre(*t)) <= 1 for t in footprint(dims))
-    return keep
 
 
 # --- Vehicles -----------------------------------------------------------------
@@ -504,15 +451,6 @@ def motorcar(model, fr: Frame, s, p, colour, *, a=0.0, kind="saloon",
         for at in (-0.12, 0.125):
             wheel(model, f, at, side * (w - 0.012), 0.032, (186, 188, 192),
                   w=0.026)
-
-
-def parked(model, fr: Frame, spots, *, a=0.0, seed=0, kinds=("saloon",
-           "saloon", "estate", "van")):
-    """Cars in every colour on `spots`."""
-    rng = random.Random(seed)
-    for k, (s, p) in enumerate(spots):
-        motorcar(model, fr, s, p, CAR_PAINT[(k * 3 + seed) % len(CAR_PAINT)],
-                 a=a + 180 * rng.randrange(2), kind=rng.choice(kinds))
 
 
 @kept_clear
@@ -598,21 +536,6 @@ def digger(model, fr: Frame, s, p, *, a=0.0, colour=YELLOW):
     add_block(model, f, 0.26, 0.33, -0.055, 0.015, 0.02, 0.07, (70, 66, 60))
 
 
-@kept_clear
-def loader(model, fr: Frame, s, p, *, a=0.0, colour=YELLOW):
-    """A wheel loader, its bucket along the frame."""
-    f = along(fr, s, p, a)
-    wheels(model, f, (-0.07, 0.07), 0.07, 0.042)
-    add_block(model, f, -0.12, 0.09, -0.05, 0.05, 0.04, 0.1, colour,
-              side_color=shade(colour, 0.84))
-    add_block(model, f, -0.03, 0.03, -0.045, 0.045, 0.1, 0.165, PANE)
-    add_block(model, f, -0.035, 0.035, -0.05, 0.05, 0.165, 0.177, colour)
-    for side in (-1, 1):
-        add_beam(model, f.world(0.03, side * 0.04, 0.1),
-                 f.world(0.18, side * 0.04, 0.04), 0.018, shade(colour, 0.7))
-    add_block(model, f, 0.16, 0.22, -0.085, 0.085, 0.01, 0.065, (90, 84, 74))
-
-
 def container(model, fr: Frame, s, p, colour, *, z=0.0, length=0.4, w=0.075,
               h=0.15):
     add_block(model, fr, s - length / 2, s + length / 2, p - w, p + w, z,
@@ -621,20 +544,6 @@ def container(model, fr: Frame, s, p, colour, *, z=0.0, length=0.4, w=0.075,
     add_block(model, fr, s - length / 2 - 0.002, s + length / 2 + 0.002,
               p - w - 0.002, p + w + 0.002, z + h - 0.012, z + h + 0.002,
               shade(colour, 1.08))
-
-
-def container_stack(model, fr: Frame, s0, p0, rows, cols, *, high=3, seed=0,
-                    length=0.4, w=0.075):
-    """Containers stacked by a seeded hand, `rows` along `s`, `cols`
-    along `p`, up to `high`."""
-    rng = random.Random(seed)
-    for i in range(rows):
-        for j in range(cols):
-            for k in range(rng.randint(max(1, high - 2), high)):
-                container(model, fr, s0 + (length + 0.02) * (i + 0.5),
-                          p0 + (2 * w + 0.015) * (j + 0.5),
-                          rng.choice(CONTAINERS), z=k * 0.152, length=length,
-                          w=w)
 
 
 # --- Furniture ----------------------------------------------------------------
@@ -724,33 +633,6 @@ def wall_sign(model, fr: Frame, text, at, along_axis, facing, z0, *, dot=0.022,
              board or ink, outward=inside, shader=paint)
 
 
-def billboard(model, fr: Frame, text, s, p, z0, *, a=0.0, dot=0.022, **kw):
-    """A sign on two posts facing `a` degrees from `s`."""
-    f = along(fr, s, p, a)
-    half = text_width(text, dot) / 2
-    for q in (-half * 0.8, half * 0.8):
-        add_beam(model, f.world(-0.015, q, 0), f.world(-0.015, q, z0), 0.02,
-                 (90, 88, 86))
-    m = dot * 2
-    add_block(model, f, -0.02, 0.0, -half - m, half + m, z0 - m * 0.7,
-              z0 + 7.35 * dot + m * 0.7, shade(kw.get("board", (150, 40, 34)),
-                                               0.7))
-    wall_sign(model, f, text, (0.0, 0.0), "p", 1, z0, dot=dot, off=0.004, **kw)
-
-
-def dock_door(model, fr: Frame, a, b, inward, h=0.2, colour=(150, 154, 160),
-              surround=(70, 72, 78)):
-    """A roller door in the wall from `a` to `b`."""
-    wall_quad(model, fr, a, b, 0.0, h + 0.015, 0.006, surround, inward)
-    d = 0.09
-    a2 = (a[0] + (b[0] - a[0]) * d, a[1] + (b[1] - a[1]) * d)
-    b2 = (b[0] - (b[0] - a[0]) * d, b[1] - (b[1] - a[1]) * d)
-    n = 5
-    for k in range(n):
-        wall_quad(model, fr, a2, b2, h * k / n, h * (k + 0.86) / n, 0.012,
-                  colour, inward)
-
-
 # --- Terrain ------------------------------------------------------------------
 
 def terrain(model, fr: Frame, height, s0, s1, p0, p1, ns, np_, shader,
@@ -795,19 +677,6 @@ def pile(model, fr: Frame, s, p, r, h, colour):
             speckle_shader(colour))
 
 
-def bump(s, p, cs, cp, r, h, sharp=1.5):
-    """A hill `h` high and `r` round, for `terrain` heights."""
-    d = math.hypot(s - cs, p - cp) / r
-    return h * max(0.0, 1 - d ** sharp)
-
-
-def cross_lines(s, at, n, pitch, half, colour=(224, 222, 210)):
-    """Lines round `n` parking bays along `p` from `at`, crossing the
-    line `s`."""
-    return [(s - half, at + k * pitch, s + half, at + k * pitch, 0.014, colour)
-            for k in range(n + 1)]
-
-
 @kept_clear
 def forklift(model, fr, s, p, a, colour=YELLOW):
     """A forklift, its fork towards the frame's `s` turned by `a`."""
@@ -827,14 +696,6 @@ def forklift(model, fr, s, p, a, colour=YELLOW):
                  (60, 60, 64))
         add_beam(model, f.world(0.055, q, 0.03), f.world(0.14, q, 0.03), 0.01,
                  (60, 60, 64))
-
-
-def pallet(model, fr, s, p, colour, *, w=0.1, h=0.13, a=0.0):
-    """Goods banded on a pallet, bricks, tiles or slabs."""
-    f = along(fr, s, p, a)
-    add_block(model, f, -w, w, -w * 0.8, w * 0.8, 0.0, 0.02, (120, 92, 62))
-    add_block(model, f, -w, w, -w * 0.8, w * 0.8, 0.02, h, colour,
-              side_shader=masonry(f, colour, h=0.028, w=0.05))
 
 
 TIN, TIN_RUST = (200, 200, 202), (216, 164, 154)

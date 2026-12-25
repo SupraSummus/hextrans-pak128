@@ -1,19 +1,11 @@
-"""Parts and bake plumbing shared by the 3D building scenes.
-
-Buildings on a `Dims=2,2` rhombus stand on its back triangle and keep
-the front tile as a yard (see CLAUDE.md, "Multi-tile buildings"):
-`RHOMBUS_FRAME` has its origin on the vertex the triangle's three
-hexes share and `s` pointing at the front tile's centre, `FRONT_S`
-away.  On an odd `Dims=n,n` rhombus they stand on the hex disc round
-its centre tile and keep the two tips outside it as yards
-(`centre_frame`).  Walls, roofs and facades take a `Palette`, so a brick hall and
-a plastered mine house are the same parts.
+"""Bake plumbing shared by the 3D building scenes: the ground of a plot,
+the atlas and the image lines of a `.dat`, a preview on grass; and the
+beam and the plate on a wall that every kit draws with.
 """
 from __future__ import annotations
 
 import math
 import re
-from dataclasses import dataclass
 from pathlib import Path
 from typing import Iterable
 
@@ -29,13 +21,8 @@ from .dat import OBJ_LINE, edit_dat
 from .hex_synth import HEX_CORNER_XY, HexGeom
 from .render import (
     SUN_DIR, HexCamera, Model, face_shade, plan_turn, render, unit)
-from .shaders import course_shader, speckle_shader
-from .solids import Frame, add_block, add_face, add_roof, add_solid
+from .solids import Frame, add_face, add_solid
 
-RHOMBUS_FRAME = Frame((0.5, -SQRT3 / 2), origin=(0.5, -SQRT3 / 2))
-FRONT_S = 2.0
-# 3.3 m: the rail gauge (`rail_params`, 0.0948) puts a world unit at 15 m.
-STOREY = 0.22
 # The wall away from the sun gets 0.7 of the light of the other, as in
 # pak128 (TODO.md, "pak128 is lit from lower").
 AMBIENT = 0.55
@@ -49,29 +36,6 @@ CAMERA = HexCamera(centre=ASIDE, ambient=AMBIENT)
 # next side; with fewer layouts the engine would show a folded layout's
 # images on the turned footprint (`building_desc_t::adjust_layout`).
 LAYOUTS = 6
-
-
-@dataclass(frozen=True)
-class Palette:
-    wall: tuple[int, int, int]
-    trim: tuple[int, int, int]
-    roof: tuple[int, int, int]
-    plinth: tuple[int, int, int] = (150, 142, 128)
-    glass: tuple[int, int, int] = (52, 62, 84)
-    door: tuple[int, int, int] = (70, 44, 32)
-
-
-
-def centre_frame(dims) -> Frame:
-    """Frame of a `Dims=w,h` rhombus: the origin on its middle, `s`
-    along the long diagonal towards the front tip.  Tile `(x, y)` lies
-    `1.5 (dx + dy)` along `s` and `SQRT3 / 2 (dx - dy)` across, `dx`
-    and `dy` its steps from the middle.  On an odd `Dims=n,n` the
-    origin is the centre tile, the disc of tiles within `(n - 1) / 2`
-    steps of it reaches 2 world units along `s` and 2.6 across it, and
-    the tip tile centres lie at `s = ±1.5 (n - 1)`."""
-    return Frame(RHOMBUS_FRAME.u, origin=tile_centre((dims[0] - 1) / 2,
-                                                     (dims[1] - 1) / 2))
 
 
 def plot_corners(fr: Frame, half_s, half_p, inset=0.0):
@@ -158,125 +122,11 @@ def wall_quad(model, fr, a, b, z0, z1, off, color, inward):
     add_face(model, pts, color, outward=inside)
 
 
-def facade(model, fr, a, b, inward, pal: Palette, *, storeys, bays,
-           door=False):
-    """Windows, storey bands, plinth and corner quoins on one wall."""
-    length = math.dist(a, b)
-    d = ((b[0] - a[0]) / length, (b[1] - a[1]) / length)
-
-    def at(t):
-        return (a[0] + d[0] * t, a[1] + d[1] * t)
-
-    def quad(t0, t1, z0, z1, off, color):
-        wall_quad(model, fr, at(t0), at(t1), z0, z1, off, color, inward)
-
-    top = storeys * STOREY
-    quad(0, length, 0, 0.06, 0.004, pal.plinth)
-    for k in range(1, storeys + 1):
-        quad(0, length, k * STOREY - 0.02, k * STOREY, 0.004, pal.trim)
-    for t0 in (0, length - 0.05):
-        quad(t0, t0 + 0.05, 0.06, top, 0.006, pal.trim)
-    pitch = length / bays
-    for k in range(storeys):
-        z0 = k * STOREY + 0.08
-        for i in range(bays):
-            c = (i + 0.5) * pitch
-            if door and k == 0 and i == bays // 2:
-                quad(c - 0.08, c + 0.08, 0.0, 0.2, 0.006, pal.trim)
-                quad(c - 0.055, c + 0.055, 0.0, 0.17, 0.01, pal.door)
-                continue
-            quad(c - 0.05, c + 0.05, z0 - 0.015, z0 + 0.15, 0.006, pal.trim)
-            quad(c - 0.034, c + 0.034, z0, z0 + 0.135, 0.01, pal.glass)
-
-
-def stepped_gable(model, fr, s, w, z_eave, z_ridge, pal: Palette, steps=4):
-    """Gable at `s` stepping up to the ridge, each step capped in trim;
-    it faces `+s`."""
-    for k in range(steps):
-        half = w * (1 - (k + 0.5) / steps)
-        z0 = z_eave + (z_ridge - z_eave) * k / steps
-        z1 = z_eave + (z_ridge - z_eave) * (k + 1) / steps
-        add_block(model, fr, s - 0.06, s, -half, half, z0, z1, pal.wall,
-                  side_shader=speckle_shader(pal.wall))
-        add_block(model, fr, s - 0.07, s + 0.01, -half - 0.01, half + 0.01,
-                  z1, z1 + 0.025, pal.trim)
-
-
-def gabled_block(model, fr, s0, s1, w, storeys, pal: Palette, *,
-                 pitch=0.36, door=False, stepped=True, bays=None,
-                 wall_shader=None):
-    """Block from `s0` to `s1`, `w` either side of the frame axis, under
-    a roof with its ridge along `s`: a plain gable at `s0` and, at `s1`,
-    the end that faces out, a stepped one or a plain one.  The walls
-    are brick or plaster unless `wall_shader` says otherwise."""
-    z_eave = storeys * STOREY
-    z_ridge = z_eave + pitch
-    add_block(model, fr, s0, s1, -w, w, 0, z_eave, pal.wall,
-              side_shader=wall_shader or speckle_shader(pal.wall))
-    add_block(model, fr, s0 - 0.015, s1 + 0.015, -w - 0.015, w + 0.015,
-              z_eave - 0.04, z_eave, pal.trim)
-    o = 0.05
-    slope = pitch / w
-    s_end = s1 - 0.04 if stepped else s1 + 0.04
-    for side in (-1, 1):
-        add_roof(model, fr, s0 - 0.02 if stepped else s0 - 0.04, s_end,
-                 side * (w + o), 0, z_eave - o * slope, z_ridge, 0.03,
-                 pal.roof, shader=course_shader(fr, pal.roof))
-    gables = [s0] if stepped else [s0, s1]
-    for s in gables:
-        add_face(model, [fr.world(s, p, z) for p, z in
-                         ((-w, z_eave), (w, z_eave), (0, z_ridge))],
-                 pal.wall, outward=fr.world((s0 + s1) / 2, 0, z_eave))
-    if stepped:
-        stepped_gable(model, fr, s1, w + 0.02, z_eave, z_ridge + 0.08, pal)
-    bays = bays or max(2, round((s1 - s0) / 0.3))
-    for side in (-1, 1):
-        facade(model, fr, (s0, side * w), (s1, side * w), (0, -side), pal,
-               storeys=storeys, bays=bays)
-    facade(model, fr, (s1, -w), (s1, w), (-1, 0), pal, storeys=storeys,
-           bays=max(3, round(2 * w / 0.3)), door=door)
-    return z_eave, z_ridge
-
-
-def gable(w, eave, ridge):
-    """Cross-section of a pitched roof, `w` either side of the ridge."""
-    return [(-w, eave), (0.0, ridge), (w, eave)]
-
-
 def vault(w, eave, rise, n=10):
     """Cross-section of an arched roof `rise` above the eaves (a half
     ellipse from the ground when `eave` is 0)."""
     return [(-w * math.cos(math.pi * k / n),
              eave + rise * math.sin(math.pi * k / n)) for k in range(n + 1)]
-
-
-def hall(model, fr, s0, s1, profile, pal: Palette, *, roof_shader=None):
-    """A hall from `s0` to `s1` under one cross-section, `profile`
-    ((p, z) across, wall to wall): the roof in strips a little past both
-    ends, the end walls under it and, when the profile starts above the
-    ground, the side walls."""
-    shader = roof_shader or speckle_shader(pal.roof)
-    for (p0, z0), (p1, z1) in zip(profile, profile[1:]):
-        add_roof(model, fr, s0 - 0.03, s1 + 0.03, p0, p1, z0, z1, 0.025,
-                 pal.roof, shader=shader)
-    inside = fr.world((s0 + s1) / 2, 0, 0.1)
-    for s in (s0, s1):
-        for (p0, z0), (p1, z1) in zip(profile, profile[1:]):
-            add_face(model, [fr.world(s, p0, 0), fr.world(s, p1, 0),
-                             fr.world(s, p1, z1), fr.world(s, p0, z0)],
-                     pal.wall, outward=inside)
-    (w0, eave), w1 = profile[0], profile[-1][0]
-    if eave > 0:
-        for p in (w0, w1):
-            side = 1 if p > 0 else -1
-            add_block(model, fr, s0, s1, p - side * 0.02, p, 0, eave,
-                      pal.wall, side_shader=speckle_shader(pal.wall))
-
-
-def side_frame(side, s_centre, fr=RHOMBUS_FRAME):
-    """Frame of a wing across `fr`: `s` runs out from `fr`'s axis."""
-    return Frame((side * fr.v[0], side * fr.v[1]),
-                 origin=fr.world(s_centre, 0, 0)[:2])
 
 
 def add_beam(model, a, b, w, color, *, up=(0.0, 0.0, 1.0), **kw):

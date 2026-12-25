@@ -23,20 +23,6 @@ def speckle_shader(base):
     return shader
 
 
-def course_shader(fr: Frame, base, pitch=0.045):
-    """Slate or tile courses parallel to a ridge along the frame's `s`."""
-    base = np.array(base, float)
-
-    def shader(wx, wy, sx, sy):
-        d = np.abs(fr.local(wx, wy)[1]) / pitch
-        n = hash_noise01(sx.astype(np.uint32), sy.astype(np.uint32))
-        k = 0.95 + 0.08 * n
-        k = np.where(d % 1.0 < 0.22, 0.84, k)
-        return base * k[:, None], np.ones(len(wx), bool)
-
-    return shader
-
-
 def ground_shader(base, *, grain=0.16, patches=()):
     """Plain ground with per-pixel grain; `patches` are `(frame, s, p,
     radius, colour)` discs painted over it with a ragged rim."""

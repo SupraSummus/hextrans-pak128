@@ -33,7 +33,7 @@ from infrastructure.roads.road_params import (
 from tools.threed import way_surface as ws
 from tools.threed import way_topology as wt
 from tools.threed.building_kit import add_beam
-from tools.threed.crossing import AXES, axis_frame, bake, corner
+from tools.threed.crossing import axis_frame, bake, corner
 from tools.threed.hex_synth import hash_noise01
 from tools.threed.render import LIT, HexCamera, Model, render
 from tools.threed.solids import Frame, add_block

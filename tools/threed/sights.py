@@ -7,14 +7,11 @@ from __future__ import annotations
 import math
 
 from .building_kit import add_beam, wall_quad
-from .factory_kit import SOOT
 from .props import along, pitched, ring_solid, shade
-from .render import METAL
 from .shaders import speckle_shader
 from .solids import (
     Frame, add_block, add_face, add_frustum, ngon)
-from .textures import (
-    clipped, flowers, masonry, mesh, render_coat, stripes)
+from .textures import masonry, mesh, render_coat
 
 GOLD = (222, 186, 70)
 
@@ -202,37 +199,6 @@ def crescent(model, fr: Frame, s, p, z, h=0.15, colour=GOLD, *, r=0.036,
 
 # --- Garden and square --------------------------------------------------------
 
-def bed(model, fr: Frame, s0, s1, p0, p1, *blooms, h=0.035, rim=True,
-        leaf=(64, 104, 48)):
-    """A flower bed inside a clipped hedge."""
-    if rim:
-        t = 0.045
-        for a in ((s0, s1, p0, p0 + t), (s0, s1, p1 - t, p1),
-                  (s0, s0 + t, p0, p1), (s1 - t, s1, p0, p1)):
-            add_block(model, fr, *a, 0.0, h * 2.0, (52, 92, 42),
-                      top_shader=clipped((66, 110, 50)),
-                      side_shader=clipped((46, 82, 38)))
-    add_block(model, fr, s0, s1, p0, p1, 0.0, h, leaf,
-              top_shader=flowers(leaf, *blooms))
-
-
-def fountain(model, fr: Frame, s, p, r=0.16, *, stone=(196, 190, 176),
-             tiers=2):
-    add_frustum(model, fr, s, p, r, r, 0.0, 0.045, stone, n=16)
-    add_frustum(model, fr, s, p, r * 0.86, r * 0.86, 0.045, 0.048,
-                (92, 142, 190), n=16)
-    z, q = 0.045, r
-    for _ in range(tiers):
-        q *= 0.5
-        add_frustum(model, fr, s, p, q * 0.35, q * 0.3, z, z + 0.08, stone, n=8)
-        z += 0.08
-        add_frustum(model, fr, s, p, q * 0.5, q, z, z + 0.025, stone, n=12)
-        add_frustum(model, fr, s, p, q * 0.84, q * 0.84, z + 0.025, z + 0.028,
-                    (120, 170, 210), n=12)
-        z += 0.025
-    add_frustum(model, fr, s, p, 0.012, 0.0, z, z + 0.08, (214, 232, 244), n=5)
-
-
 def rock(model, fr: Frame, s, p, r, h, colour=(140, 134, 124), *, a=0.0):
     f = along(fr, s, p, a)
     pts = [(r * k * math.cos(t), r * k * math.sin(t)) for t, k in
@@ -254,26 +220,6 @@ def parasol(model, fr: Frame, s, p, colours, *, r=0.09, h=0.17):
                  colours[k % len(colours)], outward=fr.world(s, p, 0))
     add_frustum(model, fr, s, p, r * 0.45, r * 0.45, 0.05, 0.06,
                 (226, 222, 210), n=10)
-
-
-def stall(model, fr: Frame, s, p, colours, *, a=0.0, length=0.3, goods=()):
-    """A market stall: a counter under a striped awning, open along the
-    frame turned by `a`."""
-    f = along(fr, s, p, a)
-    l = length / 2
-    add_block(model, f, -0.05, 0.05, -l, l, 0.0, 0.06, (140, 100, 64),
-              top_shader=flowers((150, 110, 70), *(goods or (
-                  (206, 60, 40), (226, 180, 60), (90, 150, 60))), share=0.75))
-    for ds in (-0.07, 0.07):
-        for q in (-l, l):
-            add_beam(model, f.world(ds, q, 0), f.world(ds, q, 0.15), 0.012,
-                     (120, 90, 64))
-    paint = stripes(f, *colours, pitch=0.05, along="p")
-    for side in (-1, 1):
-        add_face(model, [f.world(side * 0.1, -l - 0.02, 0.135),
-                         f.world(side * 0.1, l + 0.02, 0.135),
-                         f.world(0, l + 0.02, 0.2), f.world(0, -l - 0.02, 0.2)],
-                 colours[0], outward=f.world(0, 0, 0), shader=paint)
 
 
 def picnic(model, fr: Frame, s, p, *, a=0.0, colour=(186, 44, 36), size=1.0):
@@ -299,29 +245,3 @@ def netting(model, a, b, h, colour, *, posts=0.4, z0=0.0):
     pts = [(*a, z0), (*b, z0), (*b, h), (*a, h)]
     for quad in (pts, pts[::-1]):
         model.add_quad(quad, colour, shader=mesh(colour))
-
-
-def swing(model, fr: Frame, s, p, *, a=0.0, colour=(80, 150, 110)):
-    f = along(fr, s, p, a)
-    for q in (-0.13, 0.13):
-        for d in (-0.06, 0.06):
-            add_beam(model, f.world(d, q, 0), f.world(0, q, 0.17), 0.012,
-                     colour)
-    add_beam(model, f.world(0, -0.13, 0.17), f.world(0, 0.13, 0.17), 0.013,
-             colour)
-    for q in (-0.05, 0.05):
-        for d in (-0.018, 0.018):
-            add_beam(model, f.world(0, q + d, 0.17), f.world(0, q + d, 0.045),
-                     0.005, SOOT)
-        add_block(model, f, -0.012, 0.012, q - 0.024, q + 0.024, 0.04, 0.046,
-                  (190, 50, 40))
-
-
-def slide(model, fr: Frame, s, p, *, a=0.0, colour=(214, 74, 50)):
-    f = along(fr, s, p, a)
-    for q in (-0.025, 0.025):
-        add_beam(model, f.world(-0.12, q, 0), f.world(-0.08, q, 0.13), 0.01,
-                 (150, 152, 156))
-    pts = [f.world(-0.08, -0.03, 0.13), f.world(0.12, -0.03, 0.015),
-           f.world(0.12, 0.03, 0.015), f.world(-0.08, 0.03, 0.13)]
-    add_face(model, pts, colour, outward=f.world(0, 0, -1), material=METAL)

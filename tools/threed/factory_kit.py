@@ -15,13 +15,11 @@ import numpy as np
 
 from .building import (
     footprint, layout_frame, layout_tile, layout_turn, tile_centre)
-from .building_kit import (
-    add_beam, ground, plot_corners)
+from .building_kit import add_beam
 from .dat import edit_dat
 from .hex_synth import HexGeom
 from .render import LIT, plan_turn, world_to_screen_hex
-from .solids import (
-    Frame, add_block, add_face, add_frustum, add_spheroid)
+from .solids import Frame, add_face, add_frustum, add_spheroid
 from .special_colours import LAMPS
 from .textures import masonry, streaked
 
@@ -43,15 +41,6 @@ def outside_plot(fr: Frame, half_s, half_p):
         s, q = fr.local(*p)
         return abs(s) > half_s + 1e-6 or abs(q) > half_p + 1e-6
     return outside
-
-
-def fenced_plot(model, fr: Frame, half_s, half_p, shader, dims, color):
-    """Ground painted by `shader` on the rectangle `|s| <= half_s`,
-    `|p| <= half_p` of `fr`, a fence just inside it.  The footprint
-    round it stays empty and shows the engine's own ground; the bake
-    leaves out the tiles it can (`bake_tiles`)."""
-    ground(model, shader, dims=dims, outline=plot_corners(fr, half_s, half_p))
-    fence_round(model, plot_corners(fr, half_s, half_p, inset=0.06), color)
 
 
 def fence_round(model, corners, color, **kw):
@@ -126,20 +115,6 @@ def legs(model, fr: Frame, s, p, r, h, color=STEEL):
                  0.018, color)
 
 
-def gantry(model, fr: Frame, s0, s1, w, h, color=YELLOW):
-    """A crane bridge `2w` wide across `p` on legs at `s0` and `s1`."""
-    for s in (s0, s1):
-        for side in (-1, 1):
-            add_beam(model, fr.world(s, side * w, 0.0),
-                     fr.world(s, side * w, h), 0.04, color)
-        add_beam(model, fr.world(s, -w, h), fr.world(s, w, h), 0.04, color)
-    for side in (-0.4, 0.4):
-        add_beam(model, fr.world(s0, side * w, h + 0.03),
-                 fr.world(s1, side * w, h + 0.03), 0.05, color)
-    add_block(model, fr, (s0 + s1) / 2 - 0.07, (s0 + s1) / 2 + 0.07,
-              -0.08, 0.08, h + 0.05, h + 0.13, color)
-
-
 # --- Stock --------------------------------------------------------------------
 
 def log(model, fr: Frame, s, p, z, length, r, n=8, *, bark=BARK,
@@ -158,23 +133,6 @@ def log(model, fr: Frame, s, p, z, length, r, n=8, *, bark=BARK,
             pts = [ring[0], ring[k], ring[k + 1], ring[min(k + 2, n - 1)]]
             add_face(model, [fr.world(se, q, zz) for q, zz in pts], end,
                      outward=fr.world(se - (out - se), p, z))
-
-
-def lorry(model, fr: Frame, s, p, *, cab=(170, 40, 36), box=(214, 210, 200),
-          length=0.36):
-    """A box lorry along `s`, cab towards `+s`."""
-    w = 0.07
-    s0, s1 = s - length / 2, s + length / 2
-    add_block(model, fr, s0, s1, p - w, p + w, 0.02, 0.04, SOOT)
-    for ds in (0.06, length * 0.55, length * 0.8):
-        add_block(model, fr, s0 + ds - 0.022, s0 + ds + 0.022, p - w,
-                  p + w, 0.0, 0.03, SOOT)
-    add_block(model, fr, s0, s1 - 0.1, p - w, p + w, 0.04, 0.17, box,
-              side_color=tuple(int(c * 0.88) for c in box))
-    add_block(model, fr, s1 - 0.09, s1, p - w, p + w, 0.04, 0.13, cab,
-              side_color=tuple(int(c * 0.85) for c in cab))
-    add_block(model, fr, s1 - 0.004, s1 + 0.002, p - w + 0.012,
-              p + w - 0.012, 0.09, 0.125, (70, 86, 104))
 
 
 def lattice_tower(model, fr: Frame, s, p, base, top, h, color, *,

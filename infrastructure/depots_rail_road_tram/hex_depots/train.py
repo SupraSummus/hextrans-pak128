@@ -10,8 +10,7 @@ from tools.threed.special_colours import LAMPS
 from tools.threed.textures import cloud, masonry, seams
 
 from .shell import (
-    BACK, EXIT, INSIDE, LEFT, RIGHT, arch, filled, panel, shade_floor, side,
-    wall)
+    BACK, EXIT, LEFT, RIGHT, arch, filled, shade_floor, side, wall)
 
 BRICK, FRAME = (212, 100, 92), (112, 26, 24)
 PANEL = (172, 50, 46)
