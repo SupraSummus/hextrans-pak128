@@ -23,7 +23,7 @@ from tools.threed.solids import (
     add_spheroid, ngon)
 from tools.threed.textures import (
     courses, flowers, foliage, masonry, render_coat, roofing, sheeting,
-    streaked, windows, yard)
+    streaked, trail, windows, yard)
 from tools.threed.trees import tree
 
 from .parts import HOLLY, flame, plan
@@ -148,12 +148,13 @@ def stained(model, fr, side, c, at, z0, z1, colours):
                 colours[(k * 5) % len(colours)], 0.012)
 
 
-def churchyard(model, fr, wall):
+def churchyard(model, fr, wall, **paint):
     """Grass behind a low wall, a red path and a kerb of cobbles along the
     right side."""
     path = (136, 72, 66)
     paved(model, fr, (92, 112, 56), grain=0.3, zones=[
-        (0.42, 0.55, -PLOT, PLOT, path), (0.1, 0.42, -PLOT, -0.52, path)])
+        (0.42, 0.55, -PLOT, PLOT, path), (0.1, 0.42, -PLOT, -0.52, path)],
+        **paint)
     slab(model, fr, (0.55, PLOT, -PLOT, PLOT), COBBLE)
     for edge in ((-0.61, -0.57, -0.6, 0.6), (-0.57, -0.27, -0.61, -0.57)):
         add_block(model, fr, *edge, 0.0, 0.13, wall,
@@ -164,7 +165,8 @@ def church_02(model, fr):
     """Sandstone under teal roofs: a nave crossed by two gabled halls, a
     chapel towards the front left and a square tower before it."""
     wall, blue, teal = (230, 196, 140), (82, 146, 158), (116, 186, 168)
-    churchyard(model, fr, wall)
+    churchyard(model, fr, wall, swept=[
+        trail([(0.1, -0.57), (0.48, -0.57), (0.48, PLOT)], 0.08)])
     coat = masonry(fr, wall, vary=0.16)
     crossing(model, fr, wall, blue, teal, (
         ("p", -0.27, 0.07, -0.61, 0.0, 0.4, 0.63),
@@ -952,7 +954,9 @@ def clock_tower(model, fr):
     white, red = (224, 222, 208), (150, 30, 50)
     paved(model, fr, (112, 130, 58), lines=[
         (0.0, 0.0, 0.6 * a, 0.6 * b, 0.1, COBBLE)
-        for a, b in CORNERS], discs=[(0.0, 0.0, 0.44, COBBLE)])
+        for a, b in CORNERS], discs=[(0.0, 0.0, 0.44, COBBLE)],
+        swept=[trail([(0.0, 0.0), (PLOT * a, PLOT * b)], 0.12, 0.9)
+               for a, b in CORNERS])
     for r0, r1, z0, z1 in ((0.34, 0.3, 0.0, 0.21), (0.255, 0.24, 0.21, 0.56),
                            (0.24, 0.235, 0.56, 0.93)):
         add_frustum(model, fr, 0, 0, r0, r1, z0, z1, white, n=20)
@@ -999,7 +1003,11 @@ def triumph(model, fr):
     """The triumphal arch: a wide passage through its long sides, a narrow
     one through its ends, an attic on a deep cornice."""
     stone = (214, 180, 122)
-    bed_square(model, fr, (96, 150, 44))
+    bed_square(model, fr, (96, 150, 44), swept=[
+        trail([(s, k * p) for s, p in way], 0.03, 0.45, gauge=0.1)
+        for k in (-1, 1) for way in (
+            ((-PLOT, -0.3), (-0.4, -0.08), (0.4, 0.08), (PLOT, 0.3)),
+            ((-PLOT, 0.02), (0.0, -0.04), (PLOT, 0.06)))])
     s, p, a, b = 0.28, 0.53, 0.17, 0.115       # and half the passages
     coat = masonry(fr, stone, h=0.07, w=0.14, vary=0.16)
     turned = along(fr, 0.0, 0.0, 90)
@@ -1046,7 +1054,9 @@ def atomium(model, fr):
     """The iron crystal on its corner: nine spheres joined by tubes, over
     a round pavilion, two of the lower ones on legs."""
     steel, tube = (196, 190, 194), (182, 176, 178)
-    bed_square(model, fr)
+    bed_square(model, fr, swept=[
+        trail([(-PLOT, 0.0), (PLOT, 0.0)], 0.2, 0.6),
+        trail([(0.0, -PLOT), (0.0, PLOT)], 0.2, 0.6)])
     f = viewer(fr)
     brown, post = (188, 144, 116), (170, 104, 30)
     lathe(model, f, 0, 0, [(0.0, 0.31, (92, 84, 80)), (0.15, 0.31, post),

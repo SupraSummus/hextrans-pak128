@@ -100,13 +100,13 @@ BLOOMS = ((190, 60, 160), (60, 180, 180), (220, 210, 40))
 CORNERS = ((-1, -1), (1, -1), (1, 1), (-1, 1))     # left, front, right, back
 
 
-def bed_square(model, fr: Frame, colour=(108, 166, 50)):
+def bed_square(model, fr: Frame, colour=(108, 166, 50), **paint):
     """Cobbles with a square bed in each corner, a pale kerb round it, a
-    flower here and there."""
+    flower here and there, painted over as by `paved`."""
     beds = [(min(a * 0.25, a * 0.6), max(a * 0.25, a * 0.6),
              min(b * 0.25, b * 0.6), max(b * 0.25, b * 0.6))
             for a, b in CORNERS]
-    paved(model, fr, COBBLE, **SETTS, zones=[
+    paved(model, fr, COBBLE, **SETTS, **paint, zones=[
         (s0 - 0.02, s1 + 0.02, p0 - 0.02, p1 + 0.02, KERB)
         for s0, s1, p0, p1 in beds])
     bloom = flowers(colour, *BLOOMS, share=0.07)

@@ -13,7 +13,7 @@ from tools.threed.solids import (
     add_block, add_face, add_solid, add_spheroid)
 from tools.threed.special_colours import LAMPS
 from tools.threed.textures import (
-    flowers, masonry, roofing, sheeting, weathered, yard)
+    flowers, masonry, roofing, sheeting, trail, weathered, yard)
 
 PLOTS = {1: plot_of((3, 2), (120, 1.24, 1.86)),
          2: plot_of((2, 2), (120, 1.24, 1.24))}
@@ -348,7 +348,8 @@ def elementary_2():
         (-1.12, 1.03, -1.16, 1.12, (108, 152, 64)),
         (0.08, 1.0, -1.14, 1.04, rust), (-1.12, -0.84, -1.16, 1.12, (38, 74, 14)),
         (0.18, 0.95, -0.57, -0.5, (20, 62, 158)),
-        (0.62, 0.95, -0.72, -0.66, (20, 62, 158)))))
+        (0.62, 0.95, -0.72, -0.66, (20, 62, 158))),
+        swept=[trail([(0.14, 0.1), (1.24, 0.1)], 0.17)]))
     red_house(model)
     shelter(model)
     playground(model)
