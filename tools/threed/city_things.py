@@ -504,7 +504,7 @@ def dish(model, fr: Frame, at, z, *, r=0.055, turn=45.0,
 
 def aerial(model, fr: Frame, at, z, *, h, turn=0.0, colour=(214, 214, 216)):
     """A lattice mast with the rods of an aerial on its top."""
-    f, w = along(fr, *at, turn), 0.022
+    f, w = along(fr, *at, turn), 0.015
     for s, p in ((-w, -w), (w, -w), (w, w), (-w, w)):
         add_beam(model, f.world(s, p, z), f.world(s, p, z + h), 0.012, colour)
     n = round(h / 0.05)
