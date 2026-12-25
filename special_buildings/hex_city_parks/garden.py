@@ -4,8 +4,9 @@ It is the same from all four sides but for the colours of the flowers.
 """
 from __future__ import annotations
 
+from tools.threed.building_kit import ground
 from tools.threed.plot import limb
-from tools.threed.props import bench, person, plot_ground, plot_of
+from tools.threed.props import bench, person, plot_of
 from tools.threed.render import Model
 from tools.threed.solids import add_block, add_frustum, add_spheroid
 from tools.threed.textures import flowers, mesh, water, yard
@@ -65,7 +66,7 @@ def lamp(model, s, p):
 
 def french_garden():
     model = Model()
-    plot_ground(model, PLOT, DIMS, yard(FR, GRAVEL, blotch=0.06))
+    ground(model, PLOT, yard(FR, GRAVEL, blotch=0.06))
     e, m, t = 1.25, MIDDLE, 0.1
     for a in (1, -1):
         for b in (1, -1):

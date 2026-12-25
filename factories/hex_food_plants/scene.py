@@ -19,7 +19,7 @@ from tools.threed.building_kit import ground
 from tools.threed.plot import (
     INWARD, box, gateway, guard, lathe, limb, on_wall, plate, profiled, sashes)
 from tools.threed.props import (
-    along, rect, shade, text_width, truck, turned_frame, wall_sign)
+    along, part, rect, shade, text_width, truck, turned_frame, wall_sign)
 from tools.threed.render import METAL, Model
 from tools.threed.sites import Site, main
 from tools.threed.solids import add_block, add_frustum, add_solid
@@ -43,8 +43,7 @@ def painted(model, fr, shader, *rects):
     """Ground on plan rectangles `(s0, s1, p0, p1)`, the engine's own
     round them."""
     for r in rects:
-        ground(model, shader, YARD_DIMS,
-               [fr.world(s, p, 0.0)[:2] for s, p in rect(*r)])
+        ground(model, part(fr, *r), shader)
 
 
 def level_boards(fr, colour):

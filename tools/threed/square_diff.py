@@ -32,9 +32,8 @@ Red on one side of a part and blue on the other: it is out of place.
 One of them all round: it is too small or too large.
 
 It tells what to look at, not what is right: the texture of a wall always
-differs, that of a road or a bed too, and ground beyond the square plot counts as extra unless the
-scene leaves it out of its views, as those in a `TO_HEX` or with
-a `Site.to_hex` do.
+differs, that of a road or a bed too, and ground beyond the square plot
+counts as extra, unless it is an `apron`, which is left out.
 Small things strewn about, the shoal of `fish_swarm`, hardly overlap
 however good they are: judge their size, number and colour by eye.
 A search that climbs the score hides small parts: it paints them like
@@ -67,7 +66,7 @@ from PIL import Image, ImageDraw
 from tools.bake_all import modules
 
 from .building import tile_centre
-from .building_kit import AMBIENT
+from .building_kit import AMBIENT, APRON
 from .livery import render_owned
 from .old_sheets import REPO
 from .render import Model, SquareCamera, face_shade
@@ -208,7 +207,9 @@ def pair(view: View) -> tuple[np.ndarray, np.ndarray]:
     h, w = ref.shape[:2]
     # The camera has the origin in column 64; this is a step to the right.
     right = (col - 64) / 128
-    model = view.build().turned(math.radians(view.turn), view.middle, (0, 0))
+    model = view.build()
+    model.quads = [q for q in model.quads if q[5] != APRON]
+    model = model.turned(math.radians(view.turn), view.middle, (0, 0))
     model = scaled(model, 1 / view.tile).turned(0, (0, 0), (right, right))
     camera = SquareCamera(screen_center_y=row + 0.5 + MARGIN,
                           ambient=view.ambient,

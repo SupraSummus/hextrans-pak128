@@ -7,7 +7,7 @@ import math
 
 import numpy as np
 
-from tools.threed.plot import Look, guard, limb, on_wall
+from tools.threed.plot import guard, limb, on_wall
 from tools.threed.props import lifted, shade
 from tools.threed.render import LIT
 from tools.threed.solids import Frame, add_block, add_face, add_frustum
@@ -48,21 +48,21 @@ def ringed(fr: Frame, base, line, *, pitch, slant=0.0, stain=None):
     return _z(shader)
 
 
-def dock(model, fr: Frame, shore: Shore, look: Look):
-    quay(model, fr, shore, look, (164, 158, 142), blotch=0.3, grain=0.3,
+def dock(model, fr: Frame, shore: Shore):
+    quay(model, fr, shore, (164, 158, 142), blotch=0.3, grain=0.3,
          discs=[(-0.3, -0.42, 0.18, (120, 116, 108)),
                 (0.25, -0.35, 0.22, (112, 108, 100)),
                 (-0.1, -0.55, 0.1, (190, 186, 170))])
 
     def on_quay(m):
-        silo(m, fr, look)
-        hopper(m, fr, look)
-        belt(m, fr, look)
+        silo(m, fr)
+        hopper(m, fr)
+        belt(m, fr)
         derrick(m, fr)
     lifted(model, shore.step, on_quay)
 
 
-def silo(model, fr: Frame, look: Look):
+def silo(model, fr: Frame):
     s0, s1, p0, p1 = TOWER
     add_block(model, fr, s0, s1, p0, p1, 0.0, H, SILO,
               side_shader=ringed(fr, SILO, shade(SILO, 0.62), pitch=0.105,
@@ -103,7 +103,7 @@ def duct(model, fr: Frame, foot, way, top):
     limb(model, fr, [(x, y, z - 0.06), (x, y, z - 0.062)], 0.075, IRON)
 
 
-def hopper(model, fr: Frame, look: Look):
+def hopper(model, fr: Frame):
     """The hopper; its roof falls to the corner by the belt."""
     s0, s1, p0, p1 = BUNKER
     ring = [(s0, p0, 0.8), (s1, p0, 0.55), (s1, p1, 0.86), (s0, p1, 0.88)]
@@ -149,7 +149,7 @@ def hopper(model, fr: Frame, look: Look):
         duct(model, fr, (s, p1 + 0.05), (0, -1), 0.9)
 
 
-def belt(model, fr: Frame, look: Look):
+def belt(model, fr: Frame):
     """The roof over the belt from side to side, lit along its edge, and
     the coal under and before it."""
     s0, s1, z = -0.57, 0.57, 0.25

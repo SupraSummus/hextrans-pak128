@@ -4,11 +4,11 @@ two joined by a duct over the lawn."""
 from __future__ import annotations
 
 from factories.hex_food_plants.parts import (
-    DIMS, FR, PLOT, cartons, cooler, hoist, pickets, pond)
-from tools.threed.building_kit import ground, plot_corners
+    FR, PLOT, cartons, cooler, hoist, pickets, pond)
+from tools.threed.building_kit import ground
 from tools.threed.factory_kit import brick_stack, warning_lights
 from tools.threed.plot import (
-    Look, cypress, gateway, ladder, lathe, limb, on_wall, sashes)
+    cypress, gateway, ladder, lathe, limb, on_wall, sashes)
 from tools.threed.props import along, fir, flat_block, truck, wall_sign
 from tools.threed.render import Model
 from tools.threed.solids import add_block
@@ -81,7 +81,7 @@ def birch(model, s, p, h, r):
 
 def cannery():
     model = Model()
-    ground(model, lot(), DIMS, plot_corners(*PLOT))
+    ground(model, PLOT, lot())
 
     # The high hall, front and back alike.
     s0, s1, p0, p1 = -0.12, 1.04, -1.79, -1.0
@@ -202,7 +202,7 @@ def cannery():
     tree(model, FR, 0.04, 1.5, 0.68, 0.27, (92, 116, 60), foot=0.12)
     tree(model, FR, 1.47, 0.66, 0.58, 0.085, (72, 160, 44), SPINDLE,
          foot=0.06, evergreen=True)
-    cypress(model, FR, -1.64, -1.54, 0.055, 0.32, Look(), (60, 106, 60))
+    cypress(model, FR, -1.64, -1.54, 0.055, 0.32, (60, 106, 60))
     fir(model, FR, -0.72, 1.6, 0.34, r=0.08, colour=(66, 70, 30))
     return model, mouth
 

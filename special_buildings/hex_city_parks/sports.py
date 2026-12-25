@@ -10,9 +10,9 @@ import math
 
 import numpy as np
 
+from tools.threed.building_kit import ground
 from tools.threed.plot import gateway, limb, on_wall
-from tools.threed.props import (
-    along, person, plot_ground, plot_of, rect, wall_sign)
+from tools.threed.props import along, person, plot_of, rect, wall_sign
 from tools.threed.render import Model
 from tools.threed.sights import netting, parasol
 from tools.threed.solids import (
@@ -137,7 +137,7 @@ def football():
                   (0.41, k * b, 0.41, q, 0.02, CHALK),
                   (-0.41, q, 0.41, q, 0.02, CHALK)]
         lines += arc(0, q, 0.13, *((180, 360) if k > 0 else (0, 180)))
-    plot_ground(model, FOOTBALL, (2, 2), turf(
+    ground(model, FOOTBALL, turf(
         fr, (-a, a, -b, b), lines, yard(fr, LAWN, blotch=0.3, grain=0.25),
         pitch=0.06, worn=((0.0, 0.3, 0.42, 0.75), (0, -0.55, 0.3, 0.35),
                           (0, 1.04, 0.22, 0.1), (0, -1.04, 0.4, 0.1),
@@ -213,7 +213,7 @@ def rugby():
     fr, hs, hp = RUGBY
     s0, s1, p0, p1 = -0.93, 0.42, -1.26, 1.12
     grid = [(s0, p, s1, p, 0.02, CHALK) for p in (-0.72, -0.08, 0.5)]
-    plot_ground(model, RUGBY, (3, 2), turf(
+    ground(model, RUGBY, turf(
         fr, (s0, s1, p0, p1),
         box_lines(s0 - 0.14, s1 + 0.2, p0 - 0.15, p1 + 0.2)
         + box_lines(s0, s1, p0, p1) + grid,
@@ -296,7 +296,7 @@ def tennis():
         (0.62, -1.18, 0.62, -0.5, 0.017, white),
         (0.29, -0.84, 0.62, -0.84, 0.017, white),
         (0.36, -1.18, 0.36, -0.5, 0.017, white)]
-    plot_ground(model, TENNIS, (2, 2), yard(
+    ground(model, TENNIS, yard(
         fr, (222, 190, 176), blotch=0.1, grain=0.14, lines=lines, zones=(
             (-e, 0.18, -e, -0.05, clay), (-e, 0.2, -0.05, e, grass),
             (0.18, e, -e, e, concrete))))

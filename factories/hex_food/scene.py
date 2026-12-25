@@ -17,10 +17,10 @@ from pathlib import Path
 import numpy as np
 
 from factories.hex_food import market
-from tools.threed.building_kit import add_beam
+from tools.threed.building_kit import add_beam, ground
 from tools.threed.factory_kit import SOOT, brick_stack
 from tools.threed.plot import gateway, on_wall, sashes
-from tools.threed.props import plot_ground, poplar, rect, shrub, turned_frame
+from tools.threed.props import poplar, rect, shrub, turned_frame
 from tools.threed.render import LIT, Model
 from tools.threed.sites import Site, main
 from tools.threed.solids import (
@@ -84,7 +84,7 @@ def grain_mill() -> tuple[Model, tuple]:
     pebbles = gravelled(MILL_PLOT, 0.02, [(0.86, 1.86, -0.42, -0.03)])
     lawn = yard(fr, (104, 122, 48), blotch=0.4, grain=0.3)
 
-    def ground(wx, wy, sx, sy):
+    def trodden(wx, wy, sx, sy):
         rgb, keep = pebbles(wx, wy, sx, sy)
         s, p = fr.local(wx, wy)
         near = np.minimum(np.hypot(s - 1.6, (p - 0.4) * 1.3),
@@ -94,7 +94,7 @@ def grain_mill() -> tuple[Model, tuple]:
         bed = near < r - 0.02
         rgb[bed] = lawn(wx, wy, sx, sy)[0][bed]
         return rgb, keep
-    plot_ground(model, MILL_PLOT, MILL_DIMS, ground)
+    ground(model, MILL_PLOT, trodden)
 
     # Three blocks of one height; the middle one stands forward.
     top = 0.84

@@ -15,7 +15,7 @@ from pathlib import Path
 
 import numpy as np
 
-from tools.threed.building_kit import add_beam, ground, plot_corners
+from tools.threed.building_kit import add_beam, ground
 from tools.threed.plot import limb
 from tools.threed.props import along, rect, ring_solid, shade, turned_frame
 from tools.threed.render import Model, hash_noise01
@@ -236,8 +236,7 @@ def bus_stop(model, fr, s, p):
 def terminal():
     model = Model()
     fr, hs, hp = P33
-    ground(model, yard(fr, (222, 216, 206), setts=0.1, blotch=0.08), D33,
-           plot_corners(fr, hs, hp))
+    ground(model, P33, yard(fr, (222, 216, 206), setts=0.1, blotch=0.08))
     galleries(model, fr)
     rim(model, fr)
     roof(model, fr)

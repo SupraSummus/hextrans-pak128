@@ -9,9 +9,9 @@ from tools.threed.textures import yard
 from tools.threed.trees import SPINDLE, tree
 
 from .parts import (
-    DIMS, E, EAVE, FR, PLOT, TALL_EAVE, chimney, corner_roof, end_gable,
-    fountain, gallery, gateway, portal, ridge_along_p, ridge_along_s,
-    side_steps, tower, windows, wing)
+    E, EAVE, FR, PLOT, TALL_EAVE, chimney, corner_roof, end_gable, fountain,
+    gallery, gateway, portal, ridge_along_p, ridge_along_s, side_steps, tower,
+    windows, wing)
 
 COBBLE, KERB = (136, 140, 120), (232, 230, 190)
 TOPIARY, YEW = (62, 112, 48), (84, 92, 46)
@@ -30,7 +30,7 @@ def cobbles(model, beds, kerbs=()):
         for hole in holes:
             on &= ~hole(s, p)
         return on
-    drawn(model, PLOT, DIMS, (paved, setts),
+    drawn(model, PLOT, (paved, setts),
           *((band(k, 0.03), yard(FR, KERB)) for k in kerbs))
 
 

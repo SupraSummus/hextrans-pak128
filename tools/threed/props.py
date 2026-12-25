@@ -14,7 +14,7 @@ import random
 import numpy as np
 
 from .building import SQRT3, tile_centre
-from .building_kit import add_beam, ground, outside_distance, plot_corners
+from .building_kit import add_beam, outside_distance
 from .factory_kit import SOOT, YELLOW, log
 from .render import GLASS, METAL, Model, unit
 from .shaders import speckle_shader
@@ -77,10 +77,10 @@ def plot_of(dims, plot=None):
     return fr, hs, hp
 
 
-def plot_ground(model, plot, dims, shader):
-    """Ground on the `plot` (`plot_of`) alone."""
-    fr, hs, hp = plot
-    ground(model, shader, dims, plot_corners(fr, hs, hp))
+def part(fr: Frame, s0, s1, p0, p1):
+    """The rectangle of `fr` as a plot of its own."""
+    return (along(fr, (s0 + s1) / 2, (p0 + p1) / 2), (s1 - s0) / 2,
+            (p1 - p0) / 2)
 
 
 # --- Shapes -------------------------------------------------------------------

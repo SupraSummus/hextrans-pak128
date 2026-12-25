@@ -30,7 +30,7 @@ from tools.threed.building import tile_centre
 from tools.threed.building_kit import (
     CAMERA, LAYOUTS, bake_layers, bake_tiles, preview, rewrite_images,
     set_layouts)
-from tools.threed.plot import PLOT, Look
+from tools.threed.plot import PLOT
 from tools.threed.render import Model, render
 from tools.threed.snow import under_snow
 from tools.threed.solids import Frame
@@ -49,7 +49,7 @@ DIMS = (1, 2)
 class Dock:
     name: str                       # the .dat object
     stem: str                       # of its .dat
-    build: Callable[[Model, Frame, Shore, Look], None]
+    build: Callable[[Model, Frame, Shore], None]
 
 
 DOCKS = [
@@ -71,7 +71,7 @@ def dock_model(dock: Dock, shore: Shore = HEX, snow=False) -> Model:
     """The harbour facing S, on the tiles of layout 0."""
     fr = Frame((1.0, 0.0), origin=tile_centre(0, 0))
     model = Model()
-    dock.build(model, fr, shore, Look(snow))
+    dock.build(model, fr, shore)
     if snow:
         model = under_snow(model)
     buoys(model, fr, shore)

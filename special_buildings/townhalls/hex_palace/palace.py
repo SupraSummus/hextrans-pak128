@@ -388,7 +388,7 @@ def palace(*, kiosks=True, arch=True, gate=True, lodges=True,
     """`kiosks` stand on its corners, `lodges` on those of the garden;
     the front gate has an `arch`, or `gate` leaves in it as well."""
     model = Model()
-    drawn(model, PLOT, DIMS, *grounds())
+    drawn(model, PLOT, *grounds())
     building(model, kiosks=kiosks, big_dome=big_dome)
     garden_wall(model, arch=arch, gate=gate, lodges=lodges)
     for p, turn in ((-0.69, 0.3), (0.75, 1.0)):

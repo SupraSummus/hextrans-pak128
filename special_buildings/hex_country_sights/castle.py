@@ -4,10 +4,10 @@ from __future__ import annotations
 
 import math
 
-from tools.threed.building_kit import wall_quad
+from tools.threed.building_kit import ground, wall_quad
 from tools.threed.drawn import fine_tiles
 from tools.threed.plot import on_wall, plate
-from tools.threed.props import along, pitched, plot_ground, turned_frame
+from tools.threed.props import along, pitched, turned_frame
 from tools.threed.render import Model
 from tools.threed.solids import (
     add_block, add_face, add_frustum, add_prism, add_spheroid)
@@ -138,7 +138,7 @@ def arched(model, f, t, w, z0, z1, colour, off):
 def castle():
     model = Model()
     fr = PLOT[0]
-    plot_ground(model, PLOT, DIMS, yard(
+    ground(model, PLOT, yard(
         fr, (116, 138, 48), blotch=0.36, grain=0.3, zones=(
             (-0.6, 0.4, 0.0, 0.85, (150, 132, 98)),)))
     # The rear wing first: lower, its ridge across those of the houses.

@@ -5,7 +5,7 @@ from __future__ import annotations
 
 import math
 
-from tools.threed.building_kit import ground, plot_corners
+from tools.threed.building_kit import ground
 from tools.threed.plot import (
     box, gateway, lathe, limb, on_wall, plate, sashes)
 from tools.threed.props import (
@@ -300,7 +300,7 @@ CARS = (
 
 def car_dealer():
     model = Model()
-    ground(model, grounds(), DIMS, plot_corners(*PLOT))
+    ground(model, PLOT, grounds())
     halls(model)
     hall_front(model)
     showroom(model)

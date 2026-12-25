@@ -3,7 +3,7 @@ the middle of each under a gable, round on two sides and pointed on the
 other two."""
 from __future__ import annotations
 
-from tools.threed.building_kit import ground, plot_corners
+from tools.threed.building_kit import ground
 from tools.threed.plot import box, limb, on_wall, plate
 from tools.threed.props import along, plot_of, rect, vaulted
 from tools.threed.render import LIT, Model
@@ -144,8 +144,8 @@ def roof(model, f):
 
 def high_school_2():
     model = Model()
-    ground(model, yard(FR, (158, 154, 144), setts=0.07, discs=(
-        (0.0, 0.0, 0.34, (94, 134, 58)),)), DIMS, plot_corners(*PLOT))
+    ground(model, PLOT, yard(FR, (158, 154, 144), setts=0.07, discs=(
+        (0.0, 0.0, 0.34, (94, 134, 58)),)))
     plaster = weathered(WALL, (288, 268, 254), size=0.12, share=0.4)
     for k in range(4):
         f = along(FR, 0, 0, 90 * k)

@@ -7,7 +7,7 @@ import math
 
 import numpy as np
 
-from tools.threed.building_kit import ground, plot_corners
+from tools.threed.building_kit import ground
 from tools.threed.plot import box, gateway, limb, plate
 from tools.threed.props import motorcar, plot_of, text_width, truck
 from tools.threed.render import GLASS as GLAZED
@@ -311,7 +311,7 @@ CARS = (
 
 def furniture_store():
     model = Model()
-    ground(model, grounds(), DIMS, plot_corners(FR, *PLOT[1:]))
+    ground(model, (FR, *PLOT[1:]), grounds())
     hall(model)
     sale(model, "back p", MID + SIDE, -0.2, -1.28, 0.03, 0.8)
     door(model, "back p", MID + SIDE, -1.52)

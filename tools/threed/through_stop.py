@@ -26,7 +26,7 @@ from pathlib import Path
 from typing import Callable, NamedTuple
 
 from .building_kit import CAMERA, bake_layers, rewrite_images, set_layouts
-from .plot import APOTHEM, PLOT, Look
+from .plot import APOTHEM, PLOT
 from .props import along
 from .render import Model
 from .shelter import joined, wide_layers
@@ -85,7 +85,7 @@ class Reach(NamedTuple):
 # Its frame may be a mirror image, as the views are of each other: the `p0`
 # end is the nearer the camera.  On a hex the platform is wider, and all of
 # this but `Reach.way` and `Reach.edge` keeps its place from the outer side.
-Build = Callable[[Model, Model, Model, Frame, Reach, Look], None]
+Build = Callable[[Model, Model, Model, Frame, Reach], None]
 
 
 class Stop(NamedTuple):
@@ -112,7 +112,7 @@ def stop_frame(axis: int) -> tuple[Frame, bool]:
 
 def in_parts(build: Build, fr: Frame, reach: Reach, snow=False) -> Model:
     under, house, over = Model(), Model(), Model()
-    build(under, house, over, fr, reach, Look(snow))
+    build(under, house, over, fr, reach)
     model = joined(floor=under, house=house, roof=over)
     return under_snow(model) if snow else model
 
@@ -137,7 +137,7 @@ def on_sides(build: Build, sides, snow=False) -> Model:
         left = fr.u[0] * fr.v[1] - fr.u[1] * fr.v[0] > 0
         reach = reach._replace(mirrored=left == reach.near)
         here, there = (over, under) if reach.near else (under, over)
-        build(here, there, over, fr, reach, Look(snow))
+        build(here, there, over, fr, reach)
     model = joined(floor=under, roof=over)
     return under_snow(model) if snow else model
 

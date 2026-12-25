@@ -98,7 +98,7 @@ def tent(fr: Frame, brick, trim, green):
     return shader
 
 
-def crossing(model, fr, look, wall, roof, light, halls, coat):
+def crossing(model, fr, wall, roof, light, halls, coat):
     """The pitched halls of a church, `(ridge_on, s0, s1, p0, p1, eave,
     ridge)`: `roof` on the slopes of those along `p`, `light` on those
     across."""
@@ -148,25 +148,25 @@ def stained(model, fr, side, c, at, z0, z1, colours):
                 colours[(k * 5) % len(colours)], 0.012)
 
 
-def churchyard(model, fr, look, wall):
+def churchyard(model, fr, wall):
     """Grass behind a low wall, a red path and a kerb of cobbles along the
     right side."""
     path = (136, 72, 66)
-    paved(model, fr, look, (92, 112, 56), grain=0.3, zones=[
+    paved(model, fr, (92, 112, 56), grain=0.3, zones=[
         (0.42, 0.55, -PLOT, PLOT, path), (0.1, 0.42, -PLOT, -0.52, path)])
-    slab(model, fr, look, (0.55, PLOT, -PLOT, PLOT), COBBLE)
+    slab(model, fr, (0.55, PLOT, -PLOT, PLOT), COBBLE)
     for edge in ((-0.61, -0.57, -0.6, 0.6), (-0.57, -0.27, -0.61, -0.57)):
         add_block(model, fr, *edge, 0.0, 0.13, wall,
                   side_shader=masonry(fr, wall))
 
 
-def church_02(model, fr, look):
+def church_02(model, fr):
     """Sandstone under teal roofs: a nave crossed by two gabled halls, a
     chapel towards the front left and a square tower before it."""
     wall, blue, teal = (230, 196, 140), (82, 146, 158), (116, 186, 168)
-    churchyard(model, fr, look, wall)
+    churchyard(model, fr, wall)
     coat = masonry(fr, wall, vary=0.16)
-    crossing(model, fr, look, wall, blue, teal, (
+    crossing(model, fr, wall, blue, teal, (
         ("p", -0.27, 0.07, -0.61, 0.0, 0.4, 0.63),
         ("p", -0.17, 0.2, -0.3, 0.27, 0.45, 0.8),
         ("p", -0.14, 0.14, 0.27, 0.56, 0.46, 0.72),
@@ -191,9 +191,9 @@ def church_02(model, fr, look):
                     (0.46, 0.1, 0.74)):
         limb(model, fr, [(s, p, z), (s, p, z + 0.09)], 0.018, DARK_STONE)
     leaf = (92, 146, 40)
-    pine(model, fr, 0.36, 0.56, 0.68, 0.13, look, leaf, foot=0.03)
-    pine(model, fr, 0.28, 0.5, 0.56, 0.12, look, leaf, foot=0.03)
-    pine(model, fr, -0.52, -0.46, 0.46, 0.09, look, leaf, foot=0.03)
+    pine(model, fr, 0.36, 0.56, 0.68, 0.13, leaf, foot=0.03)
+    pine(model, fr, 0.28, 0.5, 0.56, 0.12, leaf, foot=0.03)
+    pine(model, fr, -0.52, -0.46, 0.46, 0.09, leaf, foot=0.03)
     for s, p, r in ((0.39, -0.24, 0.1), (0.4, -0.13, 0.1), (0.41, -0.03, 0.1),
                     (0.0, -0.5, 0.1), (0.5, 0.36, 0.12)):
         shrub(model, fr, s, p, r, colour=(76, 134, 28))
@@ -201,13 +201,13 @@ def church_02(model, fr, look):
         lantern(model, fr, s, p, 0.2)
 
 
-def church_03(model, fr, look):
+def church_03(model, fr):
     """The dark church: a hall across the front of its nave and a chapel
     before that, two gabled porches on the right side, the tower behind."""
     wall, slate, light = (112, 92, 68), (88, 80, 92), (140, 128, 118)
-    churchyard(model, fr, look, (150, 120, 84))
+    churchyard(model, fr, (150, 120, 84))
     coat = masonry(fr, wall, vary=0.2)
-    crossing(model, fr, look, wall, slate, light, (
+    crossing(model, fr, wall, slate, light, (
         ("p", -0.14, 0.18, -0.61, -0.3, 0.42, 0.7),
         ("s", -0.16, 0.22, -0.58, -0.28, 0.52, 0.9),
         ("p", -0.14, 0.24, -0.34, 0.36, 0.45, 0.76),
@@ -228,19 +228,19 @@ def church_03(model, fr, look):
     for s, p, z in ((-0.14, -0.43, 0.9), (0.04, 0.59, 0.7), (0.36, -0.09,
                                                            0.62)):
         limb(model, fr, [(s, p, z), (s, p, z + 0.06)], 0.018, wall)
-    broadleaf(model, fr, -0.46, -0.4, 0.46, 0.2, look, (72, 132, 40))
-    broadleaf(model, fr, 0.44, -0.44, 0.28, 0.14, look, (72, 132, 30))
+    broadleaf(model, fr, -0.46, -0.4, 0.46, 0.2, (72, 132, 40))
+    broadleaf(model, fr, 0.44, -0.44, 0.28, 0.14, (72, 132, 30))
     hedge(model, fr, 0.36, 0.42, 0.02, 0.4, 0.13, (84, 138, 34))
     for s, p in ((0.3, -0.56), (0.5, 0.42)):
         lantern(model, fr, s, p, 0.2)
 
 
-def church_04(model, fr, look):
+def church_04(model, fr):
     """A mosque: a stone cube under a wide dome, two gates in its left
     wall, a round minaret behind it and a garden along the right one."""
     wall, leaf = (156, 134, 115), (84, 146, 52)
     stone, copper = (153, 139, 122), (119, 150, 140)
-    paved(model, fr, look, (147, 135, 117))
+    paved(model, fr, (147, 135, 117))
 
     s0, s1, p0, p1, h = -0.59, 0.31, -0.52, 0.31, 0.84
     add_block(model, fr, s0, s1, p0, p1, 0.0, h, stone,
@@ -284,14 +284,14 @@ def traceried(model, f, side, c, at, w, z0, z1):
                 head + (b + 0.17) * w, dark, 0.012)
 
 
-def church_06(model, fr, look):
+def church_06(model, fr):
     """A white church, its stone weathered, under black roofs: the tower
     before the gable on the left, dormers round the foot of its spire; a
     tree at the corner, a garden behind a fence along the right."""
     white, dark = (250, 246, 240), (38, 31, 24)
     rib, door = shade(white, 1.12), (112, 66, 48)
     lawn = (104, 116, 48)
-    paved(model, fr, look, COBBLE, **SETTS, zones=[
+    paved(model, fr, COBBLE, **SETTS, zones=[
         (0.36, 0.6, -0.5, 0.6, lawn), (0.02, 0.36, -0.62, -0.5, lawn)])
     f = along(fr, -0.11, 0.0, -90)      # `s` towards the tower
     coat = streaked(f, render_coat(f, white), (110, 106, 98), length=0.4,
@@ -306,7 +306,7 @@ def church_06(model, fr, look):
     for p in (-0.33, 0.33):
         arches(model, f, "s", 0.3, (p,), 0.11, 0.3, door, STONE)
         on_wall(model, f, "s", 0.3, (p,), 0.05, 0.38, 0.48, (70, 78, 86))
-        slab(model, f, look, (0.32, 0.5, p - 0.07, p + 0.07), (170, 172, 172))
+        slab(model, f, (0.32, 0.5, p - 0.07, p + 0.07), (170, 172, 172))
 
     s = 0.36
     for w, z0, z1 in ((0.135, 0.0, 1.27), (0.112, 1.27, 1.64)):
@@ -328,7 +328,7 @@ def church_06(model, fr, look):
     for side, c, at in (("s", s + 0.112, 0.0), ("back p", 0.112, s)):
         traceried(model, f, side, c, at, 0.11, 1.35, 1.57)
     arches(model, f, "s", s + 0.135, (0.0,), 0.1, 0.33, door, STONE)
-    slab(model, f, look, (s + 0.15, 0.62, -0.08, 0.08), (170, 172, 172))
+    slab(model, f, (s + 0.15, 0.62, -0.08, 0.08), (170, 172, 172))
     lathe(model, f, s, 0.0, [(1.7, 0.1, dark), (1.86, 0.105, dark),
                              (1.94, 0.085, dark), (2.12, 0.05, dark),
                              (2.5, 0.0, dark)], n=8)
@@ -340,7 +340,7 @@ def church_06(model, fr, look):
         on_wall(model, g, "s", 0.112, (0.0,), 0.032, 1.72, 1.83,
                 (60, 66, 76), 0.012)
 
-    broadleaf(model, fr, 0.5, -0.5, 0.6, 0.17, look, (100, 120, 34))
+    broadleaf(model, fr, 0.5, -0.5, 0.6, 0.17, (100, 120, 34))
     for s, p, r in ((0.45, -0.18, 0.09), (0.47, 0.1, 0.07), (0.46, 0.3, 0.08),
                     (0.44, 0.5, 0.07), (0.2, -0.56, 0.08)):
         shrub(model, fr, s, p, r, colour=(108, 124, 36))
@@ -348,13 +348,13 @@ def church_06(model, fr, look):
             (40, 40, 40), pitch=0.05, rails=(0.35, 0.95))
 
 
-def st_peter(model, fr, look):
+def st_peter(model, fr):
     """A white basilica, its ribs and arches picked out in brown: a nave
     between aisles, a transept across the back under an octagonal
     lantern with a tall spire, a small one over the front."""
     white, brown = (320, 317, 313), (156, 92, 56)
     slate, dark = (56, 86, 108), (44, 34, 30)
-    paved(model, fr, look, COBBLE, **SETTS)
+    paved(model, fr, COBBLE, **SETTS)
 
     def coat(z, h=0.6):
         return windows(fr, white, dark, brown, t=0.19, z=z, w=0.24, h=h)
@@ -428,14 +428,14 @@ def st_peter(model, fr, look):
     cross(model, fr, 0.42, 0.0, 1.08, 0.1, (88, 112, 134))
 
 
-def st_benedict(model, fr, look):
+def st_benedict(model, fr):
     """Sandstone under green copper: a cross of gabled halls, its front
     between two slim towers, and over the crossing a great drum and dome
     with an angel on top."""
     wall, copper = (240, 186, 104), (50, 104, 72)
     brick = (190, 112, 92)
     pale, glass = (252, 222, 160), (132, 128, 176)
-    paved(model, fr, look, COBBLE, **SETTS)
+    paved(model, fr, COBBLE, **SETTS)
     stones = masonry(fr, wall, h=0.035, w=0.08, vary=0.12)
     fill = windows(fr, stones, glass, pale, t=0.17, z=0.3, w=0.26, h=0.55)
     tiled = partial(roofing, course=0.04, tab=0.04, vary=0.3)
@@ -521,12 +521,12 @@ def st_benedict(model, fr, look):
                                 (0.32, 0.0, copper)], n=10)
 
 
-def mosque(model, fr, look):
+def mosque(model, fr):
     """Golden domes over pale walls under battlements, two minarets
     behind them."""
     wall, pale = (246, 218, 164), (250, 214, 150)
     gold = (276, 238, 60)
-    paved(model, fr, look, COBBLE, **SETTS, zones=[
+    paved(model, fr, COBBLE, **SETTS, zones=[
         (0.32, PLOT, -PLOT, -0.24, (96, 110, 48))])
     coat = streaked(fr, masonry(fr, wall, h=0.045, w=0.09, vary=0.2),
                     (190, 130, 92), length=0.2, h=0.15, share=0.35)
@@ -608,13 +608,13 @@ def mosque(model, fr, look):
                      shader=foliage((40, 120, 36)))
 
 
-def russian_cathedral(model, fr, look):
+def russian_cathedral(model, fr):
     """St Basil's: a tent tower among eight domes, the larger four on the
     corners and the smaller on the sides, over a green roof."""
     brick, green = (206, 106, 70), (10, 96, 14)
     white, stone = (212, 208, 208), (122, 122, 124)
     cream = (222, 206, 176)
-    paved(model, fr, look, COBBLE, **SETTS)
+    paved(model, fr, COBBLE, to_hex=True, **SETTS)
     teal = (78, 116, 118)
     add_frustum(model, fr, 0.0, 0.0, 0.6, 0.6, 0.0, 0.012, teal, n=24,
                 top_shader=yard(fr, teal, setts=0.045, grain=0.3))
@@ -692,12 +692,12 @@ def russian_cathedral(model, fr, look):
     spike(0.0, 0.0, 2.02, 0.25)
 
 
-def justice(model, fr, look):
+def justice(model, fr):
     """Two storeys of columns under a flat blue roof, on it a belfry with
     two deep arches and an eight-sided copper lantern under a spire."""
     cream, pale, brown = (226, 196, 142), (250, 222, 170), (84, 40, 24)
     blue, navy = (78, 124, 152), (36, 62, 92)
-    paved(model, fr, look, (164, 170, 164), setts=0.09, grain=0.3)
+    paved(model, fr, (164, 170, 164), to_hex=True, setts=0.09, grain=0.3)
     w = 0.52
     for z0, z1, glass in ((0.0, 0.225, (30, 26, 24)),
                           (0.225, 0.47, (92, 98, 102))):
@@ -754,10 +754,10 @@ def justice(model, fr, look):
         cross(model, f, 0.0, 0.0, z, 0.09, brown, w=0.016)
 
 
-def observatory(model, fr, look):
+def observatory(model, fr):
     """A white dome with its slit open on a round drum, in a garden."""
     wall, white = (132, 114, 84), (222, 222, 230)
-    paved(model, fr, look, COBBLE, zones=[
+    paved(model, fr, COBBLE, zones=[
         (-0.58, 0.58, -0.58, 0.58, (92, 112, 46)),
         (0.0, PLOT, 0.44, 0.56, (128, 62, 52))])
     r, z, c = 0.4, 0.4, -0.07
@@ -785,7 +785,7 @@ def observatory(model, fr, look):
     on_wall(model, f, "s", 0.44, (0.0,), 0.08, 0.0, 0.2, (104, 44, 30))
     for s, p, h, q in ((0.44, -0.42, 0.36, 0.15), (-0.32, -0.5, 0.42, 0.17),
                        (-0.5, -0.36, 0.42, 0.15)):
-        broadleaf(model, fr, s, p, h, q, look, (88, 124, 48))
+        broadleaf(model, fr, s, p, h, q, (88, 124, 48))
     green = (78, 96, 44)
     hedge(model, fr, 0.5, 0.56, -0.3, 0.3, 0.07, green)
     hedge(model, fr, -0.2, 0.36, -0.56, -0.5, 0.07, green)
@@ -795,7 +795,7 @@ def observatory(model, fr, look):
         add_spheroid(model, fr, s, p, 0.17, 0.024, WHITE, rings=4, n=6)
 
 
-def old_gate(model, fr, look):
+def old_gate(model, fr):
     """A gate tower under a steep slate roof between corner turrets, a
     timber storey below it, the road running through; a stub of town wall
     with a stair, scaffolding in the corner."""
@@ -860,7 +860,7 @@ def old_gate(model, fr, look):
     for h, r, leaf, airy in ((0.8, 0.2, (26, 78, 14), True),
                              (0.7, 0.14, (22, 60, 14), False)):
         tree(model, fr, -0.38, -0.12, h, r, leaf, crown, foot=0.08, airy=airy)
-    slab(model, fr, look, (s0 - 0.05, 0.6, a0, a1), (128, 144, 160))
+    slab(model, fr, (s0 - 0.05, 0.6, a0, a1), (128, 144, 160))
     pole, plank = (110, 128, 140), (156, 136, 110)
     for s in (0.05, 0.2, 0.34):
         for q in (-0.07, -0.16):
@@ -871,13 +871,13 @@ def old_gate(model, fr, look):
         add_block(model, fr, 0.03, 0.36, -0.16, -0.07, z, z + 0.02, plank)
 
 
-def old_house(model, fr, look):
+def old_house(model, fr):
     """Yellow town houses on an arcade, battlements round two steep red
     roofs, an oriel on the corner; a grey house joins the right."""
     yellow, orange = (330, 304, 112), (290, 206, 88)
     red, rose = (78, 48, 46), (206, 76, 88)
     grey, pale = (128, 120, 122), (226, 196, 130)
-    paved(model, fr, look, COBBLE, **SETTS)
+    paved(model, fr, COBBLE, **SETTS)
     s0, s1, p0, p1, h = -0.36, 0.47, -0.46, 0.07, 0.9
     add_block(model, fr, s0, s1, p1, 0.38, 0.0, h, grey,
               side_shader=masonry(fr, grey, h=0.05, w=0.1))
@@ -946,11 +946,11 @@ def old_house(model, fr, look):
                 (120, 80, 64), 0.01)
 
 
-def clock_tower(model, fr, look):
+def clock_tower(model, fr):
     """A white tower in three tiers with red railings, a golden clock
     storey and a red pointed roof."""
     white, red = (224, 222, 208), (150, 30, 50)
-    paved(model, fr, look, (112, 130, 58), lines=[
+    paved(model, fr, (112, 130, 58), lines=[
         (0.0, 0.0, 0.6 * a, 0.6 * b, 0.1, COBBLE)
         for a, b in CORNERS], discs=[(0.0, 0.0, 0.44, COBBLE)])
     for r0, r1, z0, z1 in ((0.34, 0.3, 0.0, 0.21), (0.255, 0.24, 0.21, 0.56),
@@ -992,14 +992,14 @@ def clock_tower(model, fr, look):
     spire(model, fr, 0, 0, 1.34, 0.13, 0.4, (186, 22, 22))
     add_spheroid(model, fr, 0, 0, 1.75, 0.03, GOLD, rings=4, n=8)
     for s, p in ((-0.5, -0.05), (0.05, 0.5), (-0.1, -0.56), (0.56, 0.1)):
-        flame(model, fr, s, p, 0.075, 0.42, look, HOLLY)
+        flame(model, fr, s, p, 0.075, 0.42, HOLLY)
 
 
-def triumph(model, fr, look):
+def triumph(model, fr):
     """The triumphal arch: a wide passage through its long sides, a narrow
     one through its ends, an attic on a deep cornice."""
     stone = (214, 180, 122)
-    bed_square(model, fr, look, (96, 150, 44))
+    bed_square(model, fr, (96, 150, 44))
     s, p, a, b = 0.28, 0.53, 0.17, 0.115       # and half the passages
     coat = masonry(fr, stone, h=0.07, w=0.14, vary=0.16)
     turned = along(fr, 0.0, 0.0, 90)
@@ -1039,14 +1039,14 @@ def triumph(model, fr, look):
         on_wall(model, fr, "s", s, (q,), 0.03, 0.0, 0.54, pale)
     for q, r, h, w in ((0.43, -0.43, 0.76, 0.13), (0.42, 0.32, 0.8, 0.15),
                        (-0.43, -0.44, 0.76, 0.13)):
-        pine(model, fr, q, r, h, w, look, (84, 106, 52), foot=0.05)
+        pine(model, fr, q, r, h, w, (84, 106, 52), foot=0.05)
 
 
-def atomium(model, fr, look):
+def atomium(model, fr):
     """The iron crystal on its corner: nine spheres joined by tubes, over
     a round pavilion, two of the lower ones on legs."""
     steel, tube = (196, 190, 194), (182, 176, 178)
-    bed_square(model, fr, look)
+    bed_square(model, fr)
     f = viewer(fr)
     brown, post = (188, 144, 116), (170, 104, 30)
     lathe(model, f, 0, 0, [(0.0, 0.31, (92, 84, 80)), (0.15, 0.31, post),
@@ -1084,11 +1084,11 @@ def atomium(model, fr, look):
                       p + q + 0.045, z + 0.02, z + 0.065, (92, 90, 92))
 
 
-def french_park(model, fr, look):
+def french_park(model, fr):
     """Four clipped beds of flowers, those before and behind the statue the
     larger, on paths of sand under lamps."""
     sand, box = (244, 236, 206), (156, 138, 70)
-    paved(model, fr, look, sand)
+    paved(model, fr, sand)
     h, rim, cut, side = 0.09, 0.09, 0.12, (132, 154, 72)
     blooms = (206, 58, 24), (216, 74, 24), (232, 214, 206), (190, 30, 30)
     for a, b in CORNERS:

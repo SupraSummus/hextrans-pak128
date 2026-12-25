@@ -4,7 +4,7 @@ under the flags of eight countries, and the new cars parked in lanes."""
 from __future__ import annotations
 
 from factories.hex_heavy.parts import artic, strip, windows
-from tools.threed.building_kit import ground, plot_corners
+from tools.threed.building_kit import ground
 from tools.threed.plot import box, limb, on_wall, palings, plate
 from tools.threed.props import (
     along, fir, flat_block, motorcar, rect, turned_frame, wheels)
@@ -413,7 +413,7 @@ def fences(model):
 
 def car_works():
     model = Model()
-    ground(model, grounds(), DIMS, plot_corners(*PLOT))
+    ground(model, PLOT, grounds())
     buildings(model)
     roof(model)
     silos(model)

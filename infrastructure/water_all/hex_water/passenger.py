@@ -2,7 +2,7 @@
 behind them."""
 from __future__ import annotations
 
-from tools.threed.plot import Look, on_wall, sashes
+from tools.threed.plot import on_wall, sashes
 from tools.threed.props import along, lifted, shade, vaulted
 from tools.threed.solids import Frame, add_block
 from tools.threed.textures import render_coat, roofing, sheeting, tin
@@ -15,18 +15,18 @@ PANE = (120, 126, 118)
 EAVE = 0.235
 
 
-def dock(model, fr: Frame, shore: Shore, look: Look):
-    quay(model, fr, shore, look, (150, 138, 134), setts=0.05, blotch=0.14)
+def dock(model, fr: Frame, shore: Shore):
+    quay(model, fr, shore, (150, 138, 134), setts=0.05, blotch=0.14)
 
     def on_quay(m):
         for sign in (-1, 1):
-            house(m, fr, sign, look)
+            house(m, fr, sign)
         for k in range(3):
-            hut(m, fr, -0.39 + 0.38 * k, look)
+            hut(m, fr, -0.39 + 0.38 * k)
     lifted(model, shore.step, on_quay)
 
 
-def house(model, fr: Frame, sign, look: Look):
+def house(model, fr: Frame, sign):
     """The house on the side `sign`, its blind gable outwards."""
     s0, s1 = sorted((sign * 0.19, sign * 0.59))
     p0, p1 = -0.575, -0.035
@@ -57,7 +57,7 @@ def house(model, fr: Frame, sign, look: Look):
                   IRON)
 
 
-def hut(model, fr: Frame, s, look: Look):
+def hut(model, fr: Frame, s):
     """A corrugated hut open to the water, `s` its middle."""
     f = along(fr, s, 0.32, 90)
     half, a, eave = 0.25, 0.145, 0.165

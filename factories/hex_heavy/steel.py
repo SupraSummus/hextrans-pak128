@@ -10,7 +10,7 @@ import random
 import numpy as np
 
 from factories.hex_heavy.parts import mast_lamp, plated, stack
-from tools.threed.building_kit import ground, plot_corners
+from tools.threed.building_kit import ground
 from tools.threed.factory_kit import lattice_tower
 from tools.threed.plot import (
     box, gabled, ladder, lathe, limb, on_wall, plate, rod)
@@ -653,7 +653,7 @@ def green(model):
 
 def steel_mill():
     model = Model()
-    ground(model, grounds(), DIMS, plot_corners(*PLOT))
+    ground(model, PLOT, grounds())
     railway(model)
     trains(model)
     bin_(model, 1.0, -0.17)

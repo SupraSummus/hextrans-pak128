@@ -84,7 +84,7 @@ def grounds(model, snow):
                    for line, closed in trails]
     layers += [(area(rect(1.2, 2.38, -1.86, -0.64)), tarmac),
                (area(rect(1.83, 1.95, -2.5, -1.82)), gravel)]
-    drawn(model, PLOT, DIMS, *layers)
+    drawn(model, PLOT, *layers)
 
 
 def cabin(model, fr):

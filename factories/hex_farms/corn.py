@@ -6,12 +6,12 @@ from __future__ import annotations
 import math
 
 from factories.hex_farms.parts import (
-    ACROSS, DIMS, FR, HP, HS, PLOT, barn_door, panes)
-from tools.threed.building_kit import add_beam, plot_corners
+    ACROSS, FR, HP, HS, PLOT, barn_door, panes)
+from tools.threed.building_kit import add_beam, ground, plot_corners
 from tools.threed.factory_kit import fence, lattice_tower, legs
 from tools.threed.plot import lathe, limb, profiled
 from tools.threed.props import (
-    along, hedge, leafy, pitched, plot_ground, poplar, shrub, wheel)
+    along, hedge, leafy, pitched, poplar, shrub, wheel)
 from tools.threed.render import Model
 from tools.threed.shaders import speckle_shader
 from tools.threed.solids import (
@@ -160,7 +160,7 @@ def corn_farm():
     gravel, wheels = (104, 104, 92), (138, 132, 154)
     way = [(1.25, 0.3), (0.3, 0.34), (-0.05, 0.3), (-0.35, 0.1), (-0.56, -0.26)]
     reaches = list(zip(way, way[1:]))
-    plot_ground(model, PLOT, DIMS, yard(FR, LAWN, blotch=0.4, grain=0.2, discs=[
+    ground(model, PLOT, yard(FR, LAWN, blotch=0.4, grain=0.2, discs=[
         (0.95, 0.75, 0.5, (52, 60, 22)), (0.55, 0.4, 0.2, (108, 104, 40)),
         (0.7, -0.3, 0.3, (102, 100, 40)), (-0.1, -1.15, 0.2, (56, 68, 28))],
         lines=[(*a, *b, 0.3, gravel) for a, b in reaches] + [

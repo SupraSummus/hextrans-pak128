@@ -13,7 +13,7 @@ from tools.threed.building_kit import ground
 from tools.threed.hex_synth import hash_noise01
 from tools.threed.plot import (
     box, limb, on_wall, palings, plate)
-from tools.threed.props import along, motorcar, rect, turned_frame
+from tools.threed.props import along, motorcar, part, rect, turned_frame
 from tools.threed.render import LIT, Model
 from tools.threed.shaders import speckle_shader
 from tools.threed.sights import steps
@@ -305,9 +305,7 @@ def surrounds(model):
 
 def electronics_works(snow=False):
     model = Model()
-    kept_clear(ground)(
-        model, grounds(), DIMS,
-        [FR.world(s, p, 0)[:2] for s, p in rect(-2.5, 3.1, -2.52, 0.03)])
+    kept_clear(ground)(model, part(FR, -2.5, 3.1, -2.52, 0.03), grounds())
     hall(model)
     tower(model)
     roof(model)

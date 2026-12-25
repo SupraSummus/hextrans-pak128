@@ -99,7 +99,7 @@ def ground(model, huts, snow):
                         yard(FR, EARTH))]
         layers += [(band([(s, 0.5), (s, EDGE)], 0.07), yard(FR, TARMAC))
                    for s in (-0.45, -0.28)]
-        drawn(model, (FR, EDGE, EDGE), DIMS, *layers, swept=True)
+        drawn(model, (FR, EDGE, EDGE), *layers, swept=True)
         return
     layers = [(meadow, yard(FR, LAWN, blotch=0.14, grain=0.4))]
     tarmac = yard(FR, TARMAC, blotch=0.2, grain=0.16)
@@ -112,7 +112,7 @@ def ground(model, huts, snow):
                 yard(FR, FLAGS, setts=0.06, blotch=0.3, grain=0.3)),
                (area([(-0.52, 0.5), (-0.52, EDGE), (-0.21, EDGE), (-0.21, 0.5)]),
                 tarmac)]
-    drawn(model, (FR, EDGE, EDGE), DIMS, *layers)
+    drawn(model, (FR, EDGE, EDGE), *layers)
 
 
 def cabin(model):

@@ -5,7 +5,7 @@ from __future__ import annotations
 
 import numpy as np
 
-from tools.threed.building_kit import ground, plot_corners
+from tools.threed.building_kit import ground
 from tools.threed.plot import box, gateway, limb, on_wall, plate, sashes
 from tools.threed.props import along, forklift, turned_frame, wall_sign
 from tools.threed.render import Model
@@ -193,7 +193,7 @@ def gate(model):
 
 def builders_yard():
     model = Model()
-    ground(model, earth(), DIMS, plot_corners(*PLOT))
+    ground(model, PLOT, earth())
     shed(model)
     shop(model)
     # Timber under the open bays.

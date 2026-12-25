@@ -7,9 +7,10 @@ import random
 
 import numpy as np
 
+from tools.threed.building_kit import ground
 from tools.threed.plot import gabled, lathe, limb, on_wall, plate
 from tools.threed.props import (
-    along, lying_tank, plot_ground, rect, shade, terrain, turned_frame)
+    along, lying_tank, rect, shade, terrain, turned_frame)
 from tools.threed.render import Model
 from tools.threed.solids import add_block, add_solid, add_spheroid
 from tools.threed.textures import cloud, render_coat, sheeting, weathered, yard
@@ -165,7 +166,7 @@ def shed(model):
 
 def waste_disposal():
     model = Model()
-    plot_ground(model, PLOT, DIMS, yard(
+    ground(model, PLOT, yard(
         FR, (92, 98, 120), blotch=0.34, grain=0.4,
         discs=((-0.55, 0.05, 0.3, (112, 116, 138)),)))
     heap(model)

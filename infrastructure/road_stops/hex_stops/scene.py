@@ -28,7 +28,7 @@ from .parts import (
 STOPS_DIR = Path(__file__).resolve().parent.parent
 
 
-def bus(under, house, over, fr, reach, look, *, bay=True, hut=None, roof=None,
+def bus(under, house, over, fr, reach, *, bay=True, hut=None, roof=None,
         wooden=False):
     """A bus stop, with a `bay` painted on the road from the classic era
     on, a `hut` or a `roof` of `tin` or `glass`."""
@@ -49,7 +49,7 @@ def bus(under, house, over, fr, reach, look, *, bay=True, hut=None, roof=None,
             stop_sign(model, f, r, **kw)
 
 
-def mail(under, house, over, fr, reach, look):
+def mail(under, house, over, fr, reach):
     """A letter box under the post's sign on either side."""
     for k, (f, r) in enumerate(sides(fr, reach)):
         model, p = under if k else over, -0.08 if r.mirrored else 0.08
@@ -59,7 +59,7 @@ def mail(under, house, over, fr, reach, look):
         letter_box(model, f, 0.53, p)
 
 
-def cargo(under, house, over, fr, reach, look):
+def cargo(under, house, over, fr, reach):
     for k, (f, r) in enumerate(sides(fr, reach)):
         model = under if k else over
         loading_bank(model, f, r)

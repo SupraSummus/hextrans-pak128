@@ -18,12 +18,11 @@ from pathlib import Path
 
 import numpy as np
 
-from tools.threed.building_kit import add_beam
+from tools.threed.building_kit import add_beam, ground
 from tools.threed.factory_kit import SOOT, brick_stack, warning_lights
 from tools.threed.plot import INWARD, gateway, lathe, on_wall, sashes
 from tools.threed.props import (
-    along, fir, pile, pitched, plot_ground, plot_of, rect, shade, shrub,
-    truck)
+    along, fir, pile, pitched, plot_of, rect, shade, shrub, truck)
 from tools.threed.render import METAL, Model
 from tools.threed.shaders import speckle_shader
 from tools.threed.sites import Site, main
@@ -85,7 +84,7 @@ def pale_sheets(fr, colour):
 
 def glass_factory():
     model = Model()
-    plot_ground(model, PLOT, DIMS, gravelled(PLOT, 0.13, [
+    ground(model, PLOT, gravelled(PLOT, 0.13, [
         (0.3, HS, 0.08, 0.41), (0.3, HS, 0.46, 0.8),
         (-1.12, -0.72, 0.85, HP)]))
     # The hall: three storeys of sooty brick under a low roof along `p`.
@@ -162,7 +161,7 @@ def cowl(model, s, p, z, r=0.1):
 
 def textile_factory():
     model = Model()
-    plot_ground(model, PLOT, DIMS, gravelled(PLOT, 0.2, [
+    ground(model, PLOT, gravelled(PLOT, 0.2, [
         (-0.5, 0.4, 0.94, HP)]))
     # Five storeys on an L: the mill along `p`, a wing behind its far end.
     s0, s1, p0, p1, z = -0.52, 0.66, -0.97, 0.96, 1.54
@@ -321,7 +320,7 @@ def cementmill():
     spilt = [(-0.2, -0.6, 0.42, (214, 213, 192)),
              (0.3, -0.75, 0.36, (208, 207, 184)),
              (0.75, -0.45, 0.34, (202, 200, 180))]
-    plot_ground(model, PLOT, DIMS, yard(
+    ground(model, PLOT, yard(
         FR, DUST, blotch=0.3, grain=0.16, discs=spilt,
         lines=[(a, b + q, c, d + q, 0.02, (170, 164, 150))
                for a, b, c, d in tracks for q in (-0.06, 0.06)]))

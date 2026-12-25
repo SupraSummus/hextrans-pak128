@@ -5,7 +5,7 @@ from __future__ import annotations
 import numpy as np
 
 from infrastructure.road_stops.hex_terminals.bus import dotted
-from tools.threed.plot import PLOT, Look, limb, on_wall
+from tools.threed.plot import PLOT, limb, on_wall
 from tools.threed.props import ribbed
 from tools.threed.render import Material
 from tools.threed.solids import (
@@ -180,7 +180,7 @@ def furniture(model, fr: Frame, reach: Reach, era):
 
 # --- Platforms and shelters ---------------------------------------------------
 
-def bare(here, there, over, fr: Frame, reach: Reach, look: Look, *, era):
+def bare(here, there, over, fr: Frame, reach: Reach, *, era):
     ground(here, fr, reach, era)
     if era != "early":
         lamps(here, fr, era)
@@ -194,7 +194,7 @@ def bare(here, there, over, fr: Frame, reach: Reach, look: Look, *, era):
 S0, S1, P0, P1, TOP = -0.58, -0.375, -0.225, 0.205, 0.245
 
 
-def shelter(here, there, over, fr: Frame, reach: Reach, look: Look, *, era):
+def shelter(here, there, over, fr: Frame, reach: Reach, *, era):
     ground(here, fr, reach, era, zones=[
         (S0 + 0.02, S1 + 0.05 * (era == "early"), P0 + 0.02, P1 + 0.03,
          SHADE)] if era != "med" else ())
@@ -304,7 +304,7 @@ def girder(model, fr: Frame, reach: Reach, s, z0, z1):
 TIN = (168, 168, 168)
 
 
-def tin_canopy(here, there, over, fr: Frame, reach: Reach, look: Look):
+def tin_canopy(here, there, over, fr: Frame, reach: Reach):
     ground(here, fr, reach, "med")
     furniture(here, fr, reach, "med")
     poster(here, fr)
@@ -346,14 +346,14 @@ def glass_roof(over, fr: Frame, reach: Reach, profile, purlins, lamps_at):
                       z_at(s) - 0.05, z_at(s) - 0.02, (236, 232, 232))
 
 
-def glass_canopy(here, there, over, fr: Frame, reach: Reach, look: Look):
+def glass_canopy(here, there, over, fr: Frame, reach: Reach):
     ground(here, fr, reach, "modern")
     furniture(here, fr, reach, "modern")
     posts(here, fr, reach, EAVE)
     glass_roof(over, fr, reach, [(-PLOT, EAVE), (-0.31, 0.62)], (), (-0.38,))
 
 
-def flat_glass_canopy(here, there, over, fr: Frame, reach: Reach, look: Look):
+def flat_glass_canopy(here, there, over, fr: Frame, reach: Reach):
     ground(here, fr, reach, "modern")
     furniture(here, fr, reach, "modern")
     posts(here, fr, reach, EAVE)
@@ -361,7 +361,7 @@ def flat_glass_canopy(here, there, over, fr: Frame, reach: Reach, look: Look):
                (-0.42,))
 
 
-def concrete_canopy(here, there, over, fr: Frame, reach: Reach, look: Look):
+def concrete_canopy(here, there, over, fr: Frame, reach: Reach):
     """A trough between ribs that stand up over it, on concrete posts."""
     ground(here, fr, reach, "med")
     furniture(here, fr, reach, "med")
@@ -388,7 +388,7 @@ def concrete_canopy(here, there, over, fr: Frame, reach: Reach, look: Look):
 
 # --- Halls: half of a roof that the next track's completes --------------------
 
-def iron_hall(here, there, over, fr: Frame, reach: Reach, look: Look):
+def iron_hall(here, there, over, fr: Frame, reach: Reach):
     """Tin with four rows of glass on lattice girders, tied over the
     platform and the track."""
     ground(here, fr, reach, "med")
@@ -472,7 +472,7 @@ def candelabrum(model, fr: Frame, p):
         block(model, fr, BACK + ds, p + dp, 0.018, z - 0.02, z + 0.012, globe)
 
 
-def modern_hall(here, there, over, fr: Frame, reach: Reach, look: Look, *,
+def modern_hall(here, there, over, fr: Frame, reach: Reach, *,
                 inner):
     """Glass over all of it: the outer hall of a station comes down to
     its posts."""

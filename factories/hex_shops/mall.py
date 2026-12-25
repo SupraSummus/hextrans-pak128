@@ -5,9 +5,9 @@ from __future__ import annotations
 
 import math
 
-from tools.threed.building_kit import ground, plot_corners
+from tools.threed.building_kit import ground
 from tools.threed.plot import (
-    Look, box, cypress, dome, edges, lathe, limb, on_wall, plate, sashes)
+    box, cypress, dome, edges, lathe, limb, on_wall, plate, sashes)
 from tools.threed.props import (
     along, hedge, motorcar, person, pitched, rect, ring_solid, turned_frame)
 from tools.threed.render import Model
@@ -348,7 +348,7 @@ def market(model):
         table(model, -1.7, p)
     for s, p, h in ((-2.02, 1.2, 0.74), (-2.05, 1.57, 0.74),
                     (-2.13, 2.32, 0.72)):
-        cypress(model, FR, s, p, 0.13, h, Look(), colour=(70, 104, 56))
+        cypress(model, FR, s, p, 0.13, h, colour=(70, 104, 56))
     for s, p in ((-1.12, 1.3), (-0.95, 1.46)):
         parasol(model, FR, s, p, (RED, WHITE), r=0.15, h=0.25)
         add_spheroid(model, FR, s + 0.1, p + 0.1, 0.05, 0.04, (0, 150, 150),
@@ -391,7 +391,7 @@ AUTUMN = ((148, 146, 24), (74, 104, 28), (126, 162, 16))
 
 def shopping_mall():
     model = Model()
-    ground(model, grounds(), DIMS, plot_corners(*PLOT))
+    ground(model, PLOT, grounds())
     ranges(model)
     market(model)
     # A row of thirteen, three kinds in turn.

@@ -11,11 +11,11 @@ from tools.threed.factory_kit import fence_round
 from tools.threed.hex_synth import hash_noise01
 from tools.threed.plot import (
     BLOOMS, COBBLE, CORNERS, DARK_STONE, GOLD, LEAF, PLOT, RED, SETTS, SLATE,
-    TRUNK, Look, bed_square, cypress, dome, lathe, limb, loft, on_wall,
-    paved, polished, rod, viewer)
+    TRUNK, bed_square, cypress, dome, lathe, limb, loft, on_wall, paved,
+    polished, rod, viewer)
 from tools.threed.props import along, bench, shade, shrub, wall_sign
 from tools.threed.shaders import speckle_shader
-from tools.threed.snow import sweep
+from tools.threed.snow import summer_only, sweep
 from tools.threed.solids import (
     Frame, add_block, add_face, add_frustum, add_solid, add_spheroid, ngon)
 from tools.threed.textures import (
@@ -29,12 +29,12 @@ YEW = ((150, 176, 92), (20, 50, 22))    # its leaves in the sun, in the shade
 BOX = ((222, 212, 150), (30, 42, 14))
 
 
-def plinth(model, fr: Frame, look: Look, top, **kw):
+def plinth(model, fr: Frame, top, **kw):
     """The black stone block most monuments stand on, in a cobbled square
     with a strip of grass round its foot; `top` colours what lies on it,
     painted by `kw` as by `textures.yard`.  Returns its height."""
     w, h, rim = 0.35, 0.325, (150, 152, 142)
-    paved(model, fr, look, COBBLE, **SETTS, zones=[
+    paved(model, fr, COBBLE, **SETTS, zones=[
         (-w - 0.04, w + 0.04, -w - 0.04, w + 0.04, (98, 112, 44))])
     add_block(model, fr, -w, w, -w, w, 0.0, h, rim,
               side_shader=weathered(BASALT, VEIN, size=0.09, share=0.55))
@@ -45,21 +45,21 @@ def plinth(model, fr: Frame, look: Look, top, **kw):
     return h
 
 
-def mosaic(model, fr: Frame, look: Look, fields, n, **kw):
+def mosaic(model, fr: Frame, fields, n, **kw):
     """A square of `n` by `n` coloured fields with white joints; `fields`
     holds the colour by how many fields off the middle a field lies, the
     nearer axis first."""
     w, m = 2 * PLOT / n, n // 2
-    paved(model, fr, look, (214, 212, 204), grain=0.42, zones=[
+    paved(model, fr, (214, 212, 204), grain=0.42, zones=[
         (i * w - w / 2 + 0.01, i * w + w / 2 - 0.01,
          j * w - w / 2 + 0.01, j * w + w / 2 - 0.01,
          fields[tuple(sorted((abs(i), abs(j))))])
         for i in range(-m, m + 1) for j in range(-m, m + 1)], **kw)
 
 
-def topiary(model, fr: Frame, s, p, r, h, look: Look, colours=YEW):
+def topiary(model, fr: Frame, s, p, r, h, colours=YEW):
     """A tree clipped to a cone with a round shoulder."""
-    clipped(model, fr, s, p, r, h, look, colours, (
+    clipped(model, fr, s, p, r, h, colours, (
         (0.0, 0.8), (0.16, 1.0), (0.42, 0.9), (0.66, 0.66), (0.86, 0.36),
         (0.96, 0.14), (1.0, 0.03)), grain=0.8)
 
@@ -207,9 +207,9 @@ def fence_ring(model, fr: Frame, s, p, r, colour, h, *, n=24):
     fence_round(model, ring, colour, h=h, post_every=0.045)
 
 
-def fountains(model, fr, look):
+def fountains(model, fr):
     """An angel over four fountains."""
-    z = plinth(model, fr, look, (126, 116, 62), blotch=0.5, zones=[
+    z = plinth(model, fr, (126, 116, 62), blotch=0.5, zones=[
         (min(a * 0.12, a * 0.32), max(a * 0.12, a * 0.32),
          min(b * 0.12, b * 0.32), max(b * 0.12, b * 0.32), (150, 200, 204))
         for a, b in CORNERS])
@@ -233,11 +233,11 @@ def fountains(model, fr, look):
                   shade(stone, 0.9))
 
 
-def goddess(model, fr, look):
+def goddess(model, fr):
     """A tall stone woman in a robe between two clipped trees."""
-    bed_square(model, fr, look)
+    bed_square(model, fr)
     for d in (-0.4, 0.4):
-        topiary(model, fr, d, d, 0.145, 0.73, look)
+        topiary(model, fr, d, d, 0.145, 0.73)
     base, stone = (268, 226, 178), (250, 200, 176)
     add_block(model, fr, -0.115, 0.115, -0.115, 0.115, 0.0, 0.19, base,
               side_shader=speckle_shader(base))
@@ -285,12 +285,12 @@ def goddess(model, fr, look):
     sweep(model, start)
 
 
-def town_house(model, fr, look):
+def town_house(model, fr):
     """A blue house in miniature, turrets on its corners."""
-    z = plinth(model, fr, look, (150, 158, 152), setts=0.07, zones=[
+    z = plinth(model, fr, (150, 158, 152), setts=0.07, zones=[
         (-0.25, 0.25, -0.25, 0.25, (92, 108, 56))])
     for a, b in CORNERS[:3]:
-        topiary(model, fr, 0.5 * a, 0.5 * b, 0.115, 0.56, look, BOX)
+        topiary(model, fr, 0.5 * a, 0.5 * b, 0.115, 0.56, BOX)
     wall, frame = (176, 166, 250), (250, 124, 70)
     roof, dark = (126, 160, 190), (44, 52, 84)
     f = along(fr, 0.0, 0.03)
@@ -330,9 +330,9 @@ def town_house(model, fr, look):
         add_spheroid(model, fr, s, p, z + 0.01, 0.025, c, rings=3, n=6)
 
 
-def gardener(model, fr, look):
+def gardener(model, fr):
     """A man in black on a stepped round stage among flowers."""
-    paved(model, fr, look, (112, 114, 46), blotch=0.7, grain=0.4, zones=[
+    paved(model, fr, (112, 114, 46), blotch=0.7, grain=0.4, zones=[
         (min(a * 0.35, a * PLOT), max(a * 0.35, a * PLOT),
          min(b * 0.35, b * PLOT), max(b * 0.35, b * PLOT), (84, 26, 84))
         for a, b in CORNERS])
@@ -345,7 +345,7 @@ def gardener(model, fr, look):
         add_face(model, [fr.world(*c, 0.006) for c in q], LEAF,
                  outward=fr.world(0, 0, -1), shader=bloom)
     for a, b in CORNERS[:3]:
-        clipped(model, fr, 0.415 * a, 0.415 * b, 0.112, 0.45, look,
+        clipped(model, fr, 0.415 * a, 0.415 * b, 0.112, 0.45,
                 ((74, 150, 50), (18, 54, 18)),
                 ((0.0, 0.8), (0.12, 0.94), (0.45, 1.0),
                                 (0.7, 0.86), (0.88, 0.58), (1.0, 0.1)))
@@ -376,10 +376,10 @@ def gardener(model, fr, look):
               (220, 200, 50))                         # the badge
 
 
-def boatman(model, fr, look):
+def boatman(model, fr):
     """A man on the shore, his boat on end beside him, before the sea."""
     shore, sea = (232, 216, 214), (24, 30, 104)
-    z = plinth(model, fr, look, shore, zones=[(-0.32, 0.32, 0.03, 0.32, sea)])
+    z = plinth(model, fr, shore, zones=[(-0.32, 0.32, 0.03, 0.32, sea)])
     add_face(model, [fr.world(s, p, z + 0.006) for s, p in
                      ((-0.32, 0.03), (0.32, 0.03), (0.32, 0.32),
                       (-0.32, 0.32))], sea, outward=fr.world(0, 0, 0),
@@ -402,9 +402,9 @@ def boatman(model, fr, look):
              shade(wood, 0.5))
 
 
-def apple(model, fr, look):
+def apple(model, fr):
     """An apple as large as a house."""
-    bed_square(model, fr, look, (104, 116, 48))
+    bed_square(model, fr, (104, 116, 48))
     for a, b in CORNERS[:3]:
         bench(model, viewer(fr, 0.43 * a, 0.43 * b), 0.0, 0.0,
               colour=(104, 40, 44))
@@ -431,13 +431,13 @@ def apple(model, fr, look):
              TRUNK)
 
 
-def express(model, fr, look):
+def express(model, fr):
     """An express train running out over the plinth's edge."""
-    z = plinth(model, fr, look, (156, 160, 150), lines=[
+    z = plinth(model, fr, (156, 160, 150), lines=[
         (-0.12, -0.3, -0.12, 0.3, 0.03, (112, 72, 60)),
         (0.12, -0.3, 0.12, 0.3, 0.03, (112, 72, 60))])
     for d in (-0.5, 0.5):
-        topiary(model, fr, d, d, 0.14, 0.74, look)
+        topiary(model, fr, d, d, 0.14, 0.74)
     black, orange, white = (52, 52, 58), (214, 112, 30), (226, 228, 232)
     for p0, p1, w, bands in (
             (-0.2, 0.36, 0.085, ((0.0, 0.05, black), (0.05, 0.08, orange),
@@ -451,11 +451,11 @@ def express(model, fr, look):
               ink=(222, 164, 50), board=BASALT)
 
 
-def exhibition(model, fr, look):
+def exhibition(model, fr):
     """A man before two boards of pictures."""
-    z = plinth(model, fr, look, (226, 214, 214))
+    z = plinth(model, fr, (226, 214, 214))
     for s, p in ((-0.12, -0.23), (0.17, -0.17), (0.15, 0.12)):
-        cypress(model, fr, s, p, 0.035, 0.19, look, (34, 110, 40), z)
+        cypress(model, fr, s, p, 0.035, 0.19, (34, 110, 40), z)
     post, board = (150, 96, 44), (330, 330, 326)
     for a, b, inward in (((-0.33, -0.2), (-0.33, 0.24), (-1, 0)),
                          ((-0.25, 0.33), (0.2, 0.33), (0, 1))):
@@ -473,14 +473,14 @@ def exhibition(model, fr, look):
            (72, 98, 156), (170, 130, 110), hair=(50, 40, 40))
 
 
-def thinker(model, fr, look):
+def thinker(model, fr):
     """A white man, arms folded, a plate for a head, on a goblet of a
     column, slim trees in the corners."""
-    bed_square(model, fr, look)
+    bed_square(model, fr)
     for x, y, h in ((-42, -5, 0.8), (-7, 22, 0.62), (10, 22, 0.62),
                     (37, 4, 0.67), (43, -3, 0.66), (-6, -21, 0.66),
                     (6, -21, 0.66)):
-        flame(model, fr, *plan(x, y), 0.105, h, look)
+        flame(model, fr, *plan(x, y), 0.105, h)
     white, line = (276, 268, 278), (44, 38, 46)
     lathe(model, fr, 0, 0, [
         (0.0, 0.02, white), (0.44, 0.09, line), (0.455, 0.095, line),
@@ -521,11 +521,11 @@ def thinker(model, fr, look):
              line)
 
 
-def knight(model, fr, look):
+def knight(model, fr):
     """A knight in armour, his hands on his sword."""
-    bed_square(model, fr, look)
+    bed_square(model, fr)
     for a, b in CORNERS:
-        topiary(model, fr, 0.41 * a, 0.41 * b, 0.12, 0.55, look, BOX)
+        topiary(model, fr, 0.41 * a, 0.41 * b, 0.12, 0.55, BOX)
     base, steel = (268, 212, 170), (206, 206, 184)
     add_block(model, fr, -0.115, 0.115, -0.115, 0.115, 0.0, 0.18, base,
               side_shader=speckle_shader(base))
@@ -550,9 +550,9 @@ def knight(model, fr, look):
     sweep(model, start)
 
 
-def lecturer(model, fr, look):
+def lecturer(model, fr):
     """A bust on a column among four round beds with fountains."""
-    z = plinth(model, fr, look, (166, 164, 172), setts=0.09, discs=[
+    z = plinth(model, fr, (166, 164, 172), setts=0.09, discs=[
         (0.21 * a, 0.21 * b, r, c) for a, b in CORNERS
         for r, c in ((0.1, (76, 130, 40)), (0.07, (170, 90, 40)))])
     for a, b in CORNERS:
@@ -566,15 +566,15 @@ def lecturer(model, fr, look):
     head(model, f, 0.0, 0.0, z + 0.18, 0.036, (216, 160, 132), (150, 60, 40))
 
 
-def lawn_rim(model, fr, look):
+def lawn_rim(model, fr):
     """The plinth with a bright strip of grass round a stone middle."""
-    return plinth(model, fr, look, (96, 156, 40), zones=[
+    return plinth(model, fr, (96, 156, 40), zones=[
         (-0.2, 0.2, -0.2, 0.2, (150, 150, 144))])
 
 
-def railcar(model, fr, look):
+def railcar(model, fr):
     """A blue railcar on a cut stone."""
-    z = lawn_rim(model, fr, look)
+    z = lawn_rim(model, fr)
     stone, blue = (160, 160, 154), (58, 62, 160)
     add_solid(model, [fr.world(a * 0.165, b * 0.165, z) for a, b in CORNERS],
               [fr.world(a * 0.13, b * 0.13, z + 0.15) for a, b in CORNERS],
@@ -586,9 +586,9 @@ def railcar(model, fr, look):
         add_block(model, fr, -0.16, 0.16, -0.06, 0.06, z + z0, z + z1, c)
 
 
-def stupa(model, fr, look):
+def stupa(model, fr):
     """A white dome on five steps under a golden spire."""
-    z = lawn_rim(model, fr, look)
+    z = lawn_rim(model, fr)
     white = (214, 212, 216)
     for k in range(5):
         w = 0.16 - 0.011 * k
@@ -608,11 +608,11 @@ def stupa(model, fr, look):
          GOLD)
 
 
-def torch(model, fr, look):
+def torch(model, fr):
     """Liberty's hand holding up the torch."""
     olive, red, sand = (108, 108, 46), (160, 62, 52), (168, 156, 116)
     slate, joint, w = (134, 146, 148), (214, 214, 206), 0.3
-    paved(model, fr, look, slate, grain=0.4, zones=[
+    paved(model, fr, slate, grain=0.4, zones=[
         (-0.27, 0.27, -0.27, 0.27, (146, 128, 140))] + [
         (min(a * w, a * PLOT), max(a * w, a * PLOT),
          min(b * w, b * PLOT), max(b * w, b * PLOT),
@@ -624,7 +624,7 @@ def torch(model, fr, look):
         wreath(model, fr, s, p, 0.14, 0.19, flowers(sand, red, share=0.6))
         carpet(model, fr, ngon(s, p, 0.155, 20), red, grain=0.5, z=0.009)
         carpet(model, fr, ngon(s, p, 0.1, 16), (214, 200, 164), z=0.012)
-        flame(model, fr, d * 0.455, d * 0.455, 0.07, 0.4, look, HOLLY)
+        flame(model, fr, d * 0.455, d * 0.455, 0.07, 0.4, HOLLY)
     base, arm = (104, 124, 140), (140, 196, 232)
     add_block(model, fr, -0.185, 0.185, -0.185, 0.185, 0.0, 0.17, base,
               side_shader=weathered((112, 132, 148), (58, 72, 88), size=0.07,
@@ -664,16 +664,16 @@ def torch(model, fr, look):
             (z, 0.03, tip, 0.005, 0.01)], fire, n=10)
 
 
-def dictator(model, fr, look):
+def dictator(model, fr):
     """A bearded giant wrapped in a cloak on a red stone inside a ring of
     red posts."""
     yellow, brick, stone = (176, 162, 70), (150, 102, 90), (118, 126, 112)
-    mosaic(model, fr, look, {
+    mosaic(model, fr, {
         (0, 0): yellow, (0, 1): yellow, (1, 1): yellow, (0, 2): (104, 98, 122),
         (1, 2): brick, (2, 2): brick, (0, 3): (108, 142, 138), (1, 3): stone,
         (2, 3): stone, (3, 3): (112, 112, 50)}, 7)
     for a, b in CORNERS[:3]:
-        flame(model, fr, 0.53 * a, 0.53 * b, 0.07, 0.4, look, HOLLY)
+        flame(model, fr, 0.53 * a, 0.53 * b, 0.07, 0.4, HOLLY)
     red = (232, 34, 18)
     posts = [(a * u, b * v) for (a, b), ends in zip(CORNERS, (
         ((0.33, 0.14), (0.3, 0.3), (0.14, 0.33)),
@@ -726,11 +726,11 @@ def dictator(model, fr, look):
          beard=True, locks=0.09)
 
 
-def bust(model, fr, look):
+def bust(model, fr):
     """A golden bust between two standards."""
     white, red = (222, 216, 190), (170, 52, 46)
     rose, yellow, grass = (146, 112, 126), (176, 168, 74), (138, 160, 78)
-    mosaic(model, fr, look, {
+    mosaic(model, fr, {
         (0, 0): rose, (0, 1): rose, (1, 1): yellow, (0, 2): yellow,
         (1, 2): grass, (2, 2): (150, 122, 150)}, 5, discs=[
         (0.36 * a, 0.36 * a, r, c) for a in (-1, 1)
@@ -785,9 +785,9 @@ def bust(model, fr, look):
     limb(model, f, [(0.148, -0.035, 0.83), (0.148, 0.035, 0.83)], 0.012, dark)
 
 
-def roundabout(model, fr, look):
+def roundabout(model, fr):
     """A great tree in a round garden, lamps and posts outside its fence."""
-    paved(model, fr, look, (150, 154, 138), grain=0.9, blotch=0.3, discs=[
+    paved(model, fr, (150, 154, 138), grain=0.9, blotch=0.3, discs=[
         (0, 0, 0.62, (122, 130, 78)), (0, 0, 0.47, (92, 126, 12))])
     fence_ring(model, fr, 0, 0, 0.48, (150, 136, 84), 0.09)
     crown = ((0.0, 0.7), (0.06, 0.96), (0.14, 1.0), (0.3, 0.82), (0.62, 0.7),
@@ -800,12 +800,12 @@ def roundabout(model, fr, look):
     for s, p, r in ((-0.14, -0.2, 0.15), (0.3, -0.1, 0.15),
                     (-0.02, 0.18, 0.11)):
         shrub(model, fr, s, p, r, colour=(66, 128, 66))
-    for k in range(0 if look.snow else 20):     # flowers along the fence
+    for k in range(20):     # flowers along the fence
         a = math.tau * k / 20
         r = 0.36 + 0.05 * (k % 2)
-        add_spheroid(model, fr, r * math.cos(a), r * math.sin(a), 0.015,
-                     0.018, BLOOMS[k % 3], rings=3,
-                     n=6)
+        summer_only(add_spheroid)(
+            model, fr, r * math.cos(a), r * math.sin(a), 0.015, 0.018,
+            BLOOMS[k % 3], rings=3, n=6)
     grey, head = (330, 330, 326), (190, 200, 214)
     for s, p in ((0.0, -0.59), (0.59, 0.0), (-0.59, 0.0), (0.0, 0.59)):
         f = viewer(fr, s, p)
@@ -822,7 +822,7 @@ def roundabout(model, fr, look):
                          fr.world(a * m, b * n, z + 0.05), 0.016, c)
 
 
-def server(model, fr, look):
+def server(model, fr):
     """A computer and its router on a grey block, on a paved cross."""
     for s0, s1, p0, p1 in ((-0.22, 0.22, -PLOT, PLOT),
                            (-PLOT, -0.22, -0.22, 0.22),
@@ -834,7 +834,7 @@ def server(model, fr, look):
     for a, b in CORNERS:
         add_frustum(model, fr, 0.44 * a, 0.44 * b, 0.045, 0.055, 0.0, 0.07,
                     (150, 122, 72), n=8)
-        cypress(model, fr, 0.44 * a, 0.44 * b, 0.06, 0.29, look, (28, 72, 44),
+        cypress(model, fr, 0.44 * a, 0.44 * b, 0.06, 0.29, (28, 72, 44),
                 0.05)
     dark, face, light = (92, 92, 94), (190, 190, 192), (240, 240, 242)
     add_block(model, fr, -0.17, 0.16, -0.27, 0.28, 0.0, 0.24, dark)

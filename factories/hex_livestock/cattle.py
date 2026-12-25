@@ -13,7 +13,7 @@ import math
 
 import numpy as np
 
-from tools.threed.building_kit import ground, plot_corners
+from tools.threed.building_kit import ground
 from tools.threed.factory_kit import fence
 from tools.threed.hex_synth import hash_noise01
 from tools.threed.outline import depth, distance, from_original
@@ -293,7 +293,7 @@ def clamp(model):
 
 def cow_farm():
     model = Model()
-    ground(model, tarmac, CATTLE_DIMS, plot_corners(*CATTLE_PLOT))
+    ground(model, CATTLE_PLOT, tarmac)
     shed(model, -0.12)
     shed(model, -1.88, ajar=True)
     farmhouse(model)

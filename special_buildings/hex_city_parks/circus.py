@@ -10,10 +10,11 @@ import math
 
 import numpy as np
 
+from tools.threed.building_kit import ground
 from tools.threed.factory_kit import fence
 from tools.threed.plot import limb, loft, on_wall, sashes
 from tools.threed.props import (
-    along, pile, plot_ground, plot_of, rect, ring_solid, shade, wheels)
+    along, pile, plot_of, rect, ring_solid, shade, wheels)
 from tools.threed.render import Model
 from tools.threed.solids import add_block, add_face, add_frustum, ngon
 from tools.threed.textures import yard
@@ -253,7 +254,7 @@ def gate(model):
 
 def circus():
     model = Model()
-    plot_ground(model, PLOT, DIMS, yard(FR, LAWN, blotch=0.34, grain=0.34))
+    ground(model, PLOT, yard(FR, LAWN, blotch=0.34, grain=0.34))
     big_top(model)
     round_tent(model, 0.7, -0.24)
     round_tent(model, -0.29, 0.68)

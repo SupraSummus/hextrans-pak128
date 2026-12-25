@@ -39,12 +39,13 @@ LAYOUTS = 6
 # The hex side a one-tile building faces in layout 0, 1, ...
 # (`ribi_t::layout_to_ribi`).
 FACES = ("S", "SE", "N", "NW", "NE", "SW")
+APRON = "apron"     # the layer of what is on the hexes only
+GROUND_Z = 0.002    # just over the engine's ground
 
 
 def plot_corners(fr: Frame, half_s, half_p, inset=0.0):
     """World plan corners of the rectangle `|s| <= half_s`,
-    `|p| <= half_p` of `fr`, moved `inset` into it: a plot to fence and
-    to pass to `ground` as `outline`."""
+    `|p| <= half_p` of `fr`, moved `inset` into it."""
     s, p = half_s - inset, half_p - inset
     return [fr.world(a * s, b * p, 0.0)[:2]
             for a, b in ((-1, -1), (1, -1), (1, 1), (-1, 1))]
@@ -65,50 +66,23 @@ def outside_distance(dims, wx, wy):
     return d
 
 
-def footprint_outline(dims, inset: float = 0.0
-                      ) -> list[tuple[tuple[float, float], tuple[float, float]]]:
-    """The hex edges round the footprint as world plan segments, moved
-    `inset` into it; neighbouring segments still meet, so a fence or a
-    hedge that follows them closes."""
-    tiles = set(footprint(dims))
-    edges = []                  # two corners and the inward normal
-    for x, y in sorted(tiles):
-        cx, cy = tile_centre(x, y)
-        for dx, dy in NEIGHBOURS:
-            if (x + dx, y + dy) in tiles:
-                continue
-            nx, ny = tile_centre(x + dx, y + dy)
-            ux, uy = (nx - cx) / SQRT3, (ny - cy) / SQRT3
-            mx, my = cx + ux * SQRT3 / 2, cy + uy * SQRT3 / 2
-            edges.append(((mx + 0.5 * uy, my - 0.5 * ux),
-                          (mx - 0.5 * uy, my + 0.5 * ux), (-ux, -uy)))
-    meeting = {}
-    for a, b, n in edges:
-        for c in (a, b):
-            meeting.setdefault((round(c[0], 6), round(c[1], 6)), []).append(n)
-
-    def moved(c):
-        # Where the two edges at `c`, each moved `inset` along its own
-        # normal, cross.
-        (ax, ay), (bx, by) = meeting[(round(c[0], 6), round(c[1], 6))]
-        det = ax * by - ay * bx
-        return (c[0] + inset * (by - ay) / det, c[1] + inset * (ax - bx) / det)
-
-    return [(moved(a), moved(b)) for a, b, _ in edges]
+def ground(model: Model, plot, shader):
+    """The ground of the `plot`, `(frame, half_s, half_p)`, painted by
+    `shader`; the engine's own shows round it."""
+    fr = plot[0]
+    add_face(model, [(x, y, GROUND_Z) for x, y in plot_corners(*plot)],
+             (0, 0, 0), outward=fr.world(0.0, 0.0, -1.0), shader=shader)
 
 
-def ground(model: Model, shader, dims=(2, 2), outline=None):
-    """One flat quad over the whole footprint, coloured by `shader`;
-    each tile's render clips it to its own hex.  With `outline`, four
-    plan corners, the quad covers only that and the engine's ground
-    shows round it."""
-    if outline is None:
-        xs, ys = zip(*(tile_centre(x, y) for x, y in footprint(dims)))
-        x0, x1, y0, y1 = min(xs) - 1, max(xs) + 1, min(ys) - 1, max(ys) + 1
-        outline = [(x0, y0), (x1, y0), (x1, y1), (x0, y1)]
-    pts = [(x, y, 0.002) for x, y in outline]
-    add_face(model, pts, (0, 0, 0), outward=(*outline[0], -1.0),
-             shader=shader)
+def apron(model: Model, dims, shader):
+    """What `ground` paints, carried on past the plot over the tiles of
+    `dims`; each image cuts it to its own hex.  pak128 has nothing there,
+    so `square_diff` leaves it out."""
+    xs, ys = zip(*(tile_centre(x, y) for x, y in footprint(dims)))
+    x0, x1, y0, y1 = min(xs) - 1, max(xs) + 1, min(ys) - 1, max(ys) + 1
+    add_face(model, [(x0, y0, GROUND_Z), (x1, y0, GROUND_Z),
+                     (x1, y1, GROUND_Z), (x0, y1, GROUND_Z)],
+             (0, 0, 0), APRON, outward=(x0, y0, -1.0), shader=shader)
 
 
 # --- Walls --------------------------------------------------------------------

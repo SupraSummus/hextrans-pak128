@@ -3,7 +3,7 @@ trough under the track, and over the wider one a leaning wall and a roof
 of glass, which ends short of the track."""
 from __future__ import annotations
 
-from tools.threed.plot import Look, limb
+from tools.threed.plot import limb
 from tools.threed.render import Material
 from tools.threed.solids import Frame, add_block, add_face, add_prism, ngon
 from tools.threed.special_colours import PLAYER
@@ -20,7 +20,7 @@ GLASS = [(0.51, 0.0), (0.255, 0.515), (0.1, 0.59)]
 RAIL = [(0.1, 0.59), (0.1, 0.63), (-0.03, 0.63)]
 
 
-def station(under, house, over, fr: Frame, reach: Reach, look: Look):
+def station(under, house, over, fr: Frame, reach: Reach):
     for model, s0, s1, edge in ((under, -0.36, -0.15, -0.15),
                                 (over, 0.05, 0.4, 0.05)):
         line = (edge - 0.022, edge, -2, 2, YELLOW) if edge < 0 else \

@@ -6,9 +6,9 @@ lower right.
 """
 from __future__ import annotations
 
+from tools.threed.building_kit import ground
 from tools.threed.plot import gateway, limb, on_wall, sashes
-from tools.threed.props import (
-    along, person, pitched, plot_ground, plot_of, shade)
+from tools.threed.props import along, person, pitched, plot_of, shade
 from tools.threed.render import Model
 from tools.threed.sights import parasol
 from tools.threed.solids import (
@@ -262,7 +262,7 @@ def christmas(model):
 
 def market(snow=False):
     model = Model()
-    plot_ground(model, PLOT, DIMS, yard(FR, COBBLE, setts=0.035, blotch=0.2,
+    ground(model, PLOT, yard(FR, COBBLE, setts=0.035, blotch=0.2,
                                         grain=0.5))
     old_wall(model, -1.23, 0.86, -1.23, -1.17, 0.25)
     old_wall(model, -1.23, -1.17, -1.17, 1.23, 0.27)

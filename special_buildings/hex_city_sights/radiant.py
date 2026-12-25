@@ -6,9 +6,9 @@ from __future__ import annotations
 
 import numpy as np
 
-from tools.threed.building_kit import ground, plot_corners
+from tools.threed.building_kit import ground
 from tools.threed.hex_synth import hash_noise01
-from tools.threed.plot import box, broadleaf, Look, palings, plate
+from tools.threed.plot import box, broadleaf, palings, plate
 from tools.threed.props import (
     along, motorcar, person, poplar, rect, ring_solid, shrub, turned_frame)
 from tools.threed.render import Model
@@ -206,7 +206,7 @@ def grounds():
 
 
 def park(model):
-    fr, look = FR, Look()
+    fr = FR
     motorcar(model, fr, 0.95, -1.42, (238, 238, 60), a=90)
     motorcar(model, fr, 1.15, -1.5, (222, 24, 40), a=90)
     motorcar(model, fr, 1.43, -1.04, (246, 220, 30), a=90, kind="van")
@@ -233,7 +233,7 @@ def park(model):
                           (-0.93, 0.14, 0.56, 0.17, (72, 118, 26)),
                           (-0.79, -0.95, 0.52, 0.17, (72, 118, 26)),
                           (0.95, 1.6, 0.42, 0.13, (96, 140, 40))):
-        broadleaf(model, fr, s, p, h, r, look, c)
+        broadleaf(model, fr, s, p, h, r, c)
     for s, p in ((-0.98, -1.8), (-0.86, -1.8), (-0.74, -1.8), (-1.14, -1.05),
                  (0.52, -1.03), (1.12, -1.03), (1.18, -0.36), (1.02, -0.2),
                  (1.1, 1.75), (0.95, 1.76), (0.45, 1.78)):
@@ -253,7 +253,7 @@ def park(model):
 
 def radiant_house():
     model = Model()
-    ground(model, grounds(), DIMS, plot_corners(*PLOT))
+    ground(model, PLOT, grounds())
     house(model)
     terrace(model)
     park(model)

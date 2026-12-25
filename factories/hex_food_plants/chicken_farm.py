@@ -5,10 +5,10 @@ from __future__ import annotations
 
 import math
 
-from factories.hex_food_plants.parts import DIMS, FR, PLOT, pond
-from tools.threed.building_kit import ground, plot_corners
+from factories.hex_food_plants.parts import FR, PLOT, pond
+from tools.threed.building_kit import ground
 from tools.threed.plot import (
-    cypress, gabled, gateway, lathe, limb, Look, on_wall, plate, sashes)
+    cypress, gabled, gateway, lathe, limb, on_wall, plate, sashes)
 from tools.threed.render import Model
 from tools.threed.solids import add_block, add_spheroid
 from tools.threed.textures import (
@@ -168,7 +168,7 @@ def tuft(model, s, p, seed):
 
 def chicken_farm(phase):
     model = Model()
-    ground(model, meadow(), DIMS, plot_corners(*PLOT))
+    ground(model, PLOT, meadow())
     for p in HOUSES:
         hen_house(model, p, phase)
         feed_silo(model, p)
@@ -185,5 +185,5 @@ def chicken_farm(phase):
     pond(model, *POND, 0.34, ducks=((-0.01, -0.18), (0.03, -0.23),
                                    (0.05, -0.16), (0.11, -0.1),
                                    (0.25, -0.12)))
-    cypress(model, FR, -0.93, -0.38, 0.07, 0.46, Look(), (58, 104, 50))
+    cypress(model, FR, -0.93, -0.38, 0.07, 0.46, (58, 104, 50))
     return model

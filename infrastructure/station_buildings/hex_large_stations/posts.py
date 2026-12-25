@@ -10,7 +10,7 @@ from __future__ import annotations
 
 import math
 
-from tools.threed.building_kit import ground, plot_corners
+from tools.threed.building_kit import ground
 from tools.threed.plot import gateway, limb, on_wall, sashes
 from tools.threed.props import (
     along, pitched, rect, ring_solid, shade, turned_frame,
@@ -65,10 +65,10 @@ def old_house(model, fr, s0, s1, p0, p1, ridge, hip, coat):
 
 def old_post():
     model = Model()
-    ground(model, yard(MIDDLE, (112, 138, 66), blotch=0.3, grain=0.3, zones=(
-        (0.4, 1.0, -TILE, 0.8, (150, 150, 150)),
-        (0.2, 1.0, -0.3, 0.17, (150, 150, 150)))), PAIR,
-        plot_corners(MIDDLE, DEPTH, TILE))
+    ground(model, (MIDDLE, DEPTH, TILE), yard(
+        MIDDLE, (112, 138, 66), blotch=0.3, grain=0.3, zones=(
+            (0.4, 1.0, -TILE, 0.8, (150, 150, 150)),
+            (0.2, 1.0, -0.3, 0.17, (150, 150, 150)))))
     fr = MIDDLE
     coat = render_coat(fr, CREAM, stain=0.05)
     # With its eaves it fills the hexes where they meet.
@@ -269,8 +269,8 @@ def stair(model, fr, p0, p1):
 def modern_post():
     model = Model()
     fr = MIDDLE
-    ground(model, yard(fr, (158, 156, 156), setts=0.08, grain=0.2), PAIR,
-           plot_corners(fr, DEPTH, TILE))
+    ground(model, (fr, DEPTH, TILE),
+           yard(fr, (158, 156, 156), setts=0.08, grain=0.2))
     plan = outline()
     add_solid(model, [fr.world(*q, 0.0) for q in plan],
               [fr.world(*q, TOP) for q in plan], GREY,

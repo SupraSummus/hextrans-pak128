@@ -3,7 +3,7 @@ storeys under a dark red roof, with its car park, poplars, bicycle shed and
 the cafe beside it."""
 from __future__ import annotations
 
-from tools.threed.building_kit import ground, plot_corners
+from tools.threed.building_kit import ground
 from tools.threed.plot import (
     box, guard, limb, on_wall, plate, sashes)
 from tools.threed.props import along, motorcar, person, turned_frame, wheel
@@ -190,7 +190,7 @@ def cafe(model):
 
 def high_school():
     model = Model()
-    ground(model, grounds(), DIMS, plot_corners(*PLOT))
+    ground(model, PLOT, grounds())
     block(model)
     roof(model)
     # The car park within its white fence.

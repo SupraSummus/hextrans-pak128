@@ -5,7 +5,7 @@ from __future__ import annotations
 import numpy as np
 
 from tools.threed.hex_synth import hash_noise01
-from tools.threed.plot import Look, lathe, limb
+from tools.threed.plot import lathe, limb
 from tools.threed.render import HEX_SUN_DIR, unit
 from tools.threed.solids import Frame
 
@@ -52,7 +52,7 @@ def twigs(centre):
     return shader
 
 
-def clipped(model, fr: Frame, s, p, r, h, look: Look, colours, outline, *,
+def clipped(model, fr: Frame, s, p, r, h, colours, outline, *,
             z=0.0, n=14, sheds=False, **kw):
     """A tree cut to `outline`, `(height, radius)` in shares of `h` and
     `r`, of two `colours`, bare in winter if it `sheds`; `kw` goes to
@@ -66,10 +66,10 @@ def clipped(model, fr: Frame, s, p, r, h, look: Look, colours, outline, *,
           n=n, side_shader=leaves)
 
 
-def flame(model, fr: Frame, s, p, r, h, look: Look, colours=CYPRESS, z=0.0):
+def flame(model, fr: Frame, s, p, r, h, colours=CYPRESS, z=0.0):
     """A cypress like a flame, on a short trunk."""
     limb(model, fr, [(s, p, z), (s, p, z + 0.14 * h)], 0.034, (104, 62, 32))
-    clipped(model, fr, s, p, r, 0.9 * h, look, colours, (
+    clipped(model, fr, s, p, r, 0.9 * h, colours, (
         (0.0, 0.3), (0.05, 0.72), (0.18, 0.98), (0.34, 1.0), (0.54, 0.8),
         (0.74, 0.5), (0.9, 0.22), (1.0, 0.03)), z=z + 0.1 * h, grain=0.4,
         tall=3, sheds=True)

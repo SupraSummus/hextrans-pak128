@@ -5,11 +5,11 @@ from __future__ import annotations
 
 import numpy as np
 
-from tools.threed.building_kit import add_beam
+from tools.threed.building_kit import add_beam, ground
 from tools.threed.plot import lathe, limb, viewer
 from tools.threed.props import (
-    along, forklift, motorcar, plot_ground, rect, ring_solid, truck,
-    turned_frame, wall_sign, wheel)
+    along, forklift, motorcar, rect, ring_solid, truck, turned_frame,
+    wall_sign, wheel)
 from tools.threed.render import METAL, Model
 from tools.threed.solids import add_block, add_face, ngon
 from tools.threed.textures import mesh, weathered, yard
@@ -267,7 +267,7 @@ def rocket_pad():
         k = (1.2 + d) / 1.2
         lines += [(k * a, b, k * c, e, 0.09, dirt)
                   for (a, b), (c, e) in zip(ruts, ruts[1:])]
-    plot_ground(model, PLOT, DIMS, yard(
+    ground(model, PLOT, yard(
         fr, (116, 136, 56), blotch=0.4, grain=0.34, lines=lines,
         zones=((0.0, 0.4, 0.6, 1.4, (120, 122, 112)),)))
     fence(model, fr)

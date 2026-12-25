@@ -135,8 +135,7 @@ def maya_temple():
     model = Model()
     fr = PLOT[0]
     earth = yard(fr, EARTH, blotch=0.4)
-    drawn(model, PLOT, DIMS,
-          (band([(-0.4, -1.32), (1.6, -1.32)], 0.12), earth),
+    drawn(model, PLOT, (band([(-0.4, -1.32), (1.6, -1.32)], 0.12), earth),
           (band([(0.98, -1.3), (1.02, 0.18)], 0.1), earth),
           (area([(1.38, -1.16), (1.38, 0.0), (1.52, 1.37), (1.82, 1.37),
                  (1.84, -1.4), (1.5, -1.36)]), earth))

@@ -241,21 +241,6 @@ so in winter the twigs of `trees.py` shade the snow like leaves,
 and a mesh fence like a wall.
 Next move: draw a face into the maps with the share of it that is kept.
 
-**The ground goes on to the hex in three ways.**
-A one-tile scene lists names in `TO_HEX`,
-and `plot.paved` moves what reaches the edge of the plot past it.
-A larger building gives `Site.to_hex`, a finished shader,
-whose zones have to run past the plot already
-(`OUT` in `factories/hex_shops`);
-it has no slab with sides, as a platform needs.
-`slab.py` of `station_buildings/hex_large_stations` has one,
-raised or flat, laid by the `build` itself.
-Next move: give `plot.Look` the half sizes of the plot
-and let `paved` and `platform` take them,
-pass a `Look` to the `build` of a `Site`,
-and make `Site.to_hex` the flag that the `Look` has;
-`slab.py` then goes into `platform`.
-
 **The grain of a building's paint shifts with its height limit.**
 `render` hands a shader rows counted from the top of the image,
 so `levels`, the heights a tile may take, moves the noise of the paint,

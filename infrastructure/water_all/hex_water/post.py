@@ -2,7 +2,7 @@
 stilts with a balcony before it."""
 from __future__ import annotations
 
-from tools.threed.plot import Look, guard, limb, on_wall
+from tools.threed.plot import guard, limb, on_wall
 from tools.threed.props import along, lifted, shade, vaulted
 from tools.threed.solids import Frame, add_block
 from tools.threed.textures import seams, sheeting
@@ -14,28 +14,28 @@ ROOF, PANE = (124, 134, 130), (214, 214, 206)
 BAY = (196, 122, 24)
 
 
-def dock(model, fr: Frame, shore: Shore, look: Look):
-    quay(model, fr, shore, look, (164, 154, 144), setts=0.09, blotch=0.1)
+def dock(model, fr: Frame, shore: Shore):
+    quay(model, fr, shore, (164, 154, 144), setts=0.09, blotch=0.1)
 
     def on_quay(m):
-        hall(m, fr, look)
-        office(m, fr, look)
+        hall(m, fr)
+        office(m, fr)
     lifted(model, shore.step, on_quay)
 
 
-def tin_roof(model, f: Frame, a, b, c, d, eave, rise, look: Look):
+def tin_roof(model, f: Frame, a, b, c, d, eave, rise):
     vaulted(model, f, a, b, c, d, eave, rise, None, ROOF, z0=eave,
             n=8, wall_colour=shade(ROOF, 0.55),
             tiles=lambda g, col: seams(g, col, pitch=0.05))
 
 
-def hall(model, fr: Frame, look: Look):
+def hall(model, fr: Frame):
     s0, s1, p0, p1, eave = -0.58, 0.575, -0.02, 0.575, 0.36
     coat = sheeting(fr, WALL, pitch=0.08, depth=0.1)
     vaulted(model, fr, s0, s1, p0, p1, eave, 0.055, coat, ROOF,
             wall_colour=WALL, n=8)
     tin_roof(model, fr, s0 - 0.02, s1 + 0.02, p0 - 0.03, p1 + 0.03, eave,
-             0.066, look)
+             0.066)
     for p, z in ((0.1, 0.415), (0.28, 0.427), (0.46, 0.415)):   # vents
         for k in range(5):
             s = 0.08 + 0.11 * k
@@ -58,7 +58,7 @@ def hall(model, fr: Frame, look: Look):
             0.01)
 
 
-def office(model, fr: Frame, look: Look):
+def office(model, fr: Frame):
     """The office, its floor `z` up, under a roof that runs into the
     hall's."""
     s0, s1, p0, p1, z, eave = -0.32, 0.22, -0.33, 0.24, 0.22, 0.445
@@ -68,8 +68,7 @@ def office(model, fr: Frame, look: Look):
     half = (s1 - s0) / 2
     vaulted(model, f, p0, p1, -half, half, eave, 0.05, None, OFFICE,
             z0=eave, n=8, wall_colour=OFFICE)
-    tin_roof(model, f, p0 - 0.02, p1, -half - 0.035, half + 0.035, eave, 0.062,
-             look)
+    tin_roof(model, f, p0 - 0.02, p1, -half - 0.035, half + 0.035, eave, 0.062)
     on_wall(model, fr, "p", p0, (-0.24, -0.09), 0.09, z + 0.1, z + 0.18, PANE)
     on_wall(model, fr, "p", p0, (-0.24, -0.09), 0.012, z + 0.1, z + 0.18,
             OFFICE, 0.01)

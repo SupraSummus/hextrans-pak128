@@ -57,7 +57,7 @@ SHARE = 0.15
 def seen(path: str, spec: dict, view: int, paint: dict, glow: float = 0.0):
     """`(original, model)`, every part of the model in its `paint` alone."""
     def build():
-        model = flats(spec | {"paint": paint}, "S", to_hex=False, plain=True)
+        model = flats(spec | {"paint": paint}, "S", plain=True)
         model.quads = [(*q[:8], Material(glow=glow), q[9])
                        for q in model.quads]
         return model

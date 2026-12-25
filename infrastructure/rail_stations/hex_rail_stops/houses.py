@@ -3,7 +3,7 @@ from __future__ import annotations
 
 import math
 
-from tools.threed.plot import Look, gabled, guard, limb, on_wall
+from tools.threed.plot import gabled, guard, limb, on_wall
 from tools.threed.props import lean_to, ribbed, vaulted
 from tools.threed.solids import Frame, add_block, add_frustum
 from tools.threed.textures import render_coat, weathered
@@ -20,8 +20,8 @@ def tiled(fr: Frame, base):
     return weathered(base, [int(c * 1.16) for c in base], size=0.025)
 
 
-def bare(under, house, over, fr: Frame, reach: Reach, look: Look):
-    platforms(under, over, fr, reach, look, STONE, seam=True)
+def bare(under, house, over, fr: Frame, reach: Reach):
+    platforms(under, over, fr, reach, STONE, seam=True)
 
 
 # --- VillageTrainStop ---------------------------------------------------------
@@ -29,9 +29,9 @@ def bare(under, house, over, fr: Frame, reach: Reach, look: Look):
 TAN, TILE, TIN = (140, 116, 84), (190, 100, 60), (98, 96, 92)
 
 
-def village(under, house, over, fr: Frame, reach: Reach, look: Look):
-    platforms(under, over, fr, reach, look, STONE, seam=True)
-    station(under, fr, look)
+def village(under, house, over, fr: Frame, reach: Reach):
+    platforms(under, over, fr, reach, STONE, seam=True)
+    station(under, fr)
     lean_to(over, fr, (0.34, 0.395), (0.62, 0.31), reach.p0, reach.p1,
             TIN,
             top_shader=ribbed(fr, TIN, pitch=0.077))
@@ -46,7 +46,7 @@ def village(under, house, over, fr: Frame, reach: Reach, look: Look):
             (206, 206, 202), t=0.03, side_color=BLACK)
 
 
-def station(model, fr: Frame, look: Look):
+def station(model, fr: Frame):
     """A tall house under a round roof with a lower wing, a glazed front
     and a porch."""
     s0, s1, p0, p1, eave = -0.605, -0.2, -0.11, 0.55, 0.385
@@ -93,10 +93,10 @@ def station(model, fr: Frame, look: Look):
 BRICK, BAND, RED = (158, 108, 82), (66, 60, 52), (96, 14, 16)
 
 
-def office(under, house, over, fr: Frame, reach: Reach, look: Look):
+def office(under, house, over, fr: Frame, reach: Reach):
     """A brick block, half of its upper floor out over the platform
     behind a red balcony."""
-    platforms(under, over, fr, reach, look, STONE, seam=True)
+    platforms(under, over, fr, reach, STONE, seam=True)
     back, front, out = -0.61, -0.28, -0.165
     p0, p1, wing, floor, top = -0.38, 0.56, 0.155, 0.17, 0.475
     coat = render_coat(fr, BRICK, stain=0.2)

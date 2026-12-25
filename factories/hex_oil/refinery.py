@@ -8,13 +8,12 @@ import random
 import numpy as np
 
 from factories.hex_oil.parts import (
-    ASPHALT, DIMS, FR, PLOT, piping, rusted, vessel, wall_plate)
-from tools.threed.building_kit import wall_quad
+    ASPHALT, FR, PLOT, piping, rusted, vessel, wall_plate)
+from tools.threed.building_kit import ground, wall_quad
 from tools.threed.factory_kit import SOOT, STEEL
 from tools.threed.plot import aerial, lathe, limb
 from tools.threed.props import (
-    along, bench, fir, hedge, lying_tank, pile, plot_ground, shade, truck,
-    wheels)
+    along, bench, fir, hedge, lying_tank, pile, shade, truck, wheels)
 from tools.threed.render import METAL, Model
 from tools.threed.shaders import speckle_shader
 from tools.threed.solids import add_block, add_frustum, add_spheroid, ngon
@@ -331,7 +330,7 @@ def raffinerie() -> tuple[Model, tuple]:
         (-1.86, -1.5, -1.76, -1.66, (140, 74, 68)),
         (0.1, 0.62, -0.5, 0.52, green), (0.95, 1.86, -1.15, -0.5, TERRACOTTA),
         (-1.86, -0.2, 0.55, 1.86, (150, 146, 132))]
-    plot_ground(model, PLOT, DIMS, yard(
+    ground(model, PLOT, yard(
         FR, gravel, grain=0.4, blotch=0.4, zones=zones,
         discs=[(0.33, 0.78, 0.2, (138, 138, 156)),
                (0.0, 0.8, 0.13, (96, 96, 112))]))

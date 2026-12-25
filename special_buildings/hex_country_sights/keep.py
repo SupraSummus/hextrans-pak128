@@ -4,9 +4,9 @@ from __future__ import annotations
 
 import math
 
-from tools.threed.building_kit import wall_quad
+from tools.threed.building_kit import ground, wall_quad
 from tools.threed.plot import gabled, lathe, limb, on_wall
-from tools.threed.props import along, plot_ground, plot_of, shade
+from tools.threed.props import along, plot_of, shade
 from tools.threed.render import Model
 from tools.threed.sights import arch_door, crenels, ring_crenels
 from tools.threed.solids import (
@@ -179,7 +179,7 @@ def gateway(model, fr):
 def castle():
     model = Model()
     fr = PLOT[0]
-    plot_ground(model, PLOT, DIMS, yard(
+    ground(model, PLOT, yard(
         fr, (124, 134, 50), blotch=0.3, grain=0.4, zones=(
             (-0.9, 0.75, -0.8, 1.0, (138, 160, 58)),
             (-0.3, 0.7, -0.75, -0.25, (110, 110, 92)))))

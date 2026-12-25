@@ -5,7 +5,7 @@ and three white ones."""
 from __future__ import annotations
 
 from factories.hex_heavy.parts import artic, mast_lamp, plated, stack
-from tools.threed.building_kit import ground, plot_corners
+from tools.threed.building_kit import ground
 from tools.threed.plot import (
     INWARD, arches, box, lathe, limb, on_wall, palings, plate, sashes)
 from tools.threed.props import (
@@ -365,7 +365,7 @@ def works_yard(model):
 def goods_factory():
     model = Model()
     rim, tarmac = grounds()
-    ground(model, rim, DIMS, plot_corners(*PLOT))
+    ground(model, PLOT, rim)
     add_face(model, [FR.world(s, p, 0.004) for s, p in
                      rect(-1.71, 1.71, P1, 1.73)], TARMAC,
              outward=FR.world(0, 0, -1), shader=tarmac)

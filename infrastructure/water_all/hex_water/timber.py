@@ -5,7 +5,7 @@ from __future__ import annotations
 import math
 import random
 
-from tools.threed.plot import Look, limb
+from tools.threed.plot import limb
 from tools.threed.props import lifted, shade
 from tools.threed.solids import Frame, add_block, add_face
 from tools.threed.textures import weathered
@@ -19,19 +19,19 @@ S, P0, P1, H = 0.21, -0.88, 0.31, 0.44      # the gantry
 LEG = -0.61
 
 
-def dock(model, fr: Frame, shore: Shore, look: Look):
-    quay(model, fr, shore, look, (138, 132, 134), wall=0.2, blotch=0.12)
+def dock(model, fr: Frame, shore: Shore):
+    quay(model, fr, shore, (138, 132, 134), wall=0.2, blotch=0.12)
 
     def on_quay(m):
-        logs(m, fr, look)
-        boards(m, fr, look)
-        gantry(m, fr, look)
+        logs(m, fr)
+        boards(m, fr)
+        gantry(m, fr)
         slewing_crane(m, fr, 0.56, 0.42, 0.24, 0.52, ORANGE,
                       (0.1, 0.38, 0.95), mast=(150, 86, 20))
     lifted(model, shore.step, on_quay)
 
 
-def log(model, fr: Frame, s0, s1, p, z, r, look: Look, tone):
+def log(model, fr: Frame, s0, s1, p, z, r, tone):
     bark = shade(BARK, tone)
     ring = [(p + r * math.cos(math.pi * k / 3 + 0.5),
              z + r * math.sin(math.pi * k / 3 + 0.5)) for k in range(6)]
@@ -49,7 +49,7 @@ def log(model, fr: Frame, s0, s1, p, z, r, look: Look, tone):
                      shade(CUT, tone), outward=axis)
 
 
-def logs(model, fr: Frame, look: Look):
+def logs(model, fr: Frame):
     """Three heaps end to end, each three layers high in the middle."""
     rng = random.Random(4)
     r = 0.036
@@ -60,11 +60,11 @@ def logs(model, fr: Frame, look: Look):
                 p = -0.2 + (k - (n - 1) / 2) * 2 * r * 1.06
                 z = r + row * r * 1.72
                 log(model, fr, a + rng.uniform(-0.015, 0.01),
-                    b + rng.uniform(-0.01, 0.015), p, z, r, look,
+                    b + rng.uniform(-0.01, 0.015), p, z, r,
                     rng.uniform(0.82, 1.12))
 
 
-def boards(model, fr: Frame, look: Look):
+def boards(model, fr: Frame):
     for s0, s1, p0, p1, h in ((-0.6, -0.1, 0.42, 0.55, 0.09),
                               (-0.08, 0.42, 0.4, 0.53, 0.15)):
         for k in range(round(h / 0.03)):
@@ -77,7 +77,7 @@ def boards(model, fr: Frame, look: Look):
                                                size=0.08, share=0.5))
 
 
-def gantry(model, fr: Frame, look: Look):
+def gantry(model, fr: Frame):
     """The gantry on two rails along the quay, a trolley on top."""
     w = 0.045
     dark = shade(YELLOW, 0.72)

@@ -2,11 +2,10 @@
 chimneys on its red roofs, a terrace to the left and yews on the lawn."""
 from __future__ import annotations
 
-from tools.threed.building_kit import wall_quad
+from tools.threed.building_kit import ground, wall_quad
 from tools.threed.drawn import area, band, fine_tiles
 from tools.threed.plot import lathe, on_wall, sashes
-from tools.threed.props import (
-    along, pitched, plot_ground, plot_of, shade, shrub)
+from tools.threed.props import along, pitched, plot_of, shade, shrub
 from tools.threed.render import Model
 from tools.threed.sights import dormer, stack
 from tools.threed.solids import add_block
@@ -104,7 +103,7 @@ def grounds(model, fr, f):
             on = where(s, p)
             rgb[on] = coat(wx, wy, sx, sy)[0][on]
         return rgb, keep
-    plot_ground(model, PLOT, DIMS, shader)
+    ground(model, PLOT, shader)
 
 
 def manor():

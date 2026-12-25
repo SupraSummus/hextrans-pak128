@@ -94,7 +94,7 @@ def oasis(phase, frozen=False):
         layers = ((area(SHORE, ragged=0.03), grit),
                   (area(grown(POOL, 0.06)), wet),
                   (area(POOL), ripples(fr, phase)))
-    drawn(model, PLOT, DIMS, *layers, swept=frozen)
+    drawn(model, PLOT, *layers, swept=frozen)
     olive, fresh = (124, 162, 82), (122, 200, 56)
     sway = 0.03 * math.sin(2 * math.pi * phase / PHASES)
     palm(model, fr, -0.92, 0.23, 0.56, 0.31, olive, turn=0.5 + sway)

@@ -11,10 +11,10 @@ from __future__ import annotations
 import functools
 import itertools
 
+from tools.threed.building_kit import ground
 from tools.threed.factory_kit import fence
 from tools.threed.plot import limb
-from tools.threed.props import (
-    along, person, pitched, plot_ground, plot_of, shade, shrub)
+from tools.threed.props import along, person, pitched, plot_of, shade, shrub
 from tools.threed.render import Model
 from tools.threed.solids import add_block
 from tools.threed.textures import masonry, render_coat, yard
@@ -173,7 +173,7 @@ def central_park():
     model = Model()
     gravel = [(*a, *b, 0.19, GRAVEL) for walk in WALKS
               for a, b in itertools.pairwise(walk)]
-    plot_ground(model, PLOT, DIMS, pools(FR, yard(
+    ground(model, PLOT, pools(FR, yard(
         FR, GRASS, lines=gravel, blotch=0.24, grain=0.24), WATER, POOLS))
     wall(model)
     furniture(model)

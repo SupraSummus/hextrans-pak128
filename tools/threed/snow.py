@@ -53,6 +53,26 @@ def kept_clear(build):
     return clear
 
 
+def summer_only(build):
+    """`build(model, ...)` of a thing that winter takes away: flowers."""
+    @functools.wraps(build)
+    def blooming(model, *args, **kw):
+        n = len(model.quads)
+        out = build(model, *args, **kw)
+        for i, q in enumerate(model.quads[n:], n):
+            model.quads[i] = q[:7] + (_annual(q[7], q[4]),) + q[8:]
+        return out
+    return blooming
+
+
+def _annual(shader, colour):
+    def at(wx, wy, sx, sy, wz=None):
+        return _painted(shader, colour, wx, wy, sx, sy, wz)
+    at.wants_z = getattr(shader, "wants_z", False)
+    at.winter = None
+    return at
+
+
 def sweep(model: Model, start: int) -> None:
     """Keep the snow off the faces from `start` on."""
     model.quads[start:] = [

@@ -52,7 +52,7 @@ def bank(model, fr: Frame, reach: Reach, side):
                   -0.028, Z - 0.004, POST)
 
 
-def stop(under, house, over, fr, reach, look, *, goods):
+def stop(under, house, over, fr, reach, *, goods):
     # On either bank `s` runs with the way and `p` out, away from it.
     mid = water_side(reach) + MID - IN
     far, near = along(fr, -mid, 0.0, 90), along(fr, mid, 0.0, -90)

@@ -29,7 +29,7 @@ TAR, LINE = (84, 86, 88), PLAYER[0][5]
 STEEL, BLUE, WHITE = (176, 176, 176), (0, 0, 246), (248, 248, 250)
 
 
-def parking(under, house, over, fr, reach, look, *, cars, glass):
+def parking(under, house, over, fr, reach, *, cars, glass):
     """`cars` stand on the near and on the far side of a road one way,
     then of one the other, from the P on: `(kind, way it faces along the
     road, colour, colour of the roof)`, or None for an empty bay."""
