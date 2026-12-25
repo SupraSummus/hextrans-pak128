@@ -14,15 +14,17 @@ swung open along the track.
 """
 from __future__ import annotations
 
+import math
 from dataclasses import dataclass
+from functools import partial
 from pathlib import Path
 
 from tools.threed.building_kit import bake_keyed
 from tools.threed.render import LIT, Model
 from tools.threed.shaders import speckle_shader
 from tools.threed.signs import (
-    BOARD_RGB, FACE, FORK, axis_cells, axis_views, board, plate, rect,
-    sign_cells, stand)
+    BOARD_RGB, FACE, FORK, axis_cells, axis_views, board, leaving, plate,
+    rect, sign_cells)
 from tools.threed.solids import Frame, add_block, add_roof
 from tools.threed.special_colours import PLAYER
 from tools.threed.textures import masonry, roofing
@@ -55,6 +57,10 @@ PILLAR_RGB = (182, 173, 173)
 # the signalman and what stops the train.
 HUT = (-0.06, 0.09, -0.035, 0.095)       # s0, s1, p0, p1
 HUT_EAVE, HUT_RIDGE = 0.15, 0.19
+EAVES = 0.012                            # over the walls
+# From the track to the frame: the hut ends with the tile on the inside of
+# a bend, where the tile is narrowest.
+BESIDE = math.sqrt(3) / 4 - HUT[3] - EAVES
 MAN = (0.12, -0.07)
 STOP = (0.0, -0.12)
 MAST = (-0.03, -0.035)
@@ -76,8 +82,8 @@ def hut(m: Model, fr: Frame, colour=None) -> None:
     for s, facing in ((s0, -1), (s1, 1)):
         plate(m, fr, s, [(p0, HUT_EAVE), (p1, HUT_EAVE), (pm, HUT_RIDGE)],
               WALL_RGB, facing=facing, shader=rubble)
-    for eave in (p0 - 0.012, p1 + 0.012):
-        add_roof(m, fr, s0 - 0.012, s1 + 0.012, eave, pm, HUT_EAVE - 0.006,
+    for eave in (p0 - EAVES, p1 + EAVES):
+        add_roof(m, fr, s0 - EAVES, s1 + EAVES, eave, pm, HUT_EAVE - 0.006,
                  HUT_RIDGE, 0.01, ROOF_RGB, shader=roofing(
                      Frame(fr.u, origin=fr.world(0.0, pm, 0.0)[:2]), ROOF_RGB,
                      course=0.022, tab=0.03, vary=0.5))
@@ -261,15 +267,15 @@ def square_views():
                       "Railgate", gate)
 
 
-def signal_cells():
+def cells():
     for name, kind in SIGNALS.items():
-        yield from sign_cells(name, len(kind.states), lambda state, edge:
-                              build(kind, state, stand(edge, inward=False)))
+        yield from sign_cells(name, len(kind.states), partial(build, kind),
+                              partial(leaving, beside=BESIDE))
 
 
 def bake_pakset() -> None:
     bake_keyed(SIGNALS_DIR / "p128_sign_rail_signals_early.dat",
-               signal_cells())
+               cells())
     bake_keyed(SIGNALS_DIR / "p128_sign_railgate.dat",
                axis_cells("Railgate", gate), cols=3)
 

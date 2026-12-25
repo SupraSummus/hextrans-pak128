@@ -55,6 +55,13 @@ Next move: see in play whether anyone mistakes them;
 then take the post from the images of the second era,
 and lay `AirStop` over the cell of the taxiway it is built on.
 
+**Signal arms point away from the track on the left.**
+With `signals_on_left` the engine moves the right-hand images over,
+so a semaphore arm and the bracket of a light reach outwards.
+Next move: bake `image_left` in `hex_rail_signals` and `hex_early_signals`
+with `stand(left=True)` and the model mirrored across its post,
+as `hex_road_signs` does for its arrows.
+
 **The ramp buttons share one tooltip.**
 All of them say "Build artificial slopes",
 the text of `tool_setslope_t::get_tooltip` in the engine's `simtool.h`.
