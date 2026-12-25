@@ -426,6 +426,8 @@ class Body:
             k = wall.length / w.length
             us = sorted(us)
             for u, v in zip(us, us[1:]):
+                if v - u < 1e-6:    # one bend, computed twice
+                    continue
                 self.face([(wall.point(u * k), self.top),
                            (wall.point(v * k), self.top),
                            (wall.point(v * k), high(w.point(v))),
