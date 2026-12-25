@@ -74,6 +74,10 @@ class Body:
 
     def __init__(self):
         self.faces: list[tuple] = []
+        # The colour of a face, by its paint, its normal in the frame of the
+        # thing, the same as it is turned, and the sun.
+        self.shown = lambda paint, own, normal, sun: \
+            lit(paint, light(normal, sun))
 
     def face(self, pts, colour, outward=None) -> None:
         """A plane face of 3 or 4 points, turned away from the point
@@ -167,10 +171,11 @@ class Body:
             + normals[:, 2] * eye[2]
         # what is turned away is not drawn; one sees through a gap
         for i in np.nonzero(towards > 1e-9)[0]:
-            normal, colour = normals[i].tolist(), self.faces[i][2]
+            _, own, colour = self.faces[i]
+            normal = normals[i].tolist()
             paint = lit(colour.of(normal, eye, sun), 1.0) \
                 if isinstance(colour, Shades) \
-                else lit(colour, light(normal, sun))
+                else self.shown(colour, own, normal, sun)
             m.add_quad([tuple(v) for v in pts[i].tolist()], paint)
         return steady(m)
 

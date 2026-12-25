@@ -300,7 +300,15 @@ the drum of a concrete mixer is a barrel of one width,
 and a single stake (`Sentinel_Wood_Lorry`) stands in the middle of the deck.
 The two decks of a car transporter (`Car_Transporter_0`)
 hide what stands between them in half of the views.
-Some diamond pantographs are read as single arms (`EM400_1`).
+Some diamond pantographs are read as single arms,
+all of those too short to show four (`measure.DIAMOND`).
+An open body that is cut into sections of two heights (`MHz_Grain_Trailer_0`)
+is open in one of them only.
+The domes on a boiler are boxes of one colour (`Ceres`).
+Each coach is lit as its own drawing (`measure.daylight`),
+so one may be a little brighter in the sun than the next.
+The private cars were not measured again since `measure.py` reads the light:
+`specs/citycars.json` is of the reader before that.
 Next move: let `measure.end_walls` raise a section
 that the view from behind shows higher than the side view does.
 
