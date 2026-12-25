@@ -42,7 +42,7 @@ from .square_diff import View
 from .solids import Frame, add_block, add_face, add_frustum
 from .snow import kept_clear, sweep, under_snow
 from .textures import clipped, felt, yard
-from .trees import BARK, BROAD, SKIRTS, SPINDLE, ragged, tree
+from .trees import BARK, BROAD, SKIRTS, SPINDLE, forked, tree
 from .way import edge_frame
 
 
@@ -400,8 +400,7 @@ def _tree(model, fr: Frame, t: dict):
     pine, green = t["kind"] == "pine", t["kind"] != "tree"
     z = TILE * t.get("z", 0.0)
     if not green:       # a broad tree stands on its trunk, a bush does not
-        ragged(model, fr, s, p, h, r, t["colour"], BROAD, z=z,
-               foot=0.3 if h > 2 * r else 0.05)
+        forked(model, fr, s, p, h, r, t["colour"], z=z)
         return
     shape = {"fir": SKIRTS, "cypress": SPINDLE}.get(t["kind"], BROAD)
     tree(model, fr, s, p, h, r, t["colour"], shape, z=z,

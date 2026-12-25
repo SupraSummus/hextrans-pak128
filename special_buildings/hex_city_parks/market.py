@@ -15,7 +15,7 @@ from tools.threed.solids import (
     add_block, add_face, add_frustum, add_solid)
 from tools.threed.textures import (
     flowers, masonry, roofing, stripes, timbered, yard)
-from tools.threed.trees import ragged, tree
+from tools.threed.trees import forked, tree
 
 DIMS = (2, 2)
 PLOT = plot_of(DIMS)
@@ -283,8 +283,8 @@ def market(snow=False):
                 (160, 160, 168), n=18)
     tree(model, FR, -0.85, -0.85, 0.88, 0.36, (134, 160, 48), foot=0.14,
          dense=True)
-    ragged(model, FR, -0.8, -0.44, 0.54, 0.2, (30, 84, 28), foot=0.2)
-    ragged(model, FR, 0.56, -0.86, 0.6, 0.22, (30, 84, 28), foot=0.3)
+    forked(model, FR, -0.8, -0.44, 0.54, 0.2, (30, 84, 28))
+    forked(model, FR, 0.56, -0.86, 0.6, 0.22, (30, 84, 28))
     for k, (s, p) in enumerate(((0.05, -0.45), (0.62, -0.42), (0.4, 0.3),
                                 (0.2, 0.42), (-0.12, 0.12), (0.25, -0.65))):
         person(model, FR, s, p, k=k)

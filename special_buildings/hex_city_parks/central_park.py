@@ -17,7 +17,7 @@ from tools.threed.props import along, person, pitched, plot_of, shade, shrub
 from tools.threed.render import Model
 from tools.threed.solids import add_block
 from tools.threed.textures import masonry, render_coat, yard
-from tools.threed.trees import BROAD, MOUND, SKIRTS, SPINDLE, clumped, ragged, tree
+from tools.threed.trees import MOUND, SKIRTS, SPINDLE, forked, tree
 
 from .pools import pools
 
@@ -82,7 +82,7 @@ TREES = (
     (dense, dict(colour=(48, 136, 44), outline=SPINDLE, foot=0.07), (
         (-1.08, -3.48, 1.2, 0.15), (-1.08, -3.12, 1.2, 0.15),
         (0.05, -1.36, 1.2, 0.15), (0.02, -1.15, 0.9, 0.11))),
-    (clumped, dict(colour=(98, 136, 22)), (
+    (forked, dict(colour=(98, 136, 22)), (
         (-0.35, -3.4, 0.94, 0.25), (0.93, -1.41, 0.82, 0.28))),
     (dense, dict(colour=(34, 82, 34), outline=MOUND, foot=0.16), (
         (-0.48, -2.81, 0.51, 0.2), (0.15, -1.06, 0.53, 0.21),
@@ -90,7 +90,7 @@ TREES = (
         (0.96, -0.39, 0.7, 0.24), (0.83, -0.6, 0.51, 0.21),
         (-0.63, 1.89, 0.51, 0.21), (0.15, 2.38, 0.41, 0.21),
         (0.74, 3.07, 0.53, 0.22), (-0.95, 3.5, 0.46, 0.15))),
-    (clumped, dict(colour=(134, 168, 52)), (
+    (forked, dict(colour=(134, 168, 52)), (
         (-1.04, -2.08, 0.6, 0.15), (-1.08, -0.2, 0.54, 0.14),
         (-1.08, 0.11, 0.53, 0.14), (-1.06, 2.31, 0.5, 0.16))),
     (dense, dict(colour=(70, 118, 80), outline=MOUND, foot=0.08), (
@@ -102,9 +102,9 @@ TREES = (
         (0.81, 2.12, 0.61, 0.2))),
     (dense, dict(colour=(50, 60, 18), outline=SKIRTS, foot=0.05, evergreen=True), (
         (0.34, -2.56, 0.88, 0.28),)),
-    (ragged, dict(colour=(44, 110, 62), outline=BROAD, foot=0.2), (
+    (forked, dict(colour=(44, 110, 62)), (
         (-0.24, -1.45, 0.92, 0.27), (-0.19, 2.19, 1.35, 0.39))),
-    (ragged, dict(colour=(40, 82, 40), outline=BROAD, foot=0.28), (
+    (forked, dict(colour=(40, 82, 40)), (
         (-1.0, 0.45, 0.59, 0.21), (-0.58, -0.33, 0.53, 0.21),
         (0.59, -0.58, 0.53, 0.16), (1.02, 1.52, 0.51, 0.2),
         (0.85, 2.54, 0.49, 0.2))))

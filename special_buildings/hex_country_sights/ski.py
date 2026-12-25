@@ -15,7 +15,7 @@ from tools.threed.render import Model
 from tools.threed.snow import SNOW, kept_clear
 from tools.threed.solids import add_block, add_frustum
 from tools.threed.textures import felt, masonry, yard
-from tools.threed.trees import SKIRTS, boughs, ragged, tree
+from tools.threed.trees import boughs, ragged, tree
 
 DIMS = (4, 5)
 # The original's square.
@@ -240,8 +240,7 @@ def ski_resort(snow=False):
     fr = PLOT[0]
     kept_clear(grounds)(model, snow)
     for s, p, h, r, colour in FIRS:
-        ragged(model, fr, s, p, h, 1.3 * r, colour, SKIRTS, foot=0.05,
-               evergreen=True)
+        ragged(model, fr, s, p, h, 1.3 * r, colour, foot=0.05)
     # A dead tree in the wood and a small one by the car park.
     s, p, h = 1.27, 0.82, 1.0
     dead = (46, 30, 22)
