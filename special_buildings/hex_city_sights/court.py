@@ -129,7 +129,7 @@ def pediment(model, s, p0, p1, z, h, *, frame=FR, depth=0.08):
 def copper(wx, wy, sx, sy, wz):
     """The dome, brighter towards its top."""
     k = np.clip((wz - 1.5) / 0.32, 0, 1)[:, None]
-    low, high = np.array((132, 14, 18.0)), np.array((250, 104, 16.0))
+    low, high = np.array((116, 8, 16.0)), np.array((250, 82, 14.0))
     return low + (high - low) * k, np.ones(len(wx), bool)
 
 

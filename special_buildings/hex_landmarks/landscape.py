@@ -91,14 +91,14 @@ def secession_chapel(model, fr):
     cross(model, fr, mid, p0 + 0.04, 1.08, 0.2, (206, 170, 96), w=0.028)
 
     w, p = 0.1, 0.01
-    add_block(model, fr, mid - w, mid + w, p - w, p + w, 0.86, 1.21, wall)
+    add_block(model, fr, mid - w, mid + w, p - w, p + w, 0.86, 1.26, wall)
     for side, c, at in (("s", mid + w, p), ("p", p - w, mid)):
-        arches(model, fr, side, c, (at - 0.045, at + 0.045), 0.045, 1.16,
+        arches(model, fr, side, c, (at - 0.045, at + 0.045), 0.05, 1.22,
                (86, 76, 74), pale)
-    pyramid(model, fr, mid, p, ((1.2, 0.108), (1.27, 0.1), (1.33, 0.075),
-                                (1.37, 0.045), (1.4, 0.0)), teal,
+    pyramid(model, fr, mid, p, ((1.24, 0.112), (1.32, 0.1), (1.4, 0.075),
+                                (1.45, 0.045), (1.48, 0.0)), teal,
             side_shader=courses(fr, teal))
-    limb(model, fr, [(mid, p, 1.37), (mid, p, 1.47)], 0.03, (178, 146, 84))
+    limb(model, fr, [(mid, p, 1.45), (mid, p, 1.53)], 0.03, (178, 146, 84))
     pine(model, fr, -0.35, 0.1, 1.26, 0.15, FIR, foot=0.5)
     pine(model, fr, 0.3, 0.4, 1.17, 0.14, FIR, foot=0.47)
     wood, flesh = (84, 60, 42), (226, 176, 104)
@@ -364,8 +364,9 @@ def ruins(model, fr):
     roof fallen in, and the walls of its yard."""
     brick, grey = (176, 80, 34), (134, 120, 106)
     tiles, wall = (184, 88, 80), (110, 62, 48)
+    worn = (158, 104, 94)
     paved(model, fr, (86, 88, 54), blotch=0.5, zones=[
-        (0.5, PLOT, -PLOT, PLOT, COBBLE)])
+        (0.42, PLOT, -PLOT, PLOT, (176, 176, 168))])
     gabled(model, fr, -0.38, 0.48, 0.16, 0.48, 0.9, 1.14, brick, tiles,
            over=0.01, coat=masonry(fr, brick))
     yellow, teal = (214, 164, 62), (62, 120, 116)
@@ -394,26 +395,37 @@ def ruins(model, fr):
                       side_shader=sheeting(fr, grey, pitch=0.05, depth=0.2))
     add_solid(model, [fr.world(0.48, p, 0.0) for p in (-0.12, 0.16)]
               + [fr.world(0.45, p, 0.0) for p in (0.16, -0.12)],
-              [fr.world(0.48, p, z) for p, z in ((-0.12, 0.44), (0.16, 0.76))]
-              + [fr.world(0.45, p, z) for p,
-                 z in ((0.16, 0.76), (-0.12, 0.44))],
+              [fr.world(0.48, p, z) for p, z in ((-0.12, 0.46), (0.16, 0.63))]
+              + [fr.world(0.45, p, z) for p, z in ((0.16, 0.63),
+                                                   (-0.12, 0.46))],
               grey)
     for z in (0.12, 0.38):
         on_wall(model, fr, "s", 0.48, (-0.04, 0.08), 0.06, z, z + 0.15,
                 (74, 60, 50))
-    add_roof(model, fr, -0.32, 0.16, -0.14, 0.16, 0.56, 0.78, 0.02, tiles)
-    add_roof(model, fr, 0.16, 0.5, 0.04, 0.16, 0.7, 0.8, 0.02, tiles)
+    add_roof(model, fr, -0.32, 0.16, -0.14, 0.16, 0.56, 0.66, 0.02, worn)
+    add_roof(model, fr, 0.16, 0.5, 0.04, 0.16, 0.62, 0.66, 0.02, worn)
     for k in range(5):          # rafters over the hole
-        limb(model, fr, [(0.2 + 0.06 * k, 0.1, 0.72),
+        limb(model, fr, [(0.2 + 0.06 * k, 0.1, 0.62),
                          (0.17 + 0.07 * k, -0.06,
                           0.5 - 0.03 * (k % 2))], 0.024,
              (122, 62, 36))
     coat = masonry(fr, wall)
-    for s0, s1, p0, p1, h in ((-0.46, 0.0, -0.56, -0.52, 0.22),
-                              (0.0, 0.4, -0.56, -0.52, 0.3),
-                              (0.36, 0.4, -0.56, -0.12, 0.3),
-                              (-0.46, -0.42, -0.56, -0.12, 0.24)):
-        add_block(model, fr, s0, s1, p0, p1, 0.0, h, wall, side_shader=coat)
+    # The walls of the yard, no two stretches of a height.
+    for a, b, heights in (
+            ((-0.46, -0.54), (0.38, -0.54),
+             (0.2, 0.1, 0.03, 0.03, 0.12, 0.17, 0.24, 0.2, 0.3)),
+            ((0.38, -0.54), (0.38, -0.12), (0.3, 0.22, 0.24, 0.3, 0.27)),
+            ((-0.44, -0.54), (-0.44, -0.12), (0.2, 0.12, 0.17, 0.24))):
+        ds, dp = ((y - x) / len(heights) for x, y in zip(a, b))
+        for k, h in enumerate(heights):
+            s, p = a[0] + ds * k, a[1] + dp * k
+            add_block(model, fr, s - 0.02 * (ds == 0),
+                      s + ds + 0.02 * (ds == 0), p - 0.02 * (dp == 0),
+                      p + dp + 0.02 * (dp == 0), 0.0, h, wall,
+                      side_shader=coat)
+    for s, p, q in ((-0.2, -0.47, 0.05), (-0.1, -0.52, 0.035),
+                    (0.0, -0.44, 0.04), (0.2, -0.45, 0.045)):
+        add_frustum(model, fr, s, p, q, q * 0.4, 0.0, q, (206, 200, 190), n=5)
     on_wall(model, fr, "s", 0.4, (-0.24,), 0.1, 0.0, 0.2, (74, 40, 30))
     for s, p, h, r in ((-0.36, -0.2, 0.58, 0.2), (0.08, -0.24, 0.42, 0.13),
                        (0.24, -0.2, 0.42, 0.12), (-0.1, -0.44, 0.32, 0.12)):

@@ -188,7 +188,7 @@ if the mill, a fifth smaller, still reads well.
 
 **The casting hall of `steel_mill` is too neat.**
 Its ladles stand in line, and the glow is a ball without a halo.
-Next move: the hall in `factories/hex_heavy/`, beside `square_diff`.
+Next move: `steel_mill` in `factories/hex_heavy/steel.py`.
 
 **The mirrors of the solar trackers are a dish.**
 `SolarTrackerField` in pak128 is a fan of curved strips of glass,

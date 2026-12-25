@@ -772,18 +772,17 @@ def ramp_platform(model, fr):
     panes(model, fr, "p", -0.6, (0.44, 0.54), 0.07, 0.17, 0.25,
           glass=(76, 76, 76), frame=white)
     on_wall(model, fr, "back p", -0.12, (0.43,), 0.08, z, 0.24, (126, 98, 84))
-    s, p, blue = -0.47, 0.47, (140, 176, 220)
+    # The mast, a ladder on each of its three sides.
+    s, p, blue = -0.47, 0.47, (160, 194, 232)
     for k in range(6):
         add_block(model, fr, s - 0.018, s + 0.018, p - 0.018, p + 0.018,
                   z + 0.035 * k, z + 0.035 * (k + 1), (YELLOW, SLATE)[k % 2])
-    limb(model, fr, [(s, p, 0.3), (s, p, 1.32)], 0.036, (142, 136, 142))
-    for q in (0.03, 0.065):
-        limb(model, fr, [(s + q, p + q, 0.32), (s + q, p + q, 1.32)], 0.012,
-             blue)
-    for k in range(17):
-        h = 0.34 + 0.06 * k
-        limb(model, fr, [(s + 0.03, p + 0.03, h), (s + 0.065, p + 0.065, h)],
-             0.012, blue)
+    posts = ngon(s, p, 0.026, 3)
+    for a, b in zip(posts, posts[1:] + posts[:1]):
+        limb(model, fr, [(*a, 0.3), (*a, 1.32)], 0.011, blue)
+        for k in range(17):
+            h = 0.34 + 0.06 * k
+            limb(model, fr, [(*a, h), (*b, h)], 0.008, blue)
     railing(model, fr, s, p, 0.1, 1.3, 0.06, blue, n=8)
     for k in range(6):
         g = along(fr, s, p, 60 * k + 15)

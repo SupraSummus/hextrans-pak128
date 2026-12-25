@@ -202,13 +202,13 @@ def solar(model, s, p, z):
     for i in range(4):
         for j in range(2):
             a, b = s - 0.46 + 0.235 * i, p - 0.36 + 0.37 * j
-            ring = rect(a, a + 0.2, b, b + 0.34)
+            ring = rect(a, a + 0.17, b, b + 0.31)
             zs = (0.07, 0.03, 0.03, 0.07)
             add_solid(model, [FR.world(*q, z + h - 0.015)
                               for q, h in zip(ring, zs)],
                       [FR.world(*q, z + h) for q, h in zip(ring, zs)],
                       (70, 74, 80), top_shader=top)
-            for q in (b + 0.05, b + 0.29):
+            for q in (b + 0.05, b + 0.26):
                 limb(model, FR, [(a + 0.01, q, z), (a + 0.01, q, z + 0.06)],
                      0.014, (70, 74, 80))
 
