@@ -163,12 +163,14 @@ def firs(spread: float = 1.0, snow=False) -> Body:
     for x, d, h, name in FIRS:
         spec = known[name]["3,0"]
         if snow:        # on what the light falls on
-            dark = 2 * len(spec["leaves"]) // 3
-            spec = spec | {"leaves": spec["leaves"][:dark]
-                           + [SNOWY] * (len(spec["leaves"]) - dark)}
+            leaves, *wood = spec["layers"]
+            dark = 2 * len(leaves["colours"]) // 3
+            light = [[SNOWY]] * (len(leaves["colours"]) - dark)
+            spec = spec | {"layers": [leaves | {
+                "colours": leaves["colours"][:dark] + light}, *wood]}
         k = h / spec["h"]
         at = [spread * (x * a + d * b)
               for a, b in zip(plants.RIGHT, plants.TOWARDS)]
-        for points, *_, colour in plants.grow(name, spec, "3,0").faces:
+        for points, *_, colour in plants.grow(name, spec).faces:
             out.face(k * points + at, colour)
     return out
