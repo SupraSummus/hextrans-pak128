@@ -765,7 +765,8 @@ class Lattice:
     from end to end those in the slice `full` have the whole height, and
     over the panel before and after them a bar leans from the chord at the
     deck to the other.  From side to side that other chord is `tied` by a
-    bar at either end, or `braced` by a lattice all along."""
+    bar at either end, or `braced` by a lattice all along, but on a lone
+    tile there are no two sides to brace, and nothing stands."""
     bottom: float
     top: float
     colour: RGB
@@ -780,6 +781,8 @@ class Lattice:
     tied: bool = False
 
     def build(self, model, plan, half_w):
+        if self.braced and not plan.ends:
+            return
         half_w -= self.inset
         near, far = sorted((self.bottom, self.top), key=abs)
         for side in plan.sides(half_w):
