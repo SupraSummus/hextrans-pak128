@@ -4,17 +4,18 @@ two joined by a duct over the lawn."""
 from __future__ import annotations
 
 from factories.hex_food_plants.parts import (
-    DIMS, FR, PLOT, cartons, cooler, hoist, ladder, pickets, pond)
+    DIMS, FR, PLOT, cartons, cooler, hoist, pickets, pond)
 from tools.threed.building_kit import ground, plot_corners
 from tools.threed.factory_kit import brick_stack, warning_lights
 from tools.threed.plot import (
-    Look, cypress, gateway, lathe, limb, on_wall, sashes)
+    Look, cypress, gateway, ladder, lathe, limb, on_wall, sashes)
 from tools.threed.props import along, fir, flat_block, truck, wall_sign
 from tools.threed.render import Model
 from tools.threed.solids import add_block
 from tools.threed.textures import masonry, weathered, yard
 from tools.threed.trees import SPINDLE, tree
 
+IRON = (120, 118, 116)
 STUCCO = (306, 252, 194)
 COPING = (264, 220, 174)
 TAR = (40, 40, 40)
@@ -95,12 +96,14 @@ def cannery():
     panes(model, "back p", p1, 0.2, 0.82, 0.36, 0.49)
     panes(model, "p", p0, 0.1, 0.8, 0.36, 0.49)
     roller(model, "p", p0, 0.3, 0.62)
-    ladder(model, "back p", p1, 0.89, 0.27, 0.56)
+    ladder(model, FR, (0.855, p1 + 0.01), (0.925, p1 + 0.01), 0.27, 0.56,
+           IRON, w=0.07)
     # The low hall with the lorry doors, two stacks through its roof.
     low = -0.27
     hall(model, -0.25, s1, p1, low, 0.27)
     roller(model, "s", s1, -0.86, -0.57)
-    ladder(model, "s", s1, -0.47, 0.0, 0.29)
+    ladder(model, FR, (s1 + 0.01, -0.505), (s1 + 0.01, -0.435), 0.0, 0.29,
+           IRON, w=0.07)
     roller(model, "back p", low, 0.61, 0.91)
     panes(model, "back p", low, 0.29, 0.51, 0.07, 0.2)
     roller(model, "back p", low, -0.08, 0.21)
@@ -111,7 +114,8 @@ def cannery():
     side = -0.76
     hall(model, -1.31, -0.12, -1.58, side, 0.235)
     panes(model, "back p", side, -0.84, -0.53, 0.05, 0.18)
-    ladder(model, "back p", side, -0.95, 0.0, 0.25)
+    ladder(model, FR, (-0.985, side + 0.01), (-0.915, side + 0.01), 0.0, 0.25,
+           IRON, w=0.07)
     panes(model, "back p", side, -1.14, -1.05, 0.05, 0.18)
     panes(model, "p", -1.58, -0.6, -0.3, 0.05, 0.18)
     panes(model, "p", -1.58, -1.1, -0.8, 0.05, 0.18)
@@ -134,7 +138,8 @@ def cannery():
     sashes(model, FR, "back s", s0, (0.15, 0.45, 0.75, 1.05), 0.12, 0.08,
            0.125, **kw)
     sashes(model, FR, "p", p0, (-1.45, -0.95), 0.12, 0.08, 0.125, **kw)
-    ladder(model, "back p", p1, -0.83, 0.0, 0.26)
+    ladder(model, FR, (-0.865, p1 + 0.01), (-0.795, p1 + 0.01), 0.0, 0.26,
+           IRON, w=0.07)
     panes(model, "back p", p1, -1.05, -0.88, 0.07, 0.19)
     roller(model, "back p", p1, -1.41, -1.1, 0.19)
     rust = (190, 62, 6)
