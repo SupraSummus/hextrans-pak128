@@ -84,10 +84,6 @@ of a tile from the last object to the first, and a way comes first.
 Next move, in the engine: draw the front image of the way
 before that of a depot on the same tile.
 
-**`tools/threed/blocks.py` holds one tuple.**
-The kit of boxes that used it is gone, and four scenes import `FACES`.
-Next move: move it to `building_kit.py` and delete the module.
-
 **What the measured city buildings miss.**
 `cityhouses/measure.py` piles up boxes, drums, trees and fences,
 and `facade.py` paints windows and plain rectangles on them.

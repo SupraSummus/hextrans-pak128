@@ -22,8 +22,7 @@ import math
 from functools import partial
 from pathlib import Path
 
-from tools.threed.blocks import FACES
-from tools.threed.building_kit import bake_seasons, preview
+from tools.threed.building_kit import FACES, bake_seasons, preview
 from tools.threed.plot import (
     CORNERS, PLOT, Look, arches, gabled, lathe, on_wall, paved,
     spire)

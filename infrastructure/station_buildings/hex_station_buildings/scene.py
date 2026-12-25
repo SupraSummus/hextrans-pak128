@@ -20,8 +20,7 @@ import argparse
 from functools import partial
 from pathlib import Path
 
-from tools.threed.blocks import FACES
-from tools.threed.building_kit import bake_seasons, preview
+from tools.threed.building_kit import FACES, bake_seasons, preview
 from tools.threed.plot import PLOT, Look
 from tools.threed.props import along
 from tools.threed.render import Model

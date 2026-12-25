@@ -17,10 +17,9 @@ from pathlib import Path
 import numpy as np
 
 from tools.threed.bespoke import bake_atlas
-from tools.threed.blocks import FACES
 from tools.threed.building import render_tiles
 from tools.threed.building_kit import (
-    AMBIENT, preview, rewrite_images, set_layouts)
+    AMBIENT, FACES, preview, rewrite_images, set_layouts)
 from tools.threed.plot import PLOT
 from tools.threed.props import along
 from tools.threed.render import Model

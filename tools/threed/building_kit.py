@@ -36,6 +36,9 @@ CAMERA = HexCamera(centre=ASIDE, ambient=AMBIENT)
 # next side; with fewer layouts the engine would show a folded layout's
 # images on the turned footprint (`building_desc_t::adjust_layout`).
 LAYOUTS = 6
+# The hex side a one-tile building faces in layout 0, 1, ...
+# (`ribi_t::layout_to_ribi`).
+FACES = ("S", "SE", "N", "NW", "NE", "SW")
 
 
 def plot_corners(fr: Frame, half_s, half_p, inset=0.0):
