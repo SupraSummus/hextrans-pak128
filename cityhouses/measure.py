@@ -73,6 +73,7 @@ from tools.threed.render import (ELEV, PIXELS_PER_UNIT, SQUARE_VIEW, SUN_DIR,
 from tools.threed.square_diff import closeness, pair, score
 from tools.threed.square_stitch import canvas
 
+WIDTH = 100                             # of a line of `specs.json`
 BY_HAND = "solids", "cars", "signs", "things"       # keys of a spec,
 ITS_OWN = "vault", "bend", "hipped", "dormers", "deck", "picket", "clip", \
     "painted", "bare"
@@ -864,10 +865,24 @@ def likeness(path: str, views, spec: dict) -> float:
                     for v in views])
 
 
+def laid_out(value, taken: int = 0, deep: int = 0) -> str:
+    """JSON in which what fits on the rest of a line stands on it, and of
+    the rest each item on a line of its own."""
+    line = json.dumps(value)
+    if deep and (taken + len(line) <= WIDTH
+                 or not isinstance(value, (dict, list))):
+        return line
+    pad = "\n" + " " * (deep + 1)
+    keys = [json.dumps(k) + ": " for k in value] \
+        if isinstance(value, dict) else [""] * len(value)
+    items = value.values() if isinstance(value, dict) else value
+    inner = ("," + pad).join(k + laid_out(v, deep + 2 + len(k), deep + 1)
+                             for k, v in zip(keys, items))
+    return ("{%s}" if isinstance(value, dict) else "[%s]") % (pad + inner)
+
+
 def write(out: Path, specs: dict[str, dict]) -> None:
-    lines = [f" {json.dumps(k)}: {json.dumps(v)}"
-             for k, v in sorted(specs.items())]
-    out.write_text("{\n" + ",\n".join(lines) + "\n}\n")
+    out.write_text(laid_out(dict(sorted(specs.items()))) + "\n")
 
 
 def main() -> None:
@@ -887,7 +902,8 @@ def main() -> None:
     names = a.names or list(paths)
     if unknown := set(names) - set(paths):
         ap.error(f"not in {a.family}: {', '.join(sorted(unknown))}")
-    known = [specs.get(n) if a.paint or "solids" in specs.get(n, ())
+    known = [specs.get(n) if a.paint
+             or {"solids", "bodies"} & set(specs.get(n, ()))
              else None for n in names]
     with ProcessPoolExecutor(a.j) as pool:
         for name, spec in zip(names, pool.map(

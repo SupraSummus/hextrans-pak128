@@ -4,10 +4,16 @@
 one with an oriel, a cut corner or a frame round every window.  For these a
 spec lists `bodies` by hand, all lengths in pixels of pak128's drawing: `a`
 runs to the right of one looking at the front, `b` to the front and `h` up,
-64 to the tile.  Colours are those of the spec's `paint`, by name.
+64 to the tile.  The pixel `(x, y)` of its cell shows
 
-    outline   the plan, convex, `(a, b)`; its walls are counted from the
-              one between the first two points
+    x = 64 + a - b,    y = 96 + (a + b) / 2 - h
+
+so a width measured in pixels across is the length of a wall.  Colours are
+those of the spec's `paint`, by name.
+
+    outline   the plan, `(a0, a1, b0, b1)` as of a box, its walls 0 to 3 the
+              front, the right, the back and the left; or convex, `(a, b)`
+              of each corner, against the clock from the left of wall 0
     round     or `(a, b, r)`, a drum: a turret under a cone
     foot, top     the heights of the walls, or instead of `top`
     storeys   `(floor of the first, height, number)`: a `z` of a string
@@ -23,11 +29,13 @@ runs to the right of one looking at the front, `b` to the front and `h` up,
     open      the walls that are not there, since another body goes on
     courses   `(z, height, out, colour)`: ledges all round
     rail      `(height, colour)`: a balustrade round the top
-    windows   `on` the walls numbered, `at` from their left ends, `z`,
-              `size`; `rim` and `hood` are painted round and over the glass,
-              `reveal`, `(colour, right)`, the shadow at its foot and its
-              left or right side, `shutters` `(width, colour)` beside it,
-              and with `glass` null one looks through, under an arcade
+    windows   `on` each of the walls numbered, `at` from their left ends, at
+              the height `z` or each of a list, `size`; `rim` and `hood` are
+              painted round and over the glass, `reveal`, `(colour, right)`,
+              the shadow at its foot and its left or right side, `shutters`
+              `(width, colour)` beside it, `glass` its colour if that is not
+              the paint `glass`, and null where one looks through, under an
+              arcade
     roof      `line`, `(in, up)` from the eaves, on all walls but the
               `gables`, flat over its end; `clips`, `(gable, h)`, hip one
               from `h` over the eaves on; `eaves` how far it stands out,
@@ -87,6 +95,13 @@ class Wall:
 
     def moved(self, out):
         return Wall(*(self.point(u, -out) for u in (0, self.length)))
+
+
+def corners(outline) -> list[tuple[float, float]]:
+    if isinstance(outline[0], list):
+        return [tuple(q) for q in outline]
+    a0, a1, b0, b1 = outline
+    return [(a0, b1), (a1, b1), (a1, b0), (a0, b0)]
 
 
 def walls_of(outline) -> list[Wall]:
@@ -192,6 +207,8 @@ class Body:
     def heights(self, z) -> list[float]:
         """Of a `z` as the spec gives it: a number is from the ground,
         a string from each floor, or with a "^" from the top up."""
+        if isinstance(z, list):
+            return [h for one in z for h in self.heights(one)]
         if isinstance(z, str) and z[0] == "^":
             return [self.top + float(z[1:])]
         if isinstance(z, str):
@@ -217,7 +234,7 @@ class Body:
         if "round" in body:
             outline = drum(*body["round"])
         elif "outline" in body:
-            outline = [tuple(q) for q in body["outline"]]
+            outline = corners(body["outline"])
         else:
             return
         outline = grown(outline, -self.inset)
