@@ -126,10 +126,12 @@ class TunnelParams:
     panels: bool = False
     # A name plate over the opening.
     plate: bool = False
-    # A bare tube, half an oval, in the colour of `roof` instead of a square
-    # head wall under a deck, and how far its mouth leans back for its height.
-    tube: bool = False
+    # How far the head wall leans back for its height; it stands at
+    # `face_out` with its foot.
     lean: float = 0.0
+    # A bare tube, half an oval, in the colour of `roof` instead of a square
+    # head wall under a deck.
+    tube: bool = False
 
 
 # --- Per-tunnel instances ---------------------------------------------------
@@ -327,7 +329,8 @@ HIGHWAY_110_TUNNEL = TunnelParams(
     stone=GREY_CONCRETE,
     face_half_w=0.5, opening_half_w=0.42,
     face_top_z=0.47, opening_top_z=0.4,
-    face_out=0.33, coping=SANDSTONE, roof=ROOF_SLATE, rake=True, plate=True,
+    face_out=0.8, lean=0.5, coping=SANDSTONE, roof=ROOF_SLATE, rake=True,
+    plate=True,
 )
 
 
@@ -429,6 +432,10 @@ class _Builder:
         self.wall = vd.scaled(p.stone.coat(self.frame), WALL_GAIN)
         self.slab = _speckle(p.coping or shade(p.stone.colour, 1.13), 0.08)
 
+    def front(self, z: float) -> float:
+        """Where the face of the head wall is at the height `z`."""
+        return self.face_y - self.p.lean * z
+
     def outline(self, top: float):
         return _curve(self.half_w, top, box=not self.p.tube, oval=self.p.tube)
 
@@ -516,8 +523,8 @@ class _Builder:
     def add_rakes(self) -> None:
         """Walls along the trench that slope from the head wall's top to
         the ground."""
-        y0, y1, w = self.face_y, self.ramp.edge, self.half_w
         z0, z1 = self.p.face_top_z, COPING_H
+        y0, y1, w = self.front(z0), self.ramp.edge, self.half_w
         for side in (-1, 1):
             layer = "front" if side * self.near_x > 1e-6 else "back"
             xs = sorted((side * (w - WALL_T), side * w))
@@ -542,60 +549,59 @@ class _Builder:
         def at(y, curve):
             return [(x, y, z) for x, z in curve]
 
-        def mouth(curve):
-            return [(x, f - p.lean * z, z) for x, z in curve]
-        f, back = self.face_y, -self.ramp.edge
-        inner = f - p.porch
+        def face(curve, behind=0.0):
+            return [(x, self.front(z) - behind, z) for x, z in curve]
+        back = -self.ramp.edge
         opening = _curve(p.opening_half_w, p.opening_top_z, oval=p.tube)
         ring = opening
         if p.ring:
             ring = _curve(p.opening_half_w + RING_W, p.opening_top_z + RING_W)
-            self.strip(at(inner, ring), at(inner, opening),
+            self.strip(face(ring, p.porch), face(opening, p.porch),
                        _speckle(TRIM, 0.12), "front")
         steps = [(self.half_w, p.face_top_z)]
         for half_w, rise in p.crown:
             steps.append((half_w, steps[-1][1] + rise))
         if p.tube:
-            self.strip(mouth(self.outline(p.face_top_z)), mouth(opening),
+            self.strip(face(self.outline(p.face_top_z)), face(opening),
                        _speckle(p.roof, 0.06), "front")
         elif p.porch:
             rim = _curve(p.face_half_w - PORCH[0], p.face_top_z - PORCH[1],
                          box=True)
-            self.strip(at(f, self.outline(p.face_top_z)), at(f, rim),
+            self.strip(face(self.outline(p.face_top_z)), face(rim),
                        self.hung(self.wall, p.face_top_z), "front")
             # A side of the porch on the camera's side hides the way.
             for k, (a, b) in enumerate(zip(rim, rim[1:])):
                 near = (a[0] + b[0]) * self.near_x > 1e-6
-                self.strip(at(f, (a, b)), at(inner, (a, b)), self.wall,
+                self.strip(face((a, b)), face((a, b), p.porch), self.wall,
                            "front" if near else "back")
-            self.fill(inner, [(rim[-1][0], p.face_top_z - PORCH[1])], ring)
+            self.fill([(rim[-1][0], p.face_top_z - PORCH[1])], ring)
         else:
-            self.fill(f, steps, ring, self.sunk(self.wall, self._spandrels)
+            self.fill(steps, ring, self.sunk(self.wall, self._spandrels)
                       if p.panels else None)
         # Beyond the daylight there is nothing to see.
-        dark = max(back, inner - DARK_WITHIN)
+        dark = max(back, self.face_y - p.porch - DARK_WITHIN)
         # Inside, the arch is as low as the roof is over its far end.
         low = min(p.opening_top_z, self.roof_z - 0.02, self.ramp.top - 0.02)
         end = _curve(p.opening_half_w, low, oval=p.tube)
-        self.strip(mouth(opening) if p.tube else at(inner, opening),
-                   at(dark, end),
+        self.strip(face(opening, p.porch), at(dark, end),
                    vd.scaled(self.wall, 0.55), "back")
         self.strip(at(dark, end), at(dark, [(x, 0.0) for x, _ in end]),
                    _speckle((0, 0, 0), 0), "back")
         if p.tube:
             tube = self.outline(self.roof_z)
-            self.strip(at(back, tube), mouth(tube),
+            self.strip(at(back, tube), face(tube),
                        self.hung(_speckle(p.roof, 0.06), 0.7 * self.roof_z,
                                  gain=1.0), "front")
             return
         w, z = self.half_w, self.roof_z
         for x in (-w, w):
-            self.face([(x, back, 0), (x, f, 0), (x, f, z), (x, back, z)],
+            self.face([(x, back, 0), (x, self.front(0), 0),
+                       (x, self.front(z), z), (x, back, z)],
                       (x, 0, 0), self.outside(), "front")
 
-    def fill(self, y, steps, ring, wall=None) -> None:
-        """The wall at `y` round the curve `ring`, as high within each
-        `half_w` as the last of `steps`, `(half_w, z)`, that reaches it."""
+    def fill(self, steps, ring, wall=None) -> None:
+        """The wall with the opening, round the curve `ring`, as high within
+        each `half_w` as the last of `steps`, `(half_w, z)`, that reaches it."""
         xs, zs = zip(*ring)
         cuts = sorted({*xs, *(side * w for w, _ in steps for side in (-1, 1))})
         for x0, x1 in zip(cuts, cuts[1:]):
@@ -604,7 +610,8 @@ class _Builder:
             b0, b1 = (float(np.interp(x, xs[1:-1], zs[1:-1])) if inside
                       else 0.0 for x in (x0, x1))
             self.model.add_quad(
-                [(x0, y, top), (x1, y, top), (x1, y, b1), (x0, y, b0)],
+                [(x, self.front(z) - self.p.porch, z) for x, z in
+                 ((x0, top), (x1, top), (x1, b1), (x0, b0))],
                 (0, 0, 0), "front", shader=self.hung(wall or self.wall, top))
 
     @staticmethod
@@ -667,7 +674,7 @@ class _Builder:
         p = self.p
         top = p.face_top_z + sum(rise for _, rise in p.crown)
         z = top - 0.09
-        y = self.face_y + 0.012
+        y = self.front(z) + 0.012
 
         def shader(wx, wy, sx, sy, wz):
             ink = (np.floor(wx / 0.016) % 3 > 0) & (np.abs(wz - z - 0.03)
@@ -693,8 +700,9 @@ class _Builder:
         w = self.half_w
         roof = _speckle(self.p.roof, 1.0 if self.p.parapet else 0.4)
         roof.winter = _speckle(ON_WAYS / self.level_shade, 0.09)
-        line = [(y, max(self.roof_z, self.ramp.z(y)) + LIFT) for y in
-                (-self.ramp.edge, self.ramp.y(self.roof_z), self.face_y)]
+        line = [(y, max(self.roof_z, self.ramp.z(y)) + LIFT) for y in (
+            -self.ramp.edge, self.ramp.y(self.roof_z),
+            self.front(self.roof_z))]
         for (y0, z0), (y1, z1) in zip(line, line[1:]):
             self.strip([(-w, y0, z0), (w, y0, z0)],
                        [(-w, y1, z1), (w, y1, z1)], roof, "front")
@@ -722,7 +730,7 @@ class _Builder:
     def add_parapet(self) -> None:
         """The head wall above the deck and the steps of its crown."""
         # Just behind the face, which is drawn already.
-        y1 = self.face_y - LIFT
+        y1 = self.front(self.p.face_top_z) - LIFT
         z = self.roof_z
         steps = ((self.half_w, self.p.face_top_z - z), *self.p.crown)
         for (half_w, rise), (above, _) in zip(steps, (*steps[1:], (0, 0))):
