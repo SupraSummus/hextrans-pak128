@@ -84,7 +84,8 @@ BRIDGES = (
     # One truss from end to end, the bar that leans up to it on the ramp.
     steel("rail_120b_bridge", rp.RAIL_120B, TRUSS, wall(CONCRETE, 0.094),
           start=replace(TRUSS, full=(1, None)),
-          ramp=(replace(TRUSS, full=(-1, None), braced=False),)),
+          ramp=(replace(TRUSS, full=(-1, None), braced=False,
+                        tied=True),)),
     *(br.arches(f"rail_{v}_bridge", ELEVATED[f"rail_{v}_elevated"])
       for v in (120, 140, 160, 180)),
     frames(200, replace(PARAPET, top=0.13),
