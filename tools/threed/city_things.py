@@ -678,12 +678,31 @@ def tank(model, fr: Frame, at, z, *, size, r, colour, turn=0.0):
                   z + 0.4 * r, IRON)
 
 
+def wheel(model, fr: Frame, at, z, *, r, w, colour, turn=0.0, spokes=8):
+    """A mill's: two rims `w` apart with the paddles between them.
+    It turns on the axis that `turn` points along."""
+    f = along(fr, *at, turn)
+    rim = [(p * r, z + r + q * r) for p, q in (
+        (math.cos(k * math.pi / spokes), math.sin(k * math.pi / spokes))
+        for k in range(2 * spokes))]
+    for s in (-w / 2, w / 2):
+        for k, (p, h) in enumerate(rim):
+            add_beam(model, f.world(s, *rim[k - 1]), f.world(s, p, h),
+                     0.03, colour)
+            if k % 2:
+                add_beam(model, f.world(s, 0, z + r), f.world(s, p, h),
+                         0.016, colour)
+    for p, h in rim:
+        add_beam(model, f.world(-w / 2, p, h), f.world(w / 2, p, h),
+                 0.04, shade(colour, 0.7))
+
+
 KINDS = {f.__name__: f for f in (crane, statue, boulder, bench, bridge,
                                  balloon, awning, crowd, posts, crop, cow,
                                  table, tank, flue, vent, dish, aerial,
                                  barrier, lorry, fence, silo, basin, chimney,
                                  piping, lift_truck, turned,
-                                 water_tower)}
+                                 water_tower, wheel)}
 LENGTHS = {"z", "h", "r", "w", "jib", "back", "hook", "size", "rise", "at",
            "points", "to", "pitch", "profile", "leg", "foot", "floor", "deck",
            "shaft", "pit"}
