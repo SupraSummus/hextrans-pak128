@@ -90,7 +90,9 @@ class RailParams:
     n_ties: int = 21
     # Whether the bed lies in a street that is kept clear of snow.
     swept: bool = False
-    # At the ends of a track that leads nowhere (`Image[-]`).
+    # How far towards the far edge a track with one neighbour runs on, and
+    # one with none in every direction, and whether a buffer stop ends it.
+    run_on: float = 0.72
     buffer_stops: bool = True
 
     def track(self, length: float, *, away: bool):
@@ -113,9 +115,6 @@ class RailParams:
                     (self.rail_half_w, self.rail_top_z, head)):
                 yield 0.0, length, x - w, x + w, z, color, RAIL
 
-
-# How far towards the edge a track with no neighbour reaches.
-LONE = 0.72
 
 # --- Per-tier instances -----------------------------------------------------
 
@@ -316,18 +315,23 @@ class RailCrossSection(wt.CrossSection):
         self.params = params
 
     def paint_edges(self, model, edges) -> None:
-        """A track with no neighbour is the three axes crossing, cut
-        short, and ended by buffer stops where the tier has them."""
-        if edges:
+        """A track with one neighbour runs on over the middle of the tile
+        and ends there; one with none is the three axes, each with two
+        ends."""
+        if len(edges) > 1:
             return super().paint_edges(model, edges)
-        for edge, far in (("N", "S"), ("NE", "SW"), ("SE", "NW")):
-            ends = [tuple(LONE * v for v in edge_midpoint(e))
-                    for e in (edge, far)]
-            cap = edge_unit_dir(edge)
-            path = wt.StraightPath(*ends, cap, cap)
-            self.paint_straight(model, path)
-            if self.params.buffer_stops:
-                self._buffers(model, path)
+        on, paths = self.params.run_on, []
+        for edge in edges or ("N", "NE", "SE"):
+            (x, y), cap = edge_midpoint(edge), edge_unit_dir(edge)
+            out = 1.0 if edges else on
+            paths.append(wt.StraightPath(
+                (-on * x, -on * y), (out * x, out * y), cap, cap))
+        self.paint(model, paths)
+        if self.params.buffer_stops:
+            for p in paths:
+                self._buffer_stop(model, p)
+                if not edges:
+                    self._buffer_stop(model, replace(p, start=p.end, end=p.start))
 
     def paint(self, model, paths) -> None:
         """Each path lies a hair over the one before, so that where they
@@ -338,15 +342,12 @@ class RailCrossSection(wt.CrossSection):
             model.verts[first:] = [(x, y, z + 2e-5 * i)
                                    for x, y, z in model.verts[first:]]
 
-    def _buffers(self, model, path) -> None:
+    def _buffer_stop(self, model, path) -> None:
+        """A dark beam before a block, at the start of `path`."""
         add_slab, length = wt.make_slab_emitter(model, path)
-        g, top = self.params.rail_gauge_half, self.params.rail_top_z
-        deep = 0.03 / length
-        for a, b in ((0.0, deep), (1.0 - deep, 1.0)):
-            for side in (-g, g):
-                add_slab(a, b, side - 0.014, side + 0.014, top, 0.10,
-                         (120, 122, 120))
-            add_slab(a, b, -0.085, 0.085, 0.10, 0.135, (64, 66, 68))
+        deep, beam = 0.07 / length, 0.095 / length
+        add_slab(0.0, deep, -0.06, 0.06, 0.0, 0.075, (176, 178, 176))
+        add_slab(deep, beam, -0.09, 0.09, 0.04, 0.12, (64, 66, 68))
 
     def paint_straight(self, model, path: wt.StraightPath) -> None:
         p = self.params
