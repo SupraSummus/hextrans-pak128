@@ -288,11 +288,12 @@ that the view from behind shows higher than the side view does.
 
 **Two descriptions of a vehicle.**
 Written is a vehicle whose nose or bonnet sections cannot draw:
-the private cars (`cars.py`), 26 heads and tails of trains (`heads.py`),
+the private cars (`cars.py`), six buses and mail vans (`buses.py`),
+26 heads and tails of trains (`heads.py`),
 34 lorries, tractors and a trailer (`lorries.py`),
 19 steam engines (`steam.py`),
 11 tank wagons and one with steel beams (`wagons.py`)
-and the ends of the eleven `yoshi_wup` monorails (`wuppertal.py`).
+and a part of 25 others, such as a face or a pantograph (`mended.py`).
 The rest is measured (`measure.py`), and stays so where it looks right.
 Still measured, though broken to the eye:
 `Big_Erztruck`, whose body does not lean out over its cab,
@@ -311,38 +312,18 @@ and the lamps on the faces of the two `JNR` are faint.
 Next move: write a face for the two `JNR` with `steam.face`,
 over their measured body.
 
-**Pantographs are clumps.**
-A diamond is filled (`E_423`, both `LKAB_IORE`, both `MTAB_Dm`,
-`Renfe_274`, `Renfe_276`) or read as a single arm where too short
-(`measure.DIAMOND`: `skoda180`, one of the two of `EM400_1`),
-a single arm is read as a diamond (`Haru-BR182_Taurus`,
-`Renfe_252_Altaria`), one of two is lost (`RVg-RHF401`),
-and one is pale (`MTAB_Dm_Back`).
-Next move: write their kind, place and height as `heads.py` does,
-over the measured body.
-
-**Bonnets of buses and mail vans are wedges.**
-`Mail_Truck_2`, `PMNV_Mail_Truck_1` and `_2`, `RVg_Post_Truck_0`,
-`SK_Mail_Truck_1`, the three `RVg-KS_4510`, `S_Kroytor_Gaz-3`
-and `Praga_Bus`, which also lost the luggage on its roof.
-Four engines lose the cab that stands over their bonnet:
-`Haru-TEM2`, `RVg-S127-Blue_Cow`, `RVg-S033-Red_Dwarf`
-and `Renfe_Series_314`.
-Next move: write the vans and buses with the cab and bonnet
-of `lorries.py`, `Mail_Truck_2` with `cars.py`,
-and the engines as a bonnet, a cab and a bonnet.
-
-**Faces of trams, engines and buses.**
-The windscreen has fallen apart on `Citadis302_Reims_front` and `_back`,
-`Citadis402_Tours_front` and `_back`, `Haru_Tatra-T3` and `T_109A`;
-the two sides of `T_110A` and `T_110B` are of two reds.
-`DB_BR103_1` lost what stood on its roof, `Haru_F7A` has a roof
-white on one side, and the face of `Marks-Deltic` is narrow and plain.
-The front of `S_Kroytor_Mercedes_Citaro` and `S_Kroytor_Traveler`
-is drawn in to a wedge, and the roof of `SMC_H-38_City_Bus`
-and `SMC_H-98_City_Bus` stands out over one side.
-Next move: write the ends with `heads.py`
-and keep the measured sides, as the monorails do.
+**Vehicles left with a fault one sees.**
+Written in parts these looked less like pak128's than measured:
+`SK_Mail_Truck_1` and `RVg-KS_4510-69`, whose bonnet is a wedge,
+`Renfe_Series_314`, whose cab hardly stands out over the bonnet,
+and the tails of `Citadis302_Reims_back` and `Citadis402_Tours_back`.
+Not tried yet are both `PMNV_Mail_Truck`, which have a gap behind the cab,
+and `RVg-S033-Red_Dwarf`, whose bonnet is as wide as the cab behind it.
+The two sides of `T_110A` and `T_110B` are of two reds,
+and `Haru_F7A` has a roof white on one side:
+probably the light on the edge of a roof was read as its paint.
+Next move: let `measure.seen_roofs` give both edges of a roof one paint,
+and look at these three.
 
 **Small things on measured vehicles.**
 The frame of a container wagon (`RVg_1989_container_car`)
@@ -456,8 +437,6 @@ The monorail hangs from a rod up to the beam that pak128 did not draw,
 which costs it in the score and is right.
 The horses (`team.py`) are modelled by hand,
 their legs and shafts near a pixel wide.
-The ox (`Ox_team`) holds its head up like a horse, pak128's low,
-and the wheels of `Horse_Carriage_1` and `_2` are too large.
 Next move: a braced frame as a third kind in `other_rigs`,
 tried on `Edmund_Fitzgerald` first.
 
