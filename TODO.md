@@ -5,14 +5,12 @@ Open debt for the pak 3D-modelling work;
 
 ## Open
 
-**The nightly renders every lit image on each push to `main`.**
-That step took 33 and 41 minutes in two runs of December 2026,
-and most pushes change few models.
-Next move: keep `.render_cache/` between runs with `actions/cache`
-in `.github/workflows/pak128-nightly.yml`,
-as `lint.yml` does, under a `render-fine-` key.
-First measure a lit bake on disk (a flat one is 270 MB):
-both caches share the 10 GB GitHub gives a repository.
+**Drawing every lit image comes near the six hours GitHub gives a job.**
+It took up to 4 h 53 min in December 2026.
+`redraw.yml` does it every day,
+and the build after a change to the shared renderer.
+Next move: when a run is cut off,
+split the bakers of `tools/bake_all.py` over several jobs.
 
 **Third rail changes sides along a zigzag.**
 `hex_catenary.FeedingRail` picks a side at the edge a way leaves by

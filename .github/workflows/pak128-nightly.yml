@@ -6,6 +6,11 @@ on:
   pull_request:
   workflow_dispatch:
 
+# One after another, so an older commit is not published over a newer one;
+# of those that wait only the newest is built.
+concurrency:
+  group: build-${{ github.ref }}
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -25,22 +30,11 @@ jobs:
             mv simutrans/src/makeobj/makeobj .
             rm -rf simutrans
 
-        - uses: actions/setup-python@v5
+        # A PR packs the flat art the repository holds.
+        - uses: ./.github/actions/bake
           if: github.event_name != 'pull_request'
           with:
-            python-version: '3.13'
-
-        - name: bake the lit art
-          # The repository holds flat bakes, the release lights them
-          # (`tools/threed/render.py`, `LIGHTING`); pinned and on one
-          # BLAS kernel as in lint.yml, so a release can be baked again.
-          if: github.event_name != 'pull_request'
-          env:
-            PAK_RENDER: fine
-            OPENBLAS_CORETYPE: Prescott
-          run: |
-            pip install numpy==2.5.4 Pillow==12.3.0
-            python3 -m tools.bake_all
+            render: fine
 
         - name: compile pakset
           run: |
