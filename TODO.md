@@ -476,11 +476,11 @@ The worst views of `square_diff` after the shared causes are gone:
   pak128 lilac ones on whatever side catches the sky;
 - the cranes of `Crate_Goods_Dock` and `Long_Goods_Dock` point one way,
   pak128's differ from view to view;
-- `Bulk_Dock` lacks the pipe from the silo to the tower.
+- `Bulk_Dock` lacks the stair over the rim of its hopper (layouts 2 and 3).
 
 Next move: choose the panes of `hex_depots/train.py`
 by the side of the screen their wall faces, in every layout,
-then the pipe of the dock (`hex_water/bulk.py`).
+then the stair of the dock (`hex_water/bulk.py`).
 
 **The button of the wide canal shows only water.**
 `icons.icon` lays the middle of a way on the middle of the plate,
@@ -533,6 +533,25 @@ where pak128 drew its palms and boulders upside down in the water;
 the stairs of `Pagoda01` are straight, not arched bridges.
 Next move: the bridges in `special_buildings/hex_landmarks/landscape.py`,
 from `sights.arch_curve`.
+
+**`ingame_check` sets a stop where a large extension goes.**
+`--place building` puts a bus stop S of a station extension,
+and `PostOfficeOldLarge` on layout 5 finds its second tile taken there,
+as the footprint reaches another way on each layout.
+Next move: in `extension` of `tools/ingame_check.py`
+place the stop on the side the building faces,
+`building.LAYOUT_EDGE`, beyond its depth.
+
+**Sights that lack a part of their original.**
+Seen beside pak128, in the order of how much it shows:
+- `PowerSource` is sparse: pak128's yard is crowded with insulators;
+- `ST_PETER` has thinner brick round the windows of its aisle and transept;
+- the masts of `RADIO_TOWER_0` and `TV_TOWER_0` are a pixel too thick;
+- `sh_oasis_seasons` mirrors no palms in its pool;
+- the porch of `WOODEN_CHURCH` stands out too far.
+
+Next move: `source` in `powerlines/hex_transformers/scene.py`,
+more rows of `insulator`.
 
 **Small things of pak128's winter are missing.**
 Stumps with a white cap (`ForestPlantation`),
