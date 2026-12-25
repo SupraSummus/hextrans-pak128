@@ -12,19 +12,16 @@ The bridge is the beam alone, on legs at both its ends.
 from __future__ import annotations
 
 from dataclasses import dataclass, replace
-from functools import partial
 from pathlib import Path
 
 import numpy as np
 
 from tools.threed import bridge as br
-from tools.threed import road_bridge as rb
 from tools.threed import through_stop
 from tools.threed import viaduct as vd
 from tools.threed import way_surface as ws
 from tools.threed.building_kit import rewrite_images
 from tools.threed.old_sheets import REPO
-from tools.threed.render import engine_z_per_step
 from tools.threed.solids import add_block
 from tools.threed.square_diff import straights
 from tools.threed.way_bake import back_front, bake_way_atlases
@@ -87,36 +84,36 @@ class Girders:
 
 @dataclass(frozen=True)
 class Portals:
-    """Legs from the ground, `ground` under the way, leaning in to a
-    cross-beam over the track, at each edge of the tile the way
-    crosses, or those `toward` that direction."""
-    ground: float
+    """Legs from the ground under the way, leaning in to a cross-beam over
+    the track, the narrower the higher they are, at each edge of the tile the
+    way crosses, or those `toward` that direction."""
     toward: tuple[float, float] | None = None
     foot: float = 0.47
-    head: float = 0.3
 
     def build(self, model, plan, half_w):
         for m, _ in plan.ends:
             if self.toward and \
                     m[0] * self.toward[0] + m[1] * self.toward[1] < 0.0:
                 continue
+            ground = plan.ground_at(*m)
+            head = 0.3 + 0.05 * ground / vd.STEP
             fr = vd.Frame(-m, origin=tuple(m))
             top = HEAD
             for sign in (-1, 1):
-                self._leg(model, fr, sign, top)
-            add_block(model, fr, -0.026, 0.026, -self.head - 0.03,
-                      self.head + 0.03, top - 0.026, top + 0.026, OLIVE,
+                self._leg(model, fr, sign, ground, head, top)
+            add_block(model, fr, -0.026, 0.026, -head - 0.03,
+                      head + 0.03, top - 0.026, top + 0.026, OLIVE,
                       side_color=RUST, layer="front")
 
-    def _leg(self, model, fr, sign, top):
+    def _leg(self, model, fr, sign, ground, head, top):
         """Two posts laced together, drawn to `SPLIT` in the back layer
         and from there in the front."""
         def at(z, s):
-            f = (z - self.ground) / (top - self.ground)
-            p = sign * (self.foot + (self.head - self.foot) * f)
+            f = (z - ground) / (top - ground)
+            p = sign * (self.foot + (head - self.foot) * f)
             return fr.world(s, p, z)
 
-        for lo, hi, layer in ((self.ground, SPLIT, "back"),
+        for lo, hi, layer in ((ground, SPLIT, "back"),
                               (SPLIT, top, "front")):
             n = max(1, round((hi - lo) / 0.08))
             zs = np.linspace(lo, hi, n + 1)
@@ -128,49 +125,22 @@ class Portals:
                         layer)
 
 
-def track(*portals):
-    return vd.Viaduct(Beam(), BEAM_W, (Girders(), *portals))
-
+BEAM = vd.Viaduct(Beam(), BEAM_W, (Girders(),), hung=True)
+TRACK = BEAM.plus(Portals())
 
 # Name in the `.dat`, the atlases' stem, the way, and how much lower
 # its feet are drawn.
 WAYS = (
-    ("Suspended_Monorail_Track", "schwebebahn_p",
-     track(Portals(vd.GROUND, head=0.2)), vd.DROP),
-    ("Schwebebahn_p_ground", "schwebebahn_p_ground", track(Portals(0.0)), 0),
+    ("Suspended_Monorail_Track", "schwebebahn_p", TRACK, vd.DROP),
+    ("Schwebebahn_p_ground", "schwebebahn_p_ground",
+     replace(TRACK, lie=vd.Lie(ground=(0, 0))), 0),
 )
 
-
-@dataclass(frozen=True)
-class Hanging:
-    """The track of a bridge tile: legs at both ends of a ramp or start, on
-    the ground there."""
-
-    def build(self, add, span, deck):
-        ways = track()
-        if span.kind not in br.SPANS:
-            land, over = (add._rot((0.0, y, 0.0))[:2] for y in (-1.0, 1.0))
-            steps = br.TILES[span.kind]
-            drop = steps[1][1] - steps[0][1]
-            ways = track(Portals(0.0, toward=land),
-                         Portals(engine_z_per_step(1) * drop, toward=over,
-                                 head=0.3 + 0.05 * drop))
-        rb.RoadDeck(ways).build(add, span, deck)
-
-
-BRIDGE = br.BridgeParams(
-    name="schwebebahn_p_bridge", track=Hanging(), ramp2=True)
+BRIDGE = br.Bridge("schwebebahn_p_bridge", span=BEAM, start=TRACK, ramp=TRACK,
+                   ramp2=True)
 
 STOPS = [through_stop.Stop("Suspended_Monorail_Bahnhof_Modern",
                            "schwebebahn_bahnhof", station)]
-
-
-def _squashed(build):
-    """The model as high in pixels on pak128's grid as it is on the
-    hexes, where the vehicles hang (`vd.SQUARE_STEP`)."""
-    m = build()
-    m.verts = [(x, y, z * vd.SQUARE_STEP) for x, y, z in m.verts]
-    return m
 
 
 def square_views():
@@ -180,12 +150,10 @@ def square_views():
     ours at both, since the next may be another way or none."""
     folder = ROOT.relative_to(REPO)
     dat = folder / "SchwebebahnWays.dat"
-    ways = [view for name, _, way, _ in WAYS
-            for view in straights(f"{dat}/{name}", track(
-                *(replace(p, toward=(-1.0, 1.0)) for p in way.parts[1:])))]
-    ways += br.square_views((BRIDGE,), ROOT, dat.name, grid=br.GRIDS[
-        "square"]._replace(step=engine_z_per_step(1)))
-    return [*(v._replace(build=partial(_squashed, v.build)) for v in ways),
+    return [*(view for name, _, way, _ in WAYS for view in straights(
+                f"{dat}/{name}", replace(way, parts=(
+                    Girders(), Portals(toward=(-1.0, 1.0)))))),
+            *br.square_views((BRIDGE,), ROOT, dat.name),
             *through_stop.square_views(folder.as_posix(), STOPS,
                                        drawn=((0, False),))]
 
@@ -198,7 +166,7 @@ def bake_pakset() -> None:
             way, out_dir=ROOT, name=stem, has_double_slopes=True, lone=True,
             layers=back_front(back=drop, front=-UP))
     rewrite_images(dat, lines)
-    br.bake_pakset(BRIDGE, ROOT, dat=dat.name, winter=False)
+    br.bake((BRIDGE,), ROOT, dat=dat.name, winter=False)
 
     through_stop.bake(ROOT, STOPS)
 
