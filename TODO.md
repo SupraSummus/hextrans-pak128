@@ -12,14 +12,6 @@ and the build after a change to the shared renderer.
 Next move: when a run is cut off,
 split the bakers of `tools/bake_all.py` over several jobs.
 
-**Third rail changes sides along a zigzag.**
-`hex_catenary.FeedingRail` picks a side at the edge a way leaves by
-(`far_side`), and in the alternating 120° bends of a zigzag street
-that comes out as another side in every tile,
-so the rail jumps across the track at each join.
-Next move: `far_side` gives the two tiles that share an edge the same side
-for the ways that go on in a straight chord through it.
-
 **Unused pak128 sheets lie in `infrastructure/`.**
 `tools/threed/icons.py` cuts the icons and cursors from the hex sheets,
 so no `.dat` names 238 of the PNGs left there, 47 MB of them.
@@ -47,13 +39,6 @@ the marker is cut off at the corner.
 Next move: see in play whether anyone mistakes them;
 then take the post from the images of the second era,
 and lay `AirStop` over the cell of the taxiway it is built on.
-
-**Signal arms point away from the track on the left.**
-With `signals_on_left` the engine moves the right-hand images over,
-so a semaphore arm and the bracket of a light reach outwards.
-Next move: bake `image_left` in `hex_rail_signals` and `hex_early_signals`
-with `stand(left=True)` and the model mirrored across its post,
-as `hex_road_signs` does for its arrows.
 
 **The ramp buttons share one tooltip.**
 All of them say "Build artificial slopes",
@@ -121,14 +106,8 @@ What is left, the most seen first:
 - six workplaces have no window at the back (`IND_08_16`);
 - the towers `COM_06_32` and those like it are smooth
   where pak128 has stained panels;
-- the loggias of the slabs `RES_08_38` and those like them are painted flat,
-  where pak128 shows another side of the recess in each view:
-  next a window of `city_bodies.py` that is as deep as it says;
 - the vines on their posts beside `RES_05_02` are missing,
   and the tree in front of `RES_02_15`;
-- the crowns of the trees are round and dense,
-  where pak128 drew forked, airy ones (`RES_06_32`, `COM_11_33`):
-  next a crown of several clumps in `tools/threed/trees.py`;
 - pictures and lettering on walls are plain patches
   (the mural of `COM_10_19`, `MOVIE DROME` on `COM_05_17`,
   the face on `COM_09_22`),
@@ -138,7 +117,7 @@ What is left, the most seen first:
 - signs that cannot be read in the original stay rectangles
   (`COM_00_05`, `COM_00_21`, `COM_01_21`, `COM_06_04`, `IND_07_18`).
 
-Next move: the recessed window, since most of the slabs show it.
+Next move: the scaffold and the braces, as one more key of a body.
 
 **The game crashes when a town grows and a factory's origin is empty.**
 `stadt_t::check_bau_factory` calls `increase_industry_density(true)`
@@ -153,18 +132,13 @@ is not found there: a null pointer.
 Next move, in the engine: look the factory up on the first tile of
 `get_building()->get_footprint( rotation )` instead.
 
-**Seventeen buildings name a climate that does not exist.**
-`climates` of `RES_00_14`, twelve more houses and two works says `artic`,
-as in pak128 since 58276aff,
-and `get_climate_bits` in the engine skips words it does not know,
-so these are never built in the arctic.
-`COM_00_01` and `COM_01_47` say `climates=climates=…`,
-so the first word is lost:
-the one is never built in the mediterranean climate,
-the other never in the tropics.
-Next move: write `arctic` (`git grep -lw artic -- '*.dat'` finds them),
-drop the second `climates=`,
-and offer it upstream.
+**A wire stops short of the end of its track.**
+A track with one neighbour runs on over the middle of the tile
+to its buffer stop (`RailParams.run_on`),
+but a catenary or a third rail still ends after a quarter of the tile
+(`way_topology.STUB_LENGTH_FRACTION`).
+Next move: `hex_catenary` lays the ways that `RailCrossSection.paint_edges`
+lays, from one function of `way_topology.py`.
 
 **The corner blocks of flats are not drawn.**
 Layouts 4 to 7 of the 504 blocks in `cityhouses/res/blocks`
@@ -432,20 +406,6 @@ and the dead `tree072`, `tree122` and `tree133`, black themselves,
 some of its boughs.
 Next move: cut the part that is the tree itself slid along pak128's
 sunlight, whose slope the free shadows of `tree042` and `tree131` show.
-
-**A railway track that ends is cut off clean.**
-Only one with no neighbour at all has buffer stops
-(`RailCrossSection.paint_edges`),
-so a dead end reads as a track that breaks off.
-Next move: a buffer stop at the inner end of the way through one edge,
-and see that it does not stand in the depots and stations
-whose track ends there.
-
-**The highway_110 tunnel has an upright mouth.**
-pak128's leans back with the raking walls beside it,
-and its arch reaches down to their feet.
-Next move: `lean`, which only a tube has in `tunnel_params.py`,
-for the head wall too.
 
 **What the stops and depots still miss.**
 The worst views of `square_diff` after the shared causes are gone:
