@@ -7,14 +7,13 @@ from functools import partial
 
 import numpy as np
 
-from tools.threed.factory_kit import palm
 from tools.threed.plot import (
     COBBLE, CORNERS, DARK_STONE, GOLD, LEAF, PLOT, RED, SETTS, TRUNK,
     WHITE, arches, bays, bed_square, broadleaf, dome, gabled, lathe,
     limb, loft, on_wall, palings, paved, pine, plate, polished, pyramid,
     railing, sashes, slab, spire, viewer)
 from tools.threed.props import (
-    along, hedge, lantern, lean_to, pitched, rect, shade, shrub)
+    along, hedge, lantern, lean_to, palm, pitched, rect, shade, shrub)
 from tools.threed.shaders import speckle_shader
 from tools.threed.sights import (
     arch_curve, arch_door, archway, crenels, crescent, cross)
@@ -266,7 +265,8 @@ def church_04(model, fr, look):
         add_block(model, fr, *edge, 0.0, 0.05, (57, 58, 30))
     for p in np.linspace(-0.4, 0.45, 5):
         shrub(model, fr, 0.5, p, 0.085, colour=leaf)
-        palm(model, fr, 0.44, p + 0.06, 0.34, lean=(0.02, 0.0), frond=leaf)
+        palm(model, fr, 0.44, p + 0.06, 0.24, 0.17, (56, 118, 26), fronds=11,
+             trunk=TRUNK)
 
 
 def traceried(model, f, side, c, at, w, z0, z1):

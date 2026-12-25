@@ -508,12 +508,6 @@ One monument `.dat` has the comment "created by: Hj.Malthaner",
 which may mean only the file.
 Next move: ask on the pak128 forum, and write the names in.
 
-**The kits hold two palms.**
-`props.palm` stands in the oasis and the palace gardens,
-`factory_kit.palm` in `special_buildings/hex_landmarks/city.py` alone.
-Next move: draw the landmarks' palm with `props.palm`,
-compare it with the original, and delete the other.
-
 **What the remodelled sights still miss.**
 Against the pak128 originals:
 the pool of `sh_oasis_seasons` mirrors nothing,
