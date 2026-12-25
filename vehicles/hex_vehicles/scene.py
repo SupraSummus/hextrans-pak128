@@ -19,7 +19,7 @@ from tools.threed.sprite_diff import Sprite
 from tools.threed.sprite_kit import bake_headings, objects
 
 from . import bikes, body, cars, heads, lorries, parts, plane, sail, ship, \
-    team, transporter, vessels, wagons, wuppertal
+    steam, team, transporter, vessels, wagons, wuppertal
 from .loads import loaded
 from .shapes import Shape, specs
 
@@ -59,6 +59,8 @@ TABLES = {"citycars": Table("citycars", "image", cars.SHAPES),
                          heads.SHAPES),
           "lorries": Table("vehicles/road-cargo", "emptyimage",
                            lorries.SHAPES),
+          "steam": Table("vehicles/rail-engines", "emptyimage",
+                         steam.SHAPES),
           "wagons": Table("vehicles/rail-cargo", "emptyimage",
                           wagons.SHAPES)}
 
@@ -110,22 +112,8 @@ def model(family: str, keys, spec, empty=None):
         return transporter.build(name, spec, empty or spec)
     if name in vessels.RACKS:
         return body.build(vessels.racked(name, spec))
-    round_ = ()
-    # A tender goes by "steam" too, without power.
-    steam = family == "vehicles/rail-engines" and engine == "steam" \
-        and int(keys.get("power", 0)) > 0
-    if steam:
-        heights = [max(sec["h"]) for sec in spec["sections"]]
-        cab = heights.index(max(heights))
-        round_ = range(cab + 1, len(heights))
-    elif tank(name, keys):
-        round_ = barrel(spec)
-    else:
-        round_ = spec.get("round", ())
-    m = body.build(spec, round_=round_)
-    if steam and spec.get("funnel"):
-        body.funnel(m, spec)
-    return m
+    return body.build(spec, round_=barrel(spec) if tank(name, keys)
+                      else spec.get("round", ()))
 
 
 def states_of(family: str, keys, specs) -> dict:
