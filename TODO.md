@@ -442,6 +442,7 @@ and if the beam breaks off, widen that margin in the engine.
 - the pillars stand in the middle of a tile, pak128's on its edge,
   and those of rail_060b lack the pointed tops;
 - the struts of rail_200 lean on every pillar, pak128's on one side only;
+- the pillars of highway_130 are darker than pak128's;
 - the drawbridges: on a NW-SE canal the bow of a passing ship is drawn
   over the left back tower, which is in the back image.
 
