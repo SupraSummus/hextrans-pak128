@@ -11,6 +11,7 @@ from __future__ import annotations
 
 from tools.threed.special_colours import PLAYER
 
+from .decks import PAINTS, cars, decks
 from .parts import box, hull
 from .shapes import made, on, ribs, shape, tank, wheels
 
@@ -415,4 +416,41 @@ SHAPES = [
           shield=(214, 214, 214), brow=(234, 0, 0), roof=(214, 214, 214),
           glass=(158, 147, 168), grille=(81, 53, 49), side=BLUE[1],
           lid=BLUE[6], stripe=(190, 190, 190), sill=(94, 0, 0), tyre=BLACK),
+    shape(made(12, wheels(-15, -10, 12, d=4.4, within=0.2),
+               lamps(-24, 19.2, 2.4, 2.4, 1),
+               decks(-25, 18, 4.6, 11.4, -16, -12, 3, 6,
+                     stubs=(-20, -16, -12, 2, 6, 10)),
+               box("under", -22, 19, 11.6, 1, 2.2),
+               box("cab", 9, 19, 12, 2, 9.8),
+               box("glass", 12, 19.1, 12.1, 6, 9.2),
+               box("grille", 19, 19.2, 6, 2.4, 5),
+               cars(4.6, 19, ("load_cream", -11)),
+               cars(11.4, 20, ("load_red", -14), ("load_yellow", 7))),
+          "Car_Transporter_0", **PAINTS, floor=(134, 124, 116),
+          track=(160, 158, 156), cab=BLUE[6], glass=(84, 84, 84),
+          under=(60, 60, 60), grille=BLACK, tyre=BLACK, hub=(145, 145, 153)),
+    shape(made(11.5, wheels(-5, 1, d=4.6, within=0.2),
+               decks(-23, 19, 4.6, 11.6, -17, -13, 8, 12,
+                     stubs=(-17, -13, -9, 6, 10, 14)),
+               on("arch", -8, 4, 3, 5),
+               *(box("bar", 19 + i, 20 + i, 1, 2.6, 3.6, p=4.2 - 0.6 * i)
+                 for i in range(7)),
+               cars(4.6, 19, ("load_navy", -12), ("load_red", 9)),
+               cars(11.6, 20, ("load_beige", -12), ("load_blue", 9))),
+          "Car_Tramsport_Trailer_0", **PAINTS, floor=(134, 124, 116),
+          track=(160, 158, 156), arch=BLUE[1], bar=(142, 142, 142),
+          tyre=BLACK, hub=(145, 145, 153)),
+    shape(made(11, wheels(-2.5, 4, d=4.6, within=0.2),
+               decks(-10, 37, 5.6, 11, -9, 10, 16, 35,
+                     braces=((-8, 10), (35, 17))),
+               box("under", -10, 26, 11, 2.2, 3.6),
+               box("leg", -9, -8, 1, 1, 3, p=5),
+               box("red", -10.2, -9, 2, 2, 3.2, p=4.5),
+               cars(5.6, 11.5, ("load_plum", -4), ("load_maroon", 8),
+                    ("load_olive", 19), ("load_leaf", 31)),
+               cars(11, 11.5, ("load_purple", -4), ("load_green", 8),
+                    ("load_violet", 19), ("load_orange", 31))),
+          "PMNV_Canonball_Car_Trailer", **PAINTS, floor=BLUE[5],
+          under=(214, 206, 206), leg=(60, 60, 60), tyre=(70, 70, 70),
+          hub=(190, 190, 190)),
 ]

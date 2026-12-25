@@ -367,8 +367,7 @@ def bed_ends(secs, i: int) -> tuple[bool, bool]:
                  for j in (i - 1, i + 1))
 
 
-def build(spec, *, round_=()) -> Body:
-    """`round_` holds the numbers of the sections with a round back."""
+def build(spec) -> Body:
     m = Body()
     if "light" in spec:
         m.shown = sunlight(spec["light"])
@@ -377,7 +376,8 @@ def build(spec, *, round_=()) -> Body:
     for i, sec in enumerate(secs):
         for part, share in stepped(sec, w):
             across = share * w
-            top = i in round_ and max(part["h"]) >= max(sec["h"])
+            top = i in spec.get("round", ()) \
+                and max(part["h"]) >= max(sec["h"])
             if top:
                 part = {**part, "h": [h + BARREL * across for h in part["h"]],
                         "roof": closed(part["roof"])}

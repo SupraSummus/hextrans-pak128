@@ -2,6 +2,10 @@
 flat wagons that carry them: cans, barrels and upright tanks."""
 from __future__ import annotations
 
+from tools.threed.sprite_kit import Body
+
+from . import body
+
 WHEELS, FRAME = (0.23, 0.77), (92, 66, 26)
 
 WHITE = [(48, 46, 44), (92, 92, 94), (150, 150, 154), (232, 238, 238)]
@@ -23,8 +27,7 @@ RACKS = {
 }
 
 
-def racked(name: str, spec) -> dict:
-    """The `spec` of a wagon with its `RACKS` on it."""
+def build(name: str, spec) -> Body:
     along, across, long, wide, foot, top, paint, upright, floor = RACKS[name]
     s0, s1 = spec["sections"][0]["s"][0], spec["sections"][-1]["s"][1]
     room, side = (s1 - s0) * 0.92 / along, (spec["w"] - 0.012) / across
@@ -35,8 +38,9 @@ def racked(name: str, spec) -> dict:
     wagon["front"] = wagon["back"] = wagon["side"]
     wheels = [[s0 + share * (s1 - s0), 0.022, (12, 12, 11), (78, 78, 78)]
               for share in WHEELS]
-    return {**spec, "sections": [wagon], "wheels": wheels,
-            "vats": [[middle + (i - (along - 1) / 2) * room,
-                      (j - (across - 1) / 2) * side, long, wide, foot, top,
-                      [paint[0], *paint], upright]
-                     for i in range(along) for j in range(across)]}
+    return body.build({
+        **spec, "sections": [wagon], "wheels": wheels,
+        "vats": [[middle + (i - (along - 1) / 2) * room,
+                  (j - (across - 1) / 2) * side, long, wide, foot, top,
+                  [paint[0], *paint], upright]
+                 for i in range(along) for j in range(across)]})

@@ -72,7 +72,7 @@ from tools.threed.sprite_diff import drawn_views
 from tools.threed.sprite_kit import Body
 
 from .body import COLLECTOR, abreast
-from .goods import DUMPED, refined, with_hold
+from .goods import DUMPED, HOLDS, level, refined, with_hold
 from .measure_plane import measure_plane
 from .reading import (
     FINE, Laid, Sheets, alike, bands, chosen, clusters, fit, fitted, nudged,
@@ -466,8 +466,8 @@ def read_body(sheets: Sheets, keys, prefix, least):
             sheets, key("sw", "sw"), build, views,
             lambda cuts: (closed((0, 0), described(cuts)[0]), None))
         spec = fitted(build, views, spec, [other_plans])
-        if prefix == "emptyimage":
-            spec = with_hold(keys["name"], build, views, spec)
+        if prefix == "emptyimage" and keys["name"] in HOLDS:
+            spec = with_hold(spec, *HOLDS[keys["name"]])
         spec = sharpened(sheets, build, views, spec)
         return fit(build, views, spec), spec, left
 
@@ -478,9 +478,16 @@ def read_body(sheets: Sheets, keys, prefix, least):
                     for p in spec["posts"]) > 1:
         # a row of them are stakes, on either side
         spec["posts"] = [abreast(p, 0.9, spec["w"]) for p in spec["posts"]]
+    electric = keys.get("engine_type", "").lower() == "electric"
+    if electric and sheets.road:
+        # over a road there are two wires, so a pole for each
+        spec["posts"] = [abreast(p, 0.4, spec["w"]) if p[4] else p
+                         for p in spec["posts"]]
+    if keys.get("freight", "").lower() == "oel" \
+            or "tank" in keys["name"].lower():
+        spec["round"] = level(spec)
     spec = closed((0, 0), spec)
-    if keys.get("engine_type", "").lower() == "electric" \
-            and not sheets.road:
+    if electric and not sheets.road:
         spec = pantographs(spec)
 
     # Under the bumpers of a lorry or a bus one sees its wheels, but the ends

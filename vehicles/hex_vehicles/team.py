@@ -168,11 +168,10 @@ def fiacre() -> Body:
     return m
 
 
-def model(name: str, spec) -> Body | None:
-    if name in TEAMS:
-        return team(name, spec)
-    if name in ("Horse_Carriage_1", "Horse_Carriage_2"):
-        closed = name.endswith("1")
-        return carriage(spec, closed, (150, 62, 40) if closed
-                        else (196, 138, 34))
-    return None
+CARRIAGES = {"Horse_Carriage_1": (True, (150, 62, 40)),
+             "Horse_Carriage_2": (False, (196, 138, 34))}
+
+
+def build(name: str, spec) -> Body:
+    return team(name, spec) if name in TEAMS \
+        else carriage(spec, *CARRIAGES[name])
