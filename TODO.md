@@ -262,14 +262,6 @@ Next move: let the outer side of a one-sided platform
 go as far past `ROW` where another may stand,
 and look at two rows with `PAK_RENDER=fine`.
 
-**The old post office stands without its forecourt.**
-`old_post` in `station_buildings/hex_large_stations/posts.py`
-is 0.94 as wide as the original and lacks the wall and lawn in front,
-since two hexes are 1.0 deep where they meet and the original's tile 1.24;
-`ModernPostOfficeLarge` has the same.
-Next move: model both at the size of the original
-and let `Site.shrink` fit them to the hexes.
-
 **One-tile scenes throw no shadow on the ground.**
 In a lit bake `render_tiles` darkens the open ground round a building
 (`render(ground=True)`),
@@ -561,14 +553,6 @@ where pak128 drew its palms and boulders upside down in the water;
 the stairs of `Pagoda01` are straight, not arched bridges.
 Next move: the bridges in `special_buildings/hex_landmarks/landscape.py`,
 from `sights.arch_curve`.
-
-**What pak128 cleared of snow lies under it in ours.**
-In its winter views cars leave tracks (`HIGH_SCHOOL_1`,
-`hall_extended_station`, `TRIUMPH`),
-and paths are swept to the cobbles
-(`rmax_clock_tower`, `CUR_01_128_JH`, `CHURCH_02`, `ELEMENTARY_SCHOOL_2`).
-Next move: give the `yard` of each a `textures.thawed` along its lines,
-as `factories/hex_shops/builders.py` does.
 
 **Small things of pak128's winter are missing.**
 Stumps with a white cap (`ForestPlantation`),

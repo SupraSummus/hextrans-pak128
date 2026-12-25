@@ -7,6 +7,8 @@ walls, and a pattern turns its corner without a seam.
 """
 from __future__ import annotations
 
+import math
+
 import numpy as np
 
 from .frame import Frame
@@ -273,12 +275,35 @@ def clipped(base, size=0.045):
     return leaves
 
 
+def _from_line(s, p, line):
+    """How far `(s, p)` lies from `line`, `(s0, p0, s1, p1, ...)`."""
+    s0, p0, s1, p1 = line[:4]
+    ds, dp = s1 - s0, p1 - p0
+    t = np.clip(((s - s0) * ds + (p - p0) * dp)
+                / max(ds * ds + dp * dp, 1e-9), 0, 1)
+    return np.hypot(s - s0 - t * ds, p - p0 - t * dp)
+
+
+def trail(points, width, share=0.7, *, gauge=None):
+    """What `yard` keeps clear of snow, by `share`, along the plan
+    `points`: a path, or with a `gauge` the tracks of two wheels."""
+    sides = (0.0,) if gauge is None else (-gauge / 2, gauge / 2)
+    out = []
+    for (s0, p0), (s1, p1) in zip(points, points[1:]):
+        k = math.hypot(s1 - s0, p1 - p0)
+        out += [(s0 - q * (p1 - p0) / k, p0 + q * (s1 - s0) / k,
+                 s1 - q * (p1 - p0) / k, p1 + q * (s1 - s0) / k, width, share)
+                for q in sides]
+    return out
+
+
 def yard(fr: Frame, base, *, zones=(), discs=(), lines=(), blotch=0.16,
-         grain=0.12, setts=None):
+         grain=0.12, setts=None, swept=()):
     """Ground of colour `base`, painted over with `zones`
     `(s0, s1, p0, p1, colour)`, `discs` `(s, p, r, colour)` with a ragged
     rim and `lines` `(s0, p0, s1, p1, width, colour)`.  `setts`, a size,
-    lays the base and the zones in paving stones."""
+    lays the base and the zones in paving stones.  In winter it shows
+    along each `trail` of `swept`."""
     base = np.array(base, float)
 
     def shader(wx, wy, sx, sy):
@@ -301,14 +326,18 @@ def yard(fr: Frame, base, *, zones=(), discs=(), lines=(), blotch=0.16,
         for cs, cp, r, colour in discs:
             m = np.hypot(s - cs, p - cp) < r * rag
             rgb[m] = np.array(colour, float) * k[m]
-        for s0, p0, s1, p1, w, colour in lines:
-            ds, dp = s1 - s0, p1 - p0
-            t = np.clip(((s - s0) * ds + (p - p0) * dp)
-                        / max(ds * ds + dp * dp, 1e-9), 0, 1)
-            m = np.hypot(s - s0 - t * ds, p - p0 - t * dp) < w / 2
-            rgb[m] = np.array(colour, float) * k[m]
+        for line in lines:
+            m = _from_line(s, p, line) < line[4] / 2
+            rgb[m] = np.array(line[5], float) * k[m]
         return _all(rgb)
-    return shader
+
+    def bare(wx, wy, sx, sy):
+        s, p = fr.local(wx, wy)
+        rag = 0.7 + 0.6 * cloud(s, p, 0.05, 3)
+        clear = np.max([share * (_from_line(s, p, line) < line[4] / 2 * rag)
+                        for way in swept for *line, share in way], axis=0)
+        return np.minimum(clear * rag, 1)
+    return thawed(shader, bare) if swept else shader
 
 
 def gravelled(plot, rim, drives, *, lawn=(104, 126, 50), stone=(124, 124, 100),

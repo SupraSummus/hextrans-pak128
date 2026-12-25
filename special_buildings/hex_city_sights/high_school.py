@@ -10,7 +10,7 @@ from tools.threed.props import along, motorcar, person, turned_frame, wheel
 from tools.threed.render import Model
 from tools.threed.solids import (
     add_block, add_frustum, add_solid, add_spheroid)
-from tools.threed.textures import sheeting, weathered, yard
+from tools.threed.textures import sheeting, trail, weathered, yard
 from tools.threed.trees import SPINDLE, tree
 
 DIMS = (3, 3)
@@ -110,6 +110,14 @@ def roof(model):
         add_frustum(model, FR, s, p, 0.028, 0.028, TOP, TOP + h, pale, n=8)
 
 
+# Where cars turned in the snow, from the street round the island.
+WAYS = (((0.8, 1.86), (0.85, 0.8), (0.92, 0.1), (0.95, -0.7), (0.8, -1.15),
+         (0.45, -1.3), (0.1, -1.1), (0.02, -0.6), (0.05, 0.4), (0.3, 0.75),
+         (0.72, 0.9), (0.95, 1.86)),
+        ((0.88, 1.86), (0.78, 0.7), (0.85, 0.35), (1.1, 0.2)),
+        ((0.8, 0.9), (0.88, -0.2), (1.05, -0.45)))
+
+
 def grounds():
     light, brown = (176, 174, 172), (120, 122, 60)
     k = 0.022
@@ -126,7 +134,10 @@ def grounds():
         # The island.
         (0.26, 0.65, -0.97, 0.42, KERB),
         (0.26 + k, 0.65 - k, -0.97 + k, 0.42 - k, LAWN),
-        (1.2, 1.77, 0.95, 1.86, light), (1.77, 1.86, -1.86, 1.86, COBBLE)))
+        (1.2, 1.77, 0.95, 1.86, light), (1.77, 1.86, -1.86, 1.86, COBBLE)),
+        swept=[trail([(-0.2, -1.6), (-0.2, 1.2)], 0.12),
+               trail([(-1.8, 1.3), (-0.05, 1.3)], 0.12),
+               *(trail(way, 0.035, 0.45, gauge=0.09) for way in WAYS)])
 
 
 def shed(model):

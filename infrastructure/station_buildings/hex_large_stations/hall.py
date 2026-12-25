@@ -16,7 +16,7 @@ from tools.threed.props import (
 from tools.threed.render import GLASS, Material, Model
 from tools.threed.solids import add_block, add_face, add_frustum
 from tools.threed.textures import (
-    curtain, felt, glazing, render_coat, stripes, yard)
+    curtain, felt, glazing, render_coat, stripes, trail, yard)
 
 HALL_DIMS = (2, 2)
 HALL_PLOT = plot_of(HALL_DIMS, (120, 1.24, 1.24))
@@ -185,7 +185,11 @@ def station_hall():
         (0.05, 1.1, -0.02, 0.22, FLAGS), (-0.3, 1.3, 1.07, 1.3, VERGE)),
         lines=[(0.95, -0.4, 0.75, -0.4, 0.05, (226, 226, 224)),
                (-0.38, -0.44, 1.24, -0.44, 0.03, (70, 66, 62)),
-               (-0.38, -0.44, -0.38, 0.31, 0.03, (70, 66, 62))]))
+               (-0.38, -0.44, -0.38, 0.31, 0.03, (70, 66, 62))],
+        swept=[trail(way, 0.035, 0.45, gauge=0.09) for way in (
+            ((1.24, -0.32), (0.3, -0.32), (-0.1, -0.2), (-0.15, 0.4),
+             (0.0, 0.62), (1.24, 0.62)),
+            ((1.24, 0.3), (0.7, 0.35), (-0.1, 0.4), (-0.4, 0.7)))]))
     shops(model)
     drum(model)
     rental(model)
