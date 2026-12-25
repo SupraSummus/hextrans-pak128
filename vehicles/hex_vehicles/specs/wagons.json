@@ -1,0 +1,49 @@
+{
+ "fluid_02_CSD-502_Tank_Wagon": {
+  "measures": {"side_away": 0.65, "side_facing": 1.35, "end_away": 0.7, "end_facing": 1.0},
+  "paints": {
+   "fluid_02_CSD-502_Tank_Wagon": {"wheel": [20, 20, 20], "bogie": [48, 46, 46], "frame": [79, 57, 44], "under": [24, 14, 14], "saddle": [69, 47, 38], "belly": [50, 56, 61], "tank": [56, 62, 61], "crown": [80, 92, 95], "dome": [62, 68, 70], "mark": [100, 110, 116], "house": [170, 134, 4], "red": [255, 33, 29]}}},
+ "fluid_03_CSD-556_Tank_Wagon": {
+  "measures": {"side_away": 0.65, "side_facing": 1.35, "end_away": 0.7, "end_facing": 1.2},
+  "paints": {
+   "fluid_03_CSD-556_Tank_Wagon": {"wheel": [20, 20, 20], "bogie": [48, 46, 46], "frame": [70, 55, 45], "under": [24, 14, 14], "saddle": [51, 39, 33], "belly": [49, 60, 65], "tank": [59, 65, 66], "crown": [79, 93, 97], "dome": [62, 68, 70], "mark": [100, 110, 116], "house": [76, 113, 145], "red": [255, 33, 29]}}},
+ "fluid_04_Esso_Tank_Wagon": {
+  "measures": {"side_away": 0.65, "side_facing": 1.45, "end_away": 0.95, "end_facing": 1.45},
+  "paints": {
+   "fluid_04_Esso_Tank_Wagon": {"wheel": [20, 20, 20], "bogie": [48, 46, 46], "frame": [72, 62, 58], "under": [24, 14, 14], "saddle": [48, 43, 42], "belly": [40, 46, 48], "tank": [45, 49, 50], "crown": [61, 70, 73], "dome": [62, 68, 70], "logo": [94, 82, 158], "mark": [166, 62, 62], "red": [255, 33, 29]}}},
+ "fluid_05_CEPSA_Tank_Wagon": {
+  "measures": {"side_away": 0.85, "side_facing": 1.45, "end_away": 0.75, "end_facing": 1.3},
+  "paints": {
+   "fluid_05_CEPSA_Tank_Wagon": {"wheel": [0, 0, 0], "bogie": [52, 52, 52], "frame": [64, 57, 55], "under": [18, 14, 14], "belly": [87, 88, 88], "tank": [102, 102, 103], "crown": [126, 125, 125], "shine": [212, 212, 212], "blue": [57, 94, 124], "rail": [56, 56, 56], "dome": [130, 130, 130], "red": [255, 33, 29]}}},
+ "fluid_07_Esso_XL_Tank_Wagon": {
+  "measures": {"side_away": 0.95, "side_facing": 1.45, "end_away": 0.65, "end_facing": 1.15},
+  "paints": {
+   "fluid_07_Esso_XL_Tank_Wagon": {"wheel": [0, 0, 0], "bogie": [52, 52, 52], "frame": [62, 61, 60], "belly": [104, 104, 104], "tank": [106, 113, 114], "crown": [175, 176, 176], "shine": [212, 212, 212], "blue": [57, 94, 124], "logo": [94, 82, 158], "mark": [166, 62, 62], "rail": [56, 56, 56], "red": [255, 33, 29]}}},
+ "fluid_08_VTG_CeSa_Tank_Wagon": {
+  "measures": {"side_away": 0.95, "side_facing": 1.05, "end_away": 0.85, "end_facing": 0.75},
+  "paints": {
+   "fluid_08_VTG_CeSa_Tank_Wagon": {"wheel": [0, 0, 0], "bogie": [52, 52, 52], "frame": [36, 34, 34], "belly": [104, 104, 104], "tank": [122, 123, 125], "crown": [178, 180, 180], "shine": [212, 212, 212], "nose": [96, 132, 167], "walk": [106, 82, 74], "letters": [40, 74, 128], "logo": [140, 136, 196], "mark": [226, 96, 100], "rail": [34, 34, 34], "red": [255, 33, 29]}}},
+ "milk_02_old_tank_wagon": {
+  "measures": {"side_away": 0.55, "side_facing": 1.15, "end_away": 0.6, "end_facing": 1.1},
+  "paints": {
+   "milk_02_old_tank_wagon": {"wheel": [30, 30, 30], "bogie": [0, 0, 0], "frame": [0, 0, 0], "belly": [57, 94, 124], "tank": [76, 113, 145], "crown": [116, 151, 189], "cap": [136, 171, 211], "house": [170, 170, 138], "red": [255, 33, 29]}}},
+ "milk_04_rvg_early_milk_waggon": {
+  "measures": {"side_away": 0.65, "side_facing": 1.15, "end_away": 0.85, "end_facing": 1.25},
+  "paints": {
+   "milk_04_rvg_early_milk_waggon": {"wheel": [34, 30, 30], "bogie": [40, 34, 32], "frame": [46, 38, 34], "belly": [81, 78, 75], "tank": [170, 120, 117], "crown": [197, 188, 183], "end": [40, 34, 32], "letters": [180, 92, 90], "cap": [214, 206, 202], "red": [255, 33, 29]}}},
+ "milk_05_milk_waggon_1": {
+  "measures": {"side_away": 0.7, "side_facing": 1.05, "end_away": 0.7, "end_facing": 1.15},
+  "paints": {
+   "milk_05_milk_waggon_1": {"wheel": [0, 0, 0], "bogie": [44, 44, 44], "frame": [54, 53, 52], "belly": [87, 88, 88], "tank": [130, 118, 116], "crown": [192, 189, 183], "letters": [164, 84, 84], "dome": [54, 56, 56], "red": [255, 33, 29]}}},
+ "milk_06_4_axle_milk_wagon": {
+  "measures": {"side_away": 0.8, "side_facing": 1.45, "end_away": 0.7, "end_facing": 1.25},
+  "paints": {
+   "milk_06_4_axle_milk_wagon": {"wheel": [0, 0, 0], "bogie": [52, 52, 52], "frame": [69, 61, 57], "belly": [73, 68, 67], "tank": [112, 113, 116], "crown": [170, 170, 170], "shine": [212, 212, 212], "letters": [57, 94, 124], "cap": [200, 200, 200], "rail": [56, 54, 52], "red": [255, 33, 29]}}},
+ "milk_08_bloomsburg_fair_milk_wagon": {
+  "measures": {"side_away": 0.85, "side_facing": 1.4, "end_away": 0.8, "end_facing": 1.2},
+  "paints": {
+   "milk_08_bloomsburg_fair_milk_wagon": {"wheel": [0, 0, 0], "bogie": [52, 52, 52], "frame": [57, 94, 124], "belly": [109, 110, 110], "tank": [116, 117, 120], "crown": [166, 167, 168], "shine": [212, 212, 212], "rim": [57, 94, 124], "letters": [57, 94, 124], "cap": [76, 113, 145], "red": [255, 33, 29]}}},
+ "Stahlwagen_0": {
+  "measures": {"side_away": 0.8, "side_facing": 0.8, "end_away": 0.95, "end_facing": 0.65},
+  "paints": {
+   "Stahlwagen_0": {"wheel": [0, 0, 0], "bogie": [44, 44, 44], "frame": [0, 0, 0], "floor": [188, 189, 189], "stake": [96, 132, 167], "red": [255, 33, 29], "load": [192, 161, 151], "load_gap": [156, 125, 115]}}}}

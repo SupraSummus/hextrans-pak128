@@ -11,32 +11,8 @@ from __future__ import annotations
 
 from tools.threed.special_colours import PLAYER
 
-from .parts import axles, box, hull
-from .shapes import shape
-
-
-def lorry(wide: float, *things):
-    """All of the `things`, each a function of the width."""
-    return lambda m: [part for thing in things for part in thing(wide)]
-
-
-def on(paint, s0, s1, z0, z1, out=0.2):
-    """A board or a stripe along both sides, `out` over them."""
-    return lambda wide: [box(paint, s0, s1, 1, z0, z1,
-                             p=(wide + out - 1) / 2)]
-
-
-def ribs(paint, s0, n, step, z0, z1):
-    return lambda wide: [box(paint, s0, s0 + 1, 1, z0, z1,
-                             p=(wide - 0.7) / 2, row=(n, step))]
-
-
-def block(paint, s0, s1, wide, z0, z1, **more):
-    return lambda _: [box(paint, s0, s1, wide, z0, z1, **more)]
-
-
-def solid(paint, back, front, **more):
-    return lambda _: [hull(paint, back, front, **more)]
+from .parts import axles, box, drum, hull
+from .shapes import block, made, on, ribs, shape, solid
 
 
 def wheels(*at, d=5):
@@ -85,19 +61,12 @@ def bonnet(s0, s1, high, low, front, lid=1, d=5):
 
 # --- What carries the load ---------------------------------------------------
 
-def tank(s0, s1, low, high, r=0.6):
-    """Its ends are drawn in."""
-    def parts(wide):
-        end, whole = (wide - 2, low + 1, high - 1), (wide, low, high)
-        ring = ((s0, *end), (s0 + 1.5, *whole), (s1 - 1.5, *whole),
-                (s1, *end))
-        return [*(hull("tank", *pair, r=r) for pair in zip(ring, ring[1:])),
-                box("crown", s0 + 1.5, s1 - 1.5, wide / 2, high - 1,
-                    high + 0.1)]
-    return parts
+def tank(s0, s1, low, high):
+    return lambda wide: drum(("belly", "tank", "crown"), s0, s1, wide, low,
+                             high, 0.6)
 
 
-def drum(*rings):
+def mixer(*rings):
     """A mixer's, by its cross-sections `(s, width, bottom, top)`."""
     return lambda _: [hull("drum", *pair, r=1)
                       for pair in zip(rings, rings[1:])]
@@ -152,7 +121,7 @@ MACK_RED = {**MACK, "cab": (160, 16, 16), "hood": (226, 28, 28),
 
 
 def white(*load):
-    return lorry(11, wheels(-7.5, -1, 15), *load,
+    return made(11, wheels(-7.5, -1, 15), *load,
                  cab(5, 12, 9, 10.6, up=0.8, window=(3, 2)),
                  block("cab", 11, 12.4, 1.8, 8.5, 10.6),
                  bonnet(12, 19, 8.4, 6.6, 15),
@@ -170,7 +139,7 @@ WHITE = {"cab": (150, 150, 142), "hood": (185, 185, 175),
 def old(s, *load):
     """No cab, a windscreen and a seat behind a narrow bonnet, over a
     front axle at `s`."""
-    return lorry(10, wheels(s, s - 17.5), *load,
+    return made(10, wheels(s, s - 17.5), *load,
                  block("frame", s - 22, s + 2, 6, 2, 3.5),
                  block("frame", s - 14, s - 3, 9.6, 2, 3),
                  block("seat", s - 9, s - 4.5, 7, 3, 5),
@@ -192,7 +161,7 @@ def stakes(s0, n, step, high):
 
 
 def tatra(back, high, n, step):
-    return lorry(12, wheels(-15, -9, 9), lamps(-20.5, 14, 2.5, 4),
+    return made(12, wheels(-15, -9, 9), lamps(-20.5, 14, 2.5, 4),
                  block("frame", -20.5, 12, 9.5, 1.5, 5),
                  cab(back, 5, 8.6, 11.4, window=(3, 0), up=0.9),
                  bonnet(5, 13.5, 8.6, 7.6, 9),
@@ -207,7 +176,7 @@ TATRA = {"cab": BLUE[6], "hood": BLUE[7], "roof": BLUE[7], "guard": BLUE[5],
          "floor": (120, 117, 128), "tyre": BLACK, "hub": (190, 190, 190),
          "grille": BLUE[3], "frame": (107, 107, 104)}
 
-cistern = lorry(
+cistern = made(
     11, wheels(-15.5, 3), lamps(-21.5, 4.8, 5, 3),
     block("base", -22, -8, 10.6, 2, 5.4),
     block("tank", -22, -8, 10, 5.4, 9.4, r=0.35),
@@ -224,7 +193,7 @@ CISTERN = {"cab": BLUE[6], "hood": BLUE[7], "roof": BLUE[1],
            "dome": (40, 40, 40), "tank": (170, 168, 166), "tyre": BLACK,
            "hub": (170, 170, 170)}
 
-farm = lorry(
+farm = made(
     10, wheels(0, d=5), wheels(-17, d=7.5),
     lamps(-21.5, 3.5, 4, 3.5, within=3),
     block("frame", -20, 3, 4, 2.5, 5),
@@ -245,7 +214,7 @@ FARM = {"cab": BLUE[3], "hood": BLUE[5], "roof": BLUE[5], "guard": BLUE[3],
 
 def carrier(high, heap):
     """A small bonnet and cab before a yellow body."""
-    return lorry(10, wheels(1.5, 17.5, d=4.4),
+    return made(10, wheels(1.5, 17.5, d=4.4),
                  lamps(-7.2, 19.5, 5, 3.5, within=1),
                  block("frame", -7, 18, 7, 2, 4),
                  bed(-7, 8, 3.8, high, heap), on("rim", -7, 8, 6, 7),
@@ -263,13 +232,13 @@ CARRIER = {"roof": BLUE[5], "glass": (192, 192, 192), "post": (162, 98, 6),
            "hub": (170, 170, 170)}
 
 SHAPES = [
-    shape(lorry(11, *mack(0.5), wheels(-18, -11, 5.5), lamps(-22, 9),
+    shape(made(11, *mack(0.5), wheels(-18, -11, 5.5), lamps(-22, 9),
                 block("frame", -22, -5.5, 9, 2.5, 5),
                 block("plate", -16, -12, 5, 5, 5.2),
                 block("step", -7, -6, 1, 5, 13, p=4)),
           "PMNV_50_Mack", **MACK_BLUE, frame=(247, 239, 239),
           plate=(120, 120, 120), step=(214, 214, 214)),
-    shape(lorry(11, *mack(8, 7.5), wheels(-18, -12, 13), lamps(-22, 16.5),
+    shape(made(11, *mack(8, 7.5), wheels(-18, -12, 13), lamps(-22, 16.5),
                 block("frame", -22, -5.5, 9, 2.5, 5),
                 block("plate", -16, -12, 5, 5, 5.2),
                 on("cab", -0.5, 3, 7.5, 10.5, -0.5),
@@ -277,33 +246,33 @@ SHAPES = [
                 block("pipe", 15.6, 16.7, 9, 2.6, 5)),
           "PMNV-PB1970", **MACK_RED, frame=(247, 239, 239),
           plate=(120, 120, 120), step=BLUE[6], pipe=(214, 214, 214)),
-    shape(lorry(11, *mack(0.5), wheels(-25, -18, 5), lamps(-28, 9),
+    shape(made(11, *mack(0.5), wheels(-25, -18, 5), lamps(-28, 9),
                 block("frame", -29, -5.5, 8, 1.5, 4),
                 block("pipe", -7, -6, 1, 5, 12, p=4),
                 block("pipe", 8, 9.2, 9, 2.6, 4.5),
-                drum((-30, 5, 8.5, 12), (-26, 10, 5, 13.4),
+                mixer((-30, 5, 8.5, 12), (-26, 10, 5, 13.4),
                      (-21.5, 11, 3.8, 13.6)),
                 solid("band", (-21.5, 11.1, 3.7, 13.7),
                       (-20.4, 11.1, 3.6, 13.6), r=1),
-                drum((-20.4, 11, 3.7, 13.5), (-14, 10.5, 3.8, 12.4),
+                mixer((-20.4, 11, 3.7, 13.5), (-14, 10.5, 3.8, 12.4),
                      (-7, 6, 5, 9.6))),
           "PMNV_Concrete_Truck", **MACK_RED, frame=(170, 164, 164),
           step=(222, 216, 216), pipe=(214, 214, 214), drum=(226, 226, 226),
           band=BLUE[6]),
-    shape(lorry(11, *mack(13.5), wheels(-17, -10, 17.5), lamps(-22, 22),
+    shape(made(11, *mack(13.5), wheels(-17, -10, 17.5), lamps(-22, 22),
                 tank(-22.5, 7, 4.6, 11.8), on("stripe", -21, 5.5, 7.4, 8.4),
                 on("skirt", -21, -7, 2, 4.8, -0.6),
                 block("under", -7, 7.5, 10, 1.5, 5)),
           "Fluid_Truck_2 Concrete_Truck_0 Milk_Truck_1", **MACK_BLUE,
           under=(80, 80, 76), stripe=BLUE[2], skirt=BLUE[3]),
-    shape(lorry(12, wheels(-18.5, -12.5, 4), lamps(-22, 10, 2.5),
+    shape(made(12, wheels(-18.5, -12.5, 4), lamps(-22, 10, 2.5),
                 cab(3, 10, 8, 12.4, window=(1.5, 1), up=0.8),
                 on("skirt", 3, 10, 2, 4.5, -0.8),
                 block("grille", 9, 10.2, 7, 4.5, 6),
                 on("skirt", -22, -3, 3.5, 5.4, -1),
                 block("frame", -23, 3, 9, 3, 6.2),
                 block("stand", -3.5, -0.5, 5, 5, 16),
-                drum((-25, 5, 10.5, 14.5), (-21, 9.5, 7.5, 15),
+                mixer((-25, 5, 10.5, 14.5), (-21, 9.5, 7.5, 15),
                      (-15, 11.5, 5.6, 14.4), (-9, 10, 5.4, 12.8),
                      (-4, 5.5, 6.5, 11)),
                 block("stand", -28, -25, 5, 13.5, 15.5),
@@ -346,7 +315,7 @@ SHAPES = [
               on("floor", -22.5, -9.6, 3, 4.8)),
           "RVg-LK_Goods_Truck", **OLD, hood=(206, 206, 202),
           floor=(112, 70, 38), inside=(20, 18, 16), cover=(226, 226, 220)),
-    shape(lorry(11, wheels(-13, 7), lamps(-19.5, 11.5, 4.5),
+    shape(made(11, wheels(-13, 7), lamps(-19.5, 11.5, 4.5),
                 block("frame", -20, 8, 9, 1.5, 4),
                 cab(-1.5, 3.5, 7.4, 10.4, window=(1.4, 0.6), up=1.4),
                 bonnet(3.5, 11.5, 7, 6, 7),
@@ -358,7 +327,7 @@ SHAPES = [
           grille=(60, 60, 60), bed=BLUE[6], rim=BLUE[2],
           floor=(120, 120, 120), frame=BLACK, tyre=BLACK,
           hub=(130, 130, 130)),
-    shape(lorry(11, wheels(-17.5, 1), lamps(-7.6, 5, 3.6, 7, within=2.6),
+    shape(made(11, wheels(-17.5, 1), lamps(-7.6, 5, 3.6, 7, within=2.6),
                 block("frame", -21, 3, 5, 1.8, 3.6),
                 cab(-7.5, -3, 7.6, 10.4, up=0.9, window=(1, 0)),
                 bonnet(-3, 4.4, 7.4, 6, 1),
@@ -383,7 +352,7 @@ SHAPES = [
           floor=(50, 49, 48), fender=(160, 160, 156),
           load_wheel=(52, 34, 22), load_frame=(60, 60, 58),
           load_fender=(190, 190, 186), load_post=BLACK),
-    shape(lorry(11, wheels(-2.5, 16), lamps(-10.5, 20, 5, 4),
+    shape(made(11, wheels(-2.5, 16), lamps(-10.5, 20, 5, 4),
                 cab(5.5, 13.5, 8, 11.4, window=(3.5, 1), up=1),
                 bonnet(13.5, 20.5, 8.2, 7, 16),
                 tank(-8.8, 5.5, 4, 10.4), block("under", -9, 5.5, 9.4, 3, 5),
@@ -393,7 +362,7 @@ SHAPES = [
           roof=(144, 142, 146), guard=(110, 109, 112), glass=BLACK,
           grille=(48, 48, 45), tank=(158, 157, 155), crown=(180, 179, 176),
           under=(60, 60, 57), tyre=(48, 48, 45), hub=(150, 150, 146)),
-    shape(lorry(13, wheels(-13.5, -9, 13.5, d=4.5), lamps(-22, 20.8, 2.6, 1),
+    shape(made(13, wheels(-13.5, -9, 13.5, d=4.5), lamps(-22, 20.8, 2.6, 1),
                 cab(10, 20.5, 6.6, 10.2, window=(4, 0.6), up=0.8),
                 block("grille", 19.5, 20.7, 6, 2.4, 4.6),
                 block("bumper", 19.5, 20.9, 12.4, 1, 2),
@@ -410,7 +379,7 @@ SHAPES = [
           floor=(125, 123, 120), rim=BLUE[2], stake=BLACK, tyre=BLACK,
           hub=(145, 145, 153), load=(192, 161, 151),
           load_rib=(156, 125, 115)),
-    shape(lorry(11, wheels(-11, -5.5, d=4), bed(-14.5, 11, 4.4, 12.8, 3),
+    shape(made(11, wheels(-11, -5.5, d=4), bed(-14.5, 11, 4.4, 12.8, 3),
                 block("floor", -14, 10.5, 9.6, 4.4, 8),
                 on("base", 0, 11, 4.4, 8.6),
                 solid("base", (-14.5, 11.2, 4.4, 5.6), (0, 11.2, 4.4, 8.6)),
@@ -427,20 +396,20 @@ SHAPES = [
           hood=(152, 50, 101), guard=(101, 41, 71)),
     shape(tatra(-2, 10.6, 5, 4.4), "VSYS_Tatra_138", **TATRA),
     shape(tatra(-1.8, 13.4, 5, 4.4), "VSYS_Tatra_138_Grain", **TATRA),
-    shape(lorry(10, wheels(-17, 0), lamps(-22.5, 3.5, 5, within=2.4),
+    shape(made(10, wheels(-17, 0), lamps(-22.5, 3.5, 5, within=2.4),
                 block("frame", -23, 2, 8, 2, 4.4),
                 on("frame", -23, -10, 3.4, 4.4, -1),
                 cab(-9.5, -4, 7.4, 9.6, up=0.8, window=(1.5, 0)),
                 bonnet(-4, 3.5, 7.2, 6.4, 0),
                 block("stand", -13, -10, 5, 4, 11.5),
-                drum((-24, 8, 5.4, 12), (-22.5, 10.5, 4.6, 13),
+                mixer((-24, 8, 5.4, 12), (-22.5, 10.5, 4.6, 13),
                      (-15.5, 10.5, 4.6, 13), (-13, 7, 6, 11.6))),
           "mja-20s_concretemixer", cab=(100, 98, 92), hood=(88, 132, 172),
           roof=(96, 84, 80), guard=(76, 72, 70), glass=(214, 214, 236),
           grille=(110, 106, 104), frame=(100, 62, 38),
           stand=(140, 140, 140), drum=(170, 170, 194), tyre=(18, 14, 12),
           hub=(160, 116, 80)),
-    shape(lorry(12.5, wheels(-13, 9, 16, d=4.5), lamps(-22.5, 23.5, 2.5),
+    shape(made(12.5, wheels(-13, 9, 16, d=4.5), lamps(-22.5, 23.5, 2.5),
                 cab(13.5, 23, 6, 10.5, window=(1, 1)),
                 on("cab", 17, 18.5, 5, 10, -0.6),
                 solid("shield", (13.5, 10.5, 10.4, 17),

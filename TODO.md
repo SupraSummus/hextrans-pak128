@@ -289,7 +289,8 @@ that the view from behind shows higher than the side view does.
 **Two descriptions of a vehicle.**
 Written is a vehicle whose nose or bonnet sections cannot draw:
 the private cars (`cars.py`), 26 heads and tails of trains (`heads.py`),
-34 lorries, tractors and a trailer (`lorries.py`)
+34 lorries, tractors and a trailer (`lorries.py`),
+11 tank wagons and one with steel beams (`wagons.py`)
 and the ends of the eleven `yoshi_wup` monorails (`wuppertal.py`).
 The rest is measured (`measure.py`), and stays so where it looks right.
 Still measured, though broken to the eye:
@@ -309,13 +310,6 @@ The worst are `RVg-1-5-0-Goliath`, `RVg-0-4-4-0`, `CB_ALBATROS`,
 Next move: write them as one kind, a boiler that is a lying drum,
 domes, a chimney, a cab, a running board and wheels,
 with the parts of `lorries.py`.
-
-**Tanks on rails are not round.**
-Eleven wagons of `vehicles/rail-cargo` have a tank with a pointed top
-and patches of a wrong colour, without its dome and lettering:
-`fluid_02` to `fluid_05`, `fluid_07`, `fluid_08`,
-`milk_02`, `milk_04` to `milk_06` and `milk_08`.
-Next move: write them as one kind, the drum of `lorries.py` on a frame.
 
 **Pantographs are clumps.**
 A diamond is filled (`E_423`, both `LKAB_IORE`, both `MTAB_Dm`,
@@ -353,7 +347,6 @@ and keep the measured sides, as the monorails do.
 **Small things on measured vehicles.**
 The frame of a container wagon (`RVg_1989_container_car`)
 lost its cross bars, and the empty bulk wagons look nearly full.
-`Stahlwagen_0` lost the stripes of its steel.
 The green sign over the windscreen is gone
 on `skoda_22_tr_128`, `skoda_23_tr_128` and `Citadis302_Le_Mans_1`.
 `VSYS_Post_Bus_Trailer_2` has no drawbar: pak128's is one row of pixels,

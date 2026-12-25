@@ -1,5 +1,5 @@
-"""Finds the measures of the shapes in a table (`cars.py`, `heads.py`,
-`lorries.py`) that look most like pak128's drawings, and the paints of each
+"""Finds the measures of the shapes in a table (`scene.TABLES`)
+that look most like pak128's drawings, and the paints of each
 vehicle.  One without a start in `kinds.STARTS` has its numbers from a
 person; only the light on it and its paints are looked for.
 
