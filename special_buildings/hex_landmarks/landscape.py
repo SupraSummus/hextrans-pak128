@@ -120,10 +120,10 @@ def wooden_church(model, fr):
     wood, roof = (176, 112, 58), (168, 136, 128)
     paved(model, fr, COBBLE, **SETTS, zones=[
         (-0.57, 0.57, -0.57, 0.57, (84, 134, 40))])
-    boards = sheeting(fr, wood, pitch=0.06, depth=0.16)
+    logs = masonry(fr, (204, 138, 80), h=0.045, w=3.0, vary=0.1, joint=0.72)
     lines, shingles = 0.3, partial(roofing, course=0.04, tab=0.026, vary=0.3)
     gabled(model, fr, -0.26, 0.38, -0.2, 0.41, 0.46, 0.69, wood, roof,
-           ridge_on="p", coat=boards, over=0.055, tiles=shingles)
+           ridge_on="p", coat=logs, over=0.055, tiles=shingles)
     sashes(model, fr, "s", 0.38, (-0.11, 0.05, 0.2), 0.065, 0.18, 0.17,
            cols=1, rows=2, frame=(96, 62, 40), glass=(120, 136, 150))
     # The porch: a lit floor and back wall behind its posts.
@@ -709,12 +709,12 @@ def radar(model, fr):
     limb(model, f, [(-0.2, -0.05, 0.75), (-0.08, 0.1, 0.95)], 0.2, dark)
     n = unit(np.subtract(f.world(0.55, 0.5, 0.67), f.world(0, 0, 0)))
     c = np.array(f.world(0.08, 0.27, 1.06))
-    pale = np.array((280, 280, 312), float)
+    pale = np.array((276, 276, 308), float)
 
     def bowl(wx, wy, sx, sy, wz):
         """Shade under the upper rim, the sky in the lower half."""
         up = np.clip((wz - c[2]) / 0.5, 0, 1)
-        k = 0.9 - 0.5 * up ** 1.3
+        k = 0.88 - 0.62 * up
         return pale * k[:, None], np.ones(len(wx), bool)
     bowl.wants_z = True
     dish(model, c, n, 0.57, 0.18, (252, 252, 284), shader=bowl)

@@ -105,14 +105,15 @@ def reflecting(f: Frame, base, *, low=0.32):
 
 def drapery(f: Frame, base, *, fold=0.075, lean=0.7, hang=0.0, depth=0.6):
     """Cloth in stone or bronze: uneven folds about `fold` apart, rising
-    to the right by `lean` and to both sides by `hang`."""
+    to the right by `lean` and to both sides by `hang`, here deep and
+    there lost."""
     base = np.array(base, float)
 
     def shader(wx, wy, sx, sy, wz):
         s, p = f.local(wx, wy)
-        t = (wz - lean * p - hang * p * p) / fold + 2.6 * cloud(p, wz, 0.13)
-        k = 1.12 - depth * (0.3 + 0.7 * cloud(p, wz, 0.12, 3)) \
-            * (1 + np.sin(2 * math.pi * t)) / 1.4
+        t = (wz - lean * p - hang * p * p) / fold + 1.6 * cloud(p, wz, 0.13)
+        deep = np.clip(1.6 * cloud(p, wz, 0.1, 3) - 0.3, 0, 1)
+        k = 1.1 - depth * deep * (1 + np.sin(2 * math.pi * t)) / 1.4
         return base * k[:, None], np.ones(len(wx), bool)
     shader.wants_z = True
     return shader
@@ -250,7 +251,7 @@ def goddess(model, fr):
               side_shader=speckle_shader(base))
     f, z, start = viewer(fr, 0.02, 0.02), 0.19, len(model.quads)
     dark = shade(stone, 0.5)
-    folds = {"side_shader": drapery(f, stone, lean=0.0, hang=1.5, fold=0.13,
+    folds = {"side_shader": drapery(f, stone, lean=0.8, hang=16.0, fold=0.1,
                                     depth=0.6), "n": 14}
     for side in (-1, 1):        # bare shins, the shawl beside them
         loft(model, f, [(z, 0.03, side * 0.045, 0.05, 0.035),
@@ -695,7 +696,7 @@ def dictator(model, fr):
     add_block(model, fr, -0.125, 0.125, -0.125, 0.125, 0.0, 0.13,
               (206, 40, 20))
     f, z, stone = viewer(fr, 0.02, -0.02), 0.12, (140, 208, 188)
-    folds = {"side_shader": drapery(f, stone, lean=-0.9, hang=3.0,
+    folds = {"side_shader": drapery(f, stone, lean=-0.9, hang=9.0,
                                     fold=0.12, depth=0.75), "n": 16}
     legs = {"side_shader": drapery(f, stone, lean=0.5, fold=0.16,
                                    depth=0.4), "n": 12}
