@@ -41,6 +41,8 @@ AIRY = ((0.72, 1.05, 0.45), (1.0, 1.45, 0.62))
 
 # Of a dense tree, a rounded mass with a lit and a shaded side.
 DENSE = ((0.94, 0.72, 0.0), (1.0, 1.02, 0.3))
+# Of one clump of a forked tree.
+CLUMP = ((0.75, 0.88, 0.3), (1.05, 1.2, 0.55))
 
 
 def shell(model, fr: Frame, s, p, z0, z1, r, outline, shader, bulge, n=9):
@@ -94,11 +96,19 @@ def tree(model, fr: Frame, s, p, h, r, colour, outline=BROAD, *, z=0.0,
     if not evergreen:
         boughs(model, fr, s, p, z0, z1, 0.8 * r if dense else r,
                0.012 + (not airy) * 0.012 * h, bark)
+    leaves(model, fr, s, p, z0, z1, r, colour, outline,
+           AIRY if airy else DENSE if dense else SHELLS,
+           0.035 if airy or dense else 0.03 + 0.18 * r,
+           0.05 if evergreen else 0.1 if dense else 0.18,
+           evergreen=evergreen, hang=hang)
+
+
+def leaves(model, fr: Frame, s, p, z0, z1, r, colour, outline, shells, size,
+           bulge, *, evergreen=False, hang=1.0):
+    """The `shells` of a crown, in tufts `size` across; one without gaps is
+    its core, layer 0."""
     centre = fr.world(s, p, 0)[:2]
-    size = 0.035 if airy or dense else 0.03 + 0.18 * r
-    shells = AIRY if airy else DENSE if dense else SHELLS
-    bulge = 0.05 if evergreen else 0.1 if dense else 0.18
-    for layer, (reach, tone, gaps) in enumerate(shells, start=airy):
+    for layer, (reach, tone, gaps) in enumerate(shells, shells[0][2] > 0):
         coat = foliage(colour, size, centre, tone, gaps, layer, hang=hang)
         if evergreen:
             coat.winter = foliage(colour, size, centre, tone, gaps, layer,
@@ -111,20 +121,31 @@ def tree(model, fr: Frame, s, p, h, r, colour, outline=BROAD, *, z=0.0,
               reach * r, outline, coat, bulge)
 
 
-def clumped(model, fr: Frame, s, p, h, r, colour, *, foot=0.1, **look):
-    """A tree whose crown is four rounded clumps, each lit on its own."""
-    for k, (a, b, top, w) in enumerate((
-            (0.0, 0.0, 1.0, 0.62), (0.42, 0.36, 0.76, 0.56),
-            (0.36, -0.44, 0.68, 0.56), (-0.36, -0.3, 0.82, 0.56))):
-        tree(model, fr, s + a * r, p + b * r, top * h, w * r,
-             [(1.0 - 0.05 * k) * c for c in colour], MOUND, foot=foot,
-             dense=True, **look)
+def forked(model, fr: Frame, s, p, h, r, colour, *, z=0.0, foot=0.3,
+           bark=BARK, hang=1.0, n=11):
+    """A broad tree: its trunk forks at `foot * h`, and each of `n` boughs
+    carries a clump of leaves of its own, the last one the top."""
+    fork, thick = z + foot * h, 0.008 + 0.018 * h
+    add_frustum(model, fr, s, p, thick, 0.75 * thick, z, fork, bark, n=6)
+    chance = random.Random(f"{s:.3f} {p:.3f}").uniform
+    crown = z + h - fork
+    for k in range(n):
+        up = k / (n - 1)
+        a, out = 2.4 * k + 5 * s, 0.7 * r * math.sqrt(1 - up ** 2)
+        x, y = s + out * math.cos(a), p + out * math.sin(a)
+        top = fork + crown * min(1, 0.52 + 0.5 * up + chance(-0.1, 0.1))
+        wide = r * chance(0.36, 0.5)
+        low = top - 0.42 * crown
+        add_beam(model, fr.world(s, p, fork - 0.5 * thick),
+                 fr.world(x, y, (low + top) / 2), 0.7 * thick, bark)
+        leaves(model, fr, x, y, low, top, wide,
+               [chance(0.92, 1.06) * c for c in colour], MOUND, CLUMP, 0.025,
+               0.15, hang=hang)
 
 
-def ragged(model, fr: Frame, s, p, h, r, colour, outline=BROAD, *, z=0.0,
-           foot=0.22, evergreen=False, bark=BARK):
-    """A tree `r` round whose light leaves stand out before a dark inside."""
+def ragged(model, fr: Frame, s, p, h, r, colour, *, z=0.0, foot=0.1):
+    """A fir `r` round whose light skirts stand out before a dark inside."""
     tree(model, fr, s, p, 0.95 * h, 0.8 * r, [0.62 * c for c in colour],
-         outline, z=z, foot=foot, evergreen=evergreen, bark=bark)
-    tree(model, fr, s, p, h, 1.08 * r, colour, outline, z=z, foot=0.9 * foot,
-         evergreen=evergreen, bark=bark, airy=True)
+         SKIRTS, z=z, foot=foot, evergreen=True)
+    tree(model, fr, s, p, h, 1.08 * r, colour, SKIRTS, z=z, foot=0.9 * foot,
+         evergreen=True, airy=True)

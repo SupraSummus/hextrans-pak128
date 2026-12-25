@@ -15,7 +15,7 @@ from tools.threed.props import along, person, pitched, plot_of
 from tools.threed.render import Model
 from tools.threed.solids import add_block, add_face
 from tools.threed.textures import cloud, flowers, masonry, roofing, yard
-from tools.threed.trees import MOUND, SKIRTS, clumped, ragged, tree
+from tools.threed.trees import MOUND, forked, ragged, tree
 
 DIMS = (1, 2)
 PLOT = plot_of(DIMS, (90, 1.24, 0.5))
@@ -134,12 +134,11 @@ def lean_to(model):
 
 def garden(model):
     trunk = (168, 104, 46)
-    clumped(model, FR, 0.02, -0.28, 1.08, 0.31, (92, 116, 20), foot=0.34,
+    forked(model, FR, 0.02, -0.28, 1.08, 0.31, (92, 116, 20), foot=0.34,
             bark=trunk)
     tree(model, FR, 0.18, 0.12, 0.62, 0.25, (122, 166, 82), MOUND, foot=0.12,
          bark=trunk, dense=True)
-    ragged(model, FR, 0.24, -0.44, 0.92, 0.25, (86, 120, 84), SKIRTS, foot=0.1,
-           evergreen=True)
+    ragged(model, FR, 0.24, -0.44, 0.92, 0.25, (86, 120, 84))
     # The wire fence between the lean-to and the hall.
     for s in (0.3, 0.13):
         limb(model, FR, [(s, 0.4, 0.0), (s, 0.4, 0.15)], 0.024, WHITE)

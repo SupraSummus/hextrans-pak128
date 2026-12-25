@@ -14,7 +14,7 @@ from tools.threed.plot import limb, on_wall
 from tools.threed.render import Model
 from tools.threed.solids import add_block, add_face
 from tools.threed.textures import stripes, yard
-from tools.threed.trees import ragged
+from tools.threed.trees import forked
 
 DIMS = (1, 1)
 PLOT = plot_of(DIMS, (60, 0.62, 0.62))
@@ -111,9 +111,9 @@ def wheel(phase):
     for a in ((0.55, 0.61, -0.61, -0.3), (0.55, 0.61, 0.16, 0.61),
               (0.12, 0.55, 0.55, 0.61), (-0.61, -0.45, 0.55, 0.61)):
         hedge(model, FR, *a, h=0.085, colour=LEAVES)
-    ragged(model, FR, -0.32, -0.27, 0.8, 0.38, (52, 96, 52), foot=0.1)
+    forked(model, FR, -0.32, -0.27, 0.8, 0.38, (52, 96, 52))
     for s, p, h, r in ((-0.41, 0.4, 0.42, 0.2), (-0.26, 0.5, 0.16, 0.12)):
-        ragged(model, FR, s, p, h, r, (100, 116, 66), foot=0.1)
+        forked(model, FR, s, p, h, r, (100, 116, 66))
     for s, p, r in ((-0.05, 0.12, 0.09), (-0.2, 0.28, 0.08), (0.3, 0.42, 0.06)):
         shrub(model, FR, s, p, r, colour=LEAVES)
     return model

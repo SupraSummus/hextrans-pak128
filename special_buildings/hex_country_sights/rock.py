@@ -12,7 +12,7 @@ from tools.threed.props import plot_of
 from tools.threed.render import Model
 from tools.threed.solids import add_face
 from tools.threed.textures import cloud, weathered, yard
-from tools.threed.trees import SKIRTS, ragged
+from tools.threed.trees import ragged
 
 DIMS = (2, 2)
 PLOT = plot_of(DIMS, (120, 1.24, 1.24))
@@ -141,6 +141,6 @@ def rock():
     tower(model, fr)
     shoulder(model, fr)
     for s, p, h, colour in FIRS:
-        ragged(model, fr, s, p, h, 0.27 * h, colour, SKIRTS,
-               z=max(0.0, height(s, p) - 0.02), foot=0.08, evergreen=True)
+        ragged(model, fr, s, p, h, 0.27 * h, colour,
+               z=max(0.0, height(s, p) - 0.02), foot=0.08)
     return model
