@@ -44,9 +44,10 @@ def onion(model, fr: Frame, s, p, z, r, colour, finial=GOLD, *, rise=1.0,
 
 
 def swirl(fr: Frame, s, p, z, r, a, b, *, turns=9, twist=5.0):
-    """Stripes of `a` and `b` winding up round an onion dome of radius `r`
-    on `(s, p, z)`, with the sheen of its gilt."""
-    a, b = np.array(a, float), np.array(b, float)
+    """Stripes of `a` and, faint on it, `b` winding up round an onion dome
+    of radius `r` on `(s, p, z)`, with the sheen of its gilt."""
+    a = np.array(a, float)
+    b = 0.55 * a + 0.45 * np.array(b, float)
     sheen = polished(fr.world(s, p, z + 0.6 * r), 1.3 * r, (1.2, 1.2, 1.2))
 
     def shader(wx, wy, sx, sy, wz):

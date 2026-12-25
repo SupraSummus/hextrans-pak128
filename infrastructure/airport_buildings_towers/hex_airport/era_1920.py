@@ -7,7 +7,8 @@ import numpy as np
 from tools.threed.plot import limb, on_wall
 from tools.threed.props import leafy, rect
 from tools.threed.solids import Frame, add_block, add_face, add_roof
-from tools.threed.textures import _all, _grain, _z, cloud, roofing, sheeting
+from tools.threed.textures import (
+    _all, _grain, _z, cloud, masonry, roofing, sheeting)
 
 from .parts import BLACK, BRIGHT, PALE, forecourt, old_car, pane
 
@@ -122,17 +123,17 @@ def tower(model, fr: Frame):
 
 
 def lookout(model, fr: Frame, s, p):
-    wood, dark = (124, 112, 104), (72, 64, 68)
+    wood, dark = (112, 98, 88), (66, 56, 56)
     corners = ((-1, -1), (1, -1), (1, 1), (-1, 1))
 
     def ring(r, z):
         return [(s + r * a, p + r * b, z) for a, b in corners]
     feet, r = ring(0.172, 0.0), 0.172
     for a in feet:
-        limb(model, fr, [a, (*a[:2], 1.14)], 0.032, wood)
-    for (a, b), (c, d) in zip(zip(ring(r, 0.36), ring(r, 0.76)),
-                              zip(ring(r, 0.36)[1:] + ring(r, 0.36)[:1],
-                                  ring(r, 0.76)[1:] + ring(r, 0.76)[:1])):
+        limb(model, fr, [a, (*a[:2], 1.14)], 0.032, (86, 72, 66))
+    for (a, b), (c, d) in zip(zip(ring(r, 0.1), ring(r, 0.64)),
+                              zip(ring(r, 0.1)[1:] + ring(r, 0.1)[:1],
+                                  ring(r, 0.64)[1:] + ring(r, 0.64)[:1])):
         limb(model, fr, [a, d], 0.022, dark)
         limb(model, fr, [c, b], 0.022, dark)
     # The gallery, a basket of planks round the legs, and its rail.
@@ -167,16 +168,16 @@ def lookout(model, fr: Frame, s, p):
 
 
 def hut(model, fr: Frame):
-    """Grey planks and a mustard thatch, its ridge along `p`."""
+    """Brown rubble and a mustard thatch, its ridge along `p`."""
     s0, s1, p0, p1, eave, ridge = -0.43, 0.05, -0.46, -0.13, 0.32, 0.5
     mid = (s0 + s1) / 2
-    wall = (122, 110, 100)
-    planks = sheeting(fr, wall, pitch=0.05, depth=0.2)
-    add_block(model, fr, s0, s1, p0, p1, 0.0, eave, wall, side_shader=planks)
+    wall = (112, 92, 74)
+    rubble = masonry(fr, wall, h=0.035, w=0.07, vary=0.35)
+    add_block(model, fr, s0, s1, p0, p1, 0.0, eave, wall, side_shader=rubble)
     for p in (p0, p1):
         add_face(model, [fr.world(s0, p, eave), fr.world(s1, p, eave),
                          fr.world(mid, p, ridge)], wall,
-                 outward=fr.world(mid, (p0 + p1) / 2, eave), shader=planks)
+                 outward=fr.world(mid, (p0 + p1) / 2, eave), shader=rubble)
     thatch = (176, 142, 50)
 
     def straw(wx, wy, sx, sy):
