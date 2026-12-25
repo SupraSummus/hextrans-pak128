@@ -402,11 +402,6 @@ some of its boughs.
 Next move: cut the part that is the tree itself slid along pak128's
 sunlight, whose slope the free shadows of `tree042` and `tree131` show.
 
-**Four ladders.**
-`plot.ladder` and those of `hex_mines`, `hex_power` and `hex_food_plants`
-draw the same rungs between two rails.
-Next move: use `plot.ladder` in the three scenes.
-
 **Two sets of parts for the steel tiers.**
 The rail bridges of open steel up to rail_120b stand on
 `bridge.Truss`, `TwinPillar` and `OpenDeck`,

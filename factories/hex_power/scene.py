@@ -317,10 +317,10 @@ def boiler_house(model):
                                     (1.38, 0.055, (74, 74, 84)),
                                     (1.4, 0.055, FLUE), (1.4, 0.03, FLUE),
                                     (1.46, 0.0, FLUE)], n=10)
-        ladder(model, -0.84, p + 0.045, z, 1.36)
+        lit_ladder(model, -0.84, p + 0.045, z, 1.36)
 
 
-def ladder(model, s, p, z0, z1):
+def lit_ladder(model, s, p, z0, z1):
     """Up a chimney of the incinerator, lit at night."""
     fr = WASTE[0]
     limb(model, fr, [(s, p, z0), (s, p, z1)], 0.014, (70, 70, 80))
@@ -358,7 +358,7 @@ def twin_flue(model):
         warning_lights(model, fr, s, 0.945, 0.066, top - 0.03)
     grate = (74, 74, 84)
     for s, p, a, b in ((-0.59, 0.945, 1.24, 2.38), (-0.9, 0.945, 1.24, 2.0)):
-        ladder(model, s, p, a, b)
+        lit_ladder(model, s, p, a, b)
         for z in (1.18, 1.68):
             add_block(model, fr, s - 0.03, s + 0.03, p - 0.05, p + 0.05, z,
                       z + 0.03, grate)

@@ -59,7 +59,7 @@ class Ironwork:
                  colour or self.colour,
                  side_shader=None if colour else self.coat)
 
-    def ladder(self, foot, top, levels, *, w=0.024, cross=True):
+    def web(self, foot, top, levels, *, w=0.024, cross=True):
         """Rungs and braces between two members, each `(a, b)` from the foot
         up: one face of a lattice."""
         (a0, a1), (b0, b1) = np.array(foot, float), np.array(top, float)
@@ -78,7 +78,7 @@ class Ironwork:
         for s, p in ring:
             self.beam((s, p, z0), (s, p, z1), w)
         for a, b in zip(ring, ring[1:] + ring[:1]):
-            self.ladder(((*a, z0), (*b, z0)), ((*a, z1), (*b, z1)), levels)
+            self.web(((*a, z0), (*b, z0)), ((*a, z1), (*b, z1)), levels)
 
     def deck_edge(self, s0, s1, p0, p1, z):
         """The pale edge of a platform round the frame, dark iron under it."""
@@ -273,7 +273,7 @@ def shaft_coal_mine():
     for a, b in zip(feet, heads):
         iron.beam(a, b, 0.05)
     iron.beam(*feet, 0.045)
-    iron.ladder(feet, heads, 6, w=0.036, cross=False)
+    iron.web(feet, heads, 6, w=0.036, cross=False)
 
     iron.stage(0.68, 1.13, -0.4, 0.29, 0.7, 0.96)
     # A buffer at the end of the rails.
@@ -316,7 +316,7 @@ def shaft_coal_mine_small():
         for a, b in zip(feet, heads):
             iron.beam(a, b, 0.055)
         iron.beam(*feet, 0.04)
-        iron.ladder(feet, heads, 4, w=0.034, cross=False)
+        iron.web(feet, heads, 4, w=0.034, cross=False)
     iron.stage(0.34, 0.74, -0.58, -0.05, 0.46, 0.62, slats=5)
     heap(model, 0.44, -0.3, 0.24, 0.36, (132, 128, 120), (70, 68, 64))
     # The bank on the far side, where the tubs come out.

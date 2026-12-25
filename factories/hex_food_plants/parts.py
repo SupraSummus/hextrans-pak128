@@ -5,7 +5,7 @@ from __future__ import annotations
 import math
 
 from tools.threed.factory_kit import YELLOW
-from tools.threed.plot import limb, on_wall
+from tools.threed.plot import limb
 from tools.threed.props import along, turned_frame
 from tools.threed.solids import add_block, add_face, add_frustum, add_spheroid
 from tools.threed.textures import water, weathered
@@ -67,17 +67,6 @@ def cooler(model, s, p, z, *, a=0.0):
             add_block(model, f, -0.12 + 0.05 * i, -0.09 + 0.05 * i,
                       -0.07 + 0.05 * j, -0.04 + 0.05 * j, z + 0.075, z + 0.077,
                       (20, 20, 26))
-
-
-def ladder(model, side, wall, at, z0, z1, colour=(120, 118, 116)):
-    """Rungs between two rails up a wall."""
-    on_wall(model, FR, side, wall, (at - 0.035, at + 0.035), 0.014, z0, z1,
-            colour, 0.014)
-    n = round((z1 - z0) / 0.045)
-    for k in range(n):
-        z = z0 + (z1 - z0) * (k + 0.5) / n
-        on_wall(model, FR, side, wall, (at,), 0.07, z - 0.005, z + 0.007,
-                colour, 0.014)
 
 
 def hoist(model, s, p, a):
