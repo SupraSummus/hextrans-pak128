@@ -7,8 +7,8 @@ DistributionWeight=10
 climates=mediterran,temperate
 seasons=1
 
-Image[0][0]=tree052_hex.0.0
-Image[1][0]=tree052_hex.0.1
-Image[2][0]=tree052_hex.0.2
-Image[3][0]=tree052_hex.0.3
-Image[4][0]=tree052_hex.0.4
+Image[0][0]=tree052_hex.0.0,-24,-36
+Image[1][0]=tree052_hex.0.1,-24,-36
+Image[2][0]=tree052_hex.0.2,-24,-36
+Image[3][0]=tree052_hex.0.3,-24,-36
+Image[4][0]=tree052_hex.0.4,-24,-36
