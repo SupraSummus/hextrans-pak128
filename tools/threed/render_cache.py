@@ -15,8 +15,8 @@ seen, `TABLE.update(...)` is not.
 
 The images are in `.render_cache/` at the repo root, safe to delete at
 any time; a full bake (`tools/bake_all.py`) leaves only those it used.
-`PAK_REDRAW=true` in the environment draws every image again, wrong key
-or not, as CI does on `main`.
+With `PAK_REDRAW=true` in the environment a bake draws the kept images
+too, and fails at one that comes out different; CI does so once a day.
 """
 from __future__ import annotations
 
@@ -171,10 +171,14 @@ def cached(draw):
     def lookup(*args, **kwargs) -> np.ndarray:
         key = _key(draw, args, kwargs)
         path = CACHE_DIR / key[:2] / f"{key}.png"
-        if path.exists() and not REDRAW:
+        if path.exists():
             path.touch()        # in use: see `prune`
             with Image.open(path) as im:
-                return np.array(im)
+                kept = np.array(im)
+            if REDRAW and not np.array_equal(draw(*args, **kwargs), kept):
+                raise RuntimeError(f"{path} is out of date: what it shows "
+                                   "depends on something its key leaves out")
+            return kept
         rgba = draw(*args, **kwargs)
         # Bakers run side by side: a reader finds a whole file or none.
         path.parent.mkdir(parents=True, exist_ok=True)

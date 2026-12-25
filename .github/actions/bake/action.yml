@@ -1,0 +1,33 @@
+name: Bake the art
+description: >
+  Run every baker, starting from the images of the last green run
+  (tools/threed/render_cache.py).
+
+inputs:
+  render:
+    description: >
+      flat, as the repository holds the art, or fine, as the release
+      lights it (tools/threed/render.py, LIGHTING).
+    required: true
+
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-python@v5
+      with:
+        python-version: '3.13'
+    # Pinned, so a new release does not change the bytes under main.
+    - run: pip install numpy==2.5.4 Pillow==12.3.0
+      shell: bash
+    - uses: actions/cache@v5
+      with:
+        path: .render_cache
+        key: render-${{ inputs.render }}-${{ github.sha }}
+        restore-keys: render-${{ inputs.render }}-
+    - run: python3 -m tools.bake_all
+      shell: bash
+      env:
+        PAK_RENDER: ${{ inputs.render }}
+        # One BLAS kernel whatever CPU the runner has, so a baker that
+        # depends on it fails on every run, not on some runners.
+        OPENBLAS_CORETYPE: Prescott

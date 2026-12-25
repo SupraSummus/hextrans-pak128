@@ -1,0 +1,23 @@
+name: Redraw
+
+# Every other bake takes unchanged images from the cache.  This one draws
+# them all and fails where the cache holds another image under the same key.
+on:
+  schedule:
+    - cron: '17 1 * * *'
+  workflow_dispatch:
+
+jobs:
+  redraw:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        render: [flat, fine]
+    env:
+      PAK_REDRAW: true
+    steps:
+      - uses: actions/checkout@v6
+      - uses: ./.github/actions/bake
+        with:
+          render: ${{ matrix.render }}
