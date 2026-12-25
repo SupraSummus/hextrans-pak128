@@ -53,7 +53,7 @@ FRAMES = {
         below=((0.25, (0, 86, 150)), (0.74, (156, 26, 38))),
         above=((0.25, BEIGE), (0.75, BLUE))),
     "Autotransportwagen": Frame(
-        low=0.050, high=0.120, floor=LIGHT, upper=PALE, chassis=BLACK,
+        low=0.040, high=0.127, floor=LIGHT, upper=PALE, chassis=BLACK,
         bottom=0.012, posts=(0.03, 0.43, 0.57, 0.97),
         wheels=(0.12, 0.20, 0.80, 0.88),
         below=((0.13, LEAF), (0.38, OLIVE), (0.62, MAROON), (0.87, PLUM)),

@@ -11,6 +11,8 @@ from tools.threed.special_colours import lit
 from tools.threed.sprite_kit import Body, Shades
 
 ARM = 0.016         # thickness of a pole, a pixel of the hex view
+# So high that its top and its side together take that pixel.
+FLAT = ARM * (1 - math.sin(ELEV)) / math.cos(ELEV)
 COLLECTOR = 0.40    # half of a pantograph's, a share of the vehicle's width
 RIM = 0.010         # thickness of the boards round an open bed
 ROUND = 0.30        # share of the width a boiler's or a tank's bevel takes
@@ -415,11 +417,14 @@ def build(spec, *, round_=()) -> Body:
         roof = max([sec["h"][0] for sec in secs]
                    + [item[5] for item in spec.get("vats", ())])
         if z1 < roof / 2:       # a drawbar
-            at, z = min(((abs(e - s), e)
-                         for sec in secs for e in sec["s"]
-                         for s in (s0, s1)))[1], \
-                max((z0 + z1) / 2, 0.03)
-            m.bar((min(s0, at), 0.0, z), (max(s1, at), 0.0, z), 0.02, colour)
+            at, tip = min(((abs(e - s), e, s0 + s1 - s)
+                           for sec in secs for e in sec["s"]
+                           for s in (s0, s1)))[1:]
+            z = max((z0 + z1) / 2, 0.03)
+            # as high on the screen as its two arms are apart
+            out = max(z1 - z0 - ARM, 0.0) / 2 / math.tan(ELEV)
+            for p in (-out, out):
+                m.bar((at, p, z), (tip, 0.0, z), ARM, colour, FLAT)
             continue
         under = [max(sec["h"]) for sec in secs
                  if sec["s"][0] < s1 and s0 < sec["s"][1]]
@@ -429,7 +434,7 @@ def build(spec, *, round_=()) -> Body:
         if lean and wide > 0.035:
             ends = ((s0, z0), (s1, z1)) if lean > 0 else ((s1, z0), (s0, z1))
             for p in places:
-                m.bar(*((s, p, z) for s, z in ends), ARM, colour)
+                m.bar(*((s, p, z) for s, z in ends), ARM, colour, FLAT)
         else:
             mid = (s0 + s1) / 2
             half = min(max(wide / 2, ARM / 2), 0.009 if across else 0.035)
@@ -447,14 +452,16 @@ WHEELBASE = 0.13        # of a bogie on the rail
 
 def hang(m: Body, spec, beam) -> None:
     """Lift the car `m` as far off the ground as it was drawn, and hang it
-    from a rail at the height `beam`: from a bogie at either end, or one
-    where the car is short."""
+    from a rail at the height `beam`, from as many bogies and as far apart
+    as were drawn over it, or from one."""
     lift = spec["z"]
     m.faces = [(pts + (0.0, 0.0, lift), n, c) for pts, n, c in m.faces]
     s0 = spec["sections"][0]["s"][0]
     s1 = spec["sections"][-1]["s"][1]
     roof = lift + min(sec["h"][0] for sec in spec["sections"])
-    reach = 0.32 * (s1 - s0) if s1 - s0 > 0.39 else 0.0
+    # Of what is drawn over the roof the rods are thin, the bogies long.
+    drawn = [(a + b) / 2 for a, b, *_ in spec["posts"] if b - a > 0.1] or [0]
+    reach = (max(drawn) - min(drawn)) / 2
     half = min(WHEELBASE / 2, 0.2 * (s1 - s0))
     for at in sorted({(s0 + s1) / 2 - reach, (s0 + s1) / 2 + reach}):
         m.box(at - 0.011, at + 0.011, -0.011, 0.011, roof, beam, HANGER)

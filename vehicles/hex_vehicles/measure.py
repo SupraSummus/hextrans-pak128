@@ -176,14 +176,18 @@ def posts(thin, rgb, s_of, ground):
         if h < 3 or len(part) < 3:
             continue
         colours = [tuple(rgb[y, x]) for y, x in part]
-        _, cols = clusters(colours)
+        labels, cols = clusters(colours)
+        many = np.bincount(labels)
+        # a stake is as wide in the light as in the shade
+        colour = max((c for c, n in zip(cols, many) if n == many[0]),
+                     key=np.ptp)
         lean = 0
         if len(part) > 5 and xs.std() > 0:
             r = np.corrcoef(xs, -ys)[0, 1]
             lean = int(np.sign(r)) if abs(r) > 0.6 else 0
         out.append((round(s_of(xs.min()), 3), round(s_of(xs.max() + 1), 3),
                     int(ground - ys.max()), int(ground - ys.min() + 1),
-                    lean, cols[0]))
+                    lean, colour))
     return sorted(out)
 
 
