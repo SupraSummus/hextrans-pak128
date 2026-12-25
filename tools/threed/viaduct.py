@@ -553,14 +553,9 @@ class Towers:
         h = self.half
         for fr in plan.piers(h):
             for p in (-self.at, self.at):
-                corners = [fr.world(s, p + q, 0.0)[:2] for s, q in
-                           ((-h, -h), (h, -h), (h, h), (-h, h))]
-                zs = np.linspace(plan.ground, self.top, 1 + max(
-                    1, round((self.top - plan.ground) / self.pitch)))
-                for a, b in zip(corners, corners[1:] + corners[:1]):
-                    lattice(model, [(*a, z) for z in zs],
-                            [(*b, z) for z in zs], "x", self.member,
-                            self.member, self.colour, "back")
+                tower(model, plan, fr, (0.0, p), (h, h), self.top,
+                      self.colour, pitch=self.pitch, web="x",
+                      half=self.member, thin=self.member)
 
 
 @dataclass(frozen=True)
@@ -703,33 +698,31 @@ class Legs:
             add_block(model, fr, s - h, s + h, p - h, p + h, ground, self.top,
                       self.stone.colour, side_shader=self.stone.coat(fr))
             return
+        # Across the way a half tower is two panels wide.
         d = h / 2 if self.split else h
-        corners = [(s - d, p - h), (s + d, p - h), (s + d, p + h),
-                   (s - d, p + h)]
-        n = max(2, round((self.top - ground) / (3.0 * d)))
-        zs = np.linspace(ground, self.top, n + 1)
-        centre = np.array(fr.world(s, p, 0.0)[:2])
-        for q0, q1 in zip(corners, corners[1:] + corners[:1]):
-            mid = tuple((a + b) / 2 for a, b in zip(q0, q1))
-            # Across the way a half tower is two panels wide.
-            wide = self.split and q0[0] == q1[0]
-            out = np.array(fr.world(*mid, 0.0)[:2]) - centre
-            far = out @ np.array(plan.to_camera) < 1e-6
-            steel = STEEL_FAR if far else self.stone
-            abreast = ((q0, mid), (mid, q1)) if wide else ((q0, q1),)
-            if wide:
-                beam(model, fr.world(*mid, ground), fr.world(*mid, self.top),
-                     0.014, steel)
-            beam(model, fr.world(*q0, ground), fr.world(*q0, self.top), 0.017,
-                 self.stone)
-            for z in zs:
-                beam(model, fr.world(*q0, z), fr.world(*q1, z), 0.012, steel)
-            for k, (z0, z1) in enumerate(zip(zs, zs[1:])):
-                for a, b in abreast:
-                    if k % 2:
-                        a, b = b, a
-                    beam(model, fr.world(*a, z0), fr.world(*b, z1), 0.012,
-                         steel)
+        tower(model, plan, fr, (s, p), (d, h), self.top, self.stone,
+              pitch=3.0 * d, web="warren", half=0.014, thin=0.012,
+              abreast=1 + self.split)
+
+
+def tower(model, plan, fr: Frame, at, half_size, top, colour, *, pitch, web,
+          half, thin, abreast=1) -> None:
+    """A lattice leg from the ground to `top`, `half_size` either way along
+    and across the way round `at` in `fr`, a panel about every `pitch` up
+    and across the way so many `abreast`.  The sides seen from inside,
+    through it, are darker."""
+    (s, p), (ds, dp) = at, half_size
+    line = [(s - ds, p - dp), (s + ds, p - dp), (s + ds, p + dp),
+            (s - ds, p + dp)]
+    zs = np.linspace(plan.ground, top, 1 + max(
+        1, round((top - plan.ground) / pitch)))
+    for a, b in zip(line, line[1:] + line[:1]):
+        steel = colour if plan.shows(fr, a, b) else STEEL_FAR
+        n = abreast if a[0] == b[0] else 1
+        posts = [[fr.world(*q, z) for z in zs]
+                 for q in np.linspace(a, b, n + 1)]
+        for c, d in zip(posts, posts[1:]):
+            lattice(model, c, d, web, half, thin, steel, "back")
 
 
 def lattice(model, a, b, web: str, half, thin, colour, layer) -> None:
