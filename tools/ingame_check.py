@@ -70,8 +70,9 @@ does that for the given .dat files instead.
 The engine checkout is taken from `--engine`
 (default: `../hextrans` next to this repo),
 the game from its graphical build `build-sdl/`, as `tools/a11y.py` there
-says how to make it, and makeobj from `build/`;
-its `simutrans/pak128` is linked to this pakset if missing.
+says how to make it, and makeobj from `build/`.
+Each run has a display and a user directory of its own,
+so several checkouts can run theirs at once.
 Needs Xvfb, xdotool and ImageMagick's `import`.
 """
 from __future__ import annotations
@@ -83,6 +84,7 @@ import shutil
 import subprocess
 import tempfile
 import time
+from contextlib import contextmanager
 from pathlib import Path
 
 from PIL import Image
@@ -93,7 +95,6 @@ REPO = Path(__file__).resolve().parents[1]
 PAKDIR = REPO / "simutrans" / "pak128"
 CACHE = REPO / "build-ingame"
 SCENARIO = "ingame_check"
-DISPLAY = ":99"
 SCREEN = (1280, 800)
 STEP = 6                # tiles between groups
 # Width in tiles of a group of each kind but `building`, which is as wide
@@ -449,27 +450,32 @@ def any_year(dats: list[Path], makeobj: Path) -> None:
                            stdout=subprocess.DEVNULL)
 
 
+def game(binary: Path, user: str, *args) -> list[str]:
+    """The command that runs this pakset with `user` as its user directory."""
+    return [str(binary), "-set_userdir", f"{user}/", "-objects", str(PAKDIR),
+            "-nosound", "-nomidi", *args]
+
+
 def flat_map(binary: Path, workdir: Path, size: int) -> Path:
     """An empty flat map, generated once per size and cached."""
     cached = CACHE / f"flat-{size}.sve"
     if cached.exists():
         return cached
-    # -flatmap writes the user's pak128 autosave; this replaces it.
-    save = Path.home() / "simutrans" / "autosave-pak128.sve"
-    save.unlink(missing_ok=True)
     env = dict(os.environ, SDL_VIDEODRIVER="dummy", SDL_AUDIODRIVER="dummy")
-    proc = subprocess.Popen([str(binary), "-objects", "pak128", "-nosound",
-                             "-nomidi", "-flatmap", str(size)], cwd=workdir,
-                            env=env, stdout=subprocess.DEVNULL,
-                            stderr=subprocess.DEVNULL)
-    # It saves, then can hang in the headless teardown.
-    for _ in range(600):
-        if save.exists() and time.time() - save.stat().st_mtime > 2:
-            break
-        time.sleep(0.5)
-    proc.kill()
-    CACHE.mkdir(exist_ok=True)
-    shutil.copy(save, cached)
+    with tempfile.TemporaryDirectory() as user:
+        save = Path(user) / "autosave-pak128.sve"
+        proc = subprocess.Popen(
+            game(binary, user, "-flatmap", str(size)), cwd=workdir,
+            env=env, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        # It saves, then can hang in the headless teardown.
+        for _ in range(600):
+            if save.exists() and time.time() - save.stat().st_mtime > 2:
+                break
+            time.sleep(0.5)
+        proc.kill()
+        proc.wait()
+        CACHE.mkdir(exist_ok=True)
+        shutil.copy(save, cached)
     return cached
 
 
@@ -593,28 +599,40 @@ def write_scenario(groups, flat: Path, size: int,
     return centres
 
 
-def xdo(*args):
-    subprocess.run(["xdotool", *args], env=dict(os.environ, DISPLAY=DISPLAY),
-                   check=True)
+@contextmanager
+def virtual_display():
+    """A display of the size of `SCREEN` that no other program uses."""
+    proc = subprocess.Popen(["Xvfb", "-displayfd", "1", "-screen", "0",
+                             f"{SCREEN[0]}x{SCREEN[1]}x24"], text=True,
+                            stdout=subprocess.PIPE, stderr=subprocess.DEVNULL)
+    try:
+        yield ":" + proc.stdout.readline().strip()
+    finally:
+        proc.terminate()
+        proc.wait()
 
 
-def screenshot(jump, out: Path, crop: int, scale: int) -> None:
+def xdo(env, *args):
+    subprocess.run(["xdotool", *args], env=env, check=True)
+
+
+def screenshot(env, jump, out: Path, crop: int, scale: int) -> None:
     """Centre the view on tile `jump` through the jump dialog and save
     the screen round it."""
-    xdo("key", "shift+j")
+    xdo(env, "key", "shift+j")
     time.sleep(0.8)
-    xdo("key", "ctrl+a")
-    xdo("type", f"{jump[0]},{jump[1]}")
-    xdo("key", "Return")
+    xdo(env, "key", "ctrl+a")
+    xdo(env, "type", f"{jump[0]},{jump[1]}")
+    xdo(env, "key", "Return")
     time.sleep(0.5)
-    xdo("key", "Escape")
+    xdo(env, "key", "Escape")
     # the tile under the mouse is highlighted: park it outside the crop
-    xdo("mousemove", "4", str(SCREEN[1] - 40))
-    xdo("mousemove_relative", "--", "2", "2")
+    xdo(env, "mousemove", "4", str(SCREEN[1] - 40))
+    xdo(env, "mousemove_relative", "--", "2", "2")
     time.sleep(1.5)
     shot = out.with_suffix(".full.png")
     subprocess.run(["import", "-window", "root", str(shot)],
-                   env=dict(os.environ, DISPLAY=DISPLAY), check=True)
+                   env=env, check=True)
     im = Image.open(shot)
     if crop:
         cx, cy = SCREEN[0] // 2, SCREEN[1] // 2
@@ -627,39 +645,37 @@ def screenshot(jump, out: Path, crop: int, scale: int) -> None:
 
 def run_game(binary: Path, workdir: Path, jumps, outs, log: Path,
              crop: int, scale: int) -> list[str]:
-    if subprocess.run(["pgrep", "Xvfb"], stdout=subprocess.DEVNULL).returncode:
-        subprocess.Popen(["Xvfb", DISPLAY, "-screen", "0",
-                          f"{SCREEN[0]}x{SCREEN[1]}x24"],
-                         stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-        time.sleep(1)
-    subprocess.run(["pkill", "-x", "simutrans"])
-    env = dict(os.environ, DISPLAY=DISPLAY, SDL_AUDIODRIVER="dummy")
-    with log.open("w") as f:
+    with virtual_display() as display, \
+            tempfile.TemporaryDirectory() as user, log.open("w") as f:
+        env = dict(os.environ, DISPLAY=display, SDL_AUDIODRIVER="dummy")
         proc = subprocess.Popen(
-            [str(binary), "-objects", "pak128", "-nosound", "-nomidi",
-             "-screensize", f"{SCREEN[0]}x{SCREEN[1]}", "-scenario", SCENARIO,
-             "-debug", "2"], cwd=workdir, env=env, stdout=f,
-            stderr=subprocess.STDOUT)
-    try:
-        for _ in range(240):
-            text = log.read_text(errors="replace")
-            if "ingame_check: done" in text or proc.poll() is not None:
-                break
-            time.sleep(0.5)
-        else:
-            raise SystemExit(f"timed out; see {log}")
-        if proc.poll() is not None:
-            raise SystemExit(f"the game quit; see {log}")
-        time.sleep(2)
-        xdo("mousemove", str(SCREEN[0] // 2), str(SCREEN[1] // 2), "click", "1")
-        for _ in range(3):
-            xdo("key", "Escape")
-            time.sleep(0.2)
-        for jump, out in zip(jumps, outs):
-            screenshot(jump, out, crop, scale)
-    finally:
-        proc.kill()
-    return re.findall(r"ingame_check: error: .*", log.read_text(errors="replace"))
+            game(binary, user, "-screensize",
+                 f"{SCREEN[0]}x{SCREEN[1]}", "-scenario", SCENARIO,
+                 "-debug", "2"),
+            cwd=workdir, env=env, stdout=f, stderr=subprocess.STDOUT)
+        try:
+            for _ in range(240):
+                text = log.read_text(errors="replace")
+                if "ingame_check: done" in text or proc.poll() is not None:
+                    break
+                time.sleep(0.5)
+            else:
+                raise SystemExit(f"timed out; see {log}")
+            if proc.poll() is not None:
+                raise SystemExit(f"the game quit; see {log}")
+            time.sleep(2)
+            xdo(env, "mousemove", str(SCREEN[0] // 2), str(SCREEN[1] // 2),
+                "click", "1")
+            for _ in range(3):
+                xdo(env, "key", "Escape")
+                time.sleep(0.2)
+            for jump, out in zip(jumps, outs):
+                screenshot(env, jump, out, crop, scale)
+        finally:
+            proc.kill()
+            proc.wait()
+    return re.findall(r"ingame_check: error: .*",
+                      log.read_text(errors="replace"))
 
 
 def main() -> None:
@@ -690,9 +706,6 @@ def main() -> None:
     if not binary.is_file():
         raise SystemExit(f"no graphical engine at {binary}; "
                          "`tools/a11y.py` in the engine says how to build it")
-    # the engine finds the pakset by name in its data directory
-    if not (workdir / "pak128").exists():
-        (workdir / "pak128").symlink_to(PAKDIR)
     if not a.no_make:
         make_pakset(makeobj)
     if a.any_year is not None:

@@ -322,12 +322,6 @@ a factor by height, by turn or by the place in a part
 lifts the share of pixels with the right colour from 54 to 55 % at most.
 Next move: add the missing parts to a vehicle that looks bare.
 
-**`ingame_check` stops every running game.**
-It runs `pkill -x simutrans` and shares the display `:99` and `~/simutrans`,
-so two sessions on one machine break each other's screenshots.
-Next move: stop the game by its own process id,
-and take a free display and a temporary home directory.
-
 **What the steam engines miss.**
 The parts of `steam.py` are plain, where pak128 shades each pixel:
 the wheels have no spokes and there is one rod where it drew two or three.
