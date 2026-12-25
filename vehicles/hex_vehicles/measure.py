@@ -2,10 +2,10 @@
 
     python3 -m vehicles.hex_vehicles.measure [--rev REV] [FAMILY|NAME ...]
 
-Writes one `specs/<family>.json` per directory in `FAMILIES`, or into them
-only the vehicles named, from the sheets of the commit `REV`, the last one
-that has them; the bake (`scene.py`) reads only those files, never the
-sheets.
+Writes one `specs/<family>.json` per directory in `FAMILIES`, except of the
+private cars (`fit.py`), or into them only the vehicles named, from the
+sheets of the commit `REV`, the last one that has them; the bake
+(`scene.py`) reads only those files, never the sheets.
 
 Four of the eight pak128 views show all that is measured, since a vehicle
 seen from straight ahead or straight aside is an elevation of itself:
@@ -482,9 +482,8 @@ def read_body(sheets: Sheets, keys, prefix, least):
                  for i in range(len(out))
                  if sheets.family in FRAMED),
                *((partial(plain_roofs, sheets, b_rgb, b_drawn, i), PLAIN)
-                 # the glass of a car leans in, so it is in its roof's rows
                  for i in range(len(out))
-                 if sheets.family != "citycars" and not rough),
+                 if not rough),
                *(partial(other_seams, i, paints)
                  for i, paints in enumerate(seams)),
                hung)
@@ -1090,8 +1089,6 @@ def daylight(build, views, spec) -> list[list[float]]:
 def freights(keys) -> list[str]:
     """The prefixes of an object's image keys, one per state it is drawn
     in: empty, then each freight."""
-    if "image[s]" in keys:
-        return ["image"]
     many = [f"freightimage[{i}]" for i in range(127)
             if f"freightimage[{i}][s]" in keys]
     return ["emptyimage"] + (many or (["freightimage"]
@@ -1109,15 +1106,16 @@ def measure(sheets: Sheets, keys) -> dict:
 
 
 def main() -> None:
+    families = [family for family in FAMILIES if family != "citycars"]
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--rev", default=REV)
     ap.add_argument("what", nargs="*", metavar="FAMILY|NAME",
-                    default=list(FAMILIES))
+                    default=families)
     args = ap.parse_args()
     left = set(args.what)
     SPECS.mkdir(exist_ok=True)
     with ProcessPoolExecutor() as pool:
-        for family in FAMILIES if left - set(FAMILIES) else args.what:
+        for family in families if left - set(families) else args.what:
             sheets = Sheets(args.rev, family)
             objects = [keys for keys in sheets.objects()
                        if keys["name"] not in SHIPS]

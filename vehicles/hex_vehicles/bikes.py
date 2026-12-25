@@ -1,7 +1,6 @@
 """The private cars that are none: a chopper, a trike and a policeman on
-his motorcycle.  Wheels, handlebar and rider are too thin to be measured
-as sections, so they are built like the motorcycles of the pedestrians;
-only where they stand comes from the measurements."""
+his motorcycle.  Wheels, handlebar and rider are thinner than a pixel, so
+they are built like the motorcycles of the pedestrians."""
 from __future__ import annotations
 
 from tools.threed.riders import STEEL, TYRE, motorcycle, rider, ring
@@ -64,15 +63,13 @@ def police() -> Body:
     return m
 
 
-BIKES = {"MOTO_RIDER_0": chopper, "MOTO_RIDER_1": trike,
-         "police_bike_0": police}
+# Name -> model, and where its middle is.
+BIKES = {"MOTO_RIDER_0": (chopper, -0.0775), "MOTO_RIDER_1": (trike, -0.0775),
+         "police_bike_0": (police, 0.0445)}
 
 
-def model(name: str, spec) -> Body | None:
-    if name not in BIKES:
-        return None
-    m = BIKES[name]()
-    middle = (spec["sections"][0]["s"][0] + spec["sections"][-1]["s"][1]) / 2
+def model(name: str) -> Body:
+    build, middle = BIKES[name]
     placed = Body()
-    placed.add(m, middle)
+    placed.add(build(), middle)
     return placed

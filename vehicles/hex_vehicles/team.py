@@ -140,11 +140,11 @@ def carriage(spec, closed: bool, wheels) -> Body:
     return m
 
 
-def fiacre(spec) -> Body:
+def fiacre() -> Body:
     """The small carriage among the private cars: a pair of horses, a
     driver and a passenger with a white hat in the deep seat behind."""
     m, pair = Body(), Body()
-    s0, s1 = spec["sections"][0]["s"][0], spec["sections"][-1]["s"][1]
+    s0, s1 = -0.155, 0.265
     for p in (-0.04, 0.04):
         animal(pair, 0.0, p, (156, 112, 94), (96, 66, 54), (128, 98, 86),
                False, 0.0)
@@ -168,8 +168,6 @@ def fiacre(spec) -> Body:
 
 
 def model(name: str, spec) -> Body | None:
-    if name == "Horse_Carriage_For_2_public":
-        return fiacre(spec)
     if name in TEAMS:
         return team(name, spec)
     if name in ("Horse_Carriage_1", "Horse_Carriage_2"):

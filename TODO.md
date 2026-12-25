@@ -288,10 +288,20 @@ is open in one of them only.
 The domes on a boiler are boxes of one colour (`Ceres`).
 Each coach is lit as its own drawing (`measure.daylight`),
 so one may be a little brighter in the sun than the next.
-The private cars were not measured again since `measure.py` reads the light:
-`specs/citycars.json` is of the reader before that.
 Next move: let `measure.end_walls` raise a section
 that the view from behind shows higher than the side view does.
+
+**Two descriptions of a vehicle.**
+The private cars are lists of parts of a few kinds (`kinds.py`, `cars.py`),
+the other families are measured sections (`measure.py`, `body.py`).
+Next move: write a kind for the coaches of `vehicles/rail-psg+mail`,
+which are the most alike, and compare the two by eye.
+
+**What the private cars miss.**
+The bed of a pickup is a lid of another colour, not a hollow,
+and the tarpaulin of `VS_T-813-cammo` is plain.
+Next move: give `kinds.pickup` a bed with four walls,
+as the engine shows it from above more than pak128 did.
 
 **Lettering on vehicles.**
 A band keeps a stretch of another colour from one pixel on,
