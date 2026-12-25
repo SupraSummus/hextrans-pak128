@@ -37,6 +37,9 @@ scene leaves it out of its views, as those in a `TO_HEX` or with
 a `Site.to_hex` do.
 Small things strewn about, the shoal of `fish_swarm`, hardly overlap
 however good they are: judge their size, number and colour by eye.
+A search that climbs the score hides small parts: it paints them like
+the wall, buries them or squeezes them flat.  Let it move a part, but keep
+the part's size and contrast.
 
 A scene says how its models lie on the original in `square_views()`,
 a `View` each.  One that lists `SITES` needs them only for those of which
