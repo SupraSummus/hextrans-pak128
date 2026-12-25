@@ -54,7 +54,6 @@ import argparse
 import importlib
 import math
 import os
-import re
 from concurrent.futures import ProcessPoolExecutor
 from functools import partial
 from pathlib import Path
@@ -73,7 +72,7 @@ from .render import Model, SquareCamera, face_shade
 from .sites import Site, models, scaled
 from .snow import snowed
 from .square_stitch import canvas, has_key, has_winter, keyed
-from .way_verify import lay_square_straight
+from .way_topology import StraightPath
 
 GRASS = (90, 130, 60, 255)
 RED, BLUE = (255, 0, 0, 255), (0, 90, 255, 255)
@@ -171,8 +170,11 @@ def sides(scene: str, name: str, turn: float = 0.0,
 # --- Ways ---------------------------------------------------------------------
 
 def _straight(cs, turn: float) -> Model:
+    a = math.radians(turn)
+    x, y = -math.sin(a) / 2, math.cos(a) / 2
+    cap = (-2 * y, 2 * x)
     m = Model()
-    lay_square_straight(cs, m, axis_yaw_deg=turn)
+    cs.paint_straight(m, StraightPath((-x, -y), (x, y), cap, cap))
     return m
 
 
@@ -186,11 +188,11 @@ def straights(path: str, cs, south: bool = False) -> list[View]:
             for key, turn in (("image[ns]", 0.0), ("image[ew]", 90.0))]
 
 
-def way_views(scene) -> list[View]:
-    """Of a scene that is one tier of a way, with a cross-section `CS`."""
-    dat = Path(scene.__file__).parent.with_suffix(".dat")
-    name = re.search(r"^name=(\S+)", dat.read_text(), re.M | re.I)[1]
-    return straights(f"{dat.relative_to(REPO)}/{name}", scene.CS)
+def tier_views(tiers: dict, root: Path) -> list[View]:
+    """The straights of each of `tiers`, by the stem of its `.dat` in
+    `root`, where the object has that name in any case."""
+    return [v for name, cs in tiers.items() for v in straights(
+        f"{root.relative_to(REPO)}/{name}.dat/{name}", cs)]
 
 
 # --- Comparing ----------------------------------------------------------------
@@ -199,8 +201,6 @@ def views(scene) -> list[tuple[View, ...]]:
     """What a scene has to compare, each as the views to take the best
     of."""
     own = [(v,) for v in getattr(scene, "square_views", tuple)()]
-    if hasattr(scene, "CS"):
-        own += [(v,) for v in way_views(scene)]
     if not hasattr(scene, "SITES"):
         return own
     done = {v.path for v, in own}

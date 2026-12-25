@@ -15,6 +15,8 @@ the vocabulary of the engine's
 """
 from __future__ import annotations
 
+import re
+from concurrent.futures import ProcessPoolExecutor
 from dataclasses import dataclass
 from functools import partial
 from itertools import product
@@ -22,6 +24,7 @@ from pathlib import Path
 
 from . import way_topology as wt
 from .bespoke import bake_atlas
+from .building_kit import rewrite_images
 from .hex_synth import HexGeom
 from .livery import render_owned
 from .render import HexCamera, Model, face_shade
@@ -155,3 +158,22 @@ def bake_way_atlases(cs: wt.CrossSection, *, out_dir: Path, name: str,
         lines += [f"{layer.key}{key}{k}={stem}.{i // cols}.{i % cols}{at}"
                   for i, (keys, _) in enumerate(cells) for key in keys]
     return lines
+
+
+def bake_tiers(tiers: dict[str, wt.CrossSection], root: Path, *,
+               layers: tuple[Layer, ...] = (Layer(),),
+               winter: bool = True) -> None:
+    """Bake each of `tiers`, by the stem of its `.dat` in `root`, where the
+    object has that name in any case, and key its cells there.  It has the
+    double ramps if the `.dat` says so."""
+    def double(name):
+        dat = (root / f"{name}.dat").read_text(errors="replace")
+        return re.search(r"^has_double_slopes=1", dat, re.M) is not None
+
+    with ProcessPoolExecutor() as pool:
+        jobs = {name: pool.submit(
+            bake_way_atlases, cs, out_dir=root, name=name, lone=True,
+            has_double_slopes=double(name), winter=winter, layers=layers)
+            for name, cs in tiers.items()}
+        for name, job in jobs.items():
+            rewrite_images(root / f"{name}.dat", {name: job.result()})

@@ -2,8 +2,8 @@
 
 Counterpart of `rail_tracks/rail_params.py` and `roads/road_params.py`,
 shared by the rail and road tunnels:
-every tunnel is a `TunnelParams` instance
-plus a short scene file that pipes it into `make_tunnel`.
+every tunnel is a `TunnelParams` instance,
+and the two scenes give their lists of them to `bake`.
 
 Engine spec is `tunnel_desc_t` in
 `hextrans/src/simutrans/descriptor/tunnel_desc.{h,cc}`:
@@ -40,7 +40,7 @@ HEX_TILE_RADIUS`).
 from __future__ import annotations
 
 import math
-import re
+from concurrent.futures import ProcessPoolExecutor
 from dataclasses import dataclass, replace
 from functools import partial
 from pathlib import Path
@@ -829,78 +829,41 @@ HEX_TURNS = {"n": 0.0, "s": 180.0, "ne": -60.0, "se": -120.0, "sw": 120.0,
              "nw": 60.0}
 
 
-
-class Portal:
-    """One tunnel's portal, rendered through either camera."""
-
-    def __init__(self, params: TunnelParams, out_dir: Path) -> None:
-        self.params = params
-        self.out_dir = out_dir
-
-    def square_views(self) -> list[View]:
-        """What `square_diff` compares: the portals pak128 drew."""
-        name = self.params.name
-        root = self.out_dir.relative_to(REPO)
-        return [View(f"{root}/{name}.dat/{name}", build,
-                     0, 1, key=f"image[{key}]", ambient=SquareCamera.ambient,
-                     winter=partial(build, winter=True))
-                for key, turn in SQUARE_TURNS.items()
-                for build in [partial(build_portal, self.params, SQUARE, turn,
-                                      SQUARE_VIEW)]]
-
-    def render_hex(self, low_edge: str, layer: str, winter: bool
-                   ) -> np.ndarray:
-        """Render one portal sprite through the hex camera, oriented so
-        the low edge / portal opening points along `low_edge`, under snow
-        in `winter`."""
-        camera = HexCamera()
-        m = build_portal(self.params, HEX, HEX_TURNS[low_edge],
-                         hex_view(camera.geom), winter)
-        return render_owned(m, camera, layer)
-
-    def hex_entries(self, winter: bool = False):
-        entries = []
-        for layer_name, layer in (("FrontImage", "front"),
-                                  ("BackImage", "back")):
-            for edge in HEX_TURNS:
-                entries.append(
-                    (f"{layer_name}[{edge}][{int(winter)}]",
-                     lambda edge=edge, layer=layer:
-                         self.render_hex(edge, layer, winter)))
-        return entries
+def square_views(tunnels, root: Path) -> list[View]:
+    """What `square_diff` compares: the portals pak128 drew."""
+    return [View(f"{root.relative_to(REPO)}/{p.name}.dat/{p.name}", build,
+                 0, 1, key=f"image[{key}]", ambient=SquareCamera.ambient,
+                 winter=partial(build, winter=True))
+            for p in tunnels for key, turn in SQUARE_TURNS.items()
+            for build in [partial(build_portal, p, SQUARE, turn, SQUARE_VIEW)]]
 
 
-def make_tunnel(params: TunnelParams, *, out_dir: Path):
-    """Wire one tunnel up for the hex bake and `square_diff`.
+def _cell(params: TunnelParams, turn: float, layer: str, winter: bool
+          ) -> np.ndarray:
+    camera = HexCamera()
+    return render_owned(build_portal(
+        params, HEX, turn, hex_view(camera.geom), winter), camera, layer)
 
-    Each tunnel's `scene.py` reduces to::
 
-        from pathlib import Path
-        from infrastructure.tunnel_params import RAIL_060_TUNNEL, make_tunnel
+def _bake(params: TunnelParams, root: Path) -> list[str]:
+    lines = []
+    for season, suffix in enumerate(("", WINTER)):
+        stem, entries = f"{params.name}_hex{suffix}", []
+        for row, layer in enumerate(("front", "back")):
+            for col, (edge, turn) in enumerate(HEX_TURNS.items()):
+                key = f"{layer.title()}Image[{edge}][{season}]"
+                entries.append((key, partial(
+                    _cell, params, turn, layer, season == 1)))
+                lines.append(f"{key}={stem}.{row}.{col}")
+        bake_atlas(out_png=root / f"{stem}.png", entries=entries,
+                   cols_per_row=len(HEX_TURNS))
+    return lines
 
-        bake_pakset, square_views = make_tunnel(
-            RAIL_060_TUNNEL, out_dir=Path(__file__).resolve().parent.parent)
 
-        if __name__ == "__main__":
-            bake_pakset()
-
-    `bake_pakset()` writes the hex atlas `<out_dir>/<name>_hex.png`
-    (6 columns in `HEX_TURNS`, row 0 = FrontImage, row 1 = BackImage),
-    `<name>_hex_winter.png` under snow, and their keys in the sibling .dat.
-    """
-    portal = Portal(params, out_dir)
-
-    def bake_pakset() -> None:
-        lines, n = [], len(HEX_TURNS)
-        for suffix, entries in (("", portal.hex_entries()),
-                                (WINTER, portal.hex_entries(winter=True))):
-            stem = f"{params.name}_hex{suffix}"
-            bake_atlas(out_png=out_dir / f"{stem}.png",
-                       entries=entries, cols_per_row=n)
-            lines += [f"{key}={stem}.{i // n}.{i % n}"
-                      for i, (key, _) in enumerate(entries)]
-        dat = out_dir / f"{params.name}.dat"
-        name = re.search(r"^name=(\S+)", dat.read_text(), re.M | re.I)[1]
-        rewrite_images(dat, {name: lines})
-
-    return bake_pakset, portal.square_views
+def bake(tunnels, root: Path) -> None:
+    """Write `<name>_hex.png` of each of `tunnels` and, under snow,
+    `<name>_hex_winter.png`, a row of fronts over one of backs, and key them
+    in `<name>.dat`."""
+    with ProcessPoolExecutor() as pool:
+        for p, job in [(p, pool.submit(_bake, p, root)) for p in tunnels]:
+            rewrite_images(root / f"{p.name}.dat", {p.name: job.result()})

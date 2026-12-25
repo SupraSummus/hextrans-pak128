@@ -1,12 +1,11 @@
 """Hex way topology builders parameterised on a `CrossSection`.
 
-Splits the asset-agnostic topology (where on the hex tile a stub /
-chord / V-bend / junction / axis-slope segment goes) from the
-asset-specific cross-section (rail's ballast bands + ties + rails;
-road's pavement slab; tram's pavement + rails; …).  Each builder
-calls back into the asset's `CrossSection.paint_straight` for the
-actual geometry emission, so adding a new way family is "subclass
-`CrossSection`, override one method".
+Splits the topology (where on the hex tile a stub / chord / V-bend /
+junction / axis-slope segment goes) from what the asset lays there.
+Each builder calls back into the asset's `CrossSection.paint_straight`,
+so a new family of tracks is a `CrossSection` with that one method; a
+way painted as one surface overrides `paint_edges` too
+(`way_surface.Painted`).
 
 All topology resolves to straight chord pieces — 60° bends are
 two-leg V-bends, not arcs, so the cross-section never sees a

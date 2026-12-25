@@ -23,10 +23,8 @@ from PIL import Image
 
 from infrastructure.airport_ways_items.hex_airways.scene import (
     WAYS, AirwaySurface)
-from infrastructure.rail_tracks.rail_params import RailCrossSection
-from infrastructure.rail_tracks.rail_120_tracks.scene import CS as RAILS
-from infrastructure.roads.road_050.scene import CS as TOWN_ROAD
-from infrastructure.roads.road_070.scene import CS as ROAD
+from infrastructure.rail_tracks.rail_params import RAIL_120, RailCrossSection
+from infrastructure.roads.road_params import ROAD_050, ROAD_070, RoadSurface
 from infrastructure.tram_tracks.hex_trams.scene import TIERS as TRAMS
 from landscape.grounds.back_wall.render import FACE_COLOR
 from landscape.grounds.sidewalk.render import BARE, render_sidewalk
@@ -258,7 +256,7 @@ def paved(*cells) -> np.ndarray:
 def town_road() -> np.ndarray:
     """A street between its pavements."""
     return paved(render_sidewalk(BARE, hex_synth.HexGeom()),
-                 render_flat(TOWN_ROAD, NE_SW))
+                 render_flat(RoadSurface(ROAD_050), NE_SW))
 
 
 def fixed() -> list[np.ndarray]:
@@ -269,16 +267,15 @@ def fixed() -> list[np.ndarray]:
     builds a town's road, and what a station serves."""
     runway = AirwaySurface(
         next(w for w in WAYS if w.stem == "modern_runway"))
-    tram = next(p for p in TRAMS if p.name == "tram_track_070_b")
     return [
         tile(height=2), arrow(tile(), True, "U"), arrow(tile(), False, "D"),
         button(), grid(), underground(False), underground(True),
         arrow(underground(True), True, x=24, y=15),
         arrow(underground(True), False, x=24, y=14),
-        remover(way=RAILS), remover(tile(climate=WATER)),
+        remover(way=RailCrossSection(RAIL_120)), remover(tile(climate=WATER)),
         remover(paved(render_flat(runway, NE_SW))),
-        remover(paved(render_flat(ROAD, NE_SW))),
-        remover(way=RailCrossSection(tram)), town_road(), coverage()]
+        remover(paved(render_flat(RoadSurface(ROAD_070), NE_SW))),
+        remover(way=TRAMS["tram_track_070_b"]), town_road(), coverage()]
 
 
 def cursor() -> Image.Image:
