@@ -90,9 +90,9 @@ A house that needs more is drawn by hand as `bodies` (`city_bodies.py`).
 What is left, the most seen first:
 - the worst by shape and colour together
   are the building sites `RES_06_15`, `RES_06_09`,
-  the wooden house `RES_20_01`, the L of `RES_00_12`, the cottage `RES_00_07`
+  the L of `RES_00_12`, the cottage `RES_00_07`
   (that one was drawn as a photograph and leans),
-  the fair `COM_06_03`, the watermill `IND_03_05`;
+  the fair `COM_06_03`;
 - pak128 drew the second side of the villas (`RES_15_15`, `RES_14_19`)
   as the mirror image of the first, and both sides of `RES_06_60` alike,
   so no model is close to both and `square_diff` keeps them near the top;
@@ -107,19 +107,15 @@ What is left, the most seen first:
   (`COM_11_57`, `COM_06_52`),
   and `RES_06_16` has a closed timber roof where pak128 shows the rafters;
 - forklifts and some hidden cars are missing (`IND_10_24`, `RES_06_03`),
-  and the tanks `IND_05_04` and `IND_07_04`
-  are still piles of boxes and drums;
-- 41 of the 352 houses and 30 of the 331 workplaces
-  are still boxes with window rows read off the picture
-  (`solids` other than `by hand` in `specs.json`), blurred where
-  the window finder failed (`RES_08_12`),
-  and another 35 and 69 are boxes by hand without `bodies`;
-- nine of those were tried as `bodies` and scored lower than their boxes,
-  so the boxes stayed: the windmill `IND_01_16`,
-  the mast and dish of `COM_10_12`,
-  the hotels `RES_01_50` and `RES_09_35`,
-  `RES_06_52`, `COM_00_08`, `COM_00_19`, `COM_07_05` and `IND_05_19`:
-  next measure the outline on the original before the details;
+- 17 of the 352 houses and 37 of the 331 workplaces
+  are still boxes without `bodies`,
+  17 of them with window rows read off the picture.
+  Each was looked at beside the original and reads well
+  (`RES_07_06` the least), so none is urgent;
+- the sphere of `IND_05_19` has rings but no meridians:
+  next a net of lines for `turned` in `city_things.py`;
+- the skittles on `COM_05_08` stand apart,
+  where pak128 has them lean out of one bunch;
 - six workplaces have no window at the back (`IND_08_16`);
 - the towers `COM_06_32` and those like it are smooth
   where pak128 has stained panels;
@@ -128,8 +124,6 @@ What is left, the most seen first:
   next a window of `city_bodies.py` that is as deep as it says;
 - the vines on their posts beside `RES_05_02` are missing,
   and the tree in front of `RES_02_15`;
-- the two boxes on the glass slope of `COM_11_59`
-  are misread from the lines between its panes;
 - the crowns of the trees are round and dense,
   where pak128 drew forked, airy ones (`RES_06_32`, `COM_11_33`):
   next a crown of several clumps in `tools/threed/trees.py`;
@@ -142,10 +136,7 @@ What is left, the most seen first:
 - signs that cannot be read in the original stay rectangles
   (`COM_00_05`, `COM_00_21`, `COM_01_21`, `COM_06_04`, `IND_07_18`).
 
-Next move: the tanks with the `silo` of `city_things.py`,
-as `IND_05_25` has it, then `RES_08_12`
-in the `bodies` of `RES_12_12` with paints of its own,
-as `RES_11_40` and `RES_06_47` are.
+Next move: the recessed window, since most of the slabs show it.
 
 **The game crashes when a town grows and a factory's origin is empty.**
 `stadt_t::check_bau_factory` calls `increase_industry_density(true)`
