@@ -10,9 +10,13 @@ import numpy as np
 from tools.threed.special_colours import SPECIAL, lit
 from tools.threed.sprite_diff import drawn_views, overlaid
 
-from .plane import FINS, NOSES, T_TAIL, TAILS, mounted, sheen
-from .reading import (Sheets, alike, bands, chosen, clusters, family_of,
-                      fit, fitted, tried)
+from .plane import (
+    BELLY, FINS, NOSES, T_TAIL, TAILS, THICK, engines, mounted, sheen,
+)
+from .reading import (
+    Laid, Sheets, alike, bands, chosen, clusters, family_of, fit, fitted,
+    nudged, tried,
+)
 from .scene import model
 
 # Discs of turning propellers, `[radius, colour]`.
@@ -69,7 +73,8 @@ def other_pods(spec):
     for size in (0.4, 0.5, 0.65, 0.9):
         for ahead in (0.05, 0.09, 0.13):
             for under in (-1.6, 0.0, 1.1, 1.6):
-                yield {**spec, "pods": [size, ahead, under]}
+                yield {**spec, "pods": [size, ahead, under,
+                                        spec["pods"][3]]}
 
 
 def other_girths(spec):
@@ -80,8 +85,11 @@ def other_girths(spec):
 
 
 def other_shapes(spec):
-    for shape in product(TAILS, NOSES):
-        yield {**spec, "shape": list(shape)}
+    """Other ends, the nose reaching further too: what slopes is taken for
+    shorter."""
+    s0, s1 = spec["s"]
+    for tail, nose, by in product(TAILS, NOSES, (0.0, 0.02, 0.04)):
+        yield {**spec, "shape": [tail, nose], "s": [s0, round(s1 + by, 3)]}
 
 
 def other_pod_colours(spec):
@@ -138,6 +146,210 @@ def levelled(build, views, spec) -> dict:
             factor = there[paint].mean() / max(here[paint].mean(), 1)
             spec = painted(lit(colour, min(factor, 255 / max(*colour, 1))))
     return spec
+
+
+def started(name, spec):
+    """`spec` with what no view shows as the reader first takes it."""
+    r = spec["r"]
+    _, places = engines(name)
+    return {**spec, "places": list(places),
+            "tail_up": round(spec["fin"][0] - 0.01 if re.search(T_TAIL, name)
+                             else 0.5 * r, 3),
+            "pods": [0.55, 0.05, 1.1, 0.15], "root": 0.0,
+            "marks": NO_MARKS}
+
+
+def steps(spec) -> list:
+    """What `nudged` moves of an aircraft: `(paths, by)`."""
+    def ends(part, k):
+        return ((part, k, 1),)
+    return [
+        ((("tail_up",),), 0.02), (ends("tail", 1) + ends("tail", 2), 0.02),
+        *(((("places", i),), 0.02) for i in range(len(spec["places"]))),
+        ((("pods", 1),), 0.02), ((("pods", 2),), 0.3), ((("pods", 0),), 0.06),
+        ((("pods", 3),), 0.02),
+        ((("root",),), 0.04), ((("rise",),), 0.015),
+        ((("lead", 1), ("trail", 1)), 0.015),
+        ((("trail", 1),), 0.015), ((("trail", 0),), 0.03),
+        ((("lead", 0),), 0.03),
+        ((("fin", 0),), 0.015), (ends("fin", 1), 0.015),
+        (ends("fin", 2), 0.015),
+        ((("fin", 1, 0),), 0.1), ((("fin", 2, 0),), 0.1),
+        (ends("tail", 1), 0.015), (ends("tail", 2), 0.015),
+        ((("tail", 0),), 0.01),
+        ((("s", 0),), 0.015), ((("s", 1),), 0.015), ((("r",),), 0.002),
+        ((("wide",),), 0.05), ((("span",),), 0.01),
+        *(((("hump", i),), by) for i, by in
+          ((0, 0.02), (1, 0.02), (2, 0.01)) if spec["hump"])]
+
+
+NO_MARKS = {part: [] for part in
+            ("port", "starboard", "fin_port", "fin_starboard", "wing")}
+MARK = 100              # as far from the paint of the model a mark is
+INK = 0.3               # as light, of the same hue: what is lighter is shade
+SPOT = 8                # px of one at least: less is no door and no word
+SPACE = 3               # px between the letters of a word at most
+
+
+def words(pixels) -> list[list]:
+    """The `(row, column)` that lie side by side, a list each."""
+    todo, out = set(pixels), []
+    while todo:
+        part = [todo.pop()]
+        for y, x in part:       # grows as it goes
+            near = {(y + dy, x + dx) for dy in (-1, 0, 1)
+                    for dx in range(-SPACE, SPACE + 1)} & todo
+            todo -= near
+            part += sorted(near)
+        out.append(sorted(part))
+    return sorted(out)
+
+
+def runs_of(pixels) -> list:
+    """The `{(row, column): colour}` as patches `[column, column, row, row,
+    colour]`, equal rows one below the other as one."""
+    out, open_ = [], {}
+    for y in sorted({y for y, _ in pixels}):
+        runs = []
+        for x in sorted(x for v, x in pixels if v == y):
+            if runs and runs[-1][1] == x and runs[-1][2] == pixels[y, x]:
+                runs[-1][1] = x + 1
+            else:
+                runs.append([x, x + 1, pixels[y, x]])
+        still = {}
+        for a, b, colour in runs:
+            patch = open_.get((a, b, colour))
+            if patch:
+                patch[3] = y + 1
+            else:
+                out.append(patch := [a, b, y, y + 1, colour])
+            still[a, b, colour] = patch
+        open_ = still
+    return out
+
+
+def stands_out(there, here) -> bool:
+    """Whether a pixel is a mark on such a paint: of another hue, or as dark
+    as ink.  The same hue a little darker or lighter is shade."""
+    if sum(abs(a - b) for a, b in zip(there, here)) < MARK:
+        return False
+    f = sum(there) / max(sum(here), 1)
+    return f < INK or sum(abs(a - min(f * b, 255))
+                          for a, b in zip(there, here)) > MARK / 2
+
+
+def marked(sheets, name, build, views, spec) -> dict:
+    """What the original has on the fuselage, the fin and the wing that the
+    model has not: letters, a cheat line, a door.  Each is read from one
+    view and stays if another shows it too."""
+    # A row of windows hardly darker than the paint is the shade of letters.
+    spec = {**spec, "windows": [w for w in spec["windows"] if not alike(
+        w[-1], _at(spec["paint"], w[0]), LETTERING)]}
+    unit, side, roof = sheets.unit, sheets.side, sheets.roof
+    r, z, body = spec["r"], BELLY + spec["r"], build(spec)
+    offset, gap = mounted(name, r)
+
+    def seen(heading, parts, off):
+        """What is unlike the model of what `parts` paint, as `runs_of` has
+        each, round the origin, but for the edge of the model, which may
+        lie `off` pixels."""
+        laid = Laid(views[heading], body, heading)
+        ref, got, cx, cy = laid.ref, laid.got, laid.cx, laid.cy
+        other = {**spec, **{part: masked(spec[part]) for part in parts}}
+        _, mark = overlaid(views[heading], build(other), heading)
+        on = (ref[..., 3] > 0) & (got != mark).any(-1)
+        for by, axis in product(range(1, off + 1), (0, 1)):
+            drawn = got[..., 3] > 0
+            on &= np.roll(drawn, by, axis) & np.roll(drawn, -by, axis)
+        px = [(y, x) for y, x in zip(*np.nonzero(on))
+              if stands_out(ref[y, x, :3].tolist(), got[y, x, :3].tolist())]
+        for part in words(px):
+            if len(part) >= SPOT:
+                labels, paints = clusters(
+                    [tuple(ref[y, x, :3]) for y, x in part])
+                yield [(a - cx, b - cx, cy - low, cy - high, colour)
+                       for a, b, high, low, colour in runs_of(
+                           {q: tuple(paints[k])
+                            for q, k in zip(part, labels)})]
+
+    def patch(place, colour, light):
+        """One in the light of its place."""
+        return [*(round(float(v), 3) for v in place),
+                colour if colour in SPECIAL else
+                lit(colour, 1 / (1 + spec["shine"] * (light - 1)))]
+
+    def on_body(way, a, b, y0, y1, colour):
+        low, high = ((y - z * side) / unit for y in (y0, y1))
+        return patch((*sorted((way * a / unit, way * b / unit)), low, high),
+                     colour, sheen(0.5 + (low + high) / 4 / r))
+
+    def on_fin(way, a, b, y0, y1, colour):
+        return patch((*sorted((way * a / unit, way * b / unit)),
+                      y0 / side - z, y1 / side - z), colour, sheen(0.0))
+
+    def on_wing(way, a, b, y0, y1, colour):
+        p = abs(a + b) / 2 / unit
+        up = z + offset + THICK / 2 + spec["rise"] * p / spec["span"]
+        s0, s1 = ((up * side - y) / roof for y in (y1, y0))
+        return patch((s0, s1, a / unit, b / unit), colour, 1.0)
+
+    bare = {h: overlaid(ref, body, h) for h, ref in views.items()}
+
+    def shown(part, heading, mark) -> bool:
+        """Whether a view but for `heading` has most of the `mark` where it
+        lies in the model, or a pixel beside it."""
+        found = build({**spec, "marks": {**NO_MARKS, part: mark}})
+        for h, (ref, got) in bare.items():
+            _, with_it = overlaid(views[h], found, h)
+            at = np.argwhere((with_it != got).any(-1))
+            if h == heading or len(at) < SPOT / 2:
+                continue
+            near = 0
+            for y, x in at:
+                ink, paint = (im[y, x, :3].astype(int)
+                              for im in (with_it, got))
+                px = ref[y - 1:y + 2, x - 1:x + 2, :3].astype(int)
+                miss = np.abs(px - ink).sum(-1)
+                near += ((miss < MARK)
+                         & (miss < np.abs(px - paint).sum(-1))).any()
+            if near > 0.7 * len(at):
+                return True
+        return False
+
+    marks = {part: [] for part in NO_MARKS}
+    # not what is between two wings
+    for part, heading, way, on, paints, off in (
+            ("port", "sw", -1, on_body, ("paint", "stern"), 1),
+            ("starboard", "ne", 1, on_body, ("paint", "stern"), 1),
+            ("fin_port", "sw", -1, on_fin, ("fin_colour",), 2),
+            ("fin_starboard", "ne", 1, on_fin, ("fin_colour",), 2),
+            *([] if gap else [("wing", "se", 1, on_wing, ("wing",), 1)])):
+        for word in seen(heading, paints, off):
+            mark = [on(way, *q) for q in word]
+            if shown(part, heading, mark):
+                marks[part] += mark
+    return {**spec, "marks": marks}
+
+
+def masked(value):
+    """`value` of a spec with one colour, of no paint, for every other."""
+    if not isinstance(value, (list, tuple)):
+        return value
+    if len(value) == 3 and all(isinstance(v, (int, np.integer))
+                               for v in value):
+        return [1, 2, 3]
+    return [masked(v) for v in value]
+
+
+def finished(sheets, keys, build, views, spec) -> dict:
+    """The `spec` once more, from what lies over the drawings already."""
+    way = steps(spec)
+    spec = nudged(build, views, spec, way, 2)
+    spec = fitted(build, views, spec, [other_shapes])
+    # The second time by half as much.
+    spec = levelled(build, views, nudged(build, views, spec, [
+        (paths, by / 2) for paths, by in way], 1))
+    return marked(sheets, keys["name"], build, views, spec)
 
 
 def _at(paint, up):
@@ -428,8 +640,8 @@ def measure_plane(sheets: Sheets, keys) -> dict:
         "tail_colour": chosen(tail_px or row),
         "fin": fin,
         "fin_colour": fin_colour,
-        "pods": [0.55, 0.05, 1.1], "pod_colour": pods,
-        "propeller": PROPELLERS[0]}
+        "pod_colour": pods, "propeller": PROPELLERS[0]}
+    spec = started(keys["name"], spec)
     build = partial(model, sheets.family, keys)
     views = drawn_views(sheets, keys, "emptyimage[%s]")
     # The strength of its light goes with how light its paint is.
@@ -441,5 +653,6 @@ def measure_plane(sheets: Sheets, keys) -> dict:
         other_tails, other_pods, other_pod_colours,
         tried("propeller", *PROPELLERS))))
     # Its paint is right only now, and with it what is seen on the paint.
-    return levelled(build, views, fitted(build, views, spec, (
-        tried("windows", windows(0.8), windows(0.88)),)))
+    return finished(sheets, keys, build, views, levelled(
+        build, views, fitted(build, views, spec, (
+            tried("windows", windows(0.8), windows(0.88)),))))

@@ -7,8 +7,8 @@ A ship under sail is a hull, masts, and two kinds of sails.  Those that
 stand along the ship, on a gaff, a boom or a stay, are flat, so a corner of
 one is its place in the side view.  Those across it hang from yards braced
 round to the wind, one over the other, and belly before them.  A ship tacks
-as it turns: in every heading the yards are braced to the side that shows
-more of the sails (`Tacking`), as pak128 has them from ahead."""
+as it turns (`Tacking`): the yards are braced to the side that shows more of
+the sails as it comes and less of them as it goes, as pak128 has them."""
 from __future__ import annotations
 
 import math
@@ -82,12 +82,12 @@ BRIG_FLAG = (-0.23, -0.165, 0.585, 0.635,
 BRIG_MASTS = ((0.038, 0.72), (-0.165, 0.65))
 SPANKER = ((-0.17, 0.065), (-0.385, 0.07), (-0.305, 0.50), (-0.17, 0.37))
 TOPSAILS = ((0.535, 0.112, 0.41, 0.130), (0.645, 0.080, 0.555, 0.104))
-TURNED = math.radians(60)
+TURNED = math.radians(76)
 
 
 def barque(mast: float, top: float) -> tuple:
     """A mast of the clipper with its six square sails."""
-    return mast, math.radians(40), tuple(
+    return mast, math.radians(52), tuple(
         (z + top, half, foot + top, wide) for z, half, foot, wide in (
             (0.255, 0.168, 0.150, 0.172), (0.365, 0.158, 0.265, 0.166),
             (0.470, 0.146, 0.375, 0.156), (0.565, 0.128, 0.480, 0.142),
@@ -183,10 +183,10 @@ SHIPS = {
             ((0.37, 0.785), (0.115, 0.81), (-0.15, 0.785), (-0.40, 0.66)),
             (((-0.41, 0.15), (-0.52, 0.16), (-0.50, 0.34), (-0.41, 0.50)),
              ((-0.385, 0.50), (-0.33, 0.30), (-0.32, 0.15), (-0.24, 0.16)),
-             *(((s + 0.02, 0.67), (s + 0.08, 0.40), (s + 0.165, 0.38))
+             *(((s + 0.02, 0.69), (s + 0.05, 0.38), (s + 0.22, 0.35))
+               for s in (-0.39, -0.15, 0.115)),
+             *(((s + 0.02, 0.45), (s + 0.04, 0.15), (s + 0.23, 0.15))
                for s in (-0.15, 0.115)),
-             *(((s + 0.02, 0.45), (s + 0.04, 0.15), (s + 0.16, 0.16),
-                (s + 0.16, 0.27)) for s in (-0.15, 0.115)),
              ((0.39, 0.46), (0.42, 0.20), (0.58, 0.19)),
              ((0.52, 0.50), (0.54, 0.30), (0.57, 0.21), (0.68, 0.19))),
             spars=(((0.52, 0.125), (0.685, 0.172)),
@@ -296,7 +296,9 @@ class Tacking(Body):
         port, starboard = (
             abs(math.cos(angle + way * self.turn - math.atan2(y, x)))
             for way in (1, -1))
-        return self.tacks[starboard > port + 1e-6].posed(angle, view, sun)
+        goes = math.cos(angle - math.atan2(y, x)) < -1e-6
+        return self.tacks[(starboard > port + 1e-6) != goes].posed(
+            angle, view, sun)
 
 
 def model(name: str) -> Body:

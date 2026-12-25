@@ -9,10 +9,10 @@ from operator import add
 import numpy as np
 
 from tools.threed.old_sheets import Directory
-from tools.threed.render import ELEV, PIXELS_PER_UNIT
+from tools.threed.render import ELEV, PIXELS_PER_UNIT, SQUARE_VIEW
 from tools.threed.special_colours import PLAYER, SPECIAL
 from tools.threed.sprite_diff import overlaid
-from tools.threed.sprite_kit import CELLS
+from tools.threed.sprite_kit import CELLS, SQUARE_ANGLES
 from tools.threed.square_diff import closeness, score
 
 from .scene import FAMILIES
@@ -201,11 +201,44 @@ def bands(rows, unit, most):
 def fit(build, views, spec) -> float:
     """How well the model of `spec` lies over all the views."""
     body = build(spec)
-    return np.mean([closeness(score(*overlaid(ref, body, h)))
+    return np.mean([closeness(score(*cropped(*overlaid(ref, body, h))))
                     for h, ref in views.items()])
 
 
+def cropped(ref, got):
+    """Both images without most of the empty canvas round them, which a
+    score takes long to look through."""
+    ys, xs = np.nonzero(np.maximum(ref[..., 3], got[..., 3]))
+    box = tuple(slice(max(v.min() - 2, 0), v.max() + 3) for v in (ys, xs))
+    return ref[box], got[box]
+
+
 GAIN = 0.002
+
+
+class Laid:
+    """A drawing with the model over it: what it has at a point of the
+    model."""
+
+    def __init__(self, ref, body, heading):
+        self.ref, self.got = overlaid(ref, body, heading)
+        raw = body.draw_square(heading, len(self.got))
+        self.cx, self.cy = (
+            np.nonzero(self.got[..., 3].any(k))[0][0]
+            - np.nonzero(raw[..., 3].any(k))[0][0] + len(raw) / 2
+            for k in (0, 1))
+        self.angle = SQUARE_ANGLES[heading]
+
+    def at(self, points) -> list:
+        """The colours there, None where nothing is drawn."""
+        s, p, z = np.moveaxis(np.asarray(points, float), -1, 0)
+        cos, sin = np.cos(self.angle), np.sin(self.angle)
+        screen = SQUARE_VIEW.screen(np.stack(
+            [cos * s - sin * p, sin * s + cos * p, z], -1), self.cx, self.cy)
+        x, y = (np.clip(np.floor(screen[..., k]).astype(int), 0,
+                        len(self.ref) - 1) for k in (0, 1))
+        return [[tuple(map(int, px[:3])) if px[3] else None for px in row]
+                for row in self.ref[y, x]]
 
 
 def fitted(build, views, spec, options):
@@ -229,3 +262,37 @@ def tried(key: str, *choices):
             yield {**spec, key: choice if not isinstance(choice, tuple)
                    else [*spec[key][:len(spec[key]) - len(choice)], *choice]}
     return option
+
+
+FINE = 0.0005           # what a step of `nudged` has to gain
+
+
+def nudged(build, views, spec, steps, rounds=3):
+    """`spec` with its measures moved a little at a time as long as the model
+    lies better: `steps` are `(paths, by)`, the places in the spec of what
+    moves together and how far, by turns until nothing does."""
+    def moved(at, path, by):
+        if not path:
+            return round(at + by, 4)
+        out = at.copy()
+        out[path[0]] = moved(at[path[0]], path[1:], by)
+        return out
+    best = fit(build, views, spec)
+    for _ in range(rounds):
+        before = best
+        for paths, by in steps:
+            for way in (by, -by):
+                gained = False
+                while True:
+                    other = spec
+                    for path in paths:
+                        other = moved(other, path, way)
+                    got = fit(build, views, other)
+                    if got <= best + FINE:
+                        break
+                    spec, best, gained = other, got, True
+                if gained:
+                    break
+        if best - before < FINE:
+            break
+    return spec

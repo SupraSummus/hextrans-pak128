@@ -212,14 +212,14 @@ def at(bands, share):
 
 def trough(m: Body, sec, half, high, stops, ends) -> None:
     """What a section that is open on top has in the place of a roof: the
-    rim of its boards, their insides and a floor `sec["bed"]` lower.  It
+    `rim` of its boards, their insides and a floor `sec["bed"]` lower.  It
     is `half(s)` wide and `high(s)` high, straight between the `stops`,
     and has an inner wall at those of its `ends` that are true."""
     s0, s1 = sec["s"]
     _, _, floor, runs = at(sec["roof"], 0.4)
     deep, wall = sec["bed"], at(sec["roof"], 0.8)[2] or floor
-    rim = max((c for c in (sec["side"][-1][2], sec["roof"][0][2],
-                           sec["roof"][-1][2]) if c), key=sum, default=wall)
+    edges = sec["side"][-1][2], sec["roof"][0][2], sec["roof"][-1][2]
+    rim = sec.get("rim") or max(filter(None, edges), key=sum, default=wall)
     for a, b in zip(stops, stops[1:]):
         za, zb = high(a), high(b)
         for way in (1, -1):

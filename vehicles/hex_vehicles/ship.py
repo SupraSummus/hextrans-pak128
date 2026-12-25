@@ -7,11 +7,12 @@ than the hull.  Sailing ships have a model of their own (`sail.py`)."""
 from __future__ import annotations
 
 import math
+from functools import partial
 
 from tools.threed.special_colours import lit
 from tools.threed.sprite_kit import Body, Shades
 
-from .body import bed_ends, main_colour, pieces, trough
+from .body import bed_ends, main_colour, pieces, sunlight, trough
 
 # Fraction of the length from the stern -> of the beam.
 STERNS = {
@@ -19,6 +20,7 @@ STERNS = {
     "pointed": ((0.0, 0.10), (0.04, 0.45), (0.10, 0.80), (0.18, 1.0)),
     "square": ((0.0, 0.92), (0.04, 1.0)),
     "sharp": ((0.0, 0.05), (0.10, 0.40), (0.20, 0.75), (0.32, 1.0)),
+    "blunt": ((0.0, 0.36), (0.02, 0.66), (0.05, 0.88), (0.10, 1.0)),
 }
 BOWS = {
     "slim": ((0.74, 1.0), (0.84, 0.84), (0.92, 0.52), (0.97, 0.24),
@@ -26,6 +28,7 @@ BOWS = {
     "full": ((0.84, 1.0), (0.91, 0.82), (0.96, 0.52), (1.0, 0.10)),
     "square": ((0.92, 1.0), (1.0, 0.86)),
     "sharp": ((0.62, 1.0), (0.76, 0.75), (0.88, 0.40), (1.0, 0.03)),
+    "blunt": ((0.88, 1.0), (0.95, 0.84), (0.98, 0.60), (1.0, 0.30)),
 }
 STACK = 0.13            # a house shorter than this is no house
 # Moving a wall in from the ship's side raises it on the screen as much as
@@ -46,10 +49,14 @@ PADDLES = {
 # half its width, top, paint, soot)`, the place in shares of the length.
 FUNNELS = {
     "RVg-Steam_Goods_Ship_0": (
-        (0.445, 0.030, 0.25, (91, 103, 82), (42, 48, 34)),
-        (0.605, 0.030, 0.25, (91, 103, 82), (42, 48, 34))),
+        (0.388, 0.030, 0.25, (91, 103, 82), (42, 48, 34)),
+        (0.550, 0.030, 0.25, (91, 103, 82), (42, 48, 34))),
     "RVg-Steam_Passanger_Ship_0": (
-        (0.440, 0.032, 0.27, (112, 33, 31), (72, 22, 20)),),
+        (0.44, 0.032, 0.27, (112, 33, 31), (72, 22, 20)),),
+    "MHz-C11C_Wood_Barge": ((0.106, 0.018, 0.30, (206, 196, 0), (34, 20, 8)),),
+    "MHz-C11C_Bulk_Barge": (
+        (0.106, 0.018, 0.30, (134, 22, 22), (50, 30, 26)),),
+    "MV_Balmoral": ((0.49, 0.040, 0.24, (206, 208, 208), (10, 10, 10)),),
 }
 # Tanks that lie on the deck, `(from, to, radius, height of the middle, paint,
 # deck, rail)`: the reader takes them for a hull as high.
@@ -87,7 +94,10 @@ UNDER = {
     "Willamette_Chief": {"deck": 0.06, "house": 0.5},
     "RVg-Steam_Goods_Ship_0": {"posts": [
         [s - 0.08, s + 0.08, 0.10, top, 0, 0.0, [246, 246, 220]]
-        for s, top in ((-0.40, 0.471), (-0.11, 0.56), (0.34, 0.471))]},
+        for s, top in ((-0.40, 0.471), (-0.15, 0.61), (0.34, 0.471))]},
+    "RVg-Steam_Passanger_Ship_0": {"posts": [
+        [s - 0.08, s + 0.08, 0.13, 0.471, 0, 0.0, [246, 246, 220]]
+        for s in (-0.37, -0.114, 0.375)]},
 }
 RED_BLADE, BLADE = (122, 74, 26), (58, 36, 18)
 
@@ -182,7 +192,7 @@ def gantry(m: Body, a, b, deck, top, p, solid, colour) -> None:
     side view behind its own end: a `solid` wall, or a beam on two legs."""
     top -= p * INSET
     if solid:
-        m.box(a, b, -p, p, deck, top, colour)
+        m.box(a, b, -p, p, min(deck, top - 2 * THIN), top, colour)
         return
     for q in (-p, p):
         m.box(a, b, q - THIN, q + THIN, deck, top, colour)
@@ -243,29 +253,48 @@ def beam(spec):
             [s0 + (s1 - s0) * t for t, _ in plan])
 
 
+def end_of(spec, s) -> tuple[float, float]:
+    """How near the stern and the bow a place is, amidships neither."""
+    s0, s1 = spec["sections"][0]["s"][0], spec["sections"][-1]["s"][1]
+    t = (s - s0) / (s1 - s0)
+    return max(0.28 - t, 0.0) / 0.28, max(t - 0.72, 0.0) / 0.28
+
+
+def sheer_of(spec, s) -> float:
+    """How high the deck is: the hull rises towards its ends."""
+    aft, ahead = end_of(spec, s)
+    (_, up_aft), (_, up_ahead) = spec["lines"]
+    return spec["deck"] + up_aft * aft + up_ahead * ahead
+
+
+def is_house(spec, sec) -> bool:
+    return max(sec["h"]) > spec["deck"] + 0.03 and "bed" not in sec
+
+
+def roof_of(spec, sec) -> float:
+    """How high the house on a section is: a wall that stands further in is
+    seen higher."""
+    share = sec.get("wide", spec["house"])
+    return max(sec["h"][0] + (1 - share) * spec["w"] / 2 * INSET,
+               spec["deck"] + 0.01)
+
+
 def build(spec) -> Body:
     m = Body()
+    if "light" in spec:
+        m.shown = sunlight(spec["light"])
     secs, w = spec["sections"], spec["w"]
     s0, s1 = secs[0]["s"][0], secs[-1]["s"][1]
     half, stops = beam(spec)
     deck = spec["deck"]
 
-    (over, up_aft), (rake, up_ahead) = spec["lines"]
-
-    def end(s):
-        """How near the stern and the bow a place is, amidships neither."""
-        t = (s - s0) / (s1 - s0)
-        return max(0.28 - t, 0.0) / 0.28, max(t - 0.72, 0.0) / 0.28
-
-    def sheer(s):
-        """The hull rises towards its ends."""
-        aft, ahead = end(s)
-        return deck + up_aft * aft + up_ahead * ahead
+    (over, _), (rake, _) = spec["lines"]
+    sheer = partial(sheer_of, spec)
 
     def on_hull(s, way, share):
         """The point of the hull this share of the way up at `s` of the
         deck, for the ends lean out over the water."""
-        aft, ahead = end(s)
+        aft, ahead = end_of(spec, s)
         lean = over * aft - rake * ahead
         return (s + (1 - share) * lean, way * half(s), share * sheer(s))
 
@@ -284,7 +313,7 @@ def build(spec) -> Body:
                     m.face([on_hull(a, way, low), on_hull(b, way, low),
                             on_hull(b, way, high), on_hull(a, way, high)],
                            colour, inside)
-        house = max(sec["h"]) > deck + 0.03 and "bed" not in sec
+        house = is_house(spec, sec)
         floor = sec["roof"] if not house else \
             [[0, 1, main_colour(middle["side"]), []]]
         depth = floor[-1][1] or w
@@ -345,8 +374,11 @@ def build(spec) -> Body:
                           z0 - down - 0.01, z1 - down, colour)
                 continue
             if across and across[0]:
-                gantry(m, a, b, deck, z1, across[0] * half((a + b) / 2),
-                       across[1], colour)
+                p = across[0] * half((a + b) / 2)
+                gantry(m, a, b, deck if bare(spec, a, b, z1) and base
+                       and not housed(spec, a, b)
+                       else max(deck, z0 - p * INSET), z1, p, across[1],
+                       colour)
                 continue
             piece(m, a, b, max(z0 - ROOT, deck) if base else z0, z1, colour,
                   tall(rig, a, b), spec["house"] * w / 2)
@@ -465,12 +497,21 @@ def build_house(m: Body, sec, w, share, deck, half, stops) -> None:
                         (q1, way * wide(q1), z(z1, q1)),
                         (q0, way * wide(q0), z(z1, q0))],
                        c or colour, ((q0 + q1) / 2, 0.0, deck))
-        for s, way in ((a, -1), (b, 1)):
-            p = wide(s)
-            m.face([(s, -p, z(z0, s)), (s, p, z(z0, s)), (s, p, z(z1, s)),
-                    (s, -p, z(z1, s))],
-                   colour or (runs[0][2] if runs else None),
-                   (s - way, 0.0, deck))
+        for s, way, end in ((a, -1, "back"), (b, 1, "front")):
+            if end not in sec:
+                p = wide(s)
+                m.face([(s, -p, z(z0, s)), (s, p, z(z0, s)), (s, p, z(z1, s)),
+                        (s, -p, z(z1, s))],
+                       colour or (runs[0][2] if runs else None),
+                       (s - way, 0.0, deck))
+    for s, way, end in ((a, -1, "back"), (b, 1, "front")):
+        # from the top down, from the left to the right of who sees it
+        p, high = -way * wide(s), ha if way < 0 else hb
+        for z0, z1, colour, runs in sec.get(end, ()):
+            for u, v, c in pieces(runs, colour):
+                m.face([(s, p * (1 - 2 * q), max(high - y, deck)) for q, y in
+                        ((u, z0), (v, z0), (v, z1), (u, z1))],
+                       c, (s - way, 0.0, deck))
     depth = sec["roof"][-1][1] or w
     for q0, q1, colour, runs in sec["roof"]:
         u, v = 1 - 2 * q0 / depth, 1 - 2 * q1 / depth
@@ -504,7 +545,11 @@ def model(name: str, spec) -> Body:
     if "Mail_Extension" in name:
         return Envelope(spec["w"])
     decked = next((start for start in DECKS if name.startswith(start)), None)
-    spec = {**spec, **UNDER.get(decked or name, {})}
+    under = UNDER.get(decked or name, {})
+    spec = {**spec, **under}
+    if "house" in under:
+        spec["sections"] = [{k: v for k, v in sec.items() if k != "wide"}
+                            for sec in spec["sections"]]
     s0 = spec["sections"][0]["s"][0]
     long = spec["sections"][-1]["s"][1] - s0
     if name in TANKS:

@@ -4,6 +4,7 @@ one does not tell: `measure.py` fits what follows from the freight of the
 from __future__ import annotations
 
 import itertools
+import re
 from functools import partial
 
 import numpy as np
@@ -12,7 +13,7 @@ from tools.threed.render import ELEV
 from tools.threed.sprite_diff import drawn_views
 
 from .body import flat
-from .reading import Sheets, fit
+from .reading import Laid, Sheets, chosen, clusters, fit
 from .scene import model
 
 # Goods that lie in an open body, and that may travel in a tank.
@@ -21,7 +22,9 @@ DUMPED, POURED = ("kohle", "grain"), ("milk", "cement", "concrete")
 # drawings than a closed box, whose paint is of what was drawn inside.
 SLACK = 0.1
 LIDS = 0.0             # the same of grain on a train, which may be covered
-HATCHES = 0.03         # the same of a ship: a hold may be shut
+# Barges that are a hold open from this share of their length to the bow;
+# the holds of the other ships are shut.
+HOLDS, HOLD = "MHz-[CP]11C", 0.26
 
 
 def refined(sheets: Sheets, keys, side, spec) -> dict:
@@ -29,7 +32,7 @@ def refined(sheets: Sheets, keys, side, spec) -> dict:
     `side`, with the shape its body has for them: open for coal, round
     vessels in a row or a tank for what is poured."""
     goods = keys.get("freight", "").lower()
-    if goods not in (*DUMPED, *POURED):
+    if "deck" in spec or goods not in (*DUMPED, *POURED):
         return spec
     build = partial(model, sheets.family, keys)
     views = drawn_views(sheets, keys, "emptyimage[%s]")
@@ -42,11 +45,8 @@ def refined(sheets: Sheets, keys, side, spec) -> dict:
         return best[2] if best and best[0] > fit(build, views, spec) - slack \
             else spec
     if goods in DUMPED:
-        slack = HATCHES if "deck" in spec else \
-            LIDS if goods == "grain" and not sheets.road else SLACK
-        return shaped(spec, other_beds(spec), slack)
-    if "deck" in spec:
-        return spec
+        lid = goods == "grain" and not sheets.road
+        return shaped(spec, other_beds(spec), LIDS if lid else SLACK)
     vats = shaped(spec, other_vats(side, sheets, spec), SLACK)
     return vats if vats is not spec else \
         shaped(spec, [{**spec, "round": level(spec)}], 0.0)
@@ -60,19 +60,61 @@ def level(spec) -> list[int]:
 
 
 def other_beds(spec):
-    """Open on top: a load or a floor lies lower than the boards round it,
-    in the hull of a barge as on a lorry."""
+    """Open on top: a load or a floor lies lower than the boards round
+    it."""
     own = level(spec)
     height = max(spec["sections"][own[0]]["h"])
     for deep in (0.03, 0.045, 0.06, 0.08):
         if deep > height - 0.015:
             break
-        other = {**spec, "sections": [
+        yield {**spec, "sections": [
             {**sec, "bed": deep} if i in own else sec
             for i, sec in enumerate(spec["sections"])]}
-        if "deck" in spec:
-            other["deck"] = round(height, 3)
-        yield other
+
+
+def with_hold(name: str, build, views, spec) -> dict:
+    """The `spec` of a ship, of the barges in `HOLDS` with their hold: its
+    floor, its walls and its rim in the paint they have in the views."""
+    if not re.search(HOLDS, name):
+        return spec
+    secs = spec["sections"]
+    s0, s1 = secs[0]["s"][0], secs[-1]["s"][1]
+    start = round(s0 + HOLD * (s1 - s0), 3)
+    longest = max(secs, key=lambda sec: sec["s"][1] - sec["s"][0])
+    deck, w = max(longest["h"]), spec["w"]
+    before = [{**sec, "s": [sec["s"][0], min(sec["s"][1], start)]}
+              for sec in secs if sec["s"][0] < start - 0.02]
+    before[-1]["s"][1] = start
+    # the far rim is no rigging
+    far = deck + w / 2 * float(np.tan(ELEV))
+    rig = [q for q in spec["rig"] if q[1] < start + 0.02 or q[3] > far + 0.05]
+
+    def opened(deep, floor, wall, rim):
+        return {**spec, "deck": deck, "plan": ["square", "square"],
+                "rig": rig, "sections": [*before, {
+                    **longest, "s": [start, s1], "h": [deck, deck],
+                    "bed": deep, "rim": rim, "roof": [
+                        [0.0, 0.7, floor, []], [0.7, 1.0, wall, []]]}]}
+
+    def seen(headings, places):
+        """What the views have there, the places on the left mirrored."""
+        return [px for h, way in headings for row in
+                Laid(views[h], build(spec), h).at(
+                    [[(s, way * p, z) for s, p, z in places]])
+                for px in row if px]
+    along = np.linspace(start + 0.1, s1 - 0.1, 30)
+    ends, sides = (("se", 1), ("nw", 1)), (("sw", 1), ("ne", -1))
+    wall = chosen(seen(sides, [(s, 0.01 - w / 2, deck - 0.02) for s in along]))
+    # posts stand on the rim, in another paint than its boards
+    labels, paints = clusters(seen(sides, [
+        (s, w / 2 - 0.005, deck + up) for s in along
+        for up in (-0.015, 0.0, 0.015, 0.03)]))
+    rim = max((c for i, c in enumerate(paints) if (labels == i).mean() > 0.07),
+              key=lambda c: sum(abs(x - y) for x, y in zip(c, wall)))
+    found = [opened(deep, chosen(seen(ends, [
+        (s, p, deck - deep) for s in along for p in (-0.05, 0.0, 0.05)])),
+        wall, rim) for deep in (0.06, 0.08, 0.1)]
+    return max(found, key=partial(fit, build, views))
 
 
 def crowns(top) -> list[tuple[int, int]]:
