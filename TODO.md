@@ -296,10 +296,25 @@ that the view from behind shows higher than the side view does.
 Written is a vehicle whose nose or bonnet sections cannot draw:
 the private cars (`cars.py`) and 26 heads and tails of trains (`heads.py`).
 The rest is measured (`measure.py`), and stays so where it looks right.
-Still measured, though broken to the eye,
-are bonneted and mixer lorries of `vehicles/road-cargo`.
-The steam engines and noses of `vehicles/rail-engines`,
-the end cars of a few trams and the three `yoshi_wup` monorails
+Still measured, though broken to the eye:
+
+- bonneted lorries: `Bulk_Truck_4`, `mja-Zil130-128set`, `PMNV_50_Mack`,
+  `PMNV-PB1970`, `PMNV_Concrete_Truck`, `Concrete_Truck_0`,
+  `Fluid_Truck_2`, `Fluid_Truck_3`, `Milk_Truck_1`, `Milk_Truck_2`,
+  the five `RVg_1064_White` and the two `VSYS_Tatra_138`;
+- old lorries with an open cab, whose windscreen became a post:
+  the `RVg-LK` ones but `Cooling`, and `Car_Transporter_1`;
+- tractors: the two `MHz_Tractor` and the two `Kord_TT`;
+- mixers: `Concrete_Truck_1` and `mja-20s_concretemixer`;
+- the cabs of `Goods_Truck_0` and `Goods_Truck_1`;
+- one by one: `Big_Erztruck`, `Steel_Truck_0` (its stakes),
+  `MHz_Grain_Trailer_0`, `RVg_Type_S_Cistern`, `Wood_Truck_1`,
+  `Cement_trailer_0` (its stripes);
+- all eleven `yoshi_wup` monorails, whose fronts are blank,
+  since pak128 drew them only from the side and on the slant.
+
+The steam engines and noses of `vehicles/rail-engines`
+and the end cars of a few trams
 have not been looked at with that question.
 Next move: a table for the lorries, with a cab, a bonnet and a load,
 as `kinds.py` has for the cars.
