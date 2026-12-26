@@ -1201,8 +1201,9 @@ def panelled(fr: Frame, colours, joint, split):
 class Shell:
     """A wall of `stone` along the deck, `thick`, whose outer face follows
     `profile` of `(half_w, z)` from the foot up; one that ends on the
-    middle of the way closes over it into a vault.  `openings` cut windows
-    through it, each `(z0, z1, share)`: between those heights `share` of
+    middle of the way closes over it into a vault, but not over a junction,
+    where no half of it meets another: that is open from the foot of the
+    ribs, the last of the `openings`.  These cut windows through it, each `(z0, z1, share)`: between those heights `share` of
     every bay, `pitch` long, is open.  It is as level as a tunnel, one that
     `stands` goes from the deck straight down to the ground, and one that
     runs `through` does not close a dead end."""
@@ -1237,6 +1238,9 @@ class Shell:
     def build(self, model, plan, half_w):
         outer, inner = self._section(plan.ground)
         closed = outer[-1][0] < 0.02
+        if closed and len(plan.ends) > 2:
+            closed, low = False, outer[:, 1] <= self.openings[-1][0]
+            outer, inner = outer[low], inner[low]
         sides = plan.through if self.through else plan.sides
         faces = [[sides(max(w, 0.002)) for w, _ in line]
                  for line in (outer, inner)]
