@@ -15,10 +15,10 @@ names another (`KINDS`).  What is on a shell is its fittings (`FITTINGS`).
 Paints are the names in `paints`: `[r, g, b]`, or a step of the owner's
 colours, "blue 5".  Shade comes from the light, and dirt from `wear`, the
 share by which the grains of all paints differ.  `like` takes over all that
-is not said, table by table; `false` drops a part, and `turned` is the
-other way round.  A part of the `load` is there when the vehicle carries
-something, or the goods it is `of`, and one that is `empty` when it carries
-nothing.
+is not said, table by table; `false` drops a part, `turned` is the other
+way round, and `shift` further forward by so much.  A part of the `load` is
+there when the vehicle carries something, or the goods it is `of`, and one
+that is `empty` when it carries nothing.
 """
 from __future__ import annotations
 
@@ -44,10 +44,10 @@ TOP = 99                # over any roof
 EAVES = 0.2             # of a roof over the walls
 VAULT = 0.7             # brighter, a slope to the sun
 UNDER = 0.35            # darker, what faces the ground
+GAP = 0.7               # the shade of a paint between two logs
 PAINTS = {"black": (12, 12, 12), "tyre": (12, 12, 12), "hub": (120, 120, 120),
-          "glass": (77, 77, 77), "gap": (48, 34, 16), "churn": CAN,
-          "lid": LID, "red": LAMP_RED, "white": LAMP_WHITE,
-          "yellow": LAMP_YELLOW}
+          "glass": (77, 77, 77), "churn": CAN, "lid": LID, "red": LAMP_RED,
+          "white": LAMP_WHITE, "yellow": LAMP_YELLOW}
 LAMPS = {LAMP_RED, LAMP_WHITE, LAMP_YELLOW}
 
 
@@ -337,8 +337,9 @@ def shell(k, of=Shell):
 # --- What is no shell --------------------------------------------------------
 
 def bed(k):
-    """Open on top: four boards `rim` thick round a `floor`, and a heap of
-    what it carries to `full`."""
+    """Open on top: four boards `rim` thick round a `floor`, their `inside`
+    in its paint if not said, and `full` so high of a heap of the goods it
+    carries, or with milk of churns."""
     own, rim = Shell(k), k.get("rim", 1)
     s0, s1, low, high = own.s0, own.s1, own.low, k["high"]
     inner = k["wide"] - 2 * rim
@@ -348,11 +349,14 @@ def bed(k):
              for a in (s0, s1 - rim)),
            box(k.get("floor", k["paint"]), s0, s1, inner, low, low + 1),
            # one sees the inside of the far boards in their shade
-           box(k.get("floor", k["paint"]), s0 + rim, s1 - rim, 0.1, low,
-               high - 0.4, p=inner / 2 - 0.05)]
-    if "full" in k:
+           box(k.get("inside", k.get("floor", k["paint"])), s0 + rim,
+               s1 - rim, 0.1, low, high - 0.4, p=inner / 2 - 0.05)]
+    if "full" in k and k["goods"] in LOADS:
         out.append(hull("load goods", (s0 + rim, inner, low + 1, k["full"]),
                         (s1 - rim, inner, low + 1, k["full"]), top=0.7))
+    if "full" in k and k["goods"] == "milk":
+        out += milk_churns(k | {"from": s0 + rim, "to": s1 - rim,
+                                "wide": inner, "low": low + 1})
     # on its flanks only, as a coat round it would close it
     return out + [[paint, [a, 1, *za], [b, 1, *zb], {"p": w / 2 - 0.5}]
                   for paint, (a, w, *za), (b, _, *zb), *_ in fittings(own)]
@@ -403,18 +407,20 @@ def posts(k):
 
 def logs(k):
     """`rows` of them, one on another, `across` in each, dark between."""
-    thick, gap = k["wide"] / k["across"], 0.9
-    many = 0.9 * thick * k["rows"]
-    return [box("gap", k["from"] + 0.5, k["to"] - 0.5, k["wide"] - thick,
-                k["low"], k["low"] + many - 0.5 * thick),
-            *(box(paint, k["from"] + more, k["to"] - more, thick - less,
-                  z + less / 2, z + thick - less / 2 - gap / 2, r=0.7,
-                  p=abs(p), only=1 if p >= 0 else -1)
-            for i in range(k["rows"]) for z in [k["low"] + 0.9 * thick * i]
-            for p in spread((thick - k["wide"]) / 2, (k["wide"] - thick) / 2,
+    room = k["wide"] / k["across"]
+    thick, half = 0.84 * room, room / 2
+    return [box(f"{k['paint']} gap", k["from"] + 0.5, k["to"] - 0.5,
+                k["wide"] - half, k["low"],
+                k["low"] + room * (k["rows"] - 0.12)),
+            *(box(paint, k["from"] + more, k["to"] - more, wide, z - wide / 2,
+                  z + wide / 2, r=0.7, p=abs(p), only=1 if p >= 0 else -1)
+            for z in spread(k["low"] + half,
+                            k["low"] + room * k["rows"] - half, k["rows"])
+            for p in spread(half - k["wide"] / 2, k["wide"] / 2 - half,
                             k["across"])
-            for paint, more, less in ((k["paint"], 0, 0),
-                                      (k.get("cut", k["paint"]), -0.1, 0.8)))]
+            for paint, more, wide in (
+                (k["paint"], 0, thick),
+                (k.get("cut", k["paint"]), -0.1, thick - 0.8)))]
 
 
 def coils(k):
@@ -459,7 +465,8 @@ def flush(k):
 def wheels(k):
     return [part for s in k["at"] for part in axles(
         s, k.get("high", 4), flush(k),
-        paints=(k.get("tyre", "tyre"), k.get("hub", "hub")))]
+        paints=(k.get("tyre", "tyre"), k.get("hub", "hub")),
+        tread=k.get("tread", 1))]
 
 
 def bogies(k):
@@ -505,7 +512,8 @@ def described(name) -> dict:
 
 def parts_of(spec, goods) -> list:
     turn = spec.get("turned", False)
-    out, whole = [], {k: spec[k] for k in ("from", "to", "wide") if k in spec}
+    out, whole = [], {"goods": goods} | {
+        k: spec[k] for k in ("from", "to", "wide") if k in spec}
     hidden = "load" if goods is None else "empty"
     for name, k in spec.items():
         what = name.split("_")[0]
@@ -513,7 +521,9 @@ def parts_of(spec, goods) -> list:
                 and k.get("of", goods) == goods:
             out += (GEAR.get(what) or KINDS[k.get("kind", "shell")])(
                 whole | (behind(k) if turn else k))
-    out = [p for p in out if goods in LOADS or p[0] != "load goods"]
+    far = spec.get("shift", 0)
+    out = [[paint, [a + far, *back], [b + far, *front], *more]
+           for paint, (a, *back), (b, *front), *more in out]
     return turned(out) if turn else out
 
 
@@ -562,6 +572,7 @@ def model(name, goods=None):
     """The model of a vehicle, empty or with these `goods`."""
     spec = described(name)
     own = PAINTS | {n: colour(p) for n, p in spec["paints"].items()}
+    own |= {f"{n} gap": lit(paint, GAP) for n, paint in own.items()}
     wear = spec.get("wear", 0)
     paints = {n: worn(p, wear) for n, p in own.items()}
     paints["load goods"] = LOADS.get(goods)

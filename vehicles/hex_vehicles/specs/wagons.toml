@@ -32,7 +32,7 @@ load.hood = {n = 11, wide = 1, paint = "rib"}
 
 [RVg_1994_container_car]
 like = "Goods_waggon_4"
-paints = {box = [204, 201, 196], top = [212, 212, 210], rib = [186, 184, 180], word = [160, 52, 56], low = [100, 98, 95]}
+paints = {box = [232, 229, 223], top = [250, 250, 250], rib = [222, 220, 216], word = [160, 52, 56], low = [100, 98, 95]}
 load.hood = {n = 11, wide = 1, paint = "rib"}
 load.stripe = {paint = "low", low = 4.6, high = 8}
 load.word.text = "COSCO"
@@ -77,7 +77,7 @@ load_front = {kind = "stack", from = 5, to = 25, low = 4, high = 13, paint = "li
 
 [Stahlwagen_0]
 like = "Bretterwagen"
-paints = {gap = [156, 125, 115], beam = [192, 161, 151]}
+paints = {beam = [192, 161, 151]}
 stakes = {at = [-10.6, 17.4], thick = 3, high = 6.4}
 load_back = false
 load_front = false
@@ -85,7 +85,7 @@ load = {kind = "logs", from = -18, to = 25, wide = 10.6, across = 4, rows = 2, l
 
 [Holzwagen]
 like = "Stahlwagen_0"
-paints = {gap = [120, 92, 44], beam = [184, 146, 62], cut = [240, 206, 110]}
+paints = {beam = [184, 146, 62], cut = [240, 206, 110]}
 stakes = {at = [-12, -9.6, 16, 18.4], thick = 1, high = 10}
 load = {across = 4, rows = 3, cut = "cut"}
 
@@ -108,7 +108,7 @@ bogies = {at = [-13.4, 20.4], long = 11}
 frame = {low = 3, high = 4.4, paint = "frame"}
 deck = {low = 4.4, high = 5.6, paint = "deck", ribs = {n = 9, wide = 1.4, paint = "rib"}, hood = {paint = "rib", n = 9, wide = 1.4}}
 load_stakes = {kind = "posts", n = 7, apart = 11, low = 4, high = 10, paint = "rib"}
-load = {from = -18.4, to = 26, wide = 9.6, low = 5.6, high = 11.4, paint = "wood", stripe = {paint = "gap", low = 7, high = 8}, stripe_top = {paint = "gap", low = 9, high = 10}, ribs = {at = [-11.4, 4, 19.4], wide = 1, paint = "frame"}}
+load = {from = -18.4, to = 26, wide = 9.6, low = 5.6, high = 11.4, paint = "wood", stripe = {paint = "gap", low = 7, high = 8}, stripe_top = {paint = "gap", low = 9, high = 10}, ribs = {at = [-11.4, 4, 19.4], wide = 1, paint = "frame"}, hood = {at = [-11.4, 4, 19.4], wide = 1, paint = "gap"}}
 
 # --- Flats with a stained deck ------------------------------------------------
 
@@ -166,7 +166,7 @@ bogies = {at = [-11, 18], long = 14}
 frame = {from = -19, to = 26, low = 2, high = 4, paint = "frame", roof = "plate"}
 ends = {kind = "posts", at = [-18.5, 25.5], apart = 8, low = 4, high = 7.4, paint = "rail"}
 buffer = {from = 26, to = 28, wide = 8, low = 2.4, high = 4, paint = "frame"}
-load = {kind = "coils", at = [-7, 16], thick = 8.6, wide = 5, low = 4, paint = "steel", core = "core"}
+load = {kind = "coils", at = [-7, 16], thick = 8.4, wide = 3.4, low = 4, paint = "steel", core = "core"}
 load_wedges = {kind = "posts", at = [-11, -3, 12, 20], apart = 7.6, low = 4, high = 6, thick = 2.2, paint = "rust"}
 
 [Stahlwagen_1]
@@ -206,7 +206,7 @@ deck = {to = 1, paint = "frame", hood = {n = 2, from = -11, to = -1, wide = 2, p
 deck_front = {from = 6, to = 20, low = 3, high = 4.4, paint = "frame", roof = "deck", hood = {n = 2, from = 8, to = 18, wide = 2, paint = "rust"}}
 stakes = {at = [-12, 0, 7, 19], high = 5.4}
 load_low = false
-load = {kind = "coils", at = [-6, 13], thick = 5.6, wide = 4, low = 4, paint = "steel", core = "core", ribs = false}
+load = {kind = "coils", at = [-6, 13], thick = 6.6, wide = 3.4, low = 4, paint = "steel", core = "core", ribs = false}
 
 [Stahlwagen_3]
 like = "Stahlwagen_2"
@@ -264,7 +264,7 @@ body = {low = 2.6, high = 12, arch = 1.6, paint = "wall", roof = "roof", eaves =
 
 [Cooling_wagon_2]
 like = "Goods_waggon_1"
-paints = {wall = [226, 226, 226], line = [166, 166, 166]}
+paints = {wall = [242, 242, 242], line = [166, 166, 166]}
 
 [Goods_waggon_2]
 from = -19
@@ -442,12 +442,14 @@ load = {from = -12, to = 22, wide = 8.4, low = 5, high = 8.4, arch = 1.4, paint 
 from = -9
 to = 26
 wide = 12
-paints = {wood = [48, 33, 24], rib = [32, 21, 14], blue = "blue 0", sack = [170, 132, 100], gap = [70, 53, 40], hub = [118, 118, 112]}
+paints = {wood = [48, 33, 24], rib = [32, 21, 14], blue = "blue 0", sack = [170, 132, 100], hub = [118, 118, 112]}
 wear = 0.08
 wheels = {at = [-2, 18.6], high = 3.8}
 frame = {low = 2.6, high = 4, paint = "blue"}
 bed = {kind = "bed", low = 4, high = 7.6, paint = "wood", floor = "rib", ribs = {n = 12, wide = 0.8, paint = "rib"}}
-load = {from = -8, to = 25, wide = 11, low = 6, high = 9.6, paint = "sack", ribs = {n = 5, wide = 1, paint = "gap"}, hood = {n = 5, wide = 1, paint = "gap"}, stripe = {paint = "gap", low = 6, high = 7.6}}
+load = {kind = "logs", from = -8, to = 2, wide = 11, across = 3, rows = 1, low = 6, paint = "sack"}
+load_middle = {kind = "logs", from = 3, to = 14, wide = 11, across = 3, rows = 1, low = 6, paint = "sack"}
+load_front = {kind = "logs", from = 15, to = 25, wide = 11, across = 3, rows = 1, low = 6, paint = "sack"}
 
 [SMC_Short_Grain_Car]
 like = "SMC_Medium_Grain_Car"
@@ -455,7 +457,9 @@ from = 2
 paints.blue = "blue 1"
 wheels.at = [7, 20]
 bed = {high = 6.8, ribs = {n = 8}}
-load = {from = 3, high = 8.8, ribs = {n = 4}, hood = {n = 4}}
+load = {from = 3, to = 9}
+load_middle = {from = 10, to = 17}
+load_front = {from = 18}
 
 # --- Others -------------------------------------------------------------------
 

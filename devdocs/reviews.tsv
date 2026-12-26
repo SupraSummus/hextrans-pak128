@@ -2076,7 +2076,7 @@
 2026-12-26	vehicles/rail-cargo/aceG-all.dat/aceG_Head	47db343adedb
 2026-12-26	vehicles/rail-cargo/aceG-all.dat/aceG_Tail	b994928c5533
 2026-12-26	vehicles/rail-cargo/autotransportwagen.dat/Autotransportwagen	3b46bc448947
-2026-12-26	vehicles/rail-cargo/big_bretterwagen.dat/Big_Bretterwagen	b4de94ae10ab
+2026-12-26	vehicles/rail-cargo/big_bretterwagen.dat/Big_Bretterwagen	d25e7792d109
 2026-12-26	vehicles/rail-cargo/bretterwagen.dat/Bretterwagen	7c375ee5b955
 2026-12-26	vehicles/rail-cargo/car_waggon_1.dat/Car_Waggon_1	4991efdca0dd
 2026-12-26	vehicles/rail-cargo/car_waggon_2.dat/Car_Waggon_2	62f3d75f5557
@@ -2088,7 +2088,7 @@
 2026-12-26	vehicles/rail-cargo/concretewagen_1.dat/Concretewagen_1	572078fe0404
 2026-12-26	vehicles/rail-cargo/cooling_wagon_0.dat/Cooling_wagon_0	f55c5535a9ef
 2026-12-26	vehicles/rail-cargo/cooling_wagon_1.dat/Cooling_wagon_1	9299ca288d22
-2026-12-26	vehicles/rail-cargo/cooling_wagon_2.dat/Cooling_wagon_2	5b5083227bf4
+2026-12-26	vehicles/rail-cargo/cooling_wagon_2.dat/Cooling_wagon_2	bc471b18c4fd
 2026-12-26	vehicles/rail-cargo/fluid_00_wood_barrels_wagon.dat/fluid_00_Wood_Barrels_Wagon	98957fe96641
 2026-12-26	vehicles/rail-cargo/fluid_01_iron_tanks_wagon.dat/fluid_01_Iron_Tanks_Wagon	f897231b11f8
 2026-12-26	vehicles/rail-cargo/fluid_02_csd-502_tank_wagon.dat/fluid_02_CSD-502_Tank_Wagon	42c5299d66bc
@@ -2104,8 +2104,8 @@
 2026-12-26	vehicles/rail-cargo/goods_waggon_3.dat/Goods_waggon_3	a643c51ca411
 2026-12-26	vehicles/rail-cargo/goods_waggon_4.dat/Goods_waggon_4	46fbae880baf
 2026-12-26	vehicles/rail-cargo/goods_waggon_5.dat/Goods_waggon_5	e0d004ea144d
-2026-12-26	vehicles/rail-cargo/holzwagen.dat/Holzwagen	4ba57b25b13a
-2026-12-26	vehicles/rail-cargo/holzwagen_0.dat/Holzwagen_0	73fb1ee36893
+2026-12-26	vehicles/rail-cargo/holzwagen.dat/Holzwagen	c1cfd4397937
+2026-12-26	vehicles/rail-cargo/holzwagen_0.dat/Holzwagen_0	1f926deb2e86
 2026-12-26	vehicles/rail-cargo/holzwagen_1.dat/Holzwagen_1	58b29ca827ec
 2026-12-26	vehicles/rail-cargo/milk_00_bottled_milk_wagon.dat/milk_00_bottled_milk_wagon	992c2932466c
 2026-12-26	vehicles/rail-cargo/milk_01_twin_barrel_wagon.dat/milk_01_twin_barrel_wagon	aa9a49ab6d28
@@ -2130,7 +2130,7 @@
 2026-12-26	vehicles/rail-cargo/rvg_1976_box_car.dat/RVg_1976_box_car	d0fc760b9fbf
 2026-12-26	vehicles/rail-cargo/rvg_1983_box_car.dat/RVg_1983_box_car	c1080f9b8ea3
 2026-12-26	vehicles/rail-cargo/rvg_1989_container_car.dat/RVg_1989_container_car	c6588f26abf9
-2026-12-26	vehicles/rail-cargo/rvg_1994_container_car.dat/RVg_1994_container_car	63997c43f2e9
+2026-12-26	vehicles/rail-cargo/rvg_1994_container_car.dat/RVg_1994_container_car	c4d7e69dec94
 2026-12-26	vehicles/rail-cargo/rvg_2000_container_car.dat/RVg_2000_container_car	d90794b0cff8
 2026-12-26	vehicles/rail-cargo/rvg_2006_container_car.dat/RVg_2006_container_car	fec12e132852
 2026-12-26	vehicles/rail-cargo/rvg_2011_container_car.dat/RVg_2011_container_car	7a2c1dad04bc
@@ -2145,12 +2145,12 @@
 2026-12-26	vehicles/rail-cargo/rvg_cooling_car.dat/RVg_Cooling_car	9feec2a41b6f
 2026-12-26	vehicles/rail-cargo/smc_early_grain_hopper.dat/SMC_Early_Grain_Hopper	6db3542334d7
 2026-12-26	vehicles/rail-cargo/smc_long_grain_hopper.dat/SMC_Long_Grain_Hopper	d6b8e6cd051f
-2026-12-26	vehicles/rail-cargo/smc_medium_grain_car.dat/SMC_Medium_Grain_Car	9beff5cec9f5
-2026-12-26	vehicles/rail-cargo/smc_short_grain_car.dat/SMC_Short_Grain_Car	5a4f25a2f4a9
-2026-12-26	vehicles/rail-cargo/stahlwagen.dat/Stahlwagen	6388e2f9b54a
-2026-12-26	vehicles/rail-cargo/stahlwagen_0.dat/Stahlwagen_0	fc173fcacde9
+2026-12-26	vehicles/rail-cargo/smc_medium_grain_car.dat/SMC_Medium_Grain_Car	904571afc05c
+2026-12-26	vehicles/rail-cargo/smc_short_grain_car.dat/SMC_Short_Grain_Car	14673b9a5293
+2026-12-26	vehicles/rail-cargo/stahlwagen.dat/Stahlwagen	d758b0fd21fe
+2026-12-26	vehicles/rail-cargo/stahlwagen_0.dat/Stahlwagen_0	f9b2f6299b09
 2026-12-26	vehicles/rail-cargo/stahlwagen_1.dat/Stahlwagen_1	928f8c25c8b6
-2026-12-26	vehicles/rail-cargo/stahlwagen_2.dat/Stahlwagen_2	b14235c37aa4
+2026-12-26	vehicles/rail-cargo/stahlwagen_2.dat/Stahlwagen_2	84a54947563e
 2026-12-26	vehicles/rail-cargo/stahlwagen_3.dat/Stahlwagen_3	21b16b2f23f6
 2026-12-25	vehicles/rail-engines/1benst134.dat/1Benst134	f7e6cdd22ac2
 2026-12-25	vehicles/rail-engines/1benst135t.dat/1Benst135t	a2856fd54977

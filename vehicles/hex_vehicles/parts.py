@@ -61,11 +61,12 @@ def text(paint, word, s, z, p, **more):
     return box(paint, s, s, 0, z, z, word=word, p=p, **more)
 
 
-def axles(s, d, p, row=(1, 0), paints=("tyre", "hub")):
-    """Wheels `d` high about `s`, one `p` from the middle on either side."""
+def axles(s, d, p, row=(1, 0), paints=("tyre", "hub"), tread=1):
+    """Wheels `d` high about `s`, one `p` from the middle on either side,
+    their tyre as thick as the `tread`."""
     return [box(paint, s - d / 2 + less, s + d / 2 - less, 1, less, d - less,
-                p=p + less / 10, wheel=True, row=row)
-            for less, paint in enumerate(paints)]
+                p=p + 0.1 * i, wheel=True, row=row)
+            for i, paint in enumerate(paints) for less in [i * tread]]
 
 
 def drum(paints, s0, s1, wide, low, high, flat=0.4, end=1.5):
