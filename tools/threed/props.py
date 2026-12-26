@@ -22,7 +22,7 @@ from .snow import kept_clear
 from .solids import (
     Frame, add_block, add_face, add_frustum, add_solid, add_spheroid)
 from .textures import (
-    clipped, cloud, courses, felt, lettering, sheeting, tin, weathered)
+    clipped, cloud, courses, felt, sheeting, tin, weathered)
 from .trees import MOUND, SKIRTS, SPINDLE, tree
 
 LEAVES = ((66, 112, 46), (84, 128, 52), (52, 96, 44), (104, 136, 58))
@@ -107,6 +107,12 @@ def rect(s0, s1, p0, p1):
     return [(s0, p0), (s1, p0), (s1, p1), (s0, p1)]
 
 
+def walls_of(s0, s1, p0, p1, t):
+    """The strips `t` wide inside the four sides of a rectangle."""
+    return ((s0, s1, p0, p0 + t), (s0, s1, p1 - t, p1),
+            (s0, s0 + t, p0, p1), (s1 - t, s1, p0, p1))
+
+
 def flat_block(model, fr: Frame, s0, s1, p0, p1, top, wall, *, z0=0.0,
                roof=(104, 102, 100), parapet=0.035, trim=None, wall_colour=None):
     """A block with a flat roof behind a parapet; `wall` paints all four
@@ -114,9 +120,7 @@ def flat_block(model, fr: Frame, s0, s1, p0, p1, top, wall, *, z0=0.0,
     c = wall_colour or (190, 186, 176)
     add_block(model, fr, s0, s1, p0, p1, z0, top, c, side_shader=wall,
               top_shader=felt(fr, roof))
-    t = 0.028
-    for a in ((s0, s1, p0, p0 + t), (s0, s1, p1 - t, p1),
-              (s0, s0 + t, p0, p1), (s1 - t, s1, p0, p1)):
+    for a in walls_of(s0, s1, p0, p1, 0.028):
         add_block(model, fr, *a, top, top + parapet, trim or c)
 
 
@@ -192,8 +196,7 @@ def ribbed(fr: Frame, base, *, pitch=0.054, dark=0.84, stain=None):
 
 
 def vaulted(model, fr: Frame, s0, s1, p0, p1, eave, rise, wall, roof, *,
-            z0=0.0, n=10, wall_colour=(190, 186, 176), tiles=None,
-            material=None):
+            z0=0.0, n=10, wall_colour=(190, 186, 176), tiles=None):
     """A block under an arched roof, its crown along `s`."""
     mid, half = (p0 + p1) / 2, (p1 - p0) / 2
     if eave > z0:
@@ -214,7 +217,7 @@ def vaulted(model, fr: Frame, s0, s1, p0, p1, eave, rise, wall, roof, *,
         (pa, za), (pb, zb) = ring[k], ring[k + 1]
         add_face(model, [fr.world(s0 - 0.02, pa, za), fr.world(s1 + 0.02, pa, za),
                          fr.world(s1 + 0.02, pb, zb), fr.world(s0 - 0.02, pb, zb)],
-                 roof, outward=inside, shader=paint, material=material,
+                 roof, outward=inside, shader=paint,
                  normals=[world_n(nrm[k])] * 2 + [world_n(nrm[k + 1])] * 2)
         for s in (s0, s1):
             add_face(model, [fr.world(s, pa, eave), fr.world(s, pb, eave),
@@ -256,14 +259,6 @@ def lying_tank(model, fr: Frame, s, p, z, length, r, colour, *, n=14,
                      material=material)
 
 
-def pipe(model, fr: Frame, points, w, colour, **kw):
-    """A pipe through `(s, p, z)` points of the frame."""
-    kw.setdefault("material", METAL)
-    pts = [fr.world(*q) for q in points]
-    for a, b in zip(pts, pts[1:]):
-        add_beam(model, a, b, w, colour, **kw)
-
-
 @kept_clear
 def hoop(model, fr: Frame, s, p, r, z, half, colour, n, material=None):
     """Round a tank, too narrow for snow; `half` its height from `z`."""
@@ -299,10 +294,10 @@ def steel_tank(model, fr: Frame, s, p, r, h, colour, *, z0=0.0, roof=0.18,
 
 # --- Trees --------------------------------------------------------------------
 
-def leafy(model, fr: Frame, s, p, h, *, colour=None, seed=0):
-    """A broad crown on a trunk."""
+def leafy(model, fr: Frame, s, p, h, *, r=None, colour=None, seed=0):
+    """A broad crown, `r` round, on a trunk."""
     rng = random.Random(f"{seed} {s:.3f} {p:.3f}")
-    tree(model, fr, s, p, h, 0.38 * h, colour or rng.choice(LEAVES))
+    tree(model, fr, s, p, h, r or 0.38 * h, colour or rng.choice(LEAVES))
 
 
 def poplar(model, fr: Frame, s, p, h, *, colour=(56, 164, 20)):
@@ -310,11 +305,18 @@ def poplar(model, fr: Frame, s, p, h, *, colour=(56, 164, 20)):
     tree(model, fr, s, p, h, 0.14 * h, colour, SPINDLE, foot=0.1)
 
 
-def fir(model, fr: Frame, s, p, h, *, r=None, colour=None, seed=0):
-    """A conifer, its lowest skirt `r` round."""
+def cypress(model, fr: Frame, s, p, h, *, r, colour=(58, 164, 24), z=0.0):
+    """A slim evergreen on a short trunk, standing on `z`."""
+    tree(model, fr, s, p, h, r, colour, SPINDLE, z=z, foot=0.12,
+         evergreen=True)
+
+
+def fir(model, fr: Frame, s, p, h, *, r=None, colour=None, seed=0, foot=0.1):
+    """A conifer, its lowest skirt `r` round, its trunk bare up to `foot`
+    of its height."""
     rng = random.Random(f"{seed} {s:.3f} {p:.3f}")
     tree(model, fr, s, p, h, r or 0.22 * h, colour or rng.choice(FIR),
-         SKIRTS, foot=0.1, evergreen=True)
+         SKIRTS, foot=foot, evergreen=True)
 
 
 def palm(model, fr: Frame, s, p, h, r, leaf, *, turn=0.0, fronds=5,
@@ -500,24 +502,6 @@ def truck(model, fr: Frame, s, p, *, a=0.0, cab=(180, 44, 38),
                       side_shader=sheeting(f, c, pitch=0.035))
 
 
-@kept_clear
-def digger(model, fr: Frame, s, p, *, a=0.0, colour=YELLOW):
-    """A tracked excavator, its arm along the frame."""
-    f = along(fr, s, p, a)
-    for side in (-1, 1):
-        add_block(model, f, -0.1, 0.1, side * 0.06 - 0.02, side * 0.06 + 0.02,
-                  0.0, 0.045, (52, 50, 48))
-    add_block(model, f, -0.09, 0.07, -0.06, 0.06, 0.05, 0.11, colour,
-              side_color=shade(colour, 0.84))
-    add_block(model, f, 0.01, 0.07, 0.0, 0.055, 0.11, 0.17, PANE)
-    add_block(model, f, 0.005, 0.075, -0.004, 0.06, 0.17, 0.18, colour)
-    pts = [(0.06, -0.02, 0.1), (0.17, -0.02, 0.24), (0.29, -0.02, 0.15),
-           (0.3, -0.02, 0.05)]
-    for q, r in zip(pts, pts[1:]):
-        add_beam(model, f.world(*q), f.world(*r), 0.026, colour)
-    add_block(model, f, 0.26, 0.33, -0.055, 0.015, 0.02, 0.07, (70, 66, 60))
-
-
 def container(model, fr: Frame, s, p, colour, *, z=0.0, length=0.4, w=0.075,
               h=0.15):
     add_block(model, fr, s - length / 2, s + length / 2, p - w, p + w, z,
@@ -582,37 +566,6 @@ def flag(model, fr: Frame, s, p, h, stripes, *, w=0.16, fh=0.1, a=0.0):
 
 def text_width(text, dot):
     return (5 * len(text) - 1) * dot
-
-
-def wall_sign(model, fr: Frame, text, at, along_axis, facing, z0, *, dot=0.022,
-              ink=(240, 236, 220), board=(150, 40, 34), off=0.014, pad=2,
-              bold=False, tall=1.05):
-    """`text` on the wall that faces `facing` (±1) along the other axis,
-    reading left to right from outside.  `at` is `(centre, wall)`: the
-    middle of the sign along `along_axis` (`"s"` or `"p"`) and where the
-    wall stands on the other one.  `board` None: the letters alone."""
-    mid, wall = at
-    # Outside a wall facing +s, `p` grows to the right; facing +p, `s`
-    # grows to the left.
-    right = facing if along_axis == "p" else -facing
-    width = text_width(text, dot)
-    start = mid - right * width / 2
-    half = width / 2 + pad * dot
-    z1 = z0 + 7 * dot * tall
-    paint = lettering(fr, text, ink, board, along=along_axis, start=start,
-                      z0=z0, dot=right * dot, bold=bold, tall=tall)
-    q = wall + facing * off
-    m = pad * dot * 0.7
-    if along_axis == "p":
-        pts = [(q, mid - half), (q, mid + half)]
-        inside = fr.world(wall - facing, mid, z0)
-    else:
-        pts = [(mid - half, q), (mid + half, q)]
-        inside = fr.world(mid, wall - facing, z0)
-    (a, b) = pts
-    add_face(model, [fr.world(*a, z0 - m), fr.world(*b, z0 - m),
-                     fr.world(*b, z1 + m), fr.world(*a, z1 + m)],
-             board or ink, outward=inside, shader=paint)
 
 
 # --- Terrain ------------------------------------------------------------------

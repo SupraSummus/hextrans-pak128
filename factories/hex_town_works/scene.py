@@ -19,10 +19,11 @@ from tools.threed.building_kit import ground
 from tools.threed.frame import Frame
 from tools.threed.hex_synth import hash_noise01
 from tools.threed.plot import (
-    box, edges, gateway, guard, lathe, limb, on_wall, plate, railing, sashes)
+    box, edges, gateway, guard, lathe, limb, on_wall, plate, railing, sashes,
+    wall_sign)
 from tools.threed.props import (
     PANE, along, fir, lying_tank, motorcar, pile, plot_of, rect, shade,
-    street_lamp, wall_sign, wheels)
+    street_lamp, walls_of, wheels)
 from tools.threed.render import METAL, Model
 from tools.threed.sites import Site, main
 from tools.threed.solids import (
@@ -47,12 +48,6 @@ def arched(a, b, z0, spring, rise, n=8):
     return [(a, z0), (b, z0)] + [
         (mid + half * math.cos(math.pi * k / n),
          spring + rise * math.sin(math.pi * k / n)) for k in range(n + 1)]
-
-
-def walls_of(s0, s1, p0, p1, t):
-    """The strips `t` wide along the four sides of a plan rectangle."""
-    return ((s0, s1, p0, p0 + t), (s0, s1, p1 - t, p1),
-            (s0, s0 + t, p0, p1), (s1 - t, s1, p0, p1))
 
 
 def parapet(model, strips, z0, z1, colour, shader, coping):
@@ -760,8 +755,8 @@ def autoshop3():
               z0 + 0.21, z0 + 0.235, SIGN_RED)
     add_block(model, FR, s - 0.03, s + 0.004, c + half - 0.3, c + half,
               z0 - 0.01, z0 + 0.02, SIGN_RED)
-    for facing, wall in ((1, s), (-1, s - 0.03)):
-        wall_sign(model, FR, "AUTO SHOP", (c, wall), "p", facing, z0 + 0.035,
+    for side, wall in (("s", s), ("back s", s - 0.03)):
+        wall_sign(model, FR, "AUTO SHOP", side, wall, c, z0 + 0.035,
                   dot=0.0185, ink=(24, 66, 108), board=(255, 255, 255),
                   off=0.006, pad=1, bold=True)
     for k in range(9):
@@ -955,7 +950,7 @@ def dairy(phase):
                     n=20, material=METAL)
         add_spheroid(model, FR, -0.85, p, 0.5, 0.11, STEEL_WHITE, dome=True,
                      rise=0.55, rings=5, n=20, material=METAL)
-        wall_sign(model, FR, "M", (p, -0.74), "p", 1, 0.3, dot=0.024,
+        wall_sign(model, FR, "M", "s", -0.74, p, 0.3, dot=0.024,
                   ink=(56, 146, 178), board=None, off=0.004)
     for z in (0.13, 0.18):
         limb(model, FR, [(-0.735, wall, z), (-0.735, 0.92, z)], 0.014,

@@ -16,13 +16,12 @@ from pathlib import Path
 import numpy as np
 
 from tools.threed.building_kit import add_beam, ground
-from tools.threed.factory_kit import (
-    SOOT, cylinder, log)
+from tools.threed.factory_kit import SOOT, log
 from tools.threed.plot import (
-    gabled, gateway, lathe, limb, on_wall, sashes)
+    gabled, gateway, lathe, limb, on_wall, pipe, sashes, wall_sign)
 from tools.threed.props import (
-    along, fir, forklift, hedge, pile, pipe, plot_of, rect, shade, street_lamp,
-    truck, wall_sign)
+    along, fir, forklift, hedge, pile, plot_of, rect, shade, street_lamp,
+    truck, walls_of)
 from tools.threed.render import METAL, Model
 from tools.threed.shaders import speckle_shader
 from tools.threed.sites import Site, main
@@ -173,7 +172,8 @@ def saegewerk():
                                     (0.52, 0.045, (110, 96, 116)),
                                     (0.525, 0.03, SOOT), (0.53, 0.0, SOOT)],
               n=10)
-    cylinder(model, FR, -1.0, -1.1, 0.034, 0.28, 0.47, (150, 98, 54), n=8)
+    add_frustum(model, FR, -1.0, -1.1, 0.034, 0.034, 0.28, 0.47,
+                (150, 98, 54), n=8)
     lathe(model, FR, -1.0, -0.56, [(0.3, 0.066, (44, 34, 40)),
                                    (0.45, 0.066, (150, 118, 142)),
                                    (0.5, 0.066, (178, 146, 168)),
@@ -292,9 +292,7 @@ def panelled(model, s0, s1, p0, p1, h, bays, storeys, *, skip=()):
     brick = masonry(FR, BRICK, h=0.025, w=0.06, vary=0.24)
     add_block(model, FR, s0, s1, p0, p1, 0.0, h, ROOF_BLUE, side_shader=brick,
               top_shader=felt(FR, ROOF_BLUE))
-    t = 0.03
-    for run in ((s0, s1, p0, p0 + t), (s0, s1, p1 - t, p1),
-                (s0, s0 + t, p0, p1), (s1 - t, s1, p0, p1)):
+    for run in walls_of(s0, s1, p0, p1, 0.03):
         add_block(model, FR, *run, h, h + 0.04, COPING, side_shader=brick)
     for side, wall, a, b, n in (("s", s1, p0, p1, bays[1]),
                                 ("back s", s0, p0, p1, bays[1]),
@@ -367,7 +365,7 @@ def moebelfabrik():
         north_lights(model, a, b, p0 + 0.04, p1 - 0.05, 0.585)
     on_wall(model, FR, "s", s1, (-1.02, -0.6), 0.38, 0.03, 0.28,
             (88, 116, 148))
-    wall_sign(model, FR, "MOEBEL", (-0.81, s1), "p", 1, 0.09, dot=0.02,
+    wall_sign(model, FR, "MOEBEL", "s", s1, -0.81, 0.09, dot=0.02,
               ink=(196, 214, 230), board=None, bold=True)
     hedge(model, FR, 1.03, 1.1, -1.0, -0.4, 0.09, (92, 160, 44))
     # Its loading bay, under an awning on the yard side.
@@ -602,8 +600,8 @@ def papierfabrik():
         c, d = feet[(k + 1) % 8]
         limb(model, FR, [(a, b, z0 * (k % 2)), (c, d, z0 * ((k + 1) % 2))],
              0.014, POST_BLUE)
-    cylinder(model, FR, -1.13, 0.2, 0.085, 0.0, 0.52, (176, 158, 116),
-             material=METAL)
+    add_frustum(model, FR, -1.13, 0.2, 0.085, 0.085, 0.0, 0.52,
+                (176, 158, 116), n=16, material=METAL)
     add_frustum(model, FR, -1.13, 0.2, 0.09, 0.01, 0.52, 0.57, TIN, n=14,
                 material=METAL)
     s0, s1, p0, p1 = -1.2, -0.9, 0.34, 0.84
@@ -648,8 +646,8 @@ def papierfabrik():
     tubes(model, 0.0, 0.26, 0.44, 0.56, grey)
     for k, s in enumerate(np.linspace(0.32, 0.96, 6)):
         for p in (0.56, 0.67):
-            cylinder(model, FR, s, p, 0.05, 0.0, 0.1 + 0.02 * (k % 2),
-                     (112, 118, 116), n=10)
+            add_frustum(model, FR, s, p, 0.05, 0.05, 0.0,
+                        0.1 + 0.02 * (k % 2), (112, 118, 116), n=10)
     round_log(model, 0.7, 0.78, 0.045, 0.56, 0.042, (226, 212, 176))
     tubes(model, 0.1, 1.02, 0.86, 1.08, grey)
     tubes(model, -0.62, -0.06, 1.0, 1.1, amber)

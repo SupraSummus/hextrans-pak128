@@ -34,8 +34,8 @@ from .city_bodies import add_bodies
 from .city_roofs import pitched
 from .city_things import thing
 from .hex_synth import HexGeom
-from .plot import PLOT
-from .props import motorcar, text_width, wall_sign
+from .plot import PLOT, wall_sign
+from .props import motorcar, text_width
 from .render import Model
 from .shaders import grid_shader, plaster
 from .square_diff import View
@@ -302,14 +302,15 @@ def _car(model, fr: Frame, c: dict):
     _add(model, car, TILE * c.get("z", 0.0))
 
 
+WALLS = {"S": "s", "N": "back s", "E": "back p", "W": "p"}
+
+
 def _sign(model, fr: Frame, t: dict):
     """The words of the original on a wall or, with `board`, on a board;
     `down` writes them from the top down, `post` stands them on one."""
     s, p, z, w, h = (TILE * t[k] for k in ("s", "p", "z", "w", "h"))
     side, text, board = t["side"], t["text"], t.get("board")
-    along = "p" if side in "SN" else "s"
-    at = (p, s) if along == "p" else (s, p)
-    facing = 1 if side in "SE" else -1
+    wall, at = (s, p) if side in "SN" else (p, s)
     if t.get("post"):
         add_block(model, fr, s - 0.045, s - 0.015, p - 0.015, p + 0.015,
                   0.0, z, (120, 120, 124))
@@ -320,7 +321,7 @@ def _sign(model, fr: Frame, t: dict):
         # Letters a third taller than drawn still read as the same word.
         lines, dot = [text], min(1.3 * h / 7.35, w / text_width(text, 1.0))
     for k, line in enumerate(lines):
-        wall_sign(model, fr, line, at, along, facing,
+        wall_sign(model, fr, line, WALLS[side], wall, at,
                   z + h * (len(lines) - 1 - k), dot=dot, ink=t["ink"],
                   board=board, off=0.012, pad=1)
 

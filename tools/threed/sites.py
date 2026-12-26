@@ -15,9 +15,9 @@ import numpy as np
 from .building_kit import (
     LAYOUTS, bake_tiles, outside_distance, preview, rewrite_images,
     set_layouts)
-from .factory_kit import outside_plot, set_smoke
 from .frame import Frame
 from .render import Model
+from .smoke import set_smoke
 from .snow import under_snow
 
 
@@ -111,6 +111,15 @@ def models(site: Site, snow=False,
                                k * mouth[2])
         out.append(model)
     return out, mouth
+
+
+def outside_plot(fr: Frame, half_s, half_p):
+    """True at the plan points outside a plot, where the images leave the
+    ground uncovered.  A point on its rim is covered."""
+    def outside(p):
+        s, q = fr.local(*p)
+        return abs(s) > half_s + 1e-6 or abs(q) > half_p + 1e-6
+    return outside
 
 
 def is_factory(dat: Path, name: str) -> bool:

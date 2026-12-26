@@ -4,10 +4,9 @@ one, each with its playground."""
 from __future__ import annotations
 
 from tools.threed.building_kit import ground
-from tools.threed.plot import (
-    box, broadleaf, cypress, gabled, lathe, limb, on_wall, palings, plate)
+from tools.threed.plot import box, gabled, lathe, limb, on_wall, palings, plate
 from tools.threed.props import (
-    along, hedge, motorcar, plot_of, shrub)
+    along, cypress, hedge, leafy, motorcar, plot_of, shrub)
 from tools.threed.render import LIT, Model
 from tools.threed.solids import (
     add_block, add_face, add_solid, add_spheroid)
@@ -88,7 +87,7 @@ def pink_house(model):
     for p0, p1, s, p in ((-1.7, -1.4, 0.92, -1.57), (-1.04, -0.76, 0.93, -0.9)):
         add_block(model, LOW, 0.8, 1.07, p0, p1, 0, 0.012, (132, 66, 36),
                   top_shader=soil)
-        cypress(model, LOW, s, p, 0.07, 0.42, (48, 152, 20))
+        cypress(model, LOW, s, p, 0.42, r=0.07, colour=(48, 152, 20))
     # Steps and rails at the other door.
     add_block(model, LOW, -0.95, -0.56, 0.37, 0.47, 0, 0.03, (150, 152, 150))
     add_block(model, LOW, -0.57, -0.51, 0.37, 0.5, 0, 0.06, (206, 206, 204))
@@ -153,7 +152,7 @@ def elementary_1():
         steel_swing(model, s, p, a)
     chute(model, 0.85, 1.09, 90)
     chute(model, 0.8, 1.6, 0)
-    broadleaf(model, LOW, -0.55, 1.26, 0.86, 0.33, (74, 86, 10))
+    leafy(model, LOW, -0.55, 1.26, 0.86, r=0.33, colour=(74, 86, 10))
     return model
 
 
@@ -365,5 +364,5 @@ def elementary_2():
     shrub(model, fr, -0.92, 1.0, 0.17, colour=(56, 78, 36))
     shrub(model, fr, -0.02, -1.08, 0.13, colour=(50, 70, 36))
     shrub(model, fr, 0.12, -1.06, 0.15, colour=(50, 70, 36))
-    broadleaf(model, fr, -0.8, -1.06, 0.72, 0.24, (70, 160, 30))
+    leafy(model, fr, -0.8, -1.06, 0.72, r=0.24, colour=(70, 160, 30))
     return model

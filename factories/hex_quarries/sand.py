@@ -13,10 +13,10 @@ import numpy as np
 
 from tools.threed.building_kit import add_beam
 from tools.threed.outline import depth
-from tools.threed.plot import gateway, limb, on_wall, sashes
+from tools.threed.plot import gateway, limb, on_wall, sashes, wall_sign
 from tools.threed.props import (
     along, person, pitched, rect, ring_solid, shade, turned_frame, vaulted,
-    wall_sign, wheel)
+    wheel)
 from tools.threed.render import GLASS, Model
 from tools.threed.solids import add_block, add_face, add_frustum
 from tools.threed.textures import cloud, felt, mesh, sheeting
@@ -178,7 +178,7 @@ def works(model):
     sashes(model, PIT, "back p", 1.71, [0.7], 0.08, 0.1, 0.08, **glass)
     sashes(model, PIT, "p", 1.36, [0.75, 0.95], 0.1, 0.1, 0.08, **glass)
     on_wall(model, PIT, "back p", 1.71, [0.85], 0.1, 0.0, 0.18, (216, 200, 60))
-    wall_sign(model, PIT, "SAND", (0.84, 1.71), "s", 1, 0.205, dot=0.0194,
+    wall_sign(model, PIT, "SAND", "back p", 1.71, 0.84, 0.205, dot=0.0194,
               ink=(240, 40, 46), board=(240, 238, 236))
     for a in range(3):
         t = 2.1 * a
@@ -215,10 +215,10 @@ def big_sign(model):
     """SUPER SAND, on both sides."""
     s0, s1, p, white = 0.31, 0.83, 2.41, (322, 320, 320)
     add_block(model, PIT, s0, s1, p - 0.01, p + 0.01, 0.03, 0.35, white)
-    for facing in (1, -1):
+    for side in ("back p", "p"):
         for text, z in (("SUPER", 0.195), ("SAND", 0.045)):
-            wall_sign(model, PIT, text, (0.57, p),
-                      "s", facing, z, dot=0.0194, ink=(240, 40, 46),
+            wall_sign(model, PIT, text, side, p, 0.57,
+                      z, dot=0.0194, ink=(240, 40, 46),
                       board=white, off=0.012, pad=1)
 
 

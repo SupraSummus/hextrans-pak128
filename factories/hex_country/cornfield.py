@@ -11,10 +11,9 @@ import math
 import numpy as np
 
 from tools.threed.building_kit import ground
-from tools.threed.factory_kit import fence
 from tools.threed.hex_synth import hash_noise01
 from tools.threed.outline import distance
-from tools.threed.plot import limb
+from tools.threed.plot import fence, limb
 from tools.threed.props import (
     along, old_pine, rect, ring_solid, shade, tractor, turned_frame, wheel)
 from tools.threed.render import GLASS, Model
@@ -145,9 +144,9 @@ def cornfield():
     harvester(model, -0.42, 0.7)
     trailer(model, -0.68, 1.13)
     tractor(model, FIELD, -0.29, 1.13, (22, 146, 26), HUB)
-    fence(model, [(FIELD.world(1.68, a, 0)[:2], FIELD.world(1.68, b, 0)[:2])
-                  for a, b in ((-1.83, 0.78), (1.06, 1.79))], (104, 92, 92),
-          h=0.11, post_every=0.25)
+    for a, b in ((-1.83, 0.78), (1.06, 1.79)):
+        fence(model, FIELD, [(1.68, a), (1.68, b)], (104, 92, 92), h=0.11,
+              step=0.25)
     for s in (1.5, 0.46, -0.6, -1.6):
         marker(model, s, 1.79)
     old_pine(model, FIELD, 1.27, 1.5, 0.74, a=135)

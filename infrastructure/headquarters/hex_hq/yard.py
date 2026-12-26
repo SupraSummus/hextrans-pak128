@@ -8,10 +8,9 @@ import math
 import numpy as np
 
 from tools.threed.drawn import area, band, drawn
-from tools.threed.plot import lathe, limb, on_wall, plate
+from tools.threed.plot import lathe, limb, on_wall, plate, wall_sign
 from tools.threed.props import (
-    along, flag, motorcar, pitched, rect, truck, turned_frame,
-    vaulted, wall_sign)
+    along, flag, motorcar, pitched, rect, truck, turned_frame, vaulted)
 from tools.threed.render import Model
 from tools.threed.sights import picnic
 from tools.threed.snow import SNOW
@@ -180,10 +179,10 @@ def nissen_hut(model, s0, s1):
     f, dot = along(FR, 0.0, mid, 90), 0.0185
     top = 0.02 + rise - 0.03
     blue, dark = (70, 210, 255), (26, 104, 170)
-    for d, facing, ink in ((0.0, 1, dark), (0.012, 1, dark), (0.024, 1, blue)):
-        wall_sign(model, f, "SIMUTRANS", (0.0, d - 0.03), "p", facing, top,
+    for d, ink in ((0.0, dark), (0.012, dark), (0.024, blue)):
+        wall_sign(model, f, "SIMUTRANS", "s", d - 0.03, 0.0, top,
                   dot=dot, ink=ink, board=None, off=0.0, bold=True)
-    wall_sign(model, f, "SNARTUMIS", (0.0, -0.031), "p", -1, top, dot=dot,
+    wall_sign(model, f, "SNARTUMIS", "back s", -0.031, 0.0, top, dot=dot,
               ink=dark, board=None, off=0.0, bold=True)
 
 

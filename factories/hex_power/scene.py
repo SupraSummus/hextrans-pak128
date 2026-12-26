@@ -31,10 +31,11 @@ from tools.threed.building_kit import AMBIENT, add_beam, rewrite_images
 from tools.threed.factory_kit import lattice_tower, warning_lights
 from tools.threed.hex_synth import hash_noise01
 from tools.threed.plot import (
-    aerial, dome, gabled, gateway, lathe, limb, on_wall, sashes)
+    aerial, dome, gabled, gateway, lathe, limb, on_wall, pipe, sashes,
+    wall_sign)
 from tools.threed.props import (
-    along, flat_block, lying_tank, pipe, plot_of, rect, ring_solid, shade,
-    turned_frame, vaulted, wall_sign)
+    along, flat_block, lying_tank, plot_of, rect, ring_solid, shade,
+    turned_frame, vaulted, walls_of)
 from tools.threed.render import (
     GLASS, LIT, METAL, HexCamera, Model, render, unit)
 from tools.threed.shaders import speckle_shader
@@ -86,8 +87,7 @@ def leaded(model, s0, s1, p0, p1, z, *, rim=0.07, z0=0.0, side=None):
     add_face(model, [FR.world(s, p, z - 0.029) for s, p in
                      rect(s0, s1, p0, p1)], LEAD, outward=FR.world(0, 0, -9),
              shader=glazing(FR, LEAD, BARS, s=0.2, p=0.13, w=0.12))
-    for r in ((s0, s1, p0, p0 + rim), (s0, s1, p1 - rim, p1),
-              (s0, s0 + rim, p0, p1), (s1 - rim, s1, p0, p1)):
+    for r in walls_of(s0, s1, p0, p1, rim):
         add_block(model, FR, *r, z - 0.03, z, TAR)
 
 
@@ -176,8 +176,8 @@ def old_powerplant():
     red = (176, 44, 26)
     for text, s, z in (("POWER PLANT", 0.055, 0.82), ("RUG", -0.31, 0.98),
                        ("CORP", 0.34, 0.98)):
-        wall_sign(model, FR, text, (s, -1.2), "s", -1, z, dot=0.0172,
-                  ink=red, board=None, bold=True)
+        wall_sign(model, FR, text, "p", -1.2, s, z, dot=0.0172, ink=red,
+                  board=None, bold=True)
     on_wall(model, FR, "p", -1.2, (0.29,), 0.33, 0.45, 0.66, (58, 64, 66))
     on_wall(model, FR, "p", -1.2, (0.17, 0.25, 0.33, 0.41), 0.055, 0.47, 0.64,
             (206, 216, 220), 0.012)
@@ -297,8 +297,7 @@ def boiler_house(model):
     add_block(model, fr, s0, s1, p0, p1, 0.0, z, BLOCKS,
               side_shader=masonry(fr, BLOCKS, h=0.05, w=0.2, vary=0.12),
               top_shader=felt(fr, (206, 208, 222)))
-    for r in ((s0, s1, p0, p0 + 0.02), (s0, s1, p1 - 0.02, p1),
-              (s0, s0 + 0.02, p0, p1), (s1 - 0.02, s1, p0, p1)):
+    for r in walls_of(s0, s1, p0, p1, 0.02):
         add_block(model, fr, *r, z, z + 0.02, (150, 150, 164))
     for r in ((-1.03, -0.68, 0.18, 0.32), (-1.03, -0.76, 0.43, 0.53)):
         add_block(model, fr, *r, z, z + 0.05, (28, 30, 38),

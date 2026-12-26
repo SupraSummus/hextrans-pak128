@@ -8,12 +8,10 @@ import math
 
 from tools.threed.building_kit import add_beam, wall_quad
 from tools.threed.drawn import area, band, drawn
-from tools.threed.factory_kit import fence
-from tools.threed.plot import limb
+from tools.threed.plot import fence, limb, netting
 from tools.threed.props import (
     along, motorcar, person, pitched, rect, ring_solid, turned_frame)
 from tools.threed.render import Model
-from tools.threed.sights import netting
 from tools.threed.snow import SNOW, kept_clear
 from tools.threed.solids import add_block, add_frustum
 from tools.threed.textures import felt, masonry, yard
@@ -225,9 +223,7 @@ def winter_life(model, fr):
     for line in ([(1.37, -1.18), (1.16, -1.08), (1.01, -0.41), (1.08, -0.09),
                   (1.47, 0.02)], [(1.12, -2.3), (1.26, -1.5)],
                  [(-2.17, -0.39), (-2.17, 0.56)], [(0.92, 2.85), (1.5, 2.8)]):
-        for a, b in zip(line, line[1:]):
-            netting(model, fr.world(*a, 0)[:2], fr.world(*b, 0)[:2], 0.1, net,
-                    posts=0.2)
+        netting(model, fr, line, 0.1, net, step=0.2)
     for k, (s, p, a) in enumerate((
             (-0.91, -2.7, 180), (0.2, -2.56, 160), (0.8, -0.75, 90),
             (0.1, 0.33, 0), (-0.25, 0.36, 0), (-1.98, 0.9, 90),
@@ -255,10 +251,9 @@ def ski_resort(snow=False):
          airy=True)
     cabin(model, fr)
     gate(model, fr)
-    for a, b in (((1.2, -1.86), (1.2, -1.52)), ((1.2, -1.12), (1.2, -0.64)),
-                 ((1.2, -0.64), (2.38, -0.64))):
-        fence(model, [(fr.world(*a, 0)[:2], fr.world(*b, 0)[:2])],
-              (134, 84, 40), h=0.075, post_every=0.09)
+    for run in ((1.2, -1.86), (1.2, -1.52)), ((1.2, -1.12), (1.2, -0.64),
+                                             (2.38, -0.64)):
+        fence(model, fr, run, (134, 84, 40), h=0.075, step=0.09)
     for s, p, a in ((-2.17, 0.12, 60), (-2.17, 0.27, 60), (0.42, 0.52, -20),
                     (0.58, 0.55, -20), (1.12, -1.04, -20)):
         waymark(model, fr, s, p, a)

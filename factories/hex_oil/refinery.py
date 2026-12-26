@@ -13,7 +13,7 @@ from tools.threed.building_kit import ground, wall_quad
 from tools.threed.factory_kit import SOOT, STEEL
 from tools.threed.plot import aerial, lathe, limb
 from tools.threed.props import (
-    along, bench, fir, hedge, lying_tank, pile, shade, truck, wheels)
+    along, bench, fir, hedge, lying_tank, pile, shade, truck, walls_of, wheels)
 from tools.threed.render import METAL, Model
 from tools.threed.shaders import speckle_shader
 from tools.threed.solids import add_block, add_frustum, add_spheroid, ngon
@@ -43,9 +43,7 @@ def stone_block(model, plan, z0, z1, *, wall=STONEWORK, roof=TERRACOTTA,
     add_block(model, FR, s0, s1, p0, p1, z0, z1, STONE, side_shader=wall,
               top_shader=speckle_shader(roof))
     if parapet:
-        t = 0.03
-        for a in ((s0, s1, p0, p0 + t), (s0, s1, p1 - t, p1),
-                  (s0, s0 + t, p0, p1), (s1 - t, s1, p0, p1)):
+        for a in walls_of(s0, s1, p0, p1, 0.03):
             add_block(model, FR, *a, z1, z1 + parapet, STONE,
                       side_shader=STONEWORK)
 

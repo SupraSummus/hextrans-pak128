@@ -3,7 +3,7 @@ through depot goes to.
 
 A model has three parts: the `floor`, always under a vehicle, the
 `roof`, always over it, and the `house`, whose half towards the camera
-is over it (as in `building_kit.cut_at_centre`).
+is over it, as in the depots.
 """
 from __future__ import annotations
 

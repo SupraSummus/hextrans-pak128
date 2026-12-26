@@ -224,7 +224,7 @@ and look at two rows with `PAK_RENDER=fine`.
 In a lit bake `render_tiles` darkens the open ground round a building
 (`render(ground=True)`),
 but the one-tile scenes that render a layer at a time
-(`bake_layers`, `cut_at_centre`: the stops, platforms, depots and hangars)
+(`bake_layers`: the stops, platforms, depots and hangars)
 leave `ground` off,
 so their canopies shade their own way but not the ground beside it.
 Next move: pass `ground=True` for the back layer of those scenes,

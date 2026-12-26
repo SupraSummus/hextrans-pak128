@@ -5,8 +5,8 @@ side like the terminal stops (see `infrastructure.road_stops.hex_terminals`).
 Each is a module of its own after the four sides pak128 drew, on the
 plot of `tools/threed/plot.py`, with the exit in the wall at `-p`; what
 they share is in `shell.py`.  The house stands across the tile centre,
-so it is cut there (`building_kit.cut_at_centre`): the camera side goes
-to `FrontImage`, over a vehicle inside, the rest to `BackImage`.
+so it is cut there (`render_layers`): the camera side goes to
+`FrontImage`, over a vehicle inside, the rest to `BackImage`.
 
     python3 -m infrastructure.depots_rail_road_tram.hex_depots.scene
     python3 -m infrastructure.depots_rail_road_tram.hex_depots.scene --preview out.png
@@ -22,10 +22,10 @@ from typing import Callable
 from infrastructure.road_stops.hex_terminals.scene import (
     FACES, ROAD_050, junction_preview)
 from tools.threed.building_kit import (
-    CAMERA, bake_layers, cut_at_centre, rewrite_images, set_layouts)
+    CAMERA, bake_layers, rewrite_images, set_layouts)
 from tools.threed.plot import PLOT
 from tools.threed.props import along
-from tools.threed.render import Model
+from tools.threed.render import Model, render
 from tools.threed.solids import Frame
 from tools.threed.square_diff import View
 from tools.threed.way import edge_frame
@@ -62,7 +62,9 @@ def model_of(d: Depot, face: str) -> Model:
 
 
 def render_layers(d: Depot, face: str):
-    return cut_at_centre(model_of(d, face), CAMERA)
+    model = model_of(d, face)
+    return {"back": render(model, CAMERA, plan_keep=lambda wx, wy: wy >= 0),
+            "front": render(model, CAMERA, plan_keep=lambda wx, wy: wy < 0)}
 
 
 def views(depots):

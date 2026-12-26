@@ -7,11 +7,11 @@ from __future__ import annotations
 import math
 
 from .building_kit import add_beam, wall_quad
-from .props import along, pitched, ring_solid, shade
+from .props import along, pitched, ring_solid, shade, walls_of
 from .shaders import speckle_shader
 from .solids import (
     Frame, add_block, add_face, add_frustum, ngon)
-from .textures import masonry, mesh, render_coat
+from .textures import masonry, render_coat
 
 GOLD = (222, 186, 70)
 
@@ -21,8 +21,7 @@ GOLD = (222, 186, 70)
 def crenels(model, fr: Frame, s0, s1, p0, p1, z, colour, *, h=0.05, t=0.035,
             pitch=0.1, shader=None):
     """Merlons round a rectangle, on top of a wall at `z`."""
-    for a0, a1, b0, b1 in ((s0, s1, p0, p0 + t), (s0, s1, p1 - t, p1),
-                           (s0, s0 + t, p0, p1), (s1 - t, s1, p0, p1)):
+    for a0, a1, b0, b1 in walls_of(s0, s1, p0, p1, t):
         along_s = a1 - a0 > b1 - b0
         length = a1 - a0 if along_s else b1 - b0
         n = max(2, round(length / pitch))
@@ -42,40 +41,6 @@ def ring_crenels(model, fr: Frame, s, p, r, z, colour, *, n=8, h=0.05):
         f = along(fr, s + r * math.cos(a), p + r * math.sin(a), math.degrees(a))
         w = r * 0.42 * 8 / n
         add_block(model, f, -0.03, 0.0, -w / 2, w / 2, z, z + h, colour)
-
-
-def slits(model, fr: Frame, s, p, r, z, colour=(44, 42, 44), *, n=6, h=0.07,
-          w=0.03):
-    """Windows round a round tower."""
-    for k in range(n):
-        f = along(fr, s, p, 360 * k / n + 15)
-        wall_quad(model, f, (r, -w / 2), (r, w / 2), z, z + h, 0.004, colour,
-                  (-1, 0))
-
-
-def round_tower(model, fr: Frame, s, p, r, h, colour, *, z0=0.0, roof=None,
-                roof_h=None, crown=False, n=16, flare=1.12, wall=None,
-                windows_at=()):
-    """A round tower: under a cone (`roof` its colour) or behind
-    battlements (`crown`)."""
-    wall = wall or masonry(fr, colour, h=0.045, w=0.09, vary=0.3)
-    add_frustum(model, fr, s, p, r * 1.04, r, z0, h, colour, n=n,
-                side_shader=wall)
-    top = h
-    if flare > 1:
-        add_frustum(model, fr, s, p, r, r * flare, h, h + 0.04, shade(colour, 0.9),
-                    n=n)
-        add_frustum(model, fr, s, p, r * flare, r * flare, h + 0.04, h + 0.09,
-                    colour, n=n, side_shader=wall)
-        top = h + 0.09
-    if crown:
-        ring_crenels(model, fr, s, p, r * flare * 0.98, top, colour)
-    if roof:
-        add_frustum(model, fr, s, p, r * flare * 1.14, 0.0, top,
-                    top + (roof_h or r * 2.4), roof, n=n,
-                    side_shader=speckle_shader(roof))
-    for z in windows_at:
-        slits(model, fr, s, p, r * 1.02, z)
 
 
 def dormer(model, fr: Frame, s, p, z, facing, wall, roof, *, w=0.09, h=0.1,
@@ -113,16 +78,14 @@ def steps(model, fr: Frame, s0, s1, p0, p1, h, colour=(196, 192, 182), n=4):
 
 
 def colonnade(model, fr: Frame, s, p0, p1, n, z0, z1, *, r=0.022,
-              colour=(228, 224, 212), axis="p"):
-    """Columns with bases and capitals in a row from `p0` to `p1` (or
-    along `s` when `axis` is `"s"`, `s` then the fixed `p`)."""
+              colour=(228, 224, 212)):
+    """Columns with bases and capitals in a row from `p0` to `p1`."""
     for k in range(n):
-        q = p0 + (p1 - p0) * k / max(n - 1, 1)
-        a, b = (s, q) if axis == "p" else (q, s)
-        add_frustum(model, fr, a, b, r, r * 0.86, z0, z1, colour, n=8)
+        p = p0 + (p1 - p0) * k / max(n - 1, 1)
+        add_frustum(model, fr, s, p, r, r * 0.86, z0, z1, colour, n=8)
         for z in (z0, z1 - 0.02):
-            add_block(model, fr, a - r * 1.3, a + r * 1.3, b - r * 1.3,
-                      b + r * 1.3, z, z + 0.02, colour)
+            add_block(model, fr, s - r * 1.3, s + r * 1.3, p - r * 1.3,
+                      p + r * 1.3, z, z + 0.02, colour)
 
 
 def arch_door(model, fr: Frame, a, b, inward, h, colour, surround, *, off=0.012,
@@ -185,18 +148,6 @@ def cross(model, fr: Frame, s, p, z, h=0.12, colour=GOLD, *, w=0.014):
              fr.world(s, p + h * 0.3, z + h * 0.66), w, colour)
 
 
-def crescent(model, fr: Frame, s, p, z, h=0.15, colour=GOLD, *, r=0.036,
-             w=0.016):
-    """A new moon `r` round on a pole, `h` tall in all, seen from `+s` and
-    open to the upper right."""
-    mid = z + h - r
-    add_beam(model, fr.world(s, p, z), fr.world(s, p, mid - r), w, colour)
-    arc = [fr.world(s, p + r * math.cos(a), mid + r * math.sin(a))
-           for a in (math.radians(80 + 32 * k) for k in range(9))]
-    for a, b in zip(arc, arc[1:]):
-        add_beam(model, a, b, w, colour)
-
-
 # --- Garden and square --------------------------------------------------------
 
 def rock(model, fr: Frame, s, p, r, h, colour=(140, 134, 124), *, a=0.0):
@@ -233,15 +184,3 @@ def picnic(model, fr: Frame, s, p, *, a=0.0, colour=(186, 44, 36), size=1.0):
         part(-0.05, 0.05, q - 0.006, q + 0.006, 0.0, 0.045,
              c=shade(colour, 0.7))
 
-
-def netting(model, a, b, h, colour, *, posts=0.4, z0=0.0):
-    """A tall netting fence between world plan points."""
-    n = max(1, round(math.dist(a, b) / posts))
-    for k in range(n + 1):
-        t = k / n
-        x, y = a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t
-        add_beam(model, (x, y, z0), (x, y, h), 0.013, colour)
-    add_beam(model, (*a, h), (*b, h), 0.011, colour)
-    pts = [(*a, z0), (*b, z0), (*b, h), (*a, h)]
-    for quad in (pts, pts[::-1]):
-        model.add_quad(quad, colour, shader=mesh(colour))

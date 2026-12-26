@@ -7,10 +7,9 @@ import math
 
 from tools.threed.building_kit import ground
 from tools.threed.plot import (
-    box, edges, gateway, lathe, limb, on_wall, plate, sashes)
+    box, edges, gateway, lathe, limb, on_wall, plate, sashes, wall_sign)
 from tools.threed.props import (
-    lying_tank, motorcar, rect, ring_solid, text_width, truck, turned_frame,
-    wall_sign)
+    lying_tank, motorcar, rect, ring_solid, text_width, truck, turned_frame)
 from tools.threed.render import Model
 from tools.threed.shaders import speckle_shader
 from tools.threed.solids import add_block, add_frustum
@@ -111,10 +110,10 @@ def green_roof(model, s0, s1, p0, p1, z, rise, signs, skirt=MINT):
              flags[k % 3])
     for text, s in signs:
         half = text_width(text, DOT) / 2 + 2 * DOT
-        for sgn, p in ((-1, p0), (1, p1)):
+        for side, p in (("p", p0), ("back p", p1)):
             add_block(model, f, s - half, s + half, p - 0.028, p + 0.028,
                       z - 0.01, z + 7.5 * DOT, LEAF)
-            wall_sign(model, f, text, (s, p), "s", sgn, z, dot=DOT,
+            wall_sign(model, f, text, side, p, s, z, dot=DOT,
                       ink=(226, 250, 240), board=LEAF, off=0.03)
 
 
@@ -193,8 +192,8 @@ def price_board(model):
     add_block(model, FR, s0 - 0.008, s1 + 0.008, p0 - 0.008, p1 + 0.008, 0.9,
               0.92, MINT, top_shader=speckle_shader((0, 84, 4)))
     m = (s0 + s1) / 2
-    for side, wall, way in (("back p", p1, 1), ("p", p0, -1)):
-        wall_sign(model, FR, "SP", (m, wall), "s", way, 0.71, dot=0.0165,
+    for side, wall in (("back p", p1), ("p", p0)):
+        wall_sign(model, FR, "SP", side, wall, m, 0.71, dot=0.0165,
                   ink=MINT, board=None, off=0.006, bold=True)
         plate(model, FR, side, wall, box(s0 + 0.05, s1 - 0.05, 0.27, 0.64),
               (0, 66, 2))

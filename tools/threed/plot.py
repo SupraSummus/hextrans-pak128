@@ -14,19 +14,19 @@ model over the original.
 from __future__ import annotations
 
 import math
+from functools import partial
 
 import numpy as np
 
 from .building_kit import APRON, add_beam, apron, ground, wall_quad
 from .hex_synth import hash_noise01
-from .props import along, pitched, rect, shade
-from .render import HEX_SUN_DIR, unit
+from .props import along, pitched, rect, shade, text_width
+from .render import HEX_SUN_DIR, METAL, unit
 from .shaders import speckle_shader
 from .sights import arch_door
 from .solids import (
     Frame, add_face, add_frustum, add_prism, add_solid, add_spheroid, ngon)
-from .textures import flowers, render_coat, seams, yard
-from .trees import SKIRTS, SPINDLE, tree
+from .textures import flowers, lettering, mesh, render_coat, seams, yard
 
 COBBLE = (144, 150, 132)
 SETTS = {"setts": 0.045, "grain": 0.55}     # its stones, light and dark
@@ -116,32 +116,6 @@ def bed_square(model, fr: Frame, colour=(108, 166, 50), **paint):
                  outward=fr.world(0, 0, -1), shader=bloom)
 
 
-def cypress(model, fr: Frame, s, p, r, h, colour=(58, 164, 24),
-            z=0.0):
-    """A slim evergreen on a short trunk, standing on `z`."""
-    tree(model, fr, s, p, h, r, colour, SPINDLE, z=z, foot=0.12,
-         evergreen=True)
-
-
-def pine(model, fr: Frame, s, p, h, r, colour, *, foot=0.1):
-    """A conifer, its trunk bare up to `foot` of its height."""
-    tree(model, fr, s, p, h, 1.3 * r, colour, SKIRTS, foot=foot, evergreen=True)
-
-
-def broadleaf(model, fr: Frame, s, p, h, r, colour=(62, 100, 44)):
-    """A tree `h` tall, its crown `r` round."""
-    tree(model, fr, s, p, h, r, colour)
-
-
-def railing(model, fr: Frame, s, p, r, z, h, colour, *, n=14):
-    """A round balustrade of posts and two rails, on `z`."""
-    ring = ngon(s, p, r, n)
-    for (a, b), (c, d) in zip(ring, ring[1:] + ring[:1]):
-        limb(model, fr, [(a, b, z), (a, b, z + h)], 0.012, colour)
-        for q in (h * 0.55, h):
-            limb(model, fr, [(a, b, z + q), (c, d, z + q)], 0.01, colour)
-
-
 # The walls, by the side of the frame they face, and their inward
 # directions: +s, -p and the two behind them.
 INWARD = {"s": (-1, 0), "p": (0, 1), "back s": (1, 0), "back p": (0, -1)}
@@ -181,20 +155,65 @@ def plate(model, fr: Frame, side, wall, pts, colour, *, off=0.006, **kw):
                  colour, outward=inside, **kw)
 
 
-def box(a, b, z0, z1):
-    return [(a, z0), (b, z0), (b, z1), (a, z1)]
+box = rect      # on a wall: `(t0, t1, z0, z1)`
+
+
+def wall_sign(model, fr: Frame, text, side, wall, at, z0, *, dot=0.022,
+              ink=(240, 236, 220), board=(150, 40, 34), off=0.014, pad=2,
+              bold=False, tall=1.05):
+    """`text` on the wall at `wall` on a `side` of `INWARD`, its middle
+    at `at`, reading left to right from outside.  `board` None: the
+    letters alone."""
+    # Seen from outside, `t` grows to the left on the two walls behind.
+    right = -1 if side.startswith("back") else 1
+    width, m = text_width(text, dot), pad * dot
+    half, z1 = width / 2 + m, z0 + 7 * dot * tall
+    paint = lettering(fr, text, ink, board, start=at - right * width / 2,
+                      along="s" if side.endswith("p") else "p", z0=z0,
+                      dot=right * dot, bold=bold, tall=tall)
+    plate(model, fr, side, wall,
+          box(at - half, at + half, z0 - m * 0.7, z1 + m * 0.7),
+          board or ink, off=off, shader=paint)
 
 
 def guard(model, fr: Frame, points, z, h, colour, *, w=0.011, step=0.12,
-          closed=True):
-    """Railings through plan `points` on a platform `z` high."""
+          closed=True, rails=(0.5, 1.0), rail=None):
+    """Railings through plan `points` on a platform `z` high: posts `w`
+    thick, `step` apart, and rails `rail` thick at shares of `h`."""
     for a, b in edges(points) if closed else zip(points, points[1:]):
         n = max(1, round(math.dist(a, b) / step))
         for k in range(n + 1):
             s, p = (a[i] + (b[i] - a[i]) * k / n for i in (0, 1))
             limb(model, fr, [(s, p, z), (s, p, z + h)], w, colour)
-        for q in (h * 0.5, h):
-            limb(model, fr, [(*a, z + q), (*b, z + q)], w, colour)
+        for q in rails:
+            limb(model, fr, [(*a, z + q * h), (*b, z + q * h)], rail or w,
+                 colour)
+
+
+def fence(model, fr: Frame, points, colour, *, h=0.07, step=0.18,
+          closed=False):
+    """A wooden fence on the ground through plan `points`."""
+    guard(model, fr, points, 0.0, h, colour, w=0.016, step=step,
+          closed=closed, rails=(0.45, 0.9), rail=0.01)
+
+
+def railing(model, fr: Frame, s, p, r, z, h, colour, *, n=14):
+    """A round balustrade on `z`, a post at each of its `n` corners."""
+    guard(model, fr, ngon(s, p, r, n), z, h, colour, w=0.012, step=math.inf,
+          rails=(0.55, 1.0), rail=0.01)
+
+
+def netting(model, fr: Frame, points, h, colour, *, step=0.4, z0=0.0):
+    """A tall fence of netting through plan `points`, from `z0` up to
+    `h`."""
+    guard(model, fr, points, z0, h - z0, colour, w=0.013, step=step,
+          closed=False, rails=(1.0,), rail=0.011)
+    wires = mesh(colour)
+    for a, b in zip(points, points[1:]):
+        quad = [fr.world(*q, z) for q, z in
+                ((a, z0), (b, z0), (b, h), (a, h))]
+        for q in (quad, quad[::-1]):
+            model.add_quad(q, colour, shader=wires)
 
 
 def sashes(model, fr: Frame, side, wall, at, w, z0, h, *, cols=2, rows=2,
@@ -283,10 +302,14 @@ def loft(model, f: Frame, rings, colour, *, n=10, **kw):
         add_solid(model, oval(*a), oval(*b), colour, **kw)
 
 
-def limb(model, f: Frame, points, w, colour):
-    """A beam `w` thick through `(s, p, z)` points."""
+def limb(model, f: Frame, points, w, colour, **kw):
+    """A beam `w` thick through `(s, p, z)` points.  `kw` goes to
+    `add_beam`."""
     for a, b in zip(points, points[1:]):
-        add_beam(model, f.world(*a), f.world(*b), w, colour)
+        add_beam(model, f.world(*a), f.world(*b), w, colour, **kw)
+
+
+pipe = partial(limb, material=METAL)
 
 
 def polished(centre, r, base):
@@ -374,10 +397,9 @@ def slab(model, fr: Frame, rect, colour):
              shader=yard(fr, colour, setts=0.045, grain=0.3))
 
 
-def ladder(model, fr: Frame, a, b, z0, z1, colour=(44, 58, 86), *, w=0.05,
-           step=0.05):
+def ladder(model, fr: Frame, a, b, z0, z1, colour=(44, 58, 86), *, w=0.05):
     """A ladder on plan point `a`, its rungs towards `b`."""
-    d = math.dist(a, b)
+    d, step = math.dist(a, b), 0.05
     far = tuple(u + (v - u) * w / d for u, v in zip(a, b))
     for q in (a, far):
         limb(model, fr, [(*q, z0), (*q, z1)], 0.014, colour)

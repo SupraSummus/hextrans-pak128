@@ -7,9 +7,9 @@ from __future__ import annotations
 from factories.hex_heavy.parts import artic, mast_lamp, plated, stack
 from tools.threed.building_kit import ground
 from tools.threed.plot import (
-    INWARD, arches, box, lathe, limb, on_wall, palings, plate, sashes)
-from tools.threed.props import (
-    along, forklift, motorcar, rect, turned_frame, wall_sign)
+    INWARD, arches, box, lathe, limb, on_wall, palings, plate, sashes,
+    wall_sign)
+from tools.threed.props import along, forklift, motorcar, rect, turned_frame
 from tools.threed.render import Model
 from tools.threed.solids import (
     add_block, add_face, add_solid, add_spheroid)
@@ -167,7 +167,7 @@ def portal(model):
     add_block(model, FR, 0.36, 0.92, BAY, BAY + 0.065, 0.53, 0.56, STONE)
     plate(model, FR, side, BAY + 0.05, box(0.42, 0.86, 0.36, 0.52), (96, 74, 78),
           off=0.004)
-    wall_sign(model, FR, "1909", (0.64, BAY + 0.05), "s", 1, 0.375, dot=0.02,
+    wall_sign(model, FR, "1909", "back p", BAY + 0.05, 0.64, 0.375, dot=0.02,
               ink=(236, 218, 214), board=(96, 74, 78), off=0.008)
     wood = (156, 92, 24)
     plate(model, FR, side, BAY, box(0.46, 0.82, 0.0, 0.34), wood, off=0.034)
@@ -277,7 +277,7 @@ def tanks(model):
             limb(model, FR, [(s + 0.04, p - 0.2, h), (s + 0.04, p - 0.28, h),
                              (s + 0.14, p - 0.28, h), (s + 0.14, p - 0.2, h)],
                  0.012, (150, 148, 148))
-        wall_sign(model, along(FR, s, p, 30), "TK", (0.0, r), "p", 1, z + 0.46,
+        wall_sign(model, along(FR, s, p, 30), "TK", "s", r, 0.0, z + 0.46,
                   dot=0.019, ink=(206, 160, 158), board=None, off=0.004)
     for s in (0.1, -0.2, -0.5):
         lathe(model, FR, s, -1.45, [(TOP, 0.1, (232, 232, 232)),

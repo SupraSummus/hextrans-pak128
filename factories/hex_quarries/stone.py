@@ -8,9 +8,8 @@ from __future__ import annotations
 
 import numpy as np
 
-from tools.threed.factory_kit import fence
 from tools.threed.outline import depth
-from tools.threed.plot import limb, on_wall, sashes
+from tools.threed.plot import fence, limb, on_wall, sashes
 from tools.threed.props import (
     along, rect, ring_solid, shrub, tin_shed, turned_frame)
 from tools.threed.render import GLASS, Model
@@ -123,9 +122,7 @@ def stone_quarry():
     centre = RIM.mean(0)
     line = [tuple(q + 0.07 * (q - centre) / np.hypot(*(q - centre)))
             for q in RIM[:-1]]
-    fence(model, [(QUARRY.world(*a, 0)[:2], QUARRY.world(*b, 0)[:2])
-                  for a, b in zip(line, line[1:])], (26, 24, 24), h=0.12,
-          post_every=0.28)
+    fence(model, QUARRY, line, (26, 24, 24), h=0.12, step=0.28)
     office(model)
 
     def shed(m, f):

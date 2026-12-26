@@ -14,9 +14,10 @@ import numpy as np
 from tools.threed.outline import depth, distance
 from tools.threed.plot import limb
 from tools.threed.props import (
-    along, digger, rect, ring_solid, shade, turned_frame, wheels)
+    PANE, along, rect, ring_solid, shade, turned_frame, wheels)
 from tools.threed.render import GLASS, Model
-from tools.threed.solids import add_block, add_frustum
+from tools.threed.snow import kept_clear
+from tools.threed.solids import Frame, add_block, add_frustum
 from tools.threed.textures import cloud, render_coat, windows
 
 from .ground import blotches, grain, land, lay, place, smooth
@@ -251,6 +252,21 @@ def rocks(model, s, p):
         add_frustum(model, f, 0, 0, r, 0.6 * r, z, z + 0.1, c, n=5)
 
 
+@kept_clear
+def digger(model, f: Frame, colour):
+    """A tracked excavator, its arm along the frame."""
+    for side in (-1, 1):
+        add_block(model, f, -0.1, 0.1, side * 0.06 - 0.02, side * 0.06 + 0.02,
+                  0.0, 0.045, (52, 50, 48))
+    add_block(model, f, -0.09, 0.07, -0.06, 0.06, 0.05, 0.11, colour,
+              side_color=shade(colour, 0.84))
+    add_block(model, f, 0.01, 0.07, 0.0, 0.055, 0.11, 0.17, PANE)
+    add_block(model, f, 0.005, 0.075, -0.004, 0.06, 0.17, 0.18, colour)
+    limb(model, f, [(0.06, -0.02, 0.1), (0.17, -0.02, 0.24),
+                    (0.29, -0.02, 0.15), (0.3, -0.02, 0.05)], 0.026, colour)
+    add_block(model, f, 0.26, 0.33, -0.055, 0.015, 0.02, 0.07, (70, 66, 60))
+
+
 def ore_mine():
     model = Model()
     land(model, PLOT, works, ore, step=0.065)
@@ -267,5 +283,5 @@ def ore_mine():
                        (1.62, 2.88, -20, (150, 132, 96))):
         z = float(works(np.array([s]), np.array([p]))[0])
         place(model, MINE, s, p, z,
-              lambda m, f: digger(m, f, 0, 0, colour=c), a=a, size=0.85)
+              lambda m, f: digger(m, f, c), a=a, size=0.85)
     return model

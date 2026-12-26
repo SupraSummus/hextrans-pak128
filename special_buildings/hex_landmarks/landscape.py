@@ -7,15 +7,14 @@ from functools import partial
 
 import numpy as np
 
-from tools.threed.building_kit import add_beam, plot_corners
-from tools.threed.factory_kit import fence, fence_round
+from tools.threed.building_kit import add_beam
 from tools.threed.plot import (
-    COBBLE, CORNERS, LAWN, PLOT, RED, SETTS, SLATE, WHITE, arches,
-    bays, broadleaf, cypress, gabled, lathe, limb, loft, on_wall,
-    palings, paved, pine, plate, pyramid, railing, sashes, slab,
-    spire, viewer)
+    COBBLE, CORNERS, LAWN, PLOT, RED, SETTS, SLATE, SQUARE_RING, WHITE, arches,
+    bays, fence, gabled, lathe, limb, loft, on_wall, palings, paved, plate,
+    pyramid, railing, sashes, shrunk, slab, spire, viewer)
 from tools.threed.props import (
-    along, hedge, lantern, lean_to, motorcar, shade, shrub)
+    along, cypress, fir, hedge, lantern, leafy, lean_to, motorcar, shade,
+    shrub)
 from tools.threed.hex_synth import hash_noise01
 from tools.threed.render import unit
 from tools.threed.sights import arch_door, cross, dormer, rock, steps
@@ -99,8 +98,8 @@ def secession_chapel(model, fr):
                                 (1.45, 0.045), (1.48, 0.0)), teal,
             side_shader=courses(fr, teal))
     limb(model, fr, [(mid, p, 1.45), (mid, p, 1.53)], 0.03, (178, 146, 84))
-    pine(model, fr, -0.35, 0.1, 1.26, 0.15, FIR, foot=0.5)
-    pine(model, fr, 0.3, 0.4, 1.17, 0.14, FIR, foot=0.47)
+    fir(model, fr, -0.35, 0.1, 1.26, r=0.195, colour=FIR, foot=0.5)
+    fir(model, fr, 0.3, 0.4, 1.17, r=0.182, colour=FIR, foot=0.47)
     wood, flesh = (84, 60, 42), (226, 176, 104)
     f = viewer(fr, -0.37, -0.37)
     limb(model, f, [(0, 0, 0), (0, 0, 0.6)], 0.028, wood)
@@ -110,7 +109,7 @@ def secession_chapel(model, fr):
     palings(model, fr, [(0.4, -0.35), (0.46, 0.42), (0.22, 0.45)], 0.0, 0.16,
             (44, 88, 100), rails=())
     for s, p in ((-0.165, -0.515), (0.28, -0.47)):
-        cypress(model, fr, s, p, 0.05, 0.15, (52, 74, 46))
+        cypress(model, fr, s, p, 0.15, r=0.05, colour=(52, 74, 46))
     slab(model, fr, (0.38, 0.5, 0.36, 0.55), (118, 136, 140))
     slab(model, fr, (-0.1, 0.2, -0.68, -0.52), (118, 136, 140))
 
@@ -150,8 +149,8 @@ def wooden_church(model, fr):
     pyramid(model, fr, s, p, ((0.65, 0.115), (0.77, 0.0)), roof,
             side_shader=courses(fr, roof, depth=lines))
     dark = (34, 52, 28)
-    pine(model, fr, -0.4, -0.43, 0.73, 0.15, dark, foot=0.03)
-    pine(model, fr, 0.445, -0.425, 0.73, 0.14, dark, foot=0.03)
+    fir(model, fr, -0.4, -0.43, 0.73, r=0.195, colour=dark, foot=0.03)
+    fir(model, fr, 0.445, -0.425, 0.73, r=0.182, colour=dark, foot=0.03)
     for s, p, r in ((0.5, -0.09, 0.1), (0.5, 0.29, 0.1), (0.47, 0.36, 0.08)):
         add_spheroid(model, fr, s, p, 0.02, r, (226, 214, 190),
                      rings=4, n=8, rise=0.4, dome=True)
@@ -299,10 +298,8 @@ def manor(model, fr):
     on_wall(model, fr, "s", s1 + 0.105, (p1 + 0.02,), 0.05, 0.88, 0.98, trim)
     hedge(model, fr, -0.6, -0.12, -0.61, -0.53, 0.1, (132, 158, 34))
     hedge(model, fr, 0.12, 0.55, -0.61, -0.53, 0.1, (132, 158, 34))
-    fence(model, [(fr.world(-0.6, -0.48, 0)[:2], fr.world(-0.1, -0.48, 0)[:2]),
-                  (fr.world(0.14, -0.48, 0)[:2],
-                   fr.world(0.55, -0.48, 0)[:2])],
-          SLATE, h=0.13, post_every=0.07)
+    for a, b in ((-0.6, -0.1), (0.14, 0.55)):
+        fence(model, fr, [(a, -0.48), (b, -0.48)], SLATE, h=0.13, step=0.07)
     for s, p, r, h, c in ((-0.45, -0.36, 0.13, 0.24, (34, 72, 34)),
                           (-0.17, -0.34, 0.14, 0.28, (40, 76, 30)),
                           (0.4, -0.32, 0.12, 0.16, (84, 26, 76))):
@@ -429,7 +426,7 @@ def ruins(model, fr):
     on_wall(model, fr, "s", 0.4, (-0.24,), 0.1, 0.0, 0.2, (74, 40, 30))
     for s, p, h, r in ((-0.36, -0.2, 0.58, 0.2), (0.08, -0.24, 0.42, 0.13),
                        (0.24, -0.2, 0.42, 0.12), (-0.1, -0.44, 0.32, 0.12)):
-        broadleaf(model, fr, s, p, h, r, (110, 132, 62))
+        leafy(model, fr, s, p, h, r=r, colour=(110, 132, 62))
 
 
 def low_lighthouse(model, fr):
@@ -555,7 +552,7 @@ def tv_tower_0(model, fr):
                       (158, 156, 146)))
     tree(model, fr, -0.4, -0.14, 1.02, 0.25, (104, 120, 14), SKIRTS, foot=0.07,
          evergreen=True, airy=True)
-    pine(model, fr, -0.4, -0.14, 0.9, 0.12, (62, 74, 8), foot=0.1)
+    fir(model, fr, -0.4, -0.14, 0.9, r=0.156, colour=(62, 74, 8))
     tree(model, fr, 0.4, 0.33, 0.6, 0.25, (32, 78, 28),
          airy=True)
     motorcar(model, fr, -0.2, -0.55, (214, 214, 214), a=90, kind="estate",
@@ -676,9 +673,8 @@ def radio_tower(model, fr):
          airy=True)
     flame(model, fr, 0.52, -0.5, 0.068, 0.44, YARD_CYPRESS)
     flame(model, fr, 0.52, -0.25, 0.068, 0.44, YARD_CYPRESS)
-    fence_round(model, plot_corners(fr, PLOT, PLOT, 0.02), (262, 262, 256),
-                h=0.08,
-                post_every=0.045)
+    fence(model, fr, shrunk(SQUARE_RING, 0.02), (262, 262, 256), h=0.08,
+          step=0.045, closed=True)
 
 
 def radar(model, fr):

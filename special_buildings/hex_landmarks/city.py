@@ -8,15 +8,15 @@ from functools import partial
 import numpy as np
 
 from tools.threed.plot import (
-    COBBLE, CORNERS, DARK_STONE, GOLD, LEAF, PLOT, RED, SETTS, TRUNK,
-    WHITE, arches, bays, bed_square, broadleaf, dome, gabled, lathe,
-    limb, loft, on_wall, palings, paved, pine, plate, polished, pyramid,
-    railing, sashes, slab, spire, viewer)
+    COBBLE, CORNERS, DARK_STONE, GOLD, LEAF, PLOT, RED, SETTS, TRUNK, WHITE,
+    arches, bays, bed_square, dome, gabled, lathe, limb, loft, on_wall,
+    palings, paved, plate, polished, pyramid, railing, sashes, slab, spire,
+    viewer)
 from tools.threed.props import (
-    along, hedge, lantern, lean_to, palm, pitched, rect, shade, shrub)
+    along, fir, hedge, lantern, leafy, lean_to, palm, pitched, rect, shade,
+    shrub)
 from tools.threed.shaders import speckle_shader
-from tools.threed.sights import (
-    arch_curve, arch_door, archway, crenels, crescent, cross)
+from tools.threed.sights import arch_curve, arch_door, archway, crenels, cross
 from tools.threed.snow import Swept, kept_clear
 from tools.threed.solids import (
     Frame, add_block, add_face, add_frustum, add_prism, add_roof, add_solid,
@@ -29,6 +29,17 @@ from tools.threed.trees import tree
 from .parts import HOLLY, flame, plan
 
 STONE = (196, 190, 176)
+
+
+def crescent(model, f: Frame, z, h, colour):
+    """A new moon on a pole, `h` tall in all, seen from `+s` and open to
+    the upper right."""
+    r = 0.036
+    mid = z + h - r
+    limb(model, f, [(0, 0, z), (0, 0, mid - r)], 0.016, colour)
+    limb(model, f, [(0, r * math.cos(a), mid + r * math.sin(a)) for a in
+                    (math.radians(80 + 32 * k) for k in range(9))], 0.016,
+         colour)
 
 
 def onion(model, fr: Frame, s, p, z, r, colour, finial=GOLD, *, rise=1.0,
@@ -194,9 +205,9 @@ def church_02(model, fr):
                     (0.46, 0.1, 0.74)):
         limb(model, fr, [(s, p, z), (s, p, z + 0.09)], 0.018, DARK_STONE)
     leaf = (92, 146, 40)
-    pine(model, fr, 0.36, 0.56, 0.68, 0.13, leaf, foot=0.03)
-    pine(model, fr, 0.28, 0.5, 0.56, 0.12, leaf, foot=0.03)
-    pine(model, fr, -0.52, -0.46, 0.46, 0.09, leaf, foot=0.03)
+    fir(model, fr, 0.36, 0.56, 0.68, r=0.169, colour=leaf, foot=0.03)
+    fir(model, fr, 0.28, 0.5, 0.56, r=0.156, colour=leaf, foot=0.03)
+    fir(model, fr, -0.52, -0.46, 0.46, r=0.117, colour=leaf, foot=0.03)
     for s, p, r in ((0.39, -0.24, 0.1), (0.4, -0.13, 0.1), (0.41, -0.03, 0.1),
                     (0.0, -0.5, 0.1), (0.5, 0.36, 0.12)):
         shrub(model, fr, s, p, r, colour=(76, 134, 28))
@@ -231,8 +242,8 @@ def church_03(model, fr):
     for s, p, z in ((-0.14, -0.43, 0.9), (0.04, 0.59, 0.7), (0.36, -0.09,
                                                            0.62)):
         limb(model, fr, [(s, p, z), (s, p, z + 0.06)], 0.018, wall)
-    broadleaf(model, fr, -0.46, -0.4, 0.46, 0.2, (72, 132, 40))
-    broadleaf(model, fr, 0.44, -0.44, 0.28, 0.14, (72, 132, 30))
+    leafy(model, fr, -0.46, -0.4, 0.46, r=0.2, colour=(72, 132, 40))
+    leafy(model, fr, 0.44, -0.44, 0.28, r=0.14, colour=(72, 132, 30))
     hedge(model, fr, 0.36, 0.42, 0.02, 0.4, 0.13, (84, 138, 34))
     for s, p in ((0.3, -0.56), (0.5, 0.42)):
         lantern(model, fr, s, p, 0.2)
@@ -343,7 +354,7 @@ def church_06(model, fr):
         on_wall(model, g, "s", 0.112, (0.0,), 0.032, 1.72, 1.83,
                 (60, 66, 76), 0.012)
 
-    broadleaf(model, fr, 0.5, -0.5, 0.6, 0.17, (100, 120, 34))
+    leafy(model, fr, 0.5, -0.5, 0.6, r=0.17, colour=(100, 120, 34))
     for s, p, r in ((0.45, -0.18, 0.09), (0.47, 0.1, 0.07), (0.46, 0.3, 0.08),
                     (0.44, 0.5, 0.07), (0.2, -0.56, 0.08)):
         shrub(model, fr, s, p, r, colour=(108, 124, 36))
@@ -572,7 +583,7 @@ def mosque(model, fr):
     spike = (84, 50, 38)
 
     def finial(s, p, z, h=0.17):
-        crescent(model, viewer(fr, s, p), 0.0, 0.0, z, h, spike)
+        crescent(model, viewer(fr, s, p), z, h, spike)
 
     def domed(s, p, r, z0, z1):
         lathe(model, fr, s, p, [
@@ -795,7 +806,7 @@ def observatory(model, fr):
     on_wall(model, f, "s", 0.44, (0.0,), 0.08, 0.0, 0.2, (104, 44, 30))
     for s, p, h, q in ((0.46, -0.44, 0.46, 0.17), (-0.32, -0.5, 0.42, 0.17),
                        (-0.5, -0.36, 0.42, 0.15), (-0.46, 0.46, 0.46, 0.17)):
-        broadleaf(model, fr, s, p, h, q, (88, 124, 48))
+        leafy(model, fr, s, p, h, r=q, colour=(88, 124, 48))
     green = (78, 96, 44)
     hedge(model, fr, 0.5, 0.56, -0.3, 0.3, 0.07, green)
     hedge(model, fr, -0.2, 0.36, -0.56, -0.5, 0.07, green)
@@ -1056,7 +1067,7 @@ def triumph(model, fr):
         on_wall(model, fr, "s", s, (q,), 0.03, 0.0, 0.54, pale)
     for q, r, h, w in ((0.43, -0.43, 0.76, 0.13), (0.42, 0.32, 0.8, 0.15),
                        (-0.43, -0.44, 0.76, 0.13)):
-        pine(model, fr, q, r, h, w, (84, 106, 52), foot=0.05)
+        fir(model, fr, q, r, h, r=1.3 * w, colour=(84, 106, 52), foot=0.05)
 
 
 def atomium(model, fr):

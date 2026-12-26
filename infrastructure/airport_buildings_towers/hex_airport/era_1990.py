@@ -6,7 +6,7 @@ import math
 from functools import partial
 
 from tools.threed.plot import INWARD, guard, limb, on_wall
-from tools.threed.props import along, rect
+from tools.threed.props import along, rect, walls_of
 from tools.threed.solids import (
     Frame, add_block, add_face, add_frustum, add_prism, ngon)
 from tools.threed.textures import _all, _grain, _z, cloud, seams
@@ -327,8 +327,7 @@ def base(model, fr: Frame):
         for z in (0.35, floor):
             band(model, fr, *q, z)
         s0, s1, p0, p1 = q
-        ring = ((s0, s1, p0, p0 + 0.025), (s0, s1, p1 - 0.025, p1),
-                (s0, s0 + 0.025, p0, p1), (s1 - 0.025, s1, p0, p1))
+        ring = walls_of(s0, s1, p0, p1, 0.025)
         for r in ring[:3] if s0 < 0 else ring[:2] + ring[3:]:
             add_block(model, fr, *r, floor, top, CREAM,
                       side_shader=wash(fr, CREAM))

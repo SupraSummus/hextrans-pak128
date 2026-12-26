@@ -9,9 +9,9 @@ import math
 import numpy as np
 
 from tools.threed.drawn import area, band, drawn
-from tools.threed.plot import guard, lathe, limb, on_wall, plate
+from tools.threed.plot import guard, lathe, limb, on_wall, plate, wall_sign
 from tools.threed.props import (
-    along, bench, flag, motorcar, rect, shade, turned_frame, wall_sign)
+    along, bench, flag, motorcar, rect, shade, turned_frame)
 from tools.threed.render import Model
 from tools.threed.sights import picnic
 from tools.threed.solids import add_block, add_face, add_solid
@@ -193,7 +193,7 @@ def roof_sign(model, z):
     f = along(FR, (a + b) / 2, P1 - 0.05, 90)
     add_block(model, f, -0.012, 0.0, a - (a + b) / 2, b - (a + b) / 2,
               z + 0.05, z + 0.05 + h, (150, 142, 132))
-    wall_sign(model, f, "SIMUTRANS WORLD", (0.0, 0.0), "p", 1, z + 0.085,
+    wall_sign(model, f, "SIMUTRANS WORLD", "s", 0.0, 0.0, z + 0.085,
               dot=0.0188, ink=(44, 48, 74), board=(296, 292, 297), off=0.004)
 
 
@@ -219,11 +219,11 @@ def corner(model):
     add_solid(model, low, high, TRIM)
     for q in (-0.07, 0.07):
         limb(model, f, [(0.0, q, 0.0), (0.0, q, z0)], 0.03, (190, 188, 190))
-    for facing in (1, -1):
+    for side, wall in (("s", 0.021), ("back s", -0.021)):
         for word, z, dot in (("SIMUTRANS", 0.35, 0.0092),
                              ("WORLD", 0.24, 0.0125),
                              ("HQ", 0.125, 0.0135)):
-            wall_sign(model, f, word, (0.0, 0.021 * facing), "p", facing, z,
+            wall_sign(model, f, word, side, wall, 0.0, z,
                       dot=dot, ink=(50, 60, 190), board=None, off=0.0,
                       bold=True)
 
@@ -323,9 +323,8 @@ def gear(model, s, z):
         plate(model, FR, "back p", P1, [(s, z), *(wheel + wheel[:1])[k:k + 5]],
               (104, 160, 206), off=0.012)
     plate(model, FR, "back p", P1, ring(0.18), (238, 238, 240), off=0.017)
-    wall_sign(model, along(FR, s, P1, 90), "128", (0.0, 0.02), "p", 1,
-              z - 0.08, dot=0.021, ink=(40, 48, 90), board=None, off=0.0,
-              bold=True)
+    wall_sign(model, along(FR, s, P1, 90), "128", "s", 0.02, 0.0, z - 0.08,
+              dot=0.021, ink=(40, 48, 90), board=None, off=0.0, bold=True)
 
 
 def slanting_flags(model):
@@ -380,7 +379,7 @@ def penthouse(model, z):
                 (126, 124, 130), 0.008)
     # The wall over the terrace: the name, two blue panels, a door.
     f = along(FR, (S0 + S1) / 2, p1, 90)
-    wall_sign(model, f, "SIMUTRANS WORLD", (0.0, 0.0), "p", 1, high - 0.19,
+    wall_sign(model, f, "SIMUTRANS WORLD", "s", 0.0, 0.0, high - 0.19,
               dot=0.0195, ink=(44, 48, 74), board=None, off=0.012)
     on_wall(model, FR, "back p", p1, (0.86, -0.74), 0.17, z + 0.46, z + 0.68,
             (24, 34, 130), 0.012)

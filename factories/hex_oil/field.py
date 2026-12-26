@@ -7,7 +7,8 @@ import math
 
 from tools.threed.building_kit import add_beam, wall_quad
 from tools.threed.factory_kit import log
-from tools.threed.props import along, lying_tank, pipe, plot_of, shade
+from tools.threed.plot import pipe
+from tools.threed.props import along, lying_tank, plot_of, shade
 from tools.threed.render import Model
 from tools.threed.shaders import speckle_shader
 from tools.threed.solids import add_block, add_face, add_frustum, add_solid

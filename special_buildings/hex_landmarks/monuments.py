@@ -7,13 +7,12 @@ import math
 import numpy as np
 
 from tools.threed.building_kit import add_beam, wall_quad
-from tools.threed.factory_kit import fence_round
 from tools.threed.hex_synth import hash_noise01
 from tools.threed.plot import (
     BLOOMS, COBBLE, CORNERS, DARK_STONE, GOLD, LEAF, PLOT, RED, SETTS, SLATE,
-    TRUNK, bed_square, cypress, dome, lathe, limb, loft, on_wall, paved,
-    rod, viewer)
-from tools.threed.props import along, bench, shade, shrub, wall_sign
+    TRUNK, bed_square, dome, fence, lathe, limb, loft, on_wall, paved, rod,
+    viewer, wall_sign)
+from tools.threed.props import along, bench, cypress, shade, shrub
 from tools.threed.sculpture import both, face, figure, sculpt
 from tools.threed.shaders import speckle_shader
 from tools.threed.snow import summer_only, sweep
@@ -100,8 +99,7 @@ def jet(model, fr: Frame, s, p, z, h=0.13):
 
 
 def fence_ring(model, fr: Frame, s, p, r, colour, h, *, n=24):
-    ring = [fr.world(a, b, 0)[:2] for a, b in ngon(s, p, r, n)]
-    fence_round(model, ring, colour, h=h, post_every=0.045)
+    fence(model, fr, ngon(s, p, r, n), colour, h=h, step=0.045, closed=True)
 
 
 FLOWERS = (108, 120, 40), (244, 190, 60), (226, 110, 40)
@@ -348,7 +346,7 @@ def express(model, fr):
             (-0.35, -0.28, 0.065, ((0.0, 0.04, black), (0.04, 0.09, white)))):
         for z0, z1, colour in bands:
             add_block(model, fr, -w, w, p0, p1, z + z0, z + z1, colour)
-    wall_sign(model, fr, "RUS", (0.05, -0.35), "s", -1, 0.12, dot=0.018,
+    wall_sign(model, fr, "RUS", "p", -0.35, 0.05, 0.12, dot=0.018,
               ink=(222, 164, 50), board=BASALT)
 
 
@@ -356,7 +354,8 @@ def exhibition(model, fr):
     """A man before two boards of pictures."""
     z = plinth(model, fr, (226, 214, 214))
     for s, p in ((-0.12, -0.23), (0.17, -0.17), (0.15, 0.12)):
-        cypress(model, fr, s, p, 0.035, 0.19, (34, 110, 40), z)
+        cypress(model, fr, s, p, 0.19, r=0.035, colour=(34, 110, 40),
+                z=z)
     post, board = (150, 96, 44), (330, 330, 326)
     for a, b, inward in (((-0.33, -0.2), (-0.33, 0.24), (-1, 0)),
                          ((-0.25, 0.33), (0.2, 0.33), (0, 1))):
@@ -708,8 +707,8 @@ def server(model, fr):
     for a, b in CORNERS:
         add_frustum(model, fr, 0.44 * a, 0.44 * b, 0.045, 0.055, 0.0, 0.07,
                     (150, 122, 72), n=8)
-        cypress(model, fr, 0.44 * a, 0.44 * b, 0.06, 0.29, (28, 72, 44),
-                0.05)
+        cypress(model, fr, 0.44 * a, 0.44 * b, 0.29, r=0.06,
+                colour=(28, 72, 44), z=0.05)
     dark, face, light = (92, 92, 94), (190, 190, 192), (240, 240, 242)
     add_block(model, fr, -0.17, 0.16, -0.27, 0.28, 0.0, 0.24, dark)
     wall_quad(model, fr, (-0.17, -0.27), (0.16, -0.27), 0.0, 0.24, 0.003, face,

@@ -6,10 +6,10 @@ from __future__ import annotations
 import numpy as np
 
 from tools.threed.building_kit import add_beam, ground
-from tools.threed.plot import on_wall
+from tools.threed.plot import on_wall, wall_sign
 from tools.threed.props import (
     along, flat_block, hedge, motorcar, person, rect, shade, shrub,
-    turned_frame, wall_sign)
+    turned_frame)
 from tools.threed.render import Model
 from tools.threed.solids import add_block, add_face, add_frustum
 from tools.threed.textures import roofing, sheeting, yard
@@ -121,9 +121,9 @@ def entrance(model, mid, half):
     on_wall(model, MARKET, "s", s1, (mid,), 0.1, 0.75, 0.91, (62, 56, 62))
     on_wall(model, MARKET, "s", s1, (mid,), 2 * half, 0.32, 0.58, (34, 92, 150))
     for k, letter in enumerate("SUPERMARKET"):      # set wide apart
-        wall_sign(model, MARKET, letter, (mid + 0.176 * (k - 5), s1), "p", 1,
-                  0.385, dot=0.032, board=None, ink=(284, 284, 284), pad=0,
-                  bold=True, tall=0.62)
+        wall_sign(model, MARKET, letter, "s", s1, mid + 0.176 * (k - 5), 0.385,
+                  dot=0.032, board=None, ink=(284, 284, 284), pad=0, bold=True,
+                  tall=0.62)
     on_wall(model, MARKET, "s", s1, (mid,), 2 * half - 0.12, 0.0, 0.31,
             (128, 116, 104))
     for q in np.linspace(-half + 0.07, half - 0.07, 11):

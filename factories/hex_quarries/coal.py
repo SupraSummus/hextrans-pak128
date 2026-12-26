@@ -12,9 +12,8 @@ import math
 import numpy as np
 
 from tools.threed.building_kit import add_beam
-from tools.threed.factory_kit import fence
 from tools.threed.outline import depth, distance
-from tools.threed.plot import limb, on_wall
+from tools.threed.plot import fence, limb, on_wall
 from tools.threed.props import (
     along, fir, motorcar, old_pine, rect, ring_solid, shade, turned_frame,
     wheels)
@@ -278,10 +277,8 @@ def open_coal_mine():
     on_wall(model, MINE, "s", -1.7, [1.94], 0.09, 0.02, 0.19, (74, 106, 142))
     add_block(model, MINE, -1.87, -1.69, 1.85, 2.03, 0.23, 0.25, (64, 62, 70))
     # The rails that close the two far corners.
-    fence(model, [(MINE.world(*a, 0)[:2], MINE.world(*b, 0)[:2])
-                  for a, b in (((2.44, -2.44), (2.1, -2.3)),
-                               ((-2.08, 2.13), (-2.44, 2.44)))],
-          (120, 92, 30), h=0.11)
+    for rail in ((2.44, -2.44), (2.1, -2.3)), ((-2.08, 2.13), (-2.44, 2.44)):
+        fence(model, MINE, rail, (120, 92, 30), h=0.11)
     for s, p, a in ((0.01, -2.05, 90), (2.38, 0.02, 0), (0.08, 2.05, 90)):
         board(model, s, p, a)
     green, gold = (80, 100, 64), (142, 96, 14)

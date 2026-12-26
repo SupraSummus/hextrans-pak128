@@ -17,9 +17,10 @@ from factories.hex_food_plants import bakery, brewery, cannery, chicken_farm
 from factories.hex_food_plants.parts import DIMS, PLOT
 from tools.threed.building_kit import ground
 from tools.threed.plot import (
-    INWARD, box, gateway, guard, lathe, limb, on_wall, plate, profiled, sashes)
+    INWARD, box, gateway, guard, lathe, limb, on_wall, plate, profiled, sashes,
+    wall_sign)
 from tools.threed.props import (
-    along, part, rect, shade, text_width, truck, turned_frame, wall_sign)
+    along, part, rect, shade, text_width, truck, turned_frame, walls_of)
 from tools.threed.render import METAL, Model
 from tools.threed.sites import Site, main
 from tools.threed.solids import add_block, add_frustum, add_solid
@@ -91,14 +92,11 @@ BLUE_TIN = (52, 60, 78)
 
 def swift(model, side, wall, at, z0, dot=0.0194):
     """The packer's name in a white frame."""
-    axis, facing = ("p", 1) if side == "s" else (
-        "s", 1 if side == "back p" else -1)
-    wall_sign(model, FR, "Swift", (at, wall), axis, facing, z0, dot=dot,
+    wall_sign(model, FR, "Swift", side, wall, at, z0, dot=dot,
               ink=(330, 330, 330), board=None, off=0.008, bold=True)
     half, h, t = 0.03 + text_width("Swift", dot) / 2, 7.4 * dot, 0.014
     a, b, low, high = at - half, at + half, z0 - 0.03, z0 + h + 0.03
-    for r in ((a, b, low, low + t), (a, b, high - t, high),
-              (a, a + t, low, high), (b - t, b, low, high)):
+    for r in walls_of(a, b, low, high, t):
         plate(model, FR, side, wall, box(*r), (330, 330, 330))
 
 
@@ -203,9 +201,9 @@ def name_board(model, fr, text, s0, s1, p, z0, z1, dot, foot):
     add_block(model, fr, s0, s1, p - 0.014, p + 0.014, z0, z1, BLACK)
     for s in (s0 + 0.04, s1 - 0.04):
         limb(model, fr, [(s, p, foot), (s, p, z0)], 0.03, (150, 112, 70))
-    for side in (1, -1):
-        wall_sign(model, fr, text, ((s0 + s1) / 2, p + side * 0.014), "s",
-                  side, (z0 + z1) / 2 - 3.7 * dot, dot=dot,
+    for side, wall in (("back p", p + 0.014), ("p", p - 0.014)):
+        wall_sign(model, fr, text, side, wall, (s0 + s1) / 2,
+                  (z0 + z1) / 2 - 3.7 * dot, dot=dot,
                   ink=(300, 306, 306), board=None, off=0.005)
 
 
@@ -265,7 +263,7 @@ def old_fish_cannery():
     # bent over it.
     barn_door(model, fr, "back s", s0, -1.01, 0.3, 0.29)
     for k, letter in enumerate("CANNERY"):
-        wall_sign(model, fr, letter, (-0.71 - 0.1 * k, s0), "p", -1,
+        wall_sign(model, fr, letter, "back s", s0, -0.71 - 0.1 * k,
                   0.64 - 0.008 * (k - 3) ** 2, dot=0.017, ink=(150, 52, 58),
                   board=None, off=0.008)
     blue = (92, 122, 176)

@@ -6,10 +6,9 @@ from __future__ import annotations
 import numpy as np
 
 from tools.threed.building_kit import add_beam, ground
-from tools.threed.plot import lathe, limb, viewer
+from tools.threed.plot import lathe, limb, viewer, wall_sign
 from tools.threed.props import (
-    along, forklift, motorcar, rect, ring_solid, truck, turned_frame,
-    wall_sign, wheel)
+    along, forklift, motorcar, rect, ring_solid, truck, turned_frame, wheel)
 from tools.threed.render import METAL, Model
 from tools.threed.solids import add_block, add_face, ngon
 from tools.threed.textures import mesh, weathered, yard
@@ -145,10 +144,10 @@ def rocket(model, fr):
         lathe(model, fr, a, b, [(z, 0.04, GREY), (0.72, 0.036, pale),
                                 (0.79, 0.0, None)], n=8, material=METAL)
     limb(model, fr, [(s, p, 2.9), (s, p, 3.22)], 0.018, (190, 190, 190))
-    for facing in (-1, 1):
+    for side, wall in (("back s", -0.102), ("s", 0.102)):
         for k, letter in enumerate("ICARUS"):
-            wall_sign(model, viewer(fr, s, p), letter, (0.0, facing * 0.102),
-                      "p", facing, 1.98 - 0.085 * k, dot=0.0105,
+            wall_sign(model, viewer(fr, s, p), letter, side, wall, 0.0,
+                      1.98 - 0.085 * k, dot=0.0105,
                       ink=(236, 240, 250), board=None, off=0.004)
     # The green stair up the mound.
     foot, head = (-0.42, -0.12), (-0.2, 0.0)
