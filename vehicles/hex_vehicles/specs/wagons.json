@@ -1,4 +1,32 @@
 {
+ "milk_00_bottled_milk_wagon": {
+  "measures": {"side_away": 0.55, "side_facing": 1.25, "end_away": 0.45, "end_facing": 0.65},
+  "paints": {
+   "milk_00_bottled_milk_wagon": {"tyre": [12, 12, 11], "hub": [78, 78, 78], "floor": [92, 66, 26], "board": [62, 44, 18], "can": [[48, 46, 44], [92, 92, 94], [150, 150, 154], [232, 238, 238]], "red": [255, 33, 29]}}},
+ "milk_01_twin_barrel_wagon": {
+  "measures": {"side_away": 0.45, "side_facing": 0.75, "end_away": 0.45, "end_facing": 0.85},
+  "paints": {
+   "milk_01_twin_barrel_wagon": {"tyre": [12, 12, 11], "hub": [78, 78, 78], "floor": [92, 66, 26], "board": [44, 34, 20], "hoop": [96, 98, 104], "barrel": [[34, 25, 8], [70, 50, 12], [112, 80, 18], [150, 112, 36]], "red": [255, 33, 29]}}},
+ "fluid_00_Wood_Barrels_Wagon": {
+  "measures": {"side_away": 0.65, "side_facing": 1.35, "end_away": 0.85, "end_facing": 1.45},
+  "paints": {
+   "fluid_00_Wood_Barrels_Wagon": {"tyre": [12, 12, 11], "hub": [78, 78, 78], "floor": [92, 66, 26], "board": [40, 37, 32], "barrel": [[34, 25, 8], [70, 50, 12], [112, 80, 18], [150, 112, 36]], "rail": [72, 72, 76], "red": [255, 33, 29]}}},
+ "fluid_01_Iron_Tanks_Wagon": {
+  "measures": {"side_away": 0.65, "side_facing": 1.15, "end_away": 0.75, "end_facing": 1.35},
+  "paints": {
+   "fluid_01_Iron_Tanks_Wagon": {"tyre": [12, 12, 11], "hub": [78, 78, 78], "floor": [92, 66, 26], "board": [52, 40, 26], "rail": [76, 78, 84], "tank": [[38, 42, 36], [46, 52, 44], [56, 66, 54], [68, 78, 62]], "red": [255, 33, 29]}}},
+ "Cement_Carrier_Fast": {
+  "measures": {"side_away": 0.8, "side_facing": 0.9, "end_away": 1.0, "end_facing": 1.0},
+  "paints": {
+   "Cement_Carrier_Fast": {"wheel": [76, 76, 76], "under": [0, 0, 0], "sill": [96, 132, 167], "side": [221, 221, 220], "ball": [[139, 166, 166], [158, 180, 180], [182, 198, 198], [204, 215, 215], [224, 229, 231], [240, 242, 244]], "red": [255, 33, 29]}}},
+ "Cement_Waggon_0": {
+  "measures": {"side_away": 0.8, "side_facing": 0.8, "end_away": 0.75, "end_facing": 0.75},
+  "paints": {
+   "Cement_Waggon_0": {"wheel": [116, 116, 116], "under": [0, 0, 0], "well": [80, 81, 66], "red": [255, 33, 29], "ball": [[80, 81, 66], [104, 105, 90], [118, 119, 103], [134, 135, 119], [152, 153, 137], [176, 177, 161]]}}},
+ "Cement_Waggon_1": {
+  "measures": {"side_away": 1.1, "side_facing": 1.15, "end_away": 1.05, "end_facing": 1.2},
+  "paints": {
+   "Cement_Waggon_1": {"tyre": [62, 58, 54], "hub": [108, 104, 97], "well": [42, 40, 38], "end": [120, 112, 106], "ball": [[78, 60, 56], [109, 94, 88], [137, 128, 121], [165, 157, 149], [194, 187, 178], [240, 237, 231]], "band": [118, 34, 32], "red": [255, 33, 29]}}},
  "fluid_02_CSD-502_Tank_Wagon": {
   "measures": {"side_away": 0.65, "side_facing": 1.35, "end_away": 0.7, "end_facing": 1.0},
   "paints": {

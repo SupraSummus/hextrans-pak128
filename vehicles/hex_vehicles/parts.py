@@ -13,6 +13,8 @@ A part is `[paint, back, front]`, with a dict of what it has besides:
 `only`          1 or -1 of these, the one on the left or on the right
 `row`           `[n, step]`: so many, so far from one another along `s`
 `wheel`         it is round seen from the side
+`vessel`        it is round from everywhere, with a paint of several shades
+                from dark to light; "can" if as wide below as in the middle
 
 in pixels of pak128's side view, where the numbers can be read off.
 A paint of several shades is of grains.  What is painted `load`, or has a
@@ -29,7 +31,7 @@ from random import Random
 import numpy as np
 
 from tools.threed.render import ELEV, PIXELS_PER_UNIT
-from tools.threed.sprite_kit import Body
+from tools.threed.sprite_kit import Body, Shades
 
 from .body import sunlight
 
@@ -44,6 +46,11 @@ def hull(paint, back, front, **more):
 
 def box(paint, s0, s1, wide, z0, z1, **more):
     return hull(paint, (s0, wide, z0, z1), (s1, wide, z0, z1), **more)
+
+
+def vessel(paint, s, long, wide, z0, z1, kind="ball", **more):
+    return box(paint, s - long / 2, s + long / 2, wide, z0, z1, vessel=kind,
+               **more)
 
 
 def axles(s, d, p, row=(1, 0), paints=("tyre", "hub")):
@@ -82,9 +89,22 @@ def outline(r: float) -> np.ndarray:
                                             for t in turns])
 
 
+def globe(back, front, p, can) -> list[np.ndarray]:
+    """The rings of a vessel, from its foot up."""
+    (s0, w, z0, z1), (s1, *_) = back, front
+    turns, ups = np.linspace(0, math.tau, 21)[:-1], \
+        np.linspace(-math.pi / 2, math.pi / 2, 13)
+    return [np.stack([(s0 + s1) / 2 + (s1 - s0) / 2 * out * np.cos(turns),
+                      p + w / 2 * out * np.sin(turns),
+                      np.full(len(turns), (z0 + z1) / 2
+                              + (z1 - z0) / 2 * math.sin(up))], -1)
+            for up in ups for out in [1.0 if can and up < 0
+                                      else math.cos(up)]]
+
+
 def hulls(part) -> list[np.ndarray]:
-    """Two rings of as many points for each solid of a part, in world
-    units: `(2, points, 3)`."""
+    """The rings of points of each solid of a part, in world units:
+    `(rings, points, 3)`, two rings but of a vessel."""
     _, *sections, more = part if isinstance(part[-1], dict) else (*part, {})
     many, step = more.get("row", (1, 0))
     out = []
@@ -98,6 +118,8 @@ def hulls(part) -> list[np.ndarray]:
                                np.full(len(y), p + side * w / 2),
                                (z0 + z1) / 2 + (z1 - z0) / 2 * z], -1)
                      for side in (-1, 1)]
+        elif "vessel" in more:
+            rings = globe(*sections, p, more["vessel"] == "can")
         else:
             y, z = outline(more.get("r", 0)).T
             y = np.where(z > 0, more.get("top", 1), 1) * y
@@ -135,7 +157,16 @@ def put(m: Body, parts) -> None:
     pick = Random(1)
     for part in parts:
         paint = part[0]
-        for back, front in hulls(part):
+        for rings in hulls(part):
+            back, front = rings[0], rings[-1]
+            if len(rings) > 2:
+                shades = Shades(map(tuple, np.atleast_2d(paint).tolist()))
+                for low, high in zip(rings, rings[1:]):
+                    for a, b, c, d in zip(low, np.roll(low, -1, 0),
+                                          np.roll(high, -1, 0), high):
+                        m.face([a, b, c, d], shades, (back + front).mean(0)
+                               / 2)
+                continue
             if np.ndim(paint) > 1:
                 heap(m, back, front, paint, pick,
                      "boards" in part[-1])

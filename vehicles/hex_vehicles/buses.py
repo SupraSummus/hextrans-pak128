@@ -5,7 +5,7 @@ van that is one of the private cars (`kinds.py`).
 from __future__ import annotations
 
 from .kinds import saloon
-from .lorries import bonnet, cab, lamps
+from .lorries import SNUB, bonnet, cab, lamps
 from .parts import box, hull
 from .shapes import made, on, shape, wheels
 from tools.threed.special_colours import LAMP_YELLOW, PLAYER
@@ -67,10 +67,7 @@ RED = {"side": (104, 28, 24), "roof": (140, 36, 32), "cab": (128, 32, 28),
        "hub": (110, 36, 26), "post": (126, 84, 78), "glass": (140, 150, 144),
        "lid": (206, 202, 190), "grille": (150, 128, 118),
        "head": (206, 202, 190)}
-MAIL = {"side": BLUE[6], "lid": BLUE[5], "dark": BLUE[2], "cab": BLUE[6],
-        "hood": BLUE[7], "roof": BLUE[5], "glass": (77, 77, 77),
-        "frame": (90, 90, 90), "grille": (30, 30, 30), "tyre": (0, 0, 0),
-        "hub": (145, 145, 153), "head": LAMP_YELLOW}
+MAIL = {**SNUB, "side": BLUE[6], "lid": BLUE[5], "dark": BLUE[2]}
 LID = {"wide": 6, "z0": 12, "z1": 12.5}
 
 SHAPES = [

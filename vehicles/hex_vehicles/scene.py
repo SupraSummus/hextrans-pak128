@@ -19,7 +19,7 @@ from tools.threed.sprite_diff import Sprite
 from tools.threed.sprite_kit import bake_headings, objects
 
 from . import bikes, body, buses, cars, heads, lorries, mended, parts, \
-    plane, sail, ship, steam, team, vessels, wagons
+    plane, sail, ship, steam, team, wagons
 from .loads import bed_of, churned, loaded, with_churns
 from .shapes import Shape, specs
 
@@ -72,8 +72,8 @@ BY_HAND = {**{name: partial(sail.model, name) for name in sail.SHIPS},
 # What has something by hand on or in place of a measured body.
 PARTLY = {name: partial(own.build, name)
           for own, names in ((mended, mended.VEHICLES),
-                             (team, (*team.TEAMS, *team.CARRIAGES)),
-                             (vessels, vessels.RACKS)) for name in names}
+                             (team, (*team.TEAMS, *team.CARRIAGES)))
+          for name in names}
 
 # The height of the wheels a monorail hangs from: under the middle of its
 # beam, so that the near edge of it, `BEAM_W` nearer, hides their tops.

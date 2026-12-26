@@ -8,7 +8,7 @@ import math
 
 from tools.threed.render import ELEV
 from tools.threed.special_colours import lit
-from tools.threed.sprite_kit import Body, Shades
+from tools.threed.sprite_kit import Body
 
 ARM = 0.016         # thickness of a pole, a pixel of the hex view
 # So high that its top and its side together take that pixel.
@@ -255,35 +255,6 @@ def trough(m: Body, sec, half, high, stops, ends) -> None:
             m.box(*sorted((s, s + way * RIM)), -p, p, z - deep, z, wall, rim)
 
 
-def flat(secs, height, floor) -> list[dict]:
-    """The sections `secs` cut down to a wagon as high as `height`, with a
-    `floor` of that colour."""
-    return [{"s": sec["s"], "h": [height, height],
-             **{side: sec[side] for side in ("side", "right") if side in sec},
-             "roof": [[0.0, 1.0, floor, []]]} for sec in secs]
-
-
-def vat(m: Body, s, p, long, wide, z0, z1, colours, upright=False) -> None:
-    """A round vessel standing on `z0`, `long` along the vehicle: the
-    first of its `colours` is that of its foot, the others are its shades;
-    an `upright` one is as wide below as in the middle."""
-    foot, shades = tuple(colours[0]), Shades(map(tuple, colours[1:]))
-    n, k = 20, 12
-    rings = []
-    for i in range(k + 1):
-        up = -math.pi / 2 + math.pi * i / k
-        out = 1.0 if upright and up < 0 else math.cos(up)
-        rings.append([(s + long / 2 * out * math.cos(math.tau * j / n),
-                       p + wide / 2 * out * math.sin(math.tau * j / n),
-                       (z0 + z1) / 2 + (z1 - z0) / 2 * math.sin(up))
-                      for j in range(n)])
-    inside = (s, p, (z0 + z1) / 2)
-    for i, (low, high) in enumerate(zip(rings, rings[1:])):
-        for j in range(n):
-            m.face([low[j], low[(j + 1) % n], high[(j + 1) % n], high[j]],
-                   foot if i < k // 5 else shades, inside)
-
-
 def end_wall(m: Body, s, z_from, height, half, bevel, bands, colour,
              forwards) -> None:
     """The wall that closes a section at `s` over `z_from`, painted with
@@ -401,8 +372,6 @@ def build(spec) -> Body:
                          own(sec["s"][end]), bevel, sec.get(key, []),
                          colour, end == 1)
     secs = [part for i, part, *_ in parts]
-    for item in spec.get("vats", ()):
-        vat(m, *item)
     for item in spec["lamps"]:
         lamp(m, item, plan)
     for item in spec["wheels"]:
@@ -414,8 +383,7 @@ def build(spec) -> Body:
     for s0, s1, z0, z1, lean, across, colour in spec["posts"]:
         if colour is None:
             continue
-        roof = max([sec["h"][0] for sec in secs]
-                   + [item[5] for item in spec.get("vats", ())])
+        roof = max(sec["h"][0] for sec in secs)
         if z1 < roof / 2:       # a drawbar
             at, tip = min(((abs(e - s), e, s0 + s1 - s)
                            for sec in secs for e in sec["s"]
