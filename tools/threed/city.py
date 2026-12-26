@@ -319,16 +319,19 @@ def city_buildings(dat: Path) -> list[dict[str, str]]:
 
 
 class Family:
-    """The buildings of some folders of `cityhouses`, and the `specs.json`
-    beside their scene that says what each looks like, for `build` to
-    make a model of.  `ambient` is the light on a wall in the shade."""
+    """The buildings of some folders of `cityhouses`, and the `specs` that
+    say what each looks like, for `build` to make a model of; if not given,
+    the `specs.json` beside their scene.  `ambient` is the light on a wall
+    in the shade."""
 
     def __init__(self, scene: str, *folders: str, build=measured,
-                 ambient=AMBIENT):
+                 specs=None, ambient=AMBIENT):
         self.builder = build    # of a spec, a frame and the season
         self.ambient = ambient
         self.home = Path(scene).resolve().parent
         self.folders = [self.home.parent / f for f in folders]
+        if specs:
+            self.specs = specs
 
     def build(self, *args, **kw) -> Model:
         return self.builder(*args, **kw)

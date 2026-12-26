@@ -1,0 +1,741 @@
+# The blocks of flats, in rows a storey higher each.
+
+[paints]
+white = [225, 215, 215]
+pearl = [200, 185, 185]
+grey = [135, 130, 130]
+brick = [170, 120, 100]
+ochre = [155, 130, 80]
+cream = [205, 185, 145]
+green = [125, 145, 105]
+blue = [135, 135, 150]
+orange = [205, 125, 70]
+snow = [250, 240, 240]
+pale = [150, 145, 140]
+black = [65, 65, 60]
+brown = [130, 90, 45]
+umber = [107, 92, 77]
+bottle = [45, 115, 40]
+concrete = [95, 95, 90]
+tiles = [150, 100, 80]
+slate = [60, 57, 57]
+rust = [85, 72, 65]
+lead = [135, 132, 135]
+tin = [174, 173, 175]
+pipe = [125, 115, 115]
+soot = [30, 30, 32]
+cobbles = [120, 127, 107]
+
+[liveries.blue-brick]
+wall = "blue"
+accent = "brick"
+frame = "pale"
+roof = "tin"
+rail = "black"
+lattice = "umber"
+
+[liveries.blue-grey]
+wall = "blue"
+accent = "grey"
+frame = "black"
+roof = "tin"
+floor = "tiles"
+
+[liveries.brick-blue]
+wall = "brick"
+accent = "blue"
+frame = "black"
+roof = "rust"
+bright = 5
+
+[liveries.brick-cream]
+wall = "brick"
+accent = "cream"
+frame = "brown"
+roof = "rust"
+bright = 5
+
+[liveries.brick-green]
+wall = "brick"
+accent = "green"
+frame = "black"
+roof = "rust"
+bright = 5
+
+[liveries.brick-grey]
+wall = "brick"
+accent = "grey"
+frame = "bottle"
+roof = "rust"
+bright = 5
+
+[liveries.cream-ochre]
+wall = "cream"
+accent = "ochre"
+frame = "brown"
+roof = "slate"
+floor = "tiles"
+
+[liveries.green-brick]
+wall = "green"
+accent = "brick"
+frame = "black"
+roof = "tin"
+
+[liveries.green-grey]
+wall = "green"
+accent = "grey"
+frame = "black"
+roof = "tin"
+
+[liveries.grey-blue]
+wall = "grey"
+accent = "blue"
+frame = "snow"
+roof = "lead"
+bright = 5
+
+[liveries.grey-green]
+wall = "grey"
+accent = "green"
+frame = "snow"
+roof = "lead"
+bright = 5
+
+[liveries.grey-ochre]
+wall = "grey"
+accent = "ochre"
+frame = "snow"
+roof = "lead"
+bright = 5
+
+[liveries.grey-orange]
+wall = "grey"
+accent = "orange"
+frame = "snow"
+roof = "lead"
+bright = 5
+
+[liveries.grey-white]
+wall = "grey"
+accent = "white"
+frame = "black"
+roof = "concrete"
+floor = "tiles"
+
+[liveries.ochre-blue]
+wall = "ochre"
+accent = "blue"
+frame = "brown"
+roof = "slate"
+floor = "tiles"
+
+[liveries.ochre-blue-black]
+wall = "ochre"
+accent = "blue"
+frame = "black"
+roof = "concrete"
+floor = "tiles"
+
+[liveries.ochre-cream]
+wall = "ochre"
+accent = "cream"
+frame = "brown"
+roof = "slate"
+
+[liveries.orange-grey]
+wall = "orange"
+accent = "grey"
+frame = "snow"
+roof = "concrete"
+rail = "black"
+
+[liveries.white-brick]
+wall = "white"
+accent = "brick"
+frame = "pale"
+roof = "concrete"
+rail = "black"
+bright = 5
+
+[liveries.white-brick-rust]
+wall = "white"
+accent = "brick"
+frame = "pale"
+roof = "rust"
+rail = "black"
+bright = 5
+
+[liveries.white-green]
+wall = "white"
+accent = "green"
+frame = "pale"
+roof = "concrete"
+rail = "black"
+
+[liveries.white-grey]
+wall = "white"
+accent = "grey"
+frame = "black"
+roof = "concrete"
+floor = "tiles"
+bright = 5
+
+[liveries.white-ochre]
+wall = "white"
+accent = "ochre"
+frame = "brown"
+roof = "slate"
+floor = "tiles"
+
+[liveries.white-ochre-grey]
+wall = "white"
+accent = "ochre"
+frame = "brown"
+roof = "concrete"
+floor = "tiles"
+
+[liveries.white-orange]
+wall = "white"
+accent = "orange"
+frame = "pale"
+roof = "concrete"
+rail = "black"
+
+[liveries.white-pearl]
+wall = "white"
+accent = "pearl"
+frame = "pale"
+roof = "concrete"
+rail = "black"
+floor = "tiles"
+
+[RES_20_19]
+kind = "terraces"
+roof = "flat"
+top = "right"
+liveries = ["white-pearl"]
+
+[RES_20_20]
+kind = "terraces"
+roof = "flat"
+turned = true
+top = "left"
+liveries = ["white-pearl"]
+
+[RES_20_21]
+kind = "boxes"
+roof = "flat"
+closed = true
+top = "left"
+liveries = ["white-orange", "white-green"]
+
+[RES_20_22]
+kind = "terraces"
+roof = "flat"
+closed = true
+top = "right"
+liveries = ["white-pearl"]
+
+[RES_20_23]
+kind = "terraces"
+roof = "flat"
+closed = true
+turned = true
+top = "left"
+liveries = ["white-pearl"]
+
+[RES_20_24]
+kind = "boxes"
+roof = "flat"
+closed = true
+turned = true
+top = "left"
+liveries = ["white-green", "white-orange"]
+
+[RES_21_19]
+kind = "loggias"
+roof = "flat"
+top = "right"
+liveries = ["white-pearl"]
+
+[RES_21_20]
+kind = "loggias"
+roof = "flat"
+closed = true
+top = "left"
+liveries = ["white-pearl"]
+
+[RES_21_21]
+kind = "piers"
+roof = "flat"
+top = "left"
+liveries = ["white-green", "white-brick", "white-orange"]
+
+[RES_21_22]
+kind = "piers"
+roof = "flat"
+turned = true
+top = "right"
+liveries = ["white-brick", "white-orange", "white-green"]
+
+[RES_21_23]
+kind = "piers"
+roof = "flat"
+closed = true
+top = "right"
+liveries = ["white-orange", "white-green", "white-brick"]
+
+[RES_21_24]
+kind = "piers"
+roof = "flat"
+closed = true
+turned = true
+top = "left"
+liveries = ["white-green", "white-brick", "white-orange"]
+
+[RES_22_19]
+kind = "terraces"
+roof = "flat"
+top = "right"
+liveries = ["ochre-cream"]
+
+[RES_22_20]
+kind = "terraces"
+roof = "flat"
+top = "right"
+liveries = ["cream-ochre"]
+
+[RES_22_21]
+kind = "terraces"
+roof = "flat"
+turned = true
+top = "left"
+liveries = ["ochre-cream"]
+
+[RES_22_22]
+kind = "terraces"
+roof = "flat"
+turned = true
+top = "left"
+liveries = ["cream-ochre"]
+
+[RES_22_23]
+kind = "terraces"
+roof = "flat"
+closed = true
+top = "right"
+liveries = ["cream-ochre", "cream-ochre", "cream-ochre", "cream-ochre", "cream-ochre", "white-ochre", "ochre-blue"]
+
+[RES_22_24]
+kind = "terraces"
+roof = "flat"
+closed = true
+turned = true
+top = "left"
+liveries = ["cream-ochre", "cream-ochre", "cream-ochre", "cream-ochre", "cream-ochre", "ochre-blue", "white-ochre"]
+
+[RES_23_19]
+kind = "loggias"
+roof = "flat"
+closed = true
+top = "left"
+liveries = ["cream-ochre"]
+
+[RES_23_20]
+kind = "loggias"
+roof = "flat"
+top = "right"
+liveries = ["cream-ochre"]
+
+[RES_23_21]
+kind = "piers"
+roof = "flat"
+turned = true
+top = "right"
+liveries = ["white-ochre", "ochre-blue"]
+
+[RES_23_22]
+kind = "piers"
+roof = "flat"
+top = "left"
+liveries = ["ochre-blue", "white-ochre"]
+
+[RES_23_23]
+kind = "piers"
+roof = "flat"
+closed = true
+turned = true
+top = "left"
+liveries = ["white-ochre", "ochre-blue"]
+
+[RES_23_24]
+kind = "piers"
+roof = "flat"
+closed = true
+top = "right"
+liveries = ["ochre-blue", "white-ochre"]
+
+[RES_24_19]
+kind = "terraces"
+roof = "gable"
+top = "right"
+liveries = ["brick-blue", "brick-cream", "brick-green"]
+
+[RES_24_20]
+kind = "terraces"
+roof = "gable"
+turned = true
+top = "right back"
+liveries = ["brick-cream", "brick-green", "brick-blue"]
+
+[RES_24_21]
+kind = "boxes"
+roof = "gable"
+closed = true
+top = "left back"
+liveries = ["brick-grey"]
+
+[RES_24_22]
+kind = "terraces"
+roof = "gable"
+closed = true
+top = "left back"
+liveries = ["brick-blue", "brick-cream", "brick-green"]
+
+[RES_24_23]
+kind = "terraces"
+roof = "gable"
+closed = true
+turned = true
+top = "left"
+liveries = ["brick-cream", "brick-green", "brick-blue"]
+
+[RES_24_24]
+kind = "boxes"
+roof = "gable"
+closed = true
+turned = true
+top = "left back"
+liveries = ["brick-grey"]
+
+[RES_25_19]
+kind = "loggias"
+roof = "gable"
+top = "right back"
+foot = "accent"
+liveries = ["brick-cream", "brick-grey", "brick-green", "brick-blue"]
+
+[RES_25_20]
+kind = "loggias"
+roof = "gable"
+closed = true
+top = "left back"
+foot = "accent"
+liveries = ["brick-blue", "brick-cream", "brick-grey", "brick-green"]
+
+[RES_25_21]
+kind = "piers"
+roof = "gable"
+top = "right back"
+liveries = ["brick-green", "brick-blue", "brick-cream", "brick-grey"]
+
+[RES_25_22]
+kind = "piers"
+roof = "gable"
+turned = true
+top = "right"
+liveries = ["brick-grey", "brick-green", "brick-blue", "brick-cream"]
+
+[RES_25_23]
+kind = "piers"
+roof = "gable"
+closed = true
+top = "left back"
+liveries = ["brick-cream", "brick-grey", "brick-green", "brick-blue"]
+
+[RES_25_24]
+kind = "piers"
+roof = "gable"
+closed = true
+turned = true
+top = "left"
+liveries = ["brick-blue", "brick-cream", "brick-grey", "brick-green"]
+
+[RES_26_19]
+kind = "terraces"
+roof = "gable"
+top = "right"
+liveries = ["grey-green", "grey-orange", "grey-ochre", "grey-blue"]
+
+[RES_26_20]
+kind = "terraces"
+roof = "gable"
+turned = true
+top = "right back"
+liveries = ["grey-blue", "grey-green", "grey-orange", "grey-ochre"]
+
+[RES_26_21]
+kind = "boxes"
+roof = "gable"
+closed = true
+top = "left back"
+liveries = ["grey-ochre", "grey-blue", "grey-green", "grey-orange"]
+
+[RES_26_22]
+kind = "terraces"
+roof = "gable"
+closed = true
+top = "left back"
+liveries = ["grey-orange", "grey-ochre", "grey-blue", "grey-green"]
+
+[RES_26_23]
+kind = "terraces"
+roof = "gable"
+closed = true
+turned = true
+top = "left"
+liveries = ["grey-green", "grey-orange", "grey-ochre", "grey-blue"]
+
+[RES_26_24]
+kind = "boxes"
+roof = "gable"
+closed = true
+turned = true
+top = "left back"
+liveries = ["grey-blue", "grey-green", "grey-orange", "grey-ochre"]
+
+[RES_27_19]
+kind = "loggias"
+roof = "gable"
+top = "right back"
+foot = "accent"
+liveries = ["grey-ochre", "grey-blue", "grey-green", "grey-orange"]
+
+[RES_27_20]
+kind = "loggias"
+roof = "gable"
+closed = true
+top = "left back"
+foot = "accent"
+liveries = ["grey-orange", "grey-ochre", "grey-blue", "grey-green"]
+
+[RES_27_21]
+kind = "piers"
+roof = "gable"
+top = "right back"
+liveries = ["grey-green", "grey-orange", "grey-ochre", "grey-blue"]
+
+[RES_27_22]
+kind = "piers"
+roof = "gable"
+turned = true
+top = "right"
+liveries = ["grey-blue", "grey-green", "grey-orange", "grey-ochre"]
+
+[RES_27_23]
+kind = "piers"
+roof = "gable"
+closed = true
+top = "left back"
+liveries = ["grey-ochre", "grey-blue", "grey-green", "grey-orange"]
+
+[RES_27_24]
+kind = "piers"
+roof = "gable"
+closed = true
+turned = true
+top = "left"
+liveries = ["grey-orange", "grey-ochre", "grey-blue", "grey-green"]
+
+[RES_28_19]
+kind = "terraces"
+roof = "gable"
+top = "right"
+liveries = ["blue-brick", "green-brick"]
+
+[RES_28_20]
+kind = "terraces"
+roof = "gable"
+turned = true
+top = "right back"
+liveries = ["green-brick", "blue-brick"]
+
+[RES_28_21]
+kind = "boxes"
+roof = "gable"
+closed = true
+top = "left back"
+liveries = ["green-grey", "orange-grey", "blue-grey"]
+
+[RES_28_22]
+kind = "terraces"
+roof = "gable"
+closed = true
+top = "left back"
+liveries = ["orange-grey", "blue-grey", "green-grey"]
+
+[RES_28_23]
+kind = "terraces"
+roof = "gable"
+closed = true
+turned = true
+top = "left"
+liveries = ["blue-grey", "green-grey", "orange-grey"]
+
+[RES_28_24]
+kind = "boxes"
+roof = "gable"
+closed = true
+turned = true
+top = "left back"
+liveries = ["green-grey", "orange-grey", "blue-grey"]
+
+[RES_29_19]
+kind = "loggias"
+roof = "gable"
+top = "right back"
+foot = "accent"
+liveries = ["orange-grey", "ochre-blue-black", "green-grey", "blue-grey"]
+
+[RES_29_20]
+kind = "loggias"
+roof = "gable"
+closed = true
+top = "left back"
+foot = "accent"
+liveries = ["blue-grey", "orange-grey", "ochre-blue-black", "green-grey"]
+
+[RES_29_21]
+kind = "piers"
+roof = "gable"
+top = "right back"
+liveries = ["green-brick", "ochre-blue-black", "blue-brick"]
+
+[RES_29_22]
+kind = "piers"
+roof = "gable"
+turned = true
+top = "right"
+liveries = ["ochre-blue-black", "blue-brick", "green-brick"]
+
+[RES_29_23]
+kind = "piers"
+roof = "gable"
+closed = true
+top = "left back"
+liveries = ["blue-brick", "green-brick", "ochre-blue-black"]
+
+[RES_29_24]
+kind = "piers"
+roof = "gable"
+closed = true
+turned = true
+top = "left"
+liveries = ["green-brick", "ochre-blue-black", "blue-brick"]
+
+[RES_30_19]
+kind = "piers"
+roof = "flat"
+closed = true
+top = "right"
+liveries = ["grey-white", "white-grey"]
+
+[RES_30_20]
+kind = "piers"
+roof = "flat"
+closed = true
+turned = true
+top = "left"
+liveries = ["white-grey", "grey-white"]
+
+[RES_30_21]
+kind = "boxes"
+roof = "flat"
+closed = true
+top = "left"
+liveries = ["grey-white", "white-grey"]
+
+[RES_30_22]
+kind = "terraces"
+roof = "flat"
+closed = true
+top = "right"
+liveries = ["white-grey", "grey-white"]
+
+[RES_30_23]
+kind = "terraces"
+roof = "flat"
+closed = true
+turned = true
+top = "left"
+liveries = ["grey-white", "white-grey"]
+
+[RES_30_24]
+kind = "boxes"
+roof = "flat"
+closed = true
+turned = true
+top = "left"
+liveries = ["white-grey", "grey-white"]
+
+[RES_31_19]
+kind = "terraces"
+roof = "flat"
+storeys = [3, 5, 7, 9]
+top = "right"
+liveries = ["white-ochre"]
+
+[RES_31_25]
+kind = "terraces"
+roof = "gable"
+storeys = [4, 6, 8]
+top = "right"
+liveries = ["white-brick-rust"]
+
+[RES_31_20]
+kind = "terraces"
+roof = "gable"
+turned = true
+storeys = [3, 5, 7, 9]
+top = "right back"
+liveries = ["white-brick-rust"]
+
+[RES_31_26]
+kind = "terraces"
+roof = "flat"
+turned = true
+storeys = [4, 6, 8]
+top = "left"
+liveries = ["white-ochre"]
+
+[RES_31_21]
+kind = "oriels"
+roof = "flat"
+closed = true
+turned = true
+top = "left"
+liveries = ["white-ochre", "white-brick"]
+
+[RES_31_22]
+kind = "terraces"
+roof = "flat"
+closed = true
+top = "right"
+liveries = ["white-brick", "white-ochre"]
+
+[RES_31_23]
+kind = "terraces"
+roof = "gable"
+closed = true
+turned = true
+top = "left"
+liveries = ["white-ochre-grey", "white-brick-rust"]
+
+[RES_31_24]
+kind = "oriels"
+roof = "gable"
+closed = true
+top = "left back"
+liveries = ["white-brick-rust", "white-ochre-grey"]
+
