@@ -219,15 +219,13 @@ after an edit by hand.
   and the front lies a quarter of an edge ahead of the origin.
 - Player colours and lights are exact RGB values (`special_colours.py`),
   so these sprites are flat in the release bake too.
-- A vehicle is measured off its pak128 sheet, as sections with bands of paint,
-  unless sections cannot draw it: a nose, a bonnet, a boiler.
-  Then its parts are written by hand and `fit.py` finds the light and paints
-  (`hex_vehicles/cars.py`, `heads.py`, `lorries.py`, `steam.py`),
-  or only the part that fails is, on the measured body (`mended.py`).
-  The measured ones and the trees are built
-  from `specs/*.json` and `trees.json`,
-  which `measure.py` read off the pak128 sheets;
-  the sheets are in the history only.
+- A vehicle is described by its parts in `hex_vehicles/specs/*.toml`,
+  in the words of `named.py`: a body, a row of windows, a stripe, bogies,
+  and `like` for the sisters of a series.
+  The vehicles still in `specs/*.json`, and the trees in `trees.json`,
+  are older: `measure.py` or `fit.py` read them off the pak128 sheets,
+  which are in the history only.
+  Don't add to them; `TODO.md` says in what order they go.
 
 ### Buildings and their ground
 

@@ -102,14 +102,23 @@ on a hex layouts 4 and 5 are two of the six sides, and 6 and 7 repeat 0 and 1.
 Next move: find out whether the engine could ask for a corner building
 where two roads meet, before anything is drawn.
 
-**The measured vehicles and the trees are drawings, not models.**
+**Most vehicles and the trees are still drawings, not models.**
 A measured vehicle has 800 to 3600 values in `vehicles/hex_vehicles/specs/`,
 a paint for every strip a pixel or two wide,
-and a tree of `trees.json` has 12000, its strokes one by one;
-what is written by hand gets by with 40 to 80.
+and a tree of `trees.json` has 12000, its strokes one by one.
 Nobody can read or change them, and they repeat pak128's pixels.
-Next move: describe two dozen vehicles and five trees by named parts,
-and convert the rest if they stay recognisable.
+The coaches and multiple units are described by named parts instead
+(`named.py`, `specs/*.toml`), 29 values each on the average.
+Next move for the vehicles: the wagons, lorries and buses in the same words,
+then trams, engines, horses and the monorail, then ships, then aircraft;
+the kits by hand (`cars.py`, `lorries.py`, `steam.py`, `wagons.py`) move too,
+and `measure.py`, `reading.py`, `body.py`, `mended.py` and `ship.py` go
+with the last of them.
+Next move for the trees, after that: a crown of a few named lobes,
+each with its place and size, boughs that fork by a rule and fill that crown,
+fronds with directions, and snow on the upper side of every layer.
+A crown that is one smooth egg, as was tried first,
+is less like the tree than what is measured.
 
 **What the measured vehicles miss.**
 `tools.threed.sprite_diff` lists them by family, the worst first.
@@ -118,14 +127,12 @@ so a cab stands lower behind its load in the model than there.
 The drum of a concrete mixer is a barrel of one width
 (`mja-ScaniaP420_concretemixer`),
 a single stake (`Sentinel_Wood_Lorry`) stands in the middle of the deck,
-the Talgo coaches (`TalgoRegionalCar`) are drawn in at their ends
-more than pak128's,
 and the bonnet of `SK_Mail_Truck_1` and `RVg-KS_4510-69` is a wedge
 (written in parts both looked less like pak128's).
 The small names on some old aircraft (`SAC-Lockheed_Constellation_128_set`)
 are specks, and the star on the fin of the IL-76 is on one side only,
 as `measure_plane.marked` keeps what a second view shows too.
-Each coach is lit as its own drawing (`measure.daylight`),
+Each wagon is lit as its own drawing (`measure.daylight`),
 so one may be a little brighter in the sun than the next.
 Next move: let `measure.end_walls` raise a section
 that the view from behind shows higher than the side view does.
@@ -139,7 +146,7 @@ Next move: add the missing parts to a vehicle that looks bare.
 **The two sides of a drawing lie apart.**
 pak128 drew the views `ne` and `sw` of most vehicles
 up to 13 pixels from where the other says the vehicle is.
-Trains are placed by `sw`, as the coaches are, so that they couple,
+Trains are placed by `sw`, so that they couple,
 the private cars by `ne` (`fit.start`).
 Next move: place each by its front, a quarter of an edge ahead,
 as the engine wants it.

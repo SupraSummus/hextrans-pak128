@@ -19,8 +19,8 @@ from tools.threed import jobs
 from tools.threed.sprite_diff import Sprite
 from tools.threed.sprite_kit import bake_headings, objects
 
-from . import bikes, body, buses, cars, heads, lorries, mended, named, \
-    parts, plane, sail, ship, steam, team, wagons
+from . import bikes, body, buses, cars, lorries, mended, named, parts, \
+    plane, sail, ship, steam, team, wagons
 from .loads import bed_of, churned, goods_of, loaded, with_churns
 from .shapes import Shape, specs
 
@@ -56,8 +56,6 @@ class Table(NamedTuple):
 TABLES = {"buses": Table("vehicles/road-psg+mail", "emptyimage",
                          buses.SHAPES),
           "citycars": Table("citycars", "image", cars.SHAPES),
-          "heads": Table("vehicles/rail-psg+mail", "emptyimage",
-                         heads.SHAPES),
           "lorries": Table("vehicles/road-cargo", "emptyimage",
                            lorries.SHAPES),
           "steam": Table("vehicles/rail-engines", "emptyimage",

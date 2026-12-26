@@ -1,0 +1,679 @@
+# Trains that are one from end to end in the words of `named.py`: their front,
+# their cars and their back.
+
+[Worrieds_1]
+from = -25
+to = 27
+wide = 11.6
+paints = {wall = "blue 3", roof = [70, 70, 79], skirt = [182, 176, 176], pane = [77, 77, 77], gear = [84, 84, 94], light = [181, 179, 188], door = "blue 2", frame = [10, 10, 10], inside = [214, 214, 240]}
+bogies = {at = [-19, 11], long = 10, paint = "frame"}
+frame = {from = -24, to = 24, low = 0.5, high = 3, wide = 9, paint = "frame"}
+
+[Worrieds_1.body]
+low = 2
+high = 12
+arch = 1
+paint = "skirt"
+roof = "roof"
+eaves = 10
+nose = [[14, 1, 1], [8, 0.95, 0.85], [2, 0.8, 0.4], [0, 0.65, 0.22]]
+stripe = {paint = "wall", low = 4, high = 10, to = 21}
+stripe_belt = {paint = "door", low = 9, high = 10, from = -10, to = 12}
+stripe_front = {paint = "skirt", from = 10, to = 19, low = [10, 4], high = [14, 6]}
+windows = {n = 4, from = -4, to = 12, wide = 3, low = 6, high = 9, paint = "pane"}
+windows_cab = {at = [16.5], wide = 4, low = 5, high = 9, paint = "pane"}
+doors = {at = [-7.5], wide = 5, low = 1, high = 9, paint = "wall"}
+hood = {paint = "skirt", from = 13, to = 27}
+hood_pane = {paint = "pane", share = 0.7, from = 13, to = 19}
+hood_nose = {paint = "wall", share = 0.7, from = 19, to = 27}
+vents = {n = 3, from = -23, to = -4, long = 4, wide = 7, high = 0.8, paint = "light"}
+vents_gear = {at = [3], long = 10, wide = 6, high = 0.8, paint = "gear"}
+gangway = {ends = "tail", wide = 9, low = 0.4, high = 8.8, paint = "frame", door = "inside"}
+lamps = {low = 4, apart = 6, front = "white"}
+
+[Worrieds_4]
+like = "Worrieds_1"
+turned = true
+from = -24
+body.lamps = {low = 4, apart = 6, front = false, back = "red"}
+
+[Worrieds_2]
+from = -14
+to = 25
+like = "Worrieds_1"
+bogies.at = [-10, 22]
+frame = {from = -14, to = 27}
+heater = {from = -11, to = 24, wide = 7, low = 11.6, high = 13, paint = "roof", hood = {paint = "tan", from = -8, to = -2}, hood_front = {paint = "tan", from = 15, to = 21}}
+paints.tan = [186, 162, 152]
+
+[Worrieds_2.body]
+nose = false
+stripe = {from = -12, to = 25, low = 3, high = 8}
+stripe_belt = {from = 0, to = 13, low = 8, high = 9}
+stripe_front = false
+windows_cab = false
+hood = false
+hood_pane = false
+hood_nose = false
+vents_gear = false
+gangway.ends = "both"
+lamps = false
+windows = {at = [-9, -2.5, 15.5, 22], wide = 4, low = 5, high = 7}
+doors = {at = [6.5], wide = 5, high = 8}
+vents = {n = 3, from = 1, to = 12, long = 3}
+
+[Worrieds_3]
+like = "Worrieds_2"
+heater = false
+
+# --- The Ducks of SMC ---------------------------------------------------------
+
+[duck]
+from = -19
+to = 26
+wide = 11.6
+paints = {frame = [24, 24, 24], dark = [68, 68, 68], pane = [77, 77, 77]}
+bogies = {at = [-12, 19], long = 8, paint = "frame"}
+body.coupling = {wide = 3, low = 1, high = 5}
+
+["SMC_RT-101_(car)"]
+like = "duck"
+paints = {wall = [104, 106, 110], roof = [146, 146, 146], blue = "blue 1", gold = "gold 1", ridge = [104, 104, 104]}
+
+["SMC_RT-101_(car)".body]
+low = 2
+high = 11
+arch = 1
+paint = "wall"
+roof = "roof"
+nose = [[4, 1, 1], [1, 0.85, 0.9], [0, 0.6, 0.8]]
+tail = [[4, 1, 1], [1, 0.85, 0.9], [0, 0.6, 0.8]]
+stripe = {paint = "blue", low = 4, high = 5}
+windows = {n = 10, from = -11, to = 19, wide = 2.4, low = 7, high = 9, paint = "pane"}
+doors = {at = [-13, 21], wide = 2, low = 2, high = 9, paint = "dark"}
+stripe_nose = {paint = "gold", from = 22, to = 26, low = 5, high = 7.5}
+stripe_tail = {paint = "gold", from = -19, to = -15, low = 5, high = 7.5}
+stripe_nose_low = {paint = "gold", from = 22, to = 26, low = 2, high = 4}
+stripe_tail_low = {paint = "gold", from = -19, to = -15, low = 2, high = 4}
+hood = {paint = "ridge", from = -10, to = 18, share = 0.12}
+lamps = {low = 4, apart = 5, back = "red"}
+coupling = false
+
+["SMC_RT-100_Ugly_Duck"]
+like = "SMC_RT-101_(car)"
+body.screen = {wide = 7, low = 8, high = 10, paint = "pane"}
+body.lamps.front = "white"
+plough = {from = 22, to = 27, wide = 8, low = 0.5, high = 3, paint = "frame"}
+
+["SMC_RT-102_(mail_car)"]
+like = "SMC_RT-101_(car)"
+body.windows = false
+body.doors.at = [-13, -3, 9, 21]
+body.doors.wide = 4
+
+["SMC_RT-121_(car)"]
+like = "SMC_RT-101_(car)"
+body.vents = {at = [3.5], long = 8, wide = 5, high = 0.5, paint = "roof"}
+
+["SMC_RT-122_(mail_car)"]
+like = "SMC_RT-102_(mail_car)"
+body.vents = {at = [3.5], long = 8, wide = 5, high = 0.5, paint = "roof"}
+
+["SMC_RT-120_Mighty_Duck"]
+like = "SMC_RT-100_Ugly_Duck"
+paints = {vent = [116, 116, 116]}
+body.vents = {at = [-10, 16], long = 4, wide = 6, high = 1.4, paint = "vent"}
+
+# The Donald Duck
+
+["SMC_RT-351_(car)"]
+like = "duck"
+from = -20
+to = 25
+paints = {wall = [109, 109, 109], roof = [151, 151, 151], blue = "blue 1", light = "blue 2", black = [36, 36, 36], sill = [100, 104, 111], ridge = [108, 107, 107]}
+
+["SMC_RT-351_(car)".body]
+low = 2
+high = 11.4
+paint = "wall"
+roof = "roof"
+stripe = {paint = "blue", low = 5, high = 7}
+stripe_sill = {paint = "sill", low = 4, high = 5}
+stripe_top = {paint = "light", low = 10, high = 12}
+windows = {n = 9, from = -17, to = 17, wide = 3, low = 7, high = 10, paint = "pane"}
+doors = {at = [18.5], wide = 3, low = 1, high = 9, paint = "pane"}
+hood = {paint = "ridge", from = -9, to = 6, share = 0.15}
+hood_black = {paint = "black", from = -15, to = -11, share = 0.6}
+hood_front = {paint = "black", from = 13, to = 18, share = 0.6}
+screen = {wide = 10, low = 2, high = 6, paint = "wall"}
+screen_top = {wide = 10, low = 8, high = 9.4, paint = "wall"}
+screen_door = {wide = 5, low = 2, high = 9, paint = "pane"}
+lamps = {low = 3, apart = 7, back = "red"}
+
+["SMC_RT-352_(mail_car)"]
+like = "SMC_RT-351_(car)"
+body.hood_black = false
+body.hood_front = false
+body.hood = {from = -10, to = 14, share = 0.3}
+body.windows = {at = [-15, 1, 19], n = false}
+body.doors = {at = [-6, 11], wide = 7, high = 10}
+
+["SMC_RT-350_Donald_Duck"]
+like = "SMC_RT-351_(car)"
+from = -19
+to = 26
+paints.gold = "gold 1"
+body.to = 27
+body.nose = [[14, 1, 1], [8, 0.95, 0.9], [2, 0.75, 0.5], [0, 0.4, 0.3]]
+body.doors.at = [10.5]
+body.windows = {n = 8, from = -16, to = 15}
+body.windows_cab = {at = [18], wide = 5, low = 7, high = 10, paint = "pane"}
+body.stripe_front = {paint = "wall", from = 16, to = 27, low = 4, high = 7}
+body.hood_front = false
+body.hood_black.from = -18
+body.hood_nose = {paint = "roof", from = 13, to = 27}
+body.hood_pane = {paint = "pane", from = 14, to = 20, share = 0.8}
+body.hood_gold = {paint = "gold", from = 21, to = 27, share = 0.2}
+body.screen.ends = "tail"
+body.screen_top.ends = "tail"
+body.screen_door.ends = "tail"
+body.lamps = {low = 4, apart = 6, front = "white"}
+body.coupling.ends = "tail"
+
+# The Super Duck
+
+["SMC_RT-601_(single_deck_car)"]
+like = "duck"
+from = -19
+to = 25
+paints = {wall = [118, 118, 118], roof = [110, 110, 110], blue = "blue 1", light = "blue 2", black = [30, 30, 30], joint = [60, 60, 60]}
+
+["SMC_RT-601_(single_deck_car)".body]
+low = 2
+high = 11.2
+arch = 1
+paint = "wall"
+roof = "roof"
+stripe = {paint = "blue", low = 7, high = 11}
+stripe_top = {paint = "light", low = 10, high = 11}
+windows = {n = 11, from = -16, to = 23, wide = 2, low = 8, high = 10, paint = "pane"}
+doors = {at = [-6, 11], wide = 5, low = 1, high = 9, paint = "dark"}
+hood = {n = 2, from = -8, to = 11.6, wide = 1.4, paint = "joint"}
+screen_door = {wide = 4.5, low = 2, high = 10, paint = "pane"}
+screen = {wide = 9, low = 1, high = 3, paint = "frame"}
+lamps = {low = 3, apart = 6, back = "red"}
+
+["SMC_RT-602_(mail_car)"]
+like = "SMC_RT-601_(single_deck_car)"
+body.windows = false
+
+["SMC_RT-605_(double_deck_car)"]
+like = "SMC_RT-601_(single_deck_car)"
+body.high = 13.2
+body.stripe = {low = 7, high = 13}
+body.stripe_top = {low = 12, high = 13}
+body.windows = {n = 8, low = 9, high = 11.6}
+body.windows_low = {n = 9, from = -16, to = 23, wide = 2.4, low = 4, high = 6.6, paint = "pane"}
+
+["SMC_RT-600_Super_Duck"]
+like = "SMC_RT-601_(single_deck_car)"
+from = -20
+to = 26
+body.to = 27
+body.nose = [[4, 1, 1], [2, 0.95, 0.9], [0, 0.85, 0.75]]
+body.stripe_nose = {paint = "light", from = 23, to = 27, low = 2, high = 11}
+body.hood = {n = 1, from = -2.6, to = -1.2}
+body.doors.at = [-1, 17]
+body.windows = {n = 9, from = -16, to = 22}
+body.windows_cab = {at = [24], wide = 3, low = 7, high = 10, paint = "pane"}
+body.screen_door = {wide = 6, low = 7, high = 9}
+body.screen = {ends = "tail"}
+body.screen_back = {ends = "tail", wide = 4.5, low = 2, high = 10, paint = "pane"}
+body.lamps.front = "white"
+body.coupling.ends = "tail"
+
+["SMC_RT-901_(car)"]
+like = "SMC_RT-601_(single_deck_car)"
+paints.gold = "gold 1"
+body.stripe_gold = {paint = "gold", low = 3, high = 5}
+body.doors_gold = {at = [-6, 11], wide = 5, low = 1, high = 9, paint = "dark"}
+body.doors = false
+
+["SMC_RT-902_(mail_car)"]
+like = "SMC_RT-901_(car)"
+body.windows = false
+
+["SMC_RT-900_Dry_Duck"]
+like = "SMC_RT-600_Super_Duck"
+paints.gold = "gold 1"
+body.nose = [[11, 1, 1], [6, 0.95, 0.75], [1, 0.8, 0.35], [0, 0.6, 0.25]]
+body.stripe_nose = {from = 17, low = 5}
+body.windows = {n = 8, to = 17}
+body.windows_cab = {at = [20.5]}
+body.stripe_gold = {paint = "gold", low = 3, high = 5}
+body.doors_front = {at = [-1, 17], wide = 4, low = 1, high = 9, paint = "dark"}
+body.doors = false
+body.hood_nose = {paint = "light", from = 16, to = 27}
+body.hood_pane = {paint = "pane", from = 18, to = 23, share = 0.75}
+body.screen_door = false
+
+["SMC_RT-909_(back_engine)"]
+like = "SMC_RT-900_Dry_Duck"
+turned = true
+from = -18
+body.lamps = {front = false, back = "red"}
+
+# The Toasted Duck
+
+["SMC_XT-301_(car)"]
+like = "duck"
+from = -19
+to = 27
+paints = {wall = [98, 98, 98], roof = [82, 82, 82], blue = "blue 1", belt = [88, 88, 88], pane = [68, 68, 68], black = [16, 16, 16]}
+
+["SMC_XT-301_(car)".body]
+low = 3
+high = 12
+arch = 1
+paint = "wall"
+roof = "roof"
+stripe = {paint = "blue", low = 6, high = 8}
+stripe_low = {paint = "blue", from = -5, to = 12, low = 1, high = 3}
+windows = {n = 10, from = -16, to = 23, wide = 2.6, low = 8, high = 11, paint = "pane"}
+doors = {at = [3.5], wide = 6, low = 3, high = 7, paint = "dark"}
+screen = {wide = 9, low = 1, high = 9, paint = "frame"}
+lamps = {low = 3, apart = 10, back = "red"}
+
+["SMC_XT-302_(mail_car)"]
+like = "SMC_XT-301_(car)"
+body.windows = {at = [-11.5, 16], n = false}
+body.doors = {wide = 10, high = 11}
+
+["SMC_XT-300_Toasted_Duck"]
+like = "SMC_XT-301_(car)"
+to = 26
+paints = {arm = [170, 30, 26]}
+body.windows = {n = 9, to = 21}
+body.stripe_front = {paint = "blue", from = 23, to = 26, low = 2, high = 12}
+body.screen.ends = "tail"
+body.screen_pane = {ends = "nose", wide = 6, low = 6, high = 11, paint = "pane"}
+body.vents = {at = [-11, 16.5], long = 6, wide = 6, high = 0.4, paint = "black"}
+body.pantograph = {at = [-11], long = 6, top = 14.6, paint = "arm"}
+body.pantograph_front = {at = [16], long = 6, top = 18, arm = 1, paint = "arm"}
+body.lamps.front = "white"
+body.coupling.ends = "tail"
+
+["SMC_XT-309_(back_engine)"]
+like = "SMC_XT-300_Toasted_Duck"
+turned = true
+body.lamps = {low = 3, apart = 10, front = false, back = "red"}
+
+# The Hot Duck
+
+["SMC_XT-501_(car)"]
+like = "duck"
+paints = {wall = [118, 118, 118], roof = [52, 52, 52], blue = "blue 1", gold = "gold 1", ridge = [10, 10, 10]}
+bogies.high = 2
+
+["SMC_XT-501_(car)".body]
+low = 2
+high = 13
+arch = 1
+paint = "wall"
+roof = "roof"
+stripe = {paint = "blue", low = 3, high = 7}
+stripe_gold = {paint = "gold", low = 2, high = 3}
+windows = {n = 10, from = -17, to = 24, wide = 2.4, low = 8, high = 11, paint = "pane"}
+doors = {at = [-9.5, 14.5], wide = 5, low = 3, high = 11, paint = "pane"}
+hood = {paint = "ridge", share = 0.25}
+screen = {wide = 9, low = 1, high = 10, paint = "frame"}
+lamps = {low = 5, apart = 10, back = "red"}
+
+["SMC_XT-502_(mail_car)"]
+like = "SMC_XT-501_(car)"
+body.windows = {at = [-16.5, 20], n = false}
+body.doors = {at = [-9, 13], wide = 7}
+body.doors_middle = {at = [2], wide = 2, low = 7, high = 13, paint = "dark"}
+
+["SMC_XT-500_Hot_Duck"]
+like = "SMC_XT-501_(car)"
+from = -20
+paints = {arm = [170, 30, 26], sign = [20, 220, 20], front = "blue 2", pane = [77, 77, 77]}
+body.nose = [3, 0.95, 0.8]
+body.hood = false
+body.vents = {at = [-11, 16], long = 5, wide = 6, high = 0.4, paint = "ridge"}
+body.hood_sign = {paint = "sign", from = 23.4, to = 24.6, share = 0.8}
+body.pantograph = {at = [-11], long = 6, top = 15.6, paint = "arm"}
+body.pantograph_front = {at = [15.5], long = 6, top = 19, arm = 1, paint = "arm"}
+body.screen.ends = "tail"
+body.screen_pane = {ends = "nose", wide = 9, low = 6.6, high = 10.4, paint = "pane"}
+body.lamps.front = "white"
+body.coupling.ends = "tail"
+
+["SMC_XT-509_(back_engine)"]
+like = "SMC_XT-500_Hot_Duck"
+turned = true
+to = 25
+body.lamps = {low = 5, apart = 10, front = false, back = "red"}
+
+# The Fast Duck
+
+["SMC_XT-701_(passenger_car)"]
+like = "duck"
+from = -19
+paints = {wall = [122, 122, 122], roof = [156, 156, 156], post = [172, 172, 172], blue = "blue 0", black = [16, 16, 16]}
+
+["SMC_XT-701_(passenger_car)".body]
+low = 3
+high = 12
+arch = 1
+paint = "wall"
+roof = "roof"
+stripe = {paint = "blue", low = 5, high = 9}
+stripe_post = {paint = "post", low = 9, high = 12}
+windows = {n = 9, from = -16, to = 23.4, wide = 2.6, low = 9, high = 12, paint = "pane"}
+stripe_door = {paint = "wall", from = 0, to = 7, low = 2, high = 12}
+doors = {at = [1.7, 5], wide = 2, low = 6, high = 12, paint = "pane"}
+screen = {wide = 7, low = 1, high = 9, paint = "frame"}
+lamps = {low = 3, apart = 9, back = "red"}
+
+["SMC_XT-702_(mail_car)"]
+like = "SMC_XT-701_(passenger_car)"
+paints.pane = [96, 96, 96]
+body.windows = false
+body.word = {text = "POST", at = -9, low = 9, paint = "pane"}
+
+["SMC_XT-700_Fast_Duck"]
+like = "SMC_XT-701_(passenger_car)"
+paints = {arm = [170, 30, 26], front = "blue 1", white = [225, 225, 225]}
+body.nose = [[8, 1, 1], [6, 0.95, 0.9], [1.4, 0.8, 0.45], [0, 0.65, 0.3]]
+body.windows = {n = 7, to = 16.6}
+body.hood_nose = {paint = "front", from = 20.4, to = 26}
+body.hood_pane = {paint = "pane", share = 0.7, from = 18.6, to = 22}
+body.vents = {at = [-11.4, 12], long = 5, wide = 6, high = 0.4, paint = "black"}
+body.pantograph = {at = [-11.4], long = 6, top = 15, paint = "arm"}
+body.pantograph_front = {at = [11.5], long = 6, top = 18.4, arm = 1, paint = "arm"}
+body.screen.ends = "tail"
+body.lamps.front = "white"
+body.coupling.ends = "tail"
+
+["SMC_XT-709_(back_engine)"]
+like = "SMC_XT-700_Fast_Duck"
+turned = true
+from = -18
+to = 27
+body.lamps = {low = 3, apart = 9, front = false, back = "red"}
+
+# The Proto Duck
+
+["SMC_XT-1001_(passenger_car)"]
+like = "duck"
+from = -18
+to = 25
+wear = 0.05
+paints = {wall = [106, 106, 106], roof = [112, 112, 112], sill = [86, 86, 86], blue = "blue 2", black = [16, 16, 16]}
+
+["SMC_XT-1001_(passenger_car)".body]
+low = 1.4
+high = 11.6
+arch = 1.5
+paint = "wall"
+roof = "roof"
+stripe_low = {paint = "sill", low = 1, high = 4}
+stripe = {paint = "blue", low = 7, high = 11}
+windows = {n = 12, from = -17, to = 24, wide = 1.8, low = 7, high = 10.4, paint = "pane"}
+doors = {at = [2.5], wide = 4, low = 4, high = 11, paint = "pane"}
+screen = {wide = 7, low = 1, high = 7, paint = "frame"}
+lamps = {low = 6, apart = 9, back = "red"}
+
+["SMC_XT-1002_(mail_car)"]
+like = "SMC_XT-1001_(passenger_car)"
+paints.box = [104, 80, 72]
+body.windows = {at = [-15.4, -1, 5, 21.4], n = false}
+body.doors = {at = [-9, 15], wide = 6, low = 3, paint = "box"}
+
+["SMC_XT-1000_Proto_Duck"]
+like = "SMC_XT-1001_(passenger_car)"
+from = -19
+paints = {arm = [30, 30, 30], pale = [190, 190, 190]}
+to = 29
+body.nose = [[11, 1, 1], [8, 0.95, 0.85], [2, 0.75, 0.3], [0, 0.5, 0.2]]
+body.windows = {n = 10, to = 19}
+body.stripe_nose = {paint = "pale", from = 24, to = 29, low = 1, high = 9}
+body.hood_nose = {paint = "pale", from = 24, to = 29}
+body.hood_pane = {paint = "blue", share = 0.7, from = 21, to = 26}
+body.vents = {at = [-13, 12], long = 5, wide = 6, high = 0.4, paint = "black"}
+body.pantograph = {at = [-13], long = 6, top = 14.6, paint = "arm"}
+body.pantograph_front = {at = [12], long = 6, top = 17.6, arm = 1, paint = "arm"}
+body.screen.ends = "tail"
+body.lamps.front = "white"
+body.coupling.ends = "tail"
+
+["SMC_XT-1009_(back_engine)"]
+like = "SMC_XT-1000_Proto_Duck"
+turned = true
+from = -23
+to = 25
+body.nose = [[11, 1, 1], [8, 0.95, 0.85], [2, 0.75, 0.3], [0, 0.5, 0.2]]
+body.lamps = {low = 4, apart = 7, front = false, back = "red"}
+
+# --- The 2000 class: a cab over the front of a coach --------------------------
+
+[2000_Class_Car]
+from = -18
+to = 25.6
+wide = 11.6
+paints = {wall = [100, 100, 100], roof = [156, 156, 156], blue = "blue 0", light = "blue 2", gold = "gold 1", door = [88, 88, 88], pane = [70, 70, 70], rim = [120, 120, 120], pale = [200, 204, 204], frame = [28, 28, 28]}
+bogies = {at = [-11, 19], long = 8, paint = "frame", hub = "frame"}
+
+[2000_Class_Car.body]
+low = 2
+high = 11.6
+arch = 1.5
+paint = "wall"
+roof = "roof"
+stripe = {paint = "blue", low = 2, high = 3}
+doors = {at = [-8, 13], wide = 5, low = 3, high = 10, paint = "door"}
+windows = {at = [-15, -8, -0.4, 6, 13, 20.4], wide = 3, low = 7, high = 10, paint = "pane"}
+screen = {wide = 9, low = 2, high = 8, paint = "rim"}
+screen_door = {wide = 7, low = 2.6, high = 7, paint = "pane"}
+
+[2000_Class]
+like = "2000_Class_Car"
+from = -19
+to = 18
+
+[2000_Class.cab]
+from = 12
+to = 25
+low = 2
+high = 14.4
+arch = 0.8
+nose = [[7, 1, 1], [2, 0.92, 0.8], [0, 0.85, 0.6]]
+tail = [0.1, 1, 1]
+paint = "blue"
+roof = "light"
+stripe = {paint = "gold", from = 12, to = 19, low = [12, 1], high = [16, 5]}
+stripe_wall = {paint = "wall", from = 12, to = 17, low = [3, 3], high = [12, 4]}
+hood = {paint = "gold", from = 12, to = 14}
+screen = {ends = "nose", wide = 9, low = 8, high = 11, paint = "pane"}
+screen_step = {ends = "nose", wide = 10, low = 2, high = 3, paint = "pale"}
+lamps = {low = 4, apart = 8, front = "white"}
+
+[2000_Class_Tail]
+like = "2000_Class"
+turned = true
+cab.lamps = {low = 4, apart = 8, front = false, back = "red"}
+hump = {from = -19, to = -6, wide = 9, low = 10, high = 13, paint = "roof", nose = [3, 0.9, 0.3]}
+
+# --- The railcars 620 and 720 -------------------------------------------------
+
+[620_Railcar_Addon]
+like = "2000_Class_Car"
+from = -19
+to = 25
+paints = {wall = [110, 110, 110], roof = [66, 66, 66], gold = "gold 4", vent = [36, 36, 36], light = [148, 152, 152]}
+body.stripe = {low = 5, high = 9}
+body.doors = {at = [-15, 3, 22], wide = 1.8, low = 2}
+body.windows = {n = 8, at = false, from = -12, to = 20, wide = 2.4, low = 5.6, high = 9}
+body.vents = {n = 7, from = -17, to = 22, long = 2, wide = 1.6, high = 0.8, apart = 4, paint = "vent"}
+body.hood = {paint = "light", from = 2, to = 4, share = 0.7}
+body.screen.ends = "tail"
+body.screen_door.ends = "tail"
+body.screen_gold = {ends = "nose", wide = 11, low = 3, high = 6, paint = "gold"}
+body.screen_pane = {ends = "nose", wide = 9, low = 7, high = 10, paint = "pane"}
+body.lamps = {low = 4, apart = 8, front = "white"}
+
+[720_Railcar_Addon]
+like = "620_Railcar_Addon"
+turned = true
+body.doors = {at = [-15, 22]}
+body.hood = false
+body.lamps = {low = 4, apart = 8, front = false, back = "red"}
+
+# --- The motorcar of the CPH --------------------------------------------------
+
+[CPH_Motorcar]
+like = "2000_Class_Car"
+from = -19
+to = 25
+paints = {wall = [104, 106, 108], roof = [172, 172, 172], light = "blue 4", dark = [30, 30, 28], vent = [124, 124, 124]}
+body.nose = [3, 0.85, 0.9]
+body.tail = [3, 0.85, 0.9]
+body.stripe = {low = 2, high = 6}
+body.stripe_top = {paint = "blue", low = 10, high = 11}
+body.doors = {at = [-11, 10], wide = 2.4, low = 2, high = 9, paint = "door"}
+body.windows = {n = 10, at = false, from = -17, to = 23, wide = 2.6, low = 7, high = 10}
+body.vents = {n = 6, from = -15, to = 20, long = 2, wide = 2, high = 0.4, apart = 6, paint = "vent"}
+body.vents_horn = {at = [23], long = 1.6, wide = 6, high = 1.6, paint = "dark"}
+body.screen = {wide = 9, low = 6.4, high = 9.6, paint = "pane"}
+body.screen_door = {wide = 8, low = 3, high = 5, paint = "light"}
+body.lamps = {low = 3, apart = 8, front = "white", back = "red"}
+
+# --- Haru's IC3 and IR4 -------------------------------------------------------
+
+["Haru-IC3_car"]
+from = -19
+to = 26
+wide = 11.6
+paints = {white = [208, 208, 208], sill = [80, 80, 80], pane = [77, 77, 77], blue = "blue 3", gold = [217, 205, 35], rubber = [62, 62, 62], door = [150, 150, 150], frame = [12, 12, 12], knob = [160, 160, 160]}
+bogies = {at = [-15, 22], long = 7, paint = "frame", hub = "frame"}
+
+["Haru-IC3_car".body]
+low = 1
+high = 11.6
+arch = 1
+paint = "white"
+stripe = {paint = "sill", low = 1, high = 3}
+windows = {n = 7, from = -17, to = 24, wide = 4.2, low = 6, high = 9, paint = "pane"}
+vents = {n = 4, from = -16, to = 22, long = 1, wide = 1, high = 0.4, apart = 3, paint = "knob"}
+gangway = {wide = 9, low = 2, high = 9.8, paint = "rubber", door = "door"}
+
+["Haru-IC3"]
+like = "Haru-IC3_car"
+from = -18
+bogies.at = [-17, 19]
+body.windows = {at = [-18, -8.4, -2.4, 3.6, 9.4, 15.6, 21], n = false, wide = 3}
+body.stripe_blue = {paint = "blue", from = -15, to = -10, low = 3, high = 11}
+body.hood_blue = {paint = "blue", from = -15, to = -10}
+body.hood_white = {paint = "white", from = -15, to = -10, share = 0.7}
+body.stripe_gold = {paint = "gold", from = 7.4, to = 17.4, low = 9.6, high = 10.6}
+body.lamps = {low = 4, apart = 6, front = "yellow"}
+
+["Haru-IC3_tail"]
+like = "Haru-IC3"
+turned = true
+body.stripe_gold = false
+body.lamps = {low = 4, apart = 6, front = false, back = "red"}
+
+["Haru-IR4"]
+like = "Haru-IC3"
+body.pantograph = {at = [-13], long = 6, top = 16, arm = 1, paint = "rubber"}
+
+["Haru-IR4_carA"]
+like = "Haru-IC3_car"
+
+["Haru-IR4_carB"]
+like = "Haru-IC3_car"
+
+["Haru-IR4_tail"]
+like = "Haru-IC3_tail"
+turned = true
+
+# --- The Plan V ---------------------------------------------------------------
+
+[Haru-PlanV]
+from = -20
+to = 25
+wide = 11.6
+paints = {yellow = [204, 204, 0], roof = [66, 66, 68], blue = "blue 4", door = [70, 70, 70], pane = [77, 77, 77], frame = [10, 10, 10], arm = [34, 34, 34]}
+bogies = {at = [-13, 15], long = 9, paint = "frame", hub = "frame"}
+
+[Haru-PlanV.body]
+low = 2
+high = 11.4
+nose = [[9, 1, 1], [5.4, 0.95, 0.66], [1.4, 0.85, 0.56], [0, 0.7, 0.4]]
+paint = "yellow"
+roof = "roof"
+windows = {n = 10, from = -18, to = 17, wide = 2, low = 5, high = 8.4, paint = "pane"}
+doors = {at = [-10, 10], wide = 4, low = 2, high = 9, paint = "door"}
+stripe_blue = {paint = "blue", from = -6.4, to = 2.4, low = [9, 2], high = [10, 5.6]}
+hood_nose = {paint = "yellow", from = 17, to = 25}
+hood_pane = {paint = "frame", from = 17, to = 20, share = 0.8}
+pantograph = {at = [-10], long = 7, top = 16.4, arm = 1, paint = "arm"}
+gangway = {ends = "tail", wide = 9, low = 1.4, high = 9.8, paint = "frame", door = "door"}
+lamps = {low = 4, apart = 7, front = "white"}
+
+["Haru-PlanV(rear)"]
+like = "Haru-PlanV"
+turned = true
+body.pantograph = false
+body.lamps = {low = 3, apart = 7, front = false, back = "red"}
+
+# --- The HST ------------------------------------------------------------------
+
+[Haru_HST_mid]
+from = -19
+to = 26
+wide = 11.6
+wear = 0.04
+paints = {wall = [66, 63, 63], roof = [59, 58, 59], white = [206, 206, 206], blue = "blue 4", grey = [152, 152, 152], pane = [87, 101, 111], gold = [214, 192, 40], black = [16, 16, 18], frame = [10, 10, 10]}
+bogies = {at = [-12.6, 19], long = 9, paint = "frame"}
+chest = {from = -7, to = 13, wide = 11, low = 1, high = 3, paint = "wall"}
+
+[Haru_HST_mid.body]
+low = 3
+high = 11.6
+arch = 1
+paint = "wall"
+roof = "roof"
+stripe_sill = {paint = "grey", low = 3, high = 4}
+stripe_blue = {paint = "blue", low = 4, high = 5}
+stripe_white = {paint = "white", low = 5, high = 6}
+stripe_top = {paint = "white", low = 9, high = 10}
+windows = {n = 9, from = -16, to = 23, wide = 3, low = 6.4, high = 9, paint = "pane"}
+gangway = {wide = 9, low = 3.4, high = 9.8, paint = "wall", door = "black"}
+lamps = {low = 4, apart = 9, back = "white"}
+
+[Haru_HST]
+like = "Haru_HST_mid"
+to = 24
+paints.grille = [38, 37, 37]
+bogies.at = [-12, 14]
+body.nose = [[6, 1, 1], [4, 0.95, 0.76], [0, 0.8, 0.4]]
+body.stripe_top.to = -10
+body.windows = {n = 4, from = 2, to = 13, wide = 2, low = 7, high = 9, paint = "grey"}
+body.stripe_dark = {paint = "grille", from = -7, to = 0, low = 4, high = 12}
+body.hood = {paint = "grille", at = [0, 9], wide = 4, share = 0.5}
+body.hood_gold = {paint = "gold", from = 14, to = 20}
+body.stripe_gold = {paint = "gold", from = 14, to = 19, low = 10, high = 12}
+body.hood_pane = {paint = "black", from = 20, to = 23, share = 0.9}
+body.gangway.ends = "tail"
+body.screen_front = {ends = "nose", wide = 9, low = 4, high = 6, paint = "gold"}
+body.lamps = {low = 3, apart = 7, front = "white"}
+
+[Haru_HST_rear]
+like = "Haru_HST"
+turned = true
+from = -20
+body.lamps = {low = 3, apart = 7, front = false, back = "red"}
