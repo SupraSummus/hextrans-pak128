@@ -18,15 +18,20 @@ from .livery import owned
 from .render import Model, render
 
 
+def append(model: Model, part: Model, layer: str) -> None:
+    """Add a copy of `part` to `model`, all of it on `layer`."""
+    base = len(model.verts)
+    model.verts.extend(part.verts)
+    model.quads.extend((*(i + base for i in q[:4]), q[4], layer, *q[6:])
+                       for q in part.quads)
+
+
 def joined(**parts: Model) -> Model:
     """One model of the `floor`, `house` and `roof`, each on the layer of
     its name."""
     out = Model()
     for layer, part in parts.items():
-        base = len(out.verts)
-        out.verts.extend(part.verts)
-        out.quads.extend((*(i + base for i in q[:4]), q[4], layer, *q[6:])
-                         for q in part.quads)
+        append(out, part, layer)
     return out
 
 
@@ -37,7 +42,7 @@ def _over(*images) -> np.ndarray:
     return np.array(under)
 
 
-def _draw(model: Model, camera, ground=True) -> dict[str, np.ndarray]:
+def _draw(model: Model, camera, *, ground=True) -> dict[str, np.ndarray]:
     def part(layer, **kw):
         return render(model, camera, layer_filter=layer, **kw)
     return {"back": _over(part("floor", ground=ground),
@@ -52,16 +57,17 @@ def layers(model: Model, camera) -> dict[str, np.ndarray]:
     return owned(partial(_draw, model), camera)
 
 
-def wide_layers(model: Model, camera) -> dict[str, np.ndarray]:
+def wide_layers(model: Model, camera, ground) -> dict[str, np.ndarray]:
     """`layers` that are not cut to the tile, but drawn on over the
-    corners of those round it, as far as the cell goes."""
+    corners of those round it, as far as the cell goes; with the shadow
+    on the `ground` (see `render`)."""
     def draw(camera):
-        out = _draw(model, camera)
+        out = _draw(model, camera, ground=ground)
         cx, cy = camera.centre
         for dx, dy in ((0, 1), (1, 0), (0, -1), (-1, 0), (1, -1), (-1, 1)):
             x, y = tile_centre(dx, dy)
             beside = _draw(model, replace(camera, centre=(cx + x, cy + y)),
-                           ground=False)
+                           ground=ground)
             right, down = round(x * 64), round(-y * 64 / 3 ** 0.5)
             for layer, im in beside.items():
                 im = _shifted(im, right, down)

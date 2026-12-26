@@ -12,7 +12,7 @@ from tools.threed.plot import PLOT, limb
 from tools.threed.solids import Frame, add_block, add_solid
 from tools.threed.special_colours import PLAYER
 from tools.threed.textures import _all, _cells, _z, cloud, yard
-from tools.threed.through_stop import Reach, bays, slab
+from tools.threed.through_stop import LAP, Reach, bays, slab
 
 OWNER = PLAYER[0]
 Z = 0.035
@@ -23,9 +23,10 @@ YELLOW = (255, 204, 0)
 
 
 def platform(model, fr: Frame, reach: Reach, colour, *, side=BASE, kerbs=(),
-             back=-PLOT, **kw):
-    """The platform; `kerbs` are strips along the way, `(from, to,
-    colour)` as distances from its edge.  `kw` goes to `yard`."""
+             back=-PLOT - LAP, **kw):
+    """The platform, which laps over one back to back with it; `kerbs` are
+    strips along the way, `(from, to, colour)` as distances from its
+    edge.  `kw` goes to `yard`."""
     e = reach.edge
     slab(model, fr, reach, back, e, Z, colour, side_color=side,
          top_shader=yard(fr, colour, zones=[

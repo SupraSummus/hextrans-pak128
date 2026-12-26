@@ -620,7 +620,8 @@ def render(model: Model, camera, *, layer_filter=None, plan_keep=None,
 
     `ground`: the engine draws flat ground at `z = 0` where the image
     draws nothing, and lighting darkens it there with the shadow and
-    occlusion the model throws, in translucent pixels.
+    occlusion the model throws, in translucent pixels; or, only where
+    this function of world `(x, y)` arrays is true.
     """
     quads = [q for q in model.quads
              if layer_filter is None or q[5] in (layer_filter, GROUND)]
@@ -827,7 +828,7 @@ def _edges(y, x, pos, nrm, z, behind, outer, d):
 
 
 def _render_lit(model: Model, quads, camera: HexCamera, plan_keep,
-                ground: bool) -> np.ndarray:
+                ground) -> np.ndarray:
     """Per-pixel `camera.lighting`.  With `ground`, the open ground at
     `z = 0` is a surface of the same pass: its samples take the same
     light, and what that light lacks of the open sky's comes out as the
@@ -879,6 +880,8 @@ def _render_lit(model: Model, quads, camera: HexCamera, plan_keep,
                                       gy - canvas.centre[1])
         if plan_keep is not None:
             bare &= plan_keep(gx, gy)
+        if ground is not True:
+            bare &= ground(gx, gy)
         gy, gx = np.nonzero(bare)
         y, x = np.concatenate([y, gy]), np.concatenate([x, gx])
         up = np.zeros((len(gy), 3), np.float32)

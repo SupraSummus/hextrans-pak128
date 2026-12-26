@@ -175,15 +175,6 @@ every way, bridge and stop.
 Next move: let `render` return the paint of the pixels it draws with the image,
 which `_Samples.rgb` already holds, and keep both in the cache.
 
-**A pale line runs between two platforms back to back in a lit bake.**
-Where the platforms of two parallel tracks meet,
-the outer edge of each shows as a faint line along the island.
-The joints along a row had the same,
-until `Reach.end` in `tools/threed/through_stop.py` let them lap by `LAP`.
-Next move: let the outer side of a one-sided platform
-go as far past `ROW` where another may stand,
-and look at two rows with `PAK_RENDER=fine`.
-
 **What the measured vehicles miss.**
 `tools.threed.sprite_diff` lists them by family, the worst first.
 The rear views of pak128 were often drawn from higher up than its side views,
