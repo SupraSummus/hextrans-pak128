@@ -220,7 +220,7 @@ cobbles = [150, 150, 145]
 glass = "slabs"
 wall = [130, 130, 150]
 
-[COM_08_60.block_too]
+[COM_08_60.block_front]
 at = [[-3.5, 8.5], [5.5, 8.5]]
 wide = 6
 deep = 16

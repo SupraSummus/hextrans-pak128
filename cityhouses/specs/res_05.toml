@@ -2,7 +2,7 @@
 step = {at = [0, 2.5], wide = 4, deep = 7, high = 3, paint = "step"}
 field = {at = [14, 17], wide = 14, deep = 10, paint = "dark_rust"}
 field_right = {at = "right", wide = 12, deep = 26, paint = "dark_rust"}
-field_too = {at = [13, 2], wide = 14, deep = 20, paint = "dark_rust"}
+field_middle = {at = [13, 2], wide = 14, deep = 20, paint = "dark_rust"}
 car = {at = [17.5, -11.5], facing = 135, paint = "silver"}
 
 [RES_05_01.paints]
@@ -70,7 +70,7 @@ wide = 1
 high = 12
 paint = "dark_moss"
 
-[RES_05_02.post_too]
+[RES_05_02.post_braces]
 at = [[-22, -9.5], [-16, 4.5], [-9, 4.5], [-3, -10.5], [-3, -0.5]]
 wide = 2
 deep = 1
@@ -123,7 +123,7 @@ foot = 2
 high = 1
 paint = "black"
 
-[RES_05_03.panel_too]
+[RES_05_03.panel_across]
 at = [[-24, 29], [-4, 28], [16, 29]]
 wide = 3.5
 deep = 1
@@ -318,7 +318,7 @@ pool = {at = [7.5, -4], wide = 26, deep = 28, paint = "blue"}
 tree = {at = [-18.5, -20], high = 48}
 tree_left = {at = [-25, 4.5], high = 46, paint = "willow"}
 fir = {at = [22.5, -13], high = 20, wide = 6, paint = "spruce"}
-fir_too = {at = [[22, 14], [22, -6.5], [22.5, 24.5], [22, 4]], high = 13}
+fir_small = {at = [[22, 14], [22, -6.5], [22.5, 24.5], [22, 4]], high = 13}
 cypress = {at = [22, -27], high = 13, wide = 6}
 
 [RES_05_12]
@@ -341,7 +341,7 @@ at = [7.5, 8]
 windows = {right = 1, left = [7, 20], faces = [41]}
 windows_square = {right = [9, 35], front = false, back = false, left = false}
 door = {front = [29]}
-windows_3 = {front = [13], wide = 16, low = 1, high = 15, paint = "stone"}
+windows_garage = {front = [13], wide = 16, low = 1, high = 15, paint = "stone"}
 
 [RES_05_13]
 ground = "grass"
@@ -501,7 +501,7 @@ paint = "olive"
 door = {front = [8, 11], paint = "lilac", wide = 2, high = 9}
 roof = {along = "deep", high = 6}
 
-[RES_05_16.annex_too]
+[RES_05_16.annex_porch]
 at = "front"
 wide = 9
 deep = 8
@@ -621,7 +621,7 @@ slab = {at = [[1, -10], [1, 5]], wide = 6, deep = 5, foot = 49, high = 1, paint 
 slab_back = {at = [13, -18], wide = 6, deep = 5, foot = 40, high = 1, paint = "glass"}
 tree = {at = [22.5, 29.5], high = 44, paint = "willow"}
 bush = {at = [22, -30], high = 18, wide = 10}
-bush_too = {at = [[26, 13], [23, -5]], high = 10}
+bush_small = {at = [[26, 13], [23, -5]], high = 10}
 
 [RES_05_20.paints]
 wall = [225, 225, 215]
@@ -861,15 +861,9 @@ house = {at = [-8, 1], storeys = 3}
 
 [RES_05_27]
 ground = "cobbles"
-block = {at = [-3, 32], wide = 13, deep = 5, foot = 14, high = 5, paint = "khaki"}
-block_front = {at = [-3, 32], wide = 13, deep = 5, foot = 28, high = 5, paint = "khaki"}
-block_too = {at = [-3, 32], wide = 13, deep = 5, foot = 42, high = 5, paint = "khaki"}
-block_right = {at = [25, 10], wide = 5, deep = 16, foot = 14, high = 5, paint = "khaki"}
-block_front_right = {at = [25, 10], wide = 5, deep = 16, foot = 28, high = 5, paint = "khaki"}
-block_more = {at = [25, 10], wide = 5, deep = 16, foot = 42, high = 5, paint = "khaki"}
-block_back = {at = [25, -20.5], wide = 5, deep = 10, foot = 14, high = 5, paint = "khaki"}
-block_back_right = {at = [25, -20.5], wide = 5, deep = 10, foot = 28, high = 5, paint = "khaki"}
-block_again = {at = [25, -20.5], wide = 5, deep = 10, foot = 42, high = 5, paint = "khaki"}
+block_front = {at = [-3, 32], wide = 13, deep = 5, foot = [14, 28, 42], high = 5, paint = "khaki"}
+block_right = {at = [25, 10], wide = 5, deep = 16, foot = [14, 28, 42], high = 5, paint = "khaki"}
+block_back = {at = [25, -20.5], wide = 5, deep = 10, foot = [14, 28, 42], high = 5, paint = "khaki"}
 bush = {at = [[10, -10], [25.5, 13], [26, 22], [-6, 31.5]], high = 7, wide = 8}
 
 [RES_05_27.paints]
@@ -890,9 +884,7 @@ windows = {faces = [10, 38], low = 1, high = 11, rim = "rim"}
 windows_square = {faces = 1, sides = [17, 42], wide = 5, low = 1, high = 11, rim = "rim"}
 door = {right = [42], paint = "wood", wide = 7}
 roof = {kind = "hip", high = 29, eaves = 5}
-stripe = {paint = "khaki", low = 0, high = 3, floors = [1]}
-stripe_khaki = {paint = "khaki", low = 0, high = 3, floors = [2]}
-stripe_too = {paint = "khaki", low = 0, high = 3, floors = [3]}
+stripe = {paint = "khaki", low = 0, high = 3, floors = [1, 2, 3]}
 
 [RES_05_28]
 like = "RES_00_29"

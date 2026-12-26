@@ -10,7 +10,7 @@ bush = {at = [[29, 21], [21, 29]], high = 9, wide = 14, paint = "oak"}
 tan = [165, 130, 75]
 pale_tan = [155, 125, 115]
 dark_rust = [150, 115, 50]
-ochre_2 = [230, 190, 105]
+ochre = [230, 190, 105]
 wall_tan = [200, 150, 110]
 roof = [215, 165, 95]
 wall = [200, 155, 80]
@@ -26,22 +26,22 @@ brick = {paint = "tan", share = 0.3}
 [IND_11_01.turned]
 at = [-12, 0]
 profile = [[15.4, 0], [15.4, 7], [9, 15], [0.3, 18]]
-paints = ["roof", "ochre_2", "wall_tan"]
+paints = ["roof", "ochre", "wall_tan"]
 
-[IND_11_01.turned_too]
+[IND_11_01.turned_middle]
 at = [[-4.5, -6], [-13, -7]]
 profile = [[15.4, 0], [15.4, 7], [9, 13.5], [0.3, 16.5]]
-paints = ["roof", "ochre_2", "wall_tan"]
+paints = ["roof", "ochre", "wall_tan"]
 
 [IND_11_01.turned_right]
 at = [13, -0.5]
 profile = [[14.1, 0], [12.8, 8], [9, 16], [0.3, 20.5]]
-paints = ["roof", "ochre_2", "wall_tan"]
+paints = ["roof", "ochre", "wall_tan"]
 
 [IND_11_01.turned_back]
 at = [3, -11]
 profile = [[14.1, 0], [12.8, 6.5], [9, 12], [0.3, 15]]
-paints = ["roof", "ochre_2", "wall_tan"]
+paints = ["roof", "ochre", "wall_tan"]
 
 [IND_11_16]
 like = "IND_10_16"

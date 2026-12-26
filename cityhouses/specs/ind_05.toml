@@ -51,7 +51,7 @@ windows = {front = 1, right = 1, wide = 5, low = 11, high = 17, paint = "black"}
 [IND_05_05]
 ground = "cobbles"
 panel = {at = [1, 25], wide = 54, deep = 2, high = 16, paint = "khaki"}
-panel_too = {at = [[-25, 0], [25, 0]], wide = 2, deep = 52, high = 18, paint = "khaki"}
+panel_sides = {at = [[-25, 0], [25, 0]], wide = 2, deep = 52, high = 18, paint = "khaki"}
 panel_back = {at = [1, -25], wide = 50, deep = 2, high = 18, paint = "khaki"}
 panel_front = {at = [0, 26], wide = 10, deep = 0.4, high = 14, paint = "dark_rust"}
 block = {at = [[-14, 14], [11, 17]], wide = 4, foot = 8, high = 14, paint = "silver"}
@@ -64,7 +64,7 @@ cobbles = [115, 115, 105]
 roof = [70, 70, 70]
 wall = [135, 130, 130]
 
-[IND_05_05.block_too]
+[IND_05_05.block_back]
 at = [[-10.5, -17], [15.5, -17]]
 wide = 5
 deep = 4
@@ -309,7 +309,7 @@ paint = "roof"
 wide = 2
 cowl = true
 
-[IND_05_10.flue_too]
+[IND_05_10.flue_back]
 at = [[-21, -16.5], [-17.5, -16.5], [-13, -16.5]]
 foot = 18
 high = 17
@@ -699,7 +699,7 @@ stain = "rust"
 cap = "slate"
 roof = 0.74
 
-[IND_05_18.silo_too]
+[IND_05_18.silo_left]
 at = [[-23.5, 15.5], [-24.5, -3]]
 high = 46
 paint = "silver"
@@ -1075,7 +1075,7 @@ paint = "yellow"
 [IND_05_28]
 like = "IND_05_27"
 paints = {}
-piping_2 = {at = [-14, 16.5], foot = 8, paint = "yellow", ends = [[-2, 16.5, 8]], w = 2}
+piping_left = {at = [-14, 16.5], foot = 8, paint = "yellow", ends = [[-2, 16.5, 8]], w = 2}
 
 [IND_05_29]
 ground = "cobbles"

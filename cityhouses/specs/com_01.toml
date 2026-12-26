@@ -256,7 +256,7 @@ roof = {along = "deep", slope = [[10, 8]], eaves = 0, trim = "trim"}
 stripe = {paint = "trim", low = 38, high = 40}
 corners = {wide = 3, paint = "brick"}
 
-[COM_01_18.wing_too]
+[COM_01_18.wing_tall]
 at = [-1, -1]
 wide = 20
 deep = 62

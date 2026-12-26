@@ -17,8 +17,8 @@ step = {at = [-18, 14]}
 like = "RES_08_45"
 views = 4
 screen = false
-tree = {at = [[29, -18], [18, -25]], high = 33, paint = "spruce", on = "terrace_4"}
-cypress = {at = [27, -8], high = 20, on = "terrace_4"}
+tree = {at = [[29, -18], [18, -25]], high = 33, paint = "spruce", on = "terrace_fourth"}
+cypress = {at = [27, -8], high = 20, on = "terrace_fourth"}
 
 [RES_09_45.pool]
 at = [-5, -17]
@@ -27,22 +27,22 @@ deep = 22
 high = 1
 foot = 15
 paint = [190, 175, 205]
-on = "terrace_4"
+on = "terrace_fourth"
 
 [RES_09_45.screen_left]
 at = [[-19, -27], [9, -27], [-19, -7], [9, -7]]
 wide = 1
 deep = 1
 high = 15
-on = "terrace_4"
+on = "terrace_fourth"
 paint = [190, 175, 205]
 
-[RES_09_45.terrace_4]
-like = "terrace_3"
+[RES_09_45.terrace_fourth]
+like = "terrace_third"
 at = [0, -16]
 deep = 32
 windows = {right = [18, 23]}
-on = "terrace_3"
+on = "terrace_third"
 
 [RES_09_47]
 like = "RES_05_56"

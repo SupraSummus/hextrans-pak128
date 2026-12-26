@@ -625,7 +625,7 @@ chimney = {at = [8, 2], wide = 5, high = 25, paint = "wall"}
 [COM_00_15]
 ground = "cobbles"
 slab = {at = [[-12, 25], [8, 25]], wide = 17, deep = 7.5, foot = 8, high = 2, paint = "sky"}
-slab_too = {at = [[24, 9], [23, -10]], wide = 7, deep = 17, foot = 8, high = 2, paint = "sky"}
+slab_right = {at = [[24, 9], [23, -10]], wide = 7, deep = 17, foot = 8, high = 2, paint = "sky"}
 post = {at = [[-25, 25], [25, -24], [28, 29]], wide = 0.7, high = 11, paint = "iron"}
 
 [COM_00_15.paints]

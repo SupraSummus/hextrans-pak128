@@ -44,11 +44,6 @@ is not found there: a null pointer.
 Next move, in the engine: look the factory up on the first tile of
 `get_building()->get_footprint( rotation )` instead.
 
-**Names without a meaning in `cityhouses/specs/`.**
-About a hundred parts and paints are called `panel_too` or `red_too`,
-left from the script that made the first drafts.
-Next: give each the name of what it is, such as `sign` or `awning_red`.
-
 **The corner blocks of flats are not drawn.**
 Layouts 4 to 7 of the 504 blocks in `cityhouses/res/blocks`
 were corner buildings in pak128, and the measuring leaves them out:

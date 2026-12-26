@@ -644,7 +644,7 @@ roof = {kind = "shed", side = "front", high = 6, paint = "porch"}
 
 [RES_02_24]
 block = {at = [-30, 23], wide = 3.5, foot = 30, high = 12, paint = "ledge"}
-block_too = {at = [-3, 5], wide = 3.5, foot = 48, high = 12, paint = "ledge"}
+block_middle = {at = [-3, 5], wide = 3.5, foot = 48, high = 12, paint = "ledge"}
 block_back = {at = [-7, -10], wide = 3.5, foot = 54, high = 12, paint = "ledge"}
 block_front = {at = [-30, 23], wide = 3.5, foot = 42, high = 4, paint = "glass"}
 block_right = {at = [11, 18], wide = 4, foot = 54, high = 4, paint = "glass"}
@@ -774,7 +774,7 @@ roof = {kind = "hip", high = 14, eaves = 0.5}
 ground = "cobbles"
 house = {wide = 20, high = 18, deck = "roof"}
 tree = {at = [-17.5, 23.5], high = 48, paint = "oak"}
-tree_too = {at = [[-26, -16], [19, -20.5]], high = 48, paint = "willow"}
+tree_back = {at = [[-26, -16], [19, -20.5]], high = 48, paint = "willow"}
 tree_front = {at = [19, 19], high = 42, wide = 13, paint = "oak"}
 statue = {at = [0.5, -0.5], high = 46, facing = 45, paint = "silver", pose = "bust", on = "house"}
 
@@ -869,7 +869,7 @@ pale_white = [240, 230, 220]
 wall_white = [235, 225, 250]
 orange = [215, 105, 40]
 pale_cream = [250, 205, 210]
-white_2 = [220, 240, 220]
+pale_green = [220, 240, 220]
 green = [90, 150, 40]
 
 [RES_02_39.lawn]
@@ -925,7 +925,7 @@ at = [18.5, 19]
 foot = 13
 high = 14
 facing = 45
-paint = "white_2"
+paint = "pale_green"
 hair = "orange"
 pose = "sitting"
 

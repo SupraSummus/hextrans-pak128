@@ -110,10 +110,10 @@ ground = "grass"
 block = {at = [-14, 8], wide = 4, foot = 30, high = 11, paint = "brown"}
 block_back = {at = [2, -12], wide = 4, foot = 31, high = 12, paint = "brown"}
 post = {at = [[26, 17], [28, -13]], wide = 1, high = 11, paint = "black"}
-block_too = {at = [[25.5, 16.5], [27.5, -13.5]], wide = 3, foot = 11, high = 3, paint = "yellow"}
+block_yellow = {at = [[25.5, 16.5], [27.5, -13.5]], wide = 3, foot = 11, high = 3, paint = "yellow"}
 shrub = {at = "front left", wide = 59.5, deep = 4.5, high = 7}
 tree = {at = [-26, 26], high = 26, paint = "lime"}
-tree_too = {at = [[6, 25], [-6, 24.5], [16, 24.5]], high = 13, wide = 11}
+tree_small = {at = [[6, 25], [-6, 24.5], [16, 24.5]], high = 13, wide = 11}
 
 [RES_03_13.paints]
 wall = [100, 95, 100]

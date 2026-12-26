@@ -35,7 +35,7 @@ roof = {high = 18}
 stripe = {paint = "pale_grey", low = 0, high = 4}
 stripe_silver = {paint = "silver", low = 20}
 stripe_brown = {paint = "brown", low = 20, high = 22}
-stripe_too = {paint = "brown", low = 33, high = 34}
+stripe_eaves = {paint = "brown", low = 33, high = 34}
 
 [RES_15_14.annex]
 at = [-15, 8.5]
@@ -81,9 +81,9 @@ block_back = {at = [23.5, -12], wide = 5, deep = 14, high = 16, paint = "brick"}
 slab = {at = [24, -12], wide = 6, deep = 15, foot = 16, high = 2, paint = "felt"}
 panel_back = {at = [26, -12], wide = 0.3, deep = 10, foot = 6, high = 7, paint = "white"}
 head = {at = [-1, -7], wide = 16, foot = 54, high = 2, paint = "felt", rail = {paint = "steel"}}
-block_too = {at = [-1, -6.5], wide = 8, deep = 7, high = 6, paint = "brick", on = "head"}
+block_roof = {at = [-1, -6.5], wide = 8, deep = 7, high = 6, paint = "brick", on = "head"}
 path = {at = "back left", wide = 58, deep = 3, paint = "slabs"}
-path_too = {at = ["front left", "front right"], wide = 3, deep = 61, paint = "slabs"}
+path_sides = {at = ["front left", "front right"], wide = 3, deep = 61, paint = "slabs"}
 path_front = {at = "front left", deep = 3, paint = "slabs"}
 steps = {at = [-5.5, 23], wide = 14, deep = 11, high = 9, side = "back", paint = "slabs"}
 

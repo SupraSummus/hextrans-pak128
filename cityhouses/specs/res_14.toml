@@ -123,7 +123,7 @@ annex = {storeys = 2}
 ground = "grass"
 block = {at = [[-2, -16], [2, -20]], wide = 3.5, foot = 30, high = 10, paint = "iron"}
 beam = {at = [[-2, -16], [2, -20]], wide = 3.5, foot = 39, high = 2, paint = "pale_grey"}
-beam_too = {at = [-2, 3], wide = 4, foot = 34, high = 2, paint = "pale_grey"}
+beam_front = {at = [-2, 3], wide = 4, foot = 34, high = 2, paint = "pale_grey"}
 shrub = {at = [-12, 6], wide = 4, deep = 23, high = 4}
 bush = {at = [24.5, -18.5], high = 28}
 bush_back = {at = [15.5, -17.5], high = 12}

@@ -5,7 +5,7 @@ block = {at = "left", wide = 6, deep = 4, high = 7, paint = "pale_grey"}
 step_left = {at = [-25.5, 4.5], wide = 6, deep = 4, high = 4, paint = "pale_grey"}
 step_front = {at = [-25.5, 8.5], wide = 6, deep = 4, high = 2, paint = "pale_grey"}
 step_front_left = {at = [-30.5, 5.5], wide = 4, deep = 14, high = 5, paint = "brown"}
-step_too = {at = [-38.5, 10.5], wide = 12, deep = 4, high = 5, paint = "pale_grey"}
+step_far_left = {at = [-38.5, 10.5], wide = 12, deep = 4, high = 5, paint = "pale_grey"}
 panel = {at = [16, 1], wide = 13, deep = 1.5, high = 6, paint = "brown"}
 step_right = {at = [16.5, 4], wide = 14, deep = 3.5, high = 3, paint = "pale_grey"}
 step_back = {at = [23, -16], wide = 5, deep = 24, high = 2, paint = "pale_grey"}
@@ -132,7 +132,7 @@ shrub_left = {at = "front left", wide = 2.5, deep = 25.5, high = 5}
 shrub = {at = "front", wide = 21, deep = 3, high = 5}
 shrub_front_left = {at = "front left", wide = 13, deep = 3, high = 5}
 lawn = {at = "front left", deep = 31, paint = "olive"}
-lawn_too = {at = [[17, 19], [-14, 19]], wide = 8, deep = 23, paint = "tan"}
+lawn_dry = {at = [[17, 19], [-14, 19]], wide = 8, deep = 23, paint = "tan"}
 tree = {at = [3, 19], high = 30, wide = 24}
 bush = {at = [[-18.5, 22.5], [2.5, 25.5], [18, 24.5]], high = 8, wide = 9}
 
@@ -194,7 +194,7 @@ bed = {paint = [205, 60, 30]}
 
 [RES_13_31]
 like = "RES_11_32"
-step_2 = {at = [-5, 15], wide = 6, deep = 3.5, high = 3, paint = "wall"}
+step_front = {at = [-5, 15], wide = 6, deep = 3.5, high = 3, paint = "wall"}
 hut = {roof = {paint = "wall_rust"}}
 
 [RES_13_31.paints]
@@ -213,7 +213,7 @@ paints = {brick = [178, 95, 42]}
 [RES_13_46]
 like = "RES_11_46"
 paints = {wall = [130, 130, 90], rim = [180, 175, 180]}
-upper = {windows_2 = {front = 1, sides = 1, wide = 14, low = 6, high = 11, rim = "rim", panes = 3}}
+upper = {windows_middle = {front = 1, sides = 1, wide = 14, low = 6, high = 11, rim = "rim", panes = 3}}
 annex_front = {windows = {panes = 2}}
 
 [RES_13_60]
