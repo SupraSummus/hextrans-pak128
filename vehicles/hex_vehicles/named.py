@@ -14,11 +14,12 @@ names another (`KINDS`).  What is on a shell is its fittings (`FITTINGS`).
 
 Paints are the names in `paints`: `[r, g, b]`, or a step of the owner's
 colours, "blue 5".  Shade comes from the light, and dirt from `wear`, the
-share by which the grains of all paints differ.  `like` takes over all that
-is not said, table by table; `false` drops a part, `turned` is the other
-way round, and `shift` further forward by so much.  A part of the `load` is
-there when the vehicle carries something, or the goods it is `of`, and one
-that is `empty` when it carries nothing.
+share by which the grains of all paints differ.  Goods in a bed have paints
+of their own (`loads.LOADS`) unless there is a `heap` among those here.
+`like` takes over all that is not said, table by table; `false` drops a
+part, `turned` is the other way round, and `shift` further forward by so
+much.  A part of the `load` is there when the vehicle carries something, or
+the goods it is `of`, and one that is `empty` when it carries nothing.
 """
 from __future__ import annotations
 
@@ -45,9 +46,12 @@ EAVES = 0.2             # of a roof over the walls
 VAULT = 0.7             # brighter, a slope to the sun
 UNDER = 0.35            # darker, what faces the ground
 GAP = 0.7               # the shade of a paint between two logs
+# what a paint is if the vehicle does not say, wood as pak128 loads it
 PAINTS = {"black": (12, 12, 12), "tyre": (12, 12, 12), "hub": (120, 120, 120),
           "glass": (77, 77, 77), "churn": CAN, "lid": LID, "red": LAMP_RED,
-          "white": LAMP_WHITE, "yellow": LAMP_YELLOW}
+          "white": LAMP_WHITE, "yellow": LAMP_YELLOW,
+          "log": (176, 134, 40), "log_end": (222, 176, 76),
+          "plank": (204, 158, 70), "plank_edge": (166, 118, 82)}
 LAMPS = {LAMP_RED, LAMP_WHITE, LAMP_YELLOW}
 
 
@@ -64,11 +68,13 @@ class Shell:
     `tail` draw it in: `[along, wide, high]`, so far from the end it is still
     whole and at the end it has these shares of its width and height; or
     a list of such places, the end last.  Its roof is a vault, `arch` lower
-    over the walls than in the middle."""
+    over the walls than in the middle; a `deck` is flat, as is
+    what says neither."""
 
     def __init__(self, k):
         self.k, self.s0, self.s1 = k, k["from"], k["to"]
-        self.low, self.arch = k["low"], k.get("arch", 0.5)
+        self.low, self.arch = k["low"], k.get(
+            "arch", 0.5 if "roof" in k else LAYER)
         whole = {self.s0: (1, 1), self.s1: (1, 1)}
         for end, way, places in ((self.s0, 1, k.get("tail")),
                                  (self.s1, -1, k.get("nose"))):
@@ -328,7 +334,8 @@ def fittings(own):
 
 def shell(k, of=Shell):
     own = of(k)
-    roof, eaves = k.get("roof", k["paint"]), k.get("eaves", TOP)
+    roof = k.get("roof", k.get("deck", k["paint"]))
+    eaves = k.get("eaves", TOP)
     return [*own.side(k["paint"], own.s0, own.s1, own.low, TOP, 0),
             *own.side(roof, own.s0, own.s1, eaves, TOP, LAYER),
             *own.roof(roof, own.s0, own.s1), *fittings(own)]
@@ -407,20 +414,20 @@ def posts(k):
 
 def logs(k):
     """`rows` of them, one on another, `across` in each, dark between."""
+    paint, end = k.get("paint", "log"), k.get("cut", k.get("paint", "log_end"))
     room = k["wide"] / k["across"]
     thick, half = 0.84 * room, room / 2
-    return [box(f"{k['paint']} gap", k["from"] + 0.5, k["to"] - 0.5,
+    return [box(f"{paint} gap", k["from"] + 0.5, k["to"] - 0.5,
                 k["wide"] - half, k["low"],
                 k["low"] + room * (k["rows"] - 0.12)),
-            *(box(paint, k["from"] + more, k["to"] - more, wide, z - wide / 2,
+            *(box(of, k["from"] + more, k["to"] - more, wide, z - wide / 2,
                   z + wide / 2, r=0.7, p=abs(p), only=1 if p >= 0 else -1)
             for z in spread(k["low"] + half,
                             k["low"] + room * k["rows"] - half, k["rows"])
             for p in spread(half - k["wide"] / 2, k["wide"] / 2 - half,
                             k["across"])
-            for paint, more, wide in (
-                (k["paint"], 0, thick),
-                (k.get("cut", k["paint"]), -0.1, thick - 0.8)))]
+            for of, more, wide in ((paint, 0, thick),
+                                   (end, -0.1, thick - 0.8)))]
 
 
 def coils(k):
@@ -437,7 +444,8 @@ def stack(k):
     """Of boards, `thick` high each, in two paints by turns."""
     thick = k.get("thick", 1)
     many = round((k["high"] - k["low"]) / thick)
-    return [box(k["other" if i % 2 else "paint"], k["from"], k["to"],
+    paints = k.get("paint", "plank"), k.get("other", "plank_edge")
+    return [box(paints[i % 2], k["from"], k["to"],
                 k["wide"], k["low"] + i * thick, k["low"] + (i + 1) * thick)
             for i in range(many)]
 
@@ -575,7 +583,8 @@ def model(name, goods=None):
     own |= {f"{n} gap": lit(paint, GAP) for n, paint in own.items()}
     wear = spec.get("wear", 0)
     paints = {n: worn(p, wear) for n, p in own.items()}
-    paints["load goods"] = LOADS.get(goods)
+    paints["load goods"] = LOADS.get(goods) if "heap" not in own else tuple(
+        lit(own["heap"], 1 + 0.1 * way) for way in range(-3, 3))
     found = parts_of(spec, goods)
     m = parts.Body()
     m.shown = sunlight

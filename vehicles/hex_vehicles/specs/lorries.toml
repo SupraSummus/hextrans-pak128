@@ -44,18 +44,18 @@ lamps = {low = 3, apart = 11, front = "yellow"}
 
 [Planck_Truck_0]
 like = "Goods_Truck_2"
-paints = {box = false, rib = false, top = false, floor = [156, 148, 142], light = [200, 156, 76], dark = [168, 120, 84], stake = "blue 2", bark = [176, 132, 48], cut = [214, 168, 70]}
+paints = {box = false, rib = false, top = false, floor = [156, 148, 142], stake = "blue 2"}
 wheels.at = [-14.5, -9.5, 12.5]
 frame = {from = -22, to = 20}
 box = false
 guards = {from = -17, to = -6, high = 4}
 cab = {from = 10, to = 20}
 bumper = {from = 18, to = 20}
-plate = {from = -22, to = 10, wide = 11.6, low = 3, high = 4, paint = "sill", hood = {paint = "floor", share = 0.86}}
+plate = {from = -22, to = 10, wide = 11.6, low = 3, high = 4.4, paint = "sill", hood = {paint = "floor", share = 0.86}}
 stakes = {kind = "posts", at = [-14, -4], apart = 11, low = 4, high = 10, paint = "stake"}
 stakes_low = {kind = "posts", at = [-19.5, 1.5], apart = 11, low = 4, high = 7.4, paint = "stake"}
-load_boards = {kind = "stack", of = "bretter", from = -15, to = 3, wide = 9.6, low = 4, high = 13, paint = "light", other = "dark"}
-load = {kind = "logs", of = "holz", from = -26, to = 9, wide = 10, across = 2, rows = 2, low = 4, paint = "bark", cut = "cut"}
+load_boards = {kind = "stack", of = "bretter", from = -15, to = 3, wide = 9.6, low = 4, high = 13}
+load = {kind = "logs", of = "holz", from = -26, to = 9, wide = 10, across = 4, rows = 3, low = 4}
 
 [Praga_N_bulk]
 wide = 9.6
@@ -251,14 +251,14 @@ paints = {box = [168, 36, 36], rib = [100, 18, 22], floor = [116, 116, 128]}
 [Plank_Truck_2]
 like = "Bulk_Truck_3"
 from = -22
-paints = {floor = [172, 162, 152], stake = "blue 2", light = [206, 154, 82], dark = [172, 122, 60], bark = [196, 146, 74], cut = [220, 176, 100]}
+paints = {floor = [172, 162, 152], stake = "blue 2", log = [196, 146, 74], log_end = [220, 176, 100]}
 wheels.at = [-17, -11, 6.5]
 bumper = {from = 9, to = 11}
 cab = {from = 3, to = 11, windows = {from = 6, to = 10}}
 box = {kind = "shell", to = 3, high = 5.4, paint = "stake", full = false, stripe = false, stripe_middle = false, stripe_rim = false, ribs = false, hood = {paint = "floor", share = 0.9}}
 stakes = {kind = "posts", at = [-20.5, -14.5, -8.5, -2.5], apart = 11, low = 4.4, high = 10.4, paint = "stake"}
-load_boards = {kind = "stack", of = "bretter", from = -22, to = 3, wide = 10, low = 5.4, high = 11, paint = "light", other = "dark"}
-load = {kind = "logs", of = "holz", from = -23, to = 3, wide = 10, across = 4, rows = 2, low = 5.4, paint = "bark", cut = "cut"}
+load_boards = {kind = "stack", of = "bretter", from = -22, to = 3, wide = 10, low = 5.4, high = 11}
+load = {kind = "logs", of = "holz", from = -23, to = 3, wide = 10, across = 4, rows = 2, low = 5.4}
 
 [Concrete_Truck_1]
 like = "Bulk_Truck_3"
@@ -312,7 +312,7 @@ like = "Goods_Truck_0"
 like = "Fluid_Truck_0"
 from = -23
 to = 24
-paints = {yellow = "blue 4", roof = "blue 7", step = "blue 3", dark = [102, 95, 0], floor = [72, 72, 72], stake = "blue 4", bark = [176, 132, 48], cut = [222, 176, 76]}
+paints = {yellow = "blue 4", roof = "blue 7", step = "blue 3", dark = [102, 95, 0], floor = [72, 72, 72], stake = "blue 4"}
 wheels.at = [-13, -7, 9.5, 16.5]
 frame.to = 23
 guards = {from = -17, to = -4, paint = "yellow"}
@@ -320,8 +320,8 @@ sill = false
 tank = false
 hatches = false
 plate = {to = 12, wide = 11, low = 4.4, high = 6, paint = "floor"}
-stakes = {kind = "posts", at = [-16, 3], apart = 11, low = 4, high = 13, thick = 2, paint = "stake"}
-load = {kind = "logs", from = -23, to = 12, wide = 10, across = 2, rows = 2, low = 5, paint = "bark", cut = "cut"}
+stakes = {kind = "posts", at = [-16.5, -14.5, 2.5, 4.5], apart = 11, low = 4, high = 13, paint = "stake"}
+load = {kind = "logs", from = -23, to = 12, wide = 10, across = 4, rows = 3, low = 5}
 cab = {from = 13, to = 23, high = 12.6, windows = {from = 15, to = 22}}
 
 # --- Tankers and vans with a bonnet -----------------------------------------------
@@ -444,7 +444,7 @@ spoiler = {from = 1, to = 4, wide = 15, low = 13, high = 14.4, paint = "blue"}
 wide = 10.6
 from = -25
 to = 10
-paints = {red = [136, 0, 0], dark = [66, 0, 0], roof = "blue 4", floor = [116, 116, 116], pane = [200, 200, 200], hub = [186, 186, 190], sign = [255, 255, 255], light = [244, 190, 134], board = [204, 134, 82], bark = [216, 140, 80], cut = [246, 206, 160]}
+paints = {red = [136, 0, 0], dark = [66, 0, 0], roof = "blue 4", floor = [116, 116, 116], pane = [200, 200, 200], hub = [186, 186, 190], sign = [255, 255, 255], plank = [244, 190, 134], plank_edge = [204, 134, 82], log = [216, 140, 80], log_end = [246, 206, 160]}
 wheels = {at = [-19, 6.5], high = 5}
 frame = {to = 9, wide = 8, low = 2, high = 4, paint = "hub"}
 plate = {to = -1, low = 3.6, high = 5.4, paint = "red", hood = {paint = "floor", share = 0.9}}
@@ -452,5 +452,5 @@ stakes = {kind = "posts", at = [-24.5, -17.5, -11.5, -4.5], apart = 9.6, low = 4
 cab = {from = -1, to = 7, low = 3, high = 14.6, paint = "red", roof = "roof", eaves = 12, windows = {at = [2.5], wide = 4, low = 8, high = 11.4, paint = "pane"}, stripe_sign = {paint = "sign", from = 0.6, to = 5, low = 5, high = 6.4}, screen = {ends = "nose", wide = 8.6, low = 8, high = 12, paint = "pane"}}
 bonnet = {from = 7, wide = 6, low = 2.6, high = 7.4, paint = "red", screen = {ends = "nose", wide = 4, low = 2.6, high = 6.6, paint = "floor"}, lamps = {low = 5, apart = 8, front = "sign"}}
 guards = {from = 3, wide = 10.6, low = 3.4, high = 5, paint = "red", nose = [2, 1, 0.5]}
-load_boards = {kind = "stack", of = "bretter", from = -25, to = -1, wide = 8.6, low = 5.4, high = 11, paint = "light", other = "board"}
-load = {kind = "logs", of = "holz", from = -25, to = -1, wide = 8.8, across = 3, rows = 2, low = 5.4, paint = "bark", cut = "cut"}
+load_boards = {kind = "stack", of = "bretter", from = -25, to = -1, wide = 8.6, low = 5.4, high = 11}
+load = {kind = "logs", of = "holz", from = -25, to = -1, wide = 8.8, across = 3, rows = 2, low = 5.4}

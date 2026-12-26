@@ -9,7 +9,7 @@ to = 26
 wide = 10.5
 paints = {floor = [88, 63, 25], frame = [44, 42, 40], rail = [80, 82, 88], hub = [78, 78, 78]}
 wheels = {at = [9, 21], high = 3.6}
-frame = {low = 2.6, high = 4, paint = "frame", roof = "floor"}
+frame = {low = 2.6, high = 4, paint = "frame", deck = "floor"}
 sill = {wide = 11, low = 3, high = 4, paint = "floor"}
 
 [milk_00_bottled_milk_wagon]

@@ -177,11 +177,11 @@ load = {from = -18, to = 0, wide = 7.6, low = 5, high = 9.8, ribs = {n = 4}, hoo
 
 [Sentinel_Wood_Lorry]
 like = "Sentinel_Cement_Lorry"
-paints = {post = [66, 65, 62], light = [200, 160, 78], dark = [168, 122, 80], bark = [112, 64, 30]}
+paints = {post = [66, 65, 62], log = [112, 64, 30]}
 gate = {kind = "posts", at = [-7.5], apart = 8, low = 5, high = 13, paint = "post"}
 rail = {from = -8, to = -7, wide = 8, low = 10, high = 11, paint = "post"}
-load = {kind = "logs", of = "holz", from = -22, to = 0, wide = 9, across = 4, rows = 3, low = 5.4, paint = "bark", ribs = false, hood = false, stripe = false}
-load_boards = {kind = "stack", of = "bretter", from = -18, to = 1, wide = 8.6, low = 5.4, high = 12, paint = "light", other = "dark"}
+load = {kind = "logs", of = "holz", from = -22, to = 0, wide = 9, across = 4, rows = 3, low = 5.4, paint = "log", ribs = false, hood = false, stripe = false}
+load_boards = {kind = "stack", of = "bretter", from = -18, to = 1, wide = 8.6, low = 5.4, high = 12}
 
 [Sentinel_Cement_Trailer]
 like = "Sentinel_Cement_Lorry"

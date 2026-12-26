@@ -253,7 +253,7 @@ guards = {from = 13, wide = 10, low = 3.4, high = 5, paint = "cab", nose = [4, 1
 wide = 12
 from = -21
 to = 12
-paints = {cab = "blue 2", roof = "blue 6", pane = [76, 86, 94], iron = [62, 62, 62], sill = [112, 112, 112], floor = [84, 84, 84], hub = [200, 200, 204], light = [226, 164, 84], dark = [176, 116, 80], strap = [16, 16, 16], cut = [232, 180, 100]}
+paints = {cab = "blue 2", roof = "blue 6", pane = [76, 86, 94], iron = [62, 62, 62], sill = [112, 112, 112], floor = [84, 84, 84], hub = [200, 200, 204], strap = [16, 16, 16], plank = [226, 164, 84], plank_edge = [176, 116, 80], log = [226, 164, 84], log_end = [232, 180, 100]}
 wheels = {at = [-14.5, 8], high = 4.6}
 frame = {to = 10, wide = 10, low = 1.6, high = 4.4, paint = "sill"}
 chest = {from = -3, to = 4, wide = 11, low = 1.4, high = 3.6, paint = "iron"}
@@ -261,8 +261,8 @@ flap = {kind = "posts", at = [-20.5], apart = 11, low = 1, high = 6, paint = "st
 box = {to = -1, low = 4, high = 5.4, paint = "floor", lamps = {low = 4, apart = 10, back = "red"}}
 cab = {from = 0, low = 3.4, high = 12.6, paint = "cab", roof = "roof", eaves = 9.8, nose = [2, 0.96, 0.8], windows = {n = 2, from = 1, to = 11, wide = 3.4, low = 6.6, high = 9.4, paint = "pane"}, screen = {ends = "nose", wide = 9.6, low = 6.4, high = 9.4, paint = "pane"}, screen_grille = {ends = "nose", wide = 7, low = 3.4, high = 5, paint = "strap"}}
 bumper = {from = 10, low = 1.4, high = 3.6, paint = "cab", lamps = {low = 2.6, apart = 10, front = "yellow"}}
-load = {kind = "logs", of = "holz", from = -23, to = -1, wide = 11, across = 4, rows = 2, low = 5.4, paint = "light", cut = "cut"}
-load_boards = {kind = "stack", of = "bretter", from = -23, to = -1, wide = 11, low = 5.4, high = 12, paint = "light", other = "dark"}
+load = {kind = "logs", of = "holz", from = -23, to = -1, wide = 11, across = 4, rows = 2, low = 5.4}
+load_boards = {kind = "stack", of = "bretter", from = -23, to = -1, wide = 11, low = 5.4, high = 12}
 load_straps = {kind = "posts", at = [-16.5, -7.5], apart = 10.8, low = 5.4, high = 11.4, paint = "strap"}
 
 [Vitus-AVECO_Eurocargo_bulk_transporter]
