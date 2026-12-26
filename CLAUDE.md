@@ -146,6 +146,12 @@ where the tree breaks one, that is debt.
   An edit to a function renders again only the models that use it,
   so split modules by subject, not for the cache.
   A shader must not read a file or a changing global, but capture the value.
+- **The loops over triangles and samples are in C** (`tools/threed/raster.c`),
+  compiled when first needed, so a bake needs `gcc` or `clang`.
+  Models, shaders and lighting are Python.
+  A shader gets the points of all its quads in one call,
+  so it must colour each point by itself,
+  and quads that look alike should share one shader, not each have a copy.
 
 ## Where to start
 

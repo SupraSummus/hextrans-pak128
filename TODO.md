@@ -241,8 +241,14 @@ Next move: draw a face into the maps with the share of it that is kept.
 **The grain of a building's paint shifts with its height limit.**
 `render` hands a shader rows counted from the top of the image,
 so `building.LEVELS`, the heights a tile may take, moves the noise of the paint.
-Next move: count the rows from the ground in `render._hex_frame`,
+Next move: count the rows from the ground in `render._Samples`,
 drop `LEVELS` for the height of the model, and bake again.
+
+**What bears the owner's colours is drawn twice.**
+`livery.owned` renders a model again in full light only to find its paint:
+every way, bridge and stop.
+Next move: let `render` return the paint of the pixels it draws with the image,
+which `_Samples.rgb` already holds, and keep both in the cache.
 
 **A pale line runs between two platforms back to back in a lit bake.**
 Where the platforms of two parallel tracks meet,

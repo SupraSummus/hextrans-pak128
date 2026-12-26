@@ -1,11 +1,12 @@
-"""Tiny numpy rasterizer for AI-directed pak128 modeling.
+"""Tiny rasterizer for AI-directed pak128 modeling.
 
 Why this and not OpenSCAD/Blender:
 
 - The scene file must expose lighting, projection, and camera as
   scene-level parameters so the AI agent can edit them as part of
   modeling. OpenSCAD's preview lighting is hardcoded; Blender adds a
-  GB of dependencies. A ~150-line numpy rasterizer is enough for
+  GB of dependencies, and neither gives the same bytes on any machine.
+  A small rasterizer, its loops in `raster.c`, is enough for
   hard-surface assets (terrain, bridges, low-poly buildings, vehicles).
 - The renderer outputs the per-asset 128x128 RGBA PNG that
   `models/tools/diff.py` consumes.
@@ -58,10 +59,12 @@ from __future__ import annotations
 
 import math
 import os
+from collections.abc import Callable
 from dataclasses import dataclass, field
 
 import numpy as np
 
+from . import raster
 from .hex_synth import (
     HEIGHT_STEP_RADII, HEX_ELEV, HexGeom, hash_noise01
 )
@@ -163,26 +166,19 @@ def engine_z_per_step(height_step: int = 1) -> float:
     return height_step * HEIGHT_STEP_RADII * HEX_TILE_RADIUS
 
 
-def hex_plan_clip(wx: np.ndarray, wy: np.ndarray,
-                  radius: float = HEX_TILE_RADIUS,
-                  slack: float = 0.5 / 128.0) -> np.ndarray:
-    """Boolean mask: which (world_x, world_y) pixels lie inside the
-    flat-top hex of the given radius.
+# The flat-top hex of the tile about its middle, in plan: `|y| <= a`, its N
+# and S edges, and `√3 |x| + |y| <= b`, the others.  Half a screen pixel of
+# slack keeps the corner pixels on the silhouette from being rounded away.
+HEX_PLAN = (math.sqrt(3.0) * HEX_TILE_RADIUS / 2.0 + 0.5 / 128.0,
+            math.sqrt(3.0) * HEX_TILE_RADIUS + 1.0 / 128.0)
 
-    Half-plane constraints from the 6 edges (R = radius, s = √3):
-      |y| ≤ s·R/2                     (N / S edges)
-      s·|x| + |y| ≤ s·R               (NE / SE / NW / SW edges)
 
-    Used as a per-pixel clip for hex bespoke output so a 3D scene's
-    ground footprint can't extend past the tile silhouette.  `slack`
-    is half a screen-pixel of tolerance so corner pixels exactly on
-    the silhouette aren't punched out by integer rounding.
-    """
-    s = math.sqrt(3.0)
-    abs_x = np.abs(wx)
+def hex_plan_clip(wx: np.ndarray, wy: np.ndarray) -> np.ndarray:
+    """Which world `(x, y)` lie inside the tile's hex: what a hex image is
+    cut to, so a scene's ground can't extend past the tile silhouette."""
+    a, b = HEX_PLAN
     abs_y = np.abs(wy)
-    return (abs_y <= s * radius / 2.0 + slack) & \
-           (s * abs_x + abs_y <= s * radius + 2.0 * slack)
+    return (abs_y <= a) & (math.sqrt(3.0) * np.abs(wx) + abs_y <= b)
 
 
 def world_to_screen_hex(p, geom: HexGeom, anchor_y=None):
@@ -199,90 +195,6 @@ def quad_normal(verts):
     n = cross(np.subtract(verts[2], verts[0]),
               np.subtract(verts[3], verts[1]))
     return unit(n) if n.any() else np.array([0.0, 0.0, 1.0])
-
-
-def _triangle_coverage(verts_screen, H, W):
-    """The pixels of an `H` x `W` raster a screen triangle covers:
-    `(y_min, x_min, (w0, w1, w2), inside, depth)` over its bounding box,
-    with pixel centres at `+ 0.5`, or None when it covers none."""
-    xs, ys, zs = verts_screen[:, 0], verts_screen[:, 1], verts_screen[:, 2]
-    x_min = max(int(np.floor(xs.min())), 0)
-    x_max = min(int(np.ceil(xs.max())), W - 1)
-    y_min = max(int(np.floor(ys.min())), 0)
-    y_max = min(int(np.ceil(ys.max())), H - 1)
-    if x_max < x_min or y_max < y_min:
-        return None
-    x0, y0 = xs[0], ys[0]
-    x1, y1 = xs[1], ys[1]
-    x2, y2 = xs[2], ys[2]
-    denom = (y1 - y2) * (x0 - x2) + (x2 - x1) * (y0 - y2)
-    if abs(denom) < 1e-9:
-        return None
-    py = np.arange(y_min, y_max + 1, dtype=np.float32)[:, None] + 0.5
-    px = np.arange(x_min, x_max + 1, dtype=np.float32)[None, :] + 0.5
-    w0 = ((y1 - y2) * (px - x2) + (x2 - x1) * (py - y2)) / denom
-    w1 = ((y2 - y0) * (px - x2) + (x0 - x2) * (py - y2)) / denom
-    w2 = 1.0 - w0 - w1
-    inside = (w0 >= 0) & (w1 >= 0) & (w2 >= 0)
-    z = w0 * zs[0] + w1 * zs[1] + w2 * zs[2]
-    return y_min, x_min, (w0, w1, w2), inside, z
-
-
-def _fragments(zbuf, sq, wq, tri, *, ss=1, row0=0, dither_keep=1.0,
-               keep_plan=None, plan=None, shader=None, zfull=None):
-    """Draw triangle `tri` of a quad into `zbuf`; return the samples it
-    wins, `(gy, gx, weights, world, rgb)`, or None.  `sq` and `wq` are
-    the quad's corners on screen, in samples (`ss` to a pixel, from
-    sample row `row0`), and in the world.  `rgb` is None for the quad's
-    own colour, else its `shader`'s (see `Model.add_quad`).  The plan
-    clip `keep_plan` works in the world, so a part lifted over the tile
-    keeps its overshoot; `plan` are the quad's corners for it, if not
-    `wq` (`_hex_frame`).  Dither and shader work on output pixels, so
-    their grain is the same at any `ss`.  `zfull`, if given, takes the
-    depth of every sample the triangle covers, unclipped."""
-    cov = _triangle_coverage(sq[list(tri)], *zbuf.shape)
-    if cov is None:
-        return None
-    y0, x0, (w0, w1, w2), inside, z = cov
-    sl = (slice(y0, y0 + z.shape[0]), slice(x0, x0 + z.shape[1]))
-    if zfull is not None:
-        np.maximum(zfull[sl], np.where(inside, z, -np.inf), out=zfull[sl])
-    iy, ix = np.nonzero(inside & (z > zbuf[sl]))
-    if not len(iy):
-        return None
-    weights = tuple(w[iy, ix] for w in (w0, w1, w2))
-
-    def at(corners):
-        a, b, c = (corners[i] for i in tri)
-        w0, w1, w2 = weights
-        return [w0 * a[k] + w1 * b[k] + w2 * c[k] for k in range(3)]
-
-    def only(keep):
-        nonlocal iy, ix, weights, world
-        iy, ix = iy[keep], ix[keep]
-        weights = tuple(w[keep] for w in weights)
-        world = [p[keep] for p in world]
-    world = at(wq)
-    if keep_plan is not None:
-        only(keep_plan(*(world if plan is None else at(plan))[:2]))
-        if not len(iy):
-            return None
-    if dither_keep < 1.0:
-        # Position-deterministic punch-through, the pak128 ballast grain.
-        only(hash_noise01(((ix + x0) // ss).astype(np.uint32),
-                          ((iy + y0 + row0) // ss).astype(np.uint32))
-             < dither_keep)
-    rgb = None
-    if shader is not None:
-        wx, wy, wz = world
-        args = (wx, wy, (ix + x0) // ss, (iy + y0 + row0) // ss)
-        if getattr(shader, "wants_z", False):
-            args += (wz,)
-        rgb, keep = shader(*args)
-        rgb = rgb[keep]
-        only(keep)
-    zbuf[sl][iy, ix] = z[iy, ix]
-    return iy + y0, ix + x0, weights, np.stack(world, -1), rgb
 
 
 # --- Model --------------------------------------------------------------------
@@ -320,8 +232,7 @@ class Model:
 
     def __getstate__(self):
         # The geometry alone, without the shadow maps kept on it.
-        return {"verts": np.asarray(self.verts, dtype=np.float64),
-                "quads": self.quads}
+        return {"verts": self.points(), "quads": self.quads}
 
     def add_quad(self, points, color, layer="back", dither_keep=1.0,
                  shader=None, *, material=None, normals=None):
@@ -340,10 +251,13 @@ class Model:
         plan-view world position `(wx, wy)` and the cell pixel `(sx,
         sy)` of every covered pixel (1-D arrays) and returns `(rgb,
         keep)` — an `(n, 3)` float colour before lighting and a bool
-        mask of the pixels to draw.  Flat painted surfaces (road
-        bands, markings) use it instead of one slab per band.  A shader
-        with a true `wants_z` attribute also gets the world height `wz`
-        as a fifth argument, for patterns on walls (windows).
+        mask of the pixels to draw.  One call gets the pixels of all the
+        quads that share the shader, so it must colour each by itself,
+        and is quick only if many quads do share it.  Flat painted
+        surfaces (road bands, markings) use it instead of one slab per
+        band.  A shader with a true `wants_z` attribute also gets the
+        world height `wz` as a fifth argument, for patterns on walls
+        (windows).
 
         `material` and `normals` (one per point, for a facet of a curved
         surface) are read by `Lighting` only; flat shading ignores them,
@@ -360,24 +274,40 @@ class Model:
         """This model turned by `angle` radians counterclockwise in plan
         about the plan point `pivot`, which lands on `to`.  Shaders see
         the plan position of the unturned model."""
-        turn = plan_turn(angle, pivot, to)
         spin = plan_turn(angle, (0, 0), (0, 0))
-        back = plan_turn(-angle, to, pivot)
+        return self.moved(plan_turn(angle, pivot, to),
+                          plan_turn(-angle, to, pivot), spin)
 
-        def unturned(shader):
-            def at(wx, wy, *rest):
-                return shader(*back((wx, wy)), *rest)
+    def moved(self, there, back, spin=lambda normal: normal) -> "Model":
+        """This model with its points moved by `there` and its normals by
+        `spin`.  Shaders see the points where `back` takes them, those of
+        the model as it was."""
+        seen = {None: None}
+
+        def unmoved(shader):
+            # One for each shader, not for each quad: see `add_quad`.
+            if shader in seen:
+                return seen[shader]
+
+            def at(wx, wy, sx, sy, wz=0.0):
+                x, y, z = back((wx, wy, wz))
+                return shader(x, y, sx, sy, *(z,) * at.wants_z)
+            seen[shader] = at
             at.wants_z = getattr(shader, "wants_z", False)
+            if hasattr(shader, "winter"):
+                at.winter = unmoved(shader.winter)
             return at
 
         out = Model()
-        out.verts = [turn(v) for v in self.verts]
-        out.quads = [q[:7] + (None if q[7] is None else unturned(q[7]),
-                              q[8],
-                              None if q[9] is None else
-                              [spin(n) for n in q[9]])
+        out.verts = [there(v) for v in self.verts]
+        out.quads = [(*q[:7], unmoved(q[7]), q[8],
+                      None if q[9] is None else [spin(n) for n in q[9]])
                      for q in self.quads]
         return out
+
+    def points(self) -> np.ndarray:
+        """The vertices as an array `(n, 3)`."""
+        return np.array(self.verts, np.float64).reshape(-1, 3)
 
     def add_box(self, p0, p1, color, layer="back", dither_keep=1.0):
         """Append the 5 outward-facing quads of a box (skips the bottom).
@@ -429,6 +359,7 @@ class Material:
     sheen: tuple = ()
 
 
+DULL = Material()
 # In flat shading a streak on the side towards the sun and an edge nearly
 # black on the other, as on pak128's tanks and vaults.
 METAL = Material(gloss=0.65, shine=8.0, reflect=0.35, f0=0.5, sheen=(
@@ -485,6 +416,21 @@ SHADOW_INK = (14.0, 18.0, 34.0)  # colour of a shadow on open ground
 
 # --- Cameras ------------------------------------------------------------------
 @dataclass
+class Canvas:
+    """The image of a camera: `h` by `w` pixels, and `project`, from world
+    points to `(x, y, depth)` on them.  It shows what lies about the plan
+    point `centre` within `cut`, bounds like `HEX_PLAN`.  The cut works in
+    the world, so a part lifted over the tile keeps its overshoot, and
+    where `plan` puts the points."""
+    h: int
+    w: int
+    project: Callable
+    centre: tuple[float, float] = (0.0, 0.0)
+    cut: tuple[float, float] = (math.inf, math.inf)
+    plan: Callable = lambda points: points
+
+
+@dataclass
 class SquareCamera:
     """Pak128 square dimetric camera.
 
@@ -499,6 +445,10 @@ class SquareCamera:
     ambient: float = 0.25
     sun_dir: tuple = tuple(SUN_DIR)
     img_size: int = IMG_SIZE
+
+    def canvas(self) -> Canvas:
+        return Canvas(self.img_size, self.img_size,
+                     lambda p: world_to_screen(p, self.screen_center_y))
 
 
 @dataclass
@@ -523,6 +473,33 @@ class HexCamera:
     dug: bool = False
     lighting: Lighting | None = LIGHTING
 
+    def _ground_y(self) -> float:
+        """The row where the ground at `centre` lands."""
+        return (self.geom.mid_y if self.anchor_y is None else self.anchor_y) \
+            + (self.levels - 1) * self.geom.w
+
+    def canvas(self) -> Canvas:
+        view, geom = hex_view(self.geom), self.geom
+        ray = view.to_camera()
+
+        def project(p):
+            return view.screen(p - (*self.centre, 0.0), geom.w / 2.0,
+                               self._ground_y())
+
+        def plan(p):
+            return p - np.minimum(p[:, 2:], 0.0) * (ray / ray[2]) \
+                if self.dug else p
+        return Canvas(geom.h + (self.levels - 1) * geom.w, geom.w, project,
+                     self.centre, HEX_PLAN, plan)
+
+    def ground_at(self, sx, sy):
+        """World `(x, y)` of the ground `z = 0` at screen points."""
+        r = HEX_TILE_RADIUS
+        return ((sx - self.geom.w / 2.0) * (2.0 * r / self.geom.w)
+                + self.centre[0],
+                (self._ground_y() - sy)
+                * (2.0 * r * np.sqrt(3.0) / self.geom.w) + self.centre[1])
+
 
 @dataclass
 class SpriteCamera:
@@ -535,6 +512,10 @@ class SpriteCamera:
     cy: float = SCREEN_CENTER_Y_GROUND
     ambient: float = 0.25
     sun_dir: tuple = tuple(HEX_SUN_DIR)
+
+    def canvas(self) -> Canvas:
+        return Canvas(self.size, self.size, lambda p: hex_view(
+            HexGeom()).screen(p, self.cx, self.cy))
 
 
 # --- Render -------------------------------------------------------------------
@@ -555,39 +536,61 @@ def _sheen(material: Material | None, normals, sun) -> float:
     return float(k + (1.0 - k) * max(n[2], 0.0) ** 6)
 
 
-def _hex_frame(camera: HexCamera, plan_keep=None):
-    """Where a hex camera draws: output `(w, h)`, `levels` cells
-    stacked; world to screen, and back from a screen point to the
-    ground `z = 0` under it; the plan clip, the tile of
-    `camera.centre` and `plan_keep`; and the corners of a quad to try it
-    at, for a `dug` camera those it is seen through on the ground."""
-    geom = camera.geom
-    lift = (camera.levels - 1) * geom.w
-    anchor_y = (geom.mid_y if camera.anchor_y is None
-                else camera.anchor_y) + lift
-    centre = np.array([*camera.centre, 0.0])
-    view = hex_view(geom)
+class _Samples:
+    """What an image shows of `quads`, whose corners are among `verts`, on
+    a raster of `ss` by `ss` samples to a pixel from sample row `row0`
+    down.  `at` numbers the samples that show something but the engine's
+    own `GROUND`, row by row: `y` and `x` say where each is, `quad` what
+    it shows, `z` how near, and `rgb` in what colour before lighting.
 
-    def project(wq):
-        return view.screen(wq - centre, geom.w / 2.0, anchor_y)
+    The nearest quad has the first say.  If its dither, `plan_keep` or its
+    shader leaves the sample out, what is behind it is asked in another
+    round.  They work on output pixels, so their grain is the same at any
+    `ss`."""
 
-    def unproject(sx, sy):
-        r = HEX_TILE_RADIUS
-        return ((sx - geom.w / 2.0) * (2.0 * r / geom.w) + centre[0],
-                (anchor_y - sy) * (2.0 * r * np.sqrt(3.0) / geom.w)
-                + centre[1])
-
-    def keep_plan(wx, wy):
-        keep = hex_plan_clip(wx - centre[0], wy - centre[1])
-        return keep if plan_keep is None else keep & plan_keep(wx, wy)
-
-    ray = view.to_camera()
-
-    def plan(wq):
-        if camera.dug:
-            return wq - np.minimum(wq[:, 2:], 0.0) * (ray / ray[2])
-        return None
-    return (geom.w, geom.h + lift), project, unproject, keep_plan, plan
+    def __init__(self, quads, verts, corners, canvas: Canvas, plan_keep=None,
+                 ss=1, row0=0):
+        h, w = canvas.h * ss - row0, canvas.w * ss
+        self.world = raster.triangles(verts, corners)
+        plan = raster.triangles(canvas.plan(verts), corners)
+        ground = np.array([q[5] == GROUND for q in quads], bool)
+        # The engine's own ground is not cut: the middle never is.
+        plan[np.repeat(ground, 2), :, :2] = canvas.centre
+        self.raster = raster.Raster(
+            raster.triangles(canvas.project(verts) * (ss, ss, 1)
+                             - (0, row0, 0), corners),
+            plan, (*canvas.centre, *canvas.cut), h, w)
+        paint = np.array([q[4] for q in quads], float).reshape(-1, 3)
+        grain = np.array([q[6] for q in quads], np.float32)
+        shaders = list(dict.fromkeys(q[7] for q in quads))
+        number = dict(zip(shaders, range(len(shaders))))
+        shader = np.array([number[q[7]] for q in quads], int)
+        rgb = np.empty((h * w, 3))
+        at = self.raster.shown()
+        while len(at):
+            quad = self.raster.nearest[at] // 2
+            px, py = at % w // ss, (at // w + row0) // ss
+            keep = hash_noise01(px, py) < grain[quad]
+            if plan_keep is not None:
+                x, y, _ = self.raster.blend(plan, at).T
+                keep &= plan_keep(x, y) | ground[quad]
+            rgb[at] = paint[quad]
+            points = self.raster.blend(self.world, at)
+            for i in np.unique(shader[quad]):
+                if (draw := shaders[i]) is None:
+                    continue
+                on = np.flatnonzero(shader[quad] == i)
+                x, y, z = points[on].T
+                rgb[at[on]], drawn = draw(
+                    x, y, px[on], py[on],
+                    *(z,) * getattr(draw, "wants_z", False))
+                keep[on] &= drawn
+            at = self.raster.refuse(at[~keep])
+        at = self.raster.shown()
+        self.at = at = at[~ground[self.raster.nearest[at] // 2]]
+        self.y, self.x, self.rgb = at // w, at % w, rgb[at]
+        self.quad = self.raster.nearest[at] // 2
+        self.z = self.raster.depth.ravel()[at]
 
 
 @cached
@@ -626,61 +629,31 @@ def _shown(rgb):
     return (rgb / over + 1e-6).clip(0, 255).astype(np.uint8)
 
 
-def _in_frame(quads, screen, w, h):
-    """The quads that reach into a `w` by `h` image, the vertices being
-    at `screen`: of a building of many tiles most miss any one of them."""
-    if not quads:
-        return quads
-    corners = screen[np.array([q[:4] for q in quads])][..., :2]
-    keep = ((corners.max(1) >= -1) & (corners.min(1) <= (w + 1, h + 1))).all(1)
-    return [q for q, k in zip(quads, keep) if k]
+def _normals(verts, corners) -> np.ndarray:
+    """`quad_normal` of every quad."""
+    a, b, c, d = verts[corners].transpose(1, 0, 2)
+    n = np.cross(c - a, d - b)
+    long = np.sqrt(_dot3(n, n))[:, None]
+    return np.where(long > 0, n / np.where(long > 0, long, 1.0),
+                    (0.0, 0.0, 1.0))
 
 
 def _render_flat(model: Model, quads, camera, plan_keep) -> np.ndarray:
     """One shade per quad, `face_shade` of its normal or its `glow`,
     times the `sheen` of a curved one."""
-    keep_plan, plan = None, lambda wq: None
-    if isinstance(camera, HexCamera):
-        (out_w, out_h), project, _, keep_plan, plan = _hex_frame(
-            camera, plan_keep)
-    elif isinstance(camera, SquareCamera):
-        out_w = out_h = camera.img_size
-
-        def project(wq):
-            return world_to_screen(wq, screen_center_y=camera.screen_center_y)
-    elif isinstance(camera, SpriteCamera):
-        out_w = out_h = camera.size
-        view = hex_view(HexGeom())
-
-        def project(wq):
-            return view.screen(wq, camera.cx, camera.cy)
-    else:
-        raise TypeError(f"unknown camera type: {type(camera).__name__}")
-    sun = unit(camera.sun_dir)
-    # An empty model has no rows to tell the shape by.
-    verts = np.asarray(model.verts, dtype=np.float64).reshape(-1, 3)
-    rgba = np.zeros((out_h, out_w, 4), dtype=np.uint8)
-    zbuf = np.full((out_h, out_w), -np.inf, dtype=np.float32)
-    screen = project(verts)
-    for *corners, color, layer, dither_keep, shader, material, nrm \
-            in _in_frame(quads, screen, out_w, out_h):
-        wq, sq = verts[corners], screen[corners]
-        shade = max(face_shade(quad_normal(wq), camera.ambient, sun),
-                    material.glow if material else 0.0)
-        shade *= _sheen(material, nrm, sun)
-        c = _shown(np.array(color) * shade)
-        for tri in ((0, 1, 2), (0, 2, 3)):
-            f = _fragments(zbuf, sq, wq, tri, dither_keep=dither_keep,
-                           keep_plan=None if layer == GROUND else keep_plan,
-                           plan=plan(wq), shader=shader)
-            if f is None:
-                continue
-            gy, gx, _, _, rgb = f
-            if layer == GROUND:
-                rgba[gy, gx] = 0
-                continue
-            rgba[gy, gx, :3] = c if rgb is None else _shown(rgb * shade)
-            rgba[gy, gx, 3] = 255
+    canvas, sun = camera.canvas(), unit(camera.sun_dir)
+    verts, corners = model.points(), raster.corners(quads)
+    shown = _Samples(quads, verts, corners, canvas, plan_keep)
+    shade = camera.ambient + (1.0 - camera.ambient) * np.maximum(
+        0.0, -_dot3(_normals(verts, corners), sun))
+    for i in np.unique(shown.quad):
+        if material := quads[i][8]:
+            shade[i] = max(shade[i], material.glow) \
+                * _sheen(material, quads[i][9], sun)
+    rgba = np.zeros((canvas.h, canvas.w, 4), dtype=np.uint8)
+    rgba[shown.y, shown.x, :3] = _shown(
+        shown.rgb * shade[shown.quad][:, None])
+    rgba[shown.y, shown.x, 3] = 255
     return rgba
 
 
@@ -712,23 +685,16 @@ class _ShadowMap:
         self.d = np.asarray(to_sun, np.float64)
         self.u = unit(np.cross(self.d, (0.0, 0.0, 1.0)))
         self.w = np.cross(self.u, self.d)
-        verts = np.asarray(model.verts, dtype=np.float64)
+        verts = model.points()
         uw = self._plan(verts)
         self.origin = uw.min(0) - 0.1
         self.cell = cell
         w, h = (np.ceil((uw.max(0) + 0.1 - self.origin) / cell)
                 ).astype(int) + 1
-        self.near = np.full((h, w), -np.inf, dtype=np.float32)
         plan = np.concatenate([(uw - self.origin) / cell,
                                self._depth(verts)[:, None]], -1)
-        for q in model.quads:
-            for tri in ((q[0], q[1], q[2]), (q[0], q[2], q[3])):
-                cov = _triangle_coverage(plan[list(tri)], h, w)
-                if cov is None:
-                    continue
-                y0, x0, _, inside, z = cov
-                region = self.near[y0:y0 + z.shape[0], x0:x0 + z.shape[1]]
-                np.maximum(region, np.where(inside, z, -np.inf), out=region)
+        self.near = raster.highest(raster.triangles(
+            plan, raster.corners(model.quads)), int(h), int(w), -np.inf)
 
     def _plan(self, p):
         return np.stack([_dot3(p, self.u), _dot3(p, self.w)], -1)
@@ -742,16 +708,9 @@ class _ShadowMap:
         the further it is, `gap / reach`.  Each point looks the map up
         `jitter` aside, a point of the unit disc scaled to `BLUR_TEXELS`
         texels, so a shadow edge blurs over as many texels in any map."""
-        q = p + n * 0.015
-        uw = np.floor((self._plan(q) + jitter * (BLUR_TEXELS * self.cell)
-                       - self.origin) / self.cell).astype(int)
-        h, w = self.near.shape
-        on = (uw[:, 0] >= 0) & (uw[:, 0] < w) & (uw[:, 1] >= 0) & (uw[:, 1] < h)
-        near = np.full(len(q), -np.inf, np.float32)
-        near[on] = self.near[uw[on, 1], uw[on, 0]]
-        gap = near - self._depth(q)
-        return np.where(gap > 0.01, np.clip(gap, 0, reach) / reach, 1.0
-                        ).astype(np.float32)
+        return raster.lit(
+            self.near, np.array([self.u, self.w, self.d]), self.origin,
+            self.cell, p, n, jitter * (BLUR_TEXELS * self.cell), reach)
 
 
 def _shadow_map(model: Model, to_light, cell=SHADOW_CELL) -> _ShadowMap:
@@ -822,35 +781,31 @@ def _tone(rgb, knee=208.0):
     return np.minimum(rgb, knee) + over / (1.0 + over / (255.0 - knee))
 
 
-def _shift(a, dy, dx, fill):
-    """`a` moved by `(dy, dx)` samples, `fill` where nothing moved in."""
-    out = np.full_like(a, fill)
-    H, W = a.shape[:2]
-    out[max(dy, 0):H + min(dy, 0), max(dx, 0):W + min(dx, 0)] = \
-        a[max(-dy, 0):H + min(-dy, 0), max(-dx, 0):W + min(-dx, 0)]
-    return out
-
-
-def _edges(drawn, pos, nrm, zbuf, behind, d):
-    """Per sample, `(convex, outline)`: how sharply the surface turns
+def _edges(y, x, pos, nrm, z, behind, d):
+    """Per drawn sample, `(convex, outline)`: how sharply the surface turns
     away (positive, an outer edge) or in (negative, an inner crease)
     against the samples `d` away, and the share of them that lie far
     behind it.  `behind` is the depth of what each sample shows, the
     model unclipped or else the engine's ground, so neither the cut
     where a tile's prism ends nor a surface meeting the ground of the
     next tile is an outline, while what stands above the ground is."""
-    convex = np.zeros(drawn.shape, np.float32)
-    outline = np.zeros(drawn.shape, np.float32)
+    convex = np.zeros(len(y), np.float32)
+    outline = np.zeros(len(y), np.float32)
     # What shows only where the tile's prism ends is inside the model.
-    outer = drawn & (behind < zbuf + 0.01)
+    outer = behind[y, x] < z + 0.01
+    # Past the border of the image is not nothing: +inf, never a gap.
+    behind = np.pad(behind, d, constant_values=np.inf)
+    sample = np.full(behind.shape, -1)
+    sample[y + d, x + d] = np.arange(len(y))
     for dy, dx in ((0, d), (0, -d), (d, 0), (-d, 0)):
-        both = outer & _shift(outer, dy, dx, False)
-        turn = 1.0 - _dot3(nrm, _shift(nrm, dy, dx, 0.0))
-        plane = _dot3(_shift(pos, dy, dx, 0.0) - pos, nrm)
+        to = y + d - dy, x + d - dx
+        other = sample[to]
+        both = outer & (other >= 0) & outer[other]
+        turn = 1.0 - _dot3(nrm, nrm[other])
+        plane = _dot3(pos[other] - pos, nrm)
         sign = np.where(plane < -0.002, 1.0, np.where(plane > 0.002, -1.0, 0))
         convex += np.where(both, turn * sign, 0.0)
-        # Past the border of the image is not nothing: +inf, never a gap.
-        outline += drawn & (_shift(behind, dy, dx, np.inf) < zbuf - 0.15)
+        outline += behind[to] < z - 0.15
     return convex, outline / 4.0
 
 
@@ -865,91 +820,77 @@ def _render_lit(model: Model, quads, camera: HexCamera, plan_keep,
     if ss % 2 == 0:
         raise ValueError("supersample must be odd: the centre sample "
                          "decides whether a pixel is drawn")
-    geom = camera.geom
-    (out_w, out_h), project, unproject, keep_plan, plan = _hex_frame(
-        camera, plan_keep)
-    verts = np.asarray(model.verts, dtype=np.float64)
+    canvas = camera.canvas()
+    out_h, out_w = canvas.h, canvas.w
+    verts, corners = model.points(), raster.corners(quads)
     # Sample rows from `r0` down only, the model's top to the bottom
     # cell's ground: the cells of a stack are mostly empty.
-    screen = project(verts)
-    r0 = int(np.clip(np.floor(screen[:, 1].min()) - 1, 0,
-                     out_h - geom.h)) * ss
+    r0 = int(np.clip(np.floor(canvas.project(verts)[:, 1].min()) - 1, 0,
+                     out_h - camera.geom.h)) * ss
     H, W = out_h * ss - r0, out_w * ss
-    zbuf = np.full((H, W), -np.inf, dtype=np.float32)
-    zfull = np.full((H, W), -np.inf, dtype=np.float32)
-    pos = np.zeros((H, W, 3), np.float32)
-    nrm = np.zeros((H, W, 3), np.float32)
-    base = np.zeros((H, W, 3), np.float32)
-    # gloss, shine, reflect, f0, glow
-    mat = np.zeros((H, W, 5), np.float32)
-    ground_hit = np.zeros((H, W), bool)
+    shown = _Samples(quads, verts, corners, canvas, plan_keep, ss, r0)
+    y, x, quad = shown.y, shown.x, shown.quad
+    drawn = np.zeros((H, W), bool)
+    drawn[y, x] = True
+    normals = np.repeat(_normals(verts, corners)[:, None], 4, 1)
+    for i, q in enumerate(quads):
+        if q[9] is not None:
+            normals[i] = q[9]
+    n = shown.raster.blend(raster.triangles(
+        normals.reshape(-1, 3), np.arange(4 * len(quads))), shown.at)
+    n = (n / np.sqrt(_dot3(n, n))[:, None]).astype(np.float32)
+    p = shown.raster.blend(shown.world, shown.at).astype(np.float32)
+    base = shown.rgb.astype(np.float32)
+    g, shine, reflect, f0, glow = np.array(
+        [(m.gloss, m.shine, m.reflect, m.f0, m.glow)
+         for m in (q[8] or DULL for q in quads)],
+        np.float32).reshape(-1, 5)[quad].T
 
-    for *corners, color, layer, dither_keep, shader, material, normals \
-            in _in_frame(quads, screen, out_w, out_h):
-        wq, sq = verts[corners], screen[corners]
-        sq[:, :2] *= ss
-        sq[:, 1] -= r0
-        vn = (np.tile(quad_normal(wq), (4, 1)) if normals is None
-              else np.asarray(normals, dtype=np.float64))
-        lit_by = material or Material()
-        m = (lit_by.gloss, lit_by.shine, lit_by.reflect, lit_by.f0,
-             lit_by.glow)
-        for tri in ((0, 1, 2), (0, 2, 3)):
-            f = _fragments(zbuf, sq, wq, tri, ss=ss, row0=r0,
-                           dither_keep=dither_keep,
-                           keep_plan=None if layer == GROUND else keep_plan,
-                           plan=plan(wq), shader=shader, zfull=zfull)
-            if f is None:
-                continue
-            gy, gx, (w0, w1, w2), world, rgb = f
-            n = (w0[:, None] * vn[tri[0]] + w1[:, None] * vn[tri[1]]
-                 + w2[:, None] * vn[tri[2]])
-            pos[gy, gx] = world
-            nrm[gy, gx] = n / np.sqrt(_dot3(n, n))[:, None]
-            base[gy, gx] = color if rgb is None else rgb
-            mat[gy, gx] = m
-            ground_hit[gy, gx] = layer == GROUND
-
-    drawn = np.isfinite(zbuf) & ~ground_hit
-    gy, gx = np.mgrid[r0:r0 + H, 0:W]
-    wx, wy = unproject((gx + 0.5) / ss, (gy + 0.5) / ss)
-    ground_z = project(np.stack([wx, wy, np.zeros_like(wx)], -1))[..., 2]
-    behind = np.where(np.isfinite(zfull), zfull, ground_z)
-    open_ground = np.zeros_like(drawn)
+    # The samples to light: those of the model, then the open ground's.
+    wx, wy = camera.ground_at((np.arange(W) + 0.5) / ss,
+                              (np.arange(r0, r0 + H) + 0.5) / ss)
+    count = len(y)
     if ground:
-        open_ground = ~drawn & keep_plan(wx, wy)
-        pos[open_ground] = np.stack([wx[open_ground], wy[open_ground],
-                                     np.zeros(open_ground.sum())], -1)
-        nrm[open_ground] = (0.0, 0.0, 1.0)
+        gx, gy = np.meshgrid(wx, wy)
+        bare = ~drawn & hex_plan_clip(gx - canvas.centre[0],
+                                      gy - canvas.centre[1])
+        if plan_keep is not None:
+            bare &= plan_keep(gx, gy)
+        gy, gx = np.nonzero(bare)
+        y, x = np.concatenate([y, gy]), np.concatenate([x, gx])
+        up = np.zeros((len(gy), 3), np.float32)
+        p = np.concatenate([p, up])
+        p[count:, 0], p[count:, 1] = wx[gx], wy[gy]
+        up[:, 2] = 1.0
+        n = np.concatenate([n, up])
 
     # Each sample of a pixel looks the shadow maps up at its own point of
     # the disc, the spiral turned by a hash of the pixel so neighbours do
     # not band.
-    disc = _soft_offsets(ss * ss)
-    turn = (hash_noise01((gx // ss).astype(np.uint32),
-                         (gy // ss).astype(np.uint32)) * ss * ss).astype(int)
-    jitter = disc[((gy % ss) * ss + gx % ss + turn) % (ss * ss)]
+    cy, cx = (y + r0) // ss, x // ss
+    turn = (hash_noise01(cx.astype(np.uint32), cy.astype(np.uint32))
+            * ss * ss).astype(int)
+    jitter = _soft_offsets(ss * ss)[
+        ((y + r0) % ss * ss + x % ss + turn) % (ss * ss)]
     to_sun = -unit(camera.sun_dir)
     amb = camera.ambient
     sun_rgb = np.array(SUN_LIGHT, np.float32)
-    iy, ix = np.nonzero(drawn | open_ground)
-    p, n = pos[iy, ix], nrm[iy, ix]
     sunlit = 1.0 - lit.shadow * (1.0 - _shadow_map(model, to_sun).lit(
-        p, n, jitter[iy, ix]))
+        p, n, jitter))
     diffuse = np.maximum(0.0, _dot3(n, to_sun.astype(np.float32)))
-    sky_vis = _sky_visibility(model, p, n, jitter[iy, ix])
+    sky_vis = _sky_visibility(model, p, n, jitter)
     up = (0.5 + 0.5 * n[:, 2])[:, None]
     light = (amb * (1.0 - lit.occlusion * (1.0 - sky_vis)))[:, None] \
         * (up * np.array(SKY_LIGHT, np.float32)
            + (1 - up) * np.array(BOUNCE_LIGHT, np.float32)) \
         + ((1.0 - amb) * diffuse * sunlit)[:, None] * sun_rgb
-    surf = drawn[iy, ix]
+    dark = light[count:, 1]
+    y, x, cy, cx, p, n, light, sunlit, sky_vis = (a[:count] for a in (
+        y, x, cy, cx, p, n, light, sunlit, sky_vis))
 
     # A surface: the light on its colour, the sky it mirrors as far as it
     # sees it, and the sun's highlight; then the accents of its edges.
-    sy, sx, n = iy[surf], ix[surf], n[surf]
-    g, shine, reflect, f0, glow = (mat[sy, sx, k] for k in range(5))
-    view = hex_view(geom).to_camera()
+    view = hex_view(camera.geom).to_camera()
     half = unit(to_sun + view).astype(np.float32)
     view = view.astype(np.float32)
     spec = g * _schlick_pow(np.maximum(0.0, _dot3(n, half)), shine)
@@ -957,38 +898,41 @@ def _render_lit(model: Model, quads, camera: HexCamera, plan_keep,
     mirror = 2.0 * nv[:, None] * n - view
     m = 1.0 - nv
     fresnel = f0 + (1.0 - f0) * (m * m) * (m * m) * m
-    k = (reflect * fresnel * sky_vis[surf])[:, None]
-    shaded = np.zeros((H, W, 3), np.float32)
-    shaded[sy, sx] = base[sy, sx] * np.maximum(light[surf], glow[:, None]) \
-        * (1.0 - k) \
+    k = (reflect * fresnel * sky_vis)[:, None]
+    shaded = base * np.maximum(light, glow[:, None]) * (1.0 - k) \
         + _sky(mirror[:, 2]) * k \
-        + (255.0 * spec * sunlit[surf])[:, None] * sun_rgb
-    convex, outline = _edges(drawn, pos, nrm, zbuf, behind, ss)
+        + (255.0 * spec * sunlit)[:, None] * sun_rgb
+    full = raster.highest(shown.raster.corners, H, W, -np.inf)
+    # No yaw: the ground is as deep all along a row.
+    ground_z = canvas.project(np.stack(
+        [np.full(H, wx[0]), wy, np.zeros(H)], -1))[:, 2:]
+    convex, outline = _edges(y, x, p, n, shown.z,
+                             np.where(np.isfinite(full), full, ground_z), ss)
     shaded *= (1.0 + lit.edges * (0.3 * np.clip(convex, 0, 1)
                                   - 0.25 * np.clip(-convex, 0, 1)
                                   - 0.18 * np.minimum(2 * outline, 1))
-               )[..., None]
+               )[:, None]
 
     # A pixel averages its drawn samples; its centre sample says whether
     # it is drawn.
+    def per_pixel(at, values):
+        return np.bincount(at, values, out_h * out_w).reshape(out_h, out_w)
     out = np.zeros((out_h, out_w, 4), np.uint8)
-    sub = out[r0 // ss:]
-    oh = H // ss
-    keep = drawn[ss // 2::ss, ss // 2::ss]
-    cover = drawn.reshape(oh, ss, out_w, ss).astype(np.float32)
-    total = (shaded.reshape(oh, ss, out_w, ss, 3)
-             * cover[..., None]).sum((1, 3))
-    count = cover.sum((1, 3))
-    sub[keep, :3] = _tone(total[keep] / count[keep, None]).round().clip(0, 255)
-    sub[keep, 3] = 255
+    keep = np.zeros((out_h, out_w), bool)
+    keep[r0 // ss:] = drawn[ss // 2::ss, ss // 2::ss]
+    pixel = cy * out_w + cx
+    samples = per_pixel(pixel, None)[keep]
+    total = np.stack([per_pixel(pixel, c)[keep] for c in shaded.T], -1)
+    out[keep, :3] = _tone(total / samples[:, None]).round().clip(0, 255)
+    out[keep, 3] = 255
 
     # Open ground: the share of the open sky's light on flat ground it
     # lacks, by green, which every light carries as 1.
-    sky_ground = amb + (1.0 - amb) * float(to_sun[2])
-    dark = np.zeros((H, W), np.float32)
-    dark[iy[~surf], ix[~surf]] = 1.0 - light[~surf, 1] / sky_ground
-    alpha = dark.reshape(oh, ss, out_w, ss).sum((1, 3)) / (ss * ss)
-    shade = ~keep & (alpha >= 1.0 / 32)
-    sub[shade, :3] = np.array(SHADOW_INK).astype(np.uint8)
-    sub[shade, 3] = (255.0 * alpha[shade]).round().clip(0, 255)
+    if ground:
+        sky_ground = amb + (1.0 - amb) * float(to_sun[2])
+        alpha = per_pixel((gy + r0) // ss * out_w + gx // ss,
+                          1.0 - dark / sky_ground) / (ss * ss)
+        shade = ~keep & (alpha >= 1.0 / 32)
+        out[shade, :3] = np.array(SHADOW_INK).astype(np.uint8)
+        out[shade, 3] = (255.0 * alpha[shade]).round().clip(0, 255)
     return out
