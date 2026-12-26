@@ -16,7 +16,6 @@ from __future__ import annotations
 
 import argparse
 import functools
-import json
 import math
 import os
 import re
@@ -27,6 +26,7 @@ from pathlib import Path
 import numpy as np
 from PIL import Image
 
+from . import city_specs
 from .bespoke import bake_atlas
 from .building import composite, ground_cell, render_tiles
 from .building_kit import AMBIENT, APRON, FACES, rewrite_images
@@ -479,7 +479,7 @@ class Family:
 
     @functools.cached_property
     def specs(self) -> dict[str, dict]:
-        specs = json.loads((self.home / "specs.json").read_text())
+        specs = city_specs.read(self.home / "specs.json")
         for spec in specs.values():
             # The same house in other colours, turned or higher.
             if isinstance(spec.get("bodies"), str):

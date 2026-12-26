@@ -55,7 +55,6 @@ from __future__ import annotations
 
 import argparse
 import importlib
-import json
 from concurrent.futures import ProcessPoolExecutor
 from functools import partial
 from pathlib import Path
@@ -65,6 +64,7 @@ import numpy as np
 
 from cityhouses.facade import (BIN, SIDES, Wall, differ, main_colour, panels,
                                rgb_of, stretched, unseen, windows)
+from tools.threed import city_specs
 from tools.threed.building_kit import AMBIENT
 from tools.threed.city import hedge, leafy, square_view
 from tools.threed.old_sheets import REPO
@@ -73,7 +73,6 @@ from tools.threed.render import (ELEV, PIXELS_PER_UNIT, SQUARE_VIEW, SUN_DIR,
 from tools.threed.square_diff import closeness, pair, score
 from tools.threed.square_stitch import canvas
 
-WIDTH = 100                             # of a line of `specs.json`
 BY_HAND = "solids", "cars", "signs", "things"       # keys of a spec,
 ITS_OWN = "vault", "bend", "hipped", "dormers", "deck", "picket", "clip", \
     "painted", "bare"
@@ -865,26 +864,6 @@ def likeness(path: str, views, spec: dict) -> float:
                     for v in views])
 
 
-def laid_out(value, taken: int = 0, deep: int = 0) -> str:
-    """JSON in which what fits on the rest of a line stands on it, and of
-    the rest each item on a line of its own."""
-    line = json.dumps(value)
-    if deep and (taken + len(line) <= WIDTH
-                 or not isinstance(value, (dict, list))):
-        return line
-    pad = "\n" + " " * (deep + 1)
-    keys = [json.dumps(k) + ": " for k in value] \
-        if isinstance(value, dict) else [""] * len(value)
-    items = value.values() if isinstance(value, dict) else value
-    inner = ("," + pad).join(k + laid_out(v, deep + 2 + len(k), deep + 1)
-                             for k, v in zip(keys, items))
-    return ("{%s}" if isinstance(value, dict) else "[%s]") % (pad + inner)
-
-
-def write(out: Path, specs: dict[str, dict]) -> None:
-    out.write_text(laid_out(dict(sorted(specs.items()))) + "\n")
-
-
 def main() -> None:
     ap = argparse.ArgumentParser(
         description=__doc__, formatter_class=argparse.RawTextHelpFormatter)
@@ -898,7 +877,7 @@ def main() -> None:
     paths = {f["name"]: f"{dat.relative_to(REPO)}/{f['name']}"
              for dat, f in scene.buildings()}
     out = Path(scene.__file__).with_name("specs.json")
-    specs = json.loads(out.read_text()) if out.exists() else {}
+    specs = city_specs.read(out) if out.exists() else {}
     names = a.names or list(paths)
     if unknown := set(names) - set(paths):
         ap.error(f"not in {a.family}: {', '.join(sorted(unknown))}")
@@ -914,7 +893,7 @@ def main() -> None:
             print(name, spec.get("unread"), len(spec["blocks"]),
                   len(spec["trees"]), flush=True)
     specs = {k: v for k, v in specs.items() if k in paths}
-    write(out, specs)
+    city_specs.write(out, specs)
 
 
 if __name__ == "__main__":
