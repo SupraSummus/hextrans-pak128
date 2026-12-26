@@ -5,6 +5,17 @@ Open debt for the pak 3D-modelling work;
 
 ## Open
 
+**Many attractions and factories are still dark at night.**
+A window shines if it is painted in one of the `special_colours`;
+only the town halls, `hex_city_sights`, `factories/hex_heavy`,
+the station buildings and the headquarters have been gone through.
+Elsewhere, on the subway stations and two terminals of 1990 too,
+many that pak128 lit are painted in greys near them.
+Next move: go through these scenes,
+the refinery, the textile factory and the shopping mall first,
+and paint what the original lit in `WINDOW`, `WINDOW_LILAC`, a `LAMP_`
+or `panes.SomeLit`.
+
 **Some icons say less than pak128's.**
 Its subway stops show an `M` and whether they have one track or two;
 `icons.py` knows only what the `.dat` says, so it shows the platform.
