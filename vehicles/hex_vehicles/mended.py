@@ -123,6 +123,9 @@ VEHICLES = {
     "MTAB_Dm_Back": Mended(arms=((-12, -5, 18.8, "diamond", (89, 5, 5)),)),
     "EM400_1": Mended(arms=((-17, -8, 15.7, "diamond", (115, 9, 9)),
                             (15, 24, 15.7, "diamond", (115, 9, 9)))),
+    "SMC_XT-300_Toasted_Duck": Mended(arms=(
+        (14, 18, 17.5, "behind", (180, 22, 20)),
+        (-13, -8, 14, "diamond", (180, 22, 20)))),
     # Faces.
     "Haru_Tatra-T3": Mended(tatra(RED), tatra(YELLOW)),
     "T_109A": Mended(front=face(
@@ -136,6 +139,24 @@ VEHICLES = {
     "T_110B": Mended(eaves={1: (204, 58, 34)}),
     "Marks-Deltic": Mended(wide={1: 1}),
     # What stands on them.
+    **{f"BR-373_{car}": Mended(more=(
+        box((20, 24, 28), -21.5, 25.5, 1.2, 11, 11.3),
+        box((10, 10, 12), 0.6, 3, 11.6, 11, 11.3),
+        box((200, 200, 200), 13.6, 14.6, 11.6, 11, 11.2),
+        box((200, 200, 200), -10.6, -9.6, 11.6, 11, 11.2)))
+       for car in ("BackCar", "Car", "FrontCar")},
+    **{f"IPE3-407.{car}": Mended(more=(
+        box((225, 225, 225), -2, 6, 12.1, 5.4, 8.6),
+        box((78, 78, 78), -1.2, 5.2, 12.3, 3, 8.6)))
+       for car in (1, 2, 3, 6, 7, 8)},
+    "Silver_City_Comet_Car": Mended(more=(
+        box((118, 118, 118), -4.5, 0.5, 4, 10.8, 11.4, row=(2, 12)),)),
+    "TalgoRegionalCar": Mended(more=(
+        box((44, 84, 112), 9, 13.5, 3.5, 9.6, 10.3),
+        box((44, 84, 112), -8.5, -4, 3.5, 9.6, 10.3))),
+    "DB_ADm101": Mended(more=(
+        box((66, 68, 72), -5.2, 12.2, 11.4, 9.6, 12.5),
+        box((84, 100, 106), -4.4, -3.4, 11.6, 10, 12.7, row=(8, 2.1)))),
     "DB_BR103_1": Mended(more=(
         box((132, 24, 30), -7, 13, 1, 10, 10.4),
         box((104, 98, 96), -2, 8, 5, 10, 10.6),
