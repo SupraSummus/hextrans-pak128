@@ -63,7 +63,7 @@ def _block(dat: str, name: str) -> list[str]:
     raise SystemExit(f"Name={name} not in .dat")
 
 
-def _cell(dat: str, ref: str) -> Image.Image:
+def cell(dat: str, ref: str) -> Image.Image:
     """The cell `ref`, `<sheet>.<row>.<column>`, of an object in `dat`."""
     n = 176 if dat.startswith(POWER) else 128
     png, row, col = ref.rsplit(".", 2)
@@ -107,7 +107,7 @@ def canvas(path: str, layout: int = 0, season: int = 0
     out = Image.new("RGBA", (64 * (w + d), top + 32 * (w + d - 2)),
                     (0, 0, 0, 0))
     for _, (x, y, h), ref in sorted(layers):
-        out.alpha_composite(_cell(dat, ref),
+        out.alpha_composite(cell(dat, ref),
                             (64 * (d - 1 + x - y),
                              top - 128 + (x + y) * 32 - 128 * h))
     return out, (32 * (w + d), top - 32 + 16 * (w + d - 2))
@@ -138,7 +138,7 @@ def _expand(key: str, value: str):
             re.sub(r"<([^>]*)>", total, value))
 
 
-def _keyed(path: str, key: str) -> dict[bool, str]:
+def references(path: str, key: str) -> dict[bool, str]:
     """The cells a `.dat` has under `key`, by whether it is the front."""
     dat, name = path.rsplit("/", 1)
     cells = {}
@@ -153,7 +153,7 @@ def _keyed(path: str, key: str) -> dict[bool, str]:
 
 
 def has_key(path: str, key: str) -> bool:
-    return bool(_keyed(path, key))
+    return bool(references(path, key))
 
 
 def keyed(path: str, key: str) -> tuple[Image.Image, tuple[int, int]]:
@@ -161,16 +161,16 @@ def keyed(path: str, key: str) -> tuple[Image.Image, tuple[int, int]]:
     under `key`, `image[ns]`, its back and its front together and each where
     its offset puts it, and the pixel the middle of the tile lies on.
     `image[ns][1]` is that under snow."""
-    cells = _keyed(path, key)
+    cells = references(path, key)
     if not cells:
         raise SystemExit(f"{key} not in {path}")
     dat = path.rsplit("/", 1)[0]
     out = Image.new("RGBA", (128 + 2 * SHIFT, 128 + 3 * SHIFT))
     for _, ref in sorted(cells.items()):
         ref, dx, dy = (*ref.split(","), 0, 0)[:3]
-        cell = Image.new("RGBA", out.size)
-        cell.paste(_cell(dat, ref), (SHIFT + int(dx), SHIFT + int(dy)))
-        out.alpha_composite(cell)
+        one = Image.new("RGBA", out.size)
+        one.paste(cell(dat, ref), (SHIFT + int(dx), SHIFT + int(dy)))
+        out.alpha_composite(one)
     return out, (SHIFT + 64, SHIFT + 96)
 
 

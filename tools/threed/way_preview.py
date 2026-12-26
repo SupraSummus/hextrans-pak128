@@ -24,6 +24,7 @@ from PIL import Image, ImageDraw
 
 from .building import SKY, composite, ground_cell
 from .hex_synth import HexGeom
+from .square_stitch import cell
 
 # Hex directions in `.dat` key order; axial offsets with +q = SE, +r = S.
 DIRS = ("se", "s", "sw", "nw", "n", "ne")
@@ -91,23 +92,21 @@ def render_network(atlases: list[Image.Image], cells: dict, geom: HexGeom,
             row, col, drop = cells[key]
             box = (col * geom.w, row * geom.h,
                    (col + 1) * geom.w, (row + 1) * geom.h)
-            cell = atlases[0].crop(box)
+            both = atlases[0].crop(box)
             for atlas in atlases[1:]:
-                cell.alpha_composite(atlas.crop(box))
-            tiles[(q, r)] = [np.pad(np.asarray(cell),
+                both.alpha_composite(atlas.crop(box))
+            tiles[(q, r)] = [np.pad(np.asarray(both),
                                     ((drop, 0), (0, 0), (0, 0)))]
     return composite(tiles, ground)
 
 
-def legacy_strip(png: Path) -> Image.Image | None:
-    if not png.exists():
-        return None
-    im = Image.open(png).convert("RGB")
+def legacy_strip(dat: str, name: str) -> Image.Image:
+    """The tier as pak128 drew it, from the history."""
     out = Image.new("RGB", (128 * len(LEGACY_CELLS), 96), SKY)
     for i, (r, c) in enumerate(LEGACY_CELLS):
-        cell = im.crop((c * 128, r * 128 + 32, c * 128 + 128, r * 128 + 128))
         # pak128 key colour (231, 255, 255) already matches SKY.
-        out.paste(cell, (i * 128, 0))
+        out.paste(cell(dat, f"{name}.{r}.{c}").convert("RGB").crop(
+            (0, 32, 128, 128)), (i * 128, 0))
     return out
 
 
@@ -124,7 +123,7 @@ def build_sheet(way_dir: Path, names: list[str]) -> Image.Image:
                    if png.exists()]
         net = render_network(atlases, dat_cells(dat, f"{name}_hex"),
                              geom, ground)
-        legacy = legacy_strip(way_dir / f"{name}.png")
+        legacy = legacy_strip(dat.as_posix(), name)
         rows.append((name, legacy, net))
 
     lw = 128 * len(LEGACY_CELLS)
@@ -135,8 +134,7 @@ def build_sheet(way_dir: Path, names: list[str]) -> Image.Image:
     for i, (name, legacy, net) in enumerate(rows):
         y = i * (nh + 20)
         d.text((4, y + 2), name, fill=(0, 0, 0))
-        if legacy is not None:
-            sheet.paste(legacy, (0, y + 20 + (nh - 96) // 2))
+        sheet.paste(legacy, (0, y + 20 + (nh - 96) // 2))
         sheet.paste(net.convert("RGB"), (lw + 24, y + 20))
     return sheet
 

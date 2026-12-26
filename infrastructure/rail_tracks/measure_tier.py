@@ -3,8 +3,8 @@
 
     python3 -m infrastructure.rail_tracks.measure_tier [rail_080_tracks ...]
 
-With no arguments, every `rail_*_tracks.png` in this directory.  Reads
-the NS and EW straights (sheet cells 1.5 / 1.6).  Why this exists: eyeballing "the ballast looks about this wide,
+With no arguments, every tier in this directory.  Reads the NS and EW
+straights (sheet cells 1.5 / 1.6) from the history.  Why this exists: eyeballing "the ballast looks about this wide,
 the ties about that grey" mixes up screen distances with world
 distances (they differ by the dimetric projection's per-axis factors)
 and picks colours the lighting then shifts.  This script does both
@@ -47,13 +47,12 @@ from functools import cache
 from pathlib import Path
 
 import numpy as np
-from PIL import Image
 
-from tools.threed import crop_ref
 from tools.threed.render import (
     ELEV, PIXELS_PER_UNIT, SCREEN_CENTER_X, SCREEN_CENTER_Y_GROUND,
     SUN_DIR, YAW, SquareCamera,
 )
+from tools.threed.square_stitch import cell
 
 # The straights on a sheet of pak128: `(row, column, turn, name)`, the turn
 # that of a way along world y.
@@ -115,9 +114,9 @@ class Cell:
     """One straight: RGBA pixels plus each pixel's (perp, along) world
     coordinate relative to the track axis."""
 
-    def __init__(self, sheet: Image.Image, row: int, col: int, yaw: float):
-        tile = crop_ref.crop_tile(sheet, row, col, crop_ref.DEFAULT_TILE_SIZE)
-        tile = crop_ref.mask_transparent(tile, crop_ref.PAK128_TRANSPARENT)
+    def __init__(self, name: str, row: int, col: int, yaw: float):
+        tile = cell(f"infrastructure/rail_tracks/{name}.dat",
+                    f"{name}.{row}.{col}")
         self.rgba = np.asarray(tile, dtype=np.uint8)
         self.rgb = self.rgba[..., :3].astype(float)
         self.opaque = self.rgba[..., 3] > 0
@@ -132,8 +131,7 @@ class Cell:
 
 def _cells(name: str) -> list[Cell]:
     """The two straights of a tier."""
-    sheet = Image.open(HERE / f"{name}.png").convert("RGB")
-    return [Cell(sheet, row, col, yaw)
+    return [Cell(name, row, col, yaw)
             for row, col, yaw, _ in STRAIGHTS]
 
 
@@ -391,7 +389,7 @@ def report(name: str):
 
 
 def main(argv: list[str]) -> None:
-    names = argv or sorted(p.stem for p in HERE.glob("rail_*_tracks.png"))
+    names = argv or sorted(p.stem for p in HERE.glob("rail_*_tracks.dat"))
     print(f"top-face shade {SHADE:.4f}; model colour = observed / shade")
     family = np.array([report(name) for name in names])
     if len(names) > 1:
