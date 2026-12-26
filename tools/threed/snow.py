@@ -16,8 +16,9 @@ from dataclasses import asdict, dataclass
 import numpy as np
 
 from . import raster
-from .hex_synth import value_noise
+from .hex_synth import hash_noise01, value_noise
 from .render import Material, Model, cross, quad_normal
+from .solids import add_spheroid
 
 # On a level face of a building it comes out as (207, 207, 220): pak128
 # covered its buildings with the texture of the snowy climate.  Its pitched
@@ -93,10 +94,34 @@ def _rimed(shader, colour):
     return at
 
 
+def _patchy(shader, colour):
+    """Snow in patches on what the face shows."""
+    def at(wx, wy, sx, sy, wz):
+        rgb, keep = _painted(shader, colour, wx, wy, sx, sy, wz)
+        held = value_noise((wx + wy) / 0.06, wz / 0.14, 5) > 0.5
+        return np.where(held[:, None], ON_PITCH, rgb), keep
+    at.wants_z = True
+    return at
+
+
 # Of `build(model, ...)`: of a thing that winter takes away, flowers, and of
-# a tree that hoarfrost covers.
+# a tree that hoarfrost covers, and of a roof so steep that it holds the
+# snow here and there.
 summer_only = _in_winter(lambda shader, colour: None)
 frosted = _in_winter(_rimed)
+patched = _in_winter(_patchy)
+
+
+def bank(model: Model, fr, a, b, r) -> None:
+    """The snow cleared off a yard, in heaps about `r` high from `a` to
+    `b`, plan points of `fr`."""
+    n = max(1, round(math.dist(a, b) / (1.3 * r)))
+    k = np.arange(n + 1, dtype=np.uint32)
+    sizes = r * (0.7 + 0.6 * hash_noise01(k, k + n))
+    for k, q in enumerate(sizes):
+        s, p = (u + (v - u) * k / n for u, v in zip(a, b))
+        add_spheroid(model, fr, s, p, 0.0, float(q), SNOW, rings=4, n=8,
+                     rise=0.7)
 
 
 def sweep(model: Model, start: int) -> None:

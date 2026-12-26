@@ -10,14 +10,13 @@ import numpy as np
 
 from factories.hex_heavy.parts import artic, mast_lamp, strip
 from tools.threed.building_kit import ground
-from tools.threed.hex_synth import hash_noise01
 from tools.threed.plot import (
     box, limb, on_wall, palings, plate)
 from tools.threed.props import along, motorcar, part, rect, turned_frame
 from tools.threed.render import LIT, Model
 from tools.threed.shaders import speckle_shader
 from tools.threed.sights import steps
-from tools.threed.snow import SNOW, kept_clear
+from tools.threed.snow import bank, kept_clear
 from tools.threed.solids import (
     add_block, add_face, add_frustum, add_prism, add_solid, add_spheroid)
 from tools.threed.textures import curtain, felt, lettering, sheeting, yard
@@ -73,20 +72,6 @@ def grounds():
         lines.append((1.42, p, 1.85, p, 0.025, LINE))
         lines.append((2.55, p, 3.0, p, 0.025, LINE))
     return yard(FR, TARMAC, blotch=0.4, grain=0.1, lines=lines)
-
-
-def banks(model):
-    """The snow cleared off the yard, in heaps along its edges."""
-    for a, b, r in (((-2.42, -2.42), (0.2, -2.42), 0.07),
-                    ((1.35, -2.42), (3.0, -2.42), 0.07),
-                    ((-2.42, -2.42), (-2.42, -0.1), 0.09)):
-        n = round(math.dist(a, b) / (1.3 * r))
-        k = np.arange(n + 1, dtype=np.uint32)
-        sizes = r * (0.7 + 0.6 * hash_noise01(k, k + n))
-        for k, q in enumerate(sizes):
-            s, p = (u + (v - u) * k / n for u, v in zip(a, b))
-            add_spheroid(model, FR, s, p, 0.0, float(q), SNOW, rings=4, n=8,
-                         rise=0.7)
 
 
 def hall(model):
@@ -311,5 +296,7 @@ def electronics_works(snow=False):
     roof(model)
     surrounds(model)
     if snow:
-        banks(model)
+        bank(model, FR, (-2.42, -2.42), (0.2, -2.42), 0.07)
+        bank(model, FR, (1.35, -2.42), (3.0, -2.42), 0.07)
+        bank(model, FR, (-2.42, -2.42), (-2.42, -0.1), 0.09)
     return model

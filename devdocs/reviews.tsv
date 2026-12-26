@@ -1420,7 +1420,7 @@
 2026-12-25	factories/fish_pond.dat/fish_pond	6373d9537454
 2026-12-25	factories/fish_swarm.dat/fish_swarm	6faaf00a93f1
 2026-12-25	factories/food_processing_plant.dat/food_processing_plant	cf051d7cd813
-2026-12-25	factories/forestplantation.dat/ForestPlantation	a1963ecb22b5
+2026-12-26	factories/forestplantation.dat/ForestPlantation	ee002c78ac7b
 2026-12-25	factories/forestplantation.dat/forestplantation_field	b091033b5e38
 2026-12-25	factories/glass_factory.dat/Glass_factory	44388adf888f
 2026-12-25	factories/grain_farm_w_fields.dat/grain_farm_w_fields	26338d9fe703
@@ -1461,7 +1461,7 @@
 2026-12-25	factories/shaft_coal_mine_small.dat/shaft_coal_mine_small	216ec4f09fca
 2026-12-24	factories/sheep_farm.dat/sheep_farm	5ce4466b1177
 2026-12-25	factories/shopping_mall.dat/shopping_mall	c345dec157bf
-2026-12-25	factories/simutrans_fried_chicken.dat/Simutrans_Fried_Chicken	fa479fb2821b
+2026-12-26	factories/simutrans_fried_chicken.dat/Simutrans_Fried_Chicken	1f0c1fe4c6c4
 2026-12-26	factories/steel_mill.dat/steel_mill	85d748e7d72a
 2026-12-25	factories/stonequarry.dat/Stonequarry	40be5d875e66
 2026-12-24	factories/supermarket.dat/supermarket	69fa47e7b4c9
@@ -1615,8 +1615,8 @@
 2026-12-24	infrastructure/rail_stations/moderntrainstop.dat/ModernTrainStop	e07fcf40b49c
 2026-12-24	infrastructure/rail_stations/officetrainstop.dat/OfficeTrainStop	9911cd8e14bd
 2026-12-24	infrastructure/rail_stations/opentrainstop.dat/OpenTrainStop	56b1d2a9e39f
-2026-12-24	infrastructure/rail_stations/station_03_02.dat/station_03_02	30a35f58c6f5
-2026-12-24	infrastructure/rail_stations/station_03_03.dat/station_03_03	c5f99fdda7bc
+2026-12-26	infrastructure/rail_stations/station_03_02.dat/station_03_02	f3e80003c138
+2026-12-26	infrastructure/rail_stations/station_03_03.dat/station_03_03	5c6a3e3daeb2
 2026-12-24	infrastructure/rail_stations/subway_station_0.dat/subway_double_old_station	19c2898d8f8c
 2026-12-24	infrastructure/rail_stations/subway_station_0.dat/subway_single_old_station	98da9086f1c3
 2026-12-24	infrastructure/rail_stations/subway_station_1.dat/subway_double_station	8cc5dacddef1
@@ -1845,7 +1845,7 @@
 2026-12-25	special_buildings/city/church_03.dat/CHURCH_03	6c3e6da8beee
 2026-12-25	special_buildings/city/church_04.dat/CHURCH_04	2cd28cab3cb3
 2026-12-25	special_buildings/city/church_05.dat/CHURCH_05	73fa8fba55dc
-2026-12-25	special_buildings/city/church_06.dat/CHURCH_06	ec1f722a2240
+2026-12-26	special_buildings/city/church_06.dat/CHURCH_06	1b89fac3ab8f
 2026-12-25	special_buildings/city/cur_01_128_jh.dat/CUR_01_128_JH	dd4a805fb7b2
 2026-12-25	special_buildings/city/elementary_school_1.dat/ELEMENTARY_SCHOOL_1	4cbf186e14f1
 2026-12-25	special_buildings/city/elementary_school_2.dat/ELEMENTARY_SCHOOL_2	819fe3dec455
@@ -1871,7 +1871,7 @@
 2026-12-25	special_buildings/city/radiant_house.dat/radiant_house	586e81b26291
 2026-12-26	special_buildings/city/rmax_clock_tower.dat/rmax_clock_tower	ea1a1691b57e
 2026-12-25	special_buildings/city/rmax_mosque.dat/rmax_mosque	ba21d89e0b6b
-2026-12-26	special_buildings/city/russian_cathedral.dat/Russian_Cathedral	d883ad085379
+2026-12-26	special_buildings/city/russian_cathedral.dat/Russian_Cathedral	85a33c5cda67
 2026-12-25	special_buildings/city/sacred_heart_munchen.dat/Sacred_heart_church	00bc2364204a
 2026-12-25	special_buildings/city/st_benedict_church.dat/st_benedict_church	2d88dac15603
 2026-12-26	special_buildings/city/st_peter.dat/ST_PETER	4b1fd6591665

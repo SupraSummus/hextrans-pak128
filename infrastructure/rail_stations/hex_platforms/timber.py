@@ -3,6 +3,7 @@ platform, and one that arches out over the track."""
 from __future__ import annotations
 
 from tools.threed.plot import PLOT, limb
+from tools.threed.snow import Swept
 from tools.threed.solids import Frame, add_block
 from tools.threed.textures import render_coat
 from tools.threed.through_stop import Reach, spaced
@@ -109,13 +110,27 @@ def pillars(model, fr: Frame, reach: Reach, top):
 
 # --- Roofs --------------------------------------------------------------------
 
+EAVE = 0.045        # of a roof, that no snow stays on
+
+
+def roof(over, fr: Frame, reach: Reach, profile, t):
+    """Planks through `profile`, bare in winter along both eaves."""
+    def inwards(a, b):
+        k = EAVE / abs(b[0] - a[0])
+        return tuple(u + (v - u) * k for u, v in zip(a, b))
+    low, high = inwards(*profile[:2]), inwards(*profile[:-3:-1])
+    for part, material in (((profile[0], low), Swept()),
+                           ((low, *profile[1:-1], high), None),
+                           ((high, profile[-1]), Swept())):
+        surface(over, fr, reach, part, PLANK, t=t, side=FASCIA,
+                shader=planks(fr), material=material)
+
+
 def canopy(here, there, over, fr: Frame, reach: Reach):
     ground(here, there, fr, reach)
     furniture(here, fr, reach, z=0.27, posts=False)
     pillars(here, fr, reach, 0.31)
-    surface(over, fr, reach, [(-PLOT, 0.31), (-0.225, 0.375)],
-            PLANK, t=0.032, side=FASCIA,
-            shader=planks(fr))
+    roof(over, fr, reach, [(-PLOT, 0.31), (-0.225, 0.375)], 0.032)
 
 
 # The arch over the platform and the way, as places on pak128's plot.
@@ -136,8 +151,7 @@ def arch(here, there, over, fr: Frame, reach: Reach):
          OWNER[5])
     for p in (0.0, *frames(reach)):
         limb(here, fr, [(BACK, p, 0.31), (BACK, p, 0.41)], 0.035, OWNER[4])
-    roof = [(across(reach, s), z) for s, z in ARCH]
-    surface(over, fr, reach, roof, PLANK, t=0.026,
-            side=FASCIA, shader=planks(fr))
-    end_beam(over, fr, reach, [(s, z - 0.015) for s, z in roof], 0.026,
+    line = [(across(reach, s), z) for s, z in ARCH]
+    roof(over, fr, reach, line, 0.026)
+    end_beam(over, fr, reach, [(s, z - 0.015) for s, z in line], 0.026,
              OWNER[5])

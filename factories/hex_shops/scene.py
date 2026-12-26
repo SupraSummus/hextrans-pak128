@@ -13,6 +13,7 @@ from __future__ import annotations
 
 import math
 import random
+from functools import partial
 from pathlib import Path
 
 import numpy as np
@@ -27,7 +28,7 @@ from tools.threed.props import (
 from tools.threed.render import LIT, Model
 from tools.threed.shaders import speckle_shader
 from tools.threed.sites import Site, main
-from tools.threed.snow import kept_clear
+from tools.threed.snow import bank, kept_clear, sweep
 from tools.threed.solids import (
     add_block, add_face, add_frustum, add_prism, add_solid, add_spheroid)
 from tools.threed.special_colours import (
@@ -355,7 +356,7 @@ def planting(model, s, p0, p1, trees):
                      n=9, rise=1.2, shader=foliage((34, 146, 40)))
 
 
-def fried_chicken(phase):
+def fried_chicken(phase, snow=False):
     model = Model()
     kept_clear(paved)(model, CHICKEN_YARD)
     s0, s1, p0, p1, cut, back = 0.475, 1.17, -0.55, 0.55, 0.21, 0.085
@@ -400,6 +401,7 @@ def fried_chicken(phase):
     outer = [(s1 + 0.05, p0 - 0.05), (s1 + 0.05, p1 - cut + 0.02),
              (s1 - cut + 0.02, p1 + 0.05), (0.2, p1 + 0.05)]
     foot, brow = 0.18, 0.29
+    first = len(model.quads)
     for (a, b), (c, d) in zip(zip(inner, inner[1:]), zip(outer, outer[1:])):
         add_solid(model, [FR.world(*q, 0.165) for q in (a, b, d, c)],
                   [FR.world(*q, z) for q, z in ((a, brow), (b, brow),
@@ -415,6 +417,7 @@ def fried_chicken(phase):
                 (t, z), (t + step, z), (t + step, z + 0.019),
                 (t, z + 0.019))], (255, 255, 255),
                      outward=FR.world(0.8, 0.0, 0.0))
+    sweep(model, first)
     # Windows under it, glass doors across the corner.
     for side, wall, a, n in (("s", s1, -0.44, 6), ("back p", p1, 0.46, 4)):
         lit_panes(model, FR, side, wall, [a + 0.128 * k for k in range(n)],
@@ -461,6 +464,9 @@ def fried_chicken(phase):
             (176, 204, 250))
     motorcar(model, FR, -0.49, 0.18, (24, 30, 224))
     motorcar(model, FR, -0.49, 0.43, (196, 180, 10))
+    if snow:
+        bank(model, FR, (-1.1, -0.43), (-1.1, -0.3), 0.14)
+        bank(model, FR, (-1.13, -0.2), (-1.13, 0.2), 0.05)
     return model
 
 
@@ -487,8 +493,8 @@ SITES = {
     "TANKE1": Site("tanke1", COLUMN_DIMS, green_station),
     "TANKE2": Site("tanke2", COLUMN_DIMS, red_station),
     "Simutrans_Fried_Chicken": Site(
-        "simutrans_fried_chicken", COLUMN_DIMS, fried_chicken, winter=True,
-        phases=BUCKET_PHASES, frame_ms=250),
+        "simutrans_fried_chicken", COLUMN_DIMS, fried_chicken,
+        winter=partial(fried_chicken, snow=True), phases=BUCKET_PHASES, frame_ms=250),
     "waste_disposal": Site("waste_disposal", waste.DIMS, waste.waste_disposal,
                            waste.PLOT),
 }

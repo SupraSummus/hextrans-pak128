@@ -252,16 +252,9 @@ so it does not know which way the camera looks.
 Next move: give the pool a dark upside-down palm per layout,
 if `Site.build` ever learns its layout.
 
-**Small things of pak128's winter are missing.**
-Stumps with a white cap (`ForestPlantation`),
-the heap of cleared snow of `Simutrans_Fried_Chicken`,
-icicles, and the frozen pool and the snowed shrubs of `RES_13_16`.
-The roofs of `station_03_02` and `station_03_03` keep a wide bare eave there,
-and the spires of `Russian_Cathedral` and `CHURCH_06` are white in part,
-where ours are all white or all bare.
-Next move: the stumps and the heap, in the scenes' own `winter`,
-as `factories/hex_heavy/electronics.py` heaps up its `banks`.
-
+**The garden of `RES_13_16` has no winter.**
+pak128 froze its pool and laid snow on the shrubs.
+Next move: a `winter` for both in `cityhouses/`.
 **pak128 shifted some views of a building on its plot.**
 Layouts 2 and 3 of `meat_packing_plant`,
 all four of `old_fish_cannery` and layout 2 of `PostOfficeOldLarge`
