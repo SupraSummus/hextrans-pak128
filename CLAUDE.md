@@ -76,6 +76,13 @@ Winter is the summer model under snow (`tools/threed/snow.py`),
 baked for what pak128 drew in winter;
 `square_diff --winter` compares the two.
 
+The views of an original were painted by hand and may contradict each other,
+in length, in light or in what stands where,
+so that no one model can match them all.
+Take what most of them agree on, under one light,
+and where they differ the simpler shape;
+don't bend a model to fit a single view.
+
 An asset's source never reads its reference PNG.
 Pakset textures, such as the climate ground, may be used as materials.
 
