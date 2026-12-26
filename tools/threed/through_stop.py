@@ -27,6 +27,7 @@ from typing import Callable, NamedTuple
 
 import numpy as np
 
+from . import jobs
 from .building_kit import CAMERA, bake_layers, rewrite_images, set_layouts
 from .plot import APOTHEM, PLOT
 from .props import along
@@ -245,18 +246,21 @@ def render_layers(st: Stop, layout: int, snow=False, up=0):
                        own_ground(layout // 4 % len(AXES)))
 
 
+def _bake(dat: Path, st: Stop) -> None:
+    lines = []
+    for season in range(1 + st.winter):
+        out = dat.with_name(
+            f"{st.png or st.dat}_hex{'_winter' * season}.png")
+        lines += [line.replace("[0]=", f"[{season}]=") + f",0,{UP}"
+                  for line in
+                  bake_layers([render_layers(st, layout, bool(season), UP)
+                               for layout in range(st.layouts)], out)]
+    rewrite_images(dat, {st.name: lines})
+    set_layouts(dat, {st.name: st.layouts})
+
+
 def bake(directory: Path, stops: list[Stop]) -> None:
-    for st in stops:
-        lines = []
-        for season in range(1 + st.winter):
-            out = directory / f"{st.png or st.dat}_hex{'_winter' * season}.png"
-            lines += [line.replace("[0]=", f"[{season}]=") + f",0,{UP}"
-                      for line in
-                      bake_layers([render_layers(st, layout, bool(season), UP)
-                                   for layout in range(st.layouts)], out)]
-        dat = directory / f"{st.dat}.dat"
-        rewrite_images(dat, {st.name: lines})
-        set_layouts(dat, {st.name: st.layouts})
+    jobs.each(_bake, [(directory / f"{st.dat}.dat", st) for st in stops])
 
 
 def straight(st: Stop):

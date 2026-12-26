@@ -87,8 +87,7 @@ def layout_images(model, site: Site, lo: int):
     return images
 
 
-def bake_span(name: str, site: Site, root: Path) -> None:
-    dat = root / f"{site.stem}.dat"
+def bake_span(dat: Path, name: str, site: Site) -> None:
     out = dat.with_name(f"{dat.stem}_hex.png")
     model = site.build()
     keyed = [(f"BackImage[{lo}][{y}][{x}][{h}][0][0]", cell,

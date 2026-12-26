@@ -7,6 +7,7 @@ building faces.
 from __future__ import annotations
 
 import math
+from functools import partial
 
 from tools.threed.plot import (
     GLASS, LAWN, PLOT, SLATE, WHITE, arches, gabled, lathe, limb, on_wall,
@@ -293,74 +294,72 @@ def modern_post_office(model, fr):
 
 # --- The Avila town houses ---------------------------------------------------
 
-def avila(floors, eave):
+def avila(model, fr, floors, eave):
     """A town house as wide as the plot: `floors` of five windows a side,
     the arched ones at street level, and a mansard with dormers over a
     cornice at `eave`."""
-    def build(model, fr):
-        wall, stone = (146, 124, 88), (244, 242, 228)
-        slates = (60, 58, 52)
-        h, ground = 0.6, 0.5
-        add_block(model, fr, -PLOT, PLOT, -PLOT, PLOT, 0.0, 0.1,
-                  (182, 180, 168))
-        add_block(model, fr, -h, h, -h, h, 0.1, eave, wall,
-                  side_shader=render_coat(fr, wall))
-        levels = [ground + 0.3 * k for k in range(floors)]
+    wall, stone = (146, 124, 88), (244, 242, 228)
+    slates = (60, 58, 52)
+    h, ground = 0.6, 0.5
+    add_block(model, fr, -PLOT, PLOT, -PLOT, PLOT, 0.0, 0.1,
+              (182, 180, 168))
+    add_block(model, fr, -h, h, -h, h, 0.1, eave, wall,
+              side_shader=render_coat(fr, wall))
+    levels = [ground + 0.3 * k for k in range(floors)]
+    for z in levels[:-1]:
+        add_block(model, fr, -h - 0.015, h + 0.015, -h - 0.015, h + 0.015,
+                  z, z + 0.035, stone)
+    quoins(model, fr, rect(-h, h, -h, h), 0.1, eave, stone)
+    for d, z0, z1, colour in ((0.02, levels[-1] - 0.04, levels[-1],
+                               stone),
+                              (0.02, eave - 0.11, eave - 0.07, stone),
+                              (0.035, eave - 0.07, eave, (128, 108, 78))):
+        add_block(model, fr, -h - d, h + d, -h - d, h + d, z0, z1, colour)
+    at = [0.25 * k for k in range(-2, 3)]
+    for a in (0, 90, 180, 270):
+        f = along(fr, 0.0, 0.0, a)
+        on_wall(model, f, "s", h, at, 0.115, 0.115, 0.36, stone)
+        arches(model, f, "s", h, at, 0.075, 0.38, SHUTTER, stone)
         for z in levels[:-1]:
-            add_block(model, fr, -h - 0.015, h + 0.015, -h - 0.015, h + 0.015,
-                      z, z + 0.035, stone)
-        quoins(model, fr, rect(-h, h, -h, h), 0.1, eave, stone)
-        for d, z0, z1, colour in ((0.02, levels[-1] - 0.04, levels[-1],
-                                   stone),
-                                  (0.02, eave - 0.11, eave - 0.07, stone),
-                                  (0.035, eave - 0.07, eave, (128, 108, 78))):
-            add_block(model, fr, -h - d, h + d, -h - d, h + d, z0, z1, colour)
-        at = [0.25 * k for k in range(-2, 3)]
-        for a in (0, 90, 180, 270):
-            f = along(fr, 0.0, 0.0, a)
-            on_wall(model, f, "s", h, at, 0.115, 0.115, 0.36, stone)
-            arches(model, f, "s", h, at, 0.075, 0.38, SHUTTER, stone)
-            for z in levels[:-1]:
-                panes(model, f, "s", h, at, 0.105, z + 0.045, z + 0.235,
-                      glass=SHUTTER, frame=stone, t=0.022)
-                add_block(model, f, h, h + 0.07, -0.18, 0.18, z, z + 0.02,
-                          STEEL)
-                for q in (-0.18, -0.09, 0.0, 0.09, 0.18):
-                    limb(model, f, [(h + 0.07, q, z), (h + 0.07, q, z + 0.09)],
-                         0.012, STEEL)
-                limb(model, f, [(h, -0.18, z + 0.09), (h + 0.07, -0.18,
-                                                       z + 0.09),
-                                (h + 0.07, 0.18, z + 0.09), (h, 0.18,
-                                                             z + 0.09)],
-                     0.014, STEEL)
-            # Its side of the roof, in two pitches.
-            for c0, z0, c1, z1 in ((0.64, 0.0, 0.42, 0.2),
-                                   (0.42, 0.2, 0.3, 0.33)):
-                add_face(model, [f.world(c0, -c0, eave + z0),
-                                 f.world(c0, c0, eave + z0),
-                                 f.world(c1, c1, eave + z1),
-                                 f.world(c1, -c1, eave + z1)], slates,
-                         outward=f.world(0, 0, eave),
-                         shader=seams(f, slates, pitch=0.06, across=True))
-            for q in (-0.25, 0.0, 0.25):
-                dormer(model, f, 0.55, q, eave + 0.07, 0, (150, 130, 96),
-                       slates, w=0.08, h=0.07, depth=0.16, glass=GLASS,
-                       frame=(190, 172, 138))
-        ring_solid(model, fr, rect(-0.3, 0.3, -0.3, 0.3), eave + 0.33,
-                   rect(-0.2, 0.2, -0.01, 0.01), eave + 0.5,
-                   shade(slates, 0.9),
-                   side_shader=seams(fr, shade(slates, 0.9), pitch=0.06))
-        for s, p in ((-0.13, -0.33), (0.0, 0.01)):
-            z = eave + (0.44 if p < 0 else 0.6)
-            stack(model, fr, s, p, eave + 0.2, z, w=0.05,
-                  colour=(140, 118, 84), pots=0)
-            add_block(model, fr, s - 0.045, s + 0.045, p - 0.065, p + 0.065,
-                      z, z + 0.03, stone)
-            for q in (-0.03, 0.03):
-                add_block(model, fr, s - 0.015, s + 0.015, p + q - 0.015,
-                          p + q + 0.015, z + 0.03, z + 0.08,
-                          (84, 80, 76))
-    return build
+            panes(model, f, "s", h, at, 0.105, z + 0.045, z + 0.235,
+                  glass=SHUTTER, frame=stone, t=0.022)
+            add_block(model, f, h, h + 0.07, -0.18, 0.18, z, z + 0.02,
+                      STEEL)
+            for q in (-0.18, -0.09, 0.0, 0.09, 0.18):
+                limb(model, f, [(h + 0.07, q, z), (h + 0.07, q, z + 0.09)],
+                     0.012, STEEL)
+            limb(model, f, [(h, -0.18, z + 0.09), (h + 0.07, -0.18,
+                                                   z + 0.09),
+                            (h + 0.07, 0.18, z + 0.09), (h, 0.18,
+                                                         z + 0.09)],
+                 0.014, STEEL)
+        # Its side of the roof, in two pitches.
+        for c0, z0, c1, z1 in ((0.64, 0.0, 0.42, 0.2),
+                               (0.42, 0.2, 0.3, 0.33)):
+            add_face(model, [f.world(c0, -c0, eave + z0),
+                             f.world(c0, c0, eave + z0),
+                             f.world(c1, c1, eave + z1),
+                             f.world(c1, -c1, eave + z1)], slates,
+                     outward=f.world(0, 0, eave),
+                     shader=seams(f, slates, pitch=0.06, across=True))
+        for q in (-0.25, 0.0, 0.25):
+            dormer(model, f, 0.55, q, eave + 0.07, 0, (150, 130, 96),
+                   slates, w=0.08, h=0.07, depth=0.16, glass=GLASS,
+                   frame=(190, 172, 138))
+    ring_solid(model, fr, rect(-0.3, 0.3, -0.3, 0.3), eave + 0.33,
+               rect(-0.2, 0.2, -0.01, 0.01), eave + 0.5,
+               shade(slates, 0.9),
+               side_shader=seams(fr, shade(slates, 0.9), pitch=0.06))
+    for s, p in ((-0.13, -0.33), (0.0, 0.01)):
+        z = eave + (0.44 if p < 0 else 0.6)
+        stack(model, fr, s, p, eave + 0.2, z, w=0.05,
+              colour=(140, 118, 84), pots=0)
+        add_block(model, fr, s - 0.045, s + 0.045, p - 0.065, p + 0.065,
+                  z, z + 0.03, stone)
+        for q in (-0.03, 0.03):
+            add_block(model, fr, s - 0.015, s + 0.015, p + q - 0.015,
+                      p + q + 0.015, z + 0.03, z + 0.08,
+                      (84, 80, 76))
 
 
 def avila_warehouse(model, fr):
@@ -795,8 +794,8 @@ def ramp_platform(model, fr):
 
 BUILDINGS = {
     "Almuthof_StationBlg": almuthof,
-    "Avila_Big_StationBlg": avila(3, 1.28),
-    "Avila_Small_StationBlg": avila(2, 0.9),
+    "Avila_Big_StationBlg": partial(avila, floors=3, eave=1.28),
+    "Avila_Small_StationBlg": partial(avila, floors=2, eave=0.9),
     "Avila_Warehouse_StationBlg": avila_warehouse,
     "Bulk_StationBlg": bulk,
     "Car_StationBlg": car_park,

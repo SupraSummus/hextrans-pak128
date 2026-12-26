@@ -10,6 +10,7 @@ a year share a style and a module: `era_1920.py`, `era_1930.py`,
 """
 from __future__ import annotations
 
+from functools import partial
 from pathlib import Path
 
 from tools.threed.sites import Site, main, one_tile
@@ -29,8 +30,9 @@ MODELS = {
     "BigTerminal1930_AirportBlg": era_1930.big_terminal,
     "Airport1930PostOffice": era_1930.post_office,
     "Tower1930_AirportBlg": era_1930.tower,
-    "Terminal1950_AirportBlg_S": era_1950.terminal(1),
-    "BigTerminal1950_AirportBlg_S": era_1950.terminal(3, emblem=True),
+    "Terminal1950_AirportBlg_S": partial(era_1950.terminal, floors=1),
+    "BigTerminal1950_AirportBlg_S": partial(
+        era_1950.terminal, floors=3, emblem=True),
     "LuftPost1950_AirportBlg": era_1950.air_mail,
     "Tower1950_AirportBlg": era_1950.tower,
     "Radar3": aerials.radar,

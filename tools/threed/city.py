@@ -17,16 +17,14 @@ from __future__ import annotations
 import argparse
 import functools
 import math
-import os
 import re
-from concurrent.futures import ProcessPoolExecutor
 from functools import partial
 from pathlib import Path
 
 import numpy as np
 from PIL import Image
 
-from . import city_specs
+from . import city_specs, jobs
 from .bespoke import bake_atlas
 from .building import composite, ground_cell, render_tiles
 from .building_kit import AMBIENT, APRON, FACES, rewrite_images
@@ -553,7 +551,5 @@ class Family:
         if a.preview:
             self.preview(a.preview, a.count, a.start, a.snow)
             return
-        with ProcessPoolExecutor(max_workers=os.cpu_count()) as pool:
-            list(pool.map(self.bake_one, *zip(*self.buildings()),
-                          chunksize=8))
+        jobs.each(self.bake_one, self.buildings())
         print(f"baked {len(self.buildings())} buildings")

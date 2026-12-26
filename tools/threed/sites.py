@@ -7,11 +7,13 @@ A scene lists its buildings in `SITES`, `name: Site(...)`, and ends in
 from __future__ import annotations
 
 import argparse
+from functools import partial
 from pathlib import Path
 from typing import Callable, NamedTuple
 
 import numpy as np
 
+from . import jobs
 from .building import footprint, outside_distance
 from .building_kit import (
     LAYOUTS, bake_tiles, preview, rewrite_images, set_layouts)
@@ -57,11 +59,13 @@ def one_tile(draw: Callable, fr: Frame = Frame((1.0, 0.0))) -> Callable:
     """The `build` of a `Site` of one tile that `draw(model, fr)`, with
     phases `draw(model, fr, phase)`, draws on its plot (`plot.PLOT`); its
     front looks along `-p`, unless the scene gives another frame."""
-    def build(*phase):
-        model = Model()
-        draw(model, fr, *phase)
-        return model
-    return build
+    return partial(_drawn, draw, fr)
+
+
+def _drawn(draw, fr: Frame, *phase) -> Model:
+    model = Model()
+    draw(model, fr, *phase)
+    return model
 
 
 def scaled(model: Model, k: float, about=(0.0, 0.0)) -> Model:
@@ -133,8 +137,7 @@ def is_factory(dat: Path, name: str) -> bool:
     raise ValueError(f"no {name} in {dat}")
 
 
-def bake_site(name: str, site: Site, root: Path) -> None:
-    dat = root / f"{site.stem}.dat"
+def bake_site(dat: Path, name: str, site: Site) -> None:
     factory = is_factory(dat, name)
     plot = site.plot and (site.plot[0],
                           *(share(site) * half for half in site.plot[1:]))
@@ -165,13 +168,14 @@ def main(sites: dict[str, Site], root: Path, bake=bake_site) -> None:
     ap.add_argument("names", nargs="*", help="only these buildings")
     ap.add_argument("--preview", type=Path)
     a = ap.parse_args()
-    for name in a.names or sites:
-        site = sites[name]
-        if a.preview:
-            for season in range(1 + bool(site.winter)):
-                tag = f"{name}_winter" if season else name
-                preview(models(site, snow=bool(season))[0][:1], site.dims,
-                        a.preview.with_stem(f"{a.preview.stem}_{tag}"),
-                        layouts=site.layouts, dug=site.dug)
-        else:
-            bake(name, site, root)
+    chosen = {name: sites[name] for name in a.names or sites}
+    if not a.preview:
+        jobs.each(bake, [(root / f"{site.stem}.dat", name, site)
+                         for name, site in chosen.items()])
+        return
+    for name, site in chosen.items():
+        for season in range(1 + bool(site.winter)):
+            tag = f"{name}_winter" if season else name
+            preview(models(site, snow=bool(season))[0][:1], site.dims,
+                    a.preview.with_stem(f"{a.preview.stem}_{tag}"),
+                    layouts=site.layouts, dug=site.dug)

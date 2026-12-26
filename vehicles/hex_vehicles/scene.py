@@ -8,13 +8,12 @@ of what is written (`Table`), sections (`measure.py`) of the others.
 from __future__ import annotations
 
 import json
-import os
 import sys
-from concurrent.futures import ProcessPoolExecutor
-from functools import partial
+from functools import cache, partial
 from pathlib import Path
 from typing import NamedTuple
 
+from tools.threed import jobs
 from tools.threed.sprite_diff import Sprite
 from tools.threed.sprite_kit import bake_headings, objects
 
@@ -115,7 +114,8 @@ def states_of(family: str, keys, specs) -> dict:
                                   bed_of(empty)) for key in churned(keys)}
 
 
-def bake(family: str, dat: Path, specs) -> None:
+def bake(dat: Path, family: str) -> None:
+    specs = specs_of(family)
     states = {keys["name"]: {key: build() for key, build in own.items()}
               for keys in objects(dat)
               if (own := states_of(family, keys, specs))}
@@ -123,6 +123,7 @@ def bake(family: str, dat: Path, specs) -> None:
         bake_headings(dat, states, FAMILIES[family])
 
 
+@cache
 def specs_of(family: str) -> dict[str, dict]:
     """Name -> its measurements by state."""
     def read(name):
@@ -172,18 +173,8 @@ def originals() -> list[Sprite]:
 
 
 def main(families) -> None:
-    # As many at once as the machine has processors: the bakes of the
-    # other scenes run beside this one, but it is by far the longest.
-    with ProcessPoolExecutor(os.cpu_count()) as pool:
-        jobs = []
-        for family in families:
-            specs = specs_of(family)
-            for dat in sorted((REPO / family).glob("*.dat")):
-                names = {k.get("name") for k in objects(dat)}
-                own = {n: specs[n] for n in names if n in specs}
-                jobs.append(pool.submit(bake, family, dat, own))
-        for job in jobs:
-            job.result()
+    jobs.each(bake, [(dat, family) for family in families
+                     for dat in sorted((REPO / family).glob("*.dat"))])
 
 
 if __name__ == "__main__":

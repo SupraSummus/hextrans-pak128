@@ -6,10 +6,10 @@
 from __future__ import annotations
 
 import json
-from concurrent.futures import ProcessPoolExecutor
 from functools import partial
 from pathlib import Path
 
+from tools.threed import jobs
 from tools.threed.bespoke import bake_distinct
 from tools.threed.building_kit import rewrite_images
 from tools.threed.sprite_diff import Sprite
@@ -37,8 +37,8 @@ def originals() -> list[Sprite]:
             for key, spec in images.items()]
 
 
-def bake(name: str, images) -> None:
-    dat = HERE.parent / f"{name}.dat"
+def bake(dat: Path, images) -> None:
+    name = dat.stem
     camera, offset = CELLS[176]     # room for the shadows of the tallest
     drawn = {id(spec): plants.draw(plants.grow(name, spec), camera)
              for spec in images.values()}
@@ -50,6 +50,5 @@ def bake(name: str, images) -> None:
 
 
 if __name__ == "__main__":
-    known = trees()
-    with ProcessPoolExecutor() as pool:
-        list(pool.map(bake, known, known.values()))
+    jobs.each(bake, [(HERE.parent / f"{name}.dat", images)
+                     for name, images in trees().items()])

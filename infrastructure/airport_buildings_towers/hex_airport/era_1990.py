@@ -117,15 +117,13 @@ def flat_roof(model, fr: Frame, half, z):
              outward=fr.world(0, 0, 0), shader=slabs(fr, ROOF))
 
 
-def block(floors, glass, doors, lights):
+def block(model, fr: Frame, floors, glass, doors, lights):
     """An office block of `floors` above the ground floor."""
-    def build(model, fr: Frame):
-        ground_floor(model, fr, by_side(*glass[0]), by_side(*doors))
-        office(model, fr, H, floors, FIRST, by_side(*glass[1]))
-        z = FIRST + STOREY * floors
-        flat_roof(model, fr, H, z)
-        lights(model, fr, z)
-    return build
+    ground_floor(model, fr, by_side(*glass[0]), by_side(*doors))
+    office(model, fr, H, floors, FIRST, by_side(*glass[1]))
+    z = FIRST + STOREY * floors
+    flat_roof(model, fr, H, z)
+    lights(model, fr, z)
 
 
 def many_lights(model, fr: Frame, z):
@@ -140,13 +138,18 @@ def long_lights(model, fr: Frame, z):
         rooflight(model, fr, -0.38 + 0.38 * k, -0.47, 0.49, 0.3, 0.12, 4, z)
 
 
-big_terminal = block(6, ((MILK, LILAC), (LILAC, SLATE)), (SLATE, DIM),
-                     many_lights)
-big_post = block(6, ((MILK, LILAC), (LILAC, SLATE)), (SLATE, DIM),
-                 long_lights)
-small_terminal = block(2, ((BRIGHT, GREY), (GREY, SLATE)), (ASH, GREY),
-                       many_lights)
-small_post = block(2, ((PALE, ASH), (GREY, SLATE)), (ASH, DIM), long_lights)
+big_terminal = partial(
+    block, floors=6, glass=((MILK, LILAC), (LILAC, SLATE)),
+    doors=(SLATE, DIM), lights=many_lights)
+big_post = partial(
+    block, floors=6, glass=((MILK, LILAC), (LILAC, SLATE)),
+    doors=(SLATE, DIM), lights=long_lights)
+small_terminal = partial(
+    block, floors=2, glass=((BRIGHT, GREY), (GREY, SLATE)),
+    doors=(ASH, GREY), lights=many_lights)
+small_post = partial(
+    block, floors=2, glass=((PALE, ASH), (GREY, SLATE)),
+    doors=(ASH, DIM), lights=long_lights)
 
 
 def post_office(model, fr: Frame):
