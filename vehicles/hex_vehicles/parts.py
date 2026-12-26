@@ -11,12 +11,15 @@ A part is `[paint, back, front]`, with a dict of what it has besides:
 `corner`        to how many points a round edge is drawn, 2 if not said
 `top`           the share of its width that it has at the top, 1 if not said
 `arch`          it is a vault from edge to edge, of which it is this share
-`p`             how far from the middle it is, one on either side
+`p`             how far from the middle it is, one on either side; a pair
+                if not as far at its back as at its front
 `only`          1 or -1 of these, the one on the left or on the right
 `row`           `[n, step]`: so many, so far from one another along `s`
 `wheel`         it is round seen from the side
+`spokes`        its faces are cut like a cake, every other piece in shade
 `vessel`        it is round from everywhere, with a paint of several shades
-                from dark to light; "can" if as wide below as in the middle
+                from dark to light; "can" if as wide below as in the middle,
+                "pipe" if as wide above too
 `word`          it is a word on the flank `p` from the middle, not a hull
 
 in pixels of pak128's side view, where the numbers can be read off.
@@ -33,12 +36,14 @@ from random import Random
 import numpy as np
 
 from tools.threed.render import ELEV, PIXELS_PER_UNIT
+from tools.threed.special_colours import lit
 from tools.threed.sprite_kit import Body, Shades
 
 from .body import sunlight
 
 # A pixel of the side view along, across and up, in world units.
 PIXEL = np.array([1.0, 1.0, 1 / math.cos(ELEV)]) / float(PIXELS_PER_UNIT)
+SPOKE = 0.5             # darker, what one sees between two of them
 GRAIN = 1.2 / float(PIXELS_PER_UNIT)
 
 
@@ -60,29 +65,14 @@ def text(paint, word, s, z, p, **more):
     return box(paint, s, s, 0, z, z, word=word, p=p, **more)
 
 
-def axles(s, d, p, row=(1, 0), paints=("tyre", "hub"), tread=1):
+def axles(s, d, p, row=(1, 0), paints=("tyre", "hub"), tread=1, **hub):
     """Wheels `d` high about `s`, one `p` from the middle on either side,
-    their tyre as thick as the `tread`."""
+    their tyre as thick as the `tread`, and what more there is of the
+    `hub`."""
     return [box(paint, s - d / 2 + less, s + d / 2 - less, 1, less, d - less,
-                p=p + 0.1 * i, wheel=True, row=row)
-            for i, paint in enumerate(paints) for less in [i * tread]]
-
-
-def drum(paints, s0, s1, wide, low, high, flat=0.4, end=1.5):
-    """A round vessel lying along the vehicle: its belly, its sides and its
-    crown, each with one of the `paints`, a side of the eight `flat` of its
-    width.  Its ends are drawn in by a pixel, over `end` of its length."""
-    def bands(s, less):
-        w, z0, z1 = wide - 2 * less, low + less, high - less
-        cut = (1 - flat) / 2 * (z1 - z0)
-        return ((s, w * flat, z0, z0 + cut), (s, w, z0 + cut, z1 - cut),
-                (s, w, z1 - cut, z1))
-    rings = [bands(s0, 1), bands(s0 + end, 0), bands(s1 - end, 0),
-             bands(s1, 1)]
-    return [hull(paint, back, front, top=top)
-            for a, b in zip(rings, rings[1:])
-            for paint, back, front, top in zip(paints, a, b,
-                                               (1 / flat, 1, flat))]
+                p=p + 0.1 * i, wheel=True, row=row, **more)
+            for i, (paint, more) in enumerate(zip(paints, ({}, hub)))
+            for less in [i * tread]]
 
 
 @lru_cache(None)
@@ -109,7 +99,7 @@ def vault(share: float) -> np.ndarray:
     return np.array([(share, -1), *zip(y, 2 * z - 1), (-share, -1)])
 
 
-def globe(back, front, p, can) -> list[np.ndarray]:
+def globe(back, front, p, kind) -> list[np.ndarray]:
     """The rings of a vessel, from its foot up."""
     (s0, w, z0, z1), (s1, *_) = back, front
     turns, ups = np.linspace(0, math.tau, 21)[:-1], \
@@ -118,8 +108,8 @@ def globe(back, front, p, can) -> list[np.ndarray]:
                       p + w / 2 * out * np.sin(turns),
                       np.full(len(turns), (z0 + z1) / 2
                               + (z1 - z0) / 2 * math.sin(up))], -1)
-            for up in ups for out in [1.0 if can and up < 0
-                                      else math.cos(up)]]
+            for up in ups for out in [1.0 if up < {"can": 0, "pipe": ups[-1]}
+                                      .get(kind, -math.pi) else math.cos(up)]]
 
 
 def hulls(part) -> list[np.ndarray]:
@@ -129,8 +119,9 @@ def hulls(part) -> list[np.ndarray]:
     many, step = more.get("row", (1, 0))
     out = []
     sides = (more["only"],) if "only" in more else (1, -1)
-    for p, k in product([way * more["p"] for way in sides]
+    for p, k in product([way * np.array(more["p"]) for way in sides]
                         if "p" in more else (0.0,), range(many)):
+        p0, p1 = np.broadcast_to(p, 2)
         if more.get("wheel"):
             (s0, w, z0, z1), (s1, *_) = sections
             y, z = outline(1.0, more.get("corner", 2)).T
@@ -139,14 +130,14 @@ def hulls(part) -> list[np.ndarray]:
                                (z0 + z1) / 2 + (z1 - z0) / 2 * z], -1)
                      for side in (-1, 1)]
         elif "vessel" in more:
-            rings = globe(*sections, p, more["vessel"] == "can")
+            rings = globe(*sections, p, more["vessel"])
         else:
             y, z = (vault(more["arch"]) if "arch" in more else outline(
                 more.get("r", 0), more.get("corner", 2))).T
             y = np.where(z > 0, more.get("top", 1), 1) * y
-            rings = [np.stack([np.full(len(y), float(s)), p + w / 2 * y,
+            rings = [np.stack([np.full(len(y), float(s)), q + w / 2 * y,
                                (z0 + z1) / 2 + (z1 - z0) / 2 * z], -1)
-                     for s, w, z0, z1 in sections]
+                     for q, (s, w, z0, z1) in zip((p0, p1), sections)]
         out.append((np.stack(rings) + (k * step, 0, 0)) * PIXEL)
     return out
 
@@ -173,6 +164,19 @@ def heap(m: Body, back, front, shades, pick: Random, boards) -> None:
             m.face(ring[[0, i, i + 1]], shades[len(shades) // 2], middle)
 
 
+def spokes(m: Body, back, front, paint) -> None:
+    """A wheel, every other piece of its faces in shade."""
+    if np.ndim(paint) > 1:
+        paint = paint[len(paint) // 2]
+    middle = (back.mean(0) + front.mean(0)) / 2
+    for i in range(len(back)):
+        a, b, c, d = back[i - 1], back[i], front[i], front[i - 1]
+        m.face([a, b, c, d], paint, middle)
+        for ring, edge in ((back, (a, b)), (front, (d, c))):
+            m.face([ring.mean(0), *edge], lit(paint, 1 - SPOKE * (i % 2)),
+                   middle)
+
+
 def put(m: Body, parts) -> None:
     """Add `parts`, each with its paint itself in place of a number."""
     pick = Random(1)
@@ -192,6 +196,9 @@ def put(m: Body, parts) -> None:
                                           np.roll(high, -1, 0), high):
                         m.face([a, b, c, d], shades, (back + front).mean(0)
                                / 2)
+                continue
+            if isinstance(part[-1], dict) and "spokes" in part[-1]:
+                spokes(m, back, front, paint)
                 continue
             if np.ndim(paint) > 1:
                 heap(m, back, front, paint, pick,

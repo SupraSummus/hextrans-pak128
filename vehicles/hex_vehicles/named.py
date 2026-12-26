@@ -13,13 +13,17 @@ pak128's side view, as long and as wide as the vehicle if not said; `kind`
 names another (`KINDS`).  What is on a shell is its fittings (`FITTINGS`).
 
 Paints are the names in `paints`: `[r, g, b]`, or a step of the owner's
-colours, "blue 5".  Shade comes from the light, and dirt from `wear`, the
-share by which the grains of all paints differ.  Goods in a bed have paints
-of their own (`loads.LOADS`) unless there is a `heap` among those here.
+colours, "blue 5".  A part or fitting that has none said is in the paint
+whose name is in its own, as is a `stripe_gold`.  Shade comes from the light,
+and dirt from `wear`, the share by which the grains of all paints differ.
+Goods in a bed have paints of their own (`loads.LOADS`) unless there is a
+`heap` among those here.
+
 `like` takes over all that is not said, table by table; `false` drops a
-part, `turned` is the other way round, and `shift` further forward by so
-much.  A part of the `load` is there when the vehicle carries something, or
-the goods it is `of`, and one that is `empty` when it carries nothing.
+part, `turned` is the other way round, `shift` further forward by so much
+and `lift` higher, as a car that hangs from a rail.  A part of the `load`
+is there when the vehicle carries something, or the goods it is `of`, and one
+that is `empty` when it carries nothing.
 """
 from __future__ import annotations
 
@@ -46,11 +50,16 @@ TOP = 99                # over any roof
 EAVES = 0.2             # of a roof over the walls
 VAULT = 0.7             # brighter, a slope to the sun
 UNDER = 0.35            # darker, what faces the ground
+# The wheels a monorail hangs from: under the middle of its beam, so that the
+# near edge of it hides their tops.
+RAIL = 32.3
 GAP = 0.7               # the shade of a paint between two logs
 # what a paint is if the vehicle does not say, wood as pak128 loads it
 PAINTS = {"black": (12, 12, 12), "tyre": (12, 12, 12), "hub": (120, 120, 120),
           "glass": (77, 77, 77), "churn": CAN, "lid": LID, "red": LAMP_RED,
           "white": LAMP_WHITE, "yellow": LAMP_YELLOW,
+          "hanger": (126, 82, 54), "bogie": (120, 116, 112),
+          "runner": (130, 4, 10),
           "log": (176, 134, 40), "log_end": (222, 176, 76),
           "plank": (204, 158, 70), "plank_edge": (166, 118, 82)}
 LAMPS = {LAMP_RED, LAMP_WHITE, LAMP_YELLOW}
@@ -66,19 +75,19 @@ def spread(low, high, n):
 
 class Shell:
     """A body that keeps its cross-section but at its ends, where `nose` and
-    `tail` draw it in: `[along, wide, high]`, so far from the end it is still
-    whole and at the end it has these shares of its width and height; or
-    a list of such places, the end last.  Its roof is a vault, `arch` lower
-    over the walls than in the middle; a `deck` is flat, as is
-    what says neither."""
+    `tail`, or both `ends` alike, draw it in: `[along, wide, high]`, so far
+    from the end it is still whole and at the end it has these shares of its
+    width and height; or a list of such places, the end last.  Its roof is a
+    vault, `arch` lower over the walls than in the middle; a `deck` is flat,
+    as is what says neither."""
 
     def __init__(self, k):
         self.k, self.s0, self.s1 = k, k["from"], k["to"]
         self.low, self.arch = k["low"], k.get(
             "arch", 0.5 if "roof" in k else LAYER)
         whole = {self.s0: (1, 1), self.s1: (1, 1)}
-        for end, way, places in ((self.s0, 1, k.get("tail")),
-                                 (self.s1, -1, k.get("nose"))):
+        for end, way, places in ((self.s0, 1, k.get("tail", k.get("ends"))),
+                                 (self.s1, -1, k.get("nose", k.get("ends")))):
             if places and not isinstance(places[0], list):
                 places = [[places[0], 1, 1], [0, *places[1:]]]
             whole |= {end + way * d: (wide, high)
@@ -131,7 +140,7 @@ class Tank(Shell):
 
     def __init__(self, k):
         end = [1.5, 0.8, 0.8]
-        super().__init__({"nose": end, "tail": end} | k)
+        super().__init__({"ends": end} | k)
         # a side of it from its belly up: its widths at its heights
         self.widths, self.heights = parts.outline(k.get("round", 1), 4)[:8].T
         self.half = (k["high"] - self.low) / 2
@@ -302,9 +311,18 @@ def vents(shell, k, out):
             for top in [shell.crown(s, k.get("apart", 0) / 2)]]
 
 
+def upright(kind, shell, k, out):
+    """Round and `wide`, so `high` over the roof at their `places`: a
+    chimney or, round on top as well, a dome."""
+    return [parts.vessel(k["paint"], s, k["wide"], k["wide"], top - 1,
+                         top + k["high"], kind)
+            for s in places(k, k["wide"]) for top in [shell.crown(s)]]
+
+
 def pantograph(shell, k, out):
     """On the roof at each of `at`, `long` and up to `top`: a diamond, or
-    `arm` 1 or -1, one with its knee before or behind it."""
+    `arm` 1 or -1, one with its knee before or behind it; the `bar` across
+    may have a paint of its own."""
     found, paint, half = [], k["paint"], k["long"] / 2
     for s in k["at"]:
         foot = shell.at(s)[1]
@@ -317,7 +335,8 @@ def pantograph(shell, k, out):
             for (a, z0), (b, z1) in map(sorted, zip(way, way[1:])):
                 found.append(hull(paint, (a, 1, z0, z0 + 1),
                                   (b, 1, z1, z1 + 1), p=0.1 if arm else 2))
-        found.append(box(paint, way[2][0] - 0.5, way[2][0] + 0.5, 8,
+        found.append(box(k.get("bar", paint), way[2][0] - 0.5,
+                         way[2][0] + 0.5, 8,
                          k["top"], k["top"] + 1))
     return found
 
@@ -345,8 +364,9 @@ def word(shell, k, out):
 FITTINGS = {"stripe": stripe, "ribs": panes, "windows": panes,
             "doors": doors, "hood": hood, "screen": screen,
             "gangway": gangway, "coupling": gangway, "lamps": lamps,
-            "vents": vents, "pantograph": pantograph, "pole": pole,
-            "word": word}
+            "vents": vents, "chimney": partial(upright, "pipe"),
+            "domes": partial(upright, "can"), "pantograph": pantograph,
+            "pole": pole, "word": word}
 ENDS = {"screen", "gangway", "coupling", "lamps", "word"}
 
 
@@ -388,7 +408,8 @@ def bed(k):
            box(k.get("inside", k.get("floor", k["paint"])), s0 + rim,
                s1 - rim, 0.1, low, high - 0.4, p=inner / 2 - 0.05)]
     if "full" in k and k["goods"] in LOADS:
-        out.append(hull("load goods", (s0 + rim, inner, low + 1, k["full"]),
+        out.append(hull(f"load {k['goods']}",
+                        (s0 + rim, inner, low + 1, k["full"]),
                         (s1 - rim, inner, low + 1, k["full"]), top=0.7))
     if "full" in k and k["goods"] == "milk":
         out += milk_churns(k | {"from": s0 + rim, "to": s1 - rim,
@@ -423,12 +444,25 @@ def cars(k):
                 "roof": k["paint"][i % len(k["paint"])]}))]
 
 
+def ways(k):
+    """Half of how far `apart` the two are at the back and at the front."""
+    ends = np.broadcast_to(k["apart"], 2) / 2
+    return [*map(float, ends if k["from"] < k["to"] else ends[::-1])]
+
+
+def boards(k):
+    """Two that stand along the vehicle, `apart`, `thick` each."""
+    return [box(k["paint"], k["from"], k["to"], k.get("thick", 1), k["low"],
+                k["high"], p=k["apart"] / 2)]
+
+
 def beam(k):
-    """Slanting on both sides, its foot at `from`, its head at `to`."""
+    """Slanting on both sides, its foot at `from`, its head at `to`, and
+    `apart`, or a fork: so far at its foot, so far at its head."""
     thick = k.get("thick", 1)
     return [hull(k["paint"], *sorted(
         [(k["from"], thick, k["low"], k["low"] + thick),
-         (k["to"], thick, k["high"] - thick, k["high"])]), p=k["apart"] / 2)]
+         (k["to"], thick, k["high"] - thick, k["high"])]), p=ways(k))]
 
 
 def posts(k):
@@ -530,8 +564,8 @@ def animals(k):
 
 
 KINDS = {"shell": shell, "tank": partial(shell, of=Tank), "bed": bed,
-         "posts": posts, "beam": beam, "logs": logs, "coils": coils,
-         "stack": stack, "churns": milk_churns, "globes": globes,
+         "posts": posts, "beam": beam, "boards": boards, "logs": logs,
+         "coils": coils, "stack": stack, "churns": milk_churns, "globes": globes,
          "cars": cars, "animals": animals}
 
 
@@ -544,10 +578,17 @@ def flush(k):
 
 
 def wheels(k):
-    return [part for s in k["at"] for part in axles(
-        s, k.get("high", 4), flush(k),
-        paints=(k.get("tyre", "tyre"), k.get("hub", "hub")),
-        tread=k.get("tread", 1))]
+    """`high` each, at each of `at`, their hubs whole or cut into `spokes`,
+    and a `rod` of a steam engine from the first to the last."""
+    high, p = k.get("high", 4), flush(k)
+    cut = {"spokes": True, "corner": 3} if k.get("spokes") else {}
+    found = [part for s in k["at"] for part in axles(
+        s, high, p, paints=(k.get("tyre", "tyre"), k.get("hub", "hub")),
+        tread=k.get("tread", 1), **cut)]
+    if "rod" in k:
+        found.append(box(k["rod"], min(k["at"]), max(k["at"]), 1,
+                         0.35 * high, 0.35 * high + 0.8, p=p + 0.2))
+    return found
 
 
 def bogies(k):
@@ -562,7 +603,18 @@ def bogies(k):
             paints=("tyre", k.get("hub", "hub")))))]
 
 
-GEAR = {"wheels": wheels, "bogies": bogies}
+def hangers(k):
+    """What a car hangs by from its rail: at each of `at` a rod from its roof,
+    `low`, to a bogie."""
+    rail = RAIL - k.get("lift", 0)
+    return [part for s in k["at"] for part in (
+        box("hanger", s - 1, s + 1, 1, k["low"], rail),
+        box("bogie", s - 6, s + 6, 1.2, rail - 1.1, rail),
+        *(box("runner", s + way * 6 - 1, s + way * 6 + 1, 2, rail - 1.4,
+              rail + 0.6) for way in (-1, 1)))]
+
+
+GEAR = {"wheels": wheels, "bogies": bogies, "hangers": hangers}
 
 
 # --- The vehicle -------------------------------------------------------------
@@ -579,18 +631,28 @@ def described(name) -> dict:
 def parts_of(spec, goods) -> list:
     turn = spec.get("turned", False)
     out, whole = [], {"goods": goods} | {
-        k: spec[k] for k in ("from", "to", "wide") if k in spec}
+        k: spec[k] for k in ("from", "to", "wide", "lift") if k in spec}
     hidden = "load" if goods is None else "empty"
     for name, k in spec.items():
         what = name.split("_")[0]
         if isinstance(k, dict) and what not in ("paints", hidden) \
                 and k.get("of", goods) == goods:
             out += (GEAR.get(what) or KINDS[k.get("kind", "shell")])(
-                whole | (behind(k) if turn else k))
-    far = spec.get("shift", 0)
-    out = [[paint, [a + far, *back], [b + far, *front], *more]
-           for paint, (a, *back), (b, *front), *more in out]
+                whole | painted(name, behind(k) if turn else k, spec))
+    far, up = spec.get("shift", 0), spec.get("lift", 0)
+    out = [[paint, *([s + far, wide, low + up, high + up]
+                     for s, wide, low, high in ends), more]
+           for paint, *ends, more in out]
     return turned(out) if turn else out
+
+
+def painted(name, k, spec):
+    """The part `k` in the paint of its `name` if it says no other, and so
+    what is on it: a "stripe_gold" is gold, a "cab" as the paint "cab"."""
+    paint = {"paint": word for word in name.split("_")
+             if word in spec["paints"] or word in PAINTS}
+    return paint | {n: painted(n, own, spec) if isinstance(own, dict)
+                    else own for n, own in k.items()}
 
 
 def behind(k):
@@ -641,8 +703,9 @@ def model(name, goods=None):
     own |= {f"{n} gap": lit(paint, GAP) for n, paint in own.items()}
     wear = spec.get("wear", 0)
     paints = {n: worn(p, wear) for n, p in own.items()}
-    paints["load goods"] = LOADS.get(goods) if "heap" not in own else tuple(
+    paints |= {f"load {of}": shades if "heap" not in own else tuple(
         lit(own["heap"], 1 + 0.1 * way) for way in range(-3, 3))
+        for of, shades in LOADS.items()}
     found = parts_of(spec, goods)
     m = parts.Body()
     m.shown = sunlight

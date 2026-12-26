@@ -86,8 +86,7 @@ high = 11
 arch = 1
 paint = "wall"
 roof = "roof"
-nose = [[4, 1, 1], [1, 0.85, 0.9], [0, 0.6, 0.8]]
-tail = [[4, 1, 1], [1, 0.85, 0.9], [0, 0.6, 0.8]]
+ends = [[4, 1, 1], [1, 0.85, 0.9], [0, 0.6, 0.8]]
 stripe = {paint = "blue", low = 4, high = 5}
 windows = {n = 10, from = -11, to = 19, wide = 2.4, low = 7, high = 9, paint = "pane"}
 doors = {at = [-13, 21], wide = 2, low = 2, high = 9, paint = "dark"}

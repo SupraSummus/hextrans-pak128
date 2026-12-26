@@ -1,7 +1,7 @@
 """The states a vehicle is drawn in, empty and with each of its goods, and
-the paints of heaps of them: shades that pak128 drew them in on `TS_Mack_Bulk_Trailer_0`, `Bulk_Truck_4` and
-`VSYS_Tatra_138_Grain`, from the shadows between the lumps to the few
-bright ones.  Milk stands in churns."""
+the paints of heaps of them: shades that pak128 drew them in on
+`TS_Mack_Bulk_Trailer_0`, `Bulk_Truck_4` and `VSYS_Tatra_138_Grain`, from
+the shadows between the lumps to the few bright ones.  Milk stands in churns."""
 from __future__ import annotations
 
 from itertools import product

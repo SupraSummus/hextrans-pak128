@@ -346,8 +346,7 @@ to = 7
 low = 5.4
 high = 13.4
 round = 0.8
-nose = [1.4, 0.8, 0.9]
-tail = [1.4, 0.8, 0.9]
+ends = [1.4, 0.8, 0.9]
 paint = "tank"
 stripe = {paint = "belly", low = 5, high = 6.6}
 stripe_line = {paint = "guard", low = 7, high = 8}

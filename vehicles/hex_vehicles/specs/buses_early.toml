@@ -284,7 +284,7 @@ wide = 11
 paints = {side = [104, 32, 26], roof = [140, 41, 33], light = [142, 43, 35], post = [130, 98, 91], pane = [140, 148, 142], guard = [35, 34, 32], hub = [104, 34, 26], lid = [200, 198, 187], grille = [150, 128, 118]}
 wheels = {at = [-15.5, 1.5], high = 5, tyre = "guard"}
 frame = {from = -23, to = 8, wide = 10.6, low = 2, high = 3.6, paint = "guard"}
-guards = {from = -3, to = 5, wide = 11, low = 3.6, high = 5.4, paint = "guard", nose = [3, 1, 0.3], tail = [3, 1, 0.3]}
+guards = {from = -3, to = 5, wide = 11, low = 3.6, high = 5.4, paint = "guard", ends = [3, 1, 0.3]}
 bonnet = {from = -2, to = 7, wide = 7.4, low = 3.4, high = 8.6, paint = "roof", nose = [4, 0.86, 0.84], screen = {ends = "nose", wide = 4.4, low = 3.4, high = 7.4, paint = "grille"}, lamps = {low = 5.4, apart = 6, front = "white"}}
 
 [RVg-KS_4510-33.body]
@@ -362,7 +362,7 @@ wear = 0.06
 wheels = {at = [-6.5, 13.5], high = 5}
 frame = {from = -16, to = 18, wide = 8, low = 2, high = 4, paint = "guard"}
 boards = {from = -3, to = 10, wide = 10, low = 2, high = 3, paint = "board"}
-guards = {from = 10, to = 17, wide = 9.6, low = 3.4, high = 6, paint = "guard", nose = [3, 1, 0.4], tail = [3, 1, 0.4]}
+guards = {from = 10, to = 17, wide = 9.6, low = 3.4, high = 6, paint = "guard", ends = [3, 1, 0.4]}
 bonnet = {from = 9, to = 17, wide = 6.4, low = 4, high = 7.6, paint = "bonnet", nose = [6, 0.8, 0.94], screen = {ends = "nose", wide = 3.4, low = 4, high = 7, paint = "grille"}}
 
 [RVg-B_101.body]
@@ -430,7 +430,7 @@ wide = 10
 paints = {side = "blue 5", roof = "blue 4", bonnet = "blue 6", guard = "blue 2", stripe = [143, 71, 71], pane = [190, 190, 190], rack = [108, 108, 108], trunk = [180, 90, 0], grille = [199, 199, 141], hub = [196, 196, 196], bumper = [128, 0, 0]}
 wheels = {at = [-12.5, 7.5], high = 5, wide = 10.4}
 frame = {from = -18, to = 11, wide = 8, low = 2, high = 3.4, paint = "guard"}
-guards = {from = 3, to = 11, wide = 10, low = 3, high = 5.6, paint = "guard", nose = [3, 1, 0.4], tail = [3, 1, 0.4]}
+guards = {from = 3, to = 11, wide = 10, low = 3, high = 5.6, paint = "guard", ends = [3, 1, 0.4]}
 bonnet = {from = 5, to = 11, wide = 6.4, low = 3, high = 9, paint = "bonnet", nose = [5, 0.9, 0.9], screen = {ends = "nose", wide = 4.6, low = 4, high = 8, paint = "grille"}, lamps = {low = 6, apart = 7, front = "white"}}
 rack = {kind = "beam", from = -17, to = -3, apart = 8, low = 14.6, high = 15.4, thick = 0.8, paint = "rack"}
 rack_ends = {kind = "posts", n = 4, from = -17, to = -2, apart = 8, low = 13, high = 15, thick = 0.8, paint = "rack"}

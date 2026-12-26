@@ -19,8 +19,7 @@ from tools.threed import jobs
 from tools.threed.sprite_diff import Sprite
 from tools.threed.sprite_kit import bake_headings, objects
 
-from . import bikes, body, cars, mended, named, parts, plane, sail, ship, \
-    steam
+from . import bikes, cars, named, parts, plane, sail, ship
 from .loads import churned, goods_of
 from .shapes import Shape, specs
 
@@ -45,27 +44,19 @@ FAMILIES = {
 
 
 class Table(NamedTuple):
-    """Vehicles whose nose or bonnet sections cannot draw, such as cars
-    and steam engines: `fit.py` finds the light and paints of their
-    parts, which are in `specs/` under the name of the table."""
+    """Vehicles whose nose or bonnet sections cannot draw, such as cars:
+    `fit.py` finds the light and paints of their parts, which are in
+    `specs/` under the name of the table."""
     family: str
     key: str
     shapes: list[Shape]
 
 
-TABLES = {"citycars": Table("citycars", "image", cars.SHAPES),
-          "steam": Table("vehicles/rail-engines", "emptyimage",
-                         steam.SHAPES)}
+TABLES = {"citycars": Table("citycars", "image", cars.SHAPES)}
 
 # What is of parts too thin to be found in a drawing.
 BY_HAND = {**{name: partial(sail.model, name) for name in sail.SHIPS},
            **{name: partial(bikes.model, name) for name in bikes.BIKES}}
-# What has something by hand on or in place of a measured body.
-PARTLY = {name: partial(mended.build, name) for name in mended.VEHICLES}
-
-# The height of the wheels a monorail hangs from: under the middle of its
-# beam, so that the near edge of it, `BEAM_W` nearer, hides their tops.
-RAIL = 0.41
 
 
 def model(family: str, keys, spec):
@@ -76,14 +67,7 @@ def model(family: str, keys, spec):
     name = keys["name"]
     if family == "vehicles/airplanes":
         return plane.build(name, spec)
-    if family.startswith("vehicles/ships"):
-        return ship.model(name, spec)
-    build = PARTLY.get(name, body.build)
-    if family == "vehicles/monorail":
-        m = build({**spec, "posts": [], "arms": []})
-        body.hang(m, spec, RAIL)
-        return m
-    return build(spec)
+    return ship.model(name, spec)
 
 
 def states_of(family: str, keys, specs) -> dict:
