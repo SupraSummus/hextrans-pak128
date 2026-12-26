@@ -114,10 +114,12 @@ def blue_tank(model, s, p, r, h):
                       z0 + 0.007, z1 - 0.007, (120, 190, 240))
 
 
+FLAME = 0.09, 0.11, 0.15, 0.13, 0.15, 0.11   # its height in each phase
+
+
 def oil_store(model, phase):
     """The tanks at the left, the mains between them, the flare over
-    them, its flame higher in the second phase.  The original has four
-    flames, a few pixels apart, but each phase is a whole sheet."""
+    them, whose flame rises and falls over the phases."""
     for k, h in enumerate((0.49, 0.6, 0.76, 0.75, 0.74)):
         vessel(model, -1.58, -1.115 + 0.388 * k, 0.152, 0.0, h,
                (190, 190, 190), hoops=0, stain=(120, 62, 58), rise=0.35)
@@ -170,7 +172,7 @@ def oil_store(model, phase):
     limb(model, FR, [(s, p, 0.0), (s, p, top)], 0.05, (174, 174, 186))
     lathe(model, FR, s, p, [
         (top, 0.03, (250, 60, 20)), (top + 0.03, 0.034, (255, 250, 40)),
-        (top + 0.08 + 0.04 * phase, 0.0, (255, 250, 40))], n=8)
+        (top + FLAME[phase], 0.0, (255, 250, 40))], n=8)
 
 
 # --- The offices --------------------------------------------------------------

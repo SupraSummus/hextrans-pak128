@@ -134,11 +134,6 @@ on a hex layouts 4 and 5 are two of the six sides, and 6 and 7 repeat 0 and 1.
 Next move: find out whether the engine could ask for a corner building
 where two roads meet, before anything is drawn.
 
-**`oilkraftwerk` has two of its four flames.**
-A phase of an animation costs only the cells that move now
-(`building_kit.bake_tiles`).
-Next move: give the flare the four flames of the original.
-
 **What bears the owner's colours is drawn twice.**
 `livery.owned` renders a model again in full light only to find its paint:
 every way, bridge and stop.

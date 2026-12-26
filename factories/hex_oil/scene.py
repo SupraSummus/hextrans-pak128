@@ -18,7 +18,7 @@ SITES = {
     "Oelfeld": Site("oelfeld", field.DIMS, field.oelfeld, field.PLOT),
     "Raffinerie": Site("raffinerie", DIMS, refinery.raffinerie, PLOT),
     "oilkraftwerk": Site("powerplants/oilkraftwerk", DIMS, power.oilkraftwerk,
-                         PLOT, phases=2, frame_ms=300),
+                         PLOT, phases=len(power.FLAME), frame_ms=300),
 }
 
 
