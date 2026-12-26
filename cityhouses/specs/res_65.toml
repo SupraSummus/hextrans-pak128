@@ -1,0 +1,44 @@
+[RES_65_12]
+block = {at = [-4, 4], wide = 11, deep = 4, high = 8, paint = "dark_brown"}
+block_back = {at = [14, -10], wide = 4, foot = 30, high = 10, paint = "dark_brown"}
+palings_back = {at = [-29, -12], ends = [[-29, 31]], high = 7, paint = "dark_brown"}
+beam = {at = "front left", wide = 0.7, deep = 44, foot = 6, high = 1, paint = "dark_brown"}
+post = {at = "left", wide = 0.7, deep = 2, high = 7, paint = "dark_brown"}
+beam_front = {at = "front right", wide = 0.7, deep = 60, foot = 6, high = 1, paint = "dark_brown"}
+beam_back = {at = "back right", wide = 22, deep = 0.7, foot = 6, high = 1, paint = "dark_brown"}
+lawn = {at = [-8.5, 3], wide = 23, deep = 58, paint = "tan"}
+lawn_right = {at = [6, -2], wide = 48, deep = 48, paint = "olive"}
+
+[RES_65_12.paints]
+wall = [190, 185, 165]
+frame = [160, 150, 140]
+roof = [70, 70, 70]
+dark_brown = [80, 55, 50]
+tan = [155, 110, 100]
+olive = [125, 95, 85]
+glass = "grey"
+
+[RES_65_12.house]
+at = [5, -9]
+wide = 28
+deep = 22
+storeys = 2
+plinth = 2
+windows = {right = [6, 14], left = [5, 13], low = 2, high = 10, rim = "frame"}
+roof = {slope = [[11, 11]], eaves = 2.5}
+
+[RES_65_12.wing]
+at = [10.5, 1]
+wide = 17
+deep = 24
+storeys = 2
+plinth = 2
+windows = {left = 1, right = [6], faces = 2, wide = 5, low = 2, high = 10, rim = "frame"}
+roof = {along = "deep", high = 9}
+
+[RES_65_12.palings]
+at = [[10.5, -28], [31, -25.5]]
+ends = [[30.5, -28], [31, 31]]
+high = 7
+paint = "dark_brown"
+apart = 2

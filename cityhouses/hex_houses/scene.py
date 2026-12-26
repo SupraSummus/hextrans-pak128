@@ -6,9 +6,9 @@ some gardens, parks and pools among them.
     python3 -m cityhouses.hex_houses.scene
     python3 -m cityhouses.hex_houses.scene --preview out.png [--count 24]
 """
-from tools.threed.city import Family
+from cityhouses.named import family
 
-FAMILY = Family(__file__, "res", "res/pioneer")
+FAMILY = family(__file__, "res", "res/pioneer")
 buildings, square_views = FAMILY.buildings, FAMILY.square_views
 
 if __name__ == "__main__":

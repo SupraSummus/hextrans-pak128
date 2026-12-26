@@ -1,0 +1,86 @@
+[RES_16_14]
+ground = "grass"
+panel = {at = [-17.5, 17], wide = 4, deep = 2.5, high = 48, paint = "wine"}
+step = {at = [22, -1], wide = 10, deep = 11, high = 1, paint = "step"}
+fir = {at = [[-16.5, 32.5], [19, 30.5], [24.5, -18.5]], high = 37}
+car = {at = [27.5, 19], paint = "purple"}
+
+[RES_16_14.paints]
+wall = [65, 65, 50]
+dark_black = [60, 35, 10]
+roof = [90, 85, 105]
+moss = [55, 50, 60]
+wine = [85, 40, 40]
+step = [85, 55, 45]
+olive = [130, 150, 65]
+purple = [170, 60, 140]
+glass = "grey"
+
+[RES_16_14.house]
+at = [-6, 7.5]
+wide = 44
+deep = 17
+storeys = 2
+storey = 13
+windows = {front = [5, 21, 30], sides = 1, rim = "dark_black", floors = "top"}
+windows_ground = {front = [21, 30], high = 14, rim = "dark_black", floors = "ground"}
+windows_right.right = 1
+windows_right.wide = 10
+windows_right.low = 3
+windows_right.high = 15
+windows_right.rim = "dark_black"
+windows_right.panes = 2
+windows_right.floors = "ground"
+windows_top = {right = 1, wide = 8, low = 16, rim = "dark_black", panes = 3, floors = "top"}
+roof = {high = 18}
+
+[RES_16_14.wing]
+at = [1, -9]
+wide = 26
+deep = 18
+storeys = 2
+plinth = 3
+windows = {right = [6], low = 0, high = 8, floors = "top"}
+roof = {kind = "hip", gables = ["back"], slope = [[16, 18]], eaves = 2.5, paint = "moss"}
+
+[RES_16_14.post]
+at = [[17, 4], [21.5, 4], [26, 4], [26, -5], [26, -0.5]]
+wide = 1
+high = 15
+paint = "olive"
+
+[RES_16_14.head]
+at = "right"
+wide = 12
+deep = 13
+foot = 16
+high = 1
+paint = "olive"
+roof = {kind = "hip", gables = ["left"], slope = [[9, 8]]}
+
+[RES_16_16]
+like = "RES_12_13"
+views = 2
+paints = {wall = [160, 82, 40], joint = [140, 58, 22]}
+house = {storeys = 2}
+wing = {storeys = 2}
+link = {storeys = 2}
+annex = {storeys = 2}
+
+[RES_16_20]
+like = "RES_12_13"
+views = 2
+paints = {wall = [160, 82, 40], joint = [140, 58, 22]}
+house = {storeys = 3}
+wing = {storeys = 3}
+link = {storeys = 3}
+annex = {storeys = 3}
+
+[RES_16_21]
+like = "RES_12_13"
+views = 2
+paints = {wall = [160, 82, 40], joint = [140, 58, 22]}
+house = {storeys = 4}
+wing = {storeys = 4}
+link = {storeys = 4}
+annex = {storeys = 4}
