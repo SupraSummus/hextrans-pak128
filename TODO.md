@@ -66,11 +66,11 @@ a paint for every strip a pixel or two wide,
 and a tree of `trees.json` has 12000, its strokes one by one.
 Nobody can read or change them, and they repeat pak128's pixels.
 The coaches, multiple units, goods wagons, lorries and their trailers,
-buses and mail are described by named parts instead
+buses, mail and horse teams are described by named parts instead
 (`named.py`, `specs/*.toml`), 37 values each on the average.
 Next move for the vehicles:
-the horses in the same words,
-then trams, engines and the monorail, then ships, then aircraft;
+the trams, engines and the monorail in the same words,
+then ships, then aircraft;
 the private cars and the kits by hand (`cars.py`, `steam.py`) move too,
 and `measure.py`, `reading.py`, `body.py`, `mended.py` and `ship.py` go
 with the last of them.
@@ -133,8 +133,6 @@ Next move: shade each sail in two or three cloths.
 **Vehicles whose thin parts are plain.**
 `ship.gantry` draws two posts and a beam, or a wall,
 where pak128's gantries are open frames with braces.
-The horses (`team.py`) are modelled by hand,
-their legs and shafts near a pixel wide.
 Next move: a braced frame as a third kind in `other_rigs`,
 tried on `Edmund_Fitzgerald` first.
 
