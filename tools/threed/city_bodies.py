@@ -53,6 +53,7 @@ those of the spec's `paint`, by name.
     boxes     beside or instead: `(da, db, h0, h1, colour, places)`, how
               long and deep, from where up to where, and `(a0, b0)` of each,
               on every floor where the heights are such strings
+    sheltered     true for a body that no snow reaches, under a roof
 """
 from __future__ import annotations
 
@@ -65,6 +66,7 @@ from .city_roofs import dormer
 from .hex_synth import hash_noise01
 from .plot import PLOT
 from .render import ELEV, PIXELS_PER_UNIT
+from .snow import sweep
 from .solids import Frame, add_block, add_face
 from .textures import cloud, felt
 
@@ -83,8 +85,11 @@ def add_bodies(model, fr: Frame, spec: dict) -> None:
     fr = Frame(u, fr.world(b * PX, a * PX, 0)[:2])
     for k, body in enumerate(spec["bodies"]):
         # Of two walls in one plane the first is seen.
+        n = len(model.quads)
         Body(model, fr, spec["paint"], body, spec.get("storeys"),
              0.002 * k).draw()
+        if body.get("sheltered"):
+            sweep(model, n)
 
 
 class Wall:
