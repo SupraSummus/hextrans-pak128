@@ -68,20 +68,9 @@ def scaled(model: Model, k: float, about=(0.0, 0.0)) -> Model:
     """`model` at `k` of its size, the plan point `about` in its place;
     shaders see it unscaled."""
     ox, oy = about
-
-    def unscaled(shader):
-        def at(wx, wy, sx, sy, *wz):
-            return shader(ox + (wx - ox) / k, oy + (wy - oy) / k, sx, sy,
-                          *(z / k for z in wz))
-        at.wants_z = getattr(shader, "wants_z", False)
-        return at
-
-    out = Model()
-    out.verts = [(ox + k * (x - ox), oy + k * (y - oy), k * z)
-                 for x, y, z in model.verts]
-    out.quads = [q[:7] + (q[7] and unscaled(q[7]),) + q[8:]
-                 for q in model.quads]
-    return out
+    return model.moved(
+        lambda p: (ox + k * (p[0] - ox), oy + k * (p[1] - oy), k * p[2]),
+        lambda p: (ox + (p[0] - ox) / k, oy + (p[1] - oy) / k, p[2] / k))
 
 
 def share(site: Site) -> float:

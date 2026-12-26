@@ -15,8 +15,9 @@ from dataclasses import asdict, dataclass
 
 import numpy as np
 
+from . import raster
 from .hex_synth import value_noise
-from .render import Material, Model, _triangle_coverage, quad_normal
+from .render import Material, Model, cross, quad_normal
 
 # On a level face of a building it comes out as (207, 207, 220): pak128
 # covered its buildings with the texture of the snowy climate.  Its pitched
@@ -157,23 +158,14 @@ class _Tops:
     or rail, `BLOWN` from its edge."""
 
     def __init__(self, model: Model):
-        verts = np.array(model.verts, float)
+        verts = model.points()
         self.origin = verts[:, :2].min(0) - 0.05
         w, h = np.ceil((verts[:, :2].max(0) + 0.05 - self.origin)
                        / CELL).astype(int)
-        self.high = np.full((h, w), FAR, np.float32)
         plan = np.c_[(verts[:, :2] - self.origin) / CELL, verts[:, 2]]
-        for q in model.quads:
-            if hasattr(q[7], "winter"):
-                continue
-            at = plan[list(q[:4])]
-            for tri in ((0, 1, 2), (0, 2, 3)):
-                got = _triangle_coverage(at[list(tri)], h, w)
-                if got is None:
-                    continue
-                y, x, _, inside, z = got
-                part = self.high[y:y + z.shape[0], x:x + z.shape[1]]
-                np.maximum(part, np.where(inside, z, FAR), out=part)
+        self.high = raster.highest(raster.triangles(plan, raster.corners(
+            q for q in model.quads if not hasattr(q[7], "winter"))),
+            int(h), int(w), FAR)
         self.shelter = self.high
         for pick, reach in ((np.minimum, THIN), (np.maximum, THIN),
                             (np.minimum, BLOWN)):
@@ -185,9 +177,9 @@ class _Tops:
 
 def _width(p) -> float:
     """How wide a flat face of four corners is, whichever way it runs."""
-    p = np.asarray(p, float)
-    longest = max(math.dist(a, b) for a, b in zip(p, np.roll(p, -1, 0)))
-    return math.hypot(*np.cross(p[2] - p[0], p[3] - p[1])) / 2 \
+    longest = max(math.dist(a, b) for a, b in zip(p, [*p[1:], p[0]]))
+    return math.hypot(*cross(np.subtract(p[2], p[0]),
+                             np.subtract(p[3], p[1]))) / 2 \
         / max(longest, 1e-9)
 
 
