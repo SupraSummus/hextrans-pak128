@@ -15,6 +15,7 @@ from tools.threed.props import (
     ring_solid, shrub, walls_of)
 from tools.threed.render import GLASS, Material, Model
 from tools.threed.solids import add_block, add_face, add_frustum
+from tools.threed.special_colours import WINDOW, WINDOW_LILAC
 from tools.threed.textures import (
     curtain, felt, glazing, render_coat, stripes, trail, yard)
 
@@ -25,7 +26,7 @@ FR = HALL_PLOT[0]
 WHITE, GRAVEL = (300, 293, 287), (230, 209, 197)
 TARMAC, FLAGS = (89, 93, 94), (112, 113, 118)
 VERGE = (104, 94, 40)
-PANE, BAR = (92, 112, 124), (206, 200, 200)
+BAR = (206, 200, 200)
 BLUE = (166, 194, 238)
 DRUM = (-0.77, -0.77)
 PLASTER = Material(glow=0.85)   # white all round
@@ -34,7 +35,7 @@ PLASTER = Material(glow=0.85)   # white all round
 def rotunda(z0, z1, half, *, slits=False):
     """Two windows in the drum, towards the forecourt and away from it,
     `half` degrees to either side of their middle, and `slits` between."""
-    white, pane, bar = (np.array(c, float) for c in (WHITE, PANE, BAR))
+    white, pane, bar = (np.array(c, float) for c in (WHITE, WINDOW, BAR))
 
     def shader(wx, wy, sx, sy, wz):
         s, p = FR.local(wx, wy)
@@ -55,7 +56,7 @@ def rotunda(z0, z1, half, *, slits=False):
 def drum(model):
     s, p = DRUM
     n, r = 32, 0.5
-    add_frustum(model, FR, s, p, r - 0.05, r - 0.05, 0.0, 0.18, PANE, n=n,
+    add_frustum(model, FR, s, p, r - 0.05, r - 0.05, 0.0, 0.18, WINDOW, n=n,
                 side_shader=rotunda(0.0, 0.18, 36))
     add_frustum(model, FR, s, p, r, r, 0.18, 0.58, WHITE, n=n,
                 side_shader=rotunda(0.29, 0.55, 33, slits=True),
@@ -86,7 +87,7 @@ def shops(model):
     add_block(model, FR, 0.08, 0.11, p0, p1, top, top + 0.035, WHITE)
     for s, p in ((0.8, -0.9), (0.42, -0.95), (-0.02, -0.95)):
         skylight(model, s, p, top)
-    glass = dict(z0=0.03, z1=0.19, colour=PANE)
+    glass = dict(z0=0.03, z1=0.19, colour=WINDOW)
     on_wall(model, FR, "s", s1, (-0.92, -0.8, -0.71), 0.075, **glass)
     on_wall(model, FR, "s", s1, [-1.06], 0.07, 0.0, 0.17, (100, 70, 54))
     for face, wall in (("back p", p1), ("p", p0)):
@@ -124,7 +125,7 @@ def rental(model):
     s0, s1, p0, p1, top = -1.13, -0.5, 0.31, 1.2, 0.48
     add_block(model, FR, s0, s1, p0, p1, 0.0, top, BLUE, material=GLASS,
               side_shader=curtain(FR, BLUE, (196, 214, 246), t=0.15, z=0.16,
-                                  bar=0.08, lit=0.16),
+                                  bar=0.08, sky=0.16),
               top_shader=felt(FR, GRAVEL))
     for a in walls_of(s0, s1, p0, p1, 0.03):
         add_block(model, FR, *a, top, top + 0.05, WHITE)
@@ -135,13 +136,14 @@ def rental(model):
     on_wall(model, FR, "back s", s0, [0.7], 0.28, 0.0, 0.16, (96, 130, 190))
     # Beside the drum the wall is plastered, a strip of windows on top.
     on_wall(model, FR, "p", p0, [-0.94], 0.38, 0.0, top, (250, 230, 218))
-    on_wall(model, FR, "p", p0, (-1.03, -0.85), 0.16, 0.38, 0.43, PANE, 0.01)
+    on_wall(model, FR, "p", p0, (-1.03, -0.85), 0.16, 0.38, 0.43, WINDOW,
+            0.01)
     wall_sign(model, FR, "RENT", "s", s1, 0.78, 0.42, dot=0.029,
               ink=(330, 40, 24), board=None, off=0.03, bold=True)
     # The link to the drum.
     flat_block(model, FR, -1.08, -0.62, -0.35, p0, 0.28, render_coat(
         FR, WHITE, stain=0.05), roof=GRAVEL, wall_colour=WHITE)
-    on_wall(model, FR, "s", -0.62, [0.17], 0.18, 0.0, 0.18, PANE)
+    on_wall(model, FR, "s", -0.62, [0.17], 0.18, 0.0, 0.18, WINDOW)
     on_wall(model, FR, "back s", -1.08, [0.16], 0.13, 0.0, 0.17, (94, 62, 44))
     add_block(model, FR, -1.16, -1.08, -0.09, 0.06, 0.0, 0.24, WHITE)
     on_wall(model, FR, "back s", -1.16, [-0.015], 0.08, 0.0, 0.16,
@@ -206,7 +208,7 @@ def station_hall():
                  (0.42, 0.24), (-0.24, 0.24)):
         limb(model, fr, [(s, p, 0.0), (s, p, 0.4)], 0.02, white)
         add_block(model, fr, s - 0.035, s + 0.035, p - 0.02, p + 0.02, 0.4,
-                  0.42, (214, 206, 226))
+                  0.42, WINDOW_LILAC)
     for k, (s, p) in enumerate((
             (-0.3, -0.7), (-0.24, -0.66), (0.17, -0.14), (0.21, -0.1),
             (1.0, -0.06), (0.86, 0.02), (-0.2, 0.2), (0.32, 0.12),

@@ -12,11 +12,11 @@ import numpy as np
 from tools.threed.plot import edges, on_wall, shrunk
 from tools.threed.props import along
 from tools.threed.solids import Frame, add_block, add_prism
-from tools.threed.special_colours import PLAYER
+from tools.threed.special_colours import LAMP_WHITE, PLAYER
 from tools.threed.textures import _all, _grain, _z, cloud
 
 OWNER, BROWN = PLAYER[0], (107, 74, 82)
-SLATE, PANE, IRON = (112, 112, 112), (230, 230, 255), (70, 70, 72)
+SLATE, IRON = (112, 112, 112), (70, 70, 72)
 H, T = 0.17, 0.012      # the fence
 GATE = -0.345           # the left end of the opening in it
 HUT = 0.18              # the gatehouse fills the right end
@@ -69,12 +69,12 @@ def gatehouse(model, fr: Frame, s0, s1, p0):
     add_block(model, fr, s0 - 0.008, s1 + 0.004, p0 - 0.004, p1 + 0.008, top,
               top + 0.014, SLATE, side_color=OWNER[6])
     mid = (s0 + s1) / 2, (p0 + p1) / 2
-    on_wall(model, fr, "p", p0, (mid[0],), 0.13, 0.09, 0.185, PANE)
-    on_wall(model, fr, "back s", s0, (mid[1],), 0.1, 0.09, 0.185, PANE)
+    on_wall(model, fr, "p", p0, (mid[0],), 0.13, 0.09, 0.185, LAMP_WHITE)
+    on_wall(model, fr, "back s", s0, (mid[1],), 0.1, 0.09, 0.185, LAMP_WHITE)
     on_wall(model, fr, "back s", s0, (mid[1],), 0.07, 0.075, 0.09, IRON, 0.012)
     on_wall(model, fr, "back p", p1, (mid[0] - 0.01,), 0.075, 0.0, 0.17, BROWN)
-    on_wall(model, fr, "back p", p1, (mid[0] - 0.01,), 0.03, 0.105, 0.135, PANE,
-            0.012)
+    on_wall(model, fr, "back p", p1, (mid[0] - 0.01,), 0.03, 0.105, 0.135,
+            LAMP_WHITE, 0.012)
 
 
 def barrier(model, fr: Frame, s, p):

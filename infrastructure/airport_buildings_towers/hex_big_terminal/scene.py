@@ -79,7 +79,7 @@ def galleries(model, fr):
     """Three floors of glass behind stone parapets and thin columns, a
     buttress at each corner and two to a side."""
     ring(model, fr, WALL, WALL, 0.0, EAVES, GLASS, shader=curtain(
-        fr, GLASS, (206, 196, 168), t=0.13, z=0.28, bar=0.1, lit=0.2))
+        fr, GLASS, (206, 196, 168), t=0.13, z=0.28, bar=0.1, sky=0.2))
     stone = masonry(fr, STONE, h=0.05, w=0.1, vary=0.1)
     grown = tuple(q + d for q, d in zip(WALL, (0.05, 0.05, 0.02)))
     for z0, z1 in ((0.0, 0.05), (0.2, 0.31), (0.47, 0.58), (0.74, 0.8)):
@@ -165,7 +165,7 @@ def lantern_hall(model, fr):
     hs, hp, z = LANTERN
     add_block(model, fr, -hs, hs, -hp, hp, z, z + 0.1, TRIM,
               side_shader=curtain(fr, (44, 60, 84), TRIM, t=0.06, z=0.3,
-                                  bar=0.5, lit=0.1))
+                                  bar=0.5, sky=0.1))
     prof = ((hs + 0.05, hp + 0.05, z + 0.09), (hs + 0.03, hp + 0.03, z + 0.16),
             (hs - 0.08, hp - 0.08, z + 0.21), (0.0, hp - 0.16, z + 0.24))
     for (a, b, z0), (c, d, z1) in zip(prof, prof[1:]):
@@ -201,7 +201,7 @@ def entrance(model, fr):
         return [(WALL[0], 0.42 + g), (WALL[0], -0.42 - g), (1.74 + g, 0.0)]
     ring_solid(model, fr, plan(0.0), 0.0, plan(0.0), 0.37, (206, 206, 210),
                side_shader=curtain(fr, (212, 212, 216), (140, 140, 142), t=0.045,
-                                   z=0.092, bar=0.25, lit=0.05))
+                                   z=0.092, bar=0.25, sky=0.05))
     ring_solid(model, fr, plan(0.05), 0.37, plan(0.06), 0.45, STONE)
     ring_solid(model, fr, plan(0.0), 0.45, plan(0.0), 0.58, (96, 144, 190))
     ring_solid(model, fr, plan(-0.03), 0.58, plan(-0.03), 0.581, RIM)

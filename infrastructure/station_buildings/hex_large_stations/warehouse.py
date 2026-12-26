@@ -9,6 +9,7 @@ from tools.threed.plot import limb, on_wall, wall_sign
 from tools.threed.props import along, plot_of, rect, ring_solid, shade
 from tools.threed.render import Model
 from tools.threed.solids import add_block, add_face, add_solid
+from tools.threed.special_colours import LAMP_RED, WINDOW_GREY
 from tools.threed.textures import felt, sheeting, weathered, yard
 
 YARD_DIMS = (2, 2)
@@ -19,7 +20,7 @@ PROUD = 0.014       # of the bands before the walls
 WALL, TRIM = (244, 240, 234), (146, 194, 244)
 NAVY, INK = (48, 98, 134), (52, 112, 156)
 ROOF, FLOOR = (192, 188, 185), (192, 189, 183)
-PANE, LOUVRE = (86, 90, 94), (176, 172, 168)
+LOUVRE = (176, 172, 168)
 # The plan from the yard round the back, and the end walls of its arms.
 END, INNER, OUTER = 1.22, 0.02, 1.13
 PLAN = [(INNER, 0.11), (INNER, OUTER), (-1.12, OUTER), (-1.12, -1.22),
@@ -116,7 +117,7 @@ def on_roof(model, fr):
     limb(model, f, [(0.0, 0.0, TOP), (0.0, 0.0, TOP + 0.27)], 0.03,
          (40, 40, 42))
     limb(model, f, [(0.0, 0.0, TOP + 0.27), (0.0, 0.0, TOP + 0.3)], 0.03,
-         (255, 40, 30))
+         LAMP_RED)
 
 
 def warehouse():
@@ -139,26 +140,26 @@ def warehouse():
     for at, w, slats in ((0.38, 0.32, False), (0.85, 0.34, True)):
         roller(model, fr, "s", INNER, at, w, slats=slats)
     high = dict(w=0.09, z0=0.42, z1=0.52)
-    on_wall(model, fr, "back p", 0.11, [0.98], colour=PANE, **high)
+    on_wall(model, fr, "back p", 0.11, [0.98], colour=WINDOW_GREY, **high)
     for at in (0.58, 0.29):
         for z in (0.42, 0.455, 0.49):
             on_wall(model, fr, "back p", 0.11, [at], 0.14, z, z + 0.022,
                     LOUVRE)
-    on_wall(model, fr, "s", INNER, (0.37, 0.83), colour=PANE, **high)
+    on_wall(model, fr, "s", INNER, (0.37, 0.83), colour=WINDOW_GREY, **high)
     # The offices, at the end of the right arm and along the left one.
     for side, wall, up, down, doors, panels in (
             ("back p", OUTER, (-0.29, -0.55, -0.82), [-0.29], [-0.67],
              [-0.94]),
             ("p", -1.22, (-0.81, -0.55, -0.28, 0.13, 0.44, 0.77, 1.02),
              (-0.28, 0.13, 0.44, 1.02), (-0.68, 0.63), (-0.92, 0.77))):
-        on_wall(model, fr, side, wall, up, colour=PANE, **high)
-        on_wall(model, fr, side, wall, down, 0.09, 0.19, 0.27, PANE)
+        on_wall(model, fr, side, wall, up, colour=WINDOW_GREY, **high)
+        on_wall(model, fr, side, wall, down, 0.09, 0.19, 0.27, WINDOW_GREY)
         on_wall(model, fr, side, wall, doors, 0.1, SLAB, 0.29, (52, 52, 54))
         on_wall(model, fr, side, wall, panels, 0.13, 0.17, 0.27, TRIM)
     # The loading doors behind.
     for at in (-0.94, -0.5, -0.06, 0.38, 0.83):
         roller(model, fr, "back s", -1.12, at, 0.32, slats=True)
-        on_wall(model, fr, "back s", -1.12, [at], colour=PANE, **high)
+        on_wall(model, fr, "back s", -1.12, [at], colour=WINDOW_GREY, **high)
 
     # What the end of the left arm says.
     for text, at, z, a, b in (("GOODS", -0.77, 0.408, -0.34, 0.05),

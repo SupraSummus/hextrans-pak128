@@ -13,6 +13,7 @@ from tools.threed.props import (
 from tools.threed.render import Material, Model
 from tools.threed.solids import (
     Frame, add_block, add_frustum, add_solid)
+from tools.threed.special_colours import WINDOW_BLUE, WINDOW_GREY
 from tools.threed.textures import felt, render_coat, yard
 
 from .slab import TILE, slab
@@ -74,7 +75,7 @@ def container_crane(square=False):
     add_block(model, fr, -0.05, 0.05, -0.36, 0.05, low - 0.02, low,
               (150, 34, 34))
     add_block(model, fr, 0.02, 0.13, -0.36, -0.22, low - 0.13, low - 0.03,
-              (150, 172, 255))
+              WINDOW_BLUE)
     add_block(model, fr, 0.0, 0.15, -0.38, -0.2, low - 0.03, low - 0.015,
               (186, 196, 224))
     add_block(model, fr, -0.06, 0.06, -0.15, -0.02, low - 0.06, low - 0.02,
@@ -211,11 +212,11 @@ def office(model, fr):
               (-q, -q + 0.035, -q, q), (q - 0.035, q, -q, q)):
         add_block(model, fr, *t, 0.565, 0.645, band)
         add_block(model, fr, *t, 0.32, 0.365, band)
-    pane, door = (74, 72, 72), (40, 40, 40)
+    door = (40, 40, 40)
     for side, wall in (("s", r), ("p", -r), ("back s", -r), ("back p", r)):
         for z in (0.17, 0.43):
             on_wall(model, fr, side, wall, (-0.18, 0.05), 0.1, z, z + 0.085,
-                    pane)
+                    WINDOW_GREY)
         blue = side in ("s", "back p")
         on_wall(model, fr, side, wall, [0.2], 0.09 if blue else 0.11,
                 DECK if blue else 0.17, 0.27, door if blue else (80, 140, 200))
