@@ -29,7 +29,6 @@ import io
 import os
 import pickle
 import platform
-import random
 import sys
 from collections import defaultdict
 from functools import cache, wraps
@@ -184,9 +183,9 @@ def shaken(what):
     """A model as another CPU may compute it, off in the last digits."""
     if not hasattr(what, "verts"):
         return what
-    what, off = copy.copy(what), random.Random(1)
-    what.verts = [tuple(c + off.uniform(-1e-13, 1e-13) for c in v)
-                  for v in what.verts]
+    what, verts = copy.copy(what), np.array(what.verts)
+    off = np.random.default_rng(1).uniform(-1e-13, 1e-13, verts.shape)
+    what.verts = (verts + off).tolist()
     return what
 
 
