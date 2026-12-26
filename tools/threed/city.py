@@ -110,8 +110,12 @@ def measured(spec: dict, fr: Frame, snow: bool = False) -> Model:
                 continue
         if fence or b["z"] <= LOW and "roof" not in b:
             colour = b["top"]
-            floor = cobbles(fr, colour, TILE / 64) if paved(colour) \
-                else yard(fr, colour, grain=0.35)
+            if "smooth" in b:
+                floor = yard(fr, colour)
+            elif paved(colour):
+                floor = cobbles(fr, colour, TILE / 64)
+            else:
+                floor = yard(fr, colour, grain=0.35)
             plans = [((s0, s1, p0, p1), "back")]
             if min(s1, -s0, p1, -p0) > 0.9 * PLOT and not fence \
                     and paved(colour):
