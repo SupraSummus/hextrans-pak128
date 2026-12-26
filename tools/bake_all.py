@@ -11,7 +11,8 @@ A baker is any `build_pakset.py` (parametric atlases) or `scene.py`
 
 Each baker runs as `python -m <module>`, exactly as a contributor
 would invoke it, and as many at once as there are CPUs (`-j`): no
-baker reads another's output.  `PAK_RENDER=fine` in the environment
+baker reads another's output.  The log gives the time each took, and
+what it printed only if it failed.  `PAK_RENDER=fine` in the environment
 bakes the lit release art instead of the flat art the repository holds
 (`tools/threed/render.py`, `LIGHTING`).
 
@@ -45,10 +46,12 @@ def modules() -> list[str]:
 
 
 def bake(mod: str) -> int:
+    start = time.time()
     run = subprocess.run([sys.executable, "-m", mod], cwd=REPO_ROOT,
                          stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
                          text=True)
-    print(f"=== {mod} ===\n{run.stdout}", end="", flush=True)
+    said = f"  failed:\n{run.stdout}" if run.returncode else "\n"
+    print(f"{time.time() - start:6.1f} s  {mod}{said}", end="", flush=True)
     return run.returncode
 
 
@@ -64,6 +67,7 @@ def main() -> None:
         sys.exit("failed: " + " ".join(failed))
     credits.main()
     render_cache.prune(start)
+    print(f"{time.time() - start:6.1f} s  all {len(mods)}")
 
 
 if __name__ == "__main__":
