@@ -198,7 +198,7 @@ where the tree breaks one, that is debt.
 | terminal, depot | `infrastructure/road_stops/hex_terminals/`, `infrastructure/depots_rail_road_tram/hex_depots/` | `plot.py`, `shelter.py` |
 | harbour | `infrastructure/water_all/hex_water/` | `plot.py` |
 | city building | `cityhouses/hex_work/` | `city.py`, `city_bodies.py`, `city_things.py` |
-| block of flats | `cityhouses/hex_blocks/flats.py` (a kit), `read.py` | `city.py` |
+| block of flats | `cityhouses/hex_blocks/flats.toml` (rows and liveries), `flats.py` (the kit) | `city.py`, `named.py` |
 | one-tile attraction | `special_buildings/hex_landmarks/` | `sites.py`, `plot.py`, `props.py`, `sights.py`, `sculpture.py` (statues) |
 | one-tile station building | `infrastructure/station_buildings/hex_station_buildings/` | `plot.py`, `props.py` |
 | town hall | `special_buildings/townhalls/hex_townhalls/`, `…/hex_palace/` | `sites.py`, `plot.py`, `drawn.py` |
@@ -214,7 +214,7 @@ where the tree breaks one, that is debt.
 The docstring of a one-tile building says which layouts the engine expects.
 The bake of a way or a building also writes the image block of its `.dat`.
 
-A city building is a few lines of `cityhouses/hex_*/specs.json`,
+Any other city building is a few lines of `cityhouses/hex_*/specs.json`,
 one part to a line;
 `python3 -m tools.threed.city_specs` lays the file out again
 after an edit by hand.
