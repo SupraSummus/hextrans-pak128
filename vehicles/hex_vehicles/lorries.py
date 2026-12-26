@@ -9,12 +9,13 @@ loaded, in the paints of its goods (`loads.LOADS`).
 `fit.py` keeps the light and the paints it finds in `specs/lorries.json`."""
 from __future__ import annotations
 
-from tools.threed.special_colours import PLAYER
+from tools.threed.special_colours import LAMP_YELLOW, PLAYER
 
 from .decks import PAINTS, cars, decks
 from .loads import LOADS
 from .parts import box, hull
-from .shapes import made, on, ribs, shape, tank, wheels
+from .shapes import CREAM, GREY, balls, made, on, ribs, shape, tank, \
+    wheels
 
 
 def lamps(tail, nose, z=3, low=3, within=1.4):
@@ -221,6 +222,10 @@ CARRIER = {"roof": BLUE[5], "glass": (192, 192, 192), "post": (162, 98, 6),
            "bed": (229, 189, 1), "rim": (115, 0, 3), "floor": (115, 0, 3),
            "frame": (80, 72, 72), "grille": (114, 76, 69), "tyre": BLACK,
            "hub": (170, 170, 170)}
+
+SNUB = {"cab": BLUE[6], "hood": BLUE[7], "roof": BLUE[5],
+        "glass": (77, 77, 77), "frame": (90, 90, 90), "grille": (30, 30, 30),
+        "tyre": BLACK, "hub": (145, 145, 153), "head": LAMP_YELLOW}
 
 SHAPES = [
     shape(made(11, *mack(0.5), wheels(-18, -11, 5.5), lamps(-22, 9),
@@ -514,4 +519,37 @@ SHAPES = [
           grille=(120, 120, 120), bumper=(204, 204, 204),
           mark=(236, 236, 236), tyre=BLACK,
           hub=(192, 192, 192)),
+    shape(made(12.4, wheels(-14, -9, 13, d=4), lamps(-22, 21, 2.8, 2.2, 2.4),
+               cab(10.4, 20.8, 7.2, 10, window=(1.6, 0.8), low=1.8, up=1.4),
+               box("grille", 20.6, 20.9, 6, 1.8, 3.6),
+               box("frame", -22, 12, 11, 1.4, 2.4),
+               box("skirt", -22, 11, 11.4, 2.4, 3),
+               on("skirt", -17, -6, 3, 4.6),
+               balls(16.4, 12.4, 1.6, 12.4, -14, 1.6)),
+          "PMNV_Cement_Truck_P", **SNUB, skirt=BLUE[2], ball=CREAM),
+    shape(made(11, wheels(0, 7, d=4, within=1),
+               box("frame", -10, 23, 11, 2.4, 3.6),
+               hull("frame", (23, 8, 2.4, 3), (32, 1, 2.4, 3)),
+               hull("frame", (23, 1, 6.4, 7.4), (31, 1, 2.8, 3.6)),
+               box("end", 22.4, 23.2, 7, 3.6, 7),
+               box("end", -10.4, -9.6, 9, 3.6, 5),
+               box("red", -10.3, -9.5, 1.2, 2.6, 3.6, p=4.6),
+               balls(16, 10.5, 1.9, 13.9, -1.7, 14.4)),
+          "PMNV_Cement_Trailer_Slow", frame=BLUE[3], end=(130, 130, 136),
+          tyre=BLACK, hub=(91, 91, 91), ball=CREAM),
+    *(shape(made(11.4, wheels(*at, d=4), on("frame", -tail, 21, 4, 4.8),
+                 box("frame", -tail / 3, 20, 10.8, 2.8, 4.2),
+                 box("well", -tail, 37, 11, 4, 6),
+                 box("end", -tail - 0.2, -tail, 11, 2, 5),
+                 box("leg", 1.2 - tail, 2.2 - tail, 1, 0.8, 3.6, p=5),
+                 box("red", -tail - 0.4, 0.4 - tail, 2, 2.4, 3.4, p=4.4),
+                 balls(15.6, 11.4, 2.9, 14.4, *vats)),
+            name, frame=(222, 215, 215), end=(180, 178, 178),
+            leg=(60, 60, 60), well=GREY[0], tyre=(60, 60, 60),
+            hub=(248, 248, 248),
+            ball=GREY)
+      for name, tail, at, vats in (
+          ("PMNV_Mack_Cement_Trailer_L", 23, (-14.5, -9, -3),
+           (-15, 0.5, 15.5, 30.5)),
+          ("PMNV_Mack_Cement_Trailer_S", 9, (-0.5, 5.5), (-1, 15, 30)))),
 ]

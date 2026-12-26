@@ -6,7 +6,7 @@ from __future__ import annotations
 from types import SimpleNamespace
 from typing import Callable, NamedTuple
 
-from .parts import axles, box, drum
+from .parts import axles, box, drum, vessel
 
 
 class Shape(NamedTuple):
@@ -75,3 +75,14 @@ def shine(s0, s1, wide, high, tall=None, flat=0.4):
     return box("shine", s0, s1, wide + 0.3, high - cut * (tall or wide),
                high - 0.35 * cut * (tall or wide),
                top=1 - 0.65 * (1 - flat))
+
+
+def balls(long, wide, low, high, *at):
+    return [vessel("ball", s, long, wide, low, high) for s in at]
+
+
+# The shades of those of the grey, the cream and the white cement carriers.
+GREY = [(80, 81, 66), (104, 105, 90), (118, 119, 103), (134, 135, 119),
+        (152, 153, 137), (176, 177, 161)]
+CREAM = [(168, 172, 156), (192, 196, 179), (212, 216, 197), (224, 228, 210),
+         (234, 238, 220), (236, 239, 236)]

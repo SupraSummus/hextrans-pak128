@@ -38,7 +38,7 @@ author lit a vehicle in a light of their own.
 
 What carries goods is read once more for its shape (`goods.py`): the
 sections of an open body have a floor `bed` lower than their boards, a
-tank's are `round`, and `vats` are round vessels in a row on a flat wagon.
+tank's are `round`.
 What stands over a ship is its `rig` (`rigging`).
 
 What no single view shows, such as the roundness of an end, the deck of
@@ -406,16 +406,16 @@ def measure_body(sheets: Sheets, keys, prefix) -> dict | None:
              if (read := read_body(sheets, keys, prefix, body))]
     if not found:
         return None
-    _, spec, left = max(found, key=lambda read: read[0])
+    _, spec = max(found, key=lambda read: read[0])
     for sec in spec["sections"]:
         sec.pop("halves", None)
     carries = sheets.family.endswith("cargo") and prefix == "emptyimage"
-    return refined(sheets, keys, left, spec) if carries else spec
+    return refined(sheets, keys, spec) if carries else spec
 
 
 def read_body(sheets: Sheets, keys, prefix, least):
-    """How well it lies, the spec and its `Side`, whose body has only what
-    is as large as `least`."""
+    """How well it lies and the spec; its body has only what is as large as
+    `least`."""
     at_sea = sheets.family.startswith("vehicles/ships")
     def key(h, other):
         return keys.get(f"{prefix}[{h}]") or keys[f"{prefix}[{other}]"]
@@ -481,7 +481,7 @@ def read_body(sheets: Sheets, keys, prefix, least):
         if prefix == "emptyimage" and keys["name"] in HOLDS:
             spec = with_hold(spec, *HOLDS[keys["name"]])
         spec = sharpened(sheets, build, views, spec)
-        return fit(build, views, spec), spec, left
+        return fit(build, views, spec), spec
 
     spec, seams = described(sections)
     out = spec["sections"]
@@ -535,7 +535,7 @@ def read_body(sheets: Sheets, keys, prefix, least):
             for i, roofs in enumerate(zip(*tops))])
         spec = preferred(build, views, spec, near_halves(spec), PLAIN)
     spec = lighted(build, views, spec)
-    return fit(build, views, spec), spec, left
+    return fit(build, views, spec), spec
 
 
 def measured_sections(left: Side, right: Side, width, cuts, level):

@@ -126,7 +126,7 @@ class Fit:
         self.roles = list(dict.fromkeys(
             p[0] for p in spec["parts"] if not p[0].startswith("load")))
         body = parts.build(spec | {"paints": {
-            r: (i, 0, 0) for i, r in enumerate(self.roles)}})
+            r: (i, 150, 0) for i, r in enumerate(self.roles)}})
         shown = body.shown
         body.shown = lambda paint, *how: (
             paint[0], shown((150, 150, 150), *how)[0], 0)
@@ -171,7 +171,8 @@ class Fit:
         seen, out = self.look(measures), []
         for name, refs in self.refs.items():
             paints = self.paints(name, seen)
-            table = np.array([paints[r] for r in self.roles] + [[SKY] * 3])
+            table = np.array([np.atleast_2d(paints[r]).mean(0)
+                              for r in self.roles] + [[SKY] * 3])
             glow = np.array([r in ("red", "head") for r in self.roles]
                             + [True])
             for h, ref in refs.items():

@@ -144,26 +144,12 @@ The drum of a concrete mixer is a barrel of one width
 a single stake (`Sentinel_Wood_Lorry`) stands in the middle of the deck,
 the Talgo coaches (`TalgoRegionalCar`) are drawn in at their ends
 more than pak128's,
-and the bonnet of `SK_Mail_Truck_1` is a wedge.
+and the bonnet of `SK_Mail_Truck_1` and `RVg-KS_4510-69` is a wedge
+(written in parts both looked less like pak128's).
 Each coach is lit as its own drawing (`measure.daylight`),
 so one may be a little brighter in the sun than the next.
 Next move: let `measure.end_walls` raise a section
 that the view from behind shows higher than the side view does.
-
-**Two descriptions of a vehicle.**
-Written is a vehicle whose nose or bonnet sections cannot draw:
-the private cars (`cars.py`), six buses and mail vans (`buses.py`),
-26 heads and tails of trains (`heads.py`),
-40 lorries, tractors and trailers (`lorries.py`),
-19 steam engines (`steam.py`),
-11 tank wagons, one with steel beams and one with cars (`wagons.py`)
-and a part of 25 others, such as a face or a pantograph (`mended.py`).
-The rest is measured (`measure.py`), and stays so where it looks right.
-The seven with a row of round vessels (`goods.other_vats`,
-such as `PMNV_Cement_Truck_P`) stand too deep in a box for a floor.
-
-Next move: write the seven too if a part gets the shades of a ball:
-then `other_vats`, `humps_of` and `crowns` go.
 
 **Written sides look plain.**
 Pak128 shades their pixels one by one, and no rule gives that back:

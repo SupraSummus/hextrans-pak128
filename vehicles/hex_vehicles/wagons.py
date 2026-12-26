@@ -8,8 +8,8 @@ from itertools import product
 from tools.threed.special_colours import PLAYER
 
 from .decks import PAINTS, cars, decks
-from .parts import box, drum
-from .shapes import made, on, shape, shine, tank, wheels
+from .parts import box, drum, vessel
+from .shapes import GREY, balls, made, on, shape, shine, tank, wheels
 
 BLUE, _ = PLAYER                # from the darkest
 BLACK = (0, 0, 0)
@@ -64,7 +64,74 @@ def large(*things, frame=(-18, 25.5)):
 
 LARGE = {"shine": (212, 212, 212), "wheel": BLACK, "bogie": (52, 52, 52)}
 
+
+
+def early(*things):
+    """A short flat wagon on two axles."""
+    return made(11, wheels(9, 21, d=3.6), box("floor", 4, 26, 11, 2.6, 3.8),
+                *things)
+
+
+EARLY = {"floor": (92, 66, 26), "tyre": (12, 12, 11), "hub": (78, 78, 78)}
+WOOD = [(34, 25, 8), (70, 50, 12), (112, 80, 18), (150, 112, 36)]
+
 SHAPES = [
+    shape(early(box("board", 4, 26, 11, 3.6, 5),
+                box("board", 4, 5, 10, 4, 6), box("board", 25, 26, 10, 4, 6),
+                *(vessel("can", 6.4, 2, 2.2, 4, 8.4, "can", row=(7, 2.9),
+                         **side) for side in ({}, {"p": 3}))),
+          "milk_00_bottled_milk_wagon", **EARLY, board=(62, 44, 18),
+          can=[(48, 46, 44), (92, 92, 94), (150, 150, 154),
+               (232, 238, 238)]),
+    shape(early(box("board", 4, 26, 9, 3.6, 4.6),
+                on("hoop", 4, 26, 4.4, 5.2, -0.6),
+                *(vessel("barrel", s, 9.8, 8, 3.6, 9.6) for s in (10, 20)),
+                *(box("hoop", s - 0.5, s + 0.5, 8.4, 3.4, 9.8, r=1)
+                  for s in (10, 20))),
+          "milk_01_twin_barrel_wagon", **EARLY, board=(44, 34, 20),
+          hoop=(96, 98, 104), barrel=WOOD),
+    shape(early(box("board", 4, 26, 9, 3.6, 4.6),
+                vessel("barrel", 5.9, 3.4, 4.2, 3.8, 9.2, "can", p=2.3,
+                       row=(6, 3.6)),
+                on("rail", 4, 26, 3, 4.2), on("rail", 4, 26, 5.4, 6.2),
+                box("rail", 4, 5, 1, 4, 8, p=4.8, row=(2, 21))),
+          "fluid_00_Wood_Barrels_Wagon", **EARLY, board=(40, 37, 32),
+          rail=(72, 72, 76), barrel=WOOD),
+    shape(early(box("board", 4, 26, 9, 3.6, 4.6),
+                on("rail", 4, 26, 4, 4.8),
+                *(vessel("tank", s, 8.8, 9, 3.8, 11.6, "can")
+                  for s in (9.6, 20.4))),
+          "fluid_01_Iron_Tanks_Wagon", **EARLY, board=(52, 40, 26),
+          rail=(76, 78, 84), tank=[(38, 42, 36), (46, 52, 44), (56, 66, 54),
+                                   (68, 78, 62)]),
+    shape(made(12, wheels(-15, -11, 19, 23, d=3, paints=("wheel",)),
+               box("under", -18, 26, 11, 1, 3.4),
+               box("sill", -18, 26, 12, 3.4, 4.4),
+               box("side", -18, 26, 11, 4.4, 8),
+               box("sill", -18, -17, 1, 4, 10, p=5.4, row=(2, 43)),
+               balls(14, 12, 2.7, 15.3, -10, 4, 18)),
+          "Cement_Carrier_Fast", under=BLACK, wheel=(76, 76, 76),
+          sill=(96, 132, 167), side=(221, 221, 220),
+          ball=[(139, 166, 166), (158, 180, 180), (182, 198, 198),
+                (204, 215, 215), (224, 229, 231), (240, 242, 244)]),
+    shape(made(12.4, wheels(-14, -9, 16, 21, d=3, paints=("wheel",)),
+               box("under", -19, 26, 11.4, 1.6, 3),
+               box("well", -18.5, 25.5, 11, 3, 5),
+               box("red", -19.3, -18.5, 1.2, 2.4, 3.4, p=5),
+               balls(15.5, 12.4, 1, 12.1, -11, 5, 19)),
+          "Cement_Waggon_0", under=BLACK, wheel=(116, 116, 116),
+          well=GREY[0], ball=GREY),
+    shape(made(10.5, wheels(-12.5, -1, 9.5, 20.5, d=3),
+               box("well", -18, 25, 10, 1.6, 5.4),
+               box("well", 24, 25, 10, 4, 8), box("well", -18, -17, 10, 4, 8),
+               box("end", -20, 27, 2, 2.4, 4),
+               balls(8, 10.5, 2.7, 11, -12, -1, 9.6, 20.3),
+               *(vessel("band", s, 8.4, 10.9, 5, 6.4)
+                 for s in (-12, -1, 9.6, 20.3))),
+          "Cement_Waggon_1", well=(42, 40, 38), end=(120, 112, 106),
+          tyre=(62, 58, 54), hub=(108, 104, 97), band=(118, 34, 32),
+          ball=[(78, 60, 56), (109, 94, 88), (137, 128, 121),
+                (165, 157, 149), (194, 187, 178), (240, 237, 231)]),
     shape(small(-6, 26, tank(-4, 21.8, 8.4, 5.8, 12.8),
                 box("dome", 7.4, 10.6, 3, 12.4, 14),
                 box("under", 2, 4, 9.4, 5, 10),
