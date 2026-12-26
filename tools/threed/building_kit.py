@@ -24,7 +24,10 @@ from .render import (
 from .solids import Frame, add_face, add_solid
 
 # The wall away from the sun gets 0.7 of the light of the other, as in
-# pak128 (TODO.md, "pak128 is lit from lower").
+# pak128.  Its flat tops are only 1.06 times as bright as the sunny wall,
+# not our 1.21, but the paints make up for that, and with a lower sun
+# `square_diff` gets no better.  The release bake adds to this light by
+# itself (`render.Lighting.lift`).
 AMBIENT = 0.55
 # No wall takes all of the light, so 255 comes out grey: a white wall has
 # this paint, which shows as 255 on the brightest one.  A flat top takes
