@@ -1,11 +1,12 @@
 """The model of a block of flats.
 
-pak128 put its 504 blocks together from one kit: four plans, under a flat
+pak128 put its 504 blocks together from one kit: five plans, under a flat
 or a gabled roof, with rails or closed parapets on the balconies, a storey
 higher every six levels, in a dozen colours.  A spec says which of these:
 
     kind      "terraces": wings that end a storey lower, with a terrace on
-              each; "boxes": galleries all along, half of every second storey
+              each; "oriels": the same over the ground floor only;
+              "boxes": galleries all along, half of every second storey
               closed; "loggias": galleries between two end walls; "piers":
               two piers in front and a balcony between them, one behind
               and a balcony on either side
@@ -52,6 +53,7 @@ DEEP = 1            # how far the glass stands back from the wall
 PARAPET, RAIL = 6, 5    # high
 RIM = 5             # of a flat roof, over the last ceiling, and
 LOW = 3.5           # the roof itself
+HUT = 20, 11, 8     # the middle of the stair head, and its top
 
 # Double windows and doors, from the left; a single one, and where they are
 # over the floor.
@@ -160,12 +162,13 @@ class Side:
             (a0, b0), (a1, b0), (a1, b1), (a0, b1))], self.paint[colour],
             outward=self.at(a0, b0, h - 9), shader=shader)
 
-    def rail(self, end: int, at, u0, u1, h, closed: bool):
-        """In front of a balcony or round a terrace whose floor is at `h`."""
+    def rail(self, end: int, at, u0, u1, h, closed: bool, top=None):
+        """In front of a balcony or round a terrace whose floor is at `h`;
+        a parapet has its `top` in the colour of another part."""
         if closed:
             t = 1.5 * (end or 1)
             self.box(*((at - t, at, u0, u1) if end else (u0, u1, at - t, at)),
-                     h - 1, h + PARAPET, self.edge)
+                     h - 1, h + PARAPET, self.edge, top)
             return
         local, m, plain = self.fr.local, self.m, self.plain
         colour = np.array(self.paint["rail"], float)
@@ -188,9 +191,9 @@ class Side:
 
     def balcony(self, a0, a1, b0, b1, h, closed, ends=(-1, 1)):
         self.box(a0, a1, b0, b1, h - 1.5, h, self.edge, "floor")
-        self.rail(0, b1, a0, a1, h, closed)
+        self.rail(0, b1, a0, a1, h, closed, "floor")
         for end in ends:
-            self.rail(end, (a0, a1)[end > 0], b0, b1, h, closed)
+            self.rail(end, (a0, a1)[end > 0], b0, b1, h, closed, "floor")
 
 
 def slope(b):
@@ -282,7 +285,7 @@ def cobbles(side: Side, colour):
     return shader
 
 
-# --- The four plans -----------------------------------------------------------
+# --- The plans ----------------------------------------------------------------
 
 def terraces(model, fr, spec, plain):
     top = FIRST + STOREY * spec["storeys"]
@@ -290,6 +293,7 @@ def terraces(model, fr, spec, plain):
     paint = spec["paint"]
     floors = [FIRST + STOREY * k for k in range(spec["storeys"])]
     last = floors[-1]
+    foot = FIRST - 1.5 if spec["kind"] == "oriels" else 0
     plinth = ([(-99, 99, 0, FIRST)], paint["plinth"])
     for back in (False, True):
         side = Side(model, fr, paint, back=back, mirror=spec["turned"],
@@ -304,11 +308,15 @@ def terraces(model, fr, spec, plain):
                   windows(-26, floors=[last], sill=0))
         side.wall(-1, -8, 16, 24, last, (high, top), "wall")
         # The wing and its terrace.
-        side.wall(0, 32, -32, -8, 0, last, "accent", windows(
-            -26, floors=[f - STOREY for f in floors]))
-        side.wall(1, -8, 24, 32, 0, last, "accent")
-        side.wall(-1, -32, 16, 32, 0, last, "accent")
-        side.level(-32, -8, 16, 32, last, "floor")
+        side.wall(0, 32, -32, -8, foot, last, "accent", windows(-26, floors=[
+            f - STOREY for f in floors if f - STOREY > foot]))
+        side.wall(1, -8, 24, 32, foot, last, "accent")
+        side.wall(-1, -32, 16, 32, foot, last, "accent")
+        if foot:
+            side.wall(0, 24, -32, -8, 0, foot, "wall", (), [plinth])
+            side.wall(-1, -32, 16, 24, 0, foot, "wall", (), [plinth])
+        side.level(-32, -8, 16, 32, last, "floor",
+                   None if plain else tiled(side, paint["floor"]))
         side.rail(0, 32, -32, -8, last, closed)
         side.rail(-1, -32, 16, 32, last, closed)
         side.rail(1, -8, 24, 32, last, closed)
@@ -357,7 +365,7 @@ def galleries(model, fr, spec, plain):
             *windows(-26, -6, 15, floors=floors, sill=0)], [plinth])
         end_wall(side, 1, -8, 24, top, gable,
                  [plinth, *stairs_zones(side, top)])
-        for k, f in enumerate(floors):
+        for k, f in enumerate(floors, spec["turned"]):
             last = f == floors[-1]
             if spec["kind"] == "loggias":
                 a = 32 if last else 30
@@ -426,9 +434,16 @@ def piers(model, fr, spec, plain):
     for end in (-1, 1):
         end_wall(two, end, -8, 24, top, gable, [], frames)
         two.wall(end, 32 * end, 24, 32, porch - 20, high, "wall")
+        two.wall(end, 32 * end, 12, 24, top, high, "wall")
     plain_top = Side(model, fr, paint, plain=plain)
-    parts = [(-32, 32, -6, 22)]
     if gable:
+        # Over a pier the slope ends at the slab that covers it.
+        parts, cuts = [], (-32, -12, -10, 10, 12, 32)
+        for a0, a1 in zip(cuts, cuts[1:]):
+            middle = abs(a0 + a1) / 2
+            ends = [12 if middle < 12 else 22, 12 if middle > 10 else 22]
+            back, front = ends[::-1] if spec["turned"] else ends
+            parts.append((a0, a1, 2 * MIDDLE - back, front))
         body(plain_top, parts, top, True)
         for side, spans in ((one, [(-12, 12)]), (two, [(-32, -10), (10, 32)])):
             for a0, a1 in spans:
@@ -450,8 +465,8 @@ def piers(model, fr, spec, plain):
                     None if plain else tiled(side, paint["roof"]))
 
 
-PLANS = {"terraces": terraces, "boxes": galleries, "loggias": galleries,
-         "piers": piers}
+PLANS = {"terraces": terraces, "oriels": terraces,
+         "boxes": galleries, "loggias": galleries, "piers": piers}
 
 
 def on_top(side: Side, spec):
@@ -459,18 +474,20 @@ def on_top(side: Side, spec):
     top = FIRST + STOREY * spec["storeys"]
     end = spec["top"][0]
     if spec["roof"] == "gable":
+        # Pipes of one height, whose feet are down the slope.
+        ridge = top + slope(24)
         for k in (8, 12, 16):
             a, b = 30 * end, MIDDLE + k * spec["top"][1]
-            h = top + slope(24) - slope(b)
-            side.box(a - 1.2, a + 1.2, b - 1.2, b + 1.2, h - 1, h + 9, "pipe")
+            side.box(a - 1, a + 1, b - 1, b + 1, ridge - slope(b) - 1,
+                     ridge + 3, "pipe")
             if spec["kind"] != "piers":
-                side.box(a - 1.6, a + 1.6, b - 1.6, b + 1.6, h + 9.5, h + 11,
-                         "soot")
+                side.box(a - 1.2, a + 1.2, b - 1.2, b + 1.2, ridge + 4.5,
+                         ridge + 6, "soot")
         return
-    a = 17.5 if end > 0 else -21.5
-    b = 9.5 if spec["kind"] == "terraces" else 6
-    side.box(a - 5, a + 5, b - 5, b + 5, top + 1, top + 10, "wall", "hut")
-    side.wall(1, a + 5.1, b - 3, b + 1, top + LOW, top + 9, "frame")
+    a, b, high = HUT
+    a *= end
+    side.box(a - 5, a + 5, b - 5, b + 5, top + LOW, top + high, "wall", "hut")
+    side.wall(1, a + 5.1, b - 1, b + 1, top + LOW, top + high - 1, "soot")
 
 
 def flats(spec: dict, face: str, snow: bool = False,
