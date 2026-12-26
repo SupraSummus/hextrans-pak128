@@ -98,6 +98,11 @@ What is left, the most seen first:
 - the rim of the roofs of the flats is greyer
   than the white line pak128 drew along the outer edge
   (`hex_blocks/read.py` takes one colour for the whole rim);
+- in winter the beds of `IND_02_01` and the vines of `IND_03_02`
+  lie under snow, where pak128 leaves them bare,
+  the basin of `RES_03_39` fills up to a mound,
+  and snow lies on every balcony of `RES_06_60`
+  (`sheltered` keeps it off a body);
 - signs that cannot be read in the original stay rectangles
   (`COM_00_05`, `COM_00_21`, `COM_01_21`, `COM_06_04`, `IND_07_18`).
 
