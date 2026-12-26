@@ -146,6 +146,9 @@ the Talgo coaches (`TalgoRegionalCar`) are drawn in at their ends
 more than pak128's,
 and the bonnet of `SK_Mail_Truck_1` and `RVg-KS_4510-69` is a wedge
 (written in parts both looked less like pak128's).
+The small names on some old aircraft (`SAC-Lockheed_Constellation_128_set`)
+are specks, and the star on the fin of the IL-76 is on one side only,
+as `measure_plane.marked` keeps what a second view shows too.
 Each coach is lit as its own drawing (`measure.daylight`),
 so one may be a little brighter in the sun than the next.
 Next move: let `measure.end_walls` raise a section
@@ -164,19 +167,6 @@ Trains are placed by `sw`, as the coaches are, so that they couple,
 the private cars by `ne` (`fit.start`).
 Next move: place each by its front, a quarter of an edge ahead,
 as the engine wants it.
-
-**Lettering on vehicles.**
-A band keeps a stretch of another colour from one pixel on,
-so large letters can be read from the side ("IORE" on the ore train),
-but in the slanted headings of the hex view, of 64 px to a unit,
-the strokes fall between the pixels.
-The `marks` of an aircraft, read off its sides, fin and wings, do the same:
-"COOLED", "TWA" and "AIRBUS" read in the headings along the rows
-and are a line of specks in the steep ones.
-A mark is kept if a second view shows it too (`measure_plane.marked`),
-so the star on the fin of the IL-76 is on one side only.
-Next move: a mark of its own in the spec, as `lamps` are:
-a text with its place and colour, drawn a pixel wide in every heading.
 
 **The houses of ships are boxes.**
 `vehicles/hex_vehicles/ship.py` gives each house a width

@@ -48,6 +48,20 @@ def light(normal, sun=HEX_SUN_DIR) -> float:
     return wall + (1.0 - wall) * max(z, 0.0)
 
 
+# Letters five pixels high, the rows of each from its top.
+LETTERS = {letter: rows.split("|") for letter, rows in {
+    "A": " # |# #|###|# #|# #", "B": "###|# #|## |# #|###",
+    "C": " ##|#  |#  |#  | ##", "D": "## |# #|# #|# #|## ",
+    "E": "###|#  |## |#  |###", "I": "#|#|#|#|#",
+    "K": "# #|# #|## |# #|# #", "L": "#  |#  |#  |#  |###",
+    "M": "#   #|## ##|# # #|#   #|#   #", "O": "###|# #|# #|# #|###",
+    "P": "###|# #|###|#  |#  ", "R": "## |# #|## |# #|# #",
+    "S": " ##|#  | # |  #|## ", "T": "###| # | # | # | # ",
+    "U": "# #|# #|# #|# #|###", "1": " #|##| #| #| #",
+    "3": "###|  #| ##|  #|###", "9": "###|# #|###|  #|###",
+    " ": " | | | | "}.items()}
+
+
 class Shades(tuple):
     """The colours of a round thing, in equal shares of what one sees of
     it, from dark to light: a face shows the one of its place on a ball,
@@ -77,6 +91,7 @@ class Body:
 
     def __init__(self):
         self.faces: list[tuple] = []
+        self.words: list[tuple] = []
         self.shown = sunlit
 
     def face(self, pts, colour, outward=None) -> None:
@@ -104,9 +119,52 @@ class Body:
             colour = tuple(colour)
         self.faces.append((np.array(pts), np.array(n), colour))
 
+    def write(self, word: str, s, p, z, colour) -> None:
+        """The `word` on the flank at `p`, its middle at `s`, its foot at
+        `z`.  Its strokes are a pixel wide in every view, as one that is of
+        the size of the thing falls between the pixels in most of them."""
+        self.words.append((word, s, p, z, tuple(colour)))
+
+    def lettered(self, turn, view) -> list[tuple]:
+        """The dots of all the words that `view` shows, each a pixel, as
+        `(corners, colour)`.  A word stays within the length of the thing,
+        and is left out where it is longer."""
+        along, up = (view.screen(turn(np.array(way)), 0, 0)
+                     for way in ((1.0, 0.0, 0.0), (0.0, 0.0, 1.0)))
+        if not self.words or abs(along[0]) < 1e-6:
+            return []
+        pixel, line, out = 1 / along[0], abs(1 / up[1]), []
+        ends = [f(pts[:, 0].min() if f is min else pts[:, 0].max()
+                  for pts, *_ in self.faces) for f in (min, max)]
+        for word, s, p, z, colour in self.words:
+            rows = [" ".join(LETTERS[c][k] for c in word) for k in range(5)]
+            half = len(rows[0]) / 2 * abs(pixel)
+            facing = turn(np.array((0.0, math.copysign(1, p), 0.0)))
+            if dot(facing, view.to_camera()) <= 0 \
+                    or 2 * half > ends[1] - ends[0]:
+                continue
+            s = min(max(s, ends[0] + half), ends[1] - half)
+            left = s - len(rows[0]) / 2 * pixel
+            # onto whole pixels, so that no edge of a dot is where one is
+            # sampled, nor half a pixel off, which a slope of 1:2 leads to
+            x, y, _ = view.screen(turn(np.array((left, p, z))), 0, 0)
+            left += (round(x) - x) * pixel
+            z += (y - round(y) + 0.25) * line
+            for k, row in enumerate(rows):
+                for i, mark in enumerate(row):
+                    if mark == "#":
+                        a, b = (left + (i + d) * pixel for d in (0, 1))
+                        low, high = (z + (4 - k + d) * line for d in (0, 1))
+                        out.append((turn(np.array(
+                            [(a, p, low), (b, p, low), (b, p, high),
+                             (a, p, high)])), colour))
+        return out
+
     def add(self, other: Body, s=0.0, p=0.0, z=0.0) -> None:
         """All of `other`, moved."""
         self.faces += [(pts + (s, p, z), n, c) for pts, n, c in other.faces]
+        self.words += [(word, s + a, p + b, z + c, colour)
+                       for word, a, b, c, colour in other.words]
 
     def solid(self, bottom, top, colour, top_colour=None) -> None:
         """Between two rings of as many points."""
@@ -177,9 +235,11 @@ class Body:
             colours.append(lit(colour.of(normal, eye, sun), 1.0)
                            if isinstance(colour, Shades)
                            else self.shown(colour, own, normal, sun))
+        dots = self.lettered(spun, view)
         # rounded, for the last bit of a sine differs from CPU to CPU
-        return (pts[seen].round(9),
-                np.array(colours, np.uint8).reshape(-1, 3))
+        return (np.concatenate([pts[seen], *([q] for q, _ in dots)]).round(9),
+                np.array(colours + [lit(q, 1.0) for _, q in dots],
+                         np.uint8).reshape(-1, 3))
 
     def draw(self, heading: str, camera: SpriteCamera) -> np.ndarray:
         view = hex_view(HexGeom())

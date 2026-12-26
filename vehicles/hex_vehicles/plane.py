@@ -63,6 +63,13 @@ NOSES = {
     "low": ((0.86, 1.0, 0.0), (0.91, 0.80, -0.20), (0.95, 0.50, -0.46),
             (0.98, 0.30, -0.62), (1.0, 0.12, -0.70)),
 }
+# What is written on them in the place of smeared marks of about the same
+# paint: `(word, its middle, its foot over the axis, paint)`.
+WORDS = {**{name: ("COOLED", s, up, (250, 250, 250)) for name, s, up in (
+    ("A300-600C", 0.16, -0.02), ("A310-200C", 0.2, -0.03),
+    ("A330-200f_cooled", 0.18, -0.045), ("A350-900f_cooled", 0.35, -0.035),
+    ("A380-800C", 0.26, -0.035))},
+    "A300-600ST": ("AIRBUS", 0.33, -0.015, (57, 94, 124))}
 VISOR = 6
 THICK = 0.022           # of a wing at its root, twice that of its tip
 KNEE = 0.38             # of the span: the back edge of a wing bends there
@@ -234,6 +241,11 @@ class Skin:
             m.face(pts, colour, ((a + b) / 2, 0.0, self.z))
 
 
+def bright(colour, ink) -> bool:
+    """Whether they are both light or both dark."""
+    return (sum(colour) > 420) == (sum(ink) > 420)
+
+
 def engines(name: str) -> tuple:
     """Their kind and places."""
     return next((kind, places) for pattern, kind, places in ENGINES
@@ -277,7 +289,8 @@ def build(name: str, spec) -> Body:
     if spec["hump"]:
         a, b, rise = spec["hump"]
         tubes.append([(s, 0.0, z + up, 0.8 * wide * f, r * f) for s, up, f in
-                      ((a - 0.14, 0.0, 0.9), (a + 0.02, rise, 1.0), (b, rise, 1.0),
+                      ((a - 0.14, 0.0, 0.9), (a + 0.02, rise, 1.0),
+                       (b, rise, 1.0),
                        (b + 0.03, 0.4 * rise, 0.9),
                        (b + 0.05, -0.1 * r, 0.7))])
         m.tube(tubes[1], lambda i, angle: polish(shade(VISOR, math.pi / 2)))
@@ -289,9 +302,15 @@ def build(name: str, spec) -> Body:
                            (2 * up - 1) * r - high / 2,
                            (2 * up - 1) * r + high / 2, tuple(colour))
     marks = spec["marks"]
+    word, middle, foot, ink = next((v for k, v in WORDS.items() if k in name),
+                                   (None, 0, 0, None))
     for side, seen in ((1, "port"), (-1, "starboard")):
         for a, b, low, high, colour in marks[seen]:
-            skin.patch(m, side, a, b, low, high, polish(colour))
+            if not (word and abs(a - middle) < 0.23 and high < 0.05
+                    and bright(colour, ink)):
+                skin.patch(m, side, a, b, low, high, polish(colour))
+        if word:
+            m.write(word, *skin.at(side, middle, foot, 0.006), ink)
 
     # The wing, its measured edges carried on to the axis.
     span = spec["span"]

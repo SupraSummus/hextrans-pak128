@@ -15,7 +15,7 @@ from tools.threed.special_colours import (
 from tools.threed.sprite_kit import Body
 
 from . import body, wuppertal
-from .parts import PIXEL, box, hull, put
+from .parts import PIXEL, box, hull, put, text
 
 
 EAVE, LEDGE = 0.02, 0.063
@@ -111,6 +111,17 @@ def reims(lamp):
                 (88, 102, 112), 6, (lamp, 1.4, 2.6), less=3)
 
 
+WHITE, NAVY = (250, 250, 250), (36, 75, 103)
+
+
+def lettered(word, p, ink, ground, foot, s0, s1, z0, z1, **side):
+    """A word in the place of its smeared letters, over which goes a board
+    of the paint of the `ground`, from `s0` to `s1` and `z0` to `z1`."""
+    return Mended(more=(
+        box(ground, s0, s1, 0.2, z0, z1, p=p, **side),
+        text(ink, word, (s0 + s1) / 2, foot, p + 0.3, **side)))
+
+
 VEHICLES = {
     **{name: Mended(*ends) for name, ends in wuppertal.ENDS.items()},
     # Pantographs too small to tell what kind they are.
@@ -151,6 +162,18 @@ VEHICLES = {
         box((225, 225, 225), -2, 6, 12.1, 5.4, 8.6),
         box((78, 78, 78), -1.2, 5.2, 12.3, 3, 8.6)))
        for car in (1, 2, 3, 6, 7, 8)},
+    "LKAB_IORE_Front": lettered("LKAB", 6.5, WHITE, NAVY, 5, -40, -17,
+                                4.4, 11.2),
+    "LKAB_IORE_Back": lettered("IORE", 6.5, WHITE, NAVY, 5, 1, 24,
+                               4.4, 11.2),
+    "Renfe_252_Altaria": lettered("ALTARIA", 6, (24, 24, 24),
+                                  (168, 168, 168), 3.4, -8, 15, 3.4, 7.4),
+    "TGV_Post_Car_A": lettered("LA POSTE", 6, (214, 214, 214), (0, 0, 0),
+                               4.4, -14, 20, 3.4, 9.6),
+    "Renfe_Series_319.300_(Player_Colors)": lettered(
+        "319", 6, WHITE, (22, 22, 22), 4, 3, 17, 3, 9, only=1),
+    "milk_09_bordens_milk_wagon": lettered(
+        "MILK", 6, (36, 75, 103), (166, 166, 166), 5, -11, 19, 4, 11),
     "Silver_City_Comet_Car": Mended(more=(
         box((118, 118, 118), -4.5, 0.5, 4, 10.8, 11.4, row=(2, 12)),)),
     "TalgoRegionalCar": Mended(more=(
