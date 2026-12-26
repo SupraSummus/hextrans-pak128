@@ -20,7 +20,7 @@ from tools.threed.sprite_diff import Sprite
 from tools.threed.sprite_kit import bake_headings, objects
 
 from . import bikes, body, cars, mended, named, parts, plane, sail, ship, \
-    steam, team
+    steam
 from .loads import churned, goods_of
 from .shapes import Shape, specs
 
@@ -59,13 +59,9 @@ TABLES = {"citycars": Table("citycars", "image", cars.SHAPES),
 
 # What is of parts too thin to be found in a drawing.
 BY_HAND = {**{name: partial(sail.model, name) for name in sail.SHIPS},
-           **{name: partial(bikes.model, name) for name in bikes.BIKES},
-           "Horse_Carriage_For_2_public": team.fiacre}
+           **{name: partial(bikes.model, name) for name in bikes.BIKES}}
 # What has something by hand on or in place of a measured body.
-PARTLY = {name: partial(own.build, name)
-          for own, names in ((mended, mended.VEHICLES),
-                             (team, (*team.TEAMS, *team.CARRIAGES)))
-          for name in names}
+PARTLY = {name: partial(mended.build, name) for name in mended.VEHICLES}
 
 # The height of the wheels a monorail hangs from: under the middle of its
 # beam, so that the near edge of it, `BEAM_W` nearer, hides their tops.

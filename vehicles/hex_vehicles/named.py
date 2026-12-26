@@ -26,6 +26,7 @@ from __future__ import annotations
 import math
 import tomllib
 from functools import lru_cache, partial
+from itertools import product
 from pathlib import Path
 
 import numpy as np
@@ -484,10 +485,54 @@ def milk_churns(k):
                   ("churn", "lid"))
 
 
+def animals(k):
+    """Two draught animals abreast, `apart`, their chest at `to`: the back
+    `high`, the top of the head at `poll`; the higher it is, the steeper the
+    neck, which is always as long."""
+    s0, s1, wide, back, poll = (
+        k[n] for n in ("from", "to", "wide", "high", "poll"))
+    coat, mane, half = k["paint"], k["mane"], k["apart"] / 2
+    long, belly = s1 - s0, 0.62 * back
+    girth, rise = back - belly, poll - back
+    brow = s1 + math.sqrt((0.4 * long) ** 2 - rise ** 2)
+    hip, neck, chin = s0 + 0.35 * long, s1 - 0.18 * long, poll - 0.8 * girth
+    middle = [
+        hull(coat, (s0, 0.7 * wide, belly, back), (s1, wide, belly, back),
+             r=1, corner=4),
+        box(f"{coat} gap", s0 + 0.5, s1 - 0.5, 0.95 * wide, belly - 0.1,
+            belly + 0.35 * girth),
+        *(box("black", s, s + 1, wide + 0.4, belly - 0.1, back + 0.2, r=1,
+              corner=4) for s in (hip, neck)),
+        box("black", hip, neck, wide + 0.4, belly + 0.35 * girth,
+            belly + 0.55 * girth),
+        hull(coat, (neck, 0.8 * wide, belly + 0.2 * girth, back),
+             (brow, 0.6 * wide, chin, poll), r=0.7),
+        hull(mane, (neck, 0.3 * wide, back - 1, back + 0.6),
+             (brow, 0.3 * wide, poll - 1, poll + 0.6)),
+        hull(coat, (brow - 0.5, 0.6 * wide, chin, poll),
+             (brow + 0.17 * long, 0.45 * wide, chin - 0.8 * girth,
+              poll - 0.6 * girth), r=0.7),
+        box(mane, s0 - 0.06 * long, s0 + 0.02 * long, 0.3 * wide,
+            0.35 * back, 0.9 * back)]
+    paired = [
+        hull(paint, (s - 0.04 * long, 0.3 * wide, low, high),
+             (s + 0.04 * long, 0.3 * wide, low, high), p=way * 0.3 * wide)
+        for at, way in product((s0 + 0.09 * long, s1 - 0.13 * long), (-1, 1))
+        for paint, step, low, high in (
+            (f"{coat} gap", 0, 0.25 * back, belly + 1),
+            (k.get("shank", coat), 1, 1, 0.3 * back), ("black", 1, 0, 1))
+        for s in [at + step * 0.06 * long * way]]
+    if "horns" in k:
+        paired += [box(k["horns"], brow, brow + 0.18 * long, 0.8, poll - 1,
+                       poll, p=way * 0.45 * wide) for way in (-1, 1)]
+    return [[*part, more | {"p": half + more.get("p", 0)}]
+            for *part, more in middle + paired]
+
+
 KINDS = {"shell": shell, "tank": partial(shell, of=Tank), "bed": bed,
          "posts": posts, "beam": beam, "logs": logs, "coils": coils,
          "stack": stack, "churns": milk_churns, "globes": globes,
-         "cars": cars}
+         "cars": cars, "animals": animals}
 
 
 # --- What it runs on ---------------------------------------------------------
