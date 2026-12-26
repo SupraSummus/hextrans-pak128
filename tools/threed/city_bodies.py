@@ -38,8 +38,9 @@ those of the spec's `paint`, by name.
               height `z` or each of a list, `size`; `rim` and `hood` are
               painted round and over the glass, `shutters` `(width, colour)`
               beside it, `glass` its colour if that is not the paint `glass`,
-              and null where one looks through, under an arcade; a later one
-              is painted over an earlier
+              and null where one looks through, under an arcade; `lit` is
+              the share of them lit by night, if not all; a later one is
+              painted over an earlier
     depth     of a window, how far its glass lies behind the wall, 0 by
               default: 1 for a sash in its reveal, 5 for a loggia.  `jamb`
               and `sill` are the colours beside and under it if not the
@@ -166,7 +167,7 @@ def slates(fr: Frame, colour):
         n = hash_noise01(sx.astype(np.uint32), sy.astype(np.uint32))
         k = 0.88 + 0.1 * n + 0.1 * cloud(s, p, 0.3)
         k[np.abs(p) / 0.04 % 1 > 0.7] *= 0.93
-        return colour * k[:, None], np.ones(len(s), bool)
+        return grained(colour, k), np.ones(len(s), bool)
     return shader
 
 
@@ -506,9 +507,17 @@ class Body:
                        paint[g["rim"]], arch)]
         if g.get("depth"):
             return [*parts, (u0, u1, low, high, None, arch)]
-        glass = g.get("glass", "glass")
-        return [*parts, (u0, u1, low, high, glass and paint[glass], arch),
+        return [*parts, (u0, u1, low, high, self.glass(g, u0, low), arch),
                 *self.bars(g, u0, u1, low, high)]
+
+    def glass(self, g: dict, u, low):
+        """The colour of one window; if it is not in the share of them that
+        is `lit`, one that no grain makes that of a lit one."""
+        glass = g.get("glass", "glass")
+        colour = glass and self.paint[glass]
+        dark = "lit" in g and hash_noise01(
+            *(np.array([int(v)]) for v in (u, low)))[0] >= g["lit"]
+        return (*colour[:2], colour[2] - 4) if dark else colour
 
     def bars(self, g: dict, u0, u1, low, high):
         """A transom, and as many posts as there are `leaves` but one."""
