@@ -22,6 +22,7 @@ from .parts import box, hull
 from .shapes import shape
 
 LAYER = 0.01            # of paint, in pixels
+WIDE, HIGH = 1.2, 0.3    # the bevel along the edges of a roof
 STARTS = {}             # as in `kinds.py`
 
 
@@ -50,8 +51,9 @@ def body(paint, sections, *coats):
     def parts(m):
         m = SimpleNamespace(tail=m.tail, end=float(along[-1]),
                             section=section, stretch=stretch)
-        return [hull(paint, *((m.tail + s, *section(s)) for s in pair))
-                for pair in stretch(0.0, m.end)] + [
+        whole = float(max(across[0]))
+        return [part for layer in (side(paint, 0, whole), roof(paint, whole))
+                for part in layer(m, 0.0)] + [
             part for i, coat in enumerate(coats, 1)
             for part in coat(m, LAYER * i)]
     return parts
@@ -69,7 +71,8 @@ def turned(parts):
 # --- Its coats ---------------------------------------------------------------
 
 def coat(across):
-    """What gives the width, bottom and top of a coat at `s`, made one."""
+    """What gives the width, bottom and top of a coat at `s`, and what a part
+    has besides (`parts.py`), made one."""
     def painter(paint, *how, long=None, at=(0,)):
         def parts(m, out):
             found = []
@@ -79,13 +82,17 @@ def coat(across):
                         for pair in m.stretch(s0, s1) for s in pair]
                 cuts = [m.tail + s + out * (s == m.end) - out * (s == 0)
                         for pair in m.stretch(s0, s1) for s in pair]
-                found += [hull(paint, (a, *back), (b, *front))
-                          for a, b, back, front in zip(
+                found += [hull(paint, (a, *back), (b, *front), **more)
+                          for a, b, (*back, more), (*front, _) in zip(
                               cuts[::2], cuts[1::2], ends[::2], ends[1::2])
                           if back[2] > back[1] or front[2] > front[1]]
             return found
         return parts
     return painter
+
+
+def bevel(bottom, top):
+    return min(HIGH, (top - bottom) / 2)
 
 
 def between(v, share):
@@ -97,14 +104,19 @@ def between(v, share):
 @coat
 def side(m, s, share, out, low, high):
     wide, bottom, top = m.section(s)
-    high = min(between(high, share), top - LAYER)
-    return wide + 2 * out, min(max(between(low, share), bottom), high), high
+    high = min(between(high, share), top - bevel(bottom, top))
+    return wide + 2 * out, min(max(between(low, share), bottom), high), high, \
+        {}
 
 
 @coat
 def roof(m, s, share, out, wide, up=0.0):
-    most, _, top = m.section(s)
-    return min(between(wide, share), most + 2 * out), top - 1, top + up + out
+    """As `wide` as the body it goes down over the edges too."""
+    most, bottom, top = m.section(s)
+    wide, edge = between(wide, share), bevel(bottom, top)
+    low = min(wide, most + 2 * out)
+    return low, top - edge, top + up + out, {
+        "top": min(low, most - 2 * WIDE + 2 * out) / low}
 
 
 def back(paint, wide, low, high):
