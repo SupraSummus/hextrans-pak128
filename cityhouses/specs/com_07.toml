@@ -698,9 +698,7 @@ storey = 18
 plinth = 2
 windows = {all = 5, wide = 6, low = 2, high = 16, floors = "upper"}
 shop = {sides = ["front"], high = 13}
-windows_sign.like = "windows"
 windows_sign.faces = 1
-windows_sign.sides = false
 windows_sign.wide = 30
 windows_sign.low = 15
 windows_sign.high = 18

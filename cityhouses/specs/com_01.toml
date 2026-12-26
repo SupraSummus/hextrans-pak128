@@ -323,7 +323,8 @@ plinth = 7
 deck = "deck"
 cut = {"front right" = 16}
 grid = {wide = 7, high = 10, paint = "joint"}
-windows.all = 1
+windows.faces = 1
+windows.sides = 1
 windows.wide = 50
 windows.low = 2
 windows.high = 9
@@ -332,7 +333,8 @@ windows.panes = 7
 windows.posts = "joint"
 windows.floors = [2, 4]
 stripe = {low = 0, high = 9, paint = "silver", floors = [1]}
-windows_shop.all = 1
+windows_shop.faces = 1
+windows_shop.sides = 1
 windows_shop.wide = 52
 windows_shop.low = -6
 windows_shop.high = 8

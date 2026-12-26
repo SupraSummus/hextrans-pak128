@@ -577,7 +577,6 @@ high = 12
 deep = 63
 sides = ["front", "right"]
 gate = ["right", -16]
-open = 22
 paint = "wall"
 
 [IND_06_17.sign]
@@ -910,17 +909,13 @@ deep = 20
 storeys = 4
 storey = 19
 windows = {faces = [6, 52], sides = 1, wide = 5, low = 9, high = 15, paint = "pane"}
-windows_hall.like = "windows"
 windows_hall.faces = [29]
-windows_hall.sides = false
 windows_hall.wide = 28
 windows_hall.low = 4
 windows_hall.high = 64
 windows_hall.paint = "black"
 windows_hall.floors = "ground"
-windows_silos.like = "windows"
 windows_silos.faces = [31]
-windows_silos.sides = false
 windows_silos.wide = 20
 windows_silos.low = 8
 windows_silos.high = 62

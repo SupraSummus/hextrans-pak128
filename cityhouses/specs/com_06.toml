@@ -1232,7 +1232,7 @@ round = true
 at = "front"
 wide = 21
 deep = 21
-windows = {front = false, sides = false, back = false, all = 3}
+windows = {front = false, sides = false, back = false, all = 2}
 door = false
 
 [COM_06_46.head]
@@ -1525,7 +1525,7 @@ deck = "deck"
 stripe = {low = 4, high = 10, paint = "navy"}
 windows = {all = 9, wide = 0.8, low = 4, high = 10, paint = "iron"}
 parapet = {paint = "wall"}
-hut = {at = [5, -8], wide = 16, deep = 12, high = 11, paint = "wall", deck = "deck"}
+hut = {at = [5, -8], wide = 16, deep = 12, high = 11, paint = "wall"}
 vents_tanks = {at = [[-14, 14], [-7, 14], [0, 14]], wide = 5, high = 2, paint = "black"}
 
 [COM_06_57]
