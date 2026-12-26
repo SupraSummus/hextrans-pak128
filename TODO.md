@@ -178,14 +178,6 @@ so the star on the fin of the IL-76 is on one side only.
 Next move: a mark of its own in the spec, as `lamps` are:
 a text with its place and colour, drawn a pixel wide in every heading.
 
-**The walls at the ends of a vehicle are read in two ways.**
-For ships `measure.walls_and_roofs` asks the drawing with the model over it
-what lies on a wall (`reading.Laid`);
-for land vehicles `measure.end_walls` counts the rows of the picture.
-Both write the same `front` and `back`.
-Next move: read the land vehicles with `Laid` too and drop `end_walls`,
-if what they lose in score is small.
-
 **The houses of ships are boxes.**
 `vehicles/hex_vehicles/ship.py` gives each house a width
 and paints its ends and its roof as the views along the ship show them,
