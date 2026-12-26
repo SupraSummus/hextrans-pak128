@@ -15,7 +15,7 @@ from .shell import (
 BRICK, FRAME = (212, 100, 92), (112, 26, 24)
 PANEL = (172, 50, 46)
 SHEET = (130, 122, 104)
-DULL, PANE, LAMP = WINDOW, WINDOW_LILAC, LAMP_YELLOW
+LAMP = LAMP_YELLOW
 IRON, BLUE = (22, 26, 26), (62, 112, 146)
 W, P0, P1 = 0.455, -0.6, 0.46
 EAVE, RIDGE = 0.45, 0.67
@@ -24,6 +24,13 @@ STEPS = ((0.07, 0.765), (0.14, 0.73), (0.2, 0.67), (0.24, 0.62), (0.3, 0.57),
          (0.36, 0.53), (0.46, 0.5))
 DOOR = arch(0.2, 0.31, 0.1)
 NIGHT = (30, 34, 20)
+
+
+def glass(f: Frame):
+    """The panes of the wall that faces `-p`: they mirror the sky on the
+    left of the screen, as pak128 has it."""
+    return WINDOW_LILAC if f.world(0, -1, 0)[0] < f.world(0, 0, 0)[0] + 1e-6 \
+        else WINDOW
 
 
 def depot(model, fr: Frame):
@@ -70,7 +77,7 @@ def gable(model, f: Frame, p, door):
             pts = [q for q in DOOR if abs(q[0] - s) < 0.09 and q[1] > 0.33]
             a, b = min(q[0] for q in pts), max(q[0] for q in pts)
             plate(model, f, "p", p, [(a, 0.31), (b, 0.31),
-                                     *sorted(pts, reverse=True)], PANE,
+                                     *sorted(pts, reverse=True)], glass(f),
                   off=0.01, material=LIT)
         on_wall(model, f, "p", p, (0.0,), 0.012, 0.0, 0.4, (52, 48, 30),
                 0.012)
@@ -84,18 +91,18 @@ def gable(model, f: Frame, p, door):
         arches_at(model, f, p, s, 0.055, low, 0.12 if not s else 0.09)
     for s in (-0.32, 0.32):
         plate(model, f, "p", p, ngon(s, 0.4, 0.033, 8), FRAME)
-        plate(model, f, "p", p, ngon(s, 0.4, 0.024, 8), PANE, off=0.01,
-              material=LIT)
+        plate(model, f, "p", p, ngon(s, 0.4, 0.024, 8), glass(f),
+              off=0.01, material=LIT)
         arches_at(model, f, p, s, 0.065, 0.14, 0.14)
         add_block(model, f, s * 1.24 - 0.016, s * 1.24 + 0.016, p - 0.04, p,
                   0.27, 0.285, LAMP, material=LIT)
     on_wall(model, f, "p", p, (-0.32, 0.32), 0.24, 0.1, 0.115, PANEL)
 
 
-def arches_at(model, f: Frame, p, s, w, z, h, glass=PANE):
+def arches_at(model, f: Frame, p, s, w, z, h):
     """A window with an arched head in a red frame."""
     for grow, off, colour, stuff in ((0.016, 0.006, PANEL, None),
-                                     (0.0, 0.01, glass, LIT)):
+                                     (0.0, 0.01, glass(f), LIT)):
         a, top = w / 2 + grow, z + h + grow
         plate(model, f, "p", p, [(s - a, z - grow), (s + a, z - grow),
                                  (s + a, top - a * 0.6), (s + a * 0.4, top),
@@ -116,7 +123,7 @@ def flank(model, f: Frame, a, b):
             (t + 0.05, 0.38), (t - 0.05, 0.38), (t - 0.08, 0.33)],
             shade(PANEL, 1.18))
         for q in (t - 0.034, t + 0.034):
-            arches_at(model, f, -W, q, 0.04, 0.14, 0.18, DULL)
+            arches_at(model, f, -W, q, 0.04, 0.14, 0.18)
     for k in range(6):
         t = a + bay * k
         add_block(model, f, t - 0.014, t + 0.014, -W - 0.015, -W, 0.0,
@@ -160,7 +167,8 @@ def roof(model, fr: Frame):
         for k in range(5):              # rooflights
             p = -0.49 + 0.215 * k
             sheet(model, fr, sign * 0.4, slope(0.4) + 0.006, sign * 0.13,
-                  slope(0.13) + 0.006, p - 0.028, p + 0.028, PANE)
+                  slope(0.13) + 0.006, p - 0.028, p + 0.028,
+                  WINDOW_LILAC)
         # The raised ridge, open under its edges.
         lift, edge, c, d = 0.06, 0.18 * sign, -0.42, 0.33
         sheet(model, fr, edge, slope(edge) + lift, 0.0, RIDGE + lift, c, d,
