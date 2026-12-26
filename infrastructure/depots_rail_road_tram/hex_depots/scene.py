@@ -25,7 +25,8 @@ from tools.threed.building_kit import (
     CAMERA, bake_layers, rewrite_images, set_layouts)
 from tools.threed.plot import PLOT
 from tools.threed.props import along
-from tools.threed.render import Model, render
+from tools.threed.render import Model
+from tools.threed.shelter import joined, layers
 from tools.threed.solids import Frame
 from tools.threed.square_diff import View
 from tools.threed.way import edge_frame
@@ -62,9 +63,7 @@ def model_of(d: Depot, face: str) -> Model:
 
 
 def render_layers(d: Depot, face: str):
-    model = model_of(d, face)
-    return {"back": render(model, CAMERA, plan_keep=lambda wx, wy: wy >= 0),
-            "front": render(model, CAMERA, plan_keep=lambda wx, wy: wy < 0)}
+    return layers(joined(house=model_of(d, face)), CAMERA)
 
 
 def views(depots):
