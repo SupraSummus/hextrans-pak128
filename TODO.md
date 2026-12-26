@@ -79,24 +79,16 @@ What is left, the most seen first:
   drawn better there (`special_buildings/hex_landmarks/monuments.py`);
   she is one function with her beds and trees,
   so first split her off into a kit, `tools/threed/sights.py` say;
-- the vans in the yards of the masts (`IND_07_01`) are a fifth too small;
 - `COM_11_48` and `COM_11_49` have a dome that cuts into the glass slab
   behind it, since the three towers do not fit the tile as they were drawn;
-- the building sites `COM_11_57` and `COM_06_52` are solid
-  where pak128 lets the sky show between the slabs,
-  and their chutes are straight:
-  next leave out the walls between `courses`;
 - forklifts and some hidden cars are missing (`IND_10_24`, `RES_06_03`),
 - 17 of the 352 houses and 37 of the 331 workplaces
   are still boxes without `bodies`,
   17 of them with window rows read off the picture.
   Each was looked at beside the original and reads well
   (`RES_07_06` the least), so none is urgent;
-- the sphere of `IND_05_19` has rings but no meridians:
-  next a net of lines for `turned` in `city_things.py`;
 - the skittles on `COM_05_08` stand apart,
   where pak128 has them lean out of one bunch;
-- the vines on their posts beside `RES_05_02` are missing;
 - two pictures on walls are plain patches
   (the mural of `COM_10_19`, the face on `COM_09_22`),
   and the legs of `IND_06_27` stand upright instead of splayed;

@@ -366,15 +366,34 @@ def streaked(fr: Frame, at, colour, stain, top, deep):
     return shader
 
 
-def turned(model, fr: Frame, at, z, *, profile, colours, steel=False, n=20):
+def ribbed(fr: Frame, at, colour, n, width, line):
+    """Plates in uneven light between `n` upright ribs, `width` across."""
+    colour, line = np.array(colour, float), np.array(line, float)
+
+    def shader(wx, wy, sx, sy):
+        s, p = fr.local(wx, wy)
+        s, p = s - at[0], p - at[1]
+        off = np.arctan2(p, s) * n / (2 * np.pi) % 1 - 0.5
+        rib = (0.5 - np.abs(off)) * 2 * np.pi / n * np.hypot(s, p) < width / 2
+        k = 0.8 + 0.4 * hash_noise01(sx.astype(np.uint32),
+                                     sy.astype(np.uint32))
+        return np.where(rib[:, None], line, colour * k[:, None]), \
+            np.ones(len(s), bool)
+    return shader
+
+
+def turned(model, fr: Frame, at, z, *, profile, colours, steel=False, n=20,
+           ribs=None):
     """Round, as from a lathe: the rings `(r, z)` of its `profile`, from the
     foot up, and between each two a colour.  A step straight out or in is
-    the underside of a part, or the top of one, which has it already."""
+    the underside of a part, or the top of one, which has it already.
+    `ribs` are `(number, width, colour)`, over all of it."""
     for (r0, z0), (r1, z1), c in zip(profile, profile[1:], colours):
         if z0 == z1:
             continue
         add_frustum(model, fr, *at, r0, r1, z + z0, z + z1, c, n=n,
-                    material=METAL if steel else None)
+                    material=METAL if steel else None,
+                    side_shader=ribs and ribbed(fr, at, c, *ribs))
 
 
 def water_tower(model, fr: Frame, at, z, *, h, r, colour, leg, foot, floor,
