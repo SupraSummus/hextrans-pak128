@@ -128,4 +128,16 @@
  "PMNV_Canonball_Car_Trailer": {
   "measures": {"side_away": 0.75, "side_facing": 0.8, "end_away": 0.9, "end_facing": 1.1},
   "paints": {
-   "PMNV_Canonball_Car_Trailer": {"tyre": [70, 70, 70], "hub": [190, 190, 190], "floor": [136, 171, 211], "rail": [136, 171, 211], "deck": [156, 190, 233], "post": [116, 151, 189], "brace": [96, 132, 167], "under": [214, 206, 206], "leg": [60, 60, 60], "red": [255, 33, 29], "load_tyre": [26, 26, 26], "load_glass": [40, 52, 50], "load_red": [142, 10, 24], "load_yellow": [224, 212, 104], "load_cream": [240, 216, 176], "load_blue": [56, 100, 180], "load_navy": [0, 86, 150], "load_beige": [216, 186, 144], "load_violet": [128, 96, 208], "load_green": [44, 190, 142], "load_purple": [136, 30, 100], "load_orange": [250, 68, 0], "load_plum": [130, 80, 140], "load_maroon": [96, 20, 32], "load_olive": [160, 152, 70], "load_leaf": [40, 160, 50]}}}}
+   "PMNV_Canonball_Car_Trailer": {"tyre": [70, 70, 70], "hub": [190, 190, 190], "floor": [136, 171, 211], "rail": [136, 171, 211], "deck": [156, 190, 233], "post": [116, 151, 189], "brace": [96, 132, 167], "under": [214, 206, 206], "leg": [60, 60, 60], "red": [255, 33, 29], "load_tyre": [26, 26, 26], "load_glass": [40, 52, 50], "load_red": [142, 10, 24], "load_yellow": [224, 212, 104], "load_cream": [240, 216, 176], "load_blue": [56, 100, 180], "load_navy": [0, 86, 150], "load_beige": [216, 186, 144], "load_violet": [128, 96, 208], "load_green": [44, 190, 142], "load_purple": [136, 30, 100], "load_orange": [250, 68, 0], "load_plum": [130, 80, 140], "load_maroon": [96, 20, 32], "load_olive": [160, 152, 70], "load_leaf": [40, 160, 50]}}},
+ "Big_Erztruck": {
+  "measures": {"side_away": 0.85, "side_facing": 1.0, "end_away": 0.9, "end_facing": 1.1},
+  "paints": {
+   "Big_Erztruck": {"tyre": [0, 0, 0], "hub": [76, 113, 145], "head": [227, 227, 255], "red": [255, 33, 29], "frame": [57, 94, 124], "floor": [136, 171, 211], "bed": [96, 132, 167], "dark": [0, 0, 0], "rim": [156, 190, 233], "cab": [96, 132, 167], "glass": [107, 99, 94], "grille": [57, 94, 124], "load": [[114, 63, 27], [131, 73, 31], [151, 84, 36], [165, 90, 42], [178, 97, 42]]}}},
+ "Cement_trailer_0": {
+  "measures": {"side_away": 0.8, "side_facing": 0.8, "end_away": 1.15, "end_facing": 1.25},
+  "paints": {
+   "Cement_trailer_0": {"tyre": [0, 0, 0], "hub": [130, 130, 130], "belly": [115, 115, 115], "tank": [171, 171, 171], "crown": [212, 212, 212], "frame": [118, 8, 8], "arch": [0, 56, 116], "stripe": [57, 94, 124], "mark": [130, 130, 130], "red": [255, 33, 29], "bar": [118, 24, 20]}}},
+ "Wood_Truck_1": {
+  "measures": {"side_away": 1.0, "side_facing": 1.0, "end_away": 1.15, "end_facing": 1.15},
+  "paints": {
+   "Wood_Truck_1": {"tyre": [0, 0, 0], "hub": [192, 192, 192], "head": [255, 255, 83], "red": [255, 33, 29], "frame": [80, 4, 4], "floor": [122, 122, 122], "rim": [119, 0, 0], "stake": [66, 0, 0], "cab": [138, 0, 0], "post": [138, 0, 0], "glass": [156, 176, 206], "roof": [116, 151, 189], "grille": [120, 120, 120], "bumper": [204, 204, 204], "mark": [236, 236, 236]}}}}
