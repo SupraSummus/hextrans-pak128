@@ -7,7 +7,7 @@ and its shells turn into twigs round the boughs; an evergreen turns white
 on top of its tufts.  A shell's shader keeps that other look in `winter`,
 for `snow.under_snow`.
 
-The trees of `landscape/trees` are drawn apart, each from its measurements.
+The trees of `landscape/trees` are grown apart, for one view (`plants.py`).
 """
 from __future__ import annotations
 

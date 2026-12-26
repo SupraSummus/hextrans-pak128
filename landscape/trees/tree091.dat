@@ -28,10 +28,10 @@ Image[3][2]=tree091_hex.3.2,-24,-36
 Image[3][3]=tree091_hex.3.3,-24,-36
 Image[3][4]=tree091_hex.3.4,-24,-36
 Image[4][0]=tree091_hex.4.0,-24,-36
-Image[4][1]=tree091_hex.4.1,-24,-36
-Image[4][2]=tree091_hex.4.2,-24,-36
-Image[4][3]=tree091_hex.4.3,-24,-36
-Image[4][4]=tree091_hex.4.4,-24,-36
+Image[4][1]=tree091_hex.3.2,-24,-36
+Image[4][2]=tree091_hex.3.2,-24,-36
+Image[4][3]=tree091_hex.4.1,-24,-36
+Image[4][4]=tree091_hex.3.4,-24,-36
 
 
 
