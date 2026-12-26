@@ -69,6 +69,29 @@ def paved(rgb) -> bool:
     return not leafy(rgb) and max(rgb) < 1.3 * min(rgb)
 
 
+GROUNDS = {         # how it looks, and whether it is paving
+    "cobbles": (partial(cobbles, pixel=TILE / 64), True),
+    "asphalt": (yard, True),
+    "dirt": (yard, False),
+    "grass": (partial(yard, grain=0.35), False)}
+
+
+def lay(model, fr: Frame, plan, z, colour, laid=None, closed=False):
+    """Ground of `colour`, `laid` with one of the `GROUNDS` or with what its
+    colour says.  Paving that fills the plot goes on to the edges of the
+    hex, where the neighbours' goes on, unless a fence has it `closed`; a
+    garden or a field ends where the original's does."""
+    look, paving = GROUNDS[laid or ("cobbles" if paved(colour) else "grass")]
+    plans = [(plan, "back")]
+    if paving and not closed and \
+            min(plan[1], -plan[0], plan[3], -plan[2]) > 0.9 * PLOT:
+        plans = [((-e, e, -e, e), layer) for e, layer in (
+            (PLOT, "back"), (1.0, APRON))]
+    for plan, layer in plans:
+        add_block(model, fr, *plan, 0.0, z, colour, layer,
+                  top_shader=look(fr, colour))
+
+
 def hedge(block) -> bool:
     return "roof" not in block and "foot" not in block \
         and block["z"] < 0.4 and leafy(block["top"])
@@ -85,9 +108,7 @@ def _bare(b: dict) -> bool:
 
 def measured(spec: dict, fr: Frame, snow: bool = False) -> Model:
     """The building `spec` describes, as `cityhouses/measure.py` read it
-    off the original.  A plot paved all over is carried on to the hex,
-    where the neighbours' paving goes on; a garden ends where the
-    original's does."""
+    off the original."""
     model = Model()
     drums = {id(b): stack for stack in turned_bodies(spec["blocks"])
              for b in stack}
@@ -107,21 +128,8 @@ def measured(spec: dict, fr: Frame, snow: bool = False) -> Model:
             if b["top"] is None:    # the engine's own ground
                 continue
         if fence or b["z"] <= LOW and "roof" not in b:
-            colour = b["top"]
-            if "smooth" in b:
-                floor = yard(fr, colour)
-            elif paved(colour):
-                floor = cobbles(fr, colour, TILE / 64)
-            else:
-                floor = yard(fr, colour, grain=0.35)
-            plans = [((s0, s1, p0, p1), "back")]
-            if min(s1, -s0, p1, -p0) > 0.9 * PLOT and not fence \
-                    and paved(colour):
-                plans = [((-e, e, -e, e), layer) for e, layer in (
-                    (PLOT, "back"), (1.0, APRON))]
-            for plan, layer in plans:
-                add_block(model, fr, *plan, 0.0, z, colour, layer,
-                          top_shader=floor)
+            lay(model, fr, (s0, s1, p0, p1), z, b["top"], b.get("laid"),
+                closed=fence)
         else:
             beside = [_edges(o) for o in spec["blocks"] if o is not b
                       and o["z"] > b["z"] - SUNK]
