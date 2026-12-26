@@ -14,7 +14,6 @@ from PIL import Image
 
 from .building import fade, tile_centre
 from .render import Model, render
-from .special_colours import SHOWN
 
 
 def append(model: Model, part: Model, layer: str) -> None:
@@ -43,7 +42,7 @@ def _over(*images) -> np.ndarray:
 
 def _draw(model: Model, camera, ground) -> dict[str, np.ndarray]:
     def part(layer, **kw):
-        return render(model, camera, layer, exact=SHOWN, **kw)
+        return render(model, camera, layer, **kw)
     return {"back": _over(part("floor", ground=ground),
                           part("house", plan_keep=lambda wx, wy: wy >= 0)),
             "front": _over(part("house", plan_keep=lambda wx, wy: wy < 0),

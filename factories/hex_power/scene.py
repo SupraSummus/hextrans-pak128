@@ -277,7 +277,7 @@ def tipping_hall(model):
     # Glazed bands and small windows, alike on opposite walls.
     green = (22, 74, 30)
     glass = curtain(fr, (216, 204, 236), green, t=0.088, z=0.165, z0=0.025,
-                    bar=0.18, lit=0.1)
+                    bar=0.18, sky=0.1)
     for r in ((s0 - 0.008, s1 + 0.008, 0.025, 0.995),
               (-0.015, 0.355, p0 - 0.008, p1 + 0.008),
               (0.78, 0.88, p0 - 0.008, p1 + 0.008)):

@@ -12,7 +12,6 @@ from .bespoke import bake_atlas
 from .building_kit import rewrite_images
 from .render import HexCamera, render
 from .solids import Frame
-from .special_colours import OWNER
 from .way import edge_midpoint
 
 # The engine's axes in `way_image_keys::axis_index` order, each by
@@ -51,7 +50,7 @@ def bake(dat: Path, name: str, build, camera: HexCamera) -> None:
     models = {(pair, closed): build(*map(axis_frame, pair), closed)
               for pair in PAIRS for closed in (False, True)}
     rows = {(layer, closed): np.stack([
-        render(models[pair, closed], camera, layer, exact=OWNER)
+        render(models[pair, closed], camera, layer)
         for pair in PAIRS])
         for layer, closed in LISTS}
     first = {key: next(k for k in rows if np.array_equal(row, rows[k]))

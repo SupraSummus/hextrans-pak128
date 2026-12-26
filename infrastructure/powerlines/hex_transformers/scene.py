@@ -23,7 +23,7 @@ from tools.threed.signs import picture
 from tools.threed.sites import scaled
 from tools.threed.solids import (
     Frame, add_block, add_face, add_frustum, add_solid)
-from tools.threed.special_colours import LAMP_RED as RED, OWNER, PLAYER
+from tools.threed.special_colours import LAMP_RED as RED, PLAYER
 from tools.threed.square_diff import TILE, View
 from tools.threed.textures import masonry
 from tools.threed.wires import WIRE, bar, runs
@@ -264,7 +264,7 @@ def cells():
                 lightning(m, x, z)
             camera = HexCamera(ambient=AMBIENT)
             yield name, f"Image[{k}]", fade(render(
-                m, camera, ground=True, exact=OWNER | {RED}), camera)
+                m, camera, ground=True), camera)
 
 
 def square_views():

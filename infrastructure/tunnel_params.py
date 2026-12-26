@@ -59,7 +59,6 @@ from tools.threed.render import (
 )
 from tools.threed.snow import ON_WAYS, drift, snowed, whitened
 from tools.threed.solids import Frame, add_block, add_face
-from tools.threed.special_colours import OWNER
 from tools.threed.square_diff import View
 from tools.threed.stonework import (
     BRICK, CONCRETE, DARK_RUBBLE, PLINTH, RUBBLE, TRIM, Stone)
@@ -849,8 +848,7 @@ def _cell(params: TunnelParams, turn: float, layer: str, winter: bool
           ) -> np.ndarray:
     camera = HexCamera()
     return render(build_portal(
-        params, HEX, turn, hex_view(camera.geom), winter), camera, layer,
-        exact=OWNER)
+        params, HEX, turn, hex_view(camera.geom), winter), camera, layer)
 
 
 def _bake(dat: Path, params: TunnelParams) -> None:

@@ -7,6 +7,7 @@ from __future__ import annotations
 import math
 
 from .building_kit import add_beam, wall_quad
+from .panes import pane
 from .props import along, pitched, ring_solid, shade, walls_of
 from .shaders import speckle_shader
 from .solids import (
@@ -92,6 +93,7 @@ def arch_door(model, fr: Frame, a, b, inward, h, colour, surround, *, off=0.012,
               z0=0.0):
     """A round-headed opening in the wall from `a` to `b`, from `z0` up to
     `h`."""
+    colour = pane(colour, a, z0)
     length = math.dist(a, b)
     mid = ((a[0] + b[0]) / 2, (a[1] + b[1]) / 2)
     d = ((b[0] - a[0]) / length, (b[1] - a[1]) / length)

@@ -29,8 +29,8 @@ LAMPS = (WINDOW, WINDOW_BLUE, LAMP_YELLOW, LAMP_RED, LAMP_GREEN, *GREYS,
          LAMP_WHITE, WINDOW_LILAC, WINDOW_GREY, LAMP_PURPLE, LAMP_BLUE)
 SPECIAL = frozenset(LAMPS) | frozenset(PLAYER[0]) | frozenset(PLAYER[1])
 OWNER = frozenset(PLAYER[0]) | frozenset(PLAYER[1])
-# What a building may show.  A grey is seldom meant to shine at night, but
-# the grain of concrete hits one now and then.
+# What a model may show.  A grey is hardly ever meant to shine at night,
+# and concrete and its grain hit one easily.
 SHOWN = SPECIAL.difference(GREYS)
 TRANSPARENT = (231, 255, 255)
 
@@ -58,13 +58,16 @@ def lit(colour, factor: float):
     return _lit(tuple(colour), factor)
 
 
-def put_back(rgb: np.ndarray, paint: np.ndarray, colours) -> np.ndarray:
+def put_back(rgb: np.ndarray, paint: np.ndarray) -> np.ndarray:
     """The pixels `rgb` of what is painted `paint`: where that is one of
-    `colours`, `lit` as bright as they are.  Nothing else comes out in one."""
-    bare, bright = _number(paint), rgb.sum(-1, dtype=int)
+    the `SHOWN`, `lit` as bright as they are.  Nothing else comes out in
+    a `SPECIAL` one, nor does a grain that only rounds to it."""
+    whole = (paint == paint.clip(0, 255).astype(np.uint8)).all(-1)
+    bare = np.where(whole, _number(paint), -1)
+    bright = rgb.sum(-1, dtype=int)
     out = rgb.copy()
-    out[among(rgb, colours), 2] -= 1
-    for colour in colours:
+    out[among(rgb, SPECIAL), 2] -= 1
+    for colour in SHOWN:
         at = bare == _number(colour)
         for light in np.unique(bright[at]):
             out[at & (bright == light)] = lit(

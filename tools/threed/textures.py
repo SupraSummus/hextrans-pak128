@@ -13,7 +13,9 @@ import numpy as np
 
 from .frame import Frame
 from .hex_synth import hash_noise01
+from .panes import panes
 from .snow import SNOW
+from .special_colours import grained
 
 
 def _cells(*axes):
@@ -176,16 +178,16 @@ def felt(fr: Frame, base, *, patch=0.25):
 
 
 def curtain(fr: Frame, glass, mullion, *, t=0.1, z=0.11, z0=0.0, bar=0.17,
-            lit=0.25):
+            sky=0.25):
     """A glazed wall in panes `t` by `z`, each with its own share of
-    sky, between bars that take `bar` of the pitch."""
-    glass, mullion = np.array(glass, float), np.array(mullion, float)
+    `sky`, between bars that take `bar` of the pitch."""
+    mullion = np.array(mullion, float)
 
     def shader(wx, wy, sx, sy, wz):
         s, p = fr.local(wx, wy)
         a, b = (s + p) / t, (wz - z0) / z
-        k = 1 - lit / 2 + lit * _cells(a, b + 7) + 0.18 * (b % 1.0)
-        rgb = glass * k[:, None]
+        k = 1 - sky / 2 + sky * _cells(a, b + 7) + 0.18 * (b % 1.0)
+        rgb = grained(panes(glass, a, b), k)
         rgb[(a % 1.0 < bar) | (b % 1.0 < bar)] = mullion
         return _all(rgb)
     return _z(shader)
@@ -196,7 +198,7 @@ def windows(fr: Frame, wall, glass, frame, *, t=0.2, z=0.22, z0=0.0, w=0.5,
     """A wall, itself a shader or a colour, with a window in every `t`
     by `z` bay above `z0` and below `top`; `w` and `h` are the window's
     shares of the bay, `sill` where it starts."""
-    glass, frame = np.array(glass, float), np.array(frame, float)
+    frame = np.array(frame, float)
     if not callable(wall):
         wall = render_coat(fr, wall)
 
@@ -212,7 +214,7 @@ def windows(fr: Frame, wall, glass, frame, *, t=0.2, z=0.22, z0=0.0, w=0.5,
         rgb[rim] = frame
         k = 1 - vary / 2 + vary * _cells(a, b + 11) \
             + 0.25 * np.clip((fb - sill) / h, 0, 1)
-        rgb[pane] = glass * k[pane][:, None]
+        rgb[pane] = grained(panes(glass, a[pane], b[pane]), k[pane])
         return rgb, keep
     return _z(shader)
 
@@ -488,12 +490,12 @@ def flowers(leaf, *blooms, share=0.4):
 
 def glazing(fr: Frame, glass, bar, *, s=0.12, p=0.12, w=0.16):
     """A glass roof: panes `s` by `p` between glazing bars."""
-    glass, bar = np.array(glass, float), np.array(bar, float)
+    bar = np.array(bar, float)
 
     def shader(wx, wy, sx, sy):
         a, b = fr.local(wx, wy)
         k = 0.86 + 0.3 * _cells(a / s, b / p)
-        rgb = glass * k[:, None]
+        rgb = grained(panes(glass, a / s, b / p), k)
         rgb[((a / s) % 1.0 < w) | ((b / p) % 1.0 < w)] = bar
         return _all(rgb)
     return shader
