@@ -10,8 +10,8 @@ import numpy as np
 from tools.threed.building_kit import add_beam
 from tools.threed.plot import (
     COBBLE, CORNERS, LAWN, PLOT, RED, SETTS, SLATE, SQUARE_RING, WHITE, arches,
-    bays, fence, gabled, lathe, limb, loft, on_wall, palings, paved, plate,
-    pyramid, railing, sashes, shrunk, slab, spire, viewer)
+    bays, fence, gabled, lathe, limb, on_wall, palings, paved, plate, pyramid,
+    railing, sashes, shrunk, slab, spire, viewer)
 from tools.threed.props import (
     along, cypress, fir, hedge, lantern, leafy, lean_to, motorcar, shade,
     shrub)
@@ -25,7 +25,7 @@ from tools.threed.solids import (
 from tools.threed.shaders import speckle_shader
 from tools.threed.textures import (
     courses, flowers, masonry, render_coat, roofing, sheeting, weathered,
-    windows)
+    windows, yard)
 from tools.threed.trees import MOUND, SKIRTS, tree
 
 from .parts import clipped, flame
@@ -173,9 +173,28 @@ def checked(base):
     return shader
 
 
+def half_bridge(model, f, s0, s1, w, h, red):
+    """The way down from a door at `s0`, `h` high, to the ground at `s1`:
+    half an arch of pale setts, `2 w` wide, between `red` rails."""
+    pale, side = (186, 184, 128), (190, 146, 106)
+    arc = [(s0 + (s1 - s0) * math.sin(a), h * math.cos(a))
+           for a in (math.pi / 16 * k for k in range(9))]
+    setts = yard(f, pale, setts=0.03, grain=0.5)
+    for (a, za), (b, zb) in zip(arc, arc[1:]):
+        add_face(model, [f.world(a, -w, za), f.world(b, -w, zb),
+                         f.world(b, w, zb), f.world(a, w, za)], pale,
+                 outward=f.world(s0, 0, 0), shader=setts)
+    for wall, q in (("p", -w), ("back p", w)):
+        plate(model, f, wall, q, [(s0, 0.0), *reversed(arc)], side, off=0.0,
+              shader=speckle_shader(side))
+        limb(model, f, [(s, q, up + 0.055) for s, up in arc[::2]], 0.01, red)
+        for s, up in arc[::2]:
+            limb(model, f, [(s, q, up), (s, q, up + 0.055)], 0.012, red)
+
+
 def pagoda(model, fr):
     """Five storeys, each under a wide roof with lifted corners, on a
-    stone base with curved stairs."""
+    stone base with half a bridge to each door."""
     tiles, wood = (74, 53, 29), (110, 46, 36)
     lattice, stone = (204, 190, 160), (178, 156, 116)
     paved(model, fr, (92, 118, 46), blotch=0.6, grain=0.3)
@@ -183,14 +202,8 @@ def pagoda(model, fr):
               side_shader=masonry(fr, stone))
     for a in (0, 90, 180, 270):
         f = along(fr, 0, 0, a)
-        steps(model, f, 0.29, 0.46, -0.08, 0.08, 0.09, (214, 200, 150))
-        for q in (-0.1, 0.1):
-            loft(model, f,
-                 [(0.0, 0.38, q, 0.1, 0.02), (0.1, 0.33, q, 0.05, 0.02),
-                            (0.14, 0.3, q, 0.02, 0.02)], (206, 190, 140), n=6)
-            limb(model, f, [(0.46, q * 1.5, 0.05), (0.4, q * 1.1, 0.1),
-                            (0.3, q, 0.19), (0.28, 2.2 * q, 0.19)], 0.014,
-                 (120, 40, 34))
+        half_bridge(model, f, 0.27, 0.48, 0.085, 0.14, (112, 36, 30))
+        slab(model, f, (0.47, 0.6, -0.085, 0.085), (178, 162, 134))
     shingled = checked(tiles)
     z = 0.09
     # Half widths of the walls and the eaves, and the heights of these.

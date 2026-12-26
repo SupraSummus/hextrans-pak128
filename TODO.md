@@ -96,6 +96,8 @@ What is left, the most seen first:
 - pak128 drew the second side of the villas (`RES_15_15`, `RES_14_19`)
   as the mirror image of the first, and both sides of `RES_06_60` alike,
   so no model is close to both and `square_diff` keeps them near the top;
+- the cloth of the statues is striped (`city_things.statue`);
+  `tools/threed/sculpture.py` models a body with real folds instead;
 - the woman of `RES_00_52` is the `goddess` of the landmark `denkforum`,
   drawn better there (`special_buildings/hex_landmarks/monuments.py`);
   she is one function with her beds and trees,
@@ -503,14 +505,6 @@ Their `copyright` is `unknown & hextrans`
 One monument `.dat` has the comment "created by: Hj.Malthaner",
 which may mean only the file.
 Next move: ask on the pak128 forum, and write the names in.
-
-**What the remodelled sights still miss.**
-Against the pak128 originals:
-the pool of `sh_oasis_seasons` mirrors nothing,
-where pak128 drew its palms and boulders upside down in the water;
-the stairs of `Pagoda01` are straight, not arched bridges.
-Next move: the bridges in `special_buildings/hex_landmarks/landscape.py`,
-from `sights.arch_curve`.
 
 **The pool of `sh_oasis_seasons` mirrors no palms.**
 A shader sees the plan of the unturned model,
