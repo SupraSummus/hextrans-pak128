@@ -65,13 +65,10 @@ What is left, the most seen first:
 - the worst by shape and colour together
   are the building sites `RES_06_15`, `RES_06_09`,
   the L of `RES_00_12`, the cottage `RES_00_07`
-  (that one was drawn as a photograph and leans),
-  the fair `COM_06_03`;
+  (that one was drawn as a photograph and leans);
 - pak128 drew the second side of the villas (`RES_15_15`, `RES_14_19`)
   as the mirror image of the first, and both sides of `RES_06_60` alike,
   so no model is close to both and `square_diff` keeps them near the top;
-- the cloth of the statues is striped (`city_things.statue`);
-  `tools/threed/sculpture.py` models a body with real folds instead;
 - the woman of `RES_00_52` is the `goddess` of the landmark `denkforum`,
   drawn better there (`special_buildings/hex_landmarks/monuments.py`);
   she is one function with her beds and trees,
@@ -99,6 +96,16 @@ What is left, the most seen first:
   and the legs of `IND_06_27` stand upright instead of splayed;
 - the corn of `IND_00_03` is darker in the release bake, where its rows
   shade each other;
+- forms that are simpler than in the original:
+  the curved top of `COM_11_50` is a pyramid,
+  the cooling tower of `IND_06_30` lacks its red rings,
+  the parasols of `COM_00_02` their stripes,
+  the asphalt of `COM_05_02` its white parking lines,
+  and the motorbikes of `COM_07_04` run together;
+- the navy band and the window strips of `RES_06_41` are too heavy;
+- the rim of the roofs of the flats is greyer
+  than the white line pak128 drew along the outer edge
+  (`hex_blocks/read.py` takes one colour for the whole rim);
 - signs that cannot be read in the original stay rectangles
   (`COM_00_05`, `COM_00_21`, `COM_01_21`, `COM_06_04`, `IND_07_18`).
 
