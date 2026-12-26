@@ -20,13 +20,6 @@ Next move: let the scripts that still open one,
 and `tools/threed/way_preview.py`,
 read it from the history (`tools/threed/old_sheets.py`), then delete them.
 
-**The transformers keep a square icon.**
-The images of `infrastructure/powerlines/Trafo_128.png` are lists
-that hold the icon and the cursor among the others,
-so `icons.bake`, which goes by the keys `icon` and `cursor`, passes them by.
-Next move: write both cells in `hex_transformers`' own bake
-with `icons.icon` and `icons.cursor`.
-
 **Some icons say less than pak128's.**
 Its signals of both eras show the two posts on one plate,
 its subway stops an `M` and whether they have one track or two;

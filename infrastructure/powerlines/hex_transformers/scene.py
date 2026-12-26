@@ -2,8 +2,7 @@
 at a power station and the substation at a consumer, with a red bolt
 over the one that works.
 
-The icons and the cursors are images of the same lists and stay on the
-legacy sheet.
+The button of the tool is one of `base/misc_GUI_64`.
 
     python3 -m infrastructure.powerlines.hex_transformers.scene
 """
@@ -252,9 +251,6 @@ def station() -> Model:
 
 # --- Bake ---------------------------------------------------------------------
 
-ICONS = ("Image[4]=> Trafo_128.2.3", "Image[5]=Trafo_128.3.3")
-
-
 # The object, its yard and where the bolt hangs, beside the middle and
 # over the ground.
 YARDS = (("PowerSource", source, -0.55, 0.92), ("PowerDest", station, 0.6, 1.0))
@@ -278,7 +274,7 @@ def square_views():
 
 
 def bake_pakset() -> None:
-    bake_keyed(DAT, cells(), extra=ICONS, size=176)
+    bake_keyed(DAT, cells(), size=176)
 
 
 if __name__ == "__main__":

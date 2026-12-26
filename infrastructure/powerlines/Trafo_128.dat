@@ -6,8 +6,6 @@ Image[0]=Trafo_128_hex.0.0,0,-48
 Image[1]=Trafo_128_hex.0.1,0,-48
 Image[2]=Trafo_128_hex.0.0,0,-48
 Image[3]=Trafo_128_hex.0.1,0,-48
-Image[4]=> Trafo_128.2.3
-Image[5]=Trafo_128.3.3
 
 ----------------------------------------
 
@@ -18,5 +16,3 @@ Image[0]=Trafo_128_hex.0.2,0,-48
 Image[1]=Trafo_128_hex.0.3,0,-48
 Image[2]=Trafo_128_hex.0.2,0,-48
 Image[3]=Trafo_128_hex.0.3,0,-48
-Image[4]=> Trafo_128.2.3
-Image[5]=Trafo_128.3.3
