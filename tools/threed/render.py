@@ -792,18 +792,17 @@ def _tone(rgb, knee=208.0):
     return np.minimum(rgb, knee) + over / (1.0 + over / (255.0 - knee))
 
 
-def _edges(y, x, pos, nrm, z, behind, d):
+def _edges(y, x, pos, nrm, z, behind, outer, d):
     """Per drawn sample, `(convex, outline)`: how sharply the surface turns
     away (positive, an outer edge) or in (negative, an inner crease)
     against the samples `d` away, and the share of them that lie far
     behind it.  `behind` is the depth of what each sample shows, the
     model unclipped or else the engine's ground, so neither the cut
     where a tile's prism ends nor a surface meeting the ground of the
-    next tile is an outline, while what stands above the ground is."""
+    next tile is an outline, while what stands above the ground is.
+    Only the `outer` samples have edges."""
     convex = np.zeros(len(y), np.float32)
     outline = np.zeros(len(y), np.float32)
-    # What shows only where the tile's prism ends is inside the model.
-    outer = behind[y, x] < z + 0.01
     # Past the border of the image is not nothing: +inf, never a gap.
     behind = np.pad(behind, d, constant_values=np.inf)
     sample = np.full(behind.shape, -1)
@@ -923,23 +922,27 @@ def _render_lit(model: Model, quads, camera: HexCamera, plan_keep,
     # No yaw: the ground is as deep all along a row.
     ground_z = canvas.project(np.stack(
         [np.full(H, wx[0]), wy, np.zeros(H)], -1))[:, 2:]
-    convex, outline = _edges(y, x, p, n, shown.z,
-                             np.where(np.isfinite(full), full, ground_z), ss)
+    behind = np.where(np.isfinite(full), full, ground_z)
+    # What shows only through a cut of the model is the inside of it.
+    outer = behind[y, x] < shown.z + 0.01
+    convex, outline = _edges(y, x, p, n, shown.z, behind, outer, ss)
     shaded *= (1.0 + lit.edges * (0.3 * np.clip(convex, 0, 1)
                                   - 0.25 * np.clip(-convex, 0, 1)
                                   - 0.18 * np.minimum(2 * outline, 1))
                )[:, None]
 
-    # A pixel averages its drawn samples; its centre sample says whether
-    # it is drawn.
+    # A pixel averages its drawn samples, but looks through a cut only if
+    # it shows nothing else; its centre sample says whether it is drawn.
     def per_pixel(at, values):
         return np.bincount(at, values, out_h * out_w).reshape(out_h, out_w)
     out = np.zeros((out_h, out_w, 4), np.uint8)
     keep = np.zeros((out_h, out_w), bool)
     keep[r0 // ss:] = drawn[ss // 2::ss, ss // 2::ss]
     pixel = cy * out_w + cx
-    samples = per_pixel(pixel, None)[keep]
-    total = np.stack([per_pixel(pixel, c)[keep] for c in shaded.T], -1)
+    counts = outer | (per_pixel(pixel, outer) == 0)[cy, cx]
+    samples = per_pixel(pixel, counts)[keep]
+    total = np.stack([per_pixel(pixel, c * counts)[keep]
+                      for c in shaded.T], -1)
     out[keep, :3] = _tone(total / samples[:, None]).round().clip(0, 255)
     # The engine knows a lamp by the exact colour it is painted in.
     lamp = (glow >= 1.0) & (y % ss == ss // 2) & (x % ss == ss // 2)
