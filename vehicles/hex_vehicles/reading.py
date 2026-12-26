@@ -254,6 +254,15 @@ def fitted(build, views, spec, options):
     return spec
 
 
+def preferred(build, views, spec, others, slack) -> dict:
+    """The best of the `others` unless `spec` is better by `slack`."""
+    others = [(fit(build, views, other), i, other)
+              for i, other in enumerate(others)]
+    best = max(others, default=None)
+    return best[2] if best and best[0] > fit(build, views, spec) - slack \
+        else spec
+
+
 def tried(key: str, *choices):
     """The option of `fitted` to have any of `choices` in the place of the
     last numbers of `spec[key]`."""

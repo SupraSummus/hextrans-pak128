@@ -12,7 +12,7 @@ from tools.threed.render import ELEV
 from tools.threed.sprite_diff import drawn_views
 
 from .body import flat
-from .reading import Sheets, fit
+from .reading import Sheets, preferred
 from .scene import model
 
 # Goods that lie in an open body, and that may travel in a tank.
@@ -46,13 +46,7 @@ def refined(sheets: Sheets, keys, side, spec) -> dict:
     build = partial(model, sheets.family, keys)
     views = drawn_views(sheets, keys, "emptyimage[%s]")
 
-    def shaped(spec, others, slack):
-        """The best of the `others` unless `spec` is better by `slack`."""
-        others = [(fit(build, views, other), i, other)
-                  for i, other in enumerate(others)]
-        best = max(others, default=None)
-        return best[2] if best and best[0] > fit(build, views, spec) - slack \
-            else spec
+    shaped = partial(preferred, build, views)
     if goods in DUMPED:
         lid = goods == "grain" and not sheets.road
         return shaped(spec, other_beds(spec), LIDS if lid else SLACK)
