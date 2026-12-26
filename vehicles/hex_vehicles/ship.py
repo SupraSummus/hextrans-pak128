@@ -81,17 +81,17 @@ DECKS = {
               (0.28, 0.48, 0.07, 0.160, 0.180, (206, 206, 206), (110, 60, 20),
                0.05, 0.012, (170, 170, 170))),
     "Willamette_Chief": (
-        (0.10, 0.86, 0.12, 0.060, 0.120, (104, 98, 94), (70, 66, 64), 0.055,
-         0.040, BLUE),
-        (0.10, 0.86, 0.12, 0.120, 0.180, TAN, GLASS, 0.022, 0.011, BLUE),
-        (0.13, 0.80, 0.06, 0.180, 0.202, TAN, (96, 52, 12), 0.052, 0.018,
-         BLUE)),
+        (0.10, 0.86, 0.15, 0.060, 0.112, (76, 72, 70), (120, 118, 116),
+         0.055, 0.040, BROWN),
+        (0.10, 0.86, 0.15, 0.112, 0.152, (104, 86, 76), GLASS, 0.022,
+         0.011, TAN)),
 }
 # The hull and the house they stand on, for the fit would hide them, and
 # masts a funnel stands before.
 UNDER = {
     "Freya": {"deck": 0.11, "plan": ["pointed", "slim"], "house": 0.7},
-    "Willamette_Chief": {"deck": 0.06, "house": 0.5},
+    "Willamette_Chief": {"deck": 0.06, "house": 0.5, "rig": [],
+                         "posts": []},
     "RVg-Steam_Goods_Ship_0": {"posts": [
         [s - 0.08, s + 0.08, 0.10, top, 0, 0.0, [246, 246, 220]]
         for s, top in ((-0.40, 0.471), (-0.15, 0.61), (0.34, 0.471))]},
@@ -99,7 +99,23 @@ UNDER = {
         [s - 0.08, s + 0.08, 0.13, 0.471, 0, 0.0, [246, 246, 220]]
         for s in (-0.37, -0.114, 0.375)]},
 }
-RED_BLADE, BLADE = (122, 74, 26), (58, 36, 18)
+# An open deck, `(from, to, width, height)`, and what stands on it in rows
+# from the stern: the paint of its rails, then of crates, casks or benches,
+# and of the hatches and beams that reach across.
+CRATE, CASK = (138, 140, 128), (62, 32, 6)
+HATCH, BEAM = (57, 94, 124), (128, 104, 92)
+GOLD, POLE = (170, 134, 6), (55, 51, 53)
+OPEN_DECK = (0.10, 0.80, 0.15, 0.152)
+CARGO = {
+    "Willamette_Chief": (HATCH, *(CASK, CASK, BEAM) * 2, HATCH,
+                         *(CASK, CASK, BEAM) * 2, HATCH, CASK, CASK),
+    "Willamette_Chief_(goods)": (BEAM, CASK, CASK, BEAM, HATCH,
+                                 *(BEAM, CASK, CASK) * 2, BEAM, HATCH, BEAM,
+                                 CASK, CASK, BEAM, HATCH),
+    "Willamette_Chief_(farm_goods)": (
+        GOLD, BEAM, CRATE, CRATE, BEAM, HATCH, BEAM, CASK, CASK, BEAM, CASK,
+        CASK, BEAM, HATCH, BEAM, CRATE, CRATE, BEAM, HATCH)}
+RED_BLADE, BLADE = (92, 54, 16), (42, 26, 12)
 
 PAPER, INK = (206, 206, 212), (58, 58, 66)
 THIN = 0.008            # half the thickness of a mast
@@ -454,6 +470,35 @@ def storey(m: Body, spec, a, b, wide, z0, z1, wall, glass, pitch, size,
               z0 + 0.62 * (z1 - z0), glass, 0.002)
 
 
+def open_deck(m: Body, a, b, wide, z, rail, *cargo) -> None:
+    """The top deck of a river steamer: its rows of `CARGO` between two
+    rails, and two poles that hold a chain."""
+    p = wide / 2
+    m.box(a, b, -p, p, z - 0.004, z, TAN)
+    m.box(b, b + 0.05, 0.02 - p, p - 0.02, z, z + 0.022, TAN)
+    m.box(a + 0.02, b - 0.02, 0.016 - p, p - 0.016, z, z + 0.001, BLADE)
+    step = (b - a - 0.05) / len(cargo)
+    for k, paint in enumerate(cargo):
+        s = a + 0.025 + k * step
+        if paint in (HATCH, BEAM):
+            m.box(s, s + step, 0.016 - p, p - 0.016, z, z + 0.004, paint)
+            continue
+        for q in (-0.036, 0.0, 0.036):
+            m.box(s + 0.008, s + step - 0.008, q - 0.009, q + 0.009, z,
+                  z + 0.014, paint)
+    for q in (0.012 - p, p - 0.012):
+        m.bar((a, q, z + 0.026), (b, q, z + 0.026), 0.008, rail)
+        for k in range(7):
+            s = a + (b - a) * k / 6
+            m.bar((s, q, z), (s, q, z + 0.026), 0.008, rail)
+    chain = [(a + (b - a) * (0.25 + 0.1 * k), 0.0,
+              z + 0.07 + 0.04 * math.sin(math.pi * k / 5)) for k in range(6)]
+    for s, _, top in (chain[0], chain[-1]):
+        m.bar((s, 0.0, z), (s, 0.0, top + 0.01), 0.012, POLE)
+    for c, d in zip(chain, chain[1:]):
+        m.bar(c, d, 0.009, (106, 108, 108))
+
+
 def stern_wheel(m: Body, s0, reach, top, half) -> None:
     """A wheel across the stern, its blades light and dark by turns."""
     r = top / 2
@@ -569,6 +614,9 @@ def model(name: str, spec) -> Body:
         drum(m, s - half, s + half, top - 0.03, top, soot)
     for a, b, *rest in DECKS.get(decked, ()):
         storey(m, spec, s0 + a * long, s0 + b * long, *rest)
+    if name in CARGO:
+        a, b, *rest = OPEN_DECK
+        open_deck(m, s0 + a * long, s0 + b * long, *rest, *CARGO[name])
     for start, (reach, top) in STERN_WHEEL.items():
         if name.startswith(start):
             stern_wheel(m, s0 - 0.01, reach * long, top, 0.4 * spec["w"])

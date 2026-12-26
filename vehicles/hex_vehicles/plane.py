@@ -8,6 +8,8 @@ import math
 import re
 from functools import partial
 
+import numpy as np
+
 from tools.threed.render import dot
 from tools.threed.special_colours import lit
 from tools.threed.sprite_kit import Body, Shades
@@ -31,6 +33,13 @@ ENGINES = (
 HIGH_WING = "F-27|C-130|IL-76|DC-5|Rohrbach"
 FINS = "Constellation"  # a fin at either tip of the tailplane, and tip tanks
 T_TAIL = "727|BAC_1-11|DC-9|MD-80|MD-90|CRJ|IL-76"
+# Wings whose paint flows from one shade to the next: `(share of the span,
+# paint)`, in place of the measured steps.
+WINGS = {
+    "F-27_Mail": ((0.2, (247, 247, 242)), (1.0, (246, 238, 0))),
+    "F-27_128": ((0.2, (247, 247, 247)), (0.45, (200, 22, 36))),
+}
+FLOW = 12               # steps in such a wing
 SQUARE_ELEV = math.radians(29.5)
 BELLY = 0.035           # height over the runway, on its wheels
 GREY, DARK = (150, 152, 156), (52, 54, 58)
@@ -128,6 +137,16 @@ def plate(m: Body, root, tip, thick, colour) -> None:
         return [(*p[:2], p[2] + dz) for p, dz in
                 ((a, -t / 2), (b, -t / 2), (b, t / 2), (a, t / 2))]
     m.solid(*map(ring, (root, tip), thick), colour)
+
+
+def wing_paint(name: str, spec) -> list:
+    """The paints of a wing: `(from this share of the span, paint)`."""
+    ends = next((ends for part, ends in WINGS.items() if part in name), None)
+    if ends is None:
+        return spec["wing"]
+    at, paints = zip(*ends)
+    return [(k / FLOW, tuple(int(np.interp((k + 0.5) / FLOW, at, c))
+                             for c in zip(*paints))) for k in range(FLOW)]
 
 
 def nacelle(m: Body, s0, s1, p, z, r, polish, colour) -> None:
@@ -290,7 +309,7 @@ def build(name: str, spec) -> Body:
         def on(c):
             return [(s, side * p, h) for s, p, h in c]
         for lift in (0.0, gap) if gap else (0.0,):
-            stops = [*spec["wing"], (1.0, None)]
+            stops = [*wing_paint(name, spec), (1.0, None)]
             if deeper and all(abs(a - knee) > 0.01 for a, _ in stops):
                 i = sum(a < knee for a, _ in stops)
                 stops.insert(i, (knee, stops[i - 1][1]))

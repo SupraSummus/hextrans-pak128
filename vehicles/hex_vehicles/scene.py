@@ -75,8 +75,9 @@ PARTLY = {name: partial(own.build, name)
                              (team, (*team.TEAMS, *team.CARRIAGES)),
                              (vessels, vessels.RACKS)) for name in names}
 
-# Underside of the rail a monorail hangs from.
-BEAM = 0.46
+# The height of the wheels a monorail hangs from: under the middle of its
+# beam, so that the near edge of it, `BEAM_W` nearer, hides their tops.
+RAIL = 0.41
 
 
 def model(family: str, keys, spec):
@@ -92,7 +93,7 @@ def model(family: str, keys, spec):
     build = PARTLY.get(name, body.build)
     if family == "vehicles/monorail":
         m = build({**spec, "posts": [], "arms": []})
-        body.hang(m, spec, BEAM)
+        body.hang(m, spec, RAIL)
         return m
     return build(spec)
 

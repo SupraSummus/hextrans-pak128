@@ -108,14 +108,16 @@ def hulls(part) -> list[np.ndarray]:
     return out
 
 
-def heap(m: Body, back, front, shades, pick: Random) -> None:
-    """A hull of coal or the like: grains of all its `shades`."""
+def heap(m: Body, back, front, shades, pick: Random, boards) -> None:
+    """A hull of coal or the like: grains of all its `shades`, or `boards`
+    from its back to its front."""
     middle = (back.mean(0) + front.mean(0)) / 2
     for corners in zip(back, np.roll(back, -1, 0), front,
                        np.roll(front, -1, 0)):
         a, b, c, d = corners
         rows, columns = (max(round(float(np.abs(way).max()) / GRAIN), 1)
                          for way in (c - a, b - a))
+        rows = 1 if boards else rows
 
         def at(i, k):
             u, v = i / rows, k / columns
@@ -135,7 +137,8 @@ def put(m: Body, parts) -> None:
         paint = part[0]
         for back, front in hulls(part):
             if np.ndim(paint) > 1:
-                heap(m, back, front, paint, pick)
+                heap(m, back, front, paint, pick,
+                     "boards" in part[-1])
                 continue
             m.solid(back, front, paint)
             for i in range(1, len(back) - 1):
