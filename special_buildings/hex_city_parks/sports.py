@@ -331,7 +331,8 @@ def tennis():
     tennis_house(model)
     for s, p, h, tub in ((0.47, -0.17, 0.36, True), (1.0, -0.13, 0.36, True),
                          (0.29, 1.05, 0.26, False), (1.05, 1.06, 0.28, False)):
-        tree(model, fr, s, p, h, 0.085, (84, 190, 16), MOUND, foot=0.08)
+        tree(model, fr, s, p, h, 0.085, (84, 190, 16), MOUND, foot=0.08,
+             evergreen=True)
         if tub:
             add_frustum(model, fr, s, p, 0.05, 0.065, 0.0, 0.05, (96, 40, 30),
                         n=10)
