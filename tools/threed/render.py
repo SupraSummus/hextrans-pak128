@@ -540,6 +540,12 @@ def _is_polished(q) -> bool:
     return bool(q[9] is not None and q[8] and q[8].sheen)
 
 
+# How far beside a point its shader and `plan_keep` look, in world units: a
+# wall may stand in the very plane where a stripe, a course of bricks or the
+# half to draw ends, and rounding would choose (see `HAIR_X` in `raster.c`).
+ASIDE = 3.1e-7, 1.9e-7, 2.3e-7
+
+
 class _Samples:
     """What an image shows of `quads`, whose corners are among `verts`, on
     a raster of `ss` by `ss` samples to a pixel from sample row `row0`
@@ -576,10 +582,10 @@ class _Samples:
             px, py = at % w // ss, (at // w + row0) // ss
             keep = hash_noise01(px, py) < grain[quad]
             if plan_keep is not None:
-                x, y, _ = self.raster.blend(plan, at).T
+                x, y, _ = (self.raster.blend(plan, at) + ASIDE).T
                 keep &= plan_keep(x, y) | ground[quad]
             rgb[at] = paint[quad]
-            points = self.raster.blend(self.world, at)
+            points = self.raster.blend(self.world, at) + ASIDE
             for i in np.unique(shader[quad]):
                 if (draw := shaders[i]) is None:
                     continue
