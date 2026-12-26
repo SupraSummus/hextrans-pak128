@@ -233,8 +233,8 @@ after an edit by hand.
 - A vehicle is described by its parts in `hex_vehicles/specs/*.toml`,
   in the words of `named.py`: a body, a row of windows, a stripe, bogies,
   and `like` for the sisters of a series.
-  The vehicles still in `specs/*.json`, and the trees in `trees.json`,
-  are older: `measure.py` or `fit.py` read them off the pak128 sheets,
+  The ships and aircraft, still in `specs/*.json`, and the trees in
+  `trees.json` are older: `measure.py` read them off the pak128 sheets,
   which are in the history only.
   Don't add to them; `TODO.md` says in what order they go.
 

@@ -1,8 +1,7 @@
 """Bakes every vehicle and private car for the hex grid, in twelve
 headings each, from what is in `specs/`.  A `.toml` there says what parts a
-vehicle has (`named.py`), and all are to be written so.  Of the others the
-`.json` hold measures: of the parts (`fit.py`) of a `Table`, or sections
-(`measure.py`).
+vehicle has (`named.py`), and all are to be written so.  Of the ships and
+aircraft the `.json` hold measured sections (`measure.py`).
 
     python3 -m vehicles.hex_vehicles.scene            # all of them
     python3 -m vehicles.hex_vehicles.scene citycars   # one directory
@@ -13,15 +12,13 @@ import json
 import sys
 from functools import cache, partial
 from pathlib import Path
-from typing import NamedTuple
 
 from tools.threed import jobs
 from tools.threed.sprite_diff import Sprite
 from tools.threed.sprite_kit import bake_headings, objects
 
-from . import bikes, cars, named, parts, plane, sail, ship
+from . import bikes, named, plane, sail, ship
 from .loads import churned, goods_of
-from .shapes import Shape, specs
 
 HERE = Path(__file__).resolve().parent
 REPO = HERE.parents[1]
@@ -43,17 +40,6 @@ FAMILIES = {
 }
 
 
-class Table(NamedTuple):
-    """Vehicles whose nose or bonnet sections cannot draw, such as cars:
-    `fit.py` finds the light and paints of their parts, which are in
-    `specs/` under the name of the table."""
-    family: str
-    key: str
-    shapes: list[Shape]
-
-
-TABLES = {"citycars": Table("citycars", "image", cars.SHAPES)}
-
 # What is of parts too thin to be found in a drawing.
 BY_HAND = {**{name: partial(sail.model, name) for name in sail.SHIPS},
            **{name: partial(bikes.model, name) for name in bikes.BIKES}}
@@ -62,8 +48,6 @@ BY_HAND = {**{name: partial(sail.model, name) for name in sail.SHIPS},
 def model(family: str, keys, spec):
     """The model of one state of an object: `keys` of its `.dat`, `spec`
     from its measurements."""
-    if "parts" in spec:
-        return parts.build(spec)
     name = keys["name"]
     if family == "vehicles/airplanes":
         return plane.build(name, spec)
@@ -97,19 +81,9 @@ def bake(dat: Path, family: str) -> None:
 @cache
 def specs_of(family: str) -> dict[str, dict]:
     """Name -> its measurements by state."""
-    def read(name):
-        path = HERE / "specs" / f"{name}.json"
-        return json.loads(path.read_text()) if path.exists() else ()
-
-    out = {}
-    if family not in TABLES:
-        out = {spec["name"]: spec["states"]
-               for spec in read(family.rsplit("/", 1)[-1])}
-    for name, table in TABLES.items():
-        if table.family == family:
-            out |= {k: {table.key: s}
-                    for k, s in specs(table.shapes, read(name)).items()}
-    return out
+    path = HERE / "specs" / f"{family.rsplit('/', 1)[-1]}.json"
+    return {spec["name"]: spec["states"]
+            for spec in json.loads(path.read_text())} if path.exists() else {}
 
 
 def group(family: str, keys) -> str:

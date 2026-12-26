@@ -4,7 +4,7 @@ their numbers; a window is a box a little wider than the wall it is on.
 
 A part is `[paint, back, front]`, with a dict of what it has besides:
 
-`paint`         its number among the paints of the vehicle
+`paint`         its name, until `named.model` looks it up
 `back`, `front` a cross-section each, `[s, width, bottom, top]`, `s`
                 forwards from the point the engine moves
 `r`             how round its long edges are, from 0, a box, to 1
@@ -14,7 +14,6 @@ A part is `[paint, back, front]`, with a dict of what it has besides:
 `p`             how far from the middle it is, one on either side; a pair
                 if not as far at its back as at its front
 `only`          1 or -1 of these, the one on the left or on the right
-`row`           `[n, step]`: so many, so far from one another along `s`
 `wheel`         it is round seen from the side
 `spokes`        its faces are cut like a cake, every other piece in shade
 `vessel`        it is round from everywhere, with a paint of several shades
@@ -24,7 +23,7 @@ A part is `[paint, back, front]`, with a dict of what it has besides:
 
 in pixels of pak128's side view, where the numbers can be read off.
 A paint of several shades is of grains.
-`shapes.py` says which vehicles have which.
+`named.py` makes them of the words of a description.
 """
 from __future__ import annotations
 
@@ -38,8 +37,6 @@ import numpy as np
 from tools.threed.render import ELEV, PIXELS_PER_UNIT
 from tools.threed.special_colours import lit
 from tools.threed.sprite_kit import Body, Shades
-
-from .body import sunlight
 
 # A pixel of the side view along, across and up, in world units.
 PIXEL = np.array([1.0, 1.0, 1 / math.cos(ELEV)]) / float(PIXELS_PER_UNIT)
@@ -65,12 +62,12 @@ def text(paint, word, s, z, p, **more):
     return box(paint, s, s, 0, z, z, word=word, p=p, **more)
 
 
-def axles(s, d, p, row=(1, 0), paints=("tyre", "hub"), tread=1, **hub):
+def axles(s, d, p, paints=("tyre", "hub"), tread=1, **hub):
     """Wheels `d` high about `s`, one `p` from the middle on either side,
     their tyre as thick as the `tread`, and what more there is of the
     `hub`."""
     return [box(paint, s - d / 2 + less, s + d / 2 - less, 1, less, d - less,
-                p=p + 0.1 * i, wheel=True, row=row, **more)
+                p=p + 0.1 * i, wheel=True, **more)
             for i, (paint, more) in enumerate(zip(paints, ({}, hub)))
             for less in [i * tread]]
 
@@ -116,11 +113,10 @@ def hulls(part) -> list[np.ndarray]:
     """The rings of points of each solid of a part, in world units:
     `(rings, points, 3)`, two rings but of a vessel."""
     _, *sections, more = part if isinstance(part[-1], dict) else (*part, {})
-    many, step = more.get("row", (1, 0))
     out = []
     sides = (more["only"],) if "only" in more else (1, -1)
-    for p, k in product([way * np.array(more["p"]) for way in sides]
-                        if "p" in more else (0.0,), range(many)):
+    for p in [way * np.array(more["p"]) for way in sides] \
+            if "p" in more else (0.0,):
         p0, p1 = np.broadcast_to(p, 2)
         if more.get("wheel"):
             (s0, w, z0, z1), (s1, *_) = sections
@@ -138,20 +134,18 @@ def hulls(part) -> list[np.ndarray]:
             rings = [np.stack([np.full(len(y), float(s)), q + w / 2 * y,
                                (z0 + z1) / 2 + (z1 - z0) / 2 * z], -1)
                      for q, (s, w, z0, z1) in zip((p0, p1), sections)]
-        out.append((np.stack(rings) + (k * step, 0, 0)) * PIXEL)
+        out.append(np.stack(rings) * PIXEL)
     return out
 
 
-def heap(m: Body, back, front, shades, pick: Random, boards) -> None:
-    """A hull of coal or the like: grains of all its `shades`, or `boards`
-    from its back to its front."""
+def heap(m: Body, back, front, shades, pick: Random) -> None:
+    """A hull of coal or the like: grains of all its `shades`."""
     middle = (back.mean(0) + front.mean(0)) / 2
     for corners in zip(back, np.roll(back, -1, 0), front,
                        np.roll(front, -1, 0)):
         a, b, c, d = corners
         rows, columns = (max(round(float(np.abs(way).max()) / GRAIN), 1)
                          for way in (c - a, b - a))
-        rows = 1 if boards else rows
 
         def at(i, k):
             u, v = i / rows, k / columns
@@ -178,7 +172,7 @@ def spokes(m: Body, back, front, paint) -> None:
 
 
 def put(m: Body, parts) -> None:
-    """Add `parts`, each with its paint itself in place of a number."""
+    """Add `parts`, each with its paint itself in place of the name."""
     pick = Random(1)
     for part in parts:
         paint = part[0]
@@ -201,17 +195,8 @@ def put(m: Body, parts) -> None:
                 spokes(m, back, front, paint)
                 continue
             if np.ndim(paint) > 1:
-                heap(m, back, front, paint, pick,
-                     "boards" in part[-1])
+                heap(m, back, front, paint, pick)
                 continue
             m.solid(back, front, paint)
             for i in range(1, len(back) - 1):
                 m.face(back[[0, i, i + 1]], paint, front.mean(0))
-
-
-def build(spec) -> Body:
-    """The model of a `spec`: its `light`, its `parts` and their `paints`."""
-    m = Body()
-    m.shown = sunlight(spec["light"])
-    put(m, [[spec["paints"][name], *part] for name, *part in spec["parts"]])
-    return m
