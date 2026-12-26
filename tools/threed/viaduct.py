@@ -105,6 +105,9 @@ class Side:
         return len(self.pts) > 2
 
 
+LOWEST = 0.14       # deck over the ground that stands on bents
+
+
 class Lie(NamedTuple):
     """How high the deck and the ground lie at the two ends of a straight,
     linearly between, in height steps over the plane the engine draws the
@@ -176,6 +179,18 @@ class Plan:
                 or [self.axis]
         s = (2 * self.pier - 1) * self.reach - half * self.lands
         return [Frame(self.axis.u, self.axis.world(s, 0.0, 0.0)[:2])]
+
+    def rows(self, half: float, apart: float) -> list[Frame]:
+        """The middles of bents `half` long either way, a whole number to
+        the tile about `apart` along it, one where the pier stands; none
+        where the deck is `LOWEST` over the ground or less."""
+        (pier,), length = self.piers(half), 2 * self.reach
+        n = max(1, round(length / apart))
+        foot, _ = self.axis.local(*pier.origin)
+        at = [Frame(self.axis.u, self.axis.world(
+            (foot - k * length / n + self.reach) % length - self.reach,
+            0.0, 0.0)[:2]) for k in range(n)]
+        return [fr for fr in at if self.ground_at(*fr.origin) <= -LOWEST]
 
     def within(self, fr: Frame, line) -> list:
         """What of the closed `line` of `(s, p)` points of `fr` lies on the
@@ -590,17 +605,18 @@ class Pier:
 
 @dataclass(frozen=True)
 class Towers:
-    """A lattice leg under either edge of the deck where a pier stands,
-    `at` from the centreline and `half` either way."""
+    """Lattice legs under either edge of the deck, `at` from the centreline
+    and `half` either way, in rows about `apart`."""
     at: float
     half: float
     colour: RGB
     pitch: float = 0.18
     member: float = 0.0085
+    apart: float = 2.0
 
     def build(self, model, plan, half_w):
         h = self.half
-        for fr in plan.piers(h):
+        for fr in plan.rows(h, self.apart):
             for p in (-self.at, self.at):
                 tower(model, plan, fr, (0.0, p), (h, h),
                       plan.lie.head, self.colour, pitch=self.pitch, web="x",
@@ -637,25 +653,17 @@ class Abutment:
 
 @dataclass(frozen=True)
 class Trestle:
-    """Timber bents across the deck, a whole number to the tile about
-    `pitch` apart, one where the pier stands: `n_posts` round posts under a
-    cap beam; none where the deck is `lowest` over the ground or less."""
+    """Timber bents across the deck about `apart`, `n_posts` round posts
+    under a cap beam."""
     n_posts: int = 5
     colour: RGB = (142, 120, 74)
     cap: RGB = (86, 68, 28)
-    pitch: float = 0.5
+    apart: float = 0.5
     half: float = 0.028
-    lowest: float = 0.14
 
     def build(self, model, plan, half_w):
-        (pier,), length = plan.piers(self.half), 2 * plan.reach
-        n, h, w = max(1, round(length / self.pitch)), self.half, half_w
-        foot, _ = plan.axis.local(*pier.origin)
-        for k in range(n):
-            s = (foot - k * length / n + plan.reach) % length - plan.reach
-            fr = Frame(plan.axis.u, plan.axis.world(s, 0.0, 0.0)[:2])
-            if plan.ground_at(*fr.origin) > -self.lowest:
-                continue
+        h, w = self.half, half_w
+        for fr in plan.rows(h, self.apart):
             for i in range(self.n_posts):
                 p = (w - h) * (2 * i / (self.n_posts - 1) - 1)
                 upright(model, plan, fr, ngon(0.0, p, h, 8), self.colour)

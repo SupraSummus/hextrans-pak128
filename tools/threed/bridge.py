@@ -204,7 +204,8 @@ def bake(bridges, out_dir: Path, dat: str | None = None,
 # --- On pak128's grid ---------------------------------------------------------
 
 # (`.dat` key less Back or Front, `TILES` kind, the way to the bridge): the
-# straights and what pak128 drew of the ends along one of them.
+# straights and what pak128 drew of the ends along one of them.  Its pillars
+# score low: they run on behind the one above and the span, ours end there.
 SQUARE_TILES = (
     ("image[ns]", "span", (0, 1)), ("image[ew]", "span", (1, 0)),
     ("image2[ns]", "span2", (0, 1)), ("image2[ew]", "span2", (1, 0)),

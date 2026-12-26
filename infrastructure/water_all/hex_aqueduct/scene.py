@@ -201,12 +201,14 @@ class Lock:
         block(0.01, 0.07, d, d + 0.003, 0.05, 0.09, PANE)
 
 
+_ARCADE = vd.Arcade(STONE, pier=0.17)
 _ARCHES = br.arches("water_bridge", vd.Viaduct(
     CanalSurface(replace(CANAL_030, outer_w=HALF_W, coping=COPING)),
-    HALF_W, (vd.Arcade(STONE, pier=0.17),)), ramp2=True)
+    HALF_W, (_ARCADE,)), ramp2=True)
 WATER_BRIDGE = replace(
     _ARCHES, start=_ARCHES.start.plus(MooringPosts()), high=None,
-    ramp=vd.Viaduct(None, HALF_W, (Lock(),)))
+    # A high one is arches on arches.
+    pillar=(_ARCADE,), ramp=vd.Viaduct(None, HALF_W, (Lock(),)))
 
 square_views = partial(br.square_views, (WATER_BRIDGE,), ROOT, "Canals.dat")
 
