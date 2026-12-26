@@ -635,9 +635,10 @@ def crop(model, fr: Frame, at, z, *, size, n, colours, h=0.0, ears=0.6):
                          for a, b in ((-1, -1), (1, -1), (1, 1), (-1, 1))],
                  colours[0], outward=fr.world(*at, z - 1), shader=painted)
         return
-    # Seen from both sides, so all are lit as from where the sun is.
+    # Seen from both sides, so all are lit as from where the sun is, or
+    # from the east of it where it shines along them.
     x, y, _ = fr.world(*at, z)
-    behind = x - 99 * SUN_DIR[0], y - 99 * SUN_DIR[1], z
+    behind = x - 99 * SUN_DIR[0] - 1, y - 99 * SUN_DIR[1], z
 
     def sheet(a, b, k, across):
         a, b = ([c + d for c, d in zip(at, e)] for e in (a, b))
