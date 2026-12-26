@@ -5,6 +5,8 @@ from __future__ import annotations
 
 from functools import lru_cache
 
+import numpy as np
+
 
 def _rgb(*codes: int):
     return tuple((c >> 16, c >> 8 & 255, c & 255) for c in codes)
@@ -26,6 +28,10 @@ LAMP_YELLOW, LAMP_RED, LAMP_GREEN, LAMP_WHITE, LAMP_PURPLE, LAMP_BLUE = _rgb(
 LAMPS = (WINDOW, WINDOW_BLUE, LAMP_YELLOW, LAMP_RED, LAMP_GREEN, *GREYS,
          LAMP_WHITE, WINDOW_LILAC, WINDOW_GREY, LAMP_PURPLE, LAMP_BLUE)
 SPECIAL = frozenset(LAMPS) | frozenset(PLAYER[0]) | frozenset(PLAYER[1])
+OWNER = frozenset(PLAYER[0]) | frozenset(PLAYER[1])
+# What a building may show.  A grey is seldom meant to shine at night, but
+# the grain of concrete hits one now and then.
+SHOWN = SPECIAL.difference(GREYS)
 TRANSPARENT = (231, 255, 255)
 
 
@@ -34,6 +40,24 @@ def lit(colour, factor: float):
     its ramp nearest to it, a lamp or window stays as it is, and no other
     colour turns into a special one."""
     return _lit(tuple(colour), factor)
+
+
+def _number(rgb) -> np.ndarray:
+    """Colours `(..., 3)` as whole numbers, quick to compare."""
+    return np.asarray(rgb, int) @ (1 << 16, 1 << 8, 1)
+
+
+def put_back(rgb: np.ndarray, paint: np.ndarray, colours) -> np.ndarray:
+    """The pixels `rgb` of what is painted `paint`: where that is one of
+    `colours`, `lit` as bright as they are."""
+    bare, bright = _number(paint), rgb.sum(-1, dtype=int)
+    out = rgb.copy()
+    for colour in colours:
+        at = bare == _number(colour)
+        for light in np.unique(bright[at]):
+            out[at & (bright == light)] = lit(
+                colour, int(light) / sum(colour))
+    return out
 
 
 @lru_cache(1 << 16)

@@ -15,9 +15,9 @@ from . import way_topology as wt
 from .bespoke import bake_atlas
 from .building_kit import rewrite_images
 from .hex_synth import HexGeom
-from .livery import render_owned
-from .render import HexCamera, Model, face_shade
+from .render import HexCamera, Model, face_shade, render
 from .snow import snowed
+from .special_colours import OWNER
 from .way import HEX_ENTRIES, HEX_OPPOSITE_EDGE, SLOPE_EDGES
 
 
@@ -55,8 +55,8 @@ def _render(cs: wt.CrossSection, layers, winter: bool, lay) -> dict:
     if winter:
         models[True] = snowed(models[False],
                               face_shade((0.0, 0.0, 1.0), cs.ambient))
-    return {(snow, layer): render_owned(m, camera(layer.drop, cs.ambient),
-                                        layer.name)
+    return {(snow, layer): render(m, camera(layer.drop, cs.ambient),
+                                  layer.name, exact=OWNER)
             for snow, m in models.items() for layer in layers}
 
 

@@ -16,15 +16,14 @@ import numpy as np
 from tools.threed.building import fade
 from tools.threed.building_kit import AMBIENT, bake_keyed
 from tools.threed.factory_kit import lattice_tower
-from tools.threed.livery import render_owned
 from tools.threed.props import hedge, lying_tank, pitched
-from tools.threed.render import HexCamera, Model
+from tools.threed.render import HexCamera, Model, render
 from tools.threed.shaders import ground_shader
 from tools.threed.signs import picture
 from tools.threed.sites import scaled
 from tools.threed.solids import (
     Frame, add_block, add_face, add_frustum, add_solid)
-from tools.threed.special_colours import LAMP_RED as RED, PLAYER
+from tools.threed.special_colours import LAMP_RED as RED, OWNER, PLAYER
 from tools.threed.square_diff import TILE, View
 from tools.threed.textures import masonry
 from tools.threed.wires import WIRE, bar, runs
@@ -264,8 +263,8 @@ def cells():
             if k % 2:
                 lightning(m, x, z)
             camera = HexCamera(ambient=AMBIENT)
-            yield name, f"Image[{k}]", fade(render_owned(
-                m, camera, lamps=[RED], ground=True), camera)
+            yield name, f"Image[{k}]", fade(render(
+                m, camera, ground=True, exact=OWNER | {RED}), camera)
 
 
 def square_views():

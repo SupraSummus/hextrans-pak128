@@ -70,10 +70,14 @@ from .hex_synth import (
     HEIGHT_STEP_RADII, HEX_ELEV, HexGeom, hash_noise01
 )
 from .render_cache import cached
+from .special_colours import put_back
 from .way import HEX_TILE_RADIUS
 
 # --- Camera / projection -----------------------------------------------------
 YAW = np.deg2rad(45.0)
+# The engine's tile, twice as wide as high, is seen from 30 degrees.  What was
+# measured on pak128's drawings was read with this, and over 260 objects the
+# two score alike.
 ELEV = np.deg2rad(29.5)
 IMG_SIZE = 128
 PIXELS_PER_UNIT = 128.0 / np.sqrt(2.0)
@@ -609,8 +613,8 @@ class _Samples:
 
 
 @cached
-def render(model: Model, camera, *, layer_filter=None, plan_keep=None,
-           ground=False) -> np.ndarray:
+def render(model: Model, camera, layer_filter=None, *, plan_keep=None,
+           ground=False, exact=frozenset()) -> np.ndarray:
     """Render `model` through `camera`; return an `(h, w, 4)` uint8 RGBA
     buffer.  Output dimensions are set by the camera
     (`SquareCamera.img_size` square; hex `geom.w` × `geom.h`).
@@ -627,13 +631,17 @@ def render(model: Model, camera, *, layer_filter=None, plan_keep=None,
     draws nothing, and lighting darkens it there with the shadow and
     occlusion the model throws, in translucent pixels; or, only where
     this function of world `(x, y)` arrays is true.
+
+    `exact`: the colours of `special_colours` the engine is to find.  What
+    is painted in one keeps it, a player colour as the step of its ramp
+    that is as bright as the light leaves it.
     """
     quads = [q for q in model.quads
              if layer_filter is None or q[5] in (layer_filter, GROUND)]
     # An empty model has nothing to light, nor a shadow to throw.
     if getattr(camera, "lighting", None) is not None and model.quads:
-        return _render_lit(model, quads, camera, plan_keep, ground)
-    return _render_flat(model, quads, camera, plan_keep)
+        return _render_lit(model, quads, camera, plan_keep, ground, exact)
+    return _render_flat(model, quads, camera, plan_keep, exact)
 
 
 def _shown(rgb):
@@ -654,7 +662,8 @@ def _normals(verts, corners) -> np.ndarray:
                     (0.0, 0.0, 1.0))
 
 
-def _render_flat(model: Model, quads, camera, plan_keep) -> np.ndarray:
+def _render_flat(model: Model, quads, camera, plan_keep,
+                 exact) -> np.ndarray:
     """One shade per quad, `face_shade` of its normal or its `glow`,
     times the `sheen` of a curved one."""
     canvas, sun = camera.canvas(), unit(camera.sun_dir)
@@ -669,8 +678,9 @@ def _render_flat(model: Model, quads, camera, plan_keep) -> np.ndarray:
         if _is_polished(q):
             shade[i] *= _sheen(q[8], unit(np.mean(q[9], axis=0)), -sun)
     rgba = np.zeros((canvas.h, canvas.w, 4), dtype=np.uint8)
-    rgba[shown.y, shown.x, :3] = _shown(
-        shown.rgb * shade[shown.quad][:, None])
+    rgba[shown.y, shown.x, :3] = put_back(
+        _shown(shown.rgb * shade[shown.quad][:, None]), _shown(shown.rgb),
+        exact)
     rgba[shown.y, shown.x, 3] = 255
     return rgba
 
@@ -869,7 +879,7 @@ def _edges(y, x, pos, nrm, z, behind, outer, d):
 
 
 def _render_lit(model: Model, quads, camera: HexCamera, plan_keep,
-                ground) -> np.ndarray:
+                ground, exact) -> np.ndarray:
     """Per-pixel `camera.lighting`.  With `ground`, the open ground at
     `z = 0` is a surface of the same pass: its samples take the same
     light, and what that light lacks of the open sky's comes out as the
@@ -996,8 +1006,12 @@ def _render_lit(model: Model, quads, camera: HexCamera, plan_keep,
                       for c in shaded.T], -1)
     out[keep, :3] = _tone(total / samples[:, None]).round().clip(0, 255)
     # The engine knows a lamp by the exact colour it is painted in.
-    lamp = (glow >= 1.0) & (y % ss == ss // 2) & (x % ss == ss // 2)
+    centre = (y % ss == ss // 2) & (x % ss == ss // 2)
+    lamp = (glow >= 1.0) & centre
     out[cy[lamp], cx[lamp], :3] = _shown(shown.rgb[lamp])
+    at = cy[centre], cx[centre]
+    out[(*at, slice(3))] = put_back(
+        out[at][:, :3], _shown(shown.rgb[centre]), exact)
     out[keep, 3] = 255
 
     # Open ground: the share of the open sky's light on flat ground it

@@ -25,10 +25,10 @@ from . import viaduct as vd
 from .bespoke import bake_atlas
 from .building_kit import AMBIENT, rewrite_images
 from .hex_synth import HexGeom
-from .livery import render_owned
 from .old_sheets import REPO
-from .render import HexCamera, Model
+from .render import HexCamera, Model, render
 from .snow import snowed
+from .special_colours import OWNER
 from .square_diff import View
 from .stonework import BLOCKS
 from .way import HEX_OPPOSITE_EDGE
@@ -180,7 +180,7 @@ def _bake(bridge: Bridge, out_dir: Path, winter: bool) -> list[str]:
         tile = cache(partial(_tile, bridge, winter=season == 1))
         entries = hex_entries(bridge)
         cells, drops = zip(*(
-            _cell(render_owned(tile(edges, kind), _CAMERA, layer))
+            _cell(render(tile(edges, kind), _CAMERA, layer, exact=OWNER))
             for _, kind, edges, layer in entries))
         refs = bake_atlas(out_dir / f"{bridge.name}_hex{suffix}.png", cells,
                           COLUMNS)

@@ -30,13 +30,12 @@ from . import way_topology as wt
 from .building_kit import AMBIENT
 from .frame import Frame
 from .hex_synth import hash_noise01
-from .livery import OWNER
 from .render import (
     ELEV, LIT, PIXELS_PER_UNIT, SQUARE_VIEW, HexCamera, Model, cross,
     engine_z_per_step, face_shade, quad_normal)
 from .snow import on_bar
 from .solids import add_block, add_face, add_solid, ngon
-from .special_colours import PLAYER
+from .special_colours import OWNER, PLAYER
 from .stonework import TRIM, PLINTH, Stone
 from .textures import render_coat
 from .way import (
@@ -1576,7 +1575,7 @@ def relight(model, first: int, made: float = HexCamera.ambient,
     """Repaint the quads from `first` on, a way's, painted for the ambient
     light `made` of the ways' camera, so that the structures' `shown`
     shows them alike.  What glows and the owner's colours, which
-    `livery.owned` finds by their value, stay as they are."""
+    `render` finds by their value, stay as they are."""
     for i in range(first, len(model.quads)):
         q = model.quads[i]
         if q[8] == LIT or (q[7] is None and tuple(q[4]) in OWNER):
