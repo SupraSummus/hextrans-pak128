@@ -42,6 +42,8 @@ row, W to E:
   running along each hex axis and along a zigzag of 120-degree bends,
   whose chords lie between the axes;
   `--shots N` takes N screenshots, so that it is seen both ways.
+- `flight`: BUILDING is an aircraft, flying between two airports whose
+  runways lie on different axes; WAY is the taxiway, `air`.
 - `hill`: the way along each hex axis over a hill one step high,
   with the vehicles BUILDING names on it as for `convoy`, or `-`.
 - `tunnel`: hills two steps high with a tunnel through each;
@@ -102,7 +104,7 @@ STEP = 6                # tiles between groups
 # as its copies.
 KINDS = {"terminal": STEP, "through": STEP, "island": STEP, "dock": 2 * STEP,
          "network": 10, "sign": 10, "wire": 10,
-         "convoy": 3 * STEP, "hill": 3 * STEP, "tunnel": 3 * STEP,
+         "convoy": 3 * STEP, "flight": 3 * STEP, "hill": 3 * STEP, "tunnel": 3 * STEP,
          "bridge": 3 * STEP, "crossing": 3 * STEP}
 
 WAYS = {
@@ -320,16 +322,21 @@ function steps(c, x, y, dirs, n)
 // and a convoy between them
 function run(pl, path, way, names)
 {
+	shuttle(pl, path[0], [path.top(), path[1]], path, way, names)
+}
+
+// a convoy from the depot at `home` that goes between the stops at `ends`
+function shuttle(pl, home, ends, path, way, names)
+{
 	local wt = vehicle_desc_x(names[0]).get_waytype()   // a tram way says rail
 	local stop = stop_or_depot(building_desc_x.station, way.get_waytype())
 	if (names.filter(@(i, n) vehicle_desc_x(n).needs_electrification()).len() > 0) {
 		local wire = wayobj_desc_x.get_available_wayobjs(wt).filter(@(i, w) w.is_overhead_line())[0]
 		for (local i = 0; i + 1 < path.len(); i++) report("wire", command_x.build_wayobj(pl, path[i], path[i + 1], wire))
 	}
-	local ends = [path.top(), path[1]]
 	foreach (t in ends) report("stop", command_x.build_station(pl, t, stop))
-	report("depot", command_x.build_depot(pl, path[0], stop_or_depot(building_desc_x.depot, wt)))
-	local d = depot_x(path[0].x, path[0].y, path[0].z)
+	report("depot", command_x.build_depot(pl, home, stop_or_depot(building_desc_x.depot, wt)))
+	local d = depot_x(home.x, home.y, home.z)
 	foreach (i, name in names) {
 		// the depot sells a tender with its engine
 		if (i > 0  &&  d.get_convoy_list()[0].get_vehicles().len() > i) continue
@@ -353,6 +360,20 @@ function convoy(pl, c, way, names)
 		for (local i = 0; i < 7; i++) report("way", command_x.build_way(pl, path[i], path[i + 1], way, true))
 		run(pl, path, way, names)
 	}
+}
+
+// a taxiway across the middle of each runway, a depot and a stop at its ends
+function flight(pl, c, way, names)
+{
+	local runway = way_desc_x.get_available_ways(wt_air, st_runway)[0]
+	local w = dir.to_coord(dir.southeast)
+	local mids = [coord3d(c.x - 3, c.y + 2, c.z), coord3d(c.x + 3, c.y - 2, c.z)]
+	foreach (i, m in mids) {
+		local v = dir.to_coord([dir.south, dir.southwest][i])
+		report("taxiway", command_x.build_way(pl, m - w - w, m + w + w, way, true))
+		report("runway", command_x.build_way(pl, m - v - v - v, m + v + v + v, runway, true))
+	}
+	shuttle(pl, mids[0] - w - w, mids.map(@(m) m + w + w), [], way, names)
 }
 
 // the hill takes tiles 2 to 5 of each path
@@ -565,7 +586,7 @@ def write_scenario(groups, flat: Path, size: int,
                         }.get(kind, "building_desc_x")
             if name == "-":
                 desc_expr = "[]" if kind == "hill" else "null"
-            elif kind in ("bridge", "convoy", "hill", "tunnel"):
+            elif kind in ("bridge", "convoy", "flight", "hill", "tunnel"):
                 desc_expr = "[" + ", ".join(
                     f'"{n}"' for n in name.split("+")) + "]"
             elif kind == "crossing":
