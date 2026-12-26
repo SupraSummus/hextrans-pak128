@@ -1,17 +1,42 @@
 """The buses and mail vans with a bonnet or a cab, which sections draw as a
-wedge, put together from the parts of the lorries (`lorries.py`), and a mail
-van that is one of the private cars (`kinds.py`).
+wedge, and a mail van that is one of the private cars (`kinds.py`).
 `fit.py` keeps the light and the paints it finds in `specs/buses.json`."""
 from __future__ import annotations
 
 from .kinds import saloon
-from .lorries import SNUB, bonnet, cab, lamps
+from .own import cab
 from .parts import box, hull
 from .shapes import made, on, shape, wheels
 from tools.threed.special_colours import LAMP_YELLOW, PLAYER
 
 
 BLUE, _ = PLAYER                # from the darkest
+
+
+def lamps(tail, nose, z=3, low=3, within=1.4):
+    return lambda wide: [
+        box("head", nose - 0.8, nose + 0.1, 2, z, z + 1.1,
+            p=wide / 2 - within),
+        box("red", tail - 0.1, tail + 0.8, 1.2, low, low + 1.1,
+            p=wide / 2 - within)]
+
+
+def bonnet(s0, s1, high, low, front, lid=1, d=5):
+    """From the cab to `s1`, `high` at the one and `low` at the other,
+    narrower to the front, `lid` pixels of it painted as its top is, between
+    mudguards over the wheels at `front`."""
+    def parts(wide):
+        inner, pair = wide - 2, {"p": wide / 2 - 0.9}
+        return [hull("cab", (s0, inner, 2.5, high), (s1, inner - 1, 2.5, low),
+                     r=0.15),
+                hull("hood", (s0, inner + 0.1, high - lid, high + 0.1),
+                     (s1, inner - 0.9, low - lid, low + 0.1), r=0.15),
+                hull("guard", (front - d / 2 - 1, 1.8, 2, 3),
+                     (front - 1, 1.8, d - 0.5, d + 0.5), **pair),
+                hull("guard", (front - 1, 1.8, d - 0.5, d + 0.5),
+                     (s1 - 0.3, 1.8, d - 1.5, d - 0.5), **pair),
+                box("grille", s1 - 0.5, s1 + 0.1, inner - 3.5, 2.5, low - 1)]
+    return parts
 
 
 def body(s0, s1, waist, eaves, up=0.9, low=2.8):
@@ -67,6 +92,9 @@ RED = {"side": (104, 28, 24), "roof": (140, 36, 32), "cab": (128, 32, 28),
        "hub": (110, 36, 26), "post": (126, 84, 78), "glass": (140, 150, 144),
        "lid": (206, 202, 190), "grille": (150, 128, 118),
        "head": (206, 202, 190)}
+SNUB = {"cab": BLUE[6], "hood": BLUE[7], "roof": BLUE[5],
+        "glass": (77, 77, 77), "frame": (90, 90, 90), "grille": (30, 30, 30),
+        "tyre": (0, 0, 0), "hub": (145, 145, 153), "head": LAMP_YELLOW}
 MAIL = {**SNUB, "side": BLUE[6], "lid": BLUE[5], "dark": BLUE[2]}
 LID = {"wide": 6, "z0": 12, "z1": 12.5}
 

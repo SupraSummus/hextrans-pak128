@@ -20,8 +20,7 @@ A part is `[paint, back, front]`, with a dict of what it has besides:
 `word`          it is a word on the flank `p` from the middle, not a hull
 
 in pixels of pak128's side view, where the numbers can be read off.
-A paint of several shades is of grains.  What is painted `load`, or has a
-paint so called, is there only when `spec["loaded"]`.
+A paint of several shades is of grains.
 `shapes.py` says which vehicles have which.
 """
 from __future__ import annotations
@@ -207,6 +206,5 @@ def build(spec) -> Body:
     """The model of a `spec`: its `light`, its `parts` and their `paints`."""
     m = Body()
     m.shown = sunlight(spec["light"])
-    put(m, [[spec["paints"][name], *part] for name, *part in spec["parts"]
-            if spec.get("loaded") or not name.startswith("load")])
+    put(m, [[spec["paints"][name], *part] for name, *part in spec["parts"]])
     return m

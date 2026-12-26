@@ -6,7 +6,7 @@ from __future__ import annotations
 from types import SimpleNamespace
 from typing import Callable, NamedTuple
 
-from .parts import axles, box, drum, vessel
+from .parts import axles, box
 
 
 class Shape(NamedTuple):
@@ -59,15 +59,6 @@ def on(paint, s0, s1, z0, z1, out=0.2):
     return lambda wide: box(paint, s0, s1, 1, z0, z1, p=(wide + out - 1) / 2)
 
 
-def ribs(paint, s0, n, step, z0, z1):
-    return lambda wide: box(paint, s0, s0 + 1, 1, z0, z1, p=(wide - 0.7) / 2,
-                            row=(n, step))
-
-
-def tank(s0, s1, wide, low, high, flat=0.4):
-    return drum(("belly", "tank", "crown"), s0, s1, wide, low, high, flat)
-
-
 def shine(s0, s1, wide, high, tall=None, flat=0.4):
     """The light along the shoulders of a `parts.drum`, from where they
     begin to lean in."""
@@ -75,14 +66,3 @@ def shine(s0, s1, wide, high, tall=None, flat=0.4):
     return box("shine", s0, s1, wide + 0.3, high - cut * (tall or wide),
                high - 0.35 * cut * (tall or wide),
                top=1 - 0.65 * (1 - flat))
-
-
-def balls(long, wide, low, high, *at):
-    return [vessel("ball", s, long, wide, low, high) for s in at]
-
-
-# The shades of those of the grey, the cream and the white cement carriers.
-GREY = [(80, 81, 66), (104, 105, 90), (118, 119, 103), (134, 135, 119),
-        (152, 153, 137), (176, 177, 161)]
-CREAM = [(168, 172, 156), (192, 196, 179), (212, 216, 197), (224, 228, 210),
-         (234, 238, 220), (236, 239, 236)]

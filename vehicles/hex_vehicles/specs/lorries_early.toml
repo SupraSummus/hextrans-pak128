@@ -1,0 +1,240 @@
+# Lorries with a bonnet, and steam lorries, in the words of `named.py`.
+
+# --- Praga ---------------------------------------------------------------------
+
+[Praga_N_cement]
+like = "Praga_N_bulk"
+paints = {sack = [230, 230, 186], seam = [190, 190, 152]}
+box.full = false
+load = {from = -16, to = 0, wide = 8, low = 6, high = 10, paint = "sack", ribs = {n = 5, wide = 1, paint = "seam"}, hood = {n = 5, wide = 1, paint = "seam"}}
+
+[Praga_N_Cistern]
+like = "Praga_N_bulk"
+paints = {tank = [222, 222, 222], shade = [164, 164, 164], walk = [66, 64, 60]}
+box = false
+tank = {kind = "tank", from = -18, to = 1, wide = 9, low = 5.4, high = 14, paint = "tank", hood = {paint = "walk", share = 0.2}, stripe = {paint = "shade", high = 8}, screen = {ends = "tail", wide = 3, low = 7, high = 10, paint = "light"}, stripe_name = {paint = "blue", from = -12, to = -4, low = 9, high = 10.4}}
+
+[Praga_N_milk]
+like = "Praga_N_Cistern"
+tank = {stripe_name = false, screen = false}
+
+# --- RVg LK: an open seat behind the bonnet --------------------------------------
+
+[RVg-LK_Goods_Truck]
+wide = 10
+from = -23
+to = 3
+paints = {bonnet = [176, 176, 172], iron = [58, 57, 56], grille = [44, 43, 42], pane = [104, 120, 120], seat = [58, 44, 34], step = [136, 136, 132], tyre = [32, 26, 22], hub = [104, 70, 40], board = [104, 78, 54], cover = [226, 225, 219], shade = [186, 185, 180]}
+wear = 0.05
+wheels = {at = [-16.5, -0.5], high = 5, tyre = "tyre", hub = "hub"}
+frame = {to = 1, wide = 6, low = 2.6, high = 5, paint = "iron"}
+steps = {from = -13, to = -3, low = 1.4, high = 2.2, paint = "step"}
+seat = {from = -9, to = -6, wide = 8, low = 4, high = 7, paint = "seat"}
+screen = {from = -5.4, to = -4.4, wide = 8, low = 5, high = 11, paint = "iron", screen = {wide = 6, low = 8, high = 10.6, paint = "pane"}}
+bonnet = {from = -5, to = 2, wide = 5.4, low = 4, high = 8.6, arch = 1.4, paint = "bonnet", screen = {ends = "nose", wide = 4, low = 4, high = 7.6, paint = "grille"}, lamps = {low = 5, apart = 7, front = "white"}}
+box = {to = -10, low = 4, high = 6, paint = "board"}
+cover = {to = -10, low = 6, high = 11.6, arch = 3, paint = "cover", stripe = {paint = "shade", high = 7}, screen = {wide = 6, low = 6, high = 9.6, paint = "grille"}}
+
+[RVg-LK_Cement_Truck]
+like = "RVg-LK_Goods_Truck"
+paints = {tank = [180, 178, 174], rail = [98, 96, 94]}
+box = {high = 5.4, paint = "iron"}
+cover = false
+tank = {kind = "tank", to = -9, low = 4.6, high = 11.4, paint = "tank", hood = {paint = "rail", share = 0.3}, stripe = {paint = "rail", low = 7, high = 7.8}}
+
+[RVg-LK_Cooling_Truck]
+like = "RVg-LK_Goods_Truck"
+from = -20
+paints = {bonnet = [186, 164, 66], board = [170, 148, 62], cover = [50, 50, 49], shade = [128, 115, 67], hub = [120, 32, 26]}
+seat.paint = "board"
+box = {to = -10, high = 9, ribs = {n = 4, wide = 1, paint = "shade"}}
+cover = {to = -4.4, low = 9, high = 11.6, arch = 1.4, stripe = false, screen = false}
+
+[RVg-LK_Grain_Truck]
+like = "RVg-LK_Goods_Truck"
+paints = {bonnet = [58, 78, 138], board = [92, 58, 32], stake = [140, 140, 136], sack = [206, 172, 104], seam = [170, 134, 78]}
+box = {kind = "bed", high = 7.6, rim = 0.8, floor = "seat", stripe = {paint = "seat", low = 5, high = 6}}
+stakes = {kind = "posts", n = 4, from = -22.5, to = -10.5, apart = 9.6, low = 4, high = 10, paint = "stake", thick = 0.8}
+cover = false
+load = {from = -22, to = -11, wide = 8.4, low = 5, high = 8.6, paint = "sack", ribs = {n = 4, wide = 1, paint = "seam"}, hood = {n = 4, wide = 1, paint = "seam"}}
+
+[RVg-LK_Plank_Truck]
+like = "RVg-LK_Grain_Truck"
+paints = {bonnet = [204, 204, 202], board = [84, 83, 81], wood = [120, 72, 40], dark = [94, 56, 30]}
+box.high = 6
+load = {kind = "stack", from = -22.6, to = -8, wide = 8.8, low = 5, high = 10, ribs = false, hood = false, paint = "wood", other = "dark"}
+
+[RVg-LK_Steel_Truck]
+like = "RVg-LK_Plank_Truck"
+paints = {bonnet = [150, 40, 36], steel = [176, 170, 164], core = [110, 96, 92]}
+stakes = {n = 2, high = 8.6}
+load = {kind = "coils", at = [-19.4, -13.4], thick = 5.4, wide = 5, low = 5, paint = "steel", core = "core"}
+
+[Car_Transporter_1]
+like = "RVg-LK_Plank_Truck"
+paints = {bonnet = [146, 62, 56], car = [180, 179, 174], dark = [92, 91, 90]}
+stakes = false
+load = {kind = "cars", at = [-16.4], long = 12, low = 6, paint = ["car"]}
+
+# --- RVg 1064 White and Type S ----------------------------------------------------
+
+[RVg_1064_White_Bulk]
+wide = 11.4
+from = -13
+to = 21
+paints = {cab = [150, 150, 142], roof = [178, 178, 168], dark = [70, 70, 67], box = [130, 130, 123], rib = [98, 98, 94], rim = [112, 112, 107], tyre = [50, 50, 47], hub = [156, 156, 148], pane = [30, 30, 30], floor = [100, 98, 94]}
+wear = 0.03
+wheels = {at = [-7.5, -1.5, 14.5], high = 4.6, tyre = "tyre", hub = "hub"}
+frame = {to = 19, wide = 8, low = 2.6, high = 5, paint = "dark"}
+step = {from = 5, to = 11, low = 2.6, high = 3.6, paint = "roof"}
+cab = {from = 5, to = 12, wide = 10.4, low = 3.6, high = 11.4, paint = "cab", roof = "roof", eaves = 9.6, nose = [2, 1, 0.8], windows = {n = 1, from = 6.6, to = 10, wide = 3, low = 7.4, high = 9.4, paint = "pane"}, screen = {ends = "nose", wide = 7.4, low = 7.6, high = 9.2, paint = "pane"}}
+bonnet = {from = 12, to = 19, wide = 6.4, low = 3.6, high = 9, arch = 1.4, paint = "cab", roof = "roof", eaves = 7.4, nose = [2, 0.9, 0.9], screen = {ends = "nose", wide = 4, low = 4, high = 7.6, paint = "dark"}}
+guards = {from = 11, to = 19, wide = 11, low = 4, high = 5.6, paint = "cab", nose = [3, 1, 0.4]}
+bumper = {from = 20, wide = 10, low = 2.4, high = 4, paint = "roof"}
+
+[RVg_1064_White_Bulk.box]
+kind = "bed"
+to = 5
+low = 4.6
+high = 9.6
+paint = "box"
+floor = "floor"
+full = 10.4
+ribs = {n = 4, wide = 1, paint = "rib"}
+stripe = {paint = "rim", low = 8.8, high = 9.6}
+
+[RVg_1064_White_Cement]
+like = "RVg_1064_White_Bulk"
+box.full = 10.8
+
+[RVg_1064_White_Cooled]
+like = "RVg_1064_White_Bulk"
+paints = {box = [96, 122, 82], roof_box = [130, 167, 110], rib = [70, 90, 64]}
+box = {kind = "shell", high = 12, roof = "roof_box", full = false, stripe = false, hood = {n = 4, wide = 1, paint = "rib"}}
+
+[RVg_1064_White_Goods]
+like = "RVg_1064_White_Bulk"
+paints = {box = [72, 51, 24], roof_box = [100, 71, 31], rib = [56, 38, 18], lash = [146, 116, 78]}
+box = {kind = "shell", high = 11, roof = "roof_box", full = false, stripe = {paint = "lash", low = 9.4, high = 10}}
+
+[RVg_1064_White_Fluid]
+like = "RVg_1064_White_Bulk"
+paints = {tank = [138, 111, 102], belly = [90, 74, 68]}
+box = {kind = "tank", from = -12, wide = 10, low = 5, high = 13.8, round = 0.8, paint = "tank", ribs = false, full = false, stripe = {paint = "belly", low = 5, high = 7.4}, vents = {at = [-3.5], long = 2, wide = 2, high = 0.8, paint = "belly"}}
+
+[RVg_Type_S_Bulk]
+like = "RVg_1064_White_Bulk"
+from = -11
+paints = {cab = [106, 105, 108], roof = [138, 136, 141], box = [104, 102, 106], rib = [70, 70, 68], rim = [84, 83, 84], floor = [70, 69, 70], hub = [120, 118, 122]}
+wheels.at = [-3.5, 15.5]
+step = {from = 7, to = 13}
+cab = {from = 7, to = 14, windows = {from = 8.6, to = 12}}
+bonnet = {from = 14, to = 20}
+guards = {from = 12, to = 20}
+box = {to = 7, lamps = {low = 4.6, apart = 9, back = "red"}}
+
+[RVg_Type_S_Cement]
+like = "RVg_Type_S_Bulk"
+paints = {sack = [196, 190, 172], seam = [166, 161, 145]}
+box.full = false
+load = {from = -10, to = 6, wide = 10, low = 6, high = 10.8, arch = 1, paint = "sack", ribs = {n = 5, wide = 1, paint = "seam"}, hood = {n = 5, wide = 1, paint = "seam"}}
+
+[RVg_Type_S_Cistern]
+like = "RVg_Type_S_Bulk"
+paints = {tank = [160, 159, 158]}
+box = {kind = "tank", from = -9, wide = 9, low = 5.4, high = 13.6, round = 0.8, paint = "tank", ribs = false, full = false, stripe = {paint = "rim", low = 5, high = 7.4}}
+deck = {to = 7, low = 4, high = 5.4, paint = "rib", lamps = {low = 4.4, apart = 9, back = "red"}}
+
+[RVg_Type_S_Post]
+like = "RVg_Type_S_Bulk"
+paints = {box = [122, 100, 73], roof_box = [168, 134, 87], rib = [98, 82, 64]}
+box = {kind = "shell", high = 11, roof = "roof_box", ribs = {n = 6}, full = false, stripe = false}
+
+[RVg_Type_S_Van]
+like = "RVg_Type_S_Bulk"
+paints.roof_box = [128, 126, 130]
+box = {kind = "shell", high = 12, roof = "roof_box", ribs = {n = 4}, full = false, stripe = false, hood = {n = 4, wide = 1, paint = "rim"}}
+
+# --- Sentinel steam lorries and their trailers --------------------------------------
+
+[Sentinel_Cement_Lorry]
+wide = 9
+from = -19
+to = 10
+paints = {cab = [72, 77, 45], roof = [96, 98, 84], dark = [50, 53, 30], blue = "blue 1", deck = [120, 111, 96], iron = [40, 40, 40], boiler = [70, 68, 64], hub = [84, 88, 56], red = [89, 64, 68], pane = [30, 40, 36], sack = [214, 196, 106], seam = [166, 151, 86]}
+wheels = {at = [-11.5, 5.5], high = 4, hub = "hub"}
+frame = {wide = 7, low = 1.6, high = 4, paint = "iron"}
+boiler = {from = -7, to = 1, wide = 6, low = 1, high = 3, paint = "boiler"}
+deck = {to = 1, low = 4, high = 5.4, paint = "deck", stripe = {paint = "blue", low = 4, high = 5}}
+cab = {from = 1, low = 3.4, high = 11.4, paint = "cab", roof = "roof", eaves = 11, arch = 1, nose = [2, 0.9, 0.96], windows = {n = 1, from = 5.4, to = 8.6, wide = 3, low = 7.4, high = 10, paint = "pane"}, screen = {ends = "nose", wide = 7, low = 7.6, high = 9.8, paint = "pane"}, screen_grille = {ends = "nose", wide = 4, low = 2, high = 4.6, paint = "red"}, lamps = {low = 5, apart = 6, front = "white"}}
+load = {to = 1, wide = 8.8, low = 5.4, high = 9.6, paint = "sack", ribs = {n = 7, wide = 1, paint = "seam"}, hood = {n = 7, wide = 1, paint = "seam"}, stripe = {paint = "seam", low = 6.4, high = 7.2}}
+
+[Sentinel_Goods_Lorry]
+like = "Sentinel_Cement_Lorry"
+paints = {board = [66, 46, 12], rim = [117, 78, 9], floor = [33, 26, 15], blue = "blue 2", sack = [92, 47, 3], seam = [54, 30, 6]}
+deck = {kind = "bed", high = 7.6, paint = "board", floor = "floor", rim = 0.8, stripe = {paint = "rim", low = 7, high = 7.6}, stripe_sign = {paint = "blue", from = -12, to = -5, low = 5, high = 6.4}}
+load = {from = -18, to = 0, wide = 7.6, low = 5, high = 9.8, ribs = {n = 4}, hood = {n = 4}, stripe = false}
+
+[Sentinel_Wood_Lorry]
+like = "Sentinel_Cement_Lorry"
+paints = {post = [66, 65, 62], light = [200, 160, 78], dark = [168, 122, 80], bark = [112, 64, 30]}
+gate = {kind = "posts", at = [-7.5], apart = 8, low = 5, high = 13, paint = "post"}
+rail = {from = -8, to = -7, wide = 8, low = 10, high = 11, paint = "post"}
+load = {kind = "logs", of = "holz", from = -22, to = 0, wide = 9, across = 4, rows = 3, low = 5.4, paint = "bark", ribs = false, hood = false, stripe = false}
+load_boards = {kind = "stack", of = "bretter", from = -18, to = 1, wide = 8.6, low = 5.4, high = 12, paint = "light", other = "dark"}
+
+[Sentinel_Cement_Trailer]
+like = "Sentinel_Cement_Lorry"
+from = 1
+to = 22
+paints.end = [145, 139, 129]
+wheels.at = [10, 13]
+frame = false
+boiler = false
+cab = false
+deck = {from = 1, to = 22}
+ends = {kind = "posts", at = [1.5, 21.5], apart = 8, low = 5, high = 8, paint = "end"}
+bar = {from = 22, to = 25, wide = 2, low = 3, high = 4, paint = "iron"}
+load = {from = 2, to = 21}
+
+[Sentinel_Goods_Trailer]
+like = "Sentinel_Goods_Lorry"
+from = 1
+to = 22
+wheels.at = [10, 13]
+frame = false
+boiler = false
+cab = false
+bar = {from = 22, to = 25, wide = 2, low = 3, high = 5, paint = "iron"}
+deck = {from = 1, to = 22, stripe_sign = {from = 8, to = 15}}
+load = {from = 2, to = 21}
+
+[Sentinel_Wood_Trailer]
+like = "Sentinel_Wood_Lorry"
+from = 2
+to = 21
+wheels.at = [10, 13]
+frame = false
+boiler = false
+cab = false
+bar = {from = 21, to = 25, wide = 2, low = 3, high = 5, paint = "iron"}
+deck = {from = 2, to = 21}
+gate = {at = [5.5, 18.5], high = 12}
+rail = {from = 18, to = 19}
+load = {from = -4, to = 24}
+load_boards = {from = 2, to = 21}
+
+# --- A concrete mixer of the twenties ------------------------------------------------
+
+[mja-20s_concretemixer]
+wide = 9.6
+from = -24
+to = 3
+paints = {drum = [156, 156, 174], shade = [121, 121, 126], iron = [66, 66, 65], cab = [98, 94, 86], roof = [104, 104, 100], wood = [82, 53, 30], bonnet = "blue 3", guard = "blue 1", pane = [48, 48, 47], hub = [112, 74, 42]}
+wheels = {at = [-17.5, -0.5], high = 5, hub = "hub"}
+frame = {from = -22, to = 2, wide = 7, low = 2.6, high = 5, paint = "wood"}
+drum = {kind = "tank", to = -15, wide = 11, low = 4.6, high = 12, paint = "drum", ribs = {n = 1, from = -16, to = -15, wide = 1, paint = "shade"}}
+engine = {from = -15, to = -9, wide = 8, low = 4, high = 11.4, arch = 1.6, paint = "shade", stripe = {paint = "iron", low = 4, high = 7}}
+cab = {from = -9, to = -3, wide = 8.6, low = 4, high = 10.4, paint = "cab", roof = "roof", eaves = 9.6, windows = {n = 1, from = -7, to = -4, wide = 3, low = 6.6, high = 9, paint = "pane"}, screen = {wide = 6, low = 6.6, high = 9, paint = "pane"}, stripe = {paint = "guard", from = -9, to = -7, low = 4, high = 8}}
+bonnet = {from = -3, wide = 5, low = 3.6, high = 7.6, arch = 1.2, paint = "bonnet", stripe = {paint = "guard", low = 5.4, high = 6}, screen = {ends = "nose", wide = 3.6, low = 3.6, high = 7, paint = "shade"}, lamps = {low = 5, apart = 6.6, front = "yellow"}}
+guards = {from = -4, low = 3.6, high = 5, paint = "iron", nose = [3, 1, 0.5]}
