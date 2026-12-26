@@ -7,13 +7,14 @@ from __future__ import annotations
 import numpy as np
 
 from .frame import Frame
+from .hex_synth import hash_noise01
 from .plot import limb
 from .props import shade
 from .render import HEX_SUN_DIR
 from .solids import add_face
 
-# What lies within `REACH` before the skin darkens it, by up to `DEEP`.
-REACH, DEEP = 0.04, 0.85
+# What lies close before the skin darkens it, by up to `DEEP`.
+DEEP = 0.85
 
 
 def both(*chains):
@@ -48,9 +49,11 @@ def _field(at, chains, soft):
     return out, np.argmin(far, axis=0)
 
 
-def sculpt(model, f: Frame, z, parts, *, soft=0.02, cell=0.013, gloss=0.0):
+def sculpt(model, f: Frame, z, parts, *, soft=0.02, cell=0.013, gloss=0.0,
+           reach=0.04, grain=0.0):
     """The skin over `parts`, pairs of a colour and its chains, on `z`.
-    `gloss` adds the glint of metal where it faces the sun."""
+    `gloss` adds the glint of metal where it faces the sun, what lies within
+    `reach` darkens it, and `grain` roughens it."""
     chains = [c for _, some in parts for c in some]
     paint = np.array([colour for colour, some in parts for _ in some], float)
     balls = np.array([b for c in chains for b in c], float)
@@ -97,8 +100,8 @@ def sculpt(model, f: Frame, z, parts, *, soft=0.02, cell=0.013, gloss=0.0):
     size = np.maximum(_length(slope), 1e-9)
     out = [q / size for q in slope]
     # Darker where the body itself hides the sky from it.
-    sky, _ = _field([x + REACH * n for x, n in zip(pts, out)], chains, soft)
-    light = 1 - DEEP * (1 - np.clip(sky / REACH, 0, 1))
+    sky, _ = _field([x + reach * n for x, n in zip(pts, out)], chains, soft)
+    light = 1 - DEEP * (1 - np.clip(sky / reach, 0, 1))
     zero = f.world(0, 0, 0)
     pts = f.world(pts[0], pts[1], pts[2] + z)
     out = [a - b for a, b in zip(f.world(*out), zero)]
@@ -106,6 +109,9 @@ def sculpt(model, f: Frame, z, parts, *, soft=0.02, cell=0.013, gloss=0.0):
     light = light * (1 + gloss * glint ** 2 * glint ** 2 * glint ** 2)
     tone = (paint[near] * light[:, None]).reshape(-1, 4, 3)
     tone = (tone[:, 0] + tone[:, 1] + tone[:, 2] + tone[:, 3]) / 4
+    if grain:
+        i, j, k = faces[:, 0].astype(np.uint32).T
+        tone *= 1 + grain * (hash_noise01(i + 97 * k, j) - 0.5)[:, None]
     pts, out = (np.stack(q, 1).reshape(-1, 4, 3) for q in (pts, out))
     for corners, normals, colour in zip(pts, out, tone):
         add_face(model, [tuple(q) for q in corners], tuple(colour),

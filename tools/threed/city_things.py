@@ -17,6 +17,7 @@ from .props import (
     along, forklift, lying_tank, person, ring_solid, shade, steel_tank, truck)
 from .render import METAL, SUN_DIR
 from .shaders import plaster, speckle_shader
+from .sculpture import both, sculpt
 from .snow import sweep
 from .solids import (
     Frame, add_block, add_face, add_frustum, add_solid, add_spheroid)
@@ -82,19 +83,6 @@ def carved(colour, depth=0.22):
     return shader
 
 
-def folds(f: Frame, colour, n=9):
-    """Cloth that hangs round the origin of `f` in `n` folds."""
-    colour = np.array(colour, float)
-
-    def shader(wx, wy, sx, sy):
-        s, p = f.local(wx, wy)
-        a = np.arctan2(p, s) * n / (2 * math.pi)
-        k = 0.74 + 0.3 * np.abs((a % 1) * 2 - 1) + 0.1 * hash_noise01(
-            sx.astype(np.uint32), sy.astype(np.uint32) // 3)
-        return colour * k[:, None], np.ones(len(s), bool)
-    return shader
-
-
 def boulder(model, fr: Frame, at, z, *, size, h, colour, top, turn=0.0):
     """A block of rough stone, `size` deep and long."""
     f = along(fr, *at, turn)
@@ -115,101 +103,121 @@ def boulder(model, fr: Frame, at, z, *, size, h, colour, top, turn=0.0):
                    side_shader=carved(c), top_shader=carved(top, 0.1))
 
 
+# The statues: `(paint, chains)` of `sculpture.sculpt`, in shares of their
+# height.  A paint is a share of the colour of the stone, or "skin", "hair" or
+# "gold".
+STATUES = {
+    # A god in a high crown, a cloak behind him, a sheaf on his shoulder.
+    "standing": [
+        (1.0, [*both([(0.03, 0.035, 0.02, 0.024), (0.0, 0.035, 0.05, 0.025),
+                      (0.0, 0.035, 0.28, 0.03), (0.0, 0.03, 0.5, 0.042)],
+                     [(0.0, 0.0, 0.79, 0.03), (0.0, 0.07, 0.765, 0.03)]),
+               [(0.0, 0.0, 0.5, 0.055), (0.0, 0.0, 0.58, 0.045),
+                (0.01, 0.0, 0.7, 0.062)],
+               [(0.0, 0.0, 0.8, 0.026), (0.02, 0.0, 0.86, 0.035),
+                (0.0, 0.0, 0.92, 0.032), (-0.01, 0.0, 0.985, 0.01)],
+               [(0.0, -0.08, 0.75, 0.027), (0.0, -0.1, 0.61, 0.023),
+                (0.07, -0.05, 0.54, 0.02)],
+               [(0.0, 0.08, 0.75, 0.027), (0.03, 0.105, 0.65, 0.023),
+                (0.07, 0.085, 0.76, 0.02)],
+               [(0.03, 0.085, 0.7, 0.02), (0.02, 0.09, 0.84, 0.027),
+                (0.02, 0.09, 0.93, 0.02)]]),
+        (0.85, both([(-0.03, 0.07, 0.72, 0.027), (-0.03, 0.08, 0.5, 0.028),
+                     (-0.03, 0.085, 0.24, 0.024)],
+                    [(0.0, 0.037, 0.88, 0.018), (0.0, 0.045, 0.8, 0.021)])),
+        (0.6, [[(0.045, -0.05, 0.53, 0.016), (0.062, 0.0, 0.5, 0.016),
+                (0.045, 0.05, 0.53, 0.016)],
+               [(0.05, 0.0, 0.5, 0.018), (0.035, 0.0, 0.22, 0.015)],
+               [(0.055, -0.03, 0.66, 0.012), (0.065, 0.0, 0.63, 0.012),
+                (0.055, 0.03, 0.66, 0.012)]])],
+    # A woman whose robe winds about her, her torch held high.
+    "torch": [
+        (1.0, [[(0.0, 0.0, 0.0, 0.13), (0.0, 0.0, 0.25, 0.1),
+                (0.0, 0.02, 0.48, 0.095), (0.0, 0.0, 0.6, 0.075),
+                (0.0, 0.0, 0.7, 0.09)],
+               [(0.0, -0.09, 0.73, 0.045), (0.0, 0.0, 0.77, 0.045),
+                (0.0, 0.09, 0.73, 0.045)],
+               [(0.0, 0.0, 0.78, 0.035), (0.02, 0.0, 0.87, 0.055)],
+               [(-0.02, 0.0, 0.92, 0.045)],
+               [(0.0, 0.1, 0.73, 0.04), (0.03, 0.14, 0.6, 0.035),
+                (0.09, 0.05, 0.62, 0.03)],
+               [(0.0, -0.1, 0.74, 0.04), (0.0, -0.18, 0.72, 0.035),
+                (0.0, -0.16, 0.9, 0.028)]]),
+        (0.82, [[(0.09, -0.06, 0.04, 0.03), (0.09, 0.05, 0.3, 0.025),
+                 (0.04, 0.09, 0.48, 0.025)],
+                [(0.02, -0.09, 0.2, 0.03), (0.08, -0.03, 0.45, 0.025),
+                 (0.06, 0.06, 0.58, 0.025)]]),
+        ("gold", [[(0.0, -0.16, 0.95, 0.035), (0.0, -0.16, 1.02, 0.055)]])],
+    "sitting": [
+        (1.0, [[(0.05, 0.0, 0.1, 0.13), (0.0, 0.0, 0.3, 0.14)],
+               *both([(0.04, 0.12, 0.08, 0.1), (0.2, 0.1, 0.12, 0.08)],
+                     [(0.0, 0.13, 0.6, 0.07), (0.05, 0.2, 0.42, 0.055),
+                      (0.18, 0.1, 0.3, 0.05)]),
+               [(0.0, 0.0, 0.35, 0.11), (0.0, 0.0, 0.58, 0.12)]]),
+        ("skin", [[(0.0, 0.0, 0.65, 0.05), (0.03, 0.0, 0.82, 0.095)]]),
+        ("hair", [[(-0.04, 0.0, 0.88, 0.1), (-0.06, 0.05, 0.72, 0.06)]])],
+    # Shoulders in a cloak, a beard and wild hair.
+    "bust": [
+        (1.0, [[(0.0, 0.0, 0.05, 0.13), (0.02, 0.0, 0.26, 0.17)],
+               *both([(0.0, 0.14, 0.06, 0.08), (0.02, 0.27, 0.27, 0.1)],
+                     [(0.0, 0.22, 0.33, 0.09), (0.0, 0.0, 0.43, 0.1)]),
+               [(0.0, 0.0, 0.42, 0.1), (0.05, 0.0, 0.62, 0.13),
+                (0.06, 0.0, 0.76, 0.14)],
+               [(0.19, 0.0, 0.73, 0.022), (0.22, 0.0, 0.66, 0.03)],
+               [(0.1, -0.25, 0.4, 0.05), (0.18, -0.05, 0.28, 0.06),
+                (0.17, 0.12, 0.12, 0.05)],
+               [(0.12, 0.24, 0.4, 0.05), (0.18, 0.12, 0.2, 0.05)]]),
+        ("hair", [[(0.15, -0.09, 0.79, 0.022), (0.17, -0.03, 0.78, 0.02)],
+                  [(0.15, 0.09, 0.79, 0.022), (0.17, 0.03, 0.78, 0.02)],
+                  [(0.16, -0.05, 0.58, 0.04), (0.16, 0.05, 0.58, 0.04),
+                   (0.14, 0.0, 0.51, 0.045)],
+                  *both([(0.1, 0.04, 0.89, 0.06), (0.05, 0.14, 0.85, 0.06),
+                         (0.02, 0.17, 0.74, 0.06), (0.0, 0.14, 0.62, 0.06)],
+                        [(-0.04, 0.05, 0.92, 0.09), (-0.05, 0.1, 0.7, 0.1)])]
+         )],
+    "rider": [
+        (1.0, [[(-0.25, 0.0, 0.47, 0.11), (0.0, 0.0, 0.45, 0.1),
+                (0.22, 0.0, 0.48, 0.11)],
+               [(0.26, 0.0, 0.52, 0.08), (0.4, 0.0, 0.74, 0.05),
+                (0.54, 0.0, 0.64, 0.035)],
+               [(-0.32, 0.0, 0.52, 0.035), (-0.42, 0.0, 0.28, 0.025)],
+               *([(0.8 * s, p, 0.42, 0.06), (s, p, 0.2 + up, 0.035),
+                  (0.95 * s, p, up + 0.02, 0.025)] for s, p, up in (
+                   (0.3, -0.07, 0.16), (0.25, 0.07, 0.0), (-0.24, -0.07, 0.0),
+                   (-0.28, 0.07, 0.05)))]),
+        (1.25, [[(-0.02, 0.0, 0.55, 0.08), (-0.02, 0.0, 0.8, 0.09)],
+                [(-0.02, 0.0, 0.9, 0.06), (-0.02, 0.0, 0.97, 0.055)],
+                *both([(0.0, 0.1, 0.56, 0.055), (0.1, 0.13, 0.4, 0.04),
+                       (0.05, 0.13, 0.24, 0.035)]),
+                [(0.0, -0.11, 0.8, 0.045), (0.14, -0.18, 0.68, 0.035)],
+                [(0.0, 0.11, 0.8, 0.045), (0.2, 0.06, 0.62, 0.035)]]),
+        (0.8, [[(0.05, -0.2, 0.42, 0.024), (0.34, -0.2, 1.5, 0.024)]])],
+    # A table that the wind has worn away at the foot.
+    "stone": [
+        (0.9, [[(0.0, -0.05, 0.05, 0.13), (0.0, 0.06, 0.08, 0.13)],
+               [(0.0, 0.0, 0.1, 0.12), (-0.02, 0.0, 0.34, 0.1),
+                (0.0, 0.04, 0.45, 0.16), (0.0, 0.0, 0.6, 0.14)],
+               *([(at, -0.36 - at / 3, 0.72, 0.045),
+                  (at, -0.1, 0.77, 0.07), (at, 0.36 - at / 3, 0.7, 0.045)]
+                 for at in (-0.16, -0.08, 0.0, 0.08, 0.16))]),
+        (0.6, [[(0.13, -0.1, 0.34, 0.03), (0.13, 0.12, 0.4, 0.03)],
+               [(0.17, -0.25, 0.66, 0.04), (0.2, 0.0, 0.66, 0.04),
+                (0.16, 0.2, 0.64, 0.04)],
+               [(0.0, -0.06, 0.835, 0.015), (0.16, 0.02, 0.835, 0.015)]])]}
+
+
 def statue(model, fr: Frame, at, z, *, h, colour, pose="standing", turn=0.0,
            hair=None, skin=(228, 190, 160)):
-    """A figure `h` high looking `turn` degrees from the front: `standing`
-    in a long robe with a staff at its shoulder, `sitting` in a wide one,
-    a `bust` in a cloak, a `rider` with his lance on a horse, or a `stone`
-    table, the wind having worn away its foot.  Snow lies on the stone
-    only."""
-    f, start = along(fr, *at, turn), len(model.quads)
-    stone = carved(colour)
-
-    def limb(a, b, w, c=colour):
-        add_beam(model, f.world(*(h * v for v in a[:2]), z + h * a[2]),
-                 f.world(*(h * v for v in b[:2]), z + h * b[2]), h * w, c)
-
-    def part(s, p, r0, r1, z0, z1, shader=stone, n=10):
-        add_frustum(model, f, h * s, h * p, h * r0, h * r1, z + h * z0,
-                    z + h * z1, colour, n=n, side_shader=shader,
-                    top_shader=stone)
-
-    def ball(s, p, up, r, c=colour, rise=1.2):
-        add_spheroid(model, f, h * s, h * p, z + h * up, h * r, c, rise=rise,
-                     rings=6, n=10, shader=carved(c))
-    if pose == "standing":
-        cloth = folds(f, colour)
-        for p in (-0.038, 0.04):
-            part(0.01, p, 0.036, 0.04, 0.0, 0.24)
-        # The cloak behind, and the robe with a belt.
-        for p in (-0.05, 0, 0.05):
-            part(-0.045, p, 0.05, 0.04, 0.19, 0.76, cloth)
-        part(0, 0, 0.1, 0.082, 0.2, 0.52, cloth, 14)
-        part(0, 0, 0.088, 0.088, 0.52, 0.545)
-        part(0, 0, 0.082, 0.098, 0.545, 0.74, cloth, 14)
-        part(0, 0, 0.098, 0.035, 0.74, 0.8)
-        # A head with long hair under a pointed cap.
-        ball(-0.01, 0, 0.83, 0.062, rise=1.1)
-        ball(0.012, 0, 0.87, 0.052)
-        part(0, 0, 0.06, 0.012, 0.9, 1.0)
-        # An arm bent across the belt, the other holds the staff.
-        limb((0, -0.1, 0.74), (0.02, -0.12, 0.58), 0.05)
-        limb((0.02, -0.12, 0.58), (0.1, -0.01, 0.62), 0.045)
-        limb((0, 0.09, 0.73), (0.05, 0.11, 0.66), 0.05)
-        part(0.02, 0.122, 0.026, 0.03, 0.2, 0.9)
-        part(0.02, 0.122, 0.034, 0.012, 0.9, 0.97)
-    elif pose == "sitting":
-        cloth = folds(f, colour, 7)
-        part(0.05, 0, 0.3, 0.25, 0.0, 0.14, cloth)
-        part(0.02, 0, 0.25, 0.14, 0.14, 0.5, cloth)
-        part(-0.02, 0, 0.14, 0.17, 0.5, 0.62)
-        limb((-0.02, -0.17, 0.62), (0.13, -0.2, 0.34), 0.09)
-        limb((-0.02, 0.17, 0.62), (0.13, 0.2, 0.34), 0.09)
-        part(-0.02, 0, 0.17, 0.05, 0.62, 0.7)
-        ball(0.0, 0, 0.8, 0.11, skin)
-        ball(-0.04, 0, 0.87, 0.13, hair or shade(colour, 0.8), 1.0)
-    elif pose == "bust":
-        cloth = folds(f, colour, 13)
-        # Broad shoulders in a cloak, thrown over the left.
-        for p, up in ((-0.17, 0), (0, 0.03), (0.17, 0.06)):
-            part(0, p, 0.13, 0.2, 0.0, 0.16 + up, cloth)
-            ball(0, p, 0.22 + up, 0.2, rise=0.8)
-        limb((0.15, -0.16, 0.26), (0.12, 0.16, 0.4), 0.08)
-        part(0, 0, 0.13, 0.12, 0.3, 0.52)
-        # A beard, a face and thick hair.
-        ball(0.09, 0, 0.53, 0.12, rise=1.0)
-        ball(0.05, 0, 0.67, 0.16, rise=1.2)
-        limb((0.22, 0, 0.7), (0.26, 0, 0.61), 0.06)
-        for s, p, up, r in ((-0.05, 0, 0.76, 0.19), (0, -0.11, 0.7, 0.11),
-                            (0, 0.11, 0.7, 0.11), (0.08, 0, 0.87, 0.11)):
-            ball(s, p, up, r, hair or colour, 1.0)
-    elif pose == "rider":
-        for s, p, lift in ((0.28, -0.07, 0.16), (0.25, 0.07, 0.0),
-                           (-0.24, -0.07, 0.0), (-0.28, 0.07, 0.05)):
-            limb((0.75 * s, p, 0.42), (s, p, 0.2 + lift), 0.075)
-            limb((s, p, 0.2 + lift), (0.95 * s, p, lift), 0.05)
-        for s, up, r in ((-0.2, 0.47, 0.13), (0, 0.46, 0.12),
-                         (0.2, 0.48, 0.13)):
-            ball(s, 0, up, r, rise=1.0)
-        limb((0.24, 0, 0.52), (0.4, 0, 0.72), 0.13)
-        limb((0.36, 0, 0.74), (0.56, 0, 0.62), 0.1)
-        limb((-0.3, 0, 0.52), (-0.42, 0, 0.3), 0.06)
-        for p in (-0.13, 0.13):
-            limb((0, p, 0.58), (0.08, p, 0.3), 0.08)
-        part(-0.02, 0, 0.1, 0.12, 0.54, 0.84)
-        ball(-0.02, 0, 0.93, 0.08)
-        limb((0, -0.12, 0.8), (0.14, -0.2, 0.68), 0.07)
-        limb((0.05, -0.2, 0.42), (0.34, -0.2, 1.5), 0.045)
-        limb((0, 0.12, 0.8), (0.2, 0.06, 0.62), 0.07)
-    elif pose == "stone":
-        boulder(model, f, (0, 0), z, size=(0.34 * h, 0.4 * h), h=0.22 * h,
-                colour=colour, top=shade(colour, 1.1))
-        part(-0.02, 0, 0.17, 0.12, 0.18, 0.4)
-        ball(0.02, 0.03, 0.44, 0.17, rise=0.8)
-        part(0, 0, 0.13, 0.22, 0.48, 0.68)
-        boulder(model, f, (0.02 * h, 0), z + 0.66 * h,
-                size=(0.42 * h, 0.76 * h), h=0.26 * h, colour=colour,
-                top=shade(colour, 1.12))
+    """One of the `STATUES`, `h` high, looking `turn` degrees from the front.
+    Snow lies on the stone table only."""
+    start = len(model.quads)
+    paint = {"hair": hair or shade(colour, 0.8), "skin": skin,
+             "gold": (236, 200, 90)}
+    sculpt(model, along(fr, *at, turn), z, [
+        (paint.get(c) or shade(colour, 1.2 * c),
+         [[tuple(h * v for v in ball) for ball in chain] for chain in chains])
+        for c, chains in STATUES[pose]], soft=0.04 * h, grain=0.3,
+        cell=min(0.013, 0.045 * h), reach=min(0.04, 0.08 * h))
     if pose != "stone":
         sweep(model, start)
 
