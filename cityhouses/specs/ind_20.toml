@@ -1,0 +1,217 @@
+[IND_20_01]
+ground = "earth"
+crates = {kind = "block", at = ["back right", [23, -28]], wide = 6, high = 8, paint = "brown"}
+fence = {at = [23, 15], wide = 1, deep = 13, sides = ["right"], high = 8, paint = "post"}
+wing = {at = [-6, -6], wide = 27, deep = 35, high = 27, roof = {slope = [[8, 15], [19, 23]]}}
+
+[IND_20_01.paints]
+earth = [225, 158, 82]
+wall = [165, 115, 85]
+roof = [245, 200, 110]
+post = [120, 72, 32]
+brown = [135, 88, 42]
+glass = [62, 36, 22]
+
+[IND_20_01.house]
+at = [-6, -6]
+wide = 27
+deep = 35
+high = 27
+windows = {front = 1, right = 1, back = 2, left = 3, wide = 6, low = 16, high = 26, rim = "post"}
+stripe = {low = 13, high = 14, paint = "post"}
+roof = {along = "deep", slope = [[6, 15], [15, 23]]}
+
+[IND_20_01.porch]
+kind = "body"
+at = [-6, 17]
+wide = 28
+deep = 13
+high = 14
+windows = {front = 3, wide = 6, low = 2, high = 11, panes = 2, rim = "post"}
+door = {right = 1, wide = 8, high = 12, paint = "glass", rim = "post"}
+roof = {kind = "shed", side = "front", high = 7}
+
+[IND_20_01.porch_right]
+like = "porch"
+at = [12, -5]
+wide = 11
+deep = 26
+high = 16
+windows = {front = 1, panes = false}
+roof = {side = "right"}
+
+[IND_20_04]
+ground = "earth"
+step = {at = [-7.5, 14.5], wide = 38, deep = 14, high = 2, paint = "dark_rust"}
+block = {at = [-22, 14], wide = 10, deep = 5, foot = 2, high = 7, paint = "dark_rust"}
+block_front = {at = [9, 29], wide = 6, high = 6, paint = "dark_rust"}
+block_left = {at = [-23.5, -3.5], wide = 6, foot = 50, high = 14, paint = "pale_grey"}
+
+[IND_20_04.paints]
+dark_rust = [130, 95, 65]
+pale_grey = [150, 135, 120]
+wall = [85, 70, 50]
+slate = [105, 85, 80]
+moss = [70, 60, 55]
+roof = [200, 190, 180]
+earth = [210, 165, 105]
+glass = [20, 30, 45]
+
+[IND_20_04.panel]
+at = [[-28, 19], [-12, 19], [1, 19], [12, 18]]
+wide = 1.4
+deep = 5
+high = 25
+paint = "iron"
+
+[IND_20_04.house]
+at = [-5, -9]
+wide = 42
+deep = 34
+high = 39
+windows = {sides = 1, wide = 34, low = 0, high = 42, paint = "slate"}
+windows_sides = {sides = [12, 22], low = 44, high = 50}
+windows_ends = {faces = [12, 26], wide = 8, low = 2, high = 14}
+door = {faces = [36], paint = "moss", high = 15}
+roof = {high = 19, eaves = 2.5, dormers = {front = [16], wide = 10, high = 9, in = 5}}
+
+[IND_20_04.head]
+at = [-8, 15]
+wide = 40
+deep = 14
+foot = 25
+high = 0
+paint = "wall"
+roof = {kind = "shed", side = "front", high = 2}
+
+[IND_20_04.annex]
+at = [23, -12]
+wide = 14
+deep = 32
+high = 19
+paint = "slate"
+windows = {right = [8, 22], left = 2, wide = 6, low = 2, high = 14}
+roof = {kind = "shed", side = "right", high = 5, eaves = 0}
+
+[IND_20_08]
+ground = "earth"
+tree = {at = [[10, -26], [22.5, -26], "front left", [21, 29], [29, 15.5]], high = 9, wide = 8}
+water_tower = {at = [0, 0], wide = 31, high = 90, floor = 48, paint = "yellow", legs = "ochre"}
+boulder = {at = [-6, 9], high = 9, facing = -42, paint = "tan", wide = 8, deep = 8, top = "pink"}
+
+[IND_20_08.paints]
+earth = [195, 160, 120]
+yellow = [230, 180, 75]
+ochre = [195, 150, 65]
+tan = [180, 155, 120]
+pink = [210, 180, 140]
+cream = [225, 195, 150]
+olive = [120, 105, 85]
+
+[IND_20_08.boulder_front]
+at = [-1, 12]
+high = 7
+facing = -7
+paint = "earth"
+wide = 5
+deep = 6
+top = "cream"
+
+[IND_20_08.boulder_left]
+at = [-14, 8]
+high = 5
+facing = -98
+paint = "earth"
+wide = 4
+deep = 5
+top = "cream"
+
+[IND_20_08.boulder_too]
+at = [4, 2]
+high = 8
+facing = 28
+paint = "olive"
+wide = 9
+deep = 10
+top = "olive"
+
+[IND_20_08.boulder_right]
+at = [10, 6]
+high = 6
+facing = 70
+paint = "olive"
+wide = 6
+deep = 6
+top = "olive"
+
+[IND_20_08.boulder_front_left]
+at = [-10, 14]
+high = 3
+facing = -70
+paint = "earth"
+wide = 3
+deep = 3
+top = "cream"
+
+[IND_20_08.boulder_more]
+at = [-18, 6]
+high = 3
+facing = -126
+paint = "earth"
+wide = 3
+deep = 3
+top = "cream"
+
+[IND_20_12]
+ground = "earth"
+steps = {at = [1, 22], wide = 42, deep = 6, high = 3, paint = "step"}
+
+[IND_20_12.paints]
+earth = [175, 145, 110]
+wall = [165, 125, 95]
+trim = [215, 178, 120]
+roof = [245, 205, 135]
+step = [165, 122, 75]
+stack = [190, 150, 115]
+glass = "soot"
+
+[IND_20_12.stack]
+kind = "turned"
+at = [-28, 19]
+profile = [[9, 0], [9, 8], [6, 10], [6, 70], [8, 70], [8, 72]]
+paint = "stack"
+
+[IND_20_12.stack_back]
+like = "stack"
+at = [-22, -14]
+profile = [[9, 0], [9, 8], [6, 10], [6, 56], [8, 56], [8, 58]]
+
+[IND_20_12.porch]
+at = [1, 18]
+wide = 42
+deep = 9
+low = 3
+high = 17
+posts = 5
+paint = "trim"
+roof = {kind = "shed", side = "front", high = 2, paint = "roof"}
+
+[IND_20_12.house]
+at = [4, -15]
+wide = 37
+deep = 26
+storeys = 3
+storey = 13
+plinth = 3
+windows = {sides = [6, 13, 20], back = 4, front = [18], wide = 3, low = 2, high = 10, rim = "trim"}
+roof = {kind = "gable", high = 18, eaves = 1}
+
+[IND_20_12.hall]
+kind = "body"
+at = [1, 5]
+wide = 42
+deep = 19
+high = 18
+windows = {front = [6, 14, 28, 36], back = 5, wide = 5, low = 3, high = 13, rim = "trim"}
+door = {front = 1, wide = 6, high = 13, paint = "soot"}
+roof = {slope = [[4, 5], [9, 9]], eaves = 0}

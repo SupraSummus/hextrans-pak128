@@ -31,15 +31,6 @@ as at any other end of the line,
 where the beam has to hide the top of a train.
 Next move, in the engine: draw the front image of a depot last.
 
-**The workplaces of the city are still described in numbers.**
-The flats and the houses are described by their parts
-(`cityhouses/hex_blocks/flats.toml`, `cityhouses/specs/`),
-a house in 74 values in the median;
-a workplace of `cityhouses/hex_work/specs.json` has 197.
-Next move: write them in the words of `cityhouses/named.py`,
-then drop `tools/threed/city_specs.py` and the reader of the old format
-in `tools/threed/city.py`.
-
 **The game crashes when a town grows and a factory's origin is empty.**
 `stadt_t::check_bau_factory` calls `increase_industry_density(true)`
 each time a town reaches 5000 · 2^n inhabitants
@@ -52,6 +43,11 @@ such as `oilkraftwerk` or `bakery` in layouts 0, 2, 4 and 5,
 is not found there: a null pointer.
 Next move, in the engine: look the factory up on the first tile of
 `get_building()->get_footprint( rotation )` instead.
+
+**Names without a meaning in `cityhouses/specs/`.**
+About a hundred parts and paints are called `panel_too` or `red_too`,
+left from the script that made the first drafts.
+Next: give each the name of what it is, such as `sign` or `awning_red`.
 
 **The corner blocks of flats are not drawn.**
 Layouts 4 to 7 of the 504 blocks in `cityhouses/res/blocks`

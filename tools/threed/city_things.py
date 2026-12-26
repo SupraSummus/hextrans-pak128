@@ -1,8 +1,5 @@
-"""What stands in the measured city buildings (`city.py`) and is not made
-of boxes: cranes, statues, balloons, people, corn.
-
-A spec lists them by hand under `things`, each a `kind` and its measures
-in sides of pak128's tile: `at` is `(s, p)`, `z` the foot.
+"""What stands by the city buildings and is not made of boxes: cranes,
+statues, balloons, people, corn.  `at` is `(s, p)`, `z` the foot.
 """
 from __future__ import annotations
 
@@ -730,20 +727,3 @@ KINDS = {f.__name__: f for f in (crane, statue, goddess, boulder, bench,
                                  barrier, lorry, fence, silo, basin, chimney,
                                  piping, lift_truck, turned,
                                  water_tower, wheel)}
-LENGTHS = {"z", "h", "r", "w", "jib", "back", "hook", "size", "rise", "at",
-           "points", "to", "pitch", "profile", "leg", "foot", "floor", "deck",
-           "shaft", "pit"}
-
-
-def thing(model, fr: Frame, spec: dict, tile: float) -> None:
-    """The one `spec` describes, `tile` of the model a side of pak128's."""
-    def scaled(k, v):
-        if k not in LENGTHS:
-            return v
-        if isinstance(v, list):
-            # Not the colour of a part.
-            return v if isinstance(v[0], int) and v[0] > 9 \
-                else [scaled(k, x) for x in v]
-        return v if isinstance(v, bool) else tile * v
-    how = {k: scaled(k, v) for k, v in spec.items() if k != "kind"}
-    KINDS[spec["kind"]](model, fr, how.pop("at"), how.pop("z", 0.0), **how)
