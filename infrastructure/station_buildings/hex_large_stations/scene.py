@@ -67,9 +67,9 @@ def square_views():
         if v.layout != 1)
 
 
-def bake(name, site, root):
+def bake(dat, name, site):
     (bake_span if name == "container_crane_span" else bake_site)(
-        name, site, root)
+        dat, name, site)
 
 
 if __name__ == "__main__":

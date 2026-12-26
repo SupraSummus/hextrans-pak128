@@ -14,14 +14,13 @@ as high as the same way on the ground, so a ramp meets the way beside it.
 """
 from __future__ import annotations
 
-from concurrent.futures import ProcessPoolExecutor
 from dataclasses import dataclass, replace
 from functools import cache, partial
 from pathlib import Path
 
 import numpy as np
 
-from . import viaduct as vd
+from . import jobs, viaduct as vd
 from .bespoke import bake_atlas
 from .building_kit import AMBIENT, rewrite_images
 from .hex_synth import HexGeom
@@ -174,7 +173,7 @@ def hex_entries(bridge: Bridge) -> list[tuple[str, str, tuple, str]]:
             *(back_front("span2", "Image2", AXES) if bridge.high else ())]
 
 
-def _bake(bridge: Bridge, out_dir: Path, winter: bool) -> list[str]:
+def _bake(dat: Path, bridge: Bridge, winter: bool) -> None:
     lines = []
     for season, suffix in enumerate(("", WINTER)[:1 + winter]):
         tile = cache(partial(_tile, bridge, winter=season == 1))
@@ -182,11 +181,11 @@ def _bake(bridge: Bridge, out_dir: Path, winter: bool) -> list[str]:
         cells, drops = zip(*(
             _cell(render(tile(edges, kind), _CAMERA, layer, exact=OWNER))
             for _, kind, edges, layer in entries))
-        refs = bake_atlas(out_dir / f"{bridge.name}_hex{suffix}.png", cells,
-                          COLUMNS)
+        refs = bake_atlas(dat.with_name(f"{bridge.name}_hex{suffix}.png"),
+                          cells, COLUMNS)
         lines += [f"{key}[{season}]={ref}" + (f",0,{drop}" if drop else "")
                   for (key, *_), ref, drop in zip(entries, refs, drops)]
-    return lines
+    rewrite_images(dat, {bridge.name: lines})
 
 
 def bake(bridges, out_dir: Path, dat: str | None = None,
@@ -194,11 +193,8 @@ def bake(bridges, out_dir: Path, dat: str | None = None,
     """Write `<name>_hex.png` of each of `bridges`, and with `winter` the
     same under snow, `<name>_hex_winter.png`, and key them in `<name>.dat`,
     or in `dat`, whose object has that name in any case."""
-    with ProcessPoolExecutor() as pool:
-        for b, job in [(b, pool.submit(_bake, b, out_dir, winter))
-                       for b in bridges]:
-            rewrite_images(out_dir / (dat or f"{b.name}.dat"),
-                           {b.name: job.result()})
+    jobs.each(_bake, [(out_dir / (dat or f"{b.name}.dat"), b, winter)
+                      for b in bridges])
 
 
 # --- On pak128's grid ---------------------------------------------------------

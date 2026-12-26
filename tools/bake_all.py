@@ -10,11 +10,12 @@ A baker is any `build_pakset.py` (parametric atlases) or `scene.py`
 `if __name__ == "__main__"` block bakes.
 
 Each baker runs as `python -m <module>`, exactly as a contributor
-would invoke it, and as many at once as there are CPUs (`-j`): no
-baker reads another's output.  The log gives the time each took, and
-what it printed only if it failed.  `PAK_RENDER=fine` in the environment
-bakes the lit release art instead of the flat art the repository holds
-(`tools/threed/render.py`, `LIGHTING`).
+would invoke it, but one object at a time (`tools/threed/jobs.py`),
+and as many at once as there are CPUs (`-j`): no baker reads another's
+output, and those that write one `.dat` go through `jobs`.
+The log gives the time each took, and what it printed only if it failed.
+`PAK_RENDER=fine` in the environment bakes the lit release art instead of
+the flat art the repository holds (`tools/threed/render.py`, `LIGHTING`).
 
 Then `tools/credits.py` credits the remakes, and the images no baker
 used leave the render cache.
@@ -30,7 +31,7 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 from tools import credits
-from tools.threed import render_cache
+from tools.threed import jobs, render_cache
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 
@@ -48,6 +49,7 @@ def modules() -> list[str]:
 def bake(mod: str) -> int:
     start = time.time()
     run = subprocess.run([sys.executable, "-m", mod], cwd=REPO_ROOT,
+                         env=os.environ | {jobs.AT_ONCE: "1"},
                          stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
                          text=True)
     said = f"  failed:\n{run.stdout}" if run.returncode else "\n"

@@ -20,7 +20,6 @@ the curved pylons of the LGV stand on the near one, as pak128 drew them.
 from __future__ import annotations
 
 import math
-from concurrent.futures import ProcessPoolExecutor
 from dataclasses import dataclass
 from functools import partial
 from pathlib import Path
@@ -28,7 +27,7 @@ from typing import Callable
 
 import numpy as np
 
-from tools.threed import way_topology as wt
+from tools.threed import jobs, way_topology as wt
 from tools.threed.building_kit import AMBIENT, rewrite_images
 from tools.threed.frame import Frame
 from tools.threed.old_sheets import REPO
@@ -512,16 +511,15 @@ def square_views():
         south=True)]
 
 
-def bake_object(stem: str, name: str, cs: wt.CrossSection) -> None:
-    rewrite_images(CATENARY_DIR / f"{stem}.dat", {name: bake_way_atlases(
-        cs, out_dir=CATENARY_DIR, name=stem, season=None,
+def bake_object(dat: Path, name: str, cs: wt.CrossSection) -> None:
+    rewrite_images(dat, {name: bake_way_atlases(
+        cs, out_dir=CATENARY_DIR, name=dat.stem, season=None,
         has_double_slopes=True, layers=(BACK, FRONT))})
 
 
 def bake_pakset() -> None:
-    with ProcessPoolExecutor() as pool:
-        for job in [pool.submit(bake_object, *o) for o in OBJECTS]:
-            job.result()
+    jobs.each(bake_object, [(CATENARY_DIR / f"{stem}.dat", name, cs)
+                            for stem, name, cs in OBJECTS])
 
 
 if __name__ == "__main__":

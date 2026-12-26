@@ -22,6 +22,7 @@ from pathlib import Path
 from PIL import Image
 
 from landscape.trees.hex_trees import plants
+from tools.threed import jobs
 from tools.threed.bespoke import bake_atlas
 from tools.threed.building import composite, ground_cell
 from tools.threed.building_kit import AMBIENT, rewrite_images
@@ -118,10 +119,12 @@ def cells():
 def bake_pakset() -> None:
     refs = bake_atlas(OUT_PNG, [im for row in cells() for im in row], 5)
     dats = [dat for dat, *_ in CROPS.values()] + ["forestplantation"]
-    for row, (dat, name) in enumerate(zip(dats, (*CROPS, FOREST))):
-        rewrite_images(FACTORIES_DIR / f"{dat}.dat", {name: [
+    # Through `jobs`: the farms and quarries write to some of these files.
+    jobs.each(rewrite_images, [
+        (FACTORIES_DIR / f"{dat}.dat", {name: [
             f"Image[{k}]={ref}"
             for k, ref in enumerate(refs[5 * row:5 * row + 5])]})
+        for row, (dat, name) in enumerate(zip(dats, (*CROPS, FOREST)))])
 
 
 def preview(out: Path) -> None:

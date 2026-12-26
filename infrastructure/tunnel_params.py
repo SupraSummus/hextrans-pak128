@@ -40,7 +40,6 @@ HEX_TILE_RADIUS`).
 from __future__ import annotations
 
 import math
-from concurrent.futures import ProcessPoolExecutor
 from dataclasses import dataclass, replace
 from functools import partial
 from pathlib import Path
@@ -49,7 +48,7 @@ import numpy as np
 
 from infrastructure.rail_tracks import rail_params as rail
 from infrastructure.roads import road_params as road
-from tools.threed import viaduct as vd
+from tools.threed import jobs, viaduct as vd
 from tools.threed.bespoke import bake_atlas
 from tools.threed.building_kit import AMBIENT, rewrite_images
 from tools.threed.hex_synth import hash_noise01
@@ -854,23 +853,21 @@ def _cell(params: TunnelParams, turn: float, layer: str, winter: bool
         exact=OWNER)
 
 
-def _bake(params: TunnelParams, root: Path) -> list[str]:
+def _bake(dat: Path, params: TunnelParams) -> None:
     lines = []
     for season, suffix in enumerate(("", WINTER)):
         cells = {f"{layer.title()}Image[{edge}][{season}]":
                  _cell(params, turn, layer, season == 1)
                  for layer in ("front", "back")
                  for edge, turn in HEX_TURNS.items()}
-        refs = bake_atlas(root / f"{params.name}_hex{suffix}.png",
+        refs = bake_atlas(dat.with_name(f"{dat.stem}_hex{suffix}.png"),
                           cells.values(), len(HEX_TURNS))
         lines += [f"{key}={ref}" for key, ref in zip(cells, refs)]
-    return lines
+    rewrite_images(dat, {params.name: lines})
 
 
 def bake(tunnels, root: Path) -> None:
     """Write `<name>_hex.png` of each of `tunnels` and, under snow,
     `<name>_hex_winter.png`, a row of fronts over one of backs, and key them
     in `<name>.dat`."""
-    with ProcessPoolExecutor() as pool:
-        for p, job in [(p, pool.submit(_bake, p, root)) for p in tunnels]:
-            rewrite_images(root / f"{p.name}.dat", {p.name: job.result()})
+    jobs.each(_bake, [(root / f"{p.name}.dat", p) for p in tunnels])

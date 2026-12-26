@@ -70,46 +70,44 @@ def street(model, fr: Frame, stripes=None):
 
 # --- The terminals ------------------------------------------------------------
 
-def terminal(floors, emblem=False):
+def terminal(model, fr: Frame, floors, emblem=False):
     """`floors` over the ground floor, a glazed bay in front of them and a
     canopy over the pavement below it; the doors are on the back."""
-    def build(model, fr: Frame):
-        street(model, fr, stripes=(158, 146, 176))
-        front, bay, half = 0.03, -0.155, 0.36
-        top = FIRST + STOREY * floors
-        coat = speckled(fr)
-        for q in ((-H, H, front, H, 0.0), (-half, half, bay, front, 0.2)):
-            add_block(model, fr, *q, top, STONE, side_shader=coat,
-                      top_shader=felt(fr, FELT))
-        ring = [(-H, front), (-half, front), (-half, bay), (half, bay),
-                (half, front), (H, front), (H, H), (-H, H)]
-        for k in range(floors):
-            course(model, fr, ring, FIRST + STOREY * k - 0.02,
-                   FIRST + STOREY * k + 0.04, e=0.004)
-        course(model, fr, ring, top - 0.02, top + 0.085, e=0.022)
-        add_block(model, fr, -half, half, front - 0.02, front + 0.02, top,
-                  top + 0.02, WHITE)
-        for s in (-0.31, 0.38):
-            hatch(model, fr, s, 0.35, top)
-        for k in range(floors):
-            z = FIRST + STOREY * k
-            glazed(model, fr, "p", bay, 0.04 - half, half - 0.04, z + 0.055,
-                   z + 0.265, 4, SLATE, frame=WOOD)
-            windows(model, fr, "p", front, (-0.49, 0.49), 0.1, z + 0.06,
-                    z + 0.24, WOOD, SLATE, rim=0.02)
-            panes(model, fr, "back p", H, (-0.436, -0.22, 0.0, 0.22, 0.436),
-                  z + 0.05, z + 0.235, SLATE)
-        panes(model, fr, "back p", H, (-0.22, 0.22), 0.06, 0.2, LILAC)
-        for side, wall in (("back p", H), ("p", front)):
-            for t in (-0.43, 0.0, 0.43):
-                on_wall(model, fr, side, wall, (t,), 0.19, 0.0, 0.215, BLACK,
-                        0.004)
-                glazed(model, fr, side, wall, t - 0.078, t + 0.078, 0.0, 0.205,
-                       3, LILAC, frame=WOOD)
-        canopy(model, fr, front)
-        if emblem:
-            aeroplane(model, fr, 0.0, -0.06, top)
-    return build
+    street(model, fr, stripes=(158, 146, 176))
+    front, bay, half = 0.03, -0.155, 0.36
+    top = FIRST + STOREY * floors
+    coat = speckled(fr)
+    for q in ((-H, H, front, H, 0.0), (-half, half, bay, front, 0.2)):
+        add_block(model, fr, *q, top, STONE, side_shader=coat,
+                  top_shader=felt(fr, FELT))
+    ring = [(-H, front), (-half, front), (-half, bay), (half, bay),
+            (half, front), (H, front), (H, H), (-H, H)]
+    for k in range(floors):
+        course(model, fr, ring, FIRST + STOREY * k - 0.02,
+               FIRST + STOREY * k + 0.04, e=0.004)
+    course(model, fr, ring, top - 0.02, top + 0.085, e=0.022)
+    add_block(model, fr, -half, half, front - 0.02, front + 0.02, top,
+              top + 0.02, WHITE)
+    for s in (-0.31, 0.38):
+        hatch(model, fr, s, 0.35, top)
+    for k in range(floors):
+        z = FIRST + STOREY * k
+        glazed(model, fr, "p", bay, 0.04 - half, half - 0.04, z + 0.055,
+               z + 0.265, 4, SLATE, frame=WOOD)
+        windows(model, fr, "p", front, (-0.49, 0.49), 0.1, z + 0.06,
+                z + 0.24, WOOD, SLATE, rim=0.02)
+        panes(model, fr, "back p", H, (-0.436, -0.22, 0.0, 0.22, 0.436),
+              z + 0.05, z + 0.235, SLATE)
+    panes(model, fr, "back p", H, (-0.22, 0.22), 0.06, 0.2, LILAC)
+    for side, wall in (("back p", H), ("p", front)):
+        for t in (-0.43, 0.0, 0.43):
+            on_wall(model, fr, side, wall, (t,), 0.19, 0.0, 0.215, BLACK,
+                    0.004)
+            glazed(model, fr, side, wall, t - 0.078, t + 0.078, 0.0, 0.205,
+                   3, LILAC, frame=WOOD)
+    canopy(model, fr, front)
+    if emblem:
+        aeroplane(model, fr, 0.0, -0.06, top)
 
 
 def panes(model, fr: Frame, side, wall, at, z0, z1, glass):

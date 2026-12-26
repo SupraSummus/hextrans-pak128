@@ -160,6 +160,9 @@ where the tree breaks one, that is debt.
   An edit to a function renders again only the models that use it,
   so split modules by subject, not for the cache.
   A shader must not read a file or a changing global, but capture the value.
+- **A scene opens no processes of its own**
+  but hands its objects to `tools/threed/jobs.py`,
+  which also keeps two of them from writing one `.dat` at once.
 - **The loops over triangles and samples are in C** (`tools/threed/raster.c`),
   compiled when first needed, so a bake needs `gcc` or `clang`.
   Models, shaders and lighting are Python.

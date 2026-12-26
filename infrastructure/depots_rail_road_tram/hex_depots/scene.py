@@ -21,6 +21,7 @@ from typing import Callable
 
 from infrastructure.road_stops.hex_terminals.scene import (
     FACES, ROAD_050, junction_preview)
+from tools.threed import jobs
 from tools.threed.building_kit import (
     CAMERA, bake_layers, rewrite_images, set_layouts)
 from tools.threed.plot import PLOT
@@ -78,13 +79,15 @@ def views(depots):
                        partial(model_of, d, face), turn, 2 * PLOT, k)
 
 
+def bake_depot(dat: Path, d) -> None:
+    lines = bake_layers([render_layers(d, face) for face in FACES],
+                        dat.with_name(f"{dat.stem}_hex.png"))
+    rewrite_images(dat, {d.name: lines})
+    set_layouts(dat, len(FACES))
+
+
 def bake(depots) -> None:
-    for d in depots:
-        lines = bake_layers([render_layers(d, face) for face in FACES],
-                            d.folder / f"{d.png}_hex.png")
-        dat = d.folder / f"{d.png}.dat"
-        rewrite_images(dat, {d.name: lines})
-        set_layouts(dat, len(FACES))
+    jobs.each(bake_depot, [(d.folder / f"{d.png}.dat", d) for d in depots])
 
 
 def preview(depots, out: Path) -> None:
