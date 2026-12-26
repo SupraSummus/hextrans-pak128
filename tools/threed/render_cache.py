@@ -17,16 +17,19 @@ seen, `TABLE.update(...)` is not.
 The images are in `.render_cache/` at the repo root, safe to delete at
 any time; a full bake (`tools/bake_all.py`) leaves only those it used.
 With `PAK_REDRAW=true` in the environment a bake draws the kept images
-too, and fails at one that comes out different; CI does so once a day.
+too, the vertices `shaken`, and fails at one that comes out different; CI
+does so once a day.
 """
 from __future__ import annotations
 
 import ast
+import copy
 import hashlib
 import io
 import os
 import pickle
 import platform
+import random
 import sys
 from collections import defaultdict
 from functools import cache, wraps
@@ -177,6 +180,16 @@ def _key(*what) -> str:
     return hashlib.sha256(out.getbuffer()).hexdigest()
 
 
+def shaken(what):
+    """A model as another CPU may compute it, off in the last digits."""
+    if not hasattr(what, "verts"):
+        return what
+    what, off = copy.copy(what), random.Random(1)
+    what.verts = [tuple(c + off.uniform(-1e-13, 1e-13) for c in v)
+                  for v in what.verts]
+    return what
+
+
 def cached(draw):
     """`draw`, a function that returns an RGBA image, drawing each image
     once."""
@@ -188,9 +201,11 @@ def cached(draw):
             path.touch()        # in use: see `prune`
             with Image.open(path) as im:
                 kept = np.array(im)
-            if REDRAW and not np.array_equal(draw(*args, **kwargs), kept):
+            if REDRAW and not np.array_equal(
+                    draw(*map(shaken, args), **kwargs), kept):
                 raise RuntimeError(f"{path} is out of date: what it shows "
-                                   "depends on something its key leaves out")
+                                   "depends on something its key leaves out, "
+                                   "or on the last digits of the vertices")
             return kept
         rgba = draw(*args, **kwargs)
         # Bakers run side by side: a reader finds a whole file or none.
