@@ -5,14 +5,6 @@ Open debt for the pak 3D-modelling work;
 
 ## Open
 
-**Unused pak128 sheets lie in `infrastructure/`.**
-`tools/threed/icons.py` cuts the icons and cursors from the hex sheets,
-so no `.dat` names 238 of the PNGs left there, 47 MB of them.
-Next move: let the scripts that still open one,
-`rail_tracks/measure_tier.py`, `measure_tunnel.py`
-and `tools/threed/way_preview.py`,
-read it from the history (`tools/threed/old_sheets.py`), then delete them.
-
 **Some icons say less than pak128's.**
 Its subway stops show an `M` and whether they have one track or two;
 `icons.py` knows only what the `.dat` says, so it shows the platform.

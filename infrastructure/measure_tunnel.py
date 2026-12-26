@@ -3,9 +3,8 @@
 
     python3 -m infrastructure.measure_tunnel [--overlay] [rail_080_tunnel ...]
 
-With no names, every tunnel in `MARKS`, from its legacy art
-(`<family>/src/<name>.{png,dat}`).  Reads the cell the legacy
-.dat names `BackImage[N][0]`: the one tunnel cell in which the portal
+With no names, every tunnel in `MARKS`.  Reads from the history the cell
+pak128's .dat names `BackImage[N][0]`: the one tunnel cell in which the portal
 faces the viewer (legacy keys name the high edge, so `[N]` opens to the
 S, towards the camera) and the face, opening and dark interior are all
 visible.  The report lines paste into `tunnel_params.py`.
@@ -51,27 +50,23 @@ here against the dark interior where the cell has one (it must lie
 between the two edges) and against each other (the two top corners must
 agree on the face height, within 0.05).  `--overlay` writes the cell at
 8x with the marks' rectangles projected back onto it to
-`<name>_overlay.png` beside the art, to audit the reading by eye.
+`<name>_overlay.png` here, to audit the reading by eye.
 """
 from __future__ import annotations
 
 import math
-import re
 import sys
-from pathlib import Path
 from typing import NamedTuple
 
 import numpy as np
 from PIL import Image, ImageDraw
 
-from tools.threed import crop_ref
 from tools.threed.building_kit import AMBIENT
 from tools.threed.render import (
     ELEV, PIXELS_PER_UNIT, SCREEN_CENTER_X, SCREEN_CENTER_Y_GROUND,
     SUN_DIR, YAW, world_to_screen,
 )
-
-INFRA = Path(__file__).resolve().parent
+from tools.threed.square_stitch import cell, references
 
 C, S = math.cos(YAW), math.sin(YAW)
 # Screen px per world unit along the face (horizontal) and up (vertical).
@@ -124,30 +119,11 @@ MARKS: dict[str, Marks] = {
 FACE_SHADE = AMBIENT + (1.0 - AMBIENT) * max(0.0, float(SUN_DIR[1]))
 
 
-def art(name: str) -> Path:
-    for fam in sorted(INFRA.glob("*_tunnels")):
-        if (fam / "src" / f"{name}.png").exists():
-            return fam / "src"
-    raise SystemExit(f"{name}: no legacy art in <family>/src/")
-
-
-def legacy_back_n(dat: Path) -> tuple[int, int]:
-    pat = re.compile(r"^\s*backimage\[n\]\[0\]\s*=\s*[\w\-]+\.(\d+)\.(\d+)",
-                     re.IGNORECASE)
-    for line in dat.read_text(errors="replace").splitlines():
-        m = pat.match(line)
-        if m:
-            return int(m.group(1)), int(m.group(2))
-    raise SystemExit(f"{dat}: no BackImage[N][0] cell")
-
-
 def load_cell(name: str) -> np.ndarray:
-    src = art(name)
-    row, col = legacy_back_n(src / f"{name}.dat")
-    sheet = Image.open(src / f"{name}.png").convert("RGB")
-    tile = crop_ref.crop_tile(sheet, row, col, crop_ref.DEFAULT_TILE_SIZE)
-    tile = crop_ref.mask_transparent(tile, crop_ref.PAK128_TRANSPARENT)
-    return np.asarray(tile, dtype=np.uint8)  # RGBA
+    family = "rail_tunnels" if name.startswith("rail") else "road_tunnels"
+    dat = f"infrastructure/{family}/{name}.dat"
+    return np.asarray(cell(dat, references(
+        f"{dat}/{name}", "image[n]")[False]))   # RGBA
 
 
 # --- Face plane <-> screen --------------------------------------------------
@@ -289,9 +265,8 @@ def report(name: str, overlay: bool = False) -> None:
           f"face_top_z={p.face_top_z:.3f}, "
           f"opening_top_z={p.opening_top_z:.3f})")
     if overlay:
-        out = art(name) / f"{name}_overlay.png"
-        draw_overlay(cell, m, p).save(out)
-        print(f"  wrote {out.relative_to(INFRA.parent)}")
+        draw_overlay(cell, m, p).save(f"{name}_overlay.png")
+        print(f"  wrote {name}_overlay.png")
 
 
 def draw_overlay(cell: np.ndarray, m: Marks, p: Portal, zoom: int = 8):
