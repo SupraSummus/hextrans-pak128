@@ -1,0 +1,1125 @@
+[COM_00_01]
+ground = "grass"
+hedge = {at = [0, -5], wide = 58, deep = 44, sides = ["back", "left"], high = 9}
+bed = {at = [-18, 12], wide = 11, deep = 12, paint = "stone"}
+sandpit = {kind = "slab", at = [-18, 12], wide = 8, high = 3, paint = "sand"}
+path = {at = [8, -2], wide = 4, deep = 17, paint = "stone"}
+swing_bar = {kind = "beam", at = [8, 21], wide = 9, deep = 1, foot = 11, high = 1, paint = "white"}
+cypress = {at = [26, -16], wide = 9, high = 45}
+
+[COM_00_01.paints]
+wall = [195, 155, 85]
+roof = [205, 135, 125]
+red = [165, 60, 25]
+frame = [120, 100, 70]
+wine = [100, 40, 10]
+
+[COM_00_01.fence]
+kind = "fence"
+at = [0, 7]
+wide = 56
+deep = 41
+sides = ["front", "left", "right"]
+gate = ["front", -2]
+high = 8
+apart = 3
+paint = "red"
+
+[COM_00_01.swing]
+kind = "post"
+at = [[4, 18], [13, 18], [4, 24], [13, 24]]
+wide = 1
+high = 12
+paint = "white"
+
+[COM_00_01.house]
+at = [-3, -19]
+wide = 37
+deep = 17
+high = 12
+windows = {right = 2, left = 2, wide = 4, low = 5, high = 11, rim = "frame"}
+windows_front = {faces = [27], wide = 8, low = 2, high = 10, rim = "frame"}
+door = {faces = [14], wide = 4, paint = "wine"}
+roof = {kind = "gable", high = 5}
+
+[COM_00_01.wing]
+at = [-18, -8]
+wide = 10
+deep = 15
+high = 9
+windows = {faces = 1, wide = 6, low = 3, high = 8, rim = "frame"}
+roof = {kind = "gable", along = "deep", high = 3}
+
+[COM_00_02]
+ground = "grass"
+yard = {at = [-1, -1], wide = 50, deep = 51, paint = "paving"}
+panel = {at = [2, -5], wide = 0.6, deep = 17, foot = 17, high = 6, paint = "red"}
+hedge = {sides = ["front", "left", "right"], high = 5}
+parasols = {at = [[9, 15], [9, -9]], paints = ["red", "sky"]}
+table = {at = [-15, 20], facing = 30, wide = 8, deep = 8, paint = "wood"}
+fir = {at = [[-3, -23], [17, -29]], high = 40}
+bush = {at = [[-11, 14], [-1, 13]], high = 16}
+
+[COM_00_02.paints]
+roof = [170, 135, 70]
+red = [215, 40, 20]
+grass = [85, 140, 45]
+paving = [105, 100, 125]
+sky = [100, 120, 240]
+
+[COM_00_02.house]
+at = [-13, -3]
+wide = 28
+deep = 35
+foot = 17
+high = 0
+roof = {kind = "hip", high = 9}
+
+[COM_00_02.post]
+at = [[-26, -19], [1, -19], [-26, -3], [1, -3], [-26, 14], [1, 14]]
+wide = 1.4
+high = 17
+paint = "wood"
+
+[COM_00_03]
+ground = "cobbles"
+vents = {kind = "vent", at = [[-4, -19], [6, -16]], wide = 6, high = 4, on = "house"}
+flue = {at = [[17, -21], [17, -16]], wide = 2, high = 7, paint = "rim", on = "house"}
+lawn = {at = [3, 3], wide = 46, deep = 9, paint = "lawn"}
+parasols = {at = [[-11, 2], [2, 5], [14, 5]], paints = ["orange", "pink"]}
+cypress = {at = [[-27, 8], [-26, 17], [-25, 26]], high = 22, paint = "lime"}
+fence = {sides = ["front", "right"], high = 7, apart = 2, paint = "orange"}
+
+[COM_00_03.paints]
+wall = [222, 192, 185]
+blue = [50, 65, 170]
+deck = [135, 140, 125]
+rim = [165, 160, 160]
+orange = [230, 120, 30]
+pink = [250, 175, 110]
+lawn = [100, 120, 40]
+
+[COM_00_03.house]
+at = [2, -15]
+wide = 36
+deep = 26
+high = 19
+deck = "deck"
+windows = {faces = 3, sides = 2, wide = 6, low = 3, high = 11, rim = "slabs"}
+windows_sign.like = "windows"
+windows_sign.faces = 1
+windows_sign.sides = false
+windows_sign.wide = 12
+windows_sign.low = 14
+windows_sign.high = 18
+windows_sign.paint = "blue"
+parapet = {paint = "rim"}
+
+[COM_00_04]
+ground = "cobbles"
+lawn = {at = [-17, 23], wide = 20, deep = 9}
+fir = {at = [-17.5, 21], high = 27, paint = "oak"}
+cars = {at = [[23.5, 6.5], [24.5, -16.5]], type = "van", paint = "sky"}
+
+[COM_00_04.paints]
+pale_grey = [145, 145, 145]
+wall = [175, 125, 105]
+frame = [200, 200, 200]
+moss = [70, 60, 55]
+silver = [180, 180, 175]
+rim = [220, 220, 215]
+sky = [120, 180, 245]
+glass = [130, 135, 140]
+
+[COM_00_04.block]
+at = [[-7, -9], [-5, -5], [-5, 1]]
+wide = 14
+deep = 4
+foot = 20
+high = 3
+paint = "pale_grey"
+
+[COM_00_04.house]
+at = [-6, -4.5]
+wide = 34
+deep = 31
+high = 20
+windows = {front = [2], back = [5], wide = 5, low = 9, rim = "frame"}
+windows_square = {front = [27], back = [28], wide = 5, low = 2, high = 14, paint = "moss"}
+windows_sides = {sides = 1, wide = 8, low = 6, high = 15, paint = "silver"}
+deck = "moss"
+parapet = {paint = "rim"}
+
+[COM_00_05]
+ground = "cobbles"
+step = {at = [0.5, 30.5], wide = 64, deep = 4, high = 5, paint = "moss"}
+step_right = {at = [30.5, -1.5], wide = 4, deep = 60, high = 5, paint = "moss"}
+yard = {at = [[17, 18], [17, -2], [-9, 22]], wide = 12, deep = 6, paint = "wood"}
+cypress = {at = [[-22.5, 26], [-19, 9.5], [11, -19], [26, -22.5]], high = 18}
+table = {at = [[-9.5, 22], [16.5, -2.5], [16.5, 18]], paint = "orange", wide = 8, deep = 8}
+
+[COM_00_05.paints]
+moss = [30, 80, 30]
+frame = [110, 85, 65]
+yellow = [230, 215, 40]
+roof = [160, 0, 0]
+blue = [60, 30, 170]
+red = [200, 30, 60]
+orange = [180, 130, 40]
+wall = "slabs"
+
+[COM_00_05.house]
+at = [-9.5, -8.5]
+wide = 29
+deep = 25
+high = 25
+windows = {right = [6], left = [19], faces = [9, 21], wide = 6, high = 12, rim = "frame"}
+windows_attic = {front = [12], back = 1, low = 24, high = 29, rim = "frame"}
+door = {right = [17], left = [8], paint = "wood", wide = 5, high = 12}
+windows_square = {right = [24], left = [1], low = 6, high = 11, rim = "frame"}
+windows_wide = {right = [18], left = [7], wide = 12, low = 16, high = 18, rim = "yellow"}
+roof = {along = "deep", high = 12}
+
+[COM_00_05.turned]
+at = [[-9.5, 22], [16.5, -2.5], [16.5, 18]]
+profile = [[1.3, 0], [1.3, 8], [11.5, 8.5], [6.4, 11], [0.5, 12]]
+paints = ["frame", "roof", "blue", "red"]
+
+[COM_00_06]
+ground = "cobbles"
+post = {at = [6, -5], wide = 1, foot = 28, high = 26, paint = "black"}
+post_back = {at = [-2.5, -12], wide = 2.6, foot = 28, high = 14, paint = "steel"}
+beam = {at = [7.5, 25.5], wide = 18, deep = 0.8, high = 2, paint = "red"}
+lawn = {at = [26, -6], wide = 10, deep = 41}
+cypress = {at = [[-6.5, 26], [-17.5, 25.5], "front", [10, 27.5]], high = 20}
+
+[COM_00_06.paints]
+steel = [130, 130, 120]
+red = [230, 30, 30]
+sky = [105, 215, 230]
+pale_sky = [150, 160, 230]
+wall_sky = [127, 155, 241]
+roof = [125, 115, 95]
+glass = [110, 130, 60]
+wall = "stone"
+
+[COM_00_06.house]
+at = [2, -6]
+wide = 44
+deep = 40
+high = 21
+windows = {faces = 1, wide = 41, low = 0, high = 22, paint = "felt"}
+windows_ends = {faces = 1, wide = 39, low = 12, high = 21, paint = "sky"}
+door = {faces = 4, paint = "pale_sky", wide = 8, high = 12}
+windows_square = {right = [24, 34], left = [7, 17], low = 6, paint = "wall_sky"}
+windows_right = {right = [16], wide = 12, low = -3, high = 3}
+windows_left = {left = [25], wide = 12, low = 0}
+roof = {kind = "hip", slope = [[4, 7], [20, 12]], eaves = 0.5}
+
+[COM_00_07]
+ground = "cobbles"
+block = {at = [-3.5, -6.5], wide = 4, foot = 42, high = 9, paint = "wall"}
+panel = {at = [26, -13], wide = 0.6, deep = 14, foot = 13, high = 5, paint = "ochre"}
+panel_back = {at = [25, -13.5], wide = 0.4, deep = 16, foot = 12, high = 7, paint = "red"}
+bush = {at = [[16, 28], [31.5, 13]], high = 11, wide = 14, paint = "yew"}
+
+[COM_00_07.paints]
+wall = [155, 125, 135]
+ochre = [190, 180, 30]
+red = [180, 25, 25]
+roof = [160, 60, 75]
+
+[COM_00_07.house]
+cut = {"front right" = 11}
+at = [-2.5, -6]
+wide = 46
+deep = 45
+high = 17
+door = {"front right" = 1, paint = "iron", wide = 12, high = 13}
+windows_narrow = {"front right" = 2, wide = 3, low = 3, high = 11}
+roof.kind = "hip"
+roof.high = 29
+roof.eaves = 5
+roof.dormers = {front = [14], wide = 6, high = 7, in = 4, right = [12]}
+
+[COM_00_08]
+ground = "earth"
+pillars = {kind = "block", at = [-10, -5], wide = 26, deep = 36, high = 12, paint = "dark"}
+bush = {at = [[14, -13], [-14, 21]], high = 18}
+bush_low = {at = [-28, 19], high = 12}
+bush_wine = {at = [-17, 29], high = 14, paint = "wine"}
+bush_oak = {at = [14, 23], high = 8, paint = "oak"}
+steps = {at = [14, 20], wide = 6, deep = 20, high = 14, paint = "step"}
+
+[COM_00_08.paints]
+earth = [95, 80, 65]
+wall = [215, 140, 60]
+roof = [205, 110, 42]
+yellow = [230, 220, 30]
+red = [205, 25, 20]
+step = [205, 150, 100]
+dark = [60, 52, 42]
+wine = [150, 55, 45]
+glass = "lilac"
+
+[COM_00_08.sign]
+side = "front"
+text = "MOTEL"
+at = [-10, 22.5]
+low = 31
+wide = 16
+high = 5
+paint = "red"
+board = "yellow"
+
+[COM_00_08.sign_right]
+side = "right"
+text = "MOTEL"
+at = [10.5, -5]
+low = 31
+wide = 16
+high = 5
+paint = "red"
+board = "yellow"
+
+[COM_00_08.terrace]
+kind = "body"
+at = [-10, -5]
+wide = 35
+deep = 48
+foot = 12
+high = 6
+deck = "wall"
+parapet = {high = 3, paint = "wall"}
+
+[COM_00_08.house]
+at = [-10, -4]
+wide = 29
+deep = 40
+high = 15
+paint = "dark"
+on = "terrace"
+windows = {faces = [6, 11, 18, 23], sides = [6, 11, 17, 23, 29, 34], wide = 3, low = 2, high = 11}
+roof = {kind = "hip", high = 15, eaves = 5}
+
+[COM_00_09]
+ground = "cobbles"
+lawn = {at = "back", wide = 50, deep = 52, paint = "grass"}
+wall = {at = [-9, -3], wide = 36, deep = 54, sides = ["front", "left"], high = 9, paint = "wall"}
+tree = {at = [[2, -26], [-4, -16]], high = 32}
+logs = {kind = "block", at = [18, 12], wide = 9, deep = 11, high = 6, paint = "beam"}
+chips = {kind = "heap", at = [10, 21], wide = 9, high = 6, paint = "wood"}
+
+[COM_00_09.paints]
+wall = [230, 222, 210]
+beam = [135, 75, 45]
+roof = [110, 42, 32]
+shed = [150, 142, 142]
+grass = [125, 150, 70]
+
+[COM_00_09.wall_front]
+at = [16, 18]
+wide = 20
+deep = 26
+sides = ["front", "right"]
+high = 8
+paint = "wall"
+
+[COM_00_09.house]
+at = [-13, -8]
+wide = 30
+deep = 16
+storeys = 2
+storey = 14
+high = 29
+timber = {paint = "beam", low = 13, apart = 9, rows = 14}
+windows = {faces = [6, 23], wide = 5, low = 4, high = 11, panes = 2, rim = "beam"}
+door = {front = 1, wide = 5, high = 11, paint = "beam"}
+stripe = {low = 0, high = 2, paint = "black", floors = "ground"}
+roof = {kind = "gable", high = 14, eaves = 3}
+chimney = {at = [15, 8], wide = 4, high = 20, paint = "wall"}
+
+[COM_00_09.shed]
+kind = "body"
+at = [21, -13]
+wide = 18
+deep = 30
+high = 12
+paint = "shed"
+roof = {along = "deep", slope = [[3, 4], [9, 7]], paint = "shed"}
+
+[COM_00_10]
+ground = "cobbles"
+shrub = {at = [[-14, 32], [32, 5]], wide = 10, deep = 2, high = 7, paint = "leaves"}
+vent = {at = [[-19, 18], [-13, 21], [21, 1]], foot = 20, wide = 2, high = 3, paint = "silver"}
+
+[COM_00_10.paints]
+wall = [190, 40, 25]
+deck = [75, 75, 75]
+silver = [215, 215, 215]
+shed = [150, 148, 138]
+roof = [130, 135, 130]
+steel = [130, 120, 140]
+leaves = [95, 155, 35]
+
+[COM_00_10.fence]
+at = [-9, -9]
+wide = 42
+deep = 42
+sides = ["back", "left"]
+high = 12
+apart = 2
+paint = "steel"
+
+[COM_00_10.wing]
+at = [1, 21]
+wide = 62
+deep = 21
+high = 20
+deck = "deck"
+windows.front = [6, 24, 41]
+windows.back = 3
+windows.wide = 7
+windows.low = 10
+windows.high = 17
+windows.paint = "silver"
+windows.panes = 4
+windows.posts = "iron"
+parapet = {paint = "wall"}
+
+[COM_00_10.annex]
+like = "wing"
+at = [21, 2]
+wide = 21
+deep = 18
+windows = {front = false, back = false, sides = 1}
+
+[COM_00_10.house]
+at = "back right"
+wide = 22
+deep = 23
+storeys = 3
+storey = 18
+plinth = 2
+deck = "deck"
+windows.front = [14]
+windows.back = [8]
+windows.right = [16]
+windows.left = [6]
+windows.wide = 7
+windows.low = 7
+windows.high = 14
+windows.paint = "silver"
+windows.panes = 4
+windows.posts = "iron"
+parapet = {paint = "wall"}
+vents = {at = [2, 0], wide = 2, high = 3, paint = "silver"}
+
+[COM_00_10.shed]
+kind = "body"
+at = [-13, -15]
+wide = 20
+deep = 12
+high = 11
+paint = "shed"
+roof = {high = 8, eaves = 2}
+
+[COM_00_11]
+ground = "cobbles"
+bush = {at = [[-13, -24], [-28, -18]], high = 21, paint = "leaves"}
+cypress = {at = [-20, -20], high = 34}
+
+[COM_00_11.paints]
+cobbles = [150, 150, 145]
+wall = [165, 128, 95]
+yellow = [230, 220, 105]
+orange = [200, 125, 45]
+roof = [170, 78, 60]
+brown = [100, 62, 45]
+red = [225, 25, 20]
+glass = "lilac"
+
+[COM_00_11.wing]
+at = [-16, 17]
+wide = 28
+deep = 30
+high = 30
+windows = {faces = [4, 11, 22], left = 3, wide = 4, low = 21, high = 26}
+windows_yellow = {front = [6], back = [8], wide = 9, low = 0, high = 14, paint = "yellow"}
+door = {front = [7], wide = 4, high = 9, paint = "iron"}
+door_shop = {front = [19], wide = 10, high = 13, paint = "glass", rim = "orange", panes = 2}
+windows_sign.front = [22]
+windows_sign.wide = 11
+windows_sign.low = 15
+windows_sign.high = 18
+windows_sign.paint = "red"
+windows_sign.panes = 4
+windows_sign.posts = "yellow"
+stripe = {low = 19, high = 20, paint = "brown"}
+roof = {kind = "hip", high = 15}
+
+[COM_00_11.house]
+like = "wing"
+at = [14, 17]
+wide = 32
+windows = {sides = 3, left = false, faces = [5, 12, 19, 27]}
+windows_yellow = {front = [26]}
+door = {front = [26]}
+door_shop = {front = [14]}
+windows_sign = {front = [8]}
+windows_low = {right = 3, wide = 4, low = 6, high = 12}
+
+[COM_00_11.back]
+at = [16, -12]
+wide = 28
+high = 13
+windows = {sides = 2, wide = 4, low = 4, high = 10}
+roof = {kind = "hip", high = 9}
+
+[COM_00_12]
+ground = "cobbles"
+palings = {at = [-33, 21], ends = [[-15, 21]], high = 8, paint = "wall"}
+terrace = {kind = "step", at = [-3, -4], wide = 58, deep = 56, high = 2, paint = "wall"}
+lamps = {at = [[-26, 26], [27, 26], [29, -30]], high = 11}
+
+[COM_00_12.paints]
+wall = [175, 108, 58]
+post = [110, 62, 32]
+roof = [78, 78, 98]
+yellow = [240, 225, 45]
+navy = [28, 30, 150]
+dark = [55, 40, 40]
+
+[COM_00_12.house]
+at = [-4, -8]
+wide = 48
+deep = 52
+high = 17
+windows = {sides = 4, faces = [8, 40], wide = 10, low = 3, high = 13, paint = "yellow"}
+door = {front = 1, back = [28], wide = 5, high = 12, paint = "dark"}
+windows_gable.sides = 1
+windows_gable.wide = 30
+windows_gable.low = 17
+windows_gable.high = 31
+windows_gable.paint = "dark"
+windows_gable.panes = 3
+windows_gable.posts = "post"
+windows_emblem = {sides = 1, wide = 9, low = 19, high = 31, paint = "navy"}
+roof = {kind = "gable", high = 22, eaves = 3}
+chimney = {at = [[-4, 0], [4, 0]], wide = 2, high = 27, paint = "black"}
+
+[COM_00_13]
+ground = "cobbles"
+lawn = {at = "front right", wide = 5, deep = 44, paint = "green"}
+posts = {kind = "post", at = [[23, 11], [2, 11], [23, -8]], wide = 1.5, high = 13, paint = "red"}
+parasols = {at = [[12, 5], [18, -2]], foot = 15, paints = ["blue", "white"]}
+
+[COM_00_13.paints]
+cobbles = [130, 100, 90]
+wall = [235, 218, 208]
+beam = [110, 45, 40]
+ochre = [215, 145, 80]
+roof = [228, 125, 100]
+white = [240, 240, 240]
+blue = [45, 85, 240]
+green = [85, 145, 45]
+red = [215, 35, 40]
+glass = "lilac"
+
+[COM_00_13.terrace]
+kind = "body"
+at = [12, 1]
+wide = 24
+deep = 21
+foot = 13
+high = 2
+paint = "ochre"
+deck = "ochre"
+parapet = {high = 5, paint = "ochre"}
+
+[COM_00_13.house]
+at = [-21, -3]
+wide = 20
+deep = 55
+high = 31
+stripe = {low = 0, high = 14, paint = "ochre"}
+windows = {left = 5, right = [40, 50], back = 2, wide = 5, low = 17, high = 25, rim = "white"}
+roof = {kind = "half-hip", along = "deep", high = 13, eaves = 2}
+
+[COM_00_13.wing]
+at = [-15, 14]
+wide = 32
+deep = 27
+high = 31
+stripe = {low = 0, high = 14, paint = "ochre"}
+windows = {front = 3, right = 2, wide = 6, low = 17, high = 26, panes = 2, rim = "white"}
+windows_low = {front = 3, wide = 4, low = 3, high = 8, rim = "white"}
+door = {right = [9], wide = 8, high = 11, paint = "soot", rim = "white"}
+roof = {kind = "half-hip", high = 13}
+
+[COM_00_13.wing_back]
+at = [-10, -16]
+wide = 41
+deep = 17
+high = 31
+stripe = {low = 0, high = 14, paint = "ochre"}
+timber = {paint = "beam", low = 15, apart = 6, rows = 9}
+windows = {right = 1, back = 4, front = [30], wide = 5, low = 17, high = 26, rim = "white"}
+roof = {kind = "gable", high = 12}
+
+[COM_00_14]
+ground = "cobbles"
+lawn = {at = "front left", wide = 59, deep = 9}
+cypress = {at = [[-18, 25], [-5, 25], [7, 25], [20, 25]], high = 20, paint = "beech"}
+
+[COM_00_14.paints]
+cobbles = [150, 150, 140]
+wall = [205, 145, 120]
+roof = [125, 55, 45]
+blue = [65, 85, 170]
+green = [60, 170, 60]
+silver = [200, 200, 195]
+
+[COM_00_14.house]
+at = [0, -17]
+wide = 59
+deep = 28
+storeys = 2
+storey = 20
+high = 38
+windows.front = [6, 19, 38]
+windows.back = [21, 40, 53]
+windows.wide = 9
+windows.low = 6
+windows.high = 15
+windows.panes = 3
+windows.rim = "white"
+windows.floors = "top"
+windows_green.faces = [54]
+windows_green.wide = 4
+windows_green.low = 6
+windows_green.high = 14
+windows_green.paint = "green"
+windows_green.rim = "white"
+windows_green.floors = "top"
+windows_shop.front = [8, 40]
+windows_shop.back = [8, 40]
+windows_shop.wide = 15
+windows_shop.low = 3
+windows_shop.high = 15
+windows_shop.panes = 4
+windows_shop.posts = "blue"
+windows_shop.rim = "blue"
+windows_shop.floors = "ground"
+door = {faces = [22, 54], wide = 5, high = 14, paint = "iron"}
+windows_sides.sides = 1
+windows_sides.wide = 17
+windows_sides.low = 7
+windows_sides.high = 15
+windows_sides.paint = "iron"
+windows_sides.rim = "silver"
+windows_sides.floors = "ground"
+roof = {kind = "gable", high = 16}
+chimney = {at = [8, 2], wide = 5, high = 25, paint = "wall"}
+
+[COM_00_15]
+ground = "cobbles"
+slab = {at = [[-12, 25], [8, 25]], wide = 17, deep = 7.5, foot = 8, high = 2, paint = "sky"}
+slab_too = {at = [[24, 9], [23, -10]], wide = 7, deep = 17, foot = 8, high = 2, paint = "sky"}
+post = {at = [[-25, 25], [25, -24], [28, 29]], wide = 0.7, high = 11, paint = "iron"}
+
+[COM_00_15.paints]
+sky = [95, 215, 210]
+yellow = [240, 230, 70]
+wall = [175, 155, 105]
+cream = [215, 190, 165]
+orange = [190, 110, 50]
+roof = [115, 50, 70]
+dark_rust = [150, 110, 90]
+glass = "lilac"
+
+[COM_00_15.beam]
+at = [[-25, 24], [25, -24], "front right"]
+wide = 2
+foot = 11
+high = 2
+paint = "yellow"
+
+[COM_00_15.house]
+at = [-2, -1.5]
+wide = 40
+deep = 41
+storeys = 4
+storey = 12.5
+high = 53
+windows.front = [4, 11, 25, 35]
+windows.right = 3
+windows.wide = 3
+windows.low = 1
+windows.high = 7
+windows.floors = "upper"
+windows.rim = "cream"
+windows_upper.back = [4, 11, 25, 35]
+windows_upper.left = 3
+windows_upper.low = 3
+windows_upper.high = 11
+windows_upper.rim = "cream"
+windows_upper.floors = "upper"
+windows_sides.front = [4, 11, 24, 34]
+windows_sides.back = [5, 12, 26, 36]
+windows_sides.sides = 3
+windows_sides.wide = 1.4
+windows_sides.low = 3
+windows_sides.high = 7
+windows_sides.paint = "orange"
+windows_sides.floors = "upper"
+roof = {kind = "hip", high = 22, eaves = 4}
+stripe = {paint = "dark_rust", low = 0, high = 12, floors = "ground"}
+
+[COM_00_16]
+ground = "cobbles"
+planter = {kind = "block", at = [31, -7], wide = 4, deep = 14, high = 3, paint = "sky"}
+cypress = {at = [[31, -4], [31, -11]], foot = 3, high = 16}
+dish = {at = [-20, 18], foot = 32, wide = 6}
+sign = {side = "front", text = "RX", at = [0, 33], low = 24, wide = 14, high = 8, paint = "text"}
+
+[COM_00_16.paints]
+cobbles = [150, 150, 140]
+wall = [230, 230, 230]
+blue = [30, 125, 190]
+sky = [105, 190, 225]
+fascia = [225, 140, 90]
+deck = [140, 140, 140]
+roof = [205, 212, 220]
+red = [210, 25, 25]
+text = [70, 45, 40]
+
+[COM_00_16.sign_right]
+side = "right"
+text = "RX"
+at = [32, 2]
+low = 24
+wide = 14
+high = 8
+paint = "text"
+
+[COM_00_16.house]
+at = [0, 2]
+wide = 61
+deep = 59
+high = 34
+deck = "deck"
+windows = {all = 5, wide = 9, low = 4, high = 20, paint = "blue"}
+door = {faces = 1, wide = 12, high = 18, paint = "sky", panes = 2, rim = "white"}
+stripe = {low = 23, paint = "fascia"}
+
+[COM_00_16.attic]
+kind = "body"
+at = [-4, -2]
+wide = 40
+high = 3
+on = "house"
+paint = "roof"
+roof.kind = "hip"
+roof.slope = [[17, 32]]
+roof.eaves = 0
+roof.sheets = true
+roof.dormers.front = [13, 27]
+roof.dormers.right = [13]
+roof.dormers.wide = 7
+roof.dormers.high = 12
+roof.dormers.in = 4
+roof.dormers.paint = "fascia"
+roof.dormers.glass = "blue"
+chimney = {at = [3, 0], wide = 9, high = 36, paint = "red"}
+
+[COM_00_17]
+ground = "cobbles"
+lamps = {at = [[25, -24], [25, 24]], high = 11}
+
+[COM_00_17.paints]
+cobbles = [110, 110, 110]
+wall = [195, 108, 62]
+roof = [185, 70, 58]
+frame = [60, 50, 45]
+dark = [38, 48, 48]
+yellow = [240, 230, 40]
+glass = "lilac"
+
+[COM_00_17.house]
+at = [-10, 0]
+wide = 42
+deep = 60
+high = 26
+windows.faces = [6, 12, 18, 26, 32]
+windows.sides = [4, 10, 16, 22, 38, 44, 50, 56]
+windows.wide = 4
+windows.low = 2
+windows.high = 12
+windows.rim = "frame"
+windows_attic.front = [14, 22]
+windows_attic.back = [14, 22]
+windows_attic.wide = 6
+windows_attic.low = 20
+windows_attic.high = 30
+windows_attic.panes = 2
+windows_attic.rim = "frame"
+door = {front = [37], back = [5], wide = 6, high = 8, paint = "yellow"}
+door_sides = {sides = [30], wide = 7, high = 14, paint = "dark"}
+windows_sign = {sides = 1, wide = 60, low = 16, high = 21, paint = "dark"}
+windows_moon = {sides = [30], wide = 3, low = 17, high = 24, paint = "yellow"}
+roof = {kind = "half-hip", along = "deep", slope = [[7, 14], [21, 27]], clip = 0.6}
+
+[COM_00_18]
+ground = "cobbles"
+lamps = {at = [[-28, 31], [0, 31], [29, 31]], high = 11}
+steps = {at = [[-14, 28], [17, 28]], wide = 11, deep = 5, high = 2, paint = "rust"}
+upper_right = {like = "upper", at = [17, 3]}
+
+[COM_00_18.paints]
+brown = [125, 78, 42]
+wall = [175, 125, 98]
+frame = [140, 92, 58]
+roof = [175, 82, 68]
+ochre = [215, 185, 50]
+teal = [100, 165, 185]
+dark = [68, 42, 26]
+rust = [150, 88, 50]
+glass = "lilac"
+
+[COM_00_18.house]
+at = [1, -2]
+wide = 62
+deep = 56
+high = 16
+paint = "brown"
+deck = "brown"
+windows = {faces = [6, 26, 36, 56], wide = 5, low = 3, high = 13, paint = "teal"}
+door = {faces = 2, wide = 9, high = 13, paint = "dark"}
+windows_ledge = {faces = 1, wide = 60, low = 14, high = 16, paint = "ochre"}
+
+[COM_00_18.upper]
+at = [-14, 3]
+wide = 31
+deep = 46
+high = 16
+on = "house"
+windows = {faces = 3, wide = 6, low = 3, high = 12, panes = 2, rim = "frame"}
+windows_attic = {faces = [14, 18], wide = 3, low = 18, high = 26, rim = "frame"}
+stripe = {low = 14, high = 16, paint = "rust"}
+roof = {kind = "gable", along = "deep", high = 23}
+chimney = {at = [[-3, 4], [-3, -14]], wide = 5, deep = 4, high = 26, paint = "iron"}
+
+[COM_00_19]
+ground = "cobbles"
+
+[COM_00_19.paints]
+wall = [205, 85, 62]
+stone = [165, 155, 145]
+red = [225, 50, 50]
+roof = [75, 72, 72]
+teal = [35, 135, 125]
+glass = [60, 42, 42]
+
+[COM_00_19.house]
+at = [-2, -2]
+wide = 54
+deep = 59
+storeys = 4
+storey = 13
+deck = "roof"
+windows = {sides = 5, back = 4, front = [6, 15, 24], wide = 4, low = 2, high = 10}
+windows_front.front = [38, 42, 46, 50]
+windows_front.wide = 2
+windows_front.low = 2
+windows_front.high = 10
+windows_front.paint = "white"
+windows_front.floors = [2]
+door = {front = [44], wide = 11, high = 20, paint = "stone"}
+stripe = {low = 11, high = 13, paint = "stone"}
+parapet = {paint = "stone"}
+vents_ridge = {at = [0, -2], wide = 54, deep = 1.5, high = 2, paint = "red"}
+vents = {at = [[-10, 19], [20, -22]], wide = 6, high = 7, paint = "teal"}
+vents_dragon = {at = [[-10, 19], [20, -22]], wide = 7, deep = 3, high = 15, paint = "red"}
+
+[COM_00_19.scaffold]
+kind = "palings"
+at = [[-28, 30], [28, -30]]
+ends = [[8, 30], [28, 26]]
+high = 52
+apart = 8
+paint = "stone"
+
+[COM_00_21]
+like = "COM_07_18"
+paints = {neon = [1, 221, 1]}
+cars_upper = false
+slab = {foot = [24, 39, 55]}
+panel = {foot = [24, 40, 56]}
+panel_side = {foot = [24, 40, 56]}
+post = {high = 56}
+post_side = {high = 56}
+ramp = {foot = 57}
+flue = {at = [[-14, -14], [-22, 4]], foot = 57}
+cars = {foot = 25}
+cars_middle = {foot = 42}
+cars_top = {foot = 58}
+tower = {storeys = 5}
+
+[COM_00_21.sign]
+side = "front"
+text = "MARKET"
+at = [18, 32]
+low = 16
+wide = 20
+high = 7
+paint = "white"
+board = "red"
+
+[COM_00_21.sign_right]
+side = "right"
+text = "SHOP"
+at = [32, 16]
+low = 16
+wide = 24
+high = 7
+paint = "yellow"
+board = "neon"
+
+[COM_00_21.house]
+at = [0, 0]
+wide = 64
+high = 24
+paint = "black"
+shop = {sides = ["front", "right", "back", "left"], high = 14, paint = "lilac"}
+
+[COM_00_22]
+ground = "cobbles"
+vent = {kind = "block", at = [14, 15], wide = 14, deep = 6, foot = 88, high = 4, paint = "stone"}
+
+[COM_00_22.paints]
+cobbles = [150, 150, 145]
+wall = [185, 190, 190]
+deck = [215, 210, 200]
+cream = [250, 225, 180]
+frame = [165, 115, 80]
+red = [255, 35, 30]
+green = [40, 205, 65]
+brick = [185, 130, 95]
+
+[COM_00_22.house]
+at = [16, 16]
+wide = 32
+storeys = 6
+storey = 14.6
+high = 88
+deck = "deck"
+windows.all = 1
+windows.wide = 31
+windows.low = 1
+windows.high = 13
+windows.panes = 4
+windows.posts = "wall"
+windows.floors = [0, 1, 2, 3, 4]
+stripe = {low = 2, high = 12, paint = "white", floors = "top"}
+windows_sign = {all = 7, wide = 3, low = 4, high = 9, paint = "green", floors = "top"}
+door = {front = 1, right = 1, wide = 7, high = 12, paint = "white"}
+
+[COM_00_22.tower]
+at = [-16, 16]
+wide = 32
+storeys = 4
+storey = 15
+plinth = 12
+paint = "cream"
+deck = "deck"
+windows.faces = [7, 23]
+windows.sides = 2
+windows.wide = 12
+windows.low = 2
+windows.high = 13
+windows.rim = "frame"
+windows.panes = 2
+windows.floors = "upper"
+stripe = {low = 5, high = 12, paint = "red", floors = "ground"}
+shop = {sides = ["front", "left"], high = 16}
+
+[COM_00_22.wing]
+at = [16, -15]
+wide = 32
+deep = 30
+high = 42
+paint = "brick"
+deck = "deck"
+stripe = {low = 17, high = 23, paint = "white"}
+windows_sign = {right = 1, back = 1, wide = 25, low = 18, high = 21, paint = "red"}
+windows = {right = 2, back = 2, wide = 9, low = 28, high = 38, panes = 2}
+shop = {sides = ["right", "back"], high = 15}
+
+[COM_00_23]
+ground = "asphalt"
+beam = {at = [-1, 12.5], wide = 62, deep = 0.8, high = 1, paint = "silver"}
+lawn = {at = [2, 12], wide = 48, deep = 3}
+lawn_back = {at = "back right", wide = 12, deep = 42}
+cypress = {at = [[29, -4.5], [27.5, -22]], high = 24}
+
+[COM_00_23.paints]
+wall = [240, 235, 225]
+silver = [180, 180, 180]
+slate = [70, 110, 110]
+roof = [200, 195, 185]
+dark_slate = [85, 90, 85]
+asphalt = [140, 140, 140]
+blue = [30, 80, 220]
+yellow = [230, 215, 110]
+
+[COM_00_23.house]
+at = [2.5, -5]
+wide = 47
+deep = 30
+storeys = 5
+storey = 13.5
+plinth = 10
+high = 74
+windows.faces = [8, 24, 41]
+windows.sides = 2
+windows.wide = 12
+windows.low = 2
+windows.high = 10
+windows.rim = "silver"
+windows.panes = 2
+windows.floors = "upper"
+windows.lit = 0.6
+windows_wide = {faces = [8, 24, 41], sides = 2, wide = 12, low = 10, high = 15, paint = "slate"}
+windows_ground.faces = 1
+windows_ground.wide = 46
+windows_ground.low = -10
+windows_ground.high = 8
+windows_ground.rim = "silver"
+windows_ground.panes = 7
+windows_ground.floors = "ground"
+windows_ground.lit = 0.6
+windows_right.right = [8]
+windows_right.wide = 15
+windows_right.low = -10
+windows_right.high = 8
+windows_right.rim = "silver"
+windows_right.panes = 2
+windows_right.floors = "ground"
+windows_right.lit = 0.6
+roof = {kind = "flat", eaves = 1}
+
+[COM_00_23.palings]
+at = [[2, -4.5], [21, -4.5]]
+ends = [[2, 3], [21, 3]]
+high = 10
+paint = "silver"
+apart = 2
+foot = 75
+
+[COM_00_23.block]
+at = [[-1, -7.5], [8, -5.5]]
+wide = 6
+deep = 5
+high = 4
+paint = "dark_slate"
+on = "house"
+
+[COM_00_23.cars]
+at = [[-20.5, 14.5], [-20.5, 29], [25.5, 15.5], [23, 28]]
+facing = "left"
+paints = ["blue", "yellow", "silver", "asphalt"]
+
+[COM_00_60]
+ground = "cobbles"
+steps = {at = [28, 14], wide = 8, deep = 10, side = "left", high = 10}
+crystal_right = {like = "crystal", at = [3, 7], wide = 12}
+
+[COM_00_60.paints]
+wall = [0, 80, 35]
+copper = [165, 120, 85]
+moss = [15, 110, 20]
+teal = [80, 155, 130]
+light = [100, 190, 160]
+edge = [70, 135, 95]
+tan = [185, 150, 110]
+roof = [145, 150, 145]
+
+[COM_00_60.sign]
+side = "right"
+text = "EMERALD"
+at = [27, -13]
+low = 2
+wide = 26
+high = 8
+paint = "tan"
+
+[COM_00_60.tree]
+at = [[-16, -6], [-4, -20], [14, -10], [12, -24]]
+high = 26
+paint = "birch"
+on = "house"
+
+[COM_00_60.house]
+at = [-4, -13.5]
+wide = 52
+deep = 33
+storeys = 14
+storey = 14.5
+high = 204
+deck = "roof"
+windows.front = [47]
+windows.back = 5
+windows.sides = 3
+windows.wide = 4
+windows.low = 2
+windows.high = 7
+windows.paint = "moss"
+windows.floors = "upper"
+windows_high = {front = [47], back = 5, sides = 3, wide = 4, low = 8, high = 12, floors = "upper"}
+pilasters = {front = [43, 51], back = 6, sides = [1, 11, 22, 32], wide = 1, paint = "copper"}
+parapet = {high = 2, paint = "edge"}
+
+[COM_00_60.annex]
+at = [-1, 14.5]
+wide = 50
+deep = 23
+high = 30
+deck = "teal"
+windows = {front = 1, wide = 46, low = 4, high = 26, paint = "teal", rim = "copper", panes = 10}
+
+[COM_00_60.head]
+at = [-4, 13.5]
+wide = 41
+deep = 21
+high = 17
+on = "annex"
+paint = "teal"
+windows.front = 1
+windows.sides = 1
+windows.wide = 40
+windows.low = 0
+windows.high = 17
+windows.paint = "teal"
+windows.panes = 8
+windows.posts = "copper"
+roof = {slope = [[8, 7]], eaves = 0, paint = "light"}
+
+[COM_00_60.crystal]
+at = [-28, 6.5]
+wide = 9
+deep = 8
+foot = 40
+high = 140
+paint = "teal"
+corners = {wide = 0.8, paint = "copper"}
+roof = {kind = "hip", high = 5, eaves = 0, paint = "light"}
+
+[COM_00_60.pillar]
+at = [-12, 5]
+wide = 15
+deep = 5
+foot = 47
+high = 165
+windows = {front = 1, wide = 5, low = 8, high = 68, paint = "edge", rim = "copper"}
+roof = {kind = "gable", along = "deep", high = 6, eaves = 0, paint = "edge"}

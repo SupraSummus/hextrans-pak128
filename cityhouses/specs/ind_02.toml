@@ -1,0 +1,105 @@
+[IND_02_01]
+paints = {brown = [85, 65, 55], pale_grey = [165, 160, 165]}
+lawn = {paint = "brown"}
+wall = {high = 2, paint = "pale_grey"}
+
+[IND_02_03]
+ground = "grass"
+paints = {grass = [85, 65, 55], khaki = [215, 195, 120], cream = [230, 220, 135]}
+crop = {at = [0, 0], wide = 60, deep = 60, n = 8, paints = ["khaki", "cream"], high = 13}
+
+[IND_02_04]
+ground = "earth"
+lawn = {at = "back left", deep = 29, paint = "moss"}
+yard = {at = "front left", deep = 28, paint = "slate"}
+fir = {at = [-24.5, -7.5], high = 49, wide = 12, paint = "copper"}
+fir_back = {at = [-8.5, -20.5], high = 43, wide = 12, paint = "copper"}
+fir_too = {at = [[6.5, -13], [-20.5, -25.5]], high = 30, wide = 8, paint = "copper"}
+crop_back = {at = [19, -13], wide = 22, deep = 28, n = 4, paints = ["tan", "cream"], high = 8}
+
+[IND_02_04.paints]
+earth = [130, 130, 110]
+moss = [60, 60, 30]
+slate = [110, 100, 90]
+olive = [110, 100, 45]
+tan = [205, 180, 105]
+cream = [225, 215, 130]
+brown = [75, 60, 50]
+
+[IND_02_04.crop]
+at = [-1.5, -16.5]
+wide = 51
+deep = 23
+n = 7
+paints = ["moss", "olive"]
+high = 9
+ears = 0.3
+
+[IND_02_04.palings]
+at = [[-27, 6.5], [-27, 11.5], [-27, 16.5], [-27, 22], [-27, 27]]
+high = 4
+paint = "brown"
+ends = [[27, 6.5], [27, 11.5], [27, 16.5], [27, 22], [27, 27]]
+rails = 0
+apart = 6
+
+[IND_02_05]
+ground = "grass"
+palings = {at = [6.5, -20.5], ends = [[6.5, 7.5]], high = 11, paint = "black", apart = 7}
+slab = {at = [5.5, -4], wide = 3, deep = 34, foot = 11, high = 2, paint = "slate"}
+pool = {at = [5, -9], wide = 6, deep = 34, paint = "dark_teal"}
+pool_front = {at = "front", wide = 18, deep = 11, paint = "steel"}
+tree = {at = [-25.5, -22.5], high = 52}
+tree_too = {at = [[1, -17.5], [-26, 14]], high = 39}
+bush = {at = [[16.5, -10], [-23, 29]], high = 19}
+bush_too = {at = [[-9.5, 25.5], [16, 20]], high = 18, paint = "beech"}
+bush_front = {at = [10, 27.5], high = 10, wide = 12}
+wheel = {at = [2, 3], foot = 4, facing = "right", paint = "dark_slate", w = 4, wide = 19}
+
+[IND_02_05.paints]
+wall = [95, 80, 60]
+roof = [110, 90, 65]
+slate = [115, 110, 95]
+grass = [130, 140, 70]
+dark_teal = [50, 130, 135]
+steel = [80, 160, 165]
+dark_slate = [105, 95, 90]
+
+[IND_02_05.house]
+at = [-9.5, 2.5]
+wide = 17
+high = 21
+roof = {kind = "hip", high = 18, eaves = 3}
+stripe = {paint = "black", low = 8, high = 9}
+
+[IND_02_15]
+ground = "cobbles"
+
+[IND_02_15.paints]
+moss = [65, 60, 60]
+roof = [170, 95, 70]
+rim = [155, 55, 30]
+glass = "grey"
+wall = [145, 110, 80]
+
+[IND_02_15.wing]
+at = [12.5, 2.5]
+wide = 29
+deep = 49
+high = 30
+windows = {sides = 1, wide = 50, low = 0, high = 30, paint = "moss", panes = 15, posts = "black"}
+door = {sides = 1, paint = "stone", wide = 9, high = 24}
+door_moss = {right = [27], left = 1, paint = "moss", high = 21}
+windows_attic = {right = [16, 36], left = 2, wide = 9, low = 15, high = 18, paint = "slabs"}
+windows_wide = {right = [16, 36], left = 2, wide = 8, high = 9, paint = "rust"}
+door_ends = {right = [2, 50], left = 2, faces = [28], paint = "wood", wide = 1, high = 30}
+windows_ends = {faces = 1, wide = 12, low = 18, panes = 6, posts = "iron"}
+roof = {along = "deep", high = 10, sheets = true, trim = "rim"}
+
+[IND_02_15.house]
+at = [-16.5, 2.5]
+wide = 29
+deep = 49
+high = 30
+windows = {faces = 1, wide = 12, low = 19, panes = 6, posts = "iron"}
+roof = {along = "deep", high = 8, sheets = true, trim = "rim"}

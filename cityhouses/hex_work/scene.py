@@ -6,9 +6,9 @@ shops, offices, workshops and works.  pak128 drew one side of each.
     python3 -m cityhouses.hex_work.scene
     python3 -m cityhouses.hex_work.scene --preview out.png [--count 24]
 """
-from tools.threed.city import Family
+from cityhouses.named import family
 
-FAMILY = Family(__file__, "com", "ind")
+FAMILY = family(__file__, "com", "ind")
 buildings, square_views = FAMILY.buildings, FAMILY.square_views
 
 if __name__ == "__main__":

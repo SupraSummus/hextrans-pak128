@@ -197,8 +197,7 @@ where the tree breaks one, that is debt.
 | stop, platform, parking | `infrastructure/road_stops/hex_stops/`, `infrastructure/rail_stations/hex_platforms/` | `through_stop.py`, `shelter.py`, `plot.py` |
 | terminal, depot | `infrastructure/road_stops/hex_terminals/`, `infrastructure/depots_rail_road_tram/hex_depots/` | `plot.py`, `shelter.py` |
 | harbour | `infrastructure/water_all/hex_water/` | `plot.py` |
-| workplace | `cityhouses/hex_work/` | `city.py`, `city_bodies.py`, `city_things.py` |
-| house | `cityhouses/specs/res_*.toml` | `cityhouses/named.py`, `city_bodies.py` |
+| house, workplace | `cityhouses/specs/*.toml` | `cityhouses/named.py`, `cityhouses/bodies.py`, `city.py`, `city_things.py` |
 | block of flats | `cityhouses/hex_blocks/flats.toml` (rows and liveries), `flats.py` (the kit) | `city.py`, `named.py` |
 | one-tile attraction | `special_buildings/hex_landmarks/` | `sites.py`, `plot.py`, `props.py`, `sights.py`, `sculpture.py` (statues) |
 | one-tile station building | `infrastructure/station_buildings/hex_station_buildings/` | `plot.py`, `props.py` |
@@ -215,10 +214,9 @@ where the tree breaks one, that is debt.
 The docstring of a one-tile building says which layouts the engine expects.
 The bake of a way or a building also writes the image block of its `.dat`.
 
-A workplace is a few lines of `cityhouses/hex_work/specs.json`,
-one part to a line;
-`python3 -m tools.threed.city_specs` lays the file out again
-after an edit by hand.
+A house or a workplace is a table in `cityhouses/specs/*.toml`,
+in the words that the docstring of `cityhouses/named.py` explains;
+one that differs from another only in colour or height is `like` it.
 
 ### Things that move
 
@@ -251,7 +249,8 @@ so paint only what the building brings along, and decide how far it goes:
   and a platform that joins the next one, go on to the edges of the hex;
 - one that stands in the open, such as a tower, paints nothing.
 
-In the city `city.lay` decides this for every building.
+In the city `lay` of `cityhouses/named.py` decides this
+for the houses and workplaces; a block of flats is always paved.
 
 A building is modelled on the square plot of its original,
 and `square_diff` compares that.

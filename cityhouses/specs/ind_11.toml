@@ -1,0 +1,181 @@
+[IND_11_01]
+ground = "grass"
+wing_front = {like = "wing", at = [-13, 21], deep = false}
+house = {like = "wing", at = [-2.5, 12], wide = 15, deep = 10}
+block = {at = [18, -19.5], wide = 18, deep = 9, high = 8, paint = "pale_tan"}
+lawn = {at = [15, 11], wide = 30, deep = 6, paint = "dark_rust"}
+bush = {at = [[29, 21], [21, 29]], high = 9, wide = 14, paint = "oak"}
+
+[IND_11_01.paints]
+tan = [165, 130, 75]
+pale_tan = [155, 125, 115]
+dark_rust = [150, 115, 50]
+ochre_2 = [230, 190, 105]
+wall_tan = [200, 150, 110]
+roof = [215, 165, 95]
+wall = [200, 155, 80]
+
+[IND_11_01.wing]
+at = [-24.5, 21]
+wide = 11
+deep = 8
+high = 10
+roof = {along = "deep", slope = [[2.5, 2], [5, 3]], eaves = 0}
+brick = {paint = "tan", share = 0.3}
+
+[IND_11_01.turned]
+at = [-12, 0]
+profile = [[15.4, 0], [15.4, 7], [9, 15], [0.3, 18]]
+paints = ["roof", "ochre_2", "wall_tan"]
+
+[IND_11_01.turned_too]
+at = [[-4.5, -6], [-13, -7]]
+profile = [[15.4, 0], [15.4, 7], [9, 13.5], [0.3, 16.5]]
+paints = ["roof", "ochre_2", "wall_tan"]
+
+[IND_11_01.turned_right]
+at = [13, -0.5]
+profile = [[14.1, 0], [12.8, 8], [9, 16], [0.3, 20.5]]
+paints = ["roof", "ochre_2", "wall_tan"]
+
+[IND_11_01.turned_back]
+at = [3, -11]
+profile = [[14.1, 0], [12.8, 6.5], [9, 12], [0.3, 15]]
+paints = ["roof", "ochre_2", "wall_tan"]
+
+[IND_11_16]
+like = "IND_10_16"
+paints = {wall = [165, 90, 165], burnt = [140, 70, 140], roof = [55, 55, 55]}
+dish = {at = [-10, -8], foot = 42, wide = 5}
+flue = {kind = "post", at = [20, -18], foot = 36, wide = 3, high = 9, paint = "stone"}
+
+[IND_11_46]
+like = "IND_11_57"
+paints = {wall = [175, 170, 140], burnt = [150, 145, 120], pipe = [115, 100, 70]}
+tower = {storeys = 6}
+stairs = {storeys = 7}
+house = {storeys = 4, storey = 17.5, door_pipes = {high = 70}}
+
+[IND_11_47]
+like = "IND_11_46"
+paints = {wall = [165, 160, 235], burnt = [145, 140, 220], pipe = [170, 150, 110]}
+
+[IND_11_48]
+like = "IND_11_57"
+paints = {wall = [175, 172, 145], burnt = [155, 148, 122]}
+tower = {storeys = 7}
+stairs = {storeys = 8}
+house = {storeys = 5, storey = 17, door_pipes = {high = 85}}
+
+[IND_11_49]
+like = "IND_11_48"
+paints = {wall = [15, 80, 235], burnt = [10, 65, 215]}
+
+[IND_11_51]
+like = "IND_11_48"
+paints = {wall = [210, 208, 165], burnt = [195, 180, 135]}
+
+[IND_11_52]
+like = "IND_11_48"
+paints = {wall = [245, 195, 105], burnt = [235, 175, 80]}
+
+[IND_11_57]
+ground = "cobbles"
+terrace = {kind = "block", at = [8, -13], wide = 44, deep = 28, high = 13, paint = "red"}
+steps = {at = [5, 3], wide = 12, deep = 5, side = "left", high = 13, paint = "slabs"}
+piers_porch = {kind = "post", at = [[-2, 14], [-2, 26]], wide = 4, high = 38, paint = "wall"}
+
+[IND_11_57.paints]
+wall = [180, 95, 10]
+burnt = [165, 85, 10]
+glass = [178, 210, 250]
+blue = [60, 100, 140]
+red = [135, 25, 15]
+pipe = [185, 165, 120]
+
+[IND_11_57.piers]
+kind = "post"
+at = [[-26, 8], [-26, 26], [-8, 8], [-8, 26]]
+wide = 4
+high = 13
+paint = "wall"
+
+[IND_11_57.tower]
+at = "front left"
+wide = 22
+foot = 12
+storeys = 8
+storey = 14
+cut = {"front right" = 6}
+brick = {paint = "burnt"}
+windows = {faces = 2, right = 1, "front right" = 1, wide = 4, low = 3, high = 9, rim = "blue"}
+
+[IND_11_57.head]
+at = "front left"
+wide = 24
+high = 16
+on = "tower"
+paint = "black"
+deck = "felt"
+cut = {"front right" = 6}
+windows = {front = [12], right = 2, wide = 4, low = 3, high = 11, rim = "blue"}
+
+[IND_11_57.stairs]
+at = [-20, -3]
+wide = 16
+deep = 18
+storeys = 9
+storey = 14
+deck = "felt"
+brick = {paint = "burnt"}
+windows = {left = 1, low = 2, high = 9, rim = "blue", floors = "upper"}
+
+[IND_11_57.house]
+at = [2, -15]
+wide = 55
+deep = 24
+foot = 12
+storeys = 6
+storey = 16.5
+brick = {paint = "burnt"}
+windows.front = [24, 36]
+windows.back = [10, 23]
+windows.right = 2
+windows.wide = 6
+windows.low = 3
+windows.high = 13
+windows.rim = "blue"
+windows.panes = 2
+windows.floors = "upper"
+windows_shop.front = [37]
+windows_shop.back = [18]
+windows_shop.right = 1
+windows_shop.wide = 33
+windows_shop.low = 2
+windows_shop.high = 13
+windows_shop.paint = "glass"
+windows_shop.rim = "black"
+windows_shop.panes = 6
+windows_shop.posts = "black"
+windows_shop.floors = "ground"
+door_pipes = {front = [15, 43], wide = 1.2, high = 99, paint = "pipe"}
+
+[IND_11_57.upper]
+like = "house"
+at = [2, -14]
+wide = 57
+deep = 27
+foot = 0
+high = 16
+storeys = 1
+on = "house"
+paint = "black"
+deck = "felt"
+brick = false
+windows_shop = false
+door_pipes = false
+windows = {front = [20], right = 3, low = 3, high = 11, floors = false}
+
+[IND_11_58]
+like = "IND_11_57"
+paints = {wall = [185, 182, 160], burnt = [160, 155, 135]}

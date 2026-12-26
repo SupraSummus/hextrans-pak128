@@ -1,0 +1,34 @@
+[COM_12_01]
+ground = "cobbles"
+slab = {at = [0.5, -1.5], wide = 45, deep = 5, foot = 15, high = 1, paint = "tan"}
+yard = {at = "front left", wide = 42, deep = 21}
+cars = {at = [[-11, 9], [13.5, 8.5]], paints = ["red", "olive"]}
+
+[COM_12_01.paints]
+tan = [155, 115, 110]
+pale_grey = [160, 160, 160]
+wall = [185, 110, 65]
+frame = [130, 95, 80]
+yellow = [230, 215, 60]
+roof = [105, 60, 50]
+cobbles = [110, 110, 105]
+red = [225, 30, 50]
+olive = [150, 130, 60]
+
+[COM_12_01.beam]
+at = [[-26.5, 19], [-13, 19], "front", [14, 19]]
+wide = 1
+deep = 19
+high = 1
+paint = "pale_grey"
+
+[COM_12_01.house]
+at = [0.5, -14.5]
+wide = 45
+deep = 23
+high = 16
+windows = {faces = [35], sides = 1, wide = 12, low = 5, rim = "frame"}
+windows_sides = {sides = 1, low = 7, high = 11, paint = "grey"}
+windows_ends = {faces = [35], wide = 8, low = 9, high = 11, paint = "yellow"}
+door = {front = [14, 19], back = [17, 22], paint = "glass", wide = 4, high = 13, rim = "frame"}
+roof = {high = 13}

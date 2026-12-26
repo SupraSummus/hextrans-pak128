@@ -1,0 +1,11 @@
+[IND_04_01]
+paints = {brown = [85, 65, 55], olive = [105, 120, 50]}
+lawn = {paint = "brown"}
+hedge = {high = 3, paint = "lime"}
+crop = {at = [0, 0], wide = 56, deep = 56, n = 8, paints = ["olive", "brown"]}
+
+[IND_04_02]
+paints = {brown = [85, 65, 55], tan = [205, 180, 105], cream = [225, 215, 130]}
+lawn = {paint = "brown"}
+hedge = {high = 3, paint = "lime"}
+crop = {at = [0, 0], wide = 56, deep = 56, n = 8, paints = ["tan", "cream"], high = 7}
