@@ -1,0 +1,116 @@
+[RES_20_01]
+ground = "earth"
+palings = {at = [-20, 13], ends = [[2, 13]], high = 19, paint = "post", apart = 8, foot = 3}
+step = {at = [-9.5, 10], wide = 24, deep = 8, high = 3, paint = "brown"}
+block = {at = [11, -9.5], wide = 5, foot = 21, high = 40, paint = "dark_rust"}
+slab = {at = [11, -9.5], wide = 6, foot = 62, high = 2, paint = "tan"}
+panel_front = {at = [13, 18], wide = 2, deep = 8, high = 7, paint = "glass"}
+fir = {at = [-29.5, 19], high = 28}
+fir_right = {at = [22.5, 1.5], high = 16, wide = 9, paint = "copper"}
+fir_back = {at = [12, -28], high = 10, wide = 6, paint = "copper"}
+
+[RES_20_01.paints]
+wall = [135, 80, 55]
+brown = [100, 60, 25]
+tan = [175, 135, 85]
+post = [85, 40, 10]
+dark_rust = [160, 100, 40]
+earth = [215, 165, 90]
+glass = [40, 25, 15]
+roof = [35, 45, 55]
+
+[RES_20_01.house]
+at = [-10, -6]
+wide = 24
+storeys = 2
+storey = 14.8
+plinth = 4
+high = 30
+roof = {along = "deep", high = 17}
+stripe = {paint = "brown", low = 1, high = 2, floors = "ground"}
+stripe_ground = {paint = "brown", low = 7, high = 8, floors = "ground"}
+stripe_brown = {paint = "brown", low = 12, high = 13, floors = "ground"}
+
+[RES_20_01.wing]
+at = [8.5, -8.5]
+wide = 13
+deep = 19
+high = 26
+windows = {front = 1, right = 1, low = 6, high = 16}
+roof = {kind = "hip", gables = ["right"], slope = [[11, 15]], paint = "tan"}
+stripe = {paint = "brown", low = 5, high = 6}
+stripe_brown = {paint = "brown", low = 11, high = 12}
+stripe_too = {paint = "brown", low = 16, high = 17}
+stripe_more = {paint = "brown", low = 21, high = 22}
+
+[RES_20_01.head]
+at = [-10, 10]
+wide = 24
+deep = 8
+foot = 22
+high = 1
+paint = "post"
+roof = {kind = "hip", gables = ["back"], slope = [[10, 7]], paint = "dark_rust"}
+
+[RES_20_04]
+step = {at = [15.5, -7.5], wide = 16, deep = 32, high = 3, paint = "beam"}
+block = {at = [3, -17], wide = 4, foot = 22, high = 44, paint = "slate"}
+turret = {round = true, at = [-24, 18], wide = 8, high = 13, paint = "brown", deck = "pale_ochre"}
+drum = {like = "turret_too", at = [29.5, 10.5], high = 4}
+lawn = {at = "front left", deep = 52, paint = "wall_ochre"}
+fir = {at = [[-33, 19], [12, -32], [-34, 7], [23, -31]], high = 20, paint = "fir"}
+post = {at = [[23, 7], [23, -7], [23, -22]], wide = 1.5, high = 21, paint = "beam"}
+steps = {at = [-10, 13], wide = 10, deep = 8, high = 5, side = "back", paint = "beam"}
+
+[RES_20_04.paints]
+wall = [150, 95, 40]
+dark_rust = [175, 120, 45]
+roof = [130, 80, 45]
+beam = [60, 40, 25]
+slate = [100, 95, 100]
+brown = [85, 60, 40]
+pale_ochre = [185, 135, 75]
+wall_ochre = [205, 145, 60]
+glass = "black"
+fir = [65, 125, 130]
+
+[RES_20_04.boulder]
+at = [[20, 22], [29, 19], [10, 19]]
+high = 5
+paint = "roof"
+wide = 7
+deep = 7
+top = "pale_ochre"
+
+[RES_20_04.house]
+at = [-10, -8]
+wide = 36
+deep = 32
+high = 30
+windows = {faces = [8, 28], sides = [11], wide = 5, low = 10, high = 19, rim = "dark_rust"}
+windows_front = {front = 1, wide = 6, low = 2, high = 23, paint = "roof", rim = "dark_rust"}
+windows_attic = {faces = 1, low = 35, high = 43}
+roof.along = "deep"
+roof.high = 21
+roof.eaves = 3
+roof.trim = "dark_rust"
+roof.dormers = {right = [12], wide = 14, high = 10, in = 3}
+corners = {wide = 1.4, paint = "beam"}
+grid = {wide = 60, high = 4, paint = "beam"}
+
+[RES_20_04.head]
+at = [16, -8]
+wide = 16
+deep = 32
+foot = 21
+high = 1
+paint = "beam"
+roof = {kind = "shed", side = "right", slope = [[15, 9]], paint = "wall_ochre"}
+
+[RES_20_04.turret_too]
+round = true
+at = [[25, -4], [25, -13], [24, -21]]
+wide = 7
+high = 10
+paint = "brown"
+deck = "pale_ochre"

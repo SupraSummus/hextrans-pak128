@@ -31,14 +31,14 @@ as at any other end of the line,
 where the beam has to hide the top of a train.
 Next move, in the engine: draw the front image of a depot last.
 
-**Some city buildings are still long to read.**
-A house has 173 values in the median and a workplace 197,
-but the longest have about 600
-(`RES_02_21`, `RES_13_60`, `COM_11_45`):
-boxes one by one where a stair, a porch or a roof garden has no name yet.
-Next move: `python3 -m tools.threed.square_diff` and the length
-together say which to look at; write what two or more of them share
-as a key of a body or a thing.
+**The workplaces of the city are still described in numbers.**
+The flats and the houses are described by their parts
+(`cityhouses/hex_blocks/flats.toml`, `cityhouses/specs/`),
+a house in 74 values in the median;
+a workplace of `cityhouses/hex_work/specs.json` has 197.
+Next move: write them in the words of `cityhouses/named.py`,
+then drop `tools/threed/city_specs.py` and the reader of the old format
+in `tools/threed/city.py`.
 
 **The game crashes when a town grows and a factory's origin is empty.**
 `stadt_t::check_bau_factory` calls `increase_industry_density(true)`
