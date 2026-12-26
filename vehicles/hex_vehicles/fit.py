@@ -21,7 +21,7 @@ from functools import partial
 import numpy as np
 
 from tools.threed.old_sheets import Directory
-from tools.threed.special_colours import LAMPS, PLAYER
+from tools.threed.special_colours import LAMPS, LAMP_RED as RED, PLAYER
 from tools.threed.sprite_diff import drawn_views
 
 from . import heads, kinds, parts
@@ -30,7 +30,6 @@ from .scene import FAMILIES, HERE, TABLES
 
 STARTS = kinds.STARTS | heads.STARTS
 SKY = -1000.0
-RED = (255, 33, 29)
 HEADS = [c for c in LAMPS if len(set(c)) > 1 and c != RED]
 LIGHT = {"side_away": 0.85, "side_facing": 1.05,
          "end_away": 0.85, "end_facing": 1.05}

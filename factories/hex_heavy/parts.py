@@ -9,10 +9,10 @@ from tools.threed.factory_kit import warning_lights
 from tools.threed.plot import INWARD, box, limb, plate
 from tools.threed.props import along, rect, shade, wheels
 from tools.threed.solids import add_block, add_face, add_frustum, add_solid
+from tools.threed.special_colours import LAMP_YELLOW as LAMP
 from tools.threed.textures import cloud, curtain
 
 STEEL = (120, 122, 126)
-LAMP = (255, 255, 83)
 
 
 def strip(model, fr, side, wall, a, b, z0, z1, n, *, rows=1,

@@ -10,7 +10,7 @@ from tools.threed.props import ribbed
 from tools.threed.render import Material
 from tools.threed.solids import (
     Frame, add_block, add_face, add_prism, add_solid, ngon)
-from tools.threed.special_colours import LAMPS
+from tools.threed.special_colours import LAMP_BLUE
 from tools.threed.textures import _cells, render_coat
 from tools.threed.through_stop import Reach, bays
 
@@ -121,7 +121,7 @@ def screen(model, fr: Frame):
               PALE)
     for side, at in (("p", p - 0.02), ("back p", p + 0.02)):
         on_wall(model, fr, side, at, (BACK + 0.075,), 0.07, 0.215, 0.285,
-                LAMPS[14])
+                LAMP_BLUE)
 
 
 def way_down(model, fr: Frame, reach: Reach, era):

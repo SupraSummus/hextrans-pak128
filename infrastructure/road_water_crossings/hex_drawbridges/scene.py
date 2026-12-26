@@ -33,7 +33,7 @@ from tools.threed.livery import render_owned
 from tools.threed.old_sheets import REPO
 from tools.threed.render import LIT, HexCamera, Model
 from tools.threed.solids import Frame, add_block, add_solid
-from tools.threed.special_colours import PLAYER
+from tools.threed.special_colours import LAMP_GREEN, LAMP_RED, PLAYER
 from tools.threed.square_diff import View
 
 INFRASTRUCTURE = Path(__file__).resolve().parents[2]
@@ -45,8 +45,8 @@ FLOOR, UNDER = (150, 150, 150), (120, 120, 120)
 LINE = (216, 216, 212)
 WHITE, BLACK = (246, 246, 242), (22, 22, 24)
 # The lamps from the top, as they shine and as they don't.
-LAMPS = (((255, 33, 29), (74, 14, 12)), (None, (126, 120, 0)),
-         ((1, 221, 1), (0, 58, 8)))
+LAMPS = ((LAMP_RED, (74, 14, 12)), (None, (126, 120, 0)),
+         (LAMP_GREEN, (0, 58, 8)))
 
 QUAY = 0.47                # half the canal between the deck's ends
 TOWER = 0.0625             # half a tower's side

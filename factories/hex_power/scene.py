@@ -42,7 +42,7 @@ from tools.threed.shaders import speckle_shader
 from tools.threed.sites import Site, main
 from tools.threed.solids import (
     add_block, add_face, add_frustum, add_prism, add_solid, add_spheroid, ngon)
-from tools.threed.special_colours import LAMPS
+from tools.threed.special_colours import LAMP_RED, LAMP_YELLOW
 from tools.threed.square_diff import View
 from tools.threed.textures import (
     cloud, curtain, felt, glazing, masonry, render_coat, seams, sheeting, water,
@@ -208,7 +208,7 @@ def old_powerplant():
     lattice_tower(model, FR, s, p, 0.03, 0.024, 1.5, mast, levels=14, w=0.013,
                   z0=z)
     limb(model, FR, [(s, p, 2.64), (s, p, 3.2)], 0.022, (150, 152, 150))
-    add_spheroid(model, FR, s, p, 3.21, 0.016, LAMPS[3], rings=3, n=6,
+    add_spheroid(model, FR, s, p, 3.21, 0.016, LAMP_RED, rings=3, n=6,
                  material=LIT)
     for a, b in ((0.0, 0.8), (-0.4, 0.05), (0.45, -0.4)):
         limb(model, FR, [(s, p, 2.62), (a, b, 1.17)], 0.014, (74, 80, 82))
@@ -326,8 +326,8 @@ def lit_ladder(model, s, p, z0, z1):
     fr = WASTE[0]
     limb(model, fr, [(s, p, z0), (s, p, z1)], 0.014, (70, 70, 80))
     for z in np.arange(z0 + 0.06, z1, 0.12):
-        add_spheroid(model, fr, s, p + 0.008, z, 0.01, LAMPS[2], rings=3, n=6,
-                     material=LIT)
+        add_spheroid(model, fr, s, p + 0.008, z, 0.01, LAMP_YELLOW,
+                     rings=3, n=6, material=LIT)
 
 
 def twin_flue(model):
@@ -651,7 +651,7 @@ def pond_house(model):
     for side, wall, out in (("s", s1, 1), ("back s", s0, -1)):
         for p in (0.46, 0.78, 1.02):
             add_block(model, fr, *sorted((wall, wall + 0.035 * out)), p - 0.02,
-                      p + 0.02, 0.135, 0.15, LAMPS[2], material=LIT)
+                      p + 0.02, 0.135, 0.15, LAMP_YELLOW, material=LIT)
             limb(model, fr, [(wall, p, 0.17), (wall + 0.04 * out, p, 0.155)],
                  0.014, (90, 96, 96))
     unit_grey = (128, 130, 118)

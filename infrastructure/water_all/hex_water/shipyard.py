@@ -13,7 +13,7 @@ from tools.threed.props import shade
 from tools.threed.render import LIT
 from tools.threed.solids import (
     Frame, add_block, add_face, add_frustum, add_solid)
-from tools.threed.special_colours import LAMPS
+from tools.threed.special_colours import WINDOW
 from tools.threed.textures import _all, _z, _cells, render_coat, weathered, yard
 
 from .quay import LAMP, lattice
@@ -82,7 +82,7 @@ def hall(model, fr: Frame):
                  (0.05, 0.45), (0.05, 0.4), (0.24, 0.45), (0.24, 0.4),
                  (0.47, 0.44), (0.47, 0.39)):
         lamp_on(model, fr, s1, p, z, LAMP)
-        lamp_on(model, fr, s1, p + 0.05, z - 0.01, LAMPS[0])
+        lamp_on(model, fr, s1, p + 0.05, z - 0.01, WINDOW)
     for side, wall in (("p", c), ("back p", d)):
         for k in range(4):
             on_wall(model, fr, side, wall, (-0.44 + 0.08 * k,), 0.018, 0.58,

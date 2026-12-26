@@ -10,7 +10,7 @@ from tools.threed.plot import limb
 from tools.threed.props import along, plot_of, rect, shade
 from tools.threed.render import LIT
 from tools.threed.solids import Frame, add_block, add_face
-from tools.threed.special_colours import LAMPS
+from tools.threed.special_colours import LAMP_YELLOW
 from tools.threed.textures import yard
 
 CONCRETE = (190, 188, 180)
@@ -32,8 +32,8 @@ def lamp(model, fr: Frame, s, p, h, a=90.0):
     """A thin mast, its light `a` degrees from `s`, lit at night."""
     f = along(fr, s, p, a)
     limb(model, f, [(0, 0, 0), (0, 0, h)], 0.016, (150, 152, 152))
-    add_block(model, f, 0.0, 0.035, -0.01, 0.01, h - 0.025, h - 0.008, LAMPS[2],
-              material=LIT)
+    add_block(model, f, 0.0, 0.035, -0.01, 0.01, h - 0.025, h - 0.008,
+              LAMP_YELLOW, material=LIT)
     add_block(model, f, 0.0, 0.035, -0.01, 0.01, h - 0.008, h, DARK)
 
 

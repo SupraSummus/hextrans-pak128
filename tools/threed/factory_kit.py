@@ -10,7 +10,7 @@ import math
 from .building_kit import add_beam
 from .render import LIT
 from .solids import Frame, add_face, add_frustum, add_spheroid
-from .special_colours import LAMPS
+from .special_colours import LAMP_RED
 from .textures import masonry, streaked
 
 STACK = (186, 64, 38)
@@ -28,7 +28,7 @@ def warning_lights(model, fr: Frame, s, p, r, z):
     for k in range(4):
         a = math.pi / 4 + k * math.pi / 2
         add_spheroid(model, fr, s + r * math.cos(a), p + r * math.sin(a), z,
-                     0.014, LAMPS[3], rings=3, n=6, material=LIT)
+                     0.014, LAMP_RED, rings=3, n=6, material=LIT)
 
 
 def brick_stack(model, fr: Frame, s, p, steps):

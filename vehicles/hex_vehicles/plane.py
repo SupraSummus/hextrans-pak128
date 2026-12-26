@@ -11,7 +11,7 @@ from functools import partial
 import numpy as np
 
 from tools.threed.render import dot
-from tools.threed.special_colours import lit
+from tools.threed.special_colours import LAMP_GREEN, LAMP_RED, lit
 from tools.threed.sprite_kit import Body, Shades
 
 # What the name says -> (kind, distances from the axis as a fraction of
@@ -428,7 +428,7 @@ def build(name: str, spec) -> Body:
         nacelle(m, s0 + 0.08 * length, s0 + 0.24 * length, 0.0, z + 1.35 * r,
                 0.75 * er, polish, pod)
     # Lights at the tips of the wing, green to starboard.
-    for side, colour in ((1, (255, 33, 29)), (-1, (1, 221, 1))):
+    for side, colour in ((1, LAMP_RED), (-1, LAMP_GREEN)):
         (s, _, h), _ = chord(span)
         m.box(s - 0.016, s, side * (span - 0.004), side * (span + 0.008),
               h - 0.006, h + 0.006, colour)

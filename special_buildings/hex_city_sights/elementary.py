@@ -10,7 +10,7 @@ from tools.threed.props import (
 from tools.threed.render import LIT, Model
 from tools.threed.solids import (
     add_block, add_face, add_solid, add_spheroid)
-from tools.threed.special_colours import LAMPS
+from tools.threed.special_colours import LAMP_YELLOW
 from tools.threed.textures import (
     flowers, masonry, roofing, sheeting, trail, weathered, yard)
 
@@ -297,7 +297,7 @@ def shelter(model):
 
 def blue_lamp(model, s, p, h):
     limb(model, TALL, [(s, p, 0), (s, p, h)], 0.02, (34, 36, 40))
-    add_spheroid(model, TALL, s, p, h - 0.01, 0.024, LAMPS[2], rings=4, n=8,
+    add_spheroid(model, TALL, s, p, h - 0.01, 0.024, LAMP_YELLOW, rings=4, n=8,
                  material=LIT)
     lathe(model, TALL, s, p, [(h, 0.042, (30, 124, 170)),
                               (h + 0.02, 0.036, (30, 124, 170)),

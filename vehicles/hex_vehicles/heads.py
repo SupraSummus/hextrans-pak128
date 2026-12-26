@@ -15,7 +15,8 @@ from types import SimpleNamespace
 
 import numpy as np
 
-from tools.threed.special_colours import PLAYER
+from tools.threed.special_colours import (
+    LAMP_RED as RED, LAMP_WHITE as WHITE, LAMP_YELLOW as YELLOW, PLAYER)
 
 from .parts import box, hull
 from .shapes import shape
@@ -142,9 +143,6 @@ def pantograph(s, z, high=6):
 
 # The steps of a player's ramp, from the darkest.
 FIRST, SECOND = PLAYER
-WHITE = (227, 227, 255)
-YELLOW = (255, 255, 83)
-RED = (255, 33, 29)
 
 
 def train(heads: str, tails: str, livery, head=WHITE, first=(), **known):

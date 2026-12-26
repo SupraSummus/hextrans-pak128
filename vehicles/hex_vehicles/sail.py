@@ -14,11 +14,10 @@ from __future__ import annotations
 import math
 from dataclasses import dataclass, field
 
-from tools.threed.special_colours import lit
+from tools.threed.special_colours import LAMP_YELLOW as LAMP, lit
 from tools.threed.sprite_kit import Body
 
 SPAR, STAY, ROPE = 0.016, 0.013, 0.010      # how thick
-LAMP = (255, 255, 83)
 FULL, FOOT = 0.045, 0.012    # how far a square sail bellies before its yard
 
 

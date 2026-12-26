@@ -26,13 +26,13 @@ from tools.threed.signs import (
     BOARD_RGB, FACE, FORK, axis_cells, axis_views, board, leaving, plate,
     rect, sign_cells)
 from tools.threed.solids import Frame, add_block, add_roof
-from tools.threed.special_colours import PLAYER
+from tools.threed.special_colours import LAMP_RED, LAMP_YELLOW, PLAYER
 from tools.threed.textures import masonry, roofing
 
 SIGNALS_DIR = Path(__file__).resolve().parent.parent
 
 # The boards and the window shine at night (`special_colours.LAMPS`).
-RED, YELLOW = (255, 33, 29), (255, 255, 83)
+RED, YELLOW = LAMP_RED, LAMP_YELLOW
 WHITE = (255, 255, 255)
 STRIPE_RGB = (222, 70, 20)
 BARRIER_RGB = (212, 16, 16)

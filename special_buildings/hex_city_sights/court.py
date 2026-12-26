@@ -14,7 +14,7 @@ from tools.threed.sculpture import figure
 from tools.threed.sights import colonnade, picnic, steps
 from tools.threed.solids import (
     add_block, add_frustum, add_solid, add_spheroid)
-from tools.threed.special_colours import LAMPS
+from tools.threed.special_colours import LAMP_YELLOW
 from tools.threed.textures import masonry, render_coat, weathered, yard
 
 DIMS = (3, 3)
@@ -204,7 +204,7 @@ def lamp(model, wall, t, side, z=0.36):
     if side == "back p":
         q = (t, wall + 0.05)
     limb(model, FR, [(*q, z - 0.04), (*q, z)], 0.03, (30, 26, 40))
-    add_spheroid(model, FR, *q, z + 0.04, 0.03, LAMPS[2], rings=4, n=6,
+    add_spheroid(model, FR, *q, z + 0.04, 0.03, LAMP_YELLOW, rings=4, n=6,
                  material=LIT)
 
 

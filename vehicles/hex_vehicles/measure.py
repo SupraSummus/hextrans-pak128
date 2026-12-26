@@ -67,7 +67,8 @@ import numpy as np
 
 from tools.threed.old_sheets import REPO, REV
 from tools.threed.render import ELEV
-from tools.threed.special_colours import lit
+from tools.threed.special_colours import (
+    LAMP_BLUE, LAMP_GREEN, LAMP_RED, LAMP_YELLOW, lit)
 from tools.threed.sprite_diff import drawn_views
 from tools.threed.sprite_kit import Body
 
@@ -743,7 +744,7 @@ def end_walls(sheets: Sheets, secs, key: str, rgb, drawn, poles,
 
 # --- Lamps and wheels -----------------------------------------------------------
 
-LIT = [(255, 255, 83), (255, 33, 29), (1, 221, 1), (255, 1, 127), (1, 1, 255)]
+LIT = [LAMP_YELLOW, LAMP_RED, LAMP_GREEN, (255, 1, 127), LAMP_BLUE]
 
 
 def lamps_of(rgb, drawn) -> list:

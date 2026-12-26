@@ -32,6 +32,9 @@ from tools.threed.hex_synth import hash_noise01
 from tools.threed.render import LIT
 from tools.threed.snow import Swept
 from tools.threed.solids import Frame, add_block, steady
+from tools.threed.special_colours import (
+    LAMP_BLUE as BLUE, LAMP_GREEN as GREEN, LAMP_RED as RED,
+    LAMP_YELLOW as AMBER)
 from tools.threed.way import HEX_OPPOSITE_EDGE, edge_midpoint
 from tools.threed.way_bake import bake_way_atlases
 
@@ -47,11 +50,6 @@ SHOULDER = (96, 90, 78)
 STRIP = (114, 92, 54)
 YELLOW = (194, 174, 4)
 PAINT = (224, 224, 224)
-# Lights, in the colours the engine keeps lit at night.
-GREEN = (1, 221, 1)
-RED = (255, 33, 29)
-BLUE = (1, 1, 255)
-AMBER = (255, 255, 83)
 
 HALF_W = 0.5
 LINE_W = 0.012                 # half-width of a painted line

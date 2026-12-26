@@ -9,7 +9,8 @@ from __future__ import annotations
 
 from typing import Callable, NamedTuple
 
-from tools.threed.special_colours import PLAYER
+from tools.threed.special_colours import (
+    LAMP_RED, LAMP_WHITE, LAMP_YELLOW, PLAYER)
 from tools.threed.sprite_kit import Body
 
 from . import body, wuppertal
@@ -80,7 +81,7 @@ def face(stripes, glass, lean, *lamps, less=1.5, sill=0.4, eaves=1.4):
 # --- The vehicles there are --------------------------------------------------
 
 BLUE, _ = PLAYER                # from the darkest
-YELLOW, WHITE, RED = (255, 255, 83), (227, 227, 255), (255, 33, 29)
+YELLOW, WHITE, RED = LAMP_YELLOW, LAMP_WHITE, LAMP_RED
 
 
 def tatra(lamp):

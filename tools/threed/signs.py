@@ -21,6 +21,7 @@ from .building_kit import AMBIENT
 from .livery import render_owned
 from .render import LIT, HexCamera, Material, Model
 from .solids import Frame, add_face
+from .special_colours import LAMP_GREEN, LAMP_RED, LAMP_YELLOW
 from .way import HEX_CORNERS, RIBI_BIT_NAMES, edge_frame, edge_midpoint, \
     ribi_label, right_corner
 
@@ -42,9 +43,9 @@ IN_MIRROR = {edge: edge.translate(str.maketrans("EW", "WE"))
 RED, GREEN, YELLOW = range(3)
 # Lit, in the colours that the engine keeps bright at night
 # (`special_colours.LAMPS`), and dark.
-LAMPS = {RED: ((255, 33, 29), (70, 22, 18)),
-         GREEN: ((1, 221, 1), (16, 60, 30)),
-         YELLOW: ((255, 255, 83), (72, 58, 14))}
+LAMPS = {RED: (LAMP_RED, (70, 22, 18)),
+         GREEN: (LAMP_GREEN, (16, 60, 30)),
+         YELLOW: (LAMP_YELLOW, (72, 58, 14))}
 
 BOARD_RGB = (22, 22, 24)
 

@@ -34,7 +34,7 @@ from tools.threed.render import Model
 from tools.threed.signs import (
     CAMERA, EDGES, FACE, PIXEL_H, axis_cells, axis_views, in_front, picture, stand)
 from tools.threed.solids import Frame, add_block, add_frustum
-from tools.threed.special_colours import PLAYER
+from tools.threed.special_colours import LAMP_GREEN, LAMP_RED, PLAYER
 from tools.threed.way import HEX_OPPOSITE_EDGE
 from tools.threed.way_surface import APOTHEM
 
@@ -287,7 +287,7 @@ def bollards(open_: int, fr: Frame, reach: float = APOTHEM) -> Model:
         add_frustum(m, fr, s, p, 0.024, 0.022, top - 0.015, top, CAP_RGB,
                     n=12)
         add_block(m, fr, s - 0.01, s + 0.01, p - 0.01, p + 0.01, top,
-                  top + 0.004, (1, 221, 1) if open_ else (255, 33, 29))
+                  top + 0.004, LAMP_GREEN if open_ else LAMP_RED)
     return m
 
 

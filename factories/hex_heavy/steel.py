@@ -19,7 +19,7 @@ from tools.threed.props import (
 from tools.threed.render import LIT, Model
 from tools.threed.solids import (
     add_block, add_face, add_frustum, add_solid, add_spheroid)
-from tools.threed.special_colours import LAMPS
+from tools.threed.special_colours import LAMP_YELLOW
 from tools.threed.textures import mesh, sheeting, weathered, yard
 from tools.threed.trees import tree
 
@@ -452,7 +452,7 @@ def hoist(model):
         if k % 3 == 1:
             for sign in (-1, 1):
                 q = at(t, 0.27, sign)
-                add_spheroid(model, FR, *q, 0.013, LAMPS[2], rings=3, n=5,
+                add_spheroid(model, FR, *q, 0.013, LAMP_YELLOW, rings=3, n=5,
                              material=LIT)
     # What the lattice is too fine for: its sides and bed half closed.
     for u, v, colour in (((0.0, -1), (0.24, -1), red), ((0.0, 1), (0.24, 1), red),

@@ -6,7 +6,7 @@ what stands on them; a tank or a bunker is a block beside or behind it.
 `fit.py` keeps the light and the paints it finds in `specs/steam.json`."""
 from __future__ import annotations
 
-from tools.threed.special_colours import PLAYER
+from tools.threed.special_colours import LAMP_YELLOW, PLAYER
 
 from . import shapes
 from .parts import box, drum, hull
@@ -206,7 +206,7 @@ SHAPES = [
                hull("beam", (1.6, 9.6, 1, 6), (6.6, 3, 0.4, 2))),
           "Ceres", **SOOT, rim=(90, 24, 24), wheel=(130, 10, 10),
           rod=(170, 170, 170), band=(156, 138, 52), glass=(34, 34, 34),
-          yellow=(255, 255, 83), trim=BLUE[1], beam=(136, 20, 24),
+          yellow=LAMP_YELLOW, trim=BLUE[1], beam=(136, 20, 24),
           post=(116, 78, 34), mark=(156, 32, 36), cylinder=BLUE[2]),
     *(shape(made(12, wheels(5.2, -3, 3.4, 9.8), wheels(3.4, 17, 22, *more),
                  rod(-3, 15), frame(-18, 26, 5.6),
@@ -232,7 +232,7 @@ SHAPES = [
             rod=(122, 119, 116), brass=(236, 206, 104),
             walk=(60, 56, 54), silver=(158, 157, 156), dull=(104, 103, 102),
             shine=(236, 236, 236), band=band, line=(200, 198, 196),
-            lamp=(255, 255, 83),
+            lamp=LAMP_YELLOW,
             guard=BLUE[3])
       for name, high, line, brass, more, cylinder, band in (
           ("Haru_2C1_Cheetah", 14.6, 8, True, (-13,), "guard", BLUE[2]),
@@ -256,7 +256,7 @@ SHAPES = [
           "JNR_C11", **SOOT, dot=(235, 235, 235),
           rim=(46, 46, 46), wheel=(34, 34, 34),
           rod=(112, 112, 112), orange=(240, 160, 30), shield=(44, 44, 44),
-          line=(104, 104, 104), lamp=(255, 255, 83)),
+          line=(104, 104, 104), lamp=LAMP_YELLOW),
     shape(made(11, wheels(4.4, -10, -4, 2), wheels(4.4, 13, 19, 25),
                rod(-10, 4), rod(12, 27), frame(-18, 29, 4.4, thick=1.2),
                boiler(-6.5, 23, 28.6, 12.2, 7.2, 6.6),
