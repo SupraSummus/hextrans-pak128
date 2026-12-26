@@ -65,13 +65,9 @@ A measured vehicle has 800 to 3600 values in `vehicles/hex_vehicles/specs/`,
 a paint for every strip a pixel or two wide,
 and a tree of `trees.json` has 12000, its strokes one by one.
 Nobody can read or change them, and they repeat pak128's pixels.
-All that runs on roads and rails but the private cars
-is described by named parts instead
-(`named.py`, `specs/*.toml`), 39 values each on the average.
-Next move for the vehicles:
-the private cars in the same words, in place of their kit
-(`cars.py`, `kinds.py`, `own.py`, `shapes.py`, `fit.py`),
-then ships, then aircraft;
+All that runs on roads and rails is described by named parts instead
+(`named.py`, `specs/*.toml`).
+Next move for the vehicles: ships in the same words, then aircraft;
 `measure.py`, `reading.py`, `body.py` and `ship.py` go
 with the last of them.
 Next move for the trees, after that: a crown of a few named lobes,
@@ -100,7 +96,7 @@ Next move: add the missing parts to a vehicle that looks bare.
 pak128 drew the views `ne` and `sw` of most vehicles
 up to 13 pixels from where the other says the vehicle is.
 Trains are placed by `sw`, so that they couple,
-the private cars by `ne` (`fit.start`).
+the private cars by `ne`.
 Next move: place each by its front, a quarter of an edge ahead,
 as the engine wants it.
 

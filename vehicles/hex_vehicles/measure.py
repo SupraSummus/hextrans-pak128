@@ -82,7 +82,7 @@ from .reading import (
     overlaid, preferred, tried,
 )
 from .loads import churned, freights
-from .scene import FAMILIES, TABLES, group, model
+from .scene import FAMILIES, group, model
 from .sail import SHIPS
 from .ship import (
     BOWS, STERNS, bare, beam, housed, is_house, roof_of,
@@ -1155,8 +1155,7 @@ def measure(sheets: Sheets, keys) -> dict:
 
 
 # What is written by hand instead.
-WRITTEN = {*SHIPS, *named.written(), *(name for table in TABLES.values()
-                     for shape in table.shapes for name in shape.names)}
+WRITTEN = {*SHIPS, *named.written()}
 
 
 def main() -> None:

@@ -587,8 +587,9 @@ def flush(k):
 
 
 def wheels(k):
-    """`high` each, at each of `at`, their hubs whole or cut into `spokes`,
-    and a `rod` of a steam engine from the first to the last."""
+    """`high` each, at each of `at`, their hubs whole or cut into `spokes`.
+    From the first to the last a `rod` of a steam engine, or the running
+    board of an old car between the mudguards, of the paint `guard`."""
     high, p = k.get("high", 4), flush(k)
     cut = {"spokes": True, "corner": 3} if k.get("spokes") else {}
     found = [part for s in k["at"] for part in axles(
@@ -597,6 +598,15 @@ def wheels(k):
     if "rod" in k:
         found.append(box(k["rod"], min(k["at"]), max(k["at"]), 1,
                          0.35 * high, 0.35 * high + 0.8, p=p + 0.2))
+    if "guard" in k:
+        found += [box(k["guard"], min(k["at"]), max(k["at"]), 1.6,
+                      0.4 * high, 0.4 * high + 0.8, p=p - 0.4),
+                  *(hull(k["guard"], (s + a, 1.8, low, low + 1),
+                         (s + b, 1.8, z, z + 1), p=p - 0.4)
+                    for s in k["at"] for a, low, b, z in (
+                        (-0.6 * high, 0.6 * high, -0.2 * high, high - 0.4),
+                        (-0.2 * high, high - 0.4, 0.2 * high, high - 0.4),
+                        (0.2 * high, high - 0.4, 0.7 * high, 0.4 * high)))]
     return found
 
 
