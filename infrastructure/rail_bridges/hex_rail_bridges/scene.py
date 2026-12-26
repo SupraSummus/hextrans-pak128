@@ -76,7 +76,7 @@ SIDE_GIRDER = replace(GIRDER, bottom=-0.04, top=0.13, tied=False)
 BRIDGES = (
     timber(rp.RAIL_060),
     steel("rail_060b_bridge", rp.RAIL_060, GIRDER,
-          vd.Towers(0.17, 0.05, STEEL)),
+          vd.Towers(0.125, 0.06, STEEL, apart=0.5)),
     steel("rail_080_bridge", rp.RAIL_080, GIRDER, wall(RUBBLE),
           high=DEEP_GIRDER),
     steel("rail_080b_bridge", rp.RAIL_080B, SIDE_GIRDER, wall(CONCRETE)),
