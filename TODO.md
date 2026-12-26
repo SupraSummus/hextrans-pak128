@@ -45,28 +45,17 @@ All of them say "Build artificial slopes",
 the text of `tool_setslope_t::get_tooltip` in the engine's `simtool.h`.
 Next move: name the edge and the height there, from the tool's parameter.
 
-**Slopes that face away from the sun are darker than pak128's.**
-Against flat ground the darkest slope of one step has 0.24 of the light here
-(behind a single raised south-west corner), and 0.51 with an edge raised;
-in pak128 it was 0.80, and 0.51 for a slope of two steps.
-The engine only multiplies by the `LightTexture` cell,
-so this is a choice of the bake:
-`GROUND_SUN`, `GROUND_AMBIENT`, `RELIEF` and `SLOPE_DARKENING`
-in `tools/threed/hex_synth.py`, set so that every slope shows.
-Next move: raise `GROUND_AMBIENT` until the darkest face has about 0.5,
-keep `_check_slopes_show` in `texture_lightmap/render.py` true,
-and judge it on hilly ground in the game.
-
 **The suspended monorail lies on the roof of its depot.**
 The beam of `Schwebebahn_p_ground` is a front image
 (`hex_schwebebahn.scene.Beam`),
-and in the game it is drawn over `MonorailDepot`,
-which should have it inside under the roof, 0.46 to 0.55 high.
-The depot's roof is a front image already, so the art can't help:
+and the game draws it over `MonorailDepot`,
+which should have it inside under the roof.
 `objlist_t::display_obj_fg` (`dataobj/objlist.cc`) draws the front images
-of a tile from the last object to the first, and a way comes first.
-Next move, in the engine: draw the front image of the way
-before that of a depot on the same tile.
+of a tile from the last object to the first, and the way is the first.
+The art can't help: the way has the same image in a depot
+as at any other end of the line,
+where the beam has to hide the top of a train.
+Next move, in the engine: draw the front image of a depot last.
 
 **What the measured city buildings miss.**
 `cityhouses/measure.py` piles up boxes, drums, trees and fences,
@@ -134,22 +123,6 @@ were corner buildings in pak128, and the measuring leaves them out:
 on a hex layouts 4 and 5 are two of the six sides, and 6 and 7 repeat 0 and 1.
 Next move: find out whether the engine could ask for a corner building
 where two roads meet, before anything is drawn.
-
-**pak128 is lit from lower than our buildings.**
-Measured on 598 views of the originals, faces of one paint against each other:
-a flat top is 1.06 times as bright as the lower left wall (ours 1.21),
-the lower right wall 0.70 of it (ours 0.71),
-half of the originals between 0.60 and 0.81: there is no one light.
-`SUN_DIR` is 60° up; a sun at 45° would come closer to the tops.
-Our colours were chosen under the present light and make up for it:
-with them as they are, `colour` in `square_diff` loses by a lower sun,
-and with every paint chosen anew it gains 0.001.
-So leave the sun where it is.
-What does count is paint, up to `building_kit.WHITEST`,
-and the palest walls have theirs.
-The one light is kept for all buildings, though `hex_houses` loses a little:
-the houses that lose have a side wall of 0.55 of the front, not our 0.71,
-and one painted darker would turn away with the building.
 
 **`oilkraftwerk` has two of its four flames.**
 A phase of an animation costs only the cells that move now

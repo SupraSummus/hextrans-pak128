@@ -394,6 +394,10 @@ class Lighting:
     shadow: float = 0.6         # share of the sun a shadow takes away
     occlusion: float = 0.7      # share of the ambient a closed corner loses
     edges: float = 1.0
+    # Share of the sun that becomes ambient, to make up for what shadows
+    # and corners take: a building's 0.55 is 0.6 here, near pak128's walls.
+    # Flat shading takes nothing, and the paints were chosen under it.
+    lift: float = 1 / 9
 
 
 # What a `HexCamera` lights with unless told otherwise: per pixel in a
@@ -935,7 +939,7 @@ def _render_lit(model: Model, quads, camera: HexCamera, plan_keep,
             * ss * ss).astype(int)
     jitter = _soft_offsets(ss * ss)[
         ((y + r0) % ss * ss + x % ss + turn) % (ss * ss)]
-    amb = camera.ambient
+    amb = camera.ambient + (1.0 - camera.ambient) * lit.lift
     sun_rgb = np.array(SUN_LIGHT, np.float32)
     sunlit = 1.0 - lit.shadow * (1.0 - _shadow_map(model, to_sun).lit(
         p, n, jitter))
