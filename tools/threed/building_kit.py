@@ -52,19 +52,6 @@ def plot_corners(fr: Frame, half_s, half_p):
 
 # --- Ground -------------------------------------------------------------------
 
-def outside_distance(dims, wx, wy):
-    """Distance from a plan point to the nearest hex outside the
-    footprint (negative inside one)."""
-    tiles = set(footprint(dims))
-    ring = {(x + dx, y + dy) for x, y in tiles for dx, dy in NEIGHBOURS}
-    d = np.full(np.shape(wx), np.inf)
-    for x, y in ring - tiles:
-        cx, cy = tile_centre(x, y)
-        ax, ay = np.abs(wx - cx), np.abs(wy - cy)
-        d = np.minimum(d, np.maximum(ay, (SQRT3 * ax + ay) / 2) - SQRT3 / 2)
-    return d
-
-
 def ground(model: Model, plot, shader):
     """The ground of the `plot`, `(frame, half_s, half_p)`, painted by
     `shader`; the engine's own shows round it."""

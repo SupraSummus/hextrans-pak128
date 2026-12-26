@@ -8,12 +8,11 @@ is over it, as in the depots.
 from __future__ import annotations
 
 from dataclasses import replace
-from functools import partial
 
 import numpy as np
 from PIL import Image
 
-from .building import tile_centre
+from .building import fade, tile_centre
 from .livery import owned
 from .render import Model, render
 
@@ -42,7 +41,7 @@ def _over(*images) -> np.ndarray:
     return np.array(under)
 
 
-def _draw(model: Model, camera, *, ground=True) -> dict[str, np.ndarray]:
+def _draw(model: Model, camera, ground) -> dict[str, np.ndarray]:
     def part(layer, **kw):
         return render(model, camera, layer_filter=layer, **kw)
     return {"back": _over(part("floor", ground=ground),
@@ -54,7 +53,11 @@ def _draw(model: Model, camera, *, ground=True) -> dict[str, np.ndarray]:
 def layers(model: Model, camera) -> dict[str, np.ndarray]:
     """Back and front image of a `joined` model, the owner's colours in
     it exact."""
-    return owned(partial(_draw, model), camera)
+    def draw(camera):
+        out = _draw(model, camera, ground=True)
+        fade(out["back"], camera)
+        return out
+    return owned(draw, camera)
 
 
 def wide_layers(model: Model, camera, ground) -> dict[str, np.ndarray]:

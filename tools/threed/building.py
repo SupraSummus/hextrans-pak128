@@ -76,6 +76,32 @@ def layout_turn(dims, layout: int):
     return angle(layout) - angle(0), middle(0), middle(layout)
 
 
+def outside_distance(tiles, wx, wy):
+    """Distance from a plan point to the nearest hex outside the axial
+    `tiles` (negative inside one)."""
+    tiles = set(tiles)
+    ring = {(x + dx, y + dy) for x, y in tiles for dx, dy in NEIGHBOURS}
+    d = np.full(np.shape(wx), np.inf)
+    for x, y in ring - tiles:
+        cx, cy = tile_centre(x, y)
+        ax, ay = np.abs(wx - cx), np.abs(wy - cy)
+        d = np.minimum(d, np.maximum(ay, (SQRT3 * ax + ay) / 2) - SQRT3 / 2)
+    return d
+
+
+# How far from there the shadow on the open ground grows thin.
+FADE = 0.35
+
+
+def fade(im: np.ndarray, camera: HexCamera, tiles=((0, 0),)) -> np.ndarray:
+    """`im` with the shadow on the open ground gone at the edge of the
+    axial `tiles`: past those that have an image there is none."""
+    y, x = np.nonzero((im[..., 3] > 0) & (im[..., 3] < 255))
+    far = outside_distance(tiles, *camera.ground_at(x + 0.5, y + 0.5))
+    im[y, x, 3] = im[y, x, 3] * np.minimum(far / FADE, 1.0).clip(0.0)
+    return im
+
+
 # The heights a tile may take, room for the tallest.  One number for all:
 # the grain of the paint shifts with it.
 LEVELS = 6
@@ -92,11 +118,11 @@ def render_tiles(model: Model, dims: tuple[int, int], *,
     counts as empty.  `model` faces S on layout 0's tiles, and is turned
     to `layout` (`layout_turn`)."""
     model = model.turned(*layout_turn(dims, layout))
-    out = {}
+    out, stacks = {}, {}
     for x, y in footprint(layout_frame(layout, dims)[2]):
-        centre = tile_centre(*layout_tile(layout, dims, x, y))
-        im = render(model, HexCamera(centre=centre, levels=LEVELS, **camera),
-                    ground=ground)
+        view = HexCamera(centre=tile_centre(*layout_tile(layout, dims, x, y)),
+                         levels=LEVELS, **camera)
+        im = render(model, view, ground=ground)
         w = im.shape[1]
         cells = [im[im.shape[0] - (h + 1) * w:im.shape[0] - h * w]
                  for h in range(LEVELS)]
@@ -108,6 +134,10 @@ def render_tiles(model: Model, dims: tuple[int, int], *,
             raise ValueError(f"tile {(x, y)}: model reaches the top of "
                              f"{LEVELS} levels; raise LEVELS")
         out[(x, y)] = cells[:n]
+        if n:
+            stacks[layout_tile(layout, dims, x, y)] = im, view
+    for im, view in stacks.values():
+        fade(im, view, stacks)
     return out
 
 
