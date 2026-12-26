@@ -3,10 +3,11 @@
 `cached` keeps what a function draws under a hash of the function and
 its arguments: data by its value, code by its definition and all the
 definitions that one names, through the modules of the repo.  A module
-named as a whole (`from . import textures`) counts whole.  The renderer
-and a shader are both code, a closure also the values it captured.  So a
-bake runs every scene script, which is quick, and rasterizes only the
-models that changed.
+named as a whole (`from . import textures`) counts whole, and a string
+that names a `.c` file next to the module (`"raster.c"`) counts as what is
+in the file.  The renderer and a shader are both code, a closure also the
+values it captured.  So a bake runs every scene script, which is quick,
+and rasterizes only the models that changed.
 
 Nothing checks that code depends on nothing else.  A shader must not
 read a file, or a global that changes as the scene runs, but capture the
@@ -31,7 +32,7 @@ from collections import defaultdict
 from functools import cache, wraps
 from importlib.util import resolve_name
 from pathlib import Path
-from types import FunctionType
+from types import CodeType, FunctionType
 
 import numpy as np
 from PIL import Image
@@ -62,8 +63,9 @@ def _sets(stmt: ast.stmt) -> set[str]:
 
 @cache
 def _module(name: str):
-    """The package of a module of the repo, its statements, an import of
-    several names split up, and by name those that set it; or None."""
+    """The directory and the package of a module of the repo, its
+    statements, an import of several names split up, and by name those
+    that set it; or None."""
     base = REPO_ROOT.joinpath(*name.split("."))
     path, package = base / "__init__.py", name
     if not path.is_file():
@@ -81,7 +83,7 @@ def _module(name: str):
     for i, stmt in enumerate(stmts):
         for n in _sets(stmt):
             by_name[n].append(i)
-    return package, stmts, by_name
+    return path.parent, package, stmts, by_name
 
 
 def _find(module: str, name: str | None) -> list[tuple[str, int]]:
@@ -91,17 +93,17 @@ def _find(module: str, name: str | None) -> list[tuple[str, int]]:
         module, name = f"{module}.{name}", None
     if not (found := _module(module)):
         return []
-    _, stmts, by_name = found
+    _, _, stmts, by_name = found
     return [(module, i) for i in
             (range(len(stmts)) if name is None else by_name.get(name, ()))]
 
 
 @cache
 def _read(module: str, i: int) -> tuple[str, list[tuple[str, int]]]:
-    """A statement without its layout and comments, and those that
-    define what it names."""
-    package, stmts, _ = _module(module)
-    named = set()
+    """A statement without its layout and comments, with the C sources
+    it names, and the statements that define what it names."""
+    here, package, stmts, _ = _module(module)
+    text, named = [ast.dump(stmts[i])], set()
     for n in ast.walk(stmts[i]):
         if isinstance(n, ast.Name):
             named.add((module, n.id))
@@ -110,7 +112,11 @@ def _read(module: str, i: int) -> tuple[str, list[tuple[str, int]]]:
         elif isinstance(n, ast.ImportFrom):
             origin = resolve_name("." * n.level + (n.module or ""), package)
             named.update((origin, a.name) for a in n.names)
-    return ast.dump(stmts[i]), [at for n in named for at in _find(*n)]
+        elif (isinstance(n, ast.Constant) and isinstance(n.value, str)
+                and n.value.endswith(".c") and (here / n.value).is_file()):
+            text.append(hashlib.sha256((here / n.value).read_bytes())
+                        .hexdigest())
+    return "\n".join(text), [at for n in named for at in _find(*n)]
 
 
 @cache
@@ -125,6 +131,19 @@ def _source(*start: tuple[str, int]) -> str:
     for module, i in sorted(seen):
         h.update(f"\n{module}\n{_read(module, i)[0]}".encode())
     return h.hexdigest()
+
+
+@cache
+def _definition(code: CodeType, module: str) -> tuple:
+    """What a function of `module` runs, without what it captured.  One
+    tuple for all functions of the same code, so pickle writes it once:
+    a model holds a shader for every quad, of a few definitions."""
+    i, top = next((i, s) for i, s in enumerate(_module(module)[2])
+                  if s.end_lineno >= code.co_firstlineno)
+    # Its place in the definition tells lambdas apart.
+    where = tuple((a and a - top.lineno, b and b - top.lineno, c, d)
+                  for a, b, c, d in code.co_positions())
+    return _source((module, i)), where
 
 
 class _Describer(pickle.Pickler):
@@ -145,15 +164,9 @@ class _Describer(pickle.Pickler):
             if not start:
                 raise TypeError(f"no definition of {x} in {spec.name}")
             return tuple, ((_source(*start), x.__qualname__),)
-        code = x.__code__
-        i, top = next((i, s) for i, s in enumerate(_module(spec.name)[1])
-                      if s.end_lineno >= code.co_firstlineno)
-        # Its place in the definition tells lambdas apart.
-        where = tuple((a and a - top.lineno, b and b - top.lineno, c, d)
-                      for a, b, c, d in code.co_positions())
         captured = [c.cell_contents for c in x.__closure__ or ()]
         # The last item, the state, may lead back to the function itself.
-        return tuple, ((_source((spec.name, i)), where),), (
+        return tuple, (_definition(x.__code__, spec.name),), (
             captured, x.__defaults__, x.__kwdefaults__, vars(x))
 
 
@@ -183,7 +196,7 @@ def cached(draw):
         # Bakers run side by side: a reader finds a whole file or none.
         path.parent.mkdir(parents=True, exist_ok=True)
         part = path.with_suffix(f".{os.getpid()}")
-        Image.fromarray(rgba).save(part, format="PNG")
+        Image.fromarray(rgba).save(part, format="PNG", compress_level=1)
         part.replace(path)
         return rgba
     return lookup

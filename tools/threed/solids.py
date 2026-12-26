@@ -21,8 +21,11 @@ def add_face(model: Model, pts, color, layer="back", *, outward=None,
     away from `outward` (a point inside the solid) when given.
     `normals`, one per point, shade it as a facet of a curved surface
     (see `Model.add_quad`)."""
-    pts = list(pts)
-    normals = None if normals is None else list(normals)
+    # Plain floats: numpy's are many times slower in all that follows,
+    # most of all in the key of the render (`render_cache.py`).
+    pts = [tuple(map(float, p)) for p in pts]
+    normals = None if normals is None else [tuple(map(float, n))
+                                            for n in normals]
     if len(pts) == 3:
         pts.append(pts[2])
         if normals is not None:
@@ -63,8 +66,9 @@ def steady(model: Model, start: int = 0) -> Model:
     Many edges run through the middle of pixels: so they fall on the same
     side of it whatever the last bit of a root or a sine is, which differs
     from machine to machine."""
-    model.verts[start:] = [tuple(round(float(c), 9) for c in v)
-                           for v in model.verts[start:]]
+    model.verts[start:] = [
+        (round(float(x), 9), round(float(y), 9), round(float(z), 9))
+        for x, y, z in model.verts[start:]]
     return model
 
 

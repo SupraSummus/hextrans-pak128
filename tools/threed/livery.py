@@ -18,6 +18,11 @@ from .special_colours import PLAYER, SPECIAL, lit
 OWNER = frozenset(PLAYER[0]) | frozenset(PLAYER[1])
 
 
+def _number(rgb) -> np.ndarray:
+    """Colours `(..., 3)` as whole numbers, quick to compare."""
+    return np.asarray(rgb, int) @ (1 << 16, 1 << 8, 1)
+
+
 def owned(draw, camera, colours=SPECIAL) -> dict[str, np.ndarray]:
     """The images of `draw(camera)`, by layer, with the special `colours`
     of the model put back."""
@@ -26,10 +31,10 @@ def owned(draw, camera, colours=SPECIAL) -> dict[str, np.ndarray]:
     flat = {"lighting": None} if hasattr(camera, "lighting") else {}
     paint = draw(replace(camera, ambient=1.0, **flat))
     for layer, im in images.items():
-        bare = paint[layer]
+        bare = np.where((paint[layer][..., 3] == 255) & (im[..., 3] == 255),
+                        _number(paint[layer][..., :3]), -1)
         for colour in colours:
-            at = (bare[..., :3] == colour).all(-1) & (bare[..., 3] == 255) \
-                & (im[..., 3] == 255)
+            at = bare == _number(colour)
             for bright in np.unique(im[at][:, :3].sum(-1)):
                 here = at & (im[..., :3].sum(-1) == bright)
                 im[here, :3] = lit(colour, int(bright) / sum(colour))
