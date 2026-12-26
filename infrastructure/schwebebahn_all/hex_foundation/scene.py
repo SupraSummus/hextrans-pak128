@@ -11,6 +11,7 @@ from pathlib import Path
 
 import numpy as np
 
+from tools.threed import jobs
 from tools.threed.building_kit import bake_tiles, rewrite_images
 from tools.threed.hex_synth import HEX_CORNER_XY
 from tools.threed.plot import edges
@@ -65,11 +66,15 @@ def block() -> Model:
     return m
 
 
-def bake_pakset() -> None:
+def bake(dat: Path) -> None:
     lines = bake_tiles([block()], (1, 1),
-                       MONORAIL_DIR / "monorail_foundation_hex.png", layouts=1)
-    rewrite_images(MONORAIL_DIR / "ls-depot-monorail.dat",
-                   {"MonorailGround": lines, "MonorailFoundation": lines})
+                       dat.with_name("monorail_foundation_hex.png"), layouts=1)
+    rewrite_images(dat, {"MonorailGround": lines, "MonorailFoundation": lines})
+
+
+def bake_pakset() -> None:
+    # Through `jobs`: the depots write to this file as well.
+    jobs.each(bake, [(MONORAIL_DIR / "ls-depot-monorail.dat",)])
 
 
 if __name__ == "__main__":
