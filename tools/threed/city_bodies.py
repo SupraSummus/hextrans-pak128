@@ -45,7 +45,9 @@ those of the spec's `paint`, by name.
               `gables`, flat over its end; `clips`, `(gable, h)`, hip one
               from `h` over the eaves on; `eaves` how far it stands out,
               `trim` and `verge` the colours of its hips and gables,
-              `sheets` for corrugated iron instead of slates,
+              `sheets` for corrugated iron instead of slates, `rafters`
+              `(pitch, width, colour)` for the bare timbers over something
+              of that colour, or over nothing if it is null,
               `cap` `(out, height)` a slab on the flat top, `dormers` as in
               `city_roofs.py` with `on` for their wall
     boxes     beside or instead: `(a0, a1, b0, b1, h0, h1, colour)`, on
@@ -164,6 +166,19 @@ def sheets(fr: Frame, colour):
         rust = 0.1 * hash_noise01(length + 7, length // 3) - 0.05
         return colour * (k[:, None] + rust[:, None] * (1, 0, -1)), \
             np.ones(len(s), bool)
+    return shader
+
+
+def rafters(fr: Frame, colour, pitch, width, under):
+    """Timbers down the slope with a batten across them here and there."""
+    colour = np.array(colour, float)
+
+    def shader(wx, wy, sx, sy):
+        s, p = fr.local(wx, wy)
+        on = (s / PX % pitch < width) | (np.abs(p) / PX % 6 < 0.8)
+        n = hash_noise01(sx.astype(np.uint32), sy.astype(np.uint32))
+        rgb = np.where(on[:, None], colour, colour if under is None else under)
+        return rgb * (0.88 + 0.24 * n)[:, None], on | (under is not None)
     return shader
 
 
@@ -445,9 +460,15 @@ class Body:
         def high(q):
             return float(np.interp(min(w.depth(q) for w in slopes), ds, hs))
         for w in slopes:
-            tiles = (sheets if roof.get("sheets") else slates)(Frame(
-                [y - x for x, y in zip(self.at(w.c, 0), self.at(w.d, 0))][:2],
-                self.at(w.c, 0)[:2]), colour)
+            along = Frame([y - x for x, y in zip(
+                self.at(w.c, 0), self.at(w.d, 0))][:2], self.at(w.c, 0)[:2])
+            if "rafters" in roof:
+                pitch, width, under = roof["rafters"]
+                tiles = rafters(along, colour, pitch, width,
+                                under and self.paint[under])
+            else:
+                tiles = (sheets if roof.get("sheets") else slates)(along,
+                                                                   colour)
             mine = ring
             for v in slopes:
                 if v is not w:
