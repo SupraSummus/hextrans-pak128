@@ -90,15 +90,12 @@ def layout_images(model, site: Site, lo: int):
 def bake_span(name: str, site: Site, root: Path) -> None:
     dat = root / f"{site.stem}.dat"
     out = dat.with_name(f"{dat.stem}_hex.png")
-    model, cols = site.build(), 12
-    entries, lines = [], []
-    for lo in range(LAYOUTS):
-        for (x, y), h, cell, (dx, dy) in layout_images(model, site, lo):
-            row, col = divmod(len(entries), cols)
-            key = f"BackImage[{lo}][{y}][{x}][{h}][0][0]"
-            entries.append((key, lambda cell=cell: cell))
-            lines.append(f"{key}={out.stem}.{row}.{col}"
-                         + (f",{dx},{dy}" if dx or dy else ""))
-    bake_atlas(out_png=out, entries=entries, cols_per_row=cols)
+    model = site.build()
+    keyed = [(f"BackImage[{lo}][{y}][{x}][{h}][0][0]", cell,
+              f",{dx},{dy}" if dx or dy else "")
+             for lo in range(LAYOUTS)
+             for (x, y), h, cell, (dx, dy) in layout_images(model, site, lo)]
+    refs = bake_atlas(out, [cell for _, cell, _ in keyed], 12)
+    lines = [f"{key}={ref}{at}" for (key, _, at), ref in zip(keyed, refs)]
     rewrite_images(dat, {name: lines})
     set_layouts(dat, {name: LAYOUTS})

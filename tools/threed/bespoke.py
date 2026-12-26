@@ -4,12 +4,10 @@ from __future__ import annotations
 
 import os
 from pathlib import Path
-from typing import Callable, Iterable
+from typing import Iterable
 
 import numpy as np
 from PIL import Image
-
-CellFn = Callable[[], np.ndarray]
 
 
 def in_256_colours(atlas: np.ndarray) -> Image.Image:
@@ -24,35 +22,17 @@ def in_256_colours(atlas: np.ndarray) -> Image.Image:
     return image
 
 
-def bake_atlas(*, out_png: Path, entries: Iterable[tuple[str, CellFn]],
-               cols_per_row: int | None = None, palette: bool = False,
-               verbose: bool = True) -> None:
-    """Render each entry's RGBA cell, place them in an atlas grid,
-    write `out_png`, print a per-cell bbox summary.
-
-    `entries`: iterable of `(label, cell_fn)`.  `label` is the .dat key
-    the cell maps to (e.g. `"BackImage[NS][0]"`); used only for the
-    summary printout.  `cell_fn()` returns an HxWx4 uint8 RGBA array;
-    every cell must have the same shape.
-
-    `cols_per_row`: atlas grid width.  `None` (default) lays all cells
-    in one row — matches small atlases (≤ ~20 cells) where a single
-    row is fine and keeps existing PNGs byte-identical.  Pass an
-    explicit value when the cell count makes a single row absurdly
-    wide; sheet rows fill in entry order, last row may be partial.
-    Atlas size is `cols_per_row × cell_w` by `ceil(n/cols) × cell_h`.
+def bake_atlas(out_png: Path, cells: Iterable[np.ndarray], cols: int,
+               palette: bool = False) -> list[str]:
+    """Write `out_png`, the RGBA `cells`, all of one shape, row by row in
+    `cols` columns; the `<stem>.<row>.<col>` a `.dat` names each by, in
+    order.
 
     `palette`: write a PNG `in_256_colours`, less than half the size for
-    grainy art, unless it has soft shadows; makeobj expands it.
-    `verbose`: print the per-cell summary.
-    """
-    entries = list(entries)
-    if not entries:
-        raise ValueError("bake_atlas: empty entries")
-    cells = [fn() for _label, fn in entries]
+    grainy art, unless it has soft shadows; makeobj expands it."""
+    cells = list(cells)
     h, w = cells[0].shape[:2]
-    cols = cols_per_row if cols_per_row is not None else len(cells)
-    rows = (len(cells) + cols - 1) // cols
+    rows = -(-len(cells) // cols)
 
     atlas = np.zeros((rows * h, cols * w, 4), dtype=np.uint8)
     for i, cell in enumerate(cells):
@@ -65,38 +45,19 @@ def bake_atlas(*, out_png: Path, entries: Iterable[tuple[str, CellFn]],
         image = in_256_colours(atlas)
     image.save(out_png, optimize=palette)
 
-    label_w = max(len(label) for label, _ in entries)
-    rel = os.path.relpath(out_png)
-    print(f"wrote {rel} "
+    print(f"wrote {os.path.relpath(out_png)} "
           f"({atlas.shape[1]}x{atlas.shape[0]} px, {len(cells)} cells)")
-    if not verbose:
-        return
-    for i, ((label, _), cell) in enumerate(zip(entries, cells)):
-        r, c = divmod(i, cols)
-        m = cell[..., 3] > 0
-        if m.any():
-            ys, xs = np.where(m)
-            bbox = (f"bbox=({int(xs.min())},{int(ys.min())})-"
-                    f"({int(xs.max())},{int(ys.max())}) px={int(m.sum())}")
-        else:
-            bbox = "EMPTY"
-        print(f"  r{r}c{c}: {label:<{label_w}s} {bbox}")
+    return [f"{out_png.stem}.{i // cols}.{i % cols}"
+            for i in range(len(cells))]
 
 
 def bake_distinct(out_png: Path, cells: Iterable[np.ndarray],
                   cols: int) -> list[str]:
-    """Atlas of `cells` holding each distinct image once, in the order
-    they first come; the `<stem>.<row>.<col>` reference of every cell
-    given, in order."""
-    index: dict[bytes, int] = {}
-    distinct, refs = [], []
-    for img in cells:
-        i = index.setdefault(img.tobytes(), len(index))
-        if i == len(distinct):
-            distinct.append(img)
-        refs.append(f"{out_png.stem}.{i // cols}.{i % cols}")
-    bake_atlas(out_png=out_png,
-               entries=[(ref, lambda img=img: img)
-                        for ref, img in zip(refs, distinct)],
-               cols_per_row=cols, verbose=False)
-    return refs
+    """`bake_atlas` that holds each distinct image once, in the order they
+    first come."""
+    cells = [(im.tobytes(), im) for im in cells]
+    distinct = {}
+    for look, im in cells:
+        distinct.setdefault(look, im)
+    refs = dict(zip(distinct, bake_atlas(out_png, distinct.values(), cols)))
+    return [refs[look] for look, _ in cells]

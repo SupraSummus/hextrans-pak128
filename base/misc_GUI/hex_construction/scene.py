@@ -547,9 +547,7 @@ def bake_pakset() -> None:
     camera = replace(CAMERA, dug=True)
     cells = {site: render(model_of(site), camera, ground=True)
              for site in dict.fromkeys(KINDS)}
-    bake_atlas(out_png=SHEET, entries=[
-        (f"Image[{k}]", partial(cells.get, site))
-        for k, site in enumerate(KINDS)])
+    bake_atlas(SHEET, [cells[site] for site in KINDS], len(KINDS))
 
 
 if __name__ == "__main__":

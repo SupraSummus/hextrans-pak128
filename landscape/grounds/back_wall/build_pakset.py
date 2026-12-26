@@ -15,9 +15,6 @@ differs.  Engine consumption:
 in `ground_desc_t::get_back_wall_image` and
 `get_back_wall_extension_image`.  Index 0 (= "no cliff") is not
 emitted; the engine treats the absent slot as IMG_EMPTY.
-
-Re-running this script should produce a byte-identical diff against
-the committed PNGs/.dats (a future CI check will enforce that).
 """
 
 from __future__ import annotations

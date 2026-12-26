@@ -157,13 +157,11 @@ def bake_way_atlases(cs: wt.CrossSection, *, out_dir: Path, name: str,
         if layer != layers[0] and not any(im[..., 3].any() for im in images):
             out_png.unlink(missing_ok=True)
             continue
-        bake_atlas(out_png=out_png, cols_per_row=cols,
-                   entries=[(keys[0], lambda im=im: im)
-                            for (keys, _), im in zip(cells, images)])
+        refs = bake_atlas(out_png, images, cols)
         k = "" if season is None else f"[{season + snow}]"
         at = f",0,{layer.drop}" if layer.drop else ""
-        lines += [f"{layer.key}{key}{k}={stem}.{i // cols}.{i % cols}{at}"
-                  for i, (keys, _) in enumerate(cells) for key in keys]
+        lines += [f"{layer.key}{key}{k}={ref}{at}"
+                  for (keys, _), ref in zip(cells, refs) for key in keys]
     return lines
 
 

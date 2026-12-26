@@ -3,6 +3,7 @@ keys their art by, the frames of the two ways, and the bake.
 """
 from __future__ import annotations
 
+from itertools import product
 from pathlib import Path
 
 import numpy as np
@@ -45,22 +46,14 @@ def bake(dat: Path, name: str, cells) -> None:
     keyed on it.  `cells(a0, a1)` gives the image of each of `LISTS`.
     A list with nothing drawn is left out; a list equal to an earlier
     one takes its row."""
-    stem = f"{dat.stem}_hex"
     per_pair = [cells(a0, a1) for a0, a1 in PAIRS]
-    rows, row_of = [], {}
-    for key in LISTS:
-        if not any(c[key][..., 3].any() for c in per_pair):
-            continue
-        same = [k for k in rows
-                if all(np.array_equal(c[key], c[k]) for c in per_pair)]
-        if not same:
-            rows.append(key)
-        row_of[key] = rows.index(same[0] if same else key)
-    bake_atlas(out_png=dat.with_name(f"{stem}.png"),
-               entries=[(f"{LISTS[k]}[{AXES[a0][0]}][{AXES[a1][0]}]",
-                         lambda c=c[k]: c)
-                        for k in rows for (a0, a1), c in zip(PAIRS, per_pair)],
-               cols_per_row=len(PAIRS))
+    rows = {key: np.stack([c[key] for c in per_pair]) for key in LISTS}
+    first = {key: next(k for k in rows if np.array_equal(row, rows[k]))
+             for key, row in rows.items() if row[..., 3].any()}
+    kept = list(dict.fromkeys(first.values()))
+    refs = dict(zip(product(kept, PAIRS), bake_atlas(
+        dat.with_name(f"{dat.stem}_hex.png"),
+        [im for key in kept for im in rows[key]], len(PAIRS))))
     rewrite_images(dat, {name: [
-        f"{LISTS[k]}[{AXES[a0][0]}][{AXES[a1][0]}][0]={stem}.{r}.{col}"
-        for k, r in row_of.items() for col, (a0, a1) in enumerate(PAIRS)]})
+        f"{LISTS[key]}[{AXES[a0][0]}][{AXES[a1][0]}][0]={refs[k, (a0, a1)]}"
+        for key, k in first.items() for a0, a1 in PAIRS]})

@@ -9,10 +9,6 @@ with `k=0` for front and `k=1` for back.
 
 Run:
     python3 build_pakset.py [--w 128] [--cols 12] [--out-dir <dir>]
-
-Re-running this script should produce a byte-identical diff
-against the committed PNG/.dat (a future CI check will enforce
-that).
 """
 
 from __future__ import annotations
