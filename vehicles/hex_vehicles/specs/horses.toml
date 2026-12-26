@@ -1,7 +1,7 @@
 # Teams of draught animals and what they pull, in the words of `named.py`.
 
 [Horse_team]
-paints = {coat = [116, 72, 43], mane = [150, 148, 140], shank = [140, 138, 130], pole = [80, 78, 74]}
+paints = {coat = [106, 66, 40], mane = [150, 148, 140], shank = [140, 138, 130], pole = [80, 78, 74]}
 pole = {from = -21, to = 20, wide = 0.9, low = 5.4, high = 6.6, paint = "pole"}
 pair = {kind = "animals", from = -11, to = 7, apart = 10, wide = 5.4, high = 11.4, poll = 15.4, paint = "coat", mane = "mane", shank = "shank"}
 
@@ -12,7 +12,7 @@ pair.poll = 18
 
 [Mule_team]
 like = "Horse_team"
-paints = {coat = [134, 101, 75], mane = [40, 34, 28], shank = [115, 90, 66]}
+paints = {coat = [122, 90, 66], mane = [40, 34, 28], shank = [84, 62, 46]}
 pair.poll = 14
 
 [Ox_team]
@@ -24,8 +24,8 @@ pair = {wide = 6.2, poll = 12, horns = "horn"}
 wide = 12
 paints = {body = [50, 49, 48], roof = [84, 83, 80], tyre = [130, 128, 120], wheel = [112, 42, 24], seat = [123, 82, 49], metal = [84, 82, 76]}
 wear = 0.05
-wheels = {at = [17], high = 7.6, wide = 12.6, hub = "wheel"}
-wheels_back = {at = [-2], high = 9.6, wide = 12.6, hub = "wheel"}
+wheels = {at = [17], high = 7.6, wide = 12.6, hub = "wheel", spokes = true}
+wheels_back = {at = [-2], high = 9.6, wide = 12.6, hub = "wheel", spokes = true}
 frame = {from = -4, to = 20, wide = 5, low = 3.6, high = 5, paint = "body"}
 rumble = {from = -6, to = -1, wide = 8, low = 6, high = 11, paint = "body", deck = "metal"}
 cabin = {from = -1, to = 11, low = 2.6, high = 16, arch = 0.6, paint = "body", roof = "roof", windows = {at = [6], wide = 4, low = 11.4, high = 14.4, paint = "black"}, screen = {wide = 5, low = 11.4, high = 14.4, paint = "black"}}

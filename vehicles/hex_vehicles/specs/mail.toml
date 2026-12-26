@@ -106,7 +106,7 @@ guards_back = {from = -10, to = 5}
 bumper = false
 bonnet = false
 cab = false
-drawbar = {kind = "beam", from = 27, to = 17, apart = 1, thick = 0.6, low = 2.4, high = 5, paint = "bar"}
+drawbar = {kind = "beam", from = 17, to = 27, apart = [6, 1], thick = 0.6, low = 2, high = 3, paint = "bar"}
 
 [PMNV_Post_Trailer_0.box]
 from = -16
@@ -143,7 +143,7 @@ wide = 10.6
 paints = {side = "blue 5", edge = "blue 4", skirt = "blue 3", cross = "blue 2", roof = [186, 186, 45], rim = [162, 162, 36], pane = [87, 101, 111], frame = [78, 78, 78], bar = [178, 178, 178], hub = [128, 128, 128]}
 wheels = {at = [-2, 16], wide = 11}
 frame = {from = -8, to = 21, wide = 9, low = 2, high = 3, paint = "frame"}
-drawbar = {kind = "beam", from = 27, to = 21, apart = 2, thick = 0.7, low = 3, high = 5, paint = "bar"}
+drawbar = {kind = "beam", from = 21, to = 27, apart = [6, 1], thick = 0.7, low = 3, high = 5, paint = "bar"}
 
 [VSYS_Post_Bus_Trailer_0.body]
 from = -8
@@ -166,7 +166,7 @@ lamps = {low = 3, apart = 9, back = "red"}
 wide = 10
 paints = {side = "blue 4", dark = "blue 3", light = "blue 5", line = "gold 5", roof = [236, 232, 232], bar = [178, 178, 178], hub = [90, 120, 146]}
 wheels = {at = [7.5, 12.5], high = 3.4, wide = 10.4}
-drawbar = {kind = "beam", from = 26, to = 20, apart = 2, thick = 0.7, low = 3, high = 5, paint = "bar"}
+drawbar = {kind = "beam", from = 20, to = 26, apart = [6, 1], thick = 0.7, low = 3, high = 5, paint = "bar"}
 
 [VSYS_Post_Bus_Trailer_1.body]
 from = 1
@@ -185,7 +185,7 @@ lamps = {low = 2, apart = 8, back = "red"}
 like = "VSYS_Post_Bus_Trailer_1"
 wide = 8
 wheels = {at = [14.5], wide = 8.4}
-drawbar = {from = 24, to = 21, apart = 0.6, high = 4}
+drawbar = {from = 21, to = 24, apart = 0.6, high = 4}
 
 [VSYS_Post_Bus_Trailer_2.body]
 from = 9
