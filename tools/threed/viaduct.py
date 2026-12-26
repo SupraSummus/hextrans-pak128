@@ -39,7 +39,8 @@ from .solids import add_block, add_face, add_solid, ngon, steady
 from .special_colours import PLAYER
 from .stonework import TRIM, PLINTH, Stone
 from .textures import render_coat
-from .way import HEX_CORNERS, HEX_EDGES, edge_midpoint, edge_unit_dir
+from .way import (
+    HEX_CORNERS, HEX_EDGES, HEX_OPPOSITE_EDGE, edge_midpoint, edge_unit_dir)
 from .way_bake import back_front
 
 RGB = tuple[int, int, int]
@@ -226,6 +227,10 @@ class Plan:
         return [self._side(a, b, w)
                 for a, b in zip(loop, loop[1:] + loop[:1])]
 
+    def through(self, w) -> list[Side]:
+        """The sides of what leaves a dead end open."""
+        return [s for s in self.sides(w) if not s.end]
+
     @staticmethod
     def _side(a, b, w) -> Side:
         """The side on the right of the path from edge `a` to `b`."""
@@ -243,6 +248,35 @@ class Plan:
         turn = (a1 - a0 + math.pi) % math.tau - math.pi
         ang = a0 + turn * np.arange(ARC_STEPS + 1) / ARC_STEPS
         return Side(c + r * np.stack([np.cos(ang), np.sin(ang)], 1))
+
+
+class Terminus(Plan):
+    """The deck of a way that runs on over the middle of the tile: through
+    one edge it lies over the whole tile and is closed at the far edge, and
+    through none it lies north to south and is closed at both.  A line lies
+    as far in from its ends as from its sides, `half_w` from the centreline,
+    and none passes the edge of the tile."""
+
+    def __init__(self, edges, lie: Lie, half_w: float):
+        near = edges[0] if edges else "S"
+        super().__init__((near, HEX_OPPOSITE_EDGE[near]), lie)
+        self.joined = tuple(edges) or self.way
+        self.half_w = half_w
+
+    def lay(self, way, model) -> None:
+        way.paint_edges(model, self.joined)
+
+    def sides(self, w) -> list[Side]:
+        lone = len(self.joined) == 2
+        far = self.reach - max(self.half_w - w, 0.0)
+        near = -far if lone else -self.reach
+        ring = [np.array(self.axis.world(s, p, 0.0)[:2]) for s, p in (
+            (near, -w), (far, -w), (far, w), (near, w), (near, -w))]
+        return [Side(np.array(ring[k:k + 2]), end=k % 2 == 1)
+                for k in range(3 + lone)]
+
+    def through(self, w) -> list[Side]:
+        return super().sides(w)
 
 
 class Straight(Plan):
@@ -387,12 +421,12 @@ class Arcade:
         else:
             at = [(m, -m) for m, _ in plan.ends]
             at += [(side.point(0.5), at[0][0] - side.point(0.5))
-                   for side in sides if side.end and at]
+                   for side in sides if side.end and len(at) == 1]
             piers = [(Frame(u, origin=tuple(m)), 0.0) for m, u in at]
         for fr, s in piers:
             self._pier(model, fr, s, half_w, plan.ground)
-        if len(sides) == 2:
-            self._vault(model, sides, plan, spring)
+        if len(plan.ends) == 2:
+            self._vault(model, [s for s in sides if not s.end], plan, spring)
 
     def _soffit(self, side, plan, spring):
         """The height of the arch over a fraction of the side, or None if
@@ -819,7 +853,7 @@ def crossways(plan, half_w, pitch, at=0.0) -> list:
     of the bays between them: none in a junction."""
     if len(plan.ends) not in (1, 2):
         return []
-    one, *_, two = plan.sides(half_w)
+    one, two = (s for s in plan.sides(half_w) if not s.end)
     length = max(one.length, two.length)
     n = max(1, round(length / pitch))
     return [(one.point(t), two.point(1 - t)) for t in
@@ -1161,8 +1195,9 @@ class Shell:
     `profile` of `(half_w, z)` from the foot up; one that ends on the
     middle of the way closes over it into a vault.  `openings` cut windows
     through it, each `(z0, z1, share)`: between those heights `share` of
-    every bay, `pitch` long, is open.  It is as level as a tunnel, and one
-    that `stands` goes from the deck straight down to the ground."""
+    every bay, `pitch` long, is open.  It is as level as a tunnel, one that
+    `stands` goes from the deck straight down to the ground, and one that
+    runs `through` does not close a dead end."""
     level = True
     profile: tuple[tuple[float, float], ...]
     stone: Stone
@@ -1170,6 +1205,7 @@ class Shell:
     pitch: float = 0.25
     thick: float = 0.06
     stands: bool = False
+    through: bool = False
 
     def _section(self, ground):
         """The points of the outer and of the inner face, `(half_w, z)`,
@@ -1193,9 +1229,10 @@ class Shell:
     def build(self, model, plan, half_w):
         outer, inner = self._section(plan.ground)
         closed = outer[-1][0] < 0.02
-        faces = [[plan.sides(max(w, 0.002)) for w, _ in line]
+        sides = plan.through if self.through else plan.sides
+        faces = [[sides(max(w, 0.002)) for w, _ in line]
                  for line in (outer, inner)]
-        for i, side in enumerate(faces[0][0]):
+        for i, side in enumerate(faces[1][0]):
             n = max(1, round(side.length / self.pitch))
             cuts = sorted({0.0, 1.0} | {
                 (k + 0.5 + r * share / 2) / n for k in range(n)
@@ -1207,7 +1244,8 @@ class Shell:
 
     def _wall(self, model, lines, heights, cuts, n, closed):
         """One side: `lines` and `heights` of the outer face and of the
-        inner one at each point of the section."""
+        inner one at each point of the section.  It runs as the foot of the
+        inner one does: the outer has no length inside a tight bend."""
         zs, last = heights[0], len(heights[0]) - 1
 
         def solid(i, j):
@@ -1223,7 +1261,7 @@ class Shell:
 
         for i in range(len(cuts) - 1):
             t = 0.5 * (cuts[i] + cuts[i + 1])
-            out = lines[0][0].outward(t)
+            out = lines[1][0].outward(t)
             fr = Frame((-out[1], out[0]))
             coat = self.stone.coat(fr)
             for j in range(last):
@@ -1234,7 +1272,7 @@ class Shell:
                                for b in (j, j + 1)], axis=0)
                 w = lines[0][j].point(t) - lines[0][last].point(t) \
                     if closed else out * 0.5
-                tx, ty = lines[0][0].to_camera
+                tx, ty = lines[1][0].to_camera
                 near = float(w[0] * tx + w[1] * ty)
                 layer = "back" if zs[j + 1] <= 0.0 or \
                     near + 0.577 * (mid[2] - 0.12) <= 0.0 else "front"
@@ -1393,13 +1431,15 @@ class Viaduct(wt.CrossSection):
     rgb`) where the way leaves it bare, or open where that is None.  Lit as
     buildings are, for it is mostly walls, girders and piers.  On pak128's
     grid what is under the deck is as much of the steps down to the ground
-    as on the hexes, and what is over it too if the vehicles are `hung`."""
+    as on the hexes, and what is over it too if the vehicles are `hung`.
+    A way that ends `runs_on` or stops in the middle of the tile."""
     way: wt.CrossSection | None
     half_w: float
     parts: tuple[Part, ...] = ()
     floor: Callable | None = None
     lie: Lie = Lie()
     hung: bool = False
+    runs_on: bool = False
     ambient = AMBIENT
 
     def plus(self, *parts) -> "Viaduct":
@@ -1407,7 +1447,9 @@ class Viaduct(wt.CrossSection):
         return replace(self, parts=(*self.parts, *parts))
 
     def paint_edges(self, model, edges) -> None:
-        self.paint_on(model, Plan(tuple(edges), self.lie))
+        self.paint_on(model, Terminus(edges, self.lie, self.half_w)
+                      if self.runs_on and len(edges) < 2
+                      else Plan(tuple(edges), self.lie))
 
     def paint_straight(self, model, path) -> None:
         self.paint_on(model, Straight(path, self.lie))

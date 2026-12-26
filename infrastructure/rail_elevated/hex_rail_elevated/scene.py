@@ -38,16 +38,17 @@ def open_deck(params):
     bands = (rp.BallastBand(0.039, 0.084, 1.0, STRINGER,
                             beam=(-0.07, params.tie_top_z)),)
     return vd.Viaduct(OpenTrack(replace(
-        params, ballast_bands=bands, grain=None, n_ties=0, run_on=0.2)), 0.2,
-        (vd.Floor(STEEL),))
+        params, ballast_bands=bands, grain=None, n_ties=0)), 0.2,
+        (vd.Floor(STEEL),), runs_on=True)
 
 
 def ballasted(params, parts, half_w=0.485):
     """The track on gravel from side to side, of its bed's colour."""
     bed = params.ballast_bands[0].color
     bare = rp.RailCrossSection(replace(params, ballast_bands=(
-        rp.BallastBand(0.0, 0.11, 0.6, bed),), run_on=0.48))
-    return vd.Viaduct(bare, half_w, parts, floor=vd.Ballast(bed, params.grain))
+        rp.BallastBand(0.0, 0.11, 0.6, bed),)))
+    return vd.Viaduct(bare, half_w, parts, runs_on=True,
+                      floor=vd.Ballast(bed, params.grain))
 
 
 def steel(params, legs, *more):
@@ -71,15 +72,22 @@ def arches(params, stone, parapet=None, **kw):
         vd.Arcade(stone, **kw), parapet or vd.Parapet(stone, kerb=TRIM)))
 
 
-# The section of the concrete trough and tubes, `(half_w, z)` from the
-# foot under the deck up; the tubes lean in at the top.
-KEEL = ((0.42, -0.20), (0.45, -0.12), (0.48, -0.06), (0.5, 0.0))
-TROUGH = KEEL + ((0.5, 0.145),)
-TUBE = KEEL + ((0.5, 0.38), (0.48, 0.44), (0.45, 0.49), (0.42, 0.54),
-               (0.38, 0.59), (0.33, 0.63), (0.28, 0.655))
+# The sections of the concrete trough and of the tubes over it, `(half_w,
+# z)` from the foot under the deck up; the tubes lean in at the top.  Only
+# the trough closes a dead end.
+TROUGH = ((0.42, -0.20), (0.45, -0.12), (0.48, -0.06), (0.5, 0.0),
+          (0.5, 0.145))
+TUBE = ((0.5, 0.145), (0.5, 0.38), (0.48, 0.44), (0.45, 0.49),
+        (0.42, 0.54), (0.38, 0.59), (0.33, 0.63), (0.28, 0.655))
 VAULT = TUBE + ((0.17, 0.705), (0.09, 0.73), (0.0, 0.745))
 WINDOWS, RIBS = (0.15, 0.52, 0.5), (0.665, 0.745, 0.5)
 STEM = vd.Stem((0.12, 0.26), (0.16, 0.42), CONCRETE.colour, neck=-0.4)
+
+
+def concrete(params, *over):
+    """The trough on stems, with what is `over` it."""
+    return ballasted(params, (vd.Shell(TROUGH, CONCRETE), *over, STEM))
+
 
 TOWERS = vd.Legs(0.13, STEEL, STEEL, top=-0.03, split=True)
 PARAPET = vd.Lattice(-0.03, 0.15, STEEL, pitch=0.125, inset=0.0)
@@ -108,12 +116,12 @@ TIERS = {
     "rail_240_elevated": ballasted(rp.RAIL_240, (
         vd.Slab(0.03, STEEL), TOWERS, replace(PARAPET, top=0.18),
         vd.Portals(0.18, 0.69, 0.15, STEEL, member=0.015))),
-    "rail_280_elevated": ballasted(rp.RAIL_280, (
-        vd.Shell(TROUGH, CONCRETE), STEM)),
-    "rail_320_elevated": ballasted(rp.RAIL_320, (
-        vd.Shell(TUBE, CONCRETE, (WINDOWS,)), STEM)),
-    "rail_400_elevated": ballasted(rp.RAIL_400, (
-        vd.Shell(VAULT, CONCRETE, (WINDOWS, RIBS)), STEM)),
+    "rail_280_elevated": concrete(rp.RAIL_280),
+    "rail_320_elevated": concrete(
+        rp.RAIL_320, vd.Shell(TUBE, CONCRETE, (WINDOWS,), through=True)),
+    "rail_400_elevated": concrete(
+        rp.RAIL_400, vd.Shell(VAULT, CONCRETE, (WINDOWS, RIBS),
+                              through=True)),
 }
 
 square_views = partial(tier_views, TIERS, ROOT)

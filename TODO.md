@@ -132,14 +132,6 @@ is not found there: a null pointer.
 Next move, in the engine: look the factory up on the first tile of
 `get_building()->get_footprint( rotation )` instead.
 
-**A wire stops short of the end of its track.**
-A track with one neighbour runs on over the middle of the tile
-to its buffer stop (`RailParams.run_on`),
-but a catenary or a third rail still ends after a quarter of the tile
-(`way_topology.STUB_LENGTH_FRACTION`).
-Next move: `hex_catenary` lays the ways that `RailCrossSection.paint_edges`
-lays, from one function of `way_topology.py`.
-
 **The corner blocks of flats are not drawn.**
 Layouts 4 to 7 of the 504 blocks in `cityhouses/res/blocks`
 were corner buildings in pak128, and the measuring leaves them out:

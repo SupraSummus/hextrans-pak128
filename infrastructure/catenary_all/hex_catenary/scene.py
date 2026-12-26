@@ -6,8 +6,8 @@ a time, so it is a `CrossSection` too: its wire follows the routes the
 track takes through the tile (`way_topology`).
 As in pak128, the wire crosses each edge of the tile on a support that
 stands on the edge, and both tiles there draw it, each the half on its
-side of the edge; a dead end's wire ends on another, where the train
-stops, and the track runs on without it.
+side of the edge; a dead end's wire ends on another, by the end of the
+track.
 What stands by the way on the camera's side, and all that hangs over it,
 is a front image, drawn over the vehicles; the rest is a back one.
 
@@ -329,24 +329,17 @@ def over_lanes(plan, paths):
 LANE = (0.17, 0.215)
 
 
-def holds(edges) -> list[Frame]:
-    """Where the wire over `edges` is held: on each edge, and at a dead
-    end past the middle."""
-    out = []
-    for fr in map(edge_frame, edges):
-        def at(s, sign):
-            return Frame((sign * fr.u[0], sign * fr.u[1]),
-                         origin=fr.world(s, 0.0, 0.0)[:2])
-        out.append(at(APOTHEM, -1))
-        if len(edges) == 1:
-            out.append(at(APOTHEM * (1 - wt.STUB_LENGTH_FRACTION), 1))
-    return out
-
-
 def ends(path: wt.StraightPath) -> list[Frame]:
-    """The same for a straight on the square grid."""
+    """Where the wire over a straight is held, at both ends."""
     d = np.subtract(path.end, path.start)
     return [Frame(d, origin=path.start), Frame(-d, origin=path.end)]
+
+
+def holds(edges) -> list[Frame]:
+    """The same for a way through several `edges`: on each of them."""
+    return [Frame((-fr.u[0], -fr.u[1]),
+                  origin=fr.world(APOTHEM, 0.0, 0.0)[:2])
+            for fr in map(edge_frame, edges)]
 
 
 @dataclass(frozen=True)
@@ -361,11 +354,13 @@ class Overhead(wt.CrossSection):
     ties: int = 0
     half: float = WIRE
     course: Callable = over_track
+    run_on: float = wt.CrossSection.run_on
     ambient = AMBIENT
 
     def paint_edges(self, model: Model, edges) -> None:
-        self._string(model, Plan(edges), wt.for_edges_paths(edges),
-                     holds(edges), APOTHEM)
+        paths = wt.for_edges_paths(edges, self.run_on)
+        self._string(model, Plan(edges), paths, holds(edges)
+                     if len(edges) > 1 else ends(*paths), APOTHEM)
 
     def paint_straight(self, model: Model, path) -> None:
         self._string(model, Straight(path), [path], ends(path), 0.5)
@@ -412,7 +407,7 @@ class FeedingRail(wt.CrossSection):
     ambient = AMBIENT
 
     def paint_edges(self, model: Model, edges) -> None:
-        self._lay(model, wt.for_edges_paths(edges))
+        self._lay(model, wt.for_edges_paths(edges, self.run_on))
 
     def paint_straight(self, model: Model, path) -> None:
         self._lay(model, [path])
@@ -475,7 +470,8 @@ OBJECTS = (
     ("elecpac", "overhead_feeding_rail",
      Overhead(stayed_mast, RUST, (CONTACT,), half=0.008)),
     ("electrolley", "trolleybus_catenary",
-     Overhead(street_masts, GREEN, ((0.315, 0.315),), course=over_lanes)),
+     Overhead(street_masts, GREEN, ((0.315, 0.315),), course=over_lanes,
+              run_on=0.25)),
     ("greytypecatenary", "grey_type_catenary",
      Overhead(curved_bracket_mast, BROWN, (CONTACT, (CARRIER_Z, 0.437)),
               ties=1)),

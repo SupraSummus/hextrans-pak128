@@ -1,6 +1,6 @@
 """Hex way topology builders parameterised on a `CrossSection`.
 
-Splits the topology (where on the hex tile a stub / chord / V-bend /
+Splits the topology (where on the hex tile an end / chord / V-bend /
 junction / axis-slope segment goes) from what the asset lays there.
 Each builder calls back into the asset's `CrossSection.paint_straight`,
 so a new family of tracks is a `CrossSection` with that one method; a
@@ -143,8 +143,11 @@ class CrossSection:
 
     `ambient` is the light the quads are painted for, that of the ways'
     camera unless a way is mostly walls (`viaduct.Viaduct`).
+    `run_on` is how far a way with one neighbour goes on over the middle
+    of the tile (`ending_paths`).
     """
     ambient = HexCamera.ambient
+    run_on = 0.72
 
     def paint_straight(self, model, path: StraightPath) -> None:
         raise NotImplementedError
@@ -153,7 +156,7 @@ class CrossSection:
         """Paint the way leaving the tile through `edges`.  Default
         composes chords via `for_edges_paths`; painted-surface ways
         (roads) override it to draw the whole cell at once."""
-        self.paint(model, for_edges_paths(edges))
+        self.paint(model, for_edges_paths(edges, self.run_on))
 
     def paint_climb(self, model, edges, low_edge: str, steps: int) -> None:
         """Add what the way through `edges` has only on a slope `steps`
@@ -216,28 +219,17 @@ def curve_paths(edge_a: str, edge_b: str):
     return between_edges_paths(edge_a, edge_b)
 
 
-# Fraction of the centre-to-edge-midpoint distance the stub body
-# covers, measured from the edge midpoint inward.  Stubs visibly
-# "end on the tile" rather than running flush to the centre — used
-# both for flat-ground single-ribi cells and for half-slope stubs
-# on ramp tiles.  0.5 = stub covers the outer half of the radial.
-STUB_LENGTH_FRACTION = 0.5
-
-
-def stub_paths(edge: str) -> list[StraightPath]:
-    """Short chord from the edge midpoint inward toward the tile centre.
-    Length is `STUB_LENGTH_FRACTION` of the centre-to-edge-midpoint
-    radial — the stub stops well short of the centre so a single-
-    ribi cell visibly terminates inside the tile rather than running
-    to its centre.  Edge end mitred along the local edge direction;
-    inner end gets a perpendicular cut."""
-    end = edge_midpoint(edge)
-    n = math.hypot(end[0], end[1])
-    cap_centre = (-end[1] / n, end[0] / n)
-    start = (end[0] * (1.0 - STUB_LENGTH_FRACTION),
-             end[1] * (1.0 - STUB_LENGTH_FRACTION))
-    return [StraightPath(start=start, end=end,
-                         cap_a=cap_centre, cap_b=edge_unit_dir(edge))]
+def ending_paths(edges, run_on: float) -> list[StraightPath]:
+    """The way through one edge, which runs on over the middle of the tile
+    for `run_on` of the way to the far edge and starts there; through none,
+    the three axes, each with two such ends."""
+    paths = []
+    for edge in edges or ("N", "NE", "SE"):
+        (x, y), cap = edge_midpoint(edge), edge_unit_dir(edge)
+        out = 1.0 if edges else run_on
+        paths.append(StraightPath((-run_on * x, -run_on * y),
+                                  (out * x, out * y), cap, cap))
+    return paths
 
 
 def junction_paths(edges):
@@ -255,12 +247,10 @@ def junction_paths(edges):
             for path in curve_paths(a, b)]
 
 
-def for_edges_paths(edges):
-    """Dispatch on edge count: 1 → stub, 2 → curve, 3+ → junction.
-    The asset's `render_hex_cell(edges)` reduces to building a Model
-    and calling `cs.paint(model, for_edges_paths(edges))`."""
-    if len(edges) == 1:
-        return stub_paths(edges[0])
+def for_edges_paths(edges, run_on: float):
+    """Dispatch on edge count: 0 or 1 → ends, 2 → curve, 3+ → junction."""
+    if len(edges) < 2:
+        return ending_paths(edges, run_on)
     if len(edges) == 2:
         return curve_paths(edges[0], edges[1])
     return junction_paths(edges)
