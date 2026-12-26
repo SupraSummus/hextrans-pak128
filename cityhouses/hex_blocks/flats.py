@@ -36,7 +36,7 @@ from tools.threed.plot import PLOT
 from tools.threed.snow import under_snow
 from tools.threed.render import ELEV, PIXELS_PER_UNIT, Model
 from tools.threed.solids import add_block, add_face
-from tools.threed.textures import cloud
+from tools.threed.textures import cloud, cobbles
 from tools.threed.way import edge_frame
 
 PARTS = ("wall", "accent", "plinth", "glass", "frame", "lattice", "panes",
@@ -274,17 +274,6 @@ def ribbed(side: Side, colour):
     return shader
 
 
-def cobbles(side: Side, colour):
-    colour, local = np.array(colour, float), side.fr.local
-
-    def shader(wx, wy, sx, sy):
-        s, p = local(wx, wy)
-        n = hash_noise01(*(np.floor(v / PX / 1.3 + 99).astype(np.uint32)
-                           for v in (p, s)))
-        return colour * (0.62 + 0.76 * n)[:, None], np.ones(len(s), bool)
-    return shader
-
-
 # --- The plans ----------------------------------------------------------------
 
 def terraces(model, fr, spec, plain):
@@ -500,7 +489,7 @@ def flats(spec: dict, face: str, snow: bool = False,
     spec = spec | {"paint": paint}
     PLANS[spec["kind"]](model, fr, spec, plain)
     on_top(Side(model, fr, paint, plain=plain), spec)
-    setts = None if plain else cobbles(Side(model, fr, paint), ground)
+    setts = None if plain else cobbles(fr, ground, PX)
     for edge, layer in ((PLOT, "back"), (1.0, APRON)):
         add_block(model, fr, -edge, edge, -edge, edge, 0.0, 0.004, ground,
                   layer, top_shader=setts)

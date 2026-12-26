@@ -297,6 +297,18 @@ def trail(points, width, share=0.7, *, gauge=None):
     return out
 
 
+def cobbles(fr: Frame, base, pixel):
+    """pak128's paving of small stones, `pixel` the length of one of its
+    pixels."""
+    base = np.array(base, float)
+
+    def shader(wx, wy, sx, sy):
+        s, p = fr.local(wx, wy)
+        return _all(base * (0.62 + 0.76 * _cells(
+            p / pixel / 1.3, s / pixel / 1.3))[:, None])
+    return shader
+
+
 def yard(fr: Frame, base, *, zones=(), discs=(), lines=(), blotch=0.16,
          grain=0.12, setts=None, swept=()):
     """Ground of colour `base`, painted over with `zones`

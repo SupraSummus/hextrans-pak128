@@ -41,7 +41,7 @@ from .shaders import grid_shader, plaster
 from .square_diff import View
 from .solids import Frame, add_block, add_face, add_frustum
 from .snow import kept_clear, sweep, under_snow
-from .textures import clipped, felt, yard
+from .textures import clipped, cobbles, felt, yard
 from .trees import BARK, BROAD, SKIRTS, SPINDLE, forked, tree
 from .way import edge_frame
 
@@ -111,7 +111,8 @@ def measured(spec: dict, face: str, snow: bool = False) -> Model:
                 continue
         if fence or b["z"] <= LOW and "roof" not in b:
             colour = b["top"]
-            floor = yard(fr, colour, setts=0.07 if paved(colour) else None)
+            floor = cobbles(fr, colour, TILE / 64) if paved(colour) \
+                else yard(fr, colour, grain=0.35)
             plans = [((s0, s1, p0, p1), "back")]
             if min(s1, -s0, p1, -p0) > 0.9 * PLOT and not fence \
                     and paved(colour):
