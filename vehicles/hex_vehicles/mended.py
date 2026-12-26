@@ -168,10 +168,10 @@ VEHICLES = {
                                4.4, 11.2),
     "Renfe_252_Altaria": lettered("ALTARIA", 6, (24, 24, 24),
                                   (168, 168, 168), 3.4, -8, 15, 3.4, 7.4),
-    "TGV_Post_Car_A": lettered("LA POSTE", 6, (214, 214, 214), (0, 0, 0),
+    "TGV_Post_Car_A": lettered("LA POSTE", 6, (156, 156, 158), (0, 0, 0),
                                4.4, -14, 20, 3.4, 9.6),
     "Renfe_Series_319.300_(Player_Colors)": lettered(
-        "319", 6, WHITE, (22, 22, 22), 4, 3, 17, 3, 9, only=1),
+        "319", 6, (211, 211, 211), (22, 22, 22), 4, 3, 17, 3, 9, only=1),
     "milk_09_bordens_milk_wagon": lettered(
         "MILK", 6, (36, 75, 103), (166, 166, 166), 5, -11, 19, 4, 11),
     "Silver_City_Comet_Car": Mended(more=(
