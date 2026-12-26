@@ -57,12 +57,6 @@ as at any other end of the line,
 where the beam has to hide the top of a train.
 Next move, in the engine: draw the front image of a depot last.
 
-**The vault over a junction of fast elevated track ends in stumps.**
-Where three or more of the six directions of `Rail_400_Elevated` meet,
-the ribs of its vault are cut where the other direction begins
-and hang from their beams.
-Next move: leave out a rib that does not reach the crown.
-
 **What the measured city buildings miss.**
 `cityhouses/measure.py` piles up boxes, drums, trees and fences,
 and `facade.py` paints windows and plain rectangles on them.
@@ -245,15 +239,12 @@ it was not seen in a screenshot.
 Next move: scroll one of those layouts over the edge of the window in game,
 and if the beam breaks off, widen that margin in the engine.
 
-**Smaller things missing from bridges and tunnels.**
-- the monorail's beam, a front image, is drawn over the wall of its depot;
-- the pillars stand in the middle of a tile, pak128's on its edge,
-  and those of rail_060b lack the pointed tops;
-- the struts of rail_200 lean on every pillar, pak128's on one side only;
-- the drawbridges: on a NW-SE canal the bow of a passing ship is drawn
-  over the left back tower, which is in the back image.
-
-Next move: the pointed tops of rail_060b's pillars.
+**A ship passes over a tower of its drawbridge.**
+On a NW-SE canal the bow of a passing ship is drawn
+over the left back tower (`road_water_crossings/hex_drawbridges/`),
+which is in the back image.
+Next move: draw that tower in the front image,
+and see in game whether it then hides what drives over the bridge.
 
 **render.py projection vs canonical engine math.** Rasterizer uses
 `YAW=45°`, `ELEV=29.5°` hardcoded, both empirically calibrated
