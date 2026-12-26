@@ -576,7 +576,7 @@ glass = "iron"
 high = 12
 deep = 63
 sides = ["front", "right"]
-gate = ["right", -16]
+gate = ["right", 16]
 paint = "wall"
 
 [IND_06_17.sign]
