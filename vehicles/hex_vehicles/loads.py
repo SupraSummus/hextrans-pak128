@@ -1,15 +1,12 @@
 """The states a vehicle is drawn in, empty and with each of its goods, and
-the paints of those goods on what is written by hand: shades that pak128
-drew them in on `TS_Mack_Bulk_Trailer_0`, `Bulk_Truck_4` and
+the paints of heaps of them: shades that pak128 drew them in on `TS_Mack_Bulk_Trailer_0`, `Bulk_Truck_4` and
 `VSYS_Tatra_138_Grain`, from the shadows between the lumps to the few
 bright ones.  Milk stands in churns."""
 from __future__ import annotations
 
 from itertools import product
 
-from tools.threed.sprite_kit import Body
-
-from .parts import PIXEL, box, put
+from .parts import box
 
 SOIL = ((40, 38, 24), (62, 31, 31), (62, 62, 31), (72, 36, 36), (83, 42, 42),
         (83, 83, 42), (96, 48, 48), (96, 96, 48), (72, 72, 72), (132, 83, 42),
@@ -57,23 +54,6 @@ def churned(keys) -> list[str]:
             if keys.get(key.replace("image", "imagetype")) == "milk"]
 
 
-def bed_of(spec):
-    """Where a load lies, `(from, to, width, floor, rim)` in pixels: in what is
-    painted so, or in the open sections as high as the longest."""
-    for paint, back, front, *_ in spec.get("parts", ()):
-        if paint == "load":
-            return back[0], front[0], *back[1:]
-    longest = max((sec for sec in spec["sections"] if "bed" in sec),
-                  key=lambda sec: sec["s"][1] - sec["s"][0])
-    rim = max(longest["h"])
-    ends = [s for sec in spec["sections"]
-            if "bed" in sec and abs(max(sec["h"]) - rim) < 0.005
-            for s in sec["s"]]
-    along, across, up = PIXEL
-    return (min(ends) / along + 1, max(ends) / along - 1,
-            spec["w"] / across - 2, (rim - longest["bed"]) / up, rim / up)
-
-
 CAN, LID, ROOM = (150, 154, 158), (206, 210, 214), 3.2
 
 
@@ -89,18 +69,3 @@ def churns(s0, s1, wide, floor, rim, paints=(CAN, LID)) -> list:
             for paint, half, low, high in (
                 (paints[0], 1.2, floor, rim + 0.8),
                 (paints[1], 0.75, rim + 0.8, rim + 1.8))]
-
-
-def with_churns(build, bed) -> Body:
-    """The model of an empty lorry with churns on its `bed`."""
-    m = build()
-    put(m, churns(*bed))
-    return m
-
-
-def loaded(keys, spec) -> dict[str, dict]:
-    """Every state of an object whose parts are written: those painted
-    `load` are there, in the paints of its goods, when it carries some."""
-    return {"emptyimage": spec} | {key: spec | {"loaded": True, "paints": {
-        "load": LOADS.get(name)} | spec["paints"]}
-        for key, name in goods_of(keys).items()}

@@ -2,9 +2,19 @@
 a kind (`kinds.py`), with its numbers read off pak128's drawing."""
 from __future__ import annotations
 
-from .lorries import cab
 from .parts import axles, box, hull
 from .shapes import made
+
+
+def cab(s0, s1, waist, eaves, low=2.5, window=(1, 0), up=1.2):
+    """A box with a windscreen in front and a window on either side that
+    ends so far from the back and from the front."""
+    a, b = window
+    return lambda wide: [
+        box("cab", s0, s1, wide - 1, low, eaves),
+        box("roof", s0, s1 - 0.6, wide - 2.5, eaves - 0.5, eaves + up, r=0.3),
+        box("glass", s0 + a, s1 - b, wide - 0.8, waist, eaves - 0.3),
+        box("glass", s1 - 1, s1 + 0.1, wide - 2.5, waist, eaves - 0.3)]
 
 
 def lorry_cab(s0, s1):

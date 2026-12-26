@@ -1,5 +1,5 @@
 """The steam engines, whose boiler, chimney, domes and wheels sections cannot
-draw, written as the lorries are (`lorries.py`).
+draw, written as the private cars are (`cars.py`).
 
 An engine is a boiler in front of a cab, on a frame between its wheels, with
 what stands on them; a tank or a bunker is a block beside or behind it.

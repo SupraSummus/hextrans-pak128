@@ -19,9 +19,9 @@ from tools.threed import jobs
 from tools.threed.sprite_diff import Sprite
 from tools.threed.sprite_kit import bake_headings, objects
 
-from . import bikes, body, buses, cars, lorries, mended, named, parts, \
-    plane, sail, ship, steam, team
-from .loads import bed_of, churned, goods_of, loaded, with_churns
+from . import bikes, body, buses, cars, mended, named, parts, plane, sail, \
+    ship, steam, team
+from .loads import churned, goods_of
 from .shapes import Shape, specs
 
 HERE = Path(__file__).resolve().parent
@@ -45,8 +45,8 @@ FAMILIES = {
 
 
 class Table(NamedTuple):
-    """Vehicles whose nose or bonnet sections cannot draw, such as cars,
-    lorries and steam engines: `fit.py` finds the light and paints of their
+    """Vehicles whose nose or bonnet sections cannot draw, such as cars
+    and steam engines: `fit.py` finds the light and paints of their
     parts, which are in `specs/` under the name of the table."""
     family: str
     key: str
@@ -56,8 +56,6 @@ class Table(NamedTuple):
 TABLES = {"buses": Table("vehicles/road-psg+mail", "emptyimage",
                          buses.SHAPES),
           "citycars": Table("citycars", "image", cars.SHAPES),
-          "lorries": Table("vehicles/road-cargo", "emptyimage",
-                           lorries.SHAPES),
           "steam": Table("vehicles/rail-engines", "emptyimage",
                          steam.SHAPES)}
 
@@ -104,14 +102,8 @@ def states_of(family: str, keys, specs) -> dict:
     if name in named.written():
         return {key: partial(named.model, name, goods) for key, goods in
                 {"emptyimage": None, **goods_of(keys)}.items()}
-    own = specs.get(name, {})
-    empty = own.get("emptyimage", {})
-    if empty.get("parts"):
-        own = loaded(keys, empty)
-    states = {key: partial(model, family, keys, spec)
-              for key, spec in own.items()}
-    return states | {key: partial(with_churns, states["emptyimage"],
-                                  bed_of(empty)) for key in churned(keys)}
+    return {key: partial(model, family, keys, spec)
+            for key, spec in specs.get(name, {}).items()}
 
 
 def bake(dat: Path, family: str) -> None:
