@@ -3,6 +3,7 @@ the parts in `parts.py`, on its ground."""
 from __future__ import annotations
 
 from tools.threed.drawn import area, band, drawn
+from tools.threed.panes import unlit
 from tools.threed.props import rect
 from tools.threed.render import Model
 from tools.threed.textures import yard
@@ -80,7 +81,8 @@ def small_hall(phase=0, *, eave=EAVE, towered=False) -> Model:
 
 def large_hall(*, closed=False) -> Model:
     """Wings along the front and the right side with a stub behind; when
-    `closed`, all round a court, which the gateway leads to."""
+    `closed`, all round a court, which the gateway leads to.  pak128
+    lit the windows of that one alone."""
     model = Model()
     s1, p1, eave, wide = 0.75, 0.963, TALL_EAVE, 0.64
     p0, back, lawn = -0.83, -1.06, p1 + 0.07
@@ -150,4 +152,4 @@ def large_hall(*, closed=False) -> Model:
                                       for k in range(5)], eave)
         for s, p in ((0.87, -0.87), (0.89, -0.62)):
             topiary(model, s, p, 0.57, 0.115, YEW)
-    return model
+    return model if closed else unlit(model)

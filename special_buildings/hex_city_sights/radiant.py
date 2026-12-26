@@ -8,6 +8,7 @@ import numpy as np
 
 from tools.threed.building_kit import ground
 from tools.threed.hex_synth import hash_noise01
+from tools.threed.panes import SomeLit
 from tools.threed.plot import box, palings, plate
 from tools.threed.props import (
     along, leafy, motorcar, person, poplar, rect, ring_solid, shrub,
@@ -16,6 +17,7 @@ from tools.threed.render import Model
 from tools.threed.sights import picnic
 from tools.threed.solids import (
     add_block, add_frustum, add_prism, ngon)
+from tools.threed.special_colours import WINDOW
 from tools.threed.textures import curtain, felt, weathered, windows, yard
 from tools.threed.trees import SKIRTS, tree
 
@@ -41,6 +43,7 @@ FLOOR = 1.97
 # Three storeys, 22 px in pak128: a flat of two with one colour, and one
 # more.  From the top down, where each begins and what it is.
 UNIT = 0.346
+LIT = 0.2      # the share of the flats where somebody is in
 
 
 def loggias(t):
@@ -60,6 +63,7 @@ def loggias(t):
                          (2 * ib + single).astype(np.uint32) % 997)
         glass = np.where((n * 7 % 1 < 0.7)[:, None], (74, 122, 120),
                          (112, 126, 142)).astype(float)
+        glass[n * 31 % 1 < LIT] = WINDOW
         # In the shade under the slab above, and behind the frame.
         shade = (y < 1.6) | ((y > 9.5) & (y < 11)) | ((y > 16) & (y < 17.4))
         rgb = np.where((shade | (x < 2.2))[:, None], (14, 50, 50), glass)
@@ -144,8 +148,8 @@ def terrace(model):
         add_block(model, fr, *a, TOP, RIM, (226, 222, 214), side_color=PALE)
     black = (32, 32, 34)
     add_block(model, fr, -0.43, 0.12, -1.22, 0.28, z, z + 0.12, black,
-              side_shader=curtain(fr, (36, 36, 40), (112, 110, 104), t=0.09,
-                                  z=0.13, z0=z))
+              side_shader=curtain(fr, SomeLit(0.4, (36, 36, 40)),
+                                  (112, 110, 104), t=0.09, z=0.13, z0=z))
     # White between the strips of glass at the back and the ends.
     plate(model, fr, "back s", -0.43, box(-0.75, -0.5, z, z + 0.12), WHITE)
     plate(model, fr, "back p", 0.28, box(-0.2, 0.12, z, z + 0.12), (150, 146, 142))

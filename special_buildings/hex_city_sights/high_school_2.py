@@ -8,7 +8,7 @@ from tools.threed.plot import box, limb, on_wall, plate
 from tools.threed.props import along, plot_of, rect, vaulted
 from tools.threed.render import LIT, Model
 from tools.threed.solids import add_block, add_face, add_prism, ngon
-from tools.threed.special_colours import LAMP_YELLOW
+from tools.threed.special_colours import LAMP_YELLOW, WINDOW, WINDOW_LILAC
 from tools.threed.textures import roofing, sheeting, weathered, yard
 from tools.threed.trees import SPINDLE, tree
 
@@ -45,7 +45,7 @@ def windows(model, f, side, wall, at, floors):
                 a = t + (-0.024 if k % 2 else 0.0)
                 b = z + 0.014 + 0.02 * k
                 plate(model, f, side, wall, box(a, a + 0.024, b, b + 0.02),
-                      (232, 218, 250), off=0.01)
+                      WINDOW_LILAC, off=0.01)
 
 
 def facade(model, f, side, wall, piers, at):
@@ -126,7 +126,7 @@ def roof(model, f):
         out = 1 if low > RIDGE else -1
         for t in both((0.42, 0.71, 1.0) if out > 0 else (0.42,)):
             for w, c, lift in ((0.026, (34, 42, 58), 0.006),
-                               (0.011, (84, 106, 120), 0.012)):
+                               (0.011, WINDOW, 0.012)):
                 a, b = (low - out * (0.06 + d * w * 1.2) for d in (-1, 1))
                 add_face(model, [f.world(s, q, slope(low, s) + lift)
                                  for s, q in rect(a, b, t - w, t + w)], c,

@@ -6,6 +6,7 @@ from __future__ import annotations
 import numpy as np
 
 from tools.threed.building_kit import ground
+from tools.threed.panes import SomeLit, pane
 from tools.threed.plot import arches, box, ladder, lathe, limb, on_wall, plate
 from tools.threed.props import (
     along, bench, cypress, leafy, rect, shade, turned_frame)
@@ -49,7 +50,8 @@ def bricks(colour=(255, 152, 80)):
 
 
 def tall(model, side, wall, at, *, floors=((0.28, 0.63), (0.72, 1.09))):
-    """Windows a storey high in a pale frame, a maroon blind in some."""
+    """Windows a storey high in a pale frame, a maroon blind in some and
+    a light in a few."""
     pale = (190, 200, 172)
     for k, t in enumerate(at):
         for j, (z0, z1) in enumerate(floors):
@@ -62,6 +64,7 @@ def tall(model, side, wall, at, *, floors=((0.28, 0.63), (0.72, 1.09))):
                 c = ((150, 74, 82) if i in (n - 1, n - 3) and (k + j) % 2 == 0
                      else (112, 134, 146) if (k * 3 + j) % 5 == 1
                      else (92, 92, 80))
+                c = pane(SomeLit(0.12, c), (t, wall), z0)
                 plate(model, FR, side, wall, box(t - 0.04, t + 0.04, z, z + h), c,
                       off=0.01)
 
