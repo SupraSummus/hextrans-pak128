@@ -152,11 +152,11 @@ def hangar_1930(model, fr: Frame):
 def hangar_1940(model, fr: Frame):
     """A round hut of rusty corrugated iron, open at both ends."""
     w, rise = 0.515, 0.605
-    concrete, iron = (196, 184, 180), (166, 170, 176)
+    concrete, iron = (184, 174, 168), (160, 164, 160)
     kerb(model, fr, w - 0.02, concrete)
     line = vault(w, 0.0, rise, n=14)
     roof(model, fr, line, -0.6, 0.61, 0.012, iron,
-         lambda f: tin(f, iron, (116, 94, 74), pitch=0.06, share=0.35))
+         lambda f: tin(f, iron, (104, 90, 72), pitch=0.06, share=0.45))
     dark = (70, 72, 70)
     lining = [(s * 0.965, z * 0.965) for s, z in line]
     for (a, y0), (b, y1) in zip(lining, lining[1:]):

@@ -61,14 +61,14 @@ def stubble(wx, wy, sx, sy):
 def ripe(fr):
     """Pale straw, dotted with the shadow between the stalks."""
     straw, gold, dark = (np.array(c, float) for c in
-                         ((214, 199, 134), (196, 175, 104), (128, 100, 58)))
+                         ((214, 199, 134), (196, 175, 104), (158, 134, 82)))
 
     def shader(wx, wy, sx, sy, wz):
         s, p = fr.local(wx, wy)
         n = cells(s / 0.03 + 80, p / 0.03 + 90)
         k = np.clip(2 * cloud(s * 0.3, p, 0.12) - 0.5, 0, 1)[:, None]
         rgb = straw * k + gold * (1 - k)
-        t, q = s / 0.078 + 40, (p + wz) / 0.078 + 40
+        t, q = s / 0.05 + 40, (p + wz) / 0.05 + 40
         gap = (t % 1.0 < 0.4) & (q % 1.0 < 0.4) & (cells(t, q) < 0.6)
         rgb = np.where((gap | (wz < 0.07 * n))[:, None], dark, rgb)
         return rgb * (0.94 + 0.12 * n)[:, None], np.ones(len(s), bool)

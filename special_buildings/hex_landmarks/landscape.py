@@ -563,9 +563,9 @@ def tv_tower_0(model, fr):
                   h + 0.025, (158, 156, 146),
                   top_shader=speckle_shader(
                       (158, 156, 146)))
-    tree(model, fr, -0.4, -0.14, 1.02, 0.25, (104, 120, 14), SKIRTS, foot=0.07,
+    tree(model, fr, -0.4, -0.14, 1.02, 0.27, (84, 98, 12), SKIRTS, foot=0.07,
          evergreen=True, airy=True)
-    fir(model, fr, -0.4, -0.14, 0.9, r=0.156, colour=(62, 74, 8))
+    fir(model, fr, -0.4, -0.14, 0.95, r=0.2, colour=(56, 68, 10))
     tree(model, fr, 0.4, 0.33, 0.6, 0.25, (32, 78, 28),
          airy=True)
     motorcar(model, fr, -0.2, -0.55, (214, 214, 214), a=90, kind="estate",

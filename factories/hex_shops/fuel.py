@@ -27,7 +27,7 @@ KERB = (176, 170, 168)
 STONE = (124, 142, 128)
 PANE = (168, 190, 255)
 DOT = 0.021         # of the signs on the roofs, larger than the original's
-LEAF, DEEP = (0, 158, 0), (0, 112, 0)       # the roof's two greens
+LEAF, DEEP = (2, 138, 12), (0, 96, 6)       # the roof's two greens
 RIB = (164, 164, 164)
 MINT = (190, 236, 224)
 YELLOW = (252, 246, 80)
@@ -91,7 +91,7 @@ def green_roof(model, s0, s1, p0, p1, z, rise, signs, skirt=MINT):
             limb(model, f, [(*a, h), (*b, h)], 0.02, RIB)
     # A green lip under the skirt.
     for a, b in edges(steps[0][0]):
-        limb(model, f, [(*a, z + 0.006), (*b, z + 0.006)], 0.016, (0, 140, 0))
+        limb(model, f, [(*a, z + 0.006), (*b, z + 0.006)], 0.016, (0, 112, 6))
     n = round((s1 - s0) / 0.29)
     flags = ((20, 100, 230), (60, 220, 10), (255, 240, 20))
     for k in range(1, n):
@@ -114,7 +114,7 @@ def green_roof(model, s0, s1, p0, p1, z, rise, signs, skirt=MINT):
             add_block(model, f, s - half, s + half, p - 0.028, p + 0.028,
                       z - 0.01, z + 7.5 * DOT, LEAF)
             wall_sign(model, f, text, side, p, s, z, dot=DOT,
-                      ink=(226, 250, 240), board=LEAF, off=0.03)
+                      ink=(240, 255, 248), board=LEAF, off=0.03)
 
 
 def shop(model):

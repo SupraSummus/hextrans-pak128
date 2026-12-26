@@ -30,13 +30,13 @@ LAWN, EARTH, TARMAC = (124, 158, 60), (156, 108, 44), (124, 124, 130)
 POST, WIRE = (150, 76, 6), (196, 196, 200)
 TIMBER, RUST, SHINGLE = (126, 78, 26), (116, 36, 20), (132, 132, 126)
 FLAGS = (192, 150, 146)
-OLIVE, FIR, GREEN = (84, 98, 8), (38, 82, 40), (40, 124, 34)
+OLIVE, FIR, GREEN = (80, 96, 12), (38, 82, 40), (40, 124, 34)
 
 # `(s, p, height, crown radius, colour, outline, options)`.
 WOODS = (
-    (1.57, -1.42, 0.58, 0.13, OLIVE, SKIRTS, {}),
-    (1.39, -0.88, 1.33, 0.3, OLIVE, SKIRTS, {}),
-    (0.44, -1.15, 0.58, 0.13, OLIVE, SKIRTS, {}),
+    (1.57, -1.42, 0.58, 0.16, OLIVE, SKIRTS, {}),
+    (1.39, -0.88, 1.33, 0.33, OLIVE, SKIRTS, {}),
+    (0.44, -1.15, 0.58, 0.16, OLIVE, SKIRTS, {}),
     (1.6, 0.76, 1.02, 0.22, FIR, SKIRTS, {}),
     (-0.72, -1.09, 1.0, 0.24, GREEN, SPINDLE, {}),
     (-1.41, -1.27, 0.4, 0.1, GREEN, SPINDLE, {}),
@@ -57,13 +57,16 @@ GATE = (-0.87, -0.25)      # from the middle of the meadow
 
 
 def birch(model, s, p, h, r):
-    """A thin crown round a dense one, two white stems below."""
+    """A thin crown round a dense one, on thin white stems that spread
+    into it."""
     leaf, bark = (44, 118, 40), (240, 234, 238)
     for k, airy in ((0.74, False), (1.0, True)):
-        tree(model, FR, s, p, h, k * r, leaf, foot=0.24, bark=bark, airy=airy)
-    for d in (-0.16, 0.16):
-        limb(model, FR, [(s + 0.4 * d * r, p - 0.4 * d * r, 0.0),
-                         (s + d * r, p - d * r, 0.5 * h)], 0.032 * h, bark)
+        tree(model, FR, s, p, 0.76 * h, k * r, leaf, z=0.24 * h, foot=0,
+             bark=bark, airy=airy)
+    for a in (0.5, 2.2, 3.8, 5.4):
+        d, e = r * math.cos(a), r * math.sin(a)
+        limb(model, FR, [(s + 0.08 * d, p + 0.08 * e, 0.0),
+                         (s + 0.3 * d, p + 0.3 * e, 0.5 * h)], 0.016 * h, bark)
 
 
 def fence(model):

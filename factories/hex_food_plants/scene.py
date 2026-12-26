@@ -174,7 +174,7 @@ def meat_packing_plant():
 
 BOARDS = (244, 240, 200)
 RED_TRIM = (172, 66, 74)
-VAT = (226, 180, 108)
+VAT = (198, 156, 94)
 LID = shade(VAT, 0.78)
 DIRT = (116, 84, 58)
 
@@ -217,7 +217,7 @@ def old_fish_cannery():
     guard(model, fr, [(-1.08, -0.38), (-1.27, -0.57), (-1.27, -1.68),
                       (1.155, -1.68), (1.155, 1.6), (-1.27, 1.6),
                       (-1.27, 0.33), (-0.98, 0.04)], 0.0, 0.13,
-          (170, 132, 80), w=0.015, step=0.33, closed=False)
+          (150, 116, 72), w=0.015, step=0.33, closed=False)
     boards = level_boards(fr, BOARDS)
     tin = dict(tiles=lambda f, c: seams(f, c, pitch=0.14), over=0.03)
 
@@ -277,7 +277,7 @@ def old_fish_cannery():
     swims([(0.03 + 0.13 * a, 0.045 * b) for a, b in round_], blue, 0.012)
     swims([(-0.06, 0.0), (-0.17, 0.045), (-0.17, -0.045)], blue, 0.012)
     # The loading dock, on legs, with steps at its end.
-    plank = (178, 134, 84)
+    plank = (146, 108, 66)
     dock, low, front = 0.2, 0.1, -1.66
     add_block(model, fr, -1.0, dock, front, p0, low - 0.02, low, plank)
     add_block(model, fr, -1.0, dock, front + 0.05, p0, 0.0, low - 0.02,

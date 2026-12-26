@@ -431,7 +431,7 @@ def hoist(model):
     b = np.array((0.36, 0.9, 2.55))
     d = (b - a)[:2] / math.hypot(*(b - a)[:2])
     side = np.array((-d[1], d[0], 0.0)) * 0.1
-    red, dark = (120, 34, 36), (48, 36, 36)
+    red, dark = (88, 38, 38), (40, 30, 30)
     n = 18
     rails = [(lift, sign) for lift in (0.0, 0.24) for sign in (-1, 1)]
 

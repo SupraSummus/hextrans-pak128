@@ -366,13 +366,14 @@ def avila(floors, eave):
 def avila_warehouse(model, fr):
     """A long store on a loading platform, under a low sheet roof: stone
     piers, arched windows between them, a wide door in the end."""
-    wall, white = (150, 130, 96), (232, 230, 214)
+    wall, white = (138, 112, 78), (232, 230, 214)
     grey, z = (120, 120, 112), 0.1
-    tin = (124, 123, 116)
+    tin = (112, 111, 104)
     platform(model, fr, -PLOT, PLOT, -PLOT, PLOT, z,
              (186, 184, 168))
     s0, s1, p0, p1, eave = -0.57, 0.57, -0.47, 0.52, 0.43
-    pitched(model, fr, s0, s1, p0, p1, eave, 0.67, render_coat(fr, wall), tin,
+    stones = masonry(fr, wall, h=0.025, w=0.05, vary=0.7, joint=0.7)
+    pitched(model, fr, s0, s1, p0, p1, eave, 0.67, stones, tin,
             z0=z, wall_colour=wall, over=0.05, tiles=lambda f, c: seams(
                 f, c, pitch=0.075))
     for s in (s0, s1):          # the gables are sheeted
