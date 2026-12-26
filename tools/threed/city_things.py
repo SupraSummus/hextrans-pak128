@@ -38,7 +38,7 @@ def crane(model, fr: Frame, at, z, *, h, jib, back, turn, colour,
         n = max(2, round(abs(b - a) / step))
         for i, (u, v) in enumerate(((-1, -1), (1, -1), (1, 1), (-1, 1))):
             x, y = ((-1, -1), (1, -1), (1, 1), (-1, 1))[(i + 1) % 4]
-            add_beam(model, across(a, u, v), across(b, u, v), 0.02, colour)
+            add_beam(model, across(a, u, v), across(b, u, v), 0.016, colour)
             for k in range(n):
                 q0, q1 = (a + (b - a) * (k + j) / n for j in (0, 1))
                 if (k + i) % 2:
@@ -50,12 +50,13 @@ def crane(model, fr: Frame, at, z, *, h, jib, back, turn, colour,
     low = h + 0.35 * w
     lattice(-back, jib, 0.8 * w, lambda q, u, v: f.world(
         q, u * half, low + (v + 1) * half))
-    add_block(model, f, -0.7 * r, 1.3 * r, r, 3 * r, h - 0.4 * w, h + 0.7 * w,
-              (222, 224, 226))
-    add_beam(model, f.world(0, 0, h), f.world(0, 0, h + 1.9 * w), 0.03, colour)
-    for q in (-0.9 * back, 0.6 * jib):
-        add_beam(model, f.world(0, 0, h + 1.9 * w),
-                 f.world(q, 0, low + 2 * half), 0.009, dark)
+    add_block(model, f, -0.7 * r, 1.3 * r, -2.4 * r, -0.4 * r, h - 0.6 * w,
+              h + 0.5 * w, (222, 224, 226))
+    # The head of the mast, and the stays from there to both ends.
+    add_beam(model, f.world(0, 0, h), f.world(0, 0, h + 3 * w), 0.03, colour)
+    for q in (-0.9 * back, 0.9 * jib):
+        add_beam(model, f.world(0, 0, h + 3 * w),
+                 f.world(q, 0, low + 2 * half), 0.012, colour)
     add_block(model, f, -back, -0.65 * back, -half, half, low - 0.5 * w,
               low + 1.5 * half, IRON)
     if hook:
