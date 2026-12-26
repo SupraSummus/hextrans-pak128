@@ -10,10 +10,11 @@ from __future__ import annotations
 
 import argparse
 from concurrent.futures import ProcessPoolExecutor
+from functools import partial
 
 import numpy as np
 
-from cityhouses.facade import common_colour, rgb_of
+from tools.threed.building_kit import WHITEST
 from tools.threed.city_specs import write
 from tools.threed.old_sheets import REPO
 from tools.threed.render import Material
@@ -24,6 +25,21 @@ from .scene import FAMILY, buildings, square_view
 
 VIEWS = 0, 1, 2, 3
 FEW = 12            # pixels are not enough to tell a colour
+
+
+def common_colour(rgb) -> np.ndarray:
+    """The one that most of `rgb` are near to: not a mixture of the light
+    and the dark side of a frame."""
+    some = rgb[::max(1, len(rgb) // 40)]
+    near = np.abs(rgb[:, None] - some).sum(-1) < 75
+    return rgb[near[:, near.sum(0).argmax()]].mean(0)
+
+
+def rgb_of(colours) -> list[int]:
+    """The paint that has the `(rgb, light, weight)` best."""
+    up = sum(w * k * np.asarray(c) for c, k, w in colours)
+    c = up / sum(w * k * k for _, k, w in colours)
+    return [int(round(v)) for v in c * min(1, WHITEST / max(c.max(), 1))]
 
 
 def plans(name: str):
@@ -39,15 +55,15 @@ def plans(name: str):
                "roof": "flat", "closed": True, "top": (1, 1)}
 
 
-def brighter(rgb) -> np.ndarray:
-    """The mean of the brighter half."""
-    top = np.argsort(rgb.sum(1), kind="stable")[len(rgb) // 2:]
+def bright(share: float, rgb) -> np.ndarray:
+    """The mean of the brightest `share`."""
+    top = np.argsort(rgb.sum(1), kind="stable")[-round(share * len(rgb)):]
     return rgb[top].mean(0)
 
 
 # A part has the colour that most of it has, but a rim fades into the roof
-# behind,
-PICK = {"rim": brighter}
+# behind and the wall before it,
+PICK = {"rim": partial(bright, 0.5), "edge": partial(bright, 0.2)}
 # and these are mixed with other parts or the dark, so what is `ALIKE` to
 # those is left out, if a `SHARE` is left.
 BESIDE = {"frame": ("glass", "shaded", "wall", "accent", "dark"),

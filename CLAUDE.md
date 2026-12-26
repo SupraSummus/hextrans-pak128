@@ -55,6 +55,10 @@ Facts that are easy to get wrong:
   the engine swaps them by exact RGB, which shading would change.
   pak128 paints the blue steel of its ways in them.
   Paint a model in them and render it with `exact=OWNER`.
+- **A window shines at night only in one of a few exact colours**
+  (`special_colours.SHOWN`).
+  Paint it in one of them and render it with `exact=SHOWN`,
+  which also keeps them out of everything else.
 
 ## Modelling
 
@@ -193,7 +197,7 @@ where the tree breaks one, that is debt.
 | stop, platform, parking | `infrastructure/road_stops/hex_stops/`, `infrastructure/rail_stations/hex_platforms/` | `through_stop.py`, `shelter.py`, `plot.py` |
 | terminal, depot | `infrastructure/road_stops/hex_terminals/`, `infrastructure/depots_rail_road_tram/hex_depots/` | `plot.py`, `shelter.py` |
 | harbour | `infrastructure/water_all/hex_water/` | `plot.py` |
-| city building | `cityhouses/measure.py`, `cityhouses/hex_work/` | `city.py`, `city_roofs.py`, `city_bodies.py`, `city_things.py` |
+| city building | `cityhouses/hex_work/` | `city.py`, `city_bodies.py`, `city_things.py` |
 | block of flats | `cityhouses/hex_blocks/flats.py` (a kit), `read.py` | `city.py` |
 | one-tile attraction | `special_buildings/hex_landmarks/` | `sites.py`, `plot.py`, `props.py`, `sights.py`, `sculpture.py` (statues) |
 | one-tile station building | `infrastructure/station_buildings/hex_station_buildings/` | `plot.py`, `props.py` |
@@ -244,6 +248,8 @@ so paint only what the building brings along, and decide how far it goes:
 - the paving of a building on a town square,
   and a platform that joins the next one, go on to the edges of the hex;
 - one that stands in the open, such as a tower, paints nothing.
+
+In the city `city.lay` decides this for every building.
 
 A building is modelled on the square plot of its original,
 and `square_diff` compares that.

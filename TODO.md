@@ -31,56 +31,14 @@ as at any other end of the line,
 where the beam has to hide the top of a train.
 Next move, in the engine: draw the front image of a depot last.
 
-**What the measured city buildings miss.**
-`cityhouses/measure.py` piles up boxes, drums, trees and fences,
-and `facade.py` paints windows and plain rectangles on them.
-A house that needs more is drawn by hand as `bodies` (`city_bodies.py`).
-What is left, the most seen first:
-- the worst by shape and colour together
-  are the building sites `RES_06_15`, `RES_06_09`,
-  the L of `RES_00_12`, the cottage `RES_00_07`
-  (that one was drawn as a photograph and leans);
-- pak128 drew the second side of the villas (`RES_15_15`, `RES_14_19`)
-  as the mirror image of the first, and both sides of `RES_06_60` alike,
-  so no model is close to both and `square_diff` keeps them near the top;
-- the woman of `RES_00_52` is the `goddess` of the landmark `denkforum`,
-  drawn better there (`special_buildings/hex_landmarks/monuments.py`);
-  she is one function with her beds and trees,
-  so first split her off into a kit, `tools/threed/sights.py` say;
-- `COM_11_48` and `COM_11_49` have a dome that cuts into the glass slab
-  behind it, since the three towers do not fit the tile as they were drawn;
-- forklifts and some hidden cars are missing (`IND_10_24`, `RES_06_03`),
-- 17 of the 352 houses and 37 of the 331 workplaces
-  are still boxes without `bodies`,
-  17 of them with window rows read off the picture.
-  Each was looked at beside the original and reads well
-  (`RES_07_06` the least), so none is urgent;
-- the skittles on `COM_05_08` stand apart,
-  where pak128 has them lean out of one bunch;
-- two pictures on walls are plain patches
-  (the mural of `COM_10_19`, the face on `COM_09_22`),
-  and the legs of `IND_06_27` stand upright instead of splayed;
-- the corn of `IND_00_03` is darker in the release bake, where its rows
-  shade each other;
-- forms that are simpler than in the original:
-  the curved top of `COM_11_50` is a pyramid,
-  the cooling tower of `IND_06_30` lacks its red rings,
-  the parasols of `COM_00_02` their stripes,
-  the asphalt of `COM_05_02` its white parking lines,
-  and the motorbikes of `COM_07_04` run together;
-- the navy band and the window strips of `RES_06_41` are too heavy;
-- the rim of the roofs of the flats is greyer
-  than the white line pak128 drew along the outer edge
-  (`hex_blocks/read.py` takes one colour for the whole rim);
-- in winter the beds of `IND_02_01` and the vines of `IND_03_02`
-  lie under snow, where pak128 leaves them bare,
-  the basin of `RES_03_39` fills up to a mound,
-  and snow lies on every balcony of `RES_06_60`
-  (`sheltered` keeps it off a body);
-- signs that cannot be read in the original stay rectangles
-  (`COM_00_05`, `COM_00_21`, `COM_01_21`, `COM_06_04`, `IND_07_18`).
-
-Next move: the scaffold and the braces, as one more key of a body.
+**Some city buildings are still long to read.**
+A house has 173 values in the median and a workplace 197,
+but the longest have about 600
+(`RES_02_21`, `RES_13_60`, `COM_11_45`):
+boxes one by one where a stair, a porch or a roof garden has no name yet.
+Next move: `python3 -m tools.threed.square_diff` and the length
+together say which to look at; write what two or more of them share
+as a key of a body or a thing.
 
 **The game crashes when a town grows and a factory's origin is empty.**
 `stadt_t::check_bau_factory` calls `increase_industry_density(true)`
@@ -237,7 +195,3 @@ A shader sees the plan of the unturned model,
 so it does not know which way the camera looks.
 Next move: give the pool a dark upside-down palm per layout,
 if `Site.build` ever learns its layout.
-
-**The garden of `RES_13_16` has no winter.**
-pak128 froze its pool and laid snow on the shrubs.
-Next move: a `winter` for both in `cityhouses/`.
