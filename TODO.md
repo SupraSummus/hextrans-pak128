@@ -57,6 +57,12 @@ as at any other end of the line,
 where the beam has to hide the top of a train.
 Next move, in the engine: draw the front image of a depot last.
 
+**The vault over a junction of fast elevated track ends in stumps.**
+Where three or more of the six directions of `Rail_400_Elevated` meet,
+the ribs of its vault are cut where the other direction begins
+and hang from their beams.
+Next move: leave out a rib that does not reach the crown.
+
 **What the measured city buildings miss.**
 `cityhouses/measure.py` piles up boxes, drums, trees and fences,
 and `facade.py` paints windows and plain rectangles on them.
