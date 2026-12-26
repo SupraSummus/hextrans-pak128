@@ -227,12 +227,6 @@ the private cars by `ne` (`fit.start`).
 Next move: place each by its front, a quarter of an edge ahead,
 as the engine wants it.
 
-**What the private cars miss.**
-The bed of a pickup is a lid of another colour, not a hollow,
-and the tarpaulin of `VS_T-813-cammo` is plain.
-Next move: give `kinds.pickup` a bed with four walls,
-as the engine shows it from above more than pak128 did.
-
 **Lettering on vehicles.**
 A band keeps a stretch of another colour from one pixel on,
 so large letters can be read from the side ("IORE" on the ore train),

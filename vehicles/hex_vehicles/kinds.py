@@ -53,19 +53,27 @@ def lamps(m, front, back):
             box("red", m.tail - 0.7, m.tail + 0.8, 2.0, back, back + 1, p=p)]
 
 
-def shell(m):
-    """The body below the windows, its bonnet and its boot, both with a lid
-    lighter than the sides, and the bumpers."""
+def lidded(m, back, front):
+    """A boot or a bonnet from `back` to `front`, `(s, width, top)` each,
+    its lid lighter than the sides."""
+    ends = back, front
+    return [hull("body", *((s, w, m.sill, high) for s, w, high in ends)),
+            hull("top", *((s, w - 1, high - 0.5, high + 0.1)
+                          for s, w, high in ends))]
+
+
+def boot(m):
+    return lidded(m, (m.tail, m.wide - 0.2, m.boot), (m.back, m.wide,
+                                                      m.waist))
+
+
+def shell(m, behind=boot):
+    """The body below the windows, its bonnet, what it has `behind`, and the
+    bumpers."""
     slim = m.wide - 0.2
-    boot = (m.tail, slim), (m.back, m.wide)
-    hood = (m.screen, m.wide), (m.nose, slim)
     return [box("body", m.back, m.screen, m.wide, m.sill, m.waist),
-            *(part for (a, b), high, low in (
-                (boot, m.boot, m.waist), (hood, m.waist, m.hood))
-              for part in (
-                  hull("body", (*a, m.sill, high), (*b, m.sill, low)),
-                  hull("top", (a[0], a[1] - 1, high - 0.5, high + 0.1),
-                       (b[0], b[1] - 1, low - 0.5, low + 0.1)))),
+            *behind(m),
+            *lidded(m, (m.screen, m.wide, m.waist), (m.nose, slim, m.hood)),
             box("trim", m.nose - 0.5, m.nose + 0.5, slim, m.sill,
                 m.sill + 1),
             box("trim", m.tail - 0.5, m.tail + 0.5, slim, m.sill,
@@ -87,17 +95,23 @@ def glasshouse(m):
 
 # --- The kinds ---------------------------------------------------------------
 
-def saloon(m):
+def saloon(m, behind=boot):
     """Also a hatchback, an estate and a van: their boot is short."""
-    return [*shell(m), *glasshouse(m), *wheels(m),
+    return [*shell(m, behind), *glasshouse(m), *wheels(m),
             *lamps(m, m.hood - 1.3, m.boot - 1.5)]
+
+
+def bed(m):
+    """Three walls round a floor, the fourth is the cabin's."""
+    return [box("bed", m.tail, m.back, m.wide - 1, m.sill, m.boot - 2.2),
+            hull("wall", (m.tail, 0.8, m.sill, m.boot),
+                 (m.back, 0.8, m.sill, m.waist), p=m.wide / 2 - 0.4),
+            box("wall", m.tail, m.tail + 0.8, m.wide - 0.2, m.sill, m.boot)]
 
 
 def pickup(m):
     """A saloon, its cabin upright behind, with a bed instead of a boot."""
-    m = SimpleNamespace(**vars(m), back_top=m.back + 0.5)
-    return [*saloon(m), box("bed", m.tail + 1, m.back - 0.5, m.wide - 2,
-                            m.waist, m.boot + 0.3)]
+    return saloon(SimpleNamespace(**vars(m), back_top=m.back + 0.5), bed)
 
 
 def open_car(m):
