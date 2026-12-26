@@ -198,8 +198,7 @@ that no shadow runs onto the next tile's way.
 
 **What the measured vehicles miss.**
 `tools.threed.sprite_diff` lists them by family, the worst first.
-The rear views of pak128 were often drawn from higher up than its side views
-(`Big_Erztruck`),
+The rear views of pak128 were often drawn from higher up than its side views,
 so a cab stands lower behind its load in the model than there.
 The drum of a concrete mixer is a barrel of one width
 (`mja-ScaniaP420_concretemixer`),
@@ -213,21 +212,15 @@ that the view from behind shows higher than the side view does.
 Written is a vehicle whose nose or bonnet sections cannot draw:
 the private cars (`cars.py`), six buses and mail vans (`buses.py`),
 26 heads and tails of trains (`heads.py`),
-37 lorries, tractors and trailers (`lorries.py`),
+40 lorries, tractors and trailers (`lorries.py`),
 19 steam engines (`steam.py`),
 11 tank wagons, one with steel beams and one with cars (`wagons.py`)
 and a part of 25 others, such as a face or a pantograph (`mended.py`).
 The rest is measured (`measure.py`), and stays so where it looks right.
-Still measured, though broken to the eye:
-`Big_Erztruck`, whose body does not lean out over its cab,
-`Wood_Truck_1`, whose stakes are grey instead of red,
-and `Cement_trailer_0`, which lost the stripe along its tank.
-
 The seven with a row of round vessels (`goods.other_vats`,
 such as `PMNV_Cement_Truck_P`) stand too deep in a box for a floor.
 
-Next move: write those three with the parts of `lorries.py`,
-and the seven too if a part gets the shades of a ball:
+Next move: write the seven too if a part gets the shades of a ball:
 then `other_vats`, `humps_of` and `crowns` go.
 
 **Written sides look plain.**
@@ -367,8 +360,6 @@ Next move: shade each sail in two or three cloths.
 **Vehicles whose thin parts are plain.**
 `ship.gantry` draws two posts and a beam, or a wall,
 where pak128's gantries are open frames with braces.
-The monorail hangs from a rod up to the beam that pak128 did not draw,
-which costs it in the score and is right.
 The horses (`team.py`) are modelled by hand,
 their legs and shafts near a pixel wide.
 Next move: a braced frame as a third kind in `other_rigs`,
@@ -478,3 +469,17 @@ so no place on the plot fits all of them, and `square_diff` counts it
 as a wrong shape.
 Next move: let `square_diff.measured` try shifts of a few pixels
 and report the best one beside the score.
+
+**The bare trees of a yard are brown, pak128's are white with frost.**
+`trees.TWIGS` is one colour for every bare crown,
+but round the headquarters `HQ1` to `HQ3` pak128 drew them frosted.
+Next move: let `tree` take the colour of its twigs,
+and give those three a white one.
+
+**The pillars of bridges score low, and nobody knows why.**
+`square_diff` gives most `pillar[s]` a shape of 0.2 to 0.6:
+pak128 draws them higher on the tile than ours,
+and the arch of `water_bridge` runs along the other axis there.
+Either the comparison lays them wrongly or the pillars are wrong.
+Next move: put a tall `rail_060_bridge` and a `water_bridge` in the game
+(`ingame_check --place bridge narrow`) and see whether they meet the deck.
