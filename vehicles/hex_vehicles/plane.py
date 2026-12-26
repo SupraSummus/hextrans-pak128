@@ -65,10 +65,12 @@ NOSES = {
 }
 # What is written on them in the place of smeared marks of about the same
 # paint: `(word, its middle, its foot over the axis, paint)`.
-WORDS = {**{name: ("COOLED", s, up, (250, 250, 250)) for name, s, up in (
-    ("A300-600C", 0.16, -0.02), ("A310-200C", 0.2, -0.03),
-    ("A330-200f_cooled", 0.18, -0.045), ("A350-900f_cooled", 0.35, -0.035),
-    ("A380-800C", 0.26, -0.035))},
+WORDS = {**{name: ("COOLED", s, up, ink) for name, s, up, ink in (
+    ("A300-600C", 0.16, -0.02, (250, 250, 250)),
+    ("A310-200C", 0.2, -0.03, (250, 250, 250)),
+    ("A330-200f_cooled", 0.18, -0.045, (250, 250, 250)),
+    ("A350-900f_cooled", 0.35, -0.035, (211, 213, 249)),
+    ("A380-800C", 0.26, -0.035, (236, 234, 255)))},
     "A300-600ST": ("AIRBUS", 0.33, -0.015, (57, 94, 124))}
 VISOR = 6
 THICK = 0.022           # of a wing at its root, twice that of its tip

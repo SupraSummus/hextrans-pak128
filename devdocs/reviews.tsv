@@ -1959,11 +1959,11 @@
 2026-12-25	vehicles/airplanes/sac-airbus_a350-1000_128_set.dat/SAC-Airbus_A350-1000_128_set	393377bd6ffa
 2026-12-25	vehicles/airplanes/sac-airbus_a350-800_128_set.dat/SAC-Airbus_A350-800_128_set	ad2151c870cc
 2026-12-25	vehicles/airplanes/sac-airbus_a350-900_128_set.dat/SAC-Airbus_A350-900_128_set	a8114ef92abb
-2026-12-25	vehicles/airplanes/sac-airbus_a350-900f_cooled_128_set.dat/SAC-Airbus_A350-900f_cooled_128_set	ac76d0bb5d92
+2026-12-26	vehicles/airplanes/sac-airbus_a350-900f_cooled_128_set.dat/SAC-Airbus_A350-900f_cooled_128_set	08b7fd3fd195
 2026-12-25	vehicles/airplanes/sac-airbus_a350-900f_goods_128_set.dat/SAC-Airbus_A350-900f_goods_128_set	e3259508b6e0
 2026-12-25	vehicles/airplanes/sac-airbus_a350-900f_mail_128_set.dat/SAC-Airbus_A350-900f_mail_128_set	063c6668a347
 2026-12-25	vehicles/airplanes/sac-airbus_a380-800_128_set.dat/SAC-Airbus_A380-800_128_set	844e5efe532f
-2026-12-25	vehicles/airplanes/sac-airbus_a380-800c_128_set.dat/SAC-Airbus_A380-800C_128_set	ef6bb9388fd0
+2026-12-26	vehicles/airplanes/sac-airbus_a380-800c_128_set.dat/SAC-Airbus_A380-800C_128_set	8e83db0fa765
 2026-12-25	vehicles/airplanes/sac-airbus_a380-800f_128_set.dat/SAC-Airbus_A380-800F_128_set	785777e2286c
 2026-12-26	vehicles/airplanes/sac-airbus_a380-800p_128_set.dat/SAC-Airbus_A380-800P_128_set	62039df7c7b4
 2026-12-26	vehicles/airplanes/sac-airbus_a380-900_128_set.dat/SAC-Airbus_A380-900_128_set	63cecf76db30
@@ -2217,7 +2217,7 @@
 2026-12-26	vehicles/rail-engines/renfe_series_314_(player_colors).dat/Renfe_Series_314_(Player_Colors)	9153231ce633
 2026-12-25	vehicles/rail-engines/renfe_series_316_(player_colors).dat/Renfe_Series_316_(Player_Colors)	3c732ea25826
 2026-12-25	vehicles/rail-engines/renfe_series_318_(player_colors).dat/Renfe_Series_318_(Player_Colors)	8f3eb723222e
-2026-12-26	vehicles/rail-engines/renfe_series_319_300_(player_colors).dat/Renfe_Series_319.300_(Player_Colors)	94eb435af6dd
+2026-12-26	vehicles/rail-engines/renfe_series_319_300_(player_colors).dat/Renfe_Series_319.300_(Player_Colors)	29fd58fea1ed
 2026-12-25	vehicles/rail-engines/renfe_series_334_(player_colors).dat/Renfe_Series_334_(Player_Colors)	9f940372240f
 2026-12-25	vehicles/rail-engines/rvg-0-4-4-0.dat/RVg-0-4-4-0	75ec5980b91e
 2026-12-25	vehicles/rail-engines/rvg-1-4-1.dat/RVg-1-4-1	a923548b4ef6
@@ -2485,7 +2485,7 @@
 2026-12-25	vehicles/rail-psg+mail/tgv_atlantique_(car).dat/TGV_Atlantique_(Car)	e3b829a6e4dc
 2026-12-25	vehicles/rail-psg+mail/tgv_post.dat/TGV_Post	3f4740b8f09c
 2026-12-25	vehicles/rail-psg+mail/tgv_post_back.dat/TGV_Post_Back	605a2408fe76
-2026-12-26	vehicles/rail-psg+mail/tgv_post_car_a.dat/TGV_Post_Car_A	60ce0769a45d
+2026-12-26	vehicles/rail-psg+mail/tgv_post_car_a.dat/TGV_Post_Car_A	18c50eb2ce0b
 2026-12-25	vehicles/rail-psg+mail/tgv_post_car_b.dat/TGV_Post_Car_B	57827b3faf57
 2026-12-26	vehicles/rail-psg+mail/thunder_(front_engine).dat/Thunder_(front_engine)	a9bac723d440
 2026-12-25	vehicles/rail-psg+mail/thunder_(mail).dat/Thunder_(mail)	fa00931a3ba8
