@@ -54,11 +54,12 @@ Facts that are easy to get wrong:
 - **Two ramps of eight colours are the owner's** (`special_colours.py`):
   the engine swaps them by exact RGB, which shading would change.
   pak128 paints the blue steel of its ways in them.
-  Paint a model in them and render it with `exact=OWNER`.
+  Painting a model in them is enough: `render` keeps them exact.
 - **A window shines at night only in one of a few exact colours**
   (`special_colours.SHOWN`).
-  Paint it in one of them and render it with `exact=SHOWN`,
-  which also keeps them out of everything else.
+  Painting it in one is enough here too,
+  and nothing else comes out in one.
+  Where pak128 lit only some windows, the glass is `panes.SomeLit`.
 
 ## Modelling
 
@@ -315,6 +316,7 @@ python3 -m tools.ingame_check --place terminal road CarDepot \
     --place building - Saegewerk --any-year
 ```
 
+`--night` shows which windows are lit.
 It builds the pakset from the art in the tree,
 flat unless `PAK_RENDER=fine python3 -m tools.bake_all` ran first.
 

@@ -614,7 +614,7 @@ class _Samples:
 
 @cached
 def render(model: Model, camera, layer_filter=None, *, plan_keep=None,
-           ground=False, exact=frozenset()) -> np.ndarray:
+           ground=False) -> np.ndarray:
     """Render `model` through `camera`; return an `(h, w, 4)` uint8 RGBA
     buffer.  Output dimensions are set by the camera
     (`SquareCamera.img_size` square; hex `geom.w` × `geom.h`).
@@ -632,16 +632,16 @@ def render(model: Model, camera, layer_filter=None, *, plan_keep=None,
     occlusion the model throws, in translucent pixels; or, only where
     this function of world `(x, y)` arrays is true.
 
-    `exact`: the colours of `special_colours` the engine is to find.  What
-    is painted in one keeps it, a player colour as the step of its ramp
-    that is as bright as the light leaves it.
+    What is painted in one of `special_colours.SHOWN` keeps it, a player
+    colour as the step of its ramp that is as bright as the light leaves
+    it, and nothing else comes out in one.
     """
     quads = [q for q in model.quads
              if layer_filter is None or q[5] in (layer_filter, GROUND)]
     # An empty model has nothing to light, nor a shadow to throw.
     if getattr(camera, "lighting", None) is not None and model.quads:
-        return _render_lit(model, quads, camera, plan_keep, ground, exact)
-    return _render_flat(model, quads, camera, plan_keep, exact)
+        return _render_lit(model, quads, camera, plan_keep, ground)
+    return _render_flat(model, quads, camera, plan_keep)
 
 
 def _shown(rgb):
@@ -662,8 +662,7 @@ def _normals(verts, corners) -> np.ndarray:
                     (0.0, 0.0, 1.0))
 
 
-def _render_flat(model: Model, quads, camera, plan_keep,
-                 exact) -> np.ndarray:
+def _render_flat(model: Model, quads, camera, plan_keep) -> np.ndarray:
     """One shade per quad, `face_shade` of its normal or its `glow`,
     times the `sheen` of a curved one."""
     canvas, sun = camera.canvas(), unit(camera.sun_dir)
@@ -679,8 +678,7 @@ def _render_flat(model: Model, quads, camera, plan_keep,
             shade[i] *= _sheen(q[8], unit(np.mean(q[9], axis=0)), -sun)
     rgba = np.zeros((canvas.h, canvas.w, 4), dtype=np.uint8)
     rgba[shown.y, shown.x, :3] = put_back(
-        _shown(shown.rgb * shade[shown.quad][:, None]), _shown(shown.rgb),
-        exact)
+        _shown(shown.rgb * shade[shown.quad][:, None]), shown.rgb)
     rgba[shown.y, shown.x, 3] = 255
     return rgba
 
@@ -879,7 +877,7 @@ def _edges(y, x, pos, nrm, z, behind, outer, d):
 
 
 def _render_lit(model: Model, quads, camera: HexCamera, plan_keep,
-                ground, exact) -> np.ndarray:
+                ground) -> np.ndarray:
     """Per-pixel `camera.lighting`.  With `ground`, the open ground at
     `z = 0` is a surface of the same pass: its samples take the same
     light, and what that light lacks of the open sky's comes out as the
@@ -1010,8 +1008,7 @@ def _render_lit(model: Model, quads, camera: HexCamera, plan_keep,
     lamp = (glow >= 1.0) & centre
     out[cy[lamp], cx[lamp], :3] = _shown(shown.rgb[lamp])
     at = cy[centre], cx[centre]
-    out[(*at, slice(3))] = put_back(
-        out[at][:, :3], _shown(shown.rgb[centre]), exact)
+    out[(*at, slice(3))] = put_back(out[at][:, :3], shown.rgb[centre])
     out[keep, 3] = 255
 
     # Open ground: the share of the open sky's light on flat ground it

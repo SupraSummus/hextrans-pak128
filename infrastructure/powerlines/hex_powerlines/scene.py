@@ -31,7 +31,7 @@ from tools.threed.shaders import ground_shader
 from tools.threed.signs import AXES
 from tools.threed.solids import (
     Frame, add_block, add_face, add_solid, add_spheroid)
-from tools.threed.special_colours import OWNER, PLAYER
+from tools.threed.special_colours import PLAYER
 from tools.threed.square_diff import straights
 from tools.threed.way import (
     HEX_ENTRIES, HEX_OPPOSITE_EDGE, RIBI_BIT_NAMES, edge_frame)
@@ -63,7 +63,7 @@ LATTICE, TOP = 1.02, 1.15       # of a mast, without and with its rod
 
 
 def cell(m: Model, layer: str | None = None) -> np.ndarray:
-    return render(m, HexCamera(levels=2, ambient=AMBIENT), layer, exact=OWNER)
+    return render(m, HexCamera(levels=2, ambient=AMBIENT), layer)
 
 
 # --- The line -----------------------------------------------------------------

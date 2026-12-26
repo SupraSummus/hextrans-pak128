@@ -21,6 +21,7 @@ from .shaders import speckle_shader
 from .snow import kept_clear
 from .solids import (
     Frame, add_block, add_face, add_frustum, add_solid, add_spheroid)
+from .special_colours import LAMP_YELLOW
 from .textures import (
     clipped, cloud, courses, felt, sheeting, tin, weathered)
 from .trees import MOUND, SKIRTS, SPINDLE, tree
@@ -524,9 +525,9 @@ def street_lamp(model, fr: Frame, s, p, h=0.42, *, a=0.0, arm=0.09):
               (238, 234, 206))
 
 
-def lantern(model, fr: Frame, s, p, h=0.28):
+def lantern(model, fr: Frame, s, p, h=0.28, *, light=LAMP_YELLOW):
     add_beam(model, fr.world(s, p, 0), fr.world(s, p, h), 0.013, (40, 44, 48))
-    add_spheroid(model, fr, s, p, h + 0.02, 0.026, (250, 244, 214), rings=4,
+    add_spheroid(model, fr, s, p, h + 0.02, 0.026, light, rings=4,
                  n=8)
 
 

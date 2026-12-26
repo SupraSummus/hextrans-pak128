@@ -33,7 +33,7 @@ from tools.threed.render import Model, render
 from tools.threed.signs import (
     CAMERA, EDGES, FACE, PIXEL_H, axis_cells, axis_views, in_front, picture, stand)
 from tools.threed.solids import Frame, add_block, add_frustum
-from tools.threed.special_colours import LAMP_GREEN, LAMP_RED, OWNER, PLAYER
+from tools.threed.special_colours import LAMP_GREEN, LAMP_RED, PLAYER
 from tools.threed.way import HEX_OPPOSITE_EDGE
 from tools.threed.way_surface import APOTHEM
 
@@ -261,7 +261,7 @@ def cells(signs):
                                            else "image"], fr, left)
                 for layer, m in layers.items():
                     yield name, f"{layer}{side}[{key}][0]", \
-                        render(m, CAMERA, exact=OWNER)
+                        render(m, CAMERA)
 
 
 # --- Bollards -----------------------------------------------------------------

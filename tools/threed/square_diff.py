@@ -74,7 +74,6 @@ from .old_sheets import REPO
 from .render import Model, SquareCamera, face_shade, render
 from .sites import Site, models, scaled
 from .snow import snowed
-from .special_colours import SHOWN
 from .square_stitch import canvas, has_key, has_winter, keyed
 from .way_topology import StraightPath
 
@@ -228,9 +227,9 @@ def pair(view: View) -> tuple[np.ndarray, np.ndarray]:
                           ambient=view.ambient,
                           img_size=max(h, w))
     if not view.key:
-        return ref, render(model, camera, exact=SHOWN)[:h, :w]
+        return ref, render(model, camera)[:h, :w]
     # The engine draws the front of a way over its back.
-    got, front = (Image.fromarray(render(model, camera, layer, exact=SHOWN))
+    got, front = (Image.fromarray(render(model, camera, layer))
                   for layer in ("back", "front"))
     got.alpha_composite(front)
     return ref, np.asarray(got)[:h, :w]

@@ -27,7 +27,6 @@ from .hex_synth import HexGeom
 from .old_sheets import REPO
 from .render import HexCamera, Model, render
 from .snow import snowed
-from .special_colours import OWNER
 from .square_diff import View
 from .stonework import BLOCKS
 from .way import HEX_OPPOSITE_EDGE
@@ -179,7 +178,7 @@ def _bake(dat: Path, bridge: Bridge, winter: bool) -> None:
         tile = cache(partial(_tile, bridge, winter=season == 1))
         entries = hex_entries(bridge)
         cells, drops = zip(*(
-            _cell(render(tile(edges, kind), _CAMERA, layer, exact=OWNER))
+            _cell(render(tile(edges, kind), _CAMERA, layer))
             for _, kind, edges, layer in entries))
         refs = bake_atlas(dat.with_name(f"{bridge.name}_hex{suffix}.png"),
                           cells, COLUMNS)

@@ -20,6 +20,7 @@ import numpy as np
 
 from .building_kit import APRON, add_beam, apron, ground, wall_quad
 from .hex_synth import hash_noise01
+from .panes import pane
 from .props import along, pitched, rect, shade, text_width
 from .render import HEX_SUN_DIR, METAL, unit
 from .shaders import speckle_shader
@@ -145,6 +146,8 @@ def plate(model, fr: Frame, side, wall, pts, colour, *, off=0.006, **kw):
     `INWARD`: `pts` are `(t, z)`, `t` along the wall.  `kw` goes to
     `add_face`."""
     ds, dp = INWARD[side]
+    t0, z0 = pts[0]
+    colour = pane(colour, (t0, wall) if dp else (wall, t0), z0)
     at = [(t - ds * off, wall - dp * off, z) if dp else
           (wall - ds * off, t - dp * off, z) for t, z in pts]
     q = [fr.world(*a) for a in at]
@@ -222,6 +225,7 @@ def sashes(model, fr: Frame, side, wall, at, w, z0, h, *, cols=2, rows=2,
     on a `side` of `INWARD`, glazed in `cols` by `rows` panes."""
     rim, bar = 0.018, 0.009
     for a, b, inward in bays(side, wall, at, w):
+        paint = pane(glass, a, z0)
         a, b = np.array(a), np.array(b)
         wall_quad(model, fr, a, b, z0, z0 + h, 0.006, frame, inward)
         a, b, low = a + (b - a) * rim / w, b - (b - a) * rim / w, z0 + rim
@@ -232,7 +236,7 @@ def sashes(model, fr: Frame, side, wall, at, w, z0, h, *, cols=2, rows=2,
                 wall_quad(model, fr, a + i * step + d, a + (i + 1) * step - d,
                           low + j * rise + bar / 2,
                           low + (j + 1) * rise - bar / 2,
-                          0.01, glass, inward)
+                          0.01, paint, inward)
 
 
 def gateway(model, fr: Frame, side, wall, at, w, h, *, leaf=(164, 164, 172),

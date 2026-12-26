@@ -19,6 +19,7 @@ from .building import (
     layout_frame, layout_tile, layout_turn, render_tiles, tile_centre)
 from .dat import OBJ_LINE, edit_dat
 from .hex_synth import HEX_CORNER_XY, HexGeom
+from .panes import pane
 from .render import (
     SUN_DIR, HexCamera, Model, face_shade, plan_turn, unit)
 from .solids import Frame, add_face, add_solid
@@ -78,14 +79,15 @@ def apron(model: Model, dims, shader):
 
 def wall_quad(model, fr, a, b, z0, z1, off, color, inward):
     """Quad on the wall from plan point `a` to `b` (frame `(s, p)`),
-    pushed `off` along the outward normal `-inward`."""
+    pushed `off` along the outward normal `-inward`; `color` may be that
+    of `panes.SomeLit`."""
     ns, np_ = -inward[0], -inward[1]
     pts = [fr.world(a[0] + ns * off, a[1] + np_ * off, z0),
            fr.world(b[0] + ns * off, b[1] + np_ * off, z0),
            fr.world(b[0] + ns * off, b[1] + np_ * off, z1),
            fr.world(a[0] + ns * off, a[1] + np_ * off, z1)]
     inside = fr.world(a[0] + inward[0], a[1] + inward[1], (z0 + z1) / 2)
-    add_face(model, pts, color, outward=inside)
+    add_face(model, pts, pane(color, a, z0), outward=inside)
 
 
 def vault(w, eave, rise, n=10):

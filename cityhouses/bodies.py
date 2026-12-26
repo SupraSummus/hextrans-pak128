@@ -18,6 +18,7 @@ import numpy as np
 from tools.threed.building_kit import add_beam
 from tools.threed.city import PX, UP
 from tools.threed.hex_synth import hash_noise01
+from tools.threed.panes import SomeLit, panes
 from tools.threed.solids import Frame, add_block, add_face
 from tools.threed.special_colours import grained
 from tools.threed.textures import cloud, felt, roofing
@@ -233,9 +234,9 @@ class Windows:
     def pane(self, u, low):
         """The colour of one; if it is not in the share that is `lit`, one
         that no grain makes that of a lit one."""
-        dark = self.lit < 1 and hash_noise01(
-            *(np.array([int(v)]) for v in (u, low)))[0] >= self.lit
-        return (*self.glass[:2], self.glass[2] - 4) if dark else self.glass
+        dark = (*self.glass[:2], self.glass[2] - 4)
+        return tuple(panes(SomeLit(self.lit, dark, self.glass),
+                           [int(u)], [int(low)])[0].tolist())
 
     def bars(self, u0, u1, low, high):
         """A transom, and as many posts as there are `panes` but one."""

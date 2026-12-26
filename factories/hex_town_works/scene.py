@@ -593,7 +593,7 @@ def food_processing_plant():
     food_roof(model, floor)
 
     panes = curtain(FR, FACTORY_GLASS, (76, 82, 112), t=0.052, z=0.065,
-                    z0=0.02, bar=0.2, lit=0.35)
+                    z0=0.02, bar=0.2, sky=0.35)
     rows = ((0.255, 0.52, 0.0), (0.575, 0.84, 0.0), (0.92, 1.1, 0.17))
     for side, at_wall, at in (
             ("s", s1, (-0.78, -0.27)), ("s", inner, (0.475, 0.875)),
@@ -871,7 +871,7 @@ def dairy(phase):
     outline = [(half, 0.0)] + flank + middle
     outline += [(-q, z) for q, z in reversed(outline)]
     blue = curtain(FR, (44, 54, 196), (172, 172, 204), t=0.052, z=0.075,
-                   z0=0.215, bar=0.2, lit=0.4)
+                   z0=0.215, bar=0.2, sky=0.4)
     for side, wall in (("s", s1), ("back s", s0)):
         for (q0, z0), (q1, z1) in zip(outline, outline[1:]):
             plate(model, FR, side, wall, [(mid, 0.0), (mid + q0, z0),

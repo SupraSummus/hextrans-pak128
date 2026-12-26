@@ -16,7 +16,6 @@ from .building_kit import rewrite_images
 from .hex_synth import HexGeom
 from .render import HexCamera, Model, face_shade, render
 from .snow import snowed
-from .special_colours import OWNER
 from .way import HEX_ENTRIES, HEX_OPPOSITE_EDGE, SLOPE_EDGES
 
 
@@ -55,7 +54,7 @@ def _render(cs: wt.CrossSection, layers, winter: bool, lay) -> dict:
         models[True] = snowed(models[False],
                               face_shade((0.0, 0.0, 1.0), cs.ambient))
     return {(snow, layer): render(m, camera(layer.drop, cs.ambient),
-                                  layer.name, exact=OWNER)
+                                  layer.name)
             for snow, m in models.items() for layer in layers}
 
 

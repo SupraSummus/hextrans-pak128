@@ -30,7 +30,6 @@ from .hex_synth import HexGeom
 from .plot import PLOT
 from .render import ELEV, PIXELS_PER_UNIT, Model
 from .solids import Frame
-from .special_colours import SHOWN
 from .square_diff import View
 from .way import edge_frame
 
@@ -55,7 +54,7 @@ def bake_city(models: list[list[Model]], out_png: Path, layouts: int,
     """Write the atlas of a one-tile city building, `models[season][face]`
     over the six faces, a column per face and a row per season and
     height; return the `.dat` image lines for `layouts` layouts."""
-    stacks = [[render_tiles(m, (1, 1), ambient=ambient, exact=SHOWN)[(0, 0)]
+    stacks = [[render_tiles(m, (1, 1), ambient=ambient)[(0, 0)]
                for m in row]
               for row in models]
     heights = max(len(s) for row in stacks for s in row)
