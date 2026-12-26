@@ -10,6 +10,8 @@ import numpy as np
 
 from .bespoke import bake_atlas
 from .building_kit import rewrite_images
+from .livery import render_owned
+from .render import HexCamera
 from .solids import Frame
 from .way import edge_midpoint
 
@@ -40,14 +42,17 @@ def corner(one: Frame, two: Frame, p_one: float, p_two: float):
             (ax * p_two - bx * p_one) / det)
 
 
-def bake(dat: Path, name: str, cells) -> None:
+def bake(dat: Path, name: str, build, camera: HexCamera) -> None:
     """The images of crossing `name` in `dat`: the atlas `<dat>_hex.png`
     of a row per list and a column per pair of axes, and the image block
-    keyed on it.  `cells(a0, a1)` gives the image of each of `LISTS`.
-    A list with nothing drawn is left out; a list equal to an earlier
-    one takes its row."""
-    per_pair = [cells(a0, a1) for a0, a1 in PAIRS]
-    rows = {key: np.stack([c[key] for c in per_pair]) for key in LISTS}
+    keyed on it.  `build(first, second, closed)` gives the model over the
+    frames of the two ways.  A list with nothing drawn is left out; a list
+    equal to an earlier one takes its row."""
+    models = {(pair, closed): build(*map(axis_frame, pair), closed)
+              for pair in PAIRS for closed in (False, True)}
+    rows = {(layer, closed): np.stack([
+        render_owned(models[pair, closed], camera, layer) for pair in PAIRS])
+        for layer, closed in LISTS}
     first = {key: next(k for k in rows if np.array_equal(row, rows[k]))
              for key, row in rows.items() if row[..., 3].any()}
     kept = list(dict.fromkeys(first.values()))

@@ -33,12 +33,14 @@ from infrastructure.roads.road_params import (
 from tools.threed import way_surface as ws
 from tools.threed import way_topology as wt
 from tools.threed.building_kit import add_beam
-from tools.threed.crossing import axis_frame, bake, corner
+from tools.threed.crossing import bake, corner
 from tools.threed.hex_synth import hash_noise01
-from tools.threed.render import LIT, HexCamera, Model, render
+from tools.threed.render import LIT, HexCamera, Model
 from tools.threed.solids import Frame, add_block
+from tools.threed.special_colours import LAMP_RED as LAMP_ON
 
 CROSSINGS_DIR = Path(__file__).resolve().parent.parent
+
 
 @dataclass(frozen=True)
 class Deck:
@@ -85,12 +87,11 @@ GROOVE_RGB = (46, 40, 34)
 GROOVE_W = 0.014        # flangeway inside each rail
 
 
-def lay_patch(m: Model, params: CrossingParams, road_axis: int,
-              rail_axis: int) -> None:
+def lay_patch(m: Model, params: CrossingParams, road: Frame,
+              rail: Frame) -> None:
     """Where the carriageway and the track's bed overlap,
     the deck all over it with a flangeway inside each rail, and the
     rails across."""
-    road, rail = axis_frame(road_axis), axis_frame(rail_axis)
     track = params.rail
     road_w, bed = params.road.half_w, bed_half_w(track)
     groove = track.rail_gauge_half - track.rail_half_w - GROOVE_W / 2
@@ -122,7 +123,6 @@ HOUSING_RGB = (62, 62, 66)
 RED = (196, 32, 28)
 WHITE = (226, 226, 220)
 LAMP_OFF = (70, 20, 18)
-LAMP_ON = (255, 33, 29)
 PANEL_RGB = (30, 30, 32)
 
 SET_BACK = 0.04         # from the track's bed to a post
@@ -173,8 +173,8 @@ def lights(model, fr: Frame, layer, closed: bool):
                  fr.world(0.0, -lo * 0.07, 0.355), 0.02, WHITE, layer=layer)
 
 
-def lay_gates(m: Model, params: CrossingParams, road_axis: int,
-              rail_axis: int, closed: bool) -> None:
+def lay_gates(m: Model, params: CrossingParams, road: Frame, rail: Frame,
+              closed: bool) -> None:
     """For the approach from each end of the road, a barrier on its right
     and lights on its left, each in a frame facing the traffic.
 
@@ -183,7 +183,6 @@ def lay_gates(m: Model, params: CrossingParams, road_axis: int,
     at 60 degrees, so on one diagonal the outer end of a part is the
     nearer to it and on the other the inner end: the part stands back
     until the nearer end is `clear` of the track."""
-    road, rail = axis_frame(road_axis), axis_frame(rail_axis)
     across = RoadSurface(params.road).outer_w + ROAD_GAP
     boom = params.road.half_w + 0.01
     clear = bed_half_w(params.rail) + SET_BACK
@@ -205,24 +204,19 @@ def lay_gates(m: Model, params: CrossingParams, road_axis: int,
 
 # --- Bake ---------------------------------------------------------------------
 
-def cells(params: CrossingParams, road_axis: int, rail_axis: int
-          ) -> dict[tuple[str, bool], np.ndarray]:
-    """The image of each list."""
-    out = {}
-    for closed in (False, True):
-        m = Model()
-        lay_patch(m, params, road_axis, rail_axis)
-        if params.gates:
-            lay_gates(m, params, road_axis, rail_axis, closed)
-        for layer in ("back", "front"):
-            out[layer, closed] = render(m, HexCamera(), layer_filter=layer)
-    return out
+def model(params: CrossingParams, road: Frame, rail: Frame,
+          closed: bool) -> Model:
+    m = Model()
+    lay_patch(m, params, road, rail)
+    if params.gates:
+        lay_gates(m, params, road, rail, closed)
+    return m
 
 
 def bake_pakset() -> None:
     for params in (P128_040_080, P128_090_160):
         bake(CROSSINGS_DIR / f"{params.name}.dat", params.name,
-             partial(cells, params))
+             partial(model, params), HexCamera())
 
 
 if __name__ == "__main__":

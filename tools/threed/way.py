@@ -51,55 +51,9 @@ HEX_ENTRIES: list[tuple[str, tuple[str, ...]]] = [
                     key=lambda r: (bin(r).count("1"), r))
 ]
 
-# Slope sprites — one per hex axis low edge, in clockwise-from-north
-# order matching `way_writer.cc::slope_keys`.  Narrow and wide variants
-# of the same low edge typically share a cell (the way climbs the same
-# 0→1 path; only the off-axis ground inflection differs), so callers
-# emit `ImageUp[<key>]` and `ImageUp[<key>_wide]` pointing at the same
-# atlas cell.
-SLOPE_HEX_ENTRIES: list[tuple[str, str]] = [
-    ("n",  "N"),
-    ("ne", "NE"),
-    ("se", "SE"),
-    ("s",  "S"),
-    ("sw", "SW"),
-    ("nw", "NW"),
-]
-
-# Double-height (012210) slope sprites — same 6 axes as the single-
-# height set above, but the way's chord climbs 0→2 instead of 0→1.
-# `_double`-suffixed labels match `way_writer.cc::slope_keys` slots
-# 12-17 (`slope_t::*_double`).  Pairwise position-aligned with
-# SLOPE_HEX_ENTRIES so a `lay_axis_slope(..., steps=2)` bake lays
-# cell `i` at the same low edge as cell `i` of the single atlas.
-SLOPE_HEX_DOUBLE_ENTRIES: list[tuple[str, str]] = [
-    (f"{label}_double", edge) for label, edge in SLOPE_HEX_ENTRIES
-]
-
-
-# Half-slope sprites — way terminates on the slope (single-bit ribi
-# on the slope's ramp axis).  12 cells per height: 6 axis low edges
-# × 2 halves ({low edge stub, high edge stub}).  Narrow and wide
-# share each cell exactly like the full crossing atlas (the way's
-# chord geometry is identical; only off-axis terrain differs), so
-# the `.dat` points both `n_low_half` and `n_wide_low_half` at the
-# matching atlas cell.  `lay_axis_slope_half(cs, model, low_edge,
-# steps=1|2, high_half=…)` bakes one cell.
-#
-# Tuple shape `(label, low_edge, high_half)`.  Order mirrors
-# SLOPE_HEX_ENTRIES: 6 low-half cells (clockwise from north), then
-# 6 high-half cells in the same axis order.
-def _half_entries(double: bool) -> list[tuple[str, str, bool]]:
-    mid = "_double" if double else ""
-    return [
-        (f"{label}{mid}_{'high' if high else 'low'}_half", edge, high)
-        for high in (False, True)
-        for label, edge in SLOPE_HEX_ENTRIES
-    ]
-
-
-SLOPE_HEX_HALF_ENTRIES:        list[tuple[str, str, bool]] = _half_entries(double=False)
-SLOPE_HEX_HALF_DOUBLE_ENTRIES: list[tuple[str, str, bool]] = _half_entries(double=True)
+# The low edges of the slopes, clockwise from north as in the engine's
+# `way_writer.cc::slope_keys`.
+SLOPE_EDGES = ("N", "NE", "SE", "S", "SW", "NW")
 
 
 # ---- Hex tile geometry ----------------------------------------------------
