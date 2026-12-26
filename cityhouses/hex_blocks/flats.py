@@ -434,7 +434,8 @@ def piers(model, fr, spec, plain):
     for end in (-1, 1):
         end_wall(two, end, -8, 24, top, gable, [], frames)
         two.wall(end, 32 * end, 24, 32, porch - 20, high, "wall")
-        two.wall(end, 32 * end, 12, 24, top, high, "wall")
+        if high > top:
+            two.wall(end, 32 * end, 12, 24, top, high, "wall")
     plain_top = Side(model, fr, paint, plain=plain)
     if gable:
         # Over a pier the slope ends at the slab that covers it.

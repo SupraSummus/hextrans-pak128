@@ -186,7 +186,7 @@ def cut(poly, depth):
     """The part of the convex `poly` where the linear `depth` is positive."""
     kept = []
     for q, r in zip(poly, poly[1:] + poly[:1]):
-        m, n = depth(q), depth(r)
+        m, n = round(depth(q), 9), round(depth(r), 9)
         if m >= 0:
             kept.append(q)
         if m * n < 0:
@@ -264,8 +264,8 @@ class Body:
         foot = body.get("foot", 0.0)
         self.middle = tuple(sum(v) / len(outline) for v in zip(*outline))
         for i, w in enumerate(walls_of(outline)):
-            if i in body.get("open", ()):
-                continue
+            if i in body.get("open", ()) or foot == self.top:
+                continue    # there is only a roof
             self.face([(w.c, foot), (w.d, foot), (w.d, self.top),
                        (w.c, self.top)], paint[body["wall"]],
                       (self.middle, foot), self.wall(i, w))
@@ -455,7 +455,7 @@ class Body:
         # A hip over a gable is the slope of a wall further out.
         slopes += [sides[i].moved(float(np.interp(self.top + up, hs, ds)))
                    for i, up in roof.get("clips", ())]
-        low = self.middle, self.top
+        low = self.middle, self.top - 9
 
         def high(q):
             return float(np.interp(min(w.depth(q) for w in slopes), ds, hs))

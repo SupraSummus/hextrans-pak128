@@ -58,8 +58,9 @@ def vessel(model, s, p, r, z0, z1, colour, *, hoops=2, cap=None, stain=None,
         material = None
     add_frustum(model, FR, s, p, r, r, z0, z1, colour, n=22, material=material,
                 side_shader=stain and rusted(colour, stain, z1))
-    add_frustum(model, FR, s, p, r * 1.03, r * 0.15, z1, z1 + rise * r,
-                cap or shade(colour, 1.05), n=22, material=material)
+    if rise:
+        add_frustum(model, FR, s, p, r * 1.03, r * 0.15, z1, z1 + rise * r,
+                    cap or shade(colour, 1.05), n=22, material=material)
     for k in range(1, hoops + 1):
         z = z0 + (z1 - z0) * k / (hoops + 1)
         add_frustum(model, FR, s, p, r * 1.04, r * 1.04, z - 0.014,

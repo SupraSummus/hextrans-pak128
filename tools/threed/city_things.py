@@ -360,8 +360,11 @@ def streaked(fr: Frame, at, colour, stain, top, deep):
 
 def turned(model, fr: Frame, at, z, *, profile, colours, steel=False, n=20):
     """Round, as from a lathe: the rings `(r, z)` of its `profile`, from the
-    foot up, and between each two a colour."""
+    foot up, and between each two a colour.  A step straight out or in is
+    the underside of a part, or the top of one, which has it already."""
     for (r0, z0), (r1, z1), c in zip(profile, profile[1:], colours):
+        if z0 == z1:
+            continue
         add_frustum(model, fr, *at, r0, r1, z + z0, z + z1, c, n=n,
                     material=METAL if steel else None)
 

@@ -120,7 +120,7 @@ def flat_block(model, fr: Frame, s0, s1, p0, p1, top, wall, *, z0=0.0,
     c = wall_colour or (190, 186, 176)
     add_block(model, fr, s0, s1, p0, p1, z0, top, c, side_shader=wall,
               top_shader=felt(fr, roof))
-    for a in walls_of(s0, s1, p0, p1, 0.028):
+    for a in walls_of(s0, s1, p0, p1, 0.028) if parapet else ():
         add_block(model, fr, *a, top, top + parapet, trim or c)
 
 
