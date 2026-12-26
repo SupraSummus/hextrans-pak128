@@ -141,7 +141,10 @@ The rear views of pak128 were often drawn from higher up than its side views,
 so a cab stands lower behind its load in the model than there.
 The drum of a concrete mixer is a barrel of one width
 (`mja-ScaniaP420_concretemixer`),
-and a single stake (`Sentinel_Wood_Lorry`) stands in the middle of the deck.
+a single stake (`Sentinel_Wood_Lorry`) stands in the middle of the deck,
+the Talgo coaches (`TalgoRegionalCar`) are drawn in at their ends
+more than pak128's,
+and the bonnet of `SK_Mail_Truck_1` is a wedge.
 Each coach is lit as its own drawing (`measure.daylight`),
 so one may be a little brighter in the sun than the next.
 Next move: let `measure.end_walls` raise a section
@@ -168,40 +171,6 @@ a factor by height, by turn or by the place in a part
 lifts the share of pixels with the right colour from 54 to 55 % at most.
 Next move: add the missing parts to a vehicle that looks bare.
 
-**What the steam engines miss.**
-The parts of `steam.py` are plain, where pak128 shades each pixel:
-the wheels have no spokes and there is one rod where it drew two or three.
-`JNR_C62`, `JNR_D51`, `RVg-2-4-0`, `vsys_garatt_1` and `Fragolina_Nera`
-stay measured, as they look more like pak128's so,
-though `Fragolina_Nera` has a hole in its front
-and the lamps on the faces of the two `JNR` are faint.
-Next move: write a face for the two `JNR` with `steam.face`,
-over their measured body.
-
-**Small things on measured vehicles.**
-The empty bulk wagons look nearly full,
-and the bonnet of `SK_Mail_Truck_1` is a wedge
-(written in parts it lost more than it won).
-Next move: find why `goods.refined` keeps the floor of a bulk wagon high.
-
-**What the heads of trains miss.**
-The ends and roofs of `heads.py` are square, where pak128 rounds them
-with a lane of another shade along either edge,
-so a head stands a pixel over its coach on the slant (`Eurostar-E320`).
-Next move: let `heads.body` cut the edge of the roof by a bevel,
-as `body.build` does for the coaches.
-
-**What the measured coaches miss.**
-The Talgo coaches (`TalgoRegionalCar`, `TalgoExpressMail`)
-are drawn in at their ends more than pak128's,
-the cars of the `BR-373` have lost the stripes across their roof,
-the door of the `IPE3-407` cars shows only below the windows,
-a dome (`DB_ADm101`, `Budd_Lounge`) is a low block,
-`SMC_XT-300_Toasted_Duck` has one pantograph of two
-and `SMC_XT-500_Hot_Duck` no green lamps.
-Next move: print what `measure.corner` reads for the Talgo coaches,
-whose ends are square in pak128's side view.
-
 **The two sides of a drawing lie apart.**
 pak128 drew the views `ne` and `sw` of most vehicles
 up to 13 pixels from where the other says the vehicle is.
@@ -222,15 +191,6 @@ A mark is kept if a second view shows it too (`measure_plane.marked`),
 so the star on the fin of the IL-76 is on one side only.
 Next move: a mark of its own in the spec, as `lamps` are:
 a text with its place and colour, drawn a pixel wide in every heading.
-
-**What the aircraft miss.**
-The engines of the 747s stand a little too far out and look too large,
-and the hump ends in a step
-(`SAC-Boeing_747-200P_128_set`).
-The tailplane of `SAC-Airbus_A380-800C_128_set`
-is as deep at its tip as at its root, where pak128's tapers.
-Next move: read the edges of the tailplane from the view behind too,
-where the wing does not hide them.
 
 **The walls at the ends of a vehicle are read in two ways.**
 For ships `measure.walls_and_roofs` asks the drawing with the model over it

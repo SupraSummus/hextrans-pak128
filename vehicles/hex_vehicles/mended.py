@@ -139,6 +139,8 @@ VEHICLES = {
     "T_110B": Mended(eaves={1: (204, 58, 34)}),
     "Marks-Deltic": Mended(wide={1: 1}),
     # What stands on them.
+    **{name: Mended(more=(box(YELLOW, s, s + 0.6, 2, 9.2, 10.2),))
+       for name, s in (("JNR_C62", 23), ("JNR_D51", 21))},
     **{f"BR-373_{car}": Mended(more=(
         box((20, 24, 28), -21.5, 25.5, 1.2, 11, 11.3),
         box((10, 10, 12), 0.6, 3, 11.6, 11, 11.3),
