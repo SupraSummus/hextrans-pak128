@@ -42,8 +42,8 @@ def lettering(m):
 
 def rails(m):
     """Two gaps along the sides of the bed."""
-    return [box("gap", m.tail + 0.5, m.back - 1, m.wide + 0.2,
-                m.boot - by, m.boot - by + 0.9) for by in (0.9, 2.6)]
+    return [box("gap", m.tail + 0.5, m.back - 1, 0.4, m.boot - by,
+                m.boot - by + 0.9, p=m.wide / 2) for by in (1.4, 3.1)]
 
 
 def stripe(m):
@@ -122,7 +122,7 @@ SHAPES = [
     shape(pickup, "PMNV_Pickup_0 PMNV_Pickup_1", sills, sill=(0, 56, 128)),
     shape(pickup, "PMNV_Pickup_2 PMNV_Pickup_3", sills, sill=(0, 56, 128)),
     shape(pickup, "mhz_old_car_2", rails, glass=(160, 160, 160),
-          gap=(32, 24, 24)),
+          bed=(104, 16, 16), gap=(32, 24, 24)),
     shape(pickup, "mhz_old_car_3", stripe, glass=(96, 96, 96),
           bed=(180, 132, 80), blue=(3, 11, 188)),
     shape(pickup, "ms1_carrybrown ms_carry_brown ms_carry_white"
