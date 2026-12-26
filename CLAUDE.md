@@ -142,6 +142,10 @@ where the tree breaks one, that is debt.
   and CI's `rebake-constant` job checks for the same bytes.
   So a baker uses `render.dot` and `render.unit`,
   not `np.dot` or `np.linalg.norm`, whose last bit depends on the CPU.
+  Edges may run through the middle of a pixel:
+  `raster.c` decides which side shows, so a model rounds nothing against it.
+  `PAK_REDRAW=true` draws every picture again with shaken vertices
+  and fails at one that hangs on rounding.
 - **Unchanged models are not rendered again** (`tools/threed/render_cache.py`).
   An edit to a function renders again only the models that use it,
   so split modules by subject, not for the cache.
