@@ -39,13 +39,13 @@ from tools.threed import named
 from tools.threed.special_colours import (
     LAMP_RED, LAMP_WHITE, LAMP_YELLOW, PLAYER, lit)
 
-from . import body, parts
+from . import parts
 from .loads import CAN, LID, LOADS, churns
 from .parts import axles, box, hull, text
 
 SPECS = Path(__file__).with_name("specs")
 LIGHT = [[0.88, 1.12], [0.88, 1.08]]    # the usual of the measured ones
-SUNLIGHT = body.sunlight(LIGHT)
+SUNLIGHT = parts.sunlight(LIGHT)
 LAYER = 0.01            # of paint, in pixels
 TOP = 99                # over any roof
 EAVES = 0.2             # of a roof over the walls
@@ -55,7 +55,8 @@ UNDER = 0.35            # darker, what faces the ground
 # near edge of it hides their tops.
 RAIL = 32.3
 BROW = 1                # of the wall over a pane
-GAP = 0.7               # the shade of a paint between two logs
+# of a paint between two logs, and of every other cloth of a sail
+SHADES = {"gap": 0.7, "fold": 0.92}
 # what a paint is if the vehicle does not say, wood as pak128 loads it
 PAINTS = {"black": (12, 12, 12), "tyre": (12, 12, 12), "hub": (120, 120, 120),
           "glass": (77, 77, 77), "churn": CAN, "lid": LID, "red": LAMP_RED,
@@ -650,17 +651,22 @@ def described(name) -> dict:
     return named.described(name, written(), own_only=("turned",))
 
 
+def present(spec, goods):
+    """The parts it has when it carries these goods, or nothing."""
+    hidden = "load" if goods is None else "empty"
+    return [(name, k) for name, k in spec.items() if isinstance(k, dict)
+            and name.split("_")[0] not in ("paints", hidden)
+            and k.get("of", goods) == goods]
+
+
 def parts_of(spec, goods) -> list:
     turn = spec.get("turned", False)
     out, whole = [], {"goods": goods} | {
         k: spec[k] for k in ("from", "to", "wide", "lift") if k in spec}
-    hidden = "load" if goods is None else "empty"
-    for name, k in spec.items():
-        what = name.split("_")[0]
-        if isinstance(k, dict) and what not in ("paints", hidden) \
-                and k.get("of", goods) == goods:
-            out += (GEAR.get(what) or KINDS[k.get("kind", "shell")])(
-                whole | painted(name, behind(k) if turn else k, spec))
+    for name, k in present(spec, goods):
+        out += (GEAR.get(name.split("_")[0])
+                or KINDS[k.get("kind", "shell")])(
+            whole | painted(name, behind(k) if turn else k, spec))
     far, up = spec.get("shift", 0), spec.get("lift", 0)
     out = [[paint, *([s + far, wide, low + up, high + up]
                      for s, wide, low, high in ends), more]
@@ -721,15 +727,19 @@ def sunlight(paint, own, normal, sun):
 def model(name, goods=None):
     """The model of a vehicle, empty or with these `goods`."""
     spec = described(name)
+    return painted_parts(spec, parts_of(spec, goods))
+
+
+def painted_parts(spec, found) -> parts.Body:
     own = PAINTS | {n: colour(p) for n, p in spec["paints"].items()}
-    own |= {f"{n} gap": lit(paint, GAP) for n, paint in own.items()}
+    own |= {f"{n} {way}": lit(paint, share) for n, paint in own.items()
+            for way, share in SHADES.items()}
     wear = spec.get("wear", 0)
     paints = {n: worn(p, spec.get("soot", wear) if n == "roof" else wear)
               for n, p in own.items()}
     paints |= {f"load {of}": shades if "heap" not in own else tuple(
         lit(own["heap"], 1 + 0.1 * way) for way in range(-3, 3))
         for of, shades in LOADS.items()}
-    found = parts_of(spec, goods)
     m = parts.Body()
     m.shown = sunlight
     # letters and what has a shade for every way it faces are not grained

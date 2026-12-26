@@ -1,7 +1,7 @@
 """Bakes every vehicle and private car for the hex grid, in twelve
 headings each, from what is in `specs/`.  A `.toml` there says what parts a
-vehicle has (`named.py`), and all are to be written so.  Of the ships and
-aircraft the `.json` hold measured sections (`measure.py`).
+vehicle has (`named.py`, and `afloat.py` for ships), and all are to be
+written so.  Of the aircraft the `.json` still holds measured sections.
 
     python3 -m vehicles.hex_vehicles.scene            # all of them
     python3 -m vehicles.hex_vehicles.scene citycars   # one directory
@@ -17,7 +17,7 @@ from tools.threed import jobs
 from tools.threed.sprite_diff import Sprite
 from tools.threed.sprite_kit import bake_headings, objects
 
-from . import bikes, named, plane, sail, ship
+from . import afloat, bikes, named, plane
 from .loads import churned, goods_of
 
 HERE = Path(__file__).resolve().parent
@@ -41,17 +41,7 @@ FAMILIES = {
 
 
 # What is of parts too thin to be found in a drawing.
-BY_HAND = {**{name: partial(sail.model, name) for name in sail.SHIPS},
-           **{name: partial(bikes.model, name) for name in bikes.BIKES}}
-
-
-def model(family: str, keys, spec):
-    """The model of one state of an object: `keys` of its `.dat`, `spec`
-    from its measurements."""
-    name = keys["name"]
-    if family == "vehicles/airplanes":
-        return plane.build(name, spec)
-    return ship.model(name, spec)
+BY_HAND = {name: partial(bikes.model, name) for name in bikes.BIKES}
 
 
 def states_of(family: str, keys, specs) -> dict:
@@ -63,9 +53,10 @@ def states_of(family: str, keys, specs) -> dict:
                 if any(k.startswith(key) for k in keys)}
     if name in named.written():
         empty = "image" if family == "citycars" else "emptyimage"
-        return {key: partial(named.model, name, goods) for key, goods in
+        of = afloat if "ships" in family else named
+        return {key: partial(of.model, name, goods) for key, goods in
                 {empty: None, **goods_of(keys)}.items()}
-    return {key: partial(model, family, keys, spec)
+    return {key: partial(plane.build, name, spec)
             for key, spec in specs.get(name, {}).items()}
 
 
@@ -97,7 +88,7 @@ def group(family: str, keys) -> str:
     if stem == "rail-psg+mail":
         return "multiple units" if powered else "coaches"
     if stem.startswith("ships"):
-        return "sailing ships" if keys["name"] in sail.SHIPS else "ships"
+        return "ships"
     return {"rail-cargo": "goods wagons", "road-psg+mail": "buses",
             "road-cargo": "lorries" if powered else "lorry trailers",
             "road-horses": "horses", "citycars": "private cars",

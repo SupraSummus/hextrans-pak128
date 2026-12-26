@@ -4,7 +4,7 @@ their numbers; a window is a box a little wider than the wall it is on.
 
 A part is `[paint, back, front]`, with a dict of what it has besides:
 
-`paint`         its name, until `named.model` looks it up
+`paint`         its name, until `named.painted_parts` looks it up
 `back`, `front` a cross-section each, `[s, width, bottom, top]`, `s`
                 forwards from the point the engine moves
 `r`             how round its long edges are, from 0, a box, to 1
@@ -200,3 +200,30 @@ def put(m: Body, parts) -> None:
             m.solid(back, front, paint)
             for i in range(1, len(back) - 1):
                 m.face(back[[0, i, i + 1]], paint, front.mean(0))
+
+
+def sunlight(shares):
+    """The light on a vehicle whose drawings show its flanks and its ends,
+    `shares` of either, as bright turned away from the sun and towards it,
+    where the side view shows them as painted: `Body.shown`."""
+    def light(own, normal, sun):
+        x, y, z = normal
+        flat = math.hypot(x, y)
+        if flat < 1e-6:
+            return 1.0
+        towards = -(x * sun[0] + y * sun[1]) / flat / math.hypot(*sun[:2])
+        away, facing = shares[int(abs(own[0]) > abs(own[1]))]
+        half = math.sqrt(0.5)       # of the way: a wall square to the camera
+        wall = away + (1.0 - away) * max(towards, 0.0) / half \
+            if towards < half else \
+            1.0 + (facing - 1.0) * (towards - half) / (1.0 - half)
+        return wall + (1.0 - wall) * max(z, 0.0)
+
+    def shown(paint, own, normal, sun):
+        share = light(own, normal, sun)
+        if abs(share - 1.0) > 0.05 and len(set(paint)) == 1:
+            # The greys that do not darken at night are paint here, which
+            # pak128 shaded as any other.
+            paint = (*paint[:2], paint[2] - (paint[2] > 0))
+        return lit(paint, share)
+    return shown
