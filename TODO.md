@@ -357,7 +357,7 @@ tried on `Edmund_Fitzgerald` first.
 The strokes of `landscape/trees/hex_trees` are never smaller
 than a few pixels of pak128,
 so what it strewed in single pixels is not in the model:
-the haze of twigs round the bare `tree024` and `tree032`,
+the haze of twigs round the bare `tree024`,
 the white specks of bark all over the crown of `tree082`.
 Next move: measure how many single pixels a layer has and their colour,
 and let `plants.grow` strew as many.
@@ -457,17 +457,3 @@ so no place on the plot fits all of them, and `square_diff` counts it
 as a wrong shape.
 Next move: let `square_diff.measured` try shifts of a few pixels
 and report the best one beside the score.
-
-**The bare trees of a yard are brown, pak128's are white with frost.**
-`trees.TWIGS` is one colour for every bare crown,
-but round the headquarters `HQ1` to `HQ3` pak128 drew them frosted.
-Next move: let `tree` take the colour of its twigs,
-and give those three a white one.
-
-**The pillars of bridges score low, and nobody knows why.**
-`square_diff` gives most `pillar[s]` a shape of 0.2 to 0.6:
-pak128 draws them higher on the tile than ours,
-and the arch of `water_bridge` runs along the other axis there.
-Either the comparison lays them wrongly or the pillars are wrong.
-Next move: put a tall `rail_060_bridge` and a `water_bridge` in the game
-(`ingame_check --place bridge narrow`) and see whether they meet the deck.

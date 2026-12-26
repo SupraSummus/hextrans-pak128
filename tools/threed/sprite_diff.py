@@ -32,7 +32,7 @@ from PIL import Image, ImageDraw
 
 from tools.bake_all import modules
 
-from .old_sheets import Directory, without_shadow
+from .old_sheets import Directory
 from .sprite_kit import SQUARE_ANGLES, Body
 from .square_diff import GRASS, closeness, difference, score, tiled
 
@@ -44,6 +44,7 @@ class Sprite(NamedTuple):
     name: str
     key: str            # of its images in the old `.dat`; `%s` a direction
     build: Callable[[], Body]
+    view: Callable = Directory.view     # `(rgb, drawn)` of a cell of them
 
     def __str__(self):
         state = self.key.split("[%s]")[0]
@@ -57,7 +58,8 @@ def directory(folder: str, cell: int):
     return old, {keys["name"]: keys for keys in old.objects()}
 
 
-def drawn_views(old: Directory, keys, key: str) -> dict[str, np.ndarray]:
+def drawn_views(old: Directory, keys, key: str, view=Directory.view,
+                ) -> dict[str, np.ndarray]:
     """Direction -> the original as RGBA, of the views that were drawn:
     a sheet may name one image for two directions."""
     refs: dict[str, str] = {}
@@ -67,9 +69,7 @@ def drawn_views(old: Directory, keys, key: str) -> dict[str, np.ndarray]:
             refs[h] = ref
     out = {}
     for h, ref in refs.items():
-        rgb, drawn = Directory.view(old, ref)
-        if "%s" not in key:
-            drawn = without_shadow(rgb, drawn)
+        rgb, drawn = view(old, ref)
         if drawn.any():
             out[h] = np.dstack([rgb, 255 * drawn]).astype(np.uint8)
     return out
@@ -77,7 +77,8 @@ def drawn_views(old: Directory, keys, key: str) -> dict[str, np.ndarray]:
 
 def views_of(sprite: Sprite) -> dict[str, np.ndarray]:
     old, objects = directory(sprite.folder, sprite.cell)
-    return drawn_views(old, objects[sprite.name], sprite.key)
+    return drawn_views(old, objects[sprite.name], sprite.key,
+                       sprite.view)
 
 
 @functools.lru_cache(64)

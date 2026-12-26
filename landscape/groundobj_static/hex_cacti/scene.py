@@ -16,6 +16,7 @@ import numpy as np
 from landscape.trees.hex_trees import plants
 from tools.threed.bespoke import bake_distinct
 from tools.threed.building_kit import rewrite_images
+from tools.threed.old_sheets import Directory
 from tools.threed.sprite_diff import Sprite
 from tools.threed.sprite_kit import Body
 
@@ -111,7 +112,7 @@ def models():
 
 def originals() -> list[Sprite]:
     return [Sprite("cacti", "landscape/groundobj_static", 128, name,
-                   f"image[0][{k}]", partial(copy, body))
+                   f"image[0][{k}]", partial(copy, body), Directory.plant)
             for name, bodies in models() for k, body in enumerate(bodies)]
 
 
