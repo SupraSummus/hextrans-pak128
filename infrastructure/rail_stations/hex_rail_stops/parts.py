@@ -6,7 +6,7 @@ import numpy as np
 from tools.threed.plot import PLOT, box, limb, on_wall, plate
 from tools.threed.props import along
 from tools.threed.solids import Frame, add_block, add_face
-from tools.threed.special_colours import LAMPS, PLAYER
+from tools.threed.special_colours import LAMP_WHITE, PLAYER
 from tools.threed.textures import yard
 from tools.threed.through_stop import TRACK, Reach, slab
 
@@ -15,7 +15,7 @@ Z = 0.05
 PALE, STONE = (208, 200, 200), (178, 176, 170)
 SIDE = (146, 144, 140)
 MAROON, SIGN = (100, 40, 42), (212, 204, 52)
-BLACK, LIGHT = (20, 20, 22), LAMPS[10]
+BLACK, LIGHT = (20, 20, 22), LAMP_WHITE
 
 
 def platforms(under, over, fr: Frame, reach: Reach, colour, *,

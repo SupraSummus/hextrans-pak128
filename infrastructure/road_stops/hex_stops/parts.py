@@ -15,7 +15,7 @@ from tools.threed.plot import PLOT, box, limb, plate
 from tools.threed.props import along, lean_to, rect, ribbed
 from tools.threed.render import LIT, Material
 from tools.threed.solids import Frame, add_block, add_face
-from tools.threed.special_colours import LAMPS, PLAYER
+from tools.threed.special_colours import LAMP_YELLOW, PLAYER
 from tools.threed.textures import sheeting, weathered, yard
 from tools.threed.through_stop import Reach, slab, spaced
 
@@ -226,7 +226,7 @@ def canopy(model, f: Frame, reach: Reach, *, glass, foot, post):
              w=0.013)
         limb(model, f, [(0.565, p, 0.31), (0.53, p, 0.31)], 0.012, KERB)
         add_block(model, f, 0.5, 0.535, p - 0.014, p + 0.014, 0.285, 0.302,
-                  LAMPS[2])
+                  LAMP_YELLOW)
         if k:
             seat(model, f, 0.52, (posts[k - 1] + p) / 2, BENCH)
     if post:

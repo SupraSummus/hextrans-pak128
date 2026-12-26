@@ -6,7 +6,7 @@ from tools.threed.plot import limb, on_wall, plate
 from tools.threed.props import shade
 from tools.threed.render import LIT
 from tools.threed.solids import Frame, add_block, add_face, ngon
-from tools.threed.special_colours import LAMPS
+from tools.threed.special_colours import LAMP_YELLOW, WINDOW, WINDOW_LILAC
 from tools.threed.textures import cloud, masonry, seams
 
 from .shell import (
@@ -15,7 +15,7 @@ from .shell import (
 BRICK, FRAME = (212, 100, 92), (112, 26, 24)
 PANEL = (172, 50, 46)
 SHEET = (130, 122, 104)
-DULL, PANE, LAMP = LAMPS[0], LAMPS[11], LAMPS[2]
+DULL, PANE, LAMP = WINDOW, WINDOW_LILAC, LAMP_YELLOW
 IRON, BLUE = (22, 26, 26), (62, 112, 146)
 W, P0, P1 = 0.455, -0.6, 0.46
 EAVE, RIDGE = 0.45, 0.67

@@ -4,9 +4,9 @@ they are built like the motorcycles of the pedestrians."""
 from __future__ import annotations
 
 from tools.threed.riders import STEEL, TYRE, motorcycle, rider, ring
+from tools.threed.special_colours import LAMP_YELLOW as LAMP
 from tools.threed.sprite_kit import Body
 
-LAMP = (255, 255, 83)
 UPRIGHT = {"back": 0.064, "arm": 0.008}      # how they sit
 
 

@@ -8,9 +8,9 @@ from . import own
 from .kinds import beetle, open_car, pickup, saloon, vintage
 from .parts import box, hull
 from .shapes import shape
+from tools.threed.special_colours import LAMP_WHITE, LAMP_YELLOW as YELLOW
 
 WINDOW = (87, 101, 111)         # lit at night
-YELLOW = (255, 255, 83)
 WHITE = (222, 222, 226)
 ORANGE = (196, 80, 14)
 
@@ -153,7 +153,7 @@ SHAPES = [
           cross=(252, 62, 18), panel=(255, 255, 128), mark=(107, 57, 255)),
     shape(own.army_lorry, "VS_T-813-cammo"),
     shape(own.container_lorry, "PMNV_car_0 PMNV_car_1",
-          white=(227, 227, 255)),
+          white=LAMP_WHITE),
     shape(own.dust_cart, "RVg_dumptruck_1", cab=WHITE, roof=WHITE),
     shape(own.dust_cart, "RVg_dumptruck_2", cab=WHITE, roof=WHITE,
           skirt=(96, 150, 96), low=(130, 170, 130)),

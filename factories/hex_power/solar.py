@@ -14,7 +14,7 @@ from tools.threed.props import (
     along, lying_tank, motorcar, plot_of, ring_solid, shade)
 from tools.threed.render import GLASS, LIT, Model, unit
 from tools.threed.solids import add_block, add_face, add_prism, add_spheroid
-from tools.threed.special_colours import LAMPS
+from tools.threed.special_colours import LAMP_RED
 from tools.threed.textures import (
     cloud, felt, masonry, render_coat, seams, sheeting)
 
@@ -169,7 +169,7 @@ def solar_tower():
     s, p = -0.05, -1.62
     limb(model, FR, [(s, p, 2.05), (s, p, 2.88)], 0.02, (250, 250, 250))
     for z in (2.38, 2.65, 2.87):
-        add_spheroid(model, FR, s, p, z, 0.014, LAMPS[3], rings=3, n=6,
+        add_spheroid(model, FR, s, p, z, 0.014, LAMP_RED, rings=3, n=6,
                      material=LIT)
     for a in (-100, 0, -50, 130):
         aerial(model, along(FR, s, p, a), 0.045, 0.0, 2.52, 0.045, 0)

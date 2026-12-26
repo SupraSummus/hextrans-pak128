@@ -19,10 +19,10 @@ from tools.threed.plot import (
 from tools.threed.props import lifted, shade
 from tools.threed.render import LIT, engine_z_per_step, unit
 from tools.threed.solids import Frame, add_block, add_face, add_frustum
-from tools.threed.special_colours import LAMPS
+from tools.threed.special_colours import LAMP_YELLOW
 from tools.threed.textures import masonry, yard
 
-LAMP = LAMPS[2]
+LAMP = LAMP_YELLOW
 STONE, COPING = (178, 173, 158), (188, 186, 168)
 RAIL = (112, 108, 116)
 IRON = (34, 32, 34)

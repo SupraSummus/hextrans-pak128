@@ -5,6 +5,7 @@ from __future__ import annotations
 import math
 
 from .sprite_kit import Body
+from .special_colours import LAMP_YELLOW
 
 SKIN, STEEL, TYRE = (240, 180, 144), (150, 150, 154), (24, 24, 26)
 
@@ -60,7 +61,7 @@ def motorcycle(paint, top, legs, hair=(142, 104, 8), **build) -> Body:
     m.box(0.06, 0.11, -0.013, 0.013, 0.07, 0.078, paint)
     m.bar((0.085, 0.0, 0.036), (0.055, 0.0, 0.108), 0.014, STEEL)
     m.bar((0.052, -0.036, 0.108), (0.052, 0.036, 0.108), 0.009, STEEL)
-    m.box(0.066, 0.074, -0.01, 0.01, 0.084, 0.10, (255, 255, 83))
+    m.box(0.066, 0.074, -0.01, 0.01, 0.084, 0.10, LAMP_YELLOW)
     m.bar((-0.10, -0.022, 0.03), (0.0, -0.022, 0.03), 0.012, STEEL)
     rider(m, hair, top, legs, (-0.03, 0.08), (0.048, 0.112), 0.01,
           **build)

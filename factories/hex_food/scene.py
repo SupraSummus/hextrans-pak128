@@ -23,7 +23,7 @@ from tools.threed.render import LIT, Model
 from tools.threed.sites import Site, main
 from tools.threed.solids import (
     Frame, add_block, add_face, add_frustum, add_prism, add_solid, add_spheroid)
-from tools.threed.special_colours import LAMPS
+from tools.threed.special_colours import LAMP_RED
 from tools.threed.textures import cloud, felt, gravelled, masonry, yard
 
 FACTORIES_DIR = Path(__file__).resolve().parent.parent
@@ -149,7 +149,7 @@ def grain_mill() -> tuple[Model, tuple]:
                 SOOT, n=8)
     add_beam(model, fr.world(-0.78, 0.18, top), fr.world(-0.78, 0.18, 1.22),
              0.014, (240, 240, 240))
-    add_spheroid(model, fr, -0.78, 0.18, 1.23, 0.013, LAMPS[3], rings=3, n=6,
+    add_spheroid(model, fr, -0.78, 0.18, 1.23, 0.013, LAMP_RED, rings=3, n=6,
                  material=LIT)
 
     brick_stack(model, fr, -1.42, -0.06, ((1.1, 0.082), (1.55, 0.068),

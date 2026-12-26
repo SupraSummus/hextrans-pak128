@@ -6,14 +6,16 @@ from tools.threed.plot import box, limb, on_wall, paved, plate
 from tools.threed.props import along, rect, wheels
 from tools.threed.render import LIT
 from tools.threed.solids import Frame, add_block, add_face, add_frustum
-from tools.threed.special_colours import LAMPS
+from tools.threed.special_colours import (
+    GREYS, LAMP_WHITE, LAMP_YELLOW, WINDOW, WINDOW_GREY, WINDOW_LILAC)
 from tools.threed.textures import yard
 
 PAVING = (204, 202, 194)
 BLIND = (264, 230, 174)
 # Glass and lamps have the colours the engine lights at night.
-SLATE, _, YELLOW, _, _, DIM, ASH, GREY, PALE, BRIGHT, MILK, LILAC, DUSK = \
-    LAMPS[:13]
+SLATE, YELLOW, MILK, LILAC, DUSK = \
+    WINDOW, LAMP_YELLOW, LAMP_WHITE, WINDOW_LILAC, WINDOW_GREY
+DIM, ASH, GREY, PALE, BRIGHT = GREYS
 BLACK, WHITE = (34, 34, 36), (236, 236, 230)
 H = 0.615                       # half of a house that fills the plot
 

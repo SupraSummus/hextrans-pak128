@@ -19,6 +19,7 @@ from tools.threed import way_surface as ws
 from tools.threed.frame import Frame
 from tools.threed.render import LIT, dot
 from tools.threed.solids import add_block, add_roof, add_solid
+from tools.threed.special_colours import LAMP_YELLOW
 from tools.threed.stonework import BLOCKS
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -29,7 +30,7 @@ GRAVEL, DARK = (148, 156, 134), (52, 44, 40)
 RAIL, BAR = (110, 162, 214), (205, 246, 255)
 SLATE, DOOR, PANE = (150, 148, 150), (62, 118, 164), (92, 108, 116)
 FRAME, STEP = (74, 42, 40), (176, 174, 172)
-BUSH, POLE, GLOW = (104, 80, 66), (190, 190, 190), (255, 255, 83)
+BUSH, POLE, GLOW = (104, 80, 66), (190, 190, 190), LAMP_YELLOW
 WATER = ws.WATER
 WHITE, BLACK = (236, 236, 232), (36, 36, 40)
 HALF_W = 0.45

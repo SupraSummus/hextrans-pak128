@@ -13,6 +13,7 @@ from tools.threed.plot import limb
 from tools.threed.props import lifted
 from tools.threed.render import LIT, Material, Model
 from tools.threed.solids import Frame, add_block, add_face
+from tools.threed.special_colours import LAMP_YELLOW
 from tools.threed.textures import _all, _cells, _z, cloud
 from tools.threed.through_stop import Reach, spaced
 
@@ -23,7 +24,7 @@ STONE, SKIRT = (178, 174, 172), (156, 150, 148)
 RIM, PALE, TILE = (250, 250, 250), (218, 218, 218), (232, 226, 216)
 DARK = (74, 74, 74)
 RAISED = 0.1, 0.018              # the far and the near platform
-LILAC, YELLOW = (190, 172, 212), (255, 255, 83)
+LILAC, YELLOW = (190, 172, 212), LAMP_YELLOW
 # Under the vault the lamps light all sides alike, in the cut half less.
 GLOW, SHINE = Material(glow=0.9), Material(glow=0.7)
 FOOT, OUT, TOP, CUT = -0.47, -0.55, 0.555, 0.15

@@ -30,7 +30,8 @@ from tools.threed.sites import Site, main
 from tools.threed.snow import kept_clear
 from tools.threed.solids import (
     add_block, add_face, add_frustum, add_prism, add_solid, add_spheroid)
-from tools.threed.special_colours import LAMPS
+from tools.threed.special_colours import (
+    LAMPS, LAMP_GREEN, LAMP_WHITE, LAMP_YELLOW, WINDOW)
 from tools.threed.square_diff import sides
 from tools.threed.textures import (
     felt, foliage, masonry, render_coat, seams, yard)
@@ -52,7 +53,7 @@ FR = turned_frame(COLUMN_DIMS, 90)      # `p` to the right of `s`, the front
 COLUMN = (FR, 1.24, 0.62)
 OUT = 2.0       # past the edges, for what the paving carries on
 PEBBLES = (128, 132, 114)
-WINDOW, LEMON, LIME, TUBE = (LAMPS[k] for k in (0, 2, 4, 10))
+LEMON, LIME, TUBE = LAMP_YELLOW, LAMP_GREEN, LAMP_WHITE
 
 
 def pebbled(paving, *beds):

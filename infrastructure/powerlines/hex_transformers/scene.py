@@ -24,7 +24,7 @@ from tools.threed.signs import picture
 from tools.threed.sites import scaled
 from tools.threed.solids import (
     Frame, add_block, add_face, add_frustum, add_solid)
-from tools.threed.special_colours import PLAYER
+from tools.threed.special_colours import LAMP_RED as RED, PLAYER
 from tools.threed.square_diff import TILE, View
 from tools.threed.textures import masonry
 from tools.threed.wires import WIRE, bar, runs
@@ -39,7 +39,6 @@ TURN = 60
 HALF = 0.49                 # of the plot
 
 WIRE_RGB = PLAYER[0][2]
-RED = (255, 33, 29)
 IRON_RGB = (66, 62, 34)     # of the gantries
 POLE_RGB = (40, 36, 26)
 GREEN, RIB_GREEN, BRICK = (26, 152, 118), (14, 104, 82), (134, 72, 50)

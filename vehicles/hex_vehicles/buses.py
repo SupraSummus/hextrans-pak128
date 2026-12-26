@@ -8,6 +8,7 @@ from .kinds import saloon
 from .lorries import bonnet, lamps
 from .parts import box
 from .shapes import made, on, shape, wheels
+from tools.threed.special_colours import LAMP_YELLOW
 
 
 def body(s0, s1, waist, eaves, up=0.9, low=2.8):
@@ -63,7 +64,7 @@ SHAPES = [
                bonnet(1, 7.4, 7.4, 6.6, 4.5), lamps(-22, 7.4, 2.8, 1.8)),
           "S_Kroytor_Gaz-3", glass=(87, 101, 111), post=(214, 214, 214),
           roof=(228, 228, 228), band=(170, 170, 166),
-          grille=(206, 206, 206), hub=(107, 107, 107), head=(255, 255, 83),
+          grille=(206, 206, 206), hub=(107, 107, 107), head=LAMP_YELLOW,
           tyre=(20, 20, 20)),
     shape(made(10, wheels(-12.5, 7.5), body(-18, 5, 9.6, 13),
                panes(-17, 7, 3, 9.8, 12.6, 2.2),
