@@ -30,8 +30,8 @@ those of the spec's `paint`, by name.
     courses   `(z, height, out, colour)`: ledges all round
     rail      `(height, colour)`: a balustrade round the top, but where it
               is open
-    windows   `on` each of the walls numbered, `at` from their left ends, at
-              the height `z` or each of a list, `size`; `rim` and `hood` are
+    windows   `at` the wall of each number, from its left end, at the
+              height `z` or each of a list, `size`; `rim` and `hood` are
               painted round and over the glass, `shutters` `(width, colour)`
               beside it, `glass` its colour if that is not the paint `glass`,
               and null where one looks through, under an arcade; a later one
@@ -50,8 +50,9 @@ those of the spec's `paint`, by name.
               of that colour, or over nothing if it is null,
               `cap` `(out, height)` a slab on the flat top, `dormers` as in
               `city_roofs.py` with `on` for their wall
-    boxes     beside or instead: `(a0, a1, b0, b1, h0, h1, colour)`, on
-              each floor where the heights are such strings
+    boxes     beside or instead: `(da, db, h0, h1, colour, places)`, how
+              long and deep, from where up to where, and `(a0, b0)` of each,
+              on every floor where the heights are such strings
 """
 from __future__ import annotations
 
@@ -247,13 +248,14 @@ class Body:
 
     def draw(self) -> None:
         body, paint = self.body, self.paint
-        for *plan, h0, h1, colour in body.get("boxes", ()):
-            a0, a1, b0, b1 = (v * PX for v in plan)
+        for da, db, h0, h1, colour, places in body.get("boxes", ()):
             for low, high in zip(self.heights(h0), self.heights(h1)):
-                if not (a0 < a1 and b0 < b1 and low < high):
-                    raise ValueError(f"no such box: {plan, low, high}")
-                add_block(self.model, self.fr, b0, b1, a0, a1, low * UP,
-                          high * UP, paint[colour])
+                if not (da > 0 and db > 0 and low < high):
+                    raise ValueError(f"no such box: {da, db, low, high}")
+                for a, b in places:
+                    add_block(self.model, self.fr, b * PX, (b + db) * PX,
+                              a * PX, (a + da) * PX, low * UP, high * UP,
+                              paint[colour])
         if "round" in body:
             outline = drum(*body["round"])
         elif "outline" in body:
@@ -314,7 +316,8 @@ class Body:
                 self.face(ring, colour, (q, self.top), shader)
 
     def windows(self, i: int) -> list[dict]:
-        return [g for g in self.body.get("windows", ()) if i in g["on"]]
+        return [g | {"at": g["at"][str(i)]}
+                for g in self.body.get("windows", ()) if str(i) in g["at"]]
 
     def wall(self, i: int, wall: Wall):
         """The shader of the wall `i`."""
