@@ -28,8 +28,7 @@ from tools.threed import viaduct as vd
 from tools.threed import way_surface as ws
 from tools.threed import way_topology as wt
 from tools.threed.building_kit import AMBIENT
-from tools.threed.crossing import LISTS, axis_frame, bake, corner
-from tools.threed.livery import render_owned
+from tools.threed.crossing import bake, corner
 from tools.threed.old_sheets import REPO
 from tools.threed.render import LIT, HexCamera, Model
 from tools.threed.solids import Frame, add_block, add_solid
@@ -107,13 +106,13 @@ def deck(m: Model, st: Drawbridge, road: Frame, water: Frame, z: float,
               [(x, y, z) for x, y in plan], UNDER, layer, side_shader=edge,
               top_shader=top)
     if not paved:
-        rails = Model()
+        verts, quads = len(m.verts), len(m.quads)
         RailCrossSection(replace(st.way, ballast_bands=())
-                         ).paint_straight(rails, path)
-        first = len(m.verts)
-        m.verts += [(x, y, z + 0.5 * dz) for x, y, dz in rails.verts]
-        m.quads += [(*(first + v for v in q[:4]), q[4], layer, *q[6:])
-                    for q in rails.quads]
+                         ).paint_straight(m, path)
+        # Sunk half way into the deck.
+        m.verts[verts:] = [(x, y, z + 0.5 * dz) for x, y, dz in
+                           m.verts[verts:]]
+        m.quads[quads:] = [(*q[:5], layer, *q[6:]) for q in m.quads[quads:]]
     n = 10 if paved else 4
     frames = []
     for side in (-1, 1):
@@ -244,17 +243,9 @@ def square_views():
             for axis, frames in (("ns", (ns, ew)), ("ew", (ew, ns)))]
 
 
-def cells(st: Drawbridge, land: int, canal: int):
-    models = [model(st, axis_frame(land), axis_frame(canal), lifted)
-              for lifted in (False, True)]
-    return {(layer, lifted): render_owned(
-                models[lifted], HexCamera(ambient=AMBIENT), layer)
-            for layer, lifted in LISTS}
-
-
 def bake_pakset() -> None:
     for st in (ROAD, TRACK):
-        bake(st.dat, st.name, partial(cells, st))
+        bake(st.dat, st.name, partial(model, st), HexCamera(ambient=AMBIENT))
 
 
 if __name__ == "__main__":

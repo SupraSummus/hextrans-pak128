@@ -1,17 +1,6 @@
-"""Shared baker for hex way-asset atlases.
-
-Every hex way asset emits the same atlases — flat ribi cells and,
-unless it is built on flat ground only, axis-slope crossings and
-half-slope stubs — and uses the same chord/caps frame machinery from
-`way_topology.py`.  This module is the single bake entry point that
-threads a `CrossSection` through `for_edges_paths` / `lay_axis_slope`
-/ `lay_axis_slope_half` and writes the PNGs.
-
-Caller responsibility shrinks to: define a `CrossSection`, point at
-an output dir, declare whether the tier has `has_double_slopes`.
-The writer returns the `.dat` lines that key the cells it lays down, in
-the vocabulary of the engine's
-`descriptor/way_image_keys::slope_slot_keys`.
+"""The atlases of a way, `way_topology.CrossSection`: its tiles on level
+ground and, unless it is built there only, on slopes, with the `.dat`
+lines that key them (engine `descriptor/way_image_keys`).
 """
 from __future__ import annotations
 
@@ -29,13 +18,7 @@ from .hex_synth import HexGeom
 from .livery import render_owned
 from .render import HexCamera, Model, face_shade
 from .snow import snowed
-from .way import (
-    HEX_ENTRIES,
-    SLOPE_HEX_DOUBLE_ENTRIES,
-    SLOPE_HEX_ENTRIES,
-    SLOPE_HEX_HALF_DOUBLE_ENTRIES,
-    SLOPE_HEX_HALF_ENTRIES,
-)
+from .way import HEX_ENTRIES, HEX_OPPOSITE_EDGE, SLOPE_EDGES
 
 
 WINTER = "_winter"        # in the names of the atlases under snow
@@ -89,25 +72,21 @@ def render_flat(cs: wt.CrossSection, edges):
 def slope_cells(has_double_slopes: bool) -> dict[str, list]:
     """The slopes a way is drawn on, by the suffix of their atlas: the
     `ImageUp` keys of each, and `lay(cs, model)`, which lays the way on
-    it.  A narrow and a wide ramp climb the same chord, so their keys
-    share a cell; a double ramp has no wide form."""
-    ramps, halves = [], []
-    for steps, axes, ends in (
-            (1, SLOPE_HEX_ENTRIES, SLOPE_HEX_HALF_ENTRIES),
-            (2, SLOPE_HEX_DOUBLE_ENTRIES, SLOPE_HEX_HALF_DOUBLE_ENTRIES),
-    )[:1 + has_double_slopes]:
-        def keys(label):
-            axis, *rest = label.split("_", 1)
-            wide = ["_".join([axis, "wide", *rest])] if steps == 1 else []
-            return [f"ImageUp[{slot}]" for slot in [label, *wide]]
-        ramps += [(keys(label), partial(wt.lay_axis_slope, low_edge=edge,
-                                        steps=steps))
-                  for label, edge in axes]
-        halves += [(keys(label), partial(wt.lay_axis_slope_half,
-                                         low_edge=edge, steps=steps,
-                                         high_half=high))
-                   for label, edge, high in ends]
-    return {"_slope": ramps, "_slope_half": halves}
+    it: right over it, or from one of its ends to the middle.  A narrow
+    and a wide slope climb alike, so their keys share a cell."""
+    climbs = ((1, ("", "_wide")), (2, ("_double",)))[:1 + has_double_slopes]
+
+    def cells(*ends):
+        """Of the way through the edges that `ends` picks from the low and
+        the high one, by what they add to the key."""
+        return [([f"ImageUp[{low.lower()}{form}{end}]" for form in forms],
+                 partial(wt.lay_slope, low_edge=low, steps=steps,
+                         edges=(low, HEX_OPPOSITE_EDGE[low])[picked]))
+                for steps, forms in climbs for end, picked in ends
+                for low in SLOPE_EDGES]
+    return {"_slope": cells(("", slice(2))),
+            "_slope_half": cells(("_low_half", slice(1)),
+                                 ("_high_half", slice(1, 2)))}
 
 
 def bake_way_atlases(cs: wt.CrossSection, *, out_dir: Path, name: str,

@@ -22,8 +22,10 @@ from .livery import render_owned
 from .render import LIT, HexCamera, Material, Model
 from .solids import Frame, add_face
 from .special_colours import LAMP_GREEN, LAMP_RED, LAMP_YELLOW
-from .way import HEX_CORNERS, RIBI_BIT_NAMES, edge_frame, edge_midpoint, \
-    ribi_label, right_corner
+from .square_diff import View
+from .way import (
+    HEX_CORNERS, RIBI_BIT_NAMES, edge_frame, edge_midpoint, ribi_label,
+    right_corner)
 
 # From the tile centre to the corner a sign stands by.
 CORNER_PULL = 0.8
@@ -245,6 +247,6 @@ def axis_views(path: str, build) -> list:
     """What stands on both ways of an axis over pak128's, `image[0-3]`:
     N-S and E-W in the first state of `build(state, fr)`, then in the
     second."""
-    from .square_diff import View
-    return [View(path, partial(build, k // 2, Frame(((0, 1), (1, 0))[k % 2])), 0, 1,
-                 key=f"image[{k}]", ambient=AMBIENT) for k in range(4)]
+    return [View(path, partial(build, state, Frame(way)), 0, 1,
+                 key=f"image[{2 * state + k}]", ambient=AMBIENT)
+            for state in (0, 1) for k, way in enumerate(((0, 1), (1, 0)))]
