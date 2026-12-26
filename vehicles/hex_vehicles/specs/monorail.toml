@@ -1,0 +1,305 @@
+# Monorails, in the words of `named.py`: they hang from their rail.
+
+# --- Turbine cars ------------------------------------------------------------
+
+[PMNV-TC-1_Turbo_Car]
+from = -14
+to = 24
+wide = 9
+lift = 4.2
+paints = {side = [174, 87, 0], roof = [128, 64, 0], sill = [12, 12, 12], sky = "blue 3", glass = [87, 101, 111], pane = [77, 77, 77]}
+hangers = {at = [-6, 17], low = 13}
+
+[PMNV-TC-1_Turbo_Car.body]
+low = 0
+high = 13
+arch = 0.7
+paint = "side"
+roof = "roof"
+eaves = 11
+nose = [2, 0.94, 0.9]
+stripe_sill = {high = 2}
+stripe_sky = {low = 10, high = 11}
+stripe_glass = {to = 23, low = 6, high = 9}
+ribs = {n = 5, from = -14, to = 23, wide = 1, low = 6, high = 9, paint = "sill"}
+doors = {at = [-4.5, 14.5], wide = 3, low = 3, high = 9.6, paint = "sky"}
+screen_frame = {wide = 9, low = 2, high = 10, paint = "sill"}
+screen = {n = 1, wide = 7, low = 3, high = 9, paint = "pane"}
+screen_door = {wide = 3.4, low = 2, high = 9.4, paint = "sill"}
+screen_pane = {wide = 1.4, low = 3, high = 9}
+lamps = {low = 2, apart = 6, front = "white", back = "red"}
+
+[PMNV-TC-2_Turbo_Set]
+like = "PMNV-TC-1_Turbo_Car"
+from = -18
+to = 20
+paints = {side = [8, 114, 24], roof = [6, 90, 18]}
+hangers.at = [-13, 10]
+
+[PMNV-TC-2_Turbo_Set.body]
+nose = false
+tail = [2, 0.94, 0.9]
+stripe_glass = {from = -17, to = 20}
+ribs = {from = -17, to = 20}
+doors.at = [-8.5, 10.5]
+lamps = {front = false}
+
+[PMNV-TC-2_Turbo_Set_b]
+like = "PMNV-TC-2_Turbo_Set"
+from = -17
+to = 27
+hangers.at = [-7, 16]
+
+[PMNV-TC-2_Turbo_Set_b.body]
+tail = false
+stripe_glass = {from = -16, to = 26}
+ribs = {n = 6, from = -16, to = 26}
+doors.at = [-7.5, 11.5]
+lamps = false
+
+[PMNV-TC-2_Turbo_Set_c]
+like = "PMNV-TC-2_Turbo_Set"
+turned = true
+shift = 10
+hangers.at = [2]
+body.lamps = {front = "white", back = false}
+
+[PMNV_TC-7_Astro_Trolley]
+like = "PMNV-TC-1_Turbo_Car"
+from = -17
+to = 28
+lift = 6.2
+paints = {side = "blue 6", roof = "blue 6", sky = "blue 3"}
+hangers.at = [-9, 20]
+
+[PMNV_TC-7_Astro_Trolley.body]
+nose = false
+ends = [2, 0.94, 0.9]
+stripe_sill = {from = -11, to = 22}
+stripe_glass = {from = -16, to = 27}
+ribs = {n = 7, from = -16, to = 27}
+doors.at = [-9, 20.6]
+
+[PMNV_TC-119-Snake]
+like = "PMNV_TC-7_Astro_Trolley"
+from = -32
+to = 2
+paints.sill = [107, 107, 107]
+paints.dark = [12, 12, 12]
+hangers.at = [-13]
+
+[PMNV_TC-119-Snake.body]
+ends = false
+nose = [2, 0.94, 0.9]
+stripe_sill = {from = -32, to = -4}
+stripe_glass = {from = -32, to = 1}
+ribs = {n = 6, from = -32, to = 1, paint = "dark"}
+doors.at = [-22.5, -5.5]
+screen_frame = {ends = "nose", paint = "dark"}
+screen.ends = "nose"
+screen_door = {ends = "nose", paint = "dark"}
+screen_pane.ends = "nose"
+screen_gangway = {ends = "tail", wide = 3.4, low = 2, high = 9.4, paint = "pane"}
+
+[PMNV_TC-119-Snake_b]
+like = "PMNV_TC-119-Snake"
+turned = true
+shift = 5
+hangers.at = [-19, -5]
+
+# Two that slope at either end.
+[PMNV-TC-112-Hyper_Car]
+like = "PMNV_TC-7_Astro_Trolley"
+from = -24
+to = 32
+lift = 7.2
+paints.sill = [90, 85, 82]
+paints.dark = [12, 12, 12]
+hangers = {at = [-8, 15], low = 11}
+
+[PMNV-TC-112-Hyper_Car.body]
+high = 11.4
+ends = [[11, 1, 1], [1, 0.94, 0.5], [0, 0.9, 0.4]]
+stripe_sill = {from = -23, to = 31, high = 1.4}
+stripe_sky = {from = -14, to = 22, low = 9, high = 10}
+stripe_glass = {from = -15, to = 21, low = 4, high = 7}
+ribs = {n = 5, from = -15, to = 21, low = 4, high = 7, paint = "dark"}
+doors.at = [-7, 14]
+windows_cab = {at = [-19, 26.6], wide = 4, low = 6, high = 9, paint = "pane"}
+screen_frame = {wide = 7.4, low = 4.6, high = 10, paint = "dark"}
+screen = {wide = 5.4, low = 5.4, high = 9.4}
+screen_door = false
+screen_pane = false
+
+[PMNV-TC-5P_Mail_Man]
+like = "PMNV-TC-112-Hyper_Car"
+from = -14
+to = 17
+lift = 4.2
+hangers.at = [0]
+
+[PMNV-TC-5P_Mail_Man.body]
+stripe_sill = {from = -13, to = 16}
+stripe_sky = {from = -4, to = 7}
+stripe_glass = {from = -5, to = 7}
+ribs = {n = 3, from = -5, to = 8}
+doors = false
+windows_cab.at = [-9, 11.6]
+
+[PMNV_TC-44-Hydrogen_Car]
+wide = 11
+from = -27
+to = 9
+lift = 4.6
+paints = {side = [250, 250, 250], roof = [228, 228, 228], sky = "blue 4", navy = "blue 1", gold = [255, 255, 83], red = [170, 0, 0], glass = [77, 77, 77], post = [30, 30, 30]}
+hangers = {at = [-10], low = 14}
+
+[PMNV_TC-44-Hydrogen_Car.body]
+low = 0
+high = 13.6
+paint = "side"
+roof = "roof"
+stripe_glass = {low = 0, high = 2}
+stripe_navy = {low = 2, high = 4}
+stripe_side = {low = 4, high = 5}
+stripe_red = {low = 5, high = 7}
+stripe_gold = {low = 7, high = 8}
+stripe_pane = {low = 8, high = 13, paint = "glass"}
+ribs = {n = 8, wide = 1, low = 8, high = 13, paint = "post"}
+stripe_sky = {low = 13, high = 14}
+hood_sky = {}
+hood_roof = {share = 0.8}
+hood_glass = {at = [-17, 1.6], wide = 7, share = 0.45}
+lamps = {low = 3, apart = 7, front = "white", back = "red"}
+
+[PMNV_TC-44-Hydrogen_Car_b]
+like = "PMNV_TC-44-Hydrogen_Car"
+hangers.at = [-19, 4]
+body.screen_door = {ends = "tail", wide = 8, low = 4, high = 12, paint = "navy"}
+body.screen = {ends = "tail", wide = 6, low = 4, high = 11}
+
+# --- The Wuppertal Suspension Railway ----------------------------------------
+# A front has two windows; between the sections of a train are bellows.
+
+[yoshi_wup1950]
+from = -20
+to = 17
+wide = 10.9
+lift = 7.6
+paints = {side = [187, 0, 0], roof = [128, 128, 64], gold = [251, 183, 70], cream = [255, 255, 164], glass = [87, 101, 111], post = [210, 210, 0]}
+hangers = {at = [-13, 10], low = 9}
+
+[yoshi_wup1950.body]
+low = 0
+high = 10
+arch = 0.7
+paint = "side"
+roof = "roof"
+ends = [3, 0.72, 0.96]
+stripe_gold = {low = 3, high = 4}
+stripe_cream = {low = 4, high = 8.4}
+windows = {n = 7, wide = 3, low = 4, high = 8}
+windows_post = {n = 6, from = -16, to = 13, wide = 2, low = 4, high = 8}
+screen = {wide = 5.6, low = 4.4, high = 8}
+screen_post = {wide = 1, low = 4.4, high = 8, paint = "cream"}
+
+[yoshi_wup1900]
+like = "yoshi_wup1950"
+from = -18
+to = 18
+paints = {side = [140, 62, 2], gold = [100, 44, 6], post = [192, 192, 192]}
+
+[yoshi_wup1900.body]
+stripe_gold = {low = 0, high = 1}
+stripe_cream = {from = -15, to = 15, low = 3}
+windows = {n = 10, from = -15.6, to = 15.6, wide = 2.2}
+windows_post = {n = 10, from = -15.6, to = 15.6, wide = 2.2, low = 6, high = 7}
+screen_post.paint = "side"
+
+[yoshi_wup196201]
+like = "yoshi_wup1950"
+from = -19
+to = 18
+paints = {grey = [128, 128, 128], rim = [146, 146, 146]}
+bellows = {from = -21, to = -19, wide = 9, low = 0, high = 7.4, paint = "grey", roof = "rim"}
+
+[yoshi_wup196201.body]
+tail = [1, 1, 1]
+windows = {n = 6, from = -18, to = 17, wide = 5}
+windows_post = false
+screen.ends = "nose"
+screen_post.ends = "nose"
+
+[yoshi_wup196203]
+like = "yoshi_wup196201"
+turned = true
+shift = 5
+
+[yoshi_wup196202]
+like = "yoshi_wup196201"
+from = 1
+to = 17
+hangers = false
+bellows = {from = -1, to = 1}
+bellows_front = {from = 17, to = 19, wide = 9, low = 0, high = 7.4, paint = "grey", roof = "rim"}
+
+[yoshi_wup196202.body]
+ends = false
+tail = false
+windows = {n = 1, from = 1, to = 17, wide = 10}
+screen = false
+screen_post = false
+
+[yoshi_wup196501]
+like = "yoshi_wup196201"
+paints = {side = [24, 91, 192], gold = [208, 253, 115]}
+
+[yoshi_wup196502]
+like = "yoshi_wup196202"
+paints = {side = [24, 91, 192], gold = [208, 253, 115]}
+
+[yoshi_wup196503]
+like = "yoshi_wup196203"
+paints = {side = [24, 91, 192], gold = [208, 253, 115]}
+
+[yoshi_wup02]
+like = "yoshi_wup196202"
+from = -2
+to = 14
+paints = {side = [50, 75, 250], light = [70, 142, 251], gold = [252, 206, 86], sill = [218, 158, 3], grey = [92, 95, 163], rim = [128, 128, 255], glass = [98, 110, 122]}
+bellows = {from = -6, to = -2}
+bellows_front = {from = 14, to = 18}
+
+[yoshi_wup02.body]
+stripe_gold = {low = 1, high = 3}
+stripe_sill = {low = 0, high = 1}
+stripe_cream = false
+stripe_light = {low = 8.4, high = 14}
+windows = {from = -2, to = 14, low = 4}
+
+[yoshi_wup01]
+like = "yoshi_wup02"
+from = -18
+to = 12
+hangers = {at = [-13, 10], low = 9}
+bellows = {from = -22, to = -18}
+bellows_front = false
+body.windows = {n = 6, from = -17, to = 11, wide = 3.6}
+crest = {from = 14, to = 18, wide = 8, low = 9, high = 10.6, paint = "gold"}
+
+[yoshi_wup01.cab]
+from = 12
+to = 18
+low = 0
+high = 9.6
+arch = 0.7
+paint = "gold"
+nose = [3, 0.72, 0.96]
+windows = {at = [14.6], wide = 3, low = 4, high = 8}
+screen = {ends = "nose", wide = 6, low = 4.4, high = 8}
+screen_side = {ends = "nose", wide = 5, low = 2, high = 3.4}
+
+[yoshi_wup03]
+like = "yoshi_wup01"
+turned = true
+hangers.at = [-13, 10]

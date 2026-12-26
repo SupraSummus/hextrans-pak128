@@ -1,0 +1,631 @@
+# Steam engines, in the words of `named.py`: a boiler in front of a cab, on a
+# plate over the wheels.  What the piston turns are `wheels`, what only
+# carries `wheels_front` and `wheels_back`.
+
+# --- By RVg: black, with red wheels ------------------------------------------
+
+[RVg-1-5-0-Goliath]
+wide = 10.6
+paints = {boiler = [62, 64, 62], soot = [52, 53, 53], red = [118, 32, 28], tyre = [128, 104, 102], hub = [140, 30, 28], rod = [178, 164, 158], cab = [69, 69, 67], roof = [89, 88, 86], glass = [170, 177, 175], lamp = [225, 225, 245], band = [40, 41, 42]}
+wear = 0.05
+wheels = {at = [-7, -1.8, 3.4, 8.6, 13.8], high = 4.6, spokes = true, rod = "rod"}
+wheels_front = {at = [25], high = 3.4}
+frame = {from = -18, to = 26, wide = 7, low = 0.6, high = 4.6, paint = "black"}
+plate = {from = -19, to = 27, low = 4.6, high = 5.6, paint = "red", deck = "soot"}
+cylinder = {from = 17, to = 22, low = 1, high = 6.6, paint = "soot"}
+beam = {from = 23, to = 28.6, wide = 9.6, low = 3.6, high = 6, paint = "red", lamps = {low = 4, apart = 8, front = "lamp"}}
+cab = {from = -18, to = -10, wide = 9.6, low = 5.4, high = 11, windows = {n = 2, from = -17, to = -11, wide = 2.4, low = 8, high = 10.4}}
+canopy = {from = -20.6, to = -10, low = 11, high = 12.4, arch = 1, paint = "roof"}
+
+[RVg-1-5-0-Goliath.boiler]
+kind = "tank"
+from = -10.5
+to = 28
+wide = 7.8
+low = 5.6
+high = 12.6
+paint = "boiler"
+stripe_soot = {paint = "soot", from = 20}
+ribs = {at = [-7, 1, 10, 16], wide = 1, paint = "band"}
+domes = {at = [-4, 4, 13], wide = 3, high = 0.8, paint = "boiler"}
+chimney = {at = [23], wide = 2.6, high = 1.4, paint = "soot"}
+lamps = {low = 8.4, apart = 0, front = "lamp"}
+
+[RVg_0-1-4-0]
+like = "RVg-1-5-0-Goliath"
+paints = {boiler = [68, 70, 69], red = [102, 30, 28], cab = [63, 64, 63], roof = [87, 87, 87], glass = [213, 213, 213]}
+wheels.at = [-8, -2, 4, 10]
+wheels_front.at = [18.6]
+frame = {from = -18, to = 21}
+plate = {from = -19, to = 22}
+cylinder = {from = 12, to = 17, wide = 10, high = 5}
+beam = {from = 20.6, to = 24, low = 2.4, high = 5}
+cab.to = -10.6
+canopy = {from = -19, to = -10.6}
+boiler = {from = -11, to = 20.6, wide = 7.6, low = 5.4, high = 12.4, stripe_soot = {from = 14}, ribs = {at = [-7, 0, 8.6]}, domes = {at = [-3, 5.4, 12]}, chimney = {at = [17.6]}}
+
+[RVg_O-2-4-0]
+like = "RVg_0-1-4-0"
+wide = 11.4
+paints = {cab = [58, 59, 59], roof = [101, 103, 103], glass = [190, 190, 190]}
+wheels_front.at = [18.6, 24]
+frame.to = 25
+plate = {from = -20, to = 26}
+cylinder = {from = 18, to = 23}
+beam = {from = 25, to = 26.6, low = 2, high = 4}
+canopy.from = -21
+boiler = {to = 25.4, wide = 7.8, stripe_soot = {from = 18}, ribs = {at = [-8, -1, 7, 14]}, domes = {at = [-5, 3, 11]}, chimney = {at = [21]}}
+
+[RVg-2-5-1]
+like = "RVg_0-1-4-0"
+paints = {boiler = [80, 82, 84], tank = [56, 57, 58], red = [124, 28, 28], cab = [66, 66, 66], roof = [55, 54, 52], glass = [132, 138, 135], shine = [106, 110, 112]}
+wheels.at = [-7, -2, 3, 8, 13]
+wheels_front.at = [22]
+wheels_back = {at = [-17], high = 3.4}
+frame = {from = -19, to = 24}
+plate = {from = -20, to = 25, low = 4.4, high = 5.4}
+cylinder = {from = 15, to = 19, high = 4}
+beam = {from = 24, to = 25.6, low = 2, high = 4.4}
+tank = {from = -6, to = 14.4, low = 5, high = 9.6}
+bunker = {from = -20, to = -15, wide = 10, low = 5, high = 11, paint = "tank"}
+cab = {from = -15.4, to = -6, windows = {from = -14.6, to = -6.6}}
+canopy = {from = -15.6, to = -5}
+boiler = {from = -6.6, low = 5.8, high = 12.8, wide = 7.2, stripe_soot = {from = 16}, stripe_shine = {paint = "shine", to = 16, low = 10.2, high = 11.2}, ribs = false, domes = {at = [-3, 4, 10], wide = 2.6}, chimney = {at = [18]}}
+
+[1Dampflokomotive]
+like = "RVg-2-5-1"
+wide = 11
+paints = {boiler = [96, 122, 90], soot = [44, 43, 40], tank = [81, 102, 76], cab = [80, 99, 76], roof = [59, 62, 56], glass = [110, 128, 106], shine = [116, 142, 110]}
+wheels = {at = [-4.5, 2, 9, 16.4], high = 4.8}
+wheels_front = false
+wheels_back = false
+frame = {from = -6, to = 23}
+plate = {from = -7.5, to = 24, low = 4.6}
+cylinder = false
+beam = {from = 24, to = 25.6, wide = 10, low = 1.6, high = 4.6, lamps = {apart = 7.4}}
+tank = {from = -7, to = 13.5, low = 5, high = 8.4}
+bunker = {from = -8.6, to = -6, high = 10.6}
+cab = {from = -7, to = 2, wide = 10, high = 10.8, windows = {n = 1, from = -4, to = 0, wide = 3, high = 10}}
+canopy = {from = -7.6, to = 2.4, low = 10.8, high = 12}
+boiler = {from = 1.5, wide = 6.8, low = 5.2, high = 11.8, stripe_soot = {from = 14}, stripe_shine = {to = 14, low = 9.4, high = 10.4}, domes = {at = [5, 11]}, chimney = {at = [17.5], high = 2.4}, lamps = false}
+step = {from = 20, to = 23, wide = 6, low = 5, high = 6.4, paint = "soot"}
+
+# --- By RVg: blue and green --------------------------------------------------
+
+[RVg-1-4-1]
+like = "RVg-1-5-0-Goliath"
+wide = 11
+paints = {boiler = [62, 73, 117], shine = [94, 108, 168], red = [46, 48, 59], tyre = [100, 100, 94], hub = [66, 66, 60], rod = [140, 140, 132], cab = [51, 60, 96], roof = [54, 54, 52], glass = [180, 190, 184], blue = [52, 62, 98], soot = [44, 43, 41]}
+wheels.at = [-7, -1, 5]
+wheels_front.at = [19]
+wheels_back = {at = [-13.5], high = 3.4}
+frame = {from = -16, to = 21}
+plate = {from = -17, to = 22}
+cylinder = {from = 12, to = 16, wide = 10.8, low = 0.8, high = 7, paint = "blue"}
+beam = {from = 21, to = 22.4, low = 3.4, high = 5.4, paint = "tyre"}
+tank = {from = -2, to = 2, wide = 10, low = 5.4, high = 7, paint = "blue"}
+cab = {from = -17, to = -9, windows = {from = -15.4, to = -9.6}}
+canopy = {from = -19.4, to = -9}
+
+[RVg-1-4-1.boiler]
+from = -9.5
+to = 18
+wide = 7.2
+high = 12.2
+stripe_shine = {paint = "shine", from = -9.5, to = 12, low = 9.8, high = 11}
+stripe_soot = {from = 12}
+ribs = false
+domes = {at = [0, 5, 10], wide = 2.6, high = 1.4}
+chimney = {at = [14.6], wide = 3.4, high = 5}
+lamps.low = 8.6
+
+[RVg-2-3-0]
+like = "RVg-1-4-1"
+wide = 10.6
+paints = {boiler = [62, 74, 120], shine = [106, 120, 180], red = [118, 26, 24], tyre = [128, 104, 102], hub = [140, 20, 20], cab = [54, 65, 107], roof = [55, 55, 52], glass = [150, 152, 150]}
+wheels = {at = [-10.8, -1.6, 6.4], high = 6}
+wheels_front.at = [11.8, 18.6]
+wheels_back = false
+frame = {from = -17, to = 19, high = 5.8}
+plate = {from = -18, to = 20, low = 5.7, high = 6.7}
+cylinder = {from = 13, to = 17, high = 5, paint = "soot"}
+beam = {from = 19.6, to = 21, low = 3, high = 5.6, paint = "red", lamps = {low = 5.4, apart = 6.8}}
+tank = {from = 3, to = 11, low = 6.4, high = 7.8}
+cab = {from = -18, high = 12, windows = {from = -16.4, to = -9.6, low = 9, high = 11.4}}
+canopy = {from = -20.4, low = 12, high = 13.2}
+boiler = {from = -9.6, to = 18.4, low = 6, domes = {at = [2.8, 9], wide = 3, high = 2.4}, chimney = {at = [15], high = 3.8}, stripe_soot = {from = 11}}
+
+[RVg-2-3-1]
+like = "RVg-1-4-1"
+paints = {boiler = [92, 122, 88], shine = [134, 174, 130], red = [54, 62, 50], tyre = [128, 104, 102], hub = [140, 24, 24], cab = [80, 106, 78], roof = [102, 134, 98], glass = [150, 158, 152], blue = [34, 34, 32]}
+wheels = {at = [-8, -1.6, 9], high = 5}
+wheels_front.at = [14.6, 23]
+wheels_back.at = [-18.6]
+frame = {from = -20, to = 25, high = 5}
+plate = {from = -21, to = 25, low = 5, high = 6}
+cylinder = {from = 16, to = 20, high = 5, paint = "soot"}
+beam = {from = 20, to = 27, wide = 10, low = 3, high = 8, paint = "blue", lamps = {low = 3.6, apart = 7}}
+tank = {from = -5, to = 22, wide = 9.8, low = 6, high = 8.8}
+cab = {from = -21, to = -11, wide = 10, high = 11.4, windows = {from = -20, to = -13.6, low = 8.4, high = 10.8}}
+canopy = {from = -21, to = -11, low = 11.4, high = 12.8}
+boiler = {from = -12, to = 24, wide = 7.8, low = 6.2, high = 13.4, stripe_shine = {to = 21, low = 10.8, high = 12}, stripe_soot = {from = 22}, domes = {at = [10], wide = 4}, chimney = {at = [18], wide = 2.8, high = 3}, lamps = {low = 9.6}}
+
+[RVg-2-4-0]
+like = "RVg-1-4-1"
+paints = {boiler = [108, 134, 102], shine = [150, 180, 142], red = [84, 24, 22], tyre = [150, 132, 126], hub = [130, 44, 40], rod = [180, 170, 162], cab = [92, 116, 88], roof = [48, 46, 44], glass = [158, 180, 186], blue = [96, 120, 90]}
+wheels = {at = [-5.6, 0, 5.6, 11.2], high = 5}
+wheels_front.at = [19.4, 25]
+wheels_back = false
+frame = {from = -18, to = 28}
+plate = {from = -19, to = 28, low = 5, high = 6}
+cylinder = {from = 19, to = 24, high = 7, paint = "soot"}
+beam = {from = 27, to = 29, low = 3, high = 5.4, paint = "red", lamps = {low = 5, apart = 8}}
+tank = {from = 0, to = 10, wide = 9.6, low = 6, high = 7.4, paint = "roof"}
+cab = {from = -17, to = -8, high = 11.4, windows = {from = -14.4, to = -8.6, low = 8, high = 11}}
+canopy = {from = -20, to = -7, low = 11.4, high = 13}
+boiler = {from = -8, to = 24, wide = 7.8, high = 13, stripe_shine = {from = -8, to = 18, low = 10.6, high = 11.8}, stripe_soot = {from = 18}, domes = {at = [-3, 3, 9, 15], wide = 3.4, high = 1}, chimney = {at = [21.4], wide = 3, high = 3}, lamps = {low = 9.4}}
+
+[RVg-0-4-4-0]
+like = "RVg-1-4-1"
+paints = {boiler = [60, 72, 116], shine = [98, 112, 172]}
+wheels = {at = [-10, -4, 2], high = 4.4}
+wheels_front = {at = [13, 19, 25], high = 4.4, spokes = true, rod = "rod"}
+wheels_back = false
+frame = {from = -17, to = 28}
+plate = {from = -18, to = 29, low = 4.4, high = 5.6}
+cylinder = {from = 6, to = 9, high = 5}
+beam = {from = 28.6, to = 32, wide = 9, low = 1, high = 6.6, paint = "blue", lamps = {low = 3, apart = 8}}
+tank = {from = 0, to = 18, wide = 10.4, low = 5.6, high = 7.4}
+bunker = {from = -19, to = -15, wide = 9.6, low = 4.6, high = 10, paint = "blue"}
+cab = {from = -16, to = -6, windows = {n = 3, from = -14.4, to = -7, wide = 2}}
+canopy = {from = -16.4, to = -6}
+boiler = {from = -6.5, to = 28.6, high = 12.4, stripe_shine = {to = 23}, stripe_soot = {from = 23}, domes = {at = [2, 15], wide = 3.2}, chimney = {at = [25], high = 1.6}, lamps = false}
+
+[3Dampflokomotive]
+like = "RVg-1-4-1"
+wide = 10
+paints = {boiler = [56, 66, 103], shine = [100, 114, 175], red = [46, 53, 45], cab = [52, 63, 101], roof = [55, 55, 56], glass = [111, 118, 130], blue = [56, 67, 106], tyre = [110, 112, 104], hub = [58, 62, 54]}
+wheels = {at = [-10, -4, 2.4], high = 4.8}
+wheels_front = {at = [14], high = 3}
+wheels_back = false
+frame = {from = -16, to = 16}
+plate = {from = -17, to = 17, low = 4.8, high = 5.8}
+cylinder = {from = 7, to = 11.6, wide = 9.8, high = 4.4}
+beam = {from = 14, to = 17, wide = 9, low = 3.6, high = 6, paint = "soot", lamps = {low = 5, apart = 7}}
+tank = false
+bunker = {from = -18, to = -14, wide = 9.4, low = 4.6, high = 10.4, paint = "blue"}
+cab = {from = -15, to = -8.4, wide = 9, high = 10.8, windows = {n = 1, from = -13, to = -9, wide = 3.6, low = 8, high = 10.4}}
+canopy = {from = -15, to = -8, low = 10.8, high = 12}
+boiler = {from = -8.6, to = 14, wide = 6.8, low = 4.6, high = 11, stripe_shine = {to = 11, low = 8.8, high = 9.8}, stripe_soot = {from = 11}, domes = {at = [0.4, 5], wide = 2.4, high = 0.8, paint = "soot"}, chimney = {at = [9.6], wide = 3, high = 2.2}, lamps = {low = 7.6}}
+
+# --- Italian -----------------------------------------------------------------
+
+[1-3-0_Cavallina]
+wide = 10.4
+paints = {boiler = "blue 5", soot = [48, 49, 51], plate = [45, 43, 45], red = [118, 10, 10], tyre = [128, 60, 58], hub = [140, 16, 16], cab = [46, 48, 52], roof = [67, 71, 75], glass = [30, 31, 33], band = "blue 3", brass = [150, 134, 60]}
+wheels = {at = [-5.5, 3.5, 10.5], high = 6.4, spokes = true, rod = "red"}
+wheels_front = {at = [21.7], high = 3.4}
+frame = {from = -10, to = 23, wide = 6.8, low = 0.6, high = 6.4, paint = "black"}
+plate = {from = -11, to = 24, low = 6.4, high = 7.6}
+beam = {from = 23.4, to = 25, wide = 7.4, low = 2.2, high = 3.8, paint = "red"}
+buffers = {kind = "boards", from = 24.6, to = 26.6, apart = 6, thick = 1.6, low = 3, high = 4.6, paint = "soot"}
+cab = {from = -11, to = -5, wide = 9.4, low = 5, high = 12.4, windows = {at = [-9], wide = 2, low = 9.4, high = 11.8}}
+canopy = {from = -14, to = -5, low = 12.4, high = 13.8, arch = 1, paint = "roof"}
+
+[1-3-0_Cavallina.boiler]
+kind = "tank"
+from = -5.5
+to = 23.6
+wide = 7.2
+low = 6.4
+high = 13.6
+paint = "boiler"
+stripe_soot = {paint = "soot", from = 16}
+ribs = {at = [1.5, 6.5, 11.5], wide = 1, paint = "band"}
+domes = {at = [6, 13], wide = 3.4, high = 1.6, paint = "soot"}
+domes_brass = {at = [3], wide = 1.4, high = 1, paint = "brass"}
+chimney = {at = [19.3], wide = 2.6, high = 2.8, paint = "soot"}
+
+[1-3-0_Cavallone]
+like = "1-3-0_Cavallina"
+
+[1-3-1T_Sceccu]
+like = "1-3-0_Cavallina"
+wide = 11
+paints = {plate = [52, 54, 57], brass = [150, 120, 62], cab = [50, 52, 56], glass = [40, 42, 45], lamp = [225, 225, 245]}
+wheels = {at = [-2, 4.5, 11], high = 4.6}
+wheels_front.at = [19]
+frame = {from = -17, to = 24, high = 4.6}
+plate = {from = -18, to = 25, low = 4.6, high = 7}
+beam = {from = 24.6, to = 26, wide = 9.6, low = 2, high = 3.6, lamps = {low = 5, apart = 8, front = "lamp"}}
+buffers = false
+smokebox = {from = 21, to = 24, wide = 8, low = 6, high = 9.4, paint = "soot"}
+bunker = {from = -17, to = -13, wide = 9.6, low = 6, high = 10, paint = "cab"}
+handrail = {kind = "boards", from = -12, to = -10.6, apart = 10.2, low = 1, high = 9.6, thick = 0.6, paint = "brass"}
+cab = {from = -13.5, to = -3.5, wide = 10, high = 12.2, windows = {at = [-7.5], wide = 4}}
+canopy = {from = -14.2, to = -3.5, low = 12.2, high = 13.4}
+boiler = {from = -3.5, to = 21, wide = 7.6, low = 6, high = 12.8, ribs = {at = [2.5, 7.5, 11.5]}, domes = {at = [4.5, 9.8], high = 1}, domes_brass = {at = [0.5], wide = 2.8, high = 0.6}, chimney = {at = [18], high = 1.6}, lamps = {low = 10, apart = 0, front = "lamp"}}
+
+[1-1-1_Delizia_al_Limone]
+wide = 8.6
+paints = {plate = "blue 5", boiler = [96, 52, 38], soot = [44, 45, 47], brass = [208, 184, 52], tyre = [98, 100, 102], hub = [44, 46, 48], red = [140, 12, 20], coat = [170, 166, 166], skin = [196, 168, 140]}
+wheels = {at = [8, 14.5, 21], high = 4}
+frame = {from = 5, to = 24, wide = 5, low = 0.6, high = 3.4, paint = "black"}
+plate = {from = 4, to = 25, low = 3.4, high = 5}
+beam = {from = 25, to = 26, wide = 6.4, low = 1.4, high = 4.4, paint = "red"}
+firebox = {from = 6.6, to = 12.6, wide = 4.8, low = 4.6, high = 9.6, arch = 0.6, paint = "soot"}
+driver = {from = 5, to = 7, wide = 2.6, low = 4.6, high = 9, paint = "coat"}
+driver_face = {from = 5.2, to = 6.8, wide = 2, low = 9, high = 11, paint = "skin"}
+motion = {from = 12, to = 16, wide = 8.4, low = 4.8, high = 6, paint = "brass"}
+boiler = {kind = "tank", from = 11, to = 24, wide = 5, low = 4.4, high = 9.4, stripe_soot = {paint = "soot", from = 20}, domes = {at = [13.6, 19.5], wide = 1.8, high = 2, paint = "brass"}, chimney = {at = [22.5], wide = 1.6, high = 5.4, paint = "soot"}}
+crown = {kind = "globes", foot = true, at = [22.5], long = 3.4, wide = 3.4, low = 14.4, high = 16, paint = "brass"}
+
+# --- American ----------------------------------------------------------------
+
+[Haru_2C1_Cheetah]
+wide = 12
+paints = {boiler = "blue 5", silver = [176, 175, 174], plate = [62, 60, 60], walk = [200, 198, 196], cab = "blue 4", roof = [62, 59, 59], tyre = [84, 80, 78], hub = [20, 20, 20], band = "blue 3", guard = "blue 4"}
+wheels = {at = [-3, 3.4, 9.8], high = 5.4, spokes = true, rod = "tyre"}
+wheels_front = {at = [17, 22], high = 3.4}
+wheels_back = {at = [-13], high = 3.4}
+frame = {from = -17, to = 25, wide = 8.4, low = 0.6, high = 6, paint = "black"}
+plate = {from = -11, to = 17, low = 7, high = 9, stripe = {paint = "walk", low = 8, high = 9}}
+plate_front = {from = 17, to = 25, wide = 10.6, low = 4, high = 6}
+cylinder = {from = 18, to = 21, wide = 11.2, low = 1, high = 5, paint = "guard"}
+cowcatcher = {from = 24, to = 27, wide = 9, low = 0.6, high = 5, paint = "guard", nose = [2, 0.7, 0.55]}
+cab = {from = -18, to = -11, wide = 11, low = 5.6, high = 12.4, windows = {at = [-15.5], wide = 3, low = 9, high = 11.4}}
+canopy = {from = -19, to = -11, low = 12.4, high = 14, arch = 1, paint = "roof"}
+
+[Haru_2C1_Cheetah.boiler]
+kind = "tank"
+from = -11.5
+to = 25.4
+wide = 9
+low = 7.2
+high = 14.8
+paint = "boiler"
+stripe_smokebox = {paint = "silver", from = 17}
+ribs = {at = [-7, -2.6, 2, 7, 11.6], wide = 1, paint = "band"}
+domes = {at = [-1, 9], wide = 3, high = 0.6, paint = "boiler"}
+chimney = {at = [20.4], wide = 2, high = 1.2, paint = "plate"}
+chimney_whistle = {at = [15.4], wide = 1.6, high = 1.4, paint = "yellow"}
+screen = {ends = "nose", wide = 5, low = 8.6, high = 13.4, paint = "white"}
+lamps = {low = 10.4, apart = 0, front = "yellow"}
+
+[Haru_2D1_Buffalo]
+like = "Haru_2C1_Cheetah"
+paints = {boiler = [66, 63, 63], cab = [65, 62, 62], roof = "blue 4", band = [40, 41, 42], glass = [111, 120, 125]}
+wheels_back.at = [-9.4, -15]
+plate = {low = 6, high = 8, stripe = {low = 7, high = 8}}
+plate_front = {low = 3.6, high = 5}
+cylinder.paint = "plate"
+boiler = {low = 5.8, high = 13.4, chimney_whistle = false, screen = {low = 7.2, high = 12}, lamps = {low = 9}}
+
+[Ceres]
+wide = 10.4
+paints = {boiler = "blue 4", brass = [156, 138, 52], soot = [58, 58, 58], plate = [104, 74, 38], hub = [130, 10, 10], cab = [99, 71, 34], trim = "blue 3", roof = [96, 96, 96], glass = [34, 34, 34], red = [136, 20, 24]}
+wheels = {at = [-29.5, -21.5, -13.5], high = 5, spokes = true, rod = "roof"}
+wheels_front = {at = [-1.5], high = 3.4}
+frame = {from = -42, to = 1, wide = 7, low = 0.6, high = 4.4, paint = "black"}
+plate = {from = -43, to = 2, low = 4.4, high = 5.8}
+cylinder = {from = -7.6, to = -3.4, wide = 10.6, low = 1, high = 5.4, paint = "trim"}
+cowcatcher = {from = 1.6, to = 5.6, wide = 9.6, low = 0.4, high = 6, paint = "red", nose = [5, 0.3, 0.3]}
+cab = {from = -43, to = -34.4, wide = 9.6, low = 5.6, high = 12.4, stripe = {paint = "trim", low = 5.8, high = 7.8}, windows = {n = 2, from = -42, to = -35, wide = 2.6, low = 8, high = 11.4}}
+canopy = {from = -44.4, to = -34.4, low = 12.2, high = 13.8, arch = 1, paint = "roof"}
+cap = {kind = "globes", foot = true, at = [-4.5], long = 6, wide = 6, low = 14.4, high = 17.6, paint = "soot"}
+
+[Ceres.boiler]
+kind = "tank"
+from = -34.6
+to = 1.4
+wide = 6.8
+low = 5.6
+high = 12
+paint = "boiler"
+stripe_soot = {paint = "soot", from = -8}
+stripe_brass = {paint = "brass", to = -8, low = 8.4, high = 9.2}
+ribs = {at = [-28.5, -23, -18.5, -13.5, -8.6], wide = 1, paint = "brass"}
+domes = {at = [-28.4, -18], wide = 4.4, high = 2, paint = "boiler"}
+lamps = {low = 11, apart = 0, front = "yellow"}
+chimney = {at = [-4.5], wide = 3.2, high = 2.6, paint = "soot"}
+
+[CB_ALBATROS]
+wide = 12
+paints = {boiler = [112, 116, 132], shield = [98, 103, 118], shine = [150, 154, 178], pipe = [131, 112, 114], plate = [67, 66, 65], tyre = [118, 84, 82], hub = [136, 56, 56], rod = [150, 134, 128], cab = [87, 91, 102], roof = [196, 197, 188], glass = [150, 151, 143]}
+wheels = {at = [-0.5, 5.5, 11.5, 18], high = 5.6, spokes = true, rod = "rod"}
+wheels_front = {at = [28], high = 4.4}
+wheels_back = {at = [-14.5, -7], high = 4}
+frame = {from = -18, to = 29, wide = 8.4, low = 0.6, high = 5.6, paint = "black"}
+plate = {from = -19, to = 30, low = 5.6, high = 6.8}
+cylinder = {from = 21, to = 25, wide = 11.4, low = 1, high = 5.8, paint = "plate"}
+beam = {from = 30, to = 33, wide = 10, low = 2, high = 4.6, paint = "plate"}
+shields = {kind = "boards", from = 21, to = 31, apart = 10.4, low = 6.8, high = 13.6, paint = "shield"}
+cab = {from = -19, to = -10, wide = 11, low = 4.6, high = 12.6, windows = {at = [-14.5], wide = 5, low = 9.6, high = 12}}
+canopy = {from = -21, to = -10, low = 12.6, high = 14.6, arch = 1.6, paint = "roof"}
+
+[CB_ALBATROS.boiler]
+kind = "tank"
+from = -10
+to = 31
+wide = 8
+low = 6.8
+high = 14.4
+paint = "boiler"
+stripe_shine = {paint = "shine", to = 21, low = 11.6, high = 13}
+stripe_pipe = {paint = "pipe", to = 21, low = 13, high = 13.6}
+domes = {at = [3.5, 9.5, 16], wide = 3, high = 1, paint = "boiler"}
+chimney = {at = [26], wide = 3, high = 1.2, paint = "black"}
+screen = {ends = "nose", wide = 4.6, low = 8, high = 13, paint = "black"}
+
+# --- Japanese ----------------------------------------------------------------
+
+[JNR_C11]
+wide = 10.6
+paints = {boiler = [67, 67, 67], tank = [67, 67, 67], soot = [52, 53, 55], tyre = [46, 46, 46], hub = [36, 36, 36], rod = [112, 112, 112], plate = [67, 67, 67], cab = [67, 67, 67], roof = [88, 88, 88], glass = [103, 103, 103], orange = [240, 160, 30], shield = [46, 46, 46]}
+wheels = {at = [0.5, 6.5, 12.5], high = 4.6, spokes = true, rod = "rod"}
+wheels_front = {at = [18], high = 3.2}
+wheels_back = {at = [-9], high = 3.2}
+frame = {from = -12, to = 23.6, wide = 7, low = 0.6, high = 4, paint = "black"}
+plate = {from = -13, to = 24.6, low = 4, high = 5}
+tank = {from = 0, to = 12, wide = 10.4, low = 4.8, high = 8.8, stripe = {paint = "orange", from = 4, to = 7, low = 6, high = 7}}
+bunker = {from = -13, to = -7, wide = 9.6, low = 4.8, high = 9.8, paint = "cab"}
+shields = {kind = "boards", from = 17, to = 22.6, apart = 9.4, low = 7, high = 11.4, paint = "shield"}
+cab = {from = -7, to = 0, wide = 9.6, low = 4.8, high = 11, windows = {at = [-2.5], wide = 3, low = 8, high = 10.4}}
+canopy = {from = -7.4, to = 0.4, low = 11, high = 12.4, arch = 1, paint = "roof"}
+
+[JNR_C11.boiler]
+kind = "tank"
+from = 0
+to = 23
+wide = 7
+low = 5
+high = 11.6
+paint = "boiler"
+domes = {at = [4.5, 11], wide = 3, high = 1.4, paint = "tank"}
+domes_brass = {at = [2], wide = 1.6, high = 0.8, paint = "orange"}
+chimney = {at = [19.4], wide = 2.8, high = 2, paint = "soot"}
+lamps = {low = 9.4, apart = 0, front = "yellow"}
+
+[JNR_C62]
+like = "JNR_C11"
+wide = 11
+paints = {boiler = [55, 55, 55], plate = [25, 25, 25], line = "blue 5", tyre = [60, 60, 60], red = [130, 25, 25], shield = [66, 66, 66]}
+wheels = {at = [-3, 5, 13], high = 5}
+wheels_front = {at = [18.6, 23.4]}
+wheels_back.at = [-8.4, -13.6]
+frame = {from = -17, to = 26, high = 5}
+plate = {from = -12, to = 22, low = 5, high = 7, stripe = {paint = "line", low = 6, high = 7}}
+ash = {from = 7, to = 14, wide = 9, low = 2, high = 3, paint = "red"}
+beam = {from = 22, to = 26, wide = 10.6, low = 3.6, high = 5, paint = "plate", stripe = {paint = "line", low = 4, high = 5}}
+tank = false
+bunker = false
+shields = {from = 18, to = 24, apart = 10, low = 6.6, high = 11.4}
+cab = {from = -19, to = -11, wide = 10.6, low = 3, windows = {at = [-15.5], paint = "orange", low = 6, high = 7.8}}
+canopy = {from = -19, to = -11.4, low = 10.6, high = 11.4}
+boiler = {from = -11.4, to = 25, wide = 7.6, low = 5.2, high = 12.2, ribs = {at = [-1, 14], wide = 1, paint = "black"}, domes = false, hood = {paint = "shield", from = 0, to = 12, share = 0.7}, domes_brass = {at = [-5, -7], wide = 1.4}, chimney = {at = [21], wide = 3.4, high = 0.8}}
+casing = {from = 0, to = 12, wide = 4.6, low = 11, high = 12.6, arch = 0.8, paint = "shield"}
+
+[JNR_D51]
+like = "JNR_C62"
+wheels = {at = [-5, 1, 7, 13], high = 4.6}
+wheels_front.at = [20.6]
+wheels_back.at = [-12]
+beam.to = 24
+shields = {from = 17, to = 22}
+cab.windows.at = [-14.5]
+ash = {from = -11, to = -8, low = 4, high = 5.6}
+boiler = {to = 23, chimney = {at = [19.6]}}
+casing.to = 9
+
+# --- An articulated one of three parts ---------------------------------------
+
+[vsys_garatt_0]
+wide = 11
+paints = {side = [74, 77, 77], seam = [58, 60, 60], red = [250, 26, 14], dark = [36, 36, 36], tyre = [96, 96, 96], hub = [46, 40, 40], rod = [120, 120, 118]}
+wheels = {at = [-9, -2, 5, 12], high = 4.6, spokes = true, rod = "rod"}
+wheels_front = {at = [19, 25], high = 3.4}
+wheels_back = {at = [-16], high = 3.4}
+frame = {from = -19, to = 28, wide = 8, low = 0.6, high = 4.6, paint = "black"}
+plate = {from = -20, to = 25, low = 4.6, high = 5.6, paint = "red"}
+beam = {from = 24, to = 29, wide = 10, low = 3, high = 10, paint = "red", nose = [4, 0.6, 0.4]}
+
+[vsys_garatt_0.tank]
+from = -19
+to = 25
+low = 5.6
+high = 13.4
+arch = 1.4
+paint = "side"
+nose = [[5, 1, 1], [0, 0.9, 0.7]]
+tail = [5, 0.96, 0.7]
+stripe_seam = {paint = "seam", low = 11, high = 12}
+ribs = {at = [-6, 3, 12, 18], wide = 1, paint = "seam"}
+windows = {at = [-15], wide = 4, low = 8.4, high = 12, paint = "dark"}
+screen = {ends = "tail", wide = 8, low = 7, high = 12, paint = "dark"}
+
+[vsys_garatt_1]
+like = "vsys_garatt_0"
+paints = {red = [90, 44, 40], glass = [130, 132, 130]}
+wheels = false
+wheels_front = {at = [-16, 22], high = 4}
+wheels_back = false
+frame = {from = -14, to = 20, wide = 6, low = 3, high = 5, paint = "black"}
+plate = {from = -19, to = 20, low = 5, high = 6.4}
+beam = false
+tank = {from = -5, to = 20, wide = 10, low = 6.4, high = 9, arch = 0.2, nose = false, tail = false, stripe_seam = false, ribs = false, windows = {at = [12.5], wide = 15, low = 7, high = 8.6}, screen = false}
+boiler = {kind = "tank", from = -9, to = 27, wide = 8.6, low = 5.6, high = 13.4, paint = "side", ribs = {at = [-1, 8, 16], wide = 1, paint = "seam"}, domes = {at = [2, 12], wide = 3, high = 0.6, paint = "side"}, chimney = {at = [22], wide = 3, high = 1, paint = "seam"}}
+cab = {from = -19, to = -9, low = 6, high = 12.4, arch = 1, paint = "side", roof = "side", windows = {at = [-14.5], wide = 4, low = 8, high = 11}, screen = {ends = "tail", wide = 9, low = 6, high = 11, paint = "dark"}}
+
+[vsys_garatt_2]
+like = "vsys_garatt_0"
+paints = {heap = [24, 24, 24], line = [80, 82, 82]}
+wheels.at = [-2, 5, 12, 19]
+wheels_front = false
+wheels_back.at = [-15, -9]
+frame.to = 24
+plate = {from = -21, to = 25}
+beam = false
+tank = {from = -20, to = 1, high = 12, arch = 0.4, nose = false, tail = false, stripe_seam = false, ribs = false, windows = false, screen = false}
+bunker = {kind = "bed", from = 1, to = 25, low = 5.6, high = 11.6, paint = "side", goods = "kohle", full = 12.4}
+beam_back = {from = -21, to = -19, wide = 11.4, low = 5, high = 8, paint = "red"}
+
+# --- Tenders -----------------------------------------------------------------
+
+[RVg-Tender]
+wide = 10
+paints = {side = [50, 61, 100], seam = [40, 49, 80], frame = [32, 32, 30], emblem = [100, 100, 94], heap = [46, 46, 43]}
+wear = 0.06
+bogies = {at = [-7, 17], long = 11, paint = "frame"}
+frame = {from = -14, to = 26, low = 2, high = 3.4}
+
+[RVg-Tender.tub]
+kind = "bed"
+from = -13
+to = 26
+low = 3
+high = 10.4
+paint = "side"
+goods = "kohle"
+full = 12
+ribs = {n = 6, wide = 1, low = 3, high = 10.4, paint = "seam"}
+windows = {at = [7], wide = 5, low = 6, high = 8, paint = "emblem"}
+
+[RVg-Express_Tender]
+like = "RVg-Tender"
+wide = 11
+paints = {side = [77, 99, 73], seam = [64, 82, 60], frame = [110, 40, 34], emblem = [130, 134, 124]}
+frame = {from = -13, to = 26, low = 1, high = 3.4}
+bogies.at = [-6, 18]
+
+[RVg-Heavy-Tender]
+like = "RVg-Tender"
+wide = 11
+paints = {side = [59, 62, 61], seam = [36, 37, 36], frame = [108, 40, 33], glass = [180, 188, 186]}
+bogies = {at = [-8, 17], long = 13}
+frame = {from = -16, to = 24, low = 1, high = 3.4}
+tub = {from = 7, to = 24, high = 11.6, full = 12.6, ribs = false, windows = false}
+tank = {from = -16, to = 2, low = 3, high = 11.4, paint = "side"}
+booth = {from = -5, to = 7, low = 3, high = 12.8, paint = "side", ribs = {at = [2.4], wide = 5, low = 3, high = 11, paint = "seam"}, windows = {at = [3], wide = 2.6, low = 8, high = 10.4}}
+
+[RVg-Oil-Tender]
+wide = 11
+paints = {side = [67, 68, 68], roof = [68, 69, 69], dark = [31, 33, 33], frame = [76, 38, 34]}
+wear = 0.04
+bogies = {at = [-11, 16], long = 18, paint = "frame"}
+frame = {from = -20, to = 25, low = 1, high = 3.4}
+body = {from = -21, to = 25, low = 3, high = 10.6, arch = 1, paint = "side", tail = [2, 0.96, 0.9], stripe_dark = {low = 8, high = 10}, ribs = {n = 11, wide = 1, low = 3, high = 8, paint = "dark"}, lamps = {low = 6, apart = 8, front = "white"}}
+tank = {kind = "tank", from = -15, to = 24, wide = 8, low = 6, high = 12.8, paint = "roof", ribs = {at = [-10, 0, 9, 20], wide = 4, paint = "side"}}
+
+[Express_tender]
+wide = 11.6
+paints = {side = [86, 91, 106], light = [90, 95, 110], roof = [72, 72, 69], frame = [80, 68, 62], black = [26, 26, 24]}
+wear = 0.05
+bogies = {at = [-9, 17], long = 14, paint = "frame"}
+frame = {from = -19, to = 26, low = 2, high = 3.4}
+back = {from = -19, to = 4, low = 3, high = 11.6, paint = "side", deck = "roof", stripe = {low = 9.6, high = 11, paint = "roof"}}
+front = {from = 3, to = 24, low = 3, high = 12.8, paint = "side", deck = "roof", stripe_light = {low = 4, high = 10}, hood_black = {from = 5, to = 22, share = 0.7}, stripe_roof = {low = 11, high = 13}, screen_black = {ends = "nose", wide = 7, low = 4, high = 11}}
+
+[Haru_Tender]
+wide = 11.8
+paints = {side = "blue 4", rim = "blue 5", deck = [58, 55, 55], line = [207, 207, 207], heap = [24, 24, 24]}
+bogies = {at = [-9, 17], long = 13}
+frame = {from = -19, to = 26, wide = 10, low = 1.6, high = 3, paint = "black"}
+
+[Haru_Tender.back]
+from = -19
+to = 1
+low = 3
+high = 9.6
+paint = "side"
+deck = "deck"
+stripe_rim = {low = 8.6, high = 10}
+windows_line = {n = 3, from = -16, to = -3, wide = 2, low = 6, high = 7}
+
+[Haru_Tender.front]
+kind = "bed"
+from = 0
+to = 26
+low = 3
+high = 11.6
+paint = "side"
+goods = "kohle"
+full = 12
+stripe_rim = {low = 10.6, high = 11.6}
+stripe_line = {from = 2, to = 7, low = 6, high = 7}
+windows_line = {n = 3, from = 8, to = 21, wide = 2, low = 6, high = 7}
+
+[JNR_tender_S]
+wide = 11
+paints = {side = [90, 90, 90], top = [71, 71, 71], line = "blue 5", black = [25, 25, 25]}
+bogies = {at = [-8, 18], long = 14, paint = "black"}
+frame = {from = -18, to = 25, low = 1, high = 2.4, paint = "black"}
+back = {from = -18, to = -1, low = 2, high = 9, paint = "side", deck = "top", stripe_line = {to = -2, low = 8, high = 9}, screen_black = {ends = "tail", wide = 11, low = 2, high = 5}}
+
+[JNR_tender_S.front]
+kind = "bed"
+from = -2
+to = 24
+low = 2
+high = 10
+paint = "side"
+goods = "kohle"
+full = 11.6
+stripe_top = {low = 9, high = 10}
+stripe_line = {low = 8.4, high = 9.4}
+
+[JNR_tender_S.end]
+from = 23
+to = 24.4
+low = 2
+high = 9.4
+paint = "side"
+lamps = {low = 8, apart = 0, front = "yellow"}
+
+[Ceres_Tender]
+wide = 10.8
+paints = {wood = [139, 111, 70], cut = [119, 87, 40], brass = [160, 144, 60], side = "blue 2", light = "blue 4", door = [108, 14, 14]}
+bogies = {at = [-15.4, -5], long = 7}
+frame = {from = -19, to = 0, wide = 9.6, low = 1.6, high = 3.4, paint = "wood"}
+tub = {from = -20, to = 0, low = 3, high = 7.6, paint = "side", ribs = {n = 9, wide = 1, low = 3, high = 4, paint = "light"}, windows_brass = {at = [-10.6], wide = 14, low = 3.6, high = 7}, windows_door = {at = [-10.6], wide = 12, low = 4.4, high = 7}, screen_light = {ends = "tail", wide = 5, low = 5, high = 7}}
+rim = {from = -20, to = -1, low = 7.4, high = 8.4, paint = "brass"}
+stack = {kind = "logs", from = -19, to = -2, wide = 10, low = 8.2, high = 11.4, across = 5, rows = 2, paint = "wood", cut = "cut"}
+
+[Carota_Nera]
+wide = 10
+paints = {side = [51, 54, 58], rim = [88, 90, 92], coal = [38, 34, 31], red = [105, 12, 12], frame = [36, 34, 34], wheel = [36, 34, 33]}
+wheels = {at = [4, 13.4, 22], high = 3.6, tyre = "frame", hub = "red"}
+frame = {from = -1, to = 27, wide = 8, low = 1, high = 4, paint = "frame"}
+
+[Carota_Nera.tub]
+kind = "bed"
+from = -1
+to = 27
+low = 3
+high = 9
+paint = "side"
+floor = "coal"
+stripe_red = {low = 3, high = 4}
+
+[Carota_Nera.heap]
+from = 6
+to = 26
+wide = 8
+low = 4
+high = 9
+paint = "coal"
+
+[Carota_Nera.deck]
+from = -1
+to = 6
+low = 8
+high = 9.2
+paint = "rim"
+
+[Fragolina_Nera]
+wide = 8.6
+paints = {blue = "blue 5", dark = "blue 2", black = [16, 15, 15], frame = [48, 50, 54], coat = [82, 85, 90], skin = [196, 168, 140], hub = [46, 48, 51], tyre = [80, 83, 88], coal = [98, 39, 42]}
+wheels = {at = [18.6, 24.4], high = 3.6}
+plate = {from = 16, to = 27, low = 3, high = 5, paint = "blue"}
+bin = {from = 18, to = 25, wide = 7, low = 5, high = 9.4, paint = "black", hood_coal = {share = 0.7}}
+men = {kind = "posts", at = [17, 25.6], apart = 5, thick = 1.8, low = 5, high = 11.4, paint = "coat"}
+heads = {kind = "posts", at = [17, 25.6], apart = 5, thick = 1.4, low = 11.4, high = 13.6, paint = "skin"}

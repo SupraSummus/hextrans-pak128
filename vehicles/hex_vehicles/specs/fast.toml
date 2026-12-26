@@ -564,7 +564,7 @@ screen_door = {wide = 3, low = 2, high = 6, paint = "band"}
 ["JR_700_Shinkansen_HRS_(Pantograph_I)_PC"]
 like = "JR_700_Shinkansen_HRS_(Middle_Section)_PC"
 paints = {arm = [56, 38, 38], shield = [150, 150, 150]}
-shield = {from = -21, to = 7, wide = 9, low = 11, high = 14.6, paint = "shield", nose = [7, 0.9, 0.4], tail = [7, 0.9, 0.4], hood = {paint = "arm", from = -11, to = -3, share = 0.6}, pantograph = {at = [-8], long = 6, top = 20, arm = -1, paint = "arm"}}
+shield = {from = -21, to = 7, wide = 9, low = 11, high = 14.6, paint = "shield", ends = [7, 0.9, 0.4], hood = {paint = "arm", from = -11, to = -3, share = 0.6}, pantograph = {at = [-8], long = 6, top = 20, arm = -1, paint = "arm"}}
 
 ["JR_700_Shinkansen_HRS_(Pantograph_II)_PC"]
 like = "JR_700_Shinkansen_HRS_(Pantograph_I)_PC"

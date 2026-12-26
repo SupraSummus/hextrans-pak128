@@ -57,12 +57,3 @@ def wheels(*at, d=5, within=0.45, paints=("tyre", "hub")):
 def on(paint, s0, s1, z0, z1, out=0.2):
     """A board or a stripe along both sides, `out` over them."""
     return lambda wide: box(paint, s0, s1, 1, z0, z1, p=(wide + out - 1) / 2)
-
-
-def shine(s0, s1, wide, high, tall=None, flat=0.4):
-    """The light along the shoulders of a `parts.drum`, from where they
-    begin to lean in."""
-    cut = (1 - flat) / 2
-    return box("shine", s0, s1, wide + 0.3, high - cut * (tall or wide),
-               high - 0.35 * cut * (tall or wide),
-               top=1 - 0.65 * (1 - flat))

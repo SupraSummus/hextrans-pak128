@@ -199,8 +199,7 @@ low = 11
 high = 14
 arch = 1
 paint = "roof"
-nose = [3, 0.9, 0.3]
-tail = [3, 0.9, 0.3]
+ends = [3, 0.9, 0.3]
 windows = {n = 7, from = -10, to = 7, wide = 1.8, low = 11.6, high = 13, paint = "pane"}
 hood = {n = 7, from = -10, to = 7, wide = 1.8, share = 0.8, paint = "band"}
 
@@ -324,8 +323,7 @@ low = 10
 high = 13.4
 arch = 1.4
 paint = "hall"
-nose = [2, 0.9, 0.5]
-tail = [2, 0.9, 0.5]
+ends = [2, 0.9, 0.5]
 windows = {n = 6, from = -4, to = 11, wide = 2.2, low = 10.4, high = 12, paint = "glass"}
 hood = {n = 6, from = -4, to = 11, wide = 2.2, share = 0.8, paint = "glass"}
 

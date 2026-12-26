@@ -412,30 +412,3 @@ def build(spec) -> Body:
                       z1 - (half - ARM / 2) * math.tan(ELEV),
                       colour)
     return m
-
-
-HANGER, FRAME, WHEEL = (126, 82, 54), (120, 116, 112), (130, 4, 10)
-WHEELBASE = 0.13        # of a bogie on the rail
-
-
-def hang(m: Body, spec, rail) -> None:
-    """Lift the car `m` as far off the ground as it was drawn, and hang it
-    from a rail at the height `rail`, from as many bogies and as far apart
-    as were drawn over it: none over the middle car of a train."""
-    lift = spec["z"]
-    m.faces = [(pts + (0.0, 0.0, lift), n, c) for pts, n, c in m.faces]
-    s0 = spec["sections"][0]["s"][0]
-    s1 = spec["sections"][-1]["s"][1]
-    roof = lift + min(sec["h"][0] for sec in spec["sections"])
-    # Of what is drawn over the roof the rods are thin, the bogies long.
-    drawn = [(a + b) / 2 for a, b, *_ in spec["posts"] if b - a > 0.1]
-    if not drawn:
-        return
-    reach = (max(drawn) - min(drawn)) / 2
-    half = min(WHEELBASE / 2, 0.2 * (s1 - s0))
-    for at in sorted({(s0 + s1) / 2 - reach, (s0 + s1) / 2 + reach}):
-        m.box(at - 0.011, at + 0.011, -0.005, 0.005, roof, rail, HANGER)
-        m.box(at - half, at + half, -0.006, 0.006, rail - 0.014, rail, FRAME)
-        for s in (at - half, at + half):
-            m.box(s - 0.011, s + 0.011, -0.011, 0.011, rail - 0.018,
-                  rail + 0.008, WHEEL)

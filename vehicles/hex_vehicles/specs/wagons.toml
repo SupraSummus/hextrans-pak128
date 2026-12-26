@@ -419,7 +419,7 @@ like = "RVg_Bulk_Waggon_05"
 from = -25
 bogies.at = [-19.6, 20.4]
 box = {from = -19, to = 20}
-hopper = {from = -23, to = 25, tail = [6, 1, 0.1], nose = [6, 1, 0.1]}
+hopper = {from = -23, to = 25, ends = [6, 1, 0.1]}
 wall = {from = -7, to = -6}
 wall_front = {from = 7, to = 8}
 doors = {from = -14, to = 14}

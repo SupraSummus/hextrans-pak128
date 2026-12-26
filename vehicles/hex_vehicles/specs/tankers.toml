@@ -20,8 +20,8 @@ churns = {kind = "churns", from = 5, to = 25, wide = 7, low = 4, high = 6}
 [milk_01_twin_barrel_wagon]
 like = "flat_early"
 paints = {wood = [104, 74, 18]}
-barrel = {kind = "tank", from = 5, to = 15, wide = 8.4, low = 4, high = 10.4, nose = [3, 0.8, 0.8], tail = [3, 0.8, 0.8], paint = "wood", ribs = {at = [7.5, 12.5], wide = 0.8, paint = "rail"}}
-barrel_front = {kind = "tank", from = 15, to = 25, wide = 8.4, low = 4, high = 10.4, nose = [3, 0.8, 0.8], tail = [3, 0.8, 0.8], paint = "wood", ribs = {at = [17.5, 22.5], wide = 0.8, paint = "rail"}}
+barrel = {kind = "tank", from = 5, to = 15, wide = 8.4, low = 4, high = 10.4, ends = [3, 0.8, 0.8], paint = "wood", ribs = {at = [7.5, 12.5], wide = 0.8, paint = "rail"}}
+barrel_front = {kind = "tank", from = 15, to = 25, wide = 8.4, low = 4, high = 10.4, ends = [3, 0.8, 0.8], paint = "wood", ribs = {at = [17.5, 22.5], wide = 0.8, paint = "rail"}}
 rail = {wide = 9.6, low = 5, high = 6, paint = "rail"}
 
 [fluid_00_Wood_Barrels_Wagon]
@@ -245,7 +245,7 @@ wide = 12.6
 paints = {frame = [58, 54, 52], tank = [176, 177, 177], blue = "blue 0", rail = [70, 68, 66]}
 bogies = {at = [-12, 18.5], long = 11, paint = "frame"}
 frame = {wide = 11, low = 3, high = 4.6, paint = "frame"}
-tank = {kind = "tank", from = -17.6, to = 24.4, low = 3.6, high = 13.4, nose = [2.4, 0.76, 0.76], tail = [2.4, 0.76, 0.76], paint = "tank", word = {text = "MI", at = 14.6, low = 4.4, paint = "blue"}, word_back = {text = "LK", at = -8, low = 4.4, paint = "blue"}, ribs = {n = 2, from = 1, to = 6, wide = 1, low = 3.6, high = 12, paint = "rail"}, vents = {at = [3.4], long = 9, wide = 7, high = 0.6, paint = "rail"}, vents_cap = {at = [3.4], long = 4, wide = 4, high = 1.4, paint = "tank"}}
+tank = {kind = "tank", from = -17.6, to = 24.4, low = 3.6, high = 13.4, ends = [2.4, 0.76, 0.76], paint = "tank", word = {text = "MI", at = 14.6, low = 4.4, paint = "blue"}, word_back = {text = "LK", at = -8, low = 4.4, paint = "blue"}, ribs = {n = 2, from = 1, to = 6, wide = 1, low = 3.6, high = 12, paint = "rail"}, vents = {at = [3.4], long = 9, wide = 7, high = 0.6, paint = "rail"}, vents_cap = {at = [3.4], long = 4, wide = 4, high = 1.4, paint = "tank"}}
 
 [milk_07_milk_waggon_0]
 from = -19

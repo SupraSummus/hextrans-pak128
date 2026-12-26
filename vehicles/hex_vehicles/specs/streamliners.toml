@@ -78,8 +78,7 @@ bogies = {at = [-11, 16], long = 10, paint = "frame", hub = "frame"}
 low = 2
 high = 11.4
 arch = 1.5
-nose = [2, 0.86, 0.9]
-tail = [2, 0.86, 0.9]
+ends = [2, 0.86, 0.9]
 paint = "wall"
 stripe_top = {paint = "eaves", low = 8, high = 11}
 stripe_low = {paint = "eaves", low = 3, high = 5}
@@ -400,7 +399,7 @@ body.doors = {at = [-11.5, 7.5], wide = 6.5, low = 4, high = 9, paint = "pane"}
 [RVg_Daylight_dome]
 like = "RVg_Daylight_waggon"
 paints.dome = [150, 156, 160]
-dome = {from = -7, to = 8, wide = 6, low = 10, high = 16, paint = "roof", nose = [2, 0.8, 0.6], tail = [2, 0.8, 0.6], hood = {paint = "dome", from = -5, to = 7}, windows = {n = 3, from = -5, to = 7, wide = 3.2, low = 11, high = 15.4, paint = "dome"}}
+dome = {from = -7, to = 8, wide = 6, low = 10, high = 16, paint = "roof", ends = [2, 0.8, 0.6], hood = {paint = "dome", from = -5, to = 7}, windows = {n = 3, from = -5, to = 7, wide = 3.2, low = 11, high = 15.4, paint = "dome"}}
 
 [RVg_Daylight_end]
 like = "RVg_Daylight_waggon"
@@ -482,8 +481,7 @@ low = 10.6
 high = 14
 arch = 1.2
 paint = "roof"
-nose = [2, 0.9, 0.5]
-tail = [2, 0.9, 0.5]
+ends = [2, 0.9, 0.5]
 windows = {n = 5, from = -7, to = 6, wide = 2, low = 11.4, high = 13, paint = "glass"}
 hood = {n = 5, from = -7, to = 6, wide = 2, share = 0.8, paint = "glass"}
 
