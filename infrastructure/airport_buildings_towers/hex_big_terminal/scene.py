@@ -247,8 +247,7 @@ def terminal():
     return model
 
 
-SITES = {"Very_Big_Terminal": Site("very_big_terminal", D33, terminal, P33,
-                                   shrink=True)}
+SITES = {"Very_Big_Terminal": Site("very_big_terminal", D33, terminal, P33)}
 
 
 if __name__ == "__main__":

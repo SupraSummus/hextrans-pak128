@@ -981,10 +981,10 @@ SITES = {
         True),
     "SolarThermalOne_kraftwerk": Site(
         "powerplants/solarthermalone", (3, 3), solar.solar_thermal_one,
-        solar.PLOT, shrink=True),
+        solar.PLOT),
     "SolarPowerTowerPS10_kraftwerk": Site(
         "powerplants/solarpowertowerps10", (3, 3), solar.solar_tower,
-        solar.PLOT, shrink=True),
+        solar.PLOT),
     "Solar Pond_kraftwerk": Site(
         "powerplants/solar_pond_kraftwerk", (2, 2), solar_pond, POND),
     "wind_kraftwerk": Site("powerplants/wind_kraftwerk", (1, 1), wind_turbine,

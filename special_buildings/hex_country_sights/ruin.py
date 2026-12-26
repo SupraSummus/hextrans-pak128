@@ -17,7 +17,7 @@ from tools.threed.textures import cloud, masonry, sheeting, streaked, yard
 from tools.threed.trees import SKIRTS, SPINDLE, tree
 
 DIMS = (4, 4)
-# The original's square; `Site.shrink` brings it inside the hexes.
+# The original's square.
 PLOT = (turned_frame(DIMS, 120), 2.48, 2.48)
 STONE, BLUESTONE = (164, 158, 156), (166, 172, 188)
 PLASTER = (286, 270, 268)

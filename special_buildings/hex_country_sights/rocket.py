@@ -15,7 +15,7 @@ from tools.threed.solids import add_block, add_face, ngon
 from tools.threed.textures import mesh, weathered, yard
 
 DIMS = (3, 3)
-# The original's square; `Site.shrink` brings it inside the hexes.
+# The original's square.
 PLOT = (turned_frame(DIMS, 60), 1.86, 1.86)
 FENCE_S, FENCE_P = 1.82, 1.82
 RED, NAVY, TEAL = (164, 0, 0), (12, 4, 52), (44, 104, 108)

@@ -136,9 +136,9 @@ def fish_pond():
 
 
 SITES = {
-    "sheep_farm": Site("sheep_farm", SHEEP_DIMS, sheep_farm, SHEEP_PLOT,
-                       shrink=True),
-    "cow_farm": Site("cow_farm", CATTLE_DIMS, cow_farm, CATTLE_PLOT),
+    "sheep_farm": Site("sheep_farm", SHEEP_DIMS, sheep_farm, SHEEP_PLOT),
+    "cow_farm": Site("cow_farm", CATTLE_DIMS, cow_farm, CATTLE_PLOT,
+                     shrink=False),
     "fish_pond": Site("fish_pond", POND_DIMS, fish_pond, POND_PLOT),
 }
 

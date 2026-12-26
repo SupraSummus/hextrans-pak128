@@ -20,7 +20,7 @@ from tools.threed.textures import felt, masonry, yard
 from tools.threed.trees import SKIRTS, boughs, ragged, tree
 
 DIMS = (4, 5)
-# The original's square; `Site.shrink` brings it inside the hexes.
+# The original's square.
 PLOT = (turned_frame(DIMS, 0), 2.48, 3.1)
 
 LOOP = [(-1.94, -1.99), (-1.75, -2.35), (-1.35, -2.60), (-0.75, -2.72),

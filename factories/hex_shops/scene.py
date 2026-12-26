@@ -473,24 +473,23 @@ CHICKEN_YARD = pebbled(yard(
 
 SITES = {
     "shopping_mall": Site("shopping_mall", mall.DIMS, mall.shopping_mall,
-                          mall.PLOT, shrink=True),
+                          mall.PLOT),
     "car_dealer": Site("car_dealer", dealer.DIMS, dealer.car_dealer,
-                       dealer.PLOT, shrink=True),
+                       dealer.PLOT),
     "Moebelhaus": Site("moebelhaus", store.DIMS, store.furniture_store,
                        store.PLOT),
     "MaterialsWholesales": Site("materialswholesales", builders.DIMS,
                                 builders.builders_yard, builders.PLOT,
                                 winter=True),
     "modern_fuel_station": Site("modern_fuel_station", fuel.DIMS,
-                                fuel.modern_fuel_station, fuel.PLOT,
-                                shrink=True),
+                                fuel.modern_fuel_station, fuel.PLOT),
     "TANKE1": Site("tanke1", COLUMN_DIMS, green_station),
     "TANKE2": Site("tanke2", COLUMN_DIMS, red_station),
     "Simutrans_Fried_Chicken": Site(
         "simutrans_fried_chicken", COLUMN_DIMS, fried_chicken, winter=True,
         phases=BUCKET_PHASES, frame_ms=250),
     "waste_disposal": Site("waste_disposal", waste.DIMS, waste.waste_disposal,
-                           waste.PLOT, shrink=True),
+                           waste.PLOT),
 }
 
 

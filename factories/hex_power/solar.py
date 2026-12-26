@@ -20,7 +20,7 @@ from tools.threed.textures import (
 COPPER = (236, 178, 146)
 
 
-# The original's square; `Site.shrink` brings it inside the hexes.
+# The original's square.
 PLOT = (FR, 1.86, 1.86)
 MIRROR, BRIGHT, JOINT = (118, 178, 250), (142, 216, 275), (44, 58, 78)
 

@@ -16,16 +16,16 @@ FACTORIES_DIR = Path(__file__).resolve().parent.parent
 
 SITES = {
     "sand_quarry_dd": Site("sand_quarry_dd", sand.DIMS, sand.sand_quarry,
-                           sand.PLOT, shrink=True),
+                           sand.PLOT),
     "Stonequarry": Site("stonequarry", stone.DIMS, stone.stone_quarry,
-                        stone.PLOT, shrink=True, dug=True),
+                        stone.PLOT, dug=True),
     "open_coal_mine": Site("open_coal_mine", coal.DIMS, coal.open_coal_mine,
-                           coal.PLOT, shrink=True, dug=True),
+                           coal.PLOT, dug=True),
     "Erzbergwerk": Site("erzbergwerk", ore.DIMS, ore.ore_mine, ore.PLOT,
-                        shrink=True, dug=True),
+                        dug=True),
     "ForestPlantation": Site("forestplantation", forest.DIMS,
                              forest.forest_plantation, forest.PLOT,
-                             shrink=True, winter=True),
+                             winter=True),
 }
 
 

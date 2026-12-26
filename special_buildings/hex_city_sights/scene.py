@@ -656,7 +656,7 @@ def pavilion(model, fr, half_s, half_p, red, trim):
 
 SITES = {
     "Firestation": Site("city/firestation", D12, firestation, FIRE_PLOT,
-                        winter=True),
+                        winter=True, shrink=False),
     "library_holy_genevieve": Site("city/library_holy_genevieve", D22, library,
                                    P22, winter=True),
     "ELEMENTARY_SCHOOL_1": Site("city/elementary_school_1", D32,
@@ -666,19 +666,18 @@ SITES = {
                                 elementary.elementary_2, elementary.PLOTS[2],
                                 winter=True),
     "HIGH_SCHOOL_1": Site("city/high_school_1", D33, high_school.high_school,
-                          high_school.PLOT, winter=True,
-                          shrink=True),
+                          high_school.PLOT, winter=True),
     "HIGH_SCHOOL_2": Site("city/high_school_2", D22,
                           high_school_2.high_school_2, high_school_2.PLOT,
                           winter=True),
     "radiant_house": Site("city/radiant_house", D33, radiant.radiant_house,
-                          radiant.PLOT, winter=True, shrink=True),
+                          radiant.PLOT, winter=True),
     "CHURCH_05": Site("city/church_05", D22, church_05, P22, winter=True),
     "Sacred_heart_church": Site("city/sacred_heart_munchen", D22, sacred_heart,
                                 P22, winter=True),
     "MUSEUM_0": Site("city/no-winter/museum_0", D22, museum, P22),
     "rmax_courthouse": Site("city/no-winter/rmax_courthouse", D33,
-                            court.court_house, court.PLOT, shrink=True),
+                            court.court_house, court.PLOT),
 }
 
 

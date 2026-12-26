@@ -22,7 +22,7 @@ from tools.threed.textures import cloud, masonry, seams, sheeting
 from tools.threed.trees import tree
 
 SHEEP_DIMS = (3, 3)
-# The original's square; `Site.shrink` brings it inside the hexes.
+# The original's square.
 SHEEP_PLOT = (turned_frame(SHEEP_DIMS, 60), 1.86, 1.86)
 FOLD = SHEEP_PLOT[0]
 

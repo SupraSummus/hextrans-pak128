@@ -14,7 +14,7 @@ from tools.threed.solids import add_block, add_face
 from tools.threed.textures import masonry, render_coat, weathered, windows, yard
 
 DIMS = (3, 3)
-# The original's square; `Site.shrink` brings it inside the hexes.
+# The original's square.
 PLOT = (turned_frame(DIMS, 60), 1.86, 1.86)
 SAND = (204, 168, 112)
 RUBBLE = (124, 111, 98)

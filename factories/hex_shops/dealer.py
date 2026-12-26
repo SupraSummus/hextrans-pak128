@@ -17,7 +17,7 @@ from tools.threed.solids import add_block, add_face, add_solid
 from tools.threed.textures import felt, lettering, weathered, yard
 
 DIMS = (4, 4)
-# The original's square; `Site.shrink` brings it inside the hexes.
+# The original's square.
 PLOT = (turned_frame(DIMS, 120), 2.48, 2.48)
 FR = PLOT[0]
 E = 2.48
