@@ -12,7 +12,7 @@ from dataclasses import replace
 import numpy as np
 
 from .render import render
-from .special_colours import PLAYER, SPECIAL, lit
+from .special_colours import GREYS, PLAYER, SPECIAL, lit
 
 OWNER = frozenset(PLAYER[0]) | frozenset(PLAYER[1])
 
@@ -22,9 +22,10 @@ def _number(rgb) -> np.ndarray:
     return np.asarray(rgb, int) @ (1 << 16, 1 << 8, 1)
 
 
-def owned(draw, camera, colours=SPECIAL) -> dict[str, np.ndarray]:
+def owned(draw, camera, colours=SPECIAL.difference(GREYS)) -> dict[str, np.ndarray]:
     """The images of `draw(camera)`, by layer, with the special `colours`
-    of the model put back."""
+    of the model put back.  A grey is seldom meant to shine at night, but
+    the grain of concrete hits one now and then."""
     images = draw(camera)
     # Full light from all sides shows the paint.
     flat = {"lighting": None} if hasattr(camera, "lighting") else {}
