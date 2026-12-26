@@ -31,7 +31,7 @@ from tools.threed import way_surface as ws
 from tools.threed import way_topology as wt
 from tools.threed.snow import Swept
 from tools.threed.solids import Frame
-from tools.threed.way import STRAIGHT_CHORD, edge_midpoint, edge_unit_dir
+from tools.threed.way import STRAIGHT_CHORD
 
 
 RGB = tuple[int, int, int]
@@ -90,9 +90,7 @@ class RailParams:
     n_ties: int = 21
     # Whether the bed lies in a street that is kept clear of snow.
     swept: bool = False
-    # How far towards the far edge a track with one neighbour runs on, and
-    # one with none in every direction, and whether a buffer stop ends it.
-    run_on: float = 0.72
+    # Whether a buffer stop ends a track.
     buffer_stops: bool = True
 
     def track(self, length: float, *, away: bool):
@@ -315,23 +313,14 @@ class RailCrossSection(wt.CrossSection):
         self.params = params
 
     def paint_edges(self, model, edges) -> None:
-        """A track with one neighbour runs on over the middle of the tile
-        and ends there; one with none is the three axes, each with two
-        ends."""
-        if len(edges) > 1:
-            return super().paint_edges(model, edges)
-        on, paths = self.params.run_on, []
-        for edge in edges or ("N", "NE", "SE"):
-            (x, y), cap = edge_midpoint(edge), edge_unit_dir(edge)
-            out = 1.0 if edges else on
-            paths.append(wt.StraightPath(
-                (-on * x, -on * y), (out * x, out * y), cap, cap))
-        self.paint(model, paths)
-        if self.params.buffer_stops:
-            for p in paths:
+        """The way, and a buffer stop at each of its ends."""
+        super().paint_edges(model, edges)
+        if len(edges) < 2 and self.params.buffer_stops:
+            for p in wt.ending_paths(edges, self.run_on):
                 self._buffer_stop(model, p)
                 if not edges:
-                    self._buffer_stop(model, replace(p, start=p.end, end=p.start))
+                    self._buffer_stop(model, replace(p, start=p.end,
+                                                     end=p.start))
 
     def paint(self, model, paths) -> None:
         """Each path lies a hair over the one before, so that where they
