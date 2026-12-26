@@ -26,6 +26,7 @@ SNOW = np.array((220, 220, 234), float)
 ON_PITCH = np.array((236, 235, 246), float)
 # The snow on ways and bridges.
 ON_WAYS = np.array((224, 222, 236), float)
+HOAR = np.array((236, 236, 238), float)     # on the twigs of a bare tree
 DEEP = 0.88         # how white the snow turns what lies level
 
 
@@ -54,24 +55,48 @@ def kept_clear(build):
     return clear
 
 
-def summer_only(build):
-    """`build(model, ...)` of a thing that winter takes away: flowers."""
-    @functools.wraps(build)
-    def blooming(model, *args, **kw):
-        n = len(model.quads)
-        out = build(model, *args, **kw)
-        for i, q in enumerate(model.quads[n:], n):
-            model.quads[i] = q[:7] + (_annual(q[7], q[4]),) + q[8:]
-        return out
-    return blooming
+def _in_winter(turn):
+    """`build -> build` of a thing whose faces turn, each into the shader
+    `turn(shader, colour)`."""
+    def decorate(build):
+        @functools.wraps(build)
+        def built(model, *args, **kw):
+            n = len(model.quads)
+            out = build(model, *args, **kw)
+            for i, q in enumerate(model.quads[n:], n):
+                model.quads[i] = q[:7] + (
+                    _turning(q[7], q[4], turn(q[7], q[4])),) + q[8:]
+            return out
+        return built
+    return decorate
 
 
-def _annual(shader, colour):
+def _turning(shader, colour, winter):
+    """What a face shows, and its `winter`."""
     def at(wx, wy, sx, sy, wz=None):
         return _painted(shader, colour, wx, wy, sx, sy, wz)
     at.wants_z = getattr(shader, "wants_z", False)
-    at.winter = None
+    at.winter = winter
     return at
+
+
+def _rimed(shader, colour):
+    """What is left of the face in winter, white."""
+    bare = getattr(shader, "winter", shader)
+    if shader and not bare:
+        return None
+
+    def at(wx, wy, sx, sy, wz=None):
+        rgb, keep = _painted(bare, colour, wx, wy, sx, sy, wz)
+        return np.broadcast_to(HOAR, rgb.shape).copy(), keep
+    at.wants_z = getattr(bare, "wants_z", False)
+    return at
+
+
+# Of `build(model, ...)`: of a thing that winter takes away, flowers, and of
+# a tree that hoarfrost covers.
+summer_only = _in_winter(lambda shader, colour: None)
+frosted = _in_winter(_rimed)
 
 
 def sweep(model: Model, start: int) -> None:

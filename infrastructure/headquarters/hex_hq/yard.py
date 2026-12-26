@@ -13,7 +13,7 @@ from tools.threed.props import (
     along, flag, motorcar, pitched, rect, truck, turned_frame, vaulted)
 from tools.threed.render import Model
 from tools.threed.sights import picnic
-from tools.threed.snow import SNOW
+from tools.threed.snow import SNOW, frosted
 from tools.threed.solids import add_block
 from tools.threed.textures import cloud, masonry, yard
 from tools.threed.trees import BROAD, SKIRTS, SPINDLE, tree
@@ -56,6 +56,7 @@ FELLED = (
 GATE = (-0.87, -0.25)      # from the middle of the meadow
 
 
+@frosted
 def birch(model, s, p, h, r):
     """A thin crown round a dense one, on thin white stems that spread
     into it."""
@@ -221,8 +222,9 @@ def yard_hq(huts=0, snow=False) -> Model:
     lathe(model, FR, 0.82, 0.24, [(0.52, 0.018, (226, 206, 30)),
                                   (0.55, 0.018, (226, 206, 30))], n=6)
     for s, p, h, r, colour, outline, kw in WOODS + (() if huts else FELLED):
-        tree(model, FR, s, p, h, r, colour, outline,
-             **{"foot": 0.14, "evergreen": outline is SKIRTS, **kw})
+        grow, fir = (tree, True) if colour == FIR else (frosted(tree), False)
+        grow(model, FR, s, p, h, r, colour, outline,
+             **{"foot": 0.14, "evergreen": fir, **kw})
     for at in BIRCHES:
         birch(model, *at)
     if not huts:
