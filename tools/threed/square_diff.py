@@ -34,6 +34,10 @@ One of them all round: it is too small or too large.
 It tells what to look at, not what is right: the texture of a wall always
 differs, that of a road or a bed too, and ground beyond the square plot
 counts as extra, unless it is an `apron`, which is left out.
+A line ends in how much closer the model would be a few pixels aside,
+if that is much: pak128 shifted some views of a building on its plot, and
+where the others lie right the model is not to blame.
+
 Small things strewn about, the shoal of `fish_swarm`, hardly overlap
 however good they are: judge their size, number and colour by eye.
 A search that climbs the score hides small parts: it paints them like
@@ -55,7 +59,7 @@ import importlib
 import math
 import os
 from concurrent.futures import ProcessPoolExecutor
-from functools import partial
+from functools import cache, partial
 from pathlib import Path
 from typing import Callable, NamedTuple
 
@@ -77,6 +81,7 @@ from .way_topology import StraightPath
 GRASS = (90, 130, 60, 255)
 RED, BLUE = (255, 0, 0, 255), (0, 90, 255, 255)
 NEAR = 32       # of 255, a colour that counts as the same
+SLIP = 8        # px a view may lie off where its layout puts it
 MARGIN = 128    # px above the original that a taller model may take
 TILE = 1.24     # `View.tile` of the buildings with a plot to fill
 
@@ -311,8 +316,26 @@ def closeness(s: dict[str, float]) -> float:
     return s["shape"] + s["colour"]
 
 
+def slipped(ref: np.ndarray, got: np.ndarray) -> tuple[int, int, float]:
+    """The step right and down of the model that brings it closer to the
+    original than any step a pixel longer or shorter, and what the score
+    gains by it."""
+    ref, got = (np.pad(im, ((SLIP, SLIP), (SLIP, SLIP), (0, 0)))
+                for im in (ref, got))
+
+    @cache
+    def close(x, y):
+        return closeness(score(ref, np.roll(got, (y, x), (0, 1))))
+    at, last = (0, 0), None
+    while at != last and max(map(abs, at)) < SLIP:
+        x, y = last = at
+        at = max(((x + i, y + j) for i in (0, -1, 1) for j in (0, -1, 1)),
+                 key=lambda q: close(*q))
+    return *at, close(*at) - close(0, 0)
+
+
 def measured(choice: tuple[View, ...]):
-    """`(name, ref, got, score)` of the view that is the closest."""
+    """`(name, ref, got, score, slip)` of the view that is the closest."""
     rows = []
     for view in choice:
         ref, got = pair(view)
@@ -320,7 +343,8 @@ def measured(choice: tuple[View, ...]):
             f" [{view.layout}]" if view.layout else "") + (
             f" {view.key}" if view.key else "")
         rows.append((name, ref, got, score(ref, got)))
-    return max(rows, key=lambda r: closeness(r[3]))
+    best = max(rows, key=lambda r: closeness(r[3]))
+    return *best, slipped(*best[1:3])
 
 
 def main() -> None:
@@ -347,8 +371,9 @@ def main() -> None:
     with ProcessPoolExecutor(a.jobs) as pool:
         rows = sorted(pool.map(measured, choices),
                       key=lambda r: closeness(r[3]))
-    for name, _, _, s in rows:
-        print("  ".join(f"{k} {v:.2f}" for k, v in s.items()), "", name)
+    for name, _, _, s, (x, y, gain) in rows:
+        print("  ".join(f"{k} {v:.2f}" for k, v in s.items()), "", name,
+              f" {gain:.2f} more at {x:+d},{y:+d} px" if gain > 0.05 else "")
     print(f"mean {np.mean([closeness(r[3]) for r in rows]):.3f} of 2"
           f" over {len(rows)}")
     if a.out:
