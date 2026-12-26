@@ -190,6 +190,11 @@ where the tree breaks one, that is debt.
 The docstring of a one-tile building says which layouts the engine expects.
 The bake of a way or a building also writes the image block of its `.dat`.
 
+A city building is a few lines of `cityhouses/hex_*/specs.json`,
+one part to a line;
+`python3 -m tools.threed.city_specs` lays the file out again
+after an edit by hand.
+
 ### Things that move
 
 - The engine sets the standard:
