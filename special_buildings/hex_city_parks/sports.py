@@ -11,10 +11,10 @@ import math
 import numpy as np
 
 from tools.threed.building_kit import ground
-from tools.threed.plot import gateway, limb, on_wall
-from tools.threed.props import along, person, plot_of, rect, wall_sign
+from tools.threed.plot import gateway, limb, netting, on_wall, wall_sign
+from tools.threed.props import along, person, plot_of, rect
 from tools.threed.render import Model
-from tools.threed.sights import netting, parasol
+from tools.threed.sights import parasol
 from tools.threed.solids import (
     add_block, add_face, add_frustum, add_solid)
 from tools.threed.textures import _cells, stripes, thawed, yard
@@ -79,8 +79,7 @@ def corner_flag(model, fr, s, p):
 
 
 def net(model, fr, a, b, h, colour=NET, *, posts=0.3, z0=0.0):
-    netting(model, fr.world(*a, 0)[:2], fr.world(*b, 0)[:2], h, colour,
-            posts=posts, z0=z0)
+    netting(model, fr, [a, b], h, colour, step=posts, z0=z0)
 
 
 def pale(model, fr, points, colour, h=0.1, every=0.045):
@@ -314,7 +313,7 @@ def tennis():
     add_block(model, fr, 0.2, 1.24, -1.245, -1.215, 0.0, 0.27, (214, 150, 146),
               side_color=(300, 281, 260))
     for k, word in enumerate(("TENNIS", "COURT")):
-        wall_sign(model, fr, word, (0.52, -1.245), "s", -1, 0.14 - 0.125 * k,
+        wall_sign(model, fr, word, "p", -1.245, 0.52, 0.14 - 0.125 * k,
                   dot=0.0165, board=None, ink=(255, 255, 255))
     for wide, z0, z1, colour in ((0.3, 0.04, 0.17, (250, 120, 30)),
                                  (0.2, 0.18, 0.21, (120, 120, 130)),

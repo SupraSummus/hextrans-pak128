@@ -9,10 +9,9 @@ from __future__ import annotations
 import math
 
 from tools.threed.building_kit import ground
-from tools.threed.plot import gateway, limb, on_wall, sashes
+from tools.threed.plot import gateway, limb, on_wall, sashes, wall_sign
 from tools.threed.props import (
-    along, pitched, rect, ring_solid, shade, turned_frame,
-    wall_sign)
+    along, pitched, rect, ring_solid, shade, turned_frame)
 from tools.threed.render import Model
 from tools.threed.sights import steps
 from tools.threed.solids import add_block, add_frustum, add_solid
@@ -235,7 +234,7 @@ def glazed_front(model, fr):
     for p in (-0.7, 0.1, 0.9):
         add_block(model, fr, BACK - 0.05, BACK, p - 0.04, p + 0.04, 0.15,
                   0.19, YELLOW)
-    wall_sign(model, fr, "POSTAMT", (0.55, BACK), "p", -1, 1.266, dot=0.0185,
+    wall_sign(model, fr, "POSTAMT", "back s", BACK, 0.55, 1.266, dot=0.0185,
               ink=(104, 104, 106), board=None, off=0.01)
 
 

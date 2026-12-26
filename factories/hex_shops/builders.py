@@ -6,8 +6,9 @@ from __future__ import annotations
 import numpy as np
 
 from tools.threed.building_kit import ground
-from tools.threed.plot import box, gateway, limb, on_wall, plate, sashes
-from tools.threed.props import along, forklift, turned_frame, wall_sign
+from tools.threed.plot import (
+    box, gateway, limb, on_wall, plate, sashes, wall_sign)
+from tools.threed.props import along, forklift, turned_frame
 from tools.threed.render import Model
 from tools.threed.shaders import speckle_shader
 from tools.threed.solids import add_block, add_face, add_solid
@@ -110,7 +111,7 @@ def shop(model):
         gateway(model, FR, side, wall, at, 0.3, 0.27, leaf=GLASS, frame=IRON,
                 leaves=2)
         on_wall(model, FR, side, wall, (at,), 0.3, 0.12, 0.134, IRON, 0.02)
-    wall_sign(model, FR, "FABS BUILDERS YARD", (-1.23, S), "p", 1, 0.345,
+    wall_sign(model, FR, "FABS BUILDERS YARD", "s", S, -1.23, 0.345,
               dot=0.0128, ink=RED, board=None, off=0.008, bold=True)
     gateway(model, FR, "back s", S - BAY - 0.03, -0.95, 0.13, 0.26,
             leaf=(76, 64, 48), frame=(150, 146, 136))

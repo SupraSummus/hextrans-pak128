@@ -9,11 +9,11 @@ from __future__ import annotations
 import math
 
 from tools.threed.plot import (
-    GLASS, LAWN, PLOT, SLATE, WHITE, arches, broadleaf, gabled, lathe, limb,
-    on_wall, palings, paved, platform, polished, railing)
+    GLASS, LAWN, PLOT, SLATE, WHITE, arches, gabled, lathe, limb, on_wall,
+    palings, paved, platform, polished, railing, wall_sign)
 from tools.threed.props import (
-    along, hedge, motorcar, pitched, rect, ring_solid, shade, shrub,
-    steel_tank, truck, wall_sign, wheels)
+    along, hedge, leafy, motorcar, pitched, rect, ring_solid, shade, shrub,
+    steel_tank, truck, wheels)
 from tools.threed.shaders import speckle_shader
 from tools.threed.sights import dormer, stack, steps
 from tools.threed.solids import (
@@ -180,7 +180,7 @@ def post_office(model, fr):
     # The passage from the front into the yard.
     for side, wall, s in (("p", -0.15, 0.38), ("back p", back, 0.42)):
         arches(model, fr, side, wall, (s,), 0.17, 0.25, (58, 54, 56), stone)
-    wall_sign(model, fr, "POSTAMT", (0.0, back), "s", 1, 0.388, dot=0.0156,
+    wall_sign(model, fr, "POSTAMT", "back p", back, 0.0, 0.388, dot=0.0156,
               ink=(64, 64, 66), board=stone, off=0.035)
     on_wall(model, fr, "back p", back, (0.0,), 0.08, 0.05, 0.25, (92, 56, 40))
     steps(model, along(fr, 0.0, back, 90), 0.0, 0.1, -0.1, 0.1, 0.05,
@@ -264,7 +264,7 @@ def modern_post_office(model, fr):
                   0.23, (34, 38, 36))
     on_wall(model, fr, "back p", p1, (0.45,), 0.2, 0.0, 0.23, (110, 110, 110))
     limb(model, fr, [(0.35, 0.45, 0.04), (0.55, 0.45, 0.04)], 0.02, gold)
-    wall_sign(model, fr, "POSTAMT", (0.13, p1), "s", 1, 0.375, dot=0.0156,
+    wall_sign(model, fr, "POSTAMT", "back p", p1, 0.13, 0.375, dot=0.0156,
               ink=(74, 74, 74), board=grey, off=0.006)
     on_wall(model, fr, "back s", s0, (-0.44, -0.36), 0.03, 0.07, 0.2, slot)
 
@@ -556,7 +556,7 @@ def control(model, fr):
     shrub(model, fr, 0.14, 0.18, 0.12, colour=(74, 24, 84))
     leaf = (92, 130, 48)
     for s, p in ((-0.44, -0.3), (0.33, -0.3), (0.4, 0.09)):
-        broadleaf(model, fr, s, p, 0.36, 0.15, leaf)
+        leafy(model, fr, s, p, 0.36, r=0.15, colour=leaf)
     for s in (-0.38, 0.4):
         limb(model, fr, [(s, -0.41, 0), (s, -0.41, 0.13)], 0.014, dark)
         add_spheroid(model, fr, s, -0.41, 0.15, 0.022, (252, 244, 60),

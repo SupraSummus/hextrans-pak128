@@ -25,6 +25,7 @@ import numpy as np
 from special_buildings.hex_city_sights import (
     court, elementary, high_school, high_school_2, radiant)
 from tools.threed.building_kit import add_beam, ground, wall_quad
+from tools.threed.plot import on_wall
 from tools.threed.props import (
     along, fir, flat_block, hedge, lantern, leafy, motorcar, person, pitched,
     plot_of, poplar, rect, ring_solid, shade, shrub, turned_frame, vaulted,
@@ -32,7 +33,7 @@ from tools.threed.props import (
 from tools.threed.render import GLASS, Model
 from tools.threed.shaders import speckle_shader
 from tools.threed.sights import (
-    arch_door, colonnade, cross, ring_crenels, round_tower, steps)
+    arch_door, colonnade, cross, ring_crenels, steps)
 from tools.threed.sites import Site, main
 from tools.threed.solids import (
     add_block, add_face, add_frustum, add_roof, add_solid, add_spheroid)
@@ -552,6 +553,22 @@ def sacred_heart():
 
 # --- Museum -------------------------------------------------------------------
 
+def round_tower(model, fr, s, p, r, h, colour):
+    """A round tower with two rows of slits, flared at its top."""
+    wall = masonry(fr, colour, h=0.045, w=0.09, vary=0.3)
+    for z0, z1, r0, r1, c, shader in (
+            (0.0, h, r * 1.04, r, colour, wall),
+            (h, h + 0.04, r, r * 1.06, shade(colour, 0.9), None),
+            (h + 0.04, h + 0.09, r * 1.06, r * 1.06, colour, wall)):
+        add_frustum(model, fr, s, p, r0, r1, z0, z1, c, n=16,
+                    side_shader=shader)
+    for k in range(6):
+        f = along(fr, s, p, 60 * k + 15)
+        for z in (0.3, 0.55):
+            on_wall(model, f, "s", r * 1.02, (0.0,), 0.03, z, z + 0.07,
+                    (44, 42, 44), 0.004)
+
+
 def museum():
     model = Model()
     fr, hs, hp = P22
@@ -573,8 +590,7 @@ def museum():
         cornice(model, fr, *a, 0.29, coping, out=0.012, h=0.02)
     tile = (172, 92, 78)
     for s, p, h in ((-0.87, -1.0, 0.74), (-0.87, 0.83, 0.72)):
-        round_tower(model, fr, s, p, 0.128, h, (146, 142, 120),
-                    windows_at=(0.3, 0.55), flare=1.06)
+        round_tower(model, fr, s, p, 0.128, h, (146, 142, 120))
         ring_crenels(model, fr, s, p, 0.14, h + 0.09, coping, n=12, h=0.03)
         add_frustum(model, fr, s, p, 0.12, 0.0, h + 0.07, h + 0.34, tile, n=16,
                     side_shader=speckle_shader(tile))

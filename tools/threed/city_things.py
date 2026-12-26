@@ -12,9 +12,9 @@ import numpy as np
 
 from .building_kit import add_beam
 from .hex_synth import hash_noise01
+from .plot import pipe
 from .props import (
-    along, forklift, lying_tank, person, pipe, ring_solid, shade, steel_tank,
-    truck)
+    along, forklift, lying_tank, person, ring_solid, shade, steel_tank, truck)
 from .render import METAL, SUN_DIR
 from .shaders import plaster, speckle_shader
 from .snow import sweep

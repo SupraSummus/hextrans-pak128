@@ -21,9 +21,9 @@ from factories.hex_shops import builders, dealer, fuel, mall, store, waste
 from tools.threed.building_kit import apron, ground
 from tools.threed.hex_synth import hash_noise01
 from tools.threed.plot import (
-    box, cypress, edges, gabled, gateway, lathe, limb, on_wall, plate)
+    box, edges, gabled, gateway, lathe, limb, on_wall, plate, wall_sign)
 from tools.threed.props import (
-    along, hedge, lying_tank, motorcar, rect, shrub, turned_frame, wall_sign)
+    along, cypress, hedge, lying_tank, motorcar, rect, shrub, turned_frame)
 from tools.threed.render import LIT, Model
 from tools.threed.shaders import speckle_shader
 from tools.threed.sites import Site, main
@@ -214,12 +214,12 @@ def red_station():
             (0.01, 0.296, 0.253, 0.391, (250, 250, 250))):
         add_block(model, FR, front - 0.02, front + off, 0.02 - half,
                   0.02 + half, z0, z1, colour)
-    wall_sign(model, FR, "Q-MART", (0.02, front), "p", 1, 0.255, dot=0.0185,
+    wall_sign(model, FR, "Q-MART", "s", front, 0.02, 0.255, dot=0.0185,
               ink=(20, 20, 20), board=(250, 250, 250), off=0.013, pad=0)
     # Air and a side door on the right, a store door and windows behind.
     on_wall(model, FR, "back p", p1, (-0.795,), 0.29, 0.115, 0.255,
             (250, 250, 250))
-    wall_sign(model, FR, "AIR", (-0.795, p1), "s", 1, 0.112, dot=0.0194,
+    wall_sign(model, FR, "AIR", "back p", p1, -0.795, 0.112, dot=0.0194,
               ink=(30, 20, 220), board=None, off=0.01)
     on_wall(model, FR, "back p", p1, (-0.86,), 0.045, 0.02, 0.09,
             (120, 120, 120))
@@ -227,7 +227,7 @@ def red_station():
     lit_panes(model, FR, "back s", s0, (-0.25, 0.25), 0.18, 0.11, 0.22)
     on_wall(model, FR, "back s", s0, (0.0,), 0.12, 0.0, 0.22, dark)
     lit_panes(model, FR, "p", p0, (-0.9,), 0.24, 0.11, 0.22)
-    cypress(model, FR, -0.55, -0.53, 0.035, 0.22)
+    cypress(model, FR, -0.55, -0.53, 0.22, r=0.035)
 
     # The forecourt roof over a wall with a pump at each end.
     s, p0, p1 = 0.6, -0.15, 0.42
@@ -254,8 +254,8 @@ def red_station():
               (c - half, c + half, 0.446, 0.464),
               (c - half, c + half, 0.676, 0.694)):
         add_block(model, FR, s - 0.024, s + 0.024, *r, GOLD)
-    for side in (1, -1):
-        wall_sign(model, FR, "GAS", (c, s + side * 0.02), "p", side, 0.497,
+    for side, wall in (("s", s + 0.02), ("back s", s - 0.02)):
+        wall_sign(model, FR, "GAS", side, wall, c, 0.497,
                   dot=0.0185, ink=(16, 10, 10), board=None, off=0.006,
                   bold=True)
     rng = random.Random(3)

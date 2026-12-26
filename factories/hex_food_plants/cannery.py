@@ -8,8 +8,8 @@ from factories.hex_food_plants.parts import (
 from tools.threed.building_kit import ground
 from tools.threed.factory_kit import brick_stack, warning_lights
 from tools.threed.plot import (
-    cypress, gateway, ladder, lathe, limb, on_wall, sashes)
-from tools.threed.props import along, fir, flat_block, truck, wall_sign
+    gateway, ladder, lathe, limb, on_wall, sashes, wall_sign)
+from tools.threed.props import along, cypress, fir, flat_block, truck
 from tools.threed.render import Model
 from tools.threed.solids import add_block
 from tools.threed.textures import masonry, weathered, yard
@@ -172,8 +172,8 @@ def cannery():
              (210, 210, 210))
     add_block(model, FR, 1.655, 1.685, -1.71, -0.88, 0.3, 0.47,
               (206, 206, 206))
-    for side, wall in ((1, 1.685), (-1, 1.655)):
-        wall_sign(model, FR, "CANNERY", (-1.295, wall), "p", side, 0.31,
+    for side, wall in (("s", 1.685), ("back s", 1.655)):
+        wall_sign(model, FR, "CANNERY", side, wall, -1.295, 0.31,
                   dot=0.0215, ink=(250, 30, 24), board=(206, 206, 206),
                   off=0.004, pad=0)
     pickets(model, [(1.7, -1.76), (1.05, -1.76)],
@@ -187,9 +187,9 @@ def cannery():
     lorry = along(FR, -1.26, 1.52, 90)
     truck(model, lorry, 0.0, 0.0, cab=(166, 10, 8), colour=(134, 8, 8),
           length=0.6)
-    for side in (1, -1):
-        wall_sign(model, lorry, "MEAT", (-0.07, side * 0.071), "s", side,
-                  0.07, dot=0.0194, ink=(222, 206, 206), board=None, off=0.004,
+    for side, wall in (("back p", 0.071), ("p", -0.071)):
+        wall_sign(model, lorry, "MEAT", side, wall, -0.07, 0.07,
+                  dot=0.0194, ink=(222, 206, 206), board=None, off=0.004,
                   bold=True)
 
     # The garden.
@@ -202,7 +202,7 @@ def cannery():
     tree(model, FR, 0.04, 1.5, 0.68, 0.27, (92, 116, 60), foot=0.12)
     tree(model, FR, 1.47, 0.66, 0.58, 0.085, (72, 160, 44), SPINDLE,
          foot=0.06, evergreen=True)
-    cypress(model, FR, -1.64, -1.54, 0.055, 0.32, (60, 106, 60))
+    cypress(model, FR, -1.64, -1.54, 0.32, r=0.055, colour=(60, 106, 60))
     fir(model, FR, -0.72, 1.6, 0.34, r=0.08, colour=(66, 70, 30))
     return model, mouth
 

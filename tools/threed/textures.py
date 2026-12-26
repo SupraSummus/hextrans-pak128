@@ -340,13 +340,13 @@ def yard(fr: Frame, base, *, zones=(), discs=(), lines=(), blotch=0.16,
     return thawed(shader, bare) if swept else shader
 
 
-def gravelled(plot, rim, drives, *, lawn=(104, 126, 50), stone=(124, 124, 100),
+def gravelled(plot, rim, drives, *, stone=(124, 124, 100),
               tarmac=(90, 93, 94)):
     """Pebbles, tufts among them, as far as a ragged `rim` of grass along
     the edges of the plot `(frame, half_s, half_p)`, and `drives` of
     asphalt, `(s0, s1, p0, p1)`."""
     fr, half_s, half_p = plot
-    grass = yard(fr, lawn, blotch=0.4, grain=0.3)
+    grass = yard(fr, (104, 126, 50), blotch=0.4, grain=0.3)
     asphalt = yard(fr, tarmac, blotch=0.36, grain=0.1)
     stones = np.array(stone, float)
 

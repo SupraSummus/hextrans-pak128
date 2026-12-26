@@ -8,9 +8,10 @@ import numpy as np
 
 from tools.threed.building_kit import ground
 from tools.threed.hex_synth import hash_noise01
-from tools.threed.plot import box, broadleaf, palings, plate
+from tools.threed.plot import box, palings, plate
 from tools.threed.props import (
-    along, motorcar, person, poplar, rect, ring_solid, shrub, turned_frame)
+    along, leafy, motorcar, person, poplar, rect, ring_solid, shrub,
+    turned_frame)
 from tools.threed.render import Model
 from tools.threed.sights import picnic
 from tools.threed.solids import (
@@ -233,7 +234,7 @@ def park(model):
                           (-0.93, 0.14, 0.56, 0.17, (72, 118, 26)),
                           (-0.79, -0.95, 0.52, 0.17, (72, 118, 26)),
                           (0.95, 1.6, 0.42, 0.13, (96, 140, 40))):
-        broadleaf(model, fr, s, p, h, r, c)
+        leafy(model, fr, s, p, h, r=r, colour=c)
     for s, p in ((-0.98, -1.8), (-0.86, -1.8), (-0.74, -1.8), (-1.14, -1.05),
                  (0.52, -1.03), (1.12, -1.03), (1.18, -0.36), (1.02, -0.2),
                  (1.1, 1.75), (0.95, 1.76), (0.45, 1.78)):

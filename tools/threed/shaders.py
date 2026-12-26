@@ -23,19 +23,14 @@ def speckle_shader(base):
     return shader
 
 
-def ground_shader(base, *, grain=0.16, patches=()):
-    """Plain ground with per-pixel grain; `patches` are `(frame, s, p,
-    radius, colour)` discs painted over it with a ragged rim."""
+def ground_shader(base, *, grain=0.16):
+    """Plain ground with per-pixel grain."""
     base = np.array(base, float)
 
     def shader(wx, wy, sx, sy):
         n = hash_noise01(sx.astype(np.uint32), sy.astype(np.uint32))
-        rgb = base * (1 - grain / 2 + grain * n)[:, None]
-        for fr, s, p, r, colour in patches:
-            ls, lp = fr.local(wx, wy)
-            inside = np.hypot(ls - s, lp - p) < r * (0.85 + 0.3 * n)
-            rgb[inside] = np.array(colour, float) * (0.9 + 0.2 * n[inside])[:, None]
-        return rgb, np.ones(len(wx), bool)
+        return (base * (1 - grain / 2 + grain * n)[:, None],
+                np.ones(len(wx), bool))
 
     return shader
 

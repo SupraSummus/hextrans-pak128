@@ -10,9 +10,9 @@ import numpy as np
 from tools.threed.building_kit import ground
 from tools.threed.hex_synth import hash_noise01
 from tools.threed.plot import (
-    arches, box, gabled, gateway, lathe, limb, on_wall, plate, sashes)
-from tools.threed.props import (
-    along, pipe, rect, ring_solid, truck, turned_frame, wall_sign)
+    arches, box, gabled, gateway, lathe, limb, on_wall, pipe, plate, sashes,
+    wall_sign)
+from tools.threed.props import along, rect, ring_solid, truck, turned_frame
 from tools.threed.render import Model
 from tools.threed.shaders import speckle_shader
 from tools.threed.solids import (
@@ -158,7 +158,7 @@ def left_hall(model):
               (a - 0.008, a + 0.012, z0, z1), (b - 0.012, b + 0.008, z0, z1)):
         add_block(model, FR, r[0], r[1], p - 0.018, p + 0.018, r[2], r[3], IRON)
     for text, z in (("ACME", 0.765), ("BREWERY", 0.58)):
-        wall_sign(model, FR, text, (0.015, p + 0.012), "s", 1, z, dot=0.0225,
+        wall_sign(model, FR, text, "back p", p + 0.012, 0.015, z, dot=0.0225,
                   ink=(14, 14, 14), board=None, off=0.004)
     for s in (a + 0.02, (a + b) / 2, b - 0.02):
         back = (s, p - 0.2, 0.75)

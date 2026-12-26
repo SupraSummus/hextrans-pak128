@@ -14,10 +14,9 @@ import math
 import numpy as np
 
 from tools.threed.building_kit import ground
-from tools.threed.factory_kit import fence
 from tools.threed.hex_synth import hash_noise01
 from tools.threed.outline import depth, distance, from_original
-from tools.threed.plot import gateway, limb, on_wall, sashes
+from tools.threed.plot import fence, gateway, limb, on_wall, sashes
 from tools.threed.props import (
     along, lying_tank, pitched, rect, ring_solid, shade, tractor,
     turned_frame, vaulted, wheels)
@@ -175,9 +174,7 @@ def cow(model, s, p, a):
 
 def pen(model):
     def rails(*points):
-        edges = [FARM.world(s, p, 0)[:2] for s, p in points]
-        fence(model, list(zip(edges, edges[1:])), RAIL, h=0.12,
-              post_every=0.36)
+        fence(model, FARM, points, RAIL, h=0.12, step=0.36)
     rails((-0.13, -1.83), (2.97, -1.83), (2.97, 1.74), (1.1, 1.74),
           (0.63, 1.27), (0.64, 0.77), (0.9, 0.75))
     rails((0.63, 0.49), (0.62, -1.65), (-0.13, -1.65))

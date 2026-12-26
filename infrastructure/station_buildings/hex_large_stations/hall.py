@@ -9,10 +9,10 @@ from __future__ import annotations
 import numpy as np
 
 from tools.threed.building_kit import ground
-from tools.threed.plot import limb, on_wall
+from tools.threed.plot import limb, on_wall, wall_sign
 from tools.threed.props import (
-    along, bench, flat_block, leafy, motorcar, person, plot_of, poplar,
-    ring_solid, rect, shrub, wall_sign)
+    along, bench, flat_block, leafy, motorcar, person, plot_of, poplar, rect,
+    ring_solid, shrub, walls_of)
 from tools.threed.render import GLASS, Material, Model
 from tools.threed.solids import add_block, add_face, add_frustum
 from tools.threed.textures import (
@@ -126,9 +126,7 @@ def rental(model):
               side_shader=curtain(FR, BLUE, (196, 214, 246), t=0.15, z=0.16,
                                   bar=0.08, lit=0.16),
               top_shader=felt(FR, GRAVEL))
-    t = 0.03
-    for a in ((s0, s1, p0, p0 + t), (s0, s1, p1 - t, p1), (s0, s0 + t, p0, p1),
-              (s1 - t, s1, p0, p1)):
+    for a in walls_of(s0, s1, p0, p1, 0.03):
         add_block(model, FR, *a, top, top + 0.05, WHITE)
     skylight(model, -0.95, 0.45, top)
     dark = (36, 40, 44)
@@ -138,7 +136,7 @@ def rental(model):
     # Beside the drum the wall is plastered, a strip of windows on top.
     on_wall(model, FR, "p", p0, [-0.94], 0.38, 0.0, top, (250, 230, 218))
     on_wall(model, FR, "p", p0, (-1.03, -0.85), 0.16, 0.38, 0.43, PANE, 0.01)
-    wall_sign(model, FR, "RENT", (0.78, s1), "p", 1, 0.42, dot=0.029,
+    wall_sign(model, FR, "RENT", "s", s1, 0.78, 0.42, dot=0.029,
               ink=(330, 40, 24), board=None, off=0.03, bold=True)
     # The link to the drum.
     flat_block(model, FR, -1.08, -0.62, -0.35, p0, 0.28, render_coat(

@@ -11,8 +11,7 @@ import math
 import numpy as np
 
 from tools.threed.building_kit import ground
-from tools.threed.factory_kit import fence
-from tools.threed.plot import limb, loft, on_wall, sashes
+from tools.threed.plot import fence, limb, loft, on_wall, sashes
 from tools.threed.props import (
     along, pile, plot_of, rect, ring_solid, shade, wheels)
 from tools.threed.render import Model
@@ -281,12 +280,9 @@ def circus():
     elephant(model, -0.86, 1.0, -45)
     camel(model, -0.72, 0.56, 60)
 
-    def at(s, p):
-        return FR.world(s, p, 0)[:2]
     e = 1.215
-    fence(model, [(at(e, -0.02), at(e, e)), (at(e, e), at(-e, e)),
-                  (at(0.0, e), at(-0.1, 0.45))], FENCE, h=0.12,
-          post_every=0.045)
+    for run in ((e, -0.02), (e, e), (-e, e)), ((0.0, e), (-0.1, 0.45)):
+        fence(model, FR, run, FENCE, h=0.12, step=0.045)
     for s, p in ((e, -0.02), (e, e), (0.0, e), (-e, e)):
         limb(model, FR, [(s, p, 0.0), (s, p, 0.15)], 0.04, FENCE)
     return model

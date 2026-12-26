@@ -12,8 +12,7 @@ import functools
 import itertools
 
 from tools.threed.building_kit import ground
-from tools.threed.factory_kit import fence
-from tools.threed.plot import limb
+from tools.threed.plot import fence, limb
 from tools.threed.props import along, person, pitched, plot_of, shade, shrub
 from tools.threed.render import Model
 from tools.threed.solids import add_block
@@ -162,8 +161,8 @@ def furniture(model):
         limb(model, FR, [(s, p, 0.0), (s, p, 0.2)], 0.016, (40, 42, 44))
         add_block(model, FR, s - 0.013, s + 0.013, p - 0.013, p + 0.013, 0.2,
                   0.23, (255, 240, 110))
-    fence(model, [(FR.world(0.4, -3.06, 0)[:2], FR.world(1.18, -3.03, 0)[:2])],
-          (190, 192, 190), h=0.06, post_every=0.04)
+    fence(model, FR, [(0.4, -3.06), (1.18, -3.03)], (190, 192, 190), h=0.06,
+          step=0.04)
     for k, (s, p) in enumerate(((0.32, -2.81), (-0.93, 1.1), (-0.88, 1.15),
                                 (0.7, -0.8), (0.4, 1.93), (-0.1, 3.3))):
         person(model, FR, s, p, k=k)

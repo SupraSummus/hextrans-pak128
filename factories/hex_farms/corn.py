@@ -7,9 +7,9 @@ import math
 
 from factories.hex_farms.parts import (
     ACROSS, FR, HP, HS, PLOT, barn_door, panes)
-from tools.threed.building_kit import add_beam, ground, plot_corners
-from tools.threed.factory_kit import fence, lattice_tower, legs
-from tools.threed.plot import lathe, limb, profiled
+from tools.threed.building_kit import add_beam, ground
+from tools.threed.factory_kit import lattice_tower, legs
+from tools.threed.plot import fence, lathe, limb, profiled
 from tools.threed.props import (
     along, hedge, leafy, pitched, poplar, shrub, wheel)
 from tools.threed.render import Model
@@ -166,11 +166,9 @@ def corn_farm():
         lines=[(*a, *b, 0.3, gravel) for a, b in reaches] + [
             (a[0], a[1] + q, b[0], b[1] + q, 0.09, wheels)
             for a, b in reaches for q in (-0.1, 0.1)]))
-    rail = plot_corners(FR, HS, HP, inset=0.02)
-    gate = [FR.world(HS - 0.02, p, 0)[:2] for p in (0.12, 0.5)]
-    fence(model, [(rail[0], rail[1]), (rail[1], gate[0]), (gate[1], rail[2]),
-                  (rail[2], rail[3]), (rail[3], rail[0])], RAILS, h=0.09,
-          post_every=0.26)
+    s, p = HS - 0.02, HP - 0.02
+    fence(model, FR, [(s, 0.5), (s, p), (-s, p), (-s, -p), (s, -p),
+                      (s, 0.12)], RAILS, h=0.09, step=0.26)
     barn(model)
     silo(model)
     farmhouse(model)

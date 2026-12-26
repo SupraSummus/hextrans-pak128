@@ -8,9 +8,10 @@ import numpy as np
 
 from factories.hex_power.parts import DARK, FR, hollow, lamp, patch, rounded
 from tools.threed.building_kit import add_beam
-from tools.threed.plot import aerial, dome, gabled, lathe, limb, on_wall
+from tools.threed.plot import (
+    aerial, dome, gabled, lathe, limb, on_wall, pipe, wall_sign)
 from tools.threed.props import (
-    along, lying_tank, motorcar, pipe, plot_of, ring_solid, shade, wall_sign)
+    along, lying_tank, motorcar, plot_of, ring_solid, shade)
 from tools.threed.render import GLASS, LIT, Model, unit
 from tools.threed.solids import add_block, add_face, add_prism, add_spheroid
 from tools.threed.special_colours import LAMPS
@@ -150,9 +151,9 @@ def solar_tower():
     mid = (s0 + s1) / 2
     slot = [(-0.1, 0.76), (0.04, 0.57), (0.2, 0.72), (0.2, 1.47),
             (0.04, 1.64), (-0.1, 1.475)]
-    for wall, out, flip in ((p0, -1, 1), (p1, 1, -1)):
+    for side, wall, out in (("p", p0, -1), ("back p", p1, 1)):
         def face(points, colour, off):
-            pts = [FR.world(mid + flip * (s - 0.09), wall + out * off, z)
+            pts = [FR.world(mid - out * (s - 0.09), wall + out * off, z)
                    for s, z in points]
             mean = tuple(np.mean(points, axis=0))
             for a, b, c in zip(pts[1:], pts[2:], pts[3:] + pts[:1]):
@@ -161,7 +162,7 @@ def solar_tower():
         face(slot, (96, 86, 70), 0.004)
         face([(-0.1, 0.77), (0.04, 0.57), (0.2, 0.72), (0.2, 1.02)],
              (18, 16, 14), 0.008)
-        wall_sign(model, FR, "PS10", (mid - 0.02 * flip, wall), "s", out, 1.93,
+        wall_sign(model, FR, "PS10", side, wall, mid + 0.02 * out, 1.93,
                   dot=0.0145, ink=(244, 146, 112), board=(255, 240, 226))
     add_block(model, FR, 0.03, 0.24, -1.68, -1.52, 2.05, 2.17, (216, 216, 212))
     add_block(model, FR, 0.08, 0.2, -1.64, -1.56, 2.17, 2.175, DARK)

@@ -20,7 +20,7 @@ from .building import (
 from .dat import OBJ_LINE, edit_dat
 from .hex_synth import HEX_CORNER_XY, HexGeom
 from .render import (
-    SUN_DIR, HexCamera, Model, face_shade, plan_turn, render, unit)
+    SUN_DIR, HexCamera, Model, face_shade, plan_turn, unit)
 from .solids import Frame, add_face, add_solid
 
 # The wall away from the sun gets 0.7 of the light of the other, as in
@@ -43,11 +43,10 @@ APRON = "apron"     # the layer of what is on the hexes only
 GROUND_Z = 0.002    # just over the engine's ground
 
 
-def plot_corners(fr: Frame, half_s, half_p, inset=0.0):
+def plot_corners(fr: Frame, half_s, half_p):
     """World plan corners of the rectangle `|s| <= half_s`,
-    `|p| <= half_p` of `fr`, moved `inset` into it."""
-    s, p = half_s - inset, half_p - inset
-    return [fr.world(a * s, b * p, 0.0)[:2]
+    `|p| <= half_p` of `fr`."""
+    return [fr.world(a * half_s, b * half_p, 0.0)[:2]
             for a, b in ((-1, -1), (1, -1), (1, 1), (-1, 1))]
 
 
@@ -221,14 +220,6 @@ def bake_layers(cells: list[dict[str, np.ndarray]], out_png: Path
              for lo, c in enumerate(cells) for layer in ("back", "front")]
     refs = bake_atlas(out_png, [c for _, c in keyed], len(keyed))
     return [f"{key}={ref}" for (key, _), ref in zip(keyed, refs)]
-
-
-def cut_at_centre(model: Model, camera) -> dict[str, np.ndarray]:
-    """Back and front image of a 1x1 building that stands across the
-    tile centre, cut on the plane through it: the camera side in front,
-    drawn over a vehicle on the tile."""
-    return {"back": render(model, camera, plan_keep=lambda wx, wy: wy >= 0),
-            "front": render(model, camera, plan_keep=lambda wx, wy: wy < 0)}
 
 
 DIMS = re.compile(r"(?i)^(dims\s*=\s*\d+\s*,\s*\d+)(\s*,\s*\d+)?")

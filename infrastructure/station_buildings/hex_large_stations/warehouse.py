@@ -5,9 +5,8 @@ the lower right; the yard is at the corner between them.
 """
 from __future__ import annotations
 
-from tools.threed.plot import limb, on_wall
-from tools.threed.props import (
-    along, plot_of, rect, ring_solid, shade, wall_sign)
+from tools.threed.plot import limb, on_wall, wall_sign
+from tools.threed.props import along, plot_of, rect, ring_solid, shade
 from tools.threed.render import Model
 from tools.threed.solids import add_block, add_face, add_solid
 from tools.threed.textures import felt, sheeting, weathered, yard
@@ -164,7 +163,7 @@ def warehouse():
     # What the end of the left arm says.
     for text, at, z, a, b in (("GOODS", -0.77, 0.408, -0.34, 0.05),
                               ("OFFICE", -0.33, 0.15, -0.68, -1.09)):
-        wall_sign(model, fr, text, (at, END), "p", 1, z, dot=0.0205, ink=INK,
+        wall_sign(model, fr, text, "s", END, at, z, dot=0.0205, ink=INK,
                   board=None, off=0.01, bold=True)
         arrow(model, fr, END, a, b, z + 0.075, INK)
     on_roof(model, fr)

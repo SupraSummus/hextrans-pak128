@@ -8,8 +8,9 @@ import math
 from factories.hex_heavy.parts import mast_lamp, plated, stack, windows
 from tools.threed.building_kit import ground
 from tools.threed.factory_kit import lattice_tower
-from tools.threed.plot import box, ladder, lathe, limb, palings, plate
-from tools.threed.props import along, rect, shade, turned_frame, wall_sign
+from tools.threed.plot import (
+    box, ladder, lathe, limb, palings, plate, wall_sign)
+from tools.threed.props import along, rect, shade, turned_frame
 from tools.threed.render import Model
 from tools.threed.solids import (
     add_block, add_face, add_frustum, add_solid, add_spheroid)
@@ -168,8 +169,8 @@ def sp_house(model):
 def house_letter(model, c, p):
     plate(model, FR, "s", W, box(p - 0.07, p + 0.07, 0.36, 0.48), (66, 66, 66),
           off=0.012)
-    wall_sign(model, FR, c, (p, W), "p", 1, 0.37, dot=0.015,
-              ink=(240, 240, 240), board=(66, 66, 66), off=0.016)
+    wall_sign(model, FR, c, "s", W, p, 0.37, dot=0.015, ink=(240, 240, 240),
+              board=(66, 66, 66), off=0.016)
 
 
 def vent(model, s, p, z):

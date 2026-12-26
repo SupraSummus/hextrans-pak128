@@ -1,22 +1,14 @@
 """Parts for factories, on top of `building_kit`.
 
-Each takes a `Frame` and plan coordinates in it.  Round parts (chimneys, silos, tanks, logs) are
-polygons fine enough to read round at 128 px.
+Each takes a `Frame` and plan coordinates in it.  Round parts (chimneys,
+silos, tanks, logs) are polygons fine enough to read round at 128 px.
 """
 from __future__ import annotations
 
 import math
-import re
-from pathlib import Path
 
-import numpy as np
-
-from .building import (
-    footprint, layout_frame, layout_tile, layout_turn, tile_centre)
 from .building_kit import add_beam
-from .dat import edit_dat
-from .hex_synth import HexGeom
-from .render import LIT, plan_turn, world_to_screen_hex
+from .render import LIT
 from .solids import Frame, add_face, add_frustum, add_spheroid
 from .special_colours import LAMPS
 from .textures import masonry, streaked
@@ -30,32 +22,6 @@ CUT_WOOD = (204, 168, 112)
 
 
 # --- Structures ---------------------------------------------------------------
-
-def outside_plot(fr: Frame, half_s, half_p):
-    """True at the plan points outside a plot, where the images leave the
-    ground uncovered.  A point on its rim is covered."""
-    def outside(p):
-        s, q = fr.local(*p)
-        return abs(s) > half_s + 1e-6 or abs(q) > half_p + 1e-6
-    return outside
-
-
-def fence_round(model, corners, color, **kw):
-    """`fence` closing the polygon of world plan `corners`."""
-    fence(model, list(zip(corners, corners[1:] + corners[:1])), color, **kw)
-
-
-def fence(model, edges, color, *, h=0.07, post_every=0.18):
-    """Posts and two rails along `edges` (world plan point pairs)."""
-    for (ax, ay), (bx, by) in edges:
-        n = max(1, round(math.dist((ax, ay), (bx, by)) / post_every))
-        for k in range(n + 1):
-            t = k / n
-            x, y = ax + (bx - ax) * t, ay + (by - ay) * t
-            add_beam(model, (x, y, 0.0), (x, y, h), 0.016, color)
-        for z in (h * 0.45, h * 0.9):
-            add_beam(model, (ax, ay, z), (bx, by, z), 0.01, color)
-
 
 def warning_lights(model, fr: Frame, s, p, r, z):
     """The red lights round the top of a chimney, lit at night."""
@@ -84,22 +50,7 @@ def brick_stack(model, fr: Frame, s, p, steps):
     return fr.world(s, p, foot)
 
 
-def cylinder(model, fr: Frame, s, p, r, z0, z1, color, *, roof="flat",
-             n=16, shader=None, dome=0.5, material=None):
-    """Upright tank or silo; `roof` is `flat`, `cone` or `dome`, the
-    dome `dome * r` high."""
-    add_frustum(model, fr, s, p, r, r, z0, z1, color, n=n,
-                side_shader=shader, material=material)
-    shade = tuple(int(c * 0.9) for c in color)
-    if roof == "cone":
-        add_frustum(model, fr, s, p, r * 1.03, 0.0, z1, z1 + r * 0.6, shade,
-                    n=n, material=material)
-    elif roof == "dome":
-        add_spheroid(model, fr, s, p, z1, r, shade, rise=dome, dome=True,
-                     rings=4, n=n, material=material)
-
-
-def legs(model, fr: Frame, s, p, r, h, color=STEEL):
+def legs(model, fr: Frame, s, p, r, h, color):
     """Four legs and a ring under a raised silo."""
     for k in range(4):
         a = math.pi / 4 + k * math.pi / 2
@@ -151,52 +102,3 @@ def lattice_tower(model, fr: Frame, s, p, base, top, h, color, *,
             j = (i + 1) % 4
             add_beam(model, corner(i, high), corner(j, high), w * 0.8, color)
             add_beam(model, corner(i, low), corner(j, high), w * 0.6, color)
-
-
-# --- Smoke --------------------------------------------------------------------
-
-# The pixel of its 128 px cell on which the first puff of a smoke object of
-# `base/smokes/Smokes.dat` stands: pak128 has it on the chimney's mouth.
-PUFF_FOOT = {"industry_smoke": (62, 82), "Steam_ship": (63, 92)}
-
-
-def smoke_lines(mouth, dims, layouts: int, smoke: str) -> list[str]:
-    """`SmokeTile[l]` and `SmokeOffset[l]` for `smoke` leaving the world
-    point `mouth` of a model built for layout 0, in each of `layouts`
-    layouts (`building.layout_turn`).  The engine draws the cell of the
-    puff over that of the tile, the nearest here, shifted by the offset
-    in units of two pixels (`fabrik_t::smoke`, `wolke_t::calc_yoff`)."""
-    foot_x, foot_y = PUFF_FOOT[smoke]
-    geom = HexGeom()
-    out = []
-    for lo in range(layouts):
-        m = plan_turn(*layout_turn(dims, lo))(mouth)
-        x, y = min(footprint(layout_frame(lo, dims)[2]),
-                   key=lambda t: math.dist(
-                       tile_centre(*layout_tile(lo, dims, *t)), m[:2]))
-        cx, cy = tile_centre(*layout_tile(lo, dims, x, y))
-        sx, sy, _ = world_to_screen_hex(
-            np.array([m[0] - cx, m[1] - cy, m[2]]), geom)
-        out += [f"SmokeTile[{lo}]={x},{y}",
-                f"SmokeOffset[{lo}]="
-                f"{round((sx - foot_x) / 2)},{round((sy - foot_y) / 2)}"]
-    return out
-
-
-SMOKE = re.compile(r"(?i)^\s*Smoke\s*=\s*(\w+)")
-SMOKE_PLACE = re.compile(r"(?i)^\s*Smoke(Tile|Offset)\[\d+\]\s*=")
-
-
-def set_smoke(dat: Path, mouth, dims, layouts: int) -> None:
-    """Write the `smoke_lines` of a factory under its `Smoke=`; one
-    without that key does not smoke."""
-    def edit(old):
-        out = []
-        for line in old:
-            if SMOKE_PLACE.match(line):
-                continue
-            out.append(line)
-            if m := SMOKE.match(line):
-                out += smoke_lines(mouth, dims, layouts, m[1])
-        return out
-    edit_dat(dat, edit)

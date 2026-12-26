@@ -7,9 +7,9 @@ import math
 
 from tools.threed.building_kit import ground
 from tools.threed.plot import (
-    box, gateway, lathe, limb, on_wall, plate, sashes)
+    box, gateway, lathe, limb, on_wall, plate, sashes, wall_sign)
 from tools.threed.props import (
-    flat_block, motorcar, text_width, truck, turned_frame, wall_sign)
+    flat_block, motorcar, text_width, truck, turned_frame)
 from tools.threed.render import Model
 from tools.threed.shaders import speckle_shader
 from tools.threed.sights import rock
@@ -185,8 +185,8 @@ def halls(model):
         add_block(model, FR, 1.96, 2.09, p - 0.06, p + 0.06, 0.0, 0.02,
                   (110, 40, 70))
     add_block(model, FR, 2.03, 2.055, -1.81, -1.34, 0.2, 0.36, WHITE)
-    for side, q, w in (("s", 2.055, 1), ("back s", 2.03, -1)):
-        wall_sign(model, FR, "SERVICE", (-1.575, q), "p", w, 0.23, dot=0.0135,
+    for side, q in (("s", 2.055), ("back s", 2.03)):
+        wall_sign(model, FR, "SERVICE", side, q, -1.575, 0.23, dot=0.0135,
                   ink=RED, board=None, off=0.005, bold=True)
     # The yellow line, and the coloured one at the foot of the walls.
     for side, wall, p0, p1, hall in (
@@ -209,7 +209,7 @@ def hall_front(model):
     plate(model, FR, "s", a, box(-2.12, -1.18, 0.5, 0.645), IRON)
     plate(model, FR, "s", a, box(-2.12, -1.95, 0.5, 0.645), (30, 130, 200),
           off=0.01)
-    wall_sign(model, FR, "SIMUTRANS", (-1.62, a), "p", 1, 0.52, dot=0.0145,
+    wall_sign(model, FR, "SIMUTRANS", "s", a, -1.62, 0.52, dot=0.0145,
               ink=GOLD, board=None, off=0.014, bold=True)
     small = dict(cols=3, rows=1, glass=(92, 104, 116), frame=(190, 190, 190))
     # Towards the neighbours: strips of glass, a gate, a door.
@@ -236,9 +236,9 @@ def showroom(model):
     silhouette(model, "s", wall, 1.25, 0.12, (112, 164, 238))
     gateway(model, FR, "s", wall, 0.8, 0.17, 0.27, leaf=GLASS, frame=BAR,
             leaves=2)
-    wall_sign(model, FR, "SALE", (-1.22, 1.94), "s", 1, 0.09, dot=0.024,
+    wall_sign(model, FR, "SALE", "back p", 1.94, -1.22, 0.09, dot=0.024,
               ink=(222, 36, 190), board=None, off=0.02, bold=True)
-    wall_sign(model, FR, "OZ", (-1.98, 1.94), "s", 1, 0.13, dot=0.02,
+    wall_sign(model, FR, "OZ", "back p", 1.94, -1.98, 0.13, dot=0.02,
               ink=(30, 160, 40), board=(214, 216, 214), bold=True)
     signboard(model, -0.95, 0.16, 1.18, EAVE, 0.23, lean=0.05)
 
@@ -247,7 +247,7 @@ def workshop(model):
     wall = -1.25
     glazed(model, "s", 1.53, -1.6, -1.28, 0.03, 0.3, panes=4)
     glazed(model, "back p", wall, 1.5, 1.43, 0.03, 0.3, panes=1)
-    wall_sign(model, FR, "SERVICE", (1.19, wall), "s", 1, 0.26, dot=0.0115,
+    wall_sign(model, FR, "SERVICE", "back p", wall, 1.19, 0.26, dot=0.0115,
               ink=RED, board=None, bold=True)
     gateway(model, FR, "back p", wall, 1.35, 0.1, 0.23, leaf=(120, 118, 114),
             frame=BAR)
