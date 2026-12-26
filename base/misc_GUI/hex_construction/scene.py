@@ -35,7 +35,7 @@ from tools.threed.props import (
     terrain, wheel)
 from tools.threed.render import Model, render
 from tools.threed.solids import (
-    Frame, add_block, add_face, add_frustum, add_prism, add_spheroid, steady)
+    Frame, add_block, add_face, add_frustum, add_prism, add_spheroid)
 from tools.threed.square_diff import View
 from tools.threed.textures import cloud, masonry, mesh, sheeting, yard
 from tools.threed.way import edge_frame
@@ -532,7 +532,7 @@ KINDS = (yard_site,       # a city building, and any while it is rising
 def model_of(site) -> Model:
     model = Model()
     site(model, edge_frame("SE"))
-    return steady(model)
+    return model
 
 
 def square_views():

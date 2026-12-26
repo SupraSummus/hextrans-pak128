@@ -177,7 +177,7 @@ class Body:
             colours.append(lit(colour.of(normal, eye, sun), 1.0)
                            if isinstance(colour, Shades)
                            else self.shown(colour, own, normal, sun))
-        # rounded for the reason `solids.steady` gives
+        # rounded, for the last bit of a sine differs from CPU to CPU
         return (pts[seen].round(9),
                 np.array(colours, np.uint8).reshape(-1, 3))
 

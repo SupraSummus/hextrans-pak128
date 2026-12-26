@@ -76,7 +76,7 @@ class Field:
 
     def __post_init__(self):
         """Rounded, since a band's edge that falls on a pixel must fall on
-        the same side of it on every CPU (`solids.steady`)."""
+        the same side of it on every CPU."""
         self.d, self.s, self.v, self.length = (
             np.round(a, 9) for a in (self.d, self.s, self.v, self.length))
         if self.beyond is not None:

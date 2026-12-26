@@ -322,15 +322,6 @@ class RailCrossSection(wt.CrossSection):
                     self._buffer_stop(model, replace(p, start=p.end,
                                                      end=p.start))
 
-    def paint(self, model, paths) -> None:
-        """Each path lies a hair over the one before, so that where they
-        cross, which one shows does not hang on the last bit."""
-        for i, path in enumerate(paths):
-            first = len(model.verts)
-            self.paint_straight(model, path)
-            model.verts[first:] = [(x, y, z + 2e-5 * i)
-                                   for x, y, z in model.verts[first:]]
-
     def _buffer_stop(self, model, path) -> None:
         """A dark beam before a block, at the start of `path`."""
         add_slab, length = wt.make_slab_emitter(model, path)
