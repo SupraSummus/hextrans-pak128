@@ -28,9 +28,8 @@ from pathlib import Path
 
 import numpy as np
 
-from tools.threed.old_sheets import REV, git, sheet, without_shadow
+from tools.threed.old_sheets import REV, Directory, git
 from tools.threed.render import ELEV, PIXELS_PER_UNIT
-from tools.threed.special_colours import TRANSPARENT
 
 from .plants import TURN
 
@@ -42,7 +41,7 @@ UP = float(PIXELS_PER_UNIT * np.cos(ELEV))      # px a unit of height
 SHARES = 8          # colours of a layer
 # Half the length and width of the strokes, of the width of the tree.
 SIZES = ((0.10, 0.05), (0.06, 0.03), (0.20, 0.025), (0.13, 0.02),
-         (0.07, 0.015), (0.12, 0), (0.06, 0))
+         (0.07, 0.015), (0.12, 0), (0.06, 0), (0.03, 0))
 MISSED = 0.8        # error of a pixel without its stroke, or under another's
 SPILT = 1.6         # and of the sky under a stroke
 LEAST = 0.007       # error that is worth a stroke, of the width of the tree
@@ -190,16 +189,22 @@ def layer(rgb: np.ndarray, drawn: np.ndarray, own: np.ndarray,
                         min(int(100 * tone), 99))]}
 
 
-def measure(ref: str) -> dict:
-    cell, *offset = ref.split(",")
-    name, row, col = cell.rsplit(".", 2)
-    dx, dy = (int(v) for v in offset or (0, 0))
-    r, c = int(row) * CELL, int(col) * CELL
-    rgb = sheet(REV, f"landscape/trees/{name}.png")[r:r + CELL, c:c + CELL]
+def from_foot(ref: str) -> tuple[np.ndarray, np.ndarray]:
+    """`(x, z)` of the pixels of the cell `ref`."""
+    dx, dy = (int(v) for v in ref.split(",")[1:] or (0, 0))
     y, x = np.mgrid[:CELL, :CELL]
-    x, z = x - (FOOT[1] - dx), FOOT[0] - dy - y
-    drawn = without_shadow(rgb, (rgb != TRANSPARENT).any(-1))
-    drawn &= ~shadow(rgb, drawn, x, z)
+    return x - (FOOT[1] - dx), FOOT[0] - dy - y
+
+
+def view(old: Directory, ref: str) -> tuple[np.ndarray, np.ndarray]:
+    """`(rgb, drawn)` of the tree `ref` names, without its shadow."""
+    rgb, drawn = old.plant(ref)
+    return rgb, drawn & ~shadow(rgb, drawn, *from_foot(ref))
+
+
+def measure(ref: str) -> dict:
+    rgb, drawn = view(Directory("landscape/trees"), ref)
+    x, z = from_foot(ref)
     trunk = wood(rgb, drawn, x, z)
     return {"h": round(int(z[drawn].max()) / UP, 3), "layers": [
         layer(rgb, drawn, own, x, z)

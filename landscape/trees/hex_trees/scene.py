@@ -15,7 +15,7 @@ from tools.threed.building_kit import rewrite_images
 from tools.threed.sprite_diff import Sprite
 from tools.threed.sprite_kit import CELLS
 
-from . import plants
+from . import measure, plants
 
 HERE = Path(__file__).resolve().parent
 
@@ -32,7 +32,7 @@ def trees() -> dict[str, dict[str, dict]]:
 def originals() -> list[Sprite]:
     return [Sprite("trees", "landscape/trees", 128, name,
                    f"image[{key.replace(',', '][')}]",
-                   partial(plants.grow, name, spec))
+                   partial(plants.grow, name, spec), measure.view)
             for name, images in trees().items()
             for key, spec in images.items()]
 

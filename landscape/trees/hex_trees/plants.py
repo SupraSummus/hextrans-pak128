@@ -163,7 +163,7 @@ def shadow(rgba: np.ndarray, m: Body, camera: SpriteCamera) -> np.ndarray:
                             + corners[:, 3] * ((1 - u) * v)).T)
                 x = s * math.cos(a) - p * math.sin(a) - z * (sx / sz)
                 y = s * math.sin(a) + p * math.cos(a) - z * (sy / sz)
-                # whatever the last bit of a sine is (`solids.steady`)
+                # whatever the last bit of a sine is
                 col = np.floor(np.round(cx + 64 * x, 6)).astype(int)
                 row = np.floor(np.round(cy - 64 * squash * y, 6)).astype(int)
                 seen = (0 <= row) & (row < size) & (0 <= col) & (col < size)

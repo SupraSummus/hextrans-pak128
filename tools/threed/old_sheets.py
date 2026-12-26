@@ -88,3 +88,8 @@ class Directory:
         rgb = sheet(self.rev, self.names[stem.lower() + ".png"])[
             r * n:(r + 1) * n, c * n:(c + 1) * n]
         return rgb, (rgb != TRANSPARENT).any(-1)
+
+    def plant(self, ref: str):
+        """The same, without its shadow."""
+        rgb, drawn = self.view(ref)
+        return rgb, without_shadow(rgb, drawn)
