@@ -59,6 +59,7 @@ from __future__ import annotations
 
 import math
 import os
+from collections import defaultdict
 from collections.abc import Callable
 from dataclasses import dataclass, field
 
@@ -688,11 +689,41 @@ SKY_CELL = 0.025     # and the sky's, whose shadows blur wider
 BLUR_TEXELS = 3      # radius a shadow edge blurs over, in texels
 
 
+def _by_holes(model: Model) -> tuple[list, list]:
+    """The quads of `model` that stop all light, and those of which the
+    dither or the shader leaves something out, asked at 25 points of
+    each."""
+    quads = np.empty(len(model.quads), object)
+    quads[:] = model.quads
+    corner = model.points()[raster.corners(model.quads)]
+    # What lies on the ground shades nothing, with holes or without.
+    low = (corner[..., 2] < 0.01).all(1)
+    full = low | np.array([q[6] >= 1.0 for q in model.quads], bool)
+    at = (np.arange(5) + 0.5) / 5
+    s, t = (a.ravel()[None, :, None] for a in np.meshgrid(at, at))
+    a, b, c, d = corner.transpose(1, 0, 2)[:, :, None]
+    points = (a * (1 - s) + b * s) * (1 - t) + (d * (1 - s) + c * s) * t
+    by_shader = defaultdict(list)
+    for i, q in enumerate(model.quads):
+        if q[7] is not None and not low[i]:
+            by_shader[q[7]].append(i)
+    for shader, own in by_shader.items():
+        p = points[own].reshape(-1, 3) + ASIDE
+        sx, sy, _ = np.floor(world_to_screen_hex(p, HexGeom())
+                             ).astype(int).T
+        _, drawn = shader(p[:, 0], p[:, 1], sx, sy, *(p[:, 2],) * getattr(
+            shader, "wants_z", False))
+        full[own] &= np.reshape(drawn, (-1, 25)).all(1)
+    return list(quads[full]), list(quads[~full])
+
+
 class _ShadowMap:
     """The model seen from the sun: over each texel of a plane facing
     it, how far towards the sun the nearest surface reaches.  Unlike
     the heightfield it keeps what hangs over open space, so an eave
-    shades only the strip of wall the sun cannot reach under it."""
+    shades only the strip of wall the sun cannot reach under it.  What
+    a shader leaves out, as between twigs, lets the sun through, but
+    counts as solid in the coarser maps of the sky."""
 
     def __init__(self, model: Model, to_sun, cell: float):
         self.d = np.asarray(to_sun, np.float64)
@@ -704,16 +735,22 @@ class _ShadowMap:
         self.cell = cell
         w, h = (np.ceil((uw.max(0) + 0.1 - self.origin) / cell)
                 ).astype(int) + 1
-        plan = np.concatenate([(uw - self.origin) / cell,
-                               self._depth(verts)[:, None]], -1)
+        full, holed = _by_holes(model) if cell == SHADOW_CELL \
+            else (model.quads, [])
         self.near = raster.highest(raster.triangles(
-            plan, raster.corners(model.quads)), int(h), int(w), -np.inf)
+            self._on_map(verts), raster.corners(full)), int(h), int(w),
+            -np.inf)
+        if holed:
+            self.near = np.maximum(self.near, _Samples(
+                holed, verts, raster.corners(holed),
+                Canvas(int(h), int(w), self._on_map)).raster.depth)
 
     def _plan(self, p):
         return np.stack([_dot3(p, self.u), _dot3(p, self.w)], -1)
 
-    def _depth(self, p):
-        return _dot3(p, self.d)
+    def _on_map(self, p):
+        return np.concatenate([(self._plan(p) - self.origin) / self.cell,
+                               _dot3(p, self.d)[:, None]], -1)
 
     def lit(self, p, n, jitter, reach=np.inf):
         """1 where world points `p` (normals `n`) see the light, less

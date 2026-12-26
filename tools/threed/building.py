@@ -103,7 +103,8 @@ def fade(im: np.ndarray, camera: HexCamera, tiles=((0, 0),)) -> np.ndarray:
 
 
 # The heights a tile may take, room for the tallest.  One number for all:
-# the grain of the paint shifts with it.
+# a shader counts the rows from the top, so with another one the grain of
+# every building would be drawn anew.
 LEVELS = 6
 
 
