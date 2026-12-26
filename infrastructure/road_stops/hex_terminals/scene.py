@@ -97,7 +97,7 @@ def junction_preview(renders, out: Path, way_dat: Path = ROAD_050) -> None:
     cells = dat_cells(way_dat, stem)
 
     def road_cell(key):
-        row, col = cells[key]
+        row, col, _ = cells[key]
         return road.crop((col * geom.w, row * geom.h,
                           (col + 1) * geom.w, (row + 1) * geom.h))
 

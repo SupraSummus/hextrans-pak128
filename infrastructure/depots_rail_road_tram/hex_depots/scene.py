@@ -68,13 +68,14 @@ def render_layers(d: Depot, face: str):
 
 def views(depots):
     """What `tools.threed.square_diff` compares: layouts 0..3 of the
-    originals have the exit on the S, E, N and W, the first the model's SE."""
+    originals have the exit on the S, E, N and W, each the model with it on
+    the nearest side of a hex that lies on the same half of the screen."""
     for d in depots:
         root = f"infrastructure/{d.folder.name}"
-        for k in range(4):
+        for k, (face, turn) in enumerate(
+                (("SW", 60.0), ("SE", 30.0), ("NE", 60.0), ("NW", 30.0))):
             yield View(f"{root}/{d.png}.dat/{d.name}",
-                       partial(model_of, d, "SE"), 90.0 * k - 60.0,
-                       2 * PLOT, k)
+                       partial(model_of, d, face), turn, 2 * PLOT, k)
 
 
 def bake(depots) -> None:

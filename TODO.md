@@ -233,21 +233,6 @@ some of its boughs.
 Next move: cut the part that is the tree itself slid along pak128's
 sunlight, whose slope the free shadows of `tree042` and `tree131` show.
 
-**What the stops and depots still miss.**
-The worst views of `square_diff` after the shared causes are gone:
-- the platforms (`hex_platforms`) have one post per joint of a row,
-  pak128 one at both ends of every tile,
-  which only the comparison of a lone tile shows;
-- `TrainDepot` has lilac panes on the gables and grey ones on the long walls,
-  pak128 lilac ones on whatever side catches the sky;
-- the cranes of `Crate_Goods_Dock` and `Long_Goods_Dock` point one way,
-  pak128's differ from view to view;
-- `Bulk_Dock` lacks the stair over the rim of its hopper (layouts 2 and 3).
-
-Next move: choose the panes of `hex_depots/train.py`
-by the side of the screen their wall faces, in every layout,
-then the stair of the dock (`hex_water/bulk.py`).
-
 **The button of the wide canal shows only water.**
 `icons.icon` lays the middle of a way on the middle of the plate,
 and the wall of `canal_030` falls outside it.
