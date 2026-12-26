@@ -297,7 +297,7 @@ roof = {high = 6, sheets = true}
 like = "wing"
 at = [-3, -19]
 deep = 18
-windows_sides = {paint = "khaki", rim = "dark_black", posts = "dark_black"}
+windows_sides = {paint = "khaki", rim = "dark_black"}
 door = false
 door_yellow = false
 

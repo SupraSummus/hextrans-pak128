@@ -442,7 +442,7 @@ wall = {high = 2, paint = "slabs"}
 path = {at = "back right", wide = 22, deep = 20}
 tree = {at = [-23.5, 27.5], high = 24, paint = "lime"}
 cypress = {at = [-19, 22], high = 44, wide = 6, paint = "beech"}
-parasol = {kind = "parasols", at = [2, 16], high = 9, paints = ["orange", "orange"], on = "upper"}
+parasol = {kind = "parasols", at = [2, 16], paints = ["orange", "orange"], on = "upper"}
 
 [RES_10_19.paints]
 dark_rust = [145, 105, 95]

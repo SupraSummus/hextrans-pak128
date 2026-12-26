@@ -35,5 +35,5 @@ def described(name: str, some: dict, own_only=()) -> dict:
         base = reduce(merged, (described(n, some, own_only) for n in bases))
         own = merged({k: v for k, v in base.items() if k not in own_only},
                      own)
-    return {k: described(k, own) if isinstance(v, dict) and "like" in v
-            else v for k, v in own.items() if k != "like"}
+    return {k: described(k, own) if isinstance(v, dict) else v
+            for k, v in own.items() if k != "like"}

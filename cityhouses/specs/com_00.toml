@@ -106,9 +106,7 @@ deep = 26
 high = 19
 deck = "deck"
 windows = {faces = 3, sides = 2, wide = 6, low = 3, high = 11, rim = "slabs"}
-windows_sign.like = "windows"
 windows_sign.faces = 1
-windows_sign.sides = false
 windows_sign.wide = 12
 windows_sign.low = 14
 windows_sign.high = 18

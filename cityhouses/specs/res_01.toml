@@ -308,7 +308,7 @@ at = [[3, 17], [3, -16.5]]
 wide = 54
 deep = 22
 high = 18
-windows = {right = [17], faces = 3, low = 7, high = 15, rim = "frame", posts = "steel"}
+windows = {right = [17], faces = 3, low = 7, high = 15, rim = "frame"}
 door = {right = [7], paint = "moss", high = 15, rim = "frame"}
 roof = {slope = [[4, 4], [10.5, 6]]}
 stripe = {paint = "olive", low = 3, high = 4}
@@ -1128,7 +1128,6 @@ foot = 45.2
 storeys = 3
 storey = 22.6
 windows.all = 1
-windows."front right" = 1
 windows.low = 8
 windows.high = 20
 windows.paint = "slate"

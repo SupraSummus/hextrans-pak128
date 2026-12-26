@@ -551,9 +551,7 @@ def measured(spec: dict, fr: Frame, snow: bool = False) -> Model:
              for name, k in spec.items()
              if isinstance(k, dict) and name != "paints" for one in feet(k)]
     plot.walls = [wall for kind, k in parts if kind not in KINDS
-                  and "round" not in k and "askew" not in k
-                  for body in each_body(plot, k)
-                  for wall in body.walls().values()]
+                  for body in each_body(plot, k) for wall in body.walls()]
     if "ground" in spec:
         area(plot, {}, spec["ground"], closed=False)
     for kind, k in parts:

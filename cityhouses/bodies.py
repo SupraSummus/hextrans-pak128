@@ -31,8 +31,10 @@ RIM = 1.0
 TIE = 0.01
 SIDES = ("front", "right", "back", "left")
 CORNERS = ("front left", "front right", "back right", "back left")
-ROWS = {"faces": ("front", "back"), "sides": ("right", "left"),
-        "all": SIDES}
+# The walls of a round body.
+DRUM = ("1", "2", "right", "4", "5", "back", "7", "8", "left", "10", "11",
+        "front")
+ROWS = {"faces": ("front", "back"), "sides": ("right", "left")}
 
 
 def stem(name: str, some) -> str:
@@ -62,6 +64,13 @@ class Wall:
     def depth(self, q):
         return sum((x - p) * n for x, p, n in zip(q, self.c, self.inn))
 
+    def within(self, other):
+        """Whether it lies in the plane of the `other`, and not beside it."""
+        u0, u1 = (sum((x - p) * v for x, p, v in zip(q, other.c, other.along))
+                  for q in (self.c, self.d))
+        return -TIE < u0 < u1 < other.length + TIE and all(
+            abs(other.depth(q)) < 0.3 for q in (self.c, self.d))
+
     def moved(self, out):
         return Wall(*(self.point(u, -out) for u in (0, self.length)))
 
@@ -70,10 +79,11 @@ def walls_of(ring) -> list[Wall]:
     return [Wall(c, d) for c, d in zip(ring, ring[1:] + ring[:1])]
 
 
-def drum(a, b, r, n=12) -> list[tuple[float, float]]:
-    """A round plan, its walls outside a circle."""
+def drum(r) -> list[tuple[float, float]]:
+    """A round plan in `DRUM` walls outside a circle."""
+    n = len(DRUM)
     r /= math.cos(math.pi / n)
-    return [(a + r * math.sin(t), b + r * math.cos(t)) for t in (
+    return [(r * math.sin(t), r * math.cos(t)) for t in (
         2 * math.pi * (k + 0.5) / n for k in range(n))]
 
 
@@ -284,10 +294,13 @@ class Body:
         return self.plot.paint(name, wall=True)
 
     def outline(self):
-        """The names of the walls and the left end of each, a corner `cut`
-        off or `rounded` by so much, or some `shape`, by its points."""
+        """The names of the walls and the left end of each: a square, a
+        corner of it `cut` off or `rounded` by so much, a `round` plan, or
+        some `shape`, by its points."""
         k, a, b = self.k, self.wide / 2, self.deep / 2
-        if "shape" in k:
+        if "round" in k:
+            names, ring = DRUM, drum(a)
+        elif "shape" in k:
             names, ring = list(map(str, range(len(k["shape"])))), k["shape"]
         else:
             names, ring = [], []
@@ -310,39 +323,16 @@ class Body:
         return names, [[self.a + c * a + s * b, self.b + c * b - s * a]
                        for a, b in ring]
 
-    def rings(self):
-        """Its plan as convex ones: with a `bay`, `[wide, deep]`, the front
-        right corner is hollow, a quarter of an ellipse."""
-        if self.k.get("round"):
-            return [drum(self.a, self.b, self.wide / 2)]
-        if "bay" not in self.k:
-            return [[tuple(q) for q in self.plan]]
-        (r, s), n = self.k["bay"], 8
-        (a0, b1), (a1, _), (_, b0), _ = self.plan
-        ring = [(a0, b1), *((a1 - r * math.cos(t), b1 - s * math.sin(t))
-                            for t in (math.pi / 2 * i / n
-                                      for i in range(n + 1))), (a1, b0)]
-        return [[p, q, (a0, b0)] for p, q in zip(ring, ring[1:])]
-
     def walls(self):
-        """Side -> the plane, from where to where and how high it goes."""
-        a, b, z = self.wide / 2, self.deep / 2, (self.foot, self.top)
-        across, along = ((self.a - a, self.a + a), (self.b - b, self.b + b))
-        return {"front": ("front", self.b + b, across, z),
-                "right": ("right", self.a + a, along, z),
-                "back": ("back", self.b - b, across, z),
-                "left": ("left", self.a - a, along, z)}
+        """Each, from where to where and how high it goes."""
+        return [(w, self.foot, self.top) for w in walls_of(self.plan)]
 
     def hidden(self):
-        """The walls that lie within a longer one in the same plane."""
-        def within(q, p):
-            return p[0] <= q[0] and q[1] <= p[1]
-
-        return [i for i, side in enumerate(self.sides) if side in SIDES
-                for _, place, span, z in [self.walls()[side]]
-                if any(s == side and abs(q - place) < 0.3 and within(span, p)
-                       and within(z, h) and (p, h) != (span, z)
-                       for s, q, p, h in self.plot.walls)]
+        """Those that lie within a larger one in the same plane."""
+        return [i for i, (w, low, high) in enumerate(self.walls())
+                if any(w.within(v) and foot <= low and high <= top
+                       and v.length * (top - foot) > w.length * (high - low)
+                       + TIE for v, foot, top in self.plot.walls)]
 
     # What the fittings ask.
 
@@ -350,7 +340,8 @@ class Body:
         """Wall -> places, of what stands in rows."""
         at = {}
         for name, some in k.items():
-            for side in ROWS.get(name, (name,)):
+            for side in self.sides if name == "all" \
+                    else ROWS.get(name, (name,)):
                 if side in self.sides:
                     at[self.sides.index(side)] = [
                         self.long(side) * (i + 0.5) / some
@@ -391,11 +382,7 @@ class Body:
                      outward=self.at(*inside), shader=shader)
 
     def draw(self) -> None:
-        for ring in self.rings():
-            self.draw_on(ring)
-
-    def draw_on(self, ring) -> None:
-        look = self.look
+        look, ring = self.look, self.plan
         for box in look.boxes:
             add_block(self.model, self.fr, *box)
         self.middle = tuple(sum(v) / len(ring) for v in zip(*ring))
@@ -837,7 +824,8 @@ def balconies(body: Body, k):
     if "apart" in k:
         return railings(body, k)
     body.look.balconies.append((
-        body.rows(k), body.heights(k), k["wide"], k.get("high", 4),
+        body.rows(k), [f + k.get("low", 0) for f in body.heights(k)],
+        k["wide"], k.get("high", 4),
         k.get("out", 4), body.colour(k.get("floor", "stone")),
         body.colour(k["paint"])))
 
@@ -950,7 +938,7 @@ def roof(body: Body, k):
 
 
 FITTINGS = {
-    "windows": windows, "door": door, "doors": door, "shop": shop,
+    "windows": windows, "door": door, "shop": shop,
     "grid": grid, "stripe": stripe, "ledge": ledge, "timber": timber,
     "brick": brick, "balconies": balconies, "rail": rail, "parapet": parapet,
     "gable": gable, "corners": corners, "pilasters": pilasters,

@@ -536,7 +536,7 @@ wide = 24
 deep = 28
 high = 10
 paint = "brick"
-roof = {kind = "flat", high = 2}
+roof = {kind = "flat"}
 on = "upper"
 
 [RES_02_21.oriel]

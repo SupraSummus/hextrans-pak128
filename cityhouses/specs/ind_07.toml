@@ -333,10 +333,7 @@ storey = 20
 plinth = 2
 deck = "roof"
 windows = {back = 3, sides = 3, wide = 5, low = 4, high = 12, paint = "pane", floors = "upper"}
-windows_sign.like = "windows"
 windows_sign.front = 1
-windows_sign.back = false
-windows_sign.sides = false
 windows_sign.wide = 36
 windows_sign.low = 4
 windows_sign.high = 15
