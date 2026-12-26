@@ -68,7 +68,8 @@ import numpy as np
 from tools.threed.old_sheets import REPO, REV
 from tools.threed.render import ELEV
 from tools.threed.special_colours import (
-    LAMP_BLUE, LAMP_GREEN, LAMP_RED, LAMP_YELLOW, lit)
+    LAMP_BLUE, LAMP_GREEN, LAMP_PURPLE, LAMP_RED, LAMP_WHITE,
+    LAMP_YELLOW, lit)
 from tools.threed.sprite_diff import drawn_views
 from tools.threed.sprite_kit import Body
 
@@ -77,7 +78,7 @@ from .goods import DUMPED, HOLDS, level, refined, with_hold
 from .measure_plane import measure_plane
 from .reading import (
     FINE, Laid, Sheets, alike, bands, chosen, clusters, fit, fitted, nudged,
-    overlaid, tried,
+    overlaid, preferred, tried,
 )
 from .loads import churned, freights
 from .scene import FAMILIES, TABLES, group, model
@@ -368,7 +369,8 @@ SEAMS = 0, 1, 2, -1     # rows by which the top of a wall may be drawn higher
 
 def painted(sheets: Sheets, views, width, by: int) -> dict | None:
     """The bands of a section, `side`, `right` where it differs, and
-    `roof`, from its `Side.rows` in `views`.  The wall takes `by` rows from
+    `roof`, from its `Side.rows` in `views`, the roof also in two `halves`,
+    each from the side where it is near.  The wall takes `by` rows from
     the roof, for pak128 did not draw the edge between them where the
     width puts it."""
     out = {}
@@ -384,6 +386,13 @@ def painted(sheets: Sheets, views, width, by: int) -> dict | None:
                 [[0, round(width, 3), seen[-1][2], []]]
         elif seen != out["side"]:
             out[key] = seen
+    near = [rows[wall + by:] for rows, wall in views.values()]
+    if len(near) == 2 and min(deep := [len(rows) for rows in near]) > 2:
+        across, long = (min(deep), min(len(rows[0]) for rows in near))
+        far = across // 2
+        out["halves"] = bands([row[:long] for row in (
+            *near[0][:across - far], *near[1][:far][::-1])],
+            across / width, 5)
     return out
 
 
@@ -398,6 +407,8 @@ def measure_body(sheets: Sheets, keys, prefix) -> dict | None:
     if not found:
         return None
     _, spec, left = max(found, key=lambda read: read[0])
+    for sec in spec["sections"]:
+        sec.pop("halves", None)
     carries = sheets.family.endswith("cargo") and prefix == "emptyimage"
     return refined(sheets, keys, left, spec) if carries else spec
 
@@ -522,6 +533,7 @@ def read_body(sheets: Sheets, keys, prefix, least):
         spec = fitted(build, views, spec, [
             partial(other_tops, i, roofs)
             for i, roofs in enumerate(zip(*tops))])
+        spec = preferred(build, views, spec, near_halves(spec), PLAIN)
     spec = lighted(build, views, spec)
     return fit(build, views, spec), spec, left
 
@@ -744,7 +756,8 @@ def end_walls(sheets: Sheets, secs, key: str, rgb, drawn, poles,
 
 # --- Lamps and wheels -----------------------------------------------------------
 
-LIT = [LAMP_YELLOW, LAMP_RED, LAMP_GREEN, (255, 1, 127), LAMP_BLUE]
+LIT = [LAMP_YELLOW, LAMP_RED, LAMP_GREEN, LAMP_WHITE, LAMP_PURPLE,
+       LAMP_BLUE]
 
 
 def lamps_of(rgb, drawn) -> list:
@@ -752,6 +765,7 @@ def lamps_of(rgb, drawn) -> list:
     lamps, tail lamps and indicators, which shine at night."""
     out = []
     for colour in LIT:
+        found = []
         todo = {(int(y), int(x)) for y, x in
                 zip(*np.nonzero(drawn & (rgb == colour).all(-1)))}
         while todo:
@@ -766,16 +780,18 @@ def lamps_of(rgb, drawn) -> list:
                         stack.append(q)
             ys, xs = zip(*part)
             if len(part) <= 6:
-                out.append((min(xs), max(xs) + 1, min(ys), max(ys) + 1,
-                            colour))
-    # A row of them is a strip of lit windows, or yellow paint.
-    return sorted(out) if len(out) <= 6 else []
+                found.append((min(xs), max(xs) + 1, min(ys), max(ys) + 1,
+                              colour))
+        # A row of them is a strip of lit windows, or yellow paint.
+        out += found if len(found) <= 6 else []
+    return sorted(out)
 
 
 def end_lamps(sheets: Sheets, secs, where: str, rgb, drawn,
               under: int) -> list:
-    """The lamps on the walls of `end_walls`, `[where, across, across, z,
-    z, s, colour]`, across in shares of the width from left to right."""
+    """The lamps that a view along the vehicle shows, on the walls of
+    `end_walls` or on a slope, `[where, across, across, z, z, s, colour]`,
+    across in shares of the width from left to right."""
     if not drawn.any():
         return []
     ys, xs = np.nonzero(opened(drawn, 2, 4))
@@ -783,19 +799,22 @@ def end_lamps(sheets: Sheets, secs, where: str, rgb, drawn,
         return []
     ground, lo, wide = ys.max() + 1 + under, xs.min(), xs.max() + 1 - xs.min()
     near = 0 if where == "back" else 1
-    nose = secs[0]["s"][near]
+    nose, tail = secs[0]["s"][near], secs[-1]["s"][1 - near]
+    along = np.linspace(nose, tail, round(abs(tail - nose) / 0.005))
+    whole = sorted(secs, key=lambda sec: sec["s"])
+    high = np.interp(along, [s for sec in whole for s in sec["s"]],
+                     [h for sec in whole for h in sec["h"]])
     out = []
     for x0, x1, y0, y1, colour in lamps_of(rgb, drawn):
-        below = 0.0
-        for sec in secs:
-            up = ground - abs(nose - sec["s"][near]) * sheets.roof
-            z0, z1 = (up - y1) / sheets.side, (up - y0) / sheets.side
-            if below - 0.007 <= z0 and z1 <= sec["h"][near] + 0.007:
-                out.append([where, round((x0 - lo) / wide, 2),
-                            round((x1 - lo) / wide, 2), round(z0, 3),
-                            round(z1, 3), sec["s"][near], list(colour)])
-                break
-            below = max(below, *sec["h"])
+        # on the first place that is as high as its foot seems there
+        up = ground - np.abs(nose - along) * sheets.roof
+        here = np.nonzero((up - y1 + 0.3) / sheets.side <= high)[0]
+        if len(here):
+            z0, z1 = ((up[here[0]] - y) / sheets.side for y in (y1, y0))
+            out.append([where, round((x0 - lo) / wide, 2),
+                        round((x1 - lo) / wide, 2), round(z0, 3),
+                        round(z1, 3), round(along[here[0]], 3),
+                        list(colour)])
     return out
 
 
@@ -928,6 +947,18 @@ def seen_roofs(sheets: Sheets, end, up: int, spec) -> list:
                 and not hatched(roof := bands(px, n / spec["w"], 5)):
             roofs[i] = roof
     return roofs
+
+
+def near_halves(spec):
+    """The `spec` with either half of a roof whose edges have two paints from
+    the side that it is near to.  pak128 drew it alike from both sides, so
+    the farther edge has the light of the other half."""
+    def evened(sec):
+        a, b = (sec["roof"][k][2] for k in (0, -1))
+        far = a and b and "bed" not in sec and "halves" in sec \
+            and sec["s"][1] - sec["s"][0] > 0.1 and not alike(a, b, 90)
+        return {**sec, "roof": sec["halves"]} if far else sec
+    yield {**spec, "sections": [evened(sec) for sec in spec["sections"]]}
 
 
 def other_tops(i: int, roofs, spec):

@@ -17,18 +17,27 @@ from . import body, wuppertal
 from .parts import PIXEL, box, hull, put
 
 
+EAVE = 0.02
+
+
 class Mended(NamedTuple):
     back: Callable | None = None
     front: Callable | None = None
     more: tuple = ()        # parts besides
     arms: tuple = ()        # its pantographs: `(from, to, high, kind, paint)`
     wide: tuple = ()        # the sections as wide as the vehicle after all
+    eaves: dict = {}        # section -> the paint along its roof's edges
 
 
 def build(name: str, spec) -> Body:
     v = VEHICLES[name]
     secs = [{k: x for k, x in sec.items() if k != "wide" or i not in v.wide}
             for i, sec in enumerate(spec["sections"])]
+    for i, paint in v.eaves.items():
+        a, b = EAVE, secs[i]["roof"][-1][1] - EAVE
+        secs[i]["roof"] = [[0.0, a, paint, []],
+                           *body.clipped(secs[i]["roof"], a, b),
+                           [b, b + EAVE, paint, []]]
     ends = [(end, *tip) for end, tip in (
         (v.back, secs[0]["s"]), (v.front, secs[-1]["s"][::-1])) if end]
     secs = secs[bool(v.back):len(secs) - bool(v.front)]
@@ -113,6 +122,8 @@ VEHICLES = {
     "Citadis302_Reims_front": Mended(front=face(
         ((BLUE[3], 2), (BLUE[4], 4), (BLUE[4], None)), (88, 102, 112), 6,
         (YELLOW, 1.4, 2.6), less=3)),
+    "T_110A": Mended(eaves={i: (204, 58, 34) for i in (0, 2, 3)}),
+    "T_110B": Mended(eaves={1: (204, 58, 34)}),
     "Marks-Deltic": Mended(wide=(1,)),
     # What stands on them.
     "DB_BR103_1": Mended(more=(
