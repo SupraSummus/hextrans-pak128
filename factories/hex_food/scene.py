@@ -175,10 +175,9 @@ def grille(fr: Frame):
 
 
 SITES = {
-    "grain_mill": Site("grain_mill", MILL_DIMS, grain_mill, MILL_PLOT,
-                       shrink=True),
+    "grain_mill": Site("grain_mill", MILL_DIMS, grain_mill, MILL_PLOT),
     "supermarket": Site("supermarket", market.MARKET_DIMS, market.supermarket,
-                        market.MARKET_PLOT, shrink=True),
+                        market.MARKET_PLOT),
 }
 
 

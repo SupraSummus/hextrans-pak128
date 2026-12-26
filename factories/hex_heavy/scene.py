@@ -24,20 +24,18 @@ from tools.threed.square_diff import sides
 FACTORIES_DIR = Path(__file__).resolve().parent.parent
 
 SITES = {
-    "steel_mill": Site("steel_mill", steel.DIMS, steel.steel_mill, steel.PLOT,
-                       shrink=True),
+    "steel_mill": Site("steel_mill", steel.DIMS, steel.steel_mill, steel.PLOT),
     "car_assembly_plant": Site("car_assembly_plant", cars.DIMS, cars.car_works,
-                               cars.PLOT, shrink=True),
+                               cars.PLOT),
     "electronics_factory_new": Site(
         "electronics_factory_new", electronics.DIMS,
         electronics.electronics_works, electronics.PLOT,
-        winter=partial(electronics.electronics_works, snow=True),
-        shrink=True),
+        winter=partial(electronics.electronics_works, snow=True)),
     "classical_goods_factory": Site(
-        "classical_goods_factory", goods.DIMS, goods.goods_factory, goods.PLOT,
-        shrink=True),
+        "classical_goods_factory", goods.DIMS, goods.goods_factory,
+        goods.PLOT),
     "ethanol_plant": Site("ethanol_plant", ethanol.DIMS, ethanol.ethanol_plant,
-                          ethanol.PLOT, shrink=True),
+                          ethanol.PLOT),
 }
 
 

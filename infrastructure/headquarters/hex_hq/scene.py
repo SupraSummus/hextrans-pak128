@@ -21,12 +21,12 @@ HQ_DIR = Path(__file__).resolve().parent.parent
 def yard_site(level, huts):
     build = partial(yard.yard_hq, huts=huts)
     return Site(f"hq0{level}", yard.DIMS, build, yard.PLOT,
-                winter=partial(build, snow=True), shrink=True)
+                winter=partial(build, snow=True))
 
 
 def tower_site(level, floors, **kw):
     return Site(f"hq0{level}", tower.DIMS,
-                partial(tower.office, floors, **kw), tower.PLOT, shrink=True)
+                partial(tower.office, floors, **kw), tower.PLOT)
 
 
 SITES = {

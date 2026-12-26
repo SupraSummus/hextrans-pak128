@@ -15,7 +15,7 @@ from tools.threed.textures import render_coat, timbered, yard
 from tools.threed.trees import tree
 
 DIMS = (3, 3)
-# The original's square; `Site.shrink` brings it inside the hexes.
+# The original's square.
 PLOT = (turned_frame(DIMS, 60), 1.86, 1.86)
 CREAM, PINK = (308, 266, 210), (252, 222, 222)
 TILES, PINK_TILES = (246, 104, 108), (252, 122, 154)

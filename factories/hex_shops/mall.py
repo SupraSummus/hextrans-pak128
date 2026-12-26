@@ -20,7 +20,7 @@ from tools.threed.textures import (
 from tools.threed.trees import tree
 
 DIMS = (4, 4)
-# The original's square; `Site.shrink` brings it inside the hexes.
+# The original's square.
 PLOT = (turned_frame(DIMS, 120), 2.48, 2.48)
 FR = PLOT[0]
 E = 2.48

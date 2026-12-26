@@ -411,17 +411,16 @@ def old_fish_cannery():
 
 
 SITES = {
-    "bakery": Site("bakery", DIMS, bakery.bakery, PLOT, shrink=True),
-    "brewery": Site("brewery", brewery.DIMS, brewery.brewery, brewery.PLOT,
-                    shrink=True),
-    "cannery": Site("cannery", DIMS, cannery.cannery, PLOT, shrink=True),
+    "bakery": Site("bakery", DIMS, bakery.bakery, PLOT),
+    "brewery": Site("brewery", brewery.DIMS, brewery.brewery, brewery.PLOT),
+    "cannery": Site("cannery", DIMS, cannery.cannery, PLOT),
     "old_fish_cannery": Site("old_fish_cannery", YARD_DIMS, old_fish_cannery,
                              YARD, winter=True),
     "meat_packing_plant": Site("meat_packing_plant", YARD_DIMS,
                                meat_packing_plant, YARD),
     "chicken_farm": Site(
         "chicken_farm", DIMS, chicken_farm.chicken_farm, PLOT,
-        phases=chicken_farm.PHASES, frame_ms=250, shrink=True),
+        phases=chicken_farm.PHASES, frame_ms=250),
 }
 
 

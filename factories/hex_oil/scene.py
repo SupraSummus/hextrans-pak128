@@ -16,10 +16,9 @@ FACTORIES_DIR = Path(__file__).resolve().parent.parent
 
 SITES = {
     "Oelfeld": Site("oelfeld", field.DIMS, field.oelfeld, field.PLOT),
-    "Raffinerie": Site("raffinerie", DIMS, refinery.raffinerie, PLOT,
-                       shrink=True),
+    "Raffinerie": Site("raffinerie", DIMS, refinery.raffinerie, PLOT),
     "oilkraftwerk": Site("powerplants/oilkraftwerk", DIMS, power.oilkraftwerk,
-                         PLOT, shrink=True, phases=2, frame_ms=300),
+                         PLOT, phases=2, frame_ms=300),
 }
 
 

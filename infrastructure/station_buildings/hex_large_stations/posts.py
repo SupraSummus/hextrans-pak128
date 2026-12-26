@@ -25,7 +25,7 @@ from .slab import TILE
 PAIR = (2, 1)
 MIDDLE = turned_frame(PAIR, 120)
 DEPTH = 0.51        # half of the modern one's plot, where the hexes meet
-# The original's two tiles; `Site.shrink` brings them inside the hexes.
+# The original's two tiles.
 PLOT = MIDDLE, TILE / 2, TILE
 
 

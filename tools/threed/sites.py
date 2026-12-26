@@ -32,8 +32,8 @@ class Site(NamedTuple):
     `winter` bakes the model under snow (`snow.under_snow`) as the second
     season; a function in its place builds the model of a site that
     changes more than that.
-    `shrink` goes with a `plot` of the original that is larger than the
-    hexes hold: the bake makes the whole model smaller until it fits.
+    A `plot` larger than the hexes hold makes the whole model smaller,
+    until it fits; without `shrink` the hexes cut it.
     `dug`: the model reaches below z = 0, into the ground
     (`HexCamera.dug`).
     `sheet` names the image, less its `_hex`, where a `.dat` holds more
@@ -47,7 +47,7 @@ class Site(NamedTuple):
     winter: bool | Callable = False
     phases: int = 1
     frame_ms: int = 0
-    shrink: bool = False
+    shrink: bool = True
     dug: bool = False
     sheet: str | None = None
     layouts: int = LAYOUTS
@@ -75,18 +75,21 @@ def scaled(model: Model, k: float, about=(0.0, 0.0)) -> Model:
 
 def share(site: Site) -> float:
     """How large a `site` is baked, a share of what `build` gives: 1, or
-    with `shrink` the most hundredths at which its plot fits the hexes.
-    It keeps clear of the next hex: on its edge a layout or two would draw
-    pixels there, and all six have to leave out the same tiles."""
-    if not site.shrink:
+    where its plot leaves the hexes the most hundredths at which it does
+    not.  It keeps clear of the next hex: on its edge a layout or two
+    would draw pixels there, and all six have to leave out the same
+    tiles."""
+    if not (site.plot and site.shrink):
         return 1.0
     fr, *half = site.plot
     s, p = np.meshgrid(*(np.linspace(-h, h, 41) for h in half))
 
-    def fits(k):
+    def room(k):
         x, y, _ = fr.world(k * s, k * p, 0.0)
-        return outside_distance(site.dims, x, y).min() > 0.002
-    return next(k / 100 for k in range(100, 0, -1) if fits(k / 100))
+        return outside_distance(site.dims, x, y).min()
+    if room(1.0) > -0.01:
+        return 1.0
+    return next(k / 100 for k in range(99, 0, -1) if room(k / 100) > 0.002)
 
 
 def models(site: Site, snow=False,

@@ -26,9 +26,9 @@ SPECIAL_DIR = Path(__file__).resolve().parent.parent
 SITES = {
     "Cross_Country_skiing_resort": Site(
         "landscape/cross_country_skiing_resort", ski.DIMS, ski.ski_resort,
-        ski.PLOT, winter=partial(ski.ski_resort, snow=True), shrink=True),
+        ski.PLOT, winter=partial(ski.ski_resort, snow=True)),
     "Percival_Maya_Temple": Site("landscape/percival_maya_temple", maya.DIMS,
-                                 maya.maya_temple, maya.PLOT, shrink=True),
+                                 maya.maya_temple, maya.PLOT),
     "MT_HOTEL_0": Site("landscape/mt_hotel_0", hotel.DIMS, hotel.hotel,
                        hotel.PLOT),
     "sh_oasis_seasons": Site(
@@ -40,15 +40,15 @@ SITES = {
     "RUIN_0": Site("landscape/no-winter/ruin_0", keep.DIMS, keep.castle,
                    keep.PLOT),
     "RUIN_1": Site("landscape/no-winter/ruin_1", ruin.DIMS, ruin.ruin,
-                   ruin.PLOT, shrink=True),
+                   ruin.PLOT),
     "MANOR_0": Site("landscape/no-winter/manor_0", manor.DIMS, manor.manor,
                     manor.PLOT),
     "FORT_FUN": Site("landscape/no-winter/fort_fun", fort.DIMS, fort.fort,
                      fort.PLOT),
     "rmax_icarus": Site("landscape/no-winter/rmax_icarus", rocket.DIMS,
-                        rocket.rocket_pad, rocket.PLOT, shrink=True),
+                        rocket.rocket_pad, rocket.PLOT),
     "CASTLE_0": Site("landscape/no-winter/castle_0", castle.DIMS,
-                     castle.castle, castle.PLOT, shrink=True),
+                     castle.castle, castle.PLOT),
     "ROCK_0": Site("landscape/no-winter/rock_0", rock.DIMS, rock.rock,
                    rock.PLOT),
 }

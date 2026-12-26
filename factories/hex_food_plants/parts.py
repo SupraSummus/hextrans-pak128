@@ -11,7 +11,7 @@ from tools.threed.solids import add_block, add_face, add_frustum, add_spheroid
 from tools.threed.textures import water, weathered
 
 DIMS = (3, 3)
-# The original's square; `Site.shrink` brings it inside the hexes.
+# The original's square.
 PLOT = (turned_frame(DIMS, 60), 1.86, 1.86)
 FR = PLOT[0]
 PICKET = (246, 246, 246)

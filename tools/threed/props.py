@@ -14,7 +14,7 @@ import random
 import numpy as np
 
 from .building import SQRT3, tile_centre
-from .building_kit import add_beam, outside_distance
+from .building_kit import add_beam
 from .factory_kit import SOOT, YELLOW, log
 from .render import GLASS, METAL, Model, unit
 from .shaders import speckle_shader
@@ -65,16 +65,9 @@ def turned_frame(dims, degrees) -> Frame:
 
 def plot_of(dims, plot=None):
     """`(frame, half_s, half_p)` of a plot, by default the one `PLOTS`
-    has for `dims`; an error when it leaves the footprint."""
+    has for `dims`."""
     degrees, hs, hp = plot or PLOTS[dims]
-    fr = turned_frame(dims, degrees)
-    s, p = np.meshgrid(np.linspace(-hs, hs, 41), np.linspace(-hp, hp, 41))
-    out = outside_distance(dims, fr.origin[0] + s * fr.u[0] + p * fr.v[0],
-                           fr.origin[1] + s * fr.u[1] + p * fr.v[1])
-    if out.min() < -0.01:
-        raise ValueError(f"plot {(degrees, hs, hp)} leaves {dims} by "
-                         f"{-out.min():.3f}")
-    return fr, hs, hp
+    return turned_frame(dims, degrees), hs, hp
 
 
 def part(fr: Frame, s0, s1, p0, p1):

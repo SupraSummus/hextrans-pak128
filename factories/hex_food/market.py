@@ -16,7 +16,7 @@ from tools.threed.textures import roofing, sheeting, yard
 
 MARKET_DIMS = (4, 4)
 EDGE = 2.48
-# The original's square; `Site.shrink` brings it inside the hexes.
+# The original's square.
 MARKET_PLOT = (turned_frame(MARKET_DIMS, 120), EDGE, EDGE)
 MARKET = MARKET_PLOT[0]
 

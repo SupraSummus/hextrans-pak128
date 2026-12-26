@@ -15,9 +15,9 @@ FACTORIES_DIR = Path(__file__).resolve().parent.parent
 
 SITES = {
     "cornfield": Site("cornfield", cornfield.DIMS, cornfield.cornfield,
-                      cornfield.PLOT, shrink=True),
+                      cornfield.PLOT),
     "cotton_field": Site("cotton_field", cotton.DIMS, cotton.cotton_field,
-                         cotton.PLOT, shrink=True),
+                         cotton.PLOT),
 }
 
 

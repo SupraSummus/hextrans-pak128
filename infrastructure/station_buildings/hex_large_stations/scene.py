@@ -36,7 +36,7 @@ SITES = {
     "ModernPostOfficeLarge": Site("modernpostofficelarge", PAIR, modern_post,
                                   winter=True),
     "PostOfficeOldLarge": Site("postofficeoldlarge", PAIR, old_post,
-                               POST_PLOT, winter=True, shrink=True),
+                               POST_PLOT, winter=True),
     "hall_extended_station": Site("hall_extended_station", HALL_DIMS,
                                   station_hall, HALL_PLOT, winter=True),
     "modern_warehouse_big": Site("modern_warehouse_big", YARD_DIMS, warehouse,
