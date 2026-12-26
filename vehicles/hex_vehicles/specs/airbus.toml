@@ -1,0 +1,178 @@
+# The Airbuses, from the A300 to the A380.
+
+["SAC-Airbus_A300-B4_128_set"]
+like = "passengers"
+long = 121
+body = {thick = 12.5}
+wing = {at = 86, up = -2.5, span = 102, rise = 2.5, chord = [24, 13, 5], sweep = 31}
+fin = {at = 25, up = 4, rise = 17, chord = [15, 5], sweep = 17}
+tailplane = {at = 26, up = 2.5, span = 39, rise = 1.5, chord = [14, 4], sweep = 20}
+engines = {on = "wing", apart = [36], at = 10, up = -4.2, long = 14, thick = 7}
+paints = {engines = "blue 1"}
+
+["SAC-Airbus_A300-600F_128_set"]
+like = ["SAC-Airbus_A300-B4_128_set", "goods"]
+
+["SAC-Airbus_A300-600C_128_set"]
+like = ["SAC-Airbus_A300-B4_128_set", "cooled"]
+body = {word_white = {text = "COOLED", at = 0.66, low = 0.45}}
+
+["SAC-Airbus_A300-600P_128_set"]
+like = ["SAC-Airbus_A300-B4_128_set", "mail"]
+
+# The Beluga: a hold as high as a house over the cockpit of an A300
+["SAC-Airbus_A300-600ST_128_set"]
+like = "SAC-Airbus_A300-B4_128_set"
+long = 127
+body = {nose = [18, 0.8], stripe_belly = false, windows = false, doors = false, stripe_belly_stern = {to = 0.2}}
+hump = {word_belly = {text = "AIRBUS", at = 0.8, low = 0.5}, stripe_belly = {to = 0.14}, from = 14, to = 117, thick = 19, up = 4.5, nose = [16, 0], tail = [24, 0.6]}
+wing = {at = 95, sweep = 36}
+fin = {at = 22, up = 8, rise = 13, chord = [14, 8], sweep = 13}
+engines = {up = -5}
+paints = {engines = [214, 214, 214], belly = "blue 1", fin = "blue 0"}
+
+["SAC-Airbus_A310-200_128_set"]
+like = "SAC-Airbus_A300-B4_128_set"
+long = 106
+wing = {at = 76, span = 110, rise = 3.8, chord = [24, 14, 5], sweep = 34}
+fin = {at = 23, rise = 18.5, chord = [19, 7], sweep = 21}
+tailplane = {at = 20, chord = [15, 5], sweep = 19}
+engines = {apart = [39], at = 11}
+
+["SAC-Airbus_A310-200F_128_set"]
+like = ["SAC-Airbus_A310-200_128_set", "goods"]
+
+["SAC-Airbus_A310-200C_128_set"]
+like = ["SAC-Airbus_A310-200_128_set", "cooled"]
+body = {word_white = {text = "COOLED", at = 0.66, low = 0.45}}
+
+["SAC-Airbus_A310-200P_128_set"]
+like = ["SAC-Airbus_A310-200_128_set", "mail"]
+
+["SAC-Airbus_A320-200_128_set"]
+like = "passengers"
+long = 98
+body = {thick = 11}
+wing = {at = 70, up = -2.2, span = 97, rise = 2.5, chord = [21, 11, 4], sweep = 27}
+fin = {at = 15, up = 3.5, rise = 13.5, chord = [12, 3], sweep = 12}
+tailplane = {at = 18, up = 1.6, span = 31, rise = 1.4, chord = [10, 4], sweep = 13}
+engines = {on = "wing", apart = [32], at = 7, up = -4, long = 11, thick = 6.4}
+paints = {engines = "blue 2"}
+
+["SAC-Airbus_A318-100_128_set"]
+like = "SAC-Airbus_A320-200_128_set"
+long = 90
+wing = {at = 71}
+fin = {at = 19, rise = 16, chord = [15, 4], sweep = 16}
+
+["SAC-Airbus_A319-100_128_set"]
+like = "SAC-Airbus_A320-200_128_set"
+long = 92
+wing = {at = 71}
+
+["SAC-Airbus_A321-200_128_set"]
+like = "SAC-Airbus_A320-200_128_set"
+long = 106
+
+["SAC-Airbus_A330-200_128_set"]
+like = "passengers"
+long = 128
+body = {thick = 13.2}
+wing = {at = 88, up = -2.6, span = 141, rise = 4.4, chord = [29, 17, 5], sweep = 46}
+winglets = {on = "wing", rise = 2, chord = [5, 2], sweep = 3}
+fin = {at = 28, up = 4.3, rise = 18, chord = [19, 6], sweep = 21}
+tailplane = {at = 21, up = 2.8, span = 43, rise = 1.9, chord = [12, 5], sweep = 19}
+engines = {on = "wing", apart = [52], at = 8, up = -5.2, long = 15, thick = 10}
+paints = {winglets = "blue 3"}
+
+["SAC-Airbus_A330-200f_goods_128_set"]
+like = ["SAC-Airbus_A330-200_128_set", "goods"]
+
+["SAC-Airbus_A330-200f_cooled_128_set"]
+like = ["SAC-Airbus_A330-200_128_set", "cooled"]
+body = {word_white = {text = "COOLED", at = 0.7, low = 0.45}}
+
+["SAC-Airbus_A330-200f_mail_128_set"]
+like = ["SAC-Airbus_A330-200_128_set", "mail"]
+paints = {winglets = "gold 4"}
+
+["SAC-Airbus_A330-300_128_set"]
+like = "SAC-Airbus_A330-200_128_set"
+long = 136
+wing = {at = 90}
+
+["SAC-Airbus_A340-200_128_set"]
+like = "SAC-Airbus_A330-200_128_set"
+wing = {at = 93, chord = [36, 22, 5], sweep = 47}
+engines = {apart = [42, 91], at = 9, up = -4.8, long = 16, thick = 8.4}
+
+["SAC-Airbus_A340-300_128_set"]
+like = "SAC-Airbus_A340-200_128_set"
+long = 134
+
+["SAC-Airbus_A340-500_128_set"]
+like = "SAC-Airbus_A340-200_128_set"
+long = 142
+wing = {at = 96, span = 149, rise = 4.8}
+
+["SAC-Airbus_A340-600_128_set"]
+like = "SAC-Airbus_A340-500_128_set"
+long = 150
+wing = {at = 101}
+
+["SAC-Airbus_A350-800_128_set"]
+like = "passengers"
+long = 136
+body = {thick = 14}
+wing = {at = 104, up = -2.7, span = 129, rise = 7.4, chord = [34, 18, 4], sweep = 40}
+winglets = {on = "wing", rise = 1.5, chord = [4, 2], sweep = 3}
+fin = {at = 26, up = 4.5, rise = 17, chord = [16, 6], sweep = 12.5}
+tailplane = {at = 21, up = 2.4, span = 44, rise = 1.9, chord = [9, 4], sweep = 9}
+engines = {on = "wing", apart = [52], at = 8, up = -4.3, long = 17, thick = 8.4}
+paints = {winglets = "blue 3"}
+
+["SAC-Airbus_A350-900_128_set"]
+like = "SAC-Airbus_A350-800_128_set"
+long = 145
+
+["SAC-Airbus_A350-900f_goods_128_set"]
+like = ["SAC-Airbus_A350-900_128_set", "goods"]
+
+["SAC-Airbus_A350-900f_cooled_128_set"]
+like = ["SAC-Airbus_A350-900_128_set", "cooled"]
+body = {word_white = {text = "COOLED", at = 0.7, low = 0.45}}
+
+["SAC-Airbus_A350-900f_mail_128_set"]
+like = ["SAC-Airbus_A350-900_128_set", "mail"]
+paints = {winglets = "gold 4"}
+
+["SAC-Airbus_A350-1000_128_set"]
+like = "SAC-Airbus_A350-800_128_set"
+long = 155
+wing = {at = 108}
+
+["SAC-Airbus_A380-800_128_set"]
+like = "passengers"
+long = 148
+body = {thick = 16.6, tall = 1.11, windows_upper = {from = 0.16, to = 0.84, every = 3, wide = 1.5, low = 0.9, high = 0.97, paint = "glass"}}
+wing = {at = 114, up = -3.6, span = 162, rise = 5.6, chord = [38, 26, 7], sweep = 63}
+winglets = {on = "wing", rise = 2.5, chord = [7, 3], sweep = 4}
+fin = {at = 34, up = 6, rise = 28, chord = [25, 9], sweep = 28}
+tailplane = {at = 32, up = 1, span = 64, rise = 2.8, chord = [22, 8], sweep = 21}
+engines = {on = "wing", apart = [60, 102], at = 12, up = -5.3, long = 17, thick = 9}
+paints = {winglets = "blue 3"}
+
+["SAC-Airbus_A380-800F_128_set"]
+like = ["SAC-Airbus_A380-800_128_set", "goods"]
+
+["SAC-Airbus_A380-800C_128_set"]
+like = ["SAC-Airbus_A380-800_128_set", "cooled"]
+body = {word_white = {text = "COOLED", at = 0.7, low = 0.45}}
+
+["SAC-Airbus_A380-800P_128_set"]
+like = ["SAC-Airbus_A380-800_128_set", "mail"]
+paints = {winglets = "gold 4"}
+
+["SAC-Airbus_A380-900_128_set"]
+like = "SAC-Airbus_A380-800_128_set"
+long = 153

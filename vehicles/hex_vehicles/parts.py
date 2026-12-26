@@ -19,6 +19,8 @@ A part is `[paint, back, front]`, with a dict of what it has besides:
 `vessel`        it is round from everywhere, with a paint of several shades
                 from dark to light; "can" if as wide below as in the middle,
                 "pipe" if as wide above too
+`plate`         it is so thick, or a pair, a wing or a fin from its root to
+                its tip, each `[s, chord, p, z]`, `s` that of its leading edge
 `word`          it is a word on the flank `p` from the middle, not a hull
 
 in pixels of pak128's side view, where the numbers can be read off.
@@ -36,7 +38,7 @@ import numpy as np
 
 from tools.threed.render import ELEV, PIXELS_PER_UNIT
 from tools.threed.special_colours import lit
-from tools.threed.sprite_kit import Body, Shades
+from tools.threed.sprite_kit import Body
 
 # A pixel of the side view along, across and up, in world units.
 PIXEL = np.array([1.0, 1.0, 1 / math.cos(ELEV)]) / float(PIXELS_PER_UNIT)
@@ -109,10 +111,23 @@ def globe(back, front, p, kind) -> list[np.ndarray]:
                                       .get(kind, -math.pi) else math.cos(up)]]
 
 
+def plate(root, tip, thick):
+    """The rings of a wing at its ends, `thick` across the way it goes."""
+    out, up = np.subtract(tip, root)[2:] / math.hypot(
+        *np.subtract(tip, root)[2:])
+    return np.stack([[(s - back * chord, p - way * t / 2 * up,
+                       z + way * t / 2 * out)
+                      for back, way in ((0, -1), (1, -1), (1, 1), (0, 1))]
+                     for (s, chord, p, z), t in zip(
+                         (root, tip), np.broadcast_to(thick, 2))])
+
+
 def hulls(part) -> list[np.ndarray]:
     """The rings of points of each solid of a part, in world units:
     `(rings, points, 3)`, two rings but of a vessel."""
     _, *sections, more = part if isinstance(part[-1], dict) else (*part, {})
+    if "plate" in more:
+        return [plate(*sections, more["plate"]) * PIXEL]
     out = []
     sides = (more["only"],) if "only" in more else (1, -1)
     for p in [way * np.array(more["p"]) for way in sides] \
@@ -183,12 +198,10 @@ def put(m: Body, parts) -> None:
                 m.write(word, *back[0], paint)
                 continue
             if len(rings) > 2:
-                shades = Shades(map(tuple, paint)) if np.ndim(paint) > 1 \
-                    else paint
                 for low, high in zip(rings, rings[1:]):
                     for a, b, c, d in zip(low, np.roll(low, -1, 0),
                                           np.roll(high, -1, 0), high):
-                        m.face([a, b, c, d], shades, (back + front).mean(0)
+                        m.face([a, b, c, d], paint, (back + front).mean(0)
                                / 2)
                 continue
             if isinstance(part[-1], dict) and "spokes" in part[-1]:

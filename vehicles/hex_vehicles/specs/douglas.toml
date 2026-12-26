@@ -1,0 +1,131 @@
+# The aircraft of Douglas and of McDonnell Douglas.
+
+["SAC-Douglas_DC-3_128_set"]
+long = 73
+body = {thick = 9.6, nose = [12, 0.4], tail = [32, 0.7], windows = {from = 0.52, to = 0.8, every = 3, wide = 2, low = 0.7, high = 0.84}, stripe_black = {from = 0.52, to = 0.84, low = 0.5, high = 0.58}, word_black = {text = "PH-ASR", at = 0.34, low = 0.45}}
+wing = {at = 58, up = -2, span = 110, rise = 3, chord = [21, 14, 5], sweep = 17, word_black = {text = ["PH", "ASR"], from = 0.42, to = 0.86}}
+fin = {at = 13, up = 3, rise = 10, chord = [13, 12, 6], sweep = 7}
+tailplane = {at = 11, up = 2, span = 31, rise = 1.4, chord = [11, 10, 5], sweep = 6}
+engines = {on = "wing", apart = [23], at = 6, up = -1, long = 12, thick = 5.5, propeller = 9}
+wheels = {at = [59], apart = 23, high = 5}
+paints = {body = [172, 165, 158], wing = [140, 134, 128], fin = [118, 111, 104], tailplane = [118, 111, 104], engines = [104, 100, 96], propeller = [104, 116, 122]}
+
+["SAC-Douglas_DC-5_128_set"]
+like = "passengers"
+long = 73
+body = {thick = 9.6, nose = [12, 0.5], windows = {every = 5, wide = 3, from = 0.3, to = 0.8}}
+wing = {at = 58, up = 3.4, span = 74, rise = 1, chord = [19, 19, 10], sweep = 6}
+fin = {at = 10, up = 3, rise = 12, chord = [10, 7], sweep = 5}
+tailplane = {at = 9, up = 2.8, span = 27, rise = 1.2, chord = [9, 4], sweep = 5}
+engines = {on = "wing", apart = [28], at = 6, up = -1.4, long = 13, thick = 5.2, propeller = 9}
+paints = {engines = [110, 112, 116], propeller = [206, 204, 176]}
+
+["SAC-Douglas_DC-6_128_set"]
+like = "passengers"
+long = 95
+body = {thick = 10.4, windows = {wide = 2, from = 0.2}}
+wing = {at = 73, up = -2, span = 101, rise = 2.4, chord = [25, 20, 9], sweep = 9}
+fin = {at = 16, up = 3, rise = 14, chord = [14, 9, 6], sweep = 9}
+tailplane = {at = 12, up = 1, span = 35, rise = 1.5, chord = [9, 9, 5], sweep = 3}
+engines = {on = "wing", apart = [23, 48], at = 5, up = -0.6, long = 15, thick = 4.2, propeller = 7}
+paints = {wing = [184, 184, 184], engines = [186, 186, 186], propeller = [206, 204, 176]}
+
+["SAC-Douglas_DC-8-30_128_set"]
+like = "passengers"
+long = 112
+body = {thick = 10}
+wing = {at = 86, up = -2, span = 108, rise = 4.5, chord = [28, 19, 7], sweep = 40}
+fin = {at = 15, up = 3.2, rise = 15, chord = [12, 4], sweep = 12}
+tailplane = {at = 18, up = 3.6, span = 36, rise = 1.6, chord = [12, 4], sweep = 18}
+engines = {on = "wing", apart = [39, 71], at = 5, up = -4.4, long = 13, thick = 5}
+paints = {engines = [176, 176, 176]}
+
+["SAC-Douglas_DC-8-50_Mail_128_set"]
+like = ["SAC-Douglas_DC-8-30_128_set", "mail"]
+
+["SAC-Douglas_DC-8-60_128_set"]
+like = "SAC-Douglas_DC-8-30_128_set"
+long = 129
+wing = {at = 91, span = 116}
+
+["SAC-Douglas_DC-9-30_128_set"]
+like = "passengers"
+long = 103
+body = {thick = 10}
+wing = {at = 70, up = -2, span = 93, rise = 3.5, chord = [22, 16, 6], sweep = 33}
+fin = {at = 19, up = 3.2, rise = 16, chord = [15, 4], sweep = 14, stripe_white = {from = 0.72, to = 0.84}}
+tailplane = {on = "fin", at = 1, up = 0.5, span = 28, rise = 1.2, chord = [6, 4], sweep = 6}
+engines = {apart = [15], at = 34, up = 3.2, long = 17, thick = 5.4}
+paints = {white = [214, 214, 214]}
+
+["SAC-Douglas_DC-9-10_128_set"]
+like = "SAC-Douglas_DC-9-30_128_set"
+long = 99
+wing = {at = 68, span = 89}
+
+["SAC-Douglas_DC-9-30LWF_Mail_128_set"]
+like = ["SAC-Douglas_DC-9-30_128_set", "mail"]
+
+["SAC-Douglas_DC-9-50_128_set"]
+like = "SAC-Douglas_DC-9-30_128_set"
+long = 109
+wing = {at = 74, span = 99}
+
+["SAC-McDonnell_Douglas_MD-80_128_set"]
+like = "SAC-Douglas_DC-9-30_128_set"
+long = 112
+wing = {at = 86, span = 88, chord = [20, 14, 5], sweep = 31}
+fin = {rise = 12.5}
+tailplane = {span = 37, chord = [9, 4], sweep = 9}
+
+["SAC-McDonnell_Douglas_MD-90_128_set"]
+like = "SAC-McDonnell_Douglas_MD-80_128_set"
+long = 115
+
+# The third engine is at the foot of the fin
+["SAC-McDonnell_Douglas_DC-10_128_set"]
+like = "passengers"
+long = 119
+body = {thick = 13, stripe_belly = {high = 0.44}, stripe_red = {low = 0.44, high = 0.62}, windows = {every = 4}, doors = false}
+wing = {at = 76, up = -2.6, span = 108, rise = 3, chord = [27, 18, 7], sweep = 40}
+fin = {at = 23, up = 12, rise = 13, chord = [17, 7], sweep = 18, stripe_sky = {from = 0.2, to = 0.32}, stripe_red = {from = 0.4, to = 0.6, fore = 0.3, aft = 0.7}, stripe_sky_high = {from = 0.7, to = 0.82}}
+tailplane = {at = 28, up = 1.3, span = 47, rise = 2, chord = [19, 7], sweep = 24}
+engines = {on = "wing", apart = [41], at = 10, up = -4.3, long = 15, thick = 6.4}
+engines_middle = {apart = [0], at = 23, up = 9, long = 21, thick = 6}
+paints = {body = [198, 200, 200], belly = [20, 64, 160], red = [226, 42, 52], sky = [70, 170, 236], wing = [178, 180, 180], tailplane = [178, 180, 180], fin = [20, 58, 160], engines = [24, 72, 176]}
+
+["SAC-McDonnell_Douglas_DC-10F_(goods)_128_set"]
+like = ["SAC-McDonnell_Douglas_DC-10_128_set", "goods"]
+body = {stripe_red = false}
+fin = {stripe_sky = false, stripe_red = false, stripe_sky_high = false}
+paints = {engines = "blue 0"}
+
+["SAC-McDonnell_Douglas_DC-10F_(cooled_goods)_128_set"]
+like = ["SAC-McDonnell_Douglas_DC-10F_(goods)_128_set", "cooled"]
+body = {stripe_blue = false, stripe_blue_line = false, stripe_stern = false, stripe_stern_low = false}
+
+["SAC-McDonnell_Douglas_DC-10F_(mail)_128_set"]
+like = ["SAC-McDonnell_Douglas_DC-10_128_set", "mail"]
+body = {stripe_red = false}
+fin = {stripe_sky = false, stripe_red = false, stripe_sky_high = false}
+
+["SAC-McDonnell_Douglas_MD-11_128_set"]
+like = "passengers"
+long = 134
+body = {thick = 12.3, windows = {every = 3, wide = 2}}
+wing = {at = 85, up = -2.5, span = 108, rise = 5, chord = [30, 20, 7], sweep = 40}
+winglets = {on = "wing", rise = 3, chord = [7, 4], sweep = 4}
+fin = {at = 21, up = 11, rise = 14.5, chord = [15, 4], sweep = 16}
+tailplane = {at = 21, up = 3.4, span = 37, rise = 1.6, chord = [12, 4], sweep = 15}
+engines = {on = "wing", apart = [52], at = 6, up = -5, long = 15, thick = 6.6}
+engines_middle = {apart = [0], at = 23, up = 8.5, long = 20, thick = 5.6, paint = "fin"}
+paints = {winglets = [186, 186, 186]}
+
+["SAC-McDonnell_Douglas_MD-11F_(goods)_128_set"]
+like = ["SAC-McDonnell_Douglas_MD-11_128_set", "goods"]
+
+["SAC-McDonnell_Douglas_MD-11F_(cooled_goods)_128_set"]
+like = ["SAC-McDonnell_Douglas_MD-11_128_set", "cooled"]
+
+["SAC-McDonnell_Douglas_MD-11F_(mail)_128_set"]
+like = ["SAC-McDonnell_Douglas_MD-11_128_set", "mail"]

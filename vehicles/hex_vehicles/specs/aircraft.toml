@@ -1,0 +1,170 @@
+# The aircraft of all other makers, from the biplane to the Concorde.
+
+["SAC-Handley_Page_W8B_128_set"]
+long = 76
+body = {thick = 8, nose = [9, 0.2], tail = [44, 0.6], windows = {from = 0.5, to = 0.76, every = 4, wide = 2, low = 0.7, high = 0.84}}
+wing = {at = 58, up = -2, span = 93, chord = [14, 13], paint = "shaded"}
+wing_upper = {at = 58, up = 9, span = 96, chord = [14, 13]}
+struts = {foot = "wing", head = "wing_upper", apart = [22, 48, 78], paint = "wood"}
+fin = {at = 13, up = 1, rise = 10, chord = [11, 11, 6], sweep = 5, stripe_wood = {fore = 0.45, aft = 0.55}}
+tailplane = {at = 11, up = 3.3, span = 31, chord = [11, 9]}
+engines = {on = "wing", apart = [22], at = 5, up = 4.5, long = 14, thick = 5, propeller = 9}
+wheels = {at = [56], apart = 20, high = 5}
+paints = {body = [186, 186, 186], wing = [172, 92, 28], shaded = [104, 54, 14], tailplane = [160, 82, 24], fin = [130, 66, 18], engines = [112, 114, 118], wood = [38, 22, 8], propeller = [216, 210, 150]}
+
+# A flying boat, its engines over the wing and a float under either side
+["SAC-Rohrbach_Rocco_128_set"]
+long = 76
+body = {thick = 8.5, tall = 1.15, nose = [14, 0.2], tail = [44, 0.9], stripe_deck = {low = 0.88}, windows = {from = 0.62, to = 0.84, every = 5, wide = 3, low = 0.6, high = 0.74}}
+wing = {at = 60, up = 4.2, span = 100, rise = 4.4, chord = [21, 13, 8], sweep = 8}
+fin = {at = 9, up = 2, rise = 7, chord = [9, 9], sweep = -1}
+tailplane = {at = 8, up = 5.4, span = 38, chord = [8, 7]}
+engines = {on = "wing", apart = [17], at = -3, up = 5, long = 13, thick = 3, propeller = 7}
+floats = {on = "wing", apart = [34], at = -4, up = -8.5, long = 13, thick = 3}
+paints = {body = [112, 112, 112], deck = [160, 160, 160], glass = [58, 58, 58], wing = [176, 176, 176], fin = [160, 160, 160], tailplane = [176, 176, 176], engines = [70, 72, 78], floats = [58, 58, 60], propeller = [232, 232, 232]}
+
+["SAC-Junkers_Ju-52_128_set"]
+long = 75
+body = {thick = 9, nose = [7, 0.2], tail = [34, 0.5], windows = {from = 0.56, to = 0.84, every = 4, wide = 2.4, low = 0.72, high = 0.86}, word_black = {text = "D-AQUI", at = 0.34, low = 0.5}}
+wing = {at = 66, up = -2, span = 130, rise = 4.6, chord = [27, 19, 7], sweep = 12, stripe_band = {from = 0.18, to = 0.3}}
+fin = {at = 11, up = 2.5, rise = 8, chord = [10, 9], sweep = 1}
+tailplane = {at = 9, up = 4, span = 39, chord = [9, 8]}
+engines = {on = "wing", apart = [32], at = 7, up = 0.4, long = 14, thick = 6.4, propeller = 7}
+engines_nose = {apart = [0], at = 78, long = 7, thick = 7, propeller = 7}
+wheels = {at = [63], apart = 16, high = 5}
+paints = {body = [178, 178, 178], band = [12, 12, 12], wing = [196, 196, 196], fin = [176, 176, 176], tailplane = [196, 196, 196], engines = [84, 84, 86], propeller = [100, 102, 106]}
+
+["SAC-Junkers_Ju-52_Mail_128_set"]
+like = "SAC-Junkers_Ju-52_128_set"
+body = {windows = false, word_black = {text = "MAIL", at = 0.3, paint = "band"}}
+paints = {band = [196, 172, 0], tailplane = [212, 188, 0]}
+
+["SAC-Boeing_B-377_Stratoliner"]
+like = "passengers"
+long = 97
+body = {thick = 10.8, tall = 1.1, nose = [12, 0.3], windows = {wide = 2, from = 0.4, to = 0.88}}
+wing = {at = 65, up = -2.4, span = 119, rise = 3.4, chord = [16, 13, 6], sweep = 9}
+fin = {at = 23, up = 4, rise = 15, chord = [20, 10, 6], sweep = 14}
+tailplane = {at = 13, up = 2.6, span = 37, rise = 1.4, chord = [9, 4], sweep = 6}
+engines = {on = "wing", apart = [27, 54], at = 8, up = -0.6, long = 22, thick = 4.4, propeller = 11}
+paints = {engines = [92, 94, 98], propeller = [168, 166, 146]}
+
+["SAC-Lockheed_Constellation_128_set"]
+long = 98
+body = {thick = 8, nose = [14, 0.6], tail = [40, 0.4], windows = {from = 0.2, to = 0.86, every = 3, wide = 1.5, low = 0.7, high = 0.84}, stripe_red = {from = 0.16, to = 0.92, low = 0.5, high = 0.62}, stripe_black = {from = 0.965}}
+wing = {at = 62, up = -1.6, span = 97, rise = 3.5, chord = [18, 13, 8], sweep = 8, word_red = {text = ["TWA", "TWA"], from = 0.5, to = 0.94}}
+tailplane = {at = 11, up = 2, span = 34, rise = 1.4, chord = [9, 8]}
+fin = {at = 11, up = 3, rise = 8, knee = 0.5, chord = [8, 11, 8], sweep = [1.5, 0, 1.5], stripe_red = {from = 0.15, to = 0.3}, stripe_red_middle = {from = 0.45, to = 0.6}, stripe_red_top = {from = 0.75, to = 0.9}}
+fins = {kind = "fin", like = "fin", on = "tailplane", at = 1.5, up = -3}
+engines = {on = "wing", apart = [24, 50], at = 7, up = -1.8, long = 14, thick = 5, propeller = 8}
+tanks = {on = "wing", apart = [98], at = 4, long = 15, thick = 2.6}
+paints = {body = [220, 220, 220], wing = [212, 212, 212], fin = [226, 226, 226], tailplane = [206, 206, 206], engines = [214, 214, 214], tanks = [226, 226, 226], red = [250, 66, 40], propeller = [226, 226, 222]}
+
+["SAC-Lockheed_C-130C_Hercules_128_set"]
+long = 78
+body = {thick = 11.8, nose = [13, 0.6], tail = [34, 0.9], stripe_livery = {high = 0.46}, stripe_cross_livery = {from = 0.76, to = 0.795, high = 0.97}, stripe_bar_livery = {from = 0.72, to = 0.835, low = 0.76, high = 0.86}}
+wing = {at = 48, up = 4.6, span = 112, chord = [17, 14, 9], sweep = 3, stripe_tip = {from = 0.7}}
+fin = {at = 22, up = 3.4, rise = 18.5, chord = [27, 13, 5], sweep = [0, 13, 21], knee = 0.3}
+tailplane = {at = 10, up = 4.5, span = 46, rise = 2, chord = [14, 5], sweep = 7}
+engines = {on = "wing", apart = [27, 56], at = 6, up = -2, long = 15, thick = 4.6, propeller = 11.5}
+paints = {body = [200, 200, 200], wing = [198, 198, 198], livery = [58, 116, 188], tip = [67, 109, 255], fin = [48, 92, 154], tailplane = [48, 92, 154], engines = [92, 94, 98], propeller = [200, 196, 140]}
+
+["SAC-Lockheed_C-130F_Hercules_128_set"]
+like = "SAC-Lockheed_C-130C_Hercules_128_set"
+paints = {livery = [236, 96, 8], tip = [255, 82, 26], fin = [220, 84, 0], tailplane = [220, 84, 0]}
+
+["SAC-Lockheed_C-130J_Super_Hercules_(goods)_128_set"]
+like = ["SAC-Lockheed_C-130C_Hercules_128_set", "goods"]
+long = 80
+body = {thick = 14, stripe_livery = false, stripe_cross_livery = false, stripe_bar_livery = false, stripe_blue_line = false, stripe_stern = {to = 0.36}, stripe_stern_low = {to = 0.42}, doors = false}
+wing = {at = 51, up = 5.4, span = 118, chord = [21, 18, 12], sweep = 4, stripe_tip = false}
+tailplane = {span = 50}
+paints = {engines = [92, 94, 98], propeller = [168, 166, 146]}
+
+["SAC-Lockheed_C-130J_Super_Hercules_(cooled)_128_set"]
+like = ["SAC-Lockheed_C-130J_Super_Hercules_(goods)_128_set", "cooled"]
+body = {stripe_blue = false, stripe_stern = false, stripe_stern_low = false}
+fin = {stripe_cross = {from = 0.5, to = 0.82, fore = 0.45, aft = 0.65}, stripe_bar_cross = {from = 0.62, to = 0.7, fore = 0.2, aft = 0.9}}
+paints = {cross = [176, 186, 198], fin = "blue 2", engines = [92, 94, 98]}
+
+["SAC-Fokker_F-27_128_set"]
+long = 82
+body = {thick = 8.3, nose = [13, 0.6], stripe_belly = {from = 0.3, high = 0.5}, windows = {from = 0.3, to = 0.9, every = 3, wide = 1.5, low = 0.7, high = 0.84}, stripe_black = {from = 0.96}}
+wing = {at = 53, up = 3.4, span = 106, rise = 1.2, chord = [14, 11, 5], sweep = 3, stripe_white = {to = 0.28}, stripe_fading = {from = 0.28, to = 0.38}}
+fin = {at = 30, up = 3, rise = 16, chord = [27, 10, 6], sweep = [0, 18, 21], knee = 0.25, stripe_white = {from = 0.3, fore = 0.45, aft = 0.55}, stripe_white_bar = {from = 0.66, to = 0.73}}
+tailplane = {at = 13, up = 3, span = 34, rise = 1.6, chord = [9, 5], sweep = 5}
+engines = {on = "wing", apart = [26], at = 6, up = -1.6, long = 21, thick = 5, propeller = 9}
+paints = {body = [224, 224, 224], belly = [48, 104, 220], wing = [206, 28, 42], fading = [236, 140, 146], white = [240, 240, 240], fin = [240, 104, 0], tailplane = [240, 104, 0], engines = [206, 206, 206], propeller = [226, 226, 222]}
+
+["SAC-Fokker_F-27_Mail_128_set"]
+like = "SAC-Fokker_F-27_128_set"
+body = {stripe_belly = false, windows = {to = 0.6}, word_gold = {text = "MAIL", at = 0.76, low = 0.5}}
+paints = {wing = [246, 240, 40], fading = [246, 242, 160], fin = [218, 200, 0], tailplane = [226, 212, 0], gold = [196, 172, 0]}
+
+["SAC-Ilyushin_IL-76_Candid_128_set"]
+long = 111
+body = {thick = 10.8, nose = [15, 0.7], tail = [38, 0.9], stripe_line = {to = 0.62, low = 0.6, high = 0.7}, stripe_navy = {from = 0.6, low = 0.6, high = 0.7}, windows = {from = 0.78, to = 0.92, every = 4, wide = 2, low = 0.78, high = 0.9}, stripe_glass = {from = 0.975}}
+wing = {at = 83, up = 4.4, span = 119, rise = -1.2, chord = [29, 19, 6], sweep = 37}
+fin = {at = 32, up = 3.6, rise = 14, chord = [24, 14], sweep = 16, stripe_navy = {from = 0.2, to = 0.78, fore = 0.15, aft = 0.75}, stripe_star = {from = 0.45, to = 0.6, fore = 0.4, aft = 0.55}, stripe_red = {to = 0.1, fore = 0.1, aft = 0.7}}
+tailplane = {on = "fin", at = 2, span = 36, chord = [14, 6], sweep = 13}
+engines = {on = "wing", apart = [30, 48], at = 6, up = -4.2, long = 16, thick = 5}
+paints = {body = [220, 220, 220], line = [110, 186, 240], navy = [34, 40, 148], star = [240, 240, 240], red = [160, 30, 36], wing = [230, 230, 230], fin = [226, 226, 226], tailplane = [230, 230, 230], engines = [214, 214, 214]}
+
+["SAC-De_Havilland_Comet_128_set"]
+long = 93
+body = {thick = 8.2, stripe_belly = {high = 0.4}, stripe_black = {to = 0.96, low = 0.52, high = 0.7}, word_black = {text = "BOAC", at = 0.5, low = 0.78}, stripe_black_tip = {from = 0.97}}
+wing = {at = 63, up = -1.8, span = 99, rise = 1.6, chord = [28, 16, 6], sweep = 25}
+fin = {at = 11, up = 2.6, rise = 12, chord = [10, 6], sweep = 4, stripe_black = {from = 0.36, to = 0.48}, stripe_black_middle = {from = 0.6, to = 0.72}, stripe_black_top = {from = 0.84, to = 0.94}}
+tailplane = {at = 11, up = 3, span = 37, rise = 2, chord = [9, 6], sweep = 6}
+engines = {on = "wing", apart = [12, 18], at = -3, long = 26, thick = 3.6}
+tanks = {on = "wing", apart = [68], at = 5, up = -1, long = 9, thick = 2.6}
+paints = {body = [226, 226, 226], belly = [150, 150, 150], wing = [212, 212, 212], fin = [216, 216, 216], tailplane = [212, 212, 212], engines = [190, 190, 190], tanks = [226, 226, 226]}
+
+["SAC-Aerospatiale_Concorde_128_set"]
+long = 132
+body = {thick = 6.4, nose = [30, 0.6], tail = [38, 0.3], windows = {from = 0.3, to = 0.82, every = 3, wide = 1.5, low = 0.66, high = 0.82}, stripe_purple = {from = 0.6, to = 0.8, low = 0.4, high = 0.6}}
+wing = {at = 96, up = -1.6, span = 54, chord = [66, 34, 8], sweep = [0, 28, 52], knee = 0.36}
+fin = {at = 32, up = 2, rise = 11, chord = [17, 7], sweep = 18, stripe_purple = {from = 0.15, fore = 0.1, aft = 0.25}, stripe_purple_middle = {from = 0.15, fore = 0.4, aft = 0.55}, stripe_purple_back = {from = 0.4, fore = 0.7, aft = 0.85}, stripe_red = {to = 0.4, fore = 0.75}}
+engines = {on = "wing", apart = [15, 22], at = -16, up = -1.6, long = 20, thick = 3.4}
+paints = {body = [228, 228, 228], wing = [236, 236, 236], fin = [236, 236, 236], engines = [180, 180, 180], purple = [84, 52, 180], red = [226, 30, 50]}
+
+["SAC-BAC_1-11"]
+like = "passengers"
+long = 86
+body = {thick = 8.6, windows = {wide = 1.4}}
+wing = {at = 52, up = -1.6, span = 83, rise = 1.1, chord = [16, 12, 5], sweep = 19}
+fin = {at = 22, up = 2.7, rise = 8, chord = [17, 7], sweep = 15}
+tailplane = {on = "fin", at = 1, span = 28, rise = 1, chord = [9, 4], sweep = 9}
+engines = {apart = [14], at = 29, up = 1.4, long = 15, thick = 5}
+paints = {fin = "blue 1", engines = "blue 1"}
+
+["SAC-Bombardier_CRJ-200"]
+like = "passengers"
+long = 83
+body = {thick = 8.2, stripe_belly = {high = 0.5}, windows = {from = 0.3}}
+wing = {at = 57, up = -1.7, span = 60, rise = 0.6, chord = [14, 9, 3], sweep = 19}
+fin = {at = 16, up = 2.6, rise = 5.5, chord = [13, 8], sweep = 9}
+tailplane = {on = "fin", at = 1, span = 25, rise = 0.6, chord = [8, 4], sweep = 8, paint = "fin"}
+engines = {apart = [13], at = 28, up = 1.6, long = 13, thick = 5}
+paints = {engines = "blue 2"}
+
+["SAC-Bombardier_CRJ-900"]
+like = "SAC-Bombardier_CRJ-200"
+long = 97
+wing = {at = 63}
+
+["SAC-Embraer_E-170"]
+like = "passengers"
+long = 85
+body = {thick = 10}
+wing = {at = 57, up = -2, span = 70, rise = 2, chord = [17, 9, 3], sweep = 20}
+winglets = {on = "wing", rise = 2, chord = [3, 2], sweep = 2, paint = "wing"}
+fin = {at = 18, up = 3.2, rise = 13.5, chord = [14, 4], sweep = 13}
+tailplane = {at = 14, up = 2.6, span = 27, rise = 1.2, chord = [11, 4], sweep = 9}
+engines = {on = "wing", apart = [23], at = 6, up = -3, long = 13, thick = 5}
+paints = {engines = "blue 2"}
+
+["SAC-Embraer_E-190"]
+like = "SAC-Embraer_E-170"
+long = 95
+wing = {at = 64, span = 79}

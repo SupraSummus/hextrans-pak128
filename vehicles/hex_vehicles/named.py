@@ -151,7 +151,11 @@ class Tank(Shell):
 
     def at(self, s):
         wide, high = (float(np.interp(s, self.stops, v)) for v in self.shares)
-        return wide * self.k["wide"], self.middle + high * self.half
+        return wide * self.k["wide"], self.axis(s) + high * self.half
+
+    def axis(self, s):
+        """How high its middle is at `s`."""
+        return self.middle
 
     def height(self, share):
         """Where it is still so wide above its middle, 1 at its crown."""
@@ -160,16 +164,17 @@ class Tank(Shell):
 
     def crown(self, s, p=0.0):
         wide, top = self.at(s)
-        return self.middle + self.height(2 * p / wide) * (top - self.middle)
+        middle = self.axis(s)
+        return middle + self.height(2 * p / wide) * (top - middle)
 
     def coat(self, paint, s0, s1, low, high, out):
         """Round it from `s0` to `s1` between two heights, -1 to 1."""
         def section(s, a, b):
-            wide, top = self.at(s)
+            (wide, top), middle = self.at(s), self.axis(s)
             return (s + out * ((s == self.s1) - (s == self.s0)),
                     float(np.interp(a, self.heights, self.widths))
                     * (wide + 2 * out),
-                    *(self.middle + z * (top - self.middle + out)
+                    *(middle + z * (top - middle + out)
                       for z in (a, b)))
         low, high = (float(np.clip(z, *self.heights[[0, -1]]))
                      for z in (low, high))
@@ -730,10 +735,10 @@ def model(name, goods=None):
     return painted_parts(spec, parts_of(spec, goods))
 
 
-def painted_parts(spec, found) -> parts.Body:
+def painted_parts(spec, found, shades={}, shown=sunlight) -> parts.Body:
     own = PAINTS | {n: colour(p) for n, p in spec["paints"].items()}
     own |= {f"{n} {way}": lit(paint, share) for n, paint in own.items()
-            for way, share in SHADES.items()}
+            for way, share in (SHADES | shades).items()}
     wear = spec.get("wear", 0)
     paints = {n: worn(p, spec.get("soot", wear) if n == "roof" else wear)
               for n, p in own.items()}
@@ -741,7 +746,7 @@ def painted_parts(spec, found) -> parts.Body:
         lit(own["heap"], 1 + 0.1 * way) for way in range(-3, 3))
         for of, shades in LOADS.items()}
     m = parts.Body()
-    m.shown = sunlight
+    m.shown = shown
     # letters and what has a shade for every way it faces are not grained
     parts.put(m, [[(paints if {"word", "vessel"}.isdisjoint(part[-1])
                     else own)[paint], *part] for paint, *part in found])

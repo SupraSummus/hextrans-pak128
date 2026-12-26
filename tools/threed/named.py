@@ -2,12 +2,12 @@
 thing, with a table in it for a part.
 
 `like` takes over all that is not said from another table, table by table,
-and `false` drops a part.
+or from a list of them, each over those before it, and `false` drops a part.
 """
 from __future__ import annotations
 
 import tomllib
-from functools import lru_cache
+from functools import lru_cache, reduce
 from pathlib import Path
 
 
@@ -31,7 +31,8 @@ def described(name: str, some: dict, own_only=()) -> dict:
     its parts, but for the keys that stand for one thing alone."""
     own = some[name]
     if "like" in own:
-        base = described(own["like"], some, own_only)
+        bases = own["like"] if isinstance(own["like"], list) else [own["like"]]
+        base = reduce(merged, (described(n, some, own_only) for n in bases))
         own = merged({k: v for k, v in base.items() if k not in own_only},
                      own)
     return {k: described(k, own) if isinstance(v, dict) and "like" in v

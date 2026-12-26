@@ -56,25 +56,20 @@ on a hex layouts 4 and 5 are two of the six sides, and 6 and 7 repeat 0 and 1.
 Next move: find out whether the engine could ask for a corner building
 where two roads meet, before anything is drawn.
 
-**The aircraft and the trees are still drawings, not models.**
-A measured aircraft has hundreds of values
-in `vehicles/hex_vehicles/specs/airplanes.json`,
-and a tree of `trees.json` has 12000, its strokes one by one.
+**The trees are still drawings, not models.**
+A tree of `trees.json` has 12000 values, its strokes one by one.
 Nobody can read or change them, and they repeat pak128's pixels.
-All other vehicles are described by named parts instead
-(`named.py`, `afloat.py`, `specs/*.toml`).
-Next move for the aircraft: the same words, a fuselage, wings and engines;
-`plane.py` and the last `.json` go.
-Next move for the trees, after that: a crown of a few named lobes,
+Next move: a crown of a few named lobes,
 each with its place and size, boughs that fork by a rule and fill that crown,
 fronds with directions, and snow on the upper side of every layer.
 A crown that is one smooth egg, as was tried first,
 is less like the tree than what is measured.
 
-**What the measured aircraft miss.**
-The small names on some old aircraft (`SAC-Lockheed_Constellation_128_set`)
-are specks, and the star on the fin of the IL-76 is on one side only.
-Next move: write such a name or star as a part when the aircraft are described.
+**What the aircraft miss.**
+The small names on the bodies of the Constellation, the F-27 and the IL-76
+are lower than the letters of `sprite_kit.py` and are left out,
+and so is the second, smaller word on the Beluga.
+Next move: letters three rows high, if one can read them on the sheet.
 
 **What the ships miss.**
 The hatch lids of `New_Zealand_Star` stand open in pak128 and are left out,
