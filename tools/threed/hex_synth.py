@@ -292,15 +292,16 @@ def iter_valid_slopes():
 
 # Towards the sun: south-west, 45 deg up; +x east, +y north.
 GROUND_SUN = (-0.5, -0.5, math.sqrt(0.5))
-GROUND_AMBIENT = 0.2
+GROUND_AMBIENT = 0.4
 # One height step in tile radii: the engine's lift over the tile's
 # screen half-width, seen from the camera's elevation.
 HEIGHT_STEP_RADII = (hex_height_raster_scale_y(HEIGHT_STEP, DEFAULT_W)
                      / (DEFAULT_W / 2 * math.cos(HEX_ELEV)))
 RELIEF = 1.6
-# Share of the light a vertical face loses, chosen so that the slope
-# closest to flat ground in brightness is as far from it as can be.
-SLOPE_DARKENING = 0.65
+# Share of the light a vertical face loses.  With `GROUND_AMBIENT` it
+# keeps the slopes near those of pak128, from 0.45 to 1.28 of flat ground,
+# and each of them off flat (`texture_lightmap/render.py`).
+SLOPE_DARKENING = 0.45
 # Brightness gained per height step up a face.  The bake is per tile,
 # so along a chain of ramp tiles the shade starts again on each one:
 # stronger than this, the chain reads as terraces.
