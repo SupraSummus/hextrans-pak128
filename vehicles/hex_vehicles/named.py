@@ -15,7 +15,8 @@ names another (`KINDS`).  What is on a shell is its fittings (`FITTINGS`).
 Paints are the names in `paints`: `[r, g, b]`, or a step of the owner's
 colours, "blue 5".  A part or fitting that has none said is in the paint
 whose name is in its own, as is a `stripe_gold`.  Shade comes from the light,
-and dirt from `wear`, the share by which the grains of all paints differ.
+and dirt from `wear`, the share by which the grains of all paints differ,
+or from `soot`, the same for the paint `roof` alone.
 Goods in a bed have paints of their own (`loads.LOADS`) unless there is a
 `heap` among those here.
 
@@ -38,13 +39,13 @@ from tools.threed import named
 from tools.threed.special_colours import (
     LAMP_RED, LAMP_WHITE, LAMP_YELLOW, PLAYER, lit)
 
-from . import parts
+from . import body, parts
 from .loads import CAN, LID, LOADS, churns
 from .parts import axles, box, hull, text
 
 SPECS = Path(__file__).with_name("specs")
 LIGHT = [[0.88, 1.12], [0.88, 1.08]]    # the usual of the measured ones
-SUNLIGHT = parts.sunlight(LIGHT)
+SUNLIGHT = body.sunlight(LIGHT)
 LAYER = 0.01            # of paint, in pixels
 TOP = 99                # over any roof
 EAVES = 0.2             # of a roof over the walls
@@ -53,6 +54,7 @@ UNDER = 0.35            # darker, what faces the ground
 # The wheels a monorail hangs from: under the middle of its beam, so that the
 # near edge of it hides their tops.
 RAIL = 32.3
+BROW = 1                # of the wall over a pane
 GAP = 0.7               # the shade of a paint between two logs
 # what a paint is if the vehicle does not say, wood as pak128 loads it
 PAINTS = {"black": (12, 12, 12), "tyre": (12, 12, 12), "hub": (120, 120, 120),
@@ -255,8 +257,10 @@ def hood(shell, k, out):
 
 def screen(shell, k, out):
     """A pane or a door `wide` across the nose, the tail or both `ends`,
-    `low` to `high`, laid on the slope there."""
-    found = []
+    `low` to `high`, from the foot of the shell if not said, laid on the slope
+    there, which is of the paint of the wall as far as the pane goes and a
+    little over it: there ends the roof."""
+    found, foot = [], k.get("low", shell.low)
     for end in ("nose", "tail") if k.get("ends", "both") == "both" \
             else (k["ends"],):
         s, way = (shell.s1, -1) if end == "nose" else (shell.s0, 1)
@@ -264,12 +268,17 @@ def screen(shell, k, out):
                      if 0 < (q - s) * way < shell.s1 - shell.s0)]
         rises = [(shell.at(q)[1], q) for q in near]
         paint = k.get("paint", "glass")
-        foot = min(k["high"], rises[0][0])
-        if foot > k["low"]:
+        top = min(k["high"], rises[0][0])
+        if top > foot:
             found.append(box(paint, *sorted((s - way * out, s + way)),
-                             k["wide"], k["low"], foot))
+                             k["wide"], foot, top))
+        slope = rises[:1 + np.argmax([z for z, _ in rises])]
+        brow = float(np.interp(k["high"] + BROW, *zip(*slope)))
+        if brow != s:
+            found += shell.roof(shell.k["paint"], *sorted((s, brow)),
+                                out=LAYER / 2)
         for (z0, a), (z1, b) in zip(rises, rises[1:]):
-            low, high = max(k["low"], z0), min(k["high"], z1)
+            low, high = max(foot, z0), min(k["high"], z1)
             if high > low:
                 cuts = [(a + (b - a) * (z - z0) / (z1 - z0), k["wide"],
                          z - 1, z + 3 * out) for z in (low, high)]
@@ -565,8 +574,8 @@ def animals(k):
 
 KINDS = {"shell": shell, "tank": partial(shell, of=Tank), "bed": bed,
          "posts": posts, "beam": beam, "boards": boards, "logs": logs,
-         "coils": coils, "stack": stack, "churns": milk_churns, "globes": globes,
-         "cars": cars, "animals": animals}
+         "coils": coils, "stack": stack, "churns": milk_churns,
+         "globes": globes, "cars": cars, "animals": animals}
 
 
 # --- What it runs on ---------------------------------------------------------
@@ -593,14 +602,17 @@ def wheels(k):
 
 def bogies(k):
     """A frame `long` about each of `at`, a wheel with a box on its axle at
-    either end of it."""
-    half, high = k["long"] / 2, k.get("high", 3)
-    return [part for s in k["at"] for part in (
-        box(k.get("paint", "black"), s - half, s + half, 2 * flush(k), 1,
-            high),
-        *(axle for way in (-1, 1) for axle in axles(
-            s + way * (half - 1.5), 3, flush(k),
-            paints=("tyre", k.get("hub", "hub")))))]
+    either end of it.  Between the outer ones hang the tanks and boxes under
+    the floor, in their shade, unless it is `open` there."""
+    half, high, paint = k["long"] / 2, k.get("high", 3), k.get("paint", "black")
+    places, wide = k["at"], 2 * flush(k)
+    return [*(() if k.get("open") else [box(
+        f"{paint} gap", min(places), max(places), wide, 1, high)]),
+            *(part for s in places for part in (
+                box(paint, s - half, s + half, wide + 0.9, 0.5, high),
+                *(axle for way in (-1, 1) for axle in axles(
+                    s + way * (half - 1.5), 3, flush(k),
+                    paints=("tyre", k.get("hub", "hub"))))))]
 
 
 def hangers(k):
@@ -702,7 +714,8 @@ def model(name, goods=None):
     own = PAINTS | {n: colour(p) for n, p in spec["paints"].items()}
     own |= {f"{n} gap": lit(paint, GAP) for n, paint in own.items()}
     wear = spec.get("wear", 0)
-    paints = {n: worn(p, wear) for n, p in own.items()}
+    paints = {n: worn(p, spec.get("soot", wear) if n == "roof" else wear)
+              for n, p in own.items()}
     paints |= {f"load {of}": shades if "heap" not in own else tuple(
         lit(own["heap"], 1 + 0.1 * way) for way in range(-3, 3))
         for of, shades in LOADS.items()}
