@@ -959,29 +959,32 @@ def old_house(model, fr):
 def clock_tower(model, fr):
     """A white tower in three tiers with red railings, a golden clock
     storey and a red pointed roof."""
-    white, red = (234, 232, 206), (150, 30, 50)
+    white, red = (250, 247, 222), (150, 30, 50)
     paved(model, fr, (112, 130, 58), lines=[
-        (0.0, 0.0, 0.6 * a, 0.6 * b, 0.1, COBBLE)
-        for a, b in CORNERS], discs=[(0.0, 0.0, 0.44, COBBLE)],
+        (0.0, 0.0, 0.6 * a, 0.6 * b, 0.13, COBBLE)
+        for a, b in CORNERS], discs=[(0.0, 0.0, 0.38, COBBLE)],
         swept=[trail([(0.0, 0.0), (PLOT * a, PLOT * b)], 0.12, 0.9)
                for a, b in CORNERS])
-    for r0, r1, z0, z1 in ((0.33, 0.27, 0.0, 0.21), (0.235, 0.21, 0.21, 0.56),
+    for r0, r1, z0, z1 in ((0.3, 0.28, 0.0, 0.21), (0.235, 0.21, 0.21, 0.56),
                            (0.205, 0.19, 0.56, 0.93)):
         add_frustum(model, fr, 0, 0, r0, r1, z0, z1, white, n=20)
         add_frustum(model, fr, 0, 0, r1, r1 + 0.03, z1 - 0.04, z1, white, n=20)
         railing(model, fr, 0, 0, r1 + 0.025, z1, 0.045, red, n=20)
     f = viewer(fr)
-    for r, zs, w, h in ((0.31, (0.05,), 0.075, 0.11),
-                        (0.225, (0.27, 0.41), 0.045, 0.1),
-                        (0.2, (0.62, 0.77), 0.045, 0.1)):
-        for a in (-68, -36, -12, 12, 36, 68):
+    for r, zs, w, h, at in (
+            (0.292, (0.05,), 0.045, 0.11, (-64, -48, -40, 40, 48, 64)),
+            (0.225, (0.27, 0.41), 0.045, 0.1, (-80, -28, 28, 80)),
+            (0.2, (0.62, 0.77), 0.045, 0.1, (-80, -28, 28, 80))):
+        for a in at:
             for z in zs:
                 on_wall(model, along(f, 0, 0, a), "s", r, (0.0,), w, z, z + h,
                         (74, 88, 108), 0.006)
-    on_wall(model, f, "s", 0.325, (0.0,), 0.13, 0.0, 0.17, white, 0.012)
-    on_wall(model, f, "s", 0.325, (0.0,), 0.08, 0.0, 0.14, (124, 36, 32), 0.02)
-    for a in (-32, 32):
-        add_spheroid(model, along(f, 0, 0, a), 0.27, 0.0, 0.3, 0.04, RED,
+    on_wall(model, f, "s", 0.298, (0.0,), 0.13, 0.0, 0.17, white, 0.012)
+    on_wall(model, f, "s", 0.298, (0.0,), 0.08, 0.0, 0.14, (124, 36, 32), 0.02)
+    for a in (-52, 52):
+        limb(model, along(f, 0, 0, a), [(0.27, 0.0, 0.21), (0.27, 0.0, 0.38)],
+             0.016, white)
+        add_spheroid(model, along(f, 0, 0, a), 0.27, 0.0, 0.4, 0.042, RED,
                      rings=4, n=8)
     add_frustum(model, fr, 0, 0, 0.175, 0.195, 0.93, 1.1, white, n=20)
     for k in range(20):
