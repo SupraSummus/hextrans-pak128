@@ -90,7 +90,7 @@ kind = "piping"
 at = [15, 22]
 foot = 21
 ends = [[15, -4, 39]]
-w = 1.5
+wide = 1.5
 paint = "navy"
 
 [IND_19_16.posts]

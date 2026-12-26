@@ -44,6 +44,20 @@ is not found there: a null pointer.
 Next move, in the engine: look the factory up on the first tile of
 `get_building()->get_footprint( rotation )` instead.
 
+**A wrong word in the description of a house goes unnoticed.**
+A thing such as a crane refuses a word it does not know
+(`thing` in `cityhouses/named.py`), because its words are arguments.
+The walls, roofs and fittings of `bodies.py` look theirs up in the table
+and pass over the rest, so that a misspelt `windows.hihg` changes nothing.
+Next move: let the fittings take their words as arguments too.
+
+**The city has some things twice.**
+`antenna` and `aerial` are both a television aerial on a roof,
+and pickets are drawn by `pickets` along a plot and by `city_things.fence`
+between two points.
+Next move: keep one of each; about 40 buildings change by a few pixels,
+so look at them.
+
 **The corner blocks of flats are not drawn.**
 Layouts 4 to 7 of the 504 blocks in `cityhouses/res/blocks`
 were corner buildings in pak128, and the measuring leaves them out:

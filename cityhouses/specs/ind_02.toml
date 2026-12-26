@@ -54,7 +54,7 @@ tree_small = {at = [[1, -17.5], [-26, 14]], high = 39}
 bush = {at = [[16.5, -10], [-23, 29]], high = 19}
 bush_beech = {at = [[-9.5, 25.5], [16, 20]], high = 18, paint = "beech"}
 bush_front = {at = [10, 27.5], high = 10, wide = 12}
-wheel = {at = [2, 3], foot = 4, facing = "right", paint = "dark_slate", w = 4, wide = 19}
+wheel = {at = [2, 3], foot = 4, facing = "right", paint = "dark_slate", deep = 4, wide = 19}
 
 [IND_02_05.paints]
 wall = [95, 80, 60]

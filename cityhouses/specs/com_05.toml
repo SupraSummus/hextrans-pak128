@@ -623,7 +623,7 @@ block = {at = ["front right", "front left", "back right"], wide = 10, high = 14,
 block_dark = {at = [-6, -3], wide = 42, deep = 46, high = 14, paint = "dark"}
 block_right = {at = [21, -2], wide = 16, deep = 24, high = 14, paint = "wall"}
 slab = {at = [1, 1], wide = 47, foot = 60, high = 2, paint = "roof"}
-wheel = {at = [31, 2], foot = 22, wide = 18, w = 1, facing = "right", paint = "blue"}
+wheel = {at = [31, 2], foot = 22, wide = 18, deep = 1, facing = "right", paint = "blue"}
 
 [COM_05_19.paints]
 wall = [215, 200, 180]

@@ -14,12 +14,13 @@ views = 2
 path = {at = [-9, -4], wide = 46, deep = 54}
 path_right = {at = [23, -16], wide = 18, deep = 32}
 gate = {kind = "porch", at = [-9, 22], wide = 11, deep = 3, high = 16, posts = 2, paint = "wall"}
-stones = {at = [4, 12], wide = 4, paint = [165, 95, 55]}
+boulder = {at = [4, 12], wide = 4, deep = 3.6, high = 3.4, paint = "clay", top = "clay"}
 mast = {kind = "post", at = [-18, -20], wide = 1.2, foot = 38, high = 17, paint = "asphalt"}
 chimney = {kind = "block", at = [18, -29], wide = 4, high = 40, paint = "wall"}
 
 [RES_14_15.paints]
 wall = [175, 98, 65]
+clay = [165, 95, 55]
 deck = [165, 160, 145]
 frame = [115, 125, 135]
 glass = [35, 35, 45]

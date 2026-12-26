@@ -166,7 +166,7 @@ facing = "right"
 paint = "yellow"
 jib = 59
 back = 24
-w = 5
+wide = 5
 hook = 95
 
 [COM_11_45]

@@ -298,7 +298,6 @@ tree = {at = [-28, -14], high = 48, paint = "willow"}
 [RES_01_12.paints]
 wall = [160, 145, 130]
 frame = [175, 175, 175]
-steel = [110, 110, 120]
 moss = [65, 60, 45]
 roof = [215, 160, 110]
 olive = [125, 105, 90]

@@ -56,7 +56,11 @@ house = {like = "wing", at = [9.5, 24], paint = "ochre"}
 step = {at = "back", wide = 33, deep = 14, high = 5, paint = "slate"}
 panel = {at = [0.5, -13.5], wide = 33, deep = 0.8, high = 5, paint = "navy"}
 panel_back = {at = "back", wide = 33, deep = 1, high = 12, paint = "olive"}
-panel_sides = {at = [[-16.5, -21], [17.5, -21]], wide = 1, deep = 16, high = 12, paint = "dark_navy"}
+panel_sides.at = [[-16.5, -21], [17.5, -21]]
+panel_sides.wide = 1
+panel_sides.deep = 16
+panel_sides.high = 12
+panel_sides.paint = "dark_navy"
 panel_left = {at = "left", wide = 0.6, deep = 12, foot = 2, high = 5, paint = "iron"}
 panel_right = {at = [25, -21], wide = 2, deep = 6, high = 8, paint = "iron"}
 lawn = {paint = "green"}
@@ -385,8 +389,8 @@ post = {at = [-20, 17], wide = 2.5, high = 14, paint = "wall", on = "house"}
 wall = {high = 5, paint = "brown"}
 tree = {at = [[-29, -3], [-27, -17.5], [-33.5, 13]], high = 27, wide = 24, paint = "lime"}
 water_tower = {at = [12, -12], wide = 26, high = 60, floor = 40, paint = "steel", legs = "iron"}
-piping = {at = [3, -3], paint = "wall_rust", ends = [[-1, -7, 22]], w = 2}
-piping_back = {at = [-1, -7], foot = 23, paint = "wall_rust", ends = [[-1, -10, 40]], w = 2}
+piping = {at = [3, -3], paint = "wall_rust", ends = [[-1, -7, 22]], wide = 2}
+piping_back = {at = [-1, -7], foot = 23, paint = "wall_rust", ends = [[-1, -10, 40]], wide = 2}
 turned = {at = [-1, -7.5], foot = 22, profile = [[15.4, 0], [15.4, 2]], paint = "orange"}
 crop = {at = [[-25, 26], [-6, 5]], wide = 8, deep = 4, n = 2, paints = ["roof", "roof"]}
 
@@ -1414,7 +1418,7 @@ facing = "right"
 paint = "yellow"
 jib = 96
 back = 22
-w = 5
+wide = 5
 
 [COM_06_52.top]
 at = [0, 0]

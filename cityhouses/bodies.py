@@ -16,15 +16,12 @@ from dataclasses import dataclass, field
 import numpy as np
 
 from tools.threed.building_kit import add_beam
+from tools.threed.city import PX, UP
 from tools.threed.hex_synth import hash_noise01
-from tools.threed.plot import PLOT
-from tools.threed.render import ELEV, PIXELS_PER_UNIT
 from tools.threed.solids import Frame, add_block, add_face
 from tools.threed.special_colours import grained
 from tools.threed.textures import cloud, felt, roofing
 
-PX = 2 * PLOT / 64
-UP = float(2 * PLOT / (PIXELS_PER_UNIT * np.cos(ELEV)))
 RIM = 1.0
 # The centre of a pixel often falls on the edge of a window: on one side it
 # is in and on the other out, whatever the last bit says.
