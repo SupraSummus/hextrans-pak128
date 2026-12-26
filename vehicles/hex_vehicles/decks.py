@@ -1,5 +1,5 @@
 """Car transporters, two open decks on posts, and the cars on them, as
-`lorries.py` and `wagons.py` put them together."""
+`lorries.py` puts them together."""
 from __future__ import annotations
 
 from tools.threed.special_colours import PLAYER

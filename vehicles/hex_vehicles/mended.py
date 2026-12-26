@@ -149,13 +149,8 @@ VEHICLES = {
                                   (168, 168, 168), 3.4, -8, 15, 3.4, 7.4),
     "Renfe_Series_319.300_(Player_Colors)": lettered(
         "319", 6, (211, 211, 211), (22, 22, 22), 4, 3, 17, 3, 9, only=1),
-    "milk_09_bordens_milk_wagon": lettered(
-        "MILK", 6, (36, 75, 103), (166, 166, 166), 5, -11, 19, 4, 11),
     "RVg-S127-Blue_Cow": Mended(more=(
         box((150, 122, 34), 22, 24.4, 6.4, 5, 9.8),)),
-    "RVg_1989_container_car": Mended(more=tuple(
-        box((66, 40, 22), s, s + 1, 9.5, 3, 4.15)
-        for s in (-18.8, -13, -7, 0, 6, 14, 20, 26))),
     "VSYS_Post_Bus_Trailer_2": Mended(more=(
         box((178, 178, 178), 21, 24, 1, 1, 2),)),
     "Renfe_Series_314_(Player_Colors)": Mended(more=(
