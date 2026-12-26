@@ -348,9 +348,9 @@ class Material:
     and flat shading too: 1 for a lamp that is lit, less for a sign
     that has to be read on its dark side.
 
-    `sheen` stands in for the highlight in flat shading: points of a
-    curve from the cosine between a curved surface and the sun to a
-    share of its light."""
+    `sheen` is the streak of polished paint on a curved surface: points
+    of a curve from the cosine between it and the sun to a share of its
+    light."""
     gloss: float = 0.0
     shine: float = 4.0
     reflect: float = 0.0
@@ -360,12 +360,12 @@ class Material:
 
 
 DULL = Material()
-# In flat shading a streak on the side towards the sun and an edge nearly
-# black on the other, as on pak128's tanks and vaults.
-METAL = Material(gloss=0.65, shine=8.0, reflect=0.35, f0=0.5, sheen=(
+# A streak on the side towards the sun and an edge nearly black on the
+# other, as on pak128's tanks and vaults.
+METAL = Material(reflect=0.35, sheen=(
     (-1.0, 0.45), (-0.35, 0.58), (0.0, 0.74), (0.3, 0.93), (0.42, 1.05),
     (0.5, 1.12), (0.6, 1.0), (1.0, 1.0)))
-GLASS = Material(gloss=0.7, shine=24.0, reflect=0.8, f0=0.15)
+GLASS = Material(gloss=0.3, shine=120.0, reflect=0.5)
 LIT = Material(glow=1.0)
 
 
@@ -526,14 +526,17 @@ def face_shade(normal, ambient: float = HexCamera.ambient,
     return ambient + (1.0 - ambient) * max(0.0, -dot(sun, normal))
 
 
-def _sheen(material: Material | None, normals, sun) -> float:
-    """What `material.sheen` makes of the light on a facet of a curved
-    surface; its lid is as bright as any other roof."""
-    if normals is None or not (material and material.sheen):
-        return 1.0
-    n = unit(np.mean(normals, axis=0))
-    k = np.interp(-dot(sun, n), *zip(*material.sheen))
-    return float(k + (1.0 - k) * max(n[2], 0.0) ** 6)
+def _sheen(material: Material, n, to_sun):
+    """What `material.sheen` makes of the light on a curved surface at
+    each of its normals `n`; its lid is as bright as any other roof."""
+    k = np.interp(_dot3(n, to_sun), *zip(*material.sheen))
+    lid = np.maximum(n[..., 2], 0.0)
+    lid = lid * lid * lid
+    return k + (1.0 - k) * lid * lid
+
+
+def _is_polished(q) -> bool:
+    return bool(q[9] is not None and q[8] and q[8].sheen)
 
 
 class _Samples:
@@ -647,9 +650,11 @@ def _render_flat(model: Model, quads, camera, plan_keep) -> np.ndarray:
     shade = camera.ambient + (1.0 - camera.ambient) * np.maximum(
         0.0, -_dot3(_normals(verts, corners), sun))
     for i in np.unique(shown.quad):
-        if material := quads[i][8]:
-            shade[i] = max(shade[i], material.glow) \
-                * _sheen(material, quads[i][9], sun)
+        q = quads[i]
+        if q[8]:
+            shade[i] = max(shade[i], q[8].glow)
+        if _is_polished(q):
+            shade[i] *= _sheen(q[8], unit(np.mean(q[9], axis=0)), -sun)
     rgba = np.zeros((canvas.h, canvas.w, 4), dtype=np.uint8)
     rgba[shown.y, shown.x, :3] = _shown(
         shown.rgb * shade[shown.quad][:, None])
@@ -845,6 +850,12 @@ def _render_lit(model: Model, quads, camera: HexCamera, plan_keep,
         [(m.gloss, m.shine, m.reflect, m.f0, m.glow)
          for m in (q[8] or DULL for q in quads)],
         np.float32).reshape(-1, 5)[quad].T
+    to_sun = -unit(camera.sun_dir)
+    sheen = np.ones(len(y), np.float32)
+    for i in np.unique(quad):
+        if _is_polished(quads[i]):
+            on = quad == i
+            sheen[on] = _sheen(quads[i][8], n[on], to_sun)
 
     # The samples to light: those of the model, then the open ground's.
     wx, wy = camera.ground_at((np.arange(W) + 0.5) / ss,
@@ -872,7 +883,6 @@ def _render_lit(model: Model, quads, camera: HexCamera, plan_keep,
             * ss * ss).astype(int)
     jitter = _soft_offsets(ss * ss)[
         ((y + r0) % ss * ss + x % ss + turn) % (ss * ss)]
-    to_sun = -unit(camera.sun_dir)
     amb = camera.ambient
     sun_rgb = np.array(SUN_LIGHT, np.float32)
     sunlit = 1.0 - lit.shadow * (1.0 - _shadow_map(model, to_sun).lit(
@@ -899,6 +909,7 @@ def _render_lit(model: Model, quads, camera: HexCamera, plan_keep,
     m = 1.0 - nv
     fresnel = f0 + (1.0 - f0) * (m * m) * (m * m) * m
     k = (reflect * fresnel * sky_vis)[:, None]
+    base *= sheen[:, None]
     shaded = base * np.maximum(light, glow[:, None]) * (1.0 - k) \
         + _sky(mirror[:, 2]) * k \
         + (255.0 * spec * sunlit)[:, None] * sun_rgb
@@ -924,6 +935,9 @@ def _render_lit(model: Model, quads, camera: HexCamera, plan_keep,
     samples = per_pixel(pixel, None)[keep]
     total = np.stack([per_pixel(pixel, c)[keep] for c in shaded.T], -1)
     out[keep, :3] = _tone(total / samples[:, None]).round().clip(0, 255)
+    # The engine knows a lamp by the exact colour it is painted in.
+    lamp = (glow >= 1.0) & (y % ss == ss // 2) & (x % ss == ss // 2)
+    out[cy[lamp], cx[lamp], :3] = _shown(shown.rgb[lamp])
     out[keep, 3] = 255
 
     # Open ground: the share of the open sky's light on flat ground it
