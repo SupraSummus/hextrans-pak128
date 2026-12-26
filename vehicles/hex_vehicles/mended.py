@@ -95,12 +95,6 @@ BLUE, _ = PLAYER                # from the darkest
 YELLOW, WHITE, RED = LAMP_YELLOW, LAMP_WHITE, LAMP_RED
 
 
-def tatra(lamp):
-    beige = (206, 196, 152)
-    return face(((beige, 2.4), (BLUE[4], 5), (beige, 5.8), (beige, None)),
-                (78, 78, 80), 3, (lamp, 2.8, 3))
-
-
 def tours(rim, lamp):
     return face((((128, 128, 128), 4), (rim, None)), (62, 62, 62), 3,
                 (lamp, 4.3, 1.4), (lamp, 4.3, 3.4), eaves=0.6)
@@ -138,13 +132,11 @@ VEHICLES = {
         (14, 18, 17.5, "behind", (180, 22, 20)),
         (-13, -8, 14, "diamond", (180, 22, 20)))),
     # Faces.
-    "Haru_Tatra-T3": Mended(tatra(RED), tatra(YELLOW)),
     "T_109A": Mended(front=face(
         (((150, 150, 146), 2), ((150, 40, 32), 3.6), ((186, 48, 40), None)),
         (92, 106, 106), 3.6, (WHITE, 3.4, 3), less=2)),
     "Citadis402_Tours_front": Mended(front=tours((222, 222, 222), YELLOW)),
     "Citadis402_Tours_back": Mended(tours(LAMP_PURPLE, RED)),
-    "Citadis302_Reims_front": Mended(front=reims(YELLOW)),
     "Citadis302_Reims_back": Mended(reims(RED)),
     "T_110A": Mended(eaves={i: (204, 58, 34) for i in (0, 2, 3)}),
     "T_110B": Mended(eaves={1: (204, 58, 34)}),
@@ -182,11 +174,6 @@ VEHICLES = {
     "DB_ADm101": Mended(more=(
         box((66, 68, 72), -5.2, 12.2, 11.4, 9.6, 12.5),
         box((84, 100, 106), -4.4, -3.4, 11.6, 10, 12.7, row=(8, 2.1)))),
-    "DB_BR103_1": Mended(more=(
-        box((132, 24, 30), -7, 13, 1, 10, 10.4),
-        box((104, 98, 96), -2, 8, 5, 10, 10.6),
-        box((120, 22, 28), 13, 19, 1, 10, 11, p=2),
-        box((120, 22, 28), 18, 19, 7, 10, 11.4))),
     "RVg-S127-Blue_Cow": Mended(more=(
         box((150, 122, 34), 22, 24.4, 6.4, 5, 9.8),)),
     "RVg_1989_container_car": Mended(more=tuple(

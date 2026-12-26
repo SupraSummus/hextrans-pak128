@@ -73,6 +73,7 @@ from tools.threed.special_colours import (
 from tools.threed.sprite_diff import drawn_views
 from tools.threed.sprite_kit import Body
 
+from . import named
 from .body import COLLECTOR, abreast
 from .goods import DUMPED, HOLDS, level, refined, with_hold
 from .measure_plane import measure_plane
@@ -1154,7 +1155,7 @@ def measure(sheets: Sheets, keys) -> dict:
 
 
 # What is written by hand instead.
-WRITTEN = {*SHIPS, *(name for table in TABLES.values()
+WRITTEN = {*SHIPS, *named.written(), *(name for table in TABLES.values()
                      for shape in table.shapes for name in shape.names)}
 
 

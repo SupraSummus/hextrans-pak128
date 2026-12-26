@@ -2077,7 +2077,7 @@
 2026-12-26	vehicles/rail-cargo/aceG-all.dat/aceG_Tail	152b44909768
 2026-12-25	vehicles/rail-cargo/autotransportwagen.dat/Autotransportwagen	e0a668462382
 2026-12-25	vehicles/rail-cargo/big_bretterwagen.dat/Big_Bretterwagen	ba4883eebf3b
-2026-12-25	vehicles/rail-cargo/bretterwagen.dat/Bretterwagen	55999a93e4ec
+2026-12-26	vehicles/rail-cargo/bretterwagen.dat/Bretterwagen	7c375ee5b955
 2026-12-25	vehicles/rail-cargo/car_waggon_1.dat/Car_Waggon_1	c1a872d8670c
 2026-12-25	vehicles/rail-cargo/car_waggon_2.dat/Car_Waggon_2	2c5608198bf0
 2026-12-26	vehicles/rail-cargo/cement_carrier_fast.dat/Cement_Carrier_Fast	0ac1a0afc722
@@ -2101,11 +2101,11 @@
 2026-12-25	vehicles/rail-cargo/goods_waggon_0.dat/Goods_waggon_0	42f54f262c13
 2026-12-25	vehicles/rail-cargo/goods_waggon_1.dat/Goods_waggon_1	f0d2c7e5c1dc
 2026-12-25	vehicles/rail-cargo/goods_waggon_2.dat/Goods_waggon_2	8f54cd44d217
-2026-12-25	vehicles/rail-cargo/goods_waggon_3.dat/Goods_waggon_3	ca4350ebeea2
+2026-12-26	vehicles/rail-cargo/goods_waggon_3.dat/Goods_waggon_3	e4be833ce23a
 2026-12-25	vehicles/rail-cargo/goods_waggon_4.dat/Goods_waggon_4	0408ba4b7f49
 2026-12-25	vehicles/rail-cargo/goods_waggon_5.dat/Goods_waggon_5	b89891b4d064
 2026-12-25	vehicles/rail-cargo/holzwagen.dat/Holzwagen	21e606b3bf8a
-2026-12-26	vehicles/rail-cargo/holzwagen_0.dat/Holzwagen_0	f4364027b5c7
+2026-12-26	vehicles/rail-cargo/holzwagen_0.dat/Holzwagen_0	73fb1ee36893
 2026-12-25	vehicles/rail-cargo/holzwagen_1.dat/Holzwagen_1	ae26171bb72f
 2026-12-26	vehicles/rail-cargo/milk_00_bottled_milk_wagon.dat/milk_00_bottled_milk_wagon	7efbd1c1cf0c
 2026-12-26	vehicles/rail-cargo/milk_01_twin_barrel_wagon.dat/milk_01_twin_barrel_wagon	0e66645b1095
@@ -2134,7 +2134,7 @@
 2026-12-25	vehicles/rail-cargo/rvg_2000_container_car.dat/RVg_2000_container_car	9ec1745a89a9
 2026-12-25	vehicles/rail-cargo/rvg_2006_container_car.dat/RVg_2006_container_car	cac1e6c09af2
 2026-12-25	vehicles/rail-cargo/rvg_2011_container_car.dat/RVg_2011_container_car	99d1fc08119a
-2026-12-25	vehicles/rail-cargo/rvg_bulk_waggon_00.dat/RVg_Bulk_Waggon_00	4d38a3ab6637
+2026-12-26	vehicles/rail-cargo/rvg_bulk_waggon_00.dat/RVg_Bulk_Waggon_00	22bc32f22f9e
 2026-12-25	vehicles/rail-cargo/rvg_bulk_waggon_01.dat/RVg_Bulk_Waggon_01	10a2a9144ca4
 2026-12-25	vehicles/rail-cargo/rvg_bulk_waggon_02.dat/RVg_Bulk_Waggon_02	833057ece232
 2026-12-25	vehicles/rail-cargo/rvg_bulk_waggon_03.dat/RVg_Bulk_Waggon_03	7156a75cb119
@@ -2147,7 +2147,7 @@
 2026-12-25	vehicles/rail-cargo/smc_long_grain_hopper.dat/SMC_Long_Grain_Hopper	c995c02e348c
 2026-12-25	vehicles/rail-cargo/smc_medium_grain_car.dat/SMC_Medium_Grain_Car	add18847c6fc
 2026-12-25	vehicles/rail-cargo/smc_short_grain_car.dat/SMC_Short_Grain_Car	3054eace4792
-2026-12-25	vehicles/rail-cargo/stahlwagen.dat/Stahlwagen	cf4f631ff603
+2026-12-26	vehicles/rail-cargo/stahlwagen.dat/Stahlwagen	ebe2bb65a76a
 2026-12-25	vehicles/rail-cargo/stahlwagen_0.dat/Stahlwagen_0	662860648dbd
 2026-12-25	vehicles/rail-cargo/stahlwagen_1.dat/Stahlwagen_1	dc1462078a96
 2026-12-25	vehicles/rail-cargo/stahlwagen_2.dat/Stahlwagen_2	e30c48d256d9
@@ -2173,8 +2173,8 @@
 2026-12-25	vehicles/rail-engines/ceres.dat/Ceres_Tender	7b8241ae89c5
 2026-12-26	vehicles/rail-engines/ckd_749.dat/CKD_749	8b064961269d
 2026-12-25	vehicles/rail-engines/ckd_750.dat/CKD_750	8ff94dc8519b
-2026-12-25	vehicles/rail-engines/db_br103_1.dat/DB_BR103_1	fa951b3f9af5
-2026-12-25	vehicles/rail-engines/e_423.dat/E_423	cede1bcb5b1d
+2026-12-26	vehicles/rail-engines/db_br103_1.dat/DB_BR103_1	070f040d9b03
+2026-12-26	vehicles/rail-engines/e_423.dat/E_423	5f9e2aef2f43
 2026-12-25	vehicles/rail-engines/emd-ft_(a).dat/EMD-FT_(A)	c9190204016f
 2026-12-25	vehicles/rail-engines/emd-ft_(b).dat/EMD-FT_(B)	ccf29c958360
 2026-12-25	vehicles/rail-engines/emd-ft_(c).dat/EMD-FT_(C)	54d048774fec
@@ -2186,7 +2186,7 @@
 2026-12-25	vehicles/rail-engines/haru_2d1_buffalo.dat/Haru_2D1_Buffalo	28960c062513
 2026-12-25	vehicles/rail-engines/haru_c44-9w.dat/Haru_C44-9W	8cd6e8098db3
 2026-12-25	vehicles/rail-engines/haru_df4.dat/Haru_DF4	3fbf29f66bf6
-2026-12-26	vehicles/rail-engines/haru_f7a.dat/Haru_F7A	e941d7a3dd04
+2026-12-26	vehicles/rail-engines/haru_f7a.dat/Haru_F7A	926f3c79e0a6
 2026-12-25	vehicles/rail-engines/haru_f7b.dat/Haru_F7B	029c1efd338a
 2026-12-25	vehicles/rail-engines/haru_tender.dat/Haru_Tender	42aa534d1914
 2026-12-25	vehicles/rail-engines/jnr_c11.dat/JNR_C11	579724facfe4
@@ -2209,7 +2209,7 @@
 2026-12-25	vehicles/rail-engines/renfe_279_(benemerita).dat/Renfe_279_(Benemerita)	28650a831c5a
 2026-12-26	vehicles/rail-engines/renfe_310_(coastguard).dat/Renfe_310_(Coastguard)	146752d886d1
 2026-12-25	vehicles/rail-engines/renfe_319_(yankie).dat/Renfe_319_(Yankie)	63fddf5a6a06
-2026-12-26	vehicles/rail-engines/renfe_333_(rambo).dat/Renfe_333_(Rambo)	96d4f340c03b
+2026-12-26	vehicles/rail-engines/renfe_333_(rambo).dat/Renfe_333_(Rambo)	04fffd04e10b
 2026-12-26	vehicles/rail-engines/renfe_340_(egg).dat/Renfe_340_(Egg)	f68334302807
 2026-12-25	vehicles/rail-engines/renfe_series_10200_(player_colors).dat/Renfe_Series_10200_(Player_Colors)	5f29e5cfcdab
 2026-12-25	vehicles/rail-engines/renfe_series_301_(player_colors).dat/Renfe_Series_301_(Player_Colors)	77a474f65fcc
@@ -2546,7 +2546,7 @@
 2026-12-25	vehicles/road-cargo/cooling_truck_2.dat/Cooling_Truck_2	11ffeeae2a89
 2026-12-25	vehicles/road-cargo/fluid_trailer_0.dat/Fluid_trailer_0	9d1fad9435ff
 2026-12-25	vehicles/road-cargo/fluid_trailer_1.dat/Fluid_trailer_1	2532063b4109
-2026-12-26	vehicles/road-cargo/fluid_truck_0.dat/Fluid_Truck_0	bd94f67d3183
+2026-12-26	vehicles/road-cargo/fluid_truck_0.dat/Fluid_Truck_0	8a261a644d6a
 2026-12-25	vehicles/road-cargo/fluid_truck_1.dat/Fluid_Truck_1	bd94f67d3183
 2026-12-25	vehicles/road-cargo/fluid_truck_2.dat/Fluid_Truck_2	b484a8830cb6
 2026-12-25	vehicles/road-cargo/fluid_truck_3.dat/Fluid_Truck_3	d19d62f6921f
@@ -2556,7 +2556,7 @@
 2026-12-25	vehicles/road-cargo/goods_trailer_3.dat/Goods_trailer_3	09872e41c61a
 2026-12-25	vehicles/road-cargo/goods_truck_0.dat/Goods_Truck_0	3b845508c4c0
 2026-12-25	vehicles/road-cargo/goods_truck_1.dat/Goods_Truck_1	3b845508c4c0
-2026-12-25	vehicles/road-cargo/goods_truck_2.dat/Goods_Truck_2	72873da9185f
+2026-12-26	vehicles/road-cargo/goods_truck_2.dat/Goods_Truck_2	ae7a3c24bc5c
 2026-12-25	vehicles/road-cargo/goods_truck_3.dat/Goods_Truck_3	4018b93a162b
 2026-12-26	vehicles/road-cargo/goods_truck_4.dat/Goods_Truck_4	a75e5b255efc
 2026-12-25	vehicles/road-cargo/goods_truck_5.dat/Goods_Truck_5	ac9dda81a599
@@ -2587,7 +2587,7 @@
 2026-12-25	vehicles/road-cargo/mja-volvof88-128set.dat/mja-volvof88-128set	70ad762bd1ae
 2026-12-25	vehicles/road-cargo/mja-volvovn660.dat/mja-volvoVN660	46b8549312c5
 2026-12-25	vehicles/road-cargo/mja-zil130-128set.dat/mja-Zil130-128set	7c820bc6deb9
-2026-12-25	vehicles/road-cargo/planck_truck_0.dat/Planck_Truck_0	027d0810e9dd
+2026-12-26	vehicles/road-cargo/planck_truck_0.dat/Planck_Truck_0	1196596ee7b2
 2026-12-25	vehicles/road-cargo/plank_truck_2.dat/Plank_Truck_2	61f2f19e1ac8
 2026-12-25	vehicles/road-cargo/pmnv-pb1970.dat/PMNV-PB1970	48e5a6c899e2
 2026-12-25	vehicles/road-cargo/pmnv_50_mack.dat/PMNV_50_Mack	618f4717c305
@@ -2621,7 +2621,7 @@
 2026-12-25	vehicles/road-cargo/pmnv_open_goods_trailer_s.dat/PMNV_Open_Goods_Trailer_S	906117d71f68
 2026-12-25	vehicles/road-cargo/pmnv_plank_trailer_0.dat/PMNV_Plank_Trailer_0	40f1377e57c2
 2026-12-25	vehicles/road-cargo/pmnv_steel_trailer_0.dat/PMNV_Steel_Trailer_0	83169fe3a076
-2026-12-25	vehicles/road-cargo/praga_n_bulk.dat/Praga_N_bulk	3da3605e7350
+2026-12-26	vehicles/road-cargo/praga_n_bulk.dat/Praga_N_bulk	16fdc99f04b7
 2026-12-25	vehicles/road-cargo/praga_n_cement.dat/Praga_N_cement	2efc81482caa
 2026-12-25	vehicles/road-cargo/praga_n_cistern.dat/Praga_N_Cistern	f450e18970b6
 2026-12-25	vehicles/road-cargo/praga_n_milk.dat/Praga_N_milk	14c957067bb0
@@ -2785,7 +2785,7 @@
 2026-12-25	vehicles/ships-cargo/mhz-c35_goods_barge.dat/MHz-C35_Goods_Barge	ab43b2171191
 2026-12-25	vehicles/ships-cargo/mhz-cc47_container_barge.dat/MHz-CC47_Container_Barge	780579154b00
 2026-12-25	vehicles/ships-cargo/mhz-mt7_milk_barge.dat/MHz-MT7_Milk_Barge	d50dc4d02e51
-2026-12-25	vehicles/ships-cargo/mhz-ot5_oil_barge.dat/MHz-OT5_Oil_Barge	1e2814d0124c
+2026-12-26	vehicles/ships-cargo/mhz-ot5_oil_barge.dat/MHz-OT5_Oil_Barge	516333436879
 2026-12-25	vehicles/ships-cargo/mhz-p11c_bulk_boat.dat/MHz-P11C_Bulk_Boat	4efe3af20d2e
 2026-12-25	vehicles/ships-cargo/mhz-p11c_wood_boat.dat/MHz-P11C_Wood_Boat	656118eee905
 2026-12-25	vehicles/ships-cargo/mhz-r2a_push-tug.dat/MHz-R2A_Push-Tug	b01198c14d81
@@ -2824,7 +2824,7 @@
 2026-12-26	vehicles/trams/duewag_gt6_motorwaggon.dat/DueWAG_GT6_motorwaggon	2d269dc37823
 2026-12-25	vehicles/trams/duewag_gt6_tailwaggon.dat/DueWAG_GT6_tailwaggon	b5e2727d33c7
 2026-12-25	vehicles/trams/em400_1.dat/EM400_1	984c8bb368ca
-2026-12-26	vehicles/trams/haru_tatra-t3.dat/Haru_Tatra-T3	818e0e57fb30
+2026-12-26	vehicles/trams/haru_tatra-t3.dat/Haru_Tatra-T3	fa8d2e387344
 2026-12-26	vehicles/trams/mhz_tram_1930.dat/MHz_TRAM_1930	e3d612c7556a
 2026-12-25	vehicles/trams/mhz_tram_1980.dat/MHz_TRAM_1980	7da19e761a89
 2026-12-25	vehicles/trams/r_01.dat/R_01	81460b09fc0c
@@ -2895,6 +2895,6 @@
 2026-12-25	vehicles/trams/tramwaylemans.dat/Citadis302_Le_Mans_5	eede001af1b8
 2026-12-25	vehicles/trams/tramwaylemans.dat/Citadis302_Le_Mans_long_version_402	ddab2e245935
 2026-12-26	vehicles/trams/tramwayreims.dat/Citadis302_Reims_back	293104813315
-2026-12-25	vehicles/trams/tramwayreims.dat/Citadis302_Reims_front	10e828ffe04a
+2026-12-26	vehicles/trams/tramwayreims.dat/Citadis302_Reims_front	85d32c7fa6e7
 2026-12-25	vehicles/trams/tramwayreims.dat/Citadis302_Reims_pantograph	32c10042ba72
 2026-12-25	vehicles/trams/tramwayreims.dat/Citadis302_Reims_suspended	71bdc09dbb7e

@@ -1,0 +1,53 @@
+# Freight wagons and what they carry, in the words of `named.py`.
+
+[Goods_waggon_3]
+wide = 10.5
+paints = {brown = [66, 34, 18], floor = [56, 56, 56], box = [104, 60, 38], top = [130, 80, 50], word = [170, 164, 156]}
+wear = 0.05
+bogies = {at = [-13, 19], long = 10}
+frame = {from = -20, to = 26, low = 3, high = 4.6, paint = "brown", ribs = {n = 8, from = -20, to = 26, wide = 1, low = 3, high = 5}, hood = {paint = "floor", from = -19, to = 25, n = 7, wide = 5, share = 0.6}}
+sill = {from = -4, to = 9, wide = 9.5, low = 1, high = 3, paint = "brown"}
+load = {from = -18, to = 23, low = 4.6, high = 13, paint = "box", roof = "top", ribs = {n = 2, from = -18, to = 23, wide = 1, low = 5, high = 13, paint = "brown"}, word = {paint = "word", text = "TRANS", at = 2.5, low = 6}}
+
+[Bretterwagen]
+from = -19
+to = 26
+wide = 9.6
+paints = {plate = [216, 216, 216], edge = [152, 152, 152], stake = "blue 3", wood = [206, 160, 60], light = [200, 156, 76], dark = [168, 120, 84]}
+bogies = {at = [-14.5, 18.5], long = 8}
+frame = {wide = 10, low = 0, high = 3, paint = "black"}
+floor = {wide = 11, low = 3, high = 4, paint = "edge", roof = "plate"}
+stakes = {kind = "posts", at = [-18.5, -13, -3, 10, 20, 25.5], apart = 11, low = 4, high = 9.6, paint = "stake"}
+load_back = {kind = "stack", from = -18, to = 2, low = 4, high = 13, paint = "light", other = "dark"}
+load_front = {kind = "stack", from = 5, to = 25, low = 4, high = 13, paint = "light", other = "dark"}
+
+[Holzwagen_0]
+wide = 11
+paints = {steel = [104, 104, 102], dark = [52, 52, 50], light = [160, 160, 156], bark = [92, 62, 26], cut = [124, 84, 40]}
+wear = 0.15
+wheels = {at = [-12, -2, 9, 20], high = 3.4, tyre = "dark", hub = "steel"}
+back = {from = -18, to = 3, low = 2, high = 4, paint = "dark", roof = "steel"}
+front = {from = 5, to = 26, low = 2, high = 4, paint = "dark", roof = "steel"}
+ends = {kind = "posts", at = [-17.5, 25.5], apart = 8, low = 4, high = 7, paint = "dark", thick = 1.6}
+bolster = {from = -9, to = -6, wide = 10, low = 4, high = 5.4, paint = "light"}
+bolster_front = {from = 13, to = 16, wide = 10, low = 4, high = 5.4, paint = "light"}
+stakes = {kind = "posts", at = [-7.5, 14.5], apart = 10, low = 4, high = 8.6, paint = "light", thick = 1.4}
+load = {kind = "logs", from = -16, to = 23, wide = 9, across = 3, rows = 1, low = 5.2, paint = "bark", cut = "cut"}
+
+[Stahlwagen]
+wide = 11
+paints = {plate = [150, 151, 146], frame = [66, 64, 62], rail = [40, 40, 40], steel = [196, 196, 190], core = [92, 92, 88], rust = [142, 76, 48]}
+wear = 0.06
+bogies = {at = [-11, 18], long = 14}
+frame = {from = -19, to = 26, low = 2, high = 4, paint = "frame", roof = "plate"}
+ends = {kind = "posts", at = [-18.5, 25.5], apart = 8, low = 4, high = 7.4, paint = "rail"}
+buffer = {from = 26, to = 28, wide = 8, low = 2.4, high = 4, paint = "frame"}
+load = {kind = "coils", at = [-7, 16], thick = 9.6, wide = 7.4, low = 4, paint = "steel", core = "core"}
+load_wedges = {kind = "posts", at = [-11, -3, 12, 20], apart = 7.6, low = 4, high = 6, thick = 2.2, paint = "rust"}
+
+[RVg_Bulk_Waggon_00]
+wide = 11
+paints = {blue = "blue 3", floor = [36, 36, 36], frame = [44, 44, 44]}
+wheels = {at = [7.5, 21.5], high = 3.6, tyre = "black", hub = "frame"}
+frame = {from = 3, to = 26, wide = 9, low = 2.6, high = 4, paint = "frame"}
+box = {kind = "bed", from = 4, to = 25, low = 4, high = 8, paint = "blue", floor = "floor", full = 7.4}
