@@ -18,7 +18,7 @@ from .bespoke import bake_distinct
 from .building_kit import rewrite_images
 from .hex_synth import HexGeom
 from .render import (
-    HEX_SUN_DIR, SQUARE_VIEW, SUN_DIR, SpriteCamera, dot, hex_view, unit)
+    HEX_SUN_DIR, SQUARE_VIEW, SUN_DIR, SpriteCamera, dot, hex_view)
 from .render_cache import cached
 from .special_colours import lit
 
@@ -57,25 +57,14 @@ LETTERS = {letter: rows.split("|") for letter, rows in {
     "J": "  #|  #|  #|# #| # ", "K": "# #|# #|## |# #|# #",
     "L": "#  |#  |#  |#  |###", "M": "#   #|## ##|# # #|#   #|#   #",
     "N": "# #|###|###|# #|# #", "O": "###|# #|# #|# #|###",
-    "P": "###|# #|###|#  |#  ", "R": "## |# #|## |# #|# #",
+    "P": "###|# #|###|#  |#  ", "Q": "###|# #|# #|###|  #",
+    "R": "## |# #|## |# #|# #",
     "S": " ##|#  | # |  #|## ", "T": "###| # | # | # | # ",
     "U": "# #|# #|# #|# #|###", "V": "# #|# #|# #|# #| # ",
     "W": "#   #|#   #|# # #|## ##|#   #", "1": " #|##| #| #| #",
     "0": "###|# #|# #|# #|###", "3": "###|  #| ##|  #|###",
     "9": "###|# #|###|  #|###",
-    " ": " | | | | "}.items()}
-
-
-class Shades(tuple):
-    """The colours of a round thing, in equal shares of what one sees of
-    it, from dark to light: a face shows the one of its place on a ball,
-    lightest halfway between the eye and the sun."""
-
-    def of(self, normal, eye, sun):
-        towards = unit(eye - unit(sun))
-        # as much of a ball's disc is darker as the square of this
-        share = round(max(dot(normal, towards), 0.0) ** 2, 6)
-        return self[min(int(share * len(self)), len(self) - 1)]
+    " ": " | | | | ", "-": "  |  |##|  |  "}.items()}
 
 
 def across(a, b, c):
@@ -100,8 +89,7 @@ class Body:
 
     def face(self, pts, colour, outward=None) -> None:
         """A plane face of 3 or 4 points, turned away from the point
-        `outward`; None for a colour draws nothing, and it may be
-        `Shades`."""
+        `outward`; None for a colour draws nothing."""
         if colour is None:
             return
         pts = [tuple(map(float, p)) for p in pts]
@@ -119,9 +107,7 @@ class Body:
                 v * (sum(q) / 4 - o) for v, q, o in
                 zip(n, zip(*pts), outward)) < 0:
             pts, n = pts[::-1], [-v for v in n]
-        if not isinstance(colour, Shades):
-            colour = tuple(colour)
-        self.faces.append((np.array(pts), np.array(n), colour))
+        self.faces.append((np.array(pts), np.array(n), tuple(colour)))
 
     def write(self, word: str, s, p, z, colour) -> None:
         """The `word` on the flank at `p`, its middle at `s`, its foot at
@@ -236,9 +222,7 @@ class Body:
         colours = []
         for i, normal in zip(seen.tolist(), normals[seen].tolist()):
             _, own, colour = self.faces[i]
-            colours.append(lit(colour.of(normal, eye, sun), 1.0)
-                           if isinstance(colour, Shades)
-                           else self.shown(colour, own, normal, sun))
+            colours.append(self.shown(colour, own, normal, sun))
         dots = self.lettered(spun, view)
         # rounded, for the last bit of a sine differs from CPU to CPU
         return (np.concatenate([pts[seen], *([q] for q, _ in dots)]).round(9),

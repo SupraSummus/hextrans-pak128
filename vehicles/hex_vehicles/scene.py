@@ -1,23 +1,21 @@
 """Bakes every vehicle and private car for the hex grid, in twelve
-headings each, from what is in `specs/`.  A `.toml` there says what parts a
-vehicle has (`named.py`, and `afloat.py` for ships), and all are to be
-written so.  Of the aircraft the `.json` still holds measured sections.
+headings each, from the descriptions in `specs/`: what parts a vehicle has, in
+the words of `named.py`, `afloat.py` for ships and `aloft.py` for aircraft.
 
     python3 -m vehicles.hex_vehicles.scene            # all of them
     python3 -m vehicles.hex_vehicles.scene citycars   # one directory
 """
 from __future__ import annotations
 
-import json
 import sys
-from functools import cache, partial
+from functools import partial
 from pathlib import Path
 
 from tools.threed import jobs
 from tools.threed.sprite_diff import Sprite
 from tools.threed.sprite_kit import bake_headings, objects
 
-from . import afloat, bikes, named, plane
+from . import afloat, aloft, bikes, named
 from .loads import churned, goods_of
 
 HERE = Path(__file__).resolve().parent
@@ -40,41 +38,33 @@ FAMILIES = {
 }
 
 
+# What has a vocabulary of its own.
+KITS = {"ships": afloat, "airplanes": aloft}
 # What is of parts too thin to be found in a drawing.
 BY_HAND = {name: partial(bikes.model, name) for name in bikes.BIKES}
 
 
-def states_of(family: str, keys, specs) -> dict:
+def states_of(family: str, keys) -> dict:
     """What builds the model of an object for each image key it draws."""
     name = keys.get("name")
     if name in BY_HAND:
         return {key: BY_HAND[name]
                 for key in ("image", "emptyimage", "freightimage")
                 if any(k.startswith(key) for k in keys)}
-    if name in named.written():
-        empty = "image" if family == "citycars" else "emptyimage"
-        of = afloat if "ships" in family else named
-        return {key: partial(of.model, name, goods) for key, goods in
-                {empty: None, **goods_of(keys)}.items()}
-    return {key: partial(plane.build, name, spec)
-            for key, spec in specs.get(name, {}).items()}
+    if name not in named.written():
+        return {}
+    empty = "image" if family == "citycars" else "emptyimage"
+    kit = next((kit for word, kit in KITS.items() if word in family), named)
+    return {key: partial(kit.model, name, goods) for key, goods in
+            {empty: None, **goods_of(keys)}.items()}
 
 
 def bake(dat: Path, family: str) -> None:
-    specs = specs_of(family)
     states = {keys["name"]: {key: build() for key, build in own.items()}
               for keys in objects(dat)
-              if (own := states_of(family, keys, specs))}
+              if (own := states_of(family, keys))}
     if states:
         bake_headings(dat, states, FAMILIES[family])
-
-
-@cache
-def specs_of(family: str) -> dict[str, dict]:
-    """Name -> its measurements by state."""
-    path = HERE / "specs" / f"{family.rsplit('/', 1)[-1]}.json"
-    return {spec["name"]: spec["states"]
-            for spec in json.loads(path.read_text())} if path.exists() else {}
 
 
 def group(family: str, keys) -> str:
@@ -98,10 +88,9 @@ def group(family: str, keys) -> str:
 def originals() -> list[Sprite]:
     out = []
     for family, cell in FAMILIES.items():
-        specs = specs_of(family)
         for dat in sorted((REPO / family).glob("*.dat")):
             for keys in objects(dat):
-                own = states_of(family, keys, specs)
+                own = states_of(family, keys)
                 out += [Sprite(group(family, keys), family, cell,
                                keys["name"], key + "[%s]", build)
                         for key, build in own.items()
