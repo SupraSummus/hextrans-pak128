@@ -64,12 +64,17 @@ def camera(drop: int, ambient: float) -> HexCamera:
     return HexCamera(anchor_y=HexGeom().mid_y - drop, ambient=ambient)
 
 
-def _render(cs: wt.CrossSection, layer: Layer, winter: bool, lay):
-    m = Model()
-    lay(cs, m)
+def _render(cs: wt.CrossSection, layers, winter: bool, lay) -> dict:
+    """The images by `(under snow, layer)` of the way that `lay` lays,
+    also under snow with `winter`."""
+    models = {False: Model()}
+    lay(cs, models[False])
     if winter:
-        m = snowed(m, face_shade((0.0, 0.0, 1.0), cs.ambient))
-    return render_owned(m, camera(layer.drop, cs.ambient), layer.name)
+        models[True] = snowed(models[False],
+                              face_shade((0.0, 0.0, 1.0), cs.ambient))
+    return {(snow, layer): render_owned(m, camera(layer.drop, cs.ambient),
+                                        layer.name)
+            for snow, m in models.items() for layer in layers}
 
 
 def flat(edges):
@@ -78,7 +83,7 @@ def flat(edges):
 
 
 def render_flat(cs: wt.CrossSection, edges):
-    return _render(cs, Layer(), False, flat(edges))
+    return _render(cs, [Layer()], False, flat(edges))[False, Layer()]
 
 
 def slope_cells(has_double_slopes: bool) -> dict[str, list]:
@@ -141,12 +146,14 @@ def bake_way_atlases(cs: wt.CrossSection, *, out_dir: Path, name: str,
     if slopes:
         sheets += [(suffix, 6, cells) for suffix, cells
                    in slope_cells(has_double_slopes).items()]
+    drawn = {suffix: [_render(cs, layers, winter, lay) for _, lay in cells]
+             for suffix, _, cells in sheets}
     lines = []
     for snow, layer, (suffix, cols, cells) in product(
             (False, True)[:1 + winter], layers, sheets):
         stem = f"{name}_hex{WINTER * snow}{layer.suffix}{suffix}"
         out_png = out_dir / f"{stem}.png"
-        images = [_render(cs, layer, snow, lay) for _, lay in cells]
+        images = [cell[snow, layer] for cell in drawn[suffix]]
         if layer != layers[0] and not any(im[..., 3].any() for im in images):
             out_png.unlink(missing_ok=True)
             continue

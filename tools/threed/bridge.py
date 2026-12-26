@@ -16,7 +16,7 @@ from __future__ import annotations
 
 from concurrent.futures import ProcessPoolExecutor
 from dataclasses import dataclass, replace
-from functools import partial
+from functools import cache, partial
 from pathlib import Path
 
 import numpy as np
@@ -29,7 +29,6 @@ from .livery import render_owned
 from .old_sheets import REPO
 from .render import HexCamera, Model
 from .snow import snowed
-from .solids import steady
 from .square_diff import View
 from .stonework import BLOCKS
 from .way import HEX_OPPOSITE_EDGE
@@ -130,15 +129,7 @@ def _tile(bridge: Bridge, edges, kind: str, winter: bool) -> Model:
         vd.put(m, tile("span")[0].turned(0.0, (0.0, 0.0), plan.axis.world(
             2 * beyond, 0.0, 0.0)[:2]), lambda x, y: height,
             lambda p: end * (plan.axis.local(*p[:2])[0] - beyond))
-    return steady(m)
-
-
-def render_tile(bridge: Bridge, edges, kind: str, layer: str,
-                winter: bool = False) -> tuple[np.ndarray, int]:
-    """A layer of the `TILES` tile `kind` between two `edges`: its cell, and
-    how many pixels lower the engine is to draw it (`_cell`)."""
-    return _cell(render_owned(_tile(bridge, edges, kind, winter), _CAMERA,
-                              layer))
+    return m
 
 
 # Two cells high, with `_ROOM` rows more under the tile than its cell has,
@@ -187,8 +178,10 @@ def _bake(bridge: Bridge, out_dir: Path, winter: bool) -> list[str]:
     lines = []
     for season, suffix in enumerate(("", WINTER)[:1 + winter]):
         entries, stem = [], f"{bridge.name}_hex{suffix}"
+        tile = cache(partial(_tile, bridge, winter=season == 1))
         for i, (key, kind, edges, layer) in enumerate(hex_entries(bridge)):
-            cell, drop = render_tile(bridge, edges, kind, layer, season == 1)
+            cell, drop = _cell(render_owned(tile(edges, kind), _CAMERA,
+                                            layer))
             key += f"[{season}]"
             entries.append((key, lambda cell=cell: cell))
             lines.append(f"{key}={stem}.{i // COLUMNS}.{i % COLUMNS}"
