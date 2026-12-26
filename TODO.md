@@ -102,6 +102,15 @@ on a hex layouts 4 and 5 are two of the six sides, and 6 and 7 repeat 0 and 1.
 Next move: find out whether the engine could ask for a corner building
 where two roads meet, before anything is drawn.
 
+**The measured vehicles and the trees are drawings, not models.**
+A measured vehicle has 800 to 3600 values in `vehicles/hex_vehicles/specs/`,
+a paint for every strip a pixel or two wide,
+and a tree of `trees.json` has 12000, its strokes one by one;
+what is written by hand gets by with 40 to 80.
+Nobody can read or change them, and they repeat pak128's pixels.
+Next move: describe two dozen vehicles and five trees by named parts,
+and convert the rest if they stay recognisable.
+
 **What the measured vehicles miss.**
 `tools.threed.sprite_diff` lists them by family, the worst first.
 The rear views of pak128 were often drawn from higher up than its side views,
