@@ -19,6 +19,8 @@ from tools.threed.shaders import speckle_shader
 from tools.threed.sights import dormer, stack, steps
 from tools.threed.solids import (
     Frame, add_block, add_face, add_frustum, add_prism, add_spheroid, ngon)
+from tools.threed.special_colours import (
+    LAMP_WHITE, LAMP_YELLOW, WINDOW, WINDOW_GREY, WINDOW_LILAC)
 from tools.threed.textures import (
     felt, flowers, masonry, render_coat, roofing, seams, sheeting,
     weathered, windows, yard)
@@ -188,7 +190,7 @@ def post_office(model, fr):
           (200, 200, 196))
     for s in (-0.3, 0.3):
         lathe(model, fr, s, 0.54, [
-            (0.0, 0.014, (58, 98, 80)), (0.24, 0.014, WHITE),
+            (0.0, 0.014, (58, 98, 80)), (0.24, 0.014, LAMP_WHITE),
             (0.25, 0.03, WHITE), (0.27, 0.05, (96, 150, 120)),
             (0.32, 0.0, WHITE)], n=8)
 
@@ -217,7 +219,7 @@ def modern_post_office(model, fr):
     the glazed front, rounded at the corner, faces away under a yellow
     band."""
     grey, dark, gold = (208, 208, 208), (92, 92, 92), (244, 200, 24)
-    glass, slot, h = (130, 160, 144), (190, 172, 206), 0.57
+    glass, slot, h = (130, 160, 144), WINDOW_LILAC, 0.57
     roof = (202, 202, 202)
     paved(model, fr, (168, 168, 168), setts=0.05, grain=0.3)
     s0, s1, p0, p1, r = -0.57, 0.57, -0.56, 0.41, 0.36
@@ -485,13 +487,13 @@ def car_park(model, fr):
                  0.012, pale)
             add_block(model, fr, s + ds - 0.013, s + ds + 0.013,
                       p + dp - 0.013, p + dp + 0.013, 0.3, 0.32,
-                      (255, 240, 90))
+                      LAMP_YELLOW)
     blue = (150, 186, 232)
     pitched(model, fr, 0.41, 0.57, 0.38, 0.56, 0.2, 0.27,
             sheeting(fr, blue), (140, 140, 142), wall_colour=blue,
             over=0.015, thick=0.012)
     panes(model, fr, "p", 0.38, (0.49,), 0.1, 0.1, 0.17,
-          glass=(226, 226, 252), frame=blue)
+          glass=LAMP_WHITE, frame=blue)
 
 
 def control(model, fr):
@@ -528,7 +530,8 @@ def control(model, fr):
                               ("s", c1, 3, q0, q1), ("back s", c0, 3, q0, q1)):
         pitch = (b - a) / n
         panes(model, fr, side, at, [a + pitch * (k + 0.5) for k in range(n)],
-              pitch * 0.96, sill, top - 0.02, glass=(60, 78, 150),
+              pitch * 0.96, sill, top - 0.02,
+              glass=WINDOW if side.endswith("s") else (60, 78, 150),
               frame=(96, 60, 50), t=0.022)
     for a, b in ((s0, c0 + 0.05), (s1, c1 - 0.05)):
         for p in (p0 + 0.03, p1 - 0.03):
@@ -559,7 +562,7 @@ def control(model, fr):
         leafy(model, fr, s, p, 0.36, r=0.15, colour=leaf)
     for s in (-0.38, 0.4):
         limb(model, fr, [(s, -0.41, 0), (s, -0.41, 0.13)], 0.014, dark)
-        add_spheroid(model, fr, s, -0.41, 0.15, 0.022, (252, 244, 60),
+        add_spheroid(model, fr, s, -0.41, 0.15, 0.022, LAMP_YELLOW,
                      rings=4, n=8)
     limb(model, fr, [(-0.23, -0.4, 0), (-0.23, -0.4, 0.09)], 0.014, dark)
     add_block(model, fr, -0.27, -0.19, -0.405, -0.395, 0.07, 0.13, YELLOW)
@@ -706,12 +709,12 @@ def modern_warehouse(model, fr):
             on_wall(model, fr, side, at, (-0.24, 0.24), 0.3, q, q + 0.012,
                     shade(door, 0.75), 0.015)
         panes(model, fr, side, at, (-0.22, 0.23), 0.08, 0.44, 0.54,
-              frame=dark, glass=(110, 108, 104))
+              frame=dark, glass=WINDOW_GREY)
     for side, at, turn in (("s", w, 1), ("back s", -w, -1)):
         panes(model, fr, side, at, (-0.27, 0.0, 0.27), 0.09, 0.44, 0.54,
-              frame=dark, glass=(110, 108, 104))
+              frame=dark, glass=WINDOW_GREY)
         panes(model, fr, side, at, (-0.27 * turn,), 0.09, 0.19, 0.29,
-              frame=dark, glass=(110, 108, 104))
+              frame=dark, glass=WINDOW_GREY)
         on_wall(model, fr, side, at, (0.13 * turn,), 0.12, z, 0.31, dark)
         panes(model, fr, side, at, (0.38 * turn,), 0.13, 0.19, 0.29,
               frame=dark, glass=door)
@@ -769,9 +772,9 @@ def ramp_platform(model, fr):
            tiles=lambda f, c: render_coat(f, c, stain=0.12))
     for side, wall in (("back s", 0.34), ("s", 0.62)):
         panes(model, fr, side, wall, (-0.5, -0.4, -0.3, -0.2), 0.06, 0.15,
-              0.25, glass=(76, 76, 76), frame=white)
+              0.25, glass=WINDOW_GREY, frame=white)
     panes(model, fr, "p", -0.6, (0.43, 0.53), 0.06, 0.15, 0.25,
-          glass=(76, 76, 76), frame=white)
+          glass=WINDOW_GREY, frame=white)
     on_wall(model, fr, "back p", -0.12, (0.43,), 0.08, z, 0.24, (126, 98, 84))
     # The mast, a ladder on each of its three sides.
     s, p, blue = -0.47, 0.47, (160, 194, 232)
@@ -789,7 +792,7 @@ def ramp_platform(model, fr):
         g = along(fr, s, p, 60 * k + 15)
         limb(model, g, [(0.1, 0, 1.32), (0.13, 0, 1.4)], 0.03, blue)
         add_block(model, g, 0.12, 0.14, -0.03, 0.03, 1.36, 1.42,
-                  (236, 236, 252))
+                  LAMP_WHITE)
 
 
 BUILDINGS = {

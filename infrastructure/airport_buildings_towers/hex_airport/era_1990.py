@@ -5,6 +5,7 @@ from __future__ import annotations
 import math
 from functools import partial
 
+from tools.threed.panes import unlit
 from tools.threed.plot import INWARD, guard, limb, on_wall
 from tools.threed.props import along, rect, walls_of
 from tools.threed.solids import (
@@ -297,6 +298,7 @@ def warehouse(model, fr: Frame):
         for t in (-0.13, 0.15):
             glazed(model, fr, side, wall, t - 0.045, t + 0.045, 0.71, 0.82, 1,
                    GREY)
+    unlit(model)
 
 
 def gate(model, fr: Frame, side, wall, t, w, colour):

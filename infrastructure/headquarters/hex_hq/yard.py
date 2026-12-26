@@ -15,6 +15,7 @@ from tools.threed.render import Model
 from tools.threed.sights import picnic
 from tools.threed.snow import SNOW, frosted
 from tools.threed.solids import add_block
+from tools.threed.special_colours import LAMP_YELLOW
 from tools.threed.textures import cloud, masonry, yard
 from tools.threed.trees import BROAD, SKIRTS, SPINDLE, tree
 
@@ -193,7 +194,7 @@ def nissen_hut(model, s0, s1):
 def lamp(model, s, p):
     limb(model, FR, [(s, p, 0.0), (s, p, 0.115)], 0.03, (142, 142, 142))
     add_block(model, FR, s - 0.022, s + 0.022, p - 0.022, p + 0.022, 0.1,
-              0.13, (255, 246, 70))
+              0.13, LAMP_YELLOW)
     add_block(model, FR, s - 0.022, s + 0.022, p - 0.022, p + 0.022, 0.13,
               0.134, (120, 116, 30))
 

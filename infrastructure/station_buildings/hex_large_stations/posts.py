@@ -9,12 +9,14 @@ from __future__ import annotations
 import math
 
 from tools.threed.building_kit import ground
+from tools.threed.panes import SomeLit
 from tools.threed.plot import gateway, limb, on_wall, sashes, wall_sign
 from tools.threed.props import (
     along, pitched, rect, ring_solid, shade, turned_frame)
 from tools.threed.render import Model
 from tools.threed.sights import steps
 from tools.threed.solids import add_block, add_frustum, add_solid
+from tools.threed.special_colours import WINDOW_GREY, WINDOW_LILAC
 from tools.threed.trees import tree
 from tools.threed.textures import (
     felt, masonry, render_coat, roofing, yard)
@@ -45,7 +47,8 @@ def lights(model, fr, side, wall, at, w, z, h, *, rows=2):
     """Windows with lace behind them, on dark sills."""
     on_wall(model, fr, side, wall, at, w + 0.02, z - 0.016, z, REVEAL,
             0.004)
-    sashes(model, fr, side, wall, at, w, z, h, rows=rows, glass=GLASS,
+    sashes(model, fr, side, wall, at, w, z, h, rows=rows,
+           glass=SomeLit(0.3, GLASS, WINDOW_GREY),
            frame=SASH)
 
 
@@ -290,7 +293,7 @@ def modern_post():
     for p, z0 in slits:
         for k in range(3):
             on_wall(model, fr, "s", FRONT, [p], 0.035, z0 + 0.315 * k,
-                    z0 + 0.315 * k + 0.115, VIOLET)
+                    z0 + 0.315 * k + 0.115, WINDOW_LILAC)
     on_wall(model, fr, "s", FRONT, (-1.02, -0.79, -0.46, -0.23), 0.14, 0.16,
             0.225, VIOLET)
     for p in (-0.9, -0.76):
@@ -306,8 +309,10 @@ def modern_post():
     stair(model, fr, 0.35, 0.92)
     glazed_front(model, fr)
     for z in (0.12, 0.52, 0.83, 1.14):
-        on_wall(model, fr, "back p", END, [0.33], 0.03, z, z + 0.12, VIOLET)
-        on_wall(model, fr, "p", -END, (0.3, 0.36), 0.03, z, z + 0.12, VIOLET)
+        on_wall(model, fr, "back p", END, [0.33], 0.03, z, z + 0.12,
+                WINDOW_LILAC)
+        on_wall(model, fr, "p", -END, (0.3, 0.36), 0.03, z, z + 0.12,
+                WINDOW_LILAC)
 
     # On the roof: the stair's head, tanks and fans, a rail.
     add_block(model, fr, 0.14, FRONT - 0.03, -0.17, 0.05, TOP, TOP + 0.13,

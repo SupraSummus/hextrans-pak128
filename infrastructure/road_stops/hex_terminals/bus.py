@@ -10,13 +10,13 @@ import numpy as np
 from tools.threed.plot import PLOT, limb, on_wall, within
 from tools.threed.props import rect
 from tools.threed.solids import Frame, add_block, add_face, add_prism
-from tools.threed.special_colours import PLAYER
+from tools.threed.special_colours import LAMP_WHITE, PLAYER
 from tools.threed.textures import _cells, yard
 
 OWNER = PLAYER[0]
 IRON, KERB, EDGE = (40, 40, 42), (148, 148, 148), (255, 204, 0)
 WOOD, SEAT = (120, 80, 18), (112, 52, 50)
-BEIGE, PANE = (200, 184, 170), (232, 232, 255)
+BEIGE = (200, 184, 170)
 IN, STEP = 0.37, 0.045          # the kerbs, the platforms
 CURB = 0.07                     # the strip along the back
 # The roof across the way, and how far to the exit it reaches there.
@@ -122,18 +122,18 @@ def kiosk(model, fr: Frame):
                      ((s1, p1), (s0, p1)), ((s0, p1), (s0, p0))):
             limb(model, fr, [(*a, h), (*b, h)], 0.026, BEIGE)
     inside = fr.world((s0 + s1) / 2, (p0 + p1) / 2, 0.15)
-    pane = dotted(PANE, rows=False)
+    pane = dotted(LAMP_WHITE, rows=False)
     for a, b in (((s0, p0), (s1, p0)), ((s1, p0), (s1, p1)),
                  ((s1, p1), (s0, p1)), ((s0, p1), (s0, p0))):
-        for lo, hi, colour, shader in ((z, 0.095, PANE, pane),
+        for lo, hi, colour, shader in ((z, 0.095, LAMP_WHITE, pane),
                                        (0.095, 0.12, OWNER[3], None),
-                                       (0.12, top, PANE, pane)):
+                                       (0.12, top, LAMP_WHITE, pane)):
             add_face(model, [fr.world(*a, lo), fr.world(*b, lo),
                              fr.world(*b, hi), fr.world(*a, hi)], colour,
                      outward=inside, shader=shader)
     add_face(model, [fr.world(s, p, top + 0.004) for s, p in
-                     ((s0, p0), (s1, p0), (s1, p1), (s0, p1))], PANE,
-             outward=inside, shader=dotted(PANE))
+                     ((s0, p0), (s1, p0), (s1, p1), (s0, p1))], LAMP_WHITE,
+             outward=inside, shader=dotted(LAMP_WHITE))
     add_block(model, fr, s1 - 0.09, s1 - 0.03, p0 + 0.05, p1 - 0.05, z,
               z + 0.09, WOOD, side_color=SEAT)
 

@@ -22,6 +22,7 @@ from tools.threed.props import (
 from tools.threed.render import Model
 from tools.threed.solids import (
     add_block, add_face, add_prism, add_roof, add_solid)
+from tools.threed.special_colours import LAMP_YELLOW
 from tools.threed.textures import masonry, roofing, sheeting, yard
 
 from .slab import TILE, slab
@@ -52,7 +53,7 @@ def lamp(model, fr, s, p, z=DECK, h=0.24, *, cap=(16, 110, 148),
     lathe(model, fr, s, p, [
         (z + h - 0.075, 0.024, (232, 232, 232)), (z + h - 0.05, 0.034, cap),
         (z + h - 0.05, 0.047, cap), (z + h - 0.036, 0.05, cap),
-        (z + h - 0.036, 0.036, (255, 250, 90)), (z + h - 0.01, 0.034, cap),
+        (z + h - 0.036, 0.036, LAMP_YELLOW), (z + h - 0.01, 0.034, cap),
         (z + h + 0.004, 0.012, cap)], n=8)
 
 

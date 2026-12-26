@@ -6,7 +6,7 @@ from __future__ import annotations
 from tools.threed.plot import limb
 from tools.threed.render import Material
 from tools.threed.solids import Frame, add_block, add_face, add_prism, ngon
-from tools.threed.special_colours import PLAYER
+from tools.threed.special_colours import PLAYER, WINDOW
 from tools.threed.textures import mesh, yard
 from tools.threed.through_stop import Reach, slab
 
@@ -14,7 +14,6 @@ OWNER = PLAYER[0]
 Z = 0.065
 STONE, SIDE = (214, 206, 208), (196, 196, 188)
 YELLOW, WOOD, BLACK = (222, 222, 52), (120, 54, 54), (14, 10, 16)
-PANE = (92, 107, 117)
 # The glass, as `(s, z)`: the wall from its foot, and the roof.
 GLASS = [(0.51, 0.0), (0.255, 0.515), (0.1, 0.59)]
 RAIL = [(0.1, 0.59), (0.1, 0.63), (-0.03, 0.63)]
@@ -58,13 +57,13 @@ def furniture(model, fr: Frame, reach: Reach):
 
 def glass(model, fr: Frame, reach: Reach):
     inside = fr.world(-0.2, 0, 0.2)
-    pane = mesh(PANE, step=1)
+    pane = mesh(WINDOW, step=1)
     ends = range(2)
     for profile in (GLASS, RAIL):
         for a, b in zip(profile, profile[1:]):
             add_face(model, [fr.world(s, reach.end(k, s), z) for k, (s, z) in
                              ((0, a), (1, a), (1, b), (0, b))],
-                     PANE, outward=inside, shader=pane,
+                     WINDOW, outward=inside, shader=pane,
                      material=Material(glow=0.9))
     for s, z, colour in ((*GLASS[0], OWNER[3]), (*GLASS[1], OWNER[3]),
                          (*GLASS[2], OWNER[6]), (*RAIL[1], OWNER[6]),

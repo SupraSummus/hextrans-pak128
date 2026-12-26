@@ -9,12 +9,14 @@ import math
 import numpy as np
 
 from tools.threed.drawn import area, band, drawn
+from tools.threed.panes import SomeLit, pane
 from tools.threed.plot import guard, lathe, limb, on_wall, plate, wall_sign
 from tools.threed.props import (
     along, bench, flag, motorcar, rect, shade, turned_frame)
 from tools.threed.render import Model
 from tools.threed.sights import picnic
 from tools.threed.solids import add_block, add_face, add_solid
+from tools.threed.special_colours import LAMP_YELLOW, WINDOW
 from tools.threed.textures import cloud, yard
 from tools.threed.trees import MOUND, SPINDLE, tree
 
@@ -27,6 +29,7 @@ WALL, TRIM = (255, 252, 252), (246, 244, 244)
 GLASS, SEA, MAUVE = (150, 156, 190), (112, 134, 142), (112, 94, 122)
 ASPHALT, LAWN, COBBLE = (96, 94, 102), (102, 122, 36), (150, 154, 138)
 SKY = (104, 136, 206)       # mirrored here and there
+LATE = SomeLit(0.4, SEA)    # the rooms where they work late
 TREE, TEAL, RED = (52, 140, 36), (50, 128, 122), (190, 26, 40)
 
 S0, S1, P0, P1 = -0.88, 1.0, -0.67, 0.97
@@ -46,8 +49,11 @@ def plaster(wx, wy, sx, sy, wz):
 plaster.wants_z = True
 
 
-def pane(z0, h, colour):
-    """Glass that catches the light towards its top."""
+def sheen(z0, h, colour):
+    """Glass that catches the light towards its top, unless one shines
+    behind it."""
+    if colour == WINDOW:
+        return None
     low, high = np.array(shade(colour, 0.78), float), \
         np.array(shade(colour, 1.3), float)
 
@@ -61,10 +67,11 @@ def pane(z0, h, colour):
 def window(model, side, wall, a, b, z, *, colour=GLASS, bars=1, h=0.105,
            cross=False):
     """Glass from `a` to `b` along the wall, in `bars` panes."""
+    colour = pane(colour, (a, wall), z)
     on_wall(model, FR, side, wall, ((a + b) / 2,), b - a + 0.02, z - 0.012,
             z + h + 0.012, (110, 108, 116), 0.004)
     plate(model, FR, side, wall, [(a, z), (b, z), (b, z + h), (a, z + h)],
-          colour, off=0.008, shader=pane(z, h, colour))
+          colour, off=0.008, shader=sheen(z, h, colour))
     if bars > 1:
         on_wall(model, FR, side, wall, [a + (b - a) * k / bars
                                         for k in range(1, bars)], 0.014, z,
@@ -109,13 +116,15 @@ def storey(model, z, *, ground=False, plain=()):
             window(model, side, wall, p - 0.05, p + 0.05, z)
         window(model, side, wall, 0.34, P1 - 0.02, z, bars=3)
     for k, (a, b, colour, bars) in enumerate((
-            (0.64, S1 - 0.02, GLASS, 2), (0.42, 0.56, SEA, 1),
+            (0.64, S1 - 0.02, GLASS, 2), (0.42, 0.56, LATE, 1),
             (0.22, 0.36, MAUVE, 2), (0.01, 0.15, MAUVE, 2),
-            (-0.21, -0.07, SEA, 1), (S0 + 0.02, -0.42, GLASS, 3))):
+            (-0.21, -0.07, LATE, 1), (S0 + 0.02, -0.42, GLASS, 3))):
         if k in plain:
             continue
         if ground and k in (1, 4):
             colour, bars = MAUVE, 2
+        elif ground and k == 5:
+            colour = WINDOW
         elif k in (1, 4) and (round(z / PITCH) + k) % 5 in (1, 3):
             colour = SKY
         window(model, "back p", P1, a, b, z, colour=colour, bars=bars,
@@ -231,7 +240,7 @@ def corner(model):
 def lamp(model, s, p, h=0.12):
     limb(model, FR, [(s, p, 0.0), (s, p, h)], 0.02, (120, 120, 124))
     add_block(model, FR, s - 0.018, s + 0.018, p - 0.018, p + 0.018, h,
-              h + 0.022, (250, 236, 90))
+              h + 0.022, LAMP_YELLOW)
 
 
 def grounds(model, *, sign):
@@ -307,7 +316,7 @@ def entrance(model):
     n = 4
     w = (b - a) / n
     on_wall(model, FR, "back p", P1, [a + w * (k + 0.5) for k in range(n)],
-            w - 0.024, 0.02, z - 0.02, SEA, 0.014)
+            w - 0.024, 0.02, z - 0.02, WINDOW, 0.014)
 
 
 def gear(model, s, z):
@@ -343,7 +352,7 @@ def slanting_flags(model):
 def skylights(model, z):
     for s in (0.72, 0.3, -0.13, -0.55):
         add_block(model, FR, s - 0.075, s + 0.075, 0.045, 0.195, z, z + 0.02,
-                  (92, 104, 114), side_color=TRIM)
+                  WINDOW, side_color=TRIM)
 
 
 def penthouse(model, z):
@@ -384,9 +393,9 @@ def penthouse(model, z):
     on_wall(model, FR, "back p", p1, (0.86, -0.74), 0.17, z + 0.46, z + 0.68,
             (24, 34, 130), 0.012)
     on_wall(model, FR, "back p", p1, (0.5,), 0.09, z + 0.24, z + 0.5,
-            (70, 104, 112), 0.012)
+            WINDOW, 0.012)
     on_wall(model, FR, "back p", p1, (0.66, 0.4, -0.6), 0.03, z + 0.52,
-            z + 0.56, (250, 232, 70), 0.014)
+            z + 0.56, LAMP_YELLOW, 0.014)
     for s, p, r, turn, c, dz in ((0.55, -0.2, 0.09, 160, (120, 120, 124), 0.18),
                                  (-0.5, 0.0, 0.15, 60, (236, 236, 236), 0.27),
                                  (-0.55, -0.35, 0.11, 160, (120, 120, 124),
