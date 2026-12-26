@@ -66,15 +66,18 @@ def across(a, b, c):
     return [y * w - z * v, z * u - x * w, x * v - y * u]
 
 
+def sunlit(paint, own, normal, sun):
+    """The colour of a face, by its paint, its normal in the frame of the
+    thing, the same as it is turned, and the sun."""
+    return lit(paint, light(normal, sun))
+
+
 class Body:
     """Faces in the frame of a thing that moves, each one colour."""
 
     def __init__(self):
         self.faces: list[tuple] = []
-        # The colour of a face, by its paint, its normal in the frame of the
-        # thing, the same as it is turned, and the sun.
-        self.shown = lambda paint, own, normal, sun: \
-            lit(paint, light(normal, sun))
+        self.shown = sunlit
 
     def face(self, pts, colour, outward=None) -> None:
         """A plane face of 3 or 4 points, turned away from the point
