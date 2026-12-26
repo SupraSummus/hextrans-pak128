@@ -88,7 +88,13 @@ class Object:
             r * n:(r + 1) * n, c * n:(c + 1) * n]
         return Placed(cell, x + dx, y + dy) if cell[..., 3].any() else None
 
-    def view(self, *names: str) -> list[Placed]:
+    def signals(self) -> tuple[int, ...]:
+        """The first of the states of each signal it is: one with four or
+        more has the second half of them for a track under a wire."""
+        states = sum(k.startswith("image[n][") for k in self.keys)
+        return (0, states // 2) if states >= 4 else (0,)
+
+    def view(self, *names: str, state=0) -> list[Placed]:
         """The first of the views `names` it has, else its first: the layer
         behind the vehicles, then that before them."""
         layers = [k.split("[")[0] for k in self.keys
@@ -99,7 +105,7 @@ class Object:
             for layer in layers:
                 keys = [k for k in self.keys if k.startswith(f"{layer}[")
                         and (name is None or k.startswith(f"{layer}[{name}]"))]
-                cells += filter(None, map(self.cell, keys[:1]))
+                cells += filter(None, map(self.cell, keys[state:state + 1]))
             if cells:
                 return cells
         raise ValueError(f"{self.dat}: no image")
@@ -215,7 +221,9 @@ def whole(img: np.ndarray) -> np.ndarray:
 def standing(o: Object) -> np.ndarray:
     """What the icon of an object that stands on its tile shows."""
     if o.kind == "roadsign":
-        img, _, _ = cropped(brightest(stacked(facing(o))[0]))
+        faces = [cropped(brightest(stacked(facing(o, state))[0]))[0]
+                 for state in o.signals()]
+        img = beside(faces)
         # Its face; the post runs off the plate.
         k = min(SIGN, FACE // img.shape[1])
         if k > 1:
@@ -243,10 +251,22 @@ def colour(img: np.ndarray) -> int:
                 ).sum())
 
 
-def facing(o: Object) -> list[Placed]:
+def beside(images: list[np.ndarray]) -> np.ndarray:
+    """`images` in a row, a pixel apart, their tops level."""
+    out = np.zeros((max(img.shape[0] for img in images),
+                    sum(img.shape[1] + 1 for img in images) - 1, 4), np.uint8)
+    x = 0
+    for img in images:
+        out[:img.shape[0], x:x + img.shape[1]] = img
+        x += img.shape[1] + 1
+    return out
+
+
+def facing(o: Object, state=0) -> list[Placed]:
     """A sign or signal seen by those who go away from the camera, or by the
     others if its face is on that side."""
-    away, towards = (o.view(edge, VIEWS[o.kind]) for edge in ("n", "s"))
+    away, towards = (o.view(edge, VIEWS[o.kind], state=state)
+                     for edge in ("n", "s"))
     return towards if colour(stacked(towards)[0]) > FACE_ON * colour(
         stacked(away)[0]) else away
 
@@ -269,7 +289,12 @@ def icon(o: Object) -> np.ndarray:
         img, _, _ = stacked(cells)
         # The middle of what is drawn, clear of the sign at the top left.
         y, x = (int(np.median(at)) for at in np.nonzero(img[..., 3]))
-        laid(plate, img, BUTTON // 2 + 2 - x, BUTTON // 2 + 4 - y)
+        left, top = BUTTON // 2 + 2 - x, BUTTON // 2 + 4 - y
+        if o.keys.get("waytype") in ("water", "air"):
+            # Wide and plain but for its edge: the far one is on the plate.
+            far = int(np.argmax(img[:, 3 * BUTTON // 4 - left, 3] > 0))
+            top = max(top, 3 * RIM - far)
+        laid(plate, img, left, top)
     else:
         img = standing(o)
         h, w = img.shape[:2]

@@ -21,17 +21,13 @@ and `tools/threed/way_preview.py`,
 read it from the history (`tools/threed/old_sheets.py`), then delete them.
 
 **Some icons say less than pak128's.**
-Its signals of both eras show the two posts on one plate,
-its subway stops an `M` and whether they have one track or two;
-`icons.py` knows only what the `.dat` says, so it shows one post
-and the platform.
+Its subway stops show an `M` and whether they have one track or two;
+`icons.py` knows only what the `.dat` says, so it shows the platform.
 On the airfield `AirStop` is its yellow lines on the bare plate
 and `airport_oneway` its white arrow, where pak128 had a paved square
-and a warning sign, and on the plates of `old_runway` and `old_taxiway`
-the marker is cut off at the corner.
+and a warning sign.
 Next move: see in play whether anyone mistakes them;
-then take the post from the images of the second era,
-and lay `AirStop` over the cell of the taxiway it is built on.
+then lay `AirStop` over the cell of the taxiway it is built on.
 
 **The ramp buttons share one tooltip.**
 All of them say "Build artificial slopes",
@@ -214,12 +210,6 @@ and the dead `tree072`, `tree122` and `tree133`, black themselves,
 some of its boughs.
 Next move: cut the part that is the tree itself slid along pak128's
 sunlight, whose slope the free shadows of `tree042` and `tree131` show.
-
-**The button of the wide canal shows only water.**
-`icons.icon` lays the middle of a way on the middle of the plate,
-and the wall of `canal_030` falls outside it.
-Next move: lay a way that wide lower,
-so that its far edge is on the plate, and see what that does to the highways.
 
 **The crane span can lose a strip of its beam.**
 The beam over the gap hangs on the tiles of the quays
