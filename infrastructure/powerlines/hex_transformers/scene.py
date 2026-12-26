@@ -267,7 +267,7 @@ def cells():
             if k % 2:
                 lightning(m, x, z)
             yield name, f"Image[{k}]", render_owned(
-                m, HexCamera(ambient=AMBIENT), lamps=[RED])
+                m, HexCamera(ambient=AMBIENT), lamps=[RED], ground=True)
 
 
 def square_views():

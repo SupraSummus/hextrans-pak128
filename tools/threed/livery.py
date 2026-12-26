@@ -41,12 +41,14 @@ def owned(draw, camera, colours=SPECIAL) -> dict[str, np.ndarray]:
     return images
 
 
-def render_owned(model, camera, layer_filter=None, lamps=()) -> np.ndarray:
+def render_owned(model, camera, layer_filter=None, lamps=(),
+                 ground=False) -> np.ndarray:
     """`render` with the owner's colours exact, as on the steel of the
     ways, and the `lamps` named.  A grey there that happens to be a
     lamp's stays a grey."""
     steady(model)
 
     def draw(camera):
-        return {None: render(model, camera, layer_filter=layer_filter)}
+        return {None: render(model, camera, layer_filter=layer_filter,
+                             ground=ground)}
     return owned(draw, camera, OWNER.union(lamps))[None]
