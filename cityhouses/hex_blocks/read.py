@@ -39,14 +39,15 @@ def plans(name: str):
                "roof": "flat", "closed": True, "top": (1, 1)}
 
 
-def brightest(rgb) -> np.ndarray:
-    top = np.argsort(rgb.sum(1), kind="stable")[len(rgb) * 5 // 6:]
+def brighter(rgb) -> np.ndarray:
+    """The mean of the brighter half."""
+    top = np.argsort(rgb.sum(1), kind="stable")[len(rgb) // 2:]
     return rgb[top].mean(0)
 
 
-# A part has the colour that most of it has, but a rim is mixed with the roof
-# behind, so its brightest pixels count,
-PICK = {"rim": brightest}
+# A part has the colour that most of it has, but a rim fades into the roof
+# behind,
+PICK = {"rim": brighter}
 # and these are mixed with other parts or the dark, so what is `ALIKE` to
 # those is left out, if a `SHARE` is left.
 BESIDE = {"frame": ("glass", "wall", "accent", "dark"),

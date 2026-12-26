@@ -12,7 +12,8 @@ from tools.threed.city import Family
 
 from .flats import flats
 
-FAMILY = Family(__file__, "res/blocks", build=flats)
+# The walls in the shade are lighter than those of pak128's other houses.
+FAMILY = Family(__file__, "res/blocks", build=flats, ambient=0.6)
 buildings, square_views = FAMILY.buildings, FAMILY.square_views
 square_view = FAMILY.square_view
 
