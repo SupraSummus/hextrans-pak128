@@ -24,13 +24,13 @@ the goods it is `of`, and one that is `empty` when it carries nothing.
 from __future__ import annotations
 
 import math
-import tomllib
-from functools import lru_cache, partial
+from functools import partial
 from itertools import product
 from pathlib import Path
 
 import numpy as np
 
+from tools.threed import named
 from tools.threed.special_colours import (
     LAMP_RED, LAMP_WHITE, LAMP_YELLOW, PLAYER, lit)
 
@@ -567,28 +567,13 @@ GEAR = {"wheels": wheels, "bogies": bogies}
 
 # --- The vehicle -------------------------------------------------------------
 
-def merged(base, own):
-    """`own` over `base`, table by table; what is false is left out."""
-    whole = base | {k: merged(base[k], v) if isinstance(v, dict)
-                    and isinstance(base.get(k), dict) else v
-                    for k, v in own.items()}
-    return {k: v for k, v in whole.items() if v is not False}
-
-
-@lru_cache(None)
 def written() -> dict[str, dict]:
-    """Name -> what is written of it, of all in `specs/*.toml`."""
-    return {name: spec for path in sorted(SPECS.glob("*.toml"))
-            for name, spec in tomllib.loads(path.read_text()).items()}
+    return named.written(SPECS)
 
 
 def described(name) -> dict:
     """The whole description of a vehicle, what it is `like` included."""
-    own = written()[name]
-    if "like" not in own:
-        return own
-    base = described(own["like"])
-    return merged({k: v for k, v in base.items() if k != "turned"}, own)
+    return named.described(name, written(), own_only=("turned",))
 
 
 def parts_of(spec, goods) -> list:
