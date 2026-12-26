@@ -302,12 +302,21 @@ def _add(model, part: Model, up=0.0):
                        for q in part.quads)
 
 
+def _scaled(centre, k):
+    """Bigger by `k` about `centre`, there and back (`Model.moved`)."""
+    def by(k):
+        return lambda v: tuple(c + k * (x - c) for c, x in zip(centre, v))
+    return by(k), by(1 / k)
+
+
 def _car(model, fr: Frame, c: dict):
     """A parked car; `turn` is where its bonnet points, 0 to the front
-    and 90 to `p`."""
-    car = Model()
-    motorcar(car, fr, *(TILE * v for v in c["at"]), c["colour"],
+    and 90 to `p`.  One that pak128 drew larger has a `size`."""
+    car, at = Model(), [TILE * v for v in c["at"]]
+    motorcar(car, fr, *at, c["colour"],
              a=c["turn"], kind=c.get("kind", "saloon"), hood=c.get("hood"))
+    if "size" in c:
+        car = car.moved(*_scaled(fr.world(*at, 0.0), c["size"]))
     _add(model, car, TILE * c.get("z", 0.0))
 
 
@@ -509,8 +518,8 @@ class Family:
                 yield self.square_view(str(path), spec, view)
 
     def bake_one(self, dat: Path, f: dict[str, str]) -> None:
-        models = [[self.build(self.specs[f["name"]], edge_frame(face),
-                              season == 1) for face in FACES] for season in range(int(f["seasons"]))]
+        models = [[self.build(self.specs[f["name"]], edge_frame(face), snow)
+                   for face in FACES] for snow in range(int(f["seasons"]))]
         png = dat.with_name(f"{dat.stem}_hex.png")
         rewrite_images(dat, {f["name"]: bake_city(
             models, png, 8, self.ambient)})
