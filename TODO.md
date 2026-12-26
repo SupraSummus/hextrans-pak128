@@ -107,11 +107,13 @@ A measured vehicle has 800 to 3600 values in `vehicles/hex_vehicles/specs/`,
 a paint for every strip a pixel or two wide,
 and a tree of `trees.json` has 12000, its strokes one by one.
 Nobody can read or change them, and they repeat pak128's pixels.
-The coaches and multiple units are described by named parts instead
-(`named.py`, `specs/*.toml`), 29 values each on the average.
-Next move for the vehicles: the wagons, lorries and buses in the same words,
-then trams, engines, horses and the monorail, then ships, then aircraft;
-the kits by hand (`cars.py`, `lorries.py`, `steam.py`, `wagons.py`) move too,
+The coaches, multiple units and goods wagons
+are described by named parts instead
+(`named.py`, `specs/*.toml`), 33 values each on the average.
+Next move for the vehicles:
+the lorries, buses, mail and horses in the same words,
+then trams, engines and the monorail, then ships, then aircraft;
+the kits by hand (`cars.py`, `lorries.py`, `steam.py`) move too,
 and `measure.py`, `reading.py`, `body.py`, `mended.py` and `ship.py` go
 with the last of them.
 Next move for the trees, after that: a crown of a few named lobes,
@@ -132,8 +134,6 @@ and the bonnet of `SK_Mail_Truck_1` and `RVg-KS_4510-69` is a wedge
 The small names on some old aircraft (`SAC-Lockheed_Constellation_128_set`)
 are specks, and the star on the fin of the IL-76 is on one side only,
 as `measure_plane.marked` keeps what a second view shows too.
-Each wagon is lit as its own drawing (`measure.daylight`),
-so one may be a little brighter in the sun than the next.
 Next move: let `measure.end_walls` raise a section
 that the view from behind shows higher than the side view does.
 

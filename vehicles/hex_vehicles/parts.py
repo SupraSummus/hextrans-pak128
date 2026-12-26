@@ -185,7 +185,8 @@ def put(m: Body, parts) -> None:
                 m.write(word, *back[0], paint)
                 continue
             if len(rings) > 2:
-                shades = Shades(map(tuple, np.atleast_2d(paint).tolist()))
+                shades = Shades(map(tuple, paint)) if np.ndim(paint) > 1 \
+                    else paint
                 for low, high in zip(rings, rings[1:]):
                     for a, b, c, d in zip(low, np.roll(low, -1, 0),
                                           np.roll(high, -1, 0), high):
