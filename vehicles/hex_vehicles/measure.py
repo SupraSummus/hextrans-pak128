@@ -729,7 +729,9 @@ def end_walls(sheets: Sheets, secs, key: str, rgb, drawn, poles,
     section stands higher than the one before it: `key` of the section
     holds its bands, `[z, z, colour, stretches]`, the stretches
     from left to right.  `secs` begin at the end that is seen, whose lowest
-    row is `under` rows over the ground."""
+    row is `under` rows over the ground.  The rows are counted from there:
+    asked of the drawing with the model over it, as for ships, a wall gets
+    a better score but the paint of the bed or the roof next to it."""
     if not drawn.any():
         return
     solid = opened(drawn, 2, 4)
