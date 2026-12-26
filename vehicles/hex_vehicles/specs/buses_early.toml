@@ -1,0 +1,525 @@
+# Buses of the last century, in the words of `named.py`.
+
+# --- By S. Kroytor -----------------------------------------------------------
+
+[S_Kroytor_Ikarus-260]
+wide = 11
+paints = {side = [237, 172, 22], roof = [238, 196, 101], belt = "blue 4", rib = [191, 139, 21], pane = [87, 101, 111], vent = [192, 192, 192], door = [214, 214, 214], hub = [150, 150, 150]}
+wheels = {at = [-10.5, 15.5], high = 5, wide = 11.4}
+
+[S_Kroytor_Ikarus-260.body]
+from = -24
+to = 25
+low = 1
+high = 12
+paint = "side"
+roof = "roof"
+nose = [1, 0.96, 0.6]
+stripe_belt = {paint = "belt", low = 5, high = 8}
+stripe_line = {paint = "black", low = 4, high = 5}
+stripe_eaves = {paint = "vent", low = 11.4}
+stripe_band = {paint = "rib", from = -23, low = 8, high = 11.4}
+windows = {n = 6, from = -22, to = 19, wide = 6, low = 8, high = 11.4, paint = "pane"}
+windows_front = {at = [22], wide = 4, low = 8, high = 11.4, paint = "pane"}
+stripe_slide = {paint = "hub", from = -22, to = 19, low = 10, high = 10.5}
+doors = {at = [-18.5, 2.5, 21.5], wide = 5, low = 2, high = 11, side = "right", paint = "door", pane = "pane"}
+screen = {wide = 9.6, low = 7, high = 11.6, paint = "pane"}
+screen_post = {ends = "nose", wide = 0.8, low = 7, high = 11.6, paint = "vent"}
+screen_front = {wide = 10, low = 4, high = 7, paint = "belt"}
+screen_grille = {ends = "nose", wide = 7, low = 3, high = 4, paint = "black"}
+lamps = {low = 2, apart = 9, front = "yellow", back = "red"}
+vents = {at = [-6, 3.5, 15.5], long = 3, wide = 5, high = 0.3, paint = "vent"}
+
+["S_Kroytor_Ikarus-260(l)"]
+like = "S_Kroytor_Ikarus-260"
+paints = {side = [172, 43, 0], roof = [216, 53, 0], rib = [77, 19, 0]}
+wheels.at = [-9.5, 16.5]
+body.doors.at = [22.5]
+
+[S_Kroytor_Ikarus-280]
+like = "S_Kroytor_Ikarus-260"
+paints = {side = "blue 4", roof = [236, 236, 236], belt = "blue 5", rib = [76, 79, 80], bellows = [40, 42, 43]}
+wheels.at = [-14.5, 10.5]
+
+[S_Kroytor_Ikarus-280.body]
+from = -21
+to = 21
+stripe_line = false
+stripe_band.from = -20
+windows = {from = -20, to = 16, wide = 5.4}
+windows_front.at = [18.4]
+stripe_slide = {from = -20, to = 16}
+doors.at = [-1.5, 16.5]
+screen.ends = "nose"
+screen_front.ends = "nose"
+gangway = {ends = "tail", long = 5, wide = 10.6, low = 1, high = 12.2, paint = "bellows"}
+lamps.back = false
+vents.at = [-10, 5]
+
+[S_Kroytor_Ikarus-280_ext]
+like = "S_Kroytor_Ikarus-280"
+wheels.at = [2.5]
+
+[S_Kroytor_Ikarus-280_ext.body]
+from = -8
+to = 20
+nose = false
+stripe_band.from = -7
+windows = {n = 4, from = -7, to = 18.6, wide = 5.8}
+windows_front = false
+stripe_slide = {from = -7, to = 18}
+doors.at = [-3.5, 16.5]
+screen.ends = "tail"
+screen_post = false
+screen_front.ends = "tail"
+screen_grille = false
+gangway.ends = "nose"
+lamps = {front = false, back = "red"}
+vents.at = [7.5]
+
+[S_Kroytor_LiAZ-5256]
+like = "S_Kroytor_Ikarus-260"
+paints = {side = [216, 216, 216], roof = [236, 236, 236], rib = [216, 216, 216]}
+wheels = {at = [-9, 15], high = 4}
+
+[S_Kroytor_LiAZ-5256.body]
+from = -22
+high = 11
+stripe_belt = {low = 6, high = 7}
+stripe_line = {paint = "hub", low = 4, high = 5}
+stripe_light = {paint = "belt", from = -4, low = 3, high = 4}
+stripe_band.low = 7
+windows = {n = 7, from = -21, to = 20, wide = 4.8, low = 7, high = 10.4}
+windows_front.low = 7
+stripe_slide = false
+doors.at = [-14.5, 4.5, 22]
+screen = {low = 5.6, high = 10.6}
+screen_post.high = 10.6
+screen_front = {low = 2, high = 4}
+vents.at = [-13.5, -1.5, 10.5]
+
+[S_Kroytor_LiAZ-677]
+like = "S_Kroytor_LiAZ-5256"
+paints = {side = [217, 217, 0], roof = [255, 255, 0], rib = [217, 217, 0], pane = [87, 101, 111]}
+wheels = {at = [-10.5, 11.5], high = 5}
+
+[S_Kroytor_LiAZ-677.body]
+from = -23
+to = 20
+nose = [2, 0.92, 0.6]
+tail = [1, 0.94, 0.8]
+stripe_belt = {low = 1, high = 3}
+stripe_line = {paint = "vent", low = 3, high = 4}
+stripe_light = false
+windows = {n = 6, from = -20, to = 15, wide = 5}
+windows_front = {at = [17.6], wide = 3}
+doors.at = [-18.5, 5.5, 16.5]
+screen_front = {low = 2, high = 6, paint = "side"}
+vents.at = [-13, -1, 11]
+
+[S_Kroytor_PAZ-672]
+like = "S_Kroytor_LiAZ-677"
+paints = {side = [212, 212, 212], roof = [220, 220, 220], rib = [212, 212, 212], vent = [167, 167, 167]}
+wheels = {at = [-12.5, 6.5], high = 4}
+
+[S_Kroytor_PAZ-672.body]
+to = 12
+high = 10.4
+arch = 1.4
+nose = [3, 0.88, 0.6]
+tail = [2, 0.9, 0.7]
+stripe_line = {low = 3, high = 4}
+stripe_waist = {paint = "belt", low = 5, high = 7}
+windows = {n = 6, from = -20, to = 9, wide = 4, high = 10}
+windows_front = {at = [10.6], wide = 2, high = 10}
+doors.at = [-18.5, 1.5]
+vents.at = [-17, -7.5, 2.5]
+
+[S_Kroytor_PAZ-772]
+like = "S_Kroytor_PAZ-672"
+paints = {side = [208, 191, 50], roof = [213, 197, 58], rib = [208, 191, 50], vent = [168, 154, 36]}
+wheels.at = [-11.5, 11.5]
+
+[S_Kroytor_PAZ-772.body]
+to = 17
+windows = {n = 7, to = 14}
+windows_front.at = [15.6]
+doors.at = [-18.5, 7.5]
+vents.at = [-17, -8, 1]
+
+[S_Kroytor_Mercedes_Citaro]
+wide = 11
+paints = {side = "blue 6", roof = "blue 6", shade = "blue 4", skirt = "blue 2", pane = [87, 101, 111], frame = [0, 20, 48], hub = [100, 104, 106]}
+wheels = {at = [-10, 16], wide = 11.4}
+
+[S_Kroytor_Mercedes_Citaro.body]
+from = -22
+to = 27
+low = 1
+high = 11
+arch = 1
+paint = "side"
+roof = "roof"
+nose = [2, 0.94, 0.6]
+stripe_skirt = {paint = "skirt", low = 1, high = 3}
+stripe_shade = {paint = "shade", low = 3, high = 4}
+stripe_band = {paint = "frame", from = -20, low = 6, high = 11}
+windows = {n = 6, from = -18, to = 22, wide = 6, low = 7, high = 10, paint = "pane"}
+doors = {at = [1.5, 22.5], wide = 7, low = 2, high = 10, side = "right", paint = "frame", pane = "pane"}
+screen = {ends = "nose", wide = 10, low = 4.6, high = 11.4, paint = "frame"}
+screen_pane = {ends = "nose", wide = 8.6, low = 5.4, high = 10, paint = "pane"}
+screen_back = {ends = "tail", wide = 8, low = 7, high = 10.4, paint = "pane"}
+lamps = {low = 2, apart = 8, front = "yellow", back = "red"}
+
+[S_Kroytor_Traveler]
+like = "S_Kroytor_Mercedes_Citaro"
+wheels = {at = [-10.5, 15.5], high = 5}
+
+[S_Kroytor_Traveler.body]
+from = -23
+to = 26
+high = 12.4
+nose = [2.6, 0.92, 0.6]
+stripe_skirt.high = 5
+stripe_shade = {low = 5, high = 6}
+stripe_band = {to = 18, low = 8, high = 13}
+windows = {n = 4, from = -19, to = 16, wide = 8, low = 9, high = 12}
+windows_front = {at = [21], wide = 6, low = 3, high = 12, paint = "frame"}
+windows_pane = {at = [21], wide = 4, low = 4, high = 11.4, paint = "pane"}
+doors.at = [21]
+screen = {low = 5, high = 12.4}
+screen_pane = {low = 6, high = 11.4}
+screen_back = false
+
+# --- By RVg ------------------------------------------------------------------
+
+[RX_1064]
+wide = 10.6
+paints = {side = [144, 46, 39], roof = [196, 183, 160], belt = [134, 118, 104], skirt = [112, 76, 74], pane = [70, 80, 78], post = [118, 111, 101], door = [50, 50, 49], hub = [186, 176, 156], vent = [160, 149, 132]}
+wear = 0.03
+wheels = {at = [-10.5, 12.5], wide = 11}
+
+[RX_1064.body]
+from = -20
+to = 22
+low = 1
+high = 13.2
+arch = 1
+paint = "side"
+roof = "roof"
+nose = [1.6, 0.94, 0.6]
+stripe_skirt = {paint = "skirt", low = 1, high = 3}
+stripe_belt = {paint = "belt", low = 6.4, high = 8}
+stripe_band = {paint = "post", low = 8, high = 12}
+windows = {n = 7, from = -19, to = 20.4, wide = 4.6, low = 8, high = 12, paint = "pane"}
+doors = {at = [-15.5, 1.5, 18.5], wide = 4, low = 2, high = 11.4, side = "right", paint = "door"}
+screen = {wide = 8.6, low = 7.4, high = 11.6, paint = "pane"}
+screen_post = {wide = 0.8, low = 7.4, high = 11.6, paint = "post"}
+lamps = {low = 3, apart = 8, front = "white", back = "red"}
+vents = {at = [-14, -5, 5, 14], long = 2, wide = 6, high = 0.3, paint = "vent"}
+
+[RVg-KS_9020-58]
+like = "RX_1064"
+paints = {side = [74, 93, 118], roof = [208, 194, 170], skirt = [81, 89, 101]}
+wheels.at = [-13.5, 10.5]
+
+[RVg-KS_9020-58.body]
+from = -23
+to = 21
+windows = {from = -22, to = 19}
+doors.at = [-18.5, -1.5, 16]
+vents = false
+
+[RVg-B_107]
+like = "RX_1064"
+paints = {side = [143, 46, 39], roof = [225, 224, 218], belt = [168, 169, 168], skirt = [112, 122, 121], pane = [80, 86, 84], post = [115, 127, 126], vent = [206, 205, 200], door = [72, 78, 77]}
+wheels.at = [-13, 13]
+
+[RVg-B_107.body]
+from = -23
+to = 23
+high = 13.8
+windows = {n = 8, from = -22.4, to = 21}
+doors.at = [-7, 18]
+vents.at = [-15, -5, 5, 15]
+
+[RVg-KS_9020-31]
+wide = 11
+paints = {side = [51, 90, 113], roof = [190, 185, 151], wall = [150, 146, 120], pane = [50, 54, 62], sill = [34, 33, 32], hub = [186, 184, 160]}
+wheels = {at = [-14.5, -3.5], high = 5, wide = 11.4}
+
+[RVg-KS_9020-31.body]
+from = -24
+to = 3
+low = 2
+high = 13
+arch = 2
+paint = "side"
+roof = "roof"
+eaves = 12
+nose = [[4, 1, 1], [2, 0.96, 0.9], [0, 0.88, 0.5]]
+tail = [1.6, 0.94, 0.8]
+stripe_wall = {paint = "wall", low = 6, high = 12}
+stripe_sill = {paint = "sill", low = 2, high = 3}
+windows = {n = 5, from = -22.6, to = 1, wide = 3.6, low = 8, high = 10, paint = "pane"}
+doors = {at = [-10], wide = 3, low = 3, high = 10, side = "right", paint = "sill"}
+screen = {wide = 7.6, low = 7, high = 10, paint = "pane"}
+screen_post = {wide = 1, low = 7, high = 10, paint = "wall"}
+lamps = {low = 4, apart = 8, front = "white", back = "red"}
+
+[RVg-KS_9020-92]
+like = "RVg-KS_9020-31"
+wheels.at = [-10.5, -4.5, 17.5]
+
+[RVg-KS_9020-92.body]
+from = -23
+to = 28
+high = 13.6
+windows = {n = 10, from = -22, to = 26, wide = 3.8, low = 9, high = 11}
+stripe_wall.low = 7
+doors.at = [-1.5, 21.5]
+
+[RVg-KS_4510-33]
+wide = 11
+paints = {side = [104, 32, 26], roof = [140, 41, 33], light = [142, 43, 35], post = [130, 98, 91], pane = [140, 148, 142], guard = [35, 34, 32], hub = [104, 34, 26], lid = [200, 198, 187], grille = [150, 128, 118]}
+wheels = {at = [-15.5, 1.5], high = 5, tyre = "guard"}
+frame = {from = -23, to = 8, wide = 10.6, low = 2, high = 3.6, paint = "guard"}
+guards = {from = -3, to = 5, wide = 11, low = 3.6, high = 5.4, paint = "guard", nose = [3, 1, 0.3], tail = [3, 1, 0.3]}
+bonnet = {from = -2, to = 7, wide = 7.4, low = 3.4, high = 8.6, paint = "roof", nose = [4, 0.86, 0.84], screen = {ends = "nose", wide = 4.4, low = 3.4, high = 7.4, paint = "grille"}, lamps = {low = 5.4, apart = 6, front = "white"}}
+
+[RVg-KS_4510-33.body]
+from = -22
+to = -1
+wide = 11
+low = 3.4
+high = 11.8
+arch = 1.4
+paint = "side"
+roof = "roof"
+eaves = 11.2
+nose = [1.6, 0.96, 0.8]
+tail = [1, 0.96, 0.9]
+stripe_post = {paint = "post", low = 8.6, high = 11}
+windows = {n = 5, from = -21, to = -2, wide = 3, low = 8.8, high = 10.8, paint = "pane"}
+doors = {at = [-8], wide = 3, low = 4, high = 11, side = "right", paint = "post"}
+screen = {wide = 7, low = 8.8, high = 11.2, paint = "pane"}
+lamps = {low = 5, apart = 9, back = "red"}
+vents = {at = [-13], long = 9, wide = 6, high = 0.6, paint = "lid"}
+
+[RVg-KS_4510-45]
+like = "RVg-KS_4510-33"
+wheels.at = [-14.5, 10.5]
+frame.to = 17
+guards = {from = 6, to = 14}
+bonnet = {from = 7, to = 16}
+
+[RVg-KS_4510-45.body]
+to = 8
+windows = {n = 7, to = 7}
+doors.at = [2]
+
+[RVg-KS_4510-69]
+like = "RVg-KS_4510-33"
+paints.lid = false
+wheels.at = [-12.5, -6.5, 18.5]
+frame.to = 25
+guards = {from = 14, to = 22}
+bonnet = {from = 15, to = 24}
+
+[RVg-KS_4510-69.body]
+to = 16
+windows = {n = 9, to = 15}
+doors.at = [10]
+vents = false
+
+[RVg_Passanger_Trailer]
+like = "RVg-KS_4510-33"
+paints = {lid = false, grille = false}
+wheels = {at = [-7, 5.5], high = 5, wide = 11.4}
+frame = {from = -12, to = 12, wide = 8}
+guards = false
+bonnet = false
+drawbar = {kind = "beam", from = 12, to = 23, wide = 11, apart = 1, thick = 1, low = 3, high = 4, paint = "guard"}
+
+[RVg_Passanger_Trailer.body]
+from = -12
+to = 11
+low = 4.2
+high = 11
+eaves = 10
+nose = [1, 0.96, 0.9]
+stripe_post = {low = 7.6, high = 10}
+windows = {n = 5, from = -11, to = 10, low = 8, high = 10}
+doors.at = [-2]
+screen = {low = 8, high = 10}
+lamps.low = 5
+vents = false
+
+[RVg-B_101]
+wide = 9.6
+paints = {side = [114, 103, 84], roof = [176, 173, 167], bonnet = [130, 118, 97], post = [90, 80, 67], pane = [50, 57, 57], guard = [58, 55, 52], board = [136, 136, 132], hub = [92, 62, 36], grille = [112, 112, 108]}
+wear = 0.06
+wheels = {at = [-6.5, 13.5], high = 5}
+frame = {from = -16, to = 18, wide = 8, low = 2, high = 4, paint = "guard"}
+boards = {from = -3, to = 10, wide = 10, low = 2, high = 3, paint = "board"}
+guards = {from = 10, to = 17, wide = 9.6, low = 3.4, high = 6, paint = "guard", nose = [3, 1, 0.4], tail = [3, 1, 0.4]}
+bonnet = {from = 9, to = 17, wide = 6.4, low = 4, high = 7.6, paint = "bonnet", nose = [6, 0.8, 0.94], screen = {ends = "nose", wide = 3.4, low = 4, high = 7, paint = "grille"}}
+
+[RVg-B_101.body]
+from = -16
+to = 10
+low = 4
+high = 11.6
+arch = 1
+paint = "side"
+roof = "roof"
+stripe_post = {paint = "post", low = 7, high = 10.8}
+windows = {n = 6, from = -15, to = 9, wide = 3, low = 7.2, high = 10.2, paint = "pane"}
+screen = {wide = 7.6, low = 7.4, high = 10.2, paint = "pane"}
+
+[S_Kroytor_Gaz-2]
+like = "RVg-B_101"
+paints = {side = [172, 172, 167], roof = [152, 50, 41], bonnet = [196, 196, 190], post = [128, 38, 31], pane = [70, 80, 78], guard = [46, 46, 46], board = [46, 46, 46], hub = [70, 50, 36], grille = [216, 216, 210]}
+wheels.at = [-12.5, 12.5]
+frame = {from = -24, to = 15}
+boards.from = -9
+guards = {from = 8, to = 16}
+bonnet = {from = 7, to = 15}
+
+[S_Kroytor_Gaz-2.body]
+from = -23
+to = 8
+high = 11.8
+windows = {n = 7, from = -22, to = 7}
+doors = {at = [5], wide = 3, low = 4, high = 10, side = "right", paint = "guard"}
+
+[S_Kroytor_Gaz-4]
+like = "S_Kroytor_Gaz-2"
+paints = {side = [140, 45, 37], roof = [58, 55, 51], bonnet = [142, 46, 38], post = [104, 33, 28], pane = [64, 72, 70], hub = [130, 42, 36], grille = [176, 160, 150], line = [150, 146, 140]}
+wheels.at = [-13.5, 11.5]
+body.stripe_line = {paint = "line", low = 6, high = 6.8}
+
+[S_Kroytor_Gaz-3]
+wide = 11
+paints = {side = "blue 4", roof = [220, 220, 220], line = [170, 170, 166], pane = [87, 101, 111], bonnet = "blue 5", guard = "blue 3", grille = [206, 206, 206], hub = [110, 112, 113]}
+wheels = {at = [-14, 4.5], high = 4.6, wide = 11.4}
+frame = {from = -20, to = 6, wide = 9, low = 1.6, high = 3, paint = "guard"}
+guards = {from = 1, to = 8, wide = 11, low = 2, high = 5, paint = "side", nose = [2, 0.96, 0.6]}
+bonnet = {from = 0, to = 7.6, wide = 7.4, low = 2, high = 7.8, paint = "bonnet", nose = [5, 0.9, 0.7], screen = {ends = "nose", wide = 5, low = 2, high = 5.4, paint = "grille"}, lamps = {low = 4, apart = 7, front = "yellow"}}
+
+[S_Kroytor_Gaz-3.body]
+from = -23
+to = 1
+low = 1.4
+high = 10.4
+arch = 1.6
+paint = "side"
+roof = "roof"
+eaves = 9.8
+nose = [2, 0.94, 0.7]
+tail = [2, 0.92, 0.8]
+stripe_line = {paint = "line", low = 3, high = 4}
+stripe_posts = {paint = "roof", low = 7}
+windows = {n = 6, from = -21, to = 0, wide = 2.8, low = 7, high = 9.8, paint = "pane"}
+screen = {wide = 8, low = 7, high = 9.8, paint = "pane"}
+lamps = {low = 3, apart = 9, back = "red"}
+vents = {at = [-14.5, -7], long = 2, wide = 5, high = 0.3, paint = "line"}
+
+[Praga_Bus]
+wide = 10
+paints = {side = "blue 5", roof = "blue 4", bonnet = "blue 6", guard = "blue 2", stripe = [143, 71, 71], pane = [190, 190, 190], rack = [108, 108, 108], trunk = [180, 90, 0], grille = [199, 199, 141], hub = [196, 196, 196], bumper = [128, 0, 0]}
+wheels = {at = [-12.5, 7.5], high = 5, wide = 10.4}
+frame = {from = -18, to = 11, wide = 8, low = 2, high = 3.4, paint = "guard"}
+guards = {from = 3, to = 11, wide = 10, low = 3, high = 5.6, paint = "guard", nose = [3, 1, 0.4], tail = [3, 1, 0.4]}
+bonnet = {from = 5, to = 11, wide = 6.4, low = 3, high = 9, paint = "bonnet", nose = [5, 0.9, 0.9], screen = {ends = "nose", wide = 4.6, low = 4, high = 8, paint = "grille"}, lamps = {low = 6, apart = 7, front = "white"}}
+rack = {kind = "beam", from = -17, to = -3, apart = 8, low = 14.6, high = 15.4, thick = 0.8, paint = "rack"}
+rack_ends = {kind = "posts", n = 4, from = -17, to = -2, apart = 8, low = 13, high = 15, thick = 0.8, paint = "rack"}
+trunk = {from = -8, to = -2, wide = 7, low = 13, high = 15.4, paint = "trunk"}
+
+[Praga_Bus.body]
+from = -18
+to = 6
+low = 4
+high = 13
+paint = "side"
+roof = "roof"
+hood = {n = 7, wide = 1, paint = "rack"}
+stripe = {paint = "stripe", low = 8, high = 9}
+windows = {n = 6, from = -17, to = 5, wide = 2.8, low = 10, high = 12.6, paint = "pane"}
+screen = {wide = 8, low = 9.6, high = 12.4, paint = "pane"}
+screen_bumper = {ends = "tail", wide = 9, low = 4, high = 5, paint = "bumper"}
+
+# --- Others ------------------------------------------------------------------
+
+[Flxible_Twin_FT2-40]
+wide = 10.6
+paints = {side = [48, 74, 55], roof = [168, 168, 168], line = "blue 6", name = "blue 3", rib = [92, 123, 105], skirt = [100, 118, 106], vent = [140, 140, 140], hub = [30, 32, 30]}
+wear = 0.06
+wheels = {at = [-14, 12], wide = 11}
+
+[Flxible_Twin_FT2-40.body]
+from = -24
+to = 23
+low = 1
+high = 13.2
+arch = 1
+paint = "side"
+roof = "roof"
+eaves = 12.6
+nose = [2, 0.92, 0.7]
+stripe_skirt = {paint = "skirt", low = 1, high = 2}
+stripe_line = {paint = "line", low = 6, high = 7}
+stripe_name = {paint = "name", from = -6, to = 9, low = 4, high = 6}
+windows = {n = 9, from = -21, to = 22, wide = 3.6, low = 8, high = 11.6}
+screen = {wide = 8, low = 7.6, high = 11.6}
+lamps = {low = 3, apart = 8, front = "white", back = "red"}
+vents = {at = [-18, 10], long = 4, wide = 4, high = 0.4, paint = "vent"}
+
+[Twin_Coach_40]
+like = "Flxible_Twin_FT2-40"
+paints = {side = [122, 117, 112], roof = [176, 168, 160], line = "blue 2", name = "blue 1", skirt = [138, 133, 127], rib = false, hub = [60, 58, 56]}
+wear = 0.05
+wheels.at = [-5.5, 11]
+
+[Twin_Coach_40.body]
+from = -17
+arch = 2
+nose = [[3, 1, 1], [0, 0.84, 0.7]]
+tail = [[4, 1, 1], [0, 0.84, 0.7]]
+eaves = 11.6
+stripe_skirt = {high = 3}
+stripe_line = {low = 4, high = 7}
+stripe_name = {from = -3, to = 8, low = 4, high = 5}
+windows = {n = 7, from = -12, to = 21, wide = 3.8, low = 8, high = 11}
+screen = {low = 8, high = 11}
+vents.at = [-7, 11]
+
+[AEC_Aclo_Regent_III]
+wide = 11
+paints = {side = [74, 28, 18], roof = [92, 44, 33], line = [72, 58, 60], skirt = "blue 0", sign = "gold 7", hub = [40, 40, 40]}
+wear = 0.05
+wheels = {at = [-5, 20.4], high = 6, wide = 11.4}
+bonnet = {from = 16, to = 22, wide = 7, low = 2, high = 11, paint = "side", nose = [3, 0.96, 0.8], screen = {ends = "nose", wide = 4, low = 2, high = 8, paint = "black"}, lamps = {low = 5, apart = 6, front = "white"}}
+guards = {from = 17, to = 23.6, wide = 11, low = 3, high = 7, paint = "black", nose = [4, 1, 0.4]}
+
+[AEC_Aclo_Regent_III.body]
+from = -13
+to = 19
+low = 1
+high = 21.4
+arch = 1
+paint = "side"
+roof = "roof"
+nose = [1, 0.95, 0.8]
+stripe_skirt = {paint = "skirt", low = 1, high = 4}
+stripe_line = {paint = "line", low = 6, high = 7}
+stripe_middle = {paint = "line", low = 12, high = 13}
+stripe_upper = {paint = "line", low = 15.6, high = 16.6}
+windows = {n = 7, from = -13, to = 17, wide = 4, low = 7, high = 11}
+windows_top = {n = 7, from = -12, to = 18, wide = 4, low = 16.6, high = 20}
+doors = {at = [2], wide = 4, low = 2, high = 11, side = "right", paint = "black"}
+screen = {wide = 9, low = 16.6, high = 20}
+screen_low = {wide = 9, low = 8, high = 11.4}
+screen_post = {wide = 1, low = 16.6, high = 20, paint = "side"}
+screen_sign = {ends = "nose", wide = 6, low = 13.4, high = 15, paint = "sign"}
+lamps = {low = 4, apart = 9, back = "red"}

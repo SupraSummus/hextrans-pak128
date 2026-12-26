@@ -19,8 +19,8 @@ from tools.threed import jobs
 from tools.threed.sprite_diff import Sprite
 from tools.threed.sprite_kit import bake_headings, objects
 
-from . import bikes, body, buses, cars, mended, named, parts, plane, sail, \
-    ship, steam, team
+from . import bikes, body, cars, mended, named, parts, plane, sail, ship, \
+    steam, team
 from .loads import churned, goods_of
 from .shapes import Shape, specs
 
@@ -53,9 +53,7 @@ class Table(NamedTuple):
     shapes: list[Shape]
 
 
-TABLES = {"buses": Table("vehicles/road-psg+mail", "emptyimage",
-                         buses.SHAPES),
-          "citycars": Table("citycars", "image", cars.SHAPES),
+TABLES = {"citycars": Table("citycars", "image", cars.SHAPES),
           "steam": Table("vehicles/rail-engines", "emptyimage",
                          steam.SHAPES)}
 
@@ -100,8 +98,9 @@ def states_of(family: str, keys, specs) -> dict:
                 for key in ("image", "emptyimage", "freightimage")
                 if any(k.startswith(key) for k in keys)}
     if name in named.written():
+        empty = "image" if family == "citycars" else "emptyimage"
         return {key: partial(named.model, name, goods) for key, goods in
-                {"emptyimage": None, **goods_of(keys)}.items()}
+                {empty: None, **goods_of(keys)}.items()}
     return {key: partial(model, family, keys, spec)
             for key, spec in specs.get(name, {}).items()}
 

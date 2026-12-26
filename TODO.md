@@ -65,13 +65,13 @@ A measured vehicle has 800 to 3600 values in `vehicles/hex_vehicles/specs/`,
 a paint for every strip a pixel or two wide,
 and a tree of `trees.json` has 12000, its strokes one by one.
 Nobody can read or change them, and they repeat pak128's pixels.
-The coaches, multiple units, goods wagons, lorries and their trailers
-are described by named parts instead
-(`named.py`, `specs/*.toml`), 35 values each on the average.
+The coaches, multiple units, goods wagons, lorries and their trailers,
+buses and mail are described by named parts instead
+(`named.py`, `specs/*.toml`), 37 values each on the average.
 Next move for the vehicles:
-the buses, mail and horses in the same words,
+the horses in the same words,
 then trams, engines and the monorail, then ships, then aircraft;
-the kits by hand (`cars.py`, `buses.py`, `steam.py`) move too,
+the private cars and the kits by hand (`cars.py`, `steam.py`) move too,
 and `measure.py`, `reading.py`, `body.py`, `mended.py` and `ship.py` go
 with the last of them.
 Next move for the trees, after that: a crown of a few named lobes,
@@ -84,8 +84,6 @@ is less like the tree than what is measured.
 `tools.threed.sprite_diff` lists them by family, the worst first.
 The rear views of pak128 were often drawn from higher up than its side views,
 so a cab stands lower behind its load in the model than there.
-The bonnet of `SK_Mail_Truck_1` and `RVg-KS_4510-69` is a wedge
-(written in parts both looked less like pak128's).
 The small names on some old aircraft (`SAC-Lockheed_Constellation_128_set`)
 are specks, and the star on the fin of the IL-76 is on one side only,
 as `measure_plane.marked` keeps what a second view shows too.

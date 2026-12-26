@@ -151,8 +151,6 @@ VEHICLES = {
         "319", 6, (211, 211, 211), (22, 22, 22), 4, 3, 17, 3, 9, only=1),
     "RVg-S127-Blue_Cow": Mended(more=(
         box((150, 122, 34), 22, 24.4, 6.4, 5, 9.8),)),
-    "VSYS_Post_Bus_Trailer_2": Mended(more=(
-        box((178, 178, 178), 21, 24, 1, 1, 2),)),
     "Renfe_Series_314_(Player_Colors)": Mended(more=(
         box(BLUE[3], -2, 5, 11.6, 5, 11), box(BLUE[4], -2, 5, 8, 11, 11.6),
         box((142, 111, 4), -2, 5, 11.8, 5.4, 6.2),
