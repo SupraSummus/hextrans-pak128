@@ -156,19 +156,6 @@ A phase of an animation costs only the cells that move now
 (`building_kit.bake_tiles`).
 Next move: give the flare the four flames of the original.
 
-**A bare tree throws the shadow of a full crown.**
-The lit render's shadow maps (`render._ShadowMap`) take a face as solid,
-also where its shader leaves pixels out,
-so in winter the twigs of `trees.py` shade the snow like leaves,
-and a mesh fence like a wall.
-Next move: draw a face into the maps with the share of it that is kept.
-
-**The grain of a building's paint shifts with its height limit.**
-`render` hands a shader rows counted from the top of the image,
-so `building.LEVELS`, the heights a tile may take, moves the noise of the paint.
-Next move: count the rows from the ground in `render._Samples`,
-drop `LEVELS` for the height of the model, and bake again.
-
 **What bears the owner's colours is drawn twice.**
 `livery.owned` renders a model again in full light only to find its paint:
 every way, bridge and stop.
