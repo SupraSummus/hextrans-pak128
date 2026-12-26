@@ -26,7 +26,7 @@ from pathlib import Path
 from typing import Callable
 
 from tools.threed import through_stop
-from tools.threed.building import tile_centre
+from tools.threed.building import fade, tile_centre
 from tools.threed.building_kit import (
     CAMERA, LAYOUTS, bake_layers, bake_tiles, preview, rewrite_images,
     set_layouts)
@@ -113,8 +113,8 @@ def yard_layers(axis: int):
 
     def near(wx, wy):
         return fr.local(wx, wy)[0] > shipyard.WAY
-    return {"back": render(model, CAMERA, ground=True,
-                           plan_keep=lambda *at: ~near(*at)),
+    return {"back": fade(render(model, CAMERA, ground=True,
+                                plan_keep=lambda *at: ~near(*at)), CAMERA),
             "front": render(model, CAMERA, plan_keep=near)}
 
 

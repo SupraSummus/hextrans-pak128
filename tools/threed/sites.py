@@ -12,9 +12,9 @@ from typing import Callable, NamedTuple
 
 import numpy as np
 
+from .building import footprint, outside_distance
 from .building_kit import (
-    LAYOUTS, bake_tiles, outside_distance, preview, rewrite_images,
-    set_layouts)
+    LAYOUTS, bake_tiles, preview, rewrite_images, set_layouts)
 from .frame import Frame
 from .render import Model
 from .smoke import set_smoke
@@ -86,7 +86,7 @@ def share(site: Site) -> float:
 
     def room(k):
         x, y, _ = fr.world(k * s, k * p, 0.0)
-        return outside_distance(site.dims, x, y).min()
+        return outside_distance(footprint(site.dims), x, y).min()
     if room(1.0) > -0.01:
         return 1.0
     return next(k / 100 for k in range(99, 0, -1) if room(k / 100) > 0.002)

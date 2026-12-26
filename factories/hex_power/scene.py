@@ -27,6 +27,7 @@ from factories.hex_power import solar
 from factories.hex_power.parts import (
     BIG, DARK, FR, lamp, patch, rounded)
 from tools.threed.bespoke import bake_atlas
+from tools.threed.building import fade
 from tools.threed.building_kit import AMBIENT, add_beam, rewrite_images
 from tools.threed.factory_kit import lattice_tower, warning_lights
 from tools.threed.hex_synth import hash_noise01
@@ -956,7 +957,8 @@ FIELDS = {
 def bake_fields() -> None:
     camera = HexCamera(ambient=AMBIENT)
     refs = bake_atlas(POWER_DIR / "power_fields_hex.png", [
-        render(field(name), camera, ground=True) for name in FIELDS],
+        fade(render(field(name), camera, ground=True), camera)
+        for name in FIELDS],
         len(FIELDS))
     for (name, stem), ref in zip(FIELDS.items(), refs):
         rewrite_images(POWER_DIR / f"{stem}.dat", {name: [f"Image[0]={ref}"]})

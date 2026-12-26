@@ -14,6 +14,7 @@ from pathlib import Path
 
 import numpy as np
 
+from tools.threed.building import fade
 from tools.threed.building_kit import AMBIENT, bake_keyed
 from tools.threed.factory_kit import lattice_tower
 from tools.threed.livery import render_owned
@@ -266,8 +267,9 @@ def cells():
             m = on_hexes(build())
             if k % 2:
                 lightning(m, x, z)
-            yield name, f"Image[{k}]", render_owned(
-                m, HexCamera(ambient=AMBIENT), lamps=[RED], ground=True)
+            camera = HexCamera(ambient=AMBIENT)
+            yield name, f"Image[{k}]", fade(render_owned(
+                m, camera, lamps=[RED], ground=True), camera)
 
 
 def square_views():
