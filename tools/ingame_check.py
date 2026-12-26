@@ -63,7 +63,7 @@ type the timeline offers).  Depots are built with the depot tool,
 stops with the station tool.
 
 `--snow` lays it all out in the arctic climate, so the ways show their
-winter images.
+winter images, and `--night` turns the lights of the windows on.
 
 `--any-year` rebuilds the pak of each placed object's directory with
 the `intro_*` / `retire_*` lines of its .dat dropped, so an object
@@ -98,6 +98,7 @@ REPO = Path(__file__).resolve().parents[1]
 PAKDIR = REPO / "simutrans" / "pak128"
 CACHE = REPO / "build-ingame"
 SCENARIO = "ingame_check"
+NIGHT_KEY = "F11"
 SCREEN = (1280, 800)
 STEP = 6                # tiles between groups
 # Width in tiles of a group of each kind but `building`, which is as wide
@@ -449,6 +450,15 @@ def make_pakset(makeobj: Path) -> None:
                    stderr=subprocess.DEVNULL)
 
 
+def night_key() -> None:
+    """Give the built pakset a key that turns full night on; the engine
+    has the tool, but no key for it."""
+    menu = PAKDIR / "config" / "menuconf.tab"
+    menu.write_text(menu.read_text().replace(
+        "toolbar[1][13]=simple_tool[42]\n",
+        f"toolbar[1][13]=simple_tool[19],,{NIGHT_KEY},4\n"))
+
+
 def cell_size(folder: Path) -> str:
     """The Makefile's cell size of the art in `folder`."""
     m = re.search(rf"(?m)^DIRS(\d+) \+= {re.escape(str(folder))}$",
@@ -670,7 +680,7 @@ def screenshot(env, jump, out: Path, crop: int, scale: int) -> None:
 
 
 def run_game(binary: Path, workdir: Path, jumps, outs, log: Path,
-             crop: int, scale: int) -> list[str]:
+             crop: int, scale: int, night: bool) -> list[str]:
     with virtual_display() as display, \
             tempfile.TemporaryDirectory() as user, log.open("w") as f:
         env = dict(os.environ, DISPLAY=display, SDL_AUDIODRIVER="dummy")
@@ -695,6 +705,8 @@ def run_game(binary: Path, workdir: Path, jumps, outs, log: Path,
             for _ in range(3):
                 xdo(env, "key", "Escape")
                 time.sleep(0.2)
+            if night:
+                xdo(env, "key", NIGHT_KEY)
             for jump, out in zip(jumps, outs):
                 screenshot(env, jump, out, crop, scale)
         finally:
@@ -720,6 +732,8 @@ def main() -> None:
                     help="screenshots of each group, one after another")
     ap.add_argument("--snow", action="store_true",
                     help="in the arctic climate")
+    ap.add_argument("--night", action="store_true",
+                    help="in the dark, with the windows lit")
     ap.add_argument("--no-make", action="store_true",
                     help="use the pakset as last built")
     ap.add_argument("--engine", type=Path, default=REPO.parent / "hextrans")
@@ -738,6 +752,8 @@ def main() -> None:
         any_year(a.any_year or [find_object(n)[0] for _, _, names in a.place
                                 for n in names.split("+") if n != "-"],
                  makeobj)
+    if a.night:
+        night_key()
     groups = plan(a.place)
     size = max(32, sum(g[3] for g in groups) + 24)
     jumps = write_scenario(groups, flat_map(binary, workdir, size), size,
@@ -748,7 +764,7 @@ def main() -> None:
     outs = [a.out if i == 0 else a.out.with_stem(f"{a.out.stem}-{i}")
             for i in range(len(jumps))]
     errors = run_game(binary, workdir, jumps, outs, CACHE / "game.log",
-                      a.crop, a.scale)
+                      a.crop, a.scale, a.night)
     for out in outs:
         print(f"wrote {out}")
     for e in errors:
