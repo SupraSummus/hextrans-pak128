@@ -945,14 +945,12 @@ FIELDS = {
 
 
 def bake_fields() -> None:
-    out = POWER_DIR / "power_fields_hex.png"
     camera = HexCamera(ambient=AMBIENT)
-    bake_atlas(out_png=out, entries=[
-        (name, lambda n=name: render(field(n), camera, ground=True))
-        for name in FIELDS], cols_per_row=len(FIELDS))
-    for col, (name, stem) in enumerate(FIELDS.items()):
-        rewrite_images(POWER_DIR / f"{stem}.dat",
-                       {name: [f"Image[0]={out.stem}.0.{col}"]})
+    refs = bake_atlas(POWER_DIR / "power_fields_hex.png", [
+        render(field(name), camera, ground=True) for name in FIELDS],
+        len(FIELDS))
+    for (name, stem), ref in zip(FIELDS.items(), refs):
+        rewrite_images(POWER_DIR / f"{stem}.dat", {name: [f"Image[0]={ref}"]})
 
 
 def square_views():

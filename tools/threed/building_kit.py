@@ -6,7 +6,6 @@ from __future__ import annotations
 
 import math
 import re
-from functools import partial
 from pathlib import Path
 from typing import Iterable
 
@@ -167,15 +166,13 @@ def bake_tiles(phases: list[Model], dims, out_png: Path, *,
         not np.array_equal(cell(*at, 0), cell(*at, k)) for k in later)]
     cells = [(*at, 0) for at in still] + [(*at, k) for k in later
                                           for at in moving]
-    bake_atlas(out_png=out_png, cols_per_row=len(keys),
-               entries=[(str(c), partial(cell, *c)) for c in cells])
-    place = {c: divmod(i, len(keys)) for i, c in enumerate(cells)}
+    refs = dict(zip(cells, bake_atlas(
+        out_png, [cell(*c) for c in cells], len(keys))))
     free = free_corners(uncovered, dims) if uncovered else {}
-    return [f"BackImage[{lo}][{y}][{x}][{z}][{k}][{season}]="
-            f"{out_png.stem}.{at[0]}.{at[1]}"
+    return [f"BackImage[{lo}][{y}][{x}][{z}][{k}][{season}]={ref}"
             for lo, x, y in keys for z in range(tall[(lo, x, y)])
             for k in range(len(phases))
-            if (at := place.get(((lo, x, y), z, k)))] + [
+            if (ref := refs.get(((lo, x, y), z, k)))] + [
         f"cell[{lo}][{y}][{x}]=0" for lo, x, y in keys
         if (lo, x, y) not in kept] + [
         f"free_corners[{lo}][{y}][{x}]={','.join(free[(lo, x, y)])}"
@@ -220,13 +217,10 @@ def bake_layers(cells: list[dict[str, np.ndarray]], out_png: Path
                 ) -> list[str]:
     """Write the back and front cell of each layout of a 1x1 building
     side by side; return the `.dat` image lines."""
-    bake_atlas(out_png=out_png,
-               entries=[(f"{layer}[{lo}]", lambda c=c[layer]: c)
-                        for lo, c in enumerate(cells)
-                        for layer in ("back", "front")])
-    return [f"{key}Image[{lo}][0][0][0][0][0]={out_png.stem}.0.{2 * lo + i}"
-            for lo in range(len(cells))
-            for i, key in enumerate(("Back", "Front"))]
+    keyed = [(f"{layer.title()}Image[{lo}][0][0][0][0][0]", c[layer])
+             for lo, c in enumerate(cells) for layer in ("back", "front")]
+    refs = bake_atlas(out_png, [c for _, c in keyed], len(keyed))
+    return [f"{key}={ref}" for (key, _), ref in zip(keyed, refs)]
 
 
 def cut_at_centre(model: Model, camera) -> dict[str, np.ndarray]:

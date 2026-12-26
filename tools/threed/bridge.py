@@ -177,17 +177,15 @@ def hex_entries(bridge: Bridge) -> list[tuple[str, str, tuple, str]]:
 def _bake(bridge: Bridge, out_dir: Path, winter: bool) -> list[str]:
     lines = []
     for season, suffix in enumerate(("", WINTER)[:1 + winter]):
-        entries, stem = [], f"{bridge.name}_hex{suffix}"
         tile = cache(partial(_tile, bridge, winter=season == 1))
-        for i, (key, kind, edges, layer) in enumerate(hex_entries(bridge)):
-            cell, drop = _cell(render_owned(tile(edges, kind), _CAMERA,
-                                            layer))
-            key += f"[{season}]"
-            entries.append((key, lambda cell=cell: cell))
-            lines.append(f"{key}={stem}.{i // COLUMNS}.{i % COLUMNS}"
-                         + (f",0,{drop}" if drop else ""))
-        bake_atlas(out_png=out_dir / f"{stem}.png", entries=entries,
-                   cols_per_row=COLUMNS)
+        entries = hex_entries(bridge)
+        cells, drops = zip(*(
+            _cell(render_owned(tile(edges, kind), _CAMERA, layer))
+            for _, kind, edges, layer in entries))
+        refs = bake_atlas(out_dir / f"{bridge.name}_hex{suffix}.png", cells,
+                          COLUMNS)
+        lines += [f"{key}[{season}]={ref}" + (f",0,{drop}" if drop else "")
+                  for (key, *_), ref, drop in zip(entries, refs, drops)]
     return lines
 
 

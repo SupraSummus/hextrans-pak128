@@ -425,21 +425,15 @@ def bake_city(models: list[list[Model]], out_png: Path, layouts: int
               for row in models]
     heights = max(len(s) for row in stacks for s in row)
     blank = np.zeros_like(stacks[0][0][0])
-    entries, lines = [], []
-    for season, row in enumerate(stacks):
-        for z in range(heights):
-            for face, s in enumerate(row):
-                entries.append((f"[{face}][{z}][{season}]",
-                                lambda c=(s[z] if z < len(s) else blank): c))
-    bake_atlas(out_png=out_png, entries=entries, cols_per_row=len(FACES),
-               palette=True, verbose=False)
-    for season, row in enumerate(stacks):
-        for layout in range(layouts):
-            face = layout_face(layout)
-            for z in range(len(row[face])):
-                lines.append(f"BackImage[{layout}][0][0][{z}][0][{season}]="
-                             f"{out_png.stem}.{season * heights + z}.{face}")
-    return lines
+    cells = {(season, z, face): s[z] if z < len(s) else blank
+             for season, row in enumerate(stacks) for z in range(heights)
+             for face, s in enumerate(row)}
+    refs = dict(zip(cells, bake_atlas(out_png, cells.values(), len(FACES),
+                                      palette=True)))
+    return [f"BackImage[{layout}][0][0][{z}][0][{season}]="
+            + refs[season, z, layout_face(layout)]
+            for season, row in enumerate(stacks) for layout in range(layouts)
+            for z in range(len(row[layout_face(layout)]))]
 
 
 def city_buildings(dat: Path) -> list[dict[str, str]]:

@@ -116,13 +116,12 @@ def cells():
 
 
 def bake_pakset() -> None:
-    bake_atlas(out_png=OUT_PNG, cols_per_row=5, entries=[
-        (f"{r}.{c}", lambda im=im: im)
-        for r, row in enumerate(cells()) for c, im in enumerate(row)])
+    refs = bake_atlas(OUT_PNG, [im for row in cells() for im in row], 5)
     dats = [dat for dat, *_ in CROPS.values()] + ["forestplantation"]
     for row, (dat, name) in enumerate(zip(dats, (*CROPS, FOREST))):
         rewrite_images(FACTORIES_DIR / f"{dat}.dat", {name: [
-            f"Image[{k}]={OUT_PNG.stem}.{row}.{k}" for k in range(5)]})
+            f"Image[{k}]={ref}"
+            for k, ref in enumerate(refs[5 * row:5 * row + 5])]})
 
 
 def preview(out: Path) -> None:

@@ -16,10 +16,11 @@ from __future__ import annotations
 
 import argparse
 import math
-import sys
 from pathlib import Path
 
 import numpy as np
+
+from .bespoke import bake_atlas
 
 
 # ---- Engine constants ------------------------------------------------------
@@ -746,47 +747,16 @@ def bake_pakset(*, script_path: Path, asset_name: str, obj_name: str,
                 header_doc: str, render_cell, iter_entries,
                 default_cols: int = 12, copyright: str = "hextrans",
                 argv=None):
-    """Run argparse, bake atlas + .dat for one ground family.
+    """Bake the atlas and the `.dat` of one ground family: what the
+    `build_pakset.py` of each calls, with its options from `argv`.
 
-    Each per-asset `build_pakset.py` shrinks to a single call to this
-    helper plus its asset-specific `HEADER_DOC` template,
-    `render_cell` callback, and `iter_entries` callback.  Common
-    boilerplate (CLI, output-dir resolution, atlas write, .dat
-    header / per-line emission, stderr summary) lives here.
-
-    Args:
-        script_path: caller's `Path(__file__).resolve()`.  Used to
-            derive the default `--out-dir` (the script's own
-            directory — the deliverable lives co-located with the
-            renderer) and the relative path shown in the stderr
-            summary.
-        asset_name: filename basename for the deliverable
-            (`borders`, `marker`, `texture_lightmap`, …).  Usually
-            equal to `script_path.parent.name` (the co-location
-            convention) but may differ for multi-flavor families
-            that bake several deliverables from one script (e.g.
-            `back_wall` baking `back_wall.{png,dat}` and
-            `back_wall_fundament.{png,dat}`).
-        obj_name: pakset `Name=…` field
-            (`Borders`, `Marker`, `LightTexture`, `ShoreTrans`, …).
-        header_doc: per-asset doc paragraph for the .dat header,
-            inserted between the auto-generated boilerplate and
-            `Obj=ground`.  Each input line gets a `# ` prefix; blank
-            lines become `#`.  The string is `.format()`-substituted
-            with `n_entries` and `n_slots` available.
-        render_cell: `callable(*render_args, geom) -> HxWx4 ndarray`.
-            The `render_args` tuple comes from `iter_entries` — for
-            slope-keyed callers via `slope_keyed_entries` it's
-            `(slope, half)`, for `corner_atom_entries` it's
-            `(slope, corner_mask)`.
-        iter_entries: `callable(geom) -> iterable[(dat_typ, dat_stage,
-            render_args, comment)]`.  One yield per atlas cell; the
-            cell is placed in row-major emission order at
-            `(idx // cols, idx % cols)`.  Slope-keyed callers pass
-            `slope_keyed_entries(halves)`; new families write their
-            own.
-        copyright: the authors, the original's first in a remake.
-    """
+    `asset_name` names the files, `<asset_name>.png` and `.dat`, next to
+    `script_path` unless `--out-dir` says otherwise.  `header_doc` heads the
+    `.dat` as a comment, `{n_entries}` and `{n_slots}` filled in.
+    `iter_entries(geom)` yields `(dat_typ, dat_stage, render_args, comment)`
+    for each cell in atlas order (for slopes, `slope_keyed_entries`), and
+    `render_cell(*render_args, geom=geom)` draws it.  `copyright` lists the
+    authors, the original's first in a remake."""
     p = argparse.ArgumentParser()
     p.add_argument("--w", type=int, default=DEFAULT_W,
                    help=f"raster tile width (default {DEFAULT_W})")
@@ -802,8 +772,6 @@ def bake_pakset(*, script_path: Path, asset_name: str, obj_name: str,
     entries = list(iter_entries(geom))
     n_entries = len(entries)
     rows = (n_entries + args.cols - 1) // args.cols
-    cell_w, cell_h = geom.w, geom.h
-    atlas = np.zeros((rows * cell_h, args.cols * cell_w, 4), dtype=np.uint8)
 
     n_slots = max((dat_typ for dat_typ, _, _, _ in entries), default=0) + 1
     doc_body = header_doc.format(n_entries=n_entries,
@@ -826,27 +794,11 @@ def bake_pakset(*, script_path: Path, asset_name: str, obj_name: str,
         "",
     ]
 
-    for idx, (dat_typ, dat_stage, render_args, comment) in enumerate(entries):
-        r, c = divmod(idx, args.cols)
-        cell = render_cell(*render_args, geom=geom)
-        atlas[r * cell_h:(r + 1) * cell_h,
-              c * cell_w:(c + 1) * cell_w] = cell
-        dat_lines.append(
-            f"Image[{dat_typ}][{dat_stage}]={asset_name}.{r}.{c}\t# {comment}"
-        )
+    refs = bake_atlas(args.out_dir / f"{asset_name}.png", [
+        render_cell(*render_args, geom=geom)
+        for _, _, render_args, _ in entries], args.cols)
+    dat_lines += [f"Image[{dat_typ}][{dat_stage}]={ref}\t# {comment}"
+                  for (dat_typ, dat_stage, _, comment), ref
+                  in zip(entries, refs)]
     dat_lines.append("")
-
-    png_path = args.out_dir / f"{asset_name}.png"
-    dat_path = args.out_dir / f"{asset_name}.dat"
-    from PIL import Image
-    Image.fromarray(atlas, mode="RGBA").save(str(png_path))
-    dat_path.write_text("\n".join(dat_lines))
-
-    rel_root = script_path.parents[3]
-    print(f"build_pakset.py: wrote {n_entries} cells into "
-          f"{png_path.relative_to(rel_root)} "
-          f"({args.cols}x{rows} atlas, {atlas.shape[1]}x{atlas.shape[0]} px)",
-          file=sys.stderr)
-    print(f"build_pakset.py: wrote .dat with {n_entries} entries -> "
-          f"{dat_path.relative_to(rel_root)}",
-          file=sys.stderr)
+    (args.out_dir / f"{asset_name}.dat").write_text("\n".join(dat_lines))

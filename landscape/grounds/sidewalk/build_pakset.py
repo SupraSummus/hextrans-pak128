@@ -9,9 +9,6 @@ and the per-asset doc paragraph that goes into the .dat header.
 
 Run:
     python3 -m landscape.grounds.sidewalk.build_pakset
-
-Re-running this script should produce a byte-identical diff against
-the committed PNG/.dat (a future CI check will enforce that).
 """
 
 from __future__ import annotations

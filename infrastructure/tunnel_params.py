@@ -848,15 +848,13 @@ def _cell(params: TunnelParams, turn: float, layer: str, winter: bool
 def _bake(params: TunnelParams, root: Path) -> list[str]:
     lines = []
     for season, suffix in enumerate(("", WINTER)):
-        stem, entries = f"{params.name}_hex{suffix}", []
-        for row, layer in enumerate(("front", "back")):
-            for col, (edge, turn) in enumerate(HEX_TURNS.items()):
-                key = f"{layer.title()}Image[{edge}][{season}]"
-                entries.append((key, partial(
-                    _cell, params, turn, layer, season == 1)))
-                lines.append(f"{key}={stem}.{row}.{col}")
-        bake_atlas(out_png=root / f"{stem}.png", entries=entries,
-                   cols_per_row=len(HEX_TURNS))
+        cells = {f"{layer.title()}Image[{edge}][{season}]":
+                 _cell(params, turn, layer, season == 1)
+                 for layer in ("front", "back")
+                 for edge, turn in HEX_TURNS.items()}
+        refs = bake_atlas(root / f"{params.name}_hex{suffix}.png",
+                          cells.values(), len(HEX_TURNS))
+        lines += [f"{key}={ref}" for key, ref in zip(cells, refs)]
     return lines
 
 
