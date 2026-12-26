@@ -18,10 +18,9 @@ from functools import partial
 import numpy as np
 
 from .building_kit import AMBIENT
-from .livery import render_owned
-from .render import LIT, HexCamera, Material, Model
+from .render import LIT, HexCamera, Material, Model, render
 from .solids import Frame, add_face
-from .special_colours import LAMP_GREEN, LAMP_RED, LAMP_YELLOW
+from .special_colours import LAMP_GREEN, LAMP_RED, LAMP_YELLOW, OWNER
 from .square_diff import View
 from .way import (
     HEX_CORNERS, RIBI_BIT_NAMES, edge_frame, edge_midpoint, ribi_label,
@@ -240,7 +239,7 @@ def _cells(name, states, build, sides, image="image"):
     for state in range(states):
         for key, fr in sides:
             yield name, f"{image}[{key}][{state}]", \
-                render_owned(build(state, fr), CAMERA)
+                render(build(state, fr), CAMERA, exact=OWNER)
 
 
 def axis_views(path: str, build) -> list:

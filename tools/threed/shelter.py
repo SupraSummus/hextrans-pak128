@@ -13,8 +13,8 @@ import numpy as np
 from PIL import Image
 
 from .building import fade, tile_centre
-from .livery import owned
 from .render import Model, render
+from .special_colours import SHOWN
 
 
 def append(model: Model, part: Model, layer: str) -> None:
@@ -43,7 +43,7 @@ def _over(*images) -> np.ndarray:
 
 def _draw(model: Model, camera, ground) -> dict[str, np.ndarray]:
     def part(layer, **kw):
-        return render(model, camera, layer_filter=layer, **kw)
+        return render(model, camera, layer, exact=SHOWN, **kw)
     return {"back": _over(part("floor", ground=ground),
                           part("house", plan_keep=lambda wx, wy: wy >= 0)),
             "front": _over(part("house", plan_keep=lambda wx, wy: wy < 0),
@@ -53,31 +53,27 @@ def _draw(model: Model, camera, ground) -> dict[str, np.ndarray]:
 def layers(model: Model, camera) -> dict[str, np.ndarray]:
     """Back and front image of a `joined` model, the owner's colours in
     it exact."""
-    def draw(camera):
-        out = _draw(model, camera, ground=True)
-        fade(out["back"], camera)
-        return out
-    return owned(draw, camera)
+    out = _draw(model, camera, ground=True)
+    fade(out["back"], camera)
+    return out
 
 
 def wide_layers(model: Model, camera, ground) -> dict[str, np.ndarray]:
     """`layers` that are not cut to the tile, but drawn on over the
     corners of those round it, as far as the cell goes; with the shadow
     on the `ground` (see `render`)."""
-    def draw(camera):
-        out = _draw(model, camera, ground=ground)
-        cx, cy = camera.centre
-        for dx, dy in ((0, 1), (1, 0), (0, -1), (-1, 0), (1, -1), (-1, 1)):
-            x, y = tile_centre(dx, dy)
-            beside = _draw(model, replace(camera, centre=(cx + x, cy + y)),
-                           ground=ground)
-            right, down = round(x * 64), round(-y * 64 / 3 ** 0.5)
-            for layer, im in beside.items():
-                im = _shifted(im, right, down)
-                out[layer] = _over(*((im, out[layer]) if y > 0 else
-                                     (out[layer], im)))
-        return out
-    return owned(draw, camera)
+    out = _draw(model, camera, ground=ground)
+    cx, cy = camera.centre
+    for dx, dy in ((0, 1), (1, 0), (0, -1), (-1, 0), (1, -1), (-1, 1)):
+        x, y = tile_centre(dx, dy)
+        beside = _draw(model, replace(camera, centre=(cx + x, cy + y)),
+                       ground=ground)
+        right, down = round(x * 64), round(-y * 64 / 3 ** 0.5)
+        for layer, im in beside.items():
+            im = _shifted(im, right, down)
+            out[layer] = _over(*((im, out[layer]) if y > 0 else
+                                 (out[layer], im)))
+    return out
 
 
 def _shifted(im, right, down) -> np.ndarray:

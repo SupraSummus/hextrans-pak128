@@ -5,13 +5,6 @@ Open debt for the pak 3D-modelling work;
 
 ## Open
 
-**Drawing every lit image comes near the six hours GitHub gives a job.**
-It took up to 4 h 53 min in December 2026.
-`redraw.yml` does it every day,
-and the build after a change to the shared renderer.
-Next move: when a run is cut off,
-split the bakers of `tools/bake_all.py` over several jobs.
-
 **Unused pak128 sheets lie in `infrastructure/`.**
 `tools/threed/icons.py` cuts the icons and cursors from the hex sheets,
 so no `.dat` names 238 of the PNGs left there, 47 MB of them.
@@ -116,12 +109,6 @@ were corner buildings in pak128, and the measuring leaves them out:
 on a hex layouts 4 and 5 are two of the six sides, and 6 and 7 repeat 0 and 1.
 Next move: find out whether the engine could ask for a corner building
 where two roads meet, before anything is drawn.
-
-**What bears the owner's colours is drawn twice.**
-`livery.owned` renders a model again in full light only to find its paint:
-every way, bridge and stop.
-Next move: let `render` return the paint of the pixels it draws with the image,
-which `_Samples.rgb` already holds, and keep both in the cache.
 
 **What the measured vehicles miss.**
 `tools.threed.sprite_diff` lists them by family, the worst first.
@@ -228,15 +215,6 @@ over the left back tower (`road_water_crossings/hex_drawbridges/`),
 which is in the back image.
 Next move: draw that tower in the front image,
 and see in game whether it then hides what drives over the bridge.
-
-**render.py projection vs canonical engine math.** Rasterizer uses
-`YAW=45°`, `ELEV=29.5°` hardcoded, both empirically calibrated
-against the flat tile. The canonical math is
-`screen_x = (tile_x-tile_y)*W/2`, `screen_y = (tile_x+tile_y)*W/4`
-(`viewport.cc::get_screen_coord`); a 30° elevation gives a 2:1
-dimetric exactly. Cross-check that the rasterizer reproduces the
-engine projection bit-for-bit, not just close enough — pick this
-up before scaling to many assets where rounding errors compound.
 
 **Ten monuments, two level crossings, two menus and the tool cursors
 don't say who drew the original.**

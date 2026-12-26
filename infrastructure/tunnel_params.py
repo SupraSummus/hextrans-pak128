@@ -53,14 +53,14 @@ from tools.threed import viaduct as vd
 from tools.threed.bespoke import bake_atlas
 from tools.threed.building_kit import AMBIENT, rewrite_images
 from tools.threed.hex_synth import hash_noise01
-from tools.threed.livery import render_owned
 from tools.threed.old_sheets import REPO
 from tools.threed.render import (
     GROUND, LIT, SQUARE_VIEW, HexCamera, Model, SquareCamera,
-    engine_z_per_step, face_shade, hex_view,
+    engine_z_per_step, face_shade, hex_view, render,
 )
 from tools.threed.snow import ON_WAYS, drift, snowed, whitened
 from tools.threed.solids import Frame, add_block, add_face
+from tools.threed.special_colours import OWNER
 from tools.threed.square_diff import View
 from tools.threed.stonework import (
     BRICK, CONCRETE, DARK_RUBBLE, PLINTH, RUBBLE, TRIM, Stone)
@@ -849,8 +849,9 @@ def square_views(tunnels, root: Path) -> list[View]:
 def _cell(params: TunnelParams, turn: float, layer: str, winter: bool
           ) -> np.ndarray:
     camera = HexCamera()
-    return render_owned(build_portal(
-        params, HEX, turn, hex_view(camera.geom), winter), camera, layer)
+    return render(build_portal(
+        params, HEX, turn, hex_view(camera.geom), winter), camera, layer,
+        exact=OWNER)
 
 
 def _bake(params: TunnelParams, root: Path) -> list[str]:
