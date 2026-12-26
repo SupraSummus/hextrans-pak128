@@ -113,7 +113,7 @@ roof = {kind = "hip", high = 60, eaves = 0, paint = "slate", trim = "black"}
 [COM_10_12]
 ground = "cobbles"
 wall = {at = [19, -17], wide = 25, deep = 29, high = 11, paint = "wall"}
-mast = {at = [-4, -10], high = 68, w = 7, apart = 5, braced = true, paint = "moss"}
+mast = {at = [-4, -10], high = 68, wide = 7, apart = 5, braced = true, paint = "moss"}
 drum = {kind = "body", at = [-4, -10], wide = 8, foot = 55, high = 9, paint = "red"}
 flue = {at = [-4, -10], foot = 68, wide = 1, high = 19, paint = "pink"}
 dish = {at = [15, -16], foot = 9, facing = 30, wide = 19}

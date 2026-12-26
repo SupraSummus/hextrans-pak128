@@ -863,7 +863,12 @@ house = {at = [-8, 1], storeys = 3}
 ground = "cobbles"
 block_front = {at = [-3, 32], wide = 13, deep = 5, foot = [14, 28, 42], high = 5, paint = "khaki"}
 block_right = {at = [25, 10], wide = 5, deep = 16, foot = [14, 28, 42], high = 5, paint = "khaki"}
-block_back = {at = [25, -20.5], wide = 5, deep = 10, foot = [14, 28, 42], high = 5, paint = "khaki"}
+block_back.at = [25, -20.5]
+block_back.wide = 5
+block_back.deep = 10
+block_back.foot = [14, 28, 42]
+block_back.high = 5
+block_back.paint = "khaki"
 bush = {at = [[10, -10], [25.5, 13], [26, 22], [-6, 31.5]], high = 7, wide = 8}
 
 [RES_05_27.paints]

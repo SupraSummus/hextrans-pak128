@@ -20,17 +20,17 @@ of the plot, a side or corner of it such as "back left", or a list of those;
 A body is `wide` along the front, `deep` and `high`, or it has `storeys`,
 each `storey` high, over a `plinth`; it stands on the ground, or `on` another.
 What is on it are its `FITTINGS`, a later one over an earlier.  Those in rows
-say for each side how many there are, evenly spread, or a list of their
-places from its left end; `low` and `high` are counted from each of the
-`floors`: "ground", "upper", "top" or, if not said, all.
+say for each side, for its "faces", its "sides" or "all" its walls, how many
+there are, evenly spread, or a list of their places from its left end; `low`
+and `high` are counted from each of the `floors`: "ground", "upper", "top" or,
+if not said, all.
 
 Paints are the names in `paints`, those of `PAINTS`, or `[r, g, b]`, as they
 look in full sun.  `like` takes over all that is not said, table by
-table; `false` drops a part.
+table, for a building, a part or a fitting; `false` drops one.
 """
 from __future__ import annotations
 
-import inspect
 from functools import partial
 from itertools import product
 from pathlib import Path
@@ -38,9 +38,10 @@ from pathlib import Path
 import numpy as np
 
 from cityhouses.bodies import (
-    PX, ROWS, SIDES, UP, bodies, each_body, stem)
+    ROWS, SIDES, bodies, each_body, stem)
 from tools.threed import city, city_things, named
 from tools.threed.building_kit import APRON, WHITEST
+from tools.threed.city import PX, UP
 from tools.threed.plot import PLOT, wall_sign
 from tools.threed.props import motorcar, text_width
 from tools.threed.render import Model
@@ -126,14 +127,13 @@ class Plot:
 
 # --- On the ground -----------------------------------------------------------
 
-GROUND = {"cobbles": "cobbles", "yard": "asphalt", "asphalt": "asphalt",
-          "path": "cobbles", "lawn": "grass", "grass": "grass",
-          "field": "dirt", "earth": "dirt", "sand": "dirt", "bed": "dirt",
-          "pool": "water", "slabs": "asphalt"}
-ON_GROUND = {"path": "cobbles", "yard": "asphalt", "lawn": "grass",
-             "field": "earth", "bed": "earth", "pool": "water"}
-
-
+# How each looks, one of the `LAID`, and its paint.
+GROUND = {"cobbles": ("cobbles", "cobbles"), "path": ("cobbles", "cobbles"),
+          "asphalt": ("asphalt", "asphalt"), "yard": ("asphalt", "asphalt"),
+          "slabs": ("asphalt", "slabs"), "grass": ("grass", "grass"),
+          "lawn": ("grass", "grass"), "earth": ("dirt", "earth"),
+          "field": ("dirt", "earth"), "bed": ("dirt", "earth"),
+          "sand": ("dirt", "sand"), "pool": ("water", "water")}
 ICE = 176, 192, 200
 
 
@@ -177,12 +177,13 @@ def area(plot: Plot, k, kind, closed=True):
     """Ground of its own `paint`, over what is under it; one that is `closed`
     ends there, and does not go on to the edges of the hex."""
     wide, deep = k.get("wide", 63), k.get("deep", 63)
-    paint = plot.paint(k.get("paint", ON_GROUND.get(kind, kind)))
+    laid, paint = GROUND[kind]
+    paint = plot.paint(k.get("paint", paint))
     for a, b in plot.spots(k.get("at", [0, 0]), wide, deep):
         plot.layer += 1
         lay(plot, plot.plan(
             a - wide / 2, a + wide / 2, b - deep / 2, b + deep / 2),
-            0.01 + 4e-4 * plot.layer, paint, GROUND[kind], closed)
+            0.01 + 4e-4 * plot.layer, paint, laid, closed)
 
 
 def fence(plot: Plot, k, kind):
@@ -298,88 +299,50 @@ def put(model, part: Model, up):
 # --- Things ------------------------------------------------------------------
 
 SNOWY = {"tank", "table", "awning", "statue", "boulder", "bench", "bridge",
-         "silo", "water_tower"}             # snow lies on them
-UPRIGHT = {"rise", "floor", "hook"}     # measures of a thing in height, and
-ACROSS = {"w", "jib", "back"}               # along the ground
-PAINTED = {"stain", "cap", "legs", "post", "water", "cab", "load", "hair",
-           "rail", "top"}
-USUAL = {"flue": {"cowl": False, "taper": 1, "wide": 4}}
+         "silo", "turned", "water_tower"}       # snow lies on them
+# What the words of a thing measure; the others are taken as they are.
+UNITS = {**dict.fromkeys(("high", "rise", "floor", "hook"), UP),
+         **dict.fromkeys(("wide", "deep", "long", "apart", "jib", "back"), PX)}
+PAINTED = {"paint", "stain", "cap", "legs", "post", "water", "cab", "load",
+           "hair", "rail", "top", "seam"}
+
+
+def told(plot: Plot, word, v):
+    """What `word = v` in a description means to one of `city_things`."""
+    if word in UNITS:
+        return v * UNITS[word]
+    if word in PAINTED:
+        return plot.paint(v)
+    if word == "paints":
+        return [plot.paint(p) for p in v]
+    if word == "facing":
+        return turn(v)
+    if word == "ends":      # the other places it goes to
+        return [(b * PX, a * PX, *(z * UP for z in up)) for a, b, *up in v]
+    if word == "profile":
+        return [(wide * PX, high * UP) for wide, high in v]
+    return v
 
 
 def thing(plot: Plot, k, kind):
-    """One of `city_things`, its measures in pixels, at each `at`; `ends` are
-    the other places a pipe or a fence goes to, `[right, front, high]`."""
-    k = USUAL.get(kind, {}) | k
-    draw = getattr(city_things, kind)
-    takes = inspect.signature(draw).parameters
-    wide, foot = k.get("wide"), plot.foot(k)
-    how = {q: v * UP if q in UPRIGHT else v * PX if q in ACROSS else
-           plot.paint(v) if q in PAINTED else v for q, v in k.items()
-           if q in takes and q != "at"}
-    if wide and "r" in takes:
-        how["r"] = wide / 2 * PX
-    elif wide and "size" in takes:
-        how["size"] = (k["deep"] * PX, wide * PX) if "deep" in k \
-            else wide * PX
-    if "apart" in k:
-        how["pitch"] = k["apart"] * PX
-    if "long" in k:
-        how["length" if "length" in takes else "size"] = k["long"] * PX
-    if "high" in k:
-        how["h"] = k["high"] * UP
-    if "facing" in k or "turn" in takes and \
-            takes["turn"].default is inspect.Parameter.empty:
-        how["turn"] = turn(k.get("facing", 0))
-    if "paint" in k:
-        how["colour"] = plot.paint(k["paint"])
-    if "paints" in k:
-        how["colours"] = [plot.paint(p) for p in k["paints"]]
-    if "ends" in k:
-        ends = [(b * PX, a * PX, *(z * UP for z in up))
-                for a, b, *up in k["ends"]]
-        how |= {"points": ends} if "points" in takes else {"to": ends[0]}
+    """One of `city_things` at each `at`."""
+    draw = city_things.KINDS[kind]
     if kind not in SNOWY:
         draw = kept_clear(draw)
+    how = {word: told(plot, word, v) for word, v in k.items()
+           if word not in ("at", "foot", "on", "kind")}
     for a, b in plot.spots(k["at"]):
-        draw(plot.model, plot.fr, (b * PX, a * PX), foot * UP, **how)
-
-
-def turned(plot: Plot, k, kind):
-    """Round, its `profile` `[wide, high]` from the foot up, in a paint or one
-    for each stretch, with so many `seams` of the paint `seam` up it."""
-    n = len(k["profile"]) - 1
-    paints = k.get("paints") or [k["paint"]] * n
-    for a, b in plot.spots(k["at"]):
-        city_things.turned(
-            plot.model, plot.fr, (b * PX, a * PX), plot.foot(k) * UP,
-            profile=[(w / 2 * PX, h * UP) for w, h in k["profile"]],
-            colours=[plot.paint(p) for p in paints],
-            ribs=(k["seams"], PX, plot.paint(k["seam"])) if "seams" in k
-            else None)
-
-
-def stones(plot: Plot, k, kind):
-    for i, (a, b) in enumerate(plot.spots(k["at"])):
-        size = k["wide"] * (1 - 0.15 * (i % 3))
-        paint = plot.paint(k.get("paint", "stone"))
-        city_things.boulder(
-            plot.model, plot.fr, (b * PX, a * PX), 0,
-            size=(size * PX, 0.9 * size * PX), h=0.7 * size * PX,
-            colour=paint, top=paint, turn=50 * i)
+        draw(plot.model, plot.fr, (b * PX, a * PX), plot.foot(k) * UP, **how)
 
 
 def parasols(plot: Plot, k, kind):
     """Each over a table."""
     one, other = k["paints"]
-    foot = plot.foot(k)
-    for a, b in plot.spots(k["at"]):
-        turned(plot, {"at": [a, b], "foot": foot,
-                      "paints": ["iron", one, other, one],
-                      "profile": [[1, 0], [1, 7], [12, 7], [6, 9], [1, 10]]},
-               kind)
-        city_things.table(plot.model, plot.fr, (b * PX, a * PX), foot * UP,
-                          size=(8 * PX, 8 * PX), turn=0,
-                          colour=plot.paint("wood"))
+    k = {word: k[word] for word in ("at", "foot", "on") if word in k}
+    thing(plot, k | {
+        "paints": ["iron", one, other, one],
+        "profile": [[1, 0], [1, 7], [12, 7], [6, 9], [1, 10]]}, "turned")
+    thing(plot, k | {"wide": 8, "deep": 8, "paint": "wood"}, "table")
 
 
 def lamps(plot: Plot, k, kind):
@@ -504,35 +467,14 @@ def tractor(plot: Plot, k, kind):
                        k["cab"])
 
 
-def water_tower(plot: Plot, k, kind):
-    """A tank `wide` from `floor` to `high` on four splayed legs, a ladder up
-    its front."""
-    r, legs = k["wide"] / 2 * PX, plot.paint(k["legs"])
-    for a, b in plot.spots(k["at"]):
-        city_things.water_tower(
-            plot.model, plot.fr, (b * PX, a * PX), 0, r=r,
-            h=k["high"] * UP, floor=k["floor"] * UP, rise=0.45 * r,
-            colour=plot.paint(k["paint"]), leg=2.4 * PX, foot=0.92 * r,
-            deck=(0.88 * r, legs, True, False), legs=legs,
-            shaft=(3 * PX, plot.paint("soot")))
-        edge = b + k["wide"] / 2
-        for q in (-1.5, 1.5):
-            plot.block(a + q - 0.4, a + q + 0.4, edge, edge + 0.8, 0,
-                       k["high"], k["legs"])
-        for z in range(2, int(k["high"]), 3):
-            plot.block(a - 1.5, a + 1.5, edge, edge + 0.6, z, z + 0.7,
-                       k["legs"])
-
-
 KINDS = {**dict.fromkeys(city_things.KINDS, thing),
          **dict.fromkeys(GROUND, area), **dict.fromkeys(TREES, trees),
          **dict.fromkeys(("block", "post", "beam", "slab", "panel", "step"),
                          block),
          "antenna": antenna, "shrub": shrub, "sign": sign, "palings": palings,
          "fence": fence, "hedge": fence, "wall": fence, "cars": cars,
-         "car": cars, "stones": stones, "parasols": parasols,
-         "lamps": lamps, "turned": turned, "porch": porch, "steps": steps,
-         "tractor": tractor, "water_tower": water_tower}
+         "car": cars, "parasols": parasols, "lamps": lamps, "porch": porch,
+         "steps": steps, "tractor": tractor}
 
 
 def feet(k):

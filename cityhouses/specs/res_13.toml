@@ -213,7 +213,13 @@ paints = {brick = [178, 95, 42]}
 [RES_13_46]
 like = "RES_11_46"
 paints = {wall = [130, 130, 90], rim = [180, 175, 180]}
-upper = {windows_middle = {front = 1, sides = 1, wide = 14, low = 6, high = 11, rim = "rim", panes = 3}}
+upper.windows_middle.front = 1
+upper.windows_middle.sides = 1
+upper.windows_middle.wide = 14
+upper.windows_middle.low = 6
+upper.windows_middle.high = 11
+upper.windows_middle.rim = "rim"
+upper.windows_middle.panes = 3
 annex_front = {windows = {panes = 2}}
 
 [RES_13_60]

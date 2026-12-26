@@ -638,7 +638,12 @@ steel = [130, 125, 135]
 [IND_06_18.house]
 at = [2, -7]
 windows_wide = {front = [34], high = 5, paint = "yellow"}
-windows_gate_back = {back = [34], wide = 14, low = -5, high = 9, paint = "yellow", floors = "ground"}
+windows_gate_back.back = [34]
+windows_gate_back.wide = 14
+windows_gate_back.low = -5
+windows_gate_back.high = 9
+windows_gate_back.paint = "yellow"
+windows_gate_back.floors = "ground"
 windows_gate = {faces = [8], wide = 14, low = -5, high = 9, paint = "steel", floors = "ground"}
 stripe_top = {low = 17, high = 19}
 
@@ -684,7 +689,7 @@ kind = "piping"
 at = [[-21, 22], [-21, -20]]
 foot = 8
 ends = [[0, 22, 28]]
-w = 1
+wide = 1
 paint = "steel"
 
 [IND_06_27.brace_right]
@@ -692,7 +697,7 @@ kind = "piping"
 at = [21, 22]
 foot = 8
 ends = [[0, 22, 28]]
-w = 1
+wide = 1
 paint = "steel"
 
 [IND_06_27.brace_high]
@@ -700,7 +705,7 @@ kind = "piping"
 at = [-21, 22]
 foot = 29
 ends = [[0, 22, 45]]
-w = 1
+wide = 1
 paint = "steel"
 
 [IND_06_27.brace_high_right]
@@ -708,7 +713,7 @@ kind = "piping"
 at = [21, 22]
 foot = 29
 ends = [[0, 22, 45]]
-w = 1
+wide = 1
 paint = "steel"
 
 [IND_06_27.brace_side]
@@ -716,7 +721,7 @@ kind = "piping"
 at = [21, 22]
 foot = 8
 ends = [[21, 1, 28]]
-w = 1
+wide = 1
 paint = "steel"
 
 [IND_06_27.brace_back]
@@ -724,7 +729,7 @@ kind = "piping"
 at = [21, -20]
 foot = 8
 ends = [[21, 1, 28]]
-w = 1
+wide = 1
 paint = "steel"
 
 [IND_06_27.brace_side_high]
@@ -732,7 +737,7 @@ kind = "piping"
 at = [21, 22]
 foot = 29
 ends = [[21, 1, 45]]
-w = 1
+wide = 1
 paint = "steel"
 
 [IND_06_27.brace_back_high]
@@ -740,7 +745,7 @@ kind = "piping"
 at = [21, -20]
 foot = 29
 ends = [[21, 1, 45]]
-w = 1
+wide = 1
 paint = "steel"
 
 [IND_06_30]

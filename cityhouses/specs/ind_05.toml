@@ -203,7 +203,7 @@ roof = {kind = "shed", side = "front", high = 4}
 ground = "cobbles"
 annex = {at = [25, 15], wide = 10, deep = 8, high = 12, deck = "wall"}
 chimney = {at = [25, -19], high = 77, paint = "red", wide = 6}
-piping = {at = [-7, 25], foot = 8, paint = "silver", ends = [[2, 25, 3], [7, 18, 3]], w = 3}
+piping = {at = [-7, 25], foot = 8, paint = "silver", ends = [[2, 25, 3], [7, 18, 3]], wide = 3}
 basin = {at = [-9, -12], high = 18, paint = "slabs", wide = 28, water = "olive"}
 
 [IND_05_08.paints]
@@ -551,7 +551,7 @@ kind = "piping"
 at = [22, 12]
 foot = 2
 ends = [[29, 12, 2], [29, 6, 14], [29, -22, 14]]
-w = 4
+wide = 4
 paint = "silver"
 
 [IND_05_15.house]
@@ -735,7 +735,7 @@ at = [14, 14]
 foot = 4
 paint = "yellow"
 ends = [[26, 14, 4], [26, -10, 4]]
-w = 2
+wide = 2
 
 [IND_05_19]
 ground = "grass"
@@ -972,7 +972,7 @@ roof = 0.12
 at = [[1, 9], [18, -18], [-19, -17]]
 foot = 49
 ends = [[-2, -8, 63]]
-w = 2
+wide = 2
 paint = "pipe"
 
 [IND_05_26]
@@ -1062,20 +1062,20 @@ roof = 0.7
 at = [5, 30]
 foot = 4
 ends = [[24, 30, 4], [24, 14, 4], [12, 14, 4]]
-w = 2
+wide = 2
 paint = "yellow"
 
 [IND_05_27.piping_back]
 at = [-14, -20]
 foot = 10
 ends = [[2, -20, 10], [2, -12, 10]]
-w = 2
+wide = 2
 paint = "yellow"
 
 [IND_05_28]
 like = "IND_05_27"
 paints = {}
-piping_left = {at = [-14, 16.5], foot = 8, paint = "yellow", ends = [[-2, 16.5, 8]], w = 2}
+piping_left = {at = [-14, 16.5], foot = 8, paint = "yellow", ends = [[-2, 16.5, 8]], wide = 2}
 
 [IND_05_29]
 ground = "cobbles"

@@ -109,7 +109,12 @@ ledge = false
 at = [14, -12]
 wide = 24
 windows = {sides = [23], shutters = "dark_red", right = false, back = false}
-windows_back = {back = [9, 21], low = 10, high = 18, rim = "frame", panes = 1, shutters = "dark_red"}
+windows_back.back = [9, 21]
+windows_back.low = 10
+windows_back.high = 18
+windows_back.rim = "frame"
+windows_back.panes = 1
+windows_back.shutters = "dark_red"
 brick = {paint = "pale_grey", share = 0.3}
 gable = false
 ledge = false

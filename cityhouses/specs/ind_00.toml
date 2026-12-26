@@ -349,7 +349,7 @@ parapet = {paint = "wall", high = 2}
 at = [4, 11]
 foot = 48
 ends = [[4, 11, 52], [20, 7, 52], [20, 7, 36], [20, -6, 36]]
-w = 3
+wide = 3
 paint = "rim"
 
 [IND_00_18]
@@ -459,7 +459,7 @@ roof = 0.07
 at = [-21, -20]
 foot = 38
 ends = [[-21, -20, 43], [12, -20, 43], [12, -20, 38]]
-w = 2
+wide = 2
 paint = "slabs"
 
 [IND_00_22]
@@ -550,7 +550,7 @@ kind = "piping"
 at = [-30, -13]
 foot = 0
 ends = [[-30, -13, 36], [-4, -13, 36]]
-w = 2.5
+wide = 2.5
 paint = "iron"
 
 [IND_00_28.house]

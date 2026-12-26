@@ -301,7 +301,7 @@ facing = "back"
 paint = "yellow"
 jib = 38
 back = 22
-w = 3
+wide = 3
 hook = 24
 
 [IND_10_16]
