@@ -15,6 +15,7 @@ A part is `[paint, back, front]`, with a dict of what it has besides:
 `wheel`         it is round seen from the side
 `vessel`        it is round from everywhere, with a paint of several shades
                 from dark to light; "can" if as wide below as in the middle
+`word`          it is a word on the flank `p` from the middle, not a hull
 
 in pixels of pak128's side view, where the numbers can be read off.
 A paint of several shades is of grains.  What is painted `load`, or has a
@@ -51,6 +52,11 @@ def box(paint, s0, s1, wide, z0, z1, **more):
 def vessel(paint, s, long, wide, z0, z1, kind="ball", **more):
     return box(paint, s - long / 2, s + long / 2, wide, z0, z1, vessel=kind,
                **more)
+
+
+def text(paint, word, s, z, p, **more):
+    """The `word` along both sides, its middle at `s`, its foot at `z`."""
+    return box(paint, s, s, 0, z, z, word=word, p=p, **more)
 
 
 def axles(s, d, p, row=(1, 0), paints=("tyre", "hub")):
@@ -157,8 +163,12 @@ def put(m: Body, parts) -> None:
     pick = Random(1)
     for part in parts:
         paint = part[0]
+        word = part[-1].get("word") if isinstance(part[-1], dict) else None
         for rings in hulls(part):
             back, front = rings[0], rings[-1]
+            if word:
+                m.write(word, *back[0], paint)
+                continue
             if len(rings) > 2:
                 shades = Shades(map(tuple, np.atleast_2d(paint).tolist()))
                 for low, high in zip(rings, rings[1:]):

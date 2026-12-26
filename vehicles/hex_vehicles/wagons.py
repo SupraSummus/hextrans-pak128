@@ -3,20 +3,15 @@ written as the lorries are (`lorries.py`): wheels, a frame and what is on it.
 `fit.py` keeps the light and the paints it finds in `specs/wagons.json`."""
 from __future__ import annotations
 
-from itertools import product
-
 from tools.threed.special_colours import PLAYER
 
 from .decks import PAINTS, cars, decks
-from .parts import box, drum, vessel
+from .parts import box, drum, text, vessel
 from .shapes import GREY, balls, made, on, shape, shine, tank, wheels
 
 BLUE, _ = PLAYER                # from the darkest
 BLACK = (0, 0, 0)
 BROWN = (92, 60, 52)
-LETTERS = {"M": ("#   #", "## ##", "# # #", "#   #", "#   #"), "I": ("#",) * 5,
-           "L": ("#  ",) * 4 + ("###",),
-           "K": ("# #", "## ", "#  ", "## ", "# #")}
 
 
 def boxed(*at, half=2.6):
@@ -29,20 +24,6 @@ def boxed(*at, half=2.6):
 
 def bogies(*at):
     return boxed(*(s + way * 2.4 for s in at for way in (-1, 1)))
-
-
-def text(paint, word, middle, step, p, z):
-    """The `word` along either side, as who looks at that side reads it."""
-    out = []
-    for only, (i, letter) in product((1, -1), enumerate(word)):
-        at = middle - only * (i - (len(word) - 1) / 2) * step
-        for up, row in enumerate(LETTERS[letter][::-1]):
-            for k, dot in enumerate(row):
-                s = at - only * (k - (len(row) - 1) / 2) * 1.6
-                if dot == "#":
-                    out.append(box(paint, s - 0.8, s + 0.8, 1, z + 1.2 * up,
-                                   z + 1.2 * up + 1.2, p=p, only=only))
-    return out
 
 
 def small(s0, s1, *things):
@@ -223,7 +204,7 @@ SHAPES = [
           dome=(54, 56, 56), letters=(164, 84, 84)),
     shape(large(tank(-17.4, 24, 13, 3.4, 13.4),
                 shine(-16.4, 23, 13, 13.4, 10),
-                text("letters", "MILK", 3, 9.5, 6.1, 6.4),
+                text("letters", "MILK", 3, 6, 6.8),
                 box("cap", 1, 5, 4, 13, 14),
                 box("rail", -1, 1, 0.8, 13.4, 14.4, p=2, row=(2, 6)),
                 box("rail", 1.5, 4.5, 0.6, 4, 11, p=6.5, only=1),
