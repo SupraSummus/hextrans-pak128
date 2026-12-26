@@ -17,10 +17,10 @@ from .props import (
     along, forklift, lying_tank, person, ring_solid, shade, steel_tank, truck)
 from .render import METAL, SUN_DIR
 from .shaders import plaster, speckle_shader
-from .sculpture import both, sculpt
+from .sculpture import both, sculpt, stone_goddess
 from .snow import sweep
 from .solids import (
-    Frame, add_block, add_face, add_frustum, add_solid, add_spheroid)
+    Frame, add_block, add_face, add_frustum, add_solid)
 from .textures import stripes
 
 IRON = (74, 74, 72)
@@ -107,29 +107,6 @@ def boulder(model, fr: Frame, at, z, *, size, h, colour, top, turn=0.0):
 # height.  A paint is a share of the colour of the stone, or "skin", "hair" or
 # "gold".
 STATUES = {
-    # A god in a high crown, a cloak behind him, a sheaf on his shoulder.
-    "standing": [
-        (1.0, [*both([(0.03, 0.035, 0.02, 0.024), (0.0, 0.035, 0.05, 0.025),
-                      (0.0, 0.035, 0.28, 0.03), (0.0, 0.03, 0.5, 0.042)],
-                     [(0.0, 0.0, 0.79, 0.03), (0.0, 0.07, 0.765, 0.03)]),
-               [(0.0, 0.0, 0.5, 0.055), (0.0, 0.0, 0.58, 0.045),
-                (0.01, 0.0, 0.7, 0.062)],
-               [(0.0, 0.0, 0.8, 0.026), (0.02, 0.0, 0.86, 0.035),
-                (0.0, 0.0, 0.92, 0.032), (-0.01, 0.0, 0.985, 0.01)],
-               [(0.0, -0.08, 0.75, 0.027), (0.0, -0.1, 0.61, 0.023),
-                (0.07, -0.05, 0.54, 0.02)],
-               [(0.0, 0.08, 0.75, 0.027), (0.03, 0.105, 0.65, 0.023),
-                (0.07, 0.085, 0.76, 0.02)],
-               [(0.03, 0.085, 0.7, 0.02), (0.02, 0.09, 0.84, 0.027),
-                (0.02, 0.09, 0.93, 0.02)]]),
-        (0.85, both([(-0.03, 0.07, 0.72, 0.027), (-0.03, 0.08, 0.5, 0.028),
-                     (-0.03, 0.085, 0.24, 0.024)],
-                    [(0.0, 0.037, 0.88, 0.018), (0.0, 0.045, 0.8, 0.021)])),
-        (0.6, [[(0.045, -0.05, 0.53, 0.016), (0.062, 0.0, 0.5, 0.016),
-                (0.045, 0.05, 0.53, 0.016)],
-               [(0.05, 0.0, 0.5, 0.018), (0.035, 0.0, 0.22, 0.015)],
-               [(0.055, -0.03, 0.66, 0.012), (0.065, 0.0, 0.63, 0.012),
-                (0.055, 0.03, 0.66, 0.012)]])],
     # A woman whose robe winds about her, her torch held high.
     "torch": [
         (1.0, [[(0.0, 0.0, 0.0, 0.13), (0.0, 0.0, 0.25, 0.1),
@@ -206,7 +183,7 @@ STATUES = {
                [(0.0, -0.06, 0.835, 0.015), (0.16, 0.02, 0.835, 0.015)]])]}
 
 
-def statue(model, fr: Frame, at, z, *, h, colour, pose="standing", turn=0.0,
+def statue(model, fr: Frame, at, z, *, h, colour, pose, turn=0.0,
            hair=None, skin=(228, 190, 160)):
     """One of the `STATUES`, `h` high, looking `turn` degrees from the front.
     Snow lies on the stone table only."""
@@ -220,6 +197,11 @@ def statue(model, fr: Frame, at, z, *, h, colour, pose="standing", turn=0.0,
         cell=min(0.013, 0.045 * h), reach=min(0.04, 0.08 * h))
     if pose != "stone":
         sweep(model, start)
+
+
+def goddess(model, fr: Frame, at, z, *, colour, turn):
+    """The stone woman of the landmark `denkforum`."""
+    stone_goddess(model, along(fr, *at, turn), z, colour)
 
 
 def bench(model, fr: Frame, at, z, *, size, colour, turn=0.0):
@@ -374,7 +356,9 @@ def ribbed(fr: Frame, at, colour, n, width, line):
         s, p = fr.local(wx, wy)
         s, p = s - at[0], p - at[1]
         off = np.arctan2(p, s) * n / (2 * np.pi) % 1 - 0.5
-        rib = (0.5 - np.abs(off)) * 2 * np.pi / n * np.hypot(s, p) < width / 2
+        out = 0.5 - np.abs(off)
+        rib = out < 0.25 if width is None else \
+            out * 2 * np.pi / n * np.hypot(s, p) < width / 2
         k = 0.8 + 0.4 * hash_noise01(sx.astype(np.uint32),
                                      sy.astype(np.uint32))
         return np.where(rib[:, None], line, colour * k[:, None]), \
@@ -387,7 +371,8 @@ def turned(model, fr: Frame, at, z, *, profile, colours, steel=False, n=20,
     """Round, as from a lathe: the rings `(r, z)` of its `profile`, from the
     foot up, and between each two a colour.  A step straight out or in is
     the underside of a part, or the top of one, which has it already.
-    `ribs` are `(number, width, colour)`, over all of it."""
+    `ribs` are `(number, width, colour)`, over all of it, each half of
+    its share where the width is null, as on a parasol."""
     for (r0, z0), (r1, z1), c in zip(profile, profile[1:], colours):
         if z0 == z1:
             continue
@@ -397,11 +382,11 @@ def turned(model, fr: Frame, at, z, *, profile, colours, steel=False, n=20,
 
 
 def water_tower(model, fr: Frame, at, z, *, h, r, colour, leg, foot, floor,
-                deck, legs, rise, shaft, roof=None, pit=None):
+                deck, legs, rise, shaft, roof=None):
     """A tank `r` wide between `floor` and `h` and its conical roof on four
     splayed `legs`, `leg` thick and `foot` from the middle, a `deck` of
     `(r or half a side, colour, square, railing)` under it.  `shaft`, `(r,
-    colour)`, runs up its middle, `pit` `(r, z)` is a narrower tank below."""
+    colour)`, runs up its middle."""
     steel_tank(model, fr, *at, r, z + h, colour, z0=z + floor, roof=0.01,
                ladder=False,
                side=streaked(fr, at, colour, None, z + h, h - floor))
@@ -410,9 +395,6 @@ def water_tower(model, fr: Frame, at, z, *, h, r, colour, leg, foot, floor,
            colours=[roof or colour, shade(colour, 0.6)])
     add_frustum(model, fr, *at, shaft[0], shaft[0], z, z + floor, shaft[1],
                 n=8)
-    if pit:
-        add_frustum(model, fr, *at, *(pit[0],) * 2, z + pit[1], z + floor,
-                    shade(colour, 0.8), n=16)
     wide, floor_colour, square, railing = deck
     low = z + floor - 0.045
     if square:
@@ -467,8 +449,9 @@ def basin(model, fr: Frame, at, z, *, h, r, colour, water):
                  fr.world(*b, z + h + 0.04), 0.012, colour)
 
 
-def chimney(model, fr: Frame, at, z, *, h, r, colour, steps=3):
-    """Of bricks, narrower in `steps`, black with soot at its mouth."""
+def chimney(model, fr: Frame, at, z, *, h, r, colour):
+    """Of bricks, narrower in steps, black with soot at its mouth."""
+    steps = 3
     for k in range(steps):
         n = steps - 1 - k
         low, high = (h * (j / steps) ** 0.8 for j in (k, k + 1))
@@ -498,15 +481,15 @@ def piping(model, fr: Frame, at, z, *, points, w, colour):
     pipe(model, fr, [(*at, z), *points], w, colour)
 
 
-def lift_truck(model, fr: Frame, at, z, *, turn=0.0, colour=(236, 220, 40)):
+def lift_truck(model, fr: Frame, at, z, *, turn=0.0):
     """A fork-lift truck."""
-    forklift(model, fr, *at, turn, colour=colour)
+    forklift(model, fr, *at, turn, colour=(236, 220, 40))
 
 
-def dish(model, fr: Frame, at, z, *, r=0.055, turn=45.0,
-         colour=(232, 232, 230)):
+def dish(model, fr: Frame, at, z, *, r=0.055, turn=45.0):
     """A dish for satellites on its foot, looking up `turn` degrees from the
     front."""
+    colour = 232, 232, 230
     f = along(fr, *at, turn)
     lean, n = 0.6, 14
     add_beam(model, f.world(0, 0, z), f.world(0, 0, z + 1.3 * r), 0.012, IRON)
@@ -533,17 +516,28 @@ def dish(model, fr: Frame, at, z, *, r=0.055, turn=45.0,
     add_beam(model, point(0, 0, 0), point(0, 0.8 * r, 0), 0.016, IRON)
 
 
+def mast(model, fr: Frame, at, z, *, h, colour, w=0.03, pitch=0.05,
+         braced=False):
+    """A lattice mast `w` wide, a ring of beams every `pitch`, and between
+    them `braced` by diagonals."""
+    s, p = at
+    ring = [(s + a * w / 2, p + b * w / 2)
+            for a, b in ((-1, -1), (1, -1), (1, 1), (-1, 1))]
+    n = round(h / pitch)
+    for q, r in zip(ring, ring[1:] + ring[:1]):
+        add_beam(model, fr.world(*q, z), fr.world(*q, z + h), 0.012, colour)
+        for k in range(1, n + 1):
+            up = z + h * k / n
+            add_beam(model, fr.world(*q, up), fr.world(*r, up), 0.01, colour)
+            if braced:
+                add_beam(model, fr.world(*q, up - h / n), fr.world(*r, up),
+                         0.01, colour)
+
+
 def aerial(model, fr: Frame, at, z, *, h, turn=0.0, colour=(214, 214, 216)):
     """A lattice mast with the rods of an aerial on its top."""
-    f, w = along(fr, *at, turn), 0.015
-    for s, p in ((-w, -w), (w, -w), (w, w), (-w, w)):
-        add_beam(model, f.world(s, p, z), f.world(s, p, z + h), 0.012, colour)
-    n = round(h / 0.05)
-    for k in range(1, n + 1):
-        up = z + h * k / n
-        for a, b in (((-w, -w), (w, -w)), ((w, -w), (w, w)),
-                     ((w, w), (-w, w)), ((-w, w), (-w, -w))):
-            add_beam(model, f.world(*a, up), f.world(*b, up), 0.01, colour)
+    f = along(fr, *at, turn)
+    mast(model, f, (0, 0), z, h=h, colour=colour)
     top, grey = z + h + 0.05, shade(colour, 0.7)
     add_beam(model, f.world(0, 0, z + h), f.world(0, 0, top + 0.02), 0.014,
              grey)
@@ -729,9 +723,10 @@ def wheel(model, fr: Frame, at, z, *, r, w, colour, turn=0.0, spokes=8):
                  0.04, shade(colour, 0.7))
 
 
-KINDS = {f.__name__: f for f in (crane, statue, boulder, bench, bridge,
-                                 balloon, awning, crowd, posts, crop, cow,
-                                 table, tank, flue, vent, dish, aerial,
+KINDS = {f.__name__: f for f in (crane, statue, goddess, boulder, bench,
+                                 bridge, balloon, awning, crowd, posts,
+                                 crop, cow, table, tank, flue, vent, dish,
+                                 aerial, mast,
                                  barrier, lorry, fence, silo, basin, chimney,
                                  piping, lift_truck, turned,
                                  water_tower, wheel)}

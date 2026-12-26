@@ -13,7 +13,8 @@ from tools.threed.plot import (
     TRUNK, bed_square, dome, fence, lathe, limb, loft, on_wall, paved, rod,
     viewer, wall_sign)
 from tools.threed.props import along, bench, cypress, shade, shrub
-from tools.threed.sculpture import both, face, figure, sculpt
+from tools.threed.sculpture import (
+    both, face, figure, sculpt, stone_goddess)
 from tools.threed.shaders import speckle_shader
 from tools.threed.snow import summer_only, sweep
 from tools.threed.solids import (
@@ -145,39 +146,7 @@ def goddess(model, fr):
     base, stone = (268, 226, 178), (236, 190, 164)
     add_block(model, fr, -0.115, 0.115, -0.115, 0.115, 0.0, 0.19, base,
               side_shader=speckle_shader(base))
-    f, z, start = viewer(fr, 0.02, 0.02), 0.19, len(model.quads)
-    sculpt(model, f, z, [
-        (stone, [
-            *both([(0.06, 0.035, 0.02, 0.028), (0.0, 0.035, 0.05, 0.032),
-                   (0.0, 0.04, 0.3, 0.042), (0.0, 0.045, 0.62, 0.06)],
-                  [(0.05, 0.045, 0.9, 0.04)],
-                  [(0.0, 0.0, 0.98, 0.045), (0.0, 0.1, 0.94, 0.04)]),
-            [(0.01, 0.0, 0.7, 0.085), (0.0, 0.0, 0.82, 0.07),
-             (0.01, 0.0, 0.92, 0.075)],
-            [(0.0, 0.0, 0.98, 0.04), (0.03, 0.0, 1.09, 0.042),
-             (0.02, 0.0, 1.14, 0.052)],
-            [(0.0, -0.11, 0.94, 0.04), (0.01, -0.125, 0.78, 0.032),
-             (0.07, -0.085, 0.64, 0.026)],
-            [(0.0, 0.11, 0.94, 0.04), (0.03, 0.14, 0.83, 0.032),
-             (0.05, 0.12, 1.03, 0.024)],
-            [(0.015, 0.0, 1.18, 0.058), (0.0, 0.0, 1.28, 0.022)]]),
-        (shade(stone, 0.8), [
-            # Her hair, the shawl, two folds of the skirt.
-            *both([(0.0, 0.05, 1.14, 0.034), (0.0, 0.065, 1.09, 0.034)],
-                  [(-0.04, 0.1, 0.92, 0.045), (-0.03, 0.12, 0.6, 0.034),
-                   (-0.03, 0.115, 0.32, 0.032)],
-                  [(0.0, 0.03, 0.62, 0.078), (0.0, 0.045, 0.3, 0.058)]),
-            [(0.08, 0.06, 0.72, 0.016), (0.09, 0.02, 0.56, 0.018),
-             (0.07, 0.03, 0.32, 0.016)],
-            [(0.07, -0.07, 0.6, 0.014), (0.06, -0.065, 0.32, 0.016)]]),
-        (shade(stone, 0.5), [
-            [(0.05, -0.1, 0.72, 0.012), (0.09, 0.0, 0.69, 0.014),
-             (0.05, 0.1, 0.72, 0.012)]]),               # the girdle
-        (shade(stone, 0.9), [                           # the lotus
-            [(0.05, 0.12, 1.05, 0.024), (0.05, 0.12, 1.14, 0.038),
-             (0.05, 0.11, 1.23, 0.018)]])])
-    face(model, f, 0.074, z + 1.1, 0.05, stone)
-    sweep(model, start)
+    stone_goddess(model, viewer(fr, 0.02, 0.02), 0.19, stone)
 
 
 def town_house(model, fr):

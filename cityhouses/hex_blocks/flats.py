@@ -40,7 +40,7 @@ from tools.threed.solids import add_block, add_face
 from tools.threed.textures import cloud, cobbles
 
 PARTS = ("wall", "accent", "plinth", "glass", "shaded", "frame", "lattice",
-         "floor", "rail", "rim", "roof", "slab_roof", "hut", "pipe",
+         "floor", "rail", "rim", "edge", "roof", "slab_roof", "hut", "pipe",
          "ground")
 GREY = 120, 120, 120     # what no view shows
 PX = TILE / 64
@@ -163,6 +163,15 @@ class Side:
                   h0 * UP, h1 * UP, self.paint[top or colour],
                   side_color=self.paint[colour])
 
+    def rim(self, a0, a1, b0, b1, h, da, db):
+        """The parapet on a flat roof at `h`, bright along the outer half,
+        towards `(da, db)`."""
+        self.box(a0, a1, b0, b1, h, h + RIM, "wall", "rim")
+        a, b = (a0 + a1) / 2, (b0 + b1) / 2
+        self.box(a if da > 0 else a0, a if da < 0 else a1,
+                 b if db > 0 else b0, b if db < 0 else b1,
+                 h + RIM, h + RIM + 0.1, "wall", "edge")
+
     def level(self, a0, a1, b0, b1, h, colour, shader=None):
         """A floor or a flat roof."""
         add_face(self.model, [self.at(a, b, h) for a, b in (
@@ -217,8 +226,8 @@ def body(side: Side, parts, eave, gable: bool):
             side.level(a0, a1, b0, b1, eave + LOW, "roof",
                        None if side.plain else tiled(side, paint["roof"]))
         for a0, a1, b0, b1 in parts:
-            for strip in ((a0, a1, b1 - 2, b1), (a0, a1, b0, b0 + 2)):
-                side.box(*strip, eave, eave + RIM, "wall", "rim")
+            side.rim(a0, a1, b1 - 2, b1, eave, 0, 1)
+            side.rim(a0, a1, b0, b0 + 2, eave, 0, -1)
         parts = sorted(parts)
         ends = [(parts[0][0], *parts[0][2:], 1),
                 (parts[-1][1], *parts[-1][2:], -1)]
@@ -230,7 +239,7 @@ def body(side: Side, parts, eave, gable: bool):
                     ends.append((a, min(lo, hi) - 2 * (hi == c1),
                                  max(lo, hi) + 2 * (hi == c0), on))
         for a, b0, b1, on in ends:
-            side.box(a, a + 2 * on, b0, b1, eave, eave + RIM, "wall", "rim")
+            side.rim(*sorted((a, a + 2 * on)), b0, b1, eave, -on, 0)
         return
     ridge = eave + slope(24)
     for k, (a0, a1, b0, b1) in enumerate(sorted(parts)):
@@ -448,14 +457,14 @@ def piers(model, fr, spec, plain):
         for a0, a1 in spans:
             side.level(a0, a1, 22, 32, top + LOW, "roof",
                        None if plain else tiled(side, paint["roof"]))
-            side.box(a0, a1, 30, 32, top, top + RIM, "wall", "rim")
+            side.rim(a0, a1, 30, 32, top, 0, 1)
             for a, on in ((a0, 1), (a1, -1)):
-                side.box(a, a + 2 * on, 20, 32, top, top + RIM, "wall", "rim")
+                side.rim(*sorted((a, a + 2 * on)), 20, 32, top, -on, 0)
         gaps = [(-32, -10), (10, 32)] if side is one else [(-12, 12)]
         for a0, a1 in gaps:
-            side.box(a0, a1, 20, 22, top, top + RIM, "wall", "rim")
-    for a in (-32, 30):
-        plain_top.box(a, a + 2, -8, 24, top, top + RIM, "wall", "rim")
+            side.rim(a0, a1, 20, 22, top, 0, 1)
+    for a, on in ((-32, -1), (30, 1)):
+        plain_top.rim(a, a + 2, -8, 24, top, on, 0)
     plain_top.level(-32, 32, -6, 22, top + LOW, "roof",
                     None if plain else tiled(side, paint["roof"]))
 

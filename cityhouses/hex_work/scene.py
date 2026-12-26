@@ -3,7 +3,6 @@
 `cityhouses/com` (173) and `cityhouses/ind` (158), one `.dat` each:
 shops, offices, workshops and works.  pak128 drew one side of each.
 
-    python3 -m cityhouses.measure hex_work
     python3 -m cityhouses.hex_work.scene
     python3 -m cityhouses.hex_work.scene --preview out.png [--count 24]
 """

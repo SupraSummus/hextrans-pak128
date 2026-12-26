@@ -1,10 +1,8 @@
-"""Old town houses with walls drawn storey by storey (`city.py`).
+"""The `bodies` of a city building (`city.py`), walls, windows and roof.
 
-`cityhouses/measure.py` reads a wall as grids of windows, which fails on
-one with an oriel, a cut corner or a frame round every window.  For these a
-spec lists `bodies` by hand, all lengths in pixels of pak128's drawing: `a`
-runs to the right of one looking at the front, `b` to the front and `h` up,
-64 to the tile.  The pixel `(x, y)` of its cell shows
+All lengths are in pixels of pak128's drawing: `a` runs to the right of one
+looking at the front, `b` to the front and `h` up, 64 to the tile.  The
+pixel `(x, y)` of its cell shows
 
     x = 64 + a - b,    y = 96 + (a + b) / 2 - h
 
@@ -15,11 +13,13 @@ those of the spec's `paint`, by name.
               front, the right, the back and the left; or convex, `(a, b)`
               of each corner, against the clock from the left of wall 0
     round     or `(a, b, r)`, a drum: a turret under a cone
+    on        true for a body on top of the one before, from where its heights
+              count
     foot, top     the heights of the walls, or instead of `top`
     storeys   `(floor of the first, height, number)`: a `z` of a string
               such as "+6" is over each of the floors
-    wall      the colour; `bands` `(z, height, colour)` over it, `posts`
-              `(width, colour)` at the ends of each wall
+    wall      the colour, by default `wall`; `bands` `(z, height, colour)`
+              over it, `posts` `(width, colour)` at the ends of each wall
     timber    the frame of a half-timbered wall, from `low` up: posts and
               rails `pitch` apart, `w` thick, a brace in each `brace`th field
     brick     `(colour, share, stain)`: that many bricks are burnt darker,
@@ -30,6 +30,10 @@ those of the spec's `paint`, by name.
     courses   `(z, height, out, colour)`: ledges all round
     rail      `(height, colour)`: a balustrade round the top, but where it
               is open
+    parapet   `(height, colour)`: a wall there, with a coping of that colour
+    balconies `at` the wall of each number as the windows are, their floor at
+              `z` or each of a list, `size` the width and the height of the
+              rail, `out` how deep, `floor` and `rail` their colours
     windows   `at` the wall of each number, from its left end, at the
               height `z` or each of a list, `size`; `rim` and `hood` are
               painted round and over the glass, `shutters` `(width, colour)`
@@ -48,8 +52,9 @@ those of the spec's `paint`, by name.
               `sheets` for corrugated iron instead of slates, `rafters`
               `(pitch, width, colour)` for the bare timbers over something
               of that colour, or over nothing if it is null,
-              `cap` `(out, height)` a slab on the flat top, `dormers` as in
-              `city_roofs.py` with `on` for their wall
+              and `dormers`, that stand `on` a wall, `at` places along it, `in`
+              from the eaves, `w` wide and `h` high, their own gable `pitch`
+              steep, or a row of `panes` under one slope
     boxes     beside or instead: `(da, db, h0, h1, colour, places)`, how
               long and deep, from where up to where, and `(a0, b0)` of each,
               on every floor where the heights are such strings
@@ -62,13 +67,13 @@ import math
 import numpy as np
 
 from .building_kit import add_beam
-from .city_roofs import dormer
 from .hex_synth import hash_noise01
 from .plot import PLOT
 from .render import ELEV, PIXELS_PER_UNIT
 from .snow import sweep
+from .special_colours import grained
 from .solids import Frame, add_block, add_face
-from .textures import cloud, felt
+from .textures import cloud, felt, roofing
 
 PX = 2 * PLOT / 64
 UP = float(2 * PLOT / (PIXELS_PER_UNIT * np.cos(ELEV)))
@@ -83,11 +88,15 @@ def add_bodies(model, fr: Frame, spec: dict) -> None:
     a, b = spec.get("at", (0, 0))
     u = [fr.u, fr.v, (-fr.u[0], -fr.u[1]), (-fr.v[0], -fr.v[1])][turn]
     fr = Frame(u, fr.world(b * PX, a * PX, 0)[:2])
+    top = 0.0
     for k, body in enumerate(spec["bodies"]):
         # Of two walls in one plane the first is seen.
         n = len(model.quads)
-        Body(model, fr, spec["paint"], body, spec.get("storeys"),
-             0.002 * k).draw()
+        base = top if body.get("on") else 0.0
+        one = Body(model, fr, spec["paint"], body, spec.get("storeys"),
+                   0.002 * k, base)
+        one.draw()
+        top = base + one.top
         if body.get("sheltered"):
             sweep(model, n)
 
@@ -143,7 +152,8 @@ def grown(outline, out: float):
             # They run straight on.
             ring.append(v.point(0, -out))
             continue
-        ring.append((v.c[0] - out * (d - b) / det, v.c[1] - out * (a - c) / det))
+        ring.append((v.c[0] - out * (d - b) / det,
+                     v.c[1] - out * (a - c) / det))
     return ring
 
 
@@ -217,11 +227,57 @@ def framed(u, h, length, pitch, w=1.2, low=0.0, brace=0, colour=None):
     return on & (h > low)
 
 
+def dormer(model, rf: Frame, d: dict, side: int, at, line, z, wall, glass,
+           colour) -> None:
+    """One of `d`, `at` along the axis of `rf`, on its `side`; it runs back
+    into the slope `line`, `(out, up)` from the eaves at `z`."""
+    k = UP / PX
+    half, up, n = PX * d["w"] / 2, UP * d["h"], d.get("panes", 0)
+    front = line[0][0] - PX * d["in"]
+    qs, hs = zip(*line[::-1])
+    foot = z + float(np.interp(front, qs, hs))
+    ridge = min(foot + up + (5 * PX if n else d.get("pitch", 0.8) * k * half),
+                z + line[-1][1])
+    eave = min(foot + up, ridge - 0.01)
+    # Where the slope is as high as the ridge.
+    back = float(np.interp(ridge - z, hs[::-1], qs[::-1]))
+
+    def pt(a, q, h):
+        return rf.world(at + a, side * q, h)
+    inside, low = pt(0, (front + back) / 2, foot), foot - 0.01
+
+    def face(ring, paint, shader=None):
+        add_face(model, [pt(*q) for q in ring], paint, outward=inside,
+                 shader=shader)
+    wide, out = half + 0.012, front + 0.015
+    if n:
+        face([(-wide, out, eave), (wide, out, eave), (wide, back, ridge),
+              (-wide, back, ridge)], colour, roofing(rf, colour))
+    for s in (-1, 1):
+        face([(0, front, low), (s * half, front, low), (s * half, front, eave),
+              (0, front, eave if n else ridge)], wall)
+        face([(s * half, front, low), (s * half, back, low),
+              (s * half, back, ridge if n else eave),
+              (s * half, front, eave)], wall)
+        if not n:
+            face([(s * wide, out, eave - 0.01), (s * wide, back, eave - 0.01),
+                  (0, back, ridge), (0, out, ridge)], colour,
+                 roofing(Frame(rf.v, rf.world(at, 0, 0)[:2]), colour))
+    part = half / max(n, 1)
+    pane = (0.3 if n else 0.55) * part
+    for i in range(max(n, 1)):
+        a = (2 * i + 1) * part - half
+        face([(a + u, front + 0.004, h) for u, h in (
+            (-pane, foot + 0.2 * up), (pane, foot + 0.2 * up),
+            (pane, eave - 0.05 * up), (-pane, eave - 0.05 * up))], glass)
+
+
 class Body:
     def __init__(self, model, fr: Frame, paint: dict, body: dict,
-                 storeys: int | None, inset: float):
+                 storeys: int | None, inset: float, base: float):
         self.model, self.fr, self.paint = model, fr, paint
-        self.body, self.inset = body, inset
+        self.base = base
+        self.body, self.inset = {"wall": "wall"} | body, inset
         self.floors = [0.0]
         self.top = body.get("top", 0.0)
         if "storeys" in body:
@@ -231,7 +287,11 @@ class Body:
             self.top = first + n * high
 
     def at(self, q, h):
-        return self.fr.world(q[1] * PX, q[0] * PX, h * UP)
+        return self.fr.world(q[1] * PX, q[0] * PX, self.up(h))
+
+    def up(self, h):
+        """The height `h` of the body in the model."""
+        return (self.base + h) * UP
 
     def heights(self, z, foot=0) -> list[float]:
         """Of a `z` as the spec gives it: a number is from the `foot`,
@@ -259,8 +319,8 @@ class Body:
                     raise ValueError(f"no such box: {da, db, low, high}")
                 for a, b in places:
                     add_block(self.model, self.fr, b * PX, (b + db) * PX,
-                              a * PX, (a + da) * PX, low * UP, high * UP,
-                              paint[colour])
+                              a * PX, (a + da) * PX, self.up(low),
+                              self.up(high), paint[colour])
         if "round" in body:
             outline = drum(*body["round"])
         elif "outline" in body:
@@ -280,8 +340,12 @@ class Body:
         for z, h, out, colour in body.get("courses", ()):
             for low in self.heights(z):
                 self.prism(grown(outline, out), low, low + h, paint[colour])
+        for g in body.get("balconies", ()):
+            self.balconies(outline, g)
         if "rail" in body:
             self.rail(outline, *body["rail"])
+        if "parapet" in body:
+            self.parapet(outline, *body["parapet"])
         roof = body.get("roof")
         if roof:
             self.roof(outline, roof)
@@ -300,6 +364,39 @@ class Body:
         self.face([(q, h1) for q in ring], top, (self.middle, h1 - 9),
                   felt(self.fr, top) if top is not colour else None)
 
+    def parapet(self, outline, high, colour):
+        # Behind the wall of a body that goes on above.
+        outline, top = grown(outline, -0.05), self.top + high
+        inner = grown(outline, -RIM)
+        for i, (w, v) in enumerate(zip(walls_of(outline), walls_of(inner))):
+            if i in self.body.get("open", ()):
+                continue
+            ring = [w.c, w.d, v.d, v.c]
+            for h0, h1, c in ((self.top, top - RIM, self.body["wall"]),
+                              (top - RIM, top, colour)):
+                for q, r, behind in ((w.c, w.d, v.c), (v.c, v.d, w.c)):
+                    self.face([(q, h0), (r, h0), (r, h1), (q, h1)],
+                              self.paint[c], (behind, h0))
+            self.face([(q, top) for q in ring], self.paint[colour],
+                      (w.c, self.top))
+
+    def balconies(self, outline, g):
+        (w, high), out = g["size"], g["out"]
+        floor, rail = self.paint[g["floor"]], self.paint[g["rail"]]
+        for i, wall in enumerate(walls_of(outline)):
+            for u in g["at"].get(str(i), ()):
+                a, b = u - w / 2, u + w / 2
+                for h in self.heights(g["z"]):
+                    # The floor, then the front and the two ends of the rail.
+                    for u0, u1, d0, d1, low, top, colour in (
+                            (a, b, 0, out, h - 1.5, h, floor),
+                            (a, b, out - 1, out, h, h + high, rail),
+                            (a, a + 1, 0, out, h, h + high, rail),
+                            (b - 1, b, 0, out, h, h + high, rail)):
+                        self.prism([wall.point(u, -d) for u, d in (
+                            (u0, d1), (u1, d1), (u1, d0), (u0, d0))],
+                            low, top, colour)
+
     def rail(self, outline, high, colour):
         colour, local = np.array(self.paint[colour], float), self.fr.local
         for i, w in enumerate(walls_of(outline)):
@@ -310,7 +407,7 @@ class Body:
                 b, a = local(wx, wy)
                 u = (a / PX - w.c[0]) * w.along[0] \
                     + (b / PX - w.c[1]) * w.along[1]
-                h = wz / UP - self.top
+                h = wz / UP - self.base - self.top
                 return np.tile(colour, (len(u), 1)), \
                     (u / 2.6 % 1 < 0.55) | (h > high - 2) | (h < 1)
             shader.wants_z = True
@@ -351,12 +448,14 @@ class Body:
 
         def shader(wx, wy, sx, sy, wz):
             b, a = local(wx, wy)
-            u, h = (a / PX - a0) * da + (b / PX - b0) * db, wz / UP
+            u = (a / PX - a0) * da + (b / PX - b0) * db
+            h = wz / UP - self.base
             rgb, solid = np.tile(base, (len(u), 1)), np.ones(len(u), bool)
             if brick:
                 row = np.floor(h / 1.6)
-                burnt = hash_noise01((u / 0.9 + row % 2 / 2 + 99).astype(np.uint32),
-                                     (row + 7 * i).astype(np.uint32))
+                burnt = hash_noise01(
+                    (u / 0.9 + row % 2 / 2 + 99).astype(np.uint32),
+                    (row + 7 * i).astype(np.uint32))
                 dirt = brick[2] if len(brick) > 2 else 0.27
                 rgb *= (1.0 + dirt * (cloud(u + 40 * i, h, 14.0) - 0.74)
                         )[:, None]
@@ -374,7 +473,7 @@ class Body:
                 if colour is not None:
                     rgb[m] = colour
             n = hash_noise01(sx.astype(np.uint32), sy.astype(np.uint32))
-            return rgb * (shade * (0.94 + 0.12 * n))[:, None], solid
+            return grained(rgb, shade * (0.94 + 0.12 * n)), solid
         shader.wants_z = True
         return shader
 
@@ -494,10 +593,6 @@ class Body:
         if len(flat) > 2:
             self.face([(q, hs[-1]) for q in flat], colour, low,
                       felt(self.fr, colour))
-            if "cap" in roof:
-                out, h = roof["cap"]
-                self.prism(grown(flat, out), hs[-1], hs[-1] + h,
-                           self.paint[roof["trim"]], top=colour)
         for i in gables:
             w = sides[i]
             us = {0.0, w.length}
@@ -544,11 +639,8 @@ class Body:
             wall.point(0, deep), wall.point(1, deep), wall.point(0)))
         rf = Frame([y - x for x, y in zip(o, e)], o)
         side = 1 if rf.local(*out)[1] > 0 else -1
-        k = UP / PX
-        how = d | {"h": d["h"] * k, "pitch": d.get("pitch", 0.8) * k,
-                   "in": d.get("in", 1),
-                   "glass": self.paint[d.get("glass", "glass")]}
+        slope = [((deep - x) * PX, (h - self.top) * UP) for x, h in line]
         for u in d["at"]:
-            dormer(self.model, rf, how, side, u * PX, PX,
-                   [((deep - x) * PX, (h - self.top) * UP) for x, h in line],
-                   self.top * UP, self.paint[d["wall"]], colour)
+            dormer(self.model, rf, d, side, u * PX, slope, self.up(self.top),
+                   self.paint[d["wall"]], self.paint[d.get("glass", "glass")],
+                   colour)
