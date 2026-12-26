@@ -35,6 +35,22 @@ SHOWN = SPECIAL.difference(GREYS)
 TRANSPARENT = (231, 255, 255)
 
 
+def _number(rgb) -> np.ndarray:
+    """Colours `(..., 3)` as whole numbers, quick to compare."""
+    return np.asarray(rgb) @ (1 << 16, 1 << 8, 1)
+
+
+def among(rgb, colours) -> np.ndarray:
+    """Which rows of `rgb` are one of the `colours`."""
+    return np.isin(_number(rgb), [_number(c) for c in colours])
+
+
+def grained(rgb, k):
+    """One colour, or a row for each `k`, times it, unless `SHOWN`."""
+    rgb = np.asarray(rgb, float)
+    return np.where(among(rgb, SHOWN)[..., None], rgb, rgb * k[:, None])
+
+
 def lit(colour, factor: float):
     """`colour` in light of `factor`: a player colour takes the step of
     its ramp nearest to it, a lamp or window stays as it is, and no other
@@ -42,16 +58,12 @@ def lit(colour, factor: float):
     return _lit(tuple(colour), factor)
 
 
-def _number(rgb) -> np.ndarray:
-    """Colours `(..., 3)` as whole numbers, quick to compare."""
-    return np.asarray(rgb, int) @ (1 << 16, 1 << 8, 1)
-
-
 def put_back(rgb: np.ndarray, paint: np.ndarray, colours) -> np.ndarray:
     """The pixels `rgb` of what is painted `paint`: where that is one of
-    `colours`, `lit` as bright as they are."""
+    `colours`, `lit` as bright as they are.  Nothing else comes out in one."""
     bare, bright = _number(paint), rgb.sum(-1, dtype=int)
     out = rgb.copy()
+    out[among(rgb, colours), 2] -= 1
     for colour in colours:
         at = bare == _number(colour)
         for light in np.unique(bright[at]):

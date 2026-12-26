@@ -9,15 +9,27 @@ from typing import Iterable
 import numpy as np
 from PIL import Image
 
+from .special_colours import SHOWN, SPECIAL, among
+
 
 def in_256_colours(atlas: np.ndarray) -> Image.Image:
     """The atlas in a palette spread over all its colours, so that none is
-    off by more than a few of 255; the first entry is transparent."""
-    found = Image.fromarray(atlas[..., :3]).quantize(
-        255, method=Image.Quantize.MAXCOVERAGE, dither=Image.Dither.NONE)
+    off by more than a few of 255; the first entry is transparent.  The
+    `SHOWN` stay as they are, and nothing else becomes a special colour."""
+    rgb, palette = atlas[..., :3], np.zeros((256, 3), np.uint8)
+    lights = [c for c in sorted(SHOWN) if among(rgb, [c]).any()]
+    found = Image.fromarray(rgb).quantize(
+        255 - len(lights), method=Image.Quantize.MAXCOVERAGE,
+        dither=Image.Dither.NONE)
+    others = np.reshape(found.getpalette(), (-1, 3))[:255 - len(lights)]
+    palette[1:len(others) + 1] = others
+    palette[among(palette, SPECIAL), 2] -= 1
     index = np.where(atlas[..., 3] > 0, np.asarray(found) + 1, 0)
+    for k, light in enumerate(lights, 256 - len(lights)):
+        palette[k] = light
+        index[among(rgb, [light]) & (atlas[..., 3] > 0)] = k
     image = Image.fromarray(index.astype(np.uint8), mode="P")
-    image.putpalette([0, 0, 0] + found.getpalette())
+    image.putpalette(palette.tobytes())
     image.info["transparency"] = 0
     return image
 

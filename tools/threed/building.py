@@ -109,13 +109,13 @@ LEVELS = 6
 
 
 def render_tiles(model: Model, dims: tuple[int, int], *,
-                 ground: bool = True, layout: int = 0,
+                 ground: bool = True, layout: int = 0, exact=frozenset(),
                  **camera) -> dict[tuple[int, int], list[np.ndarray]]:
     """Per tile of `layout`, the stack of cell images from the ground
     up, without empty cells on top.  The engine stops at the first
     empty height, so an empty cell under a drawn one is an error.
-    `ground`: the engine's flat ground lies round the model (see
-    `render`); a cell holding only the shadow the model throws on it
+    `exact` as in `render`.  `ground`: the engine's flat ground lies
+    round the model (see `render`); a cell holding only the shadow the model throws on it
     counts as empty.  `model` faces S on layout 0's tiles, and is turned
     to `layout` (`layout_turn`)."""
     model = model.turned(*layout_turn(dims, layout))
@@ -123,7 +123,7 @@ def render_tiles(model: Model, dims: tuple[int, int], *,
     for x, y in footprint(layout_frame(layout, dims)[2]):
         view = HexCamera(centre=tile_centre(*layout_tile(layout, dims, x, y)),
                          levels=LEVELS, **camera)
-        im = render(model, view, ground=ground)
+        im = render(model, view, ground=ground, exact=exact)
         w = im.shape[1]
         cells = [im[im.shape[0] - (h + 1) * w:im.shape[0] - h * w]
                  for h in range(LEVELS)]
