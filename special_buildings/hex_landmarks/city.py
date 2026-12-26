@@ -1132,7 +1132,9 @@ def french_park(model, fr):
                 (lo + c, lo), (hi, lo), (hi, hi), (lo, hi), (lo, lo + c))]
         c = 0.0 if inner else cut
         out, mid = bed(0.0, c), bed(rim, c * 0.6)
-        add_prism(model, fr, out if a * b > 0 else out[::-1], 0.0, h, box,
+        # A corner that is not cut stands there twice.
+        round_it = list(dict.fromkeys(out if a * b > 0 else out[::-1]))
+        add_prism(model, fr, round_it, 0.0, h, box,
                   side_shader=speckle_shader(side),
                   top_shader=speckle_shader(box))
         # Under snow the green gap tells the bed from its hedge.

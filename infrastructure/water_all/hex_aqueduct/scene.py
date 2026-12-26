@@ -18,7 +18,7 @@ from tools.threed import viaduct as vd
 from tools.threed import way_surface as ws
 from tools.threed.frame import Frame
 from tools.threed.render import LIT, dot
-from tools.threed.solids import add_block, add_roof, add_solid
+from tools.threed.solids import add_block, add_face, add_roof
 from tools.threed.special_colours import LAMP_YELLOW
 from tools.threed.stonework import BLOCKS
 
@@ -141,8 +141,9 @@ class Lock:
                                 (h - 0.07, 0.385, 0.2)):
                 at *= s
                 here = "front" if pole == 0.0 else layer
-                box(a - 0.009, a + 0.009, at - 0.009, at + 0.009, 0.0,
-                    pole, POLE, here)
+                if pole:
+                    box(a - 0.009, a + 0.009, at - 0.009, at + 0.009, 0.0,
+                        pole, POLE, here)
                 box(a - 0.028, a + 0.028, at - 0.028, at + 0.028,
                     pole, pole + 0.055, BLACK, here)
                 box(a - 0.03, a + 0.03, at - 0.012, at + 0.012,
@@ -188,8 +189,9 @@ class Lock:
         block(-l, l, -d, d, 0.0, eaves, STONE.colour,
               side_shader=STONE.coat(fr))
         for s in (-l, l):
-            add_solid(model, [fr.world(s, p, eaves) for p in (-d, d)],
-                      [fr.world(s, 0.0, ridge)] * 2, STONE.colour, "front")
+            add_face(model, [fr.world(s, -d, eaves), fr.world(s, d, eaves),
+                             fr.world(s, 0.0, ridge)], STONE.colour, "front",
+                     outward=fr.world(0.0, 0.0, eaves))
             block(s - 0.002, s + 0.002, -0.035, 0.035, 0.05, 0.09,
                   PANE)
         for e in (-d, d):

@@ -18,7 +18,8 @@ from .render import Model, dot, quad_normal, unit
 def add_face(model: Model, pts, color, layer="back", *, outward=None,
              shader=None, material=None, normals=None):
     """Planar face of 3 or 4 world points, wound so its normal points
-    away from `outward` (a point inside the solid) when given.
+    away from `outward` (a point inside the solid) when given: one in
+    the plane of the face is refused, for rounding would choose the side.
     `normals`, one per point, shade it as a facet of a curved surface
     (see `Model.add_quad`)."""
     # Plain floats: numpy's are many times slower in all that follows,
@@ -31,7 +32,10 @@ def add_face(model: Model, pts, color, layer="back", *, outward=None,
         if normals is not None:
             normals.append(normals[2])
     if outward is not None:
-        if dot(quad_normal(pts), np.mean(pts, axis=0) - outward) < 0:
+        side = dot(quad_normal(pts), np.mean(pts, axis=0) - outward)
+        if abs(side) < 1e-9:
+            raise ValueError(f"{outward} is neither before nor behind {pts}")
+        if side < 0:
             pts = pts[::-1]
             normals = None if normals is None else normals[::-1]
     model.add_quad(pts, color, layer=layer, shader=shader,
