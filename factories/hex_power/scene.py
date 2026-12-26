@@ -40,7 +40,7 @@ from tools.threed.render import (
 from tools.threed.shaders import speckle_shader
 from tools.threed.sites import Site, main
 from tools.threed.solids import (
-    add_block, add_face, add_frustum, add_prism, add_solid, add_spheroid)
+    add_block, add_face, add_frustum, add_prism, add_solid, add_spheroid, ngon)
 from tools.threed.special_colours import LAMPS
 from tools.threed.square_diff import View
 from tools.threed.textures import (
@@ -831,17 +831,10 @@ def dotted(coat, n=11):
     return look
 
 
-def slatted(coat, n=7):
-    """Of `n` upright strips, dark between them, the lower part open where
-    the post is."""
-    def look(x, y):
-        at = (x + 1) * n / 2
-        mid = (np.floor(at) + 0.5) * 2 / n - 1
-        gap = abs(at % 1 - 0.5) > 0.4
-        end = np.sqrt(np.clip(1.08 - mid * mid, 0, 1))
-        return (np.where(gap[:, None], (52, 54, 64), coat(x, y)),
-                (y < end) & (y > np.where(abs(mid - 0.14) < 0.2, -0.25, -end)))
-    return look
+def louvred(coat):
+    """In sheets, every other one darker."""
+    return lambda x, y: (coat(x, y) * np.where(
+        np.floor(3.7 * y) % 2, 1.0, 0.88)[:, None], np.ones(len(x), bool))
 
 
 def glazed(coat):
@@ -853,17 +846,36 @@ def glazed(coat):
     return look
 
 
-def collector(model, fr, s, p, r, z, look, focus, back, legs):
-    """A paraboloid `r` across its half, its middle at `z`, the receiver at
-    `focus` halves on three struts, if it has one; it stands on one post or
-    on several thin `legs`."""
+def disc():
+    """The tiles of a round mirror, `(x, y)` in halves of it."""
+    n, rings = 20, (0.0, 0.4, 0.75, 1.0)
+
+    def at(q, k):
+        t = 2 * math.pi * k / n
+        return q * math.cos(t), q * math.sin(t)
+    return [[at(q0, k), at(q1, k), at(q1, k + 1), at(q0, k + 1)][
+        0 if q0 else 1:] for q0, q1 in zip(rings, rings[1:]) for k in range(n)]
+
+
+def strips():
+    """Those of six upright strips, the outer ones longer at the foot."""
+    return [rect(x - 0.12, x + 0.12, y, y + 0.29)
+            for x, low in ((0.3 * k, -0.45 - 0.2 * abs(k))
+                           for k in np.arange(-2.5, 3.0))
+            for y in (low + 0.29 * m for m in range(5))]
+
+
+def collector(model, fr, s, p, tiles, r, z, look, focus, back, legs):
+    """A paraboloid of `tiles`, `r` across its half, its middle at `z`, the
+    receiver at `focus` halves on three struts, if it has one; it stands on
+    one post or on several thin `legs`."""
     c, d = np.array(fr.world(s, p, z)), world_dir(fr, *FACING)
     side = unit(np.cross((0, 0, 1), d))
     up = np.cross(d, side)
 
-    def at(q, t, off=0.0):
-        return tuple(c + r * q * (side * math.cos(t) + up * math.sin(t))
-                     + d * (0.18 * r * q * q + off))
+    def at(x, y, off=0.0):
+        return tuple(c + r * (side * x + up * y)
+                     + d * (0.18 * r * (x * x + y * y) + off))
 
     def shader(front):
         def shade_at(wx, wy, sx, sy, wz):
@@ -874,19 +886,16 @@ def collector(model, fr, s, p, r, z, look, focus, back, legs):
         return shade_at
     front = {"shader": shader(True), "material": GLASS}
     rear = {"shader": shader(False)}
-    n, rings = 20, (0.0, 0.4, 0.75, 1.0)
-    for q0, q1 in zip(rings, rings[1:]):
-        for k in range(n):
-            t0, t1 = (2 * math.pi * i / n for i in (k, k + 1))
-            for off, face in ((0.0, front), (-0.03, rear)):
-                ring = [at(q0, t0, off), at(q1, t0, off), at(q1, t1, off),
-                        at(q0, t1, off)][0 if q0 else 1:]
-                add_face(model, ring, back, outward=tuple(
-                    np.mean(ring, axis=0) + (d if off else -d)), **face)
+    for tile in tiles:
+        for off, face in ((0.0, front), (-0.03, rear)):
+            ring = [at(*q, off) for q in tile]
+            add_face(model, ring, back, outward=tuple(
+                np.mean(ring, axis=0) + (d if off else -d)), **face)
     if focus:
         hot = c + d * r * focus
         for t in (0.5, 2.6, 4.7):
-            add_beam(model, at(0.95, t), tuple(hot), 0.012, (88, 84, 84))
+            add_beam(model, at(0.95 * math.cos(t), 0.95 * math.sin(t)),
+                     tuple(hot), 0.012, (88, 84, 84))
         add_beam(model, tuple(hot - d * 0.03), tuple(hot + d * 0.05), 0.06,
                  (214, 136, 32))
     joint = c - d * 0.12
@@ -903,14 +912,15 @@ FOUR = ((-0.48, 0.0), (0.0, -0.48), (0.0, 0.48), (0.48, 0.0))
 BLUE = sky((62, 74, 88), (158, 156, 208))
 # field: where its collectors stand, then the rest of what `collector` takes
 COLLECTORS = {
-    "SolarTrackerField": (FOUR, 0.27, 0.36, slatted(
+    "SolarTrackerField": (FOUR, strips(), 0.27, 0.36, louvred(
         sky((112, 122, 142), (232, 232, 268), -0.5)), 0.9, (72, 76, 88), 1),
-    "ThermalCollectorField": (FOUR, 0.265, 0.36, glazed(BLUE), 1.4,
+    "ThermalCollectorField": (FOUR, disc(), 0.265, 0.36, glazed(BLUE), 1.4,
                               (62, 64, 76), 1),
-    "ThermalTrackerField": (FOUR, 0.265, 0.36, dotted(
+    "ThermalTrackerField": (FOUR, disc(), 0.265, 0.36, dotted(
         sky((86, 96, 108), (200, 198, 246), 0.0)), 0.0, DARK, 1),
-    "ParabolicDishField": (((-0.2, -0.3), (0.48, -0.3), (0.1, 0.36)), 0.27,
-                           0.33, glazed(sky((142, 134, 148), (250, 248, 262))),
+    "ParabolicDishField": (((-0.2, -0.3), (0.48, -0.3), (0.1, 0.36)), disc(),
+                           0.27, 0.33, glazed(sky(
+                               (142, 134, 148), (250, 248, 262))),
                            1.7, (24, 24, 28), 3),
 }
 
@@ -924,12 +934,12 @@ def field(kind):
         for s, p in places:
             collector(model, fr, s, p, *made)
         return model
-    pts = [(0.86 * math.cos(a), 0.86 * math.sin(a))
-           for a in (k * math.pi / 3 for k in range(6))]
-    ring_solid(model, fr, pts, 0.0, pts, 0.03, (92, 98, 116))
-    inner, brine = [(s * 0.92, p * 0.92) for s, p in pts], (78, 86, 124)
-    ring_solid(model, fr, inner, 0.02, inner, 0.034, brine,
-               top_shader=water(turned_frame((1, 1), 0), brine))
+    # The pond fills the tile, its bank slopes to the water.
+    fr, brine = turned_frame((1, 1), 0), (78, 86, 124)
+    edge, shore, blue = (ngon(0, 0, r, 6) for r in (0.93, 0.85, 0.81))
+    ring_solid(model, fr, edge, 0.0, shore, 0.035, (56, 58, 84))
+    ring_solid(model, fr, blue, 0.036, blue, 0.037, brine,
+               top_shader=water(fr, brine))
     return model
 
 
