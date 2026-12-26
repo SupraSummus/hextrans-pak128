@@ -90,9 +90,10 @@ What is left, the most seen first:
 - the vans in the yards of the masts (`IND_07_01`) are a fifth too small;
 - `COM_11_48` and `COM_11_49` have a dome that cuts into the glass slab
   behind it, since the three towers do not fit the tile as they were drawn;
-- the scaffolds and diagonal braces of the building sites are missing
-  (`COM_11_57`, `COM_06_52`),
-  and `RES_06_16` has a closed timber roof where pak128 shows the rafters;
+- the building sites `COM_11_57` and `COM_06_52` are solid
+  where pak128 lets the sky show between the slabs,
+  and their chutes are straight:
+  next leave out the walls between `courses`;
 - forklifts and some hidden cars are missing (`IND_10_24`, `RES_06_03`),
 - 17 of the 352 houses and 37 of the 331 workplaces
   are still boxes without `bodies`,
@@ -103,14 +104,9 @@ What is left, the most seen first:
   next a net of lines for `turned` in `city_things.py`;
 - the skittles on `COM_05_08` stand apart,
   where pak128 has them lean out of one bunch;
-- six workplaces have no window at the back (`IND_08_16`);
-- the towers `COM_06_32` and those like it are smooth
-  where pak128 has stained panels;
-- the vines on their posts beside `RES_05_02` are missing,
-  and the tree in front of `RES_02_15`;
-- pictures and lettering on walls are plain patches
-  (the mural of `COM_10_19`, `MOVIE DROME` on `COM_05_17`,
-  the face on `COM_09_22`),
+- the vines on their posts beside `RES_05_02` are missing;
+- two pictures on walls are plain patches
+  (the mural of `COM_10_19`, the face on `COM_09_22`),
   and the legs of `IND_06_27` stand upright instead of splayed;
 - the corn of `IND_00_03` is darker in the release bake, where its rows
   shade each other;
