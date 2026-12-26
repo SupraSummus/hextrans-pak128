@@ -143,11 +143,12 @@ def measured(spec: dict, face: str, snow: bool = False) -> Model:
     return under_snow(model) if snow else model
 
 
-def square_view(path: str, spec: dict, view: int, build=measured) -> View:
+def square_view(path: str, spec: dict, view: int, build=measured,
+                ambient=AMBIENT) -> View:
     """The model over the original's layout `view`, a quarter turn
     from the one before."""
     return View(path, partial(build, spec, "S"),
-                90.0 * view, TILE, view)
+                90.0 * view, TILE, view, ambient=ambient)
 
 
 def _edges(b: dict) -> tuple[float, ...]:
@@ -415,12 +416,12 @@ def layout_face(layout: int) -> int:
     return layout if layout < 6 else layout - 6
 
 
-def bake_city(models: list[list[Model]], out_png: Path, layouts: int
-              ) -> list[str]:
+def bake_city(models: list[list[Model]], out_png: Path, layouts: int,
+              ambient=AMBIENT) -> list[str]:
     """Write the atlas of a one-tile city building, `models[season][face]`
     over the six faces, a column per face and a row per season and
     height; return the `.dat` image lines for `layouts` layouts."""
-    stacks = [[render_tiles(m, (1, 1), ambient=AMBIENT)[(0, 0)]
+    stacks = [[render_tiles(m, (1, 1), ambient=ambient)[(0, 0)]
                for m in row]
               for row in models]
     heights = max(len(s) for row in stacks for s in row)
@@ -460,10 +461,12 @@ def city_buildings(dat: Path) -> list[dict[str, str]]:
 class Family:
     """The buildings of some folders of `cityhouses`, and the `specs.json`
     beside their scene that says what each looks like, for `build` to
-    make a model of."""
+    make a model of.  `ambient` is the light on a wall in the shade."""
 
-    def __init__(self, scene: str, *folders: str, build=measured):
+    def __init__(self, scene: str, *folders: str, build=measured,
+                 ambient=AMBIENT):
         self.builder = build    # of a spec, a face and the season
+        self.ambient = ambient
         self.home = Path(scene).resolve().parent
         self.folders = [self.home.parent / f for f in folders]
 
@@ -486,7 +489,7 @@ class Family:
                 for f in city_buildings(dat)]
 
     def square_view(self, path: str, spec: dict, view: int) -> View:
-        return square_view(path, spec, view, self.build)
+        return square_view(path, spec, view, self.build, self.ambient)
 
     def square_views(self):
         """What `tools.threed.square_diff` compares: the views each spec
@@ -501,14 +504,15 @@ class Family:
         models = [[self.build(self.specs[f["name"]], face, season == 1)
                    for face in FACES] for season in range(int(f["seasons"]))]
         png = dat.with_name(f"{dat.stem}_hex.png")
-        rewrite_images(dat, {f["name"]: bake_city(models, png, 8)})
+        rewrite_images(dat, {f["name"]: bake_city(
+            models, png, 8, self.ambient)})
 
     def preview(self, out: Path, count: int, start: int, snow: bool) -> None:
         """`count` buildings from `start`, each facing a different side."""
         grass = ground_cell(HexGeom())
         cells = [composite(render_tiles(
                      self.build(self.specs[f["name"]], FACES[k % 6], snow),
-                     (1, 1), ambient=AMBIENT), grass)
+                     (1, 1), ambient=self.ambient), grass)
                  for k, (_, f) in enumerate(
                      self.buildings()[start:start + count])]
         w = max(c.width for c in cells)
