@@ -171,7 +171,7 @@ where the tree breaks one, that is debt.
 | harbour | `infrastructure/water_all/hex_water/` | `plot.py` |
 | city building | `cityhouses/measure.py`, `cityhouses/hex_work/` | `city.py`, `city_roofs.py`, `city_bodies.py`, `city_things.py` |
 | block of flats | `cityhouses/hex_blocks/flats.py` (a kit), `read.py` | `city.py` |
-| one-tile attraction | `special_buildings/hex_landmarks/` | `sites.py`, `plot.py`, `props.py`, `sights.py` |
+| one-tile attraction | `special_buildings/hex_landmarks/` | `sites.py`, `plot.py`, `props.py`, `sights.py`, `sculpture.py` (statues) |
 | one-tile station building | `infrastructure/station_buildings/hex_station_buildings/` | `plot.py`, `props.py` |
 | town hall | `special_buildings/townhalls/hex_townhalls/`, `…/hex_palace/` | `sites.py`, `plot.py`, `drawn.py` |
 | headquarters | `infrastructure/headquarters/hex_hq/` | `sites.py`, `plot.py`, `trees.py` |
