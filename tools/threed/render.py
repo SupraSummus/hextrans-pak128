@@ -712,10 +712,16 @@ class _ShadowMap:
         where the model hides it: 0, or, what hides it counting less
         the further it is, `gap / reach`.  Each point looks the map up
         `jitter` aside, a point of the unit disc scaled to `BLUR_TEXELS`
-        texels, so a shadow edge blurs over as many texels in any map."""
+        texels, so a shadow edge blurs over as many texels in any map.
+        The step aside stays on the surface, which would shade itself."""
+        u, w, d = np.float32([self.u, self.w, self.d])
+        aside = (jitter[:, :1] * u + jitter[:, 1:] * w) \
+            * (BLUR_TEXELS * self.cell)
+        rise = _dot3(n, aside) / np.maximum(_dot3(n, d), 0.1)
         return raster.lit(
             self.near, np.array([self.u, self.w, self.d]), self.origin,
-            self.cell, p, n, jitter * (BLUR_TEXELS * self.cell), reach)
+            self.cell, p + aside - rise[:, None] * d, n,
+            np.zeros_like(jitter), reach)
 
 
 def _shadow_map(model: Model, to_light, cell=SHADOW_CELL) -> _ShadowMap:
