@@ -277,7 +277,7 @@ def build(name: str, spec) -> Body:
     if spec["hump"]:
         a, b, rise = spec["hump"]
         tubes.append([(s, 0.0, z + up, 0.8 * wide * f, r * f) for s, up, f in
-                      ((a - 0.08, 0.0, 0.9), (a, rise, 1.0), (b, rise, 1.0),
+                      ((a - 0.14, 0.0, 0.9), (a + 0.02, rise, 1.0), (b, rise, 1.0),
                        (b + 0.03, 0.4 * rise, 0.9),
                        (b + 0.05, -0.1 * r, 0.7))])
         m.tube(tubes[1], lambda i, angle: polish(shade(VISOR, math.pi / 2)))
