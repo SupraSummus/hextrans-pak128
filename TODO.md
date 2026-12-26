@@ -60,31 +60,32 @@ on a hex layouts 4 and 5 are two of the six sides, and 6 and 7 repeat 0 and 1.
 Next move: find out whether the engine could ask for a corner building
 where two roads meet, before anything is drawn.
 
-**Most vehicles and the trees are still drawings, not models.**
-A measured vehicle has 800 to 3600 values in `vehicles/hex_vehicles/specs/`,
-a paint for every strip a pixel or two wide,
+**The aircraft and the trees are still drawings, not models.**
+A measured aircraft has hundreds of values
+in `vehicles/hex_vehicles/specs/airplanes.json`,
 and a tree of `trees.json` has 12000, its strokes one by one.
 Nobody can read or change them, and they repeat pak128's pixels.
-All that runs on roads and rails is described by named parts instead
-(`named.py`, `specs/*.toml`).
-Next move for the vehicles: ships in the same words, then aircraft;
-`measure.py`, `reading.py`, `body.py` and `ship.py` go
-with the last of them.
+All other vehicles are described by named parts instead
+(`named.py`, `afloat.py`, `specs/*.toml`).
+Next move for the aircraft: the same words, a fuselage, wings and engines;
+`plane.py` and the last `.json` go.
 Next move for the trees, after that: a crown of a few named lobes,
 each with its place and size, boughs that fork by a rule and fill that crown,
 fronds with directions, and snow on the upper side of every layer.
 A crown that is one smooth egg, as was tried first,
 is less like the tree than what is measured.
 
-**What the measured vehicles miss.**
-`tools.threed.sprite_diff` lists them by family, the worst first.
-The rear views of pak128 were often drawn from higher up than its side views,
-so a cab stands lower behind its load in the model than there.
+**What the measured aircraft miss.**
 The small names on some old aircraft (`SAC-Lockheed_Constellation_128_set`)
-are specks, and the star on the fin of the IL-76 is on one side only,
-as `measure_plane.marked` keeps what a second view shows too.
-Next move: let `measure.end_walls` raise a section
-that the view from behind shows higher than the side view does.
+are specks, and the star on the fin of the IL-76 is on one side only.
+Next move: write such a name or star as a part when the aircraft are described.
+
+**What the ships miss.**
+The hatch lids of `New_Zealand_Star` stand open in pak128 and are left out,
+and so are the thin ropes between the masts of the liners and steamers.
+`Rigoletto` has a plainer front, and the net of `Nororn` is a ball.
+Next move: `lid` as a word of `hatches`, a slab standing on one edge,
+and `lines` for the liners if a rope a third of a pixel thick can be seen.
 
 **Written sides look plain.**
 Pak128 shades their pixels one by one, and no rule gives that back:
@@ -99,38 +100,6 @@ Trains are placed by `sw`, so that they couple,
 the private cars by `ne`.
 Next move: place each by its front, a quarter of an edge ahead,
 as the engine wants it.
-
-**The houses of ships are boxes.**
-`vehicles/hex_vehicles/ship.py` gives each house a width
-and paints its ends and its roof as the views along the ship show them,
-but its walls go straight up from the deck, one step to a section,
-so the bridge of `MHz-R2A_Push-Tug` is a block to the deck
-where pak128's stands on posts.
-(A house open up to some height was tried and never lay better,
-for the reader takes the bridge and what is under it for one section.)
-A derrick reaches across the ship where it stands clear (`ship.gantry`),
-but those of `New_Zealand_Star` that touch a house are left as fragments
-in the plane amidships.
-The hatch amidships of `Black_Osprey` stands too high,
-for what lies on its far edge is drawn over its middle.
-The funnels of five ships, which the reader takes for a part of the house,
-the tanks of two barges and the holds of four
-are placed by hand (`ship.FUNNELS`, `ship.TANKS`, `goods.HOLDS`).
-Next move: a derrick as a kind of its own in `measure.rigging`,
-with its foot amidships and its boom to a side, as `arms` are for trains.
-
-**Sailing ships are rigged by hand.**
-`vehicles/hex_vehicles/sail.py` holds the masts, sails and yards of five ships
-as a table, for no one view shows how a yard stands.
-pak128's sails have a slight texture, ours are flat,
-and the staysails of `Sail_Post_Ship_0` are fewer than pak128's.
-Next move: shade each sail in two or three cloths.
-
-**Vehicles whose thin parts are plain.**
-`ship.gantry` draws two posts and a beam, or a wall,
-where pak128's gantries are open frames with braces.
-Next move: a braced frame as a third kind in `other_rigs`,
-tried on `Edmund_Fitzgerald` first.
 
 **What the trees miss.**
 The strokes of `landscape/trees/hex_trees` are never smaller

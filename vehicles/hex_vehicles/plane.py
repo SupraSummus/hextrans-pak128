@@ -1,5 +1,5 @@
-"""The model of an aircraft from its measured spec (`measure.py`,
-`measure_plane`): a round fuselage with pointed ends in the bands of its
+"""The model of an aircraft from the numbers read off its sheets
+(`specs/airplanes.json`): a round fuselage with pointed ends in the bands of its
 paint, wing and tailplane as thin tapered plates, the fin, and the
 engines, whose number and place no view shows clearly, from a table."""
 from __future__ import annotations

@@ -1,0 +1,110 @@
+# River barges and a tug, in the words of `named.py` and `afloat.py`.
+
+[MHz-C11C_Bulk_Barge]
+from = -49
+to = 42
+wide = 31
+wear = 0.08
+paints = {hull = [22, 23, 24], bottom = [124, 17, 20], deck = [66, 69, 80], rim = [14, 14, 16], hold = [90, 92, 88], house = [212, 212, 212], glass = [120, 76, 40], roof = [147, 143, 140], funnels = [124, 17, 20]}
+hull = {high = 8, rake = [18, 14], sheer = [0, 1], bow = [3, 0.9], stern = [6, 0.85], bulwark = 1, rim = "rim", hold = {from = -24, to = 34, wide = 27, low = 2.6, paint = "hold"}, stripe_bottom = {high = 2.4}}
+house = {from = -40, to = -28, wide = 23, tall = 7, every = 4}
+roof = {on = "house", from = -41, to = -25, wide = 27, low = 0, high = 1.4}
+funnels = {on = "house", at = [-38], long = 4.4, high = 8, cap = 1}
+load_heap = {from = -23, to = 33, wide = 26, low = -5, high = 5}
+
+[MHz-C11C_Wood_Barge]
+like = "MHz-C11C_Bulk_Barge"
+paints = {hull = [28, 60, 0], bottom = [150, 12, 0], deck = [49, 99, 0], rim = [225, 225, 0], hold = [84, 86, 92], house = [214, 164, 104], glass = [110, 72, 44], roof = [44, 90, 4], funnels = [225, 225, 0], logs = [120, 116, 98], ends = [140, 112, 80]}
+load_heap = false
+load_logs = {from = -23, to = 33, wide = 26, low = -6, rows = 3, across = 7, paint = "logs", cut = "ends", high = 5}
+
+[MHz-P11C_Bulk_Boat]
+like = "MHz-C11C_Bulk_Barge"
+from = -25
+to = 53
+paints = {masts = [130, 130, 134], hatches = [90, 92, 98]}
+hull = {rake = [18, 14], hold = {from = -3, to = 45}}
+house = false
+roof = false
+funnels = false
+masts = {at = [43], high = 22, long = 1.6, arms = [[10, 6], [18, 4]]}
+hatches = {at = [-13], long = 4, broad = 5, high = 0.6}
+load_heap = {from = -2, to = 44}
+
+[MHz-P11C_Wood_Boat]
+like = "MHz-P11C_Bulk_Boat"
+to = 60
+paints = {hull = [28, 60, 0], bottom = [150, 12, 0], deck = [49, 99, 0], rim = [225, 225, 0], hold = [84, 86, 92], masts = [225, 225, 0], hatches = [225, 225, 0], logs = [120, 116, 98], ends = [140, 112, 80]}
+hull = {hold = {from = -3, to = 52}}
+masts = {at = [47]}
+load_heap = false
+load_logs = {from = -2, to = 51, wide = 26, low = -6, rows = 3, across = 7, paint = "logs", cut = "ends", high = 5}
+
+[MHz-C273U_Cement_Barge]
+from = -47
+to = 53
+wide = 28
+wear = 0.05
+paints = {hull = [30, 46, 78], rim = [129, 0, 0], deck = [82, 112, 139], hatches = [112, 113, 99], house = [250, 246, 140], glass = [120, 120, 60], funnels = [36, 58, 110], masts = [255, 255, 129], boats = [214, 160, 80], red = [214, 20, 14]}
+hull = {high = 3.6, rake = [12, 18], sheer = [1, 2], bow = [28, 0.3], stern = [22, 0.4], bulwark = 1, rim = "rim", stripe_rim = {low = 2, high = 3.6}}
+hatches = {at = [-3], long = 28, broad = 15, high = 2.4}
+hatches_fore = {at = [26], long = 23, broad = 9, high = 2}
+house = {from = -32, to = -17, wide = 13, tall = 5, every = 3.4}
+house_bridge = {on = "house", from = -28, to = -20, wide = 8, tall = 5, every = 2.6}
+boxes_red = {on = "house", at = [-18.6], apart = 5}
+funnels = {at = [-35], long = 5, broad = 5, high = 19, bands = [[11, 12]], band = "hull", cap = 1}
+boats = {at = [-39], apart = 14, long = 10}
+masts = {on = "house_bridge", at = [-25], high = 13, arms = [[9, 5]]}
+
+[MHz-CC47_Container_Barge]
+like = "MHz-C273U_Cement_Barge"
+paints = {masts = [20, 30, 44], orange = [170, 108, 14], rose = [140, 74, 78], green = [46, 150, 110]}
+hatches = false
+hatches_fore = false
+containers = {from = -17, to = 11, wide = 14, across = 1, tall = 4.6, tiers = [2, 2, 2], paint = ["orange", "rose", "green", "orange"]}
+containers_fore = {from = 16, to = 38, wide = 13, across = 1, tall = 4.6, tiers = [2, 2], paint = ["orange", "orange", "rose"]}
+
+[MHz-MT7_Milk_Barge]
+like = "MHz-C273U_Cement_Barge"
+paints = {hull = [186, 184, 192], rim = [14, 98, 52], deck = [240, 240, 248], house = [212, 196, 160], glass = [110, 90, 60], funnels = [10, 62, 34], boats = [16, 84, 46], masts = [10, 62, 34], tank = [250, 250, 250], letters = [200, 60, 60]}
+hatches = false
+hatches_fore = false
+boxes_red = false
+tank = {from = -16, to = 37, wide = 15, low = 0, high = 9, ends = [6, 0.4, 0.5], stripe_letters = {from = 8, to = 28, low = 3, high = 4.4}}
+
+[MHz-OT5_Oil_Barge]
+like = "MHz-MT7_Milk_Barge"
+paints = {hull = [28, 26, 30], rim = [20, 108, 60], deck = [134, 128, 132], house = [212, 170, 112], glass = [110, 72, 32], tank = [120, 116, 126]}
+tank = {stripe_letters = false}
+
+[MHz-C35_Goods_Barge]
+from = -47
+to = 44
+wide = 29
+wear = 0.05
+paints = {hull = [150, 40, 48], rim = [120, 118, 112], deck = [138, 141, 128], hatches = [68, 51, 60], frame = [120, 60, 40], house = [222, 150, 74], glass = [70, 60, 66], roof = [108, 107, 116], funnels = [150, 30, 44], black = [20, 18, 22], brown = [128, 72, 34]}
+hull = {high = 6, rake = [4, 18], sheer = [1, 3], bow = [34, 0.05], stern = [14, 0.5], bulwark = 1, rim = "rim"}
+hatches = {at = [0], long = 40, broad = 17, high = 2.6}
+rail_frame = {from = -21, to = 24, wide = 24}
+house = {from = -44, to = -23, wide = 19, tall = 7, every = 4, deck = "roof"}
+house_bridge = {on = "house", from = -28, to = -21, wide = 9, tall = 5, every = 3, deck = "roof"}
+funnels = {on = "house", at = [-41], long = 5, high = 8, bands = [[3, 4]], band = "black", cap = 1}
+masts_black = {on = "house", at = [-33], high = 17}
+masts_brown = {at = [32], high = 24, arms = [[20, 5]]}
+boxes = {on = "house", at = [-36], apart = 9, paint = "glass"}
+
+[MHz-R2A_Push-Tug]
+from = -8
+to = 38
+wide = 28
+wear = 0.05
+paints = {hull = [8, 8, 8], rim = [64, 64, 64], deck = [96, 92, 100], house = [246, 246, 184], glass = [90, 80, 70], grey = [64, 64, 64], roof = [107, 107, 116], teal = [29, 119, 111], funnels = [200, 24, 14], doors = [150, 20, 20], masts = [110, 56, 30], rail = [44, 44, 44]}
+hull = {high = 8, rake = [1, 1], bow = [2, 0.98], stern = [2, 0.98], stripe_rim = {low = 7}}
+rail = {from = -7, to = 36, wide = 27, rise = 4}
+house = {from = -5, to = 20, wide = 18, tall = 7.6, every = 4, deck = "roof", doors = {at = [-2], wide = 4, low = 0, high = 6}}
+house_top = {from = 17, to = 30, wide = 16, tall = 8, paint = "grey", glass = "rail", deck = "grey", open = "rail", every = 5}
+house_bridge = {from = 17, to = 31, wide = 19, low = 11, tall = 6.6, every = 3, doors = {at = [20], wide = 4, low = 11.6, high = 16.6}}
+teal = {from = 15, to = 33, wide = 22, low = 17.6, high = 21, tail = [2, 1, 0.5], nose = [5, 1, 0.3]}
+funnels = {on = "house", at = [0], long = 8, broad = 8, high = 5, bands = [[2, 3]], band = "hull", cap = 1}
+masts = {on = "house", at = [6], high = 20, arms = [[17, 5]]}
+derricks_grey = {on = false, at = [39.5], apart = 25, high = 17, thick = 3}
