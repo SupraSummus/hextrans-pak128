@@ -15,7 +15,7 @@ from tools.threed.render import Model
 from tools.threed.snow import SNOW, kept_clear
 from tools.threed.solids import add_block, add_frustum
 from tools.threed.textures import felt, masonry, yard
-from tools.threed.trees import boughs, ragged, tree
+from tools.threed.trees import BROAD, boughs, ragged, tree
 
 DIMS = (4, 5)
 # The original's square.
@@ -245,7 +245,7 @@ def ski_resort(snow=False):
     s, p, h = 1.27, 0.82, 1.0
     dead = (46, 30, 22)
     add_frustum(model, fr, s, p, 0.03, 0.008, 0.0, h, dead, n=6)
-    boughs(model, fr, s, p, 0.05, h, 0.32, 0.016, n=24)
+    boughs(model, fr, s, p, 0.05, h, 0.32, BROAD, 0.016, n=24)
     tree(model, fr, 1.95, -0.28, 0.58, 0.25, (36, 78, 26), foot=0.3,
          airy=True)
     cabin(model, fr)

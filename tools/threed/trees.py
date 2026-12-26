@@ -61,14 +61,23 @@ def shell(model, fr: Frame, s, p, z0, z1, r, outline, shader, bulge, n=9):
                      shader=shader)
 
 
+def crown_at(outline, up) -> float:
+    """How wide an outline is at the share `up` of its height."""
+    for (a, wide), (b, narrow) in zip(outline, outline[1:]):
+        if up <= b:
+            return wide + (narrow - wide) * (up - a) / (b - a)
+    return 0.0
+
+
 @kept_clear
-def boughs(model, fr: Frame, s, p, z0, z1, r, thick, bark=BARK, n=9):
-    """From the trunk at `(s, p)` up to the edge of the crown, two twigs
-    on each."""
+def boughs(model, fr: Frame, s, p, z0, z1, r, outline, thick, bark=BARK,
+           n=9):
+    """From the trunk at `(s, p)` up to the `outline` of the crown, two
+    twigs on each."""
     for k in range(n):
         a = 2.4 * k + 5 * s
-        z = z0 + (z1 - z0) * (0.35 + 0.6 * k / n)
-        q = r * (0.95 - 0.5 * k / n)
+        up = 0.35 + 0.6 * k / n
+        z, q = z0 + (z1 - z0) * up, 0.9 * r * crown_at(outline, up)
         foot = z - 0.8 * q
 
         def at(turn, along, up):
@@ -95,7 +104,7 @@ def tree(model, fr: Frame, s, p, h, r, colour, outline=BROAD, *, z=0.0,
                     z, z + 0.75 * h, bark, n=6)
     if not evergreen:
         boughs(model, fr, s, p, z0, z1, 0.8 * r if dense else r,
-               0.012 + (not airy) * 0.012 * h, bark)
+               outline, 0.012 + (not airy) * 0.012 * h, bark)
     leaves(model, fr, s, p, z0, z1, r, colour, outline,
            AIRY if airy else DENSE if dense else SHELLS,
            0.035 if airy or dense else 0.03 + 0.18 * r,
