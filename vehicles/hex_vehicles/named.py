@@ -189,17 +189,26 @@ def curve(v, share):
         if isinstance(v, list) else v
 
 
+def flank(side, paint, back, front, more):
+    """Of a coat of paint what is on the `side`, "left" or "right"."""
+    p = max(back[1], front[1]) / 4
+    return hull(paint, *((s, wide - 2 * p, *z) for s, wide, *z
+                         in (back, front)), **more, p=p,
+                only=1 if side == "left" else -1)
+
+
 def stripe(shell, k, out):
-    """Paint round it, from `from` to `to` and `low` to `high`; either
-    height may be a list of those along the way."""
+    """Paint round it, or on one `side`, from `from` to `to` and `low` to
+    `high`; either height may be a list of those along the way."""
     s0, s1 = k.get("from", shell.s0), k.get("to", shell.s1)
     low, high = k.get("low", shell.low), k.get("high", TOP)
     steps = max((len(v) - 1 for v in (low, high) if isinstance(v, list)),
                 default=1)
-    return [part for i in range(steps) for part in shell.side(
+    coat = [part for i in range(steps) for part in shell.side(
         k["paint"], *(s0 + (s1 - s0) * (i + j) / steps for j in (0, 1)),
         *([curve(v, (i + j) / steps) for j in (0, 1)] for v in (low, high)),
         out)]
+    return [flank(k["side"], *part) for part in coat] if "side" in k else coat
 
 
 def panes(shell, k, out):
@@ -209,6 +218,19 @@ def panes(shell, k, out):
     return [part for s in places(own, k["wide"]) for part in stripe(
         shell, {"paint": "glass"} | k | {"from": s - half, "to": s + half},
         out)]
+
+
+def doors(shell, k, out):
+    """The same, with two leaves of a `pane` each in a frame, if said."""
+    found = panes(shell, k, out)
+    if "pane" in k:
+        leaf = (k["wide"] - 3) / 2
+        found += panes(shell, k | {
+            "paint": k["pane"], "wide": leaf, "low": k["low"] + 1,
+            "high": k["high"] - 1, "at": [
+                s + way * (leaf + 1) / 2 for s in places(k, k["wide"])
+                for way in (-1, 1)]}, out + LAYER / 2)
+    return found
 
 
 def hood(shell, k, out):
@@ -300,10 +322,16 @@ def pantograph(shell, k, out):
 
 
 def pole(shell, k, out):
-    """Of a trolley, from the roof at `at` to the wire, `top` high at `to`."""
-    foot = (k["at"], 1, *(shell.at(k["at"])[1] + z for z in (0, 1)))
-    return [hull(k["paint"], *sorted(
-        (foot, (k["to"], 1, k["top"], k["top"] + 1))))]
+    """Of a trolley, from the roof at `at` to the wire, `top` high at `to`,
+    or two of them `apart`, all but the first third in the paint of the
+    `tip`."""
+    (a, low), (b, top) = foot, end = (
+        (k["at"], shell.at(k["at"])[1]), (k["to"], k["top"]))
+    knee = a + (b - a) / 3, low + (top - low) / 3
+    return [hull(paint, *sorted((s, 1, z, z + 0.8) for s, z in ends),
+                 p=k.get("apart", 0) / 2)
+            for paint, *ends in ((k["paint"], foot, knee),
+                                 (k.get("tip", k["paint"]), knee, end))]
 
 
 def word(shell, k, out):
@@ -314,7 +342,7 @@ def word(shell, k, out):
 
 
 FITTINGS = {"stripe": stripe, "ribs": panes, "windows": panes,
-            "doors": panes, "hood": hood, "screen": screen,
+            "doors": doors, "hood": hood, "screen": screen,
             "gangway": gangway, "coupling": gangway, "lamps": lamps,
             "vents": vents, "pantograph": pantograph, "pole": pole,
             "word": word}
