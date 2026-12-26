@@ -30,15 +30,17 @@ def plans(name: str):
     """What a block of this name may look like.  The names count levels from
     19, and every six add a storey."""
     storeys = 3 + (int(name.rsplit("_", 1)[1]) - 19) // 6
-    for kind, turned in (("boxes", False), ("loggias", False),
+    for kind, turned in (("boxes", False), ("boxes", True),
+                         ("loggias", False),
                          ("terraces", False), ("terraces", True),
+                         ("oriels", False), ("oriels", True),
                          ("piers", False), ("piers", True)):
         yield {"kind": kind, "turned": turned, "storeys": storeys,
                "roof": "flat", "closed": True, "top": (1, 1)}
 
 
 def brightest(rgb) -> np.ndarray:
-    top = np.argsort(rgb.sum(1), kind="stable")[len(rgb) * 3 // 5:]
+    top = np.argsort(rgb.sum(1), kind="stable")[len(rgb) * 5 // 6:]
     return rgb[top].mean(0)
 
 
