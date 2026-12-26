@@ -9,7 +9,7 @@ to = 32
 paints = {box = "blue 1", roof = "blue 7", light = [188, 188, 188], door = "blue 4", red = [94, 0, 0], iron = [80, 72, 72], hub = [128, 128, 128]}
 wheels = {at = [8.5, 15.5], high = 4}
 frame = {to = 28, wide = 9, low = 2, high = 4, paint = "red", lamps = {low = 2, apart = 8, back = "red"}}
-bar = {from = 28, to = 41, wide = 2, low = 2.6, high = 3.6, paint = "red"}
+bar = {kind = "beam", from = 28, to = 41, apart = [8, 1], low = 2.6, high = 3.6, paint = "red"}
 stay = {kind = "beam", from = 38, to = 32, apart = 4, low = 3, high = 7.4, paint = "iron"}
 box = {low = 4, high = 17.6, paint = "box", roof = "roof", stripe = {paint = "light", low = 8, high = 11.6}, screen = {ends = "tail", wide = 11, low = 4, high = 17, paint = "door"}, screen_gap = {ends = "tail", wide = 1, low = 4, high = 17, paint = "box"}}
 
@@ -93,7 +93,7 @@ wheels = {at = [1, 15], high = 4.4}
 frame = {wide = 8, low = 2, high = 6, paint = "iron", lamps = {low = 2, apart = 8, back = "red"}}
 guards = {from = -2, to = 4, wide = 11.6, low = 3, high = 4.6, paint = "yellow"}
 guards_front = {from = 12, to = 18, wide = 11.6, low = 3, high = 4.6, paint = "yellow"}
-bar = {from = 21, to = 27, wide = 2, low = 4, high = 5.6, paint = "iron"}
+bar = {kind = "beam", from = 21, to = 27, apart = [6, 1], low = 4, high = 5.6, paint = "iron"}
 tank = {kind = "tank", low = 5.6, high = 16, round = 0.9, paint = "tank", stripe = {paint = "belly", low = 5.6, high = 7.4}, hood = {paint = "crown", share = 0.7}, ribs = {n = 1, from = -8, to = -7, wide = 1, paint = "rim"}, vents = {at = [-1.5, 14.5], long = 3, wide = 4, high = 0.4, paint = "tank"}}
 
 [Fluid_trailer_1]
@@ -184,7 +184,7 @@ load = {from = -21, to = 21, wide = 11, low = 5, high = 13, arch = 6, paint = "s
 [VSYS_Steel_Trailer_0]
 like = "VSYS_Concrete_Trailer_0"
 paints = {pipe = [152, 178, 188], strap = "blue 3", hollow = [92, 108, 116]}
-load = {kind = "tank", from = -19, to = 18, low = 4.6, high = 15, nose = [0, 1, 1], tail = [0, 1, 1], paint = "pipe", ribs = {n = 5, from = -15.4, to = 13.6, paint = "strap"}, hood = false, screen = {wide = 6, low = 7, high = 12.6, paint = "hollow"}}
+load = {kind = "tank", from = -19, to = 18, low = 4.6, high = 15, ends = [0, 1, 1], paint = "pipe", ribs = {n = 5, from = -15.4, to = 13.6, paint = "strap"}, hood = false, screen = {wide = 6, low = 7, high = 12.6, paint = "hollow"}}
 
 [VSYS_Car_Trailer_0]
 like = "VSYS_Concrete_Trailer_0"

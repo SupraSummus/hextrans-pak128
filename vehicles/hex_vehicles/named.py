@@ -522,7 +522,7 @@ def milk_churns(k):
 def animals(k):
     """Two draught animals abreast, `apart`, their chest at `to`: the back
     `high`, the top of the head at `poll`; the higher it is, the steeper the
-    neck, which is always as long."""
+    neck, which is always as long.  Head, belly and thighs are darker."""
     s0, s1, wide, back, poll = (
         k[n] for n in ("from", "to", "wide", "high", "poll"))
     coat, mane, half = k["paint"], k["mane"], k["apart"] / 2
@@ -543,7 +543,7 @@ def animals(k):
              (brow, 0.6 * wide, chin, poll), r=0.7),
         hull(mane, (neck, 0.3 * wide, back - 1, back + 0.6),
              (brow, 0.3 * wide, poll - 1, poll + 0.6)),
-        hull(coat, (brow - 0.5, 0.6 * wide, chin, poll),
+        hull(f"{coat} gap", (brow - 0.5, 0.6 * wide, chin, poll),
              (brow + 0.17 * long, 0.45 * wide, chin - 0.8 * girth,
               poll - 0.6 * girth), r=0.7),
         box(mane, s0 - 0.06 * long, s0 + 0.02 * long, 0.3 * wide,
