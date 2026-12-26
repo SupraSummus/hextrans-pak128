@@ -178,28 +178,11 @@ and the lamps on the faces of the two `JNR` are faint.
 Next move: write a face for the two `JNR` with `steam.face`,
 over their measured body.
 
-**Vehicles left with a fault one sees.**
-Written in parts these looked less like pak128's than measured:
-`SK_Mail_Truck_1` and `RVg-KS_4510-69`, whose bonnet is a wedge,
-`Renfe_Series_314`, whose cab hardly stands out over the bonnet,
-and the tails of `Citadis302_Reims_back` and `Citadis402_Tours_back`.
-Not tried yet are both `PMNV_Mail_Truck`, which have a gap behind the cab,
-and `RVg-S033-Red_Dwarf`, whose bonnet is as wide as the cab behind it.
-The two sides of `T_110A` and `T_110B` are of two reds,
-and `Haru_F7A` has a roof white on one side:
-probably the light on the edge of a roof was read as its paint.
-Next move: let `measure.seen_roofs` give both edges of a roof one paint,
-and look at these three.
-
 **Small things on measured vehicles.**
-The frame of a container wagon (`RVg_1989_container_car`)
-lost its cross bars, and the empty bulk wagons look nearly full.
-The green sign over the windscreen is gone
-on `skoda_22_tr_128`, `skoda_23_tr_128` and `Citadis302_Le_Mans_1`.
-`VSYS_Post_Bus_Trailer_2` has no drawbar: pak128's is one row of pixels,
-and `measure.posts` leaves out what is lower than three.
-Next move: write the cross bars as posts of `RVg_1989_container_car`,
-and let `posts` keep a low part that stands out before the body.
+The empty bulk wagons look nearly full,
+and the bonnet of `SK_Mail_Truck_1` is a wedge
+(written in parts it lost more than it won).
+Next move: find why `goods.refined` keeps the floor of a bulk wagon high.
 
 **What the heads of trains miss.**
 The ends and roofs of `heads.py` are square, where pak128 rounds them

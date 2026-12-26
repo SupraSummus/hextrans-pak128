@@ -10,14 +10,15 @@ from __future__ import annotations
 from typing import Callable, NamedTuple
 
 from tools.threed.special_colours import (
-    LAMP_RED, LAMP_WHITE, LAMP_YELLOW, PLAYER)
+    LAMP_PURPLE, LAMP_RED, LAMP_WHITE, LAMP_YELLOW,
+    PLAYER)
 from tools.threed.sprite_kit import Body
 
 from . import body, wuppertal
 from .parts import PIXEL, box, hull, put
 
 
-EAVE = 0.02
+EAVE, LEDGE = 0.02, 0.063
 
 
 class Mended(NamedTuple):
@@ -25,14 +26,15 @@ class Mended(NamedTuple):
     front: Callable | None = None
     more: tuple = ()        # parts besides
     arms: tuple = ()        # its pantographs: `(from, to, high, kind, paint)`
-    wide: tuple = ()        # the sections as wide as the vehicle after all
+    wide: dict = {}         # section -> its width above the ledge, 1 if none
     eaves: dict = {}        # section -> the paint along its roof's edges
 
 
 def build(name: str, spec) -> Body:
     v = VEHICLES[name]
-    secs = [{k: x for k, x in sec.items() if k != "wide" or i not in v.wide}
-            for i, sec in enumerate(spec["sections"])]
+    secs = [{**sec} for sec in spec["sections"]]
+    for i, share in v.wide.items():
+        secs[i] |= {"wide": share, "step": LEDGE}
     for i, paint in v.eaves.items():
         a, b = EAVE, secs[i]["roof"][-1][1] - EAVE
         secs[i]["roof"] = [[0.0, a, paint, []],
@@ -99,6 +101,16 @@ def tatra(lamp):
                 (78, 78, 80), 3, (lamp, 2.8, 3))
 
 
+def tours(rim, lamp):
+    return face((((128, 128, 128), 4), (rim, None)), (62, 62, 62), 3,
+                (lamp, 4.3, 1.4), (lamp, 4.3, 3.4), eaves=0.6)
+
+
+def reims(lamp):
+    return face(((BLUE[3], 2), (BLUE[4], 4), (BLUE[4], None)),
+                (88, 102, 112), 6, (lamp, 1.4, 2.6), less=3)
+
+
 VEHICLES = {
     **{name: Mended(*ends) for name, ends in wuppertal.ENDS.items()},
     # Pantographs too small to tell what kind they are.
@@ -116,15 +128,13 @@ VEHICLES = {
     "T_109A": Mended(front=face(
         (((150, 150, 146), 2), ((150, 40, 32), 3.6), ((186, 48, 40), None)),
         (92, 106, 106), 3.6, (WHITE, 3.4, 3), less=2)),
-    "Citadis402_Tours_front": Mended(front=face(
-        (((128, 128, 128), 4), ((222, 222, 222), None)), (62, 62, 62), 3,
-        (YELLOW, 4.3, 1.4), (YELLOW, 4.3, 3.4), eaves=0.6)),
-    "Citadis302_Reims_front": Mended(front=face(
-        ((BLUE[3], 2), (BLUE[4], 4), (BLUE[4], None)), (88, 102, 112), 6,
-        (YELLOW, 1.4, 2.6), less=3)),
+    "Citadis402_Tours_front": Mended(front=tours((222, 222, 222), YELLOW)),
+    "Citadis402_Tours_back": Mended(tours(LAMP_PURPLE, RED)),
+    "Citadis302_Reims_front": Mended(front=reims(YELLOW)),
+    "Citadis302_Reims_back": Mended(reims(RED)),
     "T_110A": Mended(eaves={i: (204, 58, 34) for i in (0, 2, 3)}),
     "T_110B": Mended(eaves={1: (204, 58, 34)}),
-    "Marks-Deltic": Mended(wide=(1,)),
+    "Marks-Deltic": Mended(wide={1: 1}),
     # What stands on them.
     "DB_BR103_1": Mended(more=(
         box((132, 24, 30), -7, 13, 1, 10, 10.4),
@@ -133,5 +143,17 @@ VEHICLES = {
         box((120, 22, 28), 18, 19, 7, 10, 11.4))),
     "RVg-S127-Blue_Cow": Mended(more=(
         box((150, 122, 34), 22, 24.4, 6.4, 5, 9.8),)),
-    "Haru-TEM2": Mended(wide=(2,)),
+    "RVg_1989_container_car": Mended(more=tuple(
+        box((66, 40, 22), s, s + 1, 9.5, 3, 4.15)
+        for s in (-18.8, -13, -7, 0, 6, 14, 20, 26))),
+    "VSYS_Post_Bus_Trailer_2": Mended(more=(
+        box((178, 178, 178), 21, 24, 1, 1, 2),)),
+    "Renfe_Series_314_(Player_Colors)": Mended(more=(
+        box(BLUE[3], -2, 5, 11.6, 5, 11), box(BLUE[4], -2, 5, 8, 11, 11.6),
+        box((142, 111, 4), -2, 5, 11.8, 5.4, 6.2),
+        box((77, 77, 77), -1, 4, 11.8, 8.4, 10),
+        box((77, 77, 77), -2.2, 5.2, 3, 8.6, 10.2, p=4))),
+    "RVg-S033-Red_Dwarf": Mended(wide={1: 0.6}, more=(
+        box((104, 49, 36), -8, -7.6, 11.6, 5, 10),)),
+    "Haru-TEM2": Mended(wide={2: 1}),
 }

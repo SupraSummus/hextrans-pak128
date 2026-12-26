@@ -1,14 +1,17 @@
-"""The buses and mail vans with a bonnet, which sections draw as a wedge,
-put together from the parts of the lorries (`lorries.py`), and a mail van
-that is one of the private cars (`kinds.py`).
+"""The buses and mail vans with a bonnet or a cab, which sections draw as a
+wedge, put together from the parts of the lorries (`lorries.py`), and a mail
+van that is one of the private cars (`kinds.py`).
 `fit.py` keeps the light and the paints it finds in `specs/buses.json`."""
 from __future__ import annotations
 
 from .kinds import saloon
-from .lorries import bonnet, lamps
-from .parts import box
+from .lorries import bonnet, cab, lamps
+from .parts import box, hull
 from .shapes import made, on, shape, wheels
-from tools.threed.special_colours import LAMP_YELLOW
+from tools.threed.special_colours import LAMP_YELLOW, PLAYER
+
+
+BLUE, _ = PLAYER                # from the darkest
 
 
 def body(s0, s1, waist, eaves, up=0.9, low=2.8):
@@ -39,11 +42,35 @@ def old(s, *rear):
             lamps(-22, s + 7, 5, 4, 2)]
 
 
+def mail(s, *rear):
+    """The vans of one maker, the windscreen at `s`, the roof of the load
+    in a frame."""
+    back, end = -23, s - 10.6
+    return made(12, wheels(*rear, s, d=4.4),
+                box("frame", back, s, 10, 1.2, 2.8),
+                box("side", back, end, 12, 2.6, 10),
+                on("dark", back, end, 1.8, 2.8),
+                on("stripe", back, end, 4.8, 6.4),
+                box("dark", back - 0.1, end + 0.2, 12.4, 9.2, 10.2),
+                box("lid", back + 1, end - 1, 10.4, 10, 10.4),
+                box("dark", back - 0.2, back, 1, 2.8, 9.4, p=0.8),
+                on("dark", end, end + 1, 2.6, 10, -0.6),
+                cab(s - 9.6, s, 5.6, 9.4, window=(2.4, 0.4), low=1.8, up=1.6),
+                hull("cab", (s, 10.6, 1.8, 5.2), (s + 3, 9.6, 1.8, 4)),
+                hull("hood", (s, 10.7, 4.4, 5.3), (s + 3, 9.7, 3.4, 4.1)),
+                box("grille", s + 2.8, s + 3.1, 5, 1.8, 3),
+                lamps(back, s + 3, 2.8, 2.6, 2.4))
+
+
 RED = {"side": (104, 28, 24), "roof": (140, 36, 32), "cab": (128, 32, 28),
        "hood": (146, 38, 34), "guard": (36, 34, 32), "tyre": (36, 34, 32),
        "hub": (110, 36, 26), "post": (126, 84, 78), "glass": (140, 150, 144),
        "lid": (206, 202, 190), "grille": (150, 128, 118),
        "head": (206, 202, 190)}
+MAIL = {"side": BLUE[6], "lid": BLUE[5], "dark": BLUE[2], "cab": BLUE[6],
+        "hood": BLUE[7], "roof": BLUE[5], "glass": (77, 77, 77),
+        "frame": (90, 90, 90), "grille": (30, 30, 30), "tyre": (0, 0, 0),
+        "hub": (145, 145, 153), "head": LAMP_YELLOW}
 LID = {"wide": 6, "z0": 12, "z1": 12.5}
 
 SHAPES = [
@@ -76,5 +103,9 @@ SHAPES = [
           "Praga_Bus", glass=(190, 190, 190), stripe=(142, 66, 66),
           rack=(110, 110, 110), trunk=(176, 88, 0),
           grille=(200, 200, 136)),
+    shape(mail(19, -15, -10), "PMNV_Mail_Truck_1", **MAIL,
+          stripe=BLUE[2]),
+    shape(mail(21, -15, -10, -5), "PMNV_Mail_Truck_2", **MAIL,
+          stripe=(0, 104, 214)),
     shape(saloon, "Mail_Truck_2", glass=(130, 130, 130)),
 ]
