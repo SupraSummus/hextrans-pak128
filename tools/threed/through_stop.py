@@ -25,11 +25,13 @@ from itertools import product
 from pathlib import Path
 from typing import Callable, NamedTuple
 
+import numpy as np
+
 from .building_kit import CAMERA, bake_layers, rewrite_images, set_layouts
 from .plot import APOTHEM, PLOT
 from .props import along
 from .render import Model
-from .shelter import joined, wide_layers
+from .shelter import append, joined, wide_layers
 from .snow import under_snow
 from .solids import Frame, add_prism
 from .square_diff import View
@@ -77,6 +79,10 @@ class Reach(NamedTuple):
         p = self.p1 if k else self.p0
         past = LAP + max(0.0, abs(s - self.way) - 0.5) / 3 ** 0.5
         return p if abs(p) <= PLOT else p + (past if k else -past)
+
+    def roof(self):
+        """The ends of a roof, which laps over the next stop's too."""
+        return self.end(0, self.way), self.end(1, self.way)
 
 
 # Builds a stop into the parts of `shelter.py`.  A one-sided stop comes in
@@ -205,12 +211,38 @@ def square_views(root: str, stops: list[Stop], drawn=((0, True),)):
 # A platform past `s = 0.5` also hangs below the cell where the row runs
 # aslant.  So the cells are drawn this many pixels up, and the `.dat`
 # puts them back.
-UP = 8
+UP = 12
+
+
+def in_row(st: Stop, layout: int, snow=False) -> Model:
+    """A stop with those the row goes on with beside it, not drawn, so
+    that the shadows run on over the joint."""
+    model = model_of(st, layout, snow)
+    along_row = np.multiply(edge_frame(AXES[layout // 4 % len(AXES)]).u,
+                            2 * APOTHEM)
+    for bit, sign in ((1, -1), (2, 1)):
+        if not layout & bit:
+            beside = model_of(st, layout & ~3, snow).turned(
+                0.0, (0.0, 0.0), sign * along_row)
+            append(model, beside, "beside")
+    return model
+
+
+def own_ground(axis: int):
+    """Whether a plan point is on the strip of the way: the engine draws
+    another stop's platform from `ROW` on."""
+    fr = edge_frame(AXES[axis])
+
+    def own(wx, wy):
+        p, s = fr.local(wx, wy)
+        return (np.abs(s) < ROW) & (np.abs(p) < APOTHEM)
+    return own
 
 
 def render_layers(st: Stop, layout: int, snow=False, up=0):
-    return wide_layers(model_of(st, layout, snow),
-                       replace(CAMERA, anchor_y=CAMERA.geom.mid_y - up))
+    return wide_layers(in_row(st, layout, snow),
+                       replace(CAMERA, anchor_y=CAMERA.geom.mid_y - up),
+                       own_ground(layout // 4 % len(AXES)))
 
 
 def bake(directory: Path, stops: list[Stop]) -> None:

@@ -109,7 +109,7 @@ def wooden(under, house, over, fr: Frame, reach: Reach):
     for dz, away, kw in ((0.02, inside, {"shader": planks(fr)}),
                          (0.0, fr.world(0, 0, 3), {})):
         for quad in roof_over_way(fr, [(s, z + dz) for s, z in roof],
-                                  p0, p1):
+                                  *reach.roof()):
             add_face(over, quad, (78, 64, 48), outward=away, **kw)
     outline = [(-s, z) for s, z in reversed(ARC)] + [(0.0, CROWN), *ARC]
     for f, at in gables(fr, reach):
@@ -192,6 +192,6 @@ def closed(under, house, over, fr: Frame, reach: Reach):
              TIMBER)
         limb(house, f, [(s, at, roof_z(s, EAVE, RIDGE) - 0.012)
                         for s in (-PLOT, 0.0, PLOT)], 0.024, TIMBER)
-    over_end = [0.004 * end for end in reach.ends]
-    cover(over, fr, eave=EAVE, ridge=RIDGE, p0=p0 - over_end[0],
-          p1=p1 + over_end[1])
+    r0, r1 = reach.roof()
+    cover(over, fr, eave=EAVE, ridge=RIDGE, p0=r0 - 0.004 * reach.ends[0],
+          p1=r1 + 0.004 * reach.ends[1])

@@ -32,8 +32,7 @@ TAN, TILE, TIN = (140, 116, 84), (190, 100, 60), (98, 96, 92)
 def village(under, house, over, fr: Frame, reach: Reach):
     platforms(under, over, fr, reach, STONE, seam=True)
     station(under, fr)
-    lean_to(over, fr, (0.34, 0.395), (0.62, 0.31), reach.p0, reach.p1,
-            TIN,
+    lean_to(over, fr, (0.34, 0.395), (0.62, 0.31), *reach.roof(), TIN,
             top_shader=ribbed(fr, TIN, pitch=0.077))
     for p in spaced(reach, 0.62):
         add_block(over, fr, 0.55, 0.595, p - 0.022, p + 0.022, Z, 0.325,

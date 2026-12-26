@@ -234,9 +234,10 @@ def canopy(model, f: Frame, reach: Reach, *, glass, foot, post):
         letter_box(model, f, 0.5, p)
         flag(model, f, 0.44, 0.57, p - 0.02, 0.33, SUN, HORN, h=0.12)
     if not glass:
-        lean_to(model, f, ROOF[0], ROOF[1], p0, p1, TIN, top_shader=ribbed(
-            f, TIN, pitch=0.062, dark=0.86, stain=STAIN),
-                side_color=(140, 140, 140))
+        r0, r1 = reach.roof()
+        lean_to(model, f, ROOF[0], ROOF[1], r0, r1 + p1 - reach.p1, TIN,
+                side_color=(140, 140, 140), top_shader=ribbed(
+                    f, TIN, pitch=0.062, dark=0.86, stain=STAIN))
         return
     rim = [(s0, p0, z0), (s1, p0, z1), (s1, p1, z1), (s0, p1, z0)]
     add_face(model, [f.world(*q) for q in rim], PALE, outward=f.world(0, 0, 0),
