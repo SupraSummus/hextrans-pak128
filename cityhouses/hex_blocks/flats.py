@@ -34,12 +34,12 @@ from tools.threed.frame import Frame
 from tools.threed.hex_synth import hash_noise01
 from tools.threed.plot import PLOT
 from tools.threed.snow import under_snow
-from tools.threed.render import ELEV, PIXELS_PER_UNIT, Model
+from tools.threed.render import (
+    ELEV, HEX_SUN_DIR, PIXELS_PER_UNIT, Model, dot)
 from tools.threed.solids import add_block, add_face
 from tools.threed.textures import cloud, cobbles
-from tools.threed.way import edge_frame
 
-PARTS = ("wall", "accent", "plinth", "glass", "frame", "lattice", "panes",
+PARTS = ("wall", "accent", "plinth", "glass", "shaded", "frame", "lattice",
          "floor", "rail", "rim", "roof", "slab_roof", "hut", "pipe",
          "ground")
 GREY = 120, 120, 120     # what no view shows
@@ -100,6 +100,13 @@ class Side:
     def at(self, a, b, h):
         return self.fr.world(b * PX, self.m * a * PX, h * UP)
 
+    def glass(self, end: int):
+        """The paint of the glass on the front or that `end`: where the sun
+        falls on it, it mirrors the sky."""
+        out = np.subtract(self.at(end, not end, 0), self.at(0, 0, 0))
+        return self.paint["glass" if dot(out, HEX_SUN_DIR) < -0.25 * PX
+                          else "shaded"]
+
     def shader(self, end: int, colour, zones=(), holes=None, glass=None):
         """`colour` with `zones`, `(rectangles, colour)`, over it; `holes`
         are left out, or with `glass` all but them is in the dark."""
@@ -148,7 +155,7 @@ class Side:
         face(at, paint[colour], self.shader(end, paint[colour], zones, holes))
         if holes:
             face(at - DEEP * (end or 1), (0, 0, 0), self.shader(
-                end, (0, 0, 0), (), holes, paint["glass"]))
+                end, (0, 0, 0), (), holes, self.glass(end)))
 
     def box(self, a0, a1, b0, b1, h0, h1, colour, top=None):
         a0, a1 = sorted((self.m * a0, self.m * a1))
@@ -315,20 +322,18 @@ def terraces(model, fr, spec, plain):
     for end in (-1, 1):
         lo, hi = (0, 24) if end > 0 else (-8, 16)
         end_wall(side, end, lo, hi, top, gable,
-                 [plinth, *stairs_zones(side, top)])
+                 [plinth, *stairs_zones(side, end, top)])
     body(side, [(-32, -8, -8, 16), (-8, 8, -8, 24), (8, 32, 0, 24)], top,
          gable)
 
 
-def stairs_zones(side: Side, top):
+def stairs_zones(side: Side, end, top):
     """The glass bricks of the stairs, in each end wall."""
     lo, hi = MIDDLE - 5, MIDDLE + 5
-    rows = np.arange(7, top - 4, 3)
     return [([(lo, hi, 7, top - 1)], side.paint["lattice"]),
-            ([(u, u + 2.2, h + 0.7, h + 2.7) for h in rows
-              for u in (lo + 0.8, hi - 3)]
-             + [(MIDDLE - 1, MIDDLE + 1, h + 2.2, h + 4.2) for h in rows],
-             side.paint["panes"])]
+            ([(u, u + w, h, h + 2) for h in np.arange(9.6, top - 1, 3)
+              for u, w in ((lo + 0.8, 2.2), (MIDDLE - 1, 2), (hi - 3, 2.2))],
+             side.glass(end))]
 
 
 def end_wall(side: Side, end, b0, b1, top, gable, zones, frames=()):
@@ -353,7 +358,7 @@ def galleries(model, fr, spec, plain):
             (-6, 5, 0, FIRST - 5),
             *windows(-26, -6, 15, floors=floors, sill=0)], [plinth])
         end_wall(side, 1, -8, 24, top, gable,
-                 [plinth, *stairs_zones(side, top)])
+                 [plinth, *stairs_zones(side, 1, top)])
         for k, f in enumerate(floors, spec["turned"]):
             last = f == floors[-1]
             if spec["kind"] == "loggias":
@@ -480,10 +485,10 @@ def on_top(side: Side, spec):
     side.wall(1, a + 5.1, b - 1, b + 1, top + LOW, top + high - 1, "soot")
 
 
-def flats(spec: dict, face: str, snow: bool = False,
+def flats(spec: dict, fr: Frame, snow: bool = False,
           plain: bool = False) -> Model:
-    """The block `spec` on the side `face`; `plain` without any texture."""
-    model, fr = Model(), edge_frame(face)
+    """The block `spec`; `plain` without any texture."""
+    model = Model()
     paint = dict.fromkeys(PARTS, GREY) | spec["paint"] | {"soot": (30, 30, 32)}
     ground = paint["ground"]
     spec = spec | {"paint": paint}

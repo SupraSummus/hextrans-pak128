@@ -85,13 +85,12 @@ def _bare(b: dict) -> bool:
     return pole or "bare" in b
 
 
-def measured(spec: dict, face: str, snow: bool = False) -> Model:
+def measured(spec: dict, fr: Frame, snow: bool = False) -> Model:
     """The building `spec` describes, as `cityhouses/measure.py` read it
     off the original.  A plot paved all over is carried on to the hex,
     where the neighbours' paving goes on; a garden ends where the
     original's does."""
     model = Model()
-    fr = edge_frame(face)
     drums = {id(b): stack for stack in turned_bodies(spec["blocks"])
              for b in stack}
     for i, b in enumerate(spec["blocks"]):
@@ -144,12 +143,16 @@ def measured(spec: dict, face: str, snow: bool = False) -> Model:
     return under_snow(model) if snow else model
 
 
+# The frames of a building that faces the square roads.
+SQUARE = [Frame(u) for u in ((0, -1), (1, 0), (0, 1), (-1, 0))]
+
+
 def square_view(path: str, spec: dict, view: int, build=measured,
                 ambient=AMBIENT) -> View:
     """The model over the original's layout `view`, a quarter turn
     from the one before."""
-    return View(path, partial(build, spec, "S"),
-                90.0 * view, TILE, view, ambient=ambient)
+    return View(path, partial(build, spec, SQUARE[view]), 0.0, TILE, view,
+                ambient=ambient)
 
 
 def _edges(b: dict) -> tuple[float, ...]:
@@ -466,7 +469,7 @@ class Family:
 
     def __init__(self, scene: str, *folders: str, build=measured,
                  ambient=AMBIENT):
-        self.builder = build    # of a spec, a face and the season
+        self.builder = build    # of a spec, a frame and the season
         self.ambient = ambient
         self.home = Path(scene).resolve().parent
         self.folders = [self.home.parent / f for f in folders]
@@ -502,8 +505,8 @@ class Family:
                 yield self.square_view(str(path), spec, view)
 
     def bake_one(self, dat: Path, f: dict[str, str]) -> None:
-        models = [[self.build(self.specs[f["name"]], face, season == 1)
-                   for face in FACES] for season in range(int(f["seasons"]))]
+        models = [[self.build(self.specs[f["name"]], edge_frame(face),
+                              season == 1) for face in FACES] for season in range(int(f["seasons"]))]
         png = dat.with_name(f"{dat.stem}_hex.png")
         rewrite_images(dat, {f["name"]: bake_city(
             models, png, 8, self.ambient)})
@@ -512,8 +515,8 @@ class Family:
         """`count` buildings from `start`, each facing a different side."""
         grass = ground_cell(HexGeom())
         cells = [composite(render_tiles(
-                     self.build(self.specs[f["name"]], FACES[k % 6], snow),
-                     (1, 1), ambient=self.ambient), grass)
+                     self.build(self.specs[f["name"]], edge_frame(FACES[k % 6]),
+                                snow), (1, 1), ambient=self.ambient), grass)
                  for k, (_, f) in enumerate(
                      self.buildings()[start:start + count])]
         w = max(c.width for c in cells)

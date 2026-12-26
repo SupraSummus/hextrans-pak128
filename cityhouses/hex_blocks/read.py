@@ -19,7 +19,7 @@ from tools.threed.old_sheets import REPO
 from tools.threed.render import Material
 from tools.threed.square_diff import pair, score
 
-from .flats import PARTS, flats
+from .flats import PARTS
 from .scene import FAMILY, buildings, square_view
 
 VIEWS = 0, 1, 2, 3
@@ -50,8 +50,8 @@ def brighter(rgb) -> np.ndarray:
 PICK = {"rim": brighter}
 # and these are mixed with other parts or the dark, so what is `ALIKE` to
 # those is left out, if a `SHARE` is left.
-BESIDE = {"frame": ("glass", "wall", "accent", "dark"),
-          "lattice": ("glass", "wall", "dark"), "panes": ("lattice",),
+BESIDE = {"frame": ("glass", "shaded", "wall", "accent", "dark"),
+          "lattice": ("glass", "shaded", "wall", "dark"),
           "rail": ("floor", "wall", "accent")}
 ALIKE = 80
 SHARE = 0.15
@@ -59,12 +59,14 @@ SHARE = 0.15
 
 def seen(path: str, spec: dict, view: int, paint: dict, glow: float = 0.0):
     """`(original, model)`, every part of the model in its `paint` alone."""
+    drawn = square_view(path, spec | {"paint": paint}, view)
+
     def build():
-        model = flats(spec | {"paint": paint}, "S", plain=True)
+        model = drawn.build(plain=True)
         model.quads = [(*q[:8], Material(glow=glow), q[9])
                        for q in model.quads]
         return model
-    return pair(square_view(path, spec, view)._replace(build=build))
+    return pair(drawn._replace(build=build))
 
 
 def painted(path: str, spec: dict, views) -> dict:
