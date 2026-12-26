@@ -184,18 +184,6 @@ Next move: let the outer side of a one-sided platform
 go as far past `ROW` where another may stand,
 and look at two rows with `PAK_RENDER=fine`.
 
-**One-tile scenes throw no shadow on the ground.**
-In a lit bake `render_tiles` darkens the open ground round a building
-(`render(ground=True)`),
-but the one-tile scenes that render a layer at a time
-(`bake_layers`: the stops, platforms, depots and hangars)
-leave `ground` off,
-so their canopies shade their own way but not the ground beside it.
-Next move: pass `ground=True` for the back layer of those scenes,
-whose open ground is the engine's flat ground,
-and check in `--preview` under `PAK_RENDER=fine`
-that no shadow runs onto the next tile's way.
-
 **What the measured vehicles miss.**
 `tools.threed.sprite_diff` lists them by family, the worst first.
 The rear views of pak128 were often drawn from higher up than its side views,
