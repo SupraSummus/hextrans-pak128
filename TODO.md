@@ -225,11 +225,3 @@ if `Site.build` ever learns its layout.
 **The garden of `RES_13_16` has no winter.**
 pak128 froze its pool and laid snow on the shrubs.
 Next move: a `winter` for both in `cityhouses/`.
-**pak128 shifted some views of a building on its plot.**
-Layouts 2 and 3 of `meat_packing_plant`,
-all four of `old_fish_cannery` and layout 2 of `PostOfficeOldLarge`
-lie 3 to 5 px off where layout 0 puts the same model,
-so no place on the plot fits all of them, and `square_diff` counts it
-as a wrong shape.
-Next move: let `square_diff.measured` try shifts of a few pixels
-and report the best one beside the score.
