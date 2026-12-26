@@ -37,10 +37,10 @@ def _over(*images) -> np.ndarray:
     return np.array(under)
 
 
-def _draw(model: Model, camera) -> dict[str, np.ndarray]:
+def _draw(model: Model, camera, ground=True) -> dict[str, np.ndarray]:
     def part(layer, **kw):
         return render(model, camera, layer_filter=layer, **kw)
-    return {"back": _over(part("floor", ground=camera.centre == (0.0, 0.0)),
+    return {"back": _over(part("floor", ground=ground),
                           part("house", plan_keep=lambda wx, wy: wy >= 0)),
             "front": _over(part("house", plan_keep=lambda wx, wy: wy < 0),
                            part("roof"))}
@@ -60,7 +60,8 @@ def wide_layers(model: Model, camera) -> dict[str, np.ndarray]:
         cx, cy = camera.centre
         for dx, dy in ((0, 1), (1, 0), (0, -1), (-1, 0), (1, -1), (-1, 1)):
             x, y = tile_centre(dx, dy)
-            beside = _draw(model, replace(camera, centre=(cx + x, cy + y)))
+            beside = _draw(model, replace(camera, centre=(cx + x, cy + y)),
+                           ground=False)
             right, down = round(x * 64), round(-y * 64 / 3 ** 0.5)
             for layer, im in beside.items():
                 im = _shifted(im, right, down)
