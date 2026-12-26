@@ -201,13 +201,6 @@ and `measure.posts` leaves out what is lower than three.
 Next move: write the cross bars as posts of `RVg_1989_container_car`,
 and let `posts` keep a low part that stands out before the body.
 
-**Milk in open lorries is magenta.**
-pak128 drew it so, as the mark of a picture still to be made
-(`freightimage[6]` of `Bulk_Truck_4`, `Kord_TT_bulk`, `VSYS_Tatra_138`
-and the bulk trailers), and the remakes keep it (`loads.LOADS`).
-Next move: decide whether bulk lorries should carry milk at all;
-if so, give it churns.
-
 **What the heads of trains miss.**
 The ends and roofs of `heads.py` are square, where pak128 rounds them
 with a lane of another shade along either edge,

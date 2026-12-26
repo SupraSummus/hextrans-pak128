@@ -79,7 +79,7 @@ from .reading import (
     FINE, Laid, Sheets, alike, bands, chosen, clusters, fit, fitted, nudged,
     overlaid, tried,
 )
-from .loads import freights
+from .loads import churned, freights
 from .scene import FAMILIES, TABLES, group, model
 from .sail import SHIPS
 from .ship import (
@@ -1115,7 +1115,8 @@ def measure(sheets: Sheets, keys) -> dict:
         return {"name": keys["name"], "states": {"emptyimage": measure_plane(
             sheets, keys)}}
     for prefix in freights(keys):
-        states[prefix] = measure_body(sheets, keys, prefix)
+        if prefix not in churned(keys):
+            states[prefix] = measure_body(sheets, keys, prefix)
     return {"name": keys["name"], "states": states}
 
 

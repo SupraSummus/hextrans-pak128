@@ -20,7 +20,7 @@ from tools.threed.sprite_kit import bake_headings, objects
 
 from . import bikes, body, buses, cars, heads, lorries, mended, parts, \
     plane, sail, ship, steam, team, vessels, wagons
-from .loads import loaded
+from .loads import bed_of, churned, loaded, with_churns
 from .shapes import Shape, specs
 
 HERE = Path(__file__).resolve().parent
@@ -106,10 +106,13 @@ def states_of(family: str, keys, specs) -> dict:
                 for key in ("image", "emptyimage", "freightimage")
                 if any(k.startswith(key) for k in keys)}
     own = specs.get(name, {})
-    if own.get("emptyimage", {}).get("parts"):
-        own = loaded(keys, own["emptyimage"])
-    return {key: partial(model, family, keys, spec)
-            for key, spec in own.items()}
+    empty = own.get("emptyimage", {})
+    if empty.get("parts"):
+        own = loaded(keys, empty)
+    states = {key: partial(model, family, keys, spec)
+              for key, spec in own.items()}
+    return states | {key: partial(with_churns, states["emptyimage"],
+                                  bed_of(empty)) for key in churned(keys)}
 
 
 def bake(family: str, dat: Path, specs) -> None:
@@ -160,10 +163,11 @@ def originals() -> list[Sprite]:
         specs = specs_of(family)
         for dat in sorted((REPO / family).glob("*.dat")):
             for keys in objects(dat):
+                own = states_of(family, keys, specs)
                 out += [Sprite(group(family, keys), family, cell,
                                keys["name"], key + "[%s]", build)
-                        for key, build in states_of(family, keys,
-                                                    specs).items()]
+                        for key, build in own.items()
+                        if key not in churned(keys)]
     return out
 
 
