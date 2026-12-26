@@ -45,7 +45,7 @@ rail = "silver"
 ground = "grass"
 block = {at = [3.5, -1], wide = 11, deep = 28, high = 14, paint = "pale_grey"}
 slab = {at = [3.5, -1], wide = 12, deep = 29, foot = 14, high = 1, paint = "moss"}
-block_too = {at = [3.5, 1.5], wide = 5, deep = 17, foot = 15, high = 3, paint = "wall_grey"}
+block_upper = {at = [3.5, 1.5], wide = 5, deep = 17, foot = 15, high = 3, paint = "wall_grey"}
 block_back = {at = [1, -11.5], wide = 4, deep = 3, foot = 15, high = 7, paint = "wall_grey"}
 beam_right = {at = [9, -1], wide = 0.2, deep = 28, foot = 10, high = 1, paint = "asphalt"}
 beam_front = {at = [4, 13], wide = 11, deep = 0.2, foot = 6, high = 1, paint = "asphalt"}

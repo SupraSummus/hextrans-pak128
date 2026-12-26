@@ -40,13 +40,13 @@ cow_front_right = {at = [11, 21], facing = 60, paint = "dark_brown"}
 [IND_01_04]
 ground = "grass"
 yard = {wide = 3, deep = 51, paint = "slate"}
-yard_too = {wide = 51, deep = 3}
+yard_across = {wide = 51, deep = 3}
 lawn = {at = "back left", wide = 26, deep = 26, paint = "moss"}
 lawn_front = {at = "front left", wide = 26, deep = 26, paint = "dark_moss"}
 lawn_back = {at = "back right", wide = 26, deep = 26, paint = "dark_slate"}
 fir = {at = [[-19, -7.5], [7.5, -24.5], [13, -9]], high = 43, wide = 11, paint = "copper"}
-fir_too = {at = [[21, -19], [-13, -22.5]], high = 32, wide = 8}
-fir_more = {at = [[-25.5, -21], [-7.5, -9]], high = 25, paint = "copper"}
+fir_green = {at = [[21, -19], [-13, -22.5]], high = 32, wide = 8}
+fir_small = {at = [[-25.5, -21], [-7.5, -9]], high = 25, paint = "copper"}
 
 [IND_01_04.paints]
 grass = [85, 95, 40]
@@ -363,7 +363,7 @@ windows_ground = {sides = 3, faces = [12, 18, 24], low = 3, high = 7, floors = "
 deck = "roof"
 parapet = {paint = "dark_olive"}
 
-[IND_01_36.block_too]
+[IND_01_36.block_vents]
 at = [[14, -18], [20, -18], [14, 16], [20, 17]]
 wide = 3
 high = 3

@@ -171,12 +171,12 @@ hook = 95
 
 [COM_11_45]
 ground = "cobbles"
-tower_2 = {like = "tower", shape = [[-18, 11], [-15, 0], [-29, -27]]}
-tower_3 = {like = "tower", shape = [[-15, 0], [-7, -6], [-29, -27]]}
-tower_4 = {like = "tower", shape = [[-7, -6], [2, -8], [-29, -27]]}
-tower_5 = {like = "tower", shape = [[2, -8], [17, -8], [-29, -27]]}
-tower_6 = {like = "tower", shape = [[17, -8], [28, -13], [-29, -27]]}
-tower_7 = {like = "tower", shape = [[28, -13], [28, -27], [-29, -27]]}
+tower_left = {like = "tower", shape = [[-18, 11], [-15, 0], [-29, -27]]}
+tower_middle_left = {like = "tower", shape = [[-15, 0], [-7, -6], [-29, -27]]}
+tower_middle = {like = "tower", shape = [[-7, -6], [2, -8], [-29, -27]]}
+tower_middle_right = {like = "tower", shape = [[2, -8], [17, -8], [-29, -27]]}
+tower_right = {like = "tower", shape = [[17, -8], [28, -13], [-29, -27]]}
+tower_side = {like = "tower", shape = [[28, -13], [28, -27], [-29, -27]]}
 yard = {at = [0, 4], wide = 38, deep = 32, paint = "silver"}
 
 [COM_11_45.paints]
@@ -418,7 +418,7 @@ high = 1
 paint = "dark_black"
 on = "house"
 
-[COM_11_59.beam_too]
+[COM_11_59.beam_sides]
 at = [[1.5, 1.5], [-23.5, 2]]
 wide = 0.8
 deep = 39

@@ -132,8 +132,8 @@ tree = false
 step = {at = [-5, 28.5]}
 block = {at = [-21.5, -20], wide = 18, deep = 4, high = 8, paint = "green"}
 path = {wide = 50, paint = false}
-path_2 = {at = "front right", wide = 14, deep = 44}
-path_3 = {at = [-9.5, 28.5], wide = 48, deep = 3, paint = "dark_slate"}
+path_right = {at = "front right", wide = 14, deep = 44}
+path_edge = {at = [-9.5, 28.5], wide = 48, deep = 3, paint = "dark_slate"}
 flue = {at = [14.5, 6.5], foot = 28, high = 8}
 car = {at = [25, 16], facing = "back", paint = "cream"}
 
@@ -319,10 +319,10 @@ roof = {kind = "hip", high = 8}
 
 [RES_10_16]
 like = "RES_05_16"
-annex_right = {paint = "brown_too"}
+annex_right = {paint = "timber"}
 block = {paint = "roof"}
-panel_2 = {at = [25.5, 18], wide = 1.4, deep = 12, high = 5, paint = "olive"}
-beam_2 = {at = [25.5, 18], wide = 1.4, deep = 12, foot = 5, high = 1, paint = "brick"}
+panel_right = {at = [25.5, 18], wide = 1.4, deep = 12, high = 5, paint = "olive"}
+beam_right = {at = [25.5, 18], wide = 1.4, deep = 12, foot = 5, high = 1, paint = "brick"}
 
 [RES_10_16.paints]
 brown = [70, 45, 20]
@@ -330,7 +330,7 @@ dark_black = "iron"
 roof = [75, 125, 150]
 wall = [60, 45, 50]
 olive = [110, 110, 110]
-brown_too = [105, 70, 35]
+timber = [105, 70, 35]
 brick = [85, 80, 45]
 
 [RES_10_17]
@@ -640,7 +640,7 @@ paints = {frame = [165, 170, 180]}
 house = {storeys = 5}
 slab = {foot = 90}
 tree = {at = [23.5, -20], high = 65, paint = "yew"}
-tree_2 = {at = [-23, 25], high = 54, paint = "yew"}
+tree_front = {at = [-23, 25], high = 54, paint = "yew"}
 
 [RES_10_26.tower]
 at = [8, 12.5]
@@ -655,7 +655,7 @@ deck = "deck"
 brick = {paint = "wall", share = 0.1}
 parapet = {paint = "rim"}
 vents = {at = [11, -10], wide = 12.5, high = 1, paint = "pale_grey", deep = 1}
-vents_2 = {at = [11, -10], wide = 12.5, high = 2, paint = "rim", deep = 1}
+vents_cap = {at = [11, -10], wide = 12.5, high = 2, paint = "rim", deep = 1}
 
 [RES_10_29]
 views = 4
@@ -760,7 +760,7 @@ views = 4
 screen_left = false
 tree = false
 cypress = false
-hut = {at = [-22, -26], wide = 10, deep = 8, high = 7, on = "terrace_5"}
+hut = {at = [-22, -26], wide = 10, deep = 8, high = 7, on = "terrace_fifth"}
 
 [RES_10_45.pool]
 at = [25, -20]
@@ -768,7 +768,7 @@ wide = 8
 deep = 9
 foot = false
 paint = [120, 200, 220]
-on = "terrace_5"
+on = "terrace_fifth"
 
 [RES_10_45.lounger]
 kind = "slab"
@@ -778,12 +778,12 @@ deep = 10
 foot = 2
 high = 1
 paint = [150, 180, 210]
-on = "terrace_5"
+on = "terrace_fifth"
 
-[RES_10_45.terrace_5]
-like = "terrace_4"
+[RES_10_45.terrace_fifth]
+like = "terrace_fourth"
 at = [0, -20.5]
 deep = 23
 windows_loggia = {front = 1, wide = 50, panes = 12}
 windows = {right = [10, 15]}
-on = "terrace_4"
+on = "terrace_fourth"

@@ -106,7 +106,7 @@ parapet = {paint = "wall"}
 ground = "cobbles"
 panel = {at = [1, -14], wide = 41, deep = 1.5, high = 4, paint = "pale_grey", on = "house"}
 step = {at = [25, 7], wide = 7, deep = 40, high = 1, paint = "moss"}
-block_too = {at = [[-13, 22], [12, 22]], wide = 4, deep = 3, foot = 19, high = 4, paint = "wall"}
+block_front = {at = [[-13, 22], [12, 22]], wide = 4, deep = 3, foot = 19, high = 4, paint = "wall"}
 flue = {at = [21, 13], high = 14, paint = "iron", wide = 1, on = "house"}
 
 [COM_05_05.paints]
@@ -135,7 +135,7 @@ windows = {front = 1, wide = 14, low = 0, high = 11, rim = "frame", panes = 3}
 door = {right = 1, paint = "glass", wide = 8, rim = "frame", panes = 2}
 deck = "white"
 
-[COM_05_05.panel_too]
+[COM_05_05.panel_sides]
 at = [[-19, 6], [20, 6]]
 wide = 1.5
 deep = 39
@@ -143,7 +143,7 @@ high = 4
 paint = "pale_grey"
 on = "house"
 
-[COM_05_05.panel_more]
+[COM_05_05.panel_front]
 at = [[-12, 24], [13, 24]]
 wide = 13
 deep = 1.5
@@ -198,7 +198,7 @@ lawn = {at = [30.5, 0.5], wide = 4}
 cypress = {at = ["left", [-26, -16.5], [-26, 14.5]], high = 42, wide = 9, paint = "beech"}
 car = {at = [-16, -21], facing = "right", paint = "wall_lilac"}
 car_front = {at = [21, 18], facing = "back", paint = "dark_rust"}
-car_back = {at = [20, -11.5], paint = "lilac_2"}
+car_back = {at = [20, -11.5], paint = "pale_blue"}
 
 [COM_05_07.paints]
 cobbles = [90, 100, 80]
@@ -207,7 +207,7 @@ blue = [20, 20, 220]
 red = [150, 10, 10]
 wall_lilac = [150, 100, 250]
 dark_rust = [150, 100, 25]
-lilac_2 = [150, 150, 215]
+pale_blue = [150, 150, 215]
 
 [COM_05_07.cars]
 at = [[-12, 27], [-14.5, 8.5], [-14, -6.5]]
@@ -338,7 +338,7 @@ paint = "sky"
 deck = "deck"
 stripe_green = {paint = "green", low = 6, high = 8}
 stripe = {paint = "green", low = 10, high = 12}
-stripe_too = {paint = "green", low = 13, high = 16}
+stripe_wide = {paint = "green", low = 13, high = 16}
 on = "house"
 
 [COM_05_11]

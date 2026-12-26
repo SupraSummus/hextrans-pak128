@@ -1,7 +1,7 @@
 [RES_00_01]
 ground = "grass"
 beam = {at = [[3, 15], [20, 10]], wide = 2, deep = 8, high = 2, paint = "dark_rust"}
-beam_too = {at = [[12, 4], [11, 21]], wide = 8, deep = 2, high = 2, paint = "dark_rust"}
+beam_across = {at = [[12, 4], [11, 21]], wide = 8, deep = 2, high = 2, paint = "dark_rust"}
 beam_front = {at = [12, 13], wide = 4, high = 1, paint = "dark_black"}
 post = {at = [12, 13], wide = 2, high = 4, paint = "red"}
 post_front = {at = [12, 13], wide = 1, foot = 4, high = 5, paint = "yellow"}
@@ -29,12 +29,12 @@ roof = {along = "deep", high = 16, eaves = 0}
 [RES_00_02]
 ground = "grass"
 panel = {at = [-1, 31], wide = 63, deep = 2.5, high = 3, paint = "green"}
-panel_too = {at = [[-32, 0], [31, 0]], wide = 2.5, deep = 60.5, high = 3, paint = "green"}
+panel_sides = {at = [[-32, 0], [31, 0]], wide = 2.5, deep = 60.5, high = 3, paint = "green"}
 step = {at = [-18, 19], wide = 18, deep = 14, high = 2, paint = "moss"}
 panel_left = {at = [-8.5, -2.5], wide = 21, deep = 2, high = 3, paint = "dark_rust"}
 block = {at = [-8, -12], wide = 3.5, foot = 29, high = 13, paint = "khaki"}
 yard = {at = [20.5, 0.5], wide = 8, paint = "silver"}
-yard_too = {at = [4, 3], wide = 56, deep = 7, paint = "silver"}
+yard_across = {at = [4, 3], wide = 56, deep = 7, paint = "silver"}
 yard_right = {at = [19, 1], wide = 4, paint = "silver"}
 yard_front = {at = [-1, 6], wide = 56, deep = 4, paint = "silver"}
 tree = {at = [14.5, -23], high = 54, paint = "oak"}
@@ -90,7 +90,7 @@ door = {right = 1, paint = "brown", high = 16}
 roof = {along = "deep", high = 6}
 stripe = {paint = "moss", low = 0, high = 2}
 stripe_slate = {paint = "slate", low = 6, high = 8}
-stripe_too = {paint = "slate", low = 12, high = 14}
+stripe_upper = {paint = "slate", low = 12, high = 14}
 
 [RES_00_04]
 ground = "grass"
@@ -422,12 +422,12 @@ deck = "wall"
 
 [RES_00_16]
 yard = {at = [-3.5, -0.5], wide = 29, deep = 49, paint = "silver"}
-yard_too = {at = [-3.5, -0.5], wide = 22, deep = 42, paint = "pale_grey"}
+yard_inner = {at = [-3.5, -0.5], wide = 22, deep = 42, paint = "pale_grey"}
 fence = {high = 8, apart = 2, paint = "slate"}
 pool = {at = [-3.5, -0.5], wide = 20, deep = 40, paint = "sky"}
 cypress = {at = [[-28, -9.5], [29, -22.5], "front right"], high = 16}
 bench = {at = [[-23, 5], [-24.5, -17.5]], facing = "right", paint = "brown", wide = 10}
-bench_too = {at = [[16, -17.5], [16, 5]], facing = "left", paint = "brown", wide = 10}
+bench_right = {at = [[16, -17.5], [16, 5]], facing = "left", paint = "brown", wide = 10}
 
 [RES_00_16.paints]
 silver = [210, 210, 205]
@@ -660,8 +660,8 @@ windows_front = {front = [32], wide = 7, low = 0, high = 5, paint = "pale_silver
 roof = {kind = "hip", gables = ["back", "left"], slope = [[10.5, 21]]}
 stripe = {paint = "pale_silver", low = 4, high = 6}
 stripe_silver = {paint = "pale_silver", low = 8, high = 10}
-stripe_too = {paint = "pale_silver", low = 12, high = 14}
-stripe_more = {paint = "pale_silver", low = 16, high = 18}
+stripe_upper = {paint = "pale_silver", low = 12, high = 14}
+stripe_top = {paint = "pale_silver", low = 16, high = 18}
 stripe_brown = {paint = "brown", low = 0, high = 2}
 ledge = {paint = "pale_silver", low = 20}
 ledge_black = {paint = "dark_black", low = 42}

@@ -71,7 +71,7 @@ panel_front = {at = [-30, 14.5], wide = 12, deep = 1.4, high = 11, paint = "brow
 panel_back = {at = "back right", wide = 63, deep = 1.2, high = 11, paint = "brown"}
 panel_right = {at = [24, -16], wide = 1.4, deep = 31, high = 11, paint = "brown"}
 panel_front_right = {at = [28.5, 20.5], wide = 11, deep = 1.4, high = 13, paint = "brown"}
-panel_too = {at = [26, 9], wide = 1.4, deep = 26, high = 13, paint = "brown"}
+panel_tall = {at = [26, 9], wide = 1.4, deep = 26, high = 13, paint = "brown"}
 block = {at = [-19, 10.5], wide = 8, deep = 3, high = 8, paint = "dark_brown"}
 block_back = {at = [3.5, -12], wide = 3, deep = 12, high = 10, paint = "silver"}
 lift_truck = {at = [12, 16], foot = 1}
@@ -95,7 +95,7 @@ roof = {along = "deep", high = 9, eaves = 0, sheets = true}
 [IND_06_04]
 ground = "asphalt"
 panel = {at = [-1, 0], wide = 0.6, deep = 10, foot = 2, high = 4, paint = "teal"}
-panel_too = {at = [-1, 0], wide = 0.8, deep = 6, foot = 6, high = 3, paint = "navy"}
+panel_navy = {at = [-1, 0], wide = 0.8, deep = 6, foot = 6, high = 3, paint = "navy"}
 panel_back = {at = "back right", wide = 1, deep = 10, foot = 7, high = 7, paint = "silver"}
 post_back = {at = [31.5, -25], wide = 1, deep = 2, high = 7, paint = "navy"}
 beam = {at = "front right", wide = 31, deep = 1, high = 1, paint = "silver"}
@@ -104,7 +104,7 @@ car = {at = [12, 28], facing = "left", paint = "orange"}
 
 [IND_06_04.paints]
 khaki = [180, 160, 145]
-grey_2 = [145, 140, 130]
+stone_grey = [145, 140, 130]
 teal = [30, 125, 95]
 navy = [25, 30, 115]
 silver = [185, 185, 185]
@@ -116,7 +116,7 @@ at = [-15, 0]
 wide = 26
 deep = 64
 high = 15
-windows = {right = [5], left = [8, 22, 36, 50], faces = 2, wide = 5, rim = "grey_2"}
+windows = {right = [5], left = [8, 22, 36, 50], faces = 2, wide = 5, rim = "stone_grey"}
 door = {right = [20], paint = "felt", wide = 5}
 windows_right = {right = 1, wide = 15, low = 0, high = 12, paint = "asphalt", rim = "black"}
 windows_wide = {right = [53], wide = 16, low = 0, high = 12, paint = "wall", rim = "black"}
@@ -128,10 +128,10 @@ parapet = {paint = "wall"}
 at = [[-15, -15.5], [-15, 1.5], [-15, 18.5]]
 wide = 2.6
 high = 5
-paint = "grey_2"
+paint = "stone_grey"
 on = "house"
 
-[IND_06_04.post_too]
+[IND_06_04.post_letters]
 at = [[32, -29.5], [32, -25.5], [32, -21.5]]
 wide = 0.3
 deep = 1
@@ -628,19 +628,19 @@ beam_back = false
 block = {at = [[-19, 26], [-10, 26]], wide = 8, high = 9, paint = "autumn"}
 slab = {at = [-14, 26], wide = 17.5, deep = 8.5, foot = 4, high = 1, paint = "black"}
 post = {foot = 6}
-post_2 = {at = [[22.5, 13], [22.5, 17.5]], wide = 0.6, high = 13, paint = "black"}
+post_right = {at = [[22.5, 13], [22.5, 17.5]], wide = 0.6, high = 13, paint = "black"}
 
 [IND_06_18.paints]
 pale_white = "black"
-steel = [230, 225, 30]
+yellow = [230, 225, 30]
 glass = "grey"
-steel_too = [130, 125, 135]
+steel = [130, 125, 135]
 
 [IND_06_18.house]
 at = [2, -7]
-windows_wide = {front = [34], high = 5}
-windows_5 = {back = [34], wide = 14, low = -5, high = 9, paint = "steel", floors = "ground"}
-windows_6 = {faces = [8], wide = 14, low = -5, high = 9, paint = "steel_too", floors = "ground"}
+windows_wide = {front = [34], high = 5, paint = "yellow"}
+windows_gate_back = {back = [34], wide = 14, low = -5, high = 9, paint = "yellow", floors = "ground"}
+windows_gate = {faces = [8], wide = 14, low = -5, high = 9, paint = "steel", floors = "ground"}
 stripe_top = {low = 17, high = 19}
 
 [IND_06_22]

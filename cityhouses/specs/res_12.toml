@@ -419,8 +419,8 @@ windows_left.posts = "felt"
 roof = {along = "deep", high = 24}
 stripe = {paint = "slate", low = 0, high = 3}
 stripe_beam = {paint = "beam", low = 10, high = 11}
-stripe_too = {paint = "beam", low = 18, high = 19}
-stripe_more = {paint = "beam", low = 26, high = 27}
+stripe_upper = {paint = "beam", low = 18, high = 19}
+stripe_top = {paint = "beam", low = 26, high = 27}
 
 [RES_12_17.wing]
 at = [14.5, -10]

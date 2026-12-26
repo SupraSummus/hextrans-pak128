@@ -56,7 +56,7 @@ house = {like = "wing", at = [9.5, 24], paint = "ochre"}
 step = {at = "back", wide = 33, deep = 14, high = 5, paint = "slate"}
 panel = {at = [0.5, -13.5], wide = 33, deep = 0.8, high = 5, paint = "navy"}
 panel_back = {at = "back", wide = 33, deep = 1, high = 12, paint = "olive"}
-panel_too = {at = [[-16.5, -21], [17.5, -21]], wide = 1, deep = 16, high = 12, paint = "dark_navy"}
+panel_sides = {at = [[-16.5, -21], [17.5, -21]], wide = 1, deep = 16, high = 12, paint = "dark_navy"}
 panel_left = {at = "left", wide = 0.6, deep = 12, foot = 2, high = 5, paint = "iron"}
 panel_right = {at = [25, -21], wide = 2, deep = 6, high = 8, paint = "iron"}
 lawn = {paint = "green"}
@@ -220,7 +220,7 @@ shrub = {at = [-11.5, -9], wide = 11.5, deep = 11.5, high = 9, paint = "oak"}
 path = {at = [10, -3], wide = 30, deep = 33, paint = "slate"}
 fir = {at = [-20.5, 30], high = 49}
 fir_front = {at = [-6.5, 29], high = 43, paint = "lime"}
-fir_too = {at = [[-1.5, -32], [-30, -31.5], [-16, -32], [12, -32]], high = 31, wide = 19}
+fir_back = {at = [[-1.5, -32], [-30, -31.5], [-16, -32], [12, -32]], high = 31, wide = 19}
 cypress = {at = [[20.5, 22.5], [7.5, 24.5]], high = 38, wide = 23}
 
 [COM_06_07.paints]
@@ -305,7 +305,7 @@ paint = "navy"
 ground = "cobbles"
 post = {at = [[-23, 14.5], [-9, 14.5], [5, 14.5], [19, 14.5]], wide = 1, high = 33, paint = "post"}
 step = {at = ["front left", "front", "front right"], wide = 6, high = 2, paint = "dark_rust"}
-post_too = {at = [[-15.5, 28], [11.5, 28]], wide = 0.7, high = 11, paint = "iron"}
+post_front = {at = [[-15.5, 28], [11.5, 28]], wide = 0.7, high = 11, paint = "iron"}
 bush = {at = ["front", [-29, 27], "front right"], high = 22, wide = 12}
 
 [COM_06_13.paints]
@@ -408,7 +408,7 @@ windows = {sides = 1, low = 0}
 windows_ends = {faces = [7, 17, 27], wide = 3, low = 3, high = 7, paint = "iron"}
 roof = {high = 8}
 
-[COM_06_16.turned_too]
+[COM_06_16.turned_lamps]
 at = [[-30.5, 27], [-14, 20], [16, 20], [30.5, -25], [28, 28]]
 profile = [[1.2, 0], [2.2, 11], [2.2, 14]]
 paints = ["iron", "white"]
@@ -679,7 +679,7 @@ windows_ground = {front = [27], wide = 18, low = -5, high = 5, paint = "iron", f
 deck = "deck"
 parapet = {paint = "wall"}
 
-[COM_06_26.tower_too]
+[COM_06_26.tower_stairs]
 at = [1, -4]
 wide = 14
 deep = 10
@@ -695,7 +695,7 @@ parapet = {paint = "wall"}
 [COM_06_27]
 ground = "cobbles"
 block = {at = [-13.5, 4.5], wide = 10, deep = 12, foot = 82, high = 14, paint = "slate"}
-block_too = {at = [1.5, -2.5], wide = 4, foot = 82, high = 6, paint = "pale_white"}
+block_right = {at = [1.5, -2.5], wide = 4, foot = 82, high = 6, paint = "pale_white"}
 
 [COM_06_27.paints]
 slate = [110, 105, 110]
@@ -1275,7 +1275,7 @@ stripe = {paint = "iron", low = 0, high = 2}
 stripe_upper = {paint = "iron", low = -1, high = 0, floors = "upper"}
 stripe_top = {paint = "brown", low = 13, high = 15, floors = "top"}
 
-[COM_06_47.tower_too]
+[COM_06_47.tower_ends]
 like = "house"
 at = [-1, 2]
 wide = 14
@@ -1283,7 +1283,7 @@ deep = 44
 paint = "silver"
 windows = {faces = 1, wide = 10, high = 12}
 
-[COM_06_47.tower_more]
+[COM_06_47.tower_sides]
 like = "house"
 at = [4, -3]
 wide = 44
@@ -1291,7 +1291,7 @@ deep = 14
 paint = "silver"
 windows = {sides = 1, wide = 10, low = 5, high = 13}
 
-[COM_06_47.tower_again]
+[COM_06_47.tower_core]
 like = "house"
 at = [1, -1]
 wide = 30

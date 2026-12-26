@@ -146,7 +146,7 @@ wide = 2.6
 high = 8
 paint = "steel"
 
-[IND_10_04.post_too]
+[IND_10_04.post_small]
 at = [
     [-25.5, -3.5], [-22.5, -4.5], [-26, 23], [-11.5, 12.5], [-11.5, 22.5], [-9, 8], [-21, -30],
     [-16.5, -30.5], [9, 0], [12.5, -1.5], [-7.5, -15.5], [-5.5, -21.5], [3, -26], [5.5, -28.5],
@@ -279,7 +279,7 @@ ground = "grass"
 wing = {at = [0, 30], wide = 64, deep = 4, high = 4, deck = "roof"}
 wing_right = {at = [30, 1.5], wide = 4, deep = 61, high = 4, paint = "pink", deck = "dark_rust"}
 house = {at = [-19, -7], wide = 6, deep = 28, high = 14, paint = "wall_rust", deck = "brown"}
-screen = {at = [-4, -31], wide = 56, deep = 2, high = 8, paint = "rust_2", deck = "roof"}
+screen = {at = [-4, -31], wide = 56, deep = 2, high = 8, paint = "rust", deck = "roof"}
 lawn = {at = [14.5, -3], wide = 31, deep = 24, paint = "khaki"}
 
 [IND_10_13.paints]
@@ -289,7 +289,7 @@ pink = [200, 150, 130]
 dark_rust = [125, 85, 60]
 wall_rust = [155, 105, 75]
 brown = [125, 70, 40]
-rust_2 = [165, 100, 60]
+rust = [165, 100, 60]
 grass = [135, 90, 60]
 khaki = [190, 160, 145]
 yellow = [230, 215, 50]

@@ -116,7 +116,7 @@ roof = [50, 45, 40]
 slate = [160, 145, 105]
 cream = [160, 50, 50]
 glass = "grey"
-moss_too = [65, 60, 55]
+moss = [65, 60, 55]
 attic = [255, 235, 160]
 green = [60, 130, 40]
 yellow = [250, 230, 60]
@@ -127,7 +127,7 @@ at = [15.5, 0]
 wide = 25
 deep = 56
 windows = {front = [18], right = [7, 19, 37, 49], back = [8, 20], left = [36, 48], high = false}
-door = {front = [4], paint = "moss_too", right = false}
+door = {front = [4], paint = "moss", right = false}
 roof = {high = 14, eaves = 2.5, along = false}
 gable = {paint = "attic"}
 
@@ -184,7 +184,7 @@ wing = {like = "house", at = [12.5, -15.5], high = 13}
 post = {at = [-16, -20], wide = 2.4, foot = 22, high = 8, paint = "stone"}
 post_back = {at = [14, -16], wide = 2, foot = 20, high = 9, paint = "stone"}
 slab = {at = [-26, 4], wide = 8, foot = 9, high = 1, paint = "blue"}
-slab_too = {at = [[-26, 4], [16, 6]], wide = 5, foot = 10, high = 1, paint = "frame"}
+slab_frame = {at = [[-26, 4], [16, 6]], wide = 5, foot = 10, high = 1, paint = "frame"}
 slab_right = {at = [9, 3.5], wide = 8, deep = 5, foot = 10, high = 1, paint = "yellow"}
 shrub = {at = "back right", wide = 4.5, deep = 59.5, high = 5, paint = "beech"}
 shrub_front = {at = "front left", wide = 25.5, deep = 4.5, high = 5, paint = "beech"}
@@ -303,7 +303,7 @@ paints = {green = [90, 160, 40], red = [235, 15, 10]}
 tree = false
 tree_front = false
 car = false
-yard_2 = {at = "front right", wide = 36, deep = 10, paint = "cobbles"}
+yard_cobbles = {at = "front right", wide = 36, deep = 10, paint = "cobbles"}
 fir = {at = [-18.5, 26], high = 34, paint = "beech"}
 cars = {at = [[-4, 18], [13.5, 22.5]], paints = ["green", "red"]}
 
@@ -313,7 +313,7 @@ storey = 18
 plinth = 3
 high = 35
 windows = {high = 9, low = false}
-windows_2 = {right = [6], left = [15], wide = 5, high = 9, floors = "top", rim = "frame"}
+windows_sides = {right = [6], left = [15], wide = 5, high = 9, floors = "top", rim = "frame"}
 door = {high = 13}
 roof = {high = 13}
 
@@ -418,7 +418,7 @@ antenna = {foot = 56}
 ground = "cobbles"
 block = {at = "back right", wide = 5, deep = 10, high = 8, paint = "brown"}
 post = {at = [-23, 3], wide = 3, foot = 30, high = 14, paint = "roof"}
-post_too = {at = [[8, -22], [14, -24], [16, 10]], wide = 3, foot = 30, high = 18, paint = "roof"}
+post_tall = {at = [[8, -22], [14, -24], [16, 10]], wide = 3, foot = 30, high = 18, paint = "roof"}
 lawn = {at = [7.5, 23.5], wide = 36, deep = 11, paint = "dark_olive"}
 
 [RES_11_21.paints]
@@ -568,7 +568,7 @@ chimney = {at = [13, -4], wide = 3.5, high = 15, paint = "wall"}
 [RES_11_25]
 ground = "cobbles"
 panel = {at = [26.5, -5], wide = 0.5, deep = 5, foot = 8, high = 40, paint = "felt"}
-panel_too = {at = [[-16, 28], [4, 28], [24, 28]], wide = 5, deep = 3, high = 4, paint = "step"}
+panel_front = {at = [[-16, 28], [4, 28], [24, 28]], wide = 5, deep = 3, high = 4, paint = "step"}
 block = {at = [[-32.5, 9], [9, 9.5]], wide = 4, deep = 3, foot = 49, high = 21, paint = "brown"}
 block_front = {at = [-11.5, 10], wide = 4, deep = 3, foot = 49, high = 21, paint = "moss"}
 block_back = {at = [-8, -11.5], wide = 4, deep = 3, foot = 54, high = 21, paint = "moss"}
@@ -612,7 +612,7 @@ wide = 0.8
 high = 46
 paint = "black"
 
-[RES_11_25.block_too]
+[RES_11_25.block_back_brown]
 at = [[-26, -9.5], [12, -11.5]]
 wide = 4
 deep = 3
@@ -811,8 +811,8 @@ roof = {kind = "flat", eaves = 1}
 
 [RES_11_33]
 ground = "cobbles"
-upper_too = {like = "upper", foot = 81}
-dish = {at = [-19, -18], facing = 20, wide = 6, on = "upper_too"}
+upper_top = {like = "upper", foot = 81}
+dish = {at = [-19, -18], facing = 20, wide = 6, on = "upper_top"}
 
 [RES_11_33.paints]
 wall = [130, 125, 105]
@@ -862,7 +862,7 @@ wide = 49
 deep = 5
 high = 1
 paint = "pale_grey"
-on = "upper_too"
+on = "upper_top"
 
 [RES_11_33.beam]
 at = ["front right", [3, -24]]
@@ -870,15 +870,15 @@ wide = 57
 deep = 1
 high = 2
 paint = "dark_slate"
-on = "upper_too"
+on = "upper_top"
 
-[RES_11_33.beam_too]
+[RES_11_33.beam_sides]
 at = ["front right", [-25, 3]]
 wide = 1
 deep = 54
 high = 2
 paint = "dark_slate"
-on = "upper_too"
+on = "upper_top"
 
 [RES_11_40]
 like = "RES_10_25"
@@ -897,11 +897,11 @@ block_front = {at = [-2, 12], wide = 6, deep = 10, high = 4, paint = "wall", on 
 slab_front = {at = [-2, 12], wide = 4, deep = 8, foot = 140, high = 1, paint = "slabs"}
 path = {at = [-13, 25], wide = 33, deep = 6, paint = "pale_grey"}
 path_back = {at = [-1.5, -31.5], wide = 58, deep = 3, paint = "pale_grey"}
-path_too = {at = [[-31.5, -2.5], [29, -2.5]], wide = 3, deep = 60, paint = "pale_grey"}
+path_sides = {at = [[-31.5, -2.5], [29, -2.5]], wide = 3, deep = 60, paint = "pale_grey"}
 path_front = {at = "front right", deep = 3, paint = "pale_grey"}
 cypress = {at = [[-4, 29], [13, 29]], high = 24, wide = 5}
 flue = {at = [-16, -16], foot = 151, high = 22, paint = "frame", wide = 1}
-flue_too = {at = [[-7.5, -16.5], [-3, -14.5]], high = 26, paint = "frame", wide = 1, on = "house"}
+flue_tall = {at = [[-7.5, -16.5], [-3, -14.5]], high = 26, paint = "frame", wide = 1, on = "house"}
 
 [RES_11_41.paints]
 wall = [240, 200, 150]

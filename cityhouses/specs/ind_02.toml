@@ -14,7 +14,7 @@ lawn = {at = "back left", deep = 29, paint = "moss"}
 yard = {at = "front left", deep = 28, paint = "slate"}
 fir = {at = [-24.5, -7.5], high = 49, wide = 12, paint = "copper"}
 fir_back = {at = [-8.5, -20.5], high = 43, wide = 12, paint = "copper"}
-fir_too = {at = [[6.5, -13], [-20.5, -25.5]], high = 30, wide = 8, paint = "copper"}
+fir_small = {at = [[6.5, -13], [-20.5, -25.5]], high = 30, wide = 8, paint = "copper"}
 crop_back = {at = [19, -13], wide = 22, deep = 28, n = 4, paints = ["tan", "cream"], high = 8}
 
 [IND_02_04.paints]
@@ -50,9 +50,9 @@ slab = {at = [5.5, -4], wide = 3, deep = 34, foot = 11, high = 2, paint = "slate
 pool = {at = [5, -9], wide = 6, deep = 34, paint = "dark_teal"}
 pool_front = {at = "front", wide = 18, deep = 11, paint = "steel"}
 tree = {at = [-25.5, -22.5], high = 52}
-tree_too = {at = [[1, -17.5], [-26, 14]], high = 39}
+tree_small = {at = [[1, -17.5], [-26, 14]], high = 39}
 bush = {at = [[16.5, -10], [-23, 29]], high = 19}
-bush_too = {at = [[-9.5, 25.5], [16, 20]], high = 18, paint = "beech"}
+bush_beech = {at = [[-9.5, 25.5], [16, 20]], high = 18, paint = "beech"}
 bush_front = {at = [10, 27.5], high = 10, wide = 12}
 wheel = {at = [2, 3], foot = 4, facing = "right", paint = "dark_slate", w = 4, wide = 19}
 

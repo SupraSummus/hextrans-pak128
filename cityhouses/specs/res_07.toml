@@ -3,7 +3,7 @@ like = "RES_05_01"
 car = false
 field = {at = [22, 7]}
 field_right = {at = [17, 7], wide = 24, deep = 16}
-field_too = {at = [-6, 12.5], wide = 38, deep = 31}
+field_middle = {at = [-6, 12.5], wide = 38, deep = 31}
 bush = {at = [22.5, -6.5], high = 38, wide = 44, paint = "hedge"}
 
 [RES_07_01.paints]
@@ -109,7 +109,7 @@ ledge = false
 at = [14, -12]
 wide = 24
 windows = {sides = [23], shutters = "dark_red", right = false, back = false}
-windows_2 = {back = [9, 21], low = 10, high = 18, rim = "frame", panes = 1, shutters = "dark_red"}
+windows_back = {back = [9, 21], low = 10, high = 18, rim = "frame", panes = 1, shutters = "dark_red"}
 brick = {paint = "pale_grey", share = 0.3}
 gable = false
 ledge = false
@@ -227,7 +227,7 @@ door = {right = [5], front = false}
 roof = {along = "deep"}
 
 [RES_07_08]
-post = {at = [-18, -17], wide = 1.2, foot = 20, high = 7, paint = "white_2"}
+post = {at = [-18, -17], wide = 1.2, foot = 20, high = 7, paint = "pale_silver"}
 lawn = {at = [5.5, 0], wide = 53}
 shrub = {at = [-3, 11], wide = 3, deep = 38, high = 3, paint = "leaves"}
 shrub_front = {at = [-17, 33], wide = 23, deep = 3, high = 3, paint = "leaves"}
@@ -242,7 +242,7 @@ slate = [95, 90, 100]
 olive = [115, 110, 85]
 roof = [190, 105, 20]
 pale_white = [255, 255, 255]
-white_2 = [230, 230, 230]
+pale_silver = [230, 230, 230]
 pale_grey = [160, 145, 135]
 glass = [80, 80, 60]
 
@@ -276,7 +276,7 @@ fir = false
 dish = false
 step = {at = [-8, 30], wide = 6.5, deep = 3, high = 2, paint = "step"}
 path = {at = [14, 19], deep = 23, paint = false}
-car = {at = [10, 24.5], facing = "back", paint = "pale_white_too"}
+car = {at = [10, 24.5], facing = "back", paint = "cream"}
 flue = {at = [-10, -14], foot = 26, high = 10, paint = "slabs"}
 
 [RES_07_09.paints]
@@ -288,7 +288,7 @@ pale_white = [160, 165, 170]
 glass = "grey"
 attic = [255, 230, 220]
 step = [155, 155, 155]
-pale_white_too = [230, 220, 215]
+cream = [230, 220, 215]
 plinth = [180, 115, 50]
 garage = [150, 185, 200]
 
@@ -498,7 +498,7 @@ ledge = {paint = "plinth", low = 0, high = 5}
 
 [RES_07_14]
 beam = {at = [[-12, 20], [14, 21]], wide = 4, deep = 4, foot = 31, high = 2, paint = "tan"}
-beam_too = {at = [[0, -7], [26, -7]], wide = 4, deep = 3.5, foot = 34, high = 2, paint = "tan"}
+beam_back = {at = [[0, -7], [26, -7]], wide = 4, deep = 3.5, foot = 34, high = 2, paint = "tan"}
 post = {at = [[-26.5, 29], "front right"], wide = 1, deep = 2, high = 22, paint = "brown"}
 path = {at = "front right", wide = 3, deep = 56}
 path_front = {at = "front right", wide = 20, deep = 3}
@@ -549,7 +549,7 @@ wing = {storeys = 2}
 panel = {at = ["back right", "front right"], wide = 33, deep = 2, high = 6, paint = "pale_grey"}
 panel_front = {at = "front right", wide = 2, deep = 62, high = 6, paint = "pale_grey"}
 slab = {at = [3, 10], wide = 8, deep = 16, foot = 11, high = 1, paint = "wall_grey"}
-panel_too = {at = [3, 18], wide = 8, deep = 0.8, foot = 12, high = 3, paint = "slabs"}
+panel_sign = {at = [3, 18], wide = 8, deep = 0.8, foot = 12, high = 3, paint = "slabs"}
 post = {at = [[7, 3], [7, 18]], wide = 1, high = 11, paint = "slabs"}
 step = {at = "back right", wide = 20, deep = 32, high = 1, paint = "steel"}
 lawn = {at = "front right", wide = 33}

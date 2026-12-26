@@ -63,7 +63,7 @@ step_front = {at = [1.5, 10], wide = 3, deep = 6, high = 2, paint = "dark_rust"}
 block = {at = [2.5, -9], wide = 5, deep = 8, high = 15, paint = "slate"}
 block_back = {at = [2, -9], wide = 4, deep = 4, foot = 15, high = 19, paint = "slate"}
 beam_front = {at = [17, 19.5], wide = 4, deep = 1.3, foot = 2, high = 2, paint = "dark_moss"}
-beam_too = {at = [[16, 20], [19, 20]], wide = 0.7, high = 2, paint = "dark_moss"}
+beam_legs = {at = [[16, 20], [19, 20]], wide = 0.7, high = 2, paint = "dark_moss"}
 path = {at = [-9, 20], wide = 10, deep = 12}
 path_front = {at = [-23, 18], wide = 18, deep = 12}
 tree = {at = [16.5, -2.5], high = 53, paint = "hedge"}
@@ -313,8 +313,8 @@ door = {right = [7], paint = "moss", high = 15, rim = "frame"}
 roof = {slope = [[4, 4], [10.5, 6]]}
 stripe = {paint = "olive", low = 3, high = 4}
 stripe_olive = {paint = "olive", low = 7, high = 8}
-stripe_too = {paint = "olive", low = 11, high = 12}
-stripe_more = {paint = "olive", low = 15, high = 16}
+stripe_upper = {paint = "olive", low = 11, high = 12}
+stripe_top = {paint = "olive", low = 15, high = 16}
 
 [RES_01_13]
 ground = "grass"
@@ -478,10 +478,10 @@ lawn_front = {at = "front right", wide = 26, deep = 10, paint = "olive"}
 lawn_left = {at = "front left", wide = 23, deep = 5, paint = "olive"}
 tree = {at = "back right", high = 33, paint = "hedge"}
 tree_back = {at = [22, -6], high = 29, wide = 9, paint = "lime"}
-tree_too = {at = [[-29.5, 23.5], [1.5, 16.5], [22, 22]], high = 16, paint = "birch"}
-tree_more = {at = [[1.5, 23], [14, 22]], high = 8, paint = "oak"}
+tree_birch = {at = [[-29.5, 23.5], [1.5, 16.5], [22, 22]], high = 16, paint = "birch"}
+tree_oak = {at = [[1.5, 23], [14, 22]], high = 8, paint = "oak"}
 cypress = {at = [25, -2], high = 19}
-cypress_too = {at = [[27, 17.5], [26, 12], [26, 6]], high = 13, paint = "beech"}
+cypress_beech = {at = [[27, 17.5], [26, 12], [26, 6]], high = 13, paint = "beech"}
 
 [RES_01_18.paints]
 wall = [215, 205, 185]

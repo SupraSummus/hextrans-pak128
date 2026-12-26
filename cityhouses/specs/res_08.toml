@@ -5,7 +5,7 @@ step_front = {at = [7, 20], wide = 6, deep = 3, high = 2, paint = "rim"}
 post = {at = [0, 0], wide = 2, foot = 30, high = 7, paint = "rim"}
 post_right = {at = [13, 3], wide = 2, foot = 27, high = 4, paint = "steel"}
 bush = {at = [22, -22], high = 18, wide = 10, paint = "yew"}
-bush_too = {at = [[1, 11], [-9.5, 14.5], [21, 1]], high = 4, wide = 6}
+bush_small = {at = [[1, 11], [-9.5, 14.5], [21, 1]], high = 4, wide = 6}
 
 [RES_08_06.paints]
 wall = [220, 170, 80]
@@ -37,7 +37,7 @@ high = 3
 roof = {along = "deep", high = 12}
 on = "house"
 
-[RES_08_06.panel_too]
+[RES_08_06.panel_sides]
 at = [[3.5, 15.5], [17, 15.5]]
 wide = 0.6
 deep = 6
@@ -54,13 +54,11 @@ paints = {wall = [240, 228, 215]}
 ground = "grass"
 step = {at = [16, -15], wide = 12, deep = 32, high = 2, paint = "dark_moss"}
 post = {at = [[21.5, -31], [21.5, -15], [21.5, 1]], wide = 1.2, high = 15, paint = "wall"}
-beam = {at = [22, -15], wide = 0.7, deep = 32, foot = 4, high = 1, paint = "rail"}
-beam_back = {at = [22, -15], wide = 0.7, deep = 32, foot = 7, high = 1, paint = "rail"}
-beam_right = {at = [16, 1], wide = 12, deep = 0.7, foot = 4, high = 1, paint = "rail"}
-beam_too = {at = [16, 1], wide = 12, deep = 0.7, foot = 7, high = 1, paint = "rail"}
+beam = {at = [22, -15], wide = 0.7, deep = 32, foot = [4, 7], high = 1, paint = "rail"}
+beam_front = {at = [16, 1], wide = 12, deep = 0.7, foot = [4, 7], high = 1, paint = "rail"}
 post_back = {at = [-14, -8], wide = 2, foot = 28, high = 10, paint = "silver"}
 tree = {at = [12, 17.5], high = 28, paint = "lime"}
-tree_too = {at = [[26, -5], [-19, 27], [-11, 27], [-3, 27]], high = 8, wide = 8}
+tree_small = {at = [[26, -5], [-19, 27], [-11, 27], [-3, 27]], high = 8, wide = 8}
 
 [RES_08_10.paints]
 wall = [165, 115, 100]
@@ -101,8 +99,8 @@ roof = {kind = "hip", gables = ["right"], slope = [[17, 11]]}
 ground = "grass"
 shrub = {at = "back right", wide = 11, deep = 18.5, high = 10}
 tree = {at = [-15.5, -16.5], high = 58, paint = "hedge"}
-tree_too = {at = [[-20, 26], [-14.5, 19], [3, -19]], high = 19, wide = 16, paint = "hedge"}
-tree_more = {at = [[16, -20], [-15.5, -0.5]], high = 14, wide = 12}
+tree_small = {at = [[-20, 26], [-14.5, 19], [3, -19]], high = 19, wide = 16, paint = "hedge"}
+tree_low = {at = [[16, -20], [-15.5, -0.5]], high = 14, wide = 12}
 tree_back = {at = [-9, -7], high = 13, wide = 12, paint = "orange"}
 bridge = {at = [22.5, 9.5], paint = "dark_orange", rise = 7, wide = 10, deep = 36, post = "wine"}
 boulder_right = {at = [28, 6], high = 4, paint = "slabs", wide = 11, deep = 5, top = "silver"}
@@ -133,7 +131,7 @@ wide = 11
 deep = 13
 top = "silver"
 
-[RES_08_11.boulder_too]
+[RES_08_11.boulder_small]
 at = [5, 12]
 high = 5
 facing = 30
@@ -225,14 +223,14 @@ wall = [130, 140, 155]
 dark_black = [70, 40, 30]
 green = [90, 120, 40]
 grass = [135, 110, 70]
-red_too = [245, 40, 20]
+red = [245, 40, 20]
 
 [RES_08_14.crop]
 at = [[-23, 27], [3, 26]]
 wide = 13
 deep = 6
 n = 3
-paints = ["leaves", "red_too"]
+paints = ["leaves", "red"]
 high = 4
 ears = 0.45
 
@@ -275,7 +273,7 @@ windows_attic = {sides = 2, wide = 1.4, low = 17, high = 35, paint = "beam"}
 roof = {slope = [[14, 12]], eaves = 2.5}
 stripe = {paint = "dark_moss", low = 0, high = 3}
 stripe_beam = {paint = "beam", low = 16, high = 18}
-stripe_too = {paint = "beam", low = 25, high = 27}
+stripe_upper = {paint = "beam", low = 25, high = 27}
 corners = {wide = 1.6, paint = "beam"}
 
 [RES_08_16.head]
@@ -287,7 +285,7 @@ high = 1
 paint = "beam"
 roof = {kind = "shed", side = "right", high = 8}
 
-[RES_08_16.post_too]
+[RES_08_16.post_fence]
 at = [[28, -25], [28, -10], [28, 5], [28, 20], [-29, 27], [-18, 27], [-1, 27], [11, 27], [22, 27]]
 wide = 1.6
 high = 10
@@ -379,7 +377,7 @@ deck = "deck"
 brick = {paint = "wall", share = 0.1}
 parapet = {paint = "rim"}
 vents = {at = [11, -10], wide = 12.5, high = 1, paint = "pale_grey", deep = 1}
-vents_2 = {at = [11, -10], wide = 12.5, high = 2, paint = "rim", deep = 1}
+vents_cap = {at = [11, -10], wide = 12.5, high = 2, paint = "rim", deep = 1}
 
 [RES_08_32]
 like = "RES_01_29"
@@ -511,7 +509,7 @@ wide = 28
 deep = 27
 high = 1
 paint = [30, 150, 165]
-on = "terrace_3"
+on = "terrace_third"
 
 [RES_08_45.screen]
 kind = "panel"
@@ -520,7 +518,7 @@ wide = 1
 deep = 38
 high = 12
 paint = [190, 175, 205]
-on = "terrace_3"
+on = "terrace_third"
 
 [RES_08_45.screen_left]
 kind = "panel"
@@ -529,7 +527,7 @@ wide = 1
 deep = 38
 high = 12
 paint = [190, 175, 205]
-on = "terrace_3"
+on = "terrace_third"
 
 [RES_08_45.house]
 wide = 64
@@ -574,20 +572,20 @@ deck = "tile"
 parapet = {paint = "iron", high = 4}
 on = "house"
 
-[RES_08_45.terrace_2]
+[RES_08_45.terrace_second]
 like = "terrace"
 at = [0, -8]
 deep = 48
 windows = {right = [16, 22, 34, 39]}
 on = "terrace"
 
-[RES_08_45.terrace_3]
+[RES_08_45.terrace_third]
 like = "terrace"
 at = [0, -12]
 deep = 40
 windows_loggia = {front = [20, 44], wide = 20, panes = 5}
 windows = {right = [26, 31], left = [9, 14]}
-on = "terrace_2"
+on = "terrace_second"
 
 [RES_08_47]
 like = "RES_05_56"

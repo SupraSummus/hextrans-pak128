@@ -31,7 +31,7 @@ roof.high = 16
 roof.dormers = {right = [30], wide = 5, high = 5, paint = "pale_grey"}
 stripe = {paint = "slate", low = 0, high = 15}
 stripe_glass = {paint = "glass", low = 15, high = 16}
-stripe_too = {paint = "glass", low = 26, high = 27}
+stripe_eaves = {paint = "glass", low = 26, high = 27}
 
 [COM_02_13.annex]
 at = [-17.5, 16]

@@ -21,7 +21,7 @@ paints = {roof = [190, 40, 40], glass = [145, 60, 25]}
 house = {at = [14.5, -21.5], wide = 23}
 post = {at = [19, -25]}
 tree = {at = [[-9, -23], [24.5, 12]], wide = 22, paint = false}
-tree_2 = {at = [-27, 19], high = 24, wide = 22, paint = "lime"}
+tree_lime = {at = [-27, 19], high = 24, wide = 22, paint = "lime"}
 water_tower = {at = [-11, 9]}
 piping = {at = [-20, 18], ends = [[-24.5, 14, 22]]}
 piping_back = {ends = [[-24.5, 11, 40]]}
