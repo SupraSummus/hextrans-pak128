@@ -58,7 +58,7 @@ def end_of(reach: Reach):
 
 
 def surface(model, fr: Frame, reach: Reach, profile, colour, *, t=0.02,
-            side=None, shader=None):
+            side=None, shader=None, material=None):
     """A roof over the row, `t` thick, its top through `profile`,
     `(s, z)` points."""
     for (a, y), (b, z) in zip(profile, profile[1:]):
@@ -66,7 +66,8 @@ def surface(model, fr: Frame, reach: Reach, profile, colour, *, t=0.02,
             top = [fr.world(s, p, y + (z - y) * (s - a) / (b - a))
                    for s, p in ring]
             add_solid(model, [(x, w, h - t) for x, w, h in top], top, colour,
-                      side_color=side or colour, top_shader=shader)
+                      side_color=side or colour, top_shader=shader,
+                      material=material)
 
 
 def across(reach: Reach, s):

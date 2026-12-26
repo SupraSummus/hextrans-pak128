@@ -6,6 +6,7 @@ the hex grid.  The pits are dug below z = 0 (`ground.land`, `Site.dug`).
 """
 from __future__ import annotations
 
+from functools import partial
 from pathlib import Path
 
 from tools.threed.sites import Site, main
@@ -25,7 +26,8 @@ SITES = {
                         dug=True),
     "ForestPlantation": Site("forestplantation", forest.DIMS,
                              forest.forest_plantation, forest.PLOT,
-                             winter=True),
+                             winter=partial(forest.forest_plantation,
+                                            snow=True)),
 }
 
 

@@ -19,6 +19,7 @@ from tools.threed.plot import on_wall, sashes
 from tools.threed.props import (
     along, fir, shade, tin_shed, tractor, turned_frame)
 from tools.threed.render import Model
+from tools.threed.snow import SNOW
 from tools.threed.solids import add_frustum
 from tools.threed.textures import cloud
 
@@ -101,7 +102,14 @@ def sheds(model):
     tractor(model, WOOD, -0.34, -1.1, (206, 22, 26), (176, 178, 184), a=90)
 
 
-def forest_plantation():
+def keep_colour(model, start):
+    """The quads from `start` on look the same in winter."""
+    for q in model.quads[start:]:
+        if q[7]:
+            q[7].winter = q[7]
+
+
+def forest_plantation(snow=False):
     model = Model()
     ground(model, PLOT, track)
     sheds(model)
@@ -114,11 +122,17 @@ def forest_plantation():
                        (0.29, 1.3, 45, 0.72), (0.25, 1.42, 45, 0.72)):
         log(model, along(WOOD, s, p, a), 0, 0, 0.028, l, 0.028, bark=FRESH,
             end=CUT)
-    felled(model, -0.83, 0.95, -43, 0.98, 0.24, DEEP)
+    kept = len(model.quads)
+    # Snowed under it is white, though it faces the ground.
+    felled(model, -0.83, 0.95, -43, 0.98, 0.24,
+           tuple(1.7 * SNOW) if snow else DEEP)
+    keep_colour(model, kept)
     for s, p in STUMPS:
         add_frustum(model, WOOD, s, p, 0.034, 0.028, 0.0, 0.045, (96, 66, 20),
                     n=7)
         add_frustum(model, WOOD, s, p, 0.028, 0.028, 0.045, 0.049, CUT, n=7)
+        if snow:        # it hides them
+            add_frustum(model, WOOD, s, p, 0.05, 0.042, 0.0, 0.085, SNOW, n=9)
     standing = len(model.quads)
     # The young rows, closer behind one another towards `+p`.
     rng = random.Random(9)
@@ -136,7 +150,5 @@ def forest_plantation():
                        (-0.76, 1.55, 1.27, DEEP)):
         fir(model, WOOD, s, p, h, r=0.27, colour=c)
     # As pak128 has it, no snow stays on the standing firs.
-    for q in model.quads[standing:]:
-        if q[7]:
-            q[7].winter = q[7]
+    keep_colour(model, standing)
     return model

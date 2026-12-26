@@ -17,7 +17,7 @@ from tools.threed.props import (
     shrub)
 from tools.threed.shaders import speckle_shader
 from tools.threed.sights import arch_curve, arch_door, archway, crenels, cross
-from tools.threed.snow import Swept, kept_clear
+from tools.threed.snow import Swept, kept_clear, patched
 from tools.threed.solids import (
     Frame, add_block, add_face, add_frustum, add_prism, add_roof, add_solid,
     add_spheroid, ngon)
@@ -343,7 +343,7 @@ def church_06(model, fr):
         traceried(model, f, side, c, at, 0.11, 1.35, 1.57)
     arches(model, f, "s", s + 0.135, (0.0,), 0.1, 0.33, door, STONE)
     slab(model, f, (s + 0.15, 0.62, -0.08, 0.08), (170, 172, 172))
-    lathe(model, f, s, 0.0, [(1.7, 0.1, dark), (1.86, 0.105, dark),
+    patched(lathe)(model, f, s, 0.0, [(1.7, 0.1, dark), (1.86, 0.105, dark),
                              (1.94, 0.085, dark), (2.12, 0.05, dark),
                              (2.5, 0.0, dark)], n=8)
     for k in range(8):          # the dormers, each under a pointed gable
@@ -698,7 +698,7 @@ def russian_cathedral(model, fr):
         domed(s, p, 0.105, 0.8, [(0.45, 0.11, brick), (0.56, 0.11, brick),
                                  (0.57, 0.085, brick)],
               ((0.55, 0.55), (0.62, 0.7)), a, b, 0.15)
-    lathe(model, fr, 0.0, 0.0, [
+    patched(lathe)(model, fr, 0.0, 0.0, [
         (0.5, 0.2, brick), (0.95, 0.19, brick), (1.28, 0.165, brick),
         (1.29, 0.175, brick), (1.4, 0.14, brick), (1.52, 0.085, brick),
         (1.68, 0.035, brick)],
