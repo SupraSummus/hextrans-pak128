@@ -508,8 +508,7 @@ def stripes(fr: Frame, a, b, *, pitch=0.12, along="s"):
 
     def shader(wx, wy, sx, sy):
         t = fr.local(wx, wy)[0 if along == "s" else 1] / pitch
-        # A hair more, for a wall that stands where two bands meet.
-        rgb = np.where((np.floor(t + 1e-6) % 2 == 0)[:, None], a, b)
+        rgb = np.where((np.floor(t) % 2 == 0)[:, None], a, b)
         return _all(rgb * (0.92 + 0.14 * _grain(sx, sy))[:, None])
     return shader
 
