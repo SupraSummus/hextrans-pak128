@@ -9,20 +9,20 @@ from tools.threed.factory_kit import warning_lights
 from tools.threed.plot import INWARD, box, limb, plate
 from tools.threed.props import along, rect, shade, wheels
 from tools.threed.solids import add_block, add_face, add_frustum, add_solid
-from tools.threed.special_colours import LAMP_YELLOW as LAMP
+from tools.threed.special_colours import LAMP_YELLOW as LAMP, WINDOW
 from tools.threed.textures import cloud, curtain
 
 STEEL = (120, 122, 126)
 
 
 def strip(model, fr, side, wall, a, b, z0, z1, n, *, rows=1,
-          glass=(108, 122, 132), bar=(244, 244, 244), w=0.2, off=0.008):
+          glass=WINDOW, bar=(244, 244, 244), w=0.2, off=0.008):
     """A strip of glass on the wall at `wall` on a `side` of
     `plot.INWARD`, from `a` to `b` in `n` panes and `rows`."""
     f = along(fr, a, wall) if INWARD[side][1] else along(fr, wall, a)
     plate(model, fr, side, wall, box(a, b, z0, z1), glass, off=off,
           shader=curtain(f, glass, bar, t=(b - a) / n, z=(z1 - z0) / rows,
-                         z0=z0, bar=w, lit=0.12))
+                         z0=z0, bar=w, sky=0.12))
 
 
 def mast_lamp(model, fr, s, p, h, *, a=0.0, colour=STEEL):
@@ -106,7 +106,7 @@ def stack(model, fr, s, p, r, h, colour=(130, 94, 90)):
     return fr.world(s, p, h)
 
 
-def windows(model, fr, side, wall, at, z0, z1, *, w=0.07, glass=(74, 90, 108),
+def windows(model, fr, side, wall, at, z0, z1, *, w=0.07, glass=WINDOW,
             frame=(206, 208, 166)):
     """Tall panes `w` wide centred on each of `at`, a pale rim round."""
     for t in at:
