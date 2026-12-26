@@ -160,7 +160,7 @@ from = -18
 to = 26
 wide = 12.6
 paints = {frame = [62, 54, 50], tank = [112, 112, 112], crown = [146, 148, 148], blue = "blue 0", rail = [54, 54, 54]}
-bogies = {at = [-11.5, 18.5], long = 10, high = 3.6, hub = "rail"}
+bogies = {at = [-11.5, 18.5], long = 10, high = 3.6, hub = "rail", open = true}
 frame = {wide = 10, low = 3.6, high = 5, paint = "frame"}
 
 [fluid_05_CEPSA_Tank_Wagon.tank]
@@ -234,7 +234,7 @@ from = -19
 to = 26
 wide = 10.6
 paints = {frame = [56, 55, 54], tank = [226, 224, 220], letters = [172, 68, 68], rail = [30, 30, 30]}
-bogies = {at = [-12.5, 18.5], long = 11, hub = "frame"}
+bogies = {at = [-12.5, 18.5], long = 11, hub = "frame", open = true}
 frame = {low = 3.6, high = 6.6, paint = "frame"}
 tank = {kind = "tank", from = -16, to = 23, wide = 9, low = 6, high = 12.8, paint = "tank", stripe = {paint = "letters", from = -3, to = 12, low = 8, high = 9.2}, vents = {at = [-3.4], long = 12, wide = 5, high = 1.6, paint = "frame"}, vents_dome = {at = [-4.4], long = 5, wide = 3.4, high = 2.8, paint = "frame"}, vents_front = {at = [14.4], long = 2.6, wide = 2.6, high = 1.4, paint = "frame"}}
 
@@ -243,7 +243,7 @@ from = -19
 to = 26
 wide = 12.6
 paints = {frame = [58, 54, 52], tank = [176, 177, 177], blue = "blue 0", rail = [70, 68, 66]}
-bogies = {at = [-12, 18.5], long = 11, paint = "frame"}
+bogies = {at = [-12, 18.5], long = 11, paint = "frame", open = true}
 frame = {wide = 11, low = 3, high = 4.6, paint = "frame"}
 tank = {kind = "tank", from = -17.6, to = 24.4, low = 3.6, high = 13.4, ends = [2.4, 0.76, 0.76], paint = "tank", word = {text = "MI", at = 14.6, low = 4.4, paint = "blue"}, word_back = {text = "LK", at = -8, low = 4.4, paint = "blue"}, ribs = {n = 2, from = 1, to = 6, wide = 1, low = 3.6, high = 12, paint = "rail"}, vents = {at = [3.4], long = 9, wide = 7, high = 0.6, paint = "rail"}, vents_cap = {at = [3.4], long = 4, wide = 4, high = 1.4, paint = "tank"}}
 
@@ -278,7 +278,7 @@ from = -19
 to = 26
 wide = 12
 paints = {wall = [140, 140, 140], roof = [206, 206, 206], blue = "blue 0", rim = "blue 1", end = [80, 80, 80], frame = [52, 52, 52]}
-bogies = {at = [-12, 18.5], long = 10, paint = "frame", hub = "frame"}
+bogies = {at = [-12, 18.5], long = 10, paint = "frame", hub = "frame", open = true}
 frame = {low = 2.6, high = 4.4, paint = "blue"}
 body = {from = -17, to = 24, low = 4, high = 13.6, arch = 1.6, paint = "wall", roof = "roof", stripe_top = {paint = "rim", low = 10.4, high = 12}, word = {text = "MILK", at = 3.5, low = 4.6, paint = "blue"}, ribs = {at = [-15.6, 22.6], wide = 2.8, paint = "rim"}, screen = {wide = 9, low = 4, high = 9.4, paint = "blue"}, screen_door = {wide = 6, low = 4, high = 8.6, paint = "end"}}
 

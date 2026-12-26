@@ -41,6 +41,7 @@ from = -20
 to = 27
 paints = {wall = [63, 78, 61], roof = [62, 64, 63], pane = [120, 125, 119], stripe = "blue 3", frame = [49, 51, 50], dark = [48, 50, 49]}
 bogies.at = [-13.5, 19.5]
+bogies.open = true
 body.low = 3
 body.high = 10.6
 body.eaves = 10

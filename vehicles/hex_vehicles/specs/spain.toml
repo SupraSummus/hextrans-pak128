@@ -133,6 +133,7 @@ from = -24
 to = 22
 paints = {wall = [140, 139, 138], roof = [114, 114, 114], blue = "blue 0", rim = [190, 190, 190], pane = [70, 70, 70]}
 bogies.at = [-16, 14]
+bogies.open = true
 chest = false
 body.stripe = {paint = "blue", low = 5, high = 7}
 body.windows = {n = 5, from = -16, to = 14, wide = 4.6, low = 8, high = 10, paint = "pane"}

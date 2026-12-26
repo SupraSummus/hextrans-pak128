@@ -164,7 +164,7 @@ from = -20
 to = 25
 wide = 11.6
 paints = {wall = [98, 98, 99], roof = [150, 150, 150], blue = "blue 0", light = [124, 124, 123], pane = [84, 88, 92], door = [77, 77, 77], vent = [92, 92, 92], white = [220, 222, 222], frame = [12, 12, 12]}
-bogies = {at = [-17, 23], long = 4, paint = "frame", hub = "frame"}
+bogies = {at = [-17, 23], long = 4, paint = "frame", hub = "frame", open = true}
 
 [Pioneer_Zephyr_Car.body]
 low = 2
@@ -183,6 +183,7 @@ screen = {wide = 8, low = 2, high = 7, paint = "door"}
 like = "Pioneer_Zephyr_Car"
 from = -19
 bogies.at = [-11, 22]
+bogies.open = true
 body.tail = [[4, 1, 1], [1.4, 0.88, 0.94], [0, 0.6, 0.88]]
 body.windows.n = 7
 body.windows.from = -13
@@ -345,7 +346,7 @@ to = 20
 paints = {red = [192, 24, 22], wall = [66, 67, 68], coal = [18, 18, 18]}
 wheels_drive = false
 wheels = false
-bogies = {at = [-13, 11], long = 12, paint = "frame", hub = "steel"}
+bogies = {at = [-13, 11], long = 12, paint = "frame", hub = "steel", open = true}
 pilot = false
 
 [RVg_Daylight_tender.body]

@@ -170,9 +170,19 @@ shift = 2
 
 [T_103.body]
 stripe_sill = {to = 7, from = -17, low = 5.4, high = 6.2}
-vents = {at = [-5], long = 18, wide = 6, high = 0.6, paint = "roof"}
 lamps = {low = 5, apart = 5, front = "white", back = "red"}
 pole = {at = -13, to = -34, top = 25.4}
+
+# The middle of the roof is raised, and the pole turns on it.
+[T_103.raised]
+from = -14
+to = 2
+wide = 8
+low = 10.6
+high = 13.2
+paint = "sill"
+roof = "roof"
+vents = {at = [-7.5], long = 7, wide = 1.6, high = 0.8, paint = "pole"}
 
 [T_102]
 like = "T_103"
@@ -192,14 +202,14 @@ pole = {at = -12, to = -34}
 [T_101]
 like = "T_102"
 paints = {red = [146, 120, 30], dark = [60, 59, 57]}
-body.vents = false
-body.hood_dark = {from = -19, to = 8, share = 0.7}
+raised = {from = -19, to = 8, paint = "dark", roof = "dark"}
 
 [T_104]
 like = "T_102"
 paints.red = [139, 45, 38]
 wheels.at = [-9, 3]
 frame = {from = -20, to = 13}
+raised = {from = -11, to = -4, wide = 5}
 
 [T_104.body]
 from = -23
@@ -209,7 +219,6 @@ arch = 1.4
 windows = {n = 6, from = -16, to = 9}
 windows_door.at = [-19, 12]
 stripe_sill = {from = -16, to = 9}
-vents = false
 screen.wide = 6
 lamps.apart = 3
 pole = {at = -9, to = -32}
@@ -231,12 +240,12 @@ stripe_sill = false
 [T_105]
 like = "T_106"
 paints = {side = [160, 160, 156], roof = [177, 54, 44], red = [166, 166, 162], panel = [79, 78, 75]}
+raised = {from = -12, to = 0, wide = 7, paint = "panel", roof = "panel"}
 
 [T_105.body]
 stripe_top = {low = 9.6, high = 12, paint = "roof"}
-vents = {at = [0], long = 13, wide = 6, high = 0.6, paint = "panel"}
 lamps = {front = "white"}
-pole = {at = -2}
+pole = {at = -9}
 
 # --- In two halves -----------------------------------------------------------
 

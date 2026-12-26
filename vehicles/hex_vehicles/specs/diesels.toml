@@ -4,8 +4,9 @@
 
 [2Diesellokomotive]
 wide = 10.6
-paints = {side = [218, 68, 64], low = [188, 58, 56], band = [147, 155, 158], roof = [92, 92, 103], fan = [54, 51, 58], frame = [88, 88, 98], door = [116, 104, 110], glass = [74, 70, 78]}
+paints = {side = [218, 68, 64], low = [188, 58, 56], band = [147, 155, 158], roof = [92, 92, 103], fan = [54, 51, 58], frame = [88, 88, 98], door = [116, 104, 110], glass = [196, 188, 198]}
 wear = 0.04
+soot = 0.1
 bogies = {at = [-9.5, 17], long = 15}
 tank = {from = 0, to = 8, low = 0.4, high = 3, paint = "black"}
 frame = {from = -18.6, to = 25.6, low = 2, high = 3}
@@ -403,6 +404,7 @@ lamps = {low = 6, apart = 7, front = "yellow", back = "red"}
 wide = 11
 paints = {side = [150, 151, 149], low = [118, 119, 117], green = [74, 86, 76], roof = [172, 170, 164], dark = [62, 62, 60], light = [190, 188, 182], frame = [82, 83, 81], glass = [44, 46, 45]}
 wear = 0.05
+soot = 0.12
 bogies = {at = [-9.6, 17], long = 15}
 tank = {from = -1, to = 9, low = 0.4, high = 3, paint = "frame"}
 frame = {from = -19, to = 28, low = 2, high = 4}
@@ -495,6 +497,7 @@ lamps = {low = 4, apart = 6, front = "white", back = "red"}
 wide = 10.8
 paints = {green = [54, 76, 51], light = [70, 102, 64], gold = [118, 118, 55], roof = [54, 53, 51], dark = [42, 41, 40], door = [84, 83, 80], glass = [30, 32, 30]}
 wear = 0.08
+soot = 0.25
 bogies = {at = [-10, 17], long = 14, paint = "roof"}
 frame = {from = -18, to = 25, low = 1.6, high = 3, paint = "roof"}
 
