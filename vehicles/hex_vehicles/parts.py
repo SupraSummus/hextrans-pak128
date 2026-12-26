@@ -8,7 +8,9 @@ A part is `[paint, back, front]`, with a dict of what it has besides:
 `back`, `front` a cross-section each, `[s, width, bottom, top]`, `s`
                 forwards from the point the engine moves
 `r`             how round its long edges are, from 0, a box, to 1
+`corner`        to how many points a round edge is drawn, 2 if not said
 `top`           the share of its width that it has at the top, 1 if not said
+`arch`          it is a vault from edge to edge, of which it is this share
 `p`             how far from the middle it is, one on either side
 `only`          1 or -1 of these, the one on the left or on the right
 `row`           `[n, step]`: so many, so far from one another along `s`
@@ -84,15 +86,27 @@ def drum(paints, s0, s1, wide, low, high, flat=0.4, end=1.5):
 
 
 @lru_cache(None)
-def outline(r: float) -> np.ndarray:
-    """A square from -1 to 1, its corners rounded by the share `r`."""
+def outline(r: float, corner=2) -> np.ndarray:
+    """A square from -1 to 1, its corners rounded by the share `r`, each to
+    so many points."""
     if not r:
         return np.array([(1, -1), (1, 1), (-1, 1), (-1, -1)], float)
     turns = [math.pi * (q / 2 - 0.5 + t) for q in range(4)
-             for t in (1 / 8, 3 / 8)]
-    corner = np.repeat([(1, -1), (1, 1), (-1, 1), (-1, -1)], 2, 0)
-    return (1 - r) * corner + r * np.array([(math.cos(t), math.sin(t))
+             for t in ((i + 0.5) / corner / 2 for i in range(corner))]
+    square = np.repeat([(1, -1), (1, 1), (-1, 1), (-1, -1)], corner, 0)
+    return (1 - r) * square + r * np.array([(math.cos(t), math.sin(t))
                                             for t in turns])
+
+
+FACETS = np.linspace(1, -1, 8)      # the edges of a vault's, across it
+
+
+@lru_cache(None)
+def vault(share: float) -> np.ndarray:
+    """The `share` in the middle of an arch from -1 to 1 across and up."""
+    y = np.array([share, *(q for q in FACETS if abs(q) < share), -share])
+    z = np.interp(y, FACETS[::-1], 1 - FACETS ** 2)
+    return np.array([(share, -1), *zip(y, 2 * z - 1), (-share, -1)])
 
 
 def globe(back, front, p, can) -> list[np.ndarray]:
@@ -119,7 +133,7 @@ def hulls(part) -> list[np.ndarray]:
                         if "p" in more else (0.0,), range(many)):
         if more.get("wheel"):
             (s0, w, z0, z1), (s1, *_) = sections
-            y, z = outline(1.0).T
+            y, z = outline(1.0, more.get("corner", 2)).T
             rings = [np.stack([(s0 + s1) / 2 + (s1 - s0) / 2 * y,
                                np.full(len(y), p + side * w / 2),
                                (z0 + z1) / 2 + (z1 - z0) / 2 * z], -1)
@@ -127,7 +141,8 @@ def hulls(part) -> list[np.ndarray]:
         elif "vessel" in more:
             rings = globe(*sections, p, more["vessel"] == "can")
         else:
-            y, z = outline(more.get("r", 0)).T
+            y, z = (vault(more["arch"]) if "arch" in more else outline(
+                more.get("r", 0), more.get("corner", 2))).T
             y = np.where(z > 0, more.get("top", 1), 1) * y
             rings = [np.stack([np.full(len(y), float(s)), p + w / 2 * y,
                                (z0 + z1) / 2 + (z1 - z0) / 2 * z], -1)

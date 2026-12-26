@@ -1,6 +1,8 @@
 """Bakes every vehicle and private car for the hex grid, in twelve
-headings each, from what is in `specs/`: measures of the parts (`fit.py`)
-of what is written (`Table`), sections (`measure.py`) of the others.
+headings each, from what is in `specs/`.  A `.toml` there says what parts a
+vehicle has (`named.py`), and all are to be written so.  Of the others the
+`.json` hold measures: of the parts (`fit.py`) of a `Table`, or sections
+(`measure.py`).
 
     python3 -m vehicles.hex_vehicles.scene            # all of them
     python3 -m vehicles.hex_vehicles.scene citycars   # one directory
@@ -17,9 +19,9 @@ from tools.threed import jobs
 from tools.threed.sprite_diff import Sprite
 from tools.threed.sprite_kit import bake_headings, objects
 
-from . import bikes, body, buses, cars, heads, lorries, mended, parts, \
-    plane, sail, ship, steam, team, wagons
-from .loads import bed_of, churned, loaded, with_churns
+from . import bikes, body, buses, cars, heads, lorries, mended, named, \
+    parts, plane, sail, ship, steam, team, wagons
+from .loads import bed_of, churned, goods_of, loaded, with_churns
 from .shapes import Shape, specs
 
 HERE = Path(__file__).resolve().parent
@@ -44,9 +46,8 @@ FAMILIES = {
 
 class Table(NamedTuple):
     """Vehicles whose nose or bonnet sections cannot draw, such as cars,
-    lorries and some heads of trains: their parts are written by hand.
-    `fit.py` finds their light and paints, which are in `specs/` under the
-    name of the table.  All other vehicles are measured (`measure.py`)."""
+    lorries and steam engines: `fit.py` finds the light and paints of their
+    parts, which are in `specs/` under the name of the table."""
     family: str
     key: str
     shapes: list[Shape]
@@ -104,6 +105,9 @@ def states_of(family: str, keys, specs) -> dict:
         return {key: BY_HAND[name]
                 for key in ("image", "emptyimage", "freightimage")
                 if any(k.startswith(key) for k in keys)}
+    if name in named.written():
+        return {key: partial(named.model, name, goods) for key, goods in
+                {"emptyimage": None, **goods_of(keys)}.items()}
     own = specs.get(name, {})
     empty = own.get("emptyimage", {})
     if empty.get("parts"):
@@ -127,7 +131,8 @@ def bake(dat: Path, family: str) -> None:
 def specs_of(family: str) -> dict[str, dict]:
     """Name -> its measurements by state."""
     def read(name):
-        return json.loads((HERE / "specs" / f"{name}.json").read_text())
+        path = HERE / "specs" / f"{name}.json"
+        return json.loads(path.read_text()) if path.exists() else ()
 
     out = {}
     if family not in TABLES:

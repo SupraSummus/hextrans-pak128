@@ -1,0 +1,504 @@
+"""Vehicles described by their parts, in the words one would use of them:
+`specs/*.toml`, a table a vehicle.
+
+    ["RVg_Daylight_dome"]
+    like = "RVg_Daylight_waggon"
+    dome = {from = -7, to = 8, wide = 6, low = 10, high = 13, ...}
+
+A vehicle runs on `wheels` or `bogies` and is put together from shells: a
+coach is one, a lorry a frame, a cab and a box, a ship a hull and its
+houses.  Each has a name of the author's choice.  All are of one kind, from
+`from` to `to` along the vehicle, `low` to `high` and `wide`, in pixels of
+pak128's side view, as long and as wide as the vehicle if not said; `kind`
+names another (`KINDS`).  What is on a shell is
+its fittings (`FITTINGS`).
+
+Paints are the names in `paints`: `[r, g, b]`, or a step of the owner's
+colours, "blue 5".  Shade comes from the light, and dirt from `wear`, the
+share by which the grains of all paints differ.  `like` takes over all that
+is not said, table by table; `false` drops a part, and `turned` is the
+other way round.  A shell of the
+`load` is there when the vehicle carries something, or the goods it is `of`.
+"""
+from __future__ import annotations
+
+import math
+import tomllib
+from functools import lru_cache
+from pathlib import Path
+
+import numpy as np
+
+from tools.threed.special_colours import (
+    LAMP_RED, LAMP_WHITE, LAMP_YELLOW, PLAYER, lit)
+
+from . import parts
+from .loads import CAN, LID, LOADS, churns
+from .parts import axles, box, hull, text
+
+SPECS = Path(__file__).with_name("specs")
+LIGHT = [[0.88, 1.12], [0.88, 1.08]]    # the usual of the measured ones
+SUNLIGHT = parts.sunlight(LIGHT)
+LAYER = 0.01            # of paint, in pixels
+TOP = 99                # over any roof
+EAVES = 0.2             # of a roof over the walls
+VAULT = 0.7             # brighter, a slope to the sun
+UNDER = 0.35            # darker, what faces the ground
+PAINTS = {"black": (12, 12, 12), "tyre": (12, 12, 12), "hub": (120, 120, 120),
+          "glass": (77, 77, 77), "gap": (48, 34, 16), "churn": CAN,
+          "lid": LID, "red": LAMP_RED, "white": LAMP_WHITE,
+          "yellow": LAMP_YELLOW}
+LAMPS = {LAMP_RED, LAMP_WHITE, LAMP_YELLOW}
+
+
+def spread(low, high, n):
+    """`n` places from `low` to `high`, as far from one another."""
+    return [low + (high - low) * (i / (n - 1) if n > 1 else 0.5)
+            for i in range(n)]
+
+
+# --- Shells ------------------------------------------------------------------
+
+class Shell:
+    """A body that keeps its cross-section but at its ends, where `nose` and
+    `tail` draw it in: `[along, wide, high]`, so far from the end it is still
+    whole and at the end it has these shares of its width and height; or
+    a list of such places, the end last.  Its roof is a vault, `arch` lower
+    over the walls than in the middle."""
+
+    def __init__(self, k):
+        self.k, self.s0, self.s1 = k, k["from"], k["to"]
+        self.low, self.arch = k["low"], k.get("arch", 0.5)
+        whole = {self.s0: (1, 1), self.s1: (1, 1)}
+        for end, way, places in ((self.s0, 1, k.get("tail")),
+                                 (self.s1, -1, k.get("nose"))):
+            if places and not isinstance(places[0], list):
+                places = [[places[0], 1, 1], [0, *places[1:]]]
+            whole |= {end + way * d: (wide, high)
+                      for d, wide, high in places or ()}
+        self.stops = sorted(whole)
+        self.shares = np.transpose([whole[s] for s in self.stops])
+
+    def at(self, s):
+        """Its width and height at `s`."""
+        wide, high = (float(np.interp(s, self.stops, v)) for v in self.shares)
+        return wide * self.k["wide"], self.low + high * (
+            self.k["high"] - self.low)
+
+    def crown(self, s, p=0.0):
+        """How high its roof is at `s`, `p` from the middle."""
+        wide, top = self.at(s)
+        return top - self.arch * min(2 * p / wide, 1) ** 2
+
+    def stretches(self, s0, s1):
+        cuts = [s0, *(s for s in self.stops if s0 < s < s1), s1]
+        return list(zip(cuts, cuts[1:]))
+
+    def side(self, paint, s0, s1, low, high, out):
+        """A coat of paint round it from `s0` to `s1`, `low` to `high`, ends
+        and all; either may be a pair, that at `s0` and that at `s1`."""
+        def section(s):
+            wide, top = self.at(s)
+            z0, z1 = (np.interp(s, (s0, s1), v) if isinstance(v, list) else v
+                      for v in (low, high))
+            return (s + out * ((s == self.s1) - (s == self.s0)),
+                    wide + 2 * out, min(z0, top - self.arch),
+                    min(z1, top - self.arch))
+        return [hull(paint, section(a), section(b))
+                for a, b in self.stretches(max(s0, self.s0), min(s1, self.s1))
+                if a < b]
+
+    def roof(self, paint, s0, s1, share=1.0, out=0.0):
+        """The same on its top, over a `share` of its width."""
+        def section(s):
+            wide, top = self.at(s)
+            return (s + out * ((s == self.s1) - (s == self.s0)),
+                    wide + 2 * EAVES, top - self.arch + out, top + out)
+        return [hull(paint, section(a), section(b), arch=share)
+                for a, b in self.stretches(s0, s1)]
+
+
+def places(k, wide=0):
+    """The middle of each: `at` those, or `n` of them `apart` alike between
+    `from` and `to`, each so `wide`."""
+    return k["at"] if "at" in k else spread(
+        k["from"] + wide / 2, k["to"] - wide / 2, k["n"])
+
+
+def curve(v, share):
+    """A height at a `share` of the way: a number, or some of them that it
+    goes through, at even steps."""
+    return float(np.interp(share, np.linspace(0, 1, len(v)), v)) \
+        if isinstance(v, list) else v
+
+
+def stripe(shell, k, out):
+    """Paint round it, from `from` to `to` and `low` to `high`; either
+    height may be a list of those along the way."""
+    s0, s1 = k.get("from", shell.s0), k.get("to", shell.s1)
+    low, high = k.get("low", shell.low), k.get("high", TOP)
+    steps = max((len(v) - 1 for v in (low, high) if isinstance(v, list)),
+                default=1)
+    return [part for i in range(steps) for part in shell.side(
+        k["paint"], *(s0 + (s1 - s0) * (i + j) / steps for j in (0, 1)),
+        *([curve(v, (i + j) / steps) for j in (0, 1)] for v in (low, high)),
+        out)]
+
+
+def panes(shell, k, out):
+    """Windows, doors or ribs, `wide` each, at their `places`."""
+    half = k["wide"] / 2
+    return [part for s in places(k, k["wide"]) for part in stripe(
+        shell, {"paint": "glass"} | k | {"from": s - half, "to": s + half},
+        out)]
+
+
+def hood(shell, k, out):
+    """The same on the roof, over a `share` of its width: one stretch or,
+    `wide` each, some at their `places`."""
+    own = {"from": shell.s0, "to": shell.s1, "n": 1} | k
+    wide = own.get("wide", own["to"] - own["from"])
+    return [part for s in places(own, wide) for part in shell.roof(
+        k["paint"], max(s - wide / 2, shell.s0), min(s + wide / 2, shell.s1),
+        k.get("share", 1.0), out)]
+
+
+def screen(shell, k, out):
+    """A pane or a door `wide` across the nose, the tail or both `ends`,
+    `low` to `high`, laid on the slope there."""
+    found = []
+    for end in ("nose", "tail") if k.get("ends", "both") == "both" \
+            else (k["ends"],):
+        s, way = (shell.s1, -1) if end == "nose" else (shell.s0, 1)
+        near = [s, *(q for q in shell.stops[::way]
+                     if 0 < (q - s) * way < shell.s1 - shell.s0)]
+        rises = [(shell.at(q)[1], q) for q in near]
+        paint = k.get("paint", "glass")
+        foot = min(k["high"], rises[0][0])
+        if foot > k["low"]:
+            found.append(box(paint, *sorted((s - way * out, s + way)),
+                             k["wide"], k["low"], foot))
+        for (z0, a), (z1, b) in zip(rises, rises[1:]):
+            low, high = max(k["low"], z0), min(k["high"], z1)
+            if high > low:
+                cuts = [(a + (b - a) * (z - z0) / (z1 - z0), k["wide"],
+                         z - 1, z + 3 * out) for z in (low, high)]
+                found.append(hull(paint, *cuts[::way]))
+    return found
+
+
+def gangway(shell, k, out):
+    """To the next car, a frame with a `door` in it, or a coupling: it sticks
+    out, a pixel if not said how `long`, at the nose, the tail or both
+    `ends`."""
+    low, high, wide, long = k["low"], k["high"], k["wide"], k.get("long", 1)
+    return [box(paint, *sorted((s, s + way * deep)), w, a, b)
+            for s, way, end in ((shell.s1, 1, "nose"), (shell.s0, -1, "tail"))
+            if k.get("ends", end) in (end, "both")
+            for paint, deep, w, a, b in (
+                (k.get("paint", "black"), long, wide, low, high),
+                (k.get("door"), long + LAYER, wide / 2, low + 1, high - 2))
+            if paint]
+
+
+def lamps(shell, k, out):
+    """Two `apart`, their foot at `low`, or as far as the end reaches, in
+    the paint of the `front` and of the `back`."""
+    return [box(k[end], *sorted((s, s + way * (0.2 + out))), 1, z, z + 1,
+                p=min(k["apart"], wide - 1) / 2)
+            for s, way, end in ((shell.s1, 1, "front"),
+                                (shell.s0, -1, "back")) if end in k
+            for wide, top in [shell.at(s)] for z in [min(k["low"], top - 1)]]
+
+
+def vents(shell, k, out):
+    """Boxes on the roof, `long` and `wide`, at their `places`: `apart` if
+    in two rows."""
+    row = {"p": k["apart"] / 2} if "apart" in k else {}
+    return [box(k["paint"], s - k["long"] / 2, s + k["long"] / 2, k["wide"],
+                top - 1, top + k["high"], r=k.get("round", 0), **row)
+            for s in places(k, k["long"])
+            for top in [shell.crown(s, k.get("apart", 0) / 2)]]
+
+
+def pantograph(shell, k, out):
+    """On the roof at each of `at`, `long` and up to `top`: a diamond, or
+    `arm` 1 or -1, one with its knee before or behind it."""
+    found, paint, half = [], k["paint"], k["long"] / 2
+    for s in k["at"]:
+        foot = shell.at(s)[1]
+        knee, arm = foot + 0.5 * (k["top"] - foot), k.get("arm")
+        ways = [[(s - arm * half, foot), (s + arm * half, knee),
+                 (s - arm * half / 2, k["top"])]] if arm else [
+            [(s + way * half / 3, foot), (s + way * half, knee),
+             (s, k["top"])] for way in (1, -1)]
+        for way in ways:
+            for (a, z0), (b, z1) in map(sorted, zip(way, way[1:])):
+                found.append(hull(paint, (a, 1, z0, z0 + 1),
+                                  (b, 1, z1, z1 + 1), p=0.1 if arm else 2))
+        found.append(box(paint, way[2][0] - 0.5, way[2][0] + 0.5, 8,
+                         k["top"], k["top"] + 1))
+    return found
+
+
+def pole(shell, k, out):
+    """Of a trolley, from the roof at `at` to the wire, `top` high at `to`."""
+    foot = (k["at"], 1, *(shell.at(k["at"])[1] + z for z in (0, 1)))
+    return [hull(k["paint"], *sorted(
+        (foot, (k["to"], 1, k["top"], k["top"] + 1))))]
+
+
+def word(shell, k, out):
+    """The `text` on both flanks, its middle at `at`, its foot at `low`."""
+    return [text(k["paint"], k["text"], k["at"], k["low"],
+                 shell.at(k["at"])[0] / 2 + out)]
+
+
+FITTINGS = {"stripe": stripe, "ribs": panes, "windows": panes,
+            "doors": panes, "hood": hood, "screen": screen,
+            "gangway": gangway, "coupling": gangway, "lamps": lamps,
+            "vents": vents, "pantograph": pantograph, "pole": pole,
+            "word": word}
+ENDS = {"screen", "gangway", "coupling", "lamps"}
+
+
+def fittings(own):
+    """The parts of all that is on a shell, each over what is written before
+    it, and what is on an end over what goes round it: "stripe" and
+    "stripe_low" are both stripes."""
+    on = [(name.split("_")[0], k) for name, k in own.k.items()]
+    on = sorted(((kind, k) for kind, k in on if kind in FITTINGS),
+                key=lambda one: one[0] in ENDS)
+    return [part for i, (kind, k) in enumerate(on, 2)
+            for part in FITTINGS[kind](own, k, LAYER * i)]
+
+
+def shell(k):
+    own = Shell(k)
+    roof, eaves = k.get("roof", k["paint"]), k.get("eaves", TOP)
+    return [*own.side(k["paint"], own.s0, own.s1, own.low, TOP, 0),
+            *own.side(roof, own.s0, own.s1, eaves, TOP, LAYER),
+            *own.roof(roof, own.s0, own.s1), *fittings(own)]
+
+
+# --- What is no shell --------------------------------------------------------
+
+def bed(k):
+    """Open on top: four boards `rim` thick round a `floor`, and a heap of
+    what it carries to `full`."""
+    own, rim = Shell(k), k.get("rim", 1)
+    s0, s1, low, high = own.s0, own.s1, own.low, k["high"]
+    inner = k["wide"] - 2 * rim
+    out = [box(k["paint"], s0, s1, rim, low, high,
+               p=(k["wide"] - rim) / 2),
+           *(box(k["paint"], a, a + rim, inner, low, high)
+             for a in (s0, s1 - rim)),
+           box(k.get("floor", k["paint"]), s0, s1, inner, low, low + 1),
+           # one sees the inside of the far boards in their shade
+           box(k.get("floor", k["paint"]), s0 + rim, s1 - rim, 0.1, low,
+               high - 0.4, p=inner / 2 - 0.05)]
+    if "full" in k:
+        out.append(hull("load goods", (s0 + rim, inner, low + 1, k["full"]),
+                        (s1 - rim, inner, low + 1, k["full"]), top=0.7))
+    # on its flanks only, as a coat round it would close it
+    return out + [[paint, [a, 1, *za], [b, 1, *zb], {"p": w / 2 - 0.5}]
+                  for paint, (a, w, *za), (b, _, *zb), *_ in fittings(own)]
+
+
+def tank(k):
+    """Round, `round` from 0 to 1, its ends drawn in."""
+    s0, s1, low, high, wide = (k[n] for n in
+                               ("from", "to", "low", "high", "wide"))
+    end = k.get("end", 1.5)
+    cuts = [(s0, 0.8), (s0 + end, 1), (s1 - end, 1), (s1, 0.8)]
+    rings = [(s, wide * q, low + (1 - q) * (high - low) / 2,
+              high - (1 - q) * (high - low) / 2) for s, q in cuts]
+    return [hull(k["paint"], a, b, r=k.get("round", 1), corner=4)
+            for a, b in zip(rings, rings[1:])]
+
+
+def posts(k):
+    """Upright on both sides at each of `at`, or in the middle: a stake, a
+    mast, a funnel."""
+    half = k.get("thick", 1) / 2
+    return [box(k["paint"], s - half, s + half, 2 * half, k["low"],
+                k["high"], r=k.get("round", 0),
+                **({"p": k["apart"] / 2} if "apart" in k else {}))
+            for s in k["at"]]
+
+
+def logs(k):
+    """`rows` of them, one on another, `across` in each, dark between."""
+    thick, gap = k["wide"] / k["across"], 0.9
+    many = 0.9 * thick * k["rows"]
+    return [box("gap", k["from"] + 0.5, k["to"] - 0.5, k["wide"] - thick,
+                k["low"], k["low"] + many - 0.5 * thick),
+            *(box(paint, k["from"] + more, k["to"] - more, thick - less,
+                  z + less / 2, z + thick - less / 2 - gap / 2, r=0.7,
+                  p=abs(p), only=1 if p >= 0 else -1)
+            for i in range(k["rows"]) for z in [k["low"] + 0.9 * thick * i]
+            for p in spread((thick - k["wide"]) / 2, (k["wide"] - thick) / 2,
+                            k["across"])
+            for paint, more, less in ((k["paint"], 0, 0),
+                                      (k.get("cut", k["paint"]), -0.1, 0.8)))]
+
+
+def coils(k):
+    """Lying across the vehicle at each of `at`, `thick` high."""
+    half = k["thick"] / 2
+    return [box(paint, s - half + less, s + half - less, k["wide"] + less / 9,
+                k["low"] + less, k["low"] + 2 * half - less, wheel=True,
+                corner=4)
+            for s in k["at"] for paint, less in (
+                (k["paint"], 0), (k.get("core", k["paint"]), half / 2))]
+
+
+def stack(k):
+    """Of boards, `thick` high each, in two paints by turns."""
+    thick = k.get("thick", 1)
+    many = round((k["high"] - k["low"]) / thick)
+    return [box(k["other" if i % 2 else "paint"], k["from"], k["to"],
+                k["wide"], k["low"] + i * thick, k["low"] + (i + 1) * thick)
+            for i in range(many)]
+
+
+def milk_churns(k):
+    """Churns on a floor at `low` behind boards up to `high`."""
+    return churns(k["from"], k["to"], k["wide"], k["low"], k["high"],
+                  ("churn", "lid"))
+
+
+KINDS = {"shell": shell, "bed": bed, "tank": tank, "posts": posts,
+         "logs": logs, "coils": coils, "stack": stack, "churns": milk_churns}
+
+
+# --- What it runs on ---------------------------------------------------------
+
+def flush(k):
+    """How far from the middle a wheel is: its face in the plane of the
+    side, so that it shows where the side ends and a skirt hides it."""
+    return k["wide"] / 2 - 0.5 - LAYER
+
+
+def wheels(k):
+    return [part for s in k["at"] for part in axles(
+        s, k.get("high", 4), flush(k),
+        paints=(k.get("tyre", "tyre"), k.get("hub", "hub")))]
+
+
+def bogies(k):
+    """A frame `long` about each of `at`, a wheel with a box on its axle at
+    either end of it."""
+    half, high = k["long"] / 2, k.get("high", 3)
+    return [part for s in k["at"] for part in (
+        box(k.get("paint", "black"), s - half, s + half, 2 * flush(k), 1,
+            high),
+        *(axle for way in (-1, 1) for axle in axles(
+            s + way * (half - 1.5), 3, flush(k),
+            paints=("tyre", k.get("hub", "hub")))))]
+
+
+GEAR = {"wheels": wheels, "bogies": bogies}
+
+
+# --- The vehicle -------------------------------------------------------------
+
+def merged(base, own):
+    """`own` over `base`, table by table; what is false is left out."""
+    whole = base | {k: merged(base[k], v) if isinstance(v, dict)
+                    and isinstance(base.get(k), dict) else v
+                    for k, v in own.items()}
+    return {k: v for k, v in whole.items() if v is not False}
+
+
+@lru_cache(None)
+def written() -> dict[str, dict]:
+    """Name -> what is written of it, of all in `specs/*.toml`."""
+    return {name: spec for path in sorted(SPECS.glob("*.toml"))
+            for name, spec in tomllib.loads(path.read_text()).items()}
+
+
+def described(name) -> dict:
+    """The whole description of a vehicle, what it is `like` included."""
+    own = written()[name]
+    if "like" not in own:
+        return own
+    base = described(own["like"])
+    return merged({k: v for k, v in base.items() if k != "turned"}, own)
+
+
+def parts_of(spec, goods) -> list:
+    turn = spec.get("turned", False)
+    out, whole = [], {k: spec[k] for k in ("from", "to", "wide") if k in spec}
+    for name, k in spec.items():
+        what = name.split("_")[0]
+        if isinstance(k, dict) and what != "paints" and (
+                what != "load" or goods and k.get("of", goods) == goods):
+            out += (GEAR.get(what) or KINDS[k.get("kind", "shell")])(
+                whole | (behind(k) if turn else k))
+    out = [p for p in out if goods in LOADS or p[0] != "load goods"]
+    return turned(out) if turn else out
+
+
+def behind(k):
+    """The shell `k` with the lamps of its front at its back."""
+    ways = {"front": "back", "back": "front"}
+    return {name: {ways.get(n, n): v for n, v in own.items()}
+            if name.startswith("lamps") else own
+            for name, own in k.items()}
+
+
+def turned(found):
+    """The same car the other way round, in the same place."""
+    ends = [s for _, (a, *_), (b, *_), *_ in found for s in (a, b)]
+    ends = min(ends) + max(ends)
+    return [[paint, [ends - b, *front], [ends - a, *back], *more]
+            for paint, (a, *back), (b, *front), *more in found]
+
+
+def colour(paint):
+    if isinstance(paint, str):
+        ramp, step = paint.split()
+        return PLAYER[ramp == "gold"][int(step)]
+    return tuple(paint)
+
+
+def worn(paint, wear):
+    if not wear or paint in LAMPS:
+        return paint
+    return tuple(lit(paint, 1 + way * wear) for way in (-1, 0, 0, 1))
+
+
+def sunlight(paint, own, normal, sun):
+    """As on the measured ones, but that a belly is dark, and a vault bright
+    on the side of the sun and dark on the other: pak128 shades it so, from
+    1.2 to 0.8 over a coach."""
+    x, y, z = normal
+    if paint not in LAMPS:
+        towards = -(x * sun[0] + y * sun[1]) / math.hypot(*sun[:2])
+        paint = lit(paint, 1 + (UNDER * z if z < 0
+                                else VAULT * towards * z ** 4))
+    return SUNLIGHT(paint, own, normal, sun)
+
+
+def model(name, goods=None):
+    """The model of a vehicle, empty or with these `goods`."""
+    spec = described(name)
+    own = PAINTS | {n: colour(p) for n, p in spec["paints"].items()}
+    wear = spec.get("wear", 0)
+    paints = {n: worn(p, wear) for n, p in own.items()}
+    paints["load goods"] = LOADS.get(goods)
+    found = parts_of(spec, goods)
+    m = parts.Body()
+    m.shown = sunlight
+    parts.put(m, [[(own if "word" in part[-1] else paints)[paint], *part]
+                  for paint, *part in found])
+    return m
+
+
+def values(name) -> int:
+    """How many a person has written for it."""
+    def count(v):
+        return sum(map(count, v.values() if isinstance(v, dict) else v)) \
+            if isinstance(v, (dict, list)) else 1
+    return count(written()[name])

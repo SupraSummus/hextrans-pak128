@@ -1,0 +1,77 @@
+# Ships, in the words of `named.py`.
+
+[MHz-OT5_Oil_Barge]
+paints = {deck = [134, 128, 132], green = [20, 108, 60], hull = [28, 26, 30], tank = [112, 108, 118], house = [212, 170, 112], brown = [110, 72, 32], funnel = [6, 56, 30], boat = [12, 74, 44], pane = [152, 152, 152]}
+wear = 0.05
+
+[MHz-OT5_Oil_Barge.hull]
+from = -48
+to = 50
+wide = 27
+low = 0
+high = 3.4
+arch = 0.6
+paint = "hull"
+roof = "deck"
+tail = [[12, 1, 1], [4, 0.75, 1.3], [0, 0.4, 1.5]]
+nose = [[26, 1, 1], [8, 0.65, 1.6], [0, 0.2, 2.4]]
+stripe = {paint = "green", low = 2, high = 9}
+hood_rim = {paint = "green"}
+hood = {paint = "deck", from = -47, to = 48, share = 0.9}
+
+[MHz-OT5_Oil_Barge.tank]
+kind = "tank"
+from = -15
+to = 37
+wide = 11
+low = 3
+high = 12.4
+end = 4
+paint = "tank"
+
+[MHz-OT5_Oil_Barge.house]
+from = -32
+to = -18
+wide = 12
+low = 3
+high = 7
+paint = "brown"
+roof = "house"
+eaves = 5
+windows = {n = 4, from = -30, to = -19, wide = 1.6, low = 5, high = 6.4, paint = "pane"}
+
+[MHz-OT5_Oil_Barge.bridge]
+from = -30
+to = -21
+wide = 9
+low = 7
+high = 14
+paint = "brown"
+roof = "house"
+eaves = 12
+screen = {ends = "nose", wide = 7, low = 9, high = 12, paint = "pane"}
+
+[MHz-OT5_Oil_Barge.funnel]
+kind = "posts"
+at = [-35.5]
+low = 4
+high = 22
+thick = 5
+round = 1
+paint = "funnel"
+
+[MHz-OT5_Oil_Barge.boats]
+kind = "posts"
+at = [-42, -38]
+apart = 16
+low = 6
+high = 8.4
+thick = 4.2
+paint = "boat"
+
+[MHz-OT5_Oil_Barge.mast]
+kind = "posts"
+at = [-26.5]
+low = 14
+high = 32
+paint = "funnel"

@@ -61,8 +61,6 @@ FUNNELS = {
 # Tanks that lie on the deck, `(from, to, radius, height of the middle, paint,
 # deck, rail)`: the reader takes them for a hull as high.
 TANKS = {
-    "MHz-OT5_Oil_Barge": (0.345, 0.855, 0.066, 0.115, (112, 112, 122),
-                          (118, 116, 130), (22, 98, 60)),
     "MHz-MT7_Milk_Barge": (0.345, 0.855, 0.066, 0.115, (222, 222, 222),
                            (232, 232, 240), (22, 98, 60)),
 }

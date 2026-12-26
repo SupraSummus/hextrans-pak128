@@ -43,6 +43,13 @@ def freights(keys) -> list[str]:
         k.startswith("freightimage[") for k in keys) else []))
 
 
+def goods_of(keys) -> dict[str, str]:
+    """What a vehicle carries in each state but the empty one."""
+    return {key: keys.get(key.replace("image", "imagetype"),
+                          keys.get("freight", "")).lower()
+            for key in freights(keys)[1:]}
+
+
 def churned(keys) -> list[str]:
     """The states with milk on an open lorry, which pak128 only marked, in
     magenta, as a picture still to be drawn."""
@@ -70,30 +77,30 @@ def bed_of(spec):
 CAN, LID, ROOM = (150, 154, 158), (206, 210, 214), 3.2
 
 
+def churns(s0, s1, wide, floor, rim, paints=(CAN, LID)) -> list:
+    """Rows of them, their necks over the rim."""
+    along, across = ([way * (i - (n - 1) / 2) for i in range(n)]
+                     for way, n in ((long / int(long / ROOM),
+                                     int(long / ROOM))
+                                    for long in (s1 - s0, wide)))
+    return [box(paint, s + (s0 + s1) / 2 - half, s + (s0 + s1) / 2 + half,
+                2 * half, low, high, p=p, only=1)
+            for s, p in product(along, across)
+            for paint, half, low, high in (
+                (paints[0], 1.2, floor, rim + 0.8),
+                (paints[1], 0.75, rim + 0.8, rim + 1.8))]
+
+
 def with_churns(build, bed) -> Body:
-    """The model of an empty lorry with churns in rows on its `bed`, their
-    necks over the rim."""
-    s0, s1, wide, floor, rim = bed
-    m, (along, across) = build(), (
-        [way * (i - (n - 1) / 2) for i in range(n)]
-        for way, n in ((long / int(long / ROOM), int(long / ROOM))
-                       for long in (s1 - s0, wide)))
-    for s, p in product(along, across):
-        s += (s0 + s1) / 2
-        put(m, [box(paint, s - half, s + half, 2 * half, low, high, p=p,
-                    only=1)
-                for paint, half, low, high in (
-                    (CAN, 1.2, floor, rim + 0.8),
-                    (LID, 0.75, rim + 0.8, rim + 1.8))])
+    """The model of an empty lorry with churns on its `bed`."""
+    m = build()
+    put(m, churns(*bed))
     return m
 
 
 def loaded(keys, spec) -> dict[str, dict]:
     """Every state of an object whose parts are written: those painted
     `load` are there, in the paints of its goods, when it carries some."""
-    empty, *full = freights(keys)
-    goods = {key: keys.get(key.replace("image", "imagetype"),
-                           keys.get("freight", "")).lower() for key in full}
-    return {empty: spec} | {key: spec | {"loaded": True, "paints": {
+    return {"emptyimage": spec} | {key: spec | {"loaded": True, "paints": {
         "load": LOADS.get(name)} | spec["paints"]}
-        for key, name in goods.items()}
+        for key, name in goods_of(keys).items()}
