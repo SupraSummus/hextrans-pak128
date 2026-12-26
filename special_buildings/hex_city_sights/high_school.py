@@ -10,6 +10,7 @@ from tools.threed.props import along, motorcar, person, turned_frame, wheel
 from tools.threed.render import Model
 from tools.threed.solids import (
     add_block, add_frustum, add_solid, add_spheroid)
+from tools.threed.special_colours import WINDOW, WINDOW_LILAC
 from tools.threed.textures import sheeting, trail, weathered, yard
 from tools.threed.trees import SPINDLE, tree
 
@@ -21,7 +22,6 @@ STONE = (299, 289, 247)
 COPING = (262, 249, 208)
 ROOF = (58, 8, 4)
 FRAME = (156, 116, 100)
-GLASS = (112, 128, 140)
 COBBLE = (138, 146, 128)
 KERB = (226, 226, 222)
 ASPHALT = (88, 92, 94)
@@ -40,18 +40,18 @@ COLUMNS = [-1.578 + 0.2326 * k for k in range(7)] + [
 def windows(model, side, wall, at, floors):
     for z in floors:
         sashes(model, FR, side, wall, at, 0.135, z, 0.135, cols=2, rows=2,
-               glass=GLASS, frame=FRAME)
+               glass=WINDOW, frame=FRAME)
 
 
 def door(model, side, wall, t):
     plate(model, FR, side, wall, box(t - 0.07, t + 0.07, 0, 0.27), (40, 40, 44),
           off=0.006)
     plate(model, FR, side, wall, box(t - 0.045, t + 0.055, 0.1, 0.255),
-          (126, 140, 150), off=0.01)
+          WINDOW, off=0.01)
     plate(model, FR, side, wall, box(t - 0.045, t + 0.055, 0.01, 0.09),
           (78, 66, 58), off=0.01)
     plate(model, FR, side, wall, box(t - 0.02, t + 0.02, 0.285, 0.305),
-          (222, 206, 234), off=0.02)
+          WINDOW_LILAC, off=0.02)
 
 
 def block(model):
@@ -73,7 +73,7 @@ def block(model):
           off=0.008)
     for t in (-0.385, -0.215):
         plate(model, FR, "s", FRONT, box(t - 0.07, t + 0.07, 0.02, 0.28),
-              (104, 118, 130), off=0.014)
+              WINDOW, off=0.014)
     plate(model, FR, "s", FRONT, box(-0.305, -0.295, 0.02, 0.28), (20, 20, 24),
           off=0.016)
     for side, wall in (("back p", P1), ("p", P0)):
@@ -244,5 +244,5 @@ def high_school():
         limb(model, FR, [(s, p, 0), (s, p, 0.42)], 0.017, MAST)
         limb(model, FR, [(s, p, 0.42), (s - 0.05, p + 0.03, 0.42)], 0.022, MAST)
         limb(model, FR, [(s - 0.05, p + 0.03, 0.41), (s - 0.08, p + 0.05, 0.41)],
-             0.024, (222, 206, 236))
+             0.024, WINDOW_LILAC)
     return model

@@ -7,16 +7,19 @@ nearest one: the portal left of it, later the tower on it."""
 from __future__ import annotations
 
 import math
+from itertools import product
 
 import numpy as np
 
 from tools.threed.building_kit import wall_quad
+from tools.threed.panes import SomeLit, pane
 from tools.threed.plot import (
     CORNERS, arches, guard, lathe, limb, on_wall)
 from tools.threed.props import along, plot_of, shade
 from tools.threed.sights import arch_curve, archway
 from tools.threed.solids import (
     Frame, add_block, add_face, add_frustum, add_solid)
+from tools.threed.special_colours import WINDOW_GREY
 from tools.threed.textures import cloud, masonry, render_coat, yard
 
 DIMS = (2, 2)
@@ -29,6 +32,8 @@ CREAM, IVORY = (252, 244, 194), (255, 250, 222)
 ASHLAR = (176, 172, 166)
 SLATE = (160, 160, 158)
 GLASS, NIGHT = (92, 82, 92), (62, 56, 52)
+# A few are lit, as pak128 had it.
+SOME = SomeLit(0.25, GLASS, WINDOW_GREY)
 GREEN, COPPER = (0, 120, 6), (128, 176, 142)
 
 # Heights: the plinth, the band on it, the two storeys above, and what
@@ -73,16 +78,16 @@ def wing(model, s0, s1, p0, p1, top):
         add_block(model, FR, s0 - w, s1 + w, p0 - w, p1 + w, z0, z1, CREAM)
 
 
-def glazed(model, side, wall, at, w, z0, z1, *, cols=2, rows=4, glass=GLASS,
+def glazed(model, side, wall, at, w, z0, z1, *, cols=2, rows=4, glass=SOME,
            frame=IVORY):
     """A window at each of `at`, its bars as wide as half a pane."""
     on_wall(model, FR, side, wall, at, w, z0, z1, frame, 0.012)
     u, v = w / (3 * cols + 1), (z1 - z0) / (3 * rows + 1)
-    for j in range(rows):
+    for t, j in product(at, range(rows)):
         on_wall(model, FR, side, wall,
-                [t + u * (3 * i + 2 - (3 * cols + 1) / 2) for t in at
+                [t + u * (3 * i + 2 - (3 * cols + 1) / 2)
                  for i in range(cols)], 2 * u, z0 + v * (3 * j + 1),
-                z0 + v * (3 * j + 3), glass, 0.016)
+                z0 + v * (3 * j + 3), pane(glass, (t, wall), z0), 0.016)
 
 
 def windows(model, side, wall, at, top, *, cellar=True, low=True,
@@ -172,7 +177,7 @@ def scrolled_gable(model, f, half, eave):
     for d in (-1, 1):
         panel(d * 0.47 * half, 0.2 * half, 0.16, 0.34, BRICK, 0.004)
         panel(d * 0.13 * half, 0.2 * half, 0.16, 0.54, IVORY, 0.004)
-        panel(d * 0.13 * half, 0.12 * half, 0.19, 0.5, GLASS, 0.008)
+        panel(d * 0.13 * half, 0.12 * half, 0.19, 0.5, WINDOW_GREY, 0.008)
 
 
 def end_gable(model, side, wall, mid, half, eave):

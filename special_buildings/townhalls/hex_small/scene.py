@@ -28,6 +28,7 @@ from tools.threed.sights import steps
 from tools.threed.sites import Site, main, one_tile
 from tools.threed.solids import (
     Frame, add_block, add_face, add_frustum, add_roof, add_spheroid)
+from tools.threed.special_colours import WINDOW
 from tools.threed.textures import masonry, roofing, sheeting
 from tools.threed.trees import SPINDLE, tree
 
@@ -150,7 +151,7 @@ def rmax(model, fr: Frame):
     """Orange brick under one green gable, a white portico over the red
     door, topiary on the lawn, cobbles and a red bench down the side."""
     brick, white, green = (232, 142, 48), (244, 244, 236), (88, 130, 98)
-    glass, red = (96, 116, 142), (186, 24, 24)
+    red = (186, 24, 24)
     paved(model, fr, (150, 152, 138), zones=[
         (-0.52, -0.14, -0.6, -0.39, (126, 158, 64)),
         (0.2, 0.5, -0.6, -0.39, (126, 158, 64))], setts=0.045, grain=0.4)
@@ -173,15 +174,15 @@ def rmax(model, fr: Frame):
                            ((z0 + z1) / 2 + 0.008, z1 - 0.02)):
                 on_wall(model, fr, side, wall,
                         [a + (k - (leaves - 1) / 2) * leaf for a in at
-                         for k in range(leaves)], leaf - 0.018, z2, z3, glass,
-                        0.012)
+                         for k in range(leaves)], leaf - 0.018, z2, z3,
+                        WINDOW, 0.012)
     rows, cellar = ((0.18, 0.36), (0.4, 0.58)), (0.05, 0.13)
     for side, wall, at, w in (("s", s1, (-0.22, 0.1, 0.42), 0.16),
                               ("back s", s0, (-0.22, 0.1, 0.42), 0.16),
                               ("back p", p1, (-0.28, 0.02, 0.32), 0.16),
                               ("p", p0, (-0.32, 0.35), 0.1)):
         lights(side, wall, at, w, rows, 1 if side == "p" else 2)
-        on_wall(model, fr, side, wall, at, w * 0.6, *cellar, shade(glass, 0.8))
+        on_wall(model, fr, side, wall, at, w * 0.6, *cellar, (76, 92, 113))
     lights("p", p0, (0.03,), 0.1, ((0.44, 0.58),), 1)
     arches(model, fr, "p", p0, (0.03,), 0.12, 0.39, red, white)
 

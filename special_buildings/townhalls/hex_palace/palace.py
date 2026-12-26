@@ -15,6 +15,7 @@ from tools.threed.props import along, palm, plot_of, shade
 from tools.threed.render import Model
 from tools.threed.sights import arch_curve, archway, steps
 from tools.threed.solids import add_block, add_face
+from tools.threed.special_colours import WINDOW_LILAC
 from tools.threed.textures import (
     cloud, masonry, render_coat, streaked, yard)
 
@@ -198,7 +199,7 @@ def portal(model):
             on_wall(model, FR, "s", FRONT, (p,), 0.09, z, z + 0.18, ROSE,
                     0.01)
             on_wall(model, FR, "s", FRONT, (p - 0.02, p + 0.02), 0.024,
-                    z + 0.02, z + 0.16, (216, 196, 230), 0.013)
+                    z + 0.02, z + 0.16, WINDOW_LILAC, 0.013)
             if z > 0.1:
                 on_wall(model, FR, "s", FRONT, (p,), 0.14, z - 0.045,
                         z - 0.012, TRIM, 0.014)

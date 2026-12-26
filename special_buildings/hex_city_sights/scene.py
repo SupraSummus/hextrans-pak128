@@ -25,6 +25,7 @@ import numpy as np
 from special_buildings.hex_city_sights import (
     court, elementary, high_school, high_school_2, radiant)
 from tools.threed.building_kit import add_beam, ground, wall_quad
+from tools.threed.panes import SomeLit
 from tools.threed.plot import on_wall
 from tools.threed.props import (
     along, fir, flat_block, hedge, lantern, leafy, motorcar, person, pitched,
@@ -37,6 +38,8 @@ from tools.threed.sights import (
 from tools.threed.sites import Site, main
 from tools.threed.solids import (
     add_block, add_face, add_frustum, add_roof, add_solid, add_spheroid)
+from tools.threed.special_colours import (
+    LAMP_YELLOW, WINDOW, WINDOW_LILAC)
 from tools.threed.square_diff import sides
 from tools.threed.textures import (
     curtain, felt, glazing, masonry, render_coat, roofing, seams, sheeting,
@@ -95,7 +98,7 @@ def fire_engine(model, fr, s, p, a=0.0):
     wheels(model, f, (-0.11, 0.1), 0.058, 0.03)
 
 
-def casements(model, f, at, w, z0, z1, *, frame=WHITE, glass=PANES, n=2):
+def casements(model, f, at, w, z0, z1, *, frame=WHITE, glass=WINDOW, n=2):
     """Windows of `n` lights at `at` along the wall whose foot is the `p`
     axis of `f`, `s` pointing out of it."""
     rim = 0.012
@@ -150,10 +153,9 @@ def firestation():
         wall_quad(model, door, (0, -s - 0.12), (0, -s + 0.12), 0.0, 0.25,
                   0.009, (64, 58, 66) if open_ else (226, 218, 200), (-1, 0))
         casements(model, door, (-s,), 0.1, 0.29, 0.34)
-    casements(model, along(fr, 1.22, 0, 0), (-0.24, -0.03), 0.15, 0.09, 0.26,
-              glass=(130, 156, 170))
+    casements(model, along(fr, 1.22, 0, 0), (-0.24, -0.03), 0.15, 0.09, 0.26)
     casements(model, along(fr, 0, -0.43, -90), (0.4, 0.7, 1.0), 0.15, 0.09,
-              0.2, glass=(130, 156, 170))
+              0.2)
     fire_engine(model, fr, 1.0, 0.25, 90)
     fire_engine(model, fr, 0.68, 0.22, 90)
     motorcar(model, fr, 0.34, 0.42, (236, 236, 232), a=90, kind="van")
@@ -247,6 +249,9 @@ def library():
             c = (k + 0.5) * bay - length / 2
             raised_arch(model, f, (0, c - 0.054), (0, c + 0.054), (-1, 0), 0.33,
                         0.48, (66, 84, 88), WHITE)
+            # The lamps of the reading room show in the head of the arch.
+            wall_quad(model, f, (0, c - 0.024), (0, c + 0.024), 0.42, 0.45,
+                      0.014, WINDOW, (-1, 0))
             wall_quad(model, f, (0, c - bay / 2 - 0.012),
                       (0, c - bay / 2 + 0.012), 0.27, 0.53, 0.008,
                       (226, 214, 204), (-1, 0))
@@ -258,11 +263,11 @@ def library():
     for p in (-0.11, 0.11):
         add_beam(model, fr.world(s1, p, 0.2), fr.world(s1 + 0.03, p, 0.2), 0.012,
                  (30, 28, 30))
-        add_spheroid(model, fr, s1 + 0.03, p, 0.175, 0.02, (250, 232, 110),
+        add_spheroid(model, fr, s1 + 0.03, p, 0.175, 0.02, LAMP_YELLOW,
                      rings=4, n=8)
     # The wing into the garden.
     pitched(model, fr, -0.47, 0.5, -0.64, -0.19, 0.18, 0.3,
-            windows(fr, render_coat(fr, cream), (66, 84, 88), WHITE, t=0.19,
+            windows(fr, render_coat(fr, cream), WINDOW, WHITE, t=0.19,
                     z=0.18, w=0.24, h=0.5, sill=0.3), (112, 120, 120),
             wall_colour=cream)
     # The garden wall; railings on it along the back.
@@ -392,7 +397,7 @@ def church_05():
         add_frustum(model, fr, ds, mid, r0, r1, z0, z1, (176, 66, 72), n=20)
     cross(model, fr, ds, mid, 1.8, 0.28, w=0.024)
     # The parish hall behind, a veranda along the garden.
-    hall = windows(fr, masonry(fr, brown, h=0.03, w=0.06), (150, 180, 196),
+    hall = windows(fr, masonry(fr, brown, h=0.03, w=0.06), WINDOW_LILAC,
                    (92, 70, 60), t=0.13, z=0.24, z0=0.5, w=0.42, h=0.72,
                    sill=0.14)
     flat_block(model, fr, -0.8, 0.12, -0.85, -0.17, 0.74, hall, roof=(178, 70, 72),
@@ -431,14 +436,14 @@ def church_05():
     motorcar(model, fr, 0.34, 0.28, (240, 236, 176), kind="old")
     for s, q in ((1.17, -0.95), (1.17, -0.3), (0.86, 0.07), (-0.2, 0.2),
                  (-0.7, 0.2)):
-        lantern(model, fr, s, q, 0.2)
+        lantern(model, fr, s, q, 0.2, light=WINDOW_LILAC)
         for k in range(4):
             a = k * math.pi / 2
             add_spheroid(model, fr, s + 0.045 * math.cos(a),
-                         q + 0.045 * math.sin(a), 0.18, 0.026, (246, 246, 252),
+                         q + 0.045 * math.sin(a), 0.18, 0.026, WINDOW_LILAC,
                          rings=4, n=8)
     for s in (0.92, 0.52, 0.12, -0.28, -0.68, -1.1):
-        lantern(model, fr, s, 1.16, 0.14)
+        lantern(model, fr, s, 1.16, 0.14, light=WINDOW_LILAC)
     for k, (s, p) in enumerate(((1.12, -0.6), (0.5, 0.42), (-0.1, 0.6))):
         person(model, fr, s, p, k=k)
     fir(model, fr, -1.05, -0.9, 0.5)
@@ -482,8 +487,8 @@ def sacred_heart():
                              (190, 172, 156))
     s0, s1, p0, p1, top = -0.98, 0.69, -0.33, 0.45, 0.66
     add_block(model, fr, s0, s1, p0, p1, 0.0, top, glass, material=GLASS,
-              side_shader=curtain(fr, glass, bar, t=0.075, z=0.075, bar=0.16,
-                                  lit=0.3))
+              side_shader=curtain(fr, SomeLit(0.03, glass), bar, t=0.075,
+                                  z=0.075, bar=0.16, sky=0.3))
     inner = rect(s0 + 0.13, s1 - 0.13, p0 + 0.13, p1 - 0.13)
     ring_solid(model, fr, rect(s0, s1, p0, p1), top, inner, top + 0.02, rim,
                side_shader=glazing(fr, rim, (108, 108, 136), s=0.15, p=0.15,
@@ -648,7 +653,7 @@ def pavilion(model, fr, half_s, half_p, red, trim):
         f = along(along(fr, 0, 0, deg), half_p if deg % 180 else half_s, 0)
         for z in (0.04, 0.2):
             casements(model, f, (-0.27, -0.09, 0.0, 0.09, 0.27), 0.055, z,
-                      z + 0.1, frame=trim, glass=(226, 214, 250), n=1)
+                      z + 0.1, frame=trim, glass=WINDOW_LILAC, n=1)
     # The porch: a pediment on two pale columns.
     pitched(model, fr, half_s - 0.2, half_s + 0.05, -0.2, 0.2, 0.33, 0.44,
             plaster, red, z0=0.3, wall_colour=buff, over=0.03)

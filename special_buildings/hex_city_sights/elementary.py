@@ -10,7 +10,7 @@ from tools.threed.props import (
 from tools.threed.render import LIT, Model
 from tools.threed.solids import (
     add_block, add_face, add_solid, add_spheroid)
-from tools.threed.special_colours import LAMP_YELLOW
+from tools.threed.special_colours import LAMP_YELLOW, WINDOW, WINDOW_LILAC
 from tools.threed.textures import (
     flowers, masonry, roofing, sheeting, trail, weathered, yard)
 
@@ -33,7 +33,7 @@ def pane(model, side, wall, at, z=0.115, h=0.18, w=0.095, fr=LOW):
                                          z - 0.02, z + h + 0.02), (212, 164, 168),
               off=0.006)
         plate(model, fr, side, wall, box(t - w / 2, t + w / 2, z, z + h),
-              (98, 114, 126), off=0.01)
+              WINDOW, off=0.01)
         plate(model, fr, side, wall, box(t - w / 2, t + w / 2, z + h * 0.55,
                                          z + h * 0.62), (206, 160, 164), off=0.012)
         plate(model, fr, side, wall, box(t + w / 2 - 0.014, t + w / 2, z,
@@ -65,7 +65,7 @@ def pink_house(model):
     plate(model, LOW, "s", 0.78, box(-1.42, -1.08, 0, 0.32), steel, off=0.008)
     for t in (-1.33, -1.17):
         plate(model, LOW, "s", 0.78, box(t - 0.065, t + 0.065, 0.02, 0.29),
-              (92, 106, 118), off=0.014)
+              WINDOW, off=0.014)
         plate(model, LOW, "s", 0.78, box(t + 0.055, t + 0.07, 0.02, 0.3),
               (16, 16, 20), off=0.018)
     wood = (150, 84, 14)
@@ -183,7 +183,7 @@ def casement(model, side, wall, at, z, h, w=0.09):
                 a = z + 0.006 + (h - 0.012) * k / n
                 plate(model, TALL, side, wall,
                       box(t + d * w * 0.24 - w * 0.17, t + d * w * 0.24 + w * 0.17,
-                          a, a + h / n * 0.72), (214, 200, 232) if k > n // 2 - 1
+                          a, a + h / n * 0.72), WINDOW_LILAC if k > n // 2 - 1
                       else (134, 160, 160), off=0.01)
 
 
