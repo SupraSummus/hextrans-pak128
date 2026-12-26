@@ -7,14 +7,12 @@ has them along `s`; the `outline`, plan points, is that of the tile.
 """
 from __future__ import annotations
 
-import json
 import math
 from dataclasses import dataclass
 
 import numpy as np
 
 from landscape.trees.hex_trees import plants
-from landscape.trees.hex_trees.scene import TREES
 from tools.threed.hex_synth import hash_noise01
 from tools.threed.render import LIT, Model
 from tools.threed.solids import Frame, add_face
@@ -152,25 +150,17 @@ FIRS = ((-0.15, -0.05, 1.15, "tree130"),
         (-0.35, 0.15, 1.05, "tree120"),
         (0.2, -0.02, 1.05, "tree120"),
         (0.0, 0.5, 0.98, "tree140"))
-SNOWY = (236, 240, 248)
 
 
 def firs(spread: float = 1.0, snow=False) -> Body:
     """Trees of the woods, to be drawn like them (`plants.draw`), `spread`
     further apart than on pak128's tile."""
-    known = json.loads(TREES.read_text())
     out = Body()
     for x, d, h, name in FIRS:
-        spec = known[name]["3,0"]
-        if snow:        # on what the light falls on
-            leaves, *wood = spec["layers"]
-            dark = 2 * len(leaves["colours"]) // 3
-            light = [[SNOWY]] * (len(leaves["colours"]) - dark)
-            spec = spec | {"layers": [leaves | {
-                "colours": leaves["colours"][:dark] + light}, *wood]}
-        k = h / spec["h"]
+        k = h / plants.height(name, 3)
+        look = "dusk snow" if snow else plants.looks(name)[3][0]
         at = [spread * (x * a + d * b)
               for a, b in zip(plants.RIGHT, plants.TOWARDS)]
-        for points, *_, colour in plants.grow(name, spec).faces:
+        for points, *_, colour in plants.grow(name, 3, look).faces:
             out.face(k * points + at, colour)
     return out

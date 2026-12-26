@@ -1,0 +1,564 @@
+# The forty trees of pak128 in the words of `plants.py`, each like the one
+# that bears its name there.
+
+# --- Paints: dark, middle and light ---
+
+[paint]
+# leaves in spring and summer
+oak = [[25, 37, 14], [40, 88, 18], [95, 148, 26]]
+elm = [[2, 6, 0], [64, 90, 20], [140, 166, 58]]
+moss = [[25, 42, 8], [74, 102, 25], [143, 168, 55]]
+olive = [[35, 57, 18], [67, 98, 33], [106, 150, 50]]
+birch = [[7, 43, 14], [31, 95, 32], [105, 160, 66]]
+poplar = [[0, 70, 0], [50, 112, 4], [123, 176, 30]]
+willow = [[45, 82, 6], [89, 129, 36], [146, 182, 92]]
+aspen = [[24, 41, 19], [63, 85, 50], [114, 137, 104]]
+date_palm = [[37, 42, 6], [82, 122, 40], [105, 147, 58]]
+yew = [[2, 20, 2], [28, 71, 22], [74, 130, 58]]
+laurel = [[0, 36, 0], [55, 104, 3], [122, 159, 37]]
+acacia = [[18, 20, 0], [28, 80, 5], [60, 128, 22]]
+hedge = [[3, 52, 0], [29, 90, 0], [65, 134, 0]]
+young_oak = [[30, 56, 12], [58, 110, 18], [98, 180, 30]]
+young_moss = [[27, 58, 1], [82, 130, 14], [144, 194, 27]]
+young_birch = [[14, 66, 24], [45, 118, 46], [122, 174, 86]]
+young_aspen = [[24, 57, 19], [63, 104, 50], [114, 147, 104]]
+blossom = [[15, 36, 0], [58, 121, 16], [217, 225, 35]]
+# needles
+spruce = [[13, 37, 6], [32, 64, 24], [62, 101, 46]]
+pine = [[2, 26, 0], [23, 58, 2], [60, 98, 18]]
+young_pine = [[3, 27, 0], [39, 67, 0], [75, 103, 9]]
+black_fir = [[0, 0, 0], [21, 43, 9], [87, 109, 77]]
+grey_fir = [[12, 20, 8], [56, 74, 36], [99, 117, 76]]
+juniper = [[6, 22, 0], [33, 51, 12], [62, 80, 37]]
+larch = [[22, 21, 0], [64, 68, 0], [117, 129, 25]]
+young_spruce = [[16, 42, 9], [41, 73, 24], [82, 111, 61]]
+young_larch = [[14, 21, 0], [58, 78, 0], [125, 156, 30]]
+dusk = [[34, 42, 42], [62, 72, 74], [92, 104, 108]]        # under snow
+# autumn, and age
+yellow_larch = [[73, 37, 16], [125, 103, 16], [178, 164, 34]]
+gold = [[170, 114, 0], [197, 156, 1], [215, 186, 90]]
+orange = [[196, 80, 0], [212, 120, 2], [220, 160, 65]]
+scarlet = [[104, 32, 8], [165, 66, 14], [202, 116, 46]]
+rust = [[46, 20, 4], [120, 74, 36], [184, 126, 62]]
+brown = [[61, 44, 15], [108, 75, 21], [165, 125, 44]]
+straw = [[60, 58, 12], [136, 112, 54], [180, 163, 84]]
+ember = [[4, 2, 0], [68, 38, 0], [146, 92, 6]]
+ochre = [[22, 18, 0], [90, 73, 14], [147, 128, 66]]
+moor = [[12, 13, 0], [46, 48, 1], [108, 112, 60]]
+withered = [[28, 34, 3], [84, 92, 4], [142, 144, 24]]
+wilted = [[14, 26, 0], [62, 74, 6], [120, 130, 36]]
+sallow = [[72, 78, 5], [120, 128, 34], [181, 182, 100]]
+sere = [[48, 60, 20], [100, 108, 54], [160, 158, 84]]
+dry_pine = [[45, 20, 0], [74, 52, 0], [108, 90, 0]]
+frost = [[70, 86, 76], [168, 184, 194], [234, 244, 242]]
+# fronds
+palm = [[54, 76, 8], [98, 134, 36], [130, 172, 57]]
+winter_palm = [[48, 60, 5], [80, 108, 18], [116, 145, 38]]
+young_palm = [[50, 80, 4], [102, 154, 27], [148, 206, 54]]
+dry_palm = [[60, 60, 7], [165, 166, 25], [196, 197, 38]]
+red_palm = [[36, 15, 2], [62, 51, 18], [82, 70, 35]]
+burnt_palm = [[64, 20, 6], [134, 84, 30], [192, 137, 48]]
+# bark
+oak_bark = [[30, 24, 8], [44, 37, 16], [66, 60, 36]]
+moss_bark = [[24, 32, 17], [58, 62, 48], [108, 106, 86]]
+aspen_bark = [[76, 78, 64], [124, 130, 120], [180, 184, 180]]
+grey_bark = [[24, 27, 22], [66, 66, 66], [124, 124, 122]]
+tan_bark = [[17, 12, 1], [44, 31, 7], [122, 94, 40]]
+red_bark = [[38, 10, 3], [110, 68, 12], [188, 144, 86]]
+rose_bark = [[92, 72, 54], [168, 148, 132], [206, 200, 190]]
+cedar_bark = [[46, 24, 14], [96, 66, 42], [164, 122, 84]]
+larch_bark = [[62, 46, 32], [108, 91, 75], [146, 142, 134]]
+fir_bark = [[48, 37, 31], [66, 53, 46], [90, 77, 66]]
+black_bark = [[0, 0, 0], [6, 7, 6], [42, 46, 40]]
+birch_bark = [[100, 88, 84], [172, 168, 168], [222, 220, 222]]
+palm_bark = [[70, 52, 6], [150, 124, 34], [170, 146, 46]]
+brick_bark = [[82, 34, 19], [133, 79, 52], [153, 98, 64]]
+
+# --- Palms ---
+
+[palm011]
+heights = [46, 57, 71, 89, 89]
+bark = "palm_bark"
+stem = {thick = 0.05, to = 0.68, leans = 0.03}
+leaves = {wide = 0.12}
+fronds.right = [32, 0.42, 0.75]
+fronds.left = [150, 0.36, 0.5]
+fronds.up_left = [122, 0.36, 0.1]
+fronds.up_right = [62, 0.36, 0.25]
+fronds.young = [94, 0.17, 0.0]
+fronds.down = [200, 0.24, 0.8]
+seasons = ["palm", "palm", "winter_palm", "young_palm"]
+old = {seasons = "dry_palm", fronds = {young = false}}
+
+[palm010]
+heights = [39, 48, 60, 75, 70]
+bark = "brick_bark"
+stem = {thick = 0.055, to = 0.76}
+leaves = {wide = 0.07}
+fronds.right = [32, 0.42, 1.0]
+fronds.left = [146, 0.36, 0.5]
+fronds.far_left = [166, 0.42, 0.55]
+fronds.up_left = [118, 0.3, 0.3]
+fronds.up_right = [52, 0.32, 0.35]
+fronds.low_right = [14, 0.24, 0.8]
+fronds.low_left = [180, 0.22, 0.9]
+fronds.young = [90, 0.16, 0.0]
+seasons = ["date_palm", "date_palm", "red_palm", "young_oak"]
+old.seasons = "burnt_palm"
+old.leaves = {wide = 0.05}
+old.fronds = {young = false, up_left = false}
+
+# --- Broadleaves ---
+
+[tree020]
+heights = [41, 58, 70, 89, 89]
+bark = "birch_bark"
+stem = {thick = 0.055, to = 0.5, marks = 0.1}
+crown.top = [0.0, 0.8, 0.36, 0.4]
+crown.middle = [0.0, 0.58, 0.46, 0.4]
+crown.low = [0.03, 0.36, 0.5, 0.34]
+boughs = {many = 8, from = 0.2, rise = 1.2}
+leaves = {tufts = 130, wide = 0.055, lay = "hang"}
+seasons = ["willow"]
+old = {seasons = "sallow"}
+
+[tree021]
+heights = [36, 53, 80, 93, 78]
+bark = "birch_bark"
+stem = {thick = 0.06, to = 0.5, marks = 0.2}
+crown.top = [0.0, 0.76, 0.62, 0.44]
+crown.middle = [0.0, 0.58, 0.6, 0.36]
+crown.left = [-0.26, 0.56, 0.4, 0.5]
+crown.right = [0.28, 0.5, 0.4, 0.54]
+boughs = {many = 6, from = 0.4, rise = 0.8}
+leaves = {tufts = 90, wide = 0.06, lay = "hang"}
+seasons = ["willow"]
+old = {seasons = "sallow"}
+
+[tree022]
+heights = [23, 32, 46, 58, 60]
+bark = "oak_bark"
+stem = {thick = 0.06, to = 0.36}
+crown = {ball = [0.0, 0.58, 0.88, 0.8]}
+boughs = {many = 7, from = 0.24, rise = 0.5}
+leaves = {tufts = 70, wide = 0.08, grain = 0.35}
+seasons = ["young_moss"]
+old = {seasons = "withered"}
+
+[tree023]
+heights = [34, 44, 58, 81, 65]
+bark = "tan_bark"
+stem = {thick = 0.055, to = 0.34}
+crown = {top = [0.02, 0.7, 0.6, 0.6], low = [0.0, 0.46, 0.8, 0.44]}
+boughs = {many = 6, from = 0.28, rise = 0.6}
+leaves = {tufts = 110, wide = 0.06}
+seasons = ["elm", "ochre", "bare", "yew"]
+bare.heights = [34, 44, 58, 68, 65]
+bare.crown = {top = [0.0, 0.7, 0.84, 0.5], low = false}
+old = {seasons = "bare"}
+
+[tree024]
+heights = [37, 52, 76, 102, 94]
+bark = "grey_bark"
+stem = {thick = 0.05, to = 0.4}
+crown = {ball = [0.0, 0.54, 0.86, 0.9]}
+boughs = {many = 12, from = 0.2, rise = 0.5}
+leaves = {tufts = 260, wide = 0.05}
+bare = {heights = [37, 52, 76, 92, 94]}
+seasons = ["moss", "rust", "bare", "young_moss"]
+old = {seasons = "bare"}
+
+[tree025]
+heights = [60, 78, 95, 123, 111]
+bark = "moss_bark"
+stem = {thick = 0.11, to = 0.7, many = 4}
+crown.top = [-0.1, 0.88, 0.2, 0.26]
+crown.right_top = [0.12, 0.77, 0.24, 0.26]
+crown.middle = [-0.04, 0.63, 0.32, 0.3]
+crown.left = [-0.2, 0.51, 0.22, 0.2]
+crown.right = [0.17, 0.46, 0.28, 0.3]
+crown.low_left = [-0.11, 0.34, 0.3, 0.3]
+crown.low_right = [0.11, 0.23, 0.26, 0.24]
+boughs = {many = 24, from = 0.15, rise = 0.6}
+leaves = {tufts = 130, wide = 0.034, grain = 0.35}
+seasons = ["moss", "straw", "frost", "willow"]
+old = {seasons = ["straw", "straw", "frost", "straw"]}
+
+[tree030]
+heights = [48, 64, 85, 114, 114]
+bark = "red_bark"
+stem = {thick = 0.055, to = 0.3}
+crown.top = [0.0, 0.76, 0.5, 0.48]
+crown.left = [-0.22, 0.52, 0.4, 0.34]
+crown.right = [0.2, 0.55, 0.38, 0.34]
+crown.low_left = [-0.18, 0.32, 0.44, 0.28]
+crown.low_right = [0.18, 0.32, 0.42, 0.3]
+crown.middle = [0.0, 0.46, 0.44, 0.44]
+boughs = {many = 9, from = 0.18, rise = 0.6}
+leaves = {tufts = 130, wide = 0.05}
+seasons = ["young_moss", "brown", "bare", "poplar"]
+old = {seasons = "bare"}
+
+[tree031]
+heights = [36, 45, 58, 71, 58]
+bark = "palm_bark"
+stem = {thick = 0.05, to = 0.5}
+crown.top = [-0.06, 0.88, 0.2, 0.24]
+crown.middle = [0.02, 0.62, 0.56, 0.42]
+crown.left = [-0.4, 0.58, 0.4, 0.2]
+crown.right = [0.36, 0.72, 0.48, 0.24]
+boughs = {many = 8, from = 0.36, rise = 0.3}
+leaves = {tufts = 60, wide = 0.055}
+seasons = ["young_moss"]
+old = {seasons = "yellow_larch"}
+
+[tree032]
+like = "tree024"
+heights = [43, 56, 78, 108, 95]
+bark = "moss_bark"
+stem = {thick = 0.055, to = 0.26}
+crown = {ball = [-0.02, 0.6, 0.82, 0.76], right = [0.26, 0.42, 0.28, 0.26]}
+boughs = {many = 12, from = 0.18, rise = 1.0}
+bare = {heights = [43, 56, 78, 95, 95]}
+seasons = ["moss", "straw", "bare", "willow"]
+
+[tree040]
+heights = [40, 59, 90, 96, 94]
+bark = "oak_bark"
+stem = {thick = 0.05, to = 0.5}
+crown = {top = [0.0, 0.64, 0.5, 0.72], low = [0.0, 0.36, 0.54, 0.6]}
+boughs = {many = 10, from = 0.1, rise = 1.0}
+leaves = {tufts = 110, wide = 0.07}
+seasons = ["laurel"]
+young = {crown = {top = [0.06, 0.66, 0.4, 0.64], low = [-0.02, 0.36, 0.7, 0.5]}}
+old = {seasons = "withered"}
+
+[tree041]
+like = "tree042"
+heights = [36, 70, 83, 100, 93]
+bark = "moss_bark"
+stem = {thick = 0.055, to = 0.36, leans = 0.1}
+crown.top = [0.18, 0.76, 0.5, 0.48]
+crown.left = [-0.2, 0.64, 0.56, 0.4]
+crown.right = [0.16, 0.5, 0.48, 0.4]
+crown.middle = false
+seasons = ["olive", "brown", "bare", "young_oak"]
+old = {crown = {top = [0.16, 0.7, 0.6, 0.6]}}
+
+[tree042]
+heights = [46, 62, 83, 111, 92]
+bark = "oak_bark"
+stem = {thick = 0.034, to = 0.34}
+crown.top = [0.0, 0.73, 0.54, 0.54]
+crown.middle = [0.02, 0.54, 0.7, 0.44]
+crown.right = [0.22, 0.42, 0.36, 0.28]
+crown.left = [-0.24, 0.37, 0.38, 0.2]
+boughs = {many = 8, from = 0.24, rise = 0.6}
+leaves = {tufts = 130, wide = 0.05}
+bare.heights = [46, 62, 83, 92, 92]
+bare.crown = {top = [0.0, 0.66, 0.8, 0.6]}
+seasons = ["oak", "brown", "bare", "young_oak"]
+old = {seasons = "bare"}
+
+[tree060]
+heights = [48, 59, 80, 98, 85]
+bark = "oak_bark"
+stem = {thick = 0.05, to = 0.4}
+crown = {top = [0.0, 0.7, 0.54, 0.58], low = [0.0, 0.52, 0.7, 0.56]}
+boughs = {many = 9, from = 0.26, rise = 0.6}
+leaves = {tufts = 150, wide = 0.055}
+seasons = ["birch"]
+old.seasons = "bare"
+old.fallen = 0.27
+old.stem = {thick = 0.055, to = 0.8}
+old.crown = {top = [0.0, 0.8, 0.4, 0.4], low = [0.0, 0.66, 0.7, 0.5]}
+old.boughs = {from = 0.4}
+
+[tree061]
+heights = [36, 50, 89, 98, 90]
+bark = "fir_bark"
+stem = {thick = 0.042, to = 0.5}
+crown.top = [0.0, 0.8, 0.6, 0.4]
+crown.left = [-0.2, 0.5, 0.42, 0.44]
+crown.right = [0.24, 0.56, 0.34, 0.42]
+crown.low_left = [-0.18, 0.33, 0.44, 0.38]
+crown.low_right = [0.2, 0.35, 0.36, 0.34]
+crown.middle = [0.04, 0.56, 0.36, 0.4]
+boughs = {many = 9, from = 0.2, rise = 0.5}
+leaves = {tufts = 120, wide = 0.06}
+seasons = ["birch"]
+old.seasons = "bare"
+old.bark = "grey_bark"
+old.fallen = 0.27
+old.stem = {thick = 0.055, to = 0.8}
+old.crown.left = [-0.2, 0.66, 0.42, 0.4]
+old.crown.right = [0.24, 0.66, 0.34, 0.4]
+old.crown.low_left = false
+old.crown.low_right = false
+old.boughs = {from = 0.4}
+
+[tree062]
+heights = [40, 54, 73, 98, 95]
+bark = "tan_bark"
+stem = {thick = 0.05, to = 0.38}
+crown.left = [-0.32, 0.6, 0.34, 0.22]
+crown.top_left = [-0.12, 0.78, 0.34, 0.4]
+crown.top_right = [0.2, 0.8, 0.32, 0.36]
+crown.right = [0.26, 0.54, 0.4, 0.3]
+crown.middle = [0.02, 0.54, 0.5, 0.44]
+boughs = {many = 7, from = 0.32, rise = 0.6}
+leaves = {tufts = 120, wide = 0.05}
+seasons = ["yew", "ember", "bare", "blossom"]
+old = {seasons = "bare"}
+
+[tree063]
+heights = [33, 52, 67, 90, 85]
+bark = "oak_bark"
+stem = {thick = 0.055, to = 0.4}
+crown.top = [-0.03, 0.72, 0.58, 0.54]
+crown.low = [0.0, 0.46, 0.64, 0.42]
+crown.right = [0.26, 0.36, 0.26, 0.2]
+boughs = {many = 8, from = 0.26, rise = 0.6}
+leaves = {tufts = 130, wide = 0.055}
+seasons = ["oak"]
+old = {seasons = "wilted"}
+
+[tree081]
+heights = [48, 64, 85, 113, 103]
+bark = "tan_bark"
+stem = {thick = 0.055, to = 0.44, leans = 0.03}
+crown.top = [0.0, 0.82, 0.6, 0.3]
+crown.right = [0.28, 0.76, 0.4, 0.28]
+crown.left = [-0.24, 0.66, 0.42, 0.28]
+crown.low_left = [-0.28, 0.48, 0.22, 0.22]
+boughs = {many = 6, from = 0.36, rise = 0.6}
+leaves = {tufts = 110, wide = 0.04}
+seasons = ["acacia", "ember", "bare", "acacia"]
+old = {seasons = "bare"}
+
+[tree080]
+heights = [15, 46, 72, 91, 87]
+bark = "aspen_bark"
+stem = {thick = 0.035, to = 0.92, marks = 0.1}
+crown = {body = [0.0, 0.64, 0.3, 0.7]}
+boughs = {many = 22, from = 0.32, rise = 1.0}
+leaves = {tufts = 70, wide = 0.04}
+seasons = ["aspen", "scarlet", "bare", "young_aspen", "bare snow"]
+old = {seasons = ["sere", "scarlet", "bare", "sere", "bare snow"]}
+
+[tree082]
+heights = [25, 58, 78, 98, 98]
+bark = "birch_bark"
+stem = {thick = 0.07, to = 0.4, many = 2, marks = 0.1}
+crown.left = [-0.08, 0.8, 0.3, 0.36]
+crown.right = [0.1, 0.77, 0.32, 0.38]
+crown.low = [0.0, 0.54, 0.56, 0.58]
+boughs = {many = 9, from = 0.24, rise = 1.0}
+leaves = {tufts = 150, wide = 0.05, grain = 0.35}
+seasons = ["birch", "gold", "bare", "young_birch", "bare"]
+young = {seasons = ["birch", "orange", "bare", "young_birch", "bare"]}
+grown = {seasons = ["birch", "orange", "bare", "young_birch", "bare"]}
+
+[tree090]
+heights = [26, 43, 64, 83, 83]
+bark = "rose_bark"
+stem = {thick = 0.045, to = 0.8}
+crown = {top = [0.0, 0.76, 0.36, 0.46], low = [0.0, 0.46, 0.56, 0.58]}
+boughs = {many = 22, from = 0.16, rise = 0.9}
+leaves = {tufts = 200, wide = 0.05}
+bare.crown = {top = false, low = [0.0, 0.62, 0.5, 0.76]}
+seasons = ["birch", "scarlet", "bare", "birch", "bare snow"]
+
+# --- Bushes, cypress and poplar ---
+
+[tree071]
+heights = [36, 41, 48, 49, 46]
+bark = "oak_bark"
+stem = {thick = 0.06, to = 0.1}
+crown.left = [-0.26, 0.5, 0.52, 0.66]
+crown.right = [0.28, 0.56, 0.5, 0.62]
+crown.top = [0.0, 0.7, 0.56, 0.54]
+crown.front = [0.0, 0.34, 0.8, 0.6]
+boughs = {many = 6, from = 0.02, rise = 0.8}
+leaves = {tufts = 70, wide = 0.1}
+seasons = ["birch"]
+seedling.crown = {top = [-0.1, 0.72, 0.5, 0.54], right = [0.28, 0.4, 0.46, 0.5]}
+grown.crown = {right = [0.36, 0.74, 0.34, 0.36], left = [-0.3, 0.66, 0.44, 0.4]}
+old.seasons = "wilted"
+old.crown.right = [0.36, 0.76, 0.34, 0.36]
+old.crown.left = [-0.34, 0.76, 0.4, 0.4]
+old.crown.front = [0.0, 0.36, 0.7, 0.66]
+
+[tree070]
+heights = [27, 32, 40, 45, 43]
+bark = "oak_bark"
+stem = {thick = 0.06, to = 0.5}
+crown = {body = [0.0, 0.46, 0.5, 0.9]}
+boughs = {many = 8, from = 0.02, rise = 2.0}
+leaves = {tufts = 50, wide = 0.08}
+seasons = ["yew"]
+old = {seasons = "withered"}
+
+[tree051]
+heights = [34, 51, 83, 113, 114]
+bark = "fir_bark"
+stem = {thick = 0.05, to = 0.5}
+crown.low = [-0.02, 0.32, 0.34, 0.52]
+crown.middle = [-0.03, 0.54, 0.26, 0.5]
+crown.tip = [-0.03, 0.78, 0.14, 0.44]
+crown.second = [0.1, 0.56, 0.12, 0.7]
+boughs = {many = 14, from = 0.1, rise = 3.0}
+leaves = {tufts = 150, wide = 0.035, lay = "along", grain = 0.08}
+seasons = ["poplar"]
+old = {seasons = "sere"}
+
+[tree052]
+like = "tree051"
+heights = [28, 49, 83, 110, 112]
+crown = {low = [0.0, 0.34, 0.36, 0.56], second = false}
+
+[tree072]
+heights = [49, 66, 87, 117, 110]
+bark = "black_bark"
+stem = {thick = 0.04, to = 0.95}
+crown = {top = [0.02, 0.62, 0.32, 0.74], body = [0.0, 0.3, 0.4, 0.62]}
+boughs = {many = 40, from = 0.04, rise = 0.6}
+leaves = {tufts = 170, wide = 0.04}
+seasons = ["hedge", "wilted", "bare", "birch"]
+bare.crown = {top = false, body = false, cone = 0.56}
+bare.boughs = {many = 24, from = 0.15, rise = 0.2}
+bare.leaves = {tufts = 60}
+old = {seasons = "bare"}
+
+# --- Conifers ---
+
+[tree083]
+heights = [23, 67, 86, 121, 123]
+bark = "fir_bark"
+stem = {thick = 0.05, to = 0.96}
+crown = {cone = 0.29}
+boughs = {many = 70, whorls = 14, from = 0.3, rise = -0.5}
+leaves = {tufts = 150, wide = 0.022, lay = "along"}
+seasons = ["spruce", "spruce", "spruce", "young_spruce", "dusk snow"]
+seedling = {crown = {cone = 0.6}, boughs = {from = 0.02}}
+young = {crown = {cone = 0.48}, boughs = {from = 0.12}}
+grown = {crown = {cone = 0.4}, boughs = {from = 0.22}}
+old = {boughs = {from = 0.36}}
+
+[tree091]
+like = "tree083"
+heights = [15, 38, 64, 86, 86]
+bark = "larch_bark"
+stem = {thick = 0.045}
+crown = {cone = 0.5}
+boughs = {many = 60, whorls = 12, from = 0.16, rise = 0.0}
+leaves = {tufts = 220}
+seasons = ["larch", "yellow_larch", "bare", "young_larch", "bare snow"]
+seedling = {boughs = {from = 0.1}}
+young = {boughs = {from = 0.14}}
+grown = false
+old.seasons = ["rust", "bare", "bare", "withered", "bare snow"]
+old.boughs = {from = 0.16}
+
+[tree100]
+heights = [18, 46, 62, 83, 83]
+bark = "brick_bark"
+stem = {thick = 0.03, to = 0.97}
+crown.spire = [0.0, 0.6, 0.1, 0.8]
+crown.middle = [0.02, 0.6, 0.16, 0.34]
+crown.low = [0.02, 0.26, 0.26, 0.46]
+boughs = {many = 40, whorls = 14, from = 0.04, rise = -0.3}
+leaves = {tufts = 120, wide = 0.035, lay = "along"}
+seasons = ["juniper", "juniper", "juniper", "spruce", "dusk snow"]
+old = {seasons = ["ember", "ember", "ember", "larch", "dusk snow"]}
+
+[tree110]
+like = "tree083"
+heights = [17, 52, 77, 91, 89]
+crown = {cone = 0.28}
+boughs = {many = 60, whorls = 16, from = 0.02, rise = -0.6}
+leaves = {wide = 0.03, grain = 0.35}
+seasons = ["grey_fir", "grey_fir", "grey_fir", "young_spruce", "dusk snow"]
+seedling = {crown = {cone = 0.36}}
+young = {crown = {cone = 0.36}}
+grown = false
+old = false
+
+[tree120]
+heights = [37, 53, 80, 97, 80]
+bark = "oak_bark"
+stem = {thick = 0.04, to = 0.97}
+crown = {cone = 0.54}
+boughs = {many = 60, whorls = 12, from = 0.06, rise = -0.3}
+leaves = {tufts = 130, wide = 0.025, lay = "along"}
+seasons = ["pine"]
+old = {seasons = "dry_pine"}
+
+[tree121]
+heights = [38, 57, 78, 90, 83]
+bark = "oak_bark"
+stem = {thick = 0.035, to = 0.9}
+crown = {body = [0.0, 0.42, 0.48, 0.62], top = [0.0, 0.64, 0.34, 0.7]}
+boughs = {many = 50, whorls = 9, from = 0.12, rise = 0.8}
+leaves = {tufts = 110, wide = 0.022, lay = "along"}
+seasons = ["pine"]
+old = {seasons = "dry_pine"}
+
+[tree130]
+like = "tree121"
+
+[tree140]
+like = "tree121"
+heights = [35, 57, 78, 93, 83]
+seasons = ["young_pine"]
+old = {seasons = "brown"}
+
+[tree122]
+like = "tree133"
+heights = [49, 67, 90, 119, 104]
+bark = "oak_bark"
+crown.cone = false
+crown.low = [0.0, 0.34, 0.6, 0.62]
+crown.top = [0.0, 0.66, 0.34, 0.66]
+boughs = {many = 30, whorls = false, from = 0.03, rise = 1.2}
+seasons = ["yew"]
+old = {boughs = {from = 0.18, rise = 0.3}, leaves = {tufts = 160}}
+
+[tree131]
+like = "tree133"
+heights = [48, 65, 87, 115, 104]
+bark = "oak_bark"
+seasons = ["grey_fir", "ochre", "moor", "young_larch"]
+old = {boughs = {from = 0.2, many = 70, whorls = 14}}
+
+[tree132]
+like = "tree133"
+heights = [51, 69, 92, 122, 121]
+bark = "fir_bark"
+crown.cone = false
+crown.low = [0.0, 0.36, 0.58, 0.66]
+crown.top = [0.0, 0.7, 0.36, 0.58]
+boughs = {many = 40, whorls = false, from = 0.05, rise = 1.0}
+leaves = {tufts = 150}
+seasons = ["juniper"]
+old = {bark = "cedar_bark"}
+
+[tree133]
+heights = [47, 64, 85, 117, 112]
+bark = "black_bark"
+stem = {thick = 0.032, to = 0.96}
+crown = {cone = 0.56}
+boughs = {many = 45, whorls = 9, from = 0.06, rise = -0.3}
+leaves = {tufts = 110, wide = 0.035, lay = "along"}
+seasons = ["black_fir", "ember", "moor", "moor"]
+old = {seasons = "bare"}
+
+[tree050]
+heights = [24, 33, 37, 41, 41]
+bark = "oak_bark"
+stem = {thick = 0.05, to = 0.5}
+crown = {cone = 0.78}
+boughs = {many = 8, from = 0.05, rise = 0.8}
+leaves = {tufts = 60, wide = 0.09}
+seasons = ["young_birch"]
+old = {seasons = "withered"}

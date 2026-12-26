@@ -1,32 +1,81 @@
-"""Trees grown from their measurements (`measure.py`).
+"""Grows trees from what one would say of them, `trees.toml`.
 
-pak128 has one picture of a tree, so the place of every part is known as
-the eye sees it, `x` to the right and `v` up; how far it stands towards
-the eye follows from the crown being as deep as it is wide (`at`).
+    [tree082]
+    heights = [25, 58, 78, 98, 98]      # of its ages, in pixels
+    bark = "birch_bark"
+    stem = {thick = 0.07, to = 0.4, many = 2, marks = 0.1}
+    crown.left = [-0.08, 0.8, 0.3, 0.36]
+    crown.right = [0.1, 0.77, 0.32, 0.38]
+    crown.low = [0.0, 0.54, 0.56, 0.58]
+    boughs = {many = 9, from = 0.24, rise = 1.0}
+    leaves = {tufts = 150, wide = 0.05}
+    seasons = ["birch", "gold", "bare", "young_birch", "bare snow"]
+    old = {seasons = "gold"}
 
-A tree is strokes, rows of leaves or bark that share a tone: the boughs of
-a conifer, the light and dark parts of a crown, a trunk or a twig, all
-alike.  They take the colours pak128 used in the shares it used them.
-What varies is drawn from a hash of the tree's name, so that one tree
-keeps its shape as it ages.
+All lengths are shares of the height.
+
+`stem`    how `thick` it is, how far up it goes `to`, how `many` there are
+          side by side, how far it `leans` to the right, and how much of
+          its bark is dark `marks`
+`crown`   its lobes by name: the middle of each, right of the stem and up,
+          how wide and how high it is.  A `cone` is as wide as that at its
+          foot, the lowest bough, and goes to the top
+`boughs`  so `many` leave the stem, none below `from`, and climb by `rise`
+          for every step outwards; in as many `whorls`, if it says so.
+          Each runs straight to the farthest of its tufts, and branches
+          leave it forwards for the others
+`leaves`  in so many `tufts`, each so `wide`, strewn over the crown.  They
+          `lay` themselves "along" the bough as needles do, or "hang", or
+          lie anyhow; more or less speckled, by `grain`
+`fronds`  of a palm, instead of a crown and boughs: the way each leaves the
+          stem, in degrees from the right, how long it is, how far its end
+          hangs
+`seasons` in the order of the images, or one word for all: the name of a
+          `paint`, dark, middle and light, or "bare", and "snow" on it
+`fallen`  how far up the stem is broken, and the tree lies beside it
+
+An age, named as in `AGES`, says in what it differs from the tree, and so
+does `bare`, a tree without its leaves.
+What varies is drawn from a hash of the name, so that a tree in leaf, bare
+and old is one tree.
+
+pak128 has one picture of a tree, so a point of it is where the eye sees
+it, in pixels: right of the foot, nearer than it, and up.  The trees by
+buildings (`tools/threed/trees.py`) are shells with a leaf shader, seen
+from every side, and share nothing with these.
 """
 from __future__ import annotations
 
 import math
-from collections.abc import Iterator
+import tomllib
+from bisect import bisect
+from functools import lru_cache
+from pathlib import Path
 
 import numpy as np
 
 from tools.threed.hex_synth import HEX_ELEV
+from tools.threed.named import described, merged
 from tools.threed.render import (
     ELEV, HEX_SUN_DIR, PIXELS_PER_UNIT, SpriteCamera)
 from tools.threed.sprite_kit import Body
 
-TURN = math.pi / 12     # between two ways that a stroke may point
-LEAF = 0.017, 0.007     # half a leaf, along its stroke and across it
-LAP = 1.05          # of a leaf over the next, to leave no pixel between
-ABOVE = 0.0003      # of one stroke over the one before
+AGES = "seedling", "young", "grown", "tall", "old"
+SUN = (-0.45, 0.35, 0.82)       # from where light falls: right, near, up
+TWIG = 0.2      # how thick, in pixels
+PART = math.tan(math.radians(30))    # how wide a branch leaves
+GOLDEN = math.pi * (3 - math.sqrt(5))
+DEEP = 0.5                      # of a crown, to its width
+SEEN = 1.4                      # pixels between two leaves one tells apart
+SNOW = (120, 126, 136), (164, 170, 180), (214, 220, 226)
+# Length and width of a leaf in pixels, how high a tuft is to its width,
+# how many leaves are in it and on how much of a bough they sit.
+LEAVES = {"anyhow": (1.7, 1.3, 0.8, 1.0, 0.5),
+          "along": (2.2, 1.2, 0.7, 1.4, 0.95),
+          "hang": (3.0, 1.1, 2.0, 1.0, 0.6)}
+
 UP = PIXELS_PER_UNIT * math.cos(ELEV)       # px a unit of height
+SINK = math.sin(ELEV)           # of what is nearer to the eye, in the picture
 SHADE = 78          # alpha of a shadow on the ground
 
 # The frame of a model seen by the eye, `draw("se")`: right, towards it
@@ -69,71 +118,416 @@ def scaled(v, n: float):
     return tuple(n * c for c in v)
 
 
-class Stroke:
-    """A bar in the picture, risen by `turn` steps of `TURN`; `a` and `b`
-    are half its length and width."""
-
-    def __init__(self, x, z, long, wide, turn, tone):
-        self.x, self.v = (x + 0.5) / PIXELS_PER_UNIT, (z - 0.5) / UP
-        self.a, self.b = (n / 2 / PIXELS_PER_UNIT for n in (long, wide))
-        self.along = c, s = math.cos(turn * TURN), math.sin(turn * TURN)
-        self.tone = 0.01 * tone
-        self.wide = self.a * abs(c) + self.b * abs(s)
-        self.high = (self.a * abs(s) + self.b * abs(c)) / math.cos(ELEV)
-
-    def spot(self, a: float, b: float) -> tuple[float, float]:
-        """`x`, `v` of the place `a` along it and `b` across."""
-        c, s = self.along
-        return (self.x + a * c - b * s,
-                self.v + (a * s + b * c) / math.cos(ELEV))
+def plus(a, b, n=1.0):
+    return tuple(p + n * q for p, q in zip(a, b))
 
 
-def depth(strokes: list[Stroke], x: float, v: float) -> float:
-    """How far before the stem a crown as deep as wide reaches at `x`, `v`."""
-    near = [c for c in strokes if abs(c.v - v) <= c.high] \
-        or [min(strokes, key=lambda c: abs(c.v - v))]
-    a, b = min(c.x - c.wide for c in near), max(c.x + c.wide for c in near)
-    return 0.8 * math.sqrt(max((b - x) * (x - a), 0.0))
+def between(a, b, t):
+    return tuple(p + t * (q - p) for p, q in zip(a, b))
 
 
-def leaves(stroke: Stroke, d) -> Iterator[list]:
-    """The corners of the leaves of `stroke`, `d(x, v)` before the stem."""
-    many, rows = (max(round(half / leaf + 0.01), 1) for half, leaf in
-                  zip((stroke.a, stroke.b), LEAF))
-    # half a leaf, along the stroke and across it
-    a, b = stroke.a / many, stroke.b / rows
-    c, s = stroke.along
-    along = moved((0, 0, 0), (a * c, RIGHT), (a * s, UPWARDS))
-    across = moved((0, 0, 0), (-b * s, RIGHT), (b * c, UPWARDS))
-    for i in range(1 - many, many, 2):
-        for j in range(1 - rows, rows, 2):
-            x, v = stroke.spot(i * a, j * b)
-            yield [moved(at(x, v, d(x, v)), (p, along), (q, across))
-                   for p, q in ((-LAP, -LAP), (LAP, -LAP),
-                                (LAP, LAP), (-LAP, LAP))]
+def mean(points):
+    return tuple(sum(c) / len(points) for c in zip(*points))
 
 
-def grow(name: str, spec) -> Body:
-    """The tree that `spec`, an image of `trees.json`, shows."""
-    m, chance = Body(), Chance(name)
-    layers = [[Stroke(*c) for c in zip(*[iter(layer["strokes"])] * 6)]
-              for layer in spec["layers"]]
-    every = sum(layers, [])
-    over = 0.0
-    for strokes, layer in zip(layers, spec["layers"]):
-        toned = []
-        for stroke in strokes:
-            over += ABOVE
-            toned += [(stroke.tone + layer["grain"] * chance(-1.2, 1.2),
-                       corners) for corners in leaves(
-                stroke, lambda x, v: depth(every, x, v) + over)]
-        toned.sort(key=lambda leaf: leaf[0])
-        for k, (_, corners) in enumerate(toned):
-            hues = layer["colours"][k * len(layer["colours"]) // len(toned)]
-            # seen from behind too, where the sun looks
-            m.face(corners, hues[int(len(hues) * chance())],
-                   moved(corners[0], (-1.0, OUTWARDS)))
-    return m
+def share(n):
+    return min(max(n, 0.0), 1.0)
+
+
+class Lobe:
+    def __init__(self, x, z, wide, tall, cone=False):
+        self.x, self.z, self.cone = x, z, cone
+        self.half, self.up = wide / 2, tall / 2
+        if not cone:        # one looks down on it, and sees it higher
+            self.up = math.sqrt(max(self.up ** 2 - (
+                SINK * DEEP * self.half) ** 2, (0.4 * self.up) ** 2))
+
+    def reach(self, t):
+        """How far it goes to the side at `t`, -1 its foot and 1 its top;
+        the lowest boughs of a cone are a little shorter."""
+        return self.half * (((1 - t) / 2) ** 0.65 * min(1.55 + 0.75 * t, 1.1)
+                            if self.cone
+                            else math.sqrt(max(1 - t * t, 0.01)))
+
+    def within(self, p):
+        """Where `p` is in it: right, near and up, 1 at its rim.  A cone is
+        alike from its foot to its top."""
+        t = (p[2] - self.z) / self.up
+        r = max(self.reach(min(max(t, -1), 1)), 1.0)
+        return ((p[0] - self.x) / r, p[1] / r / DEEP, 0 if self.cone else t)
+
+    def spots(self, n, edge, whorls, rise, chance):
+        """`n` places for tufts `edge` within it, evenly round it: near its
+        rim, some of them standing out, or in tiers of boughs that climb by
+        `rise`, closer to each other towards the top."""
+        for i in range(n):
+            even = (i + chance()) / n
+            t = 1 - 2 * math.sqrt(even) if self.cone else 2 * even - 1
+            if whorls:
+                low = 1 - ((1 - t) / 2) ** (1 / 1.5)
+                low = (math.floor(low * whorls) + 0.5) / whorls
+                t = 1 - 2 * (1 - low) ** 1.5
+                out = math.sqrt(chance(0.1, 1.2))
+            else:
+                out = chance(0.65, 0.95) + 0.2 * (chance() < 0.2)
+            rim, turn = max(self.reach(t) - edge, 0.5), i * GOLDEN
+            yield (self.x + out * rim * math.cos(turn),
+                   DEEP * out * rim * math.sin(turn),
+                   self.z + (self.up - edge) * t * (
+                       1 if whorls else min(out + 0.1, 1.1))
+                   - (rise * rim * (1 - out) if whorls else 0))
+
+
+class Part:
+    """A straight piece of a bough, from its `foot` on another, the `stem`,
+    to a tuft."""
+
+    def __init__(self, foot, tip, lobe, stem):
+        self.foot, self.tip, self.lobe, self.stem = foot, tip, lobe, stem
+        # how far from the stem of the tree it begins
+        self.way = stem.way + math.dist(stem.foot, foot) if stem else 0.0
+        self.carries = 0
+        while self is not None:
+            self.carries += 1
+            self = self.stem
+
+
+class Tree:
+    def __init__(self, name: str, spec: dict, high: float, full: float,
+                 look: str):
+        self.m, self.chance = Body(), Chance(name)
+        self.m.shown = lambda paint, *_: paint
+        self.k, self.high = spec, high
+        # a young tree has fewer tufts, and larger ones for its height
+        self.size = high / full
+        paint = written()["paint"]
+        self.bark = paint[spec["bark"]]
+        self.snow = look.endswith("snow")
+        self.paints = paint.get(look.removesuffix(" snow"))
+        self.grain = spec["leaves"].get("grain", 0.25)
+        self.leaves: list[tuple] = []   # how light, and a dab
+        stem = spec["stem"]
+        self.thick = max(stem["thick"] * high, 1.0)
+        self.many = stem.get("many", 1)
+        self.top = stem["to"] * high
+        # the lowest bough
+        self.base = spec.get("boughs", {}).get("from", 1) * high
+        self.lean = stem.get("leans", 0) * high
+        for i in range(self.many):
+            self.trunk((i + 0.5) / self.many - 0.5)
+        if "fronds" in spec:
+            for way in spec["fronds"].values():
+                self.frond(*way)
+        else:
+            self.crown()
+        self.shine()
+
+    def crown(self):
+        k, high = self.k, self.high
+        base = self.base
+        lobes = [Lobe(0, (high + base) / 2, v * high, high - base, cone=True)
+                 if name == "cone" else Lobe(*(high * n for n in v))
+                 for name, v in k["crown"].items()]
+        many = k["leaves"]["tufts"] * self.size
+        self.wide = k["leaves"]["wide"] * high / self.size ** 0.5
+        size = [lobe.half * lobe.up for lobe in lobes]
+        tufts = [
+            (p, lobe) for lobe, s in zip(lobes, size) for p in lobe.spots(
+                max(round(many * s / sum(size)), 3), 0.7 * self.wide,
+                k["boughs"].get("whorls", 0), k["boughs"]["rise"],
+                self.chance)
+            # none in the dark within another lobe
+            if all(math.hypot(*other.within(p)) > 0.6
+                   for other in lobes if other is not lobe)]
+        self.every = len(tufts)
+        self.rim = max(math.dist(p, (0, 0, self.top)) for p, _ in tufts)
+        for foot, own in self.shared(tufts, base):
+            self.bough(foot, own)
+
+    def shared(self, tufts, base):
+        """The boughs that leave the stem: the foot of each, and its tufts,
+        those that lie the same way from it."""
+        k = self.k["boughs"]
+        ways = []
+        for p, _ in tufts:
+            r = math.hypot(p[0], p[1] / DEEP)
+            z = min(max(p[2] - k["rise"] * r, base), self.top)
+            way = p[0], 0.5 * p[1], p[2] - z
+            ways.append((*(n / math.hypot(*way) for n in way),
+                         8 * z / self.high))
+        heads = [0]
+        near = [math.dist(w, ways[0]) for w in ways]
+        while len(heads) < min(k["many"], len(ways)):
+            heads.append(max(range(len(ways)), key=near.__getitem__))
+            near = [min(n, math.dist(w, ways[heads[-1]]))
+                    for n, w in zip(near, ways)]
+        own = {h: [] for h in heads}
+        for w, tuft in zip(ways, tufts):
+            own[min(heads, key=lambda h: math.dist(w, ways[h]))].append(tuft)
+        for h, group in own.items():
+            z = ways[h][3] * self.high / 8
+            x = mean([p for p, _ in group])[0]
+            stem = round((share(x / self.rim + 0.5)) * (self.many - 1))
+            yield self.on_stem(z, (stem + 0.5) / self.many - 0.5), group
+
+    # --- Paint ---
+
+    def dab(self, at, long, wide, turn, paint):
+        """`long` by `wide` pixels at `at`, towards the eye."""
+        a, b = (n / 2 / PIXELS_PER_UNIT for n in (long, wide))
+        c, s = math.cos(turn), math.sin(turn)
+        # plain sums, as there are ten thousand of them on a tree
+        middle, u, v = zip(*[(
+            (at[0] * r + at[1] * t) / PIXELS_PER_UNIT + at[2] / UP * z,
+            a * (c * r + s * w), b * (c * w - s * r))
+            for r, t, z, w in zip(RIGHT, TOWARDS, (0, 0, 1), UPWARDS)])
+        self.m.face([[m + p * n + q * o for m, n, o in zip(middle, u, v)]
+                     for p, q in ((-1, -1), (1, -1), (1, 1), (-1, 1))],
+                    paint, plus(middle, OUTWARDS, -1))
+
+    def shine(self):
+        """Its leaves take their paints by how light they are among those
+        that one sees; few are of the lightest."""
+        seen: dict[tuple, tuple] = {}
+        for light, (p, *_) in self.leaves:
+            cell = p[0] // SEEN, (p[2] - SINK * p[1]) // SEEN
+            near = p[1] * math.cos(ELEV) + p[2] * SINK
+            seen[cell] = max(seen.get(cell, (-1e9,)), (near, light))
+        ranks = sorted(light for _, light in seen.values())
+        for light, dab in self.leaves:
+            self.dab(*dab, self.of(self.paints, (
+                bisect(ranks, light) / len(ranks)) ** 1.6, self.grain))
+
+    def of(self, paints, light, grain=0.12):
+        light = min(share(light + self.chance(-grain, grain)), 0.999)
+        i, t = divmod(light * (len(paints) - 1), 1)
+        return tuple(int(c + 0.5) for c in between(
+            paints[int(i)], paints[int(i) + 1], t))
+
+    def wood(self, a, b, thick, end, marks=0.0, snow=False, dim=0.0):
+        """From `a` to `b`, lighter towards the sun, and in the shade of
+        leaves by `dim` darker; of what is thinner than a pixel one sees
+        some."""
+        x, z = b[0] - a[0], b[2] - a[2] - SINK * (b[1] - a[1])
+        size = math.hypot(x, z)
+        if size < 0.3:
+            return
+        turn, steps = math.atan2(z, x), max(round(size / 2.5), 1)
+        flip = 1 if math.cos(turn) > -0.3 else -1
+        for i in range(steps):
+            t = (i + 0.5) / steps
+            w = max(thick + (end - thick) * t, 1.0)
+            if self.chance() > thick + (end - thick) * t + 0.3:
+                continue
+            columns = max(round(w / 1.3), 1)
+            for j in range(columns):
+                side = (j + 0.5) / columns - 0.5
+                at = plus(between(a, b, t), (-math.sin(turn) * side * w, 0,
+                                             math.cos(turn) * side * w))
+                lit = 0.6 + 0.8 * side * flip \
+                    - dim \
+                    + min(at[1] / (0.3 * self.high), 0)
+                if self.chance() < marks:
+                    lit = 0
+                white = snow and side * flip >= 0 and self.chance() < 0.7
+                self.dab(at, size / steps + 0.7, w / columns + 0.1, turn,
+                         self.of(SNOW if white else self.bark, lit,
+                                 0.12 if w > 2 else 0.3))
+
+    # --- Stem and boughs ---
+
+    def trunk(self, place):
+        """One stem, at `place` of -1/2 to 1/2 among them all: it tapers
+        steadily, from a foot that flares."""
+        steps = max(round(self.top / 4), 2)
+
+        def thick(t):
+            return self.thick / self.many * (
+                1 - 0.9 * t * self.top / self.high
+                + 0.5 * math.exp(-t * self.top / self.thick))
+        for i in range(steps):
+            t = i / steps, (i + 1) / steps
+            self.wood(*(self.on_stem(n * self.top, place) for n in t),
+                      *map(thick, t), self.k["stem"].get("marks", 0),
+                      dim=0.5 if self.paints and t[0] * self.top > self.base
+                      else 0)
+
+    def on_stem(self, z, place=0.0):
+        """A quarter of a pixel off the grid, or it would lose two pixels of
+        its width at once."""
+        t = z / self.top
+        return (0.25 + self.lean * t * t
+                + place * self.thick * (1.5 + t), 0.0, z)
+
+    def bough(self, foot, tufts):
+        """From `foot` straight to the farthest of its `tufts`.  To each of
+        the others, the far ones first, goes a branch from the wood that is
+        nearest to it, and leaves that forwards, at the angle of `PART`."""
+        parts: list[Part] = []
+        for tip, lobe in sorted(tufts, key=lambda t: -math.dist(foot, t[0])):
+            ways = []
+            for part in parts:
+                run = math.dist(part.foot, part.tip)
+                s = sum((p - a) * (b - a) for p, a, b in zip(
+                    tip, part.foot, part.tip)) / run
+                off = math.sqrt(max(
+                    math.dist(tip, part.foot) ** 2 - s * s, 0))
+                s -= off / PART
+                if part.stem is None:
+                    s = max(s, 0)    # from the foot itself
+                if s >= 0:
+                    at = between(part.foot, part.tip, min(s / run, 1))
+                    ways.append((math.dist(at, tip), len(ways), at, part))
+            _, _, at, stem = min(ways, default=(0, 0, foot, None))
+            parts.append(Part(at, tip, lobe, stem))
+        for part in parts:
+            self.branch(part)
+
+    def branch(self, part):
+        a, b = part.foot, part.tip
+        # its wood is as much as that of all it carries
+        thick = max(0.6 * self.thick / self.many * (
+            part.carries * self.many / self.every) ** 0.5, TWIG)
+        if not self.paints or part.carries > 2:
+            self.wood(a, b, thick, TWIG, snow=self.snow)
+        if self.paints:
+            self.in_leaf(a, b, part.way, part.way + math.dist(a, b),
+                         part.lobe)
+        else:
+            turn = math.atan2(b[2] - a[2], b[0] - a[0])
+            for side in (-1, 1):
+                way = turn + side * self.chance(0.2, 0.5)
+                long = self.wide * self.chance(0.7, 1.4)
+                self.wood(b, plus(b, (long * math.cos(way), 0,
+                                      long * math.sin(way))), TWIG, TWIG,
+                          snow=self.snow)
+
+    # --- Leaves ---
+
+    def in_leaf(self, a, b, way, whole, lobe):
+        """The tufts about the wood from `a` to `b`, `way` to `whole` of a
+        bough from the stem."""
+        k = self.k["leaves"]
+        *leaf, tall, dense, along = LEAVES[k.get("lay", "anyhow")]
+        size = math.dist(a, b)
+        steps = max(round(size / max(0.5 * self.wide, 1.5)), 1)
+        turn = math.atan2(b[2] - a[2] - SINK * (b[1] - a[1]), b[0] - a[0])
+        for i in range(steps):
+            t = (i + 1) / steps
+            out = (way + t * size) / whole
+            if out >= 1 - along:
+                at, r = between(a, b, t), self.wide * (0.6 + 0.4 * out)
+                self.tuft(at, r, r * tall, dense, leaf, lobe, turn)
+                if self.snow:   # a row of it on the upper side
+                    self.dab(plus(at, (0, r + 1, 0.6 * r)),
+                             size / steps + 1.0, max(0.6 * r, 1.4), turn,
+                             self.of(SNOW, 0.75 * out, 0.3))
+
+    def tuft(self, at, r, up, dense, leaf, lobe, turn):
+        lay = self.k["leaves"].get("lay", "anyhow")
+        own = self.chance(-0.2, 0.2)
+        for _ in range(int(dense * r * up) + 1):
+            z, a = self.chance(-1, 1), self.chance(0, math.tau)
+            f = math.sqrt(1 - z * z)
+            off = f * math.cos(a), f * math.sin(a), z
+            p = plus(at, (off[0] * r, off[1] * r, off[2] * up))
+            q = lobe.within(p)
+            # how far from the heart, the dark within and low by the stem
+            heart = abs(q[0]) if lobe.cone else \
+                math.hypot(p[0], max(p[2] - self.top, 0)) / self.rim
+            light = own + 0.45 * min(heart, 1.1) + 0.2 * p[2] / self.high \
+                + 0.12 * sum(s * c for s, c in zip(SUN, q)) \
+                + 0.3 * sum(s * c for s, c in zip(SUN, off))
+            self.leaves.append((light, (p, *leaf, {
+                "anyhow": self.chance(-1.5, 1.5),
+                "along": turn + self.chance(-0.3, 0.3),
+                "hang": math.pi / 2 + self.chance(-0.2, 0.2)}[lay])))
+
+    def frond(self, turn, long, hang):
+        """A blade folded along its rib, light above it and dark below."""
+        a, long = math.radians(turn), long * self.high
+        blade = self.k["leaves"]["wide"] * self.high
+        steps = max(round(long / 1.4), 4)
+        top = self.on_stem(self.top)
+
+        def at(t):
+            return plus(top, (math.cos(a) * long * t, 0,
+                              (math.sin(a) * t - hang * t * t) * long))
+        for i in range(steps):
+            t = (i + 0.5) / steps
+            p, q = at(i / steps), at((i + 1) / steps)
+            slope = math.atan2(q[2] - p[2], q[0] - p[0])
+            size = math.dist(p, q)
+            w = blade * min(1, 0.15 + 3 * t * t, 3.5 * (1.12 - t))
+            rows = max(round(w / 1.3), 1)
+            torn = self.chance(-0.5, 0.1)
+            flip = 1 if math.cos(slope) > 0 else -1
+            for j in range(rows):
+                side = (j + 0.5) / rows - 0.5
+                if rows > 2 and side < torn:    # at the edge that hangs
+                    continue
+                self.dab(plus(between(p, q, 0.5), (
+                    -math.sin(slope) * side * w * flip, side,
+                    math.cos(slope) * side * w * flip)), size + 0.5,
+                    w / rows + 0.4, slope, self.of(
+                        self.paints, (0.75 if side >= 0 else 0.2)
+                        * min(1, 0.4 + 2 * t), 0.25))
+
+
+def laid(body: Body, at: float, high: float) -> None:
+    """Breaks it `at` pixels up: what was above lies to the right, sloping
+    to the ground as far as its crown lets it, half the way, and the crown
+    is pressed flat to half its width."""
+    foot, down = at / UP, at / (high - at) / 2
+    wide = UP / PIXELS_PER_UNIT     # what is as long to the side as up
+    for k, (points, *rest) in enumerate(body.faces):
+        x = points[:, 0] * RIGHT[0] + points[:, 1] * RIGHT[1]
+        z = points[:, 2]
+        if z.mean() > foot:
+            along, across = z - foot, 0.5 * x / wide
+            right = (along - down * across) * wide - x
+            body.faces[k] = (points + np.stack((
+                right * RIGHT[0], right * RIGHT[1],
+                foot - down * along - across - z), axis=1), *rest)
+
+
+@lru_cache(None)
+def written() -> dict[str, dict]:
+    return tomllib.loads(Path(__file__).with_name("trees.toml").read_text())
+
+
+def names() -> list[str]:
+    return [name for name in written() if name[-3:].isdigit()]
+
+
+def spec_of(name: str, age: int) -> dict:
+    """What is said of the tree `name` at that `age`."""
+    tree = described(name, written())
+    return merged(tree, tree.get(AGES[age], {}))
+
+
+def looks(name: str) -> list[list[str]]:
+    """The look of each season, for each age."""
+    many = len(described(name, written())["seasons"])
+    return [[own] * many if isinstance(own, str) else own
+            for own in (spec_of(name, age)["seasons"]
+                        for age in range(len(AGES)))]
+
+
+def height(name: str, age: int) -> float:
+    """In world units."""
+    return spec_of(name, age)["heights"][age] / UP
+
+
+def grow(name: str, age: int, look: str) -> Body:
+    spec = spec_of(name, age)
+    if look.startswith("bare"):
+        spec = merged(spec, spec.get("bare", {}))
+    heights = spec["heights"]
+    body = Tree(name, spec, heights[age], max(heights), look).m
+    if "fallen" in spec:
+        laid(body, spec["fallen"] * heights[age], heights[age])
+    return body
 
 
 def shadow(rgba: np.ndarray, m: Body, camera: SpriteCamera) -> np.ndarray:

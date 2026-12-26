@@ -207,7 +207,7 @@ where the tree breaks one, that is debt.
 | attraction, large station | `special_buildings/hex_city_sights/`, `infrastructure/station_buildings/hex_large_stations/` | `sites.py`, `props.py`, `sights.py`, `textures.py` |
 | vehicle, private car, ship, aircraft | `vehicles/hex_vehicles/` | `sprite_kit.py`, `riders.py` |
 | pedestrian | `base/pedestrians/hex_pedestrians/` | `sprite_kit.py`, `riders.py` |
-| tree, cactus | `landscape/trees/hex_trees/`, `landscape/groundobj_static/hex_cacti/` | `sprite_kit.py` |
+| tree, cactus | `landscape/trees/hex_trees/`, `landscape/groundobj_static/hex_cacti/` | `plants.py`, `sprite_kit.py` |
 | tree by a building | `special_buildings/hex_city_parks/` | `trees.py`, called through `props.py` and `plot.py` |
 | menu button, tool cursor | `base/misc_GUI_64/hex_terraform/` | `hex_synth.py` |
 
@@ -233,9 +233,13 @@ one that differs from another only in colour or height is `like` it.
   in the words of `named.py`, `afloat.py` for ships and `aloft.py` for aircraft:
   a body, a row of windows, a stripe, bogies, a hull, a wing,
   and `like` for the sisters of a series and for a livery.
-  The trees in `trees.json` are older: numbers read off the pak128 sheets,
-  which are in the history only.
-  Don't add to them; `TODO.md` says what comes next.
+- The trees are described in `landscape/trees/hex_trees/trees.toml`,
+  in the words of `plants.py` beside it:
+  the lobes of a crown, boughs, whorls, fronds, and named paints.
+  An age is the tree with some words changed.
+- A description says what a person would say of the thing.
+  Don't read numbers off the pak128 sheets, which are in the history only,
+  to fit a model to their pixels.
 
 ### Buildings and their ground
 

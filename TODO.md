@@ -65,15 +65,6 @@ on a hex layouts 4 and 5 are two of the six sides, and 6 and 7 repeat 0 and 1.
 Next move: find out whether the engine could ask for a corner building
 where two roads meet, before anything is drawn.
 
-**The trees are still drawings, not models.**
-A tree of `trees.json` has 12000 values, its strokes one by one.
-Nobody can read or change them, and they repeat pak128's pixels.
-Next move: a crown of a few named lobes,
-each with its place and size, boughs that fork by a rule and fill that crown,
-fronds with directions, and snow on the upper side of every layer.
-A crown that is one smooth egg, as was tried first,
-is less like the tree than what is measured.
-
 **What the aircraft miss.**
 The small names on the bodies of the Constellation, the F-27 and the IL-76
 are lower than the letters of `sprite_kit.py` and are left out,
@@ -102,25 +93,16 @@ Next move: place each by its front, a quarter of an edge ahead,
 as the engine wants it.
 
 **What the trees miss.**
-The strokes of `landscape/trees/hex_trees` are never smaller
-than a few pixels of pak128,
-so what it strewed in single pixels is not in the model:
-the haze of twigs round the bare `tree024`,
-the white specks of bark all over the crown of `tree082`.
-Next move: measure how many single pixels a layer has and their colour,
-and let `plants.grow` strew as many.
-
-**Shadows left in the measurements of the trees.**
-`measure.shadow` tells pak128's shadow from the tree
-by its colour and its place,
-which fails where the two touch or look alike:
-`tree042` keeps a scrap of it left of its foot,
-`tree062` one under the right of its bare crown,
-the seedlings of `tree022` and `tree081` a piece on the ground,
-and the dead `tree072`, `tree122` and `tree133`, black themselves,
-some of its boughs.
-Next move: cut the part that is the tree itself slid along pak128's
-sunlight, whose slope the free shadows of `tree042` and `tree131` show.
+In `landscape/trees/hex_trees/` the twigs of the bare `tree024`, `tree032`
+and `tree062` are short strokes where pak128 has a haze of single pixels,
+and the bare `tree023` has no long boughs that arch out to the rim.
+The fallen `tree060` and `tree061` show a thin stem and a thin crown,
+where pak128 draws a thick stem that one can follow into the twigs.
+The needles of `tree121`, `tree130` and `tree140` do not lie in sprays
+that climb outwards, and `tree122` and `tree133` lack the dark heart.
+`tree025` is five round heads where it is one ragged screen.
+Next move: let a bough bend upwards on its way (`Tree.bough`),
+which `tree023` and the sprays both need.
 
 **The crane span can lose a strip of its beam.**
 The beam over the gap hangs on the tiles of the quays

@@ -1,54 +1,50 @@
-"""Bakes the forty trees for the hex grid from `trees.json`
-(`measure.py`), five ages in as many seasons as each has.
+"""Bakes the forty trees for the hex grid as `plants.py` grows them from
+`trees.toml`, five ages in as many seasons as each has.
 
     python3 -m landscape.trees.hex_trees.scene
 """
 from __future__ import annotations
 
-import json
 from functools import partial
 from pathlib import Path
 
 from tools.threed import jobs
 from tools.threed.bespoke import bake_distinct
 from tools.threed.building_kit import rewrite_images
+from tools.threed.old_sheets import Directory
 from tools.threed.sprite_diff import Sprite
 from tools.threed.sprite_kit import CELLS
 
-from . import measure, plants
+from . import plants
 
-HERE = Path(__file__).resolve().parent
-
-TREES = HERE / "trees.json"
+TREES = Path(__file__).resolve().parents[1]
 
 
-def trees() -> dict[str, dict[str, dict]]:
-    out = json.loads(TREES.read_text())
-    return {name: {key: images[spec] if isinstance(spec, str) else spec
-                   for key, spec in images.items()}
-            for name, images in out.items()}
+def images(name: str) -> dict[str, tuple[int, str]]:
+    """The age and the look that each image shows."""
+    return {f"Image[{age}][{season}]": (age, look)
+            for age, own in enumerate(plants.looks(name))
+            for season, look in enumerate(own)}
 
 
 def originals() -> list[Sprite]:
-    return [Sprite("trees", "landscape/trees", 128, name,
-                   f"image[{key.replace(',', '][')}]",
-                   partial(plants.grow, name, spec), measure.view)
-            for name, images in trees().items()
-            for key, spec in images.items()]
+    return [Sprite("trees", "landscape/trees", 128, name, key.lower(),
+                   partial(plants.grow, name, *shown), Directory.plant)
+            for name in plants.names()
+            for key, shown in images(name).items()]
 
 
-def bake(dat: Path, images) -> None:
+def bake(dat: Path) -> None:
     name = dat.stem
     camera, offset = CELLS[176]     # room for the shadows of the tallest
-    drawn = {id(spec): plants.draw(plants.grow(name, spec), camera)
-             for spec in images.values()}
+    shown = images(name)
+    drawn = {one: plants.draw(plants.grow(name, *one), camera)
+             for one in dict.fromkeys(shown.values())}
     refs = bake_distinct(dat.with_name(f"{name}_hex.png"),
-                         [drawn[id(spec)] for spec in images.values()], 5)
+                         [drawn[one] for one in shown.values()], 5)
     rewrite_images(dat, {name: [
-        f"Image[{key.replace(',', '][')}]={ref}{offset}"
-        for key, ref in zip(images, refs)]})
+        f"{key}={ref}{offset}" for key, ref in zip(shown, refs)]})
 
 
 if __name__ == "__main__":
-    jobs.each(bake, [(HERE.parent / f"{name}.dat", images)
-                     for name, images in trees().items()])
+    jobs.each(bake, [(TREES / f"{name}.dat",) for name in plants.names()])
