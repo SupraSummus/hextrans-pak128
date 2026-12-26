@@ -31,7 +31,7 @@ from tools.threed.building_kit import rewrite_images
 from tools.threed.hex_synth import hash_noise01
 from tools.threed.render import LIT
 from tools.threed.snow import Swept
-from tools.threed.solids import Frame, add_block, steady
+from tools.threed.solids import Frame, add_block
 from tools.threed.special_colours import (
     LAMP_BLUE as BLUE, LAMP_GREEN as GREEN, LAMP_RED as RED,
     LAMP_YELLOW as AMBER)
@@ -218,7 +218,6 @@ class AirwaySurface(wt.CrossSection):
                 marker(model, fr)
         elif len(edges) == 1:
             _end_lights(model, edges[0])
-        steady(model)
 
     def paint(self, f, runs, sx, sy, *, legs):
         """Colour and draw mask of the cell of field `f` with `runs`,

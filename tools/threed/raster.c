@@ -5,9 +5,22 @@
    fused operations (`-ffp-contract=off`) for no CPU in particular.
 
    A triangle is nine doubles, `x y z` of each corner on the raster.  A
-   sample lies in the middle of its cell, at `+ 0.5`. */
+   sample lies in the middle of its cell, at `+ 0.5`, but for a hair. */
 #include <math.h>
 #include <stdint.h>
+
+/* Edges run through the middles of many cells, where the last bit of a
+   corner, which differs between machines, would choose the side: so a sample
+   lies this far beside it.  Not equally far both ways, for the tile grid has
+   edges of 45 degrees too, and up more than right, so that what ends at the
+   edges of the hex has the pixels of the engine's tile. */
+#define HAIR_X 0.7e-5
+#define HAIR_Y -1e-5
+
+/* Of two faces in one plane rounding would choose now this one, now that:
+   so a face must be nearer than one drawn before it by this much, and one
+   seen from behind, as where a box stands against a wall, by more. */
+#define NEARER 1e-5
 
 typedef struct {
     int x0, x1, y0, y1;                 /* the box to look in, inclusive */
@@ -28,8 +41,8 @@ static int edges(const double *v, int h, int w, Edges *e)
     e->bx = v[6] - v[3];
     e->ay = v[7] - v[1];
     e->by = v[0] - v[6];
-    e->x2 = v[6];
-    e->y2 = v[7];
+    e->x2 = v[6] - HAIR_X;
+    e->y2 = v[7] - HAIR_Y;
     e->d = e->ax * e->by + e->bx * (v[1] - v[7]);
     return fabs(e->d) >= 1e-9;
 }
@@ -115,6 +128,7 @@ void nearest(const double *v, const double *plan, int n, const double *cut,
         double k[3];
         if (!edges(v, h, w, &e))
             continue;
+        const double behind = e.d > 0 ? 2 * NEARER : 0;
         for (int y = e.y0; y <= e.y1; y++) {
             int a, b;
             span(&e, y, &a, &b);
@@ -122,8 +136,8 @@ void nearest(const double *v, const double *plan, int n, const double *cut,
                 int64_t i = (int64_t)y * w + x;
                 if (!todo[i] || !inside(&e, x, y, k))
                     continue;
-                double z = mix(k, v[2], v[5], v[8]);
-                if (!(z > depth[i]))
+                double z = mix(k, v[2], v[5], v[8]) - behind;
+                if (!(z > depth[i] + NEARER))
                     continue;
                 double px = fabs(mix(k, plan[0], plan[3], plan[6]) - cut[0]);
                 double py = fabs(mix(k, plan[1], plan[4], plan[7]) - cut[1]);

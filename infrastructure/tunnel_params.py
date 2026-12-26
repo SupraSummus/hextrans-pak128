@@ -60,7 +60,7 @@ from tools.threed.render import (
     engine_z_per_step, face_shade, hex_view,
 )
 from tools.threed.snow import ON_WAYS, drift, snowed, whitened
-from tools.threed.solids import Frame, add_block, add_face, steady
+from tools.threed.solids import Frame, add_block, add_face
 from tools.threed.square_diff import View
 from tools.threed.stonework import (
     BRICK, CONCRETE, DARK_RUBBLE, PLINTH, RUBBLE, TRIM, Stone)
@@ -824,7 +824,7 @@ def build_portal(params: TunnelParams, ramp: Ramp, rot_deg: float,
     builder = _Builder(params, ramp, near_x)
     model = builder.build(winter).turned(turn, (0, 0), (0, 0))
     vd.relight(model, 0, builder.ambient, HexCamera.ambient)
-    return steady(model)
+    return model
 
 
 # The turn that gives what pak128 drew under a key, which names the high

@@ -168,7 +168,8 @@ def engine_z_per_step(height_step: int = 1) -> float:
 
 # The flat-top hex of the tile about its middle, in plan: `|y| <= a`, its N
 # and S edges, and `√3 |x| + |y| <= b`, the others.  Half a screen pixel of
-# slack keeps the corner pixels on the silhouette from being rounded away.
+# slack lets paint that lies a little over the ground, and so higher on the
+# screen, reach the lower edges of the tile.
 HEX_PLAN = (math.sqrt(3.0) * HEX_TILE_RADIUS / 2.0 + 0.5 / 128.0,
             math.sqrt(3.0) * HEX_TILE_RADIUS + 1.0 / 128.0)
 

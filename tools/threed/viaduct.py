@@ -35,7 +35,7 @@ from .render import (
     ELEV, LIT, PIXELS_PER_UNIT, SQUARE_VIEW, HexCamera, Model, cross,
     engine_z_per_step, face_shade, quad_normal)
 from .snow import on_bar
-from .solids import add_block, add_face, add_solid, ngon, steady
+from .solids import add_block, add_face, add_solid, ngon
 from .special_colours import PLAYER
 from .stonework import TRIM, PLINTH, Stone
 from .textures import render_coat
@@ -1488,10 +1488,8 @@ class Viaduct(wt.CrossSection):
 
 def build(model, plan: Plan, half_w: float, parts) -> None:
     """Add the `parts` of a deck."""
-    start = len(model.verts)
     for part in parts:
         part.build(model, plan, half_w)
-    steady(model, start)
 
 
 def squash(model, k: float, above: bool) -> None:

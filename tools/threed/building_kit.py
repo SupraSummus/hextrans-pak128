@@ -15,7 +15,7 @@ from PIL import Image
 from . import icons
 from .bespoke import bake_atlas, bake_distinct
 from .building import (
-    ASIDE, NEIGHBOURS, SKY, SQRT3, composite, footprint, ground_cell,
+    NEIGHBOURS, SKY, SQRT3, composite, footprint, ground_cell,
     layout_frame, layout_tile, layout_turn, render_tiles, tile_centre)
 from .dat import OBJ_LINE, edit_dat
 from .hex_synth import HEX_CORNER_XY, HexGeom
@@ -31,7 +31,7 @@ AMBIENT = 0.55
 # more light: give it a paint of its own, up to 255.
 WHITEST = 255 / face_shade((0.0, -1.0, 0.0), AMBIENT, SUN_DIR)
 # Of what is drawn in layers of its own and not by `render_tiles`.
-CAMERA = HexCamera(centre=ASIDE, ambient=AMBIENT)
+CAMERA = HexCamera(ambient=AMBIENT)
 # A turn of the map by 60° turns every building to the layout facing the
 # next side; with fewer layouts the engine would show a folded layout's
 # images on the turned footprint (`building_desc_t::adjust_layout`).
