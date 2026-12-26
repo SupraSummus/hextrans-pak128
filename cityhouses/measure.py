@@ -42,7 +42,8 @@ a gable that is `hipped`, `dormers` (`city_roofs.py`); the storeys of open
 parking `deck`s, from where up and how high; how far apart the posts of a
 `picket` fence are; what is `painted` in a colour that the original
 hides, such as the soil under corn; and which roof stays `bare` in winter,
-because it is steep glass or an open mouth.
+because it is steep glass or an open mouth.  Ground is cobbled if it is grey,
+and asphalt or concrete if it is `smooth`.
 
 An entry with `bodies` is all by hand (`city_bodies.py`), and left alone.
 
@@ -75,7 +76,7 @@ from tools.threed.square_stitch import canvas
 
 BY_HAND = "solids", "cars", "signs", "things"       # keys of a spec,
 ITS_OWN = "vault", "bend", "hipped", "dormers", "deck", "picket", "clip", \
-    "painted", "bare"
+    "painted", "bare", "smooth"
 ACROSS = 64.0                           # px right, a unit east or south
 DOWN = float(SQUARE_VIEW.screen((1, 0, 0), 0, 0)[1])
 UP = float(PIXELS_PER_UNIT * np.cos(ELEV))      # px, a unit of height
