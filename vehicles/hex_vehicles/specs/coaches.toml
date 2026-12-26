@@ -1,0 +1,388 @@
+# Coaches and mail cars in the words of `named.py`.  A table in small letters
+# is no vehicle, but what a series of them has in common.
+
+[coach]
+wide = 11
+paints = {dark = [30, 30, 30], frame = [12, 12, 12]}
+bogies = {at = [-15, 15], long = 8, hub = "frame"}
+
+[coach.frame]
+low = 1
+high = 3
+wide = 9
+paint = "frame"
+
+[coach.body]
+low = 2
+high = 11.6
+arch = 1
+paint = "wall"
+roof = "roof"
+eaves = 10
+gangway = {wide = 9, low = 3.4, high = 9.8, paint = "frame", door = "dark"}
+lamps = {low = 3, apart = 9, back = "red"}
+
+# --- The first coaches --------------------------------------------------------
+
+[Passagierwagen]
+like = "coach"
+from = -18
+to = 25
+paints = {wall = "blue 4", door = "blue 3", roof = [203, 203, 203], pane = [77, 77, 77]}
+bogies.at = [-13, 20]
+body.low = 3
+body.eaves = 10.5
+body.doors = {at = [-16.5, 23.5], wide = 4, low = 3, high = 10, paint = "door"}
+body.windows = {n = 7, from = -14, to = 21, wide = 4, low = 6, high = 9, paint = "pane"}
+
+[Postwagen]
+like = "coach"
+from = -20
+to = 27
+paints = {wall = [63, 78, 61], roof = [62, 64, 63], pane = [120, 125, 119], stripe = "blue 3", frame = [49, 51, 50], dark = [48, 50, 49]}
+bogies.at = [-13.5, 19.5]
+body.low = 3
+body.high = 10.6
+body.eaves = 10
+body.stripe = {paint = "stripe", low = 6, high = 7}
+body.doors = {at = [-14, -1, 9, 22], wide = 4, low = 7, high = 9, paint = "pane"}
+
+[Marks_Passagierwagen]
+like = "coach"
+from = -18
+to = 25
+paints = {wall = [153, 13, 27], roof = [124, 124, 124], stripe = "blue 4", pane = [164, 170, 178], vent = [100, 100, 100], end = [58, 58, 58]}
+bogies.at = [-12.5, 19.5]
+body.low = 3
+body.eaves = 11
+body.gangway = {wide = 9, low = 1.4, high = 10.8, paint = "frame", door = "end"}
+body.stripe_top = {paint = "stripe", low = 10, high = 11}
+body.stripe = {paint = "stripe", low = 5, high = 6}
+body.windows = {n = 11, from = -15, to = 22, wide = 2, low = 7, high = 10, paint = "pane"}
+body.vents = {n = 11, from = -16, to = 23, long = 1, wide = 1.5, high = 0.6, apart = 6, paint = "vent"}
+
+[Marks_Postwagen]
+like = "Marks_Passagierwagen"
+from = -19
+to = 24
+paints = {door = [127, 12, 28], pane = [77, 77, 77]}
+body.stripe_top = false
+body.stripe = {paint = "stripe", low = 4, high = 6}
+body.doors = {at = [-16, 5.5, 22.5], wide = 4.5, low = 3, high = 11, paint = "door"}
+body.windows = {at = [-7, -3, 14, 18], low = 8, high = 10}
+
+[Passanger_waggon_0]
+like = "coach"
+from = -19
+to = 24
+paints = {wall = [89, 57, 34], roof = [92, 92, 92], rib = [71, 47, 32], pane = [87, 101, 111], stripe = "blue 3", vent = [51, 51, 51]}
+bogies.at = [-13, 20]
+body.low = 2
+body.ribs = {n = 8, from = -19, to = 26, wide = 1, low = 2, high = 10, paint = "rib"}
+body.stripe_rib = {paint = "rib", low = 8, high = 9}
+body.stripe = {paint = "stripe", low = 3, high = 4}
+body.windows = {n = 13, from = -18, to = 25, wide = 2, low = 6, high = 8, paint = "pane"}
+body.stripe_eaves = {paint = "rib", low = 10, high = 11}
+body.hood = {paint = "vent", share = 0.1, from = -17, to = 24}
+body.gangway = {wide = 9, low = 0.4, high = 10.8, paint = "rib", door = "dark"}
+
+[Passanger_waggon_MAITE39]
+like = "Passanger_waggon_0"
+paints.pane = [155, 155, 155]
+paints.stripe = "blue 5"
+body.ribs = false
+body.stripe = {paint = "stripe", low = 4, high = 5}
+body.windows = {n = 8, from = -14, to = 22, wide = 4}
+body.doors = {at = [-17, 24], wide = 1, low = 2, high = 9, paint = "rib"}
+body.lamps = {low = 2, apart = 7, back = "red"}
+
+[Passanger_waggon_1]
+like = "coach"
+from = -19
+to = 26
+wide = 11.5
+paints = {wall = "blue 6", roof = [118, 120, 123], pane = [77, 77, 77], corner = "blue 3", vent = [148, 150, 154], gutter = [99, 101, 104]}
+bogies.at = [-11.5, 18.5]
+body.eaves = 10
+body.low = 2
+body.nose = [1.5, 0.9, 0.95]
+body.tail = [1.5, 0.9, 0.95]
+body.stripe_eaves = {paint = "gutter", low = 9.6, high = 10.4}
+body.windows = {at = [-16.5, -13, -8.5, -3.5, 1, 4.5, 9.5, 19, 23.5], wide = 2.4, low = 5, high = 8, paint = "pane"}
+body.vents = {n = 5, from = -16, to = 23, long = 1.4, wide = 1.4, high = 0.6, apart = 5, paint = "vent"}
+body.screen = {wide = 10, low = 2, high = 8, paint = "corner"}
+body.screen_panes = {wide = 8, low = 5, high = 7, paint = "pane"}
+body.gangway = {wide = 5, low = 3.4, high = 8, paint = "pane"}
+
+[Post_waggon_0]
+like = "Passanger_waggon_1"
+paints.stripe = [204, 204, 204]
+body.windows = {at = [-16.5, -13, -8.5, 1, 4.5, 19, 23.5]}
+body.stripe = {paint = "stripe", from = -14, to = 22, low = 4, high = 5}
+
+[Passanger_waggon_2]
+like = "coach"
+from = -21
+to = 26
+paints = {wall = [117, 80, 31], roof = [158, 154, 131], upper = [103, 32, 26], pane = [118, 112, 98], stripe = "blue 3", gutter = [186, 180, 154], vent = [131, 127, 107], sill = [34, 36, 35]}
+bogies.at = [-13.5, 19.5]
+body.low = 3
+body.high = 10.6
+body.stripe_upper = {paint = "upper", low = 7, high = 10}
+body.stripe_eaves = {paint = "gutter", low = 10, high = 11}
+body.windows = {n = 11, from = -17, to = 24, wide = 2.6, low = 7, high = 10, paint = "pane"}
+body.stripe = {paint = "stripe", low = 6, high = 7}
+body.stripe_dark = {paint = "sill", low = 5, high = 6}
+body.stripe_low = {paint = "stripe", low = 4, high = 5}
+body.vents = {n = 8, from = -15, to = 23, long = 1, wide = 1, high = 1, paint = "vent"}
+
+[Passanger_waggon_3]
+like = "Postwagen"
+from = -21
+to = 26
+paints.dirt = [54, 56, 55]
+body.doors = false
+body.windows = {n = 9, from = -18, to = 25, wide = 3.4, low = 7, high = 10, paint = "pane"}
+body.vents = {n = 8, from = -14, to = 24, long = 1, wide = 1, high = 1, paint = "roof"}
+
+[2_Margherita]
+like = "coach"
+from = -3
+to = 27
+wide = 10
+paints = {wall = "blue 5", roof = [71, 75, 80], door = "blue 3", post = [168, 160, 142], inside = [61, 62, 66], sill = "blue 4", frame = [60, 58, 52]}
+bogies = {at = [3, 21], long = 7}
+body.from = -2
+body.to = 26
+body.low = 3
+body.eaves = 12
+body.gangway = false
+body.screen = {wide = 8, low = 8, high = 11, paint = "inside"}
+body.lamps = false
+body.windows = {n = 6, from = -1, to = 25, wide = 3.4, low = 8, high = 11, paint = "inside"}
+body.stripe_eaves = {paint = "post", low = 11, high = 12}
+body.ribs = {n = 7, from = -2, to = 26, wide = 1, low = 8, high = 11, paint = "post"}
+body.stripe = {paint = "sill", low = 6, high = 7}
+body.stripe_low = {paint = "frame", low = 3, high = 4}
+platforms = {low = 3, high = 8, wide = 8, paint = "sill"}
+body.coupling = {wide = 3, low = 1, high = 5}
+
+# --- The Budd coaches ---------------------------------------------------------
+
+[Budd_Coach]
+like = "coach"
+from = -18
+to = 26
+wide = 11.6
+paints = {wall = [134, 137, 137], roof = [192, 196, 195], light = [204, 208, 206], band = [80, 86, 86], pane = [41, 49, 49], sill = [106, 108, 108], frame = [8, 8, 8], end = [104, 107, 107]}
+bogies.at = [-11, 18]
+bogies.hub = "hub"
+body.stripe_sill = {paint = "sill", low = 3, high = 6}
+body.stripe_low = {paint = "wall", low = 4, high = 5}
+body.windows = {n = 8, from = -14, to = 18, wide = 3.2, low = 7, high = 9, paint = "pane"}
+body.windows_door = {at = [21], wide = 2, low = 6, high = 9, paint = "band"}
+body.hood = {paint = "light", share = 0.7}
+body.hood_ridge = {paint = "roof", share = 0.4}
+body.screen = {wide = 9, low = 2, high = 9, paint = "end"}
+body.gangway = {wide = 7, low = 3.4, high = 9.8, paint = "frame", door = "end"}
+body.lamps = false
+
+[Budd_Lounge]
+like = "Budd_Coach"
+body.windows_door.at = [-14.6, 21]
+
+[Budd_Lounge.dome]
+from = -12
+to = 9
+wide = 8
+low = 11
+high = 14
+arch = 1
+paint = "roof"
+nose = [3, 0.9, 0.3]
+tail = [3, 0.9, 0.3]
+windows = {n = 7, from = -10, to = 7, wide = 1.8, low = 11.6, high = 13, paint = "pane"}
+hood = {n = 7, from = -10, to = 7, wide = 1.8, share = 0.8, paint = "band"}
+
+[Budd_Observation]
+like = "Budd_Coach"
+from = -19
+to = 25
+body.tail = [[6, 1, 1], [2, 0.86, 0.9], [0, 0.6, 0.75]]
+body.windows = {n = 9, from = -17}
+body.hood_end = {paint = "light", from = -19, to = -12}
+body.screen.ends = "nose"
+body.gangway.ends = "nose"
+body.lamps = {low = 4, apart = 4, back = "red"}
+
+[Budd_RPO]
+like = "Budd_Coach"
+paints.grey = [104, 107, 107]
+body.windows = {at = [-6.6, -3, 10.4, 13.6], n = false, wide = 2.4, low = 8, high = 10}
+body.doors = {at = [-5, 12], wide = 9, low = 4, high = 7, paint = "sill"}
+body.windows_door = false
+
+# --- The caboose --------------------------------------------------------------
+
+[caboose_1]
+from = -4
+to = 23
+wide = 10
+wear = 0.05
+paints = {wall = [168, 148, 52], roof = [94, 55, 31], ends = [128, 78, 46], pane = [53, 56, 53], frame = [22, 20, 18], sill = [108, 95, 46], rail = [116, 60, 38]}
+wheels = {at = [-2, 3.6, 16, 21.6], high = 3, hub = "sill"}
+frame = {from = -6, to = 25, low = 2, high = 3, paint = "sill"}
+steps = {from = -5.6, to = 24.8, low = 3, high = 6, wide = 9.6, paint = "rail"}
+stove = {kind = "posts", at = [2], thick = 2.4, low = 10, high = 16, paint = "frame"}
+
+[caboose_1.body]
+low = 3
+high = 9.4
+paint = "wall"
+windows = {at = [2, 16.6], wide = 3, low = 7, high = 9, paint = "pane"}
+
+[caboose_1.roof]
+from = -6
+to = 25
+wide = 11
+low = 9.4
+high = 11
+arch = 1
+paint = "roof"
+
+[caboose_1.cupola]
+from = 5.6
+to = 14
+wide = 9.4
+low = 9
+high = 14.4
+paint = "wall"
+windows = {at = [8, 11.4], wide = 2, low = 12, high = 14, paint = "pane"}
+
+[caboose_1.cupola_roof]
+from = 5
+to = 14.8
+wide = 11
+low = 14.4
+high = 15.6
+arch = 0.8
+paint = "ends"
+
+[caboose_2]
+like = "caboose_1"
+paints = {wall = [168, 114, 80], rail = [84, 56, 34], mark = [186, 160, 138]}
+body.stripe = {paint = "mark", from = 2, to = 19, low = 4, high = 5}
+
+[caboose_3]
+like = "caboose_1"
+paints = {wall = [138, 44, 37], roof = [42, 41, 40], ends = [40, 40, 39], rail = [92, 34, 30], mark = [200, 176, 170], herald = [150, 116, 46]}
+stove.at = [-3]
+body.windows = false
+body.stripe = {paint = "mark", from = -2, to = 12, low = 4, high = 5}
+body.doors = {at = [17], wide = 5, low = 4.6, high = 9, paint = "herald"}
+cupola.from = -2
+cupola.to = 6
+cupola.windows = false
+cupola_roof = {from = -3, to = 7}
+
+# --- The coaches of the DB ----------------------------------------------------
+
+[DB_Bm235]
+like = "coach"
+from = -18.6
+to = 26
+wide = 11.6
+paints = {wall = [204, 190, 144], roof = [98, 99, 103], blue = "blue 3", dark_blue = "blue 2", pane = [77, 77, 77], rubber = [48, 48, 48], frame = [14, 14, 14], door = "blue 1", knob = [130, 132, 136]}
+bogies = {at = [-13, 20], long = 9}
+frame.low = 1
+body.low = 2.4
+body.stripe_low = {paint = "dark_blue", low = 2, high = 4}
+body.stripe = {paint = "blue", low = 4, high = 5}
+body.windows = {n = 10, from = -16.4, to = 21, wide = 2.8, low = 6, high = 9, paint = "pane"}
+body.windows_door = {at = [24], wide = 1.4, low = 6, high = 9, paint = "pane"}
+body.vents = {n = 5, from = -12, to = 20, long = 1, wide = 1, high = 0.4, paint = "knob"}
+body.gangway = {wide = 8, low = 1.4, high = 9, paint = "rubber", door = "door"}
+body.lamps.low = 6
+
+[DB_Apmz121]
+like = "DB_Bm235"
+paints = {roof = [79, 81, 84], blue = "blue 5", dark_blue = "blue 3"}
+body.windows = {n = 12, to = 22}
+body.vents = false
+
+[DB_ADm101]
+like = "DB_Bm235"
+paints = {roof = [81, 82, 83], glass = [80, 92, 100], hall = [66, 67, 69]}
+body.windows = {at = [-13.6, 13, 18.6], n = false, wide = 3.4}
+body.vents = false
+
+[DB_ADm101.dome]
+from = -6
+to = 13
+wide = 10.6
+low = 10
+high = 13.4
+arch = 1.4
+paint = "hall"
+nose = [2, 0.9, 0.5]
+tail = [2, 0.9, 0.5]
+windows = {n = 6, from = -4, to = 11, wide = 2.2, low = 10.4, high = 12, paint = "glass"}
+hood = {n = 6, from = -4, to = 11, wide = 2.2, share = 0.8, paint = "glass"}
+
+# --- The coaches of the Santa Fe ----------------------------------------------
+
+[Haru-PMNV_F7-Coach]
+like = "coach"
+from = -18
+to = 25
+wide = 11.6
+paints = {wall = [146, 146, 148], roof = [146, 146, 147], red = [204, 29, 0], gold = [185, 175, 42], blue = "blue 3", band = [104, 107, 111], pane = [82, 92, 100], pale = [204, 200, 201], frame = [10, 10, 10], door = [100, 112, 122], end = [150, 150, 152]}
+bogies = {at = [-12, 18], long = 9, hub = "band"}
+body.low = 3
+body.stripe_red = {paint = "red", low = 3, high = 4}
+body.stripe_gold = {paint = "gold", low = 4, high = 5}
+body.stripe_blue = {paint = "blue", from = -12, to = 19, low = 5, high = 6}
+body.stripe_band = {paint = "band", from = -13, to = 20, low = 9, high = 11}
+body.windows = {n = 7, from = -10, to = 17, wide = 2, low = 7, high = 9, paint = "pane"}
+body.doors_rim = {at = [-15, 22], wide = 4, low = 5, high = 11, paint = "pale"}
+body.doors = {at = [-15, 22], wide = 2, low = 6, high = 10, paint = "door"}
+body.gangway = {wide = 9, low = 2.4, high = 10.8, paint = "end", door = "band"}
+body.lamps = false
+
+[Haru-PMNV_F7-Mail_Car]
+like = "Haru-PMNV_F7-Coach"
+paints.door = [56, 56, 57]
+body.stripe_blue = {from = -2, to = 4}
+
+# --- The Silver Meteor and the Silver Comet -----------------------------------
+
+[EMD_E5B_Silver_Comet]
+like = "coach"
+from = -18
+to = 24
+wide = 11.6
+wear = 0.06
+paints = {wall = [150, 153, 153], roof = [144, 141, 135], line = [140, 118, 117], band = [82, 84, 84], grille = [38, 41, 41], pale = [172, 168, 160], fan = [44, 44, 43]}
+bogies = {at = [-12, 17], long = 10, hub = "band"}
+body.low = 3
+body.stripe_top = {paint = "pale", low = 10, high = 12}
+body.stripe_band = {paint = "band", low = 7, high = 10}
+body.stripe_line = {paint = "line", low = 6, high = 7}
+body.stripe_low = {paint = "line", low = 4, high = 5}
+body.windows = {n = 5, from = -10, to = 17, wide = 4.6, low = 8, high = 10, paint = "grille"}
+body.vents = {n = 3, from = -6, to = 10, long = 4, wide = 6, high = 0.6, paint = "fan"}
+body.gangway = {wide = 8, low = 4.4, high = 10.8, paint = "band", door = "grille"}
+body.lamps = false
+
+[EMD_E5A_Silver_Meteor]
+like = "EMD_E5B_Silver_Comet"
+from = -19
+to = 26
+paints.nose = [196, 198, 196]
+body.nose = [[10, 1, 1], [7, 0.94, 0.7], [1.6, 0.8, 0.55], [0, 0.6, 0.4]]
+body.windows = {n = 4, from = -10, to = 9}
+body.stripe_nose = {paint = "nose", from = 17, to = 26, low = 8, high = 12}
+body.hood_nose = {paint = "nose", from = 16, to = 26}
+body.hood_pane = {paint = "grille", from = 16.4, to = 19, share = 0.85}
+body.gangway.ends = "tail"
+body.lamps = {low = 5, apart = 1.4, front = "white"}

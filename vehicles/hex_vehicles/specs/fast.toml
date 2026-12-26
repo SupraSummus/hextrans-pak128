@@ -1,0 +1,958 @@
+# High-speed trains in the words of `named.py`: their front, their cars and
+# their back.
+
+# --- The Velaro: ACE3, IPE3 and the Eurostar E320 -----------------------------
+
+[velaro]
+from = -22
+to = 22.6
+wide = 11.6
+paints = {white = [236, 236, 236], roof = [206, 206, 206], skirt = [188, 188, 188], light = "blue 5", blue = "blue 3", pane = [70, 70, 70], rubber = [58, 58, 60], arm = [72, 72, 74], frame = [30, 30, 30]}
+bogies = {at = [-14.5, 14.5], long = 9, high = 2, paint = "frame", hub = "frame"}
+
+[velaro.body]
+low = 1
+high = 11.6
+arch = 1
+paint = "white"
+roof = "roof"
+stripe_skirt = {paint = "skirt", low = 1, high = 3}
+stripe_light = {paint = "light", low = 3, high = 4}
+stripe_blue = {paint = "blue", low = 4, high = 5}
+gangway = {wide = 9, low = 1.4, high = 8.8, paint = "rubber", door = "frame"}
+
+["ACE3-407.2"]
+like = "velaro"
+body.windows = {n = 8, from = -17, to = 19, wide = 3.6, low = 6, high = 9, paint = "pane"}
+body.windows_door = {at = [-20.5, 21], wide = 1.2, low = 6, high = 9, paint = "pane"}
+
+["ACE3-407.7"]
+like = "ACE3-407.2"
+body.windows.from = -19
+body.windows.to = 17
+
+["ACE3-407.1"]
+like = "ACE3-407.2"
+body.windows.from = -20
+body.windows.to = 16
+body.windows_door = {at = [20]}
+body.pantograph = {at = [-17.5], long = 5, top = 16, arm = -1, paint = "arm"}
+
+["ACE3-407.3"]
+like = "ACE3-407.1"
+body.pantograph = {at = [18.5], arm = 1}
+
+["ACE3-407.8"]
+like = "ACE3-407.3"
+
+["ACE3-407.6"]
+like = "ACE3-407.3"
+body.windows.from = -16
+body.windows.to = 20
+body.windows_door.at = [-19]
+
+["ACE3-407"]
+like = "ACE3-407.2"
+from = -19
+to = 26
+bogies.at = [-11.5, 15.5]
+body.nose = [[10, 1, 1], [7, 0.97, 0.88], [2, 0.8, 0.45], [0, 0.55, 0.3]]
+body.windows = {n = 7, from = -17, to = 9}
+body.windows_door = {at = [14.5], wide = 4}
+body.hood_nose = {paint = "white", from = 16, to = 26}
+body.hood_pane = {paint = "pane", from = 17.6, to = 22.4, share = 0.75}
+body.gangway.ends = "tail"
+body.lamps = {low = 4, apart = 5, front = "yellow"}
+
+["ACE3-407.5"]
+like = "ACE3-407"
+turned = true
+body.lamps = {low = 4, apart = 5, front = false, back = "red"}
+
+["IPE3-407.2"]
+like = "velaro"
+paints.door = [92, 92, 92]
+body.stripe = {paint = "pane", low = 6, high = 10}
+body.ribs = {at = [-4.5, 3.5], wide = 1, low = 6, high = 10, paint = "white"}
+body.doors = {at = [-0.5], wide = 7, low = 3, high = 10, paint = "door"}
+
+["IPE3-407.7"]
+like = "IPE3-407.2"
+
+["IPE3-407.1"]
+like = "IPE3-407.2"
+body.pantograph = {at = [-17.5], long = 5, top = 16, arm = -1, paint = "arm"}
+
+["IPE3-407.3"]
+like = "IPE3-407.1"
+body.pantograph = {at = [18.5], arm = 1}
+
+["IPE3-407.6"]
+like = "IPE3-407.3"
+
+["IPE3-407.8"]
+like = "IPE3-407.3"
+
+["IPE3-407"]
+like = "ACE3-407"
+paints.door = [92, 92, 92]
+body.windows = {n = 4, from = -19, to = -7}
+body.windows_front = {n = 2, from = 2, to = 9, wide = 3, low = 6, high = 9, paint = "pane"}
+body.doors = {at = [-3], wide = 7, low = 3, high = 10, paint = "door"}
+
+["IPE3-407.5"]
+like = "IPE3-407"
+turned = true
+body.lamps = {low = 4, apart = 5, front = false, back = "red"}
+
+["Eurostar-E320.7"]
+like = "velaro"
+paints = {white = [203, 203, 203], roof = "blue 1", blue = "blue 3", gold = "gold 4", top = [226, 226, 226], skirt = [144, 144, 144], door = [186, 186, 186]}
+body.stripe_light = false
+body.stripe_blue = {low = 7, high = 10}
+body.stripe_gold = {paint = "gold", low = 6, high = 7}
+body.stripe_top = {paint = "top", low = 10, high = 10.6}
+body.windows = {n = 9, from = -17, to = 18, wide = 3, low = 7.6, high = 9.6, paint = "pane"}
+body.doors = {at = [-20, 20.6], wide = 3.4, low = 3, high = 10.6, paint = "door"}
+body.windows_door = {at = [-20, 20.6], wide = 1, low = 6, high = 9, paint = "pane"}
+
+["Eurostar-E320.2"]
+like = "Eurostar-E320.7"
+body.windows.from = -21
+body.doors.at = [20.6]
+body.windows_door.at = [20.6]
+
+["Eurostar-E320.10"]
+like = "Eurostar-E320.7"
+body.windows.to = 22
+body.doors.at = [-20]
+body.windows_door.at = [-20]
+
+["Eurostar-E320.3"]
+like = "Eurostar-E320.2"
+body.pantograph = {at = [-18.5], long = 5, top = 16, arm = -1, paint = "arm"}
+
+["Eurostar-E320.1"]
+like = "Eurostar-E320.7"
+body.pantograph = {at = [-18.5], long = 5, top = 16, arm = -1, paint = "arm"}
+
+["Eurostar-E320.9"]
+like = "Eurostar-E320.10"
+body.pantograph = {at = [18.5], long = 5, top = 16, arm = 1, paint = "arm"}
+
+["Eurostar-E320.14"]
+like = "Eurostar-E320.7"
+body.pantograph = {at = [18.5], long = 5, top = 16, arm = 1, paint = "arm"}
+
+["Eurostar-E320.5"]
+like = "Eurostar-E320.2"
+
+["Eurostar-E320.7.2"]
+like = "Eurostar-E320.2"
+
+["Eurostar-E320.7.5"]
+like = "Eurostar-E320.2"
+
+["Eurostar-E320.7.8"]
+like = "Eurostar-E320.2"
+
+["Eurostar-E320.4"]
+like = "Eurostar-E320.3"
+
+["Eurostar-E320.6"]
+like = "Eurostar-E320.3"
+
+["Eurostar-E320.8"]
+like = "Eurostar-E320.7"
+
+["Eurostar-E320.7.3"]
+like = "Eurostar-E320.7"
+
+["Eurostar-E320.7.6"]
+like = "Eurostar-E320.7"
+
+["Eurostar-E320.11"]
+like = "Eurostar-E320.9"
+
+["Eurostar-E320.12"]
+like = "Eurostar-E320.9"
+
+["Eurostar-E320.13"]
+like = "Eurostar-E320.10"
+
+["Eurostar-E320.7.1"]
+like = "Eurostar-E320.10"
+
+["Eurostar-E320.7.4"]
+like = "Eurostar-E320.10"
+
+["Eurostar-E320.7.7"]
+like = "Eurostar-E320.10"
+
+["Eurostar-E320"]
+like = "Eurostar-E320.7"
+to = 21.6
+paints.white = [196, 196, 196]
+bogies.at = [-14, 13]
+body.nose = [[9, 1, 1], [6, 0.97, 0.88], [1.6, 0.8, 0.45], [0, 0.6, 0.32]]
+body.stripe_blue.low = 5
+body.stripe_gold = {low = [6.4, 4, 4, 4, 4, 4], high = [7.4, 5, 5, 5, 5, 5]}
+body.windows = {n = 6, to = 4}
+body.doors = {at = [6.5], wide = 2.6}
+body.windows_door = {at = [6.5]}
+body.windows_cab = {at = [12], wide = 4, low = 6.6, high = 9.4, paint = "pane"}
+body.stripe_nose = {paint = "gold", from = 18, to = 21.6, low = 4, high = 11}
+body.hood_nose = {paint = "gold", from = 14, to = 21.6}
+body.hood_pane = {paint = "pane", from = 14, to = 19, share = 0.78}
+body.gangway.ends = "tail"
+body.lamps = {low = 4, apart = 6, front = "white"}
+
+["Eurostar-E320.15"]
+like = "Eurostar-E320"
+turned = true
+from = -23
+body.lamps = {low = 4, apart = 6, front = false, back = "red"}
+
+# --- The TGV ------------------------------------------------------------------
+
+[tgv]
+from = -21.6
+to = 25.6
+wide = 11.6
+paints = {frame = [22, 22, 22], door = [72, 72, 72], rim = [112, 112, 114], pane = [77, 77, 77], arm = [70, 70, 72]}
+bogies = {at = [-12, 16], long = 8, paint = "frame"}
+
+[tgv.body]
+low = 3
+high = 12
+arch = 1
+paint = "wall"
+roof = "roof"
+screen = {wide = 11.4, low = 1, high = 11, paint = "rim"}
+screen_door = {wide = 7, low = 2, high = 8, paint = "door"}
+
+[TGV_4400_Car]
+like = "tgv"
+paints = {wall = [128, 128, 128], roof = [122, 122, 122], blue = "blue 0", gold = "gold 0", light = [205, 205, 205]}
+body.stripe = {paint = "blue", low = 3, high = 8}
+body.stripe_light = {paint = "light", low = 11, high = 12}
+body.windows = {n = 5, from = -18.6, to = 25, wide = 7, low = 6, high = 9, paint = "pane"}
+body.doors = {at = [15.6], wide = 4, low = 3, high = 10, paint = "gold"}
+body.hood = {paint = "light", share = 0.5}
+body.hood_top = {paint = "roof", share = 0.25}
+body.screen.paint = "door"
+body.screen_door.paint = "frame"
+
+[TGV_4400]
+like = "TGV_4400_Car"
+paints = {wall = [150, 150, 150], roof = [196, 196, 196], grille = [48, 48, 48], roof_gear = [110, 110, 110]}
+body.high = 14.4
+body.nose = [[14, 1, 1], [7, 0.94, 0.66], [2, 0.75, 0.42], [0, 0.6, 0.32]]
+body.stripe_light = false
+body.windows = {n = 3, from = -19, to = 8, wide = 6, low = 8, high = 10, paint = "gold"}
+body.doors = {at = [0], wide = 14, low = 11, high = 13, paint = "grille"}
+body.hood = {paint = "roof_gear", from = -18, to = 0, share = 0.6}
+body.hood_top = {paint = "wall", from = 2, to = 10, wide = 1, n = 3, share = 1}
+body.hood_nose = {paint = "roof", from = 11.6, to = 25.6}
+body.hood_pane = {paint = "pane", from = 12.6, to = 20, share = 0.75}
+body.pantograph = {at = [-10], long = 5, top = 18.4, arm = 1, paint = "arm"}
+body.screen.ends = "tail"
+body.screen_door.ends = "tail"
+body.lamps = {low = 5, apart = 5, front = "white"}
+
+[TGV_4400_Back]
+like = "TGV_4400"
+turned = true
+body.lamps = {low = 5, apart = 5, front = false, back = "red"}
+
+["TGV_Atlantique_(Car)"]
+like = "tgv"
+paints = {wall = [138, 137, 136], roof = [66, 66, 66], blue = "blue 0", ridge = [12, 12, 12]}
+body.low = 4
+body.stripe = {paint = "blue", low = 7, high = 11}
+body.windows = {n = 6, from = -20.6, to = 22, wide = 4.6, low = 7, high = 10, paint = "pane"}
+body.hood = {paint = "ridge", share = 0.14}
+
+[TGV_Atlantique]
+like = "TGV_Atlantique_(Car)"
+paints = {bonnet = [226, 226, 226], pane = [44, 48, 50], cab = [100, 100, 100]}
+body.low = 3
+body.high = 14
+body.nose = [[21, 1, 1], [12.4, 0.97, 0.76], [2, 0.8, 0.46], [0, 0.6, 0.36]]
+body.stripe = {to = 5, low = 5, high = 10}
+body.stripe_nose = {paint = "bonnet", from = 13, to = 25.6, low = 5, high = 12}
+body.stripe_low = {paint = "wall", from = 5, to = 25.6, low = 3, high = 7}
+body.windows = {at = [-12, -3, 1], n = false, wide = 1.4, low = 6, high = 9, paint = "ridge"}
+body.hood = {share = 0.4, from = -20, to = 2}
+body.hood_nose = {paint = "bonnet", from = 13, to = 25.6}
+body.hood_line = {paint = "blue", from = 13, to = 23, share = 0.12}
+body.hood_cab = {paint = "cab", from = 5, to = 13}
+body.hood_pane = {paint = "pane", from = 6, to = 12, share = 0.75}
+body.stripe_cab = {paint = "cab", from = 6, to = 13, low = 9, high = 14}
+body.pantograph = {at = [-5], long = 5, top = 18, arm = 1, paint = "arm"}
+body.screen.ends = "tail"
+body.screen_door.ends = "tail"
+body.lamps = {low = 6, apart = 5, front = "white"}
+
+["TGV_Atlantique_(Back)"]
+like = "TGV_Atlantique"
+turned = true
+body.lamps = {low = 6, apart = 5, front = false, back = "red"}
+
+[TGV_Post_Car_B]
+like = "tgv"
+paints = {wall = "gold 0", roof = [94, 94, 98], ridge = [8, 8, 8]}
+body.stripe = {paint = "ridge", low = 8, high = 9}
+body.stripe_low = {paint = "ridge", from = -20, to = -11, low = 4, high = 5}
+body.doors = {at = [-16.6, 20], wide = 5, low = 10, high = 11, paint = "ridge"}
+body.hood = {paint = "ridge", share = 0.15}
+body.hood_ends = {paint = "ridge", from = -21.6, to = 25.6, wide = 1, n = 2}
+
+[TGV_Post_Car_A]
+like = "TGV_Post_Car_B"
+paints.letters = [124, 124, 126]
+body.stripe = {low = 3.6, high = 9}
+body.stripe_low = {from = -21.6, to = 25.6, low = 11, high = 12, paint = "roof"}
+body.doors = false
+body.word = {text = "LA POSTE", at = -0.5, low = 4, paint = "letters"}
+
+[TGV_Post]
+like = "TGV_Atlantique"
+paints = {wall = "gold 0", roof = [6, 6, 6], blue = [6, 6, 6], bonnet = "gold 3", cab = [30, 30, 30], pane = [62, 62, 62]}
+body.high = 13
+body.stripe = {to = 3, low = 4, high = 9}
+body.windows = false
+body.hood_line = false
+
+[TGV_Post_Back]
+like = "TGV_Post"
+turned = true
+body.lamps = {low = 6, apart = 5, front = false, back = "red"}
+
+# --- The Eurostar -------------------------------------------------------------
+
+["BR-373_Car"]
+like = "tgv"
+paints = {wall = [128, 128, 130], roof = "blue 0", gold = "gold 1", pale = [160, 158, 152], light = "blue 2", post = [205, 210, 214], black = [6, 6, 6]}
+body.stripe_gold = {paint = "gold", low = 3, high = 4}
+body.stripe_top = {paint = "pale", low = 11, high = 12}
+body.windows = {n = 3, from = -20, to = 16, wide = 9, low = 6, high = 9, paint = "pane"}
+body.doors = {at = [20], wide = 6, low = 3, high = 11, paint = "pane"}
+body.hood = {paint = "arm", share = 0.14}
+body.hood_posts = {paint = "post", at = [-11.4, 14.4], wide = 1}
+body.hood_joint = {paint = "black", at = [1.6], wide = 2.6}
+
+["BR-373_FrontCar"]
+like = "BR-373_Car"
+body.windows = {n = 3, from = -20, to = 7, wide = 7}
+body.doors = {at = [17], wide = 16, low = 4}
+
+["BR-373_BackCar"]
+like = "BR-373_FrontCar"
+turned = true
+
+["BR-373_Eurostar"]
+like = "BR-373_Car"
+paints = {bright = "gold 6"}
+bogies.at = [-13, 13]
+body.high = 12.4
+body.nose = [[14, 1, 1], [8, 0.95, 0.76], [2, 0.78, 0.45], [0, 0.6, 0.34]]
+body.windows = false
+body.doors = {at = [-6.6], wide = 26, low = 4.4, high = 10}
+body.doors_cab = {at = [8.6], wide = 2.4, low = 5, high = 10, paint = "black"}
+body.hood = {from = -18, to = 0, share = 0.4}
+body.hood_posts = false
+body.hood_joint = false
+body.hood_nose = {paint = "bright", from = 12, to = 25.6}
+body.hood_blue = {paint = "roof", from = 11, to = 21, share = 0.8}
+body.hood_pane = {paint = "pane", from = 15, to = 20.6, share = 0.6}
+body.stripe_nose = {paint = "bright", from = 20, to = 25.6, low = 5, high = 10}
+body.pantograph = {at = [-17], long = 5, top = 16.4, arm = 1, paint = "arm"}
+body.screen.ends = "tail"
+body.screen_door.ends = "tail"
+body.lamps = {low = 4, apart = 6, front = "white"}
+
+["BR-373_Back"]
+like = "BR-373_Eurostar"
+turned = true
+body.lamps = {low = 4, apart = 6, front = false, back = "red"}
+
+# --- Haru's 373 ---------------------------------------------------------------
+
+["Haru-373_car"]
+like = "tgv"
+from = -20
+to = 24.6
+paints = {wall = [112, 112, 112], roof = [86, 86, 86], blue = "blue 4", white = [215, 215, 215], band = [86, 72, 64], light = [150, 150, 150]}
+bogies.at = [-11, 18]
+body.low = 2
+body.stripe = {paint = "blue", low = 4, high = 5}
+body.stripe_band = {paint = "band", low = 6, high = 9}
+body.stripe_white = {paint = "white", low = 10, high = 11}
+body.windows = {n = 9, from = -18, to = 24, wide = 3, low = 6, high = 9, paint = "pane"}
+body.vents = {at = [3], long = 14, wide = 6, high = 0.8, paint = "light"}
+body.vents_side = {at = [-11, 17], long = 6, wide = 5, high = 0.5, paint = "wall"}
+body.screen = false
+body.screen_door = false
+body.gangway = {wide = 9, low = 2.4, high = 8.8, paint = "rim", door = "door"}
+
+["Haru-373"]
+like = "Haru-373_car"
+to = 25.6
+paints.arm = [74, 60, 60]
+body.nose = [[5, 1, 1], [1, 0.9, 0.7], [0, 0.8, 0.5]]
+body.stripe_nose = {paint = "white", from = 20, to = 25.6, low = 2, high = 12}
+body.hood_nose = {paint = "white", from = 20, to = 25.6}
+body.vents_side.at = [17]
+body.pantograph = {at = [-14], long = 5, top = 17, arm = 1, paint = "arm"}
+body.gangway.ends = "tail"
+body.screen_pane = {ends = "nose", wide = 9.4, low = 6, high = 9.6, paint = "frame"}
+body.lamps = {low = 4, apart = 6, front = "white"}
+
+["Haru-373_tail"]
+like = "Haru-373"
+turned = true
+body.pantograph = false
+body.lamps = {low = 4, apart = 6, front = false, back = "red"}
+
+# --- The ACE of Haru ----------------------------------------------------------
+
+[ACE2_Waggon1]
+from = -19.4
+to = 26
+wide = 11.6
+paints = {white = [204, 204, 204], light = "blue 5", blue = "blue 3", skirt = [168, 168, 168], pane = [70, 70, 70], rubber = [96, 96, 98], door = [66, 67, 69], frame = [14, 14, 14], arm = [66, 70, 72]}
+bogies = {at = [-11.5, 18.5], long = 8, high = 2, paint = "frame", hub = "frame"}
+
+[ACE2_Waggon1.body]
+low = 1
+high = 11.6
+arch = 1
+paint = "white"
+stripe_skirt = {paint = "skirt", low = 1, high = 2.4}
+stripe_light = {paint = "light", low = 3, high = 4}
+stripe_blue = {paint = "blue", low = 4, high = 5}
+windows = {n = 8, from = -14, to = 21, wide = 4, low = 6, high = 9, paint = "pane"}
+windows_door = {at = [-16.6, 23.4], wide = 1.2, low = 6, high = 9, paint = "pane"}
+gangway = {wide = 9, low = 0.4, high = 10.8, paint = "frame", door = "rubber"}
+
+[Haru-ACE1_Waggon1]
+like = "ACE2_Waggon1"
+
+[ACE2_Waggon2]
+like = "ACE2_Waggon1"
+body.stripe_mark = {paint = "light", from = 2, to = 11, low = 6.6, high = 8}
+body.windows_front = {n = 2, from = 11, to = 21, wide = 4.4, low = 6, high = 9, paint = "pane"}
+body.windows = {n = 3, from = -14, to = -1, wide = 3.8}
+
+[Haru-ACE1_Waggon2]
+like = "ACE2_Waggon2"
+body.high = 13
+body.windows_high = {at = [-11, -6, 14, 18.4], wide = 3.6, low = 10.6, high = 12, paint = "pane"}
+
+[ACE2_Waggon3]
+like = "ACE2_Waggon1"
+body.windows = {at = [-11.6, -6.4, 1.6, 5.6, 13.4, 18.6], n = false, wide = 1.4}
+
+[Haru-ACE1_Waggon3]
+like = "ACE2_Waggon3"
+
+[ACE2_CabHead]
+like = "ACE2_Waggon1"
+bogies.at = [-12, 12]
+body.nose = [[12, 1, 1], [8, 0.95, 0.88], [2, 0.75, 0.45], [0, 0.55, 0.3]]
+body.windows = {n = 6, to = 9}
+body.windows_door.at = [-16.6]
+body.windows_cab = {at = [14.4], wide = 2, low = 7.6, high = 9, paint = "frame"}
+body.hood_pane = {paint = "frame", from = 17, to = 21, share = 0.7}
+body.gangway.ends = "tail"
+body.lamps = {low = 4, apart = 5, front = "yellow"}
+
+[ACE2_CabTail]
+like = "ACE2_CabHead"
+turned = true
+body.lamps = {low = 4, apart = 5, front = false, back = "red"}
+
+[ACE2_PowerHead]
+like = "ACE2_CabHead"
+paints = {gear = [116, 115, 113], mark = [180, 178, 174]}
+body.windows = {at = [-14, -10.6, 7.4, 10.6], n = false, wide = 2, low = 8, high = 10}
+body.windows_door = false
+body.stripe_mark = {paint = "mark", from = -5, to = 2, low = 6, high = 9.4}
+body.stripe_gear = {paint = "gear", from = -17, to = 12, low = 11, high = 12}
+body.hood_gear = {paint = "gear", from = -17, to = 2, share = 1}
+body.hood_front = {paint = "gear", from = 4, to = 12, share = 1}
+body.pantograph = {at = [-14], long = 6, top = 17, arm = 1, paint = "arm"}
+body.lamps.front = "white"
+
+[Haru-ACE1_Head]
+like = "ACE2_PowerHead"
+
+[ACE2_PowerTail]
+like = "ACE2_PowerHead"
+turned = true
+body.lamps = {low = 4, apart = 5, front = false, back = "red"}
+
+[Haru-ACE1_Tail]
+like = "ACE2_PowerTail"
+turned = true
+
+# --- The X2000 ----------------------------------------------------------------
+
+[Haru-X2000_mid]
+like = "ACE2_Waggon1"
+paints = {wall = [108, 108, 108], roof = [146, 146, 146], light = "blue 6", white = [232, 232, 232], band = [53, 53, 53], rubber = [84, 84, 86], knob = [106, 106, 106]}
+body.paint = "wall"
+body.roof = "roof"
+body.stripe_skirt.paint = "band"
+body.stripe_light = {low = 4.6, high = 10}
+body.stripe_blue = {paint = "band", from = -17, to = 24, low = 5.6, high = 8}
+body.stripe_white = {paint = "white", low = 10, high = 11}
+body.windows = {n = 12, wide = 1.6, to = 21, low = 5.6, high = 8}
+body.windows_door = false
+body.vents = {n = 6, from = -14, to = 22, long = 1, wide = 1, high = 0.6, paint = "knob"}
+
+[Haru-X2000]
+like = "Haru-X2000_mid"
+paints = {arm = [80, 30, 30], gear = [122, 118, 118], pane = [56, 56, 56]}
+bogies.at = [-9, 13]
+body.nose = [[12, 1, 1], [6, 0.94, 0.86], [1.4, 0.8, 0.42], [0, 0.6, 0.3]]
+body.stripe_blue.to = 16
+body.windows.to = 14
+body.stripe_nose = {paint = "white", from = 13, to = 26, low = [10, 3], high = [12, 6]}
+body.hood_nose = {paint = "white", from = 13, to = 26}
+body.hood_pane = {paint = "pane", from = 19, to = 25.6, share = 0.72}
+body.hood_gear = {paint = "gear", from = -17, to = 0, share = 0.9}
+body.vents = false
+body.pantograph = {at = [-12], long = 7, top = 16.4, arm = 1, paint = "arm"}
+body.gangway.ends = "tail"
+body.lamps = {low = 6, apart = 4, front = "yellow"}
+
+[Haru-X2000_rear]
+like = "Haru-X2000"
+turned = true
+body.pantograph = false
+body.hood_gear = false
+body.lamps = {low = 6, apart = 4, front = false, back = "red"}
+
+# --- The Shinkansen 700 -------------------------------------------------------
+
+["JR_700_Shinkansen_HRS_(Middle_Section)_PC"]
+from = -24
+to = 33.6
+wide = 11.6
+paints = {white = [186, 186, 186], roof = [150, 150, 150], band = [28, 28, 28], blue = "blue 5", pane = [87, 101, 111], sill = [123, 123, 123], light = [186, 186, 186], sign = [226, 40, 30], door = [140, 146, 150], frame = [18, 18, 18], rubber = [120, 120, 120]}
+bogies = {at = [-14, 23], long = 9, high = 2, paint = "frame", hub = "frame"}
+
+["JR_700_Shinkansen_HRS_(Middle_Section)_PC".body]
+low = 1
+high = 12.6
+arch = 1.5
+paint = "white"
+roof = "roof"
+stripe_sill = {paint = "sill", low = 1, high = 2}
+stripe_band = {paint = "band", low = 5, high = 8}
+stripe_blue = {paint = "blue", low = 4, high = 5}
+windows = {n = 12, from = -16, to = 26, wide = 2.4, low = 5.6, high = 7.6, paint = "pane"}
+doors = {at = [-20, 30], wide = 2, low = 2, high = 8, paint = "door"}
+doors_sign = {at = [-16, -10.6, 25.6], wide = 2, low = 9, high = 10, paint = "sign"}
+hood = {paint = "light", share = 0.7}
+hood_ridge = {paint = "roof", share = 0.35}
+screen = {wide = 9, low = 1, high = 9, paint = "rubber"}
+screen_door = {wide = 3, low = 2, high = 6, paint = "band"}
+
+["JR_700_Shinkansen_HRS_(Pantograph_I)_PC"]
+like = "JR_700_Shinkansen_HRS_(Middle_Section)_PC"
+paints = {arm = [56, 38, 38], shield = [150, 150, 150]}
+shield = {from = -21, to = 7, wide = 9, low = 11, high = 14.6, paint = "shield", nose = [7, 0.9, 0.4], tail = [7, 0.9, 0.4], hood = {paint = "arm", from = -11, to = -3, share = 0.6}, pantograph = {at = [-8], long = 6, top = 20, arm = -1, paint = "arm"}}
+
+["JR_700_Shinkansen_HRS_(Pantograph_II)_PC"]
+like = "JR_700_Shinkansen_HRS_(Pantograph_I)_PC"
+turned = true
+
+["JR_700_Series_Shinkansen_Hikari_Rail_Star_(PC)"]
+like = "JR_700_Shinkansen_HRS_(Middle_Section)_PC"
+to = 42
+body.nose = [[24, 1, 1], [8, 0.92, 0.55], [2, 0.7, 0.36], [0, 0.4, 0.26]]
+body.stripe_band.to = 12
+body.stripe_blue.to = 12
+body.windows = {n = 8, to = 11}
+body.doors.at = [-14, 17]
+body.doors_sign.at = [-20, -12, 11.6]
+body.hood = {to = 19}
+body.hood_ridge = {to = 17}
+body.hood_nose = {paint = "white", from = 19, to = 42}
+body.hood_pane = {paint = "band", from = 19, to = 35, share = 0.72}
+body.hood_glass = {paint = "pane", from = 24, to = 29, share = 0.4}
+body.screen.ends = "tail"
+body.screen_door.ends = "tail"
+
+["JR_700_Shinkansen_HRS_(Tailcar)_PC"]
+like = "JR_700_Series_Shinkansen_Hikari_Rail_Star_(PC)"
+turned = true
+from = -33
+to = 33.6
+bogies.at = [-23, 14]
+body.stripe_band.to = 3
+body.stripe_blue.to = 3
+body.windows = {n = 8, from = -24, to = 2}
+body.doors.at = [-29, 7]
+body.doors_sign.at = [-21, 2]
+body.hood.to = 8
+body.hood_ridge.to = 6
+body.hood_nose = {from = 10, to = 33.6}
+body.hood_pane = {from = 10, to = 26}
+body.hood_glass = {from = 15, to = 20}
+body.lamps = {low = 7, apart = 4, back = "red"}
+
+# --- The Komachi --------------------------------------------------------------
+
+["Haru_E3_KOMACHI_(Trailer)"]
+like = "ACE2_Waggon1"
+paints = {roof = [110, 110, 112], blue = "blue 4", skirt = [112, 112, 108], edge = [160, 160, 160], sign = [200, 90, 84]}
+bogies.at = [-12, 18]
+body.high = 12
+body.roof = "roof"
+body.stripe_skirt = {high = 3}
+body.stripe_light = {paint = "blue"}
+body.stripe_blue = false
+body.windows = {n = 9, from = -15, to = 17, wide = 2.4, low = 5, high = 8}
+body.windows_door = {at = [-18, 20], wide = 1}
+body.doors_sign = {at = [22], wide = 2, low = 9, high = 10, paint = "sign"}
+body.hood = {paint = "edge", from = -19.4, to = -10}
+
+["Haru_E3_KOMACHI_(mid)"]
+like = "Haru_E3_KOMACHI_(Trailer)"
+body.hood = {from = 11, to = 26}
+body.pantograph = {at = [20], long = 6, top = 15, arm = 1, paint = "blue"}
+
+[Haru_E3_KOMACHI]
+like = "Haru_E3_KOMACHI_(Trailer)"
+bogies.at = [-13, 13]
+paints.dark = [38, 38, 38]
+body.nose = [[13, 1, 1], [8, 0.95, 0.88], [2, 0.75, 0.45], [0, 0.5, 0.3]]
+body.windows = {n = 6, from = -14, to = 9}
+body.windows_door.at = [12]
+body.doors_sign = false
+body.hood = {paint = "white", from = 8, to = 26}
+body.hood_pane = {paint = "dark", from = 12.4, to = 25, share = 0.8}
+body.gangway.ends = "tail"
+body.lamps = {low = 4, apart = 5, front = "yellow"}
+
+["Haru_E3_KOMACHI_(rear)"]
+like = "Haru_E3_KOMACHI"
+turned = true
+from = -20.4
+body.lamps = {low = 4, apart = 5, front = false, back = "red"}
+
+# --- The Thunder --------------------------------------------------------------
+
+["Thunder_(waggon)"]
+from = -21
+to = 26
+wide = 11.6
+paints = {sill = [38, 48, 78], white = [214, 228, 236], violet = [82, 86, 184], pane = [127, 155, 241], post = [115, 130, 214], roof = [66, 76, 108], ridge = [40, 48, 78], end = [16, 18, 26], door = [150, 154, 172]}
+
+["Thunder_(waggon)".body]
+low = 0
+high = 11.4
+paint = "sill"
+roof = "roof"
+stripe = {paint = "violet", low = 4, high = 11}
+stripe_low = {paint = "white", low = 4, high = 5}
+stripe_top = {paint = "white", low = 9.4, high = 10.6}
+stripe_pane = {paint = "pane", low = 5, high = 9}
+windows = {n = 6, from = -14, to = 22, wide = 1.4, low = 5.6, high = 8.4, paint = "post"}
+hood = {paint = "ridge", share = 0.6}
+hood_ridge = {paint = "roof", share = 0.25}
+screen = {wide = 9, low = 0, high = 8, paint = "end"}
+screen_door = {wide = 3.4, low = 1, high = 6, paint = "door"}
+
+["Thunder_(mail)"]
+like = "Thunder_(waggon)"
+body.stripe_pane.paint = "violet"
+body.windows = {at = [-4, -1.6, 6.4, 8.8], n = false, low = 4, high = 10, paint = "white"}
+
+["Thunder_(front_engine)"]
+like = "Thunder_(waggon)"
+paints = {arm = [66, 199, 255], light = [172, 180, 200]}
+body.nose = [[30, 1, 1], [20, 0.96, 0.9], [8, 0.8, 0.55], [2, 0.6, 0.25], [0, 0.4, 0.12]]
+body.stripe_pane.paint = "violet"
+body.stripe_low = {low = [4, 4, 4, 3, 1], high = [5, 5, 5, 4, 2]}
+body.stripe_top = {low = [9.4, 9.2, 8, 5, 2], high = [10.6, 10.2, 9, 6, 3]}
+body.stripe = {high = [11, 11, 10, 7, 3]}
+body.windows = false
+body.hood_light = {paint = "light", from = 2, to = 23, share = 0.5}
+body.hood_top = {paint = "roof", from = -4, to = 26, share = 0.25}
+body.pantograph = {at = [-9], long = 7, top = 13.6, arm = 1, paint = "arm"}
+body.screen.ends = "tail"
+body.screen_door.ends = "tail"
+body.lamps = {low = 2, apart = 4, front = "yellow"}
+
+["Thunder_(rear_engine)"]
+like = "Thunder_(front_engine)"
+turned = true
+body.lamps = {low = 2, apart = 4, front = false, back = "red"}
+
+# --- The Thunder 2 and the Tigress --------------------------------------------
+
+[RVg_Thunder_2_wagon]
+from = -24
+to = 22
+wide = 11.6
+paints = {wall = [32, 35, 46], band = [22, 22, 22], line = [160, 160, 153], roof = [66, 76, 114], ridge = [42, 42, 44], knob = [76, 76, 72], pane = [87, 95, 104], sill = [58, 64, 84], frame = [18, 18, 18], arm = [214, 214, 206]}
+bogies = {at = [-15, 13], long = 9, high = 2, paint = "frame", hub = "arm"}
+
+[RVg_Thunder_2_wagon.body]
+low = 1
+high = 11.8
+arch = 1
+paint = "wall"
+roof = "roof"
+stripe = {paint = "band", low = 5, high = 8}
+stripe_low = {paint = "sill", low = 4, high = 5}
+stripe_line = {paint = "line", low = 9, high = 10}
+windows = {n = 6, from = -15, to = 17, wide = 2.8, low = 5.4, high = 8, paint = "pane"}
+hood = {paint = "ridge", share = 0.7}
+vents = {n = 9, from = -21, to = 20, long = 2, wide = 1.6, high = 0.3, apart = 4, paint = "knob"}
+gangway = {wide = 9, low = 1.4, high = 10.8, paint = "frame"}
+
+[RVg_Thunder_2_post]
+like = "RVg_Thunder_2_wagon"
+body.windows = {at = [-19, -15, -10, -5, 10, 15, 20], n = false}
+body.stripe_low.to = 3
+
+[RVg_Thunder_2]
+like = "RVg_Thunder_2_wagon"
+paints = {white = [214, 214, 206]}
+body.high = 12.4
+body.nose = [[23, 1, 1], [14, 0.97, 0.9], [6, 0.82, 0.62], [1, 0.62, 0.36], [0, 0.5, 0.26]]
+body.stripe = {to = -4}
+body.stripe_low = false
+body.stripe_line = {to = 14, low = [10, 10, 9, 6], high = [11, 11, 10, 7]}
+body.windows = {n = 3, from = -20, to = -5}
+body.hood = {paint = "white", from = -17, to = 8, share = 0.6}
+body.hood_nose = {paint = "white", from = 15, to = 20, share = 0.5}
+body.hood_pane = {paint = "band", from = 8, to = 14, share = 0.7}
+body.vents = false
+body.pantograph = {at = [-19], long = 6, top = 19, arm = 1, paint = "arm"}
+body.gangway.ends = "tail"
+body.lamps = {low = 2, apart = 4, front = "yellow"}
+
+[RVg_Thunder_2_Back]
+like = "RVg_Thunder_2"
+turned = true
+from = -25
+body.lamps = {low = 2, apart = 4, front = false, back = "red"}
+
+[RVg_Tigress_wagon]
+like = "RVg_Thunder_2_wagon"
+paints = {roof = [240, 122, 34], line = [118, 66, 32], ridge = [150, 76, 14], sill = [104, 58, 28], trough = [40, 40, 40], blue = [40, 48, 80]}
+body.high = 13.4
+body.stripe_line = {paint = "blue", low = 9, high = 11}
+body.stripe_low = {low = 3.6}
+body.windows = {n = 7}
+body.hood = {share = 0.72}
+body.hood_trough = {paint = "trough", share = 0.45}
+
+[RVg_Tigress_post]
+like = "RVg_Tigress_wagon"
+body.windows = {at = [-19, -14, -10, 6, 15], n = false}
+body.stripe_low.to = 1
+
+[RVg_Tigress]
+like = "RVg_Tigress_wagon"
+to = 24
+body.high = 13.6
+body.nose = [[21, 1, 1], [13, 0.97, 0.9], [5, 0.84, 0.62], [1, 0.62, 0.4], [0, 0.5, 0.3]]
+body.stripe = {to = 0}
+body.stripe_low.to = 0
+body.stripe_line = {to = 20, low = [9, 9, 8, 3], high = [11, 11, 10, 8]}
+body.stripe_panel = {paint = "ridge", from = 5, to = 13, low = 4, high = 7.4}
+body.windows = {n = 3, from = -20, to = -5}
+body.hood = {to = 20}
+body.hood_trough = {paint = "blue", to = 22, share = 0.5}
+body.hood_nose = {paint = "roof", from = 17, to = 23, share = 0.8}
+body.vents = false
+body.pantograph = {at = [-19], long = 6, top = 20, arm = 1, paint = "arm"}
+body.gangway.ends = "tail"
+body.lamps = {low = 2, apart = 4, front = "yellow"}
+
+[RVg_Tigress_Back]
+like = "RVg_Tigress"
+turned = true
+body.lamps = {low = 2, apart = 4, front = false, back = "red"}
+
+# --- The M1 -------------------------------------------------------------------
+
+[RVg_M1_waggon]
+from = -23
+to = 21
+wide = 11.6
+paints = {wall = [152, 155, 155], roof = [168, 60, 34], line = [118, 38, 20], band = [116, 133, 130], low = [124, 126, 126], pane = [26, 26, 26], rim = [134, 128, 126], door = [66, 68, 68], frame = [16, 16, 16]}
+bogies = {at = [-15, 13], long = 9, high = 2, paint = "frame", hub = "frame"}
+
+[RVg_M1_waggon.body]
+low = 1
+high = 11.4
+paint = "wall"
+roof = "roof"
+stripe_low = {paint = "low", low = 1, high = 3}
+stripe = {paint = "band", low = 6, high = 8}
+windows = {n = 10, from = -20, to = 20, wide = 2, low = 6, high = 8, paint = "pane"}
+hood = {paint = "line", share = 0.6}
+hood_mid = {paint = "roof", share = 0.5}
+hood_ridge = {paint = "line", share = 0.1}
+gangway = {wide = 9, low = 0.4, high = 10.8, paint = "frame", door = "door"}
+
+[RVg_M1]
+like = "RVg_M1_waggon"
+from = -24
+to = 25
+paints = {gold = [236, 208, 72], black = [10, 10, 10], glass = [150, 168, 168], arm = [70, 72, 72]}
+bogies.at = [-15, 9]
+body.nose = [[16, 1, 1], [9, 0.96, 0.95], [1.6, 0.8, 0.5], [0, 0.65, 0.3]]
+body.windows = {n = 6, to = 5}
+body.stripe.to = 6
+body.stripe_nose = {paint = "roof", from = 11, to = 25, low = [11, 1], high = [12, 9]}
+body.stripe_gold = {paint = "gold", from = 10, to = 24, low = [11, 6], high = [12, 7]}
+body.hood = false
+body.hood_ridge = false
+body.hood_mid = {paint = "gold", from = -2, to = 8, share = 1}
+body.hood_nose = {paint = "gold", from = 14, to = 24, share = 0.94}
+body.hood_black = {paint = "black", from = 8, to = 20, share = 0.7}
+body.hood_pane = {paint = "glass", from = 18, to = 24, share = 0.6}
+body.vents = {at = [6], long = 4, wide = 8, high = 0.8, paint = "gold"}
+body.pantograph = {at = [-21], long = 7, top = 23, arm = -1, paint = "arm"}
+body.gangway.ends = "tail"
+
+[RVg_M1_tail]
+like = "RVg_M1"
+turned = true
+body.lamps = {low = 4, apart = 6, back = "red"}
+
+# --- The Spike ----------------------------------------------------------------
+
+[RVg_Spike_Duplex_waggon]
+from = -20.6
+to = 26
+wide = 11.6
+paints = {blue = [52, 62, 104], white = [226, 230, 229], grey = [166, 169, 169], pane = [112, 127, 127], frame = [30, 30, 30], ridge = [88, 87, 85]}
+bogies = {at = [-13, 18], long = 9, high = 2.4, paint = "frame", hub = "frame"}
+sill = {low = 1, high = 3, wide = 10, paint = "frame"}
+
+[RVg_Spike_Duplex_waggon.body]
+low = 3
+high = 13.8
+arch = 1
+paint = "blue"
+roof = "white"
+stripe = {paint = "grey", low = 9, high = 14}
+windows = {n = 7, from = -14, to = 21, wide = 3.6, low = 10, high = 12, paint = "pane"}
+windows_low = {n = 7, from = -14, to = 21, wide = 3.6, low = 3.4, high = 5.6, paint = "pane"}
+hood = {paint = "ridge", share = 0.2}
+screen = {wide = 6, low = 1, high = 6, paint = "frame"}
+
+[RVg_Spike_Duplex]
+like = "RVg_Spike_Duplex_waggon"
+from = -31
+to = 27.6
+paints = {roof = [204, 207, 206], panel = [60, 72, 116], arm = [70, 72, 72], line = [92, 92, 92]}
+bogies.at = [-22, 8]
+sill.to = 20
+body.roof = "roof"
+body.nose = [[14, 1, 1], [8, 0.95, 0.76], [2, 0.76, 0.45], [0, 0.6, 0.35]]
+body.windows = {n = 12, from = -29, to = 12, wide = 2, low = 5, high = 8, paint = "panel"}
+body.windows_low = {n = 1, from = -10, to = 7, wide = 17, low = 11, high = 12, paint = "line"}
+body.hood = {paint = "line", n = 3, from = -8, to = 8, wide = 4, share = 0.7}
+body.hood_mid = {paint = "roof", share = 0.5}
+body.hood_well = {paint = "ridge", from = -30, to = -19, share = 0.8}
+body.hood_pane = {paint = "pane", from = 15, to = 26, share = 0.6}
+body.pantograph = {at = [-23], long = 8, top = 22, arm = -1, paint = "arm"}
+body.screen = {ends = "tail", wide = 10, high = 9}
+
+[RVg_Spike_Duplex_tail]
+like = "RVg_Spike_Duplex"
+turned = true
+body.lamps = {low = 4, apart = 6, back = "red"}
+
+# --- The R-100 and the P-100 --------------------------------------------------
+
+["RVg_R-100_(carriage)"]
+from = -21.4
+to = 25
+wide = 11.6
+paints = {white = [186, 184, 178], roof = [222, 220, 214], line = [226, 190, 174], band = [74, 82, 81], orange = [210, 102, 46], frame = [36, 36, 36], pane = [106, 116, 116]}
+bogies = {at = [-13, 17], long = 9, high = 2, paint = "frame", hub = "frame"}
+
+["RVg_R-100_(carriage)".body]
+low = 1
+high = 11.6
+arch = 1
+paint = "white"
+roof = "roof"
+stripe = {paint = "line", low = 4, high = 11}
+stripe_band = {paint = "band", low = 5, high = 9}
+doors = {at = [2.6], wide = 2.6, low = 2, high = 11, paint = "orange"}
+screen = {wide = 9, low = 2, high = 9, paint = "frame"}
+
+["RVg_R-100_(mail)"]
+like = "RVg_R-100_(carriage)"
+body.stripe_band = {paint = "orange"}
+
+["RVg_R-100_(front_engine)"]
+like = "RVg_R-100_(carriage)"
+from = -31
+to = 24
+bogies.at = [-23, 4]
+body.nose = [[9, 1, 1], [5, 0.96, 0.9], [0.6, 0.82, 0.5], [0, 0.7, 0.36]]
+body.stripe_nose = {paint = "orange", from = 11, to = 24, low = 5, high = 9}
+body.doors.at = [-14.6]
+body.hood = {paint = "frame", at = [-25, -18, 2, 9], wide = 3, share = 0.5}
+body.hood_pane = {paint = "pane", from = 16.6, to = 23.4, share = 0.7}
+body.screen.ends = "tail"
+body.lamps = {low = 3, apart = 6, front = "white"}
+
+["RVg_R-100_(rear_engine)"]
+like = "RVg_R-100_(front_engine)"
+turned = true
+body.lamps = {low = 3, apart = 6, front = false, back = "red"}
+
+["Evil_P-100_(carriage)"]
+from = -20.6
+to = 23
+wide = 11
+wear = 0.05
+paints = {wall = [102, 110, 113], roof = [74, 73, 70], line = [145, 149, 145], band = [94, 104, 110], frame = [54, 53, 51], pane = [74, 75, 76], knob = [96, 96, 92]}
+bogies = {at = [-12.5, 18], long = 9, paint = "frame", hub = "frame"}
+
+["Evil_P-100_(carriage)".body]
+low = 2
+high = 11.8
+arch = 1
+paint = "wall"
+roof = "roof"
+stripe = {paint = "line", from = -17, to = 22, low = 5, high = 6}
+stripe_pane = {paint = "line", from = -16, to = 20, low = 7, high = 10}
+windows = {n = 8, from = -15, to = 19, wide = 3.6, low = 7.6, high = 10, paint = "pane"}
+vents = {n = 10, from = -18, to = 23, long = 1, wide = 1, high = 0.4, apart = 4, paint = "knob"}
+gangway = {wide = 9, low = 1.4, high = 9.8, paint = "frame"}
+
+["Evil_P-100_(mail)"]
+like = "Evil_P-100_(carriage)"
+body.windows = {n = 4}
+
+["Evil_P-100_(front_engine)"]
+like = "Evil_P-100_(mail)"
+paints = {gold = [226, 188, 76], white = [230, 226, 206]}
+body.gangway.ends = "tail"
+body.screen_gold = {ends = "nose", wide = 11, low = 2, high = 11, paint = "gold"}
+body.screen_pane = {ends = "nose", wide = 7.4, low = 6, high = 9.6, paint = "pane"}
+body.lamps = {low = 3, apart = 8, front = "white"}
+
+["Evil_P-100_(rear_engine)"]
+like = "Evil_P-100_(front_engine)"
+turned = true
+from = -19.6
+to = 23
+body.lamps = {low = 3, apart = 8, front = false, back = "red"}

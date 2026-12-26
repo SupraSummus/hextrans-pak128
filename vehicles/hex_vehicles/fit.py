@@ -24,11 +24,10 @@ from tools.threed.old_sheets import Directory
 from tools.threed.special_colours import LAMPS, LAMP_RED as RED, PLAYER
 from tools.threed.sprite_diff import drawn_views
 
-from . import heads, kinds, parts
-from .kinds import ACROSS, ORDERS
+from . import parts
+from .kinds import ACROSS, ORDERS, STARTS
 from .scene import FAMILIES, HERE, TABLES
 
-STARTS = kinds.STARTS | heads.STARTS
 SKY = -1000.0
 HEADS = [c for c in LAMPS if len(set(c)) > 1 and c != RED]
 LIGHT = {"side_away": 0.85, "side_facing": 1.05,
@@ -76,10 +75,7 @@ def start(kind, views) -> tuple[dict, dict]:
     """The measures to begin with, and how far each may go."""
     if kind not in STARTS:
         return LIGHT, dict.fromkeys(LIGHT, 0.4)
-    # The two sides are not drawn in one place.  A head is placed by the
-    # one that `measure.py` places the coaches behind it by.
-    side = views["sw"][:, ::-1] if kind in heads.STARTS or "ne" not in views \
-        else views["ne"]
+    side = views["ne"] if "ne" in views else views["sw"][:, ::-1]
     side, end = (view[..., 3] > 0 for view in (side, views["se"]))
     xs, ys = (np.nonzero(side.any(k))[0] for k in (0, 1))
     s0, s1 = (int(x) - side.shape[1] // 2 for x in (xs[0], xs[-1] + 1))
@@ -92,8 +88,6 @@ def start(kind, views) -> tuple[dict, dict]:
           "wheel": wheel, "sill": 1.5}
     reach = {**dict.fromkeys(at, 1.0), **dict.fromkeys(along, 4.0),
              "wheel": 0.5}
-    if kind in heads.STARTS:      # its coats are counted from them
-        reach |= {"tail": 0, "nose": 0, "wide": 0}
     return ({k: round(2 * v) / 2 for k, v in at.items()} | LIGHT,
             reach | dict.fromkeys(LIGHT, 0.4))
 

@@ -128,9 +128,6 @@ VEHICLES = {
     "MTAB_Dm_Back": Mended(arms=((-12, -5, 18.8, "diamond", (89, 5, 5)),)),
     "EM400_1": Mended(arms=((-17, -8, 15.7, "diamond", (115, 9, 9)),
                             (15, 24, 15.7, "diamond", (115, 9, 9)))),
-    "SMC_XT-300_Toasted_Duck": Mended(arms=(
-        (14, 18, 17.5, "behind", (180, 22, 20)),
-        (-13, -8, 14, "diamond", (180, 22, 20)))),
     # Faces.
     "T_109A": Mended(front=face(
         (((150, 150, 146), 2), ((150, 40, 32), 3.6), ((186, 48, 40), None)),
@@ -144,36 +141,16 @@ VEHICLES = {
     # What stands on them.
     **{name: Mended(more=(box(YELLOW, s, s + 0.6, 2, 9.2, 10.2),))
        for name, s in (("JNR_C62", 23), ("JNR_D51", 21))},
-    **{f"BR-373_{car}": Mended(more=(
-        box((20, 24, 28), -21.5, 25.5, 1.2, 11, 11.3),
-        box((10, 10, 12), 0.6, 3, 11.6, 11, 11.3),
-        box((200, 200, 200), 13.6, 14.6, 11.6, 11, 11.2),
-        box((200, 200, 200), -10.6, -9.6, 11.6, 11, 11.2)))
-       for car in ("BackCar", "Car", "FrontCar")},
-    **{f"IPE3-407.{car}": Mended(more=(
-        box((225, 225, 225), -2, 6, 12.1, 5.4, 8.6),
-        box((78, 78, 78), -1.2, 5.2, 12.3, 3, 8.6)))
-       for car in (1, 2, 3, 6, 7, 8)},
     "LKAB_IORE_Front": lettered("LKAB", 6.5, WHITE, NAVY, 5, -40, -17,
                                 4.4, 11.2),
     "LKAB_IORE_Back": lettered("IORE", 6.5, WHITE, NAVY, 5, 1, 24,
                                4.4, 11.2),
     "Renfe_252_Altaria": lettered("ALTARIA", 6, (24, 24, 24),
                                   (168, 168, 168), 3.4, -8, 15, 3.4, 7.4),
-    "TGV_Post_Car_A": lettered("LA POSTE", 6, (156, 156, 158), (0, 0, 0),
-                               4.4, -14, 20, 3.4, 9.6),
     "Renfe_Series_319.300_(Player_Colors)": lettered(
         "319", 6, (211, 211, 211), (22, 22, 22), 4, 3, 17, 3, 9, only=1),
     "milk_09_bordens_milk_wagon": lettered(
         "MILK", 6, (36, 75, 103), (166, 166, 166), 5, -11, 19, 4, 11),
-    "Silver_City_Comet_Car": Mended(more=(
-        box((118, 118, 118), -4.5, 0.5, 4, 10.8, 11.4, row=(2, 12)),)),
-    "TalgoRegionalCar": Mended(more=(
-        box((44, 84, 112), 9, 13.5, 3.5, 9.6, 10.3),
-        box((44, 84, 112), -8.5, -4, 3.5, 9.6, 10.3))),
-    "DB_ADm101": Mended(more=(
-        box((66, 68, 72), -5.2, 12.2, 11.4, 9.6, 12.5),
-        box((84, 100, 106), -4.4, -3.4, 11.6, 10, 12.7, row=(8, 2.1)))),
     "RVg-S127-Blue_Cow": Mended(more=(
         box((150, 122, 34), 22, 24.4, 6.4, 5, 9.8),)),
     "RVg_1989_container_car": Mended(more=tuple(
