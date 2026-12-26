@@ -62,6 +62,16 @@ One scene serves the square and the hex projection and every sheet entry:
 camera, layer and lighting are arguments of the renderer
 (`tools/threed/render.py`), not part of the scene.
 
+A model says what the thing is, not which pixels it had.
+Its description names the parts a person would name,
+in numbers and a few paints that a person could have written:
+a row of windows is a count and a spacing, not a colour per strip.
+Shade comes from the light, wear from a grain,
+and things of one series share a description.
+A key that only one cluster of pixels needs is left out,
+even if the diff score falls for it;
+the object still has to be recognisable as that one of pak128.
+
 Winter is the summer model under snow (`tools/threed/snow.py`),
 baked for what pak128 drew in winter;
 `square_diff --winter` compares the two.
