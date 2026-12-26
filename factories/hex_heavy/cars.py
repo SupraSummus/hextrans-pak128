@@ -153,14 +153,13 @@ def buildings(model):
     emblem(model, "s", -1.04, -1.5, 1)
     emblem(model, "back p", 1.46, -2.2, -1)
     # Glass round the offices, small windows and the door below.
-    glass, bar = (92, 108, 122), (214, 204, 226)
-    strip(model, FR, "s", 0.21, -0.6, 1.47, 0.2, 0.41, 20, glass=glass, bar=bar)
-    strip(model, FR, "back p", 1.47, -0.97, 0.21, 0.19, 0.4, 12, glass=glass,
-          bar=bar)
-    strip(model, FR, "p", -0.6, -0.8, 0.1, 0.2, 0.4, 9, glass=glass, bar=bar)
+    bar = (214, 204, 226)
+    strip(model, FR, "s", 0.21, -0.6, 1.47, 0.2, 0.41, 20, bar=bar)
+    strip(model, FR, "back p", 1.47, -0.97, 0.21, 0.19, 0.4, 12, bar=bar)
+    strip(model, FR, "p", -0.6, -0.8, 0.1, 0.2, 0.4, 9, bar=bar)
     for a, b in ((-0.04, 0.46), (0.89, 1.32)):
-        strip(model, FR, "s", 0.21, a, b, 0.06, 0.13, 6, glass=glass, bar=bar)
-    strip(model, FR, "s", 0.21, 0.54, 0.79, 0.0, 0.17, 3, glass=glass, bar=bar)
+        strip(model, FR, "s", 0.21, a, b, 0.06, 0.13, 6, bar=bar)
+    strip(model, FR, "s", 0.21, 0.54, 0.79, 0.0, 0.17, 3, bar=bar)
     # The doors: the workshop's, the loading bays'.
     for p in (-2.59, -2.28):
         gate(model, "s", 2.28, p, 0.26, 0.28)
@@ -173,7 +172,7 @@ def buildings(model):
             ("back s", -2.88, (-2.6, -2.2)),
             ("back s", -2.75, (-1.2, -0.75, -0.3, 0.55, 1.1))):
         windows(model, FR, side, wall, spots, 0.14, 0.26, w=0.26,
-                glass=glass, frame=bar)
+                glass=(92, 108, 122), frame=bar)
     gate(model, "p", -2.75, -0.25, 0.3, 0.27)
     for p in (-1.85, 0.12):
         gate(model, "back s", -2.88 if p < -1.6 else -2.75, p, 0.26, 0.28)

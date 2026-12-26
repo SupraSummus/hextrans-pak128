@@ -19,6 +19,7 @@ from tools.threed.sights import steps
 from tools.threed.snow import bank, kept_clear
 from tools.threed.solids import (
     add_block, add_face, add_frustum, add_prism, add_solid, add_spheroid)
+from tools.threed.special_colours import LAMP_RED as RED
 from tools.threed.textures import curtain, felt, lettering, sheeting, yard
 
 DIMS = (5, 5)
@@ -34,7 +35,6 @@ TARMAC = (118, 108, 92)
 LINE = (206, 204, 196)
 DUCT = (190, 190, 190)
 SOLAR = (124, 180, 246)
-RED = (255, 20, 24)
 
 T = 0.155                   # width of a panel, and of a pane
 Q = 1.23                    # a quarter of the hall's length
@@ -45,7 +45,7 @@ def walls(model, poly, z0, z1, roof=FELT):
     """Walls of slabs on a plan polygon, with a pale rim round the roof."""
     add_prism(model, FR, poly, z0, z1 - 0.012, PANEL,
               top_shader=felt(FR, roof, patch=0.5), side_shader=curtain(
-                  FR, PANEL, JOINT, t=T, z=0.165, bar=0.12, lit=0.05))
+                  FR, PANEL, JOINT, t=T, z=0.165, bar=0.12, sky=0.05))
     for (a, b), (c, d) in zip(poly, poly[1:] + poly[:1]):
         s0, s1, p0, p1 = min(a, c), max(a, c), min(b, d), max(b, d)
         w = 0.035               # inwards from the edge
@@ -180,7 +180,7 @@ def tower(model):
 def solar(model, s, p, z):
     """Eight panels on a flat roof round `(s, p)`, leaning towards `s`."""
     cells = curtain(FR, SOLAR, (164, 208, 255), t=0.11, z=1.0, bar=0.1,
-                    lit=0.16)
+                    sky=0.16)
 
     def top(wx, wy, sx, sy):
         return cells(wx, wy, sx, sy, 0.5 + 0 * wx)
@@ -227,7 +227,7 @@ def roof(model):
     # The cooler, louvred, its fans on top.
     s0, s1, p0, p1 = -2.34, -2.1, 1.68, 2.27
     louvre = curtain(FR, (150, 146, 130), (92, 90, 72), t=9.0, z=0.045,
-                     bar=0.3, lit=0.05)
+                     bar=0.3, sky=0.05)
     add_block(model, FR, s0, s1, p0, p1, HALL, HALL + 0.27, (150, 146, 130),
               side_shader=louvre, top_shader=speckle_shader((70, 70, 64)))
     for k in range(4):

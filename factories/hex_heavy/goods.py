@@ -6,6 +6,7 @@ from __future__ import annotations
 
 from factories.hex_heavy.parts import artic, mast_lamp, plated, stack
 from tools.threed.building_kit import ground
+from tools.threed.panes import SomeLit
 from tools.threed.plot import (
     INWARD, arches, box, lathe, limb, on_wall, palings, plate, sashes,
     wall_sign)
@@ -13,6 +14,7 @@ from tools.threed.props import along, forklift, motorcar, rect, turned_frame
 from tools.threed.render import Model
 from tools.threed.solids import (
     add_block, add_face, add_solid, add_spheroid)
+from tools.threed.special_colours import WINDOW_LILAC
 from tools.threed.textures import (
     lettering, masonry, sheeting, streaked, weathered, yard)
 
@@ -26,8 +28,8 @@ ROOF = (128, 126, 114)
 COBBLE = (140, 146, 126)
 KERB = (204, 204, 198)
 TARMAC = (122, 118, 114)
-GLASS = (188, 184, 206)
-DARK_GLASS = (112, 124, 140)
+GLASS = SomeLit(0.3, (188, 184, 206), WINDOW_LILAC)
+DARK_GLASS = SomeLit(0.3, (112, 124, 140))
 FRAME = (110, 108, 130)
 STEEL = (132, 90, 92)
 OLIVE = (96, 104, 32)

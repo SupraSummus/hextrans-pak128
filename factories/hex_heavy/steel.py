@@ -12,6 +12,7 @@ import numpy as np
 from factories.hex_heavy.parts import mast_lamp, plated, stack
 from tools.threed.building_kit import ground
 from tools.threed.factory_kit import lattice_tower
+from tools.threed.panes import SomeLit, pane
 from tools.threed.plot import (
     box, gabled, ladder, lathe, limb, on_wall, plate, rod)
 from tools.threed.props import (
@@ -19,7 +20,7 @@ from tools.threed.props import (
 from tools.threed.render import LIT, Model
 from tools.threed.solids import (
     add_block, add_face, add_frustum, add_solid, add_spheroid)
-from tools.threed.special_colours import LAMP_YELLOW
+from tools.threed.special_colours import LAMP_YELLOW, WINDOW_LILAC
 from tools.threed.textures import mesh, sheeting, weathered, yard
 from tools.threed.trees import tree
 
@@ -470,19 +471,24 @@ def hoist(model):
 
 # --- Houses -------------------------------------------------------------------
 
+PANES = SomeLit(0.3, (178, 176, 204), WINDOW_LILAC)
+LOW_PANES = SomeLit(0.3, (112, 134, 156))
+
+
 def mullioned(model, side, wall, at, z0, z1, *, w=0.09,
-              glass=(178, 176, 204), bar=(122, 122, 140)):
+              glass=PANES, bar=(122, 122, 140)):
     """Tall windows of small panes."""
     for t in at:
         plate(model, FR, side, wall, box(t - w / 2, t + w / 2, z0, z1), bar,
               off=0.006)
         n = round((z1 - z0) / 0.05)
+        colour = pane(glass, (t, wall), z0)
         for k in range(n):
             for d in (-1, 1):
                 c = t + d * w / 4
                 z = z0 + (z1 - z0) * (k + 0.5) / n
                 plate(model, FR, side, wall, box(c - w * 0.17, c + w * 0.17,
-                                                 z - 0.017, z + 0.017), glass,
+                                                 z - 0.017, z + 0.017), colour,
                       off=0.01)
 
 
@@ -511,7 +517,7 @@ def engine_house(model):
         mullioned(model, side, wall, [p0 + third * (k + 0.5) for k in range(3)],
                   0.42, 0.92)
         mullioned(model, side, wall, [p0 + third * (k + 0.5) for k in range(3)],
-                  0.06, 0.26, glass=(112, 134, 156))
+                  0.06, 0.26, glass=LOW_PANES)
     for side, wall in (("p", p0), ("back p", p1)):
         framing(model, side, wall, (s0 + 0.015, 0.21, s1 - 0.015), 0, 1.0,
                 (0.3, 0.62, 0.94))
@@ -532,7 +538,7 @@ def engine_house(model):
         framing(model, side, wall, posts, 0, 0.66, (0.32, 0.62))
         mullioned(model, side, wall, [(u + v) / 2 for u, v in
                                       zip(posts, posts[1:])], 0.38, 0.6,
-                  glass=(112, 134, 156))
+                  glass=LOW_PANES)
     framing(model, "back p", b1, (a0 + 0.02, a1 - 0.02), 0, 0.66, (0.32, 0.62))
 
 
@@ -607,7 +613,7 @@ def casting_hall(model):
         framing(model, side, wall, posts, 0, 1.12, (0.02, 0.55, 1.1))
         mullioned(model, side, wall, (0.98, 1.09, 1.2), 0.68, 1.0, w=0.07)
         mullioned(model, side, wall, (0.98, 1.09, 1.2), 0.14, 0.44, w=0.07,
-                  glass=(112, 134, 156))
+                  glass=LOW_PANES)
     plate(model, FR, "s", s1, box(1.32, 1.46, 0.6, 0.76), (40, 44, 46), off=0.02)
     plate(model, FR, "s", s1, box(1.345, 1.435, 0.65, 0.71), (170, 176, 176),
           off=0.024)
@@ -615,7 +621,7 @@ def casting_hall(model):
             (0.02, 0.55, 1.1))
     mullioned(model, "p", p0, (-0.12, 0.2, 0.53), 0.65, 1.0)
     mullioned(model, "p", p0, (-0.12, 0.2, 0.53), 0.14, 0.44,
-              glass=(112, 134, 156))
+              glass=LOW_PANES)
 
 
 def shed(model):
@@ -626,7 +632,7 @@ def shed(model):
     plate(model, FR, "s", s1, box(-2.17, -1.95, 0, 0.27), (54, 48, 42))
     for side, wall in (("p", p0), ("back p", p1)):
         mullioned(model, side, wall, (-1.85, -1.7, -1.55), 0.1, 0.19,
-                  glass=(112, 134, 156))
+                  glass=LOW_PANES)
 
 
 def heaps(model):
