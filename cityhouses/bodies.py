@@ -71,6 +71,18 @@ class Wall:
         return -TIE < u0 < u1 < other.length + TIE and all(
             abs(other.depth(q)) < 0.3 for q in (self.c, self.d))
 
+    def beside(self, plan, out=0.3):
+        """From where to where the convex `plan` lies against it outside."""
+        u0, u1 = 0, self.length
+        for v in walls_of(plan):
+            d0, d1 = (v.depth(self.point(u, -out)) for u in (0, self.length))
+            if max(d0, d1) <= 0:
+                return 0, 0
+            if d0 * d1 < 0:
+                u = self.length * d0 / (d0 - d1)
+                u0, u1 = (max(u0, u), u1) if d0 < 0 else (u0, min(u1, u))
+        return u0, u1
+
     def moved(self, out):
         return Wall(*(self.point(u, -out) for u in (0, self.length)))
 
@@ -233,6 +245,19 @@ def rafters(fr: Frame, colour, pitch, under):
         rgb = np.where(on[:, None], colour, colour if under is None else under)
         return rgb * (0.88 + 0.24 * n)[:, None], on | (under is not None)
     return shader
+
+
+def glazed(shader, fr: Frame, panes, wide, high, glass):
+    """The slope of the `shader` with windows in it."""
+    def through(wx, wy, sx, sy, *wz):
+        rgb, solid = shader(wx, wy, sx, sy, *wz)
+        s, p = (v / PX for v in fr.local(wx, wy))
+        for u, up in panes:
+            rgb[(np.abs(s - u) < wide / 2) & (np.abs(p) > up)
+                & (np.abs(p) < up + high)] = glass
+        return rgb, solid
+    through.wants_z = getattr(shader, "wants_z", False)
+    return through
 
 
 ROOFS = {f.__name__: f for f in (slates, tiles, shingles, sheets)}
@@ -411,7 +436,30 @@ class Body:
         return [i for i, (w, low, high) in enumerate(self.walls())
                 if any(w.within(v) and foot <= low and high <= top
                        and v.length * (top - foot) > w.length * (high - low)
-                       + TIE for v, foot, top in self.plot.walls)]
+                       + TIE for body in self.plot.bodies
+                       for v, foot, top in body.walls())]
+
+    def edges(self, ring, thick):
+        """The strips so `thick` along the edges of the roof, but for where
+        it goes on over another body, or against the wall of a higher one."""
+        inner = grown(ring, -thick)
+        for w, c, d in zip(walls_of(ring), inner, inner[1:] + inner[:1]):
+            free = [(0, w.length)]
+            for body in self.plot.bodies:
+                if not body.foot < self.top < body.top + TIE:
+                    continue
+                u0, u1 = w.beside(body.plan)
+                if u0 < u1:
+                    free = [(a, b) for lo, hi in free
+                            for a, b in ((lo, min(hi, u0)), (max(lo, u1), hi))
+                            if b - a > thick]
+            for a, b in free:
+                # In a corner between two bodies it meets the other's.
+                p, c = (w.c, c) if a == 0 else (
+                    w.point(a - thick), w.point(a - thick, thick))
+                q, e = (w.d, d) if b == w.length else (
+                    w.point(b + thick), w.point(b + thick, thick))
+                yield [p, q, e, c]
 
     # What the fittings ask.
 
@@ -484,7 +532,7 @@ class Body:
             look.roof.draw(self, ring)
         else:
             # The deck does not show before the foot of a parapet.
-            self.ends(grown(ring, -RIM / 2) if look.parapet else ring, foot,
+            self.ends(grown(ring, -0.1) if look.parapet else ring, foot,
                       self.top, self.paint, self.deck)
 
     def ends(self, ring, h0, h1, colour, deck=None):
@@ -494,25 +542,18 @@ class Body:
                   (self.middle, h1 - 9), deck and self.laid(self.fr, deck))
 
     def prism(self, ring, h0, h1, colour):
+        middle = tuple(sum(v) / len(ring) for v in zip(*ring))
         for w in walls_of(ring):
             self.face([(w.c, h0), (w.d, h0), (w.d, h1), (w.c, h1)],
-                      colour, (self.middle, h0))
+                      colour, (middle, h0))
         self.ends(ring, h0, h1, colour)
 
-    def parapet(self, ring, high, colour):
+    def parapet(self, ring, high, coping, colour):
         # Behind the wall of a body that goes on above.
-        ring, top = grown(ring, -0.05), self.top + high
-        inner = grown(ring, -RIM)
-        for i, (w, v) in enumerate(zip(walls_of(ring), walls_of(inner))):
-            if i in self.open:
-                continue
-            for h0, h1, c in ((self.top - RIM, top - RIM, self.paint),
-                              (top - RIM, top, colour)):
-                for q, r, behind in ((w.c, w.d, v.c), (v.c, v.d, w.c)):
-                    self.face([(q, h0), (r, h0), (r, h1), (q, h1)],
-                              c, (behind, h0))
-            self.face([(q, top) for q in (w.c, w.d, v.d, v.c)], colour,
-                      (w.c, self.top))
+        top = self.top + high
+        for strip in self.edges(grown(ring, -0.05), RIM):
+            self.prism(strip, self.top - RIM, top - coping, self.paint)
+            self.prism(strip, top - coping, top, colour)
 
     def balconies(self, ring, at, lows, wide, high, out, floor, rail):
         for i, wall in enumerate(walls_of(ring)):
@@ -531,9 +572,8 @@ class Body:
 
     def rail(self, ring, high, colour):
         colour, local = np.array(colour, float), self.fr.local
-        for i, w in enumerate(walls_of(ring)):
-            if i in self.open:
-                continue
+        for c, d, *_ in self.edges(ring, RIM):
+            w = Wall(c, d)
 
             def shader(wx, wy, sx, sy, wz, w=w):
                 b, a = local(wx, wy)
@@ -654,7 +694,8 @@ class Roof:
     """`line`, `(in, up)` from the eaves, on all walls but the `gables`, flat
     over its end; `clips`, `(gable, h)`, hip one from `h` over the eaves on;
     `trim` and `verge` the colours of its hips and gables; `rafters`
-    `(pitch, colour under them)` for the bare timbers."""
+    `(pitch, colour under them)` for the bare timbers; `windows`, `glazed`
+    with what a dict has for the wall."""
     line: list
     eaves: float
     gables: list
@@ -665,6 +706,7 @@ class Roof:
     trim: tuple = None
     verge: tuple = None
     dormers: Dormers = None
+    windows: tuple = None
 
     def draw(self, body: Body, plan) -> None:
         ring = grown(plan, self.eaves)
@@ -677,8 +719,13 @@ class Roof:
                    for i, up in self.clips]
         low = body.middle, body.top - 9
         for w in slopes:
-            tiles = self.tiles(Frame([y - x for x, y in zip(
-                body.at(w.c, 0), body.at(w.d, 0))][:2], body.at(w.c, 0)[:2]))
+            along = Frame([y - x for x, y in zip(
+                body.at(w.c, 0), body.at(w.d, 0))][:2], body.at(w.c, 0)[:2])
+            tiles = self.tiles(along)
+            if self.windows and w in sides:
+                at, *panes = self.windows
+                tiles = glazed(tiles, along, at.get(sides.index(w), ()),
+                               *panes)
             mine = ring
             for v in slopes:
                 if v is not w:
@@ -955,9 +1002,9 @@ def rail(body: Body, *, high=5, paint):
     body.look.rail = high, body.colour(paint)
 
 
-def parapet(body: Body, *, high=2, paint):
-    """The wall goes on over the roof, with a coping of this `paint`."""
-    body.look.parapet = high, body.colour(paint)
+def parapet(body: Body, *, high=2, coping=RIM, paint):
+    """The wall goes on over the roof, with a `coping` of this `paint`."""
+    body.look.parapet = high, coping, body.colour(paint)
 
 
 def on_roof(body: Body, *, high, wide=3, paint="soot", **k):
@@ -1003,7 +1050,8 @@ def flat(body: Body, kind, paint, *, eaves=None, high=2, trim=None):
 
 def sloping(body: Body, kind, paint, *, eaves=1.5, high=None, slope=None,
             along="wide", side=None, gables=None, clip=0.5, laid="slates",
-            rafters=None, under=None, trim=None, dormers=None):
+            rafters=None, under=None, trim=None, dormers=None,
+            windows=None):
     """It bends at each `[in, up]` of its `slope`, if one is given, and is
     flat over the last.  `gables` are the walls that go up to it, if not those
     one expects.  It is `laid` with one of the `ROOFS`, or bare `rafters` so far
@@ -1032,6 +1080,8 @@ def sloping(body: Body, kind, paint, *, eaves=1.5, high=None, slope=None,
         setattr(out, "verge" if gables else "trim", body.colour(trim))
     if dormers:
         out.dormers = windowed(body, eaves, **dormers)
+    if windows:
+        out.windows = skylights(body, eaves, **windows)
 
 
 def windowed(body: Body, eaves, *, wide, high, inset=2, paint="wall",
@@ -1041,6 +1091,12 @@ def windowed(body: Body, eaves, *, wide, high, inset=2, paint="wall",
                     for i, at in body.rows(sides).items()},
                    wide, high, inset, body.colour(paint), body.colour(glass),
                    panes)
+
+
+def skylights(body: Body, eaves, *, wide=3, high=4, paint="glass", **sides):
+    """Windows in the slope over a wall, `[along it, up from the eaves]`."""
+    return ({body.sides.index(side): [(u + eaves, up) for u, up in at]
+             for side, at in sides.items()}, wide, high, body.colour(paint))
 
 
 FITTINGS = {

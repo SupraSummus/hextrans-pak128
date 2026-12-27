@@ -88,7 +88,7 @@ class Plot:
     def __init__(self, model, fr: Frame, paints: dict, parts: dict):
         self.model, self.fr, self.paints = model, fr, paints
         self.parts = parts
-        self.walls = []         # of all bodies, as `Body.walls` gives them
+        self.bodies = []
         self.layer = self.shrink = 0
 
     def paint(self, name, wall=False):
@@ -467,8 +467,8 @@ def building(fr: Frame, snow, *, views, facing="front", ground=None,
     plot = Plot(model, Frame(u[SIDES.index(facing)]), paints, parts)
     some = [(k.get("kind", stem(name, KINDS)), words(one))
             for name, k in parts.items() for one in feet(k)]
-    plot.walls = [wall for kind, k in some if kind not in KINDS
-                  for body in each_body(plot, **k) for wall in body.walls()]
+    plot.bodies = [body for kind, k in some if kind not in KINDS
+                   for body in each_body(plot, **k)]
     if ground:
         area(plot, ground, closed=False)
     # What lies on the ground, then what stands on it.
