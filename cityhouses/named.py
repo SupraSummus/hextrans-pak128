@@ -374,16 +374,19 @@ def sign(plot: Plot, kind, *, at, side, text, low, high, wide, paint,
         add_block(plot.model, plot.fr, s - 0.045, s - 0.015, p - 0.015,
                   p + 0.015, 0.0, low, (120, 120, 124))
     if down:
+        # The widest letter fills the board, and all of them its height.
         lines, high = list(text), high / len(text)
-        dot = min(high / 8.5, wide * PX / 4)
+        dot = wide * PX / (max(text_width(c, 1.0) for c in lines) + 2)
+        tall = (high / dot - 1.4) / 7
     else:
         # Letters a third taller than drawn still read as the same word.
-        lines = [text]
+        lines, tall = [text], 1.05
         dot = min(1.3 * high / 7.35, wide * PX / text_width(text, 1.0))
     for i, line in enumerate(reversed(lines)):
         wall_sign(plot.model, plot.fr, line, WALLS[side], wall, mid,
                   low + high * i, dot=dot, ink=plot.paint(paint),
-                  board=board and plot.paint(board), off=0.012, pad=1)
+                  board=board and plot.paint(board), off=0.012, pad=1,
+                  tall=tall)
 
 
 # --- Of bodies ---------------------------------------------------------------

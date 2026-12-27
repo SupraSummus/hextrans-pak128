@@ -21,7 +21,7 @@ from .sculpture import both, sculpt, stone_goddess
 from .snow import sweep
 from .solids import (
     Frame, add_block, add_face, add_frustum, add_solid)
-from .textures import stripes
+from .textures import gleam, stripes
 
 IRON = (74, 74, 72)
 WHITE, RED = (236, 236, 236), (150, 20, 20)
@@ -334,22 +334,19 @@ def silo(model, fr: Frame, at, z, *, wide, high, paint, stain=None, roof=0.3,
 
 
 def streaked(fr: Frame, at, colour, stain, top, deep):
-    """Plates round a tank, some lighter and some darker, and rust in runs
-    from the `top`."""
+    """Steel round a tank, and rust in runs from the `top`."""
     colour = np.array(colour, float)
     rust = np.array(stain or colour, float)
     seed = int(abs(at[0]) * 97 + abs(at[1]) * 389)
 
     def shader(wx, wy, sx, sy, wz):
         s, p = fr.local(wx, wy)
-        turn = np.arctan2(p - at[1], s - at[0]) / (2 * math.pi) + 0.5
-        plate, run = (np.floor(turn * k).astype(np.uint32) for k in (15, 46))
-        flat = np.zeros(len(s), np.uint32)
-        k = 0.82 + 0.075 * ((plate * 7 + seed) % 5)
-        far = hash_noise01(run + seed, flat + 5)
+        turn = np.arctan2(p - at[1], s - at[0])
+        run = np.floor(turn * 23 / math.pi + 99).astype(np.uint32)
+        far = hash_noise01(run + seed, np.full_like(run, 5))
         m = np.where((stain is not None) & (far > 0.7), np.clip(
             1 - (top - wz) / (deep * (far - 0.62) * 2.2), 0, 0.75), 0)
-        return (colour * k[:, None]) * (1 - m[:, None]) \
+        return (colour * gleam(turn)[:, None]) * (1 - m[:, None]) \
             + rust * m[:, None], np.ones(len(s), bool)
     shader.wants_z = True
     return shader
