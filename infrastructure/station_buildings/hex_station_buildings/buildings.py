@@ -9,6 +9,7 @@ from __future__ import annotations
 import math
 from functools import partial
 
+from tools.threed.panes import SomeLit
 from tools.threed.plot import (
     GLASS, LAWN, PLOT, SLATE, WHITE, arches, gabled, lathe, limb, on_wall,
     palings, paved, platform, polished, railing, wall_sign)
@@ -219,7 +220,8 @@ def modern_post_office(model, fr):
     the glazed front, rounded at the corner, faces away under a yellow
     band."""
     grey, dark, gold = (208, 208, 208), (92, 92, 92), (244, 200, 24)
-    glass, slot, h = (130, 160, 144), WINDOW_LILAC, 0.57
+    glass, h = (130, 160, 144), 0.57
+    slot = SomeLit(0.5, (186, 170, 202), WINDOW_LILAC)
     roof = (202, 202, 202)
     paved(model, fr, (168, 168, 168), setts=0.05, grain=0.3)
     s0, s1, p0, p1, r = -0.57, 0.57, -0.56, 0.41, 0.36

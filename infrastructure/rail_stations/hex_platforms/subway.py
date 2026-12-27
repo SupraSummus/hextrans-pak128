@@ -13,7 +13,7 @@ from tools.threed.plot import limb
 from tools.threed.props import lifted
 from tools.threed.render import LIT, Material, Model
 from tools.threed.solids import Frame, add_block, add_face
-from tools.threed.special_colours import LAMP_YELLOW
+from tools.threed.special_colours import LAMP_YELLOW, WINDOW, WINDOW_LILAC
 from tools.threed.textures import _all, _cells, _z, cloud
 from tools.threed.through_stop import Reach, spaced
 
@@ -24,7 +24,7 @@ STONE, SKIRT = (178, 174, 172), (156, 150, 148)
 RIM, PALE, TILE = (250, 250, 250), (218, 218, 218), (232, 226, 216)
 DARK = (74, 74, 74)
 RAISED = 0.1, 0.018              # the far and the near platform
-LILAC, YELLOW = (190, 172, 212), LAMP_YELLOW
+LILAC, YELLOW = WINDOW_LILAC, LAMP_YELLOW
 # Under the vault the lamps light all sides alike, in the cut half less.
 GLOW, SHINE = Material(glow=0.9), Material(glow=0.7)
 FOOT, OUT, TOP, CUT = -0.47, -0.55, 0.555, 0.15
@@ -380,9 +380,9 @@ def kiosk(model, fr: Frame, era):
         add_block(model, fr, -0.293, -0.288, 0.42, 0.485, 0.14, 0.25,
                   (222, 222, 222))
         return
-    wood, glass = (104, 62, 60), (84, 100, 112)
+    wood = (104, 62, 60)
     s0, s1, p0, p1 = -0.47, -0.345, 0.22, 0.49
-    add_block(model, fr, s0, s1, p0, p1, 0.13, 0.25, glass)
+    add_block(model, fr, s0, s1, p0, p1, 0.13, 0.25, WINDOW)
     for p in (p0, (p0 + p1) / 2 - 0.02, p1):
         block(model, fr, s1, p, 0.012, Z, 0.25, wood)
     add_block(model, fr, s0, s1 + 0.004, p0, p1, 0.12, 0.135, wood)

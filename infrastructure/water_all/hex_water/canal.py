@@ -12,11 +12,12 @@ from tools.threed.building_kit import add_beam
 from tools.threed.props import along, shade
 from tools.threed.render import LIT
 from tools.threed.solids import Frame, add_block, add_face, add_solid
-from tools.threed.special_colours import PLAYER
+from tools.threed.special_colours import (
+    LAMP_WHITE, LAMP_YELLOW, PLAYER, WINDOW)
 from tools.threed.textures import _cells
 from tools.threed.through_stop import Reach, slab, spaced
 
-OWNER, WHITE, SUN = PLAYER[0], (236, 236, 236), (255, 249, 13)
+OWNER = PLAYER[0]
 DARK, POST = (18, 18, 20), (191, 96, 0)
 IN, OUT, Z = 0.468, 0.625, 0.016
 MID = (IN + OUT) / 2
@@ -96,7 +97,7 @@ def cabin(model, f: Frame, end):
     opening(0.275 * end, 0.032, 0.01, 0.155, (92, 76, 58), 0.018)
     for s in (0.09 * end, -0.17 * end):
         opening(s, 0.045, 0.06, 0.145, DARK)
-        opening(s - 0.006, 0.032, 0.075, 0.135, (112, 124, 134),
+        opening(s - 0.006, 0.032, 0.075, 0.135, WINDOW,
                 0.018)
     for s, out in ((a, -0.004), (b, 0.004)):
         add_block(model, f, *sorted((s, s + out)), -0.022, 0.022, Z + 0.06,
@@ -134,10 +135,11 @@ def sign(model, f: Frame, s):
     add_block(model, f, s - 0.014, s + 0.014, -0.014, 0.014, Z, top,
               (176, 164, 152))
     for z, ink, marks in (
-            (top - 0.115, WHITE, ((0.035, 0.075), (0.06, 0.035),
-                                 (0.085, 0.075), (0.11, 0.035))),
-            (top - 0.255, SUN, ((0.045, 0.04), (0.045, 0.065), (0.075, 0.03),
-                               (0.075, 0.08), (0.1, 0.055)))):
+            (top - 0.115, LAMP_WHITE,
+             ((0.035, 0.075), (0.06, 0.035), (0.085, 0.075), (0.11, 0.035))),
+            (top - 0.255, LAMP_YELLOW,
+             ((0.045, 0.04), (0.045, 0.065), (0.075, 0.03), (0.075, 0.08),
+              (0.1, 0.055)))):
         add_block(model, f, s - 0.008, s + 0.008, -0.155, -0.014, z, z + 0.12,
                   OWNER[3])
         for q in (-0.013, 0.008):
