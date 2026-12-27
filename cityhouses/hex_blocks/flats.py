@@ -29,18 +29,15 @@ from __future__ import annotations
 import numpy as np
 
 from tools.threed.building_kit import APRON
-from tools.threed.city import TILE
 from tools.threed.frame import Frame
 from tools.threed.hex_synth import hash_noise01
+from tools.threed.laid import PX, UP, cobbles
 from tools.threed.plot import PLOT
 from tools.threed.snow import under_snow
-from tools.threed.render import (
-    ELEV, HEX_SUN_DIR, PIXELS_PER_UNIT, Model, dot)
+from tools.threed.render import HEX_SUN_DIR, Model, dot
 from tools.threed.solids import add_block, add_face
-from tools.threed.textures import cloud, cobbles
+from tools.threed.textures import cloud
 
-PX = TILE / 64
-UP = float(TILE / (PIXELS_PER_UNIT * np.cos(ELEV)))
 STOREY = 15
 FIRST = 22          # the floor over the ground floor
 MIDDLE = 8          # of the building
@@ -494,7 +491,7 @@ def flats(spec: dict, fr: Frame, snow: bool = False) -> Model:
     paint = spec["paint"]
     PLANS[spec["kind"]](model, fr, spec)
     on_top(Side(model, fr, paint), spec)
-    setts = cobbles(fr, paint["ground"], PX)
+    setts = cobbles(fr, paint["ground"])
     for edge, layer in ((PLOT, "back"), (1.0, APRON)):
         add_block(model, fr, -edge, edge, -edge, edge, 0.0, 0.004,
                   paint["ground"], layer, top_shader=setts)

@@ -41,10 +41,10 @@ from pathlib import Path
 import numpy as np
 
 from cityhouses.bodies import (
-    ROWS, SIDES, bodies, each_body, flags, gravel, smooth, stem)
+    ROWS, SIDES, bodies, each_body, stem)
 from tools.threed import city, city_things, named
 from tools.threed.building_kit import APRON, WHITEST
-from tools.threed.city import PX, UP
+from tools.threed.laid import PX, UP, cobbles, flags, gravel, smooth
 from tools.threed.plot import PLOT, wall_sign
 from tools.threed.props import motorcar, text_width
 from tools.threed.render import Model
@@ -53,7 +53,7 @@ from tools.threed.solids import Frame, add_block
 from tools.threed.special_colours import (
     GREYS, LAMP_YELLOW, SPECIAL, WINDOW, WINDOW_BLUE, WINDOW_GREY,
     WINDOW_LILAC)
-from tools.threed.textures import clipped, cobbles, water, yard
+from tools.threed.textures import clipped, water, yard
 from tools.threed.trees import BARK, BROAD, SKIRTS, SPINDLE, forked, tree
 
 SPECS = Path(__file__).with_name("specs")
@@ -158,7 +158,7 @@ def frozen(fr: Frame, colour):
 
 
 LAID = {            # how it looks, and whether it is paving
-    "cobbles": (partial(cobbles, pixel=PX), True),
+    "cobbles": (cobbles, True),
     "asphalt": (yard, True),
     "dirt": (yard, False),
     "grass": (partial(yard, grain=0.35), False),

@@ -26,17 +26,14 @@ from . import jobs
 from .bespoke import bake_atlas
 from .building import composite, ground_cell, render_tiles
 from .building_kit import AMBIENT, FACES, rewrite_images
+from .frame import PLOT
 from .hex_synth import HexGeom
-from .plot import PLOT
-from .render import ELEV, PIXELS_PER_UNIT, Model
+from .render import Model
 from .solids import Frame
 from .square_diff import View
 from .way import edge_frame
 
 TILE = 2 * PLOT     # what a side of pak128's square tile becomes
-# A pixel of its drawing, along the ground and up.
-PX = TILE / 64
-UP = float(TILE / (PIXELS_PER_UNIT * np.cos(ELEV)))
 
 # The frames of a building that faces the square roads.
 SQUARE = [Frame(u) for u in ((0, -1), (1, 0), (0, 1), (-1, 0))]
