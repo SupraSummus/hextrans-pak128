@@ -213,14 +213,14 @@ def gallery(walls, inner, edge, every):
 
 
 def rail(k):
-    """Posts and a handrail along either side, `high`."""
+    """The posts of a railing all round: its handrail is too thin to see."""
+    s0, s1, p = k["from"] + 0.3, k["to"] - 0.3, k["wide"] / 2 - 0.3
     low, high = k.get("low", 0), k.get("rise", 1.5)
-    s0, s1, p = k["from"], k["to"], k["wide"] / 2 - 0.3
-    n = max(round((s1 - s0) / 3), 1) + 1
-    return [*(box(k["paint"], s - 0.3, s + 0.3, 0.5, low, low + high, p=p)
-              for s in spread(s0 + 0.3, s1 - 0.3, n)),
-            *(box(k["paint"], a, b, 0.4, low + high - 0.4, low + high, p=p)
-              for a, b in pairwise(spread(s0, s1, n)))]
+    along, across = (spread(a, b, max(round((b - a) / 3), 1) + 1)
+                     for a, b in ((s0, s1), (0, p)))
+    return [box(k["paint"], s - 0.4, s + 0.4, 0.8, low, low + high, p=q)
+            for s, q in [*((s, p) for s in along),
+                         *((s, q) for s in (s0, s1) for q in across[:-1])]]
 
 
 # What stands about a deck, as long, broad and high as it is if the ship does

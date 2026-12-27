@@ -54,10 +54,10 @@ from = -58
 to = 55
 wide = 26
 wear = 0.06
-paints = {hull = [77, 77, 77], bottom = [8, 8, 8], rim = [18, 18, 18], deck = "blue 0", house = [92, 92, 76], glass = [30, 30, 30], hold = [60, 60, 60], walls = "blue 1", hatches = "blue 2", band = "gold 1", funnels = [12, 12, 12], masts = [150, 150, 130], ladder = [170, 170, 150], winches = [30, 30, 30], bulkhead = [60, 60, 56]}
+paints = {hull = [98, 98, 96], bottom = [8, 8, 8], rim = [18, 18, 18], deck = "blue 0", house = [92, 92, 76], glass = [30, 30, 30], hold = [34, 34, 34], beam = [120, 120, 116], walls = "blue 1", hatches = "blue 2", band = "gold 1", funnels = [12, 12, 12], masts = [150, 150, 130], ladder = [170, 170, 150], winches = [30, 30, 30], bulkhead = [60, 60, 56]}
 hull = {high = 6, rake = [7, 6], sheer = [0.5, 1], bow = [15, 0.25], stern = [12, 0.45], poop = [27, 3], forecastle = [27, 3], bulwark = 1, rim = "rim", bulkhead = "bulkhead", hold = {from = -30, to = 27, wide = 22, low = 1.5, paint = "hold"}, stripe_bottom = {high = 2}}
-empty_walls = {kind = "boards", from = -31, to = 28, low = 0, high = 3, apart = 23, thick = 1.4}
-empty_hatches = {n = 3, from = -18, to = 15, long = 2.4, broad = 23, high = 2, paint = "bulkhead"}
+empty_walls = {kind = "boards", from = -31, to = 28, low = 0, high = 4.4, apart = 23.6, thick = 1.4}
+empty_hatches = {n = 3, from = -18, to = 15, long = 2.4, broad = 23, high = 2, paint = "beam"}
 load_hatches = {n = 4, from = -31, to = 28, long = 14, broad = 23, high = 1.6, rim = "walls"}
 ladder = {kind = "beam", from = -30, to = -35, low = -3, high = 4, apart = 14, thick = 1.6}
 house = {from = 38, to = 48, wide = 15, tall = 4, round = 3, every = 2.4, deck = "walls", rail = "ladder"}
@@ -70,7 +70,7 @@ winches = {at = [33, -36], apart = 13}
 
 ["Eaglescliffe_Hall_(lumber)"]
 like = "Eaglescliffe_Hall"
-paints = {stakes = [14, 14, 14], hatches = [116, 94, 84], rim = [18, 18, 18]}
+paints = {hold = [120, 120, 118], stakes = [14, 14, 14], hatches = [116, 94, 84], rim = [18, 18, 18]}
 empty_walls = false
 empty_hatches = {n = 7, from = -26, to = 23, long = 1.4, high = 1, paint = "stakes"}
 load_hatches = {n = 4, rim = "stakes", high = 2.6}
@@ -268,19 +268,22 @@ from = -56
 to = 52
 wide = 30
 wear = 0.03
-paints = {hull = [16, 16, 16], bottom = "blue 1", white = [182, 182, 182], rim = [20, 20, 20], deck = "blue 1", house = [128, 132, 134], glass = [70, 70, 74], roof = "blue 2", funnels = "gold 0", band = [12, 12, 12], doors = [16, 16, 16], masts = [150, 150, 150], hatches = "gold 0", boxes = "blue 3", ramp = [182, 182, 182], tower = "blue 3"}
+paints = {hull = [16, 16, 16], bottom = "blue 1", white = [182, 182, 182], rim = [20, 20, 20], deck = "blue 1", house = [128, 132, 134], glass = [70, 70, 74], roof = "blue 2", funnels = "gold 0", band = [12, 12, 12], doors = [16, 16, 16], masts = [150, 150, 150], hatches = "gold 0", boxes = "blue 3", gear = [150, 94, 70], ramp = [182, 182, 182], tower = "blue 3"}
 hull = {high = 11, rake = [11, 11], sheer = [0, 2], bow = [26, 0.05], stern = [10, 0.5], bulwark = 1, rim = "rim", stripe_bottom = {high = 1.6}}
 garage = {from = -55, to = 29, wide = 29.6, low = 0, high = 6.6, paint = "white", deck = "deck", tail = [[14, 0.94, 1], [6, 0.8, 1], [0, 0.5, 1]]}
 doors = {kind = "boards", on = "water", from = -33, to = -22, low = 9, high = 15, apart = 29.6}
-house = {on = "garage", from = -14, to = 12, wide = 17, tall = 4, every = 4, deck = "roof"}
-house_bridge = {on = "house", from = 2, to = 12, wide = 20, tall = 4.6, every = 2.6, deck = "tower"}
-funnels = {on = "garage", at = [-20], long = 6, broad = 7, high = 13, bands = [[8, 10]], cap = 2}
-hatches = {on = "garage", at = [-31], long = 9, broad = 16, high = 0.8}
-masts = {on = "garage", at = [-42], high = 9}
-masts_bridge = {on = "house_bridge", at = [7], high = 5, arms = [[3, 5]]}
-boxes = {on = "garage", at = [-48], long = 5, broad = 10, high = 2}
+house = {on = "garage", from = -2, to = 13, wide = 15, storeys = 2, tall = 3.6, every = 3, deck = "roof"}
+house_bridge = {on = "house", from = 5, to = 13, wide = 24, tall = 4, every = 2.6, deck = "tower"}
+house_aft = {on = "garage", from = -21, to = -8, wide = 20, storeys = 2, tall = 3.6, every = 3, deck = "roof"}
+funnels = {on = "house_aft", at = [-15], long = 5, broad = 5, high = 8, bands = [[3, 5]], cap = 3}
+hatches = {on = "garage", at = [-27], long = 8, broad = 16, high = 1.6}
+masts = {on = "garage", at = [-37], high = 10}
+masts_bridge = {on = "house_bridge", at = [9], high = 5, arms = [[3, 5]]}
+winches = {on = "garage", at = [-42, -47], apart = 12, long = 2, paint = "gear"}
+winches_bow = {at = [38, 43], apart = 8, long = 2, paint = "gear"}
+boxes = {on = "garage", at = [-46], long = 6, broad = 5, high = 2}
 ramp = {kind = "beam", from = 29, to = 36, low = 6, high = 1, apart = 12, thick = 2.4}
-shield = {kind = "boards", on = "garage", from = 13, to = 29, low = 0, high = 8, apart = 26, thick = 3.6, paint = "white"}
+shield = {kind = "boards", on = "garage", from = 13, to = 29, low = 0, high = 8, apart = 26.6, thick = 3.6, paint = "white"}
 gantry = {on = "garage", from = 13, to = 17, wide = 28, low = 5, high = 8, paint = "white", deck = "tower"}
 
 [RVg-Steam_Goods_Ship_0]

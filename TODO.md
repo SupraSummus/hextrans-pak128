@@ -65,14 +65,15 @@ and beside the narrowest roads and in some bends on the kerb.
 Next move: let `-flatmap` in the engine's `simmain.cc` take the value over,
 and look at the lane in the bends there.
 
-**The houses of ships are flatter than drawn.**
-It is not the light: over all ships pak128's decks and walls
-are as bright against their paint as ours, within some hundredths,
-and the light of `aloft.sunlight` fits worse.
-What is missing is small: white railings along the decks,
-a pale edge round a roof, boats and vents.
-Next move: a `railing` round a deck as a word of `afloat.py`,
-tried on `Nordic_Heron` and `Rigoletto`.
+**Some ships have their parts in other places than drawn.**
+`Rigoletto` and `Eaglescliffe_Hall` looked flat
+until their houses, boards and funnels stood where pak128 drew them.
+The least alike are now `MV_Balmoral`, `Stoyko_Peev`, `Freya`
+and `Willamette_Chief`.
+Next move: lay the broadside of each over the drawn one
+and move its houses, funnels and masts.
+Neither the light, a railing along the hull
+nor a pale edge round every roof brings them closer: all three were tried.
 
 **City plots have no word for what one sees through.**
 pak128 draws the poplar of `RES_06_01` with the sky between its leaves
