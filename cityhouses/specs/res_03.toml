@@ -620,8 +620,7 @@ storeys = 6
 storey = 16
 plinth = 6
 high = 104
-windows = {faces = [7, 17, 27], sides = [16, 26, 36, 46], low = 6, high = 12}
-windows_sill = {faces = [7, 17, 27], sides = [16, 26, 36, 46], low = 5, high = 7, paint = "rust"}
+windows = {faces = [7, 17, 27], sides = [16, 26, 36, 46], low = 6, high = 12, reveal = "rust"}
 deck = "stone"
 parapet = {paint = "felt", high = 3}
 stripe = {paint = "tan", low = -6, high = -2, floors = "ground"}
@@ -634,7 +633,6 @@ deep = 12
 storeys = 7
 high = 112
 windows = {faces = 2, sides = 1}
-windows_sill = {faces = 2, sides = 1}
 parapet = false
 roof = {kind = "flat", eaves = 1, high = 2}
 

@@ -593,6 +593,7 @@ green = [45, 235, 25]
 teal = [15, 115, 82]
 yellow = [240, 215, 118]
 glass = "lilac"
+brown = [110, 85, 60]
 
 [IND_05_16.sign]
 side = "right"
@@ -611,7 +612,7 @@ deep = 56
 storeys = 2
 storey = 17
 plinth = 4
-windows = {faces = [9, 28], sides = [6, 20, 36, 50], abreast = 2, wide = 2, low = 2, high = 10}
+windows = {faces = [9, 28], sides = [6, 20, 36, 50], abreast = 2, wide = 2, low = 2, high = 10, reveal = "brown"}
 door = {sides = [13, 43], wide = 5, high = 11, paint = "band"}
 stripe = {low = 13, high = 14, paint = "band"}
 roof = {kind = "hip", high = 18, eaves = 3}

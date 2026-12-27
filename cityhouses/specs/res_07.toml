@@ -815,7 +815,7 @@ storeys = 3
 storey = 18.5
 plinth = 4
 high = 56
-windows = {faces = [6, 20], low = 3, high = 11, rim = "rim"}
+windows = {faces = [6, 20], low = 3, high = 11, reveal = "rim"}
 windows_wide.sides = [9, 45]
 windows_wide.wide = 11
 windows_wide.low = 3

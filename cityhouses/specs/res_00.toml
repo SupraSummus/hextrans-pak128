@@ -314,14 +314,13 @@ trim = [170, 90, 65]
 roof = [75, 75, 70]
 red = [180, 65, 20]
 grey = [150, 135, 135]
-glass = "blue_glass"
 
 [RES_00_13.house]
 at = [7.5, -9.5]
 wide = 35
 storeys = 2
 storey = 14.5
-windows = {front = [23], back = 2, sides = [7, 18, 29], wide = 6, low = 5, high = 11}
+windows = {front = [23], back = 2, sides = [7, 18, 29], wide = 6, low = 5, high = 11, reveal = "iron"}
 windows_stairs = {front = [8], wide = 6, low = 7, high = 13, floors = "top"}
 door = {front = [7], paint = "trim"}
 roof = {along = "deep", high = 12, trim = "trim"}
