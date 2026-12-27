@@ -182,7 +182,7 @@ to = 20
 wide = 8
 paints = {body = [251, 137, 0], top = [251, 141, 0], roof = [66, 66, 64], glass = [45, 53, 42], hub = [105, 108, 106], tyre = [58, 57, 58]}
 wheels = {at = [3, 17], high = 4}
-body = {low = 1, high = 4.5, nose = [6, 1, 0.83], tail = [3.5, 1, 0.67], lamps = {low = 2.7, apart = 6, front = "lamp"}}
+body = {low = 1, high = 4.5, nose = [6, 1, 0.83], tail = [3.5, 1, 0.67], lamps = {low = 2.2, apart = 6, front = "lamp"}}
 cabin = {from = 1.5, to = 14, wide = 7, low = 4, high = 7, roof = "roof", tail = [1.5, 1, 0.17], nose = [4, 1, 0.17], ribs.at = [9.5], screen = {wide = 6.4, high = 6.6}}
 
 [ms1_barchettared]
@@ -292,7 +292,7 @@ to = 18.5
 wide = 9
 paints = {body = [0, 107, 33], top = [0, 123, 41], glass = [80, 74, 70], hub = [221, 221, 212], tyre = [0, 0, 0]}
 wheels = {at = [1, 17], high = 3.5}
-body = {low = 1, high = 4, nose = [6, 1, 1.0], tail = [4, 1, 0.83], lamps = {low = 2.7, apart = 8, front = "lamp"}}
+body = {low = 1, high = 4, nose = [6, 1, 1.0], tail = [4, 1, 0.83], lamps = {low = 2.2, apart = 8, front = "lamp"}}
 cabin = {from = 0.5, to = 12.5, wide = 7, low = 3.5, high = 6.5, tail = [2, 1, 0.17], nose = [1.5, 1, 0.17], ribs.at = [10.5], screen = {wide = 6.4, high = 6.1}}
 
 [ms_czr_green]
@@ -445,7 +445,7 @@ to = 20
 wide = 10
 paints = {body = [190, 34, 34], top = [163, 30, 30], trim = [154, 169, 169], glass = [75, 80, 82], hub = [227, 218, 218], tyre = [0, 0, 0]}
 wheels = {at = [-1, 15.5], high = 3.5}
-body = {low = 1, high = 5, nose = [8, 1, 0.71], tail = [5.5, 1, 0.57], stripe_trim = {low = 1.5, high = 2.5}, lamps = {low = 2.7, apart = 8}}
+body = {low = 1, high = 5, nose = [8, 1, 0.71], tail = [5.5, 1, 0.57], stripe_trim = {low = 1.5, high = 2.5}, lamps = {low = 2.2, apart = 8}}
 cabin = {from = -1, to = 12, wide = 7.5, low = 4.5, high = 6.5, tail = [3, 1, 0.25], nose = [2, 1, 0.25], ribs.at = [6], screen = {wide = 6.9, high = 6.1}}
 
 [ms_chevelle_yellow]
