@@ -47,7 +47,7 @@ SPECS = Path(__file__).with_name("specs")
 LAYER = 0.01            # of paint, in pixels
 TOP = 99                # over any roof
 EAVES = 0.2             # of a roof over the walls
-VAULT = 0.7             # brighter, a slope to the sun
+VAULT = 0.5             # brighter, a slope to the sun
 UNDER = 0.35            # darker, what faces the ground
 # The wheels a monorail hangs from: under the middle of its beam, so that the
 # near edge of it hides their tops.
