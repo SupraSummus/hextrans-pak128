@@ -96,8 +96,8 @@ def gas_sphere(model, s, p):
         t = np.clip((wz - z + r) / (1.7 * r), 0, 1)
         return low + (high - low) * t[:, None], np.ones(len(wx), bool)
     sky.wants_z = True
-    add_spheroid(model, FR, s, p, z, r, (150, 186, 208), n=24, rings=12,
-                 shader=sky, material=METAL)
+    add_spheroid(model, FR, s, p, z, r, (150, 186, 208), shader=sky,
+                 material=METAL)
     add_frustum(model, FR, s, p, 0.03, 0.03, 0.0, z - r, SOOT, n=6)
 
 

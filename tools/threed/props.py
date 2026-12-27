@@ -523,8 +523,7 @@ def street_lamp(model, fr: Frame, s, p, h=0.42, *, a=0.0, arm=0.035,
 
 def lantern(model, fr: Frame, s, p, h=0.28, *, light=LAMP_YELLOW):
     add_beam(model, fr.world(s, p, 0), fr.world(s, p, h), 0.013, (40, 44, 48))
-    add_spheroid(model, fr, s, p, h + 0.02, 0.026, light, rings=4,
-                 n=8)
+    add_spheroid(model, fr, s, p, h + 0.02, 0.026, light)
 
 
 def bench(model, fr: Frame, s, p, *, a=0.0, colour=(150, 60, 40)):
@@ -547,8 +546,7 @@ def person(model, fr: Frame, s, p, *, k=0, z=0.0):
             (0.06, 0.123, 0.016, 0.024, COATS[k % len(COATS)])):
         add_block(model, fr, s - deep, s + deep, p - wide, p + wide,
                   z + low, z + high, colour)
-    add_spheroid(model, fr, s, p, z + 0.141, 0.019, (222, 184, 150),
-                 rings=4, n=6)
+    add_spheroid(model, fr, s, p, z + 0.141, 0.019, (222, 184, 150))
 
 
 @kept_clear

@@ -193,7 +193,6 @@ def winding_house(model, s0, s1, p0, p1, eave, ridge, roof, bays, **kw):
 
 def heap(model, s, p, r, h, colour, dark):
     add_spheroid(model, FR, s, p, 0.0, r, colour, rise=h / r, dome=True,
-                 rings=6, n=20,
                  shader=weathered(colour, dark, size=0.05, share=0.5))
 
 

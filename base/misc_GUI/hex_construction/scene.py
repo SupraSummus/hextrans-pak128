@@ -130,8 +130,8 @@ def boulders(model, fr, spots, colour=(150, 160, 150)):
             np.ones(len(wx), bool)
     paint.wants_z = True
     for s, p in spots:
-        add_spheroid(model, fr, s, p, 0.05, 0.075, colour, rise=0.95, n=9,
-                     rings=6, shader=paint)
+        add_spheroid(model, fr, s, p, 0.05, 0.075, colour, rise=0.95,
+                     shader=paint)
 
 
 def workman(model, fr, s, p, *, z=0.0, coat=BLUE, a=0.0):
@@ -145,7 +145,7 @@ def workman(model, fr, s, p, *, z=0.0, coat=BLUE, a=0.0):
               coat)
     limb(model, f, [(0.0, 0.026, z + 0.125), (0.05, 0.03, z + 0.105)], 0.016,
          coat)
-    add_spheroid(model, f, 0.0, 0.0, z + 0.155, 0.022, HELMET, rings=4, n=8)
+    add_spheroid(model, f, 0.0, 0.0, z + 0.155, 0.022, HELMET)
 
 
 def lattice(model, fr: Frame, a, b, w, colour, *, step=None):
@@ -396,10 +396,8 @@ def boarded_pit(model, fr: Frame):
     # The auger: a dark shaft, the earth it brought up at its head.
     limb(model, fr, [(-0.33, -0.32, z), (-0.42, -0.36, 0.25)], 0.032,
          (48, 58, 64))
-    add_spheroid(model, fr, -0.46, -0.4, 0.25, 0.05, (110, 66, 46), rise=0.6,
-                 n=7, rings=5)
-    add_spheroid(model, fr, -0.41, -0.33, 0.17, 0.035, (60, 72, 80), n=7,
-                 rings=5)
+    add_spheroid(model, fr, -0.46, -0.4, 0.25, 0.05, (110, 66, 46), rise=0.6)
+    add_spheroid(model, fr, -0.41, -0.33, 0.17, 0.035, (60, 72, 80))
     limb(model, fr, [(-0.42, -0.36, 0.25), (-0.43, -0.34, 0.34)], 0.018,
          (70, 40, 34))
     small_dozer(model, fr, 0.09, 0.0, z)

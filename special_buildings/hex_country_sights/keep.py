@@ -179,8 +179,7 @@ def gateway(model, fr):
                   (22, 32, 64))
         for d, z in ((-0.035, 0.22), (0.035, 0.22), (0.0, 0.32), (-0.035, 0.28),
                      (0.035, 0.28)):
-            add_spheroid(model, fr, q + d, d - 1.2, z, 0.024, LAMP_WHITE,
-                         rings=4, n=8)
+            add_spheroid(model, fr, q + d, d - 1.2, z, 0.024, LAMP_WHITE)
 
 
 def castle():

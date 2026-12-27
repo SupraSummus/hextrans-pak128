@@ -263,7 +263,7 @@ def helicopter(model, s, p, z):
     f = along(RIG, s, p, -90)
     grey, red = (196, 196, 210), (184, 30, 30)
     lying_tank(model, f, -0.02, 0, z + 0.1, 0.36, 0.06, grey, material=None)
-    add_spheroid(model, f, 0.2, 0, z + 0.085, 0.066, grey, rings=5, n=10)
+    add_spheroid(model, f, 0.2, 0, z + 0.085, 0.066, grey)
     add_block(model, f, 0.19, 0.25, -0.045, 0.045, z + 0.1, z + 0.14,
               (240, 246, 150))
     for q in (-0.05, 0.05):

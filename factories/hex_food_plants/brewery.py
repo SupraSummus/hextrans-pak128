@@ -218,8 +218,7 @@ def lager_tank(model, s, p):
         (0.42, 0.149, white), (0.6, 0.149, green), (0.6, 0.158, green),
         (0.66, 0.12, green), (0.71, 0.035, white), (0.76, 0.035, white),
         (0.765, 0.0, white)], n=18)
-    add_spheroid(model, FR, s + 0.05, p + 0.05, 0.1, 0.016, (250, 180, 20),
-                 rings=3, n=6)
+    add_spheroid(model, FR, s + 0.05, p + 0.05, 0.1, 0.016, (250, 180, 20))
 
 
 def rubble(fr, base, *, size=0.1, joint=0.3):
@@ -307,8 +306,7 @@ def gate_post(model, s0, s1):
     limb(model, FR, [(s, p, 0.42), (s, p, 0.78)], 0.03, (50, 50, 54))
     for a, b in ((0.05, 0.0), (-0.05, 0.0), (0.0, 0.05), (0.0, -0.05)):
         limb(model, FR, [(s, p, 0.78), (s + a, p + b, 0.77)], 0.02, IRON)
-        add_spheroid(model, FR, s + a, p + b, 0.735, 0.026, (252, 252, 248),
-                     rings=5, n=8)
+        add_spheroid(model, FR, s + a, p + b, 0.735, 0.026, (252, 252, 248))
 
 
 def brewery():

@@ -197,7 +197,7 @@ def rmax(model, fr: Frame):
     leaf = (24, 124, 20)
     for s in (-0.31, 0.34):
         for z, r in ((0.11, 0.06), (0.21, 0.045)):
-            add_spheroid(model, fr, s, -0.5, z, r, leaf, rings=6, n=10)
+            add_spheroid(model, fr, s, -0.5, z, r, leaf)
         lathe(model, fr, s, -0.5, [(0.0, 0.012, (150, 90, 40)),
                                    (0.2, 0.012, (150, 90, 40))], n=5)
     add_block(model, fr, 0.5, 0.57, -0.24, 0.06, 0.0, 0.08, red,

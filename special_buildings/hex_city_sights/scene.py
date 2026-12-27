@@ -165,7 +165,7 @@ def firestation():
         s, q = 0.51 + 0.09 * math.cos(a), -0.02 + 0.09 * math.sin(a)
         add_beam(model, fr.world(0.51, -0.02, 0.44), fr.world(s, q, 0.44),
                  0.016, (40, 42, 46))
-        add_spheroid(model, fr, s, q, 0.44, 0.026, WHITE, rings=4, n=8)
+        add_spheroid(model, fr, s, q, 0.44, 0.026, WHITE)
     add_beam(model, fr.world(0.51, -0.02, 0.33), fr.world(0.51, -0.02, 0.47),
              0.03, (40, 42, 46))
     # The quarters behind, their roof falling to the back.
@@ -262,8 +262,7 @@ def library():
     for p in (-0.11, 0.11):
         add_beam(model, fr.world(s1, p, 0.2), fr.world(s1 + 0.03, p, 0.2), 0.012,
                  (30, 28, 30))
-        add_spheroid(model, fr, s1 + 0.03, p, 0.175, 0.02, LAMP_YELLOW,
-                     rings=4, n=8)
+        add_spheroid(model, fr, s1 + 0.03, p, 0.175, 0.02, LAMP_YELLOW)
     # The wing into the garden.
     pitched(model, fr, -0.47, 0.5, -0.64, -0.19, 0.18, 0.3,
             windows(fr, render_coat(fr, cream), WINDOW, WHITE, t=0.19,
@@ -419,8 +418,7 @@ def church_05():
         s, q = 0.41 + 0.075 * math.cos(a), 0.75 + 0.075 * math.sin(a)
         add_beam(model, fr.world(s, q, 0.05), fr.world(s, q, 0.16), 0.02, ivory)
     add_frustum(model, fr, 0.41, 0.75, 0.115, 0.115, 0.16, 0.19, ivory, n=12)
-    add_spheroid(model, fr, 0.41, 0.75, 0.19, 0.075, (92, 90, 112), dome=True,
-                 rings=4, n=12)
+    add_spheroid(model, fr, 0.41, 0.75, 0.19, 0.075, (92, 90, 112), dome=True)
     for s in (0.86, 0.08):
         hedge(model, fr, s - 0.045, s + 0.045, 0.48, 1.05, h=0.1,
               colour=(66, 92, 42))
@@ -439,8 +437,7 @@ def church_05():
         for k in range(4):
             a = k * math.pi / 2
             add_spheroid(model, fr, s + 0.045 * math.cos(a),
-                         q + 0.045 * math.sin(a), 0.18, 0.026, WINDOW_LILAC,
-                         rings=4, n=8)
+                         q + 0.045 * math.sin(a), 0.18, 0.026, WINDOW_LILAC)
     for s in (0.92, 0.52, 0.12, -0.28, -0.68, -1.1):
         lantern(model, fr, s, 1.16, 0.14, light=WINDOW_LILAC)
     for k, (s, p) in enumerate(((1.12, -0.6), (0.5, 0.42), (-0.1, 0.6))):
@@ -549,7 +546,7 @@ def sacred_heart():
               (0.78, 1.2, -0.87, -0.845)):
         add_block(model, fr, *a, 0.0, 0.035, (226, 214, 198))
     add_frustum(model, fr, 0.95, 0.16, 0.05, 0.035, 0.0, 0.05, (70, 70, 74), n=8)
-    add_spheroid(model, fr, 0.95, 0.16, 0.08, 0.04, (54, 62, 92), rings=4, n=8)
+    add_spheroid(model, fr, 0.95, 0.16, 0.08, 0.04, (54, 62, 92))
     for k, (s, p) in enumerate(((0.85, -0.15), (1.12, 0.1), (0.8, 0.52))):
         person(model, fr, s, p, k=k)
     return model
@@ -617,7 +614,7 @@ def museum():
         s, p = -0.33 + 0.08 * math.cos(a), -0.2 + 0.08 * math.sin(a)
         add_beam(model, fr.world(s, p, 0), fr.world(s, p, 0.1), 0.016, crimson)
     add_spheroid(model, fr, -0.33, -0.2, 0.1, 0.1, (246, 170, 92), dome=True,
-                 rings=4, n=12, rise=0.9)
+                 rise=0.9)
     cart = along(fr, -0.45, 0.2, 70)
     vaulted(model, cart, -0.09, 0.09, -0.05, 0.05, 0.08, 0.06,
             render_coat(cart, canvas), canvas, z0=0.04, wall_colour=canvas, n=8)
@@ -670,8 +667,7 @@ def pavilion(model, fr, half_s, half_p, red, trim):
                 n=12)
     add_frustum(model, fr, 0, 0, 0.075, 0.07, deck + 0.11, deck + 0.13, dark,
                 n=12)
-    add_spheroid(model, fr, 0, 0, deck + 0.17, 0.062, dark, rings=6, n=12,
-                 rise=0.9)
+    add_spheroid(model, fr, 0, 0, deck + 0.17, 0.062, dark, rise=0.9)
     add_beam(model, fr.world(0, 0, deck + 0.2), fr.world(0, 0, deck + 0.38),
              0.014, dark)
 

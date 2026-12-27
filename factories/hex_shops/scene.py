@@ -263,8 +263,7 @@ def red_station():
     for _ in range(26):
         q = (rng.uniform(1.04, 1.24), rng.uniform(-0.62, -0.33))
         add_spheroid(model, FR, *q, 0.02, 0.018, rng.choice(
-            ((20, 200, 30), (60, 170, 40), (240, 30, 24), (250, 230, 60))),
-            rings=3, n=6)
+            ((20, 200, 30), (60, 170, 40), (240, 30, 24), (250, 230, 60))))
     return model
 
 
@@ -324,8 +323,7 @@ def bucket(model, s, p, z, phase):
     add_frustum(model, FR, s, p, 0.106, 0.106, z + 0.19, z + 0.215,
                 (238, 230, 196), n=20)
     add_spheroid(model, FR, s, p, z + 0.215, 0.1, (232, 222, 184), dome=True,
-                 rise=0.35, rings=3, n=16,
-                 shader=speckle_shader((236, 226, 188)))
+                 rise=0.35, shader=speckle_shader((236, 226, 188)))
     centre = FR.world(s, p, z)
     dot, step = 0.022, 0.2
     for side in (0, 1):
@@ -351,8 +349,8 @@ def planting(model, s, p0, p1, trees):
     for p, h in trees:
         limb(model, FR, [(s, p, 0.0), (s, p, h * 0.6)], 0.014, (84, 60, 42))
         shrub(model, along(FR, s, p), 0.0, 0.0, 0.03, colour=(30, 128, 34))
-        add_spheroid(model, FR, s, p, h * 0.72, 0.05, (30, 140, 36), rings=5,
-                     n=9, rise=1.2, shader=foliage((34, 146, 40)))
+        add_spheroid(model, FR, s, p, h * 0.72, 0.05, (30, 140, 36), rise=1.2,
+                     shader=foliage((34, 146, 40)))
 
 
 def fried_chicken(phase, snow=False):

@@ -290,8 +290,7 @@ def shelter(model):
 
 def blue_lamp(model, s, p, h):
     limb(model, TALL, [(s, p, 0), (s, p, h)], 0.02, (34, 36, 40))
-    add_spheroid(model, TALL, s, p, h - 0.01, 0.024, LAMP_YELLOW, rings=4, n=8,
-                 material=LIT)
+    add_spheroid(model, TALL, s, p, h - 0.01, 0.024, LAMP_YELLOW, material=LIT)
     lathe(model, TALL, s, p, [(h, 0.042, (30, 124, 170)),
                               (h + 0.02, 0.036, (30, 124, 170)),
                               (h + 0.04, 0.01, (30, 124, 170))], n=10)
@@ -320,7 +319,7 @@ def playground(model):
             u, v = fr.local(*a.world(r, 0, 0)[:2]), fr.local(*b.world(r, 0, 0)[:2])
             limb(model, fr, [(*u, z), (*v, z)], 0.012, red)
     add_spheroid(model, fr, s, p, 0.18, r * 1.03, (250, 206, 104), dome=True,
-                 rise=1.0, rings=6, n=16)
+                 rise=1.0)
     for s, p, h in ((0.25, -0.35, 0.21), (0.23, 0.32, 0.21), (0.95, -0.2, 0.22),
                     (0.95, 0.14, 0.21)):
         blue_lamp(model, s, p, h)

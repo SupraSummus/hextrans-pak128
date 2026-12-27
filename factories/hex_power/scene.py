@@ -33,7 +33,7 @@ from tools.threed.factory_kit import lattice_tower, warning_lights
 from tools.threed.hex_synth import hash_noise01
 from tools.threed.laid import blocks, bricks, gravel
 from tools.threed.plot import (
-    aerial, dome, gabled, gateway, lathe, limb, on_wall, pipe, sashes,
+    aerial, gabled, gateway, lathe, limb, on_wall, pipe, sashes,
     wall_sign)
 from tools.threed.props import (
     along, flat_block, lying_tank, plot_of, rect, ring_solid, shade,
@@ -210,8 +210,7 @@ def old_powerplant():
     lattice_tower(model, FR, s, p, 0.03, 0.024, 1.5, mast, levels=14, w=0.013,
                   z0=z)
     limb(model, FR, [(s, p, 2.64), (s, p, 3.2)], 0.022, (150, 152, 150))
-    add_spheroid(model, FR, s, p, 3.21, 0.016, LAMP_RED, rings=3, n=6,
-                 material=LIT)
+    add_spheroid(model, FR, s, p, 3.21, 0.016, LAMP_RED, material=LIT)
     for a, b in ((0.0, 0.8), (-0.4, 0.05), (0.45, -0.4)):
         limb(model, FR, [(s, p, 2.62), (a, b, 1.17)], 0.014, (74, 80, 82))
 
@@ -232,8 +231,7 @@ def old_powerplant():
         pipe(model, FR, ((s, -1.77, 0.1), (s, -1.77, 0.34)), 0.018,
              (110, 118, 120))
     for s in (-0.64, -0.02, 0.22):
-        add_spheroid(model, FR, s, -1.77, 0.29, 0.024, (56, 58, 58), rings=4,
-                     n=8)
+        add_spheroid(model, FR, s, -1.77, 0.29, 0.024, (56, 58, 58))
     on_wall(model, FR, "back s", -0.85, (-1.6, -1.4), 0.1, 0.12, 0.28, DARK)
     on_wall(model, FR, "s", 0.44, (-1.42,), 0.26, 0.05, 0.25, (166, 186, 194))
     on_wall(model, FR, "s", 0.44, (-1.42,), 0.014, 0.05, 0.25, DARK, 0.012)
@@ -329,7 +327,7 @@ def lit_ladder(model, s, p, z0, z1):
     limb(model, fr, [(s, p, z0), (s, p, z1)], 0.014, (70, 70, 80))
     for z in np.arange(z0 + 0.06, z1, 0.12):
         add_spheroid(model, fr, s, p + 0.008, z, 0.01, LAMP_YELLOW,
-                     rings=3, n=6, material=LIT)
+                     material=LIT)
 
 
 def twin_flue(model):
@@ -724,7 +722,7 @@ def solar_pond():
         coat = weathered(gold, (206, 146, 44), size=0.1, share=0.4)
         add_frustum(model, fr, s, p, 0.13, 0.13, 0.0, h, gold, n=22,
                     side_shader=coat)
-        dome(model, fr, s, p, h, 0.13, gold, rise=0.42, n=22)
+        add_spheroid(model, fr, s, p, h, 0.13, gold, rise=0.42, dome=True)
         for z in (0.12, 0.17):
             add_frustum(model, fr, s, p, 0.133, 0.133, z, z + 0.012,
                         (136, 92, 30), n=22)

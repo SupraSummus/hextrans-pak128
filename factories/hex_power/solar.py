@@ -11,7 +11,7 @@ from tools.threed.building_kit import add_beam
 from tools.threed.laid import bricks, gravel
 from tools.threed.panes import SomeLit
 from tools.threed.plot import (
-    aerial, dome, gabled, lathe, limb, on_wall, pipe, wall_sign)
+    aerial, gabled, lathe, limb, on_wall, pipe, wall_sign)
 from tools.threed.props import (
     along, lying_tank, motorcar, plot_of, ring_solid, shade, street_lamp)
 from tools.threed.render import GLASS, LIT, Model, unit
@@ -170,8 +170,7 @@ def solar_tower():
     s, p = -0.05, -1.62
     limb(model, FR, [(s, p, 2.05), (s, p, 2.88)], 0.02, (250, 250, 250))
     for z in (2.38, 2.65, 2.87):
-        add_spheroid(model, FR, s, p, z, 0.014, LAMP_RED, rings=3, n=6,
-                     material=LIT)
+        add_spheroid(model, FR, s, p, z, 0.014, LAMP_RED, material=LIT)
     for a in (-100, 0, -50, 130):
         aerial(model, along(FR, s, p, a), 0.045, 0.0, 2.52, 0.045, 0)
 
@@ -201,7 +200,7 @@ def solar_tower():
                             (-1.07, -1.42, 0.1, 0.18, 0.75)):
         white = (250, 250, 248)
         lathe(model, FR, s, p, [(0.0, r, white), (h, r, white)], n=22)
-        dome(model, FR, s, p, h, r, white, rise=top)
+        add_spheroid(model, FR, s, p, h, r, white, rise=top, dome=True)
         f = along(FR, s, p, -55)
         for d in (-0.018, 0.018):
             limb(model, f, [(r + 0.006, d, 0.0), (r + 0.006, d, h)], 0.01,

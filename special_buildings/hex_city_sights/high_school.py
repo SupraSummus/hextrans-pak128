@@ -168,7 +168,7 @@ def cycle(model, f, s, p, rider):
          rider or (180, 60, 50))
     if rider:
         limb(model, g, [(0.0, 0, 0.06), (0.0, 0, 0.14)], 0.045, rider)
-        add_spheroid(model, g, 0, 0, 0.165, 0.022, (220, 176, 60), rings=4, n=6)
+        add_spheroid(model, g, 0, 0, 0.165, 0.022, (220, 176, 60))
 
 
 def motorcycle(model, s, p):
@@ -179,7 +179,7 @@ def motorcycle(model, s, p):
     limb(model, g, [(-0.08, 0, 0.05), (0.0, 0, 0.085), (0.08, 0, 0.05)], 0.035,
          red)
     limb(model, g, [(0.0, 0, 0.08), (0.02, 0, 0.17)], 0.07, (220, 190, 90))
-    add_spheroid(model, g, 0.02, 0, 0.19, 0.03, (236, 214, 170), rings=4, n=8)
+    add_spheroid(model, g, 0.02, 0, 0.19, 0.03, (236, 214, 170))
 
 
 def cafe(model):

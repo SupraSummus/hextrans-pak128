@@ -28,7 +28,7 @@ from .render import HEX_SUN_DIR, METAL, unit
 from .shaders import speckle_shader
 from .sights import arch_door
 from .solids import (
-    Frame, add_face, add_frustum, add_prism, add_solid, add_spheroid, ngon)
+    Frame, add_face, add_frustum, add_prism, add_solid, ngon)
 from .textures import flowers, lettering, mesh, render_coat, seams, yard
 
 COBBLE = (128, 135, 118)
@@ -354,12 +354,6 @@ def rod(model, f: Frame, points, r, colour, *, n=8, **kw):
         for x, y in zip(out, out[1:] + out[:1]):
             add_face(model, [a + r * x, a + r * y, b + r * y, b + r * x],
                      colour, outward=(a + b) / 2, normals=[x, y, y, x], **kw)
-
-
-def dome(model, fr: Frame, s, p, z, r, colour, *, n=16, rise=1.0):
-    """A hemisphere; `rise` scales its height."""
-    add_spheroid(model, fr, s, p, z, r, colour, rise=rise, dome=True,
-                 rings=5, n=n)
 
 
 def aerial(model, fr: Frame, s, p, z, r, a, colour=(214, 214, 214)):

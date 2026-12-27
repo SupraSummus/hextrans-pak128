@@ -150,8 +150,7 @@ def grain_mill() -> tuple[Model, tuple]:
                 SOOT, n=8)
     add_beam(model, fr.world(-0.78, 0.18, top), fr.world(-0.78, 0.18, 1.22),
              0.014, (240, 240, 240))
-    add_spheroid(model, fr, -0.78, 0.18, 1.23, 0.013, LAMP_RED, rings=3, n=6,
-                 material=LIT)
+    add_spheroid(model, fr, -0.78, 0.18, 1.23, 0.013, LAMP_RED, material=LIT)
 
     brick_stack(model, fr, -1.42, -0.06, ((1.1, 0.082), (1.55, 0.068),
                                           (1.95, 0.055)))

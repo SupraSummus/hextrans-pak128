@@ -11,7 +11,7 @@ from tools.threed.laid import (
 from tools.threed.panes import SomeLit
 from tools.threed.plot import (
     COBBLE, CORNERS, DARK_STONE, GOLD, LEAF, PLOT, RED, SETTS, TRUNK, WHITE,
-    arches, bays, bed_square, cobbled, dome, gabled, lathe, limb, loft,
+    arches, bays, bed_square, cobbled, gabled, lathe, limb, loft,
     on_wall, palings, paved, plate, polished, pyramid, railing, sashes, slab,
     spire, viewer)
 from tools.threed.props import (
@@ -264,7 +264,7 @@ def church_04(model, fr):
               side_shader=render_coat(fr, wall))
     s, p = (s0 + s1) / 2, (p0 + p1) / 2
     add_frustum(model, fr, s, p, 0.41, 0.41, h, h + 0.02, stone, n=24)
-    dome(model, fr, s, p, h + 0.02, 0.39, copper, n=24)
+    add_spheroid(model, fr, s, p, h + 0.02, 0.39, copper, dome=True)
     for gate, post in ((s0 + 0.23, s0 + 0.03), (s1 - 0.23, s1 - 0.03)):
         arch_door(model, fr, (gate - 0.13, p0), (gate + 0.13, p0), (0, 1),
                   0.55, (186, 130, 58), (62, 46, 36))
@@ -275,7 +275,7 @@ def church_04(model, fr):
                       (0.11, 1.07, 1.24)):
         add_frustum(model, fr, s, p, r, r, z0, z1, stone, n=16,
                     side_shader=render_coat(fr, wall))
-    dome(model, fr, s, p, 1.24, 0.1, copper)
+    add_spheroid(model, fr, s, p, 1.24, 0.1, copper, dome=True)
 
     for edge in ((0.39, 0.61, -0.5, -0.47), (0.58, 0.61, -0.5, 0.6),
                  (0.39, 0.61, 0.57, 0.6)):
@@ -504,7 +504,7 @@ def st_benedict(model, fr):
         a = math.pi * k / 8
         limb(model, fr, [(s + 0.21 * math.cos(a), p + 0.21 * math.sin(a), z)
                          for z in (1.11, 1.38)], 0.034, pale)
-    dome(model, fr, s, p, 1.46, 0.23, copper, n=20, rise=1.1)
+    add_spheroid(model, fr, s, p, 1.46, 0.23, copper, rise=1.1, dome=True)
     lathe(model, fr, s, p, [(1.68, 0.04, pale), (1.77, 0.04, copper),
                             (1.77, 0.05, copper), (1.82, 0.02, copper),
                             (1.86, 0.0, copper)], n=8)
@@ -512,7 +512,7 @@ def st_benedict(model, fr):
     loft(model, f, [(1.84, 0, 0.0, 0.035, 0.05), (1.9, 0, 0.0, 0.02, 0.025),
                     (1.99, 0, 0.0, 0.02, 0.035), (2.01, 0, 0, 0.01,
                                                   0.01)], stone)
-    add_spheroid(model, f, 0, 0, 2.03, 0.025, stone, rings=4, n=6)
+    add_spheroid(model, f, 0, 0, 2.03, 0.025, stone)
     for side in (-1, 1):
         limb(model, f, [(0, side * 0.03, 1.96), (-0.02, side * 0.07, 2.1)],
              0.035, stone)
@@ -595,8 +595,7 @@ def mosque(model, fr):
         for k in range(16):
             on_wall(model, along(fr, s, p, 22.5 * k), "s", r, (0.0,), 0.024,
                     z1 - 0.15, z1 - 0.07, rose, 0.002)
-        add_spheroid(model, fr, s, p, z1 + 0.9 * r, 1.06 * r, gold, rise=1.0,
-                     rings=8, n=20)
+        add_spheroid(model, fr, s, p, z1 + 0.9 * r, 1.06 * r, gold)
         lathe(model, fr, s, p, [(z1, 0.98 * r, gold), (z1 + 0.9 * r, 1.05 * r,
                                                        gold)], n=20)
         finial(s, p, z1 + 1.9 * r)
@@ -628,7 +627,7 @@ def mosque(model, fr):
     add_block(model, fr, 0.52, 0.54, 0.34, 0.56, 0.1, 0.17, (196, 16, 16))
     limb(model, fr, [(0.5, -0.5, 0.0), (0.5, -0.5, 0.2)], 0.016, TRUNK)
     for z, r in ((0.13, 0.06), (0.24, 0.045)):
-        add_spheroid(model, fr, 0.5, -0.5, z, r, LEAF, rings=5, n=8,
+        add_spheroid(model, fr, 0.5, -0.5, z, r, LEAF,
                      shader=foliage((40, 120, 36)))
 
 
@@ -790,7 +789,7 @@ def observatory(model, fr):
                 side_shader=render_coat(fr, wall))
     add_frustum(model, fr, c, 0.0, r + 0.02, r + 0.02, z - 0.03, z + 0.02,
                 (196, 196, 206), n=28)
-    dome(model, fr, c, 0.0, z + 0.02, r, white, n=28)
+    add_spheroid(model, fr, c, 0.0, z + 0.02, r, white, dome=True)
     f = along(fr, c, 0.0, 12)
     arc = [(math.cos(a), math.sin(a)) for a in
            (math.radians(5 + 10.5 * k) for k in range(10))]
@@ -817,8 +816,7 @@ def observatory(model, fr):
     shrub(model, fr, 0.42, 0.36, 0.09, colour=(104, 32, 100))
     for s, p in ((0.58, -0.54), (0.58, -0.05), (0.58, 0.34), (0.1, 0.6)):
         limb(model, fr, [(s, p, 0.0), (s, p, 0.15)], 0.014, (90, 90, 96))
-        add_spheroid(model, fr, s, p, 0.17, 0.024, LAMP_WHITE, rings=4,
-                     n=6)
+        add_spheroid(model, fr, s, p, 0.17, 0.024, LAMP_WHITE)
 
 
 def old_gate(model, fr):
@@ -994,8 +992,7 @@ def clock_tower(model, fr):
     for a in (-52, 52):
         limb(model, along(f, 0, 0, a), [(0.27, 0.0, 0.21), (0.27, 0.0, 0.38)],
              0.016, white)
-        add_spheroid(model, along(f, 0, 0, a), 0.27, 0.0, 0.4, 0.042, RED,
-                     rings=4, n=8)
+        add_spheroid(model, along(f, 0, 0, a), 0.27, 0.0, 0.4, 0.042, RED)
     add_frustum(model, fr, 0, 0, 0.175, 0.195, 0.93, 1.1, white, n=20)
     for k in range(20):
         a = math.tau * k / 20
@@ -1013,7 +1010,7 @@ def clock_tower(model, fr):
         on_wall(model, fr, side, c, (0.0,), 0.016, 1.21, 1.26, DARK_STONE,
                 0.018)
     spire(model, fr, 0, 0, 1.34, 0.13, 0.4, (186, 22, 22))
-    add_spheroid(model, fr, 0, 0, 1.75, 0.03, GOLD, rings=4, n=8)
+    add_spheroid(model, fr, 0, 0, 1.75, 0.03, GOLD)
     for s, p in ((-0.5, -0.05), (0.05, 0.5), (-0.1, -0.56), (0.56, 0.1)):
         flame(model, fr, s, p, 0.075, 0.42, HOLLY)
 
@@ -1104,7 +1101,7 @@ def atomium(model, fr):
     for b in low[1:]:
         limb(model, f, [b[:3], (b[0] + 0.05, b[1] * 1.14, 0.0)], 0.085, tube)
     for s, p, z, r in (foot, top, mid, *high, *low):
-        add_spheroid(model, f, s, p, z, r, steel, rings=10, n=20,
+        add_spheroid(model, f, s, p, z, r, steel,
                      shader=polished(f.world(s, p, z), r, steel))
     for s, p, z, r in (top, *low[1:]):
         for q in (-0.055, 0.055):

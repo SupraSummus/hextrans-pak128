@@ -29,7 +29,7 @@ def warning_lights(model, fr: Frame, s, p, r, z):
     for k in range(4):
         a = math.pi / 4 + k * math.pi / 2
         add_spheroid(model, fr, s + r * math.cos(a), p + r * math.sin(a), z,
-                     0.014, LAMP_RED, rings=3, n=6, material=LIT)
+                     0.014, LAMP_RED, material=LIT)
 
 
 def brick_stack(model, fr: Frame, s, p, steps):

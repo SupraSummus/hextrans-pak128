@@ -52,8 +52,8 @@ def fountain(model, s, p):
     spray = (232, 242, 255)
     add_frustum(model, FR, s, p, 0.022, 0.012, 0.05, 0.22, spray, n=6)
     for r, z, up in ((0.085, 0.16, 1.1), (0.055, 0.22, 1.2)):
-        add_spheroid(model, FR, s, p, z, r, spray, rise=up, dome=True, rings=4,
-                     n=10, shader=mesh(spray))
+        add_spheroid(model, FR, s, p, z, r, spray, rise=up, dome=True,
+                     shader=mesh(spray))
 
 
 def lamp(model, s, p):

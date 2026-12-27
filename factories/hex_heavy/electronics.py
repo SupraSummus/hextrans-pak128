@@ -168,12 +168,10 @@ def tower(model):
     for a in (0, 120, 240):
         f = along(FR, s, p, a)
         limb(model, f, [(0, 0, 3.32), (0.09, 0, 3.26)], 0.03, pale)
-        add_spheroid(model, f, 0.1, 0.0, 3.26, 0.042, (176, 176, 176), rings=4,
-                     n=8)
+        add_spheroid(model, f, 0.1, 0.0, 3.26, 0.042, (176, 176, 176))
     limb(model, FR, [(s + 0.09, p + 0.02, TOWER), (s + 0.09, p + 0.02, 2.36)],
          0.02, (60, 60, 60))
-    add_spheroid(model, FR, s + 0.09, p + 0.02, 2.4, 0.062, (190, 190, 190),
-                 rings=5, n=10)
+    add_spheroid(model, FR, s + 0.09, p + 0.02, 2.4, 0.062, (190, 190, 190))
 
 
 @kept_clear
