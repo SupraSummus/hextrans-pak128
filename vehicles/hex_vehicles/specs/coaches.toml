@@ -42,7 +42,7 @@ to = 27
 paints = {wall = [63, 78, 61], roof = [62, 64, 63], pane = [120, 125, 119], stripe = "blue 3", frame = [49, 51, 50], dark = [48, 50, 49]}
 bogies.at = [-13.5, 19.5]
 bogies.open = true
-body.low = 3
+body.low = 2
 body.high = 10.6
 body.eaves = 10
 body.stripe = {paint = "stripe", low = 6, high = 7}
@@ -155,7 +155,7 @@ paints = {wall = "blue 5", roof = [71, 75, 80], door = "blue 3", post = [168, 16
 bogies = {at = [3, 21], long = 7}
 body.from = -2
 body.to = 26
-body.low = 3
+body.low = 1
 body.eaves = 12
 body.gangway = false
 body.screen = {wide = 8, low = 8, high = 11, paint = "inside"}
@@ -164,7 +164,7 @@ body.windows = {n = 6, from = -1, to = 25, wide = 3.4, low = 8, high = 11, paint
 body.stripe_eaves = {paint = "post", low = 11, high = 12}
 body.ribs = {n = 7, from = -2, to = 26, wide = 1, low = 8, high = 11, paint = "post"}
 body.stripe = {paint = "sill", low = 6, high = 7}
-body.stripe_low = {paint = "frame", low = 3, high = 4}
+body.stripe_low = {paint = "frame", low = 1, high = 4}
 platforms = {low = 3, high = 8, wide = 8, paint = "sill"}
 body.coupling = {wide = 3, low = 1, high = 5}
 
@@ -364,7 +364,7 @@ wide = 11
 wear = 0.06
 paints = {wall = [150, 153, 153], roof = [144, 141, 135], line = [140, 118, 117], band = [82, 84, 84], grille = [38, 41, 41], pale = [172, 168, 160], fan = [44, 44, 43]}
 bogies = {at = [-12, 17], long = 10, hub = "band"}
-body.low = 3
+body.low = 2
 body.stripe_top = {paint = "pale", low = 10, high = 12}
 body.stripe_band = {paint = "band", low = 7, high = 10}
 body.stripe_line = {paint = "line", low = 6, high = 7}

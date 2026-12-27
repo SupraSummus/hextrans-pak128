@@ -562,11 +562,11 @@ paints = {white = [208, 208, 208], sill = [80, 80, 80], pane = [77, 77, 77], blu
 bogies = {at = [-15, 22], long = 7, paint = "frame", hub = "frame"}
 
 ["Haru-IC3_car".body]
-low = 1
+low = 0
 high = 11.6
 arch = 1
 paint = "white"
-stripe = {paint = "sill", low = 1, high = 3}
+stripe = {paint = "sill", low = 0, high = 3}
 windows = {n = 7, from = -17, to = 24, wide = 4.2, low = 6, high = 9, paint = "pane"}
 vents = {n = 4, from = -16, to = 22, long = 1, wide = 1, high = 0.4, apart = 3, paint = "knob"}
 gangway = {wide = 9, low = 2, high = 9.8, paint = "rubber", door = "door"}
@@ -612,13 +612,13 @@ paints = {yellow = [204, 204, 0], roof = [66, 66, 68], blue = "blue 4", door = [
 bogies = {at = [-13, 15], long = 9, paint = "frame", hub = "frame"}
 
 [Haru-PlanV.body]
-low = 2
+low = 1
 high = 11.4
 nose = [[9, 1, 1], [5.4, 0.95, 0.66], [1.4, 0.85, 0.56], [0, 0.7, 0.4]]
 paint = "yellow"
 roof = "roof"
 windows = {n = 10, from = -18, to = 17, wide = 2, low = 5, high = 8.4, paint = "pane"}
-doors = {at = [-10, 10], wide = 4, low = 2, high = 9, paint = "door"}
+doors = {at = [-10, 10], wide = 4, low = 1, high = 9, paint = "door"}
 stripe_blue = {paint = "blue", from = -6.4, to = 2.4, low = [9, 2], high = [10, 5.6]}
 hood_nose = {paint = "yellow", from = 17, to = 25}
 hood_pane = {paint = "frame", from = 17, to = 20, share = 0.8}

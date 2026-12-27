@@ -11,12 +11,12 @@ paints = {wall = [178, 178, 178], roof = [69, 69, 70], blue = "blue 6", sill = "
 bogies = {at = [-15, 21], long = 9, paint = "frame", hub = "frame"}
 
 [Haru_Spike-PSE_Waggon.body]
-low = 1
+low = 0
 high = 11.4
 arch = 1.5
 paint = "wall"
 roof = "roof"
-stripe_sill = {paint = "sill", low = 1, high = 2}
+stripe_sill = {paint = "sill", low = 0, high = 2}
 stripe_band = {paint = "band", low = 4, high = 7}
 stripe_grey = {paint = "grey", low = 7, high = 8}
 stripe_blue = {paint = "blue", low = 8, high = 10}
@@ -102,12 +102,12 @@ paints = {wall = "blue 5", roof = [246, 246, 246], eaves = [216, 216, 216], line
 bogies = {at = [4, 36], long = 11, paint = "frame", hub = "knob"}
 
 [MA461_waggon.body]
-low = 2
+low = 1
 high = 12.8
 arch = 1
 paint = "wall"
 roof = "roof"
-stripe_sill = {paint = "frame", low = 2, high = 4}
+stripe_sill = {paint = "frame", low = 1, high = 4}
 stripe_line = {paint = "line", low = 5, high = 6}
 stripe_eaves = {paint = "eaves", low = 11, high = 12}
 windows = {n = 11, from = -3, to = 45, wide = 3, low = 7, high = 9.6, paint = "pane"}
@@ -380,13 +380,13 @@ long = 10
 from = -23
 to = 23
 wide = 11
-low = 2
+low = 1
 high = 11
 paint = "red"
 roof = "roof"
 eaves = 9
 skirt = false
-stripe_frame = {paint = "frame", low = 2, high = 3}
+stripe_frame = {paint = "frame", low = 1, high = 3}
 stripe_cream = {paint = "cream", low = 4, high = 5}
 stripe_orange = {paint = "orange", low = 5, high = 6}
 windows = {n = 9, from = -19, to = 19, wide = 2.6, low = 6, high = 9, paint = "pane"}
@@ -454,12 +454,12 @@ bogies = {at = [-16, 15], long = 7, paint = "frame", hub = "eaves"}
 chest = {from = -9, to = 8, wide = 8, low = 1, high = 3, paint = "eaves"}
 
 [RVg_Hiawatha_waggon.body]
-low = 2
+low = 1
 high = 11.2
 arch = 1.5
 paint = "wall"
 roof = "roof"
-stripe_sill = {paint = "brown", low = 2, high = 4}
+stripe_sill = {paint = "brown", low = 1, high = 4}
 stripe_eaves = {paint = "eaves", low = 9, high = 11}
 windows = {n = 11, from = -20.6, to = 19.6, wide = 2.4, low = 6, high = 9, paint = "pane"}
 stripe_mark = {paint = "dark", from = -3, to = 1, low = 5, high = 6}
@@ -525,19 +525,19 @@ rods = {from = -10, to = 10, wide = 10.8, low = 1.6, high = 2.6, paint = "silver
 frame = {from = -24, to = 20, wide = 9, low = 2, high = 5, paint = "frame"}
 
 [RVg_Hiawatha.body]
-low = 5
+low = 4
 high = 11.4
 arch = 1
 nose = [[4, 1, 1], [1, 0.8, 0.86], [0, 0.6, 0.6]]
 paint = "silver"
 roof = "roof"
 stripe_light = {paint = "light", low = 9.4, high = 11}
-stripe_cab = {paint = "brown", from = -26, to = -16, low = 5, high = 12}
-stripe = {paint = "wall", from = -23, to = 21, low = 5, high = 7}
+stripe_cab = {paint = "brown", from = -26, to = -16, low = 4, high = 12}
+stripe = {paint = "wall", from = -23, to = 21, low = 4, high = 7}
 doors = {at = [-20], wide = 5, low = 8, high = 10.4, paint = "dark"}
 hood = {n = 4, from = -14, to = 14, wide = 1, share = 0.4, paint = "dark"}
 vents = {at = [18], long = 2, wide = 3, high = 1, paint = "dark"}
-screen = {ends = "tail", wide = 9, low = 5, high = 10, paint = "dark"}
+screen = {ends = "tail", wide = 9, low = 4, high = 10, paint = "dark"}
 lamps = {low = 8, apart = 0, front = "white"}
 
 [RVg_Hiawatha.pilot]
@@ -605,7 +605,7 @@ paints = {wall = [159, 135, 101], blue = "blue 2", brown = [119, 87, 40], gold =
 bogies = {at = [-13, 13], long = 14, high = 2, paint = "frame", hub = "frame"}
 
 [Western_Passenger_Car.body]
-low = 1.4
+low = 0.4
 high = 11
 arch = 1
 paint = "blue"
