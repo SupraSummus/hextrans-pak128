@@ -429,10 +429,7 @@ stain = {}
 
 [RES_01_16]
 ground = "cobbles"
-paints = {olive = [110, 165, 55], dark_olive = [115, 145, 75]}
-lawn = {at = [[16.5, 16.5], [-16.5, -16.5]], wide = 22, deep = 22, paint = "olive"}
-lawn_back = {at = [16.5, -16.5], wide = 22, deep = 22, paint = "dark_olive"}
-lawn_front = {at = [-16.5, 16.5], wide = 22, deep = 22}
+flowerbed = {at = ["back left", "front left", "back right", "front right"], wide = 20, deep = 20, kerb = "slabs"}
 cypress = {at = [-22.5, 26], high = 50}
 cypress_back = {at = [22, -19], high = 45, paint = "yew"}
 cypress_front = {at = [-12, 22.5], high = 34, paint = "leaves"}
@@ -611,35 +608,13 @@ blotches = {paint = "ivy", share = 0.45}
 
 [RES_01_23]
 ground = "cobbles"
+flowerbed = {at = ["back left", "front left", "back right", "front right"], wide = 20, deep = 20, kerb = "slabs"}
 cypress = {at = [[-27, -17.5], [-15.5, -22.5]], high = 43}
 tree = {at = [20, 18.5], high = 47, wide = 15, paint = "oak"}
 statue = {at = [[-22, 19], [18, -20]], high = 30, facing = 45, paint = "cream", pose = "stone"}
 
 [RES_01_23.paints]
-olive = [110, 160, 50]
-pale_grey = [165, 165, 155]
 cream = [225, 205, 185]
-green = [90, 150, 40]
-
-[RES_01_23.lawn]
-at = ["back left", "front left", "back right", "front right"]
-wide = 21
-deep = 21
-paint = "olive"
-
-[RES_01_23.wall]
-high = 2
-wide = 21
-deep = 21
-at = [[-21, -21], [-21, 21.5], [21.5, -21], [21.5, 21.5]]
-paint = "pale_grey"
-
-[RES_01_23.crop]
-at = [[21, 21], [21, -21], [-21, 21], [-21, -21]]
-wide = 19
-deep = 19
-n = 5
-paints = ["green", "black"]
 
 [RES_01_24]
 like = "RES_00_20"
@@ -835,35 +810,13 @@ roof = {kind = "flat", high = 2, eaves = 4, paint = "roof", trim = "ledge"}
 
 [RES_01_30]
 ground = "cobbles"
+flowerbed = {at = ["back left", "front left", "back right", "front right"], wide = 20, deep = 20, kerb = "slabs"}
 tree = {at = [20.5, -17.5], high = 51, paint = "willow"}
 tree_front = {at = [-19, 25], high = 49, paint = "oak"}
 statue = {at = [-1.5, -2.5], high = 44, facing = 45, paint = "cream", pose = "stone"}
 
 [RES_01_30.paints]
-olive = [110, 160, 50]
-pale_grey = [165, 165, 155]
 cream = [225, 205, 185]
-green = [90, 150, 40]
-
-[RES_01_30.lawn]
-at = ["back left", "front left", "back right", "front right"]
-wide = 21
-deep = 21
-paint = "olive"
-
-[RES_01_30.wall]
-high = 2
-wide = 21
-deep = 21
-at = [[-21, -21], [-21, 21.5], [21.5, -21], [21.5, 21.5]]
-paint = "pale_grey"
-
-[RES_01_30.crop]
-at = [[21, 21], [21, -21], [-21, 21], [-21, -21]]
-wide = 19
-deep = 19
-n = 5
-paints = ["green", "black"]
 
 [RES_01_31]
 ground = "cobbles"

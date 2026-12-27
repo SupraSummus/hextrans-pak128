@@ -2,8 +2,8 @@
 ground = "grass"
 turret = {round = true, at = [-4, -7], wide = 3, high = 90, deck = "wall"}
 fir = {at = [-20.5, -7], high = 51, paint = "yew"}
-fir_front = {at = [-6.5, 29.5], high = 44, wide = 6, paint = "dark_tan"}
-fir_right = {at = [22.5, -4], high = 35, wide = 19, paint = "oak"}
+fir_front = {at = [-6.5, 29.5], high = 44, wide = 6, paint = "spruce"}
+fir_right = {at = [16, 3], high = 35, wide = 19, paint = "autumn"}
 tree = {at = [-2, -24.5], high = 28, paint = "lime"}
 tree_back = {at = [21, -11], high = 24}
 
@@ -12,7 +12,6 @@ wall = [205, 205, 205]
 silver = [190, 190, 190]
 tan = [155, 115, 110]
 roof = [55, 65, 55]
-dark_tan = [160, 130, 90]
 glass = [75, 65, 55]
 
 [IND_10_01.upper]

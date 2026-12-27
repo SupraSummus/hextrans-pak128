@@ -565,6 +565,7 @@ rail = {paint = "brown"}
 
 [RES_03_33]
 ground = "cobbles"
+flowerbed = {at = ["back left", "front left", "back right", "front right"], wide = 20, deep = 20, kerb = "slabs"}
 house = {wide = 20, high = 16, deck = "roof"}
 tree = {at = [[23, -17.5], [-24.5, -16]], high = 45}
 cypress = {at = [[-19, 20], [23, 16.5]], high = 39}
@@ -573,30 +574,7 @@ statue = {at = [-2, -2], high = 34, facing = 45, paint = "tan", pose = "bust", o
 [RES_03_33.paints]
 wall = [140, 95, 45]
 roof = [175, 130, 75]
-olive = [110, 160, 50]
-pale_grey = [165, 165, 155]
 tan = [185, 155, 105]
-green = [90, 150, 40]
-
-[RES_03_33.lawn]
-at = ["back left", "front left", "back right", "front right"]
-wide = 21
-deep = 21
-paint = "olive"
-
-[RES_03_33.wall]
-high = 2
-wide = 21
-deep = 21
-at = [[-21, -21], [-21, 21.5], [21.5, -21], [21.5, 21.5]]
-paint = "pale_grey"
-
-[RES_03_33.crop]
-at = [[21, 21], [21, -21], [-21, 21], [-21, -21]]
-wide = 19
-deep = 19
-n = 5
-paints = ["green", "black"]
 
 [RES_03_34]
 ground = "cobbles"
@@ -646,30 +624,15 @@ on = "house"
 
 [RES_03_38]
 ground = "cobbles"
+flowerbed = {at = ["back left", "front left", "back right", "front right"], wide = 20, deep = 20, kerb = "slabs"}
 cypress = {at = [[-18, 24.5], [-21, -19], [23.5, -17.5]], high = 44, paint = "beech"}
 boulder = {at = [-1, -2], high = 13, paint = "cream", wide = 12, deep = 12, top = "pale_white"}
 
 [RES_03_38.paints]
-olive = [110, 160, 50]
-pale_grey = [165, 165, 155]
 cream = [255, 225, 165]
 pale_white = [240, 230, 220]
 wall_white = [235, 225, 250]
 orange = [215, 105, 40]
-green = [90, 150, 40]
-
-[RES_03_38.lawn]
-at = ["back left", "front left", "back right", "front right"]
-wide = 21
-deep = 21
-paint = "olive"
-
-[RES_03_38.wall]
-high = 2
-wide = 21
-deep = 21
-at = [[-21, -21], [-21, 21.5], [21.5, -21], [21.5, 21.5]]
-paint = "pale_grey"
 
 [RES_03_38.statue]
 at = [-1.5, -2.5]
@@ -679,13 +642,6 @@ facing = 45
 paint = "wall_white"
 hair = "orange"
 pose = "sitting"
-
-[RES_03_38.crop]
-at = [[21, 21], [21, -21], [-21, 21], [-21, -21]]
-wide = 19
-deep = 19
-n = 5
-paints = ["green", "black"]
 
 [RES_03_39]
 ground = "cobbles"

@@ -313,7 +313,7 @@ house = {storeys = 4, windows.reveal = "black"}
 [RES_08_21]
 ground = "cobbles"
 yard = {at = "back right", wide = 22, deep = 15}
-tree = {at = [23.5, 26], high = 46, wide = 15, paint = "oak"}
+tree = {at = [23.5, 26], high = 46, wide = 15, paint = [90, 80, 30]}
 cars = {at = [[-0.5, -27.5], [24.5, -22]], paints = ["olive", "green"]}
 
 [RES_08_21.paints]

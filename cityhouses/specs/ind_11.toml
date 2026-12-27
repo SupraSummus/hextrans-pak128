@@ -4,7 +4,7 @@ wing_front = {like = "wing", at = [-13, 21], deep = false}
 house = {like = "wing", at = [-2.5, 12], wide = 15, deep = 10}
 block = {at = [18, -19.5], wide = 18, deep = 9, high = 8, paint = "pale_tan"}
 lawn = {at = [15, 11], wide = 30, deep = 6, paint = "dark_rust"}
-bush = {at = [[29, 21], [21, 29]], high = 9, wide = 14, paint = "oak"}
+bush = {at = [[29, 21], [21, 29]], high = 9, wide = 14, paint = "larch"}
 
 [IND_11_01.paints]
 tan = [165, 130, 75]

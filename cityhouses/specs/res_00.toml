@@ -180,7 +180,8 @@ stripe = {paint = "wall_rust", low = 14}
 
 [RES_00_07]
 ground = "cobbles"
-lawn = {at = [5, 12], wide = 40, deep = 24}
+lawn = {at = [7, 10], wide = 48, deep = 40}
+path = {at = [24, 9], wide = 14, deep = 8}
 fir = {at = [-14, 20], high = 32, paint = "yew"}
 bush = {at = [17, 1], high = 9}
 
@@ -236,9 +237,7 @@ stripe = {paint = "pale_grey", low = 0, high = 2}
 
 [RES_00_11]
 ground = "cobbles"
-paints = {olive = [115, 160, 55], dark_olive = [115, 150, 70]}
-lawn = {at = [[16.5, 16.5], [-16.5, -16.5], [-16.5, 16.5]], wide = 22, deep = 22, paint = "olive"}
-lawn_back = {at = [16.5, -16.5], wide = 22, deep = 22, paint = "dark_olive"}
+flowerbed = {at = ["back left", "front left", "back right", "front right"], wide = 20, deep = 20, kerb = "slabs"}
 fir = {at = ["front left", "back right"], high = 44, paint = "beech"}
 cypress = {at = [[21, 22], [-20, -22]], high = 40}
 tree = {at = [[-20.5, 28], "back right"], high = 23, paint = "lime"}
@@ -246,11 +245,12 @@ tree = {at = [[-20.5, 28], "back right"], high = 23, paint = "lime"}
 [RES_00_12]
 ground = "cobbles"
 path = {wide = 58, deep = 58, paint = "roof"}
+lawn = {at = [16, 16], wide = 30, deep = 26}
 fir = {at = [16, 20], high = 31}
 tree = {at = [22, -26], high = 46, paint = "oak"}
 
 [RES_00_12.paints]
-wall = [180, 130, 75]
+wall = [215, 160, 90]
 frame = [110, 60, 35]
 roof = [215, 200, 190]
 wall_rust = [155, 65, 40]
@@ -821,33 +821,13 @@ roof.dormers = {right = 1, wide = 35, high = 10, inset = 3, glass = "brown", pan
 
 [RES_00_52]
 ground = "cobbles"
+flowerbed = {at = ["back left", "front left", "back right", "front right"], wide = 20, deep = 20, kerb = "slabs"}
 cypress = {at = [[-17.5, 23.5], [22, -18]], high = 46}
 boulder = {at = [1, -0.5], high = 13, paint = "cream", wide = 13, deep = 13, top = "pale_white"}
 goddess = {at = [0, 0], foot = 13, facing = 45, paint = "pale_cream"}
 
 [RES_00_52.paints]
-olive = [110, 160, 50]
 cream = [255, 225, 165]
 pale_white = [240, 230, 220]
 pale_cream = [235, 190, 165]
-green = [90, 150, 40]
 
-[RES_00_52.lawn]
-at = ["back left", "front left", "back right", "front right"]
-wide = 21
-deep = 21
-paint = "olive"
-
-[RES_00_52.wall]
-high = 1
-wide = 21
-deep = 21
-at = [[-21, -21], [-21, 21.5], [21.5, -21], [21.5, 21.5]]
-paint = "slabs"
-
-[RES_00_52.crop]
-at = [[21, 21], [21, -21], [-21, 21], [-21, -21]]
-wide = 19
-deep = 19
-n = 5
-paints = ["green", "black"]

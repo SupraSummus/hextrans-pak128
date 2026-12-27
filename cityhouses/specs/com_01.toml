@@ -167,7 +167,7 @@ roof = {kind = "hip", slope = [[13, 3]], laid = "tiles"}
 ground = "asphalt"
 lawn = {at = "front right", wide = 16, deep = 57}
 yard = {at = [19, -2], wide = 14, deep = 6, paint = "slabs"}
-fir = {at = [[27, 25], [13, -11]], high = 34, paint = "oak"}
+fir = {at = [[27, 25], [13, -11]], high = 34, paint = "larch"}
 cars = {at = [[24, 19], [25, -14]], paints = ["red", "blue"]}
 
 [COM_01_15.paints]

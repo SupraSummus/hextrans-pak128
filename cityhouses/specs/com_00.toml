@@ -116,7 +116,7 @@ parapet = {paint = "rim"}
 [COM_00_04]
 ground = "cobbles"
 lawn = {at = [-17, 23], wide = 20, deep = 9}
-fir = {at = [-17.5, 21], high = 27, paint = "oak"}
+fir = {at = [-17.5, 21], high = 27, paint = "larch"}
 cars = {at = [[23.5, 6.5], [24.5, -16.5]], type = "van", paint = "sky"}
 
 [COM_00_04.paints]
