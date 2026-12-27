@@ -910,7 +910,7 @@ house = {storeys = 6}
 
 [RES_11_46]
 ground = "cobbles"
-paints = {wall = [60, 90, 110], steel = [135, 125, 130], roof = [85, 85, 85]}
+paints = {wall = [60, 90, 110], stone = [235, 230, 232], steel = [135, 125, 130], roof = [85, 85, 85]}
 tower_left = {like = "tower", at = [-17, -1], storeys = 8, windows_sides = {floors = [4, 5, 6, 7]}}
 
 [RES_11_46.tower]
@@ -922,6 +922,8 @@ plinth = 3
 windows = {faces = 1, wide = 10, low = 2, high = 10, rim = "stone", panes = 2, reveal = "black"}
 windows_sides = {sides = 1, low = 2, rim = "steel", reveal = "black"}
 deck = "roof"
+laid = "flags"
+parapet = {paint = "roof"}
 
 [RES_11_46.house]
 like = "tower"
@@ -941,6 +943,8 @@ high = 168
 windows = {front = [6], wide = 10, low = 2, high = 15, rim = "stone", panes = 2, reveal = "black"}
 windows_square = {right = 1, back = 1, rim = "steel", reveal = "black"}
 deck = "roof"
+laid = "flags"
+parapet = {paint = "roof"}
 
 [RES_11_46.wing]
 at = [15, -9]
@@ -952,6 +956,8 @@ plinth = 3
 windows = {right = 2, low = 2, rim = "steel", reveal = "black"}
 windows_back = {back = 1, wide = 10, low = 2, high = 10, rim = "stone", panes = 2}
 deck = "roof"
+laid = "flags"
+parapet = {paint = "roof"}
 
 [RES_11_46.upper]
 at = [15, 15]
@@ -961,6 +967,7 @@ high = 19
 windows = {front = 1, sides = 1, wide = 14, low = 0, high = 5, rim = "stone", panes = 3, reveal = "black"}
 windows_front = {front = 1, sides = 1, wide = 14, low = 12, high = 17, rim = "stone", panes = 3, reveal = "black"}
 deck = "roof"
+laid = "flags"
 
 [RES_11_46.annex]
 at = [-1, 15]

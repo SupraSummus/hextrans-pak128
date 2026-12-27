@@ -477,7 +477,8 @@ roof = 0.37
 
 [IND_06_14]
 ground = "grass"
-wall = {high = 11, paint = "fence", gate = ["right", 8]}
+wall = {high = 11, paint = "fence", gate = ["right", -20]}
+lamps = {at = [[29, 2], [29, -14], [-6, 29]], high = 14}
 bush = {at = [[13, 18], [10, -20], [-2, 18]], high = 13}
 tank = {at = [16, 2], foot = 1, wide = 14, long = 22, paint = "blue"}
 stack_back = {like = "stack", at = [0, -5], foot = 39}
@@ -490,7 +491,7 @@ fence = [232, 140, 98]
 deck = [140, 140, 145]
 teal = [105, 180, 185]
 blue = [70, 150, 200]
-ochre = [205, 175, 70]
+ochre = [160, 148, 50]
 red = [225, 40, 30]
 glass = "lilac"
 
@@ -498,7 +499,7 @@ glass = "lilac"
 kind = "turned"
 at = [-14, 6]
 foot = 26
-profile = [[7, 0], [4, 7], [4, 14], [4, 21], [4, 28], [4, 35], [4, 42], [4, 49]]
+profile = [[6, 0], [3, 7], [3, 13], [3, 19], [3, 25], [3, 31], [3, 37], [3, 43]]
 paints = ["deck", "red", "white", "red", "white", "red", "white"]
 
 [IND_06_14.house]
@@ -509,6 +510,7 @@ high = 27
 deck = "deck"
 windows = {faces = [7, 13, 34], sides = [8, 24], wide = 4, low = 13, high = 21, reveal = "black"}
 vents = {at = [13, -6], wide = 9, deep = 14, high = 8, paint = "deck"}
+parapet = {paint = "deck"}
 vents_ochre = {at = [[-3, -9], [6, -12]], wide = 7, high = 7, paint = "ochre"}
 
 [IND_06_15]

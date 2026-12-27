@@ -817,21 +817,22 @@ chimney = {at = [[-3, 4], [-3, -14]], wide = 5, deep = 4, high = 26, paint = "ir
 ground = "cobbles"
 
 [COM_00_19.paints]
-wall = [205, 85, 62]
+wall = [175, 66, 50]
 stone = [165, 155, 145]
 red = [225, 50, 50]
-roof = [75, 72, 72]
+roof = [62, 60, 61]
 teal = [35, 135, 125]
 glass = [60, 42, 42]
 
 [COM_00_19.house]
-at = [-2, -2]
-wide = 54
-deep = 59
+at = [-5, 13]
+wide = 52
+deep = 28
 storeys = 4
 storey = 13
-deck = "roof"
-windows = {sides = 5, back = 4, front = [6, 15, 24], wide = 4, low = 2, high = 10, reveal = "black"}
+timber = {apart = 5, rows = 13, paint = "stone"}
+roof = {kind = "shed", side = "front", high = 1, eaves = 1, laid = "sheets"}
+windows = {sides = 3, back = false, front = [6, 15, 24], wide = 4, low = 2, high = 10, reveal = "black"}
 windows_front.front = [38, 42, 46, 50]
 windows_front.wide = 2
 windows_front.low = 2
@@ -839,17 +840,29 @@ windows_front.high = 10
 windows_front.paint = "white"
 windows_front.floors = [2]
 door = {front = [44], wide = 11, high = 20, paint = "stone"}
-stripe = {low = 11, high = 13, paint = "stone"}
-parapet = {paint = "stone"}
-vents_ridge = {at = [0, -2], wide = 54, deep = 1.5, high = 2, paint = "red"}
-vents = {at = [[-10, 19], [20, -22]], wide = 6, high = 7, paint = "teal"}
-vents_dragon = {at = [[-10, 19], [20, -22]], wide = 7, deep = 3, high = 15, paint = "red"}
+vents = {at = [[-10, 4]], wide = 6, high = 7, paint = "teal"}
+
+[COM_00_19.rear]
+like = "house"
+at = [0, -15]
+high = 57
+windows = {front = false, back = 4}
+windows_front = false
+door = false
+vents = {at = [[20, -4]]}
+
+[COM_00_19.dragon]
+kind = "turned"
+at = [[-15, 17], [20, -19]]
+foot = 60
+profile = [[4, 0], [10, 3], [3, 8], [5, 10], [1, 13]]
+paint = "red"
 
 [COM_00_19.scaffold]
 kind = "palings"
-at = [[-28, 30], [28, -30]]
-ends = [[8, 30], [28, 26]]
-high = 52
+at = [[-31, 29], [28, -30]]
+ends = [[0, 29], [28, -4]]
+high = 50
 apart = 8
 paint = "stone"
 
@@ -1036,7 +1049,7 @@ paints = ["blue", "yellow", "silver", "asphalt"]
 [COM_00_60]
 ground = "cobbles"
 steps = {at = [28, 14], wide = 8, deep = 10, side = "left", high = 10}
-crystal_right = {like = "crystal", at = [3, 7], wide = 12}
+crystal_right = {like = "crystal", at = [3, 7], wide = 14}
 
 [COM_00_60.paints]
 wall = [0, 80, 35]
@@ -1059,8 +1072,8 @@ paint = "tan"
 
 [COM_00_60.tree]
 at = [[-16, -6], [-4, -20], [14, -10], [12, -24]]
-high = 26
-paint = "birch"
+high = 30
+paint = [100, 165, 80]
 on = "house"
 
 [COM_00_60.house]
@@ -1076,8 +1089,9 @@ windows.back = 5
 windows.sides = 3
 windows.wide = 4
 windows.low = 2
-windows.high = 7
+windows.high = 12
 windows.paint = "moss"
+windows.rim = "copper"
 windows.floors = "upper"
 windows_high = {front = [47], back = 5, sides = 3, wide = 4, low = 8, high = 12, floors = "upper", reveal = "black"}
 pilasters = {front = [43, 51], back = 6, sides = [1, 11, 22, 32], wide = 1, paint = "copper"}
@@ -1110,8 +1124,8 @@ roof = {slope = [[8, 7]], eaves = 0, paint = "light"}
 
 [COM_00_60.crystal]
 at = [-28, 6.5]
-wide = 9
-deep = 8
+wide = 13
+deep = 10
 foot = 40
 high = 140
 paint = "teal"

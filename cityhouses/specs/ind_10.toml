@@ -350,61 +350,21 @@ roof = {along = "wide", gables = ["right"]}
 
 [IND_10_17]
 ground = "cobbles"
-garden = {kind = "step", at = [-24, 17], wide = 15, deep = 28, high = 4, paint = "green"}
-car = {at = "front", facing = "right", paint = "white"}
-
-[IND_10_17.paints]
-wall = [190, 80, 35]
-joint = [160, 62, 28]
-deck = [195, 191, 191]
-pane = [165, 165, 165]
-green = [50, 125, 35]
-blue = [40, 50, 160]
-
-[IND_10_17.bollards]
-kind = "post"
-at = [[29, 21], [29, 12], [29, 3], [29, -6], [29, -15]]
-wide = 1.5
-high = 6
-paint = "blue"
-
-[IND_10_17.house]
-at = [5, 3]
-wide = 38
-deep = 46
-high = 41
-deck = "deck"
-windows = {all = 7, wide = 3, low = 33, high = 38}
-windows_low = {front = [5, 13, 21, 32], back = 5, wide = 5, low = 3, high = 13, reveal = "black"}
-windows_gates.sides = 1
-windows_gates.wide = 41
-windows_gates.low = 0
-windows_gates.high = 17
-windows_gates.paint = "pane"
-windows_gates.panes = 6
-windows_gates.posts = "wall"
-stripe = {low = 24, high = 25, paint = "joint"}
-parapet = {paint = "black", high = 3}
-vents_hatch = {at = [-5, 1], wide = 7, high = 2, paint = "wall"}
-vents = {at = [[6, -8], [9, -8]], wide = 2, deep = 10, high = 7, paint = "grey"}
-
-[IND_10_18]
-ground = "cobbles"
 hedge = {kind = "shrub", at = "front left", wide = 14, deep = 27, high = 8, paint = "green"}
 car = {at = "front", facing = "right", paint = "white"}
+post = {at = [[29, -15], [29, -6], [29, 3], [29, 12], [29, 21]], wide = 1, high = 13, paint = "silver"}
 
-[IND_10_18.paints]
-wall = [215, 190, 130]
-brown = [120, 65, 30]
+[IND_10_17.paints]
+wall = [205, 95, 40]
+dark = [100, 42, 18]
+deck = [195, 191, 191]
 glass = [135, 140, 150]
-roof = [200, 200, 200]
-silver = [205, 205, 210]
+pane = [150, 150, 152]
 green = [45, 115, 35]
 navy = [30, 40, 130]
-tan = [185, 160, 110]
-pale = [150, 150, 152]
+silver = [205, 205, 210]
 
-[IND_10_18.signs]
+[IND_10_17.signs]
 kind = "post"
 at = [[29, -15], [29, -6], [29, 3], [29, 12], [29, 21]]
 wide = 1
@@ -413,25 +373,32 @@ foot = 2
 high = 4
 paint = "navy"
 
-[IND_10_18.house]
+[IND_10_17.house]
 at = [5, 3]
 wide = 39
 deep = 46
 high = 41
-deck = "roof"
+deck = "deck"
+timber = {low = 18, apart = 6, rows = 24, paint = "dark"}
+brick = {paint = "dark", share = 0.25}
 windows = {all = 7, wide = 4, low = 32, high = 38}
-timber = {low = 17, apart = 6, rows = 5, paint = "brown"}
-stripe = {low = 40, high = 42, paint = "black"}
-windows_arcade = {right = 5, wide = 7, low = 1, high = 15, paint = "pale"}
+windows_arcade = {right = 5, wide = 7, low = 1, high = 15, paint = "pane"}
 windows_low = {faces = 5, left = 5, wide = 5, low = 3, high = 12, reveal = "black"}
 parapet = {paint = "black"}
-vents_skylight = {at = [2, -8], wide = 16, deep = 12, high = 1, paint = "grey"}
-vents_skylight_bars.at = [[-4, -8], [0, -8], [4, -8], [8, -8]]
-vents_skylight_bars.wide = 1
-vents_skylight_bars.deep = 11
-vents_skylight_bars.high = 3
-vents_skylight_bars.paint = "silver"
-vents_hatch = {at = [-4, 1], wide = 7, high = 1, paint = "tan"}
+
+[IND_10_17.skylight]
+kind = "body"
+at = [7, -1]
+wide = 18
+deep = 20
+high = 1
+on = "house"
+roof = {along = "deep", high = 8, eaves = 0, paint = "pane", laid = "sheets"}
+
+[IND_10_18]
+like = "IND_10_17"
+paints = {wall = [215, 190, 130], dark = [120, 65, 30]}
+house = {timber = {rows = 5}, brick = false}
 
 [IND_10_19]
 ground = "cobbles"
@@ -479,7 +446,7 @@ roof = {kind = "shed", side = "right", high = 13, trim = "white"}
 
 [IND_10_22]
 like = "IND_10_18"
-house = {high = 54, stripe = {low = 53, high = 55}, windows = {low = 46, high = 51}}
+house = {high = 54, windows = {low = 46, high = 51}}
 
 [IND_10_23]
 like = "IND_12_16"

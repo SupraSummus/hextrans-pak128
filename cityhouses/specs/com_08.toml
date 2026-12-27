@@ -87,9 +87,7 @@ facing = "right"
 
 [COM_08_32.paints]
 wall = [165, 90, 45]
-burnt = [120, 65, 28]
 green = [175, 145, 65]
-stained = [130, 105, 45]
 red = [130, 60, 50]
 roof = [170, 65, 72]
 

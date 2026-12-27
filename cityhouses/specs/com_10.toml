@@ -320,22 +320,20 @@ dark = [50, 62, 58]
 glass = "grey"
 
 [COM_10_21.house]
-at = [-3, -6]
+at = [-3, -12]
 wide = 50
-deep = 52
+deep = 40
 storeys = 3
 storey = 15
 plinth = 5
 high = 53
-pilasters = {front = [43], back = [7], wide = 15, paint = "cream"}
-windows.front = [5, 14, 29]
-windows.back = [21, 36, 45]
+windows.back = [7, 21, 36, 45]
 windows.left = 4
 windows.wide = 4
 windows.low = 3
 windows.high = 10
 windows.reveal = "green"
-windows_right.right = [7, 19, 31, 43]
+windows_right.right = [7, 19, 31]
 windows_right.wide = 9
 windows_right.low = -1
 windows_right.high = 11
@@ -344,8 +342,34 @@ windows_right.rim = "cream"
 windows_right.panes = 2
 windows_right.floors = "upper"
 shop = {sides = ["right"], high = 14, paint = "dark"}
-windows_sign = {front = [43], wide = 6, low = 5, high = 13, paint = "wood", floors = [1]}
 stripe = {low = -5, high = -1, paint = "dark", floors = "ground"}
+
+[COM_10_21.wing]
+like = "house"
+at = [-16, 14]
+wide = 24
+deep = 12
+windows = {front = [5, 14], right = [5], left = [6], back = false}
+windows_right = false
+shop = false
+door = {right = [5], wide = 4, high = 11, paint = "green"}
+
+[COM_10_21.corner]
+like = "house"
+at = [13.5, 14]
+wide = 17
+deep = 12
+paint = "cream"
+windows = false
+windows_right = {right = [7]}
+windows_sign = {front = [9], wide = 6, low = 5, high = 13, paint = "wood", floors = [1]}
+
+[COM_10_21.eaves]
+at = [-3, -6]
+wide = 50
+deep = 52
+high = 0
+on = "house"
 roof.kind = "hip"
 roof.high = 33
 roof.eaves = 4

@@ -534,7 +534,8 @@ block_back = {at = [19, -21], wide = 5, foot = 60, high = 8, paint = "khaki"}
 tree = {at = [-18.5, -7.5], high = 54, wide = 14}
 
 [RES_10_21.paints]
-wall = [180, 180, 165]
+wall = [205, 205, 190]
+beam = [60, 45, 40]
 steel = [120, 130, 130]
 roof = [145, 125, 100]
 khaki = [175, 165, 155]
@@ -552,20 +553,9 @@ deep = 24
 storeys = 3
 plinth = 9
 high = 48
-windows.front = 6
-windows.back = [4, 10, 15, 20, 25, 30]
-windows.sides = [2, 7, 12, 18, 24]
-windows.wide = 1.7
-windows.low = -1
-windows.high = 24
-windows.floors = [1]
-windows.reveal = "black"
-windows_ground = {front = [20], wide = 32, low = 10, high = 11, floors = "ground"}
-windows_top = {faces = [20], sides = 1, wide = 32, low = -1, high = 0, floors = "top"}
-windows_ends = {faces = [12, 28], low = 3, paint = "steel", floors = [1]}
-windows_square = {faces = [8, 23], low = 2, paint = "steel", floors = "top"}
-windows_upper = {sides = 2, low = 2, paint = "steel", floors = "upper"}
-windows_tall = {faces = [30], wide = 5, low = -9, high = 2, floors = "ground"}
+timber = {apart = 5, rows = 9, low = 20, paint = "beam"}
+windows = {faces = [9, 18, 27], sides = 2, wide = 4, low = 2, high = 8, paint = "steel", rim = "beam", floors = "upper"}
+door = {faces = [28], wide = 5, low = -9, high = 2}
 roof = {high = 21, eaves = 2.5}
 stripe = {paint = "khaki", low = -9, high = 11, floors = "ground"}
 
@@ -595,7 +585,7 @@ lamps = {at = [[1, -31], [-9, -31]]}
 
 [RES_10_22.paints]
 wall = [130, 135, 195]
-roof = [90, 130, 168]
+roof = [150, 175, 192]
 lead = [30, 100, 135]
 helmet = [30, 45, 95]
 

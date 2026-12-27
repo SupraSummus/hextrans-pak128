@@ -395,7 +395,7 @@ tree = {at = [-24.5, 14], high = 34}
 wall = [165, 160, 150]
 beam = [80, 50, 35]
 frame = [195, 175, 160]
-roof = [65, 65, 70]
+roof = [52, 52, 57]
 slate = [110, 105, 105]
 cobbles = [140, 145, 135]
 olive = [100, 110, 40]
@@ -406,7 +406,8 @@ at = [-12.5, -15.5]
 wide = 27
 deep = 31
 high = 18
-windows = {faces = [4, 10, 16, 22], wide = 1.2, low = 3, high = 41, paint = "beam"}
+timber = {apart = 5, rows = 8, low = 3, brace = 4, paint = "beam"}
+chimney = {at = [[6, 6], [6, -10]], high = 24, wide = 2, paint = "felt"}
 windows_ends.faces = [7, 14, 20]
 windows_ends.wide = 3
 windows_ends.low = 20
@@ -422,33 +423,27 @@ windows_left.panes = 1
 windows_left.posts = "felt"
 roof = {along = "deep", high = 24}
 stripe = {paint = "slate", low = 0, high = 3}
-stripe_beam = {paint = "beam", low = 10, high = 11}
-stripe_upper = {paint = "beam", low = 18, high = 19}
-stripe_top = {paint = "beam", low = 26, high = 27}
 
 [RES_12_17.wing]
 at = [14.5, -10]
 wide = 29
 deep = 28
 high = 15
-door = {right = [4, 10, 16, 22], paint = "beam", wide = 1.2, high = 26}
+timber = {apart = 5, rows = 8, brace = 3, paint = "beam"}
 windows = {right = 2, low = 2, high = 7, rim = "frame"}
 windows_back = {back = [8, 20], low = 3, high = 11, rim = "frame"}
-roof = {kind = "hip", gables = ["right"], high = 15}
-stripe = {paint = "beam", low = 8, high = 9}
-stripe_beam = {paint = "beam", low = 15, high = 16}
+roof = {kind = "hip", gables = ["right"], high = 15, dormers = {front = [6, 16], wide = 5, high = 5}}
 
 [RES_12_17.wing_front]
 at = "front right"
 wide = 22
 deep = 26
 high = 17
-windows = {right = 4, wide = 1.2, low = 10, high = 30, paint = "beam"}
+timber = {apart = 5, rows = 8, low = 9, brace = 3, paint = "beam"}
+windows = {right = 2, wide = 3, low = 11, high = 16, rim = "frame"}
 door = {right = [20], paint = "glass", high = 9, rim = "beam"}
 windows_front = {front = [6], low = 3, high = 8, rim = "frame"}
-roof = {high = 12}
-stripe = {paint = "beam", low = 10, high = 11}
-stripe_beam = {paint = "beam", low = 17, high = 18}
+roof = {high = 12, dormers = {front = [6, 15], wide = 5, high = 5}}
 
 [RES_12_18]
 lawn = {paint = "tan"}

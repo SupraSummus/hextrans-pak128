@@ -493,7 +493,7 @@ house = {storeys = 7}
 
 [RES_08_45]
 views = 4
-paints = {wall = [240, 224, 224], tile = [142, 95, 76], glass = "grey"}
+paints = {wall = [240, 224, 224], tile = [142, 95, 76], glass = "grey", shade = [205, 190, 190], tan = [178, 146, 116], glazing = [198, 184, 214]}
 
 [RES_08_45.pool]
 kind = "body"
@@ -506,23 +506,19 @@ deck = [30, 150, 165]
 laid = "water"
 on = "terrace_third"
 
-[RES_08_45.screen]
-kind = "panel"
-at = [31.5, -12]
-wide = 1
+[RES_08_45.glasshouse]
+kind = "body"
+at = [[-26.5, -12], [26.5, -12]]
+wide = 11
 deep = 38
-high = 12
-paint = [190, 175, 205]
+high = 11
+paint = "glazing"
+deck = "glazing"
+laid = "smooth"
 on = "terrace_third"
-
-[RES_08_45.screen_left]
-kind = "panel"
-at = [-31.5, -12]
-wide = 1
-deep = 38
-high = 12
-paint = [190, 175, 205]
-on = "terrace_third"
+corners = {wide = 1.2, paint = "slabs"}
+stripe = {low = 10, paint = "slabs"}
+parapet = {paint = "slabs", high = 1}
 
 [RES_08_45.house]
 wide = 64
@@ -530,15 +526,10 @@ storeys = 3
 storey = 15
 plinth = 7
 high = 51
-windows_loggia.front = 4
-windows_loggia.wide = 12
-windows_loggia.low = 0
-windows_loggia.high = 11
-windows_loggia.panes = 3
-windows_loggia.posts = "asphalt"
-windows_loggia.floors = "upper"
-windows_loggia.reveal = "black"
-windows_rail = {front = 4, wide = 12, low = 0, high = 4, paint = "tile", floors = "upper"}
+windows_loggia = {front = [11, 25, 39, 53], wide = 12, low = 4, high = 11, paint = "shade", floors = "upper"}
+windows_curtain = {front = [13, 27, 41, 55], wide = 4, low = 4, high = 11, paint = "tan", floors = "upper"}
+windows_pane = {front = [16, 30, 44, 58], wide = 2.5, low = 4, high = 11, floors = "upper"}
+windows_sill = {front = [11, 25, 39, 53], wide = 12, low = 3, high = 4, paint = "iron", floors = "upper"}
 windows.right = [16, 21, 32, 38, 50, 55]
 windows.left = [9, 14, 26, 32, 43, 48]
 windows.back = 4
@@ -558,7 +549,9 @@ at = [0, -4]
 wide = 64
 deep = 56
 high = 15
-windows_loggia = {front = 4, wide = 12, low = 0, high = 11, panes = 3, posts = "asphalt"}
+windows_loggia = {front = [11, 25, 39, 53], wide = 12, low = 0, high = 11, paint = "shade"}
+windows_curtain = {front = [13, 27, 41, 55], wide = 4, low = 0, high = 11, paint = "tan"}
+windows_pane = {front = [16, 30, 44, 58], wide = 2.5, low = 0, high = 11}
 windows.right = [24, 30, 42, 47]
 windows.left = [9, 14, 26, 32]
 windows.back = 4
@@ -583,7 +576,9 @@ on = "terrace"
 like = "terrace"
 at = [0, -12]
 deep = 40
-windows_loggia = {front = [20, 44], wide = 20, panes = 5}
+windows_loggia = {front = [18, 46], wide = 24}
+windows_curtain = {front = [13, 41]}
+windows_pane = {front = [23, 51], wide = 14, panes = 5, posts = "iron"}
 windows = {right = [26, 31], left = [9, 14], reveal = "black"}
 on = "terrace_second"
 
