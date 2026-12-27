@@ -24,7 +24,8 @@ import numpy as np
 
 from infrastructure.rail_tracks.rail_params import (
     RAIL_180, RailCrossSection)
-from infrastructure.roads.road_params import ROAD_070, RoadSurface
+from infrastructure.roads.road_params import (
+    ROAD_070, SOLID, RoadSurface)
 from tools.threed import viaduct as vd
 from tools.threed import way_surface as ws
 from tools.threed import way_topology as wt
@@ -41,7 +42,7 @@ INFRASTRUCTURE = Path(__file__).resolve().parents[2]
 WHITE_STEEL, CAP = (226, 224, 216), (232, 230, 224)
 FOOT = (170, 146, 130)
 STEEL = PLAYER[0][7]
-FLOOR, UNDER = (150, 150, 150), (120, 120, 120)
+FLOOR, UNDER = (150, 150, 150), (190, 190, 188)
 LINE = (216, 216, 212)
 WHITE, BLACK = (246, 246, 242), (22, 22, 24)
 # The lamps from the top, as they shine and as they don't.
@@ -94,7 +95,8 @@ class RoadBridge(Drawbridge):
     to tower, a stop line and a signal."""
 
     def top(self, way, half):
-        surface, path = RoadSurface(ROAD_070), centreline(way, half)
+        surface, path = RoadSurface(
+            replace(ROAD_070, centre=SOLID)), centreline(way, half)
 
         def shader(wx, wy, sx, sy):
             rgb = surface.shade(ws.straight_field(path, wx, wy), sx, sy)[0]
@@ -104,8 +106,8 @@ class RoadBridge(Drawbridge):
     def furnish(self, m, way, half, z, layer):
         for p, own, ss in self.sides(way, half, 0.094, layer):
             for s in ss:
-                bar(m, way, (s, p, z), (s, p, z + 0.095), 0.011, own)
-            bar(m, way, (-half, p, z + 0.095), (half, p, z + 0.095), 0.014,
+                bar(m, way, (s, p, z), (s, p, z + 0.095), 0.007, own)
+            bar(m, way, (-half, p, z + 0.095), (half, p, z + 0.095), 0.009,
                 own)
 
     def equip(self, m, way, half, feet, lifted):
