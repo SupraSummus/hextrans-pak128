@@ -727,14 +727,14 @@ body.stripe_low.to = 3
 
 [RVg_Thunder_2]
 like = "RVg_Thunder_2_wagon"
-paints = {white = [214, 214, 206]}
+paints = {white = [198, 198, 192], wall = [44, 52, 88]}
 body.high = 12.4
 body.nose = [[23, 1, 1], [14, 0.97, 0.9], [6, 0.82, 0.62], [1, 0.62, 0.36], [0, 0.5, 0.26]]
 body.stripe = {to = -4}
 body.stripe_low = false
 body.stripe_line = {to = 14, low = [10, 10, 9, 6], high = [11, 11, 10, 7]}
 body.windows = {n = 3, from = -20, to = -5}
-body.hood = {paint = "white", from = -17, to = 8, share = 0.6}
+body.hood = {paint = "white", from = -17, to = 8, share = 0.5}
 body.hood_nose = {paint = "white", from = 15, to = 20, share = 0.5}
 body.hood_pane = {paint = "band", from = 8, to = 14, share = 0.7}
 body.vents = false
