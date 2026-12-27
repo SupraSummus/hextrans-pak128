@@ -201,7 +201,7 @@ at = [-1.5, 17]
 wide = 53
 deep = 26
 high = 40
-brick = {paint = "burnt", share = 0.2}
+brick = {paint = "burnt", share = 0.25}
 pilasters = {faces = [1, 9, 18, 27, 36, 44, 52], wide = 2, paint = "dark"}
 stripe = {low = 28, high = 30, paint = "dark"}
 windows_glass.right = [17]
@@ -222,7 +222,7 @@ at = [0, -12]
 wide = 56
 deep = 32
 high = 34
-brick = {paint = "burnt", share = 0.2}
+brick = {paint = "burnt", share = 0.25}
 pilasters = {back = [1, 9, 18, 27, 36, 45, 55], wide = 2, paint = "dark"}
 windows_glass.sides = 1
 windows_glass.wide = 28

@@ -224,7 +224,8 @@ windows.high = 16
 windows.rim = "slabs"
 windows.shutters = "dark_black"
 roof = {along = "deep", high = 7}
-brick = {paint = "olive", share = 0.1}
+stain = {}
+blotches = {paint = "olive", share = 0.4}
 
 [RES_01_09.wing]
 like = "house"
@@ -574,7 +575,7 @@ block = {at = [28, -26], wide = 4, deep = 5, foot = 25, high = 15, paint = "bric
 flue = {at = [28, -26], foot = 40, high = 12, paint = "slabs"}
 
 [RES_01_22.paints]
-wall = [200, 180, 170]
+wall = [215, 200, 185]
 roof = [78, 100, 124]
 door = [180, 95, 40]
 ivy = [85, 110, 80]
@@ -592,8 +593,8 @@ windows = {faces = [12, 35], low = 18, high = 26, rim = "rim", reveal = "black"}
 windows_attic = {faces = [15, 28], low = 44, high = 52, rim = "rim", reveal = "black"}
 windows_porch = {faces = [24], wide = 14, low = 0, high = 26, paint = "rim", arch = true}
 door = {faces = [24], paint = "door", wide = 7, high = 19, arch = true}
-roof = {along = "deep", high = 19}
-brick = {paint = "ivy", share = 0.3}
+roof = {along = "deep", high = 19, laid = "tiles"}
+blotches = {paint = "ivy", share = 0.45}
 
 [RES_01_22.wing]
 at = [19, -7.5]
@@ -606,7 +607,7 @@ roof.laid = "tiles"
 roof.side = "right"
 roof.high = 25
 roof.dormers = {right = [8, 30], wide = 9, high = 8, inset = 11, paint = "slabs"}
-brick = {paint = "ivy", share = 0.3}
+blotches = {paint = "ivy", share = 0.45}
 
 [RES_01_23]
 ground = "cobbles"
@@ -673,14 +674,34 @@ house = {storeys = 3}
 
 [RES_01_26]
 ground = "cobbles"
-paints = {steel = [125, 145, 155]}
 lawn = {at = [2, 3], wide = 53, deep = 47}
-yard = {at = [5.5, -3], wide = 29, deep = 36, paint = "steel"}
-tree = {at = [-21, 17.5], high = 49, wide = 15}
-tree_left = {at = [-12, 4.5], high = 19, wide = 18, paint = "copper"}
+stones = {kind = "boulder", at = [[-13, -14], [-15, -2], [-6, -19]], wide = 9, deep = 8, high = 9, paint = "rock", top = "rock"}
+tree = {at = [-21, 17.5], high = 49, wide = 21, paint = "elm"}
 cypress = {at = [[24.5, 17.5], [23.5, 7.5]], high = 24, paint = "leaves"}
 cypress_front = {at = [25, 25], high = 23, paint = "oak"}
 fir = {at = [25.5, 0.5], high = 29, paint = "oak"}
+
+[RES_01_26.paints]
+pond = [75, 105, 150]
+rock = [70, 75, 80]
+elm = [125, 130, 30]
+
+[RES_01_26.pond]
+kind = "drum"
+round = true
+at = [4, -2]
+wide = 36
+high = 1
+paint = "slabs"
+deck = "pond"
+laid = "water"
+
+[RES_01_26.fountain]
+kind = "turned"
+at = [4, -2]
+profile = [[14, 1], [6, 4], [3, 9], [0, 16]]
+paint = "white"
+
 
 [RES_01_27]
 ground = "cobbles"
@@ -857,6 +878,7 @@ roof = [128, 128, 126]
 ledge = [150, 135, 100]
 eaves = [85, 60, 60]
 glass = [110, 100, 130]
+pale_blue = [170, 185, 215]
 
 [RES_01_31.house]
 cut = {"front right" = 14}
@@ -865,22 +887,24 @@ wide = 50
 deep = 38
 storeys = 3
 storey = 22
+windows.wide = 5
 windows.front = [5, 15, 24, 32]
 windows.back = [43]
 windows.left = [8, 19, 30]
 windows."front right" = 2
 windows.high = 14
 windows.rim = "frame"
-windows.panes = 1
+windows.panes = 2
 door = {"front right" = 1, paint = "iron", wide = 8, high = 16}
 roof.kind = "hip"
 roof.gables = ["left"]
 roof.high = 26
-roof.dormers = {front = [20], wide = 17, high = 13, inset = 0}
+roof.dormers = {front = [20], wide = 15, high = 13, inset = 0, glass = "pale_blue"}
 stripe = {paint = "base", low = 0, high = 21, floors = "ground"}
 stripe_base = {paint = "stone", low = 0, high = 3, floors = "ground"}
-ledge = {paint = "ledge", high = 3, floors = "upper"}
-ledge_eaves = {paint = "eaves", out = 2, low = 19, high = 3, floors = "top"}
+ledge = {paint = "ledge", out = 1, high = 2, floors = "upper"}
+stripe_ledge = {paint = "eaves", low = 2, high = 3, floors = "upper"}
+ledge_eaves = {paint = "eaves", out = 2, low = 19, high = 2, floors = "top"}
 
 [RES_01_31.wing]
 like = "house"
@@ -1054,10 +1078,10 @@ ground = "cobbles"
 
 [RES_01_37.paints]
 wall = [150, 160, 155]
-frame = [190, 185, 185]
-slate = [100, 85, 80]
+frame = [195, 192, 192]
+slate = [98, 95, 90]
 base = [175, 150, 145]
-roof = [116, 105, 116]
+roof = [100, 97, 112]
 glass = [65, 45, 50]
 red = [195, 45, 40]
 
@@ -1112,6 +1136,7 @@ windows_strip.high = 18
 windows_strip.panes = 9
 windows_strip.posts = "slate"
 windows_strip.floors = [1]
+windows_bay = {"front right" = 1, wide = 14, low = 3, high = 20, paint = "iron", rim = "slate", panes = 3, floors = [1]}
 windows_shop.front = 2
 windows_shop.right = [8, 29]
 windows_shop.back = 3
@@ -1125,7 +1150,7 @@ windows_shop.posts = "slate"
 windows_shop.floors = "ground"
 roof = {kind = "hip", gables = ["back", "left"], slope = [[19, 31]]}
 stripe = {paint = "base", low = 0, high = 22, floors = "ground"}
-ledge = {paint = "frame", floors = "upper"}
+ledge = {paint = "frame", out = 1, high = 1, floors = "upper"}
 ledge_eaves = {paint = "frame", out = 2, low = 20, high = 3, floors = "top"}
 corners = {wide = 2, paint = "frame"}
 
@@ -1143,7 +1168,7 @@ windows.paint = "slate"
 windows.rim = "frame"
 windows.panes = 1
 ledge = {paint = "frame", low = 0}
-roof = {kind = "dome", high = 18, eaves = 0, paint = "iron"}
+roof = {kind = "hip", high = 10, eaves = 0.5, paint = "iron"}
 
 [RES_01_37.studio]
 at = [13, -14]

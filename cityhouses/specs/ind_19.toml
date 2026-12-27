@@ -2,7 +2,7 @@
 ground = "asphalt"
 bush = {at = [18, 19], high = 15, paint = "hedge"}
 frame = {kind = "post", at = [[-5, 15], [4, 15]], wide = 2, high = 22, paint = "iron"}
-stack = {kind = "chimney", at = [-17, 14], foot = 21, wide = 5, high = 28, paint = "brick"}
+stack = {kind = "chimney", at = [-17, 12], foot = 21, wide = 6, high = 28, paint = "brick"}
 link = {at = [-16, 5], wide = 16, deep = 18, high = 17, paint = "dark", deck = "roof"}
 
 [IND_19_11.paints]
@@ -29,7 +29,7 @@ paint = "fence"
 [IND_19_11.sign]
 side = "right"
 text = "LOCK"
-at = [32, -16]
+at = [32, -14]
 low = 7
 wide = 19
 high = 8
@@ -89,9 +89,9 @@ letters = [90, 85, 80]
 kind = "piping"
 at = [15, 22]
 foot = 21
-ends = [[15, -4, 39]]
+ends = [[15, -4, 39], [32, -4, 39]]
 wide = 1.5
-paint = "navy"
+paint = "blue"
 
 [IND_19_16.posts]
 kind = "post"
@@ -104,9 +104,9 @@ paint = "timber"
 side = "front"
 text = "SOAP"
 at = [-10, 32]
-low = 40
-wide = 27
-high = 9
+low = 39
+wide = 33
+high = 10
 paint = "letters"
 board = "cream"
 
@@ -119,11 +119,11 @@ storey = 18
 plinth = 3
 corners = {wide = 3, paint = "brick"}
 stripe = {low = 15, high = 18, paint = "brick"}
-windows.front = [32]
-windows.right = [6, 15, 24, 34]
+windows.front = [35]
+windows.right = [9, 18, 27]
 windows.left = 4
 windows.back = 3
-windows.wide = 6
+windows.wide = 5
 windows.low = 3
 windows.high = 12
 windows.rim = "frame"
@@ -135,8 +135,9 @@ roof.along = "deep"
 roof.high = 20
 roof.paint = "slate"
 roof.trim = "brick"
-roof.dormers = {right = 4, left = 4, wide = 5, high = 4, inset = 7, paint = "navy"}
-chimney = {at = [[-17, -4], [-17, 6]], wide = 5, high = 21, paint = "stone"}
+windows_attic = {front = [17, 22, 27], wide = 3, low = 20, high = 28, paint = "stone", floors = "top"}
+roof.dormers = {right = 4, left = 4, wide = 5, high = 4, inset = 9, paint = "navy"}
+chimney = {at = [[-17, -4], [-17, 6]], wide = 5, high = 13, paint = "stone"}
 
 [IND_19_16.tower]
 at = "back right"

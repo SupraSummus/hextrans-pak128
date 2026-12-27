@@ -56,14 +56,13 @@ where two roads meet, before anything is drawn.
 Next move: see how many houses have such a corner before giving it a word.
 
 **Some city buildings still have another form than pak128's.**
-The car parks `COM_07_18`, `COM_08_14`, `COM_00_21` and `COM_01_17`
-have a ramp and a raised corner on their top deck there,
-the glass front of `RES_10_17` and its two kin runs in a wave,
-`IND_11_57` and its seven kin have a loggia over their steps,
-and the corner of `RES_06_60` is hollow where ours is round.
-A body in `cityhouses/bodies.py` has a convex plan.
-Next move: build the ramp of the car parks from two decks,
-which needs no new word.
+`IND_11_57` and its seven kin have a loggia over their steps, two storeys high,
+with its glass at the side and the wall of the house above it;
+a deep window does not say that.
+The corner of `RES_06_60` is hollow where ours is round:
+a body in `cityhouses/bodies.py` may have a hollow plan, but only of flat walls.
+Next move: build the two lower storeys of `IND_11_57` as a body of their own,
+its `shape` notched at the steps, under a house that starts above them.
 
 **Private cars were seen in a game only by a trick.**
 `tools.ingame_check --place cars` sets them on a road,

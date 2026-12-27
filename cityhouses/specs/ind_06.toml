@@ -202,15 +202,15 @@ door = false
 [IND_06_07]
 ground = "cobbles"
 fence = {high = 9, apart = 8, paint = "rail"}
-crates = {kind = "block", at = [[-22, 7], [22, 14]], wide = 10, deep = 8, high = 7, paint = "iron"}
-shed = {at = [-17, -14], wide = 22, deep = 18, high = 20, paint = "iron", deck = "roof"}
+crates = {kind = "block", at = [[-24, 8], [-16, 12], [14, 24], [22, 20]], wide = 7, deep = 6, high = 6, paint = "iron"}
+shed = {at = [-17, -14], wide = 22, deep = 18, high = 24, paint = "iron", deck = "roof"}
 
 [IND_06_07.paints]
 cobbles = [100, 95, 82]
 rail = [125, 120, 115]
-steel = [230, 230, 225]
+steel = [215, 215, 210]
 shade = [110, 112, 105]
-pale = [140, 140, 138]
+pale = [190, 190, 186]
 roof = [115, 110, 105]
 
 [IND_06_07.sphere_low]
@@ -235,13 +235,13 @@ profile = [[29, 0], [31, 0], [31, 2], [29, 2]]
 paint = "rail"
 
 [IND_06_07.hut]
-at = [1, 15]
-wide = 18
-deep = 14
-high = 15
+at = [2, 24]
+wide = 10
+deep = 10
+high = 17
 paint = "pale"
-deck = "pale"
-windows = {faces = 1, wide = 6, low = 3, high = 8, paint = "black"}
+deck = "roof"
+windows = {faces = 1, wide = 6, low = 7, high = 12, paint = "black"}
 
 [IND_06_08]
 ground = "cobbles"
@@ -447,6 +447,7 @@ roof = [190, 105, 60]
 moss = [45, 90, 60]
 teal = [70, 170, 110]
 red = [180, 50, 55]
+dark = [25, 30, 12]
 steel = [120, 120, 125]
 
 [IND_06_13.house]
@@ -458,6 +459,7 @@ storey = 13
 plinth = 3
 windows = {sides = 4, wide = 3, low = 2, high = 8, rim = "slabs"}
 windows_gable = {faces = 2, wide = 3, low = 6, high = 11, rim = "slabs", floors = "top"}
+brick = {paint = "dark", share = 0.25}
 roof = {kind = "gable", along = "deep", high = 8}
 
 [IND_06_13.annex]
@@ -558,7 +560,7 @@ stain = {by = 0.5}
 
 [IND_06_17]
 ground = "cobbles"
-gate_posts = {kind = "post", at = [[29, 6], [29, 26]], wide = 1.6, high = 28, paint = "rail"}
+gate_posts = {kind = "post", at = [[29, 6], [29, 26]], wide = 1.6, high = 30, paint = "rail"}
 washer = {kind = "block", at = [12, -9], wide = 4, deep = 5, high = 22, paint = "orange"}
 tank = {at = [18, -24], wide = 9, long = 14, paint = "steel"}
 car = {at = [14, 9], paint = "teal"}
@@ -585,7 +587,7 @@ paint = "wall"
 side = "right"
 text = "AUTO"
 at = [29, 16]
-low = 27
+low = 20
 wide = 22
 high = 9
 paint = "orange"
@@ -756,7 +758,8 @@ paint = "steel"
 ground = "cobbles"
 
 [IND_06_30.paints]
-cobbles = [100, 105, 95]
+cobbles = [135, 140, 130]
+moss = [100, 105, 95]
 navy = [50, 50, 65]
 red = [190, 25, 30]
 pale_grey = [160, 170, 155]
@@ -773,7 +776,7 @@ profile = [
     [33.3, 59], [38.4, 75], [38.4, 76.5], [37.1, 77],
 ]
 paints = [
-    "navy", "red", "slabs", "pale_grey", "wall_grey", "steel", "cobbles", "slate", "dark_slate",
+    "navy", "red", "slabs", "pale_grey", "wall_grey", "steel", "moss", "slate", "dark_slate",
     "red", "dark_black",
 ]
 
@@ -875,7 +878,7 @@ board = false
 sign = false
 ladder = {at = [[34, 13], [34, 17]]}
 rungs = {at = [34, 15]}
-stack = {at = [29, 19], foot = 39, high = 39, wide = 6}
+stack = {at = [29, 19], foot = 39, profile = [[6, 0], [5, 12], [3, 37], [0, 39]]}
 house = {storeys = 4, deck = [28, 30, 27]}
 tower = {at = [14, -14], wide = 40}
 annex = {at = [26, 10], deep = 24}
@@ -911,6 +914,7 @@ pane = [60, 145, 100]
 roof = [70, 105, 98]
 turf = [80, 120, 45]
 green = [30, 125, 58]
+cobbles = [150, 150, 145]
 
 [IND_06_36.house]
 at = [2, -16]
@@ -918,7 +922,7 @@ wide = 60
 deep = 20
 storeys = 4
 storey = 19
-windows = {faces = [6, 52], sides = 1, wide = 5, low = 9, high = 15, paint = "pane"}
+windows = {faces = [6, 52], sides = 1, wide = 3, low = 9, high = 14, rim = "pane", paint = "lilac"}
 windows_hall.faces = [29]
 windows_hall.wide = 28
 windows_hall.low = 4
@@ -933,7 +937,7 @@ windows_silos.paint = "teal"
 windows_silos.panes = 4
 windows_silos.posts = "moss"
 windows_silos.floors = "ground"
-roof = {kind = "hip", high = 12, eaves = 2.5}
+roof = {kind = "hip", high = 12, eaves = 2.5, laid = "sheets"}
 stain = {by = 0.5}
 
 [IND_06_36.tower]
@@ -942,7 +946,7 @@ wide = 12
 deep = 10
 high = 64
 deck = "turf"
-windows = {right = 1, wide = 4, low = 40, high = 46, paint = "pane"}
+windows = {right = 1, wide = 3, low = 40, high = 45, rim = "pane", paint = "lilac"}
 stain = {by = 0.5}
 
 [IND_06_43]
@@ -973,7 +977,7 @@ paints = {wall = [135, 60, 60], mortar = [85, 45, 45]}
 ground = "cobbles"
 yard = {at = [-19, 20], wide = 26, deep = 25}
 ladder = {kind = "post", at = [[33, 14], [33, 18]], wide = 0.7, high = 40, paint = "white"}
-stack = {kind = "flue", at = [27, 20], foot = 38, high = 60, wide = 5, paint = "white"}
+stack = {kind = "turned", at = [27, 20], foot = 38, profile = [[6, 0], [4.5, 18], [3, 58], [0, 60]], paint = "white"}
 vent = {at = [27, 7], foot = 38, high = 3, wide = 10}
 pole = {kind = "post", at = "front left", wide = 2, high = 36, paint = "stone"}
 sign = {side = "front", text = "ZT", at = [-20, 30], low = 38, wide = 20, high = 14, paint = "red"}

@@ -55,6 +55,7 @@ stripe = {paint = "pale_grey", low = 0, high = 3}
 
 [RES_07_03]
 ground = "grass"
+dish = {at = [-26, 23], wide = 6}
 drum = {round = true, at = [16.5, 17], wide = 20, high = 1, paint = "asphalt", deck = "pale_grey", laid = "water"}
 field = {at = [24, 4], wide = 10, deep = 11, paint = "olive"}
 bush = {at = [-6.5, 24.5], high = 42, wide = 13, paint = "hedge"}
@@ -62,7 +63,8 @@ bush_back = {at = [29.5, -11.5], high = 28, wide = 14, paint = "spruce"}
 tree = {at = [14.5, 29.5], high = 39, wide = 14, paint = "birch"}
 
 [RES_07_03.paints]
-wall = [200, 120, 110]
+wall = [205, 105, 90]
+clay = [135, 50, 45]
 brown = [80, 70, 60]
 roof = [220, 170, 155]
 pale_grey = [130, 145, 180]
@@ -75,10 +77,11 @@ at = [-10, -11]
 wide = 24
 deep = 32
 high = 20
-windows = {right = [29], left = [4], faces = 1, wide = 6, low = 6, high = 13, rim = "frame", curtain = "white"}
-windows_wide = {like = "windows", right = [9], left = [23], faces = false, wide = 10, low = 5}
-door = {right = [20], left = [12], paint = "brown", high = 15}
-roof = {laid = "shingles", along = "deep", high = 17}
+brick = {paint = "clay", share = 0.25}
+windows = {right = [29], left = [4], faces = 1, wide = 5, low = 7, high = 13, rim = "white", curtain = "frame", reveal = "black"}
+windows_wide = {like = "windows", right = [9], left = [23], faces = false, wide = 9, low = 6}
+door = {right = [20], left = [12], paint = "brown", high = 15, rim = "clay"}
+roof = {laid = "shingles", along = "deep", high = 14}
 
 [RES_07_04]
 like = "RES_01_10"
@@ -463,6 +466,7 @@ flue = {at = [12, -10], foot = 33, high = 26, paint = "pale_grey", wide = 2}
 [RES_07_13.paints]
 wall = [180, 165, 145]
 wine = [125, 0, 0]
+wine_grey = [125, 95, 85]
 brown = [95, 45, 0]
 roof = [54, 54, 54]
 plinth = [175, 200, 225]
@@ -484,6 +488,7 @@ windows.panes = 1
 windows.shutters = "wine"
 windows.reveal = "black"
 door = {right = [7], paint = "brown", wide = 5, high = 14}
+brick = {paint = "wine_grey", share = 0.25}
 roof = {high = 4, laid = "shingles"}
 ledge = {paint = "plinth", low = 0, high = 5}
 
@@ -500,6 +505,7 @@ windows.high = 18
 windows.rim = "slabs"
 windows.panes = 1
 windows.shutters = "wine"
+brick = {paint = "wine_grey", share = 0.25}
 roof = {along = "deep", high = 8, laid = "shingles"}
 ledge = {paint = "plinth", low = 0, high = 5}
 
@@ -600,9 +606,10 @@ tree_green = {at = [15, -24], high = 46}
 [RES_07_19]
 ground = "grass"
 hedge = {high = 8, sides = ["back"]}
-fence = {high = 9, apart = 12, paint = [130, 130, 135], gate = ["right", -12]}
-path = {at = [[20, -12], [20, 7]], wide = 22, deep = 5}
-tree = {at = [[-24, 19], [13, 21]], high = 34}
+fence = {high = 9, apart = 3, paint = [130, 130, 135], gate = ["right", -12]}
+path = {at = [[20, -12], [20, 7]], wide = 22, deep = 5, paint = "lead"}
+tree = {at = [-22, 15], high = 40, wide = 30, paint = "moss"}
+tree_front = {at = [11, 23], high = 26, wide = 24, paint = "hedge"}
 shed = {at = [-27, 26], wide = 6, high = 12, paint = [120, 120, 120]}
 
 [RES_07_19.paints]
@@ -611,7 +618,8 @@ beam = [130, 60, 40]
 roof = [110, 100, 105]
 glass = [50, 65, 95]
 frame = [30, 45, 60]
-lead = [110, 110, 130]
+lead = [150, 150, 165]
+moss = [62, 72, 32]
 
 [RES_07_19.house]
 at = [-4, -9]
@@ -620,15 +628,14 @@ deep = 35
 storeys = 2
 storey = 15
 high = 28
-windows = {faces = 2, sides = 3, wide = 6, low = 4, high = 11, rim = "frame", panes = 2, reveal = "black"}
+windows = {faces = 2, sides = 4, wide = 5, low = 3, high = 11, rim = "frame", panes = 2, reveal = "black"}
 door = {right = [22], wide = 5, high = 12, paint = "frame"}
 timber = {apart = 9, rows = 12, low = 15, paint = "beam"}
 roof.kind = "half-hip"
 roof.along = "deep"
 roof.high = 23
-roof.trim = "lead"
 roof.dormers = {right = [18], wide = 12, high = 8, inset = 4}
-chimney = {at = [0, 4], wide = 3, high = 28}
+chimney = {at = [0, 4], wide = 3, high = 26}
 
 [RES_07_20]
 like = "RES_07_11"
@@ -663,6 +670,8 @@ windows.left = [4, 14, 24]
 windows.wide = 5
 windows.high = 12
 windows.rim = "frame"
+windows.reveal = "black"
+brick = {paint = "dark_rust", share = 0.25}
 door = {faces = 1, paint = "moss", high = 13, rim = "frame"}
 roof = {kind = "half-hip", high = 10, clip = 0.3}
 

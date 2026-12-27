@@ -668,7 +668,7 @@ plinth = 2
 windows = {front = 4, sides = 2, rim = "slabs", panes = 1, lit = 0.4}
 door = {front = [13], paint = "moss"}
 deck = "deck"
-brick = {paint = "wall", share = 0.1}
+stain = {}
 parapet = {paint = "rim"}
 vents = {at = [11, -10], wide = 12.5, high = 1, paint = "pale_grey", deep = 1}
 

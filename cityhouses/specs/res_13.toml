@@ -190,7 +190,7 @@ paints = {wall = [178, 92, 44], joint = [165, 72, 28], door = [125, 62, 28]}
 [RES_13_25]
 like = "RES_12_25"
 paints = {wall = [212, 206, 155], roof = [228, 148, 138]}
-bed = {paint = [205, 60, 30]}
+bed = {paints = [[205, 60, 30], "leaves"]}
 
 [RES_13_31]
 like = "RES_11_32"
