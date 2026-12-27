@@ -7,13 +7,14 @@ import math
 
 from tools.threed.building_kit import add_beam, wall_quad
 from tools.threed.factory_kit import log
+from tools.threed.laid import fieldstone
 from tools.threed.plot import pipe
 from tools.threed.props import along, lying_tank, plot_of, shade, street_lamp
 from tools.threed.render import Model
 from tools.threed.shaders import speckle_shader
 from tools.threed.solids import add_block, add_face, add_frustum, add_solid
 from tools.threed.special_colours import LAMP_WHITE, LAMP_YELLOW
-from tools.threed.textures import masonry, weathered, yard
+from tools.threed.textures import weathered, yard
 
 DIMS = (2, 2)
 PLOT = plot_of(DIMS)
@@ -151,7 +152,7 @@ def oelfeld():
     curb = (124, 120, 112)
     hs, hp = PLOT[1] - 0.01, PLOT[2] - 0.01
     w = 0.09
-    stone = masonry(FR, curb, h=0.04, w=0.07, vary=0.5, joint=0.7)
+    stone = fieldstone(FR, curb)
     for plan in ((hs - w, hs, -hp, hp), (-hs, -hs + w, -hp, hp),
                  (-hs, hs, hp - w, hp), (-hs, hs, -hp, -hp + w)):
         add_block(model, FR, *plan, 0.0, CURB, curb, side_shader=stone,

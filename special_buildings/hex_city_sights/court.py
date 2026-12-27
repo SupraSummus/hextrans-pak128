@@ -6,6 +6,7 @@ from __future__ import annotations
 import numpy as np
 
 from tools.threed.building_kit import ground
+from tools.threed.laid import bricks
 from tools.threed.panes import SomeLit, pane
 from tools.threed.plot import (
     arches, box, cobbled, ladder, lathe, limb, on_wall, plate)
@@ -17,7 +18,7 @@ from tools.threed.sights import colonnade, picnic, steps
 from tools.threed.solids import (
     add_block, add_frustum, add_solid, add_spheroid)
 from tools.threed.special_colours import LAMP_YELLOW
-from tools.threed.textures import masonry, render_coat, weathered, yard
+from tools.threed.textures import render_coat, weathered, yard
 
 DIMS = (3, 3)
 FR = turned_frame(DIMS, 120)
@@ -27,6 +28,7 @@ BRICK = (246, 146, 74)
 STONE = (190, 178, 172)
 GREY = (196, 196, 194)
 ROOF = (138, 114, 92)
+FELT = yard(FR, ROOF, blotch=0.35, grain=0.2)
 WHITE = (232, 230, 230)
 LEAD = (124, 126, 130)
 BRONZE = (122, 106, 24)
@@ -43,10 +45,6 @@ MID, MID_BACK = 1.12, -1.05             # the middle block, a little behind
 LOW = 0.98                              # its flat roof
 FLAT = 1.18
 FLOOR, RAIL = 0.58, 0.68                # the balcony over the side door
-
-
-def bricks(colour=(255, 152, 80)):
-    return masonry(FR, colour, h=0.028, w=0.06, vary=0.2)
 
 
 def tall(model, side, wall, at, *, floors=((0.28, 0.63), (0.72, 1.09))):
@@ -107,8 +105,8 @@ def parapet(model, s0, s1, p0, p1, z=BAND, top=RIM, gap=None):
 
 
 def shell(model, s0, s1, p0, p1, top, colour=BRICK):
-    add_block(model, FR, s0, s1, p0, p1, 0, top, colour, side_shader=bricks(),
-              top_shader=yard(FR, ROOF, blotch=0.35, grain=0.2))
+    add_block(model, FR, s0, s1, p0, p1, 0, top, colour,
+              side_shader=bricks(FR, BRICK), top_shader=FELT)
     stone = weathered(STONE, (150, 136, 132), size=0.08)
     o = 0.014
     add_block(model, FR, s0 - o, s1 + o, p0 - o, p1 + o, 0, BASE, STONE,
@@ -153,8 +151,8 @@ def middle(model):
         plate(model, FR, side, wall, box(p0, p1, 0.56, 0.9), MAROON, off=0.004)
         plate(model, FR, side, wall, box(p0, p1, 0.56, 0.64), (118, 66, 72),
               off=0.006)
-        add_block(model, FR, a, b, p0, p1, 0.87, LOW, BRICK, side_shader=bricks(),
-                  top_shader=yard(FR, ROOF, blotch=0.35, grain=0.2))
+        add_block(model, FR, a, b, p0, p1, 0.87, LOW, BRICK,
+                  side_shader=bricks(FR, BRICK), top_shader=FELT)
         colonnade(model, FR, s - 0.035 * d, p0 + 0.13, p1 - 0.13, 5, 0.56, 0.87,
                   r=0.026, colour=WHITE)
         f = along(FR, 0, 0, 180) if back else FR
@@ -173,12 +171,11 @@ def middle(model):
             ring_wedge(model, f, abs(s), abs(s) + 0.3, c, c + 0.04)
         cellar(model, side, s, (p0 + 0.12, p1 - 0.12))
     add_block(model, FR, MID_BACK + 0.2, MID - 0.2, p0, p1, 0.6, LOW, BRICK,
-              side_shader=bricks(), top_shader=yard(FR, ROOF, blotch=0.35,
-                                                    grain=0.2))
+              side_shader=bricks(FR, BRICK), top_shader=FELT)
     s, p = -0.02, m
     drum = render_coat(FR, (232, 232, 230))
     lathe(model, FR, s, p, [(LOW, 0.31, BRICK), (1.3, 0.31, BRICK)],
-          side_shader=bricks(), n=24)
+          side_shader=bricks(FR, BRICK), n=24)
     lathe(model, FR, s, p, [(1.28, 0.34, GREY), (1.46, 0.34, GREY)],
           side_shader=drum, n=24)
     for k in range(24):
@@ -222,8 +219,8 @@ def portico(model, wall, out, s0, s1):
               FLOOR, GREY)
     add_block(model, FR, s0, s1, *sorted((wall, wall + 0.02 * d)), FLOOR, 1.05,
               MAROON, side_shader=weathered(MAROON, (112, 60, 66), size=0.1))
-    add_block(model, FR, s0, s1, a, b, 1.05, FLAT, BRICK, side_shader=bricks(),
-              top_shader=yard(FR, ROOF, blotch=0.35, grain=0.2))
+    add_block(model, FR, s0, s1, a, b, 1.05, FLAT, BRICK,
+              side_shader=bricks(FR, BRICK), top_shader=FELT)
     lip = 0.04 * d
     spots = [(s0 + 0.04 + (s1 - s0 - 0.08) * k / 5, out - lip) for k in range(6)]
     spots += [(s, wall + (out - wall) * t) for t in (0.35, 0.68)
@@ -281,7 +278,7 @@ def portico(model, wall, out, s0, s1):
 
 def chimney(model, s, p, z, top):
     add_block(model, FR, s - 0.065, s + 0.065, p - 0.065, p + 0.065, z, top,
-              BRICK, side_shader=bricks((255, 162, 82)))
+              BRICK, side_shader=bricks(FR, BRICK))
     add_block(model, FR, s - 0.085, s + 0.085, p - 0.085, p + 0.085, top - 0.1,
               top - 0.07, WHITE)
     add_block(model, FR, s - 0.04, s + 0.04, p - 0.04, p + 0.04, top, top + 0.005,

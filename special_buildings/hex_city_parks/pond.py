@@ -10,12 +10,13 @@ import math
 import random
 
 from tools.threed.building_kit import ground
+from tools.threed.laid import fieldstone
 from tools.threed.plot import COBBLE, SETTS, limb
 from tools.threed.props import along, plot_of, shade, shrub
 from tools.threed.render import Model
 from tools.threed.sights import rock
 from tools.threed.solids import add_block
-from tools.threed.textures import masonry, yard
+from tools.threed.textures import yard
 from tools.threed.trees import MOUND, SPINDLE, tree
 
 from .pools import pools
@@ -72,8 +73,7 @@ def rocks(model):
             h = 0.1 + rng.uniform(0, 0.03)
             f = along(FR, s, p, a)
             add_block(model, f, -0.055, 0.055, -0.03, 0.09, 0.0, h, stone,
-                      side_shader=masonry(FR, shade(stone, 0.8), h=0.03, w=0.07,
-                                          vary=0.4))
+                      side_shader=fieldstone(FR, shade(stone, 0.8)))
             rock(model, FR, s - 0.03, p + 0.03, r, h + 0.03,
                  rng.choice((PALE, PALE, SAND, OLIVE)), a=a)
         else:

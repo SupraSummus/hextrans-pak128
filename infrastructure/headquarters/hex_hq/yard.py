@@ -8,7 +8,7 @@ import math
 import numpy as np
 
 from tools.threed.drawn import area, band, drawn
-from tools.threed.laid import slabs
+from tools.threed.laid import boards, slabs
 from tools.threed.plot import lathe, limb, on_wall, plate, wall_sign
 from tools.threed.props import (
     along, flag, motorcar, pitched, rect, truck, turned_frame, vaulted)
@@ -17,7 +17,7 @@ from tools.threed.sights import picnic
 from tools.threed.snow import SNOW, frosted
 from tools.threed.solids import add_block
 from tools.threed.special_colours import GREYS, LAMP_YELLOW
-from tools.threed.textures import cloud, masonry, yard
+from tools.threed.textures import cloud, sheeting, yard
 from tools.threed.trees import BROAD, SKIRTS, SPINDLE, tree
 
 DIMS = (3, 3)
@@ -122,7 +122,7 @@ def ground(model, huts, snow):
 
 def cabin(model):
     """Dark logs under a hipped roof that also covers a porch in front."""
-    logs = masonry(FR, TIMBER, h=0.03, w=9.0, vary=0.3, joint=0.6)
+    logs = boards(FR, TIMBER)
     add_block(model, FR, -0.22, 0.08, 0.06, 0.42, 0.0, 0.16, TIMBER,
               side_shader=logs)
     pitched(model, FR, -0.21, 0.32, 0.04, 0.44, 0.155, 0.28, None, SHINGLE,
@@ -163,7 +163,7 @@ def nissen_hut(model, s0, s1):
     vaulted(model, FR, s0, s1, p0, p1, 0.02, rise - 0.02, None,
             (196, 164, 162), tiles=corrugated)
     mid = (p0 + p1) / 2
-    planks = masonry(FR, (112, 86, 80), h=0.6, w=0.035, vary=0.3)
+    planks = sheeting(FR, (112, 86, 80), pitch=0.035)
     for side, wall in (("s", s1), ("back s", s0)):
         arc = [(mid - 0.21 * math.cos(a), 0.265 * math.sin(a))
                for a in np.linspace(0, math.pi, 9)]

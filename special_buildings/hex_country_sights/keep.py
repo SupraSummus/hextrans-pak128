@@ -5,6 +5,7 @@ from __future__ import annotations
 import math
 
 from tools.threed.building_kit import ground, wall_quad
+from tools.threed.laid import fieldstone
 from tools.threed.plot import gabled, lathe, limb, on_wall
 from tools.threed.props import along, plot_of, shade
 from tools.threed.render import Model
@@ -12,7 +13,7 @@ from tools.threed.sights import arch_door, crenels, ring_crenels
 from tools.threed.solids import (
     add_block, add_face, add_frustum, add_prism, add_roof, add_spheroid, ngon)
 from tools.threed.special_colours import LAMP_WHITE
-from tools.threed.textures import masonry, stripes, yard
+from tools.threed.textures import stripes, yard
 from tools.threed.trees import BROAD, MOUND, SKIRTS, tree
 
 DIMS = (2, 2)
@@ -26,7 +27,7 @@ RING = [(-0.95, -0.85), (0.5, -0.85), (0.9, -0.5), (0.78, 0.2), (0.78, 1.05),
 
 
 def stone(fr, colour=STONE):
-    return masonry(fr, colour, h=0.04, w=0.07, vary=0.26, joint=0.8)
+    return fieldstone(fr, colour)
 
 
 def curtain(model, fr, a, b):

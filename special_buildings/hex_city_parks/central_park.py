@@ -12,11 +12,12 @@ import functools
 import itertools
 
 from tools.threed.building_kit import ground
+from tools.threed.laid import blocks
 from tools.threed.plot import fence, limb
 from tools.threed.props import along, person, pitched, plot_of, shade, shrub
 from tools.threed.render import Model
 from tools.threed.solids import add_block
-from tools.threed.textures import masonry, render_coat, yard
+from tools.threed.textures import render_coat, yard
 from tools.threed.trees import MOUND, SKIRTS, SPINDLE, forked, tree
 
 from .pools import pools
@@ -122,7 +123,7 @@ GATES = {       # the middles of the openings in each side of the wall
 def wall(model):
     """The stone wall, a pair of wooden gate leaves in each opening."""
     t, h, wide = 0.05, 0.13, 0.17
-    coat = masonry(FR, STONE, h=0.05, w=0.1, vary=0.2, joint=0.95)
+    coat = blocks(FR, STONE)
     for side, gates in GATES.items():
         edge, half = (1.24, 3.72) if side[1] == "s" else (3.72, 1.24)
         q0, q1 = sorted(((edge - t) * int(side[0] + "1"),

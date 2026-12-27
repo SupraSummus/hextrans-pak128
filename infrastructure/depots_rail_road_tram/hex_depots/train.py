@@ -2,12 +2,13 @@
 arch in each, and an open canopy on one side."""
 from __future__ import annotations
 
+from tools.threed.laid import bricks
 from tools.threed.plot import limb, on_wall, plate
 from tools.threed.props import shade
 from tools.threed.render import LIT
 from tools.threed.solids import Frame, add_block, add_face, ngon
 from tools.threed.special_colours import LAMP_YELLOW, WINDOW, WINDOW_LILAC
-from tools.threed.textures import cloud, masonry, seams
+from tools.threed.textures import cloud, seams
 
 from .shell import (
     BACK, EXIT, LEFT, RIGHT, arch, filled, shade_floor, side, wall)
@@ -47,7 +48,7 @@ def depot(model, fr: Frame):
 
 def gable(model, f: Frame, p, door):
     """An end wall; the arch in it is `door`, or has its leaves shut."""
-    coat = masonry(f, BRICK, h=0.03, w=0.07, vary=0.12, joint=0.93)
+    coat = bricks(f, BRICK)
     edge = 0.0
     top = []
     for s, z in STEPS:
@@ -112,7 +113,7 @@ def arches_at(model, f: Frame, p, s, w, z, h):
 
 def flank(model, f: Frame, a, b):
     """A long wall in five bays of paired windows between iron posts."""
-    coat = masonry(f, PANEL, h=0.03, w=0.07, vary=0.1, joint=0.95)
+    coat = bricks(f, PANEL)
     wall(model, f, a, b, -W, EAVE, PANEL, top_shader=coat, inside=NIGHT)
     bay = (b - a) / 5
     on_wall(model, f, "p", -W, ((a + b) / 2,), b - a, 0.0, 0.1, BRICK)

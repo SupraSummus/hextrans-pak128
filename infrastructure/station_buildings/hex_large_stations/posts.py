@@ -9,7 +9,7 @@ from __future__ import annotations
 import math
 
 from tools.threed.building_kit import ground
-from tools.threed.laid import gravel, slabs, shingles
+from tools.threed.laid import blocks, bricks, gravel, shingles, slabs
 from tools.threed.panes import SomeLit
 from tools.threed.plot import gateway, limb, on_wall, sashes, wall_sign
 from tools.threed.props import (
@@ -19,7 +19,7 @@ from tools.threed.sights import steps
 from tools.threed.solids import add_block, add_frustum, add_solid
 from tools.threed.special_colours import WINDOW_GREY, WINDOW_LILAC
 from tools.threed.trees import tree
-from tools.threed.textures import masonry, render_coat, yard
+from tools.threed.textures import render_coat, yard
 
 from .slab import TILE
 
@@ -108,7 +108,7 @@ def old_post():
         dormer(model, along(fr, s, a0 + 0.015, -90))
     brick = (128, 96, 80)
     add_block(model, fr, -0.03, 0.08, -0.42, -0.31, 0.9, 1.19, brick,
-              side_shader=masonry(fr, brick, h=0.025, w=0.05))
+              side_shader=bricks(fr, brick))
     # The wall round the garden, open before the house and beside it, a lamp
     # on either side of the street gate.
     for line in (((-e, gate - 0.33), (-e, -1.2), (e, -1.2), (e, -1.0)),
@@ -119,8 +119,7 @@ def old_post():
             p0, p1 = sorted((p0, p1))
             t = 0.025
             add_block(model, MIDDLE, s0 - t, s1 + t, p0 - t, p1 + t, 0.0, 0.1,
-                      STONE, side_shader=masonry(MIDDLE, STONE, h=0.04,
-                                                 w=0.09))
+                      STONE, side_shader=blocks(MIDDLE, STONE))
     green = (70, 116, 98)
     for p in (gate - 0.33, gate + 0.33):
         limb(model, fr, [(-e, p, 0.0), (-e, p, 0.22)], 0.024, green)

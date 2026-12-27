@@ -4,13 +4,13 @@ from __future__ import annotations
 
 from tools.threed.building_kit import ground, wall_quad
 from tools.threed.drawn import area, band
-from tools.threed.laid import slates
+from tools.threed.laid import bricks, slates
 from tools.threed.plot import SETTS, cobbled, lathe, on_wall, sashes
 from tools.threed.props import along, pitched, plot_of, shade, shrub
 from tools.threed.render import Model
 from tools.threed.sights import dormer, stack
 from tools.threed.solids import add_block
-from tools.threed.textures import foliage, masonry, render_coat, yard
+from tools.threed.textures import foliage, render_coat, yard
 from tools.threed.trees import SPINDLE, tree
 
 DIMS = (2, 2)
@@ -112,7 +112,7 @@ def manor():
     fr = PLOT[0]
     f = along(fr, 0.41, -0.95, TURN)
     grounds(model, fr, f)
-    brick = masonry(f, BRICK, h=0.026, w=0.06, vary=0.3)
+    brick = bricks(f, BRICK)
     wing(model, f, FRONT, brick)
     wing(model, f, LEFT, brick)
     # A low back kitchen across the end of the court.

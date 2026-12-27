@@ -9,7 +9,7 @@ import numpy as np
 
 from tools.threed.building_kit import ground
 from tools.threed.hex_synth import hash_noise01
-from tools.threed.laid import shingles
+from tools.threed.laid import bricks, fieldstone, shingles
 from tools.threed.plot import (
     arches, box, gabled, gateway, lathe, limb, on_wall, pipe, plate, sashes,
     wall_sign)
@@ -19,7 +19,7 @@ from tools.threed.shaders import speckle_shader
 from tools.threed.solids import (
     add_block, add_frustum, add_solid, add_spheroid)
 from tools.threed.textures import (
-    cloud, masonry, render_coat, seams, sheeting, weathered, yard)
+    cloud, render_coat, seams, sheeting, weathered, yard)
 
 DIMS = (4, 4)
 # The original's square.
@@ -110,7 +110,7 @@ def tower(model):
 def pots(model, p):
     """Two squat stacks on a brick base astride the ridge of the right
     hall."""
-    brick = masonry(FR, (150, 112, 104), h=0.03, w=0.05)
+    brick = bricks(FR, (150, 112, 104))
     add_block(model, FR, -2.015, -1.705, p, p + 0.155, 0.6, 0.92,
               (150, 112, 104), side_shader=brick)
     brass = (208, 186, 146)
@@ -286,7 +286,7 @@ def hut(model):
     s0, s1, p0, p1 = 0.0, 0.31, 2.02, E - 0.01
     wood = (212, 140, 82)
     add_block(model, FR, s0, s1, p0, p1, 0.0, 0.13, (196, 184, 166),
-              side_shader=masonry(FR, (196, 184, 166), h=0.035, w=0.06))
+              side_shader=fieldstone(FR, (196, 184, 166)))
     gabled(model, FR, s0, s1, p0, p1, 0.37, 0.45, wood, STEEL, z0=0.13,
            ridge_on="p", coat=sheeting(FR, wood, pitch=0.055, depth=0.24),
            over=0.02, tiles=lambda fr, c: seams(fr, c, pitch=0.06))

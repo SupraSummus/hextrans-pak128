@@ -6,11 +6,11 @@ import math
 
 import numpy as np
 
-from tools.threed.laid import slope, tiles
+from tools.threed.laid import bricks, slope, tiles
 from tools.threed.plot import limb, on_wall
 from tools.threed.props import along
 from tools.threed.solids import Frame, add_block, add_face
-from tools.threed.textures import masonry
+
 
 from .shell import INSIDE, shade_floor, wall
 
@@ -31,7 +31,7 @@ def depot(model, fr: Frame):
         run = b[:2] - a[:2]
         length = math.hypot(*run)
         f = along(fr, *a[:2], math.degrees(math.atan2(run[1], run[0])))
-        coat = masonry(f, STONE, h=0.035, w=0.06, vary=0.13, joint=0.95)
+        coat = bricks(f, STONE)
         line = [(0.0, float(a[2])), (length, float(b[2]))]
         door = [(0.13, 0.18), (length - 0.02, 0.18)] if k == 0 else None
         wall(model, f, 0.0, length, 0.0, line, STONE, door=door,

@@ -8,12 +8,13 @@ import random
 import numpy as np
 
 from tools.threed.building_kit import ground
+from tools.threed.laid import blocks
 from tools.threed.props import along, rect, shade, turned_frame
 from tools.threed.render import Model
 from tools.threed.shaders import speckle_shader
 from tools.threed.solids import (
     add_block, add_face, add_frustum, add_prism, add_solid)
-from tools.threed.textures import cloud, masonry, sheeting, streaked, yard
+from tools.threed.textures import cloud, sheeting, streaked, yard
 from tools.threed.trees import SKIRTS, SPINDLE, tree
 
 DIMS = (4, 4)
@@ -24,10 +25,6 @@ PLASTER = (286, 270, 268)
 OCHRE, FLOOR = (196, 160, 108), (164, 88, 70)
 BRICK = (190, 72, 84)
 SURROUND = (128, 120, 120)
-
-
-def blocks(fr, colour):
-    return masonry(fr, colour, h=0.05, w=0.1, vary=0.5, joint=0.7)
 
 
 def plastered(f, length, coat=PLASTER, stone=STONE, *, foot=0.1, top=9.0):

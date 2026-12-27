@@ -7,6 +7,7 @@ from factories.hex_oil.parts import (
     ASPHALT, FR, PLOT, piping, rusted, vessel, wall_plate)
 from tools.threed.building_kit import ground
 from tools.threed.factory_kit import lattice_tower
+from tools.threed.laid import blocks
 from tools.threed.plot import lathe, limb, palings
 from tools.threed.props import (
     along, leafy, lying_tank, motorcar, ring_solid, shade)
@@ -14,7 +15,7 @@ from tools.threed.render import Model
 from tools.threed.shaders import speckle_shader
 from tools.threed.solids import add_block, add_frustum
 from tools.threed.special_colours import WINDOW
-from tools.threed.textures import masonry, render_coat, weathered, yard
+from tools.threed.textures import render_coat, weathered, yard
 
 GRASS = (100, 120, 38)
 RUBBLE = (126, 122, 100)
@@ -145,7 +146,7 @@ def oil_store(model, phase):
     s0, s1, p0, p1, h = -1.8, -1.24, -1.67, -1.46, 0.14
     concrete = (150, 150, 138)
     add_block(model, FR, s0, s1, p0, p1, 0.0, h, concrete,
-              side_shader=masonry(FR, concrete, h=0.045, w=0.2, joint=0.7),
+              side_shader=blocks(FR, concrete),
               top_shader=speckle_shader((56, 56, 52)))
     for p in (-1.6, -1.545):
         lying_tank(model, FR, -1.5, p, h + 0.02, 0.24, 0.026, (196, 196, 196),

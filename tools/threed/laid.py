@@ -1,4 +1,4 @@
-"""What roofs and yards are laid with, as pak128 draws it: a shader
+"""What roofs, walls and yards are laid with, as pak128 draws it: a shader
 `laid(frame, colour)` each.
 
 The frame of a slope lies on its eaves, `s` along them (`slope`).
@@ -7,6 +7,8 @@ Sizes are in pixels of the drawing, `PX` along the ground and `UP` upwards.
 for `textures.yard` to paint over.
 """
 from __future__ import annotations
+
+from functools import partial
 
 import numpy as np
 
@@ -112,6 +114,41 @@ def gravel(fr: Frame, colour):
     return shader
 
 
+def bond(u, h, wide=2, high=2):
+    """The bricks or stones `wide` long in courses `high` of a wall, at `u`
+    along it and `h` up: a number from 0 to 1 for each, and the joints."""
+    row, up = np.divmod(h, high)
+    u = u / wide + 0.5 * (row % 2)
+    return _cells(u, row + 40), np.minimum(up, u % 1 * wide) < high / 4
+
+
+def masonry(fr: Frame, colour, *, wide=2, high=2, vary, joint, burnt=None):
+    """Walls of them, each its own shade within `vary`, the joints `joint`
+    times as light.  `burnt` is another colour and the share of them
+    that has it."""
+    colour = np.array(colour, float)
+    other, share = burnt or (colour, 0)
+
+    def shader(wx, wy, sx, sy, wz):
+        s, p = fr.local(wx, wy)
+        # Every wall runs along s or p, so the sum runs along it.
+        one, joints = bond((s + p) / PX, wz / UP, wide, high)
+        k = 1 + vary * (7 * one % 1 - 0.5)
+        k[joints] *= joint
+        rgb, keep = speckled(colour, k, sx, sy)
+        fired = one < share
+        rgb[fired] = speckled(other, k, sx, sy)[0][fired]
+        return rgb, keep
+    return pitched(shader)
+
+
+bricks = partial(masonry, vary=0.25, joint=0.88)
+fieldstone = partial(masonry, wide=1.7, vary=0.45, joint=0.8)
+blocks = partial(masonry, wide=5, high=3, vary=0.12, joint=0.88)
+# Courses without ends.
+boards = partial(masonry, wide=999, high=2.4, vary=0.12, joint=0.8)
+
+
 def slabs(s, p):
     """Square ones, six pixels wide, with dark joints."""
     k = 1.03 + 0.1 * cloud(s, p, 8 * PX)
@@ -120,8 +157,8 @@ def slabs(s, p):
 
 
 def stones(s, p):
-    """Cobbles of a pixel each, no two alike."""
-    return 0.6 + 0.8 * _cells(s / PX, p / PX)
+    """Cobbles smaller than a pixel, no two alike."""
+    return 0.55 + 0.9 * _cells(1.4 * s / PX, 1.4 * p / PX)
 
 
 def flags(fr: Frame, colour):

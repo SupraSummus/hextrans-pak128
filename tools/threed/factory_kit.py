@@ -8,10 +8,11 @@ from __future__ import annotations
 import math
 
 from .building_kit import add_beam
+from .laid import bricks
 from .render import LIT
 from .solids import Frame, add_face, add_frustum, add_spheroid
 from .special_colours import LAMP_RED
-from .textures import masonry, streaked
+from .textures import streaked
 
 STACK = (186, 64, 38)
 SOOT = (46, 42, 40)
@@ -35,7 +36,7 @@ def brick_stack(model, fr: Frame, s, p, steps):
     """A round chimney in drums, each a little narrower than the one
     below: `steps` of `(z, r)`, the top of a drum and its radius.
     Returns its mouth."""
-    brick = streaked(fr, masonry(fr, STACK, h=0.03, w=0.05, vary=0.3),
+    brick = streaked(fr, bricks(fr, STACK),
                      (60, 22, 18), length=0.09, h=0.2, share=0.42)
     foot = 0.0
     for z, r in steps:

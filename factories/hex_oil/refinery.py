@@ -11,6 +11,7 @@ from factories.hex_oil.parts import (
     ASPHALT, FR, PLOT, piping, rusted, vessel, wall_plate)
 from tools.threed.building_kit import ground, wall_quad
 from tools.threed.factory_kit import SOOT, STEEL
+from tools.threed.laid import bricks
 from tools.threed.plot import aerial, lathe, limb
 from tools.threed.props import (
     along, bench, fir, hedge, lying_tank, pile, shade, truck, walls_of, wheels)
@@ -18,10 +19,10 @@ from tools.threed.render import METAL, Model
 from tools.threed.shaders import speckle_shader
 from tools.threed.solids import add_block, add_frustum, add_spheroid, ngon
 from tools.threed.special_colours import LAMP_WHITE, WINDOW
-from tools.threed.textures import masonry, render_coat, seams, yard
+from tools.threed.textures import render_coat, seams, yard
 
 STONE = (184, 178, 146)
-STONEWORK = masonry(FR, STONE, h=0.034, w=0.05, vary=0.34, joint=0.88)
+STONEWORK = bricks(FR, STONE)
 TERRACOTTA = (164, 92, 66)
 WHITE = (280, 280, 280)
 TIN = (206, 206, 206)

@@ -5,18 +5,18 @@ from __future__ import annotations
 from functools import partial
 
 from tools.threed.building_kit import ground
-from tools.threed.laid import hipped, slates
+from tools.threed.laid import hipped, masonry, slates
 from tools.threed.plot import gabled, lathe, limb, on_wall
 from tools.threed.props import (
     along, flat_block, plot_of, rect, ring_solid, shade, wheel)
 from tools.threed.render import Model
 from tools.threed.solids import add_block, add_face, add_roof
-from tools.threed.textures import masonry, sheeting, yard
+from tools.threed.textures import sheeting, yard
 
 DIMS = (2, 2)
 PLOT = plot_of(DIMS, (120, 1.24, 1.24))
 # Boards that each have their own shade.
-planks = partial(masonry, h=99.0, w=0.032, vary=0.7, joint=1.0)
+planks = partial(masonry, wide=1.6, high=999, vary=0.7, joint=1.0)
 WOOD, RIM, WEATHERED = (134, 100, 80), (206, 160, 146), (140, 134, 124)
 PINK, SLATE = (196, 144, 122), (136, 136, 162)
 ORANGE, POST = (224, 160, 84), (236, 140, 82)
@@ -213,7 +213,7 @@ def mansion(model, fr):
 def barn(model, fr, p0, p1, roof, front):
     """A plank barn along `s`, a false front `front` high on the street."""
     s0, s1 = 0.5, 1.1
-    wall = planks(fr, WEATHERED, w=0.026)
+    wall = planks(fr, WEATHERED)
     gabled(model, fr, s0, s1, p0, p1, 0.4, 0.57, WEATHERED, roof, ridge_on="s",
            coat=wall, over=0.02, tiles=slates)
     mid, step = (p0 + p1) / 2, (p1 - p0) / 6

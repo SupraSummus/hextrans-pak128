@@ -12,6 +12,7 @@ from itertools import product
 import numpy as np
 
 from tools.threed.building_kit import wall_quad
+from tools.threed.laid import bricks, fieldstone
 from tools.threed.panes import SomeLit, pane
 from tools.threed.plot import (
     CORNERS, arches, guard, lathe, limb, on_wall)
@@ -20,7 +21,7 @@ from tools.threed.sights import arch_curve, archway
 from tools.threed.solids import (
     Frame, add_block, add_face, add_frustum, add_solid)
 from tools.threed.special_colours import WINDOW_GREY
-from tools.threed.textures import cloud, masonry, render_coat, yard
+from tools.threed.textures import cloud, render_coat, yard
 
 DIMS = (2, 2)
 PLOT = plot_of(DIMS, (120, 1.24, 1.24))
@@ -50,12 +51,12 @@ STRIPES = (0.35, 0.39, 0.57, 0.61, 0.65, 1.0, 1.04, 1.2, 1.36, 1.5, 1.68,
 def coat(top):
     """Paints a wall by its height: ashlar, a cream band, bricks with
     cream courses, and a cream frieze below `top`."""
-    bricks = masonry(FR, BRICK, h=0.03, w=0.05, vary=0.2, joint=0.92)
-    stones = render_coat(FR, ASHLAR, stain=0.25)
+    upper = bricks(FR, BRICK)
+    lower = render_coat(FR, ASHLAR, stain=0.25)
     cream = np.array(CREAM, float)
 
     def shader(wx, wy, sx, sy, wz):
-        rgb, keep = bricks(wx, wy, sx, sy, wz)
+        rgb, keep = upper(wx, wy, sx, sy, wz)
         s, p = FR.local(wx, wy)
         k = (0.92 + 0.12 * cloud(s + p, wz, 0.05))[:, None]
         pale = (wz < BAND) | (wz > top - 0.05)
@@ -63,7 +64,7 @@ def coat(top):
             pale |= np.abs(wz - z) < 0.008
         rgb = np.where(pale[:, None], cream * k, rgb)
         low = wz < PLINTH
-        rgb[low] = stones(wx, wy, sx, sy, wz)[0][low]
+        rgb[low] = lower(wx, wy, sx, sy, wz)[0][low]
         return rgb, keep
     shader.wants_z = True
     return shader
@@ -381,8 +382,7 @@ def gallery(model, p1, s0, s1):
 
 def chimney(model, s, p, z0, z1):
     add_block(model, FR, s - 0.039, s + 0.039, p - 0.039, p + 0.039, z0, z1,
-              (222, 196, 180), side_shader=masonry(FR, (222, 196, 180), h=0.03,
-                                                   w=0.04, vary=0.3))
+              (222, 196, 180), side_shader=fieldstone(FR, (222, 196, 180)))
     add_block(model, FR, s - 0.022, s + 0.022, p - 0.022, p + 0.022, z1,
               z1 + 0.003, (20, 18, 18))
 

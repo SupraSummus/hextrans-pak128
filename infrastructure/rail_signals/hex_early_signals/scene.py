@@ -21,7 +21,7 @@ from pathlib import Path
 
 from tools.threed.building_kit import bake_keyed
 from tools.threed.props import along
-from tools.threed.laid import shingles
+from tools.threed.laid import fieldstone, shingles
 from tools.threed.render import LIT, Model
 from tools.threed.shaders import speckle_shader
 from tools.threed.signs import (
@@ -29,7 +29,6 @@ from tools.threed.signs import (
     rect, sign_cells)
 from tools.threed.solids import Frame, add_block, add_roof
 from tools.threed.special_colours import LAMP_RED, LAMP_YELLOW, PLAYER
-from tools.threed.textures import masonry
 
 SIGNALS_DIR = Path(__file__).resolve().parent.parent
 
@@ -76,7 +75,7 @@ LADDER_W, RUNG_STEP = 0.034, 0.052
 def hut(m: Model, fr: Frame, colour=None) -> None:
     """The hut, with a board of the signal's `colour` if it has one."""
     s0, s1, p0, p1 = HUT
-    rubble = masonry(fr, WALL_RGB, h=0.02, w=0.03, vary=0.7, joint=0.75)
+    rubble = fieldstone(fr, WALL_RGB)
     add_block(m, fr, s0, s1, p0, p1, 0.0, HUT_EAVE, WALL_RGB,
               side_shader=rubble)
     pm = (p0 + p1) / 2

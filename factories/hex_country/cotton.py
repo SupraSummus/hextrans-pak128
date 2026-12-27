@@ -11,6 +11,7 @@ import numpy as np
 
 from tools.threed.building_kit import add_beam, ground
 from tools.threed.hex_synth import hash_noise01
+from tools.threed.laid import bricks
 from tools.threed.outline import distance
 from tools.threed.plot import gateway, on_wall, sashes
 from tools.threed.props import (
@@ -18,7 +19,7 @@ from tools.threed.props import (
 from tools.threed.render import GLASS, Model
 from tools.threed.solids import add_block, add_face
 from tools.threed.special_colours import WINDOW
-from tools.threed.textures import cloud, masonry, tin
+from tools.threed.textures import cloud, tin
 from tools.threed.trees import SPINDLE, tree
 
 from .rows import cells, crop
@@ -97,7 +98,7 @@ def farmhouse(model):
     brick = (244, 128, 116)
     side = along(FARM, 0, 0, 90)        # its `s` is our `p`, its `p` our `-s`
     pitched(model, side, p0, p1, -s1, -s0, eave, ridge,
-            masonry(FARM, brick, h=0.03, w=0.08, vary=0.3, joint=0.7),
+            bricks(FARM, brick),
             (118, 124, 126), wall_colour=brick, over=0.03,
             tiles=lambda f, c: tin(f, c, (134, 96, 92), pitch=0.05, share=0.3))
     for p, out in ((p0 - 0.004, 1), (p1 + 0.004, -1)):     # the gables

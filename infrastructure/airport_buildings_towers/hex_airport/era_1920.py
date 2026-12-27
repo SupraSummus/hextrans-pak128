@@ -4,11 +4,11 @@ from __future__ import annotations
 
 import numpy as np
 
-from tools.threed.laid import shingles, stones
+from tools.threed.laid import bricks, shingles, stones
 from tools.threed.plot import limb, on_wall
 from tools.threed.props import along, leafy, rect
 from tools.threed.solids import Frame, add_block, add_face, add_roof
-from tools.threed.textures import _all, _grain, _z, cloud, masonry, sheeting
+from tools.threed.textures import _all, _grain, _z, cloud, sheeting
 
 from .parts import BLACK, BRIGHT, PALE, forecourt, old_car, pane
 
@@ -172,7 +172,7 @@ def hut(model, fr: Frame):
     s0, s1, p0, p1, eave, ridge = -0.43, 0.05, -0.46, -0.13, 0.32, 0.5
     mid = (s0 + s1) / 2
     wall = (112, 92, 74)
-    rubble = masonry(fr, wall, h=0.035, w=0.07, vary=0.35)
+    rubble = bricks(fr, wall)
     add_block(model, fr, s0, s1, p0, p1, 0.0, eave, wall, side_shader=rubble)
     for p in (p0, p1):
         add_face(model, [fr.world(s0, p, eave), fr.world(s1, p, eave),

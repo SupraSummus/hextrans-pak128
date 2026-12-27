@@ -7,14 +7,14 @@ import math
 
 from factories.hex_food_plants.parts import FR, PLOT, pond
 from tools.threed.building_kit import ground
+from tools.threed.laid import blocks, bricks
 from tools.threed.plot import (
     gabled, gateway, lathe, limb, on_wall, plate, sashes)
 from tools.threed.props import cypress
 from tools.threed.render import Model
 from tools.threed.solids import add_block, add_spheroid
 from tools.threed.special_colours import WINDOW
-from tools.threed.textures import (
-    cloud, masonry, render_coat, seams, weathered, yard)
+from tools.threed.textures import cloud, render_coat, seams, weathered, yard
 
 import numpy as np
 
@@ -83,7 +83,7 @@ def hen_house(model, p, phase):
            coat=coat(), over=0.012,
            tiles=lambda fr, c: weathered_roof(fr))
     add_block(model, FR, -0.012, FRONT + 0.012, a - 0.012, b + 0.012, 0.0,
-              0.045, FOOTING, side_shader=masonry(FR, FOOTING, h=0.045))
+              0.045, FOOTING, side_shader=blocks(FR, FOOTING))
     kw = dict(glass=WINDOW, frame=SASH, bar=0.026)
     along_side = [0.11 + 0.2326 * k for k in range(8)]
     across = [p - 0.35 + 0.2326 * k for k in range(4)]
@@ -120,7 +120,7 @@ def feed_silo(model, p):
 
 def bungalow(model):
     s0, s1, p0, p1 = -1.58, -0.98, 0.9, 1.79
-    brick = masonry(FR, BRICK, h=0.03, w=0.06, vary=0.3)
+    brick = bricks(FR, BRICK)
 
     def tin(colour):
         def roof(fr, _):

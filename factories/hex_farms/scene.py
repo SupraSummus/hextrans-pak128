@@ -21,7 +21,7 @@ from factories.hex_farms.parts import (
     ACROSS, DARK, DIMS, FR, HP, HS, PLOT, WHITE, barn_door, panes)
 from tools.threed.building_kit import add_beam, ground, wall_quad
 from tools.threed.hex_synth import hash_noise01
-from tools.threed.laid import tiles
+from tools.threed.laid import boards, bricks, tiles
 from tools.threed.panes import SomeLit
 from tools.threed.props import (
     along, motorcar, pitched, shrub, tractor, truck, wheel)
@@ -31,14 +31,14 @@ from tools.threed.sites import Site, main
 from tools.threed.solids import Frame, add_block, add_face, add_frustum
 from tools.threed.square_diff import sides
 from tools.threed.textures import (
-    flowers, masonry, render_coat, seams, sheeting, weathered, yard)
+    flowers, render_coat, seams, sheeting, weathered, yard)
 
 FACTORIES_DIR = Path(__file__).resolve().parent.parent
 
 
 # --- Parts --------------------------------------------------------------------
 
-def boards(base, gap, *, h=0.09, share=0.42):
+def worn(base, gap, *, h=0.09, share=0.42):
     """Weathered planks lying across a wall, `gap` in the `share` of each
     course that has lost its paint."""
     base, gap = np.array(base, float), np.array(gap, float)
@@ -99,7 +99,7 @@ def cotton_farm():
         (0.62, 0.46, 1.2, 0.5), (0.0, 0.44, 1.2, 0.44), (0.0, 0.6, 1.2, 0.6)],
         (126, 94, 26)))
     # The barn: a raised strip along the ridge leaves a row of planks bare.
-    planks = boards((206, 158, 134), (62, 72, 60))
+    planks = worn((206, 158, 134), (62, 72, 60))
     pitched(model, ACROSS, -1.23, 0.0, -1.16, -0.08, 0.45, 0.6, planks, TIN,
             tiles=tin_roof, over=0.012)
     bare = (206, 158, 134)
@@ -124,14 +124,14 @@ def cotton_farm():
 
     # The brick house: white boards in its gables, the back tiled darker.
     pitched(model, ACROSS, 0.15, 0.93, 0.455, 1.24, 0.235, 0.41,
-            masonry(FR, BRICK, h=0.034, w=0.06, vary=0.5), TIN, tiles=tin_roof,
-            over=0.03, wall_colour=BRICK)
+            bricks(FR, BRICK), TIN, tiles=tin_roof, over=0.03,
+            wall_colour=BRICK)
     for fr, s, mid in ((ACROSS, 0.93, 0.8475), (along(ACROSS, 0, 0, 180), -0.15,
                                                 -0.8475)):
         add_face(model, [fr.world(s + 0.006, mid + q, z) for q, z in
                          ((-0.36, 0.24), (0.36, 0.24), (0.0, 0.4))], WHITE,
                  outward=fr.world(s - 1, mid, 0.3),
-                 shader=masonry(FR, (255, 255, 236), h=0.03, w=3.0, vary=0.05))
+                 shader=boards(FR, (255, 255, 236)))
     glass = SomeLit(0.5, (72, 80, 84))
     grey = (206, 206, 206)
     for q, w in ((0.65, 0.12), (1.0, 0.05)):
@@ -154,7 +154,7 @@ def cotton_farm():
     add_block(model, FR, -0.45, -0.4, 0.17, 0.27, 0.07, 0.12, (110, 106, 108))
     # The chimney stands out of the wall.
     add_block(model, FR, -1.27, -1.18, 0.8, 0.89, 0.0, 0.37, BRICK,
-              side_shader=masonry(FR, BRICK, h=0.034, w=0.06, vary=0.5),
+              side_shader=bricks(FR, BRICK),
               top_shader=speckle_shader((120, 60, 52)))
     tractor(model, FR, 0.1, 0.5, (216, 10, 14), (200, 200, 200))
     # A tub at the back wall.

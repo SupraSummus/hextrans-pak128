@@ -45,7 +45,7 @@ from cityhouses.bodies import (
 from tools.threed import city, city_things, named
 from tools.threed.building_kit import APRON, WHITEST
 from tools.threed.laid import PX, UP, cobbles, flags, gravel, smooth
-from tools.threed.plot import PLOT, wall_sign
+from tools.threed.plot import COBBLE, PLOT, wall_sign
 from tools.threed.props import motorcar, text_width
 from tools.threed.render import Model
 from tools.threed.snow import SNOW, drift, kept_clear, under_snow
@@ -65,7 +65,7 @@ PAINTS = {
     "lamp": LAMP_YELLOW, "white": (240, 240, 240), "black": (25, 25, 28),
     "iron": (45, 48, 52), "wood": (150, 100, 60), "soot": (60, 42, 38),
     "felt": (70, 70, 72), "stone": (175, 170, 165),
-    "cobbles": (130, 132, 118), "asphalt": (90, 94, 94),
+    "cobbles": COBBLE, "asphalt": (90, 94, 94),
     "grass": (105, 125, 60), "earth": (95, 75, 60), "sand": (200, 168, 125),
     "water": (65, 145, 185), "slabs": (170, 170, 165),
     "rust": (150, 92, 70),

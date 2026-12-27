@@ -7,13 +7,14 @@ from factories.hex_food_plants.parts import (
     FR, PLOT, cartons, cooler, hoist, pickets, pond)
 from tools.threed.building_kit import ground
 from tools.threed.factory_kit import brick_stack, warning_lights
+from tools.threed.laid import bricks
 from tools.threed.plot import (
     gateway, ladder, lathe, limb, on_wall, sashes, wall_sign)
 from tools.threed.props import along, cypress, fir, flat_block, truck
 from tools.threed.render import Model
 from tools.threed.solids import add_block
 from tools.threed.special_colours import LAMP_RED, WINDOW
-from tools.threed.textures import masonry, weathered, yard
+from tools.threed.textures import weathered, yard
 from tools.threed.trees import SPINDLE, tree
 
 IRON = (120, 118, 116)
@@ -126,7 +127,7 @@ def cannery():
     # The office, on a footing of rubble towards the garden.
     s0, s1, p0, p1 = -1.64, -0.78, -0.06, 1.25
     hall(model, s0, s1, p0, p1, 0.25)
-    rubble = masonry(FR, (150, 138, 128), h=0.026, w=0.04, vary=0.5)
+    rubble = bricks(FR, (150, 138, 128))
     for r in ((s1, s1 + 0.05, 0.12, 0.36), (s1, s1 + 0.05, 0.5, 0.78),
               (s1 - 0.16, s1 + 0.05, p1, p1 + 0.05),
               (s1, s1 + 0.05, 0.98, p1)):

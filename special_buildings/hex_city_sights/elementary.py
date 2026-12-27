@@ -4,7 +4,7 @@ one, each with its playground."""
 from __future__ import annotations
 
 from tools.threed.building_kit import ground
-from tools.threed.laid import slope, shingles
+from tools.threed.laid import bricks, shingles, slope
 from tools.threed.plot import (
     COBBLE, SETTS, box, gabled, lathe, limb, on_wall, palings, plate)
 from tools.threed.props import (
@@ -12,8 +12,7 @@ from tools.threed.props import (
 from tools.threed.render import LIT, Model
 from tools.threed.solids import add_block, add_solid, add_spheroid
 from tools.threed.special_colours import LAMP_YELLOW, WINDOW, WINDOW_LILAC
-from tools.threed.textures import (
-    flowers, masonry, sheeting, trail, weathered, yard)
+from tools.threed.textures import flowers, sheeting, trail, weathered, yard
 
 PLOTS = {1: plot_of((3, 2), (120, 1.24, 1.86)),
          2: plot_of((2, 2), (120, 1.24, 1.24))}
@@ -190,7 +189,7 @@ def casement(model, side, wall, at, z, h, w=0.09):
 
 def red_house(model):
     fr = TALL
-    brick = masonry(fr, RED_BRICK, h=0.028, w=0.06, vary=0.3)
+    brick = bricks(fr, RED_BRICK)
     add_block(model, fr, S0, S1, -HALF, HALF, 0, EAVE, RED_BRICK,
               side_shader=brick)
     stone = weathered((172, 154, 148), (140, 116, 112), size=0.06)
@@ -245,7 +244,7 @@ def red_house(model):
     # The storey across it under a flatter roof.
     q, top = 0.29, 1.09
     add_block(model, fr, S0, S1, -q, q, EAVE, top, (120, 60, 40),
-              side_shader=masonry(fr, (120, 60, 40), h=0.028, w=0.06, vary=0.2))
+              side_shader=bricks(fr, (120, 60, 40)))
     for side, wall in (("s", S1), ("back s", S0)):
         on_wall(model, fr, side, wall, inner, 0.1, 0.92, 1.05, (206, 184, 132),
                 0.012)

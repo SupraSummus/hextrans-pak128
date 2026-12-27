@@ -10,13 +10,13 @@ from __future__ import annotations
 import numpy as np
 
 from tools.threed.building_kit import ground
-from tools.threed.laid import slates, slope
+from tools.threed.laid import bricks, slates, slope
 from tools.threed.plot import gateway, limb, on_wall, sashes
 from tools.threed.props import along, person, pitched, plot_of
 from tools.threed.render import Model
 from tools.threed.solids import add_block, add_face
 from tools.threed.special_colours import WINDOW_LILAC
-from tools.threed.textures import cloud, flowers, masonry, yard
+from tools.threed.textures import cloud, flowers, yard
 from tools.threed.trees import MOUND, forked, ragged, tree
 
 DIMS = (1, 2)
@@ -85,7 +85,7 @@ def hall(model):
 def house(model):
     s0, s1, p0, p1 = 0.3, 0.98, -0.52, 0.16
     pitched(model, FR, s0, s1, p0, p1, 0.34, 0.62,
-            masonry(FR, BRICK, h=0.03, w=0.06), SLATE, wall_colour=BRICK,
+            bricks(FR, BRICK), SLATE, wall_colour=BRICK,
             hip=0.32, over=0.09)
     blue = (58, 86, 170)
     on_wall(model, FR, "s", s1, [-0.14], 0.3, 0.07, 0.24, blue, 0.004)

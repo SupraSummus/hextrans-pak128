@@ -19,12 +19,13 @@ from pathlib import Path
 import numpy as np
 
 from tools.threed.building_kit import add_beam, ground, wall_quad
+from tools.threed.laid import bricks
 from tools.threed.props import along, part, pitched, plot_of, rect, shade
 from tools.threed.render import Model
 from tools.threed.shaders import speckle_shader
 from tools.threed.sites import Site, main
 from tools.threed.solids import add_block, add_face, add_spheroid
-from tools.threed.textures import masonry, render_coat, seams, weathered, yard
+from tools.threed.textures import render_coat, seams, weathered, yard
 
 FACTORIES_DIR = Path(__file__).resolve().parent.parent
 DIMS = (2, 2)
@@ -37,7 +38,7 @@ ROPE = (44, 44, 46)
 PAVING = (134, 134, 132)
 COAL = (54, 52, 50)
 YELLOW = (240, 218, 146)
-YELLOW_BRICK = masonry(FR, YELLOW, h=0.03, w=0.06, vary=0.16, joint=0.92)
+YELLOW_BRICK = bricks(FR, YELLOW)
 TIMBER = (124, 70, 44)
 STONE = (176, 180, 166)
 SHEAVE_R = 0.37

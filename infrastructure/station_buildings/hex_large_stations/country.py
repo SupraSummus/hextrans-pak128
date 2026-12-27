@@ -15,7 +15,7 @@ import math
 import numpy as np
 
 from tools.threed.building import SQRT3, footprint
-from tools.threed.laid import shingles, slabs, slates
+from tools.threed.laid import blocks, bricks, shingles, slabs, slates
 from tools.threed.plot import (
     arches, gateway, lathe, limb, on_wall, sashes)
 from tools.threed.props import (
@@ -24,7 +24,7 @@ from tools.threed.render import Model
 from tools.threed.solids import (
     add_block, add_face, add_prism, add_roof, add_solid)
 from tools.threed.special_colours import LAMP_YELLOW
-from tools.threed.textures import masonry, sheeting, yard
+from tools.threed.textures import sheeting, yard
 
 from .slab import TILE, slab
 
@@ -109,7 +109,7 @@ def victorian(square=False):
         platform, (164, 158, 164), laid=slabs, grain=0.06, blotch=0.1),
         plot=PLOT if square else None)
     fr = along(platform, 0.0, 0.0 if square else -0.25)
-    coat = masonry(fr, OCHRE, h=0.055, w=0.05, vary=0.24, joint=0.96)
+    coat = bricks(fr, OCHRE)
     kw = dict(z0=DECK, wall_colour=OCHRE, tiles=shingles)
 
     # The hall, its ridge along the platform, and the wing across it.
@@ -252,7 +252,7 @@ def cunnersdorf(square=False):
     # The station house.
     s0, s1, p0, p1 = -0.36, 0.13, -1.22, -0.48
     side = along(a, 0, 0, 90)
-    walls = masonry(a, STONE, h=0.06, w=0.1, vary=0.14, joint=0.93)
+    walls = blocks(a, STONE)
     pitched(model, side, p0, p1, -s1, -s0, 0.33, 0.535, walls, SLATE,
             wall_colour=STONE, over=0.075, tiles=slates)
     add_block(model, a, s0 - 0.025, s1 + 0.035, p0 - 0.02, p1 + 0.02, 0.0,
@@ -300,7 +300,7 @@ def cunnersdorf(square=False):
               (150, 146, 144))
     t0, t1, u0, u1 = -0.12, 0.44, 0.05, 1.02
     mid, ridge, top, eave = 0.17, 0.4, 0.32, 0.27
-    goods = masonry(b, STONE, h=0.06, w=0.1, vary=0.14, joint=0.93)
+    goods = blocks(b, STONE)
     add_block(model, b, t0, t1, u0, u1, deck, top, STONE, side_shader=goods)
     for u in (u0, u1):
         add_face(model, [b.world(t0, u, top), b.world(t1, u, top),

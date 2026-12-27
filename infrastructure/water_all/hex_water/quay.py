@@ -14,13 +14,14 @@ from dataclasses import dataclass
 import numpy as np
 
 from tools.threed.building_kit import add_beam
+from tools.threed.laid import blocks
 from tools.threed.plot import (
     APOTHEM, HEX_RING, PLOT, SQUARE_RING, edges, guard, limb, shrunk)
 from tools.threed.props import lifted, shade
 from tools.threed.render import LIT, engine_z_per_step, unit
 from tools.threed.solids import Frame, add_block, add_face, add_frustum
 from tools.threed.special_colours import LAMP_YELLOW
-from tools.threed.textures import masonry, yard
+from tools.threed.textures import yard
 
 LAMP = LAMP_YELLOW
 STONE, COPING = (178, 173, 158), (188, 186, 168)
@@ -83,8 +84,7 @@ def quay(model, fr: Frame, shore: Shore, deck, *, wall=-0.02,
                          fr.world(*b, shore.foot(b[1])),
                          fr.world(*b, shore.step), fr.world(*a, shore.step)],
                  STONE, outward=fr.world(0, 0, 0),
-                 shader=masonry(f, STONE, h=0.072, w=0.2, vary=0.16,
-                                joint=0.92))
+                 shader=blocks(f, STONE))
     top = [fr.world(s, p, shore.step) for s, p in shore.ring]
     floor = yard(fr, deck, **paint)
     for k in range(1, len(top) - 1, 2):
