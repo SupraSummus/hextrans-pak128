@@ -17,6 +17,7 @@ import numpy as np
 
 from tools.threed.building_kit import add_beam, ground
 from tools.threed.factory_kit import SOOT, log
+from tools.threed.laid import gravel, shingles
 from tools.threed.plot import (
     gabled, gateway, lathe, limb, on_wall, pipe, sashes, wall_sign)
 from tools.threed.props import (
@@ -29,8 +30,8 @@ from tools.threed.solids import (
     add_block, add_face, add_frustum, add_prism, add_roof, add_solid)
 from tools.threed.special_colours import WINDOW, WINDOW_LILAC
 from tools.threed.textures import (
-    felt, glazing, gravelled, masonry, mesh, seams, sheeting, streaked,
-    stripes, weathered, yard)
+    glazing, gravelled, masonry, mesh, seams, sheeting, streaked, stripes,
+    weathered, yard)
 
 FACTORIES_DIR = Path(__file__).resolve().parent.parent
 DIMS = (2, 2)
@@ -78,7 +79,7 @@ def canopy(model, s0, s1, p0, p1, low, high, colour, post, *, falls="s",
     for s in (s0 + 0.03, s1 - 0.03):
         for p in (p0 + 0.03, p1 - 0.03):
             limb(model, FR, [(s, p, 0.0), (s, p, height(s, p))], 0.024, post)
-    paint = (tiles or felt)(FR, colour)
+    paint = (tiles or gravel)(FR, colour)
     if falls == "s":
         add_roof(model, ACROSS, p0, p1, -s1, -s0, low, high, 0.018, colour,
                  shader=paint)
@@ -199,7 +200,7 @@ def saegewerk():
     low = eave - 0.06 * (ridge - eave) / (p1 - mid)
     for q in (p0 - 0.06, p1 + 0.06):
         add_roof(model, FR, s0 - 0.06, s1 + 0.05, q, mid, low, ridge, 0.018,
-                 SHINGLE, shader=yard(FR, SHINGLE, setts=0.04, grain=0.2))
+                 SHINGLE, shader=shingles(along(FR, 0, q), SHINGLE))
     q1 = p1 + 0.06
     for s in (-0.95, -0.81, -0.67, -0.53):
         add_face(model, [
@@ -293,7 +294,7 @@ def panelled(model, s0, s1, p0, p1, h, bays, storeys, *, skip=()):
     windows in a panel.  `skip` names the `(side, storey)` that get none."""
     brick = masonry(FR, BRICK, h=0.025, w=0.06, vary=0.24)
     add_block(model, FR, s0, s1, p0, p1, 0.0, h, ROOF_BLUE, side_shader=brick,
-              top_shader=felt(FR, ROOF_BLUE))
+              top_shader=gravel(FR, ROOF_BLUE))
     for run in walls_of(s0, s1, p0, p1, 0.03):
         add_block(model, FR, *run, h, h + 0.04, COPING, side_shader=brick)
     for side, wall, a, b, n in (("s", s1, p0, p1, bays[1]),
@@ -490,7 +491,7 @@ def ridge_cap(model, s, p, half_s, half_p, eave, ridge):
     gabled(model, FR, s - half_s, s + half_s, p - half_p, p + half_p, eave,
            ridge, (76, 78, 80), (118, 116, 126), z0=eave - 0.06,
            coat=speckle_shader((76, 78, 80)), over=0.012, ridge_on="p",
-           tiles=felt)
+           tiles=gravel)
 
 
 def tubes(model, s0, s1, p0, p1, colour, r=0.022):

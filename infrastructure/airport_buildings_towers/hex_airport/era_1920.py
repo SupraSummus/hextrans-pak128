@@ -4,11 +4,11 @@ from __future__ import annotations
 
 import numpy as np
 
+from tools.threed.laid import shingles, stones
 from tools.threed.plot import limb, on_wall
-from tools.threed.props import leafy, rect
+from tools.threed.props import along, leafy, rect
 from tools.threed.solids import Frame, add_block, add_face, add_roof
-from tools.threed.textures import (
-    _all, _grain, _z, cloud, masonry, roofing, sheeting)
+from tools.threed.textures import _all, _grain, _z, cloud, masonry, sheeting
 
 from .parts import BLACK, BRIGHT, PALE, forecourt, old_car, pane
 
@@ -42,10 +42,10 @@ def shed(model, fr: Frame, p0, p1, *, gate=None, back=True):
         add_face(model, [fr.world(s, p0, BACK_H), fr.world(s, p1, BACK_H),
                          fr.world(s, p0, FRONT_H)], BOARDS,
                  outward=fr.world(0, p0, BACK_H), shader=paint)
-    e, tiles = 0.03, (190, 180, 154)
+    e, roof = 0.03, (190, 180, 154)
     add_roof(model, fr, -h - e, h + e, p0 - e, p1 + e, FRONT_H + 0.005,
              BACK_H, 0.018, (140, 78, 34),
-             shader=roofing(fr, tiles, course=0.04, tab=0.05, vary=0.2))
+             shader=shingles(along(fr, 0, p1 + e), roof))
     for t in (-0.47, -0.24, -0.09, 0.07, 0.21, 0.46):
         barred(model, fr, "p", p0, t, 0.085, 0.335, 0.405, 1)
     for t in (-0.49, 0.49):
@@ -84,14 +84,14 @@ def gates(model, fr: Frame, wall, leaf):
 
 def airport(model, fr: Frame):
     """Two sheds one behind the other."""
-    forecourt(model, fr, EARTH, setts=0.045, grain=0.5)
+    forecourt(model, fr, EARTH, laid=stones)
     shed(model, fr, -0.545, -0.005, gate=(132, 144, 144), back=False)
     shed(model, fr, 0.0, 0.48)
 
 
 def post_office(model, fr: Frame):
     """One shed; a lorry waits in the yard between two lamps."""
-    forecourt(model, fr, EARTH, setts=0.045, grain=0.5)
+    forecourt(model, fr, EARTH, laid=stones)
     shed(model, fr, -0.065, 0.44, gate=(92, 40, 38))
     old_car(model, fr, -0.12, -0.44, 180, (64, 62, 60), length=0.56,
             bed=(168, 98, 38))
@@ -107,7 +107,7 @@ def post_office(model, fr: Frame):
 def tower(model, fr: Frame):
     """A lookout on four legs with a gallery half way up, a thatched hut
     and a telegraph pole."""
-    forecourt(model, fr, (152, 146, 130), setts=0.05, grain=0.5)
+    forecourt(model, fr, (152, 146, 130), laid=stones)
     leafy(model, fr, -0.33, 0.24, 0.78, colour=(118, 146, 52))
     leafy(model, fr, 0.39, 0.45, 0.62, colour=(86, 120, 40))
     lookout(model, fr, 0.36, 0.01)
@@ -164,7 +164,7 @@ def lookout(model, fr: Frame, s, p):
         pane(model, fr, side, wall, p, 0.06, 1.3, 1.36, BRIGHT)
     for q in (p - c - e, p + c + e):
         add_roof(model, fr, s - c - e, s + c + e, q, p, 1.28, ridge, 0.02,
-                 (92, 66, 58), shader=roofing(fr, roof, course=0.05, tab=0.06))
+                 (92, 66, 58), shader=shingles(along(fr, 0, q), roof))
 
 
 def hut(model, fr: Frame):

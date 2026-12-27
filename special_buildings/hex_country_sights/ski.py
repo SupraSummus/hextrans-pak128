@@ -8,6 +8,7 @@ import math
 
 from tools.threed.building_kit import add_beam, wall_quad
 from tools.threed.drawn import area, band, drawn
+from tools.threed.laid import gravel
 from tools.threed.plot import fence, limb, netting
 from tools.threed.props import (
     along, motorcar, person, pitched, rect, ring_solid, turned_frame)
@@ -15,7 +16,7 @@ from tools.threed.render import Model
 from tools.threed.snow import SNOW, kept_clear
 from tools.threed.solids import add_block, add_frustum
 from tools.threed.special_colours import WINDOW
-from tools.threed.textures import felt, masonry, yard
+from tools.threed.textures import masonry, yard
 from tools.threed.trees import BROAD, boughs, ragged, tree
 
 DIMS = (4, 5)
@@ -92,7 +93,7 @@ def cabin(model, fr):
     f = along(fr, 0.0, 0.0, 90)     # its ridge along `p`
     walls = masonry(fr, log, h=0.022, w=0.16, vary=0.3, joint=0.8)
     pitched(model, f, p0, p1, -s1, -s0, 0.23, 0.38, walls, (72, 72, 76),
-            wall_colour=log, over=0.05, thick=0.02, tiles=felt)
+            wall_colour=log, over=0.05, thick=0.02, tiles=gravel)
     s, p = (s0 + s1) / 2, (p0 + p1) / 2
 
     def window(a, b, inward):

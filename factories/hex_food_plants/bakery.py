@@ -9,7 +9,8 @@ from factories.hex_food_plants.parts import (
     FR, PLOT, cartons, cooler, hoist, pickets)
 from tools.threed.building_kit import ground
 from tools.threed.factory_kit import brick_stack
-from tools.threed.plot import box, gateway, lathe, limb, plate, sashes
+from tools.threed.plot import (
+    COBBLE, SETTS, box, gateway, lathe, limb, plate, sashes)
 from tools.threed.props import (
     along, fir, flat_block, motorcar, shade, truck)
 from tools.threed.render import Model
@@ -24,7 +25,6 @@ RED = (240, 8, 8)
 FRAME = (20, 24, 24)
 SHOP_FRAME = (62, 90, 96)
 MEADOW = (98, 114, 46)
-PAVING = (122, 130, 112)
 TARMAC = (74, 74, 74)
 KERB = (196, 196, 190)
 YELLOW, BLUE = (250, 240, 40), (0, 120, 250)
@@ -33,7 +33,7 @@ STREET = 1.86
 
 
 def forecourt():
-    """Setts, two lawns, and the car park with its bays and islands."""
+    """Cobbles, two lawns, and the car park with its bays and islands."""
     lines = [(s, 0.73, s, 1.09, 0.02, BLUE if 0.2 < s < 0.75 else YELLOW)
              for s in (-1.4, -1.17, -0.94, -0.73, -0.53, -0.33, -0.12, 0.22,
                        0.46, 0.7, 0.92, 1.12, 1.46)]
@@ -51,7 +51,7 @@ def forecourt():
     for a, b in islands:
         zones += [(a - 0.02, b + 0.02, 1.55, STREET, KERB),
                   (a, b, 1.57, 1.84, MEADOW)]
-    return yard(FR, PAVING, blotch=0.12, grain=0.4, lines=lines, zones=zones)
+    return yard(FR, COBBLE, **SETTS, lines=lines, zones=zones)
 
 
 def block(model, s0, s1, p0, p1, top):

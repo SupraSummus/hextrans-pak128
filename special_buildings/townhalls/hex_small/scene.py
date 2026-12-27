@@ -20,8 +20,9 @@ from __future__ import annotations
 import math
 from pathlib import Path
 
+from tools.threed.laid import slabs, slates, slope
 from tools.threed.plot import (
-    CORNERS, arches, gabled, lathe, on_wall, paved, spire)
+    CORNERS, SETTS, arches, gabled, lathe, on_wall, paved, spire)
 from tools.threed.props import (
     along, bench, fir, pitched, rect, ring_solid, shade, shrub)
 from tools.threed.sights import steps
@@ -29,7 +30,7 @@ from tools.threed.sites import Site, main, one_tile
 from tools.threed.solids import (
     Frame, add_block, add_face, add_frustum, add_roof, add_spheroid)
 from tools.threed.special_colours import WINDOW
-from tools.threed.textures import masonry, roofing, sheeting
+from tools.threed.textures import masonry, sheeting
 from tools.threed.trees import SPINDLE, tree
 
 TOWNHALLS_DIR = Path(__file__).resolve().parent.parent
@@ -39,19 +40,16 @@ def desert(model, fr: Frame):
     """Red brick on a sandy court: a hall under slates, its right end a
     gable, a skirt roof round it between the storeys; the entrance in the
     foot of the tower, a veranda at the right end."""
-    def fine(f, colour):
-        return roofing(f, colour, course=0.035, tab=0.045)
-
     brick, trim = (176, 110, 82), (184, 150, 118)
-    slates, copper = (146, 150, 138), (84, 104, 112)
+    grey, copper = (146, 150, 138), (84, 104, 112)
     dark, timber = (56, 44, 50), (122, 76, 54)
-    paved(model, fr, (222, 184, 150), setts=0.05, grain=0.08)
+    paved(model, fr, (222, 184, 150), laid=slabs, grain=0.08)
     coat = masonry(fr, brick, vary=0.12)
     s0, s1, p0, p1, eave, ridge = -0.5, 0.42, -0.28, 0.32, 0.67, 1.06
-    pitched(model, fr, s0, s1, p0, p1, eave, ridge, coat, slates,
-            wall_colour=brick, hip=0.3, tiles=fine)
-    pitched(model, fr, 0.0, s1, p0, p1, eave, ridge, coat, slates,
-            wall_colour=brick, tiles=fine)
+    pitched(model, fr, s0, s1, p0, p1, eave, ridge, coat, grey,
+            wall_colour=brick, hip=0.3, tiles=slates)
+    pitched(model, fr, 0.0, s1, p0, p1, eave, ridge, coat, grey,
+            wall_colour=brick, tiles=slates)
     add_block(model, fr, s0 - 0.01, s1 + 0.01, p0 - 0.01, p1 + 0.01, 0.0,
               0.05, trim)
     add_block(model, fr, s0 - 0.012, s1 + 0.012, p0 - 0.012, p1 + 0.012,
@@ -71,11 +69,10 @@ def desert(model, fr: Frame):
     for turn in range(4):
         f = along(fr, *c, 90 * turn)
         out, wide = half[turn % 2], half[1 - turn % 2]
-        add_face(model, [f.world(out + 0.07, -wide - 0.07, 0.34),
-                         f.world(out + 0.07, wide + 0.07, 0.34),
-                         f.world(out, wide, 0.4), f.world(out, -wide, 0.4)],
-                 slates, outward=f.world(0, 0, 0),
-                 shader=fine(along(f, 0, 0, 90), (176, 146, 118)))
+        slope(model, [f.world(out + 0.07, -wide - 0.07, 0.34),
+                      f.world(out + 0.07, wide + 0.07, 0.34),
+                      f.world(out, wide, 0.4), f.world(out, -wide, 0.4)],
+              (176, 146, 118), slates, inside=f.world(0, 0, 0))
         add_block(model, f, out, out + 0.07, -wide - 0.07, wide + 0.07, 0.32,
                   0.34, trim)
 
@@ -98,20 +95,20 @@ def desert(model, fr: Frame):
             disc(model, f, w + off, 0.82, r, colour)
     a, b = w + 0.04, 0.06
     ring_solid(model, fr, rect(s - a, s + a, p - a, p + a), top,
-               rect(s - b, s + b, p - b, p + b), top + 0.08, slates)
+               rect(s - b, s + b, p - b, p + b), top + 0.08, grey)
     add_block(model, fr, s - 0.055, s + 0.055, p - 0.055, p + 0.055,
               top + 0.06, top + 0.2, dark)
     for a, b in CORNERS:
         add_block(model, fr, s + a * 0.055 - 0.012, s + a * 0.055 + 0.012,
                   p + b * 0.055 - 0.012, p + b * 0.055 + 0.012, top + 0.06,
                   top + 0.2, timber)
-    spire(model, fr, s, p, top + 0.2, 0.075, 0.33, slates)
+    spire(model, fr, s, p, top + 0.2, 0.075, 0.33, grey)
     add_frustum(model, fr, s, p, 0.008, 0.004, top + 0.5, top + 0.68, timber,
                 n=4)
 
     # The porch at its foot, and the veranda.
     f = along(fr, s, p - w, -90)
-    pitched(model, f, 0.0, 0.09, -0.13, 0.13, 0.25, 0.34, coat, slates,
+    pitched(model, f, 0.0, 0.09, -0.13, 0.13, 0.25, 0.34, coat, grey,
             wall_colour=brick, over=0.02)
     on_wall(model, f, "s", 0.09, (0.0,), 0.13, 0.04, 0.24, dark)
     steps(model, f, 0.09, 0.15, -0.12, 0.12, 0.04, trim)
@@ -127,7 +124,7 @@ def desert(model, fr: Frame):
                   timber)
     f = along(fr, 0.0, 0.0, 90)
     add_roof(model, f, v0 - 0.03, v1 + 0.03, -0.6, -s1, 0.31, 0.42, 0.015,
-             copper, shader=fine(f, copper))
+             copper, shader=slates(along(f, 0, -0.6), copper))
 
     leaf = (166, 158, 84)
     tree(model, fr, 0.49, 0.5, 0.52, 0.13, leaf, SPINDLE, dense=True)
@@ -154,7 +151,7 @@ def rmax(model, fr: Frame):
     red = (186, 24, 24)
     paved(model, fr, (150, 152, 138), zones=[
         (-0.52, -0.14, -0.6, -0.39, (126, 158, 64)),
-        (0.2, 0.5, -0.6, -0.39, (126, 158, 64))], setts=0.045, grain=0.4)
+        (0.2, 0.5, -0.6, -0.39, (126, 158, 64))], **SETTS)
     s0, s1, p0, p1, eave, ridge = -0.43, 0.46, -0.39, 0.55, 0.72, 0.96
     add_block(model, fr, s0 - 0.01, s1 + 0.01, p0 - 0.01, p1 + 0.01, 0.0,
               0.05, (176, 176, 170))
@@ -163,8 +160,7 @@ def rmax(model, fr: Frame):
     dentils = sheeting(fr, white, pitch=0.035, depth=0.12)
     gabled(model, fr, s0 - 0.012, s1 + 0.012, p0 - 0.012, p1 + 0.012, eave,
            ridge, white, green, ridge_on="p", coat=dentils, z0=0.64,
-           over=0.012, tiles=lambda f, c: roofing(f, c, course=0.035,
-                                                  tab=0.04))
+           over=0.012, tiles=slates)
 
     def lights(side, wall, at, w, rows, leaves=2):
         for z0, z1 in rows:

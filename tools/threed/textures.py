@@ -123,34 +123,6 @@ def sheeting(fr: Frame, base, *, pitch=0.05, depth=0.16, rust=None):
     return _z(shader)
 
 
-def roofing(fr: Frame, base, *, course=0.05, tab=0.06, vary=0.16):
-    """Tiles or slates in courses parallel to a ridge along `s`."""
-    base = np.array(base, float)
-
-    def shader(wx, wy, sx, sy):
-        s, p = fr.local(wx, wy)
-        d = np.abs(p) / course
-        row = np.floor(d)
-        k = 1 - vary / 2 + vary * _cells(s / tab + 0.5 * (row % 2), row)
-        k = np.where(d - row > 0.76, k * 0.82, k)
-        k *= 0.93 + 0.14 * cloud(s, p, 0.35)
-        return _all(base * k[:, None])
-    return shader
-
-
-def courses(fr: Frame, base, *, course=0.05, depth=0.12):
-    """Slates seen from afar: thin straight lines parallel to a ridge along
-    `s`, `depth` darker than the slates."""
-    base = np.array(base, float)
-
-    def shader(wx, wy, sx, sy):
-        s, p = fr.local(wx, wy)
-        k = 1 - depth * (np.abs(p) / course % 1.0 > 0.6)
-        k = k * (0.94 + 0.12 * cloud(s, p, 0.3))
-        return _all(base * k[:, None])
-    return shader
-
-
 def seams(fr: Frame, base, *, pitch=0.09, across=False):
     """Sheet roof with standing seams running down from a ridge along
     `s` (along the ridge when `across`)."""
@@ -161,18 +133,6 @@ def seams(fr: Frame, base, *, pitch=0.09, across=False):
         t = (p if across else s) / pitch
         k = np.where(t % 1.0 < 0.2, 0.8, np.where(t % 1.0 < 0.4, 1.07, 0.98))
         k = k * (0.92 + 0.14 * cloud(s, p, 0.25))
-        return _all(base * k[:, None])
-    return shader
-
-
-def felt(fr: Frame, base, *, patch=0.25):
-    """A flat roof: bitumen or gravel, laid in strips, stained."""
-    base = np.array(base, float)
-
-    def shader(wx, wy, sx, sy):
-        s, p = fr.local(wx, wy)
-        k = 0.86 + 0.2 * cloud(s, p, patch) + 0.08 * _grain(sx, sy)
-        k = np.where((p / 0.22) % 1.0 < 0.06, k * 0.9, k)
         return _all(base * k[:, None])
     return shader
 
@@ -299,25 +259,13 @@ def trail(points, width, share=0.7, *, gauge=None):
     return out
 
 
-def cobbles(fr: Frame, base, pixel):
-    """pak128's paving of small stones, `pixel` the length of one of its
-    pixels."""
-    base = np.array(base, float)
-
-    def shader(wx, wy, sx, sy):
-        s, p = fr.local(wx, wy)
-        return _all(base * (0.62 + 0.76 * _cells(
-            p / pixel / 1.3, s / pixel / 1.3))[:, None])
-    return shader
-
-
 def yard(fr: Frame, base, *, zones=(), discs=(), lines=(), blotch=0.16,
-         grain=0.12, setts=None, swept=()):
-    """Ground of colour `base`, painted over with `zones`
-    `(s0, s1, p0, p1, colour)`, `discs` `(s, p, r, colour)` with a ragged
-    rim and `lines` `(s0, p0, s1, p1, width, colour)`.  `setts`, a size,
-    lays the base and the zones in paving stones.  In winter it shows
-    along each `trail` of `swept`."""
+         grain=0.12, laid=None, swept=()):
+    """Ground of colour `base`, `laid` with `slabs` or `stones` of
+    `laid.py`, painted over with `zones` `(s0, s1, p0, p1, colour)`,
+    `discs` `(s, p, r, colour)` with a ragged rim and `lines`
+    `(s0, p0, s1, p1, width, colour)`.  A colour may be a shader, such as
+    another yard.  In winter it shows along each `trail` of `swept`."""
     base = np.array(base, float)
 
     def shader(wx, wy, sx, sy):
@@ -325,24 +273,18 @@ def yard(fr: Frame, base, *, zones=(), discs=(), lines=(), blotch=0.16,
         n = _grain(sx, sy)
         c = cloud(s, p, 0.4)
         k = 1 - blotch / 2 + blotch * c - grain / 2 + grain * n
-        if setts:
-            row = np.floor(s / setts)
-            t = p / setts + 0.5 * (row % 2)
-            k = k * (0.93 + 0.14 * _cells(t, row + 5))
-            k = np.where((s / setts % 1.0 < 0.16) | (t % 1.0 < 0.16),
-                         k * 0.87, k)
-        k = k[:, None]
-        rgb = base * k
+        rgb = base * (k * laid(s, p) if laid else k)[:, None]
+
+        def paint(m, colour):
+            rgb[m] = colour(wx[m], wy[m], sx[m], sy[m])[0] \
+                if callable(colour) else np.outer(k[m], colour)
         for s0, s1, p0, p1, colour in zones:
-            m = (s > s0) & (s < s1) & (p > p0) & (p < p1)
-            rgb[m] = np.array(colour, float) * k[m]
+            paint((s > s0) & (s < s1) & (p > p0) & (p < p1), colour)
         rag = 0.84 + 0.32 * cloud(s, p, 0.16, 2)
         for cs, cp, r, colour in discs:
-            m = np.hypot(s - cs, p - cp) < r * rag
-            rgb[m] = np.array(colour, float) * k[m]
+            paint(np.hypot(s - cs, p - cp) < r * rag, colour)
         for line in lines:
-            m = _from_line(s, p, line) < line[4] / 2
-            rgb[m] = np.array(line[5], float) * k[m]
+            paint(_from_line(s, p, line) < line[4] / 2, line[5])
         return _all(rgb)
 
     def bare(wx, wy, sx, sy):

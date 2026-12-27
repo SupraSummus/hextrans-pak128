@@ -6,8 +6,9 @@ from __future__ import annotations
 import math
 
 from tools.threed.building_kit import ground
+from tools.threed.laid import gravel
 from tools.threed.plot import (
-    box, gateway, lathe, limb, on_wall, plate, sashes, wall_sign)
+    box, cobbled, gateway, lathe, limb, on_wall, plate, sashes, wall_sign)
 from tools.threed.props import (
     flat_block, motorcar, text_width, truck, turned_frame)
 from tools.threed.render import Model
@@ -15,7 +16,7 @@ from tools.threed.shaders import speckle_shader
 from tools.threed.sights import rock
 from tools.threed.solids import add_block, add_face, add_solid
 from tools.threed.special_colours import LAMP_YELLOW
-from tools.threed.textures import felt, lettering, weathered, yard
+from tools.threed.textures import lettering, weathered, yard
 
 DIMS = (4, 4)
 # The original's square.
@@ -26,7 +27,6 @@ E = 2.48
 TARMAC = (80, 80, 80)
 GRASS = (112, 132, 46)
 KERB = (166, 166, 162)
-PAVING = (120, 126, 108)
 WALL = (134, 134, 134)
 WHITE = (242, 242, 242)
 ROOF = (132, 132, 132)
@@ -69,11 +69,12 @@ def grounds():
         s0, s1, p0, p1 = r
         zones += [(*r, KERB), (s0 + 0.018, s1 - 0.018, p0 + 0.018, p1 - 0.018,
                                GRASS)]
-    walks = [(-0.44, 1.7, -1.3, -1.1, PAVING),
-             (-0.44, -0.28, -1.3, -0.34, PAVING),
-             (-0.87, -0.28, -0.52, -0.34, PAVING), (-0.87, -0.7, -0.52, 2.1,
-                                                    PAVING),
-             (-2.2, -0.7, 1.9, 2.1, PAVING), (1.98, 2.24, -2.0, -1.2, PAVING)]
+    paving = cobbled(FR)
+    walks = [(-0.44, 1.7, -1.3, -1.1, paving),
+             (-0.44, -0.28, -1.3, -0.34, paving),
+             (-0.87, -0.28, -0.52, -0.34, paving), (-0.87, -0.7, -0.52, 2.1,
+                                                    paving),
+             (-2.2, -0.7, 1.9, 2.1, paving), (1.98, 2.24, -2.0, -1.2, paving)]
     return yard(FR, TARMAC, blotch=0.4, grain=0.16, lines=lines,
                 zones=walks + zones)
 
@@ -162,7 +163,7 @@ def lean(model, corners, colour=(66, 66, 66)):
 
 
 def halls(model):
-    grit = felt(FR, ROOF)
+    grit = gravel(FR, ROOF)
     coat = weathered(WALL, (120, 120, 120), size=0.3)
     white = weathered(WHITE, (226, 226, 226), size=0.3)
     a, b = -0.42, -0.5

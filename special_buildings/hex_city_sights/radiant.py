@@ -8,6 +8,7 @@ import numpy as np
 
 from tools.threed.building_kit import ground
 from tools.threed.hex_synth import hash_noise01
+from tools.threed.laid import gravel
 from tools.threed.panes import SomeLit
 from tools.threed.plot import box, palings, plate
 from tools.threed.props import (
@@ -18,7 +19,7 @@ from tools.threed.sights import picnic
 from tools.threed.solids import (
     add_block, add_frustum, add_prism, ngon)
 from tools.threed.special_colours import WINDOW
-from tools.threed.textures import curtain, felt, weathered, windows, yard
+from tools.threed.textures import curtain, weathered, windows, yard
 from tools.threed.trees import SKIRTS, tree
 
 DIMS = (3, 3)
@@ -154,7 +155,7 @@ def terrace(model):
     plate(model, fr, "back s", -0.43, box(-0.75, -0.5, z, z + 0.12), WHITE)
     plate(model, fr, "back p", 0.28, box(-0.2, 0.12, z, z + 0.12), (150, 146, 142))
     add_block(model, fr, -0.47, 0.16, -1.26, 0.32, z + 0.12, z + 0.15, WHITE,
-              top_shader=felt(fr, (112, 112, 112)))
+              top_shader=gravel(fr, (112, 112, 112)))
     # A ramp from the gymnasium's roof.
     ring = [(-0.4, 0.32), (-0.2, 0.32), (-0.2, 0.68), (-0.4, 0.68)]
     ring_solid(model, fr, ring, z, [(-0.4, 0.32), (-0.2, 0.32), (-0.2, 0.4),
@@ -162,7 +163,7 @@ def terrace(model):
     tower = (180, 158, 152)
     add_block(model, fr, -0.02, 0.24, 0.42, 0.66, z, z + 0.36, tower,
               side_shader=weathered(tower, (156, 134, 130), size=0.05),
-              top_shader=felt(fr, (88, 88, 90)))
+              top_shader=gravel(fr, (88, 88, 90)))
     for side, wall, m in (("back p", 0.66, 0.1), ("back s", -0.02, 0.54)):
         for k in range(3):
             for j in range(2):

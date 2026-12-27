@@ -7,11 +7,12 @@ import math
 
 import numpy as np
 
+from tools.threed.laid import gravel
 from tools.threed.plot import guard, limb, on_wall
 from tools.threed.props import lifted, shade
 from tools.threed.render import LIT
 from tools.threed.solids import Frame, add_block, add_face, add_frustum
-from tools.threed.textures import _all, _z, cloud, felt, weathered
+from tools.threed.textures import _all, _z, cloud, weathered
 
 from .quay import IRON, LAMP, Shore, lamp, quay
 
@@ -67,7 +68,7 @@ def silo(model, fr: Frame):
     add_block(model, fr, s0, s1, p0, p1, 0.0, H, SILO,
               side_shader=ringed(fr, SILO, shade(SILO, 0.62), pitch=0.105,
                                  stain=(146, 122, 104)),
-              top_shader=felt(fr, (160, 154, 140)))
+              top_shader=gravel(fr, (160, 154, 140)))
     rim = [(s0 + 0.01, p0 + 0.01), (s1 - 0.01, p0 + 0.01),
            (s1 - 0.01, p1 - 0.01), (s0 + 0.01, p1 - 0.01)]
     guard(model, fr, rim, H, 0.11, (132, 126, 128), step=0.14)
@@ -153,7 +154,7 @@ def belt(model, fr: Frame):
     """The roof over the belt from side to side, lit along its edge, and
     the coal under and before it."""
     s0, s1, z = -0.57, 0.57, 0.25
-    top = felt(fr, SLAB)
+    top = gravel(fr, SLAB)
     for a, b, c, d in ((s0, s1, -0.01, 0.16), (BUNKER[1], TOWER[0], 0.16, 0.5)):
         add_block(model, fr, a, b, c, d, z, z + 0.028, SLAB, top_shader=top)
     for k in range(15):

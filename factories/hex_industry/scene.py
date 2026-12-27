@@ -20,6 +20,7 @@ import numpy as np
 
 from tools.threed.building_kit import add_beam, ground
 from tools.threed.factory_kit import SOOT, brick_stack, warning_lights
+from tools.threed.laid import gravel
 from tools.threed.plot import INWARD, gateway, lathe, on_wall, sashes
 from tools.threed.props import (
     along, fir, pile, pitched, plot_of, rect, shade, shrub, truck)
@@ -31,8 +32,7 @@ from tools.threed.solids import (
     add_spheroid)
 from tools.threed.special_colours import LAMP_WHITE, WINDOW
 from tools.threed.textures import (
-    cloud, felt, gravelled, masonry, seams, sheeting, streaked, weathered,
-    yard)
+    cloud, gravelled, masonry, seams, sheeting, streaked, weathered, yard)
 
 FACTORIES_DIR = Path(__file__).resolve().parent.parent
 DIMS = (2, 2)
@@ -172,7 +172,7 @@ def textile_factory():
     plan = [(back, p0), (s1, p0), (s1, p1), (s0, p1), (s0, end), (back, end)]
     for r in (rect(s0, s1, p0, p1), rect(back, s0, p0, end)):
         add_prism(model, FR, r, 0.0, z, STONE, side_shader=wall,
-                  top_shader=felt(FR, RED_FELT, patch=0.1))
+                  top_shader=gravel(FR, RED_FELT))
     for (a, b), (c, d) in zip(plan, plan[1:] + plan[:1]):
         add_beam(model, FR.world(a, b, z + 0.012), FR.world(c, d, z + 0.012),
                  0.03, COPING)

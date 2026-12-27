@@ -6,6 +6,7 @@ from __future__ import annotations
 import numpy as np
 
 from tools.threed.building_kit import add_beam, ground
+from tools.threed.laid import slabs, slope, smooth, tiles
 from tools.threed.plot import on_wall, wall_sign
 from tools.threed.props import (
     along, flat_block, hedge, motorcar, person, rect, shade, shrub,
@@ -13,7 +14,7 @@ from tools.threed.props import (
 from tools.threed.render import Model
 from tools.threed.solids import add_block, add_face, add_frustum
 from tools.threed.special_colours import WINDOW_BLUE
-from tools.threed.textures import roofing, sheeting, yard
+from tools.threed.textures import sheeting, yard
 
 MARKET_DIMS = (4, 4)
 EDGE = 2.48
@@ -38,7 +39,7 @@ def car_park():
     """Tarmac with a double row of bays, dotted white, and paving before
     the store, a strip of grass along its side."""
     tarmac = yard(MARKET, TARMAC, blotch=0.4, grain=0.08)
-    paving = yard(MARKET, PAVING, blotch=0.1, grain=0.08, setts=0.09)
+    paving = yard(MARKET, PAVING, blotch=0.1, grain=0.08, laid=slabs)
     lawn = yard(MARKET, (100, 124, 44), blotch=0.3, grain=0.3)
     first, bay = -2.33, 0.31
 
@@ -75,19 +76,17 @@ def corner_tower(model, p0):
     mid = (-TOWER / 2, (p0 + p1) / 2)
     ring = rect(-TOWER - 0.01, 0.01, p0 - 0.01, p1 + 0.01)
     for (a, b), (c, d) in zip(ring, ring[1:] + ring[:1]):
-        face = along(MARKET, *mid, 0 if b == d else 90)
-        add_face(model, [MARKET.world(a, b, top), MARKET.world(c, d, top),
-                         MARKET.world(*mid, 1.19)], TILES,
-                 outward=MARKET.world(*mid, 0.9), shader=roofing(face, TILES))
+        slope(model, [MARKET.world(a, b, top), MARKET.world(c, d, top),
+                      MARKET.world(*mid, 1.19)], TILES, tiles,
+              inside=MARKET.world(*mid, 0.9))
 
 
 def arcade(model, p0, p1):
     """The covered walk between the entrance and a tower: a tiled eave
     over a fascia on piers."""
-    add_face(model, [MARKET.world(s, p, z) for s, p, z in (
+    slope(model, [MARKET.world(s, p, z) for s, p, z in (
         (0.19, p0, 0.42), (0.19, p1, 0.42), (0.0, p1, 0.59), (0.0, p0, 0.59))],
-        TILES, outward=MARKET.world(-0.2, (p0 + p1) / 2, 0),
-        shader=roofing(ACROSS, TILES))
+        TILES, tiles, inside=MARKET.world(-0.2, (p0 + p1) / 2, 0))
     add_block(model, MARKET, 0.13, 0.17, p0, p1, 0.31, 0.43, CREAM,
               side_shader=CLAD)
     for p in (p0 + 0.05, p1 - 0.05):
@@ -110,7 +109,7 @@ def entrance(model, mid, half):
     add_block(model, MARKET, -0.42, s1, mid - half, mid + half, 0.0, 0.57,
               CREAM, side_shader=CLAD)
     inside = MARKET.world(0.16, mid, 0.3)
-    blue = roofing(ACROSS, BLUE, vary=0.1)
+    blue = smooth(MARKET, BLUE)
     for (a, za), (b, zb) in zip(profile, profile[1:]):
         for s in (s0, s1):
             add_face(model, [MARKET.world(s, a, 0.59), MARKET.world(s, b, 0.59),
@@ -193,8 +192,7 @@ def supermarket() -> Model:
     a, b = -EDGE + TOWER, EDGE - TOWER
     add_face(model, [MARKET.world(s, p, z) for s, p, z in (
         (0.06, a, 0.6), (0.06, b, 0.6), (front, b, 0.69), (front, a, 0.69))],
-        BLUE, outward=MARKET.world(-0.2, 0, 0), shader=roofing(ACROSS, BLUE,
-                                                               vary=0.1))
+        BLUE, outward=MARKET.world(-0.2, 0, 0), shader=smooth(MARKET, BLUE))
     arcade(model, -EDGE + TOWER, mid - half)
     arcade(model, mid + half, EDGE - TOWER)
     for p in (-EDGE, EDGE - TOWER):

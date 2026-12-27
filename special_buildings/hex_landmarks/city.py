@@ -3,16 +3,16 @@ houses, an arch, the Atomium."""
 from __future__ import annotations
 
 import math
-from functools import partial
 
 import numpy as np
 
+from tools.threed.laid import hipped, slabs, slates, slope, tiles
 from tools.threed.panes import SomeLit
 from tools.threed.plot import (
     COBBLE, CORNERS, DARK_STONE, GOLD, LEAF, PLOT, RED, SETTS, TRUNK, WHITE,
-    arches, bays, bed_square, dome, gabled, lathe, limb, loft, on_wall,
-    palings, paved, plate, polished, pyramid, railing, sashes, slab, spire,
-    viewer)
+    arches, bays, bed_square, cobbled, dome, gabled, lathe, limb, loft,
+    on_wall, palings, paved, plate, polished, pyramid, railing, sashes, slab,
+    spire, viewer)
 from tools.threed.props import (
     along, fir, hedge, lantern, leafy, lean_to, palm, pitched, rect, shade,
     shrub)
@@ -25,8 +25,8 @@ from tools.threed.solids import (
 from tools.threed.special_colours import (
     LAMP_GREEN, LAMP_RED, LAMP_WHITE, LAMP_YELLOW, WINDOW, WINDOW_LILAC)
 from tools.threed.textures import (
-    courses, flowers, foliage, masonry, render_coat, roofing, sheeting,
-    streaked, trail, windows, yard)
+    flowers, foliage, masonry, render_coat, sheeting, streaked, trail, windows,
+    yard)
 from tools.threed.trees import tree
 
 from .parts import HOLLY, flame, plan
@@ -192,7 +192,7 @@ def church_02(model, fr):
     add_block(model, fr, 0.1, 0.32, -0.36, 0.0, 0.0, 0.33, wall,
               side_shader=coat)
     lean_to(model, fr, (0.16, 0.52), (0.35, 0.33), -0.37, 0.0,
-            blue, top_shader=courses(fr, blue, course=0.035))
+            blue, top_shader=slates(along(fr, 0.52, 0, 90), blue))
     stained(model, fr, "p", -0.61, -0.1, 0.2, 0.42,
             (LAMP_YELLOW, LAMP_GREEN, WINDOW_LILAC, LAMP_GREEN))
     lights(model, fr, wall, (
@@ -234,7 +234,7 @@ def church_03(model, fr):
     add_block(model, fr, 0.2, 0.33, -0.3, 0.42, 0.0, 0.36, wall,
               side_shader=coat)
     lean_to(model, fr, (0.2, 0.5), (0.35, 0.36), 0.02, 0.22,
-            light, top_shader=courses(fr, light, course=0.035))
+            light, top_shader=slates(along(fr, 0.5, 0, 90), light))
     stained(model, fr, "p", -0.61, 0.02, 0.2, 0.44,
             (LAMP_YELLOW, LAMP_GREEN, LAMP_YELLOW, LAMP_RED))
     lights(model, fr, wall, (
@@ -314,7 +314,7 @@ def church_06(model, fr):
     coat = streaked(f, render_coat(f, white), (110, 106, 98), length=0.4,
                     h=0.25, share=0.7)
     pitched(model, f, -0.49, 0.3, -0.48, 0.48, 0.53, 0.84, coat, dark,
-            wall_colour=white, lines=0.2)
+            wall_colour=white)
     for s in (-0.33, -0.05):
         traceried(model, f, "back p", 0.48, s, 0.11, 0.17, 0.5)
     for s in (-0.47, -0.19, 0.09, 0.28):        # buttresses
@@ -462,11 +462,10 @@ def st_benedict(model, fr):
     paved(model, fr, COBBLE, **SETTS)
     stones = masonry(fr, wall, h=0.035, w=0.08, vary=0.12)
     fill = windows(fr, stones, glass, pale, t=0.17, z=0.3, w=0.26, h=0.55)
-    tiled = partial(roofing, course=0.04, tab=0.04, vary=0.3)
     gabled(model, fr, -0.42, 0.08, -0.58, 0.5, 0.82, 1.08, wall, copper,
-           ridge_on="p", coat=fill, tiles=tiled)
+           ridge_on="p", coat=fill, tiles=tiles)
     gabled(model, fr, -0.5, 0.52, -0.24, 0.32, 0.78, 1.06, wall, copper,
-           coat=fill, tiles=tiled)
+           coat=fill, tiles=tiles)
     add_block(model, fr, 0.0, 0.46, -0.46, 0.0, 0.0, 0.6, wall,
               side_shader=fill)
     add_roof(model, fr, 0.0, 0.49, -0.49, -0.2, 0.6, 0.86, 0.02, copper)
@@ -641,7 +640,7 @@ def russian_cathedral(model, fr):
     paved(model, fr, COBBLE, to_hex=True, **SETTS)
     teal = (78, 116, 118)
     add_frustum(model, fr, 0.0, 0.0, 0.6, 0.6, 0.0, 0.012, teal, n=24,
-                top_shader=yard(fr, teal, setts=0.045, grain=0.3))
+                top_shader=yard(fr, teal, **SETTS))
     w = 0.37
     add_block(model, fr, -w, w, -w, w, 0.0, 0.38, brick)
     pyramid(model, fr, 0.0, 0.0, ((0.38, w + 0.05), (0.52, 0.2)), green)
@@ -721,7 +720,7 @@ def justice(model, fr):
     two deep arches and an eight-sided copper lantern under a spire."""
     cream, pale, brown = (226, 196, 142), (250, 222, 170), (84, 40, 24)
     blue, navy = (78, 124, 152), (36, 62, 92)
-    paved(model, fr, (164, 170, 164), to_hex=True, setts=0.09, grain=0.3)
+    paved(model, fr, (164, 170, 164), to_hex=True, laid=slabs)
     w = 0.52
     for z0, z1, glass, share, high, sill in (
             (0.0, 0.225, (30, 26, 24), 0.5, 0.84, 0.02),
@@ -783,7 +782,7 @@ def justice(model, fr):
 def observatory(model, fr):
     """A white dome with its slit open on a round drum, in a garden."""
     wall, white = (132, 114, 84), (222, 222, 230)
-    paved(model, fr, COBBLE, zones=[
+    paved(model, fr, COBBLE, **SETTS, zones=[
         (-0.58, 0.58, -0.58, 0.58, (92, 112, 46)),
         (0.0, PLOT, 0.44, 0.56, (128, 62, 52))])
     r, z, c = 0.4, 0.4, -0.07
@@ -849,13 +848,12 @@ def old_gate(model, fr):
     add_block(model, fr, s0 - 0.03, s1 + 0.03, p0 - 0.03, p1 + 0.03, 0.8,
               1.0, wood, side_shader=sheeting(fr, wood, pitch=0.058,
                                               depth=0.6))
-    tiles = courses(fr, slate, course=0.03, depth=0.16)
 
     def ring(ds, dp, z):
         return [fr.world(ps + a * ds, pp + b * dp, z) for a, b in CORNERS]
     for low, high in ((ring(0.35, 0.31, 0.98), ring(0.27, 0.23, 1.06)),
                       (ring(0.27, 0.23, 1.06), ring(0.13, 0.01, 1.34))):
-        add_solid(model, low, high, slate, side_shader=tiles)
+        hipped(model, low, high, slate, slates)
     for s, p in ((s0, p0), (s1, p0), (s1, p1)):
         lathe(model, fr, s, p, [
             (0.72, 0.03, stone), (0.82, 0.08, stone), (1.05, 0.08, slate),
@@ -941,20 +939,18 @@ def old_house(model, fr):
     # Tiled caps along the front.
     add_block(model, fr, s0, s1, p0 - 0.005, p0 + 0.03, h + 0.045, h + 0.06,
               rose)
-    tiles = speckle_shader(red)
     for a, b, ridge in ((s0 + 0.05, 0.05, 1.2), (0.06, s1 - 0.05, 1.18)):
         c, q0, q1 = (a + b) / 2, p0 + 0.05, p1
         front, back = -0.28, 0.02       # the ends of the ridge
-        for face, colour, shader in (
-                (((a, q0, h), (b, q0, h), (c, front, ridge)), rose,
-                 speckle_shader(rose)),
+        for face, colour in (
+                (((a, q0, h), (b, q0, h), (c, front, ridge)), rose),
                 (((b, q0, h), (b, q1, h), (c, back, ridge),
-                  (c, front, ridge)), red, tiles),
+                  (c, front, ridge)), red),
                 (((a, q1, h), (a, q0, h), (c, front, ridge),
-                  (c, back, ridge)), red, tiles),
-                (((b, q1, h), (a, q1, h), (c, back, ridge)), red, tiles)):
-            add_face(model, [fr.world(*q) for q in face], colour,
-                     outward=fr.world(c, -0.15, h), shader=shader)
+                  (c, back, ridge)), red),
+                (((b, q1, h), (a, q1, h), (c, back, ridge)), red)):
+            slope(model, [fr.world(*q) for q in face], colour, tiles,
+                  inside=fr.world(c, -0.15, h - 0.1))
     gabled(model, fr, s0 + 0.05, s1 - 0.05, p1 + 0.03, 0.36, h - 0.06, 0.98,
            grey, (170, 134, 100), z0=0.8)
     for s, p, top, c in ((-0.26, -0.05, 1.22, yellow),
@@ -978,8 +974,8 @@ def clock_tower(model, fr):
     storey and a red pointed roof."""
     white, red = (250, 247, 222), (150, 30, 50)
     paved(model, fr, (112, 130, 58), lines=[
-        (0.0, 0.0, 0.6 * a, 0.6 * b, 0.13, COBBLE)
-        for a, b in CORNERS], discs=[(0.0, 0.0, 0.38, COBBLE)],
+        (0.0, 0.0, 0.6 * a, 0.6 * b, 0.13, cobbled(fr))
+        for a, b in CORNERS], discs=[(0.0, 0.0, 0.38, cobbled(fr))],
         swept=[trail([(0.0, 0.0), (PLOT * a, PLOT * b)], 0.12, 0.9)
                for a, b in CORNERS])
     for r0, r1, z0, z1 in ((0.3, 0.28, 0.0, 0.21), (0.235, 0.21, 0.21, 0.56),

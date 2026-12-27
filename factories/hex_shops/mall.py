@@ -6,16 +6,16 @@ from __future__ import annotations
 import math
 
 from tools.threed.building_kit import ground
+from tools.threed.laid import slates, slope
 from tools.threed.plot import (
-    box, dome, edges, lathe, limb, on_wall, plate, sashes)
+    COBBLE, SETTS, box, dome, edges, lathe, limb, on_wall, plate, sashes)
 from tools.threed.props import (
     along, cypress, hedge, motorcar, person, pitched, rect, ring_solid,
     turned_frame)
 from tools.threed.render import Model
-from tools.threed.shaders import speckle_shader
 from tools.threed.sights import parasol
 from tools.threed.solids import (
-    add_block, add_face, add_solid, add_spheroid)
+    add_block, add_solid, add_spheroid)
 from tools.threed.special_colours import LAMP_WHITE, WINDOW_BLUE, WINDOW_LILAC
 from tools.threed.textures import (
     flowers, masonry, render_coat, sheeting, stripes, yard)
@@ -34,7 +34,6 @@ RUST = (140, 70, 22)
 CHIMNEY = (112, 88, 76)
 FRONT = (214, 124, 26)
 DARK = (56, 48, 48)
-COBBLE = (128, 134, 118)
 TARMAC = (124, 118, 114)
 GRASS = (102, 118, 54)
 KERB = (186, 186, 182)
@@ -55,7 +54,7 @@ def grounds():
     lines += [(1.75, -1.83, 1.75, 2.44, 0.02, (238, 238, 234)),
               (0.84, -1.98, 0.84, E, 0.04, (84, 88, 84)),
               (0.88, -1.97, E, -1.97, 0.04, (112, 112, 110))]
-    return yard(FR, COBBLE, blotch=0.14, grain=0.16, lines=lines, zones=(
+    return yard(FR, COBBLE, blotch=0.14, **SETTS, lines=lines, zones=(
         (0.84, E, -1.98, E, TARMAC), (-2.32, 2.3, -2.34, -2.0, GRASS),
         (-2.32, -1.78, -2.34, 0.72, GRASS), (-1.78, 2.3, -2.02, -1.99, KERB),
         (-1.8, -1.76, -2.0, 0.72, KERB)))
@@ -68,16 +67,15 @@ def ring_roof(model):
     def ring(inset, z):
         return [FR.world(s, p, z) for s, p in
                 rect(S0 + inset, S1 - inset, P0 + inset, P1 - inset)]
-    tiles = speckle_shader(ROOF)
     out, top = ring(-over, EAVE), ring(DEEP / 2, RIDGE)
     inn = ring(DEEP + over, EAVE)
     below = FR.world((S0 + S1) / 2, (P0 + P1) / 2, -9.0)
     for k in range(4):
         j = (k + 1) % 4
-        add_face(model, [out[k], out[j], top[j], top[k]], ROOF,
-                 outward=below, shader=tiles)
-        add_face(model, [top[k], top[j], inn[j], inn[k]], ROOF,
-                 outward=below, shader=tiles)
+        slope(model, [out[k], out[j], top[j], top[k]], ROOF, slates,
+              inside=below)
+        slope(model, [inn[k], inn[j], top[j], top[k]], ROOF, slates,
+              inside=below)
     # The rusty gutters.
     for r in (rect(S0 - over, S1 + over, P0 - over, P1 + over),
               rect(S0 + DEEP + over, S1 - DEEP - over, P0 + DEEP + over,
@@ -104,8 +102,7 @@ def corner(model, s0, s1, p0, p1, eave, ridge):
     """The end of a range, a little higher and further out."""
     pitched(model, FR, s0, s1, p0, p1, eave, ridge,
             render_coat(FR, OCHRE, stain=0.05), ROOF, wall_colour=OCHRE,
-            hip=(p1 - p0) / 2, over=0.03,
-            tiles=lambda fr, c: speckle_shader(c))
+            hip=(p1 - p0) / 2, over=0.03, tiles=slates)
 
 
 def stackhead(model, s, p, z1, w=0.04):

@@ -4,12 +4,13 @@ other two."""
 from __future__ import annotations
 
 from tools.threed.building_kit import ground
+from tools.threed.laid import slabs, slates, slope
 from tools.threed.plot import box, limb, on_wall, plate
 from tools.threed.props import along, plot_of, rect, vaulted
 from tools.threed.render import LIT, Model
 from tools.threed.solids import add_block, add_face, add_prism, ngon
 from tools.threed.special_colours import LAMP_YELLOW, WINDOW, WINDOW_LILAC
-from tools.threed.textures import roofing, sheeting, weathered, yard
+from tools.threed.textures import sheeting, weathered, yard
 from tools.threed.trees import SPINDLE, tree
 
 DIMS = (2, 2)
@@ -78,8 +79,6 @@ def gate(model, f):
 
 def round_gable(model, f, plaster):
     """An arched roof right across the wing, a clock at either end."""
-    def slates(fr, colour):
-        return roofing(fr, colour, course=0.028, tab=0.035)
     vaulted(model, f, COURT, STREET, -0.31, 0.31, EAVE - 0.02, 0.26, plaster,
             SLATE, z0=EAVE - 0.02, n=16, wall_colour=WALL, tiles=slates)
     for side, wall in (("s", STREET), ("back s", COURT)):
@@ -95,11 +94,10 @@ def pointed_gable(model, f, plaster):
     """A small roof across the wing between two white barge boards."""
     w, low, top = 0.15, EAVE - 0.02, 0.945
     a, b = COURT - 0.02, STREET + 0.02
-    slates = roofing(f, SLATE, course=0.028, tab=0.035)
     for t in (-w, w):
-        add_face(model, [f.world(a, t, low), f.world(b, t, low),
-                         f.world(b, 0, top), f.world(a, 0, top)], SLATE,
-                 outward=f.world(RIDGE, 0, 0), shader=slates)
+        slope(model, [f.world(a, t, low), f.world(b, t, low),
+                      f.world(b, 0, top), f.world(a, 0, top)], SLATE, slates,
+              inside=f.world(RIDGE, 0, 0))
     for side, wall in (("s", STREET), ("back s", COURT)):
         plate(model, f, side, wall, [(-w, low), (w, low), (0, top - 0.01)], WALL,
               off=0.016, shader=plaster)
@@ -108,19 +106,19 @@ def pointed_gable(model, f, plaster):
              (255, 246, 240))
 
 
-def slope(low, s):
+def height(low, s):
     """A point on the roof of a wing whose eave is at `low`."""
     return TOP + (EAVE - TOP) * (s - RIDGE) / (low - RIDGE)
 
 
 def roof(model, f):
-    slates = roofing(f, SLATE, course=0.028, tab=0.035)
     for low, eave in ((STREET, STREET + 0.02), (COURT, COURT - 0.02)):
-        z = slope(low, eave)
+        z = height(low, eave)
         under = f.world(RIDGE, 0, 0)
-        add_face(model, [f.world(eave, -eave, z), f.world(eave, eave, z),
-                         f.world(RIDGE, RIDGE, TOP), f.world(RIDGE, -RIDGE, TOP)],
-                 SLATE, outward=under, shader=slates)
+        slope(model, [
+            f.world(eave, -eave, z), f.world(eave, eave, z),
+            f.world(RIDGE, RIDGE, TOP), f.world(RIDGE, -RIDGE, TOP)],
+            SLATE, slates, inside=under)
         # A dark gutter, and the skylights just above it.
         limb(model, f, [(eave, -eave, z), (eave, eave, z)], 0.012, (84, 90, 90))
         out = 1 if low > RIDGE else -1
@@ -128,7 +126,7 @@ def roof(model, f):
             for w, c, lift in ((0.026, (34, 42, 58), 0.006),
                                (0.011, WINDOW, 0.012)):
                 a, b = (low - out * (0.06 + d * w * 1.2) for d in (-1, 1))
-                add_face(model, [f.world(s, q, slope(low, s) + lift)
+                add_face(model, [f.world(s, q, height(low, s) + lift)
                                  for s, q in rect(a, b, t - w, t + w)], c,
                          outward=under)
         limb(model, f, [(eave, eave, z), (RIDGE, RIDGE, TOP)], 0.014, (76, 80, 80))
@@ -144,7 +142,7 @@ def roof(model, f):
 
 def high_school_2():
     model = Model()
-    ground(model, PLOT, yard(FR, (158, 154, 144), setts=0.07, discs=(
+    ground(model, PLOT, yard(FR, (158, 154, 144), laid=slabs, discs=(
         (0.0, 0.0, 0.34, (94, 134, 58)),)))
     plaster = weathered(WALL, (288, 268, 254), size=0.12, share=0.4)
     for k in range(4):

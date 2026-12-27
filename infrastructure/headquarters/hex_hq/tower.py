@@ -9,8 +9,10 @@ import math
 import numpy as np
 
 from tools.threed.drawn import area, band, drawn
+from tools.threed.laid import smooth
 from tools.threed.panes import SomeLit, pane
-from tools.threed.plot import guard, lathe, limb, on_wall, plate, wall_sign
+from tools.threed.plot import (
+    cobbled, guard, lathe, limb, on_wall, plate, wall_sign)
 from tools.threed.props import (
     along, bench, flag, motorcar, rect, shade, turned_frame)
 from tools.threed.render import Model
@@ -27,7 +29,7 @@ PLOT = (FR, E, E)
 
 WALL, TRIM = (255, 252, 252), (246, 244, 244)
 GLASS, SEA, MAUVE = (150, 156, 190), (112, 134, 142), (112, 94, 122)
-ASPHALT, LAWN, COBBLE = (96, 94, 102), (102, 122, 36), (150, 154, 138)
+ASPHALT, LAWN = (96, 94, 102), (102, 122, 36)
 SKY = (104, 136, 206)       # mirrored here and there
 LATE = SomeLit(0.4, SEA)    # the rooms where they work late
 TREE, TEAL, RED = (52, 140, 36), (50, 128, 122), (190, 26, 40)
@@ -92,12 +94,12 @@ def ribs(model, z0, z1):
 
 
 def frieze(model, z):
-    """The ribbed band under the cornice."""
+    """The ribbed band under the cornice, and the roof on it."""
     s0, s1, p0, p1 = S0, S1, P0, P1
     for w, a, b in ((0.008, 0.0, 0.014), (0.008, 0.15, 0.164),
                     (0.016, 0.22, 0.24)):
         add_block(model, FR, s0 - w, s1 + w, p0 - w, p1 + w, z + a, z + b,
-                  TRIM)
+                  TRIM, top_shader=smooth(FR, (214, 213, 222)))
     ribs(model, z + 0.03, z + 0.14)
 
 
@@ -244,14 +246,13 @@ def lamp(model, s, p, h=0.12):
 
 
 def grounds(model, *, sign):
-    cobble = yard(FR, COBBLE, setts=0.045, grain=0.55)
     edge = 0.05
     layers = [
         (area(rect(-E, E, -E, E)), yard(FR, ASPHALT, blotch=0.35)),
         (band([(1.72, -E), (-E, -E), (-E, E), (-1.0, E)], 0.03),
          yard(FR, (206, 206, 206))),
         (area([(E, -0.96), (E, E), (-0.96, E), (-0.96, P1), (S1, P1),
-               (S1, -0.96)]), cobble)]
+               (S1, -0.96)]), cobbled(FR))]
     grass = yard(FR, LAWN, blotch=0.3, grain=0.45)
     far = E - edge
     for bed in ([(1.22, -0.92), (far, -0.92), (far, far), (0.36, far),
@@ -476,8 +477,7 @@ def office(floors, *, terraced=False) -> Model:
     storey(model, 0.13, ground=True, plain=(2, 3))
     top = FIRST + PITCH * floors - 0.06
     add_block(model, FR, S0, S1, P0, P1, 0.0, top + 0.23, WALL,
-              side_shader=plaster, top_shader=yard(FR, (226, 226, 232),
-                                                   blotch=0.2, grain=0.04))
+              side_shader=plaster)
     first = floors - 4
     for k in range(floors):
         hidden = (2, 3) if terraced and first <= k < first + 3 else ()

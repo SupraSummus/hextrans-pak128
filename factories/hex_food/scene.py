@@ -17,6 +17,7 @@ import numpy as np
 from factories.hex_food import market
 from tools.threed.building_kit import add_beam, ground
 from tools.threed.factory_kit import SOOT, brick_stack
+from tools.threed.laid import gravel
 from tools.threed.plot import gateway, on_wall, sashes
 from tools.threed.props import poplar, rect, shrub, turned_frame
 from tools.threed.render import LIT, Model
@@ -24,7 +25,7 @@ from tools.threed.sites import Site, main
 from tools.threed.solids import (
     Frame, add_block, add_face, add_frustum, add_prism, add_solid, add_spheroid)
 from tools.threed.special_colours import LAMP_RED, WINDOW
-from tools.threed.textures import cloud, felt, gravelled, masonry, yard
+from tools.threed.textures import cloud, gravelled, masonry, yard
 
 FACTORIES_DIR = Path(__file__).resolve().parent.parent
 
@@ -101,7 +102,7 @@ def grain_mill() -> tuple[Model, tuple]:
                          (-1.28, -0.65, 0.4))
     for s0, s1, p1 in blocks:
         add_prism(model, fr, rect(s0, s1, p0, p1), 0.0, top, SETTS,
-                  side_shader=wall, top_shader=felt(fr, SLATE, patch=0.1))
+                  side_shader=wall, top_shader=gravel(fr, SLATE))
     rim = [(0.86, p0)]
     for s0, s1, p1 in blocks:
         rim += [(s1, p1), (s0, p1)]

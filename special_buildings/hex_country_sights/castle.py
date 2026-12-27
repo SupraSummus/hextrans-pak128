@@ -5,7 +5,7 @@ from __future__ import annotations
 import math
 
 from tools.threed.building_kit import ground, wall_quad
-from tools.threed.drawn import fine_tiles
+from tools.threed.laid import slates, slope
 from tools.threed.plot import on_wall, plate
 from tools.threed.props import along, pitched, turned_frame
 from tools.threed.render import Model
@@ -46,7 +46,7 @@ def house(model, fr, s0, s1, p0, p1, ridge, wall=CREAM):
     pitched(model, fr, s0 - o, s1 + o, p0 - o, p1 + o, EAVE, ridge,
             timbered(fr, PLASTER, BEAM, t=0.075, z=0.09, z0=JETTY, w=0.24),
             TILES, z0=JETTY, wall_colour=PLASTER, over=0.04, hip=0.24,
-            tiles=fine_tiles)
+            tiles=slates)
     for side, a, b, at in (("p", s0, s1, p0), ("back p", s0, s1, p1),
                            ("s", p0, p1, s1), ("back s", p0, p1, s0)):
         n = max(2, round((b - a) / 0.27))
@@ -113,10 +113,8 @@ def chapel(model, fr):
     for pts in planes:
         def high(q):
             return ridge if q in (c0, c1) else top - 0.03
-        g = along(fr, *pts[0], math.degrees(math.atan2(
-            pts[1][1] - pts[0][1], pts[1][0] - pts[0][0])))
-        add_face(model, [fr.world(*q, high(q)) for q in pts], PINK_TILES,
-                 outward=low, shader=fine_tiles(g, PINK_TILES))
+        slope(model, [fr.world(*q, high(q)) for q in pts], PINK_TILES, slates,
+              inside=low)
     add_face(model, [fr.world(s0, p0, top), fr.world(s0, p1, top),
                      fr.world(s0, mid, ridge)], PINK, outward=low)
     g = along(fr, s0, p1, -90)
@@ -147,7 +145,7 @@ def castle():
               side_shader=render_coat(fr, CREAM))
     pitched(model, side, -0.1, 0.95, 0.56, 1.16, 0.84, 1.24,
             render_coat(fr, CREAM), (214, 62, 66), z0=0.6, wall_colour=CREAM,
-            tiles=fine_tiles)
+            tiles=slates)
     lights(model, fr, "back p", 0.95, (-0.97,), 0.1, 0.5, 0.17)
     lights(model, fr, "back p", 0.9, (-0.97,), 0.09, 0.2, 0.14)
     lights(model, fr, "s", -0.56, (0.2, 0.42, 0.64), 0.1, 0.5, 0.2)
@@ -170,7 +168,7 @@ def castle():
               side_shader=render_coat(fr, PINK))
     pitched(model, side, -0.04, 0.86, -0.2, 0.06, 0.6, 0.76,
             render_coat(fr, PINK), (196, 66, 84), z0=0.55, wall_colour=PINK,
-            over=0.02, tiles=fine_tiles)
+            over=0.02, tiles=slates)
     on_wall(model, fr, "s", 0.2, (0.06, 0.24), 0.07, 0.44, 0.56, (72, 60, 76))
     lights(model, fr, "s", 0.2, (0.06, 0.24), 0.08, 0.14, 0.14)
     chapel(model, fr)

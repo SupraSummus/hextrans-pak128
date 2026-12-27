@@ -19,7 +19,9 @@ from functools import partial
 import numpy as np
 
 from .building_kit import APRON, add_beam, apron, ground, wall_quad
+from .frame import PLOT
 from .hex_synth import hash_noise01
+from .laid import hipped, stones
 from .panes import pane
 from .props import along, pitched, rect, shade, text_width
 from .render import HEX_SUN_DIR, METAL, unit
@@ -29,8 +31,8 @@ from .solids import (
     Frame, add_face, add_frustum, add_prism, add_solid, add_spheroid, ngon)
 from .textures import flowers, lettering, mesh, render_coat, seams, yard
 
-COBBLE = (144, 150, 132)
-SETTS = {"setts": 0.045, "grain": 0.55}     # its stones, light and dark
+COBBLE = (138, 146, 126)
+SETTS = {"laid": stones, "grain": 0.3}
 KERB = (198, 200, 188)
 LAWN = (96, 140, 62)
 DARK_STONE = (58, 56, 62)
@@ -41,7 +43,6 @@ SLATE = (84, 86, 96)
 GLASS = (60, 72, 92)
 LEAF = (64, 112, 52)
 TRUNK = (84, 60, 42)
-PLOT = 0.62     # half a square plot that just fits in the hex
 # The outline of the plot and that of the hex tile, from the left end of
 # the edge at `-p` on.
 SQUARE_RING = [(-PLOT, -PLOT), (PLOT, -PLOT), (PLOT, PLOT), (-PLOT, PLOT)]
@@ -57,6 +58,11 @@ def paved(model, fr: Frame, colour, *, to_hex=False, **paint):
     ground(model, (fr, PLOT, PLOT), shader)
     if to_hex:
         apron(model, (1, 1), shader)
+
+
+def cobbled(fr: Frame):
+    """The cobbles of pak128's squares and pavements."""
+    return yard(fr, COBBLE, **SETTS)
 
 
 def platform(model, fr: Frame, s0, s1, p0, p1, h, colour, *, to_hex=False,
@@ -379,13 +385,16 @@ def lathe(model, fr: Frame, s, p, rings, *, n=20, **kw):
             add_frustum(model, fr, s, p, r0, r1, z0, z1, colour, n=n, **kw)
 
 
-def pyramid(model, fr: Frame, s, p, rings, colour, **kw):
+def pyramid(model, fr: Frame, s, p, rings, colour, *, laid=None, **kw):
     """A roof over a square tower, its eaves along the walls: `rings` of
-    `(z, half width)` from the eaves up.  `kw` goes to `add_solid`."""
+    `(z, half width)` from the eaves up, with `tiles` or the like `laid` on
+    its slopes.  `kw` goes to `add_solid`."""
     square = [[fr.world(s + a * w, p + b * w, z) for a, b in CORNERS]
               for z, w in rings]
     for low, high in zip(square, square[1:]):
         add_solid(model, low, high, colour, **kw)
+        if laid:
+            hipped(model, low, high, colour, laid)
 
 
 def spire(model, fr: Frame, s, p, z, w, h, colour):
@@ -399,7 +408,7 @@ def slab(model, fr: Frame, rect, colour):
     add_face(model, [fr.world(s, p, 0.003) for s, p in
                      ((s0, p0), (s1, p0), (s1, p1), (s0, p1))], colour,
              outward=fr.world(0, 0, -1),
-             shader=yard(fr, colour, setts=0.045, grain=0.3))
+             shader=yard(fr, colour, **SETTS))
 
 
 def ladder(model, fr: Frame, a, b, z0, z1, colour=(44, 58, 86), *, w=0.05):

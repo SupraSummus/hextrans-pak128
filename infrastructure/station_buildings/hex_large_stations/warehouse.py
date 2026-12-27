@@ -5,12 +5,13 @@ the lower right; the yard is at the corner between them.
 """
 from __future__ import annotations
 
+from tools.threed.laid import gravel
 from tools.threed.plot import limb, on_wall, wall_sign
 from tools.threed.props import along, plot_of, rect, ring_solid, shade
 from tools.threed.render import Model
 from tools.threed.solids import add_block, add_face, add_solid
 from tools.threed.special_colours import LAMP_RED, WINDOW_GREY
-from tools.threed.textures import felt, sheeting, weathered, yard
+from tools.threed.textures import sheeting, weathered, yard
 
 YARD_DIMS = (2, 2)
 YARD_PLOT = plot_of(YARD_DIMS, (120, 1.24, 1.24))
@@ -130,7 +131,7 @@ def warehouse():
     for s0, s1, p0, p1 in ((-1.12, END, -1.22, 0.11),
                            (-1.12, INNER, 0.11, OUTER)):
         add_block(model, fr, s0, s1, p0, p1, SLAB, TOP, WALL,
-                  side_shader=coat, top_shader=felt(fr, ROOF, patch=0.5))
+                  side_shader=coat, top_shader=gravel(fr, ROOF))
     band(model, fr, 0.34, 0.385)
     parapet(model, fr)
 

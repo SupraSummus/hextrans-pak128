@@ -16,6 +16,7 @@ from pathlib import Path
 from factories.hex_food_plants import bakery, brewery, cannery, chicken_farm
 from factories.hex_food_plants.parts import DIMS, PLOT
 from tools.threed.building_kit import ground
+from tools.threed.laid import gravel, shingles
 from tools.threed.panes import SomeLit
 from tools.threed.plot import (
     INWARD, box, gateway, guard, lathe, limb, on_wall, plate, profiled, sashes,
@@ -26,7 +27,7 @@ from tools.threed.render import METAL, Model
 from tools.threed.sites import Site, main
 from tools.threed.solids import add_block, add_frustum, add_solid
 from tools.threed.square_diff import sides
-from tools.threed.textures import felt, masonry, roofing, seams, yard
+from tools.threed.textures import masonry, seams, yard
 
 FACTORIES_DIR = Path(__file__).resolve().parent.parent
 
@@ -120,8 +121,7 @@ def meat_packing_plant():
     b0, b1, q0, q1 = -0.755, -0.155, -0.78, 1.13
     across = along(FR, 0.0, 0.0, 90)
     profiled(model, across, q0, q1, ridged(-b1, -b0, 0.52, 0.79), RED_BOARDS,
-             SLATES, boards, tiles=lambda f, c: roofing(
-                 f, c, course=0.022, tab=0.03, vary=0.4))
+             SLATES, boards, tiles=shingles)
     panes("s", b1, (0.72, 0.94), 0.1)
     panes("s", b1, (0.72,), 0.36)
     panes("back p", q1, (-0.32, -0.475, -0.63), 0.37)
@@ -324,7 +324,7 @@ def old_fish_cannery():
              tiles=lambda f, c: seams(f, c, pitch=0.08))
     add_block(model, fr, s0, s1, mid, p1, 0.0, 0.63, BOARDS, side_shader=boards)
     add_block(model, fr, s0 - 0.025, s1 + 0.025, mid - 0.02, p1 + 0.025, 0.63,
-              0.655, TAR, top_shader=felt(fr, TAR))
+              0.655, TAR, top_shader=gravel(fr, TAR))
     quoins(model, fr, s0, s1, p0, p1, 0.53)
     for s in (s0, s1):
         limb(model, fr, [(s, mid, 0.0), (s, mid, 0.63)], 0.03, RED_TRIM)

@@ -3,19 +3,19 @@ a mill, a pagoda, country houses."""
 from __future__ import annotations
 
 import math
-from functools import partial
 
 import numpy as np
 
 from tools.threed.building_kit import add_beam
 from tools.threed.plot import (
     COBBLE, CORNERS, LAWN, PLOT, RED, SETTS, SLATE, SQUARE_RING, WHITE, arches,
-    bays, fence, gabled, lathe, limb, on_wall, palings, paved, plate, pyramid,
-    railing, sashes, shrunk, slab, spire, viewer)
+    bays, cobbled, fence, gabled, lathe, limb, on_wall, palings, paved, plate,
+    pyramid, railing, sashes, shrunk, slab, spire, viewer)
 from tools.threed.props import (
     along, cypress, fir, hedge, lantern, leafy, lean_to, motorcar, shade,
     shrub)
 from tools.threed.hex_synth import hash_noise01
+from tools.threed.laid import slates, slope, smooth, tiles
 from tools.threed.panes import SomeLit
 from tools.threed.render import unit
 from tools.threed.sights import arch_door, cross, dormer, rock, steps
@@ -27,8 +27,7 @@ from tools.threed.shaders import speckle_shader
 from tools.threed.special_colours import (
     LAMP_RED, LAMP_WHITE, WINDOW, WINDOW_GREY)
 from tools.threed.textures import (
-    courses, flowers, masonry, render_coat, roofing, sheeting, weathered,
-    windows, yard)
+    flowers, masonry, render_coat, sheeting, weathered, windows, yard)
 from tools.threed.trees import MOUND, SKIRTS, tree
 
 from .parts import clipped, flame
@@ -53,7 +52,7 @@ def secession_chapel(model, fr):
     def rib(p):
         rise = (top - eave) * min(1.0, (p1 + 0.02 - p) / (p1 + 0.02 - end))
         return [fr.world(mid + half * a, p, eave + rise * b) for a, b in arc]
-    tiles = courses(fr, teal, course=0.045)
+    tiles = smooth(fr, teal)
     under = fr.world(mid, 0.0, 0.0)
     for a, b in ((p0 + 0.05, end), (end, p1 + 0.02)):
         near, far = rib(a), rib(b)
@@ -100,7 +99,7 @@ def secession_chapel(model, fr):
                (86, 76, 74), pale)
     pyramid(model, fr, mid, p, ((1.24, 0.112), (1.32, 0.1), (1.4, 0.075),
                                 (1.45, 0.045), (1.48, 0.0)), teal,
-            side_shader=courses(fr, teal))
+            laid=slates)
     limb(model, fr, [(mid, p, 1.45), (mid, p, 1.53)], 0.03, (178, 146, 84))
     fir(model, fr, -0.35, 0.1, 1.26, r=0.195, colour=FIR, foot=0.5)
     fir(model, fr, 0.3, 0.4, 1.17, r=0.182, colour=FIR, foot=0.47)
@@ -124,9 +123,8 @@ def wooden_church(model, fr):
     paved(model, fr, COBBLE, **SETTS, zones=[
         (-0.57, 0.57, -0.57, 0.57, (84, 134, 40))])
     logs = masonry(fr, (204, 138, 80), h=0.045, w=3.0, vary=0.1, joint=0.72)
-    lines, shingles = 0.3, partial(roofing, course=0.04, tab=0.026, vary=0.3)
     gabled(model, fr, -0.26, 0.38, -0.2, 0.41, 0.46, 0.69, wood, roof,
-           ridge_on="p", coat=logs, over=0.055, tiles=shingles)
+           ridge_on="p", coat=logs, over=0.055, tiles=tiles)
     sashes(model, fr, "s", 0.38, (-0.11, 0.05, 0.2), 0.065, 0.18, 0.17,
            cols=1, rows=2, frame=(96, 62, 40), glass=(120, 136, 150))
     # The porch: a lit floor and back wall behind its posts.
@@ -140,7 +138,7 @@ def wooden_church(model, fr):
             limb(model, fr, [(s, p, 0.0), (s, p, 0.29)], 0.034, wood)
     limb(model, fr, [(0.18, -0.22, 0.0), (0.18, -0.22, 0.29)], 0.034, wood)
     gabled(model, fr, -0.32, 0.19, -0.44, -0.18, 0.28, 0.45, wood, roof,
-           ridge_on="p", z0=0.25, tiles=shingles)
+           ridge_on="p", z0=0.25, tiles=tiles)
     for side in (-1, 1):
         limb(model, fr, [(-0.065 + side * 0.28, -0.48, 0.27),
                          (-0.065, -0.48, 0.47)], 0.03, (214, 158, 76))
@@ -151,7 +149,7 @@ def wooden_church(model, fr):
     for side, at, c in (("s", p, s + w), ("p", s, p - w)):
         on_wall(model, fr, side, c, (at,), 0.045, 0.5, 0.62, (92, 84, 88))
     pyramid(model, fr, s, p, ((0.65, 0.115), (0.77, 0.0)), roof,
-            side_shader=courses(fr, roof, depth=lines))
+            laid=tiles)
     dark = (34, 52, 28)
     fir(model, fr, -0.4, -0.43, 0.73, r=0.195, colour=dark, foot=0.03)
     fir(model, fr, 0.445, -0.425, 0.73, r=0.182, colour=dark, foot=0.03)
@@ -183,11 +181,11 @@ def half_bridge(model, f, s0, s1, w, h, red):
     pale, side = (186, 184, 128), (190, 146, 106)
     arc = [(s0 + (s1 - s0) * math.sin(a), h * math.cos(a))
            for a in (math.pi / 16 * k for k in range(9))]
-    setts = yard(f, pale, setts=0.03, grain=0.5)
+    paint = yard(f, pale, **SETTS)
     for (a, za), (b, zb) in zip(arc, arc[1:]):
         add_face(model, [f.world(a, -w, za), f.world(b, -w, zb),
                          f.world(b, w, zb), f.world(a, w, za)], pale,
-                 outward=f.world(s0, 0, 0), shader=setts)
+                 outward=f.world(s0, 0, 0), shader=paint)
     for wall, q in (("p", -w), ("back p", w)):
         plate(model, f, wall, q, [(s0, 0.0), *reversed(arc)], side, off=0.0,
               shader=speckle_shader(side))
@@ -264,7 +262,7 @@ def manor(model, fr):
     trim, dark = (122, 62, 44), (92, 70, 52)
     coat = masonry(fr, stone, h=0.045, w=0.09, vary=0.14)
     paved(model, fr, (90, 98, 52), zones=[
-        (0.5, PLOT, -PLOT, PLOT, COBBLE), (-0.1, 0.5, -PLOT, -0.35,
+        (0.5, PLOT, -PLOT, PLOT, cobbled(fr)), (-0.1, 0.5, -PLOT, -0.35,
                                            (110, 110, 134))])
     s, p, w = -0.34, -0.13, 0.137
     add_block(model, fr, s - w, s + w, p - w, p + w, 0.0, 1.36, stone,
@@ -332,13 +330,11 @@ def abbey(model, fr):
     """A brick house with a timbered upper floor round two sides of a
     court, dormers in its roofs, two pointed towers behind."""
     brick, plaster = (178, 98, 78), (244, 182, 130)
-    tiles, beam = (176, 92, 66), (82, 46, 38)
+    roof, beam = (176, 92, 66), (82, 46, 38)
     stone, dull = (156, 122, 112), (126, 74, 60)
     paved(model, fr, (86, 116, 50), zones=[
-        (0.52, PLOT, -PLOT, PLOT, COBBLE), (-PLOT, PLOT, -PLOT, -0.59,
-                                            COBBLE)])
-
-    tiled = partial(roofing, vary=0.3)
+        (0.52, PLOT, -PLOT, PLOT, cobbled(fr)), (-PLOT, PLOT, -PLOT, -0.59,
+                                            cobbled(fr))])
 
     def wing(s0, s1, p0, p1, ridge, ridge_on, hip=0.12):
         lower = windows(fr, masonry(fr, brick), (112, 122, 134), beam, t=0.16,
@@ -348,8 +344,8 @@ def abbey(model, fr):
         upper = windows(fr, plaster, SomeLit(0.4, (232, 216, 130)), beam,
                         t=0.16, z=0.28, z0=0.3, w=0.36, h=0.56)
         gabled(model, fr, s0 - 0.015, s1 + 0.015, p0 - 0.015, p1 + 0.015, 0.56,
-               ridge, plaster, tiles, ridge_on=ridge_on, coat=upper, z0=0.3,
-               hip=hip, tiles=tiled)
+               ridge, plaster, roof, ridge_on=ridge_on, coat=upper, z0=0.3,
+               hip=hip, tiles=tiles)
         add_block(model, fr, s0 - 0.025, s1 + 0.025, p0 - 0.025, p1 + 0.025,
                   0.27, 0.31, beam)
     wing(-0.36, 0.45, -0.6, -0.2, 0.82, "s")
@@ -357,9 +353,9 @@ def abbey(model, fr):
     add_block(model, fr, 0.44, 0.5, -0.02, 0.1, 0.0, 0.56, shade(brick, 0.7))
     steps(model, fr, 0.48, 0.58, -0.02, 0.1, 0.08, (150, 120, 100))
     for s in (-0.28, -0.05, 0.2):
-        dormer(model, fr, s, -0.57, 0.62, -90, plaster, tiles, w=0.06, h=0.08)
+        dormer(model, fr, s, -0.57, 0.62, -90, plaster, roof, w=0.06, h=0.08)
     for p in (-0.3, 0.2, 0.4):
-        dormer(model, fr, 0.41, p, 0.64, 0, plaster, tiles, w=0.06, h=0.08)
+        dormer(model, fr, 0.41, p, 0.64, 0, plaster, roof, w=0.06, h=0.08)
     for s, p, h, top, tip in ((-0.41, -0.37, 0.86, 1.2, 1.38),
                               (-0.22, 0.33, 1.0, 1.36, 1.56)):
         lathe(model, fr, s, p, [
@@ -626,21 +622,20 @@ def radio_tower(model, fr):
     paving = (164, 162, 164)
     paved(model, fr, (104, 140, 44), blotch=0.3, grain=0.24, zones=[
         (0.0, 0.26, -0.58, -0.16, paving), (-PLOT, -0.3, 0.42, PLOT, paving),
-        (-PLOT, -0.5, -0.56, -0.38, COBBLE)])
+        (-PLOT, -0.5, -0.56, -0.38, cobbled(fr))])
     s0, s1, p0, p1, eave, ridge = -0.5, 0.0, -0.48, 0.34, 0.21, 0.41
     mid = (s0 + s1) / 2
     add_block(model, fr, s0, s1, p0, p1, 0.0, eave, brick,
               side_shader=masonry(fr, brick))
     # A gable at the near end, a hip at the far one.
-    tiles = courses(along(fr, mid, 0, 90), black, course=0.03)
     a, b, z = 0.05, p0 - 0.03, eave - 0.02
     top, end = (mid, b, ridge), (mid, p1 - 0.2, ridge)
     low = [(s1 + a, b, z), (s1 + a, p1 + a, z), (s0 - a, p1 + a, z),
            (s0 - a, b, z)]
     for face in ((low[0], low[1], end, top), (low[1], low[2], end),
                  (low[2], low[3], top, end)):
-        add_face(model, [fr.world(*q) for q in face], black, shader=tiles,
-                 outward=fr.world(mid, 0, 0))
+        slope(model, [fr.world(*q) for q in face], black, slates,
+              inside=fr.world(mid, 0, 0))
     white = (340, 340, 340)
     plate(model, fr, "p", p0, [(s0, eave), (s1, eave), (mid + 0.07, ridge
                                                         - 0.04),

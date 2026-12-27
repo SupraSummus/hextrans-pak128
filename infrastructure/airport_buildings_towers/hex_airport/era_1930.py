@@ -2,10 +2,11 @@
 boards and a green trim, and a tower of brown boards."""
 from __future__ import annotations
 
+from tools.threed.laid import gravel, slates
 from tools.threed.plot import edges, limb, on_wall
-from tools.threed.props import rect
+from tools.threed.props import along, rect
 from tools.threed.solids import Frame, add_block, add_face, add_roof
-from tools.threed.textures import render_coat, roofing, sheeting, weathered
+from tools.threed.textures import render_coat, sheeting, weathered
 
 from .parts import (
     BLACK, DUSK, H, SLATE, WHITE, forecourt, lamp_post, old_car, pane,
@@ -32,7 +33,7 @@ def ends(model, fr: Frame, s0, s1, line, colour, **kw):
 def terminal(model, fr: Frame):
     """Two storeys; posts, two lamps and a forecourt in front, a door with
     steps on both sides."""
-    forecourt(model, fr, LILAC_STONE, setts=0.05, grain=0.16,
+    forecourt(model, fr, LILAC_STONE, grain=0.16,
               zones=((-0.15, 0.15, -0.62, FRONT, (164, 166, 162)),
                      (-0.13, 0.13, BACK, 0.62, (164, 166, 162))))
     plaster = render_coat(fr, PLASTER, stain=0.1)
@@ -51,8 +52,7 @@ def terminal(model, fr: Frame):
          shader=sheeting(fr, BROWN, pitch=0.045, depth=0.3))
     for p in (FRONT - e, BACK + e):
         add_roof(model, fr, -H - 0.03, H + 0.03, p, mid, EAVE - 0.01, RIDGE,
-                 0.02, SLATES, shader=roofing(fr, SLATES, course=0.035,
-                                              tab=0.04, vary=0.2))
+                 0.02, SLATES, shader=slates(along(fr, 0, p), SLATES))
     for side, wall in (("p", FRONT), ("back p", BACK)):
         glass = SLATE if side == "p" else DUSK
         for z, h, top in ((0.09, 0.17, 0.13), (0.335, 0.17, 0.135)):
@@ -103,9 +103,9 @@ def big_terminal(model, fr: Frame):
                 0.955, (70, 168, 142), DUSK)
     on_wall(model, fr, "p", mid - c, (0.0,), 0.075, floor, 0.94, BROWN)
     e = 0.305
-    tiles = roofing(fr, (96, 95, 102), course=0.035, tab=0.04, vary=0.2)
-    add_block(model, fr, -e, e, mid - e, mid + e, 0.98, 1.0, (96, 95, 102),
-              top_shader=tiles)
+    roof = (96, 95, 102)
+    add_block(model, fr, -e, e, mid - e, mid + e, 0.98, 1.0, roof,
+              top_shader=gravel(fr, roof))
 
 
 # --- The post office ----------------------------------------------------------
@@ -113,7 +113,7 @@ def big_terminal(model, fr: Frame):
 def post_office(model, fr: Frame):
     """Two long sheds side by side, glazed in front, under roofs of old
     boards."""
-    forecourt(model, fr, (206, 200, 196), setts=None)
+    forecourt(model, fr, (206, 200, 196))
     p0, p1, eave, ridge, low = -0.535, 0.59, 0.36, 0.615, 0.215
     boards = sheeting(fr, BROWN, pitch=0.045, depth=0.3)
     dark = (44, 40, 34)
@@ -185,7 +185,7 @@ def old_roof(model, fr: Frame, s0, s1, p0, p1, z0, z1):
 def tower(model, fr: Frame):
     """A tower of boards with a teal lookout; outside stairs, a fire
     engine and two motor cars at its foot."""
-    forecourt(model, fr, (222, 216, 212), setts=None)
+    forecourt(model, fr, (222, 216, 212))
     a, b, top = -0.175, 0.29, 0.9
     teal, wood = (48, 146, 132), (192, 108, 62)
     add_block(model, fr, a, b, a, b, 0.0, top, wood,
@@ -206,7 +206,7 @@ def tower(model, fr: Frame):
     e = 0.03
     roof = (128, 124, 112)
     add_block(model, fr, c - e, d + e, c - e, d + e, 1.165, 1.19, roof,
-              top_shader=roofing(fr, roof, course=0.03, tab=0.03, vary=0.2))
+              top_shader=gravel(fr, roof))
     for k in range(6):
         limb(model, fr, [(0.14, 0.02, 1.19 + 0.06 * k),
                          (0.14, 0.02, 1.25 + 0.06 * k)], 0.022,

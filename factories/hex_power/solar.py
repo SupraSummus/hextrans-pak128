@@ -8,6 +8,7 @@ import numpy as np
 
 from factories.hex_power.parts import DARK, FR, hollow, patch, rounded
 from tools.threed.building_kit import add_beam
+from tools.threed.laid import gravel
 from tools.threed.panes import SomeLit
 from tools.threed.plot import (
     aerial, dome, gabled, lathe, limb, on_wall, pipe, wall_sign)
@@ -16,8 +17,7 @@ from tools.threed.props import (
 from tools.threed.render import GLASS, LIT, Model, unit
 from tools.threed.solids import add_block, add_face, add_prism, add_spheroid
 from tools.threed.special_colours import LAMP_RED
-from tools.threed.textures import (
-    cloud, felt, masonry, render_coat, seams, sheeting)
+from tools.threed.textures import cloud, masonry, render_coat, seams, sheeting
 
 COPPER = (236, 178, 146)
 
@@ -115,7 +115,7 @@ def brick_house(model, s0, s1, p0, p1, z, floors):
     inner = rounded(s0 + lip, s1 - lip, p0 + lip, p1 - lip, 0.03)
     coat = masonry(FR, brick, h=0.03, w=0.06, vary=0.24)
     add_prism(model, FR, plan, 0.0, z - 0.05, brick, side_shader=coat,
-              top_shader=felt(FR, (76, 20, 28)))
+              top_shader=gravel(FR, (76, 20, 28)))
     hollow(model, FR, plan, inner, z - 0.049, z, brick, (120, 92, 80),
            shader=coat)
     step = z / floors
@@ -146,7 +146,7 @@ def solar_tower():
     inner = rounded(s0 + 0.035, s1 - 0.035, p0 + 0.035, p1 - 0.035, 0.06)
     coat = render_coat(FR, cream, stain=0.07)
     add_prism(model, FR, plan, 0.0, 2.05, cream, side_shader=coat,
-              top_shader=felt(FR, (146, 122, 74)))
+              top_shader=gravel(FR, (146, 122, 74)))
     hollow(model, FR, plan, inner, 2.05, 2.23, cream, (196, 160, 96),
            shader=coat)
     mid = (s0 + s1) / 2
@@ -246,7 +246,7 @@ def stirling_depot():
     slab = (128, 128, 126)
     s0, s1, p0, p1 = -0.6, 0.32, -0.59, 0.68
     add_block(model, fr, s0, s1, p0, p1, 0.0, 0.035, slab,
-              top_shader=felt(fr, (30, 28, 28)))
+              top_shader=gravel(fr, (30, 28, 28)))
     patch(model, fr, (0.33, 0.51, -0.6, -0.41), (146, 146, 146))
     # It is black between the tanks.
     add_block(model, fr, -0.27, -0.07, -0.41, 0.56, 0.035, 0.33, (22, 18, 18))

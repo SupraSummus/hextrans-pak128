@@ -12,6 +12,7 @@ import math
 import numpy as np
 
 from tools.threed.building_kit import add_beam
+from tools.threed.laid import gravel
 from tools.threed.outline import depth
 from tools.threed.plot import gateway, limb, on_wall, sashes, wall_sign
 from tools.threed.props import (
@@ -20,7 +21,7 @@ from tools.threed.props import (
 from tools.threed.render import GLASS, Model
 from tools.threed.solids import add_block, add_face, add_frustum
 from tools.threed.special_colours import LAMP_WHITE, WINDOW
-from tools.threed.textures import cloud, felt, mesh, sheeting
+from tools.threed.textures import cloud, mesh, sheeting
 
 from .ground import blotches, grain, land, lay, place, smooth
 
@@ -140,7 +141,7 @@ def hut(model, s0, s1, p0, p1, eave, ridge, *, on="p"):
         else (PIT, (s0, s1, p0, p1))
     pitched(model, fr, *box, eave, ridge,
             sheeting(PIT, SHED, pitch=0.05, depth=0.1), FELT,
-            wall_colour=SHED, over=0.02, tiles=felt)
+            wall_colour=SHED, over=0.02, tiles=gravel)
 
 
 def works(model):
@@ -150,7 +151,7 @@ def works(model):
     side = along(PIT, 0, 0, 90)
     vaulted(model, side, hall[2], hall[3], -hall[1], -hall[0], 0.32, 0.11,
             sheeting(PIT, SHED, pitch=0.05, depth=0.1), FELT, n=8,
-            wall_colour=SHED, tiles=felt)
+            wall_colour=SHED, tiles=gravel)
     for wall, face in ((hall[3], "back p"), (hall[2], "p")):
         for s in (-1.37, -1.17):
             on_wall(model, PIT, face, wall, [s], 0.09, 0.18, 0.27, (54, 54, 58))

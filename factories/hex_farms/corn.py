@@ -9,6 +9,7 @@ from factories.hex_farms.parts import (
     ACROSS, FR, HP, HS, PLOT, barn_door, panes)
 from tools.threed.building_kit import add_beam, ground
 from tools.threed.factory_kit import lattice_tower, legs
+from tools.threed.laid import shingles
 from tools.threed.plot import fence, lathe, limb, profiled
 from tools.threed.props import (
     along, hedge, leafy, pitched, poplar, shrub, wheel)
@@ -16,7 +17,7 @@ from tools.threed.render import Model
 from tools.threed.shaders import speckle_shader
 from tools.threed.solids import (
     Frame, add_block, add_face, add_frustum, add_solid, add_spheroid)
-from tools.threed.textures import masonry, render_coat, roofing, sheeting, yard
+from tools.threed.textures import masonry, render_coat, sheeting, yard
 
 LAWN = (80, 96, 38)
 RED = (228, 26, 22)
@@ -44,7 +45,7 @@ def farmhouse(model):
 
     def wing(fr, *plan, eave, ridge, over=0.035):
         pitched(model, fr, *plan, eave, ridge, wall, SLATE, wall_colour=CREAM,
-                over=over, tiles=roofing)
+                over=over, tiles=shingles)
     s0, s1, p0, p1 = -0.91, -0.53, 0.42, 1.05
     out, inn, end = 0.91, 0.62, 0.01
     wing(ACROSS, p0, p1, -s1, -s0, eave=0.38, ridge=0.56)

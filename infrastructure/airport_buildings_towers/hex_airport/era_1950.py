@@ -7,11 +7,11 @@ import math
 import numpy as np
 
 from tools.threed.factory_kit import lattice_tower
+from tools.threed.laid import gravel, slates
 from tools.threed.plot import edges, limb, on_wall
 from tools.threed.props import along, chamfered, rect, ring_solid, wheel
 from tools.threed.solids import Frame, add_block, add_face, add_roof
-from tools.threed.textures import (
-    _all, _grain, _z, felt, roofing, sheeting)
+from tools.threed.textures import _all, _grain, _z, sheeting
 
 from .aerials import dish
 from .parts import (
@@ -65,8 +65,7 @@ def street(model, fr: Frame, stripes=None):
     if stripes:
         zones += [(-0.62, 0.62, q, q + 0.022, stripes)
                   for q in np.arange(-0.29, 0.0, 0.045)]
-    forecourt(model, fr, (212, 204, 204), zones=zones, lines=dashes,
-              setts=None)
+    forecourt(model, fr, (212, 204, 204), zones=zones, lines=dashes)
 
 
 # --- The terminals ------------------------------------------------------------
@@ -80,7 +79,7 @@ def terminal(model, fr: Frame, floors, emblem=False):
     coat = speckled(fr)
     for q in ((-H, H, front, H, 0.0), (-half, half, bay, front, 0.2)):
         add_block(model, fr, *q, top, STONE, side_shader=coat,
-                  top_shader=felt(fr, FELT))
+                  top_shader=gravel(fr, FELT))
     ring = [(-H, front), (-half, front), (-half, bay), (half, bay),
             (half, front), (H, front), (H, H), (-H, H)]
     for k in range(floors):
@@ -179,11 +178,10 @@ def air_mail(model, fr: Frame):
         add_face(model, [fr.world(s, front, eave), fr.world(s, back, eave),
                          fr.world(s, mid, ridge - 0.01)], STONE,
                  outward=fr.world(0, mid, eave), shader=coat)
-    e, tiles = 0.03, roofing(fr, (106, 104, 106), course=0.035, tab=0.04,
-                             vary=0.08)
+    e, roof = 0.03, (106, 104, 106)
     for p, q in ((front - e, mid), (back + e, mid)):
         add_roof(model, fr, -half - e, half + e, p, q, eave - 0.005, ridge,
-                 0.02, (106, 104, 106), shader=tiles)
+                 0.02, roof, shader=slates(along(fr, 0, p), roof))
     for t in (-0.28, 0.28):
         on_wall(model, fr, "p", front, (t - 0.01,), 0.46, 0.0, 0.385, BLACK,
                 0.004)
@@ -235,7 +233,7 @@ def tower(model, fr: Frame):
     s0, s1, p0, p1, top = -0.42, 0.44, 0.08, 0.5, 1.25
     coat = speckled(fr)
     add_block(model, fr, s0, s1, p0, p1, 0.0, top, STONE, side_shader=coat,
-              top_shader=felt(fr, (176, 172, 186)))
+              top_shader=gravel(fr, (176, 172, 186)))
     ring = rect(s0, s1, p0, p1)
     course(model, fr, ring, 0.67, 0.75, e=0.012)
     course(model, fr, ring, top - 0.02, top + 0.09, e=0.03)

@@ -7,6 +7,7 @@ the lower right.
 from __future__ import annotations
 
 from tools.threed.building import SQRT3, footprint
+from tools.threed.laid import gravel
 from tools.threed.plot import limb, on_wall
 from tools.threed.props import (
     along, container, rect, ring_solid, shade, turned_frame, wheels)
@@ -14,7 +15,7 @@ from tools.threed.render import Material, Model
 from tools.threed.solids import (
     Frame, add_block, add_frustum, add_solid)
 from tools.threed.special_colours import WINDOW_BLUE, WINDOW_GREY
-from tools.threed.textures import felt, render_coat, yard
+from tools.threed.textures import render_coat, yard
 
 from .slab import TILE, slab
 
@@ -206,7 +207,7 @@ def office(model, fr):
     r, top = 0.32, 0.585
     add_block(model, fr, -r, r, -r, r, DECK, top, white,
               side_shader=render_coat(fr, white),
-              top_shader=felt(fr, (212, 208, 202)))
+              top_shader=gravel(fr, (212, 208, 202)))
     q = r + 0.006
     for t in ((-q, q, -q, -q + 0.035), (-q, q, q - 0.035, q),
               (-q, -q + 0.035, -q, q), (q - 0.035, q, -q, q)):

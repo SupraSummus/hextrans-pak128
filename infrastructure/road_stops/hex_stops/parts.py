@@ -10,8 +10,9 @@ import math
 
 import numpy as np
 
-from infrastructure.road_stops.hex_terminals.bus import dotted, setts
-from tools.threed.plot import PLOT, box, limb, plate
+from infrastructure.road_stops.hex_terminals.bus import dotted
+from tools.threed.laid import cobbles
+from tools.threed.plot import COBBLE, PLOT, box, limb, plate
 from tools.threed.props import along, lean_to, rect, ribbed
 from tools.threed.render import LIT, Material
 from tools.threed.solids import Frame, add_block, add_face
@@ -48,13 +49,13 @@ def pavement(model, f: Frame, reach: Reach):
               for p, end in zip(reach[:2], reach.ends))
     slab(model, f, Reach(p0, p1, reach.ends), IN, PLOT, Z, KERB,
          side_color=IRON)
-    cobbles = setts(f)
+    stones = cobbles(f, COBBLE)
 
     def paint(ring, colour, shader=None):
         add_face(model, [f.world(*q) for q in ring], colour,
                  outward=f.world(0, 0, -1), shader=shader)
     a, b, up = IN + kerb, PLOT - kerb, 0.002
-    paint([(s, p, Z + up) for s, p in rect(a, b, p0, p1)], KERB, cobbles)
+    paint([(s, p, Z + up) for s, p in rect(a, b, p0, p1)], KERB, stones)
     for top, foot, end in ((p0, reach.p0, reach.ends[0]),
                            (p1, reach.p1, reach.ends[1])):
         if not end:
@@ -64,7 +65,7 @@ def pavement(model, f: Frame, reach: Reach):
         paint([(IN, top, Z), (PLOT, top, Z), (PLOT, foot, tip),
                (IN, foot, tip)], KERB)
         paint([(a, top, Z + up), (b, top, Z + up), (b, low, tip + 0.01 + up),
-               (a, low, tip + 0.01 + up)], KERB, cobbles)
+               (a, low, tip + 0.01 + up)], KERB, stones)
         for s in (IN, PLOT):
             add_face(model, [f.world(s, top, 0.0), f.world(s, top, Z),
                              f.world(s, foot, tip), f.world(s, foot, 0.0)],

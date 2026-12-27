@@ -8,8 +8,8 @@ from factories.hex_heavy.parts import artic, plated, stack
 from tools.threed.building_kit import ground
 from tools.threed.panes import SomeLit
 from tools.threed.plot import (
-    INWARD, arches, box, lathe, limb, on_wall, palings, plate, sashes,
-    wall_sign)
+    COBBLE, INWARD, SETTS, arches, box, lathe, limb, on_wall, palings, plate,
+    sashes, wall_sign)
 from tools.threed.props import (
     along, forklift, motorcar, rect, street_lamp, turned_frame)
 from tools.threed.render import Model
@@ -26,7 +26,6 @@ PLOT = (FR, 1.86, 1.86)
 BRICK = (196, 138, 100)
 STONE = (170, 168, 158)
 ROOF = (128, 126, 114)
-COBBLE = (140, 146, 126)
 KERB = (204, 204, 198)
 TARMAC = (122, 118, 114)
 GLASS = SomeLit(0.3, (188, 184, 206), WINDOW_LILAC)
@@ -321,7 +320,7 @@ def grounds():
         lines.append((1.2, p, 1.66, p, 0.02, line))
     for p in (0.78, 1.2, 1.62):
         lines.append((-0.3, p, 0.18, p, 0.02, line))
-    return yard(FR, COBBLE, blotch=0.12, grain=0.55, setts=0.045, zones=(
+    return yard(FR, COBBLE, blotch=0.12, **SETTS, zones=(
         (-1.74, 1.74, -1.76, 1.76, KERB),
         (-1.71, 1.71, -1.73, 1.73, (118, 114, 104)),
         (0.6, 0.95, 1.7, 1.86, TARMAC), (-1.55, -0.3, 1.7, 1.86, TARMAC)),

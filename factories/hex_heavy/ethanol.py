@@ -9,7 +9,7 @@ from factories.hex_heavy.parts import plated, stack, windows
 from tools.threed.building_kit import ground
 from tools.threed.factory_kit import lattice_tower
 from tools.threed.plot import (
-    box, ladder, lathe, limb, palings, plate, wall_sign)
+    COBBLE, SETTS, box, ladder, lathe, limb, palings, plate, wall_sign)
 from tools.threed.props import along, rect, shade, street_lamp, turned_frame
 from tools.threed.render import Model
 from tools.threed.solids import (
@@ -20,7 +20,6 @@ DIMS = (3, 3)
 FR = turned_frame(DIMS, 120)
 PLOT = (FR, 1.86, 1.86)
 
-COBBLE = (146, 152, 132)
 FLOOR = (112, 108, 106)
 KERB = (206, 206, 200)
 SHEET = (246, 250, 174)
@@ -318,7 +317,7 @@ def yard_pipes(model):
 def ethanol_plant():
     model = Model()
     ground(model, PLOT, yard(
-        FR, COBBLE, blotch=0.12, grain=0.55, setts=0.045, zones=(
+        FR, COBBLE, blotch=0.12, **SETTS, zones=(
             (-W - 0.05, W + 0.05, -W - 0.05, W + 0.05, KERB),)))
     add_face(model, [FR.world(s, p, 0.004) for s, p in rect(-W, W, -W, W)],
              FLOOR, outward=FR.world(0, 0, -1), shader=yard(

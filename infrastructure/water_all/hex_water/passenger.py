@@ -2,10 +2,11 @@
 behind them."""
 from __future__ import annotations
 
+from tools.threed.laid import slabs, slates
 from tools.threed.plot import on_wall, sashes
 from tools.threed.props import along, lifted, shade, vaulted
 from tools.threed.solids import Frame, add_block
-from tools.threed.textures import render_coat, roofing, sheeting, tin
+from tools.threed.textures import render_coat, sheeting, tin
 
 from .quay import IRON, Shore, quay
 
@@ -16,7 +17,7 @@ EAVE = 0.235
 
 
 def dock(model, fr: Frame, shore: Shore):
-    quay(model, fr, shore, (150, 138, 134), setts=0.05, blotch=0.14)
+    quay(model, fr, shore, (150, 138, 134), laid=slabs, blotch=0.14)
 
     def on_quay(m):
         for sign in (-1, 1):
@@ -35,7 +36,7 @@ def house(model, fr: Frame, sign):
     vaulted(model, fr, s0 - 0.03, s1 + 0.03, p0 - 0.035, p1 + 0.035,
             EAVE - 0.005, 0.085, None, ROOF, z0=EAVE, n=8,
             wall_colour=shade(ROOF, 0.6),
-            tiles=lambda f, c: roofing(f, c, course=0.04, tab=0.05, vary=0.2))
+            tiles=slates)
     mid = (s0 + s1) / 2
     kw = dict(cols=2, rows=1, glass=PANE, frame=(196, 192, 170))
     sashes(model, fr, "p", p0, (mid - 0.12, mid + 0.12), 0.085, 0.09, 0.09,
