@@ -45,7 +45,7 @@ at = [-1.5, -14]
 wide = 61
 deep = 34
 high = 10
-roof = {slope = [[8, 17], [19, 29]]}
+roof = {laid = "shingles", slope = [[8, 17], [19, 29]]}
 timber = {apart = 6, rows = 5, paint = "roof"}
 
 [IND_03_15.palings]

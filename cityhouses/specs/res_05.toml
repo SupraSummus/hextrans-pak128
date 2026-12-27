@@ -273,7 +273,7 @@ wide = 50
 windows = {front = [7, 19, 41], back = [21], right = false, faces = false, reveal = "black"}
 windows_square = {right = [6, 19, 32], back = [30, 43], reveal = "black"}
 door = {front = [29]}
-roof = {sheets = false}
+roof = {laid = "slates"}
 
 [RES_05_09]
 like = "RES_01_10"
@@ -491,7 +491,7 @@ at = [-13.5, 14.5]
 wide = 29
 deep = 21
 high = 15
-roof = {kind = "shed", side = "front", high = 7}
+roof = {kind = "shed", side = "front", high = 7, laid = "tiles"}
 
 [RES_05_16.annex_front]
 at = "front left"
@@ -526,7 +526,7 @@ at = [22.5, -11]
 wide = 5
 deep = 14
 high = 12
-roof = {kind = "shed", side = "right", high = 5}
+roof = {kind = "shed", side = "right", high = 5, laid = "tiles"}
 
 [RES_05_17]
 like = "RES_00_20"
@@ -549,7 +549,7 @@ deep = 43
 windows = {faces = [6, 18, 44, 56], sides = false, reveal = "black"}
 windows_sides = false
 door = {front = 1, paint = "slate"}
-roof = {high = 10, sheets = false}
+roof = {high = 10, laid = "slates"}
 ledge = {paint = "plinth", low = -6, high = 3, floors = "ground"}
 
 [RES_05_18]
@@ -1033,6 +1033,7 @@ plinth = 5
 windows = {faces = 1, wide = 47, low = 0, high = 5, paint = "olive"}
 windows_black = {faces = 1, wide = 45, low = 5, high = 14, paint = "grey"}
 deck = "olive"
+laid = "flags"
 parapet = {paint = "olive", high = 4}
 windows_lit = {faces = [4, 12, 20, 30, 36, 43], wide = 3, low = 5, high = 14, paint = "cream"}
 pilasters = {faces = [8, 16, 25, 33], wide = 2.5, paint = "wall"}

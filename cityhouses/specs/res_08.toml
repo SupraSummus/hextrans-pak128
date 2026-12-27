@@ -93,7 +93,7 @@ wide = 15
 deep = 34
 foot = 16
 high = 2
-roof = {kind = "hip", gables = ["right"], slope = [[17, 11]]}
+roof = {kind = "hip", gables = ["right"], slope = [[17, 11]], laid = "shingles"}
 
 [RES_08_11]
 ground = "grass"
@@ -337,7 +337,7 @@ windows = {sides = 1, wide = 6, low = 3, high = 10, rim = "frame", curtain = "wh
 windows_upper = {like = "windows", sides = false, front = [26], back = [24], wide = 10, floors = "upper"}
 windows_ground = {like = "windows", sides = false, faces = [30], low = 5, high = 12, floors = "ground"}
 door = {faces = [22], paint = "brown", wide = 5, high = 12}
-roof = {kind = "hip", high = 9}
+roof = {kind = "hip", high = 9, laid = "shingles"}
 
 [RES_08_21.house]
 at = [-21.5, 4]
@@ -348,7 +348,7 @@ storey = 17
 plinth = 6
 high = 52
 windows = {right = [7], left = [35], faces = [6], wide = 6, low = 3, high = 10, rim = "frame", curtain = "white"}
-roof = {kind = "hip", high = 9}
+roof = {kind = "hip", high = 9, laid = "shingles"}
 
 [RES_08_31]
 like = "RES_05_21"
@@ -550,6 +550,7 @@ windows.reveal = "black"
 windows_ground = {front = [8, 13, 50, 56], low = 2, high = 8, rim = "asphalt", floors = "ground", reveal = "black"}
 door = {faces = 1, wide = 26, low = -7, high = 11, paint = "stone"}
 deck = "tile"
+laid = "flags"
 parapet = {paint = "iron", high = 4}
 
 [RES_08_45.terrace]
@@ -567,6 +568,7 @@ windows.high = 10
 windows.rim = "slabs"
 windows.reveal = "black"
 deck = "tile"
+laid = "flags"
 parapet = {paint = "iron", high = 4}
 on = "house"
 

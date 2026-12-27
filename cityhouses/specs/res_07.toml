@@ -40,7 +40,7 @@ wide = 17
 deep = 36
 high = 20
 windows = {faces = [6], sides = [8], wide = 6, low = 9, high = 17, rim = "rim", curtain = "white"}
-roof = {kind = "hip", gables = ["front"], high = 4}
+roof = {kind = "hip", gables = ["front"], high = 4, laid = "shingles"}
 stripe = {paint = "pale_grey", low = 0, high = 3}
 
 [RES_07_02.house]
@@ -50,7 +50,7 @@ deep = 18
 high = 20
 windows = {faces = [30], sides = 1, wide = 6, low = 8, high = 16, rim = "rim", curtain = "white"}
 windows_front = {front = 1, low = 3, high = 17, paint = "moss"}
-roof = {kind = "hip", gables = ["right"], high = 4}
+roof = {kind = "hip", gables = ["right"], high = 4, laid = "shingles"}
 stripe = {paint = "pale_grey", low = 0, high = 3}
 
 [RES_07_03]
@@ -78,7 +78,7 @@ high = 20
 windows = {right = [29], left = [4], faces = 1, wide = 6, low = 6, high = 13, rim = "frame", curtain = "white"}
 windows_wide = {like = "windows", right = [9], left = [23], faces = false, wide = 10, low = 5}
 door = {right = [20], left = [12], paint = "brown", high = 15}
-roof = {along = "deep", high = 17}
+roof = {laid = "shingles", along = "deep", high = 17}
 
 [RES_07_04]
 like = "RES_01_10"
@@ -98,7 +98,7 @@ dark_red = [170, 0, 0]
 at = [-15, -0.5]
 wide = 26
 windows = {right = [7], reveal = "black"}
-roof = {high = 16}
+roof = {laid = "shingles", high = 16}
 brick = {paint = "pale_grey", share = 0.3}
 gable = false
 ledge = false
@@ -139,7 +139,7 @@ high = 6
 windows = {sides = 1, wide = 15, low = 0, high = 10, paint = "dark_black"}
 windows_sides = {sides = 3, wide = 3, low = 2, high = 15, paint = "pale_grey"}
 windows_ends = {faces = 1, wide = 6, low = 1, high = 6}
-roof = {high = 22}
+roof = {laid = "tiles", high = 22}
 
 [RES_07_05.house]
 like = "wing"
@@ -353,7 +353,7 @@ windows.panes = 1
 windows.shutters = "red"
 windows.reveal = "black"
 door = {front = [4], paint = "moss", wide = 5, high = 14}
-roof = {high = 15}
+roof = {laid = "shingles", high = 15}
 brick = {paint = "brick", share = 0.3}
 
 [RES_07_10.wing]
@@ -362,7 +362,7 @@ wide = 28
 deep = 32
 high = 19
 paint = "brick"
-roof = {high = 10}
+roof = {laid = "shingles", high = 10}
 brick = {paint = "brick", share = 0.3}
 
 [RES_07_11]
@@ -483,7 +483,7 @@ windows.panes = 1
 windows.shutters = "wine"
 windows.reveal = "black"
 door = {right = [7], paint = "brown", wide = 5, high = 14}
-roof = {high = 4}
+roof = {high = 4, laid = "shingles"}
 ledge = {paint = "plinth", low = 0, high = 5}
 
 [RES_07_13.wing]
@@ -499,7 +499,7 @@ windows.high = 18
 windows.rim = "slabs"
 windows.panes = 1
 windows.shutters = "wine"
-roof = {along = "deep", high = 8}
+roof = {along = "deep", high = 8, laid = "shingles"}
 ledge = {paint = "plinth", low = 0, high = 5}
 
 [RES_07_14]

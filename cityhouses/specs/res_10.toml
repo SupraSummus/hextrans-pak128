@@ -304,7 +304,7 @@ windows = {sides = 1, wide = 6, low = 3, high = 10, rim = "frame", curtain = "wh
 windows_top = {like = "windows", sides = false, faces = [28], wide = 10, floors = "top"}
 windows_ground = {like = "windows", sides = false, faces = [33], floors = "ground"}
 door = {faces = [23], paint = "moss", wide = 5}
-roof = {kind = "hip", high = 7}
+roof = {kind = "hip", high = 7, laid = "shingles"}
 
 [RES_10_15.wing]
 at = [-22, -12.5]
@@ -315,7 +315,7 @@ storey = 18
 plinth = 4
 high = 34
 windows = {right = [6], left = [28], faces = [6], wide = 6, low = 3, high = 10, rim = "frame", curtain = "white"}
-roof = {kind = "hip", high = 8}
+roof = {kind = "hip", high = 8, laid = "shingles"}
 
 [RES_10_16]
 like = "RES_05_16"
@@ -364,6 +364,7 @@ windows.rim = "frame"
 windows.reveal = "black"
 door = {front = 1, paint = "asphalt", wide = 5, high = 13, rim = "iron"}
 deck = "deck"
+laid = "flags"
 
 [RES_10_17.upper]
 shape = [[-31, 9.5], [-15, 5], [-1, -4], [11, -14.5], [11, -32.5], [-25, -32.5], [-31, -26.5]]
@@ -371,6 +372,7 @@ high = 18
 windows_wide = {0 = 1, 1 = 1, 2 = 1, wide = 16, low = 2, high = 12, panes = 5, posts = "iron"}
 windows = {4 = 3, 5 = 3, wide = 2.5, low = 5, high = 12, rim = "frame"}
 deck = "roof"
+laid = "smooth"
 on = "house"
 
 [RES_10_17.upper_right]
@@ -380,6 +382,7 @@ shape = [
 high = 18
 windows = {3 = [8, 17], 5 = 1, wide = 2.5, low = 5, high = 12, rim = "frame", reveal = "black"}
 deck = "roof"
+laid = "smooth"
 on = "house"
 
 [RES_10_17.chair]
@@ -581,7 +584,7 @@ wide = 17
 foot = 14
 high = -3
 paint = "wall_brown"
-roof = {kind = "hip", high = 7, paint = "olive"}
+roof = {kind = "hip", high = 7, paint = "olive", laid = "shingles"}
 
 [RES_10_22]
 like = "RES_03_22"
@@ -632,6 +635,7 @@ at = [2.5, 0.5]
 wide = 33
 high = 10
 windows = {front = [4, 9, 22, 28], right = [4, 9, 20, 28], wide = 4, low = 1, high = 8, lit = 0.4}
+laid = "smooth"
 roof = {kind = "flat", eaves = 1, high = 4, trim = "slate"}
 on = "house"
 
@@ -694,6 +698,7 @@ windows_passage.deep = 10
 windows_passage.paint = "tan"
 windows_passage.floors = [0, 4]
 deck = "tile"
+laid = "flags"
 rail = {paint = "black"}
 
 [RES_10_29.wing]
@@ -719,6 +724,7 @@ windows_loggia.paint = "tan"
 windows_loggia.floors = [0, 3]
 balconies = {right = 1, wide = 15, high = 5, out = 1, apart = 2, paint = "black", floors = [0, 3]}
 deck = "tile"
+laid = "flags"
 rail = {paint = "black"}
 
 [RES_10_29.penthouse]
@@ -737,6 +743,7 @@ deep = 60
 high = 17
 door = {front = 1, wide = 11, high = 13, paint = "garage", rim = "rim"}
 deck = "tile"
+laid = "flags"
 rail = {paint = "black"}
 
 [RES_10_29.bay]
@@ -747,6 +754,7 @@ foot = 59
 high = 16
 windows = {front = [5, 11], left = 6, wide = 4, low = 4, high = 10, rim = "rim", reveal = "black"}
 deck = "tile"
+laid = "flags"
 rail = {paint = "black"}
 
 [RES_10_30]

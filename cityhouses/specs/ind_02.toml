@@ -69,7 +69,7 @@ dark_slate = [105, 95, 90]
 at = [-9.5, 2.5]
 wide = 17
 high = 21
-roof = {kind = "hip", high = 18, eaves = 3}
+roof = {kind = "hip", high = 18, eaves = 3, laid = "shingles"}
 stripe = {paint = "black", low = 8, high = 9}
 
 [IND_02_15]
@@ -94,7 +94,7 @@ windows_attic = {right = [16, 36], left = 2, wide = 9, low = 15, high = 18, pain
 windows_wide = {right = [16, 36], left = 2, wide = 8, high = 9, paint = "rust"}
 door_ends = {right = [2, 50], left = 2, faces = [28], paint = "wood", wide = 1, high = 30}
 windows_ends = {faces = 1, wide = 12, low = 18, panes = 6, posts = "iron"}
-roof = {along = "deep", high = 10, sheets = true, trim = "rim"}
+roof = {along = "deep", high = 10, laid = "sheets", trim = "rim"}
 
 [IND_02_15.house]
 at = [-16.5, 2.5]
@@ -102,4 +102,4 @@ wide = 29
 deep = 49
 high = 30
 windows = {faces = 1, wide = 12, low = 19, panes = 6, posts = "iron"}
-roof = {along = "deep", high = 8, sheets = true, trim = "rim"}
+roof = {along = "deep", high = 8, laid = "sheets", trim = "rim"}

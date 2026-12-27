@@ -189,6 +189,7 @@ olive = [130, 112, 85]
 shape = [[-29, 11], [-18, 11], [-29, -27]]
 high = 150
 deck = "wall"
+laid = "smooth"
 grid = {wide = 6, high = 8, paint = "joint"}
 
 [COM_11_45.turned]
@@ -242,6 +243,7 @@ paint = "white"
 shape = [[6, -34], [-2, -37], [-12, -36], [-20, -30], [-26, -21], [-28, -11], [-24, -3]]
 high = 156
 deck = "deck"
+laid = "smooth"
 grid = {paint = "joint", wide = 6, high = 8}
 
 [COM_11_48.house]
@@ -251,6 +253,7 @@ wide = 43
 foot = 12
 high = 114
 deck = "deck"
+laid = "smooth"
 grid = {paint = "joint", wide = 6, high = 8}
 
 [COM_11_48.wing]

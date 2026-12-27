@@ -59,7 +59,7 @@ deep = 24
 high = 9
 windows = {all = 3, wide = 5, low = 1, high = 8, rim = "frame"}
 windows_attic = {faces = 2, wide = 3, low = 11, high = 19, rim = "frame"}
-roof = {along = "deep", high = 18, eaves = 2}
+roof = {laid = "shingles", along = "deep", high = 18, eaves = 2}
 gable = {paint = "attic"}
 chimney = {at = [3, 4], wide = 3, high = 18, paint = "soot"}
 
@@ -305,7 +305,7 @@ deep = 10
 foot = 14
 high = 1
 paint = "post"
-roof = {kind = "hip", gables = ["back"], slope = [[11, 9]]}
+roof = {kind = "hip", gables = ["back"], slope = [[11, 9]], laid = "tiles"}
 
 [RES_03_16.beam]
 at = [[-30, 26], "front right", [28, -26]]

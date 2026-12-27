@@ -41,7 +41,7 @@ from pathlib import Path
 import numpy as np
 
 from cityhouses.bodies import (
-    ROWS, SIDES, bodies, each_body, gravel, stem)
+    ROWS, SIDES, bodies, each_body, flags, gravel, smooth, stem)
 from tools.threed import city, city_things, named
 from tools.threed.building_kit import APRON, WHITEST
 from tools.threed.city import PX, UP
@@ -163,6 +163,7 @@ LAID = {            # how it looks, and whether it is paving
     "dirt": (yard, False),
     "grass": (partial(yard, grain=0.35), False),
     "gravel": (gravel, False),
+    "flags": (flags, False), "smooth": (smooth, False),
     "water": (frozen, False)}
 
 

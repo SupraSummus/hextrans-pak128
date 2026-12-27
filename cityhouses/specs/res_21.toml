@@ -26,7 +26,7 @@ storey = 14
 windows = {front = 1, wide = 5, low = 28, high = 36, floors = "top"}
 door = {sides = 8, paint = "glass", wide = 0.9, high = 28}
 door_back = {back = 1, paint = "glass", wide = 12, high = 18}
-roof = {along = "deep", high = 26, eaves = 2.5, sheets = true}
+roof = {along = "deep", high = 26, eaves = 2.5, laid = "sheets"}
 
 [RES_21_03.annex]
 at = [-4, 9.5]
@@ -36,4 +36,4 @@ high = 23
 door = {front = 1, paint = "glass", wide = 11, high = 16, rim = "post"}
 windows = {front = [5, 28], wide = 6, high = 14, rim = "post", panes = 2}
 door_sides = {sides = 2, paint = "glass", wide = 0.9, high = 22}
-roof = {kind = "shed", side = "front", high = 6, paint = "tan", sheets = true}
+roof = {kind = "shed", side = "front", high = 6, paint = "tan", laid = "sheets"}

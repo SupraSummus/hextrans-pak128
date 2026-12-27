@@ -60,7 +60,7 @@ deep = 20
 high = 17
 windows = {faces = 1, wide = 6, low = 5, high = 12, rim = "frame", curtain = "white"}
 door = {right = [6], left = [15], paint = "brown", high = 16}
-roof = {along = "deep", high = 11}
+roof = {laid = "shingles", along = "deep", high = 11}
 
 [RES_11_04.house]
 at = "back right"
@@ -69,7 +69,7 @@ deep = 28
 high = 17
 windows = {right = [21], left = [6], faces = 1, wide = 6, low = 5, high = 12, rim = "frame", curtain = "white"}
 windows_wide = {like = "windows", right = [7], left = [20], faces = false, wide = 10}
-roof = {along = "deep", high = 4}
+roof = {laid = "shingles", along = "deep", high = 4}
 
 [RES_11_04.wing_left]
 like = "house"
@@ -220,7 +220,7 @@ windows_attic.high = 19
 windows_attic.paint = "lilac"
 windows_attic.panes = 2
 windows_attic.posts = "frame"
-roof = {along = "deep", slope = [[15, 8]], eaves = 2.5}
+roof = {laid = "tiles", along = "deep", slope = [[15, 8]], eaves = 2.5}
 stripe = {paint = "trim", low = 11, high = 13}
 
 [RES_11_13]
@@ -387,7 +387,7 @@ deep = 60
 high = 6
 windows = {front = [12], back = [11], low = 3, high = 15, rim = "black"}
 windows_ends = {faces = 1, low = 31, rim = "pink"}
-roof = {along = "deep", high = 46, eaves = 2.5}
+roof = {laid = "shingles", along = "deep", high = 46, eaves = 2.5}
 
 [RES_11_20]
 like = "RES_07_24"
@@ -399,7 +399,7 @@ paints = {wall = [165, 95, 65], tan = [188, 188, 195], wine = [90, 45, 28], roof
 hedge = {at = [-1, 0], wide = 60, deep = 60, high = 4, sides = ["front", "left"]}
 path = {at = [-3, 22.5], wide = 55, deep = 8, paint = "asphalt"}
 tree = {at = [-26, 10], high = 30}
-house = {at = [7, -8], storeys = 3, high = 48}
+house = {at = [7, -8], storeys = 3, high = 48, roof = {laid = "tiles"}}
 aerial = {foot = 56}
 
 [RES_11_21]
@@ -731,6 +731,7 @@ windows_ground.high = 4
 windows_ground.paint = "brown"
 windows_ground.floors = "ground"
 roof.kind = "half-hip"
+roof.laid = "tiles"
 roof.along = "deep"
 roof.high = 22
 roof.clip = 0.7
@@ -746,6 +747,7 @@ plinth = 5
 windows = {faces = [2, 14, 26], wide = 3, low = 2, rim = "dark_rust"}
 windows_narrow = {right = 2, left = [6, 16], wide = 3, low = 2, high = 8}
 roof.kind = "half-hip"
+roof.laid = "tiles"
 roof.high = 18
 roof.clip = 0.8
 roof.dormers = {front = 3, wide = 6, high = 4, inset = 4, paint = "dark_rust", back = 3}

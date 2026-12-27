@@ -72,7 +72,7 @@ wide = 40
 high = 20
 windows = {faces = 1, wide = 17, low = 1, high = 18, paint = "dark_rust"}
 windows_sides = {sides = 3, wide = 7, low = 8, high = 18, panes = 2, posts = "tan", reveal = "black"}
-roof = {along = "deep", high = 9, sheets = true}
+roof = {along = "deep", high = 9, laid = "sheets"}
 brick = {paint = "olive", share = 0.3}
 
 [IND_01_06]
@@ -167,7 +167,7 @@ windows_ends = {faces = [14, 34], wide = 9, low = 16, high = 19, paint = "slabs"
 windows_wide = {faces = [14, 34], wide = 8, high = 9, paint = "wall"}
 windows_sides = {sides = 1, wide = 12, low = 19, panes = 6, posts = "moss"}
 door_post = {right = [2], left = [26], paint = "post", wide = 1.2, high = 30}
-roof = {high = 9, sheets = true, trim = "rim"}
+roof = {high = 9, laid = "sheets", trim = "rim"}
 
 [IND_01_15.wing]
 at = [1.5, -16]
@@ -178,7 +178,7 @@ storey = 9
 high = 30
 windows = {sides = 1, wide = 12, low = 0, floors = "top", panes = 6, posts = "moss"}
 door = {right = [28], left = [0], paint = "post", wide = 1.2, high = 30}
-roof = {high = 9, sheets = true, trim = "rim"}
+roof = {high = 9, laid = "sheets", trim = "rim"}
 
 [IND_01_16]
 ground = "cobbles"
@@ -241,7 +241,7 @@ high = 26
 timber = {apart = 8, rows = 12, paint = "timber"}
 windows = {right = [14, 22], back = 1, left = 2, wide = 4, low = 16, high = 22, rim = "timber", reveal = "black"}
 door = {right = [5], paint = "timber"}
-roof = {kind = "gable", along = "deep", high = 12}
+roof = {kind = "gable", along = "deep", high = 12, laid = "shingles"}
 chimney = {at = [0, -13], high = 22, wide = 5}
 
 [IND_01_20]

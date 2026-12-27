@@ -62,7 +62,7 @@ round = true
 at = [-1, 16.5]
 wide = 12
 high = 42
-roof = {kind = "hip", slope = [[6, 14]]}
+roof = {kind = "hip", slope = [[6, 14]], laid = "tiles"}
 
 [RES_15_15]
 like = "RES_14_15"

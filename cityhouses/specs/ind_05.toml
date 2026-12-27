@@ -282,7 +282,7 @@ windows = {sides = 1, wide = 20, low = 0, high = 24}
 door = {faces = 20, paint = "glass", wide = 0.8, high = 16}
 windows_square = {front = [7, 20, 34, 48], back = 4, wide = 6, low = 5, high = 13, paint = "brown"}
 windows_sides = {sides = 1, wide = 14, low = -1, high = 13, paint = "khaki", rim = "dark_black"}
-roof = {high = 5, sheets = true}
+roof = {high = 5, laid = "sheets"}
 
 [IND_05_10.wing]
 at = [-3, 0]
@@ -293,7 +293,7 @@ windows = {sides = 1, wide = 20, low = 0, high = 24}
 windows_sides = {sides = 1, wide = 14, low = -2, high = 14, paint = "dark_black"}
 door = {right = [6], left = [14], paint = "cream", wide = 7, high = 10}
 door_yellow = {right = 1, left = [8], paint = "yellow", wide = 5, high = 10}
-roof = {high = 6, sheets = true}
+roof = {high = 6, laid = "sheets"}
 
 [IND_05_10.wing_back]
 like = "wing"
@@ -612,7 +612,7 @@ plinth = 4
 windows = {faces = [9, 28], sides = [6, 20, 36, 50], abreast = 2, wide = 2, low = 2, high = 10, reveal = "brown"}
 door = {sides = [13, 43], wide = 5, high = 11, paint = "band"}
 stripe = {low = 13, high = 14, paint = "band"}
-roof = {kind = "hip", high = 18, eaves = 3}
+roof = {kind = "hip", high = 18, eaves = 3, laid = "tiles"}
 
 [IND_05_17]
 ground = "cobbles"
@@ -620,7 +620,7 @@ sand = {at = "back right", wide = 35, deep = 29}
 hedge = {high = 11, sides = ["back", "right"]}
 canopy = {kind = "slab", at = [-5, 28], wide = 40, deep = 5, foot = 14, high = 2, paint = "white"}
 pipe = {kind = "post", at = [[-20, -9], [9, -12]], wide = 1.5, high = 46, paint = "red"}
-wing = {at = [-8, -5], wide = 28, deep = 14, high = 28, roof = {kind = "gable", high = 11}}
+wing = {at = [-8, -5], wide = 28, deep = 14, high = 28, roof = {kind = "gable", high = 11, laid = "tiles"}}
 
 [IND_05_17.paints]
 cobbles = [160, 160, 155]
@@ -667,7 +667,7 @@ deep = 25
 high = 26
 windows = {faces = 9, sides = 3, wide = 4, low = 1, high = 13, rim = "olive"}
 stripe = {low = 21, high = 26, paint = "cream"}
-roof = {kind = "gable", high = 9}
+roof = {kind = "gable", high = 9, laid = "tiles"}
 chimney = {at = [[-18, 0], [1, -9], [23, 6]], high = 26, wide = 3, paint = "iron"}
 
 [IND_05_18]
@@ -881,7 +881,7 @@ windows_top.rim = "frame"
 windows_top.floors = "top"
 door = {front = [25], wide = 8, high = 13, paint = "frame"}
 door_gate = {right = [12], wide = 20, high = 15, paint = "slabs", rim = "frame"}
-roof = {kind = "gable", along = "deep", high = 12, sheets = true}
+roof = {kind = "gable", along = "deep", high = 12, laid = "sheets"}
 
 [IND_05_22]
 ground = "cobbles"

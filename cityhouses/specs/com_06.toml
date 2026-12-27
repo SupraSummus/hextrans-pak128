@@ -203,7 +203,7 @@ deep = 31
 high = 21
 windows = {right = [12], left = 1, wide = 10, low = 6, high = 14}
 door = {front = 2, wide = 9, high = 13, paint = "stone"}
-roof = {kind = "hip", high = 9, eaves = 3}
+roof = {kind = "hip", high = 9, eaves = 3, laid = "tiles"}
 
 [COM_06_06.office]
 kind = "body"
@@ -254,7 +254,7 @@ house = {storeys = 3, storey = 18}
 
 [COM_06_12]
 ground = "cobbles"
-annex = {at = [18, -4], wide = 17, deep = 20, high = 16, roof = {kind = "gable", high = 8}}
+annex = {at = [18, -4], wide = 17, deep = 20, high = 16, roof = {kind = "gable", high = 8, laid = "tiles"}}
 wall = {at = [0, -13], deep = 37, sides = ["right", "back"], high = 12, paint = "grey"}
 boxes = {kind = "block", at = [4, -16], wide = 12, deep = 10, high = 19, paint = "red"}
 boxes_green = {like = "boxes", at = [19, -24], high = 15, paint = "green"}
@@ -287,14 +287,14 @@ windows_low.high = 10
 windows_low.rim = "rust"
 windows_low.paint = "asphalt"
 door = {front = [16], high = 13, paint = "rust"}
-roof = {kind = "gable", high = 15}
+roof = {kind = "gable", high = 15, laid = "tiles"}
 
 [COM_06_12.wing]
 at = "left"
 wide = 25
 deep = 16
 high = 29
-roof = {kind = "gable", along = "deep", high = 16}
+roof = {kind = "gable", along = "deep", high = 16, laid = "tiles"}
 
 [COM_06_12.sign]
 side = "right"

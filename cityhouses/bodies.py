@@ -22,7 +22,7 @@ from tools.threed.panes import SomeLit, panes
 from tools.threed.snow import sweep
 from tools.threed.solids import Frame, add_block, add_face
 from tools.threed.special_colours import grained
-from tools.threed.textures import cloud, roofing
+from tools.threed.textures import cloud
 
 RIM = 1.0
 # The centre of a pixel often falls on the edge of a window: on one side it
@@ -30,6 +30,7 @@ RIM = 1.0
 TIE = 0.01
 SIDES = ("front", "right", "back", "left")
 CORNERS = ("front left", "front right", "back right", "back left")
+GRAIN = 24              # of a roof, from the darkest speck to the palest
 # The walls of a round body.
 DRUM = ("1", "2", "right", "4", "5", "back", "7", "8", "left", "10", "11",
         "front")
@@ -127,17 +128,56 @@ def cut(poly, depth):
 
 # --- What roofs and walls look like ------------------------------------------
 
+def speckled(colour, k, sx, sy):
+    """`colour` times `k`, grained as much where it is dark as where it is
+    pale."""
+    n = hash_noise01(sx.astype(np.uint32), sy.astype(np.uint32)) - 0.5
+    return grained(colour, k + GRAIN * n / max(*colour, GRAIN)), \
+        np.ones(len(n), bool)
+
+
+def courses(p, wz, high):
+    """The number of each course, `high` along the slope, and how far up it."""
+    row, up = np.divmod(np.abs(p) / PX + wz / UP, high)
+    return row.astype(np.uint32), up / high
+
+
+def pitched(shader):
+    """For a slope, whose courses lie as close however steep it is."""
+    shader.wants_z = True
+    return shader
+
+
 def slates(fr: Frame, colour):
     """Small ones, whose courses hardly show from afar."""
-    colour = np.array(colour, float)
-
-    def shader(wx, wy, sx, sy):
+    def shader(wx, wy, sx, sy, wz):
         s, p = fr.local(wx, wy)
-        n = hash_noise01(sx.astype(np.uint32), sy.astype(np.uint32))
-        k = 0.88 + 0.1 * n + 0.1 * cloud(s, p, 0.3)
-        k[np.abs(p) / 0.04 % 1 > 0.7] *= 0.93
-        return grained(colour, k), np.ones(len(s), bool)
-    return shader
+        k = 0.93 + 0.1 * cloud(s, p, 0.3)
+        k[courses(p, wz, 3)[1] > 0.7] *= 0.93
+        return speckled(colour, k, sx, sy)
+    return pitched(shader)
+
+
+def tiles(fr: Frame, colour):
+    """Large ones: every course throws a shadow on the next."""
+    def shader(wx, wy, sx, sy, wz):
+        s, p = fr.local(wx, wy)
+        k = 1 + 0.1 * cloud(s, p, 0.3)
+        k[courses(p, wz, 4.5)[1] > 0.65] *= 0.7
+        return speckled(colour, k, sx, sy)
+    return pitched(shader)
+
+
+def shingles(fr: Frame, colour):
+    """Of wood or stone, or old tiles, no two alike."""
+    def shader(wx, wy, sx, sy, wz):
+        s, p = fr.local(wx, wy)
+        row, up = courses(p, wz, 3)
+        one = np.floor(s / (2 * PX) + 0.4 * (row % 3) + 99).astype(np.uint32)
+        k = 0.82 + 0.4 * hash_noise01(one, row)
+        k[up > 0.65] *= 0.85
+        return speckled(colour, k, sx, sy)
+    return pitched(shader)
 
 
 def sheets(fr: Frame, colour):
@@ -157,13 +197,27 @@ def sheets(fr: Frame, colour):
 
 def gravel(fr: Frame, colour):
     """A flat roof of tar and gravel, worn and stained."""
-    colour = np.array(colour, float)
-
     def shader(wx, wy, sx, sy):
         s, p = fr.local(wx, wy)
-        n = hash_noise01(sx.astype(np.uint32), sy.astype(np.uint32))
-        k = 0.72 + 0.32 * cloud(s, p, 8 * PX) + 0.24 * n
-        return grained(colour, k), np.ones(len(s), bool)
+        return speckled(colour, 0.84 + 0.32 * cloud(s, p, 8 * PX), sx, sy)
+    return shader
+
+
+def flags(fr: Frame, colour):
+    """A terrace of square ones with dark joints."""
+    def shader(wx, wy, sx, sy):
+        s, p = fr.local(wx, wy)
+        k = 1.05 + 0.1 * cloud(s, p, 8 * PX)
+        k[(s / PX % 4 < 1) | (p / PX % 4 < 1)] *= 0.75
+        return speckled(colour, k, sx, sy)
+    return shader
+
+
+def smooth(fr: Frame, colour):
+    """Sheet metal or glass, that the weather has hardly stained."""
+    def shader(wx, wy, sx, sy):
+        k = 0.95 + 0.1 * cloud(*fr.local(wx, wy), 8 * PX)
+        return grained(colour, k), np.ones(len(k), bool)
     return shader
 
 
@@ -179,6 +233,9 @@ def rafters(fr: Frame, colour, pitch, under):
         rgb = np.where(on[:, None], colour, colour if under is None else under)
         return rgb * (0.88 + 0.24 * n)[:, None], on | (under is not None)
     return shader
+
+
+ROOFS = {f.__name__: f for f in (slates, tiles, shingles, sheets)}
 
 
 def framed(u, h, length, low, across, up, brace):
@@ -603,7 +660,7 @@ class Roof:
     gables: list
     colour: tuple
     clips: list = ()
-    sheets: bool = False
+    laid: str = "slates"
     rafters: tuple = None
     trim: tuple = None
     verge: tuple = None
@@ -654,7 +711,7 @@ class Roof:
     def tiles(self, along: Frame):
         if self.rafters:
             return rafters(along, self.colour, *self.rafters)
-        return (sheets if self.sheets else slates)(along, self.colour)
+        return ROOFS[self.laid](along, self.colour)
 
     def gable(self, body, i, side: Wall, wall: Wall, slopes, ds, hs) -> None:
         """The `wall` up to the roof, whose edge is over the `side`."""
@@ -719,7 +776,7 @@ class Roof:
         wide, out = half + 0.012, front + 0.015
         if n:
             face([(-wide, out, eave), (wide, out, eave), (wide, back, ridge),
-                  (-wide, back, ridge)], colour, roofing(rf, colour))
+                  (-wide, back, ridge)], colour, self.tiles(rf))
         for s in (-1, 1):
             face([(0, front, low), (s * half, front, low),
                   (s * half, front, eave), (0, front, eave if n else ridge)],
@@ -731,7 +788,7 @@ class Roof:
                 face([(s * wide, out, eave - 0.01),
                       (s * wide, back, eave - 0.01), (0, back, ridge),
                       (0, out, ridge)], colour,
-                     roofing(Frame(rf.v, rf.world(at, 0, 0)[:2]), colour))
+                     self.tiles(Frame(rf.v, rf.world(at, 0, 0)[:2])))
         part = half / max(n, 1)
         pane = (0.3 if n else 0.55) * part
         for i in range(max(n, 1)):
@@ -937,19 +994,20 @@ def flat(body: Body, kind, paint, *, eaves=None, high=2, trim=None):
     if eaves is None:
         return
     a, b, top = body.wide / 2 + eaves, body.deep / 2 + eaves, body.top + high
-    for low, up, one in (
-            (body.top - 0.5, top, body.colour(trim) if trim else paint),
-            (top, top + 0.2, paint)):
-        body.box(2 * a, 2 * b, low, up, one, [[body.a - a, body.b - b]])
+    body.box(2 * a, 2 * b, body.top - 0.5, top,
+             body.colour(trim) if trim else paint, [[body.a - a, body.b - b]])
+    body.face([((body.a + s * a, body.b + t * b), top + 0.1)
+               for s, t in ((-1, -1), (1, -1), (1, 1), (-1, 1))],
+              paint, ((body.a, body.b), 0), body.laid(body.fr, paint))
 
 
 def sloping(body: Body, kind, paint, *, eaves=1.5, high=None, slope=None,
-            along="wide", side=None, gables=None, clip=0.5, sheets=False,
+            along="wide", side=None, gables=None, clip=0.5, laid="slates",
             rafters=None, under=None, trim=None, dormers=None):
     """It bends at each `[in, up]` of its `slope`, if one is given, and is
     flat over the last.  `gables` are the walls that go up to it, if not those
-    one expects.  It is of slates, of `sheets` of iron, or bare `rafters` so
-    far apart with a paint `under` them."""
+    one expects.  It is `laid` with one of the `ROOFS`, or bare `rafters` so far
+    apart with a paint `under` them."""
     across = along == "wide"
     if kind == "shed":
         own = [q for q in body.sides if q != side]
@@ -965,7 +1023,7 @@ def sloping(body: Body, kind, paint, *, eaves=1.5, high=None, slope=None,
     (deep, up), pitched = line[0], kind not in ("mansard", "dome")
     drop = up * eaves / (deep - eaves) if pitched and deep > 2 * eaves else 0
     out = body.look.roof = Roof([[0, -drop], *line], eaves, gables, paint,
-                                sheets=sheets)
+                                laid=laid)
     if kind == "half-hip":
         out.clips = [[i, clip * line[-1][1]] for i in gables]
     if rafters:

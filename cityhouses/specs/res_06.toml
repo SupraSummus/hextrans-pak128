@@ -189,7 +189,7 @@ sky = [110, 150, 230]
 at = [9, 7.5]
 windows = {front = [29], back = [6, 40], sides = [8, 34], left = false, faces = false, reveal = "black"}
 windows_square = {back = [29], sides = 1, rim = "step", left = false, reveal = "black"}
-roof = {sheets = false}
+roof = {laid = "slates"}
 
 [RES_06_08]
 ground = "grass"
@@ -605,7 +605,7 @@ windows.low = 2
 windows.high = 10
 windows.rim = "frame"
 door = {right = [6], left = [48], paint = "iron", wide = 5, rim = "frame"}
-roof = {kind = "hip", high = 14}
+roof = {kind = "hip", high = 14, laid = "shingles"}
 brick = {paint = "brown", share = 0.4}
 
 [RES_06_17.wing]
@@ -616,7 +616,7 @@ storeys = 2
 storey = 13.5
 plinth = 3
 windows = {faces = [28, 38, 48], sides = 2, wide = 5, low = 2, high = 10, rim = "frame"}
-roof = {kind = "hip", high = 16}
+roof = {kind = "hip", high = 16, laid = "shingles"}
 brick = {paint = "brown", share = 0.4}
 
 [RES_06_18]
@@ -1188,6 +1188,7 @@ high = 130
 windows = {front = 3, right = [27, 33, 39, 45, 51, 57], low = 7, high = 14, rim = "stone", reveal = "black"}
 ledge = {paint = "stone", out = 0.5, low = 23, high = 2, floors = "top"}
 stain = {}
+laid = "flags"
 
 [RES_06_39.wing]
 like = "house"
@@ -1377,14 +1378,14 @@ windows = {faces = [13, 53], low = 2, high = 10, paint = "lilac", rim = "slabs",
 door = {front = 1, paint = "khaki", wide = 12, high = 117}
 windows_front = {front = [36], low = 1, high = 11, paint = "lilac"}
 windows_sides = {sides = 1, low = 2, high = 10, rim = "slabs", shutters = "iron"}
-roof = {high = 14, sheets = true}
+roof = {high = 14, laid = "sheets"}
 
 [RES_06_44.head]
 at = [13, -3.5]
 wide = 18
 deep = 9
 high = 1
-roof = {along = "deep", high = 8, sheets = true}
+roof = {along = "deep", high = 8, laid = "sheets"}
 on = "house"
 
 [RES_06_47]
@@ -1442,6 +1443,7 @@ wide = 42
 high = 12
 windows = {faces = 1, wide = 28, low = 1, high = 9, panes = 9, posts = "frame"}
 windows_wide = {right = [18], left = [24], wide = 22, low = 0, high = 9, paint = "dark_black"}
+laid = "smooth"
 roof = {kind = "flat", eaves = 1}
 on = "house"
 
@@ -1478,7 +1480,7 @@ windows_ground.rim = "frame"
 windows_ground.floors = "ground"
 windows_ground.lit = 0.2
 door = {sides = [20, 32], paint = "slate", wide = 1, high = 174}
-roof = {along = "deep", high = 11, sheets = true}
+roof = {along = "deep", high = 11, laid = "sheets"}
 brick = {paint = "wall"}
 
 [RES_06_53]
@@ -1582,6 +1584,7 @@ windows_loggia = {faces = [12, 50], wide = 12, low = 0, high = 12, deep = 5, pai
 windows = {sides = [13, 21, 41, 49], wide = 4, low = 5, high = 12, rim = "frame", reveal = "black"}
 door = {front = 1, low = -11, high = 2, wide = 4, paint = "glass"}
 deck = "tiles"
+laid = "flags"
 parapet = {paint = "wall", high = 4}
 balconies = {faces = [12, 50], wide = 12, high = 5, out = 1, paint = "rail", apart = 3}
 windows_glass = {faces = [16, 54], wide = 4, low = 0, high = 12, reveal = "black"}
@@ -1590,6 +1593,7 @@ windows_glass = {faces = [16, 54], wide = 4, low = 0, high = 12, reveal = "black
 wide = 42
 high = 15
 windows = {faces = 1, wide = 28, low = 2, high = 10, panes = 9, posts = "frame"}
+laid = "smooth"
 roof = {kind = "flat", eaves = 1}
 on = "house"
 
