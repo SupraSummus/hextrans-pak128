@@ -85,7 +85,7 @@ def terminal(model, fr: Frame, floors, emblem=False):
     for k in range(floors):
         course(model, fr, ring, FIRST + STOREY * k - 0.02,
                FIRST + STOREY * k + 0.04, e=0.004)
-    course(model, fr, ring, top - 0.02, top + 0.085, e=0.022)
+    course(model, fr, ring, top - 0.02, top + 0.055, e=0.018)
     add_block(model, fr, -half, half, front - 0.02, front + 0.02, top,
               top + 0.02, WHITE)
     for s in (-0.31, 0.38):
@@ -259,14 +259,14 @@ def tower(model, fr: Frame):
     for s, p, w, h, n in ((-0.25, 0.3, 0.1, 0.58, 6), (0.34, 0.28, 0.05,
                                                         0.36, 4)):
         lattice_tower(model, fr, s, p, w, 0.014, h, RED, z0=top, levels=n,
-                      w=0.018)
+                      w=0.013)
         for k in range(1, n, 2):
             r = w + (0.014 - w) * k / n
             z = top + h * k / n
             for a, b in zip(rect(-r, r, -r, r), rect(-r, r, -r, r)[1:]
                             + [(-r, -r)]):
                 limb(model, fr, [(s + a[0], p + a[1], z),
-                                 (s + b[0], p + b[1], z)], 0.024, WHITE)
+                                 (s + b[0], p + b[1], z)], 0.018, WHITE)
     add_block(model, fr, 0.32, 0.36, 0.26, 0.3, 1.6, 1.66, WHITE)
     limb(model, fr, [(-0.25, 0.3, 1.8), (-0.25, 0.3, 1.9)], 0.02, BLACK)
     dish(model, fr, -0.25, 0.3, 1.88, -90, (150, 148, 152))
@@ -285,8 +285,9 @@ def control_room(model, fr: Frame, s, p):
     def layer(r0, z0, r1, z1, colour, **kw):
         ring_solid(model, fr, half_ring(s, p, r0), z0, half_ring(s, p, r1),
                    z1, colour, **kw)
-    layer(0.02, 0.46, 0.2, 0.66, (196, 198, 170))
-    layer(0.2, 0.66, 0.33, 0.9, (196, 198, 170))
+    coat = speckled(fr)
+    layer(0.02, 0.46, 0.2, 0.72, STONE, side_shader=coat)
+    layer(0.2, 0.72, 0.33, 0.9, STONE, side_shader=coat)
     layer(0.33, 0.9, 0.33, 1.0, (206, 204, 216), side_shader=sheeting(
         fr, (214, 212, 224), pitch=0.06, depth=0.3))
     layer(0.335, 1.0, 0.335, 1.02, (150, 74, 40))
@@ -294,8 +295,8 @@ def control_room(model, fr: Frame, s, p):
     layer(0.335, 1.12, 0.335, 1.14, (150, 74, 40))
     for a, b in half_ring(s, p, 0.33, 12):
         limb(model, fr, [(a, b, 1.0), (a, b, 1.13)], 0.018, (150, 74, 40))
-    layer(0.35, 1.14, 0.35, 1.19, STONE)
-    layer(0.35, 1.19, 0.2, 1.27, STONE)
+    layer(0.35, 1.14, 0.35, 1.19, STONE, side_shader=coat)
+    layer(0.35, 1.19, 0.2, 1.27, STONE, side_shader=coat, top_shader=coat)
 
 
 # --- Vehicles -----------------------------------------------------------------

@@ -104,10 +104,10 @@ def glass_factory():
                  (216, 214, 220))
     front = (-0.71, -0.395, -0.085, 0.225, 0.535)
     for z, at in ((0.69, front), (0.385, front), (0.085, front[:2])):
-        sashes(model, FR, "s", s1, at, 0.105, z, 0.155)
-        sashes(model, FR, "back p", p1, (0.02, -0.29), 0.105, z, 0.155)
-        sashes(model, FR, "back s", s0, front, 0.105, z, 0.155)
-        sashes(model, FR, "p", p0, (0.12, -0.3), 0.105, z, 0.155)
+        sashes(model, FR, "s", s1, at, 0.12, z, 0.14)
+        sashes(model, FR, "back p", p1, (0.02, -0.29), 0.12, z, 0.14)
+        sashes(model, FR, "back s", s0, front, 0.12, z, 0.14)
+        sashes(model, FR, "p", p0, (0.12, -0.3), 0.12, z, 0.14)
     gateway(model, FR, "s", s1, -0.125, 0.13, 0.25, leaf=(150, 86, 24))
     for p in (0.24, 0.62):
         gateway(model, FR, "s", s1, p, 0.3, 0.26)
@@ -191,13 +191,13 @@ def textile_factory():
         sashes(model, FR, "p", p0, np.linspace(-0.95, 0.5, 9), z0=sill,
                **slim)
         sashes(model, FR, "back p", end, (-1.0, -0.82, -0.64), z0=sill, **slim)
-        sashes(model, FR, "back p", p1, (0.09,), 1.0, sill + 0.09, 0.12,
-               cols=13, glass=WINDOW)
+        sashes(model, FR, "back p", p1, (0.09,), 1.0, sill + 0.08, 0.14,
+               cols=12, glass=WINDOW, bar=0.022)
         if k % 2:
             on_wall(model, FR, "s", s1, (-0.44, 0.01), 0.2, sill + 0.01,
                     sill + 0.19, (178, 176, 173))
-    sashes(model, FR, "s", s1, (0.06,), 1.26, 0.09, 0.14, cols=16,
-           glass=WINDOW)
+    sashes(model, FR, "s", s1, (0.06,), 1.26, 0.09, 0.14, cols=15,
+           glass=WINDOW, bar=0.022)
     sashes(model, FR, "back p", p1, (0.54,), 0.1, 0.08, 0.16, glass=WINDOW)
     gateway(model, FR, "s", s1, -0.79, 0.34, 0.24, leaf=TIMBER,
             frame=DOOR_FRAME, leaves=2)

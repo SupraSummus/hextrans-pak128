@@ -306,7 +306,7 @@ def panelled(model, s0, s1, p0, p1, h, bays, storeys, *, skip=()):
             if (side, k) in skip:
                 continue
             on_wall(model, FR, side, wall, middles, w - 0.045, z0, z1, CREAM)
-            at = [m + d * w for m in middles for d in (-0.2, 0.2)]
+            at = [m + d * w for m in middles for d in (-0.19, 0.19)]
             on_wall(model, FR, side, wall, at, ww, sill, sill + wh, SASH_RED,
                     0.01)
             on_wall(model, FR, side, wall, at, ww * 0.42, sill + 0.4 * wh,
@@ -316,7 +316,7 @@ def panelled(model, s0, s1, p0, p1, h, bays, storeys, *, skip=()):
 def north_lights(model, s0, s1, p0, p1, z, n=3, rise=0.055):
     """`n` rows of roof lights, glazed towards `+p`."""
     w = (p1 - p0) / n
-    panes = round((s1 - s0) / 0.115)
+    panes = round((s1 - s0) / 0.15)
     for k in range(n):
         a, b = p0 + w * k, p0 + w * (k + 1) - 0.02
         inside = FR.world((s0 + s1) / 2, (a + b) / 2, z)
@@ -361,8 +361,8 @@ def moebelfabrik():
     # The hall: two storeys, its lights in two blocks behind a parapet.
     s0, s1, p0, p1 = -1.24, 1.0, -1.24, -0.375
     panelled(model, s0, s1, p0, p1, 0.58, (8, 2),
-             [(0.31, 0.53, (0.07, 0.36, 0.09)),
-              (0.05, 0.27, (0.07, 0.07, 0.18))], skip={("s", 1)})
+             [(0.31, 0.53, (0.075, 0.37, 0.07)),
+              (0.05, 0.27, (0.075, 0.07, 0.18))], skip={("s", 1)})
     for a, b in ((0.0, 0.91), (-1.2, -0.2)):
         north_lights(model, a, b, p0 + 0.04, p1 - 0.05, 0.585)
     on_wall(model, FR, "s", s1, (-1.02, -0.6), 0.38, 0.03, 0.28,
@@ -398,7 +398,7 @@ def moebelfabrik():
     # The varnish store and its two copper tanks.
     a0, a1, b0, b1, z = 0.56, 1.21, 0.52, 1.21, 0.29
     panelled(model, a0, a1, b0, b1, z, (2, 2),
-             [(0.05, 0.25, (0.07, 0.1, 0.1))])
+             [(0.05, 0.25, (0.075, 0.11, 0.07))])
     on_wall(model, FR, "s", a1, (0.58,), 0.08, 0.04, 0.22, SASH_RED, 0.012)
     for p in (0.67, 0.98):
         lathe(model, FR, 0.72, p, [

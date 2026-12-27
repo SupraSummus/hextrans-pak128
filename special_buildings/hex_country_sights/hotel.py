@@ -95,8 +95,8 @@ def dormers(model, f):
     """A long shed dormer on each half of both slopes."""
     for d in (-1, 1):
         for mid in (-0.53, 0.56):
-            low, high, w = d * 0.43, d * 0.1, 0.29
-            z = 0.6
+            low, high, w = d * 0.4, d * 0.06, 0.26
+            z = 0.68
             y0, y1 = mid - w, mid + w
             # Cheeks and front under the shallower roof.
             top = [(low, y0, z), (low, y1, z), (high, y1, slope(high)),
@@ -215,8 +215,9 @@ def hotel():
     dormers(model, f)
     cross_wing(model, f)
     tower(model, f)
-    add_block(model, f, 0.1, 0.19, -0.64, -0.54, 0.7, 1.1, (238, 226, 216))
-    add_block(model, f, 0.12, 0.17, -0.62, -0.56, 1.1, 1.105, (60, 56, 60))
+    add_block(model, f, 0.08, 0.15, -0.62, -0.54, 0.7, 1.08, (290, 278, 268))
+    add_block(model, f, 0.095, 0.135, -0.605, -0.555, 1.08, 1.085,
+              (60, 56, 60))
     for s, p, h, r in ((-0.9, -1.08, 0.78, 0.18), (1.06, -1.06, 1.08, 0.24),
                        (1.03, 1.02, 0.79, 0.18), (1.12, 0.56, 0.62, 0.15)):
         fir(model, fr, s, p, h, r=r, colour=(68, 88, 46))

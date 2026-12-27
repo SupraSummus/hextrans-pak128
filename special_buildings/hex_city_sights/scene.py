@@ -583,7 +583,7 @@ def museum():
             (0.3, 1.0, -1.0, -0.8, dirt), (1.0, 1.12, -0.95, 0.95, slate),
             (0.3, 1.0, 0.67, 1.0, (52, 76, 34)))))
     stone, coping = (150, 152, 122), (168, 162, 154)
-    red, trim, joint = (190, 116, 96), (150, 62, 46), (104, 104, 88)
+    red, trim, joint = (190, 116, 96), (150, 62, 46), (122, 122, 102)
     # Courtyard walls between two round towers.
     slabs = windows(fr, blocks(fr, stone), joint,
                     joint, t=0.2, z=2.0, w=0.03, h=1.0, sill=0.0)
@@ -591,7 +591,7 @@ def museum():
               (-0.9, 0.62, 0.78, 0.86), (-0.03, 0.05, -1.0, -0.6),
               (0.05, 0.3, -0.68, -0.6)):
         add_block(model, fr, *a, 0.0, 0.29, stone, side_shader=slabs)
-        cornice(model, fr, *a, 0.29, coping, out=0.012, h=0.02)
+        cornice(model, fr, *a, 0.29, coping, out=0.004, h=0.012)
     tile = (172, 92, 78)
     for s, p, h in ((-0.87, -1.0, 0.74), (-0.87, 0.83, 0.72)):
         round_tower(model, fr, s, p, 0.128, h, (146, 142, 120))
@@ -622,7 +622,7 @@ def museum():
     vaulted(model, cart, -0.09, 0.09, -0.05, 0.05, 0.08, 0.06,
             render_coat(cart, canvas), canvas, z0=0.04, wall_colour=canvas, n=8)
     wheels(model, cart, (-0.06, 0.06), 0.052, 0.03)
-    leafy(model, fr, 0.3, 0.98, 0.8, colour=(146, 172, 8), seed=9)
+    leafy(model, fr, 0.3, 0.98, 0.76, colour=(130, 152, 10), seed=9)
     leafy(model, fr, 0.7, 1.02, 0.6, colour=(152, 148, 14), seed=11)
     for k, (s, p) in enumerate(((1.17, 0.1), (1.12, -0.2), (-0.1, 0.1))):
         person(model, fr, s, p, k=k)
@@ -655,10 +655,10 @@ def pavilion(model, fr, half_s, half_p, red, trim):
         for z in (0.04, 0.2):
             casements(model, f, (-0.27, -0.09, 0.0, 0.09, 0.27), 0.055, z,
                       z + 0.1, frame=trim, glass=WINDOW_LILAC, n=1)
-    # The porch: a pediment on two pale columns.
+    # The porch: a pediment on four pale columns.
     pitched(model, fr, half_s - 0.2, half_s + 0.05, -0.2, 0.2, 0.33, 0.44,
             plaster, red, z0=0.3, wall_colour=buff, over=0.03)
-    colonnade(model, fr, half_s + 0.045, -0.09, 0.09, 2, 0.0, 0.31, r=0.018,
+    colonnade(model, fr, half_s + 0.045, -0.16, 0.16, 4, 0.0, 0.31, r=0.016,
               colour=(236, 230, 214))
     arch_door(model, fr, (half_s + 0.012, -0.045), (half_s + 0.012, 0.045),
               (-1, 0), 0.18, (92, 54, 44), trim)

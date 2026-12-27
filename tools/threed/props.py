@@ -458,13 +458,18 @@ def tractor(model, fr: Frame, s, p, colour, hub, *, a=0.0, cab=True):
 
 @kept_clear
 def truck(model, fr: Frame, s, p, *, a=0.0, cab=(180, 44, 38),
-          load="box", colour=(226, 224, 216), length=0.42):
+          load="box", colour=(226, 224, 216), length=0.42, bonnet=0.0):
     """A lorry centred on `(s, p)`; `load` is `box`, `tank`, `tipper`,
-    `flat` or a pair of container colours."""
+    `flat` or a pair of container colours.  An old one has a `bonnet` that
+    long before its cab."""
     f = along(fr, s, p, a)
     w, l = 0.068, length / 2
     add_block(model, f, -l, l, -w * 0.8, w * 0.8, 0.028, 0.045, SOOT)
     wheels(model, f, (-l + 0.05, -l + 0.12, l - 0.06), w, 0.03)
+    if bonnet:
+        add_block(model, f, l - bonnet, l, -w, w, 0.035, 0.065, shade(cab, 0.8))
+        add_block(model, f, l - bonnet, l, -w * 0.6, w * 0.6, 0.065, 0.105, cab)
+        l -= bonnet
     c0 = l - 0.11
     ring_solid(model, f, rect(c0, l, -w, w), 0.035, rect(c0, l, -w, w), 0.1,
                cab, side_color=shade(cab, 0.85))
@@ -473,7 +478,7 @@ def truck(model, fr: Frame, s, p, *, a=0.0, cab=(180, 44, 38),
                material=GLASS)
     add_block(model, f, c0 - 0.004, l - 0.02, -w * 0.96, w * 0.96, 0.152,
               0.164, cab)
-    b0, b1 = -l, c0 - 0.02
+    b0, b1 = -length / 2, c0 - 0.02
     if load == "box":
         add_block(model, f, b0, b1, -w * 1.04, w * 1.04, 0.045, 0.19, colour,
                   side_shader=sheeting(f, colour, pitch=0.08, depth=0.07))
