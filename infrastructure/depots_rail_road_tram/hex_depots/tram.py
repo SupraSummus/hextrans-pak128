@@ -14,17 +14,18 @@ from tools.threed.solids import Frame, add_block, add_face
 
 from .shell import INSIDE, shade_floor, wall
 
-STONE, TILES = (250, 244, 226), (176, 98, 62)
+STONE, TILES = (250, 244, 226), (178, 108, 71)
 DOOR = (100, 24, 34)
-# The plan and the height of its eaves, from the left of the exit round.
+# The plan and the height of its eaves, from the left of the exit round;
+# a lower wing sticks out behind on the left.
 RING = ((-0.27, -0.42, 0.2), (0.22, -0.42, 0.2), (0.38, 0.0, 0.26),
-        (0.5, 0.4, 0.2), (0.2, 0.48, 0.24), (-0.08, 0.52, 0.2),
-        (-0.17, 0.62, 0.19), (-0.56, 0.56, 0.19), (-0.42, 0.1, 0.27))
+        (0.5, 0.4, 0.2), (0.2, 0.44, 0.24), (-0.07, 0.45, 0.25),
+        (-0.15, 0.64, 0.17), (-0.56, 0.56, 0.18), (-0.42, 0.1, 0.27))
 MIDDLE = (0.02, 0.14, 0.42)
 
 
 def depot(model, fr: Frame):
-    shade_floor(model, fr, -0.27, 0.22, -0.42, 0.45, -0.2)
+    shade_floor(model, fr, -0.27, 0.22, -0.42, 0.4, -0.2)
     ring = [np.array(q) for q in RING]
     top = np.array(MIDDLE)
     for k, (a, b) in enumerate(zip(ring, ring[1:] + ring[:1])):
@@ -57,7 +58,7 @@ def depot(model, fr: Frame):
             slope(model, [fr.world(*q) for q in face], TILES, shingles,
                   inside=inside)
     for s in (0.27, -0.03, -0.33):
-        limb(model, fr, [(s, 0.28, 0.26), (s, 0.28, 0.36)], 0.018,
+        limb(model, fr, [(s, 0.28, 0.26), (s, 0.28, 0.4)], 0.018,
              (52, 58, 68))
     for s in (0.21, 0.0, -0.21):
         light(model, fr, s, -0.17, out, mid, top)

@@ -6,7 +6,7 @@ from __future__ import annotations
 import math
 
 from tools.threed.building_kit import ground
-from tools.threed.laid import bricks, slates, slope
+from tools.threed.laid import boards, bricks, slates, slope
 from tools.threed.plot import (
     COBBLE, SETTS, box, edges, lathe, limb, on_wall, plate, sashes)
 from tools.threed.props import (
@@ -17,7 +17,7 @@ from tools.threed.sights import parasol
 from tools.threed.solids import (
     add_block, add_solid, add_spheroid)
 from tools.threed.special_colours import LAMP_WHITE, WINDOW_BLUE, WINDOW_LILAC
-from tools.threed.textures import flowers, render_coat, sheeting, stripes, yard
+from tools.threed.textures import flowers, render_coat, stripes, yard
 from tools.threed.trees import tree
 
 DIMS = (4, 4)
@@ -26,21 +26,21 @@ PLOT = (turned_frame(DIMS, 120), 2.48, 2.48)
 FR = PLOT[0]
 E = 2.48
 
-OCHRE = (255, 226, 132)
+OCHRE = (282, 248, 146)
 ROOF = (130, 162, 198)
 HAT = (114, 144, 192)
 RUST = (140, 70, 22)
 CHIMNEY = (112, 88, 76)
 FRONT = (214, 124, 26)
 DARK = (56, 48, 48)
-TARMAC = (124, 118, 114)
+TARMAC = (132, 126, 122)
 GRASS = (102, 118, 54)
 KERB = (186, 186, 182)
 RED, YELLOW, WHITE = (250, 10, 20), (255, 246, 20), (250, 250, 250)
 
 # The outer eaves, the depth of a range, and the heights of a roof.
-S0, S1, P0, P1, DEEP = -1.5, 0.64, -1.45, 0.66, 0.6
-EAVE, RIDGE = 0.42, 0.68
+S0, S1, P0, P1, DEEP = -1.5, 0.64, -1.45, 0.66, 0.5
+EAVE, RIDGE = 0.42, 0.64
 
 
 def grounds():
@@ -53,8 +53,9 @@ def grounds():
     lines += [(1.75, -1.83, 1.75, 2.44, 0.02, (238, 238, 234)),
               (0.84, -1.98, 0.84, E, 0.04, (84, 88, 84)),
               (0.88, -1.97, E, -1.97, 0.04, (112, 112, 110))]
+    tarmac = yard(FR, TARMAC, blotch=0.16, grain=0.03)
     return yard(FR, COBBLE, blotch=0.14, **SETTS, lines=lines, zones=(
-        (0.84, E, -1.98, E, TARMAC), (-2.32, 2.3, -2.34, -2.0, GRASS),
+        (0.84, E, -1.98, E, tarmac), (-2.32, 2.3, -2.34, -2.0, GRASS),
         (-2.32, -1.78, -2.34, 0.72, GRASS), (-1.78, 2.3, -2.02, -1.99, KERB),
         (-1.8, -1.76, -2.0, 0.72, KERB)))
 
@@ -84,17 +85,17 @@ def ring_roof(model):
                  RUST)
 
 
-def turret(model, s, p, tip, r=0.15):
-    """A round tower in the roof, its hat ending at `tip`, a window on each
-    side under it."""
-    z = tip - 0.44
+def turret(model, s, p, tip, r):
+    """A round tower in the roof, its hat ending at `tip` over a slate
+    skirt, a window on each side under it."""
+    z = tip - 0.4
     lathe(model, FR, s, p, [
-        (0.0, r, OCHRE), (z - 0.04, r, HAT), (z - 0.03, r, OCHRE),
-        (z, r, RUST), (z, r * 1.27, RUST), (z + 0.025, r * 1.27, HAT),
-        (tip, 0.004, HAT)], n=12)
+        (0.0, r, OCHRE), (z - 0.05, r, RUST), (z - 0.05, r * 1.24, RUST),
+        (z - 0.03, r * 1.24, HAT), (z, r * 1.1, RUST), (z, r * 1.3, RUST),
+        (z + 0.025, r * 1.3, HAT), (tip, 0.004, HAT)], n=8)
     for a in (0, 90, 180, 270):
-        on_wall(model, along(FR, s, p, a), "s", r, (0.0,), 0.05, z - 0.14,
-                z - 0.05, WINDOW_LILAC, 0.004)
+        on_wall(model, along(FR, s, p, a), "s", r, (0.0,), 0.04, z - 0.15,
+                z - 0.07, WINDOW_LILAC, 0.004)
 
 
 def corner(model, s0, s1, p0, p1, eave, ridge):
@@ -113,7 +114,7 @@ def stackhead(model, s, p, z1, w=0.04):
 
 def awning(model, side, wall, a, b):
     """A shop front in dark bars, goods behind it, under a slate canopy."""
-    out = 0.15
+    out = 0.12
     n = round((b - a) / 0.08)
     sashes(model, FR, side, wall, ((a + b) / 2,), b - a, 0.02, 0.2, cols=n,
            rows=2, glass=FRONT, frame=DARK)
@@ -125,7 +126,7 @@ def awning(model, side, wall, a, b):
     low = [at(a, 0.0, 0.33), at(b, 0.0, 0.33), at(b - 0.05, out, 0.25),
            at(a + 0.05, out, 0.25)]
     add_solid(model, low, [(x, y, z + 0.014) for x, y, z in low],
-              (150, 184, 206), side_color=DARK)
+              ROOF, side_color=DARK)
     for t in (a + 0.07, b - 0.07):
         limb(model, FR, [FR.local(*at(t, out - 0.02, 0)[:2]) + (0.0,),
                          FR.local(*at(t, out - 0.02, 0)[:2]) + (0.25,)],
@@ -224,10 +225,10 @@ def ranges(model):
     corner(model, -0.35, 0.67, -1.48, -0.7, 0.48, 0.74)
     corner(model, -1.53, -0.95, 0.0, 0.71, 0.46, 0.72)
     for s, p, tip, r in (
-            (0.36, -0.77, 1.02, 0.15), (-0.65, -0.84, 1.1, 0.15),
-            (-0.24, -0.6, 0.92, 0.12), (-0.93, 0.25, 1.02, 0.14),
-            (-0.45, 0.05, 1.02, 0.14), (0.11, 0.34, 1.02, 0.14),
-            (-0.07, 0.35, 0.92, 0.11), (0.32, -0.12, 0.92, 0.11)):
+            (0.36, -0.77, 1.0, 0.11), (-0.65, -0.84, 1.1, 0.12),
+            (-0.24, -0.6, 0.92, 0.1), (-0.93, 0.25, 1.02, 0.11),
+            (-0.45, 0.05, 1.0, 0.11), (0.11, 0.34, 0.98, 0.11),
+            (-0.07, 0.35, 0.92, 0.08), (0.32, -0.12, 0.92, 0.09)):
         turret(model, s, p, tip, r)
     for s, p, z in ((0.67, 0.24, 0.66), (0.25, -0.585, 0.95),
                     (-0.51, -0.36, 1.0),
@@ -264,7 +265,7 @@ def booth(model, s0, p0, wood, roof, *, goods=False):
     """A market booth under a lean-to roof in stripes."""
     s1, p1 = s0 + 0.26, p0 + 0.42
     add_block(model, FR, s0, s1, p0, p1, 0.0, 0.18, wood,
-              side_shader=sheeting(FR, wood, pitch=0.07, depth=0.1))
+              side_shader=boards(FR, wood))
     low = [FR.world(s, p, z) for s, p, z in (
         (s0 - 0.02, p0 - 0.02, 0.31), (s0 - 0.02, p1 + 0.02, 0.31),
         (s1 + 0.03, p1 + 0.02, 0.23), (s1 + 0.03, p0 - 0.02, 0.23))]

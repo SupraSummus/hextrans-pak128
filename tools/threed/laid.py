@@ -114,6 +114,13 @@ def gravel(fr: Frame, colour):
     return shader
 
 
+def concrete(fr: Frame, colour):
+    """Walls and roofs of it, of one shade but for the grain."""
+    def shader(wx, wy, sx, sy):
+        return speckled(colour, np.ones(len(wx)), sx, sy)
+    return shader
+
+
 def bond(u, h, wide=2, high=2):
     """The bricks or stones `wide` long in courses `high` of a wall, at `u`
     along it and `h` up: a number from 0 to 1 for each, and the joints."""

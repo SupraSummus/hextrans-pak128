@@ -12,8 +12,8 @@ from tools.threed.panes import SomeLit
 from tools.threed.plot import (
     COBBLE, CORNERS, DARK_STONE, GOLD, LEAF, PLOT, RED, SETTS, TRUNK, WHITE,
     arches, bays, bed_square, cobbled, gabled, lathe, limb, loft,
-    on_wall, palings, paved, plate, polished, pyramid, railing, sashes, slab,
-    spire, viewer)
+    on_wall, palings, paved, plate, polished, pyramid, railing, rod, sashes,
+    slab, spire, viewer)
 from tools.threed.props import (
     along, fir, hedge, lantern, leafy, lean_to, palm, pitched, rect, shade,
     shrub)
@@ -1067,15 +1067,16 @@ def triumph(model, fr):
 
 
 def atomium(model, fr):
-    """The iron crystal on its corner: nine spheres joined by tubes, over
-    a round pavilion, two of the lower ones on legs."""
-    steel, tube = (196, 190, 194), (182, 176, 178)
+    """The iron crystal on its corner, leaning back so that all nine
+    spheres show: tubes join them, over a round pavilion, two of the lower
+    ones on legs."""
+    steel, tube, dark = (184, 178, 180), (196, 186, 186), (94, 92, 92)
     bed_square(model, fr, swept=[
         trail([(-PLOT, 0.0), (PLOT, 0.0)], 0.2, 0.6),
         trail([(0.0, -PLOT), (0.0, PLOT)], 0.2, 0.6)])
     f = viewer(fr)
     brown, post = (188, 144, 116), (170, 104, 30)
-    lathe(model, f, 0, 0, [(0.0, 0.31, WINDOW), (0.15, 0.31, post),
+    lathe(model, f, 0, 0, [(0.0, 0.31, dark), (0.15, 0.31, post),
                            (0.15, 0.335, post), (0.17, 0.335, brown),
                            (0.23, 0.12, brown)], n=24)
     for k in range(24):
@@ -1084,22 +1085,22 @@ def atomium(model, fr):
                         for z in (0.0, 0.15)], 0.016, post)
     # `(s, p, z, r)`, those farther from the axis of the drawing smaller.
     foot, top, mid = (0, 0, 0.22, 0.19), (0, 0, 1.97, 0.16), (0, 0, 1.05, 0.19)
-    high = ((-0.32, 0.0, 1.38, 0.2), (0.22, 0.61, 1.41, 0.16),
-            (0.22, -0.61, 1.41, 0.16))
-    low = ((0.33, 0.0, 0.86, 0.16), (-0.03, -0.69, 0.93, 0.2),
+    high = ((0.32, 0.0, 1.74, 0.2), (-0.22, 0.61, 1.16, 0.16),
+            (-0.22, -0.61, 1.16, 0.16))
+    low = ((-0.33, 0.0, 0.49, 0.16), (0.03, -0.69, 0.96, 0.2),
            (0.0, 0.69, 0.77, 0.2))
-    w = 0.05
+    w = 0.032
     for k, a in enumerate(high):
-        limb(model, f, [top[:3], a[:3]], w, tube)
+        rod(model, f, [top[:3], a[:3]], w, tube)
         for j, b in enumerate(low):
             if j != k:
-                limb(model, f, [a[:3], b[:3]], w, tube)
+                rod(model, f, [a[:3], b[:3]], w, tube)
     for b in low:
-        limb(model, f, [foot[:3], b[:3]], w, tube)
+        rod(model, f, [foot[:3], b[:3]], w, tube)
     for a in (*high, *low, foot, top):
-        limb(model, f, [mid[:3], a[:3]], w * 0.85, tube)
+        rod(model, f, [mid[:3], a[:3]], w * 0.85, tube)
     for b in low[1:]:
-        limb(model, f, [b[:3], (b[0] + 0.05, b[1] * 1.14, 0.0)], 0.085, tube)
+        rod(model, f, [b[:3], (0.05, b[1] * 1.14, 0.0)], 0.055, tube)
     for s, p, z, r in (foot, top, mid, *high, *low):
         add_spheroid(model, f, s, p, z, r, steel,
                      shader=polished(f.world(s, p, z), r, steel))
@@ -1107,7 +1108,7 @@ def atomium(model, fr):
         for q in (-0.055, 0.055):
             c = math.sqrt(r * r - q * q)
             add_block(model, f, s + 0.9 * c, s + c + 0.004, p + q - 0.045,
-                      p + q + 0.045, z + 0.02, z + 0.065, WINDOW)
+                      p + q + 0.045, z + 0.03, z + 0.07, dark)
 
 
 def french_park(model, fr):
