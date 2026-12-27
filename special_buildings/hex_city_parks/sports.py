@@ -311,11 +311,11 @@ def tennis():
         net(model, fr, a, b, 0.27)
     net(model, fr, (e, -e), (e, -0.23), 0.2)
     # The wall to play against.
-    add_block(model, fr, 0.2, 1.24, -1.245, -1.215, 0.0, 0.27, (214, 150, 146),
-              side_color=(300, 281, 260))
+    add_block(model, fr, 0.2, 1.24, -1.245, -1.215, 0.0, 0.3, (214, 150, 146),
+              side_color=(262, 238, 222))
     for k, word in enumerate(("TENNIS", "COURT")):
-        wall_sign(model, fr, word, "p", -1.245, 0.52, 0.14 - 0.125 * k,
-                  dot=0.0165, board=None, ink=(255, 255, 255))
+        wall_sign(model, fr, word, "p", -1.245, 0.52, 0.157 - 0.143 * k,
+                  dot=0.0165, tall=1.15, board=None, ink=(345, 345, 345))
     for wide, z0, z1, colour in ((0.3, 0.04, 0.17, (250, 120, 30)),
                                  (0.2, 0.18, 0.21, (120, 120, 130)),
                                  (0.05, 0.08, 0.2, (150, 200, 230))):

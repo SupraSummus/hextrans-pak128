@@ -1,5 +1,5 @@
 """The market place: stalls on the cobbles between the old town wall
-with its tower and a half-timbered inn, the lime tree at the back.
+with its tower and a half-timbered pharmacy, the lime tree at the back.
 
 `s` runs towards the lower left of the original's screen, `p` towards the
 lower right.
@@ -7,13 +7,13 @@ lower right.
 from __future__ import annotations
 
 from tools.threed.building_kit import ground
-from tools.threed.plot import gateway, limb, on_wall, sashes
+from tools.threed.plot import limb, on_wall, sashes, wall_sign
 from tools.threed.props import along, person, pitched, plot_of, shade
 from tools.threed.render import Model
 from tools.threed.sights import parasol
 from tools.threed.solids import (
     add_block, add_face, add_frustum, add_solid)
-from tools.threed.special_colours import WINDOW_LILAC
+from tools.threed.special_colours import LAMP_RED, LAMP_WHITE, WINDOW_LILAC
 from tools.threed.textures import (
     flowers, masonry, roofing, stripes, timbered, yard)
 from tools.threed.trees import forked, tree
@@ -58,7 +58,7 @@ def tower(model):
             (110, 44, 28))
 
 
-# --- Inn ----------------------------------------------------------------------
+# --- Pharmacy -----------------------------------------------------------------
 
 def half_hipped(model, s0, s1, p0, p1, eave, ridge):
     """A roof along `p` with timbered gables whose tips are hipped."""
@@ -96,7 +96,7 @@ def half_hipped(model, s0, s1, p0, p1, eave, ridge):
                      FR, CREAM, GREEN, t=0.115, z=0.13, z0=eave, w=0.12))
 
 
-def inn(model):
+def pharmacy(model):
     s0, s1, p0, p1 = -1.03, -0.45, 0.18, 1.17
     mid, eave, ridge = (s0 + s1) / 2, 0.43, 0.8
     add_block(model, FR, s0, s1, p0, p1, 0.0, eave, BRICK, side_shader=masonry(
@@ -115,9 +115,10 @@ def inn(model):
                    **look)
     for side, wall in (("back p", p1), ("p", p0)):
         sashes(model, FR, side, wall, [mid], 0.12, eave + 0.06, 0.12, **look)
-    red = (255, 30, 24)
+    # The red A of a pharmacy, on both sides of its corner.
     for wall, face, at in ((s1, "s", 0.86), (p1, "back p", -0.6)):
-        gateway(model, FR, face, wall, at, 0.13, 0.18, leaf=red, frame=WHITE)
+        wall_sign(model, FR, "A", face, wall, at, 0.03, dot=0.022, pad=1,
+                  ink=LAMP_RED, board=LAMP_WHITE, bold=True)
     on_wall(model, FR, "s", s1, [0.68], 0.07, 0.0, 0.17, (60, 66, 70), 0.012)
     # Two long dormers under one slope each, on both sides.
     for p, turn in ((0.4, 0), (0.92, 0), (0.4, 180), (0.92, 180)):
@@ -268,7 +269,7 @@ def market(snow=False):
     old_wall(model, -1.23, 0.86, -1.23, -1.17, 0.25)
     old_wall(model, -1.23, -1.17, -1.17, 1.23, 0.27)
     tower(model)
-    inn(model)
+    pharmacy(model)
 
     if snow:
         christmas(model)
@@ -286,7 +287,9 @@ def market(snow=False):
          dense=True)
     forked(model, FR, -0.8, -0.44, 0.54, 0.2, (30, 84, 28))
     forked(model, FR, 0.56, -0.86, 0.6, 0.22, (30, 84, 28))
-    for k, (s, p) in enumerate(((0.05, -0.45), (0.62, -0.42), (0.4, 0.3),
-                                (0.2, 0.42), (-0.12, 0.12), (0.25, -0.65))):
-        person(model, FR, s, p, k=k)
+    orange, pink = 6, 7
+    for s, p, coat in ((0.05, -0.45, orange), (0.62, -0.42, orange),
+                       (0.33, 0.24, orange), (0.2, 0.52, pink),
+                       (-0.12, 0.12, orange)):
+        person(model, FR, s, p, k=coat, h=0.16)
     return model
