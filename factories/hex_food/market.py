@@ -6,7 +6,7 @@ from __future__ import annotations
 import numpy as np
 
 from tools.threed.building_kit import add_beam, ground
-from tools.threed.laid import slabs, slates, slope, tiles
+from tools.threed.laid import slates, slope, tiles
 from tools.threed.plot import on_wall, wall_sign
 from tools.threed.props import (
     along, flat_block, hedge, motorcar, person, rect, shade, shrub,
@@ -39,7 +39,7 @@ def car_park():
     """Tarmac with a double row of bays, dotted white, and paving before
     the store, a strip of grass along its side."""
     tarmac = yard(MARKET, TARMAC, blotch=0.4, grain=0.08)
-    paving = yard(MARKET, PAVING, blotch=0.1, grain=0.08, laid=slabs)
+    paving = yard(MARKET, PAVING, blotch=0.1, grain=0.08)
     lawn = yard(MARKET, (100, 124, 44), blotch=0.3, grain=0.3)
     first, bay = -2.33, 0.31
 

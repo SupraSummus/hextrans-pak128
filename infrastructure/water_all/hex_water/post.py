@@ -2,7 +2,6 @@
 stilts with a balcony before it."""
 from __future__ import annotations
 
-from tools.threed.laid import slabs
 from tools.threed.plot import guard, limb, on_wall
 from tools.threed.props import along, lifted, shade, vaulted
 from tools.threed.solids import Frame, add_block
@@ -16,7 +15,7 @@ BAY = (196, 122, 24)
 
 
 def dock(model, fr: Frame, shore: Shore):
-    quay(model, fr, shore, (164, 154, 144), laid=slabs, blotch=0.1)
+    quay(model, fr, shore, (164, 154, 144), blotch=0.1)
 
     def on_quay(m):
         hall(m, fr)

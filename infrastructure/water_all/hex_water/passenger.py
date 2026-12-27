@@ -2,7 +2,7 @@
 behind them."""
 from __future__ import annotations
 
-from tools.threed.laid import slabs, slates
+from tools.threed.laid import slates
 from tools.threed.plot import on_wall, sashes
 from tools.threed.props import along, lifted, shade, vaulted
 from tools.threed.solids import Frame, add_block
@@ -17,7 +17,7 @@ EAVE = 0.235
 
 
 def dock(model, fr: Frame, shore: Shore):
-    quay(model, fr, shore, (150, 138, 134), laid=slabs, blotch=0.14)
+    quay(model, fr, shore, (150, 138, 134), blotch=0.14)
 
     def on_quay(m):
         for sign in (-1, 1):

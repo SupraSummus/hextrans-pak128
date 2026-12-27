@@ -15,7 +15,7 @@ import math
 import numpy as np
 
 from tools.threed.building import SQRT3, footprint
-from tools.threed.laid import blocks, bricks, shingles, slabs, slates
+from tools.threed.laid import blocks, bricks, shingles, slates
 from tools.threed.plot import (
     arches, gateway, lathe, limb, on_wall, sashes)
 from tools.threed.props import (
@@ -106,7 +106,7 @@ def victorian(square=False):
     model = Model()
     platform = turned_frame(PAIR, 120)
     slab(model, platform, footprint(PAIR), DECK, (188, 186, 178), yard(
-        platform, (164, 158, 164), laid=slabs, grain=0.06, blotch=0.1),
+        platform, (164, 158, 164), grain=0.06, blotch=0.1),
         plot=PLOT if square else None)
     fr = along(platform, 0.0, 0.0 if square else -0.25)
     coat = bricks(fr, OCHRE)
@@ -243,7 +243,7 @@ def cunnersdorf(square=False):
     model = Model()
     fr = turned_frame(PAIR, 120)
     slab(model, fr, footprint(PAIR), 0.0, (160, 155, 153), yard(
-        fr, (160, 155, 153), laid=slabs, blotch=0.16, grain=0.12),
+        fr, (160, 155, 153), blotch=0.16, grain=0.12),
         plot=PLOT if square else None)
     # What stands on a tile of the original keeps its place on the hex.
     apart = 0.0 if square else SQRT3 / 2 - TILE / 2
@@ -295,7 +295,7 @@ def cunnersdorf(square=False):
     deck, q0, q1 = 0.07, 0.0, 1.24
     add_prism(model, b, [(-0.14, q0), (0.62, q0), (0.62, q1), (-0.14, q1)],
               0.0, deck, (92, 90, 92), top_shader=yard(
-                  b, (122, 120, 118), laid=slabs, blotch=0.3))
+                  b, (122, 120, 118), blotch=0.3))
     add_block(model, b, 0.44, 0.625, q1 - 0.2, q1 + 0.006, deck, deck + 0.004,
               (150, 146, 144))
     t0, t1, u0, u1 = -0.12, 0.44, 0.05, 1.02

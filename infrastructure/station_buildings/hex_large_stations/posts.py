@@ -9,7 +9,7 @@ from __future__ import annotations
 import math
 
 from tools.threed.building_kit import ground
-from tools.threed.laid import blocks, bricks, gravel, shingles, slabs, slates
+from tools.threed.laid import blocks, bricks, gravel, shingles, slates
 from tools.threed.panes import SomeLit
 from tools.threed.plot import gateway, limb, on_wall, sashes, wall_sign
 from tools.threed.props import (
@@ -268,7 +268,7 @@ def modern_post():
     model = Model()
     fr = MIDDLE
     ground(model, (fr, DEPTH, TILE),
-           yard(fr, (158, 156, 156), laid=slabs))
+           yard(fr, (158, 156, 156)))
     plan = outline()
     add_solid(model, [fr.world(*q, 0.0) for q in plan],
               [fr.world(*q, TOP) for q in plan], GREY,
