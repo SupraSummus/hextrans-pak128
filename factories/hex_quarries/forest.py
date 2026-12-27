@@ -124,7 +124,7 @@ def forest_plantation(snow=False):
             end=CUT)
     kept = len(model.quads)
     # Snowed under it is white, though it faces the ground.
-    felled(model, -0.83, 0.95, -43, 0.98, 0.24,
+    felled(model, -0.83, 0.95, -43, 0.98, 0.34,
            tuple(1.7 * SNOW) if snow else DEEP)
     keep_colour(model, kept)
     for s, p in STUMPS:
@@ -142,13 +142,13 @@ def forest_plantation(snow=False):
             if p < (-9, -0.7, -0.1, 0.5)[i]:
                 continue
             fir(model, WOOD, s + rng.uniform(-0.03, 0.03), p,
-                rng.uniform(0.86, 1.0), r=0.24,
+                rng.uniform(0.86, 1.0), r=0.22,
                 colour=RUSSET if (i, k) in ((1, 9), (2, 6)) else
                 shade(GREEN, rng.uniform(0.85, 1.15)), seed=10 * i + k)
     for s, p, h, c in ((-1.36, -1.66, 1.26, DEEP), (-1.38, -1.05, 1.0, GREEN),
                        (-1.38, 0.79, 1.25, DEEP), (-1.4, 1.4, 1.0, GREEN),
                        (-0.76, 1.55, 1.27, DEEP)):
-        fir(model, WOOD, s, p, h, r=0.27, colour=c)
+        fir(model, WOOD, s, p, h, r=0.25, colour=c)
     # As pak128 has it, no snow stays on the standing firs.
     keep_colour(model, standing)
     return model

@@ -11,13 +11,13 @@ from tools.threed.drawn import area, band, drawn
 from tools.threed.laid import boards, gravel
 from tools.threed.plot import fence, limb, netting
 from tools.threed.props import (
-    along, motorcar, person, pitched, rect, ring_solid, turned_frame)
+    along, fir, motorcar, person, pitched, rect, ring_solid, turned_frame)
 from tools.threed.render import Model
 from tools.threed.snow import SNOW, kept_clear
 from tools.threed.solids import add_block, add_frustum
 from tools.threed.special_colours import WINDOW
 from tools.threed.textures import yard
-from tools.threed.trees import BROAD, boughs, ragged, tree
+from tools.threed.trees import BROAD, boughs, tree
 
 DIMS = (4, 5)
 # The original's square.
@@ -242,7 +242,7 @@ def ski_resort(snow=False):
     fr = PLOT[0]
     kept_clear(grounds)(model, snow)
     for s, p, h, r, colour in FIRS:
-        ragged(model, fr, s, p, h, 1.3 * r, colour, foot=0.05)
+        fir(model, fr, s, p, h, r=1.3 * r, colour=colour, foot=0.05)
     # A dead tree in the wood and a small one by the car park.
     s, p, h = 1.27, 0.82, 1.0
     dead = (46, 30, 22)

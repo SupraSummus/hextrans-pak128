@@ -12,7 +12,7 @@ from tools.threed.laid import concrete, gravel
 from tools.threed.panes import SomeLit
 from tools.threed.plot import box, palings, plate
 from tools.threed.props import (
-    along, leafy, motorcar, person, poplar, rect, ring_solid, shrub,
+    along, fir, leafy, motorcar, person, poplar, rect, ring_solid, shrub,
     turned_frame)
 from tools.threed.render import Model
 from tools.threed.sights import picnic
@@ -20,7 +20,6 @@ from tools.threed.solids import (
     add_block, add_frustum, add_prism, ngon)
 from tools.threed.special_colours import WINDOW
 from tools.threed.textures import curtain, weathered, windows, yard
-from tools.threed.trees import SKIRTS, tree
 
 DIMS = (3, 3)
 FR = turned_frame(DIMS, 60)
@@ -235,7 +234,7 @@ def park(model):
         poplar(model, fr, s, p, h, colour=lime)
     for s, p, h, r in ((1.6, 0.12, 0.75, 0.24), (1.55, 0.72, 0.78, 0.22),
                        (1.75, 1.15, 0.5, 0.15), (1.38, 0.62, 0.4, 0.13)):
-        tree(model, fr, s, p, h, r, deep, SKIRTS, foot=0.06, evergreen=True)
+        fir(model, fr, s, p, h, r=r, colour=deep, foot=0.06)
     for s, p, h, r, c in ((-1.53, -1.67, 0.62, 0.24, (96, 118, 26)),
                           (-1.62, 1.51, 0.62, 0.24, (96, 118, 26)),
                           (0.72, 1.5, 0.5, 0.16, (110, 150, 50)),

@@ -12,12 +12,12 @@ import numpy as np
 from tools.threed.building_kit import ground
 from tools.threed.laid import bricks, slates, slope
 from tools.threed.plot import gateway, limb, on_wall, sashes
-from tools.threed.props import along, person, pitched, plot_of
+from tools.threed.props import along, fir, person, pitched, plot_of
 from tools.threed.render import Model
 from tools.threed.solids import add_block, add_face
 from tools.threed.special_colours import WINDOW_LILAC
 from tools.threed.textures import cloud, flowers, yard
-from tools.threed.trees import MOUND, forked, ragged, tree
+from tools.threed.trees import MOUND, forked, tree
 
 DIMS = (1, 2)
 PLOT = plot_of(DIMS, (90, 1.24, 0.5))
@@ -140,7 +140,7 @@ def garden(model):
             bark=trunk)
     tree(model, FR, 0.18, 0.12, 0.62, 0.25, (122, 166, 82), MOUND, foot=0.12,
          bark=trunk, dense=True)
-    ragged(model, FR, 0.24, -0.44, 0.92, 0.25, (86, 120, 84))
+    fir(model, FR, 0.24, -0.44, 0.92, r=0.25, colour=(86, 120, 84))
     # The wire fence between the lean-to and the hall.
     for s in (0.3, 0.13):
         limb(model, FR, [(s, 0.4, 0.0), (s, 0.4, 0.15)], 0.024, WHITE)

@@ -7,14 +7,14 @@ import math
 from tools.threed.building_kit import ground, wall_quad
 from tools.threed.laid import fieldstone
 from tools.threed.plot import gabled, lathe, limb, on_wall
-from tools.threed.props import along, plot_of, shade
+from tools.threed.props import along, fir, plot_of, shade
 from tools.threed.render import Model
 from tools.threed.sights import arch_door, crenels, ring_crenels
 from tools.threed.solids import (
     add_block, add_face, add_frustum, add_prism, add_roof, add_spheroid, ngon)
 from tools.threed.special_colours import LAMP_WHITE
 from tools.threed.textures import render_coat, stripes, yard
-from tools.threed.trees import BROAD, MOUND, SKIRTS, tree
+from tools.threed.trees import BROAD, MOUND, tree
 
 DIMS = (2, 2)
 PLOT = plot_of(DIMS, (120, 1.24, 1.24))
@@ -212,8 +212,7 @@ def castle():
             (0.22, -1.14, 0.62), (0.84, -1.08, 0.56), (0.97, -1.1, 0.5),
             (1.05, -0.92, 0.7), (1.12, -0.78, 0.56), (1.14, -0.11, 0.62),
             (1.05, 0.95, 0.6), (1.14, 1.02, 0.58), (1.12, 1.13, 0.52)):
-        tree(model, fr, s, p, h, 0.25 * h, pine, SKIRTS, foot=0.05,
-             evergreen=True)
+        fir(model, fr, s, p, h, r=0.25 * h, colour=pine, foot=0.05)
     for s, p, h, r, shape in (
             (-0.76, -1.0, 0.28, 0.13, BROAD), (-0.4, -1.0, 0.3, 0.13, BROAD),
             (1.05, 0.35, 0.26, 0.11, BROAD), (1.02, 0.72, 0.28, 0.13, BROAD),

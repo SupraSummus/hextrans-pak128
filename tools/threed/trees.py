@@ -95,16 +95,17 @@ def tree(model, fr: Frame, s, p, h, r, colour, outline=BROAD, *, z=0.0,
          foot=0.22, evergreen=False, bark=BARK, airy=False,
          dense=False, hang=1.0):
     """A tree `h` tall on `z`, its crown `r` round from `foot * h` up.
-    `bark` is that of the trunk and the boughs.  An `airy` crown shows its
-    boughs, a `dense` one only leaves; `hang` draws the leaves out in
-    strands, as a birch's."""
+    `bark` is that of the trunk, the boughs are darker.  An `airy` crown
+    shows its boughs, a `dense` one only leaves; `hang` draws the leaves
+    out in strands, as a birch's."""
     z0, z1 = z + foot * h, z + h
     if foot:
         add_frustum(model, fr, s, p, 0.008 + 0.02 * h, 0.006 + 0.008 * h,
                     z, z + 0.75 * h, bark, n=6)
     if not evergreen:
         boughs(model, fr, s, p, z0, z1, 0.8 * r if dense else r,
-               outline, 0.012 + (not airy) * 0.012 * h, bark)
+               outline, 0.012 + (not airy) * 0.012 * h,
+               [0.6 * c for c in bark])
     leaves(model, fr, s, p, z0, z1, r, colour, outline,
            AIRY if airy else DENSE if dense else SHELLS,
            0.035 if airy or dense else 0.03 + 0.18 * r,
@@ -150,11 +151,3 @@ def forked(model, fr: Frame, s, p, h, r, colour, *, z=0.0, foot=0.3,
         leaves(model, fr, x, y, low, top, wide,
                [chance(0.92, 1.06) * c for c in colour], MOUND, CLUMP, 0.025,
                0.15, hang=hang)
-
-
-def ragged(model, fr: Frame, s, p, h, r, colour, *, z=0.0, foot=0.1):
-    """A fir `r` round whose light skirts stand out before a dark inside."""
-    tree(model, fr, s, p, 0.95 * h, 0.8 * r, [0.62 * c for c in colour],
-         SKIRTS, z=z, foot=foot, evergreen=True)
-    tree(model, fr, s, p, h, 1.08 * r, colour, SKIRTS, z=z, foot=0.9 * foot,
-         evergreen=True, airy=True)
