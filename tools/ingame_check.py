@@ -36,7 +36,9 @@ row, W to E:
 - `crossing`: WAY is a road and BUILDING a track,
   crossing on each of the six ordered pairs of hex axes,
   so the level crossing the engine picks for their speeds
-  shows its open images on every pair;
+  shows its open images on every pair,
+  and its closed ones where a vehicle joined to the track by `+` passes;
+  over a canal, with a ship, it is a drawbridge;
   `--any-year` needs the .dat files named.
 - `convoy`: BUILDING is a vehicle, or several of a convoy joined by `+`,
   running along each hex axis and along a zigzag of 120-degree bends,
@@ -285,7 +287,7 @@ function bridge(pl, c, ground, names)
 	}
 }
 
-function crossing(pl, c, road, track)
+function crossing(pl, c, road, track, names)
 {
 	// a road on one axis and a track on another, for each ordered pair
 	local axes = [dir.south, dir.southeast, dir.southwest]
@@ -296,6 +298,7 @@ function crossing(pl, c, road, track)
 		local m = coord3d(c.x + 5 * (k % 3) - 5, c.y + 5 * (k / 3) - 2, c.z)
 		report("road", command_x.build_way(pl, m - v - v, m + v + v, road, true))
 		report("track", command_x.build_way(pl, m - w - w, m + w + w, track, true))
+		if (names.len() > 0) run(pl, [m - w - w, m - w, m, m + w, m + w + w], track, names)
 		k++
 	}
 }
@@ -610,7 +613,9 @@ def write_scenario(groups, flat: Path, size: int,
                 desc_expr = "[" + ", ".join(
                     f'"{n}"' for n in name.split("+")) + "]"
             elif kind == "crossing":
-                desc_expr = WAYS.get(name, f'way_desc_x("{name}")')
+                track, *vehicles = name.split("+")
+                desc_expr = (WAYS.get(track, f'way_desc_x("{track}")') + ", ["
+                             + ", ".join(f'"{n}"' for n in vehicles) + "]")
             else:
                 desc_expr = f'{desc_cls}("{name}")'
             calls.append(f'\t{kind}(pl, {c}, {way_expr}, {desc_expr})')
