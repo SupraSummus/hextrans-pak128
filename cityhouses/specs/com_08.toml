@@ -132,86 +132,47 @@ ground = "asphalt"
 wall = [180, 180, 174]
 dark = [62, 66, 70]
 blue = [50, 70, 125]
-glass = [66, 76, 84]
 pane = [85, 105, 115]
 
 [COM_08_40.house]
-at = [0, -1]
+at = [0, -9]
 wide = 63
-deep = 61
-storeys = 8
+deep = 45
+storeys = 9
 storey = 16
-plinth = 4
+plinth = 2
 deck = "wall"
-windows.faces = [10, 25, 38, 54]
-windows.left = 4
-windows.wide = 8
-windows.low = 2
-windows.high = 14
-windows.arch = true
-windows.floors = "upper"
-windows.reveal = "black"
-stripe = {low = -4, high = 15, paint = "dark", floors = "ground"}
-windows_shop.front = 1
-windows_shop.wide = 40
-windows_shop.low = -2
-windows_shop.high = 12
-windows_shop.panes = 5
-windows_shop.paint = "pane"
-windows_shop.floors = "ground"
+stripe = {low = -2, high = 15, paint = "dark", floors = "ground"}
 ledge = {paint = "blue", low = 0, floors = [1]}
-balconies.front = 1
-balconies.wide = 26
-balconies.out = 3
-balconies.low = 1
-balconies.high = 6
-balconies.apart = 2
-balconies.paint = "iron"
-balconies.floors = "upper"
-windows_bays.right = [27, 44]
-windows_bays.wide = 13
-windows_bays.low = 0
-windows_bays.high = 14
-windows_bays.paint = "pane"
-windows_bays.panes = 3
-windows_bays.posts = "white"
-windows_bays.floors = "upper"
-windows_bays.reveal = "black"
-
-[COM_08_40.head]
-kind = "body"
-at = [-9, -1]
-wide = 46
-deep = 61
-high = 14
-deck = "wall"
-on = "house"
-windows = {front = 3, wide = 7, low = 2, high = 11}
+windows = {front = [7, 57], left = 3, wide = 11, low = 1, high = 14, paint = "pane", panes = 3, posts = "white", floors = "upper"}
+windows_bays = {right = [11, 28], wide = 13, low = 0, high = 14, paint = "pane", panes = 3, posts = "white", floors = "upper", reveal = "black"}
 rail = {paint = "iron"}
-chimney = {at = [[-20, 12], [18, -27]], wide = 7, high = 11, paint = "wall"}
-vents.at = [[-8, -20], [-1, -20], [6, -20], [-8, -14], [-1, -14], [6, -14]]
-vents.wide = 5
-vents.high = 2
-vents.paint = "white"
+chimney = {at = [[-15, -19], [11, -19], [-27, 18]], wide = 5, high = 9, paint = "wall"}
+vents = {at = [[-18, -11], [-11, -11], [-4, -11], [3, -11]], wide = 5, deep = 9, high = 3, paint = "white"}
 
-[COM_08_40.terrace]
+[COM_08_40.front]
 kind = "body"
-at = [22, -10]
-wide = 17
-deep = 44
-high = 14
+at = [0, 21.5]
+wide = 63
+deep = 16
+storeys = 7
+storey = 16
+plinth = 2
+high = 122
 deck = "wall"
-on = "house"
+stripe = {low = -2, high = 15, paint = "dark", floors = "ground"}
+ledge = {paint = "blue", low = 0, floors = [1]}
+windows = {front = [9, 54], wide = 11, low = 1, high = 14, paint = "pane", panes = 3, posts = "dark", floors = "upper", reveal = "black"}
 rail = {paint = "iron"}
 
-[COM_08_40.balcony]
-kind = "body"
-at = "front right"
-wide = 17
-high = 1
-deck = "wall"
-on = "house"
-rail = {paint = "iron"}
+[COM_08_40.bay]
+like = "front"
+at = [-1, 22]
+wide = 33
+high = 135
+windows = {front = [6.5, 26.5], wide = 6, panes = 0, reveal = false}
+windows_shop = {front = 1, wide = 31, low = 0, high = 12, panes = 5, paint = "pane", floors = "ground"}
+balconies = {front = 1, wide = 27, out = 2, low = 0, high = 6, apart = 3, paint = "iron", floors = "upper"}
 
 [COM_08_60]
 ground = "cobbles"
