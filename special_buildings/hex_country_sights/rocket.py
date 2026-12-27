@@ -11,6 +11,7 @@ from tools.threed.props import (
     along, forklift, motorcar, rect, ring_solid, truck, turned_frame, wheel)
 from tools.threed.render import METAL, Model
 from tools.threed.solids import add_block, add_face, ngon
+from tools.threed.special_colours import LAMP_RED, LAMP_YELLOW
 from tools.threed.textures import mesh, weathered, yard
 
 DIMS = (3, 3)
@@ -126,7 +127,7 @@ def mound(model, fr):
         for b in (-0.56, 0.0, 0.56):
             if a or b:
                 add_block(model, fr, a - 0.018, a + 0.018, b - 0.018,
-                          b + 0.018, 0.1, 0.13, (255, 246, 90))
+                          b + 0.018, 0.1, 0.13, LAMP_YELLOW)
 
 
 def rocket(model, fr):
@@ -201,7 +202,7 @@ def tower(model, fr):
         for s in (s0 - 0.02, s1 + 0.02):
             limb(model, fr,
                  [(s, p0 + 0.09, z - 0.02), (s, p0 + 0.09, z + 0.02)],
-                 0.035, (255, 40, 40))
+                 0.035, LAMP_RED)
     # Arms: two pairs of ladders that hold the rocket, two cranes above.
     r, (a, b) = 0.125, ROCKET
     for z in (0.98, 1.86):

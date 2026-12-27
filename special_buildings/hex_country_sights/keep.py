@@ -11,6 +11,7 @@ from tools.threed.render import Model
 from tools.threed.sights import arch_door, crenels, ring_crenels
 from tools.threed.solids import (
     add_block, add_face, add_frustum, add_prism, add_roof, add_spheroid, ngon)
+from tools.threed.special_colours import LAMP_WHITE
 from tools.threed.textures import masonry, stripes, yard
 from tools.threed.trees import BROAD, MOUND, SKIRTS, tree
 
@@ -172,7 +173,7 @@ def gateway(model, fr):
                   (22, 32, 64))
         for d, z in ((-0.06, 0.21), (0.06, 0.21), (0.0, 0.32), (-0.06, 0.28),
                      (0.06, 0.28)):
-            add_spheroid(model, fr, q + d, -1.2 - d, z, 0.032, (246, 242, 255),
+            add_spheroid(model, fr, q + d, -1.2 - d, z, 0.032, LAMP_WHITE,
                          rings=4, n=8)
 
 

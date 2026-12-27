@@ -16,6 +16,7 @@ from tools.threed.props import (
     along, cypress, fir, hedge, lantern, leafy, lean_to, motorcar, shade,
     shrub)
 from tools.threed.hex_synth import hash_noise01
+from tools.threed.panes import SomeLit
 from tools.threed.render import unit
 from tools.threed.sights import arch_door, cross, dormer, rock, steps
 from tools.threed.snow import summer_only
@@ -23,6 +24,7 @@ from tools.threed.solids import (
     add_block, add_face, add_frustum, add_roof, add_solid, add_spheroid,
     ngon)
 from tools.threed.shaders import speckle_shader
+from tools.threed.special_colours import LAMP_RED, LAMP_WHITE, WINDOW
 from tools.threed.textures import (
     courses, flowers, masonry, render_coat, roofing, sheeting, weathered,
     windows, yard)
@@ -211,8 +213,8 @@ def pagoda(model, fr):
                (0.145, 0.225, 0.82), (0.11, 0.176, 1.02))
     for k, (w, e, eave) in enumerate(storeys):
         add_block(model, fr, -w, w, -w, w, z, eave + 0.02, lattice,
-                  side_shader=windows(fr, wood, lattice, wood, t=0.07, z=0.09,
-                                      z0=z, w=0.55, h=0.6))
+                  side_shader=windows(fr, wood, SomeLit(0.4, lattice), wood,
+                                      t=0.07, z=0.09, z0=z, w=0.55, h=0.6))
         add_block(model, fr, -w - 0.02, w + 0.02, -w - 0.02, w + 0.02, z,
                   z + 0.025, (120, 44, 34))
         inner = storeys[k + 1][0] if k < 4 else 0.012
@@ -267,7 +269,7 @@ def manor(model, fr):
               side_shader=coat)
     add_block(model, fr, s - w - 0.03, s + w + 0.03, p - w - 0.03,
               p + w + 0.03, 1.36, 1.6, (164, 98, 70),
-              side_shader=windows(fr, (164, 98, 70), (222, 216, 214),
+              side_shader=windows(fr, (164, 98, 70), WINDOW,
                                   (150, 90, 64), t=0.055, z=0.24, z0=1.36,
                                   w=0.45, h=0.4, sill=0.5))
     spire(model, fr, s, p, 1.6, w + 0.045, 0.2, red)
@@ -296,7 +298,7 @@ def manor(model, fr):
         for z in zs:
             on_wall(model, fr, side, c, at, 0.07, z, z + 0.13, trim)
             on_wall(model, fr, side, c, at, 0.045, z + 0.02, z + 0.11,
-                    (190, 186, 206), 0.012)
+                    WINDOW, 0.012)
     on_wall(model, fr, "p", p0, (0.12,), 0.07, 0.0, 0.17, (170, 108, 40))
     f = along(fr, 0.0, 0.0, -90)
     for a, b, z in ((0.1, -0.12, 0.98), (0.3, -0.14, 0.96)):
@@ -321,7 +323,7 @@ def manor(model, fr):
     summer_only(tree)(model, fr, -0.17, -0.34, 0.28, 0.145, (220, 26, 26),
                       MOUND, foot=0.0, evergreen=True, airy=True)
     for s in (-0.16, 0.1):
-        lantern(model, fr, s, -0.5, 0.2)
+        lantern(model, fr, s, -0.5, 0.2, light=LAMP_WHITE)
 
 
 def abbey(model, fr):
@@ -341,8 +343,8 @@ def abbey(model, fr):
                         z=0.28, w=0.36, h=0.5)
         add_block(model, fr, s0, s1, p0, p1, 0.0, 0.28, brick,
                   side_shader=lower)
-        upper = windows(fr, plaster, (232, 216, 130), beam, t=0.16, z=0.28,
-                        z0=0.3, w=0.36, h=0.56)
+        upper = windows(fr, plaster, SomeLit(0.4, (232, 216, 130)), beam,
+                        t=0.16, z=0.28, z0=0.3, w=0.36, h=0.56)
         gabled(model, fr, s0 - 0.015, s1 + 0.015, p0 - 0.015, p1 + 0.015, 0.56,
                ridge, plaster, tiles, ridge_on=ridge_on, coat=upper, z0=0.3,
                hip=hip, tiles=tiled)
@@ -464,7 +466,7 @@ def low_lighthouse(model, fr):
         g, r = along(f, 0, 0, a), 0.285 - 0.07 * (z - 0.25)
         on_wall(model, g, "s", r, (0.0,), 0.1, z, z + 0.17, navy, 0.0)
         on_wall(model, g, "s", r, (0.0,), 0.066, z + 0.025, z + 0.145,
-                (150, 160, 196), 0.008)
+                WINDOW, 0.008)
     for a in (-40, 40):
         on_wall(model, along(f, 0, 0, a), "s", 0.4, (0.0,), 0.05, 0.03, 0.15,
                 (150, 90, 60))
@@ -482,8 +484,7 @@ def tall_lighthouse(model, fr):
         n=22)
     f = viewer(fr)
     on_wall(model, f, "s", 0.185, (-0.04,), 0.1, 1.3, 1.5, (150, 14, 14), 0.0)
-    on_wall(model, f, "s", 0.185, (-0.04,), 0.07, 1.32, 1.46, (104, 112, 118),
-            0.01)
+    on_wall(model, f, "s", 0.185, (-0.04,), 0.07, 1.32, 1.46, WINDOW, 0.01)
     cap = (226, 16, 16)
     for s, p, r, z0, z1, top in ((0.02, -0.24, 0.065, 1.2, 1.56, None),
                                  (0.14, 0.15, 0.07, 1.2, 1.74, 0.085),
@@ -497,7 +498,7 @@ def tall_lighthouse(model, fr):
                 (z1 + 0.08, top, cap), (z1 + 0.13, top * 0.6, cap),
                 (z1 + 0.14, 0.015, cap), (z1 + 0.18, 0.015, cap)], n=14)
     on_wall(model, along(f, 0.14, 0.15, 0), "s", 0.07, (0.0,), 0.09, 1.6,
-            1.7, (150, 180, 210), 0.0)
+            1.7, LAMP_WHITE, 0.0)
     railing(model, f, 0, 0, 0.235, 1.58, 0.12, (60, 54, 50), n=16)
 
 
@@ -557,8 +558,9 @@ def tv_tower_0(model, fr):
     for s0, s1, p0, p1, h in ((0.2, 0.41, -0.4, -0.15, 0.18),
                               (0.16, 0.48, -0.15, 0.18, 0.24)):
         add_block(model, fr, s0, s1, p0, p1, 0.0, h, grey,
-                  side_shader=windows(fr, grey, (52, 72, 116), (110, 108, 112),
-                                      t=0.2, z=0.24, w=0.36, h=0.5))
+                  side_shader=windows(fr, grey, SomeLit(0.5, (52, 72, 116)),
+                                      (110, 108, 112), t=0.2, z=0.24, w=0.36,
+                                      h=0.5))
         add_block(model, fr, s0 - 0.015, s1 + 0.015, p0 - 0.015, p1 + 0.015, h,
                   h + 0.025, (158, 156, 146),
                   top_shader=speckle_shader(
@@ -640,7 +642,7 @@ def radio_tower(model, fr):
                                                         - 0.04),
                                (mid - 0.07, ridge - 0.04)], shade(white, 0.84),
           off=0.02)
-    frame, glass = (150, 112, 84), (124, 128, 132)
+    frame, glass = (150, 112, 84), WINDOW
     sashes(model, fr, "p", p0, (-0.4, -0.15), 0.15, 0.04, 0.15, cols=2,
            rows=1, frame=frame, glass=glass)
     sashes(model, fr, "s", s1, (-0.2, 0.05, 0.27), 0.15, 0.04, 0.15, cols=2,
@@ -658,7 +660,8 @@ def radio_tower(model, fr):
         (1.72, 0.022, red), (2.11, 0.022, white), (2.56, 0.022, cap),
         (2.58, 0.016, cap)], n=8)
     for z in (0.69, 1.17, 1.56, 1.71, 2.07, 2.56):
-        add_frustum(model, fr, s, p, 0.028, 0.028, z, z + 0.012, cap, n=8)
+        add_frustum(model, fr, s, p, 0.028, 0.028, z, z + 0.012, LAMP_RED,
+                    n=8)
     for z in (1.63, 2.21):
         for k in range(4):
             f = along(fr, s, p, 90 * k + 30)
@@ -783,7 +786,7 @@ def futuristic(model, fr):
                                (z + 0.09, 0.04, gold), (z + 0.13, 0.03, gold)],
               n=10)
 
-    glass, lit = (np.array(c, float) for c in ((40, 48, 46), (84, 98, 108)))
+    glass, lit = (np.array(c, float) for c in ((40, 48, 46), WINDOW))
 
     def panes(wx, wy, sx, sy):
         s, p = f.local(wx, wy)

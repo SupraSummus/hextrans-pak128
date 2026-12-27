@@ -9,6 +9,7 @@ import numpy as np
 
 from tools.threed.building_kit import wall_quad
 from tools.threed.drawn import area, drawn, fine_tiles
+from tools.threed.panes import SomeLit
 from tools.threed.plot import lathe, limb, on_wall
 from tools.threed.props import along, fir, plot_of, rect, shade, shrub
 from tools.threed.render import Model
@@ -114,7 +115,7 @@ def dormers(model, f):
                      (92, 74, 68), outward=f.world(0, mid, 0.5))
             on_wall(model, f, "s" if d > 0 else "back s", low,
                     [mid + q for q in (-0.18, -0.06, 0.06, 0.18)], 0.085,
-                    slope(low) + 0.01, z - 0.015, PANES, 0.006)
+                    slope(low) + 0.01, z - 0.015, SomeLit(0.4, PANES), 0.006)
             out = d * 0.035
             slab(model, f, [(low + out, y0 - 0.03, z - 0.02),
                             (low + out, y1 + 0.03, z - 0.02),
