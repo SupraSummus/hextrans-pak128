@@ -88,12 +88,16 @@ def ring_roof(model):
 
 
 def turret(model, s, p, tip, r=0.15):
-    """A round tower in the roof, its hat ending at `tip`."""
+    """A round tower in the roof, its hat ending at `tip`, a window on each
+    side under it."""
     z = tip - 0.44
     lathe(model, FR, s, p, [
         (0.0, r, OCHRE), (z - 0.04, r, HAT), (z - 0.03, r, OCHRE),
         (z, r, RUST), (z, r * 1.27, RUST), (z + 0.025, r * 1.27, HAT),
         (tip, 0.004, HAT)], n=12)
+    for a in (0, 90, 180, 270):
+        on_wall(model, along(FR, s, p, a), "s", r, (0.0,), 0.05, z - 0.14,
+                z - 0.05, WINDOW_LILAC, 0.004)
 
 
 def corner(model, s0, s1, p0, p1, eave, ridge):
@@ -190,8 +194,8 @@ def ranges(model):
     ring_roof(model)
     # Lilac panes in twos and threes, two storeys, posters among them.
     for side, wall, low, high, shops, posters in (
-            ("s", S1, (0.37, 0.44, 0.56), (0.42, 0.56), ((-0.5, 0.13),),
-             (-0.74,)),
+            ("s", S1, (-0.59, 0.37, 0.44, 0.51, 0.58),
+             (-0.46, -0.37, -0.28, 0.42, 0.56), ((-0.5, 0.13),), (-0.74,)),
             ("back p", P1, (0.5, 0.57, -1.3, -1.38), (-0.22, -0.28, -1.34),
              ((-1.18, -0.62),), (-0.06,)),
             ("back s", S0, (-1.35, -1.28, 0.5, 0.57), (-1.1, -0.4, 0.3),
@@ -253,11 +257,11 @@ def car_park_lamp(model, s, p):
 
 def lamp_tree(model, s, p):
     iron = (24, 28, 56)
-    limb(model, FR, [(s, p, 0.0), (s, p, 0.25)], 0.024, iron)
+    limb(model, FR, [(s, p, 0.0), (s, p, 0.25)], 0.014, iron)
     lathe(model, FR, s, p, [(0.0, 0.04, iron), (0.02, 0.04, iron)], n=8)
     for a, b, z in ((0.06, 0, 0.23), (-0.06, 0, 0.23), (0, 0.06, 0.23),
                     (0, -0.06, 0.23), (0, 0, 0.29)):
-        add_spheroid(model, FR, s + a, p + b, z, 0.026, LAMP_WHITE,
+        add_spheroid(model, FR, s + a, p + b, z, 0.018, LAMP_WHITE,
                      rings=5, n=8)
 
 

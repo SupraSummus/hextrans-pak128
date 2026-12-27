@@ -26,7 +26,7 @@ TARMAC = (80, 80, 80)
 GRASS = (114, 126, 54)
 KERB = (176, 170, 168)
 STONE = (124, 142, 128)
-DOT = 0.021         # of the signs on the roofs, larger than the original's
+DOT = 0.0165        # of the signs on the roofs
 LEAF, DEEP = (2, 138, 12), (0, 96, 6)       # the roof's two greens
 RIB = (164, 164, 164)
 MINT = (190, 236, 224)
@@ -112,9 +112,9 @@ def green_roof(model, s0, s1, p0, p1, z, rise, signs, skirt=MINT):
         half = text_width(text, DOT) / 2 + 2 * DOT
         for side, p in (("p", p0), ("back p", p1)):
             add_block(model, f, s - half, s + half, p - 0.028, p + 0.028,
-                      z - 0.01, z + 7.5 * DOT, LEAF)
-            wall_sign(model, f, text, side, p, s, z, dot=DOT,
-                      ink=(240, 255, 248), board=LEAF, off=0.03)
+                      z + 0.04, z + 0.055 + 8 * DOT, LEAF)
+            wall_sign(model, f, text, side, p, s, z + 0.045, dot=DOT,
+                      tall=1.15, ink=(312, 332, 322), board=LEAF, off=0.03)
 
 
 def shop(model):
@@ -145,7 +145,7 @@ def shop(model):
                                     (0.03, 0.036, (128, 138, 130)),
                                     (0.3, 0.036, (128, 138, 130))], n=10)
     green_roof(model, -1.2, 1.0, -1.66, -1.06, 0.25, 0.27, (
-        ("COFFEE", 0.6), ("SERTCO", -0.15),
+        ("COFFEE", 0.6), ("SENTCO", -0.15),
         ("DELI", -0.9)))
     # An air dish on the roof, a drinks machine and a bench below.
     limb(model, FR, [(0.86, -1.24, 0.38), (0.86, -1.24, 0.47)], 0.014, IRON)

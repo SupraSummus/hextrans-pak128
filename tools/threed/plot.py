@@ -166,7 +166,8 @@ def wall_sign(model, fr: Frame, text, side, wall, at, z0, *, dot=0.022,
               bold=False, tall=1.05):
     """`text` on the wall at `wall` on a `side` of `INWARD`, its middle
     at `at`, reading left to right from outside.  `board` None: the
-    letters alone."""
+    letters alone.  On the hexes a dot less than 0.0165 wide or 0.0185
+    high loses strokes."""
     # Seen from outside, `t` grows to the left on the two walls behind.
     right = -1 if side.startswith("back") else 1
     width, m = text_width(text, dot), pad * dot
@@ -220,10 +221,10 @@ def netting(model, fr: Frame, points, h, colour, *, step=0.4, z0=0.0):
 
 
 def sashes(model, fr: Frame, side, wall, at, w, z0, h, *, cols=2, rows=2,
-           glass=(88, 102, 112), frame=(218, 222, 226)):
+           glass=(88, 102, 112), frame=(218, 222, 226), bar=0.009):
     """Windows `w` by `h` centred on each of `at` along the wall at `wall`
-    on a `side` of `INWARD`, glazed in `cols` by `rows` panes."""
-    rim, bar = 0.018, 0.009
+    on a `side` of `INWARD`, glazed in `cols` by `rows` panes, `bar` apart."""
+    rim = 0.018
     for a, b, inward in bays(side, wall, at, w):
         paint = pane(glass, a, z0)
         a, b = np.array(a), np.array(b)

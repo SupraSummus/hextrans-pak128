@@ -541,18 +541,19 @@ def bench(model, fr: Frame, s, p, *, a=0.0, colour=(150, 60, 40)):
 
 
 COATS = ((180, 60, 50), (60, 90, 150), (220, 200, 90), (80, 130, 90),
-         (230, 226, 216), (90, 70, 110))
+         (230, 226, 216), (90, 70, 110), (236, 128, 44), (226, 120, 184))
 
 
 @kept_clear
-def person(model, fr: Frame, s, p, *, k=0, z=0.0):
-    c = COATS[k % len(COATS)]
-    add_block(model, fr, s - 0.01, s + 0.01, p - 0.013, p + 0.013, z, z + 0.045,
-              (56, 58, 74))
-    add_block(model, fr, s - 0.012, s + 0.012, p - 0.018, p + 0.018, z + 0.045,
-              z + 0.092, c)
-    add_spheroid(model, fr, s, p, z + 0.106, 0.014, (222, 184, 150), rings=4,
-                 n=6)
+def person(model, fr: Frame, s, p, *, k=0, z=0.0, h=0.12):
+    """Someone `h` tall on `z`, in the `k`-th of the coats."""
+    for low, high, deep, wide, colour in (
+            (0.0, 0.375, 0.083, 0.108, (56, 58, 74)),
+            (0.375, 0.767, 0.1, 0.15, COATS[k % len(COATS)])):
+        add_block(model, fr, s - h * deep, s + h * deep, p - h * wide,
+                  p + h * wide, z + h * low, z + h * high, colour)
+    add_spheroid(model, fr, s, p, z + 0.883 * h, 0.117 * h, (222, 184, 150),
+                 rings=4, n=6)
 
 
 @kept_clear
