@@ -242,12 +242,12 @@ pantograph_folded = {at = [13], long = 9, top = 14.4, paint = "arm"}
 [Skoda_109E]
 wide = 10.8
 paints = {side = [196, 202, 202], light = [214, 220, 221], shade = [165, 169, 170], roof = [222, 232, 236], frame = [72, 72, 71], glass = [90, 104, 113], arm = [212, 194, 140], badge = "blue 4"}
-bogies = {at = [-12, 18], long = 16, paint = "frame"}
-frame = {from = -22, to = 29, low = 1, high = 3}
+bogies = {at = [-11, 16], long = 14, paint = "frame"}
+frame = {from = -20, to = 26, low = 1, high = 3}
 
 [Skoda_109E.body]
-from = -22
-to = 29
+from = -20
+to = 26
 low = 2
 high = 11.6
 arch = 1.2
@@ -256,14 +256,14 @@ roof = "roof"
 eaves = 10.8
 ends = [[5, 1, 1], [2, 0.94, 0.8], [0, 0.88, 0.5]]
 stripe_shade = {low = 2, high = 4}
-stripe_grille = {from = -12, to = 18, low = 9.6, high = 11, paint = "shade"}
+stripe_grille = {from = -11, to = 17, low = 9.6, high = 11, paint = "shade"}
 stripe_badge = {from = 2, to = 5, low = 5, high = 8}
-windows = {at = [-18, 25], wide = 4, low = 7, high = 10.4}
-hood_shade = {from = -14, to = 21, share = 0.3}
+windows = {at = [-16, 22], wide = 4, low = 7, high = 10.4}
+hood_shade = {from = -13, to = 19, share = 0.3}
 screen = {wide = 9, low = 7, high = 10}
 lamps = {low = 5, apart = 7, front = "white", back = "red"}
-pantograph = {at = [-12], long = 7, top = 14.6, arm = 1, paint = "arm"}
-pantograph_folded = {at = [18], long = 7, top = 13, arm = 1, paint = "arm"}
+pantograph = {at = [-11], long = 7, top = 14.6, arm = 1, paint = "arm"}
+pantograph_folded = {at = [16], long = 7, top = 13, arm = 1, paint = "arm"}
 
 # --- Swedish -----------------------------------------------------------------
 
