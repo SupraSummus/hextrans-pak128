@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import numpy as np
 
+from factories.hex_fields.crops import Plants, crop
 from tools.threed.building_kit import add_beam, ground
 from tools.threed.hex_synth import hash_noise01
 from tools.threed.laid import bricks
@@ -22,8 +23,6 @@ from tools.threed.special_colours import WINDOW
 from tools.threed.textures import cloud, tin
 from tools.threed.trees import SPINDLE, tree
 
-from .rows import cells, crop
-
 DIMS = (3, 3)
 FARM = turned_frame(DIMS, 120)
 PLOT = FARM, 1.86, 1.86
@@ -36,9 +35,8 @@ TRACKS = (((-0.83, -0.09), (-1.6, 0.24)), ((-0.62, 0.0), (-0.68, 0.14),
           ((-0.62, 0.2), (-0.72, 0.42), (-0.76, 0.62), (-0.8, 0.84),
            (-0.96, 0.92), (-1.15, 0.92)),
           ((-0.7, -0.92), (-0.82, -0.86), (-0.9, -0.84)))
-ROW = 0.112
-LEAF, SPROUT, STALK, BOLL = ((132, 156, 58), (196, 226, 112), (112, 62, 10),
-                             (255, 255, 250))
+COTTON = Plants(0.085, (168, 214, 70), (92, 70, 20), (1.05, 0.5, None),
+                fleck=(255, 255, 250), share=0.08)
 
 
 def fieldwork(wx, wy, sx, sy):
@@ -49,35 +47,11 @@ def fieldwork(wx, wy, sx, sy):
     rgb = (np.array(EARTH, float) * (1 - k) + np.array(DRY, float) * k) \
         * (0.8 + 0.4 * n)[:, None]
     field = s > FIELD
-    # Leaves reach across the rows, seen where one looks along them.
-    leafy = field & (cells(s / 0.03 + 80, p / 0.03 + 80, 2) < 0.45)
-    rgb[leafy] = np.outer(0.7 + 0.4 * n[leafy], LEAF)
     worn = np.min([distance(t, s, p) for t in TRACKS], axis=0) \
         < 0.045 + 0.02 * cloud(s, p, 0.1, 1)
     track = worn & ~field
     rgb[track] = np.outer(0.9 + 0.2 * n[track], TRACK)
     return rgb, field | track
-
-
-def cotton(fr):
-    """Stalks and leaves, the bolls open where the crop is riper, towards
-    `+p`."""
-    leaf, sprout, stalk, boll = (np.array(c, float)
-                                 for c in (LEAF, SPROUT, STALK, BOLL))
-
-    def shader(wx, wy, sx, sy, wz):
-        s, p = fr.local(wx, wy)
-        t, row = s / 0.04 + 50, np.floor(p / ROW) * 4 + 200
-        n = cells(2 * t, row + wz / 0.03)
-        m = cells(t, row, 1)
-        rgb = np.where((m < 0.4)[:, None], sprout, leaf)
-        rgb = np.where((n < 0.6 - 9 * wz)[:, None], stalk, rgb)
-        ripe = 0.02 + 0.03 * np.clip(s + 1.7, 0, 3.4)
-        rgb = np.where(((n > 1 - ripe) & (wz > 0.03))[:, None], boll, rgb)
-        rgb = np.where((t % 1.0 < 0.25)[:, None], 0.55 * stalk, rgb)
-        return rgb * (0.9 + 0.2 * m)[:, None], n > 0.1
-    shader.wants_z = True
-    return shader
 
 
 def logs(fr):
@@ -152,9 +126,10 @@ def old_car(model, s, p):
 def cotton_field():
     model = Model()
     ground(model, PLOT, fieldwork)
-    rows = along(FARM, 0, 0, 90)
-    crop(model, rows, -1.84, 1.84, -1.84, -FIELD, 0.07, cotton(rows),
-         row=ROW, plant=0.04, gap=0.4, seed=3)
+    # Rows both ways: those of one way are seen end-on in some layouts.
+    plot = [FARM.world(*q, 0)[:2] for q in rect(FIELD, 1.84, -1.84, 1.84)]
+    for rows in (FARM, along(FARM, 0, 0, 90)):
+        crop(model, plot, rows, COTTON)
     farmhouse(model)
     tin_shed(model, FARM, -1.03, -0.64, -0.5, 0.02, 0.26, 0.335, open_end=True)
     for k in range(6):
