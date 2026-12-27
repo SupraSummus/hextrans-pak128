@@ -15,7 +15,7 @@ from infrastructure.road_elevated.hex_road_elevated import scene as elevated
 from infrastructure.roads import road_params as rp
 from tools.threed import bridge as br
 from tools.threed import viaduct as vd
-from tools.threed.stonework import BRICK, CONCRETE, RUBBLE, Stone
+from tools.threed.stonework import BLOCKS, BRICK, CONCRETE, RUBBLE, Stone
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -55,10 +55,10 @@ BRIDGES = (
               ramp2=True),
     br.arches("road_055_bridge", vd.Viaduct(
         elevated.road(rp.ROAD_055), 0.36,
-        (vd.Arcade(RUBBLE, pier=0.16, leg=0.36), vd.Parapet(
-            RUBBLE, iron=(IRON, IRON), rail=TIMBER)),
+        (vd.Arcade(RUBBLE, pier=0.16, leg=0.13, feet=BLOCKS, closed=True),
+         vd.Parapet(RUBBLE, iron=(IRON, IRON), rail=TIMBER)),
         floor=vd.Ballast(rp.ROAD_055.surface_color,
-                         rp.GRAINS[rp.GRAVEL][0])), ramp2=True, feet=RUBBLE),
+                         rp.GRAINS[rp.GRAVEL][0])), ramp2=True),
     slab("road_070_bridge", rp.ROAD_070, 0.42,
          vd.Parapet(CONCRETE, share=0.16, coping=elevated.PALE),
          br.wall(0.1, 0.38, CONCRETE), ramp2=True,
