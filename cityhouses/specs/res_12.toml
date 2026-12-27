@@ -617,7 +617,7 @@ deep = 34
 storeys = 5
 storey = 10.5
 windows = {faces = 7, sides = 4, wide = 3, low = 3, high = 7, rim = "frame"}
-deck = "iron"
+deck = [70, 66, 58]
 chimney = {at = [[0, 2], [5, 7], [11, 0], [17, 4]], wide = 3, high = 10, paint = "brick"}
 on = "podium"
 ledge = {paint = "brick", low = 8.5, high = 2, floors = "top"}

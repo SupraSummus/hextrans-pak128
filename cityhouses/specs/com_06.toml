@@ -95,7 +95,7 @@ pump = {kind = "block", at = [28, -18], wide = 4, high = 12, paint = "yellow"}
 
 [COM_06_04.paints]
 wall = [125, 92, 92]
-roof = [212, 78, 48]
+roof = [178, 65, 40]
 red = [195, 25, 28]
 yellow = [235, 225, 50]
 tar = [105, 100, 112]
@@ -173,7 +173,7 @@ flue = {at = [22, 16], foot = 18, high = 20, wide = 1, paint = "stone"}
 [COM_06_06.paints]
 wall = [150, 138, 112]
 fence = [175, 165, 140]
-roof = [225, 70, 38]
+roof = [190, 62, 30]
 yellow = [240, 235, 30]
 orange = [225, 160, 45]
 glass = "lilac"
@@ -362,7 +362,7 @@ windows_narrow = {faces = 10, wide = 2, high = 6}
 
 [COM_06_14]
 like = "COM_07_14"
-paints = {deck = [200, 88, 92], rust = [175, 105, 55]}
+paints = {deck = [185, 82, 84], rust = [175, 105, 55]}
 yard = {at = "right", wide = 31, deep = 60}
 lamps = {at = [[30, -24], [30, 3], [30, 28]]}
 board = {at = [23, 19], wide = 1, deep = 23}
@@ -396,7 +396,7 @@ turned_gallery = {at = [12, -12], foot = 40, profile = [[33, 0], [33, 2]], paint
 crop = {at = [[-25, 26], [-6, 5]], wide = 8, deep = 4, n = 2, paints = ["roof", "roof"]}
 
 [COM_06_16.paints]
-roof = [180, 35, 45]
+roof = [162, 45, 46]
 brown = [115, 80, 55]
 steel = [110, 110, 130]
 wall_rust = [180, 110, 35]
@@ -498,7 +498,7 @@ wall = [165, 180, 75]
 base = [185, 190, 145]
 brown = [80, 60, 40]
 pale = [180, 175, 180]
-roof = [120, 120, 130]
+roof = [152, 152, 168]
 sky = [130, 200, 200]
 yellow = [180, 180, 35]
 glass = "grey"
@@ -743,7 +743,7 @@ flue = {at = [-3, 19], high = 9, paint = "silver", cowl = true, on = "house"}
 
 [COM_06_30.paints]
 wall = [155, 150, 135]
-deck = [65, 65, 65]
+deck = [85, 88, 90]
 silver = [185, 185, 185]
 dark_slate = [100, 105, 115]
 
@@ -1088,7 +1088,7 @@ stripe = {low = 14, paint = "rim", floors = "top"}
 
 [COM_06_42]
 like = "COM_06_41"
-paints = {wall = [255, 205, 0], rim = [255, 220, 0], pane = [95, 80, 45]}
+paints = {deck = [100, 85, 12], wall = [255, 205, 0], rim = [255, 220, 0], pane = [95, 80, 45]}
 yard = {paint = "oak"}
 yard_front = {paint = "oak"}
 
@@ -1102,7 +1102,7 @@ tree_green = {at = [[28, -20], [13, 27]], high = 28}
 [COM_06_43.paints]
 grass = [110, 120, 45]
 wall = [225, 235, 228]
-deck = [130, 135, 130]
+deck = [120, 120, 114]
 rim = [70, 70, 60]
 glass = [80, 95, 110]
 
@@ -1433,7 +1433,7 @@ crane = {at = [4.5, -28], facing = "front", high = 169}
 [COM_06_53.paints]
 concrete = [75, 62, 55]
 pale = [160, 155, 155]
-floor = [80, 60, 55]
+floor = [102, 84, 68]
 yellow = [130, 45, 25]
 
 [COM_06_53.core]
@@ -1537,5 +1537,5 @@ house = {storeys = 13}
 like = "COM_06_39"
 fans = {at = [[6, 10], [6, 1], [6, -8], [13, 14], [13, 5], [13, -4]]}
 dish = {foot = 191}
-house = {storeys = 15}
+house = {storeys = 15, deck = [54, 54, 58]}
 stairs = {high = 202}

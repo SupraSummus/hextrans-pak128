@@ -170,7 +170,7 @@ steps = {at = [1, 22], wide = 42, deep = 6, high = 3, paint = "step"}
 earth = [175, 145, 110]
 wall = [140, 100, 72]
 trim = [215, 178, 120]
-roof = [225, 185, 120]
+roof = [209, 172, 117]
 step = [165, 122, 75]
 stack = [130, 105, 90]
 glass = "soot"

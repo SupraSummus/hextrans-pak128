@@ -606,7 +606,7 @@ house = {storeys = 3}
 
 [RES_10_25]
 ground = "cobbles"
-paints = {wall = [235, 225, 225], deck = [80, 75, 75], slate = [105, 100, 80], roof = [55, 55, 55]}
+paints = {wall = [235, 225, 225], deck = [90, 96, 96], slate = [105, 100, 80], roof = [55, 55, 55]}
 tower_front = {like = "tower", at = [-12, 14], deep = 22}
 tower_right = {like = "tower", at = [16, 14], wide = 22, windows.reveal = "black"}
 house = {like = "tower", at = [3, 0.5], wide = 33, ledge = false}
@@ -671,7 +671,7 @@ mast = {kind = "post", at = [2, 2], wide = 1.2, foot = 117, high = 18, paint = "
 [RES_10_29.paints]
 wall = [245, 235, 235]
 tan = [180, 130, 108]
-tile = [165, 105, 88]
+tile = [145, 94, 79]
 rim = [62, 64, 68]
 glass = "grey"
 garage = [185, 185, 180]

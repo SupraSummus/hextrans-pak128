@@ -67,7 +67,7 @@ roof = {kind = "hip", slope = [[6, 14]], laid = "tiles"}
 [RES_15_15]
 like = "RES_14_15"
 views = 2
-paints = {wall = [238, 240, 232]}
+paints = {wall = [238, 240, 232], deck = [165, 170, 152]}
 
 [RES_15_16]
 like = "RES_13_13"
@@ -141,7 +141,7 @@ paint = "trim"
 [RES_15_19]
 like = "RES_14_19"
 views = 2
-paints = {wall = [238, 240, 232]}
+paints = {wall = [238, 240, 232], deck = [165, 170, 152]}
 tree = {paint = "leaves"}
 
 [RES_15_20]

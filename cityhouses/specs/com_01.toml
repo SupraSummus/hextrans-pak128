@@ -101,7 +101,7 @@ terrace = {kind = "slab", at = [7, 21], wide = 34, deep = 12, foot = 13, high = 
 grass = [80, 120, 45]
 wall = [235, 195, 148]
 frame = [180, 112, 72]
-roof = [200, 82, 80]
+roof = [200, 105, 95]
 cream = [240, 238, 170]
 rust = [150, 92, 50]
 stone = [140, 140, 158]
@@ -164,7 +164,7 @@ cars = {at = [[24, 19], [25, -14]], paints = ["red", "blue"]}
 asphalt = [145, 135, 130]
 wall = [218, 232, 192]
 frame = [218, 212, 206]
-roof = [225, 190, 198]
+roof = [205, 195, 198]
 red = [220, 40, 30]
 blue = [70, 110, 190]
 
@@ -427,7 +427,7 @@ storey = 11.5
 plinth = 5
 high = 76
 paint = "glass"
-deck = "wall"
+deck = [190, 185, 176]
 ledge = {paint = "cream", low = 9, high = 4, out = 0.1, floors = [1, 2, 3, 4]}
 windows.faces = [12]
 windows.sides = [20, 44]
@@ -449,7 +449,7 @@ at = [-16, 2.5]
 wide = 24
 deep = 51
 high = 43
-deck = "wall"
+deck = [190, 185, 176]
 windows = {faces = 1, wide = 24, low = 1, high = 20, panes = 6}
 windows_top = {faces = 3, wide = 5, low = 32, high = 42}
 
@@ -461,10 +461,10 @@ posts = {kind = "post", at = [[28, -32], [28, -21], [28, -9]], wide = 1, high = 
 cobbles = [105, 100, 85]
 wall = [150, 162, 160]
 beam = [105, 58, 45]
-roof = [150, 162, 140]
+roof = [136, 141, 124]
 stone = [170, 170, 180]
 ochre = [190, 165, 110]
-shed = [185, 118, 82]
+shed = [156, 109, 80]
 silver = [205, 205, 205]
 glass = "iron"
 
@@ -584,7 +584,7 @@ fir = {at = [[-3, 29], [10, 29]], high = 16}
 
 [COM_01_29.paints]
 wall = [128, 115, 98]
-rim = [92, 92, 92]
+rim = [80, 80, 78]
 stair = [172, 186, 186]
 silver = [215, 215, 215]
 glass = "grey"
@@ -609,7 +609,7 @@ ground = "cobbles"
 [COM_01_35.paints]
 wall = [122, 115, 98]
 brown = [88, 70, 58]
-rim = [90, 90, 90]
+rim = [78, 78, 78]
 silver = [215, 215, 215]
 glass = "grey"
 
@@ -756,7 +756,7 @@ deep = 43
 storeys = 10
 storey = 17
 plinth = 8
-deck = "asphalt"
+deck = [77, 77, 77]
 windows = {all = 5, wide = 5, low = 2, high = 10, paint = "dark", floors = "upper"}
 windows_ground = {all = 5, wide = 6, low = 2, high = 5, paint = "black", floors = "ground"}
 door = {front = 1, wide = 6, low = -8, high = 6, paint = "grey"}

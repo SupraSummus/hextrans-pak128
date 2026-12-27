@@ -231,7 +231,7 @@ heap = {kind = "bush", at = [[19, 26], [27, -18]], high = 10, wide = 14, paint =
 wall = [145, 145, 160]
 frame = [170, 125, 70]
 blue = [55, 80, 155]
-roof = [225, 180, 115]
+roof = [206, 176, 148]
 silver = [215, 210, 215]
 olive = [150, 120, 75]
 yellow = [215, 200, 25]
@@ -294,7 +294,7 @@ brown = [100, 60, 25]
 blue = [40, 95, 140]
 grass = [180, 110, 85]
 purple = [100, 30, 110]
-roof = [125, 45, 30]
+roof = [112, 36, 36]
 
 [RES_06_10.house]
 at = [-13, -1]
@@ -949,7 +949,7 @@ bronze = [110, 72, 48]
 red = [225, 45, 35]
 pink = [240, 165, 175]
 ochre = [250, 165, 60]
-roof = [150, 65, 48]
+roof = [132, 61, 46]
 glass = "lilac"
 
 [RES_06_33.house]
@@ -1188,6 +1188,7 @@ high = 130
 windows = {front = 3, right = [27, 33, 39, 45, 51, 57], low = 7, high = 14, rim = "stone", reveal = "black"}
 ledge = {paint = "stone", out = 0.5, low = 23, high = 2, floors = "top"}
 stain = {}
+deck = [104, 104, 101]
 laid = "flags"
 
 [RES_06_39.wing]
@@ -1454,7 +1455,7 @@ ground = "cobbles"
 wall = [205, 125, 75]
 frame = [205, 185, 170]
 slate = [110, 110, 110]
-roof = [215, 215, 215]
+roof = [226, 227, 230]
 glass = "grey"
 
 [RES_06_52.house]
@@ -1607,7 +1608,7 @@ ochre = [215, 145, 90]
 burnt = [178, 102, 56]
 silver = [205, 185, 170]
 deck = [105, 110, 110]
-pale_grey = [135, 140, 145]
+pale_grey = [108, 107, 115]
 pale_silver = [200, 200, 200]
 glass = "grey"
 

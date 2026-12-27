@@ -5,7 +5,7 @@ car = {at = [-17.5, 19], paint = "pale_white"}
 
 [COM_11_14]
 like = "COM_10_14"
-paints = {post = [215, 145, 40], ochre = [245, 235, 40], roof = [185, 105, 70]}
+paints = {post = [215, 145, 40], ochre = [245, 235, 40], roof = [165, 103, 72]}
 house = {wide = 62, deep = 45}
 upper = {wide = 60, deep = 43}
 attic = {wide = 58, deep = 41}
@@ -188,7 +188,7 @@ olive = [130, 112, 85]
 [COM_11_45.tower]
 shape = [[-29, 11], [-18, 11], [-29, -27]]
 high = 150
-deck = "wall"
+deck = [90, 107, 138]
 laid = "smooth"
 grid = {wide = 6, high = 8, paint = "joint"}
 
@@ -310,7 +310,7 @@ wall = [15, 12, 10]
 blue = [0, 145, 220]
 bright = [90, 225, 235]
 roof = [85, 185, 255]
-tar = [55, 65, 65]
+tar = [70, 88, 88]
 glass = "blue_glass"
 
 [COM_11_53.house]
@@ -350,7 +350,7 @@ paints = {blue = [215, 70, 20], bright = [215, 75, 20], roof = [240, 85, 15]}
 
 [COM_11_55]
 like = "COM_11_53"
-paints = {blue = [0, 155, 230], bright = [90, 240, 240], roof = [100, 225, 255]}
+paints = {blue = [0, 155, 230], bright = [90, 240, 240], roof = [85, 185, 255]}
 
 [COM_11_57]
 like = "COM_06_52"
@@ -401,7 +401,7 @@ windows_ends = {faces = 1, wide = 21, low = 2, high = 3, paint = "dark_black"}
 windows_sides = {sides = 2, wide = 14, low = 2, high = 11, rim = "rim", lit = 0.3, reveal = "black"}
 windows_wide = {sides = 2, wide = 14, low = 2, high = 3, paint = "dark_black"}
 door = {front = [26], paint = "dark_black", wide = 4, high = 10}
-deck = "wall"
+deck = [122, 138, 156]
 stripe = {paint = "dark_rust", low = -4, high = 14, floors = "ground"}
 stain = {}
 

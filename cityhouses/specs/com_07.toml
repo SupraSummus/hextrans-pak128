@@ -183,7 +183,7 @@ table = {at = [[0, 26], [-22, 14], [18, 19]], wide = 5, deep = 5, paint = "rust"
 
 [COM_07_05.paints]
 wall = [165, 155, 130]
-roof = [208, 115, 102]
+roof = [188, 104, 95]
 wine = [110, 52, 70]
 pink = [250, 60, 215]
 yellow = [255, 245, 70]
@@ -276,7 +276,7 @@ flue = {kind = "post", at = [-4, 13], foot = 45, wide = 3, high = 11, paint = "s
 
 [COM_07_12.paints]
 wall = [115, 32, 24]
-roof = [115, 28, 22]
+roof = [115, 40, 38]
 olive = [190, 165, 25]
 tan = [180, 125, 60]
 brown = [120, 90, 20]

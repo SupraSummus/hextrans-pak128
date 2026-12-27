@@ -9,7 +9,7 @@ beam = {at = [0, 16], wide = 48, deep = 4, foot = 39, high = 4, paint = "pale"}
 grass = [70, 110, 30]
 wall = [205, 192, 165]
 pale = [222, 215, 200]
-roof = [180, 98, 92]
+roof = [156, 104, 91]
 brown = [140, 82, 78]
 marble = [225, 215, 200]
 glass = "iron"

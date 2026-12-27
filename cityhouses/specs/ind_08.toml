@@ -17,7 +17,7 @@ paint = "dark"
 
 [IND_08_16]
 like = "COM_06_16"
-paints = {roof = [190, 40, 40], glass = [145, 60, 25]}
+paints = {roof = [162, 45, 44], glass = [145, 60, 25]}
 house = {at = [14.5, -21.5], wide = 23}
 post = {at = [19, -25]}
 tree = {at = [[-9, -23], [24.5, 12]], wide = 22, paint = false}
@@ -39,7 +39,7 @@ dish = {at = [-20, -10], foot = 69, wide = 6}
 [IND_08_31.paints]
 wall = [250, 150, 130]
 dark = [180, 90, 78]
-deck = [150, 150, 150]
+deck = [132, 132, 132]
 silver = [205, 205, 215]
 brown = [140, 100, 70]
 yellow = [235, 215, 40]

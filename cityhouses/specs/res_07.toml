@@ -128,7 +128,7 @@ cypress = {at = [-19, 32], high = 33, paint = "lime"}
 wall = [150, 75, 40]
 dark_black = [60, 25, 20]
 pale_grey = [140, 150, 160]
-roof = [190, 100, 70]
+roof = [154, 88, 54]
 moss = [80, 105, 35]
 
 [RES_07_05.wing]
@@ -161,7 +161,7 @@ car = {at = [22, 16.5], facing = "right", paint = "wall_red"}
 
 [RES_07_06.paints]
 wall = [170, 95, 80]
-roof = [160, 40, 40]
+roof = [180, 50, 48]
 red = [195, 50, 50]
 dark_red = [145, 40, 40]
 brown = [80, 60, 60]
@@ -463,7 +463,7 @@ flue = {at = [12, -10], foot = 33, high = 26, paint = "pale_grey", wide = 2}
 wall = [180, 165, 145]
 wine = [125, 0, 0]
 brown = [95, 45, 0]
-roof = [40, 40, 40]
+roof = [54, 54, 54]
 plinth = [175, 200, 225]
 step = [155, 155, 155]
 silver = [210, 210, 210]
