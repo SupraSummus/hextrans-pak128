@@ -212,7 +212,7 @@ paints = {brick = [178, 95, 42]}
 
 [RES_13_46]
 like = "RES_11_46"
-paints = {wall = [130, 130, 90], rim = [180, 175, 180]}
+paints = {wall = [126, 121, 96], rim = [180, 175, 180]}
 upper.windows_middle.front = 1
 upper.windows_middle.sides = 1
 upper.windows_middle.wide = 14

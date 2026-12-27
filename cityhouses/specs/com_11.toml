@@ -16,15 +16,16 @@ vents = {at = [[-20, -14], [-7, -14], [7, -14], [20, -14], [-20, 16], [-7, 16], 
 ground = "cobbles"
 block_back = {at = [-2, -13], wide = 4, foot = 56, high = 10, paint = "pale_grey"}
 step = {at = [[-26, 26], [-7, 26]], wide = 6, deep = 3, high = 4, paint = "wood"}
-beam = {at = "back right", wide = 0.7, deep = 53, foot = 6, high = 1, paint = "felt"}
-fir = {at = [4, -29.5], high = 50, paint = "copper"}
+fir = {at = [4, -29.5], high = 50}
+palings = {at = [[30, 26]], ends = [[30, -10]], high = 6, paint = "felt"}
 
 [COM_11_15.paints]
 cream = [225, 215, 200]
 pale_grey = [135, 130, 130]
 moss = [70, 60, 55]
-wall = [150, 155, 150]
-roof = [110, 110, 100]
+wall = [182, 188, 180]
+felt = [70, 105, 95]
+roof = [135, 128, 112]
 dark_moss = [50, 60, 60]
 
 [COM_11_15.house]
@@ -32,18 +33,26 @@ at = [-8.5, -6]
 wide = 29
 deep = 36
 high = 38
-windows = {faces = [10, 26], wide = 5, low = 32, high = 42, paint = "stone", rim = "wood"}
+windows = {faces = [9, 20], wide = 6, low = 31, high = 43, panes = 2, rim = "wood", arch = true}
 windows_square = {right = 1, left = [10], wide = 5, low = 12, high = 22, rim = "felt"}
 door = {right = [2, 14, 29], left = [0, 15, 28], paint = "felt", wide = 1, high = 41}
-windows_ends = {faces = [18], wide = 34, low = 40, high = 41}
-roof = {along = "deep", slope = [[6, 12], [17, 18]]}
+roof = {along = "deep", slope = [[6, 12], [17, 18]], trim = "felt"}
+
+[COM_11_15.cross]
+kind = "body"
+at = [-8.5, -13]
+wide = 32
+deep = 14
+high = 38
+windows = {sides = 1, wide = 5, low = 31, high = 43, panes = 2, rim = "wood", arch = true}
+roof = {slope = [[3, 10], [9, 16]], trim = "felt"}
 
 [COM_11_15.wing]
 at = [-7, 12]
 wide = 44
 deep = 16
 high = 16
-windows = {front = [6, 13, 20, 28], back = 4, wide = 6, high = 12, rim = "wood"}
+windows = {front = [6, 14, 22, 30], back = 4, wide = 6, high = 12, rim = "wood", arch = true}
 door = {faces = [40], paint = "glass", wide = 5}
 door_wood = {right = [8, 14], left = [0, 8], paint = "wood", wide = 5, high = 8}
 roof = {kind = "shed", side = "front", slope = [[9, 10]]}
@@ -60,9 +69,9 @@ roof = {along = "deep", high = 2, paint = "dark_moss"}
 side = "front"
 text = "VEG"
 at = [4.5, 26]
-low = 26
-wide = 18
-high = 8
+low = 20
+wide = 22
+high = 7
 paint = "wood"
 board = "cream"
 
@@ -80,7 +89,7 @@ masts = {kind = "flue", at = [[-18, 18], [4, 15], [24, -12]], foot = 120, high =
 
 [COM_11_33.paints]
 wall = [125, 125, 145]
-yellow = [235, 220, 60]
+yellow = [225, 212, 90]
 brown = [135, 80, 60]
 ochre = [195, 155, 80]
 dark = [35, 55, 50]
@@ -98,8 +107,8 @@ paint = "brown"
 [COM_11_33.domes]
 kind = "turned"
 at = [[18, 24], [-25, 22], [18, -22]]
-profile = [[19, 0], [19, 8], [7, 16], [0, 20]]
-paints = ["ochre", "sky", "lantern"]
+profile = [[19, 0], [19, 2], [19, 5], [17, 7], [15, 11], [7, 15], [0, 17]]
+paints = ["brown", "dark", "ochre", "sky", "sky", "lantern"]
 
 [COM_11_33.top]
 shape = [[-24, -8], [-18, -16], [18, -18], [30, -10], [29, 16], [22, 23], [-17, 22], [-23, 13]]
@@ -135,7 +144,8 @@ deep = 29
 high = 27
 on = "house"
 paint = "yellow"
-stripe = {low = 7, high = 24, paint = "brown"}
+stripe = {low = 7, high = 14, paint = "brown"}
+stripe_top = {low = 21, high = 25, paint = "brown"}
 
 [COM_11_41]
 like = "COM_11_33"

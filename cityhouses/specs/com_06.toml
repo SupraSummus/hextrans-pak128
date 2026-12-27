@@ -830,17 +830,16 @@ step = {at = [0, 27], wide = 41, deep = 5, high = 2, paint = "red"}
 
 [COM_06_32.paints]
 wall = [175, 145, 80]
-burnt = [120, 95, 60]
 green = [150, 165, 150]
-stained = [90, 105, 95]
 red = [150, 75, 60]
 dark = [55, 35, 40]
 navy = [45, 55, 65]
 pale = [205, 185, 230]
-glass = "grey"
-roof = [100, 85, 60]
+glass = "lilac"
+wine = [115, 20, 35]
+roof = [135, 115, 80]
 brown = [80, 65, 60]
-hatch = [80, 80, 80]
+hatch = [105, 105, 102]
 
 [COM_06_32.house]
 at = [2, 1]
@@ -848,7 +847,7 @@ wide = 60
 deep = 46
 storeys = 5
 storey = 10.5
-brick = {paint = "burnt"}
+stain = {}
 windows_corner.faces = [4, 56]
 windows_corner.sides = [4, 42]
 windows_corner.wide = 7
@@ -856,8 +855,10 @@ windows_corner.low = 1
 windows_corner.high = 10
 windows_corner.paint = "pale"
 windows_corner.rim = "navy"
+windows_corner.lit = 0.4
 windows_loggia = {front = 1, wide = 26, low = 0, high = 11, paint = "dark"}
-windows = {front = [12, 17, 23, 30, 37, 43, 48], sides = 5, wide = 3, low = 2, high = 8, lit = 0.4}
+windows_flats = {faces = [21, 24, 27, 30, 33, 36, 39], sides = [19.5, 22.5, 25.5, 28.5], wide = 2, low = 3, high = 8, rim = "navy"}
+windows = {faces = [11, 49], wide = 2, low = 3, high = 5, rim = "navy"}
 balconies = {front = 1, wide = 26, high = 6, out = 2, paint = "red", floors = "upper"}
 
 [COM_06_32.upper]
@@ -866,8 +867,10 @@ storeys = 5
 wide = 62
 deep = 48
 paint = "green"
-brick = {paint = "stained"}
 windows_corner = false
+windows_flats = {rim = "wine"}
+windows = {rim = "wine"}
+windows_hall = {faces = [5, 57], wide = 2.5, low = 2, high = 7, rim = "wine"}
 balconies = {out = 3, floors = [0, 1, 2, 3, 4]}
 on = "house"
 
@@ -880,19 +883,34 @@ paint = "brown"
 deck = "roof"
 on = "upper"
 parapet = {paint = "brown", high = 1.5}
-vents.at = [[-18, 0], [-5, 0], [-18, 12], [-5, 12], [17, 12], [26, 12], [17, -4], [26, -4]]
-vents.wide = 8
-vents.high = 1
-vents.paint = "hatch"
 chimney = {at = [[-28, -21], [28, -21], [-28, 21], [28, 21]], wide = 2, high = 7, paint = "brown"}
+
+[COM_06_32.frame]
+at = [[-14.5, 1], [18, 1]]
+wide = 28
+deep = 40
+high = 0.5
+paint = "brown"
+deck = "roof"
+on = "head"
+parapet = {paint = "brown", high = 1}
+
+[COM_06_32.panel]
+kind = "body"
+at = [[-20, -7], [-9, -7], [-20, 9], [-9, 9], [12.5, -7], [23.5, -7], [12.5, 9], [23.5, 9]]
+wide = 9
+high = 1
+paint = "black"
+deck = "hatch"
+laid = "smooth"
+on = "head"
 
 [COM_06_33]
 like = "COM_01_28"
 paints = {roof = [170, 70, 40]}
-slab = {foot = [28, 43, 58, 73, 88]}
 house = {storeys = 5, high = 73, windows = {floors = [0, 1, 2, 3]}}
 wing = {storeys = 7, high = 96}
-turret = {high = 117}
+turret = {storeys = 8, high = 117}
 
 [COM_06_33.tower]
 storeys = 8
@@ -1017,10 +1035,9 @@ house = {storeys = 7}
 
 [COM_06_38.paints]
 wall = [220, 195, 160]
-burnt = [185, 155, 130]
 green = [185, 140, 95]
-stained = "wood"
 red = [180, 70, 10]
+wine = [55, 50, 65]
 roof = [35, 55, 55]
 brown = "black"
 hatch = "black"
@@ -1443,39 +1460,7 @@ windows_pale = {all = [6, 32, 56], wide = 3, low = 4, high = 60, paint = "pale",
 
 [COM_06_54]
 like = "COM_06_32"
-house = {storeys = 11, storey = 11, high = 122}
-
-[COM_06_54.paints]
-wall = [170, 145, 95]
-burnt = [160, 135, 80]
-green = [125, 140, 130]
-red = [150, 80, 60]
-wine = [95, 10, 25]
-roof = [105, 95, 85]
-brown = [135, 110, 75]
-
-[COM_06_54.upper]
-high = 57
-brick = false
-windows = {front = [6, 15, 25, 31, 37, 47, 56], rim = "wine"}
-windows_loggia = {wide = 23}
-balconies = {wide = 23}
-
-[COM_06_54.head]
-vents = false
-chimney = false
-bars.at = [[-18, 0], [-4, 0], [11, 0], [25, 0]]
-bars.wide = 1.6
-bars.deep = 48
-bars.low = 3
-bars.high = 5
-bars.paint = "brown"
-bars_across.at = [[0, -15], [0, 0], [0, 15]]
-bars_across.wide = 62
-bars_across.deep = 1.6
-bars_across.low = 3
-bars_across.high = 5
-bars_across.paint = "brown"
+house = {storeys = 12}
 
 [COM_06_55]
 like = "COM_08_32"

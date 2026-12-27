@@ -55,18 +55,15 @@ where two roads meet, before anything is drawn.
 `stain` darkens a wall evenly all over.
 Next move: see how many houses have such a corner before giving it a word.
 
-**A few roofs of the city still miss what pak128 has on them.**
-The tarred panels of `COM_06_32` and its seven kin lie in frames there,
-`RES_08_45` has glass boxes at the ends of its pool where ours are screens,
-the skylight of `IND_10_17` and `IND_10_18` is a saw-tooth,
-and the parapet of `COM_01_47` is pierced between its pillars.
-Each is a thing of its own; next move: the panels, which show most.
-
-**The tanks of `Raffinerie` lack pak128's sheen.**
-Pak128 draws a pale streak down each tank, ours are nearly even.
-A stronger streak in the `METAL` material of `tools/threed/render.py`
-hardly showed there and made most other metal worse.
-Next move: paint the streak where the tanks are built.
+**Some city buildings still have another form than pak128's.**
+The car parks `COM_07_18`, `COM_08_14`, `COM_00_21` and `COM_01_17`
+have a ramp and a raised corner on their top deck there,
+the glass front of `RES_10_17` and its two kin runs in a wave,
+`IND_11_57` and its seven kin have a loggia over their steps,
+and the corner of `RES_06_60` is hollow where ours is round.
+A body in `cityhouses/bodies.py` has a convex plan.
+Next move: build the ramp of the car parks from two decks,
+which needs no new word.
 
 **Private cars were seen in a game only by a trick.**
 `tools.ingame_check --place cars` sets them on a road,

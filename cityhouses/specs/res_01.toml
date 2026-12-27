@@ -998,7 +998,7 @@ wall = [215, 130, 110]
 dark = [60, 40, 40]
 roof = [113, 84, 86]
 base = [95, 60, 60]
-glass = [170, 175, 210]
+glass = [195, 198, 230]
 
 [RES_01_35.house]
 at = [1, 5]
@@ -1010,15 +1010,15 @@ high = 91
 windows_bay.faces = 3
 windows_bay.sides = 2
 windows_bay.wide = 11
-windows_bay.low = 1
+windows_bay.low = 13
 windows_bay.high = 19
 windows_bay.paint = "dark"
 windows_bay.floors = "upper"
 windows.faces = [6, 11, 23, 28, 39, 44]
 windows.sides = [6, 11, 23, 28]
 windows.wide = 3
-windows.low = 4
-windows.high = 11
+windows.low = 1
+windows.high = 10
 windows.floors = "upper"
 windows.reveal = "black"
 windows_ground.faces = [8, 42]
@@ -1037,16 +1037,16 @@ windows_top = {faces = 1, low = 48, high = 56, rim = "dark", floors = "top"}
 stripe = {paint = "base", low = 0, high = 22, floors = "ground"}
 ledge = {paint = "base", out = 2, low = -1, floors = "upper"}
 ledge_eaves = {paint = "base", out = 2, low = 21, high = 4, floors = "top"}
-roof = {along = "deep", kind = "gable", slope = [[2, 11], [5, 21], [10, 30], [17, 36], [25, 39]]}
+roof = {along = "deep", kind = "gable", eaves = 0, slope = [[2, 11], [5, 21], [10, 30], [17, 36], [25, 39]]}
 
 [RES_01_35.gable_side]
 kind = "body"
 at = [1, 5]
-wide = 50
-deep = 34
+wide = 53
+deep = 30
 high = 0
 windows = {sides = [14, 20], low = 6, high = 15, rim = "dark", reveal = "black"}
-roof = {slope = [[1.5, 9], [4, 18], [8, 27], [12, 31], [17, 33]]}
+roof = {eaves = 0, slope = [[1.5, 9], [4, 18], [8, 27], [12, 31], [17, 33]]}
 on = "house"
 
 [RES_01_37]

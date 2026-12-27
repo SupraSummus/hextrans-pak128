@@ -83,12 +83,11 @@ paints = {wall = [245, 195, 105], burnt = [235, 175, 80]}
 ground = "cobbles"
 terrace = {kind = "block", at = [8, -13], wide = 44, deep = 28, high = 13, paint = "red"}
 steps = {at = [5, 3], wide = 12, deep = 5, side = "left", high = 13, paint = "slabs"}
-piers_porch = {kind = "post", at = [[-2, 14], [-2, 26]], wide = 4, high = 38, paint = "wall"}
+piers_porch = {kind = "post", at = [[-2, 14], [-2, 26]], wide = 3, high = 38, paint = "wall"}
 
 [IND_11_57.paints]
 tar = [57, 57, 57]
 wall = [180, 95, 10]
-burnt = [165, 85, 10]
 glass = [178, 210, 250]
 blue = [60, 100, 140]
 red = [135, 25, 15]
@@ -108,8 +107,8 @@ foot = 12
 storeys = 8
 storey = 14
 cut = {"front right" = 6}
-brick = {paint = "burnt"}
-windows = {faces = 2, right = 1, "front right" = 1, wide = 4, low = 3, high = 9, rim = "blue"}
+stain = {}
+windows = {faces = 2, right = 1, wide = 3.5, low = 3, high = 9, rim = "blue"}
 
 [IND_11_57.head]
 at = "front left"
@@ -130,7 +129,7 @@ storeys = 9
 storey = 14
 deck = "tar"
 laid = "smooth"
-brick = {paint = "burnt"}
+stain = {}
 windows = {left = 1, low = 2, high = 9, rim = "blue", floors = "upper"}
 
 [IND_11_57.house]
@@ -140,7 +139,7 @@ deep = 24
 foot = 12
 storeys = 6
 storey = 16.5
-brick = {paint = "burnt"}
+stain = {}
 windows.front = [24, 36]
 windows.back = [10, 23]
 windows.right = 2
@@ -175,7 +174,7 @@ on = "house"
 paint = "black"
 deck = "tar"
 laid = "smooth"
-brick = false
+stain = false
 windows_shop = false
 door_pipes = false
 windows = {front = [20], right = 3, low = 3, high = 11, floors = false}

@@ -2,7 +2,7 @@
 ground = "earth"
 crates = {kind = "block", at = ["back right", [23, -28]], wide = 6, high = 8, paint = "brown"}
 fence = {at = [23, 15], wide = 1, deep = 13, sides = ["right"], high = 8, paint = "post"}
-wing = {at = [-6, -6], wide = 27, deep = 35, high = 27, roof = {slope = [[8, 15], [19, 23]]}}
+wing = {at = [-6, -6], wide = 29, deep = 32, high = 27, roof = {eaves = 0, slope = [[6, 15], [16, 23]]}}
 
 [IND_20_01.paints]
 earth = [225, 158, 82]
@@ -17,9 +17,9 @@ at = [-6, -6]
 wide = 27
 deep = 35
 high = 27
-windows = {front = 1, right = 1, back = 2, left = 3, wide = 6, low = 16, high = 26, rim = "post"}
+windows = {front = 1, right = 1, back = 2, left = 3, wide = 6, low = 23, high = 33, rim = "post"}
 stripe = {low = 13, high = 14, paint = "post"}
-roof = {along = "deep", slope = [[6, 15], [15, 23]]}
+roof = {along = "deep", eaves = 0, slope = [[5, 15], [13.5, 23]]}
 
 [IND_20_01.porch]
 kind = "body"

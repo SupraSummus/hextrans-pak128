@@ -497,7 +497,6 @@ stain = {}
 like = "RES_02_22"
 facing = "right"
 lamps = {at = [[-12, 26], [0, 26]], high = 10}
-tower = {paint = "wall"}
 
 [RES_03_22.paints]
 wall = [205, 218, 215]

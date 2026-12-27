@@ -629,8 +629,8 @@ wall = [95, 55, 35]
 roof = [80, 105, 60]
 cream = [185, 180, 115]
 olive = [70, 65, 25]
-tank = [180, 168, 155]
-concrete = [195, 185, 170]
+tank = [172, 168, 164]
+concrete = [178, 172, 165]
 red = [155, 25, 15]
 hedge = [30, 60, 35]
 
@@ -669,7 +669,15 @@ high = 26
 windows = {faces = 9, sides = 3, wide = 4, low = 1, high = 13, rim = "olive"}
 stripe = {low = 21, high = 26, paint = "cream"}
 roof = {kind = "gable", high = 9, laid = "tiles"}
-chimney = {at = [[-18, 0], [1, -9], [23, 6]], high = 26, wide = 3, paint = "iron"}
+chimney = {at = [[-18, 0], [1, -9], [23, 6]], high = 24, wide = 2, paint = "iron"}
+
+[IND_05_17.panel]
+at = [-1, 26.5]
+wide = 56
+deep = 1.5
+foot = 21
+high = 8
+paint = "cream"
 
 [IND_05_18]
 ground = "cobbles"

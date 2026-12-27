@@ -16,7 +16,7 @@ step = {at = [-18, 14]}
 [RES_09_45]
 like = "RES_08_45"
 views = 4
-screen = false
+glasshouse = false
 pool = false
 tree = {at = [[29, -18], [18, -25]], high = 33, paint = "spruce", on = "terrace_fourth"}
 cypress = {at = [27, -8], high = 20, on = "terrace_fourth"}
@@ -31,7 +31,7 @@ foot = 15
 paint = [190, 175, 205]
 on = "terrace_fourth"
 
-[RES_09_45.screen_left]
+[RES_09_45.post]
 at = [[-19, -27], [9, -27], [-19, -7], [9, -7]]
 wide = 1
 deep = 1
