@@ -473,15 +473,17 @@ like = "IND_00_21"
 [IND_00_24]
 ground = "cobbles"
 wall = {high = 13, paint = "wall", gate = ["right", 12]}
+hedge = {kind = "bush", at = [[-29, 34], [-23, 34], [-17, 34]], high = 8, paint = "hedge"}
 stall = {kind = "slab", at = [28, -22], wide = 6, deep = 14, foot = 9, high = 1, paint = "sand"}
 tractor = {at = [18, 12], high = 7, paint = "green", cab = "iron"}
 cart = {kind = "block", at = [8, 12], wide = 9, deep = 6, foot = 3, high = 5, paint = "yellow"}
 
 [IND_00_24.paints]
-wall = [205, 160, 152]
-beam = [110, 72, 68]
+wall = [198, 154, 146]
+beam = [85, 50, 46]
+cobbles = [115, 116, 135]
 roof = [108, 68, 66]
-dark = [55, 30, 28]
+dark = [70, 66, 62]
 yellow = [230, 180, 30]
 green = [40, 130, 50]
 glass = "lilac"
@@ -496,12 +498,13 @@ high = 48
 windows.faces = [6, 9, 17, 20, 28, 31]
 windows.sides = [3, 6, 14, 17]
 windows.wide = 2
-windows.low = 4
+windows.low = 5
 windows.high = 10
 windows.floors = "upper"
+windows_attic = {sides = [9, 12], wide = 2, low = 17, high = 22, reveal = "black", floors = "top"}
 windows.reveal = "black"
 door = {sides = 1, wide = 7, high = 12, paint = "dark"}
-stripe = {low = 14, high = 15, paint = "beam", floors = [0, 1]}
+stripe = {low = 14, high = 15, paint = "beam"}
 roof = {kind = "gable", high = 9, eaves = 3}
 
 [IND_00_24.wing]

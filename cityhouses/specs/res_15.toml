@@ -154,6 +154,7 @@ like = "RES_12_13"
 views = 2
 house = {at = [-11, 2], storeys = 4}
 wing = {at = [11, 2]}
+party = {kind = "slab", at = [0, 2], wide = 1.5, deep = 28, high = 2, on = "house", paint = "wall"}
 link = {at = [27, -6], windows = {low = -2, high = 9}}
 
 [RES_15_22]

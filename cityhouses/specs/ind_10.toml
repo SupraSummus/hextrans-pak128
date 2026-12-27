@@ -216,17 +216,18 @@ roof = {along = "deep", slope = [[1, 5], [3, 9], [6, 12], [11, 15], [16, 16]], e
 
 [IND_10_12]
 ground = "asphalt"
-lawn = {at = "front left", wide = 20, deep = 17, paint = "lime"}
-canopy = {kind = "slab", at = [-17, 18], wide = 29, deep = 9, foot = 13, high = 2, paint = "navy"}
-cars = {at = [[7, 21], [4, 7], [19, 16], [19, -8]], paints = ["white", "orange", "sky", "green"]}
-hatch = {kind = "slab", at = [-16, -9], wide = 13, deep = 18, foot = 31, high = 2, paint = "hatch"}
+lawn = {at = [[-27, 14], [-17, 26]], wide = 8, deep = 9, paint = "lime"}
+canopy = {kind = "slab", at = [-19, 14], wide = 20, deep = 11, foot = 12, high = 2, paint = "navy"}
+cars = {at = [[7, 21], [4, 7], [19, 16], [19, -8]], paints = ["white", "yellow", "sky", "green"]}
+hatch = {kind = "slab", at = [-16, -9], wide = 13, deep = 18, foot = 29, high = 2, paint = "hatch"}
 
 [IND_10_12.paints]
 asphalt = [145, 160, 155]
-wall = [245, 175, 98]
+wall = [205, 145, 85]
 roof = [158, 158, 220]
 navy = [40, 45, 165]
 red = [215, 25, 30]
+yellow = [235, 225, 110]
 orange = [235, 175, 15]
 sky = [35, 160, 230]
 green = [35, 185, 80]
@@ -234,9 +235,9 @@ hatch = [145, 140, 120]
 
 [IND_10_12.canopy_posts]
 kind = "post"
-at = [[-30, 14], [-4, 14], [-30, 21], [-4, 21]]
+at = [[-28, 9], [-10, 9], [-28, 19], [-10, 19]]
 wide = 1.5
-high = 13
+high = 12
 paint = "red"
 
 [IND_10_12.hoist]
@@ -265,14 +266,14 @@ high = 3
 paint = "orange"
 
 [IND_10_12.house]
-at = [-16, -8]
-wide = 28
-deep = 40
+at = [-16, -10]
+wide = 26
+deep = 36
 high = 22
 pilasters = {sides = 5, wide = 1.4, paint = "navy"}
-windows = {sides = 4, faces = 3, wide = 7, low = 3, high = 9}
-windows_upper = {sides = 4, wide = 7, low = 13, high = 19}
-roof = {along = "deep", slope = [[4, 4], [9, 8], [15, 9]], eaves = 3}
+windows = {sides = 4, faces = 3, wide = 6, low = 3, high = 8, paint = "grey", rim = "iron"}
+windows_upper = {sides = 4, wide = 6, low = 13, high = 19, paint = "grey", rim = "iron"}
+roof = {along = "deep", slope = [[4, 4], [9, 8], [15, 9]], eaves = 5, laid = "sheets"}
 
 [IND_10_13]
 ground = "grass"
@@ -329,7 +330,7 @@ deep = 42
 storeys = 2
 storey = 16
 plinth = 2
-brick = {paint = "burnt", share = 0.2}
+brick = {paint = "burnt", share = 0.25}
 corners = {wide = 1, paint = "slabs"}
 windows = {front = 2, right = [7], back = 2, wide = 6, low = 3, high = 12, floors = "upper", reveal = "black"}
 windows_left = {left = 3, wide = 6, low = 3, high = 12}

@@ -4,10 +4,11 @@ step = {at = [-3, 21], wide = 52, deep = 5, high = 2, paint = "glass"}
 step_right = {at = [15, -0.5], wide = 15, deep = 38, high = 2, paint = "glass"}
 
 [COM_20_02.paints]
-wall = [130, 95, 75]
-dark_black = [60, 40, 30]
-roof = [120, 110, 110]
-post = [100, 70, 55]
+wall = [155, 120, 92]
+dark_black = [70, 48, 36]
+gold = [225, 175, 85]
+roof = [125, 112, 108]
+post = [125, 90, 65]
 tan = [180, 145, 105]
 slate = [90, 85, 90]
 earth = [195, 160, 130]
@@ -20,15 +21,16 @@ deep = 42
 storeys = 2
 storey = 20
 plinth = 3
-windows = {front = 3, right = [7, 18, 30, 37], low = 2, high = 12, floors = "top"}
+windows = {front = 3, right = [7, 18, 30, 37], low = 2, wide = 4, high = 12, rim = "dark_black", floors = "top"}
+grid = {wide = 60, high = 4, paint = "post"}
 windows_square.back = [8, 22]
 windows_square.left = [8, 20, 32]
 windows_square.wide = 5
 windows_square.low = 2
 windows_square.high = 11
 windows_square.rim = "dark_black"
-windows_top = {front = 1, wide = 14, low = 14, high = 18, paint = "earth", floors = "top"}
-roof = {along = "deep", high = 11}
+windows_top = {front = 1, right = 1, wide = 14, low = 14, high = 18, paint = "gold", rim = "dark_black", floors = "top"}
+roof = {along = "deep", high = 11, laid = "sheets"}
 
 [COM_20_02.head]
 at = [-4, 21]
@@ -63,13 +65,15 @@ paint = "post"
 
 [COM_20_20]
 ground = "asphalt"
-tree = {at = [[-28, 28], [-26, 21], [26, -29], [19, -27]], high = 28, wide = 13, paint = "lime"}
+tree = {at = [[-28, 28], [-26, 21], [26, -29], [19, -27]], high = 28, wide = 11, paint = "oak"}
 
 [COM_20_20.paints]
 asphalt = [225, 205, 190]
-wall = [190, 118, 102]
+wall = [182, 100, 88]
 trim = [205, 170, 148]
-dark = [160, 95, 85]
+dark = [120, 72, 66]
+violet = [92, 84, 100]
+cream = [215, 200, 180]
 deck = [225, 198, 175]
 slate = [115, 125, 145]
 glass = [80, 60, 66]
@@ -82,7 +86,7 @@ deep = 6
 foot = 18
 high = 1
 paint = "stone"
-roof = {kind = "shed", side = "front", high = 6, paint = "stone"}
+roof = {kind = "shed", side = "front", high = 6, paint = "cream"}
 
 [COM_20_20.awning_right]
 like = "awning"
@@ -97,10 +101,11 @@ wide = 42
 storeys = 5
 storey = 14
 deck = "deck"
-windows = {all = 6, wide = 4, low = 3, high = 12, rim = "trim", floors = "upper"}
-shop = {sides = ["front", "right", "back", "left"], high = 16, paint = "dark"}
+windows = {all = 6, wide = 3, low = 3, high = 12, rim = "dark", floors = "upper"}
+shop = {sides = ["front", "right", "back", "left"], high = 16, paint = "violet"}
 ledge = {low = 0, high = 1, paint = "trim", floors = [1]}
 corners = {wide = 3, paint = "dark"}
+pilasters = {all = [14, 28], wide = 2, paint = "dark"}
 
 [COM_20_20.crown]
 kind = "body"
@@ -111,5 +116,6 @@ on = "house"
 paint = "trim"
 deck = "deck"
 parapet = {high = 5, paint = "trim"}
+stripe = {low = 0, high = 2, paint = "dark"}
 vents = {at = [[7, 12], [15, 5]], wide = 4, high = 2, paint = [95, 75, 70]}
 chimney = {at = [-19, -19], wide = 5, high = 8, paint = "trim"}

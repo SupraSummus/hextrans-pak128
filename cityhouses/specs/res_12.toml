@@ -195,6 +195,8 @@ joint = [70, 88, 110]
 canopy = [112, 138, 165]
 deck = [82, 78, 74]
 lit = [190, 193, 197]
+frame = [66, 62, 58]
+post = [140, 140, 142]
 soot = [60, 58, 55]
 door = [90, 55, 25]
 
@@ -214,7 +216,7 @@ deep = 28
 storeys = 1
 storey = 10
 plinth = 11
-windows = {faces = 2, abreast = 3, wide = 1.5, low = 2, high = 6.5, paint = "lit", rim = "iron"}
+windows = {faces = 2, wide = 6.5, low = 2, high = 6.5, paint = "lit", rim = "frame", panes = 3, posts = "post"}
 windows_blind.faces = 2
 windows_blind.wide = 8
 windows_blind.low = -9
@@ -233,7 +235,7 @@ like = "house"
 at = [5.5, -6]
 wide = 9
 deep = 12
-windows = {faces = 1, wide = 3, low = 1, high = 8, paint = "lit", abreast = 1}
+windows = {faces = 1, wide = 3, low = 1, high = 8, paint = "lit"}
 windows_blind = false
 chimney = false
 vents = false
@@ -338,6 +340,7 @@ windows.wide = 8
 windows.low = 3
 windows.high = 12
 windows.paint = "lit"
+windows.posts = "post"
 windows.rim = "frame"
 windows.panes = 4
 deck = "frame"
@@ -509,12 +512,16 @@ house_right = {like = "house", at = [16, -3]}
 
 [RES_12_25]
 path = {at = "back right", wide = 13}
-bed = {at = [27, 6], wide = 7, deep = 17, paint = [60, 80, 95]}
+curb = {kind = "slab", at = [[26, 7], [27, -22], [25, 27]], wide = 9, deep = 15, high = 2, paint = "clay"}
+bed = {kind = "crop", at = [[26, 7], [27, -22], [25, 27]], wide = 7, deep = 13, n = 5, foot = 2, high = 4, paints = ["navy", "leaves"]}
 cypress = {at = [[27, -23], [27, 27]], high = 24, paint = "lime"}
 
 [RES_12_25.paints]
 wall = [225, 220, 205]
-red = [155, 62, 62]
+red = [150, 60, 62]
+clay = [160, 90, 68]
+navy = [40, 45, 110]
+dark = [38, 40, 46]
 roof = [85, 118, 128]
 pane = [130, 115, 115]
 glass = "iron"
@@ -527,22 +534,26 @@ storeys = 4
 storey = 14.4
 windows.faces = 3
 windows.sides = [5, 23, 32, 50]
-windows.wide = 3
+windows.wide = 4
 windows.low = 5
 windows.high = 11
 windows.paint = "pane"
 windows.rim = "red"
+windows.panes = 2
 windows_arched.sides = [14, 41]
-windows_arched.wide = 4
+windows_arched.wide = 5
 windows_arched.low = 3
 windows_arched.high = 11
 windows_arched.paint = "pane"
 windows_arched.rim = "red"
+windows_arched.panes = 2
 windows_arched.arch = true
+pilasters = {sides = [9, 36], wide = 2, paint = "white"}
 balconies = {sides = [14, 41], wide = 13, high = 5, out = 3, paint = "red", floors = "top"}
 roof.along = "deep"
 roof.high = 17
-roof.dormers = {right = [10, 37], left = [16, 43], wide = 12, high = 8, inset = 5, paint = "roof"}
+roof.dormers = {right = [10, 37], left = [16, 43], wide = 12, high = 8, inset = 5, paint = "dark"}
+roof.windows = {right = [[26, 12], [31, 12]], left = [[26, 12]], wide = 3, high = 4, paint = "dark"}
 
 [RES_12_30]
 like = "RES_11_30"
@@ -552,7 +563,7 @@ facing = "right"
 views = 2
 yard = {at = [0, 28.5], deep = 8, paint = "paving"}
 yard_gate = {at = [0, 15.5], wide = 24, deep = 16, paint = "paving"}
-balcony = {at = [0, 6], wide = 44, deep = 5, foot = [45, 56, 67], high = 4, paint = "brick"}
+balcony = {at = [0, 7], wide = 40, deep = 8, foot = [45, 56], high = 4, paint = "brick"}
 mast = {kind = "post", at = [-2, 5], wide = 1.2, foot = 87, high = 15, paint = "iron"}
 
 [RES_12_32.paints]
@@ -597,13 +608,20 @@ paint = "brick"
 windows = {sides = 4, wide = 3, low = 11, high = 15, rim = "frame", reveal = "black"}
 
 [RES_12_32.front]
-at = [0, 5]
-wide = 45
-deep = 6
+at = [[-16.5, 5], [16.5, 5]]
+wide = 12
+deep = 7
 high = 31
 paint = "brick"
-windows = {front = [4, 12, 20, 28, 36, 41], wide = 3, low = 22, high = 27, rim = "frame"}
-door = {front = 1, wide = 18, high = 16, paint = "iron", arch = true}
+windows = {front = 2, wide = 3, low = 22, high = 27, rim = "frame"}
+
+[RES_12_32.corner]
+at = [[-27, 9], [27, 9]]
+wide = 10
+deep = 6
+high = 19
+paint = "brick"
+windows = {front = 1, wide = 3.5, low = 8, high = 13, rim = "frame", reveal = "black"}
 
 [RES_12_32.house]
 at = [0, -15]
@@ -621,9 +639,10 @@ parapet = {paint = "brick", high = 2, coping = 2}
 at = [0, 2]
 wide = 20
 deep = 14
-storeys = 5
+storeys = 6
 storey = 10
+plinth = 21
 paint = "brick"
 windows = {front = [6, 14], wide = 3, low = 3, high = 7, rim = "frame"}
-on = "front"
-high = 56
+door = {front = 1, wide = 14, low = -21, high = -7, paint = "iron", arch = true}
+high = 87

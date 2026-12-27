@@ -85,11 +85,12 @@ foot = {kind = "turned", at = [0, 0], foot = 8, profile = [[50, 0], [50, 6]], pa
 mast = {kind = "post", at = [18, 4], wide = 2, foot = 14, high = 104, paint = "brown"}
 wing = {like = "house", at = [10, -2], wide = 12, deep = 27}
 tower = {like = "house", at = [-1, -15], deep = 18, storeys = 9}
-masts = {kind = "flue", at = [[-18, 18], [4, 15], [24, -12]], foot = 120, high = 12, wide = 1}
+masts = {kind = "flue", at = [[-18, 18], [4, 15], [24, -12]], foot = 120, high = 12, wide = 1, paint = "dark"}
 
 [COM_11_33.paints]
 wall = [125, 125, 145]
-yellow = [225, 212, 90]
+yellow = [235, 220, 70]
+gold = [165, 150, 90]
 brown = [135, 80, 60]
 ochre = [195, 155, 80]
 dark = [35, 55, 50]
@@ -107,7 +108,7 @@ paint = "brown"
 [COM_11_33.domes]
 kind = "turned"
 at = [[18, 24], [-25, 22], [18, -22]]
-profile = [[19, 0], [19, 2], [19, 5], [17, 7], [15, 11], [7, 15], [0, 17]]
+profile = [[17, 0], [17, 2], [17, 5], [15, 7], [13, 10], [6, 14], [0, 15]]
 paints = ["brown", "dark", "ochre", "sky", "sky", "lantern"]
 
 [COM_11_33.top]
@@ -116,7 +117,7 @@ foot = 117
 high = 3
 paint = "roof"
 deck = "roof"
-laid = "flags"
+laid = "smooth"
 
 [COM_11_33.house]
 at = [-3, 3]
@@ -127,6 +128,7 @@ storeys = 8
 storey = 9.5
 deck = "ochre"
 stripe = {low = 1, high = 6, paint = "yellow"}
+grid = {wide = 3, high = 90, paint = "gold"}
 pilasters = {all = [2, 12], wide = 1, paint = "dark"}
 
 [COM_11_33.bay]
@@ -187,26 +189,28 @@ tower_middle = {like = "tower", shape = [[-7, -6], [2, -8], [-29, -27]]}
 tower_middle_right = {like = "tower", shape = [[2, -8], [17, -8], [-29, -27]]}
 tower_right = {like = "tower", shape = [[17, -8], [28, -13], [-29, -27]]}
 tower_side = {like = "tower", shape = [[28, -13], [28, -27], [-29, -27]]}
+posts = {kind = "post", at = [[-4, 9], [0, 14], [6, 16], [12, 13], [14, 7]], wide = 1.2, high = 12, paint = "tan"}
 yard = {at = [0, 4], wide = 38, deep = 32, paint = "silver"}
 
 [COM_11_45.paints]
 cobbles = [145, 150, 130]
 wall = [95, 115, 165]
-joint = [82, 100, 148]
+joint = [115, 140, 168]
 silver = [210, 205, 200]
 olive = [130, 112, 85]
+tan = [165, 145, 100]
 
 [COM_11_45.tower]
 shape = [[-29, 11], [-18, 11], [-29, -27]]
 high = 150
 deck = [90, 107, 138]
 laid = "smooth"
-grid = {wide = 6, high = 8, paint = "joint"}
+grid = {wide = 9, high = 8, paint = "joint"}
 
 [COM_11_45.turned]
 at = [4, 7]
 profile = [[20, 8], [43, 23], [43, 25], [38, 25], [38, 26]]
-paints = ["olive", "slabs", "slabs", "olive"]
+paints = ["olive", "olive", "tan", "olive"]
 
 [COM_11_45.tree]
 at = [[25, -25], [28, 0], [-25, 21], [-18, 21], [23, 14], [12, 24]]
