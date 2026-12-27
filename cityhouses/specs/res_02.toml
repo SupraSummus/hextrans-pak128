@@ -202,7 +202,7 @@ roof.kind = "half-hip"
 roof.slope = [[9, 19], [23, 33]]
 roof.clip = 0.7
 roof.eaves = 2.5
-roof.dormers = {faces = 3, wide = 9, high = 9, in = 5, paint = "roof", glass = "rim"}
+roof.dormers = {faces = 3, wide = 9, high = 9, inset = 5, paint = "roof", glass = "rim"}
 
 [RES_02_14]
 lawn = {at = "front left", wide = 61, deep = 34, paint = "moss"}
@@ -597,7 +597,7 @@ corners = {wide = 1.6, paint = "post"}
 roof.kind = "mansard"
 roof.high = 12
 roof.trim = "lead"
-roof.dormers = {front = [25, 34], back = 2, sides = 2, wide = 5, high = 9, in = 0, paint = "trim"}
+roof.dormers = {front = [25, 34], back = 2, sides = 2, wide = 5, high = 9, inset = 0, paint = "trim"}
 chimney = {at = [[14, -5], [-13, -6]], wide = 3, high = 21}
 
 [RES_02_22.wing]
@@ -750,7 +750,7 @@ windows_gable = {sides = [26, 31], low = 24, high = 33, rim = "red"}
 timber = {apart = 6, rows = 6, paint = "beam", brace = 5}
 roof.high = 22
 roof.trim = "red"
-roof.dormers = {front = [32], wide = 7, high = 6, in = 11, paint = "red"}
+roof.dormers = {front = [32], wide = 7, high = 6, inset = 11, paint = "red"}
 on = "upper"
 
 [RES_02_28.turret]

@@ -412,7 +412,7 @@ hedge = {at = [-1, 0], wide = 60, deep = 60, high = 4, sides = ["front", "left"]
 path = {at = [-3, 22.5], wide = 55, deep = 8, paint = "asphalt"}
 tree = {at = [-26, 10], high = 30}
 house = {at = [7, -8], storeys = 3, high = 48}
-antenna = {foot = 56}
+aerial = {foot = 56}
 
 [RES_11_21]
 ground = "cobbles"
@@ -746,7 +746,7 @@ roof.kind = "half-hip"
 roof.along = "deep"
 roof.high = 22
 roof.clip = 0.7
-roof.dormers = {right = [4, 17, 30], wide = 6, high = 4, in = 4, paint = "dark_rust"}
+roof.dormers = {right = [4, 17, 30], wide = 6, high = 4, inset = 4, paint = "dark_rust"}
 
 [RES_11_31.house]
 at = [-9.5, -16]
@@ -760,7 +760,7 @@ windows_narrow = {right = 2, left = [6, 16], wide = 3, low = 2, high = 8}
 roof.kind = "half-hip"
 roof.high = 18
 roof.clip = 0.8
-roof.dormers = {front = 3, wide = 6, high = 4, in = 4, paint = "dark_rust", back = 3}
+roof.dormers = {front = 3, wide = 6, high = 4, inset = 4, paint = "dark_rust", back = 3}
 
 [RES_11_32]
 ground = "grass"
@@ -1044,7 +1044,7 @@ bush = {at = [22, 22], foot = [92, 167, 242], high = 38, paint = "hedge"}
 bush_left = {at = [-8, 27], foot = [72, 147, 222], high = 26, wide = 14, paint = "spruce"}
 fir = {at = [26, -20], foot = [104, 179, 254], high = 30, wide = 16, paint = "spruce"}
 bush_top = {at = [-26, 26], foot = 300, high = 28, paint = "spruce"}
-antenna = {at = [-6, 0], foot = 318, high = 15}
+post = {at = [-6, 0], foot = 318, wide = 1, high = 15, paint = "white"}
 
 [RES_11_60.house]
 at = [-14, -4]

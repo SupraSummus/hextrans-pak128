@@ -600,7 +600,7 @@ windows = {faces = 1, sides = 2, low = 11, high = 19, rim = "rim"}
 roof.kind = "shed"
 roof.side = "right"
 roof.high = 25
-roof.dormers = {right = [8, 30], wide = 9, high = 8, in = 11, paint = "slabs"}
+roof.dormers = {right = [8, 30], wide = 9, high = 8, inset = 11, paint = "slabs"}
 brick = {paint = "ivy", share = 0.3}
 
 [RES_01_23]
@@ -868,7 +868,7 @@ door = {"front right" = 1, paint = "iron", wide = 8, high = 16}
 roof.kind = "hip"
 roof.gables = ["left"]
 roof.high = 26
-roof.dormers = {front = [20], wide = 17, high = 13, in = 0}
+roof.dormers = {front = [20], wide = 17, high = 13, inset = 0}
 stripe = {paint = "base", low = 0, high = 21, floors = "ground"}
 stripe_base = {paint = "stone", low = 0, high = 3, floors = "ground"}
 ledge = {paint = "ledge", high = 3, floors = "upper"}
@@ -929,7 +929,7 @@ windows_wide = {front = [10], wide = 12, low = -26, high = -6, arch = true, floo
 roof.kind = "hip"
 roof.gables = ["left"]
 roof.high = 24
-roof.dormers = {front = [12, 33], wide = 6, high = 13, in = 0}
+roof.dormers = {front = [12, 33], wide = 6, high = 13, inset = 0}
 stripe = {paint = "pink", low = -26, high = -1, floors = "ground"}
 stripe_ground = {paint = "pale_khaki", low = -26, high = -23, floors = "ground"}
 stripe_khaki = {paint = "pale_khaki", low = 16, high = 17}
@@ -1186,7 +1186,7 @@ ledge_eaves = {paint = "trim", low = 17, high = 4, floors = "top"}
 roof.kind = "hip"
 roof.gables = ["left"]
 roof.high = 24
-roof.dormers = {front = [12, 33], wide = 6, high = 13, in = 0}
+roof.dormers = {front = [12, 33], wide = 6, high = 13, inset = 0}
 
 [RES_01_38.wing]
 like = "house"
@@ -1256,7 +1256,7 @@ windows_wide = {front = [10], wide = 12, low = -26, high = -6, arch = true, floo
 roof.kind = "hip"
 roof.gables = ["left"]
 roof.high = 24
-roof.dormers = {front = [12, 33], wide = 6, high = 13, in = 0}
+roof.dormers = {front = [12, 33], wide = 6, high = 13, inset = 0}
 stripe = {paint = "pink", low = -26, high = -1, floors = "ground"}
 stripe_ground = {paint = "pale_khaki", low = -26, high = -23, floors = "ground"}
 stripe_khaki = {paint = "pale_khaki", low = 16, high = 17}

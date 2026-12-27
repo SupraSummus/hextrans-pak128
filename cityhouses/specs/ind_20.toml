@@ -73,7 +73,7 @@ windows = {sides = 1, wide = 34, low = 0, high = 42, paint = "slate"}
 windows_sides = {sides = [12, 22], low = 44, high = 50}
 windows_ends = {faces = [12, 26], wide = 8, low = 2, high = 14}
 door = {faces = [36], paint = "moss", high = 15}
-roof = {high = 19, eaves = 2.5, dormers = {front = [16], wide = 10, high = 9, in = 5}}
+roof = {high = 19, eaves = 2.5, dormers = {front = [16], wide = 10, high = 9, inset = 5}}
 
 [IND_20_04.head]
 at = [-8, 15]
