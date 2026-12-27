@@ -291,5 +291,5 @@ def market(snow=False):
     for s, p, coat in ((0.05, -0.45, orange), (0.62, -0.42, orange),
                        (0.33, 0.24, orange), (0.2, 0.52, pink),
                        (-0.12, 0.12, orange)):
-        person(model, FR, s, p, k=coat, h=0.16)
+        person(model, FR, s, p, k=coat)
     return model
