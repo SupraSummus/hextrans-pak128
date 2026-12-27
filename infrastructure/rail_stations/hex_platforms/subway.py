@@ -13,7 +13,8 @@ from tools.threed.plot import limb
 from tools.threed.props import lifted
 from tools.threed.render import LIT, Material, Model
 from tools.threed.solids import Frame, add_block, add_face
-from tools.threed.special_colours import LAMP_YELLOW, WINDOW, WINDOW_LILAC
+from tools.threed.special_colours import (
+    GREYS, LAMP_YELLOW, WINDOW, WINDOW_LILAC)
 from tools.threed.textures import _all, _cells, _z, cloud
 from tools.threed.through_stop import Reach, spaced
 
@@ -176,7 +177,7 @@ def cable(model, fr: Frame, reach: Reach, era):
     limb(model, fr, ends, 0.012, DARK if era == "early" else LILAC)
     for p in spaced(reach, 0.31 if era == "early" else 0.41):
         if era == "early":
-            block(model, fr, s + 0.01, p, 0.01, z - 0.045, z - 0.01, YELLOW)
+            block(model, fr, s + 0.01, p, 0.007, z - 0.03, z - 0.01, YELLOW)
         else:
             limb(model, fr, [(s + 0.008, p - 0.07, z), (s + 0.008, p + 0.07,
                                                        z)], 0.018, YELLOW)
@@ -239,29 +240,58 @@ def network(model, fr: Frame, p):
 
     def shader(wx, wy, sx, sy, wz):
         u, v = (fr.local(wx, wy)[1] - p) / 0.05, (wz - 0.26) / 0.055
-        rgb = np.full((len(wx), 3), 204.0)
+        rgb = np.repeat(np.array([GREYS[3]], float), len(wx), 0)
         rgb[np.abs(u - v) < 0.35] = (240, 220, 60)
         rgb[np.abs(u + 0.6 * v) < 0.3] = (30, 210, 40)
         rgb[np.abs(v) < 0.22] = (236, 40, 40)
         return _all(rgb)
-    plate(model, fr, p - 0.05, p + 0.05, 0.205, 0.315, (204, 204, 204),
+    plate(model, fr, p - 0.05, p + 0.05, 0.205, 0.315, GREYS[3],
           off=0.008, shader=_z(shader))
+
+
+def name_board(fr: Frame, axis, a, b, z0, z1, *, back=False):
+    """A board with round corners in a pale rim that shines, on it the
+    name as a row of letters, unless one sees its `back`; it runs from `a`
+    to `b` of the frame's `axis`."""
+    half, high, r = (b - a) / 2, (z1 - z0) / 2, 0.032
+    rim, blue, ink = (np.array(c, float)
+                      for c in (GREYS[2], OWNER[3], OWNER[6]))
+
+    def shader(wx, wy, sx, sy, wz):
+        t = fr.local(wx, wy)[axis] - (a + b) / 2
+        x, y = np.abs(t), np.abs(wz - (z0 + z1) / 2)
+        d = np.hypot(np.maximum(x - half + r, 0), np.maximum(y - high + r, 0))
+        rgb = np.repeat(blue[None], len(wx), 0)
+        if not back:
+            rgb[(x < half * 0.8) & (y < 0.02) & (t / 0.032 % 1 < 0.6)] = ink
+        rgb[d > r - 0.016] = rim
+        return rgb, d < r
+    return _z(shader)
+
+
+def standing(model, fr: Frame, axis, at, a, b, z0, z1, **kw):
+    """A name board clear of the wall, across the other axis at `at`."""
+    for d in (-0.008, 0.008):
+        ends = [(at + d, t) if axis else (t, at + d) for t in (a, b)]
+        behind = (at - d, a) if axis else (a, at - d)
+        add_face(model, [fr.world(*ends[k], z) for k, z in
+                         ((0, z0), (1, z0), (1, z1), (0, z1))], OWNER[3],
+                 outward=fr.world(*behind, z0),
+                 shader=name_board(fr, axis, a, b, z0, z1, **kw))
 
 
 def name(model, fr: Frame, p):
     """The station's name on the wall."""
-    plate(model, fr, p - 0.13, p + 0.13, 0.255, 0.345, OWNER[3])
-    plate(model, fr, p - 0.11, p + 0.11, 0.272, 0.328, OWNER[6], off=0.008)
+    a, b, z0, z1 = p - 0.14, p + 0.14, 0.26, 0.36
+    plate(model, fr, a, b, z0, z1, OWNER[3],
+          shader=name_board(fr, 1, a, b, z0, z1))
 
 
 def hung(model, fr: Frame, p):
     """It again, across the platform, from the vault."""
     for s in (-0.34, -0.24):
         block(model, fr, s, p, 0.011, 0.33, TOP, OWNER[4])
-    add_block(model, fr, -0.42, -0.17, p - 0.01, p + 0.01, 0.3, 0.39,
-              OWNER[3])
-    add_block(model, fr, -0.395, -0.195, p - 0.014, p + 0.014, 0.323, 0.367,
-              OWNER[6])
+    standing(model, fr, 0, p, -0.43, -0.16, 0.3, 0.39)
 
 
 def seats(model, fr: Frame, p, era):
@@ -358,7 +388,7 @@ def end_wall(model, fr: Frame, p, era):
         add_block(model, fr, a, b, p - 0.045, p - 0.03, z0 + 0.07, z1,
                   (12, 12, 12))
         add_block(model, fr, a + 0.02, b - 0.02, p - 0.05, p - 0.045,
-                  z0 + 0.09, z1 - 0.02, OWNER[6])
+                  z0 + 0.09, z1 - 0.02, LILAC)
         return
     gold, night = np.array((214, 150, 40), float), np.array((34, 26, 8), float)
 
@@ -378,17 +408,18 @@ def kiosk(model, fr: Frame, era):
         add_block(model, fr, -0.3, -0.293, 0.4, 0.51, Z + 0.02, 0.28,
                   (178, 0, 0))
         add_block(model, fr, -0.293, -0.288, 0.42, 0.485, 0.14, 0.25,
-                  (222, 222, 222))
+                  GREYS[4])
         return
     wood = (104, 62, 60)
-    s0, s1, p0, p1 = -0.47, -0.345, 0.22, 0.49
-    add_block(model, fr, s0, s1, p0, p1, 0.13, 0.25, WINDOW)
-    for p in (p0, (p0 + p1) / 2 - 0.02, p1):
-        block(model, fr, s1, p, 0.012, Z, 0.25, wood)
+    s0, s1, p0, p1, top = -0.47, -0.37, 0.24, 0.48, 0.235
+    add_block(model, fr, s0, s1, p0, p1, 0.13, top, WINDOW)
+    for k in range(5):
+        low = 0.13 if k % 4 else Z
+        block(model, fr, s1, p0 + (p1 - p0) * k / 4, 0.007, low, top, wood)
     add_block(model, fr, s0, s1 + 0.004, p0, p1, 0.12, 0.135, wood)
-    add_block(model, fr, s0, s1 - 0.03, p1 - 0.17, p1, Z, 0.13, wood)
+    add_block(model, fr, s0, s1 - 0.03, p1 - 0.14, p1, Z, 0.13, wood)
     block(model, fr, s1, p1 - 0.05, 0.012, 0.11, 0.14, (226, 40, 40))
-    add_block(model, fr, s0, s1 + 0.02, p0 - 0.02, p1 + 0.02, 0.25, 0.275,
+    add_block(model, fr, s0, s1 + 0.02, p0 - 0.02, p1 + 0.02, top, top + 0.02,
               RIM)
 
 
@@ -423,10 +454,8 @@ def cut(model, fr: Frame, reach: Reach, era):
     if near or far:
         # The back of the station's name.
         at = 0.27 if near and far else 0.4 if near else 0.02
-        add_block(model, fr, back + 0.03, back + 0.05, at - 0.13, at + 0.13,
-                  0.13, 0.24, (150, 150, 150))
-        add_block(model, fr, back + 0.024, back + 0.056, at - 0.115,
-                  at + 0.115, 0.145, 0.225, OWNER[3])
+        standing(model, fr, 1, back + 0.04, at - 0.14, at + 0.14, 0.135,
+                 0.235, back=True)
 
 
 def low_wall(model, fr: Frame, a, b):
