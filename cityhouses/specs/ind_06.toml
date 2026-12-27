@@ -664,6 +664,7 @@ beam = {at = [[0, -20], [0, 22]], wide = 45, deep = 2, foot = [6, 27, 45], high 
 walk = {kind = "beam", at = [0, 25], wide = 45, deep = 2, foot = 47, high = 2, paint = "rust"}
 
 [IND_06_27.tank]
+laid = "water"
 kind = "body"
 at = [0, 1]
 wide = 45

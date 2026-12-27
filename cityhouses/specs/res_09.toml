@@ -17,10 +17,12 @@ step = {at = [-18, 14]}
 like = "RES_08_45"
 views = 4
 screen = false
+pool = false
 tree = {at = [[29, -18], [18, -25]], high = 33, paint = "spruce", on = "terrace_fourth"}
 cypress = {at = [27, -8], high = 20, on = "terrace_fourth"}
 
-[RES_09_45.pool]
+[RES_09_45.canopy]
+kind = "slab"
 at = [-5, -17]
 wide = 30
 deep = 22

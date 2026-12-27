@@ -699,7 +699,7 @@ panel = {at = [7, 31], wide = 6, deep = 0.3, foot = 9, high = 4, paint = "dark_r
 statue = {at = [3, 13], foot = 18, high = 30, paint = "dark_slate", pose = "rider"}
 
 [RES_03_39.paints]
-rim = [85, 85, 80]
+rim = [140, 140, 130]
 dark_slate = [100, 105, 100]
 dark_rust = [145, 100, 20]
 roof = [130, 150, 190]
@@ -731,6 +731,7 @@ high = 3
 roof = {kind = "mansard", high = 4, eaves = 0}
 
 [RES_03_39.water]
+laid = "water"
 kind = "body"
 at = [4.5, 2]
 wide = 52
