@@ -20,7 +20,7 @@ from tools.threed.props import (
 from tools.threed.render import Model
 from tools.threed.solids import Frame, add_block, add_face
 from tools.threed.special_colours import WINDOW
-from tools.threed.textures import cloud, seams, sheeting
+from tools.threed.textures import cloud, seams, sheeting, streaked
 from tools.threed.trees import tree
 
 SHEEP_DIMS = (3, 3)
@@ -107,7 +107,8 @@ def farmhouse(model):
     s0, s1, p0, p1, eave, ridge = -1.7, -0.96, -1.39, 0.19, 0.3, 0.475
     brick, slate = (240, 150, 124), (122, 121, 119)
     side = along(FOLD, 0, 0, 90)        # its `s` is our `p`, its `p` our `-s`
-    walls = bricks(FOLD, brick)
+    walls = streaked(FOLD, bricks(FOLD, brick), (110, 66, 56), length=0.6,
+                     h=0.06, share=0.5)
     pitched(model, side, p0, p1, -s1, -s0, eave, ridge, walls, slate,
             wall_colour=brick, over=0.04, tiles=rusty)
     add_block(model, FOLD, s0 - 0.01, s1 + 0.01, p0 - 0.01, p1 + 0.01, 0.0,

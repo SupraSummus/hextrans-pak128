@@ -101,9 +101,9 @@ def rooflight(model, fr: Frame, s, p0, p1, w, h, n, z):
         t = 0.016 / w * 2               # the frame, a share of the slope
         step = (p1 - p0) / n
         for k in range(n):
-            c, d = p0 + step * k + 0.01, p0 + step * (k + 1) - 0.01
+            c, d = p0 + step * k + 0.005, p0 + step * (k + 1) - 0.005
             q = [(foot + (s - foot) * u, r, z + h * u + 0.006)
-                 for u, r in ((t, c), (t, d), (0.93, d), (0.93, c))]
+                 for u, r in ((t, c), (t, d), (0.97, d), (0.97, c))]
             add_face(model, [fr.world(*v) for v in q], TEAL, outward=out)
     for p, sign in ((p0, -1), (p1, 1)):
         add_face(model, [fr.world(a, p, z), fr.world(b, p, z),
@@ -131,7 +131,7 @@ def block(model, fr: Frame, floors, glass, doors, lights):
 def many_lights(model, fr: Frame, z):
     for k in range(6):
         for p in (-0.36, 0.33):
-            rooflight(model, fr, -0.5 + 0.2 * k, p - 0.2, p + 0.2, 0.17,
+            rooflight(model, fr, -0.5 + 0.2 * k, p - 0.2, p + 0.2, 0.19,
                       0.075, 4, z)
 
 

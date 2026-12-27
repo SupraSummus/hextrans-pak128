@@ -6,7 +6,7 @@ from __future__ import annotations
 import numpy as np
 
 from tools.threed.building_kit import add_beam, ground
-from tools.threed.laid import slabs, slope, smooth, tiles
+from tools.threed.laid import slabs, slates, slope, tiles
 from tools.threed.plot import on_wall, wall_sign
 from tools.threed.props import (
     along, flat_block, hedge, motorcar, person, rect, shade, shrub,
@@ -109,15 +109,14 @@ def entrance(model, mid, half):
     add_block(model, MARKET, -0.42, s1, mid - half, mid + half, 0.0, 0.57,
               CREAM, side_shader=CLAD)
     inside = MARKET.world(0.16, mid, 0.3)
-    blue = smooth(MARKET, BLUE)
     for (a, za), (b, zb) in zip(profile, profile[1:]):
         for s in (s0, s1):
             add_face(model, [MARKET.world(s, a, 0.59), MARKET.world(s, b, 0.59),
                              MARKET.world(s, b, zb), MARKET.world(s, a, za)],
                      CREAM, outward=inside, shader=CLAD)
-        add_face(model, [MARKET.world(s1, a, za), MARKET.world(s1, b, zb),
-                         MARKET.world(s0, b, zb), MARKET.world(s0, a, za)],
-                 BLUE, outward=inside, shader=blue)
+        slope(model, [MARKET.world(s1, a, za), MARKET.world(s0, a, za),
+                      MARKET.world(s0, b, zb), MARKET.world(s1, b, zb)],
+              BLUE, slates, inside=inside)
     on_wall(model, MARKET, "s", s1, (mid,), 0.1, 0.75, 0.91, (62, 56, 62))
     on_wall(model, MARKET, "s", s1, (mid,), 2 * half, 0.32, 0.58, (34, 92, 150))
     for k, letter in enumerate("SUPERMARKET"):      # set wide apart
@@ -190,9 +189,9 @@ def supermarket() -> Model:
     entrance(model, mid, half)
     # One blue roof runs behind the eaves and the gable to the parapet.
     a, b = -EDGE + TOWER, EDGE - TOWER
-    add_face(model, [MARKET.world(s, p, z) for s, p, z in (
+    slope(model, [MARKET.world(s, p, z) for s, p, z in (
         (0.06, a, 0.6), (0.06, b, 0.6), (front, b, 0.69), (front, a, 0.69))],
-        BLUE, outward=MARKET.world(-0.2, 0, 0), shader=smooth(MARKET, BLUE))
+        BLUE, slates, inside=MARKET.world(-0.2, 0, 0))
     arcade(model, -EDGE + TOWER, mid - half)
     arcade(model, mid + half, EDGE - TOWER)
     for p in (-EDGE, EDGE - TOWER):

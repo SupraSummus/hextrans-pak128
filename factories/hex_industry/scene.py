@@ -145,7 +145,7 @@ def glass_factory():
 
 # --- Textile mill -------------------------------------------------------------
 
-STONE = (206, 186, 162)
+STONE = (186, 166, 150)
 RED_FELT = (64, 18, 11)
 COPING = (128, 114, 94)
 
@@ -179,7 +179,8 @@ def textile_factory():
 
     storeys = (0.36, 0.64, 0.93, 1.22)
     pairs, fours = (-0.865, -0.715), (0.33, 0.485, 0.64, 0.79)
-    slim = dict(w=0.09, h=0.21, rows=3, glass=WINDOW)
+    slim = dict(w=0.09, h=0.21, rows=3, glass=WINDOW,
+                frame=(66, 62, 66))
     for k, sill in enumerate(storeys):
         between = (-0.56, -0.405, -0.25, -0.09, 0.175) if k == 0 else ()
         sashes(model, FR, "s", s1, pairs + between + fours, z0=sill, **slim)
