@@ -27,6 +27,7 @@ from tools.threed.shaders import speckle_shader
 from tools.threed.sites import Site, main
 from tools.threed.solids import (
     add_block, add_face, add_frustum, add_prism, add_roof, add_solid)
+from tools.threed.special_colours import WINDOW, WINDOW_LILAC
 from tools.threed.textures import (
     felt, glazing, gravelled, masonry, mesh, seams, sheeting, streaked,
     stripes, weathered, yard)
@@ -95,7 +96,7 @@ BARN_RED = (166, 48, 16)
 SHEET_RED = (166, 104, 74)
 SHINGLE = (82, 84, 96)
 HUT = (112, 104, 72)
-WINDOW = dict(cols=1, rows=1, glass=(206, 208, 212), frame=(236, 236, 236))
+SMALL_SASH = dict(cols=1, rows=1, glass=(206, 208, 212), frame=(236, 236, 236))
 
 
 def yard_lamp(model, s, p, h=0.27):
@@ -157,10 +158,11 @@ def saegewerk():
             (170, 150, 112), 0.004)
     gateway(model, FR, "s", s1, -1.0, 0.09, 0.17, leaf=(30, 72, 54))
     gateway(model, FR, "s", s1, -0.66, 0.16, 0.2, leaf=(30, 16, 14))
-    sashes(model, FR, "s", s1, (-0.82, -0.44), 0.07, 0.08, 0.1, **WINDOW)
+    sashes(model, FR, "s", s1, (-0.82, -0.44), 0.07, 0.08, 0.1, **SMALL_SASH)
     sashes(model, FR, "back s", s0, (-1.0, -0.77, -0.54), 0.08, 0.08, 0.1,
-           **WINDOW)
-    sashes(model, FR, "p", p0, (-1.0, -0.82, -0.64), 0.08, 0.08, 0.1, **WINDOW)
+           **SMALL_SASH)
+    sashes(model, FR, "p", p0, (-1.0, -0.82, -0.64), 0.08, 0.08, 0.1,
+           **SMALL_SASH)
     canopy(model, -0.48, -0.3, -0.72, -0.54, 0.15, 0.18, SHEET_RED,
            (70, 66, 56))
     # The two cyclones on the roof, the flue and the tank they blow into.
@@ -308,7 +310,7 @@ def panelled(model, s0, s1, p0, p1, h, bays, storeys, *, skip=()):
             on_wall(model, FR, side, wall, at, ww, sill, sill + wh, SASH_RED,
                     0.01)
             on_wall(model, FR, side, wall, at, ww * 0.42, sill + 0.4 * wh,
-                    sill + wh, (255, 240, 250), 0.014)
+                    sill + wh, WINDOW_LILAC, 0.014)
 
 
 def north_lights(model, s0, s1, p0, p1, z, n=3, rise=0.055):
@@ -670,7 +672,7 @@ def strip(model, side, wall, at, w, z0, h, cols):
     panes = [m + pitch * (k - (cols - 1) / 2) for m in at for k in range(cols)]
     for z in (z0 + 0.01, z0 + h / 2 + 0.005):
         on_wall(model, FR, side, wall, panes, pitch - 0.024, z,
-                z + h / 2 - 0.015, (164, 180, 192), 0.01)
+                z + h / 2 - 0.015, WINDOW, 0.01)
 
 
 def druckerei():

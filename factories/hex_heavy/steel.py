@@ -9,14 +9,14 @@ import random
 
 import numpy as np
 
-from factories.hex_heavy.parts import mast_lamp, plated, stack
+from factories.hex_heavy.parts import plated, stack
 from tools.threed.building_kit import ground
 from tools.threed.factory_kit import lattice_tower
 from tools.threed.panes import SomeLit, pane
 from tools.threed.plot import (
     box, gabled, ladder, lathe, limb, on_wall, plate, rod)
 from tools.threed.props import (
-    along, pile, rect, shade, shrub, turned_frame, wheels)
+    along, pile, rect, shade, shrub, street_lamp, turned_frame, wheels)
 from tools.threed.render import LIT, Model
 from tools.threed.solids import (
     add_block, add_face, add_frustum, add_solid, add_spheroid)
@@ -654,7 +654,7 @@ def green(model):
     shrub(model, FR, -1.28, 1.3, 0.17, colour=(128, 128, 18))
     for s, p, h in ((1.98, -1.4, 0.36), (-2.1, 1.66, 0.36), (2.3, -0.45, 0.3),
                     (2.32, 0.2, 0.28), (2.33, 0.85, 0.28), (2.33, 1.4, 0.28)):
-        mast_lamp(model, FR, s, p, h, a=-90 if p < 1.5 else 180)
+        street_lamp(model, FR, s, p, h, a=-90 if p < 1.5 else 180)
 
 
 def steel_mill():

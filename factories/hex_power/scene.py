@@ -25,7 +25,7 @@ import numpy as np
 
 from factories.hex_power import solar
 from factories.hex_power.parts import (
-    BIG, DARK, FR, lamp, patch, rounded)
+    BIG, DARK, FR, patch, rounded)
 from tools.threed.bespoke import bake_atlas
 from tools.threed.building import fade
 from tools.threed.building_kit import AMBIENT, add_beam, rewrite_images
@@ -36,7 +36,7 @@ from tools.threed.plot import (
     wall_sign)
 from tools.threed.props import (
     along, flat_block, lying_tank, plot_of, rect, ring_solid, shade,
-    turned_frame, vaulted, walls_of)
+    street_lamp, turned_frame, vaulted, walls_of)
 from tools.threed.render import (
     GLASS, LIT, METAL, HexCamera, Model, render, unit)
 from tools.threed.shaders import speckle_shader
@@ -595,7 +595,7 @@ def geothermal():
         on_wall(model, FR, "s", 1.8, (p + 0.095,), 0.06, 0.05, 0.1, DARK)
         on_wall(model, FR, "p", p, (1.56,), 0.08, 0.01, 0.11, (120, 124, 122))
     for k in range(9):
-        lamp(model, FR, -1.88 + 0.302 * k, 0.51, 0.17)
+        street_lamp(model, FR, -1.88 + 0.302 * k, 0.51, 0.17, a=90)
     return model, mouth
 
 

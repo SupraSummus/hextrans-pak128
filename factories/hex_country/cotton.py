@@ -17,6 +17,7 @@ from tools.threed.props import (
     along, pitched, rect, ring_solid, shrub, tin_shed, turned_frame, wheel)
 from tools.threed.render import GLASS, Model
 from tools.threed.solids import add_block, add_face
+from tools.threed.special_colours import WINDOW
 from tools.threed.textures import cloud, masonry, tin
 from tools.threed.trees import SPINDLE, tree
 
@@ -103,7 +104,7 @@ def farmhouse(model):
         add_face(model, [FARM.world(s1, p, eave), FARM.world(s0, p, eave),
                          FARM.world((s0 + s1) / 2, p, ridge)], (128, 176, 172),
                  outward=FARM.world(s0, p + out, 0.0))
-    glass = dict(glass=(120, 140, 156), frame=(238, 238, 238))
+    glass = dict(glass=WINDOW, frame=(238, 238, 238))
     for face, wall, at in (("s", s1, (-1.52, -1.24)),
                            ("back s", s0, (-1.46, -1.0)),
                            ("p", p0, (-1.55, -1.15)),

@@ -20,6 +20,7 @@ from tools.threed.props import (
 from tools.threed.render import GLASS, Model, unit
 from tools.threed.solids import (
     add_block, add_face, add_frustum, add_spheroid)
+from tools.threed.special_colours import WINDOW
 from tools.threed.textures import cloud, windows
 
 from .ground import blotches, dozer, grain, land, lay, place, smooth
@@ -275,6 +276,7 @@ def open_coal_mine():
     motorcar(model, MINE, -2.09, 1.08, (238, 226, 176), kind="estate")
     add_block(model, MINE, -1.86, -1.7, 1.86, 2.02, 0.0, 0.23, (100, 136, 172))
     on_wall(model, MINE, "s", -1.7, [1.94], 0.09, 0.02, 0.19, (74, 106, 142))
+    on_wall(model, MINE, "s", -1.7, [1.94], 0.06, 0.12, 0.17, WINDOW, 0.01)
     add_block(model, MINE, -1.87, -1.69, 1.85, 2.03, 0.23, 0.25, (64, 62, 70))
     # The rails that close the two far corners.
     for rail in ((2.44, -2.44), (2.1, -2.3)), ((-2.08, 2.13), (-2.44, 2.44)):

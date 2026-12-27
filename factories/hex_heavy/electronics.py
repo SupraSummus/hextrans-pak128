@@ -4,15 +4,14 @@ car park before and a yard for lorries behind.  pak128 drew it from all
 four sides."""
 from __future__ import annotations
 
-import math
 
-import numpy as np
 
-from factories.hex_heavy.parts import artic, mast_lamp, strip
+from factories.hex_heavy.parts import artic, strip
 from tools.threed.building_kit import ground
 from tools.threed.plot import (
     box, limb, on_wall, palings, plate)
-from tools.threed.props import along, motorcar, part, rect, turned_frame
+from tools.threed.props import (
+    along, motorcar, part, rect, street_lamp, turned_frame)
 from tools.threed.render import LIT, Model
 from tools.threed.shaders import speckle_shader
 from tools.threed.sights import steps
@@ -273,7 +272,7 @@ def surrounds(model):
     for s, p, a in ((2.8, -2.47, 90), (2.2, -2.47, 90), (1.6, -2.47, 90),
                     (-0.3, -2.44, 90), (-0.95, -2.44, 90), (-1.55, -2.44, 90),
                     (-2.15, -2.44, 90), (2.75, 0.1, 180)):
-        mast_lamp(model, FR, s, p, 0.44, a=a)
+        street_lamp(model, FR, s, p, 0.44, a=a)
     board(model, 1.36, -1.42, 0)
     board(model, 2.62, -0.1, 0)
     board(model, 0.68, -0.12, -90)

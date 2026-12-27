@@ -14,6 +14,7 @@ from tools.threed.props import (
     along, fir, flat_block, motorcar, shade, truck)
 from tools.threed.render import Model
 from tools.threed.solids import add_block, add_solid, ngon
+from tools.threed.special_colours import LAMP_WHITE, WINDOW_LILAC
 from tools.threed.textures import masonry, yard
 from tools.threed.trees import SPINDLE, tree
 
@@ -22,7 +23,6 @@ ROOF = (124, 124, 124)
 RED = (240, 8, 8)
 FRAME = (20, 24, 24)
 SHOP_FRAME = (62, 90, 96)
-SHOP_GLASS = (236, 228, 255)
 MEADOW = (98, 114, 46)
 PAVING = (122, 130, 112)
 TARMAC = (74, 74, 74)
@@ -67,7 +67,7 @@ def block(model, s0, s1, p0, p1, top):
 def shop_window(model, side, wall, a, b, z0, z1, posters):
     """Small panes, a few cakes among them."""
     sashes(model, FR, side, wall, ((a + b) / 2,), abs(b - a), z0, z1 - z0,
-           cols=round(abs(b - a) / 0.05), rows=4, glass=SHOP_GLASS,
+           cols=round(abs(b - a) / 0.05), rows=4, glass=LAMP_WHITE,
            frame=SHOP_FRAME)
     for k, t in enumerate(posters):
         at = a + (b - a) * t
@@ -82,7 +82,7 @@ def poster(model, side, wall, at, w, z0, z1, colour):
     plate(model, FR, side, wall, box(at - w / 2, at + w / 2, z0, z1),
           SHOP_FRAME)
     plate(model, FR, side, wall, box(at - w / 2 + 0.016, at + w / 2 - 0.016,
-                                     z0 + 0.016, z1 - 0.016), SHOP_GLASS,
+                                     z0 + 0.016, z1 - 0.016), WINDOW_LILAC,
           off=0.01)
     z = z0 + 0.35 * (z1 - z0)
     plate(model, FR, side, wall, [(at - 0.04, z - 0.03), (at + 0.04, z - 0.03),

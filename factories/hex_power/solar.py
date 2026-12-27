@@ -6,12 +6,13 @@ import math
 
 import numpy as np
 
-from factories.hex_power.parts import DARK, FR, hollow, lamp, patch, rounded
+from factories.hex_power.parts import DARK, FR, hollow, patch, rounded
 from tools.threed.building_kit import add_beam
+from tools.threed.panes import SomeLit
 from tools.threed.plot import (
     aerial, dome, gabled, lathe, limb, on_wall, pipe, wall_sign)
 from tools.threed.props import (
-    along, lying_tank, motorcar, plot_of, ring_solid, shade)
+    along, lying_tank, motorcar, plot_of, ring_solid, shade, street_lamp)
 from tools.threed.render import GLASS, LIT, Model, unit
 from tools.threed.solids import add_block, add_face, add_prism, add_spheroid
 from tools.threed.special_colours import LAMP_RED
@@ -133,7 +134,7 @@ def brick_house(model, s0, s1, p0, p1, z, floors):
                     (118, 62, 56))
             for z0 in (0.05, 0.1):
                 on_wall(model, FR, side, wall, at, 0.036, low + z0,
-                        low + z0 + 0.036, (92, 100, 100), 0.01)
+                        low + z0 + 0.036, SomeLit(0.3, (92, 100, 100)), 0.01)
 
 
 def solar_tower():
@@ -218,7 +219,7 @@ def solar_tower():
     limb(model, FR, [(1.2, -1.59, 0.16), (1.2, -1.59, 0.25)], 0.014, DARK)
     aerial(model, FR, 1.2, -1.59, 0.26, 0.055, -45)
     motorcar(model, FR, 1.56, -1.52, (186, 92, 78), a=90)
-    lamp(model, FR, 1.4, -1.3, 0.2)
+    street_lamp(model, FR, 1.4, -1.3, 0.2, a=90)
     return model
 
 
@@ -278,7 +279,7 @@ def stirling_depot():
             limb(model, fr, [(s, p, 0.03), (s, p, 0.22)], 0.015,
                  (186, 188, 188))
     for s, p in run:
-        lamp(model, fr, s, p, 0.35)
+        street_lamp(model, fr, s, p, 0.35, a=90)
 
     # The pump at the front and its drain.
     cream = (250, 238, 214)

@@ -19,6 +19,7 @@ from tools.threed.props import (
     wheel)
 from tools.threed.render import GLASS, Model
 from tools.threed.solids import add_block, add_face, add_frustum
+from tools.threed.special_colours import WINDOW
 from tools.threed.textures import cloud, felt, mesh, sheeting
 
 from .ground import blotches, grain, land, lay, place, smooth
@@ -143,7 +144,7 @@ def hut(model, s0, s1, p0, p1, eave, ridge, *, on="p"):
 
 
 def works(model):
-    glass = dict(glass=(62, 66, 74), frame=(150, 150, 154), cols=1, rows=1)
+    glass = dict(glass=WINDOW, frame=(150, 150, 154), cols=1, rows=1)
     # The hall, a low vault, with fans in its end.
     hall = -1.55, -0.89, 1.26, 2.25
     side = along(PIT, 0, 0, 90)

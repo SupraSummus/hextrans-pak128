@@ -29,6 +29,7 @@ from tools.threed.sites import Site, main
 from tools.threed.solids import (
     Frame, add_block, add_face, add_frustum, add_prism, add_solid,
     add_spheroid)
+from tools.threed.special_colours import LAMP_WHITE, WINDOW
 from tools.threed.textures import (
     cloud, felt, gravelled, masonry, seams, sheeting, streaked, weathered,
     yard)
@@ -178,7 +179,7 @@ def textile_factory():
 
     storeys = (0.36, 0.64, 0.93, 1.22)
     pairs, fours = (-0.865, -0.715), (0.33, 0.485, 0.64, 0.79)
-    slim = dict(w=0.09, h=0.21, rows=3)
+    slim = dict(w=0.09, h=0.21, rows=3, glass=WINDOW)
     for k, sill in enumerate(storeys):
         between = (-0.56, -0.405, -0.25, -0.09, 0.175) if k == 0 else ()
         sashes(model, FR, "s", s1, pairs + between + fours, z0=sill, **slim)
@@ -189,13 +190,14 @@ def textile_factory():
         sashes(model, FR, "p", p0, np.linspace(-0.95, 0.5, 9), z0=sill,
                **slim)
         sashes(model, FR, "back p", end, (-1.0, -0.82, -0.64), z0=sill, **slim)
-        sashes(model, FR, "back p", p1, (0.09,), 1.0, sill + 0.08, 0.15,
-               cols=11)
+        sashes(model, FR, "back p", p1, (0.09,), 1.0, sill + 0.09, 0.12,
+               cols=13, glass=WINDOW)
         if k % 2:
             on_wall(model, FR, "s", s1, (-0.44, 0.01), 0.2, sill + 0.01,
                     sill + 0.19, (178, 176, 173))
-    sashes(model, FR, "s", s1, (0.06,), 1.26, 0.09, 0.14, cols=16)
-    sashes(model, FR, "back p", p1, (0.54,), 0.1, 0.08, 0.16)
+    sashes(model, FR, "s", s1, (0.06,), 1.26, 0.09, 0.14, cols=16,
+           glass=WINDOW)
+    sashes(model, FR, "back p", p1, (0.54,), 0.1, 0.08, 0.16, glass=WINDOW)
     gateway(model, FR, "s", s1, -0.79, 0.34, 0.24, leaf=TIMBER,
             frame=DOOR_FRAME, leaves=2)
     gateway(model, FR, "s", s1, 0.82, 0.1, 0.24, leaf=(74, 64, 56))
@@ -211,7 +213,7 @@ def textile_factory():
         for k in range(3):
             q = p - 0.05 + 0.05 * k
             add_block(model, FR, s - 0.055, s + 0.055, q - 0.014, q + 0.014,
-                      z + 0.02, z + 0.024, (90, 100, 104))
+                      z + 0.02, z + 0.024, WINDOW)
     brick_stack(model, FR, -0.8, 0.45, ((1.53, 0.068), (1.95, 0.052)))
     mouth = brick_stack(model, FR, -0.8, 0.03, ((1.75, 0.076), (2.2, 0.066),
                                             (2.65, 0.052)))
@@ -342,13 +344,13 @@ def cementmill():
     for s, out in ((s1, 1), (s0, -1)):
         x = s + out * 0.005
         add_face(model, [FR.world(x, p, z) for p, z in (
-            (p0, 0.8), (p1, 0.8), (p1, 0.95), (p0, 0.95))], (88, 102, 112),
+            (p0, 0.8), (p1, 0.8), (p1, 0.95), (p0, 0.95))], WINDOW,
             outward=FR.world(s - out, p0, 0.8))
         add_face(model, [FR.world(x, p, z) for p, z in (
-            (p0, 0.95), (p1, 0.95), ((p0 + p1) / 2, 1.06))], (88, 102, 112),
+            (p0, 0.95), (p1, 0.95), ((p0 + p1) / 2, 1.06))], WINDOW,
             outward=FR.world(s - out, p0, 0.8))
     on_wall(model, FR, "back p", p1, ((s0 + s1) / 2,), s1 - s0, 0.8, 0.95,
-            (88, 102, 112))
+            WINDOW)
     add_solid(model, [FR.world(s, p, 0) for s, p in rect(s0, s1, p1, far)],
               [FR.world(s, p, 0.85 if p == p1 else 0.47)
                for s, p in rect(s0, s1, p1, far)], SHEET, side_shader=sheets)
@@ -427,9 +429,9 @@ def cementmill():
     add_block(model, FR, 1.08, 1.23, 0.09, 0.25, 0.0, 0.2, (112, 150, 172))
     add_block(model, FR, 1.06, 1.25, 0.07, 0.27, 0.2, 0.235, (100, 96, 78))
     on_wall(model, FR, "s", 1.23, (0.14,), 0.055, 0.0, 0.16, (110, 62, 50))
-    on_wall(model, FR, "s", 1.23, (0.21,), 0.05, 0.08, 0.16, (222, 222, 246))
+    on_wall(model, FR, "s", 1.23, (0.21,), 0.05, 0.08, 0.16, LAMP_WHITE)
     on_wall(model, FR, "back p", 0.25, (1.155,), 0.11, 0.07, 0.17,
-            (222, 222, 246))
+            LAMP_WHITE)
     for k in range(6):
         add_beam(model, FR.world(1.2, 0.32, 0.06 * k),
                  FR.world(1.2, 0.32, 0.06 * (k + 1)), 0.022,

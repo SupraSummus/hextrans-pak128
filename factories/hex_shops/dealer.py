@@ -14,6 +14,7 @@ from tools.threed.render import Model
 from tools.threed.shaders import speckle_shader
 from tools.threed.sights import rock
 from tools.threed.solids import add_block, add_face, add_solid
+from tools.threed.special_colours import LAMP_YELLOW
 from tools.threed.textures import felt, lettering, weathered, yard
 
 DIMS = (4, 4)
@@ -274,7 +275,7 @@ def lamp(model, s, p):
     add_block(model, FR, s - 0.05, s + 0.015, p - 0.015, p + 0.02, 0.32, 0.345,
               IRON)
     add_block(model, FR, s - 0.05, s - 0.01, p - 0.012, p + 0.016, 0.31, 0.32,
-              (255, 250, 90))
+              LAMP_YELLOW)
 
 
 # (s, p, heading, colour, kind)

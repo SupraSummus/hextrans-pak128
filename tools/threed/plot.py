@@ -134,7 +134,7 @@ def bays(side, wall, at, w):
 def on_wall(model, fr: Frame, side, wall, at, w, z0, z1, colour, off=0.006):
     """A plate on each of the `bays`."""
     for a, b, inward in bays(side, wall, at, w):
-        wall_quad(model, fr, a, b, z0, z1, off, colour, inward)
+        wall_quad(model, fr, a, b, z0, z1, off, pane(colour, a, z0), inward)
 
 
 def edges(ring):

@@ -6,13 +6,11 @@ import math
 import numpy as np
 
 from tools.threed.factory_kit import warning_lights
-from tools.threed.plot import INWARD, box, limb, plate
+from tools.threed.plot import INWARD, box, plate
 from tools.threed.props import along, rect, shade, wheels
 from tools.threed.solids import add_block, add_face, add_frustum, add_solid
-from tools.threed.special_colours import LAMP_YELLOW as LAMP, WINDOW
+from tools.threed.special_colours import WINDOW
 from tools.threed.textures import cloud, curtain
-
-STEEL = (120, 122, 126)
 
 
 def strip(model, fr, side, wall, a, b, z0, z1, n, *, rows=1,
@@ -23,13 +21,6 @@ def strip(model, fr, side, wall, a, b, z0, z1, n, *, rows=1,
     plate(model, fr, side, wall, box(a, b, z0, z1), glass, off=off,
           shader=curtain(f, glass, bar, t=(b - a) / n, z=(z1 - z0) / rows,
                          z0=z0, bar=w, sky=0.12))
-
-
-def mast_lamp(model, fr, s, p, h, *, a=0.0, colour=STEEL):
-    """A lamp post with a short arm `a` degrees from `s`."""
-    f = along(fr, s, p, a)
-    limb(model, f, [(0, 0, 0), (0, 0, h)], 0.02, colour)
-    limb(model, f, [(0, 0, h), (0.05, 0, h)], 0.03, LAMP)
 
 
 def artic(model, fr, s, p, *, a=0.0, cab=(150, 196, 236),
@@ -106,7 +97,7 @@ def stack(model, fr, s, p, r, h, colour=(130, 94, 90)):
     return fr.world(s, p, h)
 
 
-def windows(model, fr, side, wall, at, z0, z1, *, w=0.07, glass=WINDOW,
+def windows(model, fr, side, wall, at, z0, z1, *, w=0.045, glass=WINDOW,
             frame=(206, 208, 166)):
     """Tall panes `w` wide centred on each of `at`, a pale rim round."""
     for t in at:

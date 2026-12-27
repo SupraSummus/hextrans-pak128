@@ -21,6 +21,7 @@ from factories.hex_farms.parts import (
     ACROSS, DARK, DIMS, FR, HP, HS, PLOT, WHITE, barn_door, panes)
 from tools.threed.building_kit import add_beam, ground, wall_quad
 from tools.threed.hex_synth import hash_noise01
+from tools.threed.panes import SomeLit
 from tools.threed.props import (
     along, motorcar, pitched, shrub, tractor, truck, wheel)
 from tools.threed.render import Model
@@ -130,7 +131,7 @@ def cotton_farm():
                          ((-0.36, 0.24), (0.36, 0.24), (0.0, 0.4))], WHITE,
                  outward=fr.world(s - 1, mid, 0.3),
                  shader=masonry(FR, (255, 255, 236), h=0.03, w=3.0, vary=0.05))
-    glass = (72, 80, 84)
+    glass = SomeLit(0.5, (72, 80, 84))
     grey = (206, 206, 206)
     for q, w in ((0.65, 0.12), (1.0, 0.05)):
         panes(model, ACROSS, (0.93, q - 0.1), (0.93, q + 0.1), (-1, 0), 1,

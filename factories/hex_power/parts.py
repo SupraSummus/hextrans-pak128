@@ -1,16 +1,13 @@
 """What several of the power plants share: the plot of three by three
-tiles, lamps and walls open at the top."""
+tiles and walls open at the top."""
 from __future__ import annotations
 
 import math
 
 import numpy as np
 
-from tools.threed.plot import limb
-from tools.threed.props import along, plot_of, rect, shade
-from tools.threed.render import LIT
-from tools.threed.solids import Frame, add_block, add_face
-from tools.threed.special_colours import LAMP_YELLOW
+from tools.threed.props import plot_of, rect, shade
+from tools.threed.solids import Frame, add_face
 from tools.threed.textures import yard
 
 CONCRETE = (190, 188, 180)
@@ -26,15 +23,6 @@ def patch(model, fr: Frame, r, colour, shader=None):
     shader.winter = shader
     add_face(model, [fr.world(s, p, 0.003) for s, p in rect(*r)], colour,
              outward=fr.world(0, 0, -1), shader=shader)
-
-
-def lamp(model, fr: Frame, s, p, h, a=90.0):
-    """A thin mast, its light `a` degrees from `s`, lit at night."""
-    f = along(fr, s, p, a)
-    limb(model, f, [(0, 0, 0), (0, 0, h)], 0.016, (150, 152, 152))
-    add_block(model, f, 0.0, 0.035, -0.01, 0.01, h - 0.025, h - 0.008,
-              LAMP_YELLOW, material=LIT)
-    add_block(model, f, 0.0, 0.035, -0.01, 0.01, h - 0.008, h, DARK)
 
 
 def rounded(s0, s1, p0, p1, r, n=4):

@@ -28,6 +28,7 @@ from tools.threed.render import METAL, Model
 from tools.threed.sites import Site, main
 from tools.threed.solids import (
     add_block, add_face, add_frustum, add_prism, add_solid, add_spheroid)
+from tools.threed.special_colours import LAMP_YELLOW
 from tools.threed.textures import (
     cloud, curtain, felt, foliage, glazing, masonry, render_coat, roofing,
     seams, streaked, weathered, yard)
@@ -762,7 +763,7 @@ def autoshop3():
     for k in range(9):
         p = c - half + 0.06 + 0.1 * k
         add_block(model, FR, s, s + 0.03, p - 0.018, p + 0.018, z0 + 0.215,
-                  z0 + 0.232, (250, 240, 70))
+                  z0 + 0.232, LAMP_YELLOW)
     for p in (c - half + 0.02, c + half - 0.02):
         limb(model, FR, [(s - 0.03, p, z0 + 0.17), (s - 0.2, p, 0.4)], 0.02,
              BLACK)

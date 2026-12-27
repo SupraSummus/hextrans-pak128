@@ -12,6 +12,7 @@ from tools.threed.props import (
     turned_frame)
 from tools.threed.render import Model
 from tools.threed.solids import add_block, add_face, add_frustum
+from tools.threed.special_colours import WINDOW_BLUE
 from tools.threed.textures import roofing, sheeting, yard
 
 MARKET_DIMS = (4, 4)
@@ -167,7 +168,7 @@ def lamp(model, s, p, h=0.55):
               (190, 188, 184))
     add_beam(model, MARKET.world(s, p, 0), MARKET.world(s, p, h), 0.018, dark)
     add_block(model, MARKET, s - 0.15, s + 0.15, p - 0.02, p + 0.02, h,
-              h + 0.02, (92, 108, 160), side_color=dark)
+              h + 0.02, WINDOW_BLUE, side_color=dark)
 
 
 def supermarket() -> Model:

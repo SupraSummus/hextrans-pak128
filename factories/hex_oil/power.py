@@ -13,6 +13,7 @@ from tools.threed.props import (
 from tools.threed.render import Model
 from tools.threed.shaders import speckle_shader
 from tools.threed.solids import add_block, add_frustum
+from tools.threed.special_colours import WINDOW
 from tools.threed.textures import masonry, render_coat, weathered, yard
 
 GRASS = (100, 120, 38)
@@ -87,7 +88,7 @@ def boiler_house(model):
             p = -0.31 + 0.114 * i
             wall_plate(model, "+s", s1, p, 0.055, z, z + 0.07, (12, 16, 18))
             wall_plate(model, "+s", s1, p - 0.012, 0.036, z + 0.02, z + 0.07,
-                       (90, 116, 130), 0.01)
+                       WINDOW, 0.01)
     for p in (-0.23, 0.13):
         slats(model, 0.0, p, top + 0.015, 0.34, 3)
     limb(model, FR, [(0.2, -0.1, top), (0.2, -0.1, top + 0.13)], 0.035,

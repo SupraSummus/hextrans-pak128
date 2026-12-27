@@ -12,6 +12,7 @@ from tools.threed.plot import (
 from tools.threed.props import along, cypress, fir, flat_block, truck
 from tools.threed.render import Model
 from tools.threed.solids import add_block
+from tools.threed.special_colours import LAMP_RED, WINDOW
 from tools.threed.textures import masonry, weathered, yard
 from tools.threed.trees import SPINDLE, tree
 
@@ -24,7 +25,6 @@ MEADOW = (98, 114, 46)
 LINE = (250, 240, 30)
 DOOR = (172, 172, 134)
 FRAME = (16, 16, 16)
-PANE = (96, 112, 126)
 BAR = (236, 240, 246)
 BIRCH = (226, 226, 222)
 
@@ -66,7 +66,7 @@ def roller(model, side, wall, a, b, h=0.2):
 def panes(model, side, wall, a, b, z0, z1, rows=2):
     """A strip of steel windows."""
     sashes(model, FR, side, wall, ((a + b) / 2,), abs(b - a), z0, z1 - z0,
-           cols=max(2, round(abs(b - a) / 0.045)), rows=rows, glass=PANE,
+           cols=max(2, round(abs(b - a) / 0.045)), rows=rows, glass=WINDOW,
            frame=BAR)
 
 
@@ -90,7 +90,8 @@ def cannery():
         panes(model, side, wall, -1.71, -1.09, 0.36, 0.49)
         for p in (-1.27, -1.18, -1.09):
             on_wall(model, FR, side, wall, (p,), 0.085, 0.1, 0.235, FRAME)
-            on_wall(model, FR, side, wall, (p,), 0.06, 0.11, 0.225, PANE, 0.01)
+            on_wall(model, FR, side, wall, (p,), 0.06, 0.11, 0.225, WINDOW,
+                    0.01)
     gateway(model, FR, "s", s1, -1.65, 0.13, 0.25, leaf=DOOR, frame=FRAME)
     bulkhead(model, "s", s1, -1.52, 0.23)
     panes(model, "back p", p1, 0.2, 0.82, 0.36, 0.49)
@@ -131,7 +132,7 @@ def cannery():
               (s1, s1 + 0.05, 0.98, p1)):
         add_block(model, FR, *r, 0.0, 0.07, (150, 138, 128),
                   side_shader=rubble)
-    kw = dict(cols=2, rows=2, glass=PANE, frame=BAR)
+    kw = dict(cols=2, rows=2, glass=WINDOW, frame=BAR)
     sashes(model, FR, "s", s1, (0.21, 0.69), 0.12, 0.08, 0.125, **kw)
     gateway(model, FR, "s", s1, 0.44, 0.11, 0.18, leaf=(74, 66, 52),
             frame=FRAME)
@@ -174,7 +175,7 @@ def cannery():
               (206, 206, 206))
     for side, wall in (("s", 1.685), ("back s", 1.655)):
         wall_sign(model, FR, "CANNERY", side, wall, -1.295, 0.31,
-                  dot=0.0215, ink=(250, 30, 24), board=(206, 206, 206),
+                  dot=0.0215, ink=LAMP_RED, board=(206, 206, 206),
                   off=0.004, pad=0)
     pickets(model, [(1.7, -1.76), (1.05, -1.76)],
             [(1.67, -0.89), (1.04, -0.89)],

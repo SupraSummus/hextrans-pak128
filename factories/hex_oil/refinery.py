@@ -17,6 +17,7 @@ from tools.threed.props import (
 from tools.threed.render import METAL, Model
 from tools.threed.shaders import speckle_shader
 from tools.threed.solids import add_block, add_frustum, add_spheroid, ngon
+from tools.threed.special_colours import LAMP_WHITE, WINDOW
 from tools.threed.textures import masonry, render_coat, seams, yard
 
 STONE = (184, 178, 146)
@@ -26,7 +27,6 @@ WHITE = (280, 280, 280)
 TIN = (206, 206, 206)
 CYAN = (22, 158, 194)
 NAVY = (28, 58, 128)
-PANE = (104, 122, 134)
 SILL = (20, 60, 150)
 GREY = (164, 164, 168)
 SILVER = (196, 196, 208)
@@ -64,7 +64,7 @@ def panes(model, side, at, centres, z, *, w=0.23, h=0.145):
         for q in (-0.25, 0.25):
             for z0, z1 in ((0.018, 0.5 * h - 0.004), (0.5 * h + 0.012, h)):
                 wall_plate(model, side, at, c + q * w + 0.006, 0.5 * w - 0.022,
-                           z + z0, z + z1, PANE, 0.012)
+                           z + z0, z + z1, WINDOW, 0.012)
 
 
 def banded_chimney(model, s, p, r, z0, z1, colour):
@@ -197,16 +197,16 @@ def plant(model):
     add_block(model, FR, 0.56, 1.39, 0.74, front, z - 0.03, z, STONE,
               top_shader=speckle_shader(roof))
     for s in (1.46, 1.6):
-        wall_plate(model, "-p", 0.685, s, 0.08, 0.08, 0.23, PANE)
+        wall_plate(model, "-p", 0.685, s, 0.08, 0.08, 0.23, WINDOW)
         for ds in (-0.022, 0.022):
             wall_plate(model, "-p", 0.685, s + ds, 0.024, 0.08, 0.23,
                        (232, 222, 246), 0.01)
     wall_plate(model, "-p", 0.685, 1.74, 0.1, 0.0, 0.22, NAVY)
     stone_block(model, (-0.05, 0.51, front, 1.83), 0.0, 0.27,
                 roof=(196, 192, 184), parapet=0.03)
-    for s, w, z0, z1, colour in ((0.076, 0.08, 0.05, 0.18, PANE),
+    for s, w, z0, z1, colour in ((0.076, 0.08, 0.05, 0.18, WINDOW),
                                  (0.22, 0.1, 0.0, 0.19, NAVY),
-                                 (0.386, 0.08, 0.05, 0.18, PANE)):
+                                 (0.386, 0.08, 0.05, 0.18, WINDOW)):
         wall_plate(model, "-p", front, s, w, z0, z1, colour)
     for s, p in ((0.3, 1.09), (0.33, 1.54)):
         for q in ngon(s, p, 0.12, 6):
@@ -288,7 +288,7 @@ def tanker(model, s, p, colour):
 
 def lamp(model, s, p, h=0.27):
     limb(model, FR, [(s, p, 0.0), (s, p, h)], 0.026, (136, 176, 220))
-    for z, colour in ((h, WHITE), (h + 0.025, SOOT)):
+    for z, colour in ((h, LAMP_WHITE), (h + 0.025, SOOT)):
         add_block(model, FR, s - 0.01, s + 0.06, p - 0.03, p + 0.03, z,
                   z + 0.025, colour)
 
@@ -346,7 +346,7 @@ def raffinerie() -> tuple[Model, tuple]:
             wall_plate(model, side, at, c, 0.08, 0.205, 0.385, NAVY)
             for z in (0.22, 0.31):
                 wall_plate(model, side, at, c + 0.008, 0.045, z, z + 0.07,
-                           PANE, 0.01)
+                           WINDOW, 0.01)
     # The drum store under its green roof, doors open on the paved yard.
     s0, s1, p0, p1 = 0.79, 1.72, -0.48, 0.14
     stone_block(model, (s0, s1, p0, p1), 0.0, 0.32, parapet=0)
@@ -358,7 +358,7 @@ def raffinerie() -> tuple[Model, tuple]:
         wall_plate(model, "-p", p0, s, 0.16, 0.0, 0.26, inside, 0.01)
     for p in (-0.305, -0.15, 0.024):
         wall_plate(model, "+s", s1, p, 0.075, 0.18, 0.26, NAVY)
-        wall_plate(model, "+s", s1, p - 0.012, 0.045, 0.195, 0.26, PANE, 0.01)
+        wall_plate(model, "+s", s1, p - 0.012, 0.045, 0.195, 0.26, WINDOW, 0.01)
     for colour, *spots in (
             ((52, 160, 160), (1.03, -0.6), (1.1, -0.56), (1.1, -0.66)),
             ((90, 24, 30), (1.33, -0.62), (1.4, -0.58), (1.42, -0.66)),

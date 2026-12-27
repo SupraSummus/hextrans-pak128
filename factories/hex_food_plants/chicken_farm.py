@@ -7,11 +7,13 @@ import math
 
 from factories.hex_food_plants.parts import FR, PLOT, pond
 from tools.threed.building_kit import ground
+from tools.threed.panes import SomeLit
 from tools.threed.plot import (
     gabled, gateway, lathe, limb, on_wall, plate, sashes)
 from tools.threed.props import cypress
 from tools.threed.render import Model
 from tools.threed.solids import add_block, add_spheroid
+from tools.threed.special_colours import WINDOW
 from tools.threed.textures import (
     cloud, masonry, render_coat, seams, weathered, yard)
 
@@ -23,7 +25,6 @@ WHITEWASH = (329, 329, 329)
 FOOTING = (150, 132, 126)
 TARRED = (12, 22, 20)
 SASH = (136, 98, 84)
-PANE = (92, 104, 112)
 FAN = (142, 116, 54)
 BRICK = (204, 146, 88)
 TIN = (198, 196, 196)
@@ -84,7 +85,7 @@ def hen_house(model, p, phase):
            tiles=lambda fr, c: weathered_roof(fr))
     add_block(model, FR, -0.012, FRONT + 0.012, a - 0.012, b + 0.012, 0.0,
               0.045, FOOTING, side_shader=masonry(FR, FOOTING, h=0.045))
-    kw = dict(cols=2, rows=2, glass=PANE, frame=SASH)
+    kw = dict(cols=2, rows=2, glass=WINDOW, frame=SASH)
     along_side = [0.11 + 0.2326 * k for k in range(8)]
     across = [p - 0.35 + 0.2326 * k for k in range(4)]
     for side, wall in (("p", a), ("back p", b)):
@@ -147,7 +148,8 @@ def bungalow(model):
         on_wall(model, FR, "s", -1.17, (0.57,), 0.25, 0.046 * k,
                 0.046 * k + 0.008, (104, 104, 112), 0.015)
     gateway(model, FR, "s", s1, 1.0, 0.13, 0.215, leaf=(76, 66, 56))
-    kw = dict(cols=2, rows=2, glass=(56, 64, 84), frame=(222, 222, 226))
+    kw = dict(cols=2, rows=2, glass=SomeLit(0.3, (56, 64, 84)),
+              frame=(222, 222, 226))
     sashes(model, FR, "s", s1, (1.21, 1.68), 0.15, 0.1, 0.16, **kw)
     sashes(model, FR, "back s", s0, (1.12, 1.52), 0.15, 0.1, 0.16, **kw)
     sashes(model, FR, "back p", p1, (-1.2,), 0.22, 0.09, 0.16, **kw)
