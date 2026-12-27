@@ -273,7 +273,7 @@ wide = 12.6
 paints = {blue = "blue 1", red = [96, 6, 6], sill = [80, 18, 18], frame = [70, 76, 76], glass = [77, 77, 77], arm = [126, 0, 0], grille = [10, 14, 18]}
 bogies = {at = [-34, -10, 6, 20], long = 14, paint = "frame"}
 frame = {from = -42, to = 26, low = 1.4, high = 4}
-sill = {from = -42, to = 26, low = 3, high = 5, coupling_red = {ends = "nose", wide = 10, low = 1, high = 5}}
+sill = {from = -42, to = 26, low = 3, high = 5, plough_red = {ends = "nose", wide = 10, low = 1, high = 5}}
 
 [LKAB_IORE_Front.body]
 from = -43
@@ -330,7 +330,7 @@ hood_black = {n = 3, from = 0, to = 9, wide = 2, share = 0.8}
 screen = {ends = "nose", wide = 10, low = 8.6, high = 11.6}
 screen_black = {ends = "tail", wide = 10, low = 4, high = 12}
 lamps = {low = 6, apart = 8, front = "white"}
-coupling_red = {ends = "nose", wide = 11, low = 1, high = 4.6}
+plough_red = {ends = "nose", wide = 11, low = 1, high = 4.6}
 pantograph = {at = [15], long = 7, top = 19.6, paint = "arm"}
 
 [MTAB_Dm_Back]
@@ -356,7 +356,7 @@ windows_white = {n = 11, from = -16, to = 24, wide = 1.4, low = 4.4, high = 6}
 screen = false
 screen_black.ends = "both"
 lamps = false
-coupling_red = false
+plough_red = false
 pantograph = false
 
 # --- Spanish -----------------------------------------------------------------
@@ -366,7 +366,7 @@ wide = 12
 paints = {side = [120, 124, 124], shade = [90, 92, 92], blue = "blue 1", roof = [138, 144, 144], fan = [46, 46, 46], red = [120, 0, 0], arm = [140, 0, 0], frame = [74, 74, 74], glass = [70, 70, 70]}
 bogies = {at = [-9.6, 18.6], long = 13, paint = "frame"}
 tank = {from = 0, to = 11, low = 0.6, high = 3, paint = "side"}
-frame = {from = -19, to = 27, wide = 9.6, low = 2.4, high = 4}
+frame = {from = -19, to = 27, wide = 9.6, low = 2.4, high = 4, plough = {paint = "frame", wide = 10, low = 0.6, high = 4}}
 
 ["Renfe_276_(French)".body]
 from = -18.6
@@ -412,6 +412,7 @@ hood_fan.share = 0.5
 ["Renfe_270"]
 like = "Renfe_276_(French)"
 paints = {side = [28, 56, 0], roof = [40, 80, 0], shade = [20, 38, 0], gold = "gold 0", frame = [12, 10, 12], fan = [70, 70, 70]}
+frame.plough = {paint = "red", high = 2.6}
 
 ["Renfe_270".body]
 stripe_shade = {low = 4, high = 6}
@@ -438,7 +439,7 @@ doors = false
 wide = 11.2
 paints = {gold = "gold 2", dull = "gold 0", blue = "blue 1", fan = [50, 50, 50], frame = [56, 56, 56], arm = [58, 56, 40], glass = [74, 74, 74]}
 bogies = {at = [-10, 18], long = 15, paint = "frame"}
-frame = {from = -19, to = 26, wide = 9.6, low = 1.4, high = 3.4}
+frame = {from = -19, to = 26, wide = 9.6, low = 1.4, high = 3.4, plough = {paint = "black", wide = 10, low = 0.6, high = 3.4}}
 
 ["Renfe_250_(German)".body]
 from = -19
@@ -465,7 +466,7 @@ pantograph = {at = [16], long = 8, top = 18.6, arm = -1, paint = "arm"}
 wide = 11.2
 paints = {side = [120, 120, 120], light = [166, 166, 166], blue = "blue 1", fan = [40, 40, 40], roof = [108, 108, 108], frame = [56, 56, 56], arm = [60, 60, 60], glass = [77, 77, 77]}
 bogies = {at = [-10, 18], long = 13, paint = "frame"}
-frame = {from = -18, to = 25, low = 1.4, high = 3}
+frame = {from = -18, to = 25, low = 1.4, high = 3, plough = {paint = "black", wide = 10, low = 0.6, high = 3}}
 
 ["Renfe_252_Altaria".body]
 from = -20

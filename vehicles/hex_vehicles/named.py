@@ -260,35 +260,55 @@ def hood(shell, k, out):
         k.get("share", 1.0), out)]
 
 
+def noses(shell, k):
+    """The nose and the tail, or the one that `ends` names: where it is and
+    which way out."""
+    return [(s, way) for s, way, end in (
+        (shell.s1, 1, "nose"), (shell.s0, -1, "tail"))
+        if k.get("ends", "both") in (end, "both")]
+
+
+def rise(shell, s, way):
+    """The heights of its roof from the end at `s` inwards, and where."""
+    near = [s, *(q for q in shell.stops[::-way]
+                 if 0 < (s - q) * way < shell.s1 - shell.s0)]
+    return [(shell.at(q)[1], q) for q in near]
+
+
+def laid(shell, end, paint, wide, low, high, out, **more):
+    """A pane on the `end`, and where that is not so high, on the slope over
+    it."""
+    s, way = end
+    rises, found = rise(shell, s, way), []
+    top = min(high, rises[0][0])
+    if top > low:
+        found.append(box(paint, *sorted((s + way * out, s - way)), wide,
+                         low, top, **more))
+    for (z0, a), (z1, b) in zip(rises, rises[1:]):
+        foot, top = max(low, z0), min(high, z1)
+        if top > foot:
+            cuts = [(a + (b - a) * (z - z0) / (z1 - z0), wide,
+                     z - 1, z + 3 * out) for z in (foot, top)]
+            found.append(hull(paint, *cuts[::-way], **more))
+    return found
+
+
 def screen(shell, k, out):
     """A pane or a door `wide` across the nose, the tail or both `ends`,
     `low` to `high`, from the foot of the shell if not said, laid on the slope
     there, which is of the paint of the wall as far as the pane goes and a
     little over it: there ends the roof.  A `post` of that paint parts it in
     two."""
-    found, foot = [], k.get("low", shell.low)
-    for end in ("nose", "tail") if k.get("ends", "both") == "both" \
-            else (k["ends"],):
-        s, way = (shell.s1, -1) if end == "nose" else (shell.s0, 1)
-        near = [s, *(q for q in shell.stops[::way]
-                     if 0 < (q - s) * way < shell.s1 - shell.s0)]
-        rises = [(shell.at(q)[1], q) for q in near]
-        paint = k.get("paint", "glass")
-        top = min(k["high"], rises[0][0])
-        if top > foot:
-            found.append(box(paint, *sorted((s - way * out, s + way)),
-                             k["wide"], foot, top))
+    found = []
+    for s, way in noses(shell, k):
+        rises = rise(shell, s, way)
         slope = rises[:1 + np.argmax([z for z, _ in rises])]
         brow = float(np.interp(k["high"] + BROW, *zip(*slope)))
         if brow != s:
             found += shell.roof(shell.k["paint"], *sorted((s, brow)),
                                 out=LAYER / 2)
-        for (z0, a), (z1, b) in zip(rises, rises[1:]):
-            low, high = max(foot, z0), min(k["high"], z1)
-            if high > low:
-                cuts = [(a + (b - a) * (z - z0) / (z1 - z0), k["wide"],
-                         z - 1, z + 3 * out) for z in (low, high)]
-                found.append(hull(paint, *cuts[::way]))
+        found += laid(shell, (s, way), k.get("paint", "glass"), k["wide"],
+                      k.get("low", shell.low), k["high"], out)
     if k.get("post"):
         found += screen(shell, k | {
             "paint": k["post"], "post": None, "wide": 1}, out + LAYER / 2)
@@ -308,19 +328,44 @@ def gangway(shell, k, out):
     if k.get("door"):
         faces.append((k["door"], long + LAYER, wide / 2, low + 1, high - 2))
     return [box(coat, *sorted((s, s + way * deep)), w, a, b)
-            for s, way, end in ((shell.s1, 1, "nose"), (shell.s0, -1, "tail"))
-            if k.get("ends", end) in (end, "both")
+            for s, way in noses(shell, k)
             for coat, deep, w, a, b in faces]
 
 
+def plough(shell, k, out):
+    """Under the end, before the wheels: from the wall at `high` it leans
+    out to its foot at `low`, `long` before it."""
+    low, high, wide = k["low"], k["high"], k["wide"]
+    return [hull(k["paint"], *[
+        (s, wide, low, high),
+        (s + way * k.get("long", 1), 0.8 * wide, low, low + 1)][::way])
+        for s, way in noses(shell, k)]
+
+
+def chevron(shell, k, out):
+    """A stripe `thick` across the end, from its corners at `high` down to
+    `low` in the middle, column by column."""
+    found, low, high = [], k["low"], k["high"]
+    for s, way in noses(shell, k):
+        half = shell.at(s)[0] / 2
+        n = round(half)
+        for i in range(n):
+            z = low + (high - low) * i / (n - 1)
+            found.append(box(k["paint"], *sorted((s, s + way * out)),
+                             half / n, z, z + k.get("thick", 1),
+                             p=half * (i + 0.5) / n))
+    return found
+
+
 def lamps(shell, k, out):
-    """Two `apart`, their foot at `low`, or as far as the end reaches, in
+    """Two `apart`, their foot at `low`, or as far as the shell reaches, in
     the paint of the `front` and of the `back`."""
-    return [box(k[end], *sorted((s, s + way * out)), 1, z, z + 1,
-                p=min(k["apart"], wide - 1) / 2)
-            for s, way, end in ((shell.s1, 1, "front"),
-                                (shell.s0, -1, "back")) if end in k
-            for wide, top in [shell.at(s)] for z in [min(k["low"], top - 1)]]
+    return [part for end, name in zip(noses(shell, {}), ("front", "back"))
+            if name in k
+            for z in [min(k["low"], max(z for z, _ in rise(shell, *end)) - 1)]
+            for part in laid(
+                shell, end, k[name], 1, z, z + 1, out,
+                p=min(k["apart"], shell.at(end[0])[0] - 1) / 2)]
 
 
 def vents(shell, k, out):
@@ -385,11 +430,13 @@ def word(shell, k, out):
 
 FITTINGS = {"stripe": stripe, "ribs": panes, "windows": panes,
             "doors": doors, "hood": hood, "screen": screen,
-            "gangway": gangway, "coupling": gangway, "lamps": lamps,
+            "gangway": gangway, "coupling": gangway,
+            "plough": plough, "chevron": chevron, "lamps": lamps,
             "vents": vents, "chimney": partial(upright, "pipe"),
             "domes": partial(upright, "can"), "pantograph": pantograph,
             "pole": pole, "word": word}
-ENDS = {"screen", "gangway", "coupling", "lamps", "word"}
+ENDS = {"screen", "gangway", "coupling", "plough", "chevron", "lamps",
+        "word"}
 
 
 def fittings(own):
