@@ -318,12 +318,12 @@ cars = {at = [[-0.5, -27.5], [24.5, -22]], paints = ["olive", "green"]}
 
 [RES_08_21.paints]
 wall = [200, 115, 65]
-navy = [50, 60, 90]
 brown = [75, 65, 60]
 roof = [190, 140, 130]
 olive = [140, 110, 30]
 green = [90, 175, 40]
-glass = [210, 210, 210]
+frame = [205, 205, 205]
+glass = [40, 55, 85]
 
 [RES_08_21.wing]
 at = [-15, -6]
@@ -333,12 +333,9 @@ storeys = 3
 storey = 17
 plinth = 3
 high = 50
-windows = {sides = 1, wide = 9, low = 2, high = 10}
-windows_sides = {sides = 1, wide = 5, high = 9, paint = "navy"}
-windows_upper = {front = [24], back = [26], wide = 12, low = 2, high = 11, floors = "upper", reveal = "black"}
-windows_wide = {front = [24], back = [26], wide = 8, high = 10, paint = "navy", floors = "upper"}
-windows_ground = {faces = [30], wide = 9, low = 5, high = 13, floors = "ground"}
-windows_ends = {faces = [30], wide = 5, low = 6, high = 11, paint = "navy", floors = "ground"}
+windows = {sides = 1, wide = 6, low = 3, high = 10, rim = "frame", curtain = "white"}
+windows_upper = {like = "windows", sides = false, front = [26], back = [24], wide = 10, floors = "upper"}
+windows_ground = {like = "windows", sides = false, faces = [30], low = 5, high = 12, floors = "ground"}
 door = {faces = [22], paint = "brown", wide = 5, high = 12}
 roof = {kind = "hip", high = 9}
 
@@ -350,8 +347,7 @@ storeys = 3
 storey = 17
 plinth = 6
 high = 52
-windows = {right = [7], left = [35], faces = [6], wide = 9, low = 2, high = 10}
-windows_ends = {right = [7], left = [35], faces = [6], wide = 5, high = 9, paint = "navy"}
+windows = {right = [7], left = [35], faces = [6], wide = 6, low = 3, high = 10, rim = "frame", curtain = "white"}
 roof = {kind = "hip", high = 9}
 
 [RES_08_31]

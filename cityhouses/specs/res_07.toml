@@ -32,14 +32,14 @@ roof = [190, 130, 120]
 pale_grey = [150, 135, 115]
 moss = [60, 50, 45]
 red = [205, 25, 25]
-glass = [240, 240, 250]
+glass = [40, 55, 85]
 
 [RES_07_02.wing]
 at = [-2.5, 12]
 wide = 17
 deep = 36
 high = 20
-windows = {faces = [6], sides = [8], wide = 5, low = 10, high = 18, rim = "rim"}
+windows = {faces = [6], sides = [8], wide = 6, low = 9, high = 17, rim = "rim", curtain = "white"}
 roof = {kind = "hip", gables = ["front"], high = 4}
 stripe = {paint = "pale_grey", low = 0, high = 3}
 
@@ -48,7 +48,7 @@ at = [8.5, 3]
 wide = 39
 deep = 18
 high = 20
-windows = {faces = [30], sides = 1, wide = 5, low = 8, high = 16, rim = "rim"}
+windows = {faces = [30], sides = 1, wide = 6, low = 8, high = 16, rim = "rim", curtain = "white"}
 windows_front = {front = 1, low = 3, high = 17, paint = "moss"}
 roof = {kind = "hip", gables = ["right"], high = 4}
 stripe = {paint = "pale_grey", low = 0, high = 3}
@@ -63,22 +63,20 @@ tree = {at = [14.5, 29.5], high = 39, wide = 14, paint = "birch"}
 
 [RES_07_03.paints]
 wall = [200, 120, 110]
-navy = [50, 60, 90]
 brown = [80, 70, 60]
 roof = [220, 170, 155]
 pale_grey = [130, 145, 180]
 olive = [150, 140, 50]
-glass = [220, 220, 220]
+frame = [200, 200, 200]
+glass = [40, 55, 85]
 
 [RES_07_03.house]
 at = [-10, -11]
 wide = 24
 deep = 32
 high = 20
-windows = {right = [9], left = [23], wide = 12, high = 14}
-windows_wide = {right = [9], left = [23], wide = 8, low = 6, paint = "navy"}
-windows_ends = {right = [29], left = [4], faces = 1, wide = 8, low = 5, high = 14}
-windows_square = {right = [29], left = [4], faces = 1, low = 6, high = 12, paint = "navy"}
+windows = {right = [29], left = [4], faces = 1, wide = 6, low = 6, high = 13, rim = "frame", curtain = "white"}
+windows_wide = {like = "windows", right = [9], left = [23], faces = false, wide = 10, low = 5}
 door = {right = [20], left = [12], paint = "brown", high = 15}
 roof = {along = "deep", high = 17}
 

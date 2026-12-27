@@ -450,7 +450,7 @@ roof = [160, 100, 90]
 navy = [40, 75, 120]
 door = [135, 100, 85]
 grass = [95, 135, 25]
-glass = [60, 75, 105]
+glass = [40, 55, 85]
 
 [RES_01_17.house]
 at = [-16, -13]
@@ -460,9 +460,9 @@ storeys = 2
 storey = 13.5
 plinth = 2
 high = 35
-windows = {faces = [9], wide = 6, low = 3, high = 10, rim = "rim", panes = 1}
-windows_sides = {sides = 2, wide = 9, low = 3, high = 10, rim = "rim", panes = 2}
-windows_gable = {faces = 1, wide = 6, low = 17, high = 24, rim = "rim", panes = 1, floors = "top"}
+windows = {faces = [9], wide = 6, low = 3, high = 10, rim = "rim", curtain = "white"}
+windows_sides = {like = "windows", faces = false, sides = 2, wide = 9}
+windows_gable = {like = "windows", faces = 1, low = 17, high = 24, floors = "top"}
 door = {faces = [22], paint = "door", high = 12}
 roof = {along = "deep", high = 22, trim = "navy"}
 

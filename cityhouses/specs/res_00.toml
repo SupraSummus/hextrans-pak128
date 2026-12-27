@@ -69,23 +69,21 @@ cypress = {at = [[-27, 17.5], [-29.5, -18.5]], high = 40, paint = "beech"}
 [RES_00_03.paints]
 wall = [135, 115, 110]
 rim = [145, 145, 145]
-navy = [20, 40, 70]
 brown = [90, 75, 60]
 roof = [220, 220, 220]
 moss = [75, 75, 65]
 slate = [105, 100, 85]
 khaki = [175, 150, 135]
 dark_brown = [110, 65, 15]
-glass = "white"
+glass = [20, 40, 70]
 
 [RES_00_03.house]
 at = [5, 0]
 wide = 28
 deep = 38
 high = 19
-windows = {faces = 2, wide = 5, low = 6, rim = "rim", panes = 2, posts = "navy", reveal = "black"}
-windows_sides = {sides = 2, wide = 10, low = 6, high = 14, rim = "rim", reveal = "black"}
-windows_square = {sides = 2, low = 8, high = 12, paint = "navy"}
+windows = {faces = 2, wide = 5, low = 6, high = 13, rim = "rim", curtain = "white"}
+windows_sides = {like = "windows", faces = false, sides = 2, wide = 9}
 door = {right = 1, paint = "brown", high = 16}
 roof = {along = "deep", high = 6}
 stripe = {paint = "moss", low = 0, high = 2}
@@ -444,7 +442,7 @@ path = {at = [[8, 17], [-10, 20]], wide = 6, deep = 22}
 tree = {at = [-20.5, 29], high = 42, paint = "oak"}
 cypress = {at = [24.5, 30], high = 27, wide = 6, paint = "beech"}
 bush = {at = [[1, 27], [-29, 26]], high = 9, wide = 11, paint = "beech"}
-house = {at = [-14.5, -7], wide = 31, deep = 38, high = 39}
+house = {at = [-14.5, -7], wide = 31, deep = 38, high = 39, windows = {curtain = false}, windows_gable = {curtain = "white"}}
 house_right = {at = [13, -10], wide = 34, deep = 36, high = 34}
 
 [RES_00_17.paints]

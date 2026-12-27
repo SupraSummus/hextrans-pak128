@@ -283,14 +283,14 @@ cars = {at = [[-20, 22], [4, 18.5], [17.5, 17.5]], paints = ["olive", "sky", "gr
 
 [RES_10_15.paints]
 wall = [195, 115, 65]
-navy = [50, 60, 90]
 moss = [65, 55, 55]
 roof = [180, 130, 120]
 step = [130, 130, 130]
 olive = [130, 110, 60]
 sky = [90, 170, 250]
 green = [80, 170, 40]
-glass = [210, 210, 210]
+frame = [205, 205, 205]
+glass = [40, 55, 85]
 
 [RES_10_15.house]
 at = [-10, -20]
@@ -300,12 +300,9 @@ storeys = 2
 storey = 18
 plinth = 5
 high = 36
-windows = {sides = 1, wide = 8, low = 2, high = 10}
-windows_sides = {sides = 1, high = 9, paint = "navy"}
-windows_top = {faces = [28], wide = 12, low = 2, high = 11, floors = "top"}
-windows_ends = {faces = [28], wide = 8, high = 10, paint = "navy", floors = "top"}
-windows_ground = {faces = [33], wide = 9, low = 3, high = 11, floors = "ground"}
-windows_square = {faces = [33], wide = 5, high = 9, paint = "navy", floors = "ground"}
+windows = {sides = 1, wide = 6, low = 3, high = 10, rim = "frame", curtain = "white"}
+windows_top = {like = "windows", sides = false, faces = [28], wide = 10, floors = "top"}
+windows_ground = {like = "windows", sides = false, faces = [33], floors = "ground"}
 door = {faces = [23], paint = "moss", wide = 5}
 roof = {kind = "hip", high = 7}
 
@@ -317,8 +314,7 @@ storeys = 2
 storey = 18
 plinth = 4
 high = 34
-windows = {right = [6], left = [28], faces = [6], wide = 9, low = 2, high = 10}
-windows_ends = {right = [6], left = [28], faces = [6], wide = 5, high = 9, paint = "navy"}
+windows = {right = [6], left = [28], faces = [6], wide = 6, low = 3, high = 10, rim = "frame", curtain = "white"}
 roof = {kind = "hip", high = 8}
 
 [RES_10_16]
