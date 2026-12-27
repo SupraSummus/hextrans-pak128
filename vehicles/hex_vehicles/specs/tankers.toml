@@ -7,7 +7,7 @@
 from = 4
 to = 26
 wide = 10.5
-paints = {floor = [88, 63, 25], frame = [44, 42, 40], rail = [80, 82, 88], hub = [78, 78, 78]}
+paints = {floor = [62, 44, 18], frame = [30, 28, 26], rail = [66, 66, 70], hub = [40, 40, 40]}
 wheels = {at = [9, 21], high = 3.6}
 frame = {low = 2.6, high = 4, paint = "frame", deck = "floor"}
 sill = {wide = 11, low = 3, high = 4, paint = "floor"}
@@ -15,21 +15,22 @@ sill = {wide = 11, low = 3, high = 4, paint = "floor"}
 [milk_00_bottled_milk_wagon]
 like = "flat_early"
 wide = 10
-paints = {churn = [180, 180, 182], lid = [236, 238, 238]}
+paints = {churn = [112, 112, 114], lid = [206, 208, 208]}
 churns = {kind = "churns", from = 5, to = 25, wide = 7, low = 4, high = 6}
 
 [milk_01_twin_barrel_wagon]
 like = "flat_early"
 wide = 10
 paints = {wood = [104, 74, 18]}
-barrel = {kind = "tank", from = 5, to = 15, wide = 8.4, low = 4, high = 10.4, ends = [3, 0.8, 0.8], paint = "wood", ribs = {at = [7.5, 12.5], wide = 0.8, paint = "rail"}}
-barrel_front = {kind = "tank", from = 15, to = 25, wide = 8.4, low = 4, high = 10.4, ends = [3, 0.8, 0.8], paint = "wood", ribs = {at = [17.5, 22.5], wide = 0.8, paint = "rail"}}
+barrel = {kind = "tank", from = 5.4, to = 14.6, wide = 8, low = 3, high = 9.4, ends = [3, 0.7, 0.7], paint = "wood", ribs = {at = [7.5, 12.5], wide = 0.8, paint = "rail"}}
+barrel_front = {kind = "tank", from = 15.4, to = 24.6, wide = 8, low = 3, high = 9.4, ends = [3, 0.7, 0.7], paint = "wood", ribs = {at = [17.5, 22.5], wide = 0.8, paint = "rail"}}
 rail = {wide = 9.6, low = 5, high = 6, paint = "rail"}
 
 [fluid_00_Wood_Barrels_Wagon]
 like = "flat_early"
 paints = {wood = [116, 84, 20]}
-barrels = {kind = "globes", n = 6, from = 4.4, to = 25.6, long = 3.6, wide = 4, apart = 4.4, low = 3.6, high = 9.6, foot = true, paint = "wood"}
+barrels = {kind = "posts", n = 5, from = 4.6, to = 25.4, thick = 3.2, round = 1.4, apart = 4.4, low = 3, high = 8.6, paint = "wood"}
+straw = {from = 4.6, to = 25.4, wide = 5, low = 4, high = 6.4, paint = "frame"}
 rail = {wide = 9.6, low = 5, high = 6, paint = "rail"}
 
 [fluid_01_Iron_Tanks_Wagon]
@@ -200,7 +201,7 @@ vents = false
 [fluid_07_Esso_XL_Tank_Wagon]
 like = "fluid_05_CEPSA_Tank_Wagon"
 wide = 14
-paints = {frame = [60, 60, 60], tank = [172, 172, 170], crown = [198, 198, 198], sign = [104, 94, 170], letters = [186, 70, 74], belly = [104, 104, 104]}
+paints = {frame = [60, 60, 60], tank = [172, 172, 170], crown = [198, 198, 198], sign = [104, 94, 170], letters = [186, 70, 74], belly = [62, 62, 62]}
 frame = false
 belly = {from = -17, to = -4, wide = 11, low = 3.6, high = 7, paint = "belly"}
 belly_front = {from = 13, to = 25, wide = 11, low = 3.6, high = 7, paint = "belly"}
@@ -219,7 +220,7 @@ vents = {at = [4], long = 1, wide = 1, high = 2}
 [fluid_08_VTG_CeSa_Tank_Wagon]
 like = "fluid_07_Esso_XL_Tank_Wagon"
 wide = 12.6
-paints = {frame = [34, 32, 32], belly = [100, 90, 86], blue = "blue 1", nose = "blue 3", walk = [108, 84, 76]}
+paints = {frame = [34, 32, 32], belly = [54, 48, 46], blue = "blue 1", nose = "blue 3", walk = [108, 84, 76]}
 
 [fluid_08_VTG_CeSa_Tank_Wagon.tank]
 nose = [4, 0.7, 0.6]
