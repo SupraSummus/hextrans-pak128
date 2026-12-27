@@ -94,7 +94,7 @@ roof.along = "deep"
 roof.high = 21
 roof.eaves = 3
 roof.trim = "dark_rust"
-roof.dormers = {right = [12], wide = 14, high = 10, in = 3}
+roof.dormers = {right = [12], wide = 14, high = 10, inset = 3}
 corners = {wide = 1.4, paint = "beam"}
 grid = {wide = 60, high = 4, paint = "beam"}
 

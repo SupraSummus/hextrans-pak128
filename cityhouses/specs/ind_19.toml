@@ -135,7 +135,7 @@ roof.along = "deep"
 roof.high = 20
 roof.paint = "slate"
 roof.trim = "brick"
-roof.dormers = {right = 4, left = 4, wide = 5, high = 4, in = 7, paint = "navy"}
+roof.dormers = {right = 4, left = 4, wide = 5, high = 4, inset = 7, paint = "navy"}
 chimney = {at = [[-17, -4], [-17, 6]], wide = 5, high = 21, paint = "stone"}
 
 [IND_19_16.tower]

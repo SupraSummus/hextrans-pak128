@@ -9,8 +9,8 @@ views = 4
 paints = {wall = [160, 160, 165], pale_grey = [175, 125, 105]}
 house = {at = [-18, -8], storeys = 5, balconies = {paint = "wall", apart = false}}
 tower = {at = [18, 8], storeys = 5, balconies = {paint = "rail", apart = 2}}
-antenna = {at = [-25.5, 7]}
-antenna_back = {at = [23.5, -9]}
+aerial = {at = [-25.5, 7]}
+aerial_back = {at = [23.5, -9]}
 step = {at = [-18, 14]}
 
 [RES_09_45]
@@ -50,8 +50,8 @@ views = 4
 paints = {wall = [160, 160, 165], pale_grey = [175, 125, 105]}
 house = {at = [-18, -8], storeys = 7, balconies = {paint = "wall", apart = false}}
 tower = {at = [18, 8], storeys = 7, balconies = {paint = "rail", apart = 2}}
-antenna = {at = [-25.5, 7]}
-antenna_back = {at = [23.5, -9]}
+aerial = {at = [-25.5, 7]}
+aerial_back = {at = [23.5, -9]}
 step = {at = [-18, 14]}
 
 [RES_09_56]
@@ -60,6 +60,6 @@ views = 4
 paints = {wall = [160, 160, 165], pale_grey = [175, 125, 105]}
 house = {at = [-18, -8], balconies = {paint = "wall", apart = false}}
 tower = {at = [18, 8], balconies = {paint = "rail", apart = 2}}
-antenna = {at = [-25.5, 7]}
-antenna_back = {at = [23.5, -9]}
+aerial = {at = [-25.5, 7]}
+aerial_back = {at = [23.5, -9]}
 step = {at = [-18, 14]}

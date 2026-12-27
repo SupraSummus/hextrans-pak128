@@ -813,7 +813,7 @@ roof.kind = "half-hip"
 roof.along = "deep"
 roof.high = 28
 roof.eaves = 2.5
-roof.dormers = {right = 1, wide = 35, high = 10, in = 3, glass = "brown", panes = 3}
+roof.dormers = {right = 1, wide = 35, high = 10, inset = 3, glass = "brown", panes = 3}
 
 [RES_00_52]
 ground = "cobbles"

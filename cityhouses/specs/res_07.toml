@@ -629,7 +629,7 @@ roof.kind = "half-hip"
 roof.along = "deep"
 roof.high = 23
 roof.trim = "lead"
-roof.dormers = {right = [18], wide = 12, high = 8, in = 4}
+roof.dormers = {right = [18], wide = 12, high = 8, inset = 4}
 chimney = {at = [0, 4], wide = 3, high = 28}
 
 [RES_07_20]
@@ -752,7 +752,7 @@ wall = {at = [-4, 0], wide = 54, deep = 60, high = 4, sides = ["front", "left"],
 shrub = {at = [[28, -16], [28, 7]], wide = 4.5, deep = 14, high = 5}
 slide = {kind = "block", at = [-23, 22], wide = 5, deep = 4, high = 15, paint = "beech"}
 tree = {at = [-13.5, 19], high = 34, paint = "beech"}
-antenna = {at = [[9, 6], [9, -27]], foot = 74, high = 10}
+aerial = {at = [[9, 6], [9, -27]], foot = 74, high = 10}
 
 [RES_07_24.paints]
 wall = [190, 120, 92]
@@ -852,8 +852,8 @@ like = "RES_05_56"
 views = 4
 house = {at = [-18, -8], storeys = 5}
 tower = {at = [18, 8], storeys = 5}
-antenna = {at = [-25.5, 7]}
-antenna_back = {at = [23.5, -9]}
+aerial = {at = [-25.5, 7]}
+aerial_back = {at = [23.5, -9]}
 step = {at = [-18, 14]}
 
 [RES_07_47]
@@ -861,8 +861,8 @@ like = "RES_05_56"
 views = 4
 house = {at = [-18, -8], storeys = 7}
 tower = {at = [18, 8], storeys = 7}
-antenna = {at = [-25.5, 7]}
-antenna_back = {at = [23.5, -9]}
+aerial = {at = [-25.5, 7]}
+aerial_back = {at = [23.5, -9]}
 step = {at = [-18, 14]}
 
 [RES_07_56]
@@ -870,8 +870,8 @@ like = "RES_05_56"
 views = 4
 house = {at = [-18, -8]}
 tower = {at = [18, 8]}
-antenna = {at = [-25.5, 7]}
-antenna_back = {at = [23.5, -9]}
+aerial = {at = [-25.5, 7]}
+aerial_back = {at = [23.5, -9]}
 step = {at = [-18, 14]}
 
 [RES_07_60]

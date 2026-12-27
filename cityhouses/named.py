@@ -28,6 +28,9 @@ if not said, all.
 Paints are the names in `paints`, those of `PAINTS`, or `[r, g, b]`, as they
 look in full sun.  `like` takes over all that is not said, table by
 table, for a building, a part or a fitting; `false` drops one.
+
+A part and a fitting are functions and their words the arguments, so that a
+word they do not know is refused.
 """
 from __future__ import annotations
 
@@ -82,9 +85,9 @@ def described(name) -> dict:
 class Plot:
     """The square a building stands on, in a model, and its `paints`."""
 
-    def __init__(self, model, fr: Frame, spec: dict):
-        self.model, self.fr, self.paints = model, fr, spec.get("paints", {})
-        self.spec = spec
+    def __init__(self, model, fr: Frame, paints: dict, parts: dict):
+        self.model, self.fr, self.paints = model, fr, paints
+        self.parts = parts
         self.walls = []         # of all bodies, as `Body.walls` gives them
         self.layer = self.shrink = 0
 
@@ -111,10 +114,10 @@ class Plot:
             return [at]
         return [q for one in at for q in self.spots(one, wide, deep)]
 
-    def foot(self, k):
-        """How high up it stands."""
-        under = each_body(self, self.spec[k["on"]])[0].top if k.get("on") else 0
-        return under + k.get("foot", 0)
+    def foot(self, foot=0, on=None):
+        """How high up something stands."""
+        under = each_body(self, **words(self.parts[on]))[0].top if on else 0
+        return under + foot
 
     def plan(self, a0, a1, b0, b1):
         """As `solids.add_block` takes it."""
@@ -173,44 +176,46 @@ def lay(plot, plan, z, colour, laid, closed):
                   top_shader=look(plot.fr, colour))
 
 
-def area(plot: Plot, k, kind, closed=True):
+def area(plot: Plot, kind, *, at=(0, 0), wide=63, deep=63, paint=None,
+         closed=True):
     """Ground of its own `paint`, over what is under it; one that is `closed`
     ends there, and does not go on to the edges of the hex."""
-    wide, deep = k.get("wide", 63), k.get("deep", 63)
-    laid, paint = GROUND[kind]
-    paint = plot.paint(k.get("paint", paint))
-    for a, b in plot.spots(k.get("at", [0, 0]), wide, deep):
+    laid, usual = GROUND[kind]
+    paint = plot.paint(paint or usual)
+    for a, b in plot.spots(at, wide, deep):
         plot.layer += 1
         lay(plot, plot.plan(
             a - wide / 2, a + wide / 2, b - deep / 2, b + deep / 2),
             0.01 + 4e-4 * plot.layer, paint, laid, closed)
 
 
-def fence(plot: Plot, k, kind):
+def fence(plot: Plot, kind, *, at=(0, 0), wide=63, deep=63, high, paint=None,
+          sides=SIDES, gate=(None, 0), **k):
     """Round each plot, or on some of its `sides`, `high`: a "hedge", a "wall"
-    or pickets `apart`, with a `gate` in one side, `[side, place]`."""
-    wide, deep = k.get("wide", 63), k.get("deep", 63)
-    high, thick = k["high"] * UP, 3 if kind == "hedge" else 1
-    paint = plot.paint(k.get("paint", kind if kind == "hedge" else "white"))
-    gate, place = k.get("gate", (None, 0))
-    for (a, b), side in product(plot.spots(k.get("at", [0, 0])),
-                                k.get("sides", SIDES)):
+    or palings, with a `gate` in one side, `[side, place]`."""
+    thick = 3 if kind == "hedge" else 1
+    paint = paint or ("hedge" if kind == "hedge" else "white")
+    for (a, b), side in product(plot.spots(at), sides):
         across = side in ("front", "back")
         out = (deep if across else wide) / 2 - thick / 2
         mid = (b if across else a) + out * (1 if side in ("front", "right")
                                             else -1)
         half, on = (wide / 2, a) if across else (deep / 2, b)
-        runs = [(-half, half)] if side != gate else [
-            (-half, place - 4), (place + 4, half)]
+        runs = [(-half, half)] if side != gate[0] else [
+            (-half, gate[1] - 4), (gate[1] + 4, half)]
         for u0, u1 in runs:
             span = on + u0, on + u1, mid - thick / 2, mid + thick / 2
             strip = plot.plan(*(span if across else span[2:] + span[:2]))
             if kind == "hedge":
-                clip(plot, strip, high, paint)
+                clip(plot, strip, high * UP, plot.paint(paint), **k)
             elif kind == "wall":
-                add_block(plot.model, plot.fr, *strip, 0.0, high, paint)
+                add_block(plot.model, plot.fr, *strip, 0.0, high * UP,
+                          plot.paint(paint), **k)
             else:
-                pickets(plot, strip, high, paint, k.get("apart", 3) * PX)
+                ends = [[u, mid] if across else [mid, u]
+                        for u in (on + u0 + 0.5, on + u1 - 0.5)]
+                palings(plot, kind, at=ends[0], ends=ends[1:], high=high,
+                        paint=paint, **k)
 
 
 def clip(plot: Plot, plan, high, colour):
@@ -220,29 +225,10 @@ def clip(plot: Plot, plan, high, colour):
               side_shader=leaves, top_shader=leaves)
 
 
-def pickets(plot: Plot, plan, high, colour, apart):
-    """Posts and two rails."""
-    s0, s1, p0, p1 = plan
-    # A square post, so that one sees through from any side.
-    slim = max(0.0, min(s1 - s0, p1 - p0) - 0.3 * apart) / 2
-    s0, s1, p0, p1 = plan = s0 + slim, s1 - slim, p0 + slim, p1 - slim
-    for k in (0.45, 0.85):
-        add_block(plot.model, plot.fr, *plan, k * high - 0.008,
-                  k * high + 0.008, colour)
-    n = max(1, round(max(s1 - s0, p1 - p0) / apart))
-    w = min(s1 - s0, p1 - p0) / 2
-    for i in range(n + 1):
-        s, p = s0 + w + (s1 - s0 - 2 * w) * i / n, \
-            p0 + w + (p1 - p0 - 2 * w) * i / n
-        add_block(plot.model, plot.fr, s - w, s + w, p - w, p + w, 0.0, high,
-                  colour)
-
-
-def palings(plot: Plot, k, kind):
+def palings(plot: Plot, kind, *, at, ends, paint="wood", **k):
     """A straight fence from each `at` to its place among the `ends`."""
-    for at, end in zip(plot.spots(k["at"]), plot.spots(k["ends"])):
-        thing(plot, {"paint": "wood"} | k | {"at": at, "ends": [end]},
-              "fence")
+    for one, end in zip(plot.spots(at), plot.spots(ends)):
+        thing(plot, "fence", at=one, ends=[end], paint=paint, **k)
 
 
 RED_BARK = 190, 92, 40     # of a pine
@@ -252,18 +238,18 @@ TREES = {"tree": (0.6, "leaves"), "bush": (0.8, "leaves"),
          "cypress": (0.3, "needles")}
 
 
-def trees(plot: Plot, k, kind):
+def trees(plot: Plot, kind, *, at, high, wide=None, paint=None, **foot):
     share, leaves = TREES[kind]
-    wide, pine = k.get("wide", share * k["high"]), kind == "pine"
-    high, foot = k["high"] * UP, plot.foot(k) * UP
-    paint = plot.paint(k.get("paint", leaves))
-    for a, b in plot.spots(k["at"], wide, wide):
+    wide, pine = wide or share * high, kind == "pine"
+    high, z = high * UP, plot.foot(**foot) * UP
+    paint = plot.paint(paint or leaves)
+    for a, b in plot.spots(at, wide, wide):
         some = plot.model, plot.fr, b * PX, a * PX, high, wide / 2 * PX, paint
         if kind == "tree":      # it stands on its trunk, a bush does not
-            forked(*some, z=foot)
+            forked(*some, z=z)
             continue
         shape = {"fir": SKIRTS, "cypress": SPINDLE}.get(kind, BROAD)
-        tree(*some, shape, z=foot, foot=0.45 if pine else 0.1,
+        tree(*some, shape, z=z, foot=0.45 if pine else 0.1,
              evergreen=True, airy=pine, bark=RED_BARK if pine else BARK)
 
 
@@ -275,17 +261,17 @@ def turn(facing) -> float:
     return TURNS.get(facing, facing)
 
 
-def cars(plot: Plot, k, kind):
+def cars(plot: Plot, kind, *, at, paint=None, paints=(), facing="front",
+         type="saloon", foot=0):
     """One at each `at`, their bonnets to the side they are `facing`, in the
     `paints` by turns."""
-    for i, (a, b) in enumerate(plot.spots(k["at"], 12, 12)):
-        paints = k.get("paints") or [k["paint"]]
+    paints = paints or [paint]
+    for i, (a, b) in enumerate(plot.spots(at, 12, 12)):
         car = Model()
         motorcar(car, plot.fr, b * PX, a * PX,
-                 plot.paint(paints[i % len(paints)]),
-                 a=turn(k.get("facing", "front")),
-                 kind=k.get("type", "saloon"))
-        put(plot.model, car, k.get("foot", 0) * UP)
+                 plot.paint(paints[i % len(paints)]), a=turn(facing),
+                 kind=type)
+        put(plot.model, car, foot * UP)
 
 
 def put(model, part: Model, up):
@@ -324,157 +310,137 @@ def told(plot: Plot, word, v):
     return v
 
 
-def thing(plot: Plot, k, kind):
+def thing(plot: Plot, kind, *, at, foot=0, on=None, **k):
     """One of `city_things` at each `at`."""
     draw = city_things.KINDS[kind]
     if kind not in SNOWY:
         draw = kept_clear(draw)
-    how = {word: told(plot, word, v) for word, v in k.items()
-           if word not in ("at", "foot", "on", "kind")}
-    for a, b in plot.spots(k["at"]):
-        draw(plot.model, plot.fr, (b * PX, a * PX), plot.foot(k) * UP, **how)
+    how = {word: told(plot, word, v) for word, v in k.items()}
+    for a, b in plot.spots(at):
+        draw(plot.model, plot.fr, (b * PX, a * PX), plot.foot(foot, on) * UP,
+             **how)
 
 
-def parasols(plot: Plot, k, kind):
+def parasols(plot: Plot, kind, *, paints, **where):
     """Each over a table."""
-    one, other = k["paints"]
-    k = {word: k[word] for word in ("at", "foot", "on") if word in k}
-    thing(plot, k | {
-        "paints": ["iron", one, other, one],
-        "profile": [[1, 0], [1, 7], [12, 7], [6, 9], [1, 10]]}, "turned")
-    thing(plot, k | {"wide": 8, "deep": 8, "paint": "wood"}, "table")
+    one, other = paints
+    thing(plot, "turned", paints=["iron", one, other, one],
+          profile=[[1, 0], [1, 7], [12, 7], [6, 9], [1, 10]], **where)
+    thing(plot, "table", wide=8, deep=8, paint="wood", **where)
 
 
-def lamps(plot: Plot, k, kind):
+def lamps(plot: Plot, kind, *, at, high=15):
     """In the street, `high`."""
-    high = k.get("high", 15)
-    for a, b in plot.spots(k["at"]):
+    for a, b in plot.spots(at):
         for r, z0, z1, paint in ((0.5, 0, high, "iron"),
                                  (1, high, high + 2, "lamp"),
                                  (1.3, high + 2, high + 3, "iron")):
             plot.block(a - r, a + r, b - r, b + r, z0, z1, paint)
 
 
-def block(plot: Plot, k, kind):
+def block(plot: Plot, kind, *, at, wide, deep=None, high, paint="stone",
+          **foot):
     """`wide` and `deep`, from `foot` up `high`: a post, a beam, a slab."""
-    wide, foot = k["wide"], plot.foot(k)
-    deep = k.get("deep", wide)
-    for a, b in plot.spots(k["at"], wide, deep):
+    deep, z = deep or wide, plot.foot(**foot)
+    for a, b in plot.spots(at, wide, deep):
         plot.block(a - wide / 2, a + wide / 2, b - deep / 2, b + deep / 2,
-                   foot, foot + k["high"], k.get("paint", "stone"))
+                   z, z + high, paint)
 
 
-def antenna(plot: Plot, k, kind):
-    """For television, on a roof: a pole and two rods across."""
-    foot, high, paint = plot.foot(k), k["high"], k.get("paint", "white")
-    for a, b in plot.spots(k["at"]):
-        for wide, deep, z0, z1 in ((0.8, 0.8, 0, high), (6, 0.7, -2.6, -1.8),
-                                   (0.7, 10, -0.8, 0)):
-            plot.block(a - wide / 2, a + wide / 2, b - deep / 2, b + deep / 2,
-                       foot + z0 + high * (z0 < 0), foot + (z1 if z1 > 0
-                                                            else high + z1),
-                       paint)
-
-
-def shrub(plot: Plot, k, kind):
+def shrub(plot: Plot, kind, *, at, wide, deep, high, paint="hedge"):
     """Clipped to a block."""
-    for a, b in plot.spots(k["at"], k["wide"], k["deep"]):
-        clip(plot, plot.plan(a - k["wide"] / 2, a + k["wide"] / 2,
-                             b - k["deep"] / 2, b + k["deep"] / 2),
-             k["high"] * UP, plot.paint(k.get("paint", "hedge")))
+    for a, b in plot.spots(at, wide, deep):
+        clip(plot, plot.plan(a - wide / 2, a + wide / 2,
+                             b - deep / 2, b + deep / 2),
+             high * UP, plot.paint(paint))
 
 
 WALLS = {"front": "s", "back": "back s", "right": "back p", "left": "p"}
 
 
-def sign(plot: Plot, k, kind):
+def sign(plot: Plot, kind, *, at, side, text, low, high, wide, paint,
+         board=None, down=False, post=False):
     """The `text`, on a wall that faces a `side` or on a `board`, its middle
     `at` and its foot `low`; written `down`, or on a `post`."""
-    (a, b), side, text = k["at"], k["side"], k["text"]
-    s, p, low, high = b * PX, a * PX, k["low"] * UP, k["high"] * UP
-    wall, at = (s, p) if side in ROWS["faces"] else (p, s)
-    if k.get("post"):
+    s, p, low, high = at[1] * PX, at[0] * PX, low * UP, high * UP
+    wall, mid = (s, p) if side in ROWS["faces"] else (p, s)
+    if post:
         add_block(plot.model, plot.fr, s - 0.045, s - 0.015, p - 0.015,
                   p + 0.015, 0.0, low, (120, 120, 124))
-    if k.get("down"):
+    if down:
         lines, high = list(text), high / len(text)
-        dot = min(high / 8.5, k["wide"] * PX / 4)
+        dot = min(high / 8.5, wide * PX / 4)
     else:
         # Letters a third taller than drawn still read as the same word.
         lines = [text]
-        dot = min(1.3 * high / 7.35, k["wide"] * PX / text_width(text, 1.0))
+        dot = min(1.3 * high / 7.35, wide * PX / text_width(text, 1.0))
     for i, line in enumerate(reversed(lines)):
-        wall_sign(plot.model, plot.fr, line, WALLS[side], wall, at,
-                  low + high * i, dot=dot, ink=plot.paint(k["paint"]),
-                  board=plot.paint(k["board"]) if "board" in k else None,
-                  off=0.012, pad=1)
+        wall_sign(plot.model, plot.fr, line, WALLS[side], wall, mid,
+                  low + high * i, dot=dot, ink=plot.paint(paint),
+                  board=board and plot.paint(board), off=0.012, pad=1)
 
 
 # --- Of bodies ---------------------------------------------------------------
 
-def porch(plot: Plot, k, kind):
+def porch(plot: Plot, kind, *, at, wide, deep, high, low=0, posts=3,
+          paint="wood", floor=None, deck=None, **roof):
     """A roof `high` up on posts, two at the back and `posts` in front, over a
     floor at `low` with a rail round it."""
-    wide, deep = k["wide"], k["deep"]
-    at = plot.spots(k["at"], wide, deep)
-    for one in at[1:]:
-        porch(plot, k | {"at": one}, kind)
-    (a, b), low, n = at[0], k.get("low", 0), k.get("posts", 3)
-    post = k.get("paint", "wood")
-    a0, a1, b0, b1 = a - wide / 2, a + wide / 2, b - deep / 2, b + deep / 2
-    front = [(a0 + 1 + (wide - 2) * i / (n - 1), b1 - 1) for i in range(n)]
-    for p, q in [*front, (a0 + 1, b0 + 1), (a1 - 1, b0 + 1)]:
-        plot.block(p - 0.8, p + 0.8, q - 0.8, q + 0.8, 0, k["high"], post)
-    if low:
-        plot.block(a0, a1, b0, b1, 0, low, k.get("floor", post))
-        for span in ((a0, a1, b1 - 1.5, b1 - 0.5), (a0, a0 + 1, b0, b1),
-                     (a1 - 1, a1, b0, b1)):
-            plot.block(*span, low + 4, low + 5, post)
-    bodies(plot, {"wide": wide, "deep": deep, "at": [a, b],
-                  "foot": k["high"], "high": 1.5, "paint": post,
-                  "deck": k.get("deck", post),
-                  **({"roof": k["roof"]} if "roof" in k else {})})
+    for a, b in plot.spots(at, wide, deep):
+        a0, a1, b0, b1 = a - wide / 2, a + wide / 2, b - deep / 2, b + deep / 2
+        front = [(a0 + 1 + (wide - 2) * i / (posts - 1), b1 - 1)
+                 for i in range(posts)]
+        for p, q in [*front, (a0 + 1, b0 + 1), (a1 - 1, b0 + 1)]:
+            plot.block(p - 0.8, p + 0.8, q - 0.8, q + 0.8, 0, high, paint)
+        if low:
+            plot.block(a0, a1, b0, b1, 0, low, floor or paint)
+            for span in ((a0, a1, b1 - 1.5, b1 - 0.5), (a0, a0 + 1, b0, b1),
+                         (a1 - 1, a1, b0, b1)):
+                plot.block(*span, low + 4, low + 5, paint)
+        bodies(plot, kind, at=[a, b], wide=wide, deep=deep, foot=high,
+               high=1.5, paint=paint, deck=deck or paint, **roof)
 
 
-def steps(plot: Plot, k, kind):
+def steps(plot: Plot, kind, *, at, wide, deep, high, side="back",
+          paint="slabs"):
     """Up to `high`, towards the `side` behind them."""
-    wide, deep = k["wide"], k["deep"]
-    n = max(1, round(k["high"] / 1.7))
-    side = k.get("side", "back")
-    for a, b in plot.spots(k["at"], wide, deep):
+    n = max(1, round(high / 1.7))
+    for a, b in plot.spots(at, wide, deep):
         for i in range(n):
             box = [a - wide / 2, a + wide / 2, b - deep / 2, b + deep / 2]
             edge = {"back": 3, "front": 2, "left": 1, "right": 0}[side]
             long = (wide if edge < 2 else deep) * i / n
             box[edge] += long if edge % 2 == 0 else -long
-            plot.block(*box, 0, k["high"] * (i + 1) / n,
-                       k.get("paint", "slabs"))
+            plot.block(*box, 0, high * (i + 1) / n, paint)
 
 
-def tractor(plot: Plot, k, kind):
+def tractor(plot: Plot, kind, *, at, high, paint, cab=None):
     """Its bonnet to the right, `high` to the seat, and maybe a `cab`."""
-    high = k["high"]
-    for a, b in plot.spots(k["at"]):
-        plot.block(a - 1, a + 6, b - 2, b + 2, 3, high, k["paint"])
-        plot.block(a - 5, a, b - 2.5, b + 2.5, 3, high + 1, k["paint"])
+    for a, b in plot.spots(at):
+        plot.block(a - 1, a + 6, b - 2, b + 2, 3, high, paint)
+        plot.block(a - 5, a, b - 2.5, b + 2.5, 3, high + 1, paint)
         for q in (-3, 3):
             plot.block(a - 5, a, b + q - 1, b + q + 1, 0, high - 1, "black")
             plot.block(a + 3, a + 6, b + q - 1, b + q + 1, 0, 3.5, "black")
-        if "cab" in k:
+        if cab:
             plot.block(a - 4.5, a, b - 2.5, b + 2.5, high + 1, high + 5,
                        "white")
-            plot.block(a - 5, a + 0.5, b - 3, b + 3, high + 5, high + 6,
-                       k["cab"])
+            plot.block(a - 5, a + 0.5, b - 3, b + 3, high + 5, high + 6, cab)
 
 
 KINDS = {**dict.fromkeys(city_things.KINDS, thing),
          **dict.fromkeys(GROUND, area), **dict.fromkeys(TREES, trees),
          **dict.fromkeys(("block", "post", "beam", "slab", "panel", "step"),
                          block),
-         "antenna": antenna, "shrub": shrub, "sign": sign, "palings": palings,
+         "shrub": shrub, "sign": sign, "palings": palings,
          "fence": fence, "hedge": fence, "wall": fence, "cars": cars,
          "car": cars, "parasols": parasols, "lamps": lamps, "porch": porch,
          "steps": steps, "tractor": tractor}
+
+
+def words(k: dict) -> dict:
+    """What is said of a part, but for its kind."""
+    return {word: v for word, v in k.items() if word != "kind"}
 
 
 def feet(k):
@@ -485,26 +451,24 @@ def feet(k):
 
 def measured(spec: dict, fr: Frame, snow: bool = False) -> Model:
     """The model of a building `described`."""
+    return building(fr, snow, **spec)
+
+
+def building(fr: Frame, snow, *, views, facing="front", ground=None,
+             paints={}, **parts) -> Model:
     model = Model()
     u = [fr.u, fr.v, (-fr.u[0], -fr.u[1]), (-fr.v[0], -fr.v[1])]
-    plot = Plot(model, Frame(u[SIDES.index(spec.get("facing", "front"))]),
-                spec)
-    parts = [(k.get("kind", stem(name, KINDS)), one)
-             for name, k in spec.items()
-             if isinstance(k, dict) and name != "paints" for one in feet(k)]
-    plot.walls = [wall for kind, k in parts if kind not in KINDS
-                  for body in each_body(plot, k) for wall in body.walls()]
-    if "ground" in spec:
-        area(plot, {}, spec["ground"], closed=False)
-    for kind, k in parts:
-        if kind in GROUND:
-            area(plot, k, kind)
-    for kind, k in parts:
-        if kind not in GROUND and not (snow and kind == "crop"):
-            if kind in KINDS:
-                KINDS[kind](plot, k, kind)
-            else:
-                bodies(plot, k)
+    plot = Plot(model, Frame(u[SIDES.index(facing)]), paints, parts)
+    some = [(k.get("kind", stem(name, KINDS)), words(one))
+            for name, k in parts.items() for one in feet(k)]
+    plot.walls = [wall for kind, k in some if kind not in KINDS
+                  for body in each_body(plot, **k) for wall in body.walls()]
+    if ground:
+        area(plot, ground, closed=False)
+    # What lies on the ground, then what stands on it.
+    for kind, k in sorted(some, key=lambda part: part[0] not in GROUND):
+        if not (snow and kind == "crop"):
+            KINDS.get(kind, bodies)(plot, kind, **k)
     return under_snow(model) if snow else model
 
 

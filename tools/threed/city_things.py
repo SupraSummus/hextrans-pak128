@@ -532,18 +532,17 @@ def mast(model, fr: Frame, at, z, *, high, paint, wide=0.03, apart=0.05,
                          0.01, paint)
 
 
-def aerial(model, fr: Frame, at, z, *, high, facing=0.0, paint=(214, 214, 216)):
-    """A lattice mast with the rods of an aerial on its top."""
-    f = along(fr, *at, facing)
-    mast(model, f, (0, 0), z, high=high, paint=paint)
-    top, grey = z + high + 0.05, shade(paint, 0.7)
-    add_beam(model, f.world(0, 0, z + high), f.world(0, 0, top + 0.02), 0.014,
-             grey)
-    add_beam(model, f.world(0, -0.11, top), f.world(0, 0.11, top), 0.016,
-             grey)
-    for p in (-0.11, -0.05, 0.05, 0.11):
-        add_beam(model, f.world(0, p, top - 0.035),
-                 f.world(0, p, top + 0.035), 0.014, grey)
+def aerial(model, fr: Frame, at, z, *, high, facing=0.0,
+           paint=(232, 232, 234)):
+    """For television, on a roof: a pole, and near its top a boom with four
+    rods across it."""
+    f, top = along(fr, *at, facing), z + high - 0.02
+    add_beam(model, f.world(0, 0, z), f.world(0, 0, z + high), 0.022, paint)
+    add_beam(model, f.world(0, -0.08, top), f.world(0, 0.08, top), 0.016,
+             paint)
+    for p in (-0.08, -0.03, 0.03, 0.08):
+        add_beam(model, f.world(-0.04, p, top), f.world(0.04, p, top), 0.014,
+                 paint)
 
 
 def fence(model, fr: Frame, at, z, *, ends, high, paint, apart=0.045, rails=2,

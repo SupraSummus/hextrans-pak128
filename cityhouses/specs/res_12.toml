@@ -544,7 +544,7 @@ windows_arched.arch = true
 balconies = {sides = [14, 41], wide = 13, high = 5, out = 3, paint = "red", floors = "top"}
 roof.along = "deep"
 roof.high = 17
-roof.dormers = {right = [10, 37], left = [16, 43], wide = 12, high = 8, in = 5, paint = "roof"}
+roof.dormers = {right = [10, 37], left = [16, 43], wide = 12, high = 8, inset = 5, paint = "roof"}
 
 [RES_12_30]
 like = "RES_11_30"

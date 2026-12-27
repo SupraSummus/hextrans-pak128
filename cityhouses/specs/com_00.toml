@@ -238,7 +238,7 @@ windows_narrow = {"front right" = 2, wide = 3, low = 3, high = 11}
 roof.kind = "hip"
 roof.high = 29
 roof.eaves = 5
-roof.dormers = {front = [14], wide = 6, high = 7, in = 4, right = [12]}
+roof.dormers = {front = [14], wide = 6, high = 7, inset = 4, right = [12]}
 
 [COM_00_08]
 ground = "earth"
@@ -726,7 +726,7 @@ roof.dormers.front = [13, 27]
 roof.dormers.right = [13]
 roof.dormers.wide = 7
 roof.dormers.high = 12
-roof.dormers.in = 4
+roof.dormers.inset = 4
 roof.dormers.paint = "fascia"
 roof.dormers.glass = "blue"
 chimney = {at = [3, 0], wide = 9, high = 36, paint = "red"}

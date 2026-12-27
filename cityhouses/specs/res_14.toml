@@ -160,7 +160,7 @@ high = 8
 windows = {faces = [6, 12, 20], sides = [6, 13, 20, 27], wide = 3, low = 3, high = 9}
 roof.along = "deep"
 roof.high = 17
-roof.dormers = {right = [12], wide = 16, high = 5, in = 4, paint = "slabs", panes = 3}
+roof.dormers = {right = [12], wide = 16, high = 5, inset = 4, paint = "slabs", panes = 3}
 timber = {apart = 6, rows = 7, paint = "beam", brace = 3}
 on = "house"
 

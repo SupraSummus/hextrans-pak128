@@ -411,7 +411,7 @@ windows = {faces = 4, low = 29, high = 37, rim = "rim"}
 windows_square = {faces = [5, 13], sides = [7], low = 8, high = 16, rim = "rim"}
 door = {front = [25], paint = "moss", high = 14}
 windows_right = {right = [23], wide = 16, low = 0, high = 20, paint = "olive", rim = "black"}
-roof = {along = "deep", high = 11, eaves = 2.5, dormers = {right = 1, wide = 7, high = 8, in = 4}}
+roof = {along = "deep", high = 11, eaves = 2.5, dormers = {right = 1, wide = 7, high = 8, inset = 4}}
 stripe = {paint = "black", low = 0, high = 2}
 corners = {wide = 1, paint = "rim"}
 
@@ -907,7 +907,7 @@ teal = [35, 110, 30]
 [RES_05_30]
 ground = "cobbles"
 dish = {at = [-18, 29], foot = 95, facing = 20, wide = 5}
-antenna = {at = [4, 28], foot = 91, high = 14}
+aerial = {at = [4, 28], foot = 91, high = 14}
 
 [RES_05_30.paints]
 wall = [180, 150, 100]
@@ -956,15 +956,14 @@ paint = "white"
 [RES_05_56]
 views = 4
 ground = "cobbles"
-antenna = {at = [-25.5, 23], high = 13, paint = "silver", on = "house"}
+aerial = {at = [-25.5, 23], high = 13, on = "house"}
 step = {at = [-18, 30], wide = 12, deep = 5, high = 1, paint = "rail"}
-antenna_back = {at = [23.5, -25], high = 13, paint = "silver", on = "tower"}
+aerial_back = {at = [23.5, -25], high = 13, on = "tower"}
 
 [RES_05_56.paints]
 wall = [175, 125, 105]
 frame = [140, 140, 135]
 rail = [110, 110, 110]
-silver = [210, 200, 200]
 pale_grey = [160, 160, 165]
 cream = [215, 195, 160]
 

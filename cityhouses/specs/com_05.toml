@@ -892,7 +892,7 @@ roof.slope = [[2.5, 8], [8, 15], [17, 18], [29, 19]]
 roof.dormers.sides = [3, 11, 19, 40, 47, 54]
 roof.dormers.wide = 5
 roof.dormers.high = 7
-roof.dormers.in = 1
+roof.dormers.inset = 1
 roof.dormers.paint = "roof"
 roof.dormers.glass = "pane"
 

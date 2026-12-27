@@ -91,7 +91,7 @@ timber = {apart = 5, rows = 6, paint = "beam", low = 12}
 roof.kind = "half-hip"
 roof.high = 20
 roof.clip = 0.3
-roof.dormers = {front = [35], wide = 9, high = 8, in = 4, panes = 2, paint = "plaster"}
+roof.dormers = {front = [35], wide = 9, high = 8, inset = 4, panes = 2, paint = "plaster"}
 chimney = {at = [9, 1], high = 24, paint = "wall"}
 
 [RES_03_10.wing]
@@ -137,7 +137,7 @@ windows_back = {back = [9, 21, 33], sides = [7, 33], low = 6, high = 14, rim = "
 roof.kind = "mansard"
 roof.high = 14
 roof.eaves = 2
-roof.dormers = {front = 3, sides = 3, back = 3, wide = 5, high = 5, in = 0, paint = "roof"}
+roof.dormers = {front = 3, sides = 3, back = 3, wide = 5, high = 5, inset = 0, paint = "roof"}
 stripe = {paint = "beam", low = 0, high = 3}
 
 [RES_03_13.annex]
@@ -599,7 +599,7 @@ paints = ["green", "black"]
 ground = "cobbles"
 stairs = {kind = "block", at = "front", wide = 14, deep = 1, high = 5, paint = "rust"}
 dish = {at = [16, -6], facing = 20, wide = 8, on = "house"}
-antenna = {at = [21, 12], high = 12, on = "house"}
+aerial = {at = [21, 18], high = 12, on = "tower"}
 
 [RES_03_34.paints]
 wall = [135, 140, 135]

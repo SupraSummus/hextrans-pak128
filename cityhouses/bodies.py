@@ -201,7 +201,7 @@ class Windows:
     glass: tuple
     rim: tuple = None
     bar: tuple = None
-    panes: int = 1
+    panes: int = 0
     lit: float = 1
     deep: float = 0
     arch: bool = False
@@ -268,23 +268,27 @@ class Look:
 
 
 class Body:
-    """One of a `plot`, from its table `k`."""
+    """One of a `plot`, `at` its middle, and its `fittings`."""
 
-    def __init__(self, plot, k: dict, at):
-        self.plot, self.k = plot, k
-        self.model, self.fr = plot.model, plot.fr
-        self.wide, self.deep = k["wide"], k.get("deep", k["wide"])
+    def __init__(self, plot, at, *, wide, deep, high=None, storeys=1,
+                 storey=12, plinth=0, foot=0, on=None, paint="wall",
+                 deck="felt", round=False, shape=None, cut={}, rounded={},
+                 askew=0, **fittings):
+        self.plot, self.model, self.fr = plot, plot.model, plot.fr
+        self.wide, self.deep = wide, deep
         self.a, self.b = at
-        self.foot = plot.foot(k)
-        n, storey = k.get("storeys", 1), k.get("storey", 12)
-        plinth = k.get("plinth", 0)
-        self.floors = [self.foot + plinth + storey * i for i in range(n)]
-        self.top = self.foot + k["high"] if "high" in k \
-            else self.floors[-1] + storey
+        self.round, self.shape, self.askew = round, shape, askew
+        self.cut, self.rounded = cut, rounded
+        self.fittings = [(FITTINGS[stem(name, FITTINGS)], how)
+                         for name, how in fittings.items()]
+        self.foot = plot.foot(foot, on)
+        self.floors = [self.foot + plinth + storey * i for i in range(storeys)]
+        self.top = self.floors[-1] + storey if high is None \
+            else self.foot + high
         self.floors = [z for z in self.floors if z < self.top] or [self.foot]
         self.sides, self.plan = self.outline()
-        self.paint = self.colour(k.get("paint", "wall"))
-        self.deck = plot.paint(k.get("deck", "felt"))
+        self.paint = self.colour(paint)
+        self.deck = plot.paint(deck)
         self.open = []
         self.look = Look()
 
@@ -295,18 +299,17 @@ class Body:
         """The names of the walls and the left end of each: a square, a
         corner of it `cut` off or `rounded` by so much, a `round` plan, or
         some `shape`, by its points."""
-        k, a, b = self.k, self.wide / 2, self.deep / 2
-        if "round" in k:
+        a, b = self.wide / 2, self.deep / 2
+        if self.round:
             names, ring = DRUM, drum(a)
-        elif "shape" in k:
-            names, ring = list(map(str, range(len(k["shape"])))), k["shape"]
+        elif self.shape:
+            names, ring = list(map(str, range(len(self.shape)))), self.shape
         else:
             names, ring = [], []
             square = [(-a, b), (a, b), (a, -b), (-a, -b)]
             for i, (corner, side) in enumerate(zip(CORNERS, SIDES)):
                 p, q = square[i - 1], square[i]
-                off = k.get("cut", {}).get(corner), \
-                    k.get("rounded", {}).get(corner)
+                off = self.cut.get(corner), self.rounded.get(corner)
                 if any(off):
                     some = quarter(p, q, square[(i + 1) % 4],
                                    *(off[0], 1) if off[0] else (off[1], 4))
@@ -316,7 +319,7 @@ class Body:
                     ring.append(q)
                 names.append(side)
         # Turned by so many degrees, `askew` on its plot.
-        s, c = (f(math.radians(k.get("askew", 0))) for f in (
+        s, c = (f(math.radians(self.askew)) for f in (
             math.sin, math.cos))
         return names, [[self.a + c * a + s * b, self.b + c * b - s * a]
                        for a, b in ring]
@@ -334,17 +337,15 @@ class Body:
 
     # What the fittings ask.
 
-    def rows(self, k):
-        """Wall -> places, of what stands in rows."""
+    def rows(self, sides: dict):
+        """Wall -> places, of what stands in rows on some `sides`."""
         at = {}
-        for name, some in k.items():
+        for name, some in sides.items():
             for side in self.sides if name == "all" \
                     else ROWS.get(name, (name,)):
-                if side in self.sides:
-                    at[self.sides.index(side)] = [
-                        self.long(side) * (i + 0.5) / some
-                        for i in range(some)
-                    ] if isinstance(some, int) else some
+                at[self.sides.index(side)] = [
+                    self.long(side) * (i + 0.5) / some for i in range(some)
+                ] if isinstance(some, int) else some
         return at
 
     def long(self, side):
@@ -352,11 +353,10 @@ class Body:
         i = self.sides.index(side)
         return math.dist(self.plan[i], self.plan[(i + 1) % len(self.plan)])
 
-    def heights(self, k):
+    def heights(self, floors):
         """Of the `floors` of a fitting."""
         some = {"ground": self.floors[:1], "upper": self.floors[1:],
                 "top": self.floors[-1:], None: self.floors}
-        floors = k.get("floors")
         return [self.floors[i] for i in floors] if isinstance(floors, list) \
             else some[floors]
 
@@ -542,12 +542,12 @@ class Body:
 
 @dataclass
 class Dormers:
-    """`at` places along each wall, `out` from the eaves, under a gable or, a
+    """`at` places along each wall, `inset` from the eaves, under a gable or, a
     row of `panes`, under one slope."""
     at: dict
     wide: float
     high: float
-    out: float
+    inset: float
     wall: tuple
     glass: tuple
     panes: int = 0
@@ -661,7 +661,7 @@ class Roof:
         the slope `line`, `(out, up)` from the eaves at `z`."""
         d, colour = self.dormers, self.colour
         half, up, n = PX * d.wide / 2, UP * d.high, d.panes
-        front = line[0][0] - PX * d.out
+        front = line[0][0] - PX * d.inset
         qs, hs = zip(*line[::-1])
         foot = z + float(np.interp(front, qs, hs))
         ridge = min(foot + up + (5 * PX if n else 0.6 * (UP / PX) * half),
@@ -715,224 +715,222 @@ def bent(kind, deep, high):
 
 # --- Fittings ----------------------------------------------------------------
 
-def windows(body: Body, k):
+def windows(body: Body, *, wide=4, low=4, high=None, floors=None, abreast=1,
+            paint="glass", rim=None, shutters=None, hood=None, panes=0,
+            posts=None, lit=1, deep=0, arch=False, **sides):
     """`wide`, from `low` to `high`, in a `rim`, of `panes`
     between `posts`; `deep` in the wall, with an `arch`, `shutters`, or a
     `hood` over them, or so many `abreast` at each place.  By night all are
     lit, or a share of them, `lit`."""
-    wide, low, n = k.get("wide", 4), k.get("low", 4), k.get("abreast", 1)
-    rows = {side: [u + (i - (n - 1) / 2) * (wide + 1)
-                   for u in at for i in range(n)]
-            for side, at in body.rows(k).items()}
-    paints = {q: body.colour(k[q]) for q in ("rim", "shutters", "hood")
-              if q in k}
-    if "panes" in k:
-        paints["bar"] = body.colour(k.get("posts", k.get("rim", "white")))
+    rows = {side: [u + (i - (abreast - 1) / 2) * (wide + 1)
+                   for u in at for i in range(abreast)]
+            for side, at in body.rows(sides).items()}
+    rim, shutters, hood, bar = (p and body.colour(p) for p in (
+        rim, shutters, hood, panes and (posts or rim or "white")))
     body.look.windows.append(Windows(
-        rows, [f + low for f in body.heights(k)], wide,
-        k.get("high", low + 7) - low, body.colour(k.get("paint", "glass")),
-        **paints, **{q: k[q] for q in ("panes", "lit", "deep", "arch")
-                     if q in k}))
+        rows, [f + low for f in body.heights(floors)], wide,
+        7 if high is None else high - low, body.colour(paint), rim, bar,
+        panes, lit, deep, arch, shutters, hood))
 
 
-def door(body: Body, k):
+def door(body: Body, *, paint="wood", low=0, high=11, wide=6, floors="ground",
+         **k):
     """`front = 1` puts it in the middle, `front = [9]` there; an "arch" is
     open."""
-    windows(body, {"paint": "wood", "low": 0, "high": 11, "wide": 6,
-                   "floors": "ground"} | k)
+    windows(body, paint=paint, low=low, high=high, wide=wide, floors=floors,
+            **k)
 
 
-def shop(body: Body, k):
+def shop(body: Body, *, sides, high=10, paint="white"):
     """A front of glass on the ground floor, from end to end of the `sides`,
     `high`, with a post every five pixels."""
-    high = k.get("high", 10)
-    post = body.colour(k.get("paint", "white"))
-    for side in k["sides"]:
+    for side in sides:
         long, at = body.long(side), body.sides.index(side)
         n = round(long / 5)
         body.look.windows += [
             Windows({at: [long / 2]}, [body.foot + 1], long - 1, high,
                     body.colour("glass")),
             Windows({at: [long * i / n for i in range(1, n)]},
-                    [body.foot + 1], 0.8, high, post)]
+                    [body.foot + 1], 0.8, high, body.colour(paint))]
 
 
-def grid(body: Body, k):
+def grid(body: Body, *, wide, high, paint):
     """The joints of a curtain wall, `wide` and `high` apart."""
-    paint, high = body.colour(k["paint"]), body.top - body.foot
-    n = round(high / k["high"])
+    paint, tall = body.colour(paint), body.top - body.foot
+    n = round(tall / high)
     body.look.bands += [
-        (z, z + 1, paint) for z in (body.foot + high / n * i
+        (z, z + 1, paint) for z in (body.foot + tall / n * i
                                     for i in range(1, n))]
     joints = {}
     for i, side in enumerate(body.sides):
         long = body.long(side)
-        m = max(1, round(long / k["wide"]))
+        m = max(1, round(long / wide))
         joints[i] = [long * j / m for j in range(1, m)]
-    body.look.windows.append(Windows(joints, [body.foot], 1, high, paint))
+    body.look.windows.append(Windows(joints, [body.foot], 1, tall, paint))
 
 
-def stripe(body: Body, k):
+def stripe(body: Body, *, low, high=99, floors=None, paint):
     """Paint round it, from `low` to `high` over each floor, or to the top."""
-    body.look.bands += [(f + k["low"], f + k.get("high", 99),
-                         body.colour(k["paint"])) for f in body.heights(k)]
+    body.look.bands += [(f + low, f + high, body.colour(paint))
+                        for f in body.heights(floors)]
 
 
-def gable(body: Body, k):
+def gable(body: Body, *, paint):
     """The wall above the eaves."""
-    body.look.bands.append((body.top, 999, body.colour(k["paint"])))
+    body.look.bands.append((body.top, 999, body.colour(paint)))
 
 
-def pilasters(body: Body, k):
+def pilasters(body: Body, *, wide, paint, **sides):
     """`wide`, from the ground to the eaves."""
     body.look.windows.append(Windows(
-        body.rows(k), [body.foot], k["wide"], body.top - body.foot,
-        body.colour(k["paint"])))
+        body.rows(sides), [body.foot], wide, body.top - body.foot,
+        body.colour(paint)))
 
 
-def corners(body: Body, k):
+def corners(body: Body, *, wide, paint):
     """Of another paint, so `wide`."""
-    body.look.corners = k["wide"], body.colour(k["paint"])
+    body.look.corners = wide, body.colour(paint)
 
 
-def ledge(body: Body, k):
+def ledge(body: Body, *, low=-1, high=2, out=1, floors=None, paint):
     """That stands `out`, `high`, at `low` over each floor, and does not cover
     the roof."""
-    high = k.get("high", 2)
-    for f in body.heights(k):
-        low = min(f + k.get("low", -1), body.top - high - 0.05)
-        body.look.ledges.append((low, low + high, k.get("out", 1),
-                                 body.colour(k["paint"])))
+    for f in body.heights(floors):
+        z = min(f + low, body.top - high - 0.05)
+        body.look.ledges.append((z, z + high, out, body.colour(paint)))
 
 
-def timber(body: Body, k):
+def timber(body: Body, *, apart, rows=8, brace=0, low=0, paint):
     """Half-timbered, from `low` up: posts `apart` and rails between the
     `rows`, a brace in each `brace`th field."""
-    body.look.timber = (body.colour(k["paint"]), k.get("low", 0) + body.foot,
-                        k["apart"], k.get("rows", 8), k.get("brace", 0))
+    body.look.timber = body.colour(paint), low + body.foot, apart, rows, brace
 
 
-def brick(body: Body, k):
+def brick(body: Body, *, paint, share=0.05):
     """A `share` of them burnt darker, and the wall stained."""
-    body.look.brick = body.colour(k["paint"]), k.get("share", 0.05)
+    body.look.brick = body.colour(paint), share
 
 
-def balconies(body: Body, k):
-    """`wide` and `out`, with a rail `high`, solid or of bars `apart`."""
-    if "apart" in k:
-        return railings(body, k)
-    body.look.balconies.append((
-        body.rows(k), [f + k.get("low", 0) for f in body.heights(k)],
-        k["wide"], k.get("high", 4),
-        k.get("out", 4), body.colour(k.get("floor", "stone")),
-        body.colour(k["paint"])))
+def balconies(body: Body, *, wide, low=0, high=4, out=4, floors=None, paint,
+              floor="stone", apart=None, **sides):
+    """`wide` and `out`, with a rail `high`, solid and on a `floor`, or of
+    bars `apart` before the windows."""
+    rows, lows = body.rows(sides), [f + low for f in body.heights(floors)]
+    if apart:
+        railings(body, rows, lows, wide, high, out, body.colour(paint), apart)
+    else:
+        body.look.balconies.append((rows, lows, wide, high, out,
+                                    body.colour(floor), body.colour(paint)))
 
 
-def railings(body: Body, k):
-    """Before the windows, bars with a rail over them."""
-    paint, wide, high = body.colour(k["paint"]), k["wide"], k.get("high", 4)
-    n = max(1, round(wide / k["apart"]))
-    for i, places in body.rows(k).items():
+def railings(body: Body, rows, lows, wide, high, out, paint, apart):
+    """Bars with a rail over them."""
+    n = max(1, round(wide / apart))
+    for i, places in rows.items():
         p, q = (body.plan[(i + j) % len(body.plan)] for j in (0, 1))
         u, v = ((b - a) / math.dist(p, q) for a, b in zip(p, q))
-        for f in body.heights(k):
-            low = f + k.get("low", 0)
+        for low in lows:
             for size, z0, z1, some in (
                     (0.8, low, low + high, [j / n for j in range(n + 1)]),
                     (wide, low + high - 1, low + high, [0.5])):
                 body.box(
                     max(size * abs(u), 0.6), max(size * abs(v), 0.6), z0, z1,
-                    paint, [[c + e * (t + wide * (s - 0.5)) + d * k["out"]
+                    paint, [[c + e * (t + wide * (s - 0.5)) + d * out
                              - max(size * abs(e), 0.6) / 2 for c, e, d in (
                                  (p[0], u, -v), (p[1], v, u))]
                             for t in places for s in some])
 
 
-def rail(body: Body, k):
+def rail(body: Body, *, high=5, paint):
     """A balustrade round the top."""
-    body.look.rail = k.get("high", 5), body.colour(k["paint"])
+    body.look.rail = high, body.colour(paint)
 
 
-def parapet(body: Body, k):
+def parapet(body: Body, *, high=2, paint):
     """The wall goes on over the roof, with a coping of this `paint`."""
-    body.look.parapet = k.get("high", 2), body.colour(k["paint"])
+    body.look.parapet = high, body.colour(paint)
 
 
-def on_roof(body: Body, k):
+def on_roof(body: Body, *, high, wide=3, paint="soot", **k):
     """Blocks at `at` of the middle of the body, from the top of the walls up
     to `high`: chimneys, vents, a hut over the stairs."""
-    blocks(body, {"wide": 3, "paint": "soot"} | k, body.top - 1,
-           body.top + k["high"])
+    blocks(body, body.top - 1, body.top + high, wide=wide, paint=paint, **k)
 
 
-def bars(body: Body, k):
+def bars(body: Body, *, low=0, high, floors=None, **k):
     """Blocks at `at` of the middle of the body from `low` to `high` over
     each of the `floors`: canopies, sills, beams, posts."""
-    for z in body.heights(k):
-        blocks(body, k, z + k.get("low", 0), z + k["high"])
+    for z in body.heights(floors):
+        blocks(body, z + low, z + high, **k)
 
 
-def blocks(body: Body, k, low, high):
-    wide = k["wide"]
-    deep = k.get("deep", wide)
-    body.box(wide, deep, low, high, body.colour(k["paint"]),
+def blocks(body: Body, z0, z1, *, at, wide, deep=None, paint):
+    deep = deep or wide
+    body.box(wide, deep, z0, z1, body.colour(paint),
              [[body.a + a - wide / 2, body.b + b - deep / 2]
-              for a, b in body.plot.spots(k["at"])])
+              for a, b in body.plot.spots(at)])
 
 
-def roof(body: Body, k):
-    """"flat", with `eaves` a slab, its edge the `trim`, or up to `high` over
-    the walls: a "gable" with its ridge `along` "wide" or "deep", a "hip", a
-    "half-hip", a "mansard" with a flat top, a "dome", or a "shed" that falls
-    to one `side`; or it bends at each `[in, up]` of its `slope` and is flat
-    over the last.  `gables` are the walls that go up to it, if not those one
-    expects.  It is of slates, of `sheets` of iron, or bare `rafters` so far
-    apart with a paint `under` them."""
-    kind = k.get("kind", "gable")
-    paint = body.plot.paint(k.get("paint", "roof"))
-    if kind == "flat":
-        body.deck = paint
-        if "eaves" in k:
-            a, b = body.wide / 2 + k["eaves"], body.deep / 2 + k["eaves"]
-            top = body.top + k.get("high", 2)
-            for low, high, one in (
-                    (body.top - 0.5, top, body.colour(k["trim"])
-                     if "trim" in k else paint), (top, top + 0.2, paint)):
-                body.box(2 * a, 2 * b, low, high, one,
-                         [[body.a - a, body.b - b]])
+def roof(body: Body, *, kind="gable", paint="roof", **k):
+    """"flat", or up to `high` over the walls: a "gable" with its ridge
+    `along` "wide" or "deep", a "hip", a "half-hip", a "mansard" with a flat
+    top, a "dome", or a "shed" that falls to one `side`."""
+    (flat if kind == "flat" else sloping)(
+        body, kind, body.plot.paint(paint), **k)
+
+
+def flat(body: Body, kind, paint, *, eaves=None, high=2, trim=None):
+    """With `eaves` a slab, its edge the `trim`."""
+    body.deck = paint
+    if eaves is None:
         return
-    eaves = k.get("eaves", 1.5)
-    across = k.get("along", "wide") == "wide"
+    a, b, top = body.wide / 2 + eaves, body.deep / 2 + eaves, body.top + high
+    for low, up, one in (
+            (body.top - 0.5, top, body.colour(trim) if trim else paint),
+            (top, top + 0.2, paint)):
+        body.box(2 * a, 2 * b, low, up, one, [[body.a - a, body.b - b]])
+
+
+def sloping(body: Body, kind, paint, *, eaves=1.5, high=None, slope=None,
+            along="wide", side=None, gables=None, clip=0.5, sheets=False,
+            rafters=None, under=None, trim=None, dormers=None):
+    """It bends at each `[in, up]` of its `slope`, if one is given, and is
+    flat over the last.  `gables` are the walls that go up to it, if not those
+    one expects.  It is of slates, of `sheets` of iron, or bare `rafters` so
+    far apart with a paint `under` them."""
+    across = along == "wide"
     if kind == "shed":
-        gables = [q for q in body.sides if q != k["side"]]
-        span = body.wide if k["side"] in ROWS["sides"] else body.deep
+        own = [q for q in body.sides if q != side]
+        span = body.wide if side in ROWS["sides"] else body.deep
     else:
-        gables = [] if kind not in ("gable", "half-hip") else \
+        own = [] if kind not in ("gable", "half-hip") else \
             ROWS["sides" if across else "faces"]
-        span = (body.deep if across else body.wide) / 2 if gables \
+        span = (body.deep if across else body.wide) / 2 if own \
             else min(body.wide, body.deep) / 2
-    gables = [body.sides.index(q) for q in k.get("gables", gables)
-              if q in body.sides]
-    line = k.get("slope") or bent(kind, span + eaves, k["high"])
+    gables = [body.sides.index(q) for q in (own if gables is None else gables)]
+    line = slope or bent(kind, span + eaves, high)
     # It is over the walls, and lower at the eaves.
     (deep, up), pitched = line[0], kind not in ("mansard", "dome")
     drop = up * eaves / (deep - eaves) if pitched and deep > 2 * eaves else 0
     out = body.look.roof = Roof([[0, -drop], *line], eaves, gables, paint,
-                                sheets="sheets" in k)
+                                sheets=sheets)
     if kind == "half-hip":
-        out.clips = [[i, k.get("clip", 0.5) * line[-1][1]] for i in gables]
-    if "rafters" in k:
-        out.rafters = k["rafters"], \
-            k.get("under") and body.plot.paint(k["under"])
-    if "trim" in k:
-        setattr(out, "verge" if gables else "trim", body.colour(k["trim"]))
-    if "dormers" in k:
-        d = k["dormers"]
-        out.dormers = Dormers(
-            {i: [u + eaves for u in at] for i, at in body.rows(d).items()},
-            d["wide"], d["high"], d.get("in", 2),
-            body.colour(d.get("paint", "wall")),
-            body.colour(d.get("glass", "glass")), d.get("panes", 0))
+        out.clips = [[i, clip * line[-1][1]] for i in gables]
+    if rafters:
+        out.rafters = rafters, under and body.plot.paint(under)
+    if trim:
+        setattr(out, "verge" if gables else "trim", body.colour(trim))
+    if dormers:
+        out.dormers = windowed(body, eaves, **dormers)
+
+
+def windowed(body: Body, eaves, *, wide, high, inset=2, paint="wall",
+             glass="glass", panes=0, **sides):
+    """The dormers of a roof."""
+    return Dormers({i: [u + eaves for u in at]
+                    for i, at in body.rows(sides).items()},
+                   wide, high, inset, body.colour(paint), body.colour(glass),
+                   panes)
 
 
 FITTINGS = {
@@ -944,22 +942,22 @@ FITTINGS = {
     "bars": bars}
 
 
-def each_body(plot, k):
-    """One of the table `k` at each `at`."""
-    if "shape" in k:
-        k = {q: 2 * max(abs(p[i]) for p in k["shape"])
-             for i, q in enumerate(("wide", "deep"))} | k
-    return [Body(plot, k, at) for at in plot.spots(
-        k.get("at", [0, 0]), k["wide"], k.get("deep", k["wide"]))]
+def each_body(plot, *, at=(0, 0), wide=None, deep=None, shape=None, **k):
+    """One at each `at`."""
+    if shape:
+        wide, deep = (v or 2 * max(abs(p[i]) for p in shape)
+                      for i, v in enumerate((wide, deep)))
+    deep = deep or wide
+    return [Body(plot, one, wide=wide, deep=deep, shape=shape, **k)
+            for one in plot.spots(at, wide, deep)]
 
 
-def bodies(plot, k):
-    for body in each_body(plot, k):
+def bodies(plot, kind, **k):
+    for body in each_body(plot, **k):
         body.open = body.hidden()
         plot.shrink += 0.004    # of two walls in one plane the first is seen
         body.wide, body.deep = (v - plot.shrink for v in (body.wide, body.deep))
         body.sides, body.plan = body.outline()
-        for name, how in k.items():
-            if stem(name, FITTINGS) in FITTINGS:
-                FITTINGS[stem(name, FITTINGS)](body, how)
+        for fit, how in body.fittings:
+            fit(body, **how)
         body.draw()
