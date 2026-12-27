@@ -586,16 +586,20 @@ def upright(model, plan, fr: Frame, line, colour, shader=None) -> None:
 class Pier:
     """Columns in a row across the way where the piers stand
     (`Plan.piers`), one at each of `at` from the centreline: `half` either
-    way along and across, or round of the radius `half[0]`."""
+    way along and across, its corners `cut` off so far along either face,
+    or round of the radius `half[0]`."""
     half: tuple[float, float]
     stone: Stone
     at: tuple[float, ...] = (0.0,)
     round_: bool = False
+    cut: float = 0.0
 
     def build(self, model, plan, half_w):
         h, w = self.half
+        a, b = h - self.cut, w - self.cut
         line = ngon(0.0, 0.0, h, 16) if self.round_ else \
-            [(-h, -w), (h, -w), (h, w), (-h, w)]
+            [(-a, -w), (a, -w), (h, -b), (h, b),
+             (a, w), (-a, w), (-h, b), (-h, -b)]
         for fr in plan.piers(h):
             for at in self.at:
                 upright(model, plan, fr, [(s, at + p) for s, p in line],
