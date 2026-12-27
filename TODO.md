@@ -51,29 +51,17 @@ on a hex layouts 4 and 5 are two of the six sides, and 6 and 7 repeat 0 and 1.
 Next move: find out whether the engine could ask for a corner building
 where two roads meet, before anything is drawn.
 
-**What the faces of the city's houses miss.**
-The small windows of about seven houses (`RES_07_02`, `RES_10_15`, `RES_11_04`)
-have a white gathered curtain in pak128, and ours a plain pane.
-`stain` darkens a wall in blotches of one size;
-those of `COM_08_60` are smaller, and `RES_06_48` is darker towards a corner.
-Next move: `curtain` as a word of `windows`, two white triangles under the top.
+**The walls of `RES_06_48` are darker towards a corner in pak128.**
+`stain` darkens a wall evenly all over.
+Next move: see how many houses have such a corner before giving it a word.
 
-**A part is `like` the one of the parent, not of the child.**
-A child that raises the `house` of its parent
-has to raise the wings that are `like` the house as well,
-as the kin of `COM_05_12` do,
-because `described` in `tools/threed/named.py` resolves the parent first.
-Next move: merge the tables first and resolve the `like` of the parts last;
-some sixty buildings change, so look at each,
-and drop what they then say twice.
-
-**What the worst of the ways and factories miss.**
-The tanks of `SolarDepot` are a tenth smaller than pak128's,
-the lantern on the roof of `TrainDepot` has no glass in its ends,
-and the concrete piers of the fast bridges (`highway_130`, `rail_280`)
-have no cut corners.
-Next move: scale the plot of `solar.stirling_depot`,
-and give `viaduct.Pier` a corner to cut.
+**What the drawbridges and the motorcyclists miss.**
+The lattice of the towers over a canal is an even mesh in pak128,
+and ours breaks up into specks where its bars are thinner than a pixel.
+The handlebars and mirrors of the `MOTOBIKER_*`,
+wide in pak128 from the front, are hidden by the rider's arms.
+Next move: bars two pixels wide in the `lattice` of `hex_drawbridges`,
+and a bar wider than the arms in `riders.motorcycle`.
 
 **Private cars were seen in a game only by a trick.**
 `tools.ingame_check --place cars` sets them on a road,
