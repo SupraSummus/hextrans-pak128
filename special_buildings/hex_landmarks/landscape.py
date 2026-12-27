@@ -29,7 +29,7 @@ from tools.threed.special_colours import (
     LAMP_RED, LAMP_WHITE, WINDOW, WINDOW_GREY)
 from tools.threed.textures import (
     flowers, render_coat, sheeting, weathered, windows, yard)
-from tools.threed.trees import MOUND, SKIRTS, tree
+from tools.threed.trees import MOUND, tree
 
 from .parts import clipped, flame
 
@@ -565,9 +565,7 @@ def tv_tower_0(model, fr):
                   h + 0.025, (158, 156, 146),
                   top_shader=speckle_shader(
                       (158, 156, 146)))
-    tree(model, fr, -0.4, -0.14, 1.02, 0.27, (84, 98, 12), SKIRTS, foot=0.07,
-         evergreen=True, airy=True)
-    fir(model, fr, -0.4, -0.14, 0.95, r=0.2, colour=(56, 68, 10))
+    fir(model, fr, -0.4, -0.14, 1.02, r=0.25, colour=(84, 98, 12), foot=0.07)
     tree(model, fr, 0.4, 0.33, 0.6, 0.25, (32, 78, 28),
          airy=True)
     motorcar(model, fr, -0.2, -0.55, (214, 214, 214), a=90, kind="estate",

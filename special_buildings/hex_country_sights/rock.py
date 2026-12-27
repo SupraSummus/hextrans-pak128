@@ -8,11 +8,10 @@ import numpy as np
 
 from tools.threed.building_kit import ground
 from tools.threed.hex_synth import hash_noise01
-from tools.threed.props import plot_of
+from tools.threed.props import fir, plot_of
 from tools.threed.render import Model
 from tools.threed.solids import add_face
 from tools.threed.textures import cloud, weathered, yard
-from tools.threed.trees import ragged
 
 DIMS = (2, 2)
 PLOT = plot_of(DIMS, (120, 1.24, 1.24))
@@ -141,6 +140,6 @@ def rock():
     tower(model, fr)
     shoulder(model, fr)
     for s, p, h, colour in FIRS:
-        ragged(model, fr, s, p, h, 0.27 * h, colour,
-               z=max(0.0, height(s, p) - 0.02), foot=0.08)
+        fir(model, fr, s, p, h, r=0.27 * h, colour=colour,
+            z=max(0.0, height(s, p) - 0.02), foot=0.08)
     return model

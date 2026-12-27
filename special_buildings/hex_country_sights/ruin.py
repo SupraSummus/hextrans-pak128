@@ -9,13 +9,13 @@ import numpy as np
 
 from tools.threed.building_kit import ground
 from tools.threed.laid import blocks
-from tools.threed.props import along, rect, shade, turned_frame
+from tools.threed.props import along, fir, rect, shade, turned_frame
 from tools.threed.render import Model
 from tools.threed.shaders import speckle_shader
 from tools.threed.solids import (
     add_block, add_face, add_frustum, add_prism, add_solid)
 from tools.threed.textures import cloud, sheeting, streaked, yard
-from tools.threed.trees import SKIRTS, SPINDLE, tree
+from tools.threed.trees import SPINDLE, tree
 
 DIMS = (4, 4)
 # The original's square.
@@ -316,8 +316,7 @@ def ruin():
         tree(model, fr, s, p, h, r, colour, SPINDLE, foot=0.12)
     for s, p, h in ((-2.23, -0.62, 0.8), (-2.23, 1.6, 0.86), (-1.3, 1.98, 0.9),
                     (1.28, 0.5, 0.7), (0.76, 2.02, 0.95), (1.71, 1.74, 0.78)):
-        tree(model, fr, s, p, h, 0.24 * h, (70, 104, 34), SKIRTS, foot=0.08,
-             evergreen=True)
+        fir(model, fr, s, p, h, r=0.24 * h, colour=(70, 104, 34), foot=0.08)
     for s, p, h, r, colour in (
             (-1.81, -1.65, 1.2, 0.36, (108, 152, 118)),
             (2.02, 2.12, 1.2, 0.36, (108, 152, 118)),

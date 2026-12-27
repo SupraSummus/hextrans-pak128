@@ -302,12 +302,16 @@ def cypress(model, fr: Frame, s, p, h, *, r, colour=(58, 164, 24), z=0.0):
          evergreen=True)
 
 
-def fir(model, fr: Frame, s, p, h, *, r=None, colour=None, seed=0, foot=0.1):
-    """A conifer, its lowest skirt `r` round, its trunk bare up to `foot`
-    of its height."""
+def fir(model, fr: Frame, s, p, h, *, r=None, colour=None, seed=0, z=0.0,
+        foot=0.1):
+    """A conifer, about `r` round, its trunk bare up to `foot` of its
+    height: light ragged skirts before a dark inside."""
     rng = random.Random(f"{seed} {s:.3f} {p:.3f}")
-    tree(model, fr, s, p, h, r or 0.22 * h, colour or rng.choice(FIR),
-         SKIRTS, foot=foot, evergreen=True)
+    r, colour = r or 0.22 * h, colour or rng.choice(FIR)
+    tree(model, fr, s, p, 0.95 * h, 0.8 * r, shade(colour, 0.62), SKIRTS,
+         z=z, foot=foot, evergreen=True)
+    tree(model, fr, s, p, h, 1.08 * r, colour, SKIRTS, z=z, foot=0.9 * foot,
+         evergreen=True, airy=True)
 
 
 def palm(model, fr: Frame, s, p, h, r, leaf, *, turn=0.0, fronds=5,
