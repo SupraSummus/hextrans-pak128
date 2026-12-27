@@ -5,7 +5,7 @@ from __future__ import annotations
 import math
 from functools import partial
 
-from tools.threed.panes import unlit
+from tools.threed.panes import SomeLit
 from tools.threed.plot import INWARD, guard, limb, on_wall
 from tools.threed.props import along, rect, walls_of
 from tools.threed.solids import (
@@ -21,6 +21,7 @@ from .parts import (
 CREAM, NAVY = (268, 251, 210), (20, 50, 116)
 ROOF, SHEET = (88, 130, 164), (78, 116, 168)
 TEAL, RIB = (12, 142, 170), (240, 222, 188)
+SHUTTER = (87, 101, 110)         # as `SLATE`, but dark at night
 FIRST, STOREY = 0.31, 0.331     # floor of the first storey, one more
 BAND = 0.075                    # its navy edge, below the floor
 SIDES = tuple(INWARD)
@@ -146,10 +147,10 @@ big_post = partial(
     block, floors=6, glass=((MILK, LILAC), (LILAC, SLATE)),
     doors=(SLATE, DIM), lights=long_lights)
 small_terminal = partial(
-    block, floors=2, glass=((BRIGHT, GREY), (GREY, SLATE)),
+    block, floors=2, glass=((BRIGHT, GREY), (GREY, SomeLit(0.25, ASH))),
     doors=(ASH, GREY), lights=many_lights)
 small_post = partial(
-    block, floors=2, glass=((PALE, ASH), (GREY, SLATE)),
+    block, floors=2, glass=((PALE, ASH), (GREY, SomeLit(0.5, ASH))),
     doors=(ASH, DIM), lights=long_lights)
 
 
@@ -279,10 +280,10 @@ def warehouse(model, fr: Frame):
                 up - 0.01, (24, 34, 40))
         for k in range(0, n, 2):
             pane(model, fr, side, wall, s0 + a * (k + 0.5), 0.018, inner,
-                 up - 0.01, SLATE)
+                 up - 0.01, SHUTTER)
     for side, wall in (("p", -d), ("back p", d)):
         for t in (-0.32, 0.31):
-            gate(model, fr, side, wall, t, 0.42, SLATE)
+            gate(model, fr, side, wall, t, 0.42, SHUTTER)
         for t in (-0.45, -0.16, 0.16, 0.46):
             glazed(model, fr, side, wall, t - 0.045, t + 0.045, 0.36, 0.47, 1,
                    GREY)
@@ -298,7 +299,6 @@ def warehouse(model, fr: Frame):
         for t in (-0.13, 0.15):
             glazed(model, fr, side, wall, t - 0.045, t + 0.045, 0.71, 0.82, 1,
                    GREY)
-    unlit(model)
 
 
 def gate(model, fr: Frame, side, wall, t, w, colour):

@@ -11,18 +11,21 @@ from infrastructure.airport_buildings_towers.hex_airport.era_1950 import (
 from infrastructure.airport_buildings_towers.hex_airport.era_1990 import (
     CREAM, NAVY, slabs, wash)
 from infrastructure.airport_buildings_towers.hex_airport.parts import (
-    ASH, BLACK, DUSK, GREY, H, PALE, SLATE, pane, windows)
+    BLACK, GREY, H, SLATE, pane, windows)
 from infrastructure.depots_rail_road_tram.hex_depots.shell import (
     BACK, EXIT, LEFT, RIGHT, shade_floor, side, wall)
 from tools.threed.building_kit import vault
+from tools.threed.panes import SomeLit
 from tools.threed.plot import box, edges, limb, on_wall, plate, slab
 from tools.threed.props import rect
 from tools.threed.solids import Frame, add_block, add_face, add_roof
+from tools.threed.special_colours import WINDOW
 from tools.threed.textures import (
     felt, seams, sheeting, tin, weathered)
 
 SIDES = ("s", "back s")
 SKY = (82, 122, 164)
+SOME = SomeLit(0.55, (80, 94, 104))
 
 
 def house(model, fr: Frame, h, top, gable, colour, paint, *, door,
@@ -76,7 +79,7 @@ def hangar_1920(model, fr: Frame):
                 (54, 54, 34))
         on_wall(model, fr, name, wall_at, (-0.41,), 0.3, low - 0.02,
                 low + 0.03, (40, 70, 34), 0.012)
-        pane(model, fr, name, wall_at, -0.41, 0.09, 0.01, 0.15, GREY)
+        pane(model, fr, name, wall_at, -0.41, 0.09, 0.01, 0.15, (150, 148, 142))
         for k in range(27):
             t, tall = -0.21 + 0.029 * k, (0.09, 0.13, 0.07, 0.15, 0.11)[k % 5]
             z = 0.015 + (0.02, 0.0, 0.035, 0.01)[k * 7 % 4]
@@ -88,14 +91,14 @@ def hangar_1920(model, fr: Frame):
             on_wall(model, fr, name, wall_at, (t,), 0.035, 0.0, low,
                     (170, 132, 88))
     on_wall(model, fr, "back p", h, (0.0,), 1.06, 0.0, low, (104, 98, 92))
-    pane(model, fr, "back p", h, 0.0, 0.25, 0.01, 0.18, PALE)
+    pane(model, fr, "back p", h, 0.0, 0.25, 0.01, 0.18, (214, 210, 206))
     for t in (-0.2, 0.2):
         on_wall(model, fr, "back p", h, (t,), 0.1, 0.01, 0.19, (214, 178, 60),
                 0.01)
         for q in (t - 0.024, t + 0.024):
-            pane(model, fr, "back p", h, q, 0.03, 0.03, 0.17, ASH, 0.014)
+            pane(model, fr, "back p", h, q, 0.03, 0.03, 0.17, WINDOW, 0.014)
     for t in (-0.38, 0.38):
-        pane(model, fr, "back p", h, t, 0.1, 0.02, 0.13, ASH)
+        pane(model, fr, "back p", h, t, 0.1, 0.02, 0.13, (150, 148, 142))
     e = 0.61
     slope = (ridge - eave) / h
     line = [(-e, eave - (e - h) * slope), (0.0, ridge),
@@ -127,7 +130,7 @@ def hangar_1930(model, fr: Frame):
               [(-H, eave), (H, eave), (0.0, ridge)], GREEN)
     for name, at in zip(SIDES, (H, -H)):
         windows(model, fr, name, at, (-0.41, -0.14, 0.12, 0.39), 0.17, 0.41,
-                0.525, GREEN, DUSK)
+                0.525, GREEN, SOME)
     windows(model, fr, "back p", H, (-0.39, 0.39), 0.18, 0.41, 0.525, GREEN,
             SLATE)
     on_wall(model, fr, "back p", H, (0.0,), 0.42, 0.04, 0.24, (66, 58, 44))
@@ -193,7 +196,7 @@ def hangar_1950(model, fr: Frame):
              shader=felt(fr, grey))
     for name, at in zip(SIDES, (H, -H)):
         windows(model, fr, name, at, (-0.4, -0.11, 0.18, 0.46), 0.175, 0.39,
-                0.495, (62, 62, 66), SLATE, rim=0.012)
+                0.495, (62, 62, 66), SOME, rim=0.012)
     glazed_vault(model, fr, low + 0.03)
 
 

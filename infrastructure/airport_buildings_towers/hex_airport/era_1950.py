@@ -15,13 +15,14 @@ from tools.threed.textures import (
 
 from .aerials import dish
 from .parts import (
-    BLACK, DUSK, H, LILAC, SLATE, WHITE, forecourt, glazed, windows)
+    BLACK, DUSK, H, SLATE, WHITE, forecourt, glazed, windows)
 
 RED = (232, 70, 66)
 STONE = (286, 290, 260)
 WOOD = (255, 176, 80)
 FELT = (184, 178, 198)
 ASPHALT, KERB = (122, 132, 144), (84, 92, 136)
+DOOR_GLASS = (184, 168, 200)     # dark at night
 GREYS = (BLACK, (112, 112, 116), (222, 222, 222), (84, 84, 88))
 FIRST, STOREY = 0.24, 0.295     # top of the ground floor, one more
 
@@ -98,13 +99,13 @@ def terminal(model, fr: Frame, floors, emblem=False):
                 z + 0.24, WOOD, SLATE, rim=0.02)
         panes(model, fr, "back p", H, (-0.436, -0.22, 0.0, 0.22, 0.436),
               z + 0.05, z + 0.235, SLATE)
-    panes(model, fr, "back p", H, (-0.22, 0.22), 0.06, 0.2, LILAC)
+    panes(model, fr, "back p", H, (-0.22, 0.22), 0.06, 0.2, DOOR_GLASS)
     for side, wall in (("back p", H), ("p", front)):
         for t in (-0.43, 0.0, 0.43):
             on_wall(model, fr, side, wall, (t,), 0.19, 0.0, 0.215, BLACK,
                     0.004)
             glazed(model, fr, side, wall, t - 0.078, t + 0.078, 0.0, 0.205,
-                   3, LILAC, frame=WOOD)
+                   3, DOOR_GLASS, frame=WOOD)
     canopy(model, fr, front)
     if emblem:
         aeroplane(model, fr, 0.0, -0.06, top)
