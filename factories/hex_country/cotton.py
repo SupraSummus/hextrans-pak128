@@ -9,7 +9,7 @@ from __future__ import annotations
 
 import numpy as np
 
-from factories.hex_fields.crops import Plants, crop
+from factories.hex_fields.crops import Plants, stand
 from tools.threed.building_kit import add_beam, ground
 from tools.threed.hex_synth import hash_noise01
 from tools.threed.laid import bricks
@@ -126,10 +126,7 @@ def old_car(model, s, p):
 def cotton_field():
     model = Model()
     ground(model, PLOT, fieldwork)
-    # Rows both ways: those of one way are seen end-on in some layouts.
-    plot = [FARM.world(*q, 0)[:2] for q in rect(FIELD, 1.84, -1.84, 1.84)]
-    for rows in (FARM, along(FARM, 0, 0, 90)):
-        crop(model, plot, rows, COTTON)
+    stand(model, FARM, FIELD, 1.84, -1.84, 1.84, COTTON)
     farmhouse(model)
     tin_shed(model, FARM, -1.03, -0.64, -0.5, 0.02, 0.26, 0.335, open_end=True)
     for k in range(6):
