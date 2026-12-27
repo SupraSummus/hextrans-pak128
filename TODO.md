@@ -55,14 +55,18 @@ where two roads meet, before anything is drawn.
 `stain` darkens a wall evenly all over.
 Next move: see how many houses have such a corner before giving it a word.
 
-**Some city buildings still have another form than pak128's.**
-`IND_11_57` and its seven kin have a loggia over their steps, two storeys high,
-with its glass at the side and the wall of the house above it;
-a deep window does not say that.
-The corner of `RES_06_60` is hollow where ours is round:
-a body in `cityhouses/bodies.py` may have a hollow plan, but only of flat walls.
-Next move: build the two lower storeys of `IND_11_57` as a body of their own,
-its `shape` notched at the steps, under a house that starts above them.
+**The corner of `RES_06_60` is hollow in pak128 and round in ours.**
+A body in `cityhouses/bodies.py` may have a hollow plan, but only of flat walls.
+Next move: see whether another house has one too before giving it a word.
+
+**Some larger buildings are plainer than pak128's.**
+Seen beside its drawings, these stand out most:
+the red-brick town halls `01_CITY` to `05_CITY`
+(stepped gables, a loggia, an arched door),
+`steel_mill`, `Moebelhaus`, `shopping_mall`, `radiant_house`, `CUR_01_128_JH`,
+the raised roof at the back of `TramDepot`,
+and the narrow stone pillars at both ends of a pier of `road_055_bridge`.
+Next move: the town halls first, which are five.
 
 **Private cars were seen in a game only by a trick.**
 `tools.ingame_check --place cars` sets them on a road,
