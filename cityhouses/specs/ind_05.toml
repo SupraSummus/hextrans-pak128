@@ -321,6 +321,7 @@ cowl = true
 ground = "cobbles"
 fence = {high = 7, apart = 4, paint = "fence"}
 bush = {at = [21, -23], high = 12, paint = "oak"}
+lamps = {at = [[-30, 24], [29, 30]], high = 20}
 car = {at = [-25, 19], paint = "car"}
 
 [IND_05_11.paints]
@@ -335,7 +336,7 @@ car = [150, 150, 210]
 kind = "turned"
 at = [[-5, 15], [-3, -3]]
 on = "house"
-profile = [[8, 0], [8, 14], [3, 14], [3, 18]]
+profile = [[6, 0], [6, 13], [3, 13], [3, 16]]
 paints = ["red", "red", "black"]
 
 [IND_05_11.house]
@@ -357,6 +358,7 @@ windows_side.low = 5
 windows_side.high = 14
 windows_side.panes = 3
 windows_side.posts = "black"
+windows_side.reveal = "black"
 door = {faces = [6], wide = 5, high = 13, paint = "black"}
 door_gate = {right = [10], left = [21], wide = 14, high = 13, paint = "gate"}
 vents = {at = [5, -2], wide = 8, high = 3, paint = "stone"}

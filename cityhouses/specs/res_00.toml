@@ -183,7 +183,7 @@ stripe = {paint = "wall_rust", low = 14}
 [RES_00_07]
 ground = "cobbles"
 lawn = {at = [5, 12], wide = 40, deep = 24}
-fir = {at = [-22, 22], high = 32, paint = "yew"}
+fir = {at = [-14, 20], high = 32, paint = "yew"}
 bush = {at = [17, 1], high = 9}
 
 [RES_00_07.paints]

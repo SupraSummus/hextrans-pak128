@@ -559,14 +559,15 @@ stripe_top = false
 [COM_07_18]
 slab = {at = [0, 0], wide = 63, foot = [0, 15, 31, 47], high = 2, paint = "floor"}
 post_side = {at = ["left", "right"], wide = 3, deep = 6, high = 48, paint = "wall"}
-ramp = {kind = "panel", at = [-17, 2], wide = 27, deep = 27, foot = 49, high = 2, paint = "wall"}
+ramp = {kind = "panel", at = [-17, 2], wide = 27, deep = 27, foot = 49, high = 1, paint = "concrete"}
 flue = {at = [-14, -14], foot = 49, high = 21, paint = "black", wide = 1}
 cars_middle = {like = "cars", foot = 17, paints = ["mint", "orange", "white", "yellow"]}
 cars_upper = {like = "cars", foot = 33, paints = ["black", "sky", "red", "yellow"]}
 
 [COM_07_18.paints]
 wall = [230, 220, 180]
-floor = [170, 170, 175]
+floor = [155, 155, 150]
+concrete = [180, 178, 170]
 tower = [175, 170, 155]
 black = [15, 15, 15]
 red = [200, 30, 15]
@@ -620,7 +621,7 @@ storeys = 4
 storey = 16
 paint = "tower"
 deck = "wall"
-windows = {all = 1, wide = 7, low = 1, high = 12}
+windows = {all = 1, wide = 7, low = 1, high = 12, reveal = "black"}
 
 [COM_07_19]
 ground = "cobbles"

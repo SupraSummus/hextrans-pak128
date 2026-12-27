@@ -377,12 +377,13 @@ high = 20
 deck = "deck"
 windows.front = [6, 24, 41]
 windows.back = 3
-windows.wide = 7
+windows.wide = 8
 windows.low = 10
 windows.high = 17
 windows.paint = "silver"
-windows.panes = 4
+windows.panes = 3
 windows.posts = "iron"
+windows.reveal = "black"
 parapet = {paint = "wall"}
 
 [COM_00_10.annex]
@@ -404,12 +405,13 @@ windows.front = [14]
 windows.back = [8]
 windows.right = [16]
 windows.left = [6]
-windows.wide = 7
+windows.wide = 8
 windows.low = 7
 windows.high = 14
 windows.paint = "silver"
-windows.panes = 4
+windows.panes = 3
 windows.posts = "iron"
+windows.reveal = "black"
 parapet = {paint = "wall"}
 vents = {at = [2, 0], wide = 2, high = 3, paint = "silver"}
 

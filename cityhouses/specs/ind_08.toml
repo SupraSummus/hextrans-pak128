@@ -26,6 +26,7 @@ water_tower = {at = [-11, 9]}
 piping = {at = [-20, 18], ends = [[-24.5, 14, 22]]}
 piping_back = {ends = [[-24.5, 11, 40]]}
 turned = {at = [-24.5, 13]}
+turned_gallery = {at = [-11, 9]}
 crop = {at = [-24.5, 18]}
 
 [IND_08_31]
