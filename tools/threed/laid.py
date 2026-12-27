@@ -74,7 +74,7 @@ def tiles(fr: Frame, colour):
     def shader(wx, wy, sx, sy, wz):
         s, p = fr.local(wx, wy)
         k = 1 + 0.1 * cloud(s, p, 0.3)
-        k[courses(p, wz, 4.5)[1] > 0.65] *= 0.7
+        k[courses(p, wz, 3)[1] > 0.65] *= 0.75
         return speckled(colour, k, sx, sy)
     return pitched(shader)
 
