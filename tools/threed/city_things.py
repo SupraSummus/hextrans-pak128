@@ -372,20 +372,43 @@ def ribbed(fr: Frame, at, colour, n, line):
     return shader
 
 
+def starred(fr: Frame, at, colour, paint, z, r):
+    """Round, with four stars round it at `z`, `r` from the middle of each to
+    its points."""
+    colour, paint = np.array(colour, float), np.array(paint, float)
+    fifth = math.pi / 5
+    q = 0.4 * r * math.cos(fifth) - r, 0.4 * r * math.sin(fifth)
+
+    def shader(wx, wy, sx, sy, wz):
+        s, p = fr.local(wx, wy)
+        s, p = s - at[0], p - at[1]
+        u = (np.arctan2(p, s) % (math.pi / 2) - math.pi / 4) * np.hypot(s, p)
+        h = (wz - z) * PX / UP
+        turn = np.abs((np.arctan2(u, h) + fifth) % (2 * fifth) - fifth)
+        x, y = np.hypot(u, h) * (np.cos(turn), np.sin(turn))
+        on = q[0] * y - q[1] * (x - r) > 0
+        return np.where(on[:, None], paint, colour), np.ones(len(s), bool)
+    shader.wants_z = True
+    return shader
+
+
 def turned(model, fr: Frame, at, z, *, profile, paint=None, paints=None,
-           seams=0, seam=None, steel=False):
+           seams=0, seam=None, steel=False, star=None):
     """Round, as from a lathe: the rings `(wide, high)` of its `profile`,
     from the foot up, in one paint or in one between each two, with so many
-    `seams` of the paint `seam` up it.  A step straight out or in is
-    the underside of a part, or the top of one, which has it already."""
+    `seams` of the paint `seam` up it, or with stars of the paint `star` on
+    it where it is widest.  A step straight out or in is the underside of a
+    part, or the top of one, which has it already."""
+    wide, up = max(profile)
     for (w0, z0), (w1, z1), c in zip(
             profile, profile[1:], paints or [paint] * len(profile)):
         if z0 == z1:
             continue
         add_frustum(model, fr, *at, w0 / 2, w1 / 2, z + z0, z + z1, c, n=20,
                     material=METAL if steel else None,
-                    side_shader=ribbed(fr, at, c, seams, seam)
-                    if seams else None)
+                    side_shader=ribbed(fr, at, c, seams, seam) if seams
+                    else starred(fr, at, c, star, z + up, 0.3 * wide) if star
+                    else None)
 
 
 def water_tower(model, fr: Frame, at, z, *, wide, high, floor, paint, legs):
