@@ -243,52 +243,54 @@ def stirling_depot():
     dish and tracker farms share, and the field of the trough plant."""
     model, fr = Model(), ONE[0]
     slab = (128, 128, 126)
-    s0, s1, p0, p1 = -0.6, 0.32, -0.59, 0.68
+    s0, s1, p0, p1 = -0.53, 0.28, -0.52, 0.6
     add_block(model, fr, s0, s1, p0, p1, 0.0, 0.035, slab,
               top_shader=gravel(fr, (30, 28, 28)))
-    patch(model, fr, (0.33, 0.51, -0.6, -0.41), (146, 146, 146))
+    patch(model, fr, (0.29, 0.45, -0.53, -0.36), (146, 146, 146))
     # It is black between the tanks.
-    add_block(model, fr, -0.27, -0.07, -0.41, 0.56, 0.035, 0.33, (22, 18, 18))
-    for s in (0.08, -0.41):
-        for p in (-0.14, 0.41):
-            add_block(model, fr, s - 0.14, s + 0.14, p - 0.03, p + 0.03, 0.035,
-                      0.14, (40, 38, 38))
-        lying_tank(model, along(fr, s, 0.09, 90), 0.0, 0.0, 0.21, 0.92, 0.185,
-                   COPPER, n=20, shader=barrel(
-                       0.21, 0.185, COPPER))
-        ring = [(s + 0.189 * math.cos(a), 0.0, 0.21 + 0.189 * math.sin(a))
+    add_block(model, fr, -0.24, -0.06, -0.36, 0.49, 0.035, 0.29, (22, 18, 18))
+    high, r = 0.185, 0.162
+    for s in (0.07, -0.36):
+        for p in (-0.12, 0.36):
+            add_block(model, fr, s - 0.12, s + 0.12, p - 0.03, p + 0.03, 0.035,
+                      0.12, (40, 38, 38))
+        lying_tank(model, along(fr, s, 0.08, 90), 0.0, 0.0, high, 0.81, r,
+                   COPPER, n=20, shader=barrel(high, r, COPPER))
+        ring = [(s + (r + 0.004) * math.cos(a), 0.0,
+                 high + (r + 0.004) * math.sin(a))
                 for a in (math.pi * k / 10 for k in range(11))]
         limb(model, fr, ring, 0.016, (150, 108, 88))
     # Water runs over the tanks in a main and two branches.
-    rail, z = (156, 158, 158), 0.41
-    pipe(model, fr, ((0.28, -0.15, 0.03), (0.28, -0.15, z), (-0.53, -0.15, z),
-                     (-0.53, 0.63, z), (-0.53, 0.63, 0.03)), 0.024, rail)
-    pipe(model, fr, ((-0.16, -0.15, z), (-0.16, 0.63, z), (-0.16, 0.63, 0.03)),
+    rail, z = (156, 158, 158), 0.36
+    pipe(model, fr, ((0.245, -0.13, 0.03), (0.245, -0.13, z),
+                     (-0.465, -0.13, z), (-0.465, 0.55, z),
+                     (-0.465, 0.55, 0.03)), 0.024, rail)
+    pipe(model, fr, ((-0.14, -0.13, z), (-0.14, 0.55, z), (-0.14, 0.55, 0.03)),
          0.024, rail)
 
     # The railing leaves a gate at the left of the front.
-    run = [(s1, -0.36), (s1, p1), (s0, p1), (s0, p0), (s1, p0)]
+    run = [(s1, -0.32), (s1, p1), (s0, p1), (s0, p0), (s1, p0)]
     for (a, b), (c, d) in zip(run, run[1:]):
-        for h in (0.08, 0.24):
+        for h in (0.07, 0.21):
             limb(model, fr, [(a, b, h), (c, d, h)], 0.012, (186, 188, 188))
         n = round(math.dist((a, b), (c, d)) / 0.045)
         for k in range(n):
             t = k / n
             s, p = a + (c - a) * t, b + (d - b) * t
-            limb(model, fr, [(s, p, 0.03), (s, p, 0.26)], 0.015,
+            limb(model, fr, [(s, p, 0.03), (s, p, 0.23)], 0.015,
                  (186, 188, 188))
     for s, p in run:
-        street_lamp(model, fr, s, p, 0.42, a=90)
+        street_lamp(model, fr, s, p, 0.37, a=90)
 
     # The pump at the front and its drain.
     cream = (250, 238, 214)
-    lathe(model, fr, 0.56, 0.03, [(0.0, 0.07, cream), (0.23, 0.075, cream),
-                                  (0.245, 0.057, cream), (0.26, 0.0, cream)],
+    lathe(model, fr, 0.49, 0.03, [(0.0, 0.061, cream), (0.2, 0.066, cream),
+                                  (0.215, 0.05, cream), (0.23, 0.0, cream)],
           n=16)
-    pipe(model, fr, ((0.56, -0.13, 0.18), (0.56, 0.17, 0.12)), 0.062, cream,
+    pipe(model, fr, ((0.49, -0.11, 0.16), (0.49, 0.15, 0.105)), 0.054, cream,
          material=None)
-    pipe(model, fr, ((0.56, 0.17, 0.05), (0.56, 0.63, 0.05),
-                     (0.56, 0.63, 0.0)), 0.025, (150, 152, 146))
-    pipe(model, fr, ((0.56, -0.14, 0.17), (0.56, -0.18, 0.13),
-                     (0.56, -0.18, 0.0)), 0.025, (150, 152, 146))
+    pipe(model, fr, ((0.49, 0.15, 0.045), (0.49, 0.55, 0.045),
+                     (0.49, 0.55, 0.0)), 0.025, (150, 152, 146))
+    pipe(model, fr, ((0.49, -0.12, 0.15), (0.49, -0.16, 0.115),
+                     (0.49, -0.16, 0.0)), 0.025, (150, 152, 146))
     return model

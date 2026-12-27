@@ -45,7 +45,7 @@ from tools.threed.sites import Site, main
 from tools.threed.solids import (
     add_block, add_face, add_frustum, add_prism, add_solid, add_spheroid, ngon)
 from tools.threed.special_colours import LAMP_RED, LAMP_YELLOW
-from tools.threed.square_diff import View
+from tools.threed.square_diff import TILE, View
 from tools.threed.textures import (
     cloud, curtain, glazing, render_coat, seams, sheeting, water, weathered,
     yard)
@@ -810,21 +810,20 @@ def wind_turbine(phase):
 DISH, SHEETS = (-42, 46), (-33, 16)
 
 
-def sky(low, high, lean=0.3):
-    """Glass that mirrors the ground at its foot and the sky at the top, or
-    `lean` further to the right; `x` and `y` in halves of the dish."""
+def sky(low, high, lean=0.3, rise=0.7):
+    """Glass that mirrors the ground at its foot and the sky at the top, by
+    `rise`, and by `lean` to the right; `x` and `y` in halves of the dish."""
     low, high = np.array(low, float), np.array(high, float)
     return lambda x, y: low + (high - low) * np.clip(
-        0.55 + 0.7 * y + lean * x, 0, 1)[:, None]
+        0.55 + rise * y + lean * x, 0, 1)[:, None]
 
 
-def dotted(coat, n=11):
-    """Of many small mirrors, each with a piece of the sky of its own, round
-    an open hub."""
+def dotted(coat, n=12.5):
+    """Of many small mirrors in rows, each with a piece of the sky of its
+    own and dark between them, round an open hub."""
     def look(x, y):
-        grain = hash_noise01(*(np.floor((q + 2) * n).astype(np.uint32)
-                               for q in (x, y)))
-        k = np.interp(grain, (0, 0.1, 0.2, 0.7, 1), (0.1, 0.4, 0.85, 1.15, 1.7))
+        a, b = (np.floor((q + 2) * n).astype(np.uint32) for q in (x, y))
+        k = np.where((a + b) % 2, 1.0, 0.45) + 0.5 * hash_noise01(a, b)
         hub = np.hypot(x, y)
         k = np.where(hub < 0.13, 0.2, k)
         return coat(x, y) * k[:, None], (hub < 0.13) | (hub > 0.23)
@@ -918,12 +917,12 @@ BLUE = sky((62, 74, 88), (158, 156, 208))
 # field: where its collectors stand, then the rest of what `collector` takes
 COLLECTORS = {
     "SolarTrackerField": (FOUR, strips(), 0.27, 0.36, louvred(
-        sky((112, 122, 142), (232, 232, 268), -0.5)), 0.9,
+        sky((96, 112, 140), (244, 250, 285), -0.6, -0.15)), 0.9,
                           (214, 136, 32), (72, 76, 88), 1, SHEETS),
     "ThermalCollectorField": (FOUR, disc(), 0.265, 0.36, glazed(BLUE), 1.4,
                               (98, 98, 102), (62, 64, 76), 1),
     "ThermalTrackerField": (FOUR, disc(), 0.265, 0.36, dotted(
-        sky((86, 96, 108), (200, 198, 246), 0.0)), 0.0, DARK, DARK, 1),
+        sky((72, 84, 100), (212, 212, 250), 0.0)), 0.0, DARK, DARK, 1),
     "ParabolicDishField": (((-0.2, -0.3), (0.48, -0.3), (0.1, 0.36)), disc(),
                            0.27, 0.33, glazed(sky(
                                (142, 134, 148), (250, 248, 262))),
@@ -973,8 +972,11 @@ def bake_fields() -> None:
 def square_views():
     """Of the fields, for `tools.threed.square_diff`."""
     for name, stem in FIELDS.items():
+        # The depot is a building on its plot, the others fill the tile.
+        placed = (30.0, TILE) if name == "SolarDepot" \
+            else (45.0, math.sqrt(2))
         yield View(f"factories/powerplants/{stem}.dat/{name}",
-                   partial(field, name), 45.0, math.sqrt(2))
+                   partial(field, name), *placed)
 
 
 SITES = {

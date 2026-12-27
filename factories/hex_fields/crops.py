@@ -120,18 +120,12 @@ def within(outline, at: float):
     return (min(cut), max(cut)) if len(cut) == 2 else None
 
 
-def field(outline, rows: Frame, soil: Soil, plants: Plants | None) -> Model:
-    model = Model()
-    ground = soil_shader(rows, soil)
-    for k in range(1, len(outline) - 1, 2):
-        add_face(model, [(*outline[i % len(outline)], 0.0)
-                         for i in (0, k, k + 1, k + 2)],
-                 soil.light, outward=(0.0, 0.0, -1.0), shader=ground)
-    if plants is None:
-        return model
+def crop(model, outline, rows: Frame, plants: Plants) -> None:
+    """The rows of `plants` that stand inside the convex `outline`."""
     ring = [tuple(float(c) for c in rows.local(*q)) for q in outline]
-    lines = math.ceil(1.1 / PITCH)
-    for k in range(-lines, lines + 1):
+    across = [p for _, p in ring]
+    for k in range(math.ceil(min(across) / PITCH),
+                   math.floor(max(across) / PITCH) + 1):
         at = k * PITCH
         ends = within(ring, at)
         if ends is None or ends[1] - ends[0] < PITCH:
@@ -141,6 +135,17 @@ def field(outline, rows: Frame, soil: Soil, plants: Plants | None) -> Model:
                              (0.0, 0.0, plants.height, plants.height))],
                  plants.tip, material=LIT,
                  shader=plant_shader(rows, plants, k))
+
+
+def field(outline, rows: Frame, soil: Soil, plants: Plants | None) -> Model:
+    model = Model()
+    ground = soil_shader(rows, soil)
+    for k in range(1, len(outline) - 1, 2):
+        add_face(model, [(*outline[i % len(outline)], 0.0)
+                         for i in (0, k, k + 1, k + 2)],
+                 soil.light, outward=(0.0, 0.0, -1.0), shader=ground)
+    if plants:
+        crop(model, outline, rows, plants)
     return model
 
 
