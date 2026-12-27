@@ -74,11 +74,13 @@ Next move: let `-flatmap` in the engine's `simmain.cc` take the value over,
 and look at the lane in the bends there.
 
 **The houses of ships are flatter than drawn.**
-pak128 set dark decks and lit walls side by side,
-and painted the sunny side of a hull and a fin paler towards the top;
-ours have one shade a face.
-Next move: try the light of `aloft.sunlight` on ships
-and look at `Nordic_Heron` and `RMS_Baltic`.
+It is not the light: over all ships pak128's decks and walls
+are as bright against their paint as ours, within some hundredths,
+and the light of `aloft.sunlight` fits worse.
+What is missing is small: white railings along the decks,
+a pale edge round a roof, boats and vents.
+Next move: a `railing` round a deck as a word of `afloat.py`,
+tried on `Nordic_Heron` and `Rigoletto`.
 
 **Some firs are still closed cones.**
 `props.fir` draws a conifer as pak128 does,
