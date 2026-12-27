@@ -52,7 +52,7 @@ def concrete(speed):
     """The trough or the tube of the elevated track, on wall piers."""
     tier = ELEVATED[f"rail_{speed}_elevated"]
     trough, *tube, _ = tier.parts
-    pier = vd.Pier((0.08, 0.30), CONCRETE)
+    pier = vd.Pier((0.11, 0.30), CONCRETE, cut=0.04)
     deck = replace(tier, parts=(vd.Slab(0.05, CONCRETE.colour),))
     end = deck.plus(replace(trough, stands=True), *tube, pier)
     return br.Bridge(f"rail_{speed}_bridge", span=deck.plus(trough, *tube),
