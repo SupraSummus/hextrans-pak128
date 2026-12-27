@@ -10,12 +10,13 @@ from __future__ import annotations
 import numpy as np
 
 from tools.threed.building_kit import ground
+from tools.threed.laid import slates, slope
 from tools.threed.plot import gateway, limb, on_wall, sashes
 from tools.threed.props import along, person, pitched, plot_of
 from tools.threed.render import Model
 from tools.threed.solids import add_block, add_face
 from tools.threed.special_colours import WINDOW_LILAC
-from tools.threed.textures import cloud, flowers, masonry, roofing, yard
+from tools.threed.textures import cloud, flowers, masonry, yard
 from tools.threed.trees import MOUND, forked, ragged, tree
 
 DIMS = (1, 2)
@@ -105,11 +106,11 @@ def house(model):
         add_block(model, f, -0.1, 0.0, a, b, low, high, cream)
         sashes(model, f, "s", 0.0, (a / 2, b / 2), b - 0.02, low + 0.012,
                0.065, rows=1, glass=WINDOW_LILAC, frame=(70, 74, 140))
-        add_face(model, [f.world(0.03, a - 0.03, high),
-                         f.world(0.03, b + 0.03, high),
-                         f.world(-0.16, b, high + 0.05),
-                         f.world(-0.16, a, high + 0.05)], SLATE,
-                 outward=f.world(0, 0, 0), shader=roofing(f, SLATE))
+        slope(model, [f.world(0.03, a - 0.03, high),
+                      f.world(0.03, b + 0.03, high),
+                      f.world(-0.16, b, high + 0.05),
+                      f.world(-0.16, a, high + 0.05)], SLATE, slates,
+              inside=f.world(0, 0, 0))
     add_block(model, FR, 0.36, 0.42, -0.2, -0.14, 0.4, 0.6, (250, 214, 176))
     add_block(model, FR, 0.355, 0.425, -0.205, -0.135, 0.6, 0.63, (30, 26, 24))
 

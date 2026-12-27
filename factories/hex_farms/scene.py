@@ -21,6 +21,7 @@ from factories.hex_farms.parts import (
     ACROSS, DARK, DIMS, FR, HP, HS, PLOT, WHITE, barn_door, panes)
 from tools.threed.building_kit import add_beam, ground, wall_quad
 from tools.threed.hex_synth import hash_noise01
+from tools.threed.laid import tiles
 from tools.threed.panes import SomeLit
 from tools.threed.props import (
     along, motorcar, pitched, shrub, tractor, truck, wheel)
@@ -30,7 +31,7 @@ from tools.threed.sites import Site, main
 from tools.threed.solids import Frame, add_block, add_face, add_frustum
 from tools.threed.square_diff import sides
 from tools.threed.textures import (
-    flowers, masonry, render_coat, roofing, seams, sheeting, weathered, yard)
+    flowers, masonry, render_coat, seams, sheeting, weathered, yard)
 
 FACTORIES_DIR = Path(__file__).resolve().parent.parent
 
@@ -180,7 +181,7 @@ def manor(model):
 
     def wing(fr, *plan, eave=0.28, ridge=0.42, **kw):
         pitched(model, fr, *plan, eave, ridge, wall, roof, wall_colour=WHITE,
-                over=0.02, tiles=roofing, **kw)
+                over=0.02, tiles=tiles, **kw)
     glass, floors = (62, 66, 62), (0.05, 0.18)
     wing(FR, -1.22, -0.6, -1.22, -0.88, hip=0.17)     # the corner
     # Each wing in a frame of its own whose `s` runs along the ridge away

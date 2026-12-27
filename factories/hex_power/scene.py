@@ -31,6 +31,7 @@ from tools.threed.building import fade
 from tools.threed.building_kit import AMBIENT, add_beam, rewrite_images
 from tools.threed.factory_kit import lattice_tower, warning_lights
 from tools.threed.hex_synth import hash_noise01
+from tools.threed.laid import gravel
 from tools.threed.plot import (
     aerial, dome, gabled, gateway, lathe, limb, on_wall, pipe, sashes,
     wall_sign)
@@ -46,7 +47,7 @@ from tools.threed.solids import (
 from tools.threed.special_colours import LAMP_RED, LAMP_YELLOW
 from tools.threed.square_diff import View
 from tools.threed.textures import (
-    cloud, curtain, felt, glazing, masonry, render_coat, seams, sheeting, water,
+    cloud, curtain, glazing, masonry, render_coat, seams, sheeting, water,
     weathered, yard)
 
 POWER_DIR = Path(__file__).resolve().parent.parent / "powerplants"
@@ -160,7 +161,7 @@ def old_powerplant():
     for out, half, z in ((0.05, 0.225, 0.78), (0.08, 0.18, 0.72)):
         add_block(model, FR, 0.8, 0.855 + out, -0.13 - half, -0.13 + half, 0.0,
                   z, (176, 180, 168), side_shader=render_coat(
-                      FR, (196, 200, 186)), top_shader=felt(FR, TAR))
+                      FR, (196, 200, 186)), top_shader=gravel(FR, TAR))
     sashes(model, FR, "s", 0.935, (-0.13,), 0.17, 0.36, 0.3, cols=4, rows=6,
            glass=(44, 54, 56), frame=(150, 158, 156))
     sashes(model, FR, "s", 0.935, (-0.13,), 0.17, 0.0, 0.22, cols=2, rows=3,
@@ -226,7 +227,7 @@ def old_powerplant():
         add_block(model, FR, *r, 0.0, 0.045, TAR)
     for s in (-0.54, -0.29, -0.03):
         add_block(model, FR, s - 0.08, s + 0.08, -1.36, -1.24, 0.37, 0.45,
-                  (190, 184, 170), top_shader=felt(FR, (206, 200, 186)))
+                  (190, 184, 170), top_shader=gravel(FR, (206, 200, 186)))
     for s in (-0.71, -0.55, -0.1, 0.13):
         pipe(model, FR, ((s, -1.77, 0.1), (s, -1.77, 0.34)), 0.018,
              (110, 118, 120))
@@ -297,7 +298,7 @@ def boiler_house(model):
     s0, s1, p0, p1, z = -1.07, -0.49, -0.08, 0.73, 0.8
     add_block(model, fr, s0, s1, p0, p1, 0.0, z, BLOCKS,
               side_shader=masonry(fr, BLOCKS, h=0.05, w=0.2, vary=0.12),
-              top_shader=felt(fr, (206, 208, 222)))
+              top_shader=gravel(fr, (206, 208, 222)))
     for r in walls_of(s0, s1, p0, p1, 0.02):
         add_block(model, fr, *r, z, z + 0.02, (150, 150, 164))
     for r in ((-1.03, -0.68, 0.18, 0.32), (-1.03, -0.76, 0.43, 0.53)):
@@ -512,7 +513,7 @@ def geothermal():
     gabled(model, FR, -0.43, -0.19, -0.32, 0.4, 0.13, 0.19, pump,
            (214, 210, 200), ridge_on="p", over=0.02,
            coat=sheeting(FR, pump, pitch=0.09, depth=0.3),
-           tiles=felt)
+           tiles=gravel)
     for side, wall in (("p", -0.32), ("back p", 0.4)):
         on_wall(model, FR, side, wall, (-0.31,), 0.15, 0.0, 0.11,
                 (140, 138, 104))
@@ -537,7 +538,7 @@ def geothermal():
             continue
         s, q, w = 0.4, p + 0.12, 0.075
         add_block(model, FR, s - w, s + w, q - w, q + w, 0.0, 0.13,
-                  (196, 200, 200), top_shader=felt(FR, (170, 172, 166)))
+                  (196, 200, 200), top_shader=gravel(FR, (170, 172, 166)))
         on_wall(model, FR, "s", s + w, (q,), 0.09, 0.03, 0.1, (96, 100, 102))
         pipe(model, FR, ((s + w, q, 0.08), (0.66, q, 0.08), (0.66, q, 0.0)),
              0.03, (200, 202, 198))
@@ -591,7 +592,7 @@ def geothermal():
     hut = (226, 228, 222)
     for p in (-0.18, 0.13):
         gabled(model, FR, 1.49, 1.8, p, p + 0.19, 0.15, 0.17, hut,
-               (188, 190, 184), over=0.012, tiles=felt)
+               (188, 190, 184), over=0.012, tiles=gravel)
         on_wall(model, FR, "s", 1.8, (p + 0.095,), 0.06, 0.05, 0.1, DARK)
         on_wall(model, FR, "p", p, (1.56,), 0.08, 0.01, 0.11, (120, 124, 122))
     for k in range(9):
@@ -710,7 +711,7 @@ def solar_pond():
     rust = (176, 158, 140)
     add_block(model, fr, -0.29, -0.06, -1.24, -0.84, 0.0, 0.25, rust,
               side_shader=weathered(rust, (122, 100, 86), size=0.1),
-              top_shader=felt(fr, (146, 136, 124)))
+              top_shader=gravel(fr, (146, 136, 124)))
     lathe(model, fr, -0.17, -1.04, [(0.25, 0.1, (196, 104, 74)),
                                     (0.31, 0.1, (196, 104, 74))], n=18)
     add_frustum(model, fr, -0.17, -1.04, 0.082, 0.082, 0.31, 0.313,

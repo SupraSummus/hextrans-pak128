@@ -2,6 +2,7 @@
 frame, paving, bands round a house, an old motor car."""
 from __future__ import annotations
 
+from tools.threed.laid import slabs
 from tools.threed.plot import box, limb, on_wall, paved, plate
 from tools.threed.props import along, rect, wheels
 from tools.threed.render import LIT
@@ -24,13 +25,13 @@ def terrace(model, fr: Frame, q, z):
     """Paving on the plan rectangle `q`, `z` high."""
     add_face(model, [fr.world(s, p, z) for s, p in rect(*q)], PAVING,
              outward=fr.world(0, 0, z - 1),
-             shader=yard(fr, PAVING, setts=0.15, grain=0.1, blotch=0.08))
+             shader=yard(fr, PAVING, laid=slabs, blotch=0.08))
 
 
 def forecourt(model, fr: Frame, colour=PAVING, **kw):
     """The plot in large slabs; `kw` goes to `textures.yard`."""
     paved(model, fr, colour, **{
-        "setts": 0.155, "grain": 0.12, "blotch": 0.08, **kw})
+        "laid": slabs, "grain": 0.12, "blotch": 0.08, **kw})
 
 
 def pane(model, fr: Frame, side, wall, t, w, z0, z1, colour, off=0.01):

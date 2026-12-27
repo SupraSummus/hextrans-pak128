@@ -9,10 +9,11 @@ from __future__ import annotations
 import math
 from functools import partial
 
+from tools.threed.laid import gravel, shingles, slope
 from tools.threed.panes import SomeLit
 from tools.threed.plot import (
-    GLASS, LAWN, PLOT, SLATE, WHITE, arches, gabled, lathe, limb, on_wall,
-    palings, paved, platform, polished, railing, wall_sign)
+    GLASS, LAWN, PLOT, SETTS, SLATE, WHITE, arches, gabled, lathe, limb,
+    on_wall, palings, paved, platform, polished, railing, wall_sign)
 from tools.threed.props import (
     along, hedge, leafy, motorcar, pitched, rect, ring_solid, shade, shrub,
     steel_tank, truck, wheels)
@@ -23,8 +24,7 @@ from tools.threed.solids import (
 from tools.threed.special_colours import (
     LAMP_WHITE, LAMP_YELLOW, WINDOW, WINDOW_GREY, WINDOW_LILAC)
 from tools.threed.textures import (
-    felt, flowers, masonry, render_coat, roofing, seams, sheeting,
-    weathered, windows, yard)
+    flowers, masonry, render_coat, seams, sheeting, weathered, windows, yard)
 
 SIDES = ("s", "p", "back s", "back p")
 YELLOW = (236, 204, 20)
@@ -92,7 +92,7 @@ def mail_bike(model, fr: Frame, s, p, a=0.0):
 def booth(model, fr: Frame, s0, s1, p0, p1, h):
     """A concrete guard box with a window in each wall."""
     add_block(model, fr, s0, s1, p0, p1, 0.0, h, (206, 206, 196),
-              top_shader=felt(fr, (120, 116, 106)))
+              top_shader=gravel(fr, (120, 116, 106)))
     s, p = (s0 + s1) / 2, (p0 + p1) / 2
     for side, wall, at in zip(SIDES, (s1, p0, s0, p1), (p, s, p, s)):
         panes(model, fr, side, wall, (at,), 0.1, h * 0.5, h * 0.8,
@@ -148,18 +148,17 @@ def post_office(model, fr):
     mail cart; the front, with lamps and steps, faces away."""
     cream, stone, plinth = (250, 242, 196), (236, 236, 232), (190, 190, 188)
     glass, brown = (176, 166, 184), (110, 92, 92)
-    tiles, setts = (114, 98, 96), (150, 150, 148)
+    roof = (114, 98, 96)
     back = 0.37         # the front wall, on the far side
-    paved(model, fr, setts, setts=0.05, grain=0.3)
+    paved(model, fr, (150, 150, 148), **SETTS)
     coat = render_coat(fr, cream)
     for s0, s1, p0, p1, on in ((-0.54, -0.02, -0.56, back, "p"),
                                (-0.54, 0.56, -0.15, back, "s")):
         add_block(model, fr, s0 - 0.008, s1 + 0.008, p0 - 0.008, p1 + 0.008,
                   0.0, 0.1, plinth, side_shader=masonry(fr, plinth))
-        gabled(model, fr, s0, s1, p0, p1, 0.51, 0.8, cream, tiles,
+        gabled(model, fr, s0, s1, p0, p1, 0.51, 0.8, cream, roof,
                ridge_on=on, hip=0.26, coat=coat, over=0.025,
-               tiles=lambda f, c: roofing(f, c, course=0.03, tab=0.04,
-                                          vary=0.24))
+               tiles=shingles)
         for z0, z1 in ((0.27, 0.29), (0.45, 0.51)):
             add_block(model, fr, s0 - 0.01, s1 + 0.01, p0 - 0.01, p1 + 0.01,
                       z0, z1, stone)
@@ -200,7 +199,7 @@ def post_office(model, fr):
     for s, p, a in ((-0.36, -0.46, -90), (-0.44, -0.2, 180),
                     (-0.44, 0.1, 180), (0.46, 0.13, 0), (-0.2, 0.27, 90),
                     (0.2, 0.27, 90)):
-        dormer(model, fr, s, p, 0.6, a, glass, tiles, w=0.08, h=0.07,
+        dormer(model, fr, s, p, 0.6, a, glass, roof, w=0.08, h=0.07,
                depth=0.16, glass=glass, frame=glass)
     for k in range(3):
         mail_bike(model, fr, 0.1 + 0.02 * k, -0.45 + 0.09 * k, 10)
@@ -223,7 +222,7 @@ def modern_post_office(model, fr):
     glass, h = (130, 160, 144), 0.57
     slot = SomeLit(0.5, (186, 170, 202), WINDOW_LILAC)
     roof = (202, 202, 202)
-    paved(model, fr, (168, 168, 168), setts=0.05, grain=0.3)
+    paved(model, fr, (168, 168, 168), **SETTS)
     s0, s1, p0, p1, r = -0.57, 0.57, -0.56, 0.41, 0.36
     arc = [(s0 + r - r * math.cos(a), p1 - r + r * math.sin(a))
            for a in (math.pi / 2 * k / 6 for k in range(7))]
@@ -246,7 +245,7 @@ def modern_post_office(model, fr):
     # corner sees all of the outline.
     k = outline.index((-0.01, -0.16))
     fan = outline[k:] + outline[:k]
-    add_prism(model, fr, fan, 0.0, h, dark, top_shader=felt(fr, roof),
+    add_prism(model, fr, fan, 0.0, h, dark, top_shader=gravel(fr, roof),
               side_color=grey, side_shader=render_coat(fr, grey, stain=0.05))
     wide, inner = grown(0.012), grown(-0.045)
     for i in range(len(outline)):
@@ -420,7 +419,7 @@ def bulk(model, fr):
     legs over the lane of the lorries, a loader and a belt behind it."""
     blue, orange, green = (166, 206, 250), (255, 112, 30), (0, 186, 0)
     belt = (18, 112, 112)
-    paved(model, fr, (156, 164, 144), setts=0.045, grain=0.5,
+    paved(model, fr, (156, 164, 144), **SETTS,
           zones=[(-0.5, 0.42, -0.12, 0.5, (100, 100, 100))])
     wall = (244, 140, 124)
     for s0, s1, p0, p1 in ((-0.62, -0.58, -0.16, 0.62),
@@ -470,7 +469,7 @@ def bulk(model, fr):
 def car_park(model, fr):
     """Six cars inside a palisade under lamps, a hut at the gate."""
     pale = (212, 212, 212)
-    paved(model, fr, (138, 146, 128), setts=0.045, grain=0.5)
+    paved(model, fr, (138, 146, 128), **SETTS)
     for (s, p), colour in zip(
             ((s, p) for s in (-0.35, -0.02, 0.31) for p in (-0.28, 0.2)),
             ((226, 208, 144), (186, 98, 84), (40, 92, 130), (176, 62, 140),
@@ -637,8 +636,7 @@ def gas(model, fr):
         add_block(model, fr, *box, 0.0, 0.27, grey,
                   side_shader=render_coat(fr, grey, stain=0.25))
     add_block(model, fr, s0 - 0.01, s1 + 0.01, p0 - 0.01, p1 + 0.01, 0.27,
-              0.3, grey, top_shader=felt(fr, (128, 124, 114),
-                                         patch=0.12))
+              0.3, grey, top_shader=gravel(fr, (128, 124, 114)))
     panes(model, fr, "s", s1, (0.28,), 0.1, 0.17, 0.22, glass=(40, 42, 42),
           frame=grey)
     for s, p in ((0.26, 0.3), (0.38, 0.3)):
@@ -661,8 +659,7 @@ def goods(model, fr):
         for p0, p1, up in ((-0.59, 0.0, 0.0), (0.0, 0.59, 0.01)):
             gabled(model, fr, s0, s1, p0, p1, 0.26 + up, 0.35 + up, board, tin,
                    ridge_on="p", coat=coat, over=0.02,
-                   tiles=lambda f, c: roofing(f, c, course=0.045, tab=0.045,
-                                              vary=0.4))
+                   tiles=shingles)
             mid, end = (s0 + s1) / 2, (p0 + p1) / 2
             for s, p, h in ((mid - 0.08, end + 0.22, 0.4),
                             (mid + 0.12, end + 0.15, 0.4),
@@ -675,10 +672,10 @@ def goods(model, fr):
                     (98, 98, 90))
     # The verandah: a lean-to on posts over a low dock.
     for p0, p1, up in ((-0.59, 0.0, 0.0), (0.0, 0.59, 0.01)):
-        ring_solid(model, fr, rect(0.42, 0.6, p0, p1), 0.21 + up,
-                   rect(0.42, 0.42001, p0, p1), 0.3 + up, tin,
-                   side_shader=roofing(along(fr, 0.42, 0, 90), tin,
-                                       course=0.045, tab=0.045, vary=0.4))
+        slope(model, [fr.world(s, p, z + up) for s, p, z in (
+                (0.6, p0, 0.21), (0.6, p1, 0.21), (0.42, p1, 0.3),
+                (0.42, p0, 0.3))],
+            tin, shingles, inside=fr.world(0.42, p0, 0.0))
         for k in range(4):
             p = p0 + 0.02 + (p1 - p0 - 0.04) * k / 3
             limb(model, fr, [(0.585, p, 0), (0.585, p, 0.22 + up)], 0.016,
@@ -701,7 +698,7 @@ def modern_warehouse(model, fr):
     w, top = 0.57, 0.64
     add_block(model, fr, -w, w, -w, w, z, 0.59, wall,
               side_shader=render_coat(fr, wall),
-              top_shader=felt(fr, (186, 182, 176)))
+              top_shader=gravel(fr, (186, 182, 176)))
     t = 0.03
     for box in ((-w, w, -w, t - w), (-w, w, w - t, w), (-w, t - w, -w, w),
                 (w - t, w, -w, w)):

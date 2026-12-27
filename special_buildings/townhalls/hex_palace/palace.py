@@ -74,7 +74,7 @@ def grounds():
         [(0.44, -1.25), (0.19, -0.98), (0.06, -0.97), (-1.12, -0.97),
          (-1.12, 0.76), (-1.0, 1.06), (-1.25, 1.25), (-1.25, -1.25)])
     layers = [(area([(-E, -E), (E, -E), (E, E), (-E, E)]),
-               yard(FR, PATH, setts=0.045, grain=0.3))]
+               yard(FR, PATH, grain=0.3))]
     for ring in lawns:
         layers += [(area(ring), yard(FR, LAWN, blotch=0.5, grain=0.4)),
                    (band(ring, 0.028, closed=True), yard(FR, KERB))]

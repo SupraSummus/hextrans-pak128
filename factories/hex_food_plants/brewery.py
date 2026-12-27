@@ -9,6 +9,7 @@ import numpy as np
 
 from tools.threed.building_kit import ground
 from tools.threed.hex_synth import hash_noise01
+from tools.threed.laid import shingles
 from tools.threed.plot import (
     arches, box, gabled, gateway, lathe, limb, on_wall, pipe, plate, sashes,
     wall_sign)
@@ -18,7 +19,7 @@ from tools.threed.shaders import speckle_shader
 from tools.threed.solids import (
     add_block, add_frustum, add_solid, add_spheroid)
 from tools.threed.textures import (
-    cloud, masonry, render_coat, roofing, seams, sheeting, weathered, yard)
+    cloud, masonry, render_coat, seams, sheeting, weathered, yard)
 
 DIMS = (4, 4)
 # The original's square.
@@ -41,8 +42,8 @@ EAVE, RIDGE = 0.5, 0.76
 
 
 def yard_paint():
-    """Setts in clouds of wear, coal about the silos."""
-    base = yard(FR, YARD, blotch=0.42, grain=0.08, setts=0.09, zones=(
+    """Clouds of wear, coal about the silos."""
+    base = yard(FR, YARD, blotch=0.42, grain=0.08, zones=(
         (1.3, E, -E, -0.55, (34, 40, 48)),))
     coal = yard(FR, (40, 48, 58), blotch=0.3, grain=1.4)
 
@@ -66,8 +67,7 @@ def tiled(model, s0, s1, p0, p1, ridge_on):
     """A limewashed hall under a pitched roof of clay tiles."""
     gabled(model, FR, s0, s1, p0, p1, EAVE, RIDGE, LIME, TILES,
            ridge_on=ridge_on, coat=render_coat(FR, LIME, stain=0.03),
-           over=0.012, tiles=lambda fr, c: roofing(fr, c, course=0.03,
-                                                   tab=0.04, vary=0.28))
+           over=0.012, tiles=shingles)
 
 
 def tower(model):

@@ -25,8 +25,9 @@ import numpy as np
 from special_buildings.hex_city_sights import (
     court, elementary, high_school, high_school_2, radiant)
 from tools.threed.building_kit import add_beam, ground, wall_quad
+from tools.threed.laid import gravel, hipped, slates, smooth, tiles
 from tools.threed.panes import SomeLit
-from tools.threed.plot import on_wall
+from tools.threed.plot import COBBLE, SETTS, on_wall
 from tools.threed.props import (
     along, fir, flat_block, hedge, lantern, leafy, motorcar, person, pitched,
     plot_of, poplar, rect, ring_solid, shade, shrub, turned_frame, vaulted,
@@ -42,13 +43,12 @@ from tools.threed.special_colours import (
     LAMP_YELLOW, WINDOW, WINDOW_LILAC)
 from tools.threed.square_diff import sides
 from tools.threed.textures import (
-    curtain, felt, glazing, masonry, render_coat, roofing, seams, sheeting,
-    stripes, windows, yard)
+    curtain, glazing, masonry, render_coat, seams, sheeting, windows,
+    yard)
 
 SPECIAL_DIR = Path(__file__).resolve().parent.parent
 
 GRASS = (94, 134, 58)
-COBBLE = (158, 154, 144)
 PANES = (58, 74, 104)
 WHITE = (234, 232, 226)
 SLATE = (82, 90, 96)
@@ -120,13 +120,13 @@ def lean_to(model, fr, s0, s1, p0, p1, za, zb, wall, roof, *, over=0.07):
     slope = over * (zb - za) / (s1 - s0)
     side = along(fr, 0, 0, 90)
     add_roof(model, side, p0 - over, p1 + over, -s1 - over, -s0 + over,
-             zb + slope, za - slope, 0.025, roof, shader=felt(fr, roof))
+             zb + slope, za - slope, 0.025, roof, shader=gravel(fr, roof))
 
 
 def firestation():
     model = Model()
     fr = FIRE
-    ground(model, FIRE_PLOT, yard(fr, (128, 136, 116), grain=0.3, zones=(
+    ground(model, FIRE_PLOT, yard(fr, COBBLE, **SETTS, zones=(
         (0.15, 1.24, 0.19, 0.6, (152, 142, 118)),
         (0.15, 1.24, 0.19, 0.4, (136, 102, 106)),
         (-0.42, -0.16, -0.6, 0.3, (172, 140, 124)),
@@ -209,7 +209,7 @@ def firestation():
               (30, 110, 66), (-1, 0))
     steps(model, fr, s1, s1 + 0.12, 0.26, 0.46, 0.05, (120, 84, 78), n=3)
     ring_solid(model, fr, rect(s0 - 0.07, s1 + 0.07, q0 - 0.07, q1 + 0.07), 1.3,
-               [(ms, mq)] * 4, 1.47, blue, side_shader=felt(fr, blue))
+               [(ms, mq)] * 4, 1.47, blue, side_shader=smooth(fr, blue))
     add_block(model, fr, s0 - 0.07, s1 + 0.07, q0 - 0.07, q1 + 0.07, 1.28, 1.3,
               shade(blue, 0.8))
     person(model, fr, -0.25, -0.2, k=0)
@@ -228,7 +228,6 @@ def library():
         (-1.1, 0.5, -0.12, 0.22, lane), (-0.75, -0.45, -0.7, 0.0, lane))))
     cream, white = (312, 270, 238), (312, 288, 271)
     s0, s1, w = 0.51, 1.21, 1.21
-    side = along(fr, 0, 0, 90)
     # Slits below, the arcade of the reading room above, a low hipped roof.
     add_block(model, fr, s0, s1, -w, w, 0.0, 0.26, white,
               side_shader=render_coat(fr, white, stain=0.04))
@@ -236,9 +235,9 @@ def library():
               side_shader=render_coat(fr, cream, stain=0.04))
     cornice(model, fr, s0, s1, -w, w, 0.25, WHITE, out=0.012, h=0.02)
     cornice(model, fr, s0, s1, -w, w, 0.53, (226, 230, 232), out=0.03, h=0.025)
-    ring_solid(model, fr, rect(s0, s1, -w, w), 0.55,
-               rect(s0 + 0.34, s1 - 0.34, -w + 0.34, w - 0.34), 0.73, SLATE,
-               side_shader=roofing(side, (112, 120, 120)))
+    hipped(model, [fr.world(*q, 0.55) for q in rect(s0, s1, -w, w)],
+           [fr.world(*q, 0.73) for q in rect(s0 + 0.35, s1 - 0.35, -w + 0.35,
+                                             w - 0.35)], SLATE, slates)
     mid = (s0 + s1) / 2
     for deg, s, p, n, length in ((0, s1, 0, 14, 2 * w), (180, s0, 0, 14, 2 * w),
                                  (90, mid, w, 4, s1 - s0),
@@ -324,11 +323,11 @@ def raised_arch(model, fr, a, b, inward, z0, z1, colour, surround):
 def church_05():
     model = Model()
     fr, hs, hp = P22
-    pink, cobble = (150, 116, 110), (130, 138, 116)
+    pink = (150, 116, 110)
     lawn = (108, 138, 58)
     zebra = [(1.02, q, 1.24, q, 0.045, (190, 188, 176))
              for q in np.arange(-1.0, -0.3, 0.13)]
-    ground(model, P22, yard(fr, cobble, grain=0.3, setts=0.05, zones=(
+    ground(model, P22, yard(fr, COBBLE, **SETTS, zones=(
         (-1.25, 1.12, 0.17, 0.42, pink), (-1.25, 1.12, 0.42, 1.25, lawn),
         (-0.25, 0.0, 0.42, 1.25, pink), (0.2, 0.62, 0.53, 0.97, (166, 166, 156))),
         discs=[(-0.7, q, 0.24, (54, 104, 214)) for q in (0.55, 0.8, 1.02)],
@@ -407,7 +406,7 @@ def church_05():
         add_block(model, fr, *a, 0.73, 0.8, (172, 64, 68))
     grey = (120, 110, 114)
     add_roof(model, fr, -0.88, 0.1, -0.18, 0.17, 0.5, 0.42, 0.018, grey,
-             shader=felt(fr, grey))
+             shader=gravel(fr, grey))
     for s in np.linspace(-0.86, 0.06, 6):
         add_beam(model, fr.world(s, 0.15, 0), fr.world(s, 0.15, 0.42), 0.02, iron)
     # The garden: a kiosk between hedges, a red bridge over the pond.
@@ -494,7 +493,7 @@ def sacred_heart():
                side_shader=glazing(fr, rim, (108, 108, 136), s=0.15, p=0.15,
                                    w=0.1), material=GLASS)
     ring_solid(model, fr, inner, top, inner, top + 0.024, buff,
-               top_shader=felt(fr, buff))
+               top_shader=gravel(fr, buff))
     # The two tall doors fill the front, a wicket at their foot.
     face = along(fr, s1, (p0 + p1) / 2, 0)
     for a, b, z0, z1 in ((-0.35, -0.335, 0.0, 0.6), (0.335, 0.35, 0.0, 0.6),
@@ -579,7 +578,7 @@ def museum():
     fr, hs, hp = P22
     slate, dirt = (104, 96, 104), (132, 122, 108)
     ground(model, P22, yard(
-        fr, (134, 142, 124), grain=0.4, setts=0.05, zones=(
+        fr, COBBLE, **SETTS, zones=(
             (-0.85, 0.3, -0.95, 0.8, (106, 126, 48)),
             (0.3, 1.0, -1.0, -0.8, dirt), (1.0, 1.12, -0.95, 0.95, slate),
             (0.3, 1.0, 0.67, 1.0, (52, 76, 34)))))
@@ -644,11 +643,13 @@ def pavilion(model, fr, half_s, half_p, red, trim):
         for p in walls[2:]:
             add_block(model, fr, s - 0.015, s + 0.015, p - 0.015, p + 0.015, 0.0,
                       eave, trim)
-    ring_solid(model, fr, rect(-half_s - 0.04, half_s + 0.04, -half_p - 0.035,
-                               half_p + 0.035), eave,
-               rect(-0.15, 0.15, -0.15, 0.15), deck, red,
-               side_shader=stripes(along(fr, 0, 0, 45), red, shade(red, 0.88),
-                                   pitch=0.04))
+    hipped(model, *([fr.world(s, p, z) for s, p in rect(*q)] for z, q in (
+        (eave, (-half_s - 0.04, half_s + 0.04, -half_p - 0.035,
+                half_p + 0.035)),
+        (deck, (-0.15, 0.15, -0.15, 0.15)))), red, tiles)
+    add_face(model, [fr.world(s, p, deck) for s, p in
+                     rect(-0.15, 0.15, -0.15, 0.15)], red,
+             outward=fr.world(0, 0, -1))
     for deg in (0, 90, 180, -90):
         f = along(along(fr, 0, 0, deg), half_p if deg % 180 else half_s, 0)
         for z in (0.04, 0.2):

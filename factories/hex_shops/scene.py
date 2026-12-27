@@ -21,6 +21,7 @@ import numpy as np
 from factories.hex_shops import builders, dealer, fuel, mall, store, waste
 from tools.threed.building_kit import apron, ground
 from tools.threed.hex_synth import hash_noise01
+from tools.threed.laid import gravel
 from tools.threed.plot import (
     box, edges, gabled, gateway, lathe, limb, on_wall, plate, wall_sign)
 from tools.threed.props import (
@@ -34,8 +35,7 @@ from tools.threed.solids import (
 from tools.threed.special_colours import (
     LAMPS, LAMP_GREEN, LAMP_WHITE, LAMP_YELLOW, WINDOW)
 from tools.threed.square_diff import sides
-from tools.threed.textures import (
-    felt, foliage, masonry, render_coat, seams, yard)
+from tools.threed.textures import foliage, masonry, render_coat, seams, yard
 
 FACTORIES_DIR = Path(__file__).resolve().parent.parent
 
@@ -132,7 +132,7 @@ def green_station():
     # The forecourt roof, its rim lit green, lamps and their wires on it.
     c0, c1, low, top = s1, 0.455, 0.27, 0.315
     add_block(model, FR, c0, c1 - 0.004, -0.416, 0.416, low, top,
-              (134, 134, 134), top_shader=felt(FR, (134, 134, 134)))
+              (134, 134, 134), top_shader=gravel(FR, (134, 134, 134)))
     for off, z0, z1, colour in ((0.0, low, top, LIME),
                                 (0.004, low + 0.014, top - 0.014, LEMON)):
         for side, wall, a, b in (("s", c1, -0.42, 0.42), ("p", -0.42, c0, c1),
@@ -366,7 +366,7 @@ def fried_chicken(phase, snow=False):
     coat = render_coat(FR, PLASTER)
     for ring in (hall, rect(back, s0, 0.08, p1)):
         add_prism(model, FR, ring, 0.0, 0.27, PLASTER, side_shader=coat,
-                  top_shader=felt(FR, SOIL))
+                  top_shader=gravel(FR, SOIL))
     strip(model, ell, 0.27, 0.3, PLASTER, 0.0, 0.03)
     strip(model, ell, 0.035, 0.055, (190, 22, 22), 0.005)
     strip(model, ell, 0.205, 0.265, (190, 22, 22), 0.005)
@@ -374,7 +374,7 @@ def fried_chicken(phase, snow=False):
     t0, q0, top = 0.735, 0.1, 0.52
     tower = [(t0, q0), (s1, q0), *corner, (t0, p1)]
     add_prism(model, FR, tower, 0.27, top - 0.03, PLASTER, side_shader=coat,
-              top_shader=felt(FR, SOIL))
+              top_shader=gravel(FR, SOIL))
     strip(model, tower, top - 0.03, top, PLASTER, 0.0, 0.03)
     limb(model, FR, [(0.93, 0.32, top - 0.03), (0.93, 0.32, top + 0.03)], 0.03,
          (190, 190, 186))

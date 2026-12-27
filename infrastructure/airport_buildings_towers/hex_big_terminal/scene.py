@@ -16,13 +16,14 @@ from pathlib import Path
 import numpy as np
 
 from tools.threed.building_kit import add_beam, ground
+from tools.threed.laid import smooth, slabs
 from tools.threed.plot import limb
 from tools.threed.props import along, rect, ring_solid, shade, turned_frame
 from tools.threed.render import Model, hash_noise01
 from tools.threed.sites import Site, main
 from tools.threed.solids import add_block, add_face, add_solid
 from tools.threed.special_colours import GREYS, LAMP_YELLOW
-from tools.threed.textures import curtain, felt, masonry, yard
+from tools.threed.textures import curtain, masonry, yard
 
 AIRPORT_DIR = Path(__file__).resolve().parent.parent
 
@@ -177,7 +178,7 @@ def lantern_hall(model, fr):
                              fr.world(*hi[j], z1), fr.world(*hi[i], z1)],
                      ROOF if z0 > z + 0.1 else shade(ROOF, 0.55),
                      outward=fr.world(0, 0, 0),
-                     shader=felt(fr, ROOF) if z0 > z + 0.1 else None)
+                     shader=smooth(fr, ROOF) if z0 > z + 0.1 else None)
     for k in range(5):
         p = -0.8 + 0.4 * k
         for side in (-1, 1):
@@ -237,7 +238,7 @@ def bus_stop(model, fr, s, p):
 def terminal():
     model = Model()
     fr, hs, hp = P33
-    ground(model, P33, yard(fr, (222, 216, 206), setts=0.1, blotch=0.08))
+    ground(model, P33, yard(fr, (222, 216, 206), laid=slabs, blotch=0.08))
     galleries(model, fr)
     rim(model, fr)
     roof(model, fr)

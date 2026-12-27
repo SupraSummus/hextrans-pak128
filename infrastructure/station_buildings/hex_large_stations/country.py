@@ -15,6 +15,7 @@ import math
 import numpy as np
 
 from tools.threed.building import SQRT3, footprint
+from tools.threed.laid import shingles, slabs, slates
 from tools.threed.plot import (
     arches, gateway, lathe, limb, on_wall, sashes)
 from tools.threed.props import (
@@ -23,7 +24,7 @@ from tools.threed.render import Model
 from tools.threed.solids import (
     add_block, add_face, add_prism, add_roof, add_solid)
 from tools.threed.special_colours import LAMP_YELLOW
-from tools.threed.textures import masonry, roofing, sheeting, yard
+from tools.threed.textures import masonry, sheeting, yard
 
 from .slab import TILE, slab
 
@@ -40,11 +41,6 @@ CLAY = (178, 108, 72)
 SPIRE = (166, 92, 56)
 IRON = (34, 96, 92)
 LEADED = dict(glass=(116, 116, 116), frame=(206, 206, 208))
-
-
-def tiles(fr, colour):
-    """Pantiles, no two alike."""
-    return roofing(fr, colour, course=0.03, tab=0.02, vary=0.4)
 
 
 def lamp(model, fr, s, p, z=DECK, h=0.24, *, cap=(16, 110, 148),
@@ -94,7 +90,7 @@ def goods_shed(model, fr, p0, p1, door_at):
     boards = sheeting(fr, OCHRE, pitch=0.1, depth=0.24)
     s0, s1, top = -0.37, 0.25, 0.26
     pitched(model, fr, s0, s1, p0, p1, top, top + 0.11, boards, CLAY, z0=DECK,
-            wall_colour=OCHRE, over=0.035, tiles=tiles)
+            wall_colour=OCHRE, over=0.035, tiles=shingles)
     gateway(model, fr, "s", s1, door_at, 0.075, 0.24,
             leaf=(62, 46, 36), frame=(120, 84, 52))
     on_wall(model, fr, "s", s1, [door_at + 0.075], 0.022, 0.21, 0.235,
@@ -110,11 +106,11 @@ def victorian(square=False):
     model = Model()
     platform = turned_frame(PAIR, 120)
     slab(model, platform, footprint(PAIR), DECK, (188, 186, 178), yard(
-        platform, (164, 158, 164), setts=0.075, grain=0.06, blotch=0.1),
+        platform, (164, 158, 164), laid=slabs, grain=0.06, blotch=0.1),
         plot=PLOT if square else None)
     fr = along(platform, 0.0, 0.0 if square else -0.25)
     coat = masonry(fr, OCHRE, h=0.055, w=0.05, vary=0.24, joint=0.96)
-    kw = dict(z0=DECK, wall_colour=OCHRE, tiles=tiles)
+    kw = dict(z0=DECK, wall_colour=OCHRE, tiles=shingles)
 
     # The hall, its ridge along the platform, and the wing across it.
     s0, s1, p0, p1, eave, ridge = -0.44, 0.25, -0.86, 0.74, 0.49, 0.86
@@ -226,10 +222,6 @@ SASH = dict(glass=(186, 196, 186), frame=(150, 74, 26))
 POST = (134, 130, 112)
 
 
-def slates(fr, colour):
-    return roofing(fr, colour, course=0.045, tab=0.3, vary=0.1)
-
-
 def trailer(model, fr, s, p, length, colour, *, cab):
     """A box trailer along `p` on red bogies, its engine towards `-p`."""
     f = along(fr, s, p, -90)        # drives towards `-p`
@@ -251,7 +243,7 @@ def cunnersdorf(square=False):
     model = Model()
     fr = turned_frame(PAIR, 120)
     slab(model, fr, footprint(PAIR), 0.0, (160, 155, 153), yard(
-        fr, (160, 155, 153), setts=0.12, blotch=0.16, grain=0.12),
+        fr, (160, 155, 153), laid=slabs, blotch=0.16, grain=0.12),
         plot=PLOT if square else None)
     # What stands on a tile of the original keeps its place on the hex.
     apart = 0.0 if square else SQRT3 / 2 - TILE / 2
@@ -303,7 +295,7 @@ def cunnersdorf(square=False):
     deck, q0, q1 = 0.07, 0.0, 1.24
     add_prism(model, b, [(-0.14, q0), (0.62, q0), (0.62, q1), (-0.14, q1)],
               0.0, deck, (92, 90, 92), top_shader=yard(
-                  b, (122, 120, 118), setts=0.09, blotch=0.3, grain=0.2))
+                  b, (122, 120, 118), laid=slabs, blotch=0.3))
     add_block(model, b, 0.44, 0.625, q1 - 0.2, q1 + 0.006, deck, deck + 0.004,
               (150, 146, 144))
     t0, t1, u0, u1 = -0.12, 0.44, 0.05, 1.02
@@ -318,7 +310,7 @@ def cunnersdorf(square=False):
     over = (u0 - 0.03, u1 + 0.08)
     for q, z in ((-0.61, eave), (0.17, 0.32)):
         add_roof(model, f, *over, q, -mid, z, ridge, 0.018, SLATE,
-                 shader=slates(along(f, 0, -mid), SLATE))
+                 shader=slates(along(f, 0, q), SLATE))
     for p in (0.07, 0.55, 1.06):
         add_block(model, b, 0.565, 0.595, p - 0.015, p + 0.015, deck, eave,
                   POST)

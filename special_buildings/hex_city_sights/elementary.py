@@ -4,15 +4,16 @@ one, each with its playground."""
 from __future__ import annotations
 
 from tools.threed.building_kit import ground
-from tools.threed.plot import box, gabled, lathe, limb, on_wall, palings, plate
+from tools.threed.laid import slope, shingles
+from tools.threed.plot import (
+    COBBLE, SETTS, box, gabled, lathe, limb, on_wall, palings, plate)
 from tools.threed.props import (
     along, cypress, hedge, leafy, motorcar, plot_of, shrub)
 from tools.threed.render import LIT, Model
-from tools.threed.solids import (
-    add_block, add_face, add_solid, add_spheroid)
+from tools.threed.solids import add_block, add_solid, add_spheroid
 from tools.threed.special_colours import LAMP_YELLOW, WINDOW, WINDOW_LILAC
 from tools.threed.textures import (
-    flowers, masonry, roofing, sheeting, trail, weathered, yard)
+    flowers, masonry, sheeting, trail, weathered, yard)
 
 PLOTS = {1: plot_of((3, 2), (120, 1.24, 1.86)),
          2: plot_of((2, 2), (120, 1.24, 1.24))}
@@ -187,16 +188,6 @@ def casement(model, side, wall, at, z, h, w=0.09):
                       else (134, 160, 160), off=0.01)
 
 
-def tiled(model, ring, colour, fr=TALL):
-    """One slope of the roof through `(s, p, z)` points."""
-    under = fr.world(MID, 0, 0)
-    tiles = roofing(fr, colour, course=0.03, tab=0.03, vary=0.45)
-    q = [fr.world(*v) for v in ring]
-    for i in range(1, len(q) - 1, 2):
-        add_face(model, [q[0], q[i], q[i + 1], q[min(i + 2, len(q) - 1)]],
-                 colour, outward=under, shader=tiles)
-
-
 def red_house(model):
     fr = TALL
     brick = masonry(fr, RED_BRICK, h=0.028, w=0.06, vary=0.3)
@@ -240,10 +231,13 @@ def red_house(model):
     low, high = EAVE - 0.01, RIDGE
     dark = (72, 44, 32)
     add_block(model, fr, a, b, c, d, low - 0.045, low, dark, side_color=dark)
-    tiled(model, [(b, c, low), (b, d, low), (MID, e, high), (MID, -e, high)], TILE)
-    tiled(model, [(a, d, low), (a, c, low), (MID, -e, high), (MID, e, high)], TILE)
-    tiled(model, [(b, d, low), (a, d, low), (MID, e, high)], TILE)
-    tiled(model, [(a, c, low), (b, c, low), (MID, -e, high)], TILE)
+    for ring in (
+            [(b, c, low), (b, d, low), (MID, e, high), (MID, -e, high)],
+            [(a, d, low), (a, c, low), (MID, -e, high), (MID, e, high)],
+            [(b, d, low), (a, d, low), (MID, e, high)],
+            [(a, c, low), (b, c, low), (MID, -e, high)]):
+        slope(model, [fr.world(*v) for v in ring], TILE, shingles,
+              inside=fr.world(MID, 0, 0))
     ink = (70, 60, 58)
     limb(model, fr, [(MID, -e, high), (MID, e, high)], 0.02, ink)
     for s, p in ((a, c), (a, d), (b, c), (b, d)):
@@ -342,8 +336,8 @@ def playground(model):
 def elementary_2():
     model = Model()
     fr = TALL
-    cobble, rust = (150, 158, 142), (126, 82, 78)
-    ground(model, PLOTS[2], yard(fr, cobble, blotch=0.12, grain=0.6, zones=(
+    rust = (126, 82, 78)
+    ground(model, PLOTS[2], yard(fr, COBBLE, **SETTS, zones=(
         (-1.12, 1.03, -1.16, 1.12, (108, 152, 64)),
         (0.08, 1.0, -1.14, 1.04, rust), (-1.12, -0.84, -1.16, 1.12, (38, 74, 14)),
         (0.18, 0.95, -0.57, -0.5, (20, 62, 158)),

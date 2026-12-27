@@ -9,6 +9,7 @@ from __future__ import annotations
 import math
 
 from tools.threed.building_kit import ground
+from tools.threed.laid import gravel, slabs, shingles
 from tools.threed.panes import SomeLit
 from tools.threed.plot import gateway, limb, on_wall, sashes, wall_sign
 from tools.threed.props import (
@@ -18,8 +19,7 @@ from tools.threed.sights import steps
 from tools.threed.solids import add_block, add_frustum, add_solid
 from tools.threed.special_colours import WINDOW_GREY, WINDOW_LILAC
 from tools.threed.trees import tree
-from tools.threed.textures import (
-    felt, masonry, render_coat, roofing, yard)
+from tools.threed.textures import masonry, render_coat, yard
 
 from .slab import TILE
 
@@ -39,10 +39,6 @@ GLASS, SASH, REVEAL = (160, 152, 170), (240, 236, 236), (110, 92, 84)
 FLOORS = ((0.07, 0.15), (0.3, 0.15), (0.6, 0.11))
 
 
-def tiles(fr, colour):
-    return roofing(fr, colour, course=0.03, tab=0.025, vary=0.3)
-
-
 def lights(model, fr, side, wall, at, w, z, h, *, rows=2):
     """Windows with lace behind them, on dark sills."""
     on_wall(model, fr, side, wall, at, w + 0.02, z - 0.016, z, REVEAL,
@@ -56,7 +52,7 @@ def old_house(model, fr, s0, s1, p0, p1, ridge, hip, coat):
     """A part of it, its ridge along `s`: a tiled skirt runs round below
     the windows of the attic."""
     pitched(model, fr, s0, s1, p0, p1, 0.74, ridge, coat, TILES,
-            wall_colour=CREAM, hip=hip, over=0.06, tiles=tiles)
+            wall_colour=CREAM, hip=hip, over=0.06, tiles=shingles)
     d = 0.012
     add_block(model, fr, s0 - d, s1 + d, p0 - d, p1 + d, 0.0, 0.04, STONE)
     d = 0.055
@@ -169,7 +165,7 @@ def dormer(model, f):
     along `s` from the origin."""
     pitched(model, f, -0.16, 0.0, -0.055, 0.055, 0.86, 0.9,
             render_coat(f, TILES), TILES, z0=0.76, wall_colour=TILES,
-            over=0.02, thick=0.012, tiles=tiles)
+            over=0.02, thick=0.012, tiles=shingles)
     lights(model, f, "s", 0.0, [0.0], 0.06, 0.79, 0.065, rows=1)
 
 
@@ -266,14 +262,14 @@ def stair(model, fr, p0, p1):
     for p in (a, b, lift, p1):
         limb(model, fr, [(out, p, 0.0), (out, p, TOP)], 0.026, STEEL)
     add_block(model, fr, FRONT - 0.12, out + 0.01, p0 - 0.01, p1 + 0.01, TOP,
-              TOP + 0.07, KERB, top_shader=felt(fr, (120, 120, 120)))
+              TOP + 0.07, KERB, top_shader=gravel(fr, (120, 120, 120)))
 
 
 def modern_post():
     model = Model()
     fr = MIDDLE
     ground(model, (fr, DEPTH, TILE),
-           yard(fr, (158, 156, 156), setts=0.08, grain=0.2))
+           yard(fr, (158, 156, 156), laid=slabs))
     plan = outline()
     add_solid(model, [fr.world(*q, 0.0) for q in plan],
               [fr.world(*q, TOP) for q in plan], GREY,
@@ -316,7 +312,7 @@ def modern_post():
 
     # On the roof: the stair's head, tanks and fans, a rail.
     add_block(model, fr, 0.14, FRONT - 0.03, -0.17, 0.05, TOP, TOP + 0.13,
-              (206, 206, 206), top_shader=felt(fr, (130, 130, 130)))
+              (206, 206, 206), top_shader=gravel(fr, (130, 130, 130)))
     on_wall(model, fr, "back p", 0.05, [0.26], 0.13, TOP + 0.01, TOP + 0.11,
             (200, 150, 20))
     for s, p in ((0.08, 0.22), (0.1, 0.41), (-0.1, 0.62), (-0.18, 0.87)):

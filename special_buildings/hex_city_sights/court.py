@@ -7,7 +7,8 @@ import numpy as np
 
 from tools.threed.building_kit import ground
 from tools.threed.panes import SomeLit, pane
-from tools.threed.plot import arches, box, ladder, lathe, limb, on_wall, plate
+from tools.threed.plot import (
+    arches, box, cobbled, ladder, lathe, limb, on_wall, plate)
 from tools.threed.props import (
     along, bench, cypress, leafy, rect, shade, turned_frame)
 from tools.threed.render import LIT, Model
@@ -30,7 +31,6 @@ WHITE = (232, 230, 230)
 LEAD = (124, 126, 130)
 BRONZE = (122, 106, 24)
 LAWN = (112, 128, 40)
-SETTS = (138, 146, 128)
 FLAGS = (128, 112, 100)
 KERB = (226, 224, 218)
 MAROON = (150, 88, 92)
@@ -347,17 +347,18 @@ def statue(model, s, p, a):
 
 
 def grounds():
-    k = 0.022
+    k, cobbles = 0.022, cobbled(FR)
+
     def kerbed(*q, colour):
         s0, s1, p0, p1 = q
         return [(s0, s1, p0, p1, KERB), (s0 + k, s1 - k, p0 + k, p1 - k, colour)]
-    zones = [*kerbed(-1.44, 1.44, -1.68, 1.68, colour=SETTS),
+    zones = [*kerbed(-1.44, 1.44, -1.68, 1.68, colour=cobbles),
              *kerbed(0.54, 1.44, 1.05, 1.68, colour=FLAGS),
              *kerbed(-1.44, -0.52, 1.05, 1.68, colour=FLAGS),
              (1.4, 1.86, -0.38, -0.17, KERB),
-             (1.38, 1.84, -0.38 + k, -0.17 - k, SETTS),
+             (1.38, 1.84, -0.38 + k, -0.17 - k, cobbles),
              (-0.24, 0.17, 1.6, 1.86, KERB),
-             (-0.24 + k, 0.17 - k, 1.6, 1.86, SETTS)]
+             (-0.24 + k, 0.17 - k, 1.6, 1.86, cobbles)]
     return yard(FR, LAWN, blotch=0.25, grain=0.45, zones=zones)
 
 

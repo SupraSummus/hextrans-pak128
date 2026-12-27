@@ -8,6 +8,7 @@ from __future__ import annotations
 
 from factories.hex_heavy.parts import artic, strip
 from tools.threed.building_kit import ground
+from tools.threed.laid import gravel
 from tools.threed.plot import (
     box, limb, on_wall, palings, plate)
 from tools.threed.props import (
@@ -19,7 +20,7 @@ from tools.threed.snow import bank, kept_clear
 from tools.threed.solids import (
     add_block, add_face, add_frustum, add_prism, add_solid, add_spheroid)
 from tools.threed.special_colours import LAMP_RED as RED
-from tools.threed.textures import curtain, felt, lettering, sheeting, yard
+from tools.threed.textures import curtain, lettering, sheeting, yard
 
 DIMS = (5, 5)
 FR = turned_frame(DIMS, 120)
@@ -43,7 +44,7 @@ HALL, UPPER, TOWER = 0.535, 0.88, 2.27
 def walls(model, poly, z0, z1, roof=FELT):
     """Walls of slabs on a plan polygon, with a pale rim round the roof."""
     add_prism(model, FR, poly, z0, z1 - 0.012, PANEL,
-              top_shader=felt(FR, roof, patch=0.5), side_shader=curtain(
+              top_shader=gravel(FR, roof), side_shader=curtain(
                   FR, PANEL, JOINT, t=T, z=0.165, bar=0.12, sky=0.05))
     for (a, b), (c, d) in zip(poly, poly[1:] + poly[:1]):
         s0, s1, p0, p1 = min(a, c), max(a, c), min(b, d), max(b, d)

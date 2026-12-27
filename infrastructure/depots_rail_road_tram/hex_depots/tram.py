@@ -6,10 +6,11 @@ import math
 
 import numpy as np
 
+from tools.threed.laid import slope, tiles
 from tools.threed.plot import limb, on_wall
 from tools.threed.props import along
 from tools.threed.solids import Frame, add_block, add_face
-from tools.threed.textures import masonry, roofing
+from tools.threed.textures import masonry
 
 from .shell import INSIDE, shade_floor, wall
 
@@ -51,13 +52,10 @@ def depot(model, fr: Frame):
     inside = fr.world(*top[:2], 0.1)
     for i in range(len(ring)):
         j = (i + 1) % len(ring)
-        run = ring[j][:2] - ring[i][:2]
-        f = along(fr, *top[:2], math.degrees(math.atan2(run[1], run[0])))
-        tiles = roofing(f, TILES, course=0.045, tab=0.03, vary=0.5)
-        for face in ((out[i], out[j], mid[j]), (out[i], mid[j], mid[i]),
+        for face in ((out[i], out[j], mid[j], mid[i]),
                      (mid[i], mid[j], top)):
-            add_face(model, [fr.world(*q) for q in face], TILES,
-                     outward=inside, shader=tiles)
+            slope(model, [fr.world(*q) for q in face], TILES, tiles,
+                  inside=inside)
     for s in (0.27, -0.03, -0.33):
         limb(model, fr, [(s, 0.28, 0.26), (s, 0.28, 0.36)], 0.018,
              (52, 58, 68))

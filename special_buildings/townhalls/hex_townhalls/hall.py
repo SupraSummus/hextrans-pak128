@@ -5,6 +5,7 @@ from __future__ import annotations
 from functools import partial
 
 from tools.threed.drawn import area, band, drawn
+from tools.threed.plot import cobbled
 from tools.threed.props import rect
 from tools.threed.render import Model
 from tools.threed.special_colours import WINDOW_GREY
@@ -16,7 +17,7 @@ from .parts import (
     fountain, gallery, gateway, portal, ridge_along_p, ridge_along_s,
     side_steps, tower, windows, wing)
 
-COBBLE, KERB = (136, 140, 120), (232, 230, 190)
+KERB = (232, 230, 190)
 TOPIARY, YEW = (62, 112, 48), (84, 92, 46)
 CLIPPED = ((0.0, 0.8), (0.1, 1.0), (0.3, 0.98), (0.55, 0.8), (0.78, 0.55),
            (0.93, 0.28), (1.0, 0.04))
@@ -24,7 +25,6 @@ CLIPPED = ((0.0, 0.8), (0.1, 1.0), (0.3, 0.98), (0.55, 0.8), (0.78, 0.55),
 
 def cobbles(model, beds, kerbs=()):
     """The plot in cobbles, open to the engine's ground in the `beds`."""
-    setts = yard(FR, COBBLE, setts=0.035, grain=0.75)
     whole = area(rect(-E, E, -E, E))
     holes = [area(b) for b in beds]
 
@@ -33,7 +33,7 @@ def cobbles(model, beds, kerbs=()):
         for hole in holes:
             on &= ~hole(s, p)
         return on
-    drawn(model, PLOT, (paved, setts),
+    drawn(model, PLOT, (paved, cobbled(FR)),
           *((band(k, 0.03), yard(FR, KERB)) for k in kerbs))
 
 

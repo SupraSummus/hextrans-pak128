@@ -18,6 +18,7 @@ import numpy as np
 from tools.threed.building_kit import ground
 from tools.threed.frame import Frame
 from tools.threed.hex_synth import hash_noise01
+from tools.threed.laid import gravel, shingles, slabs, slope
 from tools.threed.plot import (
     box, edges, gateway, guard, lathe, limb, on_wall, plate, railing, sashes,
     wall_sign)
@@ -30,8 +31,8 @@ from tools.threed.solids import (
     add_block, add_face, add_frustum, add_prism, add_solid, add_spheroid)
 from tools.threed.special_colours import LAMP_YELLOW
 from tools.threed.textures import (
-    cloud, curtain, felt, foliage, glazing, masonry, render_coat, roofing,
-    seams, streaked, weathered, yard)
+    cloud, curtain, foliage, glazing, masonry, render_coat, seams, streaked,
+    weathered, yard)
 
 FACTORIES_DIR = Path(__file__).resolve().parent.parent
 DIMS = (2, 2)
@@ -123,7 +124,7 @@ def publisher():
     model = Model()
     slab = (124, 130, 130)
     ground(model, PLOT, yard(
-        FR, (138, 134, 118), setts=0.06, grain=0.5, blotch=0.3, zones=[
+        FR, (138, 134, 118), laid=slabs, blotch=0.3, zones=[
             (0.0, 0.62, -0.56, -0.02, slab), (0.12, 1.2, -1.0, -0.9, slab),
             (0.12, 1.2, -1.2, -1.0, (92, 72, 48)),
             (-1.22, -0.6, 0.0, 0.85, (112, 94, 70)),
@@ -134,7 +135,7 @@ def publisher():
     s0, s1, z, t = -1.2, -0.03, 1.86, 0.035
     wall = masonry(FR, BRICK, h=0.02, w=0.04, vary=0.2, joint=0.93)
     add_block(model, FR, s0, s1, s0, s1, 0.0, z, BRICK, side_shader=wall,
-              top_shader=felt(FR, GRAVEL, patch=0.1))
+              top_shader=gravel(FR, GRAVEL))
     parapet(model, walls_of(s0, s1, s0, s1, t), z, z + 0.035, BRICK, wall,
             shade(BRICK, 1.1))
     rows = [0.225 + 0.19 * k for k in range(9)]
@@ -176,7 +177,7 @@ def publisher():
     # On the roof: the lift house, four coolers and the hoarding.
     h0, h1, top = s0, -0.79, 2.03
     add_block(model, FR, h0, h1, h0, h1, z, top, BRICK, side_shader=wall,
-              top_shader=felt(FR, GRAVEL, patch=0.1))
+              top_shader=gravel(FR, GRAVEL))
     parapet(model, walls_of(h0, h1, h0, h1, t), top, top + 0.02, BRICK, wall,
             shade(BRICK, 1.1))
     for s in (-0.7, -0.54):
@@ -365,13 +366,11 @@ def garage(model):
     a0, a1, b0, b1 = s0 - 0.02, s1 + o, p0 - o, p1 + o
     top = (a1 - 0.36, mid, ridge)
     back, inside = (a0, mid, ridge), FR.world(-0.9, mid, 0.1)
-    boards = dict(course=0.05, tab=0.09, vary=0.34)
-    for pts, f in (
-            (((a0, b0, eave), (a1, b0, eave), top, back), along(FR, 0, mid)),
-            (((a0, b1, eave), (a1, b1, eave), top, back), along(FR, 0, mid)),
-            (((a1, b0, eave), (a1, b1, eave), top), along(FR, top[0], 0, 90))):
-        add_face(model, [FR.world(*q) for q in pts], PLANKS, outward=inside,
-                 shader=roofing(f, PLANKS, **boards))
+    for pts in (((a0, b0, eave), (a1, b0, eave), top, back),
+                ((a0, b1, eave), (a1, b1, eave), top, back),
+                ((a1, b0, eave), (a1, b1, eave), top)):
+        slope(model, [FR.world(*q) for q in pts], PLANKS, shingles,
+              inside=inside)
     add_face(model, [FR.world(*q) for q in ((a0, b0, eave), (a0, b1, eave),
                                            back)], PLANKS, outward=inside)
     ring = rect(a0, a1, b0, b1)
@@ -582,7 +581,7 @@ def food_processing_plant():
                     (92, 64, 70), length=0.09, h=0.05, share=0.3)
     for r in (rect(s0, s1, p0, mid), rect(s0, inner, mid, p1)):
         add_prism(model, FR, r, 0.0, floor, RED_BRICK, side_shader=wall,
-                  top_shader=felt(FR, ROOF))
+                  top_shader=gravel(FR, ROOF))
     parapet(model, ((s0, s1, p0, p0 + t), (s0, s0 + t, p0, p1),
                     (s1 - t, s1, p0, mid), (inner - t, s1, mid - t, mid),
                     (inner - t, inner, mid, p1), (s0, inner, p1 - t, p1)),
@@ -706,7 +705,7 @@ def autoshop3():
     plan = [(s0, p0), (s1, p0), (s1, p1 - cut), (s1 - cut, p1), (s0, p1)]
     grey = (110, 110, 110)
     add_prism(model, FR, plan, 0.0, 0.4, PLASTER, side_shader=coat,
-              top_shader=felt(FR, (104, 104, 104), patch=0.2))
+              top_shader=gravel(FR, (104, 104, 104)))
     # Purple under red, and the grey fascia that hides the roof's edge.
     centre = ((s0 + s1) / 2, (p0 + p1) / 2)
     for (a, b), (c, d) in edges(plan):
@@ -830,7 +829,7 @@ def fan(model, s, p, z, phase):
 def dairy(phase):
     model = Model()
     ground(model, PLOT, yard(
-        FR, (134, 134, 140), setts=0.05, blotch=0.06, grain=0.04,
+        FR, (134, 134, 140), laid=slabs, blotch=0.06, grain=0.04,
         zones=[(-0.6, 0.2, 0.3, HP, (72, 72, 78))]))
     # The hall across `p`: a low arch, a raised one over its middle.
     s0, s1, mid, half, lift = -1.23, 1.23, -0.37, 0.85, 0.3

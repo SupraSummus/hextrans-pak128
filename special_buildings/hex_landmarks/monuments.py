@@ -8,10 +8,11 @@ import numpy as np
 
 from tools.threed.building_kit import add_beam, wall_quad
 from tools.threed.hex_synth import hash_noise01
+from tools.threed.laid import slabs
 from tools.threed.plot import (
     BLOOMS, COBBLE, CORNERS, DARK_STONE, GOLD, LEAF, PLOT, RED, SETTS, SLATE,
-    TRUNK, bed_square, dome, fence, lathe, limb, loft, on_wall, paved, rod,
-    viewer, wall_sign)
+    TRUNK, bed_square, cobbled, dome, fence, lathe, limb, loft, on_wall, paved,
+    rod, viewer, wall_sign)
 from tools.threed.props import along, bench, cypress, shade, shrub
 from tools.threed.sculpture import (
     both, face, figure, sculpt, stone_goddess)
@@ -152,7 +153,7 @@ def goddess(model, fr):
 
 def town_house(model, fr):
     """A blue house in miniature, turrets on its corners."""
-    z = plinth(model, fr, (150, 158, 152), setts=0.07, zones=[
+    z = plinth(model, fr, (150, 158, 152), laid=slabs, zones=[
         (-0.25, 0.25, -0.25, 0.25, (92, 108, 56))])
     for a, b in CORNERS[:3]:
         topiary(model, fr, 0.5 * a, 0.5 * b, 0.115, 0.56, BOX)
@@ -397,7 +398,7 @@ def knight(model, fr):
 
 def lecturer(model, fr):
     """A bust on a column among four round beds with fountains."""
-    z = plinth(model, fr, (166, 164, 172), setts=0.09, discs=[
+    z = plinth(model, fr, (166, 164, 172), laid=slabs, discs=[
         (0.21 * a, 0.21 * b, r, c) for a, b in CORNERS
         for r, c in ((0.1, (76, 130, 40)), (0.07, (170, 90, 40)))])
     for a, b in CORNERS:
@@ -672,8 +673,7 @@ def server(model, fr):
                            (0.22, PLOT, -0.22, 0.22)):
         add_face(model, [fr.world(s, p, 0.003) for s, p in
                          ((s0, p0), (s1, p0), (s1, p1), (s0, p1))], COBBLE,
-                 outward=fr.world(0, 0, -1), shader=yard(fr, COBBLE,
-                                                         **SETTS))
+                 outward=fr.world(0, 0, -1), shader=cobbled(fr))
     for a, b in CORNERS:
         add_frustum(model, fr, 0.44 * a, 0.44 * b, 0.045, 0.055, 0.0, 0.07,
                     (150, 122, 72), n=8)

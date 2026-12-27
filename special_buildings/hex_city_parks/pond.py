@@ -10,7 +10,7 @@ import math
 import random
 
 from tools.threed.building_kit import ground
-from tools.threed.plot import limb
+from tools.threed.plot import COBBLE, SETTS, limb
 from tools.threed.props import along, plot_of, shade, shrub
 from tools.threed.render import Model
 from tools.threed.sights import rock
@@ -24,7 +24,7 @@ DIMS = (2, 2)
 PLOT = plot_of(DIMS)
 FR = PLOT[0]
 
-SETTS, KERB, LAWN = (124, 128, 116), (166, 166, 164), (122, 130, 48)
+KERB, LAWN = (166, 166, 164), (122, 130, 48)
 WATER, BANK = (86, 106, 118), (96, 88, 70)
 PALE, SAND, BROWN = (204, 210, 194), (184, 164, 116), (104, 86, 70)
 OLIVE, SLATE = (96, 106, 78), (72, 80, 96)
@@ -97,7 +97,7 @@ def rocks(model):
 def pond_park():
     model = Model()
     ground(model, PLOT, pools(FR, yard(
-        FR, SETTS, setts=0.035, blotch=0.12, grain=0.5, zones=(
+        FR, COBBLE, blotch=0.12, **SETTS, zones=(
             *((a, b, -1.24, 1.24, KERB) for a, b in ((-1.24, -1.21),
                                                      (1.21, 1.24))),
             *((-1.24, 1.24, a, b, KERB) for a, b in ((-1.24, -1.21),

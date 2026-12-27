@@ -3,8 +3,9 @@ chimneys on its red roofs, a terrace to the left and yews on the lawn."""
 from __future__ import annotations
 
 from tools.threed.building_kit import ground, wall_quad
-from tools.threed.drawn import area, band, fine_tiles
-from tools.threed.plot import lathe, on_wall, sashes
+from tools.threed.drawn import area, band
+from tools.threed.laid import slates
+from tools.threed.plot import SETTS, cobbled, lathe, on_wall, sashes
 from tools.threed.props import along, pitched, plot_of, shade, shrub
 from tools.threed.render import Model
 from tools.threed.sights import dormer, stack
@@ -30,7 +31,7 @@ def wing(model, f, box, brick, roof=RED, ridge=RIDGE):
         f = along(f, 0.0, 0.0, 90)
         s0, s1, p0, p1 = p0, p1, -s1, -s0
     pitched(model, f, s0, s1, p0, p1, EAVE, ridge, brick, roof,
-            wall_colour=BRICK, over=0.06, hip=0.3, tiles=fine_tiles)
+            wall_colour=BRICK, over=0.06, hip=0.3, tiles=slates)
 
 
 def openings(model, f):
@@ -89,12 +90,12 @@ def grounds(model, fr, f):
     lawn = yard(fr, (108, 132, 46), blotch=0.3, grain=0.3)
     layers = (
         (band([(0.82, 0.02), (1.2, 0.02)], 0.2),
-         yard(fr, (136, 146, 130), setts=0.04, grain=0.4)),
+         cobbled(fr)),
         (area(to([(-1.0, 0.0), (-1.0, -0.12), (-0.62, -0.32), (-0.2, -0.34),
                   (0.12, -0.2), (0.2, 0.0)])),
-         yard(fr, (168, 104, 74), setts=0.04, grain=0.4)),
+         yard(fr, (168, 104, 74), **SETTS)),
         (area(to([(-1.3, 0.6), (-0.6, 0.6), (-0.6, 1.12), (-1.3, 1.12)])),
-         yard(fr, (130, 138, 124), setts=0.04, grain=0.4)))
+         cobbled(fr)))
 
     def shader(wx, wy, sx, sy):
         s, p = fr.local(wx, wy)
@@ -116,7 +117,7 @@ def manor():
     wing(model, f, LEFT, brick)
     # A low back kitchen across the end of the court.
     pitched(model, along(f, 0.0, 0.0, 90), 0.5, 1.0, 1.14, 1.42, 0.34, 0.54,
-            brick, RED, wall_colour=BRICK, tiles=fine_tiles)
+            brick, RED, wall_colour=BRICK, tiles=slates)
     wing(model, f, RIGHT, brick, (236, 170, 138))
     # The garden front is plastered, with ivy up the other.
     add_block(model, f, -1.42, -0.004, -0.004, 0.0, 0.0, EAVE - 0.02, CREAM,

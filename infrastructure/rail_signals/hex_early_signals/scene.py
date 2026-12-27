@@ -20,6 +20,8 @@ from functools import partial
 from pathlib import Path
 
 from tools.threed.building_kit import bake_keyed
+from tools.threed.props import along
+from tools.threed.laid import shingles
 from tools.threed.render import LIT, Model
 from tools.threed.shaders import speckle_shader
 from tools.threed.signs import (
@@ -27,7 +29,7 @@ from tools.threed.signs import (
     rect, sign_cells)
 from tools.threed.solids import Frame, add_block, add_roof
 from tools.threed.special_colours import LAMP_RED, LAMP_YELLOW, PLAYER
-from tools.threed.textures import masonry, roofing
+from tools.threed.textures import masonry
 
 SIGNALS_DIR = Path(__file__).resolve().parent.parent
 
@@ -84,9 +86,8 @@ def hut(m: Model, fr: Frame, colour=None) -> None:
               WALL_RGB, facing=facing, shader=rubble)
     for eave in (p0 - EAVES, p1 + EAVES):
         add_roof(m, fr, s0 - EAVES, s1 + EAVES, eave, pm, HUT_EAVE - 0.006,
-                 HUT_RIDGE, 0.01, ROOF_RGB, shader=roofing(
-                     Frame(fr.u, origin=fr.world(0.0, pm, 0.0)[:2]), ROOF_RGB,
-                     course=0.018, tab=0.02, vary=0.9))
+                 HUT_RIDGE, 0.01, ROOF_RGB, shader=shingles(
+                     along(fr, 0.0, eave), ROOF_RGB))
     # The board faces the train, the windows the sides, the door the end.
     if colour:
         plate(m, fr, s1 + 0.002, rect(pm - 0.034, pm + 0.034, 0.06, 0.135),

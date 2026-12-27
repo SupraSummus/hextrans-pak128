@@ -8,9 +8,10 @@ import math
 import numpy as np
 
 from tools.threed.building_kit import wall_quad
-from tools.threed.drawn import area, drawn, fine_tiles
+from tools.threed.drawn import area, drawn
+from tools.threed.laid import pitched, slates
 from tools.threed.panes import SomeLit
-from tools.threed.plot import lathe, limb, on_wall
+from tools.threed.plot import cobbled, lathe, limb, on_wall
 from tools.threed.props import along, fir, plot_of, rect, shade, shrub
 from tools.threed.render import Model
 from tools.threed.solids import (
@@ -35,11 +36,11 @@ def slope(a):
 
 def thawing(coat):
     """Snow-white shingles that turn bluish in broad patches."""
-    def shader(wx, wy, sx, sy):
-        rgb, keep = coat(wx, wy, sx, sy)
+    def shader(wx, wy, *at):
+        rgb, keep = coat(wx, wy, *at)
         k = np.clip(3 * cloud(wx, wy, 0.45, 5) - 1.2, 0, 1)[:, None]
         return rgb * (1 - k * np.array((0.36, 0.26, 0.12))), keep
-    return shader
+    return pitched(shader)
 
 
 def slab(model, f, pts, colour, thick=0.022):
@@ -52,7 +53,7 @@ def slab(model, f, pts, colour, thick=0.022):
     top = [f.world(s, p, z + thick) for s, p, z in pts]
     under = [f.world(*q) for q in pts]
     add_face(model, top, colour, outward=low,
-             shader=thawing(fine_tiles(course, colour)))
+             shader=thawing(slates(course, colour)))
     add_face(model, under, shade(colour, 0.6), outward=mid * 1.0 + (0, 0, 5.0))
     for i in range(len(pts)):
         j = (i + 1) % len(pts)
@@ -63,7 +64,7 @@ def slab(model, f, pts, colour, thick=0.022):
 def main_house(model, f):
     logs = sheeting(f, LOG, pitch=0.5, depth=0.0)
     add_block(model, f, -DEEP - 0.09, DEEP + 0.09, -LONG - 0.09, LONG + 0.09,
-              0.0, 0.012, (178, 180, 174), top_shader=paving(f))
+              0.0, 0.012, (178, 180, 174), top_shader=cobbled(f))
     add_block(model, f, -DEEP, DEEP, -LONG, LONG, 0.0, EAVE, LOG,
               side_shader=logs)
     a, b = DEEP + OVER, LONG + OVER
@@ -88,10 +89,6 @@ def main_house(model, f):
         on_wall(model, f, side, d, at, 0.1, 0.09, 0.22, (176, 124, 74), 0.008)
         on_wall(model, f, side, d, [q + 0.02 for q in at], 0.05, 0.1, 0.21,
                 PANES, 0.01)
-
-
-def paving(f):
-    return yard(f, (150, 152, 142), setts=0.045, grain=0.5)
 
 
 def dormers(model, f):
@@ -199,7 +196,6 @@ def hotel():
     model = Model()
     fr = PLOT[0]
     f = along(fr, -0.08, -0.035, TURN)
-    cobble = yard(fr, (132, 138, 122), setts=0.05, grain=0.7)
     kerb = yard(fr, (190, 192, 186))
     grass = yard(fr, (108, 130, 48), blotch=0.3, grain=0.3)
 
@@ -214,7 +210,7 @@ def hotel():
           (area([(0.1, -1.2), (1.2, -1.2), (1.2, 1.15), (0.95, 1.1),
                  (0.3, 0.0)], ragged=0.09), grass),
           *((outer, kerb) for outer, _ in paths),
-          *((inner, cobble) for _, inner in paths))
+          *((inner, cobbled(fr)) for _, inner in paths))
     main_house(model, f)
     dormers(model, f)
     cross_wing(model, f)

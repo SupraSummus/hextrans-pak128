@@ -5,18 +5,18 @@ from __future__ import annotations
 from functools import partial
 
 from tools.threed.building_kit import ground
+from tools.threed.laid import hipped, slates
 from tools.threed.plot import gabled, lathe, limb, on_wall
 from tools.threed.props import (
     along, flat_block, plot_of, rect, ring_solid, shade, wheel)
 from tools.threed.render import Model
 from tools.threed.solids import add_block, add_face, add_roof
-from tools.threed.textures import masonry, roofing, sheeting, yard
+from tools.threed.textures import masonry, sheeting, yard
 
 DIMS = (2, 2)
 PLOT = plot_of(DIMS, (120, 1.24, 1.24))
 # Boards that each have their own shade.
 planks = partial(masonry, h=99.0, w=0.032, vary=0.7, joint=1.0)
-shingles = partial(roofing, course=0.035, tab=0.05, vary=0.18)
 WOOD, RIM, WEATHERED = (134, 100, 80), (206, 160, 146), (140, 134, 124)
 PINK, SLATE = (196, 144, 122), (136, 136, 162)
 ORANGE, POST = (224, 160, 84), (236, 140, 82)
@@ -63,25 +63,20 @@ def look_out(model, fr, s, p):
         for b in (-w + 0.012, w - 0.012):
             limb(model, fr, [(s + a, p + b, 0.5), (s + a, p + b, 0.72)], 0.018,
                  (62, 44, 40))
-    hipped(model, fr, s - 0.14, s + 0.14, p - 0.14, p + 0.14, 0.7, 0.81, 0.14,
-           PINK)
+    hip_roof(model, fr, s - 0.14, s + 0.14, p - 0.14, p + 0.14, 0.7, 0.81,
+             0.14, PINK)
 
 
-def hipped(model, fr, s0, s1, p0, p1, eave, ridge, run, colour, coat=shingles):
+def hip_roof(model, fr, s0, s1, p0, p1, eave, ridge, run, colour,
+             laid=slates):
     """A roof that rises from every side to a ridge or a point, `run`
     from the eaves."""
-    ring = rect(s0, s1, p0, p1)
-    top = rect(s0 + run, s1 - run, p0 + run, p1 - run)
-    low = fr.world((s0 + s1) / 2, (p0 + p1) / 2, eave - 1)
-    for k in range(4):
-        j = (k + 1) % 4
-        f = along(fr, *ring[k], 90 * k)
-        add_face(model, [fr.world(*ring[k], eave), fr.world(*ring[j], eave),
-                         fr.world(*top[j], ridge), fr.world(*top[k], ridge)],
-                 colour, outward=low, shader=coat(f, colour))
-    add_face(model, [fr.world(*q, ridge) for q in top], colour, outward=low)
-    add_face(model, [fr.world(*q, eave) for q in ring], shade(colour, 0.6),
-             outward=fr.world(*ring[0], ridge + 1))
+    ring = [fr.world(*q, eave) for q in rect(s0, s1, p0, p1)]
+    top = [fr.world(*q, ridge) for q in rect(s0 + run, s1 - run, p0 + run,
+                                             p1 - run)]
+    hipped(model, ring, top, colour, laid)
+    add_face(model, top, colour, outward=fr.world(0, 0, eave - 1))
+    add_face(model, ring, shade(colour, 0.6), outward=fr.world(0, 0, ridge + 1))
 
 
 def stoop(model, fr, side, p0, p1, h, *, deck=0.04, roof=(138, 142, 152),
@@ -118,7 +113,7 @@ def saloon(model, fr):
     s0, s1, p0, p1 = -1.1, -0.6, -0.36, 0.26
     boards = sheeting(fr, ORANGE, pitch=0.03, depth=0.1)
     gabled(model, fr, s0, s1, p0, p1, 0.55, 0.81, ORANGE, SLATE, ridge_on="p",
-           coat=boards, over=0.015, tiles=shingles)
+           coat=boards, over=0.015, tiles=slates)
     add_block(model, fr, s1, s1 + 0.03, p0, p1, 0.0, 0.72, ORANGE,
               side_shader=boards)
     add_block(model, fr, s1 - 0.005, s1 + 0.035, p0 - 0.005, p1 + 0.005, 0.72,
@@ -158,8 +153,7 @@ def mansion(model, fr):
     ring_solid(model, fr, rect(s0, s1, p0, p1), 0.288,
                rect(s0 + e, s1 - e, p0 + e, p1 - e), 0.5, TURQUOISE)
     cornice(s0 + e, s1 - e, p0 + e, p1 - e, 0.48)
-    smooth = partial(roofing, course=0.03, tab=0.05, vary=0.06)
-    hipped(model, fr, s0, s1, p0, p1, 0.525, 0.655, 0.21, BRICK, smooth)
+    hip_roof(model, fr, s0, s1, p0, p1, 0.525, 0.655, 0.21, BRICK, slates)
     for side, at, ts in (("p", p0, (-0.24, -0.02)), ("s", s1, (0.85, 1.05)),
                          ("back p", p1, (-0.45, -0.22, 0.03)),
                          ("back s", s0, (0.95,))):
@@ -207,8 +201,8 @@ def mansion(model, fr):
     lights(model, fr, "back p", d, (-0.62, -0.44), 0.34)
     lights(model, fr, "back s", a, (1.08,), 0.34)
     lights(model, fr, "back s", a, (1.08,), 0.1)
-    hipped(model, fr, a - 0.04, b + 0.04, c - 0.04, d + 0.04, 0.548, 0.65, 0.15,
-           (170, 64, 46), smooth)
+    hip_roof(model, fr, a - 0.04, b + 0.04, c - 0.04, d + 0.04, 0.548, 0.65,
+             0.15, (170, 64, 46), slates)
     for s, p, z in ((-0.36, 0.95, 0.66), (0.1, 0.9, 0.55), (-0.02, 1.12, 0.6)):
         lathe(model, fr, s, p, [
             (z, 0.028, (44, 26, 24)), (z + 0.09, 0.034, (44, 26, 24)),
@@ -221,7 +215,7 @@ def barn(model, fr, p0, p1, roof, front):
     s0, s1 = 0.5, 1.1
     wall = planks(fr, WEATHERED, w=0.026)
     gabled(model, fr, s0, s1, p0, p1, 0.4, 0.57, WEATHERED, roof, ridge_on="s",
-           coat=wall, over=0.02, tiles=shingles)
+           coat=wall, over=0.02, tiles=slates)
     mid, step = (p0 + p1) / 2, (p1 - p0) / 6
     # The front steps up to its middle.
     for a, b, z in ((p0, p1, front - 0.12), (mid - 2 * step, mid + 2 * step,

@@ -1,9 +1,11 @@
 """The road depot: patched red render, a flat tiled roof in two steps."""
 from __future__ import annotations
 
+from tools.threed.laid import tiles
 from tools.threed.plot import on_wall
+from tools.threed.props import along
 from tools.threed.solids import Frame, add_block
-from tools.threed.textures import _all, _grain, cloud, _z, roofing
+from tools.threed.textures import _all, _grain, _z, cloud
 
 from .shell import (
     BACK, EXIT, LEFT, RIGHT, shade_floor, side, vent, wall)
@@ -34,7 +36,7 @@ def patched(fr: Frame):
 
 def depot(model, fr: Frame):
     coat = patched(fr)
-    tiles = roofing(fr, TILES, course=0.035, tab=0.045, vary=0.34)
+    roof = tiles(along(fr, 0, -D - 0.03), TILES)
     shade_floor(model, fr, -W, W, -D, D)
     for which, half, deep, door in (
             (EXIT, W, D, [(DOOR[0], EAVE - 0.02), (DOOR[1], EAVE - 0.02)]),
@@ -51,7 +53,7 @@ def depot(model, fr: Frame):
 
     e = 0.025
     add_block(model, fr, -W - e, W + e, -D - e, D + e, EAVE, EAVE + 0.018,
-              RIM, top_shader=tiles)
+              RIM, top_shader=roof)
     add_block(model, fr, -TOP_W, TOP_W, -D, D, EAVE, TOP, RED,
               side_shader=coat)
     add_block(model, fr, -TOP_W - 0.02, TOP_W + 0.02, -D - 0.02, D + 0.02,
@@ -59,7 +61,7 @@ def depot(model, fr: Frame):
     add_block(model, fr, -TOP_W - 0.02, TOP_W + 0.02, -D - 0.02, D + 0.02,
               TOP + 0.015, TOP + 0.03, BLUE)
     add_block(model, fr, -TOP_W, TOP_W, -D, D, TOP + 0.03, TOP + 0.034,
-              TILES, top_shader=tiles)
+              TILES, top_shader=roof)
     for k in range(6):
         p = -0.49 + 0.194 * k
         for s in (-0.17, 0.24):

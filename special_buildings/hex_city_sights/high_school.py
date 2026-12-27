@@ -5,7 +5,7 @@ from __future__ import annotations
 
 from tools.threed.building_kit import ground
 from tools.threed.plot import (
-    box, guard, limb, on_wall, plate, sashes)
+    COBBLE, SETTS, box, cobbled, guard, limb, on_wall, plate, sashes)
 from tools.threed.props import along, motorcar, person, turned_frame, wheel
 from tools.threed.render import Model
 from tools.threed.solids import (
@@ -22,7 +22,6 @@ STONE = (299, 289, 247)
 COPING = (262, 249, 208)
 ROOF = (58, 8, 4)
 FRAME = (156, 116, 100)
-COBBLE = (138, 146, 128)
 KERB = (226, 226, 222)
 ASPHALT = (88, 92, 94)
 LAWN = (112, 128, 44)
@@ -120,21 +119,21 @@ WAYS = (((0.8, 1.86), (0.85, 0.8), (0.92, 0.1), (0.95, -0.7), (0.8, -1.15),
 
 def grounds():
     light, brown = (176, 174, 172), (120, 122, 60)
-    k = 0.022
-    return yard(FR, COBBLE, blotch=0.1, grain=0.4, zones=(
+    k, cobbles = 0.022, cobbled(FR)
+    return yard(FR, COBBLE, **SETTS, zones=(
         (-1.86, 1.77, -1.86, 1.86, ASPHALT),
         (1.08, 1.74, -1.86, 0.5, light),
         (1.5, 1.72, -1.8, 0.48, LAWN),
         # The cafe's square and the strip on the other side.
         (-1.86, 0.65, 0.95, 1.86, KERB),
-        (-1.86, 0.65 - k, 0.95 + k, 1.86, COBBLE),
+        (-1.86, 0.65 - k, 0.95 + k, 1.86, cobbles),
         (-1.86, FRONT + 0.02, -1.86, 1.23, brown),
         (-1.86, 0.62, -1.86, -1.62, KERB),
-        (-1.86, 0.62 - k, -1.86, -1.62 - k, COBBLE),
+        (-1.86, 0.62 - k, -1.86, -1.62 - k, cobbles),
         # The island.
         (0.26, 0.65, -0.97, 0.42, KERB),
         (0.26 + k, 0.65 - k, -0.97 + k, 0.42 - k, LAWN),
-        (1.2, 1.77, 0.95, 1.86, light), (1.77, 1.86, -1.86, 1.86, COBBLE)),
+        (1.2, 1.77, 0.95, 1.86, light), (1.77, 1.86, -1.86, 1.86, cobbles)),
         swept=[trail([(-0.2, -1.6), (-0.2, 1.2)], 0.12),
                trail([(-1.8, 1.3), (-0.05, 1.3)], 0.12),
                *(trail(way, 0.035, 0.45, gauge=0.09) for way in WAYS)])

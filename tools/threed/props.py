@@ -16,6 +16,7 @@ import numpy as np
 from .building import SQRT3, tile_centre
 from .building_kit import add_beam
 from .factory_kit import SOOT, YELLOW, log
+from .laid import gravel, slates, slope
 from .render import GLASS, METAL, Model, unit
 from .shaders import speckle_shader
 from .snow import kept_clear
@@ -23,7 +24,7 @@ from .solids import (
     Frame, add_block, add_face, add_frustum, add_solid, add_spheroid)
 from .special_colours import LAMP_YELLOW
 from .textures import (
-    clipped, cloud, courses, felt, sheeting, tin, weathered)
+    clipped, cloud, sheeting, tin, weathered)
 from .trees import MOUND, SKIRTS, SPINDLE, tree
 
 LEAVES = ((66, 112, 46), (84, 128, 52), (52, 96, 44), (104, 136, 58))
@@ -120,45 +121,34 @@ def flat_block(model, fr: Frame, s0, s1, p0, p1, top, wall, *, z0=0.0,
     walls (`textures.py`), `wall_colour` is what the parapet has."""
     c = wall_colour or (190, 186, 176)
     add_block(model, fr, s0, s1, p0, p1, z0, top, c, side_shader=wall,
-              top_shader=felt(fr, roof))
+              top_shader=gravel(fr, roof))
     for a in walls_of(s0, s1, p0, p1, 0.028) if parapet else ():
         add_block(model, fr, *a, top, top + parapet, trim or c)
 
 
-COURSE = 0.05       # between the lines of a roof, along its slope
-
-
 def pitched(model, fr: Frame, s0, s1, p0, p1, eave, ridge, wall, roof, *,
             z0=0.0, wall_colour=(190, 186, 176), over=0.04, hip=0.0,
-            thick=0.022, tiles=None, lines=0.12):
+            thick=0.022, tiles=slates):
     """A block under a pitched roof, its ridge along `s`.  `wall` paints
     the walls and gables; `hip` draws the ridge in from both ends.
-    `tiles` is the roof's shader maker (`roofing`, `seams`); by default
-    `courses`, as wide on a steep slope as on a flat one, `lines` darker
-    than the slates."""
+    `tiles` is the roof's shader maker, for a frame on its eaves (`laid`,
+    `seams`)."""
     mid, half = (p0 + p1) / 2, (p1 - p0) / 2
-
-    def laid(frame, run):
-        if tiles:
-            return tiles(frame, roof)
-        slope = math.hypot(run, ridge - eave) / run
-        return courses(frame, roof, course=COURSE / slope, depth=lines)
     rf = Frame(fr.u, origin=fr.world(0, mid, 0)[:2])
     add_block(model, fr, s0, s1, p0, p1, z0, eave, wall_colour,
               side_shader=wall)
     drop = over * (ridge - eave) / half
     a0, a1 = s0 - over, s1 + over
     r0, r1 = (s0 - over, s1 + over) if not hip else (s0 + hip, s1 - hip)
-    paint = laid(rf, half)
     low, z_low = half + over, eave - drop
     centre = rf.world((s0 + s1) / 2, 0, eave)
     for side in (-1, 1):
-        for dz, sh in ((0.0, None), (thick, paint)):
-            add_face(model, [rf.world(a0, side * low, z_low + dz),
-                             rf.world(a1, side * low, z_low + dz),
-                             rf.world(r1, 0, ridge + dz),
-                             rf.world(r0, 0, ridge + dz)],
-                     shade(roof, 0.7), outward=centre, shader=sh)
+        below, top = ([rf.world(a0, side * low, z_low + dz),
+                       rf.world(a1, side * low, z_low + dz),
+                       rf.world(r1, 0, ridge + dz),
+                       rf.world(r0, 0, ridge + dz)] for dz in (0.0, thick))
+        add_face(model, below, shade(roof, 0.7), outward=centre)
+        slope(model, top, roof, tiles, inside=centre)
         add_face(model, [rf.world(a0, side * low, z_low),
                          rf.world(a1, side * low, z_low),
                          rf.world(a1, side * low, z_low + thick),
@@ -166,11 +156,10 @@ def pitched(model, fr: Frame, s0, s1, p0, p1, eave, ridge, wall, roof, *,
                  shade(roof, 0.8), outward=centre)
     for a, r, s in ((a0, r0, s0), (a1, r1, s1)):
         if hip:
-            ef = Frame(fr.v, origin=rf.world(r, 0, 0)[:2])
-            add_face(model, [rf.world(a, -low, z_low + thick),
-                             rf.world(a, low, z_low + thick),
-                             rf.world(r, 0, ridge + thick)], roof,
-                     outward=centre, shader=laid(ef, hip + over))
+            slope(model, [rf.world(a, -low, z_low + thick),
+                          rf.world(a, low, z_low + thick),
+                          rf.world(r, 0, ridge + thick)], roof, tiles,
+                  inside=centre)
             continue
         add_face(model, [rf.world(s, -half, eave), rf.world(s, half, eave),
                          rf.world(s, 0, ridge)], wall_colour, outward=centre,
@@ -212,9 +201,10 @@ def vaulted(model, fr: Frame, s0, s1, p0, p1, eave, rise, wall, roof, *,
 
     def world_n(v):
         return (v[1] * fr.v[0], v[1] * fr.v[1], v[2])
-    paint = tiles(Frame(fr.u, origin=fr.world(0, mid, 0)[:2]), roof) \
-        if tiles else None
     for k in range(n):
+        eaves = p0 if k < n / 2 else p1
+        paint = tiles(Frame(fr.u, fr.world(0, eaves, 0)[:2]), roof) \
+            if tiles else None
         (pa, za), (pb, zb) = ring[k], ring[k + 1]
         add_face(model, [fr.world(s0 - 0.02, pa, za), fr.world(s1 + 0.02, pa, za),
                          fr.world(s1 + 0.02, pb, zb), fr.world(s0 - 0.02, pb, zb)],

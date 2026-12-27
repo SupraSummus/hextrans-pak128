@@ -8,6 +8,7 @@ import math
 import numpy as np
 
 from tools.threed.drawn import area, band, drawn
+from tools.threed.laid import slabs
 from tools.threed.plot import lathe, limb, on_wall, plate, wall_sign
 from tools.threed.props import (
     along, flag, motorcar, pitched, rect, truck, turned_frame, vaulted)
@@ -113,7 +114,7 @@ def ground(model, huts, snow):
     layers += [(area(rect(-0.52, 0.36, 0.0, 0.6), ragged=0.015),
                 yard(FR, (96, 90, 106), blotch=0.3)),
                (area(rect(0.05, 0.42, 0.0, 0.47)),
-                yard(FR, FLAGS, setts=0.06, blotch=0.3, grain=0.3)),
+                yard(FR, FLAGS, laid=slabs, blotch=0.3)),
                (area([(-0.52, 0.5), (-0.52, EDGE), (-0.21, EDGE), (-0.21, 0.5)]),
                 tarmac)]
     drawn(model, (FR, EDGE, EDGE), *layers)

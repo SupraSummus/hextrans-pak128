@@ -2,15 +2,10 @@
 between the trails, the paths and the beds."""
 from __future__ import annotations
 
-from functools import partial
-
 import numpy as np
 
 from .building_kit import ground
-from .textures import cloud, roofing
-
-# The roofs of these originals are nearly smooth.
-fine_tiles = partial(roofing, course=0.03, tab=0.05, vary=0.08)
+from .textures import cloud
 
 
 def band(points, w, *, closed=False):

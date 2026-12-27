@@ -7,11 +7,12 @@ from __future__ import annotations
 
 import numpy as np
 
-from tools.threed.plot import PLOT, limb, on_wall, within
+from tools.threed.laid import cobbles
+from tools.threed.plot import COBBLE, PLOT, limb, on_wall, within
 from tools.threed.props import rect
 from tools.threed.solids import Frame, add_block, add_face, add_prism
 from tools.threed.special_colours import LAMP_WHITE, PLAYER
-from tools.threed.textures import _cells, yard
+from tools.threed.textures import yard
 
 OWNER = PLAYER[0]
 IRON, KERB, EDGE = (40, 40, 42), (148, 148, 148), (255, 204, 0)
@@ -22,18 +23,6 @@ CURB = 0.07                     # the strip along the back
 # The roof across the way, and how far to the exit it reaches there.
 ROOF = [(-PLOT, 0.455, -PLOT), (-0.28, 0.595, -0.3), (0.0, 0.612, -0.3),
         (0.28, 0.595, -0.3), (PLOT, 0.455, -PLOT)]
-
-
-def setts(fr: Frame):
-    """Cobbles about a pixel wide, some light, some green."""
-    tones = np.array([(88, 93, 71), (108, 117, 97), (130, 138, 119),
-                      (157, 167, 148), (194, 203, 188)], float)
-
-    def shader(wx, wy, sx, sy):
-        s, p = fr.local(wx, wy)
-        n = _cells(s / 0.0155, p / 0.0155)
-        return tones[(n * 4.99).astype(int)], np.ones(len(wx), bool)
-    return shader
 
 
 def dotted(colour, *, rows=True, run=1):
@@ -74,7 +63,7 @@ def drive(model, fr: Frame, ring):
     add_prism(model, fr, area(-out, out, -end, end), 0.0, 0.004, tar,
               top_shader=yard(fr, tar, blotch=0.12, grain=0.1, zones=[
                   (-IN, IN, -end, -end + 0.022, EDGE)]))
-    cobbles = setts(fr)
+    stones = cobbles(fr, COBBLE)
     e = 0.025                       # the kerbs' width
     for s0, s1, p0, p1 in ((-out, -IN, -end, end), (IN, out, -end, end),
                            (-IN, IN, end - CURB, end)):
@@ -84,7 +73,7 @@ def drive(model, fr: Frame, ring):
         for k in range(1, len(poly) - 1):
             add_face(model, [fr.world(*q, STEP + 0.002) for q in
                              (poly[0], poly[k], poly[k + 1])], KERB,
-                     outward=fr.world(0, 0, -1), shader=cobbles)
+                     outward=fr.world(0, 0, -1), shader=stones)
 
 
 def seat(model, fr: Frame, s, p, way):

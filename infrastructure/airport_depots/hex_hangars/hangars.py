@@ -15,13 +15,13 @@ from infrastructure.airport_buildings_towers.hex_airport.parts import (
 from infrastructure.depots_rail_road_tram.hex_depots.shell import (
     BACK, EXIT, LEFT, RIGHT, shade_floor, side, wall)
 from tools.threed.building_kit import vault
+from tools.threed.laid import gravel
 from tools.threed.panes import SomeLit
 from tools.threed.plot import box, edges, limb, on_wall, plate, slab
 from tools.threed.props import rect
 from tools.threed.solids import Frame, add_block, add_face, add_roof
 from tools.threed.special_colours import WINDOW
-from tools.threed.textures import (
-    felt, seams, sheeting, tin, weathered)
+from tools.threed.textures import seams, sheeting, tin, weathered
 
 SIDES = ("s", "back s")
 SKY = (82, 122, 164)
@@ -193,7 +193,7 @@ def hangar_1950(model, fr: Frame):
     grey = (124, 120, 144)
     add_face(model, [fr.world(s, p, low + 0.03) for s, p in
                      rect(-H, H, -H, H)], grey, outward=fr.world(0, 0, 0),
-             shader=felt(fr, grey))
+             shader=gravel(fr, grey))
     for name, at in zip(SIDES, (H, -H)):
         windows(model, fr, name, at, (-0.4, -0.11, 0.18, 0.46), 0.175, 0.39,
                 0.495, (62, 62, 66), SOME, rim=0.012)

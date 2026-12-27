@@ -9,6 +9,7 @@ from __future__ import annotations
 import numpy as np
 
 from tools.threed.building_kit import ground
+from tools.threed.laid import gravel
 from tools.threed.plot import limb, on_wall, wall_sign
 from tools.threed.props import (
     along, bench, flat_block, leafy, motorcar, person, plot_of, poplar, rect,
@@ -17,7 +18,7 @@ from tools.threed.render import GLASS, Material, Model
 from tools.threed.solids import add_block, add_face, add_frustum
 from tools.threed.special_colours import WINDOW, WINDOW_LILAC
 from tools.threed.textures import (
-    curtain, felt, glazing, render_coat, stripes, trail, yard)
+    curtain, glazing, render_coat, stripes, trail, yard)
 
 HALL_DIMS = (2, 2)
 HALL_PLOT = plot_of(HALL_DIMS, (120, 1.24, 1.24))
@@ -126,7 +127,7 @@ def rental(model):
     add_block(model, FR, s0, s1, p0, p1, 0.0, top, BLUE, material=GLASS,
               side_shader=curtain(FR, BLUE, (196, 214, 246), t=0.15, z=0.16,
                                   bar=0.08, sky=0.16),
-              top_shader=felt(FR, GRAVEL))
+              top_shader=gravel(FR, GRAVEL))
     for a in walls_of(s0, s1, p0, p1, 0.03):
         add_block(model, FR, *a, top, top + 0.05, WHITE)
     skylight(model, -0.95, 0.45, top)

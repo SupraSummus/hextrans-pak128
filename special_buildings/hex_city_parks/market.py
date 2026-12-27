@@ -7,22 +7,21 @@ lower right.
 from __future__ import annotations
 
 from tools.threed.building_kit import ground
-from tools.threed.plot import limb, on_wall, sashes, wall_sign
+from tools.threed.laid import gravel, slope, slates
+from tools.threed.plot import COBBLE, SETTS, limb, on_wall, sashes, wall_sign
 from tools.threed.props import along, person, pitched, plot_of, shade
 from tools.threed.render import Model
 from tools.threed.sights import parasol
 from tools.threed.solids import (
     add_block, add_face, add_frustum, add_solid)
 from tools.threed.special_colours import LAMP_RED, LAMP_WHITE, WINDOW_LILAC
-from tools.threed.textures import (
-    flowers, masonry, roofing, stripes, timbered, yard)
+from tools.threed.textures import flowers, masonry, stripes, timbered, yard
 from tools.threed.trees import forked, tree
 
 DIMS = (2, 2)
 PLOT = plot_of(DIMS)
 FR = PLOT[0]
 
-COBBLE = (128, 136, 116)
 OLD_BRICK, COPING, CAP = (196, 142, 106), (226, 190, 158), (158, 78, 58)
 BRICK, TILES, BEAM = (232, 126, 70), (136, 70, 50), (74, 34, 36)
 CREAM, GREEN = (252, 250, 206), (24, 52, 24)
@@ -41,7 +40,7 @@ def old_wall(model, s0, s1, p0, p1, h):
     add_block(model, FR, s0 - d, s1 + d, p0 - d, p1 + d, h - 0.06, h - 0.02,
               COPING)
     add_block(model, FR, s0 - d, s1 + d, p0 - d, p1 + d, h - 0.02, h, CAP,
-              top_shader=roofing(FR, CAP))
+              top_shader=gravel(FR, CAP))
 
 
 def tower(model):
@@ -64,34 +63,33 @@ def half_hipped(model, s0, s1, p0, p1, eave, ridge):
     """A roof along `p` with timbered gables whose tips are hipped."""
     o, mid, half = 0.03, (s0 + s1) / 2, (s1 - s0) / 2
     clip, inset = 0.68, 0.13        # height and depth of the hip
-    paint = roofing(along(FR, mid, 0, 0), TILES, course=0.03, tab=0.03)
 
-    def slope(z):
+    def out(z):
         """How far from the ridge the roof stands at `z`."""
         return half * (ridge - z) / (ridge - eave)
     inside = FR.world(mid, (p0 + p1) / 2, eave)
     low = eave - o * (ridge - eave) / half
     for d in (-1, 1):
-        points = [(mid + d * slope(low), p0 - o, low),
-                  (mid + d * slope(low), p1 + o, low),
-                  (mid + d * slope(clip), p1 + o, clip),
+        points = [(mid + d * out(low), p0 - o, low),
+                  (mid + d * out(low), p1 + o, low),
+                  (mid + d * out(clip), p1 + o, clip),
                   (mid, p1 - inset, ridge), (mid, p0 + inset, ridge),
-                  (mid + d * slope(clip), p0 - o, clip)]
-        for dz, sh in ((0.0, None), (0.022, paint)):
-            for part in ((0, 1, 2, 5), (5, 2, 3, 4)):
-                add_face(model, [FR.world(*points[k][:2], points[k][2] + dz)
-                                 for k in part], TILES, outward=inside,
-                         shader=sh)
-    for wall, out in ((p0, -1), (p1, 1)):
-        edge = wall + o * out
-        add_face(model, [FR.world(mid - slope(clip), edge, clip + 0.022),
-                         FR.world(mid + slope(clip), edge, clip + 0.022),
-                         FR.world(mid, wall - inset * out, ridge + 0.022)],
-                 TILES, outward=inside, shader=paint)
+                  (mid + d * out(clip), p0 - o, clip)]
+        for part in ((0, 1, 2, 5), (5, 2, 3, 4)):
+            under, over = ([FR.world(*points[k][:2], points[k][2] + dz)
+                            for k in part] for dz in (0.0, 0.022))
+            add_face(model, under, TILES, outward=inside)
+            slope(model, over, TILES, slates, inside=inside)
+    for wall, sign in ((p0, -1), (p1, 1)):
+        edge = wall + o * sign
+        slope(model, [FR.world(mid - out(clip), edge, clip + 0.022),
+                      FR.world(mid + out(clip), edge, clip + 0.022),
+                      FR.world(mid, wall - inset * sign, ridge + 0.022)],
+              TILES, slates, inside=inside)
         add_face(model, [FR.world(mid - half, wall, eave),
                          FR.world(mid + half, wall, eave),
-                         FR.world(mid + slope(clip), wall, clip),
-                         FR.world(mid - slope(clip), wall, clip)],
+                         FR.world(mid + out(clip), wall, clip),
+                         FR.world(mid - out(clip), wall, clip)],
                  CREAM, outward=inside, shader=timbered(
                      FR, CREAM, GREEN, t=0.115, z=0.13, z0=eave, w=0.12))
 
@@ -129,11 +127,11 @@ def pharmacy(model):
         sashes(model, f, "s", 0.0, (-0.075, 0.075), 0.1, low + 0.03, 0.07,
                rows=1, **look)
         back = -0.17
-        add_face(model, [f.world(0.03, a - 0.02, high), f.world(0.03, b + 0.02,
-                                                                high),
-                         f.world(back, b, high + 0.12),
-                         f.world(back, a, high + 0.12)], TILES, outward=inside,
-                 shader=roofing(f, TILES, course=0.03, tab=0.03))
+        slope(model, [f.world(0.03, a - 0.02, high),
+                      f.world(0.03, b + 0.02, high),
+                      f.world(back, b, high + 0.12),
+                      f.world(back, a, high + 0.12)], TILES, slates,
+              inside=inside)
         for q in (a, b):
             add_face(model, [f.world(0.0, q, low), f.world(0.0, q, high),
                              f.world(back, q, high + 0.12)], CREAM,
@@ -264,8 +262,7 @@ def christmas(model):
 
 def market(snow=False):
     model = Model()
-    ground(model, PLOT, yard(FR, COBBLE, setts=0.035, blotch=0.2,
-                                        grain=0.5))
+    ground(model, PLOT, yard(FR, COBBLE, blotch=0.2, **SETTS))
     old_wall(model, -1.23, 0.86, -1.23, -1.17, 0.25)
     old_wall(model, -1.23, -1.17, -1.17, 1.23, 0.27)
     tower(model)
