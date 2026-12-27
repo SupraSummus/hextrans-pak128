@@ -14,7 +14,7 @@ so it is cut there (`render_layers`): the camera side goes to
 from __future__ import annotations
 
 import argparse
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from functools import partial
 from pathlib import Path
 from typing import Callable
@@ -46,12 +46,14 @@ class Depot:
     build: Callable[[Model, Frame], None]
     preview_way: Path = ROAD_050
     folder: Path = DEPOTS_DIR
+    # How far it stands behind the middle of the tile, over the end of the way.
+    back: float = 0.0
 
 
 DEPOTS = [
     Depot("CarDepot", "player-depot-road-128", car.depot),
     Depot("TrainDepot", "player-depot-rail_2-128", train.depot, RAIL_060),
-    Depot("TramDepot", "player-depot-tram_0-128", tram.depot),
+    Depot("TramDepot", "player-depot-tram_0-128", tram.depot, back=0.2),
     Depot("MonorailDepot", "ls-depot-monorail", monorail.depot,
           folder=MONORAIL_DIR),
 ]
@@ -59,7 +61,7 @@ DEPOTS = [
 
 def model_of(d: Depot, face: str) -> Model:
     model = Model()
-    d.build(model, along(edge_frame(face), 0.0, 0.0, 90))
+    d.build(model, along(edge_frame(face), -d.back, 0.0, 90))
     return model
 
 
@@ -75,8 +77,9 @@ def views(depots):
         root = f"infrastructure/{d.folder.name}"
         for k, (face, turn) in enumerate(
                 (("SW", 60.0), ("SE", 30.0), ("NE", 60.0), ("NW", 30.0))):
+            drawn = replace(d, back=0.0)    # in the middle of pak128's tile
             yield View(f"{root}/{d.png}.dat/{d.name}",
-                       partial(model_of, d, face), turn, 2 * PLOT, k)
+                       partial(model_of, drawn, face), turn, 2 * PLOT, k)
 
 
 def bake_depot(dat: Path, d) -> None:
