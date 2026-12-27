@@ -33,6 +33,7 @@ lamps = {low = 8.4, apart = 0, front = "lamp"}
 
 [RVg_0-1-4-0]
 like = "RVg-1-5-0-Goliath"
+wide = 10
 paints = {boiler = [68, 70, 69], red = [102, 30, 28], cab = [63, 64, 63], roof = [87, 87, 87], glass = [213, 213, 213]}
 wheels.at = [-8, -2, 4, 10]
 wheels_front.at = [18.6]
@@ -46,7 +47,7 @@ boiler = {from = -11, to = 20.6, wide = 7.6, low = 5.4, high = 12.4, stripe_soot
 
 [RVg_O-2-4-0]
 like = "RVg_0-1-4-0"
-wide = 11.4
+wide = 11
 paints = {cab = [58, 59, 59], roof = [101, 103, 103], glass = [190, 190, 190]}
 wheels_front.at = [18.6, 24]
 frame.to = 25
@@ -121,7 +122,7 @@ lamps.low = 8.6
 
 [RVg-2-3-0]
 like = "RVg-1-4-1"
-wide = 10.6
+wide = 10
 paints = {boiler = [62, 74, 120], shine = [106, 120, 180], red = [118, 26, 24], tyre = [128, 104, 102], hub = [140, 20, 20], cab = [54, 65, 107], roof = [55, 55, 52], glass = [150, 152, 150]}
 wheels = {at = [-10.8, -1.6, 6.4], high = 6}
 wheels_front.at = [11.8, 18.6]
@@ -201,7 +202,7 @@ boiler = {from = -8.6, to = 14, wide = 6.8, low = 4.6, high = 11, stripe_shine =
 # --- Italian -----------------------------------------------------------------
 
 [1-3-0_Cavallina]
-wide = 10.4
+wide = 10
 paints = {boiler = "blue 5", soot = [48, 49, 51], plate = [45, 43, 45], red = [118, 10, 10], tyre = [128, 60, 58], hub = [140, 16, 16], cab = [46, 48, 52], roof = [67, 71, 75], glass = [30, 31, 33], band = "blue 3", brass = [150, 134, 60]}
 wheels = {at = [-5.5, 3.5, 10.5], high = 6.4, spokes = true, rod = "red"}
 wheels_front = {at = [21.7], high = 3.4}
@@ -231,7 +232,7 @@ like = "1-3-0_Cavallina"
 
 [1-3-1T_Sceccu]
 like = "1-3-0_Cavallina"
-wide = 11
+wide = 10
 paints = {plate = [52, 54, 57], brass = [150, 120, 62], cab = [50, 52, 56], glass = [40, 42, 45], lamp = [225, 225, 245]}
 wheels = {at = [-2, 4.5, 11], high = 4.6}
 wheels_front.at = [19]
@@ -302,7 +303,7 @@ cylinder.paint = "plate"
 boiler = {low = 5.8, high = 13.4, chimney_whistle = false, screen = {low = 7.2, high = 12}, lamps = {low = 9}}
 
 [Ceres]
-wide = 10.4
+wide = 9
 paints = {boiler = "blue 4", brass = [156, 138, 52], soot = [58, 58, 58], plate = [104, 74, 38], hub = [130, 10, 10], cab = [99, 71, 34], trim = "blue 3", roof = [96, 96, 96], glass = [34, 34, 34], red = [136, 20, 24]}
 wheels = {at = [-29.5, -21.5, -13.5], high = 5, spokes = true, rod = "roof"}
 wheels_front = {at = [-1.5], high = 3.4}
@@ -458,6 +459,7 @@ cab = {from = -19, to = -9, low = 6, high = 12.4, arch = 1, paint = "side", roof
 
 [vsys_garatt_2]
 like = "vsys_garatt_0"
+wide = 10
 paints = {heap = [24, 24, 24], line = [80, 82, 82]}
 wheels.at = [-2, 5, 12, 19]
 wheels_front = false
@@ -622,7 +624,7 @@ high = 9.2
 paint = "rim"
 
 [Fragolina_Nera]
-wide = 8.6
+wide = 8
 paints = {blue = "blue 5", dark = "blue 2", black = [16, 15, 15], frame = [48, 50, 54], coat = [82, 85, 90], skin = [196, 168, 140], hub = [46, 48, 51], tyre = [80, 83, 88], coal = [98, 39, 42]}
 wheels = {at = [18.6, 24.4], high = 3.6}
 plate = {from = 16, to = 27, low = 3, high = 5, paint = "blue"}

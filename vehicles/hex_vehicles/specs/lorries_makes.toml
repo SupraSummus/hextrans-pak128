@@ -3,7 +3,7 @@
 # --- Scania -----------------------------------------------------------------------
 
 [mja-ScaniaP380_tanker]
-wide = 11.4
+wide = 11
 from = -20
 to = 23
 paints = {cab = "blue 5", roof = "blue 6", visor = "blue 2", trim = [214, 216, 218], pane = [156, 148, 173], iron = [66, 62, 62], plate = [121, 122, 120], tank = [214, 216, 214], edge = [127, 129, 127], orange = [250, 128, 6], navy = [22, 4, 126], hub = [180, 178, 178]}
@@ -27,6 +27,7 @@ hood = {n = 4, from = -17, to = 9, wide = 3, share = 0.5, paint = "plate"}
 [mja-ScaniaP420_concretemixer]
 like = "mja-ScaniaP380_tanker"
 from = -14
+wide = 11
 paints = {white = [226, 226, 226], shade = [190, 184, 184], line = "blue 7"}
 wheels.at = [-9, -4, 14.5]
 frame = {from = -13}
@@ -37,6 +38,7 @@ chute = {from = -14, to = -12, wide = 5, low = 4, high = 9, paint = "iron"}
 [mja-ScaniaP420_longgoods]
 like = "mja-ScaniaP380_tanker"
 from = -21
+wide = 11
 paints = {board = [186, 188, 186], black = [33, 36, 33], stake = "blue 1", floor = [178, 154, 120], bark = [206, 148, 58], cut = [230, 180, 90]}
 wheels.at = [-12, -7, 15]
 box = {kind = "bed", low = 4, high = 8, paint = "board", floor = "floor", ribs = {n = 3, from = -21.4, to = 3, wide = 1, paint = "stake"}, stripe = {paint = "edge", low = 5.6, high = 6.4}, stripe_navy = false, stripe_orange = false, hood = false}
@@ -50,6 +52,7 @@ load = {kind = "logs", from = -19, to = 11, wide = 9, across = 3, rows = 2, low 
 like = "mja-ScaniaP380_tanker"
 from = -23
 to = 5
+wide = 11
 wheels.at = [-19, -11.5, -2]
 frame = {to = 3, wide = 5, low = 2, high = 3.4, lamps = {apart = 4}}
 bumper.from = 3
@@ -70,6 +73,7 @@ back = {from = -3, to = 0, wide = 11, high = 16, paint = "stack"}
 [mja-ScaniaR500Topline_goods]
 like = "mja-ScaniaR500Topline"
 to = 23
+wide = 11
 paints = {box = [196, 194, 196], top = [140, 140, 140], skirt = [10, 10, 10], sign = [70, 70, 70]}
 wheels.at = [-15, -10, 16]
 frame = {to = 21, wide = 9, high = 4.4}
@@ -131,7 +135,7 @@ bumper = {from = 11, wide = 10.4, low = 1.4, high = 3, paint = "dark"}
 # --- Mack --------------------------------------------------------------------------
 
 [PMNV_50_Mack]
-wide = 11
+wide = 12
 from = -23
 to = 9
 paints = {cab = "blue 3", roof = "blue 5", light = "blue 4", sill = "blue 1", chrome = [216, 212, 212], rail = [232, 226, 228], iron = [128, 128, 134], bumper = [112, 84, 28], hub = [186, 186, 190]}
@@ -162,6 +166,7 @@ bumper = {from = 16}
 like = "PMNV-PB1970"
 from = -31
 to = 9
+wide = 11
 paints = {drum = [222, 222, 222], line = "blue 5"}
 wheels.at = [-23.5, -14.5, 4.5]
 frame = {from = -28, to = 8}
@@ -220,7 +225,7 @@ funnel = {kind = "posts", at = [-7.5], apart = 3, low = 8, high = 14, paint = "i
 like = "MHz_Tractor"
 
 [Kord_TT_bulk]
-wide = 9
+wide = 10
 from = -7
 to = 20
 paints = {body = [8, 152, 32], dark = [14, 86, 12], roof = "blue 4", board = [226, 186, 2], edge = [115, 0, 3], inside = [115, 0, 3], pane = [192, 192, 192], iron = [70, 62, 62], hub = [180, 180, 180]}
@@ -236,7 +241,7 @@ like = "Kord_TT_bulk"
 paints = {body = [150, 44, 96], dark = [104, 28, 66]}
 
 [Skoda_706_grain]
-wide = 10.4
+wide = 11
 from = -11
 to = 23
 paints = {cab = "blue 2", roof = "blue 3", light = "blue 4", iron = [40, 40, 40], box = [38, 42, 14], rib = [66, 76, 16], floor = [30, 26, 15], pane = [87, 101, 111], hub = "blue 2", tyre = [44, 44, 44], sack = [214, 170, 40]}

@@ -307,7 +307,7 @@ def gangway(shell, k, out):
 def lamps(shell, k, out):
     """Two `apart`, their foot at `low`, or as far as the end reaches, in
     the paint of the `front` and of the `back`."""
-    return [box(k[end], *sorted((s, s + way * (0.2 + out))), 1, z, z + 1,
+    return [box(k[end], *sorted((s, s + way * out)), 1, z, z + 1,
                 p=min(k["apart"], wide - 1) / 2)
             for s, way, end in ((shell.s1, 1, "front"),
                                 (shell.s0, -1, "back")) if end in k
@@ -593,18 +593,24 @@ def flush(k):
     return k["wide"] / 2 - 0.5 - LAYER
 
 
+def proud(k):
+    """The same of one that shows on the side, over all that is painted
+    there."""
+    return k["wide"] / 2 - 0.5 + 12 * LAYER
+
+
 def wheels(k):
     """`high` each, at each of `at`, their hubs whole or cut into `spokes`.
     From the first to the last a `rod` of a steam engine, or the running
     board of an old car between the mudguards, of the paint `guard`."""
-    high, p = k.get("high", 4), flush(k)
+    high, p = k.get("high", 4), proud(k)
     cut = {"spokes": True, "corner": 3} if k.get("spokes") else {}
     found = [part for s in k["at"] for part in axles(
         s, high, p, paints=(k.get("tyre", "tyre"), k.get("hub", "hub")),
         tread=k.get("tread", 1), **cut)]
     if "rod" in k:
         found.append(box(k["rod"], min(k["at"]), max(k["at"]), 1,
-                         0.35 * high, 0.35 * high + 0.8, p=p + 0.2))
+                         0.35 * high, 0.35 * high + 0.8, p=p + 0.1 + LAYER))
     if "guard" in k:
         found += [box(k["guard"], min(k["at"]), max(k["at"]), 1.6,
                       0.4 * high, 0.4 * high + 0.8, p=p - 0.4),
@@ -629,7 +635,7 @@ def bogies(k):
                 box(paint, s - half, s + half, wide + 0.9, 0.5, high),
                 *(axle for way in (-1, 1) for axle in axles(
                     s + way * (half - 1.5), 3, flush(k),
-                    paints=("tyre", k.get("hub", "hub"))))))]
+                    paints=("tyre", k.get("hub", "tyre"))))))]
 
 
 def hangers(k):

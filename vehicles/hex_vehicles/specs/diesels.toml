@@ -53,7 +53,7 @@ cab = {from = -19.4, to = 27.4, wide = 11.6, low = 4, high = 12.4, arch = 2, pai
 body = {from = -17, to = 24.6, low = 4, high = 12.8, arch = 2, paint = "blue", roof = "light", eaves = 11.4, ends = [[4, 1, 1], [0, 1, 0.92]], stripe_light = {low = 10, high = 11}}
 
 [RVg-S033-Red_Dwarf]
-wide = 11
+wide = 12
 paints = {red = [165, 54, 32], light = [212, 70, 42], dark = [118, 38, 23], frame = [44, 43, 41], steel = [80, 78, 74]}
 wear = 0.05
 bogies = {at = [-9.6, 16.6], long = 16, paint = "frame"}
@@ -92,7 +92,7 @@ hood_pipe = {at = [1], wide = 2, share = 0.4, paint = "black"}
 lamps = {low = 6, apart = 6, front = "white", back = "red"}
 
 [RVg-S004-Little_Boy]
-wide = 11.4
+wide = 12
 paints = {blue = [66, 74, 92], light = [86, 95, 116], frame = [46, 46, 43], yellow = [180, 146, 50], glass = [117, 117, 110], tyre = [50, 50, 47], hub = [56, 56, 52]}
 wear = 0.06
 wheels = {at = [-13, -6, 1, 8], high = 4.4, rod = "glass"}
@@ -641,7 +641,7 @@ lamps_low = {low = 5, apart = 4, front = "yellow"}
 coupling_red = {wide = 10.6, low = 1, high = 4.6}
 
 ["Renfe_319_(Yankie)"]
-wide = 11
+wide = 12
 paints = {blue = "blue 1", light = "blue 3", dark = "blue 0", gold = "gold 1", door = [32, 31, 31], fan = [54, 53, 52], red = [124, 0, 0]}
 bogies = {at = [-7, 17], long = 14}
 
@@ -834,7 +834,7 @@ like = "SMC_HDL-2500"
 # --- Others ------------------------------------------------------------------
 
 ["Renfe_333_(Rambo)"]
-wide = 10
+wide = 12
 paints = {blue = "blue 3", dark = "blue 1", light = "blue 4", gold = "gold 1", black = [22, 22, 22], bumper = [110, 0, 0]}
 bogies = {at = [-9, 15], long = 15}
 tank = {from = -1, to = 7, low = 0.5, high = 3, paint = "dark"}

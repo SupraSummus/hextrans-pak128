@@ -10,6 +10,7 @@ load = {from = -16, to = 0, wide = 8, low = 6, high = 10, paint = "sack", ribs =
 
 [Praga_N_Cistern]
 like = "Praga_N_bulk"
+wide = 9.6
 paints = {tank = [222, 222, 222], shade = [164, 164, 164], walk = [66, 64, 60]}
 box = false
 tank = {kind = "tank", from = -18, to = 1, wide = 9, low = 5.4, high = 14, paint = "tank", hood = {paint = "walk", share = 0.2}, stripe = {paint = "shade", high = 8}, screen = {ends = "tail", wide = 3, low = 7, high = 10, paint = "light"}, stripe_name = {paint = "blue", from = -12, to = -4, low = 9, high = 10.4}}
@@ -37,6 +38,7 @@ cover = {to = -10, low = 6, high = 11.6, arch = 3, paint = "cover", stripe = {pa
 
 [RVg-LK_Cement_Truck]
 like = "RVg-LK_Goods_Truck"
+wide = 11
 paints = {tank = [180, 178, 174], rail = [98, 96, 94]}
 box = {high = 5.4, paint = "iron"}
 cover = false
@@ -52,6 +54,7 @@ cover = {to = -4.4, low = 9, high = 11.6, arch = 1.4, stripe = false, screen = f
 
 [RVg-LK_Grain_Truck]
 like = "RVg-LK_Goods_Truck"
+wide = 11
 paints = {bonnet = [58, 78, 138], board = [92, 58, 32], stake = [140, 140, 136], sack = [206, 172, 104], seam = [170, 134, 78]}
 box = {kind = "bed", high = 7.6, rim = 0.8, floor = "seat", stripe = {paint = "seat", low = 5, high = 6}}
 stakes = {kind = "posts", n = 4, from = -22.5, to = -10.5, apart = 9.6, low = 4, high = 10, paint = "stake", thick = 0.8}
@@ -60,18 +63,21 @@ load = {from = -22, to = -11, wide = 8.4, low = 5, high = 8.6, paint = "sack", r
 
 [RVg-LK_Plank_Truck]
 like = "RVg-LK_Grain_Truck"
+wide = 10
 paints = {bonnet = [204, 204, 202], board = [84, 83, 81], wood = [120, 72, 40], dark = [94, 56, 30]}
 box.high = 6
 load = {kind = "stack", from = -22.6, to = -8, wide = 8.8, low = 5, high = 10, ribs = false, hood = false, paint = "wood", other = "dark"}
 
 [RVg-LK_Steel_Truck]
 like = "RVg-LK_Plank_Truck"
+wide = 11
 paints = {bonnet = [150, 40, 36], steel = [176, 170, 164], core = [110, 96, 92]}
 stakes = {n = 2, high = 8.6}
 load = {kind = "coils", at = [-19.4, -13.4], thick = 5.4, wide = 5, low = 5, paint = "steel", core = "core"}
 
 [Car_Transporter_1]
 like = "RVg-LK_Plank_Truck"
+wide = 11
 paints = {bonnet = [146, 62, 56], car = [180, 179, 174], dark = [92, 91, 90]}
 stakes = false
 load = {kind = "cars", at = [-16.4], long = 12, low = 6, paint = ["car"]}
@@ -79,7 +85,7 @@ load = {kind = "cars", at = [-16.4], long = 12, low = 6, paint = ["car"]}
 # --- RVg 1064 White and Type S ----------------------------------------------------
 
 [RVg_1064_White_Bulk]
-wide = 11.4
+wide = 11
 from = -13
 to = 21
 paints = {cab = [150, 150, 142], roof = [178, 178, 168], dark = [70, 70, 67], box = [130, 130, 123], rib = [98, 98, 94], rim = [112, 112, 107], tyre = [50, 50, 47], hub = [156, 156, 148], pane = [30, 30, 30], floor = [100, 98, 94]}
@@ -119,12 +125,14 @@ box = {kind = "shell", high = 11, roof = "roof_box", full = false, stripe = {pai
 
 [RVg_1064_White_Fluid]
 like = "RVg_1064_White_Bulk"
+wide = 11
 paints = {tank = [138, 111, 102], belly = [90, 74, 68]}
 box = {kind = "tank", from = -12, wide = 10, low = 5, high = 13.8, round = 0.8, paint = "tank", ribs = false, full = false, stripe = {paint = "belly", low = 5, high = 7.4}, vents = {at = [-3.5], long = 2, wide = 2, high = 0.8, paint = "belly"}}
 
 [RVg_Type_S_Bulk]
 like = "RVg_1064_White_Bulk"
 from = -11
+wide = 11
 paints = {cab = [106, 105, 108], roof = [138, 136, 141], box = [104, 102, 106], rib = [70, 70, 68], rim = [84, 83, 84], floor = [70, 69, 70], hub = [120, 118, 122]}
 wheels.at = [-3.5, 15.5]
 step = {from = 7, to = 13}
@@ -141,17 +149,20 @@ load = {from = -10, to = 6, wide = 10, low = 6, high = 10.8, arch = 1, paint = "
 
 [RVg_Type_S_Cistern]
 like = "RVg_Type_S_Bulk"
+wide = 11
 paints = {tank = [160, 159, 158]}
 box = {kind = "tank", from = -9, wide = 9, low = 5.4, high = 13.6, round = 0.8, paint = "tank", ribs = false, full = false, stripe = {paint = "rim", low = 5, high = 7.4}}
 deck = {to = 7, low = 4, high = 5.4, paint = "rib", lamps = {low = 4.4, apart = 9, back = "red"}}
 
 [RVg_Type_S_Post]
 like = "RVg_Type_S_Bulk"
+wide = 11
 paints = {box = [122, 100, 73], roof_box = [168, 134, 87], rib = [98, 82, 64]}
 box = {kind = "shell", high = 11, roof = "roof_box", ribs = {n = 6}, full = false, stripe = false}
 
 [RVg_Type_S_Van]
 like = "RVg_Type_S_Bulk"
+wide = 11
 paints.roof_box = [128, 126, 130]
 box = {kind = "shell", high = 12, roof = "roof_box", ribs = {n = 4}, full = false, stripe = false, hood = {n = 4, wide = 1, paint = "rim"}}
 

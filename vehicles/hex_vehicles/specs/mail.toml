@@ -99,6 +99,7 @@ cab = {from = 11, to = 21, windows_post = {at = [17]}, windows = {at = [16.6]}}
 
 [PMNV_Post_Trailer_0]
 like = "PMNV_Mail_Truck_1"
+wide = 13
 paints = {post = [78, 68, 68], bar = [91, 0, 0], cab = false, hood = false}
 wheels.at = [-6, 1]
 frame = {from = -16, to = 17, low = 1.6, high = 3, paint = "bar"}
@@ -139,9 +140,9 @@ screen_gap = {ends = "tail", wide = 1, low = 5, high = 11.6, paint = "stripe"}
 lamps = {low = 5, apart = 10, back = "red"}
 
 [VSYS_Post_Bus_Trailer_0]
-wide = 10.6
+wide = 10
 paints = {side = "blue 5", edge = "blue 4", skirt = "blue 3", cross = "blue 2", roof = [186, 186, 45], rim = [162, 162, 36], pane = [87, 101, 111], frame = [78, 78, 78], bar = [178, 178, 178], hub = [128, 128, 128]}
-wheels = {at = [-2, 16], wide = 11}
+wheels = {at = [-2, 16]}
 frame = {from = -8, to = 21, wide = 9, low = 2, high = 3, paint = "frame"}
 drawbar = {kind = "beam", from = 21, to = 27, apart = [6, 1], thick = 0.7, low = 3, high = 5, paint = "bar"}
 
@@ -165,7 +166,7 @@ lamps = {low = 3, apart = 9, back = "red"}
 [VSYS_Post_Bus_Trailer_1]
 wide = 10
 paints = {side = "blue 4", dark = "blue 3", light = "blue 5", line = "gold 5", roof = [236, 232, 232], bar = [178, 178, 178], hub = [90, 120, 146]}
-wheels = {at = [7.5, 12.5], high = 3.4, wide = 10.4}
+wheels = {at = [7.5, 12.5], high = 3.4}
 drawbar = {kind = "beam", from = 20, to = 26, apart = [6, 1], thick = 0.7, low = 3, high = 5, paint = "bar"}
 
 [VSYS_Post_Bus_Trailer_1.body]
@@ -184,7 +185,7 @@ lamps = {low = 2, apart = 8, back = "red"}
 [VSYS_Post_Bus_Trailer_2]
 like = "VSYS_Post_Bus_Trailer_1"
 wide = 8
-wheels = {at = [14.5], wide = 8.4}
+wheels = {at = [14.5]}
 drawbar = {from = 21, to = 24, apart = 0.6, high = 4}
 
 [VSYS_Post_Bus_Trailer_2.body]
@@ -199,9 +200,9 @@ stripe_guard = {from = 12, to = 17}
 lamps.apart = 6
 
 [MS_sprinter_mail]
-wide = 11
+wide = 10
 paints = {side = [196, 196, 196], roof = [156, 156, 156], pane = [8, 8, 8], mark = "blue 3", sill = [150, 150, 150], hub = [120, 118, 118]}
-wheels = {at = [-6, 12], wide = 11.4}
+wheels = {at = [-6, 12]}
 
 [MS_sprinter_mail.body]
 from = -11
@@ -223,6 +224,6 @@ lamps = {low = 4, apart = 9, front = "white", back = "red"}
 [Mail_Truck_2]
 wide = 12
 paints = {side = "blue 2", light = "blue 4", roof = "blue 6", pane = [130, 130, 130], sill = "blue 1", hub = [116, 116, 122], tyre = [36, 36, 36]}
-wheels = {at = [-5.5, 16.5], high = 4.6, wide = 12.4}
+wheels = {at = [-5.5, 16.5], high = 4.6}
 body = {from = -11, to = 23, low = 1.4, high = 6.4, paint = "side", roof = "light", nose = [[7, 1, 1], [2, 0.94, 0.84], [0, 0.8, 0.5]], tail = [1.4, 0.94, 0.8], stripe_sill = {paint = "sill", low = 1.4, high = 2.4}, stripe_line = {paint = "light", low = 5, high = 6.4}, lamps = {low = 3.6, apart = 9, front = "white", back = "red"}}
 cabin = {from = -10, to = 16, wide = 11, low = 6.4, high = 11.6, arch = 1, paint = "light", roof = "roof", nose = [8, 0.86, 0], tail = [3, 0.9, 0.3], windows = {n = 3, from = -7, to = 11, wide = 5, low = 6.8, high = 9.8, paint = "pane"}, screen = {wide = 8, low = 6.6, high = 10, paint = "pane"}}

@@ -3,7 +3,7 @@
 # --- On a drawbar -------------------------------------------------------------------
 
 [Goods_trailer_0]
-wide = 12
+wide = 13
 from = -1
 to = 32
 paints = {box = "blue 1", roof = "blue 7", light = [188, 188, 188], door = "blue 4", red = [94, 0, 0], iron = [80, 72, 72], hub = [128, 128, 128]}
@@ -58,11 +58,13 @@ box = {kind = "tank", high = 14.4, paint = "tank", roof = "tank", stripe = {pain
 
 [PMNV_Milk_Trailer_0]
 like = "Cement_trailer_0"
+wide = 11
 paints = {tank = [240, 240, 240], belly = [156, 158, 158], line = "blue 7", red = "blue 2", iron = "blue 2"}
 box = {high = 13, stripe = {high = 6}, stripe_line = {paint = "line", from = -1, to = 32, low = 6.4, high = 7.4}, stripe_flap = {low = 4}, vents = false, hood = {paint = "line", share = 0.1}}
 
 [PMNV_Cement_Trailer_Slow]
 like = "Goods_trailer_0"
+wide = 11
 shift = -9
 paints = {ball = [210, 214, 196], edge = [156, 160, 144], red = "blue 2", iron = "blue 2"}
 box = {high = 5, paint = "edge", roof = false, deck = "edge", stripe = false, screen = false, screen_gap = false}
@@ -70,6 +72,7 @@ globes = {kind = "globes", at = [7, 23], long = 16, wide = 13, low = 4, high = 1
 
 [PMNV_Plank_Trailer_0]
 like = "Goods_trailer_0"
+wide = 11
 shift = -9
 paints = {floor = [128, 128, 128], red = "blue 2", iron = "blue 2", stake = "blue 2"}
 box = {high = 4.6, paint = "floor", roof = false, deck = "floor", stripe = false, screen = false, screen_gap = false}
@@ -85,7 +88,7 @@ load = {of = "stahl", from = -1, to = 32, across = 4}
 load_boards = false
 
 [Fluid_trailer_0]
-wide = 12.6
+wide = 13
 from = -8
 to = 21
 paints = {tank = "blue 6", crown = "blue 7", belly = "blue 2", rim = [185, 185, 185], yellow = [164, 152, 83], iron = [62, 62, 60], hub = [184, 176, 120]}
@@ -122,7 +125,7 @@ load = {kind = "cars", at = [-13, 8.5], long = 20, low = 3.6, paint = ["blue", "
 load_high = {kind = "cars", at = [-12, 9.5], long = 20, low = 12, paint = ["cream", "blue"]}
 
 [MHz_Grain_Trailer_0]
-wide = 11.4
+wide = 12
 from = -16
 to = 11
 paints = {box = [205, 202, 164], rim = [226, 226, 196], green = [14, 176, 94], inside = [150, 172, 132], iron = [110, 60, 56], hub = [150, 60, 60], heap = [140, 130, 98]}
@@ -133,6 +136,7 @@ box = {kind = "bed", low = 4, high = 14, paint = "box", floor = "green", inside 
 
 [Skoda_706_trailer_grain]
 like = "Skoda_706_grain"
+wide = 11
 paints.heap = [222, 170, 52]
 from = -8
 to = 23
@@ -199,7 +203,7 @@ load_funnel = {kind = "posts", at = [2.5], low = 11, high = 18, paint = "track"}
 # --- Half trailers ---------------------------------------------------------------------
 
 [PMNV_Mack_Goods_Trailer_O]
-wide = 12
+wide = 11
 from = -7
 to = 37
 paints = {box = "blue 5", rib = "blue 3", roof = "blue 6", chrome = [222, 215, 215], iron = [51, 51, 51], hub = [176, 172, 172]}
@@ -222,12 +226,14 @@ box = {screen = {ends = "nose", wide = 6, low = 8, high = 11, paint = "cooler"}}
 
 [PMNV_Mack_Post_Trailer_O]
 like = "PMNV_Mack_Goods_Trailer_O"
+wide = 12
 paints = {roof = "blue 7", line = "blue 2"}
 box = {ribs = false, hood = false, stripe = {paint = "line", low = 8, high = 9.6}}
 
 [PMNV_Mack_Grain_Trailer_O]
 like = "PMNV_Mack_Goods_Trailer_O"
 from = -11
+wide = 12
 paints = {rim = "blue 1", floor = [192, 188, 186]}
 wheels.at = [-3.5, 3.5]
 flaps.at = [-9.5]
@@ -250,6 +256,7 @@ box = {ribs = {n = 30, from = -23}}
 [TS_Mack_Bulk_Trailer_0]
 like = "PMNV_Mack_Grain_Trailer_O"
 from = -23
+wide = 11
 paints = {box = "blue 4", rib = "blue 1", floor = [152, 152, 152]}
 wheels.at = [-15.5, -8.5, -1.5]
 flaps.at = [-21.5]
@@ -273,7 +280,7 @@ flaps.at = [-11.5]
 
 [PMNV_Mack_Oil_Trailer_L]
 like = "PMNV_Mack_Goods_Trailer_O"
-wide = 13
+wide = 14
 from = -23
 paints = {belly = "blue 1", rim = [185, 185, 185]}
 wheels.at = [-14.5, -7.5, -0.5]
@@ -291,6 +298,7 @@ box = {ribs = {from = -18, to = -17}, vents = {from = -13, to = 32}}
 [PMNV_Mack_Milk_Trailer_O]
 like = "PMNV_Mack_Goods_Trailer_O"
 from = -14
+wide = 12
 paints = {tank = [238, 226, 226], belly = [150, 128, 128], walk = [132, 122, 122], blue = "blue 3"}
 wheels.at = [-6.5, 0.5]
 flaps.at = [-12.5]
@@ -306,6 +314,7 @@ box = {hood = {from = -23, wide = 60}, vents = {at = [7]}, word = {at = 7}}
 [PMNV_Mack_Cement_Trailer_L]
 like = "PMNV_Mack_Goods_Trailer_O"
 from = -23
+wide = 12
 paints = {ball = [136, 137, 121], edge = [82, 83, 68]}
 wheels.at = [-14.5, -7.5, -0.5]
 flaps.at = [-21.5]
@@ -321,6 +330,7 @@ globes = {n = 3, from = -9}
 
 [PMNV_Mack_Concrete_Trailer_O]
 like = "PMNV_Mack_Goods_Trailer_O"
+wide = 12
 paints = {floor = [192, 192, 192], slab = [170, 170, 170], seam = [150, 150, 150]}
 box = {high = 5.4, paint = "floor", roof = false, deck = "floor", ribs = false, hood = false}
 load = {from = -6, to = 36, wide = 11, low = 5.4, high = 13, arch = 6, paint = "slab", ribs = {n = 7, wide = 0.8, paint = "seam"}, hood = {n = 7, wide = 0.8, paint = "seam"}}
@@ -392,6 +402,7 @@ load_front = {kind = "stack", of = "bretter", from = 7, to = 27, wide = 10, low 
 [Mack_Truck_Goods_Trailer]
 like = "PMNV_Mack_Goods_Trailer_O"
 from = -23
+wide = 12
 paints = {box = [76, 86, 104], roof = "blue 2", glow = [102, 136, 162], low = [82, 97, 134]}
 wheels.at = [-15.5, -8.5, -1.5]
 flaps.at = [-21.5]
@@ -404,6 +415,7 @@ paints = {box = [78, 88, 98], roof = "blue 7", glow = [140, 160, 206], low = [14
 [PMNV_Canonball_Car_Trailer]
 like = "PMNV_Mack_Goods_Trailer_O"
 from = -10
+wide = 12
 paints = {glass = [40, 40, 160], plum = [133, 32, 100], navy = [40, 40, 160], green = [45, 183, 137], violet = [137, 104, 204], orange = [237, 59, 0]}
 wheels.at = [-2.5, 4.5]
 flaps.at = [-8.5]

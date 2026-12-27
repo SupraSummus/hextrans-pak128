@@ -233,6 +233,7 @@ screen_door = {wide = 7, low = 2, high = 8, paint = "door"}
 
 [TGV_4400_Car]
 like = "tgv"
+wide = 11
 paints = {wall = [128, 128, 128], roof = [122, 122, 122], blue = "blue 0", gold = "gold 0", light = [205, 205, 205]}
 body.stripe = {paint = "blue", low = 3, high = 8}
 body.stripe_light = {paint = "light", low = 11, high = 12}
@@ -267,6 +268,7 @@ body.lamps = {low = 5, apart = 5, front = false, back = "red"}
 
 ["TGV_Atlantique_(Car)"]
 like = "tgv"
+wide = 11
 paints = {wall = [138, 137, 136], roof = [66, 66, 66], blue = "blue 0", ridge = [12, 12, 12]}
 body.low = 4
 body.stripe = {paint = "blue", low = 7, high = 11}
@@ -318,6 +320,7 @@ body.word = {text = "LA POSTE", at = -0.5, low = 4, paint = "letters"}
 
 [TGV_Post]
 like = "TGV_Atlantique"
+wide = 11.6
 paints = {wall = "gold 0", roof = [6, 6, 6], blue = [6, 6, 6], bonnet = "gold 3", cab = [30, 30, 30], pane = [62, 62, 62]}
 body.high = 13
 body.stripe = {to = 3, low = 4, high = 9}
@@ -650,7 +653,7 @@ body.lamps = {low = 4, apart = 5, front = false, back = "red"}
 ["Thunder_(waggon)"]
 from = -21
 to = 26
-wide = 11.6
+wide = 11
 paints = {sill = [38, 48, 78], white = [214, 228, 236], violet = [82, 86, 184], pane = [127, 155, 241], post = [115, 130, 214], roof = [66, 76, 108], ridge = [40, 48, 78], end = [16, 18, 26], door = [150, 154, 172]}
 
 ["Thunder_(waggon)".body]
@@ -699,7 +702,7 @@ body.lamps = {low = 2, apart = 4, front = false, back = "red"}
 [RVg_Thunder_2_wagon]
 from = -24
 to = 22
-wide = 11.6
+wide = 11
 paints = {wall = [32, 35, 46], band = [22, 22, 22], line = [160, 160, 153], roof = [66, 76, 114], ridge = [42, 42, 44], knob = [76, 76, 72], pane = [87, 95, 104], sill = [58, 64, 84], frame = [18, 18, 18], arm = [214, 214, 206]}
 bogies = {at = [-15, 13], long = 9, high = 2, paint = "frame", hub = "arm"}
 
@@ -881,7 +884,7 @@ body.lamps = {low = 4, apart = 6, back = "red"}
 ["RVg_R-100_(carriage)"]
 from = -21.4
 to = 25
-wide = 11.6
+wide = 11
 paints = {white = [186, 184, 178], roof = [222, 220, 214], line = [226, 190, 174], band = [74, 82, 81], orange = [210, 102, 46], frame = [36, 36, 36], pane = [106, 116, 116]}
 bogies = {at = [-13, 17], long = 9, high = 2, paint = "frame", hub = "frame"}
 
