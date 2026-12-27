@@ -24,13 +24,14 @@ MONORAIL_DIR = Path(__file__).resolve().parent.parent
 
 TOP = engine_z_per_step(2)
 BRICK, INFILL, STONE = (226, 100, 52), (124, 52, 44), (176, 160, 150)
-ROOF = (142, 146, 146)
+ROOF = (116, 121, 121)
 ARCH_HALF_W, SPRING, RISE, RING = 0.34, 0.2, 0.17, 0.05
 
 
 def wall_shader(fr: Frame, middle: float):
-    """Brick courses round an arch filled with darker brick, a stone
-    band along the top; `middle` is the wall's along `s`."""
+    """Brick courses round an arch filled with darker brick, stone along
+    the top and in every other step of the jambs; `middle` is the wall's
+    along `s`."""
     brick = bricks(fr, BRICK)
     infill = bricks(fr, INFILL)
 
@@ -45,7 +46,9 @@ def wall_shader(fr: Frame, middle: float):
                                       0, 1)))
         rgb = np.where(under(RING)[:, None], rgb * 0.8, rgb)
         rgb = np.where(under(0.0)[:, None], dark, rgb)
-        return np.where((wz > TOP - 0.035)[:, None],
+        jambs = (s > ARCH_HALF_W) & (s < ARCH_HALF_W + RING) & (wz < SPRING)
+        stone = (wz > TOP - 0.035) | jambs & (wz % 0.1 < 0.05)
+        return np.where(stone[:, None],
                         np.array(STONE, float), rgb), keep
     shader.wants_z = True
     return shader

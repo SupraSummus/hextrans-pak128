@@ -55,7 +55,7 @@ HALF_W = 0.5
 LINE_W = 0.012                 # half-width of a painted line
 SHOULDER_W = 0.04              # dark rim of the concrete
 EDGE_LINE = HALF_W - SHOULDER_W - 0.015
-RUBBER_W = 0.19                # half the band the tyres blacken
+RUBBER_W = 0.24                # half the band the tyres blacken
 
 # What stands along the edges, and how far apart: pak128's marker
 # boards of a strip, its posts beside a grass taxiway and its blue
@@ -130,8 +130,8 @@ def _tyre_wear(v):
     runway."""
     lane = np.floor(v / 0.012).astype(np.int64)
     streak = hash_noise01(lane.astype(np.uint32), np.uint32(7))
-    return 0.58 * (np.abs(v) < RUBBER_W - 0.05 * streak) * \
-        (0.85 + 0.15 * streak)
+    fade = np.clip(2 - 2 * (np.abs(v) + 0.05 * streak) / RUBBER_W, 0, 1)
+    return 0.58 * fade * (0.85 + 0.15 * streak)
 
 
 def _number(text: str, s, v):
