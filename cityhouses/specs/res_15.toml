@@ -73,8 +73,6 @@ paints = {wall = [238, 240, 232]}
 like = "RES_13_13"
 views = 2
 house = {storeys = 2}
-wing = {storeys = 2}
-link = {storeys = 2}
 
 [RES_15_17]
 block_back = {at = [23.5, -12], wide = 5, deep = 14, high = 16, paint = "brick"}
@@ -150,25 +148,19 @@ tree = {paint = "leaves"}
 like = "RES_13_13"
 views = 2
 house = {storeys = 3}
-wing = {storeys = 3}
-link = {storeys = 3}
 
 [RES_15_21]
 like = "RES_12_13"
 views = 2
 house = {at = [-11, 2], storeys = 4}
-wing = {at = [11, 2], storeys = 4}
-link = {at = [27, -6], storeys = 4, windows = {low = -2, high = 9}}
-annex = {storeys = 4}
+wing = {at = [11, 2]}
+link = {at = [27, -6], windows = {low = -2, high = 9}}
 
 [RES_15_22]
 like = "RES_12_13"
 views = 2
 paints = {wall = [160, 82, 40], joint = [140, 58, 22]}
 house = {storeys = 5}
-wing = {storeys = 5}
-link = {storeys = 5}
-annex = {storeys = 5}
 
 [RES_15_31]
 like = "RES_14_31"

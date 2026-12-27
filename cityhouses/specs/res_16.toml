@@ -63,24 +63,15 @@ like = "RES_12_13"
 views = 2
 paints = {wall = [160, 82, 40], joint = [140, 58, 22]}
 house = {storeys = 2}
-wing = {storeys = 2}
-link = {storeys = 2}
-annex = {storeys = 2}
 
 [RES_16_20]
 like = "RES_12_13"
 views = 2
 paints = {wall = [160, 82, 40], joint = [140, 58, 22]}
 house = {storeys = 3}
-wing = {storeys = 3}
-link = {storeys = 3}
-annex = {storeys = 3}
 
 [RES_16_21]
 like = "RES_12_13"
 views = 2
 paints = {wall = [160, 82, 40], joint = [140, 58, 22]}
 house = {storeys = 4}
-wing = {storeys = 4}
-link = {storeys = 4}
-annex = {storeys = 4}

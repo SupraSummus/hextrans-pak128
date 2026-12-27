@@ -8,7 +8,7 @@ like = "RES_05_56"
 views = 4
 paints = {wall = [160, 160, 165], pale_grey = [175, 125, 105]}
 house = {at = [-18, -8], storeys = 5, balconies = {paint = "wall", apart = false}}
-tower = {at = [18, 8], storeys = 5, balconies = {paint = "rail", apart = 2}}
+tower = {at = [18, 8], balconies = {paint = "rail", apart = 2}}
 aerial = {at = [-25.5, 7]}
 aerial_back = {at = [23.5, -9]}
 step = {at = [-18, 14]}
@@ -51,7 +51,7 @@ like = "RES_05_56"
 views = 4
 paints = {wall = [160, 160, 165], pale_grey = [175, 125, 105]}
 house = {at = [-18, -8], storeys = 7, balconies = {paint = "wall", apart = false}}
-tower = {at = [18, 8], storeys = 7, balconies = {paint = "rail", apart = 2}}
+tower = {at = [18, 8], balconies = {paint = "rail", apart = 2}}
 aerial = {at = [-25.5, 7]}
 aerial_back = {at = [23.5, -9]}
 step = {at = [-18, 14]}

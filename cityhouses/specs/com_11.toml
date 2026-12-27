@@ -143,7 +143,6 @@ top = {foot = 147}
 masts = {foot = 150}
 mast = {high = 134}
 house = {storeys = 11}
-wing = {storeys = 11}
 tower = {storeys = 12}
 bay = {storeys = 8}
 

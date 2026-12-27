@@ -240,6 +240,7 @@ wide = 13
 stain = "rust"
 cap = "slate"
 roof = 0.74
+ladder = true
 
 [IND_05_08.silo_front]
 at = [-10, 9]
@@ -249,6 +250,7 @@ wide = 13
 stain = "rust"
 cap = "slate"
 roof = 0.74
+ladder = true
 
 [IND_05_09]
 like = "IND_05_21"
@@ -445,7 +447,6 @@ paint = "white"
 wide = 13
 cap = "pale_white"
 bands = 0
-ladder = false
 roof = 0.2
 
 [IND_05_13.silo_back]
@@ -456,7 +457,6 @@ paint = "wall_white"
 wide = 13
 cap = "pale_white"
 bands = 0
-ladder = false
 roof = 0.2
 
 [IND_05_13.silo_front]
@@ -466,7 +466,6 @@ paint = "silver"
 wide = 26
 cap = "pale_white"
 bands = 3
-ladder = false
 roof = 0.2
 
 [IND_05_13.silo_left]
@@ -476,7 +475,6 @@ paint = "white"
 wide = 23
 cap = "pale_white"
 bands = 3
-ladder = false
 roof = 0.2
 
 [IND_05_14]
@@ -524,8 +522,8 @@ vents = {at = [-13, -13], wide = 1.6, high = 20, paint = "hut"}
 ground = "grass"
 yard = {at = [5, 18], wide = 25, deep = 24}
 chimney = {at = [-19, -10], wide = 4, high = 61, paint = "orange"}
-silo_back = {like = "silo", at = [24, -7], high = 70}
-silo_right = {like = "silo", at = [25, -22], high = 71}
+silo_back = {like = "silo", at = [24, -7], high = 70, ladder = true}
+silo_right = {like = "silo_back", at = [25, -22], high = 71}
 
 [IND_05_15.paints]
 grass = [115, 120, 82]
@@ -546,7 +544,6 @@ roof = 0.6
 paint = "silver"
 cap = "cap"
 stain = "rust"
-ladder = false
 
 [IND_05_15.pipe]
 kind = "piping"
@@ -701,6 +698,7 @@ wide = 13
 stain = "rust"
 cap = "slate"
 roof = 0.74
+ladder = true
 
 [IND_05_18.silo_left]
 at = [[-23.5, 15.5], [-24.5, -3]]
@@ -709,6 +707,7 @@ paint = "silver"
 wide = 15
 stain = "rust"
 roof = 0.31
+ladder = true
 
 [IND_05_18.silo_back]
 at = [-22, -22]
@@ -717,6 +716,7 @@ paint = "pale_silver"
 wide = 15
 stain = "rust"
 roof = 0.31
+ladder = true
 
 [IND_05_18.silo_right]
 at = [22, -25]
@@ -726,6 +726,7 @@ wide = 12
 stain = "rust"
 cap = "slate"
 roof = 0.74
+ladder = true
 
 [IND_05_18.palings]
 at = [[-32, 31.5], [-31.5, -32]]
@@ -970,7 +971,6 @@ paint = "drum"
 stain = "stain"
 cap = "cap"
 bands = 0
-ladder = false
 roof = 0.12
 
 [IND_05_25.piping]
@@ -1053,6 +1053,7 @@ high = 46
 paint = "steel"
 stain = "rust"
 roof = 0.31
+ladder = true
 
 [IND_05_27.silo_low]
 at = [[4, 23], [8, 9]]
@@ -1062,6 +1063,7 @@ paint = "steel"
 stain = "rust"
 cap = "dark"
 roof = 0.7
+ladder = true
 
 [IND_05_27.piping]
 at = [5, 30]

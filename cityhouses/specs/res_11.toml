@@ -125,7 +125,7 @@ at = [15.5, 0]
 wide = 25
 deep = 56
 windows = {front = [18], right = [7, 19, 37, 49], back = [8, 20], left = [36, 48], high = false, reveal = "black"}
-door = {front = [4], paint = "moss", right = false}
+door = {front = [4], paint = "moss", wide = 5, high = 14, right = false}
 roof = {high = 14, eaves = 2.5, along = false}
 gable = {paint = "attic"}
 
@@ -328,12 +328,8 @@ windows_square = {high = 10}
 roof = {high = 6}
 
 [RES_11_17.wing_left]
-storeys = 2
-storey = 18
-plinth = 3
-high = 35
-windows = {right = [8], high = 10}
-windows_ends = {high = 9, low = false}
+windows = {right = [8]}
+windows_ends = {low = false}
 
 [RES_11_18]
 step = {at = [25, 6], wide = 9, deep = 5, high = 3, paint = "stone"}
@@ -886,10 +882,7 @@ on = "upper_top"
 [RES_11_40]
 like = "RES_10_25"
 tower = {storeys = 8}
-tower_front = {storeys = 8}
-tower_back = {storeys = 8}
-tower_right = {storeys = 8, windows.reveal = "black"}
-house = {storeys = 8}
+tower_right = {windows.reveal = "black"}
 
 [RES_11_41]
 views = 2
@@ -1008,18 +1001,12 @@ deck = "roof"
 [RES_11_47]
 like = "RES_10_25"
 tower = {storeys = 10}
-tower_front = {storeys = 10}
-tower_back = {storeys = 10}
-tower_right = {storeys = 10, windows.reveal = "black"}
-house = {storeys = 10}
+tower_right = {windows.reveal = "black"}
 
 [RES_11_50]
 like = "RES_10_25"
 tower = {storeys = 11}
-tower_front = {storeys = 11}
-tower_back = {storeys = 11}
-tower_right = {storeys = 11, windows.reveal = "black"}
-house = {storeys = 11}
+tower_right = {windows.reveal = "black"}
 
 [RES_11_58]
 like = "RES_11_41"
@@ -1034,10 +1021,7 @@ flue = {foot = 202}
 [RES_11_59]
 like = "RES_10_25"
 tower = {storeys = 12}
-tower_front = {storeys = 12}
-tower_back = {storeys = 12}
-tower_right = {storeys = 12, windows.reveal = "black"}
-house = {storeys = 12}
+tower_right = {windows.reveal = "black"}
 
 [RES_11_60]
 ground = "cobbles"

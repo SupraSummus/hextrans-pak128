@@ -501,7 +501,6 @@ windows_blind.rim = "joint"
 like = "RES_12_24"
 views = 2
 house = {storeys = 2}
-house_right = {storeys = 2}
 
 [RES_12_24]
 like = "RES_11_24"

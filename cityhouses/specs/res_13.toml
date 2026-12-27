@@ -40,6 +40,7 @@ like = "RES_12_13"
 views = 2
 annex = false
 house = {at = [-20.5, 0], chimney = {at = [[-9.5, -9], [-9.5, -5]]}}
+wing = {chimney = {at = [[9.5, -9], [9.5, -5]]}}
 link = {at = [0, -6], wide = 19, windows = {front = [4, 15]}}
 
 [RES_13_14]
@@ -162,7 +163,7 @@ brick = {paint = "pale_grey"}
 like = "RES_12_24"
 views = 2
 house = {storeys = 1}
-house_right = {storeys = 1, windows.reveal = "black"}
+house_right = {windows.reveal = "black"}
 
 [RES_13_20]
 like = "RES_11_24"
@@ -180,7 +181,6 @@ like = "RES_12_24"
 views = 2
 paints = {wall = [178, 92, 44], joint = [165, 72, 28], door = [125, 62, 28]}
 house = {storeys = 2}
-house_right = {storeys = 2}
 
 [RES_13_24]
 like = "RES_12_24"

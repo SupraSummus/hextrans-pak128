@@ -12,11 +12,12 @@ from pathlib import Path
 
 
 def merged(base, own):
-    """`own` over `base`, table by table; what is false is left out."""
-    whole = base | {k: merged(base[k], v) if isinstance(v, dict)
-                    and isinstance(base.get(k), dict) else v
-                    for k, v in own.items()}
-    return {k: v for k, v in whole.items() if v is not False}
+    """`own` over `base`, table by table; what `base` dropped comes last if it
+    is said again."""
+    base = {k: v for k, v in base.items() if v is not False or k not in own}
+    return base | {k: merged(base[k], v) if isinstance(v, dict)
+                   and isinstance(base.get(k), dict) else v
+                   for k, v in own.items()}
 
 
 @lru_cache(None)
@@ -26,14 +27,19 @@ def written(folder: Path) -> dict[str, dict]:
             for name, spec in tomllib.loads(path.read_text()).items()}
 
 
+def whole(name: str, some: dict, own_only=()) -> dict:
+    """All that is said of `name`, but for what its parts are `like`."""
+    own = dict(some[name])
+    likes = own.pop("like", [])
+    bases = [whole(n, some, own_only)
+             for n in (likes if isinstance(likes, list) else [likes])]
+    return merged({k: v for k, v in reduce(merged, bases, {}).items()
+                   if k not in own_only}, own)
+
+
 def described(name: str, some: dict, own_only=()) -> dict:
-    """The whole table `name` of `some`, what it is `like` included, and so
-    its parts, but for the keys that stand for one thing alone."""
-    own = some[name]
-    if "like" in own:
-        bases = own["like"] if isinstance(own["like"], list) else [own["like"]]
-        base = reduce(merged, (described(n, some, own_only) for n in bases))
-        own = merged({k: v for k, v in base.items() if k not in own_only},
-                     own)
+    """The whole table `name` of `some`, but for the keys that stand for one
+    thing alone.  Its parts are `like` one another as this one has them."""
+    own = whole(name, some, own_only)
     return {k: described(k, own) if isinstance(v, dict) else v
-            for k, v in own.items() if k != "like"}
+            for k, v in own.items() if v is not False}

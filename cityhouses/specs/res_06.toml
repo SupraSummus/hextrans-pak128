@@ -142,7 +142,7 @@ paints = {wall = [150, 45, 45], red = [235, 210, 140], cream = [225, 205, 150]}
 path = {at = [[-26, 21], [10, 21]]}
 shrub = {at = [-11, 14], wide = 7}
 house = {wide = 28, windows = {shutters = "tan", reveal = "black"}, roof = {along = "wide"}}
-house_red = {at = [16, -8], wide = 28, windows = {shutters = "black"}, roof = {along = "wide"}}
+house_red = {at = [16, -8], windows = {shutters = "black"}}
 
 [RES_06_06]
 step = {at = "front", wide = 7, deep = 3, high = 2, paint = "slabs"}
@@ -1142,7 +1142,6 @@ chimney = {at = [3, 10], wide = 6, high = 7, paint = "felt", deep = 0.3}
 like = "RES_05_56"
 views = 4
 house = {storeys = 5}
-tower = {storeys = 5}
 
 [RES_06_39]
 views = 4
@@ -1392,7 +1391,6 @@ on = "house"
 like = "RES_05_56"
 views = 4
 house = {storeys = 7}
-tower = {storeys = 7}
 
 [RES_06_48]
 views = 2
@@ -1639,15 +1637,11 @@ wide = 5
 like = "RES_06_39"
 views = 4
 house = {storeys = 12, high = 190}
-wing = {storeys = 12, high = 190}
-wing_left = {storeys = 12, high = 190}
 
 [RES_06_59]
 like = "RES_06_40"
 views = 4
 house = {storeys = 12, high = 190}
-wing = {storeys = 12, high = 190}
-wing_left = {storeys = 12, high = 190}
 
 [RES_06_60]
 views = 2

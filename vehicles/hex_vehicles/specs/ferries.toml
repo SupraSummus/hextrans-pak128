@@ -17,7 +17,7 @@ hatches = {on = "house", at = [-6], long = 12, broad = 6, high = 1}
 boxes = {at = [-21], long = 5, broad = 6, high = 4.5}
 boxes_roof = {on = "house_bridge", at = [18], long = 6, broad = 3, high = 2}
 funnels_red = {at = [46], long = 5, broad = 5, low = -2, high = 5, paint = "red"}
-rudder = {on = false, from = -51, to = -45, wide = 1.4, low = 2, high = 9}
+rudder = {on = "water", from = -51, to = -45, wide = 1.4, low = 2, high = 9}
 lines = {at = [-22, -10, 2, 14], points = [[0, 0], [4, -5]], apart = 20.3}
 
 [Post_Barge]
@@ -82,7 +82,7 @@ house_fore = {on = "house", from = 6, to = 20, wide = 11, tall = 3, round = 4, p
 house_bridge = {on = "house", from = -1, to = 6, wide = 13, tall = 5, paint = "grey", glass = "dark", rail = "white"}
 funnels = {on = "house", at = [-3], long = 3.4, high = 13}
 masts = {on = "house_bridge", at = [3], high = 6, arms = [[4, 3]]}
-paddle = {on = false, from = -18, to = -3, wide = 25, low = 0, high = 7, paint = "white", ends = [3, 1, 0.8]}
+paddle = {on = "water", from = -18, to = -3, wide = 25, low = 0, high = 7, paint = "white", ends = [3, 1, 0.8]}
 boxes = {n = 5, from = 28, to = 42, apart = 7, long = 1.4, broad = 1.4, high = 0.8}
 boxes_house = {on = "house", n = 3, from = -45, to = -37, apart = 7, long = 1.4, high = 1.4}
 
@@ -153,8 +153,8 @@ wear = 0.1
 paints = {hull = [66, 56, 47], deck = [88, 77, 64], light = [129, 117, 78], house = [80, 70, 58], glass = [41, 36, 30], paddle = [82, 71, 59], funnels = [108, 26, 28], hatches = [49, 51, 50], masts = [129, 117, 78], arm = [250, 250, 228], lines = [164, 164, 142]}
 hull = {high = 5.5, rake = [10, 26], sheer = [3, 4], bow = [48, 0.05], stern = [26, 0.25], bulwark = 1, rim = "deck", stripe_light = {low = 4, high = 4.8}}
 house = {from = -14, to = 20, wide = 19, tall = 2.4, every = 5, deck = "deck", glass = "house"}
-paddle = {on = false, from = -12, to = 18, wide = 28, low = 4, high = 13, ends = [[12, 1, 1], [5, 1, 0.75], [0, 1, 0.3]]}
-paddle_wheel = {kind = "coils", on = false, at = [4], thick = 13, wide = 27, low = 0, paint = "light"}
+paddle = {on = "water", from = -12, to = 18, wide = 28, low = 4, high = 13, ends = [[12, 1, 1], [5, 1, 0.75], [0, 1, 0.3]]}
+paddle_wheel = {kind = "coils", on = "water", at = [4], thick = 13, wide = 27, low = 0, paint = "light"}
 house_bridge = {on = "house", from = 5, to = 14, wide = 9, tall = 4, deck = "deck"}
 funnels = {on = "house", at = [1], long = 6, broad = 6, high = 13}
 hatches = {at = [-21, 30], long = 10, broad = 9, high = 1.6}
@@ -188,7 +188,7 @@ house_top = {on = "house", from = -38, to = 27, wide = 13, tall = 2, every = 3, 
 hatches = {on = "house_top", n = 7, from = -37, to = 20, long = 7, broad = 10, high = 0.4, rim = "house"}
 house_bridge = {on = "house_top", from = 21, to = 26, wide = 8, tall = 3, every = 2.2}
 masts = {on = "house_top", at = [-21, 20], high = 6}
-wheel = {kind = "coils", on = false, at = [-45], thick = 9, wide = 13, low = 0.5}
+wheel = {kind = "coils", on = "water", at = [-45], thick = 9, wide = 13, low = 0.5}
 
 [MV_Balmoral]
 from = -53
