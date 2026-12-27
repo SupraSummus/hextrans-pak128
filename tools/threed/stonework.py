@@ -29,9 +29,9 @@ class Stone:
 
 RUBBLE = Stone((194, 182, 160), fieldstone)
 DARK_RUBBLE = replace(RUBBLE, colour=(158, 145, 122))
-BRICK = Stone((246, 212, 172), partial(
-    ashlar, burnt=((218, 160, 120), 0.3)))
-BLOCKS = Stone((188, 176, 162), ashlar)
+BRICK = Stone((244, 214, 180), partial(
+    ashlar, burnt=((232, 172, 128), 0.25)))
+BLOCKS = Stone((212, 202, 190), ashlar)
 CONCRETE = Stone((225, 225, 226))
 # The dressed stones of copings, arches and the foot of a pier.
 TRIM: RGB = (212, 211, 194)
