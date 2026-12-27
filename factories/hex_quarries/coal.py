@@ -20,7 +20,7 @@ from tools.threed.props import (
 from tools.threed.render import GLASS, Model, unit
 from tools.threed.solids import (
     add_block, add_face, add_frustum, add_spheroid)
-from tools.threed.special_colours import WINDOW
+from tools.threed.special_colours import LAMP_RED, LAMP_YELLOW, WINDOW
 from tools.threed.textures import cloud, windows
 
 from .ground import blotches, dozer, grain, land, lay, place, smooth
@@ -159,6 +159,11 @@ def dragline(model, f):
                         (s0, 0.18, z)], 0.012, cream)
     for q in rail:
         limb(model, f, [(*q, 0.12), (*q, 0.42)], 0.014, cream)
+    # What stands out carries a red light.
+    for s, q, z in ((-0.3, 0.0, 0.56), (0.21, -0.03, 0.45),
+                    *((*q, 0.42) for q in rail)):
+        add_block(model, f, s - 0.01, s + 0.01, q - 0.01, q + 0.01, z,
+                  z + 0.02, LAMP_RED)
     # Boom, mast and A-frame.
     tip, top = (2.12, 0.0, 1.5), (0.68, 0.0, 1.2)
     for q in (-0.12, 0.12):
@@ -210,10 +215,14 @@ def loader(model, f):
                   (60, 58, 60))
     add_block(model, f, -0.18, 0.14, -0.1, 0.1, 0.06, 0.19, orange)
     add_block(model, f, -0.16, -0.03, -0.09, 0.09, 0.19, 0.24, white)
-    ring_solid(model, f, rect(-0.02, 0.12, -0.08, 0.05), 0.19,
-               rect(-0.01, 0.09, -0.07, 0.04), 0.27, (120, 140, 160),
-               material=GLASS)
+    add_block(model, f, -0.02, 0.12, -0.08, 0.05, 0.19, 0.225, white)
+    ring_solid(model, f, rect(-0.01, 0.11, -0.07, 0.04), 0.225,
+               rect(-0.01, 0.09, -0.07, 0.04), 0.27, WINDOW)
     add_block(model, f, -0.02, 0.11, -0.085, 0.055, 0.27, 0.285, white)
+    for q in (-0.08, 0.08):
+        for s in (0.13, -0.19):
+            block = s, s + 0.02, q - 0.01, q + 0.01
+            add_block(model, f, *block, 0.13, 0.15, LAMP_YELLOW)
     limb(model, f, [(0.08, 0.06, 0.2), (0.24, 0.06, 0.29), (0.42, 0.06, 0.32)],
          0.05, white)
     limb(model, f, [(0.42, 0.06, 0.34), (0.43, 0.06, 0.13)], 0.045, white)
@@ -276,7 +285,9 @@ def open_coal_mine():
     motorcar(model, MINE, -2.09, 1.08, (238, 226, 176), kind="estate")
     add_block(model, MINE, -1.86, -1.7, 1.86, 2.02, 0.0, 0.23, (100, 136, 172))
     on_wall(model, MINE, "s", -1.7, [1.94], 0.09, 0.02, 0.19, (74, 106, 142))
-    on_wall(model, MINE, "s", -1.7, [1.94], 0.06, 0.12, 0.17, WINDOW, 0.01)
+    on_wall(model, MINE, "s", -1.7, [1.92], 0.07, 0.1, 0.17, WINDOW, 0.01)
+    on_wall(model, MINE, "s", -1.7, [1.94], 0.03, 0.2, 0.215, LAMP_YELLOW,
+            0.01)
     add_block(model, MINE, -1.87, -1.69, 1.85, 2.03, 0.23, 0.25, (64, 62, 70))
     # The rails that close the two far corners.
     for rail in ((2.44, -2.44), (2.1, -2.3)), ((-2.08, 2.13), (-2.44, 2.44)):

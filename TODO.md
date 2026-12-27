@@ -5,14 +5,11 @@ Open debt for the pak 3D-modelling work;
 
 ## Open
 
-**A few buildings lack a light or two that pak128 drew.**
-A window shines if it is painted in one of the `special_colours`.
-These have none where the original had up to twenty lit pixels:
-`Russian_Cathedral`, `st_benedict_church`, `HOUSE_RUINS_0`,
-`Secession_Chapel`, `Cross_Country_skiing_resort`,
-`Bulk_StationBlg`, `Oelfeld`, `HQ1` and `HQ2`.
-Next move: paint those windows and lamps in their scenes,
-`WINDOW` or a `LAMP_`, when one of them is worked on next.
+**People are smaller than pak128's.**
+`props.person` is 0.12 high; the shoppers of `MARKET_PLACE_0` are 0.16,
+as drawn, and those of `tennis_court` and `sand_quarry_dd` look as tall.
+Next move: make 0.16 the default, look at the doors beside them,
+and drop the argument of the market.
 
 **Some icons say less than pak128's.**
 Its subway stops show an `M` and whether they have one track or two;

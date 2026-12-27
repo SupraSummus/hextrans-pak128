@@ -14,6 +14,7 @@ from tools.threed.props import (
 from tools.threed.render import Model
 from tools.threed.snow import SNOW, kept_clear
 from tools.threed.solids import add_block, add_frustum
+from tools.threed.special_colours import WINDOW
 from tools.threed.textures import felt, masonry, yard
 from tools.threed.trees import BROAD, boughs, ragged, tree
 
@@ -99,7 +100,7 @@ def cabin(model, fr):
             return tuple(u + (v - u) * t for u, v in zip(a, b))
         wall_quad(model, fr, a, b, 0.065, 0.175, 0.005, (66, 36, 24), inward)
         wall_quad(model, fr, at(0.26), at(0.74), 0.09, 0.165, 0.008,
-                  (150, 160, 190), inward)
+                  WINDOW, inward)
         wall_quad(model, fr, at(0.46), at(0.54), 0.09, 0.165, 0.01,
                   (236, 232, 228), inward)
         wall_quad(model, fr, at(0.22), at(0.78), 0.072, 0.1, 0.012,

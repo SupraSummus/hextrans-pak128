@@ -15,7 +15,7 @@ from tools.threed.render import Model
 from tools.threed.sights import picnic
 from tools.threed.snow import SNOW, frosted
 from tools.threed.solids import add_block
-from tools.threed.special_colours import LAMP_YELLOW
+from tools.threed.special_colours import GREYS, LAMP_YELLOW
 from tools.threed.textures import cloud, masonry, yard
 from tools.threed.trees import BROAD, SKIRTS, SPINDLE, tree
 
@@ -30,7 +30,7 @@ EDGE = E + OFF
 LAWN, EARTH, TARMAC = (124, 158, 60), (156, 108, 44), (124, 124, 130)
 POST, WIRE = (150, 76, 6), (196, 196, 200)
 TIMBER, RUST, SHINGLE = (126, 78, 26), (116, 36, 20), (132, 132, 126)
-FLAGS = (192, 150, 146)
+FLAGS, PANE = (192, 150, 146), GREYS[1]
 OLIVE, FIR, GREEN = (80, 96, 12), (38, 82, 40), (40, 124, 34)
 
 # `(s, p, height, crown radius, colour, outline, options)`.
@@ -137,12 +137,12 @@ def cabin(model):
     limb(model, FR, [(0.13, 0.44, 0.0), (0.13, 0.44, 0.155)], 0.024,
          (150, 92, 24))
     on_wall(model, FR, "s", 0.08, (0.16,), 0.09, 0.0, 0.13, (52, 32, 12))
-    on_wall(model, FR, "s", 0.08, (0.32,), 0.07, 0.07, 0.12, (226, 224, 216))
+    on_wall(model, FR, "s", 0.08, (0.32,), 0.07, 0.07, 0.12, PANE)
     for side, wall, at in (("back p", 0.42, (-0.13, 0.01)),
                            ("p", 0.06, (-0.13, 0.01)),
                            ("back s", -0.22, (0.14, 0.34))):
         on_wall(model, FR, side, wall, at, 0.055, 0.06, 0.125,
-                (226, 224, 216))
+                PANE)
 
 
 def corrugated(rf, colour):
@@ -171,15 +171,14 @@ def nissen_hut(model, s0, s1):
         on_wall(model, FR, side, wall, (mid,), 0.012, 0.0, 0.22, (60, 40, 36),
                 0.012)
         on_wall(model, FR, side, wall, (mid - 0.07, mid + 0.07), 0.08, 0.11,
-                0.165, (120, 140, 132), 0.013)
+                0.165, PANE, 0.013)
     for a, b in ((s1, s1 + 0.1), (s0 - 0.1, s0)):
         add_block(model, FR, a, b, p0, p1, 0.0, 0.006, TARMAC)
     # A porch on the side of the cabin, a window next to it.
     add_block(model, FR, 0.2, 0.34, -0.16, 0.08, 0.0, 0.25, (196, 196, 192),
               side_color=(84, 56, 30))
     on_wall(model, FR, "s", 0.34, (-0.02,), 0.06, 0.03, 0.2, (56, 34, 16))
-    on_wall(model, FR, "back p", 0.08, (0.27,), 0.05, 0.12, 0.19,
-            (226, 224, 216))
+    on_wall(model, FR, "back p", 0.08, (0.27,), 0.05, 0.12, 0.19, PANE)
     # The letters stand on the ridge; from behind they are bare metal.
     f, dot = along(FR, 0.0, mid, 90), 0.0185
     top = 0.02 + rise - 0.03

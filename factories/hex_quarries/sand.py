@@ -19,7 +19,7 @@ from tools.threed.props import (
     wheel)
 from tools.threed.render import GLASS, Model
 from tools.threed.solids import add_block, add_face, add_frustum
-from tools.threed.special_colours import WINDOW
+from tools.threed.special_colours import LAMP_WHITE, WINDOW
 from tools.threed.textures import cloud, felt, mesh, sheeting
 
 from .ground import blotches, grain, land, lay, place, smooth
@@ -157,26 +157,26 @@ def works(model):
             on_wall(model, PIT, face, wall, [s], 0.03, 0.21, 0.24, (8, 8, 10),
                     0.01)
     on_wall(model, PIT, "s", hall[1], [1.33], 0.07, 0.07, 0.11, (200, 60, 50))
-    on_wall(model, PIT, "s", hall[1], [1.48], 0.09, 0.2, 0.24, (120, 134, 160))
+    on_wall(model, PIT, "s", hall[1], [1.48], 0.06, 0.21, 0.235, LAMP_WHITE)
     gateway(model, PIT, "back s", hall[0], 1.75, 0.36, 0.26,
             leaf=(176, 176, 180), leaves=2)
     # The long hut along the front.
     hut(model, 1.75, 2.01, 1.07, 2.18, 0.23, 0.275)
     for face, wall in (("s", 2.01), ("back s", 1.75)):
         sashes(model, PIT, face, wall, (1.15, 1.26, 1.37, 1.48, 1.59, 1.91),
-               0.055, 0.11, 0.06, **glass)
+               0.075, 0.1, 0.08, **glass)
         on_wall(model, PIT, face, wall, [1.75], 0.09, 0.0, 0.17,
                 (212, 210, 212))
     for face, wall in (("back p", 2.18), ("p", 1.07)):
-        sashes(model, PIT, face, wall, [1.88], 0.06, 0.11, 0.06, **glass)
+        sashes(model, PIT, face, wall, [1.88], 0.08, 0.1, 0.09, **glass)
     for p in (1.25, 1.45, 1.9):
         add_block(model, PIT, 1.85, 1.89, p, p + 0.04, 0.26, 0.31, (40, 40, 42))
     # The office with the sign over its yellow door, and its mast.
     hut(model, 0.62, 1.08, 1.36, 1.71, 0.24, 0.29, on="s")
-    sashes(model, PIT, "s", 1.08, [1.48], 0.07, 0.1, 0.07, **glass)
-    sashes(model, PIT, "back s", 0.62, [1.48, 1.61], 0.07, 0.1, 0.07, **glass)
-    sashes(model, PIT, "back p", 1.71, [1.0], 0.12, 0.1, 0.08, **glass)
-    sashes(model, PIT, "back p", 1.71, [0.7], 0.08, 0.1, 0.08, **glass)
+    sashes(model, PIT, "s", 1.08, [1.48], 0.08, 0.1, 0.09, **glass)
+    sashes(model, PIT, "back s", 0.62, [1.48, 1.61], 0.08, 0.1, 0.09, **glass)
+    sashes(model, PIT, "back p", 1.71, [1.0], 0.15, 0.09, 0.1, **glass)
+    sashes(model, PIT, "back p", 1.71, [0.7], 0.09, 0.09, 0.1, **glass)
     sashes(model, PIT, "p", 1.36, [0.75, 0.95], 0.1, 0.1, 0.08, **glass)
     on_wall(model, PIT, "back p", 1.71, [0.85], 0.1, 0.0, 0.18, (216, 200, 60))
     wall_sign(model, PIT, "SAND", "back p", 1.71, 0.84, 0.205, dot=0.0194,
@@ -193,7 +193,7 @@ def works(model):
                 0.3, (150, 152, 156), n=4)
     for face, wall, at in (("s", -0.56, 2.04), ("back p", 2.14, -0.64),
                            ("p", 1.99, -0.64)):
-        on_wall(model, PIT, face, wall, [at], 0.06, 0.09, 0.19, (60, 64, 72))
+        on_wall(model, PIT, face, wall, [at], 0.06, 0.09, 0.19, WINDOW)
     limb(model, PIT, [(-0.48, 2.19, 0), (-0.48, 2.19, 0.09)], 0.03,
          (90, 90, 120))
     tape(model, ((-0.48, 2.19), (-0.48, 1.73)), 0.09, 0.024)

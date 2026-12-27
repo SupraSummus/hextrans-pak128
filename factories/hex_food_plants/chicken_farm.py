@@ -7,7 +7,6 @@ import math
 
 from factories.hex_food_plants.parts import FR, PLOT, pond
 from tools.threed.building_kit import ground
-from tools.threed.panes import SomeLit
 from tools.threed.plot import (
     gabled, gateway, lathe, limb, on_wall, plate, sashes)
 from tools.threed.props import cypress
@@ -85,7 +84,7 @@ def hen_house(model, p, phase):
            tiles=lambda fr, c: weathered_roof(fr))
     add_block(model, FR, -0.012, FRONT + 0.012, a - 0.012, b + 0.012, 0.0,
               0.045, FOOTING, side_shader=masonry(FR, FOOTING, h=0.045))
-    kw = dict(cols=2, rows=2, glass=WINDOW, frame=SASH)
+    kw = dict(glass=WINDOW, frame=SASH, bar=0.026)
     along_side = [0.11 + 0.2326 * k for k in range(8)]
     across = [p - 0.35 + 0.2326 * k for k in range(4)]
     for side, wall in (("p", a), ("back p", b)):
@@ -148,9 +147,11 @@ def bungalow(model):
         on_wall(model, FR, "s", -1.17, (0.57,), 0.25, 0.046 * k,
                 0.046 * k + 0.008, (104, 104, 112), 0.015)
     gateway(model, FR, "s", s1, 1.0, 0.13, 0.215, leaf=(76, 66, 56))
-    kw = dict(cols=2, rows=2, glass=SomeLit(0.3, (56, 64, 84)),
-              frame=(222, 222, 226))
-    sashes(model, FR, "s", s1, (1.21, 1.68), 0.15, 0.1, 0.16, **kw)
+    frame, dark = (222, 222, 226), (56, 64, 84)
+    for p, glass in ((1.21, WINDOW), (1.68, dark)):     # lit by the door
+        sashes(model, FR, "s", s1, (p,), 0.15, 0.1, 0.16, glass=glass,
+               frame=frame)
+    kw = dict(glass=dark, frame=frame)
     sashes(model, FR, "back s", s0, (1.12, 1.52), 0.15, 0.1, 0.16, **kw)
     sashes(model, FR, "back p", p1, (-1.2,), 0.22, 0.09, 0.16, **kw)
     sashes(model, FR, "back p", p1, (-1.47,), 0.14, 0.11, 0.15, **kw)

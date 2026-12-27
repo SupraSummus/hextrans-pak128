@@ -670,9 +670,9 @@ def strip(model, side, wall, at, w, z0, h, cols):
     on_wall(model, FR, side, wall, at, w, z0, z0 + h, (30, 31, 36))
     pitch = w / cols
     panes = [m + pitch * (k - (cols - 1) / 2) for m in at for k in range(cols)]
-    for z in (z0 + 0.01, z0 + h / 2 + 0.005):
-        on_wall(model, FR, side, wall, panes, pitch - 0.024, z,
-                z + h / 2 - 0.015, WINDOW, 0.01)
+    for z in (z0 + 0.01, z0 + h / 2 + 0.01):
+        on_wall(model, FR, side, wall, panes, pitch - 0.03, z,
+                z + h / 2 - 0.02, WINDOW, 0.01)
 
 
 def druckerei():
@@ -694,7 +694,7 @@ def druckerei():
     for (a, c), (d, f) in zip(plan, plan[1:] + plan[:1]):
         add_block(model, FR, min(a, d) - m, max(a, d) + m, min(c, f) - m,
                   max(c, f) + m, h, h + 0.03, SAND)
-    strip(model, "s", b, (-0.375,), 0.4, 0.08, 0.15, 5)
+    strip(model, "s", b, (-0.375,), 0.4, 0.1, 0.12, 4)
     for p, leaf in ((0.15, (152, 152, 118)), (0.84, (152, 152, 118)),
                     (0.5, (62, 62, 66))):
         gateway(model, FR, "s", b, p, 0.32, 0.25, leaf=leaf)
@@ -709,8 +709,8 @@ def druckerei():
     for side, wall, at in (("back p", b, (0.8, -0.165)),
                            ("p", -b, (0.3, -0.3, -0.9)),
                            ("back s", -b, (-0.8, 0.0, 0.8))):
-        strip(model, side, wall, at, 0.45 if side == "p" else 0.6, 0.08, 0.15,
-              7)
+        strip(model, side, wall, at, 0.45 if side == "p" else 0.6, 0.1, 0.12,
+              6)
     gateway(model, FR, "back p", b, -0.97, 0.12, 0.23, leaf=(64, 56, 46))
     gateway(model, FR, "s", s_in, -0.92, 0.44, 0.26, leaf=(24, 24, 26),
             frame=(150, 150, 146))
@@ -726,9 +726,9 @@ def druckerei():
     gabled(model, FR, s0, s1, p0, p1, eave, 0.7, SAND, (206, 206, 206), z0=h,
            coat=stone, over=0.03, tiles=seams)
     for side, wall in (("s", s1), ("back s", s0)):
-        strip(model, side, wall, (-0.51,), 0.4, h + 0.09, 0.13, 5)
+        strip(model, side, wall, (-0.51,), 0.4, h + 0.09, 0.12, 4)
     for side, wall in (("back p", p1), ("p", p0)):
-        strip(model, side, wall, (-0.41,), 0.5, h + 0.09, 0.13, 6)
+        strip(model, side, wall, (-0.41,), 0.5, h + 0.09, 0.12, 5)
     for p in (-0.92, -0.69, -0.46):
         add_frustum(model, FR, -1.1, p, 0.062, 0.034, h, 0.98, (164, 164, 174),
                     n=14, side_shader=weathered(

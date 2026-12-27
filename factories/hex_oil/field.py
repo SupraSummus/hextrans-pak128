@@ -8,10 +8,11 @@ import math
 from tools.threed.building_kit import add_beam, wall_quad
 from tools.threed.factory_kit import log
 from tools.threed.plot import pipe
-from tools.threed.props import along, lying_tank, plot_of, shade
+from tools.threed.props import along, lying_tank, plot_of, shade, street_lamp
 from tools.threed.render import Model
 from tools.threed.shaders import speckle_shader
 from tools.threed.solids import add_block, add_face, add_frustum, add_solid
+from tools.threed.special_colours import LAMP_WHITE, LAMP_YELLOW
 from tools.threed.textures import masonry, weathered, yard
 
 DIMS = (2, 2)
@@ -132,6 +133,8 @@ def well_mast(model, p):
         end=(16, 96, 104))
     add_beam(model, FR.world(s - 0.05, p, top + 0.08),
              FR.world(s + 0.05, p, top + 0.08), 0.03, (150, 30, 30))
+    add_block(model, FR, s + 0.03, s + 0.055, p + 0.02, p + 0.05, top,
+              top + 0.025, LAMP_YELLOW)
     # The blowout preventer at its foot.
     vs, vp = -0.12, p - 0.3
     add_block(model, FR, vs - 0.08, vs + 0.08, vp - 0.07, vp + 0.07, 0.0, 0.17,
@@ -170,6 +173,8 @@ def oelfeld():
     beam_pump(model, -0.94, 0.61)
     for p in (0.59, 1.13):
         well_mast(model, p)
+    street_lamp(model, FR, 0.51, 0.87, 0.3, colour=(40, 30, 28),
+                light=LAMP_WHITE)
     return model
 
 
