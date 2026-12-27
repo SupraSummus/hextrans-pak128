@@ -27,6 +27,8 @@ row, W to E:
   so a traffic light stands on every junction.
 - `wire`: the way laid as `network`, BUILDING a way object, such as
   a catenary, along all of it.
+- `cars`: the way laid as `network`, BUILDING a private car, or several
+  joined by `+`, set on it by turns and driving about.
 - `bridge`: BUILDING is a bridge, built along each hex axis.
   WAY is the ground its ends stand on: `flat` shows the ramps,
   `road` too, over a road that makes them climb two steps
@@ -107,6 +109,7 @@ STEP = 6                # tiles between groups
 # as its copies.
 KINDS = {"terminal": STEP, "through": STEP, "island": STEP, "dock": 2 * STEP,
          "network": 10, "sign": 10, "wire": 10,
+         "cars": 10,
          "convoy": 3 * STEP, "flight": 3 * STEP, "hill": 3 * STEP, "tunnel": 3 * STEP,
          "bridge": 3 * STEP, "crossing": 3 * STEP}
 
@@ -253,6 +256,19 @@ function sign(pl, c, way, desc)
 		}
 		catch (e) {}
 	}
+}
+
+function cars(pl, c, way, names)
+{
+	network(pl, c, way, null)
+	local n = 0
+	foreach (path in NETWORK) foreach (p in path) {
+		// a dead end or a junction does not take one, which is no error
+		local at = coord3d(c.x + p[0], c.y + p[1], c.z)
+		if (command_x(tool_add_citycar).work(pl, at, names[n % names.len()]) == null) n++
+	}
+	for (local i = 0; i < 9; i++) sleep()
+	if (world.get_citycars()[0] == 0) report("cars", "none stays on the road")
 }
 
 function bridge(pl, c, ground, names)
@@ -523,7 +539,8 @@ def find_object(name: str):
     """The .dat defining the building, factory, bridge, sign or way object
     `name`:
     `(path, kind, (x, y, layouts))`, kind `building`, `extension`,
-    `factory`, `bridge`, `roadsign`, `way`, `tunnel` or `vehicle`."""
+    `factory`, `bridge`, `roadsign`, `way`, `tunnel`, `vehicle` or
+    `citycar`."""
     for dat in sorted(REPO.rglob("*.dat")):
         if dat.is_relative_to(PAKDIR) or "src" in dat.parts:
             continue
@@ -534,7 +551,7 @@ def find_object(name: str):
                 continue
             obj = re.match(r"\s*(\w+)", block).group(1).lower()
             if obj not in ("building", "factory", "bridge", "roadsign", "way",
-                           "tunnel", "vehicle"):
+                           "tunnel", "vehicle", "citycar"):
                 continue
             if obj == "building" and re.search(
                     r"(?im)^\s*type\s*=\s*extension\s*$", block):
@@ -609,7 +626,8 @@ def write_scenario(groups, flat: Path, size: int,
                         }.get(kind, "building_desc_x")
             if name == "-":
                 desc_expr = "[]" if kind == "hill" else "null"
-            elif kind in ("bridge", "convoy", "flight", "hill", "tunnel"):
+            elif kind in ("bridge", "cars", "convoy", "flight", "hill",
+                          "tunnel"):
                 desc_expr = "[" + ", ".join(
                     f'"{n}"' for n in name.split("+")) + "]"
             elif kind == "crossing":
