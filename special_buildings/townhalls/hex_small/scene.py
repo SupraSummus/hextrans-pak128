@@ -20,7 +20,7 @@ from __future__ import annotations
 import math
 from pathlib import Path
 
-from tools.threed.laid import bricks, slabs, slates, slope
+from tools.threed.laid import bricks, slates, slope
 from tools.threed.plot import (
     CORNERS, SETTS, arches, gabled, lathe, on_wall, paved, spire)
 from tools.threed.props import (
@@ -43,7 +43,7 @@ def desert(model, fr: Frame):
     brick, trim = (176, 110, 82), (184, 150, 118)
     grey, copper = (146, 150, 138), (84, 104, 112)
     dark, timber = (56, 44, 50), (122, 76, 54)
-    paved(model, fr, (222, 184, 150), laid=slabs, grain=0.08)
+    paved(model, fr, (222, 184, 150), grain=0.08)
     coat = bricks(fr, brick)
     s0, s1, p0, p1, eave, ridge = -0.5, 0.42, -0.28, 0.32, 0.67, 1.06
     pitched(model, fr, s0, s1, p0, p1, eave, ridge, coat, grey,

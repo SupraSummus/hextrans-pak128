@@ -7,7 +7,7 @@ import math
 import numpy as np
 
 from tools.threed.laid import (
-    blocks, bricks, hipped, slabs, slates, slope, tiles)
+    blocks, bricks, hipped, slates, slope, tiles)
 from tools.threed.panes import SomeLit
 from tools.threed.plot import (
     COBBLE, CORNERS, DARK_STONE, GOLD, LEAF, PLOT, RED, SETTS, TRUNK, WHITE,
@@ -720,7 +720,7 @@ def justice(model, fr):
     two deep arches and an eight-sided copper lantern under a spire."""
     cream, pale, brown = (226, 196, 142), (250, 222, 170), (84, 40, 24)
     blue, navy = (78, 124, 152), (36, 62, 92)
-    paved(model, fr, (164, 170, 164), to_hex=True, laid=slabs)
+    paved(model, fr, (164, 170, 164), to_hex=True, **SETTS)
     w = 0.52
     for z0, z1, glass, share, high, sill in (
             (0.0, 0.225, (30, 26, 24), 0.5, 0.84, 0.02),

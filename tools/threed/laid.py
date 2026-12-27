@@ -159,15 +159,19 @@ boards = partial(masonry, wide=999, high=2.4, vary=0.12, joint=0.8)
 
 
 def slabs(s, p):
-    """Square ones, six pixels wide, with dark joints."""
+    """Square ones, four and a half pixels wide, with thin joints."""
     k = 1.03 + 0.1 * cloud(s, p, 8 * PX)
-    k[(s / PX % 6 < 1) | (p / PX % 6 < 1)] *= 0.8
+    k[(s / PX % 4.5 < 1) | (p / PX % 4.5 < 1)] *= 0.85
     return k
 
 
 def stones(s, p):
-    """Cobbles smaller than a pixel, no two alike."""
-    return 0.55 + 0.9 * _cells(1.4 * s / PX, 1.4 * p / PX)
+    """Cobbles in rows along `s`, each half a stone on from the last; they
+    are round, pale on top and dark at the rim."""
+    row, up = np.divmod(p / PX / 2.1, 1)
+    along = s / PX / 3.2 + 0.5 * (row % 2)
+    top = (np.sin(np.pi * up) * np.sin(np.pi * along)) ** 2
+    return 0.53 + 0.5 * _cells(along, row + 40) + 0.9 * top
 
 
 def flags(fr: Frame, colour):
