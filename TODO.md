@@ -5,12 +5,6 @@ Open debt for the pak 3D-modelling work;
 
 ## Open
 
-**People are smaller than pak128's.**
-`props.person` is 0.12 high; the shoppers of `MARKET_PLACE_0` are 0.16,
-as drawn, and those of `tennis_court` and `sand_quarry_dd` look as tall.
-Next move: make 0.16 the default, look at the doors beside them,
-and drop the argument of the market.
-
 **Some icons say less than pak128's.**
 Its subway stops show an `M` and whether they have one track or two;
 `icons.py` knows only what the `.dat` says, so it shows the platform.
@@ -56,6 +50,15 @@ were corner buildings in pak128, and the measuring leaves them out:
 on a hex layouts 4 and 5 are two of the six sides, and 6 and 7 repeat 0 and 1.
 Next move: find out whether the engine could ask for a corner building
 where two roads meet, before anything is drawn.
+
+**What the faces of the city's houses miss.**
+A third of them have the black `reveal` pak128 gave their windows;
+about seventy more have one side of the pane in brown or grey
+(`RES_03_34`), which `cityhouses/specs/` does not say.
+The plaster of the tall ones is stained and darker towards a corner,
+as on `COM_08_60`, and ours is even.
+Next move: write the brown reveals into the specs by eye, building by building,
+and try the stain of `brick` on plain walls.
 
 **What the aircraft miss.**
 The small names on the bodies of the Constellation, the F-27 and the IL-76
