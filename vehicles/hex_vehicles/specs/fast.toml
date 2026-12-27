@@ -11,12 +11,12 @@ paints = {white = [236, 236, 236], roof = [206, 206, 206], skirt = [188, 188, 18
 bogies = {at = [-14.5, 14.5], long = 9, high = 2, paint = "frame", hub = "frame"}
 
 [velaro.body]
-low = 1
+low = 0
 high = 11.6
 arch = 1
 paint = "white"
 roof = "roof"
-stripe_skirt = {paint = "skirt", low = 1, high = 3}
+stripe_skirt = {paint = "skirt", low = 0, high = 3}
 stripe_light = {paint = "light", low = 3, high = 4}
 stripe_blue = {paint = "blue", low = 4, high = 5}
 gangway = {wide = 9, low = 1.4, high = 8.8, paint = "rubber", door = "frame"}
@@ -270,7 +270,7 @@ body.lamps = {low = 5, apart = 5, front = false, back = "red"}
 like = "tgv"
 wide = 11
 paints = {wall = [138, 137, 136], roof = [66, 66, 66], blue = "blue 0", ridge = [12, 12, 12]}
-body.low = 4
+body.low = 3
 body.stripe = {paint = "blue", low = 7, high = 11}
 body.windows = {n = 6, from = -20.6, to = 22, wide = 4.6, low = 7, high = 10, paint = "pane"}
 body.hood = {paint = "ridge", share = 0.14}
@@ -305,7 +305,7 @@ body.lamps = {low = 6, apart = 5, front = false, back = "red"}
 like = "tgv"
 paints = {wall = "gold 0", roof = [94, 94, 98], ridge = [8, 8, 8]}
 body.stripe = {paint = "ridge", low = 8, high = 9}
-body.stripe_low = {paint = "ridge", from = -20, to = -11, low = 4, high = 5}
+body.stripe_low = {paint = "ridge", from = -20, to = -11, low = 3, high = 5}
 body.doors = {at = [-16.6, 20], wide = 5, low = 10, high = 11, paint = "ridge"}
 body.hood = {paint = "ridge", share = 0.15}
 body.hood_ends = {paint = "ridge", from = -21.6, to = 25.6, wide = 1, n = 2}
@@ -348,7 +348,7 @@ body.hood_joint = {paint = "black", at = [1.6], wide = 2.6}
 ["BR-373_FrontCar"]
 like = "BR-373_Car"
 body.windows = {n = 3, from = -20, to = 7, wide = 7}
-body.doors = {at = [17], wide = 16, low = 4}
+body.doors = {at = [17], wide = 16, low = 3}
 
 ["BR-373_BackCar"]
 like = "BR-373_FrontCar"
@@ -388,7 +388,7 @@ from = -20
 to = 24.6
 paints = {wall = [112, 112, 112], roof = [86, 86, 86], blue = "blue 4", white = [215, 215, 215], band = [86, 72, 64], light = [150, 150, 150]}
 bogies.at = [-11, 18]
-body.low = 2
+body.low = 1
 body.stripe = {paint = "blue", low = 4, high = 5}
 body.stripe_band = {paint = "band", low = 6, high = 9}
 body.stripe_white = {paint = "white", low = 10, high = 11}
@@ -404,7 +404,7 @@ like = "Haru-373_car"
 to = 25.6
 paints.arm = [74, 60, 60]
 body.nose = [[5, 1, 1], [1, 0.9, 0.7], [0, 0.8, 0.5]]
-body.stripe_nose = {paint = "white", from = 20, to = 25.6, low = 2, high = 12}
+body.stripe_nose = {paint = "white", from = 20, to = 25.6, low = 1, high = 12}
 body.hood_nose = {paint = "white", from = 20, to = 25.6}
 body.vents_side.at = [17]
 body.pantograph = {at = [-14], long = 5, top = 17, arm = 1, paint = "arm"}
@@ -428,11 +428,11 @@ paints = {white = [204, 204, 204], light = "blue 5", blue = "blue 3", skirt = [1
 bogies = {at = [-11.5, 18.5], long = 8, high = 2, paint = "frame", hub = "frame"}
 
 [ACE2_Waggon1.body]
-low = 1
+low = 0
 high = 11.6
 arch = 1
 paint = "white"
-stripe_skirt = {paint = "skirt", low = 1, high = 2.4}
+stripe_skirt = {paint = "skirt", low = 0, high = 2.4}
 stripe_light = {paint = "light", low = 3, high = 4}
 stripe_blue = {paint = "blue", low = 4, high = 5}
 windows = {n = 8, from = -14, to = 21, wide = 4, low = 6, high = 9, paint = "pane"}
@@ -707,7 +707,7 @@ paints = {wall = [32, 35, 46], band = [22, 22, 22], line = [160, 160, 153], roof
 bogies = {at = [-15, 13], long = 9, high = 2, paint = "frame", hub = "arm"}
 
 [RVg_Thunder_2_wagon.body]
-low = 1
+low = 0
 high = 11.8
 arch = 1
 paint = "wall"
@@ -796,11 +796,11 @@ paints = {wall = [152, 155, 155], roof = [168, 60, 34], line = [118, 38, 20], ba
 bogies = {at = [-15, 13], long = 9, high = 2, paint = "frame", hub = "frame"}
 
 [RVg_M1_waggon.body]
-low = 1
+low = 0
 high = 11.4
 paint = "wall"
 roof = "roof"
-stripe_low = {paint = "low", low = 1, high = 3}
+stripe_low = {paint = "low", low = 0, high = 3}
 stripe = {paint = "band", low = 6, high = 8}
 windows = {n = 10, from = -20, to = 20, wide = 2, low = 6, high = 8, paint = "pane"}
 hood = {paint = "line", share = 0.6}
@@ -889,7 +889,7 @@ paints = {white = [186, 184, 178], roof = [222, 220, 214], line = [226, 190, 174
 bogies = {at = [-13, 17], long = 9, high = 2, paint = "frame", hub = "frame"}
 
 ["RVg_R-100_(carriage)".body]
-low = 1
+low = 0
 high = 11.6
 arch = 1
 paint = "white"
@@ -930,7 +930,7 @@ paints = {wall = [102, 110, 113], roof = [74, 73, 70], line = [145, 149, 145], b
 bogies = {at = [-12.5, 18], long = 9, paint = "frame", hub = "frame"}
 
 ["Evil_P-100_(carriage)".body]
-low = 2
+low = 0
 high = 11.8
 arch = 1
 paint = "wall"
@@ -949,7 +949,7 @@ body.windows = {n = 4}
 like = "Evil_P-100_(mail)"
 paints = {gold = [226, 188, 76], white = [230, 226, 206]}
 body.gangway.ends = "tail"
-body.screen_gold = {ends = "nose", wide = 11, low = 2, high = 11, paint = "gold"}
+body.screen_gold = {ends = "nose", wide = 11, low = 0, high = 11, paint = "gold"}
 body.screen_pane = {ends = "nose", wide = 7.4, low = 6, high = 9.6, paint = "pane"}
 body.lamps = {low = 3, apart = 8, front = "white"}
 

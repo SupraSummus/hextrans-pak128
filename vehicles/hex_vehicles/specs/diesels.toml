@@ -111,7 +111,7 @@ frame = {from = -19, to = 26, low = 2, high = 5}
 [RVg-D41-Tubus.body]
 from = -20
 to = 27
-low = 4
+low = 5
 high = 14.6
 arch = 1.2
 paint = "red"
@@ -199,7 +199,7 @@ frame = {from = -18, to = 25, low = 2.4, high = 4}
 [CKD_749.body]
 from = -18
 to = 25
-low = 4
+low = 5
 high = 13.4
 arch = 0.8
 paint = "white"
@@ -549,7 +549,7 @@ frame = {from = -20, to = 26, low = 3, high = 5}
 [1Benst162t.body]
 from = -19.4
 to = 25.4
-low = 4.6
+low = 5.6
 high = 13.4
 arch = 1
 paint = "blue"
