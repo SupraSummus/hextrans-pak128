@@ -742,10 +742,10 @@ def model(name, goods=None):
     return painted_parts(spec, parts_of(spec, goods))
 
 
-def painted_parts(spec, found, shades={}, shown=sunlight) -> parts.Body:
+def painted_parts(spec, found, shown=sunlight) -> parts.Body:
     own = PAINTS | {n: colour(p) for n, p in spec["paints"].items()}
     own |= {f"{n} {way}": lit(paint, share) for n, paint in own.items()
-            for way, share in (SHADES | shades).items()}
+            for way, share in SHADES.items()}
     wear = spec.get("wear", 0)
     paints = {n: worn(p, spec.get("soot", wear) if n == "roof" else wear)
               for n, p in own.items()}
