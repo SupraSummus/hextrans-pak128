@@ -4,9 +4,9 @@ one, each with its playground."""
 from __future__ import annotations
 
 from tools.threed.building_kit import ground
-from tools.threed.laid import bricks, shingles, slope
+from tools.threed.laid import bricks, shingles, slope, stones
 from tools.threed.plot import (
-    COBBLE, SETTS, box, gabled, lathe, limb, on_wall, palings, plate)
+    COBBLE, box, gabled, lathe, limb, on_wall, palings, plate)
 from tools.threed.props import (
     along, cypress, hedge, leafy, motorcar, plot_of, shrub)
 from tools.threed.render import LIT, Model
@@ -335,7 +335,7 @@ def elementary_2():
     model = Model()
     fr = TALL
     rust = (126, 82, 78)
-    ground(model, PLOTS[2], yard(fr, COBBLE, **SETTS, zones=(
+    ground(model, PLOTS[2], yard(fr, COBBLE, laid=stones, zones=(
         (-1.12, 1.03, -1.16, 1.12, (108, 152, 64)),
         (0.08, 1.0, -1.14, 1.04, rust), (-1.12, -0.84, -1.16, 1.12, (38, 74, 14)),
         (0.18, 0.95, -0.57, -0.5, (20, 62, 158)),

@@ -4,8 +4,9 @@ the cafe beside it."""
 from __future__ import annotations
 
 from tools.threed.building_kit import ground
+from tools.threed.laid import stones
 from tools.threed.plot import (
-    COBBLE, SETTS, box, cobbled, guard, limb, on_wall, plate, sashes)
+    COBBLE, box, cobbled, guard, limb, on_wall, plate, sashes)
 from tools.threed.props import along, motorcar, person, turned_frame, wheel
 from tools.threed.render import Model
 from tools.threed.solids import (
@@ -120,7 +121,7 @@ WAYS = (((0.8, 1.86), (0.85, 0.8), (0.92, 0.1), (0.95, -0.7), (0.8, -1.15),
 def grounds():
     light, brown = (176, 174, 172), (120, 122, 60)
     k, cobbles = 0.022, cobbled(FR)
-    return yard(FR, COBBLE, **SETTS, zones=(
+    return yard(FR, COBBLE, laid=stones, zones=(
         (-1.86, 1.77, -1.86, 1.86, ASPHALT),
         (1.08, 1.74, -1.86, 0.5, light),
         (1.5, 1.72, -1.8, 0.48, LAWN),

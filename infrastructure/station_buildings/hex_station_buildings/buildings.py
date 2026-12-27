@@ -10,11 +10,11 @@ import math
 from functools import partial
 
 from tools.threed.laid import (
-    blocks, bricks, fieldstone, gravel, shingles, slope, tiles)
+    blocks, bricks, fieldstone, gravel, shingles, slope, stones, tiles)
 from tools.threed.panes import SomeLit
 from tools.threed.plot import (
-    GLASS, LAWN, PLOT, SETTS, SLATE, WHITE, arches, gabled, lathe, limb,
-    on_wall, palings, paved, platform, polished, railing, wall_sign)
+    GLASS, LAWN, PLOT, SLATE, WHITE, arches, gabled, lathe, limb, on_wall,
+    palings, paved, platform, polished, railing, wall_sign)
 from tools.threed.props import (
     along, hedge, leafy, motorcar, pitched, rect, ring_solid, shade, shrub,
     steel_tank, truck, wheels)
@@ -151,7 +151,7 @@ def post_office(model, fr):
     glass, brown = (176, 166, 184), (110, 92, 92)
     roof = (114, 98, 96)
     back = 0.37         # the front wall, on the far side
-    paved(model, fr, (150, 150, 148), **SETTS)
+    paved(model, fr, (150, 150, 148), laid=stones)
     coat = render_coat(fr, cream)
     for s0, s1, p0, p1, on in ((-0.54, -0.02, -0.56, back, "p"),
                                (-0.54, 0.56, -0.15, back, "s")):
@@ -222,7 +222,7 @@ def modern_post_office(model, fr):
     glass, h = (130, 160, 144), 0.57
     slot = SomeLit(0.5, (186, 170, 202), WINDOW_LILAC)
     roof = (202, 202, 202)
-    paved(model, fr, (168, 168, 168), **SETTS)
+    paved(model, fr, (168, 168, 168), laid=stones)
     s0, s1, p0, p1, r = -0.57, 0.57, -0.56, 0.41, 0.36
     arc = [(s0 + r - r * math.cos(a), p1 - r + r * math.sin(a))
            for a in (math.pi / 2 * k / 6 for k in range(7))]
@@ -418,7 +418,7 @@ def bulk(model, fr):
     legs over the lane of the lorries, a loader and a belt behind it."""
     blue, orange, green = (166, 206, 250), (255, 112, 30), (0, 186, 0)
     belt = (18, 112, 112)
-    paved(model, fr, (156, 164, 144), **SETTS,
+    paved(model, fr, (156, 164, 144), laid=stones,
           zones=[(-0.5, 0.42, -0.12, 0.5, (100, 100, 100))])
     wall = (244, 140, 124)
     for s0, s1, p0, p1 in ((-0.62, -0.58, -0.16, 0.62),
@@ -468,7 +468,7 @@ def bulk(model, fr):
 def car_park(model, fr):
     """Six cars inside a palisade under lamps, a hut at the gate."""
     pale = (212, 212, 212)
-    paved(model, fr, (138, 146, 128), **SETTS)
+    paved(model, fr, (138, 146, 128), laid=stones)
     for (s, p), colour in zip(
             ((s, p) for s in (-0.35, -0.02, 0.31) for p in (-0.28, 0.2)),
             ((226, 208, 144), (186, 98, 84), (40, 92, 130), (176, 62, 140),

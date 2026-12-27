@@ -32,7 +32,6 @@ from .solids import (
 from .textures import flowers, lettering, mesh, render_coat, seams, yard
 
 COBBLE = (128, 135, 118)
-SETTS = {"laid": stones, "grain": 0.3}
 KERB = (198, 200, 188)
 LAWN = (96, 140, 62)
 DARK_STONE = (58, 56, 62)
@@ -62,7 +61,7 @@ def paved(model, fr: Frame, colour, *, to_hex=False, **paint):
 
 def cobbled(fr: Frame):
     """The cobbles of pak128's squares and pavements."""
-    return yard(fr, COBBLE, **SETTS)
+    return yard(fr, COBBLE, laid=stones)
 
 
 def platform(model, fr: Frame, s0, s1, p0, p1, h, colour, *, to_hex=False,
@@ -113,7 +112,7 @@ def bed_square(model, fr: Frame, colour=(108, 166, 50), **paint):
     beds = [(min(a * 0.25, a * 0.6), max(a * 0.25, a * 0.6),
              min(b * 0.25, b * 0.6), max(b * 0.25, b * 0.6))
             for a, b in CORNERS]
-    paved(model, fr, COBBLE, **SETTS, **paint, zones=[
+    paved(model, fr, COBBLE, laid=stones, **paint, zones=[
         (s0 - 0.02, s1 + 0.02, p0 - 0.02, p1 + 0.02, KERB)
         for s0, s1, p0, p1 in beds])
     bloom = flowers(colour, *BLOOMS, share=0.07)
@@ -403,7 +402,7 @@ def slab(model, fr: Frame, rect, colour):
     add_face(model, [fr.world(s, p, 0.003) for s, p in
                      ((s0, p0), (s1, p0), (s1, p1), (s0, p1))], colour,
              outward=fr.world(0, 0, -1),
-             shader=yard(fr, colour, **SETTS))
+             shader=yard(fr, colour, laid=stones))
 
 
 def ladder(model, fr: Frame, a, b, z0, z1, colour=(44, 58, 86), *, w=0.05):

@@ -55,11 +55,6 @@ where two roads meet, before anything is drawn.
 `stain` darkens a wall evenly all over.
 Next move: see how many houses have such a corner before giving it a word.
 
-**The pavement of city roads is noise, and the yards beside it are cobbles.**
-`landscape/grounds/sidewalk/render.py` draws a grain a pixel,
-`stones` in `tools/threed/laid.py` the rows that pak128 lays its yards in.
-Next move: see whether pak128 lays its pavement so too, and if so use `stones`.
-
 **The track shows behind `TramDepot`.**
 In the game the dead end it stands on runs on past its back wall,
 beside the lower wing, for a few pixels.

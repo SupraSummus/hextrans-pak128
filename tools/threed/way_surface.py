@@ -63,12 +63,21 @@ FLAT_SHADE = face_shade((0.0, 0.0, 1.0))
 HEX_TO_CAMERA = hex_view(HexGeom()).to_camera()
 
 
+def _behind(wx, wy, z, to_camera):
+    """The points seen through `(wx, wy)` from `z` higher."""
+    return wx - z * to_camera[0] / to_camera[2], \
+        wy - z * to_camera[1] / to_camera[2]
+
+
 @dataclass
 class Field:
     d: np.ndarray
     s: np.ndarray
     v: np.ndarray
     length: np.ndarray
+    # The point of the tile's ground hidden behind each, for what goes on
+    # in the pavement under the way.
+    ground: tuple | None = None
     # Of a way with a `Painted.depth`, the `d` of what the camera sees that
     # far below this point of the ground, and the light on a wall there.
     beyond: np.ndarray | None = None
@@ -84,8 +93,8 @@ class Field:
 
     def seen_down(self, dist, px, py, depth, to_camera, sun) -> "Field":
         """With `beyond` and `lit`, where `dist(px, py)` gives `d`."""
-        x, y, z = (c * depth / to_camera[2] for c in to_camera)
-        px, py, eps = px - x, py - y, 1e-3
+        px, py = _behind(px, py, depth, to_camera)
+        eps = 1e-3
         d = dist(px, py)
         faces = (sun[0] * (dist(px + eps, py) - d)
                  + sun[1] * (dist(px, py + eps) - d)) / eps
@@ -344,7 +353,8 @@ class Painted(CrossSection):
 
     def paint_edges(self, model, edges) -> None:
         def shade(wx, wy, sx, sy):
-            f = centreline_field(edges, wx, wy)
+            f = replace(centreline_field(edges, wx, wy),
+                        ground=_behind(wx, wy, self.z, HEX_TO_CAMERA))
             if self.depth:
                 f = f.seen_down(partial(_from_way, edges), wx, wy,
                                 self.depth, HEX_TO_CAMERA, HEX_SUN_DIR)
@@ -356,7 +366,9 @@ class Painted(CrossSection):
 
     def paint_straight(self, model, path) -> None:
         def shade(wx, wy, sx, sy):
-            f = straight_field(path, wx, wy)
+            f = replace(straight_field(path, wx, wy),
+                        ground=_behind(wx, wy, self.z,
+                                       SQUARE_VIEW.to_camera()))
             if self.depth:
                 f = f.seen_down(lambda x, y: straight_field(path, x, y).d,
                                 wx, wy, self.depth, SQUARE_VIEW.to_camera(),

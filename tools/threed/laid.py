@@ -167,9 +167,10 @@ def slabs(s, p):
 
 def stones(s, p):
     """Cobbles in rows along `s`, each half a stone on from the last; they
-    are round, pale on top and dark at the rim."""
-    row, up = np.divmod(p / PX / 2.1, 1)
-    along = s / PX / 3.2 + 0.5 * (row % 2)
+    are round, pale on top and dark at the rim.  Two and three pixels in
+    size, they come out whole on the hex tile, so that the next goes on."""
+    row, up = np.divmod(24 * p, 1)
+    along = 28 / 3 ** 0.5 * s + 0.5 * (row % 2)
     top = (np.sin(np.pi * up) * np.sin(np.pi * along)) ** 2
     return 0.53 + 0.5 * _cells(along, row + 40) + 0.9 * top
 

@@ -26,9 +26,9 @@ from special_buildings.hex_city_sights import (
     court, elementary, high_school, high_school_2, radiant)
 from tools.threed.building_kit import add_beam, ground, wall_quad
 from tools.threed.laid import (
-    blocks, bricks, gravel, hipped, slates, smooth, tiles)
+    blocks, bricks, gravel, hipped, slates, smooth, stones, tiles)
 from tools.threed.panes import SomeLit
-from tools.threed.plot import COBBLE, SETTS, on_wall
+from tools.threed.plot import COBBLE, on_wall
 from tools.threed.props import (
     along, fir, flat_block, hedge, lantern, leafy, motorcar, person, pitched,
     plot_of, poplar, rect, ring_solid, shade, shrub, turned_frame, vaulted,
@@ -126,8 +126,8 @@ def lean_to(model, fr, s0, s1, p0, p1, za, zb, wall, roof, *, over=0.07):
 def firestation():
     model = Model()
     fr = FIRE
-    ground(model, FIRE_PLOT, yard(fr, COBBLE, **SETTS, zones=(
-        (0.15, 1.24, 0.19, 0.6, (152, 142, 118)),
+    ground(model, FIRE_PLOT, yard(fr, COBBLE, laid=stones, zones=(
+        (0.15, 1.24, 0.19, 0.6, (170, 142, 128)),
         (0.15, 1.24, 0.19, 0.4, (136, 102, 106)),
         (-0.42, -0.16, -0.6, 0.3, (172, 140, 124)),
         (-1.18, -0.8, 0.2, 0.56, (44, 72, 28))),
@@ -326,7 +326,7 @@ def church_05():
     lawn = (108, 138, 58)
     zebra = [(1.02, q, 1.24, q, 0.045, (190, 188, 176))
              for q in np.arange(-1.0, -0.3, 0.13)]
-    ground(model, P22, yard(fr, COBBLE, **SETTS, zones=(
+    ground(model, P22, yard(fr, COBBLE, laid=stones, zones=(
         (-1.25, 1.12, 0.17, 0.42, pink), (-1.25, 1.12, 0.42, 1.25, lawn),
         (-0.25, 0.0, 0.42, 1.25, pink), (0.2, 0.62, 0.53, 0.97, (166, 166, 156))),
         discs=[(-0.7, q, 0.24, (54, 104, 214)) for q in (0.55, 0.8, 1.02)],
@@ -575,7 +575,7 @@ def museum():
     fr, hs, hp = P22
     slate, dirt = (104, 96, 104), (132, 122, 108)
     ground(model, P22, yard(
-        fr, COBBLE, **SETTS, zones=(
+        fr, COBBLE, laid=stones, zones=(
             (-0.85, 0.3, -0.95, 0.8, (106, 126, 48)),
             (0.3, 1.0, -1.0, -0.8, dirt), (1.0, 1.12, -0.95, 0.95, slate),
             (0.3, 1.0, 0.67, 1.0, (52, 76, 34)))))

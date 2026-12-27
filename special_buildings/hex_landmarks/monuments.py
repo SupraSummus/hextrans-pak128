@@ -8,11 +8,11 @@ import numpy as np
 
 from tools.threed.building_kit import add_beam, wall_quad
 from tools.threed.hex_synth import hash_noise01
-from tools.threed.laid import slabs
+from tools.threed.laid import slabs, stones
 from tools.threed.plot import (
-    BLOOMS, COBBLE, CORNERS, DARK_STONE, GOLD, LEAF, PLOT, RED, SETTS, SLATE,
-    TRUNK, bed_square, cobbled, fence, lathe, limb, loft, on_wall, paved,
-    rod, viewer, wall_sign)
+    BLOOMS, COBBLE, CORNERS, DARK_STONE, GOLD, LEAF, PLOT, RED, SLATE, TRUNK,
+    bed_square, cobbled, fence, lathe, limb, loft, on_wall, paved, rod, viewer,
+    wall_sign)
 from tools.threed.props import along, bench, cypress, shade, shrub
 from tools.threed.sculpture import (
     both, face, figure, sculpt, stone_goddess)
@@ -37,7 +37,7 @@ def plinth(model, fr: Frame, top, **kw):
     with a strip of grass round its foot; `top` colours what lies on it,
     painted by `kw` as by `textures.yard`.  Returns its height."""
     w, h, rim = 0.35, 0.325, (150, 152, 142)
-    paved(model, fr, COBBLE, **SETTS, zones=[
+    paved(model, fr, COBBLE, laid=stones, zones=[
         (-w - 0.04, w + 0.04, -w - 0.04, w + 0.04, (98, 112, 44))])
     add_block(model, fr, -w, w, -w, w, 0.0, h, rim,
               side_shader=weathered(BASALT, VEIN, size=0.09, share=0.55))

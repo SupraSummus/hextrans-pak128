@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """Canonical renderer for the hex sidewalk (city-road pavement) cells.
 
-A flat-top hex silhouette filled with one colour,
-`hash_noise01`-driven grit on top.  Flat only: the engine makes a
-texture of the cell and lights it for each slope itself.  It draws the
+A flat-top hex silhouette laid with the cobbles of the yards (`stones`
+of `tools/threed/laid.py`), or under snow.  Flat only: the engine makes
+a texture of the cell and lights it for each slope itself.  It draws the
 pavement under the road sprite when `weg_t::hat_gehweg()` is true, as a
 tunnel's floor, and as the building's footpath sprite via `gebaeude.cc`.
 
@@ -20,17 +20,20 @@ from __future__ import annotations
 
 import argparse
 from pathlib import Path
-from typing import NamedTuple
+from typing import Callable, NamedTuple
 
 import numpy as np
 from PIL import Image
 
+from tools.threed.frame import Frame
 from tools.threed.hex_synth import (
     DEFAULT_W,
     HexGeom,
-    hash_noise01,
     silhouette_mask,
 )
+from tools.threed.laid import stones
+from tools.threed.plot import APOTHEM
+from tools.threed.textures import _cells
 
 
 # Single source of truth for the city-pavement grey, exported so the
@@ -42,31 +45,39 @@ from tools.threed.hex_synth import (
 # the two bakers agree.  Value is the median of pak128's upstream
 # `src/sidewalk.png` flat cell — cool green-tinted mid-grey (G > R > B).
 PAVEMENT_RGB: tuple[int, int, int] = (135, 143, 124)
-# How far its cobbles, a pixel each, spread, as a share of the colour:
-# those of the upstream cell deviate by 0.24, evenly spread noise by 0.29
-# of its range.
-PAVEMENT_GRIT = 0.8
+
+NE_SW = Frame((APOTHEM, 0.5))
+
+
+def cobbled(x, y):
+    """The `stones` of a yard, in rows along the way from NE to SW."""
+    return stones(*NE_SW.local(x, y))
+
+
+def snow(x, y):
+    """As grainy as the flat snow cell of upstream `src/sidewalk.png`."""
+    return 0.955 + 0.09 * _cells(64 * x, 64 * y)
 
 
 class Surface(NamedTuple):
     rgb: tuple[int, int, int]
-    noise_amp: float  # per-pixel offsets in `[-noise_amp/2, +noise_amp/2]`
+    laid: Callable      # light and dark of it at `(x, y)` on the tile
 
 
-BARE = Surface(PAVEMENT_RGB, PAVEMENT_GRIT * PAVEMENT_RGB[1])
-# median and spread of the flat snow cell of upstream `src/sidewalk.png`
-SNOWY = Surface((223, 223, 236), 20.0)
+BARE = Surface(PAVEMENT_RGB, cobbled)
+SNOWY = Surface((223, 223, 236), snow)
 
 
 def render_sidewalk(surface: Surface, geom: HexGeom) -> np.ndarray:
     """The flat cell of `surface` as HxWx4 RGBA, transparent outside the hex."""
-    iy, ix = np.mgrid[0:geom.h, 0:geom.w].astype(np.uint32)
-    grit = (hash_noise01(ix, iy) - 0.5) * np.float32(surface.noise_amp)
     mask = silhouette_mask(0, geom)
+    iy, ix = np.nonzero(mask)
+    x = 2 * (ix + 0.5) / geom.w - 1
+    y = APOTHEM * (geom.mid_y - iy - 0.5) / (geom.bot_y - geom.mid_y)
 
     buf = np.zeros((geom.h, geom.w, 4), dtype=np.uint8)
     buf[mask, :3] = np.clip(
-        np.array(surface.rgb) + grit[mask, None].astype(np.int16), 0, 255)
+        np.outer(surface.laid(x, y), surface.rgb), 0, 255)
     buf[mask, 3] = 255
     return buf
 

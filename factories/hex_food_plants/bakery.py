@@ -9,9 +9,8 @@ from factories.hex_food_plants.parts import (
     FR, PLOT, cartons, cooler, hoist, pickets)
 from tools.threed.building_kit import ground
 from tools.threed.factory_kit import brick_stack
-from tools.threed.laid import bricks
-from tools.threed.plot import (
-    COBBLE, SETTS, box, gateway, lathe, limb, plate, sashes)
+from tools.threed.laid import bricks, stones
+from tools.threed.plot import COBBLE, box, gateway, lathe, limb, plate, sashes
 from tools.threed.props import (
     along, fir, flat_block, motorcar, shade, truck)
 from tools.threed.render import Model
@@ -52,7 +51,7 @@ def forecourt():
     for a, b in islands:
         zones += [(a - 0.02, b + 0.02, 1.55, STREET, KERB),
                   (a, b, 1.57, 1.84, MEADOW)]
-    return yard(FR, COBBLE, **SETTS, lines=lines, zones=zones)
+    return yard(FR, COBBLE, laid=stones, lines=lines, zones=zones)
 
 
 def block(model, s0, s1, p0, p1, top):
