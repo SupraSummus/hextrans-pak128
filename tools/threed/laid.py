@@ -113,15 +113,15 @@ def gravel(fr: Frame, colour):
 
 
 def slabs(s, p):
-    """Square ones, four pixels wide, with dark joints."""
-    k = 1.05 + 0.1 * cloud(s, p, 8 * PX)
-    k[(s / PX % 4 < 1) | (p / PX % 4 < 1)] *= 0.75
+    """Square ones, six pixels wide, with dark joints."""
+    k = 1.03 + 0.1 * cloud(s, p, 8 * PX)
+    k[(s / PX % 6 < 1) | (p / PX % 6 < 1)] *= 0.8
     return k
 
 
 def stones(s, p):
-    """Cobbles, no two alike."""
-    return 0.62 + 0.76 * _cells(p / PX / 1.3, s / PX / 1.3)
+    """Cobbles of a pixel each, no two alike."""
+    return 0.6 + 0.8 * _cells(s / PX, p / PX)
 
 
 def flags(fr: Frame, colour):
