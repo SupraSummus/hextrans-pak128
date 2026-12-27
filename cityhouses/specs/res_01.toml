@@ -1294,7 +1294,7 @@ wing = {storeys = 7}
 
 [RES_01_50]
 ground = "cobbles"
-slab = {at = [-1.5, -1.5], wide = 18, high = 2, paint = "pool", on = "house"}
+skylight = {kind = "body", at = [-1.5, -1.5], wide = 17, high = 1, paint = "teal", roof = {kind = "hip", high = 7, eaves = 0, paint = "teal"}, on = "house"}
 block = {at = [[-14, 6], [-15, -15], [15, -3]], wide = 7, high = 6, paint = "bush", on = "house"}
 
 [RES_01_50.paints]
@@ -1304,7 +1304,7 @@ stucco = [215, 190, 135]
 slate = [100, 110, 110]
 roof = [130, 130, 125]
 stairs = [65, 65, 65]
-pool = [25, 75, 80]
+teal = [40, 100, 105]
 bush = [70, 70, 25]
 red = [225, 30, 30]
 wine = [160, 20, 20]
