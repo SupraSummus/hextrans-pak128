@@ -137,6 +137,15 @@ def crop(model, outline, rows: Frame, plants: Plants) -> None:
                  shader=plant_shader(rows, plants, k))
 
 
+def stand(model, fr: Frame, s0, s1, p0, p1, plants: Plants) -> None:
+    """Plants over a part of a building's plot, in rows both ways: turned
+    with it, those of one way are seen end-on, as bare earth."""
+    outline = [fr.world(s, p, 0)[:2]
+               for s, p in ((s0, p0), (s1, p0), (s1, p1), (s0, p1))]
+    for rows in (fr, Frame(fr.v, origin=fr.origin)):
+        crop(model, outline, rows, plants)
+
+
 def field(outline, rows: Frame, soil: Soil, plants: Plants | None) -> Model:
     model = Model()
     ground = soil_shader(rows, soil)

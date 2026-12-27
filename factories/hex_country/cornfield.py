@@ -10,6 +10,7 @@ import math
 
 import numpy as np
 
+from factories.hex_fields.crops import Plants, stand
 from tools.threed.building_kit import ground
 from tools.threed.hex_synth import hash_noise01
 from tools.threed.outline import distance
@@ -21,14 +22,13 @@ from tools.threed.shaders import speckle_shader
 from tools.threed.solids import add_block, add_frustum
 from tools.threed.textures import cloud
 
-from .rows import cells, crop
-
 DIMS = (3, 3)
 HALF = 1.86
 FIELD = turned_frame(DIMS, 120)
 PLOT = FIELD, HALF, HALF
 
 STANDING = -1.82, 1.5, -1.84, 0.46      # what is still to cut
+CORN = Plants(0.14, (214, 200, 138), (142, 120, 70), (1.0, 0.8, 0.9))
 STUBBLE, STRAW, SOIL = (152, 128, 88), (188, 172, 118), (98, 68, 44)
 PATH = (134, 100, 80)
 VERGE, TUFT = (84, 108, 34), (152, 170, 96)
@@ -56,24 +56,6 @@ def stubble(wx, wy, sx, sy):
     grass = np.minimum(HALF - np.abs(s), HALF - p) + wob < 0.13
     rgb[grass] = np.where((n[grass] > 0.8)[:, None], TUFT, VERGE)
     return rgb * (0.86 + 0.28 * n)[:, None], np.ones(len(s), bool)
-
-
-def ripe(fr):
-    """Pale straw, dotted with the shadow between the stalks."""
-    straw, gold, dark = (np.array(c, float) for c in
-                         ((214, 199, 134), (196, 175, 104), (158, 134, 82)))
-
-    def shader(wx, wy, sx, sy, wz):
-        s, p = fr.local(wx, wy)
-        n = cells(s / 0.03 + 80, p / 0.03 + 90)
-        k = np.clip(2 * cloud(s * 0.3, p, 0.12) - 0.5, 0, 1)[:, None]
-        rgb = straw * k + gold * (1 - k)
-        t, q = s / 0.05 + 40, (p + wz) / 0.05 + 40
-        gap = (t % 1.0 < 0.4) & (q % 1.0 < 0.4) & (cells(t, q) < 0.6)
-        rgb = np.where((gap | (wz < 0.07 * n))[:, None], dark, rgb)
-        return rgb * (0.94 + 0.12 * n)[:, None], np.ones(len(s), bool)
-    shader.wants_z = True
-    return shader
 
 
 def harvester(model, s, p):
@@ -139,8 +121,7 @@ def crow(model, s, p, a):
 def cornfield():
     model = Model()
     ground(model, PLOT, stubble)
-    crop(model, FIELD, *STANDING, 0.14, ripe(FIELD), row=0.115, gap=0.0,
-         top=0.9, ragged=0.13, seed=1)
+    stand(model, FIELD, *STANDING, CORN)
     harvester(model, -0.42, 0.7)
     trailer(model, -0.68, 1.13)
     tractor(model, FIELD, -0.29, 1.13, (22, 146, 26), HUB)
