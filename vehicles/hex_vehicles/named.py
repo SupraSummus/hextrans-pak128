@@ -296,17 +296,17 @@ def laid(shell, end, paint, wide, low, high, out, **more):
 def screen(shell, k, out):
     """A pane or a door `wide` across the nose, the tail or both `ends`,
     `low` to `high`, from the foot of the shell if not said, laid on the slope
-    there, which is of the paint of the wall as far as the pane goes and a
-    little over it: there ends the roof.  A `post` of that paint parts it in
-    two."""
+    there, which is of the paint of the wall, or of the `brow`, as far as the
+    pane goes and a little over it: there ends the roof.  A `post` of that
+    paint parts it in two."""
     found = []
     for s, way in noses(shell, k):
         rises = rise(shell, s, way)
         slope = rises[:1 + np.argmax([z for z, _ in rises])]
         brow = float(np.interp(k["high"] + BROW, *zip(*slope)))
         if brow != s:
-            found += shell.roof(shell.k["paint"], *sorted((s, brow)),
-                                out=LAYER / 2)
+            found += shell.roof(k.get("brow", shell.k["paint"]),
+                                *sorted((s, brow)), out=LAYER / 2)
         found += laid(shell, (s, way), k.get("paint", "glass"), k["wide"],
                       k.get("low", shell.low), k["high"], out)
     if k.get("post"):

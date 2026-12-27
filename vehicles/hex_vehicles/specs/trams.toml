@@ -99,7 +99,7 @@ pole = {at = -10, to = -29, top = 21.6}
 
 [MHz_TRAM_1980]
 wide = 11
-paints = {side = [205, 194, 214], roof = [201, 202, 243], violet = [128, 70, 150], ridge = [168, 162, 208], glass = [98, 118, 98], door = [160, 190, 214], poster = [130, 40, 60], frame = [60, 44, 66], pole = [87, 69, 100]}
+paints = {side = [205, 194, 214], roof = [201, 202, 243], violet = [128, 70, 150], ridge = [168, 162, 208], cream = [226, 220, 190], glass = [62, 80, 66], door = [160, 190, 214], poster = [170, 72, 74], lime = [84, 220, 84], frame = [60, 44, 66], pole = [87, 69, 100]}
 bogies = {at = [-12, 14], long = 8, paint = "frame"}
 
 [MHz_TRAM_1980.body]
@@ -112,11 +112,12 @@ paint = "side"
 roof = "roof"
 ends = [[4, 1, 1], [1.4, 0.86, 0.94], [0, 0.6, 0.8]]
 stripe_violet = {low = 2, high = 5}
-windows = {n = 9, from = -18, to = 21, wide = 3.4, low = 6, high = 9.4}
-doors = {at = [-2, 17], wide = 4, low = 3, high = 9.4}
-stripe_poster = {from = 1, to = 13, low = 2.4, high = 5}
-hood_ridge = {n = 2, from = -16, to = 19, wide = 1, share = 0.9}
-vents = {at = [1.5], long = 32, wide = 5, high = 0.6, paint = "ridge"}
+stripe_cream = {from = -19, to = 22, low = 5, high = 10}
+windows = {n = 9, from = -18, to = 21, wide = 3, low = 6, high = 8.6}
+doors = {at = [5, 17], wide = 3, low = 3, high = 9.4, paint = "door"}
+stripe_poster = {from = -18, to = -6, low = 2.4, high = 5}
+stripe_lime = {from = -6, to = 0, low = 4.6, high = 5.4}
+vents = {at = [1.5], long = 34, wide = 5, high = 0.6, paint = "roof"}
 screen = {wide = 7, low = 6, high = 9.6}
 lamps = {low = 3, apart = 4, front = "white", back = "red"}
 pole = {at = -6, to = -25, top = 20.4}
@@ -301,7 +302,7 @@ nose = [[7, 1, 1], [2, 0.94, 0.9], [0, 0.84, 0.45]]
 stripe_skirt = {to = 29, low = 2, high = 5}
 windows = {n = 13, from = -20, to = 28, wide = 3, low = 5.4, high = 11}
 windows_cab = {at = [30], wide = 4, low = 5.4, high = 11}
-doors = {at = [-10, 8, 23], wide = 4, low = 2, high = 11}
+doors = {at = [-10, 8, 23], wide = 4, low = 2, high = 11, paint = "door"}
 stripe_joint = {from = -2, to = 2}
 hood_dark = {from = -18, to = 27, share = 0.8}
 hood_joint = {from = -1, to = 1}
@@ -336,13 +337,16 @@ bogies.at = [-14, -1, 19]
 [T_108A.body]
 to = 27
 stripe_top = {low = 10.4, high = 12.6, paint = "roof"}
+stripe_cap = {from = 20, low = 9.6, high = 13, paint = "roof"}
 stripe_skirt = {to = 27, high = 4}
+stripe_sill = {to = 24, low = 1, high = 2, paint = "roof"}
 windows = {n = 11, to = 21, high = 10}
 windows_cab = {at = [23], high = 10}
 doors = {at = [0, 15.6], high = 10.4}
 stripe_joint = {from = -8, to = -5}
 hood_joint = {from = -8, to = -5}
-hood_dark = {from = -19, to = 20}
+hood_dark = {from = -19, to = 17}
+screen.brow = "roof"
 pantograph = false
 
 [T_108B]
@@ -353,12 +357,14 @@ bogies.at = [-1, 16]
 [T_108B.body]
 from = -7
 to = 25
+stripe_cap.from = 18
+stripe_sill.to = 22
 windows = {n = 7, from = -7, to = 19}
 windows_cab.at = [21]
 doors.at = [1, 14]
 stripe_joint = false
 hood_joint = false
-hood_dark = {from = -7, to = 18}
+hood_dark = {from = -7, to = 14}
 lamps = {front = false, back = "red"}
 pantograph = {at = [-1], long = 4, top = 24, arm = 1, paint = "arm", bar = "bar"}
 
@@ -383,7 +389,7 @@ stripe_nose = {from = 29, low = 3.6, high = 13, paint = "roof"}
 hood_dark.to = 24
 hood_joint = {from = -6, to = -3}
 hood_light = {at = [6, 12], wide = 3, share = 0.5}
-screen = {wide = 7.6, low = 5, high = 11.4, paint = "pane"}
+screen = {wide = 7.6, low = 5, high = 11.4, paint = "pane", brow = "roof"}
 screen_joint = {paint = "light"}
 lamps.low = 3
 pantograph = {at = [-17.6], long = 3}
