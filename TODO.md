@@ -52,13 +52,28 @@ Next move: find out whether the engine could ask for a corner building
 where two roads meet, before anything is drawn.
 
 **What the faces of the city's houses miss.**
-A third of them have the black `reveal` pak128 gave their windows;
-about seventy more have one side of the pane in brown or grey
-(`RES_03_34`), which `cityhouses/specs/` does not say.
-The plaster of the tall ones is stained and darker towards a corner,
-as on `COM_08_60`, and ours is even.
-Next move: write the brown reveals into the specs by eye, building by building,
-and try the stain of `brick` on plain walls.
+The small windows of about seven houses (`RES_07_02`, `RES_10_15`, `RES_11_04`)
+have a white gathered curtain in pak128, and ours a plain pane.
+`stain` darkens a wall in blotches of one size;
+those of `COM_08_60` are smaller, and `RES_06_48` is darker towards a corner.
+Next move: `curtain` as a word of `windows`, two white triangles under the top.
+
+**A part is `like` the one of the parent, not of the child.**
+A child that raises the `house` of its parent
+has to raise the wings that are `like` the house as well,
+as the kin of `COM_05_12` do,
+because `described` in `tools/threed/named.py` resolves the parent first.
+Next move: merge the tables first and resolve the `like` of the parts last;
+some sixty buildings change, so look at each,
+and drop what they then say twice.
+
+**What the worst of the ways and factories miss.**
+The tanks of `SolarDepot` are a tenth smaller than pak128's,
+the lantern on the roof of `TrainDepot` has no glass in its ends,
+and the concrete piers of the fast bridges (`highway_130`, `rail_280`)
+have no cut corners.
+Next move: scale the plot of `solar.stirling_depot`,
+and give `viaduct.Pier` a corner to cut.
 
 **What the aircraft miss.**
 The small names on the bodies of the Constellation, the F-27 and the IL-76
