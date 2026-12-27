@@ -420,16 +420,16 @@ function building(pl, c, layouts, name, factory, way, size)
 	}
 }
 
-// The footprint lies ahead of `at`, as its layout faces, so the stop is `behind`.
+// `behind` holds the stop's place and the way its road goes on, for each layout.
 function extension(pl, c, layouts, name, behind)
 {
 	local stop = building_desc_x.get_available_stations(building_desc_x.station, wt_road, good_desc_x.passenger)[0]
 	local road = way_desc_x.get_available_ways(wt_road, st_flat)[0]
 	for (local l = 0; l < layouts.len(); l++) {
 		local at = coord3d(c.x + layouts[l], c.y, c.z)
-		local b = behind[l]
+		local b = behind[l][0], on = behind[l][1]
 		local s = coord3d(at.x + b[0], at.y + b[1], at.z)
-		report("road", command_x.build_way(pl, s, coord3d(s.x + b[0], s.y + b[1], s.z), road, true))
+		report("road", command_x.build_way(pl, s, coord3d(s.x + on[0], s.y + on[1], s.z), road, true))
 		report("stop", command_x.build_station(pl, s, stop))
 		report(name + " layout " + l, command_x.build_station(pl, at, building_desc_x(name), l))
 	}
@@ -562,13 +562,22 @@ def plan(places):
     return groups
 
 
+def stop_behind(layout: int, depth: int):
+    """The tile behind an extension `depth` tiles deep, and the step away
+    from it.  One that faces NW, N or NE has its place at its front and
+    the rest of itself behind that."""
+    edge = LAYOUT_EDGE[layout]
+    dx, dy = NEIGHBOURS[(edge + 3) % 6]
+    k = depth if edge >= 3 else 1
+    return [[k * dx, k * dy], [dx, dy]]
+
+
 def write_scenario(groups, flat: Path, size: int,
                    snow: bool) -> list[tuple[int, int]]:
     """Write the scenario; return the centre tile of each group."""
     y = size // 2
     x = (size - sum(g[3] for g in groups)) // 2
     calls, centres = [], []
-    behind = [[-dx, -dy] for dx, dy in (NEIGHBOURS[e] for e in LAYOUT_EDGE)]
     for kind, way, name, width, extra in groups:
         if kind == "building":
             pitch, layouts, obj, (dx, dy) = extra
@@ -577,8 +586,9 @@ def write_scenario(groups, flat: Path, size: int,
             calls.append(f"\tclear(pl, coord3d({centre[0]}, {y}, z), "
                          f"{width // 2 + 2})")
             if obj == "extension":
+                behind = [stop_behind(k, dy) for k in range(layouts)]
                 calls.append(f'\textension(pl, coord3d({x}, {y}, z), '
-                             f'[{offsets}], "{name}", {behind[:layouts]})')
+                             f'[{offsets}], "{name}", {behind})')
             else:
                 way_expr = ("null" if way == "-"
                             else WAYS.get(way, f'way_desc_x("{way}")'))
