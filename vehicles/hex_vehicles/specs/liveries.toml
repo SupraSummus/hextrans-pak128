@@ -2,25 +2,17 @@
 # one for each kind of freight, in shares of the body (`aloft.py`).
 
 [passengers]
-paints = {body = [186, 186, 186], belly = "blue 2", fin = "blue 1", tailplane = [204, 204, 204], wing = [204, 204, 204], engines = [190, 190, 190], doors = [150, 150, 150]}
+paints = {body = [190, 190, 190], belly = "blue 2", fin = "blue 2", tailplane = [200, 200, 200], wing = [200, 200, 200], engines = [190, 190, 190], doors = [150, 150, 150]}
 body = {stripe_belly = {high = 0.6}, windows = {from = 0.1, to = 0.88, every = 3, wide = 1.5, low = 0.7, high = 0.79}, doors = {at = [0.16, 0.84], wide = 2, low = 0.62, high = 0.8}}
 
 [goods]
-paints = {body = [186, 186, 186], blue = "blue 2", stern = "blue 1", fin = "blue 0", tailplane = [204, 204, 204], wing = [204, 204, 204], engines = "blue 1", doors = [150, 150, 150]}
+paints = {body = [190, 190, 190], blue = "blue 2", stern = "blue 2", fin = "blue 2", tailplane = [200, 200, 200], wing = [200, 200, 200], engines = "blue 2", doors = [150, 150, 150]}
 body = {stripe_belly = false, windows = false, windows_upper = false, stripe_blue = {high = 0.55}, stripe_blue_line = {to = 0.8, low = 0.7, high = 0.79}, stripe_stern = {to = 0.19}, stripe_stern_low = {to = 0.25, high = 0.8}, doors = {at = [0.72], wide = 3, low = 0.6, high = 0.82}}
 
 [cooled]
-paints = {body = "blue 3", fin = "blue 0", tailplane = [204, 204, 204], wing = [204, 204, 204], engines = "blue 1", doors = [150, 150, 150], white = [240, 240, 240]}
+paints = {body = "blue 2", fin = "blue 2", tailplane = [200, 200, 200], wing = [200, 200, 200], engines = "blue 2", doors = [150, 150, 150], white = [240, 240, 240]}
 body = {stripe_belly = false, windows = false, windows_upper = false, doors = {at = [0.24, 0.72], wide = 3, low = 0.6, high = 0.82}}
 
 [mail]
-paints = {body = [186, 186, 186], belly = [200, 175, 0], fin = [158, 139, 0], tailplane = [204, 204, 204], wing = [204, 204, 204], engines = [170, 148, 0], doors = [150, 150, 150]}
+paints = {body = [190, 190, 190], belly = [166, 145, 0], fin = [166, 145, 0], tailplane = [200, 200, 200], wing = [200, 200, 200], engines = [166, 145, 0], doors = [150, 150, 150]}
 body = {windows = false, windows_upper = false, stripe_belly = {high = 0.72}, doors = {at = [0.24, 0.72], wide = 3, low = 0.6, high = 0.82}}
-
-["dark cooled"]
-like = "cooled"
-paints = {body = "blue 2"}
-
-["dark mail"]
-like = "mail"
-paints = {belly = [152, 133, 0], fin = [139, 122, 0], engines = [139, 122, 0]}

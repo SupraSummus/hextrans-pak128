@@ -8,7 +8,7 @@ wing = {at = 86, up = -2.5, span = 102, rise = 2.5, chord = [24, 13, 5], sweep =
 fin = {at = 25, up = 4, rise = 17, chord = [15, 5], sweep = 17}
 tailplane = {at = 26, up = 2.5, span = 39, rise = 1.5, chord = [14, 4], sweep = 20}
 engines = {on = "wing", apart = [36], at = 10, up = -4.2, long = 14, thick = 7}
-paints = {engines = "blue 1"}
+paints = {engines = "blue 2"}
 
 ["SAC-Airbus_A300-600F_128_set"]
 like = ["SAC-Airbus_A300-B4_128_set", "goods"]
@@ -29,7 +29,7 @@ hump = {word_belly = {text = "AIRBUS", at = 0.8, low = 0.5}, windows_name = {fro
 wing = {at = 95, sweep = 36}
 fin = {at = 22, up = 8, rise = 13, chord = [14, 8], sweep = 13}
 engines = {up = -5}
-paints = {engines = [214, 214, 214], belly = "blue 1", fin = "blue 0"}
+paints = {engines = [214, 214, 214]}
 
 ["SAC-Airbus_A310-200_128_set"]
 like = "SAC-Airbus_A300-B4_128_set"
@@ -83,7 +83,7 @@ winglets = {on = "wing", rise = 2, chord = [5, 2], sweep = 3}
 fin = {at = 28, up = 4.3, rise = 18, chord = [19, 6], sweep = 21}
 tailplane = {at = 21, up = 2.8, span = 43, rise = 1.9, chord = [12, 5], sweep = 19}
 engines = {on = "wing", apart = [52], at = 8, up = -5.2, long = 15, thick = 10}
-paints = {winglets = "blue 3"}
+paints = {winglets = "blue 2"}
 
 ["SAC-Airbus_A330-200f_goods_128_set"]
 like = ["SAC-Airbus_A330-200_128_set", "goods"]
@@ -129,7 +129,7 @@ winglets = {on = "wing", rise = 1.5, chord = [4, 2], sweep = 3}
 fin = {at = 26, up = 4.5, rise = 17, chord = [16, 6], sweep = 12.5}
 tailplane = {at = 21, up = 2.4, span = 44, rise = 1.9, chord = [9, 4], sweep = 9}
 engines = {on = "wing", apart = [52], at = 8, up = -4.3, long = 17, thick = 8.4}
-paints = {winglets = "blue 3"}
+paints = {winglets = "blue 2"}
 
 ["SAC-Airbus_A350-900_128_set"]
 like = "SAC-Airbus_A350-800_128_set"
@@ -160,7 +160,7 @@ winglets = {on = "wing", rise = 2.5, chord = [7, 3], sweep = 4}
 fin = {at = 34, up = 6, rise = 28, chord = [25, 9], sweep = 28}
 tailplane = {at = 32, up = 1, span = 64, rise = 2.8, chord = [22, 8], sweep = 21}
 engines = {on = "wing", apart = [60, 102], at = 12, up = -5.3, long = 17, thick = 9}
-paints = {winglets = "blue 3"}
+paints = {winglets = "blue 2"}
 
 ["SAC-Airbus_A380-800F_128_set"]
 like = ["SAC-Airbus_A380-800_128_set", "goods"]

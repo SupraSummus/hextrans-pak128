@@ -8,7 +8,6 @@ wing = {at = 84, up = -2, span = 106, rise = 2.4, chord = [31, 19, 6], sweep = 4
 fin = {at = 23, up = 3.2, rise = 13, chord = [15, 5], sweep = 14}
 tailplane = {at = 23, up = 2.2, span = 34, rise = 1.5, chord = [14, 5], sweep = 18}
 engines = {on = "wing", apart = [38, 71], at = 5, up = -2.6, long = 13, thick = 4}
-paints = {fin = "blue 1", belly = "blue 1"}
 
 ["SAC-Boeing_707-020_128_set"]
 like = "SAC-Boeing_707-120_128_set"
@@ -28,7 +27,6 @@ fin = {at = 28, up = 3, rise = 8.5, chord = [20, 8], sweep = 20}
 tailplane = {on = "fin", at = -2, span = 23, rise = 0.8, chord = [9, 3], sweep = 12}
 engines = {apart = [11], at = 28, up = 1, long = 13, thick = 4.5}
 engines_middle = {apart = [0], at = 36, up = 5, long = 26, thick = 4.5, paint = "fin"}
-paints = {fin = "blue 1", belly = "blue 1"}
 
 ["SAC-Boeing_727-100_128_set"]
 like = "SAC-Boeing_727-200_128_set"
@@ -42,7 +40,6 @@ wing = {at = 57, up = -1.7, span = 83, rise = 1.6, chord = [19, 11, 4], sweep = 
 fin = {at = 21, up = 2.8, rise = 17, chord = [17, 4], sweep = 17}
 tailplane = {at = 18, up = 3.3, span = 30, rise = 1.4, chord = [12, 4], sweep = 15}
 engines = {on = "wing", apart = [28], at = 2, up = -4.4, long = 14, thick = 5}
-paints = {fin = "blue 1", belly = "blue 1"}
 
 ["SAC-Boeing_737-100_128_set"]
 like = "SAC-Boeing_737-200_128_set"
@@ -80,7 +77,7 @@ like = "SAC-Boeing_737-600_128_set"
 long = 102
 wing = {at = 65}
 winglets = {on = "wing", rise = 2.5, chord = [4, 2], sweep = 3}
-paints = {winglets = "blue 3"}
+paints = {winglets = "blue 2"}
 
 ["SAC-Boeing_737-900_128_set"]
 like = "SAC-Boeing_737-800_128_set"
@@ -96,18 +93,18 @@ wing = {at = 107, up = -2.5, span = 131, rise = 4.5, chord = [34, 21, 5], sweep 
 fin = {at = 31, up = 4.2, rise = 19, chord = [26, 7], sweep = 27}
 tailplane = {at = 33, up = 4, span = 39, rise = 1.8, chord = [23, 6], sweep = 28}
 engines = {on = "wing", apart = [51, 89], at = 7, up = -5.2, long = 12, thick = 7.4}
-paints = {wing = [186, 186, 186], tailplane = [186, 186, 186], fin = "blue 1", belly = "blue 1"}
+paints = {wing = [186, 186, 186], tailplane = [186, 186, 186]}
 
 ["SAC-Boeing_747-200F_128_set"]
 like = ["SAC-Boeing_747-200_128_set", "goods"]
 hump = {windows_upper = false}
 
 ["SAC-Boeing_747-200C_128_set"]
-like = ["SAC-Boeing_747-200_128_set", "dark cooled"]
+like = ["SAC-Boeing_747-200_128_set", "cooled"]
 hump = {windows_upper = false}
 
 ["SAC-Boeing_747-200P_128_set"]
-like = ["SAC-Boeing_747-200_128_set", "dark mail"]
+like = ["SAC-Boeing_747-200_128_set", "mail"]
 hump = {windows_upper = false}
 
 ["SAC-Boeing_747-300_128_set"]
@@ -119,18 +116,18 @@ like = "SAC-Boeing_747-300_128_set"
 wing = {at = 102, chord = [34, 22, 6], sweep = 58}
 winglets = {on = "wing", rise = 3, chord = [6, 3], sweep = 4}
 engines = {thick = 9}
-paints = {winglets = "blue 3"}
+paints = {winglets = "blue 2"}
 
 ["SAC-Boeing_747-400F_Goods_128_set"]
 like = ["SAC-Boeing_747-400_128_set", "goods"]
 hump = {from = 88, windows_upper = false}
 
 ["SAC-Boeing_747-400F_Cooled_128_set"]
-like = ["SAC-Boeing_747-400_128_set", "dark cooled"]
+like = ["SAC-Boeing_747-400_128_set", "cooled"]
 hump = {from = 88, windows_upper = false}
 
 ["SAC-Boeing_747-400F_Mail_128_set"]
-like = ["SAC-Boeing_747-400_128_set", "dark mail"]
+like = ["SAC-Boeing_747-400_128_set", "mail"]
 hump = {from = 88, windows_upper = false}
 paints = {winglets = "gold 4"}
 
@@ -146,11 +143,11 @@ like = ["SAC-Boeing_747-8I_128_set", "goods"]
 hump = {from = 94, windows_upper = false}
 
 ["SAC-Boeing_747-8F_Cooled_128_set"]
-like = ["SAC-Boeing_747-8I_128_set", "dark cooled"]
+like = ["SAC-Boeing_747-8I_128_set", "cooled"]
 hump = {from = 94, windows_upper = false}
 
 ["SAC-Boeing_747-8F_Mail_128_set"]
-like = ["SAC-Boeing_747-8I_128_set", "dark mail"]
+like = ["SAC-Boeing_747-8I_128_set", "mail"]
 hump = {from = 94, windows_upper = false}
 paints = {winglets = "gold 4"}
 
@@ -162,16 +159,15 @@ wing = {at = 77, up = -1.9, span = 92, rise = 3.2, chord = [21, 13, 4], sweep = 
 fin = {at = 20, up = 3.1, rise = 11, chord = [13, 3], sweep = 14}
 tailplane = {at = 21, up = 1.2, span = 29, rise = 1.2, chord = [10, 4], sweep = 14}
 engines = {on = "wing", apart = [30], at = 1, up = -3, long = 12, thick = 4.8}
-paints = {fin = "blue 1", belly = "blue 1"}
 
 ["SAC-Boeing_757-200f_goods_128_set"]
 like = ["SAC-Boeing_757-200_128_set", "goods"]
 
 ["SAC-Boeing_757-200f_cooled_128_set"]
-like = ["SAC-Boeing_757-200_128_set", "dark cooled"]
+like = ["SAC-Boeing_757-200_128_set", "cooled"]
 
 ["SAC-Boeing_757-200f_mail_128_set"]
-like = ["SAC-Boeing_757-200_128_set", "dark mail"]
+like = ["SAC-Boeing_757-200_128_set", "mail"]
 
 ["SAC-Boeing_757-300_128_set"]
 like = "SAC-Boeing_757-200_128_set"
@@ -186,7 +182,6 @@ wing = {at = 85, up = -2.2, span = 117, rise = 3.6, chord = [22, 14, 4], sweep =
 fin = {at = 21, up = 3.6, rise = 14, chord = [16, 4], sweep = 17}
 tailplane = {at = 19, up = 0.8, span = 31, rise = 1.4, chord = [10, 4], sweep = 14}
 engines = {on = "wing", apart = [42], at = 5, up = -3.8, long = 13, thick = 7.2}
-paints = {fin = "blue 1", belly = "blue 1"}
 
 ["SAC-Boeing_767-200_128_set"]
 like = "SAC-Boeing_767-300_128_set"
@@ -197,10 +192,10 @@ wing = {at = 81}
 like = ["SAC-Boeing_767-300_128_set", "goods"]
 
 ["SAC-Boeing_767-300F_cooled_128_set"]
-like = ["SAC-Boeing_767-300_128_set", "dark cooled"]
+like = ["SAC-Boeing_767-300_128_set", "cooled"]
 
 ["SAC-Boeing_767-300F_mail_128_set"]
-like = ["SAC-Boeing_767-300_128_set", "dark mail"]
+like = ["SAC-Boeing_767-300_128_set", "mail"]
 
 ["SAC-Boeing_767-400_128_set"]
 like = "SAC-Boeing_767-300_128_set"
@@ -216,17 +211,17 @@ winglets = {on = "wing", rise = 1, chord = [4, 3], sweep = 2}
 fin = {at = 30, up = 4.4, rise = 19, chord = [18, 5], sweep = 22}
 tailplane = {at = 31, up = 2, span = 40, rise = 1.8, chord = [15, 5], sweep = 20}
 engines = {on = "wing", apart = [42], at = 8, up = -4.3, long = 13, thick = 8}
-paints = {wing = [186, 186, 186], tailplane = [186, 186, 186], winglets = "blue 3", fin = "blue 1", belly = "blue 1"}
+paints = {wing = [186, 186, 186], tailplane = [186, 186, 186], winglets = "blue 2"}
 
 ["SAC-Boeing_777-200F_goods_128_set"]
 like = ["SAC-Boeing_777-200_128_set", "goods"]
 paints = {engines = [206, 206, 206]}
 
 ["SAC-Boeing_777-200F_cooled_128_set"]
-like = ["SAC-Boeing_777-200_128_set", "dark cooled"]
+like = ["SAC-Boeing_777-200_128_set", "cooled"]
 
 ["SAC-Boeing_777-200F_mail_128_set"]
-like = ["SAC-Boeing_777-200_128_set", "dark mail"]
+like = ["SAC-Boeing_777-200_128_set", "mail"]
 paints = {winglets = "gold 4"}
 
 ["SAC-Boeing_777-300_128_set"]

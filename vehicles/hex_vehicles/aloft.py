@@ -24,11 +24,11 @@ from itertools import pairwise
 import numpy as np
 
 from tools.threed.sprite_kit import LETTERS
-from tools.threed.special_colours import LAMP_GREEN, LAMP_RED
+from tools.threed.special_colours import LAMP_GREEN, LAMP_RED, lit
 
 from . import named
 from .named import LAYER
-from .parts import PIXEL, box, hull, sunlight, text
+from .parts import PIXEL, box, hull, text
 
 FOOT = 3                # the belly over the runway
 ROUND = PIXEL[0] / PIXEL[2]     # what is as high as it is wide, in pixels
@@ -37,10 +37,9 @@ WING = 1.8              # thick at its root, half of it at its tip
 # of its span: so far a wing is in the shade of the body it is beside
 SHADED = (" gap", .16), (" fold", .26), ("", 1)
 COAT = 0.1              # more, what is painted on it
-# How bright a body is up to that height, 1 its back: pak128 lights it from
-# above, whichever way it flies.
-ROUNDED = {"keel": (-.3, .7), "flank": (.4, .82), "side": (.75, .98),
-           "shoulder": (.95, 1.06), "crown": (1, 1.18)}
+# How bright what one sees is in the shade, and by how much more where it faces
+# the sun: that of pak128's aircraft is half-way up the sky, and they shine.
+SHADE, SHINE = 0.8, 0.5
 CURVE = (0, .06, .15, .3, .5, .75, 1)   # where a nose and a tail are cut
 
 
@@ -77,15 +76,6 @@ class Fuselage(named.Tank):
         return self.coat(paint, s0, s1, *(
             2 * float(np.mean(z)) - 1 for z in (low, high)), out)
 
-    def coat(self, paint, s0, s1, low, high, out):
-        found, foot = [], -1
-        for shade, (head, _) in ROUNDED.items():
-            a, b = max(low, foot), min(high, head)
-            if a < b:
-                found += super().coat(f"{paint} {shade}", s0, s1, a, b, out)
-            foot = head
-        return found
-
     def along(self, share):
         return self.s0 + share * (self.s1 - self.s0)
 
@@ -96,8 +86,8 @@ def body(spec, k, cockpit=False):
     own = Fuselage(k)
     out, layer = own.side(k["paint"], own.s0, own.s1, 0, 1, 0), LAYER
     if cockpit:
-        out += own.side("glass", own.s1 - 0.5 * own.nose,
-                        own.s1 - 0.25 * own.nose, .74, .92, 9 * LAYER)
+        out += own.side("glass", own.s1 - 0.45 * own.nose,
+                        own.s1 - 0.3 * own.nose, .76, 1, 9 * LAYER)
     for name, on in k.items():
         kind = name.split("_")[0]
         if kind not in ("stripe", "windows", "doors", "word"):
@@ -243,8 +233,7 @@ def pods(spec, k, runs=True):
         ring(paint, (.45, 1), (0.05, 1))
         if runs:
             ring("exhaust", (1.1, .4), (.8, .55))
-            ring("rim", (.05, 1), (0, .92))
-            ring("exhaust", (0, .84), (-.01, .84))
+            ring("intake", (.05, .75), (-.01, .75))
         else:
             ring(paint, (1.2, .3), (.8, .75))
             ring(paint, (.05, 1), (-.15, .3))
@@ -292,9 +281,16 @@ KINDS = {"body": partial(body, cockpit=True), "hump": body,
          "floats": partial(pods, runs=False),
          "tanks": partial(pods, runs=False), "struts": struts,
          "wheels": wheels}
-PAINTS = {"exhaust": (52, 54, 58), "rim": (206, 206, 206),
-          "glass": (77, 77, 77), "windows": (108, 108, 108),
+PAINTS = {"exhaust": (52, 54, 58), "intake": (12, 12, 12),
+          "glass": (40, 40, 44), "windows": (108, 108, 108),
           "port": LAMP_RED, "starboard": LAMP_GREEN}
+
+
+def sunlight(paint, own, normal, sun):
+    x, y, z = normal
+    towards = -(x * sun[0] + y * sun[1]) / math.hypot(*sun[:2])
+    return lit(paint, SHADE + SHINE * max(
+        (towards + z) * math.sqrt(0.5), 0) ** 3)
 
 
 def model(name, goods=None):
@@ -306,5 +302,4 @@ def model(name, goods=None):
         if name != "paints" and isinstance(k, dict)
         for part in KINDS[k.get("kind", name.split("_")[0])](
             spec, whole | {"paint": "body"} | named.painted(name, k, spec))],
-        {shade: share for shade, (_, share) in ROUNDED.items()},
-        sunlight)
+        shown=sunlight)
