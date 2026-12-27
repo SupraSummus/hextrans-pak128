@@ -107,7 +107,7 @@ def post_office(model, fr: Frame):
 def tower(model, fr: Frame):
     """A lookout on four legs with a gallery half way up, a thatched hut
     and a telegraph pole."""
-    forecourt(model, fr, (152, 146, 130), laid=stones)
+    forecourt(model, fr, (134, 130, 116), laid=stones)
     leafy(model, fr, -0.33, 0.24, 0.78, colour=(118, 146, 52))
     leafy(model, fr, 0.39, 0.45, 0.62, colour=(86, 120, 40))
     lookout(model, fr, 0.36, 0.01)
@@ -128,14 +128,13 @@ def lookout(model, fr: Frame, s, p):
 
     def ring(r, z):
         return [(s + r * a, p + r * b, z) for a, b in corners]
-    feet, r = ring(0.172, 0.0), 0.172
-    for a in feet:
-        limb(model, fr, [a, (*a[:2], 1.14)], 0.032, (86, 72, 66))
-    for (a, b), (c, d) in zip(zip(ring(r, 0.1), ring(r, 0.64)),
-                              zip(ring(r, 0.1)[1:] + ring(r, 0.1)[:1],
-                                  ring(r, 0.64)[1:] + ring(r, 0.64)[:1])):
-        limb(model, fr, [a, d], 0.022, dark)
-        limb(model, fr, [c, b], 0.022, dark)
+    r = 0.145
+    foot, knee = ring(0.17, 0.1), ring(r, 0.64)
+    for a, b in zip(ring(0.175, 0.0), ring(0.125, 1.14)):
+        limb(model, fr, [a, b], 0.024, (86, 72, 66))
+    for k in range(4):
+        limb(model, fr, [foot[k - 1], knee[k]], 0.018, dark)
+        limb(model, fr, [foot[k], knee[k - 1]], 0.018, dark)
     # The gallery, a basket of planks round the legs, and its rail.
     g, low, z = 0.262, 0.66, 0.8
     planks = sheeting(fr, wood, pitch=0.05, depth=0.25)
@@ -151,25 +150,25 @@ def lookout(model, fr: Frame, s, p):
         for line in (outer, rail):
             limb(model, fr, [line[k - 1], line[k]], 0.018, wood)
     # The cabin, behind a parapet.
-    b, c = 0.185, 0.145
-    add_block(model, fr, s - b, s + b, p - b, p + b, 1.12, 1.24, wood,
+    b, c = 0.185, 0.135
+    add_block(model, fr, s - b, s + b, p - b, p + b, 1.13, 1.2, wood,
               side_shader=sheeting(fr, wood, pitch=0.05, depth=0.4))
-    add_block(model, fr, s - c, s + c, p - c, p + c, 1.24, 1.3, dark)
-    e, ridge, roof = 0.035, 1.43, (164, 106, 72)
+    add_block(model, fr, s - c, s + c, p - c, p + c, 1.2, 1.28, dark)
+    e, ridge, roof = 0.05, 1.41, (136, 88, 62)
     for a in (s - c, s + c):
-        add_face(model, [fr.world(a, p - c, 1.3), fr.world(a, p + c, 1.3),
+        add_face(model, [fr.world(a, p - c, 1.28), fr.world(a, p + c, 1.28),
                          fr.world(a, p, ridge)], (52, 44, 50),
-                 outward=fr.world(s, p, 1.3))
+                 outward=fr.world(s, p, 1.28))
     for side, wall in (("s", s + c), ("back s", s - c)):
-        pane(model, fr, side, wall, p, 0.06, 1.3, 1.36, BRIGHT)
+        pane(model, fr, side, wall, p, 0.05, 1.23, 1.28, BRIGHT)
     for q in (p - c - e, p + c + e):
-        add_roof(model, fr, s - c - e, s + c + e, q, p, 1.28, ridge, 0.02,
+        add_roof(model, fr, s - c - e, s + c + e, q, p, 1.25, ridge, 0.02,
                  (92, 66, 58), shader=shingles(along(fr, 0, q), roof))
 
 
 def hut(model, fr: Frame):
     """Brown rubble and a mustard thatch, its ridge along `p`."""
-    s0, s1, p0, p1, eave, ridge = -0.43, 0.05, -0.46, -0.13, 0.32, 0.5
+    s0, s1, p0, p1, eave, ridge = -0.43, 0.05, -0.46, -0.13, 0.32, 0.47
     mid = (s0 + s1) / 2
     wall = (112, 92, 74)
     rubble = bricks(fr, wall)
@@ -178,7 +177,7 @@ def hut(model, fr: Frame):
         add_face(model, [fr.world(s0, p, eave), fr.world(s1, p, eave),
                          fr.world(mid, p, ridge)], wall,
                  outward=fr.world(mid, (p0 + p1) / 2, eave), shader=rubble)
-    thatch = (176, 142, 50)
+    thatch = (156, 130, 48)
 
     def straw(wx, wy, sx, sy):
         s, p = fr.local(wx, wy)

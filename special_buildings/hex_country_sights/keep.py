@@ -13,13 +13,13 @@ from tools.threed.sights import arch_door, crenels, ring_crenels
 from tools.threed.solids import (
     add_block, add_face, add_frustum, add_prism, add_roof, add_spheroid, ngon)
 from tools.threed.special_colours import LAMP_WHITE
-from tools.threed.textures import stripes, yard
+from tools.threed.textures import render_coat, stripes, yard
 from tools.threed.trees import BROAD, MOUND, SKIRTS, tree
 
 DIMS = (2, 2)
 PLOT = plot_of(DIMS, (120, 1.24, 1.24))
 STONE, PALE, DARK = (112, 120, 116), (164, 174, 164), (34, 38, 42)
-ROOF, CONE = (184, 78, 56), (232, 112, 68)
+ROOF, CONE = (178, 86, 66), (212, 112, 74)
 WALK = 0.44
 # The ring of the curtain wall, a tower standing on most of its corners.
 RING = [(-0.95, -0.85), (0.5, -0.85), (0.9, -0.5), (0.78, 0.2), (0.78, 1.05),
@@ -28,6 +28,11 @@ RING = [(-0.95, -0.85), (0.5, -0.85), (0.9, -0.5), (0.78, 0.2), (0.78, 1.05),
 
 def stone(fr, colour=STONE):
     return fieldstone(fr, colour)
+
+
+def smooth(fr):
+    """The dressed stone of battlements and tower heads."""
+    return render_coat(fr, PALE, stain=0.25)
 
 
 def curtain(model, fr, a, b):
@@ -40,24 +45,24 @@ def curtain(model, fr, a, b):
         add_block(model, f, 0.0, length, -0.014, 0.0, z, z + 0.016, PALE,
                   side_color=PALE)
     crenels(model, f, 0.0, length, -0.01, 0.1, WALK, PALE, h=0.06, t=0.03,
-            pitch=0.11, shader=stone(f, PALE))
+            pitch=0.13, shader=smooth(f))
 
 
 def square_tower(model, fr, s, p, w, h):
     """A shaft under a wider battlemented head."""
     add_block(model, fr, s - w, s + w, p - w, p + w, 0.0, h - 0.2, STONE,
               side_shader=stone(fr))
-    o, t = w + 0.035, 0.04
+    o, t = w + 0.025, 0.035
     z0, z1 = h - 0.2, h - 0.06
     add_block(model, fr, s - o, s + o, p - o, p + o, z0, h - 0.13, PALE,
-              side_shader=stone(fr, PALE), top_shader=stone(fr, STONE))
+              side_shader=smooth(fr), top_shader=stone(fr, STONE))
     for a, b, c, d in ((-o, o, -o, t - o), (-o, o, o - t, o),
                        (-o, t - o, -o, o),
                        (o - t, o, -o, o)):
         add_block(model, fr, s + a, s + b, p + c, p + d, h - 0.13, z1, PALE,
-                  side_shader=stone(fr, PALE))
+                  side_shader=smooth(fr))
     crenels(model, fr, s - o, s + o, p - o, p + o, z1, PALE, h=0.06, t=t,
-            pitch=0.09, shader=stone(fr, PALE))
+            pitch=0.12, shader=smooth(fr))
     for side, at, ts in (("p", p - w, s), ("back p", p + w, s),
                          ("s", s + w, p), ("back s", s - w, p)):
         on_wall(model, fr, side, at, (ts - 0.06, ts + 0.05), 0.03, z0 - 0.06,
@@ -84,7 +89,7 @@ def great_tower(model, fr):
     lathe(model, fr, s, p, [
         (0.66, 0.135, STONE), (0.71, 0.175, PALE), (0.77, 0.175, None)], n=20)
     ring_crenels(model, fr, s, p, 0.175, 0.77, PALE, n=10, h=0.05)
-    turret(model, fr, s, p, 0.112, 0.74, 1.1, 1.43, n=20)
+    turret(model, fr, s, p, 0.09, 0.74, 1.1, 1.4, n=20)
     # The terrace between it and the square tower, planted.
     add_prism(model, fr, ngon(0.72, -0.62, 0.27, 16), 0.0, 0.4, STONE,
               side_shader=wall)
@@ -116,7 +121,7 @@ def hall(model, fr):
 
 def slats(fr, colour):
     """Boards along the ridge, every other one darker."""
-    return stripes(fr, colour, shade(colour, 0.72), pitch=0.028, along="p")
+    return stripes(fr, colour, shade(colour, 0.8), pitch=0.018, along="p")
 
 
 def tall_house(model, fr):
@@ -172,9 +177,9 @@ def gateway(model, fr):
         limb(model, fr, [(q, -1.2, 0.0), (q, -1.2, 0.26)], 0.022, (40, 38, 52))
         add_block(model, fr, q - 0.025, q + 0.025, -1.225, -1.175, 0.0, 0.03,
                   (22, 32, 64))
-        for d, z in ((-0.06, 0.21), (0.06, 0.21), (0.0, 0.32), (-0.06, 0.28),
-                     (0.06, 0.28)):
-            add_spheroid(model, fr, q + d, -1.2 - d, z, 0.032, LAMP_WHITE,
+        for d, z in ((-0.035, 0.22), (0.035, 0.22), (0.0, 0.32), (-0.035, 0.28),
+                     (0.035, 0.28)):
+            add_spheroid(model, fr, q + d, d - 1.2, z, 0.024, LAMP_WHITE,
                          rings=4, n=8)
 
 
@@ -187,8 +192,8 @@ def castle():
             (-0.3, 0.7, -0.75, -0.25, (110, 110, 92)))))
     for a, b in zip(RING, RING[1:] + RING[:1]):
         curtain(model, fr, a, b)
-    for s, p, w, h in ((0.5, -0.82, 0.13, 0.75), (-0.9, 0.29, 0.11, 0.98),
-                       (0.26, 1.04, 0.12, 0.78), (0.7, 0.5, 0.115, 0.76)):
+    for s, p, w, h in ((0.5, -0.82, 0.115, 0.75), (-0.9, 0.29, 0.1, 0.98),
+                       (0.26, 1.04, 0.11, 0.78), (0.7, 0.5, 0.105, 0.76)):
         square_tower(model, fr, s, p, w, h)
     for s, p, r, eave, apex in ((-0.88, -0.8, 0.077, 0.68, 0.95),
                                 (-0.31, -0.8, 0.077, 0.68, 0.95),

@@ -9,7 +9,7 @@ from __future__ import annotations
 import math
 
 from tools.threed.building_kit import ground
-from tools.threed.laid import blocks, bricks, gravel, shingles, slabs
+from tools.threed.laid import blocks, bricks, gravel, shingles, slabs, slates
 from tools.threed.panes import SomeLit
 from tools.threed.plot import gateway, limb, on_wall, sashes, wall_sign
 from tools.threed.props import (
@@ -52,7 +52,7 @@ def old_house(model, fr, s0, s1, p0, p1, ridge, hip, coat):
     """A part of it, its ridge along `s`: a tiled skirt runs round below
     the windows of the attic."""
     pitched(model, fr, s0, s1, p0, p1, 0.74, ridge, coat, TILES,
-            wall_colour=CREAM, hip=hip, over=0.06, tiles=shingles)
+            wall_colour=CREAM, hip=hip, over=0.06, tiles=slates)
     d = 0.012
     add_block(model, fr, s0 - d, s1 + d, p0 - d, p1 + d, 0.0, 0.04, STONE)
     d = 0.055

@@ -217,7 +217,7 @@ def yard_hq(huts=0, snow=False) -> Model:
     fence(model)
     cabin(model)
     truck(model, FR, -0.4, 0.37, a=90, cab=(96, 164, 250), load="tipper",
-          colour=(40, 72, 150), length=0.54)
+          colour=(40, 72, 150), length=0.54, bonnet=0.1)
     flag(model, FR, 0.82, 0.24, 0.52, ((116, 170, 226),), w=0.12, fh=0.12,
          a=130)
     lathe(model, FR, 0.82, 0.24, [(0.52, 0.018, (226, 206, 30)),
@@ -232,7 +232,7 @@ def yard_hq(huts=0, snow=False) -> Model:
         return model
     nissen_hut(model, *((-0.55, 0.65) if huts == 1 else (-0.78, 0.95)))
     truck(model, FR, 0.23, 0.87, a=-45, cab=(206, 206, 206), load="flat",
-          colour=(150, 104, 60), length=0.36)
+          colour=(150, 104, 60), length=0.38, bonnet=0.09)
     if huts == 1:
         return model
     motorcar(model, FR, 0.46, 0.29, (226, 30, 40), a=90)

@@ -21,7 +21,7 @@ SASH, PANE = (246, 242, 246), (122, 116, 138)
 EAVE, RIDGE = 0.46, 0.88
 # The wings, `(s0, s1, p0, p1)`, the front corner of the house in the
 # origin: along the front, and back from it on the left and the right.
-FRONT, LEFT, RIGHT = ((-0.62, 0.0, 0.0, 1.83), (-1.42, -0.1, 0.0, 0.6),
+FRONT, LEFT, RIGHT = ((-0.44, 0.0, 0.0, 1.83), (-1.42, -0.1, 0.0, 0.6),
                       (-1.42, -0.1, 1.12, 1.83))
 
 
@@ -47,7 +47,7 @@ def openings(model, f):
                 ("back p", 1.83, [-1.1, -0.8, -0.5, -0.2]),
                 ("back s", -1.42, [0.15, 0.45]),
                 ("back s", -1.42, [1.3, 1.62]),
-                ("back s", -0.62, [0.74, 0.98]),
+                ("back s", -0.44, [0.74, 0.98]),
                 ("back p", 0.6, [-1.2, -0.85]), ("p", 1.12, [-1.1, -0.8])):
             sashes(model, f, side, wall, at, 0.11, z, 0.13, frame=SASH,
                    glass=PANE)
@@ -94,7 +94,7 @@ def grounds(model, fr, f):
         (area(to([(-1.0, 0.0), (-1.0, -0.12), (-0.62, -0.32), (-0.2, -0.34),
                   (0.12, -0.2), (0.2, 0.0)])),
          yard(fr, (168, 104, 74), **SETTS)),
-        (area(to([(-1.3, 0.6), (-0.6, 0.6), (-0.6, 1.12), (-1.3, 1.12)])),
+        (area(to([(-1.3, 0.6), (-0.44, 0.6), (-0.44, 1.12), (-1.3, 1.12)])),
          cobbled(fr)))
 
     def shader(wx, wy, sx, sy):
@@ -113,7 +113,7 @@ def manor():
     f = along(fr, 0.41, -0.95, TURN)
     grounds(model, fr, f)
     brick = bricks(f, BRICK)
-    wing(model, f, FRONT, brick)
+    wing(model, f, FRONT, brick, ridge=0.76)
     wing(model, f, LEFT, brick)
     # A low back kitchen across the end of the court.
     pitched(model, along(f, 0.0, 0.0, 90), 0.5, 1.0, 1.14, 1.42, 0.34, 0.54,
@@ -140,8 +140,8 @@ def manor():
         dormer(model, f, s, 1.77, 0.56, 90, SASH, red, w=0.1, h=0.1,
                depth=0.16, glass=(170, 160, 180))
     for s, p, z0, z1, w in ((-0.08, 0.05, 0.4, 0.74, 0.04),
-                            (-0.31, 0.68, 0.7, 1.05, 0.05),
-                            (-0.31, 1.03, 0.7, 1.06, 0.04),
+                            (-0.3, 0.68, 0.6, 1.0, 0.05),
+                            (-0.3, 1.03, 0.6, 1.03, 0.04),
                             (-0.7, 1.41, 0.7, 1.14, 0.05),
                             (-0.45, 1.57, 0.6, 1.1, 0.08)):
         chimney(model, f, s, p, z0, z1, w)

@@ -72,12 +72,12 @@ def desert(model, fr: Frame):
         slope(model, [f.world(out + 0.07, -wide - 0.07, 0.34),
                       f.world(out + 0.07, wide + 0.07, 0.34),
                       f.world(out, wide, 0.4), f.world(out, -wide, 0.4)],
-              (176, 146, 118), slates, inside=f.world(0, 0, 0))
+              (146, 122, 104), slates, inside=f.world(0, 0, 0))
         add_block(model, f, out, out + 0.07, -wide - 0.07, wide + 0.07, 0.32,
                   0.34, trim)
 
     # The tower.
-    s, p, w, top = 0.05, -0.34, 0.125, 1.0
+    s, p, w, top = 0.05, -0.33, 0.105, 0.94
     add_block(model, fr, s - w, s + w, p - w, p + w, 0.0, top, brick,
               side_shader=coat)
     for a, b in CORNERS:
@@ -93,16 +93,16 @@ def desert(model, fr: Frame):
         for r, off, colour in ((0.06, 0.004, timber), (0.045, 0.008,
                                                        (226, 214, 190))):
             disc(model, f, w + off, 0.82, r, colour)
-    a, b = w + 0.04, 0.06
+    a, b = w + 0.03, 0.06
     ring_solid(model, fr, rect(s - a, s + a, p - a, p + a), top,
-               rect(s - b, s + b, p - b, p + b), top + 0.08, grey)
+               rect(s - b, s + b, p - b, p + b), top + 0.13, grey)
     add_block(model, fr, s - 0.055, s + 0.055, p - 0.055, p + 0.055,
-              top + 0.06, top + 0.2, dark)
+              top + 0.1, top + 0.23, dark)
     for a, b in CORNERS:
         add_block(model, fr, s + a * 0.055 - 0.012, s + a * 0.055 + 0.012,
-                  p + b * 0.055 - 0.012, p + b * 0.055 + 0.012, top + 0.06,
-                  top + 0.2, timber)
-    spire(model, fr, s, p, top + 0.2, 0.075, 0.33, grey)
+                  p + b * 0.055 - 0.012, p + b * 0.055 + 0.012, top + 0.1,
+                  top + 0.23, timber)
+    spire(model, fr, s, p, top + 0.23, 0.075, 0.33, shade(grey, 0.85))
     add_frustum(model, fr, s, p, 0.008, 0.004, top + 0.5, top + 0.68, timber,
                 n=4)
 
@@ -147,7 +147,7 @@ def disc(model, f: Frame, s, z, r, colour):
 def rmax(model, fr: Frame):
     """Orange brick under one green gable, a white portico over the red
     door, topiary on the lawn, cobbles and a red bench down the side."""
-    brick, white, green = (232, 142, 48), (244, 244, 236), (88, 130, 98)
+    brick, white, green = (232, 142, 48), (244, 244, 236), (66, 104, 80)
     red = (186, 24, 24)
     paved(model, fr, (150, 152, 138), zones=[
         (-0.52, -0.14, -0.6, -0.39, (126, 158, 64)),
@@ -188,11 +188,11 @@ def rmax(model, fr: Frame):
           white, n=5)
     for s in (a, b):
         add_block(model, fr, s - 0.045, s + 0.045, -0.61, p0, 0.0, 0.13, white)
-        add_frustum(model, fr, s, -0.5, 0.036, 0.032, 0.13, 0.6, white, n=10)
-        add_block(model, fr, s - 0.03, s + 0.03, -0.42, p0, 0.13, 0.6, white)
+        add_frustum(model, fr, s, -0.5, 0.036, 0.032, 0.13, 0.66, white, n=10)
+        add_block(model, fr, s - 0.03, s + 0.03, -0.42, p0, 0.13, 0.66, white)
     f = along(fr, (a + b) / 2, p0, -90)
-    pitched(model, f, 0.0, 0.15, -0.2, 0.2, 0.67, 0.79, dentils,
-            shade(white, 0.95), z0=0.59, wall_colour=white, over=0.015)
+    pitched(model, f, 0.0, 0.15, -0.2, 0.2, 0.73, 0.86, dentils,
+            shade(white, 0.95), z0=0.65, wall_colour=white, over=0.015)
 
     leaf = (24, 124, 20)
     for s in (-0.31, 0.34):

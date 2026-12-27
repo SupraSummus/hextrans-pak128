@@ -6,7 +6,7 @@ import math
 
 import numpy as np
 
-from tools.threed.laid import bricks, slope, tiles
+from tools.threed.laid import bricks, shingles, slope
 from tools.threed.plot import limb, on_wall
 from tools.threed.props import along
 from tools.threed.solids import Frame, add_block, add_face
@@ -14,7 +14,7 @@ from tools.threed.solids import Frame, add_block, add_face
 
 from .shell import INSIDE, shade_floor, wall
 
-STONE, TILES = (250, 244, 226), (176, 104, 66)
+STONE, TILES = (250, 244, 226), (176, 98, 62)
 DOOR = (100, 24, 34)
 # The plan and the height of its eaves, from the left of the exit round.
 RING = ((-0.27, -0.42, 0.2), (0.22, -0.42, 0.2), (0.38, 0.0, 0.26),
@@ -54,7 +54,7 @@ def depot(model, fr: Frame):
         j = (i + 1) % len(ring)
         for face in ((out[i], out[j], mid[j], mid[i]),
                      (mid[i], mid[j], top)):
-            slope(model, [fr.world(*q) for q in face], TILES, tiles,
+            slope(model, [fr.world(*q) for q in face], TILES, shingles,
                   inside=inside)
     for s in (0.27, -0.03, -0.33):
         limb(model, fr, [(s, 0.28, 0.26), (s, 0.28, 0.36)], 0.018,

@@ -14,7 +14,7 @@ from .parts import (
 
 PLASTER, GREEN = (244, 247, 250), (42, 138, 118)
 BROWN = (158, 82, 42)
-SLATES = (112, 110, 112)
+SLATES = (112, 112, 120)
 LILAC_STONE = (196, 190, 204)
 FRONT, BACK = -0.235, 0.5       # the walls of a terminal
 EAVE, RIDGE = 0.53, 0.75
@@ -37,7 +37,7 @@ def terminal(model, fr: Frame):
               zones=((-0.15, 0.15, -0.62, FRONT, (164, 166, 162)),
                      (-0.13, 0.13, BACK, 0.62, (164, 166, 162))))
     plaster = render_coat(fr, PLASTER, stain=0.1)
-    add_block(model, fr, -H, H, FRONT, BACK, 0.0, EAVE - 0.025, PLASTER,
+    add_block(model, fr, -H, H, FRONT, BACK, 0.0, EAVE + 0.01, PLASTER,
               side_shader=plaster)
     e = 0.006
     for s0, s1, p0, p1 in ((-H - e, H + e, 0.0, BACK + e), (-H - e, -H, FRONT,
@@ -47,8 +47,8 @@ def terminal(model, fr: Frame):
         add_block(model, fr, s0, s1, p0, p1, 0.0, 0.05 if p0 > -0.5 else 0.03,
                   GREEN)
     mid, e = (FRONT + BACK) / 2, 0.035
-    ends(model, fr, -H, H, [(FRONT, EAVE - 0.025), (BACK, EAVE - 0.025),
-                            (mid, RIDGE - 0.025)], BROWN,
+    ends(model, fr, -H, H, [(FRONT, EAVE + 0.01), (BACK, EAVE + 0.01),
+                            (mid, RIDGE)], BROWN,
          shader=sheeting(fr, BROWN, pitch=0.045, depth=0.3))
     for p in (FRONT - e, BACK + e):
         add_roof(model, fr, -H - 0.03, H + 0.03, p, mid, EAVE - 0.01, RIDGE,
@@ -63,7 +63,7 @@ def terminal(model, fr: Frame):
                     GREEN, glass)
         entrance(model, fr, side, wall)
     for s in (-0.6, -0.395, -0.2, 0.17, 0.36, 0.6):
-        add_block(model, fr, s - 0.022, s + 0.022, FRONT - 0.045, FRONT, 0.0,
+        add_block(model, fr, s - 0.017, s + 0.017, FRONT - 0.015, FRONT, 0.0,
                   EAVE, BROWN)
     for s in (-0.235, 0.235):
         lamp_post(model, fr, s, -0.51, 0.215, (54, 84, 92), (34, 124, 190),
@@ -78,7 +78,7 @@ def entrance(model, fr: Frame, side, wall):
                 0.01)
     out = -1 if side == "p" else 1
     a, b = sorted((wall, wall + 0.09 * out))
-    add_block(model, fr, -0.18, 0.18, a, b, 0.27, 0.29, (190, 116, 70))
+    add_block(model, fr, -0.13, 0.13, a, b, 0.27, 0.285, (190, 116, 70))
     add_block(model, fr, -0.13, 0.13, a, b, 0.0, 0.03, (164, 166, 162))
 
 

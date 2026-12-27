@@ -6,7 +6,7 @@ from __future__ import annotations
 from tools.threed.building_kit import ground
 from tools.threed.laid import slabs, slates, slope
 from tools.threed.plot import box, limb, on_wall, plate
-from tools.threed.props import along, plot_of, rect, vaulted
+from tools.threed.props import along, plot_of, rect, shade, vaulted
 from tools.threed.render import LIT, Model
 from tools.threed.solids import add_block, add_face, add_prism, ngon
 from tools.threed.special_colours import LAMP_YELLOW, WINDOW, WINDOW_LILAC
@@ -50,14 +50,17 @@ def windows(model, f, side, wall, at, floors):
 
 
 def facade(model, f, side, wall, piers, at):
-    """Piers from the ground to the eave, a double moulding between the
-    storeys."""
+    """Piers from the ground to the eave, a moulding between the storeys
+    over its shadow."""
     half = STREET if side == "s" else COURT
     for t in piers:
         on_wall(model, f, side, wall, (t,), 0.045, 0, EAVE, PIER, 0.012)
         on_wall(model, f, side, wall, (t - 0.018,), 0.014, 0, EAVE, EDGE, 0.016)
-    for z in (0.23, 0.265, 0.485, 0.52):
-        on_wall(model, f, side, wall, (0.0,), 2 * half, z, z + 0.014, PIER, 0.014)
+    for z in (0.23, 0.485):
+        for z0, z1, colour in ((0.0, 0.018, shade(WALL, 0.8)),
+                               (0.018, 0.045, WALL)):
+            on_wall(model, f, side, wall, (0.0,), 2 * half, z + z0, z + z1,
+                    colour, 0.014)
     on_wall(model, f, side, wall, (0.0,), 2 * half, 0, 0.02, EDGE, 0.018)
     windows(model, f, side, wall, at, STOREYS)
 

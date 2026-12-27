@@ -10,7 +10,7 @@ import math
 from functools import partial
 
 from tools.threed.laid import (
-    blocks, bricks, fieldstone, gravel, shingles, slope)
+    blocks, bricks, fieldstone, gravel, shingles, slope, tiles)
 from tools.threed.panes import SomeLit
 from tools.threed.plot import (
     GLASS, LAWN, PLOT, SETTS, SLATE, WHITE, arches, gabled, lathe, limb,
@@ -159,13 +159,13 @@ def post_office(model, fr):
                   0.0, 0.1, plinth, side_shader=blocks(fr, plinth))
         gabled(model, fr, s0, s1, p0, p1, 0.51, 0.8, cream, roof,
                ridge_on=on, hip=0.26, coat=coat, over=0.025,
-               tiles=shingles)
-        for z0, z1 in ((0.27, 0.29), (0.45, 0.51)):
-            add_block(model, fr, s0 - 0.01, s1 + 0.01, p0 - 0.01, p1 + 0.01,
+               tiles=tiles)
+        for z0, z1 in ((0.26, 0.285), (0.45, 0.51)):
+            add_block(model, fr, s0 - 0.02, s1 + 0.02, p0 - 0.02, p1 + 0.02,
                       z0, z1, stone)
         quoins(model, fr, rect(s0, s1, p0, p1), 0.0, 0.51, stone)
 
-    def lights(side, wall, at, w=0.13, leaves=2, rows=((0.13, 0.25),
+    def lights(side, wall, at, w=0.15, leaves=2, rows=((0.13, 0.25),
                                                       (0.31, 0.44))):
         for z0, z1 in rows:
             panes(model, fr, side, wall, at, w, z0, z1, glass=glass,
@@ -183,7 +183,7 @@ def post_office(model, fr):
     lights("back p", back, (0.42,), rows=upper)
     # The passage from the front into the yard.
     for side, wall, s in (("p", -0.15, 0.38), ("back p", back, 0.42)):
-        arches(model, fr, side, wall, (s,), 0.17, 0.25, (58, 54, 56), stone)
+        arches(model, fr, side, wall, (s,), 0.19, 0.2, (58, 54, 56), stone)
     wall_sign(model, fr, "POSTAMT", "back p", back, 0.0, 0.388, dot=0.0156,
               ink=(64, 64, 66), board=stone, off=0.035)
     on_wall(model, fr, "back p", back, (0.0,), 0.08, 0.05, 0.25, (92, 56, 40))
@@ -305,6 +305,7 @@ def avila(model, fr, floors, eave):
     wall, stone = (146, 124, 88), (244, 242, 228)
     slates = (60, 58, 52)
     h, ground = 0.6, 0.5
+    low, top = 0.35, eave + 0.3
     add_block(model, fr, -PLOT, PLOT, -PLOT, PLOT, 0.0, 0.1,
               (182, 180, 168))
     add_block(model, fr, -h, h, -h, h, 0.1, eave, wall,
@@ -337,25 +338,23 @@ def avila(model, fr, floors, eave):
                             (h + 0.07, 0.18, z + 0.09), (h, 0.18,
                                                          z + 0.09)],
                  0.014, STEEL)
-        # Its side of the roof, in two pitches.
-        for c0, z0, c1, z1 in ((0.64, 0.0, 0.42, 0.2),
-                               (0.42, 0.2, 0.3, 0.33)):
-            add_face(model, [f.world(c0, -c0, eave + z0),
-                             f.world(c0, c0, eave + z0),
-                             f.world(c1, c1, eave + z1),
-                             f.world(c1, -c1, eave + z1)], slates,
-                     outward=f.world(0, 0, eave),
-                     shader=seams(f, slates, pitch=0.06, across=True))
+        # Its side of the roof, steep up to the attic's.
+        add_face(model, [f.world(0.64, -0.64, eave), f.world(0.64, 0.64, eave),
+                         f.world(low, low, top), f.world(low, -low, top)],
+                 slates, outward=f.world(0, 0, eave),
+                 shader=seams(f, slates, pitch=0.06, across=True))
         for q in (-0.25, 0.0, 0.25):
-            dormer(model, f, 0.55, q, eave + 0.07, 0, (150, 130, 96),
+            dormer(model, f, 0.55, q, eave + 0.1, 0, (150, 130, 96),
                    slates, w=0.08, h=0.07, depth=0.16, glass=GLASS,
                    frame=(190, 172, 138))
-    ring_solid(model, fr, rect(-0.3, 0.3, -0.3, 0.3), eave + 0.33,
-               rect(-0.2, 0.2, -0.01, 0.01), eave + 0.5,
-               shade(slates, 0.9),
-               side_shader=seams(fr, shade(slates, 0.9), pitch=0.06))
+    add_block(model, fr, -low - 0.02, low + 0.02, -low - 0.02, low + 0.02,
+              top - 0.01, top + 0.01, shade(slates, 0.8))
+    attic = shade(slates, 1.3)
+    ring_solid(model, fr, rect(-low, low, -low, low), top,
+               rect(-0.17, 0.17, -0.01, 0.01), top + 0.15, attic,
+               side_shader=seams(fr, attic, pitch=0.06))
     for s, p in ((-0.13, -0.33), (0.0, 0.01)):
-        z = eave + (0.44 if p < 0 else 0.6)
+        z = top + (0.14 if p < 0 else 0.25)
         stack(model, fr, s, p, eave + 0.2, z, w=0.05,
               colour=(140, 118, 84), pots=0)
         add_block(model, fr, s - 0.045, s + 0.045, p - 0.065, p + 0.065,

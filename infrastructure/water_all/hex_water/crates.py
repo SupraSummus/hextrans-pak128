@@ -24,7 +24,7 @@ def dock(model, fr: Frame, shore: Shore):
 
 def on_quay(model, fr: Frame):
     shed(model, fr)
-    slewing_crane(model, fr, 0.29, -0.56, 0.36, 1.0, RED, (-0.56, -0.53, 1.6),
+    slewing_crane(model, fr, 0.29, -0.56, 0.42, 1.0, RED, (-0.56, -0.53, 1.6),
                   mast=(74, 76, 88))
     container(model, fr, -0.14, -0.5, (226, 152, 14), length=0.38, w=0.075,
               h=0.17)

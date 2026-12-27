@@ -266,25 +266,25 @@ def manor(model, fr):
         (0.5, PLOT, -PLOT, PLOT, cobbled(fr)), (-0.1, 0.5, -PLOT, -0.35,
                                            (110, 110, 134))])
     s, p, w = -0.34, -0.13, 0.137
-    add_block(model, fr, s - w, s + w, p - w, p + w, 0.0, 1.36, stone,
+    add_block(model, fr, s - w, s + w, p - w, p + w, 0.0, 1.4, stone,
               side_shader=coat)
     add_block(model, fr, s - w - 0.03, s + w + 0.03, p - w - 0.03,
-              p + w + 0.03, 1.36, 1.6, (164, 98, 70),
+              p + w + 0.03, 1.4, 1.6, (164, 98, 70),
               side_shader=windows(fr, (164, 98, 70), WINDOW,
-                                  (150, 90, 64), t=0.055, z=0.24, z0=1.36,
-                                  w=0.45, h=0.4, sill=0.5))
+                                  (150, 90, 64), t=0.055, z=0.2, z0=1.4,
+                                  w=0.45, h=0.3, sill=0.55))
     spire(model, fr, s, p, 1.6, w + 0.045, 0.2, red)
     add_block(model, fr, s - 0.075, s + 0.075, p - 0.075, p + 0.075, 1.6, 1.74,
               (196, 160, 130))
     spire(model, fr, s, p, 1.74, 0.09, 0.16, red)
-    limb(model, fr, [(s, p, 1.86), (s, p, 2.18)], 0.018, (30, 26, 26))
+    limb(model, fr, [(s, p, 1.86), (s, p, 2.18)], 0.011, (30, 26, 26))
 
     s0, s1, p0, p1 = -0.05, 0.5, -0.2, 0.54
-    gabled(model, fr, s0, s1, p0, p1, 0.98, 1.28, stone, red, coat=coat,
+    gabled(model, fr, s0, s1, p0, p1, 1.04, 1.3, stone, red, coat=coat,
            over=0.02)
     for a in (s0, s1):          # the gables stand over the roof
         for side in (-1, 1):
-            limb(model, fr, [(a, 0.17 + side * 0.38, 0.98), (a, 0.17, 1.32)],
+            limb(model, fr, [(a, 0.17 + side * 0.38, 1.04), (a, 0.17, 1.34)],
                  0.045, stone)
     for a, b, top in ((s1 - 0.12, 0.2, 1.6), (s0 + 0.04, 0.08, 1.5),
                       (s1 - 0.04, 0.36, 1.36)):
@@ -292,8 +292,8 @@ def manor(model, fr):
                   top, stone, side_shader=coat)
         add_block(model, fr, a - 0.055, a + 0.055, b - 0.08, b + 0.08, top,
                   top + 0.06, (132, 82, 60))
-    for side, c, at, zs in (("p", p0, (0.05, 0.2), (0.4, 0.66)),
-                            ("p", p0, (0.4,), (0.1, 0.28)),
+    for side, c, at, zs in (("p", p0, (0.12,), (0.4, 0.66)),
+                            ("p", p0, (0.33,), (0.1, 0.28)),
                             ("s", s1, (0.42,), (0.36, 0.58)),
                             ("s", s1, (-0.15,), (0.12, 0.3, 0.5))):
         for z in zs:
@@ -301,9 +301,8 @@ def manor(model, fr):
             on_wall(model, fr, side, c, at, 0.045, z + 0.02, z + 0.11,
                     WINDOW, 0.012)
     on_wall(model, fr, "p", p0, (0.12,), 0.07, 0.0, 0.17, (170, 108, 40))
-    f = along(fr, 0.0, 0.0, -90)
-    for a, b, z in ((0.1, -0.12, 0.98), (0.3, -0.14, 0.96)):
-        dormer(model, fr, a, b, z, -90, stone, red, h=0.12)
+    for a, b, z in ((0.07, -0.14, 1.02), (0.24, -0.14, 1.02)):
+        dormer(model, fr, a, b, z, -90, stone, red, h=0.14)
     for a, b, r, z0, z1, top, c in (
             (s1 + 0.02, p1 + 0.02, 0.085, 0.8, 1.06, 1.34, stone),
             (0.36, p0, 0.065, 0.72, 0.9, 1.04, (150, 34, 32)),

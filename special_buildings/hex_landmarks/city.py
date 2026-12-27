@@ -37,9 +37,9 @@ STONE = (196, 190, 176)
 def crescent(model, f: Frame, z, h, colour):
     """A new moon on a pole, `h` tall in all, seen from `+s` and open to
     the upper right."""
-    r = 0.036
+    r = 0.028
     mid = z + h - r
-    limb(model, f, [(0, 0, z), (0, 0, mid - r)], 0.016, colour)
+    limb(model, f, [(0, 0, z), (0, 0, mid - r)], 0.012, colour)
     limb(model, f, [(0, r * math.cos(a), mid + r * math.sin(a)) for a in
                     (math.radians(80 + 32 * k) for k in range(9))], 0.016,
          colour)
@@ -148,19 +148,19 @@ def belfry(model, fr, s, p, w, h, wall, lights, coat):
 def lights(model, fr, wall, bays, *, glass=WINDOW):
     """Church windows in dark reveals, `(side, wall, at, z0, z1)`."""
     for side, c, at, z0, z1 in bays:
-        on_wall(model, fr, side, c, (at,), 0.075, z0 - 0.03, z1 + 0.02,
-                shade(wall, 0.6))
-        on_wall(model, fr, side, c, (at,), 0.045, z0, z1, glass, 0.012)
+        arches(model, fr, side, c, (at,), 0.045, z1, glass, shade(wall, 0.6),
+               z0=z0)
 
 
 def stained(model, fr, side, c, at, z0, z1, colours):
-    """The west window: panes of `colours` in a brown frame."""
-    on_wall(model, fr, side, c, (at,), 0.15, z0 - 0.04, z1 + 0.04,
-            (120, 66, 38))
+    """The west window: panes of `colours` under a round head, in a brown
+    frame."""
+    arches(model, fr, side, c, (at,), 0.108, z1 + 0.05, colours[0],
+           (120, 66, 38), z0=z0)
     for k in range(9):
         a, b = at + 0.036 * (k % 3 - 1), z0 + (z1 - z0) * (k // 3) / 3
         on_wall(model, fr, side, c, (a,), 0.036, b, b + (z1 - z0) / 3,
-                colours[(k * 5) % len(colours)], 0.012)
+                colours[(k * 5) % len(colours)], 0.016)
 
 
 def churchyard(model, fr, wall, **paint):
@@ -199,18 +199,18 @@ def church_02(model, fr):
         ("s", 0.46, 0.1, 0.33, 0.56), ("s", 0.32, -0.27, 0.17, 0.3),
         ("s", 0.32, -0.14, 0.17, 0.3), ("s", 0.32, -0.05, 0.3, 0.42),
         ("p", -0.04, 0.4, 0.2, 0.36), ("s", 0.07, -0.55, 0.12, 0.28)))
-    belfry(model, fr, 0.27, -0.44, 0.105, 0.92, wall, 0.56, coat)
-    for side, c, at in (("p", -0.545, 0.27), ("s", 0.375, -0.44)):
-        on_wall(model, fr, side, c, (at,), 0.1, 0.44, 0.52, (134, 74, 32),
+    belfry(model, fr, 0.28, -0.43, 0.09, 0.86, wall, 0.52, coat)
+    for side, c, at in (("p", -0.52, 0.28), ("s", 0.37, -0.43)):
+        on_wall(model, fr, side, c, (at,), 0.09, 0.41, 0.48, (134, 74, 32),
                 0.01)
-    arches(model, fr, "p", -0.545, (0.24,), 0.075, 0.2, (150, 82, 30), STONE)
+    arches(model, fr, "p", -0.52, (0.25,), 0.075, 0.2, (150, 82, 30), STONE)
     for s, p, z in ((-0.36, 0.045, 0.8), (0.0, 0.26, 0.8), (0.0, 0.56, 0.72),
                     (0.46, 0.1, 0.74)):
         limb(model, fr, [(s, p, z), (s, p, z + 0.09)], 0.018, DARK_STONE)
     leaf = (92, 146, 40)
-    fir(model, fr, 0.36, 0.56, 0.68, r=0.169, colour=leaf, foot=0.03)
-    fir(model, fr, 0.28, 0.5, 0.56, r=0.156, colour=leaf, foot=0.03)
-    fir(model, fr, -0.52, -0.46, 0.46, r=0.117, colour=leaf, foot=0.03)
+    fir(model, fr, 0.36, 0.56, 0.68, r=0.14, colour=leaf, foot=0.03)
+    fir(model, fr, 0.28, 0.5, 0.56, r=0.125, colour=leaf, foot=0.03)
+    fir(model, fr, -0.52, -0.46, 0.46, r=0.1, colour=leaf, foot=0.03)
     for s, p, r in ((0.39, -0.24, 0.1), (0.4, -0.13, 0.1), (0.41, -0.03, 0.1),
                     (0.0, -0.5, 0.1), (0.5, 0.36, 0.12)):
         shrub(model, fr, s, p, r, colour=(76, 134, 28))
@@ -241,7 +241,7 @@ def church_03(model, fr):
         ("p", -0.3, 0.29, 0.16, 0.3), ("s", 0.36, -0.09, 0.2, 0.42),
         ("s", 0.33, -0.22, 0.17, 0.32), ("s", 0.33, 0.08, 0.17, 0.3),
         ("s", 0.33, 0.17, 0.17, 0.3), ("s", 0.43, 0.3, 0.28, 0.46)))
-    belfry(model, fr, -0.18, 0.31, 0.1, 0.98, wall, 0.62, coat)
+    belfry(model, fr, -0.18, 0.31, 0.09, 0.93, wall, 0.58, coat)
     for s, p, z in ((-0.14, -0.43, 0.9), (0.04, 0.59, 0.7), (0.36, -0.09,
                                                            0.62)):
         limb(model, fr, [(s, p, z), (s, p, z + 0.06)], 0.018, wall)
@@ -326,7 +326,7 @@ def church_06(model, fr):
         slab(model, f, (0.32, 0.5, p - 0.07, p + 0.07), (170, 172, 172))
 
     s = 0.36
-    for w, z0, z1 in ((0.135, 0.0, 1.27), (0.112, 1.27, 1.64)):
+    for w, z0, z1 in ((0.115, 0.0, 1.27), (0.095, 1.27, 1.64)):
         add_block(model, f, s - w, s + w, -w, w, z0, z1, white,
                   side_shader=coat)
         for a, b in ((1, -1), (1, 1), (-1, 1)):
@@ -340,12 +340,12 @@ def church_06(model, fr):
         pyramid(model, f, s, 0.0, ((z1 - 0.015, w + 0.035), (z1, w + 0.035)),
                 (110, 62, 48))
         pyramid(model, f, s, 0.0, ((z1, w + 0.035), (z1 + 0.13, 0.08)), dark)
-    traceried(model, f, "s", s + 0.135, 0.0, 0.11, 0.55, 0.9)
-    traceried(model, f, "s", s + 0.135, 0.0, 0.1, 1.08, 1.17)
-    for side, c, at in (("s", s + 0.112, 0.0), ("back p", 0.112, s)):
+    traceried(model, f, "s", s + 0.115, 0.0, 0.11, 0.55, 0.9)
+    traceried(model, f, "s", s + 0.115, 0.0, 0.1, 1.08, 1.17)
+    for side, c, at in (("s", s + 0.095, 0.0), ("back p", 0.095, s)):
         traceried(model, f, side, c, at, 0.11, 1.35, 1.57)
-    arches(model, f, "s", s + 0.135, (0.0,), 0.1, 0.33, door, STONE)
-    slab(model, f, (s + 0.15, 0.62, -0.08, 0.08), (170, 172, 172))
+    arches(model, f, "s", s + 0.115, (0.0,), 0.1, 0.33, door, STONE)
+    slab(model, f, (s + 0.13, 0.62, -0.08, 0.08), (170, 172, 172))
     patched(lathe)(model, f, s, 0.0, [(1.7, 0.1, dark), (1.86, 0.105, dark),
                              (1.94, 0.085, dark), (2.12, 0.05, dark),
                              (2.5, 0.0, dark)], n=8)
@@ -392,7 +392,7 @@ def st_peter(model, fr):
         add_face(model, [fr.world(0.56, side * p, z) for p, z in
                          ((0.56, 0.31), (0.25, 0.31), (0.25, 0.43))], white,
                  outward=fr.world(0, 0, 0.3))
-    gabled(model, fr, -0.4, 0.56, -0.25, 0.25, 0.64, 0.78, white, slate,
+    gabled(model, fr, -0.4, 0.56, -0.25, 0.25, 0.64, 0.83, white, slate,
            over=0.015)
     gabled(model, fr, -0.57, -0.2, -0.57, 0.57, 0.62, 0.79, white, slate,
            ridge_on="p", coat=coat(0.22))
@@ -461,10 +461,10 @@ def st_benedict(model, fr):
     pale, glass = (252, 222, 160), (132, 128, 176)
     paved(model, fr, COBBLE, **SETTS)
     stones = bricks(fr, wall)
-    fill = windows(fr, stones, glass, pale, t=0.17, z=0.3, w=0.26, h=0.55)
+    fill = windows(fr, stones, glass, pale, t=0.17, z=0.3, w=0.2, h=0.5)
     gabled(model, fr, -0.42, 0.08, -0.58, 0.5, 0.82, 1.08, wall, copper,
            ridge_on="p", coat=fill, tiles=tiles)
-    gabled(model, fr, -0.5, 0.52, -0.24, 0.32, 0.78, 1.06, wall, copper,
+    gabled(model, fr, -0.5, 0.52, -0.24, 0.32, 0.76, 0.99, wall, copper,
            coat=fill, tiles=tiles)
     add_block(model, fr, 0.0, 0.46, -0.46, 0.0, 0.0, 0.6, wall,
               side_shader=fill)
@@ -480,7 +480,7 @@ def st_benedict(model, fr):
                 add_face(model, [pts[0], pts[i], pts[i + 1],
                                  pts[min(i + 2, 11)]], colour,
                          outward=fr.world(0, 0, 0.6))
-    arches(model, fr, "s", 0.52, (-0.12, 0.04, 0.2), 0.1, 0.36, (166, 24, 26),
+    arches(model, fr, "s", 0.52, (-0.12, 0.04, 0.2), 0.1, 0.33, (190, 24, 26),
            pale)
     for p, h in ((-0.32, 1.2), (0.4, 1.32)):
         add_block(model, fr, 0.4, 0.56, p - 0.08, p + 0.08, 0.0, 0.86, wall,
@@ -497,23 +497,24 @@ def st_benedict(model, fr):
         cross(model, fr, 0.48, p, h + 0.22, 0.2, pale, w=0.018)
     s, p = -0.13, -0.04
     lathe(model, fr, s, p, [
-        (0.8, 0.235, pale), (1.0, 0.235, pale), (1.02, 0.2, (196, 140, 76)),
-        (1.3, 0.2, pale), (1.3, 0.235, pale), (1.38, 0.235, pale)], n=20)
+        (0.8, 0.15, wall), (1.04, 0.24, pale), (1.09, 0.24, pale),
+        (1.11, 0.205, (196, 140, 76)), (1.38, 0.205, pale),
+        (1.38, 0.245, pale), (1.46, 0.245, pale)], n=20)
     for k in range(16):
         a = math.pi * k / 8
-        limb(model, fr, [(s + 0.205 * math.cos(a), p + 0.205 * math.sin(a), z)
-                         for z in (1.02, 1.3)], 0.034, pale)
-    dome(model, fr, s, p, 1.38, 0.225, copper, n=20, rise=1.15)
-    lathe(model, fr, s, p, [(1.6, 0.04, pale), (1.7, 0.04, copper),
-                            (1.7, 0.05, copper), (1.76, 0.02, copper),
-                            (1.8, 0.0, copper)], n=8)
+        limb(model, fr, [(s + 0.21 * math.cos(a), p + 0.21 * math.sin(a), z)
+                         for z in (1.11, 1.38)], 0.034, pale)
+    dome(model, fr, s, p, 1.46, 0.23, copper, n=20, rise=1.1)
+    lathe(model, fr, s, p, [(1.68, 0.04, pale), (1.77, 0.04, copper),
+                            (1.77, 0.05, copper), (1.82, 0.02, copper),
+                            (1.86, 0.0, copper)], n=8)
     f, stone = viewer(fr, s, p), (150, 170, 196)
-    loft(model, f, [(1.79, 0, 0.0, 0.04, 0.055), (1.86, 0, 0.0, 0.025, 0.03),
-                    (1.96, 0, 0.0, 0.025, 0.04), (1.98, 0, 0, 0.01,
+    loft(model, f, [(1.84, 0, 0.0, 0.035, 0.05), (1.9, 0, 0.0, 0.02, 0.025),
+                    (1.99, 0, 0.0, 0.02, 0.035), (2.01, 0, 0, 0.01,
                                                   0.01)], stone)
-    add_spheroid(model, f, 0, 0, 2.0, 0.028, stone, rings=4, n=6)
+    add_spheroid(model, f, 0, 0, 2.03, 0.025, stone, rings=4, n=6)
     for side in (-1, 1):
-        limb(model, f, [(0, side * 0.03, 1.93), (-0.02, side * 0.08, 2.08)],
+        limb(model, f, [(0, side * 0.03, 1.96), (-0.02, side * 0.07, 2.1)],
              0.035, stone)
     for s, p, z in ((-0.42, -0.58, 0.82), (0.08, -0.58, 0.82),
                     (0.52, -0.24, 0.8), (0.52, 0.32, 0.8),
@@ -551,7 +552,7 @@ def mosque(model, fr):
     gold = (276, 238, 60)
     paved(model, fr, COBBLE, **SETTS, zones=[
         (0.32, PLOT, -PLOT, -0.24, (96, 110, 48))])
-    coat = streaked(fr, blocks(fr, wall),
+    coat = streaked(fr, render_coat(fr, wall),
                     (190, 130, 92), length=0.2, h=0.15, share=0.35)
     for s0, s1, p0, p1 in ((-0.34, 0.28, -0.53, -0.2),
                            (-0.34, 0.5, -0.24, 0.54)):
@@ -604,10 +605,10 @@ def mosque(model, fr):
                                                            0.5)],
               [fr.world(a, b, 0.96) for a, b in rect(-0.1, 0.05, 0.33, 0.36)],
               (176, 98, 76))
-    domed(0.02, -0.02, 0.215, 0.7, 0.98)
+    domed(0.02, -0.02, 0.2, 0.7, 0.98)
     for s, p, z in ((-0.22, -0.4, 0.84), (0.2, -0.36, 0.82), (0.4, 0.05, 0.84),
                     (-0.28, 0.02, 0.92)):
-        domed(s, p, 0.117, 0.68, z)
+        domed(s, p, 0.11, 0.68, z)
     for s, p, top in ((-0.3, 0.2, 1.88), (0.46, 0.5, 1.64)):
         add_block(model, fr, s - 0.085, s + 0.085, p - 0.085, p + 0.085, 0.0,
                   top - 0.88, wall, side_shader=coat)
@@ -621,10 +622,10 @@ def mosque(model, fr):
         lathe(model, fr, s, p, rings, n=14)
         finial(s, p, top - 0.02)
     # A red bench under the right wall.
-    for q in (0.38, 0.48):
+    for q in (0.36, 0.54):
         limb(model, fr, [(0.6, q, 0.0), (0.6, q, 0.13)], 0.018, (150, 14, 14))
-    add_block(model, fr, 0.54, 0.62, 0.36, 0.5, 0.06, 0.08, (196, 16, 16))
-    add_block(model, fr, 0.52, 0.54, 0.36, 0.5, 0.06, 0.17, (196, 16, 16))
+    add_block(model, fr, 0.54, 0.61, 0.34, 0.56, 0.06, 0.08, (196, 16, 16))
+    add_block(model, fr, 0.52, 0.54, 0.34, 0.56, 0.1, 0.17, (196, 16, 16))
     limb(model, fr, [(0.5, -0.5, 0.0), (0.5, -0.5, 0.2)], 0.016, TRUNK)
     for z, r in ((0.13, 0.06), (0.24, 0.045)):
         add_spheroid(model, fr, 0.5, -0.5, z, r, LEAF, rings=5, n=8,
@@ -745,8 +746,8 @@ def justice(model, fr):
     for s, p in ((w, -w), (-w, -w), (w, w)):
         add_block(model, fr, s - 0.03, s + 0.03, p - 0.03, p + 0.03, 0.74,
                   1.14, navy)
-        add_block(model, fr, s - 0.035, s + 0.035, p - 0.035, p + 0.035, 0.5,
-                  0.7, pale)
+        add_block(model, fr, s - 0.02, s + 0.02, p - 0.02, p + 0.02, 0.5,
+                  0.74, pale)
     belfry = SomeLit(0.5, (68, 84, 92))
     for side, c in (("s", w), ("p", -w)):
         for at, h, z0, colour, rim, off in (
@@ -759,20 +760,19 @@ def justice(model, fr):
                        (1.19, 0.085, 0.05, pale)):
         add_block(model, fr, -w - d, w + d, -w - d, w + d, z, z + h, c)
     pyramid(model, fr, 0.0, 0.0, ((1.24, w + 0.04), (1.32, 0.12)), blue)
-    copper, shadow = (222, 136, 110), (100, 60, 62)
+    copper, shadow = (196, 122, 106), (100, 60, 62)
     lathe(model, fr, 0.0, 0.0, [
-        (1.24, 0.185, shadow), (1.5, 0.185, shadow), (1.5, 0.2, shadow),
-        (1.56, 0.195, shadow), (1.64, 0.135, copper),
-        (1.78, 0.06, copper), (1.93, 0.0, copper)],
+        (1.24, 0.165, shadow), (1.52, 0.165, shadow), (1.52, 0.18, copper),
+        (1.6, 0.15, copper), (1.7, 0.095, copper), (1.95, 0.0, copper)],
         n=16)
     f = viewer(fr)
     for k in range(8):          # ribs from the foot up to the spire
         a = math.pi * k / 4
         limb(model, f, [(r * math.cos(a), r * math.sin(a), z) for r, z in
-                        ((0.185, 1.26), (0.19, 1.54),
-                         (0.13, 1.65))], 0.045, copper)
+                        ((0.17, 1.26), (0.175, 1.54),
+                         (0.125, 1.65))], 0.045, copper)
         g = along(f, 0.0, 0.0, 22.5 + 45 * k)
-        arches(model, g, "s", 0.185, (0.0,), 0.03, 1.42, WINDOW,
+        arches(model, g, "s", 0.165, (0.0,), 0.03, 1.42, WINDOW,
                (150, 90, 86), z0=1.26)
     limb(model, f, [(0.0, 0.0, 1.9), (0.0, 0.0, 2.2)], 0.016, brown)
     for z in (2.06, 2.21):
@@ -785,7 +785,7 @@ def observatory(model, fr):
     paved(model, fr, COBBLE, **SETTS, zones=[
         (-0.58, 0.58, -0.58, 0.58, (92, 112, 46)),
         (0.0, PLOT, 0.44, 0.56, (128, 62, 52))])
-    r, z, c = 0.4, 0.4, -0.07
+    r, z, c = 0.38, 0.4, -0.06
     add_frustum(model, fr, c, 0.0, r, r, 0.0, z - 0.03, wall, n=28,
                 side_shader=render_coat(fr, wall))
     add_frustum(model, fr, c, 0.0, r + 0.02, r + 0.02, z - 0.03, z + 0.02,
@@ -903,11 +903,11 @@ def old_house(model, fr):
     red, rose = (78, 48, 46), (206, 76, 88)
     grey, pale = (128, 120, 122), (226, 196, 130)
     paved(model, fr, COBBLE, **SETTS)
-    s0, s1, p0, p1, h = -0.36, 0.47, -0.46, 0.07, 0.9
-    add_block(model, fr, s0, s1, p1, 0.38, 0.0, h, grey,
+    s0, s1, p0, p1, h = -0.36, 0.47, -0.46, 0.07, 0.82
+    add_block(model, fr, s0, s1, p1, 0.38, 0.0, 0.9, grey,
               side_shader=blocks(fr, grey))
     add_block(model, fr, s0, s1, p0, p1, 0.0, h, yellow)
-    for z in (0.26, 0.5, 0.74):
+    for z in (0.26, 0.5, 0.73):
         add_block(model, fr, s0 - 0.01, s1 + 0.01, p0 - 0.01, p1, z - 0.012, z,
                   (140, 116, 84))
     add_block(model, fr, s0 - 0.012, s1 + 0.012, p0 - 0.012, p1, 0.0, 0.24,
@@ -923,24 +923,21 @@ def old_house(model, fr):
     for side, c, at, z, rim in (
             ("p", p0, (-0.29, -0.17, -0.04, 0.09, 0.19), 0.31, brown),
             ("p", p0, (-0.3, -0.2, -0.08, 0.05, 0.13, 0.25), 0.55, pale),
-            ("p", p0, (-0.28, -0.16, 0.0, 0.1, 0.24, 0.36), 0.78, pale),
             ("s", s1, (-0.32, -0.2), 0.31, brown),
-            ("s", s1, (-0.33, -0.23), 0.55, pale),
-            ("s", s1, (-0.37, -0.29), 0.78, pale)):
+            ("s", s1, (-0.33, -0.23), 0.55, pale)):
         sashes(model, fr, side, c, at, 0.07, z, 0.13, cols=2, rows=2,
                glass=glass, frame=rim)
     for z in (0.34, 0.54, 0.74):
         on_wall(model, fr, "s", s1, (0.14, 0.23, 0.32), 0.05, z, z + 0.12,
                 (88, 82, 84))
-    crenels(model, fr, s0, s1, p0, p1, h, yellow, h=0.05, t=0.03, pitch=0.12)
-    crenels(model, fr, s0, s1, p1, 0.38, h, grey, h=0.05, t=0.03, pitch=0.12)
-    for a, b in ((s1 - 0.03, s1 + 0.005), (s0 - 0.005, s0 + 0.03)):
-        add_block(model, fr, a, b, p0, 0.02, h + 0.045, h + 0.06, rose)
-    # Tiled caps along the front.
-    add_block(model, fr, s0, s1, p0 - 0.005, p0 + 0.03, h + 0.045, h + 0.06,
-              rose)
-    for a, b, ridge in ((s0 + 0.05, 0.05, 1.2), (0.06, s1 - 0.05, 1.18)):
-        c, q0, q1 = (a + b) / 2, p0 + 0.05, p1
+    # Merlons under caps of tile.
+    crenels(model, fr, s0, s1, p0, p1, h, yellow, h=0.08, t=0.03, pitch=0.17)
+    crenels(model, fr, s0, s1, p0, p1, h + 0.08, rose, h=0.02, t=0.035,
+            pitch=0.17)
+    crenels(model, fr, s0, s1, p1, 0.38, 0.9, grey, h=0.05, t=0.03,
+            pitch=0.12)
+    for a, b, ridge in ((-0.26, 0.07, 1.27), (0.08, 0.42, 1.21)):
+        c, q0, q1 = (a + b) / 2, p0 + 0.07, p1
         front, back = -0.28, 0.02       # the ends of the ridge
         for face, colour in (
                 (((a, q0, h), (b, q0, h), (c, front, ridge)), rose),
@@ -951,7 +948,7 @@ def old_house(model, fr):
                 (((b, q1, h), (a, q1, h), (c, back, ridge)), red)):
             slope(model, [fr.world(*q) for q in face], colour, tiles,
                   inside=fr.world(c, -0.15, h - 0.1))
-    gabled(model, fr, s0 + 0.05, s1 - 0.05, p1 + 0.03, 0.36, h - 0.06, 0.98,
+    gabled(model, fr, s0 + 0.05, s1 - 0.05, p1 + 0.03, 0.36, 0.84, 0.98,
            grey, (170, 134, 100), z0=0.8)
     for s, p, top, c in ((-0.26, -0.05, 1.22, yellow),
                          (-0.12, 0.06, 1.13, yellow),
@@ -962,9 +959,9 @@ def old_house(model, fr):
                   top + 0.05, (164, 158, 156))
     lathe(model, fr, s1, p0, [
         (0.0, 0.05, orange), (0.14, 0.05, yellow), (0.2, 0.085, yellow),
-        (0.55, 0.085, rose), (0.55, 0.11, rose), (0.72, 0.0, rose)], n=8)
+        (0.6, 0.085, rose), (0.6, 0.11, rose), (0.78, 0.0, rose)], n=8)
     f = viewer(fr, s1, p0)
-    for z in (0.24, 0.42):
+    for z in (0.26, 0.46):
         on_wall(model, f, "s", 0.079, (-0.03, 0.03), 0.045, z, z + 0.11,
                 (120, 80, 64), 0.01)
 

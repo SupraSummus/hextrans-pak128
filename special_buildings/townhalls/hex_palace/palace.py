@@ -308,11 +308,11 @@ def building(model, *, kiosks, big_dome):
                 kiosk(model, s, p, ROOF + 0.02, 0.105, 0.075)
     if big_dome:
         s, p = -0.49, -0.03
-        lathe(model, FR, s, p, [(ROOF, 0.18, STONE), (ROOF + 0.09, 0.18, TRIM),
-                                (ROOF + 0.09, 0.205, TRIM),
-                                (ROOF + 0.13, 0.205, STONE),
-                                (ROOF + 0.15, 0.2, STONE)], n=24)
-        dome(model, FR, s, p, ROOF + 0.145, 0.2, BLUE, n=24)
+        lathe(model, FR, s, p, [(ROOF, 0.18, STONE), (ROOF + 0.11, 0.18, TRIM),
+                                (ROOF + 0.11, 0.21, TRIM),
+                                (ROOF + 0.15, 0.21, STONE),
+                                (ROOF + 0.17, 0.205, STONE)], n=24)
+        dome(model, FR, s, p, ROOF + 0.165, 0.205, BLUE, n=24)
 
 
 # --- The garden wall ----------------------------------------------------------
