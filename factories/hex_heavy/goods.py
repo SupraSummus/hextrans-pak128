@@ -1,7 +1,7 @@
 """T. Kubes & Co., a brick goods factory of 1909: five storeys under a
-concrete parapet, awnings over the top windows, a carved portal, loading
-arches at a sunken yard, and on the roof a red penthouse, three steel tanks
-and three white ones."""
+concrete parapet, the top windows open, a carved portal, loading arches at
+a sunken yard, and on the roof a red penthouse, three steel tanks and three
+white ones."""
 from __future__ import annotations
 
 from factories.hex_heavy.parts import artic, plated, stack
@@ -12,13 +12,13 @@ from tools.threed.plot import (
     COBBLE, INWARD, SETTS, arches, box, lathe, limb, on_wall, palings, plate,
     sashes, wall_sign)
 from tools.threed.props import (
-    along, forklift, motorcar, rect, street_lamp, turned_frame)
+    along, forklift, motorcar, rect, shade, street_lamp, turned_frame)
 from tools.threed.render import Model
 from tools.threed.solids import (
     add_block, add_face, add_solid, add_spheroid)
 from tools.threed.special_colours import WINDOW_LILAC
 from tools.threed.textures import (
-    lettering, sheeting, streaked, weathered, yard)
+    glazing, lettering, sheeting, streaked, weathered, yard)
 
 DIMS = (3, 3)
 FR = turned_frame(DIMS, 120)
@@ -29,8 +29,8 @@ STONE = (170, 168, 158)
 ROOF = (128, 126, 114)
 KERB = (204, 204, 198)
 TARMAC = (122, 118, 114)
-GLASS = SomeLit(0.3, (188, 184, 206), WINDOW_LILAC)
-DARK_GLASS = SomeLit(0.3, (112, 124, 140))
+GLASS = SomeLit(0.2, (212, 208, 226), WINDOW_LILAC)
+DARK_GLASS = SomeLit(0.2, (136, 154, 168))
 FRAME = (110, 108, 130)
 STEEL = (132, 90, 92)
 OLIVE = (96, 104, 32)
@@ -49,31 +49,34 @@ def brick():
                     (120, 76, 56), length=0.5, h=0.12, share=0.35)
 
 
-def awning(model, side, wall, t, z):
-    """A window whose shutter stands out over it as an awning."""
-    ds, dp = INWARD[side]
-    out = 0.12
-
-    def at(u, d, h):
-        return FR.world(*((t + u, wall - dp * d) if dp else
-                          (wall - ds * d, t + u)), h)
-    w = W * 0.56
-    low, high = z + 0.02, z + H + 0.01
-    top = [at(-w, 0.005, high), at(w, 0.005, high), at(w, out, low + 0.05),
-           at(-w, out, low + 0.05)]
-    slats = weathered((178, 184, 200), (120, 128, 146), size=0.03, share=0.5)
-    add_solid(model, [(x, y, h - 0.014) for x, y, h in top], top,
-              (150, 156, 172), top_shader=slats, side_color=(74, 76, 92))
-    for u in (-w, w):
-        add_face(model, [at(u, 0.004, high - 0.01), at(u, 0.004, low),
-                         at(u, out, low + 0.04)], (112, 52, 56),
-                 outward=at(-u, 0.03, low))
-
-
 def windows(model, side, wall, at, floors, glass=GLASS):
     for z in floors:
-        sashes(model, FR, side, wall, at, W, z, H, cols=3, rows=3, glass=glass,
+        sashes(model, FR, side, wall, at, W, z, H, cols=3, rows=4, glass=glass,
                frame=FRAME)
+
+
+def open_window(model, side, wall, t, z, glass=GLASS):
+    """A window whose upper sash stands out over it."""
+    windows(model, side, wall, (t,), (z,), glass)
+    ds, dp = INWARD[side]
+    out, low, high = 0.11, z + 0.09, z + H + 0.01
+
+    def at(u, d):
+        return (t + u, wall - dp * d) if dp else (wall - ds * d, t + u)
+
+    def corner(u, d, h):
+        return FR.world(*at(u, d), h)
+    w = W * 0.56
+    top = [corner(-w, 0.005, high), corner(w, 0.005, high),
+           corner(w, out, low), corner(-w, out, low)]
+    panes = glazing(along(FR, *at(-w, 0.0), 0 if dp else 90),
+                    shade(glass.glass, 0.86), FRAME, s=w / 2, p=out / 3, w=0.3)
+    add_solid(model, [(x, y, h - 0.014) for x, y, h in top], top, FRAME,
+              top_shader=panes)
+    for u in (-w, w):
+        add_face(model, [corner(u, 0.004, high - 0.01), corner(u, 0.004, low),
+                         corner(u, out, low - 0.01)], (150, 84, 80),
+                 outward=corner(-u, 0.03, low))
 
 
 def outline(grow=0.0):
@@ -106,31 +109,31 @@ def body(model):
     windows(model, "s", S1, front, FLOORS[:3])
     windows(model, "s", S1, front[::2], FLOORS[3:4])
     for k, t in enumerate(front):
-        awning(model, "s", S1, t, FLOORS[4])
+        open_window(model, "s", S1, t, FLOORS[4])
         if k % 2:
-            awning(model, "s", S1, t, FLOORS[3])
+            open_window(model, "s", S1, t, FLOORS[3])
     side = "back p"
     windows(model, side, P1, (1.52, 1.21), FLOORS[:4], DARK_GLASS)
     for t in (1.52, 1.21):
-        awning(model, side, P1, t, FLOORS[4])
+        open_window(model, side, P1, t, FLOORS[4], DARK_GLASS)
     windows(model, side, BAY, (0.77, 0.45), (0.5, 0.728, 0.956), DARK_GLASS)
     at = [0.0 - 0.313 * k for k in range(6)]
     for t in at:
-        awning(model, side, P1, t, FLOORS[4])
+        open_window(model, side, P1, t, FLOORS[4], DARK_GLASS)
     windows(model, side, P1, at[:2], FLOORS[1:2], DARK_GLASS)
     windows(model, side, P1, (*at[:3], at[5]), (0.5,), DARK_GLASS)
     for t in at[3:5]:
-        awning(model, side, P1, t, 0.5)
+        open_window(model, side, P1, t, 0.5, DARK_GLASS)
     # Behind, which pak128 never showed.
     back = [P0 + 0.24 + 0.327 * k for k in range(6)]
     windows(model, "back s", S0, back, FLOORS[:4])
     for t in back:
-        awning(model, "back s", S0, t, FLOORS[4])
+        open_window(model, "back s", S0, t, FLOORS[4])
     left = [S0 + 0.24 + 0.36 * k for k in range(8)]
     windows(model, "p", P0, left, FLOORS[1:4], DARK_GLASS)
     windows(model, "p", P0, left[4:], FLOORS[:1], DARK_GLASS)
     for t in left:
-        awning(model, "p", P0, t, FLOORS[4])
+        open_window(model, "p", P0, t, FLOORS[4], DARK_GLASS)
     loading(model, "p", P0, left[0] + 0.12, left[1] + 0.25, left[3] - 0.02)
 
 
@@ -217,10 +220,10 @@ def penthouse(model):
               top_shader=tiles(along(FR, s1 + 0.05, 0.0, 90), RED))
     for k, t in enumerate((-0.91, -0.6, -0.27)):
         if k % 2:
-            awning(model, "s", s1, t, TOP + 0.05)
+            open_window(model, "s", s1, t, TOP + 0.05)
         else:
             windows(model, "s", s1, (t,), (TOP + 0.05,))
-        awning(model, "s", s1, t, TOP + 0.235)
+        open_window(model, "s", s1, t, TOP + 0.235)
         windows(model, "back s", s0, (t,), (TOP + 0.08, TOP + 0.35), DARK_GLASS)
     windows(model, "p", p0, (0.45, 0.8), (TOP + 0.1,), DARK_GLASS)
     # What is left of a painted wall, and a banner.
@@ -235,7 +238,7 @@ def penthouse(model):
           (236, 176, 156), off=0.008, shader=rose)
     plate(model, FR, "back p", p1, box(0.24, 0.44, TOP + 0.06, TOP + 0.14),
           (250, 234, 220), off=0.014)
-    awning(model, "back p", p1, 0.33, TOP + 0.31)
+    open_window(model, "back p", p1, 0.33, TOP + 0.31, DARK_GLASS)
     for s, p in ((0.34, -0.95), (0.62, -0.26)):
         vent(model, s, p, low + (s1 - s) * fall)
 
