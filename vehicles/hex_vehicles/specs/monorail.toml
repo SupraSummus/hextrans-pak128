@@ -145,13 +145,15 @@ stripe_glass = {from = -5, to = 7}
 ribs = {n = 3, from = -5, to = 8}
 doors = false
 windows_cab.at = [-9, 11.6]
+screen_frame.low = 6.4
+screen.low = 7.2
 
 [PMNV_TC-44-Hydrogen_Car]
 wide = 11
 from = -27
 to = 9
 lift = 4.6
-paints = {side = [250, 250, 250], roof = [228, 228, 228], sky = "blue 4", navy = "blue 1", gold = [255, 255, 83], red = [170, 0, 0], glass = [77, 77, 77], post = [30, 30, 30]}
+paints = {side = [250, 250, 250], roof = [228, 228, 228], sky = "blue 4", navy = "blue 1", pale = "blue 6", gold = [255, 255, 83], red = [170, 0, 0], glass = [77, 77, 77], post = [30, 30, 30]}
 hangers = {at = [-10], low = 14}
 
 [PMNV_TC-44-Hydrogen_Car.body]
@@ -159,13 +161,14 @@ low = 0
 high = 13.6
 paint = "side"
 roof = "roof"
-stripe_glass = {low = 0, high = 2}
+stripe_post = {low = 0, high = 1}
+stripe_glass = {low = 1, high = 2}
 stripe_navy = {low = 2, high = 4}
-stripe_side = {low = 4, high = 5}
+stripe_pale = {low = 4, high = 5}
 stripe_red = {low = 5, high = 7}
 stripe_gold = {low = 7, high = 8}
 stripe_pane = {low = 8, high = 13, paint = "glass"}
-ribs = {n = 8, wide = 1, low = 8, high = 13, paint = "post"}
+ribs = {n = 8, from = -26.6, to = 8.6, wide = 1, low = 8, high = 13, paint = "post"}
 stripe_sky = {low = 13, high = 14}
 hood_sky = {}
 hood_roof = {share = 0.8}
@@ -197,10 +200,10 @@ paint = "side"
 roof = "roof"
 ends = [3, 0.72, 0.96]
 stripe_gold = {low = 3, high = 4}
-stripe_cream = {low = 4, high = 8.4}
+stripe_cream = {from = -17, to = 14, low = 4, high = 8.4}
 windows = {n = 7, wide = 3, low = 4, high = 8}
 windows_post = {n = 6, from = -16, to = 13, wide = 2, low = 4, high = 8}
-screen = {wide = 5.6, low = 4.4, high = 8, post = "cream"}
+screen = {wide = 5.6, low = 4.4, high = 8, post = "side"}
 
 [yoshi_wup1900]
 like = "yoshi_wup1950"
@@ -213,7 +216,6 @@ stripe_gold = {low = 0, high = 1}
 stripe_cream = {from = -15, to = 15, low = 3}
 windows = {n = 10, from = -15.6, to = 15.6, wide = 2.2}
 windows_post = {n = 10, from = -15.6, to = 15.6, wide = 2.2, low = 6, high = 7}
-screen.post = "side"
 
 [yoshi_wup196201]
 like = "yoshi_wup1950"
@@ -224,6 +226,7 @@ bellows = {from = -21, to = -19, wide = 9, low = 0, high = 7.4, paint = "grey", 
 
 [yoshi_wup196201.body]
 tail = [1, 1, 1]
+stripe_cream = {from = -18, to = 15}
 windows = {n = 6, from = -18, to = 17, wide = 5}
 windows_post = false
 screen.ends = "nose"
@@ -243,6 +246,7 @@ bellows_front = {from = 17, to = 19, wide = 9, low = 0, high = 7.4, paint = "gre
 
 [yoshi_wup196202.body]
 ends = false
+stripe_cream = {from = 1, to = 17}
 tail = false
 windows = {n = 1, from = 1, to = 17, wide = 10}
 screen = false

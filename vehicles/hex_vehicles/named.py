@@ -60,7 +60,7 @@ SHADES = {"gap": 0.7, "fold": 0.92}
 PAINTS = {"black": (12, 12, 12), "tyre": (12, 12, 12), "hub": (120, 120, 120),
           "glass": (77, 77, 77), "churn": CAN, "lid": LID, "red": LAMP_RED,
           "white": LAMP_WHITE, "yellow": LAMP_YELLOW,
-          "hanger": (126, 82, 54), "bogie": (120, 116, 112),
+          "hanger": (126, 82, 54), "tread": (118, 112, 14),
           "runner": (130, 4, 10),
           "log": (176, 134, 40), "log_end": (222, 176, 76),
           "plank": (204, 158, 70), "plank_edge": (166, 118, 82)}
@@ -715,13 +715,15 @@ def bogies(k):
 
 def hangers(k):
     """What a car hangs by from its rail: at each of `at` a rod from its roof,
-    `low`, to a bogie."""
+    `low`, to a bogie of two wheels, red with a brass tread."""
     rail = RAIL - k.get("lift", 0)
     return [part for s in k["at"] for part in (
         box("hanger", s - 1, s + 1, 1, k["low"], rail),
-        box("bogie", s - 6, s + 6, 1.2, rail - 1.1, rail),
-        *(box("runner", s + way * 6 - 1, s + way * 6 + 1, 2, rail - 1.4,
-              rail + 0.6) for way in (-1, 1)))]
+        box("hanger", s - 6, s + 6, 1.2, rail - 1.1, rail),
+        *(box(paint, c - half, c + half, 1.4, rail - 0.5 - high,
+              rail - 0.5 + high)
+          for c in (s - 5, s + 5) for paint, half, high in (
+              ("tread", 1, 2), ("runner", 2, 1))))]
 
 
 GEAR = {"wheels": wheels, "bogies": bogies, "hangers": hangers}
