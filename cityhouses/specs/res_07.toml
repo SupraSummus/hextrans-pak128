@@ -99,7 +99,7 @@ dark_red = [170, 0, 0]
 [RES_07_04.house]
 at = [-15, -0.5]
 wide = 26
-windows = {right = [7]}
+windows = {right = [7], reveal = "black"}
 roof = {high = 16}
 brick = {paint = "pale_grey", share = 0.3}
 gable = false
@@ -108,7 +108,7 @@ ledge = false
 [RES_07_04.wing]
 at = [14, -12]
 wide = 24
-windows = {sides = [23], shutters = "dark_red", right = false, back = false}
+windows = {sides = [23], shutters = "dark_red", right = false, back = false, reveal = "black"}
 windows_back.back = [9, 21]
 windows_back.low = 10
 windows_back.high = 18
@@ -176,7 +176,7 @@ at = [-7, 0.5]
 wide = 26
 deep = 47
 high = 14
-windows = {left = [3, 14, 24, 34, 44], faces = [6, 15, 24], wide = 6, low = 8, high = 13}
+windows = {left = [3, 14, 24, 34, 44], faces = [6, 15, 24], wide = 6, low = 8, high = 13, reveal = "black"}
 roof = {along = "deep", high = 12}
 
 [RES_07_06.annex]
@@ -219,7 +219,7 @@ ledge = {paint = "plinth", low = 0, high = 3}
 [RES_07_07.wing_back]
 like = "wing"
 at = "back right"
-windows = {front = [6], shutters = "slate"}
+windows = {front = [6], shutters = "slate", reveal = "black"}
 door = {front = [20]}
 
 [RES_07_07.house]
@@ -227,7 +227,7 @@ like = "wing"
 at = "front"
 wide = 27
 paint = "cream"
-windows = {right = [18], left = 2, shutters = "slate", front = false, back = false}
+windows = {right = [18], left = 2, shutters = "slate", front = false, back = false, reveal = "black"}
 door = {right = [5], front = false}
 roof = {along = "deep"}
 
@@ -256,7 +256,7 @@ at = [-17, 0.5]
 wide = 24
 deep = 61
 high = 18
-windows = {faces = 1, wide = 5, low = 8, high = 16, rim = "silver", shutters = "slate"}
+windows = {faces = 1, wide = 5, low = 8, high = 16, rim = "silver", shutters = "slate", reveal = "black"}
 windows_sides = {sides = [15], wide = 17, low = 8, high = 16, rim = "silver", panes = 5}
 door = {right = [35], paint = "olive", wide = 5, high = 15}
 roof = {along = "deep", high = 6}
@@ -266,7 +266,7 @@ at = [1, -20]
 wide = 36
 deep = 22
 high = 18
-windows = {faces = [25], wide = 5, low = 8, high = 16, rim = "silver", shutters = "slate"}
+windows = {faces = [25], wide = 5, low = 8, high = 16, rim = "silver", shutters = "slate", reveal = "black"}
 windows_right = {right = 1, wide = 14, low = 0, high = 14, paint = "pale_white", rim = "black"}
 roof = {high = 6}
 
@@ -309,6 +309,7 @@ windows.left = [11, 22, 40, 51]
 windows.faces = false
 windows.wide = false
 windows.rim = "white"
+windows.reveal = "black"
 door = {front = [20]}
 roof = {high = 14, along = false}
 gable = {paint = "attic"}
@@ -352,6 +353,7 @@ windows.high = 16
 windows.rim = "frame"
 windows.panes = 1
 windows.shutters = "red"
+windows.reveal = "black"
 door = {front = [4], paint = "moss", wide = 5, high = 14}
 roof = {high = 15}
 brick = {paint = "brick", share = 0.3}
@@ -481,6 +483,7 @@ windows.low = 12
 windows.rim = "slabs"
 windows.panes = 1
 windows.shutters = "wine"
+windows.reveal = "black"
 door = {right = [7], paint = "brown", wide = 5, high = 14}
 roof = {high = 4}
 ledge = {paint = "plinth", low = 0, high = 5}
@@ -547,7 +550,7 @@ roof = {high = 17}
 [RES_07_15]
 like = "RES_07_11"
 views = 2
-house = {storeys = 2}
+house = {storeys = 2, windows.reveal = "black"}
 wing = {storeys = 2}
 
 [RES_07_16]
@@ -622,7 +625,7 @@ deep = 35
 storeys = 2
 storey = 15
 high = 28
-windows = {faces = 2, sides = 3, wide = 6, low = 4, high = 11, rim = "frame", panes = 2}
+windows = {faces = 2, sides = 3, wide = 6, low = 4, high = 11, rim = "frame", panes = 2, reveal = "black"}
 door = {right = [22], wide = 5, high = 12, paint = "frame"}
 timber = {apart = 9, rows = 12, low = 15, paint = "beam"}
 roof.kind = "half-hip"
@@ -635,7 +638,7 @@ chimney = {at = [0, 4], wide = 3, high = 28}
 [RES_07_20]
 like = "RES_07_11"
 views = 2
-house = {storeys = 3}
+house = {storeys = 3, windows.reveal = "black"}
 wing = {storeys = 3}
 
 [RES_07_21]
@@ -742,7 +745,7 @@ high = 6
 [RES_07_23]
 like = "RES_07_11"
 views = 2
-house = {storeys = 4}
+house = {storeys = 4, windows.reveal = "black"}
 wing = {storeys = 4}
 
 [RES_07_24]

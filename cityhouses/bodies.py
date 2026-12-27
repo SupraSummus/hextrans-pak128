@@ -19,9 +19,10 @@ from tools.threed.building_kit import add_beam
 from tools.threed.city import PX, UP
 from tools.threed.hex_synth import hash_noise01
 from tools.threed.panes import SomeLit, panes
+from tools.threed.snow import sweep
 from tools.threed.solids import Frame, add_block, add_face
 from tools.threed.special_colours import grained
-from tools.threed.textures import cloud, felt, roofing
+from tools.threed.textures import cloud, roofing
 
 RIM = 1.0
 # The centre of a pixel often falls on the edge of a window: on one side it
@@ -154,6 +155,18 @@ def sheets(fr: Frame, colour):
     return shader
 
 
+def gravel(fr: Frame, colour):
+    """A flat roof of tar and gravel, worn and stained."""
+    colour = np.array(colour, float)
+
+    def shader(wx, wy, sx, sy):
+        s, p = fr.local(wx, wy)
+        n = hash_noise01(sx.astype(np.uint32), sy.astype(np.uint32))
+        k = 0.72 + 0.32 * cloud(s, p, 8 * PX) + 0.24 * n
+        return grained(colour, k), np.ones(len(s), bool)
+    return shader
+
+
 def rafters(fr: Frame, colour, pitch, under):
     """Timbers down the slope with a batten across them here and there, over
     something of the colour `under`, or over nothing."""
@@ -204,6 +217,7 @@ class Windows:
     panes: int = 0
     lit: float = 1
     deep: float = 0
+    reveal: tuple = None
     arch: bool = False
     shutters: tuple = None
     hood: tuple = None
@@ -405,13 +419,15 @@ class Body:
         if look.roof:
             look.roof.draw(self, ring)
         else:
-            self.ends(ring, foot, self.top, self.paint, self.deck)
+            # The deck does not show before the foot of a parapet.
+            self.ends(grown(ring, -RIM / 2) if look.parapet else ring, foot,
+                      self.top, self.paint, self.deck)
 
     def ends(self, ring, h0, h1, colour, deck=None):
-        """What is under and over it, that a `deck` of felt."""
+        """What is under and over it, that a `deck` of gravel."""
         self.face([(q, h0) for q in ring], colour, (self.middle, h0 + 9))
         self.face([(q, h1) for q in ring], deck or colour,
-                  (self.middle, h1 - 9), deck and felt(self.fr, deck))
+                  (self.middle, h1 - 9), deck and gravel(self.fr, deck))
 
     def prism(self, ring, h0, h1, colour):
         for w in walls_of(ring):
@@ -426,7 +442,7 @@ class Body:
         for i, (w, v) in enumerate(zip(walls_of(ring), walls_of(inner))):
             if i in self.open:
                 continue
-            for h0, h1, c in ((self.top, top - RIM, self.paint),
+            for h0, h1, c in ((self.top - RIM, top - RIM, self.paint),
                               (top - RIM, top, colour)):
                 for q, r, behind in ((w.c, w.d, v.c), (v.c, v.d, w.c)):
                     self.face([(q, h0), (r, h0), (r, h1), (q, h1)],
@@ -521,21 +537,32 @@ class Body:
         return shader
 
     def recesses(self, i: int, wall: Wall, some: Windows) -> None:
-        """What is seen through the deep ones: the jambs, and the pane."""
+        """What is seen through the deep ones: the jambs, and the pane.  No
+        snow blows in."""
+        n = len(self.model.quads)
+        reveal = some.reveal or self.paint
+        gable = self.look.roof and i in self.look.roof.gables
         for u0, u1, low, high in some.places(i):
+            # What goes past the end of the wall or its eaves is not there.
+            u1 = min(u1, wall.length)
+            if not gable:
+                high = min(high, self.top)
+            if u0 >= u1 or low >= high:
+                continue
             pane = Wall(*(wall.point(u, some.deep) for u in (u0, u1)))
             c, d = wall.point(u0), wall.point(u1)
             for e, q, out in ((c, pane.c, u0 - 9), (d, pane.d, u1 + 9)):
                 self.face([(e, low), (q, low), (q, high), (e, high)],
-                          self.paint, (wall.point(out), low))
+                          reveal, (wall.point(out), low))
             # One on the ground lies on the floor of the body.
             for h, inside in ((low + 2 * TIE, low - 9), (high, high + 9)):
                 self.face([(q, h) for q in (c, d, pane.d, pane.c)],
-                          self.paint, (c, inside))
+                          reveal, (c, inside))
             self.face([(pane.c, low), (pane.d, low), (pane.d, high),
                        (pane.c, high)], some.glass, (pane.point(0, 9), low),
-                      self.painted(pane, some.glass, some.bars(
+                      self.painted(pane, some.pane(u0, low), some.bars(
                           0, u1 - u0, low, high)))
+        sweep(self.model, n)
 
 
 # --- Roofs -------------------------------------------------------------------
@@ -599,7 +626,7 @@ class Roof:
             flat = cut(flat, lambda q, w=w: w.depth(q) - ds[-1])
         if len(flat) > 2:
             body.face([(q, hs[-1]) for q in flat], self.colour, low,
-                      felt(body.fr, self.colour))
+                      gravel(body.fr, self.colour))
         for i in self.gables:
             self.gable(body, i, sides[i], walls_of(plan)[i], slopes, ds, hs)
         if self.trim:
@@ -717,20 +744,24 @@ def bent(kind, deep, high):
 
 def windows(body: Body, *, wide=4, low=4, high=None, floors=None, abreast=1,
             paint="glass", rim=None, shutters=None, hood=None, panes=0,
-            posts=None, lit=1, deep=0, arch=False, **sides):
+            posts=None, lit=1, deep=None, reveal=None, arch=False,
+            **sides):
     """`wide`, from `low` to `high`, in a `rim`, of `panes`
-    between `posts`; `deep` in the wall, with an `arch`, `shutters`, or a
+    between `posts`; `deep` in the wall, a pixel if the `reveal`, the sides of
+    the opening, has a paint of its own; with an `arch`, `shutters`, or a
     `hood` over them, or so many `abreast` at each place.  By night all are
     lit, or a share of them, `lit`."""
     rows = {side: [u + (i - (abreast - 1) / 2) * (wide + 1)
                    for u in at for i in range(abreast)]
             for side, at in body.rows(sides).items()}
-    rim, shutters, hood, bar = (p and body.colour(p) for p in (
-        rim, shutters, hood, panes and (posts or rim or "white")))
+    if deep is None:
+        deep = 1 if reveal else 0
+    rim, shutters, hood, bar, reveal = (p and body.colour(p) for p in (
+        rim, shutters, hood, panes and (posts or rim or "white"), reveal))
     body.look.windows.append(Windows(
         rows, [f + low for f in body.heights(floors)], wide,
         7 if high is None else high - low, body.colour(paint), rim, bar,
-        panes, lit, deep, arch, shutters, hood))
+        panes, lit, deep, reveal, arch, shutters, hood))
 
 
 def door(body: Body, *, paint="wood", low=0, high=11, wide=6, floors="ground",

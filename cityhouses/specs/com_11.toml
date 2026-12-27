@@ -396,7 +396,7 @@ plinth = 4
 high = 198
 windows = {faces = 1, wide = 21, low = 2, high = 11, rim = "rim", lit = 0.3}
 windows_ends = {faces = 1, wide = 21, low = 2, high = 3, paint = "dark_black"}
-windows_sides = {sides = 2, wide = 14, low = 2, high = 11, rim = "rim", lit = 0.3}
+windows_sides = {sides = 2, wide = 14, low = 2, high = 11, rim = "rim", lit = 0.3, reveal = "black"}
 windows_wide = {sides = 2, wide = 14, low = 2, high = 3, paint = "dark_black"}
 door = {front = [26], paint = "dark_black", wide = 4, high = 10}
 deck = "wall"

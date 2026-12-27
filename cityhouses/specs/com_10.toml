@@ -235,6 +235,7 @@ windows_side.low = 2
 windows_side.high = 14
 windows_side.rim = "silver"
 windows_side.floors = "top"
+windows_side.reveal = "black"
 windows_upper.faces = [8, 15, 24, 39, 46, 54]
 windows_upper.wide = 6
 windows_upper.low = 2

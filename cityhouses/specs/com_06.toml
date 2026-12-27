@@ -907,7 +907,7 @@ turret = {high = 117}
 storeys = 8
 high = 114
 ledge = {floors = [0, 1, 2, 3, 4, 5, 6]}
-windows = {floors = [0, 1, 2, 3, 4, 5]}
+windows = {floors = [0, 1, 2, 3, 4, 5], reveal = "black"}
 windows_sides = {floors = [0, 1, 2, 3, 4, 5]}
 windows_arch = {floors = [6]}
 
@@ -937,8 +937,8 @@ wall = [170, 95, 90]
 at = [0.5, 0.5]
 wide = 55
 high = 20
-windows = {front = [20, 34, 48], back = 4, sides = 4, low = 9, rim = "frame", panes = 1, lit = 0.3}
-windows_front = {front = [7], wide = 6, low = 2, high = 17, rim = "frame", lit = 0.3}
+windows = {front = [20, 34, 48], back = 4, sides = 4, low = 9, rim = "frame", panes = 1, lit = 0.3, reveal = "black"}
+windows_front = {front = [7], wide = 6, low = 2, high = 17, rim = "frame", lit = 0.3, reveal = "black"}
 deck = "deck"
 brick = {paint = "wall", share = 0.1}
 
@@ -947,7 +947,7 @@ at = [3, 3]
 wide = 28
 storeys = 6
 storey = 20
-windows = {all = 2, low = 12, rim = "frame", panes = 1, lit = 0.3}
+windows = {all = 2, low = 12, rim = "frame", panes = 1, lit = 0.3, reveal = "black"}
 deck = "deck"
 brick = {paint = "wall", share = 0.1}
 parapet = {paint = "wall"}
@@ -981,7 +981,7 @@ at = "back left"
 wide = 28
 storeys = 6
 storey = 20
-windows = {faces = [9, 23], sides = 2, low = 8, high = 16, rim = "stone", panes = 1, lit = 0.3}
+windows = {faces = [9, 23], sides = 2, low = 8, high = 16, rim = "stone", panes = 1, lit = 0.3, reveal = "black"}
 deck = "deck"
 brick = {paint = "olive", share = 0.1}
 vents = {at = [[-10, 0], [16, 0]], wide = 1, high = 1, paint = "wall", deep = 28.5}
@@ -1006,7 +1006,7 @@ deep = 57
 storeys = 6
 storey = 20
 paint = "olive"
-windows = {faces = 2, sides = 4, low = 10, rim = "stone", panes = 1, lit = 0.3}
+windows = {faces = 2, sides = 4, low = 10, rim = "stone", panes = 1, lit = 0.3, reveal = "black"}
 deck = "deck"
 brick = {paint = "olive", share = 0.1}
 parapet = {paint = "olive"}
@@ -1094,7 +1094,7 @@ storey = 13.2
 plinth = 6
 high = 156
 deck = "deck"
-windows = {0 = 7, wide = 2, low = 3, high = 11, paint = "pane"}
+windows = {0 = 7, wide = 2, low = 3, high = 11, paint = "pane", reveal = "black"}
 windows_back = {2 = 5, 3 = 5, wide = 3, low = 3, high = 11, paint = "pane"}
 stripe = {low = 14, paint = "rim", floors = "top"}
 
@@ -1322,7 +1322,7 @@ wide = 56
 deep = 28
 storeys = 6
 storey = 20
-windows = {faces = 4, sides = 2, low = 9, rim = "stone", panes = 1, lit = 0.3}
+windows = {faces = 4, sides = 2, low = 9, rim = "stone", panes = 1, lit = 0.3, reveal = "black"}
 door = {right = [20], paint = "felt", high = 15, rim = "stone"}
 deck = "deck"
 brick = {paint = "wall", share = 0.1}

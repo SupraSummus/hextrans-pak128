@@ -133,5 +133,5 @@ wide = 16
 deep = 14
 high = 14
 paint = "teal"
-windows = {all = 2, wide = 4, low = 5, high = 10, rim = "white"}
+windows = {all = 2, wide = 4, low = 5, high = 10, rim = "white", reveal = "black"}
 roof = {kind = "flat", paint = "slate", eaves = 2, high = 1}

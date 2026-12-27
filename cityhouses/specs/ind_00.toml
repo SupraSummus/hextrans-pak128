@@ -111,6 +111,7 @@ windows.low = 7
 windows.high = 13
 windows.panes = 2
 windows.rim = "brown"
+windows.reveal = "black"
 door_barn = {faces = 1, wide = 17, high = 15, paint = "brown", panes = 2, posts = "wall"}
 door = {sides = 1, wide = 7, high = 14, paint = "brown"}
 roof = {kind = "gable", along = "deep", high = 10, sheets = true}
@@ -294,13 +295,14 @@ windows.low = 7
 windows.high = 16
 windows.paint = "grey"
 windows.rim = "frame"
+windows.reveal = "black"
 
 [IND_00_16.wing]
 like = "house"
 at = [11, -17]
 wide = 38
 deep = 22
-windows = {front = [7, 19], sides = 2, right = 2, back = 2}
+windows = {front = [7, 19], sides = 2, right = 2, back = 2, reveal = "black"}
 windows_top.front = [32]
 windows_top.wide = 6
 windows_top.low = 7
@@ -308,6 +310,7 @@ windows_top.high = 16
 windows_top.paint = "grey"
 windows_top.rim = "frame"
 windows_top.floors = "top"
+windows_top.reveal = "black"
 door = {front = [32], paint = "frame", wide = 8, high = 13}
 
 [IND_00_16.palings]
@@ -377,7 +380,7 @@ deep = 64
 high = 22
 deck = "beam"
 pilasters = {sides = 6, faces = 4, wide = 2, paint = "beam"}
-windows = {faces = 3, sides = 5, wide = 3, low = 4, high = 10}
+windows = {faces = 3, sides = 5, wide = 3, low = 4, high = 10, reveal = "black"}
 stripe = {low = 12, high = 14, paint = "beam"}
 ledge = {low = 20, high = 2, paint = "beam"}
 
@@ -388,7 +391,7 @@ deep = 62
 high = 12
 on = "house"
 deck = "beam"
-windows = {faces = 3, sides = 5, wide = 3, low = 2, high = 7}
+windows = {faces = 3, sides = 5, wide = 3, low = 2, high = 7, reveal = "black"}
 ledge = {low = 10, high = 2, paint = "beam"}
 
 [IND_00_20.top]
@@ -445,7 +448,7 @@ storeys = 2
 storey = 17.5
 deck = "deck"
 brick = {paint = "mortar", share = 0.3}
-windows = {faces = 2, sides = 3, low = 6, high = 12, paint = "grey", rim = "rim"}
+windows = {faces = 2, sides = 3, low = 6, high = 12, paint = "grey", rim = "rim", reveal = "black"}
 parapet = {paint = "wall", high = 2}
 
 [IND_00_21.silo]
@@ -495,6 +498,7 @@ windows.wide = 2
 windows.low = 4
 windows.high = 10
 windows.floors = "upper"
+windows.reveal = "black"
 door = {sides = 1, wide = 7, high = 12, paint = "dark"}
 stripe = {low = 14, high = 15, paint = "beam", floors = [0, 1]}
 roof = {kind = "gable", high = 9, eaves = 3}
@@ -562,8 +566,8 @@ storey = 25
 plinth = 4
 high = 55
 brick = {paint = "soot", share = 0.4}
-windows = {all = 3, wide = 8, low = 1, high = 15, panes = 4, posts = [150, 145, 165], lit = 0.4}
-windows_top = {all = 3, wide = 8, low = 18, high = 22, paint = "lilac", rim = "yellow", lit = 0.4}
+windows = {all = 3, wide = 8, low = 1, high = 15, panes = 4, posts = [150, 145, 165], lit = 0.4, reveal = "black"}
+windows_top = {all = 3, wide = 8, low = 18, high = 22, paint = "lilac", rim = "yellow", lit = 0.4, reveal = "black"}
 
 [IND_00_28.top]
 at = [13, 0]

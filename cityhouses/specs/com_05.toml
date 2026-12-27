@@ -91,7 +91,7 @@ at = [3.5, -5]
 wide = 45
 deep = 34
 high = 22
-windows_ends = {faces = [9, 22, 35], wide = 12, low = 5, high = 15}
+windows_ends = {faces = [9, 22, 35], wide = 12, low = 5, high = 15, reveal = "black"}
 door = {faces = [16, 28], paint = "steel", wide = 1.4, high = 13}
 windows_wide = {faces = 1, wide = 8, low = 2, high = 11, paint = "steel"}
 windows_square = {faces = 1, wide = 6, low = 2, high = 10}
@@ -438,7 +438,7 @@ foot = 13
 storeys = 2
 storey = 12
 deck = "deck"
-windows = {faces = 4, wide = 12, low = 1, high = 11, lit = 0.3}
+windows = {faces = 4, wide = 12, low = 1, high = 11, lit = 0.3, reveal = "black"}
 windows_ledge = {front = 1, wide = 56, low = -1, high = 1, paint = "silver"}
 balconies = {front = 1, wide = 56, out = 1, low = 1, high = 5, apart = 3, paint = "iron"}
 windows_sides.right = [8, 28, 48]
@@ -473,7 +473,7 @@ deep = 27
 storeys = 2
 storey = 14
 stripe = {low = 0, high = 10, paint = "brick", floors = "ground"}
-windows = {sides = 2, wide = 5, low = 3, high = 10, paint = "pane", rim = "slabs"}
+windows = {sides = 2, wide = 5, low = 3, high = 10, paint = "pane", rim = "slabs", reveal = "black"}
 windows_gable = {faces = 1, wide = 8, low = 2, high = 10, paint = "pane", floors = "top"}
 roof = {kind = "gable", high = 16, eaves = 2.5}
 
@@ -482,7 +482,7 @@ at = [-9, 5]
 wide = 22
 deep = 26
 high = 27
-windows = {faces = 2, wide = 6, low = 13, high = 22, paint = "pane", rim = "slabs"}
+windows = {faces = 2, wide = 6, low = 13, high = 22, paint = "pane", rim = "slabs", reveal = "black"}
 roof = {kind = "gable", high = 24}
 
 [COM_05_13.annex]
@@ -499,6 +499,7 @@ windows.high = 12
 windows.paint = "pane"
 windows.panes = 3
 windows.posts = "iron"
+windows.reveal = "black"
 windows_sign = {faces = 1, low = 14, high = 17, paint = "red"}
 roof = {kind = "gable", along = "deep", high = 7, paint = "steel"}
 
@@ -751,7 +752,8 @@ windows.low = 4
 windows.high = 12
 windows.rim = "rim"
 windows.lit = 0.4
-windows_middle = {faces = 1, wide = 6, low = 4, high = 12, rim = "rim", floors = [1], lit = 0.4}
+windows.reveal = "black"
+windows_middle = {faces = 1, wide = 6, low = 4, high = 12, rim = "rim", floors = [1], lit = 0.4, reveal = "black"}
 windows_shield = {front = 1, wide = 12, low = 3, high = 15, paint = "sky", floors = "top"}
 windows_cross = {front = 1, wide = 3, low = 4, high = 14, paint = "red", floors = "top"}
 windows_cross_bar = {front = 1, wide = 9, low = 7, high = 10, paint = "red", floors = "top"}
@@ -881,6 +883,7 @@ windows_rooms.low = 3
 windows_rooms.high = 10
 windows_rooms.paint = "pane"
 windows_rooms.rim = "frame"
+windows_rooms.reveal = "black"
 door = {sides = 1, wide = 8, high = 14, paint = "tan"}
 windows_poster = {faces = [14], wide = 21, low = 6, high = 51, paint = "cream", floors = "ground"}
 windows_bull = {faces = [14], wide = 15, low = 13, high = 47, paint = "yellow", floors = "ground"}

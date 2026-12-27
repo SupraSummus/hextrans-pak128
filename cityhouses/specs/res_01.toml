@@ -126,13 +126,14 @@ plinth = [175, 130, 70]
 [RES_01_03.house]
 at = [8.5, 8]
 deep = 40
-windows = {right = 1, left = [8, 34], faces = [6, 18, 40], rim = "step", shutters = false}
+windows = {right = 1, left = [8, 34], faces = [6, 18, 40], rim = "step", shutters = false, reveal = "black"}
 windows_square.right = [8, 34]
 windows_square.left = 1
 windows_square.rim = "step"
 windows_square.front = false
 windows_square.back = false
 windows_square.shutters = false
+windows_square.reveal = "black"
 door = {front = [28]}
 ledge = {paint = "plinth", low = 0, high = 3}
 
@@ -167,7 +168,7 @@ roof = {kind = "shed", side = "right", slope = [[27, 16]]}
 [RES_01_05]
 path = {at = [[-24, 21], [8, 22]], wide = 7, deep = 20}
 shrub = {at = [[-10, 11], [22, 11]], high = 8, wide = 14, deep = 5}
-house_red = {like = "house", at = [17, -8], paint = "red", windows = {shutters = "tan"}}
+house_red = {like = "house", at = [17, -8], paint = "red", windows = {shutters = "tan", reveal = "black"}}
 
 [RES_01_05.paints]
 glass = "grey"
@@ -230,7 +231,7 @@ like = "house"
 at = [8, -12]
 wide = 44
 deep = 28
-windows = {faces = [22, 37], sides = 1}
+windows = {faces = [22, 37], sides = 1, reveal = "black"}
 roof = {along = false}
 
 [RES_01_10]
@@ -262,6 +263,7 @@ windows.high = 14
 windows.rim = "frame"
 windows.panes = 1
 windows.shutters = "tan"
+windows.reveal = "black"
 windows_square.back = [9, 21]
 windows_square.left = [11, 23, 41, 53]
 windows_square.low = 10
@@ -287,6 +289,7 @@ windows.high = 16
 windows.rim = "frame"
 windows.panes = 1
 windows.shutters = "tan"
+windows.reveal = "black"
 roof = {high = 8}
 gable = {paint = "attic"}
 ledge = {paint = "plinth", low = 0, high = 3}
@@ -307,7 +310,7 @@ at = [[3, 17], [3, -16.5]]
 wide = 54
 deep = 22
 high = 18
-windows = {right = [17], faces = 3, low = 7, high = 15, rim = "frame"}
+windows = {right = [17], faces = 3, low = 7, high = 15, rim = "frame", reveal = "black"}
 door = {right = [7], paint = "moss", high = 15, rim = "frame"}
 roof = {slope = [[4, 4], [10.5, 6]]}
 stripe = {paint = "olive", low = 3, high = 4}
@@ -544,7 +547,7 @@ on = "head"
 
 [RES_01_19]
 like = "RES_00_29"
-house = {storeys = 2}
+house = {storeys = 2, windows.reveal = "black"}
 
 [RES_01_21]
 like = "RES_00_21"
@@ -584,8 +587,8 @@ at = [-12.5, -7.5]
 wide = 37
 deep = 47
 high = 49
-windows = {faces = [12, 35], low = 18, high = 26, rim = "rim"}
-windows_attic = {faces = [15, 28], low = 44, high = 52, rim = "rim"}
+windows = {faces = [12, 35], low = 18, high = 26, rim = "rim", reveal = "black"}
+windows_attic = {faces = [15, 28], low = 44, high = 52, rim = "rim", reveal = "black"}
 windows_porch = {faces = [24], wide = 14, low = 0, high = 26, paint = "rim", arch = true}
 door = {faces = [24], paint = "door", wide = 7, high = 19, arch = true}
 roof = {along = "deep", high = 19}
@@ -596,7 +599,7 @@ at = [19, -7.5]
 wide = 26
 deep = 47
 high = 25
-windows = {faces = 1, sides = 2, low = 11, high = 19, rim = "rim"}
+windows = {faces = 1, sides = 2, low = 11, high = 19, rim = "rim", reveal = "black"}
 roof.kind = "shed"
 roof.side = "right"
 roof.high = 25
@@ -655,8 +658,8 @@ wide = 62
 deep = 42
 storeys = 3
 high = 49
-windows = {faces = [6, 18, 44, 56], sides = false}
-windows_top = {floors = "upper"}
+windows = {faces = [6, 18, 44, 56], sides = false, reveal = "black"}
+windows_top = {floors = "upper", reveal = "black"}
 door = {front = 1, paint = "moss"}
 roof = {sheets = false}
 windows_sides = false
@@ -749,6 +752,7 @@ windows.high = 10
 windows.rim = "rim"
 windows.shutters = "dark_black"
 windows.lit = 0.3
+windows.reveal = "black"
 windows_ground.right = 1
 windows_ground.wide = 6
 windows_ground.low = -7
@@ -756,6 +760,7 @@ windows_ground.high = 7
 windows_ground.paint = "grey"
 windows_ground.floors = "ground"
 windows_ground.lit = 0.3
+windows_ground.reveal = "black"
 roof = {high = 10}
 brick = {paint = "khaki", share = 0.1}
 
@@ -1012,6 +1017,7 @@ windows.wide = 3
 windows.low = 4
 windows.high = 11
 windows.floors = "upper"
+windows.reveal = "black"
 windows_ground.faces = [8, 42]
 windows_ground.sides = 2
 windows_ground.wide = 6
@@ -1021,8 +1027,9 @@ windows_ground.rim = "stone"
 windows_ground.panes = 2
 windows_ground.posts = "dark"
 windows_ground.floors = "ground"
+windows_ground.reveal = "black"
 door = {faces = 1, paint = "black", wide = 10, high = 18, arch = true}
-windows_attic = {faces = [14, 22, 28, 36], low = 26, high = 35, rim = "dark", floors = "top"}
+windows_attic = {faces = [14, 22, 28, 36], low = 26, high = 35, rim = "dark", floors = "top", reveal = "black"}
 windows_top = {faces = 1, low = 48, high = 56, rim = "dark", floors = "top"}
 stripe = {paint = "base", low = 0, high = 22, floors = "ground"}
 ledge = {paint = "base", out = 2, low = -1, floors = "upper"}
@@ -1035,7 +1042,7 @@ at = [1, 5]
 wide = 50
 deep = 34
 high = 0
-windows = {sides = [14, 20], low = 6, high = 15, rim = "dark"}
+windows = {sides = [14, 20], low = 6, high = 15, rim = "dark", reveal = "black"}
 roof = {slope = [[1.5, 9], [4, 18], [8, 27], [12, 31], [17, 33]]}
 on = "house"
 
