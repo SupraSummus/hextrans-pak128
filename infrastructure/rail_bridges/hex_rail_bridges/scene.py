@@ -32,20 +32,20 @@ def timber(params, half_w=0.165):
                      start=end, ramp=end, pillar=(bents,))
 
 
-def steel(name, params, girder, pier, start=None, ramp=(), high=None):
+def steel(name, params, girder, piers, start=None, ramp=(), high=None):
     """An open deck with a `girder` on the spans and, as `start` if that is
     another, on the first tile, or `high` on a high one; a ramp stands on
     stilts."""
     deck = open_deck(params)
     return br.Bridge(
         name, span=deck.plus(girder),
-        start=deck.plus(start or girder, pier),
-        ramp=deck.plus(vd.Stilts(STEEL), *ramp, pier), pillar=(pier,),
+        start=deck.plus(start or girder, *piers),
+        ramp=deck.plus(vd.Stilts(STEEL), *ramp, *piers), pillar=piers,
         high=high and deck.plus(high))
 
 
-def wall(stone, across=0.188):
-    return vd.Pier((0.063, across), stone)
+def pier(stone, across=0.188):
+    return vd.Pier((0.063, across), stone),
 
 
 def concrete(speed):
@@ -76,13 +76,14 @@ SIDE_GIRDER = replace(GIRDER, bottom=-0.04, top=0.13, tied=False)
 BRIDGES = (
     timber(rp.RAIL_060),
     steel("rail_060b_bridge", rp.RAIL_060, GIRDER,
-          vd.Towers(0.125, 0.06, STEEL, apart=0.5)),
-    steel("rail_080_bridge", rp.RAIL_080, GIRDER, wall(RUBBLE),
+          (vd.Towers(0.125, 0.06, STEEL, apart=0.5),)),
+    steel("rail_080_bridge", rp.RAIL_080, GIRDER, pier(RUBBLE),
           high=DEEP_GIRDER),
-    steel("rail_080b_bridge", rp.RAIL_080B, SIDE_GIRDER, wall(CONCRETE)),
-    steel("rail_100_bridge", rp.RAIL_100, TILE_TRUSS, wall(BRICK)),
+    steel("rail_080b_bridge", rp.RAIL_080B, SIDE_GIRDER, pier(CONCRETE)),
+    steel("rail_100_bridge", rp.RAIL_100, TILE_TRUSS,
+          br.wall(0.063, 0.188, BRICK)),
     # One truss from end to end, the bar that leans up to it on the ramp.
-    steel("rail_120b_bridge", rp.RAIL_120B, TRUSS, wall(CONCRETE, 0.094),
+    steel("rail_120b_bridge", rp.RAIL_120B, TRUSS, pier(CONCRETE, 0.094),
           start=replace(TRUSS, full=(1, None)),
           ramp=(replace(TRUSS, full=(-1, None), braced=False,
                         tied=True),)),
