@@ -519,19 +519,26 @@ def globes(k):
 
 
 def cars(k):
-    """On a deck `low`, at each of `at`, `long`, their paints by turns."""
+    """On a deck `low`, at each of `at`, `long`, their paints by turns: a body
+    on wheels, and a cabin of glass that slopes before and behind its roof."""
     low, half, wide = k["low"], k["long"] / 2, 0.7 * k["wide"]
-    return [part for i, s in enumerate(k["at"]) for part in (
-        *(box("tyre", s + way * 0.6 * half - 1.2, s + way * 0.6 * half + 1.2,
-              wide + 0.1, low, low + 2.2) for way in (-1, 1)),
-        *shell({"from": s - half, "to": s + half, "wide": wide,
-                "low": low + 1, "high": low + 3.2,
-                "paint": k["paint"][i % len(k["paint"])]}),
-        *shell({"from": s - 0.8 * half, "to": s + 0.5 * half,
-                "wide": wide - 1, "low": low + 3.2, "high": low + 5.4,
-                "nose": [0.4 * half, 1, 0], "tail": [0.3 * half, 1, 0],
-                "paint": "glass",
-                "roof": k["paint"][i % len(k["paint"])]}))]
+    out = []
+    for i, s in enumerate(k["at"]):
+        paint, cabin = k["paint"][i % len(k["paint"])], {
+            "from": s - 0.8 * half, "to": s + 0.5 * half, "wide": wide - 1}
+        nose, tail = 0.35 * half, 0.25 * half
+        out += [
+            *(box("tyre", s + way * 0.6 * half - 1.2,
+                  s + way * 0.6 * half + 1.2, wide + 0.1, low, low + 2)
+              for way in (-1, 1)),
+            *shell({"from": s - half, "to": s + half, "wide": wide,
+                    "low": low + 0.8, "high": low + 2.8, "paint": paint}),
+            *shell(cabin | {"low": low + 2.8, "high": low + 4.6,
+                            "nose": [nose, 1, 0], "tail": [tail, 1, 0],
+                            "paint": k.get("glass", "glass")}),
+            box(paint, cabin["from"] + tail, cabin["to"] - nose, wide - 1,
+                low + 4.6, low + 4.6 + LAYER)]
+    return out
 
 
 def ways(k):
