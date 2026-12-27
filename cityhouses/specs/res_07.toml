@@ -551,7 +551,6 @@ roof = {high = 17}
 like = "RES_07_11"
 views = 2
 house = {storeys = 2, windows.reveal = "black"}
-wing = {storeys = 2}
 
 [RES_07_16]
 panel = {at = ["back right", "front right"], wide = 33, deep = 2, high = 6, paint = "pale_grey"}
@@ -639,7 +638,6 @@ chimney = {at = [0, 4], wide = 3, high = 28}
 like = "RES_07_11"
 views = 2
 house = {storeys = 3, windows.reveal = "black"}
-wing = {storeys = 3}
 
 [RES_07_21]
 path = {at = "front right", wide = 60, deep = 54}
@@ -746,7 +744,6 @@ high = 6
 like = "RES_07_11"
 views = 2
 house = {storeys = 4, windows.reveal = "black"}
-wing = {storeys = 4}
 
 [RES_07_24]
 ground = "cobbles"
@@ -854,7 +851,7 @@ chimney = {at = [6, 5]}
 like = "RES_05_56"
 views = 4
 house = {at = [-18, -8], storeys = 5}
-tower = {at = [18, 8], storeys = 5}
+tower = {at = [18, 8]}
 aerial = {at = [-25.5, 7]}
 aerial_back = {at = [23.5, -9]}
 step = {at = [-18, 14]}
@@ -863,7 +860,7 @@ step = {at = [-18, 14]}
 like = "RES_05_56"
 views = 4
 house = {at = [-18, -8], storeys = 7}
-tower = {at = [18, 8], storeys = 7}
+tower = {at = [18, 8]}
 aerial = {at = [-25.5, 7]}
 aerial_back = {at = [23.5, -9]}
 step = {at = [-18, 14]}

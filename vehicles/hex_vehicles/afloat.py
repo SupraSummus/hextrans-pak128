@@ -7,7 +7,7 @@
 
 The first word of a part's name says its kind, if `kind` does not.
 A part stands `on` another, or on the deck of the `hull` if it does not say,
-and counts its heights from the top of that one; `on = false` from the water.
+and counts its heights from the top of that one; `on = "water"` from the water.
 What stands in rows follows the sheer of the deck, all else is level.
 A ship with a load `sinks` by so much.  What `faces` the camera is a picture
 and not a ship.
@@ -474,7 +474,7 @@ def foot(spec, k, s):
     """How high over the water the part `k` counts its heights from, at
     `s`."""
     name = k.get("on", "hull")
-    return top(spec, name, s) if name and name in spec else 0
+    return top(spec, name, s) if name in spec else 0
 
 
 def top(spec, name, s):

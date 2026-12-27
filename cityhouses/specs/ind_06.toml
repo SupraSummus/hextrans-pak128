@@ -402,7 +402,7 @@ chimney = {at = [2, -8], high = 14, wide = 3, paint = "brown"}
 ground = "cobbles"
 yard = {wide = 54, deep = 54, paint = "slabs"}
 lamps = {at = [[-13, 30], [24, 32], [26, 6], [0, -24]], high = 16}
-silo = {at = [6, 18], wide = 10, high = 28, roof = 0.12, paint = "cream"}
+silo = {at = [6, 18], wide = 10, high = 28, roof = 0.12, ladder = true, paint = "cream"}
 silo_low = {like = "silo", at = [-14, 20], high = 22}
 silo_grey = {like = "silo", at = [[-9, 1], [-9, -8]], high = 27, paint = "khaki"}
 silo_back = {like = "silo", at = [-8, -23], wide = 12, high = 37, paint = "khaki"}
@@ -473,7 +473,6 @@ at = [[-25, -25], [-14, -26], [-25, -14]]
 wide = 12
 high = 24
 paint = "teal"
-ladder = false
 roof = 0.37
 
 [IND_06_14]
@@ -606,7 +605,6 @@ deep = 62
 high = 32
 windows.right = [21, 26, 45, 50, 56]
 windows.left = 5
-windows.front = false
 windows.wide = 3
 windows.low = 19
 windows.high = 26
@@ -877,7 +875,7 @@ ladder = {at = [[34, 13], [34, 17]]}
 rungs = {at = [34, 15]}
 stack = {at = [29, 19], foot = 39, high = 39, wide = 6}
 house = {storeys = 4}
-tower = {storeys = 4, at = [15, -14]}
+tower = {at = [15, -14]}
 annex = {at = [26, 10], deep = 24}
 
 [IND_06_34]
@@ -948,7 +946,6 @@ stain = {by = 0.5}
 [IND_06_43]
 like = "IND_06_31"
 annex = {storeys = 6, windows = {floors = [0, 1, 2, 3, 4]}}
-front = {storeys = 6, windows = {floors = [0, 1, 2, 3, 4]}}
 house = {storeys = 7, windows = {floors = [0, 1, 2, 3, 4, 5]}}
 
 [IND_06_44]
@@ -958,7 +955,6 @@ paints = {front = [170, 45, 25], burnt_front = [135, 60, 30]}
 [IND_06_45]
 like = "IND_05_29"
 house = {storeys = 6, high = 101, deck = "rail"}
-wing = {storeys = 6, high = 101, deck = "rail"}
 dish = {at = [[-20, -18], [-18, 8], [6, -14]], wide = 6, on = "house"}
 aerial = {at = [-26, -20], high = 16, on = "house"}
 flue = {at = [[-18, -5], [-5, -16]], high = 3, cowl = false}
@@ -1116,7 +1112,7 @@ like = "IND_05_29"
 barrier = false
 annex = false
 paints = {wall = [10, 70, 70], mortar = [10, 50, 50]}
-wing = {storeys = 7, storey = 17.9, high = 129, windows = {front = 3, rim = false, wide = 6}}
+wing = {windows = {front = 3}}
 flue = {at = [[11, -25], [25, -25]], high = 15, on = "wing"}
 vent = {at = [-17, 6], on = "house"}
 dish = {at = [3, -12], wide = 6, on = "wing"}

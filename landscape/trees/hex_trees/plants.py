@@ -55,7 +55,7 @@ from pathlib import Path
 import numpy as np
 
 from tools.threed.hex_synth import HEX_ELEV
-from tools.threed.named import described, merged
+from tools.threed.named import described, merged, whole
 from tools.threed.render import (
     ELEV, HEX_SUN_DIR, PIXELS_PER_UNIT, SpriteCamera)
 from tools.threed.sprite_kit import Body
@@ -500,10 +500,13 @@ def names() -> list[str]:
     return [name for name in written() if name[-3:].isdigit()]
 
 
-def spec_of(name: str, age: int) -> dict:
-    """What is said of the tree `name` at that `age`."""
-    tree = described(name, written())
-    return merged(tree, tree.get(AGES[age], {}))
+def spec_of(name: str, age: int, *more: str) -> dict:
+    """What is said of the tree `name` at that `age`, and in `more` of its
+    states, "bare"."""
+    tree = whole(name, written())
+    for state in (AGES[age], *more):
+        tree = merged(tree, tree.get(state) or {})
+    return described(name, {name: tree})
 
 
 def looks(name: str) -> list[list[str]]:
@@ -520,9 +523,7 @@ def height(name: str, age: int) -> float:
 
 
 def grow(name: str, age: int, look: str) -> Body:
-    spec = spec_of(name, age)
-    if look.startswith("bare"):
-        spec = merged(spec, spec.get("bare", {}))
+    spec = spec_of(name, age, *["bare"] * look.startswith("bare"))
     heights = spec["heights"]
     body = Tree(name, spec, heights[age], max(heights), look).m
     if "fallen" in spec:

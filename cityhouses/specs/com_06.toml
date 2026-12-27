@@ -625,8 +625,6 @@ piers = {at = [[-24, 24], [-3, 24], [12, 24], [24, 24], [24, -4], [24, -24]], hi
 dish = {at = [[-21, -13], [-21, -8]], foot = 59}
 vent = false
 house = {foot = 11, storeys = 4, stain = {}}
-wing_left = {foot = 11, storeys = 4, stain = {}}
-wing_right = {foot = 11, storeys = 4, stain = {}}
 stairs = {kind = "body", at = [-6, -23.5], wide = 10, deep = 13, high = 70, stain = {}}
 
 [COM_06_22.fans]
@@ -864,7 +862,7 @@ balconies = {front = 1, wide = 26, high = 6, out = 2, paint = "red", floors = "u
 
 [COM_06_32.upper]
 like = "house"
-at = [2, 1]
+storeys = 5
 wide = 62
 deep = 48
 paint = "green"
@@ -916,8 +914,6 @@ fans = false
 dish = {at = [[-14, 12], [-17, 5], [-7, 9], [-9, 2]], foot = 119, wide = 6}
 vent = {at = [-19, -10], foot = 119, wide = 11, high = 3}
 house = {storeys = 9}
-wing_left = {storeys = 9}
-wing_right = {storeys = 9}
 stairs = {high = 130}
 
 [COM_06_36]
@@ -1036,8 +1032,6 @@ cypress = false
 piers = {high = 14}
 dish = {at = [-14, 13], foot = 132, facing = 45, wide = 6}
 house = {foot = 14, storeys = 10, storey = 11.8}
-wing_left = {foot = 14, storeys = 10, storey = 11.8}
-wing_right = {foot = 14, storeys = 10, storey = 11.8}
 stairs = {high = 143}
 fans = {at = [[-3, 8], [-3, -4], [6, -4], [6, 7]]}
 
@@ -1308,8 +1302,6 @@ paints = {wall = [185, 128, 100], glass = [70, 82, 92]}
 dish = {at = [[-14, 13], [16, -2], [-21, -19]], foot = 156, wide = 6}
 cypress = {at = [[-10, 31], [2, 31], [14, 31]], high = 15}
 house = {storeys = 12}
-wing_left = {storeys = 12}
-wing_right = {storeys = 12}
 stairs = {high = 167}
 
 [COM_06_49]
@@ -1463,7 +1455,6 @@ roof = [105, 95, 85]
 brown = [135, 110, 75]
 
 [COM_06_54.upper]
-storey = 11
 high = 57
 brick = false
 windows = {front = [6, 15, 25, 31, 37, 47, 56], rim = "wine"}
@@ -1547,6 +1538,4 @@ like = "COM_06_39"
 fans = {at = [[6, 10], [6, 1], [6, -8], [13, 14], [13, 5], [13, -4]]}
 dish = {foot = 191}
 house = {storeys = 15}
-wing_left = {storeys = 15}
-wing_right = {storeys = 15}
 stairs = {high = 202}

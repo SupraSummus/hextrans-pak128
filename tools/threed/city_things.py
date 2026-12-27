@@ -324,7 +324,7 @@ def vent(model, fr: Frame, at, z, *, wide, high, paint=(150, 150, 166),
 
 
 def silo(model, fr: Frame, at, z, *, wide, high, paint, stain=None, roof=0.3,
-         bands=2, ladder=True, cap=None):
+         bands=2, ladder=False, cap=None):
     """An upright steel tank of rolled plates, `stain` the rust that runs
     down from its rim, `cap` the paint of its roof."""
     r = wide / 2

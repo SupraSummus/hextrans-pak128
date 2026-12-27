@@ -322,7 +322,7 @@ paint = "pale"
 
 [IND_00_17]
 ground = "cobbles"
-silo = {at = [5, 9], wide = 27, high = 12, paint = "steel", bands = 1, roof = 0.07, on = "house"}
+silo = {at = [5, 9], wide = 27, high = 12, paint = "steel", ladder = true, bands = 1, roof = 0.07, on = "house"}
 chimney = {at = [4, -24], wide = 8, high = 83, paint = "red"}
 boulder = {at = [19, -20], wide = 13, deep = 13, high = 6, paint = "iron", top = "iron"}
 palings = {at = [[6, -30], [30, -30]], ends = [[30, -30], [30, -10]], high = 10, paint = "pale"}
@@ -458,6 +458,7 @@ wide = 13
 high = 38
 paint = "steel"
 roof = 0.07
+ladder = true
 
 [IND_00_21.piping]
 at = [-21, -20]

@@ -1209,13 +1209,12 @@ roof = {gables = ["back"], dormers = {right = [26, 44], front = false}}
 [RES_01_39]
 like = "RES_01_33"
 house = {storeys = 4}
-wing = {storeys = 4, ledge = {floors = [0, 1, 2]}}
+wing = {ledge = {floors = [0, 1, 2]}}
 
 [RES_01_41]
 like = "RES_01_31"
 cypress = {at = [30, 30]}
 house = {storeys = 5}
-wing = {storeys = 5}
 
 [RES_01_45]
 ground = "cobbles"
@@ -1290,7 +1289,6 @@ house = {storeys = 6, high = 135}
 [RES_01_49]
 like = "RES_01_38"
 house = {storeys = 7}
-wing = {storeys = 7}
 
 [RES_01_50]
 ground = "cobbles"

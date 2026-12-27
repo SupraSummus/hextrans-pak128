@@ -756,10 +756,7 @@ rail = {paint = "black"}
 [RES_10_30]
 like = "RES_10_25"
 tower = {storeys = 6}
-tower_front = {storeys = 6}
-tower_back = {storeys = 6}
-tower_right = {storeys = 6, windows.reveal = "black"}
-house = {storeys = 6}
+tower_right = {windows.reveal = "black"}
 
 [RES_10_45]
 like = "RES_09_45"

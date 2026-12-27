@@ -46,7 +46,7 @@ shrub = false
 paints = {wall = [150, 45, 45], red = [130, 155, 170]}
 path = {at = [[-24, 21], [9, 29]], deep = 12}
 house = {at = [-15, -8], wide = 30, windows = {shutters = "tan", reveal = "black"}}
-house_red = {at = [15, 8], wide = 30, windows = {shutters = "black"}}
+house_red = {at = [15, 8], windows = {shutters = "black"}}
 
 [RES_02_09]
 ground = "grass"

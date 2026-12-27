@@ -107,4 +107,4 @@ house_bridge = {from = 17, to = 31, wide = 19, low = 11, tall = 6.6, every = 3, 
 teal = {from = 15, to = 33, wide = 22, low = 17.6, high = 21, tail = [2, 1, 0.5], nose = [5, 1, 0.3]}
 funnels = {on = "house", at = [0], long = 8, broad = 8, high = 5, bands = [[2, 3]], band = "hull", cap = 1}
 masts = {on = "house", at = [6], high = 20, arms = [[17, 5]]}
-derricks_grey = {on = false, at = [39.5], apart = 25, high = 17, thick = 3}
+derricks_grey = {on = "water", at = [39.5], apart = 25, high = 17, thick = 3}

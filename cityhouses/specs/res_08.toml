@@ -239,7 +239,6 @@ like = "RES_07_11"
 views = 2
 paints = {wall = [240, 228, 215]}
 house = {storeys = 2, windows.reveal = "black"}
-wing = {storeys = 2}
 
 [RES_08_16]
 ground = "grass"
@@ -304,14 +303,12 @@ like = "RES_07_11"
 views = 2
 paints = {wall = [230, 218, 205]}
 house = {storeys = 3, windows.reveal = "black"}
-wing = {storeys = 3}
 
 [RES_08_20]
 like = "RES_07_11"
 views = 2
 paints = {wall = [240, 228, 215]}
 house = {storeys = 4, windows.reveal = "black"}
-wing = {storeys = 4}
 
 [RES_08_21]
 ground = "cobbles"
@@ -491,7 +488,7 @@ like = "RES_05_56"
 views = 4
 paints = {wall = [160, 160, 165], pale_grey = [175, 125, 105]}
 house = {storeys = 5, balconies = {paint = "wall", apart = false}}
-tower = {storeys = 5, balconies = {paint = "rail", apart = 2}}
+tower = {balconies = {paint = "rail", apart = 2}}
 
 [RES_08_43]
 like = "RES_06_34"
@@ -597,7 +594,7 @@ like = "RES_05_56"
 views = 4
 paints = {wall = [160, 160, 165], pale_grey = [175, 125, 105]}
 house = {storeys = 7, balconies = {paint = "wall", apart = false}}
-tower = {storeys = 7, balconies = {paint = "rail", apart = 2}}
+tower = {balconies = {paint = "rail", apart = 2}}
 
 [RES_08_56]
 like = "RES_05_56"

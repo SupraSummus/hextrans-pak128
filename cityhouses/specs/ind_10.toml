@@ -490,7 +490,6 @@ like = "IND_12_16"
 dish = {foot = 58}
 flue = {foot = 52}
 house = {storeys = 3}
-wing = {storeys = 3}
 
 [IND_10_24]
 like = "IND_10_23"
