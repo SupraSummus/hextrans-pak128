@@ -14,11 +14,12 @@ import itertools
 from tools.threed.building_kit import ground
 from tools.threed.laid import blocks
 from tools.threed.plot import fence, limb
-from tools.threed.props import along, person, pitched, plot_of, shade, shrub
+from tools.threed.props import (
+    along, fir, person, pitched, plot_of, shade, shrub)
 from tools.threed.render import Model
 from tools.threed.solids import add_block
 from tools.threed.textures import render_coat, yard
-from tools.threed.trees import MOUND, SKIRTS, SPINDLE, forked, tree
+from tools.threed.trees import MOUND, SPINDLE, forked, tree
 
 from .pools import pools
 
@@ -97,11 +98,11 @@ TREES = (
     (dense, dict(colour=(70, 118, 80), outline=MOUND, foot=0.08), (
         (-1.0, -1.59, 0.54, 0.21), (-0.84, 3.33, 0.91, 0.22),
         (-0.43, 3.48, 0.59, 0.21))),
-    (dense, dict(colour=(22, 98, 24), outline=SKIRTS, foot=0.06, evergreen=True), (
+    (fir, dict(colour=(22, 98, 24), foot=0.06), (
         (-1.02, -0.93, 0.68, 0.2), (0.91, -1.02, 0.59, 0.15),
         (1.02, 0.91, 0.67, 0.2), (-1.02, 1.32, 0.68, 0.21),
         (0.81, 2.12, 0.61, 0.2))),
-    (dense, dict(colour=(50, 60, 18), outline=SKIRTS, foot=0.05, evergreen=True), (
+    (fir, dict(colour=(50, 60, 18), foot=0.05), (
         (0.34, -2.56, 0.88, 0.28),)),
     (forked, dict(colour=(44, 110, 62)), (
         (-0.24, -1.45, 0.92, 0.27), (-0.19, 2.19, 1.35, 0.39))),

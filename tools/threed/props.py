@@ -302,7 +302,7 @@ def cypress(model, fr: Frame, s, p, h, *, r, colour=(58, 164, 24), z=0.0):
          evergreen=True)
 
 
-def fir(model, fr: Frame, s, p, h, *, r=None, colour=None, seed=0, z=0.0,
+def fir(model, fr: Frame, s, p, h, r=None, colour=None, *, seed=0, z=0.0,
         foot=0.1):
     """A conifer, about `r` round, its trunk bare up to `foot` of its
     height: light ragged skirts before a dark inside."""
