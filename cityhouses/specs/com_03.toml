@@ -9,7 +9,7 @@ cobbles = [110, 110, 105]
 wall = [165, 122, 78]
 timber = [115, 62, 38]
 stone = [140, 130, 125]
-roof = [112, 122, 132]
+roof = [134, 141, 144]
 awning = [150, 85, 60]
 glass = "grey"
 
@@ -47,7 +47,7 @@ aerial = {kind = "post", at = [14, -15], wide = 2, foot = 107, high = 16, paint 
 cobbles = [150, 150, 150]
 wall = [186, 181, 166]
 white = [208, 203, 188]
-roof = [130, 28, 32]
+roof = [115, 30, 40]
 red = [210, 45, 30]
 leaves = [50, 120, 25]
 glass = [85, 125, 160]

@@ -86,6 +86,7 @@ steps = {at = [5, 3], wide = 12, deep = 5, side = "left", high = 13, paint = "sl
 piers_porch = {kind = "post", at = [[-2, 14], [-2, 26]], wide = 4, high = 38, paint = "wall"}
 
 [IND_11_57.paints]
+tar = [57, 57, 57]
 wall = [180, 95, 10]
 burnt = [165, 85, 10]
 glass = [178, 210, 250]
@@ -116,7 +117,7 @@ wide = 24
 high = 16
 on = "tower"
 paint = "black"
-deck = "felt"
+deck = "tar"
 laid = "smooth"
 cut = {"front right" = 6}
 windows = {front = [12], right = 2, wide = 4, low = 3, high = 11, rim = "blue"}
@@ -127,7 +128,7 @@ wide = 16
 deep = 18
 storeys = 9
 storey = 14
-deck = "felt"
+deck = "tar"
 laid = "smooth"
 brick = {paint = "burnt"}
 windows = {left = 1, low = 2, high = 9, rim = "blue", floors = "upper"}
@@ -172,7 +173,7 @@ high = 16
 storeys = 1
 on = "house"
 paint = "black"
-deck = "felt"
+deck = "tar"
 laid = "smooth"
 brick = false
 windows_shop = false

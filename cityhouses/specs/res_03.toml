@@ -122,7 +122,7 @@ tree_small = {at = [[6, 25], [-6, 24.5], [16, 24.5]], high = 13, wide = 11}
 [RES_03_13.paints]
 wall = [100, 95, 100]
 frame = [170, 165, 180]
-roof = [200, 90, 50]
+roof = [182, 81, 50]
 beam = [75, 60, 65]
 brown = [75, 45, 30]
 yellow = [230, 230, 75]
@@ -161,7 +161,7 @@ crop = {at = [29, 2], wide = 2, deep = 48, n = 3, paints = ["green", "blue"], hi
 [RES_03_14.paints]
 silver = [205, 205, 205]
 red = [200, 40, 25]
-roof = [215, 5, 20]
+roof = [235, 15, 28]
 khaki = [205, 200, 130]
 dark_brown = [110, 80, 45]
 green = [60, 140, 30]
@@ -501,11 +501,11 @@ tower = {paint = "wall"}
 
 [RES_03_22.paints]
 wall = [205, 218, 215]
-roof = [120, 135, 125]
+roof = [150, 160, 145]
 post = [165, 75, 45]
 trim = [165, 78, 48]
 helmet = [70, 75, 95]
-porch = [165, 105, 105]
+porch = [135, 106, 108]
 
 [RES_03_27]
 like = "RES_01_27"
@@ -610,7 +610,7 @@ wall = [135, 140, 135]
 tan = [175, 142, 118]
 rust = [120, 60, 45]
 glass = [80, 80, 78]
-roof = [135, 65, 42]
+roof = [100, 50, 30]
 
 [RES_03_34.house]
 at = [2, -2]
@@ -621,7 +621,7 @@ storey = 16
 plinth = 6
 high = 104
 windows = {faces = [7, 17, 27], sides = [16, 26, 36, 46], low = 6, high = 12, reveal = "rust"}
-deck = "stone"
+deck = [131, 130, 132]
 parapet = {paint = "felt", high = 3}
 stripe = {paint = "tan", low = -6, high = -2, floors = "ground"}
 

@@ -5,7 +5,7 @@ car = {at = [17.5, -15.5], facing = "left", paint = "blue"}
 [IND_05_01.paints]
 wall = [115, 110, 95]
 dark_black = [0, 0, 0]
-roof = [190, 185, 185]
+roof = [206, 191, 191]
 cobbles = [120, 120, 100]
 blue = [50, 110, 160]
 glass = "felt"
@@ -134,7 +134,7 @@ mixer = {kind = "slab", at = [4, 6], wide = 34, deep = 8, foot = 3, high = 2, pa
 [IND_05_07.paints]
 cobbles = [170, 170, 165]
 wall = [150, 85, 60]
-roof = [170, 80, 55]
+roof = [146, 76, 61]
 green = [30, 75, 60]
 wine = [95, 25, 25]
 steel = [140, 140, 145]
@@ -343,6 +343,7 @@ profile = [[6, 0], [6, 13], [3, 13], [3, 16]]
 paints = ["red", "red", "black"]
 
 [IND_05_11.house]
+deck = [37, 34, 35]
 at = [7, 8]
 wide = 32
 high = 38
@@ -584,7 +585,7 @@ wall = {at = [-4, 20], wide = 45, deep = 24, sides = ["left"], high = 17, paint 
 cobbles = [150, 150, 140]
 wall = [205, 178, 125]
 band = [160, 122, 92]
-roof = [245, 145, 118]
+roof = [206, 124, 97]
 brick = [185, 112, 70]
 green = [45, 235, 25]
 teal = [15, 115, 82]
@@ -812,7 +813,7 @@ stack = {kind = "chimney", at = [17, -2], wide = 6, high = 103, paint = "red"}
 wall = [92, 70, 58]
 brown = [125, 78, 62]
 rim = [190, 155, 132]
-roof = [28, 26, 28]
+roof = [8, 6, 7]
 red = [200, 72, 48]
 glass = "grey"
 
@@ -891,7 +892,7 @@ flue = {at = [-8, -22], wide = 6, high = 24, paint = "wine", on = "house"}
 [IND_05_22.paints]
 wall = [70, 34, 18]
 frame = [135, 145, 145]
-deck = [85, 85, 85]
+deck = [72, 72, 72]
 rim = [45, 28, 26]
 moss = [40, 75, 25]
 wine = [110, 15, 15]
@@ -925,13 +926,13 @@ paint = "moss"
 
 [IND_05_23]
 like = "IND_05_20"
-paints = {roof = [130, 88, 66], brown = [105, 72, 55]}
+paints = {roof = [104, 65, 58], brown = [105, 72, 55]}
 stack = {at = [20, 1], wide = 8}
 lift_truck = {at = [24, 25]}
 
 [IND_05_24]
 like = "IND_05_23"
-paints = {roof = [142, 90, 64], steel = [160, 160, 170], orange = [225, 122, 20]}
+paints = {roof = [104, 65, 58], steel = [160, 160, 170], orange = [225, 122, 20]}
 crate = {kind = "block", at = [22, 12], wide = 10, deep = 8, high = 11, paint = "orange"}
 house = {door = {front = [19], wide = 15, high = 13, paint = "steel"}}
 
@@ -945,7 +946,7 @@ roof = [200, 150, 100]
 drum = [90, 158, 90]
 stain = [50, 90, 50]
 cap = [80, 140, 75]
-tin = [205, 200, 200]
+tin = [192, 183, 183]
 pipe = [190, 190, 195]
 
 [IND_05_25.house]
@@ -1105,7 +1106,7 @@ deep = 42
 storeys = 3
 storey = 16
 high = 53
-deck = "black"
+deck = [12, 12, 14]
 brick = {paint = "mortar", share = 0.3}
 windows = {front = [16], left = 3, back = 1, low = 8, high = 16, rim = "slabs", lit = 0.3, reveal = "black"}
 windows_upper = {front = [5], low = 8, high = 16, rim = "slabs", floors = "upper", lit = 0.3, reveal = "black"}

@@ -21,7 +21,7 @@ chimney = {kind = "block", at = [18, -29], wide = 4, high = 40, paint = "wall"}
 [RES_14_15.paints]
 wall = [175, 98, 65]
 clay = [165, 95, 55]
-deck = [165, 160, 145]
+deck = [146, 138, 118]
 frame = [115, 125, 135]
 glass = [35, 35, 45]
 

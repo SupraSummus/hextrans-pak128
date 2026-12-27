@@ -64,7 +64,7 @@ tree_small = {at = [[26, -5], [-19, 27], [-11, 27], [-3, 27]], high = 8, wide = 
 wall = [165, 115, 100]
 navy = [60, 70, 85]
 frame = [200, 200, 200]
-roof = [225, 165, 160]
+roof = [186, 140, 124]
 dark_moss = [65, 65, 65]
 rail = [140, 45, 20]
 silver = [185, 185, 185]
@@ -255,7 +255,7 @@ beam_front_left = {at = [-24, 26.5], wide = 12, deep = 1.2, foot = 7, high = 2, 
 [RES_08_16.paints]
 wall = [175, 175, 175]
 beam = [80, 55, 25]
-roof = [100, 55, 55]
+roof = [74, 47, 40]
 dark_moss = [60, 60, 65]
 glass = [60, 50, 45]
 
@@ -493,7 +493,7 @@ house = {storeys = 7}
 
 [RES_08_45]
 views = 4
-paints = {wall = [240, 224, 224], tile = [160, 105, 88], glass = "grey"}
+paints = {wall = [240, 224, 224], tile = [142, 95, 76], glass = "grey"}
 
 [RES_08_45.pool]
 kind = "body"

@@ -18,7 +18,7 @@ brown = [85, 45, 5]
 dark_black = [15, 15, 15]
 pale_grey = [145, 145, 145]
 dark_rust = [170, 110, 35]
-roof = [65, 55, 50]
+roof = [58, 55, 54]
 
 [RES_13_12.house]
 at = [-5, -15]

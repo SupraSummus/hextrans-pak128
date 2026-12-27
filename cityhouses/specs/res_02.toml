@@ -213,7 +213,7 @@ bush = {at = "front right", high = 14, paint = "hedge"}
 [RES_02_14.paints]
 wall = [155, 5, 5]
 frame = [205, 190, 130]
-roof = [220, 50, 60]
+roof = [230, 65, 78]
 khaki = [205, 190, 115]
 moss = [80, 105, 35]
 
@@ -482,7 +482,7 @@ porch_side = {like = "porch", at = [22, -18], wide = 7, deep = 16, posts = 2}
 
 [RES_02_21.paints]
 wall = [185, 180, 105]
-roof = [205, 120, 102]
+roof = [170, 115, 92]
 stone = [205, 125, 110]
 brick = [100, 45, 25]
 trim = [205, 195, 130]
@@ -571,13 +571,13 @@ steps = {at = [-6, 20], wide = 7, deep = 7, high = 5, paint = "sand"}
 
 [RES_02_22.paints]
 wall = [195, 145, 85]
-roof = [200, 108, 88]
+roof = [180, 106, 86]
 post = [100, 25, 32]
 trim = [140, 55, 48]
 lead = [175, 165, 150]
 frame = [95, 70, 30]
-helmet = [165, 85, 70]
-porch = [195, 120, 65]
+helmet = [200, 116, 94]
+porch = [146, 92, 66]
 glass = "lilac"
 
 [RES_02_22.house]

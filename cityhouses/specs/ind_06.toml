@@ -357,7 +357,7 @@ truck = {kind = "block", at = [-15, 25], wide = 18, deep = 7, high = 8, paint = 
 [IND_06_11.paints]
 wall = [165, 95, 40]
 brown = [85, 45, 25]
-roof = [110, 175, 160]
+roof = [104, 160, 144]
 plank = [205, 135, 90]
 steel = [130, 125, 140]
 pale = [165, 160, 180]
@@ -874,7 +874,7 @@ sign = false
 ladder = {at = [[34, 13], [34, 17]]}
 rungs = {at = [34, 15]}
 stack = {at = [29, 19], foot = 39, high = 39, wide = 6}
-house = {storeys = 4}
+house = {storeys = 4, deck = [28, 30, 27]}
 tower = {at = [15, -14]}
 annex = {at = [26, 10], deep = 24}
 
@@ -1059,7 +1059,7 @@ vent = {at = [17, -15], foot = 132, wide = 10, high = 5}
 [IND_06_55.paints]
 wall = [88, 182, 245]
 dark = [45, 125, 215]
-deck = [22, 22, 24]
+deck = [12, 12, 14]
 steel = [150, 150, 155]
 brown = [115, 62, 32]
 glass = "iron"
