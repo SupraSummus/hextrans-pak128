@@ -10,8 +10,8 @@ import math
 import numpy as np
 
 from .building_kit import add_beam
-from .city import PX, UP
 from .hex_synth import hash_noise01
+from .laid import PX, UP
 from .plot import pipe
 from .props import (
     along, forklift, lying_tank, person, ring_solid, shade, steel_tank, truck)

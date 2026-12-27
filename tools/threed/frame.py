@@ -3,6 +3,8 @@ from __future__ import annotations
 
 import math
 
+PLOT = 0.62     # half a square plot that just fits in the hex
+
 
 class Frame:
     def __init__(self, u, origin=(0.0, 0.0)):

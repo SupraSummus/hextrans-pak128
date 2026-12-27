@@ -16,8 +16,8 @@ from dataclasses import dataclass, field
 import numpy as np
 
 from tools.threed.building_kit import add_beam
-from tools.threed.city import PX, UP
 from tools.threed.hex_synth import hash_noise01
+from tools.threed.laid import PX, ROOFS, UP, gravel
 from tools.threed.panes import SomeLit, panes
 from tools.threed.snow import sweep
 from tools.threed.solids import Frame, add_block, add_face
@@ -30,7 +30,6 @@ RIM = 1.0
 TIE = 0.01
 SIDES = ("front", "right", "back", "left")
 CORNERS = ("front left", "front right", "back right", "back left")
-GRAIN = 24              # of a roof, from the darkest speck to the palest
 # The walls of a round body.
 DRUM = ("1", "2", "right", "4", "5", "back", "7", "8", "left", "10", "11",
         "front")
@@ -140,99 +139,6 @@ def cut(poly, depth):
 
 # --- What roofs and walls look like ------------------------------------------
 
-def speckled(colour, k, sx, sy):
-    """`colour` times `k`, grained as much where it is dark as where it is
-    pale."""
-    n = hash_noise01(sx.astype(np.uint32), sy.astype(np.uint32)) - 0.5
-    return grained(colour, k + GRAIN * n / max(*colour, GRAIN)), \
-        np.ones(len(n), bool)
-
-
-def courses(p, wz, high):
-    """The number of each course, `high` along the slope, and how far up it."""
-    row, up = np.divmod(np.abs(p) / PX + wz / UP, high)
-    return row.astype(np.uint32), up / high
-
-
-def pitched(shader):
-    """For a slope, whose courses lie as close however steep it is."""
-    shader.wants_z = True
-    return shader
-
-
-def slates(fr: Frame, colour):
-    """Small ones, whose courses hardly show from afar."""
-    def shader(wx, wy, sx, sy, wz):
-        s, p = fr.local(wx, wy)
-        k = 0.93 + 0.1 * cloud(s, p, 0.3)
-        k[courses(p, wz, 3)[1] > 0.7] *= 0.93
-        return speckled(colour, k, sx, sy)
-    return pitched(shader)
-
-
-def tiles(fr: Frame, colour):
-    """Large ones: every course throws a shadow on the next."""
-    def shader(wx, wy, sx, sy, wz):
-        s, p = fr.local(wx, wy)
-        k = 1 + 0.1 * cloud(s, p, 0.3)
-        k[courses(p, wz, 4.5)[1] > 0.65] *= 0.7
-        return speckled(colour, k, sx, sy)
-    return pitched(shader)
-
-
-def shingles(fr: Frame, colour):
-    """Of wood or stone, or old tiles, no two alike."""
-    def shader(wx, wy, sx, sy, wz):
-        s, p = fr.local(wx, wy)
-        row, up = courses(p, wz, 3)
-        one = np.floor(s / (2 * PX) + 0.4 * (row % 3) + 99).astype(np.uint32)
-        k = 0.82 + 0.4 * hash_noise01(one, row)
-        k[up > 0.65] *= 0.85
-        return speckled(colour, k, sx, sy)
-    return pitched(shader)
-
-
-def sheets(fr: Frame, colour):
-    """Corrugated iron, some lengths of it rustier or newer."""
-    colour = np.array(colour, float)
-
-    def shader(wx, wy, sx, sy):
-        s, p = fr.local(wx, wy)
-        length = np.floor(s / (6 * PX) + 99).astype(np.uint32)
-        k = 0.82 + 0.3 * hash_noise01(length, length // 5)
-        k[s / (2 * PX) % 1 > 0.5] *= 0.9
-        rust = 0.1 * hash_noise01(length + 7, length // 3) - 0.05
-        return colour * (k[:, None] + rust[:, None] * (1, 0, -1)), \
-            np.ones(len(s), bool)
-    return shader
-
-
-def gravel(fr: Frame, colour):
-    """A flat roof of tar and gravel, worn and stained."""
-    def shader(wx, wy, sx, sy):
-        s, p = fr.local(wx, wy)
-        return speckled(colour, 0.84 + 0.32 * cloud(s, p, 8 * PX), sx, sy)
-    return shader
-
-
-def flags(fr: Frame, colour):
-    """A terrace of square ones with dark joints."""
-    def shader(wx, wy, sx, sy):
-        s, p = fr.local(wx, wy)
-        k = 1.05 + 0.1 * cloud(s, p, 8 * PX)
-        k[(s / PX % 4 < 1) | (p / PX % 4 < 1)] *= 0.75
-        return speckled(colour, k, sx, sy)
-    return shader
-
-
-def smooth(fr: Frame, colour):
-    """Sheet metal or glass, that the weather has hardly stained."""
-    def shader(wx, wy, sx, sy):
-        k = 0.95 + 0.1 * cloud(*fr.local(wx, wy), 8 * PX)
-        return grained(colour, k), np.ones(len(k), bool)
-    return shader
-
-
 def rafters(fr: Frame, colour, pitch, under):
     """Timbers down the slope with a batten across them here and there, over
     something of the colour `under`, or over nothing."""
@@ -258,9 +164,6 @@ def glazed(shader, fr: Frame, panes, wide, high, glass):
         return rgb, solid
     through.wants_z = getattr(shader, "wants_z", False)
     return through
-
-
-ROOFS = {f.__name__: f for f in (slates, tiles, shingles, sheets)}
 
 
 def framed(u, h, length, low, across, up, brace):
