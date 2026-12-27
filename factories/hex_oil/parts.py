@@ -51,13 +51,27 @@ def rusted(base, stain, z1, *, length=0.24, share=0.4):
     return shader
 
 
+def polished(colour, s, p):
+    """Bare steel round `(s, p)`, in which the sky shows as streaks, one to
+    each side of the hex."""
+    colour = np.array(colour, float)
+
+    def shader(wx, wy, sx, sy):
+        ds, dp = FR.local(wx, wy)
+        k = np.cos(6 * np.arctan2(dp - p, ds - s))
+        return colour * (0.95 + 0.3 * k * abs(k))[:, None], \
+            np.ones(len(k), bool)
+    return shader
+
+
 def vessel(model, s, p, r, z0, z1, colour, *, hoops=2, cap=None, stain=None,
            rise=0.12, material=METAL):
     """An upright steel tank or column: hooped, under a flat cone."""
     if stain:
         material = None
     add_frustum(model, FR, s, p, r, r, z0, z1, colour, n=22, material=material,
-                side_shader=stain and rusted(colour, stain, z1))
+                side_shader=rusted(colour, stain, z1) if stain else
+                polished(colour, s, p))
     if rise:
         add_frustum(model, FR, s, p, r * 1.03, r * 0.15, z1, z1 + rise * r,
                     cap or shade(colour, 1.05), n=22, material=material)

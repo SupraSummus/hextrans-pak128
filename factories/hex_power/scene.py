@@ -262,7 +262,7 @@ def tipping_hall(model):
                wall_colour=(206, 192, 190), parapet=0.025)
     add_block(model, fr, s0 + 0.02, s1 - 0.02, p0 + 0.02, p1 - 0.02, z,
               z + 0.004, (176, 160, 156), top_shader=weathered(
-                  (176, 160, 156), (134, 100, 74), size=0.16, share=0.55))
+                  (176, 160, 156), (130, 98, 72), size=0.07, share=0.5))
     rail = (58, 80, 84)
     ring = [(s0, p0), (s1, p0), (s1, p1), (s0, p1), (s0, p0)]
     for a, b in zip(ring, ring[1:]):
