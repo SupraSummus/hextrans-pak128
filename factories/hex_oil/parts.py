@@ -9,7 +9,7 @@ from tools.threed.plot import pipe
 from tools.threed.props import shade, turned_frame
 from tools.threed.render import METAL
 from tools.threed.solids import add_frustum
-from tools.threed.textures import cloud
+from tools.threed.textures import cloud, gleam
 
 DIMS = (3, 3)
 # The original's square, `s` towards the lower right and `p` towards the
@@ -52,15 +52,13 @@ def rusted(base, stain, z1, *, length=0.24, share=0.4):
 
 
 def polished(colour, s, p):
-    """Bare steel round `(s, p)`, in which the sky shows as streaks, one to
-    each side of the hex."""
+    """Bare steel round `(s, p)`."""
     colour = np.array(colour, float)
 
     def shader(wx, wy, sx, sy):
         ds, dp = FR.local(wx, wy)
-        k = np.cos(6 * np.arctan2(dp - p, ds - s))
-        return colour * (0.95 + 0.3 * k * abs(k))[:, None], \
-            np.ones(len(k), bool)
+        k = gleam(np.arctan2(dp - p, ds - s))
+        return colour * k[:, None], np.ones(len(k), bool)
     return shader
 
 

@@ -26,6 +26,13 @@ def _cells(*axes):
                         (b & 0xffff).astype(np.uint32))
 
 
+def gleam(turn):
+    """The light and dark of a steel tank at the angle `turn` round it, in
+    which the sky shows as streaks, one to each side of the hex."""
+    k = np.cos(6 * turn)
+    return 0.95 + 0.3 * k * abs(k)
+
+
 def cloud(x, y, size, seed=0):
     """Smooth noise in 0..1 with blotches about `size` across."""
     x, y = x / size + seed * 17.3, y / size + seed * 9.1

@@ -267,6 +267,7 @@ class Look:
     timber: tuple = None
     brick: tuple = None                             # colour, share
     stain: float = 0
+    blotches: tuple = None                          # colour, share
     rail: tuple = None                              # high, colour
     parapet: tuple = None
     roof: "Roof" = None
@@ -502,12 +503,12 @@ class Body:
             some += [patch(u, u + w, 0, 999, colour)
                      for u in (0, wall.length - w)]
         some += [q for one in look.windows for q in one.patches(i)]
-        return self.painted(wall, self.paint, some, look.timber, look.brick,
-                            look.stain, i)
+        return self.painted(wall, self.paint, some, look, i)
 
-    def painted(self, wall: Wall, base, patches, timber=None, brick=None,
-                stain=0, i=0):
-        """The shader of one in the colour `base` under some `patches`."""
+    def painted(self, wall: Wall, base, patches, look=None, i=0):
+        """The shader of one in the colour `base` under some `patches`, with
+        the timbers, bricks, stains and blotches of the `look`."""
+        look = look or Look()
         some = [(*q[:4], q[4] and np.array(q[4], float), q[5])
                 for q in patches]
         base, local = np.array(base, float), self.fr.local
@@ -518,16 +519,19 @@ class Body:
             u = (a / PX - a0) * da + (b / PX - b0) * db
             h = wz / UP
             rgb, solid = np.tile(base, (len(u), 1)), np.ones(len(u), bool)
-            if stain:
-                rgb *= (1 + stain * (cloud(u + 40 * i, h, 5.0) - 0.74)
+            if look.stain:
+                rgb *= (1 + look.stain * (cloud(u + 40 * i, h, 5.0) - 0.74)
                         )[:, None]
-            if brick:
-                colour, share = brick
-                one, joints = bond(u + 40 * i, h)
-                rgb[one < share] = colour
-                rgb[joints] *= 0.88
-            if timber:
-                colour, *frame = timber
+            if look.brick:
+                colour, share = look.brick
+                # Of a joint shows the point where it meets the next course.
+                joints = (h % 2 < 1) & ((u + h // 2) % 2 < 1)
+                rgb[joints & (bond(u + 40 * i, h)[0] < 4 * share)] = colour
+            if look.blotches:
+                colour, share = look.blotches
+                rgb[cloud(u + 40 * i, h, 1.6) < share] = colour
+            if look.timber:
+                colour, *frame = look.timber
                 rgb[framed(u, h, wall.length, *frame)] = colour
             for u0, u1, low, high, colour, shape in some:
                 m = (u > u0) & (u < u1) & (h > low) & (h < high)
@@ -858,7 +862,8 @@ def timber(body: Body, *, apart, rows=8, brace=0, low=0, paint):
 
 
 def brick(body: Body, *, paint, share=0.05):
-    """A `share` of them burnt darker, and the wall stained."""
+    """Two pixels long and high, the joints in a `paint` that covers a `share`
+    of the wall, up to a quarter; and stained."""
     body.look.brick = body.colour(paint), share
     stain(body)
 
@@ -866,6 +871,11 @@ def brick(body: Body, *, paint, share=0.05):
 def stain(body: Body, *, by=0.27):
     """Soot and damp in the walls, which darken them in blotches."""
     body.look.stain = by
+
+
+def blotches(body: Body, *, paint, share):
+    """Ivy, or bare stone, over a `share` of the walls."""
+    body.look.blotches = body.colour(paint), share
 
 
 def balconies(body: Body, *, wide, low=0, high=4, out=4, floors=None, paint,
@@ -1003,9 +1013,9 @@ def skylights(body: Body, eaves, *, wide=3, high=4, paint="glass", **sides):
 FITTINGS = {
     "windows": windows, "door": door, "shop": shop,
     "grid": grid, "stripe": stripe, "ledge": ledge, "timber": timber,
-    "brick": brick, "stain": stain, "balconies": balconies, "rail": rail,
-    "parapet": parapet, "gable": gable, "corners": corners,
-    "pilasters": pilasters,
+    "brick": brick, "stain": stain, "blotches": blotches,
+    "balconies": balconies, "rail": rail, "parapet": parapet,
+    "gable": gable, "corners": corners, "pilasters": pilasters,
     "roof": roof, "chimney": on_roof, "vents": on_roof, "hut": on_roof,
     "bars": bars}
 
