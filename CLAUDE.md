@@ -56,7 +56,7 @@ Facts that are easy to get wrong:
   pak128 paints the blue steel of its ways in them.
   Painting a model in them is enough: `render` keeps them exact.
 - **A window shines at night only in one of a few exact colours**
-  (`special_colours.SHOWN`).
+  (`special_colours.SPECIAL`; its greys stay pale at night).
   Painting it in one is enough here too,
   and nothing else comes out in one.
   Where pak128 lit only some windows, the glass is `panes.SomeLit`.

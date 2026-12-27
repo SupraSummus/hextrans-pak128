@@ -48,7 +48,7 @@ from tools.threed.render import Model
 from tools.threed.snow import SNOW, drift, kept_clear, under_snow
 from tools.threed.solids import Frame, add_block
 from tools.threed.special_colours import (
-    LAMP_YELLOW, SHOWN, WINDOW, WINDOW_BLUE, WINDOW_GREY,
+    GREYS, LAMP_YELLOW, SPECIAL, WINDOW, WINDOW_BLUE, WINDOW_GREY,
     WINDOW_LILAC)
 from tools.threed.textures import clipped, cobbles, water, yard
 from tools.threed.trees import BARK, BROAD, SKIRTS, SPINDLE, forked, tree
@@ -93,7 +93,7 @@ class Plot:
         while isinstance(name, str):
             name = (PAINTS | self.paints)[name]
         name = tuple(name)
-        if name in SHOWN:
+        if name in SPECIAL and name not in GREYS:
             return name
         r, g, b = (int(v * WHITEST / 255) if wall else v for v in name)
         # The grain of a pure grey would hit that of a lit window.

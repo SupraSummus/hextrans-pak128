@@ -632,7 +632,7 @@ def render(model: Model, camera, layer_filter=None, *, plan_keep=None,
     occlusion the model throws, in translucent pixels; or, only where
     this function of world `(x, y)` arrays is true.
 
-    What is painted in one of `special_colours.SHOWN` keeps it, a player
+    What is painted in one of `special_colours.SPECIAL` keeps it, a player
     colour as the step of its ramp that is as bright as the light leaves
     it, and nothing else comes out in one.
     """

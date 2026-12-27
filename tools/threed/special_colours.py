@@ -29,9 +29,6 @@ LAMPS = (WINDOW, WINDOW_BLUE, LAMP_YELLOW, LAMP_RED, LAMP_GREEN, *GREYS,
          LAMP_WHITE, WINDOW_LILAC, WINDOW_GREY, LAMP_PURPLE, LAMP_BLUE)
 SPECIAL = frozenset(LAMPS) | frozenset(PLAYER[0]) | frozenset(PLAYER[1])
 OWNER = frozenset(PLAYER[0]) | frozenset(PLAYER[1])
-# What a model may show.  A grey is hardly ever meant to shine at night,
-# and concrete and its grain hit one easily.
-SHOWN = SPECIAL.difference(GREYS)
 TRANSPARENT = (231, 255, 255)
 
 
@@ -46,9 +43,9 @@ def among(rgb, colours) -> np.ndarray:
 
 
 def grained(rgb, k):
-    """One colour, or a row for each `k`, times it, unless `SHOWN`."""
+    """One colour, or a row for each `k`, times it, unless `SPECIAL`."""
     rgb = np.asarray(rgb, float)
-    return np.where(among(rgb, SHOWN)[..., None], rgb, rgb * k[:, None])
+    return np.where(among(rgb, SPECIAL)[..., None], rgb, rgb * k[:, None])
 
 
 def lit(colour, factor: float):
@@ -60,14 +57,14 @@ def lit(colour, factor: float):
 
 def put_back(rgb: np.ndarray, paint: np.ndarray) -> np.ndarray:
     """The pixels `rgb` of what is painted `paint`: where that is one of
-    the `SHOWN`, `lit` as bright as they are.  Nothing else comes out in
-    a `SPECIAL` one, nor does a grain that only rounds to it."""
+    the `SPECIAL`, `lit` as bright as they are.  Nothing else comes out in
+    one, nor does a grain that only rounds to it."""
     whole = (paint == paint.clip(0, 255).astype(np.uint8)).all(-1)
     bare = np.where(whole, _number(paint), -1)
     bright = rgb.sum(-1, dtype=int)
     out = rgb.copy()
     out[among(rgb, SPECIAL), 2] -= 1
-    for colour in SHOWN:
+    for colour in SPECIAL:
         at = bare == _number(colour)
         for light in np.unique(bright[at]):
             out[at & (bright == light)] = lit(
