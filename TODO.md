@@ -83,16 +83,12 @@ Next move: see how many other plots want a loose tree
 before giving `trees` in `cityhouses/named.py` a word for it.
 
 **What the trees miss.**
-In `landscape/trees/hex_trees/` the twigs of the bare `tree024`, `tree032`
-and `tree062` are short strokes where pak128 has a haze of single pixels,
-and the bare `tree023` has no long boughs that arch out to the rim.
-The fallen `tree060` and `tree061` show a thin stem and a thin crown,
-where pak128 draws a thick stem that one can follow into the twigs.
-The needles of `tree121`, `tree130` and `tree140` do not lie in sprays
-that climb outwards, and `tree122` and `tree133` lack the dark heart.
-`tree025` is five round heads where it is one ragged screen.
-Next move: let a bough bend upwards on its way (`Tree.bough`),
-which `tree023` and the sprays both need.
+In `landscape/trees/hex_trees/` the twigs of the bare `tree024` and `tree032`
+are strokes where pak128 has a haze of single pixels.
+The fallen `tree061` lacks the ball of green leaves at the end of its crown,
+and the sprays of `tree121`, `tree130` and `tree140`
+do not alternate between light and dark.
+Next move: a second lobe of leaves for the crown of `tree061` in `trees.toml`.
 
 **The crane span can lose a strip of its beam.**
 The beam over the gap hangs on the tiles of the quays
