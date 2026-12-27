@@ -736,7 +736,7 @@ storeys = 2
 storey = 15
 plinth = 16
 paint = "pale_grey"
-windows = {front = [40], back = [12, 26, 40], sides = 2, wide = 6, low = 1, high = 8}
+windows = {front = [40], back = [12, 26, 40], sides = 2, wide = 6, low = 1, high = 8, reveal = "brown"}
 windows_back.front = [40]
 windows_back.back = [12, 26, 40]
 windows_back.sides = 2
@@ -756,7 +756,7 @@ storeys = 2
 storey = 15
 plinth = 7
 paint = "pale_grey"
-windows = {faces = 2, sides = 1, wide = 6, low = 8, high = 14}
+windows = {faces = 2, sides = 1, wide = 6, low = 8, high = 14, reveal = "brown"}
 windows_square = {faces = 2, sides = 1, wide = 6, high = 6, paint = "navy"}
 
 [RES_05_22.head]
@@ -767,7 +767,7 @@ high = 6
 paint = "brown"
 windows = {faces = 5, wide = 4, low = 1, high = 9, paint = "grey", reveal = "black"}
 windows_sides = {sides = 2, wide = 5, low = 1, high = 9, paint = "grey", reveal = "black"}
-roof = {kind = "shed", side = "front", high = 9, eaves = 0.5, paint = "glass", trim = "brown"}
+roof = {kind = "shed", side = "front", high = 9, eaves = 0.5, paint = "brown", trim = "brown", rafters = 6.4, under = "glass"}
 on = "upper"
 
 [RES_05_24]

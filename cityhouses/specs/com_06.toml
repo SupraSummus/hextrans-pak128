@@ -577,6 +577,7 @@ at = [-27, 23]
 on = "house"
 profile = [[5, 0], [5, 12], [19, 23], [21, 29], [17, 34], [10, 37], [0, 38]]
 paint = "white"
+star = "navy"
 
 [COM_06_21.ridge]
 kind = "beam"
@@ -1111,6 +1112,13 @@ deck = [130, 135, 130]
 rim = [70, 70, 60]
 glass = [80, 95, 110]
 
+[COM_06_43.fans]
+kind = "turned"
+at = [[-14, 12], [-7, 12], [0, 12], [7, 12]]
+profile = [[7, 0], [7, 2], [5, 2], [5, 2.1]]
+paints = ["soot", "soot", "black"]
+on = "house"
+
 [COM_06_43.house]
 at = [-1, -1]
 wide = 46
@@ -1138,7 +1146,6 @@ windows_ground.floors = "ground"
 pilasters = {faces = [9, 32], sides = [12, 33], wide = 3, paint = "white"}
 parapet = {paint = "rim"}
 hut = {at = [15, -7], wide = 14, deep = 12, high = 10, paint = "wall"}
-vents = {at = [[-10, 14], [-3, 14], [4, 14]], wide = 5, high = 3, paint = "black"}
 vents_aerial = {at = [14, -7], wide = 0.8, high = 45, paint = "black"}
 
 [COM_06_44]
