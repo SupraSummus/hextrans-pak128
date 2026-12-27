@@ -77,7 +77,7 @@ def apron(model: Model, dims, shader):
 
 # --- Walls --------------------------------------------------------------------
 
-def wall_quad(model, fr, a, b, z0, z1, off, color, inward):
+def wall_quad(model, fr, a, b, z0, z1, off, color, inward, **kw):
     """Quad on the wall from plan point `a` to `b` (frame `(s, p)`),
     pushed `off` along the outward normal `-inward`; `color` may be that
     of `panes.SomeLit`."""
@@ -87,7 +87,7 @@ def wall_quad(model, fr, a, b, z0, z1, off, color, inward):
            fr.world(b[0] + ns * off, b[1] + np_ * off, z1),
            fr.world(a[0] + ns * off, a[1] + np_ * off, z1)]
     inside = fr.world(a[0] + inward[0], a[1] + inward[1], (z0 + z1) / 2)
-    add_face(model, pts, pane(color, a, z0), outward=inside)
+    add_face(model, pts, pane(color, a, z0), outward=inside, **kw)
 
 
 def vault(w, eave, rise, n=10):
