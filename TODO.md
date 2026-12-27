@@ -74,6 +74,13 @@ a pale edge round a roof, boats and vents.
 Next move: a `railing` round a deck as a word of `afloat.py`,
 tried on `Nordic_Heron` and `Rigoletto`.
 
+**City plots have no word for what one sees through.**
+pak128 draws the poplar of `RES_06_01` with the sky between its leaves
+and the maize of `IND_00_03` as single stalks on bare soil;
+ours are a closed spire and a closed field.
+Next move: see how many other plots want a loose tree
+before giving `trees` in `cityhouses/named.py` a word for it.
+
 **What the trees miss.**
 In `landscape/trees/hex_trees/` the twigs of the bare `tree024`, `tree032`
 and `tree062` are short strokes where pak128 has a haze of single pixels,

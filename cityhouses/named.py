@@ -46,8 +46,9 @@ from tools.threed import city, city_things, named
 from tools.threed.building_kit import APRON, WHITEST
 from tools.threed.laid import PX, UP, cobbles, flags, gravel, smooth
 from tools.threed.plot import BLOOMS, COBBLE, PLOT, wall_sign
-from tools.threed.props import motorcar, text_width
+from tools.threed.props import fir, motorcar, text_width
 from tools.threed.render import Model
+from tools.threed.sights import parasol
 from tools.threed.snow import SNOW, drift, kept_clear, under_snow
 from tools.threed.solids import Frame, add_block
 from tools.threed.special_colours import (
@@ -73,7 +74,7 @@ PAINTS = {
     # Of what grows.
     "leaves": (66, 98, 26), "needles": (55, 95, 36), "hedge": (50, 100, 40),
     "beech": (75, 149, 35), "lime": (104, 144, 46), "yew": (23, 112, 21),
-    "oak": (101, 126, 20), "willow": (149, 157, 22), "birch": (133, 168, 102),
+    "oak": (101, 126, 20), "willow": (142, 172, 20), "birch": (133, 168, 102),
     "spruce": (65, 127, 72), "autumn": (180, 88, 30),
     "larch": (125, 108, 20),
     "copper": (55, 42, 32), "plum": (90, 25, 60)}
@@ -253,7 +254,7 @@ RED_BARK = 190, 92, 40     # of a pine
 # How wide for their height, and their leaves.
 TREES = {"tree": (0.6, "leaves"), "bush": (0.8, "leaves"),
          "fir": (0.4, "needles"), "pine": (0.35, "needles"),
-         "cypress": (0.3, "needles")}
+         "larch": (0.4, "larch"), "cypress": (0.3, "needles")}
 
 
 def trees(plot: Plot, kind, *, at, high, wide=None, paint=None, **foot):
@@ -263,12 +264,14 @@ def trees(plot: Plot, kind, *, at, high, wide=None, paint=None, **foot):
     paint = plot.paint(paint or leaves)
     for a, b in plot.spots(at, wide, wide):
         some = plot.model, plot.fr, b * PX, a * PX, high, wide / 2 * PX, paint
-        if kind == "tree":      # it stands on its trunk, a bush does not
-            forked(*some, z=z)
+        # A tree stands on its trunk, a bush does not.
+        if grow := {"tree": forked, "fir": fir}.get(kind):
+            grow(*some, z=z)
             continue
-        shape = {"fir": SKIRTS, "cypress": SPINDLE}.get(kind, BROAD)
+        shape = {"larch": SKIRTS, "cypress": SPINDLE}.get(kind, BROAD)
         tree(*some, shape, z=z, foot=0.45 if pine else 0.1,
-             evergreen=True, airy=pine, bark=RED_BARK if pine else BARK)
+             evergreen=kind != "larch", airy=pine or kind == "larch",
+             bark=RED_BARK if pine else BARK)
 
 
 TURNS = {"front": 0, "right": 90, "back": 180, "left": 270}
@@ -339,12 +342,13 @@ def thing(plot: Plot, kind, *, at, foot=0, on=None, **k):
              **how)
 
 
-def parasols(plot: Plot, kind, *, paints, **where):
-    """Each over a table."""
-    one, other = paints
-    thing(plot, "turned", paints=["iron", one, other, one],
-          profile=[[1, 0], [1, 7], [12, 7], [6, 9], [1, 10]], **where)
-    thing(plot, "table", wide=8, deep=8, paint="wood", **where)
+def parasols(plot: Plot, kind, *, at, paints, **foot):
+    """Striped in the two `paints`, each over a table."""
+    for a, b in plot.spots(at):
+        shade = Model()
+        parasol(shade, plot.fr, b * PX, a * PX,
+                [plot.paint(p) for p in paints], r=6.5 * PX, h=8 * UP)
+        put(plot.model, shade, plot.foot(**foot) * UP)
 
 
 def lamps(plot: Plot, kind, *, at, high=15):

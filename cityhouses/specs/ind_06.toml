@@ -250,7 +250,7 @@ fence = {high = 8, apart = 4, paint = "fence"}
 [IND_06_08.paints]
 cobbles = [120, 120, 112]
 fence = [95, 95, 90]
-orange = [230, 145, 28]
+orange = [200, 122, 24]
 pipe = [70, 70, 56]
 wall = [140, 138, 130]
 hut = [205, 203, 198]
@@ -259,8 +259,6 @@ hut = [205, 203, 198]
 kind = "turned"
 at = [[-16, 12], [-16, -21]]
 profile = [[6, 3], [18, 7], [24, 13], [26, 18], [24, 24], [18, 30], [8, 34], [0.5, 34]]
-seams = 8
-seam = "rust"
 paint = "orange"
 
 [IND_06_08.ring]

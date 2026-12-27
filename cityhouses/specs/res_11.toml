@@ -229,7 +229,7 @@ flue = false
 step = {at = [27, 18]}
 post = {at = [25, 25]}
 wing = {at = [8.5, -15], roof = {high = 6}, brick = {paint = "brown", share = 0.3}, ledge = false}
-fir = {at = [-13, -5], high = 63, paint = "autumn"}
+larch = {at = [-13, -5], high = 58, paint = "autumn"}
 cypress = {high = 32, paint = "copper"}
 
 [RES_11_13.paints]
@@ -252,7 +252,7 @@ ground = "grass"
 post = {at = [[-28, 19], [-9, 19]], wide = 2, foot = 30, high = 6, paint = "pale_lilac"}
 post_back = {at = [-18, -11], wide = 2, foot = 38, high = 5, paint = "pale_lilac"}
 field = {at = [19, 4], wide = 18, deep = 5, paint = "wall_rust"}
-fir = {at = [[-17.5, -19], [23.5, -17.5], [0.5, -20.5]], high = 39, paint = "beech"}
+larch = {at = [[-17.5, -19], [23.5, -17.5], [0.5, -20.5]], high = 39, paint = "beech"}
 
 [RES_11_15.paints]
 wall = [165, 95, 85]

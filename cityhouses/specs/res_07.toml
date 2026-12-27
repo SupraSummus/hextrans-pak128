@@ -238,7 +238,7 @@ lawn = {at = [5.5, 0], wide = 53}
 shrub = {at = [-3, 11], wide = 3, deep = 38, high = 3, paint = "leaves"}
 shrub_front = {at = [-17, 33], wide = 23, deep = 3, high = 3, paint = "leaves"}
 path = {at = "back right", wide = 12, deep = 17, paint = "pale_grey"}
-fir = {at = [20, 20], high = 37, paint = "beech"}
+larch = {at = [20, 20], high = 37, paint = "beech"}
 dish = {at = [-22, 27.5], foot = 23, wide = 6}
 
 [RES_07_08.paints]
@@ -278,7 +278,7 @@ post = false
 lawn = false
 shrub = false
 shrub_front = false
-fir = false
+larch = false
 dish = false
 step = {at = [-8, 30], wide = 6.5, deep = 3, high = 2, paint = "step"}
 path = {at = [14, 19], deep = 23, paint = false}
