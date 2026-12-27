@@ -54,7 +54,7 @@ like = "IND_11_57"
 paints = {wall = [175, 170, 140], burnt = [150, 145, 120], pipe = [115, 100, 70]}
 tower = {storeys = 6}
 stairs = {storeys = 7}
-house = {storeys = 4, storey = 17.5, door_pipes = {high = 70}}
+house = {storeys = 2, storey = 21.5, door_pipes = {high = 43}}
 
 [IND_11_47]
 like = "IND_11_46"
@@ -65,7 +65,7 @@ like = "IND_11_57"
 paints = {wall = [175, 172, 145], burnt = [155, 148, 122]}
 tower = {storeys = 7}
 stairs = {storeys = 8}
-house = {storeys = 5, storey = 17, door_pipes = {high = 85}}
+house = {storeys = 3, storey = 19.5, door_pipes = {high = 58}}
 
 [IND_11_49]
 like = "IND_11_48"
@@ -82,6 +82,7 @@ paints = {wall = [245, 195, 105], burnt = [235, 175, 80]}
 [IND_11_57]
 ground = "cobbles"
 terrace = {kind = "block", at = [8, -13], wide = 44, deep = 28, high = 13, paint = "red"}
+slab = {at = [8, -13], wide = 42, deep = 26, foot = 13, high = 0.4, paint = "paving"}
 steps = {at = [5, 3], wide = 12, deep = 5, side = "left", high = 13, paint = "slabs"}
 piers_porch = {kind = "post", at = [[-2, 14], [-2, 26]], wide = 3, high = 38, paint = "wall"}
 
@@ -91,6 +92,7 @@ wall = [180, 95, 10]
 glass = [178, 210, 250]
 blue = [60, 100, 140]
 red = [135, 25, 15]
+paving = [135, 128, 128]
 pipe = [185, 165, 120]
 
 [IND_11_57.piers]
@@ -132,13 +134,26 @@ laid = "smooth"
 stain = {}
 windows = {left = 1, low = 2, high = 9, rim = "blue", floors = "upper"}
 
+# Two storeys with a loggia over the steps, glazed on its left side.
+[IND_11_57.base]
+shape = [[-25.5, -3], [-5, -3], [-5, -17], [9, -17], [9, -3], [29.5, -3], [29.5, -27], [-25.5, -27]]
+foot = 13
+storeys = 2
+storey = 13
+laid = "smooth"
+stain = {}
+windows = {4 = [3, 17], 5 = 3, 6 = 3, wide = 4, low = 3, high = 9, rim = "blue", floors = "upper"}
+windows_shop = {0 = [14], 1 = [7], 4 = [10], wide = 13, low = 1, high = 12, paint = "glass", rim = "black", panes = 3, posts = "black", floors = "ground"}
+windows_long = {like = "windows_shop", 5 = [12], 6 = [18], wide = 22, panes = 4}
+door_pipes = {0 = [15], 4 = [8.5], wide = 1.2, high = 26, paint = "pipe"}
+
 [IND_11_57.house]
 at = [2, -15]
 wide = 55
 deep = 24
-foot = 12
-storeys = 6
-storey = 16.5
+on = "base"
+storeys = 4
+storey = 18
 stain = {}
 windows.front = [24, 36]
 windows.back = [10, 23]
@@ -148,19 +163,7 @@ windows.low = 3
 windows.high = 13
 windows.rim = "blue"
 windows.panes = 2
-windows.floors = "upper"
-windows_shop.front = [37]
-windows_shop.back = [18]
-windows_shop.right = 1
-windows_shop.wide = 33
-windows_shop.low = 2
-windows_shop.high = 13
-windows_shop.paint = "glass"
-windows_shop.rim = "black"
-windows_shop.panes = 6
-windows_shop.posts = "black"
-windows_shop.floors = "ground"
-door_pipes = {front = [15, 43], wide = 1.2, high = 99, paint = "pipe"}
+door_pipes = {front = [15, 43], wide = 1.2, high = 72, paint = "pipe"}
 
 [IND_11_57.upper]
 like = "house"
@@ -175,9 +178,8 @@ paint = "black"
 deck = "tar"
 laid = "smooth"
 stain = false
-windows_shop = false
 door_pipes = false
-windows = {front = [20], right = 3, low = 3, high = 11, floors = false}
+windows = {front = [20], right = 3, low = 3, high = 11}
 
 [IND_11_58]
 like = "IND_11_57"
