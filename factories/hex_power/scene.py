@@ -807,7 +807,8 @@ def wind_turbine(phase):
 
 # --- Fields -------------------------------------------------------------------
 
-FACING = (-42, 46)      # of every collector: degrees from `s`, degrees up
+# Where a collector looks: degrees from `s`, degrees up.
+DISH, SHEETS = (-42, 46), (-33, 16)
 
 
 def sky(low, high, lean=0.3):
@@ -865,11 +866,12 @@ def strips():
             for y in (low + 0.29 * m for m in range(5))]
 
 
-def collector(model, fr, s, p, tiles, r, z, look, focus, back, legs):
+def collector(model, fr, s, p, tiles, r, z, look, focus, head, back, legs,
+              facing=DISH):
     """A paraboloid of `tiles`, `r` across its half, its middle at `z`, the
-    receiver at `focus` halves on three struts, if it has one; it stands on
-    one post or on several thin `legs`."""
-    c, d = np.array(fr.world(s, p, z)), world_dir(fr, *FACING)
+    receiver, its `head`, at `focus` halves on three struts, if it has one;
+    it stands on one post or on several thin `legs`, `facing` the sun."""
+    c, d = np.array(fr.world(s, p, z)), world_dir(fr, *facing)
     side = unit(np.cross((0, 0, 1), d))
     up = np.cross(d, side)
 
@@ -897,7 +899,7 @@ def collector(model, fr, s, p, tiles, r, z, look, focus, back, legs):
             add_beam(model, at(0.95 * math.cos(t), 0.95 * math.sin(t)),
                      tuple(hot), 0.012, (88, 84, 84))
         add_beam(model, tuple(hot - d * 0.03), tuple(hot + d * 0.05), 0.06,
-                 (214, 136, 32))
+                 head)
     joint = c - d * 0.12
     add_beam(model, tuple(c), tuple(joint), 0.04, DARK)
     spread, thick, paint = (0.75, 0.018, (150, 150, 150)) if legs > 1 else (
@@ -913,15 +915,16 @@ BLUE = sky((62, 74, 88), (158, 156, 208))
 # field: where its collectors stand, then the rest of what `collector` takes
 COLLECTORS = {
     "SolarTrackerField": (FOUR, strips(), 0.27, 0.36, louvred(
-        sky((112, 122, 142), (232, 232, 268), -0.5)), 0.9, (72, 76, 88), 1),
+        sky((112, 122, 142), (232, 232, 268), -0.5)), 0.9,
+                          (214, 136, 32), (72, 76, 88), 1, SHEETS),
     "ThermalCollectorField": (FOUR, disc(), 0.265, 0.36, glazed(BLUE), 1.4,
-                              (62, 64, 76), 1),
+                              (98, 98, 102), (62, 64, 76), 1),
     "ThermalTrackerField": (FOUR, disc(), 0.265, 0.36, dotted(
-        sky((86, 96, 108), (200, 198, 246), 0.0)), 0.0, DARK, 1),
+        sky((86, 96, 108), (200, 198, 246), 0.0)), 0.0, DARK, DARK, 1),
     "ParabolicDishField": (((-0.2, -0.3), (0.48, -0.3), (0.1, 0.36)), disc(),
                            0.27, 0.33, glazed(sky(
                                (142, 134, 148), (250, 248, 262))),
-                           1.7, (24, 24, 28), 3),
+                           1.7, (196, 186, 160), (24, 24, 28), 3),
 }
 
 
