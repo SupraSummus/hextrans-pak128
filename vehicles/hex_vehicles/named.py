@@ -44,8 +44,6 @@ from .loads import CAN, LID, LOADS, churns
 from .parts import axles, box, hull, text
 
 SPECS = Path(__file__).with_name("specs")
-LIGHT = [[0.88, 1.12], [0.88, 1.08]]    # the usual of the measured ones
-SUNLIGHT = parts.sunlight(LIGHT)
 LAYER = 0.01            # of paint, in pixels
 TOP = 99                # over any roof
 EAVES = 0.2             # of a roof over the walls
@@ -718,7 +716,7 @@ def worn(paint, wear):
 
 
 def sunlight(paint, own, normal, sun):
-    """As on the measured ones, but that a belly is dark, and a vault bright
+    """That of `parts.py`, but a belly is dark, and a vault is bright
     on the side of the sun and dark on the other: pak128 shades it so, from
     1.2 to 0.8 over a coach."""
     x, y, z = normal
@@ -726,7 +724,7 @@ def sunlight(paint, own, normal, sun):
         towards = -(x * sun[0] + y * sun[1]) / math.hypot(*sun[:2])
         paint = lit(paint, 1 + (UNDER * z if z < 0
                                 else VAULT * towards * z ** 4))
-    return SUNLIGHT(paint, own, normal, sun)
+    return parts.sunlight(paint, own, normal, sun)
 
 
 def model(name, goods=None):

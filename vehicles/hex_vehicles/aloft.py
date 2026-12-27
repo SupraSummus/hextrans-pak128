@@ -28,7 +28,7 @@ from tools.threed.special_colours import LAMP_GREEN, LAMP_RED
 
 from . import named
 from .named import LAYER
-from .parts import PIXEL, box, hull, text
+from .parts import PIXEL, box, hull, sunlight, text
 
 FOOT = 3                # the belly over the runway
 ROUND = PIXEL[0] / PIXEL[2]     # what is as high as it is wide, in pixels
@@ -307,4 +307,4 @@ def model(name, goods=None):
         for part in KINDS[k.get("kind", name.split("_")[0])](
             spec, whole | {"paint": "body"} | named.painted(name, k, spec))],
         {shade: share for shade, (_, share) in ROUNDED.items()},
-        named.SUNLIGHT)
+        sunlight)
