@@ -31,7 +31,7 @@ from .solids import (
     Frame, add_face, add_frustum, add_prism, add_solid, add_spheroid, ngon)
 from .textures import flowers, lettering, mesh, render_coat, seams, yard
 
-COBBLE = (138, 146, 126)
+COBBLE = (128, 135, 118)
 SETTS = {"laid": stones, "grain": 0.3}
 KERB = (198, 200, 188)
 LAWN = (96, 140, 62)

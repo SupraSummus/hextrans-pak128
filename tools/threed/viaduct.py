@@ -427,7 +427,7 @@ class Arcade:
         for side in sides:
             soffit = self._soffit(side, plan, spring)
             self._wall(model, side, soffit, spring, plan)
-            if soffit and self.stone.h:
+            if soffit and self.stone.coursed:
                 self._plinths(model, side, plan)
         if plan.pier:
             (a, _), (b, _) = plan.ends
@@ -453,7 +453,7 @@ class Arcade:
         def at(t):
             off = (t - middle) % 1.0
             x = abs(off - 0.5) * length / reach
-            if side.end and not self.stone.h and x < 1.0:
+            if side.end and not self.stone.coursed and x < 1.0:
                 return self.crown
             return spring + (self.crown - spring) * math.sqrt(1 - x * x) \
                 if x < 1.0 else plan.ground
@@ -500,7 +500,7 @@ class Arcade:
         ts = np.linspace(0.0, 1.0, 97)
         curve = np.array([(t * length, soffit(t)) for t in ts])
         ring, w = np.array(TRIM, float), self.ring_w
-        base, sunk = np.array(self.stone.colour, float), not self.stone.h
+        base, sunk = np.array(self.stone.colour, float), not self.stone.coursed
         pier = plan.pier * length
 
         def shader(wx, wy, sx, sy, wz):
@@ -640,7 +640,7 @@ class Abutment:
 
     def _coat(self, plan):
         wall, foot = (s.coat(plan.axis) for s in (self.stone, PLINTH))
-        if not self.stone.h:
+        if not self.stone.coursed:
             return wall
         trim = np.array(TRIM, float)
 

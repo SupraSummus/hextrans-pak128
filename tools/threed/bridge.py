@@ -89,7 +89,7 @@ def wall(along, across, stone) -> tuple[vd.Pier, vd.Pier]:
     """What stands under a span: a wall between two pillars a little proud
     of it, of dressed stone if it is of masonry."""
     return (vd.Pier((0.8 * along, 0.75 * across), stone),
-            vd.Pier((along, across / 4), BLOCKS if stone.h else stone,
+            vd.Pier((along, across / 4), BLOCKS if stone.coursed else stone,
                     (-0.75 * across, 0.75 * across)))
 
 

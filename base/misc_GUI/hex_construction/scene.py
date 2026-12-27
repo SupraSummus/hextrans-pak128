@@ -29,6 +29,7 @@ from factories.hex_quarries.ground import around, place
 from tools.threed.bespoke import bake_atlas
 from tools.threed.building_kit import AMBIENT, CAMERA, preview
 from tools.threed.factory_kit import log
+from tools.threed.laid import boards, bricks
 from tools.threed.plot import PLOT, SETTS, edges, limb, paved, plate
 from tools.threed.props import (
     TYRE, along, chamfered, lifted, motorcar, pile, rect, ring_solid, shade,
@@ -37,7 +38,7 @@ from tools.threed.render import Model, render
 from tools.threed.solids import (
     Frame, add_block, add_face, add_frustum, add_prism, add_spheroid)
 from tools.threed.square_diff import View
-from tools.threed.textures import cloud, masonry, mesh, sheeting, yard
+from tools.threed.textures import cloud, mesh, sheeting, yard
 from tools.threed.way import edge_frame
 
 SHEET = Path(__file__).resolve().parents[1] / "construction_hex.png"
@@ -114,7 +115,7 @@ def barrels(model, fr, spots, colour, *, z=0.0, r=0.052, h=0.1, lid=None):
 def crates(model, fr, spots, colour, size, *, z=0.0):
     """Pallets of bricks, `size` `(along s, along p, high)`."""
     ds, dp, h = (v / 2 for v in size)
-    wall = masonry(fr, colour, h=0.034, w=0.05, vary=0.5, joint=0.6)
+    wall = bricks(fr, colour)
     for s, p in spots:
         add_block(model, fr, s - ds, s + ds, p - dp, p + dp, z, z + 2 * h,
                   shade(colour, 0.95), side_color=colour, side_shader=wall)
@@ -290,7 +291,7 @@ def yard_site(model, fr: Frame):
                         (-0.46, r, 0.44, 0.46, (60, 40, 24)),
                         (-0.46, r, -r, 0.012 - r, (30, 26, 16)),
                         (r - 0.012, r, -r, 0.46, (30, 26, 16))]))
-    wall = masonry(fr, BRICK, h=0.028, w=0.07, vary=0.3, joint=0.8)
+    wall = bricks(fr, BRICK)
     fence(model, fr, (-0.482, -r), (-0.482, 0.482), 0.125, BRICK, wall)
     fence(model, fr, (-0.482, 0.46), (0.5, 0.46), 0.125, BRICK, wall)
     barrels(model, fr, [(-0.39, -0.26), (-0.395, -0.13), (-0.4, 0.01)],
@@ -387,8 +388,7 @@ def open_pit(model, fr: Frame, clad, colour, floor, margin, kerb):
 
 def boarded_pit(model, fr: Frame):
     """A pit lined with boards, a small bulldozer at work in it."""
-    z = open_pit(model, fr, partial(masonry, fr, h=0.034, w=0.22, vary=0.16,
-                                    joint=0.86), BOARD,
+    z = open_pit(model, fr, partial(boards, fr), BOARD,
                  rubble(fr, (142, 106, 74), grain=0.2, discs=[
                      (0.1, -0.28, 0.2, (122, 98, 48))]),
                  (152, 118, 94), (228, 176, 128))
@@ -447,14 +447,13 @@ def rubble_site(model, fr: Frame):
     n = 28
     q = PLOT
     terrain(model, fr, height, -0.6, q, -q, 0.578, n, n, paint, whole=True)
-    boards = masonry(fr, BOARD, h=0.034, w=0.22, vary=0.16, joint=0.86)
-    planks = masonry(fr, OCHRE, h=0.03, w=0.3, vary=0.12, joint=0.94)
-    fence(model, fr, (-q, -q), (-q, 0.6), 0.1, OCHRE, planks, t=0.03)
-    fence(model, fr, (-q, -q), (-0.05, -q), 0.1, OCHRE, planks, t=0.03)
-    fence(model, fr, (-0.46, 0.578), (0.49, 0.578), 0.14, BOARD, boards,
+    dark, light = boards(fr, BOARD), boards(fr, OCHRE)
+    fence(model, fr, (-q, -q), (-q, 0.6), 0.1, OCHRE, light, t=0.03)
+    fence(model, fr, (-q, -q), (-0.05, -q), 0.1, OCHRE, light, t=0.03)
+    fence(model, fr, (-0.46, 0.578), (0.49, 0.578), 0.14, BOARD, dark,
           z=-0.11)
     add_block(model, fr, 0.485, 0.505, 0.06, 0.6, 0.0, 0.03, (222, 164, 118),
-              side_shader=boards)
+              side_shader=dark)
     add_block(model, fr, 0.33, 0.47, 0.47, 0.52, -0.1, -0.06, TIMBER)
     boulders(model, fr, [(-0.52, -0.33), (-0.45, -0.45), (-0.35, -0.42),
                          (-0.19, 0.06), (-0.12, -0.05), (-0.05, 0.03),
@@ -488,7 +487,7 @@ def works_site(model, fr: Frame):
              shader=rubble(fr, (124, 94, 80), discs=[
                  (0.02, 0.42, 0.05, CLAY), (0.0, 0.18, 0.05, CLAY)]))
     red = (222, 100, 74)
-    wall = masonry(fr, red, h=0.05, w=0.3, vary=0.14, joint=0.94)
+    wall = boards(fr, red)
     fence(model, fr, (s0, p0), (s0, p1), h, red, wall, t=t)
     fence(model, fr, (s0, p1), (s1 + t, p1), h, red, wall, t=t)
     fence(model, fr, (s0, p0), (gate_s, p0), h, red, wall, t=t)

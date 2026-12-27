@@ -31,7 +31,7 @@ from tools.threed.building import fade
 from tools.threed.building_kit import AMBIENT, add_beam, rewrite_images
 from tools.threed.factory_kit import lattice_tower, warning_lights
 from tools.threed.hex_synth import hash_noise01
-from tools.threed.laid import gravel
+from tools.threed.laid import blocks, bricks, gravel
 from tools.threed.plot import (
     aerial, dome, gabled, gateway, lathe, limb, on_wall, pipe, sashes,
     wall_sign)
@@ -47,8 +47,8 @@ from tools.threed.solids import (
 from tools.threed.special_colours import LAMP_RED, LAMP_YELLOW
 from tools.threed.square_diff import View
 from tools.threed.textures import (
-    cloud, curtain, glazing, masonry, render_coat, seams, sheeting, water,
-    weathered, yard)
+    cloud, curtain, glazing, render_coat, seams, sheeting, water, weathered,
+    yard)
 
 POWER_DIR = Path(__file__).resolve().parent.parent / "powerplants"
 
@@ -297,7 +297,7 @@ def boiler_house(model):
     fr = WASTE[0]
     s0, s1, p0, p1, z = -1.07, -0.49, -0.08, 0.73, 0.8
     add_block(model, fr, s0, s1, p0, p1, 0.0, z, BLOCKS,
-              side_shader=masonry(fr, BLOCKS, h=0.05, w=0.2, vary=0.12),
+              side_shader=blocks(fr, BLOCKS),
               top_shader=gravel(fr, (206, 208, 222)))
     for r in walls_of(s0, s1, p0, p1, 0.02):
         add_block(model, fr, *r, z, z + 0.02, (150, 150, 164))
@@ -523,7 +523,7 @@ def geothermal():
         lathe(model, FR, 0.25, p, [(0.0, 0.054, (176, 180, 184)),
                                    (0.19, 0.04, shaft)], n=14, material=METAL)
         add_frustum(model, FR, 0.25, p, 0.039, 0.039, 0.19, 0.83, shaft, n=14,
-                    side_shader=masonry(FR, shaft, h=0.04, w=0.04, vary=0.5))
+                    side_shader=bricks(FR, shaft))
         lathe(model, FR, 0.25, p, [(0.82, 0.045, (170, 172, 178)),
                                    (0.86, 0.064, (170, 172, 178)),
                                    (0.97, 0.064, (170, 172, 178))], n=14)

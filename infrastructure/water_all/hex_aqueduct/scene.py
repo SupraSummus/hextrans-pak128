@@ -17,14 +17,15 @@ from tools.threed import bridge as br
 from tools.threed import viaduct as vd
 from tools.threed import way_surface as ws
 from tools.threed.frame import Frame
+from tools.threed.laid import blocks
 from tools.threed.render import LIT, dot
 from tools.threed.solids import add_block, add_face, add_roof
 from tools.threed.special_colours import LAMP_YELLOW
-from tools.threed.stonework import BLOCKS
+from tools.threed.stonework import Stone
 
 ROOT = Path(__file__).resolve().parents[1]
 
-STONE = replace(BLOCKS, colour=(222, 194, 170), w=0.12, h=0.05)
+STONE = Stone((222, 194, 170), blocks)
 COPING = (222, 210, 188)
 GRAVEL, DARK = (148, 156, 134), (52, 44, 40)
 RAIL, BAR = (110, 162, 214), (205, 246, 255)

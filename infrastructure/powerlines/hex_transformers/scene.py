@@ -16,6 +16,7 @@ import numpy as np
 from tools.threed.building import fade
 from tools.threed.building_kit import AMBIENT, bake_keyed
 from tools.threed.factory_kit import lattice_tower
+from tools.threed.laid import blocks
 from tools.threed.props import hedge, lying_tank, pitched
 from tools.threed.render import HexCamera, Model, render
 from tools.threed.shaders import ground_shader
@@ -25,7 +26,6 @@ from tools.threed.solids import (
     Frame, add_block, add_face, add_frustum, add_solid)
 from tools.threed.special_colours import LAMP_RED as RED, PLAYER
 from tools.threed.square_diff import TILE, View
-from tools.threed.textures import masonry
 from tools.threed.wires import WIRE, bar, runs
 
 DAT = Path(__file__).resolve().parent.parent / "Trafo_128.dat"
@@ -204,8 +204,7 @@ def station() -> Model:
                            (h - 0.045, h, h - 0.12, h)):
         side = PLOT if s1 - s0 > p1 - p0 else Frame((0.0, 1.0))
         add_block(m, PLOT, s0, s1, p0, p1, 0.0, 0.14, wall,
-                  side_shader=masonry(side, wall, w=0.12, h=0.07, vary=0.15,
-                                      joint=0.88))
+                  side_shader=blocks(side, wall))
     # The gate, a low trellis.
     for k in range(11):
         pole(m, h - 0.01, -0.36 + 0.07 * k, 0.075, 0.006, (120, 92, 92))
@@ -216,7 +215,7 @@ def station() -> Model:
     s0, s1, p0, p1, eave = -0.2, 0.12, -0.12, 0.2, 0.55
     stone = (232, 216, 148)
     pitched(m, PLOT, s0, s1, p0, p1, eave, 0.68,
-            masonry(PLOT, stone, w=0.16, h=0.08, vary=0.12, joint=0.86),
+            blocks(PLOT, stone),
             (232, 92, 46), wall_colour=stone, over=0.05)
     mid = (p0 + p1) / 2
     add_block(m, PLOT, s1, s1 + 0.004, mid - 0.03, mid + 0.03, 0.0, 0.14,

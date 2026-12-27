@@ -20,7 +20,7 @@ import numpy as np
 
 from tools.threed.building_kit import add_beam, ground
 from tools.threed.factory_kit import SOOT, brick_stack, warning_lights
-from tools.threed.laid import gravel
+from tools.threed.laid import bricks, fieldstone, gravel
 from tools.threed.plot import INWARD, gateway, lathe, on_wall, sashes
 from tools.threed.props import (
     along, fir, pile, pitched, plot_of, rect, shade, shrub, truck)
@@ -32,7 +32,7 @@ from tools.threed.solids import (
     add_spheroid)
 from tools.threed.special_colours import LAMP_WHITE, WINDOW
 from tools.threed.textures import (
-    cloud, gravelled, masonry, seams, sheeting, streaked, weathered, yard)
+    cloud, gravelled, seams, sheeting, streaked, weathered, yard)
 
 FACTORIES_DIR = Path(__file__).resolve().parent.parent
 DIMS = (2, 2)
@@ -91,7 +91,7 @@ def glass_factory():
     # The hall: three storeys of sooty brick under a low roof along `p`.
     s0, s1, p0, p1, eave, ridge = -0.505, 0.32, -0.826, 0.89, 0.91, 1.05
     across = along(FR, 0, 0, 90)
-    wall = streaked(FR, masonry(FR, BRICK, h=0.026, w=0.07, vary=0.2),
+    wall = streaked(FR, bricks(FR, BRICK),
                     (48, 26, 20), share=0.62)
     pitched(model, across, p0, p1, -s1, -s0, eave, ridge, wall, MINT,
             wall_colour=BRICK, over=0.012, tiles=pale_sheets)
@@ -116,7 +116,7 @@ def glass_factory():
 
     # The batch house leans on its back, stone under a sheet roof.
     a0, a1, b0, b1, low, high = -1.18, s0, 0.36, 0.87, 0.27, 0.53
-    stone = masonry(FR, SHED_STONE, h=0.04, w=0.08, vary=0.35)
+    stone = fieldstone(FR, SHED_STONE)
     add_block(model, FR, a0, a1, b0, b1, 0.0, low, SHED_STONE,
               side_shader=stone)
     inside = FR.world((a0 + a1) / 2, (b0 + b1) / 2, low)
@@ -167,7 +167,7 @@ def textile_factory():
     # Five storeys on an L: the mill along `p`, a wing behind its far end.
     s0, s1, p0, p1, z = -0.52, 0.66, -0.97, 0.96, 1.54
     back, end = -1.12, -0.15
-    wall = streaked(FR, masonry(FR, STONE, h=0.034, w=0.07, vary=0.6),
+    wall = streaked(FR, fieldstone(FR, STONE),
                     (66, 54, 42), length=0.12, h=0.05, share=0.44)
     plan = [(back, p0), (s1, p0), (s1, p1), (s0, p1), (s0, end), (back, end)]
     for r in (rect(s0, s1, p0, p1), rect(back, s0, p0, end)):

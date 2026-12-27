@@ -6,6 +6,7 @@ from __future__ import annotations
 
 from factories.hex_heavy.parts import artic, plated, stack
 from tools.threed.building_kit import ground
+from tools.threed.laid import bricks, tiles
 from tools.threed.panes import SomeLit
 from tools.threed.plot import (
     COBBLE, INWARD, SETTS, arches, box, lathe, limb, on_wall, palings, plate,
@@ -17,7 +18,7 @@ from tools.threed.solids import (
     add_block, add_face, add_solid, add_spheroid)
 from tools.threed.special_colours import WINDOW_LILAC
 from tools.threed.textures import (
-    lettering, masonry, sheeting, streaked, weathered, yard)
+    lettering, sheeting, streaked, weathered, yard)
 
 DIMS = (3, 3)
 FR = turned_frame(DIMS, 120)
@@ -44,7 +45,7 @@ H, W = 0.165, 0.19
 
 
 def brick():
-    return streaked(FR, masonry(FR, BRICK, h=0.028, w=0.06, vary=0.2),
+    return streaked(FR, bricks(FR, BRICK),
                     (120, 76, 56), length=0.5, h=0.12, share=0.35)
 
 
@@ -210,16 +211,10 @@ def penthouse(model):
             (s1 + 0.05, p1 + 0.05, low - 0.05 * fall),
             (s0 - 0.03, p1 + 0.05, high + 0.03 * fall),
             (s0 - 0.03, p0 - 0.05, high + 0.03 * fall)]
-    tiles = masonry(FR, RED, h=9.0, w=0.045, vary=0.1, joint=1.0)
-
-    def rows(wx, wy, sx, sy, wz):
-        rgb, keep = tiles(wx, wy, sx, sy, wz)
-        rgb[(FR.local(wx, wy)[0] / 0.058) % 1.0 < 0.3] *= 0.72
-        return rgb, keep
-    rows.wants_z = True
     add_solid(model, [FR.world(*q) for q in ring],
               [FR.world(s, p, z + 0.03) for s, p, z in ring], RED,
-              top_shader=rows, side_color=(126, 26, 34))
+              side_color=(126, 26, 34),
+              top_shader=tiles(along(FR, s1 + 0.05, 0.0, 90), RED))
     for k, t in enumerate((-0.91, -0.6, -0.27)):
         if k % 2:
             awning(model, "s", s1, t, TOP + 0.05)

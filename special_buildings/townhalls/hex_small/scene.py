@@ -20,7 +20,7 @@ from __future__ import annotations
 import math
 from pathlib import Path
 
-from tools.threed.laid import slabs, slates, slope
+from tools.threed.laid import bricks, slabs, slates, slope
 from tools.threed.plot import (
     CORNERS, SETTS, arches, gabled, lathe, on_wall, paved, spire)
 from tools.threed.props import (
@@ -30,7 +30,7 @@ from tools.threed.sites import Site, main, one_tile
 from tools.threed.solids import (
     Frame, add_block, add_face, add_frustum, add_roof, add_spheroid)
 from tools.threed.special_colours import WINDOW
-from tools.threed.textures import masonry, sheeting
+from tools.threed.textures import sheeting
 from tools.threed.trees import SPINDLE, tree
 
 TOWNHALLS_DIR = Path(__file__).resolve().parent.parent
@@ -44,7 +44,7 @@ def desert(model, fr: Frame):
     grey, copper = (146, 150, 138), (84, 104, 112)
     dark, timber = (56, 44, 50), (122, 76, 54)
     paved(model, fr, (222, 184, 150), laid=slabs, grain=0.08)
-    coat = masonry(fr, brick, vary=0.12)
+    coat = bricks(fr, brick)
     s0, s1, p0, p1, eave, ridge = -0.5, 0.42, -0.28, 0.32, 0.67, 1.06
     pitched(model, fr, s0, s1, p0, p1, eave, ridge, coat, grey,
             wall_colour=brick, hip=0.3, tiles=slates)
@@ -156,7 +156,7 @@ def rmax(model, fr: Frame):
     add_block(model, fr, s0 - 0.01, s1 + 0.01, p0 - 0.01, p1 + 0.01, 0.0,
               0.05, (176, 176, 170))
     add_block(model, fr, s0, s1, p0, p1, 0.0, 0.64, brick,
-              side_shader=masonry(fr, brick, vary=0.35))
+              side_shader=bricks(fr, brick))
     dentils = sheeting(fr, white, pitch=0.035, depth=0.12)
     gabled(model, fr, s0 - 0.012, s1 + 0.012, p0 - 0.012, p1 + 0.012, eave,
            ridge, white, green, ridge_on="p", coat=dentils, z0=0.64,
@@ -201,7 +201,7 @@ def rmax(model, fr: Frame):
         lathe(model, fr, s, -0.5, [(0.0, 0.012, (150, 90, 40)),
                                    (0.2, 0.012, (150, 90, 40))], n=5)
     add_block(model, fr, 0.5, 0.57, -0.24, 0.06, 0.0, 0.08, red,
-              side_shader=masonry(fr, red, vary=0.4, joint=0.6))
+              side_shader=bricks(fr, red))
     bench(model, along(fr, 0.52, 0.32), 0.0, 0.0, colour=red)
 
 

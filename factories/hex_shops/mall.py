@@ -6,7 +6,7 @@ from __future__ import annotations
 import math
 
 from tools.threed.building_kit import ground
-from tools.threed.laid import slates, slope
+from tools.threed.laid import bricks, slates, slope
 from tools.threed.plot import (
     COBBLE, SETTS, box, dome, edges, lathe, limb, on_wall, plate, sashes)
 from tools.threed.props import (
@@ -17,8 +17,7 @@ from tools.threed.sights import parasol
 from tools.threed.solids import (
     add_block, add_solid, add_spheroid)
 from tools.threed.special_colours import LAMP_WHITE, WINDOW_BLUE, WINDOW_LILAC
-from tools.threed.textures import (
-    flowers, masonry, render_coat, sheeting, stripes, yard)
+from tools.threed.textures import flowers, render_coat, sheeting, stripes, yard
 from tools.threed.trees import tree
 
 DIMS = (4, 4)
@@ -107,7 +106,7 @@ def corner(model, s0, s1, p0, p1, eave, ridge):
 
 def stackhead(model, s, p, z1, w=0.04):
     add_block(model, FR, s - w, s + w, p - w, p + w, 0.0, z1 - 0.03, CHIMNEY,
-              side_shader=masonry(FR, (142, 112, 96), h=0.03, w=0.04))
+              side_shader=bricks(FR, (142, 112, 96)))
     add_block(model, FR, s - w - 0.012, s + w + 0.012, p - w - 0.012,
               p + w + 0.012, z1 - 0.05, z1, CHIMNEY)
 

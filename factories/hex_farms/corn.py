@@ -9,7 +9,7 @@ from factories.hex_farms.parts import (
     ACROSS, FR, HP, HS, PLOT, barn_door, panes)
 from tools.threed.building_kit import add_beam, ground
 from tools.threed.factory_kit import lattice_tower, legs
-from tools.threed.laid import shingles
+from tools.threed.laid import blocks, bricks, shingles
 from tools.threed.plot import fence, lathe, limb, profiled
 from tools.threed.props import (
     along, hedge, leafy, pitched, poplar, shrub, wheel)
@@ -17,7 +17,7 @@ from tools.threed.render import Model
 from tools.threed.shaders import speckle_shader
 from tools.threed.solids import (
     Frame, add_block, add_face, add_frustum, add_solid, add_spheroid)
-from tools.threed.textures import masonry, render_coat, sheeting, yard
+from tools.threed.textures import render_coat, sheeting, yard
 
 LAWN = (80, 96, 38)
 RED = (228, 26, 22)
@@ -85,7 +85,7 @@ def farmhouse(model):
                   CREAM)
     for s, p, z in ((-0.06, 0.74, 0.7), (-0.69, 0.75, 0.73)):
         add_block(model, FR, s - 0.036, s + 0.036, p - 0.036, p + 0.036, 0.45,
-                  z, CHIMNEY, side_shader=masonry(FR, CHIMNEY))
+                  z, CHIMNEY, side_shader=bricks(FR, CHIMNEY))
         add_block(model, FR, s - 0.046, s + 0.046, p - 0.046, p + 0.046,
                   z - 0.03, z, CHIMNEY)
     for s, p, z in ((-0.72, p0, 0.56), (-0.72, p1 + 0.02, 0.56),
@@ -135,8 +135,7 @@ def silo(model):
     s, p, r, band, top = 0.693, -0.86, 0.178, 0.86, 0.98
     concrete, white = (150, 152, 152), (286, 286, 272)
     add_frustum(model, FR, s, p, r, r, 0.0, band, concrete, n=20,
-                side_shader=masonry(FR, concrete, h=0.09, w=0.12, vary=0.1,
-                                    joint=0.94))
+                side_shader=blocks(FR, concrete))
     n = 24
     ring = [(s + r * math.cos(2 * math.pi * k / n),
              p + r * math.sin(2 * math.pi * k / n)) for k in range(n)]

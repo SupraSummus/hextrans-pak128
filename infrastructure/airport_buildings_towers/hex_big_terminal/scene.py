@@ -16,14 +16,14 @@ from pathlib import Path
 import numpy as np
 
 from tools.threed.building_kit import add_beam, ground
-from tools.threed.laid import smooth, slabs
+from tools.threed.laid import blocks, slabs, smooth
 from tools.threed.plot import limb
 from tools.threed.props import along, rect, ring_solid, shade, turned_frame
 from tools.threed.render import Model, hash_noise01
 from tools.threed.sites import Site, main
 from tools.threed.solids import add_block, add_face, add_solid
 from tools.threed.special_colours import GREYS, LAMP_YELLOW
-from tools.threed.textures import curtain, masonry, yard
+from tools.threed.textures import curtain, yard
 
 AIRPORT_DIR = Path(__file__).resolve().parent.parent
 
@@ -82,7 +82,7 @@ def galleries(model, fr):
     buttress at each corner and two to a side."""
     ring(model, fr, WALL, WALL, 0.0, EAVES, GLASS, shader=curtain(
         fr, GLASS, (206, 196, 168), t=0.13, z=0.28, bar=0.1, sky=0.2))
-    stone = masonry(fr, STONE, h=0.05, w=0.1, vary=0.1)
+    stone = blocks(fr, STONE)
     grown = tuple(q + d for q, d in zip(WALL, (0.05, 0.05, 0.02)))
     for z0, z1 in ((0.0, 0.05), (0.2, 0.31), (0.47, 0.58), (0.74, 0.8)):
         ring(model, fr, grown, grown, z0, z1, STONE, shader=stone)

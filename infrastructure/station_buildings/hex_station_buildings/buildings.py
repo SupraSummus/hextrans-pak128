@@ -9,7 +9,8 @@ from __future__ import annotations
 import math
 from functools import partial
 
-from tools.threed.laid import gravel, shingles, slope
+from tools.threed.laid import (
+    blocks, bricks, fieldstone, gravel, shingles, slope)
 from tools.threed.panes import SomeLit
 from tools.threed.plot import (
     GLASS, LAWN, PLOT, SETTS, SLATE, WHITE, arches, gabled, lathe, limb,
@@ -24,7 +25,7 @@ from tools.threed.solids import (
 from tools.threed.special_colours import (
     LAMP_WHITE, LAMP_YELLOW, WINDOW, WINDOW_GREY, WINDOW_LILAC)
 from tools.threed.textures import (
-    flowers, masonry, render_coat, seams, sheeting, weathered, windows, yard)
+    flowers, render_coat, seams, sheeting, weathered, windows, yard)
 
 SIDES = ("s", "p", "back s", "back p")
 YELLOW = (236, 204, 20)
@@ -65,7 +66,7 @@ def quoins(model, fr: Frame, corners, z0, z1, colour, w=0.022):
     """A pale strip up each corner of a building."""
     for s, p in corners:
         add_block(model, fr, s - w, s + w, p - w, p + w, z0, z1, colour,
-                  side_shader=masonry(fr, colour, h=0.04, w=0.05))
+                  side_shader=bricks(fr, colour))
 
 
 def rails(model, fr: Frame, half, h, colour, *, n=5):
@@ -155,7 +156,7 @@ def post_office(model, fr):
     for s0, s1, p0, p1, on in ((-0.54, -0.02, -0.56, back, "p"),
                                (-0.54, 0.56, -0.15, back, "s")):
         add_block(model, fr, s0 - 0.008, s1 + 0.008, p0 - 0.008, p1 + 0.008,
-                  0.0, 0.1, plinth, side_shader=masonry(fr, plinth))
+                  0.0, 0.1, plinth, side_shader=blocks(fr, plinth))
         gabled(model, fr, s0, s1, p0, p1, 0.51, 0.8, cream, roof,
                ridge_on=on, hip=0.26, coat=coat, over=0.025,
                tiles=shingles)
@@ -374,7 +375,7 @@ def avila_warehouse(model, fr):
     platform(model, fr, -PLOT, PLOT, -PLOT, PLOT, z,
              (186, 184, 168))
     s0, s1, p0, p1, eave = -0.57, 0.57, -0.47, 0.52, 0.43
-    stones = masonry(fr, wall, h=0.025, w=0.05, vary=0.7, joint=0.7)
+    stones = fieldstone(fr, wall)
     pitched(model, fr, s0, s1, p0, p1, eave, 0.67, stones, tin,
             z0=z, wall_colour=wall, over=0.05, tiles=lambda f, c: seams(
                 f, c, pitch=0.075))
@@ -425,7 +426,7 @@ def bulk(model, fr):
     for s0, s1, p0, p1 in ((-0.62, -0.58, -0.16, 0.62),
                            (-0.62, 0.48, 0.58, 0.62)):
         add_block(model, fr, s0, s1, p0, p1, 0.0, 0.25, wall,
-                  side_shader=masonry(fr, wall, vary=0.35, joint=0.7))
+                  side_shader=fieldstone(fr, wall))
     s, p, w = 0.32, -0.44, 0.15
     for a, b in rect(-w, w, -w, w):
         add_block(model, fr, s + a - 0.03, s + a + 0.03, p + b - 0.03,
@@ -513,7 +514,7 @@ def control(model, fr):
         (-0.07, 0.07, -0.47, -0.36, kerb), (0.3, 0.5, 0.25, 0.42,
                                             (70, 90, 92))])
     s0, s1, p0, p1 = -0.16, 0.16, -0.37, -0.1
-    brick = masonry(fr, BRICK, vary=0.3)
+    brick = bricks(fr, BRICK)
     add_block(model, fr, s0, s1, p0, p1, 0.0, 0.62, BRICK, side_shader=brick)
     quoins(model, fr, rect(s0 + 0.015, s1 - 0.015, p0 + 0.015, p1 - 0.015),
            0.0, 0.6, quoin, w=0.03)

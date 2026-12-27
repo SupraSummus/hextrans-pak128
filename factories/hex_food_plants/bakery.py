@@ -9,6 +9,7 @@ from factories.hex_food_plants.parts import (
     FR, PLOT, cartons, cooler, hoist, pickets)
 from tools.threed.building_kit import ground
 from tools.threed.factory_kit import brick_stack
+from tools.threed.laid import bricks
 from tools.threed.plot import (
     COBBLE, SETTS, box, gateway, lathe, limb, plate, sashes)
 from tools.threed.props import (
@@ -16,7 +17,7 @@ from tools.threed.props import (
 from tools.threed.render import Model
 from tools.threed.solids import add_block, add_solid, ngon
 from tools.threed.special_colours import LAMP_WHITE, WINDOW_LILAC
-from tools.threed.textures import masonry, yard
+from tools.threed.textures import yard
 from tools.threed.trees import SPINDLE, tree
 
 STONE = (266, 243, 217)
@@ -56,7 +57,7 @@ def forecourt():
 
 def block(model, s0, s1, p0, p1, top):
     """A stone block, the red line round it at the height of a door."""
-    coat = masonry(FR, STONE, h=0.03, w=0.035, vary=0.36, joint=1.0)
+    coat = bricks(FR, STONE)
     flat_block(model, FR, s0, s1, p0, p1, top - 0.03, coat, roof=ROOF,
                parapet=0.03, wall_colour=(262, 239, 213))
     for side, wall, a, b in (("s", s1, p0, p1), ("back s", s0, p0, p1),

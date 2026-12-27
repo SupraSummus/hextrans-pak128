@@ -21,7 +21,7 @@ import numpy as np
 from factories.hex_shops import builders, dealer, fuel, mall, store, waste
 from tools.threed.building_kit import apron, ground
 from tools.threed.hex_synth import hash_noise01
-from tools.threed.laid import gravel
+from tools.threed.laid import boards, bricks, gravel
 from tools.threed.plot import (
     box, edges, gabled, gateway, lathe, limb, on_wall, plate, wall_sign)
 from tools.threed.props import (
@@ -35,7 +35,7 @@ from tools.threed.solids import (
 from tools.threed.special_colours import (
     LAMPS, LAMP_GREEN, LAMP_WHITE, LAMP_YELLOW, WINDOW)
 from tools.threed.square_diff import sides
-from tools.threed.textures import foliage, masonry, render_coat, seams, yard
+from tools.threed.textures import foliage, render_coat, seams, yard
 
 FACTORIES_DIR = Path(__file__).resolve().parent.parent
 
@@ -108,7 +108,7 @@ TIN_GREEN = (22, 120, 14)
 def green_station():
     model = Model()
     paved(model, GREEN_YARD)
-    brick = masonry(FR, BRICK, h=0.024, w=0.05, vary=0.16, joint=0.92)
+    brick = bricks(FR, BRICK)
     # The shop, white gables on brick, under green tin.
     s0, s1, half, eave, ridge = -1.19, -0.6, 0.45, 0.31, 0.42
     gabled(model, FR, s0, s1, -half, half, eave, ridge, BRICK, TIN_GREEN,
@@ -118,8 +118,7 @@ def green_station():
     for side, wall in (("p", -half), ("back p", half)):
         plate(model, FR, side, wall, [(s0, eave - 0.02), (s1, eave - 0.02),
               (s1, eave), ((s0 + s1) / 2, ridge), (s0, eave)],
-              (255, 255, 255), shader=masonry(FR, (255, 255, 255), h=0.028,
-                                              w=0.2, vary=0.02))
+              (255, 255, 255), shader=boards(FR, (255, 255, 255)))
         lit_panes(model, FR, side, wall, (-0.7, -1.09), 0.12, 0.115, 0.245,
                   frame=black)
     lit_panes(model, FR, "back s", s0, (-0.25, 0.25), 0.13, 0.115, 0.245,

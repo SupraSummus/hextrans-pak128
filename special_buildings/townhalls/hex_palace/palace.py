@@ -9,6 +9,7 @@ import math
 import numpy as np
 
 from tools.threed.drawn import area, band, drawn
+from tools.threed.laid import blocks, bricks
 from tools.threed.plot import (
     CORNERS, INWARD, dome, edges, lathe, limb, on_wall, plate, sashes)
 from tools.threed.props import along, palm, plot_of, shade
@@ -16,8 +17,7 @@ from tools.threed.render import Model
 from tools.threed.sights import arch_curve, archway, steps
 from tools.threed.solids import add_block, add_face
 from tools.threed.special_colours import WINDOW_LILAC
-from tools.threed.textures import (
-    cloud, masonry, render_coat, streaked, yard)
+from tools.threed.textures import cloud, render_coat, streaked, yard
 
 DIMS = (2, 2)
 PLOT = plot_of(DIMS, (120, 1.24, 1.24))
@@ -102,7 +102,7 @@ def corner_block(model, s0, s1, p0, p1):
     coat = render_coat(FR, STONE, stain=0.14)
     add_block(model, FR, s0, s1, p0, p1, 0.0, TOP - 0.01, STONE,
               side_shader=coat, top_shader=yard(FR, DECK, grain=0.05))
-    base = streaked(FR, masonry(FR, (206, 204, 198), h=0.05, vary=0.4),
+    base = streaked(FR, blocks(FR, (206, 204, 198)),
                     (120, 118, 112), length=0.1, h=0.05)
     cs, cp = (s0 + s1) / 2, (p0 + p1) / 2
     for side, wall, t, w in (
@@ -323,7 +323,7 @@ def run(model, side, a, b):
     r = {"s": (E - t, E, a, b), "back s": (-E, t - E, a, b),
          "p": (a, b, -E, t - E), "back p": (a, b, E - t, E)}[side]
     add_block(model, FR, *r, 0.0, WALL - 0.02, STONE,
-              side_shader=masonry(FR, STONE, h=0.028, w=0.05, vary=0.22))
+              side_shader=bricks(FR, STONE))
     add_block(model, FR, *r, WALL - 0.02, WALL, TRIM)
     n = max(1, round((b - a) / 0.24))
     on_wall(model, FR, side, {"s": E, "p": -E, "back s": -E,

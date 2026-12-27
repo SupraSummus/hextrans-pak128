@@ -61,22 +61,6 @@ def thawed(shader, bare):
     return shader
 
 
-def masonry(fr: Frame, base, *, h=0.036, w=0.085, vary=0.22, joint=0.86):
-    """Bricks or stone blocks `w` by `h` in running bond, each its own
-    shade within `vary`, `joint` the shade of the bed joints."""
-    base = np.array(base, float)
-
-    def shader(wx, wy, sx, sy, wz):
-        s, p = fr.local(wx, wy)
-        row = np.floor(wz / h)
-        t = (s + p) / w + 0.5 * (row % 2)
-        k = 1 - vary / 2 + vary * _cells(t, row + 40)
-        k = np.where(wz / h - row < 0.24, k * joint, k)
-        k *= 0.94 + 0.12 * cloud(s + p, wz, 0.3)
-        return _all(base * k[:, None])
-    return _z(shader)
-
-
 def streaked(fr: Frame, wall, dark, *, length=0.35, h=0.024, share=0.45):
     """`wall`, a shader, under soot of colour `dark` in level streaks
     `length` long and `h` high."""

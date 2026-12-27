@@ -14,11 +14,11 @@ import numpy as np
 from tools.threed import jobs
 from tools.threed.building_kit import bake_tiles, rewrite_images
 from tools.threed.hex_synth import HEX_CORNER_XY
+from tools.threed.laid import bricks
 from tools.threed.plot import edges
 from tools.threed.render import Model, engine_z_per_step
 from tools.threed.shaders import ground_shader
 from tools.threed.solids import Frame, add_face
-from tools.threed.textures import masonry
 
 MONORAIL_DIR = Path(__file__).resolve().parent.parent
 
@@ -31,8 +31,8 @@ ARCH_HALF_W, SPRING, RISE, RING = 0.34, 0.2, 0.17, 0.05
 def wall_shader(fr: Frame, middle: float):
     """Brick courses round an arch filled with darker brick, a stone
     band along the top; `middle` is the wall's along `s`."""
-    brick = masonry(fr, BRICK, h=0.045, w=0.1, vary=0.25, joint=0.8)
-    infill = masonry(fr, INFILL, h=0.045, w=0.1, vary=0.25, joint=0.8)
+    brick = bricks(fr, BRICK)
+    infill = bricks(fr, INFILL)
 
     def shader(wx, wy, sx, sy, wz):
         rgb, keep = brick(wx, wy, sx, sy, wz)

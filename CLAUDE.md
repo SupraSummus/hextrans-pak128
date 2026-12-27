@@ -214,7 +214,7 @@ where the tree breaks one, that is debt.
 
 The docstring of a one-tile building says which layouts the engine expects.
 The bake of a way or a building also writes the image block of its `.dat`.
-What a roof or a yard of any building is laid with is in `tools/threed/laid.py`.
+What a wall, a roof or a yard is laid with is in `tools/threed/laid.py`.
 
 A house or a workplace is a table in `cityhouses/specs/*.toml`,
 in the words that the docstring of `cityhouses/named.py` explains;

@@ -16,7 +16,7 @@ from pathlib import Path
 from factories.hex_food_plants import bakery, brewery, cannery, chicken_farm
 from factories.hex_food_plants.parts import DIMS, PLOT
 from tools.threed.building_kit import ground
-from tools.threed.laid import gravel, shingles
+from tools.threed.laid import boards, gravel, shingles
 from tools.threed.panes import SomeLit
 from tools.threed.plot import (
     INWARD, box, gateway, guard, lathe, limb, on_wall, plate, profiled, sashes,
@@ -27,7 +27,7 @@ from tools.threed.render import METAL, Model
 from tools.threed.sites import Site, main
 from tools.threed.solids import add_block, add_frustum, add_solid
 from tools.threed.square_diff import sides
-from tools.threed.textures import masonry, seams, yard
+from tools.threed.textures import seams, yard
 
 FACTORIES_DIR = Path(__file__).resolve().parent.parent
 
@@ -47,11 +47,6 @@ def painted(model, fr, shader, *rects):
     round them."""
     for r in rects:
         ground(model, part(fr, *r), shader)
-
-
-def level_boards(fr, colour):
-    """Weatherboarding."""
-    return masonry(fr, colour, h=0.048, w=9.0, vary=0.02, joint=0.88)
 
 
 def ridged(p0, p1, eave, ridge):
@@ -111,7 +106,7 @@ def meat_packing_plant():
     guard(model, FR, [(e, 0.03), (e, -q), (-e, -q), (-e, q), (e, q),
                       (e, 0.55), (0.95, 0.4)], 0.0, 0.15, (255, 192, 126),
           w=0.016, step=0.37, closed=False)
-    boards = level_boards(FR, RED_BOARDS)
+    walls = boards(FR, RED_BOARDS)
     white = (322, 321, 321)
 
     def panes(side, wall, at, z0, h=0.095):
@@ -121,7 +116,7 @@ def meat_packing_plant():
     b0, b1, q0, q1 = -0.755, -0.155, -0.78, 1.13
     across = along(FR, 0.0, 0.0, 90)
     profiled(model, across, q0, q1, ridged(-b1, -b0, 0.52, 0.79), RED_BOARDS,
-             SLATES, boards, tiles=shingles)
+             SLATES, walls, tiles=shingles)
     panes("s", b1, (0.72, 0.94), 0.1)
     panes("s", b1, (0.72,), 0.36)
     panes("back p", q1, (-0.32, -0.475, -0.63), 0.37)
@@ -139,10 +134,10 @@ def meat_packing_plant():
     front, h0, h1 = 0.427, -0.27, 0.58
     profiled(model, across, h0, h1, [
         (-front, 0.425), (-0.36, 0.475), (-0.25, 0.525), (-0.1, 0.545),
-        (0.16, 0.53)], RED_BOARDS, BLUE_TIN, boards)
+        (0.16, 0.53)], RED_BOARDS, BLUE_TIN, walls)
     for s0, s1, z in ((b1, 0.115, 0.52), (0.115, front, 0.25)):
         add_block(model, FR, s0, s1, q0, h0, 0.0, z, RED_BOARDS,
-                  side_shader=boards)
+                  side_shader=walls)
         add_block(model, FR, s0, s1 + 0.02, q0 - 0.02, h0, z, z + 0.02,
                   BLUE_TIN, top_shader=seams(FR, BLUE_TIN, across=True))
     swift(model, "s", front, 0.04, 0.135)
@@ -219,7 +214,7 @@ def old_fish_cannery():
                       (1.155, -1.68), (1.155, 1.6), (-1.27, 1.6),
                       (-1.27, 0.33), (-0.98, 0.04)], 0.0, 0.13,
           (150, 116, 72), w=0.015, step=0.33, closed=False)
-    boards = level_boards(fr, BOARDS)
+    walls = boards(fr, BOARDS)
     tin = dict(tiles=lambda f, c: seams(f, c, pitch=0.14), over=0.03)
 
     def panes(side, wall, at, z0, h, w=0.09, **kw):
@@ -235,15 +230,15 @@ def old_fish_cannery():
     # The cannery: a gabled house behind, a wider front built on to it,
     # and a clerestory astride the ridge.
     s0, mid, s1, p0, p1, eave, top = -1.05, 0.14, 0.59, -1.5, -0.55, 0.58, 0.93
-    profiled(model, fr, s0, mid, ridged(p0, p1, eave, top), BOARDS, TAR, boards,
+    profiled(model, fr, s0, mid, ridged(p0, p1, eave, top), BOARDS, TAR, walls,
              **tin)
     profiled(model, fr, mid, s1, [(p0, eave), (-1.02, top), (p1, top - 0.02)],
-             BOARDS, TAR, boards, **tin)
+             BOARDS, TAR, walls, **tin)
     quoins(model, fr, s0, s1, p0, p1, eave)
     limb(model, fr, [(s1, p1, eave), (s1, p1, top - 0.03)], 0.036, RED_TRIM)
     limb(model, fr, [(mid, p1, eave), (mid, p1, top - 0.03)], 0.036, RED_TRIM)
     c0, c1, r0, r1 = -0.86, -0.05, -1.32, -0.72
-    profiled(model, fr, c0, c1, ridged(r0, r1, 0.9, 1.0), BOARDS, TAR, boards,
+    profiled(model, fr, c0, c1, ridged(r0, r1, 0.9, 1.0), BOARDS, TAR, walls,
              z0=0.6, **tin)
     for s in (c0, c1):
         for p in (r0, r1):
@@ -312,7 +307,7 @@ def old_fish_cannery():
     # The gallery to the front house, over the cart way.
     across = along(fr, 0.0, 0.0, 90)
     profiled(model, across, p1, 0.2, ridged(-0.44, -0.2, 0.56, 0.65), BOARDS,
-             TAR, boards, z0=0.32, **tin)
+             TAR, walls, z0=0.32, **tin)
     for side, wall in (("s", 0.44), ("back s", 0.2)):
         panes(side, wall, (-0.41, -0.12), 0.4, 0.11, 0.075)
     small_print(model, fr, "s", 0.44, p1 + 0.02, 0.14, 0.325, 0.385)
@@ -320,9 +315,9 @@ def old_fish_cannery():
     # The front house: gable and flat roof side by side.
     s0, s1, p0, mid, p1 = -0.12, 0.82, 0.16, 0.67, 1.24
     profiled(model, across, p0, mid, ridged(-s1, -s0, 0.53, 0.95), BOARDS,
-             (52, 52, 54), boards,
+             (52, 52, 54), walls,
              tiles=lambda f, c: seams(f, c, pitch=0.08))
-    add_block(model, fr, s0, s1, mid, p1, 0.0, 0.63, BOARDS, side_shader=boards)
+    add_block(model, fr, s0, s1, mid, p1, 0.0, 0.63, BOARDS, side_shader=walls)
     add_block(model, fr, s0 - 0.025, s1 + 0.025, mid - 0.02, p1 + 0.025, 0.63,
               0.655, TAR, top_shader=gravel(fr, TAR))
     quoins(model, fr, s0, s1, p0, p1, 0.53)

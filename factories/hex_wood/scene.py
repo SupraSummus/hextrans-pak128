@@ -17,7 +17,7 @@ import numpy as np
 
 from tools.threed.building_kit import add_beam, ground
 from tools.threed.factory_kit import SOOT, log
-from tools.threed.laid import gravel, shingles
+from tools.threed.laid import blocks, boards, bricks, gravel, shingles
 from tools.threed.plot import (
     gabled, gateway, lathe, limb, on_wall, pipe, sashes, wall_sign)
 from tools.threed.props import (
@@ -30,8 +30,8 @@ from tools.threed.solids import (
     add_block, add_face, add_frustum, add_prism, add_roof, add_solid)
 from tools.threed.special_colours import WINDOW, WINDOW_LILAC
 from tools.threed.textures import (
-    glazing, gravelled, masonry, mesh, seams, sheeting, streaked, stripes,
-    weathered, yard)
+    glazing, gravelled, mesh, seams, sheeting, streaked, stripes, weathered,
+    yard)
 
 FACTORIES_DIR = Path(__file__).resolve().parent.parent
 DIMS = (2, 2)
@@ -61,13 +61,12 @@ def round_log(model, s, p, z, length, r, colour, *, on="s", end=None):
         end=end or shade(colour, 1.2))
 
 
-def boards(model, s0, s1, p0, p1, z0, z1, colour=PLANK, *, on="s", w=0.035):
+def stack(model, s0, s1, p0, p1, z0, z1, colour=PLANK, *, on="s", w=0.035):
     """Sawn timber `w` wide, stacked along `s` or `p`."""
     add_block(model, FR, s0, s1, p0, p1, z0, z1, colour,
               top_shader=stripes(FR, colour, shade(colour, 0.72), pitch=w,
                                  along="p" if on == "s" else "s"),
-              side_shader=masonry(FR, shade(colour, 0.85), h=0.022, w=0.3,
-                                  vary=0.3, joint=0.6))
+              side_shader=boards(FR, shade(colour, 0.85)))
 
 
 def canopy(model, s0, s1, p0, p1, low, high, colour, post, *, falls="s",
@@ -209,10 +208,10 @@ def saegewerk():
                          (s + 0.048, 0.5), (s - 0.048, 0.5))], (14, 48, 12),
             outward=FR.world(s, mid, 0.0))
     add_block(model, FR, s0, s1 + 0.03, p0, p1, 0.17, 0.195, (150, 116, 74))
-    boards(model, s0 + 0.06, s1 + 0.02, -0.26, 0.0, 0.195, 0.27, w=0.03)
-    boards(model, s0 + 0.15, s1 + 0.02, 0.03, 0.14, 0.195, 0.25,
+    stack(model, s0 + 0.06, s1 + 0.02, -0.26, 0.0, 0.195, 0.27, w=0.03)
+    stack(model, s0 + 0.15, s1 + 0.02, 0.03, 0.14, 0.195, 0.25,
            (228, 180, 104), w=0.03)
-    boards(model, s0 - 0.02, s1 - 0.14, 0.24, 0.32, 0.23, 0.27, w=0.03)
+    stack(model, s0 - 0.02, s1 - 0.14, 0.24, 0.32, 0.23, 0.27, w=0.03)
     add_block(model, FR, s0, s1 - 0.1, 0.18, 0.35, 0.195, 0.23, (92, 88, 98))
     for p in (-0.2, -0.05, 0.1):
         add_beam(model, FR.world(s0, p, 0.01), FR.world(s1 + 0.12, p, 0.01),
@@ -235,10 +234,10 @@ def saegewerk():
     for s in (-0.74, -0.43):
         for p in (0.66, 1.08):
             limb(model, FR, [(s, p, 0.0), (s, p, 0.06)], 0.03, BLACK)
-    boards(model, -0.77, -0.4, 0.63, 1.11, 0.05, 0.09, (184, 128, 76), w=0.025)
+    stack(model, -0.77, -0.4, 0.63, 1.11, 0.05, 0.09, (184, 128, 76), w=0.025)
 
     # Timber in the yard, sawn and round.
-    boards(model, -0.21, -0.08, -0.36, 0.42, 0.0, 0.045, on="p")
+    stack(model, -0.21, -0.08, -0.36, 0.42, 0.0, 0.045, on="p")
     for s, p, l, c in ((0.12, 0.41, 0.78, (226, 184, 94)),
                        (0.31, 0.41, 0.76, (186, 180, 160)),
                        (0.19, 0.78, 0.8, (176, 136, 122)),
@@ -248,14 +247,14 @@ def saegewerk():
                  (0.7, -0.22), (1.08, -0.27), (0.68, 0.33), (1.08, 0.33)):
         add_block(model, FR, s - 0.022, s + 0.022, p - 0.022, p + 0.022, 0.0,
                   0.2, (150, 154, 160))
-    boards(model, 0.8, 1.08, -1.22, -1.06, 0.03, 0.09, (226, 150, 82))
-    boards(model, 0.8, 1.0, -1.0, -0.7, 0.03, 0.07, (226, 150, 82), on="p")
+    stack(model, 0.8, 1.08, -1.22, -1.06, 0.03, 0.09, (226, 150, 82))
+    stack(model, 0.8, 1.0, -1.0, -0.7, 0.03, 0.07, (226, 150, 82), on="p")
     for p in np.arange(-0.58, -0.28, 0.055):
         round_log(model, 0.78, p, 0.035, 0.52, 0.028, (178, 172, 154),
                   end=PLANK)
     for p in (-0.63, -0.25):
         round_log(model, 0.78, p, 0.05, 0.62, 0.03, (122, 66, 44), end=PLANK)
-    boards(model, 0.7, 1.06, -0.18, 0.29, 0.0, 0.05, (222, 146, 80), on="p")
+    stack(model, 0.7, 1.06, -0.18, 0.29, 0.0, 0.05, (222, 146, 80), on="p")
     for s, p, r in ((0.55, -0.82, 0.18), (-1.06, 1.0, 0.18)):
         pile(model, FR, s, p, r, 0.07, SAWDUST)
 
@@ -292,7 +291,7 @@ def panelled(model, s0, s1, p0, p1, h, bays, storeys, *, skip=()):
     flat roof behind its parapet: `bays` along `s` and along `p`, `storeys`
     of `(z0, z1, windows)` with `(width, sill, height)` of the pair of
     windows in a panel.  `skip` names the `(side, storey)` that get none."""
-    brick = masonry(FR, BRICK, h=0.025, w=0.06, vary=0.24)
+    brick = bricks(FR, BRICK)
     add_block(model, FR, s0, s1, p0, p1, 0.0, h, ROOF_BLUE, side_shader=brick,
               top_shader=gravel(FR, ROOF_BLUE))
     for run in walls_of(s0, s1, p0, p1, 0.03):
@@ -341,7 +340,7 @@ def north_lights(model, s0, s1, p0, p1, z, n=3, rise=0.055):
 
 def pack(model, s, p, h=0.2):
     """Boards under a net, rounded on top."""
-    net = masonry(FR, PACK, h=0.03, w=0.05, vary=0.3, joint=0.78)
+    net = bricks(FR, PACK)
     top = speckle_shader(shade(PACK, 1.06))
     a, b = 0.155, 0.085
     add_block(model, FR, s - a, s + a, p - b, p + b, 0.0, h - 0.03, PACK,
@@ -417,9 +416,9 @@ def moebelfabrik():
     # The yard: its wall, its stock, two forklifts and a cage of offcuts.
     e = EDGE
     boarding(model, [((-e, p1), (-e, e)), ((-e, e), (0.28, e))], 0.18, BRICK,
-             masonry(FR, BRICK, h=0.025, w=0.06, vary=0.3))
+             bricks(FR, BRICK))
     boarding(model, [((1.04, -0.06), (e, -0.06))], 0.2, BRICK,
-             masonry(FR, BRICK, h=0.025, w=0.06, vary=0.24), half=0.03)
+             bricks(FR, BRICK), half=0.03)
     for at in ((-0.47, -0.2), (-0.83, -0.2), (-1.05, 0.33), (-1.04, 0.58),
                (-1.03, 0.83)):
         pack(model, *at)
@@ -496,7 +495,7 @@ def ridge_cap(model, s, p, half_s, half_p, eave, ridge):
 
 def tubes(model, s0, s1, p0, p1, colour, r=0.022):
     """A layer of steel tubes along `s` on planks."""
-    boards(model, s0, s1, p0 - 0.02, p1 + 0.02, 0.0, 0.05, (150, 128, 82))
+    stack(model, s0, s1, p0 - 0.02, p1 + 0.02, 0.0, 0.05, (150, 128, 82))
     n = round((p1 - p0) / (2 * r))
     for k in range(n):
         round_log(model, (s0 + s1) / 2, p0 + (p1 - p0) * (k + 0.5) / n,
@@ -514,7 +513,7 @@ def papierfabrik():
             (0.85, -0.2, 0.2, (206, 198, 176))],
         lines=[(q, -HP, q, HP, 0.012, (170, 160, 132))
                for q in (0.78, 1.0, 1.12)]))
-    lap = masonry(FR, OLIVE, h=0.028, w=0.7, vary=0.14, joint=0.74)
+    lap = boards(FR, OLIVE)
     e = EDGE
     boarding(model, [((e, -e), (e, -0.24)), ((e, -e), (-e, -e)),
                      ((-e, -e), (-e, e)), ((-e, e), (-0.64, e))], 0.18, OLIVE,
@@ -591,8 +590,7 @@ def papierfabrik():
     add_frustum(model, FR, s, p, 0.05, r * 0.95, 0.1, z0, (124, 112, 116),
                 n=16)
     add_frustum(model, FR, s, p, r, r, z0, z1, OLIVE, n=24,
-                side_shader=masonry(FR, OLIVE, h=0.05, w=0.09, vary=0.24,
-                                    joint=0.76))
+                side_shader=blocks(FR, OLIVE))
     add_frustum(model, FR, s, p, r * 1.03, 0.02, z1, z1 + 0.11, TIN, n=20,
                 material=METAL)
     feet = [(s + r * math.cos(a), p + r * math.sin(a)) for a in
@@ -682,8 +680,7 @@ def druckerei():
                                              stone=(106, 102, 84)))
     # The press hall fills the plot but for the corner of the lorry.
     b, h, s_in, p_in = 1.22, 0.31, 0.68, -0.63
-    stone = streaked(FR, masonry(FR, SAND, h=0.04, w=0.12, vary=0.07,
-                                 joint=0.95), (170, 132, 100), length=0.3,
+    stone = streaked(FR, blocks(FR, SAND), (170, 132, 100), length=0.3,
                      h=0.1, share=0.4)
     tar = weathered(TAR, (60, 60, 50), size=0.06, share=0.42)
     plan = [(-b, -b), (s_in, -b), (s_in, p_in), (b, p_in), (b, b), (-b, b)]

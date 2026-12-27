@@ -12,6 +12,7 @@ import numpy as np
 
 from tools.threed.building_kit import ground
 from tools.threed.hex_synth import hash_noise01
+from tools.threed.laid import bricks
 from tools.threed.outline import distance, from_original
 from tools.threed.plot import gateway, limb, on_wall, sashes
 from tools.threed.props import (
@@ -19,7 +20,7 @@ from tools.threed.props import (
 from tools.threed.render import Model
 from tools.threed.solids import Frame, add_block, add_face
 from tools.threed.special_colours import WINDOW
-from tools.threed.textures import cloud, masonry, seams, sheeting
+from tools.threed.textures import cloud, seams, sheeting
 from tools.threed.trees import tree
 
 SHEEP_DIMS = (3, 3)
@@ -106,10 +107,9 @@ def farmhouse(model):
     s0, s1, p0, p1, eave, ridge = -1.7, -0.96, -1.39, 0.19, 0.3, 0.475
     brick, slate = (240, 150, 124), (122, 121, 119)
     side = along(FOLD, 0, 0, 90)        # its `s` is our `p`, its `p` our `-s`
-    walls = masonry(FOLD, brick, h=0.075, w=0.9, vary=0.1, joint=0.62)
+    walls = bricks(FOLD, brick)
     pitched(model, side, p0, p1, -s1, -s0, eave, ridge, walls, slate,
-            wall_colour=brick, over=0.04,
-            tiles=rusty)
+            wall_colour=brick, over=0.04, tiles=rusty)
     add_block(model, FOLD, s0 - 0.01, s1 + 0.01, p0 - 0.01, p1 + 0.01, 0.0,
               0.035, (206, 186, 176))
     for p, out in ((p0 - 0.004, 1), (p1 + 0.004, -1)):     # the gables

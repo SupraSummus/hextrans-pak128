@@ -653,7 +653,7 @@ class _Builder:
             return self.hung(self.wall, self.roof_z)
         if self.p.panels:
             return self.sunk(self.wall, self._flanks)
-        if not self.p.stone.h:
+        if not self.p.stone.coursed:
             return self.wall
         foot = vd.scaled(PLINTH.coat(self.frame), WALL_GAIN)
         trim = np.array(TRIM, float) * WALL_GAIN

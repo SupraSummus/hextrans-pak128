@@ -8,7 +8,7 @@ import numpy as np
 
 from factories.hex_power.parts import DARK, FR, hollow, patch, rounded
 from tools.threed.building_kit import add_beam
-from tools.threed.laid import gravel
+from tools.threed.laid import bricks, gravel
 from tools.threed.panes import SomeLit
 from tools.threed.plot import (
     aerial, dome, gabled, lathe, limb, on_wall, pipe, wall_sign)
@@ -17,7 +17,7 @@ from tools.threed.props import (
 from tools.threed.render import GLASS, LIT, Model, unit
 from tools.threed.solids import add_block, add_face, add_prism, add_spheroid
 from tools.threed.special_colours import LAMP_RED
-from tools.threed.textures import cloud, masonry, render_coat, seams, sheeting
+from tools.threed.textures import cloud, render_coat, seams, sheeting
 
 COPPER = (236, 178, 146)
 
@@ -113,7 +113,7 @@ def brick_house(model, s0, s1, p0, p1, z, floors):
     brick, lip = (196, 160, 144), 0.035
     plan = rounded(s0, s1, p0, p1, 0.05)
     inner = rounded(s0 + lip, s1 - lip, p0 + lip, p1 - lip, 0.03)
-    coat = masonry(FR, brick, h=0.03, w=0.06, vary=0.24)
+    coat = bricks(FR, brick)
     add_prism(model, FR, plan, 0.0, z - 0.05, brick, side_shader=coat,
               top_shader=gravel(FR, (76, 20, 28)))
     hollow(model, FR, plan, inner, z - 0.049, z, brick, (120, 92, 80),

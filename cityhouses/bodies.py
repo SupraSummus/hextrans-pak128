@@ -17,7 +17,7 @@ import numpy as np
 
 from tools.threed.building_kit import add_beam
 from tools.threed.hex_synth import hash_noise01
-from tools.threed.laid import PX, ROOFS, UP, gravel
+from tools.threed.laid import PX, ROOFS, UP, bond, gravel
 from tools.threed.panes import SomeLit, panes
 from tools.threed.snow import sweep
 from tools.threed.solids import Frame, add_block, add_face
@@ -523,11 +523,9 @@ class Body:
                         )[:, None]
             if brick:
                 colour, share = brick
-                row = np.floor(h / 1.6)
-                burnt = hash_noise01(
-                    (u / 0.9 + row % 2 / 2 + 99).astype(np.uint32),
-                    (row + 7 * i).astype(np.uint32))
-                rgb[burnt < share] = colour
+                one, joints = bond(u + 40 * i, h)
+                rgb[one < share] = colour
+                rgb[joints] *= 0.88
             if timber:
                 colour, *frame = timber
                 rgb[framed(u, h, wall.length, *frame)] = colour

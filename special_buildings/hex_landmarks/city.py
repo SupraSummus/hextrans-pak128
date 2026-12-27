@@ -6,7 +6,8 @@ import math
 
 import numpy as np
 
-from tools.threed.laid import hipped, slabs, slates, slope, tiles
+from tools.threed.laid import (
+    blocks, bricks, hipped, slabs, slates, slope, tiles)
 from tools.threed.panes import SomeLit
 from tools.threed.plot import (
     COBBLE, CORNERS, DARK_STONE, GOLD, LEAF, PLOT, RED, SETTS, TRUNK, WHITE,
@@ -25,8 +26,7 @@ from tools.threed.solids import (
 from tools.threed.special_colours import (
     LAMP_GREEN, LAMP_RED, LAMP_WHITE, LAMP_YELLOW, WINDOW, WINDOW_LILAC)
 from tools.threed.textures import (
-    flowers, foliage, masonry, render_coat, sheeting, streaked, trail, windows,
-    yard)
+    flowers, foliage, render_coat, sheeting, streaked, trail, windows, yard)
 from tools.threed.trees import tree
 
 from .parts import HOLLY, flame, plan
@@ -173,7 +173,7 @@ def churchyard(model, fr, wall, **paint):
     slab(model, fr, (0.55, PLOT, -PLOT, PLOT), COBBLE)
     for edge in ((-0.61, -0.57, -0.6, 0.6), (-0.57, -0.27, -0.61, -0.57)):
         add_block(model, fr, *edge, 0.0, 0.13, wall,
-                  side_shader=masonry(fr, wall))
+                  side_shader=bricks(fr, wall))
 
 
 def church_02(model, fr):
@@ -182,7 +182,7 @@ def church_02(model, fr):
     wall, blue, teal = (230, 196, 140), (82, 146, 158), (116, 186, 168)
     churchyard(model, fr, wall, swept=[
         trail([(0.1, -0.57), (0.48, -0.57), (0.48, PLOT)], 0.08)])
-    coat = masonry(fr, wall, vary=0.16)
+    coat = bricks(fr, wall)
     crossing(model, fr, wall, blue, teal, (
         ("p", -0.27, 0.07, -0.61, 0.0, 0.4, 0.63),
         ("p", -0.17, 0.2, -0.3, 0.27, 0.45, 0.8),
@@ -223,7 +223,7 @@ def church_03(model, fr):
     before that, two gabled porches on the right side, the tower behind."""
     wall, slate, light = (112, 92, 68), (88, 80, 92), (140, 128, 118)
     churchyard(model, fr, (150, 120, 84))
-    coat = masonry(fr, wall, vary=0.2)
+    coat = bricks(fr, wall)
     crossing(model, fr, wall, slate, light, (
         ("p", -0.14, 0.18, -0.61, -0.3, 0.42, 0.7),
         ("s", -0.16, 0.22, -0.58, -0.28, 0.52, 0.9),
@@ -460,7 +460,7 @@ def st_benedict(model, fr):
     brick = (190, 112, 92)
     pale, glass = (252, 222, 160), (132, 128, 176)
     paved(model, fr, COBBLE, **SETTS)
-    stones = masonry(fr, wall, h=0.035, w=0.08, vary=0.12)
+    stones = bricks(fr, wall)
     fill = windows(fr, stones, glass, pale, t=0.17, z=0.3, w=0.26, h=0.55)
     gabled(model, fr, -0.42, 0.08, -0.58, 0.5, 0.82, 1.08, wall, copper,
            ridge_on="p", coat=fill, tiles=tiles)
@@ -551,7 +551,7 @@ def mosque(model, fr):
     gold = (276, 238, 60)
     paved(model, fr, COBBLE, **SETTS, zones=[
         (0.32, PLOT, -PLOT, -0.24, (96, 110, 48))])
-    coat = streaked(fr, masonry(fr, wall, h=0.045, w=0.09, vary=0.2),
+    coat = streaked(fr, blocks(fr, wall),
                     (190, 130, 92), length=0.2, h=0.15, share=0.35)
     for s0, s1, p0, p1 in ((-0.34, 0.28, -0.53, -0.2),
                            (-0.34, 0.5, -0.24, 0.54)):
@@ -829,7 +829,7 @@ def old_gate(model, fr):
     slate, finial = (104, 128, 130), (222, 208, 170)
     s0, s1, p0, p1 = -0.2, 0.4, -0.03, 0.44
     ps, pp = (s0 + s1) / 2, (p0 + p1) / 2
-    coat = masonry(fr, stone, h=0.05, w=0.1, vary=0.14, joint=0.93)
+    coat = blocks(fr, stone)
     a0, a1 = 0.06, 0.36         # the passage
     for q0, q1 in ((p0, a0), (a1, p1)):
         add_block(model, fr, s0, s1, q0, q1, 0.0, 0.8, stone,
@@ -905,13 +905,13 @@ def old_house(model, fr):
     paved(model, fr, COBBLE, **SETTS)
     s0, s1, p0, p1, h = -0.36, 0.47, -0.46, 0.07, 0.9
     add_block(model, fr, s0, s1, p1, 0.38, 0.0, h, grey,
-              side_shader=masonry(fr, grey, h=0.05, w=0.1))
+              side_shader=blocks(fr, grey))
     add_block(model, fr, s0, s1, p0, p1, 0.0, h, yellow)
     for z in (0.26, 0.5, 0.74):
         add_block(model, fr, s0 - 0.01, s1 + 0.01, p0 - 0.01, p1, z - 0.012, z,
                   (140, 116, 84))
     add_block(model, fr, s0 - 0.012, s1 + 0.012, p0 - 0.012, p1, 0.0, 0.24,
-              orange, side_shader=masonry(fr, orange))
+              orange, side_shader=bricks(fr, orange))
     shadow, reveal = (74, 66, 58), (126, 112, 90)
     arches(model, fr, "p", p0 - 0.012, (-0.23, 0.0, 0.23), 0.13, 0.21, shadow,
            reveal)
@@ -1031,7 +1031,7 @@ def triumph(model, fr):
             ((-PLOT, -0.3), (-0.4, -0.08), (0.4, 0.08), (PLOT, 0.3)),
             ((-PLOT, 0.02), (0.0, -0.04), (PLOT, 0.06)))])
     s, p, a, b = 0.28, 0.53, 0.17, 0.115       # and half the passages
-    coat = masonry(fr, stone, h=0.07, w=0.14, vary=0.16)
+    coat = blocks(fr, stone)
     turned = along(fr, 0.0, 0.0, 90)
     for q in (-1, 1):
         ends = sorted((q * a, q * p))

@@ -25,7 +25,8 @@ import numpy as np
 from special_buildings.hex_city_sights import (
     court, elementary, high_school, high_school_2, radiant)
 from tools.threed.building_kit import add_beam, ground, wall_quad
-from tools.threed.laid import gravel, hipped, slates, smooth, tiles
+from tools.threed.laid import (
+    blocks, bricks, gravel, hipped, slates, smooth, tiles)
 from tools.threed.panes import SomeLit
 from tools.threed.plot import COBBLE, SETTS, on_wall
 from tools.threed.props import (
@@ -43,8 +44,7 @@ from tools.threed.special_colours import (
     LAMP_YELLOW, WINDOW, WINDOW_LILAC)
 from tools.threed.square_diff import sides
 from tools.threed.textures import (
-    curtain, glazing, masonry, render_coat, seams, sheeting, windows,
-    yard)
+    curtain, glazing, render_coat, seams, sheeting, windows, yard)
 
 SPECIAL_DIR = Path(__file__).resolve().parent.parent
 
@@ -335,7 +335,7 @@ def church_05():
     stone, edge = (222, 180, 126), (190, 122, 52)
     red, brown, iron = (178, 78, 80), (150, 126, 104), (44, 36, 36)
     mid = -0.63
-    wall = masonry(fr, stone, h=0.03, w=0.06, vary=0.26)
+    wall = bricks(fr, stone)
 
     def barrel(f, s0, s1, p, r, eave, rise):
         """A vault of half width `r` about `p`, ochre round its front."""
@@ -383,7 +383,7 @@ def church_05():
     for r0, r1, z0, z1, c in ((0.18, 0.19, 0.98, 1.09, (200, 136, 62)),
                               (0.2, 0.2, 1.09, 1.16, stone)):
         add_frustum(model, fr, ds, mid, r0, r1, z0, z1, c, n=20,
-                    side_shader=masonry(fr, c, h=0.03, w=0.06))
+                    side_shader=bricks(fr, c))
     add_frustum(model, fr, ds, mid, 0.165, 0.165, 1.16, 1.28, (228, 226, 220),
                 n=20)
     for k in range(8):
@@ -396,7 +396,7 @@ def church_05():
         add_frustum(model, fr, ds, mid, r0, r1, z0, z1, (176, 66, 72), n=20)
     cross(model, fr, ds, mid, 1.8, 0.28, w=0.024)
     # The parish hall behind, a veranda along the garden.
-    hall = windows(fr, masonry(fr, brown, h=0.03, w=0.06), WINDOW_LILAC,
+    hall = windows(fr, bricks(fr, brown), WINDOW_LILAC,
                    (92, 70, 60), t=0.13, z=0.24, z0=0.5, w=0.42, h=0.72,
                    sill=0.14)
     flat_block(model, fr, -0.8, 0.12, -0.85, -0.17, 0.74, hall, roof=(178, 70, 72),
@@ -559,7 +559,7 @@ def sacred_heart():
 
 def round_tower(model, fr, s, p, r, h, colour):
     """A round tower with two rows of slits, flared at its top."""
-    wall = masonry(fr, colour, h=0.045, w=0.09, vary=0.3)
+    wall = blocks(fr, colour)
     for z0, z1, r0, r1, c, shader in (
             (0.0, h, r * 1.04, r, colour, wall),
             (h, h + 0.04, r, r * 1.06, shade(colour, 0.9), None),
@@ -585,7 +585,7 @@ def museum():
     stone, coping = (150, 152, 122), (168, 162, 154)
     red, trim, joint = (190, 116, 96), (150, 62, 46), (104, 104, 88)
     # Courtyard walls between two round towers.
-    slabs = windows(fr, masonry(fr, stone, h=0.045, w=0.09, vary=0.3), joint,
+    slabs = windows(fr, blocks(fr, stone), joint,
                     joint, t=0.2, z=2.0, w=0.03, h=1.0, sill=0.0)
     for a in ((-0.93, -0.85, -1.0, 0.86), (-0.9, 0.05, -1.0, -0.92),
               (-0.9, 0.62, 0.78, 0.86), (-0.03, 0.05, -1.0, -0.6),

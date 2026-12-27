@@ -7,7 +7,7 @@ lower right.
 from __future__ import annotations
 
 from tools.threed.building_kit import ground
-from tools.threed.laid import gravel, slope, slates
+from tools.threed.laid import boards, bricks, gravel, slates, slope
 from tools.threed.plot import COBBLE, SETTS, limb, on_wall, sashes, wall_sign
 from tools.threed.props import along, person, pitched, plot_of, shade
 from tools.threed.render import Model
@@ -15,7 +15,7 @@ from tools.threed.sights import parasol
 from tools.threed.solids import (
     add_block, add_face, add_frustum, add_solid)
 from tools.threed.special_colours import LAMP_RED, LAMP_WHITE, WINDOW_LILAC
-from tools.threed.textures import flowers, masonry, stripes, timbered, yard
+from tools.threed.textures import flowers, stripes, timbered, yard
 from tools.threed.trees import forked, tree
 
 DIMS = (2, 2)
@@ -33,7 +33,7 @@ LINEN = (255, 246, 250)
 # --- Town wall ----------------------------------------------------------------
 
 def old_wall(model, s0, s1, p0, p1, h):
-    coat = masonry(FR, OLD_BRICK, h=0.028, w=0.06)
+    coat = bricks(FR, OLD_BRICK)
     add_block(model, FR, s0, s1, p0, p1, 0.0, h - 0.06, OLD_BRICK,
               side_shader=coat)
     d = 0.008
@@ -46,7 +46,7 @@ def old_wall(model, s0, s1, p0, p1, h):
 def tower(model):
     s, p, r = 1.0, -1.04, 0.18
     add_frustum(model, FR, s, p, r, r, 0.0, 0.44, OLD_BRICK, n=24,
-                side_shader=masonry(FR, (226, 158, 120), h=0.024, w=0.045))
+                side_shader=bricks(FR, (226, 158, 120)))
     add_frustum(model, FR, s, p, r + 0.012, 0.0, 0.43, 0.68, (196, 158, 172),
                 n=24)
     for a in (-10, 100):
@@ -97,8 +97,8 @@ def half_hipped(model, s0, s1, p0, p1, eave, ridge):
 def pharmacy(model):
     s0, s1, p0, p1 = -1.03, -0.45, 0.18, 1.17
     mid, eave, ridge = (s0 + s1) / 2, 0.43, 0.8
-    add_block(model, FR, s0, s1, p0, p1, 0.0, eave, BRICK, side_shader=masonry(
-        FR, BRICK, h=0.025, w=0.055))
+    add_block(model, FR, s0, s1, p0, p1, 0.0, eave, BRICK,
+              side_shader=bricks(FR, BRICK))
     half_hipped(model, s0, s1, p0, p1, eave, ridge)
     for z in (0.205, 0.415):
         add_block(model, FR, s0 - 0.012, s1 + 0.012, p0 - 0.012, p1 + 0.012, z,
@@ -149,7 +149,7 @@ def booth(model, s, p, length, wood, awning, *, back=False):
     f = along(FR, s, p)
     l = length / 2
     add_block(model, f, -0.09, 0.09, -l, l, 0.0, 0.13, wood,
-              side_shader=masonry(f, wood, h=0.044, w=0.34, vary=0.2, joint=0.7))
+              side_shader=boards(f, wood))
     for x, z in ((-0.09, 0.22), (0.07, 0.16)):
         for q in (-l + 0.01, l - 0.01):
             limb(model, f, [(x, q, 0.12), (x, q, z)], 0.014, wood)
@@ -231,8 +231,8 @@ def hut(model, s, p, *, back=False):
     """A stall of the Christmas market: a boarded hut with a string of
     lights along the open side, that towards `+s` unless it is `back`."""
     f = along(FR, s, p, 180 if back else 0)
-    boards = masonry(f, STALL_WOOD, h=0.044, w=0.34, vary=0.2, joint=0.7)
-    pitched(model, f, -0.1, 0.1, -0.1, 0.1, 0.17, 0.25, boards, STALL_WOOD,
+    walls = boards(f, STALL_WOOD)
+    pitched(model, f, -0.1, 0.1, -0.1, 0.1, 0.17, 0.25, walls, STALL_WOOD,
             wall_colour=STALL_WOOD, over=0.012, thick=0.015)
     on_wall(model, f, "s", 0.1, [0.0], 0.18, 0.07, 0.15, (70, 40, 24))
     for k in range(6):

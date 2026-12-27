@@ -7,12 +7,13 @@ from __future__ import annotations
 import math
 
 from .building_kit import add_beam, wall_quad
+from .laid import bricks
 from .panes import pane
 from .props import along, pitched, ring_solid, shade, walls_of
 from .shaders import speckle_shader
 from .solids import (
     Frame, add_block, add_face, add_frustum, ngon)
-from .textures import masonry, render_coat
+from .textures import render_coat
 
 GOLD = (222, 186, 70)
 
@@ -62,7 +63,7 @@ def stack(model, fr: Frame, s, p, z0, z1, *, w=0.05, colour=(160, 96, 74),
           pots=2):
     """A square chimney with pots."""
     add_block(model, fr, s - w * 0.6, s + w * 0.6, p - w, p + w, z0, z1,
-              colour, side_shader=masonry(fr, colour, h=0.025, w=0.05))
+              colour, side_shader=bricks(fr, colour))
     add_block(model, fr, s - w * 0.75, s + w * 0.75, p - w * 1.15,
               p + w * 1.15, z1 - 0.02, z1, shade(colour, 0.8))
     for k in range(pots):

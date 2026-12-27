@@ -7,11 +7,12 @@ import math
 
 from tools.threed.building_kit import wall_quad
 from tools.threed.drawn import area, band, drawn
+from tools.threed.laid import fieldstone
 from tools.threed.props import along, rect, ring_solid, shade, turned_frame
 from tools.threed.render import Model
 from tools.threed.shaders import speckle_shader
 from tools.threed.solids import add_block, add_face
-from tools.threed.textures import masonry, render_coat, weathered, windows, yard
+from tools.threed.textures import render_coat, weathered, windows, yard
 
 DIMS = (3, 3)
 # The original's square.
@@ -27,7 +28,7 @@ STAIR = 0.13            # half its width between the balustrades
 
 def pyramid(model, fr):
     c = along(fr, MIDDLE, 0.0)
-    blocks = masonry(fr, SAND, h=0.022, w=0.035, vary=0.35)
+    blocks = fieldstone(fr, SAND)
     ledge = speckle_shader(shade(SAND, 0.8))
     top = TIER * TIERS
     for k in range(TIERS):
@@ -89,7 +90,7 @@ def wall(model, fr, a, b, *, h=0.1, t=0.09):
     """A dry stone wall between two plan points, rounded on top."""
     f = along(fr, *a, math.degrees(math.atan2(b[1] - a[1], b[0] - a[0])))
     n = math.dist(a, b)
-    stones = masonry(f, RUBBLE, h=0.2, w=0.035, vary=0.5)
+    stones = fieldstone(f, RUBBLE)
     ring_solid(model, f, rect(-t / 2, n + t / 2, -t / 2, t / 2), 0.0,
                rect(-t / 2, n + t / 2, -t / 2, t / 2), h * 0.75, RUBBLE,
                side_shader=stones)

@@ -15,7 +15,8 @@ from tools.threed.props import (
     along, cypress, fir, hedge, lantern, leafy, lean_to, motorcar, shade,
     shrub)
 from tools.threed.hex_synth import hash_noise01
-from tools.threed.laid import slates, slope, smooth, tiles
+from tools.threed.laid import (
+    blocks, boards, bricks, slates, slope, smooth, tiles)
 from tools.threed.panes import SomeLit
 from tools.threed.render import unit
 from tools.threed.sights import arch_door, cross, dormer, rock, steps
@@ -27,7 +28,7 @@ from tools.threed.shaders import speckle_shader
 from tools.threed.special_colours import (
     LAMP_RED, LAMP_WHITE, WINDOW, WINDOW_GREY)
 from tools.threed.textures import (
-    flowers, masonry, render_coat, sheeting, weathered, windows, yard)
+    flowers, render_coat, sheeting, weathered, windows, yard)
 from tools.threed.trees import MOUND, SKIRTS, tree
 
 from .parts import clipped, flame
@@ -122,7 +123,7 @@ def wooden_church(model, fr):
     wood, roof = (176, 112, 58), (168, 136, 128)
     paved(model, fr, COBBLE, **SETTS, zones=[
         (-0.57, 0.57, -0.57, 0.57, (84, 134, 40))])
-    logs = masonry(fr, (204, 138, 80), h=0.045, w=3.0, vary=0.1, joint=0.72)
+    logs = boards(fr, (204, 138, 80))
     gabled(model, fr, -0.26, 0.38, -0.2, 0.41, 0.46, 0.69, wood, roof,
            ridge_on="p", coat=logs, over=0.055, tiles=tiles)
     sashes(model, fr, "s", 0.38, (-0.11, 0.05, 0.2), 0.065, 0.18, 0.17,
@@ -201,7 +202,7 @@ def pagoda(model, fr):
     lattice, stone = (204, 190, 160), (178, 156, 116)
     paved(model, fr, (92, 118, 46), blotch=0.6, grain=0.3)
     add_block(model, fr, -0.29, 0.29, -0.29, 0.29, 0.0, 0.09, stone,
-              side_shader=masonry(fr, stone))
+              side_shader=blocks(fr, stone))
     for a in (0, 90, 180, 270):
         f = along(fr, 0, 0, a)
         half_bridge(model, f, 0.27, 0.48, 0.085, 0.14, (112, 36, 30))
@@ -260,7 +261,7 @@ def manor(model, fr):
     oriels, a tall watch-tower beside it, a garden before them."""
     stone, red = (188, 156, 106), (168, 40, 42)
     trim, dark = (122, 62, 44), (92, 70, 52)
-    coat = masonry(fr, stone, h=0.045, w=0.09, vary=0.14)
+    coat = blocks(fr, stone)
     paved(model, fr, (90, 98, 52), zones=[
         (0.5, PLOT, -PLOT, PLOT, cobbled(fr)), (-0.1, 0.5, -PLOT, -0.35,
                                            (110, 110, 134))])
@@ -337,7 +338,7 @@ def abbey(model, fr):
                                             cobbled(fr))])
 
     def wing(s0, s1, p0, p1, ridge, ridge_on, hip=0.12):
-        lower = windows(fr, masonry(fr, brick), (112, 122, 134), beam, t=0.16,
+        lower = windows(fr, bricks(fr, brick), (112, 122, 134), beam, t=0.16,
                         z=0.28, w=0.36, h=0.5)
         add_block(model, fr, s0, s1, p0, p1, 0.0, 0.28, brick,
                   side_shader=lower)
@@ -378,7 +379,7 @@ def ruins(model, fr):
     paved(model, fr, (86, 88, 54), blotch=0.5, zones=[
         (0.42, PLOT, -PLOT, PLOT, (176, 176, 168))])
     gabled(model, fr, -0.38, 0.48, 0.16, 0.48, 0.9, 1.14, brick, tiles,
-           over=0.01, coat=masonry(fr, brick))
+           over=0.01, coat=bricks(fr, brick))
     yellow, teal = (214, 164, 62), (62, 120, 116)
     for side in (-1, 1):
         limb(model, fr, [(0.49, 0.32 + side * 0.16, 0.9),
@@ -421,7 +422,7 @@ def ruins(model, fr):
                          (0.17 + 0.07 * k, -0.06,
                           0.5 - 0.03 * (k % 2))], 0.024,
              (122, 62, 36))
-    coat = masonry(fr, wall)
+    coat = bricks(fr, wall)
     # The walls of the yard, no two stretches of a height.
     for a, b, heights in (
             ((-0.46, -0.54), (0.38, -0.54),
@@ -626,7 +627,7 @@ def radio_tower(model, fr):
     s0, s1, p0, p1, eave, ridge = -0.5, 0.0, -0.48, 0.34, 0.21, 0.41
     mid = (s0 + s1) / 2
     add_block(model, fr, s0, s1, p0, p1, 0.0, eave, brick,
-              side_shader=masonry(fr, brick))
+              side_shader=bricks(fr, brick))
     # A gable at the near end, a hip at the far one.
     a, b, z = 0.05, p0 - 0.03, eave - 0.02
     top, end = (mid, b, ridge), (mid, p1 - 0.2, ridge)
@@ -700,7 +701,7 @@ def radar(model, fr):
         (-0.56, 0.56, -0.56, 0.56, (98, 110, 58)),
         (0.56, PLOT, 0.0, PLOT, (124, 124, 160)),
         (-0.2, 0.5, -0.32, 0.48, (112, 130, 54))])
-    coat = masonry(fr, brick)
+    coat = bricks(fr, brick)
     for e in ((-0.2, 0.51, -0.34, -0.3), (0.47, 0.51, -0.3, 0.48),
               (-0.2, 0.51, 0.44, 0.48), (-0.2, -0.16, -0.3, 0.48)):
         add_block(model, fr, *e, 0.0, 0.17, brick, side_shader=coat)

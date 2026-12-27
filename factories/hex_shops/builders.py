@@ -6,6 +6,7 @@ from __future__ import annotations
 import numpy as np
 
 from tools.threed.building_kit import ground
+from tools.threed.laid import bricks
 from tools.threed.plot import (
     box, gateway, limb, on_wall, plate, sashes, wall_sign)
 from tools.threed.props import along, forklift, turned_frame
@@ -13,7 +14,7 @@ from tools.threed.render import Model
 from tools.threed.shaders import speckle_shader
 from tools.threed.solids import add_block, add_face, add_solid
 from tools.threed.textures import (
-    cloud, masonry, seams, sheeting, thawed, weathered, yard)
+    cloud, seams, sheeting, thawed, weathered, yard)
 
 DIMS = (3, 2)
 # As the original's plot, 2.48 by 3.72, the gate in a long side.
@@ -118,7 +119,7 @@ def shop(model):
     bars = dict(cols=4, rows=2, glass=(166, 160, 178), frame=(98, 90, 108))
     sashes(model, FR, "p", -P, ridges(), 0.2, 0.31, 0.12, **bars)
     # Where the plaster has come off.
-    brick = masonry(FR, (176, 124, 92), h=0.03, w=0.06, vary=0.5)
+    brick = bricks(FR, (176, 124, 92))
     for side, wall, corner, way, w, h in (
             ("p", -P, -S, 1, 0.27, 0.27), ("back s", -S, -P, 1, 0.13, 0.27),
             ("p", -P, S, -1, 0.05, 0.15), ("s", S, -P, 1, 0.05, 0.15)):

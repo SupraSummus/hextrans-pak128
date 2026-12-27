@@ -18,7 +18,7 @@ import numpy as np
 from tools.threed.building_kit import ground
 from tools.threed.frame import Frame
 from tools.threed.hex_synth import hash_noise01
-from tools.threed.laid import gravel, shingles, slabs, slope
+from tools.threed.laid import bricks, gravel, shingles, slabs, slope
 from tools.threed.plot import (
     box, edges, gateway, guard, lathe, limb, on_wall, plate, railing, sashes,
     wall_sign)
@@ -31,8 +31,8 @@ from tools.threed.solids import (
     add_block, add_face, add_frustum, add_prism, add_solid, add_spheroid)
 from tools.threed.special_colours import LAMP_YELLOW
 from tools.threed.textures import (
-    cloud, curtain, foliage, glazing, masonry, render_coat, seams, streaked,
-    weathered, yard)
+    cloud, curtain, foliage, glazing, render_coat, seams, streaked, weathered,
+    yard)
 
 FACTORIES_DIR = Path(__file__).resolve().parent.parent
 DIMS = (2, 2)
@@ -100,7 +100,7 @@ def delivery_lorry(model, s, p, a):
 def yard_wall(model):
     """Brick between pale posts round the plot, iron bars for a gate."""
     e, t, h = HS - 0.03, 0.025, 0.13
-    brick = masonry(FR, BRICK, h=0.03, w=0.06, vary=0.25)
+    brick = bricks(FR, BRICK)
     gate = (0.03, 0.62)
     for r in ((e - t, e + t, -e, e), (-e - t, -e + t, -e, e),
               (-e, e, -e - t, -e + t), (-e, gate[0], e - t, e + t),
@@ -133,7 +133,7 @@ def publisher():
 
     # The tower, ten storeys without a break.
     s0, s1, z, t = -1.2, -0.03, 1.86, 0.035
-    wall = masonry(FR, BRICK, h=0.02, w=0.04, vary=0.2, joint=0.93)
+    wall = bricks(FR, BRICK)
     add_block(model, FR, s0, s1, s0, s1, 0.0, z, BRICK, side_shader=wall,
               top_shader=gravel(FR, GRAVEL))
     parapet(model, walls_of(s0, s1, s0, s1, t), z, z + 0.035, BRICK, wall,
@@ -360,7 +360,7 @@ def garage(model):
     """Brick under a boarded roof: a gable at the back, hipped down to a
     pair of pale doors in front."""
     s0, s1, p0, p1, eave, ridge = -1.13, -0.54, 0.17, 1.02, 0.235, 0.43
-    brick = masonry(FR, WALL, h=0.03, w=0.06, vary=0.3)
+    brick = bricks(FR, WALL)
     add_block(model, FR, s0, s1, p0, p1, 0.0, eave, WALL, side_shader=brick)
     mid, o = (p0 + p1) / 2, 0.06
     a0, a1, b0, b1 = s0 - 0.02, s1 + o, p0 - o, p1 + o
@@ -428,7 +428,7 @@ def concretefactory():
         limb(model, FR, [(s, -1.18, 0.1), (s, -0.96, 0.1)], 0.025, (66, 48, 46))
 
     garage(model)
-    brick = masonry(FR, WALL, h=0.03, w=0.06, vary=0.3)
+    brick = bricks(FR, WALL)
     e, t = 1.2, 0.02
     for r in ((e - t, e + t, 0.26, 1.17), (-0.1, e, 1.17 - t, 1.17 + t),
               (-0.1 - t, -0.1 + t, 0.34, 1.17), (0.54 - t, 0.54 + t, 0.5, 1.17),
@@ -485,7 +485,7 @@ def trailer(model, s, p):
 
 def food_roof(model, z):
     """What stands on the roof of the plant, `z` high."""
-    brick = masonry(FR, RED_BRICK, h=0.024, w=0.05, vary=0.25)
+    brick = bricks(FR, RED_BRICK)
 
     def shaft(s0, s1, p0, p1, h):
         add_block(model, FR, s0, s1, p0, p1, z, z + h, RED_BRICK,
@@ -577,7 +577,7 @@ def food_processing_plant():
     s0, s1, inner = -1.12, 1.114, -0.09
     p0, p1, mid = -1.13, 1.15, 0.106
     floor, top, t = 1.4, 1.49, 0.085
-    wall = streaked(FR, masonry(FR, RED_BRICK, h=0.024, w=0.055, vary=0.22),
+    wall = streaked(FR, bricks(FR, RED_BRICK),
                     (92, 64, 70), length=0.09, h=0.05, share=0.3)
     for r in (rect(s0, s1, p0, mid), rect(s0, inner, mid, p1)):
         add_prism(model, FR, r, 0.0, floor, RED_BRICK, side_shader=wall,
