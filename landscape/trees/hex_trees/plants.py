@@ -22,8 +22,9 @@ All lengths are shares of the height.
           foot, the lowest bough, and goes to the top
 `boughs`  so `many` leave the stem, none below `from`, and climb by `rise`
           for every step outwards; in as many `whorls`, if it says so.
-          Each runs straight to the farthest of its tufts, and branches
-          leave it forwards for the others
+          Each runs to the farthest of its tufts, and branches leave it
+          forwards for the others.  They run straight, or bend upwards on
+          the way: they hang by `sag` of their length below the straight
 `leaves`  in so many `tufts`, each so `wide`, strewn over the crown.  They
           `lay` themselves "along" the bough as needles do, or "hang", or
           lie anyhow; more or less speckled, by `grain`
@@ -179,17 +180,22 @@ class Lobe:
 
 
 class Part:
-    """A straight piece of a bough, from its `foot` on another, the `stem`,
-    to a tuft."""
+    """A piece of a bough, from its `foot` on another, the `stem`, to a
+    tuft."""
 
-    def __init__(self, foot, tip, lobe, stem):
+    def __init__(self, foot, tip, lobe, stem, sag):
         self.foot, self.tip, self.lobe, self.stem = foot, tip, lobe, stem
+        self.sag = 4 * sag * math.dist(foot, tip)
         # how far from the stem of the tree it begins
         self.way = stem.way + math.dist(stem.foot, foot) if stem else 0.0
         self.carries = 0
         while self is not None:
             self.carries += 1
             self = self.stem
+
+    def at(self, t):
+        x, y, z = between(self.foot, self.tip, t)
+        return x, y, z - self.sag * t * (1 - t)
 
 
 class Tree:
@@ -240,9 +246,13 @@ class Tree:
             if all(math.hypot(*other.within(p)) > 0.6
                    for other in lobes if other is not lobe)]
         self.every = len(tufts)
-        self.rim = max(math.dist(p, (0, 0, self.top)) for p, _ in tufts)
+        self.rim = max(self.off(p) for p, _ in tufts)
         for foot, own in self.shared(tufts, base):
             self.bough(foot, own)
+
+    def off(self, p):
+        """How far `p` is from the stem, as one sees it."""
+        return math.hypot(p[0], max(p[2] - self.top, 0))
 
     def shared(self, tufts, base):
         """The boughs that leave the stem: the foot of each, and its tufts,
@@ -312,7 +322,8 @@ class Tree:
         size = math.hypot(x, z)
         if size < 0.3:
             return
-        turn, steps = math.atan2(z, x), max(round(size / 2.5), 1)
+        turn = math.atan2(z, x)
+        steps = max(round(size / (2.5 if thick > 1 else 1.3)), 1)
         flip = 1 if math.cos(turn) > -0.3 else -1
         for i in range(steps):
             t = (i + 0.5) / steps
@@ -360,7 +371,7 @@ class Tree:
                 + place * self.thick * (1.5 + t), 0.0, z)
 
     def bough(self, foot, tufts):
-        """From `foot` straight to the farthest of its `tufts`.  To each of
+        """From `foot` to the farthest of its `tufts`.  To each of
         the others, the far ones first, goes a branch from the wood that is
         nearest to it, and leaves that forwards, at the angle of `PART`."""
         parts: list[Part] = []
@@ -376,24 +387,28 @@ class Tree:
                 if part.stem is None:
                     s = max(s, 0)    # from the foot itself
                 if s >= 0:
-                    at = between(part.foot, part.tip, min(s / run, 1))
+                    at = part.at(min(s / run, 1))
                     ways.append((math.dist(at, tip), len(ways), at, part))
             _, _, at, stem = min(ways, default=(0, 0, foot, None))
-            parts.append(Part(at, tip, lobe, stem))
+            parts.append(Part(at, tip, lobe, stem,
+                              self.k["boughs"].get("sag", 0)))
         for part in parts:
             self.branch(part)
 
     def branch(self, part):
-        a, b = part.foot, part.tip
         # its wood is as much as that of all it carries
         thick = max(0.6 * self.thick / self.many * (
             part.carries * self.many / self.every) ** 0.5, TWIG)
         if not self.paints or part.carries > 2:
-            self.wood(a, b, thick, TWIG, snow=self.snow)
+            ways = [i / 4 for i in range(5)] if part.sag else (0, 1)
+            for t, u in zip(ways, ways[1:]):
+                self.wood(part.at(t), part.at(u),
+                          *(thick + (TWIG - thick) * n for n in (t, u)),
+                          snow=self.snow)
         if self.paints:
-            self.in_leaf(a, b, part.way, part.way + math.dist(a, b),
-                         part.lobe)
+            self.in_leaf(part)
         else:
+            a, b = part.at(0.8), part.tip
             turn = math.atan2(b[2] - a[2], b[0] - a[0])
             for side in (-1, 1):
                 way = turn + side * self.chance(0.2, 0.5)
@@ -404,28 +419,29 @@ class Tree:
 
     # --- Leaves ---
 
-    def in_leaf(self, a, b, way, whole, lobe):
-        """The tufts about the wood from `a` to `b`, `way` to `whole` of a
-        bough from the stem."""
+    def in_leaf(self, part):
+        """The tufts about a part of a bough."""
         k = self.k["leaves"]
         *leaf, tall, dense, along = LEAVES[k.get("lay", "anyhow")]
-        size = math.dist(a, b)
+        size = math.dist(part.foot, part.tip)
         steps = max(round(size / max(0.5 * self.wide, 1.5)), 1)
-        turn = math.atan2(b[2] - a[2] - SINK * (b[1] - a[1]), b[0] - a[0])
+        own = self.chance(-0.2, 0.2)
         for i in range(steps):
             t = (i + 1) / steps
-            out = (way + t * size) / whole
+            out = (part.way + t * size) / (part.way + size)
             if out >= 1 - along:
-                at, r = between(a, b, t), self.wide * (0.6 + 0.4 * out)
-                self.tuft(at, r, r * tall, dense, leaf, lobe, turn)
+                a, at = part.at(i / steps), part.at(t)
+                turn = math.atan2(at[2] - a[2] - SINK * (at[1] - a[1]),
+                                  at[0] - a[0])
+                r = self.wide * (0.6 + 0.4 * out)
+                self.tuft(at, r, r * tall, dense, leaf, part.lobe, turn, own)
                 if self.snow:   # a row of it on the upper side
                     self.dab(plus(at, (0, r + 1, 0.6 * r)),
                              size / steps + 1.0, max(0.6 * r, 1.4), turn,
                              self.of(SNOW, 0.75 * out, 0.3))
 
-    def tuft(self, at, r, up, dense, leaf, lobe, turn):
+    def tuft(self, at, r, up, dense, leaf, lobe, turn, own):
         lay = self.k["leaves"].get("lay", "anyhow")
-        own = self.chance(-0.2, 0.2)
         for _ in range(int(dense * r * up) + 1):
             z, a = self.chance(-1, 1), self.chance(0, math.tau)
             f = math.sqrt(1 - z * z)
@@ -434,8 +450,8 @@ class Tree:
             q = lobe.within(p)
             # how far from the heart, the dark within and low by the stem
             heart = abs(q[0]) if lobe.cone else \
-                math.hypot(p[0], max(p[2] - self.top, 0)) / self.rim
-            light = own + 0.45 * min(heart, 1.1) + 0.2 * p[2] / self.high \
+                self.off(p) / self.rim
+            light = own + 0.6 * min(heart, 1.1) + 0.2 * p[2] / self.high \
                 + 0.12 * sum(s * c for s, c in zip(SUN, q)) \
                 + 0.3 * sum(s * c for s, c in zip(SUN, off))
             self.leaves.append((light, (p, *leaf, {
@@ -474,17 +490,19 @@ class Tree:
                         * min(1, 0.4 + 2 * t), 0.25))
 
 
-def laid(body: Body, at: float, high: float) -> None:
+def laid(body: Body, at: float, high: float, thick: float) -> None:
     """Breaks it `at` pixels up: what was above lies to the right, sloping
     to the ground as far as its crown lets it, half the way, and the crown
-    is pressed flat to half its width."""
+    is pressed flat to half its width, but not the `thick` stem."""
     foot, down = at / UP, at / (high - at) / 2
+    edge = thick / 2 / PIXELS_PER_UNIT
     wide = UP / PIXELS_PER_UNIT     # what is as long to the side as up
     for k, (points, *rest) in enumerate(body.faces):
         x = points[:, 0] * RIGHT[0] + points[:, 1] * RIGHT[1]
         z = points[:, 2]
         if z.mean() > foot:
-            along, across = z - foot, 0.5 * x / wide
+            stem = np.clip(x, -edge, edge)
+            along, across = z - foot, 0.5 * (x + stem) / wide
             right = (along - down * across) * wide - x
             body.faces[k] = (points + np.stack((
                 right * RIGHT[0], right * RIGHT[1],
@@ -527,7 +545,8 @@ def grow(name: str, age: int, look: str) -> Body:
     heights = spec["heights"]
     body = Tree(name, spec, heights[age], max(heights), look).m
     if "fallen" in spec:
-        laid(body, spec["fallen"] * heights[age], heights[age])
+        laid(body, spec["fallen"] * heights[age], heights[age],
+             spec["stem"]["thick"] * heights[age])
     return body
 
 
