@@ -144,7 +144,7 @@ roof = [160, 85, 10]
 wine = [110, 45, 45]
 moss = [60, 60, 45]
 pale_grey = [140, 140, 145]
-glass = [95, 100, 125]
+glass = [40, 55, 85]
 
 [RES_02_12.house]
 at = [-10, 1]
@@ -153,10 +153,11 @@ deep = 58
 high = 17
 windows.front = [12, 32]
 windows.right = [10, 31]
-windows.wide = 7
+windows.wide = 6
 windows.low = 5
 windows.high = 13
 windows.rim = "rim"
+windows.curtain = "white"
 windows.shutters = "dark_black"
 roof = {along = "deep", high = 9}
 brick = {paint = "wine", share = 0.1}
@@ -166,7 +167,7 @@ at = [20, -17.5]
 wide = 20
 deep = 19
 high = 17
-windows = {front = 1, wide = 5, low = 8, rim = "rim"}
+windows = {front = 1, wide = 6, low = 7, high = 14, rim = "rim", curtain = "white"}
 door = {front = [16], paint = "moss", high = 15}
 windows_right = {right = 1, wide = 14, low = 0, high = 14, paint = "pale_grey", rim = "iron"}
 roof = {kind = "hip", gables = ["right"], high = 6}

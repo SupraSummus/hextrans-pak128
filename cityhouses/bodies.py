@@ -198,9 +198,10 @@ def framed(u, h, length, low, across, up, brace):
     return on & (h > low)
 
 
-def patch(u0, u1, low, high, colour, arched=False):
-    """Of a wall, from and to, that is painted over."""
-    return u0, u1, low, high, colour, arched
+def patch(u0, u1, low, high, colour, shape=None):
+    """Of a wall, from and to, that is painted over: under an "arch", or a
+    "curtain" gathered to either side."""
+    return u0, u1, low, high, colour, shape
 
 
 @dataclass
@@ -218,9 +219,10 @@ class Windows:
     lit: float = 1
     deep: float = 0
     reveal: tuple = None
-    arch: bool = False
+    shape: str = None
     shutters: tuple = None
     hood: tuple = None
+    curtain: tuple = None
 
     def places(self, i: int):
         """`(from, to, low, high)` of those on the wall `i`."""
@@ -238,11 +240,11 @@ class Windows:
         if self.shutters:
             yield patch(out[0] - 2, out[1] + 2, low - RIM, top, self.shutters)
         if self.rim:
-            yield patch(*out, low - RIM, top, self.rim, self.arch)
+            yield patch(*out, low - RIM, top, self.rim, self.shape)
         if self.deep:
-            yield patch(u0, u1, low, high, None, self.arch)
+            yield patch(u0, u1, low, high, None, self.shape)
             return
-        yield patch(u0, u1, low, high, self.pane(u0, low), self.arch)
+        yield patch(u0, u1, low, high, self.pane(u0, low), self.shape)
         yield from self.bars(u0, u1, low, high)
 
     def pane(self, u, low):
@@ -253,7 +255,10 @@ class Windows:
                            [int(u)], [int(low)])[0].tolist())
 
     def bars(self, u0, u1, low, high):
-        """A transom, and as many posts as there are `panes` but one."""
+        """What is before the pane: a curtain, a transom, and as many posts as
+        there are `panes` but one."""
+        if self.curtain:
+            yield patch(u0, u1, low, high, self.curtain, "curtain")
         if not self.bar:
             return
         up, n = low + 0.65 * (high - low), self.panes
@@ -526,12 +531,15 @@ class Body:
             if timber:
                 colour, *frame = timber
                 rgb[framed(u, h, wall.length, *frame)] = colour
-            for u0, u1, low, high, colour, arch in some:
+            for u0, u1, low, high, colour, shape in some:
                 m = (u > u0) & (u < u1) & (h > low) & (h < high)
-                if arch:
-                    r = (u1 - u0) / 2
+                r = (u1 - u0) / 2
+                if shape == "arch":
                     m &= np.hypot(u - u0 - r, np.maximum(
                         h - high + r, 0)) < r
+                elif shape == "curtain":
+                    m &= np.abs(u - u0 - r) > \
+                        0.75 * r * (high - h) / (high - low)
                 solid[m] = colour is not None
                 if colour is not None:
                     rgb[m] = colour
@@ -749,23 +757,26 @@ def bent(kind, deep, high):
 def windows(body: Body, *, wide=4, low=4, high=None, floors=None, abreast=1,
             paint="glass", rim=None, shutters=None, hood=None, panes=0,
             posts=None, lit=1, deep=None, reveal=None, arch=False,
-            **sides):
+            curtain=None, **sides):
     """`wide`, from `low` to `high`, in a `rim`, of `panes`
     between `posts`; `deep` in the wall, a pixel if the `reveal`, the sides of
-    the opening, has a paint of its own; with an `arch`, `shutters`, or a
-    `hood` over them, or so many `abreast` at each place.  By night all are
-    lit, or a share of them, `lit`."""
+    the opening, has a paint of its own; with an `arch`, `shutters`, a
+    `hood` over them or a `curtain` gathered behind them, or so many `abreast`
+    at each place.  By night all are lit, or a share of them, `lit`."""
     rows = {side: [u + (i - (abreast - 1) / 2) * (wide + 1)
                    for u in at for i in range(abreast)]
             for side, at in body.rows(sides).items()}
     if deep is None:
         deep = 1 if reveal else 0
-    rim, shutters, hood, bar, reveal = (p and body.colour(p) for p in (
-        rim, shutters, hood, panes and (posts or rim or "white"), reveal))
+    rim, shutters, hood, curtain, bar, reveal = (
+        p and body.colour(p) for p in (
+            rim, shutters, hood, curtain,
+            panes and (posts or rim or "white"), reveal))
     body.look.windows.append(Windows(
         rows, [f + low for f in body.heights(floors)], wide,
         7 if high is None else high - low, body.colour(paint), rim, bar,
-        panes, lit, deep, reveal, arch, shutters, hood))
+        panes, lit, deep, reveal, "arch" if arch else None, shutters, hood,
+        curtain))
 
 
 def door(body: Body, *, paint="wood", low=0, high=11, wide=6, floors="ground",
