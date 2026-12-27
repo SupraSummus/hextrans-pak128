@@ -6,7 +6,7 @@ from functools import partial
 from typing import Callable
 
 from .frame import Frame
-from .laid import blocks, bricks, fieldstone
+from .laid import ashlar, fieldstone
 from .textures import render_coat
 
 RGB = tuple[int, int, int]
@@ -30,9 +30,9 @@ class Stone:
 RUBBLE = Stone((194, 182, 160), fieldstone)
 DARK_RUBBLE = replace(RUBBLE, colour=(158, 145, 122))
 BRICK = Stone((246, 212, 172), partial(
-    bricks, burnt=((222, 160, 116), 0.35)))
-BLOCKS = Stone((192, 186, 170), fieldstone)
+    ashlar, burnt=((218, 160, 120), 0.3)))
+BLOCKS = Stone((188, 176, 162), ashlar)
 CONCRETE = Stone((225, 225, 226))
 # The dressed stones of copings, arches and the foot of a pier.
 TRIM: RGB = (212, 211, 194)
-PLINTH = Stone((170, 152, 142), blocks)
+PLINTH = Stone((170, 152, 142), ashlar)

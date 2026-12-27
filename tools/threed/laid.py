@@ -145,6 +145,8 @@ def masonry(fr: Frame, colour, *, wide=2, high=2, vary, joint, burnt=None):
 bricks = partial(masonry, vary=0.25, joint=0.88)
 fieldstone = partial(masonry, wide=1.7, vary=0.45, joint=0.8)
 blocks = partial(masonry, wide=5, high=3, vary=0.12, joint=0.88)
+# Level courses of long bricks or stones, as on bridges.
+ashlar = partial(masonry, wide=4, vary=0.5, joint=0.72)
 # Courses without ends.
 boards = partial(masonry, wide=999, high=2.4, vary=0.12, joint=0.8)
 

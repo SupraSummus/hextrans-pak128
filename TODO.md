@@ -109,6 +109,13 @@ One monument `.dat` has the comment "created by: Hj.Malthaner",
 which may mean only the file.
 Next move: ask on the pak128 forum, and write the names in.
 
+**The brick of the bridges is still mottled.**
+`ashlar` in `tools/threed/laid.py` varies each stone by itself,
+so stones of one tone meet and read as long pale or orange patches,
+where pak128's courses are of even bricks with a few burnt ones.
+Next move: vary the stones of `BRICK` less and let `burnt` carry the colour,
+and compare `rail_140_tunnel`.
+
 **The pool of `sh_oasis_seasons` mirrors no palms.**
 A shader sees the plan of the unturned model,
 so it does not know which way the camera looks.
