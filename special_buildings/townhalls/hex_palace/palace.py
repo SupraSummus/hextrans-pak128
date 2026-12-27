@@ -11,11 +11,11 @@ import numpy as np
 from tools.threed.drawn import area, band, drawn
 from tools.threed.laid import blocks, bricks
 from tools.threed.plot import (
-    CORNERS, INWARD, dome, edges, lathe, limb, on_wall, plate, sashes)
+    CORNERS, INWARD, edges, lathe, limb, on_wall, plate, sashes)
 from tools.threed.props import along, palm, plot_of, shade
 from tools.threed.render import Model
 from tools.threed.sights import arch_curve, archway, steps
-from tools.threed.solids import add_block, add_face
+from tools.threed.solids import add_block, add_face, add_spheroid
 from tools.threed.special_colours import WINDOW_LILAC
 from tools.threed.textures import cloud, render_coat, streaked, yard
 
@@ -312,7 +312,7 @@ def building(model, *, kiosks, big_dome):
                                 (ROOF + 0.11, 0.21, TRIM),
                                 (ROOF + 0.15, 0.21, STONE),
                                 (ROOF + 0.17, 0.205, STONE)], n=24)
-        dome(model, FR, s, p, ROOF + 0.165, 0.205, BLUE, n=24)
+        add_spheroid(model, FR, s, p, ROOF + 0.165, 0.205, BLUE, dome=True)
 
 
 # --- The garden wall ----------------------------------------------------------

@@ -100,8 +100,7 @@ def parapet(model, s0, s1, p0, p1, z=BAND, top=RIM, gap=None):
         for p in (p0, p1):
             add_block(model, FR, s - 0.03, s + 0.03, p - 0.03, p + 0.03, top,
                       top + 0.04, WHITE)
-            add_spheroid(model, FR, s, p, top + 0.055, 0.032, WHITE, rings=4,
-                         n=8)
+            add_spheroid(model, FR, s, p, top + 0.055, 0.032, WHITE)
 
 
 def shell(model, s0, s1, p0, p1, top, colour=BRICK):
@@ -182,9 +181,9 @@ def middle(model):
         f = along(FR, s, p, 15 * k)
         on_wall(model, f, "s", 0.34, (0.0,), 0.03, 1.31, 1.43, (150, 150, 152))
     add_spheroid(model, FR, s, p, 1.46, 0.345, (190, 40, 16), dome=True,
-                 rise=1.12, rings=8, n=28, shader=copper)
+                 rise=1.12, shader=copper)
     limb(model, FR, [(s, p, 1.83), (s, p, 2.13)], 0.016, (214, 206, 208))
-    add_spheroid(model, FR, s, p, 2.14, 0.024, (244, 232, 92), rings=4, n=8)
+    add_spheroid(model, FR, s, p, 2.14, 0.024, (244, 232, 92))
 
 
 def ring_wedge(model, f, s0, s1, p0, p1):
@@ -204,8 +203,7 @@ def lamp(model, wall, t, side, z=0.36):
     if side == "back p":
         q = (t, wall + 0.05)
     limb(model, FR, [(*q, z - 0.04), (*q, z)], 0.03, (30, 26, 40))
-    add_spheroid(model, FR, *q, z + 0.04, 0.03, LAMP_YELLOW, rings=4, n=6,
-                 material=LIT)
+    add_spheroid(model, FR, *q, z + 0.04, 0.03, LAMP_YELLOW, material=LIT)
 
 
 def portico(model, wall, out, s0, s1):
@@ -249,7 +247,7 @@ def portico(model, wall, out, s0, s1):
     for s in (s0, s1):
         add_block(model, FR, s - 0.035, s + 0.035, out - 0.035, out + 0.035, BAND,
                   RIM + 0.01, GREY)
-        add_spheroid(model, FR, s, out, RIM + 0.03, 0.034, WHITE, rings=4, n=8)
+        add_spheroid(model, FR, s, out, RIM + 0.03, 0.034, WHITE)
     teal = (26, 118, 124)
     arches(model, FR, side, out, (s0 + 0.12, s1 - 0.12), 0.11, 0.42, teal, WHITE)
     for s in (s0 + 0.12, s1 - 0.12):

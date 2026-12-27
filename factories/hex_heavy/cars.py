@@ -207,8 +207,7 @@ def roof(model):
                   (246, 246, 246), side_color=(104, 114, 120))
     olive = (78, 80, 30)
     for s, p in ((-1.44, -1.3), (-2.42, 1.3), (-2.25, 1.05), ):
-        add_spheroid(model, FR, s, p, HIGH + 0.07, 0.062, olive, rise=1.0,
-                     rings=5, n=10)
+        add_spheroid(model, FR, s, p, HIGH + 0.07, 0.062, olive)
         add_frustum(model, FR, s, p, 0.03, 0.03, HIGH, HIGH + 0.05, olive, n=8)
     for s, p in ((-1.5, -0.8), (-2.05, 1.05), (-1.65, 1.05)):
         add_frustum(model, FR, s, p, 0.02, 0.02, HIGH, HIGH + 0.11,
@@ -269,7 +268,7 @@ def silos(model):
         add_frustum(model, FR, s, p, 0.105, 0.105, 0.1, 0.62, (246, 246, 246),
                     n=18)
         add_spheroid(model, FR, s, p, 0.62, 0.105, (255, 255, 255), rise=1.1,
-                     dome=True, rings=5, n=18)
+                     dome=True)
         for z0 in (0.2, 0.3, 0.4):
             on_wall(model, along(FR, s, p, 45), "s", 0.105, (0.0,), 0.016, z0,
                     z0 + 0.07, (206, 20, 20))

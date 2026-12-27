@@ -328,7 +328,7 @@ def tube(model, points, r, colour=PLATE):
                      outward=tuple(a), normals=[tuple(u), tuple(u), tuple(v),
                                                 tuple(v)])
     for s, p, z in points[1:-1]:
-        add_spheroid(model, FR, s, p, z, r, colour, rings=4, n=8)
+        add_spheroid(model, FR, s, p, z, r, colour)
 
 
 def platform(model, s, p, r, z, w=0.07):
@@ -453,8 +453,7 @@ def hoist(model):
         if k % 3 == 1:
             for sign in (-1, 1):
                 q = at(t, 0.27, sign)
-                add_spheroid(model, FR, *q, 0.013, LAMP_YELLOW, rings=3, n=5,
-                             material=LIT)
+                add_spheroid(model, FR, *q, 0.013, LAMP_YELLOW, material=LIT)
     # What the lattice is too fine for: its sides and bed half closed.
     for u, v, colour in (((0.0, -1), (0.24, -1), red), ((0.0, 1), (0.24, 1), red),
                          ((0.0, -1), (0.0, 1), dark)):
@@ -601,10 +600,10 @@ def casting_hall(model):
         limb(model, FR, [(s, p1, 0.66), (s, p1, 0.75)], 0.014, IRON)
     limb(model, FR, [(s0, p1, 0.75), (s1, p1, 0.75)], 0.016, IRON)
     add_block(model, FR, -0.02, 0.2, 0.9, 1.45, 0.92, 0.99, (150, 62, 62))
-    add_spheroid(model, FR, -0.08, 1.3, 0.31, 0.06, (255, 176, 60), rings=6,
-                 n=12, material=LIT)
-    add_spheroid(model, FR, -0.08, 1.3, 0.31, 0.08, (255, 116, 24), rings=6,
-                 n=12, rise=0.6, material=LIT)
+    add_spheroid(model, FR, -0.08, 1.3, 0.31, 0.06, (255, 176, 60),
+                 material=LIT)
+    add_spheroid(model, FR, -0.08, 1.3, 0.31, 0.08, (255, 116, 24), rise=0.6,
+                 material=LIT)
     lathe(model, FR, -0.08, 1.24, [(0.0, 0.1, SOOT), (0.12, 0.15, PLATE),
                                  (0.26, 0.15, PLATE), (0.3, 0.12, PLATE)])
     # Walls of sheet between posts, tall windows.

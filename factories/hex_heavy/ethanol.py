@@ -212,8 +212,7 @@ def tanks(model):
     for s, p, h in ((0.05, 0.1, 0.52), (-0.05, 0.43, 0.46)):
         add_frustum(model, FR, s, p, 0.16, 0.16, 0, h, PALE, n=18,
                     side_shader=plated(FR, s, p, PALE, n=16, h=0.1))
-        add_spheroid(model, FR, s, p, h, 0.16, PALE, rise=0.7, dome=True,
-                     rings=4, n=18)
+        add_spheroid(model, FR, s, p, h, 0.16, PALE, rise=0.7, dome=True)
         limb(model, FR, [(s, p, h + 0.1), (s, p, h + 0.22),
                          (0.2, 0.25, 0.95)], 0.03, PIPE)
 
@@ -223,8 +222,7 @@ def column(model, s, p, r, h, *, side=1, over=0.12):
     add_frustum(model, FR, s, p, r, r, 0, h, PALE, n=18,
                 side_shader=plated(FR, s, p, PALE, stain=(190, 150, 146), n=9,
                                    h=0.12))
-    add_spheroid(model, FR, s, p, h, r, PALE, rise=0.6, dome=True, rings=4,
-                 n=18)
+    add_spheroid(model, FR, s, p, h, r, PALE, rise=0.6, dome=True)
     add_frustum(model, FR, s, p, r * 1.5, r * 1.5, 0, 0.05, (120, 120, 120),
                 n=14)
     d = (r + 0.05) * 0.72 * side

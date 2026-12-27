@@ -108,8 +108,7 @@ def mast(m: Model, axes, foot: float = 0.0, head: float = 0.0) -> None:
     lattice(m, fr, foot, top)
     for s in (-wide, wide):
         for p in (-wide, wide):
-            add_spheroid(m, fr, s, p, foot + 0.015, 0.027, FOOT, rings=4, n=8,
-                         dome=True)
+            add_spheroid(m, fr, s, p, foot + 0.015, 0.027, FOOT, dome=True)
             add_block(m, fr, s - 0.02, s + 0.02, p - 0.02, p + 0.02, foot,
                       foot + 0.015, RUST)
     bar(m, fr, (0, 0, top), (0, 0, head + TOP), 0.01, STEEL)
@@ -131,9 +130,8 @@ def wires(m: Model, fr: Frame, reach: float = APOTHEM, lift=level,
         bar(m, fr, at(0.0), at(reach), WIRE, WIRE_RGB)
         if balls:
             s, q, h = at(0.2 + 0.18 * w)
-            add_spheroid(m, fr, s, q, h, 0.036, RED, rings=4, n=8)
-            add_spheroid(m, fr, s, q, h + 0.018, 0.036, WHITE, rings=4, n=8,
-                         dome=True)
+            add_spheroid(m, fr, s, q, h, 0.036, RED)
+            add_spheroid(m, fr, s, q, h + 0.018, 0.036, WHITE, dome=True)
 
 
 def line(m: Model, edges, foot: float = 0.0, lift=level) -> None:

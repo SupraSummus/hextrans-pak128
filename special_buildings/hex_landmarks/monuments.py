@@ -11,7 +11,7 @@ from tools.threed.hex_synth import hash_noise01
 from tools.threed.laid import slabs
 from tools.threed.plot import (
     BLOOMS, COBBLE, CORNERS, DARK_STONE, GOLD, LEAF, PLOT, RED, SETTS, SLATE,
-    TRUNK, bed_square, cobbled, dome, fence, lathe, limb, loft, on_wall, paved,
+    TRUNK, bed_square, cobbled, fence, lathe, limb, loft, on_wall, paved,
     rod, viewer, wall_sign)
 from tools.threed.props import along, bench, cypress, shade, shrub
 from tools.threed.sculpture import (
@@ -89,8 +89,8 @@ def blossom(model, f: Frame, s, p, z):
     for k in range(6):
         a = math.tau * k / 6
         add_spheroid(model, f, s + 0.01, p + 0.038 * math.cos(a),
-                     z + 0.038 * math.sin(a), 0.021, LAMP_YELLOW, rings=3, n=6)
-    add_spheroid(model, f, s, p, z, 0.02, (178, 130, 20), rings=3, n=6)
+                     z + 0.038 * math.sin(a), 0.021, LAMP_YELLOW)
+    add_spheroid(model, f, s, p, z, 0.02, (178, 130, 20))
 
 
 def jet(model, fr: Frame, s, p, z, h=0.13):
@@ -193,7 +193,7 @@ def town_house(model, fr):
     for x, y, c in ((-9, 14, (240, 200, 110)), (11, 17, (240, 90, 20)),
                     (-19, 20, (240, 90, 20)), (1, 10, (240, 190, 90))):
         s, p = plan(x, y, z)
-        add_spheroid(model, fr, s, p, z + 0.01, 0.025, c, rings=3, n=6)
+        add_spheroid(model, fr, s, p, z + 0.01, 0.025, c)
 
 
 def gardener(model, fr):
@@ -451,7 +451,7 @@ def stupa(model, fr):
     z += 0.29
     add_block(model, fr, -0.155, 0.155, -0.155, 0.155, z, z + 0.03,
               (150, 150, 170))
-    dome(model, fr, 0, 0, z + 0.03, 0.13, white)
+    add_spheroid(model, fr, 0, 0, z + 0.03, 0.13, white, dome=True)
     lathe(model, fr, 0, 0, [(z + 0.15, 0.04, GOLD), (z + 0.18, 0.04, GOLD),
                             (z + 0.19, 0.015, GOLD), (z + 0.27, 0.0, GOLD)],
           n=8)
@@ -495,18 +495,16 @@ def torch(model, fr):
         rod(model, f, [(0.09, 0.05 + 0.012 * k, z + 0.03),
                        (0.115, 0.13 + 0.012 * k, z + 0.01),
                        (0.05, 0.215 - 0.006 * k, z - 0.005)], r, arm)
-        add_spheroid(model, f, 0.05, 0.215 - 0.006 * k, z - 0.005, r, arm,
-                     rings=4, n=8)
+        add_spheroid(model, f, 0.05, 0.215 - 0.006 * k, z - 0.005, r, arm)
     rod(model, f, [(0.06, 0.06, 0.68), (0.1, 0.13, 0.77)], 0.032, arm)
-    add_spheroid(model, f, 0.1, 0.13, 0.77, 0.032, arm, rings=4, n=8)
+    add_spheroid(model, f, 0.1, 0.13, 0.77, 0.032, arm)
     lathe(model, f, 0, pole, [
         (0.78, 0.06, arm), (0.82, 0.08, arm), (0.85, 0.14, arm),
         (0.88, 0.15, shade(arm, 0.75)), (0.9, 0.145, arm),
         (0.92, 0.135, shade(arm, 0.8)), (0.95, 0.13, arm), (1.0, 0.15, arm),
         (1.03, 0.145, shade(arm, 0.8)), (1.05, 0.08, arm)], n=20)
     fire = (246, 206, 48)
-    add_spheroid(model, f, 0.0, 0.165, 1.16, 0.14, fire, rise=0.95, rings=8,
-                 n=16)
+    add_spheroid(model, f, 0.0, 0.165, 1.16, 0.14, fire, rise=0.95)
     for tip, z in ((-0.045, 1.33), (0.07, 1.36)):
         loft(model, f, [
             (1.12, 0.03, 0.1 + 0.4 * tip, 0.1, 0.09),
@@ -595,8 +593,8 @@ def bust(model, fr):
             lathe(model, f, 0.0, side * 0.045, [
                 (0.14, 0.03, (150, 0, 0)), (0.2, 0.035, (200, 0, 0)),
                 (0.37, 0.035, (200, 0, 0))], n=8)
-        add_spheroid(model, f, 0.0, 0.0, 0.56, 0.12, (78, 78, 26), rings=6,
-                     n=12, shader=foliage((78, 78, 26), 0.02))
+        add_spheroid(model, f, 0.0, 0.0, 0.56, 0.12, (78, 78, 26),
+                     shader=foliage((78, 78, 26), 0.02))
     laurel = flowers((150, 40, 44), (226, 196, 60), (120, 124, 60), share=0.6)
     s, p = plan(0, -18)
     wreath(model, fr, s, p, 0.115, 0.175, laurel)
@@ -649,7 +647,7 @@ def roundabout(model, fr):
         r = 0.36 + 0.05 * (k % 2)
         summer_only(add_spheroid)(
             model, fr, r * math.cos(a), r * math.sin(a), 0.015, 0.018,
-            BLOOMS[k % 3], rings=3, n=6)
+            BLOOMS[k % 3])
     grey = (330, 330, 326)
     for s, p in ((0.0, -0.59), (0.59, 0.0), (-0.59, 0.0), (0.0, 0.59)):
         f = viewer(fr, s, p)

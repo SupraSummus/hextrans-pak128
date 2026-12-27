@@ -73,7 +73,7 @@ def bale(model, s, p, z, r, colour, seed):
         return np.array(colour, float) * (1 - k) + 250 * k, \
             np.ones(len(wx), bool)
     crumpled.wants_z = True
-    add_spheroid(model, FR, s, p, z, r, colour, rings=6, n=12, shader=crumpled)
+    add_spheroid(model, FR, s, p, z, r, colour, shader=crumpled)
 
 
 def barrier(model, p, s0, s1):

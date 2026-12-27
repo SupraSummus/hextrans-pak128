@@ -211,8 +211,7 @@ def post_office(model, fr):
               (110, 180, 120))
     wheels(model, along(fr, 0.47, -0.5), (0.0,), 0.055, 0.035)
     for s, p in ((0.5, -0.36), (0.55, -0.29), (0.45, -0.3), (0.42, -0.2)):
-        add_spheroid(model, fr, s, p, 0.035, 0.036, (236, 212, 176), rings=4,
-                     n=8, rise=1.2)
+        add_spheroid(model, fr, s, p, 0.035, 0.036, (236, 212, 176), rise=1.2)
 
 
 def modern_post_office(model, fr):
@@ -567,8 +566,7 @@ def control(model, fr):
         leafy(model, fr, s, p, 0.36, r=0.15, colour=leaf)
     for s in (-0.38, 0.4):
         limb(model, fr, [(s, -0.41, 0), (s, -0.41, 0.13)], 0.014, dark)
-        add_spheroid(model, fr, s, -0.41, 0.15, 0.022, LAMP_YELLOW,
-                     rings=4, n=8)
+        add_spheroid(model, fr, s, -0.41, 0.15, 0.022, LAMP_YELLOW)
     limb(model, fr, [(-0.23, -0.4, 0), (-0.23, -0.4, 0.09)], 0.014, dark)
     add_block(model, fr, -0.27, -0.19, -0.405, -0.395, 0.07, 0.13, YELLOW)
 
@@ -616,7 +614,7 @@ def gas(model, fr):
     r, z = 0.265, 0.36
     for p in (-0.34, 0.28):
         s = -0.17
-        add_spheroid(model, fr, s, p, z, r, blue, rings=12, n=24,
+        add_spheroid(model, fr, s, p, z, r, blue,
                      shader=polished(fr.world(s, p, z), r, blue))
         for a, b in ngon(s, p, r + 0.02, 10):
             limb(model, fr, [(a, b, 0), (a, b, z + 0.02)], 0.03, steel)
@@ -741,7 +739,7 @@ def modern_warehouse(model, fr):
     s, p = -0.2, -0.3
     add_frustum(model, fr, s, p, 0.09, 0.03, 0.59, 0.64, blue, n=4)
     limb(model, fr, [(s, p, 0.64), (s, p, 0.84)], 0.03, (48, 46, 46))
-    add_spheroid(model, fr, s, p, 0.86, 0.022, (250, 40, 32), rings=4, n=8)
+    add_spheroid(model, fr, s, p, 0.86, 0.022, (250, 40, 32))
 
 
 # --- High platforms ----------------------------------------------------------

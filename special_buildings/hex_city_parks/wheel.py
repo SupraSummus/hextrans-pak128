@@ -107,7 +107,7 @@ def wheel(phase):
         limb(model, FR, [(-HALF, *rim(a)), (HALF, *rim(a))], 0.018, RED)
         cabin(model, *rim(a))
         for s in (-HALF, HALF):
-            add_spheroid(model, FR, s, *rim(a), 0.02, LAMP_YELLOW, rings=3, n=6)
+            add_spheroid(model, FR, s, *rim(a), 0.02, LAMP_YELLOW)
 
     booth(model, 0.05, 0.32, -0.56, -0.31, 0.2)
     booth(model, 0.34, 0.52, -0.55, -0.37, 0.13)

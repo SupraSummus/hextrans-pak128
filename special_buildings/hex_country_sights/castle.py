@@ -71,8 +71,7 @@ def bartizan(model, fr, s, p, *, z=0.94):
     add_frustum(model, fr, s, p, 0.1, 0.065, z + 0.23, z + 0.31, grey, n=8)
     add_frustum(model, fr, s, p, 0.065, 0.016, z + 0.31, z + 0.48,
                 (142, 138, 128), n=8)
-    add_spheroid(model, fr, s, p, z + 0.49, 0.02, (236, 196, 60), rings=3,
-                 n=6)
+    add_spheroid(model, fr, s, p, z + 0.49, 0.02, (236, 196, 60))
 
 
 def chapel(model, fr):

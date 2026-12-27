@@ -283,7 +283,7 @@ def tanks(model):
         lathe(model, FR, s, -1.45, [(TOP, 0.1, (232, 232, 232)),
                                     (TOP + 0.46, 0.1, (232, 232, 232))], n=16)
         add_spheroid(model, FR, s, -1.45, TOP + 0.46, 0.1, (240, 240, 240),
-                     rise=0.9, dome=True, rings=4, n=16)
+                     rise=0.9, dome=True)
 
 
 def roof(model):

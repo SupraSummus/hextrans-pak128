@@ -187,7 +187,7 @@ def tower(model, f):
     g = along(f, s, p, 20)
     wall_quad(model, g, (0.088, -0.022), (0.088, 0.022), 1.39, 1.52, 0.006,
               (74, 34, 38), (-1, 0))
-    add_spheroid(model, f, s, p, 1.98, 0.05, white, rings=6, n=12)
+    add_spheroid(model, f, s, p, 1.98, 0.05, white)
     limb(model, f, [(s, p, 2.0), (s, p, 2.42)], 0.013, (176, 188, 200))
     limb(model, f, [(s, p, 2.42), (s, p, 2.47)], 0.028, (236, 30, 30))
 

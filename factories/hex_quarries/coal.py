@@ -272,7 +272,7 @@ def open_coal_mine():
         z = -0.14 if (s, p, r) in BANK else \
             float(pit(np.array([s]), np.array([p]))[0])
         add_spheroid(model, MINE, s, p, z, r, (60, 60, 62), rise=0.75,
-                     rings=6, n=12, shader=lumps)
+                     shader=lumps)
     place(model, MINE, -1.18, -0.35, 0.0, dragline, a=-45)
     place(model, MINE, 0.64, -0.82, FLOOR, dozer, a=90, size=1.1)
     place(model, MINE, 0.04, 0.24, FLOOR,

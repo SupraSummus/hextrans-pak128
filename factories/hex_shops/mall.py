@@ -8,7 +8,7 @@ import math
 from tools.threed.building_kit import ground
 from tools.threed.laid import bricks, slates, slope
 from tools.threed.plot import (
-    COBBLE, SETTS, box, dome, edges, lathe, limb, on_wall, plate, sashes)
+    COBBLE, SETTS, box, edges, lathe, limb, on_wall, plate, sashes)
 from tools.threed.props import (
     along, cypress, hedge, motorcar, person, pitched, rect, ring_solid,
     turned_frame)
@@ -257,8 +257,7 @@ def lamp_tree(model, s, p):
     lathe(model, FR, s, p, [(0.0, 0.04, iron), (0.02, 0.04, iron)], n=8)
     for a, b, z in ((0.06, 0, 0.23), (-0.06, 0, 0.23), (0, 0.06, 0.23),
                     (0, -0.06, 0.23), (0, 0, 0.29)):
-        add_spheroid(model, FR, s + a, p + b, z, 0.018, LAMP_WHITE,
-                     rings=5, n=8)
+        add_spheroid(model, FR, s + a, p + b, z, 0.018, LAMP_WHITE)
 
 
 def booth(model, s0, p0, wood, roof, *, goods=False):
@@ -294,7 +293,8 @@ def pavilion(model):
         a = 2 * math.pi * k / 10
         q = (s + 0.165 * math.cos(a), p + 0.165 * math.sin(a))
         limb(model, FR, [(*q, 0.0), (*q, 0.2)], 0.018, red)
-    dome(model, FR, s, p, 0.22, 0.185, (250, 200, 104), rise=0.72)
+    add_spheroid(model, FR, s, p, 0.22, 0.185, (250, 200, 104), rise=0.72,
+                 dome=True)
 
 
 def tempietto(model):
@@ -318,7 +318,8 @@ def tempietto(model):
         q = (s + 0.075 * math.cos(t), p + 0.075 * math.sin(t))
         limb(model, FR, [(*q, 0.04), (*q, 0.19)], 0.02, (222, 186, 112))
     lathe(model, FR, s, p, [(0.19, 0.12, cream), (0.215, 0.12, cream)], n=12)
-    dome(model, FR, s, p, 0.215, 0.07, (108, 108, 150), rise=1.1)
+    add_spheroid(model, FR, s, p, 0.215, 0.07, (108, 108, 150), rise=1.1,
+                 dome=True)
 
 
 def table(model, s, p):
@@ -352,8 +353,7 @@ def market(model):
         cypress(model, FR, s, p, h, r=0.13, colour=(70, 104, 56))
     for s, p in ((-1.12, 1.3), (-0.95, 1.46)):
         parasol(model, FR, s, p, (RED, WHITE), r=0.15, h=0.25)
-        add_spheroid(model, FR, s + 0.1, p + 0.1, 0.05, 0.04, (0, 150, 150),
-                     rings=4, n=8)
+        add_spheroid(model, FR, s + 0.1, p + 0.1, 0.05, 0.04, (0, 150, 150))
     # The fishmonger's trestle.
     add_block(model, FR, -0.86, -0.62, 1.13, 1.58, 0.0, 0.07, (122, 54, 34))
     add_block(model, FR, -0.9, -0.58, 1.11, 1.6, 0.07, 0.12, (232, 226, 232),

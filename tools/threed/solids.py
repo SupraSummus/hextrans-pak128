@@ -122,12 +122,17 @@ def add_frustum(model, fr: Frame, cs, cp, r0, r1, z0, z1, color,
               color, layer, smooth=True, **kw)
 
 
+# How wide a facet of a ball is, about two pixels: the flat bake gives each
+# one shade, and wider ones show.
+FACET = 0.04
+
+
 def add_spheroid(model, fr: Frame, cs, cp, zc, r, color, layer="back", *,
-                 rise=1.0, dome=False, rings=8, n=16, shader=None,
-                 material=None):
+                 rise=1.0, dome=False, shader=None, material=None):
     """Spheroid round `(cs, cp, zc)`, `r` across and `rise * r` up; only
-    its upper half with `dome`.  `rings` bands of latitude over what it
-    draws, each `n` facets round, shaded as the smooth surface."""
+    its upper half with `dome`."""
+    quarter = max(2, round(math.pi / 2 * r / FACET))    # its facets
+    n, rings = 4 * quarter, quarter if dome else 2 * quarter
     lo = 0.0 if dome else -math.pi / 2
     centre = fr.world(cs, cp, zc)
     across = [np.subtract(fr.world(s, p, 0.0), fr.world(cs, cp, 0.0))

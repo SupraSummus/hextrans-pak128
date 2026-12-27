@@ -281,8 +281,7 @@ def tube(model, points, r, colour=(240, 237, 237), *, n=10):
             add_face(model, [a + e, b + e, b + f, a + f], colour,
                      outward=(a + b) / 2, material=METAL, shader=paint)
     for q in points[1:-1]:
-        add_spheroid(model, FR, *q, r * 1.02, colour, rings=6, n=n,
-                     material=METAL)
+        add_spheroid(model, FR, *q, r * 1.02, colour, material=METAL)
 
 
 def cement_silo(model, p, s=0.0, r=0.257, z0=0.43, z1=1.12):
@@ -419,7 +418,7 @@ def cementmill():
     stone = speckle_shader((222, 214, 178))
     for s in (0.25, 0.34, 0.43):
         add_spheroid(model, FR, s, -0.5, 0.1, 0.064, LIMESTONE, rise=1.1,
-                     dome=True, rings=4, n=10, shader=stone)
+                     dome=True, shader=stone)
     for p in (0.315, 0.855):
         cement_silo(model, p)
     # The cross main behind the silos, back into the kiln house.

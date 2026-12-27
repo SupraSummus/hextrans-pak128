@@ -171,7 +171,7 @@ def publisher():
         for a, b in zip(bend, bend[1:]):
             limb(model, FR, [a, b], 0.1, TIN)
         for q in bend:
-            add_spheroid(model, FR, *q, 0.055, TIN, rings=6, n=12)
+            add_spheroid(model, FR, *q, 0.055, TIN)
         add_frustum(model, FR, bend[-1][0], p, 0.055, 0.055, z, 1.94, TIN, n=14)
 
     # On the roof: the lift house, four coolers and the hoarding.
@@ -418,7 +418,7 @@ def concretefactory():
     lathe(model, FR, s, p, [(0.8, 0.05, blue), (0.86, 0.11, blue),
                             (1.02, 0.11, blue)], material=METAL)
     add_spheroid(model, FR, s, p, 1.02, 0.11, blue, dome=True, rise=0.8,
-                 rings=5, material=METAL)
+                 material=METAL)
     # The tank on its side, on trestles.
     lying_tank(model, FR, 0.95, -1.07, 0.21, 0.36, 0.13, (150, 150, 172),
                cap=0.1)
@@ -507,7 +507,7 @@ def food_roof(model, z):
         limb(model, FR, [(0.75, -0.38, z + foot), (0.75, -0.38, z + top)], w,
              colour)
         foot = top
-    add_spheroid(model, FR, 0.75, -0.38, z + foot, 0.02, red, rings=4, n=8)
+    add_spheroid(model, FR, 0.75, -0.38, z + foot, 0.02, red)
     # The water tank on its legs.
     for a, b in rect(0.42, 0.56, -0.96, -0.82):
         limb(model, FR, [(a, b, z), (a, b, z + 0.28)], 0.022, (62, 58, 54))
@@ -562,8 +562,7 @@ def food_roof(model, z):
     for s, p in ((0.86, -0.83), (0.86, -0.72), (0.86, -0.61), (-0.88, -0.72),
                  (-0.38, 0.29)):
         cylinder(s, p, 0.015, 0.0, 0.04, DUCT)
-        add_spheroid(model, FR, s, p, z + 0.05, 0.03, (220, 222, 240), rings=4,
-                     n=8)
+        add_spheroid(model, FR, s, p, z + 0.05, 0.03, (220, 222, 240))
     for s, p in ((-0.72, 0.52), (-0.38, 0.14), (-0.38, 0.38), (0.9, -0.5)):
         cylinder(s, p, 0.015, 0.0, 0.09, (200, 202, 222))
     for p in (-0.1, -0.02, 0.06, 0.14):
@@ -949,7 +948,7 @@ def dairy(phase):
         add_frustum(model, FR, -0.85, p, 0.11, 0.11, 0.0, 0.5, STEEL_WHITE,
                     n=20, material=METAL)
         add_spheroid(model, FR, -0.85, p, 0.5, 0.11, STEEL_WHITE, dome=True,
-                     rise=0.55, rings=5, n=20, material=METAL)
+                     rise=0.55, material=METAL)
         wall_sign(model, FR, "M", "s", -0.74, p, 0.3, dot=0.024,
                   ink=(56, 146, 178), board=None, off=0.004)
     for z in (0.13, 0.18):

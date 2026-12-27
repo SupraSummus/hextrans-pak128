@@ -147,8 +147,7 @@ def silo(model):
                              FR.world(c, d, z1), FR.world(a, b, z1)],
                      (212, 214, 214) if (k + j) % 2 else (130, 134, 134),
                      outward=FR.world(s, p, z0))
-    add_spheroid(model, FR, s, p, top, r, white, rise=1.05, dome=True, rings=6,
-                 n=n)
+    add_spheroid(model, FR, s, p, top, r, white, rise=1.05, dome=True)
     add_frustum(model, FR, s, p, 0.06, 0.055, top + 0.96 * r, top + 1.09 * r,
                 (128, 146, 132), n=12)
     a, b = s + 0.115, p + 0.145

@@ -115,7 +115,7 @@ def feed_silo(model, p):
     lathe(model, FR, s, q, [(0.0, 0.108, SILO), (0.63, 0.108, SILO)], n=20,
           side_shader=steel)
     add_spheroid(model, FR, s, q, 0.63, 0.108, (186, 186, 192), rise=0.55,
-                 dome=True, rings=4, n=20)
+                 dome=True)
 
 
 def bungalow(model):

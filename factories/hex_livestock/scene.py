@@ -126,9 +126,8 @@ def fish_pond():
     for s, p, rs, colour in ((-0.65, 1.11, 0.22, (178, 146, 78)),
                              (-2.02, 0.9, 0.19, (150, 146, 100))):
         for d, k in ((-0.45, 0.62), (0.0, 1.0), (0.45, 0.62)):
-            add_spheroid(model, PONDS, s - d * rs, p + d * rs, 0.0, rs * k, colour,
-                         rise=0.4, dome=True, rings=4, n=12,
-                         shader=foliage(colour))
+            add_spheroid(model, PONDS, s - d * rs, p + d * rs, 0.0, rs * k,
+                         colour, rise=0.4, dome=True, shader=foliage(colour))
     # A drifting log.
     log(model, along(PONDS, 1.45, 0.92, 115), 0, 0, 0.012, 0.32, 0.028,
         bark=(134, 112, 100), end=(166, 146, 126))

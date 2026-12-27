@@ -90,7 +90,7 @@ def secession_chapel(model, fr):
         lean_to(model, f, (0.0, 0.25), (0.2, 0.19), q - 0.022, q + 0.022,
                 red, t=0.03)
         add_block(model, f, 0.0, 0.2, q - 0.022, q + 0.022, 0.0, 0.18, pale)
-    add_spheroid(model, fr, mid, p0 + 0.04, 1.08, 0.035, pale, rings=4, n=8)
+    add_spheroid(model, fr, mid, p0 + 0.04, 1.08, 0.035, pale)
     cross(model, fr, mid, p0 + 0.04, 1.08, 0.2, (206, 170, 96), w=0.028)
 
     w, p = 0.1, 0.01
@@ -155,8 +155,8 @@ def wooden_church(model, fr):
     fir(model, fr, -0.4, -0.43, 0.73, r=0.195, colour=dark, foot=0.03)
     fir(model, fr, 0.445, -0.425, 0.73, r=0.182, colour=dark, foot=0.03)
     for s, p, r in ((0.5, -0.09, 0.1), (0.5, 0.29, 0.1), (0.47, 0.36, 0.08)):
-        add_spheroid(model, fr, s, p, 0.02, r, (226, 214, 190),
-                     rings=4, n=8, rise=0.4, dome=True)
+        add_spheroid(model, fr, s, p, 0.02, r, (226, 214, 190), rise=0.4,
+                     dome=True)
     tree_bed = flowers((74, 110, 36), (226, 20, 20), (240, 190, 40),
                        share=0.55)
     add_block(model, fr, 0.42, 0.55, 0.0, 0.2, 0.0, 0.07, LAWN,

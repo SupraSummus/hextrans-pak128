@@ -44,8 +44,7 @@ def pond(model, s, p, r, *, wide=1.0, seed=1.0, ducks=()):
                  shader=water(FR, (48, 64, 96)))
     for k, (ds, dp) in enumerate(ducks):
         add_spheroid(model, FR, s + ds, p + dp, 0.015, 0.018,
-                     (250, 226, 40) if k % 2 else (240, 240, 236), rings=4,
-                     n=6)
+                     (250, 226, 40) if k % 2 else (240, 240, 236))
 
 
 def cartons(model, *stacks, side=0.19):
