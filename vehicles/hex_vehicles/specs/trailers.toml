@@ -48,7 +48,7 @@ like = "Grain_trailer_0"
 shift = -7
 to = 31
 paints = {box = "blue 6", rib = "blue 4", floor = "blue 3"}
-box = {high = 9, full = 9.6, ribs = {n = 9}, stripe = {low = 8.2, high = 9}}
+box = {high = 9, full = 8.8, ribs = {n = 9}, stripe = {low = 8.2, high = 9}}
 
 [Cement_trailer_0]
 like = "Goods_trailer_0"

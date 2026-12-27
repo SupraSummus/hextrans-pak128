@@ -105,13 +105,13 @@ low = 4.6
 high = 9.6
 paint = "box"
 floor = "floor"
-full = 10.4
+full = 9.2
 ribs = {n = 4, wide = 1, paint = "rib"}
 stripe = {paint = "rim", low = 8.8, high = 9.6}
 
 [RVg_1064_White_Cement]
 like = "RVg_1064_White_Bulk"
-box.full = 10.8
+box.full = "heaped"
 
 [RVg_1064_White_Cooled]
 like = "RVg_1064_White_Bulk"

@@ -468,7 +468,7 @@ frame.to = 24
 plate = {from = -21, to = 25}
 beam = false
 tank = {from = -20, to = 1, high = 12, arch = 0.4, nose = false, tail = false, stripe_seam = false, ribs = false, windows = false, screen = false}
-bunker = {kind = "bed", from = 1, to = 25, low = 5.6, high = 11.6, paint = "side", goods = "kohle", full = 12.4}
+bunker = {kind = "bed", from = 1, to = 25, low = 5.6, high = 11.6, paint = "side", goods = "kohle", full = "heaped"}
 beam_back = {from = -21, to = -19, wide = 11.4, low = 5, high = 8, paint = "red"}
 
 # --- Tenders -----------------------------------------------------------------
@@ -488,7 +488,7 @@ low = 3
 high = 10.4
 paint = "side"
 goods = "kohle"
-full = 12
+full = "heaped"
 ribs = {n = 6, wide = 1, low = 3, high = 10.4, paint = "seam"}
 windows = {at = [7], wide = 5, low = 6, high = 8, paint = "emblem"}
 
@@ -505,7 +505,7 @@ wide = 11
 paints = {side = [59, 62, 61], seam = [36, 37, 36], frame = [108, 40, 33], glass = [180, 188, 186]}
 bogies = {at = [-8, 17], long = 13}
 frame = {from = -16, to = 24, low = 1, high = 3.4}
-tub = {from = 7, to = 24, high = 11.6, full = 12.6, ribs = false, windows = false}
+tub = {from = 7, to = 24, high = 11.6, full = "heaped", ribs = false, windows = false}
 tank = {from = -16, to = 2, low = 3, high = 11.4, paint = "side"}
 booth = {from = -5, to = 7, low = 3, high = 12.8, paint = "side", ribs = {at = [2.4], wide = 5, low = 3, high = 11, paint = "seam"}, windows = {at = [3], wide = 2.6, low = 8, high = 10.4}}
 
@@ -551,7 +551,7 @@ low = 3
 high = 11.6
 paint = "side"
 goods = "kohle"
-full = 12
+full = "heaped"
 stripe_rim = {low = 10.6, high = 11.6}
 stripe_line = {from = 2, to = 7, low = 6, high = 7}
 windows_line = {n = 3, from = 8, to = 21, wide = 2, low = 6, high = 7}
@@ -571,7 +571,7 @@ low = 2
 high = 10
 paint = "side"
 goods = "kohle"
-full = 11.6
+full = "heaped"
 stripe_top = {low = 9, high = 10}
 stripe_line = {low = 8.4, high = 9.4}
 
