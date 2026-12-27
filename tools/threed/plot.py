@@ -169,11 +169,11 @@ box = rect      # on a wall: `(t0, t1, z0, z1)`
 
 def wall_sign(model, fr: Frame, text, side, wall, at, z0, *, dot=0.022,
               ink=(240, 236, 220), board=(150, 40, 34), off=0.014, pad=2,
-              bold=False, tall=1.05):
+              bold=False, tall=1.05, **kw):
     """`text` on the wall at `wall` on a `side` of `INWARD`, its middle
     at `at`, reading left to right from outside.  `board` None: the
     letters alone.  On the hexes a dot less than 0.0165 wide or 0.0185
-    high loses strokes."""
+    high loses strokes.  `kw` goes to `add_face`."""
     # Seen from outside, `t` grows to the left on the two walls behind.
     right = -1 if side.startswith("back") else 1
     width, m = text_width(text, dot), pad * dot
@@ -183,7 +183,7 @@ def wall_sign(model, fr: Frame, text, side, wall, at, z0, *, dot=0.022,
                       dot=right * dot, bold=bold, tall=tall)
     plate(model, fr, side, wall,
           box(at - half, at + half, z0 - m * 0.7, z1 + m * 0.7),
-          board or ink, off=off, shader=paint)
+          board or ink, off=off, shader=paint, **kw)
 
 
 def guard(model, fr: Frame, points, z, h, colour, *, w=0.011, step=0.12,
