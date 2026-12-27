@@ -147,7 +147,7 @@ big_post = partial(
     block, floors=6, glass=((MILK, LILAC), (LILAC, SLATE)),
     doors=(SLATE, DIM), lights=long_lights)
 small_terminal = partial(
-    block, floors=2, glass=((BRIGHT, GREY), (GREY, SomeLit(0.25, ASH))),
+    block, floors=2, glass=((BRIGHT, GREY), (GREY, SomeLit(0.4, ASH))),
     doors=(ASH, GREY), lights=many_lights)
 small_post = partial(
     block, floors=2, glass=((PALE, ASH), (GREY, SomeLit(0.5, ASH))),

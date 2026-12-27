@@ -126,8 +126,8 @@ def mound(model, fr):
     for a in (-0.56, 0.0, 0.56):
         for b in (-0.56, 0.0, 0.56):
             if a or b:
-                add_block(model, fr, a - 0.018, a + 0.018, b - 0.018,
-                          b + 0.018, 0.1, 0.13, LAMP_YELLOW)
+                add_block(model, fr, a - 0.01, a + 0.01, b - 0.01,
+                          b + 0.01, 0.1, 0.115, LAMP_YELLOW)
 
 
 def rocket(model, fr):
@@ -201,8 +201,8 @@ def tower(model, fr):
         z = 0.22 + 0.255 * k
         for s in (s0 - 0.02, s1 + 0.02):
             limb(model, fr,
-                 [(s, p0 + 0.09, z - 0.02), (s, p0 + 0.09, z + 0.02)],
-                 0.035, LAMP_RED)
+                 [(s, p0 + 0.09, z - 0.01), (s, p0 + 0.09, z + 0.01)],
+                 0.022, LAMP_RED)
     # Arms: two pairs of ladders that hold the rocket, two cranes above.
     r, (a, b) = 0.125, ROCKET
     for z in (0.98, 1.86):

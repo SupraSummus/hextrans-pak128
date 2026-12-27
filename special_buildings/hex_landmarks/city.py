@@ -7,6 +7,7 @@ from functools import partial
 
 import numpy as np
 
+from tools.threed.panes import SomeLit
 from tools.threed.plot import (
     COBBLE, CORNERS, DARK_STONE, GOLD, LEAF, PLOT, RED, SETTS, TRUNK, WHITE,
     arches, bays, bed_square, dome, gabled, lathe, limb, loft, on_wall,
@@ -535,7 +536,7 @@ def st_benedict(model, fr):
         on_wall(model, fr, side, c, (at,), w, 0.48, 0.5, pale, 0.014)
         plate(model, fr, side, c, [(at + 0.022 * a, 0.96 + 0.045 * b)
                                    for a, b in ngon(0, 0, 1.0, 8)],
-              (70, 76, 84), off=0.01)
+              WINDOW, off=0.01)
     cross(model, fr, -0.17, -0.59, 1.06, 0.14, pale, w=0.018)
     cross(model, fr, 0.53, 0.04, 1.04, 0.14, pale, w=0.018)
     for s, p in ((-0.17, -0.6), (0.52, -0.5)):      # little apses
@@ -646,7 +647,7 @@ def russian_cathedral(model, fr):
     pyramid(model, fr, 0.0, 0.0, ((0.38, w + 0.05), (0.52, 0.2)), green)
     for side, c, at in (("p", -w, 0.0), ("s", w, 0.0)):
         for z0, z1, inner in ((0.02, 0.18, (190, 116, 50)),
-                              (0.21, 0.36, (150, 130, 170))):
+                              (0.21, 0.36, WINDOW)):
             on_wall(model, fr, side, c, (at,), 0.17, z0, z1, cream)
             on_wall(model, fr, side, c, (at,), 0.11, z0, z1 - 0.025, brick,
                     0.01)
@@ -722,12 +723,13 @@ def justice(model, fr):
     blue, navy = (78, 124, 152), (36, 62, 92)
     paved(model, fr, (164, 170, 164), to_hex=True, setts=0.09, grain=0.3)
     w = 0.52
-    for z0, z1, glass, share in ((0.0, 0.225, (30, 26, 24), 0.5),
-                                 (0.225, 0.47, WINDOW, 0.36)):
+    for z0, z1, glass, share, high, sill in (
+            (0.0, 0.225, (30, 26, 24), 0.5, 0.84, 0.02),
+            (0.225, 0.47, WINDOW, 0.4, 0.45, 0.25)):
         add_block(model, fr, -w, w, -w, w, z0, z1, cream,
                   side_shader=windows(fr, cream, glass, shade(cream, 0.72),
-                                      t=0.085, z=0.24, z0=z0, w=share, h=0.84,
-                                      sill=0.02))
+                                      t=0.085, z=0.24, z0=z0, w=share, h=high,
+                                      sill=sill))
     for z, d, h, c in ((0.215, 0.03, 0.02, cream), (0.235, 0.045, 0.025, pale),
                        (0.44, 0.03, 0.02, cream), (0.46, 0.05, 0.025, pale)):
         add_block(model, fr, -w - d, w + d, -w - d, w + d, z, z + h, c)
@@ -746,11 +748,12 @@ def justice(model, fr):
                   1.14, navy)
         add_block(model, fr, s - 0.035, s + 0.035, p - 0.035, p + 0.035, 0.5,
                   0.7, pale)
+    belfry = SomeLit(0.5, (68, 84, 92))
     for side, c in (("s", w), ("p", -w)):
         for at, h, z0, colour, rim, off in (
                 (0.3, 1.13, 0.52, shade(cream, 0.8), pale, 0.006),
                 (0.2, 1.04, 0.6, (60, 66, 62), pale, 0.018),
-                (0.13, 0.98, 0.64, WINDOW, (60, 58, 50), 0.03)):
+                (0.13, 0.98, 0.64, belfry, (60, 58, 50), 0.03)):
             arches(model, fr, side, c, (0.0,), at, h, colour, rim, z0=z0,
                    off=off)
     for z, d, h, c in ((1.13, 0.03, 0.02, brown), (1.15, 0.055, 0.04, cream),
@@ -770,7 +773,7 @@ def justice(model, fr):
                         ((0.185, 1.26), (0.19, 1.54),
                          (0.13, 1.65))], 0.045, copper)
         g = along(f, 0.0, 0.0, 22.5 + 45 * k)
-        arches(model, g, "s", 0.185, (0.0,), 0.045, 1.5, WINDOW,
+        arches(model, g, "s", 0.185, (0.0,), 0.03, 1.42, WINDOW,
                (150, 90, 86), z0=1.26)
     limb(model, f, [(0.0, 0.0, 1.9), (0.0, 0.0, 2.2)], 0.016, brown)
     for z in (2.06, 2.21):

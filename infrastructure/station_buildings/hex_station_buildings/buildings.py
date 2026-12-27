@@ -439,6 +439,10 @@ def bulk(model, fr):
              orange)
     ring_solid(model, fr, rect(s - 0.05, s + 0.05, p - 0.05, p + 0.05), 0.3,
                rect(s - w, s + w, p - w, p + w), 0.5, shade(blue, 0.8))
+    for a in (-w, w):           # lamps under it, over the lane
+        for b in (-w, w):
+            add_block(model, fr, s + 0.75 * a - 0.015, s + 0.75 * a + 0.015,
+                      p + b - 0.02, p + b + 0.02, 0.36, 0.38, LAMP_WHITE)
     k = w + 0.025
     add_block(model, fr, s - k, s + k, p - k, p + k, 0.5, 0.7, blue,
               side_shader=sheeting(fr, blue, pitch=0.06, depth=0.12),

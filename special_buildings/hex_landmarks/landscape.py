@@ -24,7 +24,8 @@ from tools.threed.solids import (
     add_block, add_face, add_frustum, add_roof, add_solid, add_spheroid,
     ngon)
 from tools.threed.shaders import speckle_shader
-from tools.threed.special_colours import LAMP_RED, LAMP_WHITE, WINDOW
+from tools.threed.special_colours import (
+    LAMP_RED, LAMP_WHITE, WINDOW, WINDOW_GREY)
 from tools.threed.textures import (
     courses, flowers, masonry, render_coat, roofing, sheeting, weathered,
     windows, yard)
@@ -68,7 +69,7 @@ def secession_chapel(model, fr):
     arches(model, fr, "p", p0, (mid,), 0.27, 0.92, wall, ochre)
     arches(model, fr, "p", p0 - 0.008, (mid,), 0.17, 0.6, ochre, pale)
     on_wall(model, fr, "p", p0, (mid,), 0.12, 0.18, 0.52, (58, 46, 40), 0.03)
-    dark = (56, 52, 50)
+    dark, glass = (56, 52, 50), SomeLit(0.12, (118, 136, 158))
     plate(model, fr, "p", p0, [(mid + 0.05 * a, 0.8 + 0.075 * b) for a, b in
                                ngon(0, 0, 1.0, 8)], dark, off=0.024)
     for side, c, q0, q1 in (("s", s1, p0, 0.2), ("p", p0, s1 - 0.08, s1),
@@ -76,9 +77,10 @@ def secession_chapel(model, fr):
         on_wall(model, fr, side, c, ((q0 + q1) / 2,), q1 - q0, 0.13, 0.16, red)
     for p in (-0.16, 0.07):
         for a, b, inward in bays("s", s1, (p,), 0.13):
-            arch_door(model, fr, a, b, inward, 0.68, (118, 136, 158), ochre)
-        on_wall(model, fr, "s", s1, (p,), 0.022, 0.27, 0.66, (92, 84, 78),
-                0.016)
+            arch_door(model, fr, a, b, inward, 0.68, (92, 84, 78), ochre)
+        for k in range(7):      # a candle shines through a pane or two
+            on_wall(model, fr, "s", s1, (p - 0.032, p + 0.032), 0.045,
+                    0.28 + 0.05 * k, 0.318 + 0.05 * k, glass, 0.016)
         on_wall(model, fr, "s", s1, (p,), 0.18, 0.0, 0.24, wall, 0.016)
         on_wall(model, fr, "s", s1, (p,), 0.18, 0.24, 0.275, red, 0.02)
     add_block(model, fr, s1, s1 + 0.04, 0.2, p1, 0.0, 0.7, wall)
@@ -387,9 +389,11 @@ def ruins(model, fr):
                          (0.49, 0.32 + side * 0.07, 1.05),
                          (0.49, 0.32 + side * 0.05, 1.18), (0.49, 0.32, 1.22)],
              0.035, yellow)
-    for z in (0.14, 0.34, 0.54, 0.74):
+    for z in (0.34, 0.54, 0.74):
         on_wall(model, fr, "s", 0.48, (0.24, 0.32, 0.4), 0.045, z, z + 0.13,
                 teal)
+    # Someone still lives behind the window by the steps.
+    on_wall(model, fr, "s", 0.48, (0.25,), 0.09, 0.1, 0.2, WINDOW_GREY)
     on_wall(model, fr, "s", 0.48, (0.32,), 0.05, 0.92, 1.02, teal)
     steps(model, along(fr, 0.49, 0.4, 90), 0.0, 0.14, -0.08, 0.0, 0.12)
     # What stands of the grey house: a side, a front broken off slantwise
