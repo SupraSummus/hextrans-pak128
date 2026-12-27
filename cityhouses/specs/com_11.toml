@@ -401,6 +401,7 @@ windows_wide = {sides = 2, wide = 14, low = 2, high = 3, paint = "dark_black"}
 door = {front = [26], paint = "dark_black", wide = 4, high = 10}
 deck = "wall"
 stripe = {paint = "dark_rust", low = -4, high = 14, floors = "ground"}
+stain = {}
 
 [COM_11_59.tower]
 like = "house"

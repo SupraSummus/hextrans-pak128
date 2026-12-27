@@ -1209,6 +1209,7 @@ storey = 15
 high = 130
 windows = {front = 3, right = [27, 33, 39, 45, 51, 57], low = 7, high = 14, rim = "stone", reveal = "black"}
 ledge = {paint = "stone", out = 0.5, low = 23, high = 2, floors = "top"}
+stain = {}
 
 [RES_06_39.wing]
 like = "house"

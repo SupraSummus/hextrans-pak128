@@ -222,6 +222,7 @@ windows = {left = 5, back = 5, front = [4, 12, 28, 37]}
 door = {wide = 7, high = 15}
 vents_stacks = {at = [[-9, -10], [-3, -10], [3, -10]], wide = 3, high = 28, paint = "stone"}
 vents_aerial = {high = 17}
+stain = {}
 
 [IND_00_15]
 ground = "cobbles"

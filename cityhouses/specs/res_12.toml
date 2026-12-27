@@ -132,6 +132,7 @@ deep = 42
 high = 18
 windows = {faces = [6, 29], sides = [6, 21], low = 8, rim = "silver", shutters = "wine", reveal = "black"}
 roof = {kind = "hip", gables = ["front"], high = 9}
+stain = {}
 
 [RES_12_10.house]
 at = [-1, -12]
@@ -141,6 +142,7 @@ high = 18
 windows = {faces = [10], wide = 5, low = 8, rim = "silver", shutters = "wine"}
 windows_right = {right = 1, wide = 25, low = 0, high = 14, paint = "pale_white"}
 roof = {high = 9}
+stain = {}
 
 [RES_12_12]
 ground = "grass"
@@ -374,6 +376,7 @@ door_right = {right = [2], paint = "dark_navy", wide = 4, high = 26}
 windows_sides = {sides = [38], wide = 8, low = 8, high = 14}
 windows_ends = {faces = [4], wide = 2, low = 1, high = 5}
 roof = {along = "deep", high = 20}
+stain = {}
 
 [RES_12_16.beam]
 at = [[21, -11.5], [21, -5.5], "right"]

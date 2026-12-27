@@ -246,6 +246,7 @@ windows_right.paint = "rust"
 windows_right.panes = 2
 windows_right.posts = "black"
 roof = {along = "deep", high = 12}
+stain = {}
 
 [RES_10_12.annex]
 at = "back right"
@@ -254,6 +255,7 @@ deep = 18
 high = 18
 door = {front = 1, paint = "khaki", wide = 10, high = 14, rim = "black"}
 roof = {high = 5}
+stain = {}
 
 [RES_10_13]
 like = "RES_07_13"

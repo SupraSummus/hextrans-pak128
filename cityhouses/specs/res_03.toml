@@ -481,6 +481,7 @@ door = {front = [5], paint = "rim", wide = 6, high = 14, floors = [1]}
 door_cellar = {front = [20], paint = "asphalt", wide = 5, high = 10}
 stripe = {paint = "rim", low = 0, high = 1, floors = "upper"}
 roof = {high = 19}
+stain = {}
 
 [RES_03_20.gable_front]
 kind = "body"
@@ -490,6 +491,7 @@ deep = 27
 high = 51
 windows = {front = 1, low = 55, high = 64, rim = "rim"}
 roof = {kind = "hip", gables = ["front"], high = 20}
+stain = {}
 
 [RES_03_22]
 like = "RES_02_22"

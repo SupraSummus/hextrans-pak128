@@ -168,6 +168,7 @@ windows = {back = [7, 17, 27], wide = 6, low = 10, high = 18, paint = "frame"}
 windows_front = {front = [8, 19, 30], wide = 3, low = 12, high = 16, rim = "frame"}
 windows_back = {back = [7, 17, 27], wide = 3, low = 8, high = 12}
 roof = {kind = "half-hip", along = "deep", high = 22}
+stain = {}
 
 [RES_11_10.upper]
 at = [4.5, -14.5]
@@ -832,6 +833,7 @@ windows = {faces = [7, 50], sides = 4, low = 0, high = 8, rim = "pale_grey", flo
 door = {front = [20, 36], paint = "glass", wide = 5, high = 15, rim = "pale_grey"}
 deck = "moss"
 stripe = {paint = "dark_slate", low = 11, high = 12, floors = "top"}
+stain = {}
 
 [RES_11_33.upper]
 at = [3, 3]
@@ -842,6 +844,7 @@ high = 21
 windows = {faces = [7, 20, 36, 50], sides = 4, low = 10, high = 18, rim = "pale_grey", reveal = "black"}
 deck = "moss"
 stripe = {paint = "dark_slate", low = 20, high = 21}
+stain = {}
 
 [RES_11_33.house]
 at = [3, 10]
@@ -854,6 +857,7 @@ high = 81
 paint = "navy"
 windows = {front = 1, wide = 30, low = -28, high = 53, paint = "wall", floors = "ground"}
 windows_ends = {faces = 2, low = 2, high = 10, rim = "pale_grey", reveal = "black"}
+stain = {}
 
 [RES_11_33.slab]
 at = [[3, -12], [3, -5], [3, 15], [3, 22]]
