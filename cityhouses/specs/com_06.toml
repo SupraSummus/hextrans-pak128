@@ -1116,7 +1116,7 @@ ground = "grass"
 yard = {at = [28, 1], wide = 13, deep = 16}
 yard_front = {at = [-2, 28], wide = 14, deep = 14}
 tree = {at = [-20, 29], high = 42, paint = "willow"}
-tree_green = {at = [[28, -20], [13, 27]], high = 28}
+acacia = {at = [[28, -20], [13, 27]], high = 28}
 
 [COM_06_43.paints]
 grass = [110, 120, 45]

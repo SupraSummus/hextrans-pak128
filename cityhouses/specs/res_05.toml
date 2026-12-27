@@ -327,7 +327,9 @@ like = "RES_00_14"
 views = 4
 step = {at = [13, 30.5]}
 path = {at = "front right"}
-tree = {at = [-2, -23], paint = "needles"}
+tree = false
+acacia = {at = [-2, -23], high = 52}
+acacia_low = {at = [-30, -5], high = 40}
 flue = {at = [-7.5, 6]}
 
 [RES_05_12.paints]
@@ -617,7 +619,7 @@ rim = [75, 35, 15]
 ground = "grass"
 block = {at = [-23, 20.5], wide = 16, deep = 3, foot = 13, high = 5, paint = "pale_grey"}
 post = {at = [[23, -19], [23, 0]], wide = 1, deep = 2, high = 33, paint = "steel"}
-tree = {at = [22.5, 29.5], high = 44, paint = "willow"}
+acacia = {at = [22.5, 29.5], high = 44, paint = "oak"}
 bush = {at = [22, -30], high = 18, wide = 10}
 bush_small = {at = [[26, 13], [23, -5]], high = 10}
 

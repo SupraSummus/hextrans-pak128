@@ -75,12 +75,9 @@ and move its houses, funnels and masts.
 Neither the light, a railing along the hull
 nor a pale edge round every roof brings them closer: all three were tried.
 
-**City plots have no word for what one sees through.**
-pak128 draws the poplar of `RES_06_01` with the sky between its leaves
-and the maize of `IND_00_03` as single stalks on bare soil;
-ours are a closed spire and a closed field.
-Next move: see how many other plots want a loose tree
-before giving `trees` in `cityhouses/named.py` a word for it.
+**The maize of `IND_00_03` is a closed field.**
+pak128 draws it as single stalks on bare soil.
+Next move: a kind of `cityhouses/named.py` that sets stalks in rows.
 
 **What the trees miss.**
 In `landscape/trees/hex_trees/` the twigs of the bare `tree024` and `tree032`

@@ -55,7 +55,7 @@ from tools.threed.special_colours import (
     GREYS, LAMP_YELLOW, SPECIAL, WINDOW, WINDOW_BLUE, WINDOW_GREY,
     WINDOW_LILAC)
 from tools.threed.textures import clipped, flowers, water, yard
-from tools.threed.trees import BARK, BROAD, SKIRTS, SPINDLE, forked, tree
+from tools.threed.trees import FAN, SKIRTS, SPINDLE, forked, tree
 
 SPECS = Path(__file__).with_name("specs")
 HALF = 32               # of the plot
@@ -74,6 +74,7 @@ PAINTS = {
     # Of what grows.
     "leaves": (66, 98, 26), "needles": (55, 95, 36), "hedge": (50, 100, 40),
     "beech": (75, 149, 35), "lime": (104, 144, 46), "yew": (23, 112, 21),
+    "acacia": (30, 84, 14),
     "oak": (101, 126, 20), "willow": (142, 172, 20), "birch": (133, 168, 102),
     "spruce": (65, 127, 72), "autumn": (180, 88, 30),
     "larch": (125, 108, 20),
@@ -250,28 +251,26 @@ def palings(plot: Plot, kind, *, at, ends, paint="wood", **k):
         thing(plot, "fence", at=one, ends=[end], paint=paint, **k)
 
 
-RED_BARK = 190, 92, 40     # of a pine
-# How wide for their height, and their leaves.
-TREES = {"tree": (0.6, "leaves"), "bush": (0.8, "leaves"),
-         "fir": (0.4, "needles"), "pine": (0.35, "needles"),
-         "larch": (0.4, "larch"), "cypress": (0.3, "needles")}
+closed = partial(tree, foot=0.1, evergreen=True)
+loose = partial(tree, foot=0.1, airy=True)      # the sky between its leaves
+# How wide for their height, their leaves, and how they grow.
+TREES = {"tree": (0.6, "leaves", forked),
+         "acacia": (0.7, "acacia", partial(loose, outline=FAN, foot=0.4)),
+         "bush": (0.8, "leaves", closed),
+         "fir": (0.4, "needles", fir),
+         "larch": (0.4, "larch", partial(loose, outline=SKIRTS)),
+         "pine": (0.35, "needles", partial(loose, foot=0.45, evergreen=True,
+                                           bark=(190, 92, 40))),
+         "cypress": (0.3, "needles", partial(closed, outline=SPINDLE)),
+         "poplar": (0.35, "leaves", partial(loose, outline=SPINDLE))}
 
 
 def trees(plot: Plot, kind, *, at, high, wide=None, paint=None, **foot):
-    share, leaves = TREES[kind]
-    wide, pine = wide or share * high, kind == "pine"
-    high, z = high * UP, plot.foot(**foot) * UP
-    paint = plot.paint(paint or leaves)
+    share, leaves, grow = TREES[kind]
+    wide = wide or share * high
     for a, b in plot.spots(at, wide, wide):
-        some = plot.model, plot.fr, b * PX, a * PX, high, wide / 2 * PX, paint
-        # A tree stands on its trunk, a bush does not.
-        if grow := {"tree": forked, "fir": fir}.get(kind):
-            grow(*some, z=z)
-            continue
-        shape = {"larch": SKIRTS, "cypress": SPINDLE}.get(kind, BROAD)
-        tree(*some, shape, z=z, foot=0.45 if pine else 0.1,
-             evergreen=kind != "larch", airy=pine or kind == "larch",
-             bark=RED_BARK if pine else BARK)
+        grow(plot.model, plot.fr, b * PX, a * PX, high * UP, wide / 2 * PX,
+             plot.paint(paint or leaves), z=plot.foot(**foot) * UP)
 
 
 TURNS = {"front": 0, "right": 90, "back": 180, "left": 270}
