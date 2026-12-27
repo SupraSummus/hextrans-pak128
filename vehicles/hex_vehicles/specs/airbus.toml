@@ -25,7 +25,7 @@ like = ["SAC-Airbus_A300-B4_128_set", "mail"]
 like = "SAC-Airbus_A300-B4_128_set"
 long = 127
 body = {nose = [18, 0.8], stripe_belly = false, windows = false, doors = false, stripe_belly_stern = {to = 0.2}}
-hump = {word_belly = {text = "AIRBUS", at = 0.8, low = 0.5}, stripe_belly = {to = 0.14}, from = 14, to = 117, thick = 19, up = 4.5, nose = [16, 0], tail = [24, 0.6]}
+hump = {word_belly = {text = "AIRBUS", at = 0.8, low = 0.5}, windows_name = {from = 0.53, to = 0.69, every = 2, wide = 1.4, low = 0.5, high = 0.6, paint = "belly"}, stripe_belly = {to = 0.14}, from = 14, to = 117, thick = 19, up = 4.5, nose = [16, 0], tail = [24, 0.6]}
 wing = {at = 95, sweep = 36}
 fin = {at = 22, up = 8, rise = 13, chord = [14, 8], sweep = 13}
 engines = {up = -5}

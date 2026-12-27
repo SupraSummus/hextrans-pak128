@@ -210,6 +210,8 @@ masts = {on = "house_bridge", at = [22], high = 12, arms = [[7, 5]]}
 masts_aft = {on = "house", at = [-24], high = 13, long = 0.8}
 winches = {at = [45], high = 2}
 boxes = {on = "house", n = 3, from = -9, to = 11, apart = 10, high = 1.6}
+lines = {thick = 0.3, paint = "masts", points = [[22, 19], [54, 4]]}
+lines_aft = {thick = 0.3, paint = "masts", points = [[-24, 16.6], [-50, 2]]}
 
 ["Ferry_Mail_Extension_(small)"]
 from = 0

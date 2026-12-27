@@ -418,8 +418,11 @@ def bed(k):
              for a in (s0, s1 - rim)),
            box(k.get("floor", k["paint"]), s0, s1, inner, low, low + 1),
            # one sees the inside of the far boards in their shade
-           box(k.get("inside", k.get("floor", k["paint"])), s0 + rim,
-               s1 - rim, 0.1, low, high - 0.4, p=inner / 2 - 0.05)]
+           *(box(k.get("inside", k.get("floor", k["paint"])), a, b, wide,
+                 low, high - 0.4, p=p) for a, b, wide, p in (
+               (s0 + rim, s1 - rim, 0.1, inner / 2 - 0.05),
+               (s0 + rim, s0 + rim + 0.1, inner, 0),
+               (s1 - rim - 0.1, s1 - rim, inner, 0)))]
     if "full" in k and k["goods"] in LOADS:
         out.append(hull(f"load {k['goods']}",
                         (s0 + rim, inner, low + 1, k["full"]),

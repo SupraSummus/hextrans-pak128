@@ -51,7 +51,7 @@ paints = {engines = [92, 94, 98], propeller = [168, 166, 146]}
 
 ["SAC-Lockheed_Constellation_128_set"]
 long = 98
-body = {thick = 8, nose = [14, 0.6], tail = [40, 0.4], windows = {from = 0.2, to = 0.86, every = 3, wide = 1.5, low = 0.7, high = 0.84}, stripe_red = {from = 0.16, to = 0.92, low = 0.5, high = 0.62}, stripe_black = {from = 0.965}}
+body = {thick = 8, nose = [14, 0.6], tail = [40, 0.4], windows = {from = 0.2, to = 0.86, every = 3, wide = 1.5, low = 0.64, high = 0.76}, stripe_red = {from = 0.16, to = 0.92, low = 0.5, high = 0.62}, windows_name = {from = 0.4, to = 0.7, every = 2, wide = 1.2, low = 0.8, high = 0.92, paint = "red"}, stripe_black = {from = 0.965}}
 wing = {at = 62, up = -1.6, span = 97, rise = 3.5, chord = [18, 13, 8], sweep = 8, word_red = {text = ["TWA", "TWA"], from = 0.5, to = 0.94}}
 tailplane = {at = 11, up = 2, span = 34, rise = 1.4, chord = [9, 8]}
 fin = {at = 11, up = 3, rise = 8, knee = 0.5, chord = [8, 11, 8], sweep = [1.5, 0, 1.5], stripe_red = {from = 0.15, to = 0.3}, stripe_red_middle = {from = 0.45, to = 0.6}, stripe_red_top = {from = 0.75, to = 0.9}}
@@ -89,16 +89,16 @@ paints = {cross = [176, 186, 198], fin = "blue 2", engines = [92, 94, 98]}
 
 ["SAC-Fokker_F-27_128_set"]
 long = 82
-body = {thick = 8.3, nose = [13, 0.6], stripe_belly = {from = 0.3, high = 0.5}, windows = {from = 0.3, to = 0.9, every = 3, wide = 1.5, low = 0.7, high = 0.84}, stripe_black = {from = 0.96}}
+body = {thick = 8.3, nose = [13, 0.6], stripe_belly = {from = 0.3, to = 0.98, high = 0.4}, word_navy = {text = "TAA", at = 0.8, low = 0.5}, windows = {from = 0.3, to = 0.68, every = 3, wide = 1.5, low = 0.7, high = 0.84}, stripe_black = {from = 0.96}}
 wing = {at = 53, up = 3.4, span = 106, rise = 1.2, chord = [14, 11, 5], sweep = 3, stripe_white = {to = 0.28}, stripe_fading = {from = 0.28, to = 0.38}}
 fin = {at = 30, up = 3, rise = 16, chord = [27, 10, 6], sweep = [0, 18, 21], knee = 0.25, stripe_white = {from = 0.3, fore = 0.45, aft = 0.55}, stripe_white_bar = {from = 0.66, to = 0.73}}
 tailplane = {at = 13, up = 3, span = 34, rise = 1.6, chord = [9, 5], sweep = 5}
 engines = {on = "wing", apart = [26], at = 6, up = -1.6, long = 21, thick = 5, propeller = 9}
-paints = {body = [224, 224, 224], belly = [48, 104, 220], wing = [206, 28, 42], fading = [236, 140, 146], white = [240, 240, 240], fin = [240, 104, 0], tailplane = [240, 104, 0], engines = [206, 206, 206], propeller = [226, 226, 222]}
+paints = {body = [224, 224, 224], belly = [48, 104, 220], wing = [206, 28, 42], navy = [40, 44, 140], fading = [236, 140, 146], white = [240, 240, 240], fin = [240, 104, 0], tailplane = [240, 104, 0], engines = [206, 206, 206], propeller = [226, 226, 222]}
 
 ["SAC-Fokker_F-27_Mail_128_set"]
 like = "SAC-Fokker_F-27_128_set"
-body = {stripe_belly = false, windows = {to = 0.6}, word_gold = {text = "MAIL", at = 0.76, low = 0.5}}
+body = {stripe_belly = false, word_navy = false, windows = {to = 0.6}, word_gold = {text = "MAIL", at = 0.76, low = 0.5}}
 paints = {wing = [246, 240, 40], fading = [246, 242, 160], fin = [218, 200, 0], tailplane = [226, 212, 0], gold = [196, 172, 0]}
 
 ["SAC-Ilyushin_IL-76_Candid_128_set"]

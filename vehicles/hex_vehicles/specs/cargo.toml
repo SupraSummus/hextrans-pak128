@@ -126,15 +126,15 @@ to = 66
 wide = 26
 sinks = 4
 wear = 0.06
-paints = {hull = [80, 80, 80], bottom = "gold 0", line = "blue 0", deck = [70, 72, 70], house = [84, 88, 88], glass = [40, 44, 48], roof = "blue 1", funnels = "gold 1", hatches = [40, 40, 40], lids = [176, 176, 176], derricks = [120, 124, 108], masts = "blue 0", brown = [96, 54, 26], winches = [141, 141, 141], rim = [50, 50, 50]}
-hull = {high = 9, rake = [16, 16], sheer = [0.5, 2.5], bow = [36, 0.04], stern = [16, 0.45], poop = [30, 2], forecastle = [32, 2], bulwark = 1, rim = "rim", stripe_line = {high = 4.6}, stripe_bottom = {high = 2.6}}
-empty_hatches = {n = 5, from = -36, to = 33, long = 11, broad = 20, high = 1.4, rim = "winches"}
-load_hatches = {n = 3, from = -36, to = 33, long = 20, broad = 21, high = 2.4, paint = "lids", rim = "winches"}
+paints = {hull = [92, 92, 92], bottom = "gold 0", line = "blue 0", deck = [70, 72, 70], house = [84, 88, 88], glass = [40, 44, 48], roof = "blue 1", funnels = "gold 1", hatches = [40, 40, 40], lids = [176, 176, 176], derricks = [120, 124, 108], masts = "blue 0", brown = [96, 54, 26], winches = [141, 141, 141], rim = [96, 96, 96]}
+hull = {high = 9, rake = [16, 16], sheer = [0.5, 2.5], bow = [36, 0.04], stern = [16, 0.45], poop = [30, 2], forecastle = [32, 2], bulwark = 1, rim = "rim", stripe_line = {high = 6}, stripe_bottom = {high = 4}}
+empty_hatches = {n = 5, from = -36, to = 33, long = 11, broad = 20, high = 1.4, rim = "winches", lid = 5}
+load_hatches = {n = 2, from = -36, to = 33, long = 32, broad = 21, high = 2.4, paint = "lids", rim = "winches"}
 house = {from = -62, to = -45, wide = 20, storeys = 2, tall = 4.2, back = [2, 0], every = 2.8, deck = "roof", rail = "masts"}
 funnels = {on = "house", at = [-56], long = 7, broad = 7, high = 9, cap = 3}
 masts = {on = "house", at = [-48], high = 8, arms = [[6, 5]]}
 empty_derricks = {at = [-30, -11, 3, 23], apart = 10, high = 10, thick = 1.8, booms = [[-7, 15], [7, 13]]}
-load_derricks = {at = [-30, -11, 3, 23], apart = 8, high = 7, thick = 1.8, booms = [[-9, 3]]}
+load_derricks = {at = [-40, -1.5, 37], apart = 8, high = 8, thick = 1.8}
 boxes = {at = [43, 49], apart = 9, long = 5, broad = 4, high = 2, paint = "brown"}
 winches = {at = [38, 56], apart = 6}
 
@@ -202,19 +202,19 @@ from = -50
 to = 55
 wide = 25
 wear = 0.06
-paints = {hull = [12, 12, 12], bottom = "gold 0", line = "blue 0", white = [205, 205, 205], rim = [180, 180, 180], deck = [84, 84, 84], house = [205, 205, 205], glass = [30, 34, 40], roof = [120, 120, 120], funnels = [12, 12, 12], masts = [110, 140, 150], boats = [200, 70, 34], winches = [130, 130, 130], boxes = [160, 160, 160], net = [104, 124, 122], red = [70, 20, 20], crane = [12, 12, 12]}
+paints = {hull = [12, 12, 12], bottom = "gold 0", line = "blue 0", white = [205, 205, 205], rim = [180, 180, 180], deck = [84, 84, 84], house = [205, 205, 205], glass = [30, 34, 40], roof = [120, 120, 120], masts = [110, 140, 150], boats = [200, 70, 34], winches = [130, 130, 130], boxes = [160, 160, 160], net = [104, 124, 122], red = [70, 20, 20], crane = [12, 12, 12]}
 hull = {high = 11, rake = [2, 14], sheer = [0, 4], bow = [32, 0.05], stern = [4, 0.85], forecastle = [30, 1.5], bulwark = 1.4, rim = "rim", stripe_line = {low = 8.4, high = 9.4}, stripe_white = {low = 9.4, high = 11}, stripe_bottom = {high = 2.6}}
-house = {from = -20, to = 30, wide = 21, tall = 4, every = 4, deck = "roof", stripe_red = {low = 0, high = 0.7}}
+house = {from = -20, to = 30, wide = 21, tall = 2.8, every = 4, deck = "roof", stripe_red = {low = 0, high = 0.7}}
 house_bridge = {on = "house", from = 9, to = 27, wide = 18, tall = 4.4, every = 2.4, round = 6, deck = "roof", rail = "house"}
 house_wheel = {on = "house_bridge", from = 12, to = 24, wide = 13, tall = 3.4, round = 4, every = 2, deck = "house"}
 boats = {on = "house", at = [2], apart = 18, long = 9, broad = 4}
-funnels = {at = [-25], apart = 17, long = 4, high = 15}
 crane = {kind = "beam", on = false, from = -14, to = -7, low = 14, high = 29, apart = 14, thick = 1.4}
 house_gate = {on = "house", from = -14, to = -10, wide = 16, tall = 2, paint = "crane"}
 masts = {on = "house_wheel", at = [15, 20], high = 8, arms = [[3, 6], [6, 4]]}
 winches = {at = [-44, -38, -32], apart = 9, long = 3.4}
 boxes = {n = 3, from = 34, to = 46, apart = 8}
 load_net = {kind = "globes", at = [-36], long = 24, wide = 19, low = -4, high = 12}
+gate = {kind = "derricks", at = [-25], apart = 17, high = 17, thick = 3, paint = "crane"}
 
 [Owari_Maru]
 from = -79
@@ -267,19 +267,20 @@ from = -56
 to = 52
 wide = 30
 wear = 0.03
-paints = {hull = [16, 16, 16], bottom = "blue 1", white = [182, 182, 182], rim = [20, 20, 20], deck = "blue 1", house = [165, 165, 165], glass = [70, 70, 74], roof = "blue 2", funnels = "gold 0", band = [12, 12, 12], doors = [16, 16, 16], masts = [150, 150, 150], hatches = "gold 0", boxes = "blue 3", ramp = [182, 182, 182], tower = "blue 3"}
+paints = {hull = [16, 16, 16], bottom = "blue 1", white = [182, 182, 182], rim = [20, 20, 20], deck = "blue 1", house = [128, 132, 134], glass = [70, 70, 74], roof = "blue 2", funnels = "gold 0", band = [12, 12, 12], doors = [16, 16, 16], masts = [150, 150, 150], hatches = "gold 0", boxes = "blue 3", ramp = [182, 182, 182], tower = "blue 3"}
 hull = {high = 11, rake = [18, 18], sheer = [0, 2], bow = [34, 0.05], stern = [14, 0.5], bulwark = 1, rim = "rim", stripe_bottom = {high = 1.6}}
 garage = {from = -55, to = 29, wide = 29.6, low = 0, high = 6.6, paint = "white", deck = "deck", tail = [[14, 0.94, 1], [6, 0.8, 1], [0, 0.5, 1]]}
 doors = {kind = "boards", on = false, from = -33, to = -22, low = 9, high = 15, apart = 29.6}
-house = {on = "garage", from = -34, to = 26, wide = 25, tall = 5, every = 4, deck = "roof"}
-house_bridge = {on = "house", from = 14, to = 26, wide = 25, storeys = 2, tall = 3.6, every = 2.6, deck = "tower"}
-house_aft = {on = "house", from = -32, to = -22, wide = 16, tall = 3, deck = "tower"}
-funnels = {on = "house", at = [-15], long = 6, broad = 7, high = 10, bands = [[5, 7]], cap = 2}
-hatches = {on = "house", n = 3, from = -10, to = 10, long = 4, broad = 14, high = 0.8}
-masts = {on = "house", at = [-35, -9], high = 9}
-masts_bridge = {on = "house_bridge", at = [18], high = 5, arms = [[3, 5]]}
-boxes = {on = "garage", at = [-46], long = 6, broad = 10, high = 2}
+house = {on = "garage", from = -14, to = 12, wide = 17, tall = 4, every = 4, deck = "roof"}
+house_bridge = {on = "house", from = 2, to = 12, wide = 20, tall = 4.6, every = 2.6, deck = "tower"}
+funnels = {on = "garage", at = [-20], long = 6, broad = 7, high = 13, bands = [[8, 10]], cap = 2}
+hatches = {on = "garage", at = [-31], long = 9, broad = 16, high = 0.8}
+masts = {on = "garage", at = [-42], high = 9}
+masts_bridge = {on = "house_bridge", at = [7], high = 5, arms = [[3, 5]]}
+boxes = {on = "garage", at = [-48], long = 5, broad = 10, high = 2}
 ramp = {kind = "beam", from = 29, to = 36, low = 6, high = 1, apart = 12, thick = 2.4}
+shield = {kind = "boards", on = "garage", from = 13, to = 29, low = 0, high = 8, apart = 26, thick = 3.6, paint = "white"}
+gantry = {on = "garage", from = 13, to = 17, wide = 28, low = 5, high = 8, paint = "white", deck = "tower"}
 
 [RVg-Steam_Goods_Ship_0]
 like = "RVg-Steam_Passanger_Ship_0"
