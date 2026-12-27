@@ -133,7 +133,7 @@ on = "cellar"
 ground = "grass"
 path = {at = [31, -17], wide = 2, deep = 17, paint = "pale_grey"}
 path_right = {at = [18, -4], wide = 6, deep = 5, paint = "rim"}
-tree = {at = [24.5, 18], high = 38, paint = "beech"}
+poplar = {at = [24.5, 18], high = 38, paint = "beech"}
 flue = {at = [0, 3], foot = 28, high = 6, paint = "felt", wide = 2}
 
 [RES_02_12.paints]
@@ -240,7 +240,7 @@ gable = {paint = "khaki"}
 [RES_02_15]
 views = 4
 path = {at = [2.5, 18], wide = 7, deep = 24}
-tree = {at = "front right", high = 44}
+acacia = {at = "front right", high = 44}
 flue = {at = [-5, 0.5], foot = 47, high = 6, paint = "silver"}
 
 [RES_02_15.paints]

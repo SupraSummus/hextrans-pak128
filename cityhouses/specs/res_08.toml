@@ -153,7 +153,7 @@ top = "silver"
 step = {at = [-26.5, 21.5], wide = 9, deep = 5, high = 3, paint = "step"}
 post = {at = [3, -9], wide = 2, foot = 28, high = 5, paint = "tan"}
 bush = {at = [-10, 29], high = 14, paint = "hedge"}
-tree = {at = [19, 24.5], high = 37, wide = 14, paint = "dark_rust"}
+poplar = {at = [19, 24.5], high = 37, paint = "dark_rust"}
 dish = {at = [24.5, -4], foot = 26, facing = 20, wide = 5}
 
 [RES_08_12.paints]

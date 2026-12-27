@@ -330,7 +330,7 @@ door = {front = 1, wide = 16, paint = "garage", high = 13, rim = "white"}
 
 [RES_07_10]
 step = {at = [7, 30], wide = 7, deep = 3, high = 2, paint = "frame"}
-tree = {at = [-31.5, -3], high = 43}
+acacia = {at = [-31.5, -3], high = 43}
 flue = {at = [23.5, -0.5], foot = 32, high = 8, paint = "wall", wide = 5}
 
 [RES_07_10.paints]

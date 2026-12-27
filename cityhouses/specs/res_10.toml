@@ -642,8 +642,8 @@ views = 2
 paints = {frame = [165, 170, 180]}
 house = {storeys = 5}
 slab = {foot = 90}
-tree = {at = [23.5, -20], high = 65, paint = "yew"}
-tree_front = {at = [-23, 25], high = 54, paint = "yew"}
+acacia = {at = [23.5, -20], high = 65}
+acacia_front = {at = [-23, 25], high = 54}
 
 [RES_10_26.tower]
 at = [8, 12.5]

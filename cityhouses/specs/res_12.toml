@@ -39,7 +39,7 @@ roof = {along = "deep", high = 2}
 ground = "grass"
 wing = {at = [-25, -7], wide = 18, deep = 30, high = 12, roof = {along = "deep", high = 9}}
 yard = {at = [19, 16], wide = 15, deep = 33}
-tree = {at = [5, 27], high = 44, paint = "autumn"}
+acacia = {at = [5, 27], high = 44, paint = "autumn"}
 aerial = {at = [-25, -20], foot = 24, high = 20}
 car = {at = [19, 11], paint = "sky"}
 
@@ -392,7 +392,7 @@ paint = "beam"
 [RES_12_17]
 ground = "cobbles"
 lawn = {wide = 51, deep = 51, paint = "olive"}
-tree = {at = [-24.5, 14], high = 34}
+acacia = {at = [-24.5, 14], high = 34, paint = "leaves"}
 
 [RES_12_17.paints]
 wall = [165, 160, 150]
