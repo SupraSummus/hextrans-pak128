@@ -526,6 +526,7 @@ windows_sides = {sides = 1, wide = 13, low = 1, high = 7, panes = 3, posts = "pa
 roof = {kind = "flat", eaves = 2, high = 2}
 
 [COM_06_20]
+vent = {at = [16, -15], wide = 11, high = 4, on = "house"}
 ground = "cobbles"
 tower = {like = "house", at = [24, 6], wide = 14, deep = 9, windows = {all = 1, faces = 2}}
 tower_left = {like = "tower", at = [0, 6]}
@@ -552,19 +553,9 @@ windows.wide = 4
 windows.low = 5
 windows.high = 15
 windows.rim = "frame"
-windows.panes = 2
-windows.posts = "brown"
 windows.lit = 0.3
+windows.reveal = "brown"
 parapet = {paint = "wall"}
-
-[COM_06_20.vents]
-kind = "block"
-at = [16, -15]
-wide = 10
-deep = 7
-high = 5
-paint = "iron"
-on = "house"
 
 [COM_06_21]
 ground = "cobbles"
@@ -1342,7 +1333,7 @@ vents.deep = 12
 ground = "cobbles"
 paints = {wall = [85, 98, 112], deck = [55, 60, 70], rim = [170, 170, 185]}
 upper = {like = "house", wide = 30, on = "house"}
-top = {like = "house", wide = 20, on = "upper", windows = {all = 2, wide = 6, panes = 2}}
+top = {like = "house", wide = 20, on = "upper", windows = {all = 2, wide = 6}}
 flue = {at = [-10, -12], wide = 1, high = 33, paint = "white", on = "top"}
 lawn = {at = "right", wide = 21, deep = 16}
 lawn_front = {at = "front right", wide = 58, deep = 21}
@@ -1359,9 +1350,8 @@ windows.wide = 9
 windows.low = 3
 windows.high = 11
 windows.rim = "rim"
-windows.panes = 3
-windows.posts = "black"
 windows.lit = 0.3
+windows.reveal = "black"
 parapet = {paint = "wall", high = 2}
 
 [COM_06_52]

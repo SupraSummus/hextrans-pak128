@@ -802,7 +802,7 @@ storey = 14
 plinth = 8
 deck = "deck"
 brick = {paint = "burnt", share = 0.3}
-windows = {sides = 1, wide = 4, low = 2, high = 11, paint = "navy", floors = [0, 1, 2]}
+windows = {sides = 1, wide = 4, low = 2, high = 11, paint = "navy", floors = [0, 1, 2], reveal = "sill"}
 vents_shrubs = {at = [[-10, 2], [-3, 3], [8, 3], [15, 3]], wide = 3, high = 4, paint = "green"}
 vents_cactus = {at = [-16, 2], wide = 2, high = 13, paint = "green"}
 
@@ -812,7 +812,7 @@ at = [1.5, 29.5]
 deep = 1
 paint = "front"
 brick = {paint = "burnt_front"}
-windows = {sides = false, front = [6, 15, 24, 33], rim = "sill"}
+windows = {sides = false, front = [6, 15, 24, 33], rim = "sill", reveal = false}
 parapet = {high = 2, paint = "front"}
 vents_shrubs = false
 vents_cactus = false
@@ -833,6 +833,7 @@ windows.low = 2
 windows.high = 11
 windows.paint = "navy"
 windows.floors = [0, 1, 2, 3]
+windows.reveal = "sill"
 windows_top.sides = 1
 windows_top.wide = 42
 windows_top.low = 4

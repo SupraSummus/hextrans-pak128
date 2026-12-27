@@ -279,6 +279,7 @@ windows_sides.posts = "black"
 parapet = {paint = "wall"}
 
 [COM_07_09]
+vent = {at = [-5, -18], wide = 11, high = 4, on = "house"}
 ground = "cobbles"
 tower = {like = "house", at = [5, 7], wide = 14, deep = 10, windows = {all = 1, faces = 2}}
 tower_left = {like = "tower", at = [-19, 7]}
@@ -307,19 +308,9 @@ windows.low = 4
 windows.high = 14
 windows.rim = "frame"
 windows.paint = "grey"
-windows.panes = 2
-windows.posts = "brown"
 windows.lit = 0.3
+windows.reveal = "brown"
 parapet = {paint = "wall"}
-
-[COM_07_09.vents]
-kind = "block"
-at = [-5, -18]
-wide = 10
-deep = 7
-high = 5
-paint = "iron"
-on = "house"
 
 [COM_07_12]
 ground = "cobbles"

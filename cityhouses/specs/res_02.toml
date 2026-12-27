@@ -446,7 +446,7 @@ ochre = [215, 188, 95]
 roof = [50, 85, 135]
 stone_wall = [140, 145, 145]
 moss = [70, 90, 30]
-glass = [45, 110, 115]
+teal = [45, 110, 115]
 tiles = [150, 75, 40]
 
 [RES_02_20.house]
@@ -455,7 +455,7 @@ wide = 22
 deep = 50
 storeys = 3
 storey = 13
-windows = {faces = 2, sides = 7, wide = 3, low = 3, high = 10}
+windows = {faces = 2, sides = 7, wide = 3, low = 3, high = 10, reveal = "teal"}
 stripe = {paint = "ochre", low = 0, floors = [1]}
 stripe_ledge = {paint = "wall", low = 0, high = 1, floors = "top"}
 roof = {along = "deep", high = 13}
