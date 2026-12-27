@@ -28,7 +28,7 @@ from .old_sheets import REPO
 from .render import HexCamera, Model, render
 from .snow import snowed
 from .square_diff import View
-from .stonework import BLOCKS
+from .stonework import BLOCKS, Stone
 from .way import HEX_OPPOSITE_EDGE
 from .way_bake import WINTER
 from .way_topology import StraightPath
@@ -98,14 +98,16 @@ def wall(along, across, stone) -> tuple[vd.Pier, vd.Pier]:
                     (-0.75 * across, 0.75 * across)))
 
 
-def arches(name: str, elevated: vd.Viaduct, ramp2: bool = False) -> Bridge:
+def arches(name: str, elevated: vd.Viaduct, ramp2: bool = False,
+           feet: Stone | None = None) -> Bridge:
     """The bridge of the way `elevated` on arches, an `Arcade` its first
-    part: the end tiles are solid, and a high span stands on its pillars."""
+    part: the end tiles are solid, and a high span stands on `feet`, of
+    dressed stone unless told."""
     arcade, *edge = elevated.parts
     w, h, stone = elevated.half_w - 0.004, arcade.pier, arcade.stone
     deck = replace(elevated, parts=tuple(edge))
     span, end = deck.plus(arcade), deck.plus(vd.Abutment(w, stone))
-    high = deck.plus(replace(arcade, feet=dressed(stone)))
+    high = deck.plus(replace(arcade, feet=feet or dressed(stone)))
     return Bridge(name, span=span, high=high, start=end, ramp=end,
                   pillar=wall(h, w, stone), ramp2=ramp2)
 

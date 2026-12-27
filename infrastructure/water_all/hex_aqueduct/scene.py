@@ -42,11 +42,11 @@ class MooringPosts:
     """Three striped posts along each side."""
 
     def build(self, model, plan, half_w):
-        r = 0.014
+        r = 0.009
         for side in plan.sides(half_w - 0.03):
             for t in (0.1, 0.5, 0.9):
                 fr = Frame(plan.axis.u, tuple(side.point(t)))
-                for k in range(4):
+                for k in range(5):
                     add_block(model, fr, -r, r, -r, r, 0.015 + 0.03 * k,
                               0.045 + 0.03 * k, BLACK if k % 2 else WHITE,
                               side.layer(t))
