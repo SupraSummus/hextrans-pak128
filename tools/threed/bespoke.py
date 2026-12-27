@@ -9,15 +9,15 @@ from typing import Iterable
 import numpy as np
 from PIL import Image
 
-from .special_colours import SHOWN, SPECIAL, among
+from .special_colours import SPECIAL, among
 
 
 def in_256_colours(atlas: np.ndarray) -> Image.Image:
     """The atlas in a palette spread over all its colours, so that none is
     off by more than a few of 255; the first entry is transparent.  The
-    `SHOWN` stay as they are, and nothing else becomes a special colour."""
+    `SPECIAL` colours stay as they are, and nothing else becomes one."""
     rgb, palette = atlas[..., :3], np.zeros((256, 3), np.uint8)
-    lights = [c for c in sorted(SHOWN) if among(rgb, [c]).any()]
+    lights = [c for c in sorted(SPECIAL) if among(rgb, [c]).any()]
     found = Image.fromarray(rgb).quantize(
         255 - len(lights), method=Image.Quantize.MAXCOVERAGE,
         dither=Image.Dither.NONE)
