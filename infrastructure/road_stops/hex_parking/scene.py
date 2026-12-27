@@ -16,7 +16,7 @@ from pathlib import Path
 from infrastructure.road_stops.hex_stops.parts import IN, sides
 from infrastructure.road_stops.hex_terminals.scene import junction_preview
 from tools.threed import through_stop
-from tools.threed.plot import PLOT, box, limb, plate
+from tools.threed.plot import PLOT, limb, wall_sign
 from tools.threed.props import motorcar
 from tools.threed.render import LIT
 from tools.threed.solids import add_block
@@ -56,18 +56,13 @@ def parking(under, house, over, fr, reach, *, cars, glass):
 
 def sign(model, f, p):
     """The P, to who comes from that end."""
-    s, z = 0.6, 0.385
+    s, z = 0.6, 0.355
     add_block(model, f, s - 0.012, s + 0.012, p - 0.012, p + 0.012, 0.0, 0.53,
               STEEL)
-    add_block(model, f, s - 0.06, s + 0.06, p - 0.022, p - 0.012, z, z + 0.12,
-              (132, 132, 134))
-    face = p - 0.022
-    plate(model, f, "p", face, box(s - 0.06, s + 0.06, z, z + 0.12), BLUE,
-          material=LIT)
-    for t0, t1, z0, z1 in ((-0.03, -0.01, 0.02, 0.1), (-0.01, 0.03, 0.08, 0.1),
-                           (0.012, 0.03, 0.06, 0.08), (-0.01, 0.03, 0.04, 0.06)):
-        plate(model, f, "p", face, box(s + t0, s + t1, z + z0, z + z1), WHITE,
-              off=0.009, material=LIT)
+    add_block(model, f, s - 0.08, s + 0.08, p - 0.022, p - 0.012, z - 0.015,
+              z + 0.177, (132, 132, 134))
+    wall_sign(model, f, "P", "p", p - 0.022, s, z, pad=1, ink=WHITE,
+              board=BLUE, off=0.004, material=LIT)
 
 
 DUCK = "old", (206, 200, 150), (214, 166, 54)
