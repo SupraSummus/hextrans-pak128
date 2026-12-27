@@ -55,14 +55,6 @@ where two roads meet, before anything is drawn.
 `stain` darkens a wall evenly all over.
 Next move: see how many houses have such a corner before giving it a word.
 
-**The track shows behind `TramDepot`.**
-In the game the dead end it stands on runs on past its back wall,
-beside the lower wing, for a few pixels.
-The outline is pak128's, so the wing should not grow to hide it.
-The other depots hide it, or let it out at a gate.
-A dead end that stops earlier would do so at every tram stop too.
-Next move: set the depot further back and see whether the track still fits it.
-
 **Private cars were seen in a game only by a trick.**
 `tools.ingame_check --place cars` sets them on a road,
 but the engine's `-flatmap`, which makes its map, starts from bare settings
