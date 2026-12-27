@@ -75,6 +75,16 @@ have no cut corners.
 Next move: scale the plot of `solar.stirling_depot`,
 and give `viaduct.Pier` a corner to cut.
 
+**Private cars were seen in a game only by a trick.**
+`tools.ingame_check --place cars` sets them on a road,
+but the engine's `-flatmap`, which makes its map, starts from bare settings
+instead of the pakset's `default_citycar_life`,
+so each car lives for one step; a debugger gave them the life to look at them.
+They then drove in their lane on the straights,
+and beside the narrowest roads and in some bends on the kerb.
+Next move: let `-flatmap` in the engine's `simmain.cc` take the value over,
+and look at the lane in the bends there.
+
 **What the trees miss.**
 In `landscape/trees/hex_trees/` the twigs of the bare `tree024`, `tree032`
 and `tree062` are short strokes where pak128 has a haze of single pixels,
