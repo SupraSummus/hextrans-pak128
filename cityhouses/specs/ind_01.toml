@@ -281,6 +281,7 @@ high = 50
 windows_ground = {right = 1, wide = 7, low = -13, high = 2, floors = "ground"}
 windows_square = {back = [7, 15], left = 2, low = 2, high = 10}
 roof = {along = "deep", high = 24, eaves = 2.5}
+stain = {by = 0.5}
 
 [IND_01_29.wing]
 at = [-7, 7]

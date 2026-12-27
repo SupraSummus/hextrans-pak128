@@ -424,6 +424,7 @@ windows = {faces = [9, 22, 34], wide = 6, high = 8, rim = "silver", panes = 3, f
 windows_ground = {front = 1, wide = 6, high = 8, rim = "silver", panes = 3, floors = "ground"}
 roof = {high = 24, dormers = {front = [14], wide = 21, high = 8, paint = "silver", panes = 6}}
 ledge = {paint = "tan", low = 10, floors = "top"}
+stain = {}
 
 [RES_01_16]
 ground = "cobbles"

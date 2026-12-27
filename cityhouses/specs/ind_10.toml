@@ -516,6 +516,7 @@ deck = "roof"
 windows = {left = 4, faces = [7, 21, 35, 49], wide = 5, low = 9, high = 17, panes = 2, rim = "rim", reveal = "black"}
 door = {right = [40], wide = 5, high = 13, paint = "iron", rim = "rim"}
 parapet = {paint = "wall"}
+stain = {by = 0.5}
 
 [IND_10_25.wing]
 at = [2, 11]
@@ -524,6 +525,7 @@ deep = 42
 high = 41
 windows = {front = 2, back = 2, wide = 5, low = 28, high = 36, panes = 2, rim = "rim", reveal = "black"}
 windows_teal = {right = 1, wide = 41, low = 21, high = 41, paint = "teal"}
+stain = {by = 0.5}
 
 [IND_10_25.upper]
 like = "house"
@@ -571,3 +573,4 @@ windows.reveal = "black"
 windows_upper = {front = [6], low = 2, high = 10, rim = "slate", floors = "upper", lit = 0.3, reveal = "black"}
 door = {front = [5], paint = "glass", wide = 5, high = 13}
 deck = "roof"
+stain = {by = 0.5}

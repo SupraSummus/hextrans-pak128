@@ -553,6 +553,7 @@ roof = {high = 8}
 stripe_ground = {paint = "dark_rust", low = 9, high = 11, floors = "ground"}
 stripe_top = {paint = "dark_rust", low = -1, high = 1, floors = "top"}
 stripe_rust = {paint = "dark_rust", low = 13, high = 14, floors = "top"}
+stain = {by = 0.5}
 
 [IND_06_17]
 ground = "cobbles"
@@ -612,6 +613,7 @@ windows.high = 26
 windows.rim = "brown"
 door = {right = [23, 47], left = [30], wide = 6, high = 13, paint = "iron"}
 roof = {kind = "hip", high = 12, eaves = 2}
+stain = {by = 0.5}
 
 [IND_06_17.house]
 at = [-11, -20]
@@ -620,6 +622,7 @@ deep = 24
 high = 32
 windows = {front = [32, 37], back = 4, right = 2, wide = 3, low = 19, high = 26, rim = "brown"}
 roof = {kind = "hip", high = 12, eaves = 2}
+stain = {by = 0.5}
 
 [IND_06_18]
 like = "IND_06_15"
@@ -929,6 +932,7 @@ windows_silos.panes = 4
 windows_silos.posts = "moss"
 windows_silos.floors = "ground"
 roof = {kind = "hip", high = 12, eaves = 2.5}
+stain = {by = 0.5}
 
 [IND_06_36.tower]
 at = "right"
@@ -937,6 +941,7 @@ deep = 10
 high = 64
 deck = "turf"
 windows = {right = 1, wide = 4, low = 40, high = 46, paint = "pane"}
+stain = {by = 0.5}
 
 [IND_06_43]
 like = "IND_06_31"

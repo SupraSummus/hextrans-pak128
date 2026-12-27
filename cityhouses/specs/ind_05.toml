@@ -834,6 +834,7 @@ stripe = {low = 11, high = 15, paint = "brown"}
 stripe_low = {low = -3, high = 0, paint = "brown"}
 door = {front = [6], wide = 6, high = 14, paint = "black"}
 roof = {kind = "gable", along = "deep", high = 8, eaves = 1}
+stain = {by = 0.5}
 
 [IND_05_20.annex]
 at = [22, -6]

@@ -241,6 +241,7 @@ door = {front = [56], right = [7], wide = 5, high = 10, paint = "wood"}
 stripe = {low = 13, high = 14, paint = "brown"}
 stripe_top = {low = 16, high = 17, paint = "brown"}
 parapet = {paint = "brown"}
+stain = {}
 
 [COM_05_08.pins]
 kind = "turned"

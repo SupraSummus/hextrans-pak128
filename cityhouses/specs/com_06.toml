@@ -1063,6 +1063,7 @@ storey = 17
 deck = "felt"
 windows = {faces = [4, 32], sides = 2, wide = 3, low = 7, high = 15, paint = "pane", rim = "rim"}
 door = {front = [16], wide = 7, paint = "rim"}
+stain = {by = 0.5}
 
 [COM_06_40.tower]
 like = "house"
