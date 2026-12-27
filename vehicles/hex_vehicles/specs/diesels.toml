@@ -842,7 +842,6 @@ tank = {from = -1, to = 7, low = 0.5, high = 3, paint = "dark"}
 ["Renfe_333_(Rambo)".body]
 from = -19
 to = 25
-wide = 11
 low = 3
 high = 12.4
 paint = "blue"
@@ -858,14 +857,8 @@ hood_front = {paint = "black", from = 16, to = 21, share = 0.7}
 hood_fan = {paint = "black", from = 7, to = 9, share = 0.7}
 screen = {wide = 9, low = 8.4, high = 11}
 stripe_bumper = {paint = "bumper", from = -19.5, to = -18, low = 3, high = 4}
+coupling_red = {wide = 11, low = 1, high = 4, paint = "bumper"}
 lamps = {low = 4, apart = 6, front = "white", back = "red"}
-
-["Renfe_333_(Rambo)".bumper]
-from = -20
-to = 26
-low = 1
-high = 3
-paint = "bumper"
 
 [Haru_F7A]
 wide = 11.6

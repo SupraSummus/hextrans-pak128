@@ -290,7 +290,6 @@ bonnet = {from = -2, to = 7, wide = 7.4, low = 3.4, high = 8.6, paint = "roof", 
 [RVg-KS_4510-33.body]
 from = -22
 to = -1
-wide = 11
 low = 3.4
 high = 11.8
 arch = 1.4
@@ -446,8 +445,8 @@ high = 13
 paint = "side"
 roof = "roof"
 hood = {n = 7, wide = 1, paint = "rack"}
-stripe = {paint = "stripe", low = 8, high = 9}
-windows = {n = 6, from = -17, to = 5, wide = 2.8, low = 10, high = 12.6, paint = "pane"}
+stripe = {paint = "stripe", low = 7, high = 8}
+windows = {n = 6, from = -17, to = 5, wide = 2.8, low = 9, high = 12, paint = "pane"}
 screen = {wide = 8, low = 9.6, high = 12.4, paint = "pane"}
 screen_bumper = {ends = "tail", wide = 9, low = 4, high = 5, paint = "bumper"}
 
