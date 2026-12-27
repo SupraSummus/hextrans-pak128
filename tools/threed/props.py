@@ -545,14 +545,14 @@ COATS = ((180, 60, 50), (60, 90, 150), (220, 200, 90), (80, 130, 90),
 
 
 @kept_clear
-def person(model, fr: Frame, s, p, *, k=0, z=0.0, h=0.12):
-    """Someone `h` tall on `z`, in the `k`-th of the coats."""
+def person(model, fr: Frame, s, p, *, k=0, z=0.0):
+    """Someone on `z`, in the `k`-th of the coats."""
     for low, high, deep, wide, colour in (
-            (0.0, 0.375, 0.083, 0.108, (56, 58, 74)),
-            (0.375, 0.767, 0.1, 0.15, COATS[k % len(COATS)])):
-        add_block(model, fr, s - h * deep, s + h * deep, p - h * wide,
-                  p + h * wide, z + h * low, z + h * high, colour)
-    add_spheroid(model, fr, s, p, z + 0.883 * h, 0.117 * h, (222, 184, 150),
+            (0.0, 0.06, 0.013, 0.017, (56, 58, 74)),
+            (0.06, 0.123, 0.016, 0.024, COATS[k % len(COATS)])):
+        add_block(model, fr, s - deep, s + deep, p - wide, p + wide,
+                  z + low, z + high, colour)
+    add_spheroid(model, fr, s, p, z + 0.141, 0.019, (222, 184, 150),
                  rings=4, n=6)
 
 
