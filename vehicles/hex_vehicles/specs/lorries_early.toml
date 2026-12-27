@@ -136,7 +136,7 @@ wide = 11
 paints = {cab = [106, 105, 108], roof = [138, 136, 141], box = [104, 102, 106], rib = [70, 70, 68], rim = [84, 83, 84], floor = [70, 69, 70], hub = [120, 118, 122]}
 wheels.at = [-3.5, 15.5]
 step = {from = 7, to = 13}
-cab = {from = 7, to = 14, windows = {from = 8.6, to = 12}}
+cab = {screen = {post = "cab"}, from = 7, to = 14, windows = {from = 8.6, to = 12}}
 bonnet = {from = 14, to = 20}
 guards = {from = 12, to = 20}
 box = {to = 7, lamps = {low = 4.6, apart = 9, back = "red"}}

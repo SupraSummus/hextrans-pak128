@@ -138,7 +138,7 @@ plough_back = {from = -20, to = -18.4, wide = 10, low = 1, high = 7, paint = "re
 plough = {from = 26.4, to = 28, wide = 10, low = 1, high = 7, paint = "red"}
 bonnet = {from = -17, to = 0, wide = 8.8, low = 6, high = 13.4, paint = "red", roof = "light", ribs = {n = 5, wide = 1, low = 8, high = 11, paint = "dark"}, lamps = {low = 8, apart = 4, back = "red"}}
 hump = {from = -4, to = 7, wide = 9, low = 6, high = 14.6, paint = "red", roof = "light", windows_dark = {n = 2, wide = 3, low = 8, high = 11}}
-cab = {from = 7, to = 16.6, low = 6, high = 13.8, arch = 0.8, paint = "white", windows = {at = [11.6], wide = 3.4, low = 9, high = 11}, screen = {wide = 8, low = 9.4, high = 11.4}}
+cab = {from = 7, to = 16.6, low = 6, high = 13.8, arch = 0.8, paint = "white", windows = {at = [11.6], wide = 3.4, low = 9, high = 11}, screen = {wide = 8, low = 9.4, high = 11.4, post = "white"}}
 nose = {from = 16.6, to = 24.4, wide = 8.8, low = 6, high = 9.8, arch = 1, paint = "white", nose = [2, 0.95, 0.85], stripe_steel = {low = 6, high = 7.4}, lamps = {low = 7.6, apart = 4, front = "yellow"}}
 
 [RVg-D23-Camel]
@@ -210,7 +210,7 @@ stripe_red = {from = -14, to = 21, low = 7, high = 11.8}
 windows_cab = {at = [-14.4, -11.8, 18.8, 21.4], wide = 1.4, low = 8, high = 10}
 windows_black = {at = [-4, 0, 4, 8], wide = 2, low = 9, high = 11}
 hood_black = {at = [11.6, 15.4], wide = 3, share = 0.5}
-screen = {wide = 9, low = 8, high = 10.6}
+screen = {wide = 9, low = 8, high = 10.6, post = "white"}
 stripe_plate = {from = 2, to = 4, low = 8, high = 9, paint = "yellow"}
 lamps = {low = 5, apart = 7, front = "yellow", back = "red"}
 lamps_top = {low = 11, apart = 0, front = "yellow", back = "yellow"}
@@ -326,7 +326,7 @@ arch = 0.6
 paint = "blue"
 windows = {at = [13], wide = 3, low = 9.4, high = 11.6}
 hood = {from = 14, to = 17, share = 0.5, paint = "steel"}
-screen = {ends = "nose", wide = 9, low = 9.6, high = 11.4}
+screen = {ends = "nose", wide = 9, low = 9.6, high = 11.4, post = "blue"}
 
 ["Haru_C44-9W".nose]
 from = 19.4
@@ -374,7 +374,7 @@ arch = 0.8
 paint = "blue"
 roof = "light"
 windows = {n = 3, from = 11, to = 18, wide = 1.4, low = 7, high = 10}
-screen = {wide = 9, low = 9.6, high = 11.4}
+screen = {wide = 9, low = 9.6, high = 11.4, post = "blue"}
 
 [Haru_DF4]
 wide = 11.6
@@ -397,7 +397,7 @@ stripe_belt = {low = 7, high = 8, paint = "light"}
 windows = {n = 9, from = -10, to = 21, wide = 2, low = 8, high = 10}
 windows_cab = {n = 2, from = -18, to = -13, wide = 1.6, low = 8, high = 10}
 hood_dark = {n = 3, from = -4, to = 17, wide = 5, share = 0.5}
-screen = {wide = 9.6, low = 8, high = 10.4}
+screen = {wide = 9.6, low = 8, high = 10.4, post = "blue"}
 lamps = {low = 6, apart = 7, front = "yellow", back = "red"}
 
 [Evil_DF-11]
@@ -465,7 +465,7 @@ roof = "roof"
 eaves = 9.4
 windows = {n = 2, from = -1, to = 9, wide = 4, low = 6.6, high = 9}
 hood_dark = {from = 1, to = 8, share = 0.6}
-screen = {wide = 9, low = 8, high = 9.8}
+screen = {wide = 9, low = 8, high = 9.8, post = "blue"}
 
 [Marks-Deltic]
 wide = 10.6
@@ -488,7 +488,7 @@ stripe_dark = {low = 7, high = 10}
 hood_cap = {at = [-11, 18], wide = 6}
 windows = {at = [-11.4, 18.4], wide = 3, low = 7.6, high = 9.6}
 stripe_grille = {from = 1, to = 4, low = 5, high = 7}
-screen = {wide = 8, low = 7.6, high = 9.8}
+screen = {wide = 8, low = 7.6, high = 9.8, post = "green"}
 lamps = {low = 4, apart = 6, front = "white", back = "red"}
 
 # --- Double ended, by 1Benst -------------------------------------------------
@@ -518,7 +518,7 @@ windows = {n = 4, from = -14, to = 20, wide = 3.4, low = 8, high = 10}
 hood_light = {from = -19, to = -16}
 hood_front = {from = 23, to = 26, paint = "light"}
 hood_dark = {n = 5, from = -12, to = 18, wide = 3, share = 0.6}
-screen = {wide = 8, low = 8.6, high = 11}
+screen = {wide = 8, low = 8.6, high = 11, post = "green"}
 lamps = {low = 4, apart = 6, front = "yellow", back = "red"}
 
 [1Benst238]
@@ -587,7 +587,7 @@ bogies = {at = [0.6, 19], long = 10}
 frame = {from = -8, to = 26, low = 2, high = 5}
 buffers = {kind = "posts", at = [-7.4, 25.4], apart = 7, low = 3, high = 9, paint = "blue"}
 bonnet = {from = 2, to = 24, wide = 8.6, low = 4.6, high = 9, arch = 1, paint = "side", roof = "roof", eaves = 7.6, nose = [1.4, 0.95, 0.8], stripe_blue = {low = 4.6, high = 6}, word_black = {text = "310", at = 13, low = 6}, lamps = {low = 6, apart = 4, front = "white"}}
-cab = {from = -5, to = 3, low = 4.6, high = 12.4, arch = 0.6, paint = "blue", roof = "light", stripe_light = {low = 10}, windows = {n = 2, wide = 2.6, low = 8, high = 10}, screen = {wide = 7, low = 9, high = 11}, lamps = {low = 6, apart = 6, back = "red"}}
+cab = {from = -5, to = 3, low = 4.6, high = 12.4, arch = 0.6, paint = "blue", roof = "light", stripe_light = {low = 10}, windows = {n = 2, wide = 2.6, low = 8, high = 10}, screen = {wide = 7, low = 9, high = 11, post = "blue"}, lamps = {low = 6, apart = 6, back = "red"}}
 
 ["Renfe_Series_311_(Player_Colors)"]
 like = "Renfe_310_(Coastguard)"
@@ -661,7 +661,7 @@ windows = {n = 7, wide = 2.4, from = -14, to = 23.4, low = 9, high = 11.4}
 doors = {at = [2.6], wide = 3, low = 2, high = 11.6}
 hood_fan = {from = 10, to = 17, share = 0.7}
 hood_light = {from = -8, to = 2, share = 0.4}
-screen = {wide = 9, low = 8.6, high = 11.6}
+screen = {wide = 9, low = 8.6, high = 11.6, post = "blue"}
 lamps = {low = 5, apart = 6, front = "yellow", back = "red"}
 coupling_red = {wide = 10, low = 1, high = 4}
 
@@ -729,7 +729,7 @@ stripe_belt = {low = 7.6, high = 9, paint = "gold"}
 doors = {at = [-7, 13], wide = 3, low = 2, high = 7}
 hood_fan = {n = 4, from = -10, to = 16, wide = 5, share = 0.6}
 windows = {n = 2, from = -12, to = 17, wide = 3, low = 9.4, high = 11.6}
-screen = {wide = 7, low = 8.6, high = 11.4}
+screen = {wide = 7, low = 8.6, high = 11.4, post = "blue"}
 lamps = {low = 6, apart = 5, front = "yellow", back = "red"}
 
 ["Renfe_Series_334_(Player_Colors)"]
@@ -755,7 +755,7 @@ hood_light = {from = 22, to = 25}
 windows = {at = [-15.4, 21], wide = 3, low = 7.6, high = 10.4}
 windows_letters = {n = 5, from = 2, to = 15, wide = 1.6, low = 6, high = 9, paint = "blue"}
 hood_black = {at = [-7, 5, 10], wide = 4, share = 0.7}
-screen = {wide = 9, low = 7.6, high = 10.6, paint = "black"}
+screen = {wide = 9, low = 7.6, high = 10.6, paint = "black", post = "side"}
 lamps = {low = 5.6, apart = 7, front = "white", back = "red"}
 
 # --- The HDL series of SMC ---------------------------------------------------
@@ -785,7 +785,7 @@ windows_grille = {at = [3], wide = 12, low = 4.6, high = 9}
 doors = {at = [-14], wide = 2.4, low = 4, high = 10.6}
 windows = {at = [18.4, 23], wide = 2.6, low = 8.6, high = 11.6}
 hood_fan = {n = 4, from = -8, to = 20, wide = 2.4, share = 0.4}
-screen = {wide = 9, low = 8.6, high = 11.4}
+screen = {wide = 9, low = 8.6, high = 11.4, post = "side"}
 lamps = {low = 6, apart = 5, front = "white", back = "red"}
 lamps_top = {low = 11.6, apart = 0, front = "white"}
 
@@ -884,6 +884,6 @@ stripe_blue = {paint = "blue", to = 13, low = 5, high = 6}
 stripe_gold = {paint = "gold", to = 13, low = 4, high = 5}
 stripe_red = {paint = "red", low = 3, high = 4}
 windows_cab = {n = 2, from = 11, to = 17, wide = 2, low = 10, high = 12, paint = "black"}
-screen = {ends = "nose", wide = 9, low = 10, high = 11.6, paint = "black"}
+screen = {ends = "nose", wide = 9, low = 10, high = 11.6, paint = "black", post = "red"}
 screen_crest = {ends = "nose", wide = 3.4, low = 3, high = 8.6, paint = "gold"}
 screen_gangway = {ends = "tail", wide = 4, low = 3, high = 11, paint = "grille"}

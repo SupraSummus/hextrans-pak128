@@ -263,7 +263,8 @@ def screen(shell, k, out):
     """A pane or a door `wide` across the nose, the tail or both `ends`,
     `low` to `high`, from the foot of the shell if not said, laid on the slope
     there, which is of the paint of the wall as far as the pane goes and a
-    little over it: there ends the roof."""
+    little over it: there ends the roof.  A `post` of that paint parts it in
+    two."""
     found, foot = [], k.get("low", shell.low)
     for end in ("nose", "tail") if k.get("ends", "both") == "both" \
             else (k["ends"],):
@@ -287,21 +288,28 @@ def screen(shell, k, out):
                 cuts = [(a + (b - a) * (z - z0) / (z1 - z0), k["wide"],
                          z - 1, z + 3 * out) for z in (low, high)]
                 found.append(hull(paint, *cuts[::way]))
+    if k.get("post"):
+        found += screen(shell, k | {
+            "paint": k["post"], "post": None, "wide": 1}, out + LAYER / 2)
     return found
 
 
 def gangway(shell, k, out):
     """To the next car, a frame with a `door` in it, or a coupling: it sticks
     out, a pixel if not said how `long`, at the nose, the tail or both
-    `ends`."""
+    `ends`.  Bellows are of so many `folds`, one inside another, by turns in
+    the shade."""
     low, high, wide, long = k["low"], k["high"], k["wide"], k.get("long", 1)
-    return [box(paint, *sorted((s, s + way * deep)), w, a, b)
+    paint, folds = k.get("paint", "black"), k.get("folds", 1)
+    faces = [(f"{paint} gap" if (folds - i) % 2 == 0 else paint,
+              long + i * LAYER / folds, wide - 2 * i, low, high - i)
+             for i in range(folds)]
+    if k.get("door"):
+        faces.append((k["door"], long + LAYER, wide / 2, low + 1, high - 2))
+    return [box(coat, *sorted((s, s + way * deep)), w, a, b)
             for s, way, end in ((shell.s1, 1, "nose"), (shell.s0, -1, "tail"))
             if k.get("ends", end) in (end, "both")
-            for paint, deep, w, a, b in (
-                (k.get("paint", "black"), long, wide, low, high),
-                (k.get("door"), long + LAYER, wide / 2, low + 1, high - 2))
-            if paint]
+            for coat, deep, w, a, b in faces]
 
 
 def lamps(shell, k, out):

@@ -200,8 +200,7 @@ stripe_gold = {low = 3, high = 4}
 stripe_cream = {low = 4, high = 8.4}
 windows = {n = 7, wide = 3, low = 4, high = 8}
 windows_post = {n = 6, from = -16, to = 13, wide = 2, low = 4, high = 8}
-screen = {wide = 5.6, low = 4.4, high = 8}
-screen_post = {wide = 1, low = 4.4, high = 8, paint = "cream"}
+screen = {wide = 5.6, low = 4.4, high = 8, post = "cream"}
 
 [yoshi_wup1900]
 like = "yoshi_wup1950"
@@ -214,7 +213,7 @@ stripe_gold = {low = 0, high = 1}
 stripe_cream = {from = -15, to = 15, low = 3}
 windows = {n = 10, from = -15.6, to = 15.6, wide = 2.2}
 windows_post = {n = 10, from = -15.6, to = 15.6, wide = 2.2, low = 6, high = 7}
-screen_post.paint = "side"
+screen.post = "side"
 
 [yoshi_wup196201]
 like = "yoshi_wup1950"
@@ -228,7 +227,6 @@ tail = [1, 1, 1]
 windows = {n = 6, from = -18, to = 17, wide = 5}
 windows_post = false
 screen.ends = "nose"
-screen_post.ends = "nose"
 
 [yoshi_wup196203]
 like = "yoshi_wup196201"
@@ -248,7 +246,6 @@ ends = false
 tail = false
 windows = {n = 1, from = 1, to = 17, wide = 10}
 screen = false
-screen_post = false
 
 [yoshi_wup196501]
 like = "yoshi_wup196201"
