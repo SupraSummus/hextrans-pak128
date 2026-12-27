@@ -22,7 +22,7 @@ olive = [140, 115, 50]
 ground = "grass"
 yard = {at = [3, 23], wide = 8, deep = 18, paint = "pale_grey"}
 path = {at = [5, 11], wide = 6, deep = 7, paint = "silver"}
-pine = {at = [[6.5, -34.5], [-15.5, 29.5]], high = 48, paint = "oak"}
+pine = {at = [[6.5, -34.5], [-15.5, 29.5]], high = 48, paint = [90, 80, 30]}
 table = {at = [22, 14.5], facing = "right", paint = "red", wide = 15, deep = 13}
 
 [RES_06_02.paints]
@@ -228,7 +228,7 @@ step = {at = [-23, 29], wide = 6, deep = 4, high = 4, paint = "yellow"}
 heap = {kind = "bush", at = [[19, 26], [27, -18]], high = 10, wide = 14, paint = "soil"}
 
 [RES_06_09.paints]
-wall = [145, 145, 160]
+wall = [185, 185, 205]
 frame = [170, 125, 70]
 blue = [55, 80, 155]
 roof = [205, 155, 80]
@@ -1651,7 +1651,7 @@ ground = "cobbles"
 paints = {wall = [205, 205, 135], roof = [80, 80, 80], rail = [125, 95, 95]}
 
 [RES_06_60.house]
-rounded = {"front right" = 16}
+cut = {"front right" = 17}
 wide = 48
 storeys = 20
 storey = 15
@@ -1676,3 +1676,10 @@ windows_rail.high = 5
 windows_rail.paint = "rail"
 door = {front = 1, wide = 12, low = -15, high = -3, paint = "glass", rim = "roof", panes = 2}
 roof = {kind = "shed", side = "right", high = 5, eaves = 0.5}
+
+[RES_06_60.drum]
+round = true
+at = [[7, 16], [16, 7]]
+wide = 16
+high = 317
+deck = "roof"

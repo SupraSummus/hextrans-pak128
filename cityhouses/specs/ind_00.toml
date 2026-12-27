@@ -1,7 +1,7 @@
 [IND_00_01]
 ground = "grass"
 path = {at = [-17, 26], wide = 20, deep = 4, paint = "olive"}
-fir = {at = [-24.5, 28], high = 32, paint = "oak"}
+fir = {at = [-24.5, 28], high = 32, paint = "larch"}
 cypress = {at = [-12, -14], high = 40}
 tree = {at = [17.5, -13.5], high = 28, paint = "beech"}
 turned = {at = [15, 18], profile = [[1, 0], [1, 14]], paint = "asphalt"}
@@ -627,8 +627,8 @@ paint = "yellow"
 [IND_00_29.vats]
 kind = "turned"
 at = [[-16, 19], [12, 19]]
-profile = [[18, 0], [18, 10], [20, 12], [20, 17], [14, 22], [12, 23], [0, 22]]
-paints = ["teal", "slate", "slate", "slate", "slate", "sky"]
+profile = [[13, 0], [13, 6], [16, 7], [16, 10], [13, 11], [13, 14], [16, 15], [15, 18], [11, 22], [0, 22.5]]
+paints = ["teal", "slate", "slate", "slate", "teal", "slate", "slate", "lilac", "sky"]
 
 [IND_00_29.pipes]
 kind = "post"

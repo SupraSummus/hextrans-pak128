@@ -64,7 +64,7 @@ panel_sides.paint = "dark_navy"
 panel_left = {at = "left", wide = 0.6, deep = 12, foot = 2, high = 5, paint = "iron"}
 panel_right = {at = [25, -21], wide = 2, deep = 6, high = 8, paint = "iron"}
 lawn = {paint = "green"}
-wall = {high = 7, wide = 60, deep = 60, paint = "slabs"}
+wall = {high = 7, wide = 60, deep = 60, paint = [205, 205, 205]}
 crowd = {at = [1.5, 1.5], wide = 29, deep = 26, n = 18}
 crowd_back = {at = [0, -21], foot = 6, wide = 26, deep = 6, n = 5}
 
@@ -1108,8 +1108,8 @@ stripe = {low = 14, paint = "rim", floors = "top"}
 [COM_06_42]
 like = "COM_06_41"
 paints = {deck = [100, 85, 12], wall = [255, 205, 0], rim = [255, 220, 0], pane = [95, 80, 45]}
-yard = {paint = "oak"}
-yard_front = {paint = "oak"}
+yard = {paint = [114, 100, 33]}
+yard_front = {paint = [114, 100, 33]}
 
 [COM_06_43]
 ground = "grass"

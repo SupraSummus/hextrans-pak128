@@ -160,14 +160,14 @@ tower = {storeys = 12}
 bay = {storeys = 8}
 
 [COM_11_42]
-ground = "cobbles"
+ground = "earth"
 house = {round = true, at = [-18, 6], wide = 10, high = 28, deck = "roof"}
 posts = {at = [0, 0], high = 26, paint = "slate", wide = 60, deep = 60, n = 4}
 
 [COM_11_42.paints]
 wall = [40, 65, 90]
 roof = [60, 110, 155]
-cobbles = [105, 100, 90]
+earth = [105, 100, 90]
 yellow = [220, 190, 50]
 slate = [90, 90, 85]
 

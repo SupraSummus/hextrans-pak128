@@ -143,9 +143,9 @@ stripe = {paint = "ochre"}
 ground = "cobbles"
 beam = {at = [13.5, -2], wide = 1.2, deep = 60, high = 2, paint = "silver"}
 beam_front = {at = [-3, 27.5], wide = 32, deep = 1.2, high = 2, paint = "silver"}
-step = {at = "front right", wide = 5.5, deep = 62.5, high = 3, paint = "slate"}
+step = {at = [25, 0], wide = 3, deep = 58, high = 3, paint = "slate"}
 post = {at = [-3, -27], wide = 2, deep = 2.5, foot = 27, high = 5, paint = "silver"}
-lawn = {at = "front right", wide = 10, paint = "olive"}
+lawn = {at = [-4, 0], wide = 56, deep = 58, paint = "olive"}
 fir = {at = [[-22, -6.5], "back left"], high = 56}
 fir_front = {at = [-23.5, 29.5], high = 50}
 

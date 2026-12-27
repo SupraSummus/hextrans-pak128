@@ -570,7 +570,7 @@ ground = "cobbles"
 lawn = {wide = 52, deep = 52}
 tree = {at = [[19, -18], [-20, 19]], high = 22}
 fir = {at = "back left", high = 27}
-bed = {at = [9, 22], wide = 18, deep = 3, paint = [190, 60, 40]}
+bed = {kind = "crop", at = [9, 22], wide = 18, deep = 5, n = 3, high = 4, paints = ["leaves", [215, 50, 30]]}
 steps = {at = [-6, 20], wide = 7, deep = 7, high = 5, paint = "sand"}
 
 [RES_02_22.paints]
@@ -632,7 +632,8 @@ windows_attic.high = 34
 windows_attic.rim = "frame"
 windows_attic.floors = "top"
 door = {front = 1, wide = 5, high = 15}
-roof.slope = [[1.5, 3], [3, 9], [5, 11]]
+roof.slope = [[2, 3], [3, 5], [3.5, 9], [6, 12]]
+roof.eaves = 0.5
 roof.paint = "helmet"
 roof.dormers = false
 chimney = false
@@ -810,6 +811,7 @@ roof = {kind = "hip", high = 14, eaves = 0.5}
 
 [RES_02_33]
 ground = "cobbles"
+flowerbed = {at = ["back left", "front left", "back right", "front right"], wide = 20, deep = 20, kerb = "slabs"}
 house = {wide = 20, high = 18, deck = "roof"}
 tree = {at = [-17.5, 23.5], high = 48, paint = "oak"}
 tree_back = {at = [[-26, -16], [19, -20.5]], high = 48, paint = "willow"}
@@ -819,58 +821,20 @@ statue = {at = [0.5, -0.5], high = 46, facing = 45, paint = "silver", pose = "bu
 [RES_02_33.paints]
 wall = [115, 85, 50]
 roof = [150, 120, 80]
-olive = [110, 160, 50]
-pale_grey = [165, 165, 155]
 silver = [195, 190, 180]
-green = [90, 150, 40]
-
-[RES_02_33.lawn]
-at = ["back left", "front left", "back right", "front right"]
-wide = 21
-deep = 21
-paint = "olive"
-
-[RES_02_33.wall]
-high = 2
-wide = 21
-deep = 21
-at = [[-21, -21], [-21, 21.5], [21.5, -21], [21.5, 21.5]]
-paint = "pale_grey"
-
-[RES_02_33.crop]
-at = [[21, 21], [21, -21], [-21, 21], [-21, -21]]
-wide = 19
-deep = 19
-n = 5
-paints = ["green", "black"]
 
 [RES_02_38]
 ground = "cobbles"
+flowerbed = {at = ["back left", "front left", "back right", "front right"], wide = 20, deep = 20, kerb = "slabs"}
 cypress = {at = [[-24.5, -17.5], [-11.5, -20.5]], high = 51, wide = 9, paint = "beech"}
 tree = {at = [22.5, -20.5], high = 44}
 boulder = {at = [-22, 19], high = 13, paint = "cream", wide = 12, deep = 12, top = "pale_white"}
 
 [RES_02_38.paints]
-olive = [110, 160, 50]
-pale_grey = [165, 165, 155]
 cream = [255, 225, 165]
 pale_white = [240, 230, 220]
 wall_white = [235, 225, 250]
 orange = [215, 105, 40]
-green = [90, 150, 40]
-
-[RES_02_38.lawn]
-at = ["back left", "front left", "back right", "front right"]
-wide = 21
-deep = 21
-paint = "olive"
-
-[RES_02_38.wall]
-high = 2
-wide = 21
-deep = 21
-at = [[-21, -21], [-21, 21.5], [21.5, -21], [21.5, 21.5]]
-paint = "pale_grey"
 
 [RES_02_38.boulder_front]
 at = [19, 20]
@@ -889,39 +853,17 @@ paint = "wall_white"
 hair = "orange"
 pose = "sitting"
 
-[RES_02_38.crop]
-at = [[21, 21], [21, -21], [-21, 21], [-21, -21]]
-wide = 19
-deep = 19
-n = 5
-paints = ["green", "black"]
-
 [RES_02_39]
 ground = "cobbles"
+flowerbed = {at = ["back left", "front left", "back right", "front right"], wide = 20, deep = 20, kerb = "slabs"}
 
 [RES_02_39.paints]
-olive = [110, 160, 50]
-pale_grey = [165, 165, 155]
 cream = [255, 225, 165]
 pale_white = [240, 230, 220]
 wall_white = [235, 225, 250]
 orange = [215, 105, 40]
 pale_cream = [250, 205, 210]
 pale_green = [220, 240, 220]
-green = [90, 150, 40]
-
-[RES_02_39.lawn]
-at = ["back left", "front left", "back right", "front right"]
-wide = 21
-deep = 21
-paint = "olive"
-
-[RES_02_39.wall]
-high = 2
-wide = 21
-deep = 21
-at = [[-21, -21], [-21, 21.5], [21.5, -21], [21.5, 21.5]]
-paint = "pale_grey"
 
 [RES_02_39.boulder]
 at = [[-22, 19], [19, -22], [-20.5, -20.5], [18.5, 19]]
@@ -967,9 +909,3 @@ paint = "pale_green"
 hair = "orange"
 pose = "sitting"
 
-[RES_02_39.crop]
-at = [[21, 21], [21, -21], [-21, 21], [-21, -21]]
-wide = 19
-deep = 19
-n = 5
-paints = ["green", "black"]

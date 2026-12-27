@@ -55,16 +55,18 @@ where two roads meet, before anything is drawn.
 `stain` darkens a wall evenly all over.
 Next move: see how many houses have such a corner before giving it a word.
 
-**The corner of `RES_06_60` is hollow in pak128 and round in ours.**
-A body in `cityhouses/bodies.py` may have a hollow plan, but only of flat walls.
-Next move: see whether another house has one too before giving it a word.
+**The pavement of city roads is noise, and the yards beside it are cobbles.**
+`landscape/grounds/sidewalk/render.py` draws a grain a pixel,
+`stones` in `tools/threed/laid.py` the rows that pak128 lays its yards in.
+Next move: see whether pak128 lays its pavement so too, and if so use `stones`.
 
 **The track shows behind `TramDepot`.**
 In the game the dead end it stands on runs on past its back wall,
 beside the lower wing, for a few pixels.
 The outline is pak128's, so the wing should not grow to hide it.
-Next move: see whether other depots do the same,
-and if so end the track of a depot tile earlier or set them further back.
+The other depots hide it, or let it out at a gate.
+A dead end that stops earlier would do so at every tram stop too.
+Next move: set the depot further back and see whether the track still fits it.
 
 **Private cars were seen in a game only by a trick.**
 `tools.ingame_check --place cars` sets them on a road,

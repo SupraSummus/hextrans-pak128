@@ -45,7 +45,7 @@ from cityhouses.bodies import (
 from tools.threed import city, city_things, named
 from tools.threed.building_kit import APRON, WHITEST
 from tools.threed.laid import PX, UP, cobbles, flags, gravel, smooth
-from tools.threed.plot import COBBLE, PLOT, wall_sign
+from tools.threed.plot import BLOOMS, COBBLE, PLOT, wall_sign
 from tools.threed.props import motorcar, text_width
 from tools.threed.render import Model
 from tools.threed.snow import SNOW, drift, kept_clear, under_snow
@@ -53,7 +53,7 @@ from tools.threed.solids import Frame, add_block
 from tools.threed.special_colours import (
     GREYS, LAMP_YELLOW, SPECIAL, WINDOW, WINDOW_BLUE, WINDOW_GREY,
     WINDOW_LILAC)
-from tools.threed.textures import clipped, water, yard
+from tools.threed.textures import clipped, flowers, water, yard
 from tools.threed.trees import BARK, BROAD, SKIRTS, SPINDLE, forked, tree
 
 SPECS = Path(__file__).with_name("specs")
@@ -66,14 +66,16 @@ PAINTS = {
     "iron": (45, 48, 52), "wood": (150, 100, 60), "soot": (60, 42, 38),
     "felt": (70, 70, 72), "stone": (175, 170, 165),
     "cobbles": COBBLE, "asphalt": (90, 94, 94),
-    "grass": (105, 125, 60), "earth": (95, 75, 60), "sand": (200, 168, 125),
+    "grass": (105, 125, 60), "flowerbed": (110, 160, 50),
+    "earth": (95, 75, 60), "sand": (200, 168, 125),
     "water": (65, 145, 185), "slabs": (170, 170, 165),
     "rust": (150, 92, 70),
     # Of what grows.
     "leaves": (66, 98, 26), "needles": (55, 95, 36), "hedge": (50, 100, 40),
     "beech": (75, 149, 35), "lime": (104, 144, 46), "yew": (23, 112, 21),
-    "oak": (114, 100, 33), "willow": (149, 157, 22), "birch": (133, 168, 102),
+    "oak": (101, 126, 20), "willow": (149, 157, 22), "birch": (133, 168, 102),
     "spruce": (65, 127, 72), "autumn": (180, 88, 30),
+    "larch": (125, 108, 20),
     "copper": (55, 42, 32), "plum": (90, 25, 60)}
 
 
@@ -138,10 +140,16 @@ class Plot:
 GROUND = {"cobbles": ("cobbles", "cobbles"), "path": ("cobbles", "cobbles"),
           "asphalt": ("asphalt", "asphalt"), "yard": ("asphalt", "asphalt"),
           "slabs": ("asphalt", "slabs"), "grass": ("grass", "grass"),
-          "lawn": ("grass", "grass"), "earth": ("dirt", "earth"),
+          "lawn": ("grass", "grass"), "flowerbed": ("flowers", "flowerbed"),
+          "earth": ("dirt", "earth"),
           "field": ("dirt", "earth"), "bed": ("dirt", "earth"),
           "sand": ("dirt", "sand"), "pool": ("water", "water")}
 ICE = 176, 192, 200
+
+
+def flowery(fr: Frame, colour):
+    """Grass with a flower here and there."""
+    return flowers(colour, *BLOOMS, share=0.07)
 
 
 def frozen(fr: Frame, colour):
@@ -161,7 +169,7 @@ LAID = {            # how it looks, and whether it is paving
     "cobbles": (cobbles, True),
     "asphalt": (yard, True),
     "dirt": (yard, False),
-    "grass": (partial(yard, grain=0.35), False),
+    "grass": (partial(yard, grain=0.35), False), "flowers": (flowery, False),
     "gravel": (gravel, False),
     "flags": (flags, False), "smooth": (smooth, False),
     "water": (frozen, False)}
@@ -183,9 +191,13 @@ def lay(plot, plan, z, colour, laid, closed):
 
 
 def area(plot: Plot, kind, *, at=(0, 0), wide=63, deep=63, paint=None,
-         closed=True):
-    """Ground of its own `paint`, over what is under it; one that is `closed`
-    ends there, and does not go on to the edges of the hex."""
+         closed=True, kerb=None):
+    """Ground of its own `paint`, over what is under it, with a `kerb` of
+    another round it; one that is `closed` ends there, and does not go on to
+    the edges of the hex."""
+    if kerb:
+        area(plot, "slabs", at=plot.spots(at, wide, deep), wide=wide + 2,
+             deep=deep + 2, paint=kerb)
     laid, usual = GROUND[kind]
     paint = plot.paint(paint or usual)
     for a, b in plot.spots(at, wide, deep):
