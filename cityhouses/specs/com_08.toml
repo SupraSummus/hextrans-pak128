@@ -203,4 +203,4 @@ windows = {all = [8, 30, 52], abreast = 2, wide = 4, low = 3, high = 10, paint =
 door_sides = {sides = [31], paint = "grey", wide = 9, high = 11, rim = "slabs", panes = 2}
 deck = "felt"
 parapet = {paint = "rim"}
-stain = {by = 0.5}
+stain = {}

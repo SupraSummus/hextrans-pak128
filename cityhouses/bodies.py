@@ -519,7 +519,7 @@ class Body:
             h = wz / UP
             rgb, solid = np.tile(base, (len(u), 1)), np.ones(len(u), bool)
             if stain:
-                rgb *= (1 + stain * (cloud(u + 40 * i, h, 14.0) - 0.74)
+                rgb *= (1 + stain * (cloud(u + 40 * i, h, 5.0) - 0.74)
                         )[:, None]
             if brick:
                 colour, share = brick
