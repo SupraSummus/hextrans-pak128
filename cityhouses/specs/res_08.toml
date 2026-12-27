@@ -104,7 +104,7 @@ tree_low = {at = [[16, -20], [-15.5, -0.5]], high = 14, wide = 12}
 tree_back = {at = [-9, -7], high = 13, wide = 12, paint = "orange"}
 bridge = {at = [22.5, 9.5], paint = "dark_orange", rise = 7, wide = 10, deep = 36, post = "wine"}
 boulder_right = {at = [28, 6], high = 4, paint = "slabs", wide = 11, deep = 5, top = "silver"}
-pond = {kind = "body", round = true, at = [2, -2], wide = 21, high = 3, deck = [45, 115, 160]}
+pond = {kind = "body", round = true, at = [2, -2], wide = 21, high = 3, deck = [45, 115, 160], laid = "water"}
 
 [RES_08_11.paints]
 orange = [215, 165, 10]
@@ -503,12 +503,14 @@ views = 4
 paints = {wall = [240, 224, 224], tile = [160, 105, 88], glass = "grey"}
 
 [RES_08_45.pool]
-kind = "slab"
+kind = "body"
 at = [8, -10]
 wide = 28
 deep = 27
 high = 1
 paint = [30, 150, 165]
+deck = [30, 150, 165]
+laid = "water"
 on = "terrace_third"
 
 [RES_08_45.screen]

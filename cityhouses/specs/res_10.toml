@@ -765,16 +765,19 @@ house = {storeys = 6}
 like = "RES_09_45"
 views = 4
 screen_left = false
+canopy = false
 tree = false
 cypress = false
 hut = {at = [-22, -26], wide = 10, deep = 8, high = 7, on = "terrace_fifth"}
 
 [RES_10_45.pool]
+kind = "body"
+round = true
 at = [25, -20]
-wide = 8
-deep = 9
-foot = false
-paint = [120, 200, 220]
+wide = 9
+high = 1
+deck = [90, 185, 210]
+laid = "water"
 on = "terrace_fifth"
 
 [RES_10_45.lounger]

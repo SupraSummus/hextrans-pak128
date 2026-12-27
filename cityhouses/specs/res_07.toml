@@ -55,7 +55,7 @@ stripe = {paint = "pale_grey", low = 0, high = 3}
 
 [RES_07_03]
 ground = "grass"
-drum = {round = true, at = [16.5, 17], wide = 20, high = 1, paint = "asphalt", deck = "pale_grey"}
+drum = {round = true, at = [16.5, 17], wide = 20, high = 1, paint = "asphalt", deck = "pale_grey", laid = "water"}
 field = {at = [24, 4], wide = 10, deep = 11, paint = "olive"}
 bush = {at = [-6.5, 24.5], high = 42, wide = 13, paint = "hedge"}
 bush_back = {at = [29.5, -11.5], high = 28, wide = 14, paint = "spruce"}
@@ -559,9 +559,9 @@ panel_front = {at = "front right", wide = 2, deep = 62, high = 6, paint = "pale_
 slab = {at = [3, 10], wide = 8, deep = 16, foot = 11, high = 1, paint = "wall_grey"}
 panel_sign = {at = [3, 18], wide = 8, deep = 0.8, foot = 12, high = 3, paint = "slabs"}
 post = {at = [[7, 3], [7, 18]], wide = 1, high = 11, paint = "slabs"}
-step = {at = "back right", wide = 20, deep = 32, high = 1, paint = "steel"}
 lawn = {at = "front right", wide = 33}
 yard = {at = "front right", wide = 30, deep = 56, paint = "pale_grey"}
+pool = {at = "back right", wide = 20, deep = 32, paint = "steel"}
 fir = {at = [24.5, 22], high = 42}
 table = {at = [3, 11], paint = "green", wide = 4, deep = 5}
 
@@ -583,7 +583,7 @@ storeys = 2
 storey = 13
 plinth = 2
 high = 23
-windows = {faces = [10, 22], sides = [46], low = 2, high = 8, rim = "rim"}
+windows = {faces = [10, 22], sides = [46], low = 2, high = 8, reveal = "rim"}
 windows_top = {right = [16, 20], low = -1, high = 9, rim = "black", floors = "top"}
 windows_sides = {sides = 1, wide = 8, low = 0, rim = "rim", panes = 3, floors = "top"}
 door = {right = [12], paint = "lilac", high = 9, rim = "rim", panes = 2}
