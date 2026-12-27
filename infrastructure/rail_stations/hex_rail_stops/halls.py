@@ -63,7 +63,7 @@ def lattice(f: Frame, axis, *, pitch=0.08, row=0.062, t0=-PLOT):
     def shader(wx, wy, sx, sy, wz):
         t = (f.local(wx, wy)[axis] - t0) / pitch
         u = (wz - ARC[-1][1]) / row
-        keep = (t % 1.0 < 0.3) | (u % 1.0 < 0.34)
+        keep = (t % 1.0 < 0.2) | (u % 1.0 < 0.24)
         rgb = np.where((_cells(t, u) < 0.75)[:, None], light, dim)
         return rgb, keep
     return _z(shader)
