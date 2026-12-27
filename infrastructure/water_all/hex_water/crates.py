@@ -13,7 +13,7 @@ from tools.threed.textures import seams, sheeting
 from .quay import LAMP, Shore, lamp, quay, slewing_crane
 
 WALL, ROOF = (176, 172, 156), (124, 134, 130)
-RED, BAY = (186, 72, 68), (196, 104, 26)
+RED, BAY = (150, 54, 50), (196, 104, 26)
 S0, S1, P0, P1, EAVE = -0.55, 0.46, -0.39, 0.57, 0.355
 
 

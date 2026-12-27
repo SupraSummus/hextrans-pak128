@@ -254,14 +254,14 @@ def stirling_depot():
         for p in (-0.14, 0.41):
             add_block(model, fr, s - 0.14, s + 0.14, p - 0.03, p + 0.03, 0.035,
                       0.14, (40, 38, 38))
-        lying_tank(model, along(fr, s, 0.09, 90), 0.0, 0.0, 0.22, 0.95, 0.2,
+        lying_tank(model, along(fr, s, 0.09, 90), 0.0, 0.0, 0.21, 0.92, 0.185,
                    COPPER, n=20, shader=barrel(
-                       0.22, 0.2, COPPER))
-        ring = [(s + 0.204 * math.cos(a), 0.0, 0.22 + 0.204 * math.sin(a))
+                       0.21, 0.185, COPPER))
+        ring = [(s + 0.189 * math.cos(a), 0.0, 0.21 + 0.189 * math.sin(a))
                 for a in (math.pi * k / 10 for k in range(11))]
         limb(model, fr, ring, 0.016, (150, 108, 88))
     # Water runs over the tanks in a main and two branches.
-    rail, z = (156, 158, 158), 0.43
+    rail, z = (156, 158, 158), 0.41
     pipe(model, fr, ((0.28, -0.15, 0.03), (0.28, -0.15, z), (-0.53, -0.15, z),
                      (-0.53, 0.63, z), (-0.53, 0.63, 0.03)), 0.024, rail)
     pipe(model, fr, ((-0.16, -0.15, z), (-0.16, 0.63, z), (-0.16, 0.63, 0.03)),

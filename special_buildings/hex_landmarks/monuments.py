@@ -41,7 +41,7 @@ def plinth(model, fr: Frame, top, **kw):
         (-w - 0.04, w + 0.04, -w - 0.04, w + 0.04, (98, 112, 44))])
     add_block(model, fr, -w, w, -w, w, 0.0, h, rim,
               side_shader=weathered(BASALT, VEIN, size=0.09, share=0.55))
-    w -= 0.03
+    w -= 0.045
     add_face(model, [fr.world(s, p, h + 0.004) for s, p in
                      ((-w, -w), (w, -w), (w, w), (-w, w))], top,
              outward=fr.world(0, 0, 0), shader=yard(fr, top, **kw))

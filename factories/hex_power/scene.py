@@ -69,8 +69,8 @@ def world_dir(fr, a, rise):
 # --- Old power plant ----------------------------------------------------------
 
 STUCCO = (290, 294, 274)
-TAR = (76, 75, 68)
-LEAD = (112, 112, 103)
+TAR = (66, 65, 58)
+LEAD = (94, 95, 88)
 BARS = (74, 84, 88)
 
 
@@ -249,8 +249,8 @@ def old_powerplant():
 # --- Waste incinerator --------------------------------------------------------
 
 WASTE = plot_of((2, 2))
-BLOCKS = (150, 152, 152)
-FLUE = (178, 166, 126)
+BLOCKS = (142, 142, 142)
+FLUE = (146, 134, 98)
 
 
 def tipping_hall(model):
@@ -262,7 +262,7 @@ def tipping_hall(model):
                wall_colour=(206, 192, 190), parapet=0.025)
     add_block(model, fr, s0 + 0.02, s1 - 0.02, p0 + 0.02, p1 - 0.02, z,
               z + 0.004, (176, 160, 156), top_shader=weathered(
-                  (176, 160, 156), (146, 116, 90), size=0.3, share=0.4))
+                  (176, 160, 156), (134, 100, 74), size=0.16, share=0.55))
     rail = (58, 80, 84)
     ring = [(s0, p0), (s1, p0), (s1, p1), (s0, p1), (s0, p0)]
     for a, b in zip(ring, ring[1:]):
@@ -355,7 +355,7 @@ def twin_flue(model):
                                     (1.21, 0.063, FLUE), (1.6, 0.067, FLUE),
                                     (1.63, 0.063, FLUE), (top, 0.063, FLUE)],
               n=20,
-              side_shader=weathered(FLUE, (158, 146, 108), size=0.2))
+              side_shader=weathered(FLUE, (120, 108, 76), size=0.2))
         add_frustum(model, fr, s, 0.945, 0.052, 0.052, top, top + 0.004,
                     (24, 22, 16), n=16)
         warning_lights(model, fr, s, 0.945, 0.066, top - 0.03)
@@ -371,7 +371,7 @@ def twin_flue(model):
 def waste_incinerator():
     model = Model()
     fr = WASTE[0]
-    grey, e, i = (124, 134, 136), 1.22, 1.18
+    grey, e, i = (98, 104, 104), 1.22, 1.18
     patch(model, fr, (-e, e, -e, e), (124, 126, 146))
     coat = render_coat(fr, grey, stain=0.45)
     for r in ((i, e, -e, e), (-e, e, -e, -i), (-e, -i, -i, e),
@@ -382,7 +382,7 @@ def waste_incinerator():
     tipping_hall(model)
     slate = (74, 78, 88)
     gabled(model, fr, -1.12, -0.26, -1.1, -0.15, 0.36, 0.575, slate,
-           (104, 154, 194), ridge_on="p", coat=sheeting(fr, slate), over=0.03,
+           (84, 128, 168), ridge_on="p", coat=sheeting(fr, slate), over=0.03,
            tiles=seams)
     boiler_house(model)
     return model, twin_flue(model)
@@ -840,11 +840,15 @@ def louvred(coat):
 
 
 def glazed(coat):
-    """In one piece, a blue reflection on the right."""
+    """On ribs that show through, a blue reflection on the right."""
     def look(x, y):
+        ribs = np.min([abs(x * math.cos(a) + y * math.sin(a))
+                       for a in (0.4, 1.4, 2.5)], axis=0) < 0.035
+        ribs |= abs(np.hypot(x, y) - 0.62) < 0.035
         k = np.hypot((x - 0.4) / 0.35, (y - 0.15) / 0.5) < 1
-        return (np.where(k[:, None], coat(x, y) * (0.84, 0.89, 0.98),
-                         coat(x, y)), np.ones(len(x), bool))
+        rgb = coat(x, y) * np.where(ribs, 0.8, 1.0)[:, None]
+        return (np.where(k[:, None], rgb * (0.84, 0.89, 0.98), rgb),
+                np.ones(len(x), bool))
     return look
 
 

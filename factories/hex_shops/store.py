@@ -22,7 +22,7 @@ DIMS = (3, 4)
 PLOT = plot_of(DIMS, (90, 2.48, 1.86))
 FR = PLOT[0]
 
-CONCRETE = (268, 268, 281)
+CONCRETE = (228, 228, 240)
 ROOF = (166, 166, 172)
 SLAB = (255, 236, 190)
 TARMAC = (46, 56, 56)
@@ -104,7 +104,7 @@ def along_bow(d):
 
 def hall(model):
     plan = [(BACK, MID - SIDE), (BACK, MID + SIDE), *bow()]
-    coat = weathered(CONCRETE, (234, 234, 247), size=0.03, share=0.5)
+    coat = weathered(CONCRETE, (198, 198, 210), size=0.03, share=0.5)
     add_prism(model, FR, plan, 0.0, TOP - 0.02, CONCRETE, side_shader=coat,
               top_shader=speckle_shader(ROOF))
     # The parapet, a kerb round the roof.
@@ -250,7 +250,7 @@ def ducts(model):
 
 def back(model):
     """The stores and the gates."""
-    coat = weathered(CONCRETE, (234, 234, 247), size=0.03, share=0.5)
+    coat = weathered(CONCRETE, (198, 198, 210), size=0.03, share=0.5)
     s0, p0, p1 = -2.38, -1.55, -0.42
     add_block(model, FR, s0, BACK, p0, p1, 0.0, 0.4, CONCRETE,
               side_shader=coat, top_shader=speckle_shader(ROOF))

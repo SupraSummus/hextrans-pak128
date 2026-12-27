@@ -20,7 +20,7 @@ from tools.threed.solids import (
 from tools.threed.textures import render_coat, sheeting, yard
 
 LAWN = (80, 96, 38)
-RED = (228, 26, 22)
+RED = (190, 18, 18)
 CREAM = (236, 226, 184)
 SLATE = (98, 98, 100)
 CHIMNEY = (170, 92, 70)
