@@ -3,18 +3,19 @@ three axis pairs.
 
 The engine keys a crossing's art by the ordered pair of axes, the land
 way's first (`road_rail_crossings/hex_crossings`), and draws the canal
-over the road, so an open bridge lays its deck over the canal and a
-closed one, lifted for a boat, leaves the canal open.  Four
-lattice towers on the quays guide the deck.  Those of the road are
+over that way, so an open bridge lays its deck over the canal and a
+closed one, lifted for a boat, leaves the canal open.  The deck is a
+rectangle along its way, however the canal runs under it.  Four
+lattice towers at its corners guide it.  Those of the road are
 joined in pairs over it; the track runs in a truss of its own.  What
-stands on the camera side of the tile centre, what is over the way, and
-the lifted deck go to the front images, over the vehicles and the boats.
+stands on the camera side of the way or of the canal, what is over the
+way, and the lifted deck go to the front images, over the vehicles and
+the boats.
 
     python3 -m infrastructure.road_water_crossings.hex_drawbridges.scene
 """
 from __future__ import annotations
 
-import math
 from dataclasses import dataclass, replace
 from functools import partial
 from pathlib import Path
@@ -22,16 +23,16 @@ from pathlib import Path
 import numpy as np
 
 from infrastructure.rail_tracks.rail_params import (
-    RAIL_180, RailCrossSection, RailParams)
-from infrastructure.roads.road_params import ROAD_070, RoadParams, RoadSurface
+    RAIL_180, RailCrossSection)
+from infrastructure.roads.road_params import ROAD_070, RoadSurface
 from tools.threed import viaduct as vd
 from tools.threed import way_surface as ws
 from tools.threed import way_topology as wt
 from tools.threed.building_kit import AMBIENT
-from tools.threed.crossing import bake, corner
+from tools.threed.crossing import bake
 from tools.threed.old_sheets import REPO
 from tools.threed.render import LIT, HexCamera, Model
-from tools.threed.solids import Frame, add_block, add_solid
+from tools.threed.solids import Frame, add_block
 from tools.threed.special_colours import LAMP_GREEN, LAMP_RED, PLAYER
 from tools.threed.square_diff import View
 
@@ -47,7 +48,7 @@ WHITE, BLACK = (246, 246, 242), (22, 22, 24)
 LAMPS = ((LAMP_RED, (74, 14, 12)), (None, (126, 120, 0)),
          (LAMP_GREEN, (0, 58, 8)))
 
-QUAY = 0.47                # half the canal between the deck's ends
+QUAY = 0.47                # from the canal's middle to the deck's corners
 TOWER = 0.0625             # half a tower's side
 TOP = 0.72
 THICK = 0.035
@@ -56,108 +57,132 @@ TRUSS = 0.44               # height of the truss round a track
 
 @dataclass(frozen=True)
 class Drawbridge:
-    """The object in `dat`, and the way on its deck, `half_w` wide
-    either side and lifted by `lift`."""
+    """The object `name` in `dat`, its deck `half_w` wide either side and
+    lifted by `lift`.  All of it is laid out in the frame of the `way` it
+    carries, `half` its length either way of the canal's middle."""
     name: str
     dat: Path
-    way: RoadParams | RailParams
     half_w: float = 0.36
     lift: float = 0.5
 
+    def top(self, way: Frame, half: float):
+        """Shader of the deck's top."""
+        raise NotImplementedError
 
-ROAD = Drawbridge("CrossingRoadWater", INFRASTRUCTURE / "road_water_crossings"
-                  / "Canal_crossing.dat", ROAD_070)
-TRACK = Drawbridge("CrossingTrackWater", INFRASTRUCTURE
-                   / "rail_water_crossings" / "Canal_crossing.dat", RAIL_180,
-                   lift=0.4)
+    def furnish(self, m: Model, way: Frame, half: float, z: float,
+                layer: str) -> None:
+        """What the deck carries, its top at `z`."""
+        raise NotImplementedError
+
+    def equip(self, m: Model, way: Frame, half: float, feet,
+              lifted: bool) -> None:
+        """What stands at the ends besides the towers, whose frames and
+        layers are `feet[end, side]`."""
+
+    def sides(self, way: Frame, half: float, panel: float, layer: str):
+        """For each side of the deck, `p` of what stands along it, its
+        layer, and `s` of its posts, about `panel` apart."""
+        ss = np.linspace(-half, half, round(2 * half / panel) + 1)
+        for p in (0.015 - self.half_w, self.half_w - 0.015):
+            own = "front" if p * way.front_sign() > 0 else layer
+            yield p, own, ss
 
 
-def deck(m: Model, st: Drawbridge, road: Frame, water: Frame, z: float,
-         layer: str) -> None:
-    """The deck with its top at `z`, its way painted on, hazard stripes
-    along its edges and what stands on either side."""
-    plan = [corner(road, water, p, q) for p, q in
-            ((-st.half_w, -QUAY), (st.half_w, -QUAY),
-             (st.half_w, QUAY), (-st.half_w, QUAY))]
-    a, b = (corner(road, water, 0.0, q) for q in (-QUAY, QUAY))
-    path = wt.StraightPath(start=a, end=b, cap_a=water.u, cap_b=water.u)
-    paved = isinstance(st.way, RoadParams)
-    surface = RoadSurface(st.way) if paved else None
+@dataclass(frozen=True)
+class RoadBridge(Drawbridge):
+    """Railings along the deck, and at each end a lattice beam from tower
+    to tower, a stop line and a signal."""
 
-    def top(wx, wy, sx, sy):
-        if paved:
-            f = ws.straight_field(path, wx, wy)
-            rgb = surface.shade(f, sx, sy)[0]
-        else:
-            groove = road.local(wx, wy)[1] / 0.045 % 1.0 < 0.3
+    def top(self, way, half):
+        surface, path = RoadSurface(ROAD_070), centreline(way, half)
+
+        def shader(wx, wy, sx, sy):
+            rgb = surface.shade(ws.straight_field(path, wx, wy), sx, sy)[0]
+            return rgb / ws.FLAT_SHADE, np.ones(len(sx), bool)
+        return shader
+
+    def furnish(self, m, way, half, z, layer):
+        for p, own, ss in self.sides(way, half, 0.094, layer):
+            for s in ss:
+                bar(m, way, (s, p, z), (s, p, z + 0.095), 0.011, own)
+            bar(m, way, (-half, p, z + 0.095), (half, p, z + 0.095), 0.014,
+                own)
+
+    def equip(self, m, way, half, feet, lifted):
+        for end in (-1, 1):
+            a, b = (feet[end, side][0].world(0.0, 0.0, TOP + 0.02)
+                    for side in (-1, 1))
+            vd.lattice_strip(m, a, b, 0.06, 0.08, 0.012, CAP, "front")
+            # On the side of the traffic that comes from this end.
+            a, b = (way.world(end * (half + 0.06), end * p, -0.012)
+                    for p in (0.05, 0.3))
+            vd.beam(m, a, b, 0.016, LINE, "back")
+            signal(m, *feet[end, end], lifted)
+
+
+@dataclass(frozen=True)
+class TrackBridge(Drawbridge):
+    """The track runs in a box of trusses."""
+
+    def top(self, way, half):
+        def shader(wx, wy, sx, sy):
+            groove = way.local(wx, wy)[1] / 0.045 % 1.0 < 0.3
             tone = 0.95 + 0.1 * ws.pixel_noise(sx, sy, 1)
             rgb = np.outer(tone * np.where(groove, 0.9, 1.0), FLOOR)
-        return rgb / ws.FLAT_SHADE, np.ones(len(sx), bool)
+            return rgb / ws.FLAT_SHADE, np.ones(len(sx), bool)
+        return shader
 
-    def edge(wx, wy, sx, sy):
-        s, p = road.local(wx, wy)
-        stripe = np.floor((s + 10.0) / 0.06) % 2 < 1
-        rgb = np.where(stripe[:, None], WHITE, BLACK) * 1.3
-        side = np.abs(p) > st.half_w - 0.01
-        return np.where(side[:, None], rgb, np.array(UNDER, float)), \
-            np.ones(len(sx), bool)
-
-    add_solid(m, [(x, y, z - THICK) for x, y in plan],
-              [(x, y, z) for x, y in plan], UNDER, layer, side_shader=edge,
-              top_shader=top)
-    if not paved:
+    def furnish(self, m, way, half, z, layer):
         verts, quads = len(m.verts), len(m.quads)
-        RailCrossSection(replace(st.way, ballast_bands=())
-                         ).paint_straight(m, path)
+        RailCrossSection(replace(RAIL_180, ballast_bands=())
+                         ).paint_straight(m, centreline(way, half))
         # Sunk half way into the deck.
         m.verts[verts:] = [(x, y, z + 0.5 * dz) for x, y, dz in
                            m.verts[verts:]]
         m.quads[quads:] = [(*q[:5], layer, *q[6:]) for q in m.quads[quads:]]
-    n = 10 if paved else 4
-    frames = []
-    for side in (-1, 1):
-        p = side * (st.half_w - 0.015)
-        a, b = (np.array(corner(road, water, p, q)) for q in (-QUAY, QUAY))
-        own = layer if layer == "front" else side_of((a + b) / 2)
-        ts = [a + (b - a) * k / n for k in range(n + 1)]
-        frames.append(ts)
-        if paved:
-            for c in ts:
-                vd.beam(m, (*c, z), (*c, z + 0.095), 0.011, STEEL, own)
-            vd.beam(m, (*a, z + 0.095), (*b, z + 0.095), 0.014, STEEL, own)
-        else:
-            truss(m, ts, z, own)
-    if not paved:
-        for c, d in zip(*frames):
-            vd.beam(m, (*c, z + TRUSS), (*d, z + TRUSS), 0.013, STEEL,
-                    "front")
+        for p, own, ss in self.sides(way, half, 0.235, layer):
+            truss(m, way, p, ss, z, own)
+        for s in ss:
+            bar(m, way, (s, -p, z + TRUSS), (s, p, z + TRUSS), 0.013,
+                "front")
 
 
-def truss(m: Model, ts, z: float, layer: str) -> None:
+ROAD = RoadBridge("CrossingRoadWater", INFRASTRUCTURE / "road_water_crossings"
+                  / "Canal_crossing.dat")
+TRACK = TrackBridge("CrossingTrackWater", INFRASTRUCTURE
+                    / "rail_water_crossings" / "Canal_crossing.dat", lift=0.4)
+
+
+def centreline(way: Frame, half: float) -> wt.StraightPath:
+    a, b = (way.world(s, 0.0, 0.0)[:2] for s in (-half, half))
+    return wt.StraightPath(start=a, end=b, cap_a=way.v, cap_b=way.v)
+
+
+def bar(m: Model, fr: Frame, a, b, thick: float, layer: str) -> None:
+    """Steel between two points `(s, p, z)`."""
+    vd.beam(m, fr.world(*a), fr.world(*b), thick, STEEL, layer)
+
+
+def truss(m: Model, fr: Frame, p: float, ss, z: float, layer: str) -> None:
     """One side of the box a track runs in: a plate girder below and a
-    plate at each end, a post at each of `ts` and crossed cables between
+    plate at each end, a post at each of `ss` and crossed cables between
     them."""
-    a, b = ts[0], ts[-1]
-    length = math.dist(a, b)
-    fr = Frame(tuple(b - a), origin=tuple(a))
+    a, b = ss[0], ss[-1]
 
     def plate(s0, s1, z0, z1, half=0.012):
-        add_block(m, fr, s0, s1, -half, half, z + z0, z + z1, STEEL, layer)
-    plate(0.0, length, 0.0, 0.055)
-    plate(0.0, length, 0.055, 0.075, 0.02)
-    for s in (0.0, length - 0.075):
+        add_block(m, fr, s0, s1, p - half, p + half, z + z0, z + z1, STEEL,
+                  layer)
+    plate(a, b, 0.0, 0.055)
+    plate(a, b, 0.055, 0.075, 0.02)
+    for s in (a, b - 0.075):
         plate(s, s + 0.075, 0.075, TRUSS)
-    vd.beam(m, (*a, z + TRUSS), (*b, z + TRUSS), 0.016, STEEL, layer)
-    for c in ts[1:-1]:
-        vd.beam(m, (*c, z), (*c, z + TRUSS), 0.015, STEEL, layer)
-    for c, d in zip(ts, ts[1:]):
-        for lo, hi in ((c, d), (d, c)):
-            vd.beam(m, (*lo, z + 0.07), (*hi, z + TRUSS - 0.02), 0.005, STEEL,
-                    layer)
-
-
-def side_of(at) -> str:
-    return "front" if at[1] < 1e-6 else "back"
+    bar(m, fr, (a, p, z + TRUSS), (b, p, z + TRUSS), 0.016, layer)
+    for s in ss[1:-1]:
+        bar(m, fr, (s, p, z), (s, p, z + TRUSS), 0.015, layer)
+    for s, t in zip(ss, ss[1:]):
+        for lo, hi in ((s, t), (t, s)):
+            bar(m, fr, (lo, p, z + 0.07), (hi, p, z + TRUSS - 0.02), 0.005,
+                layer)
 
 
 def lattice(fr: Frame, half: float):
@@ -177,57 +202,68 @@ def lattice(fr: Frame, half: float):
     return shader
 
 
-def towers(m: Model, st: Drawbridge, road: Frame, water: Frame,
-           lifted: bool) -> None:
+def tower(m: Model, fr: Frame, layer: str) -> None:
+    """A tower at the origin of `fr`, which looks away from the canal."""
     t = TOWER
-    for q in (-1, 1):
-        ends = []
-        for side in (-1, 1):
-            at = corner(road, water, side * (st.half_w + t + 0.01),
-                        q * (QUAY - t + 0.02))
-            fr, layer = Frame(road.u, origin=at), side_of(at)
-            ends.append(at)
-            add_block(m, fr, -t, t, -t, t, 0.05, TOP, WHITE_STEEL, layer,
-                      side_shader=lattice(fr, t))
-            add_block(m, fr, -t, t, -t, t, TOP, TOP + 0.03, CAP, layer)
-            add_block(m, fr, -t, t, -t, t, 0.0, 0.05, FOOT, layer)
-            # Hazard stripes for the boats, on the corner over the water.
-            for k in range(6):
-                add_block(m, fr, *sorted((-q * t, -q * (t + 0.012))),
-                          -0.02, 0.02, 0.02 * k, 0.02 * (k + 1),
-                          (WHITE, BLACK)[k % 2], layer)
-            if side == q and isinstance(st.way, RoadParams):
-                signal(m, fr, q, lifted, layer)
-        if isinstance(st.way, RoadParams):
-            a, b = (corner(road, water, q * p, q * (QUAY + 0.06))
-                    for p in (0.05, 0.3))
-            vd.beam(m, (*a, -0.012), (*b, -0.012), 0.016, LINE, "back")
-            a, b = ends
-            vd.lattice_strip(m, (*a, TOP + 0.02), (*b, TOP + 0.02), 0.06,
-                             0.08, 0.012, CAP, "front")
+    add_block(m, fr, -t, t, -t, t, 0.05, TOP, WHITE_STEEL, layer,
+              side_shader=lattice(fr, t))
+    add_block(m, fr, -t, t, -t, t, TOP, TOP + 0.03, CAP, layer)
+    add_block(m, fr, -t, t, -t, t, 0.0, 0.05, FOOT, layer)
+    # Hazard stripes for the boats, on the side over the water.
+    for k in range(6):
+        add_block(m, fr, -t - 0.012, -t, -0.02, 0.02, 0.02 * k,
+                  0.02 * (k + 1), (WHITE, BLACK)[k % 2], layer)
 
 
-def signal(m: Model, fr: Frame, q: int, lifted: bool, layer: str) -> None:
-    """Three lamps over one another, towards the road that comes from the
-    end `q`."""
-    s = sorted((q * TOWER, q * (TOWER + 0.02)))
-    add_block(m, fr, *s, -0.03, 0.03, 0.26, 0.44, BLACK, layer)
-    s = sorted((q * (TOWER + 0.02), q * (TOWER + 0.03)))
+def signal(m: Model, fr: Frame, layer: str, lifted: bool) -> None:
+    """Three lamps over one another, on the tower of `fr`."""
+    t = TOWER
+    add_block(m, fr, t, t + 0.02, -0.03, 0.03, 0.26, 0.44, BLACK, layer)
     for k, (on, off) in enumerate(LAMPS):
         lit = k == (0 if lifted else 2)
         z = 0.41 - 0.06 * k
-        add_block(m, fr, *s, -0.022, 0.022, z - 0.022, z + 0.022,
-                  on if lit else off, layer, material=LIT if lit else None)
+        add_block(m, fr, t + 0.02, t + 0.03, -0.022, 0.022, z - 0.022,
+                  z + 0.022, on if lit else off, layer,
+                  material=LIT if lit else None)
 
 
-def model(st: Drawbridge, road: Frame, water: Frame, lifted: bool) -> Model:
-    # Across the water in the direction of the road.
-    (ux, uy), (vx, vy) = road.u, water.v
-    if ux * vx + uy * vy < 0.0:
-        water = Frame((-water.u[0], -water.u[1]))
-    m = Model()
-    towers(m, st, road, water, lifted)
-    deck(m, st, road, water, st.lift if lifted else 0.02,
+def deck(m: Model, st: Drawbridge, way: Frame, half: float, z: float,
+         layer: str) -> None:
+    """The deck with its top at `z`, hazard stripes along its edges, and
+    what it carries."""
+    def edge(wx, wy, sx, sy):
+        s, p = way.local(wx, wy)
+        stripe = np.floor((s + 10.0) / 0.06) % 2 < 1
+        rgb = np.where(stripe[:, None], WHITE, BLACK) * 1.3
+        side = np.abs(p) > st.half_w - 0.01
+        return np.where(side[:, None], rgb, np.array(UNDER, float)), \
+            np.ones(len(sx), bool)
+
+    add_block(m, way, -half, half, -st.half_w, st.half_w, z - THICK, z,
+              UNDER, layer, side_shader=edge, top_shader=st.top(way, half))
+    st.furnish(m, way, half, z, layer)
+
+
+def half_length(st: Drawbridge, way: Frame, water: Frame) -> float:
+    """Half the deck, so that the corner nearest to the canal's middle
+    is `QUAY` from it."""
+    along, across = (abs(water.local(*d)[1]) for d in (way.u, way.v))
+    return (QUAY + st.half_w * across) / along
+
+
+def model(st: Drawbridge, way: Frame, water: Frame, lifted: bool) -> Model:
+    m, half, feet = Model(), half_length(st, way, water), {}
+    for end in (-1, 1):
+        for side in (-1, 1):
+            at = way.world(end * (half - TOWER + 0.02),
+                           side * (st.half_w + TOWER + 0.01), 0.0)[:2]
+            front = any(fr.local(*at)[1] * fr.front_sign() > 0
+                        for fr in (way, water))
+            feet[end, side] = (Frame((end * way.u[0], end * way.u[1]), at),
+                               "front" if front else "back")
+            tower(m, *feet[end, side])
+    st.equip(m, way, half, feet, lifted)
+    deck(m, st, way, half, st.lift if lifted else 0.02,
          "front" if lifted else "back")
     return m
 

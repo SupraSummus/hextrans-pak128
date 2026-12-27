@@ -124,13 +124,6 @@ it was not seen in a screenshot.
 Next move: scroll one of those layouts over the edge of the window in game,
 and if the beam breaks off, widen that margin in the engine.
 
-**A ship passes over a tower of its drawbridge.**
-On a NW-SE canal the bow of a passing ship is drawn
-over the left back tower (`road_water_crossings/hex_drawbridges/`),
-which is in the back image.
-Next move: draw that tower in the front image,
-and see in game whether it then hides what drives over the bridge.
-
 **Ten monuments, two level crossings, two menus and the tool cursors
 don't say who drew the original.**
 Their `copyright` is `unknown & hextrans`
