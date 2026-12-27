@@ -345,7 +345,7 @@ storeys = 2
 storey = 17.5
 deck = "deck"
 brick = {paint = "mortar", share = 0.3}
-windows = {faces = [6, 18, 29, 40], sides = 3, low = 6, high = 14, paint = "iron", rim = "rim"}
+windows = {faces = [6, 18, 29, 40], sides = 3, low = 6, high = 14, paint = "glass", rim = "rim", panes = 2, posts = "black"}
 door = {front = [29], wide = 5, high = 14, paint = "iron", rim = "rim"}
 parapet = {paint = "wall", high = 2}
 
@@ -449,7 +449,7 @@ storeys = 2
 storey = 17.5
 deck = "deck"
 brick = {paint = "mortar", share = 0.3}
-windows = {faces = 2, sides = 3, low = 6, high = 12, paint = "grey", rim = "rim", reveal = "black"}
+windows = {faces = 2, sides = 3, low = 6, high = 12, paint = "glass", rim = "rim", panes = 2, posts = "black"}
 parapet = {paint = "wall", high = 2}
 
 [IND_00_21.silo]
@@ -468,7 +468,6 @@ paint = "slabs"
 
 [IND_00_22]
 like = "IND_00_21"
-silo = {at = [[-22, -22], [12, -21]]}
 
 [IND_00_24]
 ground = "cobbles"

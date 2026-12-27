@@ -412,45 +412,52 @@ roof = {kind = "shed", side = "front", high = 9}
 [COM_05_12]
 ground = "cobbles"
 cypress = {at = [[-20, 31], [14, 30]], high = 15, paint = "beech"}
-core = {at = [0, -1], wide = 51, high = 13, paint = "dark"}
 dish = {at = [18, -17], foot = 37, wide = 5}
+vent = {at = [-19, -10], foot = 37, wide = 11, high = 3}
 
 [COM_05_12.paints]
 cobbles = [110, 110, 105]
 wall = [195, 130, 105]
 deck = [68, 68, 74]
 silver = [215, 208, 205]
-dark = [80, 72, 60]
-glass = "grey"
+glass = [95, 108, 102]
 
 [COM_05_12.piers]
 kind = "block"
-at = [[-24, 24], [-3, 24], [12, 24], [25, 24], "right", "back right"]
+at = [[-24, 24], [-3, 24], [12, 24], [24, 24], "right", "back right"]
 wide = 8
 deep = 8
 high = 13
 paint = "wall"
 
+# Round a yard at the back.
 [COM_05_12.house]
-at = [0, -1]
-wide = 56
-deep = 58
+at = [-0.5, 5.5]
+wide = 25
+deep = 45
 foot = 13
 storeys = 2
 storey = 12
 deck = "deck"
-windows = {faces = 4, wide = 12, low = 1, high = 11, lit = 0.3, reveal = "black"}
-windows_ledge = {front = 1, wide = 56, low = -1, high = 1, paint = "silver"}
-balconies = {front = 1, wide = 56, out = 1, low = 1, high = 5, apart = 3, paint = "iron"}
-windows_sides.right = [8, 28, 48]
-windows_sides.left = 3
-windows_sides.wide = 7
-windows_sides.low = 3
-windows_sides.high = 10
-windows_sides.rim = "iron"
-windows_sides.lit = 0.3
-parapet = {paint = "black", high = 2}
-hut = {at = [-15, -10], wide = 13, deep = 21, high = 8, paint = "deck"}
+windows = {front = 2, wide = 9, low = 3, high = 11}
+windows_ledge = {front = 1, wide = 60, low = -2, high = 1, paint = "silver"}
+balconies = {front = 1, wide = 25, out = 1, low = 1, high = 6, apart = 2.5, paint = "iron"}
+stripe = {low = 11, floors = "top", paint = "black"}
+
+[COM_05_12.wing_left]
+like = "house"
+at = [-20.5, -1]
+wide = 15
+deep = 58
+windows = {front = 1}
+balconies = {wide = 15}
+windows_sides = {sides = [6.5, 26, 45.5], wide = 9, low = 2, high = 9, reveal = "black"}
+
+[COM_05_12.wing_right]
+like = "wing_left"
+at = [20, -1]
+wide = 16
+balconies = {wide = 16}
 
 [COM_05_13]
 ground = "cobbles"

@@ -213,70 +213,28 @@ windows = {faces = 4, wide = 6, low = 4, high = 13, rim = "wine"}
 roof = {kind = "flat", eaves = 2}
 
 [COM_07_06]
-ground = "asphalt"
-hedge = {kind = "shrub", at = [31, -20], wide = 3, deep = 24, high = 6, paint = "hedge"}
+like = "COM_07_22"
+cypress = false
 porch = {kind = "slab", at = [10, 8], wide = 12, foot = 13, high = 2, paint = "slabs"}
+porch_posts = {kind = "post", at = [[6, 12], [14, 12], [14, 4]], wide = 1.6, high = 13, paint = "white"}
 beds = {kind = "block", at = [[2, 25], [23, 4], [24, 24]], wide = 10, high = 2, paint = "white"}
-bush = {at = [[2, 25], [23, 4], [24, 24]], foot = 2, wide = 8, high = 7, paint = "leaves"}
-
-[COM_07_06.paints]
-asphalt = [70, 70, 70]
-wall = [245, 245, 245]
-brick = [150, 88, 66]
-deck = [135, 118, 95]
-leaves = [80, 150, 45]
-hedge = [70, 125, 40]
-
-[COM_07_06.porch_posts]
-kind = "post"
-at = [[6, 12], [14, 12], [14, 4]]
-wide = 1.6
-high = 13
-paint = "white"
+bush = {at = [[2, 25], [23, 4], [24, 24]], foot = 2, wide = 8, high = 7, paint = "beech"}
+stairs = {storeys = 2}
+hut = {high = 26}
 
 [COM_07_06.house]
-at = [-19, -1]
-wide = 26
-deep = 61
-high = 18
-deck = "deck"
-windows.front = [6, 14]
-windows.right = [5, 12, 19, 26]
-windows.left = 7
-windows.back = 2
-windows.wide = 4
-windows.low = 5
-windows.high = 15
-windows.panes = 2
-windows.rim = "black"
-windows_brick = {right = [8, 16, 23], wide = 2, low = 5, high = 15, paint = "brick"}
-parapet = {paint = "wall"}
+storeys = 1
+windows = {floors = "ground"}
+windows_brick = {floors = "ground"}
+windows_right = {floors = "ground"}
+door = false
+door_garage = false
 
 [COM_07_06.wing]
-at = [12, -19]
-wide = 36
-deep = 26
-high = 18
-deck = "deck"
-windows = {front = [20, 26, 32], back = 4, wide = 4, low = 5, high = 15, panes = 2, rim = "black"}
-parapet = {paint = "wall"}
-
-[COM_07_06.tower]
-at = [1, -4]
-wide = 14
-deep = 10
-high = 37
-deck = "deck"
-windows = {faces = 1, wide = 7, low = 6, high = 33, paint = "brick"}
-windows_sides.front = [2]
-windows_sides.right = [3, 7]
-windows_sides.left = [3, 7]
-windows_sides.wide = 3
-windows_sides.low = 3
-windows_sides.high = 33
-windows_sides.panes = 1
-windows_sides.posts = "black"
-parapet = {paint = "wall"}
+storeys = 1
+windows = {floors = "ground"}
+windows_sign = false
+door = false
 
 [COM_07_09]
 vent = {at = [-5, -18], wide = 11, high = 4, on = "house"}
@@ -505,27 +463,10 @@ paint = "tan"
 deck = "deck"
 
 [COM_07_16]
-like = "COM_07_06"
-porch = false
-porch_posts = false
-beds = false
-bush = false
-cypress = {at = [[29, 11], [9, 29], [27, 27]], high = 41, paint = "beech"}
-wing = {storeys = 3, storey = 14.5, high = 44, windows = {low = 3, high = 13}}
-tower = {high = 52, windows = {high = 48}, windows_sides = {high = 48}}
-
-[COM_07_16.house]
-high = 31
-windows = {front = false, right = [5, 12, 19, 26], low = 19, high = 28}
-windows_low.left = 7
-windows_low.right = [5, 12, 19, 26]
-windows_low.wide = 4
-windows_low.low = 4
-windows_low.high = 14
-windows_low.panes = 2
-windows_low.rim = "black"
-windows_brick = {low = 4, high = 28}
-door = {front = [5], wide = 4, high = 11, paint = "brick"}
+like = "COM_06_26"
+house = {storeys = 2}
+wing = {storeys = 3, windows_sign = false}
+stairs = {storeys = 3}
 
 [COM_07_17]
 like = "COM_06_17"
@@ -716,60 +657,7 @@ at = [[-25, 21], [-12, 22], [0, 22], [13, 22], [25, 21]]
 paints = ["yellow", "teal", "steel", "wall", "red"]
 
 [COM_07_22]
-ground = "asphalt"
-cypress = {at = [[11, 30], [29, 30], [30, 12]], high = 38, paint = "beech"}
-hedge = {kind = "shrub", at = [30, -18], wide = 3, deep = 32, high = 7, paint = "hedge"}
-
-[COM_07_22.paints]
-asphalt = [70, 70, 70]
-wall = [245, 245, 245]
-brick = [150, 88, 66]
-deck = [130, 115, 92]
-hedge = [60, 95, 35]
-teal = [40, 150, 160]
-red = [150, 30, 40]
-
-[COM_07_22.wing]
-at = [-21, 7]
-wide = 27
-deep = 37
-storeys = 4
-storey = 14.5
-deck = "deck"
-windows.right = 4
-windows.left = 4
-windows.wide = 6
-windows.low = 1
-windows.high = 12
-windows.rim = "brick"
-windows.floors = "upper"
-windows.lit = 0.3
-windows_front.front = [5, 11]
-windows_front.back = [16, 22]
-windows_front.wide = 5
-windows_front.low = 1
-windows_front.high = 12
-windows_front.floors = "upper"
-windows_front.lit = 0.3
-door = {front = [4], paint = "red"}
-
-[COM_07_22.house]
-at = [-4, -22]
-wide = 61
-deep = 25
-storeys = 4
-storey = 14.5
-deck = "deck"
-windows = {front = [46, 56], back = 5, wide = 6, low = 1, high = 12, floors = "upper", lit = 0.3}
-windows_low = {front = [51], wide = 17, low = 0, high = 12, paint = "iron", floors = "ground"}
-windows_sign = {right = [10, 14, 18], wide = 2, low = 1, high = 9, paint = "teal", floors = [2]}
-hut = {at = [3, 2], wide = 22, deep = 12, high = 11, paint = "stone"}
-
-[COM_07_22.tower]
-at = [-1, -6]
-wide = 14
-deep = 10
-high = 76
-deck = "deck"
-windows = {front = 1, wide = 8, low = 16, high = 76, paint = "brick"}
-windows_sides = {front = [2], sides = 2, wide = 3, low = 14, high = 74, panes = 1, lit = 0.3}
+like = "COM_06_26"
+wing = {storeys = 4}
+stairs = {storeys = 5}
+hut = {kind = "body", at = [-6, -15.5], wide = 20, deep = 23, high = 69, deck = "deck"}
