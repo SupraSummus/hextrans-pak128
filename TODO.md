@@ -62,6 +62,18 @@ the skylight of `IND_10_17` and `IND_10_18` is a saw-tooth,
 and the parapet of `COM_01_47` is pierced between its pillars.
 Each is a thing of its own; next move: the panels, which show most.
 
+**The larger buildings still differ from pak128 in single things.**
+Contact sheets of the factories, stations, attractions and the rest
+showed walls that are too even or whose stones are too large
+(`bakery`, `textile_factory`, the brick of `Glass_factory`, `sheep_farm`),
+wrong paint (the chimneys and roofs of `waste_incinerator_kraftwerk`,
+the front roof of `meat_packing_plant`, the pale roof of `old_powerplant`,
+the too bright barn of `Corn_Farm`, the pale ground of `Saegewerk`),
+and parts that are missing or too small (the ribs of the solar dishes
+and troughs, the solar panes of the `Airport1990` offices,
+the sheen of the tanks of `Raffinerie`).
+Next move: the walls, by one rule in `tools/threed/laid.py` as the roofs.
+
 **Private cars were seen in a game only by a trick.**
 `tools.ingame_check --place cars` sets them on a road,
 but the engine's `-flatmap`, which makes its map, starts from bare settings
