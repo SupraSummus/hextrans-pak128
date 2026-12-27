@@ -63,7 +63,7 @@ like = "CST_Interliner_S55"
 [CST_Interliner_E55_Rear]
 like = "CST_Interliner_S55_Rear"
 paints.tip = [255, 255, 0]
-body.pole = {at = 19, to = -5.5, top = 23.8, apart = 4, paint = "black", tip = "tip"}
+body.pole = {at = 19, to = -5.5, top = 23.8, apart = 3, paint = "black", tip = "tip"}
 
 [CST_Stateliner]
 wide = 11
@@ -133,11 +133,11 @@ screen_back = {ends = "tail", wide = 7, low = 6, high = 11, paint = "frame"}
 screen_text = {ends = "nose", wide = 6, low = 10.4, high = 11.4, paint = "text"}
 lamps = {low = 2, apart = 9, front = "yellow", back = "red"}
 vents = {at = [-13, 13], long = 12, wide = 7, high = 0.6, paint = "gear"}
-pole = {at = -6, to = -30.5, top = 26.5, apart = 4, paint = "pole"}
+pole = {at = -6, to = -30.5, top = 26.5, apart = 3, paint = "pole"}
 
 [Irisbus_Cristalis_ETB18_front]
 like = "Irisbus_Cristalis_ETB12"
-paints = {arc = false, bellows = [136, 136, 136]}
+paints = {arc = false, bellows = [180, 180, 180]}
 wheels.at = [-10, 12]
 
 [Irisbus_Cristalis_ETB18_front.body]
@@ -148,14 +148,14 @@ stripe_arc = false
 windows = {n = 5, from = -14, to = 19}
 doors.at = [0.5, 17]
 screen_back = false
-gangway = {ends = "tail", long = 3, wide = 10.6, low = 0.6, high = 13.6, paint = "bellows"}
+gangway = {ends = "tail", long = 3, wide = 10.6, low = 0.6, high = 13.6, paint = "bellows", folds = 2}
 lamps.back = false
 vents = {at = [-10, 16], long = 7}
 pole = false
 
 [Irisbus_Cristalis_ETB18_rear]
 like = "Irisbus_Cristalis_ETB12"
-paints = {arc = false, text = false, bellows = [136, 136, 136]}
+paints = {arc = false, text = false, bellows = [180, 180, 180]}
 wheels.at = [1]
 
 [Irisbus_Cristalis_ETB18_rear.body]
@@ -169,7 +169,7 @@ windows = {n = 4, from = -8, to = 23, wide = 7}
 doors.at = [-5.5, 13.5]
 screen = false
 screen_text = false
-gangway = {ends = "nose", long = 3, wide = 10.6, low = 0.6, high = 13.6, paint = "bellows"}
+gangway = {ends = "nose", long = 3, wide = 10.6, low = 0.6, high = 13.6, paint = "bellows", folds = 2}
 lamps.front = false
 vents = {at = [5], long = 13}
 pole = {at = 11, to = -13.5}
@@ -249,7 +249,7 @@ lamps = {low = 2, apart = 9, front = "yellow", back = "red"}
 
 [Man_Lions_City_G_front]
 like = "Man_Lions_City"
-paints = {pale = [217, 217, 217], sill = [76, 76, 76], bellows = [136, 136, 136]}
+paints = {pale = [217, 217, 217], sill = [76, 76, 76], bellows = [180, 180, 180]}
 wheels.at = [-13, 14]
 
 [Man_Lions_City_G_front.body]
@@ -261,7 +261,7 @@ windows = {n = 6, from = -16, to = 23, wide = 5.6}
 windows_end = false
 doors.at = [-6.5, 21.5]
 screen.ends = "nose"
-gangway = {ends = "tail", long = 3, wide = 10.6, low = 1, high = 12.6, paint = "bellows"}
+gangway = {ends = "tail", long = 3, wide = 10.6, low = 1, high = 12.6, paint = "bellows", folds = 2}
 lamps.back = false
 
 [Man_Lions_City_G_back]
@@ -400,8 +400,7 @@ stripe_light = {low = 6, high = 7}
 stripe_band = {from = -6, low = 11}
 windows = {from = -4, to = 18, wide = 4.6, low = 7, high = 11}
 doors = {at = [16], wide = 4, high = 11, pane = false, paint = "pane"}
-screen = {low = 6, high = 11}
-screen_post = {wide = 1, low = 6, high = 11, paint = "wall"}
+screen = {low = 6, high = 11, post = "wall"}
 vents = {at = [5.5], long = 3, wide = 5, high = 0.3, paint = "pod"}
 
 [Evil-Jitluen_67_Minibus]
