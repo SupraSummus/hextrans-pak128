@@ -91,19 +91,20 @@ def glazed(model, side, wall, at, w, z0, z1, *, cols=2, rows=4, glass=SOME,
 
 
 def windows(model, side, wall, at, top, *, cellar=True, low=True,
-            third=True):
+            third=True, glass=SOME):
     """A cream strip of windows, one over another, at each of `at`."""
     on_wall(model, FR, side, wall, at, 0.135, BAND if low else 0.62, 0.9,
             CREAM, 0.008)
     for z0, z1 in (LOW, HIGH)[0 if low else 1:]:
-        glazed(model, side, wall, at, 0.1, z0, z1)
+        glazed(model, side, wall, at, 0.1, z0, z1, glass=glass)
     if cellar:
         glazed(model, side, wall, at, 0.085, 0.03, 0.16, rows=3, glass=NIGHT,
                frame=shade(ASHLAR, 1.12))
     if top > 1 and third:
         on_wall(model, FR, side, wall, at, 0.17, THIRD[0] - 0.03, top - 0.04,
                 CREAM, 0.008)
-        glazed(model, side, wall, at, 0.14, *THIRD, cols=3, rows=3)
+        glazed(model, side, wall, at, 0.14, *THIRD, cols=3, rows=3,
+               glass=glass)
 
 
 # --- Roofs --------------------------------------------------------------------
@@ -156,7 +157,7 @@ SCROLL = ((1.05, -0.12), (1.05, 0.03), (0.93, 0.07), (0.82, 0.24),
           (0.24, 0.86), (0.1, 0.94), (0.04, 1.08))
 
 
-def scrolled_gable(model, f, half, eave):
+def scrolled_gable(model, f, half, eave, glass):
     """The curved gable at the end `s = 0` of `f`, a pair of windows and
     two brick panels in it."""
     rise = PITCH * half
@@ -177,13 +178,13 @@ def scrolled_gable(model, f, half, eave):
     for d in (-1, 1):
         panel(d * 0.47 * half, 0.2 * half, 0.16, 0.34, BRICK, 0.004)
         panel(d * 0.13 * half, 0.2 * half, 0.16, 0.54, IVORY, 0.004)
-        panel(d * 0.13 * half, 0.12 * half, 0.19, 0.5, WINDOW_GREY, 0.008)
+        panel(d * 0.13 * half, 0.12 * half, 0.19, 0.5, glass, 0.008)
 
 
-def end_gable(model, side, wall, mid, half, eave):
+def end_gable(model, side, wall, mid, half, eave, glass=WINDOW_GREY):
     turn = {"s": 0, "back p": 90, "back s": 180, "p": -90}[side]
     at = (wall, mid) if side.endswith("s") else (mid, wall)
-    scrolled_gable(model, along(FR, *at, turn), half, eave)
+    scrolled_gable(model, along(FR, *at, turn), half, eave, glass)
 
 
 # --- The portal ---------------------------------------------------------------
@@ -191,7 +192,7 @@ def end_gable(model, side, wall, mid, half, eave):
 BAY = (-0.887, -0.327)          # from P1
 
 
-def portal(model, s1, p1, eave):
+def portal(model, s1, p1, eave, *, glass=SOME, attic=WINDOW_GREY):
     """A bay before the front with the great door, a balcony over it, a
     gable of its own, and the terrace with its two flights of steps."""
     a, b = p1 + BAY[0], p1 + BAY[1]
@@ -219,7 +220,7 @@ def portal(model, s1, p1, eave):
         on_wall(model, FR, "s", face, (mid,), 0.24, z0 - 0.02, z1 + 0.03,
                 CREAM, 0.006)
         glazed(model, "s", face, [mid + d for d in (-0.075, 0.0, 0.075)],
-               0.066, z0, z1, cols=1)
+               0.066, z0, z1, cols=1, glass=glass)
     for z0, z1, w in ((eave - 0.03, eave, 0.014),
                       *(((*LEDGE, 0.01),) if eave > 1 else ())):
         add_block(model, FR, s1, face + w, a - w, b + w, z0, z1, CREAM)
@@ -228,7 +229,7 @@ def portal(model, s1, p1, eave):
                       (s1 - 0.29, mid + d * half, eave),
                       (s1 - 0.29, mid, eave + PITCH * half),
                       (face, mid, eave + PITCH * half)])
-    end_gable(model, "s", face, mid, half, eave)
+    end_gable(model, "s", face, mid, half, eave, attic)
     terrace(model, face, a, b, s1)
 
 
@@ -272,7 +273,7 @@ def terrace(model, face, a, b, s1):
 SIDE = 0.377
 
 
-def tower(model, s1, p1, *, lift=0.0):
+def tower(model, s1, p1, *, lift=0.0, glass=SOME):
     """On the corner itself; that of the largest halls is taller by `lift`
     in its shaft and half as much in the octagon."""
     s0, p0, top = s1 - SIDE, p1 - SIDE, 1.89 + lift
@@ -300,7 +301,7 @@ def tower(model, s1, p1, *, lift=0.0):
             on_wall(model, FR, side, wall, (t,), w + 0.05, z0 - 0.03,
                     z1 + 0.03, CREAM, 0.006)
             glazed(model, side, wall, (t,), w, z0, z1, cols=cols,
-                   rows=3 if cols > 1 else 1)
+                   rows=3 if cols > 1 else 1, glass=glass)
         for d, z, h in ((0.0, top - 0.29, 0.09 + lift / 2),
                         (-0.1, top - 0.13, 0.09), (0.1, top - 0.13, 0.09)):
             on_wall(model, FR, side, wall, (t + d,), 0.045, z - 0.01 - lift / 2,
