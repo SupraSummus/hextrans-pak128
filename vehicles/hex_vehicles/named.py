@@ -48,6 +48,7 @@ LAYER = 0.01            # of paint, in pixels
 TOP = 99                # over any roof
 EAVES = 0.2             # of a roof over the walls
 VAULT = 0.5             # brighter, a slope to the sun
+REPOSE = 0.7            # how steep a heap lies
 UNDER = 0.35            # darker, what faces the ground
 # The wheels a monorail hangs from: under the middle of its beam, so that the
 # near edge of it hides their tops.
@@ -413,34 +414,52 @@ def shell(k, of=Shell):
 
 # --- What is no shell --------------------------------------------------------
 
+def heap(paint, s0, s1, wide, low, high, full):
+    """Of what is poured between boards `high`: level if `full` is a height,
+    and if it is "heaped" it slopes up from all of them."""
+    if full != "heaped":
+        return [box(paint, s0, s1, wide, low, full)]
+    half = wide / 2
+    cuts = [(s, wide, high - 1, high + rise) for s, rise in (
+        (s0, 0), (s0 + half, REPOSE * half), (s1 - half, REPOSE * half),
+        (s1, 0))]
+    return [hull(paint, *pair, arch=1.0) for pair in zip(cuts, cuts[1:])]
+
+
 def bed(k):
     """Open on top: four boards `rim` thick round a `floor`, their `inside`
-    in its paint if not said, and `full` so high of a heap of the goods it
-    carries, or with milk of churns."""
+    in its paint if not said, and `full` so high, or "heaped", of the goods
+    it carries, or with milk of churns.  Boards of one paint on both sides
+    have their ribs on both."""
     own, rim = Shell(k), k.get("rim", 1)
     s0, s1, low, high = own.s0, own.s1, own.low, k["high"]
     inner = k["wide"] - 2 * rim
+    inside = k.get("inside", k.get("floor", k["paint"]))
     out = [box(k["paint"], s0, s1, rim, low, high,
                p=(k["wide"] - rim) / 2),
            *(box(k["paint"], a, a + rim, inner, low, high)
              for a in (s0, s1 - rim)),
            box(k.get("floor", k["paint"]), s0, s1, inner, low, low + 1),
            # one sees the inside of the far boards in their shade
-           *(box(k.get("inside", k.get("floor", k["paint"])), a, b, wide,
-                 low, high - 0.4, p=p) for a, b, wide, p in (
+           *(box(inside, a, b, wide, low, high - 0.4, p=p)
+             for a, b, wide, p in (
                (s0 + rim, s1 - rim, 0.1, inner / 2 - 0.05),
                (s0 + rim, s0 + rim + 0.1, inner, 0),
                (s1 - rim - 0.1, s1 - rim, inner, 0)))]
     if "full" in k and k["goods"] in LOADS:
-        out.append(hull(f"load {k['goods']}",
-                        (s0 + rim, inner, low + 1, k["full"]),
-                        (s1 - rim, inner, low + 1, k["full"]), top=0.7))
+        out += heap(f"load {k['goods']}", s0 + rim, s1 - rim, inner,
+                    low + 1, high, k["full"])
     if "full" in k and k["goods"] == "milk":
         out += milk_churns(k | {"from": s0 + rim, "to": s1 - rim,
                                 "wide": inner, "low": low + 1})
     # on its flanks only, as a coat round it would close it
-    return out + [[paint, [a, 1, *za], [b, 1, *zb], {"p": w / 2 - 0.5}]
-                  for paint, (a, w, *za), (b, _, *zb), *_ in fittings(own)]
+    for paint, (a, w, *za), (b, _, *zb), *_ in fittings(own):
+        out.append([paint, [a, 1, *za], [b, 1, *zb], {"p": w / 2 - 0.5}])
+        if inside == k["paint"] and w >= k["wide"]:
+            out.append([paint, [max(a, s0 + rim), 0.2, *za],
+                        [min(b, s1 - rim), 0.2, *zb],
+                        {"p": (inner - w + k["wide"]) / 2 - 0.1}])
+    return out
 
 
 def globes(k):

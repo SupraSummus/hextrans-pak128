@@ -235,7 +235,7 @@ to = 20
 paints = {body = [8, 152, 32], dark = [14, 86, 12], roof = "blue 4", board = [226, 186, 2], edge = [115, 0, 3], inside = [115, 0, 3], pane = [192, 192, 192], iron = [70, 62, 62], hub = [180, 180, 180]}
 wheels = {at = [0.5, 17], high = 4.4}
 frame = {from = -6, to = 18, wide = 6, low = 2, high = 4, paint = "iron", lamps = {low = 3, apart = 6, back = "red"}}
-box = {kind = "bed", to = 8, low = 4, high = 7, paint = "board", floor = "inside", full = 8.4, stripe = {paint = "edge", low = 6.4, high = 7}}
+box = {kind = "bed", to = 8, low = 4, high = 7, paint = "board", floor = "inside", full = "heaped", stripe = {paint = "edge", low = 6.4, high = 7}}
 cab = {from = 8, to = 13, wide = 8, low = 3, high = 11.6, paint = "body", roof = "roof", eaves = 9.8, windows = {n = 1, from = 9, to = 12, wide = 3.4, low = 5.2, high = 9.4, paint = "pane"}, screen = {wide = 6.6, low = 5.2, high = 9.4, paint = "pane"}}
 bonnet = {from = 13, wide = 5, low = 3, high = 6.6, arch = 1, paint = "body", screen = {ends = "nose", wide = 3.4, low = 3, high = 6, paint = "dark"}, lamps = {low = 4.6, apart = 6, front = "white"}}
 guards = {from = 11, wide = 9, low = 3, high = 4.6, paint = "dark", nose = [3, 1, 0.5]}
@@ -251,7 +251,7 @@ to = 23
 paints = {cab = "blue 2", roof = "blue 3", light = "blue 4", iron = [40, 40, 40], box = [38, 42, 14], rib = [66, 76, 16], floor = [30, 26, 15], pane = [87, 101, 111], hub = "blue 2", tyre = [44, 44, 44], sack = [214, 170, 40]}
 wheels = {at = [-4, 17], high = 5, tyre = "tyre"}
 frame = {to = 21, wide = 7, low = 2, high = 4.6, paint = "iron", lamps = {low = 3, apart = 7, back = "red"}}
-box = {kind = "bed", to = 9, low = 4.4, high = 7.6, paint = "box", floor = "floor", full = 10, ribs = {n = 6, wide = 1, paint = "rib"}, stripe = {paint = "rib", low = 5.4, high = 6}, stripe_rim = {paint = "rib", low = 7, high = 7.6}}
+box = {kind = "bed", to = 9, low = 4.4, high = 7.6, paint = "box", floor = "floor", full = "heaped", ribs = {n = 6, wide = 1, paint = "rib"}, stripe = {paint = "rib", low = 5.4, high = 6}, stripe_rim = {paint = "rib", low = 7, high = 7.6}}
 cab = {from = 9, to = 15, wide = 9.4, low = 2.6, high = 9.6, paint = "cab", roof = "roof", eaves = 9, nose = [2, 0.96, 0.8], windows = {n = 1, from = 10, to = 14, wide = 4, low = 6.4, high = 8.6, paint = "pane"}, screen = {ends = "nose", wide = 7, low = 6.4, high = 8.8, paint = "pane"}}
 bonnet = {from = 15, to = 22, wide = 5.6, low = 2.6, high = 7.4, arch = 1.4, paint = "roof", nose = [2, 0.9, 0.86], stripe = {paint = "cab", low = 2.6, high = 5.4}, screen = {ends = "nose", wide = 3.4, low = 2.6, high = 6.4, paint = "iron"}}
 guards = {from = 13, wide = 10, low = 3.4, high = 5, paint = "cab", nose = [4, 1, 0.5], lamps = {low = 3.6, apart = 8, front = "white"}}
@@ -277,7 +277,7 @@ load_straps = {kind = "posts", at = [-16.5, -7.5], apart = 10.8, low = 5.4, high
 [Vitus-AVECO_Eurocargo_bulk_transporter]
 like = "Vitus-AVECO_Eurocargo_Bretter"
 paints = {box = [100, 46, 4], rim = [122, 58, 6]}
-box = {kind = "bed", high = 8.4, paint = "box", floor = "floor", inside = "box", full = 11, stripe = {paint = "rim", low = 7.6, high = 8.4}}
+box = {kind = "bed", high = 8.4, paint = "box", floor = "floor", inside = "box", full = "heaped", stripe = {paint = "rim", low = 7.6, high = 8.4}}
 load = false
 load_boards = false
 load_straps = false
@@ -307,7 +307,7 @@ to = 13
 paints = {box = "blue 4", rib = "blue 2", cab = "blue 5", light = "blue 7", sill = "blue 3", floor = [125, 125, 134], pane = [140, 140, 148], iron = [96, 96, 98], hub = [180, 180, 180]}
 wheels = {at = [-16, -10, 8], high = 4.6}
 frame = {to = 11, wide = 9, low = 1.6, high = 4.6, paint = "iron", lamps = {low = 3, apart = 9, back = "red"}}
-box = {kind = "bed", to = -2, low = 4.4, high = 10, paint = "box", floor = "floor", inside = "box", full = 11, ribs = {n = 5, wide = 1, paint = "rib"}, stripe = {paint = "rib", low = 7, high = 7.8}, stripe_rim = {paint = "rib", low = 9.2, high = 10}}
+box = {kind = "bed", to = -2, low = 4.4, high = 10, paint = "box", floor = "floor", inside = "box", full = "heaped", ribs = {n = 5, wide = 1, paint = "rib"}, stripe = {paint = "rib", low = 7, high = 7.8}, stripe_rim = {paint = "rib", low = 9.2, high = 10}}
 cab = {from = -2, to = 5, wide = 10.6, low = 3, high = 12.4, paint = "cab", roof = "light", eaves = 11.6, nose = [2, 0.9, 0.9], windows = {n = 1, from = 1, to = 4.4, wide = 3.4, low = 8, high = 11, paint = "pane"}, screen = {ends = "nose", wide = 8, low = 8, high = 10.8, paint = "pane"}}
 bonnet = {from = 5, wide = 7, low = 3, high = 9, arch = 1.6, paint = "light", nose = [2, 0.9, 0.86], screen = {ends = "nose", wide = 4, low = 4, high = 5.6, paint = "iron"}}
 guards = {from = 4, wide = 11, low = 3.4, high = 6, paint = "cab", nose = [4, 1, 0.6]}
@@ -315,7 +315,7 @@ bumper = {from = 12, wide = 10, low = 1.6, high = 3.6, paint = "sill", lamps = {
 
 [VSYS_Tatra_138_Grain]
 like = "VSYS_Tatra_138"
-box = {high = 12, full = 13, stripe_rim = {low = 11.2, high = 12}}
+box = {high = 12, full = "heaped", stripe_rim = {low = 11.2, high = 12}}
 
 [VSYS_Tatra_813_Clossus]
 wide = 12.6

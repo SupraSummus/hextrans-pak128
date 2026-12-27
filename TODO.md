@@ -73,13 +73,6 @@ and beside the narrowest roads and in some bends on the kerb.
 Next move: let `-flatmap` in the engine's `simmain.cc` take the value over,
 and look at the lane in the bends there.
 
-**Lorries fit their drawings worst of the larger land groups.**
-An empty bulk bed shows some five rows of its inside from above,
-where pak128 drew one or two,
-and in about 21 of 86 lorries the top stands a pixel higher than drawn.
-Next move: compare the depth of `bed` in `specs/lorries*.toml`
-with the side views, for all lorries at once.
-
 **The houses of ships are flatter than drawn.**
 pak128 set dark decks and lit walls side by side,
 and painted the sunny side of a hull and a fin paler towards the top;
