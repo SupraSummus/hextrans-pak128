@@ -171,7 +171,8 @@ def post_sign(model, f: Frame, p):
     """The horn, facing the road from between two poles."""
     for q in (-0.09, 0.09):
         pole(model, f, 0.55, p + q, 0.42, (204, 190, 182))
-    flag(model, along(f, 0.55, p, 90), -0.076, 0.076, 0.0, 0.3, SUN, HORN)
+    flag(model, along(f, 0.55, p, 90), -0.076, 0.076, 0.0, 0.3, LAMP_YELLOW,
+         HORN)
 
 
 def shelter(model, f: Frame, kind):
