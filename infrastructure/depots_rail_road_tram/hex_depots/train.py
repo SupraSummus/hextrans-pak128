@@ -178,11 +178,13 @@ def roof(model, fr: Frame):
                   IRON)
         add_block(model, fr, *sorted((edge, edge + 0.024 * sign)), c, d,
                   slope(edge) + lift * 0.45, slope(edge) + lift * 0.75, BLUE)
-        for p in (c, d):
-            add_face(model, [fr.world(s, p, z) for s, z in (
-                (edge, slope(edge)), (0.0, RIDGE), (0.0, RIDGE + lift),
-                (edge, slope(edge) + lift))], IRON,
-                outward=fr.world(0, 0, 0.4))
+        for p, out in ((c, -0.01), (d, 0.01)):
+            for lo, hi, off, colour in ((0.0, 1.0, 0.0, IRON),
+                                        (0.45, 0.75, out, BLUE)):
+                add_face(model, [fr.world(s, p + off, slope(s) + lift * z)
+                                 for s, z in ((edge, lo), (0.0, lo),
+                                              (0.0, hi), (edge, hi))],
+                         colour, outward=fr.world(0, 0, 0.4))
     add_block(model, fr, -0.125, -0.095, 0.115, 0.145, 0.6, 0.77, FRAME)
 
 
