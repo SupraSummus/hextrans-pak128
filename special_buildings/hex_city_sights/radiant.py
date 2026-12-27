@@ -8,7 +8,7 @@ import numpy as np
 
 from tools.threed.building_kit import ground
 from tools.threed.hex_synth import hash_noise01
-from tools.threed.laid import gravel
+from tools.threed.laid import concrete, gravel
 from tools.threed.panes import SomeLit
 from tools.threed.plot import box, palings, plate
 from tools.threed.props import (
@@ -47,18 +47,20 @@ UNIT = 0.346
 LIT = 0.2      # the share of the flats where somebody is in
 
 
-def loggias(t):
-    """The facade: loggias `t` wide, a coloured wall in each."""
-    paints = np.array(((236, 78, 84), (20, 150, 190), (214, 208, 250),
-                       (250, 242, 190), (250, 242, 190), (232, 236, 24),
-                       (30, 176, 84), (250, 160, 104), (252, 252, 252)), float)
+def loggias(t, high=UNIT, first=0):
+    """The facade: loggias `t` wide, a coloured wall in each, over and over
+    every `high`.  Of the 22 rows of a unit it leaves out the `first`."""
+    paints = 1.3 * np.array((
+        (236, 78, 84), (20, 150, 190), (214, 208, 250), (250, 242, 190),
+        (250, 242, 190), (232, 236, 24), (30, 176, 84), (250, 160, 104),
+        (252, 252, 252)), float)
 
     def shader(wx, wy, sx, sy, wz):
         s, p = HOUSE.local(wx, wy)
         a = (s + p + 9.03) / t
-        b = (TOP + 9 * UNIT - wz) / UNIT
+        b = (TOP + 20 * high - wz) / high
         ia, ib = np.floor(a), np.floor(b)
-        x, y = (a - ia) * t / 0.155 * 8, (b - ib) * 22
+        x, y = (a - ia) * t / 0.155 * 8, first + (b - ib) * (22 - first)
         single = y >= 13
         n = hash_noise01((ia % 997).astype(np.uint32),
                          (2 * ib + single).astype(np.uint32) % 997)
@@ -109,7 +111,7 @@ def house(model):
                    rect(c, d, P1 - 0.16, P1), FOOT, CONCRETE)
     add_block(model, fr, S0, S1, P0, P1, FOOT, TOP, PALE,
               side_shader=loggias(0.155), side_color=PALE)
-    end = loggias(0.2225)
+    end = loggias(0.2225, 0.134, first=15)      # single storeys only
     for shader, a, b in ((end, P0 - 0.01, P0), (blank, P1, P1 + 0.015)):
         add_block(model, fr, S0, S1, a, b, FOOT, TOP, CONCRETE,
                   side_shader=shader)
@@ -143,9 +145,9 @@ def terrace(model):
     add_block(model, fr, S0, S1, P0, P1, TOP, z, PALE, top_shader=deck)
     ring_solid(model, fr, rect(-0.44, 0.27, 0.9, 1.7), z,
                rect(-0.44, 0.27, 0.9, 1.7), z + 0.006, (180, 172, 164))
-    o, t = 0.02, 0.03
-    for a in ((S0 - o, S1 + o, P0 - o, P0 + t), (S0 - o, S1 + o, P1 - t, P1 + o),
-              (S0 - o, S0 + t, P0, P1), (S1 - t, S1 + o, P0, P1)):
+    t = 0.02        # of the parapet
+    for a in ((S0 - t, S1 + t, P0 - t, P0), (S0 - t, S1 + t, P1, P1 + t),
+              (S0 - t, S0, P0, P1), (S1, S1 + t, P0, P1)):
         add_block(model, fr, *a, TOP, RIM, (226, 222, 214), side_color=PALE)
     black = (32, 32, 34)
     add_block(model, fr, -0.43, 0.12, -1.22, 0.28, z, z + 0.12, black,
@@ -154,8 +156,9 @@ def terrace(model):
     # White between the strips of glass at the back and the ends.
     plate(model, fr, "back s", -0.43, box(-0.75, -0.5, z, z + 0.12), WHITE)
     plate(model, fr, "back p", 0.28, box(-0.2, 0.12, z, z + 0.12), (150, 146, 142))
-    add_block(model, fr, -0.47, 0.16, -1.26, 0.32, z + 0.12, z + 0.15, WHITE,
-              top_shader=gravel(fr, (112, 112, 112)))
+    add_block(model, fr, -0.47, 0.16, -1.26, 0.32, z + 0.12, z + 0.15, PALE)
+    add_block(model, fr, -0.45, 0.14, -1.24, 0.3, z + 0.15, z + 0.152,
+              (118, 118, 118), top_shader=concrete(fr, (118, 118, 118)))
     # A ramp from the gymnasium's roof.
     ring = [(-0.4, 0.32), (-0.2, 0.32), (-0.2, 0.68), (-0.4, 0.68)]
     ring_solid(model, fr, ring, z, [(-0.4, 0.32), (-0.2, 0.32), (-0.2, 0.4),
@@ -182,7 +185,7 @@ def terrace(model):
                     (46, 46, 48), n=10)
     add_prism(model, fr, [(-0.02 + 1.25 * (s + 0.02), p) for s, p in
                           ngon(-0.02, -1.5, 0.1, 14)], z, z + 0.008,
-              (244, 170, 110), side_color=(160, 80, 60))
+              (212, 156, 118), side_color=(150, 90, 76))
     add_block(model, fr, 0.14, 0.22, -1.32, -1.2, z, z + 0.09, (190, 170, 160))
     person(model, fr, 0.16, -1.48, k=5, z=z)
 

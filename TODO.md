@@ -59,14 +59,12 @@ Next move: see how many houses have such a corner before giving it a word.
 A body in `cityhouses/bodies.py` may have a hollow plan, but only of flat walls.
 Next move: see whether another house has one too before giving it a word.
 
-**Some larger buildings are plainer than pak128's.**
-Seen beside its drawings, these stand out most:
-the red-brick town halls `01_CITY` to `05_CITY`
-(stepped gables, a loggia, an arched door),
-`steel_mill`, `Moebelhaus`, `shopping_mall`, `radiant_house`, `CUR_01_128_JH`,
-the raised roof at the back of `TramDepot`,
-and the narrow stone pillars at both ends of a pier of `road_055_bridge`.
-Next move: the town halls first, which are five.
+**The track shows behind `TramDepot`.**
+In the game the dead end it stands on runs on past its back wall,
+beside the lower wing, for a few pixels.
+The outline is pak128's, so the wing should not grow to hide it.
+Next move: see whether other depots do the same,
+and if so end the track of a depot tile earlier or set them further back.
 
 **Private cars were seen in a game only by a trick.**
 `tools.ingame_check --place cars` sets them on a road,

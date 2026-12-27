@@ -14,13 +14,13 @@ from tools.threed.building_kit import ground
 from tools.threed.factory_kit import lattice_tower
 from tools.threed.panes import SomeLit, pane
 from tools.threed.plot import (
-    box, gabled, ladder, lathe, limb, on_wall, plate, rod)
+    box, gabled, ladder, lathe, limb, on_wall, plate, railing, rod)
 from tools.threed.props import (
     along, pile, rect, shade, shrub, street_lamp, turned_frame, wheels)
 from tools.threed.render import LIT, Model
 from tools.threed.solids import (
     add_block, add_face, add_frustum, add_solid, add_spheroid)
-from tools.threed.special_colours import LAMP_YELLOW, WINDOW_LILAC
+from tools.threed.special_colours import LAMP_RED, WINDOW_LILAC
 from tools.threed.textures import mesh, sheeting, weathered, yard
 from tools.threed.trees import tree
 
@@ -280,10 +280,10 @@ def coat(s, p, n=14, h=0.2, base=PLATE):
 
 
 def bin_(model, s, p):
-    """A bin of plates within grey ribs under a domed lid."""
-    r, h = 0.245, 0.93
+    """A bin of plates within grey ribs, railings round its low lid."""
+    r, h, rust = 0.245, 0.93, (182, 128, 124)
     add_frustum(model, FR, s, p, r, r, 0, h, PLATE, n=20,
-                side_shader=coat(s, p, 20, 0.11, (182, 128, 124)))
+                side_shader=coat(s, p, 20, 0.11, rust))
     for k in range(8):
         a = math.pi * k / 4 + 0.2
         c, d = s + r * math.cos(a), p + r * math.sin(a)
@@ -292,13 +292,13 @@ def bin_(model, s, p):
         z = h * k / 6
         add_frustum(model, FR, s, p, r * 1.02, r * 1.02, z - 0.008, z + 0.008,
                     IRON, n=20)
-    lathe(model, FR, s, p, [(h, r * 1.08, IRON), (h + 0.02, r * 1.08, PLATE),
-                            (h + 0.09, r * 1.04, IRON),
-                            (h + 0.11, r * 1.0, PLATE),
-                            (h + 0.2, r * 0.8, PLATE), (h + 0.27, r * 0.5, PLATE),
-                            (h + 0.31, r * 0.16, PLATE)],
-          side_shader=coat(s, p, 20, 9.0))
-    knob(model, s, p, h + 0.34)
+    lathe(model, FR, s, p, [(h, r * 1.08, rust), (h + 0.05, r * 1.08, rust),
+                            (h + 0.05, r, rust), (h + 0.12, r * 0.86, rust),
+                            (h + 0.18, r * 0.6, rust),
+                            (h + 0.22, r * 0.2, rust)],
+          side_shader=coat(s, p, 20, 9.0, rust))
+    railing(model, FR, s, p, r * 1.08, h + 0.05, 0.07, IRON, n=18)
+    knob(model, s, p, h + 0.25)
 
 
 def knob(model, s, p, z, r=0.055):
@@ -308,27 +308,10 @@ def knob(model, s, p, z, r=0.055):
 
 
 def tube(model, points, r, colour=PLATE):
-    """A round pipe through `(s, p, z)` points, in eight facets, its
-    joints closed by balls."""
-    pts = [np.array(FR.world(*q)) for q in points]
-    n = 8
-    for a, b in zip(pts, pts[1:]):
-        d = (b - a) / math.sqrt(float(((b - a) ** 2).sum()))
-        side = np.array((d[1], -d[0], 0.0))
-        w = math.hypot(side[0], side[1])
-        side = side / w if w > 1e-6 else np.array((1.0, 0.0, 0.0))
-        up = np.array((side[1] * d[2] - side[2] * d[1],
-                       side[2] * d[0] - side[0] * d[2],
-                       side[0] * d[1] - side[1] * d[0]))
-        ring = [side * math.cos(2 * math.pi * k / n)
-                + up * math.sin(2 * math.pi * k / n) for k in range(n)]
-        for u, v in zip(ring, ring[1:] + ring[:1]):
-            add_face(model, [tuple(a + u * r), tuple(b + u * r),
-                             tuple(b + v * r), tuple(a + v * r)], colour,
-                     outward=tuple(a), normals=[tuple(u), tuple(u), tuple(v),
-                                                tuple(v)])
+    """A round pipe through `(s, p, z)` points, balls closing its joints."""
+    rod(model, FR, points, r, colour)
     for s, p, z in points[1:-1]:
-        add_spheroid(model, FR, s, p, z, r, colour)
+        add_spheroid(model, FR, s, p, z, 0.96 * r, colour)
 
 
 def platform(model, s, p, r, z, w=0.07):
@@ -368,13 +351,14 @@ def furnace(model):
     # The gas main comes down to the dust catcher.
     grey = (164, 158, 162)
     c, e = CATCHER
-    tube(model, [(s, p, top), (s - 0.05, p + 0.02, 2.9),
-                 (s - 0.12, p + 0.05, 2.98), (c + 0.18, e - 0.04, 2.36),
-                 (c + 0.03, e, 2.2), (c, e, 2.05), (c, e, 1.6)], 0.062, grey)
-    pink = (206, 120, 118)
-    tube(model, [(s - 0.12, p + 0.0, 2.92), (c + 0.3, e - 0.14, 2.52),
-                 (c - 0.02, e - 0.12, 2.4), (c - 0.12, e, 2.24),
-                 (c - 0.12, e, 1.8), (-1.75, 0.76, 1.35)], 0.022, pink)
+    down = [(s - 0.12, p + 0.05, 2.94), (s - 0.35, p + 0.12, 2.68),
+            (c + 0.25, e - 0.04, 2.42), (c + 0.06, e, 2.24), (c, e, 2.05)]
+    tube(model, smooth([(s, p, top), (s - 0.02, p + 0.01, 2.86), *down,
+                        (c, e, 1.6)]), 0.06, grey)
+    # A thin one rides on it and goes on to the stoves.
+    tube(model, smooth([(a - 0.04, b, z + 0.07) for a, b, z in down]
+                       + [(c - 0.1, e, 1.8), (-1.75, 0.76, 1.35)]), 0.024,
+         (226, 136, 132))
     # The gallery between the two.
     a, b = (s - 0.3, p + 0.08, 1.68), (c + 0.12, e - 0.04, 1.58)
     limb(model, FR, [a, b], 0.07, (170, 118, 108))
@@ -384,10 +368,10 @@ def furnace(model):
                              (b[0], b[1] + q, b[2] + up)], 0.014, IRON)
     ladder(model, FR, (s - 0.02, p + 0.27), (s - 0.2, p + 0.2), 1.25, 1.68, IRON)
     # The dust catcher on its legs.
-    for z0, z1, r0, r1 in ((0.36, 0.62, 0.1, 0.3), (0.62, 1.15, 0.31, 0.31),
-                           (1.15, 1.36, 0.31, 0.17), (1.36, 1.62, 0.165, 0.165)):
-        add_frustum(model, FR, c, e, r0, r1, z0, z1, PLATE, n=20,
-                    side_shader=coat(c, e))
+    lathe(model, FR, c, e, [(z, r, PLATE) for z, r in (
+        (0.38, 0.1), (0.48, 0.23), (0.6, 0.3), (0.72, 0.32), (1.14, 0.32),
+        (1.26, 0.29), (1.34, 0.23), (1.39, 0.165), (1.62, 0.165))],
+          side_shader=coat(c, e))
     add_frustum(model, FR, c, e, 0.165, 0.06, 1.62, 1.72, PLATE, n=16)
     platform(model, c, e, 0.165, 1.52, 0.05)
     for i, j in ((-1, -1), (1, -1), (1, 1), (-1, 1)):
@@ -432,7 +416,7 @@ def hoist(model):
     b = np.array((0.36, 0.9, 2.55))
     d = (b - a)[:2] / math.hypot(*(b - a)[:2])
     side = np.array((-d[1], d[0], 0.0)) * 0.1
-    red, dark = (88, 38, 38), (40, 30, 30)
+    red, dark, plate = (132, 48, 48), (40, 30, 30), (160, 116, 110)
     n = 18
     rails = [(lift, sign) for lift in (0.0, 0.24) for sign in (-1, 1)]
 
@@ -440,22 +424,23 @@ def hoist(model):
         q = a + (b - a) * t + side * sign
         return (q[0], q[1], q[2] + lift)
     for lift, sign in rails:
-        limb(model, FR, [at(0, lift, sign), at(1, lift, sign)], 0.024,
+        limb(model, FR, [at(0, lift, sign), at(1, lift, sign)], 0.016,
              red if lift else dark)
     for k in range(n):
         t, u = k / n, (k + 1) / n
         for sign in (-1, 1):
-            limb(model, FR, [at(t, 0, sign), at(t, 0.24, sign)], 0.014, dark)
-            limb(model, FR, [at(t, 0, sign), at(u, 0.24, sign)], 0.014, dark)
+            limb(model, FR, [at(t, 0, sign), at(t, 0.24, sign)], 0.01, dark)
+            limb(model, FR, [at(t, 0, sign), at(u, 0.24, sign)], 0.01, dark)
         for lift in (0.0, 0.24):
             limb(model, FR, [at(t, lift, -1), at(t, lift, 1)], 0.014, dark)
             limb(model, FR, [at(t, lift, -1), at(u, lift, 1)], 0.012, dark)
         if k % 3 == 1:
             for sign in (-1, 1):
                 q = at(t, 0.27, sign)
-                add_spheroid(model, FR, *q, 0.013, LAMP_YELLOW, material=LIT)
+                add_spheroid(model, FR, *q, 0.013, LAMP_RED, material=LIT)
     # What the lattice is too fine for: its sides and bed half closed.
-    for u, v, colour in (((0.0, -1), (0.24, -1), red), ((0.0, 1), (0.24, 1), red),
+    for u, v, colour in (((0.0, -1), (0.24, -1), plate),
+                         ((0.0, 1), (0.24, 1), plate),
                          ((0.0, -1), (0.0, 1), dark)):
         ring = [FR.world(*q) for q in (at(0, *u), at(1, *u), at(1, *v), at(0, *v))]
         for quad in (ring, ring[::-1]):
