@@ -7,13 +7,12 @@ import math
 import numpy as np
 
 from tools.threed.laid import (
-    blocks, bricks, hipped, slates, slope, tiles)
+    blocks, bricks, hipped, slates, slope, stones, tiles)
 from tools.threed.panes import SomeLit
 from tools.threed.plot import (
-    COBBLE, CORNERS, DARK_STONE, GOLD, LEAF, PLOT, RED, SETTS, TRUNK, WHITE,
-    arches, bays, bed_square, cobbled, gabled, lathe, limb, loft,
-    on_wall, palings, paved, plate, polished, pyramid, railing, rod, sashes,
-    slab, spire, viewer)
+    COBBLE, CORNERS, DARK_STONE, GOLD, LEAF, PLOT, RED, TRUNK, WHITE, arches,
+    bays, bed_square, cobbled, gabled, lathe, limb, loft, on_wall, palings,
+    paved, plate, polished, pyramid, railing, rod, sashes, slab, spire, viewer)
 from tools.threed.props import (
     along, fir, hedge, lantern, leafy, lean_to, palm, pitched, rect, shade,
     shrub)
@@ -308,7 +307,7 @@ def church_06(model, fr):
     white, dark = (250, 246, 240), (38, 31, 24)
     rib, door = shade(white, 1.12), (112, 66, 48)
     lawn = (104, 116, 48)
-    paved(model, fr, COBBLE, **SETTS, zones=[
+    paved(model, fr, COBBLE, laid=stones, zones=[
         (0.36, 0.6, -0.5, 0.6, lawn), (0.02, 0.36, -0.62, -0.5, lawn)])
     f = along(fr, -0.11, 0.0, -90)      # `s` towards the tower
     coat = streaked(f, render_coat(f, white), (110, 106, 98), length=0.4,
@@ -371,7 +370,7 @@ def st_peter(model, fr):
     lantern with a tall spire, a small one over the front."""
     white, brown = (320, 317, 313), (156, 92, 56)
     slate, dark = (56, 86, 108), (44, 34, 30)
-    paved(model, fr, COBBLE, **SETTS)
+    paved(model, fr, COBBLE, laid=stones)
 
     def coat(z, h=0.6):
         return windows(fr, white, dark, brown, t=0.19, z=z, w=0.24, h=h)
@@ -459,9 +458,9 @@ def st_benedict(model, fr):
     wall, copper = (240, 186, 104), (50, 104, 72)
     brick = (190, 112, 92)
     pale, glass = (252, 222, 160), (132, 128, 176)
-    paved(model, fr, COBBLE, **SETTS)
-    stones = bricks(fr, wall)
-    fill = windows(fr, stones, glass, pale, t=0.17, z=0.3, w=0.2, h=0.5)
+    paved(model, fr, COBBLE, laid=stones)
+    sandstone = bricks(fr, wall)
+    fill = windows(fr, sandstone, glass, pale, t=0.17, z=0.3, w=0.2, h=0.5)
     gabled(model, fr, -0.42, 0.08, -0.58, 0.5, 0.82, 1.08, wall, copper,
            ridge_on="p", coat=fill, tiles=tiles)
     gabled(model, fr, -0.5, 0.52, -0.24, 0.32, 0.76, 0.99, wall, copper,
@@ -550,7 +549,7 @@ def mosque(model, fr):
     behind them."""
     wall, pale = (246, 218, 164), (250, 214, 150)
     gold = (276, 238, 60)
-    paved(model, fr, COBBLE, **SETTS, zones=[
+    paved(model, fr, COBBLE, laid=stones, zones=[
         (0.32, PLOT, -PLOT, -0.24, (96, 110, 48))])
     coat = streaked(fr, render_coat(fr, wall),
                     (190, 130, 92), length=0.2, h=0.15, share=0.35)
@@ -637,10 +636,10 @@ def russian_cathedral(model, fr):
     brick, green = (206, 106, 70), (10, 96, 14)
     white, stone = (212, 208, 208), (122, 122, 124)
     cream = (222, 206, 176)
-    paved(model, fr, COBBLE, to_hex=True, **SETTS)
+    paved(model, fr, COBBLE, to_hex=True, laid=stones)
     teal = (78, 116, 118)
     add_frustum(model, fr, 0.0, 0.0, 0.6, 0.6, 0.0, 0.012, teal, n=24,
-                top_shader=yard(fr, teal, **SETTS))
+                top_shader=yard(fr, teal, laid=stones))
     w = 0.37
     add_block(model, fr, -w, w, -w, w, 0.0, 0.38, brick)
     pyramid(model, fr, 0.0, 0.0, ((0.38, w + 0.05), (0.52, 0.2)), green)
@@ -720,7 +719,7 @@ def justice(model, fr):
     two deep arches and an eight-sided copper lantern under a spire."""
     cream, pale, brown = (226, 196, 142), (250, 222, 170), (84, 40, 24)
     blue, navy = (78, 124, 152), (36, 62, 92)
-    paved(model, fr, (164, 170, 164), to_hex=True, **SETTS)
+    paved(model, fr, (164, 170, 164), to_hex=True, laid=stones)
     w = 0.52
     for z0, z1, glass, share, high, sill in (
             (0.0, 0.225, (30, 26, 24), 0.5, 0.84, 0.02),
@@ -781,7 +780,7 @@ def justice(model, fr):
 def observatory(model, fr):
     """A white dome with its slit open on a round drum, in a garden."""
     wall, white = (132, 114, 84), (222, 222, 230)
-    paved(model, fr, COBBLE, **SETTS, zones=[
+    paved(model, fr, COBBLE, laid=stones, zones=[
         (-0.58, 0.58, -0.58, 0.58, (92, 112, 46)),
         (0.0, PLOT, 0.44, 0.56, (128, 62, 52))])
     r, z, c = 0.38, 0.4, -0.06
@@ -900,7 +899,7 @@ def old_house(model, fr):
     yellow, orange = (330, 304, 112), (290, 206, 88)
     red, rose = (78, 48, 46), (206, 76, 88)
     grey, pale = (128, 120, 122), (226, 196, 130)
-    paved(model, fr, COBBLE, **SETTS)
+    paved(model, fr, COBBLE, laid=stones)
     s0, s1, p0, p1, h = -0.36, 0.47, -0.46, 0.07, 0.82
     add_block(model, fr, s0, s1, p1, 0.38, 0.0, 0.9, grey,
               side_shader=blocks(fr, grey))

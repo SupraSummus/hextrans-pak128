@@ -4,8 +4,8 @@ from __future__ import annotations
 
 from tools.threed.building_kit import ground, wall_quad
 from tools.threed.drawn import area, band
-from tools.threed.laid import bricks, slates
-from tools.threed.plot import SETTS, cobbled, lathe, on_wall, sashes
+from tools.threed.laid import bricks, slates, stones
+from tools.threed.plot import cobbled, lathe, on_wall, sashes
 from tools.threed.props import along, pitched, plot_of, shade, shrub
 from tools.threed.render import Model
 from tools.threed.sights import dormer, stack
@@ -93,7 +93,7 @@ def grounds(model, fr, f):
          cobbled(fr)),
         (area(to([(-1.0, 0.0), (-1.0, -0.12), (-0.62, -0.32), (-0.2, -0.34),
                   (0.12, -0.2), (0.2, 0.0)])),
-         yard(fr, (168, 104, 74), **SETTS)),
+         yard(fr, (168, 104, 74), laid=stones)),
         (area(to([(-1.3, 0.6), (-0.44, 0.6), (-0.44, 1.12), (-1.3, 1.12)])),
          cobbled(fr)))
 

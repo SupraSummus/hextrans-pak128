@@ -18,7 +18,7 @@ import numpy as np
 from tools.threed.building_kit import ground
 from tools.threed.frame import Frame
 from tools.threed.hex_synth import hash_noise01
-from tools.threed.laid import bricks, gravel, shingles, slabs, slope
+from tools.threed.laid import bricks, gravel, shingles, slabs, slope, stones
 from tools.threed.plot import (
     box, edges, gateway, guard, lathe, limb, on_wall, plate, railing, sashes,
     wall_sign)
@@ -120,11 +120,16 @@ def yard_wall(model):
         limb(model, FR, [(gate[0], e, z), (gate[1], e, z)], 0.014, BLACK)
 
 
+def setts(s, p):
+    """Large worn stones in rows across the corners of the yard."""
+    return 0.5 + 0.5 * stones((s - p) / 2.4, (s + p) / 2.4)
+
+
 def publisher():
     model = Model()
     slab = (124, 130, 130)
     ground(model, PLOT, yard(
-        FR, (138, 134, 118), laid=slabs, blotch=0.3, zones=[
+        FR, (130, 127, 116), laid=setts, blotch=0.3, zones=[
             (0.0, 0.62, -0.56, -0.02, slab), (0.12, 1.2, -1.0, -0.9, slab),
             (0.12, 1.2, -1.2, -1.0, (92, 72, 48)),
             (-1.22, -0.6, 0.0, 0.85, (112, 94, 70)),

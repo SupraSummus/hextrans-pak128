@@ -20,9 +20,9 @@ from __future__ import annotations
 import math
 from pathlib import Path
 
-from tools.threed.laid import bricks, slates, slope
+from tools.threed.laid import bricks, slates, slope, stones
 from tools.threed.plot import (
-    CORNERS, SETTS, arches, gabled, lathe, on_wall, paved, spire)
+    CORNERS, arches, gabled, lathe, on_wall, paved, spire)
 from tools.threed.props import (
     along, bench, fir, pitched, rect, ring_solid, shade, shrub)
 from tools.threed.sights import steps
@@ -151,7 +151,7 @@ def rmax(model, fr: Frame):
     red = (186, 24, 24)
     paved(model, fr, (150, 152, 138), zones=[
         (-0.52, -0.14, -0.6, -0.39, (126, 158, 64)),
-        (0.2, 0.5, -0.6, -0.39, (126, 158, 64))], **SETTS)
+        (0.2, 0.5, -0.6, -0.39, (126, 158, 64))], laid=stones)
     s0, s1, p0, p1, eave, ridge = -0.43, 0.46, -0.39, 0.55, 0.72, 0.96
     add_block(model, fr, s0 - 0.01, s1 + 0.01, p0 - 0.01, p1 + 0.01, 0.0,
               0.05, (176, 176, 170))

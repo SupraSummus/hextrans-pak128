@@ -7,8 +7,8 @@ lower right.
 from __future__ import annotations
 
 from tools.threed.building_kit import ground
-from tools.threed.laid import boards, bricks, gravel, slates, slope
-from tools.threed.plot import COBBLE, SETTS, limb, on_wall, sashes, wall_sign
+from tools.threed.laid import boards, bricks, gravel, slates, slope, stones
+from tools.threed.plot import COBBLE, limb, on_wall, sashes, wall_sign
 from tools.threed.props import along, person, pitched, plot_of, shade
 from tools.threed.render import Model
 from tools.threed.sights import parasol
@@ -262,7 +262,7 @@ def christmas(model):
 
 def market(snow=False):
     model = Model()
-    ground(model, PLOT, yard(FR, COBBLE, blotch=0.2, **SETTS))
+    ground(model, PLOT, yard(FR, COBBLE, blotch=0.2, laid=stones))
     old_wall(model, -1.23, 0.86, -1.23, -1.17, 0.25)
     old_wall(model, -1.23, -1.17, -1.17, 1.23, 0.27)
     tower(model)

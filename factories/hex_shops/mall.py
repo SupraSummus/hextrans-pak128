@@ -6,9 +6,9 @@ from __future__ import annotations
 import math
 
 from tools.threed.building_kit import ground
-from tools.threed.laid import boards, bricks, slates, slope
+from tools.threed.laid import boards, bricks, slates, slope, stones
 from tools.threed.plot import (
-    COBBLE, SETTS, box, edges, lathe, limb, on_wall, plate, sashes)
+    COBBLE, box, edges, lathe, limb, on_wall, plate, sashes)
 from tools.threed.props import (
     along, cypress, hedge, motorcar, person, pitched, rect, ring_solid,
     turned_frame)
@@ -54,7 +54,7 @@ def grounds():
               (0.84, -1.98, 0.84, E, 0.04, (84, 88, 84)),
               (0.88, -1.97, E, -1.97, 0.04, (112, 112, 110))]
     tarmac = yard(FR, TARMAC, blotch=0.16, grain=0.03)
-    return yard(FR, COBBLE, blotch=0.14, **SETTS, lines=lines, zones=(
+    return yard(FR, COBBLE, blotch=0.14, laid=stones, lines=lines, zones=(
         (0.84, E, -1.98, E, tarmac), (-2.32, 2.3, -2.34, -2.0, GRASS),
         (-2.32, -1.78, -2.34, 0.72, GRASS), (-1.78, 2.3, -2.02, -1.99, KERB),
         (-1.8, -1.76, -2.0, 0.72, KERB)))

@@ -8,15 +8,15 @@ import numpy as np
 
 from tools.threed.building_kit import add_beam
 from tools.threed.plot import (
-    COBBLE, CORNERS, LAWN, PLOT, RED, SETTS, SLATE, SQUARE_RING, WHITE, arches,
-    bays, cobbled, fence, gabled, lathe, limb, on_wall, palings, paved, plate,
+    COBBLE, CORNERS, LAWN, PLOT, RED, SLATE, SQUARE_RING, WHITE, arches, bays,
+    cobbled, fence, gabled, lathe, limb, on_wall, palings, paved, plate,
     pyramid, railing, sashes, shrunk, slab, spire, viewer)
 from tools.threed.props import (
     along, cypress, fir, hedge, lantern, leafy, lean_to, motorcar, shade,
     shrub)
 from tools.threed.hex_synth import hash_noise01
 from tools.threed.laid import (
-    blocks, boards, bricks, slates, slope, smooth, tiles)
+    blocks, boards, bricks, slates, slope, smooth, stones, tiles)
 from tools.threed.panes import SomeLit
 from tools.threed.render import unit
 from tools.threed.sights import arch_door, cross, dormer, rock, steps
@@ -121,7 +121,7 @@ def secession_chapel(model, fr):
 def wooden_church(model, fr):
     """A log hall under shingles, an open porch and a belfry before it."""
     wood, roof = (176, 112, 58), (168, 136, 128)
-    paved(model, fr, COBBLE, **SETTS, zones=[
+    paved(model, fr, COBBLE, laid=stones, zones=[
         (-0.57, 0.57, -0.57, 0.57, (84, 134, 40))])
     logs = boards(fr, (204, 138, 80))
     gabled(model, fr, -0.26, 0.38, -0.2, 0.41, 0.46, 0.69, wood, roof,
@@ -182,7 +182,7 @@ def half_bridge(model, f, s0, s1, w, h, red):
     pale, side = (186, 184, 128), (190, 146, 106)
     arc = [(s0 + (s1 - s0) * math.sin(a), h * math.cos(a))
            for a in (math.pi / 16 * k for k in range(9))]
-    paint = yard(f, pale, **SETTS)
+    paint = yard(f, pale, laid=stones)
     for (a, za), (b, zb) in zip(arc, arc[1:]):
         add_face(model, [f.world(a, -w, za), f.world(b, -w, zb),
                          f.world(b, w, zb), f.world(a, w, za)], pale,
@@ -696,7 +696,7 @@ def radar(model, fr):
     """A great dish on a turning head over a round steel foot, in a garden
     behind a brick wall."""
     brick, steel = (196, 88, 54), (150, 170, 196)
-    paved(model, fr, COBBLE, **SETTS, zones=[
+    paved(model, fr, COBBLE, laid=stones, zones=[
         (-0.56, 0.56, -0.56, 0.56, (98, 110, 58)),
         (0.56, PLOT, 0.0, PLOT, (124, 124, 160)),
         (-0.2, 0.5, -0.32, 0.48, (112, 130, 54))])

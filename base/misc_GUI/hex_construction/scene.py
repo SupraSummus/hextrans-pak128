@@ -29,8 +29,8 @@ from factories.hex_quarries.ground import around, place
 from tools.threed.bespoke import bake_atlas
 from tools.threed.building_kit import AMBIENT, CAMERA, preview
 from tools.threed.factory_kit import log
-from tools.threed.laid import boards, bricks
-from tools.threed.plot import PLOT, SETTS, edges, limb, paved, plate
+from tools.threed.laid import boards, bricks, stones
+from tools.threed.plot import PLOT, edges, limb, paved, plate
 from tools.threed.props import (
     TYRE, along, chamfered, lifted, motorcar, pile, rect, ring_solid, shade,
     terrain, wheel)
@@ -279,7 +279,7 @@ def yard_site(model, fr: Frame):
         (-0.2, 0.36), (-0.1, 0.24), (-0.24, 0.12), (0.02, 0.3), (0.0, 0.02),
         (0.24, -0.16), (0.16, -0.3), (-0.02, -0.12))]
     r = 0.5
-    paved(model, fr, COBBLE, to_hex=True, **SETTS)
+    paved(model, fr, COBBLE, to_hex=True, laid=stones)
     add_face(model, [fr.world(s, p, 0.005) for s, p in
                      rect(-0.46, r, -r, 0.46)], EARTH,
              outward=fr.world(0, 0, -9),
@@ -472,7 +472,7 @@ def rubble_site(model, fr: Frame):
 def works_site(model, fr: Frame):
     """A walled builder's yard: heaps of gravel, a hut by the gate, the
     boss's car on the cobbles."""
-    paved(model, fr, (128, 119, 97), to_hex=True, **SETTS)
+    paved(model, fr, (128, 119, 97), to_hex=True, laid=stones)
     s0, s1, p0, p1, h = -0.35, 0.585, -0.375, 0.455, 0.185
     t = 0.022
     gate_s, gate_p = 0.35, -0.16

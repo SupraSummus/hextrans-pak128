@@ -18,7 +18,7 @@ from dataclasses import dataclass
 
 import numpy as np
 
-from landscape.grounds.sidewalk.render import PAVEMENT_GRIT, PAVEMENT_RGB
+from landscape.grounds.sidewalk.render import PAVEMENT_RGB, cobbled
 from tools.threed import viaduct as vd
 from tools.threed import way_surface as ws
 from tools.threed import way_topology as wt
@@ -301,7 +301,7 @@ class RoadSurface(ws.Painted):
             tufts = band & (d < p.half_w + 0.03) & (n2 < 0.09)
             rgb[tufts] = np.array(GRASS) * (0.8 + 0.4 * n1[tufts])[:, None]
         else:
-            rgb[band] *= (1 + PAVEMENT_GRIT * (n1[band] - 0.5))[:, None]
+            rgb[band] *= cobbled(*f.ground)[band, None]
             rgb[band & (d < p.half_w + KERB_W)] = KERB_RGB
             # The kerb's side, in shadow: of the near one it is hidden.
             rgb[on_road & (f.beyond > p.half_w)] *= 0.6
