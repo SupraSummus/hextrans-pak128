@@ -6,7 +6,7 @@ to = 42
 wide = 31
 wear = 0.08
 paints = {hull = [22, 23, 24], bottom = [124, 17, 20], deck = [66, 69, 80], rim = [14, 14, 16], hold = [90, 92, 88], house = [212, 212, 212], glass = [120, 76, 40], roof = [147, 143, 140], funnels = [124, 17, 20]}
-hull = {high = 8, rake = [18, 14], sheer = [0, 1], bow = [3, 0.9], stern = [6, 0.85], bulwark = 1, rim = "rim", hold = {from = -24, to = 34, wide = 27, low = 2.6, paint = "hold"}, stripe_bottom = {high = 2.4}}
+hull = {high = 8, rake = [18, 14], sheer = [0, 1], bow = [2, 0.9], stern = [4, 0.85], bulwark = 1, rim = "rim", hold = {from = -24, to = 34, wide = 27, low = 2.6, paint = "hold"}, stripe_bottom = {high = 2.4}}
 house = {from = -40, to = -28, wide = 23, tall = 7, every = 4}
 roof = {on = "house", from = -41, to = -25, wide = 27, low = 0, high = 1.4}
 funnels = {on = "house", at = [-38], long = 4.4, high = 8, cap = 1}
@@ -46,7 +46,7 @@ to = 53
 wide = 28
 wear = 0.05
 paints = {hull = [30, 46, 78], rim = [129, 0, 0], deck = [82, 112, 139], hatches = [112, 113, 99], house = [250, 246, 140], glass = [120, 120, 60], funnels = [36, 58, 110], masts = [255, 255, 129], boats = [214, 160, 80], red = [214, 20, 14]}
-hull = {high = 3.6, rake = [12, 18], sheer = [1, 2], bow = [28, 0.3], stern = [22, 0.4], bulwark = 1, rim = "rim", stripe_rim = {low = 2, high = 3.6}}
+hull = {high = 3.6, rake = [7, 11], sheer = [1, 2], bow = [21, 0.3], stern = [16, 0.4], bulwark = 1, rim = "rim", stripe_rim = {low = 2, high = 3.6}}
 hatches = {at = [-3], long = 28, broad = 15, high = 2.4}
 hatches_fore = {at = [26], long = 23, broad = 9, high = 2}
 house = {from = -32, to = -17, wide = 13, tall = 5, every = 3.4}
@@ -83,7 +83,7 @@ to = 44
 wide = 29
 wear = 0.05
 paints = {hull = [150, 40, 48], rim = [120, 118, 112], deck = [138, 141, 128], hatches = [68, 51, 60], frame = [120, 60, 40], house = [222, 150, 74], glass = [70, 60, 66], roof = [108, 107, 116], funnels = [150, 30, 44], black = [20, 18, 22], brown = [128, 72, 34]}
-hull = {high = 6, rake = [4, 18], sheer = [1, 3], bow = [34, 0.05], stern = [14, 0.5], bulwark = 1, rim = "rim"}
+hull = {high = 6, rake = [2, 11], sheer = [1, 3], bow = [26, 0.05], stern = [10, 0.5], bulwark = 1, rim = "rim"}
 hatches = {at = [0], long = 40, broad = 17, high = 2.6}
 rail_frame = {from = -21, to = 24, wide = 24}
 house = {from = -44, to = -23, wide = 19, tall = 7, every = 4, deck = "roof"}
