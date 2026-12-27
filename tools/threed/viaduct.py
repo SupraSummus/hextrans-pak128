@@ -413,13 +413,14 @@ class Arcade:
     the deck.  Masonry stands on a plinth and has a ring of dressed stones
     round the arch; concrete has a panel let into each spandrel.  The wall
     that closes a dead end is a pier: plain, and open between two feet
-    `leg` wide."""
+    `leg` wide, which are of `feet` if not of the same stone."""
     stone: Stone
     pier: float = 0.115
     crown: float = -0.13
     foot: float = 0.07
     ring_w: float = 0.08
     leg: float = 0.25
+    feet: Stone | None = None
 
     def build(self, model, plan, half_w):
         spring = plan.ground + self.foot
@@ -547,10 +548,10 @@ class Arcade:
     def _pier(self, model, fr, s, half_w, ground):
         """The two feet of the pier across the way, one under either
         wall: their flanks show through the arch."""
-        w = half_w - 0.004
+        w, stone = half_w - 0.004, self.feet or self.stone
         for a, b in ((-w, self.leg - w), (w - self.leg, w)):
             add_block(model, fr, s, self.pier, a, b, ground, -0.02,
-                      self.stone.colour, side_shader=self.stone.coat(fr))
+                      stone.colour, side_shader=stone.coat(fr))
 
     def _vault(self, model, sides, plan, spring):
         """The underside of the arch."""

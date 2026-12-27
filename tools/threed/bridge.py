@@ -85,22 +85,28 @@ def lie(kind: str, *piers: float) -> vd.Lie:
     return lie._replace(head=0.0) if kind == "pillar" else lie
 
 
+def dressed(stone):
+    """What the piers are of that carry a wall of `stone`."""
+    return BLOCKS if stone.coursed else stone
+
+
 def wall(along, across, stone) -> tuple[vd.Pier, vd.Pier]:
     """What stands under a span: a wall between two pillars a little proud
     of it, of dressed stone if it is of masonry."""
     return (vd.Pier((0.8 * along, 0.75 * across), stone),
-            vd.Pier((along, across / 4), BLOCKS if stone.coursed else stone,
+            vd.Pier((along, across / 4), dressed(stone),
                     (-0.75 * across, 0.75 * across)))
 
 
 def arches(name: str, elevated: vd.Viaduct, ramp2: bool = False) -> Bridge:
     """The bridge of the way `elevated` on arches, an `Arcade` its first
-    part: the end tiles are solid."""
+    part: the end tiles are solid, and a high span stands on its pillars."""
     arcade, *edge = elevated.parts
     w, h, stone = elevated.half_w - 0.004, arcade.pier, arcade.stone
     deck = replace(elevated, parts=tuple(edge))
     span, end = deck.plus(arcade), deck.plus(vd.Abutment(w, stone))
-    return Bridge(name, span=span, high=span, start=end, ramp=end,
+    high = deck.plus(replace(arcade, feet=dressed(stone)))
+    return Bridge(name, span=span, high=high, start=end, ramp=end,
                   pillar=wall(h, w, stone), ramp2=ramp2)
 
 
