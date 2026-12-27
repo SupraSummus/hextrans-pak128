@@ -869,7 +869,7 @@ wear = 0.06
 from = -22
 to = 22
 wide = 10
-paints = {cab = [222, 222, 226], wall = [210, 214, 214], roof = [222, 222, 226], skirt = [187, 189, 191], rib = [145, 148, 148], glass = [94, 94, 94], frame = [39, 42, 39], hub = [28, 30, 28]}
+paints = {cab = [208, 208, 212], wall = [202, 206, 206], roof = [192, 192, 196], skirt = [187, 189, 191], rib = [145, 148, 148], glass = [94, 94, 94], frame = [39, 42, 39], hub = [28, 30, 28]}
 wheels = {at = [-13, -8, 13], wide = 10.8}
 frame = {from = -20, wide = 9, low = 2, high = 3}
 wall = {to = 9, low = 3, high = 14.5, arch = 1, roof = "wall", tail = [[7, 1, 1], [6.9, 1, 0.8], [0, 1, 0.8]], ribs = {n = 8, from = -13.5, to = 9, wide = 1, low = 3, high = 14, paint = "rib"}, stripe_skirt = {low = 3, high = 6}, screen_frame = {ends = "tail", wide = 6, low = 5, high = 9, paint = "glass"}, lamps = {low = 3, apart = 8.8, back = "red"}}
@@ -885,10 +885,11 @@ from = -21
 to = 18
 paints = {rim = [124, 125, 125], load = [29, 29, 29], rib = [182, 180, 181], hoist = [196, 80, 14], frame = [55, 46, 24]}
 wheels.at = [-13, -8, 11]
-frame = {to = 8, high = 7}
-wall = {to = 2, high = 11.4, tail = false, roof = false, deck = "load", stripe_rim = {low = 10.4}, ribs = {from = -20.5, to = 2, high = 10.4}, stripe_skirt.high = 5, screen_frame = false}
+frame = {to = 8, lamps = {low = 3, apart = 8.8, back = "red"}}
+wall = {kind = "bed", to = 2, high = 11.4, tail = false, roof = false, floor = "load", lamps = false, stripe_rim = {low = 10.4}, ribs = {from = -20.5, to = 2, high = 10.4}, stripe_skirt.high = 5, screen_frame = false}
 hoist = {from = 4, to = 6, low = 3, high = 12.5}
 cab = {from = 7, stripe_skirt.to = 14, windows.at = [10.5, 15.5]}
+chest = {from = 2, to = 8, wide = 9, low = 3, high = 7, paint = "frame"}
 
 [RVg_dumptruck_5]
 like = "RVg_dumptruck_4"
@@ -897,7 +898,7 @@ paints = {skirt = [68, 121, 58], wall = [195, 203, 195]}
 [RVg_dumptruck_3]
 like = "RVg_dumptruck_5"
 paints = {load = [24, 56, 8], leaf = [78, 120, 16]}
-wall.vents_leaf = {n = 5, from = -19, to = 0, long = 2, wide = 2.4, high = 0.8, apart = 3.4}
+leaves = {from = -20, to = 1, wide = 8, low = 4, high = 9.6, paint = "load", vents_leaf = {n = 5, from = -19, to = 0, long = 2, wide = 2.4, high = 0.8, apart = 3.4}}
 
 [RVg_dumptruck_6]
 like = "RVg_dumptruck_3"

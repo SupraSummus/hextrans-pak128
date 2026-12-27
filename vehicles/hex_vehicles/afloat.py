@@ -234,7 +234,8 @@ ROWS = {"hatches": (8, 9, 1.6, False), "winches": (2.6, 3, 2.4, False),
 def row(kind, k):
     """Things of a `kind` at their `places`, one amidships or a pair `apart`,
     in the paint, or paints by turns.  Each may have a `rim` about its top, or
-    be black at its top, the `cap`; `bands` in the paint `band`, `[low, high]`
+    be black at its top, the `cap`, or open under a `lid` of two halves that
+    stand so high on its ends; `bands` in the paint `band`, `[low, high]`
     each; `arms` across it, `[up, wide]` each, as `stout` and in the paint
     `arm`; and a letter, `text`, on its flanks."""
     long, broad, high, round_ = ROWS[kind]
@@ -256,6 +257,12 @@ def row(kind, k):
             piece(paint, s, -0.8, 0, high + LAYER)
         for z0, z1 in k.get("bands", ()):
             piece(k.get("band", "band"), s, 0.1, z0, z1)
+        if "lid" in k:
+            for way in (-1, 1):
+                end = s + way * long / 2
+                out.append(box(k.get("rim", paint), end - 0.5, end + 0.5,
+                               broad, low + high, low + high + k["lid"],
+                               **pair))
         if "cap" in k:
             piece("black", s, 0.1, high - k["cap"], high + 0.1)
         half = k.get("stout", 0.8) / 2

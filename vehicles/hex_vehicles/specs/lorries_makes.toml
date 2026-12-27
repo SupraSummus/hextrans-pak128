@@ -54,8 +54,8 @@ wheels.at = [-19, -11.5, -2]
 frame = {to = 3, wide = 5, low = 2, high = 3.4, lamps = {apart = 4}}
 bumper.from = 3
 box = false
-cab = {from = -5, high = 16.4, eaves = 11.4, nose = [2, 0.96, 0.7], windows = {from = -1, to = 4, low = 6.6, high = 10}, ribs = {from = -3.6, to = -2.2, low = 6.6}, stripe_visor = {paint = "visor", low = 10.6, high = 11.4}}
-back = {from = -6, to = -5, wide = 10, low = 4, high = 13, paint = "iron"}
+cab = {from = -5, high = 16.4, eaves = 11.4, nose = [2, 0.96, 0.7], windows = false, ribs = {from = -4, to = 4.4, wide = 8.4, low = 5.6, high = 10.4}, windows_pane = {paint = "pane", n = 1, from = -0.6, to = 3.8, wide = 4.4, low = 6.4, high = 9.6}, stripe_visor = {paint = "visor", low = 10.6, high = 11.4}}
+back = {from = -6, to = -5, wide = 10, low = 4, high = 13, paint = "roof"}
 
 [mja-ScaniaR620Topline]
 like = "mja-ScaniaR500Topline"
@@ -64,7 +64,7 @@ paints.stack = [49, 49, 49]
 wheels.at = [-19, -11.5, -2, 5]
 frame.to = 8
 bumper.from = 8
-cab = {from = 0, windows = {from = 4, to = 9}, ribs = {from = 1.4, to = 2.8}}
+cab = {from = 0, ribs = {from = 1, to = 9.4}, windows_pane = {from = 4.4, to = 8.8}}
 back = {from = -3, to = 0, wide = 11, high = 16, paint = "stack"}
 
 [mja-ScaniaR500Topline_goods]
@@ -74,7 +74,7 @@ paints = {box = [196, 194, 196], top = [140, 140, 140], skirt = [10, 10, 10], si
 wheels.at = [-15, -10, 16]
 frame = {to = 21, wide = 9, high = 4.4}
 bumper.from = 21
-cab = {from = 13, windows = {from = 17, to = 22}, ribs = {from = 14.4, to = 15.8}}
+cab = {from = 13, ribs = {from = 14, to = 22.4}, windows_pane = {from = 17.4, to = 21.8}}
 back = false
 box = {to = 12, low = 4, high = 17.4, paint = "box", roof = "top", ribs = {n = 2, from = -13, to = 1, wide = 1, paint = "top"}, stripe = {paint = "skirt", low = 4, high = 5.4}, stripe_low = {paint = "top", low = 5.4, high = 7.4}, stripe_name = {paint = "sign", from = -14, to = 2, low = 11.6, high = 13}, screen = {ends = "tail", wide = 5, low = 5, high = 16, paint = "sign"}}
 
@@ -223,11 +223,11 @@ like = "MHz_Tractor"
 wide = 9
 from = -7
 to = 20
-paints = {body = [8, 152, 32], dark = [14, 86, 12], roof = "blue 4", board = [226, 186, 2], edge = [160, 132, 8], inside = [115, 0, 3], pane = [192, 192, 192], iron = [70, 62, 62], hub = [180, 180, 180]}
+paints = {body = [8, 152, 32], dark = [14, 86, 12], roof = "blue 4", board = [226, 186, 2], edge = [115, 0, 3], inside = [115, 0, 3], pane = [192, 192, 192], iron = [70, 62, 62], hub = [180, 180, 180]}
 wheels = {at = [0.5, 17], high = 4.4}
 frame = {from = -6, to = 18, wide = 6, low = 2, high = 4, paint = "iron", lamps = {low = 3, apart = 6, back = "red"}}
 box = {kind = "bed", to = 8, low = 4, high = 7, paint = "board", floor = "inside", full = 8.4, stripe = {paint = "edge", low = 6.4, high = 7}}
-cab = {from = 8, to = 13, wide = 8, low = 3, high = 11.6, paint = "body", roof = "roof", eaves = 9.8, windows = {n = 1, from = 9, to = 12, wide = 3, low = 6.6, high = 9.4, paint = "pane"}, screen = {wide = 6, low = 6.6, high = 9.4, paint = "pane"}}
+cab = {from = 8, to = 13, wide = 8, low = 3, high = 11.6, paint = "body", roof = "roof", eaves = 9.8, windows = {n = 1, from = 9, to = 12, wide = 3.4, low = 5.2, high = 9.4, paint = "pane"}, screen = {wide = 6.6, low = 5.2, high = 9.4, paint = "pane"}}
 bonnet = {from = 13, wide = 5, low = 3, high = 6.6, arch = 1, paint = "body", screen = {ends = "nose", wide = 3.4, low = 3, high = 6, paint = "dark"}, lamps = {low = 4.6, apart = 6, front = "white"}}
 guards = {from = 11, wide = 9, low = 3, high = 4.6, paint = "dark", nose = [3, 1, 0.5]}
 

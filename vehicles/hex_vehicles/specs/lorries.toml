@@ -295,7 +295,7 @@ shield = {from = 9, to = 11, wide = 12, low = 4, high = 13, paint = "box"}
 like = "Bulk_Truck_0"
 from = -23
 to = 24
-paints = {box = "blue 4", rib = "blue 1", light = [190, 190, 190], fairing = [214, 214, 214]}
+paints = {box = "blue 6", rib = "blue 2", light = [190, 190, 190], fairing = [196, 196, 194]}
 wheels.at = [-13, 9.5, 16.5]
 frame = {from = -23, to = 23}
 guards = {from = -23, to = -8}
@@ -368,7 +368,7 @@ to = 5
 paints = {tank = [170, 170, 170], shade = [104, 104, 104], hatch = [62, 62, 62], gold = [162, 134, 6], red = [104, 0, 2], blue = "blue 5", light = "blue 6", roof = "blue 2", sign = [226, 40, 34], hub = [196, 196, 196]}
 wheels = {at = [-15.5, 2.5], high = 5}
 frame = {to = 4, wide = 6, low = 2, high = 4, paint = "roof"}
-chest = {to = -8, low = 2.6, high = 6.6, paint = "red", stripe = {paint = "gold", low = 6, high = 7}}
+chest = {to = -8, low = 2.6, high = 7.4, paint = "red", stripe = {paint = "gold", low = 6, high = 7.4}}
 tank = {kind = "tank", to = -8, wide = 8, low = 6.6, high = 12, paint = "tank", stripe = {paint = "shade", low = 6.6, high = 8}, stripe_name = {paint = "sign", from = -19, to = -10, low = 9, high = 10.4}, vents = {at = [-19.5, -15.5, -11.5], long = 2, wide = 2, high = 0.8, paint = "hatch"}}
 cab = {from = -8, to = -2, low = 3, high = 12.4, paint = "blue", roof = "roof", eaves = 11.4, windows = {n = 1, from = -7, to = -3, wide = 4, low = 7.4, high = 10.6, paint = "hub"}, screen = {ends = "nose", wide = 6, low = 7.6, high = 10.6, paint = "hub"}}
 bonnet = {from = -2, wide = 5.4, low = 3, high = 7.6, arch = 1.2, paint = "light", screen = {ends = "nose", wide = 3.4, low = 3, high = 6.6, paint = "roof"}, lamps = {low = 5, apart = 6.6, front = "white"}}
@@ -427,7 +427,7 @@ guards = {from = 1, wide = 10, low = 2.6, high = 5, paint = "red", nose = [5, 0.
 wide = 15
 from = -21
 to = 16
-paints = {blue = "blue 6", dark = "blue 3", deep = "blue 2", pane = "blue 2", cavity = [74, 74, 74], hub = "blue 3", lamp = [227, 227, 255]}
+paints = {blue = "blue 6", dark = "blue 3", deep = "blue 2", pane = "blue 2", cavity = [74, 74, 74], hub = "blue 3", heap = [162, 86, 46], lamp = [227, 227, 255]}
 wheels = {at = [-9, 8], high = 9.4, tread = 2.6}
 frame = {from = -15, to = 15, wide = 8, low = 6, high = 10, paint = "dark"}
 boiler = {from = -2, to = 6, wide = 10, low = 4, high = 7, paint = "deep"}
@@ -443,7 +443,7 @@ spoiler = {from = 1, to = 4, wide = 15, low = 13, high = 14.4, paint = "blue"}
 wide = 10.6
 from = -25
 to = 10
-paints = {red = [136, 0, 0], dark = [66, 0, 0], roof = "blue 4", floor = [116, 116, 116], pane = [200, 200, 200], hub = [186, 186, 190], sign = [255, 255, 255], plank = [244, 190, 134], plank_edge = [204, 134, 82], log = [216, 140, 80], log_end = [246, 206, 160]}
+paints = {red = [136, 0, 0], dark = [66, 0, 0], roof = "blue 4", floor = [116, 116, 116], pane = [200, 200, 200], hub = [186, 186, 190], sign = [255, 255, 255], plank = [224, 148, 78], plank_edge = [255, 206, 150], log = [216, 140, 80], log_end = [246, 206, 160]}
 wheels = {at = [-19, 6.5], high = 5}
 frame = {to = 9, wide = 8, low = 2, high = 4, paint = "hub"}
 plate = {to = -1, low = 3.6, high = 5.4, paint = "red", hood = {paint = "floor", share = 0.9}}

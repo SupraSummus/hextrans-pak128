@@ -75,33 +75,6 @@ have no cut corners.
 Next move: scale the plot of `solar.stirling_depot`,
 and give `viaduct.Pier` a corner to cut.
 
-**What the aircraft miss.**
-The small names on the bodies of the Constellation, the F-27 and the IL-76
-are lower than the letters of `sprite_kit.py` and are left out,
-and so is the second, smaller word on the Beluga.
-Next move: letters three rows high, if one can read them on the sheet.
-
-**What the ships miss.**
-The hatch lids of `New_Zealand_Star` stand open in pak128 and are left out,
-and so are the thin ropes between the masts of the liners and steamers.
-`Rigoletto` has a plainer front, and the net of `Nororn` is a ball.
-Next move: `lid` as a word of `hatches`, a slab standing on one edge,
-and `lines` for the liners if a rope a third of a pixel thick can be seen.
-
-**Written sides look plain.**
-Pak128 shades their pixels one by one, and no rule gives that back:
-a factor by height, by turn or by the place in a part
-lifts the share of pixels with the right colour from 54 to 55 % at most.
-Next move: add the missing parts to a vehicle that looks bare.
-
-**The two sides of a drawing lie apart.**
-pak128 drew the views `ne` and `sw` of most vehicles
-up to 13 pixels from where the other says the vehicle is.
-Trains are placed by `sw`, so that they couple,
-the private cars by `ne`.
-Next move: place each by its front, a quarter of an edge ahead,
-as the engine wants it.
-
 **What the trees miss.**
 In `landscape/trees/hex_trees/` the twigs of the bare `tree024`, `tree032`
 and `tree062` are short strokes where pak128 has a haze of single pixels,
