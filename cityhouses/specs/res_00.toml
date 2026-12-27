@@ -57,7 +57,7 @@ high = 18
 windows = {faces = [16], wide = 9, low = 5, high = 13}
 door = {front = [7], back = [5], paint = "brown", wide = 5, high = 12}
 windows_square = {right = 1, left = [14], wide = 6, low = 5, high = 13}
-roof = {high = 20}
+roof = {laid = "shingles", high = 20}
 
 [RES_00_03]
 ground = "grass"
@@ -126,7 +126,7 @@ storey = 11
 paint = "khaki"
 windows = {faces = 2, sides = 1, wide = 3, low = 1, high = 6, floors = "top", reveal = "black"}
 windows_ground = {sides = [5], low = 1, high = 7, floors = "ground"}
-roof = {high = 24, trim = "beam"}
+roof = {laid = "tiles", high = 24, trim = "beam"}
 timber = {apart = 6, rows = 9, paint = "beam", brace = 3}
 
 [RES_00_06]
@@ -373,7 +373,7 @@ windows_square.panes = 1
 windows_square.shutters = "slate"
 windows_square.reveal = "black"
 door = {front = [19], paint = "roof", wide = 5, high = 14}
-roof = {high = 10, paint = "brown", sheets = true}
+roof = {high = 10, paint = "brown", laid = "sheets"}
 gable = {paint = "attic"}
 
 [RES_00_15]
@@ -558,7 +558,7 @@ windows = {faces = [8, 20, 42], sides = 1, low = 2, rim = "frame", shutters = "s
 windows_top = {faces = [31], low = 2, high = 10, rim = "frame", shutters = "slate", floors = "top", reveal = "black"}
 windows_sides = {sides = [8, 34], low = 2, rim = "frame", panes = 1, shutters = "slate", reveal = "black"}
 door = {front = [29], paint = "grey", wide = 5, high = 8}
-roof = {high = 12, sheets = true}
+roof = {high = 12, laid = "sheets"}
 gable = {paint = "attic"}
 
 [RES_00_21]
@@ -597,7 +597,7 @@ windows.high = 13
 windows.rim = "frame"
 windows.panes = 2
 windows.posts = "brown"
-roof = {kind = "hip", high = 19}
+roof = {kind = "hip", high = 19, laid = "shingles"}
 
 [RES_00_21.wing]
 at = [-5, -23.5]
@@ -615,7 +615,7 @@ windows.high = 13
 windows.rim = "frame"
 windows.panes = 2
 windows.posts = "brown"
-roof = {kind = "hip", high = 14}
+roof = {kind = "hip", high = 14, laid = "shingles"}
 
 [RES_00_22]
 ground = "grass"
@@ -752,7 +752,7 @@ windows_middle.panes = 1
 windows_middle.deep = 1
 windows_middle.floors = "upper"
 door = {faces = [30], paint = "iron", wide = 5, high = 14}
-roof = {high = 10, paint = "slate", sheets = true}
+roof = {high = 10, paint = "slate", laid = "sheets"}
 gable = {paint = "attic"}
 
 [RES_00_29]

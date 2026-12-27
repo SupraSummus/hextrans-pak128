@@ -366,7 +366,7 @@ deep = 43
 high = 34
 windows = {faces = [6, 18, 44, 56], high = 10, sides = false, reveal = "black"}
 door = {front = 1, paint = "wine"}
-roof = {sheets = false}
+roof = {laid = "slates"}
 ledge = {paint = "plinth", low = -6, high = 3, floors = "ground"}
 windows_sides = false
 gable = false
@@ -522,7 +522,7 @@ wide = 32
 deep = 28
 high = 14
 windows = {all = 3, wide = 4, low = 3, high = 11, rim = "trim", reveal = "black"}
-roof = {kind = "hip", slope = [[4, 6]]}
+roof = {kind = "hip", slope = [[4, 6]], laid = "tiles"}
 on = "house"
 
 [RES_02_21.upper_front]
@@ -531,7 +531,7 @@ wide = 20
 deep = 25
 high = 12
 windows = {all = 2, wide = 4, low = 2, high = 10, rim = "trim", reveal = "black"}
-roof = {kind = "hip", slope = [[7, 6]], eaves = 2.5}
+roof = {kind = "hip", slope = [[7, 6]], eaves = 2.5, laid = "tiles"}
 on = "house"
 
 [RES_02_21.attic]
@@ -559,7 +559,7 @@ foot = 27
 storeys = 3
 storey = 15
 windows = {all = 1, wide = 7, low = 3, high = 12, rim = "trim"}
-roof = {kind = "hip", slope = [[5, 7], [5.5, 10], [8, 13]], eaves = 3.5, trim = "beam"}
+roof = {kind = "hip", slope = [[5, 7], [5.5, 10], [8, 13]], eaves = 3.5, trim = "beam", laid = "tiles"}
 
 [RES_02_22]
 ground = "cobbles"

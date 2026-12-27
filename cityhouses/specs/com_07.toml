@@ -33,7 +33,7 @@ deep = 44
 high = 15
 windows = {right = [10], left = [34], faces = 1, wide = 12, low = 6, high = 14, rim = "slabs", reveal = "black"}
 door = {right = [30, 35], left = [8, 14], paint = "glass", wide = 4, high = 14, rim = "slabs"}
-roof = {along = "deep", high = 14}
+roof = {laid = "shingles", along = "deep", high = 14}
 
 [COM_07_02]
 ground = "grass"
@@ -309,7 +309,7 @@ door.paint = "olive"
 door.rim = "tan"
 door.panes = 2
 door.posts = "brown"
-roof = {kind = "hip", high = 27, eaves = 3}
+roof = {kind = "hip", high = 27, eaves = 3, laid = "tiles"}
 
 [COM_07_13]
 ground = "asphalt"

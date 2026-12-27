@@ -163,7 +163,7 @@ door = {faces = [14], paint = "wine", high = 13}
 pilasters = {all = [1, 27], faces = [9, 18], wide = 1.3, paint = "beam"}
 ledge = {paint = "beam", low = 16, high = 1}
 bars = {at = [14.5, 0], wide = 2, deep = 28, high = 3, paint = "flowers"}
-roof = {kind = "shed", side = "right", slope = [[27, 16]]}
+roof = {kind = "shed", side = "right", slope = [[27, 16]], laid = "tiles"}
 
 [RES_01_05]
 path = {at = [[-24, 21], [8, 22]], wide = 7, deep = 20}
@@ -464,7 +464,7 @@ windows = {faces = [9], wide = 6, low = 3, high = 10, rim = "rim", curtain = "wh
 windows_sides = {like = "windows", faces = false, sides = 2, wide = 9}
 windows_gable = {like = "windows", faces = 1, low = 17, high = 24, floors = "top"}
 door = {faces = [22], paint = "door", high = 12}
-roof = {along = "deep", high = 22, trim = "navy"}
+roof = {laid = "shingles", along = "deep", high = 22, trim = "navy"}
 
 [RES_01_17.house_right]
 like = "house"
@@ -602,6 +602,7 @@ deep = 47
 high = 25
 windows = {faces = 1, sides = 2, low = 11, high = 19, rim = "rim", reveal = "black"}
 roof.kind = "shed"
+roof.laid = "tiles"
 roof.side = "right"
 roof.high = 25
 roof.dormers = {right = [8, 30], wide = 9, high = 8, inset = 11, paint = "slabs"}
@@ -662,7 +663,7 @@ high = 49
 windows = {faces = [6, 18, 44, 56], sides = false, reveal = "black"}
 windows_top = {floors = "upper", reveal = "black"}
 door = {front = 1, paint = "moss"}
-roof = {sheets = false}
+roof = {laid = "slates"}
 windows_sides = false
 
 [RES_01_25]
@@ -808,6 +809,7 @@ balconies.out = 2
 balconies.low = 2
 balconies.paint = "flowers"
 balconies.floors = "upper"
+laid = "smooth"
 roof = {kind = "flat", high = 2, eaves = 4, paint = "roof", trim = "ledge"}
 
 [RES_01_30]

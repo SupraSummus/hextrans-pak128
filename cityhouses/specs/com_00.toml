@@ -40,7 +40,7 @@ high = 12
 windows = {right = 2, left = 2, wide = 4, low = 5, high = 11, rim = "frame", reveal = "black"}
 windows_front = {faces = [27], wide = 8, low = 2, high = 10, rim = "frame", reveal = "black"}
 door = {faces = [14], wide = 4, paint = "wine"}
-roof = {kind = "gable", high = 5}
+roof = {kind = "gable", high = 5, laid = "shingles"}
 
 [COM_00_01.wing]
 at = [-18, -8]
@@ -48,7 +48,7 @@ wide = 10
 deep = 15
 high = 9
 windows = {faces = 1, wide = 6, low = 3, high = 8, rim = "frame", reveal = "black"}
-roof = {kind = "gable", along = "deep", high = 3}
+roof = {kind = "gable", along = "deep", high = 3, laid = "shingles"}
 
 [COM_00_02]
 ground = "grass"
@@ -544,7 +544,7 @@ deep = 55
 high = 31
 stripe = {low = 0, high = 14, paint = "ochre"}
 windows = {left = 5, right = [40, 50], back = 2, wide = 5, low = 17, high = 25, rim = "white"}
-roof = {kind = "half-hip", along = "deep", high = 13, eaves = 2}
+roof = {kind = "half-hip", along = "deep", high = 13, eaves = 2, laid = "tiles"}
 
 [COM_00_13.wing]
 at = [-15, 14]
@@ -555,7 +555,7 @@ stripe = {low = 0, high = 14, paint = "ochre"}
 windows = {front = 3, right = 2, wide = 6, low = 17, high = 26, panes = 2, rim = "white"}
 windows_low = {front = 3, wide = 4, low = 3, high = 8, rim = "white"}
 door = {right = [9], wide = 8, high = 11, paint = "soot", rim = "white"}
-roof = {kind = "half-hip", high = 13}
+roof = {kind = "half-hip", high = 13, laid = "tiles"}
 
 [COM_00_13.wing_back]
 at = [-10, -16]
@@ -565,7 +565,7 @@ high = 31
 stripe = {low = 0, high = 14, paint = "ochre"}
 timber = {paint = "beam", low = 15, apart = 6, rows = 9}
 windows = {right = 1, back = 4, front = [30], wide = 5, low = 17, high = 26, rim = "white"}
-roof = {kind = "gable", high = 12}
+roof = {kind = "gable", high = 12, laid = "tiles"}
 
 [COM_00_14]
 ground = "cobbles"
@@ -620,7 +620,7 @@ windows_sides.high = 15
 windows_sides.paint = "iron"
 windows_sides.rim = "silver"
 windows_sides.floors = "ground"
-roof = {kind = "gable", high = 16}
+roof = {kind = "gable", high = 16, laid = "tiles"}
 chimney = {at = [8, 2], wide = 5, high = 25, paint = "wall"}
 
 [COM_00_15]
@@ -724,7 +724,7 @@ paint = "roof"
 roof.kind = "hip"
 roof.slope = [[17, 32]]
 roof.eaves = 0
-roof.sheets = true
+roof.laid = "sheets"
 roof.dormers.front = [13, 27]
 roof.dormers.right = [13]
 roof.dormers.wide = 7
@@ -810,7 +810,7 @@ on = "house"
 windows = {faces = 3, wide = 6, low = 3, high = 12, panes = 2, rim = "frame"}
 windows_attic = {faces = [14, 18], wide = 3, low = 18, high = 26, rim = "frame"}
 stripe = {low = 14, high = 16, paint = "rust"}
-roof = {kind = "gable", along = "deep", high = 23}
+roof = {kind = "gable", along = "deep", high = 23, laid = "shingles"}
 chimney = {at = [[-3, 4], [-3, -14]], wide = 5, deep = 4, high = 26, paint = "iron"}
 
 [COM_00_19]

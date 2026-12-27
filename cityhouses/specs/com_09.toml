@@ -45,7 +45,7 @@ deep = 44
 high = 42
 windows = {front = 1, wide = 9, low = 7, high = 31}
 stripe = {low = 0, high = 7, paint = "pale"}
-roof = {kind = "gable", along = "deep", high = 16}
+roof = {kind = "gable", along = "deep", high = 16, laid = "tiles"}
 gable = {paint = "pale"}
 bars.at = [[-25, -20], [-25, -6], [-25, 8], [-25, 21], [25, -20], [25, -6], [25, 8], [25, 21]]
 bars.wide = 3

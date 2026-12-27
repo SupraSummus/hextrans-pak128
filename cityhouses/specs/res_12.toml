@@ -303,7 +303,7 @@ wide = 16
 deep = 15
 high = 19
 door = {right = 1, wide = 12, high = 13, paint = "wall", rim = "frame"}
-roof = {kind = "shed", side = "front", high = 9}
+roof = {kind = "shed", side = "front", high = 9, laid = "tiles"}
 
 [RES_12_15]
 like = "RES_11_24"
@@ -375,7 +375,7 @@ door = {faces = [40], paint = "wall", wide = 1.4, high = 26}
 door_right = {right = [2], paint = "dark_navy", wide = 4, high = 26}
 windows_sides = {sides = [38], wide = 8, low = 8, high = 14}
 windows_ends = {faces = [4], wide = 2, low = 1, high = 5}
-roof = {along = "deep", high = 20}
+roof = {laid = "tiles", along = "deep", high = 20}
 stain = {}
 
 [RES_12_16.beam]

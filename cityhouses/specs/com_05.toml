@@ -483,7 +483,7 @@ storey = 14
 stripe = {low = 0, high = 10, paint = "brick", floors = "ground"}
 windows = {sides = 2, wide = 5, low = 3, high = 10, paint = "pane", rim = "slabs", reveal = "black"}
 windows_gable = {faces = 1, wide = 8, low = 2, high = 10, paint = "pane", floors = "top"}
-roof = {kind = "gable", high = 16, eaves = 2.5}
+roof = {kind = "gable", high = 16, eaves = 2.5, laid = "shingles"}
 
 [COM_05_13.wing]
 at = [-9, 5]
@@ -491,7 +491,7 @@ wide = 22
 deep = 26
 high = 27
 windows = {faces = 2, wide = 6, low = 13, high = 22, paint = "pane", rim = "slabs", reveal = "black"}
-roof = {kind = "gable", high = 24}
+roof = {kind = "gable", high = 24, laid = "shingles"}
 
 [COM_05_13.annex]
 at = [1, 14]
@@ -509,7 +509,7 @@ windows.panes = 3
 windows.posts = "iron"
 windows.reveal = "black"
 windows_sign = {faces = 1, low = 14, high = 17, paint = "red"}
-roof = {kind = "gable", along = "deep", high = 7, paint = "steel"}
+roof = {kind = "gable", along = "deep", high = 7, paint = "steel", laid = "shingles"}
 
 [COM_05_15]
 ground = "cobbles"

@@ -114,7 +114,7 @@ windows.rim = "brown"
 windows.reveal = "black"
 door_barn = {faces = 1, wide = 17, high = 15, paint = "brown", panes = 2, posts = "wall"}
 door = {sides = 1, wide = 7, high = 14, paint = "brown"}
-roof = {kind = "gable", along = "deep", high = 10, sheets = true}
+roof = {kind = "gable", along = "deep", high = 10, laid = "sheets"}
 
 [IND_00_06]
 ground = "cobbles"
@@ -173,7 +173,7 @@ high = 16
 windows = {faces = 1, wide = 10, low = 5, high = 13, rim = "frame"}
 windows_sides = {sides = 1, wide = 42, low = 6, high = 18, paint = "olive"}
 windows_wide = {sides = 1, wide = 39, low = 6, panes = 6, posts = "olive"}
-roof = {kind = "shed", side = "right", high = 11}
+roof = {kind = "shed", side = "right", high = 11, laid = "shingles"}
 gable = {paint = "dark_olive"}
 
 [IND_00_13]
@@ -230,7 +230,7 @@ wall = {at = [2, 1], wide = 60, high = 11, paint = "fence", gate = ["right", -8]
 stack = {kind = "chimney", at = [-11, -21], wide = 6, high = 77, paint = "wine"}
 tree = {at = [-19, -19], high = 30, paint = "lime"}
 tram = {kind = "block", at = [0, 16], wide = 54, deep = 6, foot = 2, high = 9, paint = "yellow"}
-wing = {at = [3, -21], wide = 57, deep = 12, high = 13, roof = {kind = "gable", high = 8}}
+wing = {at = [3, -21], wide = 57, deep = 12, high = 13, roof = {kind = "gable", high = 8, laid = "shingles"}}
 
 [IND_00_15.paints]
 wall = [160, 58, 50]
@@ -259,7 +259,7 @@ high = 19
 windows = {faces = 8, wide = 4, low = 2, high = 16, arch = true, rim = "trim"}
 door = {sides = 1, wide = 9, high = 16, paint = "black", rim = "trim"}
 windows_attic = {sides = 1, wide = 5, low = 23, high = 29, rim = "trim"}
-roof = {kind = "gable", high = 14}
+roof = {kind = "gable", high = 14, laid = "shingles"}
 chimney = {at = [0, 0], wide = 36, deep = 3, high = 15, paint = "iron"}
 
 [IND_00_16]

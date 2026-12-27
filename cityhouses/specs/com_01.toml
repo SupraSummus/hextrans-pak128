@@ -35,7 +35,7 @@ windows_attic.wide = 2
 windows_attic.low = 13
 windows_attic.high = 17
 windows_attic.paint = "red"
-roof = {high = 10, paint = "dark_rust"}
+roof = {laid = "shingles", high = 10, paint = "dark_rust"}
 
 [COM_01_05]
 ground = "cobbles"
@@ -132,7 +132,7 @@ storey = 13
 plinth = 2
 windows = {sides = 8, faces = [10, 18], wide = 4, low = 2, high = 9, rim = "frame"}
 door = {right = [40], wide = 5, high = 11, paint = "rust"}
-roof = {kind = "half-hip", along = "deep", high = 18}
+roof = {kind = "half-hip", along = "deep", high = 18, laid = "tiles"}
 gable = {paint = "cream"}
 chimney = {at = [[1, -19], [1, 1]], wide = 3, high = 20, paint = "frame"}
 
@@ -151,7 +151,7 @@ deep = 12
 foot = 27
 high = 2
 paint = "cream"
-roof = {kind = "hip", slope = [[13, 3]]}
+roof = {kind = "hip", slope = [[13, 3]], laid = "tiles"}
 
 [COM_01_15]
 ground = "asphalt"
@@ -180,7 +180,7 @@ windows_attic = {faces = 1, wide = 6, low = 17, high = 24, rim = "frame", floors
 windows_white = {sides = 1, wide = 57, low = -3, high = 28, paint = "frame", floors = "ground"}
 windows_sides = {sides = 9, wide = 4, low = 2, high = 10, panes = 2}
 door = {sides = [11, 28, 45], wide = 4, high = 11, paint = "felt"}
-roof = {kind = "gable", along = "deep", high = 11, sheets = true}
+roof = {kind = "gable", along = "deep", high = 11, laid = "sheets"}
 
 [COM_01_17]
 like = "COM_00_21"
@@ -477,7 +477,7 @@ stripe = {low = 0, high = 11, paint = "stone"}
 timber = {paint = "beam", low = 12, apart = 5, rows = 9, brace = 3}
 windows = {faces = [10, 26, 42], sides = [8, 22], wide = 3, low = 14, high = 19}
 door = {front = [7], right = [6], wide = 5, high = 10, paint = "beam"}
-roof = {kind = "gable", high = 27}
+roof = {kind = "gable", high = 27, laid = "shingles"}
 chimney = {at = [6, 9], wide = 5, high = 28, paint = "silver"}
 
 [COM_01_26.house]
@@ -489,7 +489,7 @@ paint = "ochre"
 stripe = {low = 0, high = 18, paint = "stone"}
 timber = {paint = "beam", low = 30, apart = 5, rows = 12, brace = 3}
 windows = {all = 3, wide = 3, low = 34, high = 40}
-roof = {kind = "gable", high = 29}
+roof = {kind = "gable", high = 29, laid = "shingles"}
 chimney = {at = [7, 8], wide = 5, high = 31, paint = "silver"}
 
 [COM_01_26.shed]
@@ -500,7 +500,7 @@ deep = 26
 foot = 20
 high = 1
 paint = "beam"
-roof = {kind = "shed", side = "right", high = 7, paint = "shed"}
+roof = {kind = "shed", side = "right", high = 7, paint = "shed", laid = "shingles"}
 
 [COM_01_28]
 ground = "cobbles"

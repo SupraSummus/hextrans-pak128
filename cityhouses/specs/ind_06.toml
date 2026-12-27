@@ -90,7 +90,7 @@ wide = 19
 deep = 35
 high = 17
 door = {right = [8], left = [28], paint = "pale_grey", wide = 9, high = 13}
-roof = {along = "deep", high = 9, eaves = 0, sheets = true}
+roof = {along = "deep", high = 9, eaves = 0, laid = "sheets"}
 
 [IND_06_04]
 ground = "asphalt"

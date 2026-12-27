@@ -108,7 +108,7 @@ at = [2, 1.5]
 wide = 60
 deep = 61
 high = 3
-roof = {kind = "hip", high = 60, eaves = 0, paint = "slate", trim = "black"}
+roof = {kind = "hip", high = 60, eaves = 0, paint = "slate", trim = "black", laid = "tiles"}
 
 [COM_10_12]
 ground = "cobbles"
@@ -285,6 +285,7 @@ stripe = {low = -1, high = 0, paint = "brown", floors = "upper"}
 stripe_low = {low = -1, high = 11, paint = "plinth", floors = "ground"}
 windows_mural = {sides = 1, wide = 25, low = 14, high = 52, paint = "mural", floors = "ground"}
 windows_face = {sides = 1, wide = 13, low = 20, high = 46, paint = "teal", floors = "ground"}
+laid = "smooth"
 roof = {kind = "flat", paint = "deck", eaves = 2}
 
 [COM_10_19.house]

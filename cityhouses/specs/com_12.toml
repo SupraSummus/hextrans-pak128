@@ -31,4 +31,4 @@ windows = {faces = [35], sides = 1, wide = 12, low = 5, rim = "frame", reveal = 
 windows_sides = {sides = 1, low = 7, high = 11, paint = "grey"}
 windows_ends = {faces = [35], wide = 8, low = 9, high = 11, paint = "yellow"}
 door = {front = [14, 19], back = [17, 22], paint = "glass", wide = 4, high = 13, rim = "frame"}
-roof = {high = 13}
+roof = {laid = "shingles", high = 13}

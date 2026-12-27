@@ -117,6 +117,7 @@ high = 16
 on = "tower"
 paint = "black"
 deck = "felt"
+laid = "smooth"
 cut = {"front right" = 6}
 windows = {front = [12], right = 2, wide = 4, low = 3, high = 11, rim = "blue"}
 
@@ -127,6 +128,7 @@ deep = 18
 storeys = 9
 storey = 14
 deck = "felt"
+laid = "smooth"
 brick = {paint = "burnt"}
 windows = {left = 1, low = 2, high = 9, rim = "blue", floors = "upper"}
 
@@ -171,6 +173,7 @@ storeys = 1
 on = "house"
 paint = "black"
 deck = "felt"
+laid = "smooth"
 brick = false
 windows_shop = false
 door_pipes = false
