@@ -75,7 +75,7 @@ lamps = {low = 3.6, apart = 6, front = "white", back = "red"}
 pantograph = {at = [-11.5, 19.5], long = 9, top = 16.4, paint = "arm"}
 
 [MHz_TRAM_1930]
-wide = 13
+wide = 14
 paints = {side = [162, 162, 0], roof = [96, 102, 120], sky = [122, 147, 176], glass = [74, 92, 70], post = [178, 178, 168], frame = [30, 32, 30], pole = [26, 26, 26]}
 wheels = {at = [-13, -8, 9, 14], high = 3}
 frame = {from = -20, to = 21, wide = 11, low = 1, high = 2.6}
@@ -206,6 +206,7 @@ raised = {from = -19, to = 8, paint = "dark", roof = "dark"}
 
 [T_104]
 like = "T_102"
+wide = 10
 paints.red = [139, 45, 38]
 wheels.at = [-9, 3]
 frame = {from = -20, to = 13}
@@ -226,6 +227,7 @@ pole = {at = -9, to = -32}
 # The same with four axles.
 [T_106]
 like = "T_104"
+wide = 11
 paints.red = [54, 82, 144]
 wheels = false
 bogies = {at = [-12, 12], long = 8, paint = "frame"}

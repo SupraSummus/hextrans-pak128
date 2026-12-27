@@ -307,7 +307,7 @@ body.pole = {to = -3}
 [RVg_Daylight]
 from = -24
 to = 26
-wide = 10
+wide = 11
 paints = {wall = [62, 64, 64], roof = [76, 77, 77], orange = [196, 109, 22], red = [140, 22, 20], line = [88, 90, 90], silver = [200, 204, 204], black = [28, 28, 28], frame = [34, 34, 34], steel = [128, 130, 130]}
 wheels_drive = {at = [-9, -2, 5, 12], high = 5, tyre = "steel", hub = "frame"}
 wheels = {at = [-20, -15.6, 19, 23], high = 3, tyre = "frame", hub = "steel"}
@@ -343,6 +343,7 @@ nose = [5, 0.6, 0.6]
 like = "RVg_Daylight"
 from = -21
 to = 20
+wide = 10
 paints = {red = [192, 24, 22], wall = [66, 67, 68], coal = [18, 18, 18]}
 wheels_drive = false
 wheels = false
@@ -447,7 +448,7 @@ body.lamps = {low = 4, apart = 5, front = false, back = "red"}
 [RVg_Hiawatha_waggon]
 from = -22
 to = 22
-wide = 11.4
+wide = 11
 paints = {wall = [196, 106, 16], roof = [57, 59, 58], brown = [98, 68, 36], eaves = [62, 50, 36], pane = [36, 42, 42], dark = [28, 24, 18], frame = [15, 15, 16]}
 bogies = {at = [-16, 15], long = 7, paint = "frame", hub = "eaves"}
 chest = {from = -9, to = 8, wide = 8, low = 1, high = 3, paint = "eaves"}

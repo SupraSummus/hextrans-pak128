@@ -19,6 +19,7 @@ roof = "roof"
 
 [Renfe_440_Car]
 like = "suburban"
+wide = 11
 paints = {wall = "blue 0", roof = "gold 3", gold = "gold 0", black = [30, 30, 34], well = [52, 52, 62]}
 body.stripe = {paint = "gold", low = 6, high = 7}
 body.windows = {at = [-14, -6.6, 2.5, 10.6, 18.4], wide = 4.6, low = 7, high = 11, paint = "pane"}
@@ -59,6 +60,7 @@ body.screen = {wide = 11, low = 1, high = 11, paint = "band"}
 
 [Renfe_447]
 like = "Renfe_447_Car"
+wide = 11
 paints.white = [236, 236, 236]
 body.nose = [4, 0.92, 0.85]
 body.doors = false
@@ -74,6 +76,7 @@ body.lamps = {low = 5, apart = 7, front = "white"}
 
 [Renfe_447_Back]
 like = "Renfe_447"
+wide = 11.6
 turned = true
 body.lamps = {low = 5, apart = 7, front = false, back = "red"}
 
@@ -109,7 +112,7 @@ body.lamps = {low = 2, apart = 8, front = "white", back = false}
 like = "suburban"
 from = -19
 to = 26
-wide = 11
+wide = 12
 paints = {wall = [110, 111, 90], roof = [119, 119, 119], blue = "blue 0", pane = [74, 75, 68], post = [156, 158, 126], vent = [42, 42, 42], rubber = [92, 92, 90]}
 body.stripe = {paint = "blue", low = 2, high = 4}
 body.windows = {n = 5, from = -17, to = 24, wide = 5, low = 6, high = 10, paint = "pane"}
@@ -274,6 +277,7 @@ lamps = {low = 3, apart = 7, front = "white", back = "red"}
 
 [TMB_Class_100]
 like = "metro"
+wide = 10
 paints = {wall = [100, 90, 78], roof = [152, 146, 132], blue = "blue 1", dark_blue = "blue 0", vent = [78, 78, 70], brown = [78, 68, 58], pane = [72, 72, 71]}
 bogies.high = 2
 body.high = 11
@@ -417,5 +421,6 @@ body.doors = {at = [-9.4, 15.4], wide = 5, low = 4, high = 5, paint = "dark_blue
 
 [TMB_Class_3000_Back]
 like = "TMB_Class_3000"
+wide = 11
 turned = true
 body.lamps = {low = 3, apart = 7, front = false, back = "red"}

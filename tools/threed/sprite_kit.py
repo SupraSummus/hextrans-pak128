@@ -243,6 +243,13 @@ class Body:
                         SUN_DIR), SQUARE_VIEW, size, (size / 2, size / 2))
 
 
+# How far beside the middle of a pixel one looks what is there, in px.  The
+# middle of a thing is where two pixels meet, and seen from there whatever
+# is as wide on either side of it would be an even number of them wide; from
+# halfway to the next one a car 11 wide is 11, and one 12 wide is 12.
+ASIDE = 0.25
+
+
 @cached
 def painted(corners, colours, view, size: int, middle) -> np.ndarray:
     """What `render` makes of faces whose light is in their colours, in a
@@ -281,7 +288,7 @@ def painted(corners, colours, view, size: int, middle) -> np.ndarray:
 
     # Those inside it, and how near they are.
     x, y, z = x[:, t], y[:, t], z[:, t]
-    dx, dy = col + 0.5 - x[2], row + 0.5 - y[2]
+    dx, dy = col + 0.5 + ASIDE - x[2], row + 0.5 - y[2]
     a = ((y[1] - y[2]) * dx + (x[2] - x[1]) * dy) / area[t]
     b = ((y[2] - y[0]) * dx + (x[0] - x[2]) * dy) / area[t]
     c = 1.0 - a - b

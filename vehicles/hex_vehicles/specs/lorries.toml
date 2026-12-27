@@ -58,7 +58,7 @@ load_boards = {kind = "stack", of = "bretter", from = -15, to = 3, wide = 9.6, l
 load = {kind = "logs", of = "holz", from = -26, to = 9, wide = 10, across = 4, rows = 3, low = 4}
 
 [Praga_N_bulk]
-wide = 9.6
+wide = 9
 to = 10
 paints = {blue = "blue 2", light = "blue 4", guard = "blue 1", wood = [84, 54, 14], dark = [54, 36, 10], edge = [122, 78, 14], floor = [34, 26, 16], frame = [40, 40, 40], glass = [92, 104, 116], hub = "blue 3"}
 wheels = {at = [-11, 7], high = 4.4, tyre = "frame"}
@@ -167,6 +167,7 @@ cab = {from = 13, to = 23, windows = {from = 16, to = 23}, stripe_guard = {from 
 
 [Cooling_Truck_1]
 like = "Goods_Truck_2"
+wide = 13
 paints = {box = [148, 148, 159], rib = [132, 132, 144], top = [140, 140, 151]}
 box = {ribs = {n = 6}, hood_edge = false, vents = {at = [3], long = 7, wide = 8, high = 1.2, paint = "roof"}}
 
@@ -176,6 +177,7 @@ paints = {box = [186, 186, 52], rib = [160, 160, 34], top = [188, 188, 48]}
 
 [Milk_Truck_0]
 like = "Goods_Truck_2"
+wide = 13
 paints = {tank = [240, 240, 240], belly = [160, 162, 162], dark = [92, 96, 96]}
 wheels.at = [-14, -8, 13]
 frame.to = 20
@@ -202,6 +204,7 @@ load = {kind = "logs", from = -22, to = 9, wide = 10, across = 4, rows = 2, low 
 [Car_Transporter_0]
 like = "Milk_Truck_0"
 from = -25
+wide = 11.6
 paints = {floor = [140, 130, 120], rail = "blue 5", car = [236, 220, 120], red = [130, 10, 26], cream = [232, 204, 166]}
 wheels.at = [-15, -10, 11.5]
 frame = {from = -23, to = 19}
@@ -279,6 +282,7 @@ like = "Fluid_Truck_0"
 
 [Bulk_Truck_0]
 like = "Fluid_Truck_0"
+wide = 13
 paints = {box = "blue 6", rib = "blue 5", yellow = [146, 8, 8], roof = [214, 0, 0], step = [94, 0, 0], khaki = [94, 0, 0], dark = [76, 60, 60], pane = [158, 147, 168]}
 wheels.at = [-17.5, -11.5, 7.5, 14.5]
 frame = {from = -22, to = 21}
@@ -295,6 +299,7 @@ shield = {from = 9, to = 11, wide = 12, low = 4, high = 13, paint = "box"}
 like = "Bulk_Truck_0"
 from = -23
 to = 24
+wide = 12
 paints = {box = "blue 6", rib = "blue 2", light = [190, 190, 190], fairing = [196, 196, 194]}
 wheels.at = [-13, 9.5, 16.5]
 frame = {from = -23, to = 23}
@@ -312,6 +317,7 @@ like = "Goods_Truck_0"
 like = "Fluid_Truck_0"
 from = -23
 to = 24
+wide = 13
 paints = {yellow = "blue 4", roof = "blue 7", step = "blue 3", dark = [102, 95, 0], floor = [72, 72, 72], stake = "blue 4"}
 wheels.at = [-13, -7, 9.5, 16.5]
 frame.to = 23
@@ -362,7 +368,7 @@ like = "Fluid_Truck_2"
 paints = {tank = [230, 222, 222], belly = [150, 116, 116]}
 
 [Fluid_Truck_3]
-wide = 8.4
+wide = 9
 from = -22
 to = 5
 paints = {tank = [170, 170, 170], shade = [104, 104, 104], hatch = [62, 62, 62], gold = [162, 134, 6], red = [104, 0, 2], blue = "blue 5", light = "blue 6", roof = "blue 2", sign = [226, 40, 34], hub = [196, 196, 196]}
@@ -379,7 +385,7 @@ like = "Fluid_Truck_3"
 paints.sign = [240, 240, 240]
 
 [Goods_Truck_5]
-wide = 10.4
+wide = 11
 from = -23
 to = 7
 paints = {box = [140, 140, 47], top = [150, 150, 52], rib = [110, 110, 37], cab = "blue 4", light = "blue 5", guard = "blue 2", pane = [87, 101, 111], hub = [130, 132, 134]}

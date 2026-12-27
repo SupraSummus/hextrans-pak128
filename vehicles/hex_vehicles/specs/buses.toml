@@ -5,7 +5,7 @@
 [CST_Interliner_S45]
 wide = 11
 paints = {side = "blue 3", light = "blue 4", skirt = "blue 1", roof = [172, 172, 172], pod = [114, 114, 114], pane = [87, 101, 111], pale = [214, 220, 220], frame = [58, 58, 58]}
-wheels = {at = [-9, 13], wide = 11.4}
+wheels = {at = [-9, 13]}
 
 [CST_Interliner_S45.body]
 from = -23
@@ -68,7 +68,7 @@ body.pole = {at = 19, to = -5.5, top = 23.8, apart = 4, paint = "black", tip = "
 [CST_Stateliner]
 wide = 11
 paints = {side = "blue 2", light = "blue 4", skirt = "blue 0", roof = "blue 1", pod = "blue 0", pane = [77, 77, 77], pale = [167, 167, 167], frame = [52, 52, 52], swoosh = "gold 2", bumper = [167, 167, 167]}
-wheels = {at = [-11, 13], wide = 11.4}
+wheels = {at = [-11, 13]}
 
 [CST_Stateliner.body]
 from = -23
@@ -113,7 +113,7 @@ screen_floor = {ends = "nose", wide = 9, low = 9, high = 12, paint = "frame"}
 [Irisbus_Cristalis_ETB12]
 wide = 11
 paints = {wall = [222, 222, 222], roof = [242, 242, 242], light = "blue 4", arc = "gold 5", pane = [87, 101, 111], frame = [76, 76, 76], cover = [172, 172, 172], gear = [172, 172, 172], pole = [38, 38, 38], text = [1, 221, 1]}
-wheels = {at = [-16, 9], wide = 11.4, tyre = "cover", hub = "cover"}
+wheels = {at = [-16, 9], tyre = "cover", hub = "cover"}
 
 [Irisbus_Cristalis_ETB12.body]
 from = -31
@@ -177,7 +177,7 @@ pole = {at = 11, to = -13.5}
 [Irisbus_Magelys_HD]
 wide = 11
 paints = {side = [113, 112, 107], roof = [77, 77, 77], pod = "blue 6", pane = [77, 77, 77], frame = [62, 62, 62], line = [226, 226, 226], flame = [196, 104, 48], hub = [113, 112, 107]}
-wheels = {at = [-11, 14], wide = 11.4}
+wheels = {at = [-11, 14]}
 
 [Irisbus_Magelys_HD.body]
 from = -25
@@ -225,7 +225,7 @@ lamps_back.low = 14
 [Man_Lions_City]
 wide = 11
 paints = {wall = "blue 4", roof = [240, 240, 240], sill = [46, 178, 42], pane = [87, 101, 111], frame = [76, 76, 76], text = [1, 221, 1]}
-wheels = {at = [-10, 14], wide = 11.4}
+wheels = {at = [-10, 14]}
 
 [Man_Lions_City.body]
 from = -25
@@ -285,10 +285,10 @@ lamps = {front = false, back = "red"}
 # --- NovaBus, Pegaso ---------------------------------------------------------
 
 [NovaBus_RTS-06_WFD]
-wide = 11
+wide = 12
 paints = {wall = "gold 3", roof = [214, 214, 214], middle = "blue 0", skirt = [172, 172, 172], frame = [40, 40, 40]}
 wear = 0.05
-wheels = {at = [-14, 12], wide = 11.4, high = 4}
+wheels = {at = [-14, 12], high = 4}
 
 [NovaBus_RTS-06_WFD.body]
 from = -23
@@ -312,9 +312,9 @@ lamps = {low = 3, apart = 9, back = "red"}
 vents = {at = [-13, 3, 17], long = 3, wide = 5, high = 0.4, paint = "skirt"}
 
 [Pegaso-Seida_5020_InterCity]
-wide = 11
+wide = 10
 paints = {side = "gold 1", roof = [178, 180, 148], post = [108, 109, 90], hub = [30, 30, 30], vent = [124, 125, 103], door = [156, 152, 138]}
-wheels = {at = [-4, 15], wide = 11.4}
+wheels = {at = [-4, 15]}
 
 [Pegaso-Seida_5020_InterCity.body]
 from = -15
@@ -342,6 +342,7 @@ paints.side = "blue 0"
 
 [Pegaso_6038_InterCity]
 like = "Pegaso-Seida_5020_InterCity"
+wide = 12
 paints = {side = "gold 0", roof = "gold 1", post = [89, 89, 72], vent = "blue 1", cream = [190, 192, 160], door = [89, 89, 72]}
 wheels = {at = [-4.5, 14.5], high = 5}
 
@@ -365,7 +366,7 @@ paints = {side = "blue 0", roof = "blue 2", vent = "gold 1"}
 [PMNV_Cruiser]
 wide = 11
 paints = {wall = [220, 220, 220], roof = [240, 240, 240], light = "blue 5", frame = "blue 3", pane = [60, 60, 60]}
-wheels = {at = [-4, 16], wide = 11.4}
+wheels = {at = [-4, 16]}
 
 [PMNV_Cruiser.body]
 from = -7
@@ -412,7 +413,7 @@ body.vents = {at = [-0.5], long = 9, wide = 7, high = 1.6}
 wide = 10
 paints = {side = [67, 90, 139], roof = [166, 163, 157], pane = [62, 60, 58], frame = [131, 131, 127], pod = [226, 225, 219], glass = [104, 118, 116]}
 wear = 0.05
-wheels = {at = [-11, 15], wide = 10.4}
+wheels = {at = [-11, 15]}
 
 [PMNV_Hydrogen_Cruiser.body]
 from = -20
@@ -435,7 +436,7 @@ vents_front = {at = [15.5], long = 13, wide = 7, high = 2, paint = "pod"}
 [Airport_express_shuttle]
 wide = 11
 paints = {wall = [232, 232, 232], roof = [198, 198, 198], pane = [26, 28, 31], name = "blue 2", hub = [172, 172, 172], bumper = [186, 186, 186]}
-wheels = {at = [-4.5, 13.5], high = 5, wide = 11.4}
+wheels = {at = [-4.5, 13.5], high = 5}
 
 [Airport_express_shuttle.body]
 from = -15
@@ -456,9 +457,9 @@ screen_bumper = {wide = 9, low = 2, high = 3, paint = "bumper"}
 lamps = {low = 4, apart = 9, front = "white", back = "red"}
 
 [SMC_H-98_City_Bus]
-wide = 11
+wide = 10
 paints = {skirt = "blue 0", roof = "blue 5", pod = "blue 2", sill = "blue 1", post = [122, 122, 122], edge = [168, 178, 182]}
-wheels = {at = [-9, 13], wide = 11.4, hub = "glass"}
+wheels = {at = [-9, 13], hub = "glass"}
 
 [SMC_H-98_City_Bus.body]
 from = -19

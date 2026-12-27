@@ -5,7 +5,7 @@
 [skoda_12_tr_128]
 wide = 11
 paints = {wall = "blue 4", roof = "blue 6", belt = "gold 4", sill = "gold 2", door = "gold 3", gear = [150, 150, 150], hub = [192, 192, 192], tip = [255, 255, 0], bumper = [192, 192, 192]}
-wheels = {at = [-13, 11], wide = 11.4}
+wheels = {at = [-13, 11]}
 
 [skoda_12_tr_128.body]
 from = -24
@@ -425,6 +425,7 @@ pole = {at = 3.5, to = -22.5, top = 25.8, tip = false}
 
 [Praga_TOT_128]
 like = "TATRA_86_T_128"
+wide = 9
 paints = {roof = [124, 124, 124], door = [192, 192, 192], gear = [242, 242, 242]}
 wheels = {at = [-20, -15, 12], high = 4}
 

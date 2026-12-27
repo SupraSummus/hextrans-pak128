@@ -311,6 +311,7 @@ body.lamps = {low = 3, apart = 10, front = false, back = "red"}
 
 ["SMC_XT-501_(car)"]
 like = "duck"
+wide = 10
 paints = {wall = [118, 118, 118], roof = [52, 52, 52], blue = "blue 1", gold = "gold 1", ridge = [10, 10, 10]}
 bogies.high = 2
 
@@ -481,6 +482,7 @@ screen_door = {wide = 7, low = 2.6, high = 7, paint = "pane"}
 like = "2000_Class_Car"
 from = -19
 to = 18
+wide = 11
 
 [2000_Class.cab]
 from = 12
@@ -525,6 +527,7 @@ body.lamps = {low = 4, apart = 8, front = "white"}
 
 [720_Railcar_Addon]
 like = "620_Railcar_Addon"
+wide = 11
 turned = true
 body.doors = {at = [-15, 22]}
 body.hood = false

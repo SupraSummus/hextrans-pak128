@@ -6,7 +6,7 @@
 [Goods_waggon_3]
 from = -19
 to = 27
-wide = 10.5
+wide = 10
 paints = {brown = [66, 34, 18], floor = [56, 56, 56], box = [104, 60, 38], top = [130, 80, 50], word = [170, 164, 156]}
 wear = 0.05
 bogies = {at = [-13, 19], long = 10, open = true}
@@ -66,7 +66,7 @@ load_cars = {kind = "cars", at = [-8, 14.4], long = 19, wide = 13, low = 4.6, pa
 [Bretterwagen]
 from = -19
 to = 26
-wide = 9.6
+wide = 11
 paints = {plate = [216, 216, 216], edge = [152, 152, 152], stake = "blue 3", wood = [206, 160, 60]}
 bogies = {at = [-14.5, 18.5], long = 8}
 frame = {wide = 10, low = 0, high = 3, paint = "black"}
@@ -77,6 +77,7 @@ load_front = {kind = "stack", from = 5, to = 25, low = 4, high = 13}
 
 [Stahlwagen_0]
 like = "Bretterwagen"
+wide = 9.6
 paints = {log = [192, 161, 151], log_end = [192, 161, 151]}
 stakes = {at = [-10.6, 17.4], thick = 3, high = 6.4}
 load_back = false
@@ -91,6 +92,7 @@ load = {rows = 3}
 
 [Concretewagen_1]
 like = "Bretterwagen"
+wide = 9.6
 paints = {slab = [170, 170, 170], joint = [154, 154, 154]}
 floor = {paint = "stake", deck = "slab"}
 stakes = {at = [-18.5, 25.5], high = 5}
@@ -201,6 +203,7 @@ load = {from = -11.4, to = 19.4, low = 4.4, high = 8, stripe = {paint = "gap", l
 
 [Stahlwagen_2]
 like = "Plank_waggon_0"
+wide = 10
 paints = {steel = [200, 196, 191], core = [126, 123, 118], rust = [112, 62, 40]}
 deck = {to = 1, paint = "frame", hood = {n = 2, from = -11, to = -1, wide = 2, paint = "rust"}}
 deck_front = {from = 6, to = 20, low = 3, high = 4.4, paint = "frame", deck = "deck", hood = {n = 2, from = 8, to = 18, wide = 2, paint = "rust"}}
@@ -297,7 +300,7 @@ body = {from = -17, to = 24, low = 3.4, high = 12, paint = "wall", roof = "roof"
 [RVg_1945_box_car]
 from = -17
 to = 28
-wide = 11
+wide = 10
 paints = {wall = [84, 49, 27], roof = [94, 56, 30], end = [80, 48, 26], door = [70, 42, 22], sign = [150, 136, 126], frame = [34, 34, 34], seam = [74, 44, 24]}
 wear = 0.04
 bogies = {at = [-11, 20.6], long = 9, paint = "frame", hub = "frame"}
@@ -351,7 +354,7 @@ body.stripe_print = false
 [RVg_Cooling_car]
 from = -18
 to = 25
-wide = 11
+wide = 10
 paints = {wall = [172, 169, 162], roof = [38, 37, 36], frame = [28, 27, 26], unit = [128, 125, 119], door = [148, 145, 138], sign = [172, 78, 74]}
 wear = 0.03
 bogies = {at = [-9.6, 20.6], long = 8, paint = "frame", hub = "frame"}
@@ -367,7 +370,7 @@ load_door = {from = -1, to = 8.6, wide = 11.2, low = 3, high = 12, paint = "door
 [RVg_Bulk_Waggon_00]
 from = 3
 to = 26
-wide = 11
+wide = 13
 paints = {blue = "blue 3", rim = "blue 5", floor = [36, 36, 36], frame = [44, 44, 44]}
 wheels = {at = [7.5, 21.5], high = 3.6, tyre = "black", hub = "frame"}
 frame = {wide = 9, low = 2.6, high = 4, paint = "frame"}
@@ -376,14 +379,14 @@ box = {kind = "bed", from = 4, to = 25, low = 3.6, high = 7, paint = "blue", flo
 [RVg_Bulk_Waggon_01]
 like = "RVg_Bulk_Waggon_00"
 from = -3
-wide = 12.4
+wide = 13
 wheels.at = [2.5, 20.5]
 box = {from = -2, high = 7}
 
 [RVg_Bulk_Waggon_02]
 like = "RVg_Bulk_Waggon_00"
 from = -9
-wide = 12.4
+wide = 13
 wheels.at = [-3, 19.5]
 box = {from = -8, high = 9, full = 8.4, stripe = {low = 8, high = 9}}
 wall = {from = 8, to = 9, wide = 10.6, low = 4, high = 8.6, paint = "floor"}
@@ -408,6 +411,7 @@ wall_front = {from = 12, to = 13, wide = 10.6, low = 4, high = 10.6, paint = "fl
 like = "RVg_Bulk_Waggon_04"
 from = -15
 to = 27
+wide = 12.4
 bogies = {at = [-10.4, 20.4], long = 10}
 frame = {wide = 11, low = 2, high = 3.4}
 box = {from = -14, to = 25.6, low = 9, high = 12, full = 11.4, stripe = {low = 11, high = 12}}
@@ -429,7 +433,7 @@ ends = false
 [RVg_Cementwagen]
 from = -16
 to = 26
-wide = 10.6
+wide = 10
 paints = {frame = [50, 45, 40], bed = [128, 126, 120], cement = [186, 170, 142], floor = [58, 53, 48], blue = [62, 76, 112], red = [138, 48, 44], hub = [62, 57, 52]}
 wear = 0.04
 wheels = {at = [-8.6, 16.6], high = 3.8, tyre = "frame"}
@@ -455,6 +459,7 @@ load_front = {kind = "logs", from = 15, to = 25, wide = 11, across = 3, rows = 1
 [SMC_Short_Grain_Car]
 like = "SMC_Medium_Grain_Car"
 from = 2
+wide = 11
 paints.blue = "blue 1"
 wheels.at = [7, 20]
 bed = {high = 6.8, ribs = {n = 8}}

@@ -174,7 +174,7 @@ body.coupling = {wide = 3, low = 1, high = 5}
 like = "coach"
 from = -18
 to = 26
-wide = 11.6
+wide = 11
 paints = {wall = [134, 137, 137], roof = [192, 196, 195], light = [204, 208, 206], band = [80, 86, 86], pane = [41, 49, 49], sill = [106, 108, 108], frame = [58, 60, 60], end = [104, 107, 107]}
 bogies.at = [-11, 18]
 bogies.hub = "hub"
@@ -208,6 +208,7 @@ hood = {n = 7, from = -10, to = 7, wide = 1.8, share = 0.8, paint = "band"}
 like = "Budd_Coach"
 from = -19
 to = 25
+wide = 10
 body.tail = [[6, 1, 1], [2, 0.86, 0.9], [0, 0.6, 0.75]]
 body.windows = {n = 9, from = -17}
 body.hood_end = {paint = "light", from = -19, to = -12}
@@ -359,7 +360,7 @@ body.stripe_blue = {from = -2, to = 4}
 like = "coach"
 from = -18
 to = 24
-wide = 11.6
+wide = 11
 wear = 0.06
 paints = {wall = [150, 153, 153], roof = [144, 141, 135], line = [140, 118, 117], band = [82, 84, 84], grille = [38, 41, 41], pale = [172, 168, 160], fan = [44, 44, 43]}
 bogies = {at = [-12, 17], long = 10, hub = "band"}
