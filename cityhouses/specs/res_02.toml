@@ -224,7 +224,7 @@ deep = 30
 high = 20
 windows = {faces = [48], sides = 3, low = 5, high = 13, rim = "frame"}
 windows_sides = {sides = [10, 20], low = 23, rim = "frame"}
-roof = {kind = "half-hip", high = 23}
+roof = {kind = "half-hip", high = 23, windows = {front = [[8, 5], [48, 5]], paint = [130, 125, 130], high = 3}}
 stripe = {paint = "khaki", low = 0, high = 3}
 gable = {paint = "khaki"}
 

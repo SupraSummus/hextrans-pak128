@@ -264,9 +264,9 @@ chimney = {at = [0, 0], wide = 36, deep = 3, high = 15, paint = "iron"}
 
 [IND_00_16]
 ground = "cobbles"
-panel = {at = "back left", wide = 1.2, deep = 40, high = 4, paint = "rail", on = "house"}
-panel_back = {at = "back left", wide = 62, deep = 1.2, high = 4, paint = "rail", on = "wing"}
-vent = {at = [-16, 6], wide = 10, high = 5, on = "house"}
+panel = {at = "back left", wide = 1.2, deep = 40, high = 2, paint = "rail", on = "house"}
+panel_back = {at = "back left", wide = 62, deep = 1.2, high = 2, paint = "rail", on = "wing"}
+vent = {at = [-16, 6], wide = 10, high = 3, on = "house"}
 vent_right = {like = "vent", at = [21, -17]}
 flue = {at = [-14, -13], wide = 2, high = 7, paint = "pale", on = "house"}
 boulder = {at = [3, 4], wide = 10, deep = 9, high = 8, paint = "iron", top = "iron"}
@@ -276,7 +276,7 @@ boulder_right = {at = [12, 4], wide = 11, deep = 10, high = 9, paint = "ochre", 
 wall = [185, 95, 85]
 mortar = [115, 60, 55]
 frame = [165, 95, 30]
-rail = [145, 145, 145]
+rail = [110, 45, 45]
 pale = [225, 225, 230]
 ochre = [170, 125, 30]
 
@@ -424,8 +424,8 @@ brick = {paint = "dark", share = 0.2}
 [IND_00_21]
 ground = "cobbles"
 chimney = {at = [[-30, 16], [-30, 5]], wide = 6, high = 82, paint = "red"}
-vent = {at = [-19, 20], wide = 11, high = 5, on = "house"}
-flue = {at = [-11, 13], wide = 5, high = 20, paint = "pale", cowl = true, on = "house"}
+vent = {at = [-19, 20], wide = 11, high = 3, on = "house"}
+flue = {at = [-10, 12], wide = 3, high = 11, paint = "iron", on = "house"}
 flue_right = {at = [-7, 3], high = 8, paint = "iron", on = "house"}
 boulder = {at = [26, -11], wide = 10, deep = 23, high = 8, paint = "black", top = "iron"}
 lift_truck = {at = [10, 17], facing = 20}

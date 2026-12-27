@@ -105,11 +105,11 @@ corners = {wide = 3, paint = "dark"}
 [COM_20_20.crown]
 kind = "body"
 at = [2, 2]
-wide = 46
+wide = 44
 high = 4
 on = "house"
 paint = "trim"
 deck = "deck"
 parapet = {high = 5, paint = "trim"}
-vents = {at = [[-8, 2], [4, 6]], wide = 4, high = 4, paint = "dark"}
-chimney = {at = [-18, -18], wide = 6, high = 9, paint = "trim"}
+vents = {at = [[7, 12], [15, 5]], wide = 4, high = 2, paint = [95, 75, 70]}
+chimney = {at = [-19, -19], wide = 5, high = 8, paint = "trim"}

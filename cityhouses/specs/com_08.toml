@@ -146,7 +146,7 @@ windows = {front = [7, 57], left = 3, wide = 11, low = 1, high = 14, paint = "pa
 windows_bays = {right = [11, 28], wide = 13, low = 0, high = 14, paint = "pane", panes = 3, posts = "white", floors = "upper", reveal = "black"}
 rail = {paint = "iron"}
 chimney = {at = [[-15, -19], [11, -19], [-27, 18]], wide = 5, high = 9, paint = "wall"}
-vents = {at = [[-18, -11], [-11, -11], [-4, -11], [3, -11]], wide = 5, deep = 9, high = 3, paint = "white"}
+vents = {at = [[-18, -11], [-11, -11], [-4, -11], [3, -11]], wide = 5, deep = 7, high = 1, paint = [150, 150, 148]}
 
 [COM_08_40.front]
 kind = "body"

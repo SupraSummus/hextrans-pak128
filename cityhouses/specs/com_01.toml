@@ -303,7 +303,7 @@ vents_glass.paint = "iron"
 
 [COM_01_21]
 ground = "cobbles"
-vents = {kind = "vent", at = [[-20, -20], [-20, -2]], wide = 9, high = 4, on = "house"}
+vents = {kind = "vent", at = [[-20, -20], [-20, -2]], wide = 9, high = 2, on = "house"}
 sign = {side = "front", text = "MAX", at = [-10, 25], low = 19, wide = 24, high = 7, paint = "sky"}
 
 [COM_01_21.paints]
@@ -581,6 +581,7 @@ ground = "cobbles"
 steps = {at = [29, 8], wide = 8, deep = 38, high = 21, paint = "iron"}
 steps_side = {kind = "steps", at = [33.5, 8], wide = 1, deep = 38, high = 26, paint = "stair"}
 fir = {at = [[-3, 29], [10, 29]], high = 16}
+flue = {at = [[-6, 18], [-6, -6], [15, -4]], wide = 3, high = 4, paint = "silver", on = "house"}
 
 [COM_01_29.paints]
 wall = [128, 115, 98]
@@ -599,12 +600,12 @@ plinth = 5
 deck = "rim"
 windows = {all = 5, wide = 5, low = 4, high = 12, lit = 0.3}
 door = {front = [21], wide = 5, high = 12, paint = "soot"}
-parapet = {paint = "rim"}
-vents = {at = [[-10, 13], [-10, -11], [11, -9]], wide = 4, high = 3, paint = "silver"}
+parapet = {paint = "rim", high = 3}
 vents_aerial = {at = [-2, 6], wide = 1, high = 28, paint = "silver"}
 
 [COM_01_35]
 ground = "cobbles"
+flue = {at = [[-6, 19], [-6, -6], [15, 7]], wide = 3, high = 4, paint = "silver", on = "house"}
 
 [COM_01_35.paints]
 wall = [122, 115, 98]
@@ -638,8 +639,7 @@ windows_low.panes = 1
 windows_low.posts = "wall"
 windows_low.floors = "ground"
 door = {front = [21], wide = 5, high = 9, paint = "brown"}
-parapet = {paint = "rim"}
-vents = {at = [[-11, 15], [-11, -10], [10, 3]], wide = 4, high = 3, paint = "silver"}
+parapet = {paint = "rim", high = 3}
 vents_aerial = {at = [-3, 7], wide = 1, high = 28, paint = "silver"}
 
 [COM_01_36]
@@ -651,6 +651,7 @@ ground = "cobbles"
 lawn = {at = [7, 25.5], wide = 29, deep = 9}
 tree = {at = [[-1, 22]], high = 46, paint = "yew"}
 crown_tower = {like = "crown", at = [-15.5, 17.5], wide = 13, deep = 13}
+balls = {kind = "turned", at = [[-21.5, 23.5], [-9.5, 23.5], [-9.5, 10.5], [7, 10.5], [22.5, 10.5], [22.5, -5], [22.5, -20.5], [1, -20.5], [-21.5, -20.5], [-21.5, 1]], on = "crown", profile = [[1.5, 12], [3.5, 14], [3.5, 16], [0.5, 18]], paint = "grey"}
 
 [COM_01_47.paints]
 wall = [190, 130, 60]
@@ -689,14 +690,14 @@ on = "house"
 high = 1
 paint = "grey"
 deck = "grey"
-parapet = {paint = "grey", high = 13}
+parapet = {paint = "grey", high = 12}
 
 [COM_01_47.hut]
 at = [-4, 0]
 wide = 13
 deep = 15
 on = "house"
-high = 26
+high = 20
 deck = "grey"
 door = {right = 1, wide = 8, high = 22, paint = "wine"}
 
@@ -760,13 +761,13 @@ deck = [77, 77, 77]
 windows = {all = 5, wide = 5, low = 2, high = 10, paint = "dark", floors = "upper"}
 windows_ground = {all = 5, wide = 6, low = 2, high = 5, paint = "black", floors = "ground"}
 door = {front = 1, wide = 6, low = -8, high = 6, paint = "grey"}
-parapet = {paint = "dark"}
+parapet = {paint = "dark", high = 3}
 
 [COM_01_52.vents]
-kind = "vent"
+kind = "flue"
 at = [[-6, 19], [-6, -6], [15, 7]]
-wide = 4
-high = 3
+wide = 3
+high = 4
 paint = "silver"
 on = "house"
 

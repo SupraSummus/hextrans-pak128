@@ -183,7 +183,7 @@ windows.posts = "silver"
 door = {front = 1, paint = "dark_brown", wide = 5, high = 10}
 windows_attic = {front = [10, 20], back = [10, 18], low = 20, panes = 2, posts = "silver"}
 windows_square = {front = [9, 18], back = [10, 18], low = 18, high = 20, paint = "red"}
-roof = {kind = "half-hip", along = "deep", slope = [[14, 19]]}
+roof = {kind = "half-hip", along = "deep", slope = [[14, 19]], windows = {right = [[8, 6], [44, 6]], paint = [165, 150, 150], high = 3}}
 stripe = {paint = "khaki", low = 0, high = 2}
 gable = {paint = "khaki"}
 
@@ -399,7 +399,7 @@ windows_sides.high = 12
 windows_sides.rim = "dark_rust"
 windows_sides.panes = 2
 windows_sides.floors = "upper"
-roof = {high = 18, eaves = 3}
+roof = {high = 18, eaves = 3, windows = {front = [[2, 5], [21, 5], [32, 5], [55, 5]], paint = [165, 160, 155], high = 3}}
 stripe = {paint = "brick", low = -3, high = 15, floors = "ground"}
 windows_ground.sides = [8, 17]
 windows_ground.low = 3
@@ -602,7 +602,7 @@ paints = ["green", "black"]
 [RES_03_34]
 ground = "cobbles"
 stairs = {kind = "block", at = "front", wide = 14, deep = 1, high = 5, paint = "rust"}
-dish = {at = [16, -6], facing = 20, wide = 8, on = "house"}
+dish = {at = [16, -6], facing = 20, wide = 7, on = "house"}
 aerial = {at = [21, 18], high = 12, on = "tower"}
 
 [RES_03_34.paints]

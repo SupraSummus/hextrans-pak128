@@ -237,7 +237,7 @@ windows_sign = false
 door = false
 
 [COM_07_09]
-vent = {at = [-5, -18], wide = 11, high = 4, on = "house"}
+vent = {at = [-5, -18], wide = 11, high = 3, on = "house"}
 ground = "cobbles"
 tower = {like = "house", at = [5, 7], wide = 14, deep = 10, windows = {all = 1, faces = 2}}
 tower_left = {like = "tower", at = [-19, 7]}

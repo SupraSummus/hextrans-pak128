@@ -400,7 +400,7 @@ hedge = {at = [-1, 0], wide = 60, deep = 60, high = 4, sides = ["front", "left"]
 path = {at = [-3, 22.5], wide = 55, deep = 8, paint = "asphalt"}
 tree = {at = [-26, 10], high = 30}
 house = {at = [7, -8], storeys = 3, high = 48, roof = {laid = "tiles"}}
-aerial = {foot = 56}
+aerial = {foot = 51}
 
 [RES_11_21]
 ground = "cobbles"
@@ -551,7 +551,7 @@ deck = "frame"
 brick = {paint = "joint", share = 0.2}
 parapet = {paint = "frame", high = 4}
 hut_stairs = {at = [11, 1], wide = 8, deep = 5, high = 10, paint = "wall"}
-chimney = {at = [13, -4], wide = 3.5, high = 15, paint = "wall"}
+chimney = {at = [13, -4], wide = 3.5, high = 12, paint = "wall"}
 
 [RES_11_25]
 ground = "cobbles"
@@ -661,8 +661,8 @@ windows_attic = {left = [6, 26], wide = 8, low = 17, high = 22, paint = "shade",
 balconies = {left = 1, wide = 8, out = 2, high = 3, paint = "white"}
 roof = {kind = "flat", paint = "roof"}
 vents.at = [[-6, -13], [-6, -7], [-6, -1], [-6, 5], [-6, 11]]
-vents.wide = 2.5
-vents.high = 2.5
+vents.wide = 2
+vents.high = 2
 vents.paint = "white"
 
 [RES_11_30.house_purple]
@@ -801,8 +801,8 @@ roof = {kind = "flat", eaves = 1}
 
 [RES_11_33]
 ground = "cobbles"
-upper_top = {like = "upper", foot = 81}
-dish = {at = [-19, -18], facing = 20, wide = 6, on = "upper_top"}
+upper_top = {like = "upper", foot = 81, parapet = {paint = "dark_slate"}}
+dish = {at = [-21, 0], facing = 20, wide = 5, on = "upper_top"}
 
 [RES_11_33.paints]
 wall = [130, 125, 105]
@@ -855,22 +855,6 @@ wide = 49
 deep = 5
 high = 1
 paint = "pale_grey"
-on = "upper_top"
-
-[RES_11_33.beam]
-at = ["front right", [3, -24]]
-wide = 57
-deep = 1
-high = 2
-paint = "dark_slate"
-on = "upper_top"
-
-[RES_11_33.beam_sides]
-at = ["front right", [-25, 3]]
-wide = 1
-deep = 54
-high = 2
-paint = "dark_slate"
 on = "upper_top"
 
 [RES_11_40]
