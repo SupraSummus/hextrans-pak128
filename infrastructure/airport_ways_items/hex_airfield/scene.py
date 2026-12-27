@@ -30,6 +30,7 @@ from tools.threed.render import LIT, HexCamera, Model, render
 from tools.threed.shaders import ground_shader
 from tools.threed.signs import GREEN, RED, lamp, plate, rect
 from tools.threed.solids import Frame, add_block, add_face
+from tools.threed.special_colours import LAMP_RED, LAMP_WHITE, WINDOW
 from tools.threed.way import HEX_ENTRIES, edge_frame
 from tools.threed.way_surface import APOTHEM
 
@@ -116,7 +117,7 @@ def papi() -> Model:
                   0.03, HOUSING)
         add_block(m, fr, s - 0.05, s + 0.05, p - 0.05, p + 0.05, 0.03,
                   0.09, ORANGE)
-        rgb = WHITE if k < 2 else (255, 30, 30)
+        rgb = LAMP_WHITE if k < 2 else LAMP_RED
         plate(m, fr, s + 0.051, rect(p - 0.035, p + 0.035, 0.035, 0.075),
               rgb, material=LIT)
     return m
@@ -140,7 +141,7 @@ def approach() -> Model:
                   HOUSING)
         for p in (-0.08, -0.04, 0.04, 0.08):
             add_block(m, fr, s - 0.015, s, p - 0.01, p + 0.01, 0.0, 0.024,
-                      (120, 124, 120))
+                      WINDOW)
     add_face(m, [fr.world(s, p, PAVING_Z) for s, p in (
         (-APOTHEM, -HALF_W), (PAVED_S, -HALF_W), (PAVED_S, HALF_W),
         (-APOTHEM, HALF_W))], CONCRETE, outward=(0.0, 0.0, -1.0),
@@ -165,7 +166,7 @@ def approach() -> Model:
 def flash(k: int) -> Model:
     m = Model()
     plate(m, SOUTH, FLASH_FROM - k * FLASH_PITCH,
-          rect(-0.03, 0.03, FLASH_Z - 0.01, FLASH_Z + 0.05), WHITE,
+          rect(-0.03, 0.03, FLASH_Z - 0.01, FLASH_Z + 0.05), LAMP_WHITE,
           material=LIT)
     return m
 

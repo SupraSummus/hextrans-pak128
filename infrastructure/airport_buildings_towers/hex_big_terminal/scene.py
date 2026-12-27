@@ -21,6 +21,7 @@ from tools.threed.props import along, rect, ring_solid, shade, turned_frame
 from tools.threed.render import Model, hash_noise01
 from tools.threed.sites import Site, main
 from tools.threed.solids import add_block, add_face, add_solid
+from tools.threed.special_colours import GREYS, LAMP_YELLOW
 from tools.threed.textures import curtain, felt, masonry, yard
 
 AIRPORT_DIR = Path(__file__).resolve().parent.parent
@@ -111,7 +112,7 @@ def galleries(model, fr):
                           rect(0.0, 0.1, q - 0.068, q + 0.068),
                           (0.66, 0.62, 0.62, 0.66))], TRIM)
             add_block(model, f, 0.18, 0.205, q - 0.04, q + 0.04, 0.24, 0.36,
-                      (150, 150, 152))
+                      GREYS[1])
 
 
 def rim(model, fr):
@@ -200,7 +201,7 @@ def entrance(model, fr):
     def plan(g):
         return [(WALL[0], 0.42 + g), (WALL[0], -0.42 - g), (1.74 + g, 0.0)]
     ring_solid(model, fr, plan(0.0), 0.0, plan(0.0), 0.37, (206, 206, 210),
-               side_shader=curtain(fr, (212, 212, 216), (140, 140, 142), t=0.045,
+               side_shader=curtain(fr, GREYS[2], (140, 140, 142), t=0.045,
                                    z=0.092, bar=0.25, sky=0.05))
     ring_solid(model, fr, plan(0.05), 0.37, plan(0.06), 0.45, STONE)
     ring_solid(model, fr, plan(0.0), 0.45, plan(0.0), 0.58, (96, 144, 190))
@@ -229,8 +230,8 @@ def bus_stop(model, fr, s, p):
     for q in (-0.3, 0.3):
         limb(model, f, [(-0.1, q, 0.2), (-0.1, q, 0.32), (0.0, q, 0.33)], 0.014,
              (176, 160, 130))
-        add_block(model, f, -0.02, 0.06, q - 0.02, q + 0.02, 0.31, 0.33,
-                  (255, 236, 90))
+        add_block(model, f, 0.0, 0.04, q - 0.01, q + 0.01, 0.31, 0.325,
+                  LAMP_YELLOW)
 
 
 def terminal():

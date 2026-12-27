@@ -73,8 +73,8 @@ def lamp_post(model, fr: Frame, s, p, h, post, cap, light=YELLOW):
     """A lamp under a flat round cap; one of another colour than the
     engine's lamps stays dark at night."""
     limb(model, fr, [(s, p, 0.0), (s, p, h - 0.035)], 0.018, post)
-    add_frustum(model, fr, s, p, 0.045, 0.045, h - 0.055, h - 0.015, light,
-                n=8, material=LIT)
+    add_frustum(model, fr, s, p, 0.03, 0.03, h - 0.045, h - 0.015, light, n=8,
+                material=LIT)
     add_frustum(model, fr, s, p, 0.055, 0.03, h - 0.015, h + 0.005, cap, n=10)
 
 
