@@ -53,8 +53,9 @@ like = "mja-ScaniaP380_tanker"
 from = -23
 to = 5
 wide = 11
-wheels.at = [-19, -11.5, -2]
-frame = {to = 3, wide = 5, low = 2, high = 3.4, lamps = {apart = 4}}
+wheels.at = [-2]
+wheels_back = {at = [-19, -11.5], high = 3.6}
+frame = {to = 3, wide = 5, low = 1.6, high = 3, lamps = {apart = 4}}
 bumper.from = 3
 box = false
 cab = {from = -5, high = 16.4, eaves = 11.4, nose = [2, 0.96, 0.7], windows = false, ribs = {from = -4, to = 4.4, wide = 8.4, low = 5.6, high = 10.4}, windows_pane = {paint = "pane", n = 1, from = -0.6, to = 3.8, wide = 4.4, low = 6.4, high = 9.6}, stripe_visor = {paint = "visor", low = 10.6, high = 11.4}}
@@ -64,7 +65,7 @@ back = {from = -6, to = -5, wide = 10, low = 4, high = 13, paint = "roof"}
 like = "mja-ScaniaR500Topline"
 to = 10
 paints.stack = [49, 49, 49]
-wheels.at = [-19, -11.5, -2, 5]
+wheels.at = [-2, 5]
 frame.to = 8
 bumper.from = 8
 cab = {from = 0, ribs = {from = 1, to = 9.4}, windows_pane = {from = 4.4, to = 8.8}}
@@ -76,6 +77,7 @@ to = 23
 wide = 11
 paints = {box = [196, 194, 196], top = [140, 140, 140], skirt = [10, 10, 10], sign = [70, 70, 70]}
 wheels.at = [-15, -10, 16]
+wheels_back = false
 frame = {to = 21, wide = 9, high = 4.4}
 bumper.from = 21
 cab = {from = 13, ribs = {from = 14, to = 22.4}, windows_pane = {from = 17.4, to = 21.8}}
@@ -94,8 +96,9 @@ wide = 10.6
 from = -20
 to = 0
 paints = {cab = "blue 4", roof = "blue 5", sill = "blue 1", pane = [156, 148, 173], iron = [66, 62, 62], hub = [210, 206, 206]}
-wheels = {at = [-15.5, -4.5], high = 4.4}
-frame = {to = -1, wide = 5, low = 2, high = 3.4, paint = "iron", lamps = {low = 2.4, apart = 4, back = "red"}}
+wheels = {at = [-4.5], high = 4.4}
+wheels_back = {at = [-15.5], high = 3.6}
+frame = {to = -1, wide = 5, low = 1.6, high = 3, paint = "iron", lamps = {low = 2.4, apart = 4, back = "red"}}
 bumper = {from = -2, low = 1.4, high = 3.6, paint = "sill", lamps = {low = 2, apart = 9, front = "yellow"}}
 cab = {from = -8, low = 3.6, high = 11.6, paint = "cab", roof = "roof", eaves = 10.4, nose = [1.4, 0.96, 0.8], windows = {n = 1, from = -4.4, to = -0.6, wide = 3.2, low = 6.4, high = 9.6, paint = "pane"}, screen = {ends = "nose", wide = 9, low = 6.6, high = 9.8, paint = "pane"}, screen_grille = {ends = "nose", wide = 7, low = 4, high = 5.2, paint = "iron"}}
 
@@ -103,7 +106,6 @@ cab = {from = -8, low = 3.6, high = 11.6, paint = "cab", roof = "roof", eaves = 
 like = "mja-MAN19332-128set"
 from = -19
 paints.bumper = [168, 150, 24]
-wheels.at = [-15.5, -4.5]
 cab = {from = -7, wide = 10, nose = [1.4, 0.94, 0.8], windows = {from = -4, to = -0.6, low = 7}, screen_grille = {wide = 6, low = 4, high = 6}}
 bumper = {wide = 10, paint = "bumper"}
 
@@ -111,7 +113,8 @@ bumper = {wide = 10, paint = "bumper"}
 like = "mja-MAN19332-128set"
 from = -21
 to = 4
-wheels.at = [-16.5, 0]
+wheels.at = [0]
+wheels_back.at = [-16.5]
 frame.to = 3
 bumper = {from = 3, wide = 9.6, high = 3, paint = "hub", lamps = false}
 cab = {from = -8, to = -2, wide = 9.6, low = 3, high = 10.6, windows = {from = -7, to = -3, low = 6.8, high = 9.2}, screen = {wide = 8, low = 7}, screen_grille = false}
@@ -123,12 +126,13 @@ wide = 11
 from = -23
 to = 13
 paints = {red = [246, 14, 2], dark = [176, 0, 0], deep = [96, 0, 0], chrome = [176, 176, 178], pane = [156, 148, 173], iron = [82, 74, 74], hub = [170, 168, 172]}
-wheels = {at = [-20.5, -12.5, 8], high = 4.6}
-frame = {to = 11, wide = 5, low = 2, high = 3.4, paint = "iron", lamps = {low = 2.4, apart = 4, back = "red"}}
+wheels = {at = [8], high = 4.6}
+wheels_back = {at = [-20, -15], high = 3.6}
+frame = {to = 11, wide = 5, low = 1.6, high = 3, paint = "iron", lamps = {low = 2.4, apart = 4, back = "red"}}
 skirt = {from = -10, to = 6, low = 1.6, high = 4, paint = "dark", stripe = {paint = "chrome", low = 1.8, high = 2.8}}
 sleeper = {from = -10, to = 5, low = 3.6, high = 16, paint = "red", nose = [11, 0.9, 0.56], stripe = {paint = "dark", low = 6.4, high = 7.2}, stripe_high = {paint = "dark", low = 10.6, high = 11.4}, ribs = {n = 1, from = -10, to = -8, wide = 2, paint = "deep"}, ribs_door = {n = 1, from = 0, to = 1, wide = 1, low = 4, high = 11, paint = "dark"}, windows = {n = 1, from = 1, to = 4.6, wide = 3.6, low = 7.6, high = 10.4, paint = "pane"}, screen = {ends = "nose", wide = 9, low = 8, high = 10.6, paint = "pane"}}
 stack = {kind = "posts", at = [-0.5], apart = 10.4, low = 11, high = 13.4, paint = "chrome"}
-bonnet = {from = 5, wide = 8, low = 3, high = 9, arch = 1.6, paint = "red", nose = [4, 0.94, 0.8], screen = {ends = "nose", wide = 4, low = 3.4, high = 7, paint = "iron"}, lamps = {low = 4.6, apart = 9, front = "yellow"}}
+bonnet = {from = 5, wide = 8, low = 3, high = 9, arch = 1.6, paint = "red", nose = [4, 0.94, 0.8], screen = {ends = "nose", wide = 4, low = 3.4, high = 7, paint = "iron"}, lamps = {low = 2, apart = 9, front = "yellow"}}
 guards = {from = 4, low = 3, high = 5.4, paint = "red", nose = [4, 1, 0.5]}
 bumper = {from = 11, wide = 10.4, low = 1.4, high = 3, paint = "dark"}
 
