@@ -91,7 +91,7 @@ def airport(model, fr: Frame):
 
 def post_office(model, fr: Frame):
     """One shed; a lorry waits in the yard between two lamps."""
-    forecourt(model, fr, EARTH, laid=stones)
+    forecourt(model, fr, (122, 115, 106), laid=stones)
     shed(model, fr, -0.065, 0.44, gate=(92, 40, 38))
     old_car(model, fr, -0.12, -0.44, 180, (64, 62, 60), length=0.56,
             bed=(168, 98, 38))
