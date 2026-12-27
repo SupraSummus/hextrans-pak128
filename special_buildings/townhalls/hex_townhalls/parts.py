@@ -12,7 +12,7 @@ from itertools import product
 import numpy as np
 
 from tools.threed.building_kit import wall_quad
-from tools.threed.laid import bricks, fieldstone
+from tools.threed.laid import bricks, fieldstone, slates
 from tools.threed.panes import SomeLit, pane
 from tools.threed.plot import (
     CORNERS, arches, guard, lathe, limb, on_wall)
@@ -21,15 +21,15 @@ from tools.threed.sights import arch_curve, archway
 from tools.threed.solids import (
     Frame, add_block, add_face, add_frustum, add_solid)
 from tools.threed.special_colours import WINDOW_GREY
-from tools.threed.textures import cloud, render_coat, yard
+from tools.threed.textures import cloud, render_coat
 
 DIMS = (2, 2)
 PLOT = plot_of(DIMS, (120, 1.24, 1.24))
 FR = PLOT[0]
 E = 1.24
 
-BRICK = (250, 72, 46)
-CREAM, IVORY = (252, 244, 194), (255, 250, 222)
+BRICK = (254, 94, 62)
+CREAM, IVORY = (266, 258, 200), (300, 294, 268)
 ASHLAR = (176, 172, 166)
 SLATE = (160, 160, 158)
 GLASS, NIGHT = (92, 82, 92), (62, 56, 52)
@@ -44,8 +44,7 @@ LOW, HIGH = (0.33, 0.54), (0.68, 0.87)
 LEDGE, THIRD = (0.9, 0.98), (1.02, 1.19)
 EAVE, TALL_EAVE = 0.92, 1.27
 PITCH = 1.48
-STRIPES = (0.35, 0.39, 0.57, 0.61, 0.65, 1.0, 1.04, 1.2, 1.36, 1.5, 1.68,
-           1.8)
+STRIPES = (0.35, 0.39, 0.57, 0.61, 0.65, 1.0, 1.04, 1.2)
 
 
 def coat(top):
@@ -93,9 +92,10 @@ def glazed(model, side, wall, at, w, z0, z1, *, cols=2, rows=4, glass=SOME,
 
 def windows(model, side, wall, at, top, *, cellar=True, low=True,
             third=True, glass=SOME):
-    """A cream strip of windows, one over another, at each of `at`."""
+    """A strip of pale bricks with windows, one over another, at each of
+    `at`."""
     on_wall(model, FR, side, wall, at, 0.135, BAND if low else 0.62, 0.9,
-            CREAM, 0.008)
+            CREAM, 0.008, shader=bricks(FR, CREAM))
     for z0, z1 in (LOW, HIGH)[0 if low else 1:]:
         glazed(model, side, wall, at, 0.1, z0, z1, glass=glass)
     if cellar:
@@ -117,7 +117,7 @@ def slope(model, pts):
     under = np.mean(low, axis=0) - (0, 0, 9.0)
     eave = Frame(np.subtract(low[1], low[0])[:2], origin=low[0][:2])
     add_face(model, top, SLATE, outward=under,
-             shader=yard(eave, SLATE, blotch=0.06, grain=0.14))
+             shader=slates(eave, SLATE))
     add_face(model, [low[0], low[1], top[1], top[0]], CREAM,
              outward=np.mean(top, axis=0))
 
@@ -153,9 +153,9 @@ def corner_roof(model, a, b, eave):
 
 
 # Half its width and its height, in shares of the roof's behind it.
-SCROLL = ((1.05, -0.12), (1.05, 0.03), (0.93, 0.07), (0.82, 0.24),
-          (0.7, 0.33), (0.66, 0.43), (0.54, 0.5), (0.45, 0.65), (0.32, 0.73),
-          (0.24, 0.86), (0.1, 0.94), (0.04, 1.08))
+SCROLL = ((1.07, -0.12), (1.07, 0.09), (0.96, 0.1), (0.78, 0.27),
+          (0.64, 0.42), (0.64, 0.52), (0.54, 0.53), (0.4, 0.66), (0.4, 0.75),
+          (0.3, 0.76), (0.1, 0.94), (0.05, 1.06))
 
 
 def scrolled_gable(model, f, half, eave, glass):
@@ -173,19 +173,31 @@ def scrolled_gable(model, f, half, eave, glass):
     def panel(q, w, z0, z1, colour, off):
         wall_quad(model, out, (0.0, q - w / 2), (0.0, q + w / 2),
                   eave + z0 * rise, eave + z1 * rise, off, colour, (-1, 0))
-    for z in (0.12, 0.6):
-        panel(0.0, 1.9 * half * (1.05 - z), z - 0.035, z, shade(CREAM, 0.78),
-              0.004)
+    for w, z in ((1.9, 0.03), (1.2, 0.5), (0.72, 0.74)):
+        panel(0.0, w * half, z - 0.03, z, shade(CREAM, 0.78), 0.004)
     for d in (-1, 1):
-        panel(d * 0.47 * half, 0.2 * half, 0.16, 0.34, BRICK, 0.004)
-        panel(d * 0.13 * half, 0.2 * half, 0.16, 0.54, IVORY, 0.004)
-        panel(d * 0.13 * half, 0.12 * half, 0.19, 0.5, glass, 0.008)
+        panel(d * 0.5 * half, 0.4 * half, 0.05, 0.21, BRICK, 0.004)
+        panel(d * 0.12 * half, 0.24 * half, 0.05, 0.44, IVORY, 0.004)
+        panel(d * 0.12 * half, 0.12 * half, 0.08, 0.4, glass, 0.008)
+
+
+def facing(side, wall, t):
+    """The frame at `t` on a wall whose `s` runs out of it."""
+    turn = {"s": 0, "back p": 90, "back s": 180, "p": -90}[side]
+    return along(FR, *((wall, t) if side.endswith("s") else (t, wall)), turn)
 
 
 def end_gable(model, side, wall, mid, half, eave, glass=WINDOW_GREY):
-    turn = {"s": 0, "back p": 90, "back s": 180, "p": -90}[side]
-    at = (wall, mid) if side.endswith("s") else (mid, wall)
-    scrolled_gable(model, along(FR, *at, turn), half, eave, glass)
+    scrolled_gable(model, facing(side, wall, mid), half, eave, glass)
+
+
+def balcony(model, side, wall, t, w, z):
+    """White rails on a slab `w` wide, dark between them."""
+    f, out, w = facing(side, wall, t), 0.045, w / 2
+    add_block(model, f, 0.0, out, -w, w, z - 0.025, z, CREAM)
+    add_block(model, f, 0.0, out - 0.015, -w, w, z, z + 0.07, NIGHT)
+    guard(model, f, [(0.0, -w), (out, -w), (out, w), (0.0, w)], z, 0.08,
+          IVORY, step=0.04, closed=False, rails=(1.0,))
 
 
 # --- The portal ---------------------------------------------------------------
@@ -201,21 +213,17 @@ def portal(model, s1, p1, eave, *, glass=SOME, attic=WINDOW_GREY):
     add_block(model, FR, s1, face, a, b, 0.0, eave, BRICK,
               side_shader=coat(eave))
     stucco = render_coat(FR, CREAM, stain=0.12)
-    add_block(model, FR, s1, face + 0.012, a - 0.005, b + 0.005, 0.0, 0.5,
+    add_block(model, FR, s1, face + 0.012, a - 0.005, b + 0.005, 0.0, 0.52,
               CREAM, side_shader=stucco)
-    arches(model, FR, "s", face + 0.012, (mid,), 0.165, 0.47, NIGHT,
+    arches(model, FR, "s", face + 0.012, (mid,), 0.165, 0.49, NIGHT,
            shade(CREAM, 0.8))
     for d in (-0.045, 0.045):
         on_wall(model, FR, "s", face + 0.026, (mid + d,), 0.045, 0.36, 0.42,
                 shade(GLASS, 1.2), 0.004)
     on_wall(model, FR, "s", face + 0.012, (mid - 0.18, mid + 0.18), 0.035,
-            0.3, 0.45, GLASS)
-    on_wall(model, FR, "s", face, (mid,), b - a, 0.515, 0.6, (128, 122, 104))
+            0.3, 0.45, shade(IVORY, 0.8))
     # The balcony, and the windows from there up.
-    add_block(model, FR, face, face + 0.07, a, b, 0.49, 0.515, CREAM)
-    guard(model, FR, [(face, a + 0.01), (face + 0.06, a + 0.01),
-                      (face + 0.06, b - 0.01), (face, b - 0.01)], 0.515, 0.085,
-          IVORY, step=0.035, closed=False)
+    balcony(model, "s", face, mid, b - a - 0.02, 0.54)
     tiers = [(0.62, 0.86)] + ([(1.0, 1.2)] if eave > 1 else [])
     for z0, z1 in tiers:
         on_wall(model, FR, "s", face, (mid,), 0.24, z0 - 0.02, z1 + 0.03,
@@ -260,7 +268,7 @@ def terrace(model, face, a, b, s1):
                          (front - 0.015, foot, 0.09)], 0.055, CREAM)
         add_block(model, FR, front - 0.05, front + 0.01, foot - 0.025,
                   foot + 0.025, 0.0, 0.15, CREAM)
-    add_block(model, FR, front - 0.04, front + 0.01, a, b, h, h + 0.1, CREAM)
+    add_block(model, FR, front - 0.04, front + 0.01, a, b, h, h + 0.05, CREAM)
     on_wall(model, FR, "s", front, ((a + b) / 2,), b - a, h - 0.015, h,
             shade(ASHLAR, 0.45), 0.006)
     mid = (a + b) / 2 - 0.08
@@ -314,11 +322,7 @@ def tower(model, s1, p1, *, lift=0.0, glass=SOME):
     on_wall(model, FR, "s", s1, (mid_p,), 0.05, 0.38, 0.5, (250, 236, 110),
             0.026)
     arches(model, FR, "back p", p1, (mid_s,), 0.12, 0.23, NIGHT, CREAM)
-    add_block(model, FR, mid_s - 0.12, mid_s + 0.12, p1, p1 + 0.06, 0.56, 0.58,
-              CREAM)
-    guard(model, FR, [(mid_s - 0.11, p1), (mid_s - 0.11, p1 + 0.055),
-                      (mid_s + 0.11, p1 + 0.055), (mid_s + 0.11, p1)], 0.58,
-          0.08, IVORY, step=0.04, closed=False)
+    balcony(model, "back p", p1, mid_s, 0.22, 0.58)
     # The platform: a low parapet, spikes, the octagon in the middle.
     deck = top + 0.1
     add_block(model, FR, s0, s1, p0, p1, deck, deck + 0.004, (246, 246, 246))
@@ -356,7 +360,7 @@ def tower(model, s1, p1, *, lift=0.0, glass=SOME):
 def gallery(model, p1, s0, s1):
     """A glazed gallery under a copper roof along the third storey of
     the right side."""
-    out, z0, z1 = 0.088, 0.9, 1.21
+    out, z0, z1 = 0.075, 0.9, 1.235
     n = round((s1 - s0) / 0.2326)
     pitch = (s1 - s0) / n
     on_wall(model, FR, "back p", p1, ((s0 + s1) / 2,), s1 - s0, z0, z1,
@@ -364,7 +368,9 @@ def gallery(model, p1, s0, s1):
     on_wall(model, FR, "back p", p1, [s0 + pitch * (k + 0.8)
                                       for k in range(n)], 0.06, z0, z1,
             (34, 32, 28), 0.012)
-    for a, b in ((z0, z0 + 0.065), (z1 - 0.045, z1)):
+    glazed(model, "back p", p1, [s0 + pitch * (k + 0.4) for k in range(n)],
+           0.08, z0 + 0.06, z1 - 0.05, rows=5, glass=GLASS)
+    for a, b in ((z0, z0 + 0.045), (z1 - 0.03, z1)):
         add_block(model, FR, s0, s1, p1, p1 + out, a, b, CREAM)
     for k in range(n + 1):
         s = s0 + pitch * k
@@ -373,11 +379,11 @@ def gallery(model, p1, s0, s1):
     for d in (0.0, 0.065):
         limb(model, FR, [(s0, p1 + out - 0.01, z0 + d),
                          (s1, p1 + out - 0.01, z0 + d)], 0.02, IVORY)
-    slab = [(s0 - 0.01, p1 + out + 0.02, z1), (s1 + 0.01, p1 + out + 0.02, z1),
+    slab = [(s0 - 0.01, p1 + out + 0.01, z1), (s1 + 0.01, p1 + out + 0.01, z1),
             (s1 + 0.01, p1, TALL_EAVE), (s0 - 0.01, p1, TALL_EAVE)]
     low = [FR.world(*q) for q in slab]
     add_solid(model, low, [(x, y, z + 0.015) for x, y, z in low], COPPER,
-              side_color=CREAM)
+              side_color=IVORY, top_shader=slates(FR, COPPER))
 
 
 def chimney(model, s, p, z0, z1):
