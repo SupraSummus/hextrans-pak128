@@ -510,11 +510,12 @@ def logs(k):
 
 
 def coils(k):
-    """Lying across the vehicle at each of `at`, `thick` high."""
-    half = k["thick"] / 2
+    """Lying across the vehicle at each of `at`, `thick` high, or a pair of
+    them `apart`."""
+    half, row = k["thick"] / 2, {"p": k["apart"] / 2} if "apart" in k else {}
     return [box(paint, s - half + less, s + half - less, k["wide"] + less / 9,
                 k["low"] + less, k["low"] + 2 * half - less, wheel=True,
-                corner=4)
+                corner=4, **row)
             for s in k["at"] for paint, less in (
                 (k["paint"], 0), (k.get("core", k["paint"]), half / 2))]
 

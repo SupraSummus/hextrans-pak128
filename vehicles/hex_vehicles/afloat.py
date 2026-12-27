@@ -28,7 +28,7 @@ from .parts import box, hull, text
 
 PLANK = 1.5             # high
 WALL = 0.8              # thick, a bulwark
-FULL = 2.2              # how full the ends of a hull are, 1 if straight
+FULL = 1.6              # how full the ends of a hull are, 1 if straight
 BRACED = 52             # degrees that yards are turned from square
 # Where a hull is cut, in shares of its length: closest at its ends.
 CUTS = (0, .02, .05, .1, .16, .23, .32, .5, .62, .7, .77, .83, .88, .92, .96,
