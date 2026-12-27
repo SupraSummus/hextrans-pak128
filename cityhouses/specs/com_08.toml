@@ -1,6 +1,8 @@
 [COM_08_01]
 ground = "grass"
 annex = {at = [-21.5, 25], wide = 11, deep = 10, high = 12, deck = "roof"}
+car = {at = [22, -16], facing = "right", paint = "blue"}
+post = {at = [[30, 18.5], [5, 18.5], [17.5, 31], [17.5, 6], [26, 27], [9, 27], [26, 10], [9, 10]], wide = 1.2, high = 10, paint = "wood"}
 balloon = {at = [-17.5, 2], foot = 4, high = 55, wide = 29, paints = ["yellow", "red"]}
 balloon_back = {at = [15.5, -6], foot = 2, high = 54, wide = 29, paints = ["blue", "sky"]}
 
@@ -18,7 +20,8 @@ sky = [135, 210, 245]
 round = true
 at = [17.5, 18.5]
 wide = 28
-high = 11
+foot = 9
+high = 2
 paint = "wood"
 roof = {kind = "hip", slope = [[12, 6]], paint = "pink", rafters = 3, under = "grass"}
 
@@ -237,31 +240,7 @@ storeys = 13
 storey = 15
 plinth = 5
 high = 196
-windows = {front = [8, 30, 52], wide = 10, low = 2, high = 11}
-windows_ends = {faces = [6, 10, 28, 32, 50, 54], wide = 3, low = 3, paint = "grey", lit = 0.3}
-windows_ground.back = [6, 10, 28, 32, 50, 54]
-windows_ground.sides = [7, 11, 51, 55]
-windows_ground.wide = 3
-windows_ground.low = 3
-windows_ground.high = 11
-windows_ground.paint = "grey"
-windows_ground.floors = "ground"
-windows_ground.lit = 0.3
-windows_upper.back = [8, 30, 52]
-windows_upper.sides = [8, 30, 52]
-windows_upper.wide = 9
-windows_upper.low = 2
-windows_upper.high = 12
-windows_upper.floors = "upper"
-windows_narrow.back = [6, 10, 28, 32, 50, 54]
-windows_narrow.left = [6, 10, 28, 32, 50, 54]
-windows_narrow.right = [8, 12, 29, 33, 50, 54]
-windows_narrow.wide = 3
-windows_narrow.low = 3
-windows_narrow.high = 11
-windows_narrow.paint = "grey"
-windows_narrow.floors = "upper"
-windows_narrow.lit = 0.3
-door_sides = {sides = [29, 33], paint = "grey", wide = 3, high = 9}
-deck = "asphalt"
+windows = {all = [8, 30, 52], abreast = 2, wide = 4, low = 3, high = 10, paint = "grey", lit = 0.3, rim = "slabs", reveal = "black"}
+door_sides = {sides = [31], paint = "grey", wide = 9, high = 11, rim = "slabs", panes = 2}
+deck = "felt"
 parapet = {paint = "rim"}

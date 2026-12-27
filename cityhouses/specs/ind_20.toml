@@ -6,8 +6,8 @@ wing = {at = [-6, -6], wide = 27, deep = 35, high = 27, roof = {slope = [[8, 15]
 
 [IND_20_01.paints]
 earth = [225, 158, 82]
-wall = [165, 115, 85]
-roof = [245, 200, 110]
+wall = [132, 88, 58]
+roof = [225, 185, 105]
 post = [120, 72, 32]
 brown = [135, 88, 42]
 glass = [62, 36, 22]
@@ -27,7 +27,7 @@ at = [-6, 17]
 wide = 28
 deep = 13
 high = 14
-windows = {front = 3, wide = 6, low = 2, high = 11, panes = 2, rim = "post"}
+windows = {front = 3, wide = 6, low = 2, high = 11, panes = 2, rim = "post", reveal = "black"}
 door = {right = 1, wide = 8, high = 12, paint = "glass", rim = "post"}
 roof = {kind = "shed", side = "front", high = 7}
 
@@ -37,7 +37,7 @@ at = [12, -5]
 wide = 11
 deep = 26
 high = 16
-windows = {front = 1, panes = false}
+windows = {front = 1, panes = false, reveal = "black"}
 roof = {side = "right"}
 
 [IND_20_04]
@@ -168,23 +168,23 @@ steps = {at = [1, 22], wide = 42, deep = 6, high = 3, paint = "step"}
 
 [IND_20_12.paints]
 earth = [175, 145, 110]
-wall = [165, 125, 95]
+wall = [140, 100, 72]
 trim = [215, 178, 120]
-roof = [245, 205, 135]
+roof = [225, 185, 120]
 step = [165, 122, 75]
-stack = [190, 150, 115]
+stack = [130, 105, 90]
 glass = "soot"
 
 [IND_20_12.stack]
 kind = "turned"
 at = [-28, 19]
-profile = [[9, 0], [9, 8], [6, 10], [6, 70], [8, 70], [8, 72]]
+profile = [[6, 0], [6, 8], [4, 10], [4, 70], [5, 70], [5, 72]]
 paint = "stack"
 
 [IND_20_12.stack_back]
 like = "stack"
 at = [-22, -14]
-profile = [[9, 0], [9, 8], [6, 10], [6, 56], [8, 56], [8, 58]]
+profile = [[6, 0], [6, 8], [4, 10], [4, 56], [5, 56], [5, 58]]
 
 [IND_20_12.porch]
 at = [1, 18]
@@ -212,6 +212,6 @@ at = [1, 5]
 wide = 42
 deep = 19
 high = 18
-windows = {front = [6, 14, 28, 36], back = 5, wide = 5, low = 3, high = 13, rim = "trim"}
+windows = {front = [6, 14, 28, 36], back = 5, wide = 5, low = 3, high = 13, rim = "trim", reveal = "black"}
 door = {front = 1, wide = 6, high = 13, paint = "soot"}
 roof = {slope = [[4, 5], [9, 9]], eaves = 0}

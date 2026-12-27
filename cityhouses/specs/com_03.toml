@@ -50,7 +50,7 @@ white = [208, 203, 188]
 roof = [130, 28, 32]
 red = [210, 45, 30]
 leaves = [50, 120, 25]
-glass = [110, 150, 195]
+glass = [85, 125, 160]
 
 [COM_03_28.flowers]
 kind = "block"
@@ -75,8 +75,8 @@ wide = 62
 deep = 34
 storeys = 7
 storey = 12.5
-windows = {faces = 10, sides = 5, wide = 4, low = 2, high = 11, arch = true}
-ledge = {paint = "white", low = 0}
+windows = {faces = 10, sides = 5, wide = 3, low = 2, high = 11, arch = true}
+ledge = {paint = "wall", low = 0}
 roof = {kind = "mansard", high = 9}
 chimney = {at = [14, -12], wide = 8, high = 21, paint = "white"}
 

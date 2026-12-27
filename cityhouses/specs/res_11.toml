@@ -96,9 +96,6 @@ path = {at = [0.5, 31]}
 
 [RES_11_06.house]
 at = [1, 8]
-storeys = 2
-storey = 9
-ledge = {floors = "ground"}
 brick = {paint = "slabs", share = 0.3}
 
 [RES_11_09]

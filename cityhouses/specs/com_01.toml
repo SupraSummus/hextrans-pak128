@@ -191,7 +191,7 @@ post_side = false
 cars = false
 cars_middle = false
 slab = {foot = 39}
-ramp = {foot = 41}
+ramp = {foot = 42}
 flue = {foot = 41}
 cars_top = {foot = 41}
 tower = {storeys = 3, foot = 24, storey = 11}

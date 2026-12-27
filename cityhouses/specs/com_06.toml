@@ -392,6 +392,7 @@ water_tower = {at = [12, -12], wide = 26, high = 60, floor = 40, paint = "steel"
 piping = {at = [3, -3], paint = "wall_rust", ends = [[-1, -7, 22]], wide = 2}
 piping_back = {at = [-1, -7], foot = 23, paint = "wall_rust", ends = [[-1, -10, 40]], wide = 2}
 turned = {at = [-1, -7.5], foot = 22, profile = [[15.4, 0], [15.4, 2]], paint = "orange"}
+turned_gallery = {at = [12, -12], foot = 40, profile = [[33, 0], [33, 2]], paint = "orange"}
 crop = {at = [[-25, 26], [-6, 5]], wide = 8, deep = 4, n = 2, paints = ["roof", "roof"]}
 
 [COM_06_16.paints]
@@ -490,7 +491,7 @@ yard = {at = [[20, 6], [-33.5, 17]], wide = 16, deep = 24}
 block = {at = [-28.5, 5], wide = 7, deep = 8, high = 12, paint = "slabs"}
 stairs = {at = [10.5, 0], wide = 23, deep = 40, high = 68, paint = "sky"}
 dish = {at = [[9.5, 18], [11, 0]], wide = 7, foot = 70}
-house = {like = "wing", at = [15, -12.5], wide = 36}
+house = {like = "wing", at = [15, -9.5], wide = 36, deep = 24, windows_sides = {wide = 18, panes = 4}}
 
 [COM_06_19.paints]
 wall = [165, 180, 75]
