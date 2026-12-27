@@ -24,6 +24,8 @@ A part is `[paint, back, front]`, with a dict of what it has besides:
 `word`          it is a word on the flank `p` from the middle, not a hull
 
 in pixels of pak128's side view, where the numbers can be read off.
+Where a side view is longer than the views along the track, those are right:
+they go with the `length` in the `.dat`, by which the engine couples.
 A paint of several shades is of grains.
 `named.py` makes them of the words of a description.
 """
