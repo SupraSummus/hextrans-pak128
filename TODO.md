@@ -55,25 +55,12 @@ where two roads meet, before anything is drawn.
 `stain` darkens a wall evenly all over.
 Next move: see how many houses have such a corner before giving it a word.
 
-**The edges of the flat roofs and what stands on them.**
-Some 40 houses have a parapet in pak128 where ours is a flat rim,
-such as `RES_06_39`, `RES_07_15`, `RES_03_34` and `COM_01_47`,
-the last with balls and a balustrade.
-On some 120 the things differ:
-dishes too large (`RES_06_39`, `RES_06_34`, `IND_06_45`),
-orange huts that are dark in pak128 (`RES_08_34`),
-pale patches for small windows (`RES_12_13` and its kin),
-and roof windows that are missing (`RES_02_14`, `RES_06_08`).
-Next move: `parapet` and `rail` for the first,
-then the things family by family.
-
-**What the drawbridges and the motorcyclists miss.**
-The lattice of the towers over a canal is an even mesh in pak128,
-and ours breaks up into specks where its bars are thinner than a pixel.
-The handlebars and mirrors of the `MOTOBIKER_*`,
-wide in pak128 from the front, are hidden by the rider's arms.
-Next move: bars two pixels wide in the `lattice` of `hex_drawbridges`,
-and a bar wider than the arms in `riders.motorcycle`.
+**A few roofs of the city still miss what pak128 has on them.**
+The tarred panels of `COM_06_32` and its seven kin lie in frames there,
+`RES_08_45` has glass boxes at the ends of its pool where ours are screens,
+the skylight of `IND_10_17` and `IND_10_18` is a saw-tooth,
+and the parapet of `COM_01_47` is pierced between its pillars.
+Each is a thing of its own; next move: the panels, which show most.
 
 **Private cars were seen in a game only by a trick.**
 `tools.ingame_check --place cars` sets them on a road,
