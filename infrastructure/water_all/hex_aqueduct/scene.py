@@ -25,7 +25,7 @@ from tools.threed.stonework import Stone
 
 ROOT = Path(__file__).resolve().parents[1]
 
-STONE = Stone((222, 194, 170), blocks)
+STONE = Stone((206, 184, 156), partial(blocks, joint=0.7))
 COPING = (222, 210, 188)
 GRAVEL, DARK = (148, 156, 134), (52, 44, 40)
 RAIL, BAR = (110, 162, 214), (205, 246, 255)
