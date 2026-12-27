@@ -13,6 +13,7 @@ from tools.threed.render import Model
 from tools.threed.sights import parasol
 from tools.threed.solids import (
     add_block, add_face, add_frustum, add_solid)
+from tools.threed.special_colours import WINDOW_LILAC
 from tools.threed.textures import (
     flowers, masonry, roofing, stripes, timbered, yard)
 from tools.threed.trees import forked, tree
@@ -25,7 +26,7 @@ COBBLE = (128, 136, 116)
 OLD_BRICK, COPING, CAP = (196, 142, 106), (226, 190, 158), (158, 78, 58)
 BRICK, TILES, BEAM = (232, 126, 70), (136, 70, 50), (74, 34, 36)
 CREAM, GREEN = (252, 250, 206), (24, 52, 24)
-LILAC, WHITE = (250, 232, 255), (255, 255, 255)
+WHITE = (255, 255, 255)
 STALL_WOOD, STALL_YELLOW = (255, 180, 76), (255, 236, 130)
 LINEN = (255, 246, 250)
 
@@ -104,7 +105,7 @@ def inn(model):
     for z in (0.205, 0.415):
         add_block(model, FR, s0 - 0.012, s1 + 0.012, p0 - 0.012, p1 + 0.012, z,
                   z + 0.024, BEAM)
-    look = dict(glass=LILAC, frame=WHITE)
+    look = dict(glass=WINDOW_LILAC, frame=WHITE)
     for z in (0.05, 0.27):
         for wall, face in ((s1, "s"), (s0, "back s")):
             sashes(model, FR, face, wall, (0.3, 0.49, 0.68, 0.86, 1.05), 0.115,

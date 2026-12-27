@@ -19,6 +19,7 @@ from tools.threed.shaders import speckle_shader
 from tools.threed.snow import summer_only, sweep
 from tools.threed.solids import (
     Frame, add_block, add_face, add_frustum, add_solid, add_spheroid, ngon)
+from tools.threed.special_colours import LAMP_YELLOW, WINDOW
 from tools.threed.textures import (
     flowers, foliage, weathered, windows, yard)
 from tools.threed.trees import MOUND, tree
@@ -80,14 +81,14 @@ def carpet(model, fr: Frame, corners, colour, *, z=0.006, **kw):
              outward=fr.world(0, 0, -9), shader=yard(fr, colour, **kw))
 
 
-def blossom(model, f: Frame, s, p, z, colour=(250, 232, 60)):
-    """A yellow flower as large as a head on its stalk, six petals round
-    an eye, looking along `f`."""
+def blossom(model, f: Frame, s, p, z):
+    """A yellow flower as large as a head on its stalk that shines at
+    night, six petals round an eye, looking along `f`."""
     limb(model, f, [(s, p, 0.0), (s, p, z)], 0.013, (84, 96, 104))
     for k in range(6):
         a = math.tau * k / 6
         add_spheroid(model, f, s + 0.01, p + 0.038 * math.cos(a),
-                     z + 0.038 * math.sin(a), 0.021, colour, rings=3, n=6)
+                     z + 0.038 * math.sin(a), 0.021, LAMP_YELLOW, rings=3, n=6)
     add_spheroid(model, f, s, p, z, 0.02, (178, 130, 20), rings=3, n=6)
 
 
@@ -648,14 +649,14 @@ def roundabout(model, fr):
         summer_only(add_spheroid)(
             model, fr, r * math.cos(a), r * math.sin(a), 0.015, 0.018,
             BLOOMS[k % 3], rings=3, n=6)
-    grey, head = (330, 330, 326), (190, 200, 214)
+    grey = (330, 330, 326)
     for s, p in ((0.0, -0.59), (0.59, 0.0), (-0.59, 0.0), (0.0, 0.59)):
         f = viewer(fr, s, p)
         out = -1 if s + p < 0 else 1
         limb(model, f, [(0, 0, 0), (0, 0, 0.37)], 0.015, grey)
         limb(model, f, [(0, 0, 0.37), (0, out * 0.03, 0.385)], 0.015, grey)
         limb(model, f, [(0, out * 0.02, 0.38), (0, out * 0.09, 0.37)], 0.026,
-             head)
+             WINDOW)
     white = (400, 400, 400)
     for a, b in ((0.585, 0.315), (0.315, 0.585)):
         for m, n in CORNERS:

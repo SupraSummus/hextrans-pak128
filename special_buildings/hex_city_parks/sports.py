@@ -17,6 +17,7 @@ from tools.threed.render import Model
 from tools.threed.sights import parasol
 from tools.threed.solids import (
     add_block, add_face, add_frustum, add_solid)
+from tools.threed.special_colours import LAMP_WHITE, WINDOW
 from tools.threed.textures import _cells, stripes, thawed, yard
 from tools.threed.trees import MOUND, SPINDLE, tree
 
@@ -95,7 +96,7 @@ def pale(model, fr, points, colour, h=0.1, every=0.045):
 def floodlight(model, fr, s, p, h, colour, ds=0.06):
     limb(model, fr, [(s, p, 0.0), (s, p, h)], 0.017, colour)
     add_block(model, fr, *sorted((s, s + ds)), p - 0.018, p + 0.018, h - 0.02,
-              h + 0.012, (200, 206, 226), side_color=colour)
+              h + 0.012, LAMP_WHITE, side_color=colour)
 
 
 # --- Football -----------------------------------------------------------------
@@ -177,15 +178,15 @@ def club_house(model, box, h):
     s0, s1, p0, p1 = box
     add_block(model, fr, *box, 0.0, h, WHITE)
     shed_roof(model, fr, box, h, h + 0.05, BLACK)
-    dark = (74, 92, 108)
     for side, wall in (("s", s1), ("back s", s0)):
         on_wall(model, fr, side, wall, [p0 + d for d in (
-            0.05, 0.11, 0.17, 0.42, 0.48, 0.54, 0.6)], 0.035, 0.08, 0.15, dark)
+            0.05, 0.11, 0.17, 0.42, 0.48, 0.54, 0.6)], 0.035, 0.08, 0.15,
+                WINDOW)
         for p in (p0 + 0.25, p0 + 0.34):
             gateway(model, fr, side, wall, p, 0.06, 0.15, leaf=DOOR, frame=DOOR)
     for side, wall in (("back p", p1), ("p", p0)):
         on_wall(model, fr, side, wall, (s0 + 0.2, s0 + 0.25), 0.025, 0.07, 0.13,
-                dark)
+                WINDOW)
         gateway(model, fr, side, wall, s0 + 0.06, 0.07, 0.15, leaf=DOOR,
                 frame=DOOR)
     limb(model, fr, [(s0 + 0.1, p0 + 0.08, h), (s0 + 0.1, p0 + 0.08, h + 0.16)],
@@ -266,18 +267,18 @@ def tennis_house(model):
     s0, s1, p0, p1, h = 0.38, 1.05, 0.25, 0.9, 0.16
     add_block(model, fr, s0, s1, p0, p1, 0.0, h, WHITE)
     shed_roof(model, fr, (s0, s1, p0, p1), h, h + 0.03, BLACK)
-    dark = (74, 92, 108)
-    on_wall(model, fr, "s", s1, [p0 + 0.08], 0.13, 0.05, 0.13, dark)
-    on_wall(model, fr, "s", s1, (p0 + 0.37, p0 + 0.41), 0.025, 0.05, 0.11, dark)
+    on_wall(model, fr, "s", s1, [p0 + 0.08], 0.13, 0.05, 0.13, WINDOW)
+    on_wall(model, fr, "s", s1, (p0 + 0.37, p0 + 0.41), 0.025, 0.05, 0.11,
+            WINDOW)
     gateway(model, fr, "s", s1, p0 + 0.24, 0.07, 0.13, leaf=DOOR, frame=DOOR)
     for s in (s0 + 0.3, s0 + 0.42):
         gateway(model, fr, "back p", p1, s, 0.09, 0.14, leaf=DOOR, frame=DOOR)
     on_wall(model, fr, "back p", p1, [s0 + d for d in (0.05, 0.12, 0.2, 0.52)],
-            0.04, 0.06, 0.13, dark)
-    on_wall(model, fr, "p", p0, [s1 - 0.08], 0.13, 0.05, 0.13, dark)
+            0.04, 0.06, 0.13, WINDOW)
+    on_wall(model, fr, "p", p0, [s1 - 0.08], 0.13, 0.05, 0.13, WINDOW)
     gateway(model, fr, "p", p0, s0 + 0.3, 0.07, 0.13, leaf=DOOR, frame=DOOR)
     on_wall(model, fr, "back s", s0, (p0 + 0.35, p0 + 0.39, p0 + 0.58), 0.03,
-            0.05, 0.11, dark)
+            0.05, 0.11, WINDOW)
     gateway(model, fr, "back s", s0, p0 + 0.45, 0.07, 0.13, leaf=DOOR,
             frame=DOOR)
     limb(model, fr, [(s0 + 0.12, p0 + 0.4, h), (s0 + 0.12, p0 + 0.4, h + 0.16)],

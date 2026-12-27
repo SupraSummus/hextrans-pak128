@@ -21,6 +21,8 @@ from tools.threed.snow import Swept, kept_clear, patched
 from tools.threed.solids import (
     Frame, add_block, add_face, add_frustum, add_prism, add_roof, add_solid,
     add_spheroid, ngon)
+from tools.threed.special_colours import (
+    LAMP_GREEN, LAMP_RED, LAMP_WHITE, LAMP_YELLOW, WINDOW, WINDOW_LILAC)
 from tools.threed.textures import (
     courses, flowers, foliage, masonry, render_coat, roofing, sheeting,
     streaked, trail, windows, yard)
@@ -142,7 +144,7 @@ def belfry(model, fr, s, p, w, h, wall, lights, coat):
     cross(model, fr, s, p, h + 0.03, 0.17, (92, 100, 104), w=0.024)
 
 
-def lights(model, fr, wall, bays, *, glass=(104, 122, 136)):
+def lights(model, fr, wall, bays, *, glass=WINDOW):
     """Church windows in dark reveals, `(side, wall, at, z0, z1)`."""
     for side, c, at, z0, z1 in bays:
         on_wall(model, fr, side, c, (at,), 0.075, z0 - 0.03, z1 + 0.02,
@@ -191,7 +193,7 @@ def church_02(model, fr):
     lean_to(model, fr, (0.16, 0.52), (0.35, 0.33), -0.37, 0.0,
             blue, top_shader=courses(fr, blue, course=0.035))
     stained(model, fr, "p", -0.61, -0.1, 0.2, 0.42,
-            ((250, 240, 70), (60, 230, 40), (204, 184, 220), (60, 230, 40)))
+            (LAMP_YELLOW, LAMP_GREEN, WINDOW_LILAC, LAMP_GREEN))
     lights(model, fr, wall, (
         ("s", 0.46, 0.1, 0.33, 0.56), ("s", 0.32, -0.27, 0.17, 0.3),
         ("s", 0.32, -0.14, 0.17, 0.3), ("s", 0.32, -0.05, 0.3, 0.42),
@@ -233,7 +235,7 @@ def church_03(model, fr):
     lean_to(model, fr, (0.2, 0.5), (0.35, 0.36), 0.02, 0.22,
             light, top_shader=courses(fr, light, course=0.035))
     stained(model, fr, "p", -0.61, 0.02, 0.2, 0.44,
-            ((250, 240, 70), (60, 230, 40), (250, 240, 70), (230, 50, 40)))
+            (LAMP_YELLOW, LAMP_GREEN, LAMP_YELLOW, LAMP_RED))
     lights(model, fr, wall, (
         ("p", -0.3, 0.29, 0.16, 0.3), ("s", 0.36, -0.09, 0.2, 0.42),
         ("s", 0.33, -0.22, 0.17, 0.32), ("s", 0.33, 0.08, 0.17, 0.3),
@@ -720,11 +722,11 @@ def justice(model, fr):
     blue, navy = (78, 124, 152), (36, 62, 92)
     paved(model, fr, (164, 170, 164), to_hex=True, setts=0.09, grain=0.3)
     w = 0.52
-    for z0, z1, glass in ((0.0, 0.225, (30, 26, 24)),
-                          (0.225, 0.47, (92, 98, 102))):
+    for z0, z1, glass, share in ((0.0, 0.225, (30, 26, 24), 0.5),
+                                 (0.225, 0.47, WINDOW, 0.36)):
         add_block(model, fr, -w, w, -w, w, z0, z1, cream,
                   side_shader=windows(fr, cream, glass, shade(cream, 0.72),
-                                      t=0.085, z=0.24, z0=z0, w=0.5, h=0.84,
+                                      t=0.085, z=0.24, z0=z0, w=share, h=0.84,
                                       sill=0.02))
     for z, d, h, c in ((0.215, 0.03, 0.02, cream), (0.235, 0.045, 0.025, pale),
                        (0.44, 0.03, 0.02, cream), (0.46, 0.05, 0.025, pale)):
@@ -748,7 +750,7 @@ def justice(model, fr):
         for at, h, z0, colour, rim, off in (
                 (0.3, 1.13, 0.52, shade(cream, 0.8), pale, 0.006),
                 (0.2, 1.04, 0.6, (60, 66, 62), pale, 0.018),
-                (0.13, 0.98, 0.64, (92, 110, 122), (60, 58, 50), 0.03)):
+                (0.13, 0.98, 0.64, WINDOW, (60, 58, 50), 0.03)):
             arches(model, fr, side, c, (0.0,), at, h, colour, rim, z0=z0,
                    off=off)
     for z, d, h, c in ((1.13, 0.03, 0.02, brown), (1.15, 0.055, 0.04, cream),
@@ -768,7 +770,7 @@ def justice(model, fr):
                         ((0.185, 1.26), (0.19, 1.54),
                          (0.13, 1.65))], 0.045, copper)
         g = along(f, 0.0, 0.0, 22.5 + 45 * k)
-        arches(model, g, "s", 0.185, (0.0,), 0.075, 1.5, (112, 118, 112),
+        arches(model, g, "s", 0.185, (0.0,), 0.045, 1.5, WINDOW,
                (150, 90, 86), z0=1.26)
     limb(model, f, [(0.0, 0.0, 1.9), (0.0, 0.0, 2.2)], 0.016, brown)
     for z in (2.06, 2.21):
@@ -813,7 +815,8 @@ def observatory(model, fr):
     shrub(model, fr, 0.42, 0.36, 0.09, colour=(104, 32, 100))
     for s, p in ((0.58, -0.54), (0.58, -0.05), (0.58, 0.34), (0.1, 0.6)):
         limb(model, fr, [(s, p, 0.0), (s, p, 0.15)], 0.014, (90, 90, 96))
-        add_spheroid(model, fr, s, p, 0.17, 0.024, WHITE, rings=4, n=6)
+        add_spheroid(model, fr, s, p, 0.17, 0.024, LAMP_WHITE, rings=4,
+                     n=6)
 
 
 def old_gate(model, fr):
@@ -989,7 +992,7 @@ def clock_tower(model, fr):
         for a in at:
             for z in zs:
                 on_wall(model, along(f, 0, 0, a), "s", r, (0.0,), w, z, z + h,
-                        (74, 88, 108), 0.006)
+                        WINDOW, 0.006)
     on_wall(model, f, "s", 0.298, (0.0,), 0.13, 0.0, 0.17, white, 0.012)
     on_wall(model, f, "s", 0.298, (0.0,), 0.08, 0.0, 0.14, (124, 36, 32), 0.02)
     for a in (-52, 52):
@@ -1079,7 +1082,7 @@ def atomium(model, fr):
         trail([(0.0, -PLOT), (0.0, PLOT)], 0.2, 0.6)])
     f = viewer(fr)
     brown, post = (188, 144, 116), (170, 104, 30)
-    lathe(model, f, 0, 0, [(0.0, 0.31, (92, 84, 80)), (0.15, 0.31, post),
+    lathe(model, f, 0, 0, [(0.0, 0.31, WINDOW), (0.15, 0.31, post),
                            (0.15, 0.335, post), (0.17, 0.335, brown),
                            (0.23, 0.12, brown)], n=24)
     for k in range(24):
@@ -1111,7 +1114,7 @@ def atomium(model, fr):
         for q in (-0.055, 0.055):
             c = math.sqrt(r * r - q * q)
             add_block(model, f, s + 0.9 * c, s + c + 0.004, p + q - 0.045,
-                      p + q + 0.045, z + 0.02, z + 0.065, (92, 90, 92))
+                      p + q + 0.045, z + 0.02, z + 0.065, WINDOW)
 
 
 def french_park(model, fr):
@@ -1155,7 +1158,7 @@ def french_park(model, fr):
         add_block(model, fr, s - 0.015, s + 0.015, p - 0.015, p + 0.015, 0.28,
                   0.34, iron)
         on_wall(model, viewer(fr, s, p), "s", 0.015, (0.0,), 0.015, 0.285,
-                0.325, (300, 270, 60), 0.012)
+                0.325, LAMP_YELLOW, 0.012)
     bronze = (96, 108, 130)
     lathe(model, fr, 0, 0, [
         (0.0, 0.07, STONE), (0.02, 0.07, STONE), (0.02, 0.05, (110, 104, 96)),

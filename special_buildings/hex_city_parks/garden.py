@@ -9,6 +9,7 @@ from tools.threed.plot import limb
 from tools.threed.props import bench, person, plot_of
 from tools.threed.render import Model
 from tools.threed.solids import add_block, add_frustum, add_spheroid
+from tools.threed.special_colours import LAMP_YELLOW
 from tools.threed.textures import flowers, mesh, water, yard
 from tools.threed.trees import SPINDLE, tree
 
@@ -59,7 +60,7 @@ def lamp(model, s, p):
     black = (44, 46, 52)
     limb(model, FR, [(s, p, 0.0), (s, p, 0.24)], 0.018, black)
     add_block(model, FR, s - 0.015, s + 0.015, p - 0.015, p + 0.015, 0.23, 0.265,
-              (255, 240, 90))
+              LAMP_YELLOW)
     add_block(model, FR, s - 0.022, s + 0.022, p - 0.022, p + 0.022, 0.265, 0.28,
               black)
 

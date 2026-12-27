@@ -14,6 +14,7 @@ from tools.threed.plot import gateway, limb, on_wall, sashes
 from tools.threed.props import along, person, pitched, plot_of
 from tools.threed.render import Model
 from tools.threed.solids import add_block, add_face
+from tools.threed.special_colours import WINDOW_LILAC
 from tools.threed.textures import cloud, flowers, masonry, roofing, yard
 from tools.threed.trees import MOUND, forked, ragged, tree
 
@@ -85,17 +86,17 @@ def house(model):
     pitched(model, FR, s0, s1, p0, p1, 0.34, 0.62,
             masonry(FR, BRICK, h=0.03, w=0.06), SLATE, wall_colour=BRICK,
             hip=0.32, over=0.09)
-    lilac, blue = (226, 206, 250), (58, 86, 170)
+    blue = (58, 86, 170)
     on_wall(model, FR, "s", s1, [-0.14], 0.3, 0.07, 0.24, blue, 0.004)
     sashes(model, FR, "s", s1, (-0.22, -0.06), 0.13, 0.08, 0.15, cols=3, rows=1,
-           glass=lilac, frame=blue)
+           glass=WINDOW_LILAC, frame=blue)
     gateway(model, FR, "s", s1, -0.41, 0.12, 0.25, leaf=blue, frame=blue)
     sashes(model, FR, "s", s1, [-0.4], 0.07, 0.1, 0.13, cols=1, rows=1,
-           glass=lilac, frame=blue)
+           glass=WINDOW_LILAC, frame=blue)
     sashes(model, FR, "back s", s0, (-0.35, -0.05), 0.14, 0.09, 0.14,
-           glass=lilac, frame=blue)
-    sashes(model, FR, "back p", p0, (0.5, 0.8), 0.13, 0.09, 0.14, glass=lilac,
-           frame=blue)
+           glass=WINDOW_LILAC, frame=blue)
+    sashes(model, FR, "back p", p0, (0.5, 0.8), 0.13, 0.09, 0.14,
+           glass=WINDOW_LILAC, frame=blue)
     # Long dormers in the two slopes towards the camera.
     cream = (255, 232, 196)
     for f, wide in ((along(FR, 0.95, -0.17), 0.36),
@@ -103,7 +104,7 @@ def house(model):
         a, b, low, high = -wide / 2, wide / 2, 0.37, 0.49
         add_block(model, f, -0.1, 0.0, a, b, low, high, cream)
         sashes(model, f, "s", 0.0, (a / 2, b / 2), b - 0.02, low + 0.012,
-               0.065, rows=1, glass=lilac, frame=(70, 74, 140))
+               0.065, rows=1, glass=WINDOW_LILAC, frame=(70, 74, 140))
         add_face(model, [f.world(0.03, a - 0.03, high),
                          f.world(0.03, b + 0.03, high),
                          f.world(-0.16, b, high + 0.05),
