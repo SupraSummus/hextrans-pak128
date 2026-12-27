@@ -128,7 +128,7 @@ class TrackBridge(Drawbridge):
 
     def top(self, way, half):
         def shader(wx, wy, sx, sy):
-            groove = way.local(wx, wy)[1] / 0.045 % 1.0 < 0.3
+            groove = way.local(wx, wy)[1] / 0.09 % 1.0 < 0.3
             tone = 0.95 + 0.1 * ws.pixel_noise(sx, sy, 1)
             rgb = np.outer(tone * np.where(groove, 0.9, 1.0), FLOOR)
             return rgb / ws.FLAT_SHADE, np.ones(len(sx), bool)
@@ -188,19 +188,16 @@ def truss(m: Model, fr: Frame, p: float, ss, z: float, layer: str) -> None:
 
 
 def lattice(fr: Frame, half: float):
-    """Riveted steel for the sides of a post `half` either way of `fr`:
-    crossed bars between two angles, open between them."""
+    """Riveted steel for the sides of a post `half` either way of `fr`: two
+    angles, and between them bars too thin to tell apart, which pak128 draws
+    as every other pixel."""
     base = np.array(WHITE_STEEL, float) * 1.3
 
-    def shader(wx, wy, sx, sy, wz):
+    def shader(wx, wy, sx, sy):
         s, p = fr.local(wx, wy)
-        s = np.where(np.abs(s) > np.abs(p), p, s)
-        bar = np.minimum(*(np.abs((wz + k * s) / 0.06 % 1.0 - 0.5)
-                           for k in (-1, 1)))
-        solid = np.abs(s) > half - 0.022
-        rgb = base * np.where(solid, 1.0, 0.9)[:, None]
-        return rgb, solid | (bar < 0.17)
-    shader.wants_z = True
+        angle = np.minimum(np.abs(s), np.abs(p)) > half - 0.022
+        rgb = base * np.where(angle, 1.0, 0.9)[:, None]
+        return rgb, angle | ((sx + sy) % 2 == 0)
     return shader
 
 
