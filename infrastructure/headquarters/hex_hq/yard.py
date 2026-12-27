@@ -3,6 +3,7 @@ meadow among trees, joined by a Nissen hut and a pick-up, and at last by
 a longer hut, a red car, picnic tables and lamps along the drive."""
 from __future__ import annotations
 
+import functools
 import math
 
 import numpy as np
@@ -11,14 +12,14 @@ from tools.threed.drawn import area, band, drawn
 from tools.threed.laid import boards, slabs
 from tools.threed.plot import lathe, limb, on_wall, plate, wall_sign
 from tools.threed.props import (
-    along, flag, motorcar, pitched, rect, truck, turned_frame, vaulted)
+    along, fir, flag, motorcar, pitched, rect, truck, turned_frame, vaulted)
 from tools.threed.render import Model
 from tools.threed.sights import picnic
 from tools.threed.snow import SNOW, frosted
 from tools.threed.solids import add_block
 from tools.threed.special_colours import GREYS, LAMP_YELLOW
 from tools.threed.textures import cloud, sheeting, yard
-from tools.threed.trees import BROAD, SKIRTS, SPINDLE, tree
+from tools.threed.trees import SPINDLE, tree
 
 DIMS = (3, 3)
 # The meadow is smaller than the original's tiles, and its middle lies
@@ -34,26 +35,28 @@ TIMBER, RUST, SHINGLE = (126, 78, 26), (116, 36, 20), (132, 132, 126)
 FLAGS, PANE = (192, 150, 146), GREYS[1]
 OLIVE, FIR, GREEN = (80, 96, 12), (38, 82, 40), (40, 124, 34)
 
-# `(s, p, height, crown radius, colour, outline, options)`.
+broad = frosted(functools.partial(tree, foot=0.14))
+slim = frosted(functools.partial(tree, outline=SPINDLE, foot=0.14))
+# `(kind, s, p, height, crown radius, colour)`.
 WOODS = (
-    (1.57, -1.42, 0.58, 0.16, OLIVE, SKIRTS, {}),
-    (1.39, -0.88, 1.33, 0.33, OLIVE, SKIRTS, {}),
-    (0.44, -1.15, 0.58, 0.16, OLIVE, SKIRTS, {}),
-    (1.6, 0.76, 1.02, 0.22, FIR, SKIRTS, {}),
-    (-0.72, -1.09, 1.0, 0.24, GREEN, SPINDLE, {}),
-    (-1.41, -1.27, 0.4, 0.1, GREEN, SPINDLE, {}),
-    (-1.28, -0.61, 0.66, 0.14, (62, 112, 28), SPINDLE, {}),
-    (1.16, 1.32, 0.66, 0.14, GREEN, SPINDLE, {}),
-    (0.39, 1.46, 0.65, 0.14, GREEN, SPINDLE, {}),
+    (fir, 1.57, -1.42, 0.58, 0.16, OLIVE),
+    (fir, 1.39, -0.88, 1.33, 0.33, OLIVE),
+    (fir, 0.44, -1.15, 0.58, 0.16, OLIVE),
+    (fir, 1.6, 0.76, 1.02, 0.22, FIR),
+    (slim, -0.72, -1.09, 1.0, 0.24, GREEN),
+    (slim, -1.41, -1.27, 0.4, 0.1, GREEN),
+    (slim, -1.28, -0.61, 0.66, 0.14, (62, 112, 28)),
+    (slim, 1.16, 1.32, 0.66, 0.14, GREEN),
+    (slim, 0.39, 1.46, 0.65, 0.14, GREEN),
 )
 BIRCHES = ((-0.92, 0.13, 0.88, 0.21), (-1.01, 1.2, 1.5, 0.37))
 # What the hut and the cars took the place of.
 FELLED = (
-    (0.34, -0.45, 1.3, 0.31, (34, 108, 36), BROAD, {}),
-    (-0.47, -0.24, 1.36, 0.18, FIR, SKIRTS, dict(foot=0.3)),
-    (-0.72, 0.6, 0.35, 0.08, FIR, SKIRTS, {}),
-    (0.36, 0.9, 0.35, 0.08, FIR, SKIRTS, {}),
-    (0.99, -0.32, 0.4, 0.1, (36, 140, 54), SPINDLE, {}),
+    (broad, 0.34, -0.45, 1.3, 0.31, (34, 108, 36)),
+    (functools.partial(fir, foot=0.3), -0.47, -0.24, 1.36, 0.18, FIR),
+    (fir, -0.72, 0.6, 0.35, 0.08, FIR),
+    (fir, 0.36, 0.9, 0.35, 0.08, FIR),
+    (slim, 0.99, -0.32, 0.4, 0.1, (36, 140, 54)),
 )
 GATE = (-0.87, -0.25)      # from the middle of the meadow
 
@@ -222,10 +225,8 @@ def yard_hq(huts=0, snow=False) -> Model:
          a=130)
     lathe(model, FR, 0.82, 0.24, [(0.52, 0.018, (226, 206, 30)),
                                   (0.55, 0.018, (226, 206, 30))], n=6)
-    for s, p, h, r, colour, outline, kw in WOODS + (() if huts else FELLED):
-        grow, fir = (tree, True) if colour == FIR else (frosted(tree), False)
-        grow(model, FR, s, p, h, r, colour, outline,
-             **{"foot": 0.14, "evergreen": fir, **kw})
+    for grow, *at in WOODS + (() if huts else FELLED):
+        grow(model, FR, *at)
     for at in BIRCHES:
         birch(model, *at)
     if not huts:

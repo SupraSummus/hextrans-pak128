@@ -82,14 +82,6 @@ a pale edge round a roof, boats and vents.
 Next move: a `railing` round a deck as a word of `afloat.py`,
 tried on `Nordic_Heron` and `Rigoletto`.
 
-**Some firs are still closed cones.**
-`props.fir` draws a conifer as pak128 does,
-light ragged skirts before a dark inside,
-but the headquarters (`hex_hq/yard.py`), `central_park.py`
-and the plots of `cityhouses/named.py` still plant a plain `tree`
-in the outline `SKIRTS`.
-Next move: plant `fir` there and look at each beside its drawing.
-
 **What the trees miss.**
 In `landscape/trees/hex_trees/` the twigs of the bare `tree024`, `tree032`
 and `tree062` are short strokes where pak128 has a haze of single pixels,
