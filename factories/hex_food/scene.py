@@ -23,7 +23,7 @@ from tools.threed.render import LIT, Model
 from tools.threed.sites import Site, main
 from tools.threed.solids import (
     Frame, add_block, add_face, add_frustum, add_prism, add_solid, add_spheroid)
-from tools.threed.special_colours import LAMP_RED
+from tools.threed.special_colours import LAMP_RED, WINDOW
 from tools.threed.textures import cloud, felt, gravelled, masonry, yard
 
 FACTORIES_DIR = Path(__file__).resolve().parent.parent
@@ -126,8 +126,8 @@ def grain_mill() -> tuple[Model, tuple]:
                **pane)
         sashes(model, fr, "back s", -1.28, (-0.25, -0.05, 0.15, 0.3), 0.095, z,
                **pane)
-    # A few panes catch the light.
-    lit = {**pane, "glass": (126, 132, 138)}
+    # Behind a few of them the light is on.
+    lit = {**pane, "glass": WINDOW}
     for side, at, t, z in (("s", 0.86, -0.3, 0.69), ("s", 0.86, -0.3, 0.41),
                            ("s", 0.86, 0.31, 0.1), ("back p", 0.43, 0.58, 0.1),
                            ("back p", 0.61, -0.395, 0.69),

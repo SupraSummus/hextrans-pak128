@@ -13,6 +13,7 @@ from tools.threed.props import (
 from tools.threed.render import Model
 from tools.threed.shaders import speckle_shader
 from tools.threed.solids import add_block, add_frustum
+from tools.threed.special_colours import LAMP_YELLOW, WINDOW_BLUE
 from tools.threed.textures import render_coat, weathered, yard
 from tools.threed.trees import SPINDLE, tree
 
@@ -25,7 +26,6 @@ TARMAC = (80, 80, 80)
 GRASS = (114, 126, 54)
 KERB = (176, 170, 168)
 STONE = (124, 142, 128)
-PANE = (168, 190, 255)
 DOT = 0.021         # of the signs on the roofs, larger than the original's
 LEAF, DEEP = (2, 138, 12), (0, 96, 6)       # the roof's two greens
 RIB = (164, 164, 164)
@@ -128,16 +128,16 @@ def shop(model):
         for a, b in ((0.7, 0.16), (-0.42, -0.95)):
             m, w = (a + b) / 2, a - b
             plate(model, FR, side, wall, box(m - w / 2, m + w / 2, 0.07, 0.24),
-                  PANE)
+                  WINDOW_BLUE)
             for k in range(1, 4):
                 on_wall(model, FR, side, wall, (b + w * k / 4,), 0.014, 0.07,
                         0.24, (108, 130, 206), 0.01)
-        gateway(model, FR, side, wall, -0.13, 0.27, 0.25, leaf=PANE,
+        gateway(model, FR, side, wall, -0.13, 0.27, 0.25, leaf=WINDOW_BLUE,
                 frame=green, leaves=2)
     for p in (-1.52, -1.26):
         gateway(model, FR, "s", s1, p, 0.09, 0.24, leaf=green, frame=IRON)
-    sashes(model, FR, "back s", s0, (-1.37,), 0.26, 0.1, 0.13, glass=PANE,
-           frame=green)
+    sashes(model, FR, "back s", s0, (-1.37,), 0.26, 0.1, 0.13,
+           glass=WINDOW_BLUE, frame=green)
     for s in (0.94, -1.1):
         for p in (-1.62, -1.12):
             lathe(model, FR, s, p, [(0.0, 0.055, (92, 102, 96)),
@@ -210,7 +210,7 @@ def tall_lamp(model, s, p, ds, dp):
     limb(model, FR, [(s, p, 0.03), (s, p, 1.1), (s + ds, p + dp, 1.18)], 0.032,
          white)
     add_block(model, FR, s + ds - 0.03, s + ds + 0.03, p + dp - 0.03,
-              p + dp + 0.03, 1.13, 1.16, (255, 246, 70))
+              p + dp + 0.03, 1.13, 1.16, LAMP_YELLOW)
 
 
 CARS = (

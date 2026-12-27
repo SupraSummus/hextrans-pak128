@@ -5,12 +5,12 @@ from __future__ import annotations
 
 import math
 
-from factories.hex_heavy.parts import mast_lamp, plated, stack, windows
+from factories.hex_heavy.parts import plated, stack, windows
 from tools.threed.building_kit import ground
 from tools.threed.factory_kit import lattice_tower
 from tools.threed.plot import (
     box, ladder, lathe, limb, palings, plate, wall_sign)
-from tools.threed.props import along, rect, shade, turned_frame
+from tools.threed.props import along, rect, shade, street_lamp, turned_frame
 from tools.threed.render import Model
 from tools.threed.solids import (
     add_block, add_face, add_frustum, add_solid, add_spheroid)
@@ -312,7 +312,7 @@ def yard_pipes(model):
                     (0.3, 1.6, 0.5), (-1.6, 0.9, 0.5), (-1.6, -1.5, 0.72),
                     (0.42, -1.62, 0.72)):
         for a in (45, 225):
-            mast_lamp(model, FR, s, p, h, a=a, colour=LAMP_POST)
+            street_lamp(model, FR, s, p, h, a=a, colour=LAMP_POST)
 
 
 def ethanol_plant():

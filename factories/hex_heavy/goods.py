@@ -4,13 +4,14 @@ arches at a sunken yard, and on the roof a red penthouse, three steel tanks
 and three white ones."""
 from __future__ import annotations
 
-from factories.hex_heavy.parts import artic, mast_lamp, plated, stack
+from factories.hex_heavy.parts import artic, plated, stack
 from tools.threed.building_kit import ground
 from tools.threed.panes import SomeLit
 from tools.threed.plot import (
     INWARD, arches, box, lathe, limb, on_wall, palings, plate, sashes,
     wall_sign)
-from tools.threed.props import along, forklift, motorcar, rect, turned_frame
+from tools.threed.props import (
+    along, forklift, motorcar, rect, street_lamp, turned_frame)
 from tools.threed.render import Model
 from tools.threed.solids import (
     add_block, add_face, add_solid, add_spheroid)
@@ -361,7 +362,7 @@ def works_yard(model):
             0.2, (232, 232, 232), rails=(0.2, 0.85))
     for s, p, a in ((1.43, 1.8, 180), (0.02, 1.8, 180), (-1.72, 1.16, 180),
                     (-1.72, 1.8, 180), (1.8, 1.07, 0)):
-        mast_lamp(model, FR, s, p, 0.34, a=a, colour=(26, 26, 28))
+        street_lamp(model, FR, s, p, 0.34, a=a, colour=(26, 26, 28))
 
 
 def goods_factory():

@@ -16,6 +16,7 @@ from tools.threed.shaders import speckle_shader
 from tools.threed.sights import parasol
 from tools.threed.solids import (
     add_block, add_face, add_solid, add_spheroid)
+from tools.threed.special_colours import LAMP_WHITE, WINDOW_BLUE, WINDOW_LILAC
 from tools.threed.textures import (
     flowers, masonry, render_coat, sheeting, stripes, yard)
 from tools.threed.trees import tree
@@ -31,7 +32,6 @@ ROOF = (130, 162, 198)
 HAT = (114, 144, 192)
 RUST = (140, 70, 22)
 CHIMNEY = (112, 88, 76)
-LILAC = (206, 190, 224)
 FRONT = (214, 124, 26)
 DARK = (56, 48, 48)
 COBBLE = (128, 134, 118)
@@ -174,7 +174,7 @@ def poster(model, side, wall, at):
 def windows(model, side, wall, at, z0, h=0.1, w=0.036):
     on_wall(model, FR, side, wall, at, w + 0.024, z0 - 0.012, z0 + h + 0.012,
             (92, 72, 60), 0.004)
-    on_wall(model, FR, side, wall, at, w, z0, z0 + h, LILAC, 0.008)
+    on_wall(model, FR, side, wall, at, w, z0, z0 + h, WINDOW_LILAC, 0.008)
 
 
 def ranges(model):
@@ -248,7 +248,7 @@ def car_park_lamp(model, s, p):
     limb(model, FR, [(s - 0.15, p, 0.47), (s + 0.15, p, 0.47)], 0.034, dark)
     for a, b in ((-0.15, -0.03), (0.03, 0.15)):
         add_block(model, FR, s + a, s + b, p - 0.02, p + 0.02, 0.445, 0.455,
-                  (150, 160, 255))
+                  WINDOW_BLUE)
 
 
 def lamp_tree(model, s, p):
@@ -257,7 +257,7 @@ def lamp_tree(model, s, p):
     lathe(model, FR, s, p, [(0.0, 0.04, iron), (0.02, 0.04, iron)], n=8)
     for a, b, z in ((0.06, 0, 0.23), (-0.06, 0, 0.23), (0, 0.06, 0.23),
                     (0, -0.06, 0.23), (0, 0, 0.29)):
-        add_spheroid(model, FR, s + a, p + b, z, 0.026, (240, 236, 255),
+        add_spheroid(model, FR, s + a, p + b, z, 0.026, LAMP_WHITE,
                      rings=5, n=8)
 
 

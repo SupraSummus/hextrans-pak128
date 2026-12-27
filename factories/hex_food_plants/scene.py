@@ -16,6 +16,7 @@ from pathlib import Path
 from factories.hex_food_plants import bakery, brewery, cannery, chicken_farm
 from factories.hex_food_plants.parts import DIMS, PLOT
 from tools.threed.building_kit import ground
+from tools.threed.panes import SomeLit
 from tools.threed.plot import (
     INWARD, box, gateway, guard, lathe, limb, on_wall, plate, profiled, sashes,
     wall_sign)
@@ -222,8 +223,8 @@ def old_fish_cannery():
     tin = dict(tiles=lambda f, c: seams(f, c, pitch=0.14), over=0.03)
 
     def panes(side, wall, at, z0, h, w=0.09, **kw):
-        kw = dict(dict(cols=2, rows=2, glass=(150, 142, 140), frame=RED_TRIM),
-                  **kw)
+        kw = dict(dict(cols=2, rows=2, glass=SomeLit(0.5, (150, 142, 140)),
+                       frame=RED_TRIM), **kw)
         sashes(model, fr, side, wall, at, w, z0, h, **kw)
 
     def lintelled(side, wall, at, z0):

@@ -22,6 +22,7 @@ from tools.threed.props import (
     turned_frame, vaulted, wheels)
 from tools.threed.render import GLASS, Model
 from tools.threed.solids import add_block, add_face, add_solid
+from tools.threed.special_colours import WINDOW_BLUE
 from tools.threed.textures import cloud, seams, sheeting, timbered, weathered
 
 CATTLE_DIMS = (5, 5)
@@ -130,7 +131,7 @@ def farmhouse(model):
                          FARM.world(s, p1 + 0.02, eave - 0.01),
                          FARM.world(s, mid, ridge + 0.005)], (112, 92, 92),
                  outward=FARM.world(s - out, mid, 0.2), shader=boards)
-    blue = dict(glass=(134, 168, 250), frame=(250, 252, 255))
+    blue = dict(glass=WINDOW_BLUE, frame=(250, 252, 255))
     for face, at in (("back p", p1), ("p", p0)):
         sashes(model, FARM, face, at, (1.24, 1.5, 2.05, 2.3), 0.1, 0.1, 0.09,
                rows=1, **blue)

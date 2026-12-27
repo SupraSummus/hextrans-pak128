@@ -23,6 +23,7 @@ from tools.threed.shaders import speckle_shader
 from tools.threed.sites import Site, main
 from tools.threed.solids import (
     add_block, add_face, add_frustum, add_spheroid, ngon)
+from tools.threed.special_colours import WINDOW
 from tools.threed.textures import seams, sheeting, weathered, yard
 
 FACTORIES_DIR = Path(__file__).resolve().parent.parent
@@ -301,7 +302,7 @@ def quarters(model):
                   0.01, (190, 190, 190), (0, 1))
     for p in (-0.08, 0.1):
         wall_quad(model, RIG, (1.5, p), (1.5, p + 0.08), 0.64, 0.74, 0.006,
-                  (176, 176, 176), (-1, 0))
+                  WINDOW, (-1, 0))
     for z in (0.76, 0.86, 0.96, 1.05):
         wall_quad(model, RIG, (1.5, 0.68), (1.5, 0.75), z, z + 0.04, 0.006,
                   (230, 246, 90), (-1, 0))

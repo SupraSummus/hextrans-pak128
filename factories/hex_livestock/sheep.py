@@ -18,6 +18,7 @@ from tools.threed.props import (
     along, pitched, shrub, tractor, turned_frame, wheel)
 from tools.threed.render import Model
 from tools.threed.solids import Frame, add_block, add_face
+from tools.threed.special_colours import WINDOW
 from tools.threed.textures import cloud, masonry, seams, sheeting
 from tools.threed.trees import tree
 
@@ -115,7 +116,7 @@ def farmhouse(model):
         add_face(model, [FOLD.world(s1, p, eave), FOLD.world(s0, p, eave),
                          FOLD.world((s0 + s1) / 2, p, ridge)], (150, 200, 196),
                  outward=FOLD.world(s0, p + out, 0.0))
-    shutter, glass = (22, 62, 34), dict(glass=(120, 146, 160),
+    shutter, glass = (22, 62, 34), dict(glass=WINDOW,
                                         frame=(236, 236, 236))
     front, back, ends = (-0.72, -0.21), (-1.05, -0.6, -0.15), (-1.21, -1.47)
     for face, wall, at in (("s", s1, front), ("back s", s0, back),

@@ -515,14 +515,15 @@ def container(model, fr: Frame, s, p, colour, *, z=0.0, length=0.4, w=0.075,
 
 # --- Furniture ----------------------------------------------------------------
 
-def street_lamp(model, fr: Frame, s, p, h=0.42, *, a=0.0, arm=0.09):
-    """A mast with an arm `a` degrees from `s`."""
+def street_lamp(model, fr: Frame, s, p, h=0.42, *, a=0.0, arm=0.035,
+                colour=(112, 114, 118), light=LAMP_YELLOW):
+    """A mast with a small `light` under the end of its arm, which points
+    `a` degrees from `s`."""
     f = along(fr, s, p, a)
-    add_beam(model, f.world(0, 0, 0), f.world(0, 0, h), 0.014, (112, 114, 118))
-    add_beam(model, f.world(0, 0, h), f.world(arm, 0, h + 0.012), 0.012,
-             (112, 114, 118))
-    add_block(model, f, arm - 0.03, arm + 0.02, -0.014, 0.014, h, h + 0.018,
-              (238, 234, 206))
+    add_beam(model, f.world(0, 0, 0), f.world(0, 0, h), 0.016, colour)
+    add_block(model, f, 0.0, arm, -0.01, 0.01, h - 0.008, h, colour)
+    add_block(model, f, arm - 0.03, arm, -0.01, 0.01, h - 0.025, h - 0.008,
+              light)
 
 
 def lantern(model, fr: Frame, s, p, h=0.28, *, light=LAMP_YELLOW):
