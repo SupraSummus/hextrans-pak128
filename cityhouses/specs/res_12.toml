@@ -226,7 +226,7 @@ deck = "deck"
 brick = {paint = "joint", share = 0.1}
 parapet = {paint = "wall", high = 2}
 chimney = {at = [[9.5, -9], [9.5, -5]], wide = 2.5, high = 7, paint = "wall"}
-vents = {at = [[-5, -8], [-4, 7], [3, 7]], wide = 5, high = 1, paint = "asphalt"}
+vents = {at = [[-5, -8], [-4, 7], [3, 7]], wide = 3.5, high = 0.6, paint = [125, 122, 118]}
 
 [RES_12_13.link]
 like = "house"
@@ -590,7 +590,7 @@ at = [-32, -15]
 wide = 2
 deep = 34
 foot = 66
-high = 12
+high = 9
 paint = "brick"
 
 [RES_12_32.podium]
@@ -618,9 +618,9 @@ storeys = 5
 storey = 10.5
 windows = {faces = 7, sides = 4, wide = 3, low = 3, high = 7, rim = "frame"}
 deck = [70, 66, 58]
-chimney = {at = [[0, 2], [5, 7], [11, 0], [17, 4]], wide = 3, high = 10, paint = "brick"}
+chimney = {at = [[0, 2], [5, 7], [11, 0], [17, 4]], wide = 3, high = 8, paint = "brick"}
 on = "podium"
-ledge = {paint = "brick", low = 8.5, high = 2, floors = "top"}
+parapet = {paint = "brick", high = 2, coping = 2}
 
 [RES_12_32.tower]
 at = [0, 2]

@@ -490,7 +490,7 @@ ground = "cobbles"
 yard = {at = [[20, 6], [-33.5, 17]], wide = 16, deep = 24}
 block = {at = [-28.5, 5], wide = 7, deep = 8, high = 12, paint = "slabs"}
 stairs = {at = [10.5, 0], wide = 23, deep = 40, high = 68, paint = "sky"}
-dish = {at = [[9.5, 18], [11, 0]], wide = 7, foot = 70}
+dish = {at = [[9.5, 18], [11, 0]], wide = 5, foot = 70}
 house = {like = "wing", at = [15, -9.5], wide = 36, deep = 24, windows_sides = {wide = 18, panes = 4}}
 
 [COM_06_19.paints]
@@ -526,7 +526,7 @@ windows_sides = {sides = 1, wide = 13, low = 1, high = 7, panes = 3, posts = "pa
 roof = {kind = "flat", eaves = 2, high = 2}
 
 [COM_06_20]
-vent = {at = [16, -15], wide = 11, high = 4, on = "house"}
+vent = {at = [16, -15], wide = 11, high = 3, on = "house"}
 ground = "cobbles"
 tower = {like = "house", at = [24, 6], wide = 14, deep = 9, windows = {all = 1, faces = 2}}
 tower_left = {like = "tower", at = [0, 6]}
@@ -630,7 +630,7 @@ stairs = {kind = "body", at = [-6, -23.5], wide = 10, deep = 13, high = 70, stai
 [COM_06_22.fans]
 kind = "turned"
 at = [[-3, 6], [4, 0], [3, 13], [10, 7]]
-profile = [[7, 0], [7, 2], [5, 2], [5, 2.1]]
+profile = [[6, 0], [6, 2], [4, 2], [4, 2.1]]
 paints = ["soot", "soot", "black"]
 on = "house"
 
@@ -737,15 +737,15 @@ parapet = {paint = "purple"}
 
 [COM_06_30]
 ground = "cobbles"
-block = {at = [4.5, 6.5], wide = 7, high = 6, paint = "dark_slate", on = "house"}
 cypress = {at = [[-13, 30.5], [-7.5, 30.5], [-2.5, 30.5]], high = 24, wide = 5}
 flue = {at = [-3, 19], high = 9, paint = "silver", cowl = true, on = "house"}
+vent = {at = [4.5, 5], wide = 7, high = 2, on = "house"}
+dish = {at = [-9, -9], wide = 5, on = "house"}
 
 [COM_06_30.paints]
 wall = [155, 150, 135]
 deck = [85, 88, 90]
 silver = [185, 185, 185]
-dark_slate = [100, 105, 115]
 
 [COM_06_30.house]
 at = [7, 7]
@@ -756,7 +756,7 @@ windows = {all = 2, wide = 15, low = 7, high = 15, lit = 0.5}
 door = {front = 1, paint = "felt", wide = 8, high = 12}
 deck = "deck"
 stripe = {paint = "silver", low = 4, high = 6}
-parapet = {paint = "silver", high = 5}
+parapet = {paint = "silver", high = 4}
 
 [COM_06_31]
 ground = "cobbles"
@@ -911,7 +911,7 @@ like = "COM_06_22"
 paints = {wall = [140, 128, 55]}
 cypress = false
 fans = false
-dish = {at = [[-14, 12], [-17, 5], [-7, 9], [-9, 2]], foot = 119, wide = 6}
+dish = {at = [[-14, 12], [-20, 3], [-6, 10], [-12, -1]], foot = 118, wide = 5}
 vent = {at = [-19, -10], foot = 119, wide = 11, high = 3}
 house = {storeys = 9}
 stairs = {high = 130}
@@ -1030,7 +1030,7 @@ like = "COM_06_22"
 paints = {wall = [255, 135, 118], silver = [205, 202, 202], glass = [78, 78, 80]}
 cypress = false
 piers = {high = 14}
-dish = {at = [-14, 13], foot = 132, facing = 45, wide = 6}
+dish = {at = [-14, 13], foot = 132, facing = 45, wide = 5}
 house = {foot = 14, storeys = 10, storey = 11.8}
 stairs = {high = 143}
 fans = {at = [[-3, 8], [-3, -4], [6, -4], [6, 7]]}
@@ -1109,7 +1109,7 @@ glass = [80, 95, 110]
 [COM_06_43.fans]
 kind = "turned"
 at = [[-14, 12], [-7, 12], [0, 12], [7, 12]]
-profile = [[7, 0], [7, 2], [5, 2], [5, 2.1]]
+profile = [[6, 0], [6, 2], [4, 2], [4, 2.1]]
 paints = ["soot", "soot", "black"]
 on = "house"
 
@@ -1139,8 +1139,8 @@ windows_ground.posts = "wall"
 windows_ground.floors = "ground"
 pilasters = {faces = [9, 32], sides = [12, 33], wide = 3, paint = "white"}
 parapet = {paint = "rim"}
-hut = {at = [15, -7], wide = 14, deep = 12, high = 10, paint = "wall"}
-vents_aerial = {at = [14, -7], wide = 0.8, high = 45, paint = "black"}
+hut = {at = [15, -7], wide = 13, deep = 11, high = 5, paint = "wall"}
+vents_aerial = {at = [[11, -7], [16, -7]], wide = 1, high = 45, paint = "black"}
 
 [COM_06_44]
 like = "COM_06_43"
@@ -1179,8 +1179,8 @@ windows_glass = {all = 2, wide = 3, low = 1.6, high = 5}
 windows_blue = {all = 2, wide = 7, low = 1, high = 2, paint = "blue"}
 stripe_ground = {low = -8, high = 0, paint = "purple", floors = "ground"}
 stripe_top = {low = 5, paint = "purple", floors = "top"}
-parapet = {high = 6, paint = "purple"}
-hut = {at = [1, 0], wide = 24, deep = 5, high = 15, paint = "purple"}
+parapet = {high = 6, coping = 6, paint = "purple"}
+hut = {at = [1, 0], wide = 20, deep = 5, high = 10, paint = "purple"}
 
 [COM_06_46]
 ground = "cobbles"
@@ -1246,12 +1246,12 @@ windows = {sides = [13, 27, 40], wide = 5, low = 11, high = 14, paint = "dark"}
 
 [COM_06_47]
 ground = "cobbles"
-block = {at = [-12.5, 7.5], wide = 12, deep = 10, foot = 154, high = 12, paint = "yellow"}
-block_back = {at = [9.5, -13.5], wide = 10, deep = 12, foot = 154, high = 12, paint = "yellow"}
+block = {at = [-12.5, 7.5], wide = 12, deep = 10, foot = 154, high = 6, paint = "yellow"}
+block_back = {at = [9.5, -13.5], wide = 10, deep = 12, foot = 154, high = 6, paint = "yellow"}
 step = {at = ["front left", "front right", "back right"], wide = 8, high = 1, paint = "khaki"}
 tower = {like = "house", at = [4, -4], wide = 40, deep = 20}
 cypress = {at = ["front left", "front right", "back right"], high = 25, paint = "lime"}
-flue = {at = [[-12, 11], [7.5, -9]], foot = 166, high = 30, paint = "black", wide = 1}
+flue = {at = [[-12, 8], [9.5, -13]], foot = 160, high = 30, paint = "black", wide = 1}
 
 [COM_06_47.paints]
 yellow = [230, 190, 35]
@@ -1271,7 +1271,7 @@ storey = 14
 deck = "deck"
 stripe = {paint = "iron", low = 0, high = 2}
 stripe_upper = {paint = "iron", low = -1, high = 0, floors = "upper"}
-stripe_top = {paint = "brown", low = 13, high = 15, floors = "top"}
+parapet = {paint = "brown"}
 
 [COM_06_47.tower_ends]
 like = "house"
@@ -1299,7 +1299,7 @@ deep = false
 [COM_06_48]
 like = "COM_06_39"
 paints = {wall = [185, 128, 100], glass = [70, 82, 92]}
-dish = {at = [[-14, 13], [16, -2], [-21, -19]], foot = 156, wide = 6}
+dish = {at = [[-14, 13], [16, -2], [-21, -19]], foot = 156, wide = 5}
 cypress = {at = [[-10, 31], [2, 31], [14, 31]], high = 15}
 house = {storeys = 12}
 stairs = {high = 167}
@@ -1308,8 +1308,8 @@ stairs = {high = 167}
 ground = "cobbles"
 paints = {deck = [60, 60, 60], pale_grey = [155, 155, 155], wall = [130, 130, 110]}
 house = {like = "wing", at = [0.5, -15.5], storeys = 8, door = {right = [22]}}
-dish = {at = [-1, 19], facing = 45, wide = 6, on = "wing"}
-dish_back = {at = [0, -14], facing = 45, wide = 6, on = "house"}
+dish = {at = [-1, 19], facing = 45, wide = 5, on = "wing"}
+dish_back = {at = [0, -14], facing = 45, wide = 5, on = "house"}
 
 [COM_06_49.wing]
 at = [0, 16]
@@ -1522,7 +1522,7 @@ deck = "deck"
 stripe = {low = 4, high = 10, paint = "navy"}
 windows = {all = 9, wide = 0.8, low = 4, high = 10, paint = "iron"}
 parapet = {paint = "wall"}
-hut = {at = [5, -8], wide = 16, deep = 12, high = 11, paint = "wall"}
+hut = {at = [5, -8], wide = 16, deep = 12, high = 6, paint = "wall"}
 vents_tanks = {at = [[-14, 14], [-7, 14], [0, 14]], wide = 5, high = 2, paint = "black"}
 
 [COM_06_57]

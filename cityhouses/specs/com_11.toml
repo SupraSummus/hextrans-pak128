@@ -107,6 +107,7 @@ foot = 117
 high = 3
 paint = "roof"
 deck = "roof"
+laid = "flags"
 
 [COM_11_33.house]
 at = [-3, 3]
@@ -330,9 +331,9 @@ foot = 186.5
 high = 2
 paint = "tar"
 deck = "tar"
-hut = {at = [-6, 12], wide = 14, high = 7, paint = "black"}
-hut_white = {at = [2, -17], wide = 24, deep = 4, high = 7, paint = "white"}
-hut_side = {at = [11, -11], wide = 5, deep = 15, high = 7, paint = "white"}
+hut = {at = [-6, 12], wide = 14, high = 5, paint = "black"}
+hut_white = {at = [2, -17], wide = 24, deep = 4, high = 4, paint = "white"}
+hut_side = {at = [11, -11], wide = 5, deep = 15, high = 4, paint = "white"}
 
 [COM_11_53.tower]
 at = [16, -3.5]

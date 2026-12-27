@@ -54,7 +54,7 @@ panel = {at = [1, 25], wide = 54, deep = 2, high = 16, paint = "khaki"}
 panel_sides = {at = [[-25, 0], [25, 0]], wide = 2, deep = 52, high = 18, paint = "khaki"}
 panel_back = {at = [1, -25], wide = 50, deep = 2, high = 18, paint = "khaki"}
 panel_front = {at = [0, 26], wide = 10, deep = 0.4, high = 14, paint = "dark_rust"}
-block = {at = [[-14, 14], [11, 17]], wide = 4, foot = 8, high = 14, paint = "silver"}
+block = {at = [[-14, 14], [11, 17]], wide = 4, foot = 8, high = 10, paint = "silver"}
 
 [IND_05_05.paints]
 khaki = [180, 165, 135]
@@ -69,7 +69,7 @@ at = [[-10.5, -17], [15.5, -17]]
 wide = 5
 deep = 4
 foot = 8
-high = 14
+high = 10
 paint = "silver"
 
 [IND_05_05.house]
@@ -81,9 +81,8 @@ roof = {along = "deep", high = 4, eaves = 0}
 
 [IND_05_06]
 ground = "cobbles"
-block = {at = [[-2, 14], [10, -10]], wide = 12, high = 3, paint = "iron", on = "house"}
-slab = {at = [[-2, 14], [10, -10]], wide = 8, foot = 21, high = 1, paint = "black"}
 cypress = {at = [26, 19], high = 16, paint = "yew"}
+vent = {at = [[-2, 14], [10, -10]], wide = 12, high = 3, on = "house"}
 
 [IND_05_06.paints]
 brown = [110, 75, 55]
@@ -388,6 +387,7 @@ deck = "deck"
 pilasters = {all = 9, wide = 1, paint = "teal"}
 windows = {sides = 2, wide = 8, low = 7, high = 15, paint = "grey", rim = "iron"}
 parapet = {paint = "slabs"}
+stripe = {low = 28, high = 30, paint = "moss"}
 
 [IND_05_12.annex]
 at = [-8, 12]
@@ -1090,7 +1090,7 @@ ground = "cobbles"
 panel = {at = "back left", wide = 1.2, deep = 42, high = 3, paint = "rail", on = "house"}
 panel_back = {at = "back left", wide = 62, deep = 1.2, high = 3, paint = "rail", on = "house"}
 yard = {at = [16, 16], wide = 32, deep = 33}
-vent = {at = [17, -16], wide = 10, high = 5, on = "wing"}
+vent = {at = [17, -16], wide = 10, high = 3, on = "wing"}
 barrier = {at = [16, 30], long = 20}
 
 [IND_05_29.paints]

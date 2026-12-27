@@ -253,7 +253,7 @@ roof.dormers = {front = [12, 24, 36], right = [20], wide = 8, high = 8, paint = 
 [COM_10_19]
 ground = "cobbles"
 yard = {at = "back right", wide = 23, deep = 20}
-dish = {at = [-19, 14], foot = 68, wide = 6}
+dish = {at = [-19, 14], foot = 68, wide = 5}
 stair = {kind = "body", at = [1, 8], wide = 18, deep = 20, high = 67, paint = "sky", deck = "deck"}
 
 [COM_10_19.paints]
@@ -390,9 +390,4 @@ windows.floors = "upper"
 windows_middle = {all = 1, wide = 12, low = 3, high = 11, paint = "blue", floors = "upper"}
 stripe = {low = 0, high = 13, paint = "plinth", floors = "ground"}
 parapet = {paint = "frame", high = 2}
-vents_skylights.at = [
-    [-17, -17], [0, -17], [17, -17], [-17, 0], [0, 0], [17, 0], [-17, 17], [0, 17], [17, 17],
-]
-vents_skylights.wide = 10
-vents_skylights.high = 1
-vents_skylights.paint = "sky"
+vents_skylights = {at = [[-17, -17], [0, -17], [17, -17], [-17, 0], [0, 0], [17, 0], [-17, 17], [0, 17], [17, 17]], wide = 8, high = 1, paint = [150, 175, 235]}

@@ -152,11 +152,11 @@ wall_white = [255, 255, 255]
 glass = [105, 60, 25]
 
 [IND_06_05.block]
-at = [[-4, -3.5], [-1, -3.5], [2, -3.5]]
-wide = 3
+at = [[-7, -3.5], [-1, -3.5], [5, -3.5]]
+wide = 2.5
 deep = 18
 foot = 11
-high = 5
+high = 4
 paint = "pale_white"
 
 [IND_06_05.house]
@@ -508,8 +508,8 @@ deep = 33
 high = 27
 deck = "deck"
 windows = {faces = [7, 13, 34], sides = [8, 24], wide = 4, low = 13, high = 21, reveal = "black"}
-vents = {at = [13, -6], wide = 9, deep = 14, high = 11, paint = "deck"}
-vents_ochre = {at = [[-3, -9], [6, -12]], wide = 8, high = 9, paint = "ochre"}
+vents = {at = [13, -6], wide = 9, deep = 14, high = 8, paint = "deck"}
+vents_ochre = {at = [[-3, -9], [6, -12]], wide = 7, high = 7, paint = "ochre"}
 
 [IND_06_15]
 ground = "cobbles"
@@ -875,7 +875,7 @@ ladder = {at = [[34, 13], [34, 17]]}
 rungs = {at = [34, 15]}
 stack = {at = [29, 19], foot = 39, high = 39, wide = 6}
 house = {storeys = 4, deck = [28, 30, 27]}
-tower = {at = [15, -14]}
+tower = {at = [14, -14], wide = 40}
 annex = {at = [26, 10], deep = 24}
 
 [IND_06_34]
@@ -955,8 +955,8 @@ paints = {front = [170, 45, 25], burnt_front = [135, 60, 30]}
 [IND_06_45]
 like = "IND_05_29"
 house = {storeys = 6, high = 101, deck = "rail"}
-dish = {at = [[-20, -18], [-18, 8], [6, -14]], wide = 6, on = "house"}
-aerial = {at = [-26, -20], high = 16, on = "house"}
+dish = {at = [[-20, -18], [-18, 8], [6, -14]], wide = 5, on = "house"}
+aerial = {at = [-26, -20], high = 20, on = "house"}
 flue = {at = [[-18, -5], [-5, -16]], high = 3, cowl = false}
 
 [IND_06_46]
@@ -972,7 +972,7 @@ ground = "cobbles"
 yard = {at = [-19, 20], wide = 26, deep = 25}
 ladder = {kind = "post", at = [[33, 14], [33, 18]], wide = 0.7, high = 40, paint = "white"}
 stack = {kind = "flue", at = [27, 20], foot = 38, high = 60, wide = 5, paint = "white"}
-vent = {at = [27, 7], foot = 38, high = 5, wide = 10}
+vent = {at = [27, 7], foot = 38, high = 3, wide = 10}
 pole = {kind = "post", at = "front left", wide = 2, high = 36, paint = "stone"}
 sign = {side = "front", text = "ZT", at = [-20, 30], low = 38, wide = 20, high = 14, paint = "red"}
 dish = {at = [-19, -5], wide = 4, on = "house"}
@@ -1025,6 +1025,7 @@ windows.reveal = "black"
 door_gate = {front = 1, wide = 15, high = 16, paint = "stone", rim = "frame"}
 door = {right = [8], wide = 7, high = 15, paint = "frame"}
 deck = "iron"
+parapet = {high = 1, paint = "burnt"}
 
 [IND_06_53.tower]
 like = "house"
@@ -1054,13 +1055,13 @@ hut = {kind = "block", at = [23, 26], wide = 7, deep = 8, high = 15, paint = "wa
 lorry = {at = [11, 15], long = 26}
 flue = {at = [[-18, 2], [-19, -17]], foot = 133, high = 17, wide = 3, paint = "white", cowl = true}
 aerial = {kind = "post", at = [4, -17], foot = 133, wide = 1, high = 37, paint = "white"}
-vent = {at = [17, -15], foot = 132, wide = 10, high = 5}
+vent = {at = [17, -15], foot = 132, wide = 10, high = 3}
 
 [IND_06_55.paints]
 wall = [88, 182, 245]
 dark = [45, 125, 215]
 deck = [12, 12, 14]
-steel = [150, 150, 155]
+steel = [115, 115, 120]
 brown = [115, 62, 32]
 glass = "iron"
 
@@ -1111,11 +1112,11 @@ door = false
 like = "IND_05_29"
 barrier = false
 annex = false
-paints = {wall = [10, 70, 70], mortar = [10, 50, 50]}
+paints = {wall = [10, 70, 70], mortar = [10, 50, 50], rail = [35, 85, 85]}
 wing = {windows = {front = 3}}
 flue = {at = [[11, -25], [25, -25]], high = 15, on = "wing"}
 vent = {at = [-17, 6], on = "house"}
-dish = {at = [3, -12], wide = 6, on = "wing"}
+dish = {at = [3, -12], wide = 5, on = "wing"}
 cypress = {at = [-14, 14], high = 24, wide = 5, paint = "beech"}
 
 [IND_06_56.house]

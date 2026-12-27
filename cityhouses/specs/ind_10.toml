@@ -385,12 +385,8 @@ windows_gates.panes = 6
 windows_gates.posts = "wall"
 stripe = {low = 24, high = 25, paint = "joint"}
 parapet = {paint = "black", high = 3}
-vents.at = [[-3, -10], [1, -10], [5, -10], [9, -10]]
-vents.wide = 1.5
-vents.deep = 10
-vents.high = 3
-vents.paint = "slabs"
 vents_hatch = {at = [-5, 1], wide = 7, high = 2, paint = "wall"}
+vents = {at = [[6, -8], [9, -8]], wide = 2, deep = 10, high = 7, paint = "grey"}
 
 [IND_10_18]
 ground = "cobbles"
@@ -549,7 +545,7 @@ tree_right = {at = [22, -2], high = 10, paint = "lime"}
 wall = [95, 95, 105]
 slate = [115, 85, 75]
 roof = [60, 60, 60]
-dark_slate = [115, 110, 110]
+dark_slate = [128, 123, 123]
 cobbles = [150, 145, 125]
 glass = "grey"
 

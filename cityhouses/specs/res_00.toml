@@ -126,7 +126,7 @@ storey = 11
 paint = "khaki"
 windows = {faces = 2, sides = 1, wide = 3, low = 1, high = 6, floors = "top", reveal = "black"}
 windows_ground = {sides = [5], low = 1, high = 7, floors = "ground"}
-roof = {laid = "tiles", high = 24, trim = "beam"}
+roof = {high = 24, trim = "beam"}
 timber = {apart = 6, rows = 9, paint = "beam", brace = 3}
 
 [RES_00_06]

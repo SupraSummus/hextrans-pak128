@@ -448,7 +448,7 @@ high = 14
 door = {faces = [22, 30], paint = "glass", wide = 4, high = 9}
 windows = {right = [12, 22], left = [13, 24], wide = 5, low = 16, high = 22, rim = "blue"}
 windows_square = {right = [32], left = [4], wide = 6, low = 2, high = 11}
-roof = {kind = "half-hip", high = 27, clip = 0.7}
+roof = {kind = "half-hip", high = 27, clip = 0.7, windows = {front = [[4.5, 3], [8.5, 3], [26.5, 3], [30.5, 3]], high = 5, paint = [165, 160, 155]}}
 
 [RES_05_15.annex]
 at = [-6, 7]
@@ -617,9 +617,6 @@ rim = [75, 35, 15]
 ground = "grass"
 block = {at = [-23, 20.5], wide = 16, deep = 3, foot = 13, high = 5, paint = "pale_grey"}
 post = {at = [[23, -19], [23, 0]], wide = 1, deep = 2, high = 33, paint = "steel"}
-slab_right = {at = [11, 4], wide = 6, deep = 5, foot = 42, high = 1, paint = "glass"}
-slab = {at = [[1, -10], [1, 5]], wide = 6, deep = 5, foot = 49, high = 1, paint = "glass"}
-slab_back = {at = [13, -18], wide = 6, deep = 5, foot = 40, high = 1, paint = "glass"}
 tree = {at = [22.5, 29.5], high = 44, paint = "willow"}
 bush = {at = [22, -30], high = 18, wide = 10}
 bush_small = {at = [[26, 13], [23, -5]], high = 10}
@@ -645,7 +642,7 @@ windows_front = {front = [9], wide = 9, low = 26, high = 32, paint = "pale_grey"
 windows_wide = {front = [9], wide = 9, low = 3, high = 11, paint = "pale_grey"}
 windows_low = {front = [9], wide = 13, low = 14, high = 20, paint = "iron"}
 door = {right = [29], paint = "iron", wide = 4}
-roof = {along = "deep", high = 19}
+roof = {along = "deep", high = 19, windows = {right = [[18, 23], [31.5, 23], [40, 10], [20, 13]], wide = 6, paint = [35, 40, 55]}}
 corners = {wide = 1.2, paint = "steel"}
 
 [RES_05_21]
@@ -809,6 +806,7 @@ roof.kind = "hip"
 roof.gables = ["left"]
 roof.high = 14
 roof.dormers = {front = [23], wide = 8, high = 8, paint = "blue", back = [12]}
+roof.windows = {front = [[9.5, 4], [41.5, 4]], paint = [170, 160, 145], high = 3}
 stripe = {paint = "dark_rust", low = -4, high = 0, floors = "ground"}
 stripe_green = {paint = "green", low = 14, high = 16, floors = "ground"}
 ledge = {paint = "green", out = 1, low = 0, high = 2, floors = "upper"}
@@ -835,6 +833,7 @@ roof.kind = "hip"
 roof.gables = ["back"]
 roof.high = 14
 roof.dormers = {right = [22, 51], wide = 8, high = 8, paint = "blue", left = [12]}
+roof.windows = {right = [[10.5, 3], [39, 3]], paint = [170, 160, 145], high = 3}
 stripe = {paint = "dark_rust", low = -4, high = 0, floors = "ground"}
 windows.sides = [22, 52]
 windows.wide = 11
@@ -908,8 +907,8 @@ teal = [35, 110, 30]
 
 [RES_05_30]
 ground = "cobbles"
-dish = {at = [-18, 29], foot = 95, facing = 20, wide = 5}
-aerial = {at = [4, 28], foot = 91, high = 14}
+dish = {at = [-18, 29], foot = 87, facing = 20, wide = 5}
+aerial = {at = [4, 28], foot = 87, high = 11}
 
 [RES_05_30.paints]
 wall = [180, 150, 100]

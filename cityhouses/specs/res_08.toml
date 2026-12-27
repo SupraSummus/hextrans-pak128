@@ -413,11 +413,11 @@ balconies_upper = {all = [16], wide = 8, high = 6, out = 2, paint = "dark_black"
 balconies_black = {all = [42], wide = 7, high = 6, out = 2, paint = "dark_black", floors = "upper"}
 
 [RES_08_34.block]
-at = [[-22, -3], [-10, -19], [20, -18], [9, 17]]
+at = [[-22, 20], [-23, -1], [15, -20], [19, 10]]
 wide = 9
 deep = 8
-high = 9
-paint = "glass"
+high = 8
+paint = [95, 72, 52]
 on = "house"
 
 [RES_08_36]
@@ -429,7 +429,7 @@ slate = [80, 95, 95]
 frame = [95, 60, 45]
 dark_slate = [110, 100, 85]
 dark_black = [45, 40, 40]
-pale_grey = [155, 155, 145]
+pale_grey = [185, 185, 178]
 glass = [130, 80, 50]
 
 [RES_08_36.house]
@@ -458,7 +458,7 @@ balconies_black.high = 6
 balconies_black.out = 2
 balconies_black.paint = "dark_black"
 balconies_black.floors = "upper"
-rail = {paint = "dark_black"}
+rail = {paint = "pale_grey"}
 
 [RES_08_36.block]
 at = [
@@ -472,11 +472,11 @@ on = "house"
 
 [RES_08_36.hut]
 kind = "block"
-at = [[-9, -9], [4, -13], [14, 8], [-4, 12]]
+at = [[-8, 17], [8, 16], [-22, -5], [21, -19]]
 wide = 9
 deep = 7
-high = 9
-paint = "glass"
+high = 8
+paint = [95, 72, 52]
 on = "house"
 
 [RES_08_38]

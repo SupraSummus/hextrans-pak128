@@ -34,7 +34,7 @@ ground = "cobbles"
 bin = {kind = "block", at = [7, 9], wide = 5, deep = 4, high = 9, paint = "yellow"}
 flue = {at = [23, 11], foot = 38, wide = 5, high = 46, paint = "silver"}
 drum = {at = [23, 1], foot = 38, wide = 9, high = 4, paint = "slabs"}
-dish = {at = [-20, -10], foot = 69, wide = 6}
+dish = {at = [-20, -10], foot = 68, wide = 5}
 
 [IND_08_31.paints]
 wall = [250, 150, 130]
@@ -69,7 +69,7 @@ windows_long.rim = "silver"
 windows_long.floors = "top"
 door = {sides = 1, wide = 15, high = 14, paint = "brown", rim = "iron"}
 brick = {paint = "dark", share = 0.3}
-parapet = {paint = "dark"}
+parapet = {paint = "wall"}
 
 [IND_08_31.tower]
 like = "house"
