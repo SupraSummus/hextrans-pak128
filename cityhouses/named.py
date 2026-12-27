@@ -41,7 +41,7 @@ from pathlib import Path
 import numpy as np
 
 from cityhouses.bodies import (
-    ROWS, SIDES, bodies, each_body, stem)
+    ROWS, SIDES, bodies, each_body, gravel, stem)
 from tools.threed import city, city_things, named
 from tools.threed.building_kit import APRON, WHITEST
 from tools.threed.city import PX, UP
@@ -102,6 +102,10 @@ class Plot:
         # The grain of a pure grey would hit that of a lit window.
         return r, g, max(0, b - 2) if r == g == b else b
 
+    def laid(self, how):
+        """The shader of what lies flat, one of the `LAID`."""
+        return LAID[how][0]
+
     def spots(self, at, wide=0, deep=0):
         """`[right, front]` of each `at`, of something so `wide` and `deep`
         that keeps a little off the edges of the plot."""
@@ -158,6 +162,7 @@ LAID = {            # how it looks, and whether it is paving
     "asphalt": (yard, True),
     "dirt": (yard, False),
     "grass": (partial(yard, grain=0.35), False),
+    "gravel": (gravel, False),
     "water": (frozen, False)}
 
 
@@ -290,7 +295,7 @@ SNOWY = {"tank", "table", "awning", "statue", "boulder", "bench", "bridge",
 UNITS = {**dict.fromkeys(("high", "rise", "floor", "hook"), UP),
          **dict.fromkeys(("wide", "deep", "long", "apart", "jib", "back"), PX)}
 PAINTED = {"paint", "stain", "cap", "legs", "post", "water", "cab", "load",
-           "hair", "rail", "top", "seam"}
+           "hair", "rail", "top", "seam", "star"}
 
 
 def told(plot: Plot, word, v):

@@ -276,18 +276,20 @@ class Look:
     corners: tuple = None                           # wide, colour
     timber: tuple = None
     brick: tuple = None                             # colour, share
+    stain: float = 0
     rail: tuple = None                              # high, colour
     parapet: tuple = None
     roof: "Roof" = None
 
 
 class Body:
-    """One of a `plot`, `at` its middle, and its `fittings`."""
+    """One of a `plot`, `at` its middle, and its `fittings`; its `deck` is
+    the paint of a flat top, `laid` with gravel or as some ground is."""
 
     def __init__(self, plot, at, *, wide, deep, high=None, storeys=1,
                  storey=12, plinth=0, foot=0, on=None, paint="wall",
-                 deck="felt", round=False, shape=None, cut={}, rounded={},
-                 askew=0, **fittings):
+                 deck="felt", laid="gravel", round=False, shape=None, cut={},
+                 rounded={}, askew=0, **fittings):
         self.plot, self.model, self.fr = plot, plot.model, plot.fr
         self.wide, self.deep = wide, deep
         self.a, self.b = at
@@ -302,7 +304,7 @@ class Body:
         self.floors = [z for z in self.floors if z < self.top] or [self.foot]
         self.sides, self.plan = self.outline()
         self.paint = self.colour(paint)
-        self.deck = plot.paint(deck)
+        self.deck, self.laid = plot.paint(deck), plot.laid(laid)
         self.open = []
         self.look = Look()
 
@@ -424,10 +426,10 @@ class Body:
                       self.top, self.paint, self.deck)
 
     def ends(self, ring, h0, h1, colour, deck=None):
-        """What is under and over it, that a `deck` of gravel."""
+        """What is under and over it, that a `deck`."""
         self.face([(q, h0) for q in ring], colour, (self.middle, h0 + 9))
         self.face([(q, h1) for q in ring], deck or colour,
-                  (self.middle, h1 - 9), deck and gravel(self.fr, deck))
+                  (self.middle, h1 - 9), deck and self.laid(self.fr, deck))
 
     def prism(self, ring, h0, h1, colour):
         for w in walls_of(ring):
@@ -495,10 +497,11 @@ class Body:
             some += [patch(u, u + w, 0, 999, colour)
                      for u in (0, wall.length - w)]
         some += [q for one in look.windows for q in one.patches(i)]
-        return self.painted(wall, self.paint, some, look.timber,
-                            look.brick and (*look.brick, i))
+        return self.painted(wall, self.paint, some, look.timber, look.brick,
+                            look.stain, i)
 
-    def painted(self, wall: Wall, base, patches, timber=None, brick=None):
+    def painted(self, wall: Wall, base, patches, timber=None, brick=None,
+                stain=0, i=0):
         """The shader of one in the colour `base` under some `patches`."""
         some = [(*q[:4], q[4] and np.array(q[4], float), q[5])
                 for q in patches]
@@ -510,14 +513,15 @@ class Body:
             u = (a / PX - a0) * da + (b / PX - b0) * db
             h = wz / UP
             rgb, solid = np.tile(base, (len(u), 1)), np.ones(len(u), bool)
+            if stain:
+                rgb *= (1 + stain * (cloud(u + 40 * i, h, 14.0) - 0.74)
+                        )[:, None]
             if brick:
-                colour, share, i = brick
+                colour, share = brick
                 row = np.floor(h / 1.6)
                 burnt = hash_noise01(
                     (u / 0.9 + row % 2 / 2 + 99).astype(np.uint32),
                     (row + 7 * i).astype(np.uint32))
-                rgb *= (1.0 + 0.27 * (cloud(u + 40 * i, h, 14.0) - 0.74)
-                        )[:, None]
                 rgb[burnt < share] = colour
             if timber:
                 colour, *frame = timber
@@ -840,6 +844,12 @@ def timber(body: Body, *, apart, rows=8, brace=0, low=0, paint):
 def brick(body: Body, *, paint, share=0.05):
     """A `share` of them burnt darker, and the wall stained."""
     body.look.brick = body.colour(paint), share
+    stain(body)
+
+
+def stain(body: Body, *, by=0.27):
+    """Soot and damp in the walls, which darken them in blotches."""
+    body.look.stain = by
 
 
 def balconies(body: Body, *, wide, low=0, high=4, out=4, floors=None, paint,
@@ -967,8 +977,9 @@ def windowed(body: Body, eaves, *, wide, high, inset=2, paint="wall",
 FITTINGS = {
     "windows": windows, "door": door, "shop": shop,
     "grid": grid, "stripe": stripe, "ledge": ledge, "timber": timber,
-    "brick": brick, "balconies": balconies, "rail": rail, "parapet": parapet,
-    "gable": gable, "corners": corners, "pilasters": pilasters,
+    "brick": brick, "stain": stain, "balconies": balconies, "rail": rail,
+    "parapet": parapet, "gable": gable, "corners": corners,
+    "pilasters": pilasters,
     "roof": roof, "chimney": on_roof, "vents": on_roof, "hut": on_roof,
     "bars": bars}
 
