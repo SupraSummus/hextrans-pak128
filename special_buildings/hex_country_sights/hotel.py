@@ -24,7 +24,7 @@ TURN = -24              # of the house on its plot
 DEEP, LONG = 0.56, 1.02     # half its walls
 EAVE, RIDGE = 0.33, 0.96
 OVER, HIP = 0.08, 0.26
-SHINGLE = (250, 240, 236)
+SHINGLE = (264, 234, 206)     # in the evening sun
 LOG, PINE, CREAM = (104, 62, 50), (236, 152, 60), (240, 206, 158)
 PANES = (92, 104, 128)
 
@@ -39,7 +39,7 @@ def thawing(coat):
     def shader(wx, wy, *at):
         rgb, keep = coat(wx, wy, *at)
         k = np.clip(3 * cloud(wx, wy, 0.45, 5) - 1.2, 0, 1)[:, None]
-        return rgb * (1 - k * np.array((0.36, 0.26, 0.12))), keep
+        return rgb * (1 - k * np.array((0.42, 0.26, 0.0))), keep
     return pitched(shader)
 
 

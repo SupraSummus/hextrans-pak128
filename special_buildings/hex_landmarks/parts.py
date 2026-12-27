@@ -10,7 +10,7 @@ from tools.threed.render import HEX_SUN_DIR, unit
 from tools.threed.solids import Frame
 
 # Leaves in the sun and in the shade.
-CYPRESS = ((124, 220, 10), (4, 84, 2))
+CYPRESS = ((84, 224, 24), (0, 96, 8))
 HOLLY = ((36, 150, 26), (4, 76, 14))
 
 

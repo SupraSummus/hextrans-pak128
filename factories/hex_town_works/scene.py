@@ -145,11 +145,11 @@ def publisher():
             shade(BRICK, 1.1))
     rows = [0.225 + 0.19 * k for k in range(9)]
     front = (-0.166, -0.35, -0.54, -0.735, -0.915, -1.1)
-    panes = dict(cols=1, rows=1, glass=(132, 152, 154), frame=(150, 104, 70))
+    panes = dict(cols=1, rows=1, glass=(132, 152, 154), frame=(192, 152, 122))
     for sill in rows:
         for side, wall_at, at in (("back p", s1, front), ("back s", s0, front),
                                   ("p", s0, front), ("s", s1, (-0.646,))):
-            sashes(model, FR, side, wall_at, at, 0.085, sill - 0.045, 0.1,
+            sashes(model, FR, side, wall_at, at, 0.1, sill - 0.05, 0.115,
                    **panes)
     # Two lorry bays under one lintel, a ramp down from each.
     on_wall(model, FR, "s", s1, (-0.29,), 0.6, 0.0, 0.26, (118, 72, 46))

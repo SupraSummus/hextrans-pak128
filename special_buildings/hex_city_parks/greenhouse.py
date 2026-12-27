@@ -7,12 +7,15 @@ tile 1.24, so the strip of grass in front of the glass is narrower.
 """
 from __future__ import annotations
 
+import random
+
 import numpy as np
 
 from tools.threed.building_kit import ground
 from tools.threed.laid import bricks, slates, slope
 from tools.threed.plot import gateway, limb, on_wall, sashes
-from tools.threed.props import along, fir, person, pitched, plot_of
+from tools.threed.props import (
+    along, fir, person, pitched, plot_of, shrub)
 from tools.threed.render import Model
 from tools.threed.solids import add_block, add_face
 from tools.threed.special_colours import WINDOW_LILAC
@@ -28,28 +31,22 @@ BRICK, SLATE = (222, 124, 84), (66, 98, 148)
 LAWN, BUSHES = (118, 126, 48), (24, 78, 28)
 
 
-def behind_glass(pane, share):
-    """Panes of a colour with the plants showing through, more of them
-    towards the ground."""
-    pane = np.array(pane, float)
-    dark, light = np.array((26, 62, 30), float), np.array((92, 190, 92), float)
-
+def clear(pane):
+    """Glass one looks through, but for the sky that gleams on it here and
+    there."""
     def shader(wx, wy, sx, sy, wz):
-        n = cloud(wx + 0.7 * wz, wy - 0.7 * wz, 0.022)[:, None]
-        m = cloud(wx - wz, wy + wz, 0.05, 1)
-        seen = np.clip(share + 0.9 * (m - 0.5) - 0.8 * wz, 0.1, 0.9)[:, None]
-        rgb = pane * (1 - seen) + (dark + (light - dark) * n * n) * seen
-        return rgb, np.ones(len(wx), bool)
+        gleam = cloud(wx + wz, wy - wz, 0.018)
+        return np.outer(0.9 * gleam, pane), gleam > 0.68
     shader.wants_z = True
     return shader
 
 
-def glazed(model, section, p0, p1, bays, bar, pane, share, w):
+def glazed(model, section, p0, p1, bays, bar, pane, w):
     """A glass hall along `p`: `section`, `(s, z)` points from the ground
     on one side over the roof to the other, glazed between `bays` ribs."""
     middle = FR.world(sum(s for s, _ in section) / len(section),
                       (p0 + p1) / 2, 0.1)
-    coat = behind_glass(pane, share)
+    coat = clear(pane)
     for a, b in zip(section, section[1:]):
         add_face(model, [FR.world(a[0], p0, a[1]), FR.world(a[0], p1, a[1]),
                          FR.world(b[0], p1, b[1]), FR.world(b[0], p0, b[1])],
@@ -66,11 +63,26 @@ def glazed(model, section, p0, p1, bays, bar, pane, share, w):
         limb(model, FR, [(s, p, z) for s, z in section], w, bar)
 
 
+def planted(model, s0, s1, p0, p1, h):
+    """Beds in flower with a bush every little way, up to `h` tall."""
+    bed = flowers((62, 128, 58), (240, 220, 80), (226, 90, 110), share=0.08)
+    add_block(model, FR, s0, s1, p0, p1, 0.0, 0.25 * h, BUSHES,
+              top_shader=bed, side_shader=bed)
+    rng = random.Random(7)
+    for s in np.arange(s0 + 0.08, s1, 0.17):
+        for p in np.arange(p0 + 0.08, p1, 0.17):
+            shrub(model, FR, s, p, h * rng.uniform(0.4, 0.74),
+                  colour=rng.choice(((104, 168, 92), (142, 196, 128),
+                                     (76, 134, 74))))
+
+
 def hall(model):
     front, back, top = -0.04, -1.02, 0.41
     glazed(model, ((front, 0.0), (front, 0.29), (front - 0.15, top),
                    (back + 0.15, top), (back, 0.29), (back, 0.0)),
-           -0.3, 0.47, 4, IRON, (206, 212, 210), 0.6, 0.02)
+           -0.3, 0.47, 4, IRON, (206, 212, 210), 0.02)
+    for s in (back + 0.07, front - 0.43):
+        planted(model, s, s + 0.36, -0.26, 0.43, 0.2)
     # The end towards the lower right is a wall of posts.
     for k in range(1, 6):
         s = front + (back - front) * k / 6
@@ -118,7 +130,8 @@ def house(model):
 def lean_to(model):
     """White glass against the wall of the house."""
     s0, s1, p0, p1 = 0.43, 1.02, 0.16, 0.42
-    coat = behind_glass((226, 232, 228), 0.5)
+    coat = clear((226, 232, 228))
+    planted(model, s0 + 0.03, s1 - 0.03, p0, p1 - 0.05, 0.22)
     middle = FR.world(0.7, 0.2, 0.05)
     section = ((p1, 0.0), (p1, 0.14), (p0, 0.26))
     for a, b in zip(section, section[1:]):
