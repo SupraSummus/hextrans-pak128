@@ -11,10 +11,7 @@ from dataclasses import dataclass
 import numpy as np
 
 from .hex_synth import hash_noise01
-from .special_colours import (
-    WINDOW, WINDOW_BLUE, WINDOW_GREY, WINDOW_LILAC)
-
-WINDOWS = (WINDOW, WINDOW_BLUE, WINDOW_GREY, WINDOW_LILAC)
+from .special_colours import WINDOW
 
 
 @dataclass(frozen=True)
@@ -41,11 +38,3 @@ def pane(paint, at, z) -> tuple:
         return paint
     s, p = at
     return tuple(panes(paint, [100 * (s + 1.7 * p)], [100 * z])[0].tolist())
-
-
-def unlit(model):
-    """`model` with its windows a shade off the special colours: for a
-    building that shares its parts with others but stays dark at night."""
-    model.quads = [(*q[:4], (*q[4][:2], q[4][2] - 1), *q[5:])
-                   if q[4] in WINDOWS else q for q in model.quads]
-    return model
