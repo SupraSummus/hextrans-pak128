@@ -43,6 +43,8 @@ from tools.threed.sprite_kit import Body
 # A pixel of the side view along, across and up, in world units.
 PIXEL = np.array([1.0, 1.0, 1 / math.cos(ELEV)]) / float(PIXELS_PER_UNIT)
 SPOKE = 0.5             # darker, what one sees between two of them
+DEPTH = 0.25            # of the shade on a wall, in shares of its paint
+PALE = 200              # from here on a paint is a light one
 GRAIN = 1.2 / float(PIXELS_PER_UNIT)
 
 
@@ -215,28 +217,23 @@ def put(m: Body, parts) -> None:
                 m.face(back[[0, i, i + 1]], paint, front.mean(0))
 
 
-def sunlight(shares):
-    """The light on a vehicle whose drawings show its flanks and its ends,
-    `shares` of either, as bright turned away from the sun and towards it,
-    where the side view shows them as painted: `Body.shown`."""
-    def light(own, normal, sun):
-        x, y, z = normal
-        flat = math.hypot(x, y)
-        if flat < 1e-6:
-            return 1.0
-        towards = -(x * sun[0] + y * sun[1]) / flat / math.hypot(*sun[:2])
-        away, facing = shares[int(abs(own[0]) > abs(own[1]))]
-        half = math.sqrt(0.5)       # of the way: a wall square to the camera
-        wall = away + (1.0 - away) * max(towards, 0.0) / half \
-            if towards < half else \
-            1.0 + (facing - 1.0) * (towards - half) / (1.0 - half)
-        return wall + (1.0 - wall) * max(z, 0.0)
-
-    def shown(paint, own, normal, sun):
-        share = light(own, normal, sun)
-        if abs(share - 1.0) > 0.05 and len(set(paint)) == 1:
-            # The greys that do not darken at night are paint here, which
-            # pak128 shaded as any other.
-            paint = (*paint[:2], paint[2] - (paint[2] > 0))
-        return lit(paint, share)
-    return shown
+def sunlight(paint, own, normal, sun):
+    """The light on a vehicle, `Body.shown`: a wall square to the camera is
+    as painted.  Between the sunny side and the one in shade lies `DEPTH`:
+    a light paint loses it in the shade and a black one gains it in the sun,
+    as pak128 drew them, so that white does not burn out nor black drown."""
+    x, y, z = normal
+    flat = math.hypot(x, y)
+    if flat < 1e-6:
+        return lit(paint, 1.0)
+    towards = -(x * sun[0] + y * sun[1]) / flat / math.hypot(*sun[:2])
+    pale = min(sum(paint) / 3 / PALE, 1.0)
+    half = math.sqrt(0.5)       # of the way: a wall square to the camera
+    wall = DEPTH * (pale * min(max(towards, 0.0) / half - 1.0, 0.0)
+                    + (1.0 - pale) * max(towards - half, 0.0) / (1.0 - half))
+    share = 1.0 + wall * (1.0 - max(z, 0.0))
+    if abs(share - 1.0) > 0.05 and len(set(paint)) == 1:
+        # The greys that do not darken at night are paint here, which
+        # pak128 shaded as any other.
+        paint = (*paint[:2], paint[2] - (paint[2] > 0))
+    return lit(paint, share)
