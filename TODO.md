@@ -55,6 +55,18 @@ where two roads meet, before anything is drawn.
 `stain` darkens a wall evenly all over.
 Next move: see how many houses have such a corner before giving it a word.
 
+**The edges of the flat roofs and what stands on them.**
+Some 40 houses have a parapet in pak128 where ours is a flat rim,
+such as `RES_06_39`, `RES_07_15`, `RES_03_34` and `COM_01_47`,
+the last with balls and a balustrade.
+On some 120 the things differ:
+dishes too large (`RES_06_39`, `RES_06_34`, `IND_06_45`),
+orange huts that are dark in pak128 (`RES_08_34`),
+pale patches for small windows (`RES_12_13` and its kin),
+and roof windows that are missing (`RES_02_14`, `RES_06_08`).
+Next move: `parapet` and `rail` for the first,
+then the things family by family.
+
 **What the drawbridges and the motorcyclists miss.**
 The lattice of the towers over a canal is an even mesh in pak128,
 and ours breaks up into specks where its bars are thinner than a pixel.
