@@ -238,9 +238,8 @@ stripe = {paint = "pale_grey", low = 0, high = 2}
 [RES_00_11]
 ground = "cobbles"
 flowerbed = {at = ["back left", "front left", "back right", "front right"], wide = 20, deep = 20, kerb = "slabs"}
-fir = {at = ["front left", "back right"], high = 44, paint = "beech"}
-cypress = {at = [[21, 22], [-20, -22]], high = 40}
-tree = {at = [[-20.5, 28], "back right"], high = 23, paint = "lime"}
+cypress = {at = ["front left", "back right", [21, 22], [-20, -22]], high = 44, paint = "beech"}
+tree = {at = [[-20.5, 28], [28, -20.5]], high = 23, paint = "lime"}
 
 [RES_00_12]
 ground = "cobbles"

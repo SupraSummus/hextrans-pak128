@@ -68,7 +68,7 @@ ground = "grass"
 fence = {high = 7, apart = 2.5, paint = [205, 205, 205]}
 path = {at = [-18, 25], wide = 5, deep = 14, paint = "rust"}
 pool = {at = [6, 20], wide = 10, deep = 7}
-fir = {at = [-26, 10], high = 44}
+fir = {at = [-26, 22], high = 44}
 tree = {at = [28, -18], high = 30}
 
 [RES_03_10.paints]
