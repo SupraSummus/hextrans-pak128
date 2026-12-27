@@ -85,6 +85,14 @@ def lie(kind: str, *piers: float) -> vd.Lie:
     return lie._replace(head=0.0) if kind == "pillar" else lie
 
 
+def wall(along, across, stone) -> tuple[vd.Pier, vd.Pier]:
+    """What stands under a span: a wall between two pillars a little proud
+    of it, of dressed stone if it is of masonry."""
+    return (vd.Pier((0.8 * along, 0.75 * across), stone),
+            vd.Pier((along, across / 4), BLOCKS if stone.h else stone,
+                    (-0.75 * across, 0.75 * across)))
+
+
 def arches(name: str, elevated: vd.Viaduct, ramp2: bool = False) -> Bridge:
     """The bridge of the way `elevated` on arches, an `Arcade` its first
     part: the end tiles are solid."""
@@ -92,12 +100,8 @@ def arches(name: str, elevated: vd.Viaduct, ramp2: bool = False) -> Bridge:
     w, h, stone = elevated.half_w - 0.004, arcade.pier, arcade.stone
     deck = replace(elevated, parts=tuple(edge))
     span, end = deck.plus(arcade), deck.plus(vd.Abutment(w, stone))
-    # A wall between two pillars, a little proud of it.
-    pillar = (vd.Pier((0.8 * h, 0.75 * w), stone),
-              vd.Pier((h, w / 4), BLOCKS, (-0.75 * w, 0.75 * w))) \
-        if stone.h else (vd.Pier((h, w), stone),)
     return Bridge(name, span=span, high=span, start=end, ramp=end,
-                  pillar=pillar, ramp2=ramp2)
+                  pillar=wall(h, w, stone), ramp2=ramp2)
 
 
 # --- On the hexes -------------------------------------------------------------
