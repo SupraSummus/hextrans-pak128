@@ -20,8 +20,8 @@ IRON, BLUE = (22, 26, 26), (62, 112, 146)
 W, P0, P1 = 0.455, -0.6, 0.46
 EAVE, RIDGE = 0.45, 0.67
 # Half of the outline of a gable, from the middle out.
-STEPS = ((0.07, 0.765), (0.14, 0.73), (0.2, 0.67), (0.24, 0.62), (0.3, 0.57),
-         (0.36, 0.53), (0.46, 0.5))
+STEPS = ((0.07, 0.72), (0.14, 0.68), (0.2, 0.62), (0.26, 0.55), (0.34, 0.5),
+         (0.46, 0.47))
 DOOR = arch(0.2, 0.31, 0.1)
 NIGHT = (30, 34, 20)
 
@@ -70,7 +70,7 @@ def gable(model, f: Frame, p, door):
     for sign in (-1, 1):
         s = sign * 0.44
         add_block(model, f, s - 0.022, s + 0.022, p - 0.02, p + 0.03, 0.0,
-                  0.56, FRAME)
+                  0.52, FRAME)
     if not door:
         filled(model, f, p, DOOR, (24, 26, 14))
         for s in (-0.1, 0.1):           # the lights over the leaves
