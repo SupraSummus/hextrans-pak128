@@ -109,7 +109,7 @@ at = [15, -17]
 wide = 30
 deep = 26
 paint = "dark_rust"
-windows = {all = 2, faces = false}
+windows = {all = 2, faces = false, reveal = "black"}
 brick = {paint = "wall_rust"}
 parapet = {paint = "dark_rust"}
 vents = {at = [[-7, 0], [-3, 0], [1, 0], [5, 0]], paint = "pale_grey", deep = 12}
@@ -147,6 +147,7 @@ windows.low = 2
 windows.high = 14
 windows.arch = true
 windows.floors = "upper"
+windows.reveal = "black"
 stripe = {low = -4, high = 15, paint = "dark", floors = "ground"}
 windows_shop.front = 1
 windows_shop.wide = 40
@@ -172,6 +173,7 @@ windows_bays.paint = "pane"
 windows_bays.panes = 3
 windows_bays.posts = "white"
 windows_bays.floors = "upper"
+windows_bays.reveal = "black"
 
 [COM_08_40.head]
 kind = "body"

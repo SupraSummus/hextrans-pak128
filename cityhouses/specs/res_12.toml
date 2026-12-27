@@ -24,7 +24,7 @@ at = [21, -12]
 wide = 14
 deep = 28
 high = 17
-windows = {right = 2, left = 2, faces = 1, wide = 7, low = 6, high = 14, rim = "slabs"}
+windows = {right = 2, left = 2, faces = 1, wide = 7, low = 6, high = 14, rim = "slabs", reveal = "black"}
 roof = {kind = "flat", eaves = 1}
 
 [RES_12_03.wing_back]
@@ -32,7 +32,7 @@ at = [-20.5, -6]
 wide = 13
 deep = 40
 high = 17
-windows = {right = [6], left = [33], faces = 1, wide = 7, low = 5, high = 13, rim = "slabs"}
+windows = {right = [6], left = [33], faces = 1, wide = 7, low = 5, high = 13, rim = "slabs", reveal = "black"}
 roof = {along = "deep", high = 2}
 
 [RES_12_04]
@@ -92,7 +92,7 @@ at = [-20, -2.5]
 wide = 24
 deep = 61
 high = 16
-windows = {faces = [9], low = 7, high = 15, rim = "silver", shutters = "tan"}
+windows = {faces = [9], low = 7, high = 15, rim = "silver", shutters = "tan", reveal = "black"}
 roof = {along = "deep", high = 6}
 
 [RES_12_09.wing]
@@ -100,7 +100,7 @@ at = [-0.5, -20]
 wide = 39
 deep = 22
 high = 16
-windows = {faces = [26], sides = 1, low = 7, high = 15, rim = "silver", shutters = "tan"}
+windows = {faces = [26], sides = 1, low = 7, high = 15, rim = "silver", shutters = "tan", reveal = "black"}
 roof = {high = 6}
 
 [RES_12_10]
@@ -130,7 +130,7 @@ at = [6, 9]
 wide = 36
 deep = 42
 high = 18
-windows = {faces = [6, 29], sides = [6, 21], low = 8, rim = "silver", shutters = "wine"}
+windows = {faces = [6, 29], sides = [6, 21], low = 8, rim = "silver", shutters = "wine", reveal = "black"}
 roof = {kind = "hip", gables = ["front"], high = 9}
 
 [RES_12_10.house]
@@ -271,6 +271,7 @@ windows.low = 22
 windows.high = 33
 windows.panes = 5
 windows.posts = "frame"
+windows.reveal = "black"
 windows_low = {front = [28], back = 2, wide = 6, low = 4, high = 13, rim = "frame"}
 door = {right = 1, wide = 7, high = 14, paint = "glass", rim = "frame", panes = 2}
 roof = {high = 6}
@@ -280,7 +281,7 @@ like = "house"
 at = [-22.5, 15.5]
 wide = 15
 deep = 31
-windows = {front = 1, back = 1, right = [8], left = 2, wide = 11}
+windows = {front = 1, back = 1, right = [8], left = 2, wide = 11, reveal = "black"}
 windows_low = {front = 1, back = 1, right = [8], left = 2}
 door = false
 roof = {along = "deep", high = 5}
@@ -290,7 +291,7 @@ like = "house"
 at = [16, -22]
 wide = 32
 deep = 16
-windows = {front = [24]}
+windows = {front = [24], reveal = "black"}
 windows_low = {front = [24], right = 1}
 door = false
 
@@ -596,7 +597,7 @@ wide = 64
 deep = 37
 high = 19
 paint = "brick"
-windows = {sides = 4, wide = 3, low = 11, high = 15, rim = "frame"}
+windows = {sides = 4, wide = 3, low = 11, high = 15, rim = "frame", reveal = "black"}
 
 [RES_12_32.front]
 at = [0, 5]

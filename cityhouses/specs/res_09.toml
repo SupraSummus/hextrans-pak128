@@ -41,7 +41,7 @@ paint = [190, 175, 205]
 like = "terrace_third"
 at = [0, -16]
 deep = 32
-windows = {right = [18, 23]}
+windows = {right = [18, 23], reveal = "black"}
 on = "terrace_third"
 
 [RES_09_47]

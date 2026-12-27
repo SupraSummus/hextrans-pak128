@@ -37,8 +37,8 @@ at = [-3, -19]
 wide = 37
 deep = 17
 high = 12
-windows = {right = 2, left = 2, wide = 4, low = 5, high = 11, rim = "frame"}
-windows_front = {faces = [27], wide = 8, low = 2, high = 10, rim = "frame"}
+windows = {right = 2, left = 2, wide = 4, low = 5, high = 11, rim = "frame", reveal = "black"}
+windows_front = {faces = [27], wide = 8, low = 2, high = 10, rim = "frame", reveal = "black"}
 door = {faces = [14], wide = 4, paint = "wine"}
 roof = {kind = "gable", high = 5}
 
@@ -47,7 +47,7 @@ at = [-18, -8]
 wide = 10
 deep = 15
 high = 9
-windows = {faces = 1, wide = 6, low = 3, high = 8, rim = "frame"}
+windows = {faces = 1, wide = 6, low = 3, high = 8, rim = "frame", reveal = "black"}
 roof = {kind = "gable", along = "deep", high = 3}
 
 [COM_00_02]
@@ -331,7 +331,7 @@ storeys = 2
 storey = 14
 high = 29
 timber = {paint = "beam", low = 13, apart = 9, rows = 14}
-windows = {faces = [6, 23], wide = 5, low = 4, high = 11, panes = 2, rim = "beam"}
+windows = {faces = [6, 23], wide = 5, low = 4, high = 11, panes = 2, rim = "beam", reveal = "black"}
 door = {front = 1, wide = 5, high = 11, paint = "beam"}
 stripe = {low = 0, high = 2, paint = "black", floors = "ground"}
 roof = {kind = "gable", high = 14, eaves = 3}
@@ -593,6 +593,7 @@ windows.high = 15
 windows.panes = 3
 windows.rim = "white"
 windows.floors = "top"
+windows.reveal = "black"
 windows_green.faces = [54]
 windows_green.wide = 4
 windows_green.low = 6
@@ -755,6 +756,7 @@ windows.wide = 4
 windows.low = 2
 windows.high = 12
 windows.rim = "frame"
+windows.reveal = "black"
 windows_attic.front = [14, 22]
 windows_attic.back = [14, 22]
 windows_attic.wide = 6
@@ -762,6 +764,7 @@ windows_attic.low = 20
 windows_attic.high = 30
 windows_attic.panes = 2
 windows_attic.rim = "frame"
+windows_attic.reveal = "black"
 door = {front = [37], back = [5], wide = 6, high = 8, paint = "yellow"}
 door_sides = {sides = [30], wide = 7, high = 14, paint = "dark"}
 windows_sign = {sides = 1, wide = 60, low = 16, high = 21, paint = "dark"}
@@ -826,7 +829,7 @@ deep = 59
 storeys = 4
 storey = 13
 deck = "roof"
-windows = {sides = 5, back = 4, front = [6, 15, 24], wide = 4, low = 2, high = 10}
+windows = {sides = 5, back = 4, front = [6, 15, 24], wide = 4, low = 2, high = 10, reveal = "black"}
 windows_front.front = [38, 42, 46, 50]
 windows_front.wide = 2
 windows_front.low = 2
@@ -1074,7 +1077,7 @@ windows.low = 2
 windows.high = 7
 windows.paint = "moss"
 windows.floors = "upper"
-windows_high = {front = [47], back = 5, sides = 3, wide = 4, low = 8, high = 12, floors = "upper"}
+windows_high = {front = [47], back = 5, sides = 3, wide = 4, low = 8, high = 12, floors = "upper", reveal = "black"}
 pilasters = {front = [43, 51], back = 6, sides = [1, 11, 22, 32], wide = 1, paint = "copper"}
 parapet = {high = 2, paint = "edge"}
 

@@ -177,7 +177,7 @@ like = "RES_12_24"
 views = 2
 paints = {wall = [178, 92, 44], joint = [165, 72, 28], door = [125, 62, 28]}
 house = {storeys = 1}
-house_right = {storeys = 1}
+house_right = {storeys = 1, windows.reveal = "black"}
 
 [RES_14_19]
 like = "RES_14_15"

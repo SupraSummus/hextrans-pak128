@@ -71,7 +71,7 @@ at = [3, 3]
 wide = 40
 high = 20
 windows = {faces = 1, wide = 17, low = 1, high = 18, paint = "dark_rust"}
-windows_sides = {sides = 3, wide = 7, low = 8, high = 18, panes = 2, posts = "tan"}
+windows_sides = {sides = 3, wide = 7, low = 8, high = 18, panes = 2, posts = "tan", reveal = "black"}
 roof = {along = "deep", high = 9, sheets = true}
 brick = {paint = "olive", share = 0.3}
 
@@ -129,7 +129,7 @@ wide = 34
 deep = 32
 high = 34
 windows = {faces = [5, 29], low = 26, high = 34, rim = "pale_lilac"}
-windows_ends = {right = [7], left = [27], faces = [5], low = 6, high = 14, rim = "pale_lilac"}
+windows_ends = {right = [7], left = [27], faces = [5], low = 6, high = 14, rim = "pale_lilac", reveal = "black"}
 door = {sides = [0, 32], paint = "pale_lilac", wide = 1.2, high = 32}
 door_ends = {faces = [25], paint = "moss", high = 14}
 windows_wide.right = [23]
@@ -239,7 +239,7 @@ wide = 19
 deep = 33
 high = 26
 timber = {apart = 8, rows = 12, paint = "timber"}
-windows = {right = [14, 22], back = 1, left = 2, wide = 4, low = 16, high = 22, rim = "timber"}
+windows = {right = [14, 22], back = 1, left = 2, wide = 4, low = 16, high = 22, rim = "timber", reveal = "black"}
 door = {right = [5], paint = "timber"}
 roof = {kind = "gable", along = "deep", high = 12}
 chimney = {at = [0, -13], high = 22, wide = 5}

@@ -331,7 +331,7 @@ storey = 16
 plinth = 2
 brick = {paint = "burnt", share = 0.2}
 corners = {wide = 1, paint = "slabs"}
-windows = {front = 2, right = [7], back = 2, wide = 6, low = 3, high = 12, floors = "upper"}
+windows = {front = 2, right = [7], back = 2, wide = 6, low = 3, high = 12, floors = "upper", reveal = "black"}
 windows_left = {left = 3, wide = 6, low = 3, high = 12}
 door_gate = {front = 1, wide = 18, high = 15, paint = "moss", rim = "black"}
 door = {right = [7], wide = 5, high = 15, paint = "door", rim = "black"}
@@ -344,8 +344,8 @@ wide = 48
 deep = 24
 door_gate = false
 door = false
-windows_left = {left = false, right = 2}
-windows = {front = [16, 36], right = 2, back = 4, floors = false}
+windows_left = {left = false, right = 2, reveal = "black"}
+windows = {front = [16, 36], right = 2, back = 4, floors = false, reveal = "black"}
 roof = {along = "wide", gables = ["right"]}
 
 [IND_10_17]
@@ -375,7 +375,7 @@ deep = 46
 high = 41
 deck = "deck"
 windows = {all = 7, wide = 3, low = 33, high = 38}
-windows_low = {front = [5, 13, 21, 32], back = 5, wide = 5, low = 3, high = 13}
+windows_low = {front = [5, 13, 21, 32], back = 5, wide = 5, low = 3, high = 13, reveal = "black"}
 windows_gates.sides = 1
 windows_gates.wide = 41
 windows_gates.low = 0
@@ -427,7 +427,7 @@ windows = {all = 7, wide = 4, low = 32, high = 38}
 timber = {low = 17, apart = 6, rows = 5, paint = "brown"}
 stripe = {low = 40, high = 42, paint = "black"}
 windows_arcade = {right = 5, wide = 7, low = 1, high = 15, paint = "pale"}
-windows_low = {faces = 5, left = 5, wide = 5, low = 3, high = 12}
+windows_low = {faces = 5, left = 5, wide = 5, low = 3, high = 12, reveal = "black"}
 parapet = {paint = "black"}
 vents_skylight = {at = [2, -8], wide = 16, deep = 12, high = 1, paint = "grey"}
 vents_skylight_bars.at = [[-4, -8], [0, -8], [4, -8], [8, -8]]
@@ -513,7 +513,7 @@ wide = 54
 deep = 56
 high = 21
 deck = "roof"
-windows = {left = 4, faces = [7, 21, 35, 49], wide = 5, low = 9, high = 17, panes = 2, rim = "rim"}
+windows = {left = 4, faces = [7, 21, 35, 49], wide = 5, low = 9, high = 17, panes = 2, rim = "rim", reveal = "black"}
 door = {right = [40], wide = 5, high = 13, paint = "iron", rim = "rim"}
 parapet = {paint = "wall"}
 
@@ -522,7 +522,7 @@ at = [2, 11]
 wide = 28
 deep = 42
 high = 41
-windows = {front = 2, back = 2, wide = 5, low = 28, high = 36, panes = 2, rim = "rim"}
+windows = {front = 2, back = 2, wide = 5, low = 28, high = 36, panes = 2, rim = "rim", reveal = "black"}
 windows_teal = {right = 1, wide = 41, low = 21, high = 41, paint = "teal"}
 
 [IND_10_25.upper]
@@ -567,6 +567,7 @@ windows.low = 2
 windows.high = 10
 windows.rim = "slate"
 windows.lit = 0.3
-windows_upper = {front = [6], low = 2, high = 10, rim = "slate", floors = "upper", lit = 0.3}
+windows.reveal = "black"
+windows_upper = {front = [6], low = 2, high = 10, rim = "slate", floors = "upper", lit = 0.3, reveal = "black"}
 door = {front = [5], paint = "glass", wide = 5, high = 13}
 deck = "roof"

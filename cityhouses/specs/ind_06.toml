@@ -508,7 +508,7 @@ wide = 39
 deep = 33
 high = 27
 deck = "deck"
-windows = {faces = [7, 13, 34], sides = [8, 24], wide = 4, low = 13, high = 21}
+windows = {faces = [7, 13, 34], sides = [8, 24], wide = 4, low = 13, high = 21, reveal = "black"}
 vents = {at = [13, -6], wide = 9, deep = 14, high = 11, paint = "deck"}
 vents_ochre = {at = [[-3, -9], [6, -12]], wide = 8, high = 9, paint = "ochre"}
 
@@ -535,7 +535,7 @@ storey = 19
 plinth = 4
 high = 40
 windows = {faces = [10, 38], wide = 5, low = 3, high = 11, rim = "frame", floors = "top"}
-windows_sides = {sides = 1, wide = 5, low = 2, high = 10, rim = "frame"}
+windows_sides = {sides = 1, wide = 5, low = 2, high = 10, rim = "frame", reveal = "black"}
 windows_ground.faces = [8, 34]
 windows_ground.wide = 16
 windows_ground.low = -4
@@ -1018,6 +1018,7 @@ windows.high = 15
 windows.rim = "soot"
 windows.floors = "upper"
 windows.lit = 0.4
+windows.reveal = "black"
 door_gate = {front = 1, wide = 15, high = 16, paint = "stone", rim = "frame"}
 door = {right = [8], wide = 7, high = 15, paint = "frame"}
 deck = "iron"
@@ -1027,7 +1028,7 @@ like = "house"
 at = [13, -12]
 wide = 38
 deep = 24
-windows = {front = 3, right = 2, back = 3, left = false, floors = false}
+windows = {front = 3, right = 2, back = 3, left = false, floors = false, reveal = "black"}
 door_gate = false
 door = false
 
@@ -1037,7 +1038,7 @@ wide = 15
 deep = 23
 high = 38
 brick = {paint = "burnt"}
-windows = {right = [20], wide = 7, low = 6, high = 15, rim = "soot", lit = 0.4}
+windows = {right = [20], wide = 7, low = 6, high = 15, rim = "soot", lit = 0.4, reveal = "black"}
 
 [IND_06_54]
 like = "IND_06_53"

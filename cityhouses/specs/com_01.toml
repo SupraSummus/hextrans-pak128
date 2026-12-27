@@ -553,6 +553,7 @@ windows.high = 10
 windows.panes = 3
 windows.posts = "cream"
 windows.floors = [0, 1, 2, 3]
+windows.reveal = "black"
 windows_sides = {sides = 3, wide = 3, low = 1, high = 10, paint = "cream", floors = [0, 1, 2, 3]}
 windows_arch.all = 1
 windows_arch.wide = 6

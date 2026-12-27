@@ -27,7 +27,7 @@ at = [0.5, -14.5]
 wide = 45
 deep = 23
 high = 16
-windows = {faces = [35], sides = 1, wide = 12, low = 5, rim = "frame"}
+windows = {faces = [35], sides = 1, wide = 12, low = 5, rim = "frame", reveal = "black"}
 windows_sides = {sides = 1, low = 7, high = 11, paint = "grey"}
 windows_ends = {faces = [35], wide = 8, low = 9, high = 11, paint = "yellow"}
 door = {front = [14, 19], back = [17, 22], paint = "glass", wide = 4, high = 13, rim = "frame"}

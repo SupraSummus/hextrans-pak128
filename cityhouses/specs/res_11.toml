@@ -18,8 +18,8 @@ at = [-10, 23]
 wide = 40
 deep = 14
 high = 18
-windows = {faces = [12, 30], sides = 1, wide = 10, low = 8, high = 18}
-windows_narrow = {faces = [12, 30], sides = 1, wide = 3, low = 10, paint = "grey", rim = "frame"}
+windows = {faces = [12, 30], sides = 1, wide = 10, low = 8, high = 18, reveal = "black"}
+windows_narrow = {faces = [12, 30], sides = 1, wide = 3, low = 10, paint = "grey", rim = "frame", reveal = "black"}
 deck = "deck"
 parapet = {paint = "wall"}
 
@@ -28,13 +28,14 @@ at = [-17, -3]
 wide = 26
 deep = 38
 high = 18
-windows = {right = [12, 28], left = [10, 26], wide = 9, low = 6, high = 16}
+windows = {right = [12, 28], left = [10, 26], wide = 9, low = 6, high = 16, reveal = "black"}
 windows_narrow.right = [12, 28]
 windows_narrow.left = [10, 26]
 windows_narrow.wide = 3
 windows_narrow.low = 8
 windows_narrow.paint = "grey"
 windows_narrow.rim = "frame"
+windows_narrow.reveal = "black"
 deck = "deck"
 parapet = {paint = "wall"}
 
@@ -126,7 +127,7 @@ sky = [120, 150, 230]
 at = [15.5, 0]
 wide = 25
 deep = 56
-windows = {front = [18], right = [7, 19, 37, 49], back = [8, 20], left = [36, 48], high = false}
+windows = {front = [18], right = [7, 19, 37, 49], back = [8, 20], left = [36, 48], high = false, reveal = "black"}
 door = {front = [4], paint = "moss", right = false}
 roof = {high = 14, eaves = 2.5, along = false}
 gable = {paint = "attic"}
@@ -276,13 +277,14 @@ storeys = 2
 storey = 13.5
 plinth = 4
 high = 28
-windows = {left = [35], right = [5], faces = [4, 16], low = 2, high = 8, rim = "frame"}
+windows = {left = [35], right = [5], faces = [4, 16], low = 2, high = 8, rim = "frame", reveal = "black"}
 windows_top.right = [16, 26, 36]
 windows_top.left = [4, 14, 24]
 windows_top.low = 0
 windows_top.high = 8
 windows_top.rim = "frame"
 windows_top.floors = "top"
+windows_top.reveal = "black"
 door = {right = [36], left = [4], paint = "glass", wide = 4, high = 8, rim = "frame"}
 roof = {along = "deep", high = 9}
 stripe = {paint = "khaki", low = -4, high = -2, floors = "ground"}
@@ -292,7 +294,7 @@ at = [3.5, 7]
 wide = 13
 deep = 22
 high = 17
-windows = {faces = 1, low = 5, high = 13, rim = "frame"}
+windows = {faces = 1, low = 5, high = 13, rim = "frame", reveal = "black"}
 door = {sides = 1, paint = "roof", high = 13}
 roof = {along = "deep", high = 4}
 stripe = {paint = "khaki", low = 0, high = 2}
@@ -829,7 +831,7 @@ deep = 54
 storeys = 2
 storey = 9
 high = 21
-windows = {faces = [7, 50], sides = 4, low = 0, high = 8, rim = "pale_grey", floors = "top"}
+windows = {faces = [7, 50], sides = 4, low = 0, high = 8, rim = "pale_grey", floors = "top", reveal = "black"}
 door = {front = [20, 36], paint = "glass", wide = 5, high = 15, rim = "pale_grey"}
 deck = "moss"
 stripe = {paint = "dark_slate", low = 11, high = 12, floors = "top"}
@@ -840,7 +842,7 @@ wide = 58
 deep = 54
 foot = 41
 high = 21
-windows = {faces = [7, 20, 36, 50], sides = 4, low = 10, high = 18, rim = "pale_grey"}
+windows = {faces = [7, 20, 36, 50], sides = 4, low = 10, high = 18, rim = "pale_grey", reveal = "black"}
 deck = "moss"
 stripe = {paint = "dark_slate", low = 20, high = 21}
 
@@ -854,7 +856,7 @@ plinth = 28
 high = 81
 paint = "navy"
 windows = {front = 1, wide = 30, low = -28, high = 53, paint = "wall", floors = "ground"}
-windows_ends = {faces = 2, low = 2, high = 10, rim = "pale_grey"}
+windows_ends = {faces = 2, low = 2, high = 10, rim = "pale_grey", reveal = "black"}
 
 [RES_11_33.slab]
 at = [[3, -12], [3, -5], [3, 15], [3, 22]]
@@ -885,7 +887,7 @@ like = "RES_10_25"
 tower = {storeys = 8}
 tower_front = {storeys = 8}
 tower_back = {storeys = 8}
-tower_right = {storeys = 8}
+tower_right = {storeys = 8, windows.reveal = "black"}
 house = {storeys = 8}
 
 [RES_11_41]
@@ -945,8 +947,8 @@ wide = 16
 storeys = 4
 storey = 15
 plinth = 3
-windows = {faces = 1, wide = 10, low = 2, high = 10, rim = "stone", panes = 2}
-windows_sides = {sides = 1, low = 2, rim = "steel"}
+windows = {faces = 1, wide = 10, low = 2, high = 10, rim = "stone", panes = 2, reveal = "black"}
+windows_sides = {sides = 1, low = 2, rim = "steel", reveal = "black"}
 deck = "roof"
 
 [RES_11_46.house]
@@ -954,8 +956,8 @@ like = "tower"
 at = [-17, -17]
 storeys = 12
 high = 179
-windows = {floors = [8, 9, 10, 11]}
-windows_sides = {floors = [8, 9, 10, 11]}
+windows = {floors = [8, 9, 10, 11], reveal = "black"}
+windows_sides = {floors = [8, 9, 10, 11], reveal = "black"}
 
 [RES_11_46.tower_back]
 at = [-1, -17]
@@ -964,8 +966,8 @@ storeys = 11
 storey = 15
 plinth = 1
 high = 168
-windows = {front = [6], wide = 10, low = 2, high = 15, rim = "stone", panes = 2}
-windows_square = {right = 1, back = 1, rim = "steel"}
+windows = {front = [6], wide = 10, low = 2, high = 15, rim = "stone", panes = 2, reveal = "black"}
+windows_square = {right = 1, back = 1, rim = "steel", reveal = "black"}
 deck = "roof"
 
 [RES_11_46.wing]
@@ -975,7 +977,7 @@ deep = 32
 storeys = 4
 storey = 15
 plinth = 3
-windows = {right = 2, low = 2, rim = "steel"}
+windows = {right = 2, low = 2, rim = "steel", reveal = "black"}
 windows_back = {back = 1, wide = 10, low = 2, high = 10, rim = "stone", panes = 2}
 deck = "roof"
 
@@ -984,8 +986,8 @@ at = [15, 15]
 wide = 16
 foot = 43
 high = 19
-windows = {front = 1, sides = 1, wide = 14, low = 0, high = 5, rim = "stone", panes = 3}
-windows_front = {front = 1, sides = 1, wide = 14, low = 12, high = 17, rim = "stone", panes = 3}
+windows = {front = 1, sides = 1, wide = 14, low = 0, high = 5, rim = "stone", panes = 3, reveal = "black"}
+windows_front = {front = 1, sides = 1, wide = 14, low = 12, high = 17, rim = "stone", panes = 3, reveal = "black"}
 deck = "roof"
 
 [RES_11_46.annex]
@@ -999,7 +1001,7 @@ roof = {kind = "shed", side = "front", high = 10, eaves = 0, paint = [88, 102, 1
 at = [15, 15]
 wide = 16
 high = 18
-windows = {front = 1, wide = 10, low = 5, high = 13, rim = "stone"}
+windows = {front = 1, wide = 10, low = 5, high = 13, rim = "stone", reveal = "black"}
 deck = "roof"
 
 [RES_11_47]
@@ -1007,7 +1009,7 @@ like = "RES_10_25"
 tower = {storeys = 10}
 tower_front = {storeys = 10}
 tower_back = {storeys = 10}
-tower_right = {storeys = 10}
+tower_right = {storeys = 10, windows.reveal = "black"}
 house = {storeys = 10}
 
 [RES_11_50]
@@ -1015,7 +1017,7 @@ like = "RES_10_25"
 tower = {storeys = 11}
 tower_front = {storeys = 11}
 tower_back = {storeys = 11}
-tower_right = {storeys = 11}
+tower_right = {storeys = 11, windows.reveal = "black"}
 house = {storeys = 11}
 
 [RES_11_58]
@@ -1033,7 +1035,7 @@ like = "RES_10_25"
 tower = {storeys = 12}
 tower_front = {storeys = 12}
 tower_back = {storeys = 12}
-tower_right = {storeys = 12}
+tower_right = {storeys = 12, windows.reveal = "black"}
 house = {storeys = 12}
 
 [RES_11_60]
@@ -1061,21 +1063,21 @@ like = "house"
 at = "front left"
 wide = 16
 deep = 12
-windows = {front = 1, left = 1, back = false}
+windows = {front = 1, left = 1, back = false, reveal = "black"}
 
 [RES_11_60.tower_front]
 like = "house"
 at = [8, 22]
 wide = 16
 deep = 20
-windows = {right = [6, 13], left = false}
+windows = {right = [6, 13], left = false, reveal = "black"}
 
 [RES_11_60.tower_back]
 like = "house"
 at = [10, -18]
 wide = 12
 deep = 20
-windows = {right = 2, left = false}
+windows = {right = 2, left = false, reveal = "black"}
 
 [RES_11_60.stairs]
 kind = "body"
@@ -1092,7 +1094,7 @@ wide = 28
 deep = 40
 high = 33
 door = {front = [8, 20], wide = 9, high = 12, paint = "stone"}
-windows = {front = [8, 20], right = [6, 14, 30], low = 20, high = 26, rim = "rim"}
+windows = {front = [8, 20], right = [6, 14, 30], low = 20, high = 26, rim = "rim", reveal = "black"}
 rail = {paint = "black"}
 
 [RES_11_60.bridge]
@@ -1103,7 +1105,7 @@ deep = 12
 foot = [46, 121, 196]
 storeys = 2
 storey = 13
-windows = {front = 3, low = 4, high = 10, rim = "rim"}
+windows = {front = 3, low = 4, high = 10, rim = "rim", reveal = "black"}
 rail = {paint = "black"}
 
 [RES_11_60.terrace]
@@ -1112,7 +1114,7 @@ wide = 28
 deep = 40
 foot = [75, 150, 225]
 high = 17
-windows = {front = [17, 23], right = [6, 12, 18, 23, 29, 35], low = 5, high = 12, rim = "rim"}
+windows = {front = [17, 23], right = [6, 12, 18, 23, 29, 35], low = 5, high = 12, rim = "rim", reveal = "black"}
 rail = {paint = "black"}
 
 [RES_11_60.terrace_back]
@@ -1121,5 +1123,5 @@ wide = 16
 deep = 20
 foot = [75, 150, 225]
 high = 29
-windows = {right = [7, 13], low = 5, high = 12, rim = "rim"}
+windows = {right = [7, 13], low = 5, high = 12, rim = "rim", reveal = "black"}
 rail = {paint = "black"}

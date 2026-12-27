@@ -31,7 +31,7 @@ at = [-12, 2]
 wide = 20
 deep = 44
 high = 15
-windows = {right = [10], left = [34], faces = 1, wide = 12, low = 6, high = 14, rim = "slabs"}
+windows = {right = [10], left = [34], faces = 1, wide = 12, low = 6, high = 14, rim = "slabs", reveal = "black"}
 door = {right = [30, 35], left = [8, 14], paint = "glass", wide = 4, high = 14, rim = "slabs"}
 roof = {along = "deep", high = 14}
 
@@ -481,7 +481,7 @@ deep = 28
 high = 28
 paint = "wine"
 deck = "deck"
-windows = {sides = [6, 10, 19, 23], wide = 3, low = 18, high = 25}
+windows = {sides = [6, 10, 19, 23], wide = 3, low = 18, high = 25, reveal = "black"}
 parapet = {paint = "ochre", high = 3}
 
 [COM_07_14.wing]
@@ -499,6 +499,7 @@ windows.wide = 3
 windows.low = 2
 windows.high = 12
 windows.floors = "upper"
+windows.reveal = "black"
 parapet = {paint = "ochre", high = 3}
 vents = {at = [-5, -3], wide = 10, deep = 5, high = 15, paint = "rust"}
 

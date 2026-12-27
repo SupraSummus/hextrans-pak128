@@ -83,8 +83,8 @@ at = [5, 0]
 wide = 28
 deep = 38
 high = 19
-windows = {faces = 2, wide = 5, low = 6, rim = "rim", panes = 2, posts = "navy"}
-windows_sides = {sides = 2, wide = 10, low = 6, high = 14, rim = "rim"}
+windows = {faces = 2, wide = 5, low = 6, rim = "rim", panes = 2, posts = "navy", reveal = "black"}
+windows_sides = {sides = 2, wide = 10, low = 6, high = 14, rim = "rim", reveal = "black"}
 windows_square = {sides = 2, low = 8, high = 12, paint = "navy"}
 door = {right = 1, paint = "brown", high = 16}
 roof = {along = "deep", high = 6}
@@ -126,7 +126,7 @@ deep = 18
 storeys = 2
 storey = 11
 paint = "khaki"
-windows = {faces = 2, sides = 1, wide = 3, low = 1, high = 6, floors = "top"}
+windows = {faces = 2, sides = 1, wide = 3, low = 1, high = 6, floors = "top", reveal = "black"}
 windows_ground = {sides = [5], low = 1, high = 7, floors = "ground"}
 roof = {high = 24, trim = "beam"}
 timber = {apart = 6, rows = 9, paint = "beam", brace = 3}
@@ -232,7 +232,7 @@ deep = 42
 high = 20
 windows = {faces = [7, 30, 41], low = 10, high = 20, rim = "black", shutters = "dark_black"}
 windows_sides = {sides = 3, wide = 6, low = 9, high = 18, rim = "black", shutters = "dark_black"}
-windows_front = {front = [19], wide = 5, low = 3, high = 21, paint = "grey"}
+windows_front = {front = [19], wide = 5, low = 3, high = 21, paint = "grey", reveal = "black"}
 roof = {high = 14}
 stripe = {paint = "pale_grey", low = 0, high = 2}
 
@@ -364,6 +364,7 @@ windows.high = 16
 windows.rim = "stone"
 windows.panes = 1
 windows.shutters = "slate"
+windows.reveal = "black"
 windows_square.front = [7, 41]
 windows_square.back = [42]
 windows_square.right = 1
@@ -373,6 +374,7 @@ windows_square.high = 16
 windows_square.rim = "stone"
 windows_square.panes = 1
 windows_square.shutters = "slate"
+windows_square.reveal = "black"
 door = {front = [19], paint = "roof", wide = 5, high = 14}
 roof = {high = 10, paint = "brown", sheets = true}
 gable = {paint = "attic"}
@@ -528,7 +530,7 @@ deep = 53
 storeys = 2
 storey = 12
 plinth = 10
-windows = {faces = 3, sides = [10, 23, 36, 48], low = 2, high = 9}
+windows = {faces = 3, sides = [10, 23, 36, 48], low = 2, high = 9, reveal = "black"}
 timber = {apart = 6, rows = 8, paint = "beam", low = 8, brace = 5}
 stripe = {paint = "cellar", low = -10, high = -2, floors = "ground"}
 roof = {along = "deep", high = 26}
@@ -555,9 +557,9 @@ deep = 40
 storeys = 2
 storey = 15
 plinth = 6
-windows = {faces = [8, 20, 42], sides = 1, low = 2, rim = "frame", shutters = "slate"}
-windows_top = {faces = [31], low = 2, high = 10, rim = "frame", shutters = "slate", floors = "top"}
-windows_sides = {sides = [8, 34], low = 2, rim = "frame", panes = 1, shutters = "slate"}
+windows = {faces = [8, 20, 42], sides = 1, low = 2, rim = "frame", shutters = "slate", reveal = "black"}
+windows_top = {faces = [31], low = 2, high = 10, rim = "frame", shutters = "slate", floors = "top", reveal = "black"}
+windows_sides = {sides = [8, 34], low = 2, rim = "frame", panes = 1, shutters = "slate", reveal = "black"}
 door = {front = [29], paint = "grey", wide = 5, high = 8}
 roof = {high = 12, sheets = true}
 gable = {paint = "attic"}
