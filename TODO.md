@@ -69,14 +69,20 @@ A face three dots wide was tried and read no better:
 M and N lose their strokes, and it has no small letters.
 Next move: shorter words there, if anyone minds.
 
-**Some city houses still lack what pak128 drew on several of them.**
-The dormers of `RES_01_34` have pale fronts and framed windows,
-ours a dark hole under a small roof.
+**The carved fronts of two town houses are plain.**
 The upper floors of `RES_01_38` and `RES_01_35` are carved from sill to hood,
 ours have a frame and a plain wall between.
-The shop fronts of `COM_06_27`, `RES_06_24` and `RES_05_24` show goods,
-ours one dark pane.
-Next move: a frame round the window of `roof.dormers`.
+Next move: panels and garlands under the sills,
+once a third house or a landmark needs them too.
+
+**Some landmarks are plainer than the city houses beside them.**
+Between the windows of `OLD_HOUSE_0`, `MANOR_0`, `ABBYS_0`
+and the town hall `02_CITYdesert`
+pak128 drew pillars, sills, bricks and dormers; ours are flat walls.
+`cityhouses/bodies.py` has words for all of these,
+but it draws houses on a plot of its own.
+Next move: build the walls of `OLD_HOUSE_0` from `bodies.py`,
+and if that reads well, the others.
 
 **The thin parts of the houses have thirty thicknesses.**
 A `post`, `beam` or `panel` in `cityhouses/specs/` is
