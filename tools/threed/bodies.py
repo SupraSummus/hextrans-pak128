@@ -290,7 +290,7 @@ class Look:
     corners: tuple = None                           # wide, colour
     timber: tuple = None
     brick: tuple = None                             # colour, share
-    stones: tuple = None                            # colour, wide, high
+    stones: tuple = None                     # colour, soot, wide, high
     stain: float = 0
     blotches: tuple = None                          # colour, share
     rail: tuple = None                              # high, colour
@@ -575,10 +575,11 @@ class Body:
                 joints = (h % 2 < 1) & ((u + h // 2) % 2 < 1)
                 rgb[joints & (bond(u + 40 * i, h)[0] < 4 * share)] = colour
             if look.stones:
-                colour, *size = look.stones
+                colour, (black, share), *size = look.stones
                 one, joints = bond(u + 40 * i, h, *size)
                 rgb *= (0.8 + 0.4 * one)[:, None]
                 rgb[joints] = colour
+                rgb[one < share] = black
             if look.blotches:
                 colour, share = look.blotches
                 rgb[cloud(u + 40 * i, h, 1.6) < share] = colour
@@ -933,9 +934,12 @@ def brick(body: Body, *, paint, share=0.05):
     stain(body)
 
 
-def stones(body: Body, *, paint, wide=5, high=4):
-    """Of rough ones, no two of one shade, the joints in a `paint`."""
-    body.look.stones = body.colour(paint), wide, high
+def stones(body: Body, *, paint, wide=5, high=4, soot=("black", 0)):
+    """Of rough ones, no two of one shade, the joints in a `paint`; `soot` is
+    another and the share of the stones that has it."""
+    black, share = soot
+    body.look.stones = body.colour(paint), (body.colour(black), share), \
+        wide, high
 
 
 def stain(body: Body, *, by=0.27):

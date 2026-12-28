@@ -6,13 +6,13 @@ from __future__ import annotations
 import math
 
 from factories.hex_food_plants.parts import (
-    FR, PLOT, cartons, cooler, hoist, pickets)
+    FR, PLOT, cartons, cooler, pickets)
 from tools.threed.building_kit import ground
 from tools.threed.factory_kit import brick_stack
 from tools.threed.laid import bricks, stones
 from tools.threed.plot import COBBLE, box, gateway, lathe, limb, plate, sashes
 from tools.threed.props import (
-    along, fir, flat_block, motorcar, shade, truck)
+    along, fir, flat_block, hoist, motorcar, shade, truck)
 from tools.threed.render import Model
 from tools.threed.solids import add_post, add_solid, ngon
 from tools.threed.special_colours import LAMP_WHITE, WINDOW_LILAC
@@ -158,7 +158,7 @@ def bakery():
     # The delivery yard.
     pickets(model, [(0.97, -0.7), (0.97, 0.25), (1.82, 0.25), (1.82, -0.12)])
     cartons(model, (1.31, -0.51, 0.24), (1.31, -0.28, 0.24), (1.31, 0.08, 0.2))
-    hoist(model, 1.74, -1.6, 90)
+    hoist(model, FR, 1.74, -1.6, 90)
     truck(model, FR, 1.65, -1.0, length=0.5, cab=(6, 96, 206), load="tipper",
           colour=(150, 34, 30))
     for p in (-0.55, -0.3, -0.05, 0.2):

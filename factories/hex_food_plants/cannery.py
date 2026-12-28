@@ -4,13 +4,13 @@ two joined by a duct over the lawn."""
 from __future__ import annotations
 
 from factories.hex_food_plants.parts import (
-    FR, PLOT, cartons, cooler, hoist, pickets, pond)
+    FR, PLOT, cartons, cooler, pickets, pond)
 from tools.threed.building_kit import ground
 from tools.threed.factory_kit import brick_stack, warning_lights
 from tools.threed.laid import bricks
 from tools.threed.plot import (
     gateway, ladder, lathe, limb, on_wall, sashes, wall_sign)
-from tools.threed.props import along, fir, flat_block, truck
+from tools.threed.props import along, fir, flat_block, hoist, truck
 from tools.threed.render import Model
 from tools.threed.solids import add_block
 from tools.threed.special_colours import LAMP_RED, WINDOW
@@ -185,7 +185,7 @@ def cannery():
             [(-1.35, -0.74), (-1.35, -0.08)])
     cartons(model, (1.6, 0.01, 0.2), (1.58, 0.23, 0.18), (1.3, 0.13, 0.33),
             (1.3, 0.34, 0.24))
-    hoist(model, 1.52, -0.24, 90)
+    hoist(model, FR, 1.52, -0.24, 90)
     lorry = along(FR, -1.26, 1.52, 90)
     truck(model, lorry, 0.0, 0.0, cab=(166, 10, 8), colour=(134, 8, 8),
           length=0.6)

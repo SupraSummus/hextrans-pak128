@@ -71,11 +71,12 @@ rail = "silver"
 
 [IND_10_03]
 ground = "cobbles"
-wall = {high = 11, paint = "brick", gate = ["right", 22]}
+wall = {high = 11, laid = "bricks", paint = "brick", gate = ["right", 22]}
 crane_legs = {kind = "post", at = [[-25, 19], [-1, 19]], wide = 2, high = 30, paint = "yellow"}
 crane = {kind = "beam", at = [-13, 19], wide = 29, deep = 3, foot = 30, high = 4, paint = "yellow"}
 crates_blue = {kind = "block", at = [[-21, -12], [-13, -11]], wide = 6, high = 9, paint = "blue"}
 crates_green = {kind = "block", at = [[-24, 9], [-3, 13]], wide = 7, high = 7, paint = "green"}
+lamps = {at = [[-30, 29], [29, -29], [-29, -30]], high = 15}
 car = {at = [22, 22], facing = "right", paint = "orange"}
 car_back = {at = [22, -26], facing = "right", paint = "orange"}
 
@@ -121,8 +122,8 @@ panel_front = {at = "front left", wide = 1, deep = 63, high = 3, paint = "roof"}
 beam = {at = [31.5, -1], wide = 1.2, deep = 62.5, high = 2, paint = "roof"}
 path = {at = [10, 12], wide = 38, deep = 26, paint = "wall"}
 lawn = {at = [10, 12], wide = 34, deep = 22, paint = "green"}
-lift_truck = {at = [-18.5, -22], facing = "right"}
-lift_truck_back = {at = [14.5, -22.5]}
+lift_truck = {at = [-18.5, -22], facing = "right", small = true}
+lift_truck_back = {at = [14.5, -22.5], small = true}
 
 [IND_10_04.paints]
 wall = [95, 95, 80]
@@ -164,10 +165,10 @@ paint = "dark_rust"
 
 [IND_10_10]
 ground = "cobbles"
-wall = {high = 6, paint = "brown"}
+wall = {high = 6, laid = "planks", paint = "brown"}
 tank = {at = [16, 2], foot = 10, wide = 14, long = 29, paint = "teal"}
 pump = {kind = "block", at = [19, 26], wide = 7, deep = 5, high = 8, paint = "wall"}
-lorry = {kind = "block", at = [-11, 27], wide = 10, deep = 2, foot = 2, high = 6, paint = "yellow"}
+lift_truck = {at = [-12, 26], facing = "right"}
 
 [IND_10_10.paints]
 roof = [140, 148, 162]
@@ -304,11 +305,8 @@ hook = 24
 
 [IND_10_16]
 ground = "cobbles"
-crate = {kind = "block", at = [25, 4], wide = 11, high = 13, paint = "crate"}
-truck = {kind = "block", at = [8, 12], wide = 9, deep = 7, foot = 2, high = 7, paint = "yellow"}
-wheels = {kind = "post", at = [[5, 16], [11, 16]], wide = 3, deep = 1, high = 3, paint = "black"}
-mast = {kind = "panel", at = [13, 13], wide = 1, deep = 6, high = 13, paint = "yellow"}
-cab = {kind = "porch", at = [8, 12], wide = 8, deep = 6, high = 16, paint = "black"}
+crate = {kind = "block", at = [25, 4], wide = 11, high = 13, laid = "boards", paint = "crate"}
+lift_truck = {at = [9, 13], facing = "right", paint = "yellow"}
 
 [IND_10_16.paints]
 wall = [235, 135, 115]

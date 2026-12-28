@@ -30,7 +30,7 @@ crop = {at = [-24.5, 18]}
 
 [IND_08_31]
 ground = "cobbles"
-bin = {kind = "block", at = [7, 9], wide = 5, deep = 4, high = 9, paint = "yellow"}
+lift_truck = {at = [7, 12], facing = "right"}
 flue = {kind = "turned", at = [23, 13], foot = 38, profile = [[6, 0], [4.5, 15], [3, 44], [0, 46]], paint = "silver"}
 vent = {at = [23, 3], foot = 39, wide = 10, high = 3}
 ladder = {kind = "post", at = [[31, 13], [31, 17]], wide = 0.7, high = 38, paint = "white"}

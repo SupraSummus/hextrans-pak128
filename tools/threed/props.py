@@ -457,8 +457,8 @@ def tractor(model, fr: Frame, s, p, colour, hub, *, a=0.0, cab=True):
 def truck(model, fr: Frame, s, p, *, a=0.0, cab=(180, 44, 38),
           load="box", colour=(226, 224, 216), length=0.42, bonnet=0.0):
     """A lorry centred on `(s, p)`; `load` is `box`, `tank`, `tipper`,
-    `flat` or a pair of container colours.  An old one has a `bonnet` that
-    long before its cab."""
+    `flat`, a `mixer` for concrete or a pair of container colours.  An old
+    one has a `bonnet` that long before its cab."""
     f = along(fr, s, p, a)
     w, l = 0.068, length / 2
     add_block(model, f, -l, l, -w * 0.8, w * 0.8, 0.028, 0.045, SOOT)
@@ -482,6 +482,11 @@ def truck(model, fr: Frame, s, p, *, a=0.0, cab=(180, 44, 38),
     elif load == "tank":
         lying_tank(model, f, (b0 + b1) / 2, 0.0, 0.115, b1 - b0 - 0.03, 0.066,
                    colour)
+    elif load == "mixer":
+        lying_tank(model, f, (b0 + b1) / 2, 0.0, 0.14, 0.3 * (b1 - b0), 0.1,
+                   colour, cap=1.1)
+        lying_tank(model, f, (b0 + b1) / 2, 0.0, 0.14, 0.03, 0.103, cab,
+                   cap=0.0)
     elif load == "tipper":
         ring_solid(model, f, rect(b0 + 0.02, b1, -w * 0.9, w * 0.9), 0.045,
                    rect(b0, b1, -w * 1.05, w * 1.05), 0.13, (84, 76, 66),
@@ -646,6 +651,29 @@ def forklift(model, fr, s, p, a, colour=YELLOW):
                  (60, 60, 64))
         add_beam(model, f.world(0.055, q, 0.03), f.world(0.14, q, 0.03), 0.01,
                  (60, 60, 64))
+
+
+def hoist(model, fr, s, p, a, colour=YELLOW):
+    """A forklift under a black canopy, its fork `a` degrees from `s`, as
+    large as pak128 drew it among buildings."""
+    f = along(fr, s, p, a)
+    dark = (16, 16, 18)
+
+    def limb(q, w, *ends):
+        one, two = ends
+        add_beam(model, f.world(one[0], q, one[1]), f.world(two[0], q, two[1]),
+                 w, dark)
+    add_block(model, f, -0.1, 0.07, -0.055, 0.055, 0.03, 0.1, colour)
+    add_block(model, f, -0.1, -0.04, -0.055, 0.055, 0.1, 0.13, colour)
+    for ds in (-0.07, 0.045):
+        for q in (-0.055, 0.055):
+            add_frustum(model, f, ds, q, 0.026, 0.026, 0.0, 0.05, dark, n=8)
+        for q in (-0.05, 0.05):
+            limb(q, 0.012, (ds, 0.1), (ds, 0.22))
+    add_block(model, f, -0.09, 0.07, -0.065, 0.065, 0.22, 0.235, dark)
+    for q in (-0.035, 0.035):
+        limb(q, 0.016, (0.09, 0.02), (0.09, 0.24))
+        limb(q, 0.014, (0.09, 0.03), (0.21, 0.03))
 
 
 TIN, TIN_RUST = (200, 200, 202), (216, 164, 154)
