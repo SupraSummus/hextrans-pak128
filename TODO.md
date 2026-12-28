@@ -46,10 +46,17 @@ Next move, in the engine: look the factory up on the first tile of
 
 **The corner blocks of flats are not drawn.**
 Layouts 4 to 7 of the 504 blocks in `cityhouses/res/blocks`
-were corner buildings in pak128, and the measuring leaves them out:
-on a hex layouts 4 and 5 are two of the six sides, and 6 and 7 repeat 0 and 1.
-Next move: find out whether the engine could ask for a corner building
-where two roads meet, before anything is drawn.
+were corner buildings in pak128, and the measuring leaves them out.
+The hex engine never asks for a corner:
+`stadt_t::orient_city_building` (`world/simcity.cc`) turns a house
+to the one of its six sides that has the most road before it,
+and to the first of them where two roads meet.
+Layouts 4 and 5 are two of those sides, so a corner drawn there
+would stand in the middle of a street,
+and 6 and 7, which repeat 0 and 1, are never chosen.
+They are not worth drawing before that changes.
+Next move, in the engine: a layout for a house
+with roads on two neighbouring sides, which meet at 120° on a hex.
 
 **Three names blur where their wall runs steeply across the screen.**
 In those layouts a dot of SIMUTRANS on the hut of `HQ2` and `HQ3`,
@@ -58,8 +65,9 @@ is little more than half a pixel wide,
 and the walls have no room for wider letters.
 The flat bake, one sample per pixel, also drops strokes of thin letters
 elsewhere, such as POWER PLANT on `old_powerplant_kraftwerk`.
-Next move: a face of `textures.lettering` three dots wide instead of four,
-for names that short of room.
+A face three dots wide was tried and read no better:
+M and N lose their strokes, and it has no small letters.
+Next move: shorter words there, if anyone minds.
 
 **Private cars were seen in a game only by a trick.**
 `tools.ingame_check --place cars` sets them on a road,
