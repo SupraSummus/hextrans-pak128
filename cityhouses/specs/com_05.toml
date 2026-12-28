@@ -670,10 +670,11 @@ wall = [205, 190, 190]
 frame = [195, 185, 190]
 wine = [125, 75, 95]
 slate = [80, 70, 75]
-olive = [130, 120, 95]
 deck = [52, 38, 36]
 glass = [140, 145, 155]
-
+tan = [170, 120, 85]
+red = [150, 60, 50]
+sky = [95, 120, 150]
 [COM_05_20.house]
 at = [2, 11]
 wide = 48
@@ -684,10 +685,11 @@ plinth = 4
 deck = "deck"
 windows_dark = {faces = 1, wide = 47, low = -4, high = 14, paint = "slate", floors = "ground"}
 windows_shop.faces = [6, 18, 35, 43]
+windows_shop.goods = ["tan", "red", "sky"]
 windows_shop.wide = 7
 windows_shop.low = 0
 windows_shop.high = 11
-windows_shop.paint = "olive"
+windows_shop.paint = "iron"
 windows_shop.floors = "ground"
 windows.faces = [29]
 windows.wide = 37
