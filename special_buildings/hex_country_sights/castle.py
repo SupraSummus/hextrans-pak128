@@ -24,17 +24,19 @@ STONE = (232, 228, 226)
 BIRCH = (240, 238, 232)
 # The crown of a birch, lowest and widest at its rim.
 HANGING = ((0.0, 0.92), (0.28, 1.0), (0.6, 0.9), (0.84, 0.55), (1.0, 0.04))
-GLASS, LEAD = (92, 118, 160), (92, 88, 92)
+GLASS, LEAD = (92, 118, 160), (92, 80, 80)
 JETTY, EAVE = 0.76, 0.94
 
 
 def lights(model, fr, side, wall, at, w, z, h):
-    """Leaded windows in stone frames."""
+    """Leaded windows, two casements of small panes in a dark frame."""
     on_wall(model, fr, side, wall, at, w + 0.03, z - 0.015, z + h + 0.015,
             LEAD, 0.005)
-    d = w / 4 + 0.004
-    on_wall(model, fr, side, wall, [t + q for t in at for q in (-d, d)],
-            w / 2 - 0.012, z, z + h, GLASS, 0.008)
+    d, n = w / 4 + 0.004, max(2, round(h / 0.057))
+    for k in range(n):
+        on_wall(model, fr, side, wall, [t + q for t in at for q in (-d, d)],
+                w / 2 - 0.012, z + h * k / n, z + h * (k + 1) / n - 0.016,
+                GLASS, 0.008)
 
 
 def house(model, fr, s0, s1, p0, p1, ridge, wall=CREAM):

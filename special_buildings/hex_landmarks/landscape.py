@@ -159,11 +159,11 @@ def checked(base):
 
 def half_bridge(model, f, s0, s1, w, h, red):
     """The way down from a door at `s0`, `h` high, to the ground at `s1`:
-    half an arch of pale setts, `2 w` wide, between `red` rails."""
-    pale, side = (186, 184, 128), (190, 146, 106)
+    half an arch of pale stone, `2 w` wide, between `red` rails."""
+    pale, side = (172, 166, 112), (190, 146, 106)
     arc = [(s0 + (s1 - s0) * math.sin(a), h * math.cos(a))
            for a in (math.pi / 16 * k for k in range(9))]
-    paint = yard(f, pale, laid=stones)
+    paint = yard(f, pale, grain=0.2)
     for (a, za), (b, zb) in zip(arc, arc[1:]):
         add_face(model, [f.world(a, -w, za), f.world(b, -w, zb),
                          f.world(b, w, zb), f.world(a, w, za)], pale,
