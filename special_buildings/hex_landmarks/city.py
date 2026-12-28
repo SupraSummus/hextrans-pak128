@@ -7,14 +7,14 @@ import math
 import numpy as np
 
 from tools.threed.laid import (
-    blocks, bricks, hipped, slates, stones)
+    blocks, hipped, slates, stones)
 from tools.threed.panes import SomeLit
 from tools.threed.plot import (
     COBBLE, CORNERS, DARK_STONE, GOLD, LEAF, PLOT, RED, TRUNK, WHITE, arches,
     bays, bed_square, cobbled, gabled, lathe, limb, loft, on_wall, palings,
     paved, plate, polished, pyramid, railing, rod, slab, spire, viewer)
 from tools.threed.props import (
-    along, fir, hedge, lantern, leafy, lean_to, palm, pitched, rect, shade,
+    along, fir, hedge, lantern, leafy, palm, pitched, rect, shade,
     shrub)
 from tools.threed.shaders import everywhere, speckle_shader
 from tools.threed.sights import arch_curve, arch_door, archway, cross
@@ -23,7 +23,7 @@ from tools.threed.solids import (
     Frame, add_block, add_face, add_frustum, add_post, add_prism, add_roof,
     add_solid, add_spheroid, ngon)
 from tools.threed.special_colours import (
-    LAMP_GREEN, LAMP_RED, LAMP_WHITE, LAMP_YELLOW, WINDOW, WINDOW_LILAC)
+    LAMP_GREEN, LAMP_RED, LAMP_WHITE, LAMP_YELLOW, WINDOW)
 from tools.threed.textures import (
     flowers, foliage, render_coat, sheeting, streaked, trail, windows, yard)
 from tools.threed.trees import poplar, tree
@@ -110,141 +110,140 @@ def tent(fr: Frame, brick, trim, green):
     return shader
 
 
-def crossing(model, fr, wall, roof, light, halls, coat):
-    """The pitched halls of a church, `(ridge_on, s0, s1, p0, p1, eave,
-    ridge)`: `roof` on the slopes of those along `p`, `light` on those
-    across."""
-    for ridge_on, *plan, eave, ridge in halls:
-        gabled(model, fr, *plan, eave, ridge, wall,
-               roof if ridge_on == "p" else light,
-               ridge_on=ridge_on, coat=coat, over=0.02)
+def church(model, fr, *, paints, **parts):
+    """In a churchyard behind a low wall, a red path and a kerb of cobbles
+    along the right side.  Each hall is a gabled house, and the tower has a
+    parapet round its roof and a cross on it."""
+    a, b = parts["tower"]["at"]
+    top = parts["tower"]["high"]
+    cross = dict(paint="iron", foot=top)
+    built(
+        model, fr, facing="left", paints=dict(
+            grass=(92, 112, 56), path=(136, 72, 66), brown=(110, 60, 36),
+            leaf=(92, 146, 40), hedge=(80, 136, 32), iron=(75, 80, 84),
+            louvre=(70, 50, 32), green=LAMP_GREEN, red=LAMP_RED,
+            yellow=LAMP_YELLOW) | paints,
+        cobbles=dict(at=[30.2, 0], wide=3.6, deep=64),
+        lawn=dict(at=[-5, 0], wide=54, deep=64),
+        yard=dict(at=[25, 0], wide=7, deep=64, paint="path"),
+        yard_front=dict(at=[13.5, 29], wide=17, deep=5.5, paint="path"),
+        wall=dict(at=[-30, 0], wide=2, deep=62, high=8, sides=["left"],
+                  laid="bricks", paint="yard_wall"),
+        wall_front=dict(at=[-22, 30], wide=16, deep=2, high=8,
+                        sides=["front"], laid="bricks", paint="yard_wall"),
+        cross=cross | dict(kind="post", at=[a, b], wide=1.2, high=14),
+        cross_arm=cross | dict(kind="beam", at=[a, b], wide=1.2, deep=5,
+                               foot=top + 9, high=1.2),
+        **parts)
 
 
-def belfry(model, fr, s, p, w, h, wall, lights, coat):
-    """The square tower of a church behind its parapet: buttresses on the
-    corners, louvres from `lights` up, a cross on the roof."""
-    pale = shade(wall, 1.15)
-    add_post(model, fr, s, p, w, 0.0, h, wall, side_shader=coat)
-    for a, b in CORNERS[:3]:
-        add_post(model, fr, s + a * w, p + b * w, 0.016, 0.0, h, pale)
-    for side, at, c in (("s", p, s + w), ("p", s, p - w)):
-        on_wall(model, fr, side, c, (at - 0.03, at + 0.03), 0.026, lights,
-                lights + 0.26, shade(wall, 0.45))
-        on_wall(model, fr, side, c, (at,), 2 * w, h - 0.03, h, pale)
-    for a in ((s - w, s + w, p - w, p - w + 0.03),
-              (s - w, s + w, p + w - 0.03, p + w),
-              (s - w, s - w + 0.03, p - w, p + w),
-              (s + w - 0.03, s + w, p - w, p + w)):
-        add_block(model, fr, *a, h, h + 0.05, pale)
-    pyramid(model, fr, s, p, ((h, w - 0.03), (h + 0.05, 0.0)), (98, 82, 66))
-    cross(model, fr, s, p, h + 0.03, 0.17, (92, 100, 104), w=0.024)
-
-
-def lights(model, fr, wall, bays, *, glass=WINDOW):
-    """Church windows in dark reveals, `(side, wall, at, z0, z1)`."""
-    for side, c, at, z0, z1 in bays:
-        arches(model, fr, side, c, (at,), 0.045, z1, glass, shade(wall, 0.6),
-               z0=z0)
-
-
-def stained(model, fr, side, c, at, z0, z1, colours):
-    """The west window: panes of `colours` under a round head, in a brown
-    frame."""
-    arches(model, fr, side, c, (at,), 0.108, z1 + 0.05, colours[0],
-           (120, 66, 38), z0=z0)
-    for k in range(9):
-        a, b = at + 0.036 * (k % 3 - 1), z0 + (z1 - z0) * (k // 3) / 3
-        on_wall(model, fr, side, c, (a,), 0.036, b, b + (z1 - z0) / 3,
-                colours[(k * 5) % len(colours)], 0.016)
-
-
-def churchyard(model, fr, wall, **paint):
-    """Grass behind a low wall, a red path and a kerb of cobbles along the
-    right side."""
-    path = (136, 72, 66)
-    paved(model, fr, (92, 112, 56), grain=0.3, zones=[
-        (0.42, 0.55, -PLOT, PLOT, path), (0.1, 0.42, -PLOT, -0.52, path)],
-        **paint)
-    slab(model, fr, (0.55, PLOT, -PLOT, PLOT), COBBLE)
-    for edge in ((-0.61, -0.57, -0.6, 0.6), (-0.57, -0.27, -0.61, -0.57)):
-        add_block(model, fr, *edge, 0.0, 0.13, wall,
-                  side_shader=bricks(fr, wall))
+# The parts of a church.  Its lights are narrow under round heads.
+MASONRY = dict(paint="wall", brick=dict(paint="joint", share=0.2))
+LIGHT = dict(wide=2.4, arch=True, rim="reveal")
+WEST = dict(front=1, wide=5, low=13, high=31, arch=True, paint="green",
+            rim="brown")
+SQUARE_TOWER = MASONRY | dict(
+    wide=10.5, deep=10.5, deck="reveal", corners=dict(wide=1.3, paint="pale"),
+    parapet=dict(high=3, paint="pale"))
 
 
 def church_02(model, fr):
     """Sandstone under teal roofs: a nave crossed by two gabled halls, a
     chapel towards the front left and a square tower before it."""
-    wall, blue, teal = (230, 196, 140), (82, 146, 158), (116, 186, 168)
-    churchyard(model, fr, wall, swept=[
-        trail([(0.1, -0.57), (0.48, -0.57), (0.48, PLOT)], 0.08)])
-    coat = bricks(fr, wall)
-    crossing(model, fr, wall, blue, teal, (
-        ("p", -0.27, 0.07, -0.61, 0.0, 0.4, 0.63),
-        ("p", -0.17, 0.2, -0.3, 0.27, 0.45, 0.8),
-        ("p", -0.14, 0.14, 0.27, 0.56, 0.46, 0.72),
-        ("s", -0.36, 0.0, -0.1, 0.19, 0.42, 0.8),
-        ("s", 0.0, 0.46, -0.04, 0.24, 0.44, 0.74)), coat)
-    add_block(model, fr, 0.1, 0.32, -0.36, 0.0, 0.0, 0.33, wall,
-              side_shader=coat)
-    lean_to(model, fr, (0.16, 0.52), (0.35, 0.33), -0.37, 0.0,
-            blue, top_shader=slates(along(fr, 0.52, 0, 90), blue))
-    stained(model, fr, "p", -0.61, -0.1, 0.2, 0.42,
-            (LAMP_YELLOW, LAMP_GREEN, WINDOW_LILAC, LAMP_GREEN))
-    lights(model, fr, wall, (
-        ("s", 0.46, 0.1, 0.33, 0.56), ("s", 0.32, -0.27, 0.17, 0.3),
-        ("s", 0.32, -0.14, 0.17, 0.3), ("s", 0.32, -0.05, 0.3, 0.42),
-        ("p", -0.04, 0.4, 0.2, 0.36), ("s", 0.07, -0.55, 0.12, 0.28)))
-    belfry(model, fr, 0.28, -0.43, 0.09, 0.86, wall, 0.52, coat)
-    for side, c, at in (("p", -0.52, 0.28), ("s", 0.37, -0.43)):
-        on_wall(model, fr, side, c, (at,), 0.09, 0.41, 0.48, (134, 74, 32),
-                0.01)
-    arches(model, fr, "p", -0.52, (0.25,), 0.075, 0.2, (150, 82, 30), STONE)
-    for s, p, z in ((-0.36, 0.045, 0.8), (0.0, 0.26, 0.8), (0.0, 0.56, 0.72),
-                    (0.46, 0.1, 0.74)):
-        limb(model, fr, [(s, p, z), (s, p, z + 0.09)], 0.018, DARK_STONE)
-    leaf = (92, 146, 40)
-    fir(model, fr, 0.36, 0.56, 0.68, r=0.14, colour=leaf, foot=0.03)
-    fir(model, fr, 0.28, 0.5, 0.56, r=0.125, colour=leaf, foot=0.03)
-    fir(model, fr, -0.52, -0.46, 0.46, r=0.1, colour=leaf, foot=0.03)
-    for s, p, r in ((0.39, -0.24, 0.1), (0.4, -0.13, 0.1), (0.41, -0.03, 0.1),
-                    (0.0, -0.5, 0.1), (0.5, 0.36, 0.12)):
-        shrub(model, fr, s, p, r, colour=(76, 134, 28))
-    for s, p in ((0.43, -0.58), (0.52, 0.19)):
-        lantern(model, fr, s, p, 0.2)
+    blue, teal = dict(paint="blue", eaves=1), dict(paint="teal", eaves=1)
+    church(
+        model, fr, paints=dict(
+            wall=(204, 172, 122), joint=(155, 126, 86), pale=(240, 208, 150),
+            reveal=(128, 109, 78), yard_wall=(230, 196, 140),
+            blue=(82, 146, 158), teal=(116, 186, 168)),
+        chapel=MASONRY | dict(
+            at=[-5.2, 15.7], wide=17.5, deep=31.5, high=25,
+            windows=LIGHT | dict(right=[3], low=8, high=18),
+            windows_west=WEST | dict(goods=["lilac", "yellow", "yellow"]),
+            roof=blue | dict(along="deep", high=15)),
+        nave=MASONRY | dict(at=[0.8, 0.8], wide=19, deep=29.4, high=28.5,
+                            roof=blue | dict(along="deep", high=22)),
+        choir=MASONRY | dict(at=[0, -21.4], wide=14.5, deep=15, high=29,
+                             roof=blue | dict(along="deep", high=16.5)),
+        transept_left=MASONRY | dict(at=[-9.3, -2.3], wide=18.6, deep=15,
+                                     high=27, roof=teal | dict(high=24)),
+        transept=MASONRY | dict(
+            at=[11.9, -5.2], wide=23.7, deep=14.5, high=28,
+            windows=LIGHT | dict(right=1, low=21, high=35),
+            windows_low=LIGHT | dict(front=[20.5], low=13, high=23),
+            roof=teal | dict(high=19)),
+        aisle=MASONRY | dict(
+            at=[10.8, 9.3], wide=11.4, deep=18.6, high=21,
+            windows=LIGHT | dict(right=[4.6, 11.4], low=11, high=19),
+            roof=blue | dict(kind="shed", side="right", high=12)),
+        tower=SQUARE_TOWER | dict(
+            at=[14.5, 22.2], high=54.5,
+            windows=dict(all=1, abreast=2, wide=1.4, low=33, high=50,
+                         paint="louvre"),
+            windows_sill=dict(all=1, wide=4.6, low=26, high=30.5,
+                              paint="brown"),
+            door=dict(front=1, wide=4, high=13, arch=True, paint="wood",
+                      rim="stone")),
+        post=dict(at=[-18, -2.3], foot=50, high=7, wide=0.9, paint="iron"),
+        post_nave=dict(at=[0, -13.5], foot=50, high=6, wide=0.9,
+                       paint="iron"),
+        post_choir=dict(at=[0, -28.5], foot=45, high=6, wide=0.9,
+                        paint="iron"),
+        post_transept=dict(at=[23, -5.2], foot=46, high=6, wide=0.9,
+                           paint="iron"),
+        fir=dict(at=[18.6, -28], high=43, wide=14.5, paint="leaf"),
+        fir_low=dict(at=[[14.5, -26], [-27, 23.7]], high=33, wide=12,
+                     paint="leaf"),
+        bush=dict(at=[[4, 25], [26, -20]], high=12, wide=11, paint="hedge"),
+        shrub=dict(at=[19.5, 7], wide=6, deep=16, high=9),
+        lamps=dict(at=[[22.2, 30], [26.8, -9.8]], high=13))
 
 
 def church_03(model, fr):
     """The dark church: a hall across the front of its nave and a chapel
     before that, two gabled porches on the right side, the tower behind."""
-    wall, slate, light = (112, 92, 68), (88, 80, 92), (140, 128, 118)
-    churchyard(model, fr, (150, 120, 84))
-    coat = bricks(fr, wall)
-    crossing(model, fr, wall, slate, light, (
-        ("p", -0.14, 0.18, -0.61, -0.3, 0.42, 0.7),
-        ("s", -0.16, 0.22, -0.58, -0.28, 0.52, 0.9),
-        ("p", -0.14, 0.24, -0.34, 0.36, 0.45, 0.76),
-        ("p", -0.1, 0.18, 0.36, 0.59, 0.45, 0.7),
-        ("s", 0.0, 0.36, -0.21, 0.03, 0.38, 0.62),
-        ("s", 0.0, 0.43, 0.2, 0.4, 0.42, 0.62)), coat)
-    add_block(model, fr, 0.2, 0.33, -0.3, 0.42, 0.0, 0.36, wall,
-              side_shader=coat)
-    lean_to(model, fr, (0.2, 0.5), (0.35, 0.36), 0.02, 0.22,
-            light, top_shader=slates(along(fr, 0.5, 0, 90), light))
-    stained(model, fr, "p", -0.61, 0.02, 0.2, 0.44,
-            (LAMP_YELLOW, LAMP_GREEN, LAMP_YELLOW, LAMP_RED))
-    lights(model, fr, wall, (
-        ("p", -0.3, 0.29, 0.16, 0.3), ("s", 0.36, -0.09, 0.2, 0.42),
-        ("s", 0.33, -0.22, 0.17, 0.32), ("s", 0.33, 0.08, 0.17, 0.3),
-        ("s", 0.33, 0.17, 0.17, 0.3), ("s", 0.43, 0.3, 0.28, 0.46)))
-    belfry(model, fr, -0.18, 0.31, 0.09, 0.93, wall, 0.58, coat)
-    for s, p, z in ((-0.14, -0.43, 0.9), (0.04, 0.59, 0.7), (0.36, -0.09,
-                                                           0.62)):
-        limb(model, fr, [(s, p, z), (s, p, z + 0.06)], 0.018, wall)
-    leafy(model, fr, -0.46, -0.4, 0.46, r=0.2, colour=(72, 132, 40))
-    leafy(model, fr, 0.44, -0.44, 0.28, r=0.14, colour=(72, 132, 30))
-    hedge(model, fr, 0.36, 0.42, 0.02, 0.4, 0.13, (84, 138, 34))
-    for s, p in ((0.3, -0.56), (0.5, 0.42)):
-        lantern(model, fr, s, p, 0.2)
+    slate, light = dict(eaves=1), dict(paint="light", eaves=1)
+    church(
+        model, fr, paints=dict(
+            wall=(104, 85, 63), joint=(80, 64, 46), pale=(120, 98, 72),
+            reveal=(62, 51, 38), yard_wall=(150, 120, 84),
+            roof=(88, 80, 92), light=(140, 128, 118)),
+        chapel=MASONRY | dict(
+            at=[1, 23.5], wide=16.5, deep=16, high=26.5,
+            windows_west=WEST | dict(goods=["yellow", "red"]),
+            roof=slate | dict(along="deep", high=18)),
+        hall=MASONRY | dict(at=[1.5, 22.2], wide=19.6, deep=15.5, high=33,
+                            roof=light | dict(high=24)),
+        nave=MASONRY | dict(at=[2.6, -0.5], wide=19.6, deep=36, high=28.5,
+                            roof=slate | dict(along="deep", high=20)),
+        choir=MASONRY | dict(at=[2, -24.5], wide=14.5, deep=12, high=28.5,
+                             roof=slate | dict(along="deep", high=16)),
+        transept_front=MASONRY | dict(
+            at=[9.3, 4.6], wide=18.6, deep=12.4, high=24,
+            windows=LIGHT | dict(right=1, low=13, high=27),
+            roof=light | dict(high=15)),
+        transept_back=MASONRY | dict(
+            at=[11.1, -15.5], wide=22.2, deep=10.3, high=26.5,
+            windows=LIGHT | dict(right=1, low=18, high=29),
+            roof=light | dict(high=12.5)),
+        aisle=MASONRY | dict(
+            at=[13.7, -3], wide=6.7, deep=37, high=23,
+            windows=LIGHT | dict(front=[4.6], right=[4, 19.6, 24.3], low=11,
+                                 high=20),
+            roof=light | dict(kind="shed", side="right", high=9)),
+        tower=SQUARE_TOWER | dict(
+            at=[-9.3, -16], high=59,
+            windows=dict(all=1, abreast=2, wide=1.4, low=37, high=53,
+                         paint="louvre")),
+        post=dict(at=[-7.8, 22.2], foot=56, high=5, wide=0.9, paint="wall"),
+        post_choir=dict(at=[2, -30], foot=44, high=5, wide=0.9,
+                        paint="wall"),
+        post_transept=dict(at=[18.3, 4.6], foot=38, high=5, wide=0.9,
+                           paint="wall"),
+        tree=dict(at=[-23.7, 20.6], high=29, wide=20.6, paint="hedge"),
+        tree_low=dict(at=[22.7, 22.7], high=18, wide=14.5, paint="hedge"),
+        shrub=dict(at=[20, -10.8], wide=3, deep=20, high=8),
+        lamps=dict(at=[[15.5, 29], [25.8, -21.7]], high=13))
 
 
 def church_04(model, fr):

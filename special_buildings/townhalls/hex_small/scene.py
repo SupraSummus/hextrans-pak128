@@ -20,17 +20,11 @@ from __future__ import annotations
 import math
 from pathlib import Path
 
-from tools.threed.laid import bricks, slates, stones
-from tools.threed.plot import (
-    arches, gabled, lathe, on_wall, paved)
 from tools.threed.props import (
-    along, bench, pitched, shade)
-from tools.threed.sights import steps
+    along)
 from tools.threed.sites import Site, main, one_tile
 from tools.threed.solids import (
-    Frame, add_block, add_face, add_frustum, add_spheroid)
-from tools.threed.special_colours import WINDOW
-from tools.threed.textures import sheeting
+    Frame, add_face)
 from tools.threed.words import built
 
 TOWNHALLS_DIR = Path(__file__).resolve().parent.parent
@@ -115,62 +109,57 @@ def disc(model, f: Frame, s, z, r, colour):
 def rmax(model, fr: Frame):
     """Orange brick under one green gable, a white portico over the red
     door, topiary on the lawn, cobbles and a red bench down the side."""
-    brick, white, green = (232, 142, 48), (244, 244, 236), (66, 104, 80)
-    red = (186, 24, 24)
-    paved(model, fr, (150, 152, 138), zones=[
-        (-0.52, -0.14, -0.6, -0.39, (126, 158, 64)),
-        (0.2, 0.5, -0.6, -0.39, (126, 158, 64))], laid=stones)
-    s0, s1, p0, p1, eave, ridge = -0.43, 0.46, -0.39, 0.55, 0.72, 0.96
-    add_block(model, fr, s0 - 0.01, s1 + 0.01, p0 - 0.01, p1 + 0.01, 0.0,
-              0.05, (176, 176, 170))
-    add_block(model, fr, s0, s1, p0, p1, 0.0, 0.64, brick,
-              side_shader=bricks(fr, brick))
-    dentils = sheeting(fr, white, pitch=0.035, depth=0.12)
-    gabled(model, fr, s0 - 0.012, s1 + 0.012, p0 - 0.012, p1 + 0.012, eave,
-           ridge, white, green, ridge_on="p", coat=dentils, z0=0.64,
-           over=0.012, tiles=slates)
-
-    def lights(side, wall, at, w, rows, leaves=2):
-        for z0, z1 in rows:
-            on_wall(model, fr, side, wall, at, w, z0, z1, white)
-            leaf = (w - 0.02) / leaves
-            for z2, z3 in ((z0 + 0.02, (z0 + z1) / 2 - 0.008),
-                           ((z0 + z1) / 2 + 0.008, z1 - 0.02)):
-                on_wall(model, fr, side, wall,
-                        [a + (k - (leaves - 1) / 2) * leaf for a in at
-                         for k in range(leaves)], leaf - 0.018, z2, z3,
-                        WINDOW, 0.012)
-    rows, cellar = ((0.18, 0.36), (0.4, 0.58)), (0.05, 0.13)
-    for side, wall, at, w in (("s", s1, (-0.22, 0.1, 0.42), 0.16),
-                              ("back s", s0, (-0.22, 0.1, 0.42), 0.16),
-                              ("back p", p1, (-0.28, 0.02, 0.32), 0.16),
-                              ("p", p0, (-0.32, 0.35), 0.1)):
-        lights(side, wall, at, w, rows, 1 if side == "p" else 2)
-        on_wall(model, fr, side, wall, at, w * 0.6, *cellar, (76, 92, 113))
-    lights("p", p0, (0.03,), 0.1, ((0.44, 0.58),), 1)
-    arches(model, fr, "p", p0, (0.03,), 0.12, 0.39, red, white)
-
-    # The portico: steps between two pedestals, a column on each.
-    a, b = -0.13, 0.19
-    steps(model, along(fr, 0.03, p0, -90), 0.0, 0.225, a, b - 0.06, 0.13,
-          white, n=5)
-    for s in (a, b):
-        add_block(model, fr, s - 0.045, s + 0.045, -0.61, p0, 0.0, 0.13, white)
-        add_frustum(model, fr, s, -0.5, 0.036, 0.032, 0.13, 0.66, white, n=10)
-        add_block(model, fr, s - 0.03, s + 0.03, -0.42, p0, 0.13, 0.66, white)
-    f = along(fr, (a + b) / 2, p0, -90)
-    pitched(model, f, 0.0, 0.15, -0.2, 0.2, 0.73, 0.86, dentils,
-            shade(white, 0.95), z0=0.65, wall_colour=white, over=0.015)
-
-    leaf = (24, 124, 20)
-    for s in (-0.31, 0.34):
-        for z, r in ((0.11, 0.06), (0.21, 0.045)):
-            add_spheroid(model, fr, s, -0.5, z, r, leaf)
-        lathe(model, fr, s, -0.5, [(0.0, 0.012, (150, 90, 40)),
-                                   (0.2, 0.012, (150, 90, 40))], n=5)
-    add_block(model, fr, 0.5, 0.57, -0.24, 0.06, 0.0, 0.08, red,
-              side_shader=bricks(fr, red))
-    bench(model, along(fr, 0.52, 0.32), 0.0, 0.0, colour=red)
+    brick = dict(brick=dict(paint="mortar", share=0.12))
+    sash = dict(wide=7, paint="glass", rim="white", panes=2)
+    # The blocks under a white cornice, or under the gable of the portico.
+    dentils = dict(wide=1, paint="shadow")
+    built(
+        model, fr, facing="left", ground="cobbles", paints=dict(
+            wall=(215, 131, 44), mortar=(176, 104, 40), roof=(66, 104, 80),
+            white=(198, 198, 190), shadow=(158, 158, 152), door=(150, 20, 20),
+            cellar=(76, 92, 113), plinth=(150, 150, 144), leaf=(24, 124, 20),
+            red=(165, 20, 20)),
+        lawn=dict(at=[[-17, 25.5], [18, 25.5]], wide=17, deep=11,
+                  paint=(126, 158, 64)),
+        hall=brick | dict(
+            at=[0.8, -4.1], wide=46, deep=48.5, high=46, storeys=2, storey=14,
+            plinth=11.5, stripe=dict(low=-12, high=-9, floors="ground",
+                                     paint="plinth"),
+            windows=sash | dict(sides=3, back=3, low=1, high=10.5),
+            windows_front=sash | dict(front=[5.7, 40.3], wide=4, panes=1,
+                                      low=1, high=10.5),
+            windows_door=sash | dict(front=[23.7], wide=4, panes=1, low=3,
+                                     high=10.5, floors="top"),
+            windows_cellar=dict(sides=3, back=3, front=[5.7, 40.3], wide=5,
+                                low=-8, high=-3, floors="ground",
+                                paint="cellar"),
+            door=dict(front=[23.7], wide=5, low=-4, high=13, arch=True,
+                      paint="door", rim="white"),
+            stripe_frieze=dict(low=15.5, floors="top", paint="white"),
+            windows_dentils=dentils | dict(all=20, low=16, high=18,
+                                           floors="top"),
+            gable=dict(paint="white"),
+            roof=dict(along="deep", high=15)),
+        steps=dict(at=[0, 26], wide=12, deep=11, high=8, paint="white"),
+        block=dict(at=[[-6.7, 25.8], [9.8, 25.8]], wide=4.6, deep=11.4, high=8,
+                   paint="white"),
+        turned=dict(at=[[-6.7, 25.8], [9.8, 25.8]], foot=8,
+                    profile=[[3.7, 0], [3.3, 34]], paint="white"),
+        post=dict(at=[[-6.7, 21], [9.8, 21]], foot=8, wide=3, high=34,
+                  paint="white"),
+        portico=dict(
+            at=[1.5, 24], wide=20.6, deep=8, foot=42, high=5, paint="white",
+            windows=dentils | dict(front=9, low=2, high=4),
+            roof=dict(along="deep", high=8, eaves=0.8, paint="white")),
+        ball=dict(at=[[-16, 25.8], [17.5, 25.8]], foot=3.5, wide=6,
+                  paint="leaf"),
+        ball_top=dict(at=[[-16, 25.8], [17.5, 25.8]], foot=11, wide=4.6,
+                      paint="leaf"),
+        post_tree=dict(at=[[-16, 25.8], [17.5, 25.8]], wide=1, high=11,
+                       paint="wood"),
+        wall=dict(kind="block", at=[27.6, 4.6], wide=3.6, deep=15.5, high=5,
+                  laid="bricks", paint="red"),
+        bench=dict(at=[27, -16.5], wide=8.3, facing="right", paint="red"))
 
 
 SITES = {name: Site(stem, (1, 1), one_tile(draw), winter=winter)
