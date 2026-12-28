@@ -75,20 +75,20 @@ ours have a frame and a plain wall between.
 Next move: panels and garlands under the sills,
 once a third house or a landmark needs them too.
 
-**Some landmarks are plainer than the city houses beside them.**
-Between the windows of `OLD_HOUSE_0`, `MANOR_0`, `ABBYS_0`
-and the town hall `02_CITYdesert`
-pak128 drew pillars, sills, bricks and dormers; ours are flat walls.
-`cityhouses/bodies.py` has words for all of these,
-but it draws houses on a plot of its own.
-Next move: build the walls of `OLD_HOUSE_0` from `bodies.py`,
-and if that reads well, the others.
+**Some landmarks still paint their walls by hand.**
+Eight draw them with the words of the city houses (`tools/threed/words.py`),
+`RADIO_TOWER_0`, `SMALL_MANOR`, `HOUSE_RUINS_0`, the churches
+and the other town halls with shaders and plates of their own.
+They read well, so a move is for the code's sake and not for the picture's.
+Next move: when one of them is changed anyway,
+build its walls with `words.built`,
+and drop from `plot.py` and `sights.py` what nothing calls then.
 
 **The thin parts of the houses have thirty thicknesses.**
 A `post`, `beam` or `panel` in `cityhouses/specs/` is
 anything from 0.2 to 2.8 px thick, most of them 0.6, 0.8, 1.2 or 1.4,
 measured one by one.
-Next move: let `named.block` know a thin, a usual and a stout one,
+Next move: let `words.block` know a thin, a usual and a stout one,
 leave the number out where one of them does,
 and look at the 200 or so parts this moves.
 

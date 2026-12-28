@@ -7,17 +7,17 @@ import math
 import numpy as np
 
 from tools.threed.laid import (
-    blocks, bricks, hipped, slates, slope, stones, tiles)
+    blocks, bricks, hipped, slates, stones)
 from tools.threed.panes import SomeLit
 from tools.threed.plot import (
     COBBLE, CORNERS, DARK_STONE, GOLD, LEAF, PLOT, RED, TRUNK, WHITE, arches,
     bays, bed_square, cobbled, gabled, lathe, limb, loft, on_wall, palings,
-    paved, plate, polished, pyramid, railing, rod, sashes, slab, spire, viewer)
+    paved, plate, polished, pyramid, railing, rod, slab, spire, viewer)
 from tools.threed.props import (
     along, fir, hedge, lantern, leafy, lean_to, palm, pitched, rect, shade,
     shrub)
 from tools.threed.shaders import everywhere, speckle_shader
-from tools.threed.sights import arch_curve, arch_door, archway, crenels, cross
+from tools.threed.sights import arch_curve, arch_door, archway, cross
 from tools.threed.snow import Swept, kept_clear, patched
 from tools.threed.solids import (
     Frame, add_block, add_face, add_frustum, add_post, add_prism, add_roof,
@@ -27,6 +27,7 @@ from tools.threed.special_colours import (
 from tools.threed.textures import (
     flowers, foliage, render_coat, sheeting, streaked, trail, windows, yard)
 from tools.threed.trees import poplar, tree
+from tools.threed.words import built
 
 from .parts import plan
 
@@ -450,16 +451,36 @@ def st_benedict(model, fr):
     wall, copper = (240, 186, 104), (50, 104, 72)
     brick = (190, 112, 92)
     pale, glass = (252, 222, 160), (132, 128, 176)
-    paved(model, fr, COBBLE, laid=stones)
-    sandstone = bricks(fr, wall)
-    fill = windows(fr, sandstone, glass, pale, t=0.17, z=0.3, w=0.2, h=0.5)
-    gabled(model, fr, -0.42, 0.08, -0.58, 0.5, 0.82, 1.08, wall, copper,
-           ridge_on="p", coat=fill, tiles=tiles)
-    gabled(model, fr, -0.5, 0.52, -0.24, 0.32, 0.76, 0.99, wall, copper,
-           coat=fill, tiles=tiles)
-    add_block(model, fr, 0.0, 0.46, -0.46, 0.0, 0.0, 0.6, wall,
-              side_shader=fill)
-    add_roof(model, fr, 0.0, 0.49, -0.49, -0.2, 0.6, 0.86, 0.02, copper)
+    hall = dict(paint="wall", brick=dict(paint="mortar", share=0.06),
+                corners=dict(wide=1.5, paint="pale"))
+    slits = dict(wide=2.5, arch=True, paint="stained", rim="pale")
+    green = dict(laid="tiles", eaves=1.5)
+    built(
+        model, fr, facing="left", ground="cobbles", paints=dict(
+            wall=(222, 172, 98), mortar=(190, 138, 74), pale=(244, 212, 150),
+            roof=(58, 112, 78), stained=(125, 122, 170), red=(180, 28, 30)),
+        transept=hall | dict(
+            at=[-9, 2], wide=26, deep=56, high=52,
+            windows=slits | dict(front=[4, 22], right=[4], back=2, left=4,
+                                 low=28, high=40),
+            windows_low=slits | dict(front=[7, 19], back=2, left=4, wide=1.5,
+                                     abreast=2, low=6, high=15),
+            roof=green | dict(along="deep", high=17)),
+        nave=hall | dict(
+            at=[0.5, -2], wide=53, deep=29, high=48,
+            windows=slits | dict(back=4, left=2, right=[5, 24], low=28,
+                                 high=40),
+            door=dict(right=[7.5, 14.5, 21.5], wide=5, high=20, arch=True,
+                      paint="red", rim="pale", deep=1),
+            roof=green | dict(high=15)),
+        aisle=hall | dict(
+            at=[12, 12], wide=24, deep=24, high=38,
+            windows=slits | dict(front=[7, 17], low=5, high=33),
+            roof=green | dict(kind="shed", side="front", high=19)),
+        tower=hall | dict(
+            at=[[25, 16.5], [25, -20.5]], wide=8.5, deep=8.5, high=55,
+            windows=slits | dict(all=1, low=8, high=19),
+            windows_high=slits | dict(all=1, low=30, high=44)))
     for side, c, at in (("p", -0.58, -0.17), ("s", 0.52, 0.04)):
         f = Frame(fr.v if side == "s" else fr.u, origin=fr.world(
             *((c + 0.012, at) if side == "s" else (at, c - 0.012)), 0)[:2])
@@ -471,13 +492,9 @@ def st_benedict(model, fr):
                 add_face(model, [pts[0], pts[i], pts[i + 1],
                                  pts[min(i + 2, 11)]], colour,
                          outward=fr.world(0, 0, 0.6))
-    arches(model, fr, "s", 0.52, (-0.12, 0.04, 0.2), 0.1, 0.33, (190, 24, 26),
-           pale)
     for p, h in ((-0.32, 1.2), (0.4, 1.32)):
-        add_block(model, fr, 0.4, 0.56, p - 0.08, p + 0.08, 0.0, 0.86, wall,
-                  side_shader=fill)
         lathe(model, fr, 0.48, p, [
-            (0.86, 0.1, pale), (0.9, 0.065, wall), (h, 0.065, pale),
+            (0.86, 0.1, pale), (0.9, 0.05, (96, 70, 50)), (h, 0.05, pale),
             (h, 0.09, pale), (h + 0.04, 0.09, pale)], n=8)
         for k in range(8):
             a = math.pi * k / 4
@@ -748,20 +765,17 @@ def justice(model, fr):
                        (1.19, 0.085, 0.05, pale)):
         add_post(model, fr, 0.0, 0.0, w + d, z, z + h, c)
     pyramid(model, fr, 0.0, 0.0, ((1.24, w + 0.04), (1.32, 0.12)), blue)
-    copper, shadow = (196, 122, 106), (100, 60, 62)
-    lathe(model, fr, 0.0, 0.0, [
-        (1.24, 0.165, shadow), (1.52, 0.165, shadow), (1.52, 0.18, copper),
-        (1.6, 0.15, copper), (1.7, 0.095, copper), (1.95, 0.0, copper)],
-        n=16)
+    built(model, fr, facing="left", paints=dict(
+        copper=(188, 118, 102), shadow=(70, 45, 52)),
+        lantern=dict(
+            wide=17, deep=17, foot=78, high=20, paint="copper",
+            cut={"front left": 5, "front right": 5,
+                 "back right": 5, "back left": 5},
+            windows=dict(all=1, wide=4, low=2, high=16, paint="shadow",
+                         arch=True),
+            roof=dict(kind="hip", slope=[[4, 9], [9, 27]], paint="copper",
+                      eaves=1)))
     f = viewer(fr)
-    for k in range(8):          # ribs from the foot up to the spire
-        a = math.pi * k / 4
-        limb(model, f, [(r * math.cos(a), r * math.sin(a), z) for r, z in
-                        ((0.17, 1.26), (0.175, 1.54),
-                         (0.125, 1.65))], 0.045, copper)
-        g = along(f, 0.0, 0.0, 22.5 + 45 * k)
-        arches(model, g, "s", 0.165, (0.0,), 0.03, 1.42, WINDOW,
-               (150, 90, 86), z0=1.26)
     limb(model, f, [(0.0, 0.0, 1.9), (0.0, 0.0, 2.2)], 0.016, brown)
     for z in (2.06, 2.21):
         cross(model, f, 0.0, 0.0, z, 0.09, brown, w=0.016)
@@ -886,69 +900,57 @@ def old_gate(model, fr):
 def old_house(model, fr):
     """Yellow town houses on an arcade, battlements round two steep red
     roofs, an oriel on the corner; a grey house joins the right."""
-    yellow, orange = (330, 304, 112), (290, 206, 88)
-    red, rose = (78, 48, 46), (206, 76, 88)
-    grey, pale = (128, 120, 122), (226, 196, 130)
-    paved(model, fr, COBBLE, laid=stones)
-    s0, s1, p0, p1, h = -0.36, 0.47, -0.46, 0.07, 0.82
-    add_block(model, fr, s0, s1, p1, 0.38, 0.0, 0.9, grey,
-              side_shader=blocks(fr, grey))
-    add_block(model, fr, s0, s1, p0, p1, 0.0, h, yellow)
-    for z in (0.26, 0.5, 0.73):
-        add_block(model, fr, s0 - 0.01, s1 + 0.01, p0 - 0.01, p1, z - 0.012, z,
-                  (140, 116, 84))
-    add_block(model, fr, s0 - 0.012, s1 + 0.012, p0 - 0.012, p1, 0.0, 0.24,
-              orange, side_shader=bricks(fr, orange))
-    shadow, reveal = (74, 66, 58), (126, 112, 90)
-    arches(model, fr, "p", p0 - 0.012, (-0.23, 0.0, 0.23), 0.13, 0.21, shadow,
-           reveal)
-    arches(model, fr, "s", s1 + 0.012, (-0.16,), 0.26, 0.23, (62, 62, 58),
-           reveal)
-    arches(model, fr, "s", s1, (0.23,), 0.17, 0.25, (62, 58, 58), grey)
-    glass, brown = (84, 62, 66), (206, 116, 72)
-    # Windows as they fell in the old walls: `(side, wall, at, z, frame)`.
-    for side, c, at, z, rim in (
-            ("p", p0, (-0.29, -0.17, -0.04, 0.09, 0.19), 0.31, brown),
-            ("p", p0, (-0.3, -0.2, -0.08, 0.05, 0.13, 0.25), 0.55, pale),
-            ("s", s1, (-0.32, -0.2), 0.31, brown),
-            ("s", s1, (-0.33, -0.23), 0.55, pale)):
-        sashes(model, fr, side, c, at, 0.07, z, 0.13, cols=2, rows=2,
-               glass=glass, frame=rim)
-    for z in (0.34, 0.54, 0.74):
-        on_wall(model, fr, "s", s1, (0.14, 0.23, 0.32), 0.05, z, z + 0.12,
-                (88, 82, 84))
-    # Merlons under caps of tile.
-    crenels(model, fr, s0, s1, p0, p1, h, yellow, h=0.08, t=0.03, pitch=0.17)
-    crenels(model, fr, s0, s1, p0, p1, h + 0.08, rose, h=0.02, t=0.035,
-            pitch=0.17)
-    crenels(model, fr, s0, s1, p1, 0.38, 0.9, grey, h=0.05, t=0.03,
-            pitch=0.12)
-    for a, b, ridge in ((-0.26, 0.07, 1.27), (0.08, 0.42, 1.21)):
-        c, q0, q1 = (a + b) / 2, p0 + 0.07, p1
-        front, back = -0.28, 0.02       # the ends of the ridge
-        for face, colour in (
-                (((a, q0, h), (b, q0, h), (c, front, ridge)), rose),
-                (((b, q0, h), (b, q1, h), (c, back, ridge),
-                  (c, front, ridge)), red),
-                (((a, q1, h), (a, q0, h), (c, front, ridge),
-                  (c, back, ridge)), red),
-                (((b, q1, h), (a, q1, h), (c, back, ridge)), red)):
-            slope(model, [fr.world(*q) for q in face], colour, tiles,
-                  inside=fr.world(c, -0.15, h - 0.1))
-    gabled(model, fr, s0 + 0.05, s1 - 0.05, p1 + 0.03, 0.36, 0.84, 0.98,
-           grey, (170, 134, 100), z0=0.8)
-    for s, p, top, c in ((-0.26, -0.05, 1.22, yellow),
-                         (-0.12, 0.06, 1.13, yellow),
-                         (0.06, -0.14, 1.12, yellow), (0.2, 0.08, 1.12, grey)):
-        add_post(model, fr, s, p, 0.03, 0.86, top, c)
-        add_post(model, fr, s, p, 0.04, top, top + 0.05, (164, 158, 156))
-    lathe(model, fr, s1, p0, [
-        (0.0, 0.05, orange), (0.14, 0.05, yellow), (0.2, 0.085, yellow),
-        (0.6, 0.085, rose), (0.6, 0.11, rose), (0.78, 0.0, rose)], n=8)
-    f = viewer(fr, s1, p0)
-    for z in (0.26, 0.46):
-        on_wall(model, f, "s", 0.079, (-0.03, 0.03), 0.045, z, z + 0.11,
-                (120, 80, 64), 0.01)
+    built(model, fr, facing="left", ground="cobbles", paints=dict(
+        yellow=(250, 225, 70), orange=(225, 160, 70), mortar=(170, 110, 50),
+        roof=(84, 50, 48), tile=(206, 76, 88), tan=(170, 134, 100),
+        stone=(135, 125, 115),
+        grey=(118, 112, 114), soot=(92, 87, 90), brown=(165, 95, 60),
+        glass=(70, 45, 55), shadow=(70, 62, 55)),
+        arcade=dict(
+            at=[2, 13], wide=42, deep=28, high=28, paint="orange",
+            brick=dict(paint="mortar", share=0.2),
+            door=dict(front=[8, 20, 32], wide=8, high=19, arch=True,
+                      deep=3, rim="stone", paint="shadow"),
+            door_wide=dict(right=[15], wide=17, high=24, arch=True, deep=3,
+                           rim="stone", paint="shadow")),
+        house=dict(
+            at=[2, 13], wide=42, deep=28, on="arcade", storeys=2, storey=15,
+            paint="yellow", deck="soot",
+            stripe=dict(paint="stone", low=0, high=1),
+            windows=dict(front=[8, 20, 32], right=[15], abreast=2, wide=2,
+                         low=4, high=12, rim="brown"),
+            chimney=dict(at=[[-19, -9], [0, -6], [0, -13]], high=22, wide=4,
+                         paint="yellow")),
+        cap=dict(kind="block", at=[[-17, 4], [2, 7], [2, 0]], foot=79, wide=5,
+                 high=2, paint="stone"),
+        roofs=dict(at=[[-9, 13], [12, 13]], wide=20, deep=26, high=0,
+                   on="house", roof=dict(
+                       kind="hip", gables=["back"], high=25, eaves=0,
+                       ends="tile", laid="tiles")),
+        oriel=dict(
+            at=[23, 26], askew=45, wide=7.5, foot=14, storeys=2, storey=15,
+            paint="yellow", stripe=dict(paint="stone", low=0, high=1),
+            windows=dict(all=1, wide=4, low=4, high=12, rim="brown"),
+            roof=dict(kind="hip", high=9, paint="tile")),
+        neighbour=dict(
+            at=[2, -10], wide=42, deep=17, storeys=4, storey=14, paint="grey",
+            windows=dict(right=3, wide=2, low=3, high=11, paint="shadow",
+                         rim="soot", floors="upper"),
+            door=dict(right=1, wide=9, high=16, arch=True, deep=2,
+                      paint="shadow", rim="stone"),
+            roof=dict(high=9, eaves=0, paint="tan")),
+        gable_steps=dict(
+            at=[[22, -5], [22, -15]], wide=2, deep=5, foot=56, high=4,
+            paint="grey", roof=dict(kind="flat", eaves=0, high=1,
+                                    paint="tile")),
+        gable_top=dict(
+            at=[22, -10], wide=2, deep=5, foot=56, high=9, paint="grey",
+            roof=dict(kind="flat", eaves=0, high=1, paint="tile")),
+        merlons=dict(
+            at=[[-16.5, 26], [-7, 26], [2, 26], [11, 26], [20.5, 26],
+                [20.5, 14], [20.5, 3]],
+            wide=6, deep=2, high=6, on="house", paint="yellow",
+            roof=dict(kind="flat", eaves=0, high=1, paint="tile")))
 
 
 def clock_tower(model, fr):

@@ -668,7 +668,8 @@ class Dormers:
 class Roof:
     """`line`, `(in, up)` from the eaves, on all walls but the `gables`, flat
     over its end; `clips`, `(gable, h)`, hip one from `h` over the eaves on;
-    `trim` and `verge` the colours of its hips and gables; `rafters`
+    `trim` and `verge` the colours of its hips and gables; `ends` the walls
+    under a slope of another colour, and that; `rafters`
     `(pitch, colour under them)` for the bare timbers; `windows`, `glazed`
     with what a dict has for the wall."""
     line: list
@@ -680,23 +681,25 @@ class Roof:
     rafters: tuple = None
     trim: tuple = None
     verge: tuple = None
+    ends: tuple = ((), None)
     dormers: Dormers = None
     windows: tuple = None
 
     def draw(self, body: Body, plan) -> None:
         ring = grown(plan, self.eaves)
         sides = walls_of(ring)
-        slopes = [w for i, w in enumerate(sides) if i not in self.gables]
+        slopes = {w: i for i, w in enumerate(sides) if i not in self.gables}
         line = [(d, body.top + up) for d, up in self.line]
         ds, hs = zip(*line)
         # A hip over a gable is the slope of a wall further out.
-        slopes += [sides[i].moved(float(np.interp(body.top + up, hs, ds)))
-                   for i, up in self.clips]
+        slopes |= {sides[i].moved(float(np.interp(body.top + up, hs, ds))): i
+                   for i, up in self.clips}
         low = body.middle, body.top - 9
-        for w in slopes:
+        for w, i in slopes.items():
+            colour = self.ends[1] if i in self.ends[0] else self.colour
             along = Frame([y - x for x, y in zip(
                 body.at(w.c, 0), body.at(w.d, 0))][:2], body.at(w.c, 0)[:2])
-            tiles = self.tiles(along)
+            tiles = self.tiles(along, colour)
             if self.windows and w in sides:
                 at, *panes = self.windows
                 tiles = glazed(tiles, along, at.get(sides.index(w), ()),
@@ -710,7 +713,7 @@ class Roof:
                            lambda q: d1 - w.depth(q))
                 if len(part) > 2:
                     body.face([(q, h0 + (h1 - h0) * (w.depth(q) - d0)
-                                / (d1 - d0)) for q in part], self.colour,
+                                / (d1 - d0)) for q in part], colour,
                               low, tiles)
         flat = ring
         for w in slopes:
@@ -1030,12 +1033,13 @@ def flat(body: Body, kind, paint, *, eaves=None, high=2, trim=None):
 
 def sloping(body: Body, kind, paint, *, eaves=1.5, high=None, slope=None,
             along="wide", side=None, gables=None, clip=0.5, laid="slates",
-            rafters=None, under=None, trim=None, dormers=None,
-            windows=None):
+            rafters=None, under=None, trim=None, ends=None,
+            dormers=None, windows=None):
     """It bends at each `[in, up]` of its `slope`, if one is given, and is
     flat over the last.  `gables` are the walls that go up to it, if not those
     one expects.  It is `laid` with one of the `ROOFS`, or bare `rafters` so far
-    apart with a paint `under` them."""
+    apart with a paint `under` them.  The slopes over the `ends` of a hip or a
+    half-hip may have a paint of their own."""
     across = along == "wide"
     if kind == "shed":
         own = [q for q in body.sides if q != side]
@@ -1058,6 +1062,9 @@ def sloping(body: Body, kind, paint, *, eaves=1.5, high=None, slope=None,
         out.rafters = rafters, under and body.plot.paint(under)
     if trim:
         setattr(out, "verge" if gables else "trim", body.colour(trim))
+    if ends:
+        short = own or ROWS["sides" if body.wide > body.deep else "faces"]
+        out.ends = [body.sides.index(q) for q in short], body.plot.paint(ends)
     if dormers:
         out.dormers = windowed(body, eaves, **dormers)
     if windows:
