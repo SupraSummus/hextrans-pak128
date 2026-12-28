@@ -115,7 +115,7 @@ windows.rim = "brown"
 windows.reveal = "black"
 door_barn = {faces = 1, wide = 17, high = 15, paint = "brown", panes = 2, posts = "wall"}
 door = {sides = 1, wide = 7, high = 14, paint = "brown"}
-roof = {kind = "gable", along = "deep", high = 10, laid = "sheets"}
+roof = {along = "deep", high = 10, laid = "sheets"}
 
 [IND_00_06]
 ground = "cobbles"
@@ -201,7 +201,7 @@ plinth = 3
 windows = {all = 3, wide = 5, low = 5, high = 13, rim = "frame", paint = "grey"}
 door = {front = [27], wide = 7, high = 13, paint = "frame"}
 door_door_garage = {right = [20], wide = 15, high = 14, paint = "slabs"}
-roof = {kind = "gable", along = "deep", high = 11, dormers = {right = 1, wide = 7, high = 7}}
+roof = {along = "deep", high = 11, dormers = {right = 1, wide = 7, high = 7}}
 
 [IND_00_13.sign]
 side = "right"
@@ -220,7 +220,7 @@ like = "COM_01_29"
 storeys = 2
 windows = {left = 5, back = 5, front = [4, 12, 28, 37]}
 door = {wide = 7, high = 15}
-vents_stacks = {at = [[-9, -10], [-3, -10], [3, -10]], wide = 3, high = 28, paint = "stone"}
+vents_stacks = {at = [[-9, -10], [-3, -10], [3, -10]], high = 28, paint = "stone"}
 vents_aerial = {high = 17}
 stain = {}
 
@@ -230,7 +230,7 @@ wall = {at = [2, 1], wide = 60, high = 11, paint = "fence", gate = ["right", -8]
 stack = {kind = "chimney", at = [-11, -21], wide = 6, high = 77, paint = "wine"}
 tree = {at = [-19, -19], high = 30, paint = "lime"}
 tram = {kind = "block", at = [0, 16], wide = 54, deep = 6, foot = 2, high = 9, paint = "yellow"}
-wing = {at = [3, -21], wide = 57, deep = 12, high = 13, roof = {kind = "gable", high = 8, laid = "shingles"}}
+wing = {at = [3, -21], wide = 57, deep = 12, high = 13, roof = {high = 8, laid = "shingles"}}
 
 [IND_00_15.paints]
 wall = [160, 58, 50]
@@ -256,10 +256,10 @@ at = [2, -3]
 wide = 56
 deep = 21
 high = 19
-windows = {faces = 8, wide = 4, low = 2, high = 16, arch = true, rim = "trim"}
+windows = {faces = 8, low = 2, high = 16, arch = true, rim = "trim"}
 door = {sides = 1, wide = 9, high = 16, paint = "black", rim = "trim"}
 windows_attic = {sides = 1, wide = 5, low = 23, high = 29, rim = "trim"}
-roof = {kind = "gable", high = 14, laid = "shingles"}
+roof = {high = 14, laid = "shingles"}
 chimney = {at = [0, 0], wide = 36, deep = 3, high = 15, paint = "iron"}
 
 [IND_00_16]
@@ -303,7 +303,7 @@ like = "house"
 at = [11, -17]
 wide = 38
 deep = 22
-windows = {front = [7, 19], sides = 2, right = 2, back = 2, reveal = "black"}
+windows = {front = [7, 19], sides = 2, right = 2, back = 2}
 windows_top.front = [32]
 windows_top.wide = 6
 windows_top.low = 7
@@ -345,9 +345,9 @@ storeys = 2
 storey = 17.5
 deck = "deck"
 brick = {paint = "mortar", share = 0.3}
-windows = {faces = [6, 18, 29, 40], sides = 3, low = 6, high = 14, paint = "glass", rim = "rim", panes = 2, posts = "black"}
+windows = {faces = [6, 18, 29, 40], sides = 3, low = 6, high = 14, rim = "rim", panes = 2, posts = "black"}
 door = {front = [29], wide = 5, high = 14, paint = "iron", rim = "rim"}
-parapet = {paint = "wall", high = 2}
+parapet = {paint = "wall"}
 
 [IND_00_17.piping]
 at = [4, 11]
@@ -381,9 +381,9 @@ deep = 64
 high = 22
 deck = "beam"
 pilasters = {sides = 6, faces = 4, wide = 2, paint = "beam"}
-windows = {faces = 3, sides = 5, wide = 3, low = 4, high = 10, reveal = "black"}
+windows = {faces = 3, sides = 5, wide = 3, high = 10, reveal = "black"}
 stripe = {low = 12, high = 14, paint = "beam"}
-ledge = {low = 20, high = 2, paint = "beam"}
+ledge = {low = 20, paint = "beam"}
 
 [IND_00_20.upper]
 at = [11, 0]
@@ -393,10 +393,9 @@ high = 12
 on = "house"
 deck = "beam"
 windows = {faces = 3, sides = 5, wide = 3, low = 2, high = 7, reveal = "black"}
-ledge = {low = 10, high = 2, paint = "beam"}
+ledge = {low = 10, paint = "beam"}
 
 [IND_00_20.top]
-kind = "body"
 at = [11, 0]
 wide = 37
 deep = 60
@@ -408,7 +407,6 @@ vents = {at = [[0, -8], [0, 9]], wide = 20, deep = 7, high = 1, paint = "skyligh
 vents_dark.at = [
     [-15, -14], [14, -14], [-15, -4], [14, -4], [-15, 5], [14, 5], [-15, 15], [14, 15],
 ]
-vents_dark.wide = 3
 vents_dark.high = 2
 vents_dark.paint = "dark"
 
@@ -449,8 +447,8 @@ storeys = 2
 storey = 17.5
 deck = "deck"
 brick = {paint = "mortar", share = 0.3}
-windows = {faces = 2, sides = 3, low = 6, high = 12, paint = "glass", rim = "rim", panes = 2, posts = "black"}
-parapet = {paint = "wall", high = 2}
+windows = {faces = 2, sides = 3, low = 6, high = 12, rim = "rim", panes = 2, posts = "black"}
+parapet = {paint = "wall"}
 
 [IND_00_21.silo]
 at = [[-22, -22], [-5, -21], [12, -21]]
@@ -505,7 +503,7 @@ windows_attic = {sides = [9, 12], wide = 2, low = 17, high = 22, reveal = "black
 windows.reveal = "black"
 door = {sides = 1, wide = 7, high = 12, paint = "dark"}
 stripe = {low = 14, high = 15, paint = "beam"}
-roof = {kind = "gable", high = 9, eaves = 3}
+roof = {high = 9, eaves = 3}
 
 [IND_00_24.wing]
 at = [-17, 9]
@@ -519,7 +517,7 @@ windows.low = 0
 windows.high = 13
 windows.paint = "dark"
 windows.arch = true
-roof = {kind = "gable", along = "deep", high = 4, eaves = 2}
+roof = {along = "deep", high = 4, eaves = 2}
 
 [IND_00_25]
 like = "IND_00_24"
@@ -556,7 +554,6 @@ paint = "iron"
 [IND_00_28.pipe]
 kind = "piping"
 at = [-30, -13]
-foot = 0
 ends = [[-30, -13, 36], [-4, -13, 36]]
 wide = 2.5
 paint = "iron"

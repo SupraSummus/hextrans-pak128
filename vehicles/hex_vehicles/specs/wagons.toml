@@ -10,9 +10,9 @@ wide = 10
 paints = {brown = [66, 34, 18], floor = [56, 56, 56], box = [104, 60, 38], top = [130, 80, 50], word = [170, 164, 156]}
 wear = 0.05
 bogies = {at = [-13, 19], long = 10, open = true}
-frame = {low = 3, high = 4.6, paint = "brown", ribs = {n = 8, wide = 1, low = 3, high = 5}, hood = {paint = "floor", from = -18, to = 26, n = 7, wide = 5, share = 0.6}}
+frame = {low = 3, high = 4.6, paint = "brown", ribs = {n = 8, wide = 1}, hood = {paint = "floor", from = -18, to = 26, n = 7, wide = 5, share = 0.6}}
 sill = {from = -4, to = 9, wide = 9.5, low = 1, high = 3, paint = "brown"}
-load = {from = -17, to = 24, low = 4.6, high = 12.6, paint = "box", roof = "top", ribs = {n = 2, wide = 1, low = 5, paint = "brown"}, word = {paint = "word", text = "TRANS", at = 2.5, low = 6}}
+load = {from = -17, to = 24, low = 4.6, high = 12.6, paint = "box", roof = "top", ribs = {n = 2, wide = 1, low = 5, paint = "brown"}, word = {text = "TRANS", at = 2.5, low = 6}}
 
 [Goods_waggon_4]
 like = "Goods_waggon_3"
@@ -34,14 +34,14 @@ load.hood = {n = 11, wide = 1, paint = "rib"}
 like = "Goods_waggon_4"
 paints = {box = [232, 229, 223], top = [250, 250, 250], rib = [222, 220, 216], word = [160, 52, 56], low = [100, 98, 95]}
 load.hood = {n = 11, wide = 1, paint = "rib"}
-load.stripe = {paint = "low", low = 4.6, high = 8}
+load.stripe = {paint = "low", high = 8}
 load.word.text = "COSCO"
 
 [RVg_2000_container_car]
 like = "RVg_1994_container_car"
 paints = {box = [84, 83, 80], top = [110, 108, 105], rib = [74, 73, 70], low = [212, 210, 204], streak = [214, 146, 20]}
 load.hood = false
-load.stripe_streak = {paint = "streak", from = -14, to = 20, low = [9.6, 6.4, 5.4], high = [10.2, 8.4, 6.6]}
+load.stripe_streak = {from = -14, to = 20, low = [9.6, 6.4, 5.4], high = [10.2, 8.4, 6.6]}
 load.word = false
 
 [RVg_2006_container_car]
@@ -67,7 +67,7 @@ load_cars = {kind = "cars", at = [-8, 14.4], long = 19, wide = 13, low = 4.6, pa
 from = -19
 to = 26
 wide = 11
-paints = {plate = [216, 216, 216], edge = [152, 152, 152], stake = "blue 3", wood = [206, 160, 60]}
+paints = {plate = [216, 216, 216], edge = [152, 152, 152], stake = "blue 3"}
 bogies = {at = [-14.5, 18.5], long = 8}
 frame = {wide = 10, low = 0, high = 3, paint = "black"}
 floor = {wide = 11, low = 3, high = 4, paint = "edge", deck = "plate"}
@@ -98,17 +98,17 @@ floor = {paint = "stake", deck = "slab"}
 stakes = {at = [-18.5, 25.5], high = 5}
 load_back = false
 load_front = false
-load = {from = -17.4, to = 24.4, wide = 10.6, low = 4, high = 11, arch = 6, paint = "slab", ribs = {n = 8, wide = 0.8, paint = "joint"}, screen = {wide = 3, low = 4, high = 7.6, paint = "stake"}}
+load = {from = -17.4, to = 24.4, wide = 10.6, low = 4, high = 11, arch = 6, paint = "slab", ribs = {n = 8, wide = 0.8, paint = "joint"}, screen = {wide = 3, high = 7.6, paint = "stake"}}
 
 [Big_Bretterwagen]
 from = -19
 to = 27
 wide = 10
-paints = {deck = [98, 97, 93], rib = [140, 138, 134], frame = [44, 44, 44], wood = [134, 103, 58], gap = [92, 70, 40], hub = [72, 72, 72]}
+paints = {deck = [98, 97, 93], rib = [140, 138, 134], frame = [44, 44, 44], wood = [134, 103, 58], gap = [92, 70, 40]}
 wear = 0.1
 bogies = {at = [-13.4, 20.4], long = 11, open = true}
-frame = {low = 3, high = 4.4, paint = "frame"}
-deck = {low = 4.4, high = 5.6, paint = "deck", ribs = {n = 9, wide = 1.4, paint = "rib"}, hood = {paint = "rib", n = 9, wide = 1.4}}
+frame = {low = 3, high = 4.4}
+deck = {low = 4.4, high = 5.6, ribs = {n = 9, wide = 1.4, paint = "rib"}, hood = {paint = "rib", n = 9, wide = 1.4}}
 load_stakes = {kind = "posts", n = 7, apart = 11, low = 4, high = 10, paint = "rib"}
 load = {from = -18.4, to = 26, wide = 9.6, low = 5.6, high = 11.4, paint = "wood", stripe = {paint = "gap", low = 7, high = 8}, stripe_top = {paint = "gap", low = 9, high = 10}, ribs = {at = [-11.4, 4, 19.4], wide = 1, paint = "frame"}, hood = {at = [-11.4, 4, 19.4], wide = 1, paint = "gap"}}
 
@@ -165,7 +165,7 @@ wide = 11
 paints = {plate = [150, 151, 146], frame = [66, 64, 62], rail = [40, 40, 40], steel = [150, 151, 145], core = [116, 116, 111], rust = [142, 76, 48]}
 wear = 0.06
 bogies = {at = [-11, 18], long = 14, open = true}
-frame = {from = -19, to = 26, low = 2, high = 4, paint = "frame", deck = "plate"}
+frame = {from = -19, to = 26, low = 2, high = 4, deck = "plate"}
 ends = {kind = "posts", at = [-18.5, 25.5], apart = 8, low = 4, high = 7.4, paint = "rail"}
 buffer = {from = 26, to = 28, wide = 8, low = 2.4, high = 4, paint = "frame"}
 load = {kind = "coils", at = [-7, 16], thick = 7.4, wide = 6, low = 4, paint = "steel", core = "core"}
@@ -175,7 +175,7 @@ load_wedges = {kind = "posts", at = [-11, -3, 12, 20], apart = 7.6, low = 4, hig
 like = "Stahlwagen"
 paints = {steel = [178, 177, 168], rust = [100, 76, 54]}
 load_wedges = {at = [-7, 5, 17], apart = 9}
-load = {kind = "shell", from = -9, to = 19, wide = 9, high = 7.6, paint = "steel", stripe = {paint = "core", high = 5.8}}
+load = {kind = "shell", from = -9, to = 19, wide = 9, high = 7.6, stripe = {paint = "core", high = 5.8}}
 
 # --- Flats with a weathered deck ----------------------------------------------
 
@@ -187,11 +187,11 @@ paints = {frame = [48, 42, 37], deck = [128, 126, 121], rib = [84, 80, 76], sill
 wear = 0.08
 wheels = {at = [-9.6, 15.6], high = 3.8, tyre = "frame"}
 box = {from = -2, to = 9, wide = 9, low = 0, high = 2.4, paint = "frame"}
-frame = {low = 2, high = 3.6, paint = "frame"}
+frame = {low = 2, high = 3.6}
 deck = {from = -13, to = 21, low = 3, high = 4.4, paint = "sill", deck = "deck", hood = {n = 6, wide = 1.2, paint = "rib"}}
 stakes = {kind = "posts", at = [-12, -4.4, 3.6, 11.4, 19], apart = 10, low = 3, high = 9, paint = "frame"}
 ends = {kind = "posts", at = [-15.4, 23.4], apart = 9, low = 3, high = 6, paint = "frame"}
-load_low = {from = -12, to = 20, wide = 9, low = 4.4, high = 5.6, paint = "low"}
+load_low = {from = -12, to = 20, wide = 9, low = 4.4, high = 5.6}
 load = {from = -8.6, to = 16, wide = 9, low = 5.6, high = 9, paint = "wood", ribs = {n = 4, wide = 1, paint = "low"}}
 
 [Plank_waggon_1]
@@ -215,7 +215,7 @@ load = {kind = "coils", at = [-6, 13], thick = 5.6, wide = 6, low = 4, paint = "
 like = "Stahlwagen_2"
 deck.hood = false
 deck_front.hood = false
-load = {kind = "shell", from = -8, to = 14, wide = 9, low = 4.4, high = 7.4, paint = "steel"}
+load = {kind = "shell", from = -8, to = 14, wide = 9, low = 4.4, high = 7.4}
 
 # --- Vans ---------------------------------------------------------------------
 
@@ -225,9 +225,9 @@ to = 23
 wide = 11
 paints = {wall = [104, 58, 34], rib = [72, 46, 34], roof = [158, 156, 151], cap = [120, 119, 116], frame = [48, 43, 38], door = [92, 50, 30]}
 wheels = {at = [-11, 14], high = 4.4, tyre = "frame"}
-frame = {low = 2.6, high = 4.4, paint = "frame"}
+frame = {low = 2.6, high = 4.4}
 ends = {kind = "posts", at = [-18.4, 22.4], apart = 9, low = 4, high = 7.6, paint = "frame"}
-roof = {from = -17, to = 21, low = 10, high = 11.6, arch = 1.6, paint = "roof", vents = {at = [-12, 16], long = 3, wide = 3, high = 0.6, paint = "cap"}}
+roof = {from = -17, to = 21, low = 10, high = 11.6, arch = 1.6, vents = {at = [-12, 16], long = 3, wide = 3, high = 0.6, paint = "cap"}}
 
 ["RVg-Goods_waggon".body]
 from = -15
@@ -242,7 +242,7 @@ doors = {at = [2], wide = 7, low = 4.4, high = 9.6, paint = "door"}
 [Cooling_wagon_0]
 like = "RVg-Goods_waggon"
 paints = {wall = [206, 203, 196], rib = [176, 174, 168], door = [188, 186, 180], stripe = [176, 116, 40]}
-body.stripe = {paint = "stripe", low = 6.4, high = 7.4}
+body.stripe = {low = 6.4, high = 7.4}
 
 [Goods_waggon_0]
 from = -21
@@ -251,19 +251,19 @@ wide = 11
 paints = {wall = [152, 151, 140], rib = [96, 95, 88], roof = [86, 86, 81], frame = [52, 47, 40]}
 wear = 0.05
 wheels = {at = [-15.4, -3, 8, 20], high = 3.6, tyre = "frame"}
-frame = {low = 2, high = 3.4, paint = "frame"}
-van = {from = -20, to = 2.4, low = 3, high = 11, arch = 1.4, paint = "wall", roof = "roof", eaves = 10, ribs = {n = 5, wide = 1.2, high = 10, paint = "rib"}}
-van_front = {from = 3.8, to = 25.4, low = 3, high = 11, arch = 1.4, paint = "wall", roof = "roof", eaves = 10, ribs = {n = 5, wide = 1.2, high = 10, paint = "rib"}}
+frame = {low = 2, high = 3.4}
+van = {from = -20, to = 2.4, low = 3, high = 11, arch = 1.4, paint = "wall", roof = "roof", ribs = {n = 5, wide = 1.2, paint = "rib"}}
+van_front = {from = 3.8, to = 25.4, low = 3, high = 11, arch = 1.4, paint = "wall", roof = "roof", ribs = {n = 5, wide = 1.2, paint = "rib"}}
 cab = {from = -19, to = -12, wide = 9, low = 11, high = 12.4, paint = "roof"}
 
 [Goods_waggon_1]
 from = -19
 to = 26
 wide = 11
-paints = {wall = [172, 80, 64], line = [150, 48, 32], roof = [208, 208, 208], pane = "blue 5", hub = [56, 56, 56], cap = [164, 164, 164]}
+paints = {wall = [172, 80, 64], line = [150, 48, 32], roof = [208, 208, 208], pane = "blue 5", cap = [164, 164, 164]}
 bogies = {at = [-13, 20], long = 9}
 frame = {low = 0, high = 2.6, paint = "black"}
-body = {low = 2.6, high = 12, arch = 1.6, paint = "wall", roof = "roof", eaves = 11, ribs = {at = [-18.6, -2.6, 9.6, 25.6], wide = 0.8, high = 11, paint = "line"}, stripe = {paint = "line", from = -18, to = -4, low = [9.4, 3], high = [10.4, 4]}, ribs_pane = {at = [16.4], wide = 6, low = 5, high = 10, paint = "pane"}, vents = {at = [20], long = 5, wide = 4, high = 0.4, paint = "cap"}, lamps = {low = 3, apart = 9, back = "red"}}
+body = {low = 2.6, high = 12, arch = 1.6, paint = "wall", roof = "roof", ribs = {at = [-18.6, -2.6, 9.6, 25.6], wide = 0.8, paint = "line"}, stripe = {paint = "line", from = -18, to = -4, low = [9.4, 3], high = [10.4, 4]}, ribs_pane = {at = [16.4], wide = 6, low = 5, high = 10}, vents = {at = [20], long = 5, wide = 4, high = 0.4, paint = "cap"}, lamps = {low = 3, apart = 9, back = "red"}}
 
 [Cooling_wagon_2]
 like = "Goods_waggon_1"
@@ -273,15 +273,15 @@ paints = {wall = [242, 242, 242], line = [166, 166, 166]}
 from = -19
 to = 26
 wide = 11
-paints = {wall = "blue 7", rib = "blue 4", roof = [184, 184, 184], sign = "blue 7", door = [142, 72, 2], frame = [72, 32, 0], board = [80, 80, 80], hub = [56, 56, 56]}
+paints = {wall = "blue 7", rib = "blue 4", roof = [184, 184, 184], sign = "blue 7", door = [142, 72, 2], frame = [72, 32, 0], board = [80, 80, 80]}
 bogies = {at = [-13, 20], long = 9}
 sill = {low = 0, high = 3, paint = "black"}
 back = {to = -5, low = 3, high = 11.4, paint = "wall", ribs = {n = 7, wide = 1, paint = "rib"}, lamps = {low = 3, apart = 9, back = "red"}}
 front = {from = 12, low = 3, high = 11.4, paint = "wall", ribs = {n = 7, wide = 1, paint = "rib"}}
-roof = {low = 11, high = 12, paint = "roof", hood = {paint = "sign", from = 0, to = 8, share = 0.6}}
-empty_board = {from = -5, to = 12, low = 3, high = 4.6, paint = "board"}
-empty_door = {from = -14, to = -4, wide = 11.4, low = 3, high = 11.2, paint = "door", ribs = {n = 2, wide = 1, paint = "frame"}, stripe = {paint = "frame", low = [4, 9], high = [5, 10]}}
-empty_door_front = {from = 11, to = 21, wide = 11.4, low = 3, high = 11.2, paint = "door", ribs = {n = 2, wide = 1, paint = "frame"}, stripe = {paint = "frame", low = [9, 4], high = [10, 5]}}
+roof = {low = 11, high = 12, hood = {paint = "sign", from = 0, to = 8, share = 0.6}}
+empty_board = {from = -5, to = 12, low = 3, high = 4.6}
+empty_door = {from = -14, to = -4, wide = 11.4, low = 3, high = 11.2, ribs = {n = 2, wide = 1, paint = "frame"}, stripe = {paint = "frame", low = [4, 9], high = [5, 10]}}
+empty_door_front = {from = 11, to = 21, wide = 11.4, low = 3, high = 11.2, ribs = {n = 2, wide = 1, paint = "frame"}, stripe = {paint = "frame", low = [9, 4], high = [10, 5]}}
 load_doors = {from = -6, to = 13, wide = 11.4, low = 3, high = 11.2, paint = "door", ribs = {n = 3, wide = 1, paint = "frame"}, stripe = {paint = "frame", low = [4, 9, 4], high = [5, 10, 5]}}
 
 [Goods_waggon_5]
@@ -291,7 +291,7 @@ wide = 11
 paints = {wall = [50, 84, 48], roof = [112, 111, 104], frame = [32, 34, 33]}
 wear = 0.08
 bogies = {at = [-13, 19.4], long = 11, paint = "frame", hub = "frame", open = true}
-frame = {low = 2, high = 4.4, paint = "frame"}
+frame = {low = 2, high = 4.4}
 ends = {kind = "posts", at = [-18, 26], apart = 9, low = 4, high = 9.6, paint = "frame"}
 body = {from = -17, to = 24, low = 3.4, high = 12, paint = "wall", roof = "roof", eaves = 11.4}
 
@@ -310,8 +310,8 @@ low = 2.6
 high = 12
 paint = "wall"
 roof = "roof"
-doors = {at = [5], wide = 8, low = 2.6, high = 11.4, paint = "door"}
-screen = {wide = 11, low = 2.6, high = 11.4, paint = "end"}
+doors = {at = [5], wide = 8, high = 11.4, paint = "door"}
+screen = {wide = 11, high = 11.4, paint = "end"}
 vents = {n = 7, from = -16, to = 27, long = 3, wide = 10, high = 0.2, paint = "roof"}
 hood = {n = 6, from = -13, to = 24, wide = 1, paint = "seam"}
 stripe_name = {paint = "sign", from = 13, to = 23, low = 7, high = 8.6}
@@ -334,36 +334,35 @@ paints = {wall = [150, 48, 40], roof = [172, 53, 44], end = [130, 128, 126], doo
 like = "RVg_1945_box_car"
 paints = {wall = [44, 31, 100], roof = [54, 36, 122], end = [26, 26, 26], door = [38, 27, 84], sign = [206, 204, 200], seam = [40, 26, 94], gold = [196, 124, 40], brown = [142, 88, 54]}
 body.stripe = {paint = "brown", from = -10, to = 14, low = 5.4, high = 8}
-body.stripe_gold = {paint = "gold", from = -12, to = 0, low = 5.4, high = 8.4}
+body.stripe_gold = {from = -12, to = 0, low = 5.4, high = 8.4}
 body.ribs_ring = {at = [17], wide = 7, low = 3.4, high = 10, paint = "sign"}
 body.ribs_disc = {at = [17], wide = 3.6, low = 5, high = 8.4, paint = "gold"}
 body.stripe_name = false
 
 [RVg_1976_box_car]
 like = "RVg_1955_box_car"
-paints = {wall = [214, 130, 4], roof = [232, 148, 6], end = [28, 27, 27], door = [188, 112, 4], sign = [120, 74, 8], seam = [190, 122, 4], low = [206, 204, 198]}
+paints = {wall = [214, 130, 4], roof = [232, 148, 6], door = [188, 112, 4], sign = [120, 74, 8], seam = [190, 122, 4], low = [206, 204, 198]}
 
 [RVg_1983_box_car]
 like = "RVg_1945_box_car"
-paints = {wall = [206, 204, 198], roof = [40, 39, 38], end = [28, 28, 28], door = [196, 194, 188], sign = [98, 96, 92], seam = [28, 27, 26], streak = [176, 96, 24], tail = [110, 64, 34]}
+paints = {wall = [206, 204, 198], roof = [40, 39, 38], end = [28, 28, 28], door = [196, 194, 188], seam = [28, 27, 26], streak = [176, 96, 24], tail = [110, 64, 34]}
 body.stripe = {paint = "streak", from = -14, to = 21, low = [10, 7, 4.4], high = [10.6, 9.6, 7]}
-body.stripe_tail = {paint = "tail", from = 8, to = 24, low = [5, 5.6], high = [6.4, 7.4]}
+body.stripe_tail = {from = 8, to = 24, low = [5, 5.6], high = [6.4, 7.4]}
 body.stripe_name = false
 body.stripe_print = false
 
 [RVg_Cooling_car]
-from = -18
 to = 25
 wide = 10
 paints = {wall = [172, 169, 162], roof = [38, 37, 36], frame = [28, 27, 26], unit = [128, 125, 119], door = [148, 145, 138], sign = [172, 78, 74]}
 wear = 0.03
 bogies = {at = [-9.6, 20.6], long = 8, paint = "frame", hub = "frame"}
-unit = {from = -17.4, to = -12.6, low = 3, high = 16, paint = "unit", roof = "frame", stripe = {paint = "roof", from = -17.4, to = -15, low = 3, high = 10}}
+unit = {from = -17.4, to = -12.6, low = 3, high = 16, roof = "frame", stripe = {paint = "roof", to = -15, high = 10}}
 back = {from = -13, to = 2, low = 2, high = 13, paint = "wall"}
-front = {from = 8, low = 2, high = 13, paint = "wall", stripe_sign = {paint = "sign", from = 12, to = 20, low = 9, high = 10}, stripe_sign_low = {paint = "sign", from = 15, to = 20, low = 6, high = 7}}
+front = {from = 8, low = 2, high = 13, paint = "wall", stripe_sign = {from = 12, to = 20, low = 9, high = 10}, stripe_sign_low = {from = 15, to = 20, low = 6, high = 7}}
 sill = {from = 2, to = 8, low = 2, high = 5.6, paint = "door", roof = "frame"}
-roof = {from = -13, low = 12, high = 13.4, paint = "roof", hood = {n = 4, from = -10, to = 24, wide = 3, share = 0.9, paint = "frame"}}
-load_door = {from = -1, to = 8.6, wide = 11.2, low = 3, high = 12, paint = "door"}
+roof = {from = -13, low = 12, high = 13.4, hood = {n = 4, from = -10, to = 24, wide = 3, share = 0.9, paint = "frame"}}
+load_door = {from = -1, to = 8.6, wide = 11.2, low = 3, high = 12}
 
 # --- Open wagons --------------------------------------------------------------
 
@@ -372,49 +371,45 @@ from = 3
 to = 26
 wide = 13
 paints = {blue = "blue 3", rim = "blue 5", floor = [36, 36, 36], frame = [44, 44, 44]}
-wheels = {at = [7.5, 21.5], high = 3.6, tyre = "black", hub = "frame"}
-frame = {wide = 9, low = 2.6, high = 4, paint = "frame"}
-box = {kind = "bed", from = 4, to = 25, low = 3.6, high = 7, paint = "blue", floor = "floor", full = 6.4, stripe = {paint = "rim", low = 6, high = 7}}
+wheels = {at = [7.5, 21.5], high = 3.6, hub = "frame"}
+frame = {wide = 9, low = 2.6, high = 4}
+box = {kind = "bed", from = 4, to = 25, low = 3.6, high = 7, paint = "blue", floor = "floor", full = 6.4, stripe = {paint = "rim", low = 6}}
 
 [RVg_Bulk_Waggon_01]
 like = "RVg_Bulk_Waggon_00"
 from = -3
-wide = 13
 wheels.at = [2.5, 20.5]
-box = {from = -2, high = 7}
+box = {from = -2}
 
 [RVg_Bulk_Waggon_02]
 like = "RVg_Bulk_Waggon_00"
 from = -9
-wide = 13
 wheels.at = [-3, 19.5]
-box = {from = -8, high = 9, full = 8.4, stripe = {low = 8, high = 9}}
+box = {from = -8, high = 9, full = 8.4, stripe = {low = 8}}
 wall = {from = 8, to = 9, wide = 10.6, low = 4, high = 8.6, paint = "floor"}
 
 [RVg_Bulk_Waggon_03]
 like = "RVg_Bulk_Waggon_02"
 wheels = false
-bogies = {at = [-2, 19.6], long = 9, high = 3.4, paint = "frame", hub = "black", open = true}
-box = {high = 11, full = 10.4, stripe = {low = 10, high = 11}}
+bogies = {at = [-2, 19.6], long = 9, high = 3.4, paint = "frame", open = true}
+box = {high = 11, full = 10.4, stripe = {low = 10}}
 wall.high = 10.6
 
 [RVg_Bulk_Waggon_04]
 like = "RVg_Bulk_Waggon_03"
 from = -15
 bogies.at = [-8, 19.6]
-bogies.open = true
 box.from = -14
 wall = {from = -2, to = -1}
 wall_front = {from = 12, to = 13, wide = 10.6, low = 4, high = 10.6, paint = "floor"}
 
 [RVg_Bulk_Waggon_05]
 like = "RVg_Bulk_Waggon_04"
-from = -15
 to = 27
 wide = 12.4
 bogies = {at = [-10.4, 20.4], long = 10}
 frame = {wide = 11, low = 2, high = 3.4}
-box = {from = -14, to = 25.6, low = 9, high = 12, full = 11.4, stripe = {low = 11, high = 12}}
+box = {to = 25.6, low = 9, high = 12, full = 11.4, stripe = {low = 11}}
 hopper = {from = -9.6, to = 21.6, low = 3, high = 9.4, paint = "blue"}
 ends = {kind = "posts", at = [-13.4, 25], apart = 11, low = 3, high = 9, paint = "rim"}
 doors = {from = -4, to = 16, wide = 9, low = 0.4, high = 3, paint = "blue"}
@@ -438,9 +433,9 @@ paints = {frame = [50, 45, 40], bed = [128, 126, 120], cement = [186, 170, 142],
 wear = 0.04
 wheels = {at = [-8.6, 16.6], high = 3.8, tyre = "frame"}
 box = {from = -1, to = 10, wide = 9, low = 0.4, high = 2.4, paint = "frame"}
-frame = {low = 2.4, high = 4.4, paint = "frame"}
+frame = {low = 2.4, high = 4.4}
 ends = {kind = "posts", at = [-15, 25], apart = 8, low = 4, high = 6.6, paint = "frame"}
-bed = {kind = "bed", from = -13, to = 23, wide = 10.4, low = 4, high = 7.6, paint = "bed", floor = "floor", stripe = {paint = "blue", low = 4.4, high = 5.4}, ribs = {n = 5, from = -10, to = 20, wide = 1, low = 5.6, high = 6.6, paint = "red"}}
+bed = {kind = "bed", from = -13, to = 23, wide = 10.4, low = 4, high = 7.6, floor = "floor", stripe = {paint = "blue", low = 4.4, high = 5.4}, ribs = {n = 5, from = -10, to = 20, wide = 1, low = 5.6, high = 6.6, paint = "red"}}
 load = {from = -12, to = 22, wide = 8.4, low = 5, high = 8.4, arch = 1.4, paint = "cement"}
 
 [SMC_Medium_Grain_Car]
@@ -473,7 +468,7 @@ load_front = {from = 18, low = 4}
 from = -20
 to = 27
 wide = 8.8
-paints = {rail = "blue 5", deck = "blue 6", post = "blue 4", green = [40, 160, 50], olive = [160, 152, 70], maroon = [110, 26, 36], plum = [130, 80, 140], orange = [240, 64, 0], violet = [134, 101, 208], sea = [44, 190, 142], purple = [136, 32, 100], hub = [76, 76, 76], glass = [26, 22, 110]}
+paints = {rail = "blue 5", deck = "blue 6", post = "blue 4", green = [40, 160, 50], olive = [160, 152, 70], maroon = [110, 26, 36], plum = [130, 80, 140], orange = [240, 64, 0], violet = [134, 101, 208], sea = [44, 190, 142], purple = [136, 32, 100], glass = [26, 22, 110]}
 bogies = {at = [-13, 20], long = 9}
 frame = {wide = 8, low = 0, high = 3, paint = "black"}
 deck = {low = 3, high = 4, paint = "rail", deck = "deck"}
@@ -495,7 +490,7 @@ body.windows_door = false
 body.stripe_skirt = {paint = "under", high = 2}
 body.stripe_light = {paint = "gold"}
 body.stripe_blue = {paint = "wave", from = -18, to = 3, low = [9.4, 2, 9.4], high = [14, 6, 14]}
-body.stripe_wave = {paint = "wave", from = 4, to = 25, low = [9.4, 2, 9.4], high = [14, 6, 14]}
+body.stripe_wave = {from = 4, to = 25, low = [9.4, 2, 9.4], high = [14, 6, 14]}
 body.hood = {at = [-16.6, 1, 6, 23.6], wide = 3, paint = "wave"}
 body.ribs = {n = 5, from = -12, to = 19, wide = 1, low = 5, high = 9, paint = "pipe"}
 body.gangway.door = "door"
@@ -507,10 +502,10 @@ like = "aceG_Goods"
 like = "ACE2_PowerHead"
 paints = {gold = "gold 4", wave = "blue 4", under = [100, 100, 100]}
 body.stripe_skirt = {paint = "under", high = 2}
-body.stripe_light = {paint = "gold", from = -19.4, to = -3}
+body.stripe_light = {paint = "gold", to = -3}
 body.stripe_blue = {paint = "wave", from = 0, to = 25, low = [11, 4.4, 2.4, 1.6], high = [13, 6, 3.6, 2.8]}
 
 [aceG_Tail]
 like = "aceG_Head"
 turned = true
-body.lamps = {low = 4, apart = 5, front = false, back = "red"}
+body.lamps = {front = false, back = "red"}

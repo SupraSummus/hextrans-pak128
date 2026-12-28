@@ -98,8 +98,8 @@ storeys = 4
 storey = 5.2
 windows = {faces = [11, 29], wide = 5, low = 3, high = 8, rim = "wall", floors = [1]}
 door_barn = {right = [20], left = [39], wide = 14, high = 15, paint = "iron", rim = "black"}
-door = {right = [45], left = [14], wide = 6, high = 15, paint = "brown"}
-roof = {kind = "gable", along = "deep", high = 10}
+door = {right = [45], left = [14], high = 15, paint = "brown"}
+roof = {along = "deep", high = 10}
 stripe = {low = 2.6, high = 5.2, paint = "dark"}
 
 [IND_01_13]
@@ -241,10 +241,10 @@ at = [-22, 12]
 wide = 19
 deep = 33
 high = 26
-timber = {apart = 8, rows = 8, paint = "timber"}
-windows = {right = [14, 22], back = 1, left = 2, wide = 4, low = 16, high = 22, rim = "timber", reveal = "black"}
+timber = {apart = 8, paint = "timber"}
+windows = {right = [14, 22], back = 1, left = 2, low = 16, high = 22, rim = "timber", reveal = "black"}
 door = {right = [5], paint = "timber"}
-roof = {kind = "gable", along = "deep", high = 12, laid = "shingles"}
+roof = {along = "deep", high = 12, laid = "shingles"}
 chimney = {at = [0, -13], high = 22, wide = 3.5, paint = "slate"}
 
 [IND_01_20]
@@ -322,11 +322,10 @@ deep = 32
 high = 66
 blotches = {paint = "brick", share = 0.45}
 windows_top = {front = 6, wide = 2, low = 52, high = 60, paint = "lilac"}
-windows = {front = [18], wide = 34, low = 0, high = 26, paint = "glass"}
-roof = {kind = "gable", high = 18, eaves = 3.5}
+windows = {front = [18], wide = 34, low = 0, high = 26}
+roof = {high = 18, eaves = 3.5}
 
 [IND_01_35.hopper]
-kind = "body"
 at = [[-17, 10], [-2, 10]]
 wide = 12
 deep = 10

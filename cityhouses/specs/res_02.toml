@@ -26,7 +26,7 @@ gable = {paint = "attic"}
 like = "RES_01_04"
 tree_front = false
 path = {at = [8, 21], wide = 47, deep = 8}
-path_across = {at = [5, 5], wide = 7, deep = 52}
+path_across = {wide = 7, deep = 52}
 tree = {at = [[10, 27.5], [-20, 22]], high = 40}
 cypress = {at = [8.5, -29], high = 24}
 
@@ -100,8 +100,6 @@ tiles = [205, 150, 125]
 glass = "lilac"
 
 [RES_02_10.hedge]
-wide = 63
-deep = 63
 high = 8
 paint = "leaves"
 sides = ["left", "front", "right"]
@@ -193,7 +191,6 @@ high = 20
 windows.faces = [10, 20, 32, 42]
 windows.sides = [6, 16, 36, 46]
 windows.wide = 5
-windows.low = 4
 windows.high = 12
 windows.rim = "rim"
 windows.panes = 1
@@ -289,7 +286,7 @@ ledge = {paint = "plinth", low = -5, high = 3, floors = "ground"}
 like = "house"
 at = [10.5, -12]
 deep = 32
-windows = {faces = 2, right = 2, front = false, back = false, reveal = "black"}
+windows = {faces = 2, right = 2, front = false, back = false}
 roof = {high = 8}
 windows_ground = false
 windows_top = false
@@ -320,7 +317,6 @@ storeys = 2
 storey = 15.5
 windows.faces = 2
 windows.sides = [6, 24, 34, 52]
-windows.low = 4
 windows.high = 11
 windows.rim = "frame"
 windows.panes = 1
@@ -362,7 +358,7 @@ at = [1, 7.5]
 wide = 62
 deep = 43
 high = 34
-windows = {faces = [6, 18, 44, 56], high = 10, sides = false, reveal = "black"}
+windows = {faces = [6, 18, 44, 56], high = 10, sides = false}
 door = {front = 1, paint = "wine"}
 roof = {laid = "slates"}
 ledge = {paint = "plinth", low = -6, high = 3, floors = "ground"}
@@ -403,13 +399,12 @@ windows.right = [6, 17, 28]
 windows.left = 4
 windows.back = 1
 windows.wide = 3.5
-windows.low = 4
 windows.high = 10.5
 windows.paint = "lilac"
 windows.panes = 2
 windows.posts = "cream"
 windows.shutters = "green"
-windows_upper = {like = "windows", front = [20], sides = false, back = false, floors = "upper"}
+windows_upper = {like = "windows", front = [20], back = false, floors = "upper"}
 
 [RES_02_18.wing]
 at = [3.5, -19.5]
@@ -422,7 +417,6 @@ windows.right = 2
 windows.back = 2
 windows.front = [21]
 windows.wide = 3.5
-windows.low = 4
 windows.high = 10.5
 windows.paint = "lilac"
 windows.panes = 2
@@ -438,7 +432,7 @@ house = {storeys = 2, high = 32}
 tower = {high = 42}
 
 [RES_02_20]
-wall = {at = [0, 0], wide = 58, deep = 54, high = 4, paint = "stone_wall", gate = ["front", 10]}
+wall = {wide = 58, deep = 54, high = 4, paint = "stone_wall", gate = ["front", 10]}
 lawn = {at = [-2, 24], wide = 48, deep = 6, paint = "moss"}
 lawn_back = {at = [16, -17], wide = 22, deep = 18, paint = "moss"}
 bush = {at = [[8, -13], [3, 23], [20, -17]], high = 13}
@@ -479,9 +473,9 @@ roof = {kind = "hip", high = 6, paint = "tiles"}
 [RES_02_21]
 ground = "cobbles"
 tree = {at = [-26, 19], high = 34}
-car = {at = [27, -21], facing = "front", paint = [230, 150, 20]}
+car = {at = [27, -21], paint = [230, 150, 20]}
 lamps = {at = [[-6, 31], [10, 31], [29, -5]], high = 13}
-steps = {at = [-2, 30], wide = 8, deep = 6, high = 7, side = "back", paint = "stone"}
+steps = {at = [-2, 30], wide = 8, deep = 6, high = 7, paint = "stone"}
 porch_side = {like = "porch", at = [22, -18], wide = 7, deep = 16, posts = 2}
 
 [RES_02_21.paints]
@@ -518,14 +512,14 @@ at = [2.5, 0]
 wide = 31
 deep = 39
 high = 27
-windows = {front = 4, sides = 5, wide = 4, low = 9, high = 20, paint = "gold", rim = "trim"}
+windows = {front = 4, sides = 5, low = 9, high = 20, paint = "gold", rim = "trim"}
 
 [RES_02_21.upper]
 at = [5, -6]
 wide = 32
 deep = 28
 high = 14
-windows = {all = 3, wide = 4, low = 3, high = 11, rim = "trim", reveal = "black"}
+windows = {all = 3, low = 3, high = 11, rim = "trim", reveal = "black"}
 roof = {kind = "hip", slope = [[4, 6]], laid = "tiles"}
 on = "house"
 
@@ -534,7 +528,7 @@ at = [-3, 12]
 wide = 20
 deep = 25
 high = 12
-windows = {all = 2, wide = 4, low = 2, high = 10, rim = "trim", reveal = "black"}
+windows = {all = 2, low = 2, high = 10, rim = "trim", reveal = "black"}
 roof = {kind = "hip", slope = [[7, 6]], eaves = 2.5, laid = "tiles"}
 on = "house"
 
@@ -553,7 +547,7 @@ at = [18, -2]
 wide = 16
 storeys = 2
 storey = 14
-windows = {front = 1, "front right" = 1, right = 1, wide = 4, low = 4, high = 13, rim = "trim", reveal = "black"}
+windows = {front = 1, "front right" = 1, right = 1, high = 13, rim = "trim", reveal = "black"}
 roof = {high = 14, trim = "beam"}
 
 [RES_02_21.tower]
@@ -660,7 +654,6 @@ wide = 22
 deep = 10
 low = 4
 high = 19
-posts = 3
 paint = "post"
 roof = {kind = "shed", side = "front", high = 6, paint = "porch"}
 

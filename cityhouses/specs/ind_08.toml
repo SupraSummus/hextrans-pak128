@@ -9,7 +9,6 @@ digger_back = {at = [-16, -13]}
 crate = {kind = "block", at = [21, 17], wide = 8, deep = 6, high = 8, paint = "coal"}
 
 [IND_08_03.drums]
-kind = "drum"
 at = [[-27, 21], [-26, 16], [-26, 11], [-22, 22], [-20, 15]]
 wide = 6
 high = 8
@@ -81,7 +80,7 @@ deep = 18
 windows = {sides = false, back = false}
 windows_long = {front = 1, wide = 15, panes = 2, floors = "upper"}
 door = {sides = false, front = 1, paint = "silver", rim = "brown"}
-door_house = {right = [10], wide = 6, high = 14, paint = "brown", rim = "iron"}
+door_house = {right = [10], high = 14, paint = "brown", rim = "iron"}
 
 [IND_08_31.annex]
 at = [23, 8]
@@ -91,7 +90,7 @@ storeys = 2
 storey = 18
 plinth = 2
 deck = "black"
-windows = {right = 2, left = 2, wide = 5, low = 4, high = 12, panes = 2, rim = "silver"}
+windows = {right = 2, left = 2, wide = 5, high = 12, panes = 2, rim = "silver"}
 brick = {paint = "dark", share = 0.3}
 parapet = {paint = "black"}
 
@@ -137,5 +136,5 @@ wide = 16
 deep = 14
 high = 14
 paint = "teal"
-windows = {all = 2, wide = 4, low = 5, high = 10, rim = "white", reveal = "black"}
+windows = {all = 2, low = 5, high = 10, rim = "white", reveal = "black"}
 roof = {kind = "flat", paint = "slate", eaves = 2, high = 1}

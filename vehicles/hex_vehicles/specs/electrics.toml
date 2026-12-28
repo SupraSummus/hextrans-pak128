@@ -16,10 +16,9 @@ high = 12.8
 arch = 1
 paint = "blue"
 roof = "roof"
-eaves = 11.8
 ends = [[3, 1, 1], [0, 0.92, 0.8]]
 stripe_light = {from = -9, to = 21, low = 10, high = 11.4}
-stripe_sill = {paint = "panel", low = 2.4, high = 3.4}
+stripe_sill = {paint = "panel", high = 3.4}
 stripe_panel = {from = -6, to = 18, low = 4, high = 10}
 windows = {at = [-15.6, 27.6], wide = 2.6, low = 8, high = 10.6}
 windows_door = {at = [-11.4, 23.4], wide = 3, low = 6, high = 10.6}
@@ -30,7 +29,7 @@ pantograph = {at = [-15], long = 8, top = 21.6, arm = -1, paint = "arm"}
 
 [Haru-BR182_Taurus]
 wide = 11.6
-paints = {blue = "blue 4", dark = "blue 2", roof = [66, 66, 66], arm = [84, 28, 28], frame = [58, 58, 58], glass = [12, 12, 12], plate = [204, 204, 204]}
+paints = {blue = "blue 4", roof = [66, 66, 66], arm = [84, 28, 28], frame = [58, 58, 58], glass = [12, 12, 12], plate = [204, 204, 204]}
 bogies = {at = [-10, 17], long = 15}
 frame = {from = -20, to = 27, low = 2, high = 4}
 
@@ -46,10 +45,10 @@ eaves = 11.6
 ends = [[9, 1, 1], [4, 0.96, 0.76], [1, 0.86, 0.5], [0, 0.8, 0.3]]
 windows = {at = [-14, 21], wide = 2.6, low = 8, high = 10}
 stripe_plate = {from = 3, to = 6, low = 6, high = 8}
-stripe_nose = {from = 18, low = 11, high = 13, paint = "blue"}
-stripe_tail = {to = -11, low = 11, high = 13, paint = "blue"}
-hood_nose = {from = 17, to = 27, paint = "blue"}
-hood_tail = {from = -20, to = -10, paint = "blue"}
+stripe_nose = {from = 18, low = 11, paint = "blue"}
+stripe_tail = {to = -11, low = 11, paint = "blue"}
+hood_nose = {from = 17, paint = "blue"}
+hood_tail = {to = -10, paint = "blue"}
 vents = {at = [-6.6, 13.6], long = 7, wide = 6, high = 0.8, paint = "arm"}
 screen = {wide = 8, low = 8, high = 10.8}
 lamps = {low = 5, apart = 7, front = "yellow", back = "red"}
@@ -85,7 +84,7 @@ high = 11.6
 arch = 0.8
 paint = "gold"
 roof = "slate"
-stripe_dull = {to = 12, low = 5, high = 12}
+stripe_dull = {to = 12, low = 5}
 pantograph = {at = [17], long = 12, top = 22, arm = 1, paint = "arm"}
 
 [RVg-E17-Spring.cab]
@@ -118,7 +117,7 @@ arch = 1.6
 paint = "green"
 roof = "light"
 eaves = 9.6
-ribs = {n = 13, wide = 1, low = 5, high = 8, paint = "green gap"}
+ribs = {n = 13, wide = 1, high = 8, paint = "green gap"}
 windows = {at = [3], wide = 9, low = 8.4, high = 10}
 screen_yellow = {wide = 7, low = 5.6, high = 9}
 vents = {at = [-3.4, 10], long = 8, wide = 6, high = 1.6, paint = "arm"}
@@ -143,7 +142,7 @@ paint = "blue"
 roof = "roof"
 eaves = 11
 ends = [[4, 1, 1], [2, 0.95, 0.82], [0, 0.9, 0.62]]
-stripe_belt = {low = 3, high = 4}
+stripe_belt = {high = 4}
 stripe_shade = {from = -12, to = 17, low = 10, high = 11.4}
 windows = {n = 5, from = -14, to = 19, wide = 4, low = 7, high = 9}
 hood_fan = {from = -5, to = 10, share = 0.5}
@@ -162,9 +161,9 @@ frame = {from = -19, to = 26}
 [SBB_Re6_6.body]
 from = -19
 to = 26
-stripe_shade = {from = -12, to = 20}
+stripe_shade = {to = 20}
 windows.to = 22
-hood_fan = {from = -5, to = 13}
+hood_fan = {to = 13}
 vents.at = [-8, 16]
 
 # --- Czech -------------------------------------------------------------------
@@ -185,8 +184,8 @@ paint = "cream"
 roof = "roof"
 eaves = 11
 ends = [[5, 1, 1], [0, 0.92, 0.66]]
-stripe_green = {low = 3, high = 6}
-stripe_shade = {low = 10.4, high = 11.4}
+stripe_green = {high = 6}
+stripe_shade = {low = 10.4}
 stripe_red = {from = 1, to = 4, low = 6, high = 7}
 windows = {n = 3, from = -11, to = 18, wide = 8, low = 7, high = 9.6, paint = "pane"}
 windows_cab = {at = [-15, 22], wide = 1.6, low = 7, high = 9.6}
@@ -212,7 +211,7 @@ stripe_shade.high = 12
 stripe_gold = {low = 5, high = 7}
 stripe_red = {low = 5, high = 6}
 windows = {at = [-9.6, -5, 12.4, 17], wide = 2, low = 8, high = 10, paint = "black"}
-windows_cab = {n = 1, wide = 2.6, low = 8, high = 10}
+windows_cab = {wide = 2.6, low = 8, high = 10}
 hood_shade.paint = "roof"
 
 [skoda180]
@@ -231,7 +230,7 @@ arch = 1.4
 paint = "cream"
 roof = "roof"
 eaves = 11
-stripe_green = {low = 3, high = 6.6}
+stripe_green = {high = 6.6}
 stripe_white = {low = 6.6, high = 8}
 windows_black = {n = 7, from = -13, to = 14, wide = 2, low = 8.6, high = 10.4}
 windows = {at = [-16.4, 17.6], wide = 2, low = 8.6, high = 10.4}
@@ -242,7 +241,7 @@ pantograph_folded = {at = [13], long = 9, top = 14.4, paint = "arm"}
 
 [Skoda_109E]
 wide = 10.8
-paints = {side = [196, 202, 202], light = [214, 220, 221], shade = [165, 169, 170], roof = [222, 232, 236], frame = [72, 72, 71], glass = [90, 104, 113], arm = [212, 194, 140], badge = "blue 4"}
+paints = {side = [196, 202, 202], shade = [165, 169, 170], roof = [222, 232, 236], frame = [72, 72, 71], glass = [90, 104, 113], arm = [212, 194, 140], badge = "blue 4"}
 bogies = {at = [-11, 16], long = 14, paint = "frame"}
 frame = {from = -20, to = 26, low = 1, high = 3}
 
@@ -254,10 +253,9 @@ high = 11.6
 arch = 1.2
 paint = "side"
 roof = "roof"
-eaves = 10.8
 ends = [[5, 1, 1], [2, 0.94, 0.8], [0, 0.88, 0.5]]
-stripe_shade = {low = 2, high = 4}
-stripe_grille = {from = -11, to = 17, low = 9.6, high = 11, paint = "shade"}
+stripe_shade = {high = 4}
+stripe_grille = {from = -11, to = 17, low = 9.6, paint = "shade"}
 stripe_badge = {from = 2, to = 5, low = 5, high = 8}
 windows = {at = [-16, 22], wide = 4, low = 7, high = 10.4}
 hood_shade = {from = -13, to = 19, share = 0.3}
@@ -270,7 +268,7 @@ pantograph_folded = {at = [16], long = 7, top = 13, arm = 1, paint = "arm"}
 
 [LKAB_IORE_Front]
 wide = 12.6
-paints = {blue = "blue 1", red = [96, 6, 6], sill = [80, 18, 18], frame = [70, 76, 76], glass = [77, 77, 77], arm = [126, 0, 0], grille = [10, 14, 18]}
+paints = {blue = "blue 1", red = [96, 6, 6], sill = [80, 18, 18], frame = [70, 76, 76], arm = [126, 0, 0], grille = [10, 14, 18]}
 bogies = {at = [-34, -10, 6, 20], long = 14, paint = "frame"}
 frame = {from = -42, to = 26, low = 1.4, high = 4}
 sill = {from = -42, to = 26, low = 3, high = 5, plough_red = {ends = "nose", wide = 10, low = 1, high = 5}}
@@ -284,16 +282,16 @@ arch = 1
 paint = "blue"
 nose = [[6, 1, 1], [2, 0.96, 0.74], [0, 0.9, 0.5]]
 stripe_grille = {from = -28, to = 4, low = 11, high = 12}
-ribs = {n = 16, from = -26, to = 4, wide = 1, low = 12, high = 14, paint = "grille"}
+ribs = {n = 16, from = -26, to = 4, wide = 1, low = 12, paint = "grille"}
 hood_grille = {from = -26, to = 4, share = 0.8}
 hood_red = {at = [-32, 9], wide = 8, share = 0.8}
-stripe_red = {from = -37, to = -28, low = 12, high = 14}
-stripe_front = {from = 5, to = 13, low = 12, high = 14, paint = "red"}
-doors = {at = [6], wide = 4, low = 5, high = 11}
+stripe_red = {from = -37, to = -28, low = 12}
+stripe_front = {from = 5, to = 13, low = 12, paint = "red"}
+doors = {at = [6], wide = 4, high = 11}
 windows = {n = 2, from = 11, to = 20, wide = 3.4, low = 8, high = 10.4}
 word = {text = "LKAB", at = -28, low = 5.6, paint = "white"}
 screen = {ends = "nose", wide = 9, low = 9, high = 12, paint = "black"}
-screen_black = {ends = "tail", wide = 8, low = 5, high = 12}
+screen_black = {ends = "tail", wide = 8, high = 12}
 lamps = {low = 6.6, apart = 8, front = "white"}
 pantograph = {at = [9], long = 9, top = 18, paint = "arm"}
 
@@ -305,7 +303,7 @@ body.pantograph.at = [-32]
 
 [MTAB_Dm_Front]
 wide = 14
-paints = {blue = "blue 2", dark = "blue 1", light = "blue 3", roof = [126, 128, 128], shade = [84, 85, 85], red = [94, 0, 0], arm = [120, 0, 0], frame = [96, 98, 98], glass = [80, 80, 80], black = [14, 14, 14], rail = "gold 1"}
+paints = {blue = "blue 2", dark = "blue 1", light = "blue 3", roof = [126, 128, 128], red = [94, 0, 0], arm = [120, 0, 0], frame = [96, 98, 98], glass = [80, 80, 80], black = [14, 14, 14], rail = "gold 1"}
 bogies = {at = [-10, 14], long = 16, paint = "frame"}
 frame = {from = -18, to = 26, low = 2, high = 4}
 rails = {kind = "posts", at = [2, 6], apart = 13.4, low = 1, high = 9, paint = "rail"}
@@ -320,15 +318,15 @@ paint = "blue"
 roof = "roof"
 eaves = 11.6
 nose = [[2, 1, 1], [0, 0.9, 0.86]]
-stripe_dark = {low = 4, high = 8}
+stripe_dark = {high = 8}
 stripe_light = {low = 11.4, high = 12.4}
 stripe_red = {from = 7, low = 7, high = 8}
 windows = {n = 4, from = -15, to = 22, wide = 5, low = 9, high = 11}
-doors = {at = [4], wide = 3, low = 4, high = 11.4, paint = "black"}
+doors = {at = [4], wide = 3, high = 11.4, paint = "black"}
 hood_red = {at = [-7, 15], wide = 9, share = 0.8}
 hood_black = {n = 3, from = 0, to = 9, wide = 2, share = 0.8}
 screen = {ends = "nose", wide = 10, low = 8.6, high = 11.6}
-screen_black = {ends = "tail", wide = 10, low = 4, high = 12}
+screen_black = {ends = "tail", wide = 10, high = 12}
 lamps = {low = 6, apart = 8, front = "white"}
 plough_red = {ends = "nose", wide = 11, low = 1, high = 4.6}
 pantograph = {at = [15], long = 7, top = 19.6, paint = "arm"}
@@ -349,7 +347,7 @@ rails = false
 nose = false
 stripe_red = false
 doors = {at = [4.4], wide = 6, high = 13, paint = "red"}
-windows = {n = 4, from = -14.4, to = 23, wide = 6}
+windows = {from = -14.4, to = 23, wide = 6}
 hood_red = false
 hood_black = {n = 1, from = -4, to = 11, wide = 15, share = 0.7}
 windows_white = {n = 11, from = -16, to = 24, wide = 1.4, low = 4.4, high = 6}
@@ -405,7 +403,7 @@ like = "Renfe_269_Altaria"
 paints = {side = [28, 56, 0], roof = [34, 70, 0], shade = [20, 40, 0], gold = "gold 0", frame = [18, 18, 18], fan = [110, 110, 110]}
 
 ["Renfe_279_(Benemerita)".body]
-stripe_blue = {low = 6, high = 7, paint = "gold"}
+stripe_blue = {low = 6, paint = "gold"}
 windows = {n = 5, from = -14, to = 22}
 hood_fan.share = 0.5
 
@@ -417,7 +415,7 @@ frame.plough = {paint = "red", high = 2.6}
 ["Renfe_270".body]
 stripe_shade = {low = 4, high = 6}
 stripe_blue = {low = 6, high = 7, paint = "gold"}
-windows = {at = [-5, 2, 8.6], wide = 3.4, low = 8, high = 11}
+windows = {at = [-5, 2, 8.6], wide = 3.4, high = 11}
 doors = {at = [-13, 18], wide = 3, low = 4, high = 11, paint = "shade"}
 
 ["Renfe_274_(Bathtube)"]
@@ -431,8 +429,8 @@ to = 26
 low = 2
 ends = [[2, 1, 1], [1, 0.92, 0.9], [0, 0.84, 0.76]]
 stripe_shade = {low = 2, high = 5}
-stripe_blue = {low = 5, high = 7}
-windows = {at = [-17, 23], wide = 2.4, low = 8, high = 11}
+stripe_blue = {low = 5}
+windows = {at = [-17, 23], wide = 2.4}
 doors = false
 
 ["Renfe_250_(German)"]
@@ -451,7 +449,7 @@ paint = "dull"
 roof = "gold"
 eaves = 11.8
 ends = [[3, 1, 1], [1, 0.95, 0.76], [0, 0.9, 0.6]]
-stripe_blue = {low = 3, high = 5}
+stripe_blue = {high = 5}
 stripe_back = {from = -14, to = 1, low = 7, high = [11, 9], paint = "blue"}
 stripe_front = {from = 6, to = 21, low = 7, high = [9, 11], paint = "blue"}
 windows = {at = [-16, 23], wide = 2.4, low = 8.6, high = 11}
@@ -464,7 +462,7 @@ pantograph = {at = [16], long = 8, top = 18.6, arm = -1, paint = "arm"}
 
 ["Renfe_252_Altaria"]
 wide = 11.2
-paints = {side = [120, 120, 120], light = [166, 166, 166], blue = "blue 1", fan = [40, 40, 40], roof = [108, 108, 108], frame = [56, 56, 56], arm = [60, 60, 60], glass = [77, 77, 77]}
+paints = {side = [120, 120, 120], light = [166, 166, 166], blue = "blue 1", fan = [40, 40, 40], roof = [108, 108, 108], frame = [56, 56, 56], arm = [60, 60, 60]}
 bogies = {at = [-10, 18], long = 13, paint = "frame"}
 frame = {from = -18, to = 25, low = 1.4, high = 3, plough = {paint = "black", wide = 10, low = 0.6, high = 3}}
 
@@ -479,7 +477,7 @@ roof = "roof"
 eaves = 11.4
 ends = [[2, 1, 1], [0, 0.94, 0.8]]
 stripe_light = {from = -14, to = 20, low = 2, high = [4, 7, 8.4, 9, 8.4, 7, 4]}
-stripe = {low = 10.6, high = 12.4, paint = "side"}
+stripe = {low = 10.6, paint = "side"}
 windows = {at = [-16, 22], wide = 3, low = 9, high = 11}
 hood_fan = {from = -2, to = 9, share = 0.7}
 hood_arm = {at = [-10, 15], wide = 7, share = 0.6}
@@ -502,21 +500,18 @@ to = 27
 wide = 10.6
 low = 2
 high = 4
-paint = "frame"
 ends = [4, 0.7, 1]
 
 [DB_BR103_1.body]
 from = -19
 to = 26
-wide = 11.6
 low = 3
 high = 12.4
 arch = 1.5
 paint = "cream"
 roof = "roof"
-eaves = 11
 ends = [[7, 1, 1], [3, 0.9, 0.86], [0, 0.72, 0.3]]
-stripe = {paint = "red", low = 3, high = 5}
+stripe = {paint = "red", high = 5}
 windows = {n = 5, from = -8.4, to = 15.4, wide = 3.6, low = 5.8, high = 7.2, paint = "shade"}
 windows_high = {n = 5, from = -8.4, to = 15.4, wide = 3.6, low = 8.2, high = 9.8, paint = "shade"}
 hood = {paint = "grey", from = -2, to = 9, share = 0.5}
@@ -532,7 +527,7 @@ coupling = {wide = 3, low = 1, high = 5}
 wide = 11
 paints = {green = [34, 104, 14], light = [58, 124, 10], frame = [16, 16, 16], grille = [72, 58, 54], glass = [84, 78, 82], roof = [40, 40, 40], arm = [136, 22, 12], pole = [96, 88, 100]}
 bogies = {at = [-3, 19], long = 14}
-frame = {from = -10, to = 27, low = 2, high = 3.6, paint = "frame"}
+frame = {from = -10, to = 27, low = 2, high = 3.6}
 buffers = {kind = "posts", at = [-8.5, 25.5], apart = 8, low = 3, high = 6, paint = "pole"}
 
 [E_423.back]

@@ -36,7 +36,7 @@ wide = 13
 deep = 19
 high = 26
 grid = {wide = 60, high = 3, paint = "brown"}
-windows = {front = 1, right = 1, wide = 4, low = 7, high = 15}
+windows = {front = 1, right = 1, low = 7, high = 15}
 roof = {kind = "hip", gables = ["right"], slope = [[11, 15]], paint = "tan"}
 
 [RES_20_01.head]
@@ -56,7 +56,7 @@ drum = {like = "turret_small", at = [29.5, 10.5], high = 4}
 lawn = {at = "front left", deep = 52, paint = "wall_ochre"}
 fir = {at = [[-33, 19], [12, -32], [-34, 7], [23, -31]], high = 20, paint = "fir"}
 post = {at = [[23, 7], [23, -7], [23, -22]], wide = 1.5, high = 21, paint = "beam"}
-steps = {at = [-10, 13], wide = 10, deep = 8, high = 5, side = "back", paint = "beam"}
+steps = {at = [-10, 13], wide = 10, deep = 8, high = 5, paint = "beam"}
 
 [RES_20_04.paints]
 wall = [150, 95, 40]
@@ -86,7 +86,7 @@ deep = 32
 high = 30
 windows = {faces = [8, 28], sides = [11], wide = 5, low = 10, high = 19, rim = "dark_rust"}
 windows_front = {front = 1, wide = 6, low = 2, high = 21, paint = "dark_rust", rim = "beam", panes = 3}
-windows_attic = {faces = 1, wide = 4, low = 34, high = 41, rim = "dark_rust"}
+windows_attic = {faces = 1, low = 34, high = 41, rim = "dark_rust"}
 roof.along = "deep"
 roof.high = 21
 roof.eaves = 3

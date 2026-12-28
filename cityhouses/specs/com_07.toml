@@ -112,12 +112,11 @@ wide = 24
 deep = 35
 high = 17
 cut = {"front right" = 5}
-windows = {front = 1, right = 2, wide = 9, low = 4, high = 13, paint = "pink"}
+windows = {front = 1, right = 2, wide = 9, high = 13, paint = "pink"}
 windows_back = {back = 2, wide = 5, low = 3, high = 11}
 roof = {kind = "hip", slope = [[5, 6]], eaves = 1, trim = "cream"}
 
 [COM_07_03.attic]
-kind = "body"
 at = [-20, -15]
 wide = 13
 deep = 24
@@ -130,10 +129,10 @@ vents = {at = [-1, -2], wide = 6, high = 3, paint = "white"}
 [COM_07_04]
 ground = "cobbles"
 pump = {kind = "block", at = [3, 29], wide = 4, high = 13, paint = "red"}
-pole = {kind = "post", at = "back right", wide = 3, high = 26, paint = "stone"}
+pole = {kind = "post", at = "back right", wide = 3, high = 26}
 tractor = {at = [[20, 20], [20, 10]], high = 6, paint = "red"}
-tractor_cab = {kind = "tractor", at = [20, -4], high = 8, paint = "red", cab = "red"}
-tractor_green = {kind = "tractor", at = [20, -17], high = 8, paint = "green", cab = "green"}
+tractor_cab = {at = [20, -4], high = 8, paint = "red", cab = "red"}
+tractor_green = {at = [20, -17], high = 8, paint = "green", cab = "green"}
 
 [COM_07_04.paints]
 wall = [230, 235, 235]
@@ -169,8 +168,8 @@ high = 17
 deck = "deck"
 windows = {right = [10, 38], left = 2, wide = 15, low = 6, high = 13, panes = 5, posts = "wall"}
 windows_tractor = {front = [10], wide = 10, low = 5, high = 12, paint = "iron"}
-door = {right = [24], wide = 6, high = 12, paint = "navy"}
-parapet = {high = 2, paint = "white"}
+door = {right = [24], high = 12, paint = "navy"}
+parapet = {paint = "white"}
 
 [COM_07_05]
 ground = "cobbles"
@@ -209,7 +208,7 @@ at = [0, -18]
 wide = 58
 deep = 26
 high = 18
-windows = {faces = 4, wide = 6, low = 4, high = 13, rim = "wine"}
+windows = {faces = 4, wide = 6, high = 13, rim = "wine"}
 roof = {kind = "flat", eaves = 2}
 
 [COM_07_06]
@@ -241,7 +240,7 @@ vent = {at = [-5, -18], wide = 11, high = 3, on = "house"}
 ground = "cobbles"
 tower = {like = "house", at = [5, 7], wide = 14, deep = 10, windows = {all = 1, faces = 2}}
 tower_left = {like = "tower", at = [-19, 7]}
-door = {kind = "house", at = [-7, 4], wide = 10, deep = 4, high = 12, paint = "frame"}
+door = {at = [-7, 4], wide = 10, deep = 4, high = 12, paint = "frame"}
 dish = {at = [6, -8], wide = 5, on = "house"}
 lawn = {at = [22, -2], wide = 14, deep = 50}
 cypress = {at = [24, 11], high = 42, wide = 9}
@@ -261,8 +260,6 @@ storeys = 2
 storey = 17
 deck = "deck"
 windows.all = 5
-windows.wide = 4
-windows.low = 4
 windows.high = 14
 windows.rim = "frame"
 windows.paint = "grey"
@@ -318,7 +315,7 @@ cars = {at = [[4, -7], [20, -8]], facing = "right", foot = 19, paint = "sand"}
 tractor = {at = [-25, 18], high = 9, paint = "orange", cab = "green"}
 tractor_red = {like = "tractor", at = [[-11, 20], [19, -7]], paint = "red", cab = "orange"}
 tractor_yellow = {like = "tractor", at = [4, 21], paint = "yellow", cab = "yellow"}
-tractor_lime = {like = "tractor", at = [19, 21], paint = "lime", cab = "green"}
+tractor_lime = {like = "tractor", at = [19, 21], paint = "lime"}
 
 [COM_07_13.paints]
 asphalt = [55, 55, 75]
@@ -364,13 +361,12 @@ wide = 29
 deep = 28
 high = 29
 deck = "deck"
-windows = {faces = [5, 24], right = 2, wide = 4, low = 5, high = 12, arch = true}
+windows = {faces = [5, 24], right = 2, low = 5, high = 12, arch = true}
 windows_top = {faces = 4, right = 3, wide = 3, low = 17, high = 23, arch = true}
 door = {front = 1, wide = 5, high = 12, paint = "soot"}
-parapet = {high = 2, paint = "deck"}
+parapet = {paint = "deck"}
 
 [COM_07_13.garage]
-kind = "body"
 at = "back right"
 wide = 29
 deep = 28
@@ -454,7 +450,6 @@ parapet = {paint = "ochre", high = 3}
 vents = {at = [-5, -3], wide = 9, deep = 7, high = 11, paint = "rust"}
 
 [COM_07_14.roof]
-kind = "body"
 at = [1, 15]
 wide = 54
 deep = 30
@@ -481,13 +476,11 @@ pale_lilac = [150, 60, 220]
 cream = [230, 220, 150]
 
 [COM_07_17.house]
-windows = {right = false}
 windows_ends = {high = 17}
 windows_ground = {paint = "cream"}
 door = {rim = "wall"}
 windows_top = {high = 8}
 parapet = {paint = "silver"}
-stripe_top = false
 
 [COM_07_18]
 slab = {at = [0, 0], wide = 62, foot = [0, 15, 31], high = 2, paint = "floor"}
@@ -536,7 +529,7 @@ foot = 47
 high = 3
 deck = "floor"
 laid = "smooth"
-parapet = {high = 2, paint = "wall"}
+parapet = {paint = "wall"}
 
 # Down to the floor below.
 [COM_07_18.ramp]
@@ -582,10 +575,10 @@ deep = 37
 high = 41
 timber = {paint = "beam", low = 14, apart = 4, rows = 13}
 stripe = {low = 0, high = 14, paint = "stone"}
-windows = {right = [7, 18, 30], left = 3, faces = 2, wide = 4, low = 30, high = 36, rim = "beam"}
-ledge = {paint = "beam", low = 13, high = 1, out = 1}
-windows_attic = {faces = 1, wide = 4, low = 43, high = 49}
-roof = {kind = "gable", along = "deep", high = 20}
+windows = {right = [7, 18, 30], left = 3, faces = 2, low = 30, high = 36, rim = "beam"}
+ledge = {paint = "beam", low = 13, high = 1}
+windows_attic = {faces = 1, low = 43, high = 49}
+roof = {along = "deep", high = 20}
 chimney = {at = [-2, -12], wide = 4, high = 26, paint = "stone"}
 
 [COM_07_20]
@@ -641,7 +634,7 @@ windows_sign.low = 15
 windows_sign.high = 18
 windows_sign.paint = "red"
 windows_sign.floors = "ground"
-roof = {kind = "gable", along = "deep", high = 13, paint = "mint"}
+roof = {along = "deep", high = 13, paint = "mint"}
 
 [COM_07_21.wing]
 at = [14, -16]
@@ -653,7 +646,7 @@ paint = "tan"
 windows = {all = 4, wide = 5, low = 2, high = 10, rim = "slabs", floors = "upper"}
 door = {faces = 2, wide = 9, high = 9, paint = "teal"}
 windows_ground = {sides = 2, wide = 6, low = 0, high = 9, floors = "ground"}
-roof = {kind = "gable", high = 12, paint = "tiles"}
+roof = {high = 12, paint = "tiles"}
 
 [COM_07_21.cars]
 at = [[-25, 21], [-12, 22], [0, 22], [13, 22], [25, 21]]
@@ -663,4 +656,4 @@ paints = ["yellow", "teal", "steel", "wall", "red"]
 like = "COM_06_26"
 wing = {storeys = 4}
 stairs = {storeys = 5}
-hut = {kind = "body", at = [-6, -15.5], wide = 20, deep = 23, high = 69, deck = "deck"}
+hut = {at = [-6, -15.5], wide = 20, deep = 23, high = 69, deck = "deck"}

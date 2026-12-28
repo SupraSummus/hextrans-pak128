@@ -1,11 +1,9 @@
 [RES_14_13]
 like = "RES_12_13"
-views = 2
 paints = {wall = [160, 82, 40], joint = [140, 58, 22]}
 
 [RES_14_14]
 like = "RES_11_24"
-views = 2
 paints = {wall = [178, 92, 44], joint = [165, 72, 28], door = [125, 62, 28]}
 house = {storeys = 1}
 
@@ -35,7 +33,6 @@ gate = ["front", 0]
 paint = "wall"
 
 [RES_14_15.wall_notch]
-kind = "wall"
 at = [-9, 11]
 wide = 46
 deep = 24
@@ -44,7 +41,6 @@ sides = ["right"]
 paint = "wall"
 
 [RES_14_15.wall_right]
-kind = "wall"
 at = [23, -16]
 wide = 18
 deep = 32
@@ -90,7 +86,7 @@ deep = 46
 high = 23
 windows = {right = [8], left = 3, wide = 9, low = 12, high = 18, rim = "iron", panes = 3, posts = "frame"}
 deck = "deck"
-parapet = {paint = "wall", high = 2}
+parapet = {paint = "wall"}
 
 [RES_14_15.nook]
 shape = [[-6, 3], [2.6, -5.4], [2.6, -10], [-6, -10]]
@@ -115,12 +111,11 @@ windows.panes = 5
 windows_ground = {front = [28], right = 1, wide = 14, low = 1, high = 14, rim = "iron", panes = 4, posts = "frame"}
 windows_stairs = {front = [9], wide = 7, low = 24, high = 34, rim = "iron", panes = 2, posts = "frame"}
 deck = "deck"
-parapet = {paint = "wall", high = 2}
+parapet = {paint = "wall"}
 vents = {at = [[-12, 0], [12, 0]], wide = 6, high = 2, paint = "frame"}
 
 [RES_14_16]
 like = "RES_12_13"
-views = 2
 house = {storeys = 2}
 
 [RES_14_17]
@@ -177,14 +172,12 @@ top = "dark_olive"
 
 [RES_14_18]
 like = "RES_12_24"
-views = 2
 paints = {wall = [140, 75, 35], joint = [165, 72, 28], door = [125, 62, 28]}
 house = {storeys = 1}
 house_right = {windows.reveal = "black"}
 
 [RES_14_19]
 like = "RES_14_15"
-views = 2
 tree = {at = [6, 5], high = 50, paint = "lime"}
 wing = {at = [-15, -3.5], deep = 49}
 
@@ -198,27 +191,22 @@ windows_stairs = {front = [18]}
 
 [RES_14_20]
 like = "RES_12_13"
-views = 2
 house = {storeys = 3}
 
 [RES_14_21]
 like = "RES_12_13"
-views = 2
 house = {storeys = 4}
 
 [RES_14_22]
 like = "RES_12_13"
-views = 2
 house = {storeys = 5}
 
 [RES_14_24]
 like = "RES_11_24"
-views = 2
 paints = {wall = [178, 92, 44], joint = [165, 72, 28], door = [125, 62, 28]}
 
 [RES_14_31]
 like = "RES_12_32"
-views = 2
 tower = false
 balcony = false
 mast = false

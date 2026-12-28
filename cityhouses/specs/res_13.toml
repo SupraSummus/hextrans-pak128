@@ -37,7 +37,6 @@ roof = {kind = "hip", high = 17, eaves = 3, laid = "tiles"}
 
 [RES_13_13]
 like = "RES_12_13"
-views = 2
 annex = false
 house = {at = [-20.5, 0], chimney = {at = [[-9.5, -9], [-9.5, -5]]}}
 wing = {chimney = {at = [[9.5, -9], [9.5, -5]]}}
@@ -45,12 +44,10 @@ link = {at = [0, -6], wide = 19, windows = {front = [4, 15]}}
 
 [RES_13_14]
 like = "RES_11_24"
-views = 2
 house = {storeys = 1}
 
 [RES_13_15]
 like = "RES_12_15"
-views = 2
 paints = {wall = [178, 92, 44], joint = [165, 72, 28], door = [125, 62, 28]}
 
 [RES_13_16]
@@ -80,11 +77,9 @@ wide = 10
 deep = 9
 high = 24
 posts = 2
-paint = "wood"
 deck = "white"
 
 [RES_13_16.tower_rail]
-kind = "body"
 at = [-2, -25]
 wide = 10
 deep = 9
@@ -114,7 +109,6 @@ paint = "green"
 kind = "slab"
 at = [[19, -19.5], [19, -10.5], [19, -1.5], [19, 7.5], [19, 16.5]]
 wide = 5
-deep = 5
 foot = 3
 high = 1
 paint = "blue"
@@ -161,30 +155,25 @@ brick = {paint = "pale_grey"}
 
 [RES_13_18]
 like = "RES_12_24"
-views = 2
 house = {storeys = 1}
 house_right = {windows.reveal = "black"}
 
 [RES_13_20]
 like = "RES_11_24"
-views = 2
 paints = {wall = [178, 92, 44], joint = [165, 72, 28], door = [125, 62, 28]}
 house = {storeys = 2}
 
 [RES_13_21]
 like = "RES_12_21"
-views = 2
 paints = {wall = [178, 92, 44], joint = [165, 72, 28], door = [125, 62, 28]}
 
 [RES_13_22]
 like = "RES_12_24"
-views = 2
 paints = {wall = [140, 75, 35], joint = [165, 72, 28], door = [125, 62, 28]}
 house = {storeys = 2}
 
 [RES_13_24]
 like = "RES_12_24"
-views = 2
 paints = {wall = [140, 75, 35], joint = [165, 72, 28], door = [125, 62, 28]}
 
 [RES_13_25]
@@ -207,7 +196,6 @@ wall_rust = [140, 60, 60]
 
 [RES_13_32]
 like = "RES_12_32"
-views = 2
 paints = {brick = [178, 95, 42]}
 
 [RES_13_46]
@@ -255,7 +243,7 @@ rail = {paint = "iron"}
 like = "pier"
 at = [24, 22]
 deep = 20
-windows = {left = false, right = 1, reveal = "black"}
+windows = {left = false, right = 1}
 windows_wide = {right = 1, wide = 11, low = 7, high = 14, rim = "rim", panes = 3, reveal = "black"}
 
 [RES_13_60.pier_back]
@@ -273,7 +261,7 @@ storeys = 2
 storey = 15
 deck = "tile"
 laid = "flags"
-windows = {faces = 3, wide = 4, low = 7, high = 14, rim = "rim", reveal = "black"}
+windows = {faces = 3, low = 7, high = 14, rim = "rim", reveal = "black"}
 rail = {paint = "iron"}
 
 [RES_13_60.garden_right]
@@ -282,7 +270,7 @@ at = [26, 2]
 wide = 12
 deep = 20
 foot = [28, 103, 178, 253]
-windows = {faces = false, right = 2, wide = 5, reveal = "black"}
+windows = {faces = false, right = 2, wide = 5}
 
 [RES_13_60.balcony]
 at = [-24, 16]
@@ -296,11 +284,10 @@ rail = {paint = "iron"}
 windows = {front = 2, left = 2, wide = 6, low = 8, high = 14, rim = "rim", reveal = "black"}
 
 [RES_13_60.hut]
-kind = "body"
 at = [12, 2]
 wide = 20
 deep = 30
 foot = 298
 high = 17
 paint = "cream"
-windows = {front = [5], right = 1, wide = 5, low = 4, high = 13, paint = "iron"}
+windows = {front = [5], right = 1, wide = 5, high = 13, paint = "iron"}

@@ -92,7 +92,7 @@ door = {sides = 1, paint = "stone", wide = 9, high = 24}
 door_moss = {right = [27], left = 1, paint = "moss", high = 21}
 windows_attic = {right = [16, 36], left = 2, wide = 9, low = 15, high = 18, paint = "slabs"}
 windows_wide = {right = [16, 36], left = 2, wide = 8, high = 9, paint = "rust"}
-door_ends = {right = [2, 50], left = 2, faces = [28], paint = "wood", wide = 1, high = 30}
+door_ends = {right = [2, 50], left = 2, faces = [28], wide = 1, high = 30}
 windows_ends = {faces = 1, wide = 12, low = 18, panes = 6, posts = "iron"}
 roof = {along = "deep", high = 10, laid = "sheets", trim = "rim"}
 

@@ -21,7 +21,7 @@ deep = 42
 storeys = 2
 storey = 20
 plinth = 3
-windows = {front = 3, right = [7, 18, 30, 37], low = 2, wide = 4, high = 12, rim = "dark_black", floors = "top"}
+windows = {front = 3, right = [7, 18, 30, 37], low = 2, high = 12, rim = "dark_black", floors = "top"}
 grid = {wide = 60, high = 4, paint = "post"}
 windows_square.back = [8, 22]
 windows_square.left = [8, 20, 32]
@@ -108,7 +108,6 @@ corners = {wide = 3, paint = "dark"}
 pilasters = {all = [14, 28], wide = 2, paint = "dark"}
 
 [COM_20_20.crown]
-kind = "body"
 at = [2, 2]
 wide = 44
 high = 4

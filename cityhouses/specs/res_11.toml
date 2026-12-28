@@ -96,7 +96,6 @@ brick = {paint = "slabs", share = 0.3}
 
 [RES_11_09]
 like = "RES_07_07"
-views = 4
 wing_back = false
 path_front = false
 step = {at = [7, 30]}
@@ -120,7 +119,7 @@ sky = [120, 150, 230]
 at = [15.5, 0]
 wide = 25
 deep = 56
-windows = {front = [18], right = [7, 19, 37, 49], back = [8, 20], left = [36, 48], high = false, reveal = "black"}
+windows = {front = [18], right = [7, 19, 37, 49], back = [8, 20], left = [36, 48], high = false}
 door = {front = [4], paint = "moss", wide = 5, high = 14, right = false}
 roof = {high = 14, eaves = 2.5, along = false}
 gable = {paint = "attic"}
@@ -175,8 +174,8 @@ on = "house"
 [RES_11_12]
 ground = "grass"
 wing = {like = "house", at = [12.5, -15.5], high = 13}
-post = {at = [-16, -20], wide = 2.4, foot = 22, high = 8, paint = "stone"}
-post_back = {at = [14, -16], wide = 2, foot = 20, high = 9, paint = "stone"}
+post = {at = [-16, -20], wide = 2.4, foot = 22, high = 8}
+post_back = {at = [14, -16], wide = 2, foot = 20, high = 9}
 slab = {at = [-26, 4], wide = 8, foot = 9, high = 1, paint = "blue"}
 slab_frame = {at = [[-26, 4], [16, 6]], wide = 5, foot = 10, high = 1, paint = "frame"}
 slab_right = {at = [9, 3.5], wide = 8, deep = 5, foot = 10, high = 1, paint = "yellow"}
@@ -324,7 +323,7 @@ roof = {high = 6}
 windows = {right = [8]}
 
 [RES_11_18]
-step = {at = [25, 6], wide = 9, deep = 5, high = 3, paint = "stone"}
+step = {at = [25, 6], wide = 9, deep = 5, high = 3}
 path = {at = [22, 18], wide = 6, deep = 21}
 hedge = {at = [-17, 22], wide = 28, deep = 6, high = 8}
 fir = {at = [15.5, 22.5], high = 26, wide = 14}
@@ -617,7 +616,6 @@ paint = "brown"
 
 [RES_11_29]
 like = "RES_10_29"
-views = 4
 paints = {wall = [82, 88, 100], tan = [240, 228, 232], tile = [98, 98, 95], rim = [220, 215, 220]}
 
 [RES_11_30]
@@ -660,13 +658,12 @@ at = [-9, 17]
 wide = 22
 deep = 32
 storeys = 4
-storey = 12
 plinth = 10
 high = 70
 windows = {left = 1, wide = 12, low = 0, high = 11, paint = "shade"}
 windows_attic = {left = [6, 26], wide = 8, low = 17, high = 22, paint = "shade", floors = "top"}
 balconies = {left = 1, wide = 8, out = 2, high = 3, paint = "white"}
-roof = {kind = "flat", paint = "roof"}
+roof = {kind = "flat"}
 vents.at = [[-6, -13], [-6, -7], [-6, -1], [-6, 5], [-6, 11]]
 vents.wide = 2
 vents.high = 2
@@ -686,7 +683,6 @@ at = [[-21.5, 28], [-21.5, 6]]
 wide = 3
 deep = 10
 storeys = 4
-storey = 12
 plinth = 12
 high = 62
 windows = {left = 1, wide = 3, low = 1, high = 9, paint = "wood"}
@@ -867,7 +863,6 @@ on = "upper_top"
 [RES_11_40]
 like = "RES_10_25"
 tower = {storeys = 8}
-tower_right = {windows.reveal = "black"}
 
 [RES_11_41]
 views = 2
@@ -912,7 +907,6 @@ parapet = {paint = "wall", high = 5}
 
 [RES_11_45]
 like = "RES_10_17"
-views = 4
 house = {storeys = 6}
 chair = {at = [[4, 5], [14, 5], [4, 15], [14, 15]], wide = 3, deep = 3, high = 4, paint = [205, 175, 165]}
 table = {at = [9, 10], wide = 6}
@@ -939,8 +933,8 @@ like = "tower"
 at = [-17, -17]
 storeys = 12
 high = 179
-windows = {floors = [8, 9, 10, 11], reveal = "black"}
-windows_sides = {floors = [8, 9, 10, 11], reveal = "black"}
+windows = {floors = [8, 9, 10, 11]}
+windows_sides = {floors = [8, 9, 10, 11]}
 
 [RES_11_46.tower_back]
 at = [-1, -17]
@@ -995,16 +989,13 @@ deck = "roof"
 [RES_11_47]
 like = "RES_10_25"
 tower = {storeys = 10}
-tower_right = {windows.reveal = "black"}
 
 [RES_11_50]
 like = "RES_10_25"
 tower = {storeys = 11}
-tower_right = {windows.reveal = "black"}
 
 [RES_11_58]
 like = "RES_11_41"
-views = 2
 paints = {pale_grey = [150, 150, 135]}
 house = {storeys = 11, windows_back = {all = 3}, windows_square = false}
 slab = {foot = 202}
@@ -1015,7 +1006,6 @@ flue = {foot = 202}
 [RES_11_59]
 like = "RES_10_25"
 tower = {storeys = 12}
-tower_right = {windows.reveal = "black"}
 
 [RES_11_60]
 ground = "cobbles"
@@ -1034,7 +1024,7 @@ deep = 48
 storeys = 20
 storey = 15
 high = 300
-windows = {left = [8, 20, 32, 44], back = [16, 28], low = 4, high = 10, rim = "rim"}
+windows = {left = [8, 20, 32, 44], back = [16, 28], high = 10, rim = "rim"}
 rail = {paint = "black"}
 
 [RES_11_60.tower]
@@ -1059,7 +1049,6 @@ deep = 20
 windows = {right = 2, left = false, reveal = "black"}
 
 [RES_11_60.stairs]
-kind = "body"
 at = [-2, 4]
 wide = 24
 deep = 35
@@ -1084,7 +1073,7 @@ deep = 12
 foot = [46, 121, 196]
 storeys = 2
 storey = 13
-windows = {front = 3, low = 4, high = 10, rim = "rim", reveal = "black"}
+windows = {front = 3, high = 10, rim = "rim", reveal = "black"}
 rail = {paint = "black"}
 
 [RES_11_60.terrace]

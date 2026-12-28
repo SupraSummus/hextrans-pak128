@@ -37,7 +37,7 @@ at = [12, -5]
 wide = 11
 deep = 26
 high = 16
-windows = {front = 1, panes = false, reveal = "black"}
+windows = {front = 1, panes = false}
 roof = {side = "right"}
 
 [IND_20_04]
@@ -81,7 +81,6 @@ wide = 40
 deep = 14
 foot = 25
 high = 0
-paint = "wall"
 roof = {kind = "shed", side = "front", high = 2}
 
 [IND_20_04.annex]
@@ -204,14 +203,13 @@ storeys = 3
 storey = 13
 plinth = 3
 windows = {sides = [6, 13, 20], back = 4, front = [18], wide = 3, low = 2, high = 10, rim = "trim"}
-roof = {kind = "gable", high = 18, eaves = 1}
+roof = {high = 18, eaves = 1}
 
 [IND_20_12.hall]
-kind = "body"
 at = [1, 5]
 wide = 42
 deep = 19
 high = 18
 windows = {front = [6, 14, 28, 36], back = 5, wide = 5, low = 3, high = 13, rim = "trim", reveal = "black"}
-door = {front = 1, wide = 6, high = 13, paint = "soot"}
+door = {front = 1, high = 13, paint = "soot"}
 roof = {slope = [[4, 5], [9, 9]], eaves = 0}

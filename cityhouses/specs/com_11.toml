@@ -39,7 +39,6 @@ door = {right = [2, 14, 29], left = [0, 15, 28], paint = "felt", wide = 1, high 
 roof = {along = "deep", slope = [[6, 12], [17, 18]], trim = "felt"}
 
 [COM_11_15.cross]
-kind = "body"
 at = [-8.5, -13]
 wide = 32
 deep = 14
@@ -54,7 +53,7 @@ deep = 16
 high = 16
 windows = {front = [6, 14, 22, 30], back = 4, wide = 6, high = 12, rim = "wood", arch = true}
 door = {faces = [40], paint = "glass", wide = 5}
-door_wood = {right = [8, 14], left = [0, 8], paint = "wood", wide = 5, high = 8}
+door_wood = {right = [8, 14], left = [0, 8], wide = 5, high = 8}
 roof = {kind = "shed", side = "front", slope = [[9, 10]]}
 
 [COM_11_15.annex]
@@ -137,7 +136,7 @@ at = [14, -9]
 wide = 11
 deep = 18
 storeys = 5
-stripe = {low = 1, high = 9}
+stripe = {high = 9}
 
 [COM_11_33.upper]
 at = [-1, -1]
@@ -277,7 +276,7 @@ deep = 23
 high = 100
 deck = "bed"
 grid = {paint = "joint", wide = 7, high = 8}
-parapet = {high = 2, paint = "granite"}
+parapet = {paint = "granite"}
 
 [COM_11_48.porch]
 kind = "body"
@@ -302,7 +301,7 @@ paints = {grass = [40, 95, 25], wall = [65, 45, 85], joint = [105, 80, 95], roof
 yard = {at = "back left", wide = 61, deep = 46, paint = "iron"}
 cypress = {at = [[0, 29], [10, 29], [-26, 28], [27, -11], "back right"], high = 34, paint = "yew"}
 annex = {at = [-8, 5], wide = 48, deep = 28, high = 11, paint = "iron", deck = "iron"}
-block = {at = [[20, 10.5], [-25.5, 21.5]], wide = 9, high = 11, paint = "stone"}
+block = {at = [[20, 10.5], [-25.5, 21.5]], wide = 9, high = 11}
 wall = {at = [20, 0], wide = 14, deep = 40, high = 5, paint = "stone"}
 
 [COM_11_50.house]
@@ -364,7 +363,7 @@ paints = {blue = [215, 70, 20], bright = [215, 75, 20], roof = [240, 85, 15]}
 
 [COM_11_55]
 like = "COM_11_53"
-paints = {blue = [0, 155, 230], bright = [90, 240, 240], roof = [85, 185, 255]}
+paints = {blue = [0, 155, 230], bright = [90, 240, 240]}
 
 [COM_11_57]
 like = "COM_06_52"

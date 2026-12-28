@@ -75,7 +75,7 @@ windows.panes = 2
 windows.posts = "pane"
 windows.shutters = "shutter"
 door = {right = [28], wide = 10, high = 12, paint = "brown", rim = "white"}
-roof = {kind = "gable", along = "deep", high = 8, eaves = 1.5, laid = "tiles"}
+roof = {along = "deep", high = 8, laid = "tiles"}
 stripe = {low = -2, high = -1, paint = "brown", floors = "ground"}
 
 [COM_08_18.wing]
@@ -114,7 +114,7 @@ at = [15, -17]
 wide = 30
 deep = 26
 paint = "dark_rust"
-windows = {all = 2, faces = false, reveal = "black"}
+windows = {all = 2, faces = false}
 brick = {paint = "wall_rust"}
 parapet = {paint = "dark_rust"}
 vents = {at = [[-7, 0], [-3, 0], [1, 0], [5, 0]], paint = "pale_grey", deep = 12}
@@ -145,7 +145,7 @@ storey = 16
 plinth = 2
 deck = "wall"
 stripe = {low = -2, high = 15, paint = "dark", floors = "ground"}
-ledge = {paint = "blue", low = -1, high = 1, out = 0.5, floors = [1]}
+ledge = {paint = "blue", high = 1, out = 0.5, floors = [1]}
 windows = {front = [7, 57], left = 3, wide = 11, low = 1, high = 14, paint = "pane", panes = 3, posts = "white", floors = "upper"}
 balconies = {right = [11, 28], wide = 14, low = 13, high = 2, out = 1.5, paint = "white", floor = "white", floors = "upper"}
 windows_bays = {right = [11, 28], wide = 13, low = 0, high = 14, paint = "pane", panes = 3, posts = "white", floors = "upper", reveal = "black"}
@@ -154,7 +154,6 @@ chimney = {at = [[-15, -19], [11, -19], [-27, 18]], wide = 5, high = 9, paint = 
 vents = {at = [[-18, -11], [-11, -11], [-4, -11], [3, -11]], wide = 5, deep = 7, high = 1, paint = [150, 150, 148]}
 
 [COM_08_40.front]
-kind = "body"
 at = [0, 21.5]
 wide = 63
 deep = 16
@@ -164,7 +163,7 @@ plinth = 2
 high = 122
 deck = "wall"
 stripe = {low = -2, high = 15, paint = "dark", floors = "ground"}
-ledge = {paint = "blue", low = -1, high = 1, out = 0.5, floors = [1]}
+ledge = {paint = "blue", high = 1, out = 0.5, floors = [1]}
 balconies = {front = [9, 54], wide = 12, out = 1, high = 5, apart = 2, paint = "iron", floors = "upper"}
 windows = {front = [9, 54], wide = 11, low = 1, high = 14, paint = "pane", panes = 3, posts = "dark", floors = "upper", reveal = "black"}
 rail = {paint = "iron"}
@@ -176,7 +175,7 @@ wide = 33
 high = 135
 windows = {front = [6.5, 26.5], wide = 6, panes = 0, reveal = false}
 windows_shop = {front = 1, wide = 31, low = 0, high = 12, panes = 5, paint = "pane", floors = "ground"}
-balconies = {front = 1, wide = 27, out = 2, low = 0, high = 6, apart = 2, paint = "iron", floors = "upper"}
+balconies = {front = 1, wide = 27, out = 2, high = 6}
 
 [COM_08_60]
 ground = "cobbles"
@@ -204,8 +203,7 @@ storeys = 13
 storey = 15
 plinth = 5
 high = 196
-windows = {all = [8, 30, 52], abreast = 2, wide = 4, low = 3, high = 10, paint = "grey", lit = 0.3, rim = "slabs", reveal = "black"}
-door_sides = {sides = [31], paint = "grey", wide = 9, high = 11, rim = "slabs", panes = 2}
-deck = "felt"
+windows = {all = [8, 30, 52], abreast = 2, low = 3, high = 10, paint = "grey", lit = 0.3, rim = "slabs", reveal = "black"}
+door_sides = {sides = [31], paint = "grey", wide = 9, rim = "slabs", panes = 2}
 parapet = {paint = "rim"}
 stain = {}

@@ -199,7 +199,7 @@ deep = 36
 high = 18
 windows = {right = [21], low = 9, high = 14, wide = 5}
 door = {right = [14], paint = "door", high = 13}
-roof = {kind = "gable", along = "deep", high = 16}
+roof = {along = "deep", high = 16}
 chimney = {at = [4, -14], wide = 6, high = 26, paint = "brick"}
 
 [RES_00_07.annex]
@@ -444,7 +444,7 @@ like = "RES_01_17"
 shrub = false
 path = {at = [[8, 17], [-10, 20]], wide = 6, deep = 22}
 tree = {at = [-20.5, 29], high = 42, paint = "oak"}
-cypress = {at = [24.5, 30], high = 27, wide = 6}
+cypress = {at = [24.5, 30], wide = 6}
 bush = {at = [[1, 27], [-29, 26]], high = 9, wide = 11, paint = "beech"}
 house = {at = [-14.5, -7], wide = 31, deep = 38, high = 39, windows = {curtain = false}, windows_gable = {curtain = "white"}}
 house_right = {at = [13, -10], wide = 34, deep = 36, high = 34}
@@ -529,10 +529,9 @@ at = [0.5, -1.5]
 wide = 43
 deep = 53
 storeys = 2
-storey = 12
 plinth = 10
 windows = {faces = 3, sides = [10, 23, 36, 48], low = 2, high = 9, reveal = "black"}
-timber = {apart = 6, rows = 8, paint = "beam", low = 8, brace = 5}
+timber = {apart = 6, paint = "beam", low = 8, brace = 5}
 stripe = {paint = "cellar", low = -10, high = -2, floors = "ground"}
 roof = {along = "deep", high = 26}
 
@@ -810,7 +809,7 @@ pilasters.right = [13, 26, 39, 51]
 pilasters.left = [7, 19, 32, 45]
 pilasters.wide = 3
 pilasters.paint = "post"
-balconies = {right = [20, 33, 46], wide = 12, high = 4, paint = "rail", floor = "rail"}
+balconies = {right = [20, 33, 46], wide = 12, paint = "rail", floor = "rail"}
 balconies_awning = {right = [22, 35, 48], wide = 6, high = 6, out = 3, paint = "teal"}
 roof.kind = "half-hip"
 roof.along = "deep"
