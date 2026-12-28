@@ -40,12 +40,14 @@ def back_front(back: int = 0, front: int = 0) -> tuple[Layer, Layer]:
     return Layer("back", drop=back), Layer("front", "Front", "_front", front)
 
 
-def camera(drop: int, ambient: float) -> HexCamera:
+def camera(drop: int, ambient: float, slope=None) -> HexCamera:
     """The hex camera of a cell the engine draws `drop` pixels lower."""
-    return HexCamera(anchor_y=HexGeom().mid_y - drop, ambient=ambient)
+    return HexCamera(anchor_y=HexGeom().mid_y - drop, ambient=ambient,
+                     slope=slope)
 
 
-def _render(cs: wt.CrossSection, layers, winter: bool, lay) -> dict:
+def _render(cs: wt.CrossSection, layers, winter: bool, lay,
+            slope=None) -> dict:
     """The images by `(under snow, layer)` of the way that `lay` lays,
     also under snow with `winter`."""
     models = {False: Model()}
@@ -53,7 +55,7 @@ def _render(cs: wt.CrossSection, layers, winter: bool, lay) -> dict:
     if winter:
         models[True] = snowed(models[False],
                               face_shade((0.0, 0.0, 1.0), cs.ambient))
-    return {(snow, layer): render(m, camera(layer.drop, cs.ambient),
+    return {(snow, layer): render(m, camera(layer.drop, cs.ambient, slope),
                                   layer.name)
             for snow, m in models.items() for layer in layers}
 
@@ -69,9 +71,9 @@ def render_flat(cs: wt.CrossSection, edges):
 
 def slope_cells(has_double_slopes: bool) -> dict[str, list]:
     """The slopes a way is drawn on, by the suffix of their atlas: the
-    `ImageUp` keys of each, and `lay(cs, model)`, which lays the way on
-    it: right over it, or from one of its ends to the middle.  A narrow
-    and a wide slope climb alike, so their keys share a cell."""
+    `ImageUp` keys of each, `lay(cs, model)`, which lays the way on it,
+    right over it or from one of its ends to the middle, and the slope.
+    A narrow and a wide slope climb alike, so their keys share a cell."""
     climbs = ((1, ("", "_wide")), (2, ("_double",)))[:1 + has_double_slopes]
 
     def cells(*ends):
@@ -79,7 +81,8 @@ def slope_cells(has_double_slopes: bool) -> dict[str, list]:
         the high one, by what they add to the key."""
         return [([f"ImageUp[{low.lower()}{form}{end}]" for form in forms],
                  partial(wt.lay_slope, low_edge=low, steps=steps,
-                         edges=(low, HEX_OPPOSITE_EDGE[low])[picked]))
+                         edges=(low, HEX_OPPOSITE_EDGE[low])[picked]),
+                 wt.slope_face(low, steps))
                 for steps, forms in climbs for end, picked in ends
                 for low in SLOPE_EDGES]
     return {"_slope": cells(("", slice(2))),
@@ -123,7 +126,7 @@ def bake_way_atlases(cs: wt.CrossSection, *, out_dir: Path, name: str,
     if slopes:
         sheets += [(suffix, 6, cells) for suffix, cells
                    in slope_cells(has_double_slopes).items()]
-    drawn = {suffix: [_render(cs, layers, winter, lay) for _, lay in cells]
+    drawn = {suffix: [_render(cs, layers, winter, *cell) for _, *cell in cells]
              for suffix, _, cells in sheets}
     lines = []
     for snow, layer, (suffix, cols, cells) in product(
@@ -138,7 +141,7 @@ def bake_way_atlases(cs: wt.CrossSection, *, out_dir: Path, name: str,
         k = "" if season is None else f"[{season + snow}]"
         at = f",0,{layer.drop}" if layer.drop else ""
         lines += [f"{layer.key}{key}{k}={ref}{at}"
-                  for (keys, _), ref in zip(cells, refs) for key in keys]
+                  for (keys, *_), ref in zip(cells, refs) for key in keys]
     return lines
 
 

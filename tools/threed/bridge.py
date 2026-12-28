@@ -31,7 +31,7 @@ from .square_diff import View
 from .stonework import BLOCKS, Stone
 from .way import HEX_OPPOSITE_EDGE
 from .way_bake import WINTER
-from .way_topology import StraightPath
+from .way_topology import StraightPath, slope_face
 
 # --- Tiles --------------------------------------------------------------------
 
@@ -148,8 +148,14 @@ _ROOM = 32
 _CAMERA = HexCamera(ambient=AMBIENT, anchor_y=HexGeom().mid_y - _ROOM, levels=2)
 
 
+def _camera(edges, kind: str) -> HexCamera:
+    low, high = TILES[kind][0]
+    return replace(_CAMERA, slope=slope_face(edges[0], high - low)
+                   if high > low else None)
+
+
 def _cell(image: np.ndarray) -> tuple[np.ndarray, int]:
-    """The cell of `image`, a render through `_CAMERA`, moved down as far
+    """The cell of `image`, a render through `_camera`, moved down as far
     as what it shows reaches under the tile, or up as far as it is too
     high for the cell, and by how much."""
     h = HexGeom().h
@@ -190,7 +196,7 @@ def _bake(dat: Path, bridge: Bridge, winter: bool) -> None:
         tile = cache(partial(_tile, bridge, winter=season == 1))
         entries = hex_entries(bridge)
         cells, drops = zip(*(
-            _cell(render(tile(edges, kind), _CAMERA, layer))
+            _cell(render(tile(edges, kind), _camera(edges, kind), layer))
             for _, kind, edges, layer in entries))
         refs = bake_atlas(dat.with_name(f"{bridge.name}_hex{suffix}.png"),
                           cells, COLUMNS)

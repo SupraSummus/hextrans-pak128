@@ -54,7 +54,7 @@ from tools.threed.building_kit import AMBIENT, rewrite_images
 from tools.threed.hex_synth import hash_noise01
 from tools.threed.old_sheets import REPO
 from tools.threed.render import (
-    GROUND, LIT, SQUARE_VIEW, HexCamera, Model, SquareCamera,
+    GROUND, LIT, SQUARE_VIEW, HexCamera, Model,
     engine_z_per_step, face_shade, hex_view, render,
 )
 from tools.threed.snow import ON_WAYS, drift, snowed, whitened
@@ -65,7 +65,7 @@ from tools.threed.stonework import (
 from tools.threed.way import HEX_TILE_RADIUS
 from tools.threed.viaduct import shade
 from tools.threed.way_bake import WINTER
-from tools.threed.way_topology import CrossSection, StraightPath
+from tools.threed.way_topology import CrossSection, StraightPath, slope_face
 
 
 RGB = tuple[int, int, int]
@@ -130,6 +130,11 @@ class TunnelParams:
     # A bare tube, half an oval, in the colour of `roof` instead of a square
     # head wall under a deck.
     tube: bool = False
+
+    @property
+    def ambient(self) -> float:
+        """pak128 lights a portal as its buildings, a tube as its ways."""
+        return HexCamera.ambient if self.tube else AMBIENT
 
 
 # --- Per-tunnel instances ---------------------------------------------------
@@ -416,9 +421,7 @@ class _Builder:
         p = params
         self.p, self.ramp, self.near_x = params, ramp, near_x
         self.model = Model()
-        # pak128 lights a portal as its buildings, a tube as its ways.
-        self.ambient = HexCamera.ambient if p.tube else AMBIENT
-        self.level_shade = face_shade((0.0, 0.0, 1.0), self.ambient)
+        self.level_shade = face_shade((0.0, 0.0, 1.0), p.ambient)
         self.frame = Frame((1, 0))
         self.face_y = p.face_out * ramp.edge
         self.half_w = p.face_half_w if p.tube \
@@ -499,7 +502,7 @@ class _Builder:
         first = len(self.model.quads)
         self.p.way.paint_straight(
             self.model, StraightPath((0, e), (0, -e), (1, 0), (1, 0)))
-        vd.relight(self.model, first, HexCamera.ambient, self.ambient)
+        vd.relight(self.model, first, HexCamera.ambient, self.p.ambient)
 
     def add_wings(self) -> None:
         """Walls along the trench, stepped down with the ramp."""
@@ -820,9 +823,7 @@ def build_portal(params: TunnelParams, ramp: Ramp, rot_deg: float,
     x, y, _ = view.to_camera()
     near_x = math.cos(turn) * x + math.sin(turn) * y
     builder = _Builder(params, ramp, near_x)
-    model = builder.build(winter).turned(turn, (0, 0), (0, 0))
-    vd.relight(model, 0, builder.ambient, HexCamera.ambient)
-    return model
+    return builder.build(winter).turned(turn, (0, 0), (0, 0))
 
 
 # The turn that gives what pak128 drew under a key, which names the high
@@ -838,26 +839,27 @@ HEX_TURNS = {"n": 0.0, "s": 180.0, "ne": -60.0, "se": -120.0, "sw": 120.0,
 def square_views(tunnels, root: Path) -> list[View]:
     """What `square_diff` compares: the portals pak128 drew."""
     return [View(f"{root.relative_to(REPO)}/{p.name}.dat/{p.name}", build,
-                 0, 1, key=f"image[{key}]", ambient=SquareCamera.ambient,
+                 0, 1, key=f"image[{key}]", ambient=p.ambient,
                  winter=partial(build, winter=True))
             for p in tunnels for key, turn in SQUARE_TURNS.items()
             for build in [partial(build_portal, p, SQUARE, turn, SQUARE_VIEW)]]
 
 
-def _cell(params: TunnelParams, turn: float, layer: str, winter: bool
+def _cell(params: TunnelParams, edge: str, layer: str, winter: bool
           ) -> np.ndarray:
-    camera = HexCamera()
+    camera = HexCamera(ambient=params.ambient,
+                       slope=slope_face(edge.upper(), 2))
     return render(build_portal(
-        params, HEX, turn, hex_view(camera.geom), winter), camera, layer)
+        params, HEX, HEX_TURNS[edge], hex_view(camera.geom), winter),
+        camera, layer)
 
 
 def _bake(dat: Path, params: TunnelParams) -> None:
     lines = []
     for season, suffix in enumerate(("", WINTER)):
         cells = {f"{layer.title()}Image[{edge}][{season}]":
-                 _cell(params, turn, layer, season == 1)
-                 for layer in ("front", "back")
-                 for edge, turn in HEX_TURNS.items()}
+                 _cell(params, edge, layer, season == 1)
+                 for layer in ("front", "back") for edge in HEX_TURNS}
         refs = bake_atlas(dat.with_name(f"{dat.stem}_hex{suffix}.png"),
                           cells.values(), len(HEX_TURNS))
         lines += [f"{key}={ref}" for key, ref in zip(cells, refs)]

@@ -62,8 +62,8 @@ WIRES = ((-0.08, 0.955), (0.07, 0.88), (-0.105, 0.815))
 LATTICE, TOP = 1.02, 1.15       # of a mast, without and with its rod
 
 
-def cell(m: Model, layer: str | None = None) -> np.ndarray:
-    return render(m, HexCamera(levels=2, ambient=AMBIENT), layer)
+def cell(m: Model, layer: str | None = None, slope=None) -> np.ndarray:
+    return render(m, HexCamera(levels=2, ambient=AMBIENT, slope=slope), layer)
 
 
 # --- The line -----------------------------------------------------------------
@@ -302,10 +302,10 @@ def pit(edge: str, season: int) -> Model:
 def way_cells(name, cs: wt.CrossSection, axis_image):
     """The images of a way: `axis_image(key, edges)` gives those of a
     `crossing` and a `nomast` tile."""
-    def drawn(lay):
+    def drawn(lay, slope=None):
         m = Model()
         lay(m)
-        return cell(m)
+        return cell(m, slope=slope)
 
     for label, edges in [("-", ())] + HEX_ENTRIES:
         yield name, f"Image[{label}]", drawn(
@@ -315,8 +315,8 @@ def way_cells(name, cs: wt.CrossSection, axis_image):
             yield (name, f"{key}[{label}]",
                    axis_image(key, (edge, HEX_OPPOSITE_EDGE[edge])))
     for cells in slope_cells(has_double_slopes=True).values():
-        for keys, lay in cells:
-            image = drawn(partial(lay, cs))
+        for keys, lay, slope in cells:
+            image = drawn(partial(lay, cs), slope)
             for key in keys:
                 yield name, key, image
 
@@ -333,7 +333,8 @@ def line_cells():
     for season in range(len(SEASONS)):
         for edge in RIBI_BIT_NAMES:
             yield ("PowerTunnel", f"FrontImage[{edge.lower()}][{season}]",
-                   cell(pit(edge, season), "back"))
+                   cell(pit(edge, season), "back",
+                        wt.slope_face(edge, 2)))
     yield from way_cells("PowerConduits", Conduit(), conduit_image)
     for label, edge in AXES:
         yield ("PowerBridge", f"FrontImage[{label}]", cell(

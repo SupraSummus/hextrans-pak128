@@ -158,6 +158,15 @@ def for_edges_paths(edges, run_on: float) -> list[StraightPath]:
             for path in curve_paths(a, b)]
 
 
+def slope_face(low_edge: str, steps: int) -> tuple:
+    """The ground that climbs `steps` from `low_edge` to the opposite
+    edge, as `hex_synth.face_normal` takes it."""
+    (a, b), (c, d) = (HEX_EDGES[e] for e in
+                      (low_edge, HEX_OPPOSITE_EDGE[low_edge]))
+    return tuple((*HEX_CORNERS[k], h) for k, h in (
+        (a, 0), (b, 0), (c, steps), (d, steps)))
+
+
 def lay_slope(cs: CrossSection, model, edges, low_edge: str,
               steps: int) -> None:
     """The way through `edges`, tilted to climb `steps` height steps from
