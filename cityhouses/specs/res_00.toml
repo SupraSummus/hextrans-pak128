@@ -390,6 +390,7 @@ pale_grey = [145, 140, 110]
 slate = [85, 80, 95]
 dark_steel = "roof"
 glass = [115, 115, 140]
+shade = [150, 145, 160]
 
 [RES_00_15.house]
 at = [-2.5, 3.5]
@@ -399,8 +400,8 @@ storeys = 2
 storey = 17
 plinth = 6
 high = 44
-windows = {right = [11, 18], left = [4, 12], faces = [22], low = 1, high = 9, rim = "frame"}
-windows_top = {front = [5, 11], low = 1, high = 11, rim = "frame", floors = "top"}
+windows = {right = [11, 18], left = [4, 12], faces = [22], low = 1, high = 9, rim = "frame", panes = 2, hood = "shade", sill = "shade"}
+windows_top = {front = [5, 11], low = 1, high = 11, rim = "frame", floors = "top", panes = 2, hood = "shade", sill = "shade"}
 roof = {kind = "hip", slope = [[5, 12], [11, 18]]}
 courses = {paint = [172, 166, 176], low = -6}
 
@@ -409,7 +410,7 @@ at = [-13, 12]
 wide = 18
 deep = 20
 high = 26
-windows = {right = [6], left = [12], faces = [4, 10], low = 8, high = 17, rim = "frame"}
+windows = {right = [6], left = [12], faces = [4, 10], low = 8, high = 17, rim = "frame", panes = 2, hood = "shade", sill = "shade"}
 deck = "pale_grey"
 parapet = {paint = "wall"}
 courses = {paint = [172, 166, 176]}
@@ -422,7 +423,7 @@ storeys = 2
 storey = 17
 plinth = 6
 high = 44
-windows = {"front right" = 1, front = [4], right = [8], wide = 3, low = 1, high = 10, rim = "frame"}
+windows = {"front right" = 1, front = [4], right = [8], wide = 3, low = 1, high = 10, rim = "frame", panes = 1, hood = "shade", sill = "shade"}
 deck = "wall"
 courses = {paint = [172, 166, 176], low = -6}
 
@@ -642,6 +643,8 @@ deep = 34
 high = 43
 windows = {front = [13], wide = 11, low = 25, high = 36, rim = "pale_silver", panes = 3}
 windows_attic.front = [32]
+windows_attic.hood = "pale_silver"
+windows_attic.sill = "pale_silver"
 windows_attic.right = [16, 28]
 windows_attic.back = [9, 24]
 windows_attic.left = 2
@@ -651,6 +654,7 @@ windows_attic.high = 37
 windows_attic.rim = "pale_silver"
 windows_attic.panes = 2
 windows_square.front = [32]
+windows_square.hood = "pale_silver"
 windows_square.right = [16, 28]
 windows_square.back = [9, 24]
 windows_square.left = 2
@@ -687,10 +691,12 @@ deep = 16
 storeys = 4
 storey = 9
 high = 44
-windows = {front = 1, wide = 6, low = 3, high = 12, rim = "pale_silver", floors = "top"}
+windows = {front = 1, wide = 6, low = 3, high = 12, rim = "pale_silver", floors = "top", hood = "pale_silver"}
 windows_ground.front = 1
+windows_ground.hood = "pale_silver"
+windows_ground.sill = "pale_silver"
 windows_ground.low = 3
-windows_ground.high = 14
+windows_ground.high = 13
 windows_ground.paint = "dark_black"
 windows_ground.rim = "pale_silver"
 windows_ground.floors = "ground"

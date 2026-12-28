@@ -688,6 +688,7 @@ purple = [125, 105, 125]
 brown = [120, 65, 60]
 wall_white = [250, 250, 250]
 glass = [155, 155, 160]
+cream = [240, 220, 205]
 
 [COM_06_27.house]
 at = [-6.5, -1]
@@ -696,31 +697,13 @@ deep = 48
 storeys = 6
 storey = 12.5
 plinth = 8
-windows.front = [4, 10, 16, 22, 28]
-windows.back = 5
-windows.sides = 7
-windows.low = 2
-windows.high = 10
-windows.rim = "frame"
-windows.floors = "upper"
-windows_upper.front = [4, 10, 16, 22, 28]
-windows_upper.right = 7
-windows_upper.low = 8
-windows_upper.high = 10
-windows_upper.paint = "pale_white"
-windows_upper.floors = "upper"
-windows_ground.left = [-1, 6, 13, 19, 26, 33, 40, 47]
-windows_ground.right = [0, 7, 14, 21, 28, 34, 41, 48]
-windows_ground.faces = [1, 8, 14, 20, 27, 34]
-windows_ground.wide = 1
-windows_ground.low = 10
-windows_ground.high = 74
-windows_ground.paint = "purple"
-windows_ground.floors = "ground"
-door = {front = [8, 17, 26], back = 3, sides = 4, paint = "brown", wide = 8, high = 9}
+door = {faces = 2, sides = 3, paint = "brown", wide = 13, low = -5, high = 8, panes = 3, posts = [70, 40, 45]}
 deck = "slate"
 stripe = {paint = "wall_white", low = -8, high = 10, floors = "ground"}
 parapet = {paint = "purple"}
+windows = {faces = [4.5, 12.5, 20.5, 28.5], sides = 6, wide = 5, low = 3, high = 10, rim = "frame", sill = "purple", floors = "upper"}
+stripe_cream = {paint = "cream", low = -1, high = 1, floors = "upper"}
+pilasters = {faces = [0.5, 16.5, 32.5], sides = [0.5, 16, 32, 47.5], wide = 1, paint = "purple"}
 
 [COM_06_30]
 ground = "cobbles"

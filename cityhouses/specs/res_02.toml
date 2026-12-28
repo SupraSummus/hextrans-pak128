@@ -182,6 +182,7 @@ rim = [205, 205, 220]
 door = [130, 105, 85]
 roof = [250, 95, 50]
 glass = [145, 145, 180]
+lilac = [120, 120, 200]
 
 [RES_02_13.house]
 at = [1, 1.5]
@@ -189,12 +190,13 @@ wide = 52
 deep = 51
 high = 20
 windows.faces = [10, 20, 32, 42]
+windows.sill = "lilac"
 windows.sides = [6, 16, 36, 46]
 windows.wide = 5
 windows.high = 12
 windows.rim = "rim"
 windows.panes = 1
-windows_attic = {sides = 3, wide = 7, low = 20, high = 29, rim = "rim", panes = 2}
+windows_attic = {sides = 3, wide = 7, low = 20, high = 29, rim = "rim", panes = 2, sill = "lilac", arch = true}
 door = {sides = 1, paint = "door", rim = "rim"}
 roof.slope = [[6, 12], [13, 22], [28, 33]]
 roof.eaves = 2.5
@@ -440,13 +442,14 @@ post = {at = [[12, 2], [20, 2], [12, 10], [20, 10]], wide = 1, high = 9, paint =
 path = {at = [16, 8], wide = 24, deep = 28}
 
 [RES_02_20.paints]
+glass = [75, 125, 125]
 wall = [150, 145, 115]
 ochre = [215, 188, 95]
 roof = [50, 85, 135]
 stone_wall = [140, 145, 145]
 moss = [70, 90, 30]
-teal = [45, 110, 115]
 tiles = [150, 75, 40]
+dark_teal = [25, 60, 65]
 
 [RES_02_20.house]
 at = [-9, -3]
@@ -454,7 +457,7 @@ wide = 22
 deep = 50
 storeys = 3
 storey = 13
-windows = {faces = 2, sides = 7, wide = 3, low = 3, high = 10, reveal = "teal"}
+windows = {faces = 2, sides = 7, wide = 4, low = 3, high = 10, reveal = "dark_teal", sill = "dark_teal"}
 stripe = {paint = "ochre", low = 0, floors = [1]}
 stripe_ledge = {paint = "wall", low = 0, high = 1, floors = "top"}
 roof = {along = "deep", high = 13}

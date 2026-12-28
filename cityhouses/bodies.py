@@ -186,7 +186,8 @@ def framed(u, h, length, low, across, up, brace):
 
 def patch(u0, u1, low, high, colour, shape=None):
     """Of a wall, from and to, that is painted over: under an "arch", a
-    "curtain" gathered to either side, or only what is "braced" in it."""
+    "curtain" gathered to either side, a "gable", or only what is "braced"
+    in it."""
     return u0, u1, low, high, colour, shape
 
 
@@ -208,6 +209,8 @@ class Windows:
     shape: str = None
     shutters: tuple = None
     hood: tuple = None
+    gabled: bool = False
+    sill: tuple = None
     curtain: tuple = None
 
     def places(self, i: int):
@@ -220,13 +223,20 @@ class Windows:
         return [q for place in self.places(i) for q in self.parts(*place)]
 
     def parts(self, u0, u1, low, high):
-        out, top = (u0 - RIM, u1 + RIM), high + RIM
+        rim = RIM if self.rim else 0
+        out, over = (u0 - RIM, u1 + RIM), (u0 - rim - 1, u1 + rim + 1)
+        foot, top = low - rim, high + rim
         if self.hood:
-            yield patch(u0 - 2, u1 + 2, top, top + 2, self.hood)
+            rise = 0.4 * (over[1] - over[0]) if self.gabled else 1
+            yield patch(*over, top, top + 1 + rise, self.hood,
+                        "gable" if self.gabled else None)
+        if self.sill:
+            yield patch(*over, foot - 1, foot, self.sill)
         if self.shutters:
-            yield patch(out[0] - 2, out[1] + 2, low - RIM, top, self.shutters)
+            yield patch(out[0] - 2, out[1] + 2, low - RIM, high + RIM,
+                        self.shutters)
         if self.rim:
-            yield patch(*out, low - RIM, top, self.rim, self.shape)
+            yield patch(*out, foot, top, self.rim, self.shape)
         if self.deep:
             yield patch(u0, u1, low, high, None, self.shape)
             return
@@ -566,6 +576,10 @@ class Body:
                 if shape == "arch":
                     m &= np.hypot(u - u0 - r, np.maximum(
                         h - high + r, 0)) < r
+                elif shape == "gable":
+                    # Two boards that lean against each other.
+                    m &= np.abs(high - h - np.abs(u - u0 - r)
+                                * (high - low) / r - 0.8) < 0.8
                 elif shape == "braced":
                     m &= (h > high - 1.5) | (np.abs(np.abs(u - u0 - r) - r * (
                         high - h) / (high - low)) < 1)
@@ -600,7 +614,7 @@ class Body:
             # One on the ground lies on the floor of the body.
             for h, inside in ((low + 2 * TIE, low - 9), (high, high + 9)):
                 self.face([(q, h) for q in (c, d, pane.d, pane.c)],
-                          reveal, (c, inside))
+                          some.sill or reveal, (c, inside))
             self.face([(pane.c, low), (pane.d, low), (pane.d, high),
                        (pane.c, high)], some.glass, (pane.point(0, 9), low),
                       self.painted(pane, some.pane(u0, low), some.bars(
@@ -793,30 +807,31 @@ def bent(kind, deep, high):
 # --- Fittings ----------------------------------------------------------------
 
 def windows(body: Body, *, wide=4, low=4, high=None, floors=None, abreast=1,
-            paint="glass", rim=None, shutters=None, hood=None, panes=0,
-            posts=None, lit=1, deep=None, reveal=None, arch=False,
-            curtain=None, **sides):
+            paint="glass", rim=None, shutters=None, hood=None,
+            gabled=False, sill=None, panes=0, posts=None, lit=1, deep=None,
+            reveal=None, arch=False, curtain=None, **sides):
     """`wide`, from `low` to `high`, in a `rim`, of so many `panes` across
     between `posts` under a transom, or of `[across, up]` small ones; `deep`
     in the wall, a pixel if the `reveal`, the sides of the opening, has a
-    paint of its own; with an `arch`, `shutters`, a `hood` over them or a
-    `curtain` gathered behind them, or so many `abreast` at each place.  By
-    night all are lit, or a share of them, `lit`."""
+    paint of its own; with an `arch`, `shutters`, a `sill` under them, a
+    `hood` over them, flat or `gabled`, or a `curtain` gathered behind them, or
+    so many `abreast` at each place.  By night all are lit, or a share of them,
+    `lit`."""
     rows = {side: [u + (i - (abreast - 1) / 2) * (wide + 1)
                    for u in at for i in range(abreast)]
             for side, at in body.rows(sides).items()}
     if deep is None:
         deep = 1 if reveal else 0
-    rim, shutters, hood, curtain, bar, reveal = (
+    rim, shutters, hood, sill, curtain, bar, reveal = (
         p and body.colour(p) for p in (
-            rim, shutters, hood, curtain,
+            rim, shutters, hood, sill, curtain,
             panes and (posts or rim or "white"), reveal))
     panes = panes if isinstance(panes, list) else [panes, 2]
     body.look.windows.append(Windows(
         rows, [f + low for f in body.heights(floors)], wide,
         7 if high is None else high - low, body.colour(paint), rim, bar,
         panes, lit, deep, reveal, "arch" if arch else None, shutters, hood,
-        curtain))
+        gabled, sill, curtain))
 
 
 def door(body: Body, *, paint="wood", low=0, high=11, wide=6, floors="ground",

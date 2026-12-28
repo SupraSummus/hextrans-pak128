@@ -917,7 +917,6 @@ high = 7
 paint = "yellow"
 board = "neon"
 
-
 [COM_00_22]
 ground = "cobbles"
 vent = {kind = "block", at = [14, 15], wide = 14, deep = 6, foot = 88, high = 4}

@@ -215,7 +215,6 @@ windows = false
 [COM_01_17.deck_front]
 windows = {front = [14], right = false}
 
-
 [COM_01_18]
 ground = "asphalt"
 
@@ -224,7 +223,8 @@ brick = [185, 120, 85]
 roof = [155, 160, 165]
 trim = [180, 110, 60]
 asphalt = [160, 160, 150]
-glass = [100, 105, 110]
+glass = [80, 82, 88]
+bars = [165, 165, 160]
 
 [COM_01_18.wing]
 at = [-1, -2]
@@ -232,6 +232,8 @@ wide = 58
 deep = 60
 high = 20
 windows.right = [8, 20, 31, 42, 54]
+windows.panes = [2, 4]
+windows.posts = "bars"
 windows.left = [6, 18, 29, 40, 52]
 windows.faces = [8, 52]
 windows.wide = 5
@@ -249,8 +251,10 @@ at = [-1, -2]
 wide = 40
 deep = 60
 high = 40
-windows = {faces = [8, 16, 20, 24, 32], low = 24, high = 33, rim = "brick"}
+windows = {faces = [8, 16, 20, 24, 32], low = 24, high = 33, rim = "brick", panes = [2, 4], posts = "bars"}
 windows_attic.right = [9, 20, 32, 44, 55]
+windows_attic.panes = [3, 2]
+windows_attic.posts = "bars"
 windows_attic.left = [6, 17, 28, 40, 52]
 windows_attic.wide = 6
 windows_attic.low = 32
@@ -268,8 +272,8 @@ wide = 20
 deep = 62
 high = 55
 windows = {faces = [7, 13], wide = 3, low = 42, high = 51, rim = "brick", arch = true}
-windows_middle = {faces = 1, wide = 5, low = 27, high = 37, rim = "brick", arch = true}
-door = {faces = 3, paint = "glass", wide = 4, high = 18, rim = "brick"}
+windows_middle = {faces = 1, wide = 5, low = 27, high = 37, rim = "brick", arch = true, panes = [2, 4], posts = "bars"}
+door = {faces = 3, paint = "glass", wide = 4, high = 18, rim = "brick", panes = [2, 6], posts = "bars"}
 brick = {paint = "brick", share = 0.08}
 windows_left = {left = 6, wide = 6, low = 51, high = 54, rim = "brick"}
 roof = {along = "deep", slope = [[4, 4], [11.5, 7]], laid = "sheets", trim = "trim"}

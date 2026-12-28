@@ -51,7 +51,9 @@ paving = [150, 140, 142]
 white = [215, 212, 205]
 roof = [115, 30, 40]
 leaves = [50, 120, 25]
-glass = [85, 125, 160]
+glass = [105, 160, 190]
+frame = [205, 200, 190]
+groove = [115, 110, 105]
 
 [COM_03_28.house]
 at = [1, -3]
@@ -59,19 +61,19 @@ wide = 62
 deep = 34
 storeys = 7
 storey = 12.5
-windows = {faces = 10, sides = 5, wide = 2.5, low = 3, high = 10, arch = true, reveal = "black"}
-stripe = {paint = "white", low = 0, high = 1, floors = "upper"}
-windows_ground = {front = 10, low = 0, high = 9, paint = "white", rim = "wall", floors = "ground"}
+windows = {faces = 13, wide = 2, low = 2, high = 9, rim = "frame", arch = true, sill = "frame"}
+windows_ground = {front = 13, low = 0, high = 9, wide = 3, paint = "white", arch = true, floors = "ground"}
 stain = {}
 roof = {kind = "mansard", high = 9, eaves = 0.5}
 chimney = {at = [14, -12], wide = 8, deep = 6, high = 14, paint = "white"}
+windows_side = {sides = 6, wide = 3, low = 3, high = 9}
+pilasters = {faces = [9, 42], wide = 1, paint = "groove"}
 
 [COM_03_28.stair]
 at = [-1, 14]
 wide = 7
 deep = 5
 high = 98
-windows = {front = 1, wide = 3, low = 6, high = 92, panes = 1}
 
 [COM_03_28.boards]
 kind = "panel"

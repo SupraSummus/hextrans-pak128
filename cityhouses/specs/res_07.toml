@@ -387,11 +387,11 @@ at = [0, -6]
 wide = 44
 deep = 36
 storey = 15.5
-windows = {right = [14], left = [22], back = [12, 30], wide = 8, low = 3, high = 13, arch = true, panes = [3, 4], posts = [88, 54, 30]}
+windows = {right = [14], left = [22], back = [12, 30], wide = 8, low = 2, high = 12, arch = true, panes = [3, 4], posts = [88, 54, 30]}
 door = {front = 1, wide = 7, paint = "glass", arch = true}
-ledge = {paint = "trim", low = 12.5}
+ledge = {paint = "trim", low = 13, high = 1}
 deck = "deck"
-parapet = {paint = "wall", high = 1}
+parapet = {paint = "wall", high = 2}
 
 [RES_07_11.wing]
 like = "house"
@@ -776,7 +776,7 @@ navy = [20, 80, 110]
 rose = [190, 115, 112]
 shop = [65, 70, 115]
 roof = [115, 130, 152]
-glass = [130, 125, 130]
+glass = [180, 175, 175]
 
 [RES_07_25.house]
 at = [17.5, 0]
@@ -786,13 +786,14 @@ storeys = 3
 storey = 18.5
 plinth = 4
 high = 56
-windows = {faces = [6, 20], low = 3, high = 11, reveal = "rim"}
+windows = {faces = [6, 20], low = 3, high = 11, reveal = "rim", sill = "rim"}
 windows_wide.sides = [9, 45]
+windows_wide.sill = "rim"
 windows_wide.wide = 11
 windows_wide.low = 3
 windows_wide.high = 11
 windows_wide.rim = "rim"
-windows_wide.panes = 3
+windows_wide.panes = [3, 1]
 windows_wide.floors = "upper"
 windows_shop.right = [9, 32, 48]
 windows_shop.wide = 12
