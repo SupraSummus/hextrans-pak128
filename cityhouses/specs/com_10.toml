@@ -236,6 +236,7 @@ glass = [115, 110, 130]
 dark = [95, 90, 100]
 blue = [90, 110, 150]
 brown = [120, 85, 65]
+slate = [95, 90, 80]
 [COM_10_15.house]
 at = [0, -4]
 wide = 59
@@ -265,7 +266,7 @@ corners = {wide = 2, paint = "cream"}
 roof.kind = "hip"
 roof.high = 26
 roof.eaves = 2.5
-roof.dormers = {front = [12, 24, 36], right = [20], wide = 8, high = 8, paint = "tan"}
+roof.dormers = {front = [12, 24, 36], right = [20], wide = 10, high = 9, paint = "tan", inset = 5, rim = "slate", posts = "slate"}
 
 [COM_10_19]
 ground = "cobbles"
@@ -412,7 +413,7 @@ on = "house"
 roof.kind = "hip"
 roof.high = 33
 roof.eaves = 4
-roof.dormers = {right = [14, 26, 38], front = [14], wide = 9, high = 7, paint = "tan", glass = "iron"}
+roof.dormers = {right = [14, 26, 38], front = [14], wide = 9, high = 9, paint = "tan", glass = "iron", inset = 5, rim = "dark"}
 
 [COM_10_25]
 ground = "cobbles"

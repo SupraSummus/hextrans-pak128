@@ -87,7 +87,7 @@ timber = {apart = 5, rows = 6, paint = "beam", low = 12}
 roof.kind = "half-hip"
 roof.high = 20
 roof.clip = 0.3
-roof.dormers = {front = [35], wide = 9, high = 8, inset = 4, panes = 2, paint = "plaster"}
+roof.dormers = {front = [35], wide = 12, high = 8, inset = 4, panes = 2, paint = "plaster", rim = "beam"}
 chimney = {at = [9, 1], high = 24, paint = "wall"}
 
 [RES_03_10.wing]

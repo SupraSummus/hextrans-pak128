@@ -11,7 +11,7 @@ so a width measured in pixels across is the length of a wall.
 from __future__ import annotations
 
 import math
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from itertools import product
 
 import numpy as np
@@ -641,15 +641,27 @@ class Body:
 
 @dataclass
 class Dormers:
-    """`at` places along each wall, `inset` from the eaves, under a gable or, a
-    row of `panes`, under one slope."""
+    """`at` places along each wall, `inset` from the eaves, its front a `wall`
+    with a `window`, under a gable, a round roof if the window is an arch, or,
+    with a `row` of several, under one slope."""
     at: dict
     wide: float
     high: float
     inset: float
     wall: tuple
-    glass: tuple
-    panes: int = 0
+    window: Windows
+    row: bool
+    roof: tuple = None                              # if not as the house
+
+    def outline(self):
+        """The top of the front, `(along it, over its eaves)`."""
+        r = self.wide / 2
+        if self.row:
+            return [(0, 0), (2 * r, 0)]
+        if self.window.shape == "arch":
+            return [(r - r * math.cos(t), r * math.sin(t))
+                    for t in np.linspace(0, math.pi, 7).tolist()]
+        return [(0, 0), (r, 0.6 * r), (2 * r, 0)]
 
 
 @dataclass
@@ -716,12 +728,14 @@ class Roof:
                              1.2 * PX, self.trim)
         if self.dormers:
             for i, places in self.dormers.at.items():
-                self.dormers_on(body, sides[i], places)
+                for u in places:
+                    self.dormer(body, sides[i], u - self.dormers.wide / 2)
 
-    def tiles(self, along: Frame):
+    def tiles(self, along: Frame, colour=None):
+        colour = colour or self.colour
         if self.rafters:
-            return rafters(along, self.colour, *self.rafters)
-        return ROOFS[self.laid](along, self.colour)
+            return rafters(along, colour, *self.rafters)
+        return ROOFS[self.laid](along, colour)
 
     def gable(self, body, i, side: Wall, wall: Wall, slopes, ds, hs) -> None:
         """The `wall` up to the roof, whose edge is over the `side`."""
@@ -751,62 +765,40 @@ class Roof:
                 add_beam(body.model, body.at(p, high(u)), body.at(q, high(v)),
                          1.5 * PX, self.verge)
 
-    def dormers_on(self, body, wall: Wall, places) -> None:
-        deep = self.line[-1][0]
-        o, e, out = (body.at(q, 0)[:2] for q in (
-            wall.point(0, deep), wall.point(1, deep), wall.point(0)))
-        rf = Frame([y - x for x, y in zip(o, e)], o)
-        side = 1 if rf.local(*out)[1] > 0 else -1
-        slope = [((deep - x) * PX, (body.top + h - body.top) * UP)
-                 for x, h in self.line]
-        for u in places:
-            self.dormer(body.model, rf, side, u * PX, slope, body.top * UP)
+    def dormer(self, body, wall: Wall, u) -> None:
+        """One at `u` along the `wall`; it runs back into the slope."""
+        d, (ds, hs) = self.dormers, zip(*self.line)
+        out = d.inset - 0.5
+        foot = float(np.interp(d.inset, ds, hs))
+        eave = min(foot + d.high, hs[-1] - 0.1)
+        top = [(x, min(eave + up, hs[-1])) for x, up in d.outline()]
+        front = Wall(*(wall.point(u + x, d.inset) for x in (0, d.wide)))
 
-    def dormer(self, model, rf: Frame, side: int, at, line, z) -> None:
-        """One `at` along the axis of `rf`, on its `side`; it runs back into
-        the slope `line`, `(out, up)` from the eaves at `z`."""
-        d, colour = self.dormers, self.colour
-        half, up, n = PX * d.wide / 2, UP * d.high, d.panes
-        front = line[0][0] - PX * d.inset
-        qs, hs = zip(*line[::-1])
-        foot = z + float(np.interp(front, qs, hs))
-        ridge = min(foot + up + (5 * PX if n else 0.6 * (UP / PX) * half),
-                    z + line[-1][1])
-        eave = min(foot + up, ridge - 0.01)
-        # Where the slope is as high as the ridge.
-        back = float(np.interp(ridge - z, hs[::-1], qs[::-1]))
+        def point(x, inn, h):
+            return front.point(x, inn - d.inset), body.top + h
 
-        def pt(a, q, h):
-            return rf.world(at + a, side * q, h)
-        inside, low = pt(0, (front + back) / 2, foot), foot - 0.01
-
-        def face(ring, paint, shader=None):
-            add_face(model, [pt(*q) for q in ring], paint, outward=inside,
-                     shader=shader)
-        wide, out = half + 0.012, front + 0.015
-        if n:
-            face([(-wide, out, eave), (wide, out, eave), (wide, back, ridge),
-                  (-wide, back, ridge)], colour, self.tiles(rf))
-        for s in (-1, 1):
-            face([(0, front, low), (s * half, front, low),
-                  (s * half, front, eave), (0, front, eave if n else ridge)],
-                 d.wall)
-            face([(s * half, front, low), (s * half, back, low),
-                  (s * half, back, ridge if n else eave),
-                  (s * half, front, eave)], d.wall)
-            if not n:
-                face([(s * wide, out, eave - 0.01),
-                      (s * wide, back, eave - 0.01), (0, back, ridge),
-                      (0, out, ridge)], colour,
-                     self.tiles(Frame(rf.v, rf.world(at, 0, 0)[:2])))
-        part = half / max(n, 1)
-        pane = (0.3 if n else 0.55) * part
-        for i in range(max(n, 1)):
-            a = (2 * i + 1) * part - half
-            face([(a + u, front + 0.004, h) for u, h in (
-                (-pane, foot + 0.2 * up), (pane, foot + 0.2 * up),
-                (pane, eave - 0.05 * up), (-pane, eave - 0.05 * up))],
-                 d.glass)
+        def back(h):
+            return float(np.interp(h, hs, ds))      # where the slope is as high
+        inside = point(d.wide / 2, d.inset + 1, foot)
+        sill = body.top + foot + 0.2 * d.high
+        body.face([point(0, d.inset, foot), point(d.wide, d.inset, foot)]
+                  + [point(x, d.inset, h) for x, h in top[::-1]], d.wall,
+                  inside, body.painted(front, d.wall, replace(
+                      d.window, lows=[sill]).patches(0)))
+        end = min(eave + 4, hs[-1]) if d.row else eave
+        for x in (0, d.wide):
+            body.face([point(x, d.inset, foot), point(x, d.inset, eave),
+                       point(x, back(end), end)], d.wall, inside)
+        # The eaves of a gable run back into the slope.
+        o, e = (body.at(q, 0)[:2] for q in (
+            front.c, front.d if d.row else front.point(0, 1)))
+        colour = d.roof or self.colour
+        tiles = self.tiles(Frame([y - x for x, y in zip(o, e)], o), colour)
+        for (x0, h0), (x1, h1) in zip(top, top[1:]):
+            r0, r1 = (end, end) if d.row else (h0, h1)
+            body.face([point(x0, out, h0), point(x1, out, h1),
+                       point(x1, back(r1), r1), point(x0, back(r0), r0)],
+                      colour, inside, tiles)
 
 
 def bent(kind, deep, high):
@@ -1073,12 +1065,22 @@ def sloping(body: Body, kind, paint, *, eaves=1.5, high=None, slope=None,
 
 
 def windowed(body: Body, eaves, *, wide, high, inset=2, paint="wall",
-             glass="glass", panes=0, **sides):
-    """The dormers of a roof."""
+             glass="glass", rim=None, posts=None, arch=False, panes=0,
+             roof=None, **sides):
+    """The dormers of a roof, their front of a `paint`: each with a window of
+    `glass` in a `rim`, its panes between `posts`, or an `arch` under a round
+    roof, or with a row of so many `panes` under one slope; the `roof` in a
+    paint of its own, if one is given."""
+    n = panes or 1
+    rim, bar = (p and body.colour(p) for p in (rim, posts))
+    window = Windows(
+        {0: [wide * (i + 0.5) / n for i in range(n)]}, [],
+        (0.35 if panes else 0.55) * wide / n, 0.75 * high, body.colour(glass),
+        rim, bar, [2, 2], shape="arch" if arch else None)
     return Dormers({i: [u + eaves for u in at]
                     for i, at in body.rows(sides).items()},
-                   wide, high, inset, body.colour(paint), body.colour(glass),
-                   panes)
+                   wide, high, inset, body.colour(paint), window, panes > 0,
+                   roof and body.plot.paint(roof))
 
 
 def skylights(body: Body, eaves, *, wide=3, high=4, paint="glass", **sides):

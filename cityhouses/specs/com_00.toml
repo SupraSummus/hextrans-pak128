@@ -226,7 +226,7 @@ wall = [155, 125, 135]
 ochre = [190, 180, 30]
 red = [180, 25, 25]
 roof = [160, 60, 75]
-
+pale = [185, 170, 180]
 [COM_00_07.house]
 cut = {"front right" = 11}
 at = [-2.5, -6]
@@ -238,7 +238,7 @@ windows_narrow = {"front right" = 2, wide = 3, low = 3, high = 11}
 roof.kind = "hip"
 roof.high = 29
 roof.eaves = 5
-roof.dormers = {front = [14], wide = 6, high = 7, inset = 4, right = [12]}
+roof.dormers = {front = [14], wide = 10, high = 8, inset = 6, right = [12], paint = "pale"}
 
 [COM_00_08]
 ground = "earth"

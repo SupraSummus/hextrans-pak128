@@ -588,7 +588,7 @@ roof.kind = "shed"
 roof.laid = "tiles"
 roof.side = "right"
 roof.high = 25
-roof.dormers = {right = [8, 30], wide = 9, high = 8, inset = 11, paint = "slabs"}
+roof.dormers = {right = [8, 30], wide = 10, high = 8, inset = 11, paint = "slabs", rim = "white"}
 blotches = {paint = "ivy", share = 0.45}
 
 [RES_01_23]
@@ -838,7 +838,7 @@ door = {"front right" = 1, paint = "iron", wide = 8, high = 16}
 roof.kind = "hip"
 roof.gables = ["left"]
 roof.high = 26
-roof.dormers = {front = [20], wide = 15, high = 13, inset = 0, glass = "pale_blue"}
+roof.dormers = {front = [20], wide = 18, high = 14, inset = 0, glass = "pale_blue", rim = "white", posts = "white"}
 stripe = {paint = "base", low = 0, high = 21, floors = "ground"}
 stripe_base = {paint = "stone", low = 0, high = 3, floors = "ground"}
 ledge = {paint = "ledge", floors = "upper"}
@@ -868,7 +868,7 @@ pale_khaki = [175, 145, 130]
 roof = [138, 136, 134]
 pink = [215, 180, 165]
 glass = "black"
-
+dark = [95, 70, 65]
 [RES_01_33.house]
 at = [-3, 7]
 wide = 58
@@ -907,7 +907,7 @@ windows_wide = {front = [10], wide = 12, low = -26, high = -6, arch = true, floo
 roof.kind = "hip"
 roof.gables = ["left"]
 roof.high = 24
-roof.dormers = {front = [12, 33], wide = 6, high = 13, inset = 0}
+roof.dormers = {front = [12, 33], wide = 7, high = 13, inset = 0, rim = "khaki", glass = "dark"}
 stripe = {paint = "pink", low = -26, high = -1, floors = "ground"}
 stripe_ground = {paint = "pale_khaki", low = -26, high = -23, floors = "ground"}
 stripe_khaki = {paint = "pale_khaki", low = 16, high = 17}
@@ -943,7 +943,7 @@ moulding = [225, 205, 220]
 stone_rim = [185, 130, 105]
 stone_bars = [90, 75, 85]
 pale_ochre = [230, 205, 170]
-
+lead = [120, 115, 128]
 [RES_01_34.house]
 at = [14.5, 7.5]
 wide = 31
@@ -959,7 +959,7 @@ windows_attic = {right = 1, low = 38, high = 46, floors = "top"}
 stripe = {paint = "base", low = -14, high = 16, floors = "ground"}
 stripe_base = {paint = "brown", low = -14, high = -9, floors = "ground"}
 ledge = {paint = "ledge", low = 16}
-roof = {high = 30, dormers = {faces = 1, wide = 8, high = 11, paint = "ochre"}}
+roof = {high = 30, dormers = {faces = 1, wide = 9, high = 12, paint = "ochre", inset = 5, rim = "stone_rim", posts = "pale_ochre", roof = "lead"}}
 courses = {paint = [120, 88, 78], low = -8, high = 16, floors = "ground"}
 windows_gabled = {like = "windows", gabled = true, floors = [2]}
 windows_ground = {faces = [15.5, 26], sides = [5, 15, 36], wide = 6, low = 1, high = 13, rim = "stone_rim", arch = true, panes = [2, 4], posts = "stone_bars", floors = "ground"}
@@ -1188,7 +1188,7 @@ ledge_eaves = {paint = "trim", low = 17, high = 4, floors = "top"}
 roof.kind = "hip"
 roof.gables = ["left"]
 roof.high = 24
-roof.dormers = {front = [12, 33], wide = 6, high = 13, inset = 0}
+roof.dormers = {front = [12, 33], wide = 7, high = 13, inset = 0, rim = "trim"}
 
 [RES_01_38.wing]
 like = "house"
@@ -1222,7 +1222,7 @@ pale_khaki = [175, 145, 130]
 roof = [138, 138, 137]
 pink = [215, 180, 165]
 glass = "black"
-
+dark = [95, 70, 65]
 [RES_01_45.house]
 at = [-3, 7]
 wide = 58
@@ -1261,7 +1261,7 @@ windows_wide = {front = [10], wide = 12, low = -26, high = -6, arch = true, floo
 roof.kind = "hip"
 roof.gables = ["left"]
 roof.high = 24
-roof.dormers = {front = [12, 33], wide = 6, high = 13, inset = 0}
+roof.dormers = {front = [12, 33], wide = 7, high = 13, inset = 0, rim = "khaki", glass = "dark"}
 stripe = {paint = "pink", low = -26, high = -1, floors = "ground"}
 stripe_ground = {paint = "pale_khaki", low = -26, high = -23, floors = "ground"}
 stripe_khaki = {paint = "pale_khaki", low = 16, high = 17}

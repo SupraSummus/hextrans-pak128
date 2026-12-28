@@ -743,7 +743,7 @@ windows_shop.floors = "ground"
 door = {front = [39], wide = 8, high = 12, paint = "iron"}
 stripe = {paint = "plaster", low = -4, high = 14, floors = "ground"}
 ledge = {paint = "wine", low = -4, high = 3, floors = "upper"}
-roof = {high = 11, dormers = {front = [21, 52], wide = 7, high = 8, paint = "steel"}, windows = {front = [[8, 3], [38, 3]], paint = [165, 155, 150], high = 3}}
+roof = {high = 11, dormers = {front = [21, 52], wide = 11, high = 7, paint = "steel", inset = 4, arch = true, rim = "rim", roof = "steel", posts = "rim"}, windows = {front = [[8, 3], [38, 3]], paint = [165, 155, 150], high = 3}}
 chimney = {at = [14, 0], high = 18, paint = "roof"}
 
 [RES_06_24.wing]
@@ -785,7 +785,7 @@ high = 56
 windows = {faces = [12, 22], sides = [5, 14, 25], low = 2, reveal = "rim", wide = 5, sill = "rim", high = 9}
 roof.along = "deep"
 roof.high = 14
-roof.dormers = {left = [14, 44], wide = 8, high = 6, paint = "slate"}
+roof.dormers = {left = [14, 44], wide = 11, high = 7, paint = "slate", inset = 4, arch = true, rim = "rim", posts = "rim"}
 stripe = {paint = "tan", low = -4, high = 14, floors = "ground"}
 stripe_ground = {paint = "navy", low = -4, high = -2, floors = "ground"}
 stripe_navy = {paint = "navy", low = 14, high = 16, floors = "ground"}
@@ -816,7 +816,7 @@ roof = [190, 110, 85]
 dark_rust = [135, 75, 55]
 brown = [90, 45, 25]
 glass = [70, 65, 75]
-
+pane = [185, 180, 175]
 [RES_06_27.house]
 at = [-14.5, -5]
 wide = 31
@@ -831,7 +831,7 @@ windows_top = {front = 1, wide = 3, low = 7, high = 15, rim = "rim", floors = "t
 roof.along = "deep"
 roof.high = 15
 roof.eaves = 0.5
-roof.dormers = {right = [8], wide = 6, high = 5, inset = 4, paint = "dark_rust", left = 1}
+roof.dormers = {right = [8], wide = 8, high = 6, inset = 4, paint = "dark_rust", left = 1, arch = true, glass = "pane"}
 
 [RES_06_27.wing]
 at = [8, -12.5]
@@ -847,8 +847,10 @@ windows_sides = {sides = [5, 23], low = 2, rim = "brown"}
 roof.high = 15
 roof.eaves = 0.5
 roof.dormers.front = [20, 30, 40]
-roof.dormers.wide = 6
-roof.dormers.high = 5
+roof.dormers.arch = true
+roof.dormers.glass = "pane"
+roof.dormers.wide = 8
+roof.dormers.high = 6
 roof.dormers.inset = 4
 roof.dormers.paint = "dark_rust"
 roof.dormers.back = [8, 18, 28, 38]

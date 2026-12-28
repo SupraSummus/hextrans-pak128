@@ -200,7 +200,7 @@ windows_attic = {sides = 3, wide = 7, low = 20, high = 29, rim = "rim", panes = 
 door = {sides = 1, paint = "door", rim = "rim"}
 roof.slope = [[6, 12], [13, 22], [28, 33]]
 roof.eaves = 2.5
-roof.dormers = {faces = 3, wide = 11, high = 11, inset = 4, glass = "rim"}
+roof.dormers = {faces = 3, wide = 13, high = 10, inset = 4, glass = "rim", arch = true, rim = "door", posts = "door"}
 
 [RES_02_14]
 lawn = {at = "front left", wide = 61, deep = 34, paint = "moss"}

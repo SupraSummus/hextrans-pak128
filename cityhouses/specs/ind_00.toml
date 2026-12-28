@@ -201,7 +201,7 @@ plinth = 3
 windows = {all = 3, wide = 5, low = 5, high = 13, rim = "frame", paint = "grey"}
 door = {front = [27], wide = 7, high = 13, paint = "frame"}
 door_door_garage = {right = [20], wide = 15, high = 14, paint = "slabs"}
-roof = {along = "deep", high = 11, dormers = {right = 1, wide = 7, high = 7}}
+roof = {along = "deep", high = 11, dormers = {right = 1, wide = 9, high = 9}}
 
 [IND_00_13.sign]
 side = "right"

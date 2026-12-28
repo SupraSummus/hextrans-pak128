@@ -434,7 +434,7 @@ windows = {front = 3, back = 3, left = 3, right = 4, wide = 3, high = 12, rim = 
 roof.along = "deep"
 roof.high = 24
 roof.trim = "roof"
-roof.dormers = {right = [23], wide = 17, high = 6, paint = "stone", panes = 2}
+roof.dormers = {right = [23], wide = 17, high = 7, paint = "pale_grey", panes = 2, rim = "beam", inset = 4}
 timber = {apart = 5, rows = 5, paint = "beam", brace = 4}
 on = "wing"
 
@@ -734,7 +734,7 @@ roof.laid = "tiles"
 roof.along = "deep"
 roof.high = 22
 roof.clip = 0.7
-roof.dormers = {right = [4, 17, 30], wide = 6, high = 4, inset = 4, paint = "dark_rust"}
+roof.dormers = {right = [4, 17, 30], wide = 8, high = 4, inset = 4, paint = "dark_rust", arch = true}
 
 [RES_11_31.house]
 at = [-9.5, -16]
@@ -749,7 +749,7 @@ roof.kind = "half-hip"
 roof.laid = "tiles"
 roof.high = 18
 roof.clip = 0.8
-roof.dormers = {front = 3, wide = 6, high = 4, inset = 4, paint = "dark_rust", back = 3}
+roof.dormers = {front = 3, wide = 8, high = 4, inset = 4, paint = "dark_rust", back = 3, arch = true}
 
 [RES_11_32]
 ground = "grass"

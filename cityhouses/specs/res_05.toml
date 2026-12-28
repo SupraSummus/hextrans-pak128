@@ -410,7 +410,7 @@ windows = {faces = 4, low = 29, high = 37, rim = "rim"}
 windows_square = {faces = [5, 13], sides = [7], low = 8, high = 16, rim = "rim"}
 door = {front = [25], paint = "moss", high = 14}
 windows_right = {right = [23], wide = 16, low = 0, high = 20, paint = "olive", rim = "black"}
-roof = {along = "deep", high = 11, eaves = 2.5, dormers = {right = 1, wide = 7, high = 8, inset = 4}}
+roof = {along = "deep", high = 11, eaves = 2.5, dormers = {right = 1, wide = 9, high = 9, inset = 4}}
 stripe = {paint = "black", low = 0, high = 2}
 corners = {wide = 1, paint = "rim"}
 
@@ -792,7 +792,7 @@ door = {front = [25, 34], wide = 5, paint = "dark_ochre"}
 roof.kind = "hip"
 roof.gables = ["left"]
 roof.high = 14
-roof.dormers = {front = [23], wide = 8, high = 8, paint = "blue", back = [12]}
+roof.dormers = {front = [23], wide = 11, high = 7, paint = "blue", back = [12], inset = 4, arch = true, rim = "rim", posts = "rim"}
 roof.windows = {front = [[9.5, 4], [41.5, 4]], paint = [170, 160, 145], high = 3}
 stripe = {paint = "dark_rust", low = -4, high = 0, floors = "ground"}
 stripe_green = {paint = "green", low = 14, high = 16, floors = "ground"}
@@ -820,7 +820,7 @@ high = 55
 roof.kind = "hip"
 roof.gables = ["back"]
 roof.high = 14
-roof.dormers = {right = [22, 51], wide = 8, high = 8, paint = "blue", left = [12]}
+roof.dormers = {right = [22, 51], wide = 11, high = 7, paint = "blue", left = [12], inset = 4, arch = true, rim = "rim", posts = "rim"}
 roof.windows = {right = [[10.5, 3], [39, 3]], paint = [170, 160, 145], high = 3}
 stripe = {paint = "dark_rust", low = -4, high = 0, floors = "ground"}
 windows.sides = [22, 52]
