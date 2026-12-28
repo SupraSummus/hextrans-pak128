@@ -16,7 +16,7 @@ from infrastructure.roads import road_params as rp
 from tools.threed import bridge as br
 from tools.threed import viaduct as vd
 from tools.threed.stonework import (
-    BLOCKS, BRICK, CONCRETE, PALE_CONCRETE, RUBBLE)
+    BLOCKS, BRICK, CONCRETE, DARK_CONCRETE, PALE_CONCRETE, RUBBLE)
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -43,8 +43,8 @@ def slab(name, params, half_w, edge, piers, start=None, ramp=None, floor=None,
                      high=bow and deck.plus(bow))
 
 
-def rows(along, across, *at, **kw):
-    return vd.Pier((along, across), CONCRETE, at or (0.0,), **kw),
+def rows(along, across, *at, stone=CONCRETE, **kw):
+    return vd.Pier((along, across), stone, at or (0.0,), **kw),
 
 
 BRIDGES = (
@@ -60,15 +60,15 @@ BRIDGES = (
                          rp.GRAINS[rp.GRAVEL][0]))),
     slab("road_070_bridge", rp.ROAD_070, 0.42,
          vd.Parapet(CONCRETE, share=0.16, coping=elevated.PALE),
-         br.wall(0.1, 0.38, CONCRETE),
+         br.wall(0.1, 0.38, DARK_CONCRETE),
          bow=vd.Bow(0.42, CONCRETE.colour),
          floor=vd.Ballast((176, 176, 172), rp.GRAINS[rp.GRAVEL][0])),
     slab("road_090_bridge", rp.ROAD_090, 0.43, rp.SLIM_RAIL,
-         rows(0.11, 0.11, cut=0.04),
-         ramp=(vd.Abutment(CONCRETE),)),
+         rows(0.11, 0.11, stone=DARK_CONCRETE, cut=0.04),
+         ramp=(vd.Abutment(DARK_CONCRETE),)),
     slab("highway_110_bridge", rp.HIGHWAY_110, 0.485, rp.GUARD_RAIL,
          rows(0.075, 0.0, -0.35, 0.0, 0.35, round_=True),
-         (vd.Abutment(CONCRETE),)),
+         (vd.Abutment(DARK_CONCRETE),)),
     slab("highway_130_bridge", rp.HIGHWAY_130, 0.485, rp.GUARD_RAIL,
          (vd.Pier((0.1, 0.12), PALE_CONCRETE, (-0.3, 0.3), cut=0.04),)),
     slab("highway_200_bridge", rp.HIGHWAY_200, 0.485, elevated.NOISE_WALL,

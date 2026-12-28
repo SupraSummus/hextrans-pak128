@@ -13,7 +13,7 @@ from infrastructure.rail_elevated.hex_rail_elevated.scene import (
 from infrastructure.rail_tracks import rail_params as rp
 from tools.threed import bridge as br
 from tools.threed import viaduct as vd
-from tools.threed.stonework import BRICK, CONCRETE, RUBBLE
+from tools.threed.stonework import BRICK, CONCRETE, DARK_CONCRETE, RUBBLE
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -79,11 +79,11 @@ BRIDGES = (
           (vd.Towers(0.125, 0.06, STEEL, apart=0.5),)),
     steel("rail_080_bridge", rp.RAIL_080, GIRDER, pier(RUBBLE),
           high=DEEP_GIRDER),
-    steel("rail_080b_bridge", rp.RAIL_080B, SIDE_GIRDER, pier(CONCRETE)),
+    steel("rail_080b_bridge", rp.RAIL_080B, SIDE_GIRDER, pier(DARK_CONCRETE)),
     steel("rail_100_bridge", rp.RAIL_100, TILE_TRUSS,
           br.wall(0.063, 0.188, BRICK)),
     # One truss from end to end, the bar that leans up to it on the ramp.
-    steel("rail_120b_bridge", rp.RAIL_120B, TRUSS, pier(CONCRETE, 0.094),
+    steel("rail_120b_bridge", rp.RAIL_120B, TRUSS, pier(DARK_CONCRETE, 0.094),
           start=replace(TRUSS, full=(1, None)),
           ramp=(replace(TRUSS, full=(-1, None), braced=False,
                         tied=True),)),

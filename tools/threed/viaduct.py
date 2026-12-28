@@ -30,7 +30,7 @@ from . import way_topology as wt
 from .building_kit import AMBIENT
 from .frame import Frame
 from .render import (
-    ELEV, LIT, PIXELS_PER_UNIT, SQUARE_VIEW, HexCamera, Model, cross,
+    DULL, ELEV, LIT, PIXELS_PER_UNIT, SQUARE_VIEW, HexCamera, Model, cross,
     engine_z_per_step, face_shade, quad_normal, recast)
 from .shaders import cell_noise, everywhere
 from .snow import on_bar
@@ -825,7 +825,7 @@ class Legs:
                 self._leg(model, fr, (1 - 0.5 * self.split) * self.half,
                           sign * (half_w - self.half), plan)
             add_block(model, fr, 0.0, 0.03, -half_w, half_w,
-                      self.top, 0.0, self.beam_colour)
+                      self.top, 0.0, self.beam_colour, material=DULL)
         if len(plan.ends) == 1:
             # `fr` is the frame of that edge; the dead end needs legs too.
             end = next(s for s in plan.sides(deck_w) if s.end)
@@ -834,7 +834,7 @@ class Legs:
                 self._leg(model, fr, s - self.half,
                           sign * (half_w - self.half), plan)
             add_block(model, fr, s - 0.03, s, -half_w, half_w, self.top, 0.0,
-                      self.beam_colour)
+                      self.beam_colour, material=DULL)
 
     def _leg(self, model, fr, s, p, plan):
         h, ground = self.half, plan.ground
@@ -1593,7 +1593,10 @@ class Viaduct(wt.CrossSection):
 def build(model, plan: Plan, half_w: float, parts) -> None:
     """Add the `parts` of a deck."""
     for part in parts:
+        first = len(model.quads)
         part.build(model, plan, half_w)
+        if isinstance(stone := getattr(part, "stone", None), Stone):
+            stone.light(model, first)
 
 
 def squashed(model, k: float, above: bool):

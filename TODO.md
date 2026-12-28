@@ -121,15 +121,6 @@ it was not seen in a screenshot.
 Next move: scroll one of those layouts over the edge of the window in game,
 and if the beam breaks off, widen that margin in the engine.
 
-**The lit side of grey concrete is darker than pak128's.**
-There a sunlit wall of a tunnel is twice as bright as a shaded one
-(185 against 91), ours 1.4 times (155 against 110),
-while brick and field stone match.
-A paler colour lights up both sides.
-Next move: let a `Material` in `tools/threed/render.py`
-say how much of the light on a flat wall is the sun's,
-and give concrete more of it than the rest.
-
 **Four yards of `cityhouses/specs/` are plainer than pak128's.**
 The wall of `IND_01_35` is blotched like camouflage
 where pak128 has rows of sooty stone,

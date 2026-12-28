@@ -15,7 +15,8 @@ from pathlib import Path
 from infrastructure.roads import road_params as rp
 from tools.threed import viaduct as vd
 from tools.threed.square_diff import tier_views
-from tools.threed.stonework import BRICK, CONCRETE as STONE
+from tools.threed.stonework import (
+    BRICK, CONCRETE as STONE, DARK_CONCRETE, GREY_CONCRETE)
 from tools.threed.way_bake import bake_tiers
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -35,11 +36,11 @@ TIERS = {
     "road_040_elevated": vd.Viaduct(road(rp.ROAD_040), 0.485, (
         vd.Arcade(BRICK), vd.Parapet(BRICK))),
     "road_050_elevated": vd.Viaduct(road(rp.ROAD_050), 0.485, (
-        vd.Arcade(STONE, panels=vd.SUNK),
+        vd.Arcade(GREY_CONCRETE, panels=vd.SUNK),
         vd.Parapet(STONE, share=0.16, coping=PALE))),
     "road_090_elevated": vd.Viaduct(road(rp.ROAD_090), 0.43, (
         vd.Slab(0.09, CONCRETE),
-        vd.Pier((0.1, 0.11), STONE, cut=0.04),
+        vd.Pier((0.1, 0.11), DARK_CONCRETE, cut=0.04),
         rp.SLIM_RAIL)),
     "highway_110_elevated": vd.Viaduct(road(rp.HIGHWAY_110), 0.485, (
         vd.Slab(0.09, CONCRETE),
