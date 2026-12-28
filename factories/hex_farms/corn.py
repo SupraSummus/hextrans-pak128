@@ -15,7 +15,8 @@ from tools.threed.props import along, hedge, leafy, pitched, shrub, wheel
 from tools.threed.render import Model
 from tools.threed.shaders import speckle_shader
 from tools.threed.solids import (
-    Frame, add_block, add_face, add_frustum, add_solid, add_spheroid)
+    Frame, add_block, add_face, add_frustum, add_post, add_solid,
+    add_spheroid)
 from tools.threed.textures import render_coat, sheeting, yard
 from tools.threed.trees import poplar
 
@@ -84,10 +85,9 @@ def farmhouse(model):
         add_block(model, FR, s - 0.012, s + 0.012, 0.28, 0.304, 0.0, 0.22,
                   CREAM)
     for s, p, z in ((-0.06, 0.74, 0.7), (-0.69, 0.75, 0.73)):
-        add_block(model, FR, s - 0.036, s + 0.036, p - 0.036, p + 0.036, 0.45,
-                  z, CHIMNEY, side_shader=bricks(FR, CHIMNEY))
-        add_block(model, FR, s - 0.046, s + 0.046, p - 0.046, p + 0.046,
-                  z - 0.03, z, CHIMNEY)
+        add_post(model, FR, s, p, 0.036, 0.45, z, CHIMNEY,
+                 side_shader=bricks(FR, CHIMNEY))
+        add_post(model, FR, s, p, 0.046, z - 0.03, z, CHIMNEY)
     for s, p, z in ((-0.72, p0, 0.56), (-0.72, p1 + 0.02, 0.56),
                     (end, 0.765, 0.55)):
         limb(model, FR, [(s, p, z), (s, p, z + 0.11)], 0.014, SLATE)
@@ -97,12 +97,10 @@ def farmhouse(model):
 def wind_pump(model, fr: Frame, s, p, h=0.93):
     """A lattice wind pump on a slab: tower, a fan of blades."""
     steel = (150, 150, 154)
-    add_block(model, fr, s - 0.12, s + 0.12, p - 0.12, p + 0.12, 0.0, 0.03,
-              (112, 114, 110))
+    add_post(model, fr, s, p, 0.12, 0.0, 0.03, (112, 114, 110))
     lattice_tower(model, fr, s, p, 0.1, 0.03, h - 0.1, steel, levels=4, w=0.017,
                   z0=0.03)
-    add_block(model, fr, s - 0.04, s + 0.04, p - 0.04, p + 0.04, h - 0.09,
-              h - 0.075, steel)
+    add_post(model, fr, s, p, 0.04, h - 0.09, h - 0.075, steel)
     add_beam(model, fr.world(s, p, h - 0.08), fr.world(s, p, h), 0.03, steel)
     r, x = 0.165, s + 0.05
     for k in range(18):

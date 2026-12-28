@@ -19,7 +19,7 @@ from tools.threed import through_stop
 from tools.threed.plot import PLOT, limb, wall_sign
 from tools.threed.props import motorcar
 from tools.threed.render import LIT
-from tools.threed.solids import add_block
+from tools.threed.solids import add_block, add_post
 from tools.threed.special_colours import PLAYER
 from tools.threed.textures import yard
 from tools.threed.through_stop import Stop, slab, spaced
@@ -57,8 +57,7 @@ def parking(under, house, over, fr, reach, *, cars, glass):
 def sign(model, f, p):
     """The P, to who comes from that end."""
     s, z = 0.6, 0.355
-    add_block(model, f, s - 0.012, s + 0.012, p - 0.012, p + 0.012, 0.0, 0.53,
-              STEEL)
+    add_post(model, f, s, p, 0.012, 0.0, 0.53, STEEL)
     add_block(model, f, s - 0.08, s + 0.08, p - 0.022, p - 0.012, z - 0.015,
               z + 0.177, (132, 132, 134))
     wall_sign(model, f, "P", "p", p - 0.022, s, z, pad=1, ink=WHITE,

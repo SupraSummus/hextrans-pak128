@@ -9,13 +9,13 @@ from tools.threed.plot import PLOT, limb, on_wall
 from tools.threed.props import ribbed
 from tools.threed.render import Material
 from tools.threed.solids import (
-    Frame, add_block, add_face, add_prism, add_solid, ngon)
+    Frame, add_block, add_face, add_post, add_prism, add_solid, ngon)
 from tools.threed.special_colours import LAMP_BLUE
 from tools.threed.textures import _cells, render_coat
 from tools.threed.through_stop import Reach, bays
 
 from .parts import (
-    ASH, BACK, BLACK, CONCRETE, OWNER, YELLOW, Z, across, block, end_beam,
+    ASH, BACK, BLACK, CONCRETE, OWNER, YELLOW, Z, across, end_beam,
     end_of, frames, lattice, platform, surface)
 
 PALE, SHADE = (222, 220, 220), (46, 46, 44)
@@ -39,13 +39,13 @@ def ground(model, fr: Frame, reach: Reach, era, zones=()):
 def lamps(model, fr: Frame, era):
     for p in (-0.32, 0.3):
         if era == "med":
-            block(model, fr, BACK, p, 0.013, Z, 0.42, (212, 210, 210))
+            add_post(model, fr, BACK, p, 0.013, Z, 0.42, (212, 210, 210))
             limb(model, fr, [(BACK, p, 0.42), (BACK + 0.09, p, 0.42)], 0.026,
                  (240, 240, 240))
         else:
-            block(model, fr, BACK, p, 0.009, Z, 0.35, (96, 96, 96))
-            block(model, fr, BACK, p, 0.017, 0.335, 0.365, (120, 120, 120))
-        block(model, fr, BACK, p, 0.013, 0.07, 0.12, OWNER[7])
+            add_post(model, fr, BACK, p, 0.009, Z, 0.35, (96, 96, 96))
+            add_post(model, fr, BACK, p, 0.017, 0.335, 0.365, (120, 120, 120))
+        add_post(model, fr, BACK, p, 0.013, 0.07, 0.12, OWNER[7])
 
 
 def board(model, fr: Frame, a, b, era):
@@ -58,11 +58,11 @@ def board(model, fr: Frame, a, b, era):
         add_block(model, fr, s0, s1, p0, p1, z0, z1, colour)
     if era == "modern":
         for t in (0, 1):
-            block(model, fr, *(b if t else a), 0.009, Z, 0.23, PALE)
+            add_post(model, fr, *(b if t else a), 0.009, Z, 0.23, PALE)
         slat(0.06, 0.94, 0.006, 0.165, 0.215, OWNER[7])
         return
     mid = [(u + v) / 2 for u, v in zip(a, b)]
-    block(model, fr, *mid, 0.014, Z, 0.17, PALE)
+    add_post(model, fr, *mid, 0.014, Z, 0.17, PALE)
     if era == "early":
         slat(0, 1, 0.012, 0.155, 0.23, PALE)
         slat(0.07, 0.93, 0.016, 0.172, 0.21, OWNER[7])
@@ -99,13 +99,13 @@ def bench(model, fr: Frame, era):
     limb(model, fr, [(-0.48, 0.0, Z + 0.035), (-0.48, 0.33, Z + 0.035)],
          0.016, PALE)
     for p in (0.0, 0.33):
-        block(model, fr, -0.48, p, 0.01, Z, Z + 0.035, PALE)
+        add_post(model, fr, -0.48, p, 0.01, Z, Z + 0.035, PALE)
 
 
 def poster(model, fr: Frame):
     """The timetable."""
     for p in (-0.1, 0.065):
-        block(model, fr, BACK, p, 0.013, Z, 0.27, (240, 238, 238))
+        add_post(model, fr, BACK, p, 0.013, Z, 0.27, (240, 238, 238))
     add_block(model, fr, BACK - 0.008, BACK + 0.008, -0.1, 0.065, 0.06, 0.26,
               (232, 230, 230))
     for side in ("s", "back s"):
@@ -116,7 +116,7 @@ def poster(model, fr: Frame):
 def screen(model, fr: Frame):
     """The departures on a post."""
     p = -0.33
-    block(model, fr, BACK, p, 0.013, Z, 0.29, PALE)
+    add_post(model, fr, BACK, p, 0.013, Z, 0.29, PALE)
     add_block(model, fr, BACK, BACK + 0.13, p - 0.02, p + 0.02, 0.2, 0.31,
               PALE)
     for side, at in (("p", p - 0.02), ("back p", p + 0.02)):
@@ -255,7 +255,7 @@ def glazed(model, fr: Frame):
     glass = checked((236, 236, 236))
     corners = [(s, p) for s in (S0, S1) for p in (P0, 0.0, P1)]
     for s, p in corners:
-        block(model, fr, s, p, 0.013, Z, TOP, OWNER[7])
+        add_post(model, fr, s, p, 0.013, Z, TOP, OWNER[7])
     walls = (((S0, P0), (S0, P1)), ((S0, P0), (S1, P0)), ((S0, P1), (S1, P1)),
              ((S1, P0), (S1, 0.0)))
     for a, b in walls:
@@ -288,7 +288,7 @@ EAVE = 0.5
 
 def posts(model, fr: Frame, reach: Reach, top, s=BACK):
     for p in frames(reach):
-        block(model, fr, s, p, 0.021, Z, top, OWNER[7])
+        add_post(model, fr, s, p, 0.021, Z, top, OWNER[7])
 
 
 def girder(model, fr: Frame, reach: Reach, s, z0, z1):
@@ -380,8 +380,8 @@ def concrete_canopy(here, there, over, fr: Frame, reach: Reach):
         for ring in bays(reach, s0, s1):
             add_prism(over, fr, ring, 0.46, 0.5, raw, side_shader=coat)
     for p, w in ((-0.03, 0.03), *((p, 0.02) for p in frames(reach))):
-        block(here, fr, BACK, p, w, Z, 0.36, raw, side_shader=coat)
-        block(here, fr, BACK, p, w + 0.002, 0.1, 0.18, OWNER[7])
+        add_post(here, fr, BACK, p, w, Z, 0.36, raw, side_shader=coat)
+        add_post(here, fr, BACK, p, w + 0.002, 0.1, 0.18, OWNER[7])
         profile([[(back, p - w), (tip, p - w), (tip, p + w), (back, p + w)]],
                 (0.33, 0.45), (0.62, 0.5))
 
@@ -462,12 +462,13 @@ def skylights(fr: Frame, reach: Reach, grey):
 def candelabrum(model, fr: Frame, p):
     """Five globes on arms."""
     iron, globe = (92, 92, 92), (112, 124, 134)
-    block(model, fr, BACK, p, 0.013, Z, 0.2, iron)
+    add_post(model, fr, BACK, p, 0.013, Z, 0.2, iron)
     for ds, dp, z in ((0, 0, 0.27), (0.07, 0.07, 0.235), (-0.07, -0.07, 0.235),
                       (0.06, -0.06, 0.26), (-0.06, 0.06, 0.26)):
         limb(model, fr, [(BACK, p, 0.17), (BACK + ds, p + dp, 0.18),
                          (BACK + ds, p + dp, z - 0.02)], 0.014, iron)
-        block(model, fr, BACK + ds, p + dp, 0.018, z - 0.02, z + 0.012, globe)
+        add_post(model, fr, BACK + ds, p + dp, 0.018, z - 0.02, z + 0.012,
+                 globe)
 
 
 def modern_hall(here, there, over, fr: Frame, reach: Reach, *,

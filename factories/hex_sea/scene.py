@@ -22,7 +22,7 @@ from tools.threed.render import Model
 from tools.threed.shaders import speckle_shader
 from tools.threed.sites import Site, main
 from tools.threed.solids import (
-    add_block, add_face, add_frustum, add_spheroid, ngon)
+    add_block, add_face, add_frustum, add_post, add_spheroid, ngon)
 from tools.threed.special_colours import WINDOW
 from tools.threed.textures import seams, sheeting, weathered, yard
 
@@ -233,18 +233,17 @@ def derrick(model):
     f = along(RIG, s, p)
     for a in (-0.25, 0.25):
         for b in (-0.25, 0.25):
-            add_block(model, f, a - 0.045, a + 0.045, b - 0.045, b + 0.045, z,
-                      z + 0.1, GIRDER)
+            add_post(model, f, a, b, 0.045, z, z + 0.1, GIRDER)
     kw = dict(w=0.02, color=GIRDER)
     lattice_tower(model, f, 0, 0, 0.25, 0.217, 1.13, levels=6, z0=z, **kw)
     lattice_tower(model, f, 0, 0, 0.2, 0.145, 1.6, levels=9, z0=z + 1.33, **kw)
     lattice_tower(model, f, 0, 0, 0.145, 0.02, 0.26, levels=1, z0=z + 2.93, **kw)
     beams(model, [(0, 0, z), (0, 0, z + 3.2)], 0.035, shade(GIRDER, 0.8), f)
     coat = weathered(GIRDER, shade(GIRDER, 0.75), size=0.07)
-    add_block(model, f, -0.24, 0.24, -0.24, 0.24, z + 1.1, z + 1.15, GIRDER,
-              side_shader=coat)
-    add_block(model, f, -0.255, 0.255, -0.255, 0.255, z + 1.15, z + 1.35,
-              GIRDER, side_shader=coat, top_shader=speckle_shader(GIRDER))
+    add_post(model, f, 0.0, 0.0, 0.24, z + 1.1, z + 1.15, GIRDER,
+             side_shader=coat)
+    add_post(model, f, 0.0, 0.0, 0.255, z + 1.15, z + 1.35, GIRDER,
+             side_shader=coat, top_shader=speckle_shader(GIRDER))
     for turn in range(4):
         g = along(f, 0, 0, 90 * turn)
         for q in (-0.13, -0.07):
@@ -252,10 +251,9 @@ def derrick(model):
                       0.006, (188, 188, 188), (-1, 0))
         add_block(model, g, 0.235, 0.26, 0.235, 0.26, z + 1.35, z + 1.365,
                   YELLOW)
-    add_block(model, f, -0.035, 0.035, -0.035, 0.035, z + 3.15, z + 3.26,
-              GIRDER)
+    add_post(model, f, 0.0, 0.0, 0.035, z + 3.15, z + 3.26, GIRDER)
     beams(model, [(0, 0, z + 3.26), (0, 0, z + 3.38)], 0.02, GIRDER, f)
-    add_block(model, f, -0.014, 0.014, -0.014, 0.014, z + 3.36, z + 3.4, RED)
+    add_post(model, f, 0.0, 0.0, 0.014, z + 3.36, z + 3.4, RED)
 
 
 def helicopter(model, s, p, z):

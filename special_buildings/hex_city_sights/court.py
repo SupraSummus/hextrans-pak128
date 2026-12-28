@@ -16,7 +16,7 @@ from tools.threed.render import LIT, Model
 from tools.threed.sculpture import figure
 from tools.threed.sights import colonnade, picnic, steps
 from tools.threed.solids import (
-    add_block, add_frustum, add_solid, add_spheroid)
+    add_block, add_frustum, add_post, add_solid, add_spheroid)
 from tools.threed.special_colours import LAMP_YELLOW
 from tools.threed.textures import render_coat, weathered, yard
 from tools.threed.trees import cypress
@@ -99,8 +99,7 @@ def parapet(model, s0, s1, p0, p1, z=BAND, top=RIM, gap=None):
                 z + 0.075, (134, 134, 136), 0.004)
     for s in (s0, s1):
         for p in (p0, p1):
-            add_block(model, FR, s - 0.03, s + 0.03, p - 0.03, p + 0.03, top,
-                      top + 0.04, WHITE)
+            add_post(model, FR, s, p, 0.03, top, top + 0.04, WHITE)
             add_spheroid(model, FR, s, p, top + 0.055, 0.032, WHITE)
 
 
@@ -245,8 +244,7 @@ def portico(model, wall, out, s0, s1):
     for s in (s0, s1):
         add_block(model, FR, s - 0.025, s + 0.025, a, b, BAND, RIM, GREY)
     for s in (s0, s1):
-        add_block(model, FR, s - 0.035, s + 0.035, out - 0.035, out + 0.035, BAND,
-                  RIM + 0.01, GREY)
+        add_post(model, FR, s, out, 0.035, BAND, RIM + 0.01, GREY)
         add_spheroid(model, FR, s, out, RIM + 0.03, 0.034, WHITE)
     teal = (26, 118, 124)
     arches(model, FR, side, out, (s0 + 0.12, s1 - 0.12), 0.11, 0.42, teal, WHITE)
@@ -275,12 +273,10 @@ def portico(model, wall, out, s0, s1):
 
 
 def chimney(model, s, p, z, top):
-    add_block(model, FR, s - 0.065, s + 0.065, p - 0.065, p + 0.065, z, top,
-              BRICK, side_shader=bricks(FR, BRICK))
-    add_block(model, FR, s - 0.085, s + 0.085, p - 0.085, p + 0.085, top - 0.1,
-              top - 0.07, WHITE)
-    add_block(model, FR, s - 0.04, s + 0.04, p - 0.04, p + 0.04, top, top + 0.005,
-              (96, 92, 92))
+    add_post(model, FR, s, p, 0.065, z, top, BRICK,
+             side_shader=bricks(FR, BRICK))
+    add_post(model, FR, s, p, 0.085, top - 0.1, top - 0.07, WHITE)
+    add_post(model, FR, s, p, 0.04, top, top + 0.005, (96, 92, 92))
 
 
 def skylight(model, s, p, colour, w, d, h):

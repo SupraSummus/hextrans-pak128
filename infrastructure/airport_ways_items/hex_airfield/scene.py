@@ -29,7 +29,7 @@ from tools.threed.building_kit import bake_keyed, set_layouts
 from tools.threed.render import LIT, HexCamera, Model, render
 from tools.threed.shaders import ground_shader
 from tools.threed.signs import GREEN, RED, lamp, plate, rect
-from tools.threed.solids import Frame, add_block, add_face
+from tools.threed.solids import Frame, add_block, add_face, add_post
 from tools.threed.special_colours import LAMP_RED, LAMP_WHITE, WINDOW
 from tools.threed.way import HEX_ENTRIES, edge_frame
 from tools.threed.way_surface import APOTHEM
@@ -115,8 +115,7 @@ def papi() -> Model:
         p = 0.05 + 0.13 * k
         add_block(m, fr, s - 0.03, s + 0.03, p - 0.04, p + 0.04, 0.0,
                   0.03, HOUSING)
-        add_block(m, fr, s - 0.05, s + 0.05, p - 0.05, p + 0.05, 0.03,
-                  0.09, ORANGE)
+        add_post(m, fr, s, p, 0.05, 0.03, 0.09, ORANGE)
         rgb = LAMP_WHITE if k < 2 else LAMP_RED
         plate(m, fr, s + 0.051, rect(p - 0.035, p + 0.035, 0.035, 0.075),
               rgb, material=LIT)

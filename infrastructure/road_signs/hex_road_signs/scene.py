@@ -32,7 +32,7 @@ from tools.threed.building_kit import bake_keyed
 from tools.threed.render import Model, render
 from tools.threed.signs import (
     CAMERA, EDGES, FACE, PIXEL_H, axis_cells, axis_views, in_front, picture, stand)
-from tools.threed.solids import Frame, add_block, add_frustum
+from tools.threed.solids import Frame, add_block, add_frustum, add_post
 from tools.threed.special_colours import LAMP_GREEN, LAMP_RED, PLAYER
 from tools.threed.way import HEX_OPPOSITE_EDGE
 from tools.threed.way_surface import APOTHEM
@@ -157,8 +157,7 @@ def framed(rows):
 
 
 def pole(m: Model, fr: Frame, p: float, top: float) -> None:
-    add_block(m, fr, -0.012, 0.012, p - 0.012, p + 0.012, 0.0, top, POST_RGB,
-              material=FACE)
+    add_post(m, fr, 0.0, p, 0.012, 0.0, top, POST_RGB, material=FACE)
 
 
 @dataclass(frozen=True)
@@ -193,8 +192,7 @@ class Block:
             p = mid + end * (half - 0.015)
             add_block(m, fr, -0.045, 0.045, p - 0.007, p + 0.007, 0.0, 0.015,
                       POST_RGB)
-            add_block(m, fr, -0.007, 0.007, p - 0.007, p + 0.007, 0.0, 0.06,
-                      POST_RGB)
+            add_post(m, fr, 0.0, p, 0.007, 0.0, 0.06, POST_RGB)
         n = 8
         for k in range(n):
             add_block(m, fr, -0.01, 0.01, mid - half + 2 * half * k / n,
@@ -285,8 +283,8 @@ def bollards(open_: int, fr: Frame, reach: float = APOTHEM) -> Model:
                         BOLLARD_RGB, n=12)
         add_frustum(m, fr, s, p, 0.024, 0.022, top - 0.015, top, CAP_RGB,
                     n=12)
-        add_block(m, fr, s - 0.01, s + 0.01, p - 0.01, p + 0.01, top,
-                  top + 0.004, LAMP_GREEN if open_ else LAMP_RED)
+        add_post(m, fr, s, p, 0.01, top, top + 0.004,
+                 LAMP_GREEN if open_ else LAMP_RED)
     return m
 
 

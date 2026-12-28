@@ -17,7 +17,7 @@ from tools.threed.props import (
     along, bench, flag, motorcar, rect, shade, turned_frame)
 from tools.threed.render import Model
 from tools.threed.sights import picnic
-from tools.threed.solids import add_block, add_face, add_solid
+from tools.threed.solids import add_block, add_face, add_post, add_solid
 from tools.threed.special_colours import LAMP_YELLOW, WINDOW
 from tools.threed.textures import cloud, yard
 from tools.threed.trees import MOUND, cypress, tree
@@ -215,9 +215,9 @@ def corner(model):
     for k in range(34):
         a, d = rng.uniform(0, 2 * math.pi), 0.19 * math.sqrt(rng.uniform())
         q, r = s + d * math.cos(a), p + d * math.sin(a)
-        add_block(model, FR, q - 0.012, q + 0.012, r - 0.012, r + 0.012, 0.05,
-                  0.075, ((250, 246, 240), (226, 60, 70), (250, 220, 70),
-                          (70, 140, 50))[k % 4])
+        add_post(model, FR, q, r, 0.012, 0.05, 0.075,
+                 ((250, 246, 240), (226, 60, 70), (250, 220, 70),
+                  (70, 140, 50))[k % 4])
     f = along(FR, s - 0.04, p - 0.04, 45)
     z0, z1, w0, w1 = 0.09, 0.45, 0.13, 0.25
     low = [f.world(a, q, z0) for a, q in ((-0.02, -w0), (0.02, -w0),
@@ -237,8 +237,7 @@ def corner(model):
 
 def lamp(model, s, p, h=0.12):
     limb(model, FR, [(s, p, 0.0), (s, p, h)], 0.02, (120, 120, 124))
-    add_block(model, FR, s - 0.018, s + 0.018, p - 0.018, p + 0.018, h,
-              h + 0.022, LAMP_YELLOW)
+    add_post(model, FR, s, p, 0.018, h, h + 0.022, LAMP_YELLOW)
 
 
 def grounds(model, *, sign):
@@ -454,8 +453,8 @@ def terrace(model, z, p1):
         limb(model, FR, [(s, P1 - 0.08, deck), (s, P1 - 0.08, z + 0.43)],
              0.02, (190, 190, 190))
     for s, p in ((0.44, 0.84), (-0.4, 0.82)):
-        add_block(model, FR, s - 0.055, s + 0.055, p - 0.055, p + 0.055, deck,
-                  deck + 0.1, (222, 222, 220), side_color=(140, 142, 146))
+        add_post(model, FR, s, p, 0.055, deck, deck + 0.1, (222, 222, 220),
+                 side_color=(140, 142, 146))
     for s, p in ((0.54, 0.6), (-0.38, 0.5)):
         lathe(model, FR, s, p, [(deck, 0.03, (120, 70, 40)),
                                 (deck + 0.04, 0.045, (86, 82, 20)),

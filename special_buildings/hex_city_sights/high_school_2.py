@@ -8,7 +8,7 @@ from tools.threed.laid import slabs, slates, slope
 from tools.threed.plot import box, limb, on_wall, plate
 from tools.threed.props import along, plot_of, rect, shade, vaulted
 from tools.threed.render import LIT, Model
-from tools.threed.solids import add_block, add_face, add_prism, ngon
+from tools.threed.solids import add_block, add_face, add_post, add_prism, ngon
 from tools.threed.special_colours import LAMP_YELLOW, WINDOW, WINDOW_LILAC
 from tools.threed.textures import sheeting, weathered, yard
 from tools.threed.trees import poplar
@@ -76,8 +76,7 @@ def gate(model, f):
     for t in (-0.15, 0.15):
         s = STREET + 0.03
         limb(model, f, [(STREET, t, 0.31), (s + 0.02, t, 0.31)], 0.02, IRON)
-        add_block(model, f, s - 0.012, s + 0.012, t - 0.012, t + 0.012, 0.25,
-                  0.3, LAMP_YELLOW, material=LIT)
+        add_post(model, f, s, t, 0.012, 0.25, 0.3, LAMP_YELLOW, material=LIT)
 
 
 def round_gable(model, f, plaster):

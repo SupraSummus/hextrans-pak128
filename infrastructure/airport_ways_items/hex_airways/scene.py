@@ -31,7 +31,7 @@ from tools.threed.building_kit import rewrite_images
 from tools.threed.hex_synth import hash_noise01
 from tools.threed.render import LIT
 from tools.threed.snow import Swept
-from tools.threed.solids import Frame, add_block
+from tools.threed.solids import Frame, add_post
 from tools.threed.special_colours import (
     LAMP_BLUE as BLUE, LAMP_GREEN as GREEN, LAMP_RED as RED,
     LAMP_YELLOW as AMBER)
@@ -177,19 +177,17 @@ def _board(m, fr) -> None:
             q = [fr.world(s0, side * 0.03, 0.0), fr.world(s1, side * 0.03, 0.0),
                  fr.world(s1, 0.0, 0.05), fr.world(s0, 0.0, 0.05)]
             m.add_quad(q if side < 0 else q[::-1], colour, material=PAINTED)
-    add_block(m, fr, -0.007, 0.007, -0.007, 0.007, 0.05, 0.066, AMBER,
-              material=SHINING)
+    add_post(m, fr, 0.0, 0.0, 0.007, 0.05, 0.066, AMBER, material=SHINING)
 
 
 def _post(m, fr) -> None:
     for i, colour in enumerate(POST):
-        add_block(m, fr, -0.012, 0.012, -0.012, 0.012, i * 0.018,
-                  (i + 1) * 0.018, colour, material=PAINTED)
+        add_post(m, fr, 0.0, 0.0, 0.012, i * 0.018, (i + 1) * 0.018, colour,
+                 material=PAINTED)
 
 
 def _lamp(m, fr) -> None:
-    add_block(m, fr, -0.007, 0.007, -0.007, 0.007, 0.0, 0.055, BLUE,
-              material=SHINING)
+    add_post(m, fr, 0.0, 0.0, 0.007, 0.0, 0.055, BLUE, material=SHINING)
 
 
 class AirwaySurface(wt.CrossSection):

@@ -28,7 +28,8 @@ from tools.threed.props import (
 from tools.threed.render import METAL, Model
 from tools.threed.sites import Site, main
 from tools.threed.solids import (
-    add_block, add_face, add_frustum, add_prism, add_solid, add_spheroid)
+    add_block, add_face, add_frustum, add_post, add_prism, add_solid,
+    add_spheroid)
 from tools.threed.special_colours import LAMP_YELLOW
 from tools.threed.textures import (
     cloud, curtain, foliage, glazing, render_coat, seams, streaked, weathered,
@@ -112,8 +113,7 @@ def yard_wall(model):
         + [(w, q) for w in (-e, e) for q in steps
            if w < 0 or not gate[0] < q < gate[1]] + [(e, g) for g in gate]
     for p, s in posts:
-        add_block(model, FR, s - 0.03, s + 0.03, p - 0.03, p + 0.03, 0.0,
-                  h + 0.03, KERB)
+        add_post(model, FR, s, p, 0.03, 0.0, h + 0.03, KERB)
     for q in np.arange(gate[0] + 0.05, gate[1] - 0.02, 0.042):
         limb(model, FR, [(q, e, 0.0), (q, e, h)], 0.012, (52, 52, 54))
     for z in (0.03, h):
@@ -796,8 +796,7 @@ def autoshop3():
                 limb(model, FR, [(s + d, p + q, 0.0), (s + d, p + q, 0.14)],
                      0.014, blue)
         for q in (-0.06, 0.0, 0.06):
-            add_block(model, FR, s - 0.02, s + 0.02, p + q - 0.02, p + q + 0.02,
-                      0.087, 0.115, BLACK)
+            add_post(model, FR, s, p + q, 0.02, 0.087, 0.115, BLACK)
     for s, p in ((1.11, -1.11), (1.1, -0.76), (1.16, 0.65)):
         fir(model, FR, s, p, 0.36, r=0.1, colour=(74, 128, 24))
     street_lamp(model, FR, 1.18, 1.18, 0.34, a=180, arm=0.05)

@@ -19,7 +19,7 @@ from tools.threed import way_surface as ws
 from tools.threed.frame import Frame
 from tools.threed.laid import blocks
 from tools.threed.render import LIT, dot
-from tools.threed.solids import add_block, add_face, add_roof
+from tools.threed.solids import add_block, add_face, add_post, add_roof
 from tools.threed.special_colours import LAMP_YELLOW
 from tools.threed.stonework import Stone
 
@@ -47,9 +47,9 @@ class MooringPosts:
             for t in (0.1, 0.5, 0.9):
                 fr = Frame(plan.axis.u, tuple(side.point(t)))
                 for k in range(5):
-                    add_block(model, fr, -r, r, -r, r, 0.015 + 0.03 * k,
-                              0.045 + 0.03 * k, BLACK if k % 2 else WHITE,
-                              side.layer(t))
+                    add_post(model, fr, 0.0, 0.0, r, 0.015 + 0.03 * k,
+                             0.045 + 0.03 * k, BLACK if k % 2 else WHITE,
+                             side.layer(t))
 
 
 def _water(wx, wy, sx, sy, wz):

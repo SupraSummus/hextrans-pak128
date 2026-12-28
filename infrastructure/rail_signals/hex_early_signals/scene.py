@@ -27,7 +27,7 @@ from tools.threed.shaders import speckle_shader
 from tools.threed.signs import (
     BOARD_RGB, FACE, FORK, axis_cells, axis_views, board, leaving, plate,
     rect, sign_cells)
-from tools.threed.solids import Frame, add_block, add_roof
+from tools.threed.solids import Frame, add_block, add_post, add_roof
 from tools.threed.special_colours import LAMP_RED, LAMP_YELLOW, PLAYER
 
 SIGNALS_DIR = Path(__file__).resolve().parent.parent
@@ -118,12 +118,11 @@ def man(m: Model, fr: Frame, s: float, p: float, z: float, flag=None):
 def stop_post(m: Model, fr: Frame, clear: bool) -> None:
     """Striped post beside the track."""
     s, p = STOP
-    add_block(m, fr, s - 0.022, s + 0.022, p - 0.022, p + 0.022, 0.0, 0.012,
-              (120, 120, 120))
+    add_post(m, fr, s, p, 0.022, 0.0, 0.012, (120, 120, 120))
     for k in range(6):
-        add_block(m, fr, s - 0.012, s + 0.012, p - 0.012, p + 0.012,
-                  0.012 + k * 0.022, 0.012 + (k + 1) * 0.022,
-                  STRIPE_RGB if k % 2 else WHITE, material=FACE)
+        add_post(m, fr, s, p, 0.012, 0.012 + k * 0.022,
+                 0.012 + (k + 1) * 0.022, STRIPE_RGB if k % 2 else WHITE,
+                 material=FACE)
 
 
 def plinth(m: Model, fr: Frame) -> None:
@@ -143,8 +142,8 @@ def barrier(m: Model, fr: Frame, clear: bool) -> None:
         t0, t1 = 0.03 * k - 0.02, 0.03 * (k + 1) - 0.02
         rgb = WHITE if k % 2 else BARRIER_RGB
         if clear:
-            add_block(m, fr, s - 0.01, s + 0.01, p - 0.01, p + 0.01,
-                      0.075 + t0, 0.075 + t1, rgb, material=FACE)
+            add_post(m, fr, s, p, 0.01, 0.075 + t0, 0.075 + t1, rgb,
+                     material=FACE)
         else:
             add_block(m, fr, s - 0.01, s + 0.01, p - t1, p - t0,
                       0.075, 0.095, rgb, material=FACE)
@@ -165,9 +164,9 @@ def mast(m: Model, fr: Frame, top: float) -> None:
     juts out on both sides, and above it a slim one.  The ladder stands next
     to it, behind, or to the side where the eye looks along the track."""
     w, t = MAST_HALF_W, MAST_TOP_HALF_W
-    add_block(m, fr, -w, w, -w, w, 0.0, 0.08, TIMBER_DARK_RGB)
-    add_block(m, fr, -w, w, -w, w, 0.08, PLATFORM_Z, TIMBER_RGB)
-    add_block(m, fr, -t, t, -t, t, PLATFORM_Z, top, TIMBER_RGB)
+    add_post(m, fr, 0.0, 0.0, w, 0.0, 0.08, TIMBER_DARK_RGB)
+    add_post(m, fr, 0.0, 0.0, w, 0.08, PLATFORM_Z, TIMBER_RGB)
+    add_post(m, fr, 0.0, 0.0, t, PLATFORM_Z, top, TIMBER_RGB)
     add_block(m, fr, -w - 0.01, w + 0.01, -w - 0.028, w + 0.028,
               PLATFORM_Z - 0.01, PLATFORM_Z + 0.008, TIMBER_DARK_RGB)
     out = Frame(fr.u if fr.front_sign() else fr.v,

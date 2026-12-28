@@ -22,7 +22,7 @@ from tools.threed.render import HexCamera, Model, render
 from tools.threed.shaders import ground_shader
 from tools.threed.signs import picture
 from tools.threed.solids import (
-    Frame, add_block, add_face, add_frustum, add_solid)
+    Frame, add_block, add_face, add_frustum, add_post, add_solid)
 from tools.threed.special_colours import LAMP_RED as RED, PLAYER
 from tools.threed.square_diff import TILE, View
 from tools.threed.wires import WIRE, bar, runs
@@ -71,7 +71,7 @@ def on_hexes(m: Model) -> Model:
 
 def pole(m: Model, s: float, p: float, h: float, half: float = 0.005,
          colour=POLE_RGB, z0: float = 0.0) -> None:
-    add_block(m, PLOT, s - half, s + half, p - half, p + half, z0, h, colour)
+    add_post(m, PLOT, s, p, half, z0, h, colour)
 
 
 def gantry(m: Model, s: float, p0: float, p1: float, top: float) -> None:
@@ -226,10 +226,10 @@ def station() -> Model:
     for i in range(4):
         t = 0.05 + 0.073 * i
         for a, b in ((s0 + t, p0 - 0.018), (s1 + 0.018, p0 + t)):
-            add_block(m, PLOT, a - 0.016, a + 0.016, b - 0.016, b + 0.016,
-                      eave - 0.085, eave - 0.05, (255, 255, 255))
-            add_block(m, PLOT, a - 0.007, a + 0.007, b - 0.007, b + 0.007,
-                      eave - 0.05, eave - 0.03, (20, 20, 20))
+            add_post(m, PLOT, a, b, 0.016, eave - 0.085, eave - 0.05,
+                     (255, 255, 255))
+            add_post(m, PLOT, a, b, 0.007, eave - 0.05, eave - 0.03,
+                     (20, 20, 20))
     machine(m, 0.04, -0.3, 0.26, 0.095)
     machine(m, -0.34, 0.02, 0.18, 0.09)
     # A motor, all ribs.

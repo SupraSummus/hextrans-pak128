@@ -13,7 +13,7 @@ from tools.threed.props import along, person, pitched, plot_of, shade
 from tools.threed.render import Model
 from tools.threed.sights import parasol
 from tools.threed.solids import (
-    add_block, add_face, add_frustum, add_solid)
+    add_block, add_face, add_frustum, add_post, add_solid)
 from tools.threed.special_colours import LAMP_RED, LAMP_WHITE, WINDOW_LILAC
 from tools.threed.textures import flowers, stripes, timbered, yard
 from tools.threed.trees import forked, tree
@@ -197,7 +197,7 @@ def cafe(model):
     add_block(model, f, -0.05, 0.05, -0.11, 0.11, 0.0, 0.05, (120, 60, 34))
     for x, q, c in ((0.11, -0.1, (40, 120, 90)), (0.02, 0.18, (30, 190, 190)),
                     (-0.11, 0.08, (30, 190, 190)), (-0.11, -0.06, (190, 60, 50))):
-        add_block(model, f, x - 0.02, x + 0.02, q - 0.02, q + 0.02, 0.0, 0.09, c)
+        add_post(model, f, x, q, 0.02, 0.0, 0.09, c)
     for s, p in ((0.42, 1.03), (0.27, 0.88)):
         parasol(model, FR, s, p, ((255, 20, 20), WHITE), r=0.12, h=0.19)
 
@@ -209,10 +209,8 @@ def telephone(model):
         for b in (-0.045, 0.045):
             limb(model, FR, [(s + a, p + b, 0.0), (s + a, p + b, 0.19)], 0.02,
                  yellow)
-    add_block(model, FR, s - 0.045, s + 0.045, p - 0.045, p + 0.045, 0.0, 0.17,
-              (150, 130, 60))
-    add_block(model, FR, s - 0.06, s + 0.06, p - 0.06, p + 0.06, 0.19, 0.23,
-              yellow)
+    add_post(model, FR, s, p, 0.045, 0.0, 0.17, (150, 130, 60))
+    add_post(model, FR, s, p, 0.06, 0.19, 0.23, yellow)
 
 
 def booths(model):

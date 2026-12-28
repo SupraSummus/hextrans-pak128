@@ -21,7 +21,8 @@ from tools.threed.props import (
 from tools.threed.shaders import speckle_shader
 from tools.threed.sights import dormer, stack, steps
 from tools.threed.solids import (
-    Frame, add_block, add_face, add_frustum, add_prism, add_spheroid, ngon)
+    Frame, add_block, add_face, add_frustum, add_post, add_prism,
+    add_spheroid, ngon)
 from tools.threed.special_colours import (
     LAMP_WHITE, LAMP_YELLOW, WINDOW, WINDOW_GREY, WINDOW_LILAC)
 from tools.threed.textures import (
@@ -65,8 +66,8 @@ def normal(a, b, c, d):
 def quoins(model, fr: Frame, corners, z0, z1, colour, w=0.022):
     """A pale strip up each corner of a building."""
     for s, p in corners:
-        add_block(model, fr, s - w, s + w, p - w, p + w, z0, z1, colour,
-                  side_shader=bricks(fr, colour))
+        add_post(model, fr, s, p, w, z0, z1, colour,
+                 side_shader=bricks(fr, colour))
 
 
 def rails(model, fr: Frame, half, h, colour, *, n=5):
@@ -264,8 +265,7 @@ def modern_post_office(model, fr):
             ring_solid(model, fr, quad, z0, quad, z1, colour)
     for a, b in ((s0, -0.1), (s0, 0.0), *arc[::2], (-0.05, p1), (0.08, p1),
                  (0.2, p1), (0.3, p1)):
-        add_block(model, fr, a - 0.014, a + 0.014, b - 0.014, b + 0.014, 0.0,
-                  0.23, (34, 38, 36))
+        add_post(model, fr, a, b, 0.014, 0.0, 0.23, (34, 38, 36))
     on_wall(model, fr, "back p", p1, (0.45,), 0.2, 0.0, 0.23, (110, 110, 110))
     limb(model, fr, [(0.35, 0.45, 0.04), (0.55, 0.45, 0.04)], 0.02, gold)
     wall_sign(model, fr, "POSTAMT", "back p", p1, 0.13, 0.375, dot=0.0156,
@@ -305,20 +305,18 @@ def avila(model, fr, floors, eave):
     slates = (60, 58, 52)
     h, ground = 0.6, 0.5
     low, top = 0.35, eave + 0.3
-    add_block(model, fr, -PLOT, PLOT, -PLOT, PLOT, 0.0, 0.1,
-              (182, 180, 168))
-    add_block(model, fr, -h, h, -h, h, 0.1, eave, wall,
-              side_shader=render_coat(fr, wall))
+    add_post(model, fr, 0.0, 0.0, PLOT, 0.0, 0.1, (182, 180, 168))
+    add_post(model, fr, 0.0, 0.0, h, 0.1, eave, wall,
+             side_shader=render_coat(fr, wall))
     levels = [ground + 0.3 * k for k in range(floors)]
     for z in levels[:-1]:
-        add_block(model, fr, -h - 0.015, h + 0.015, -h - 0.015, h + 0.015,
-                  z, z + 0.035, stone)
+        add_post(model, fr, 0.0, 0.0, h + 0.015, z, z + 0.035, stone)
     quoins(model, fr, rect(-h, h, -h, h), 0.1, eave, stone)
     for d, z0, z1, colour in ((0.02, levels[-1] - 0.04, levels[-1],
                                stone),
                               (0.02, eave - 0.11, eave - 0.07, stone),
                               (0.035, eave - 0.07, eave, (128, 108, 78))):
-        add_block(model, fr, -h - d, h + d, -h - d, h + d, z0, z1, colour)
+        add_post(model, fr, 0.0, 0.0, h + d, z0, z1, colour)
     at = [0.25 * k for k in range(-2, 3)]
     for a in (0, 90, 180, 270):
         f = along(fr, 0.0, 0.0, a)
@@ -346,8 +344,8 @@ def avila(model, fr, floors, eave):
             dormer(model, f, 0.55, q, eave + 0.1, 0, (150, 130, 96),
                    slates, w=0.08, h=0.07, depth=0.16, glass=GLASS,
                    frame=(190, 172, 138))
-    add_block(model, fr, -low - 0.02, low + 0.02, -low - 0.02, low + 0.02,
-              top - 0.01, top + 0.01, shade(slates, 0.8))
+    add_post(model, fr, 0.0, 0.0, low + 0.02, top - 0.01, top + 0.01,
+             shade(slates, 0.8))
     attic = shade(slates, 1.3)
     ring_solid(model, fr, rect(-low, low, -low, low), top,
                rect(-0.17, 0.17, -0.01, 0.01), top + 0.15, attic,
@@ -359,9 +357,8 @@ def avila(model, fr, floors, eave):
         add_block(model, fr, s - 0.045, s + 0.045, p - 0.065, p + 0.065,
                   z, z + 0.03, stone)
         for q in (-0.03, 0.03):
-            add_block(model, fr, s - 0.015, s + 0.015, p + q - 0.015,
-                      p + q + 0.015, z + 0.03, z + 0.08,
-                      (84, 80, 76))
+            add_post(model, fr, s, p + q, 0.015, z + 0.03, z + 0.08,
+                     (84, 80, 76))
 
 
 def avila_warehouse(model, fr):
@@ -427,10 +424,9 @@ def bulk(model, fr):
                   side_shader=fieldstone(fr, wall))
     s, p, w = 0.32, -0.44, 0.15
     for a, b in rect(-w, w, -w, w):
-        add_block(model, fr, s + a - 0.03, s + a + 0.03, p + b - 0.03,
-                  p + b + 0.03, 0.0, 0.5, orange,
-                  side_shader=windows(fr, orange, (120, 116, 108), orange,
-                                      t=0.05, z=0.05, w=0.5, h=0.5))
+        add_post(model, fr, s + a, p + b, 0.03, 0.0, 0.5, orange,
+                 side_shader=windows(fr, orange, (120, 116, 108), orange,
+                                     t=0.05, z=0.05, w=0.5, h=0.5))
     for a, b in ((-1, 0), (1, 0), (0, -1), (0, 1)):
         limb(model, fr, [(s + a * w - b * w, p + b * w + a * w, 0.47),
                          (s + a * w + b * w, p + b * w - a * w, 0.47)], 0.03,
@@ -442,11 +438,11 @@ def bulk(model, fr):
             add_block(model, fr, s + 0.75 * a - 0.015, s + 0.75 * a + 0.015,
                       p + b - 0.02, p + b + 0.02, 0.36, 0.38, LAMP_WHITE)
     k = w + 0.025
-    add_block(model, fr, s - k, s + k, p - k, p + k, 0.5, 0.7, blue,
-              side_shader=sheeting(fr, blue, pitch=0.06, depth=0.12),
-              top_shader=speckle_shader(blue))
-    add_block(model, fr, s - 0.12, s + 0.12, p - 0.12, p + 0.12, 0.7, 0.715,
-              (84, 84, 84), top_shader=speckle_shader((84, 84, 84)))
+    add_post(model, fr, s, p, k, 0.5, 0.7, blue,
+             side_shader=sheeting(fr, blue, pitch=0.06, depth=0.12),
+             top_shader=speckle_shader(blue))
+    add_post(model, fr, s, p, 0.12, 0.7, 0.715, (84, 84, 84),
+             top_shader=speckle_shader((84, 84, 84)))
     for t in (-0.36, 0.3):
         truck(model, fr, t, -0.42, cab=green, load="flat", length=0.46)
         ring_solid(model, fr, rect(t - 0.21, t + 0.09, -0.48, -0.36), 0.06,
@@ -480,18 +476,15 @@ def car_park(model, fr):
             w=0.45, rails=())
     for p in (-0.05, 0.33):
         for k in range(6):
-            add_block(model, fr, c - 0.01, c + 0.01, p - 0.01, p + 0.01,
-                      0.035 * k, 0.035 * (k + 1),
-                      ((214, 40, 36), WHITE)[k % 2])
+            add_post(model, fr, c, p, 0.01, 0.035 * k, 0.035 * (k + 1),
+                     ((214, 40, 36), WHITE)[k % 2])
     limb(model, fr, [(c, -0.05, 0.17), (c, 0.33, 0.17)], 0.022, WHITE)
     for t in (-0.32, 0.02, 0.34):
         for s, p, ds, dp in ((-c, t, 0.05, 0), (t - 0.08, c, 0, -0.05),
                              (t - 0.02, -c, 0, 0.05)):
             limb(model, fr, [(s, p, 0), (s, p, 0.33), (s + ds, p + dp, 0.33)],
                  0.012, pale)
-            add_block(model, fr, s + ds - 0.013, s + ds + 0.013,
-                      p + dp - 0.013, p + dp + 0.013, 0.3, 0.32,
-                      LAMP_YELLOW)
+            add_post(model, fr, s + ds, p + dp, 0.013, 0.3, 0.32, LAMP_YELLOW)
     blue = (150, 186, 232)
     pitched(model, fr, 0.41, 0.57, 0.38, 0.56, 0.2, 0.27,
             sheeting(fr, blue), (140, 140, 142), wall_colour=blue,
@@ -662,8 +655,7 @@ def goods(model, fr):
             for s, p, h in ((mid - 0.08, end + 0.22, 0.4),
                             (mid + 0.12, end + 0.15, 0.4),
                             (mid + 0.1, end - 0.15, 0.36)):
-                add_block(model, fr, s - 0.016, s + 0.016, p - 0.016,
-                          p + 0.016, 0.3, h + up, (100, 100, 94))
+                add_post(model, fr, s, p, 0.016, 0.3, h + up, (100, 100, 94))
             on_wall(model, fr, "s", s1, (end,), 0.16, 0.0, 0.2, (60, 58, 52))
         for side, wall in (("p", -0.59), ("back p", 0.59)):
             on_wall(model, fr, side, wall, (s0 + 0.14,), 0.09, 0.0, 0.17,
@@ -694,15 +686,15 @@ def modern_warehouse(model, fr):
     platform(model, fr, -PLOT, PLOT, -PLOT, PLOT, z,
              (186, 184, 176))
     w, top = 0.57, 0.64
-    add_block(model, fr, -w, w, -w, w, z, 0.59, wall,
-              side_shader=render_coat(fr, wall),
-              top_shader=gravel(fr, (186, 182, 176)))
+    add_post(model, fr, 0.0, 0.0, w, z, 0.59, wall,
+             side_shader=render_coat(fr, wall),
+             top_shader=gravel(fr, (186, 182, 176)))
     t = 0.03
     for box in ((-w, w, -w, t - w), (-w, w, w - t, w), (-w, t - w, -w, w),
                 (w - t, w, -w, w)):
         add_block(model, fr, *box, 0.585, top, blue)
-    add_block(model, fr, -w - 0.006, w + 0.006, -w - 0.006, w + 0.006, 0.34,
-              0.385, blue, top_shader=speckle_shader(blue))
+    add_post(model, fr, 0.0, 0.0, w + 0.006, 0.34, 0.385, blue,
+             top_shader=speckle_shader(blue))
     for side, at in (("p", -w), ("back p", w)):
         panes(model, fr, side, at, (-0.24, 0.24), 0.34, z, 0.3, glass=door,
               frame=dark)
@@ -780,8 +772,8 @@ def ramp_platform(model, fr):
     # The mast, a ladder on each of its three sides.
     s, p, blue = -0.47, 0.47, (160, 194, 232)
     for k in range(6):
-        add_block(model, fr, s - 0.011, s + 0.011, p - 0.011, p + 0.011,
-                  z + 0.035 * k, z + 0.035 * (k + 1), (YELLOW, SLATE)[k % 2])
+        add_post(model, fr, s, p, 0.011, z + 0.035 * k, z + 0.035 * (k + 1),
+                 (YELLOW, SLATE)[k % 2])
     posts = ngon(s, p, 0.026, 3)
     for a, b in zip(posts, posts[1:] + posts[:1]):
         limb(model, fr, [(*a, 0.3), (*a, 1.32)], 0.011, blue)

@@ -5,7 +5,7 @@ from __future__ import annotations
 from tools.threed.laid import gravel, slates
 from tools.threed.plot import edges, limb, on_wall
 from tools.threed.props import along, rect
-from tools.threed.solids import Frame, add_block, add_face, add_roof
+from tools.threed.solids import Frame, add_block, add_face, add_post, add_roof
 from tools.threed.textures import render_coat, sheeting, weathered
 
 from .parts import (
@@ -87,15 +87,15 @@ def big_terminal(model, fr: Frame):
     and a green cabin in it."""
     terminal(model, fr)
     mid, h, floor = (FRONT + BACK) / 2, 0.365, 0.745
-    add_block(model, fr, -h, h, mid - h, mid + h, 0.45, floor, PLASTER,
-              side_shader=render_coat(fr, PLASTER, stain=0.08))
+    add_post(model, fr, 0.0, mid, h, 0.45, floor, PLASTER,
+             side_shader=render_coat(fr, PLASTER, stain=0.08))
     for (s0, p0), (s1, p1) in edges(rect(-h, h, mid - h, mid + h)):
         e = 0.016
         add_block(model, fr, min(s0, s1) - e, max(s0, s1) + e,
                   min(p0, p1) - e, max(p0, p1) + e, floor - 0.02,
                   floor + 0.075, GREEN)
     c = 0.235
-    add_block(model, fr, -c, c, mid - c, mid + c, floor, 0.98, GREEN)
+    add_post(model, fr, 0.0, mid, c, floor, 0.98, GREEN)
     for side, wall in (("p", mid - c), ("back p", mid + c), ("s", c),
                        ("back s", -c)):
         at = 0.0 if side.endswith("p") else mid
@@ -104,8 +104,8 @@ def big_terminal(model, fr: Frame):
     on_wall(model, fr, "p", mid - c, (0.0,), 0.075, floor, 0.94, BROWN)
     e = 0.305
     roof = (96, 95, 102)
-    add_block(model, fr, -e, e, mid - e, mid + e, 0.98, 1.0, roof,
-              top_shader=gravel(fr, roof))
+    add_post(model, fr, 0.0, mid, e, 0.98, 1.0, roof,
+             top_shader=gravel(fr, roof))
 
 
 # --- The post office ----------------------------------------------------------

@@ -12,7 +12,7 @@ from tools.threed.props import (
     along, flat_block, hedge, motorcar, person, rect, shade, shrub,
     turned_frame)
 from tools.threed.render import Model
-from tools.threed.solids import add_block, add_face, add_frustum
+from tools.threed.solids import add_block, add_face, add_frustum, add_post
 from tools.threed.special_colours import WINDOW_BLUE
 from tools.threed.textures import sheeting, yard
 
@@ -162,8 +162,7 @@ def cactus(model, s, p, h):
 def lamp(model, s, p, h=0.55):
     """A mast with a light over each row."""
     dark = (56, 58, 66)
-    add_block(model, MARKET, s - 0.03, s + 0.03, p - 0.03, p + 0.03, 0.0, 0.04,
-              (190, 188, 184))
+    add_post(model, MARKET, s, p, 0.03, 0.0, 0.04, (190, 188, 184))
     add_beam(model, MARKET.world(s, p, 0), MARKET.world(s, p, h), 0.018, dark)
     add_block(model, MARKET, s - 0.15, s + 0.15, p - 0.02, p + 0.02, h,
               h + 0.02, WINDOW_BLUE, side_color=dark)

@@ -15,7 +15,7 @@ from tools.threed.plot import (
 from tools.threed.props import along, palm, plot_of, shade
 from tools.threed.render import Model
 from tools.threed.sights import arch_curve, archway, steps
-from tools.threed.solids import add_block, add_face, add_spheroid
+from tools.threed.solids import add_block, add_face, add_post, add_spheroid
 from tools.threed.special_colours import WINDOW_LILAC
 from tools.threed.textures import cloud, render_coat, streaked, yard
 
@@ -244,8 +244,7 @@ def masonry_top(wx, wy, sx, sy, wz):
 def kiosk(model, s, p, z, half, h, *, openings=False):
     """A square block under a blue cloister vault, `half` a side of it."""
     coat = render_coat(FR, STONE, stain=0.1)
-    add_block(model, FR, s - half, s + half, p - half, p + half, z, z + h,
-              STONE, side_shader=coat)
+    add_post(model, FR, s, p, half, z, z + h, STONE, side_shader=coat)
     if openings:
         for side, wall, t in (("s", s + half, p), ("back s", s - half, p),
                               ("p", p - half, s), ("back p", p + half, s)):
@@ -374,9 +373,8 @@ def garden_wall(model, *, arch, gate, lodges):
                      (92, 92, 98))
     if not lodges:
         for a, b in CORNERS:
-            add_block(model, FR, a * (E - 0.03) - 0.03, a * (E - 0.03) + 0.03,
-                      b * (E - 0.03) - 0.03, b * (E - 0.03) + 0.03, 0.0, 0.29,
-                      TRIM)
+            add_post(model, FR, a * (E - 0.03), b * (E - 0.03), 0.03, 0.0,
+                     0.29, TRIM)
         return
     for a, b in CORNERS:
         kiosk(model, a * (E - 0.115), b * (E - 0.115), 0.0, 0.105, 0.32,

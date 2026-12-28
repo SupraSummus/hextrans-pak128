@@ -11,7 +11,8 @@ from tools.threed.props import along, fir, plot_of, shade
 from tools.threed.render import Model
 from tools.threed.sights import arch_door, crenels, ring_crenels
 from tools.threed.solids import (
-    add_block, add_face, add_frustum, add_prism, add_roof, add_spheroid, ngon)
+    add_block, add_face, add_frustum, add_post, add_prism, add_roof,
+    add_spheroid, ngon)
 from tools.threed.special_colours import LAMP_WHITE
 from tools.threed.textures import render_coat, stripes, yard
 from tools.threed.trees import BROAD, MOUND, tree
@@ -50,12 +51,11 @@ def curtain(model, fr, a, b):
 
 def square_tower(model, fr, s, p, w, h):
     """A shaft under a wider battlemented head."""
-    add_block(model, fr, s - w, s + w, p - w, p + w, 0.0, h - 0.2, STONE,
-              side_shader=stone(fr))
+    add_post(model, fr, s, p, w, 0.0, h - 0.2, STONE, side_shader=stone(fr))
     o, t = w + 0.025, 0.035
     z0, z1 = h - 0.2, h - 0.06
-    add_block(model, fr, s - o, s + o, p - o, p + o, z0, h - 0.13, PALE,
-              side_shader=smooth(fr), top_shader=stone(fr, STONE))
+    add_post(model, fr, s, p, o, z0, h - 0.13, PALE, side_shader=smooth(fr),
+             top_shader=stone(fr, STONE))
     for a, b, c, d in ((-o, o, -o, t - o), (-o, o, o - t, o),
                        (-o, t - o, -o, o),
                        (o - t, o, -o, o)):

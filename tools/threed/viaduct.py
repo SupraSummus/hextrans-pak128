@@ -34,7 +34,7 @@ from .render import (
     ELEV, LIT, PIXELS_PER_UNIT, SQUARE_VIEW, HexCamera, Model, cross,
     engine_z_per_step, face_shade, quad_normal, recast)
 from .snow import on_bar
-from .solids import add_block, add_face, add_solid, ngon
+from .solids import add_block, add_face, add_post, add_solid, ngon
 from .special_colours import OWNER, PLAYER
 from .stonework import TRIM, PLINTH, Stone
 from .textures import render_coat
@@ -836,8 +836,8 @@ class Legs:
     def _leg(self, model, fr, s, p, plan):
         h, ground = self.half, plan.ground
         if isinstance(self.stone, Stone):
-            add_block(model, fr, s - h, s + h, p - h, p + h, ground, self.top,
-                      self.stone.colour, side_shader=self.stone.coat(fr))
+            add_post(model, fr, s, p, h, ground, self.top, self.stone.colour,
+                     side_shader=self.stone.coat(fr))
             return
         # Across the way a half tower is two panels wide.
         d = h / 2 if self.split else h
@@ -982,8 +982,8 @@ class Stilts:
                     plan.ground_at(*at)
                 beam(model, (*at, ground), (*at, -Floor.depth), 0.015,
                      self.colour)
-                add_block(model, fr, -0.022, 0.022, -0.022, 0.022, ground,
-                          ground + 0.015, self.foot)
+                add_post(model, fr, 0.0, 0.0, 0.022, ground, ground + 0.015,
+                         self.foot)
 
 
 @dataclass(frozen=True)

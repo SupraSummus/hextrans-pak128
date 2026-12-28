@@ -11,7 +11,7 @@ import numpy as np
 
 from tools.threed.plot import edges, on_wall, shrunk
 from tools.threed.props import along
-from tools.threed.solids import Frame, add_block, add_prism
+from tools.threed.solids import Frame, add_block, add_post, add_prism
 from tools.threed.special_colours import LAMP_WHITE, PLAYER
 from tools.threed.textures import _all, _grain, cloud
 
@@ -83,6 +83,6 @@ def barrier(model, fr: Frame, s, p):
         add_block(model, fr, s + ds - 0.007, s + ds + 0.007, p - 0.01,
                   p + 0.01, 0.0, 0.08, BROWN)
     for k in range(8):
-        add_block(model, fr, s - 0.007, s + 0.007, p - 0.007, p + 0.007,
-                  0.05 + 0.044 * k, 0.05 + 0.044 * (k + 1),
-                  (244, 244, 244) if k % 2 else (206, 16, 16))
+        add_post(model, fr, s, p, 0.007, 0.05 + 0.044 * k,
+                 0.05 + 0.044 * (k + 1),
+                 (244, 244, 244) if k % 2 else (206, 16, 16))

@@ -9,7 +9,7 @@ from __future__ import annotations
 import numpy as np
 
 from tools.threed.plot import PLOT, limb
-from tools.threed.solids import Frame, add_block, add_solid
+from tools.threed.solids import Frame, add_solid
 from tools.threed.special_colours import PLAYER
 from tools.threed.textures import _all, _cells, cloud, yard
 from tools.threed.through_stop import LAP, Reach, bays, slab
@@ -32,12 +32,6 @@ def platform(model, fr: Frame, reach: Reach, colour, *, side=BASE, kerbs=(),
          top_shader=yard(fr, colour, zones=[
              *kw.pop("zones", ()),
              *((e - b, e - a, -2, 2, c) for a, b, c in kerbs)], **kw))
-
-
-def block(model, fr: Frame, s, p, half, z0, z1, colour, **kw):
-    """A square post."""
-    add_block(model, fr, s - half, s + half, p - half, p + half, z0, z1,
-              colour, **kw)
 
 
 def frames(reach: Reach, inset=0.02):

@@ -58,7 +58,7 @@ from tools.threed.render import (
     engine_z_per_step, face_shade, hex_view, render,
 )
 from tools.threed.snow import ON_WAYS, drift, snowed, whitened
-from tools.threed.solids import Frame, add_block, add_face
+from tools.threed.solids import Frame, add_block, add_face, add_post
 from tools.threed.square_diff import View
 from tools.threed.stonework import (
     BRICK, CONCRETE, DARK_RUBBLE, PLINTH, RUBBLE, TRIM, Stone)
@@ -671,9 +671,8 @@ class _Builder:
         y, r = self.ramp.edge - 0.03, 0.018
         for x in (-self.half_w - 0.02, self.half_w + 0.02):
             for k in range(4):
-                add_block(self.model, self.frame, x - r, x + r, y - r, y + r,
-                          0.032 * k, 0.032 * (k + 1),
-                          shade(STRIPES[k % 2], 1.3), "front")
+                add_post(self.model, self.frame, x, y, r, 0.032 * k,
+                         0.032 * (k + 1), shade(STRIPES[k % 2], 1.3), "front")
 
     def add_deck(self) -> None:
         """What covers the roof and goes on up the ramp to the hilltop;

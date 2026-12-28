@@ -19,7 +19,7 @@ from tools.threed.props import (
     along, lifted, pile, rect, shade, shrub, street_lamp, turned_frame, wheels)
 from tools.threed.render import LIT, Model
 from tools.threed.solids import (
-    add_block, add_face, add_frustum, add_solid, add_spheroid)
+    add_block, add_face, add_frustum, add_post, add_solid, add_spheroid)
 from tools.threed.special_colours import LAMP_RED, WINDOW_LILAC
 from tools.threed.textures import mesh, sheeting, weathered, yard
 from tools.threed.trees import tree
@@ -151,8 +151,7 @@ def railway(model):
     for i in range(1, len(middle), 3):
         for s, p in (rim[i], inner[i]):
             if p < 2.0 or s > 0.8:
-                add_block(model, FR, s - 0.035, s + 0.035, p - 0.035, p + 0.035,
-                          0, zs[i] - 0.05, RED)
+                add_post(model, FR, s, p, 0.035, 0, zs[i] - 0.05, RED)
     # The end of the line behind the house.
     add_block(model, FR, -0.76, -0.72, -2.02, -1.58, DECK, DECK + 0.1, RED)
     # A dark tank lies under the deck.
@@ -441,8 +440,9 @@ def hoist(model):
     for q in (low, high):
         limb(model, FR, [(q[0], q[1], 0), q], 0.03, dark)
     q = at(0.35, 0.06, 0)
-    add_block(model, along(FR, q[0], q[1], math.degrees(math.atan2(d[1], d[0]))),
-              -0.05, 0.05, -0.05, 0.05, q[2], q[2] + 0.14, (150, 84, 50))
+    add_post(model,
+             along(FR, q[0], q[1], math.degrees(math.atan2(d[1], d[0]))), 0.0,
+             0.0, 0.05, q[2], q[2] + 0.14, (150, 84, 50))
 
 
 # --- Houses -------------------------------------------------------------------

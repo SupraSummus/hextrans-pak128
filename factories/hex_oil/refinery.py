@@ -17,7 +17,8 @@ from tools.threed.props import (
     along, bench, fir, hedge, lying_tank, pile, shade, truck, walls_of, wheels)
 from tools.threed.render import METAL, Model
 from tools.threed.shaders import speckle_shader
-from tools.threed.solids import add_block, add_frustum, add_spheroid, ngon
+from tools.threed.solids import (
+    add_block, add_frustum, add_post, add_spheroid, ngon)
 from tools.threed.special_colours import LAMP_WHITE, WINDOW
 from tools.threed.textures import render_coat, seams, yard
 
@@ -295,10 +296,8 @@ def lamp(model, s, p, h=0.27):
 
 def gate_house(model, s, p, door):
     """A cyan sentry box, its door towards `door`, a barrier beside it."""
-    add_block(model, FR, s - 0.08, s + 0.08, p - 0.08, p + 0.08, 0.0, 0.23,
-              CYAN)
-    add_block(model, FR, s - 0.085, s + 0.085, p - 0.085, p + 0.085, 0.23,
-              0.255, (118, 112, 118))
+    add_post(model, FR, s, p, 0.08, 0.0, 0.23, CYAN)
+    add_post(model, FR, s, p, 0.085, 0.23, 0.255, (118, 112, 118))
     f = along(FR, s, p, door)
     wall_quad(model, f, (0.08, -0.045), (0.08, 0.025), 0.0, 0.16, 0.005,
               (150, 84, 26), (-1, 0))

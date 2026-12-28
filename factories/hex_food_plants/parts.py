@@ -7,7 +7,8 @@ import math
 from tools.threed.factory_kit import YELLOW
 from tools.threed.plot import limb
 from tools.threed.props import along, turned_frame
-from tools.threed.solids import add_block, add_face, add_frustum, add_spheroid
+from tools.threed.solids import (
+    add_block, add_face, add_frustum, add_post, add_spheroid)
 from tools.threed.textures import water, weathered
 
 DIMS = (3, 3)
@@ -52,8 +53,8 @@ def cartons(model, *stacks, side=0.19):
     paint = weathered(CARTON, (130, 58, 6), size=0.1, share=0.4)
     for s, p, h in stacks:
         w = side / 2
-        add_block(model, FR, s - w, s + w, p - w, p + w, 0.0, h, CARTON,
-                  side_shader=paint, top_shader=paint)
+        add_post(model, FR, s, p, w, 0.0, h, CARTON, side_shader=paint,
+                 top_shader=paint)
 
 
 def cooler(model, s, p, z, *, a=0.0):

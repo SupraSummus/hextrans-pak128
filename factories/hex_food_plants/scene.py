@@ -25,7 +25,7 @@ from tools.threed.props import (
     along, part, rect, shade, text_width, truck, turned_frame, walls_of)
 from tools.threed.render import METAL, Model
 from tools.threed.sites import Site, main
-from tools.threed.solids import add_block, add_frustum, add_solid
+from tools.threed.solids import add_block, add_frustum, add_post, add_solid
 from tools.threed.square_diff import sides
 from tools.threed.textures import seams, yard
 
@@ -157,7 +157,7 @@ def meat_packing_plant():
     wood = (236, 164, 104)
     for s, p, w in ((0.5, 0.36, 0.03), (-0.06, 0.66, 0.03), (0.3, 0.72, 0.035),
                     (0.2, 0.7, 0.03), (-0.81, 0.65, 0.025)):
-        add_block(model, FR, s - w, s + w, p - w, p + w, 0.0, 1.7 * w, wood)
+        add_post(model, FR, s, p, w, 0.0, 1.7 * w, wood)
     for s, p in ((0.24, 0.76), (-0.92, 0.16)):
         for k in range(4):
             limb(model, FR, [(s + 0.03 * k, p, 0.012 + 0.012 * (k % 2)),

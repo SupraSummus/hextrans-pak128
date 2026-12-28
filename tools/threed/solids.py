@@ -97,6 +97,12 @@ def add_block(model, fr: Frame, s0, s1, p0, p1, z0, z1, color,
               z0, z1, color, layer, **kw)
 
 
+def add_post(model, fr: Frame, s, p, r, z0, z1, color, layer="back", **kw):
+    """Square block about `(s, p)`, `r` to each side."""
+    add_block(model, fr, s - r, s + r, p - r, p + r, z0, z1, color, layer,
+              **kw)
+
+
 def add_roof(model, fr: Frame, s0, s1, p0, p1, z_p0, z_p1, t, color,
              layer="back", shader=None, **kw):
     """Roof slab `t` thick rising from `z_p0` at `p0` to `z_p1` at `p1`."""

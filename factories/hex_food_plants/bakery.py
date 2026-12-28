@@ -14,7 +14,7 @@ from tools.threed.plot import COBBLE, box, gateway, lathe, limb, plate, sashes
 from tools.threed.props import (
     along, fir, flat_block, motorcar, shade, truck)
 from tools.threed.render import Model
-from tools.threed.solids import add_block, add_solid, ngon
+from tools.threed.solids import add_post, add_solid, ngon
 from tools.threed.special_colours import LAMP_WHITE, WINDOW_LILAC
 from tools.threed.textures import yard
 from tools.threed.trees import cypress
@@ -176,6 +176,6 @@ def bakery():
         cypress(model, FR, s, 1.72, 0.7, 0.085, (72, 150, 44))
     for s, p in ((1.78, 1.77), (1.42, 1.69), (0.56, 1.77), (0.17, 1.69),
                  (-1.46, 1.69), (-1.78, 1.6)):
-        add_block(model, FR, s - 0.016, s + 0.016, p - 0.016, p + 0.016, 0.0,
-                  0.08, (250, 210, 26), side_color=shade((250, 210, 26), 0.95))
+        add_post(model, FR, s, p, 0.016, 0.0, 0.08, (250, 210, 26),
+                 side_color=shade((250, 210, 26), 0.95))
     return model, mouth

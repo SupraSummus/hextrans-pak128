@@ -38,7 +38,8 @@ from tools.threed.sights import (
     arch_door, colonnade, cross, ring_crenels, steps)
 from tools.threed.sites import Site, main
 from tools.threed.solids import (
-    add_block, add_face, add_frustum, add_roof, add_solid, add_spheroid)
+    add_block, add_face, add_frustum, add_post, add_roof, add_solid,
+    add_spheroid)
 from tools.threed.special_colours import (
     LAMP_YELLOW, WINDOW, WINDOW_LILAC)
 from tools.threed.square_diff import sides
@@ -516,8 +517,7 @@ def sacred_heart():
     for a, b in square[:2]:
         add_beam(model, fr.world(ts + a, tp + b, h), fr.world(ts - a, tp - b, h),
                  0.02, steel)
-    add_block(model, fr, ts - 0.075, ts + 0.075, tp - 0.075, tp + 0.075, 0.92,
-              1.24, (72, 58, 58))
+    add_post(model, fr, ts, tp, 0.075, 0.92, 1.24, (72, 58, 58))
     for k in range(4):
         g = along(fr, ts, tp, 90 * k)
         for a, b, z0, z1 in ((-0.018, 0.018, 0.94, 1.24),
@@ -637,8 +637,7 @@ def pavilion(model, fr, half_s, half_p, red, trim):
     cornice(model, fr, *walls, eave - 0.02, trim, out=0.03, h=0.02)
     for s in walls[:2]:
         for p in walls[2:]:
-            add_block(model, fr, s - 0.015, s + 0.015, p - 0.015, p + 0.015, 0.0,
-                      eave, trim)
+            add_post(model, fr, s, p, 0.015, 0.0, eave, trim)
     hipped(model, *([fr.world(s, p, z) for s, p in rect(*q)] for z, q in (
         (eave, (-half_s - 0.04, half_s + 0.04, -half_p - 0.035,
                 half_p + 0.035)),

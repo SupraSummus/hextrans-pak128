@@ -7,7 +7,7 @@ import numpy as np
 from tools.threed.laid import bricks, shingles, stones
 from tools.threed.plot import limb, on_wall
 from tools.threed.props import along, rect
-from tools.threed.solids import Frame, add_block, add_face, add_roof
+from tools.threed.solids import Frame, add_block, add_face, add_post, add_roof
 from tools.threed.textures import _all, _grain, cloud, sheeting
 from tools.threed.trees import tree
 
@@ -140,7 +140,7 @@ def lookout(model, fr: Frame, s, p):
     # The gallery, a basket of planks round the legs, and its rail.
     g, low, z = 0.262, 0.66, 0.8
     planks = sheeting(fr, wood, pitch=0.05, depth=0.25)
-    add_block(model, fr, s - r, s + r, p - r, p + r, low, low + 0.02, wood)
+    add_post(model, fr, s, p, r, low, low + 0.02, wood)
     inner, outer, rail = ring(r, low), ring(g, z), ring(g, z + 0.11)
     for k in range(4):
         q = [inner[k - 1], inner[k], outer[k], outer[k - 1]]
@@ -153,9 +153,9 @@ def lookout(model, fr: Frame, s, p):
             limb(model, fr, [line[k - 1], line[k]], 0.018, wood)
     # The cabin, behind a parapet.
     b, c = 0.185, 0.135
-    add_block(model, fr, s - b, s + b, p - b, p + b, 1.13, 1.2, wood,
-              side_shader=sheeting(fr, wood, pitch=0.05, depth=0.4))
-    add_block(model, fr, s - c, s + c, p - c, p + c, 1.2, 1.28, dark)
+    add_post(model, fr, s, p, b, 1.13, 1.2, wood,
+             side_shader=sheeting(fr, wood, pitch=0.05, depth=0.4))
+    add_post(model, fr, s, p, c, 1.2, 1.28, dark)
     e, ridge, roof = 0.05, 1.41, (136, 88, 62)
     for a in (s - c, s + c):
         add_face(model, [fr.world(a, p - c, 1.28), fr.world(a, p + c, 1.28),

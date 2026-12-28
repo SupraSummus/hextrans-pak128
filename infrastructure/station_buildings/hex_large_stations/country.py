@@ -22,7 +22,7 @@ from tools.threed.props import (
     along, pitched, rect, ring_solid, shade, turned_frame, wheels)
 from tools.threed.render import Model
 from tools.threed.solids import (
-    add_block, add_face, add_prism, add_roof, add_solid)
+    add_block, add_face, add_post, add_prism, add_roof, add_solid)
 from tools.threed.special_colours import LAMP_YELLOW
 from tools.threed.textures import sheeting, yard
 
@@ -162,9 +162,9 @@ def victorian(square=False):
         archway(model, g, half, DECK, band, pier=0.07, spring=0.24,
                 crown=0.39, colour=OCHRE, coat=coat)
     q = half + 0.012
-    add_block(model, t, -q, q, -q, q, band, band + 0.02, EAVES)
-    add_block(model, t, -half, half, -half, half, band + 0.02, wall, OCHRE,
-              side_shader=coat)
+    add_post(model, t, 0.0, 0.0, q, band, band + 0.02, EAVES)
+    add_post(model, t, 0.0, 0.0, half, band + 0.02, wall, OCHRE,
+             side_shader=coat)
     for k in range(4):
         g = along(t, 0, 0, 90 * k)
         if k % 2:

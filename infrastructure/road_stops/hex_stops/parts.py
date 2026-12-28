@@ -15,7 +15,7 @@ from tools.threed.laid import cobbles
 from tools.threed.plot import COBBLE, PLOT, box, limb, plate
 from tools.threed.props import along, lean_to, rect, ribbed
 from tools.threed.render import LIT, Material
-from tools.threed.solids import Frame, add_block, add_face
+from tools.threed.solids import Frame, add_block, add_face, add_post
 from tools.threed.special_colours import LAMP_YELLOW, PLAYER
 from tools.threed.textures import sheeting, weathered, yard
 from tools.threed.through_stop import Reach, slab, spaced
@@ -116,7 +116,7 @@ def pole(model, f: Frame, s, p, top, colour, *, foot=None, band=None,
     cuts = [Z, Z + 0.13, Z + 0.22, top]
     for z0, z1, c in zip(cuts, cuts[1:], (foot or colour, band or colour,
                                           colour)):
-        add_block(model, f, s - w, s + w, p - w, p + w, z0, z1, c)
+        add_post(model, f, s, p, w, z0, z1, c)
 
 
 def flag(model, f: Frame, s0, s1, p, z, ink, marks, *, h=0.115):
@@ -160,10 +160,9 @@ def seat(model, f: Frame, s, p, colour, *, half=0.085):
 def letter_box(model, f: Frame, s, p):
     """Yellow and round-topped, its slot to the road."""
     w = 0.04
-    add_block(model, f, s - w, s + w, p - w, p + w, Z + 0.015, Z + 0.125,
-              YELLOW, side_color=(226, 188, 4))
-    add_block(model, f, s - w * 0.7, s + w * 0.7, p - w * 0.7, p + w * 0.7,
-              Z + 0.125, Z + 0.15, SUN)
+    add_post(model, f, s, p, w, Z + 0.015, Z + 0.125, YELLOW,
+             side_color=(226, 188, 4))
+    add_post(model, f, s, p, w * 0.7, Z + 0.125, Z + 0.15, SUN)
     plate(model, f, "back s", s - w, box(p - 0.03, p + 0.03, Z + 0.085,
                                          Z + 0.105), BLACK)
 
@@ -286,8 +285,7 @@ def loading_bank(model, f: Frame, reach: Reach):
                   SUN if k % 2 else BLACK)
         q = p + (0.05 if p < 0 else -0.05)
         for s in (0.5, 0.56):
-            add_block(model, f, s - 0.007, s + 0.007, q - 0.007, q + 0.007,
-                      HIGH, HIGH + 0.12, KERB)
+            add_post(model, f, s, q, 0.007, HIGH, HIGH + 0.12, KERB)
         flag(model, f, 0.475, 0.585, q, HIGH + 0.08, OWNER[7],
              [(0.3, 0.7, 0.25, 0.4), (0.3, 0.45, 0.4, 0.75),
               (0.45, 0.7, 0.6, 0.75)])

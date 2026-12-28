@@ -12,7 +12,7 @@ from tools.threed.plot import gabled, lathe, limb, on_wall, plate
 from tools.threed.props import (
     along, lying_tank, rect, shade, terrain, turned_frame)
 from tools.threed.render import Model
-from tools.threed.solids import add_block, add_solid, add_spheroid
+from tools.threed.solids import add_block, add_post, add_solid, add_spheroid
 from tools.threed.textures import cloud, render_coat, sheeting, weathered, yard
 
 DIMS = (1, 2)
@@ -78,8 +78,7 @@ def bale(model, s, p, z, r, colour, seed):
 def barrier(model, p, s0, s1):
     """A gate of two red posts and a striped pole."""
     for s in (s0, s1):
-        add_block(model, FR, s - 0.018, s + 0.018, p - 0.018, p + 0.018, 0.0,
-                  0.11, (240, 10, 10))
+        add_post(model, FR, s, p, 0.018, 0.0, 0.11, (240, 10, 10))
     n = 7
     for k in range(n):
         a, b = (s0 + (s1 - s0) * (k + j) / n for j in (0, 1))
