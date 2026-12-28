@@ -18,6 +18,7 @@ from tools.threed.plot import (
 from tools.threed.props import (
     along, lifted, pile, rect, shade, shrub, street_lamp, turned_frame, wheels)
 from tools.threed.render import LIT, Model
+from tools.threed.shaders import everywhere
 from tools.threed.solids import (
     add_block, add_face, add_frustum, add_post, add_solid, add_spheroid)
 from tools.threed.special_colours import LAMP_RED, WINDOW_LILAC
@@ -540,8 +541,8 @@ def casting_hall(model):
             d2 = ((wx - centre[0]) ** 2 + (wy - centre[1]) ** 2
                   + (wz - centre[2]) ** 2)
             k = np.exp(-d2 / reach ** 2)[:, None]
-            return np.clip(base + k * np.array((230.0, 80.0, 14.0)), 0,
-                           255), np.ones(len(wx), bool)
+            return everywhere(
+                np.clip(base + k * np.array((230.0, 80.0, 14.0)), 0, 255))
         return shader
     dark = (92, 78, 70)
     for s, out in ((s1, 1), (s0, -1)):

@@ -5,8 +5,9 @@ from __future__ import annotations
 import numpy as np
 
 from tools.threed.plot import on_wall, plate
+from tools.threed.shaders import everywhere
 from tools.threed.solids import Frame, add_block, add_face
-from tools.threed.textures import _all, cloud, render_coat, sheeting
+from tools.threed.textures import cloud, render_coat, sheeting
 
 from .shell import BACK, EXIT, LEFT, RIGHT, panel, side, vent, wall
 
@@ -27,7 +28,7 @@ def hazard(f: Frame, sign):
         t = (f.local(wx, wy)[0] * sign * 2.3 - wz) / 0.27
         rgb = np.where((t % 1.0 < 0.55)[:, None], (320, 286, 20),
                        (52, 54, 50)).astype(float)
-        return _all(rgb)
+        return everywhere(rgb)
     return shader
 
 
@@ -36,7 +37,8 @@ def painted(fr: Frame):
 
     def shader(wx, wy, sx, sy, wz):
         s, p = fr.local(wx, wy)
-        return _all(base * (0.86 + 0.26 * cloud(s * 0.6, p, 0.12))[:, None])
+        k = 0.86 + 0.26 * cloud(s * 0.6, p, 0.12)
+        return everywhere(base * k[:, None])
     return shader
 
 
@@ -44,8 +46,8 @@ def chequer(fr: Frame):
     def shader(wx, wy, sx, sy, wz):
         s, p = fr.local(wx, wy)
         odd = (np.floor(s / 0.028) + np.floor(p / 0.028)) % 2 == 0
-        return _all(np.where(odd[:, None], (176, 170, 176),
-                             (118, 112, 120)).astype(float))
+        return everywhere(np.where(odd[:, None], (176, 170, 176),
+                                   (118, 112, 120)).astype(float))
     return shader
 
 

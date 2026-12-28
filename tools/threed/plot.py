@@ -20,12 +20,11 @@ import numpy as np
 
 from .building_kit import APRON, add_beam, apron, ground, wall_quad
 from .frame import PLOT
-from .hex_synth import hash_noise01
 from .laid import hipped, stones
 from .panes import pane
 from .props import along, pitched, rect, shade, text_width
 from .render import HEX_SUN_DIR, METAL, unit
-from .shaders import speckle_shader
+from .shaders import everywhere, pixel_noise, speckle_shader
 from .sights import arch_door
 from .solids import (
     Frame, add_face, add_frustum, add_prism, add_solid, ngon)
@@ -334,9 +333,8 @@ def polished(centre, r, base):
         d = np.clip(up[:, 0] * sun[0] + up[:, 1] * sun[1] + up[:, 2] * sun[2],
                     0, 1)
         k = 0.62 + 0.3 * d + 0.4 * d ** 6
-        k = k * (0.94 + 0.12 * hash_noise01(sx.astype(np.uint32),
-                                            sy.astype(np.uint32)))
-        return base * k[:, None], np.ones(len(wx), bool)
+        k = k * (0.94 + 0.12 * pixel_noise(sx, sy))
+        return everywhere(base * k[:, None])
     return shader
 
 

@@ -6,7 +6,6 @@ import math
 
 import numpy as np
 
-from tools.threed.hex_synth import hash_noise01
 from tools.threed.plot import limb
 from tools.threed.props import along, lifted, rect, ring_solid, shade, terrain
 from tools.threed.render import GLASS, GROUND
@@ -17,11 +16,6 @@ from tools.threed.textures import cloud
 def smooth(t):
     t = np.clip(t, 0.0, 1.0)
     return t * t * (3 - 2 * t)
-
-
-def grain(sx, sy, seed=0):
-    return hash_noise01((sx + 91 * seed).astype(np.uint32),
-                        (sy + 37 * seed).astype(np.uint32))
 
 
 def lay(rgb, colour, k):

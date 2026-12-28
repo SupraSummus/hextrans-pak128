@@ -7,8 +7,9 @@ import numpy as np
 from tools.threed.laid import bricks, shingles, stones
 from tools.threed.plot import limb, on_wall
 from tools.threed.props import along, rect
+from tools.threed.shaders import everywhere, pixel_noise
 from tools.threed.solids import Frame, add_block, add_face, add_post, add_roof
-from tools.threed.textures import _all, _grain, cloud, sheeting
+from tools.threed.textures import cloud, sheeting
 from tools.threed.trees import tree
 
 from .parts import BLACK, BRIGHT, PALE, forecourt, old_car, pane
@@ -24,8 +25,8 @@ def clapboards(fr: Frame, base, *, h=0.075):
     def shader(wx, wy, sx, sy, wz):
         s, p = fr.local(wx, wy)
         k = 0.8 + 0.24 * cloud((s + p) * 0.3, wz * 2.5, 0.06)
-        k = k + 0.05 * _grain(sx, sy) - 0.14 * (wz / h % 1.0 < 0.25)
-        return _all(np.array(base, float) * k[:, None])
+        k = k + 0.05 * pixel_noise(sx, sy) - 0.14 * (wz / h % 1.0 < 0.25)
+        return everywhere(np.array(base, float) * k[:, None])
     return shader
 
 
@@ -183,8 +184,9 @@ def hut(model, fr: Frame):
 
     def straw(wx, wy, sx, sy, wz):
         s, p = fr.local(wx, wy)
-        k = 0.82 + 0.2 * cloud(s * 0.5, p * 3, 0.06) + 0.14 * _grain(sx, sy)
-        return _all(np.array(thatch, float) * k[:, None])
+        k = 0.82 + 0.2 * cloud(s * 0.5, p * 3, 0.06) \
+            + 0.14 * pixel_noise(sx, sy)
+        return everywhere(np.array(thatch, float) * k[:, None])
     for foot, sign in ((s0, -1), (s1, 1)):
         a = foot + sign * 0.05
         z = eave - 0.04

@@ -15,6 +15,7 @@ from tools.threed.plot import (
 from tools.threed.props import (
     along, lying_tank, motorcar, plot_of, ring_solid, shade, street_lamp)
 from tools.threed.render import GLASS, LIT, Model, unit
+from tools.threed.shaders import everywhere
 from tools.threed.solids import add_block, add_face, add_prism, add_spheroid
 from tools.threed.special_colours import LAMP_RED
 from tools.threed.textures import cloud, render_coat, seams, sheeting
@@ -45,7 +46,7 @@ def trough(model, s0, s1, p, colour, z=0.167):
             s, _ = FR.local(wx, wy)
             t = ((s - s0) / (s1 - s0) * 3 + 0.5) % 1 - 0.5
             rgb = np.where((abs(t) < 0.07)[:, None], JOINT, colour)
-            return rgb, np.ones(len(wx), bool)
+            return everywhere(rgb)
         return shader
     for k in range(n):
         (pa, za), (pb, zb) = at(k), at(k + 1)
@@ -233,7 +234,7 @@ def barrel(z, r, base):
         up = np.clip((wz - z) / r, -1, 1)
         k = 1.16 - 0.42 * np.clip((up - 0.3) / 0.7, 0, 1) \
             + 0.12 * (cloud(wx, wy, 0.07) - 0.5)
-        return base * k[:, None], np.ones(len(wx), bool)
+        return everywhere(base * k[:, None])
     return shader
 
 

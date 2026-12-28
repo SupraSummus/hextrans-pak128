@@ -10,8 +10,9 @@ from tools.threed.factory_kit import lattice_tower
 from tools.threed.laid import gravel, slates
 from tools.threed.plot import edges, limb, on_wall
 from tools.threed.props import along, chamfered, rect, ring_solid, wheel
+from tools.threed.shaders import everywhere, pixel_noise
 from tools.threed.solids import Frame, add_block, add_face, add_roof
-from tools.threed.textures import _all, _grain, sheeting
+from tools.threed.textures import sheeting
 
 from .aerials import dish
 from .parts import (
@@ -33,15 +34,16 @@ def chequer(fr: Frame, pitch=0.045):
 
     def shader(wx, wy, sx, sy, wz):
         s, p = fr.local(wx, wy)
-        return _all(row[np.floor((s + p) / pitch).astype(int) % len(row)])
+        k = np.floor((s + p) / pitch).astype(int)
+        return everywhere(row[k % len(row)])
     return shader
 
 
 def speckled(fr: Frame):
     """Cream roughcast: grains of white, green and pink."""
     def shader(wx, wy, sx, sy, wz):
-        k = np.stack([_grain(sx + d, sy + 3 * d) for d in (0, 7, 13)], 1)
-        return _all(np.array(STONE, float) * (0.92 + 0.16 * k))
+        k = np.stack([pixel_noise(sx + d, sy + 3 * d) for d in (0, 7, 13)], 1)
+        return everywhere(np.array(STONE, float) * (0.92 + 0.16 * k))
     return shader
 
 
@@ -329,7 +331,7 @@ def tug(model, f: Frame):
         s, p = f.local(wx, wy)
         odd = (np.floor(s / 0.028) + np.floor(wz / 0.03)
                + np.floor(p / 0.028)) % 2 == 0
-        return _all(np.where(odd[:, None], yellow, BLACK).astype(float))
+        return everywhere(np.where(odd[:, None], yellow, BLACK).astype(float))
     add_block(model, f, -0.2, 0.2, -0.045, 0.045, 0.05, 0.13, yellow,
               side_shader=shader, top_shader=shader)
     add_block(model, f, -0.04, 0.05, -0.04, 0.04, 0.11, 0.15, (196, 92, 50))
@@ -348,8 +350,8 @@ def van(model, f: Frame):
     def shader(wx, wy, sx, sy, wz):
         s, p = f.local(wx, wy)
         odd = (np.floor(s / 0.036) + np.floor(p / 0.036)) % 2 == 0
-        return _all(np.where(odd[:, None], (232, 24, 24),
-                             (244, 244, 244)).astype(float))
+        return everywhere(np.where(odd[:, None], (232, 24, 24),
+                                   (244, 244, 244)).astype(float))
     top = chamfered(-0.18, 0.2, 0.082, 0.02)
     ring_solid(model, f, top, 0.165, top, 0.18, (240, 234, 220),
                top_shader=shader)

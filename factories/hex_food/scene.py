@@ -21,6 +21,7 @@ from tools.threed.laid import bricks, gravel
 from tools.threed.plot import gateway, on_wall, sashes
 from tools.threed.props import rect, shrub, turned_frame
 from tools.threed.render import LIT, Model
+from tools.threed.shaders import everywhere
 from tools.threed.sites import Site, main
 from tools.threed.solids import (
     Frame, add_block, add_face, add_frustum, add_prism, add_solid, add_spheroid)
@@ -171,7 +172,7 @@ def grille(fr: Frame):
         slot = (s / 0.04 % 1.0 < 0.5) & (p / 0.045 % 1.0 < 0.6)
         rgb = np.full((len(wx), 3), 140.0)
         rgb[slot] = (34, 36, 44)
-        return rgb, np.ones(len(wx), bool)
+        return everywhere(rgb)
     return shader
 
 

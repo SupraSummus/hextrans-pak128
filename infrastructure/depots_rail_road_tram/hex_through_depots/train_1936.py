@@ -10,9 +10,10 @@ import numpy as np
 from infrastructure.depots_rail_road_tram.hex_depots.shell import (
     BACK, EXIT, LEFT, RIGHT, panel, side)
 from tools.threed.plot import PLOT, limb, plate
+from tools.threed.shaders import cell_noise, everywhere, pixel_noise
 from tools.threed.solids import Frame, add_block, add_face
 from tools.threed.special_colours import PLAYER
-from tools.threed.textures import _all, _cells, _grain, cloud
+from tools.threed.textures import cloud
 from tools.threed.through_stop import TRACK
 
 OWNER = PLAYER[0]
@@ -36,10 +37,12 @@ def panes(f: Frame, *, gaps, t0=-W, pitch=0.071, z0=DECK, row=0.165):
         s = f.local(wx, wy)[0]
         t, r = (s - t0) / pitch, (wz - z0) / row
         k = 0.72 + 0.45 * cloud(s * 1.6, wz, 0.05, 3)
-        rgb = rose * k[:, None] + np.array((0, 10, 0)) * _grain(sx, sy)[:, None]
-        rgb[_cells(t, t * 0 + 3) + 0.25 * _cells(t, r + 9) < gaps] = gap
+        rgb = rose * k[:, None] \
+            + np.array((0, 10, 0)) * pixel_noise(sx, sy)[:, None]
+        rgb[cell_noise(t, t * 0 + 3)
+            + 0.25 * cell_noise(t, r + 9) < gaps] = gap
         rgb[(t % 1.0 < 0.3) | (r % 1.0 < 0.1)] = wood
-        return _all(rgb)
+        return everywhere(rgb)
     return shader
 
 
@@ -52,7 +55,7 @@ def tin(fr: Frame, *, lights=()):
         s, p = fr.local(wx, wy)
         rib = (p / 0.058) % 1.0
         k = 0.9 + 0.14 * np.abs(rib - 0.5) * 2 + 0.07 * cloud(s, p, 0.2)
-        rgb = base * (k - 0.02 + 0.04 * _grain(sx, sy))[:, None]
+        rgb = base * (k - 0.02 + 0.04 * pixel_noise(sx, sy))[:, None]
         keep = np.ones(len(wx), bool)
         for s0, s1, p0, p1 in lights:
             here = (np.abs(s) > s0) & (np.abs(s) < s1) & (p > p0) & (p < p1)
@@ -81,9 +84,10 @@ def depot(floor, house, roof, fr: Frame):
 def platforms(model, fr: Frame):
     def slabs(wx, wy, sx, sy, wz):
         s, p = fr.local(wx, wy)
-        k = 0.8 + 0.16 * cloud(s, p, 0.2) + 0.14 * _cells(s / 0.04, p / 0.03)
+        k = 0.8 + 0.16 * cloud(s, p, 0.2) \
+            + 0.14 * cell_noise(s / 0.04, p / 0.03)
         k -= 0.3 * np.clip((PLOT - np.abs(p)) / 0.5, 0, 1)      # in the shade
-        return _all(np.array(STONE, float) * k[:, None])
+        return everywhere(np.array(STONE, float) * k[:, None])
     for sign in (-1, 1):
         s0, s1 = sorted((sign * TRACK, sign * PLOT))
         add_block(model, fr, s0, s1, -PLOT, PLOT, 0.0, DECK, STONE,

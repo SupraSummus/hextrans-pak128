@@ -19,11 +19,12 @@ from tools.threed.plot import on_wall, sashes
 from tools.threed.props import (
     along, fir, shade, tin_shed, tractor, turned_frame)
 from tools.threed.render import Model
+from tools.threed.shaders import pixel_noise
 from tools.threed.snow import SNOW
 from tools.threed.solids import add_frustum
 from tools.threed.textures import cloud
 
-from .ground import grain, lay
+from .ground import lay
 
 DIMS = (3, 3)
 WOOD = turned_frame(DIMS, 120)
@@ -54,7 +55,7 @@ GREEN, DEEP, RUSSET = (40, 80, 22), (28, 62, 12), (112, 108, 6)
 def track(wx, wy, sx, sy, wz):
     """The rutted earth of the track; grass elsewhere."""
     s, p = WOOD.local(wx, wy)
-    n = grain(sx, sy)
+    n = pixel_noise(sx, sy)
     off = np.min([distance(t, s, p) for t in TRACKS], axis=0) \
         + 0.05 * (cloud(s, p, 0.12) - 0.5)
     rgb = lay(np.repeat(np.array(EARTH, float)[None], len(s), 0), DARK,

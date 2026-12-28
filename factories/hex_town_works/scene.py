@@ -17,7 +17,6 @@ import numpy as np
 
 from tools.threed.building_kit import ground
 from tools.threed.frame import Frame
-from tools.threed.hex_synth import hash_noise01
 from tools.threed.laid import bricks, gravel, shingles, slabs, slope, stones
 from tools.threed.plot import (
     box, edges, gateway, guard, lathe, limb, on_wall, plate, railing, sashes,
@@ -26,6 +25,7 @@ from tools.threed.props import (
     PANE, along, fir, lying_tank, motorcar, pile, plot_of, rect, shade,
     street_lamp, walls_of, wheels)
 from tools.threed.render import METAL, Model
+from tools.threed.shaders import everywhere, pixel_noise
 from tools.threed.sites import Site, main
 from tools.threed.solids import (
     add_block, add_face, add_frustum, add_post, add_prism, add_solid,
@@ -257,14 +257,14 @@ def silo_side(fr: Frame, height):
     def shader(wx, wy, sx, sy, wz):
         s, p = fr.local(wx, wy)
         t = np.arctan2(p, s)
-        n = hash_noise01(sx.astype(np.uint32), sy.astype(np.uint32))
+        n = pixel_noise(sx, sy)
         k = 0.8 + 0.34 * cloud(t * 9, t * 0, 0.3) + 0.06 * n
         rgb = base * k[:, None]
         rgb[n < 0.55 - wz / 0.4] = dust * 0.72
         red = (cloud(t * 9, t * 0, 0.8, 5) > 0.82) \
             & (height - wz < 0.16 * cloud(t * 9, t * 0, 0.12, 2))
         rgb[red] = (120, 62, 54)
-        return rgb, np.ones(len(wx), bool)
+        return everywhere(rgb)
     return shader
 
 

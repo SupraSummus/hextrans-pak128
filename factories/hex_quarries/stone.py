@@ -13,10 +13,11 @@ from tools.threed.plot import fence, limb, on_wall, sashes
 from tools.threed.props import (
     along, rect, ring_solid, shrub, tin_shed, turned_frame)
 from tools.threed.render import GLASS, Model
+from tools.threed.shaders import everywhere, pixel_noise
 from tools.threed.solids import add_block, add_roof, add_solid
 from tools.threed.textures import cloud, seams, sheeting
 
-from .ground import blotches, dozer, grain, land, lay, pebbles, place, smooth
+from .ground import blotches, dozer, land, lay, pebbles, place, smooth
 
 DIMS = (3, 3)
 QUARRY = turned_frame(DIMS, 120)
@@ -53,7 +54,7 @@ def stones(wx, wy, sx, sy, wz):
     """Meadow outside the rim; inside, broken stone, paler where the
     walls are cut, dark and red on the trodden ground."""
     s, p = QUARRY.local(wx, wy)
-    n, m = grain(sx, sy), grain(sx, sy, 1)
+    n, m = pixel_noise(sx, sy), pixel_noise(sx, sy, 1)
     b = blotches(s, p)
     off = depth(RIM, s, p) + 0.09 * (cloud(s, p, 0.16, 1) - 0.5)
     rgb = lay(np.repeat(np.array(SLATE, float)[None], len(s), 0), SCREE,
@@ -69,7 +70,7 @@ def stones(wx, wy, sx, sy, wz):
     rgb[grass] = (lay(np.repeat(np.array(GRASS, float)[None], len(s), 0),
                       STRAW, 0.5 + 2.2 * b)
                   * (0.78 + 0.44 * n)[:, None])[grass]
-    return rgb, np.ones(len(s), bool)
+    return everywhere(rgb)
 
 
 def crane(model, f):

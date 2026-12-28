@@ -19,6 +19,7 @@ from tools.threed import way_surface as ws
 from tools.threed.frame import Frame
 from tools.threed.laid import blocks
 from tools.threed.render import LIT, dot
+from tools.threed.shaders import everywhere
 from tools.threed.solids import add_block, add_face, add_post, add_roof
 from tools.threed.special_colours import LAMP_YELLOW
 from tools.threed.stonework import Stone
@@ -53,12 +54,12 @@ class MooringPosts:
 
 
 def _water(wx, wy, sx, sy, wz):
-    return ws.ripples(sx, sy) / ws.FLAT_SHADE, np.ones(len(sx), bool)
+    return everywhere(ws.ripples(sx, sy) / ws.FLAT_SHADE)
 
 
 def _gravel(wx, wy, sx, sy, wz):
     tone = 0.62 + 0.76 * ws.pixel_noise(sx, sy, 3)
-    return np.array(GRAVEL) * tone[:, None], np.ones(len(sx), bool)
+    return everywhere(np.array(GRAVEL) * tone[:, None])
 
 
 @dataclass(frozen=True)

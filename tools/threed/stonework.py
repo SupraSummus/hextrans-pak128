@@ -9,6 +9,7 @@ import numpy as np
 
 from .frame import Frame
 from .laid import ashlar, fieldstone
+from .shaders import everywhere
 from .textures import render_coat
 
 RGB = tuple[int, int, int]
@@ -34,8 +35,7 @@ def grating(fr: Frame, colour):
     pale, dark = (np.array(colour, float) * k for k in (0.93, 0.68))
 
     def shader(wx, wy, sx, sy, wz):
-        return np.where(((sx + sy) % 2 == 0)[:, None], pale, dark), \
-            np.ones(len(wx), bool)
+        return everywhere(np.where(((sx + sy) % 2 == 0)[:, None], pale, dark))
     return shader
 
 

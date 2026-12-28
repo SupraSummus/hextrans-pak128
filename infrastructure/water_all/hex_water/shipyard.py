@@ -11,10 +11,11 @@ import numpy as np
 from tools.threed.plot import PLOT, limb, on_wall
 from tools.threed.props import shade
 from tools.threed.render import LIT
+from tools.threed.shaders import cell_noise, everywhere
 from tools.threed.solids import (
     Frame, add_block, add_face, add_frustum, add_solid)
 from tools.threed.special_colours import WINDOW
-from tools.threed.textures import _all, _cells, render_coat, weathered, yard
+from tools.threed.textures import render_coat, weathered, yard
 
 from .quay import LAMP, lattice
 
@@ -45,9 +46,10 @@ def curtain(fr: Frame):
     def shader(wx, wy, sx, sy, wz):
         s, p = fr.local(wx, wy)
         t = s / 0.042
-        k = 0.68 + 0.5 * _cells(t, t * 0 + 5) + 0.14 * _cells(t, wz / 0.05)
+        k = 0.68 + 0.5 * cell_noise(t, t * 0 + 5) \
+            + 0.14 * cell_noise(t, wz / 0.05)
         k = np.where(t % 1.0 < 0.25, k * 0.72, k)
-        return _all(base * k[:, None])
+        return everywhere(base * k[:, None])
     return shader
 
 

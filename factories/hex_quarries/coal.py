@@ -18,12 +18,13 @@ from tools.threed.props import (
     along, fir, motorcar, old_pine, rect, ring_solid, shade, turned_frame,
     wheels)
 from tools.threed.render import GLASS, Model, unit
+from tools.threed.shaders import everywhere, pixel_noise
 from tools.threed.solids import (
     add_block, add_face, add_frustum, add_post, add_spheroid)
 from tools.threed.special_colours import LAMP_RED, LAMP_YELLOW, WINDOW
 from tools.threed.textures import cloud, windows
 
-from .ground import blotches, dozer, grain, land, lay, place, smooth
+from .ground import blotches, dozer, land, lay, place, smooth
 
 DIMS = (4, 4)
 HALF = 2.48
@@ -69,7 +70,7 @@ def workings(wx, wy, sx, sy, wz):
     """Long grass, bare ground round the rim, red clay on the walls and
     coal dust on the floor."""
     s, p = MINE.local(wx, wy)
-    n, m = grain(sx, sy), grain(sx, sy, 1)
+    n, m = pixel_noise(sx, sy), pixel_noise(sx, sy, 1)
     b = blotches(s, p)
     off = depth(RIM, s, p) + 0.12 * (cloud(s, p, 0.3, 1) - 0.5)
     rgb = np.repeat(np.array(MEADOW, float)[None], len(s), 0)
@@ -88,17 +89,17 @@ def workings(wx, wy, sx, sy, wz):
     wall *= np.where(down > 0.9, 0.72 + 0.5 * streak, 1.0)[:, None]
     rgb = np.where((off > 0.02)[:, None], wall, rgb)
     rgb = lay(rgb, (60, 48, 46), 0.8 - np.abs(off - 0.02) / 0.025)
-    return rgb * (0.86 + 0.28 * n)[:, None], np.ones(len(s), bool)
+    return everywhere(rgb * (0.86 + 0.28 * n)[:, None])
 
 
 def lumps(wx, wy, sx, sy, wz):
     """Black coal glinting."""
-    n = grain(sx, sy)
+    n = pixel_noise(sx, sy)
     b = cloud(wx, wy, 0.1, 2)
     rgb = np.outer(54 + 50 * b, (1.0, 1.0, 1.04))
     rgb[n > 0.975] = 170
     rgb[n < 0.12] *= 0.45
-    return rgb, np.ones(len(sx), bool)
+    return everywhere(rgb)
 
 
 def girder(model, a, b, w, colour, bays):

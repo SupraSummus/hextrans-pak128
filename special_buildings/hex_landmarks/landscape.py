@@ -13,7 +13,6 @@ from tools.threed.plot import (
     pyramid, railing, sashes, shrunk, slab, spire, viewer)
 from tools.threed.props import (
     along, fir, hedge, lantern, leafy, lean_to, motorcar, shade, shrub)
-from tools.threed.hex_synth import hash_noise01
 from tools.threed.laid import (
     blocks, boards, bricks, slates, slope, smooth, stones, tiles)
 from tools.threed.panes import SomeLit
@@ -23,7 +22,7 @@ from tools.threed.snow import summer_only
 from tools.threed.solids import (
     add_block, add_face, add_frustum, add_post, add_roof, add_solid,
     add_spheroid, ngon)
-from tools.threed.shaders import speckle_shader
+from tools.threed.shaders import everywhere, pixel_noise, speckle_shader
 from tools.threed.special_colours import (
     LAMP_RED, LAMP_WHITE, WINDOW, WINDOW_GREY)
 from tools.threed.textures import (
@@ -168,7 +167,7 @@ def checked(base):
 
     def shader(wx, wy, sx, sy, wz):
         k = np.where((sx + sy // 2) % 3 < 1, 1.25, 0.92)
-        return base * k[:, None], np.ones(len(wx), bool)
+        return everywhere(base * k[:, None])
     return shader
 
 
@@ -577,7 +576,7 @@ def tv_tower_1(model, fr):
     def cast(wx, wy, sx, sy, wz):
         """A lip of shadow under every ring of the shaft."""
         k = np.where(wz / 0.11 % 1.0 < 0.3, 0.91, 1.0)
-        return base * k[:, None], np.ones(len(wx), bool)
+        return everywhere(base * k[:, None])
     lathe(model, f, 0.0, 0.0, [
         (0.0, 0.235, concrete), (3.739, 0.125, concrete)], n=28,
         side_shader=cast)
@@ -716,7 +715,7 @@ def radar(model, fr):
         """Shade under the upper rim, the sky in the lower half."""
         up = np.clip((wz - c[2]) / 0.5, 0, 1)
         k = 0.88 - 0.62 * up
-        return pale * k[:, None], np.ones(len(wx), bool)
+        return everywhere(pale * k[:, None])
     dish(model, c, n, 0.57, 0.18, (252, 252, 284), shader=bowl)
     hub, rust = tuple(c + 0.36 * n), (58, 32, 30)
     u = unit(np.cross((0.0, 0.0, 1.0), n))
@@ -777,7 +776,7 @@ def futuristic(model, fr):
     def panes(wx, wy, sx, sy, wz):
         s, p = f.local(wx, wy)
         m = np.arctan2(p, s) / (2 * math.pi) * 44 % 1.0 < 0.5
-        return np.where(m[:, None], lit, glass), np.ones(len(wx), bool)
+        return everywhere(np.where(m[:, None], lit, glass))
     rings = [(2.8, 0.21, tan), (2.9, 0.345, tan), (2.93, 0.355, None),
              (2.97, 0.36, tan), (3.01, 0.37, None), (3.055, 0.38, tan),
              (3.12, 0.395, line), (3.135, 0.4, tan), (3.19, 0.415, line),
@@ -817,9 +816,9 @@ def windmill(model, fr):
         """Worn canvas behind laths, dark holes where two of them cross."""
         rgb = np.where((sx % 3 == 0)[:, None], lath, cloth)
         holes = (sx % 2 == 0) & (sy % 2 == 0)
-        rgb[holes & (hash_noise01(sx.astype(np.uint32), sy.astype(np.uint32))
+        rgb[holes & (pixel_noise(sx, sy)
                      < 0.8)] *= 0.4
-        return rgb, np.ones(len(sx), bool)
+        return everywhere(rgb)
     for k in range(4):
         # Along the arm and to its trailing side, on the plane s = 0.31.
         (a, b), (c, d) = ((1, 0), (0, 1), (-1, 0), (0, -1))[k], \

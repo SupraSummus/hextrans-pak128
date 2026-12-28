@@ -10,7 +10,7 @@ from tools.threed.building_kit import ground, wall_quad
 from tools.threed.plot import limb
 from tools.threed.props import person, plot_of, shade, shrub
 from tools.threed.render import Model
-from tools.threed.shaders import speckle_shader
+from tools.threed.shaders import everywhere, speckle_shader
 from tools.threed.solids import (
     add_block, add_face, add_frustum, add_solid, ngon)
 from tools.threed.textures import sheeting, weathered, yard
@@ -73,7 +73,7 @@ def solar_panel(model, fr, s, p):
         seam = (((a - s) / 0.052) % 1.0 < 0.16) \
             | (((b - p) / 0.034) % 1.0 < 0.18)
         rgb[seam] *= 0.86
-        return rgb, np.ones(len(a), bool)
+        return everywhere(rgb)
     face = [fr.world(s, p, low), fr.world(s + w, p, low),
             fr.world(s + w, p + back, high), fr.world(s, p + back, high)]
     mid = (s + w / 2, p + back / 2)

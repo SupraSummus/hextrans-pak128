@@ -15,7 +15,7 @@ from tools.threed.plot import (
     wall_sign)
 from tools.threed.props import along, rect, ring_solid, truck, turned_frame
 from tools.threed.render import Model
-from tools.threed.shaders import speckle_shader
+from tools.threed.shaders import everywhere, speckle_shader
 from tools.threed.solids import (
     add_block, add_frustum, add_solid, add_spheroid)
 from tools.threed.textures import (
@@ -244,7 +244,7 @@ def rubble(fr, base, *, size=0.1, joint=0.3):
                 tone = np.where(first, hash_noise01(a + 5, b + 9), tone)
                 near = np.where(first, d, near)
         k = np.where(second - near < 0.13, joint, 0.82 + 0.3 * tone)
-        return base * k[:, None], np.ones(len(wx), bool)
+        return everywhere(base * k[:, None])
     return shader
 
 

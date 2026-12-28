@@ -52,6 +52,7 @@ from tools.threed.render import (
     ELEV, PIXELS_PER_UNIT, SCREEN_CENTER_X, SCREEN_CENTER_Y_GROUND,
     SUN_DIR, YAW, SquareCamera,
 )
+from tools.threed.shaders import cell_noise
 from tools.threed.square_stitch import cell
 
 # The straights on a sheet of pak128: `(row, column, turn, name)`, the turn
@@ -208,8 +209,8 @@ def tie_masks() -> tuple[np.ndarray, ...]:
     tier: rail_140 and rail_160 lie on one bed and differ in nothing but
     the ties and the rails."""
     out = []
-    for wood, concrete in zip(_cells("rail_140_tracks"),
-                              _cells("rail_160_tracks")):
+    for wood, concrete in zip(cell_noise("rail_140_tracks"),
+                              cell_noise("rail_160_tracks")):
         out.append((wood.rgba != concrete.rgba).any(axis=2)
                    & ~measure_rails(wood)["mask"])
     return tuple(out)
@@ -356,7 +357,7 @@ def _ints(rgb):
 
 
 def measure(name: str):
-    cells = _cells(name)
+    cells = cell_noise(name)
     rails = [measure_rails(c) for c in cells]
     ties = [measure_ties(c, mask) for c, mask in zip(cells, tie_masks())]
     radius, cov = coverage_profile(cells)

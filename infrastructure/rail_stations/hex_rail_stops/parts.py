@@ -5,6 +5,7 @@ import numpy as np
 
 from tools.threed.plot import PLOT, box, limb, on_wall, plate
 from tools.threed.props import along
+from tools.threed.shaders import everywhere
 from tools.threed.solids import Frame, add_block, add_face, add_post
 from tools.threed.special_colours import LAMP_WHITE, PLAYER
 from tools.threed.textures import yard
@@ -124,7 +125,7 @@ def boards(f: Frame, base, *, pitch=0.05):
 
     def shader(wx, wy, sx, sy, wz):
         k = 0.88 + 0.12 * (np.floor(f.local(wx, wy)[0] / pitch) % 3)
-        return base * k[:, None], np.ones(len(wx), bool)
+        return everywhere(base * k[:, None])
     return shader
 
 

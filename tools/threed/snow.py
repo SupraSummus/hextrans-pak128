@@ -18,6 +18,7 @@ import numpy as np
 from . import raster
 from .hex_synth import hash_noise01, value_noise
 from .render import Material, Model, cross, quad_normal
+from .shaders import everywhere
 from .solids import add_spheroid
 
 # On a level face of a building it comes out as (207, 207, 220): pak128
@@ -147,8 +148,7 @@ def drift(x, y):
 def _painted(shader, colour, wx, wy, sx, sy, wz):
     """What a face shows without snow."""
     if shader is None:
-        return np.tile(np.array(colour, float), (len(wx), 1)), \
-            np.ones(len(wx), bool)
+        return everywhere(np.tile(np.array(colour, float), (len(wx), 1)))
     return shader(wx, wy, sx, sy, wz)
 
 

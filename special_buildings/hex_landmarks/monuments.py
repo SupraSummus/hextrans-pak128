@@ -7,7 +7,6 @@ import math
 import numpy as np
 
 from tools.threed.building_kit import add_beam, wall_quad
-from tools.threed.hex_synth import hash_noise01
 from tools.threed.laid import slabs, stones
 from tools.threed.plot import (
     BLOOMS, COBBLE, CORNERS, DARK_STONE, GOLD, LEAF, PLOT, RED, SLATE, TRUNK,
@@ -16,7 +15,7 @@ from tools.threed.plot import (
 from tools.threed.props import along, bench, shade, shrub
 from tools.threed.sculpture import (
     both, face, figure, sculpt, stone_goddess)
-from tools.threed.shaders import speckle_shader
+from tools.threed.shaders import everywhere, pixel_noise, speckle_shader
 from tools.threed.snow import summer_only, sweep
 from tools.threed.solids import (
     Frame, add_block, add_face, add_frustum, add_post, add_solid,
@@ -279,9 +278,8 @@ def apple(model, fr):
     def peel(wx, wy, sx, sy, wz):
         """Redder to the right, streaked."""
         s, p = f.local(wx, wy)
-        t = np.clip(0.55 - 3.4 * p + 0.3 * hash_noise01(
-            sx.astype(np.uint32), sy.astype(np.uint32)), 0, 1)[:, None]
-        return skin + (blush - skin) * t * 0.85, np.ones(len(wx), bool)
+        t = np.clip(0.55 - 3.4 * p + 0.3 * pixel_noise(sx, sy), 0, 1)[:, None]
+        return everywhere(skin + (blush - skin) * t * 0.85)
     lathe(model, fr, 0, 0, [(z, r, (190, 40, 24)) for z, r in (
         (0.2, 0.1), (0.23, 0.17), (0.31, 0.235), (0.42, 0.265), (0.52, 0.262),
         (0.6, 0.22), (0.655, 0.14), (0.66, 0.05))],

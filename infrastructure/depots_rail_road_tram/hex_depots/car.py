@@ -4,8 +4,9 @@ from __future__ import annotations
 from tools.threed.laid import tiles
 from tools.threed.plot import on_wall
 from tools.threed.props import along
+from tools.threed.shaders import everywhere, pixel_noise
 from tools.threed.solids import Frame, add_block
-from tools.threed.textures import _all, _grain, cloud
+from tools.threed.textures import cloud
 
 from .shell import (
     BACK, EXIT, LEFT, RIGHT, shade_floor, side, vent, wall)
@@ -29,8 +30,8 @@ def patched(fr: Frame):
         rgb = [[float(c) for c in GREY]] * (1 - m) + m * [
             [float(c) for c in RED]]
         k = 0.82 + 0.2 * cloud(s + p, wz * 0.3, 0.05, 1) + \
-            0.06 * _grain(sx, sy)
-        return _all(rgb * k[:, None])
+            0.06 * pixel_noise(sx, sy)
+        return everywhere(rgb * k[:, None])
     return shader
 
 

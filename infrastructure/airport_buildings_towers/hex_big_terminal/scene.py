@@ -20,6 +20,7 @@ from tools.threed.laid import blocks, slabs, smooth
 from tools.threed.plot import limb
 from tools.threed.props import along, rect, ring_solid, shade, turned_frame
 from tools.threed.render import Model, hash_noise01
+from tools.threed.shaders import everywhere
 from tools.threed.sites import Site, main
 from tools.threed.solids import add_block, add_face, add_solid
 from tools.threed.special_colours import GREYS, LAMP_YELLOW
@@ -72,8 +73,8 @@ def draped(fr, across):
         k = 0.88 + 0.24 * np.abs(2 * fold - 1)
         k *= 0.97 + 0.06 * hash_noise01(sx, sy)
         tint = np.array((0.96, 0.96, 1.06))
-        return base * k[:, None] * np.where(fold[:, None] < 0.3, tint, 1.0), \
-            np.ones(len(wx), bool)
+        return everywhere(base * k[:, None]
+                          * np.where(fold[:, None] < 0.3, tint, 1.0))
     return shader
 
 

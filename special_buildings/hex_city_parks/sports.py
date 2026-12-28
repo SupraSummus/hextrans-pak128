@@ -14,11 +14,12 @@ from tools.threed.building_kit import ground
 from tools.threed.plot import gateway, limb, netting, on_wall, wall_sign
 from tools.threed.props import along, person, plot_of, rect
 from tools.threed.render import Model
+from tools.threed.shaders import cell_noise
 from tools.threed.sights import parasol
 from tools.threed.solids import (
     add_block, add_face, add_frustum, add_solid)
 from tools.threed.special_colours import LAMP_WHITE, WINDOW
-from tools.threed.textures import _cells, stripes, thawed, yard
+from tools.threed.textures import stripes, thawed, yard
 from tools.threed.trees import MOUND, poplar, tree
 
 from .lorry import pickup
@@ -69,7 +70,7 @@ def turf(fr, box, lines, ground, *, pitch, worn=()):
     def tufts(wx, wy, sx, sy, wz):
         s, p = fr.local(wx, wy)
         return (s > s0) & (s < s1) & (p > p0) & (p < p1) \
-            & (_cells(sx, sy) < 0.12)
+            & (cell_noise(sx, sy) < 0.12)
     return thawed(shader, tufts)
 
 

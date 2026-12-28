@@ -49,9 +49,10 @@ import numpy as np
 
 from .building_kit import AMBIENT
 from .frame import Frame
-from .hex_synth import HexGeom, hash_noise01, value_noise
+from .hex_synth import HexGeom, value_noise
 from .render import (
     HEX_SUN_DIR, SQUARE_VIEW, SUN_DIR, face_shade, hex_plan_clip, hex_view)
+from .shaders import everywhere, pixel_noise
 from .snow import drift, whitened
 from .way import HEX_CORNERS, HEX_EDGES, edge_midpoint, shared_corner
 from .way_topology import CrossSection
@@ -245,13 +246,6 @@ def dashes(s, length, *, period: float, duty: float = 0.5):
     return np.abs((s / p) % 1.0 - 0.5) < duty / 2
 
 
-def pixel_noise(sx, sy, salt: int):
-    """Noise in [0, 1) per cell pixel, one independent field per `salt`,
-    for the grain of a painted surface."""
-    return hash_noise01(sx.astype(np.uint32) + np.uint32(salt * 7919),
-                        sy.astype(np.uint32) + np.uint32(salt * 104729))
-
-
 class Grain(NamedTuple):
     """The texture of loose stone or worn asphalt: the colour of its dark
     and of its light parts, as shares of the middle one by channel, how
@@ -322,9 +316,8 @@ def gravel(color, grain: Grain, fr, length: float,
 
     def shader(wx, wy, sx, sy, wz):
         s, v = local(wx, wy)
-        return np.array(color, float) * grained(
-            grain, s, v, length, sx, sy, cell=STONES, streak=STRIPES), \
-            np.ones(len(wx), bool)
+        return everywhere(np.array(color, float) * grained(
+            grain, s, v, length, sx, sy, cell=STONES, streak=STRIPES))
 
     return swept(shader, swept_w, across) if swept_w else shader
 

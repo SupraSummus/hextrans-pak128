@@ -11,13 +11,13 @@ import math
 import numpy as np
 
 from tools.threed.building_kit import ground
-from tools.threed.hex_synth import hash_noise01
 from tools.threed.laid import bricks
 from tools.threed.outline import distance, from_original
 from tools.threed.plot import gateway, limb, on_wall, sashes
 from tools.threed.props import (
     along, pitched, shrub, tractor, turned_frame, wheel)
 from tools.threed.render import Model
+from tools.threed.shaders import everywhere, pixel_noise
 from tools.threed.solids import Frame, add_block, add_face
 from tools.threed.special_colours import WINDOW
 from tools.threed.textures import cloud, seams, sheeting, streaked
@@ -52,7 +52,7 @@ FLOCK = ((-67, 25, 1), (-45, 8, 0), (-134, -9, 1), (-107, -16, 0),
 def pasture(wx, wy, sx, sy, wz):
     """Mottled grass, worn to the earth on the ruts and round the pond."""
     s, p = FOLD.local(wx, wy)
-    n = hash_noise01(sx.astype(np.uint32), sy.astype(np.uint32))
+    n = pixel_noise(sx, sy)
     a, b = cloud(s, p, 0.45), cloud(s, p, 0.2, 1)
 
     def lay(rgb, colour, k):
@@ -73,7 +73,7 @@ def pasture(wx, wy, sx, sy, wz):
     wet = shore < 0
     rgb[wet] = np.outer(0.94 + 0.12 * n[wet], WATER)
     rgb[wet & (n > 0.94)] = SHORE
-    return rgb, np.ones(len(s), bool)
+    return everywhere(rgb)
 
 
 def rails(model):

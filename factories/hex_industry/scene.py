@@ -25,7 +25,7 @@ from tools.threed.plot import INWARD, gateway, lathe, on_wall, sashes
 from tools.threed.props import (
     along, fir, pile, pitched, plot_of, rect, shade, shrub, truck)
 from tools.threed.render import METAL, Model
-from tools.threed.shaders import speckle_shader
+from tools.threed.shaders import everywhere, speckle_shader
 from tools.threed.sites import Site, main
 from tools.threed.solids import (
     Frame, add_block, add_face, add_frustum, add_prism, add_solid,
@@ -243,7 +243,7 @@ def streaked_roof(base, rust):
         k = np.where(t % 1.0 < 0.14, 0.74, np.where(t % 1.0 < 0.3, 1.1, 1.0))
         m = np.clip(cloud(s / 0.045, p / 0.3, 1.0) * 2.4 - 1.75, 0, 0.7)
         rgb = (base * (1 - m[:, None]) + rust * m[:, None]) * k[:, None]
-        return rgb, np.ones(len(wx), bool)
+        return everywhere(rgb)
     return shader
 
 
@@ -259,7 +259,7 @@ def rust_runs(fr: Frame, base, seams):
         below = np.array(seams)[k] - wz
         run = 0.2 * np.clip(cloud(s + k, p, 0.035) - 0.45, 0, 1)
         m = np.clip(1.0 - below / np.maximum(run, 1e-6), 0, 0.85)[:, None]
-        return base * (1 - m) + rust * m, np.ones(len(wx), bool)
+        return everywhere(base * (1 - m) + rust * m)
     return shader
 
 

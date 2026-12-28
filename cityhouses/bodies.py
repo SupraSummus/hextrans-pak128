@@ -16,9 +16,9 @@ from dataclasses import dataclass, field
 import numpy as np
 
 from tools.threed.building_kit import add_beam
-from tools.threed.hex_synth import hash_noise01
 from tools.threed.laid import PX, ROOFS, UP, bond, gravel
 from tools.threed.panes import SomeLit, panes
+from tools.threed.shaders import everywhere, pixel_noise
 from tools.threed.snow import sweep
 from tools.threed.solids import Frame, add_block, add_face
 from tools.threed.special_colours import grained
@@ -147,7 +147,7 @@ def rafters(fr: Frame, colour, pitch, under):
     def shader(wx, wy, sx, sy, wz):
         s, p = fr.local(wx, wy)
         on = (s / PX % pitch < 1.6) | (np.abs(p) / PX % 6 < 0.8)
-        n = hash_noise01(sx.astype(np.uint32), sy.astype(np.uint32))
+        n = pixel_noise(sx, sy)
         rgb = np.where(on[:, None], colour, colour if under is None else under)
         return rgb * (0.88 + 0.24 * n)[:, None], on | (under is not None)
     return shader
@@ -516,7 +516,7 @@ class Body:
             b, a = local(wx, wy)
             u = (a / PX - a0) * da + (b / PX - b0) * db
             h = wz / UP
-            rgb, solid = np.tile(base, (len(u), 1)), np.ones(len(u), bool)
+            rgb, solid = everywhere(np.tile(base, (len(u), 1)))
             if look.stain:
                 rgb *= (1 + look.stain * (cloud(u + 40 * i, h, 5.0) - 0.74)
                         )[:, None]
@@ -546,7 +546,7 @@ class Body:
                 solid[m] = colour is not None
                 if colour is not None:
                     rgb[m] = colour
-            n = hash_noise01(sx.astype(np.uint32), sy.astype(np.uint32))
+            n = pixel_noise(sx, sy)
             return grained(rgb, 0.94 + 0.12 * n), solid
         return shader
 

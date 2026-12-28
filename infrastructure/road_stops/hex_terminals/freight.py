@@ -11,9 +11,10 @@ import numpy as np
 
 from tools.threed.plot import edges, on_wall, shrunk
 from tools.threed.props import along
+from tools.threed.shaders import everywhere, pixel_noise
 from tools.threed.solids import Frame, add_block, add_post, add_prism
 from tools.threed.special_colours import LAMP_WHITE, PLAYER
-from tools.threed.textures import _all, _grain, cloud
+from tools.threed.textures import cloud
 
 OWNER, BROWN = PLAYER[0], (107, 74, 82)
 SLATE, IRON = (112, 112, 112), (70, 70, 72)
@@ -28,11 +29,11 @@ def concrete(fr: Frame):
 
     def shader(wx, wy, sx, sy, wz):
         s, p = fr.local(wx, wy)
-        k = 0.86 + 0.16 * cloud(s, p, 0.2) + 0.1 * _grain(sx, sy)
+        k = 0.86 + 0.16 * cloud(s, p, 0.2) + 0.1 * pixel_noise(sx, sy)
         k -= 0.3 * np.clip(cloud(s * 3.2, p * 0.7, 0.3, 4) - 0.62, 0, 0.4) / 0.4
         rgb = base * k[:, None]
         rust = np.clip(cloud(s, p, 0.12, 7) - 0.7, 0, 0.3)[:, None]
-        return _all(rgb + rust * np.array((40, 6, -20), float))
+        return everywhere(rgb + rust * np.array((40, 6, -20), float))
     return shader
 
 
@@ -43,8 +44,7 @@ def pales(fr: Frame):
     def shader(wx, wy, sx, sy, wz):
         t = fr.local(wx, wy)[0] / 0.0388
         own = (t % 1.0 < 0.5) | (wz > H - 0.012)
-        return np.where((own & (wz > 0.012))[:, None], blue, brown), \
-            np.ones(len(wx), bool)
+        return everywhere(np.where((own & (wz > 0.012))[:, None], blue, brown))
     return shader
 
 

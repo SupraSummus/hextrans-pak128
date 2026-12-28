@@ -32,6 +32,7 @@ from tools.threed.building_kit import AMBIENT
 from tools.threed.crossing import bake
 from tools.threed.old_sheets import REPO
 from tools.threed.render import LIT, HexCamera, Model
+from tools.threed.shaders import everywhere
 from tools.threed.solids import Frame, add_block, add_post
 from tools.threed.special_colours import LAMP_GREEN, LAMP_RED, PLAYER
 from tools.threed.square_diff import View
@@ -99,7 +100,7 @@ class RoadBridge(Drawbridge):
 
         def shader(wx, wy, sx, sy, wz):
             rgb = surface.shade(ws.straight_field(path, wx, wy), sx, sy)[0]
-            return rgb / ws.FLAT_SHADE, np.ones(len(sx), bool)
+            return everywhere(rgb / ws.FLAT_SHADE)
         return shader
 
     def furnish(self, m, way, half, z, layer):
@@ -130,7 +131,7 @@ class TrackBridge(Drawbridge):
             groove = way.local(wx, wy)[1] / 0.09 % 1.0 < 0.3
             tone = 0.95 + 0.1 * ws.pixel_noise(sx, sy, 1)
             rgb = np.outer(tone * np.where(groove, 0.9, 1.0), FLOOR)
-            return rgb / ws.FLAT_SHADE, np.ones(len(sx), bool)
+            return everywhere(rgb / ws.FLAT_SHADE)
         return shader
 
     def furnish(self, m, way, half, z, layer):
@@ -233,8 +234,7 @@ def deck(m: Model, st: Drawbridge, way: Frame, half: float, z: float,
         stripe = np.floor((s + 10.0) / 0.06) % 2 < 1
         rgb = np.where(stripe[:, None], WHITE, BLACK) * 1.3
         side = np.abs(p) > st.half_w - 0.01
-        return np.where(side[:, None], rgb, np.array(UNDER, float)), \
-            np.ones(len(sx), bool)
+        return everywhere(np.where(side[:, None], rgb, np.array(UNDER, float)))
 
     add_block(m, way, -half, half, -st.half_w, st.half_w, z - THICK, z,
               UNDER, layer, side_shader=edge, top_shader=st.top(way, half))

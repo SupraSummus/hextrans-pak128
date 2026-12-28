@@ -16,11 +16,12 @@ from tools.threed.plot import limb
 from tools.threed.props import (
     PANE, along, rect, ring_solid, shade, turned_frame, wheels)
 from tools.threed.render import GLASS, Model
+from tools.threed.shaders import everywhere, pixel_noise
 from tools.threed.snow import kept_clear
 from tools.threed.solids import Frame, add_block, add_frustum, add_post
 from tools.threed.textures import cloud, render_coat, windows
 
-from .ground import blotches, grain, land, lay, place, smooth
+from .ground import blotches, land, lay, place, smooth
 
 DIMS = (5, 5)
 HALF = 3.1
@@ -87,7 +88,7 @@ def ore(wx, wy, sx, sy, wz):
     """Stained rock in beds, a light ledge along every bench; ochre
     earth, haul roads and a rim of grass round the pit."""
     s, p = MINE.local(wx, wy)
-    n, b = grain(sx, sy), blotches(s, p)
+    n, b = pixel_noise(sx, sy), blotches(s, p)
     off = depth(RIM, s, p)
     edge = HALF - np.maximum(np.abs(s), np.abs(p))
 
@@ -123,7 +124,7 @@ def ore(wx, wy, sx, sy, wz):
     rock = np.where((road & (s < 0.3) & (p - s > -0.6) & (p - s < 3.0)
                      & (s + p < 0.2))[:, None], LEDGE, rock)
     rgb = np.where((off > 0)[:, None], rock, rgb)
-    return rgb * (0.92 + 0.16 * n)[:, None], np.ones(len(s), bool)
+    return everywhere(rgb * (0.92 + 0.16 * n)[:, None])
 
 
 def headframe(model, s, p, h=0.56):

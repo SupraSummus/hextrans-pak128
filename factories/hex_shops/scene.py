@@ -20,14 +20,13 @@ import numpy as np
 
 from factories.hex_shops import builders, dealer, fuel, mall, store, waste
 from tools.threed.building_kit import apron, ground
-from tools.threed.hex_synth import hash_noise01
 from tools.threed.laid import boards, bricks, gravel
 from tools.threed.plot import (
     box, edges, gabled, gateway, lathe, limb, on_wall, plate, wall_sign)
 from tools.threed.props import (
     along, hedge, lying_tank, motorcar, rect, shrub, turned_frame)
 from tools.threed.render import LIT, Model
-from tools.threed.shaders import speckle_shader
+from tools.threed.shaders import pixel_noise, speckle_shader
 from tools.threed.sites import Site, main
 from tools.threed.snow import bank, kept_clear, sweep
 from tools.threed.solids import (
@@ -68,7 +67,7 @@ def pebbled(paving, *beds):
         on = np.zeros(len(wx), bool)
         for s0, s1, p0, p1 in beds:
             on |= (s > s0) & (s < s1) & (p > p0) & (p < p1)
-        n = hash_noise01(sx.astype(np.uint32), sy.astype(np.uint32))
+        n = pixel_noise(sx, sy)
         rgb[on] = (stones * (0.5 + n)[:, None])[on]
         return rgb, keep
     return shader

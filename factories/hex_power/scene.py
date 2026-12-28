@@ -40,7 +40,7 @@ from tools.threed.props import (
     street_lamp, turned_frame, vaulted, walls_of)
 from tools.threed.render import (
     GLASS, LIT, METAL, HexCamera, Model, render, unit)
-from tools.threed.shaders import speckle_shader
+from tools.threed.shaders import everywhere, speckle_shader
 from tools.threed.sites import Site, main
 from tools.threed.solids import (
     add_block, add_face, add_frustum, add_post, add_prism, add_solid,
@@ -437,7 +437,7 @@ def gleaming(colour, profile):
     def shader(wx, wy, sx, sy, wz):
         s, _ = FR.local(wx, wy)
         k = np.interp(wz, heights, shares) * (1 - 0.05 * (s % 0.045 < 0.015))
-        return np.array(colour, float) * k[:, None], np.ones(len(wx), bool)
+        return everywhere(np.array(colour, float) * k[:, None])
     return shader
 
 
@@ -832,8 +832,8 @@ def dotted(coat, n=12.5):
 
 def louvred(coat):
     """In sheets, every other one darker."""
-    return lambda x, y: (coat(x, y) * np.where(
-        np.floor(3.7 * y) % 2, 1.0, 0.88)[:, None], np.ones(len(x), bool))
+    return lambda x, y: everywhere(coat(x, y) * np.where(
+        np.floor(3.7 * y) % 2, 1.0, 0.88)[:, None])
 
 
 def glazed(coat):
@@ -844,8 +844,7 @@ def glazed(coat):
         ribs |= abs(np.hypot(x, y) - 0.62) < 0.035
         k = np.hypot((x - 0.4) / 0.35, (y - 0.15) / 0.5) < 1
         rgb = coat(x, y) * np.where(ribs, 0.8, 1.0)[:, None]
-        return (np.where(k[:, None], rgb * (0.84, 0.89, 0.98), rgb),
-                np.ones(len(x), bool))
+        return everywhere(np.where(k[:, None], rgb * (0.84, 0.89, 0.98), rgb))
     return look
 
 

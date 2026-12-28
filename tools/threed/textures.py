@@ -12,18 +12,10 @@ import math
 import numpy as np
 
 from .frame import Frame
-from .hex_synth import hash_noise01
 from .panes import panes
+from .shaders import cell_noise, everywhere, pixel_noise
 from .snow import SNOW
 from .special_colours import grained
-
-
-def _cells(*axes):
-    """Noise in 0..1 constant on each cell of the integer lattice."""
-    a = np.floor(axes[0]).astype(np.int64)
-    b = np.floor(axes[1]).astype(np.int64)
-    return hash_noise01((a & 0xffff).astype(np.uint32),
-                        (b & 0xffff).astype(np.uint32))
 
 
 def gleam(turn):
@@ -38,17 +30,9 @@ def cloud(x, y, size, seed=0):
     x, y = x / size + seed * 17.3, y / size + seed * 9.1
     fx, fy = x - np.floor(x), y - np.floor(y)
     fx, fy = fx * fx * (3 - 2 * fx), fy * fy * (3 - 2 * fy)
-    a = _cells(x, y) * (1 - fx) + _cells(x + 1, y) * fx
-    b = _cells(x, y + 1) * (1 - fx) + _cells(x + 1, y + 1) * fx
+    a = cell_noise(x, y) * (1 - fx) + cell_noise(x + 1, y) * fx
+    b = cell_noise(x, y + 1) * (1 - fx) + cell_noise(x + 1, y + 1) * fx
     return a * (1 - fy) + b * fy
-
-
-def _grain(sx, sy):
-    return hash_noise01(sx.astype(np.uint32), sy.astype(np.uint32))
-
-
-def _all(rgb):
-    return rgb, np.ones(len(rgb), bool)
 
 
 def thawed(shader, bare):
@@ -84,9 +68,9 @@ def render_coat(fr: Frame, base, *, stain=0.12):
     def shader(wx, wy, sx, sy, wz):
         s, p = fr.local(wx, wy)
         k = 1 - stain * cloud(s + p, wz * 0.25, 0.09)
-        k *= 0.96 + 0.07 * _grain(sx, sy)
+        k *= 0.96 + 0.07 * pixel_noise(sx, sy)
         k = np.where(wz < 0.05, k * 0.88, k)
-        return _all(base * k[:, None])
+        return everywhere(base * k[:, None])
     return shader
 
 
@@ -99,13 +83,13 @@ def sheeting(fr: Frame, base, *, pitch=0.05, depth=0.16, rust=None):
         s, p = fr.local(wx, wy)
         t = (s + p) / pitch
         k = 1 - depth * (t % 1.0 < 0.36)
-        k = k * (0.95 + 0.08 * _cells(t, t * 0 + 3))
+        k = k * (0.95 + 0.08 * cell_noise(t, t * 0 + 3))
         rgb = base * k[:, None]
         if rust is not None:
             n = cloud(s + p, wz * 0.5, 0.1) + 0.5 * cloud(s + p, wz, 0.04)
             m = np.clip((n - 0.62) * 1.6, 0, 0.75)[:, None]
             rgb = rgb * (1 - m) + np.array(rust, float) * k[:, None] * m
-        return _all(rgb)
+        return everywhere(rgb)
     return shader
 
 
@@ -119,7 +103,7 @@ def seams(fr: Frame, base, *, pitch=0.09, across=False):
         t = (p if across else s) / pitch
         k = np.where(t % 1.0 < 0.2, 0.8, np.where(t % 1.0 < 0.4, 1.07, 0.98))
         k = k * (0.92 + 0.14 * cloud(s, p, 0.25))
-        return _all(base * k[:, None])
+        return everywhere(base * k[:, None])
     return shader
 
 
@@ -132,10 +116,10 @@ def curtain(fr: Frame, glass, mullion, *, t=0.1, z=0.11, z0=0.0, bar=0.17,
     def shader(wx, wy, sx, sy, wz):
         s, p = fr.local(wx, wy)
         a, b = (s + p) / t, (wz - z0) / z
-        k = 1 - sky / 2 + sky * _cells(a, b + 7) + 0.18 * (b % 1.0)
+        k = 1 - sky / 2 + sky * cell_noise(a, b + 7) + 0.18 * (b % 1.0)
         rgb = grained(panes(glass, a, b), k)
         rgb[(a % 1.0 < bar) | (b % 1.0 < bar)] = mullion
-        return _all(rgb)
+        return everywhere(rgb)
     return shader
 
 
@@ -158,7 +142,7 @@ def windows(fr: Frame, wall, glass, frame, *, t=0.2, z=0.22, z0=0.0, w=0.5,
         rim = ok & (da < w + ea) & (fb > sill - eb) & (fb < sill + h + eb)
         pane = ok & (da < w) & (fb > sill) & (fb < sill + h)
         rgb[rim] = frame
-        k = 1 - vary / 2 + vary * _cells(a, b + 11) \
+        k = 1 - vary / 2 + vary * cell_noise(a, b + 11) \
             + 0.25 * np.clip((fb - sill) / h, 0, 1)
         rgb[pane] = grained(panes(glass, a[pane], b[pane]), k[pane])
         return rgb, keep
@@ -173,8 +157,8 @@ def weathered(base, stain, *, size=0.12, share=0.45):
         n = 0.65 * cloud(wx + wz * 0.6, wy - wz * 0.8, size) \
             + 0.35 * cloud(wx - wz, wy + wz, size * 0.4, 3)
         m = np.clip((n - 1 + share) * 3, 0, 1)[:, None]
-        k = 0.94 + 0.12 * _grain(sx, sy)
-        return _all((base * (1 - m) + stain * m) * k[:, None])
+        k = 0.94 + 0.12 * pixel_noise(sx, sy)
+        return everywhere((base * (1 - m) + stain * m) * k[:, None])
     return shader
 
 
@@ -205,7 +189,7 @@ def foliage(base, size=0.045, centre=(0.0, 0.0), tone=1.0, gaps=0.0, layer=0,
         y = (wy - y0) / size + 5.1 * y0
         z = wz / (size * hang) + 9 * layer
         t, up = tufts(x, y, z)
-        g = _grain(sx, sy + 31 * layer)
+        g = pixel_noise(sx, sy + 31 * layer)
         light = tone + relief * (0.7 * up + 0.5 * (g - 0.5))
         rgb = base * light[:, None]
         if snow:
@@ -258,7 +242,7 @@ def yard(fr: Frame, base, *, zones=(), discs=(), lines=(), blotch=0.16,
 
     def shader(wx, wy, sx, sy, wz):
         s, p = fr.local(wx, wy)
-        n = _grain(sx, sy)
+        n = pixel_noise(sx, sy)
         c = cloud(s, p, 0.4)
         k = 1 - blotch / 2 + blotch * c - grain / 2 + grain * n
         rgb = base * (k * laid(s, p) if laid else k)[:, None]
@@ -273,7 +257,7 @@ def yard(fr: Frame, base, *, zones=(), discs=(), lines=(), blotch=0.16,
             paint(np.hypot(s - cs, p - cp) < r * rag, colour)
         for line in lines:
             paint(_from_line(s, p, line) < line[4] / 2, line[5])
-        return _all(rgb)
+        return everywhere(rgb)
 
     def bare(wx, wy, sx, sy, wz):
         s, p = fr.local(wx, wy)
@@ -297,7 +281,7 @@ def gravelled(plot, rim, drives, *, stone=(124, 124, 100),
     def shader(wx, wy, sx, sy, wz):
         s, p = fr.local(wx, wy)
         rgb, keep = grass(wx, wy, sx, sy, wz)
-        n = _grain(sx, sy)
+        n = pixel_noise(sx, sy)
         edge = np.minimum(half_s - np.abs(s), half_p - np.abs(p))
         bare = (edge > rim * (0.45 + 1.1 * cloud(s, p, 0.13))) \
             & (cloud(s, p, 0.17, 2) + 0.2 * n < 0.94)
@@ -315,9 +299,9 @@ def water(fr: Frame, base):
 
     def shader(wx, wy, sx, sy, wz):
         s, p = fr.local(wx, wy)
-        k = 0.82 + 0.3 * cloud(s, p * 2.2, 0.3) + 0.06 * _grain(sx, sy)
+        k = 0.82 + 0.3 * cloud(s, p * 2.2, 0.3) + 0.06 * pixel_noise(sx, sy)
         k = np.where(cloud(s * 0.6, p * 3, 0.06, 1) > 0.86, k * 1.25, k)
-        return _all(base * k[:, None])
+        return everywhere(base * k[:, None])
     return shader
 
 
@@ -411,16 +395,16 @@ def flowers(leaf, *blooms, share=0.4):
     leaf, blooms = np.array(leaf, float), np.array(blooms, float)
 
     def shader(wx, wy, sx, sy, wz):
-        n = _grain(sx, sy)
-        m = hash_noise01((sx + 91).astype(np.uint32), (sy + 37).astype(np.uint32))
+        n = pixel_noise(sx, sy)
+        m = pixel_noise(sx, sy, 1)
         rgb = leaf * (0.75 + 0.4 * m)[:, None]
         on = n < share
         k = np.minimum((m * len(blooms)).astype(int), len(blooms) - 1)
         rgb[on] = blooms[k[on]] * (0.86 + 0.2 * n[on] / share)[:, None]
-        return _all(rgb)
+        return everywhere(rgb)
 
     return thawed(shader,
-                  lambda wx, wy, sx, sy, wz: _grain(sx + 7, sy) < 0.06)
+                  lambda wx, wy, sx, sy, wz: pixel_noise(sx + 7, sy) < 0.06)
 
 
 def glazing(fr: Frame, glass, bar, *, s=0.12, p=0.12, w=0.16):
@@ -429,10 +413,10 @@ def glazing(fr: Frame, glass, bar, *, s=0.12, p=0.12, w=0.16):
 
     def shader(wx, wy, sx, sy, wz):
         a, b = fr.local(wx, wy)
-        k = 0.86 + 0.3 * _cells(a / s, b / p)
+        k = 0.86 + 0.3 * cell_noise(a / s, b / p)
         rgb = grained(panes(glass, a / s, b / p), k)
         rgb[((a / s) % 1.0 < w) | ((b / p) % 1.0 < w)] = bar
-        return _all(rgb)
+        return everywhere(rgb)
     return shader
 
 
@@ -444,10 +428,10 @@ def timbered(fr: Frame, plaster, beam, *, t=0.13, z=0.22, z0=0.0, w=0.17):
         s, p = fr.local(wx, wy)
         a, b = (s + p) / t, (wz - z0) / z
         fa, fb = a % 1.0, b % 1.0
-        rgb = plaster * (0.94 + 0.1 * _grain(sx, sy))[:, None]
+        rgb = plaster * (0.94 + 0.1 * pixel_noise(sx, sy))[:, None]
         brace = (np.floor(a) % 2 == 0) & (np.abs(fa - fb) < w * 0.7)
         rgb[(fa < w) | (fb < w * 0.8) | brace] = beam
-        return _all(rgb)
+        return everywhere(rgb)
     return shader
 
 
@@ -458,7 +442,7 @@ def stripes(fr: Frame, a, b, *, pitch=0.12, along="s"):
     def shader(wx, wy, sx, sy, wz):
         t = fr.local(wx, wy)[0 if along == "s" else 1] / pitch
         rgb = np.where((np.floor(t) % 2 == 0)[:, None], a, b)
-        return _all(rgb * (0.92 + 0.14 * _grain(sx, sy))[:, None])
+        return everywhere(rgb * (0.92 + 0.14 * pixel_noise(sx, sy))[:, None])
     return shader
 
 

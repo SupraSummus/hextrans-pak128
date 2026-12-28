@@ -11,7 +11,7 @@ from tools.threed.building_kit import ground
 from tools.threed.laid import blocks
 from tools.threed.props import along, fir, rect, shade, turned_frame
 from tools.threed.render import Model
-from tools.threed.shaders import speckle_shader
+from tools.threed.shaders import everywhere, speckle_shader
 from tools.threed.solids import (
     add_block, add_face, add_frustum, add_prism, add_solid)
 from tools.threed.textures import cloud, sheeting, streaked, yard
@@ -41,7 +41,7 @@ def plastered(f, length, coat=PLASTER, stone=STONE, *, foot=0.1, top=9.0):
         rgb = np.repeat(coat[None], len(t), 0) \
             * (0.88 + 0.16 * cloud(t, wz, 0.3))[:, None]
         rgb[bare] = rough(wx, wy, sx, sy, wz)[0][bare]
-        return rgb, np.ones(len(t), bool)
+        return everywhere(rgb)
     return shader
 
 
@@ -204,7 +204,7 @@ def round_tower(model, fr):
         rgb = np.repeat(white[None], len(a), 0) \
             * (0.86 + 0.18 * cloud(turn * r, wz, 0.25))[:, None]
         rgb[bare] = rough(wx, wy, sx, sy, wz)[0][bare]
-        return rgb, np.ones(len(a), bool)
+        return everywhere(rgb)
     add_frustum(model, fr, s, p, r + 0.02, r - 0.01, 0.0, 1.24, STONE, n=24,
                 side_shader=coat)
     for turn in range(0, 360, 60):
@@ -221,7 +221,7 @@ def round_tower(model, fr):
         d = np.hypot(a - s, b - p)
         k = np.where((d / 0.042) % 1.0 < 0.3, 0.72, 1.0) \
             * (0.86 + 0.24 * cloud(a, b, 0.05))
-        return slates * k[:, None], np.ones(len(a), bool)
+        return everywhere(slates * k[:, None])
     add_frustum(model, fr, s, p, 0.415, 0.02, 1.2, 1.6, (150, 142, 134), n=24,
                 side_shader=roof)
     add_frustum(model, fr, s, p, 0.022, 0.015, 1.59, 1.64, (214, 190, 150))

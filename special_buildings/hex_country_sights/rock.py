@@ -7,9 +7,9 @@ import random
 import numpy as np
 
 from tools.threed.building_kit import ground
-from tools.threed.hex_synth import hash_noise01
 from tools.threed.props import fir, plot_of
 from tools.threed.render import Model
+from tools.threed.shaders import everywhere, pixel_noise
 from tools.threed.solids import add_face
 from tools.threed.textures import cloud, weathered, yard
 
@@ -72,7 +72,7 @@ def columns(fr):
         s, p = fr.local(wx, wy)
         t = np.arctan2(p - CENTRE[1], s - CENTRE[0])
         streak = cloud(t, wz * 0.35, 0.07, 1)
-        fleck = hash_noise01(sx.astype(np.uint32), (sy // 2).astype(np.uint32))
+        fleck = pixel_noise(sx, sy // 2)
         n = 0.68 * streak + 0.32 * fleck
         rgb = rock + np.clip((n - 0.52) * 3.4, 0, 1)[:, None] * (lit - rock) \
             + np.clip((0.44 - n) * 3.6, 0, 1)[:, None] * (cleft - rock)
@@ -80,7 +80,7 @@ def columns(fr):
         rubble = scree * (0.55 + 0.4 * cloud(t, wz, 0.12, 4)
                           + 0.45 * fleck)[:, None]
         rgb = rgb * (1 - low[:, None]) + rubble * low[:, None]
-        return rgb, np.ones(len(s), bool)
+        return everywhere(rgb)
     return shader
 
 

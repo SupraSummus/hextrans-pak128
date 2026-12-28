@@ -11,13 +11,13 @@ import numpy as np
 
 from factories.hex_fields.crops import Plants, stand
 from tools.threed.building_kit import add_beam, ground
-from tools.threed.hex_synth import hash_noise01
 from tools.threed.laid import bricks
 from tools.threed.outline import distance
 from tools.threed.plot import gateway, on_wall, sashes
 from tools.threed.props import (
     along, pitched, rect, ring_solid, shrub, tin_shed, turned_frame, wheel)
 from tools.threed.render import GLASS, Model
+from tools.threed.shaders import everywhere, pixel_noise
 from tools.threed.solids import add_block, add_face
 from tools.threed.special_colours import WINDOW
 from tools.threed.textures import cloud, tin
@@ -42,7 +42,7 @@ COTTON = Plants(0.085, (168, 214, 70), (92, 70, 20), (1.05, 0.5, None),
 def fieldwork(wx, wy, sx, sy, wz):
     """The earth under the cotton and the tracks; grass elsewhere."""
     s, p = FARM.local(wx, wy)
-    n = hash_noise01(sx.astype(np.uint32), sy.astype(np.uint32))
+    n = pixel_noise(sx, sy)
     k = cloud(s, p, 0.4)[:, None]
     rgb = (np.array(EARTH, float) * (1 - k) + np.array(DRY, float) * k) \
         * (0.8 + 0.4 * n)[:, None]
@@ -62,7 +62,7 @@ def logs(fr):
         s, p = fr.local(wx, wy)
         k = 0.84 + 0.3 * cloud((s + p) * 0.6, wz * 6, 0.12)
         rgb = np.where((wz / 0.068 % 1.0 < 0.36)[:, None], gap, log)
-        return rgb * k[:, None], np.ones(len(s), bool)
+        return everywhere(rgb * k[:, None])
     return shader
 
 

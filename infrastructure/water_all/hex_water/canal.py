@@ -11,10 +11,10 @@ import numpy as np
 from tools.threed.building_kit import add_beam
 from tools.threed.props import along, shade
 from tools.threed.render import LIT
+from tools.threed.shaders import cell_noise, everywhere
 from tools.threed.solids import Frame, add_block, add_face, add_post, add_solid
 from tools.threed.special_colours import (
     LAMP_WHITE, LAMP_YELLOW, PLAYER, WINDOW)
-from tools.threed.textures import _cells
 from tools.threed.through_stop import Reach, slab, spaced
 
 OWNER = PLAYER[0]
@@ -37,8 +37,8 @@ def boards(fr: Frame):
 
     def shader(wx, wy, sx, sy, wz):
         s, p = fr.local(wx, wy)
-        n = _cells(s / 0.0155, p / 0.0155)
-        return tones[(n * 4.99).astype(int)], np.ones(len(wx), bool)
+        n = cell_noise(s / 0.0155, p / 0.0155)
+        return everywhere(tones[(n * 4.99).astype(int)])
     return shader
 
 
