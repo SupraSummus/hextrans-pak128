@@ -71,7 +71,6 @@ from tools.threed.square_stitch import cell, references
 C, S = math.cos(YAW), math.sin(YAW)
 # Screen px per world unit along the face (horizontal) and up (vertical).
 PX_ALONG = PIXELS_PER_UNIT * C
-PX_UP = PIXELS_PER_UNIT * math.cos(ELEV)
 
 
 class Marks(NamedTuple):

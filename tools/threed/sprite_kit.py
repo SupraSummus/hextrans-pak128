@@ -150,11 +150,11 @@ class Body:
                              (a, p, high)])), colour))
         return out
 
-    def add(self, other: Body, s=0.0, p=0.0, z=0.0) -> None:
+    def add(self, other: Body, s=0.0, p=0.0) -> None:
         """All of `other`, moved."""
-        self.faces += [(pts + (s, p, z), n, c) for pts, n, c in other.faces]
-        self.words += [(word, s + a, p + b, z + c, colour)
-                       for word, a, b, c, colour in other.words]
+        self.faces += [(pts + (s, p, 0.0), n, c) for pts, n, c in other.faces]
+        self.words += [(word, s + a, p + b, z, colour)
+                       for word, a, b, z, colour in other.words]
 
     def solid(self, bottom, top, colour, top_colour=None) -> None:
         """Between two rings of as many points."""

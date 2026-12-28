@@ -128,12 +128,12 @@ def sweep(model: Model, start: int) -> None:
         for q in model.quads[start:]]
 
 
-def whitened(rgb, depth: float = DEEP, light: float = 1.0, snow=ON_WAYS):
-    """The colours `(n, 3)` under `snow`; `light` is what a level face
+def whitened(rgb, depth: float = DEEP, light: float = 1.0):
+    """The colours `(n, 3)` under snow; `light` is what a level face
     gets in the camera they are painted for."""
     k = light * (rgb @ np.array((0.3, 0.59, 0.11))) / 255
     return rgb * (1 - depth) \
-        + snow / light * (0.82 + 0.3 * k)[:, None] * depth
+        + ON_WAYS / light * (0.82 + 0.3 * k)[:, None] * depth
 
 
 def drift(x, y):

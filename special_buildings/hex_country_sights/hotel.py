@@ -99,8 +99,6 @@ def dormers(model, f):
             z = 0.68
             y0, y1 = mid - w, mid + w
             # Cheeks and front under the shallower roof.
-            top = [(low, y0, z), (low, y1, z), (high, y1, slope(high)),
-                   (high, y0, slope(high))]
             for y in (y0, y1):
                 add_face(model, [f.world(low, y, slope(low)),
                                  f.world(low, y, z),

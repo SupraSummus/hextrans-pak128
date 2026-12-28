@@ -55,16 +55,15 @@ def make_slab_emitter(model, path: "StraightPath"):
         return (bx + ox, by + oy, z)
 
     def add_slab(s0, s1, perp0, perp1, z0, z1, color,
-                 dither_keep=1.0, layer="back", shader=None,
-                 sides=True, material=None):
+                 dither_keep=1.0, shader=None, sides=True,
+                 material=None):
         corners = [
             world(s0, perp0, z0), world(s1, perp0, z0),
             world(s1, perp1, z0), world(s0, perp1, z0),
             world(s0, perp0, z1), world(s1, perp0, z1),
             world(s1, perp1, z1), world(s0, perp1, z1),
         ]
-        kw = {"layer": layer, "dither_keep": dither_keep, "shader": shader,
-              "material": material}
+        kw = dict(dither_keep=dither_keep, shader=shader, material=material)
         for shown, face in ((True, (4, 5, 6, 7)), (sides, (0, 1, 5, 4)),
                             (sides, (2, 3, 7, 6)),
                             (sides and not path.skip_cap_b, (1, 2, 6, 5)),
