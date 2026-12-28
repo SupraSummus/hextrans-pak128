@@ -72,16 +72,6 @@ and beside the narrowest roads and in some bends on the kerb.
 Next move: let `-flatmap` in the engine's `simmain.cc` take the value over,
 and look at the lane in the bends there.
 
-**Some ships have their parts in other places than drawn.**
-`Rigoletto` and `Eaglescliffe_Hall` looked flat
-until their houses, boards and funnels stood where pak128 drew them.
-The least alike are now `MV_Balmoral`, `Stoyko_Peev`, `Freya`
-and `Willamette_Chief`.
-Next move: lay the broadside of each over the drawn one
-and move its houses, funnels and masts.
-Neither the light, a railing along the hull
-nor a pale edge round every roof brings them closer: all three were tried.
-
 **The maize of `IND_00_03` is a closed field.**
 pak128 draws it as single stalks on bare soil.
 Next move: a kind of `cityhouses/named.py` that sets stalks in rows.

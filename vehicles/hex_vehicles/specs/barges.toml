@@ -52,7 +52,7 @@ hatches_fore = {at = [26], long = 23, broad = 9, high = 2}
 house = {from = -32, to = -17, wide = 13, tall = 5, every = 3.4}
 house_bridge = {on = "house", from = -28, to = -20, wide = 8, tall = 5, every = 2.6}
 boxes_red = {on = "house", at = [-18.6], apart = 5}
-funnels = {at = [-35], long = 5, broad = 5, high = 19, bands = [[11, 12]], band = "hull", cap = 1}
+funnels = {at = [-35], long = 5, broad = 5, high = 16, bands = [[9, 10]], band = "hull", cap = 1}
 boats = {at = [-39], apart = 14, long = 10}
 masts = {on = "house_bridge", at = [-25], high = 13, arms = [[9, 5]]}
 
@@ -61,8 +61,11 @@ like = "MHz-C273U_Cement_Barge"
 paints = {masts = [20, 30, 44], orange = [170, 108, 14], rose = [140, 74, 78], green = [46, 150, 110]}
 hatches = false
 hatches_fore = false
-containers = {from = -17, to = 11, wide = 14, across = 1, tall = 4.6, tiers = [2, 2, 2], paint = ["orange", "rose", "green", "orange"]}
-containers_fore = {from = 16, to = 38, wide = 13, across = 1, tall = 4.6, tiers = [2, 2], paint = ["orange", "orange", "rose"]}
+containers = {from = -16, to = 1, wide = 14, across = 1, tall = 4.6, tiers = [1], paint = ["rose"]}
+containers_top = {low = 4.6, from = -16, to = 1, wide = 14, across = 1, tall = 4.6, tiers = [1], paint = ["orange"]}
+containers_mid = {from = 1, to = 11, wide = 14, across = 1, tall = 4.6, tiers = [2], paint = ["green"]}
+containers_rose = {from = 14, to = 24, wide = 13, across = 1, tall = 4.6, tiers = [2], paint = ["rose"]}
+containers_fore = {from = 24, to = 34, wide = 13, across = 1, tall = 4.6, tiers = [2], paint = ["orange"]}
 
 [MHz-MT7_Milk_Barge]
 like = "MHz-C273U_Cement_Barge"
