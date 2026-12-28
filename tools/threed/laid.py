@@ -115,6 +115,19 @@ def concrete(fr: Frame, colour):
     return shader
 
 
+def cast(fr: Frame, colour):
+    """Concrete as it came out of its boards: each lift of them a shade of
+    its own between faint joints, and stains running over all."""
+    def shader(wx, wy, sx, sy, wz):
+        s, p = fr.local(wx, wy)
+        one, joints = bond((s + p) / PX, wz / UP, 24, 8)
+        k = 0.97 + 0.05 * one - 0.12 * cloud((s + p) / 2, wz, 5 * PX)
+        k[joints] *= 0.97
+        return everywhere(np.array(colour, float) * (
+            k + 0.03 * (pixel_noise(sx, sy) - 0.5))[:, None])
+    return shader
+
+
 def bond(u, h, wide=2, high=2):
     """The bricks or stones `wide` long in courses `high` of a wall, at `u`
     along it and `h` up: a number from 0 to 1 for each, and the joints."""

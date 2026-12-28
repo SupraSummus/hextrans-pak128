@@ -8,9 +8,8 @@ from typing import Callable
 import numpy as np
 
 from .frame import Frame
-from .laid import ashlar, fieldstone
+from .laid import ashlar, cast, fieldstone
 from .shaders import everywhere
-from .textures import render_coat
 
 RGB = tuple[int, int, int]
 
@@ -20,11 +19,11 @@ class Stone:
     """A `colour`, and what is built of it: a wall in one piece, or one of
     the walls of `laid.py`."""
     colour: RGB
-    laid: Callable = render_coat
+    laid: Callable = cast
 
     @property
     def coursed(self) -> bool:
-        return self.laid is not render_coat
+        return self.laid is not cast
 
     def coat(self, fr: Frame):
         return self.laid(fr, self.colour)
@@ -47,6 +46,8 @@ BRICK = Stone((244, 214, 180), partial(
     ashlar, burnt=((232, 172, 128), 0.25)))
 BLOCKS = Stone((212, 202, 190), ashlar)
 CONCRETE = Stone((225, 225, 226))
+# That of the newest lines.
+PALE_CONCRETE = Stone((255, 255, 254))
 MESH = replace(CONCRETE, laid=grating)
 # The dressed stones of copings, arches and the foot of a pier.
 TRIM: RGB = (212, 211, 194)

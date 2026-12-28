@@ -1165,7 +1165,7 @@ class Rail:
     end: tuple[RGB, RGB] | None = None
 
     def build(self, model, plan, half_w):
-        for side in plan.sides(half_w - 0.015):
+        for side in plan.sides(half_w if self.kerb else half_w - 0.015):
             self.stand(model, side)
 
     def _posts(self, model, side, top):

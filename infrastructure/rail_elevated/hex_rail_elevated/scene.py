@@ -17,7 +17,7 @@ from tools.threed import viaduct as vd
 from tools.threed.building_kit import AMBIENT
 from tools.threed.square_diff import tier_views
 from tools.threed.stonework import (
-    BLOCKS, BRICK, CONCRETE, DARK_RUBBLE, MESH, RUBBLE, TRIM)
+    BLOCKS, BRICK, CONCRETE, DARK_RUBBLE, MESH, PALE_CONCRETE, RUBBLE, TRIM)
 from tools.threed.way_bake import bake_tiers
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -108,7 +108,7 @@ TIERS = {
             CONCRETE, share=0.16, coping=PALE, kerb=PALE),
         panels=vd.SUNK),
     "rail_180_elevated": arches(
-        rp.RAIL_180, CONCRETE, vd.Rail(
+        rp.RAIL_180, PALE_CONCRETE, vd.Rail(
             colour=vd.RAILING, post=vd.STEEL_DARK, kerb=PALE, bars=(0.125,),
             pitch=0.125, kerb_size=(0.075, 0.05)), pier=0.07,
         panels=vd.Panels(0.125, 0.02, MESH)),
