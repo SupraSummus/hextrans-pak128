@@ -67,7 +67,8 @@ import numpy as np
 
 from . import raster
 from .hex_synth import (
-    HEIGHT_STEP_RADII, HEX_ELEV, HexGeom, hash_noise01
+    HEIGHT_STEP_RADII, HEX_ELEV, HexGeom, face_shading, hash_noise01,
+    plane_height,
 )
 from .render_cache import cached
 from .special_colours import put_back
@@ -481,6 +482,9 @@ class HexCamera:
     # tile whose ground it is seen through.  Else it hangs below the
     # image's plane, like a bridge's pillar, and stays on its own tile.
     dug: bool = False
+    # The slope the way of this image climbs, as `hex_synth.face_normal`'s
+    # face: what climbs with it is lit as the ground there (`_as_ground`).
+    slope: tuple | None = None
     lighting: Lighting | None = LIGHTING
 
     def _ground_y(self) -> float:
@@ -534,6 +538,25 @@ def face_shade(normal, ambient: float = HexCamera.ambient,
     """Factor `render` lights a face of this normal by, flat shading;
     a shader that picks the colours the player should see divides it out."""
     return ambient + (1.0 - ambient) * max(0.0, -dot(sun, normal))
+
+
+def _as_ground(camera, ambient: float, n, p):
+    """The share of its light that a surface with the normals `n` at the
+    points `p` gets on `camera.slope`, where the ground is shaded to show
+    its relief (`hex_synth.face_shading`): all that the ground gets if it
+    lies along the slope, none more or less if it is level or a wall."""
+    slope = getattr(camera, "slope", None)
+    if slope is None:
+        return 1.0
+    x, y, z = quad_normal([(x, y, engine_z_per_step(h))
+                           for x, y, h in slope])
+    sun = unit(camera.sun_dir)
+    ours = face_shade((x, y, z), ambient, sun) \
+        / face_shade((0.0, 0.0, 1.0), ambient, sun)
+    ground = face_shading(slope, plane_height(slope, p[:, 0], p[:, 1]))
+    climbs = np.clip((n[:, 0] * x + n[:, 1] * y) * z / (x * x + y * y),
+                     0.0, np.maximum(n[:, 2], 0.0))
+    return 1.0 + (ground / ours - 1.0) * climbs
 
 
 def _sheen(material: Material, n, to_sun):
@@ -611,6 +634,10 @@ class _Samples:
         self.quad = self.raster.nearest[at] // 2
         self.z = self.raster.depth.ravel()[at]
 
+    def points(self) -> np.ndarray:
+        """The world point each sample shows."""
+        return self.raster.blend(self.world, self.at)
+
 
 @cached
 def render(model: Model, camera, layer_filter=None, *, plan_keep=None,
@@ -668,17 +695,22 @@ def _render_flat(model: Model, quads, camera, plan_keep) -> np.ndarray:
     canvas, sun = camera.canvas(), unit(camera.sun_dir)
     verts, corners = model.points(), raster.corners(quads)
     shown = _Samples(quads, verts, corners, canvas, plan_keep)
+    normals = _normals(verts, corners)
     shade = camera.ambient + (1.0 - camera.ambient) * np.maximum(
-        0.0, -_dot3(_normals(verts, corners), sun))
+        0.0, -_dot3(normals, sun))
+    glow = np.array([q[8].glow if q[8] else 0.0 for q in quads])
+    sheen = np.ones(len(quads))
     for i in np.unique(shown.quad):
         q = quads[i]
-        if q[8]:
-            shade[i] = max(shade[i], q[8].glow)
         if _is_polished(q):
-            shade[i] *= _sheen(q[8], unit(np.mean(q[9], axis=0)), -sun)
+            sheen[i] = _sheen(q[8], unit(np.mean(q[9], axis=0)), -sun)
+    quad = shown.quad
+    light = np.maximum(shade[quad] * _as_ground(
+        camera, camera.ambient, normals[quad], shown.points()),
+        glow[quad]) * sheen[quad]
     rgba = np.zeros((canvas.h, canvas.w, 4), dtype=np.uint8)
     rgba[shown.y, shown.x, :3] = put_back(
-        _shown(shown.rgb * shade[shown.quad][:, None]), shown.rgb)
+        _shown(shown.rgb * light[:, None]), shown.rgb)
     rgba[shown.y, shown.x, 3] = 255
     return rgba
 
@@ -906,7 +938,7 @@ def _render_lit(model: Model, quads, camera: HexCamera, plan_keep,
     n = shown.raster.blend(raster.triangles(
         normals.reshape(-1, 3), np.arange(4 * len(quads))), shown.at)
     n = (n / np.sqrt(_dot3(n, n))[:, None]).astype(np.float32)
-    p = shown.raster.blend(shown.world, shown.at).astype(np.float32)
+    p = shown.points().astype(np.float32)
     base = shown.rgb.astype(np.float32)
     g, shine, reflect, f0, glow = np.array(
         [(m.gloss, m.shine, m.reflect, m.f0, m.glow)
@@ -974,6 +1006,7 @@ def _render_lit(model: Model, quads, camera: HexCamera, plan_keep,
     fresnel = f0 + (1.0 - f0) * (m * m) * (m * m) * m
     k = (reflect * fresnel * sky_vis)[:, None]
     base *= sheen[:, None]
+    light *= np.float32(_as_ground(camera, amb, n, p)).reshape(-1, 1)
     shaded = base * np.maximum(light, glow[:, None]) * (1.0 - k) \
         + _sky(mirror[:, 2]) * k \
         + (255.0 * spec * sunlit)[:, None] * sun_rgb
