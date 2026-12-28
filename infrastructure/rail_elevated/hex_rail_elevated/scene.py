@@ -48,7 +48,7 @@ def ballasted(params, parts, half_w=0.485):
     bare = rp.RailCrossSection(replace(params, ballast_bands=(
         rp.BallastBand(0.0, 0.11, 0.6, bed),)))
     return vd.Viaduct(bare, half_w, parts, runs_on=True,
-                      floor=vd.Ballast(bed, params.grain))
+                      floor=vd.Ballast(bed, params.grain, params.swept_w))
 
 
 def steel(params, legs, *more):
