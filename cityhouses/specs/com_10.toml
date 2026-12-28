@@ -397,12 +397,13 @@ stripe = {low = -5, high = -1, paint = "dark", floors = "ground"}
 windows_blind = {right = [9, 41], wide = 12, low = 7, high = 11, paint = "blind", floors = [1]}
 windows_blue = {right = [16, 41], wide = 11, low = 6, high = 11, paint = "blue", floors = [2]}
 windows_right_narrow = {right = [41], wide = 14, low = 0, high = 12, paint = "sky", rim = "cream", panes = 2, posts = "sky_dark", floors = "upper"}
+roof = {kind = "hip", high = 33, eaves = 4, dormers = {right = [18, 29, 40], wide = 9, high = 9, paint = "tan", glass = "iron", inset = 5, rim = "dark", roof = "tan"}}
 
 [COM_10_21.wing]
 like = "house"
-at = [-4.5, 25.5]
+at = [-4.5, 14]
 wide = 25
-deep = 9
+deep = 32
 windows = {front = [7, 16], right = [4.5], left = [4], back = false}
 windows_right = false
 windows_shop = false
@@ -410,14 +411,7 @@ door = {right = [4.5], wide = 5, high = 11, paint = "green", rim = "dark"}
 windows_blind = false
 windows_blue = false
 windows_right_narrow = false
-
-[COM_10_21.eaves]
-at = [-1, -4.5]
-wide = 52
-deep = 51
-high = 0
-on = "house"
-roof = {kind = "hip", high = 33, eaves = 4, dormers = {right = [18, 29, 40], wide = 9, high = 9, paint = "tan", glass = "iron", inset = 5, rim = "dark", roof = "tan"}}
+roof = {kind = "hip", high = 17, eaves = 4, dormers = {front = [8], right = [], wide = 9, high = 6, inset = 5, paint = "tan", glass = "sky"}}
 
 [COM_10_21.facade]
 kind = "body"
@@ -429,15 +423,6 @@ paint = "cream"
 windows_violin = {front = [9.5], wide = 5, low = 35, high = 41, paint = "wood"}
 windows_piano = {front = [7], wide = 8, low = 24, high = 30, paint = "sky"}
 stripe = {low = 0, high = 4, paint = "dark"}
-
-[COM_10_21.eaves_wing]
-kind = "body"
-at = [-4.5, 14]
-wide = 25
-deep = 32
-high = 0
-on = "house"
-roof = {kind = "hip", high = 17, eaves = 4, dormers = {front = [8], wide = 9, high = 6, inset = 5, paint = "tan", glass = "sky"}}
 
 [COM_10_25]
 ground = "cobbles"

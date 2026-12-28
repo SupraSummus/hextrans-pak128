@@ -86,15 +86,6 @@ and `RES_15_14` has no windows in its round tower.
 Next move: windows in a round body, which would serve `RES_15_14`
 and the chimney's letters alike.
 
-**Single pixels of wall show through the roofs.**
-The plane of a roof with eaves runs exactly through the top edge of the wall,
-so rounding chooses which of them a pixel there shows:
-pale dots on the roof of `RES_05_22` or `COM_10_21`.
-Raising the `line` in `bodies.Roof.draw` by 0.05 px was tried
-and should end them,
-but it changes the picture of most buildings.
-Next move: do it with the next change that bakes all of them anyway.
-
 **Some landmarks still paint their walls by hand.**
 Eight draw them with the words of the city houses (`tools/threed/words.py`),
 `RADIO_TOWER_0`, `SMALL_MANOR`, `HOUSE_RUINS_0`, the churches
