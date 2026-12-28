@@ -63,7 +63,7 @@ BRIDGES = (
          br.wall(0.1, 0.38, CONCRETE),
          bow=vd.Bow(0.42, CONCRETE.colour),
          floor=vd.Ballast((176, 176, 172), rp.GRAINS[rp.GRAVEL][0])),
-    slab("road_090_bridge", rp.ROAD_090, 0.43, rp.GUARD_RAIL,
+    slab("road_090_bridge", rp.ROAD_090, 0.43, rp.SLIM_RAIL,
          rows(0.11, 0.11, cut=0.04),
          ramp=(vd.Abutment(CONCRETE),)),
     slab("highway_110_bridge", rp.HIGHWAY_110, 0.485, rp.GUARD_RAIL,

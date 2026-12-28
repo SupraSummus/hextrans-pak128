@@ -561,8 +561,9 @@ class Arcade:
         length, stone = side.length, self.stone.coat(fr)
         if side.end:
             return stone
-        # The arch as a polyline, for the distance to it.
-        ts = np.linspace(0.0, 1.0, 97)
+        # The arch as points, for the distance to it: many, as it springs
+        # up steeply.
+        ts = np.linspace(0.0, 1.0, 385)
         curve = np.array([(t * length, soffit(t)) for t in ts])
         ring, w = np.array(TRIM, float), self.ring_w
         pier = plan.pier * length
@@ -572,11 +573,13 @@ class Arcade:
                                   + (z[:, None] - curve[:, 1]) ** 2, axis=1))
 
         def spandrels(x, y, z):
-            """One on either side of a pier, along the arch."""
+            """One on either side of a pier, along the arch for a third of
+            its span: over the crown the wall is too low for one."""
             s, _ = fr.local(x, y)
             off = (s - pier + length / 2) % length - length / 2
-            top, arch = -0.06 - z, over_arch(s, z) - 0.08
-            near = np.abs(off) - 0.75 * self.pier
+            top = np.minimum(-0.055 - z, length / 3 - np.abs(off))
+            arch = over_arch(s, z) - 0.07
+            near = np.abs(off) - 0.65 * self.pier
             yield (top, np.where(off > 0, near, 1.0)), \
                 (arch, np.where(off > 0, 1.0, near))
 
@@ -1170,7 +1173,8 @@ class Rail:
         ts = side.nodes(self.pitch)
         for t0, t1 in zip(ts, ts[1:]):
             m = side.point((t0 + t1) / 2)
-            beam(model, (*m, 0.0), (*m, top), self.half * 0.9, self.post,
+            foot = self.kerb_size[1] if self.kerb else 0.0
+            beam(model, (*m, foot), (*m, top), self.half * 0.9, self.post,
                  side.layer((t0 + t1) / 2))
 
     def stand(self, model, side):
@@ -1203,11 +1207,12 @@ class Rail:
 
 @dataclass(frozen=True)
 class GuardRail(Rail):
-    """A guard rail of sheet steel, two ridges between the heights
+    """A guard rail of sheet steel, so many `ridges` between the heights
     `sheet`, before its posts: they stand on the side away from the way,
     so the sheet hides those beyond the way but for their feet.  A dead
     end has `bars` in the colours of `end`."""
     sheet: tuple[float, float] = (0.028, 0.08)
+    ridges: int = 2
 
     def stand(self, model, side):
         if side.end:
@@ -1219,11 +1224,11 @@ class GuardRail(Rail):
         self._sheet(model, side)
 
     def _sheet(self, model, side):
-        lo, hi = self.sheet
+        (lo, hi), ridges = self.sheet, self.ridges
         table = np.array((PLAYER[0][2], PLAYER[0][4]), float)
 
         def shader(wx, wy, sx, sy, wz):
-            k = np.floor((wz - lo) / (hi - lo) * 4).astype(int)
+            k = np.floor((wz - lo) / (hi - lo) * 2 * ridges).astype(int)
             return everywhere(table[k % 2])
         nodes = side.nodes(0.09) if side.curved else [0.0, 1.0]
         for t0, t1 in zip(nodes, nodes[1:]):

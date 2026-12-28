@@ -40,7 +40,7 @@ TIERS = {
     "road_090_elevated": vd.Viaduct(road(rp.ROAD_090), 0.43, (
         vd.Slab(0.09, CONCRETE),
         vd.Pier((0.1, 0.11), STONE, cut=0.04),
-        rp.GUARD_RAIL)),
+        rp.SLIM_RAIL)),
     "highway_110_elevated": vd.Viaduct(road(rp.HIGHWAY_110), 0.485, (
         vd.Slab(0.09, CONCRETE),
         vd.Pier((0.055, 0.0), STONE, (-0.35, 0.0, 0.35), round_=True),
