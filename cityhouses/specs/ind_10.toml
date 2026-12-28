@@ -83,7 +83,7 @@ scrap = {at = [-15, 9], wide = 20, deep = 11, high = 9, n = 14, paints = ["red",
 scrap_blue = {like = "scrap", at = [-16, -5], foot = 5, wide = 17, deep = 8, high = 7, paints = ["blue", "blue", "red", "blue"]}
 scrap_back = {like = "scrap", at = [12, -25], wide = 20, deep = 6, high = 5, n = 9}
 girder = {kind = "beam", at = [6, 18], wide = 20, deep = 1.5, foot = 2, high = 2, paint = "slabs"}
-lamps = {at = [[-30, 29], [29, -29], [-29, -30]], high = 15}
+lamps = {at = [[-30, 29], [29, -29], [-29, -30]], high = 15, shade = "enamel"}
 car = {at = [22, 22], facing = "right", paint = "orange"}
 car_back = {at = [22, -26], facing = "right", paint = "orange"}
 stacks = {kind = "block", at = [[-28, -20], [-28, -9], [-28, 2]], wide = 4, deep = 9, high = 17, laid = "boards", paint = "soot"}

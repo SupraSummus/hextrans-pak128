@@ -477,7 +477,7 @@ roof = {kind = "hip", high = 6, paint = "tiles"}
 ground = "cobbles"
 tree = {at = [-26, 19], high = 34}
 car = {at = [27, -21], paint = [230, 150, 20]}
-lamps = {at = [[-6, 31], [10, 31], [29, -5]], high = 13}
+lamps = {at = [[-6, 31], [10, 31], [29, -5]], high = 13, shade = "enamel"}
 steps = {at = [-2, 30], wide = 8, deep = 6, high = 7, paint = "stone"}
 porch_side = {like = "porch", at = [22, -18], wide = 7, deep = 16, posts = 2}
 palings = {at = [30.5, 28], foot = 7, ends = [[30.5, -8, -7]], high = 6, paint = "gold"}

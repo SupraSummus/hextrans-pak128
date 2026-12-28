@@ -443,7 +443,7 @@ balconies = {front = 1, wide = 14}
 [COM_05_13]
 ground = "cobbles"
 flowers = {kind = "bush", at = [[-22, 20], [20, 22]], high = 7, paint = "red"}
-lamps = {at = [[-21, 27], [26, 20]], high = 11}
+lamps = {at = [[-21, 27], [26, 20]], high = 11, shade = "enamel"}
 tree = {at = [-13, -19], high = 54}
 
 [COM_05_13.paints]

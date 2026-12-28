@@ -742,7 +742,7 @@ roof = {kind = "hip", slope = [[12, 24], [16.5, 27]], eaves = 0, laid = "sheets"
 
 [COM_00_17]
 ground = "cobbles"
-lamps = {at = [[25, -24], [25, 24]], high = 11}
+lamps = {at = [[25, -24], [25, 24]], high = 11, shade = "enamel"}
 
 [COM_00_17.paints]
 cobbles = [110, 110, 110]
