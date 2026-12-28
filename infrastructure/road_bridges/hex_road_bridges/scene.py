@@ -32,13 +32,14 @@ def trestle(name, half_w=0.235, depth=0.065):
                      pillar=(vd.Trestle(),))
 
 
-def slab(name, params, half_w, edge, piers, end=None, floor=None, bow=None):
-    """A slab on piers, or at its ends on `end`, with a `bow` over a high
-    span."""
+def slab(name, params, half_w, edge, piers, start=None, ramp=None, floor=None,
+         bow=None):
+    """A slab on piers, or on what its `start` and `ramp` stand on instead,
+    with a `bow` over a high span."""
     deck = vd.Viaduct(elevated.road(params), half_w,
                       (vd.Slab(0.09, CONCRETE.colour), edge), floor)
-    end = deck.plus(*(end or piers))
-    return br.Bridge(name, span=deck, start=end, ramp=end, pillar=piers,
+    return br.Bridge(name, span=deck, start=deck.plus(*(start or piers)),
+                     ramp=deck.plus(*(ramp or start or piers)), pillar=piers,
                      high=bow and deck.plus(bow))
 
 
@@ -63,10 +64,11 @@ BRIDGES = (
          bow=vd.Bow(0.42, CONCRETE.colour),
          floor=vd.Ballast((176, 176, 172), rp.GRAINS[rp.GRAVEL][0])),
     slab("road_090_bridge", rp.ROAD_090, 0.43, rp.GUARD_RAIL,
-         rows(0.11, 0.11, cut=0.04), (vd.Abutment(0.43, CONCRETE),)),
+         rows(0.11, 0.11, cut=0.04),
+         ramp=(vd.Abutment(CONCRETE),)),
     slab("highway_110_bridge", rp.HIGHWAY_110, 0.485, rp.GUARD_RAIL,
          rows(0.075, 0.0, -0.35, 0.0, 0.35, round_=True),
-         (vd.Abutment(0.48, CONCRETE),)),
+         (vd.Abutment(CONCRETE),)),
     slab("highway_130_bridge", rp.HIGHWAY_130, 0.485, rp.GUARD_RAIL,
          (vd.Pier((0.1, 0.12), WHITE_CONCRETE, (-0.3, 0.3), cut=0.04),)),
     slab("highway_200_bridge", rp.HIGHWAY_200, 0.485, elevated.NOISE_WALL,

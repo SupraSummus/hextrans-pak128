@@ -183,12 +183,13 @@ class Plan:
         """The middles of bents `half` long either way, a whole number to
         the tile about `apart` along it, one where the pier stands; none
         where the deck is `LOWEST` over the ground or less."""
-        (pier,), length = self.piers(half), 2 * self.reach
+        (pier, *other), length = self.piers(half), 2 * self.reach
         n = max(1, round(length / apart))
         foot, _ = self.axis.local(*pier.origin)
         at = [Frame(self.axis.u, self.axis.world(
             (foot - k * length / n + self.reach) % length - self.reach,
             0.0, 0.0)[:2]) for k in range(n)]
+        at += [Frame(self.axis.u, fr.origin) for fr in other]
         return [fr for fr in at if self.ground_at(*fr.origin) <= -LOWEST]
 
     def within(self, fr: Frame, line) -> list:
@@ -394,6 +395,11 @@ class Part(Protocol):
     def build(self, model: Model, plan: Plan, half_w: float) -> None: ...
 
 
+# How far the walls reach over the edge of the deck, so that no pixel
+# between the two stays open.
+LAP = 0.006
+
+
 @dataclass(frozen=True)
 class Slab:
     """The edge of the deck, `depth` high."""
@@ -402,8 +408,65 @@ class Slab:
 
     def build(self, model, plan, half_w):
         for side in plan.sides(half_w):
-            strip(model, side, -self.depth, 0.006, self.colour,
+            strip(model, side, -self.depth, LAP, self.colour,
                   shader=lambda fr: render_coat(fr, self.colour))
+
+
+def sunk(wall, edges):
+    """`wall` with panels let into it.  `edges(x, y, z)` gives, for
+    each panel, how far a point lies in from each of its edges, those
+    that catch the light last."""
+    def shader(wx, wy, sx, sy, wz):
+        rgb, keep = wall(wx, wy, sx, sy, wz)
+        for dark, light in edges(wx, wy, wz):
+            dark, light = (np.minimum.reduce(e) for e in (dark, light))
+            rim = np.minimum(dark, light)
+            rgb = np.where(((rim > 0) & (rim < 0.018))[:, None],
+                           rgb * np.where(dark < light, 0.4, 1.35)[:, None],
+                           rgb)
+        return rgb, keep
+    shader.wants_z = True
+    return shader
+
+
+@dataclass(frozen=True)
+class Panels:
+    """What a wall is divided into, one every `pitch` between ribs `rib`
+    either way: sunk into it, or filled flush with another stone, `of`."""
+    pitch: float
+    rib: float
+    of: Stone | None = None
+
+    def let(self, wall, fr: Frame, edges):
+        """`wall` with panels where `edges` says, as in `sunk`."""
+        if not self.of:
+            return sunk(wall, edges)
+        fill = self.of.coat(fr)
+
+        def shader(wx, wy, sx, sy, wz):
+            rgb, keep = wall(wx, wy, sx, sy, wz)
+            other, _ = fill(wx, wy, sx, sy, wz)
+            for dark, light in edges(wx, wy, wz):
+                inside = np.minimum.reduce((*dark, *light)) > 0
+                rgb = np.where(inside[:, None], other, rgb)
+            return rgb, keep
+        shader.wants_z = True
+        return shader
+
+    def bays(self, fr: Frame, length: float, plan):
+        """`edges` of a row along a wall `length` long from the ground up
+        to the deck."""
+        bay = length / max(1, round(length / self.pitch))
+
+        def edges(x, y, z):
+            s, _ = fr.local(x, y)
+            foot = z - plan.ground_at(x, y) - 0.05
+            yield (-0.06 - z, s % bay - self.rib), \
+                (foot, bay - self.rib - s % bay)
+        return edges
+
+
+SUNK = Panels(1 / 3, 0.085)
 
 
 @dataclass(frozen=True)
@@ -411,8 +474,8 @@ class Arcade:
     """One arch to a side, from pier to pier (`Plan.pier`), which are
     `pier` long either side of their middle: a wall of `stone` down from
     the deck.  Masonry stands on a plinth and has a ring of dressed stones
-    round the arch; concrete has a panel let into each spandrel.  The wall
-    that closes a dead end is a pier: two feet `leg` wide, which are of
+    round the arch; concrete has one of its `panels` in each spandrel.  The
+    wall that closes a dead end is a pier: two feet `leg` wide, which are of
     `feet` if not of the same stone, and open between them unless `closed`
     by a wall a little behind."""
     stone: Stone
@@ -423,6 +486,7 @@ class Arcade:
     leg: float = 0.25
     feet: Stone | None = None
     closed: bool = False
+    panels: Panels | None = None
 
     def build(self, model, plan, half_w):
         spring = plan.ground + self.foot
@@ -469,7 +533,7 @@ class Arcade:
 
     def _wall(self, model, side, soffit, spring, plan):
         if soffit is None:
-            strip(model, side, spring - self.foot, 0.0, self.stone.colour,
+            strip(model, side, spring - self.foot, LAP, self.stone.colour,
                   shader=self.stone.coat)
             return
         cuts = self._cuts(side, soffit)
@@ -480,7 +544,7 @@ class Arcade:
             add_face(model, [
                 fr.world(a, 0.0, soffit(t0 + eps)),
                 fr.world(b, 0.0, soffit(t1 - eps)),
-                fr.world(b, 0.0, 0.0), fr.world(a, 0.0, 0.0)],
+                fr.world(b, 0.0, LAP), fr.world(a, 0.0, LAP)],
                 self.stone.colour, shader=self._coat(fr, side, soffit, plan),
                 outward=np.array(fr.world((a + b) / 2, 1.0, 0.0)))
 
@@ -503,28 +567,29 @@ class Arcade:
         ts = np.linspace(0.0, 1.0, 97)
         curve = np.array([(t * length, soffit(t)) for t in ts])
         ring, w = np.array(TRIM, float), self.ring_w
-        base, sunk = np.array(self.stone.colour, float), not self.stone.coursed
         pier = plan.pier * length
+
+        def over_arch(s, z):
+            return np.sqrt(np.min((s[:, None] - curve[:, 0]) ** 2
+                                  + (z[:, None] - curve[:, 1]) ** 2, axis=1))
+
+        def spandrels(x, y, z):
+            """One on either side of a pier, along the arch."""
+            s, _ = fr.local(x, y)
+            off = (s - pier + length / 2) % length - length / 2
+            top, arch = -0.06 - z, over_arch(s, z) - 0.08
+            near = np.abs(off) - 0.75 * self.pier
+            yield (top, np.where(off > 0, near, 1.0)), \
+                (arch, np.where(off > 0, 1.0, near))
+
+        if self.panels:
+            return self.panels.let(stone, fr, spandrels)
 
         def shader(wx, wy, sx, sy, wz):
             rgb, keep = stone(wx, wy, sx, sy, wz)
             s, _ = fr.local(wx, wy)
-            near = np.sqrt(np.min((s[:, None] - curve[:, 0]) ** 2
-                                  + (wz[:, None] - curve[:, 1]) ** 2, axis=1))
-            if not sunk:
-                stones = ring * (0.94 + 0.1 * ws.pixel_noise(sx, sy, 3)
-                                 )[:, None]
-                return np.where((near < w)[:, None], stones, rgb), keep
-            # In from the arch, the deck and the middle of the pier.
-            off = np.abs((s - pier + length / 2) % length - length / 2)
-            inside = np.minimum(np.minimum(near - 0.06, -0.06 - wz),
-                                off - 0.75 * self.pier)
-            low = near - 0.06 < np.minimum(-0.06 - wz,
-                                           off - 0.75 * self.pier)
-            edge = np.where(low, 1.15, 0.4)[:, None]
-            rgb = np.where((inside > 0)[:, None], base * 0.68, rgb)
-            return np.where((np.abs(inside - 0.01) < 0.014)[:, None],
-                            base * edge, rgb), keep
+            stones = ring * (0.94 + 0.1 * ws.pixel_noise(sx, sy, 3))[:, None]
+            return np.where((over_arch(s, wz) < w)[:, None], stones, rgb), keep
         shader.wants_z = True
         return shader
 
@@ -635,15 +700,28 @@ class Towers:
 
 @dataclass(frozen=True)
 class Abutment:
-    """A solid between the ground and the deck, `half_w` either side, on a
-    plinth with a band of dressed stone if it is of masonry."""
-    half_w: float
+    """A solid between the ground and the deck, on a plinth with a band of
+    dressed stone if it is of masonry, with `panels` in its sides, and one
+    from post to post in the wall across the way if they are filled."""
     stone: Stone
+    panels: Panels | None = None
 
     def build(self, model, plan, half_w):
-        add_block(model, plan.axis, -plan.reach, plan.reach, -self.half_w,
-                  self.half_w, plan.ground, -0.01, self.stone.colour,
-                  side_shader=self._coat(plan))
+        r, w, wall = plan.reach, half_w, self._coat(plan)
+        corners = [(-r, -w), (r, -w), (r, w), (-r, w)]
+        for a, b in zip(corners, corners[1:] + corners[:1]):
+            (ax, ay, _), (bx, by, _) = (plan.axis.world(*q, 0.0)
+                                        for q in (a, b))
+            fr = Frame((bx - ax, by - ay), origin=(ax, ay))
+            length, panels, shader = math.dist(a, b), self.panels, wall
+            if panels and a[0] == b[0]:
+                panels = panels.of and replace(panels, pitch=length, rib=0.1)
+            if panels:
+                shader = panels.let(wall, fr, panels.bays(fr, length, plan))
+            add_face(model, [fr.world(s, 0.0, z) for s, z in (
+                (0.0, plan.ground), (length, plan.ground),
+                (length, LAP), (0.0, LAP))], self.stone.colour,
+                shader=shader, outward=plan.axis.world(0.0, 0.0, 0.0))
 
     def _coat(self, plan):
         wall, foot = (s.coat(plan.axis) for s in (self.stone, PLINTH))
@@ -989,12 +1067,15 @@ class Knees:
         for side in plan.sides(half_w):
             if side.length < 2.5 * self.reach:
                 continue
-            f = self.reach / side.length
-            for foot, head in ((plan.pier, plan.pier + f),
-                               (1.0 - plan.pier, 1.0 - plan.pier - f)):
-                lattice_strip(model, (*side.point(foot), -self.depth),
-                              (*side.point(head), -0.02), 0.12, 0.13, 0.012,
-                              self.colour, "back")
+            f, (first, _) = self.reach / side.length, \
+                plan.onward(side, [0.0, 1.0])
+            for foot in (abs(p - first) for p in plan.lie.piers):
+                for head in (foot - f, foot + f):
+                    if not 0.0 <= head <= 1.0:
+                        continue
+                    lattice_strip(model, (*side.point(foot), -self.depth),
+                                  (*side.point(head), -0.02), 0.12, 0.13,
+                                  0.012, self.colour, "back")
 
 
 # Cast iron and its ornaments, as dark as pak128 has them on either side of

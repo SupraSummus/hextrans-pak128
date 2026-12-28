@@ -577,7 +577,7 @@ class _Builder:
                            "front" if near else "back")
             self.fill([(rim[-1][0], p.face_top_z - PORCH[1])], ring)
         else:
-            self.fill(steps, ring, self.sunk(self.wall, self._spandrels)
+            self.fill(steps, ring, vd.sunk(self.wall, self._spandrels)
                       if p.panels else None)
         # Beyond the daylight there is nothing to see.
         dark = max(back, self.face_y - p.porch - DARK_WITHIN)
@@ -615,23 +615,6 @@ class _Builder:
                  ((x0, top), (x1, top), (x1, b1), (x0, b0))],
                 (0, 0, 0), "front", shader=self.hung(wall or self.wall, top))
 
-    @staticmethod
-    def sunk(wall, edges):
-        """`wall` with panels let into it.  `edges(x, y, z)` gives, for
-        each panel, how far a point lies in from each of its edges, those
-        that catch the light last."""
-        def shader(wx, wy, sx, sy, wz):
-            rgb, keep = wall(wx, wy, sx, sy, wz)
-            for dark, light in edges(wx, wy, wz):
-                dark, light = (np.minimum.reduce(e) for e in (dark, light))
-                rim = np.minimum(dark, light)
-                rgb = np.where(((rim > 0) & (rim < 0.018))[:, None],
-                               rgb * np.where(dark < light, 0.4, 1.2)[:, None],
-                               rgb)
-            return rgb, keep
-        shader.wants_z = True
-        return shader
-
     def _spandrels(self, x, y, z):
         """One over either haunch of the arch, along its curve."""
         p = self.p
@@ -655,7 +638,7 @@ class _Builder:
         if not self.p.parapet:
             return self.hung(self.wall, self.roof_z)
         if self.p.panels:
-            return self.sunk(self.wall, self._flanks)
+            return vd.sunk(self.wall, self._flanks)
         if not self.p.stone.coursed:
             return self.wall
         foot = vd.scaled(PLINTH.coat(self.frame), WALL_GAIN)

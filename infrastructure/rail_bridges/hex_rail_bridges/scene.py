@@ -59,14 +59,14 @@ def concrete(speed):
                      start=end, ramp=end, pillar=(pier,))
 
 
-def frames(speed, *more, span=()):
+def frames(speed, *more, hangs=True):
     """The deck of the elevated track between lattice girders, on legs of
-    lattice."""
+    lattice at its ends and, unless it `hangs` between them, on every tile."""
     tier = ELEVATED[f"rail_{speed}_elevated"]
     legs = vd.Towers(0.355, 0.13, STEEL, pitch=0.3, member=0.014)
     deck = replace(tier, parts=(vd.Slab(0.03, STEEL), *more))
     end = deck.plus(legs)
-    return br.Bridge(f"rail_{speed}_bridge", span=deck.plus(*span),
+    return br.Bridge(f"rail_{speed}_bridge", span=deck if hangs else end,
                      start=end, ramp=end, pillar=(legs,))
 
 
@@ -89,8 +89,8 @@ BRIDGES = (
                         tied=True),)),
     *(br.arches(f"rail_{v}_bridge", ELEVATED[f"rail_{v}_elevated"])
       for v in (120, 140, 160, 180)),
-    frames(200, replace(PARAPET, top=0.13),
-           span=(vd.Knees(0.3, 0.4, STEEL),)),
+    frames(200, replace(PARAPET, top=0.13), vd.Knees(0.3, 0.4, STEEL),
+           hangs=False),
     frames(240, *ELEVATED["rail_240_elevated"].parts[-2:]),
     *map(concrete, (280, 320, 400)),
 )
