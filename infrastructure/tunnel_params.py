@@ -62,7 +62,7 @@ from tools.threed.snow import ON_WAYS, drift, snowed, whitened
 from tools.threed.solids import Frame, add_block, add_face, add_post
 from tools.threed.square_diff import View
 from tools.threed.stonework import (
-    BRICK, CONCRETE, DARK_RUBBLE, PLINTH, RUBBLE, TRIM, Stone)
+    BRICK, CONCRETE, DARK_RUBBLE, PALE_CONCRETE, PLINTH, RUBBLE, TRIM, Stone)
 from tools.threed.way import HEX_TILE_RADIUS
 from tools.threed.viaduct import shade
 from tools.threed.way_bake import WINTER
@@ -78,6 +78,8 @@ ROOF_COBBLE: RGB = (138, 146, 128)
 ROOF_SLATE: RGB = (108, 111, 110)
 SANDSTONE: RGB = (206, 198, 170)
 PLATE, INK = (250, 250, 250), (150, 150, 156)
+# The copings of pale concrete.
+PALE = (246, 246, 244)
 # pak128 has two concretes: the pale one of rail_180 and of rail_240 on, and
 # this one of the other portals.
 GREY_CONCRETE = replace(CONCRETE, colour=(202, 202, 205))
@@ -232,7 +234,7 @@ RAIL_160_TUNNEL = TunnelParams(
 RAIL_180_TUNNEL = TunnelParams(
     name="rail_180_tunnel",
     way=rail.RailCrossSection(rail.RAIL_180),
-    stone=CONCRETE,
+    stone=PALE_CONCRETE, coping=PALE,
     face_half_w=0.492, opening_half_w=0.172,
     face_top_z=0.477, opening_top_z=0.38,
     face_out=0.4, coping_depth=0.2, porch=0.12, wing_step=0.4,
@@ -253,7 +255,7 @@ RAIL_200_TUNNEL = TunnelParams(
 RAIL_240_TUNNEL = TunnelParams(
     name="rail_240_tunnel",
     way=rail.RailCrossSection(rail.RAIL_240),
-    stone=CONCRETE,
+    stone=PALE_CONCRETE, coping=PALE,
     face_half_w=0.5, opening_half_w=0.24,
     face_top_z=0.48, opening_top_z=0.39,
     face_out=0.95, coping_depth=0.25, porch=0.13,
@@ -393,6 +395,7 @@ COPING_H = 0.03
 OVERHANG = 0.012     # of a coping
 PORCH = (0.05, 0.03)  # width of a porch's pilasters, height of its lintel
 DARK_WITHIN = 0.8    # the daylight ends this far behind the opening
+DUSK_WITHIN = 0.4    # and most of it on the walls so far
 CURVE_PIECES = 48    # a multiple of 4, so a box has its corners
 GROUND_REACH = 2.0   # the ground drawn past the tile, enough to hide all
 LIFT = 2e-4          # keeps a surface clear of the one it lies on
@@ -590,7 +593,7 @@ class _Builder:
         low = min(p.opening_top_z, self.roof_z - 0.02, self.ramp.top - 0.02)
         end = _curve(p.opening_half_w, low, oval=p.tube)
         self.strip(face(opening, p.porch), at(dark, end),
-                   vd.scaled(self.wall, 1.1 if p.tube else 0.55), "back")
+                   self.wall if p.tube else self.dusky(self.wall), "back")
         self.strip(at(dark, end), at(dark, [(x, 0.0) for x, _ in end]),
                    _speckle((0, 0, 0), 0), "back")
         if p.tube:
@@ -736,6 +739,16 @@ class _Builder:
             if q[5] == "back" else w
             for q, w in zip(self.model.quads, out.quads)]
         return out
+
+    def dusky(self, wall):
+        """The `wall` of an opening: it loses the daylight sooner than the
+        way does."""
+        def shader(wx, wy, *rest):
+            rgb, keep = wall(wx, wy, *rest)
+            behind = self.face_y - self.p.porch - wy
+            return rgb * np.clip(
+                0.75 * (1 - behind / DUSK_WITHIN), 0.3, 1)[:, None], keep
+        return shader
 
     def darken(self) -> None:
         """Let the daylight end behind the opening."""
