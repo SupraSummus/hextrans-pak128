@@ -32,7 +32,7 @@ from tools.threed.building_kit import AMBIENT
 from tools.threed.crossing import bake
 from tools.threed.old_sheets import REPO
 from tools.threed.render import LIT, HexCamera, Model
-from tools.threed.solids import Frame, add_block
+from tools.threed.solids import Frame, add_block, add_post
 from tools.threed.special_colours import LAMP_GREEN, LAMP_RED, PLAYER
 from tools.threed.square_diff import View
 
@@ -202,10 +202,10 @@ def lattice(fr: Frame, half: float):
 def tower(m: Model, fr: Frame, layer: str) -> None:
     """A tower at the origin of `fr`, which looks away from the canal."""
     t = TOWER
-    add_block(m, fr, -t, t, -t, t, 0.05, TOP, WHITE_STEEL, layer,
-              side_shader=lattice(fr, t))
-    add_block(m, fr, -t, t, -t, t, TOP, TOP + 0.03, CAP, layer)
-    add_block(m, fr, -t, t, -t, t, 0.0, 0.05, FOOT, layer)
+    add_post(m, fr, 0.0, 0.0, t, 0.05, TOP, WHITE_STEEL, layer,
+             side_shader=lattice(fr, t))
+    add_post(m, fr, 0.0, 0.0, t, TOP, TOP + 0.03, CAP, layer)
+    add_post(m, fr, 0.0, 0.0, t, 0.0, 0.05, FOOT, layer)
     # Hazard stripes for the boats, on the side over the water.
     for k in range(6):
         add_block(m, fr, -t - 0.012, -t, -0.02, 0.02, 0.02 * k,

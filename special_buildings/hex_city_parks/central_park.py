@@ -17,7 +17,7 @@ from tools.threed.plot import fence, limb
 from tools.threed.props import (
     along, fir, person, pitched, plot_of, shade, shrub)
 from tools.threed.render import Model
-from tools.threed.solids import add_block
+from tools.threed.solids import add_block, add_post
 from tools.threed.textures import render_coat, yard
 from tools.threed.trees import MOUND, forked, poplar, tree
 
@@ -161,8 +161,7 @@ def furniture(model):
     add_block(model, FR, 0.08, 0.22, 3.17, 3.31, 0.16, 0.18, shade(blue, 0.75))
     for s, p in LAMPS:
         limb(model, FR, [(s, p, 0.0), (s, p, 0.2)], 0.016, (40, 42, 44))
-        add_block(model, FR, s - 0.013, s + 0.013, p - 0.013, p + 0.013, 0.2,
-                  0.23, (255, 240, 110))
+        add_post(model, FR, s, p, 0.013, 0.2, 0.23, (255, 240, 110))
     fence(model, FR, [(0.4, -3.06), (1.18, -3.03)], (190, 192, 190), h=0.06,
           step=0.04)
     for k, (s, p) in enumerate(((0.32, -2.81), (-0.93, 1.1), (-0.88, 1.15),

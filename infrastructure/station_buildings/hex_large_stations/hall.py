@@ -15,7 +15,7 @@ from tools.threed.props import (
     along, bench, flat_block, leafy, motorcar, person, plot_of, rect,
     ring_solid, shrub, walls_of)
 from tools.threed.render import GLASS, Material, Model
-from tools.threed.solids import add_block, add_face, add_frustum
+from tools.threed.solids import add_block, add_face, add_frustum, add_post
 from tools.threed.special_colours import WINDOW, WINDOW_LILAC
 from tools.threed.textures import (
     curtain, glazing, render_coat, stripes, trail, yard)
@@ -73,10 +73,8 @@ def drum(model):
 
 
 def skylight(model, s, p, z):
-    add_block(model, FR, s - 0.05, s + 0.05, p - 0.05, p + 0.05, z, z + 0.02,
-              (120, 150, 152))
-    add_block(model, FR, s - 0.025, s + 0.025, p - 0.025, p + 0.025, z + 0.02,
-              z + 0.024, (214, 220, 220))
+    add_post(model, FR, s, p, 0.05, z, z + 0.02, (120, 150, 152))
+    add_post(model, FR, s, p, 0.025, z + 0.02, z + 0.024, (214, 220, 220))
 
 
 def shops(model):
@@ -105,8 +103,7 @@ def shops(model):
                      FR, (240, 150, 70), (90, 150, 90), pitch=0.05))
         for k in range(4):
             s, p = 0.55 + 0.12 * k, wall + 0.85 * out
-            add_block(model, FR, s - 0.02, s + 0.02, p - 0.02, p + 0.02, 0.0,
-                      0.05, (60, 50, 46))
+            add_post(model, FR, s, p, 0.02, 0.0, 0.05, (60, 50, 46))
             shrub(model, FR, s, p, 0.035, colour=(70, 96, 60))
     # The badge on the roof's edge, the pylon at the corner.
     f = along(FR, 0.42, p1 + 0.01, 90)

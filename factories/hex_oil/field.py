@@ -12,7 +12,8 @@ from tools.threed.plot import pipe
 from tools.threed.props import along, lying_tank, plot_of, shade, street_lamp
 from tools.threed.render import Model
 from tools.threed.shaders import speckle_shader
-from tools.threed.solids import add_block, add_face, add_frustum, add_solid
+from tools.threed.solids import (
+    add_block, add_face, add_frustum, add_post, add_solid)
 from tools.threed.special_colours import LAMP_WHITE, LAMP_YELLOW
 from tools.threed.textures import weathered, yard
 
@@ -116,8 +117,7 @@ def well_mast(model, p):
     """A yellow mast on the edge of the field, two raking legs behind it
     and a winch drum at its head."""
     s, z, top = 0.27, FLOOR, 2.04
-    add_block(model, FR, s - 0.025, s + 0.025, p - 0.025, p + 0.025, z, top,
-              PAINT)
+    add_post(model, FR, s, p, 0.025, z, top, PAINT)
     add_block(model, FR, s - 0.025, s + 0.025, p - 0.045, p - 0.025, z, top,
               (130, 130, 124))
     head = (s - 0.02, p, top - 0.04)

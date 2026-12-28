@@ -12,7 +12,7 @@ from tools.threed.props import (
     lying_tank, motorcar, rect, ring_solid, text_width, truck, turned_frame)
 from tools.threed.render import Model
 from tools.threed.shaders import speckle_shader
-from tools.threed.solids import add_block, add_frustum
+from tools.threed.solids import add_block, add_frustum, add_post
 from tools.threed.special_colours import LAMP_YELLOW, WINDOW_BLUE
 from tools.threed.textures import render_coat, weathered, yard
 from tools.threed.trees import SPINDLE, tree
@@ -205,12 +205,10 @@ def price_board(model):
 
 def tall_lamp(model, s, p, ds, dp):
     white = (244, 244, 244)
-    add_block(model, FR, s - 0.07, s + 0.07, p - 0.07, p + 0.07, 0.0, 0.045,
-              (92, 96, 92))
+    add_post(model, FR, s, p, 0.07, 0.0, 0.045, (92, 96, 92))
     limb(model, FR, [(s, p, 0.03), (s, p, 1.1), (s + ds, p + dp, 1.18)], 0.032,
          white)
-    add_block(model, FR, s + ds - 0.03, s + ds + 0.03, p + dp - 0.03,
-              p + dp + 0.03, 1.13, 1.16, LAMP_YELLOW)
+    add_post(model, FR, s + ds, p + dp, 0.03, 1.13, 1.16, LAMP_YELLOW)
 
 
 CARS = (

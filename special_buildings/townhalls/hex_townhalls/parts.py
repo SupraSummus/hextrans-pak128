@@ -19,7 +19,7 @@ from tools.threed.plot import (
 from tools.threed.props import along, plot_of, shade
 from tools.threed.sights import arch_curve, archway
 from tools.threed.solids import (
-    Frame, add_block, add_face, add_frustum, add_solid)
+    Frame, add_block, add_face, add_frustum, add_post, add_solid)
 from tools.threed.special_colours import WINDOW_GREY
 from tools.threed.textures import cloud, render_coat
 
@@ -386,10 +386,9 @@ def gallery(model, p1, s0, s1):
 
 
 def chimney(model, s, p, z0, z1):
-    add_block(model, FR, s - 0.039, s + 0.039, p - 0.039, p + 0.039, z0, z1,
-              (222, 196, 180), side_shader=fieldstone(FR, (222, 196, 180)))
-    add_block(model, FR, s - 0.022, s + 0.022, p - 0.022, p + 0.022, z1,
-              z1 + 0.003, (20, 18, 18))
+    add_post(model, FR, s, p, 0.039, z0, z1, (222, 196, 180),
+             side_shader=fieldstone(FR, (222, 196, 180)))
+    add_post(model, FR, s, p, 0.022, z1, z1 + 0.003, (20, 18, 18))
 
 
 def gateway(model, s0, s1, p0, p1, top):

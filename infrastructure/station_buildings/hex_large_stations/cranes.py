@@ -13,7 +13,7 @@ from tools.threed.props import (
     along, container, rect, ring_solid, shade, turned_frame, wheels)
 from tools.threed.render import Material, Model
 from tools.threed.solids import (
-    Frame, add_block, add_frustum, add_solid)
+    Frame, add_block, add_frustum, add_post, add_solid)
 from tools.threed.special_colours import WINDOW_BLUE, WINDOW_GREY
 from tools.threed.textures import render_coat, yard
 
@@ -66,8 +66,7 @@ def container_crane(square=False):
             add_frustum(model, fr, s, q, 0.03, 0.03, z, z + 0.05,
                         (60, 74, 92), n=8)
         for s in (-leg, leg):
-            add_block(model, fr, s - w, s + w, q - w, q + w, z + 0.06, top,
-                      BLUE)
+            add_post(model, fr, s, q, w, z + 0.06, top, BLUE)
         add_block(model, fr, -leg, leg, q - w, q + w, low + 0.02, top, BLUE)
     # The beam, as long as the hex is wide.
     add_block(model, fr, -0.062, 0.062, -0.955, 0.955, low, top + 0.004,
@@ -205,9 +204,9 @@ def office(model, fr):
     """Two storeys in white with blue bands, about the origin."""
     white, band = (206, 200, 194), (138, 178, 232)
     r, top = 0.32, 0.585
-    add_block(model, fr, -r, r, -r, r, DECK, top, white,
-              side_shader=render_coat(fr, white),
-              top_shader=gravel(fr, (212, 208, 202)))
+    add_post(model, fr, 0.0, 0.0, r, DECK, top, white,
+             side_shader=render_coat(fr, white),
+             top_shader=gravel(fr, (212, 208, 202)))
     q = r + 0.006
     for t in ((-q, q, -q, -q + 0.035), (-q, q, q - 0.035, q),
               (-q, -q + 0.035, -q, q), (q - 0.035, q, -q, q)):

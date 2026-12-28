@@ -7,7 +7,7 @@ import numpy as np
 from tools.threed.plot import box, limb, on_wall, plate
 from tools.threed.props import (
     container, forklift, lean_to, lifted, rect, ribbed, ring_solid)
-from tools.threed.solids import Frame, add_block, add_frustum, ngon
+from tools.threed.solids import Frame, add_block, add_frustum, add_post, ngon
 from tools.threed.textures import _all, _cells, sheeting, weathered
 from tools.threed.through_stop import Reach
 
@@ -41,8 +41,8 @@ def freight(under, house, over, fr: Frame, reach: Reach):
 
 def crate(model, fr: Frame, s, p, w=0.095, h=0.205):
     wood = (178, 82, 18)
-    add_block(model, fr, s - w, s + w, p - w, p + w, Z, Z + h, wood,
-              side_shader=weathered(wood, (110, 40, 14), size=0.05, share=0.3))
+    add_post(model, fr, s, p, w, Z, Z + h, wood,
+             side_shader=weathered(wood, (110, 40, 14), size=0.05, share=0.3))
     for k in (-0.05, 0.0, 0.05):
         add_block(model, fr, s - w + 0.01, s + w - 0.01, p + k - 0.016,
                   p + k + 0.016, Z + h, Z + h + 0.004, (72, 58, 46))
@@ -72,8 +72,8 @@ def tower(model, fr: Frame, s, p, w=0.105):
             limb(model, fr, [(s - w * 0.9, p + a * w * 0.9, z0),
                              (s + w * 0.9, p + a * w * 0.9, z1)], 0.012,
                  (150, 150, 150))
-    add_block(model, fr, s - w, s + w, p - w, p + w, 0.34, 0.54, IRON,
-              side_shader=sheeting(fr, IRON, pitch=0.05))
+    add_post(model, fr, s, p, w, 0.34, 0.54, IRON,
+             side_shader=sheeting(fr, IRON, pitch=0.05))
     ring_solid(model, fr, rect(s - w - 0.01, s + w + 0.01, p - w - 0.01,
                                p + w + 0.01), 0.54,
                rect(s - 0.01, s + 0.01, p - 0.01, p + 0.01), 0.57, SHEET)

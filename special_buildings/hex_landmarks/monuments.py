@@ -19,7 +19,8 @@ from tools.threed.sculpture import (
 from tools.threed.shaders import speckle_shader
 from tools.threed.snow import summer_only, sweep
 from tools.threed.solids import (
-    Frame, add_block, add_face, add_frustum, add_solid, add_spheroid, ngon)
+    Frame, add_block, add_face, add_frustum, add_post, add_solid,
+    add_spheroid, ngon)
 from tools.threed.special_colours import LAMP_YELLOW, WINDOW
 from tools.threed.textures import (
     flowers, foliage, weathered, windows, yard)
@@ -38,8 +39,8 @@ def plinth(model, fr: Frame, top, **kw):
     w, h, rim = 0.35, 0.325, (150, 152, 142)
     paved(model, fr, COBBLE, laid=stones, zones=[
         (-w - 0.04, w + 0.04, -w - 0.04, w + 0.04, (98, 112, 44))])
-    add_block(model, fr, -w, w, -w, w, 0.0, h, rim,
-              side_shader=weathered(BASALT, VEIN, size=0.09, share=0.55))
+    add_post(model, fr, 0.0, 0.0, w, 0.0, h, rim,
+             side_shader=weathered(BASALT, VEIN, size=0.09, share=0.55))
     w -= 0.045
     add_face(model, [fr.world(s, p, h + 0.004) for s, p in
                      ((-w, -w), (w, -w), (w, w), (-w, w))], top,
@@ -112,8 +113,8 @@ def fountains(model, fr):
         add_block(model, along(fr, 0, 0, 90 * k), 0.1, 0.32, -0.11, 0.11, z,
                   z + 0.025, FLOWERS[0], top_shader=flowers(*FLOWERS),
                   side_shader=flowers(*FLOWERS))
-    add_block(model, fr, -0.1, 0.1, -0.1, 0.1, z, z + 0.24, (176, 156, 128),
-              side_shader=speckle_shader((176, 156, 128)))
+    add_post(model, fr, 0.0, 0.0, 0.1, z, z + 0.24, (176, 156, 128),
+             side_shader=speckle_shader((176, 156, 128)))
     f, z = viewer(fr), z + 0.24
     stone = (156, 166, 156)
     sculpt(model, f, z, [
@@ -138,8 +139,8 @@ def goddess(model, fr):
     for d in (-0.4, 0.4):
         thuja(model, fr, d, d, 0.73, 0.145, YEW)
     base, stone = (268, 226, 178), (236, 190, 164)
-    add_block(model, fr, -0.115, 0.115, -0.115, 0.115, 0.0, 0.19, base,
-              side_shader=speckle_shader(base))
+    add_post(model, fr, 0.0, 0.0, 0.115, 0.0, 0.19, base,
+             side_shader=speckle_shader(base))
     stone_goddess(model, viewer(fr, 0.02, 0.02), 0.19, stone)
 
 
@@ -153,15 +154,14 @@ def town_house(model, fr):
     roof, dark = (126, 160, 190), (44, 52, 84)
     f = along(fr, 0.0, 0.03)
     w, top = 0.15, z + 0.38
-    add_block(model, f, -w, w, -w, w, z, top, wall,
-              side_shader=windows(f, wall, (104, 92, 176), (226, 130, 100),
-                                  t=0.1, z=0.19, z0=z, w=0.55, h=0.8))
+    add_post(model, f, 0.0, 0.0, w, z, top, wall,
+             side_shader=windows(f, wall, (104, 92, 176), (226, 130, 100),
+                                 t=0.1, z=0.19, z0=z, w=0.55, h=0.8))
     for a, b in CORNERS:
-        add_block(model, f, a * w - 0.013, a * w + 0.013, b * w - 0.013,
-                  b * w + 0.013, z, top, frame)
+        add_post(model, f, a * w, b * w, 0.013, z, top, frame)
     for q in (0.0, 0.19, 0.38):       # string courses
-        add_block(model, f, -w - 0.008, w + 0.008, -w - 0.008, w + 0.008,
-                  z + q - 0.008, z + q + 0.008, frame)
+        add_post(model, f, 0.0, 0.0, w + 0.008, z + q - 0.008, z + q + 0.008,
+                 frame)
     add_solid(model, [f.world(a * 0.165, b * 0.165, top) for a, b in CORNERS],
               [f.world(a * 0.13, b * 0.13, top + 0.1) for a, b in CORNERS],
               roof, side_shader=speckle_shader(shade(roof, 0.75)),
@@ -170,9 +170,8 @@ def town_house(model, fr):
         lathe(model, f, 0.15 * a, 0.15 * b, [
             (top - 0.03, 0.024, dark), (top + 0.07, 0.024, dark),
             (top + 0.13, 0.0, SLATE)], n=8)
-        add_block(model, f, 0.05 * a - 0.012, 0.05 * a + 0.012,
-                  0.09 * b - 0.012, 0.09 * b + 0.012, top + 0.08,
-                  top + 0.15, dark)
+        add_post(model, f, 0.05 * a, 0.09 * b, 0.012, top + 0.08, top + 0.15,
+                 dark)
     for t in (-0.05, 0.05):
         for side, at in (("s", 0.165), ("p", -0.165)):
             on_wall(model, f, side, at, [t], 0.05, top + 0.005, top + 0.06,
@@ -269,8 +268,8 @@ def apple(model, fr):
         bench(model, viewer(fr, 0.43 * a, 0.43 * b), 0.0, 0.0,
               colour=(104, 40, 44))
     stone = (322, 264, 200)
-    add_block(model, fr, -0.22, 0.22, -0.22, 0.22, 0.0, 0.27, (150, 146, 140),
-              side_shader=speckle_shader(stone))
+    add_post(model, fr, 0.0, 0.0, 0.22, 0.0, 0.27, (150, 146, 140),
+             side_shader=speckle_shader(stone))
     wall_quad(model, fr, (-0.12, -0.22), (0.04, -0.22), 0.12, 0.22, 0.004,
               (196, 200, 200), (0, 1))
     f = viewer(fr)
@@ -371,8 +370,8 @@ def knight(model, fr):
     for a, b in CORNERS:
         thuja(model, fr, 0.41 * a, 0.41 * b, 0.55, 0.12, BOX)
     base, steel = (268, 212, 170), (132, 134, 120)
-    add_block(model, fr, -0.115, 0.115, -0.115, 0.115, 0.0, 0.18, base,
-              side_shader=speckle_shader(base))
+    add_post(model, fr, 0.0, 0.0, 0.115, 0.0, 0.18, base,
+             side_shader=speckle_shader(base))
     f, z, h = viewer(fr, 0.03, 0.03), 0.18, 1.28
     start, iron = len(model.quads), (104, 102, 92)
     figure(model, f, z, h, steel, steel, iron, arms="hilt", gloss=2.4,
@@ -433,14 +432,13 @@ def stupa(model, fr):
     white = (214, 212, 216)
     for k in range(5):
         w = 0.16 - 0.011 * k
-        add_block(model, fr, -w, w, -w, w, z + 0.058 * k,
-                  z + 0.058 * k + 0.045, white)
+        add_post(model, fr, 0.0, 0.0, w, z + 0.058 * k, z + 0.058 * k + 0.045,
+                 white)
         w -= 0.012
-        add_block(model, fr, -w, w, -w, w, z + 0.058 * k + 0.045,
-                  z + 0.058 * (k + 1), shade(white, 0.75))
+        add_post(model, fr, 0.0, 0.0, w, z + 0.058 * k + 0.045,
+                 z + 0.058 * (k + 1), shade(white, 0.75))
     z += 0.29
-    add_block(model, fr, -0.155, 0.155, -0.155, 0.155, z, z + 0.03,
-              (150, 150, 170))
+    add_post(model, fr, 0.0, 0.0, 0.155, z, z + 0.03, (150, 150, 170))
     add_spheroid(model, fr, 0, 0, z + 0.03, 0.13, white, dome=True)
     lathe(model, fr, 0, 0, [(z + 0.15, 0.04, GOLD), (z + 0.18, 0.04, GOLD),
                             (z + 0.19, 0.015, GOLD), (z + 0.27, 0.0, GOLD)],
@@ -467,9 +465,9 @@ def torch(model, fr):
         carpet(model, fr, ngon(s, p, 0.1, 16), (214, 200, 164), z=0.012)
         poplar(model, fr, d * 0.455, d * 0.455, 0.4, 0.07, HOLLY)
     base, arm = (104, 124, 140), (140, 196, 232)
-    add_block(model, fr, -0.185, 0.185, -0.185, 0.185, 0.0, 0.17, base,
-              side_shader=weathered((112, 132, 148), (58, 72, 88), size=0.07,
-                                    share=0.6))
+    add_post(model, fr, 0.0, 0.0, 0.185, 0.0, 0.17, base,
+             side_shader=weathered((112, 132, 148), (58, 72, 88), size=0.07,
+                                   share=0.6))
     f, pole = viewer(fr), 0.15
     loft(model, f, [(0.17, 0.0, -0.03, 0.09, 0.1), (0.3, 0.0, -0.025, 0.09,
                                                     0.095),
@@ -524,8 +522,7 @@ def dictator(model, fr):
                                 (0.125, 0.005, red)], n=8)
         limb(model, fr, [(s, p, 0.1), ((s + s1) / 2, (p + p1) / 2, 0.05),
                          (s1, p1, 0.1)], 0.008, (60, 50, 50))
-    add_block(model, fr, -0.125, 0.125, -0.125, 0.125, 0.0, 0.13,
-              (206, 40, 20))
+    add_post(model, fr, 0.0, 0.0, 0.125, 0.0, 0.13, (206, 40, 20))
     f, z, stone = viewer(fr, 0.02, -0.02), 0.12, (140, 208, 188)
     sculpt(model, f, z, [
         (stone, [
@@ -589,8 +586,8 @@ def bust(model, fr):
     s, p = plan(0, -18)
     wreath(model, fr, s, p, 0.115, 0.175, laurel)
     base, gold = (78, 84, 130), (196, 142, 38)
-    add_block(model, fr, -0.155, 0.155, -0.155, 0.155, 0.0, 0.14, base,
-              side_shader=weathered(base, (30, 34, 60), size=0.08, share=0.6))
+    add_post(model, fr, 0.0, 0.0, 0.155, 0.0, 0.14, base,
+             side_shader=weathered(base, (30, 34, 60), size=0.08, share=0.6))
     f = viewer(fr)
     side = along(f, 0.0, -0.055, -24)       # his head is turned
     sculpt(model, f, 0.0, [(gold, [

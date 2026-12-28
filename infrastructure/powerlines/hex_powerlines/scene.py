@@ -30,7 +30,7 @@ from tools.threed.render import (
 from tools.threed.shaders import ground_shader
 from tools.threed.signs import AXES
 from tools.threed.solids import (
-    Frame, add_block, add_face, add_solid, add_spheroid)
+    Frame, add_block, add_face, add_post, add_solid, add_spheroid)
 from tools.threed.special_colours import PLAYER
 from tools.threed.square_diff import straights
 from tools.threed.way import (
@@ -109,8 +109,7 @@ def mast(m: Model, axes, foot: float = 0.0, head: float = 0.0) -> None:
     for s in (-wide, wide):
         for p in (-wide, wide):
             add_spheroid(m, fr, s, p, foot + 0.015, 0.027, FOOT, dome=True)
-            add_block(m, fr, s - 0.02, s + 0.02, p - 0.02, p + 0.02, foot,
-                      foot + 0.015, RUST)
+            add_post(m, fr, s, p, 0.02, foot, foot + 0.015, RUST)
     bar(m, fr, (0, 0, top), (0, 0, head + TOP), 0.01, STEEL)
     for ax in axes:
         for p, z in WIRES:

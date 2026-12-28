@@ -19,7 +19,7 @@ from tools.threed.props import (
     wheels)
 from tools.threed.render import GLASS, Model, unit
 from tools.threed.solids import (
-    add_block, add_face, add_frustum, add_spheroid)
+    add_block, add_face, add_frustum, add_post, add_spheroid)
 from tools.threed.special_colours import LAMP_RED, LAMP_YELLOW, WINDOW
 from tools.threed.textures import cloud, windows
 
@@ -162,8 +162,7 @@ def dragline(model, f):
     # What stands out carries a red light.
     for s, q, z in ((-0.3, 0.0, 0.56), (0.21, -0.03, 0.45),
                     *((*q, 0.42) for q in rail)):
-        add_block(model, f, s - 0.01, s + 0.01, q - 0.01, q + 0.01, z,
-                  z + 0.02, LAMP_RED)
+        add_post(model, f, s, q, 0.01, z, z + 0.02, LAMP_RED)
     # Boom, mast and A-frame.
     tip, top = (2.12, 0.0, 1.5), (0.68, 0.0, 1.2)
     for q in (-0.12, 0.12):

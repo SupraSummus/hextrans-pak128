@@ -13,7 +13,7 @@ from tools.threed.props import (
     along, leafy, lying_tank, motorcar, ring_solid, shade)
 from tools.threed.render import Model
 from tools.threed.shaders import speckle_shader
-from tools.threed.solids import add_block, add_frustum
+from tools.threed.solids import add_block, add_frustum, add_post
 from tools.threed.special_colours import WINDOW
 from tools.threed.textures import render_coat, weathered, yard
 
@@ -61,8 +61,7 @@ def striped_stack(model, s, p):
     for z, q in ((gallery + 0.02, 0.144), (mouth, r)):
         for a, b in ((1, 1), (-1, -1)):
             x, y = s + 0.75 * a * q, p + 0.75 * b * q
-            add_block(model, FR, x - 0.014, x + 0.014, y - 0.014, y + 0.014,
-                      z, z + 0.022, (255, 50, 50))
+            add_post(model, FR, x, y, 0.014, z, z + 0.022, (255, 50, 50))
     return FR.world(s, p, mouth)
 
 
@@ -140,8 +139,7 @@ def oil_store(model, phase):
            material=None)
     # A valve on the first blue tank, another where its pipe goes under.
     for s, p, z in ((-1.07, -1.08, 0.45), (-0.84, -0.87, 0.0)):
-        add_block(model, FR, s - 0.04, s + 0.04, p - 0.04, p + 0.04, z,
-                  z + 0.08, SKY_BLUE)
+        add_post(model, FR, s, p, 0.04, z, z + 0.08, SKY_BLUE)
     # The pump house by the fence.
     s0, s1, p0, p1, h = -1.8, -1.24, -1.67, -1.46, 0.14
     concrete = (150, 150, 138)
@@ -266,8 +264,8 @@ def transformer(model, s, p):
 
 def generator(model, s, p, *, w=0.13, colour=(196, 196, 202)):
     """A grey set in a frame, black vents on top."""
-    add_block(model, FR, s - w, s + w, p - w, p + w, 0.0, 0.05,
-              shade(colour, 0.7), side_shader=speckle_shader(shade(colour, .7)))
+    add_post(model, FR, s, p, w, 0.0, 0.05, shade(colour, 0.7),
+             side_shader=speckle_shader(shade(colour, .7)))
     ring_solid(model, FR, [(s + a * w * 0.9, p + b * w * 0.9) for a, b in
                            ((-1, -1), (1, -1), (1, 1), (-1, 1))], 0.05,
                [(s + a * w * 0.55, p + b * w * 0.7) for a, b in

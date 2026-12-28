@@ -21,7 +21,7 @@ from tools.threed.props import (
     along, lying_tank, pitched, rect, ring_solid, shade, tractor,
     turned_frame, vaulted, wheels)
 from tools.threed.render import GLASS, Model
-from tools.threed.solids import add_block, add_face, add_solid
+from tools.threed.solids import add_block, add_face, add_post, add_solid
 from tools.threed.special_colours import WINDOW_BLUE
 from tools.threed.textures import cloud, seams, sheeting, timbered, weathered
 
@@ -164,8 +164,8 @@ def cow(model, s, p, a):
     white, black = (250, 250, 250), (30, 30, 32)
     for ds in (-0.06, 0.05):
         for q in (-0.022, 0.022):
-            add_block(model, f, ds - 0.009, ds + 0.009, q - 0.009, q + 0.009,
-                      0.0, 0.055, white if ds < 0 else black)
+            add_post(model, f, ds, q, 0.009, 0.0, 0.055,
+                     white if ds < 0 else black)
     add_block(model, f, -0.075, 0.065, -0.034, 0.034, 0.05, 0.11, white)
     for a0, a1, z0 in ((-0.045, -0.005, 0.07), (0.035, 0.068, 0.06)):
         add_block(model, f, a0, a1, -0.036, 0.036, z0, 0.112, black)
@@ -224,8 +224,7 @@ def milk_tanker(model, f):
         add_block(model, f, -0.3, 0.14, q - 0.003, q + 0.003, 0.13, 0.15,
                   (70, 100, 200))
     for s in (-0.22, -0.08, 0.06):
-        add_block(model, f, s - 0.02, s + 0.02, -0.02, 0.02, 0.225, 0.24,
-                  (226, 226, 232))
+        add_post(model, f, s, 0.0, 0.02, 0.225, 0.24, (226, 226, 232))
     add_block(model, f, -0.32, -0.305, -w * 0.8, w * 0.8, 0.05, 0.09,
               (206, 90, 60))
     cab(model, f, 0.22, 0.36, w, blue, top=(196, 130, 240))

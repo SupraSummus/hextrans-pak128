@@ -12,13 +12,13 @@ import numpy as np
 from tools.threed.plot import limb
 from tools.threed.props import lifted
 from tools.threed.render import DULL, LIT, Material, Model
-from tools.threed.solids import Frame, add_block, add_face
+from tools.threed.solids import Frame, add_block, add_face, add_post
 from tools.threed.special_colours import (
     GREYS, LAMP_YELLOW, WINDOW, WINDOW_LILAC)
 from tools.threed.textures import _all, _cells, cloud
 from tools.threed.through_stop import Reach, spaced
 
-from .parts import OWNER, Z, block, platform
+from .parts import OWNER, Z, platform
 
 EARTH = (112, 108, 106)
 STONE, SKIRT = (178, 174, 172), (156, 150, 148)
@@ -177,7 +177,7 @@ def cable(model, fr: Frame, reach: Reach, era):
     limb(model, fr, ends, 0.012, DARK if era == "early" else LILAC)
     for p in spaced(reach, 0.31 if era == "early" else 0.41):
         if era == "early":
-            block(model, fr, s + 0.01, p, 0.007, z - 0.03, z - 0.01, YELLOW)
+            add_post(model, fr, s + 0.01, p, 0.007, z - 0.03, z - 0.01, YELLOW)
         else:
             limb(model, fr, [(s + 0.008, p - 0.07, z), (s + 0.008, p + 0.07,
                                                        z)], 0.018, YELLOW)
@@ -290,7 +290,7 @@ def name(model, fr: Frame, p):
 def hung(model, fr: Frame, p):
     """It again, across the platform, from the vault."""
     for s in (-0.34, -0.24):
-        block(model, fr, s, p, 0.011, 0.33, TOP, OWNER[4])
+        add_post(model, fr, s, p, 0.011, 0.33, TOP, OWNER[4])
     standing(model, fr, 0, p, -0.43, -0.16, 0.3, 0.39)
 
 
@@ -308,11 +308,11 @@ def seats(model, fr: Frame, p, era):
         add_block(model, fr, -0.43, -0.35, p - 0.14, p + 0.14, Z + 0.045,
                   Z + 0.06, tuple(grid), top_shader=shader)
         for q in (p - 0.125, p + 0.125):
-            block(model, fr, -0.36, q, 0.01, Z, Z + 0.05, tuple(grid))
+            add_post(model, fr, -0.36, q, 0.01, Z, Z + 0.05, tuple(grid))
         return
     for k in (-1, 0, 1):
         q = p + 0.115 * k
-        block(model, fr, -0.4, q, 0.014, Z, Z + 0.04, (92, 74, 70))
+        add_post(model, fr, -0.4, q, 0.014, Z, Z + 0.04, (92, 74, 70))
         add_block(model, fr, -0.45, -0.355, q - 0.036, q + 0.036, Z + 0.04,
                   Z + 0.06, OWNER[6])
         add_block(model, fr, -0.46, -0.435, q - 0.036, q + 0.036, Z + 0.06,
@@ -415,10 +415,10 @@ def kiosk(model, fr: Frame, era):
     add_block(model, fr, s0, s1, p0, p1, 0.13, top, WINDOW)
     for k in range(5):
         low = 0.13 if k % 4 else Z
-        block(model, fr, s1, p0 + (p1 - p0) * k / 4, 0.007, low, top, wood)
+        add_post(model, fr, s1, p0 + (p1 - p0) * k / 4, 0.007, low, top, wood)
     add_block(model, fr, s0, s1 + 0.004, p0, p1, 0.12, 0.135, wood)
     add_block(model, fr, s0, s1 - 0.03, p1 - 0.14, p1, Z, 0.13, wood)
-    block(model, fr, s1, p1 - 0.05, 0.012, 0.11, 0.14, (226, 40, 40))
+    add_post(model, fr, s1, p1 - 0.05, 0.012, 0.11, 0.14, (226, 40, 40))
     add_block(model, fr, s0, s1 + 0.02, p0 - 0.02, p1 + 0.02, top, top + 0.02,
               RIM)
 

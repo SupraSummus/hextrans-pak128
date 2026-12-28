@@ -7,7 +7,7 @@ from __future__ import annotations
 from tools.threed.plot import limb, on_wall
 from tools.threed.props import container, lifted, shade, vaulted
 from tools.threed.render import LIT
-from tools.threed.solids import Frame, add_block
+from tools.threed.solids import Frame, add_block, add_post
 from tools.threed.textures import seams, sheeting
 
 from .quay import LAMP, Shore, lamp, quay, slewing_crane
@@ -52,8 +52,7 @@ def shed(model, fr: Frame):
             s, p = -0.42 + 0.25 * i, -0.22 + 0.2 * j + 0.02
             t = abs(p - (P0 + P1) / 2) / ((P1 - P0) / 2)
             z = EAVE + 0.02 + 0.09 * (1 - t * t) ** 0.5
-            add_block(model, fr, s - 0.015, s + 0.015, p - 0.015, p + 0.015,
-                      z - 0.02, z + 0.006, (72, 78, 80))
+            add_post(model, fr, s, p, 0.015, z - 0.02, z + 0.006, (72, 78, 80))
     for side, wall, inside in (("s", S1, BAY), ("back s", S0, (92, 52, 30))):
         on_wall(model, fr, side, wall, (0.08,), 0.24, 0.0, 0.235,
                 shade(WALL, 0.6))

@@ -13,8 +13,7 @@ from tools.threed.props import (
     along, hedge, motorcar, person, pitched, rect, ring_solid, turned_frame)
 from tools.threed.render import Model
 from tools.threed.sights import parasol
-from tools.threed.solids import (
-    add_block, add_solid, add_spheroid)
+from tools.threed.solids import add_block, add_post, add_solid, add_spheroid
 from tools.threed.special_colours import LAMP_WHITE, WINDOW_BLUE, WINDOW_LILAC
 from tools.threed.textures import flowers, render_coat, stripes, yard
 from tools.threed.trees import thuja, tree
@@ -105,8 +104,8 @@ def corner(model, s0, s1, p0, p1, eave, ridge):
 
 
 def stackhead(model, s, p, z1, w=0.04):
-    add_block(model, FR, s - w, s + w, p - w, p + w, 0.0, z1 - 0.03, CHIMNEY,
-              side_shader=bricks(FR, (142, 112, 96)))
+    add_post(model, FR, s, p, w, 0.0, z1 - 0.03, CHIMNEY,
+             side_shader=bricks(FR, (142, 112, 96)))
     add_block(model, FR, s - w - 0.012, s + w + 0.012, p - w - 0.012,
               p + w + 0.012, z1 - 0.05, z1, CHIMNEY)
 
@@ -301,8 +300,7 @@ def tempietto(model):
     """A lantern on columns amid a clipped hedge, hot coals within."""
     s, p = -0.94, 2.1
     a = 0.23
-    add_block(model, FR, s - a, s + a, p - a, p + a, 0.0, 0.004,
-              (166, 160, 150))
+    add_post(model, FR, s, p, a, 0.0, 0.004, (166, 160, 150))
     green = (14, 72, 12)
     for r in ((s - a, s + a, p - a, p - a + 0.05),
               (s - a, s + a, p + a - 0.05, p + a),

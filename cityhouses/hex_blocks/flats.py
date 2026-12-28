@@ -35,7 +35,7 @@ from tools.threed.laid import PX, UP, cobbles
 from tools.threed.plot import PLOT
 from tools.threed.snow import under_snow
 from tools.threed.render import HEX_SUN_DIR, Model, dot
-from tools.threed.solids import add_block, add_face
+from tools.threed.solids import add_block, add_face, add_post
 from tools.threed.textures import cloud
 
 STOREY = 15
@@ -492,6 +492,6 @@ def flats(spec: dict, fr: Frame, snow: bool = False) -> Model:
     on_top(Side(model, fr, paint), spec)
     setts = cobbles(fr, paint["ground"])
     for edge, layer in ((PLOT, "back"), (1.0, APRON)):
-        add_block(model, fr, -edge, edge, -edge, edge, 0.0, 0.004,
-                  paint["ground"], layer, top_shader=setts)
+        add_post(model, fr, 0.0, 0.0, edge, 0.0, 0.004, paint["ground"], layer,
+                 top_shader=setts)
     return under_snow(model) if snow else model

@@ -28,7 +28,8 @@ from tools.threed.props import (
 from tools.threed.render import Model
 from tools.threed.shaders import speckle_shader
 from tools.threed.sites import Site, main
-from tools.threed.solids import Frame, add_block, add_face, add_frustum
+from tools.threed.solids import (
+    Frame, add_block, add_face, add_frustum, add_post)
 from tools.threed.square_diff import sides
 from tools.threed.textures import (
     flowers, render_coat, seams, sheeting, weathered, yard)
@@ -246,8 +247,7 @@ def straw_barn(model, s0, s1, p0, p1):
     post = (128, 128, 124)
     for s in (s0, s1):
         for p in (p0, (p0 + p1) / 2, p1):
-            add_block(model, FR, s - 0.012, s + 0.012, p - 0.012, p + 0.012, 0,
-                      0.19, post)
+            add_post(model, FR, s, p, 0.012, 0, 0.19, post)
     pitched(model, FR, s0 - 0.01, s1 + 0.01, p0 - 0.01, p1 + 0.01, 0.2, 0.225,
             render_coat(FR, post), (138, 136, 128), z0=0.18, over=0.012,
             tiles=lambda f, c: weathered(c, (84, 82, 78), size=0.1, share=0.35))

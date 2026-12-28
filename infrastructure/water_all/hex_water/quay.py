@@ -19,7 +19,8 @@ from tools.threed.plot import (
     APOTHEM, HEX_RING, PLOT, SQUARE_RING, edges, guard, limb, shrunk)
 from tools.threed.props import lifted, shade
 from tools.threed.render import LIT, engine_z_per_step, unit
-from tools.threed.solids import Frame, add_block, add_face, add_frustum
+from tools.threed.solids import (
+    Frame, add_block, add_face, add_frustum, add_post)
 from tools.threed.special_colours import LAMP_YELLOW
 from tools.threed.textures import yard
 
@@ -138,9 +139,8 @@ def lamp(model, fr: Frame, s, p, z=0.0, h=0.17, *, a=(-1, 0)):
     """A dark post `h` high on `z`, its lamp on the side `a`."""
     limb(model, fr, [(s, p, z), (s, p, z + h)], 0.017, IRON)
     ds, dp = a[0] * 0.02, a[1] * 0.02
-    add_block(model, fr, s + ds - 0.014, s + ds + 0.014, p + dp - 0.014,
-              p + dp + 0.014, z + h - 0.008, z + h + 0.01, LAMP,
-              material=LIT)
+    add_post(model, fr, s + ds, p + dp, 0.014, z + h - 0.008, z + h + 0.01,
+             LAMP, material=LIT)
 
 
 def lattice(model, a, b, w, colour, *, bar=0.012, pitch=0.08):
@@ -169,8 +169,7 @@ def slewing_crane(model, fr: Frame, s, p, post, k, colour, tip, *,
     from its other end up to `tip`, `(s, p, z)`.  `k` scales it."""
     dark = shade(colour, 0.7)
     add_frustum(model, fr, s, p, 0.05 * k, 0.045 * k, foot, post, mast, n=8)
-    add_block(model, fr, s - 0.05 * k, s + 0.05 * k, p - 0.05 * k,
-              p + 0.05 * k, post - 0.05 * k, post, dark)
+    add_post(model, fr, s, p, 0.05 * k, post - 0.05 * k, post, dark)
     z = post + 0.05 * k
     add_block(model, fr, s - 0.13 * k, s + 0.08 * k, p - 0.07 * k,
               p + 0.07 * k, post, z, colour)
@@ -190,8 +189,8 @@ def slewing_crane(model, fr: Frame, s, p, post, k, colour, tip, *,
                  z + (top[2] - z) * h),
                 (s + 0.25 * k - 0.15 * k * h, p + q * (1 - 0.7 * h),
                  z + (top[2] - z) * h)], 0.013 * k, dark)
-    add_block(model, fr, top[0] - 0.03 * k, top[0] + 0.03 * k, p - 0.03 * k,
-              p + 0.03 * k, top[2] - 0.02 * k, top[2] + 0.02 * k, colour)
+    add_post(model, fr, top[0], p, 0.03 * k, top[2] - 0.02 * k,
+             top[2] + 0.02 * k, colour)
     lattice(model, fr.world(s - 0.12 * k, p, z), fr.world(*tip), 0.06 * k,
             colour, bar=0.015 * k + 0.003, pitch=0.09 * k)
     limb(model, fr, [top, tip], 0.006, dark)

@@ -36,7 +36,7 @@ from tools.threed.building_kit import add_beam
 from tools.threed.crossing import bake, corner
 from tools.threed.hex_synth import hash_noise01
 from tools.threed.render import LIT, HexCamera, Model
-from tools.threed.solids import Frame, add_block
+from tools.threed.solids import Frame, add_block, add_post
 from tools.threed.special_colours import LAMP_RED as LAMP_ON
 
 CROSSINGS_DIR = Path(__file__).resolve().parent.parent
@@ -153,9 +153,9 @@ def barrier(model, fr: Frame, layer, closed: bool, length: float):
     for half, low, high, rgb in ((0.075, 0.0, 0.015, PLATE_RGB),
                                  (0.05, 0.015, 0.05, HOUSING_RGB),
                                  (0.032, 0.05, PIVOT_Z - 0.02, HOUSING_RGB)):
-        add_block(model, fr, -half, half, -half, half, low, high, rgb, layer)
-    add_block(model, fr, -0.03, 0.03, -0.03, 0.03, PIVOT_Z - 0.02,
-              PIVOT_Z + 0.02, WHITE, layer)
+        add_post(model, fr, 0.0, 0.0, half, low, high, rgb, layer)
+    add_post(model, fr, 0.0, 0.0, 0.03, PIVOT_Z - 0.02, PIVOT_Z + 0.02, WHITE,
+             layer)
     end = fr.world(0, -length, PIVOT_Z) if closed \
         else fr.world(0, 0, PIVOT_Z + length)
     striped_beam(model, fr.world(0, 0, PIVOT_Z), end, BOOM_W, layer)
@@ -164,10 +164,8 @@ def barrier(model, fr: Frame, layer, closed: bool, length: float):
 def lights(model, fr: Frame, layer, closed: bool):
     """Two lamps facing `+s` on a black board with a striped rim, over a
     crossbuck with red ends, on a post at the frame's origin."""
-    add_block(model, fr, -0.045, 0.045, -0.045, 0.045, 0.0, 0.015, PLATE_RGB,
-              layer)
-    add_block(model, fr, -0.012, 0.012, -0.012, 0.012, 0.015, 0.23, POST_RGB,
-              layer)
+    add_post(model, fr, 0.0, 0.0, 0.045, 0.0, 0.015, PLATE_RGB, layer)
+    add_post(model, fr, 0.0, 0.0, 0.012, 0.015, 0.23, POST_RGB, layer)
     for side in (-1, 1):
         a, b, c, d = (fr.world(0.018, side * k * 0.05, 0.13 + k * 0.05)
                       for k in (-1, -0.6, 0.6, 1))

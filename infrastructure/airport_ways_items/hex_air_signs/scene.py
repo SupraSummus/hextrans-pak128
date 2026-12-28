@@ -16,7 +16,7 @@ from pathlib import Path
 from tools.threed.building_kit import bake_keyed
 from tools.threed.render import HexCamera, Model, render
 from tools.threed.signs import EDGES, PIXEL_H, in_front, picture, stand
-from tools.threed.solids import Frame, add_block, add_face
+from tools.threed.solids import Frame, add_face, add_post
 from tools.threed.way import HEX_OPPOSITE_EDGE, edge_frame
 
 AIRWAYS_DIR = Path(__file__).resolve().parent.parent
@@ -74,8 +74,7 @@ def boards(edge: str, front: bool) -> Model:
             continue
         back = Frame((-fr.u[0], -fr.u[1]), origin=fr.origin)
         for p in (-0.05, 0.05):
-            add_block(m, fr, -0.008, 0.008, p - 0.008, p + 0.008, 0.0,
-                      BOARD_Z, LEG_RGB)
+            add_post(m, fr, 0.0, p, 0.008, 0.0, BOARD_Z, LEG_RGB)
         picture(m, fr, 0.016, 0.0, BOARD_Z, TAXI, COLOURS, LEG_RGB)
         picture(m, back, 0.016, 0.0, BOARD_Z, NO_ENTRY, COLOURS, LEG_RGB)
     return m

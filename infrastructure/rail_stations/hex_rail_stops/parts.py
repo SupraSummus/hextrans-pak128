@@ -5,7 +5,7 @@ import numpy as np
 
 from tools.threed.plot import PLOT, box, limb, on_wall, plate
 from tools.threed.props import along
-from tools.threed.solids import Frame, add_block, add_face
+from tools.threed.solids import Frame, add_block, add_face, add_post
 from tools.threed.special_colours import LAMP_WHITE, PLAYER
 from tools.threed.textures import yard
 from tools.threed.through_stop import TRACK, Reach, slab
@@ -50,16 +50,14 @@ def seat(model, fr: Frame, s, p, colour=MAROON, *, long=0.2):
 
 def signpost(model, fr: Frame, s, p):
     """A yellow board on a post of the owner's colour."""
-    add_block(model, fr, s - 0.016, s + 0.016, p - 0.016, p + 0.016, Z,
-              Z + 0.17, OWNER[3])
+    add_post(model, fr, s, p, 0.016, Z, Z + 0.17, OWNER[3])
     add_block(model, fr, s - 0.045, s + 0.045, p - 0.03, p + 0.03, Z + 0.15,
               Z + 0.19, SIGN, side_color=(150, 150, 60))
 
 
 def lamp(model, fr: Frame, s, p, *, h=0.36, arm=0.06):
     """The owner's lamp post, its head to `arm` along the way."""
-    add_block(model, fr, s - 0.014, s + 0.014, p - 0.014, p + 0.014, Z, Z + h,
-              OWNER[5])
+    add_post(model, fr, s, p, 0.014, Z, Z + h, OWNER[5])
     q = p + arm
     add_block(model, fr, s - 0.022, s + 0.022, q - 0.03, q + 0.03,
               Z + h - 0.045, Z + h - 0.03, BLACK)

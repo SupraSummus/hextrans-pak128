@@ -11,7 +11,7 @@ from tools.threed.laid import fieldstone
 from tools.threed.props import along, rect, ring_solid, shade, turned_frame
 from tools.threed.render import Model
 from tools.threed.shaders import speckle_shader
-from tools.threed.solids import add_block, add_face
+from tools.threed.solids import add_block, add_face, add_post
 from tools.threed.textures import render_coat, weathered, windows, yard
 
 DIMS = (3, 3)
@@ -38,8 +38,8 @@ def pyramid(model, fr):
         ring_solid(model, c, rect(-r, r, -r, r), z,
                    rect(*(d * (r - 0.02) for d in (-1, 1, -1, 1))),
                    z + TIER - 0.03, SAND, side_shader=blocks)
-        add_block(model, c, -r, r, -r, r, z + TIER - 0.03, z + TIER, SAND,
-                  top_shader=ledge)
+        add_post(model, c, 0.0, 0.0, r, z + TIER - 0.03, z + TIER, SAND,
+                 top_shader=ledge)
         for turn in range(4):
             f = along(c, 0.0, 0.0, 90 * turn)
             n = int((r - STAIR - 0.1) / 0.17)
@@ -53,13 +53,12 @@ def pyramid(model, fr):
     for turn in range(4):
         stair(model, along(c, 0.0, 0.0, 90 * turn), top, blocks)
     # The shrine: a dark gap, a slab over it and the thick roof.
-    add_block(model, c, -0.22, 0.22, -0.22, 0.22, top, top + 0.03,
-              shade(SAND, 0.4))
-    add_block(model, c, -0.23, 0.23, -0.23, 0.23, top + 0.03, top + 0.055,
-              shade(SAND, 0.7))
-    add_block(model, c, -0.24, 0.24, -0.24, 0.24, top + 0.055, top + 0.13,
-              SAND, side_shader=render_coat(fr, SAND),
-              top_shader=yard(fr, SAND, blotch=0.05, grain=0.3))
+    add_post(model, c, 0.0, 0.0, 0.22, top, top + 0.03, shade(SAND, 0.4))
+    add_post(model, c, 0.0, 0.0, 0.23, top + 0.03, top + 0.055,
+             shade(SAND, 0.7))
+    add_post(model, c, 0.0, 0.0, 0.24, top + 0.055, top + 0.13, SAND,
+             side_shader=render_coat(fr, SAND),
+             top_shader=yard(fr, SAND, blotch=0.05, grain=0.3))
 
 
 def stair(model, f, top, blocks):
@@ -103,14 +102,13 @@ def wall(model, fr, a, b, *, h=0.1, t=0.09):
 def booth(model, fr, s, p, colour):
     """A ticket booth, its counter open on the sides the track passes."""
     r = 0.05
-    add_block(model, fr, s - r, s + r, p - r, p + r, 0.0, 0.04, colour)
-    add_block(model, fr, s - r, s + r, p - r, p + r, 0.04, 0.1,
-              (228, 228, 226))
+    add_post(model, fr, s, p, r, 0.0, 0.04, colour)
+    add_post(model, fr, s, p, r, 0.04, 0.1, (228, 228, 226))
     for a, b, inward in (((s + r, p - 0.03), (s + r, p + 0.03), (-1, 0)),
                          ((s - 0.03, p - r), (s + 0.03, p - r), (0, 1))):
         wall_quad(model, fr, a, b, 0.045, 0.09, 0.004, (24, 24, 28), inward)
     r += 0.012
-    add_block(model, fr, s - r, s + r, p - r, p + r, 0.1, 0.135, colour)
+    add_post(model, fr, s, p, r, 0.1, 0.135, colour)
 
 
 def coach(model, fr, s, p, a):

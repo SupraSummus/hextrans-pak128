@@ -21,8 +21,8 @@ from tools.threed.render import unit
 from tools.threed.sights import arch_door, cross, dormer, rock, steps
 from tools.threed.snow import summer_only
 from tools.threed.solids import (
-    add_block, add_face, add_frustum, add_roof, add_solid, add_spheroid,
-    ngon)
+    add_block, add_face, add_frustum, add_post, add_roof, add_solid,
+    add_spheroid, ngon)
 from tools.threed.shaders import speckle_shader
 from tools.threed.special_colours import (
     LAMP_RED, LAMP_WHITE, WINDOW, WINDOW_GREY)
@@ -90,7 +90,7 @@ def secession_chapel(model, fr):
     cross(model, fr, mid, p0 + 0.04, 1.08, 0.2, (206, 170, 96), w=0.028)
 
     w, p = 0.1, 0.01
-    add_block(model, fr, mid - w, mid + w, p - w, p + w, 0.86, 1.26, wall)
+    add_post(model, fr, mid, p, w, 0.86, 1.26, wall)
     for side, c, at in (("s", mid + w, p), ("p", p - w, mid)):
         arches(model, fr, side, c, (at - 0.045, at + 0.045), 0.05, 1.22,
                (86, 76, 74), pale)
@@ -141,8 +141,8 @@ def wooden_church(model, fr):
                          (-0.065, -0.48, 0.47)], 0.03, (214, 158, 76))
     w, s, p = 0.075, -0.13, -0.26
     light = (236, 168, 82)
-    add_block(model, fr, s - w, s + w, p - w, p + w, 0.3, 0.66, light,
-              side_shader=sheeting(fr, light, pitch=0.075, depth=0.35))
+    add_post(model, fr, s, p, w, 0.3, 0.66, light,
+             side_shader=sheeting(fr, light, pitch=0.075, depth=0.35))
     for side, at, c in (("s", p, s + w), ("p", s, p - w)):
         on_wall(model, fr, side, c, (at,), 0.045, 0.5, 0.62, (92, 84, 88))
     pyramid(model, fr, s, p, ((0.65, 0.115), (0.77, 0.0)), roof,
@@ -197,8 +197,8 @@ def pagoda(model, fr):
     tiles, wood = (74, 53, 29), (110, 46, 36)
     lattice, stone = (204, 190, 160), (178, 156, 116)
     paved(model, fr, (92, 118, 46), blotch=0.6, grain=0.3)
-    add_block(model, fr, -0.29, 0.29, -0.29, 0.29, 0.0, 0.09, stone,
-              side_shader=blocks(fr, stone))
+    add_post(model, fr, 0.0, 0.0, 0.29, 0.0, 0.09, stone,
+             side_shader=blocks(fr, stone))
     for a in (0, 90, 180, 270):
         f = along(fr, 0, 0, a)
         half_bridge(model, f, 0.27, 0.48, 0.085, 0.14, (112, 36, 30))
@@ -209,11 +209,10 @@ def pagoda(model, fr):
     storeys = ((0.23, 0.325, 0.27), (0.2, 0.285, 0.47), (0.17, 0.25, 0.64),
                (0.145, 0.225, 0.82), (0.11, 0.176, 1.02))
     for k, (w, e, eave) in enumerate(storeys):
-        add_block(model, fr, -w, w, -w, w, z, eave + 0.02, lattice,
-                  side_shader=windows(fr, wood, SomeLit(0.4, lattice), wood,
-                                      t=0.07, z=0.09, z0=z, w=0.55, h=0.6))
-        add_block(model, fr, -w - 0.02, w + 0.02, -w - 0.02, w + 0.02, z,
-                  z + 0.025, (120, 44, 34))
+        add_post(model, fr, 0.0, 0.0, w, z, eave + 0.02, lattice,
+                 side_shader=windows(fr, wood, SomeLit(0.4, lattice), wood,
+                                     t=0.07, z=0.09, z0=z, w=0.55, h=0.6))
+        add_post(model, fr, 0.0, 0.0, w + 0.02, z, z + 0.025, (120, 44, 34))
         inner = storeys[k + 1][0] if k < 4 else 0.012
         rise = 0.065 if k < 4 else 0.24
         ring = []
@@ -262,16 +261,14 @@ def manor(model, fr):
         (0.5, PLOT, -PLOT, PLOT, cobbled(fr)), (-0.1, 0.5, -PLOT, -0.35,
                                            (110, 110, 134))])
     s, p, w = -0.34, -0.13, 0.137
-    add_block(model, fr, s - w, s + w, p - w, p + w, 0.0, 1.4, stone,
-              side_shader=coat)
+    add_post(model, fr, s, p, w, 0.0, 1.4, stone, side_shader=coat)
     add_block(model, fr, s - w - 0.03, s + w + 0.03, p - w - 0.03,
               p + w + 0.03, 1.4, 1.6, (164, 98, 70),
               side_shader=windows(fr, (164, 98, 70), WINDOW,
                                   (150, 90, 64), t=0.055, z=0.2, z0=1.4,
                                   w=0.45, h=0.3, sill=0.55))
     spire(model, fr, s, p, 1.6, w + 0.045, 0.2, red)
-    add_block(model, fr, s - 0.075, s + 0.075, p - 0.075, p + 0.075, 1.6, 1.74,
-              (196, 160, 130))
+    add_post(model, fr, s, p, 0.075, 1.6, 1.74, (196, 160, 130))
     spire(model, fr, s, p, 1.74, 0.09, 0.16, red)
     limb(model, fr, [(s, p, 1.86), (s, p, 2.18)], 0.011, (30, 26, 26))
 

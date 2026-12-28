@@ -10,7 +10,7 @@ from tools.threed.plot import gabled, lathe, limb, on_wall
 from tools.threed.props import (
     along, flat_block, plot_of, rect, ring_solid, shade, wheel)
 from tools.threed.render import Model
-from tools.threed.solids import add_block, add_face, add_roof
+from tools.threed.solids import add_block, add_face, add_post, add_roof
 from tools.threed.textures import sheeting, yard
 
 DIMS = (2, 2)
@@ -164,10 +164,8 @@ def mansion(model, fr):
             on = {"p": (0, 1), "back p": (0, -1), "s": (-1, 0),
                   "back s": (1, 0)}[side]
             s, p = s + 0.035 * on[0], p + 0.035 * on[1]
-            add_block(model, fr, s - 0.04, s + 0.04, p - 0.04, p + 0.04, 0.29,
-                      0.44, trim)
-            add_block(model, fr, s - 0.046, s + 0.046, p - 0.046, p + 0.046,
-                      0.43, 0.45, shade(trim, 0.8))
+            add_post(model, fr, s, p, 0.04, 0.29, 0.44, trim)
+            add_post(model, fr, s, p, 0.046, 0.43, 0.45, shade(trim, 0.8))
             face = at - 0.005 * (on[0] + on[1])
             on_wall(model, fr, side, face, (t,), 0.036, 0.315, 0.41, white,
                     0.004)

@@ -11,7 +11,8 @@ from tools.threed.laid import gravel
 from tools.threed.plot import guard, limb, on_wall
 from tools.threed.props import lifted, shade
 from tools.threed.render import LIT
-from tools.threed.solids import Frame, add_block, add_face, add_frustum
+from tools.threed.solids import (
+    Frame, add_block, add_face, add_frustum, add_post)
 from tools.threed.textures import _all, cloud, weathered
 
 from .quay import IRON, LAMP, Shore, lamp, quay
@@ -191,12 +192,9 @@ def derrick(model, fr: Frame):
                          (s + 0.06 * math.cos(a), p + 0.06 * math.sin(a), 0.2),
                          (s + 0.035 * math.cos(a), p + 0.035 * math.sin(a),
                           top)], 0.022, (62, 48, 54))
-    add_block(model, fr, s - 0.05, s + 0.05, p - 0.05, p + 0.05, top - 0.04,
-              top, (52, 40, 44))
+    add_post(model, fr, s, p, 0.05, top - 0.04, top, (52, 40, 44))
     tip = (s, -0.92, 0.66)
     limb(model, fr, [(s, p + 0.06, top - 0.01), tip], 0.026, WOOD)
     limb(model, fr, [tip, (s, tip[1], 0.36)], 0.012, IRON)
-    add_block(model, fr, s - 0.022, s + 0.022, tip[1] - 0.022, tip[1] + 0.022,
-              0.3, 0.5, WOOD)
-    add_block(model, fr, s - 0.034, s + 0.034, tip[1] - 0.034, tip[1] + 0.034,
-              0.29, 0.32, shade(WOOD, 0.7))
+    add_post(model, fr, s, tip[1], 0.022, 0.3, 0.5, WOOD)
+    add_post(model, fr, s, tip[1], 0.034, 0.29, 0.32, shade(WOOD, 0.7))

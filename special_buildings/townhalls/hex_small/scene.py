@@ -28,7 +28,7 @@ from tools.threed.props import (
 from tools.threed.sights import steps
 from tools.threed.sites import Site, main, one_tile
 from tools.threed.solids import (
-    Frame, add_block, add_face, add_frustum, add_roof, add_spheroid)
+    Frame, add_block, add_face, add_frustum, add_post, add_roof, add_spheroid)
 from tools.threed.special_colours import WINDOW
 from tools.threed.textures import sheeting
 from tools.threed.trees import SPINDLE, tree
@@ -78,11 +78,9 @@ def desert(model, fr: Frame):
 
     # The tower.
     s, p, w, top = 0.05, -0.33, 0.105, 0.94
-    add_block(model, fr, s - w, s + w, p - w, p + w, 0.0, top, brick,
-              side_shader=coat)
+    add_post(model, fr, s, p, w, 0.0, top, brick, side_shader=coat)
     for a, b in CORNERS:
-        add_block(model, fr, s + a * w - 0.015, s + a * w + 0.015,
-                  p + b * w - 0.015, p + b * w + 0.015, 0.0, top, timber)
+        add_post(model, fr, s + a * w, p + b * w, 0.015, 0.0, top, timber)
     for side, wall, at in (("p", p - w, s), ("s", s + w, p), ("back s", s - w,
                                                               p)):
         if side == "p":
@@ -96,12 +94,10 @@ def desert(model, fr: Frame):
     a, b = w + 0.03, 0.06
     ring_solid(model, fr, rect(s - a, s + a, p - a, p + a), top,
                rect(s - b, s + b, p - b, p + b), top + 0.13, grey)
-    add_block(model, fr, s - 0.055, s + 0.055, p - 0.055, p + 0.055,
-              top + 0.1, top + 0.23, dark)
+    add_post(model, fr, s, p, 0.055, top + 0.1, top + 0.23, dark)
     for a, b in CORNERS:
-        add_block(model, fr, s + a * 0.055 - 0.012, s + a * 0.055 + 0.012,
-                  p + b * 0.055 - 0.012, p + b * 0.055 + 0.012, top + 0.1,
-                  top + 0.23, timber)
+        add_post(model, fr, s + a * 0.055, p + b * 0.055, 0.012, top + 0.1,
+                 top + 0.23, timber)
     spire(model, fr, s, p, top + 0.23, 0.075, 0.33, shade(grey, 0.85))
     add_frustum(model, fr, s, p, 0.008, 0.004, top + 0.5, top + 0.68, timber,
                 n=4)

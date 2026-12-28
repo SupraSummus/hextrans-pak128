@@ -9,7 +9,7 @@ from tools.threed.plot import (
     COBBLE, box, gabled, lathe, limb, on_wall, palings, plate)
 from tools.threed.props import along, hedge, leafy, motorcar, plot_of, shrub
 from tools.threed.render import LIT, Model
-from tools.threed.solids import add_block, add_solid, add_spheroid
+from tools.threed.solids import add_block, add_post, add_solid, add_spheroid
 from tools.threed.special_colours import LAMP_YELLOW, WINDOW, WINDOW_LILAC
 from tools.threed.textures import flowers, sheeting, trail, weathered, yard
 from tools.threed.trees import cypress
@@ -307,7 +307,7 @@ def playground(model):
     for q in (-0.03, 0.03):
         limb(model, f, [(0, q, 0.27), (0, q, 0.08)], 0.008, (60, 44, 44))
     add_block(model, f, -0.03, 0.03, -0.04, 0.04, 0.07, 0.085, (214, 90, 40))
-    add_block(model, f, -0.02, 0.02, -0.02, 0.02, 0.085, 0.14, (240, 236, 236))
+    add_post(model, f, 0.0, 0.0, 0.02, 0.085, 0.14, (240, 236, 236))
     # The roundabout with its yellow lid.
     s, p, r, red = 0.57, 0.84, 0.14, (206, 10, 20)
     lathe(model, fr, s, p, [(0.0, r, (110, 14, 20)), (0.03, r, red),

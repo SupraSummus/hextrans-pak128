@@ -32,7 +32,7 @@ from tools.threed.building_kit import AMBIENT, rewrite_images
 from tools.threed.frame import Frame
 from tools.threed.old_sheets import REPO
 from tools.threed.render import Model
-from tools.threed.solids import add_block
+from tools.threed.solids import add_block, add_post
 from tools.threed.special_colours import PLAYER
 from tools.threed.square_diff import straights
 from tools.threed.viaduct import Plan, Straight, beam
@@ -82,13 +82,13 @@ def post(m, fr, p, z0, z1, half, colour, top: float | None = None) -> None:
     at = Frame(fr.u, origin=fr.world(0.0, p, 0.0)[:2])
     lay = layer_at(fr, p)
     if top is None:
-        add_block(m, at, -half, half, -half, half, z0, z1, colour, lay)
+        add_post(m, at, 0.0, 0.0, half, z0, z1, colour, lay)
         return
     n = 4
     for k in range(n):
         h = half + (top - half) * k / (n - 1)
-        add_block(m, at, -h, h, -h, h, z0 + (z1 - z0) * k / n,
-                  z0 + (z1 - z0) * (k + 1) / n, colour, lay)
+        add_post(m, at, 0.0, 0.0, h, z0 + (z1 - z0) * k / n,
+                 z0 + (z1 - z0) * (k + 1) / n, colour, lay)
 
 
 def drop(m, fr, top: float, colour, p: float = 0.0, half=THIN) -> None:
@@ -204,14 +204,11 @@ def pierced_mast(m, fr, p) -> None:
         across = np.where(np.abs(np.abs(s) - half) < 1e-4, q, s)
         hole = ((wz / 0.04) % 1.0 < 0.5) & (np.abs(across) < 0.011)
         return steel * np.where(hole, 0.55, 1.0)[:, None], wz > -1.0
-    add_block(m, at, -0.027, 0.027, -0.027, 0.027, 0.0, 0.016, (114, 56, 14),
-              lay)
-    add_block(m, at, -half, half, -half, half, 0.016, top, (206, 206, 206),
-              lay, side_shader=shader)
-    add_block(m, at, -half, half, -half, half, top - 0.012, top,
-              (105, 105, 105), lay)
-    add_block(m, at, -0.005, 0.005, -0.005, 0.005, top, top + 0.02,
-              (105, 105, 105), lay)
+    add_post(m, at, 0.0, 0.0, 0.027, 0.0, 0.016, (114, 56, 14), lay)
+    add_post(m, at, 0.0, 0.0, half, 0.016, top, (206, 206, 206), lay,
+             side_shader=shader)
+    add_post(m, at, 0.0, 0.0, half, top - 0.012, top, (105, 105, 105), lay)
+    add_post(m, at, 0.0, 0.0, 0.005, top, top + 0.02, (105, 105, 105), lay)
 
 
 def mesh_masts(m, fr) -> None:

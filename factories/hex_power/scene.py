@@ -43,7 +43,8 @@ from tools.threed.render import (
 from tools.threed.shaders import speckle_shader
 from tools.threed.sites import Site, main
 from tools.threed.solids import (
-    add_block, add_face, add_frustum, add_prism, add_solid, add_spheroid, ngon)
+    add_block, add_face, add_frustum, add_post, add_prism, add_solid,
+    add_spheroid, ngon)
 from tools.threed.special_colours import LAMP_RED, LAMP_YELLOW
 from tools.threed.square_diff import TILE, View
 from tools.threed.textures import (
@@ -534,8 +535,8 @@ def geothermal():
         if k == 2:
             continue
         s, q, w = 0.4, p + 0.12, 0.075
-        add_block(model, FR, s - w, s + w, q - w, q + w, 0.0, 0.13,
-                  (196, 200, 200), top_shader=gravel(FR, (170, 172, 166)))
+        add_post(model, FR, s, q, w, 0.0, 0.13, (196, 200, 200),
+                 top_shader=gravel(FR, (170, 172, 166)))
         on_wall(model, FR, "s", s + w, (q,), 0.09, 0.03, 0.1, (96, 100, 102))
         pipe(model, FR, ((s + w, q, 0.08), (0.66, q, 0.08), (0.66, q, 0.0)),
              0.03, (200, 202, 198))

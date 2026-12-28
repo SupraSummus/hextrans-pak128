@@ -9,7 +9,7 @@ from tools.threed.laid import gravel
 from tools.threed.plot import limb, on_wall, wall_sign
 from tools.threed.props import along, plot_of, rect, ring_solid, shade
 from tools.threed.render import Model
-from tools.threed.solids import add_block, add_face, add_solid
+from tools.threed.solids import add_block, add_face, add_post, add_solid
 from tools.threed.special_colours import LAMP_RED, WINDOW_GREY
 from tools.threed.textures import sheeting, weathered, yard
 
@@ -102,8 +102,7 @@ def on_roof(model, fr):
         on_wall(model, f, "s", 0.17, [0.0], 0.09, TOP + 0.02, TOP + 0.07,
                 (60, 60, 62))
     for s, p in ((0.95, -0.15), (-0.28, 0.95)):
-        add_block(model, fr, s - 0.14, s + 0.14, p - 0.14, p + 0.14, TOP,
-                  TOP + 0.008, (136, 119, 108))
+        add_post(model, fr, s, p, 0.14, TOP, TOP + 0.008, (136, 119, 108))
     # Ducts across the left arm, a mast on the right one.
     for p0, p1, s in ((-1.18, -0.75, 0.3), (-1.18, -0.72, 0.52)):
         limb(model, fr, [(s, p0, TOP + 0.03), (s, p1, TOP + 0.03)], 0.018,

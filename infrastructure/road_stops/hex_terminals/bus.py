@@ -10,7 +10,7 @@ import numpy as np
 from tools.threed.laid import cobbles
 from tools.threed.plot import COBBLE, PLOT, limb, on_wall, within
 from tools.threed.props import rect
-from tools.threed.solids import Frame, add_block, add_face, add_prism
+from tools.threed.solids import Frame, add_block, add_face, add_post, add_prism
 from tools.threed.special_colours import LAMP_WHITE, PLAYER
 from tools.threed.textures import yard
 
@@ -47,8 +47,7 @@ def terminus(floor, house, roof, fr: Frame, ring):
     kiosk(house, fr)
     for s in (-0.595, 0.595):
         for p in (-0.57, 0.585):
-            add_block(house, fr, s - 0.018, s + 0.018, p - 0.018, p + 0.018,
-                      0.0, 0.44, OWNER[5])
+            add_post(house, fr, s, p, 0.018, 0.0, 0.44, OWNER[5])
     sign(house, fr)
     glass(roof, fr)
 
@@ -92,10 +91,8 @@ def seat(model, fr: Frame, s, p, way):
 def mailbox(model, fr: Frame, s, p):
     """The owner's round-topped box, its slot to the bus."""
     z = STEP
-    add_block(model, fr, s - 0.045, s + 0.045, p - 0.045, p + 0.045, z,
-              z + 0.15, OWNER[4])
-    add_block(model, fr, s - 0.032, s + 0.032, p - 0.032, p + 0.032, z + 0.15,
-              z + 0.172, OWNER[5])
+    add_post(model, fr, s, p, 0.045, z, z + 0.15, OWNER[4])
+    add_post(model, fr, s, p, 0.032, z + 0.15, z + 0.172, OWNER[5])
     on_wall(model, fr, "s", s + 0.045, (p,), 0.04, z + 0.1, z + 0.12, IRON)
 
 
@@ -104,8 +101,7 @@ def kiosk(model, fr: Frame):
     s0, s1, p0, p1, z, top = 0.375, 0.6, 0.06, 0.6, STEP, 0.285
     for s in (s0, s1):
         for p in (p0, p1):
-            add_block(model, fr, s - 0.013, s + 0.013, p - 0.013, p + 0.013,
-                      z, top, BEIGE)
+            add_post(model, fr, s, p, 0.013, z, top, BEIGE)
     for h in (z + 0.012, top):
         for a, b in (((s0, p0), (s1, p0)), ((s1, p0), (s1, p1)),
                      ((s1, p1), (s0, p1)), ((s0, p1), (s0, p0))):

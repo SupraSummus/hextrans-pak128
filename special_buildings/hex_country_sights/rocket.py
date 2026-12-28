@@ -11,7 +11,7 @@ from tools.threed.props import (
     along, forklift, lifted, motorcar, rect, ring_solid, truck, turned_frame,
     wheel)
 from tools.threed.render import METAL, Model
-from tools.threed.solids import add_block, add_face, ngon
+from tools.threed.solids import add_block, add_face, add_post, ngon
 from tools.threed.special_colours import LAMP_RED, LAMP_YELLOW
 from tools.threed.textures import mesh, weathered, yard
 
@@ -101,8 +101,8 @@ def disc(model, f, t, z, r, colour):
 def mound(model, fr):
     """The pad: kerb, slope and two low steps, scorched in the middle."""
     kerb = weathered((196, 194, 172), (134, 140, 112), size=0.03, share=0.5)
-    add_block(model, fr, -0.72, 0.72, -0.72, 0.72, 0.0, 0.012, (180, 178, 156),
-              top_shader=kerb)
+    add_post(model, fr, 0.0, 0.0, 0.72, 0.0, 0.012, (180, 178, 156),
+             top_shader=kerb)
     clay, burnt = (178, 112, 70), (92, 66, 50)
     earth = weathered(clay, burnt, size=0.3, share=0.55)
     core = weathered((112, 80, 62), (62, 52, 48), size=0.3, share=0.6)
@@ -114,8 +114,7 @@ def mound(model, fr):
     for a in (-0.56, 0.0, 0.56):
         for b in (-0.56, 0.0, 0.56):
             if a or b:
-                add_block(model, fr, a - 0.01, a + 0.01, b - 0.01,
-                          b + 0.01, 0.1, 0.115, LAMP_YELLOW)
+                add_post(model, fr, a, b, 0.01, 0.1, 0.115, LAMP_YELLOW)
 
 
 def rocket(model, fr):

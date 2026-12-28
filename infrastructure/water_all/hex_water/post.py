@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from tools.threed.plot import guard, limb, on_wall
 from tools.threed.props import along, lifted, shade, vaulted
-from tools.threed.solids import Frame, add_block
+from tools.threed.solids import Frame, add_block, add_post
 from tools.threed.textures import seams, sheeting
 
 from .quay import IRON, Shore, quay
@@ -40,8 +40,8 @@ def hall(model, fr: Frame):
         for k in range(5):
             s = 0.08 + 0.11 * k
             for q in (s, s - 0.6) if p > 0.2 else (s,):
-                add_block(model, fr, q - 0.014, q + 0.014, p - 0.014,
-                          p + 0.014, z - 0.03, z + 0.006, (72, 78, 80))
+                add_post(model, fr, q, p, 0.014, z - 0.03, z + 0.006,
+                         (72, 78, 80))
     for side, wall in (("s", s1), ("back s", s0)):
         on_wall(model, fr, side, wall, (0.47,), 0.14, 0.03, 0.27,
                 shade(BAY, 0.6))

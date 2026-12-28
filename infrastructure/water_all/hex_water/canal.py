@@ -11,7 +11,7 @@ import numpy as np
 from tools.threed.building_kit import add_beam
 from tools.threed.props import along, shade
 from tools.threed.render import LIT
-from tools.threed.solids import Frame, add_block, add_face, add_solid
+from tools.threed.solids import Frame, add_block, add_face, add_post, add_solid
 from tools.threed.special_colours import (
     LAMP_WHITE, LAMP_YELLOW, PLAYER, WINDOW)
 from tools.threed.textures import _cells
@@ -132,8 +132,7 @@ def mailbox(model, f: Frame, s):
 def sign(model, f: Frame, s):
     """Two boards of the owner's on one post, towards the water."""
     top = Z + 0.5
-    add_block(model, f, s - 0.014, s + 0.014, -0.014, 0.014, Z, top,
-              (176, 164, 152))
+    add_post(model, f, s, 0.0, 0.014, Z, top, (176, 164, 152))
     for z, ink, marks in (
             (top - 0.115, LAMP_WHITE,
              ((0.035, 0.075), (0.06, 0.035), (0.085, 0.075), (0.11, 0.035))),
@@ -164,8 +163,8 @@ def tank(model, f: Frame, s):
 
 
 def crate(model, f: Frame, s):
-    add_block(model, f, s - 0.042, s + 0.042, -0.042, 0.042, Z, Z + 0.08,
-              (198, 100, 24), side_color=(168, 80, 14))
+    add_post(model, f, s, 0.0, 0.042, Z, Z + 0.08, (198, 100, 24),
+             side_color=(168, 80, 14))
     for ds in (-0.022, 0.022):
         add_beam(model, f.world(s + ds, -0.046, Z),
                  f.world(s + ds, -0.046, Z + 0.075), 0.01,

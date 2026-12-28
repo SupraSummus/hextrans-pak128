@@ -23,7 +23,7 @@ from pathlib import Path
 from tools.threed.building_kit import bake_keyed
 from tools.threed.render import HexCamera, Model, render
 from tools.threed.signs import FACE, GREEN, RED, YELLOW, lamp, stand
-from tools.threed.solids import Frame, add_block
+from tools.threed.solids import Frame, add_block, add_post
 from tools.threed.way import RIBI_BIT_NAMES, ribi_label
 
 SIGNS_DIR = Path(__file__).resolve().parent.parent
@@ -56,8 +56,8 @@ def shown(edge: str, state: int) -> int:
 
 def light(model: Model, fr: Frame, lit: int) -> None:
     """Post at the frame's origin and a head of three lamps facing `+s`."""
-    add_block(model, fr, -POST_HALF_W, POST_HALF_W, -POST_HALF_W, POST_HALF_W,
-              0.0, POST_TOP, POST_RGB, material=FACE)
+    add_post(model, fr, 0.0, 0.0, POST_HALF_W, 0.0, POST_TOP, POST_RGB,
+             material=FACE)
     head_bottom = HEAD_TOP - 3 * LAMP_PITCH - 0.01
     add_block(model, fr, -HEAD_DEPTH / 2, HEAD_DEPTH / 2,
               -HEAD_HALF_W, HEAD_HALF_W, head_bottom, HEAD_TOP, HOUSING_RGB)

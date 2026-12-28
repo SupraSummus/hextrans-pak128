@@ -4,12 +4,12 @@ from __future__ import annotations
 
 from tools.threed.plot import PLOT, limb
 from tools.threed.snow import Swept
-from tools.threed.solids import Frame, add_block
+from tools.threed.solids import Frame, add_block, add_post
 from tools.threed.textures import render_coat
 from tools.threed.through_stop import Reach, spaced
 
 from .parts import (
-    BACK, OWNER, PLANK, Z, across, block, end_beam, frames, gravel, planks,
+    BACK, OWNER, PLANK, Z, across, end_beam, frames, gravel, planks,
     platform, surface)
 
 PILLAR, RAW = (168, 168, 168), (184, 174, 164)
@@ -34,7 +34,7 @@ def seats(model, fr: Frame, p, n):
                   Z + 0.055, OWNER[6])
         add_block(model, fr, -0.6, -0.575, q - 0.028, q + 0.028, Z + 0.055,
                   Z + 0.13, OWNER[4])
-        block(model, fr, -0.54, q, 0.01, Z, Z + 0.035, RAW)
+        add_post(model, fr, -0.54, q, 0.01, Z, Z + 0.035, RAW)
 
 
 def sign(model, fr: Frame, reach: Reach, k, *, z, posts):
@@ -47,26 +47,26 @@ def sign(model, fr: Frame, reach: Reach, k, *, z, posts):
     for side in (-1, 1):
         for i in range(8):
             s = a + 0.045 + 0.032 * i
-            block(model, fr, s, p + side * 0.008, 0.0085, z - 0.065,
-                  z - 0.03, OWNER[5])
+            add_post(model, fr, s, p + side * 0.008, 0.0085, z - 0.065,
+                     z - 0.03, OWNER[5])
     for s in (a + 0.012, b - 0.012):
-        block(model, fr, s, p, 0.012, Z, z - 0.08, RAW) if posts else \
-            block(model, fr, s + 0.02 * (-1 if s > -0.3 else 1), p, 0.01, z,
-                  z + 0.06, RAW)
+        add_post(model, fr, s, p, 0.012, Z, z - 0.08, RAW) if posts else \
+            add_post(model, fr, s + 0.02 * (-1 if s > -0.3 else 1), p, 0.01, z,
+                     z + 0.06, RAW)
 
 
 def notice(model, fr: Frame):
     """The timetable in a yellow frame."""
     yellow = (222, 190, 8)
     for p in (-0.07, 0.06):
-        block(model, fr, BACK, p, 0.015, Z, 0.225, yellow)
+        add_post(model, fr, BACK, p, 0.015, Z, 0.225, yellow)
     add_block(model, fr, BACK - 0.007, BACK + 0.007, -0.07, 0.06, 0.07, 0.215,
               (240, 230, 222))
     for side in (-1, 1):
         for i, z in enumerate((0.105, 0.14, 0.175)):
             for p in (-0.03, 0.015):
-                block(model, fr, BACK + side * 0.005, p + 0.012 * (i % 2),
-                      0.008, z - 0.007, z + 0.007, (150, 128, 118))
+                add_post(model, fr, BACK + side * 0.005, p + 0.012 * (i % 2),
+                         0.008, z - 0.007, z + 0.007, (150, 128, 118))
 
 
 def stairs(model, fr: Frame, k):
@@ -105,7 +105,7 @@ def furniture(model, fr: Frame, reach: Reach, *, z, posts):
 def pillars(model, fr: Frame, reach: Reach, top):
     coat = render_coat(fr, PILLAR)
     for p in spaced(reach, 0.62):
-        block(model, fr, -0.58, p, 0.034, Z, top, PILLAR, side_shader=coat)
+        add_post(model, fr, -0.58, p, 0.034, Z, top, PILLAR, side_shader=coat)
 
 
 # --- Roofs --------------------------------------------------------------------
@@ -144,8 +144,8 @@ def arch(here, there, over, fr: Frame, reach: Reach):
     pillars(here, fr, reach, 0.42)
     for k, p in enumerate((reach.p0, reach.p1)):
         if reach.ends[k]:
-            block(here, fr, -0.58, p + (-0.036 if k else 0.036), 0.036, Z,
-                  0.42, PILLAR, side_shader=render_coat(fr, PILLAR))
+            add_post(here, fr, -0.58, p + (-0.036 if k else 0.036), 0.036, Z,
+                     0.42, PILLAR, side_shader=render_coat(fr, PILLAR))
     # The rail under the eaves.
     limb(here, fr, [(BACK, reach.p0, 0.31), (BACK, reach.p1, 0.31)], 0.035,
          OWNER[5])

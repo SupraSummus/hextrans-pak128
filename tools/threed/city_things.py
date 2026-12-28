@@ -20,7 +20,8 @@ from .shaders import plaster, speckle_shader
 from .sculpture import both, sculpt, stone_goddess
 from .snow import sweep
 from .solids import (
-    Frame, add_block, add_face, add_frustum, add_solid, add_spheroid)
+    Frame, add_block, add_face, add_frustum, add_post, add_solid,
+    add_spheroid)
 from .textures import gleam, stripes
 
 IRON = (74, 74, 72)
@@ -266,8 +267,8 @@ def balloon(model, fr: Frame, at, z, *, high, wide, paints):
                                               (r1, b, z1), (r1, a, z1))],
                      paints[i % 2], outward=middle)
     w = 0.13 * r
-    add_block(model, f, -w, w, -w, w, z, z + 0.09 * high, (142, 92, 58),
-              side_shader=plaster((142, 92, 58)))
+    add_post(model, f, 0.0, 0.0, w, z, z + 0.09 * high, (142, 92, 58),
+             side_shader=plaster((142, 92, 58)))
     for u in (-w, w):
         for v in (-w, w):
             add_beam(model, f.world(u, v, z + 0.08 * high),
@@ -427,8 +428,7 @@ def water_tower(model, fr: Frame, at, z, *, wide, high, floor, paint, legs):
     add_frustum(model, fr, s, p, 3 * PX, 3 * PX, z, z + floor, (60, 42, 38),
                 n=8)
     low = z + floor - 0.045
-    add_block(model, fr, s - out, s + out, p - out, p + out, low, z + floor,
-              legs)
+    add_post(model, fr, s, p, out, low, z + floor, legs)
 
     def corner(k, up):
         """Of the `k`th leg, `up` of its height."""
@@ -582,14 +582,14 @@ def fence(model, fr: Frame, at, z, *, ends, high, paint, apart=0.045, rails=2,
                  rail or paint)
     for k in range(n + 1):
         s, p = o + d * k / n
-        add_block(model, fr, s - w, s + w, p - w, p + w, z, z + high, paint)
+        add_post(model, fr, s, p, w, z, z + high, paint)
 
 
 def barrier(model, fr: Frame, at, z, *, long, lift=0.0, facing=0.0):
     """The striped pole of a gate from its stand to the left, its far end
     `lift` up."""
     f, n = along(fr, *at, facing), max(4, round(long / 0.045))
-    add_block(model, f, -0.02, 0.02, -0.02, 0.02, z, z + 0.08, RED)
+    add_post(model, f, 0.0, 0.0, 0.02, z, z + 0.08, RED)
     a, b = (0.0, 0.07), (-long, 0.07 + lift)
     for k in range(n):
         p, q = ([u + (v - u) * j / n for u, v in zip(a, b)]
@@ -613,8 +613,8 @@ def posts(model, fr: Frame, at, z, *, wide, deep, n, high, paint):
                     for c, k, v in zip(at, (i, j), (deep, wide)))
             # Not all are as far.
             top = z + high * (1 - 0.15 * ((3 * i + 5 * j) % 4))
-            add_block(model, fr, s - 0.022, s + 0.022, p - 0.022, p + 0.022,
-                      z, top, paint, side_shader=plaster(paint))
+            add_post(model, fr, s, p, 0.022, z, top, paint,
+                     side_shader=plaster(paint))
             for u in (-0.012, 0.012):
                 add_beam(model, fr.world(s + u, p - u, top),
                          fr.world(s + u, p - u, top + 0.05), 0.008,
@@ -695,8 +695,7 @@ def cow(model, fr: Frame, at, z, *, paint, facing=0.0):
     white = (230, 226, 222)
     for s in (-0.07, 0.07):
         for p in (-0.022, 0.022):
-            add_block(model, f, s - 0.011, s + 0.011, p - 0.011, p + 0.011,
-                      z, z + 0.06, shade(paint, 0.8))
+            add_post(model, f, s, p, 0.011, z, z + 0.06, shade(paint, 0.8))
     add_block(model, f, -0.095, 0.085, -0.038, 0.038, z + 0.05, z + 0.135,
               paint, side_shader=speckle_shader(paint))
     add_block(model, f, 0.085, 0.135, -0.022, 0.022, z + 0.09, z + 0.145,

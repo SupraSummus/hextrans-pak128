@@ -20,8 +20,8 @@ from tools.threed.shaders import speckle_shader
 from tools.threed.sights import arch_curve, arch_door, archway, crenels, cross
 from tools.threed.snow import Swept, kept_clear, patched
 from tools.threed.solids import (
-    Frame, add_block, add_face, add_frustum, add_prism, add_roof, add_solid,
-    add_spheroid, ngon)
+    Frame, add_block, add_face, add_frustum, add_post, add_prism, add_roof,
+    add_solid, add_spheroid, ngon)
 from tools.threed.special_colours import (
     LAMP_GREEN, LAMP_RED, LAMP_WHITE, LAMP_YELLOW, WINDOW, WINDOW_LILAC)
 from tools.threed.textures import (
@@ -123,11 +123,9 @@ def belfry(model, fr, s, p, w, h, wall, lights, coat):
     """The square tower of a church behind its parapet: buttresses on the
     corners, louvres from `lights` up, a cross on the roof."""
     pale = shade(wall, 1.15)
-    add_block(model, fr, s - w, s + w, p - w, p + w, 0.0, h, wall,
-              side_shader=coat)
+    add_post(model, fr, s, p, w, 0.0, h, wall, side_shader=coat)
     for a, b in CORNERS[:3]:
-        add_block(model, fr, s + a * w - 0.016, s + a * w + 0.016,
-                  p + b * w - 0.016, p + b * w + 0.016, 0.0, h, pale)
+        add_post(model, fr, s + a * w, p + b * w, 0.016, 0.0, h, pale)
     for side, at, c in (("s", p, s + w), ("p", s, p - w)):
         on_wall(model, fr, side, c, (at - 0.03, at + 0.03), 0.026, lights,
                 lights + 0.26, shade(wall, 0.45))
@@ -323,12 +321,10 @@ def church_06(model, fr):
 
     s = 0.36
     for w, z0, z1 in ((0.115, 0.0, 1.27), (0.095, 1.27, 1.64)):
-        add_block(model, f, s - w, s + w, -w, w, z0, z1, white,
-                  side_shader=coat)
+        add_post(model, f, s, 0.0, w, z0, z1, white, side_shader=coat)
         for a, b in ((1, -1), (1, 1), (-1, 1)):
-            add_block(model, f, s + a * w - 0.022, s + a * w + 0.022,
-                      b * w - 0.022, b * w + 0.022, z0, z1 - 0.02, rib,
-                      side_shader=coat)
+            add_post(model, f, s + a * w, b * w, 0.022, z0, z1 - 0.02, rib,
+                     side_shader=coat)
         for side, c, at in (("s", s + w, 0.0), ("back p", w, s)):
             for d in (0.022 - w, w - 0.022):    # the shadow beside each
                 on_wall(model, f, side, c, (at + d * 0.9,), 0.03, z0,
@@ -405,8 +401,7 @@ def st_peter(model, fr):
                     (0.56, 0.25, 0.64), (-0.2, -0.57, 0.63),
                     (-0.57, -0.57, 0.63), (-0.2, 0.57, 0.63),
                     (-0.57, 0.57, 0.63)):
-        add_block(model, fr, s - 0.012, s + 0.012, p - 0.012, p + 0.012, 0.0,
-                  z, brown)
+        add_post(model, fr, s, p, 0.012, 0.0, z, brown)
     for z, p in ((0.3, 0.56), (0.64, 0.25)):
         add_block(model, fr, 0.0, 0.572, -p - 0.012, p + 0.012, z - 0.02, z,
                   brown)
@@ -605,8 +600,8 @@ def mosque(model, fr):
                     (-0.28, 0.02, 0.92)):
         domed(s, p, 0.11, 0.68, z)
     for s, p, top in ((-0.3, 0.2, 1.88), (0.46, 0.5, 1.64)):
-        add_block(model, fr, s - 0.085, s + 0.085, p - 0.085, p + 0.085, 0.0,
-                  top - 0.88, wall, side_shader=coat)
+        add_post(model, fr, s, p, 0.085, 0.0, top - 0.88, wall,
+                 side_shader=coat)
         rings = [(top - 0.88, 0.075, wall)]
         for z, r in ((0.74, 0.092), (0.56, 0.09), (0.4, 0.086)):
             rings += [(top - z, 0.068, pale), (top - z + 0.01, r, pale),
@@ -638,7 +633,7 @@ def russian_cathedral(model, fr):
     add_frustum(model, fr, 0.0, 0.0, 0.6, 0.6, 0.0, 0.012, teal, n=24,
                 top_shader=yard(fr, teal, laid=stones))
     w = 0.37
-    add_block(model, fr, -w, w, -w, w, 0.0, 0.38, brick)
+    add_post(model, fr, 0.0, 0.0, w, 0.0, 0.38, brick)
     pyramid(model, fr, 0.0, 0.0, ((0.38, w + 0.05), (0.52, 0.2)), green)
     for side, c, at in (("p", -w, 0.0), ("s", w, 0.0)):
         for z0, z1, inner in ((0.02, 0.18, (190, 116, 50)),
@@ -721,15 +716,15 @@ def justice(model, fr):
     for z0, z1, glass, share, high, sill in (
             (0.0, 0.225, (30, 26, 24), 0.5, 0.84, 0.02),
             (0.225, 0.47, WINDOW, 0.4, 0.45, 0.25)):
-        add_block(model, fr, -w, w, -w, w, z0, z1, cream,
-                  side_shader=windows(fr, cream, glass, shade(cream, 0.72),
-                                      t=0.085, z=0.24, z0=z0, w=share, h=high,
-                                      sill=sill))
+        add_post(model, fr, 0.0, 0.0, w, z0, z1, cream,
+                 side_shader=windows(fr, cream, glass, shade(cream, 0.72),
+                                     t=0.085, z=0.24, z0=z0, w=share, h=high,
+                                     sill=sill))
     for z, d, h, c in ((0.215, 0.03, 0.02, cream), (0.235, 0.045, 0.025, pale),
                        (0.44, 0.03, 0.02, cream), (0.46, 0.05, 0.025, pale)):
-        add_block(model, fr, -w - d, w + d, -w - d, w + d, z, z + h, c)
-    add_block(model, fr, -w, w, -w, w, 0.48, 0.5, blue,
-              top_shader=speckle_shader(blue))
+        add_post(model, fr, 0.0, 0.0, w + d, z, z + h, c)
+    add_post(model, fr, 0.0, 0.0, w, 0.48, 0.5, blue,
+             top_shader=speckle_shader(blue))
     for a in ((-w - 0.02, w + 0.02, -w - 0.02, 0.01 - w),
               (-w - 0.02, w + 0.02, w - 0.01, w + 0.02),
               (-w - 0.02, 0.01 - w, -w, w), (w - 0.01, w + 0.02, -w, w)):
@@ -737,12 +732,10 @@ def justice(model, fr):
 
     w = 0.205
     coat = render_coat(fr, cream)
-    add_block(model, fr, -w, w, -w, w, 0.5, 1.16, cream, side_shader=coat)
+    add_post(model, fr, 0.0, 0.0, w, 0.5, 1.16, cream, side_shader=coat)
     for s, p in ((w, -w), (-w, -w), (w, w)):
-        add_block(model, fr, s - 0.03, s + 0.03, p - 0.03, p + 0.03, 0.74,
-                  1.14, navy)
-        add_block(model, fr, s - 0.02, s + 0.02, p - 0.02, p + 0.02, 0.5,
-                  0.74, pale)
+        add_post(model, fr, s, p, 0.03, 0.74, 1.14, navy)
+        add_post(model, fr, s, p, 0.02, 0.5, 0.74, pale)
     belfry = SomeLit(0.5, (68, 84, 92))
     for side, c in (("s", w), ("p", -w)):
         for at, h, z0, colour, rim, off in (
@@ -753,7 +746,7 @@ def justice(model, fr):
                    off=off)
     for z, d, h, c in ((1.13, 0.03, 0.02, brown), (1.15, 0.055, 0.04, cream),
                        (1.19, 0.085, 0.05, pale)):
-        add_block(model, fr, -w - d, w + d, -w - d, w + d, z, z + h, c)
+        add_post(model, fr, 0.0, 0.0, w + d, z, z + h, c)
     pyramid(model, fr, 0.0, 0.0, ((1.24, w + 0.04), (1.32, 0.12)), blue)
     copper, shadow = (196, 122, 106), (100, 60, 62)
     lathe(model, fr, 0.0, 0.0, [
@@ -947,10 +940,8 @@ def old_house(model, fr):
     for s, p, top, c in ((-0.26, -0.05, 1.22, yellow),
                          (-0.12, 0.06, 1.13, yellow),
                          (0.06, -0.14, 1.12, yellow), (0.2, 0.08, 1.12, grey)):
-        add_block(model, fr, s - 0.03, s + 0.03, p - 0.03, p + 0.03, 0.86,
-                  top, c)
-        add_block(model, fr, s - 0.04, s + 0.04, p - 0.04, p + 0.04, top,
-                  top + 0.05, (164, 158, 156))
+        add_post(model, fr, s, p, 0.03, 0.86, top, c)
+        add_post(model, fr, s, p, 0.04, top, top + 0.05, (164, 158, 156))
     lathe(model, fr, s1, p0, [
         (0.0, 0.05, orange), (0.14, 0.05, yellow), (0.2, 0.085, yellow),
         (0.6, 0.085, rose), (0.6, 0.11, rose), (0.78, 0.0, rose)], n=8)
@@ -995,9 +986,9 @@ def clock_tower(model, fr):
         limb(model, fr, [(0.19 * math.cos(a), 0.19 * math.sin(a), z)
                          for z in (0.97, 1.09)], 0.02, shade(white, 0.8))
     clock, gold = (224, 186, 62), (206, 160, 40)
-    add_block(model, fr, -0.14, 0.14, -0.14, 0.14, 1.08, 1.34, clock)
-    add_block(model, fr, -0.155, 0.155, -0.155, 0.155, 1.08, 1.12, gold)
-    add_block(model, fr, -0.155, 0.155, -0.155, 0.155, 1.31, 1.34, gold)
+    add_post(model, fr, 0.0, 0.0, 0.14, 1.08, 1.34, clock)
+    add_post(model, fr, 0.0, 0.0, 0.155, 1.08, 1.12, gold)
+    add_post(model, fr, 0.0, 0.0, 0.155, 1.31, 1.34, gold)
     for side in ("s", "p"):
         c = 0.14 if side == "s" else -0.14
         on_wall(model, fr, side, c, (0.0,), 0.12, 1.16, 1.28, WHITE)
@@ -1145,8 +1136,7 @@ def french_park(model, fr):
                  (-32, -15), (32, -15)):
         s, p = plan(x, y)
         limb(model, fr, [(s, p, 0.0), (s, p, 0.28)], 0.012, iron)
-        add_block(model, fr, s - 0.015, s + 0.015, p - 0.015, p + 0.015, 0.28,
-                  0.34, iron)
+        add_post(model, fr, s, p, 0.015, 0.28, 0.34, iron)
         on_wall(model, viewer(fr, s, p), "s", 0.015, (0.0,), 0.015, 0.285,
                 0.325, LAMP_YELLOW, 0.012)
     bronze = (96, 108, 130)

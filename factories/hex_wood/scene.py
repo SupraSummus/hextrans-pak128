@@ -27,7 +27,8 @@ from tools.threed.render import METAL, Model
 from tools.threed.shaders import speckle_shader
 from tools.threed.sites import Site, main
 from tools.threed.solids import (
-    add_block, add_face, add_frustum, add_prism, add_roof, add_solid)
+    add_block, add_face, add_frustum, add_post, add_prism, add_roof,
+    add_solid)
 from tools.threed.special_colours import WINDOW, WINDOW_LILAC
 from tools.threed.textures import (
     glazing, gravelled, mesh, seams, sheeting, streaked, stripes, weathered,
@@ -188,10 +189,8 @@ def saegewerk():
     mid = (p0 + p1) / 2
     for s in (s0, s1):
         for p in (p0, p1):
-            add_block(model, FR, s - 0.025, s + 0.025, p - 0.025, p + 0.025,
-                      0.0, 0.22, (176, 122, 66))
-            add_block(model, FR, s - 0.035, s + 0.035, p - 0.035, p + 0.035,
-                      0.22, eave - 0.01, BARN_RED)
+            add_post(model, FR, s, p, 0.025, 0.0, 0.22, (176, 122, 66))
+            add_post(model, FR, s, p, 0.035, 0.22, eave - 0.01, BARN_RED)
     boarding(model, [((s0, p0), (s1, p0))], eave, BARN_RED, red)
     add_face(model, [FR.world(s0 + 0.01, *q) for q in
                      ((p0, eave), (p1, eave), (mid, ridge))], BARN_RED,
@@ -245,8 +244,7 @@ def saegewerk():
         round_log(model, s, p, 0.026, l, 0.026, c, on="p", end=PLANK)
     for s, p in ((0.76, -1.22), (1.12, -1.22), (0.74, -0.62), (1.08, -0.67),
                  (0.7, -0.22), (1.08, -0.27), (0.68, 0.33), (1.08, 0.33)):
-        add_block(model, FR, s - 0.022, s + 0.022, p - 0.022, p + 0.022, 0.0,
-                  0.2, (150, 154, 160))
+        add_post(model, FR, s, p, 0.022, 0.0, 0.2, (150, 154, 160))
     stack(model, 0.8, 1.08, -1.22, -1.06, 0.03, 0.09, (226, 150, 82))
     stack(model, 0.8, 1.0, -1.0, -0.7, 0.03, 0.07, (226, 150, 82), on="p")
     for p in np.arange(-0.58, -0.28, 0.055):
@@ -382,8 +380,7 @@ def moebelfabrik():
     for s in np.linspace(0.02, 0.9, 4):
         add_block(model, FR, s - 0.02, s + 0.02, p1, -0.13, 0.0, 0.1, BRICK)
     for s, p in ((0.87, -0.2), (0.4, -0.18)):
-        add_block(model, FR, s - 0.07, s + 0.07, p - 0.07, p + 0.07, 0.13,
-                  0.27, CRATE)
+        add_post(model, FR, s, p, 0.07, 0.13, 0.27, CRATE)
         for side, wall, at in (("s", s + 0.07, p), ("back p", p + 0.07, s)):
             on_wall(model, FR, side, wall, [at], 0.09, 0.17, 0.24,
                     (250, 250, 250))

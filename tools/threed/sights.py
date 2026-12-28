@@ -11,8 +11,7 @@ from .laid import bricks
 from .panes import pane
 from .props import along, pitched, ring_solid, shade, walls_of
 from .shaders import speckle_shader
-from .solids import (
-    Frame, add_block, add_face, add_frustum, ngon)
+from .solids import Frame, add_block, add_face, add_frustum, add_post, ngon
 from .textures import render_coat
 
 GOLD = (222, 186, 70)
@@ -86,8 +85,7 @@ def colonnade(model, fr: Frame, s, p0, p1, n, z0, z1, *, r=0.022,
         p = p0 + (p1 - p0) * k / max(n - 1, 1)
         add_frustum(model, fr, s, p, r, r * 0.86, z0, z1, colour, n=8)
         for z in (z0, z1 - 0.02):
-            add_block(model, fr, s - r * 1.3, s + r * 1.3, p - r * 1.3,
-                      p + r * 1.3, z, z + 0.02, colour)
+            add_post(model, fr, s, p, r * 1.3, z, z + 0.02, colour)
 
 
 def arch_door(model, fr: Frame, a, b, inward, h, colour, surround, *, off=0.012,

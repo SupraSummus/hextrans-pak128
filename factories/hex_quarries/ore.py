@@ -17,7 +17,7 @@ from tools.threed.props import (
     PANE, along, rect, ring_solid, shade, turned_frame, wheels)
 from tools.threed.render import GLASS, Model
 from tools.threed.snow import kept_clear
-from tools.threed.solids import Frame, add_block, add_frustum
+from tools.threed.solids import Frame, add_block, add_frustum, add_post
 from tools.threed.textures import cloud, render_coat, windows
 
 from .ground import blotches, grain, land, lay, place, smooth
@@ -156,8 +156,7 @@ def silos(model):
     house = windows(MINE, render_coat(MINE, (128, 106, 84), stain=0.6),
                     (46, 36, 30), (150, 130, 106), t=0.11, z=0.12, w=0.5, h=0.5,
                     sill=0.25)
-    add_block(model, MINE, s - 0.13, s + 0.13, p - 0.13, p + 0.13, 0.0, 0.4,
-              dark, side_shader=house)
+    add_post(model, MINE, s, p, 0.13, 0.0, 0.4, dark, side_shader=house)
     for q, r, w, z0, z1 in ((s, p, 0.155, 0.4, 0.9),
                             (1.91, p, 0.145, 0.0, 0.66)):
         add_frustum(model, MINE, q, r, w, w, z0, z1, tan, n=16,
