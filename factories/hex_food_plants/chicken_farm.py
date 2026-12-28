@@ -10,11 +10,11 @@ from tools.threed.building_kit import ground
 from tools.threed.laid import blocks, bricks
 from tools.threed.plot import (
     gabled, gateway, lathe, limb, on_wall, plate, sashes)
-from tools.threed.props import cypress
 from tools.threed.render import Model
 from tools.threed.solids import add_block, add_spheroid
 from tools.threed.special_colours import WINDOW
 from tools.threed.textures import cloud, render_coat, seams, weathered, yard
+from tools.threed.trees import cypress
 
 import numpy as np
 

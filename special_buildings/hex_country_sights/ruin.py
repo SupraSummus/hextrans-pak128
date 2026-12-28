@@ -15,7 +15,7 @@ from tools.threed.shaders import speckle_shader
 from tools.threed.solids import (
     add_block, add_face, add_frustum, add_prism, add_solid)
 from tools.threed.textures import cloud, sheeting, streaked, yard
-from tools.threed.trees import SPINDLE, tree
+from tools.threed.trees import poplar, tree
 
 DIMS = (4, 4)
 # The original's square.
@@ -313,7 +313,7 @@ def ruin():
             (-2.12, 1.96, 1.22, 0.17, (60, 158, 64)),
             (-0.94, 2.06, 1.1, 0.15, (60, 158, 64)),
             (0.58, 2.16, 1.0, 0.13, (46, 124, 48))):
-        tree(model, fr, s, p, h, r, colour, SPINDLE, foot=0.12)
+        poplar(model, fr, s, p, h, r, colour)
     for s, p, h in ((-2.23, -0.62, 0.8), (-2.23, 1.6, 0.86), (-1.3, 1.98, 0.9),
                     (1.28, 0.5, 0.7), (0.76, 2.02, 0.95), (1.71, 1.74, 0.78)):
         fir(model, fr, s, p, h, r=0.24 * h, colour=(70, 104, 34), foot=0.08)

@@ -20,7 +20,7 @@ from tools.threed.sights import picnic
 from tools.threed.solids import add_block, add_face, add_solid
 from tools.threed.special_colours import LAMP_YELLOW, WINDOW
 from tools.threed.textures import cloud, yard
-from tools.threed.trees import MOUND, SPINDLE, tree
+from tools.threed.trees import MOUND, cypress, tree
 
 DIMS = (3, 3)
 E = 1.86
@@ -277,7 +277,7 @@ def grounds(model, *, sign):
             (1.3, -1.22, (160, 20, 44), 90, "estate"),
             (1.65, -1.22, (188, 70, 170), 90, "saloon"),
             (-1.55, 0.42, (20, 140, 80), 180, "saloon"),
-            (-1.45, 0.74, (120, 156, 190), 0, "van"),
+            (-1.45, 0.74, (120, 156, 190), 0, "camper"),
             (-1.42, 1.1, (40, 90, 236), 0, "estate"),
             (-1.42, 1.6, (252, 194, 50), 0, "saloon")):
         motorcar(model, FR, s, p, colour, a=a, kind=kind)
@@ -287,8 +287,7 @@ def grounds(model, *, sign):
                   (1.16, 1.68, 0.6)] if sign else \
         [(1.69, 1.12, 0.8), (1.44, 1.69, 0.85)]
     for s, p, h in cypresses:
-        tree(model, FR, s, p, h, 0.13 * h, TREE, SPINDLE, foot=0.1,
-             evergreen=True, bark=(120, 72, 40))
+        cypress(model, FR, s, p, h, 0.13 * h, TREE)
     for s, p in ((1.7, -0.78), (-0.8, 1.68)):
         tree(model, FR, s, p, 0.34, 0.085, (132, 150, 40), MOUND, foot=0.3)
     for s, p, a in ((1.4, -0.57, 90), (-0.74, 1.45, 0)):

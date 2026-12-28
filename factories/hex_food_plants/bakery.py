@@ -17,7 +17,7 @@ from tools.threed.render import Model
 from tools.threed.solids import add_block, add_solid, ngon
 from tools.threed.special_colours import LAMP_WHITE, WINDOW_LILAC
 from tools.threed.textures import yard
-from tools.threed.trees import SPINDLE, tree
+from tools.threed.trees import cypress
 
 STONE = (266, 243, 217)
 ROOF = (124, 124, 124)
@@ -173,8 +173,7 @@ def bakery():
             (-1.28, 0.9, MAGENTA, "saloon", 90)):
         motorcar(model, FR, s, p, colour, a=a, kind=kind)
     for s in (-0.97, -0.25, 1.18):
-        tree(model, FR, s, 1.72, 0.7, 0.085, (72, 150, 44), SPINDLE, foot=0.07,
-             evergreen=True)
+        cypress(model, FR, s, 1.72, 0.7, 0.085, (72, 150, 44))
     for s, p in ((1.78, 1.77), (1.42, 1.69), (0.56, 1.77), (0.17, 1.69),
                  (-1.46, 1.69), (-1.78, 1.6)):
         add_block(model, FR, s - 0.016, s + 0.016, p - 0.016, p + 0.016, 0.0,

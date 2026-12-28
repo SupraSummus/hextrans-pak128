@@ -19,7 +19,7 @@ from tools.threed.props import (
 from tools.threed.render import Model
 from tools.threed.solids import add_block
 from tools.threed.textures import render_coat, yard
-from tools.threed.trees import MOUND, SPINDLE, forked, tree
+from tools.threed.trees import MOUND, forked, poplar, tree
 
 from .pools import pools
 
@@ -73,7 +73,7 @@ dense = functools.partial(tree, dense=True)
 # How the trees of each kind are made, and `(s, p, height, radius)` of
 # each as they measure on the sheet.
 TREES = (
-    (dense, dict(colour=(74, 160, 26), outline=SPINDLE, foot=0.06), (
+    (poplar, dict(colour=(74, 160, 26)), (
         (0.77, -2.67, 0.41, 0.06), (1.06, -2.24, 0.34, 0.06),
         (1.05, -2.73, 0.33, 0.06), (1.12, 0.17, 0.49, 0.08),
         (1.03, 0.55, 0.67, 0.1), (1.08, 1.33, 0.37, 0.06),
@@ -81,7 +81,7 @@ TREES = (
         (-0.09, 3.6, 0.68, 0.1), (0.22, 3.6, 0.66, 0.1),
         (0.83, 3.44, 0.89, 0.1), (1.06, 3.38, 0.74, 0.1),
         (0.99, 3.6, 0.78, 0.1))),
-    (dense, dict(colour=(48, 136, 44), outline=SPINDLE, foot=0.07), (
+    (poplar, dict(colour=(48, 136, 44)), (
         (-1.08, -3.48, 1.2, 0.15), (-1.08, -3.12, 1.2, 0.15),
         (0.05, -1.36, 1.2, 0.15), (0.02, -1.15, 0.9, 0.11))),
     (forked, dict(colour=(98, 136, 22)), (

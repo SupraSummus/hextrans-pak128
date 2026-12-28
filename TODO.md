@@ -72,6 +72,13 @@ the board of `IND_06_53` and `IND_06_54` says ZT
 instead of showing a wrench and a hammer.
 Next move: a word of `cityhouses/named.py` for a hole in a deck.
 
+**Some slim trees still have a shape of their own.**
+`flame` in `special_buildings/hex_landmarks/parts.py`,
+`topiary` in `monuments.py` beside it
+and `slim` in `infrastructure/headquarters/hex_hq/yard.py`
+are versions of `cypress`, `thuja` and `poplar` in `tools/threed/trees.py`.
+Next move: use those three there, and compare the monuments again.
+
 **Private cars were seen in a game only by a trick.**
 `tools.ingame_check --place cars` sets them on a road,
 but the engine's `-flatmap`, which makes its map, starts from bare settings

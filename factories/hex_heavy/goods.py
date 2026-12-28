@@ -349,7 +349,8 @@ def works_yard(model):
     blue = (30, 132, 246)
     for s in (-1.04, -1.44):
         artic(model, FR, s, 0.76, a=90, cab=blue, length=0.7, load=ribbed)
-    motorcar(model, FR, -0.68, 1.24, (116, 172, 240), a=-90, kind="van")
+    motorcar(model, FR, -0.68, 1.24, (116, 172, 240), a=-90,
+             kind="camper", hood=(24, 24, 28))
     forklift(model, FR, -0.62, 0.66, 90)
     # The board and the fence at the street.
     limb(model, FR, [(1.76, 0.48, 0), (1.76, 0.48, 0.1)], 0.02, KERB)

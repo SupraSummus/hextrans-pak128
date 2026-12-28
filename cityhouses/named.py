@@ -56,7 +56,7 @@ from tools.threed.special_colours import (
     WINDOW_LILAC)
 from tools.threed.textures import clipped, flowers, water, yard
 from tools.threed.trees import (
-    BEEHIVE, FAN, SKIRTS, SPINDLE, cypress, forked, tree)
+    FAN, SKIRTS, cypress, forked, thuja, tree)
 
 SPECS = Path(__file__).with_name("specs")
 HALF = 32               # of the plot
@@ -263,9 +263,9 @@ TREES = {"tree": (0.6, "leaves", forked),
          "pine": (0.35, "needles", partial(loose, foot=0.45, evergreen=True,
                                            bark=(190, 92, 40))),
          "cypress": (0.25, "cypress", cypress),
-         "thuja": (0.34, "thuja", partial(cypress, outline=BEEHIVE, foot=0)),
-         "palm": (0.6, "palm", palm),
-         "poplar": (0.35, "leaves", partial(loose, outline=SPINDLE))}
+         "thuja": (0.34, "thuja", thuja),
+         "birch": (0.35, "birch", loose),
+         "palm": (0.6, "palm", palm)}
 
 
 def trees(plot: Plot, kind, *, at, high, wide=None, paint=None, **foot):

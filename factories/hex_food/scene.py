@@ -19,13 +19,14 @@ from tools.threed.building_kit import add_beam, ground
 from tools.threed.factory_kit import SOOT, brick_stack
 from tools.threed.laid import bricks, gravel
 from tools.threed.plot import gateway, on_wall, sashes
-from tools.threed.props import poplar, rect, shrub, turned_frame
+from tools.threed.props import rect, shrub, turned_frame
 from tools.threed.render import LIT, Model
 from tools.threed.sites import Site, main
 from tools.threed.solids import (
     Frame, add_block, add_face, add_frustum, add_prism, add_solid, add_spheroid)
 from tools.threed.special_colours import LAMP_RED, WINDOW
 from tools.threed.textures import cloud, gravelled, yard
+from tools.threed.trees import poplar
 
 FACTORIES_DIR = Path(__file__).resolve().parent.parent
 
@@ -157,8 +158,8 @@ def grain_mill() -> tuple[Model, tuple]:
     mouth = brick_stack(model, fr, -1.42, -0.35, ((1.11, 0.082), (1.56, 0.068),
                                                   (1.98, 0.055)))
     forklift(model, fr, 1.04, 0.14)
-    poplar(model, fr, 1.68, 0.4, 0.62, colour=(84, 178, 44))
-    poplar(model, fr, -1.54, 0.4, 0.62, colour=(84, 178, 44))
+    poplar(model, fr, 1.68, 0.4, 0.62, 0.085, colour=(84, 178, 44))
+    poplar(model, fr, -1.54, 0.4, 0.62, 0.085, colour=(84, 178, 44))
     shrub(model, fr, -1.4, 0.36, 0.09, colour=(20, 78, 32))
     return model, mouth
 

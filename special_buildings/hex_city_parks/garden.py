@@ -11,7 +11,7 @@ from tools.threed.render import Model
 from tools.threed.solids import add_block, add_frustum, add_spheroid
 from tools.threed.special_colours import LAMP_YELLOW
 from tools.threed.textures import flowers, mesh, water, yard
-from tools.threed.trees import SPINDLE, tree
+from tools.threed.trees import cypress
 
 DIMS = (2, 2)
 PLOT = plot_of(DIMS)
@@ -94,8 +94,7 @@ def french_garden():
         parterre(model, *sorted((k * SIDE, k * e)), -0.42, 0.42, ())
         for q in (-0.19, 0.17):
             for s, p in ((q, k * 1.0), (k * 1.0, q)):
-                tree(model, FR, s, p, 0.42, 0.075, (28, 130, 8), SPINDLE,
-                     foot=0.05, evergreen=True)
+                cypress(model, FR, s, p, 0.42, 0.075, (28, 130, 8))
         black = (52, 54, 58)
         bench(model, FR, 0.0, k * 0.66, a=-90 * k, colour=black)
         bench(model, FR, k * 0.66, 0.0, a=90 + 90 * k, colour=black)

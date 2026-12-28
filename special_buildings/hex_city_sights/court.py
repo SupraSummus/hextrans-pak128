@@ -10,8 +10,7 @@ from tools.threed.laid import bricks
 from tools.threed.panes import SomeLit, pane
 from tools.threed.plot import (
     arches, box, cobbled, ladder, lathe, limb, on_wall, plate)
-from tools.threed.props import (
-    along, bench, cypress, leafy, rect, shade, turned_frame)
+from tools.threed.props import along, bench, leafy, rect, shade, turned_frame
 from tools.threed.render import LIT, Model
 from tools.threed.sculpture import figure
 from tools.threed.sights import colonnade, picnic, steps
@@ -19,6 +18,7 @@ from tools.threed.solids import (
     add_block, add_frustum, add_solid, add_spheroid)
 from tools.threed.special_colours import LAMP_YELLOW
 from tools.threed.textures import render_coat, weathered, yard
+from tools.threed.trees import cypress
 
 DIMS = (3, 3)
 FR = turned_frame(DIMS, 120)

@@ -19,7 +19,7 @@ from tools.threed.solids import (
     add_block, add_face, add_frustum, add_solid)
 from tools.threed.special_colours import LAMP_WHITE, WINDOW
 from tools.threed.textures import _cells, stripes, thawed, yard
-from tools.threed.trees import MOUND, SPINDLE, tree
+from tools.threed.trees import MOUND, poplar, tree
 
 from .lorry import pickup
 
@@ -237,8 +237,8 @@ def rugby():
             limb(model, fr, [(a, q, z0), (a, q, z1), (b, q, z1), (b, q, z0)],
                  0.016, BLUE)
         for s in (-0.9, -0.48, -0.05, 0.36):
-            tree(model, fr, s, p + (0.52 if out > 0 else -0.38), 0.84,
-                 0.12, (74, 156, 14), SPINDLE, foot=0.07)
+            poplar(model, fr, s, p + (0.52 if out > 0 else -0.38), 0.84,
+                   0.12, (74, 156, 14))
     e = hp - 0.02
     pale(model, fr, [(0.66, -1.03), (0.66, -e), (-hs, -e), (-hs, e),
                      (1.13, e), (1.13, -1.0), (0.66, -1.0)], BLUE)

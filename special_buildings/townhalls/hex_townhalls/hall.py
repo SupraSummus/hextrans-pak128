@@ -10,7 +10,7 @@ from tools.threed.props import rect
 from tools.threed.render import Model
 from tools.threed.special_colours import WINDOW_GREY
 from tools.threed.textures import yard
-from tools.threed.trees import SPINDLE, tree
+from tools.threed.trees import cypress, thuja
 
 from .parts import (
     E, EAVE, FR, GLASS, PLOT, SOME, TALL_EAVE, chimney, corner_roof, end_gable,
@@ -18,9 +18,7 @@ from .parts import (
     side_steps, tower, windows, wing)
 
 KERB = (232, 230, 190)
-TOPIARY, YEW = (62, 112, 48), (84, 92, 46)
-CLIPPED = ((0.0, 0.8), (0.1, 1.0), (0.3, 0.98), (0.55, 0.8), (0.78, 0.55),
-           (0.93, 0.28), (1.0, 0.04))
+YEW, HOLLY = (62, 112, 48), (84, 92, 46)
 
 
 def cobbles(model, beds, kerbs=()):
@@ -35,11 +33,6 @@ def cobbles(model, beds, kerbs=()):
         return on
     drawn(model, PLOT, (paved, cobbled(FR)),
           *((band(k, 0.03), yard(FR, KERB)) for k in kerbs))
-
-
-def topiary(model, s, p, h=0.7, r=0.155, colour=TOPIARY):
-    tree(model, FR, s, p, h, r, colour, CLIPPED, foot=0.03, evergreen=True,
-         dense=True, bark=(130, 96, 58))
 
 
 # --- One wing, or two under a tower -------------------------------------------
@@ -75,7 +68,7 @@ def small_hall(phase=0, *, eave=EAVE, towered=False) -> Model:
     fountain(model, 0.655, -0.083, phase)
     # The third stood where the taller ones have their side wing.
     for s, p in ((0.747, -0.707), (0.79, 0.705), (-0.58, 0.78))[:3 - towered]:
-        topiary(model, s, p)
+        thuja(model, FR, s, p, 0.7, 0.155, YEW)
     return model
 
 
@@ -146,8 +139,7 @@ def large_hall(*, closed=False) -> Model:
                         (0.025, 0.8, 1.74), (-0.69, 0.8, 1.71)):
             chimney(model, s, p, z - 0.3, z)
         for s, p in ((1.115, 0.185), (0.77, -0.97)):
-            tree(model, FR, s, p, 0.33, 0.045, (56, 140, 34), SPINDLE,
-                 foot=0.12, evergreen=True, bark=(140, 130, 60))
+            cypress(model, FR, s, p, 0.33, 0.045, (56, 140, 34))
     else:
         gable(model, "p", left, (r0 + r1) / 2, (r1 - r0) / 2, eave)
         glazing(model, "p", left, ((r0 + r1) / 2,), eave)
@@ -156,5 +148,5 @@ def large_hall(*, closed=False) -> Model:
         glazing(model, "back s", s0, [p0 + 0.14 + 0.2326 * k
                                       for k in range(5)], eave)
         for s, p in ((0.87, -0.87), (0.89, -0.62)):
-            topiary(model, s, p, 0.57, 0.115, YEW)
+            thuja(model, FR, s, p, 0.57, 0.115, HOLLY)
     return model

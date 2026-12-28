@@ -11,13 +11,13 @@ from tools.threed.building_kit import add_beam, ground
 from tools.threed.factory_kit import lattice_tower, legs
 from tools.threed.laid import blocks, bricks, shingles
 from tools.threed.plot import fence, lathe, limb, profiled
-from tools.threed.props import (
-    along, hedge, leafy, pitched, poplar, shrub, wheel)
+from tools.threed.props import along, hedge, leafy, pitched, shrub, wheel
 from tools.threed.render import Model
 from tools.threed.shaders import speckle_shader
 from tools.threed.solids import (
     Frame, add_block, add_face, add_frustum, add_solid, add_spheroid)
 from tools.threed.textures import render_coat, sheeting, yard
+from tools.threed.trees import poplar
 
 LAWN = (80, 96, 38)
 RED = (190, 18, 18)
@@ -188,7 +188,7 @@ def corn_farm():
          (140, 112, 100))
 
     for p in (-0.94, -0.63, -0.31):
-        poplar(model, FR, -1.1, p, 0.84, colour=(44, 96, 36))
+        poplar(model, FR, -1.1, p, 0.84, 0.12, colour=(44, 96, 36))
     leafy(model, FR, 0.87, 0.87, 1.14, colour=(58, 108, 42), seed=1)
     leafy(model, FR, 0.36, 1.08, 0.66, colour=(46, 60, 36), seed=2)
     for s, p, r, colour in ((0.92, -1.05, 0.12, (52, 66, 40)),

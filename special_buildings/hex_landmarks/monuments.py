@@ -13,7 +13,7 @@ from tools.threed.plot import (
     BLOOMS, COBBLE, CORNERS, DARK_STONE, GOLD, LEAF, PLOT, RED, SLATE, TRUNK,
     bed_square, cobbled, fence, lathe, limb, loft, on_wall, paved, rod, viewer,
     wall_sign)
-from tools.threed.props import along, bench, cypress, shade, shrub
+from tools.threed.props import along, bench, shade, shrub
 from tools.threed.sculpture import (
     both, face, figure, sculpt, stone_goddess)
 from tools.threed.shaders import speckle_shader
@@ -23,7 +23,7 @@ from tools.threed.solids import (
 from tools.threed.special_colours import LAMP_YELLOW, WINDOW
 from tools.threed.textures import (
     flowers, foliage, weathered, windows, yard)
-from tools.threed.trees import MOUND, tree
+from tools.threed.trees import MOUND, cypress, tree
 
 from .parts import HOLLY, clipped, flame, plan
 

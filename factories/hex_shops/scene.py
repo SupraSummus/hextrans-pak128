@@ -25,7 +25,7 @@ from tools.threed.laid import boards, bricks, gravel
 from tools.threed.plot import (
     box, edges, gabled, gateway, lathe, limb, on_wall, plate, wall_sign)
 from tools.threed.props import (
-    along, cypress, hedge, lying_tank, motorcar, rect, shrub, turned_frame)
+    along, hedge, lying_tank, motorcar, rect, shrub, turned_frame)
 from tools.threed.render import LIT, Model
 from tools.threed.shaders import speckle_shader
 from tools.threed.sites import Site, main
@@ -36,6 +36,7 @@ from tools.threed.special_colours import (
     LAMPS, LAMP_GREEN, LAMP_WHITE, LAMP_YELLOW, WINDOW)
 from tools.threed.square_diff import sides
 from tools.threed.textures import foliage, render_coat, seams, yard
+from tools.threed.trees import cypress
 
 FACTORIES_DIR = Path(__file__).resolve().parent.parent
 

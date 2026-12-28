@@ -6,7 +6,7 @@ field_middle = false
 house = {at = [7, 4.5], high = 18, windows_right = {wide = 3, high = 14}}
 step = {at = [17, 4.5]}
 lawn = {at = [16.5, -10], wide = 22, deep = 35, paint = "olive"}
-poplar = {at = [-15.5, -2.5], high = 80, paint = "oak"}
+birch = {at = [-15.5, -2.5], high = 80, paint = "oak"}
 car = {at = [-7.5, 24.5], facing = false}
 
 [RES_06_01.paints]

@@ -11,7 +11,7 @@ from tools.threed.render import LIT, Model
 from tools.threed.solids import add_block, add_face, add_prism, ngon
 from tools.threed.special_colours import LAMP_YELLOW, WINDOW, WINDOW_LILAC
 from tools.threed.textures import sheeting, weathered, yard
-from tools.threed.trees import SPINDLE, tree
+from tools.threed.trees import poplar
 
 DIMS = (2, 2)
 PLOT = plot_of(DIMS, (120, 1.24, 1.24))
@@ -164,5 +164,5 @@ def high_school_2():
         (pointed_gable if k % 2 else round_gable)(model, f, plaster)
     for s, p, h, r in ((0.02, -0.05, 1.18, 0.14), (-0.2, 0.24, 1.02, 0.12),
                        (0.2, 0.26, 0.9, 0.1)):
-        tree(model, FR, s, p, h, r, (72, 168, 26), SPINDLE, foot=0.06)
+        poplar(model, FR, s, p, h, r, (72, 168, 26))
     return model

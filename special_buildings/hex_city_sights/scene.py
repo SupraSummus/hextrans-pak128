@@ -31,8 +31,7 @@ from tools.threed.panes import SomeLit
 from tools.threed.plot import COBBLE, on_wall
 from tools.threed.props import (
     along, fir, flat_block, hedge, lantern, leafy, motorcar, person, pitched,
-    plot_of, poplar, rect, ring_solid, shade, shrub, turned_frame, vaulted,
-    wheels)
+    plot_of, rect, ring_solid, shade, shrub, turned_frame, vaulted, wheels)
 from tools.threed.render import GLASS, Model
 from tools.threed.shaders import speckle_shader
 from tools.threed.sights import (
@@ -45,6 +44,7 @@ from tools.threed.special_colours import (
 from tools.threed.square_diff import sides
 from tools.threed.textures import (
     curtain, glazing, render_coat, seams, sheeting, windows, yard)
+from tools.threed.trees import poplar
 
 SPECIAL_DIR = Path(__file__).resolve().parent.parent
 
@@ -288,7 +288,7 @@ def library():
             (-0.15, -0.95, 0.52, olive), (-1.0, 0.6, 0.55, dark))):
         leafy(model, fr, s, p, h, seed=k, colour=colour)
     for s, p in ((-0.75, -0.3), (-0.74, 0.32), (-0.35, -0.8)):
-        poplar(model, fr, s, p, 0.36, colour=(92, 160, 24))
+        poplar(model, fr, s, p, 0.36, 0.05, colour=(92, 160, 24))
     for s, p in ((0.02, 1.08), (-0.1, 0.3), (-0.5, 0.3), (-0.9, 0.3)):
         lantern(model, fr, s, p, 0.24)
     for k, (s, p) in enumerate(((0.35, 0.3), (-0.3, 0.05))):

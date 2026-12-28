@@ -11,7 +11,7 @@ from tools.threed.render import Model
 from tools.threed.sights import dormer, stack
 from tools.threed.solids import add_block
 from tools.threed.textures import foliage, render_coat, yard
-from tools.threed.trees import SPINDLE, tree
+from tools.threed.trees import thuja
 
 DIMS = (2, 2)
 PLOT = plot_of(DIMS, (120, 1.24, 1.24))
@@ -148,8 +148,7 @@ def manor():
     for s, p, h, r in ((-1.06, -0.82, 0.74, 0.13), (-0.72, -1.0, 0.74, 0.14),
                        (-0.38, -1.08, 0.74, 0.15), (1.04, -1.08, 0.56, 0.12),
                        (1.1, -0.86, 0.54, 0.12)):
-        tree(model, fr, s, p, h, r, (74, 116, 52), SPINDLE, foot=0.03,
-             evergreen=True)
+        thuja(model, fr, s, p, h, r, (74, 116, 52))
     for s, p, r, colour in ((-0.02, -0.16, 0.09, (128, 128, 44)),
                             (-0.95, -0.07, 0.07, (112, 60, 42)),
                             (-0.7, -0.1, 0.07, (72, 104, 44)),
