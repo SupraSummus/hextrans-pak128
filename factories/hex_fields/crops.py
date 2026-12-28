@@ -15,6 +15,7 @@ import numpy as np
 from landscape.trees.hex_trees import plants
 from tools.threed.hex_synth import hash_noise01
 from tools.threed.render import LIT, Model
+from tools.threed.shaders import everywhere, pixel_noise
 from tools.threed.solids import Frame, add_face
 from tools.threed.sprite_kit import Body
 from tools.threed.textures import cloud
@@ -69,7 +70,7 @@ def soil_shader(rows: Frame, soil: Soil):
 
     def shader(wx, wy, sx, sy, wz):
         s, p = rows.local(wx, wy)
-        n = hash_noise01(sx.astype(np.uint32), sy.astype(np.uint32))
+        n = pixel_noise(sx, sy)
         smear = cloud(s * 0.16, p, 0.03) - 0.5
         if soil.furrow:
             off = np.abs((p / PITCH) % 1.0 - 0.5)       # from the furrow
@@ -82,7 +83,7 @@ def soil_shader(rows: Frame, soil: Soil):
         if soil.fleck is not None:
             at = noise(s / 0.022, p / 0.022, 7) < soil.share
             rgb[at] = soil.fleck
-        return rgb, np.ones(len(wx), bool)
+        return everywhere(rgb)
     return shader
 
 

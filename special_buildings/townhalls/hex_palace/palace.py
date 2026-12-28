@@ -14,6 +14,7 @@ from tools.threed.plot import (
     CORNERS, INWARD, edges, lathe, limb, on_wall, plate, sashes)
 from tools.threed.props import along, palm, plot_of, shade
 from tools.threed.render import Model
+from tools.threed.shaders import everywhere
 from tools.threed.sights import arch_curve, archway, steps
 from tools.threed.solids import add_block, add_face, add_post, add_spheroid
 from tools.threed.special_colours import WINDOW_LILAC
@@ -238,7 +239,7 @@ def masonry_top(wx, wy, sx, sy, wz):
     s, p = FR.local(wx, wy)
     dark = ((s / 0.032) % 1.0 < 0.45) | ((p / 0.032) % 1.0 < 0.45)
     rgb = np.where(dark[:, None], (62.0, 64.0, 68.0), (150.0, 152.0, 156.0))
-    return rgb, np.ones(len(wx), bool)
+    return everywhere(rgb)
 
 
 def kiosk(model, s, p, z, half, h, *, openings=False):

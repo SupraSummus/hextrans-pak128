@@ -29,10 +29,10 @@ from . import way_surface as ws
 from . import way_topology as wt
 from .building_kit import AMBIENT
 from .frame import Frame
-from .hex_synth import hash_noise01
 from .render import (
     ELEV, LIT, PIXELS_PER_UNIT, SQUARE_VIEW, HexCamera, Model, cross,
     engine_z_per_step, face_shade, quad_normal, recast)
+from .shaders import cell_noise, everywhere
 from .snow import on_bar
 from .solids import add_block, add_face, add_post, add_solid, ngon
 from .special_colours import OWNER, PLAYER
@@ -1224,7 +1224,7 @@ class GuardRail(Rail):
 
         def shader(wx, wy, sx, sy, wz):
             k = np.floor((wz - lo) / (hi - lo) * 4).astype(int)
-            return table[k % 2], np.ones(len(wx), bool)
+            return everywhere(table[k % 2])
         nodes = side.nodes(0.09) if side.curved else [0.0, 1.0]
         for t0, t1 in zip(nodes, nodes[1:]):
             fr = _run(side, t0, t1)
@@ -1278,7 +1278,7 @@ def panelled(fr: Frame, colours, joint, split):
         n = np.floor(s / joint + 1e-6).astype(int)
         rgb = table[n % len(table), (wz < split).astype(int)]
         dark = (s / joint) % 1.0 < 0.07
-        return np.where(dark[:, None], rgb * 0.9, rgb), np.ones(len(wx), bool)
+        return everywhere(np.where(dark[:, None], rgb * 0.9, rgb))
     return shader
 
 
@@ -1451,8 +1451,8 @@ class Logs:
             n, at = np.floor(s / log), s / log % 1.0
             k = np.where(at < 0.3, 0.74, np.where(at < 0.7, 1.16, 1.0))
             k = np.where((at < 0.3) & (np.abs(p) < track), 0.5, k)
-            k = k * (0.92 + 0.16 * _grain(n + 50, np.floor(p / 0.05) + 50))
-            return base * k[:, None], np.ones(len(wx), bool)
+            k = k * (0.92 + 0.16 * cell_noise(n, p / 0.05))
+            return everywhere(base * k[:, None])
 
         def side(wx, wy, sx, sy, wz):
             s, p = fr.local(wx, wy)
@@ -1460,16 +1460,10 @@ class Logs:
             sawn = (np.abs(s / pitch % 1.0 - 0.5) * pitch < 0.021) \
                 & (np.abs(down - 0.6) < 0.32) & (np.abs(p) > half_w - 0.01)
             k = np.where(np.abs(p) < half_w - 0.01, 0.6, 1.0) \
-                + 0.5 * _grain(np.floor(s / 0.03) + 50,
-                               np.floor(down * 4) + 50)
-            return np.where(sawn[:, None], end, base * k[:, None]), \
-                np.ones(len(wx), bool)
+                + 0.5 * cell_noise(s / 0.03, down * 4)
+            return everywhere(np.where(sawn[:, None], end, base * k[:, None]))
         add_block(model, fr, 0.0, length, -half_w, half_w, -thick, 0.0,
                   self.colour, side_shader=side, top_shader=top)
-
-
-def _grain(a, b):
-    return hash_noise01(a.astype(np.uint32), b.astype(np.uint32))
 
 
 @dataclass(frozen=True)

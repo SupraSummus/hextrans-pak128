@@ -9,6 +9,7 @@ import numpy as np
 from tools.threed.drawn import area, drawn
 from tools.threed.props import along, palm, plot_of, shade
 from tools.threed.render import Model
+from tools.threed.shaders import everywhere
 from tools.threed.sights import rock
 from tools.threed.solids import add_face
 from tools.threed.textures import cloud, weathered, yard
@@ -54,7 +55,7 @@ def ripples(fr, phase):
         wave = np.sin(2 * math.pi * (way / 0.15 - phase / PHASES))
         k = 0.97 + 0.07 * cloud(s, p, 0.4, 1) + 0.05 * wave
         k = np.where(wave * cloud(s, p, 0.12, 2) > 0.72, k * 1.12, k)
-        return base * k[:, None], np.ones(len(wx), bool)
+        return everywhere(base * k[:, None])
     return shader
 
 

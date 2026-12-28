@@ -7,8 +7,9 @@ import numpy as np
 
 from tools.threed.plot import limb, on_wall
 from tools.threed.props import along
+from tools.threed.shaders import everywhere
 from tools.threed.solids import Frame, add_block, add_face, add_frustum
-from tools.threed.textures import _all, sheeting
+from tools.threed.textures import sheeting
 
 from .parts import BLACK
 
@@ -92,5 +93,5 @@ def sheeting_top(fr: Frame):
     def shader(wx, wy, sx, sy, wz):
         s, p = fr.local(wx, wy)
         k = 0.8 + 0.4 * (np.floor(p / 0.035) % 2)
-        return _all(k[:, None] * [[62.0, 62.0, 64.0]])
+        return everywhere(k[:, None] * [[62.0, 62.0, 64.0]])
     return shader

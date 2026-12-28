@@ -14,6 +14,7 @@ from tools.threed.plot import lathe, limb, on_wall, plate, wall_sign
 from tools.threed.props import (
     along, fir, flag, motorcar, pitched, rect, truck, turned_frame, vaulted)
 from tools.threed.render import Model
+from tools.threed.shaders import everywhere
 from tools.threed.sights import picnic
 from tools.threed.snow import SNOW, frosted
 from tools.threed.solids import add_block, add_post
@@ -158,7 +159,7 @@ def corrugated(rf, colour):
     def shader(wx, wy, sx, sy, wz):
         s, _ = FR.local(wx, wy)
         k = 0.92 + 0.13 * np.sin(2 * math.pi * s / 0.05)
-        return colour * k[:, None], np.ones(len(s), bool)
+        return everywhere(colour * k[:, None])
     return shader
 
 

@@ -14,13 +14,13 @@ import math
 import numpy as np
 
 from tools.threed.building_kit import ground
-from tools.threed.hex_synth import hash_noise01
 from tools.threed.outline import depth, distance, from_original
 from tools.threed.plot import fence, gateway, limb, on_wall, sashes
 from tools.threed.props import (
     along, lying_tank, pitched, rect, ring_solid, shade, tractor,
     turned_frame, vaulted, wheels)
 from tools.threed.render import GLASS, Model
+from tools.threed.shaders import everywhere, pixel_noise
 from tools.threed.solids import add_block, add_face, add_post, add_solid
 from tools.threed.special_colours import WINDOW_BLUE
 from tools.threed.textures import cloud, seams, sheeting, timbered, weathered
@@ -55,7 +55,7 @@ HERD = ((-159, -4, 1), (-207, -24, 0), (-167, -22, 1), (-134, -34, 1),
 def tarmac(wx, wy, sx, sy, wz):
     """The yard and the trodden path; the engine's grass elsewhere."""
     s, p = FARM.local(wx, wy)
-    n = hash_noise01(sx.astype(np.uint32), sy.astype(np.uint32))
+    n = pixel_noise(sx, sy)
     off = depth(YARD, s, p) + 0.07 * (cloud(s, p, 0.18) - 0.5)
     trodden = distance(TRACK, s, p) < 0.055 + 0.03 * cloud(s, p, 0.1, 1)
     rgb = np.array(ASPHALT, float) * (
@@ -151,10 +151,10 @@ def thatch(fr, colour):
 
     def shader(wx, wy, sx, sy, wz):
         s, p = fr.local(wx, wy)
-        n = hash_noise01(sx.astype(np.uint32), sy.astype(np.uint32))
+        n = pixel_noise(sx, sy)
         low = np.clip((np.abs(p) - 0.3) / 0.12, 0, 1)
         k = 0.8 + 0.34 * n + 0.1 * cloud(s, p, 0.2) - 0.2 * low
-        return base * k[:, None], np.ones(len(wx), bool)
+        return everywhere(base * k[:, None])
     return shader
 
 

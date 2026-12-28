@@ -15,6 +15,7 @@ from tools.threed.props import (
     along, bench, flat_block, leafy, motorcar, person, plot_of, rect,
     ring_solid, shrub, walls_of)
 from tools.threed.render import GLASS, Material, Model
+from tools.threed.shaders import everywhere
 from tools.threed.solids import add_block, add_face, add_frustum, add_post
 from tools.threed.special_colours import WINDOW, WINDOW_LILAC
 from tools.threed.textures import (
@@ -50,7 +51,7 @@ def rotunda(z0, z1, half, *, slits=False):
         t, z = (off + half) / (half / 3), (wz - z0) / 0.056
         rgb[lit] = pane
         rgb[lit & ((t % 1.0 < 0.1) | (z % 1.0 < 0.3))] = bar
-        return rgb, np.ones(len(wx), bool)
+        return everywhere(rgb)
     return shader
 
 

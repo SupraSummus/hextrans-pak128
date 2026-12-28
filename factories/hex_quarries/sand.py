@@ -19,11 +19,12 @@ from tools.threed.props import (
     along, person, pitched, rect, ring_solid, shade, turned_frame, vaulted,
     wheel)
 from tools.threed.render import GLASS, Model
+from tools.threed.shaders import pixel_noise
 from tools.threed.solids import add_block, add_face, add_frustum
 from tools.threed.special_colours import LAMP_WHITE, WINDOW
 from tools.threed.textures import cloud, mesh, sheeting
 
-from .ground import blotches, grain, land, lay, place, smooth
+from .ground import blotches, land, lay, place, smooth
 
 DIMS = (4, 4)
 PIT = turned_frame(DIMS, 120)
@@ -65,7 +66,7 @@ def sand(wx, wy, sx, sy, wz):
     """Dry sand, dark where it is wet and freshly dug, puddles; it frays
     out towards the edges."""
     s, p = PIT.local(wx, wy)
-    n, b = grain(sx, sy), blotches(s, p)
+    n, b = pixel_noise(sx, sy), blotches(s, p)
     c = cloud(s, p, 0.3, 5)
     rgb = lay(np.repeat(np.array(SUN, float)[None], len(s), 0), SHADE,
               1.5 * cloud(s, p, 0.55, 7) - 0.35 + 0.7 * b)

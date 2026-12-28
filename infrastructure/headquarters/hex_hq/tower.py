@@ -16,6 +16,7 @@ from tools.threed.plot import (
 from tools.threed.props import (
     along, bench, flag, motorcar, rect, shade, turned_frame)
 from tools.threed.render import Model
+from tools.threed.shaders import everywhere
 from tools.threed.sights import picnic
 from tools.threed.solids import add_block, add_face, add_post, add_solid
 from tools.threed.special_colours import LAMP_YELLOW, WINDOW
@@ -45,7 +46,7 @@ def plaster(wx, wy, sx, sy, wz):
     k = 0.9 + 0.2 * cloud(s + p, wz + 0.3 * (s - p), 0.16)
     k = np.where((wz - FIRST + 0.045) % PITCH < 0.012, k * 0.92, k)
     rgb = np.array(WALL, float) * k[:, None]
-    return rgb, np.ones(len(wx), bool)
+    return everywhere(rgb)
 
 
 
@@ -60,7 +61,7 @@ def sheen(z0, h, colour):
 
     def shader(wx, wy, sx, sy, wz):
         t = np.clip((wz - z0) / h, 0, 1)[:, None]
-        return low + (high - low) * t, np.ones(len(wx), bool)
+        return everywhere(low + (high - low) * t)
     return shader
 
 
@@ -163,7 +164,7 @@ def shaft(c, light):
         k = (0.5 + 0.5 * np.cos(7.0 * t))[:, None]
         rgb = c * (1 - k) + light * k
         rgb[(wz % PITCH) < 0.01] *= 0.9
-        return rgb, np.ones(len(wx), bool)
+        return everywhere(rgb)
     return shader
 
 
@@ -364,7 +365,7 @@ def penthouse(model, z):
             (30, 142, 214.0))
         rgb = rgb * np.where((p % 0.05 < 0.018)[:, None], 0.72, 1.0)
         rgb[np.abs((p - P0) % 0.235) < 0.014] = (150, 206, 236)
-        return rgb, np.ones(len(wx), bool)
+        return everywhere(rgb)
     add_solid(model, [FR.world(s, p, z) for s, p in corners], roof, WALL,
               side_shader=plaster, top_shader=panels)
     for z0 in (z + 0.12, z + 0.12 + PITCH):
@@ -424,7 +425,7 @@ def terrace(model, z, p1):
             rgb = (1 - t) * np.array((132, 108, 106.0)) + t * np.array(
                 (206, 190, 188.0))
             rgb[(s - lo) % 0.12 < 0.012] = (226, 224, 226)
-            return rgb, np.ones(len(wx), bool)
+            return everywhere(rgb)
         low = [FR.world(s, p, z) for s, p in ((lo, p1), (hi, p1), (hi, P1),
                                               (lo, P1))]
         up = [FR.world(s, p, w) for s, p, w in

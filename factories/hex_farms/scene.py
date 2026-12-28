@@ -20,13 +20,12 @@ from factories.hex_farms import corn
 from factories.hex_farms.parts import (
     ACROSS, DARK, DIMS, FR, HP, HS, PLOT, WHITE, barn_door, panes)
 from tools.threed.building_kit import add_beam, ground, wall_quad
-from tools.threed.hex_synth import hash_noise01
 from tools.threed.laid import boards, bricks, tiles
 from tools.threed.panes import SomeLit
 from tools.threed.props import (
     along, motorcar, pitched, shrub, tractor, truck, wheel)
 from tools.threed.render import Model
-from tools.threed.shaders import speckle_shader
+from tools.threed.shaders import everywhere, pixel_noise, speckle_shader
 from tools.threed.sites import Site, main
 from tools.threed.solids import (
     Frame, add_block, add_face, add_frustum, add_post)
@@ -45,11 +44,11 @@ def worn(base, gap, *, h=0.09, share=0.42):
     base, gap = np.array(base, float), np.array(gap, float)
 
     def shader(wx, wy, sx, sy, wz):
-        n = hash_noise01((sx // 3).astype(np.uint32), sy.astype(np.uint32))
+        n = pixel_noise(sx // 3, sy)
         t = wz / h % 1.0
         m = np.clip((share + 0.12 * (n - 0.5) - t) * 6, 0, 1)[:, None]
         rgb = base * (0.88 + 0.2 * n)[:, None] * (1 - m) + gap * m
-        return rgb, np.ones(len(wx), bool)
+        return everywhere(rgb)
     return shader
 
 
@@ -60,7 +59,7 @@ def ruts(fr: Frame, lines, colour, *, w=0.09):
 
     def shader(wx, wy, sx, sy, wz):
         s, p = fr.local(wx, wy)
-        n = hash_noise01(sx.astype(np.uint32), sy.astype(np.uint32))
+        n = pixel_noise(sx, sy)
         near = np.full(len(wx), np.inf)
         for s0, p0, s1, p1 in lines:
             ds, dp = s1 - s0, p1 - p0

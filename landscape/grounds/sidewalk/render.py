@@ -24,7 +24,7 @@ from tools.threed.hex_synth import (
 )
 from tools.threed.laid import stones
 from tools.threed.plot import APOTHEM
-from tools.threed.textures import _cells
+from tools.threed.shaders import cell_noise
 
 
 # Single source of truth for the city-pavement grey, exported so the
@@ -47,7 +47,7 @@ def cobbled(x, y):
 
 def snow(x, y):
     """As grainy as the flat snow cell of upstream `src/sidewalk.png`."""
-    return 0.955 + 0.09 * _cells(64 * x, 64 * y)
+    return 0.955 + 0.09 * cell_noise(64 * x, 64 * y)
 
 
 class Surface(NamedTuple):

@@ -8,6 +8,7 @@ import numpy as np
 from tools.threed.factory_kit import warning_lights
 from tools.threed.plot import INWARD, box, plate
 from tools.threed.props import along, rect, shade, wheels
+from tools.threed.shaders import everywhere
 from tools.threed.solids import add_block, add_face, add_frustum, add_solid
 from tools.threed.special_colours import WINDOW
 from tools.threed.textures import cloud, curtain
@@ -79,7 +80,7 @@ def plated(fr, s, p, base, *, stain=(120, 76, 72), share=0.35, n=24, h=0.13,
                     1)[:, None]
         k = np.where(((wz / h) % 1.0 < 0.13) | (t % 1.0 < 0.13), seam, 1.0)
         rgb = (base * (1 - m) + stain * m) * k[:, None]
-        return rgb, np.ones(len(wx), bool)
+        return everywhere(rgb)
     return shader
 
 

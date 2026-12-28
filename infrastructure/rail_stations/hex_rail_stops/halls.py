@@ -12,8 +12,9 @@ from infrastructure.road_stops.hex_terminals.bus import dotted
 from tools.threed.plot import PLOT, limb, plate
 from tools.threed.props import along
 from tools.threed.render import Material
+from tools.threed.shaders import cell_noise, everywhere
 from tools.threed.solids import Frame, add_block, add_face, add_frustum
-from tools.threed.textures import _all, _cells, cloud
+from tools.threed.textures import cloud
 from tools.threed.through_stop import Reach, spaced
 
 from .parts import (
@@ -64,7 +65,7 @@ def lattice(f: Frame, axis, *, pitch=0.08, row=0.062, t0=-PLOT):
         t = (f.local(wx, wy)[axis] - t0) / pitch
         u = (wz - ARC[-1][1]) / row
         keep = (t % 1.0 < 0.2) | (u % 1.0 < 0.24)
-        rgb = np.where((_cells(t, u) < 0.75)[:, None], light, dim)
+        rgb = np.where((cell_noise(t, u) < 0.75)[:, None], light, dim)
         return rgb, keep
     return shader
 
@@ -74,8 +75,9 @@ def planks(fr: Frame):
 
     def shader(wx, wy, sx, sy, wz):
         s, p = fr.local(wx, wy)
-        k = 0.8 + 0.3 * cloud(s * 3, p, 0.2) + 0.1 * _cells(s / 0.03, p / 0.05)
-        return _all(base * k[:, None])
+        k = 0.8 + 0.3 * cloud(s * 3, p, 0.2) \
+            + 0.1 * cell_noise(s / 0.03, p / 0.05)
+        return everywhere(base * k[:, None])
     return shader
 
 
@@ -158,8 +160,8 @@ def slats(f: Frame, foot):
 
     def shader(wx, wy, sx, sy, wz):
         t = (f.local(wx, wy)[0] + PLOT) / 0.031
-        k = 0.75 + 0.5 * _cells(t, t * 0 + 1)
-        keep = (t % 1.0 < 0.42) | (_cells(t, t * 0 + 8) < 0.2)
+        k = 0.75 + 0.5 * cell_noise(t, t * 0 + 1)
+        keep = (t % 1.0 < 0.42) | (cell_noise(t, t * 0 + 8) < 0.2)
         for z in (foot + 0.02, 0.19, EAVE - 0.02):
             keep |= np.abs(wz - z) < 0.013
         return wood * k[:, None], keep

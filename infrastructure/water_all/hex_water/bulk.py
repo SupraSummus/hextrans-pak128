@@ -11,9 +11,10 @@ from tools.threed.laid import gravel
 from tools.threed.plot import guard, limb, on_wall
 from tools.threed.props import lifted, shade
 from tools.threed.render import LIT
+from tools.threed.shaders import everywhere
 from tools.threed.solids import (
     Frame, add_block, add_face, add_frustum, add_post)
-from tools.threed.textures import _all, cloud, weathered
+from tools.threed.textures import cloud, weathered
 
 from .quay import IRON, LAMP, Shore, lamp, quay
 
@@ -46,7 +47,7 @@ def ringed(fr: Frame, base, line, *, pitch, slant=0.0, stain=None):
             joint |= np.abs(np.where(u < 1, u, 2 - u)
                             - (row / 2) % 1.0) < 0.035
         rgb[joint] = line
-        return _all(rgb)
+        return everywhere(rgb)
     return shader
 
 

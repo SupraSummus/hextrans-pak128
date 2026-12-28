@@ -15,6 +15,7 @@ from tools.threed.plot import fence, limb, loft, on_wall, sashes
 from tools.threed.props import (
     along, pile, plot_of, rect, ring_solid, shade, wheels)
 from tools.threed.render import Model
+from tools.threed.shaders import everywhere
 from tools.threed.solids import add_block, add_face, add_frustum, ngon
 from tools.threed.textures import yard
 
@@ -51,7 +52,7 @@ def gores(s, p, a, b, pairs, twist=0.0):
         r = np.maximum(np.hypot(x - s, y - p), 1e-6)
         n = pairs / 2 ** np.ceil(np.maximum(np.log2(0.52 / r), 0))
         t = (np.arctan2(y - p, x - s) / math.tau + twist * r * r) * n
-        return np.where((t % 1.0 < 0.5)[:, None], a, b), np.ones(len(wx), bool)
+        return everywhere(np.where((t % 1.0 < 0.5)[:, None], a, b))
     return shader
 
 

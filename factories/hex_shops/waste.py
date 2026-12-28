@@ -12,6 +12,7 @@ from tools.threed.plot import gabled, lathe, limb, on_wall, plate
 from tools.threed.props import (
     along, lying_tank, rect, shade, terrain, turned_frame)
 from tools.threed.render import Model
+from tools.threed.shaders import everywhere
 from tools.threed.solids import add_block, add_post, add_solid, add_spheroid
 from tools.threed.textures import cloud, render_coat, sheeting, weathered, yard
 
@@ -35,7 +36,7 @@ def splintered(s, p):
         k = 0.55 * cloud(turn * 30, r * 8, 1.0) + 0.45 * cloud(
             turn * 60, r * 14, 1.0, 2)
         k = np.clip((k - 0.25) * 1.9, 0, 1)[:, None]
-        return dark + (light - dark) * k, np.ones(len(wx), bool)
+        return everywhere(dark + (light - dark) * k)
     return shader
 
 
@@ -70,8 +71,7 @@ def bale(model, s, p, z, r, colour, seed):
     def crumpled(wx, wy, sx, sy, wz):
         n = cloud(wx * 1.0 + wz, wy + wz * 0.7, 0.014, seed)
         k = np.clip((n - 0.3) * 2.2, 0, 1)[:, None]
-        return np.array(colour, float) * (1 - k) + 250 * k, \
-            np.ones(len(wx), bool)
+        return everywhere(np.array(colour, float) * (1 - k) + 250 * k)
     add_spheroid(model, FR, s, p, z, r, colour, shader=crumpled)
 
 

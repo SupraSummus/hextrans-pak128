@@ -34,8 +34,8 @@ from tools.threed import way_surface as ws
 from tools.threed import way_topology as wt
 from tools.threed.building_kit import add_beam
 from tools.threed.crossing import bake, corner
-from tools.threed.hex_synth import hash_noise01
 from tools.threed.render import LIT, HexCamera, Model
+from tools.threed.shaders import pixel_noise
 from tools.threed.solids import Frame, add_block, add_post
 from tools.threed.special_colours import LAMP_RED as LAMP_ON
 
@@ -98,9 +98,7 @@ def lay_patch(m: Model, params: CrossingParams, road: Frame,
 
     def shader(wx, wy, sx, sy, wz):
         s, v = rail.local(wx, wy)
-        tone = 1 + 0.08 * (hash_noise01(sx.astype(np.uint32) + np.uint32(17),
-                                        sy.astype(np.uint32) + np.uint32(9931))
-                           - 0.5)
+        tone = 1 + 0.08 * (pixel_noise(sx, sy, 1) - 0.5)
         paint = np.outer(tone, params.deck.color)
         paint[params.deck.joints(s, v)] *= 0.72
         q = np.abs(road.local(wx, wy)[1])

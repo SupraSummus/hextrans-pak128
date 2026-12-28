@@ -17,10 +17,10 @@ import numpy as np
 
 from tools.threed.building_kit import add_beam, ground
 from tools.threed.factory_kit import log
-from tools.threed.hex_synth import hash_noise01
 from tools.threed.outline import depth
 from tools.threed.props import along, plot_of
 from tools.threed.render import Model
+from tools.threed.shaders import everywhere, pixel_noise
 from tools.threed.sites import Site, main
 from tools.threed.solids import add_spheroid
 from tools.threed.square_diff import View
@@ -63,7 +63,7 @@ def pond_shader():
 
     def shader(wx, wy, sx, sy, wz):
         s, p = PONDS.local(wx, wy)
-        n = hash_noise01(sx.astype(np.uint32), sy.astype(np.uint32))
+        n = pixel_noise(sx, sy)
         off = depth(SHORE, s, p)
         edge = np.minimum(2.48 - np.abs(s), 1.86 - np.abs(p))
         light = np.clip(edge / 0.55, 0, 1) * (0.45 + 0.75 * cloud(s, p, 0.5))
@@ -80,7 +80,7 @@ def pond_shader():
         water = water * (1 - weed[:, None]) \
             + np.array(DUCKWEED, float) * weed[:, None]
         rgb[wet] = water[wet]
-        return rgb, np.ones(len(wx), bool)
+        return everywhere(rgb)
     return shader
 
 

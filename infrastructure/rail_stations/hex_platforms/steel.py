@@ -8,10 +8,11 @@ from infrastructure.road_stops.hex_terminals.bus import dotted
 from tools.threed.plot import PLOT, limb, on_wall
 from tools.threed.props import ribbed
 from tools.threed.render import Material
+from tools.threed.shaders import cell_noise, everywhere
 from tools.threed.solids import (
     Frame, add_block, add_face, add_post, add_prism, add_solid, ngon)
 from tools.threed.special_colours import LAMP_BLUE
-from tools.threed.textures import _cells, render_coat
+from tools.threed.textures import render_coat
 from tools.threed.through_stop import Reach, bays
 
 from .parts import (
@@ -215,8 +216,8 @@ def hut(model, fr: Frame):
     wood, dark = (166, 92, 10), (116, 50, 6)
 
     def boards(wx, wy, sx, sy, wz):
-        k = 0.82 + 0.3 * _cells(fr.local(wx, wy)[1] / 0.024, wx * 0)
-        return np.array(wood, float) * k[:, None], np.ones(len(wx), bool)
+        k = 0.82 + 0.3 * cell_noise(fr.local(wx, wy)[1] / 0.024, wx * 0)
+        return everywhere(np.array(wood, float) * k[:, None])
     add_block(model, fr, S0, S0 + 0.025, P0, P1, Z, TOP, wood,
               side_shader=boards)
     for p in (P0 + 0.012, P1 - 0.012):
@@ -277,7 +278,7 @@ def checked(colour):
 
     def shader(wx, wy, sx, sy, wz):
         k = (np.floor(sx) + np.floor(sy / 2)).astype(int) % 2 == 0
-        return np.where(k[:, None], base, base * 0.5), np.ones(len(wx), bool)
+        return everywhere(np.where(k[:, None], base, base * 0.5))
     return shader
 
 

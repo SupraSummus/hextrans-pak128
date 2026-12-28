@@ -30,11 +30,11 @@ import numpy as np
 
 from tools.threed.building_kit import APRON
 from tools.threed.frame import Frame
-from tools.threed.hex_synth import hash_noise01
 from tools.threed.laid import PX, UP, cobbles
 from tools.threed.plot import PLOT
 from tools.threed.snow import under_snow
 from tools.threed.render import HEX_SUN_DIR, Model, dot
+from tools.threed.shaders import everywhere, pixel_noise
 from tools.threed.solids import add_block, add_face, add_post
 from tools.threed.textures import cloud
 
@@ -111,18 +111,17 @@ class Side:
             u, h = (s if end else m * p) / PX, wz / UP
             rgb = np.tile(colour, (len(u), 1))
             rgb *= (0.91 + 0.14 * cloud(u + 7 * end, h, 6.0)
-                    + 0.04 * hash_noise01(sx.astype(np.uint32),
-                                          sy.astype(np.uint32)))[:, None]
+                    + 0.04 * pixel_noise(sx, sy))[:, None]
             for some, other in zones:
                 rgb[within(u, h, some)] = other
             if holes is None:
-                return rgb, np.ones(len(u), bool)
+                return everywhere(rgb)
             hole = within(u, h, holes)
             if glass is None:
                 return rgb, ~hole
             rgb[:] = 0
             rgb[hole] = glass
-            return rgb, np.ones(len(u), bool)
+            return everywhere(rgb)
         return shader
 
     def wall(self, end: int, at, u0, u1, h0, h1, colour, frames=(), zones=()):
@@ -264,7 +263,7 @@ def tiled(side: Side, colour):
         row = np.floor(s / PX / 3)
         u = p / PX / 5 + 0.5 * (row % 2)
         k = np.where((s / PX / 3 % 1 < 0.3) | (u % 1 < 0.2), 0.86, 1.05)
-        return colour * k[:, None], np.ones(len(s), bool)
+        return everywhere(colour * k[:, None])
     return shader
 
 
@@ -276,7 +275,7 @@ def ribbed(side: Side, colour):
         s, p = local(wx, wy)
         k = np.where(p / PX / 6 % 1 < 0.4, 0.94, 1.03) \
             * (0.88 + 0.24 * cloud(4 * p, s, 0.5))
-        return colour * k[:, None], np.ones(len(s), bool)
+        return everywhere(colour * k[:, None])
     return shader
 
 

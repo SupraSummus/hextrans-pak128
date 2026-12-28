@@ -14,6 +14,7 @@ from tools.threed.plot import box, palings, plate
 from tools.threed.props import (
     along, fir, leafy, motorcar, person, rect, ring_solid, shrub, turned_frame)
 from tools.threed.render import Model
+from tools.threed.shaders import everywhere
 from tools.threed.sights import picnic
 from tools.threed.solids import (
     add_block, add_frustum, add_prism, ngon)
@@ -79,7 +80,7 @@ def loggias(t, high=UNIT, first=0):
                          (263, 251, 248))
         rgb = np.where(balcony[:, None], slats, rgb)
         rgb = np.where((x < 1.3)[:, None], (300, 291, 286), rgb)
-        return rgb.astype(float), np.ones(len(wx), bool)
+        return everywhere(rgb.astype(float))
     return shader
 
 

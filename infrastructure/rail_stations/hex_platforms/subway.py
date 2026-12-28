@@ -12,10 +12,11 @@ import numpy as np
 from tools.threed.plot import limb
 from tools.threed.props import lifted
 from tools.threed.render import DULL, LIT, Material, Model
+from tools.threed.shaders import cell_noise, everywhere
 from tools.threed.solids import Frame, add_block, add_face, add_post
 from tools.threed.special_colours import (
     GREYS, LAMP_YELLOW, WINDOW, WINDOW_LILAC)
-from tools.threed.textures import _all, _cells, cloud
+from tools.threed.textures import cloud
 from tools.threed.through_stop import Reach, spaced
 
 from .parts import OWNER, Z, platform
@@ -136,7 +137,7 @@ def skin(model, fr: Frame, reach: Reach, ring, inside, shader):
     grey = np.array((226, 226, 226), float)
 
     def cut_through(wx, wy, sx, sy, wz):
-        return _all(grey * (0.9 - 0.62 * wz / TOP)[:, None])
+        return everywhere(grey * (0.9 - 0.62 * wz / TOP)[:, None])
     n = inside + 1
     for k in range(2):
         away = fr.world(0, 0, 0.3)
@@ -155,7 +156,7 @@ def vaulting(fr: Frame, reach: Reach, arch):
         row = np.floor(wz / 0.09)
         t = p / 0.13 + 0.5 * (row % 2)
         k = 1.0 - 0.42 * np.clip((wz - 0.2) / 0.32, 0, 1)
-        k *= 0.95 + 0.09 * _cells(t, row) - 0.07 * (
+        k *= 0.95 + 0.09 * cell_noise(t, row) - 0.07 * (
             (t % 1 < 0.13) | (wz / 0.09 % 1 < 0.18))
         k *= 0.96 + 0.08 * cloud(p, wz, 0.12)
         rgb = base * k[:, None]
@@ -166,7 +167,7 @@ def vaulting(fr: Frame, reach: Reach, arch):
                 (p - 0.02) / 0.15, 0, 1)[:, None])[hole]
             rgb[hole & (wz < 0.12) & (p < 0.09)] = (84, 82, 80)
             rgb[hole & (r > 0.86)] = (206, 206, 206)
-        return _all(rgb)
+        return everywhere(rgb)
     return shader
 
 
@@ -229,7 +230,7 @@ def advert(model, fr: Frame, era):
         rag = 0.88 + 0.24 * cloud(p, wz, 0.07)
         for cu, cv, ru, rv, colour in patches:
             rgb[np.hypot((u - cu) / ru, (v - cv) / rv) < rag] = colour
-        return _all(rgb * (0.86 + 0.28 * cloud(p, wz, 0.05, 3))[:, None])
+        return everywhere(rgb * (0.86 + 0.28 * cloud(p, wz, 0.05, 3))[:, None])
     plate(model, fr, p0, p1, z0, z1, tuple(ground), off=0.008,
           shader=shader)
 
@@ -244,7 +245,7 @@ def network(model, fr: Frame, p):
         rgb[np.abs(u - v) < 0.35] = (240, 220, 60)
         rgb[np.abs(u + 0.6 * v) < 0.3] = (30, 210, 40)
         rgb[np.abs(v) < 0.22] = (236, 40, 40)
-        return _all(rgb)
+        return everywhere(rgb)
     plate(model, fr, p - 0.05, p + 0.05, 0.205, 0.315, GREYS[3],
           off=0.008, shader=shader)
 
@@ -301,8 +302,7 @@ def seats(model, fr: Frame, p, era):
 
         def shader(wx, wy, sx, sy, wz):
             k = (np.floor(sx) + np.floor(sy)).astype(int) % 2 == 0
-            return grid * np.where(k, 1.0, 1.6)[:, None], np.ones(len(wx),
-                                                                  bool)
+            return everywhere(grid * np.where(k, 1.0, 1.6)[:, None])
         add_block(model, fr, -0.45, -0.43, p - 0.14, p + 0.14, Z + 0.05,
                   Z + 0.15, tuple(grid), side_shader=shader)
         add_block(model, fr, -0.43, -0.35, p - 0.14, p + 0.14, Z + 0.045,
@@ -334,7 +334,7 @@ def well(model, fr: Frame, s0, s1, p0, p1, z, *, rim=0.05, steps=False):
             m = np.abs(s - (s0 + s1) / 2) < 0.014
             dark[m & (p / 0.075 % 1 < 0.6)] = YELLOW
         rgb[hole] = dark[hole]
-        return _all(rgb)
+        return everywhere(rgb)
     add_block(model, fr, s0, s1, p0, p1, z - 0.004, z, RIM, top_shader=shader)
 
 
@@ -355,7 +355,7 @@ def stairs(model, fr: Frame, p0, p1):
         r = np.hypot(np.minimum(u - 0.45, 0) / 0.42,
                      np.maximum(wz - 0.2, 0) / (z - 0.22))
         rgb[(r > 1) | (u > 0.95)] = 206
-        return _all(rgb)
+        return everywhere(rgb)
     add_face(model, [fr.world(s1 + 0.004, p, h) for p, h in
                      ((p0, Z), (p1, Z), (p1, z - 0.02), (p0, z - 0.02))],
              PALE, outward=fr.world(-1, 0, 0.2), shader=shader)
@@ -376,9 +376,9 @@ def end_wall(model, fr: Frame, p, era):
     def shader(wx, wy, sx, sy, wz):
         s = fr.local(wx, wy)[0]
         row = np.floor(wz / 0.045)
-        k = 0.94 + 0.08 * _cells(s / 0.08 + 0.5 * (row % 2), row) \
+        k = 0.94 + 0.08 * cell_noise(s / 0.08 + 0.5 * (row % 2), row) \
             - 0.04 * (wz / 0.045 % 1 < 0.3)
-        return _all(base * k[:, None])
+        return everywhere(base * k[:, None])
     add_block(model, fr, OUT, s1, p - 0.03, p + 0.003, Z, TOP - 0.03, TILE,
               side_shader=shader)
     add_block(model, fr, OUT, s1 + 0.03, p - 0.035, p + 0.005,
@@ -396,7 +396,7 @@ def end_wall(model, fr: Frame, p, era):
         s = fr.local(wx, wy)[0]
         t = np.clip((wz - z0) / (z1 - z0) * 1.6 - 0.5
                     + cloud(s, wz, 0.05) - 0.4, 0, 1)[:, None]
-        return _all(night + (gold - night) * t)
+        return everywhere(night + (gold - night) * t)
     add_block(model, fr, a, b, p - 0.04, p - 0.03, z0, z1, tuple(gold),
               side_shader=poster)
 
@@ -467,7 +467,7 @@ def low_wall(model, fr: Frame, a, b):
         s, p = fr.local(wx, wy)
         k = 0.3 + 0.4 * np.clip((wz - Z) / (CUT - Z), 0, 1)
         inside = s > -0.462
-        return _all(base * np.where(inside, 0.8, k)[:, None])
+        return everywhere(base * np.where(inside, 0.8, k)[:, None])
     h = 0.022
     s0, s1 = min(a[0], b[0]) - h, max(a[0], b[0]) + h
     p0, p1 = min(a[1], b[1]), max(a[1], b[1])

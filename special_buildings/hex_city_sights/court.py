@@ -14,6 +14,7 @@ from tools.threed.props import (
     along, bench, leafy, lifted, rect, shade, turned_frame)
 from tools.threed.render import LIT, Model
 from tools.threed.sculpture import figure
+from tools.threed.shaders import everywhere
 from tools.threed.sights import colonnade, picnic, steps
 from tools.threed.solids import (
     add_block, add_frustum, add_post, add_solid, add_spheroid)
@@ -131,7 +132,7 @@ def copper(wx, wy, sx, sy, wz):
     """The dome, brighter towards its top."""
     k = np.clip((wz - 1.5) / 0.32, 0, 1)[:, None]
     low, high = np.array((116, 8, 16.0)), np.array((250, 82, 14.0))
-    return low + (high - low) * k, np.ones(len(wx), bool)
+    return everywhere(low + (high - low) * k)
 
 
 

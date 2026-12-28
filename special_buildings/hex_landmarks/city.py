@@ -16,7 +16,7 @@ from tools.threed.plot import (
 from tools.threed.props import (
     along, fir, hedge, lantern, leafy, lean_to, palm, pitched, rect, shade,
     shrub)
-from tools.threed.shaders import speckle_shader
+from tools.threed.shaders import everywhere, speckle_shader
 from tools.threed.sights import arch_curve, arch_door, archway, crenels, cross
 from tools.threed.snow import Swept, kept_clear, patched
 from tools.threed.solids import (
@@ -84,7 +84,7 @@ def pilastered(fr: Frame, s, p, base, trim, tiers, *, n=16):
             white |= (wz > z0) & (wz < z1) & t
             for z in (z0, z1):
                 white |= np.abs(wz - z) < 0.009
-        return np.where(white[:, None], trim, base), np.ones(len(wx), bool)
+        return everywhere(np.where(white[:, None], trim, base))
     return shader
 
 
@@ -105,7 +105,7 @@ def tent(fr: Frame, brick, trim, green):
         dots = (np.abs(a % 2.0 - 1.0) < 0.3) & (wz / 0.045 % 1.0 < 0.55)
         dot = np.where((wz > 1.52)[:, None], trim, green)
         rgb[up] = np.where(dots[:, None], dot, brick)[up]
-        return rgb, np.ones(len(wx), bool)
+        return everywhere(rgb)
     return shader
 
 

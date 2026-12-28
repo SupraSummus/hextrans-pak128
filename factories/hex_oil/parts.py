@@ -8,6 +8,7 @@ from tools.threed.building_kit import wall_quad
 from tools.threed.plot import pipe
 from tools.threed.props import shade, turned_frame
 from tools.threed.render import METAL
+from tools.threed.shaders import everywhere
 from tools.threed.solids import add_frustum
 from tools.threed.textures import cloud, gleam
 
@@ -46,7 +47,7 @@ def rusted(base, stain, z1, *, length=0.24, share=0.4):
         run = cloud(s * 1.7, p, 0.032) - (1 - share)
         m = np.clip(run * 9, 0, 1) * (z1 - wz < length * (0.5 + 1.4 * run))
         rgb = base * (1 - 0.8 * m[:, None]) + stain * 0.8 * m[:, None]
-        return rgb, np.ones(len(wx), bool)
+        return everywhere(rgb)
     return shader
 
 
@@ -57,7 +58,7 @@ def polished(colour, s, p):
     def shader(wx, wy, sx, sy, wz):
         ds, dp = FR.local(wx, wy)
         k = gleam(np.arctan2(dp - p, ds - s))
-        return colour * k[:, None], np.ones(len(k), bool)
+        return everywhere(colour * k[:, None])
     return shader
 
 

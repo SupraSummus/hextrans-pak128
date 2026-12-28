@@ -57,6 +57,7 @@ from tools.threed.render import (
     GROUND, LIT, SQUARE_VIEW, HexCamera, Model,
     engine_z_per_step, face_shade, hex_view, render,
 )
+from tools.threed.shaders import everywhere
 from tools.threed.snow import ON_WAYS, drift, snowed, whitened
 from tools.threed.solids import Frame, add_block, add_face, add_post
 from tools.threed.square_diff import View
@@ -356,7 +357,7 @@ def _speckle(color: RGB, amount: float):
 
     def shader(wx, wy, sx, sy, *_):
         tone = 1 + amount * (_noise(sx, sy) - 0.5)
-        return base * tone[:, None], np.ones(len(wx), bool)
+        return everywhere(base * tone[:, None])
     return shader
 
 
@@ -661,9 +662,7 @@ class _Builder:
         def shader(wx, wy, sx, sy, wz):
             ink = (np.floor(wx / 0.016) % 3 > 0) & (np.abs(wz - z - 0.03)
                                                    < 0.016)
-            return np.where(ink[:, None], np.array(INK, float),
-                            np.array(PLATE, float)) * WALL_GAIN, \
-                np.ones(len(wx), bool)
+            return everywhere(np.where(ink[:, None], INK, PLATE) * WALL_GAIN)
         self.block(-0.12, 0.12, y - 0.012, y, z, z + 0.06, shader, "front")
 
     def add_posts(self) -> None:

@@ -16,7 +16,7 @@ from .plot import pipe
 from .props import (
     along, forklift, lying_tank, person, ring_solid, shade, steel_tank, truck)
 from .render import METAL, SUN_DIR
-from .shaders import plaster, speckle_shader
+from .shaders import everywhere, pixel_noise, plaster, speckle_shader
 from .sculpture import both, sculpt, stone_goddess
 from .snow import sweep
 from .solids import (
@@ -82,7 +82,7 @@ def carved(colour, depth=0.22):
         x, y = sx.astype(np.uint32), sy.astype(np.uint32)
         k = 1 + depth * (0.65 * hash_noise01(x // 2, y // 2)
                          + 0.6 * hash_noise01(x // 3 + 7, y // 4) - 0.62)
-        return colour * k[:, None], np.ones(len(x), bool)
+        return everywhere(colour * k[:, None])
     return shader
 
 
@@ -319,7 +319,7 @@ def vent(model, fr: Frame, at, z, *, wide, high, paint=(150, 150, 166),
         s, p = f.local(wx, wy)
         hole = (np.maximum(np.abs(s), np.abs(p)) < 0.72 * b) \
             & (np.floor(s / 0.031 + 99) % 2 == np.floor(p / 0.031 + 99) % 2)
-        return np.where(hole[:, None], 26.0, grey), np.ones(len(s), bool)
+        return everywhere(np.where(hole[:, None], 26.0, grey))
     ring_solid(model, f, ring, z, [(0.88 * s, 0.88 * p) for s, p in ring],
                z + high, paint, top_shader=grating)
 
@@ -347,8 +347,8 @@ def streaked(fr: Frame, at, colour, stain, top, deep):
         far = hash_noise01(run + seed, np.full_like(run, 5))
         m = np.where((stain is not None) & (far > 0.7), np.clip(
             1 - (top - wz) / (deep * (far - 0.62) * 2.2), 0, 0.75), 0)
-        return (colour * gleam(turn)[:, None]) * (1 - m[:, None]) \
-            + rust * m[:, None], np.ones(len(s), bool)
+        return everywhere((colour * gleam(turn)[:, None]) * (1 - m[:, None])
+                          + rust * m[:, None])
     return shader
 
 
@@ -362,10 +362,8 @@ def ribbed(fr: Frame, at, colour, n, line):
         off = np.arctan2(p, s) * n / (2 * np.pi) % 1 - 0.5
         out = 0.5 - np.abs(off)
         rib = out * 2 * np.pi / n * np.hypot(s, p) < PX / 2
-        k = 0.8 + 0.4 * hash_noise01(sx.astype(np.uint32),
-                                     sy.astype(np.uint32))
-        return np.where(rib[:, None], line, colour * k[:, None]), \
-            np.ones(len(s), bool)
+        k = 0.8 + 0.4 * pixel_noise(sx, sy)
+        return everywhere(np.where(rib[:, None], line, colour * k[:, None]))
     return shader
 
 
@@ -384,7 +382,7 @@ def starred(fr: Frame, at, colour, paint, z, r):
         turn = np.abs((np.arctan2(u, h) + fifth) % (2 * fifth) - fifth)
         x, y = np.hypot(u, h) * (np.cos(turn), np.sin(turn))
         on = q[0] * y - q[1] * (x - r) > 0
-        return np.where(on[:, None], paint, colour), np.ones(len(s), bool)
+        return everywhere(np.where(on[:, None], paint, colour))
     return shader
 
 
@@ -491,10 +489,10 @@ def sooty(colour, top, deep):
     colour = np.array(colour, float)
 
     def shader(wx, wy, sx, sy, wz):
-        n = hash_noise01(sx.astype(np.uint32), sy.astype(np.uint32) // 2)
+        n = pixel_noise(sx, sy // 2)
         soot = np.clip(1 - (top - wz) / deep, 0, 1) * (0.4 + 0.6 * n)
-        return colour * ((0.88 + 0.2 * n) * (1 - 0.7 * soot))[:, None], \
-            np.ones(len(wx), bool)
+        k = (0.88 + 0.2 * n) * (1 - 0.7 * soot)
+        return everywhere(colour * k[:, None])
     return shader
 
 

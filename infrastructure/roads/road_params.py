@@ -24,6 +24,7 @@ from tools.threed import way_surface as ws
 from tools.threed import way_topology as wt
 from tools.threed.building_kit import AMBIENT
 from tools.threed.hex_synth import hash_noise01
+from tools.threed.shaders import everywhere
 from tools.threed.solids import add_solid
 from tools.threed.special_colours import PLAYER
 
@@ -99,8 +100,7 @@ class Strewn:
         x, y = at
 
         def lost(wx, wy, sx, sy, wz):
-            return np.repeat(np.array([colour], float), len(wx), 0), \
-                np.ones(len(wx), bool)
+            return everywhere(np.repeat(np.array([colour], float), len(wx), 0))
         lost.winter = None
 
         def shadow(wx, wy, sx, sy, wz):

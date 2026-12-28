@@ -15,9 +15,10 @@ import numpy as np
 from .frame import PLOT, Frame
 from .hex_synth import hash_noise01
 from .render import ELEV, PIXELS_PER_UNIT
+from .shaders import cell_noise, everywhere, pixel_noise
 from .solids import add_face
 from .special_colours import grained
-from .textures import _cells, cloud
+from .textures import cloud
 
 PX = 2 * PLOT / 64
 UP = float(2 * PLOT / (PIXELS_PER_UNIT * np.cos(ELEV)))
@@ -27,9 +28,8 @@ GRAIN = 24              # from the darkest speck to the palest
 def speckled(colour, k, sx, sy):
     """`colour` times `k`, grained as much where it is dark as where it is
     pale."""
-    n = hash_noise01(sx.astype(np.uint32), sy.astype(np.uint32)) - 0.5
-    return grained(colour, k + GRAIN * n / max(*colour, GRAIN)), \
-        np.ones(len(n), bool)
+    n = pixel_noise(sx, sy) - 0.5
+    return everywhere(grained(colour, k + GRAIN * n / max(*colour, GRAIN)))
 
 
 def courses(p, wz, high):
@@ -96,8 +96,7 @@ def sheets(fr: Frame, colour):
         k = 0.82 + 0.3 * hash_noise01(length, length // 5)
         k[s / (2 * PX) % 1 > 0.5] *= 0.9
         rust = 0.1 * hash_noise01(length + 7, length // 3) - 0.05
-        return colour * (k[:, None] + rust[:, None] * (1, 0, -1)), \
-            np.ones(len(s), bool)
+        return everywhere(colour * (k[:, None] + rust[:, None] * (1, 0, -1)))
     return shader
 
 
@@ -121,7 +120,7 @@ def bond(u, h, wide=2, high=2):
     along it and `h` up: a number from 0 to 1 for each, and the joints."""
     row, up = np.divmod(h, high)
     u = u / wide + 0.5 * (row % 2)
-    return _cells(u, row + 40), np.minimum(up, u % 1 * wide) < high / 4
+    return cell_noise(u, row + 40), np.minimum(up, u % 1 * wide) < high / 4
 
 
 def masonry(fr: Frame, colour, *, wide=2, high=2, vary, joint, burnt=None):
@@ -167,7 +166,7 @@ def stones(s, p):
     row, up = np.divmod(24 * p, 1)
     along = 28 / 3 ** 0.5 * s + 0.5 * (row % 2)
     top = (np.sin(np.pi * up) * np.sin(np.pi * along)) ** 2
-    return 0.53 + 0.5 * _cells(along, row + 40) + 0.9 * top
+    return 0.53 + 0.5 * cell_noise(along, row + 40) + 0.9 * top
 
 
 def flags(fr: Frame, colour):
@@ -183,7 +182,7 @@ def cobbles(fr: Frame, colour):
 
     def shader(wx, wy, sx, sy, wz):
         k = stones(*fr.local(wx, wy))
-        return colour * k[:, None], np.ones(len(k), bool)
+        return everywhere(colour * k[:, None])
     return shader
 
 
@@ -191,7 +190,7 @@ def smooth(fr: Frame, colour):
     """Sheet metal or glass, that the weather has hardly stained."""
     def shader(wx, wy, sx, sy, wz):
         k = 0.95 + 0.1 * cloud(*fr.local(wx, wy), 8 * PX)
-        return grained(colour, k), np.ones(len(k), bool)
+        return everywhere(grained(colour, k))
     return shader
 
 
@@ -201,7 +200,7 @@ def glazing(fr: Frame, colour):
         s, p = fr.local(wx, wy)
         k = 1 + 0.05 * cloud(s, p, 0.3)
         k[courses(p, wz, 4)[1] > 0.65] *= 0.15
-        return grained(colour, k), np.ones(len(k), bool)
+        return everywhere(grained(colour, k))
     return shader
 
 

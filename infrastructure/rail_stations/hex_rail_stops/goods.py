@@ -7,8 +7,9 @@ import numpy as np
 from tools.threed.plot import box, limb, on_wall, plate
 from tools.threed.props import (
     container, forklift, lean_to, lifted, rect, ribbed, ring_solid)
+from tools.threed.shaders import cell_noise, everywhere
 from tools.threed.solids import Frame, add_block, add_frustum, add_post, ngon
-from tools.threed.textures import _all, _cells, sheeting, weathered
+from tools.threed.textures import sheeting, weathered
 from tools.threed.through_stop import Reach
 
 from .parts import (
@@ -107,8 +108,8 @@ def bunker(model, fr: Frame):
 
     def heap(wx, wy, sx, sy, wz):
         s, p = fr.local(wx, wy)
-        k = 14 + 60 * (_cells(s / 0.017, p / 0.017) > 0.86)
-        return _all(np.repeat(k[:, None], 3, 1).astype(float))
+        k = 14 + 60 * (cell_noise(s / 0.017, p / 0.017) > 0.86)
+        return everywhere(np.repeat(k[:, None], 3, 1).astype(float))
     add_block(model, fr, s0, s1, p0, p1, Z, h, PLANK, top_shader=heap,
               side_shader=boards(Frame(fr.v), PLANK, pitch=0.3))
     for k in range(6):

@@ -9,9 +9,10 @@ from __future__ import annotations
 import numpy as np
 
 from tools.threed.plot import PLOT, limb
+from tools.threed.shaders import cell_noise, everywhere
 from tools.threed.solids import Frame, add_solid
 from tools.threed.special_colours import PLAYER
-from tools.threed.textures import _all, _cells, cloud, yard
+from tools.threed.textures import cloud, yard
 from tools.threed.through_stop import LAP, Reach, bays, slab
 
 OWNER = PLAYER[0]
@@ -97,13 +98,13 @@ def gravel(model, fr: Frame, reach: Reach):
 
     def shader(wx, wy, sx, sy, wz):
         s, p = fr.local(wx, wy)
-        n, m = _cells(sx, sy), _cells(sx / 2 + 50, sy)
+        n, m = cell_noise(sx, sy), cell_noise(sx / 2 + 50, sy)
         cover = np.minimum((s - near) / 0.2 + 0.1, (far - s) / 0.05)
         for end, sign in zip(reach.ends, (1, -1)):
             if end:
                 cover = np.minimum(cover, (PLOT + sign * p) / 0.05)
-        rgb = _all(base * (0.72 + 0.5 * n + 0.2 * _cells(s / 0.1, p / 0.1)
-                           )[:, None])[0]
+        k = 0.72 + 0.5 * n + 0.2 * cell_noise(s / 0.1, p / 0.1)
+        rgb = base * k[:, None]
         return rgb, m < cover
     for ring in bays(reach, near, far):
         model.add_quad([fr.world(*q, 0.004) for q in _up(fr, ring)], base,
@@ -126,7 +127,7 @@ def planks(fr: Frame, colour=PLANK):
     def shader(wx, wy, sx, sy, wz):
         s, p = fr.local(wx, wy)
         t = p / 0.077
-        k = 0.84 + 0.2 * cloud(s / 2, p, 0.2) + 0.08 * _cells(t, s / 0.1) \
+        k = 0.84 + 0.2 * cloud(s / 2, p, 0.2) + 0.08 * cell_noise(t, s / 0.1) \
             - 0.09 * (t % 1.0 < 0.4)
-        return _all(base * k[:, None])
+        return everywhere(base * k[:, None])
     return shader

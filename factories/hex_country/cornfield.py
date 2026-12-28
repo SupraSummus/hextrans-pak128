@@ -12,13 +12,12 @@ import numpy as np
 
 from factories.hex_fields.crops import Plants, stand
 from tools.threed.building_kit import ground
-from tools.threed.hex_synth import hash_noise01
 from tools.threed.outline import distance
 from tools.threed.plot import fence, limb
 from tools.threed.props import (
     along, old_pine, rect, ring_solid, shade, tractor, turned_frame, wheel)
 from tools.threed.render import GLASS, Model
-from tools.threed.shaders import speckle_shader
+from tools.threed.shaders import everywhere, pixel_noise, speckle_shader
 from tools.threed.solids import add_block, add_frustum
 from tools.threed.textures import cloud
 
@@ -40,7 +39,7 @@ def stubble(wx, wy, sx, sy, wz):
     """Stubble in the lines of the harvester, darker where the corn has
     just stood, a path inside the fence and grass along the edges."""
     s, p = FIELD.local(wx, wy)
-    n = hash_noise01(sx.astype(np.uint32), sy.astype(np.uint32))
+    n = pixel_noise(sx, sy)
     wob = 0.05 * (cloud(s, p, 0.12) - 0.5)
 
     def lay(rgb, colour, k):
@@ -55,7 +54,7 @@ def stubble(wx, wy, sx, sy, wz):
     rgb = lay(rgb, PATH, (np.maximum(s - 1.6, p - 1.63) + wob) / 0.04)
     grass = np.minimum(HALF - np.abs(s), HALF - p) + wob < 0.13
     rgb[grass] = np.where((n[grass] > 0.8)[:, None], TUFT, VERGE)
-    return rgb * (0.86 + 0.28 * n)[:, None], np.ones(len(s), bool)
+    return everywhere(rgb * (0.86 + 0.28 * n)[:, None])
 
 
 def harvester(model, s, p):
