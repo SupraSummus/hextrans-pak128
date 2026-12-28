@@ -4,11 +4,10 @@ from __future__ import annotations
 
 import math
 
-from tools.threed.factory_kit import YELLOW
 from tools.threed.plot import limb
 from tools.threed.props import along, turned_frame
 from tools.threed.solids import (
-    add_block, add_face, add_frustum, add_post, add_spheroid)
+    add_block, add_face, add_post, add_spheroid)
 from tools.threed.textures import water, weathered
 
 DIMS = (3, 3)
@@ -67,21 +66,3 @@ def cooler(model, s, p, z, *, a=0.0):
             add_block(model, f, -0.12 + 0.05 * i, -0.09 + 0.05 * i,
                       -0.07 + 0.05 * j, -0.04 + 0.05 * j, z + 0.075, z + 0.077,
                       (20, 20, 26))
-
-
-def hoist(model, s, p, a):
-    """A yellow forklift under a black canopy, its fork `a` degrees from
-    `s`, as large as pak128 drew it."""
-    f = along(FR, s, p, a)
-    dark = (16, 16, 18)
-    add_block(model, f, -0.1, 0.07, -0.055, 0.055, 0.03, 0.1, YELLOW)
-    add_block(model, f, -0.1, -0.04, -0.055, 0.055, 0.1, 0.13, YELLOW)
-    for ds in (-0.07, 0.045):
-        for q in (-0.055, 0.055):
-            add_frustum(model, f, ds, q, 0.026, 0.026, 0.0, 0.05, dark, n=8)
-        for q in (-0.05, 0.05):
-            limb(model, f, [(ds, q, 0.1), (ds, q, 0.22)], 0.012, dark)
-    add_block(model, f, -0.09, 0.07, -0.065, 0.065, 0.22, 0.235, dark)
-    for q in (-0.035, 0.035):
-        limb(model, f, [(0.09, q, 0.02), (0.09, q, 0.24)], 0.016, dark)
-        limb(model, f, [(0.09, q, 0.03), (0.21, q, 0.03)], 0.014, dark)

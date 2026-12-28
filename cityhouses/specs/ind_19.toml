@@ -24,6 +24,7 @@ wide = 37
 deep = 26
 sides = ["front", "right"]
 high = 13
+laid = "planks"
 paint = "fence"
 
 [IND_19_11.sign]

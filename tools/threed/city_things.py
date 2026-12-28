@@ -12,10 +12,10 @@ import numpy as np
 from .building_kit import add_beam
 from .hex_synth import hash_noise01
 from .laid import PX, UP
-from .plot import pipe
+from .plot import pipe, railing
 from .props import (
-    along, bench as seat, forklift, lying_tank, person, ring_solid, shade,
-    steel_tank, truck)
+    along, bench as seat, forklift, hoist, lying_tank, person, ring_solid,
+    shade, steel_tank, truck)
 from .render import METAL, SUN_DIR
 from .shaders import everywhere, pixel_noise, plaster, speckle_shader
 from .sculpture import both, sculpt, stone_goddess
@@ -418,7 +418,7 @@ def ball(model, fr: Frame, at, z, *, wide, paint, seams=0, seam=None):
 def water_tower(model, fr: Frame, at, z, *, wide, high, floor, paint, legs):
     """A tank between `floor` and `high` under a conical roof, on a square
     deck and four splayed `legs`, a ladder up its front."""
-    r, leg, foot, out = wide / 2, 2.4 * PX, 0.46 * wide, 0.44 * wide
+    r, out = wide / 2, 0.44 * wide
     s, p = at
     steel_tank(model, fr, s, p, r, z + high, paint, z0=z + floor, roof=0.01,
                ladder=False,
@@ -431,25 +431,49 @@ def water_tower(model, fr: Frame, at, z, *, wide, high, floor, paint, legs):
                 n=8)
     low = z + floor - 0.045
     add_post(model, fr, s, p, out, low, z + floor, legs)
-
-    def corner(k, up):
-        """Of the `k`th leg, `up` of its height."""
-        q = foot + (0.9 * out - foot) * up
-        a, b = ((1, 1), (1, -1), (-1, -1), (-1, 1))[k % 4]
-        return fr.world(s + a * q, p + b * q, z + (low - z) * up)
-    for k in range(4):
-        add_beam(model, corner(k, 0), corner(k, 1), leg, legs)
-        for a, b in ((0.05, 0.5), (0.5, 0.96)):
-            for one, two in ((a, b), (b, a)):
-                add_beam(model, corner(k, one), corner(k + 1, two), 0.35 * leg,
-                         legs)
-        add_beam(model, corner(k, 0.5), corner(k + 1, 0.5), 0.5 * leg, legs)
+    stilts(model, fr, at, z, wide=0.92 * wide, head=1.8 * out, high=low - z,
+           paint=legs, thick=2.4 * PX, bays=2)
     for q in (-1.5 * PX, 1.5 * PX):
         add_block(model, fr, s + r, s + r + 0.8 * PX, p + q - 0.4 * PX,
                   p + q + 0.4 * PX, z, z + high, legs)
     for k in range(1, int(high / (3 * UP))):
         add_block(model, fr, s + r, s + r + 0.6 * PX, p - 1.5 * PX,
                   p + 1.5 * PX, z + 3 * k * UP, z + (3 * k + 0.7) * UP, legs)
+
+
+def stilts(model, fr: Frame, at, z, *, wide, high, paint, head=None,
+           thick=1.2 * PX, bays=1):
+    """Four legs under a tank, `wide` apart at the foot and `head` at their
+    tops, crossed by struts in `bays` one over another."""
+    s, p = at
+    foot, top = wide / 2, (head or wide) / 2
+
+    def corner(k, up):
+        """Of the `k`th leg, `up` of its height."""
+        q = foot + (top - foot) * up
+        a, b = ((1, 1), (1, -1), (-1, -1), (-1, 1))[k % 4]
+        return fr.world(s + a * q, p + b * q, z + high * up)
+    for k in range(4):
+        add_beam(model, corner(k, 0), corner(k, 1), thick, paint)
+        for i in range(bays):
+            for one, two in ((i, i + 1), (i + 1, i)):
+                add_beam(model, corner(k, one / bays),
+                         corner(k + 1, two / bays), 0.35 * thick, paint)
+        for i in range(1, bays):
+            add_beam(model, corner(k, i / bays), corner(k + 1, i / bays),
+                     0.5 * thick, paint)
+
+
+def walk(model, fr: Frame, at, z, *, wide, paint, posts=False):
+    """A gangway round a tank that is so `wide`, with a railing, maybe on
+    `posts` from the ground."""
+    r, n = wide / 2 + 1.5 * PX, 10
+    add_frustum(model, fr, *at, r, r, z - 0.012, z, paint, n=20)
+    railing(model, fr, *at, r, z, 3 * UP, paint, n=n)
+    for k in range(n if posts else 0):
+        a = 2 * math.pi * k / n
+        add_post(model, fr, at[0] + r * math.cos(a), at[1] + r * math.sin(a),
+                 0.5 * PX, 0.0, z, paint)
 
 
 def basin(model, fr: Frame, at, z, *, wide, high, paint, water):
@@ -505,9 +529,10 @@ def piping(model, fr: Frame, at, z, *, ends, wide, paint):
     pipe(model, fr, [(*at, z), *ends], wide, paint)
 
 
-def lift_truck(model, fr: Frame, at, z, *, facing=0.0):
-    """A fork-lift truck."""
-    forklift(model, fr, *at, facing, colour=(236, 220, 40))
+def lift_truck(model, fr: Frame, at, z, *, facing=0.0, paint=(236, 220, 40),
+               small=False):
+    """A fork-lift truck under a canopy, or a `small` one."""
+    (forklift if small else hoist)(model, fr, *at, facing, colour=paint)
 
 
 def dish(model, fr: Frame, at, z, *, wide, facing=45.0):
@@ -597,9 +622,11 @@ def barrier(model, fr: Frame, at, z, *, long, facing=0.0):
 
 
 def lorry(model, fr: Frame, at, z, *, long, facing=0.0, cab=(20, 160, 20),
-          load=(160, 10, 10)):
-    """A lorry with a box on it."""
-    truck(model, fr, *at, a=facing, cab=cab, colour=load, length=long)
+          load=(160, 10, 10), type="box", bonnet=0.0):
+    """A lorry with a "box" on it, or another load of `props.truck`: a
+    "tipper", a "mixer".  An old one has a `bonnet` before its cab."""
+    truck(model, fr, *at, a=facing, cab=cab, colour=load, length=long,
+          load=type, bonnet=bonnet)
 
 
 def posts(model, fr: Frame, at, z, *, wide, deep, n, high, paint):
@@ -747,4 +774,4 @@ KINDS = {f.__name__: f for f in (crane, statue, goddess, boulder, bench,
                                  aerial, mast,
                                  barrier, lorry, fence, silo, basin, chimney,
                                  piping, lift_truck, turned, fan, ball,
-                                 water_tower, wheel)}
+                                 water_tower, stilts, walk, wheel)}

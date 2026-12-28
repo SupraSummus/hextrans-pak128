@@ -226,16 +226,16 @@ stain = {}
 
 [IND_00_15]
 ground = "cobbles"
-wall = {at = [2, 1], wide = 60, high = 11, paint = "fence", gate = ["right", -8]}
-stack = {kind = "chimney", at = [-11, -21], wide = 6, high = 77, paint = "wine"}
+wall = {at = [2, 1], wide = 60, high = 11, laid = "bricks", paint = "fence", gate = ["right", -8]}
+stack = {kind = "chimney", at = [-11, -21], wide = 4.5, high = 77, paint = "wine"}
 tree = {at = [-19, -19], high = 30, paint = "lime"}
-tram = {kind = "block", at = [0, 16], wide = 54, deep = 6, foot = 2, high = 9, paint = "yellow"}
+tram = {at = [0, 16], wide = 54, deep = 6, foot = 2, high = 9, paint = "yellow", deck = "yellow", windows = {front = 12, wide = 3, low = 4, high = 7, paint = "iron"}}
 wing = {at = [3, -21], wide = 57, deep = 12, high = 13, roof = {high = 8, laid = "shingles"}}
 
 [IND_00_15.paints]
 wall = [160, 58, 50]
 trim = [225, 85, 72]
-fence = [235, 100, 105]
+fence = [250, 105, 110]
 roof = [100, 90, 75]
 yellow = [240, 215, 25]
 silver = [225, 225, 232]
@@ -243,13 +243,10 @@ wine = [135, 35, 28]
 glass = "black"
 
 [IND_00_15.tram_white]
-kind = "block"
+like = "tram"
 at = [0, 25]
-wide = 54
-deep = 6
-foot = 2
-high = 8
 paint = "silver"
+deck = "silver"
 
 [IND_00_15.house]
 at = [2, -3]
@@ -426,7 +423,7 @@ vent = {at = [-19, 20], wide = 11, high = 3, on = "house"}
 flue = {at = [-10, 12], wide = 3, high = 11, paint = "iron", on = "house"}
 flue_right = {at = [-7, 3], high = 8, paint = "iron", on = "house"}
 boulder = {at = [26, -11], wide = 10, deep = 23, high = 8, paint = "black", top = "iron"}
-lift_truck = {at = [10, 17], facing = 20}
+lift_truck = {at = [10, 17], facing = "right"}
 fence = {high = 9, paint = "pale"}
 
 [IND_00_21.paints]
@@ -470,7 +467,7 @@ like = "IND_00_21"
 
 [IND_00_24]
 ground = "cobbles"
-wall = {high = 13, paint = "wall", gate = ["right", 12]}
+wall = {high = 13, laid = "planks", paint = "wall", gate = ["right", 12]}
 hedge = {kind = "bush", at = [[-29, 34], [-23, 34], [-17, 34]], high = 8, paint = "hedge"}
 stall = {kind = "slab", at = [28, -22], wide = 6, deep = 14, foot = 9, high = 1, paint = "sand"}
 tractor = {at = [18, 12], high = 7, paint = "green", cab = "iron"}

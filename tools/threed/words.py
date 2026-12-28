@@ -42,7 +42,8 @@ import numpy as np
 from . import city_things
 from .bodies import BLOSSOM, ROWS, SIDES, bodies, each_body, stem
 from .building_kit import APRON, WHITEST
-from .laid import PX, UP, cobbles, flags, gravel, smooth
+from .laid import (
+    PX, UP, blocks, boards, bricks, cobbles, flags, gravel, smooth)
 from .plot import BLOOMS, COBBLE, PLOT, wall_sign
 from .props import fir, motorcar, palm, text_width
 from .render import Model
@@ -52,7 +53,7 @@ from .solids import Frame, add_block
 from .special_colours import (
     GREYS, LAMP_YELLOW, SPECIAL, WINDOW, WINDOW_BLUE, WINDOW_GREY,
     WINDOW_LILAC)
-from .textures import clipped, flowers, stalks, water, yard
+from .textures import clipped, flowers, sheeting, stalks, water, yard
 from .trees import (
     FAN, SKIRTS, cypress, forked, thuja, tree)
 
@@ -204,10 +205,16 @@ def area(plot: Plot, kind, *, at=(0, 0), wide=63, deep=63, paint=None,
             0.01 + 4e-4 * plot.layer, paint, laid, closed)
 
 
+# What a wall or a crate is `laid` of.
+WALLING = {"bricks": bricks, "stones": blocks, "boards": boards,
+           "planks": partial(sheeting, pitch=3 * PX)}
+
+
 def fence(plot: Plot, kind, *, at=(0, 0), wide=63, deep=63, high, paint=None,
-          sides=SIDES, gate=(None, 0), **k):
+          sides=SIDES, gate=(None, 0), laid=None, **k):
     """Round each plot, or on some of its `sides`, `high`: a "hedge", a "wall"
-    or palings, with a `gate` in one side, `[side, place]`."""
+    `laid` of something, or palings, with a `gate` in one side,
+    `[side, place]`."""
     thick = 3 if kind == "hedge" else 1
     paint = paint or ("hedge" if kind == "hedge" else "white")
     for (a, b), side in product(plot.spots(at), sides):
@@ -224,8 +231,10 @@ def fence(plot: Plot, kind, *, at=(0, 0), wide=63, deep=63, high, paint=None,
             if kind == "hedge":
                 clip(plot, strip, high * UP, plot.paint(paint), **k)
             elif kind == "wall":
-                add_block(plot.model, plot.fr, *strip, 0.0, high * UP,
-                          plot.paint(paint), **k)
+                colour = plot.paint(paint)
+                add_block(plot.model, plot.fr, *strip, 0.0, high * UP, colour,
+                          side_shader=laid and WALLING[laid](plot.fr, colour),
+                          **k)
             else:
                 ends = [[u, mid] if across else [mid, u]
                         for u in (on + u0 + 0.5, on + u1 - 0.5)]
@@ -297,10 +306,11 @@ def cars(plot: Plot, kind, *, at, paint=None, paints=(), facing="front",
 
 # Snow lies on them.
 SNOWY = {"tank", "table", "awning", "statue", "boulder", "bench", "bridge",
-         "silo", "turned", "fan", "ball", "water_tower"}
+         "silo", "turned", "fan", "ball", "water_tower", "walk"}
 # What the words of a thing measure; the others are taken as they are.
 UNITS = {**dict.fromkeys(("high", "rise", "floor", "hook"), UP),
-         **dict.fromkeys(("wide", "deep", "long", "apart", "jib", "back"), PX)}
+         **dict.fromkeys(("wide", "deep", "long", "apart", "jib", "back",
+                          "head", "bonnet"), PX)}
 PAINTED = {"paint", "stain", "cap", "legs", "post", "water", "cab", "load",
            "hair", "rail", "top", "seam", "star"}
 
@@ -352,9 +362,12 @@ def lamps(plot: Plot, kind, *, at, high=15):
 
 
 def block(plot: Plot, kind, *, at, wide, deep=None, high, paint="stone",
-          look=None, **foot):
-    """`wide` and `deep`, from `foot` up `high`: a post, a beam, a slab."""
+          look=None, laid=None, **foot):
+    """`wide` and `deep`, from `foot` up `high`: a post, a beam, a slab, maybe
+    `laid` like a wall."""
     deep, z = deep or wide, plot.foot(**foot)
+    if laid:
+        look = WALLING[laid](plot.fr, plot.paint(paint, wall=True))
     for a, b in plot.spots(at, wide, deep):
         plot.block(a - wide / 2, a + wide / 2, b - deep / 2, b + deep / 2,
                    z, z + high, paint, side_shader=look, top_shader=look)
