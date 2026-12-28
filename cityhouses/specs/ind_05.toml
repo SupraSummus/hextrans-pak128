@@ -48,9 +48,9 @@ paints = ["green", "steel", "steel", "steel", "green", "steel", "steel", "steel"
 [IND_05_04.hut]
 at = "front right"
 wide = 10
-high = 24
+high = 18
 paint = "pale"
-windows = {front = 1, right = 1, wide = 5, low = 11, high = 17, paint = "black"}
+windows = {front = 1, right = 1, wide = 4, low = 9, high = 13, paint = "black"}
 
 [IND_05_05]
 ground = "cobbles"

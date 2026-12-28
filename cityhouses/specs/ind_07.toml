@@ -121,7 +121,7 @@ roof = {kind = "shed", side = "front", slope = [[22, 9], [28, 7]]}
 
 [IND_07_04]
 like = "IND_05_04"
-paints = {green = [195, 125, 20]}
+paints = {green = [172, 106, 18]}
 
 [IND_07_09]
 ground = "grass"
