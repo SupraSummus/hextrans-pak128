@@ -4,53 +4,56 @@ from __future__ import annotations
 
 from tools.threed.building_kit import ground, wall_quad
 from tools.threed.drawn import area, band
-from tools.threed.laid import bricks, slates, stones
+from tools.threed.laid import bricks, stones
 from tools.threed.plot import cobbled, lathe, on_wall, sashes
-from tools.threed.props import along, pitched, plot_of, shade, shrub
+from tools.threed.props import along, plot_of, shrub
 from tools.threed.render import Model
-from tools.threed.sights import dormer, stack
+from tools.threed.sights import stack
 from tools.threed.solids import add_block
-from tools.threed.textures import foliage, render_coat, yard
+from tools.threed.textures import foliage, yard
 from tools.threed.trees import thuja
+from tools.threed.words import built
 
 DIMS = (2, 2)
 PLOT = plot_of(DIMS, (120, 1.24, 1.24))
 TURN = -18              # of the house on its plot
 BRICK, RED, CREAM = (196, 140, 100), (226, 108, 100), (320, 288, 236)
 SASH, PANE = (246, 242, 246), (122, 116, 138)
-EAVE, RIDGE = 0.46, 0.88
-# The wings, `(s0, s1, p0, p1)`, the front corner of the house in the
-# origin: along the front, and back from it on the left and the right.
-FRONT, LEFT, RIGHT = ((-0.44, 0.0, 0.0, 1.83), (-1.42, -0.1, 0.0, 0.6),
-                      (-1.42, -0.1, 1.12, 1.83))
 
 
-def wing(model, f, box, brick, roof=RED, ridge=RIDGE):
-    s0, s1, p0, p1 = box
-    if s1 - s0 < p1 - p0:
-        f = along(f, 0.0, 0.0, 90)
-        s0, s1, p0, p1 = p0, p1, -s1, -s0
-    pitched(model, f, s0, s1, p0, p1, EAVE, ridge, brick, roof,
-            wall_colour=BRICK, over=0.06, hip=0.3, tiles=slates)
-
-
-def openings(model, f):
-    """Two rows of sashes on every side."""
-    low, high = 0.08, 0.28
-    front = [0.14, 0.47, 0.83, 1.66]
-    sashes(model, f, "s", 0.0, front, 0.13, low, 0.14, frame=SASH, glass=PANE)
-    sashes(model, f, "s", 0.0, [*front, 1.07], 0.11, high, 0.13, frame=SASH,
-           glass=PANE)
-    for z in (low, high):
-        for side, wall, at in (
-                ("p", 0.0, [-1.2, -0.9, -0.6, -0.3]),
-                ("back p", 1.83, [-1.1, -0.8, -0.5, -0.2]),
-                ("back s", -1.42, [0.15, 0.45]),
-                ("back s", -1.42, [1.3, 1.62]),
-                ("back s", -0.44, [0.74, 0.98]),
-                ("back p", 0.6, [-1.2, -0.85]), ("p", 1.12, [-1.1, -0.8])):
-            sashes(model, f, side, wall, at, 0.11, z, 0.13, frame=SASH,
-                   glass=PANE)
+def house(model, f):
+    """Its walls and roofs, the front corner in the origin."""
+    windows = dict(wide=6, low=3, high=10, rim="white", panes=2, paint="pane")
+    dormers = dict(wide=6, high=7, paint="white", glass="pane",
+                   roof="ridge")
+    wing = dict(storeys=2, storey=15, paint="cream")
+    roof = dict(kind="hip", eaves=2)
+    brick = dict(paint="brick", brick=dict(paint="mortar", share=0.12))
+    built(
+        model, f, paints=dict(
+            brick=(170, 112, 78), mortar=(205, 160, 125), pane=(118, 112, 135),
+            roof=(212, 100, 92), ridge=(172, 66, 62), pale=(222, 158, 130),
+            cream=(240, 214, 170), ivy=(62, 92, 44)),
+        right=wing | brick | dict(
+            at=[76, -39], wide=37, deep=68, windows=windows | dict(
+                right=4, back=2, left=[14, 30]),
+            roof=roof | dict(high=27, paint="pale", dormers=dormers | dict(
+                right=[18, 34, 50]))),
+        left=wing | dict(
+            at=[15.5, -39], wide=31, deep=68,
+            windows=windows | dict(left=4, back=2, right=[38, 54]),
+            roof=roof | dict(high=27, dormers=dormers | dict(
+                left=[14, 26, 38, 50]))),
+        kitchen=dict(
+            at=[44, -66], wide=27, deep=14, high=21, **brick,
+            roof=dict(high=12)),
+        front=wing | brick | dict(
+            at=[47.25, -11.5], wide=94.5, deep=23,
+            windows=windows | dict(front=[7, 24, 43, 86], back=[38, 51]),
+            windows_hall=windows | dict(front=[55], floors="upper"),
+            blotches=dict(paint="ivy", share=0.08),
+            roof=roof | dict(high=20, dormers=dormers | dict(
+                front=[12, 28, 46, 67, 85]))))
 
 
 def bays(model, f, brick):
@@ -112,33 +115,13 @@ def manor():
     fr = PLOT[0]
     f = along(fr, 0.41, -0.95, TURN)
     grounds(model, fr, f)
-    brick = bricks(f, BRICK)
-    wing(model, f, FRONT, brick, ridge=0.76)
-    wing(model, f, LEFT, brick)
-    # A low back kitchen across the end of the court.
-    pitched(model, along(f, 0.0, 0.0, 90), 0.5, 1.0, 1.14, 1.42, 0.34, 0.54,
-            brick, RED, wall_colour=BRICK, tiles=slates)
-    wing(model, f, RIGHT, brick, (236, 170, 138))
-    # The garden front is plastered, with ivy up the other.
-    add_block(model, f, -1.42, -0.004, -0.004, 0.0, 0.0, EAVE - 0.02, CREAM,
-              side_shader=render_coat(f, CREAM))
+    house(model, f)
     ivy = foliage((62, 92, 44), 0.05, gaps=0.35)
     for q, w, h in ((0.32, 0.05, 0.3), (0.64, 0.07, 0.42), (1.5, 0.08, 0.4),
                     (1.79, 0.07, 0.44)):
         add_block(model, f, 0.0, 0.012, q - w / 2, q + w / 2, 0.0, h,
                   (62, 92, 44), side_shader=ivy, top_shader=ivy)
-    openings(model, f)
-    bays(model, f, brick)
-    red = shade(RED, 0.98)
-    for p in (0.23, 0.52, 0.89, 1.3, 1.65):
-        dormer(model, f, -0.05, p, 0.55, 0, SASH, red, w=0.1, h=0.1,
-               depth=0.16, glass=(170, 160, 180))
-    for s in (-1.12, -0.9, -0.68, -0.46):
-        dormer(model, f, s, 0.06, 0.56, -90, SASH, red, w=0.1, h=0.1,
-               depth=0.16, glass=(170, 160, 180))
-    for s in (-1.05, -0.75, -0.45):
-        dormer(model, f, s, 1.77, 0.56, 90, SASH, red, w=0.1, h=0.1,
-               depth=0.16, glass=(170, 160, 180))
+    bays(model, f, bricks(f, BRICK))
     for s, p, z0, z1, w in ((-0.08, 0.05, 0.4, 0.74, 0.04),
                             (-0.3, 0.68, 0.6, 1.0, 0.05),
                             (-0.3, 1.03, 0.6, 1.03, 0.04),

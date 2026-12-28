@@ -20,18 +20,18 @@ from __future__ import annotations
 import math
 from pathlib import Path
 
-from tools.threed.laid import bricks, slates, slope, stones
+from tools.threed.laid import bricks, slates, stones
 from tools.threed.plot import (
-    CORNERS, arches, gabled, lathe, on_wall, paved, spire)
+    arches, gabled, lathe, on_wall, paved)
 from tools.threed.props import (
-    along, bench, fir, pitched, rect, ring_solid, shade, shrub)
+    along, bench, pitched, shade)
 from tools.threed.sights import steps
 from tools.threed.sites import Site, main, one_tile
 from tools.threed.solids import (
-    Frame, add_block, add_face, add_frustum, add_post, add_roof, add_spheroid)
+    Frame, add_block, add_face, add_frustum, add_spheroid)
 from tools.threed.special_colours import WINDOW
 from tools.threed.textures import sheeting
-from tools.threed.trees import SPINDLE, tree
+from tools.threed.words import built
 
 TOWNHALLS_DIR = Path(__file__).resolve().parent.parent
 
@@ -40,96 +40,69 @@ def desert(model, fr: Frame):
     """Red brick on a sandy court: a hall under slates, its right end a
     gable, a skirt roof round it between the storeys; the entrance in the
     foot of the tower, a veranda at the right end."""
-    brick, trim = (176, 110, 82), (184, 150, 118)
-    grey, copper = (146, 150, 138), (84, 104, 112)
-    dark, timber = (56, 44, 50), (122, 76, 54)
-    paved(model, fr, (222, 184, 150), grain=0.08)
-    coat = bricks(fr, brick)
-    s0, s1, p0, p1, eave, ridge = -0.5, 0.42, -0.28, 0.32, 0.67, 1.06
-    pitched(model, fr, s0, s1, p0, p1, eave, ridge, coat, grey,
-            wall_colour=brick, hip=0.3, tiles=slates)
-    pitched(model, fr, 0.0, s1, p0, p1, eave, ridge, coat, grey,
-            wall_colour=brick, tiles=slates)
-    add_block(model, fr, s0 - 0.01, s1 + 0.01, p0 - 0.01, p1 + 0.01, 0.0,
-              0.05, trim)
-    add_block(model, fr, s0 - 0.012, s1 + 0.012, p0 - 0.012, p1 + 0.012,
-              eave - 0.025, eave, trim)
-    for side, wall, at in (("p", p0, (-0.4, -0.18, 0.3)),
-                           ("back p", p1, (-0.38, -0.14, 0.1, 0.3)),
-                           ("s", s1, (-0.18, -0.07, 0.02, 0.11, 0.22)),
-                           ("back s", s0, (-0.16, 0.02, 0.2))):
-        for z0, z1 in ((0.07, 0.29), (0.43, 0.62)):
-            on_wall(model, fr, side, wall, at, 0.085, z0, z1, timber)
-            on_wall(model, fr, side, wall, at, 0.055, z0, z1 - 0.02, dark,
-                    0.012)
-    on_wall(model, fr, "s", s1, (0.02,), 0.08, 0.74, 0.87, dark, 0.012)
-
-    # The skirt, the same slope out of each wall.
-    c, half = ((s0 + s1) / 2, (p0 + p1) / 2), ((s1 - s0) / 2, (p1 - p0) / 2)
-    for turn in range(4):
-        f = along(fr, *c, 90 * turn)
-        out, wide = half[turn % 2], half[1 - turn % 2]
-        slope(model, [f.world(out + 0.07, -wide - 0.07, 0.34),
-                      f.world(out + 0.07, wide + 0.07, 0.34),
-                      f.world(out, wide, 0.4), f.world(out, -wide, 0.4)],
-              (146, 122, 104), slates, inside=f.world(0, 0, 0))
-        add_block(model, f, out, out + 0.07, -wide - 0.07, wide + 0.07, 0.32,
-                  0.34, trim)
-
-    # The tower.
-    s, p, w, top = 0.05, -0.33, 0.105, 0.94
-    add_post(model, fr, s, p, w, 0.0, top, brick, side_shader=coat)
-    for a, b in CORNERS:
-        add_post(model, fr, s + a * w, p + b * w, 0.015, 0.0, top, timber)
-    for side, wall, at in (("p", p - w, s), ("s", s + w, p), ("back s", s - w,
-                                                              p)):
-        if side == "p":
-            on_wall(model, fr, side, wall, (at,), 0.09, 0.48, 0.71, timber)
-            on_wall(model, fr, side, wall, (at,), 0.05, 0.49, 0.69, dark,
-                    0.012)
-        f = along(fr, s, p, {"p": -90, "s": 0, "back s": 180}[side])
-        for r, off, colour in ((0.06, 0.004, timber), (0.045, 0.008,
-                                                       (226, 214, 190))):
-            disc(model, f, w + off, 0.82, r, colour)
-    a, b = w + 0.03, 0.06
-    ring_solid(model, fr, rect(s - a, s + a, p - a, p + a), top,
-               rect(s - b, s + b, p - b, p + b), top + 0.13, grey)
-    add_post(model, fr, s, p, 0.055, top + 0.1, top + 0.23, dark)
-    for a, b in CORNERS:
-        add_post(model, fr, s + a * 0.055, p + b * 0.055, 0.012, top + 0.1,
-                 top + 0.23, timber)
-    spire(model, fr, s, p, top + 0.23, 0.075, 0.33, shade(grey, 0.85))
-    add_frustum(model, fr, s, p, 0.008, 0.004, top + 0.5, top + 0.68, timber,
-                n=4)
-
-    # The porch at its foot, and the veranda.
-    f = along(fr, s, p - w, -90)
-    pitched(model, f, 0.0, 0.09, -0.13, 0.13, 0.25, 0.34, coat, grey,
-            wall_colour=brick, over=0.02)
-    on_wall(model, f, "s", 0.09, (0.0,), 0.13, 0.04, 0.24, dark)
-    steps(model, f, 0.09, 0.15, -0.12, 0.12, 0.04, trim)
-    for q in (-0.12, 0.12):
-        add_block(model, f, 0.09, 0.12, q - 0.014, q + 0.014, 0.0, 0.25,
-                  timber)
-    v0, v1 = -0.05, 0.28
-    add_block(model, fr, s1, 0.56, v0, v1, 0.0, 0.06, shade(trim, 0.8))
-    steps(model, fr, 0.56, 0.61, v0, v1, 0.06, shade(trim, 0.7))
-    on_wall(model, fr, "s", s1, ((v0 + v1) / 2,), 0.26, 0.06, 0.3, dark, 0.014)
-    for q in (v0 + 0.01, v1 - 0.01):
-        add_block(model, fr, 0.54, 0.56, q - 0.01, q + 0.01, 0.06, 0.31,
-                  timber)
-    f = along(fr, 0.0, 0.0, 90)
-    add_roof(model, f, v0 - 0.03, v1 + 0.03, -0.6, -s1, 0.31, 0.42, 0.015,
-             copper, shader=slates(along(f, 0, -0.6), copper))
-
-    leaf = (166, 158, 84)
-    tree(model, fr, 0.49, 0.5, 0.52, 0.13, leaf, SPINDLE, dense=True)
-    shrub(model, fr, -0.52, -0.48, 0.09, colour=leaf)
-    for s, p, h in ((-0.3, -0.52, 0.19), (0.32, -0.42, 0.2),
-                    (0.5, -0.53, 0.13), (-0.52, 0.5, 0.2)):
-        fir(model, fr, s, p, h, r=0.4 * h, colour=shade(leaf, 0.85))
-    shrub(model, fr, 0.27, -0.55, 0.05, colour=leaf)
-    shrub(model, fr, 0.55, -0.33, 0.05, colour=leaf)
+    brick = dict(brick=dict(paint="mortar", share=0.12),
+                 corners=dict(wide=1.5, paint="timber"))
+    slates = dict(laid="slates")
+    built(
+        model, fr, facing="left", ground="sand", paints=dict(
+            sand=(222, 184, 150), wall=(164, 94, 68), mortar=(126, 68, 50),
+            trim=(140, 104, 82), stairs=(150, 120, 100), floor=(96, 76, 66),
+            roof=(152, 154, 140), cap=(158, 160, 148), skirt=(150, 124, 106),
+            copper=(84, 110, 122), timber=(100, 56, 40), dark=(46, 36, 42),
+            leaf=(166, 158, 84), fir=(141, 134, 71)),
+        ground_floor=dict(
+            at=[-2, -1], wide=48, deep=31, high=22, plinth=3, **brick,
+            stripe=dict(low=-3, high=0, paint="trim"),
+            windows=dict(front=[5, 16, 41], back=4, left=3, wide=4, low=3,
+                         high=14, paint="dark", rim="timber"),
+            windows_right=dict(right=[4], wide=4, low=3, high=14,
+                               paint="dark", rim="timber"),
+            door=dict(right=[17], wide=17, high=17, paint="dark"),
+            roof=slates | dict(kind="hip", slope=[[6, 4]], eaves=4,
+                               paint="skirt")),
+        upper_floor=dict(
+            at=[-2, -1], wide=48, deep=31, foot=22, high=21, **brick,
+            windows=dict(front=[5, 16, 41], back=4, left=3, wide=4,
+                         low=5, high=16, paint="dark", rim="timber"),
+            stripe=dict(low=19, high=21, paint="trim"),
+            windows_arcade=dict(right=6, wide=3.5, low=4, high=17,
+                                paint="dark", rim="timber"),
+            windows_attic=dict(right=1, wide=4, low=26, high=34, arch=True,
+                               paint="dark", rim="timber"),
+            roof=slates | dict(kind="hip", gables=["right"], high=24,
+                               eaves=2)),
+        tower=dict(
+            at=[2.5, 17], wide=11, deep=11, high=60, **brick,
+            windows=dict(front=1, wide=4, low=30, high=43, paint="dark",
+                         rim="timber"),
+            roof=dict(kind="hip", slope=[[4.5, 8]], eaves=1, paint="cap")),
+        lantern=dict(
+            at=[2.5, 17], wide=5.5, deep=5.5, foot=66, high=12,
+            paint="timber",
+            windows=dict(all=1, wide=3, low=2, high=9, paint="dark"),
+            roof=slates | dict(kind="hip", high=16, eaves=0.5)),
+        post=dict(at=[2.5, 17], wide=0.8, foot=92, high=8, paint="timber"),
+        entrance=dict(
+            at=[2.5, 25], wide=15, deep=5, high=15, **brick,
+            door=dict(front=1, wide=9, high=14, paint="dark"),
+            roof=slates | dict(along="deep", high=7, eaves=1.5)),
+        steps=dict(at=[2.5, 29.5], wide=12, deep=4, high=3, paint="stairs"),
+        porch=dict(
+            at=[26, -6], wide=7.5, deep=18, high=19, paint="timber",
+            posts=2, roof=dict(kind="shed", side="right", high=7, eaves=2,
+                               paint="copper")),
+        slab=dict(at=[26, -6], wide=7.5, deep=18, high=5, paint="floor"),
+        steps_side=dict(at=[30.5, -6], wide=3, deep=17, high=5, side="left",
+                        paint="stairs"),
+        tree=dict(at=[25, -25], high=34, wide=16, paint="leaf"),
+        bush=dict(at=[[-27, 25], [14, 28], [28, 17]], high=8, paint="leaf"),
+        fir=dict(at=[[-15, 27], [17, 22], [26, 27], [-27, -26]], high=12,
+                 paint="fir"))
+    f = along(fr, 0.05, -0.33)
+    for side in (-90, 0, 180):
+        for r, off, colour in ((0.06, 0.004, (122, 76, 54)),
+                               (0.045, 0.008, (226, 214, 190))):
+            disc(model, along(f, 0, 0, side), 0.107 + off, 0.81, r, colour)
 
 
 def disc(model, f: Frame, s, z, r, colour):
