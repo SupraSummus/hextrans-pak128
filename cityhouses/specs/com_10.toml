@@ -121,7 +121,7 @@ tree = {at = [[14, -28], [-22, -24]], high = 36, paint = "lime"}
 flue_white = {at = [-4, -10], foot = [72, 80], wide = 1, high = 4, paint = "white"}
 shed = {kind = "body", at = [18, -9], wide = 24, deep = 13, high = 8, roof = {kind = "shed", side = "front", high = 4, laid = "sheets"}}
 dish_foot = {kind = "block", at = [18, -19], wide = 9, foot = 8, high = 9, paint = "black"}
-lamps = {at = [10, 30]}
+lamps = {at = [10, 30], shade = "enamel"}
 
 [COM_10_12.paints]
 wall = [150, 72, 48]
@@ -238,7 +238,7 @@ on = "attic"
 [COM_10_15]
 ground = "cobbles"
 step = {at = [-4, 21], wide = 16, deep = 5, high = 2, paint = "tan"}
-lamps = {at = [[-27, 27], [27, 27]]}
+lamps = {at = [[-27, 27], [27, 27]], shade = "enamel"}
 
 [COM_10_15.paints]
 wall = [180, 145, 95]
@@ -357,7 +357,7 @@ windows_sides.lit = 0.4
 
 [COM_10_21]
 ground = "cobbles"
-lamps = {at = [23, 27], high = 11}
+lamps = {at = [23, 27], high = 11, shade = "enamel"}
 steps = {at = [29, -1], wide = 8, deep = 12, side = "left", high = 5, paint = "ochre"}
 steps_side = {kind = "steps", at = [11, 26], wide = 6, deep = 5, side = "left", high = 4, paint = "wood"}
 

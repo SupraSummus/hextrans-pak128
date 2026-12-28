@@ -70,7 +70,7 @@ PAINTS = {
     "grass": (105, 125, 60), "flowerbed": (110, 160, 50),
     "earth": (95, 75, 60), "sand": (200, 168, 125),
     "water": (65, 145, 185), "slabs": (170, 170, 165),
-    "rust": (150, 92, 70),
+    "rust": (150, 92, 70), "enamel": (22, 85, 125),
     # Of what grows.
     "herbs": (60, 140, 40), "red_bloom": (225, 45, 30),
     "yellow_bloom": (245, 215, 50), "sky_bloom": (165, 205, 235),
@@ -358,12 +358,13 @@ def parasols(plot: Plot, kind, *, at, paints, **foot):
         plot.model.add(shade.scaled(1.0, up=plot.foot(**foot) * UP))
 
 
-def lamps(plot: Plot, kind, *, at, high=15):
-    """In the street, `high`."""
+def lamps(plot: Plot, kind, *, at, high=15, shade=None):
+    """In the street, `high`, some under a wide enamelled `shade`."""
     for a, b in plot.spots(at):
         for r, z0, z1, paint in ((0.25, 0, high, "iron"),
                                  (0.75, high, high + 2, "lamp"),
-                                 (1, high + 2, high + 3, "iron")):
+                                 (1.5 if shade else 1, high + 2, high + 3,
+                                  shade or "iron")):
             plot.block(a - r, a + r, b - r, b + r, z0, z1, paint)
 
 

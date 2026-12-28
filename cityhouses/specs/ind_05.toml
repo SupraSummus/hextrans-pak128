@@ -145,7 +145,7 @@ on = "house"
 ground = "cobbles"
 lawn = {at = "front left", wide = 58, deep = 12}
 wall = {high = 10, laid = "bricks", paint = "wall", gate = ["right", 13]}
-lamps = {at = [[-20, -4], [28, 9], [27, 29], [29, -28]], high = 13}
+lamps = {at = [[-20, -4], [28, 9], [27, 29], [29, -28]], high = 13, shade = "enamel"}
 lorry = {at = [4, 6], long = 42, bonnet = 6, facing = "right", type = "mixer", cab = "red", load = "yellow"}
 pipe = {kind = "post", at = [-19, -14], wide = 1, high = 41, paint = "yellow"}
 
@@ -582,7 +582,7 @@ parapet = {paint = "frame", high = 1}
 
 [IND_05_16]
 ground = "cobbles"
-lamps = {at = [[-8, 32], "front right", "right", "back right"], high = 11}
+lamps = {at = [[-8, 32], "front right", "right", "back right"], high = 11, shade = "enamel"}
 steps = {at = [[29, -17], [29, 13]], side = "left", wide = 5, deep = 6, high = 3, paint = "band"}
 legs = {kind = "post", at = [[22.4, -15], [22.4, 10]], wide = 1, foot = 40, high = 15}
 skip = {kind = "block", at = [-18, 26], wide = 10, deep = 11, high = 12, paint = "green"}

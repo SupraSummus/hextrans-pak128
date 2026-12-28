@@ -39,7 +39,7 @@ yard = {wide = 60, deep = 60, paint = [78, 72, 82]}
 hedge = {high = 4, sides = ["right"], paint = [40, 95, 30], gate = ["right", 4]}
 bed = {at = [0, 31], wide = 58, deep = 2, paint = [140, 160, 45]}
 tree = {at = [-28, -4], high = 34, paint = "hedge"}
-lamps = {at = [[2, 29], [29, 1]], high = 12}
+lamps = {at = [[2, 29], [29, 1]], high = 12, shade = "enamel"}
 bench = {kind = "beam", at = [[-16, 30.5], [15, 30.5]], wide = 9, deep = 2, high = 2, paint = [110, 140, 225]}
 
 [RES_03_09.paints]
@@ -490,7 +490,7 @@ stain = {}
 [RES_03_22]
 like = "RES_02_22"
 facing = "right"
-lamps = {at = [[-12, 26], [0, 26]], high = 10}
+lamps = {at = [[-12, 26], [0, 26]], high = 10, shade = "enamel"}
 
 [RES_03_22.paints]
 wall = [205, 218, 215]
