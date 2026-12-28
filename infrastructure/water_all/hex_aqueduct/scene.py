@@ -205,7 +205,7 @@ class Lock:
 _ARCADE = vd.Arcade(STONE, pier=0.17)
 _ARCHES = br.arches("water_bridge", vd.Viaduct(
     CanalSurface(replace(CANAL_030, outer_w=HALF_W, coping=COPING)),
-    HALF_W, (_ARCADE,)), ramp2=True)
+    HALF_W, (_ARCADE,)))
 WATER_BRIDGE = replace(
     _ARCHES, start=_ARCHES.start.plus(MooringPosts()), high=None,
     # A high one is arches on arches.

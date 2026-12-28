@@ -65,15 +65,6 @@ are a third longer than pak128's.
 Each needs a word of `cityhouses/named.py` that no other house would use.
 Next move: add one when a second building asks for it.
 
-**A bridge climbs two steps on the ramp of one.**
-The engine builds a ramp two steps high for any bridge without `max_height`,
-as over a road,
-but only the bridges of the plain roads have the pictures (`ramp2`).
-With the others, all the railway's and the highways',
-the span starts a step above the end of its ramp.
-Next move: set `ramp2=True` for them in `rail_bridges` and `road_bridges`,
-as pak128 did for the roads, and look at one over a road in a game.
-
 **Three names blur where their wall runs steeply across the screen.**
 In those layouts a dot of SIMUTRANS on the hut of `HQ2` and `HQ3`,
 of Swift on `meat_packing_plant` and of SERVICE on `car_dealer`
