@@ -622,7 +622,7 @@ timber = {apart = 9, rows = 12, low = 15, paint = "beam"}
 roof.kind = "half-hip"
 roof.along = "deep"
 roof.high = 23
-roof.dormers = {right = [18], wide = 12, high = 8, inset = 4}
+roof.dormers = {right = [18], wide = 14, high = 7, inset = 6, panes = 2, rim = "lead"}
 chimney = {at = [0, 4], high = 26}
 
 [RES_07_20]
@@ -808,7 +808,7 @@ door = {right = [21], wide = 5, paint = "iron"}
 stripe = {paint = "rose", low = -2, high = 14, floors = "ground"}
 ledge = {paint = "navy", low = -4, floors = "upper"}
 ledge_eaves = {paint = "navy", low = 12, floors = "top"}
-roof = {along = "deep", high = 13, dormers = {right = 1, wide = 8, high = 7, paint = "roof"}, windows = {right = [[8.5, 4], [41, 4]], paint = [170, 160, 145], high = 3}}
+roof = {along = "deep", high = 13, dormers = {right = 1, wide = 11, high = 7, paint = "roof", inset = 4, arch = true, rim = "rim", posts = "rim"}, windows = {right = [[8.5, 4], [41, 4]], paint = [170, 160, 145], high = 3}}
 chimney = {at = [-2, 11], high = 19, paint = "rose"}
 
 [RES_07_25.wing]

@@ -104,7 +104,7 @@ windows = {faces = [5, 33], sides = [7, 35], wide = 5, high = 15, rim = "orange"
 windows_ground = {faces = [32], sides = [7], wide = 6, high = 13, rim = "orange", floors = "ground", panes = [2, 3], posts = "leads"}
 roof.kind = "hip"
 roof.slope = [[12, 22]]
-roof.dormers = {front = [3, 33], wide = 5, high = 5, paint = "brick"}
+roof.dormers = {front = [3, 33], wide = 7, high = 5, paint = "brick", arch = true, rim = "trim"}
 stripe = {paint = "pale_grey", low = -2, high = 4, floors = "ground"}
 corners = {wide = 2, paint = "trim"}
 

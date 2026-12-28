@@ -139,7 +139,7 @@ windows_wide.low = 0
 windows_wide.high = 18
 windows_wide.paint = "cream"
 windows_wide.rim = "moss"
-roof = {along = "deep", high = 11, eaves = 3.5, dormers = {right = 1, wide = 7, high = 7}}
+roof = {along = "deep", high = 11, eaves = 3.5, dormers = {right = 1, wide = 9, high = 9}}
 
 [IND_01_15]
 ground = "cobbles"

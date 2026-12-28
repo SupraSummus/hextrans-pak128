@@ -431,7 +431,7 @@ high = 15
 timber = {apart = 5, brace = 3, paint = "beam"}
 windows = {right = 2, low = 2, high = 7, rim = "frame"}
 windows_back = {back = [8, 20], low = 3, high = 11, rim = "frame"}
-roof = {kind = "hip", gables = ["right"], high = 15, dormers = {front = [6, 16], wide = 5, high = 5}}
+roof = {kind = "hip", gables = ["right"], high = 15, dormers = {front = [6, 16], wide = 7, high = 6, rim = "beam", paint = "wall"}}
 
 [RES_12_17.wing_front]
 at = "front right"
@@ -442,7 +442,7 @@ timber = {apart = 5, low = 9, brace = 3, paint = "beam"}
 windows = {right = 2, wide = 3, low = 11, high = 16, rim = "frame"}
 door = {right = [20], paint = "glass", high = 9, rim = "beam"}
 windows_front = {front = [6], low = 3, high = 8, rim = "frame"}
-roof = {high = 12, dormers = {front = [6, 15], wide = 5, high = 5}}
+roof = {high = 12, dormers = {front = [6, 15], wide = 7, high = 6, rim = "beam", paint = "wall"}}
 
 [RES_12_18]
 lawn = {paint = "tan"}
