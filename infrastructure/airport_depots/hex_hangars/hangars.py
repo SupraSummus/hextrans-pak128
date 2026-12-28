@@ -80,10 +80,10 @@ def hangar_1920(model, fr: Frame):
         on_wall(model, fr, name, wall_at, (-0.41,), 0.3, low - 0.02,
                 low + 0.03, (40, 70, 34), 0.012)
         pane(model, fr, name, wall_at, -0.41, 0.09, 0.01, 0.15, (150, 148, 142))
-        for k in range(27):
-            t, tall = -0.21 + 0.029 * k, (0.09, 0.13, 0.07, 0.15, 0.11)[k % 5]
+        for k in range(14):
+            t, tall = -0.2 + 0.056 * k, (0.12, 0.16, 0.1, 0.17, 0.14)[k % 5]
             z = 0.015 + (0.02, 0.0, 0.035, 0.01)[k * 7 % 4]
-            on_wall(model, fr, name, wall_at, (t,), 0.027, z, z + tall,
+            on_wall(model, fr, name, wall_at, (t,), 0.054, z, z + tall,
                     ((226, 222, 92), (150, 148, 68), (190, 188, 90),
                      (104, 108, 66))[k * 5 % 4], 0.01)
     for t in (-0.55, 0.55):
@@ -103,14 +103,14 @@ def hangar_1920(model, fr: Frame):
     slope = (ridge - eave) / h
     line = [(-e, eave - (e - h) * slope), (0.0, ridge),
             (e, eave - (e - h) * slope)]
-    border, planks = (226, 186, 158), (232, 208, 154)
+    border, planks = (204, 164, 138), (212, 182, 142)
     roof(model, fr, line, -e, e, 0.018, border)
     for sign in (-1, 1):
         a, b = sign * (e - 0.1), sign * 0.05
         q = [(a, -e + 0.1), (a, e - 0.1), (b, e - 0.1), (b, 0.1 - e)]
         add_face(model, [fr.world(s, p, ridge - abs(s) * slope + 0.024)
                          for s, p in q], planks, outward=fr.world(0, 0, 0),
-                 shader=weathered(planks, (196, 160, 98), size=0.1))
+                 shader=weathered(planks, (188, 152, 104), size=0.1))
 
 
 def hangar_1930(model, fr: Frame):
@@ -155,11 +155,11 @@ def hangar_1930(model, fr: Frame):
 def hangar_1940(model, fr: Frame):
     """A round hut of rusty corrugated iron, open at both ends."""
     w, rise = 0.515, 0.605
-    concrete, iron = (184, 174, 168), (160, 164, 160)
+    concrete, iron = (184, 174, 168), (146, 150, 162)
     kerb(model, fr, w - 0.02, concrete)
     line = vault(w, 0.0, rise, n=14)
     roof(model, fr, line, -0.6, 0.61, 0.012, iron,
-         lambda f: tin(f, iron, (104, 90, 72), pitch=0.06, share=0.45))
+         lambda f: tin(f, iron, (112, 104, 94), pitch=0.06, share=0.35))
     dark = (70, 72, 70)
     lining = [(s * 0.965, z * 0.965) for s, z in line]
     for (a, y0), (b, y1) in zip(lining, lining[1:]):
