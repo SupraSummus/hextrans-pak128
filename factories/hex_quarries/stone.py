@@ -37,7 +37,7 @@ INNER = np.array(((0.9, -0.85), (0.3, -0.95), (-0.5, -0.8), (-0.75, -0.45),
                   (1.0, 0.8), (1.05, 0.0)))
 FLOOR = -0.34
 
-STONE, SLATE = (212, 226, 218), (122, 136, 132)
+STONE, SLATE = (198, 212, 204), (122, 136, 132)
 SCREE, RUBBLE = (128, 116, 112), (92, 74, 74)
 GRASS, STRAW = (118, 132, 44), (88, 104, 28)
 
@@ -62,7 +62,7 @@ def stones(wx, wy, sx, sy, wz):
     cut = np.minimum(np.abs(off - 0.11) - 0.12,
                      np.abs(depth(INNER, s, p) - 0.07) - 0.05)
     # The far wall is the freshly blasted one.
-    fresh = np.clip(np.where(s - p < 0, 0.9 - 0.3 * (s + 1.4), 0.3), 0.15, 1)
+    fresh = np.clip(np.where(s - p < 0, 0.9 - 0.3 * (s + 1.4), 0.2), 0.15, 1)
     rgb = lay(rgb, STONE, fresh * (1 - cut / 0.06))
     rgb = lay(rgb, RUBBLE, (m > 0.88 - 0.25 * b) * 0.6)
     rgb *= (0.8 + 0.4 * n)[:, None]

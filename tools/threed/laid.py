@@ -161,8 +161,16 @@ fieldstone = partial(masonry, wide=1.7, vary=0.45, joint=0.8)
 blocks = partial(masonry, wide=5, high=3, vary=0.12, joint=0.88)
 # Level courses of long bricks or stones, as on bridges.
 ashlar = partial(masonry, wide=4.6, vary=0.3, joint=0.66)
-# Courses without ends.
-boards = partial(masonry, wide=999, high=2.4, vary=0.12, joint=0.8)
+
+
+def boards(fr: Frame, colour):
+    """Lapped, three pixels wide, each in the shadow of the one above it."""
+    def shader(wx, wy, sx, sy, wz):
+        row, up = np.divmod(wz / UP, 3)
+        k = 1 + 0.08 * (cell_noise(row, row * 0 + 40) - 0.5)
+        k[up > 2] *= 0.86
+        return speckled(colour, k, sx, sy)
+    return shader
 
 
 def slabs(s, p):

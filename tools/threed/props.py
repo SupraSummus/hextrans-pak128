@@ -22,7 +22,7 @@ from .shaders import speckle_shader
 from .snow import kept_clear
 from .solids import (
     Frame, add_block, add_face, add_frustum, add_solid, add_spheroid)
-from .special_colours import LAMP_YELLOW
+from .special_colours import LAMP_WHITE, LAMP_YELLOW
 from .textures import (
     clipped, cloud, sheeting, tin, weathered)
 from .trees import MOUND, SKIRTS, tree
@@ -518,9 +518,27 @@ def street_lamp(model, fr: Frame, s, p, h=0.42, *, a=0.0, arm=0.035,
               light)
 
 
-def lantern(model, fr: Frame, s, p, h=0.28, *, light=LAMP_YELLOW):
-    add_beam(model, fr.world(s, p, 0), fr.world(s, p, h), 0.013, (40, 44, 48))
-    add_spheroid(model, fr, s, p, h + 0.02, 0.026, light)
+def lantern(model, fr: Frame, s, p, h=0.28, *, light=LAMP_YELLOW,
+            capped=False):
+    """A post under a globe or, `capped`, a small light with a lid."""
+    dark = (40, 44, 48)
+    add_beam(model, fr.world(s, p, 0), fr.world(s, p, h), 0.013, dark)
+    if not capped:
+        add_spheroid(model, fr, s, p, h + 0.02, 0.026, light)
+        return
+    for r, z0, z1, colour in ((0.02, 0.0, 0.028, light),
+                              (0.024, 0.028, 0.046, dark)):
+        add_frustum(model, fr, s, p, r, r, h + z0, h + z1, colour, n=6)
+
+
+def lamp_tree(model, fr: Frame, s, p, h=0.25):
+    """An iron post with a white globe on top and four round it."""
+    iron = (24, 28, 56)
+    add_beam(model, fr.world(s, p, 0), fr.world(s, p, h), 0.014, iron)
+    add_frustum(model, fr, s, p, 0.04, 0.04, 0.0, 0.02, iron, n=8)
+    for a, b, z in ((0.06, 0, -0.02), (-0.06, 0, -0.02), (0, 0.06, -0.02),
+                    (0, -0.06, -0.02), (0, 0, 0.04)):
+        add_spheroid(model, fr, s + a, p + b, h + z, 0.018, LAMP_WHITE)
 
 
 def bench(model, fr: Frame, s, p, *, a=0.0, z=0.0, long=0.16,
@@ -596,7 +614,8 @@ def terrain(model, fr: Frame, height, s0, s1, p0, p1, ns, np_, shader,
 
 
 def pile(model, fr: Frame, s, p, r, h, colour):
-    """A tipped heap, its foot and its slopes uneven."""
+    """A tipped heap, its foot and its slopes uneven.  `colour` may be a
+    shader."""
     def height(a, b):
         x, y = np.array([a]), np.array([b])
         k = 0.8 + 0.4 * float(cloud(x, y, r * 0.6)[0])
@@ -605,7 +624,7 @@ def pile(model, fr: Frame, s, p, r, h, colour):
     q = r * 1.2
     n = round(q / 0.035)
     terrain(model, fr, height, s - q, s + q, p - q, p + q, n, n,
-            speckle_shader(colour))
+            colour if callable(colour) else speckle_shader(colour))
 
 
 @kept_clear

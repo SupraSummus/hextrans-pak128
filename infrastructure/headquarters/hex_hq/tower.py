@@ -33,7 +33,7 @@ GLASS, SEA, MAUVE = (150, 156, 190), (112, 134, 142), (112, 94, 122)
 ASPHALT, LAWN = (96, 94, 102), (102, 122, 36)
 SKY = (104, 136, 206)       # mirrored here and there
 LATE = SomeLit(0.4, SEA)    # the rooms where they work late
-TREE, TEAL, RED = (52, 140, 36), (50, 128, 122), (190, 26, 40)
+TREE, TEAL, RED = (74, 138, 44), (50, 128, 122), (190, 26, 40)
 
 S0, S1, P0, P1 = -0.88, 1.0, -0.67, 0.97
 PITCH, FIRST = 0.217, 0.64      # a storey, and the sill of the second
@@ -195,15 +195,15 @@ def dish(model, s, p, z, r, turn, colour, *, tilt=0.35):
 
 def roof_sign(model, z):
     """The name along the edge of the roof over the entrance."""
-    a, b, h = -0.8, 0.96, 0.21
+    a, b, h, board = -0.8, 0.96, 0.21, (296, 292, 297)
     for s in (a, (a + b) / 2, b):
         limb(model, FR, [(s, P1 - 0.05, z), (s, P1 - 0.05, z + 0.07)], 0.02,
              (120, 112, 104))
     f = along(FR, (a + b) / 2, P1 - 0.05, 90)
     add_block(model, f, -0.012, 0.0, a - (a + b) / 2, b - (a + b) / 2,
-              z + 0.05, z + 0.05 + h, (150, 142, 132))
+              z + 0.05, z + 0.05 + h, board)
     wall_sign(model, f, "SIMUTRANS WORLD", "s", 0.0, 0.0, z + 0.085,
-              dot=0.0188, ink=(44, 48, 74), board=(296, 292, 297), off=0.004)
+              dot=0.0188, ink=(44, 48, 74), board=board, off=0.004)
 
 
 def corner(model):
@@ -286,10 +286,10 @@ def grounds(model, *, sign):
     bench(model, FR, 1.1, 0.48, colour=TEAL)
     bench(model, FR, 0.5, 1.09, a=90, colour=TEAL)
     for s, p in ((1.32, -0.96), (-1.0, 1.4)):
-        lantern(model, FR, s, p, 0.32)
+        lantern(model, FR, s, p, 0.32, capped=True)
     for s, p in ((0.4, 1.3), (0.4, 1.72), (-0.16, 1.3), (-0.16, 1.72),
                  (1.16, 1.16), (0.4, -0.9), (-0.9, 0.98)):
-        lantern(model, FR, s, p, 0.12)
+        lantern(model, FR, s, p, 0.12, capped=True)
     for s, p in ((E - 0.03, 0.03 - E), (0.03 - E, E - 0.03)):
         limb(model, FR, [(s, p, 0.0), (s, p, 0.2)], 0.02, (200, 200, 200))
         lathe(model, FR, s, p, [(0.17, 0.022, (244, 240, 240)),

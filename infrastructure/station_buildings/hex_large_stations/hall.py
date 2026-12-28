@@ -31,8 +31,9 @@ TARMAC, FLAGS = (89, 93, 94), (112, 113, 118)
 VERGE = (104, 94, 40)
 BAR = (206, 200, 200)
 BLUE = (166, 194, 238)
+LEDGE = (240, 214, 198)
 DRUM = (-0.77, -0.77)
-PLASTER = Material(glow=0.85)   # white all round
+PLASTER = Material(glow=0.6)    # white all round
 
 
 def rotunda(z0, z1, half, *, slits=False):
@@ -60,6 +61,7 @@ def drum(model):
     n, r = 32, 0.5
     add_frustum(model, FR, s, p, r - 0.05, r - 0.05, 0.0, 0.18, WINDOW, n=n,
                 side_shader=rotunda(0.0, 0.18, 36))
+    add_frustum(model, FR, s, p, r + 0.05, r + 0.05, 0.16, 0.18, LEDGE, n=n)
     add_frustum(model, FR, s, p, r, r, 0.18, 0.58, WHITE, n=n,
                 side_shader=rotunda(0.29, 0.55, 33, slits=True),
                 material=PLASTER)
@@ -137,7 +139,7 @@ def rental(model):
     on_wall(model, FR, "p", p0, [-0.94], 0.38, 0.0, top, (250, 230, 218))
     on_wall(model, FR, "p", p0, (-1.03, -0.85), 0.16, 0.38, 0.43, WINDOW,
             0.01)
-    wall_sign(model, FR, "RENT", "s", s1, 0.78, 0.42, dot=0.029,
+    wall_sign(model, FR, "RENT", "s", s1, 0.78, 0.44, dot=0.024,
               ink=(330, 40, 24), board=None, off=0.03)
     # The link to the drum.
     flat_block(model, FR, -1.08, -0.62, -0.35, p0, 0.28, render_coat(
@@ -205,7 +207,7 @@ def station_hall():
     white = (236, 236, 236)
     for s, p in ((1.12, 0.25), (1.18, -0.14), (0.47, -0.14), (-0.28, -0.25),
                  (0.42, 0.24), (-0.24, 0.24)):
-        limb(model, fr, [(s, p, 0.0), (s, p, 0.4)], 0.02, white)
+        limb(model, fr, [(s, p, 0.0), (s, p, 0.4)], 0.014, white)
         add_block(model, fr, s - 0.035, s + 0.035, p - 0.02, p + 0.02, 0.4,
                   0.42, WINDOW_LILAC)
     for k, (s, p) in enumerate((
