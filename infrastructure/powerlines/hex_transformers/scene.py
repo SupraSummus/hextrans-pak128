@@ -37,7 +37,7 @@ TURN = 60
 HALF = 0.49                 # of the plot
 
 WIRE_RGB = PLAYER[0][2]
-IRON_RGB = (66, 62, 34)     # of the gantries
+IRON_RGB = (56, 50, 24)     # of the gantries
 POLE_RGB = (40, 36, 26)
 GREEN, RIB_GREEN, BRICK = (26, 152, 118), (14, 104, 82), (134, 72, 50)
 GLASS, ORANGE = (150, 214, 230), (206, 140, 36)
@@ -78,12 +78,12 @@ def gantry(m: Model, s: float, p0: float, p1: float, top: float) -> None:
     """Two lattice posts and the lattice beam between them."""
     for p in (p0, p1):
         lattice_tower(m, PLOT, s, p, 0.045, 0.036, top, IRON_RGB, levels=5,
-                      w=0.01)
+                      w=0.012)
     for z in (top - 0.05, top):
         bar(m, PLOT, (s, p0, z), (s, p1, z), 0.012, IRON_RGB)
     for k, (a, b) in enumerate(runs((s, p0), (s, p1), 0.05)):
         za, zb = (top - 0.05, top)[::1 if k % 2 else -1]
-        bar(m, PLOT, (*a, za), (*b, zb), 0.007, (108, 102, 62))
+        bar(m, PLOT, (*a, za), (*b, zb), 0.007, IRON_RGB)
 
 
 def transformer(m, s, p, ds, dp, h, green=GREEN, rods=3) -> None:
@@ -123,11 +123,11 @@ def source() -> Model:
         p = across[0] + (across[1] - across[0]) * (k + 0.5) / 6
         bar(m, PLOT, (ends[0], p, top - 0.02), (ends[1], p, top - 0.02), WIRE,
             WIRE_RGB)
-    # A brick housing with a green roof, and transformers about it.
+    # A brick housing with a green lid, and transformers about it.
     add_block(m, PLOT, -0.07, 0.1, -0.11, 0.06, 0.0, 0.1, BRICK)
     add_block(m, PLOT, 0.1, 0.104, -0.08, 0.03, 0.03, 0.08, ORANGE)
     add_block(m, PLOT, -0.04, 0.07, -0.114, -0.11, 0.03, 0.08, ORANGE)
-    add_frustum(m, PLOT, 0.015, -0.025, 0.13, 0.07, 0.1, 0.17, GREEN, n=4)
+    add_block(m, PLOT, -0.075, 0.105, -0.115, 0.065, 0.1, 0.13, GREEN)
     transformer(m, -0.22, -0.13, 0.06, 0.08, 0.1, rods=0)
     transformer(m, -0.17, 0.17, 0.07, 0.08, 0.15)
     transformer(m, 0.19, 0.36, 0.08, 0.1, 0.24, rods=0)
@@ -162,14 +162,15 @@ def source() -> Model:
 
 def drum(m, s, p, r) -> None:
     """A cable drum standing on its rims, its axle along `p`."""
-    for a, b, q, c in ((-0.065, -0.045, r, (150, 104, 20)),
-                       (-0.045, 0.045, r * 0.6, (104, 74, 70)),
-                       (0.045, 0.065, r, (214, 154, 40))):
-        lo, hi = ([(s + q * math.cos(t), p + x, r + q * math.sin(t))
-                   for t in np.arange(16) * math.tau / 16] for x in (a, b))
+    rim, core = (150, 104, 20), (118, 84, 76)
+    for x, half, q, c in ((0.0, 0.08, 0.62 * r, core), (0.09, 0.01, r, rim),
+                          (-0.09, 0.01, r, rim)):
         # `add_solid` fills its top ring: the face towards the camera.
-        add_solid(m, hi, lo, c, side_color=(214, 154, 40))
-    add_block(m, PLOT, s - 0.015, s + 0.015, p - 0.07, p - 0.065, r - 0.015,
+        lo, hi = ([PLOT.world(s + q * math.cos(t), at, r + q * math.sin(t))
+                   for t in np.arange(16) * math.tau / 16]
+                  for at in (p + x + half, p + x - half))
+        add_solid(m, lo, hi, c, side_color=(214, 154, 40) if c == rim else c)
+    add_block(m, PLOT, s - 0.015, s + 0.015, p - 0.105, p - 0.1, r - 0.015,
               r + 0.015, (226, 196, 110))
 
 
@@ -194,8 +195,8 @@ def station() -> Model:
              outward=(0, 0, -1), shader=paving)
     # A strip of pale stones inside the gate.
     add_block(m, PLOT, 0.2, h - 0.01, -0.36, 0.38, 0.0, 0.006,
-              (196, 194, 190), top_shader=ground_shader(
-                  (196, 194, 190), grain=0.6))
+              (176, 168, 164), top_shader=ground_shader(
+                  (176, 168, 164), grain=0.6))
     wall = (118, 116, 118)
     for s0, s1, p0, p1 in ((-h, h, -h, -h + 0.045), (-h, h, h - 0.045, h),
                            (-h, -h + 0.045, -h, h),
@@ -211,11 +212,11 @@ def station() -> Model:
         bar(m, PLOT, (h - 0.01, -0.38, z), (h - 0.01, 0.37, z), 0.006,
             (120, 92, 92))
 
-    s0, s1, p0, p1, eave = -0.2, 0.12, -0.12, 0.2, 0.55
+    s0, s1, p0, p1, eave = -0.2, 0.12, -0.12, 0.2, 0.585
     stone = (232, 216, 148)
-    pitched(m, PLOT, s0, s1, p0, p1, eave, 0.68,
+    pitched(m, PLOT, s0, s1, p0, p1, eave, 0.685,
             blocks(PLOT, stone),
-            (232, 92, 46), wall_colour=stone, over=0.05)
+            (214, 84, 44), wall_colour=stone, over=0.05)
     mid = (p0 + p1) / 2
     add_block(m, PLOT, s1, s1 + 0.004, mid - 0.03, mid + 0.03, 0.0, 0.14,
               (150, 76, 24))
@@ -226,9 +227,9 @@ def station() -> Model:
     for i in range(4):
         t = 0.05 + 0.073 * i
         for a, b in ((s0 + t, p0 - 0.018), (s1 + 0.018, p0 + t)):
-            add_post(m, PLOT, a, b, 0.016, eave - 0.085, eave - 0.05,
+            add_post(m, PLOT, a, b, 0.016, eave - 0.12, eave - 0.085,
                      (255, 255, 255))
-            add_post(m, PLOT, a, b, 0.007, eave - 0.05, eave - 0.03,
+            add_post(m, PLOT, a, b, 0.007, eave - 0.085, eave - 0.065,
                      (20, 20, 20))
     machine(m, 0.04, -0.3, 0.26, 0.095)
     machine(m, -0.34, 0.02, 0.18, 0.09)
