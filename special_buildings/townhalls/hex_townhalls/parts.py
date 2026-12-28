@@ -12,7 +12,7 @@ from itertools import product
 import numpy as np
 
 from tools.threed.building_kit import wall_quad
-from tools.threed.laid import bricks, fieldstone, slates
+from tools.threed.laid import bricks, fieldstone, gable_wall, slates
 from tools.threed.panes import SomeLit, pane
 from tools.threed.plot import (
     CORNERS, arches, guard, lathe, limb, on_wall)
@@ -161,12 +161,9 @@ def scrolled_gable(model, f, half, eave, glass):
     """The curved gable at the end `s = 0` of `f`, a pair of windows and
     two brick panels in it."""
     rise = PITCH * half
-    rings = [[f.world(s, q * w * half, eave + t * rise) for s, q in
-              ((-0.01, -1), (0.02, -1), (0.02, 1), (-0.01, 1))]
-             for w, t in SCROLL]
-    stucco = render_coat(f, CREAM, stain=0.12)
-    for low, high in zip(rings, rings[1:]):
-        add_solid(model, low, high, CREAM, side_shader=stucco)
+    gable_wall(model, f, -0.01, 0.02,
+               [(w * half, eave + t * rise) for w, t in SCROLL], CREAM,
+               shader=render_coat(f, CREAM, stain=0.12))
     out = Frame(f.u, origin=f.world(0.02, 0, 0)[:2])
 
     def panel(q, w, z0, z1, colour, off):

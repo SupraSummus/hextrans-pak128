@@ -17,7 +17,7 @@ from itertools import product
 import numpy as np
 
 from .building_kit import add_beam
-from .laid import PX, ROOFS, UP, bond, gravel
+from .laid import PX, ROOFS, UP, bond, gable_wall, gravel
 from .panes import SomeLit, panes
 from .shaders import cell_noise, everywhere, pixel_noise
 from .snow import sweep
@@ -295,6 +295,7 @@ class Look:
     blotches: tuple = None                          # colour, share
     rail: tuple = None                              # high, colour
     parapet: tuple = None
+    gable: tuple = None                             # outline, side, edge
     roof: "Roof" = None
 
 
@@ -465,6 +466,8 @@ class Body:
             self.parapet(ring, *look.parapet)
         if look.roof:
             look.roof.draw(self, ring)
+            if look.gable:
+                self.shaped_gables(ring, *look.gable)
         else:
             # The deck does not show before the foot of a parapet.
             self.ends(grown(ring, -0.1) if look.parapet else ring, foot,
@@ -491,6 +494,20 @@ class Body:
         for strip in self.edges(grown(ring, -0.05), RIM):
             self.prism(strip, self.top - RIM, top - coping, self.paint)
             self.prism(strip, top - coping, top, colour)
+
+    def shaped_gables(self, ring, outline, side, edge):
+        """Before the ends of the roof, whose eaves they hide."""
+        for i in self.look.roof.gables:
+            if side and self.sides[i] != side:
+                continue
+            wall = walls_of(ring)[i]
+            (x, y, _), (x1, y1, _) = (self.at(wall.point(
+                wall.length / 2, inn), 0) for inn in (0, -1))
+            gable_wall(self.model, Frame((x1 - x, y1 - y), (x, y)), 0,
+                       (self.look.roof.eaves + 0.4) * PX,
+                       [(half * PX, (self.top + up) * UP)
+                        for half, up in outline],
+                       self.paint, shader=self.wall(i, wall), edge=edge)
 
     def balconies(self, ring, at, lows, wide, high, out, floor, rail):
         for i, wall in enumerate(walls_of(ring)):
@@ -906,9 +923,15 @@ def courses(body: Body, *, apart=3, thick=1, low=0, high=999,
         stripe(body, low=z, high=z + thick, floors=floors, paint=paint)
 
 
-def gable(body: Body, *, paint):
-    """The wall above the eaves."""
-    body.look.bands.append((body.top, 999, body.colour(paint)))
+def gable(body: Body, *, paint=None, outline=None, side=None, edge=None):
+    """The wall above the eaves, maybe in a `paint` of its own; or a curved or
+    stepped one on one `side`, or on all: its `outline` is half its width and
+    how high it is over the eaves at each bend, its `edge` the paint of a
+    moulding along it."""
+    if paint:
+        body.look.bands.append((body.top, 999, body.colour(paint)))
+    if outline:
+        body.look.gable = outline, side, edge and body.colour(edge)
 
 
 def pilasters(body: Body, *, wide, paint, **sides):

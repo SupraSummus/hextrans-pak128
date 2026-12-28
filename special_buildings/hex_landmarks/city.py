@@ -944,14 +944,9 @@ def old_house(model, fr):
                          rim="soot", floors="upper"),
             door=dict(right=1, wide=9, high=16, arch=True, deep=2,
                       paint="shadow", rim="stone"),
+            gable=dict(side="right", edge="tile", outline=[
+                [8, 0], [8, 4], [2.5, 4], [2.5, 9]]),
             roof=dict(high=9, eaves=0, paint="tan")),
-        gable_steps=dict(
-            at=[[22, -5], [22, -15]], wide=2, deep=5, foot=56, high=4,
-            paint="grey", roof=dict(kind="flat", eaves=0, high=1,
-                                    paint="tile")),
-        gable_top=dict(
-            at=[22, -10], wide=2, deep=5, foot=56, high=9, paint="grey",
-            roof=dict(kind="flat", eaves=0, high=1, paint="tile")),
         merlons=dict(
             at=[[-16.5, 26], [-7, 26], [2, 26], [11, 26], [20.5, 26],
                 [20.5, 14], [20.5, 3]],

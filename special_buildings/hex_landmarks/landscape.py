@@ -11,7 +11,7 @@ from tools.threed.plot import (
     COBBLE, CORNERS, LAWN, PLOT, RED, WHITE, arches, bays, lathe, limb,
     on_wall, palings, paved, plate, pyramid, railing, slab, viewer)
 from tools.threed.props import along, fir, lean_to, motorcar, shade
-from tools.threed.laid import PX, UP, blocks, bricks, slates, smooth, stones
+from tools.threed.laid import blocks, bricks, slates, smooth, stones
 from tools.threed.panes import SomeLit
 from tools.threed.render import unit
 from tools.threed.sights import arch_door, cross, rock, steps
@@ -397,7 +397,6 @@ def abbey(model, fr):
 def ruins(model, fr):
     """A tall house with a curved gable still whole, the grey one beside it
     with its roof fallen in, and a yard behind a fence of old boards."""
-    brick, teal, gilt = (144, 66, 14), (34, 112, 108), (214, 164, 62)
     plank = dict(kind="block", laid="boards", paint="plank")
     # The fence is broken, no two stretches of a height.
     front = {f"boards_{a}": plank | dict(
@@ -408,9 +407,10 @@ def ruins(model, fr):
             (27, 19), (22, 14), (17, 18), (12, 14), (7, 17))}
     built(
         model, fr, facing="left", ground="cobbles", paints=dict(
-            brick=brick, joint=(108, 48, 10), roof=(182, 92, 84), teal=teal,
+            brick=(144, 66, 14), joint=(108, 48, 10), roof=(182, 92, 84),
+            teal=(34, 112, 108),
             plank=(100, 68, 44), post=(120, 40, 36), moss=(86, 92, 54),
-            leaf=(84, 104, 44)),
+            leaf=(84, 104, 44), gilt=(214, 164, 62)),
         bed=dict(at=[-2, 17], wide=40, deep=27, paint="moss"),
         house=dict(
             at=[-5, -23.7], wide=46, deep=13.6, high=52, paint="brick",
@@ -423,7 +423,12 @@ def ruins(model, fr):
             windows_foot=dict(right=[4], wide=5, low=5, high=10,
                               paint="grey", panes=2, posts="joint"),
             door=dict(right=[10], wide=3, low=13, high=26, paint="teal"),
-            roof=dict(high=13, eaves=1, laid="tiles")),
+            roof=dict(high=13, eaves=1, laid="tiles"),
+            windows_gable=dict(right=1, wide=2, low=54, high=59,
+                               paint="teal"),
+            gable=dict(side="right", edge="gilt", outline=[
+                [7.4, 0], [7.4, 1.5], [5.6, 2.5], [4.4, 5], [4, 9],
+                [3.2, 11.5], [1.8, 13], [0.1, 13.5]])),
         steps=dict(at=[21.5, -26], wide=7, deep=5, high=13, side="left",
                    paint="plank"),
         boards_left=plank | dict(at=[-19, 17], wide=1, deep=25, high=13),
@@ -437,19 +442,6 @@ def ruins(model, fr):
         bush=dict(at=[[4, 10], [11, 9]], high=24, wide=11, paint="leaf"),
         bush_low=dict(at=[[-3, 24], [21, 27]], high=9, wide=9, paint="leaf"),
         **front, **side)
-    # The gable to the street, half its width and its height.
-    curve = [(w * PX, (52 + h) * UP) for w, h in (
-        (7.4, 0), (7.4, 1.5), (5.6, 2.5), (4.4, 5), (4, 9), (3.2, 11.5),
-        (1.8, 13), (0.1, 13.5))]
-    out, mid = 19.4 * PX, 23.7 * PX
-    rings = [[fr.world(s, mid + w, z) for s, w in (
-        (out - PX, -w), (out, -w), (out, w), (out - PX, w))] for w, z in curve]
-    for low, high in zip(rings, rings[1:]):
-        add_solid(model, low, high, brick, side_shader=bricks(fr, brick))
-    for q in (-1, 1):
-        limb(model, fr, [(out, mid + q * w, z) for w, z in curve], 0.025,
-             gilt)
-    on_wall(model, fr, "s", out, (mid,), 2 * PX, 54 * UP, 59 * UP, teal)
     grey, worn = (134, 120, 106), (168, 96, 82)
     coat = sheeting(fr, grey, pitch=0.05, depth=0.2)
     # What stands of the grey house: a side, a front broken off slantwise

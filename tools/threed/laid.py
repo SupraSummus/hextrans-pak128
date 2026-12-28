@@ -12,11 +12,12 @@ from functools import partial
 
 import numpy as np
 
+from .building_kit import add_beam
 from .frame import PLOT, Frame
 from .hex_synth import hash_noise01
 from .render import ELEV, PIXELS_PER_UNIT
 from .shaders import cell_noise, everywhere, pixel_noise
-from .solids import add_face
+from .solids import add_face, add_solid
 from .special_colours import grained
 from .textures import cloud
 
@@ -45,6 +46,23 @@ def slope(model, points, colour, laid, *, inside, **kw):
     fr = Frame((x1 - x0, y1 - y0), (x0, y0))
     add_face(model, points, colour, outward=inside, shader=laid(fr, colour),
              **kw)
+
+
+def gable_wall(model, fr: Frame, s0, s1, outline, colour, *, shader=None,
+               edge=None):
+    """A curved or stepped gable from `s0` to `s1`, the front: `outline` is
+    half its width and the height at each bend, `edge` the paint of the
+    moulding on what is not upright of it."""
+    rings = [[fr.world(s, p, z) for s, p in (
+        (s0, -half), (s1, -half), (s1, half), (s0, half))]
+             for half, z in outline]
+    for (half0, z0), (half1, z1), low, high in zip(outline, outline[1:],
+                                                   rings, rings[1:]):
+        if z0 < z1:     # else it steps in
+            add_solid(model, low, high, colour, side_shader=shader)
+        if edge and half0 != half1:
+            for side in (1, 2):
+                add_beam(model, low[side], high[side], 1.3 * PX, edge)
 
 
 def hipped(model, low, high, colour, laid):
