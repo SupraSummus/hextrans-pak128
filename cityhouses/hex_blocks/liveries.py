@@ -31,9 +31,9 @@ def painted(paints, worn, storeys) -> dict:
         "edge": wall(walls, 0.85), "frame": wall(frame),
         "lattice": wall(worn.get("lattice", frame)),
         "rail": wall(worn.get("rail", frame)),
-        "roof": roof, "hut": roof, "slab_roof": [0.8 * v for v in roof],
+        "roof": roof, "hut": roof, "slab": paints[worn.get("slab", "slate")],
         "floor": paints[worn.get("floor", "concrete")],
-        "pipe": wall("pipe"), "soot": paints["soot"],
+        "pipe": wall(worn.get("pipe", "pipe")), "soot": paints["soot"],
         "ground": paints["cobbles"], "glass": glass[0], "shaded": glass[1]}
 
 
