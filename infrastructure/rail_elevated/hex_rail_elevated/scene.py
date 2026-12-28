@@ -17,7 +17,8 @@ from tools.threed import viaduct as vd
 from tools.threed.building_kit import AMBIENT
 from tools.threed.square_diff import tier_views
 from tools.threed.stonework import (
-    BLOCKS, BRICK, CONCRETE, DARK_RUBBLE, MESH, PALE_CONCRETE, RUBBLE, TRIM)
+    BLOCKS, BRICK, CONCRETE, DARK_CONCRETE, DARK_RUBBLE, GREY_CONCRETE, MESH,
+    PALE_CONCRETE, RUBBLE, TRIM)
 from tools.threed.way_bake import bake_tiers
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -95,16 +96,16 @@ PARAPET = vd.Lattice(-0.03, 0.15, STEEL, pitch=0.125, inset=0.0)
 TIERS = {
     "rail_60_elevated": steel(rp.RAIL_060, on(STEEL), GIRDER),
     "rail_80_elevated": steel(rp.RAIL_080, on(DARK_RUBBLE), GIRDER),
-    "rail_80b_elevated": steel(rp.RAIL_080B, on(CONCRETE)),
+    "rail_80b_elevated": steel(rp.RAIL_080B, on(DARK_CONCRETE)),
     "rail_100_elevated": steel(
         rp.RAIL_100, on(BLOCKS), TILE_TRUSS),
-    "rail_120b_elevated": steel(rp.RAIL_120B, on(CONCRETE), TRUSS),
+    "rail_120b_elevated": steel(rp.RAIL_120B, on(DARK_CONCRETE), TRUSS),
     "rail_120_elevated": arches(
         rp.RAIL_120, RUBBLE),
     "rail_140_elevated": arches(
         rp.RAIL_140, BRICK),
     "rail_160_elevated": arches(
-        rp.RAIL_160, CONCRETE, vd.Parapet(
+        rp.RAIL_160, GREY_CONCRETE, vd.Parapet(
             CONCRETE, share=0.16, coping=PALE, kerb=PALE),
         panels=vd.SUNK),
     "rail_180_elevated": arches(

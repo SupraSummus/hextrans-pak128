@@ -62,7 +62,8 @@ from tools.threed.snow import ON_WAYS, drift, snowed, whitened
 from tools.threed.solids import Frame, add_block, add_face, add_post
 from tools.threed.square_diff import View
 from tools.threed.stonework import (
-    BRICK, CONCRETE, DARK_RUBBLE, PALE_CONCRETE, PLINTH, RUBBLE, TRIM, Stone)
+    BRICK, CONCRETE, DARK_CONCRETE, DARK_RUBBLE, GREY_CONCRETE, PALE_CONCRETE,
+    PLINTH, RUBBLE, TRIM, Stone)
 from tools.threed.way import HEX_TILE_RADIUS
 from tools.threed.viaduct import shade
 from tools.threed.way_bake import WINTER
@@ -80,9 +81,6 @@ SANDSTONE: RGB = (206, 198, 170)
 PLATE, INK = (250, 250, 250), (150, 150, 156)
 # The copings of pale concrete.
 PALE = (246, 246, 244)
-# pak128 has two concretes: the pale one of rail_180 and of rail_240 on, and
-# this one of the other portals.
-GREY_CONCRETE = replace(CONCRETE, colour=(202, 202, 205))
 
 STRIPES = ((214, 30, 62), (244, 246, 244))
 
@@ -302,7 +300,7 @@ ROAD_050_TUNNEL = TunnelParams(
     face_half_w=0.5, opening_half_w=0.359,
     face_top_z=0.422, opening_top_z=0.384,
     face_out=0.97, roof=ROOF_COBBLE, plate=True,
-    parapet=vd.Parapet(GREY_CONCRETE, share=0.16, coping=(236, 236, 234)),
+    parapet=vd.Parapet(CONCRETE, share=0.16, coping=(236, 236, 234)),
     coping=(196, 197, 199), panels=True,
 )
 
@@ -333,7 +331,7 @@ ROAD_070_TUNNEL = TunnelParams(
 HIGHWAY_110_TUNNEL = TunnelParams(
     name="highway_110_tunnel",
     way=road.RoadSurface(road.HIGHWAY_110),
-    stone=GREY_CONCRETE,
+    stone=DARK_CONCRETE,
     face_half_w=0.5, opening_half_w=0.42,
     face_top_z=0.47, opening_top_z=0.4,
     face_out=0.8, lean=0.5, coping=SANDSTONE, roof=ROOF_SLATE, rake=True,
@@ -437,7 +435,8 @@ class _Builder:
         self.roof_z = p.face_top_z if p.tube \
             else min(p.face_top_z - 0.02, ramp.top)
         self.wall = vd.scaled(p.stone.coat(self.frame), WALL_GAIN)
-        self.slab = _speckle(p.coping or shade(p.stone.colour, 1.13), 0.08)
+        # The rain leaves more on what lies flat.
+        self.slab = _speckle(p.coping or shade(p.stone.colour, 0.93), 0.08)
         if p.stone.coursed and not p.coping:
             # The stones of the wall itself.
             self.slab = _speckle(p.stone.colour, 0.6)
@@ -766,14 +765,20 @@ class _Builder:
             q[:7] + (darkened(q[7] or _speckle(q[4], 0)),) + q[8:]
             if q[5] == "back" else q for q in self.model.quads]
 
+    def of_stone(self, add) -> None:
+        """What `add` adds, in the light of the portal's stone."""
+        first = len(self.model.quads)
+        add()
+        self.p.stone.light(self.model, first)
+
     def build(self, winter: bool) -> Model:
         self.add_ground()
         self.add_way()
-        self.add_wings()
-        self.add_bore()
+        self.of_stone(self.add_wings)
+        self.of_stone(self.add_bore)
         if not self.p.tube:
             self.add_deck()
-            self.add_parapet()
+            self.of_stone(self.add_parapet)
         else:
             self.add_posts()
         if self.p.plate:

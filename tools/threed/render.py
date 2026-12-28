@@ -349,6 +349,9 @@ class Material:
     and flat shading too: 1 for a lamp that is lit, less for a sign
     that has to be read on its dark side.
 
+    `sun` is the share of the light from all round that it takes from the
+    sun instead: the more, the darker the sides it doesn't shine on.
+
     `sheen` is the streak of polished paint on a curved surface: points
     of a curve from the cosine between it and the sun to a share of its
     light."""
@@ -356,6 +359,7 @@ class Material:
     shine: float = 4.0
     reflect: float = 0.0
     glow: float = 0.0
+    sun: float = 0.0
     sheen: tuple = ()
 
 
@@ -689,7 +693,9 @@ def _render_flat(model: Model, quads, camera, plan_keep) -> np.ndarray:
     verts, corners = model.points(), raster.corners(quads)
     shown = _Samples(quads, verts, corners, canvas, plan_keep)
     normals = _normals(verts, corners)
-    shade = camera.ambient + (1.0 - camera.ambient) * np.maximum(
+    ambient = camera.ambient * (1.0 - np.array(
+        [q[8].sun if q[8] else 0.0 for q in quads]))
+    shade = ambient + (1.0 - ambient) * np.maximum(
         0.0, -_dot3(normals, sun))
     glow = np.array([q[8].glow if q[8] else 0.0 for q in quads])
     sheen = np.ones(len(quads))
@@ -932,10 +938,10 @@ def _render_lit(model: Model, quads, camera: HexCamera, plan_keep,
     n = (n / np.sqrt(_dot3(n, n))[:, None]).astype(np.float32)
     p = shown.points().astype(np.float32)
     base = shown.rgb.astype(np.float32)
-    g, shine, reflect, glow = np.array(
-        [(m.gloss, m.shine, m.reflect, m.glow)
+    g, shine, reflect, glow, from_sun = np.array(
+        [(m.gloss, m.shine, m.reflect, m.glow, m.sun)
          for m in (q[8] or DULL for q in quads)],
-        np.float32).reshape(-1, 4)[quad].T
+        np.float32).reshape(-1, 5)[quad].T
     to_sun = -unit(camera.sun_dir)
     sheen = np.ones(len(y), np.float32)
     for i in np.unique(quad):
@@ -971,7 +977,10 @@ def _render_lit(model: Model, quads, camera: HexCamera, plan_keep,
             * ss * ss).astype(int)
     jitter = _soft_offsets(ss * ss)[
         ((y + r0) % ss * ss + x % ss + turn) % (ss * ss)]
-    amb = camera.ambient + (1.0 - camera.ambient) * lit.lift
+    open_sky = camera.ambient + (1.0 - camera.ambient) * lit.lift
+    amb = np.full(len(y), open_sky)
+    amb[:count] *= 1.0 - from_sun
+    direct, amb = (a.astype(np.float32) for a in (1.0 - amb, amb))
     sun_rgb = np.array(SUN_LIGHT, np.float32)
     sunlit = 1.0 - lit.shadow * (1.0 - _shadow_map(model, to_sun).lit(
         p, n, jitter))
@@ -981,7 +990,7 @@ def _render_lit(model: Model, quads, camera: HexCamera, plan_keep,
     light = (amb * (1.0 - lit.occlusion * (1.0 - sky_vis)))[:, None] \
         * (up * np.array(SKY_LIGHT, np.float32)
            + (1 - up) * np.array(BOUNCE_LIGHT, np.float32)) \
-        + ((1.0 - amb) * diffuse * sunlit)[:, None] * sun_rgb
+        + (direct * diffuse * sunlit)[:, None] * sun_rgb
     dark = light[count:, 1]
     y, x, cy, cx, p, n, light, sunlit, sky_vis = (a[:count] for a in (
         y, x, cy, cx, p, n, light, sunlit, sky_vis))
@@ -998,7 +1007,7 @@ def _render_lit(model: Model, quads, camera: HexCamera, plan_keep,
     fresnel = F0 + (1.0 - F0) * (m * m) * (m * m) * m
     k = (reflect * fresnel * sky_vis)[:, None]
     base *= sheen[:, None]
-    light *= np.float32(_as_ground(camera, amb, n, p)).reshape(-1, 1)
+    light *= np.float32(_as_ground(camera, open_sky, n, p)).reshape(-1, 1)
     shaded = base * np.maximum(light, glow[:, None]) * (1.0 - k) \
         + _sky(mirror[:, 2]) * k \
         + (255.0 * spec * sunlit)[:, None] * sun_rgb
@@ -1039,7 +1048,7 @@ def _render_lit(model: Model, quads, camera: HexCamera, plan_keep,
     # Open ground: the share of the open sky's light on flat ground it
     # lacks, by green, which every light carries as 1.
     if ground:
-        sky_ground = amb + (1.0 - amb) * float(to_sun[2])
+        sky_ground = open_sky + (1.0 - open_sky) * float(to_sun[2])
         alpha = per_pixel((gy + r0) // ss * out_w + gx // ss,
                           1.0 - dark / sky_ground) / (ss * ss)
         shade = ~keep & (alpha >= 1.0 / 32)
