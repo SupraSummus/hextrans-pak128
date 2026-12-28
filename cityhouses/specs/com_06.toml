@@ -363,7 +363,7 @@ paints = {deck = [185, 82, 84], rust = [175, 105, 55]}
 yard = {at = "right", wide = 31, deep = 60}
 lamps = {at = [[30, -24], [30, 3], [30, 28]]}
 board = {at = [23, 19], wide = 1, deep = 23}
-board_field = {at = [23.8, 19], wide = 0.6, deep = 18}
+board_field = {at = [24, 19], wide = 0.6, deep = 18}
 sign = {side = "right", at = [30.5, 1]}
 roof = {at = [15, 1], wide = 30, deep = 55}
 
@@ -388,7 +388,7 @@ tree = {at = [[-29, -3], [-27, -17.5], [-33.5, 13]], high = 27, wide = 24, paint
 water_tower = {at = [12, -12], wide = 26, high = 60, floor = 40, paint = "steel", legs = "iron"}
 piping = {at = [3, -3], paint = "wall_rust", ends = [[-1, -7, 22]], wide = 2}
 piping_back = {at = [-1, -7], foot = 23, paint = "wall_rust", ends = [[-1, -10, 40]], wide = 2}
-turned = {at = [-1, -7.5], foot = 22, profile = [[15.4, 0], [15.4, 2]], paint = "orange"}
+turned = {at = [-1, -7.5], foot = 22, profile = [[15.5, 0], [15.5, 2]], paint = "orange"}
 turned_gallery = {at = [12, -12], foot = 40, profile = [[33, 0], [33, 2]], paint = "orange"}
 crop = {at = [[-25, 26], [-6, 5]], wide = 8, deep = 4, n = 2, paints = ["roof", "roof"]}
 
@@ -744,7 +744,7 @@ silver = [185, 185, 185]
 at = [7, 7]
 wide = 42
 storeys = 7
-storey = 17.2
+storey = 17
 windows = {all = 2, wide = 15, low = 7, high = 15, lit = 0.5}
 door = {front = 1, paint = "felt", wide = 8, high = 12}
 deck = "deck"
@@ -785,7 +785,7 @@ windows = {sides = 1, wide = 21, low = 1, high = 4.5, paint = "light", panes = 8
 
 [COM_06_31.wing]
 like = "house"
-at = [[0, 19.2], [0, -20.8]]
+at = [[0, 19], [0, -21]]
 wide = 55
 deep = 19
 shape = [[-17.7, 9.5], [17.7, 9.5], [27.2, 0], [17.7, -9.5], [-17.7, -9.5], [-27.2, 0]]
@@ -1014,7 +1014,7 @@ paints = {wall = [255, 135, 118], silver = [205, 202, 202], glass = [78, 78, 80]
 cypress = false
 piers = {high = 14}
 dish = {at = [-14, 13], foot = 132}
-house = {foot = 14, storeys = 10, storey = 11.8}
+house = {foot = 14, storeys = 10, storey = 12}
 stairs = {high = 143}
 fans = {at = [[-3, 8], [-3, -4], [6, -4], [6, 7]]}
 
@@ -1060,7 +1060,7 @@ grass = [135, 130, 35]
 [COM_06_41.house]
 shape = [[-2, 15], [17, -14], [22, -20], [-20, -20]]
 storeys = 11
-storey = 13.2
+storey = 13
 plinth = 6
 high = 156
 deck = "deck"
@@ -1087,7 +1087,6 @@ wall = [225, 235, 228]
 deck = [120, 120, 114]
 rim = [70, 70, 60]
 glass = [80, 95, 110]
-
 [COM_06_43.fans]
 kind = "turned"
 at = [[-14, 12], [-7, 12], [0, 12], [7, 12]]
@@ -1100,7 +1099,7 @@ at = [-1, -1]
 wide = 46
 deep = 42
 storeys = 12
-storey = 11.7
+storey = 12
 plinth = 10
 deck = "deck"
 windows = {faces = [4, 38, 42], sides = [3, 7, 38], wide = 3, low = 2, high = 9}
@@ -1152,7 +1151,7 @@ at = [-1.5, 11]
 wide = 19
 deep = 34
 storeys = 15
-storey = 9.3
+storey = 9.5
 plinth = 8
 deck = "deck"
 stripe = {low = 0, high = 3, paint = "purple"}
@@ -1241,10 +1240,9 @@ khaki = [180, 150, 130]
 deck = [80, 75, 80]
 brown = [90, 55, 25]
 silver = [190, 190, 200]
-glass = [85, 98, 110]
 navy = [15, 15, 140]
 wall = [245, 205, 35]
-
+glass = [85, 98, 110]
 [COM_06_47.house]
 at = [-2, 1]
 wide = 20

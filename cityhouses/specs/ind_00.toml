@@ -543,7 +543,7 @@ soot = [55, 52, 55]
 roof = [160, 98, 68]
 yellow = [215, 200, 40]
 wine = [118, 45, 51]
-iron = [75, 75, 80]
+iron = "wall"
 
 [IND_00_28.stack]
 kind = "turned"

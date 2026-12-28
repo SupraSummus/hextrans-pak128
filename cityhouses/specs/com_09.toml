@@ -11,7 +11,7 @@ wall = [205, 192, 165]
 pale = [222, 215, 200]
 roof = [156, 104, 91]
 brown = [140, 82, 78]
-marble = [225, 215, 200]
+marble = "pale"
 glass = "iron"
 
 [COM_09_18.plinth]

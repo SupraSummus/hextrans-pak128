@@ -287,7 +287,7 @@ glass = "grey"
 [COM_10_19.sign]
 side = "front"
 text = "HOTEL"
-at = [2, 18.3]
+at = [2, 18.5]
 low = 16
 wide = 6
 high = 48

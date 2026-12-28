@@ -25,22 +25,22 @@ brick = {paint = "tan", share = 0.3}
 
 [IND_11_01.turned]
 at = [-12, 0]
-profile = [[15.4, 0], [15.4, 7], [9, 15], [0.3, 18]]
+profile = [[15.5, 0], [15.5, 7], [9, 15], [0.3, 18]]
 paints = ["roof", "ochre", "wall_tan"]
 
 [IND_11_01.turned_middle]
 at = [[-4.5, -6], [-13, -7]]
-profile = [[15.4, 0], [15.4, 7], [9, 13.5], [0.3, 16.5]]
+profile = [[15.5, 0], [15.5, 7], [9, 13.5], [0.3, 16.5]]
 paints = ["roof", "ochre", "wall_tan"]
 
 [IND_11_01.turned_right]
 at = [13, -0.5]
-profile = [[14.1, 0], [12.8, 8], [9, 16], [0.3, 20.5]]
+profile = [[14, 0], [13, 8], [9, 16], [0.3, 20.5]]
 paints = ["roof", "ochre", "wall_tan"]
 
 [IND_11_01.turned_back]
 at = [3, -11]
-profile = [[14.1, 0], [12.8, 6.5], [9, 12], [0.3, 15]]
+profile = [[14, 0], [13, 6.5], [9, 12], [0.3, 15]]
 paints = ["roof", "ochre", "wall_tan"]
 
 [IND_11_16]
@@ -51,33 +51,33 @@ flue = {kind = "post", at = [20, -18], foot = 36, wide = 3, high = 9}
 
 [IND_11_46]
 like = "IND_11_57"
-paints = {wall = [175, 170, 140], burnt = [150, 145, 120], pipe = [115, 100, 70]}
+paints = {wall = [175, 170, 140], pipe = [115, 100, 70]}
 tower = {storeys = 6}
 stairs = {storeys = 7}
 house = {storeys = 2, storey = 21.5, door_pipes = {high = 43}}
 
 [IND_11_47]
 like = "IND_11_46"
-paints = {wall = [165, 160, 235], burnt = [145, 140, 220], pipe = [170, 150, 110]}
+paints = {wall = [165, 160, 235], pipe = [170, 150, 110]}
 
 [IND_11_48]
 like = "IND_11_57"
-paints = {wall = [175, 172, 145], burnt = [155, 148, 122]}
+paints = {wall = [175, 172, 145]}
 tower = {storeys = 7}
 stairs = {storeys = 8}
 house = {storeys = 3, storey = 19.5, door_pipes = {high = 58}}
 
 [IND_11_49]
 like = "IND_11_48"
-paints = {wall = [15, 80, 235], burnt = [10, 65, 215]}
+paints = {wall = [15, 80, 235]}
 
 [IND_11_51]
 like = "IND_11_48"
-paints = {wall = [210, 208, 165], burnt = [195, 180, 135]}
+paints = {wall = [210, 208, 165]}
 
 [IND_11_52]
 like = "IND_11_48"
-paints = {wall = [245, 195, 105], burnt = [235, 175, 80]}
+paints = {wall = [245, 195, 105]}
 
 [IND_11_57]
 ground = "cobbles"
@@ -182,4 +182,4 @@ windows = {front = [20], right = 3, high = 11}
 
 [IND_11_58]
 like = "IND_11_57"
-paints = {wall = [185, 182, 160], burnt = [160, 155, 135]}
+paints = {wall = [185, 182, 160]}

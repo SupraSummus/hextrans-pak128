@@ -71,7 +71,7 @@ deep = 2
 high = 17
 paint = "khaki"
 deck = "khaki"
-grid = {wide = 8, high = 3.4, paint = "joint"}
+grid = {wide = 8, high = 3.5, paint = "joint"}
 door = {front = [22], wide = 14, high = 13, paint = "dark_rust"}
 
 [IND_05_05.enclosure_sides]
@@ -81,7 +81,7 @@ deep = 52
 high = 17
 paint = "khaki"
 deck = "khaki"
-grid = {wide = 8, high = 3.4, paint = "joint"}
+grid = {wide = 8, high = 3.5, paint = "joint"}
 
 [IND_05_05.block_back]
 at = [[-10.5, -17], [15.5, -17]]
@@ -506,7 +506,7 @@ stack = {kind = "chimney", at = [23, -18], wide = 4.5, high = 66, paint = "stack
 [IND_05_14.paints]
 wall = [240, 150, 130]
 dark = [180, 90, 75]
-stack = [175, 95, 72]
+stack = "dark"
 deck = [150, 150, 150]
 hut = [120, 120, 120]
 wood = [140, 105, 70]
@@ -548,7 +548,6 @@ silo_back = {like = "silo", at = [24, -7], high = 70, ladder = true}
 silo_right = {like = "silo_back", at = [25, -22], high = 71}
 
 [IND_05_15.paints]
-grass = [110, 125, 60]
 wall = [195, 145, 95]
 frame = [135, 75, 15]
 pale_door = [165, 165, 130]

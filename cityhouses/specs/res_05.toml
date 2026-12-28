@@ -607,7 +607,7 @@ house = {windows = {rim = "rim"}}
 wall = [135, 145, 135]
 cornice = [115, 110, 115]
 roof = [165, 165, 165]
-fence = [115, 110, 115]
+fence = "cornice"
 tiles = [95, 85, 100]
 rim = [75, 35, 15]
 

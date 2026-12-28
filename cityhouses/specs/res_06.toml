@@ -292,7 +292,7 @@ brown = [100, 60, 25]
 blue = [40, 95, 140]
 grass = [180, 110, 85]
 purple = [100, 30, 110]
-roof = [112, 36, 36]
+roof = "wine"
 
 [RES_06_10.house]
 at = [-13, -1]
@@ -1227,7 +1227,7 @@ at = [0.5, 1.5]
 wide = 53
 deep = 47
 storeys = 9
-storey = 14.2
+storey = 14
 plinth = 4
 high = 134
 windows = {faces = 5, wide = 8, low = 2, high = 15, paint = "brown", floors = "upper"}
@@ -1361,7 +1361,7 @@ at = [0, -16]
 wide = 64
 deep = 32
 storeys = 8
-storey = 15.2
+storey = 15
 plinth = 7
 high = 125
 windows = {faces = [13, 53], low = 2, high = 10, paint = "lilac", rim = "white", shutters = "iron"}
@@ -1455,7 +1455,7 @@ at = [5, 6.5]
 wide = 44
 deep = 45
 storeys = 10
-storey = 17.2
+storey = 17.5
 plinth = 6
 high = 180
 windows.faces = [4, 10, 20, 25, 36, 40]
