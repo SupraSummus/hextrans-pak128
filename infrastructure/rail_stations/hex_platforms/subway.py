@@ -11,7 +11,7 @@ import numpy as np
 
 from tools.threed.plot import limb
 from tools.threed.props import lifted
-from tools.threed.render import LIT, Material, Model
+from tools.threed.render import DULL, LIT, Material, Model
 from tools.threed.solids import Frame, add_block, add_face
 from tools.threed.special_colours import (
     GREYS, LAMP_YELLOW, WINDOW, WINDOW_LILAC)
@@ -460,12 +460,12 @@ def cut(model, fr: Frame, reach: Reach, era):
 
 def low_wall(model, fr: Frame, a, b):
     """The foot of a wall from plan point `a` to `b`: white where it is
-    cut, dark on the side of the earth."""
+    cut, dark on the side of the earth, on which the sun shines."""
     base = np.array((255, 255, 255), float)
 
     def shader(wx, wy, sx, sy, wz):
         s, p = fr.local(wx, wy)
-        k = 0.24 + 0.24 * np.clip((wz - Z) / (CUT - Z), 0, 1)
+        k = 0.3 + 0.4 * np.clip((wz - Z) / (CUT - Z), 0, 1)
         inside = s > -0.462
         return _all(base * np.where(inside, 0.8, k)[:, None])
     h = 0.022
@@ -475,4 +475,5 @@ def low_wall(model, fr: Frame, a, b):
         # An end wall stands within the row.
         p0 += 0 if p0 < -0.5 else -2 * h if p0 > 0.5 else -h
         p1 = p0 + 2 * h
-    add_block(model, fr, s0, s1, p0, p1, Z, CUT, RIM, side_shader=_z(shader))
+    add_block(model, fr, s0, s1, p0, p1, Z, CUT, RIM, side_shader=_z(shader),
+              material=DULL)
