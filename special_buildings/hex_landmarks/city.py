@@ -26,9 +26,9 @@ from tools.threed.special_colours import (
     LAMP_GREEN, LAMP_RED, LAMP_WHITE, LAMP_YELLOW, WINDOW, WINDOW_LILAC)
 from tools.threed.textures import (
     flowers, foliage, render_coat, sheeting, streaked, trail, windows, yard)
-from tools.threed.trees import tree
+from tools.threed.trees import poplar, tree
 
-from .parts import HOLLY, flame, plan
+from .parts import plan
 
 STONE = (196, 190, 176)
 
@@ -1011,7 +1011,7 @@ def clock_tower(model, fr):
     spire(model, fr, 0, 0, 1.34, 0.13, 0.4, (186, 22, 22))
     add_spheroid(model, fr, 0, 0, 1.75, 0.03, GOLD)
     for s, p in ((-0.5, -0.05), (0.05, 0.5), (-0.1, -0.56), (0.56, 0.1)):
-        flame(model, fr, s, p, 0.075, 0.42, HOLLY)
+        poplar(model, fr, s, p, 0.42, 0.075, (22, 116, 22))
 
 
 def triumph(model, fr):

@@ -23,13 +23,12 @@ from tools.threed.solids import (
 from tools.threed.special_colours import LAMP_YELLOW, WINDOW
 from tools.threed.textures import (
     flowers, foliage, weathered, windows, yard)
-from tools.threed.trees import MOUND, cypress, tree
+from tools.threed.trees import MOUND, cypress, poplar, thuja, tree
 
-from .parts import HOLLY, clipped, flame, plan
+from .parts import plan
 
 BASALT, VEIN = (34, 50, 60), (66, 84, 92)
-YEW = ((150, 176, 92), (20, 50, 22))    # its leaves in the sun, in the shade
-BOX = ((222, 212, 150), (30, 42, 14))
+YEW, BOX, HOLLY = (86, 114, 58), (128, 130, 84), (22, 116, 22)
 
 
 def plinth(model, fr: Frame, top, **kw):
@@ -58,13 +57,6 @@ def mosaic(model, fr: Frame, fields, n, **kw):
          j * w - w / 2 + 0.01, j * w + w / 2 - 0.01,
          fields[tuple(sorted((abs(i), abs(j))))])
         for i in range(-m, m + 1) for j in range(-m, m + 1)], **kw)
-
-
-def topiary(model, fr: Frame, s, p, r, h, colours=YEW):
-    """A tree clipped to a cone with a round shoulder."""
-    clipped(model, fr, s, p, r, h, colours, (
-        (0.0, 0.8), (0.16, 1.0), (0.42, 0.9), (0.66, 0.66), (0.86, 0.36),
-        (0.96, 0.14), (1.0, 0.03)), grain=0.8)
 
 
 def wreath(model, fr: Frame, s, p, r0, r1, shader, *, z=0.008, n=20):
@@ -144,7 +136,7 @@ def goddess(model, fr):
     """A tall stone woman in a robe between two clipped trees."""
     bed_square(model, fr)
     for d in (-0.4, 0.4):
-        topiary(model, fr, d, d, 0.145, 0.73)
+        thuja(model, fr, d, d, 0.73, 0.145, YEW)
     base, stone = (268, 226, 178), (236, 190, 164)
     add_block(model, fr, -0.115, 0.115, -0.115, 0.115, 0.0, 0.19, base,
               side_shader=speckle_shader(base))
@@ -156,7 +148,7 @@ def town_house(model, fr):
     z = plinth(model, fr, (150, 158, 152), laid=slabs, zones=[
         (-0.25, 0.25, -0.25, 0.25, (92, 108, 56))])
     for a, b in CORNERS[:3]:
-        topiary(model, fr, 0.5 * a, 0.5 * b, 0.115, 0.56, BOX)
+        thuja(model, fr, 0.5 * a, 0.5 * b, 0.56, 0.115, BOX)
     wall, frame = (176, 166, 250), (250, 124, 70)
     roof, dark = (126, 160, 190), (44, 52, 84)
     f = along(fr, 0.0, 0.03)
@@ -211,10 +203,7 @@ def gardener(model, fr):
         add_face(model, [fr.world(*c, 0.006) for c in q], LEAF,
                  outward=fr.world(0, 0, -1), shader=bloom)
     for a, b in CORNERS[:3]:
-        clipped(model, fr, 0.415 * a, 0.415 * b, 0.112, 0.45,
-                ((74, 150, 50), (18, 54, 18)),
-                ((0.0, 0.8), (0.12, 0.94), (0.45, 1.0),
-                                (0.7, 0.86), (0.88, 0.58), (1.0, 0.1)))
+        thuja(model, fr, 0.415 * a, 0.415 * b, 0.45, 0.112, (46, 102, 34))
     grey, ring, dark = (150, 150, 162), (178, 96, 98), (40, 34, 36)
     lathe(model, fr, 0.0, 0.0, [
         (0.0, 0.37, ring), (0.025, 0.36, (190, 200, 140)),
@@ -307,7 +296,7 @@ def express(model, fr):
         (-0.12, -0.3, -0.12, 0.3, 0.03, (112, 72, 60)),
         (0.12, -0.3, 0.12, 0.3, 0.03, (112, 72, 60))])
     for d in (-0.5, 0.5):
-        topiary(model, fr, d, d, 0.14, 0.74)
+        thuja(model, fr, d, d, 0.74, 0.14, YEW)
     black, orange, white = (52, 52, 58), (214, 112, 30), (226, 228, 232)
     for p0, p1, w, bands in (
             (-0.2, 0.36, 0.085, ((0.0, 0.05, black), (0.05, 0.08, orange),
@@ -351,7 +340,7 @@ def thinker(model, fr):
     for x, y, h in ((-42, -5, 0.8), (-7, 22, 0.62), (10, 22, 0.62),
                     (37, 4, 0.67), (43, -3, 0.66), (-6, -21, 0.66),
                     (6, -21, 0.66)):
-        flame(model, fr, *plan(x, y), 0.105, h)
+        poplar(model, fr, *plan(x, y), h, 0.105, (46, 164, 18))
     white, line = (276, 268, 278), (44, 38, 46)
     lathe(model, fr, 0, 0, [
         (0.0, 0.04, white), (0.44, 0.095, line), (0.455, 0.095, line),
@@ -379,7 +368,7 @@ def knight(model, fr):
     """A knight in armour, his hands on his sword."""
     bed_square(model, fr)
     for a, b in CORNERS:
-        topiary(model, fr, 0.41 * a, 0.41 * b, 0.12, 0.55, BOX)
+        thuja(model, fr, 0.41 * a, 0.41 * b, 0.55, 0.12, BOX)
     base, steel = (268, 212, 170), (132, 134, 120)
     add_block(model, fr, -0.115, 0.115, -0.115, 0.115, 0.0, 0.18, base,
               side_shader=speckle_shader(base))
@@ -475,7 +464,7 @@ def torch(model, fr):
         wreath(model, fr, s, p, 0.14, 0.19, flowers(sand, red, share=0.6))
         carpet(model, fr, ngon(s, p, 0.155, 20), red, grain=0.5, z=0.009)
         carpet(model, fr, ngon(s, p, 0.1, 16), (214, 200, 164), z=0.012)
-        flame(model, fr, d * 0.455, d * 0.455, 0.07, 0.4, HOLLY)
+        poplar(model, fr, d * 0.455, d * 0.455, 0.4, 0.07, HOLLY)
     base, arm = (104, 124, 140), (140, 196, 232)
     add_block(model, fr, -0.185, 0.185, -0.185, 0.185, 0.0, 0.17, base,
               side_shader=weathered((112, 132, 148), (58, 72, 88), size=0.07,
@@ -522,7 +511,7 @@ def dictator(model, fr):
         (1, 2): brick, (2, 2): brick, (0, 3): (108, 142, 138), (1, 3): stone,
         (2, 3): stone, (3, 3): (112, 112, 50)}, 7)
     for a, b in CORNERS[:3]:
-        flame(model, fr, 0.53 * a, 0.53 * b, 0.07, 0.4, HOLLY)
+        poplar(model, fr, 0.53 * a, 0.53 * b, 0.4, 0.07, HOLLY)
     red = (232, 34, 18)
     posts = [(a * u, b * v) for (a, b), ends in zip(CORNERS, (
         ((0.33, 0.14), (0.3, 0.3), (0.14, 0.33)),

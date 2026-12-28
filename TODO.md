@@ -73,13 +73,6 @@ while CANNERY on a wall that faces the camera reads well.
 Next move: let `plot.wall_sign` widen the letters by how steep their wall is
 in the layout drawn, or leave the name off there.
 
-**Some slim trees still have a shape of their own.**
-`flame` in `special_buildings/hex_landmarks/parts.py`,
-`topiary` in `monuments.py` beside it
-and `slim` in `infrastructure/headquarters/hex_hq/yard.py`
-are versions of `cypress`, `thuja` and `poplar` in `tools/threed/trees.py`.
-Next move: use those three there, and compare the monuments again.
-
 **Private cars were seen in a game only by a trick.**
 `tools.ingame_check --place cars` sets them on a road,
 but the engine's `-flatmap`, which makes its map, starts from bare settings
