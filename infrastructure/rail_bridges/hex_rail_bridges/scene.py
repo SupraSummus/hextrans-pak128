@@ -44,8 +44,8 @@ def steel(name, params, girder, piers, start=None, ramp=(), high=None):
         high=high and deck.plus(high))
 
 
-def pier(stone, across=0.188):
-    return vd.Pier((0.063, across), stone),
+def pier(stone, across=0.1875):
+    return vd.Pier((0.0625, across), stone),
 
 
 def concrete(speed):
@@ -81,9 +81,9 @@ BRIDGES = (
           high=DEEP_GIRDER),
     steel("rail_080b_bridge", rp.RAIL_080B, SIDE_GIRDER, pier(DARK_CONCRETE)),
     steel("rail_100_bridge", rp.RAIL_100, TILE_TRUSS,
-          br.wall(0.063, 0.188, BRICK)),
+          br.wall(0.0625, 0.1875, BRICK)),
     # One truss from end to end, the bar that leans up to it on the ramp.
-    steel("rail_120b_bridge", rp.RAIL_120B, TRUSS, pier(DARK_CONCRETE, 0.094),
+    steel("rail_120b_bridge", rp.RAIL_120B, TRUSS, pier(DARK_CONCRETE, 0.09375),
           start=replace(TRUSS, full=(1, None)),
           ramp=(replace(TRUSS, full=(-1, None), braced=False,
                         tied=True),)),
