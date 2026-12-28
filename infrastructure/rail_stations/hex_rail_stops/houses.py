@@ -35,7 +35,7 @@ def village(under, house, over, fr: Frame, reach: Reach):
     lean_to(over, fr, (0.34, 0.395), (0.62, 0.31), *reach.roof(), TIN,
             top_shader=ribbed(fr, TIN, pitch=0.077))
     for p in spaced(reach, 0.62):
-        add_block(over, fr, 0.55, 0.595, p - 0.022, p + 0.022, Z, 0.325,
+        add_block(over, fr, 0.558, 0.586, p - 0.014, p + 0.014, Z, 0.325,
                   BLACK)
     for p in (-0.47, 0.13, 0.48):
         bench(over, fr, 0.53, p, a=180, z=Z, colour=(74, 8, 10))
@@ -78,6 +78,8 @@ def station(model, fr: Frame):
     gabled(model, fr, s0, -0.32, -0.45, p0, 0.225, 0.33, TAN, TILE,
            ridge_on="p", over=0.03,
            tiles=tiled)
+    limb(model, fr, [(s0 - 0.03, -0.48, 0.21), ((s0 - 0.32) / 2, -0.48, 0.34),
+                     (-0.29, -0.48, 0.21)], 0.016, VERGE)
     on_wall(model, fr, "p", -0.45, (-0.46,), 0.1, 0.1, 0.2, PANE)
     lean_to(model, fr, (-0.33, 0.245), (-0.175, 0.185), -0.6, p0 - 0.01, TILE)
     for p in (-0.58, -0.4):
