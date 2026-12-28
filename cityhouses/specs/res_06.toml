@@ -721,6 +721,9 @@ steel = [130, 115, 130]
 glass = [180, 175, 175]
 tan = [190, 150, 110]
 dark = [60, 50, 60]
+teal = [0, 140, 140]
+tile = [168, 88, 64]
+
 [RES_06_24.house]
 at = [0.5, 15.5]
 wide = 63
@@ -729,41 +732,42 @@ storeys = 3
 storey = 18
 plinth = 4
 high = 56
-windows.front = [24, 54]
-windows.sill = "rim"
-windows.back = 4
-windows.wide = 10
-windows.low = 3
-windows.high = 11
-windows.rim = "rim"
-windows.panes = [3, 1]
-windows.floors = "upper"
-windows_side = {sides = [8, 21], low = 3, high = 11, rim = "rim", sill = "rim"}
-windows_shop.front = [7, 22, 56]
-windows_shop.goods = ["tan", "wine", "navy", "plaster"]
-windows_shop.wide = 12
-windows_shop.low = 0
-windows_shop.high = 12
-windows_shop.paint = "dark"
-windows_shop.rim = "plaster"
-windows_shop.panes = 2
-windows_shop.floors = "ground"
-door = {front = [39], wide = 8, high = 12, paint = "iron"}
+windows = {front = [23.5, 53.5], wide = 11, low = 3, high = 10, reveal = "rim", sill = "rim", panes = [2, 1], posts = "rim", floors = "upper"}
+windows_side = {sides = [12, 21], back = 4, low = 4, high = 11, reveal = "rim", sill = "rim"}
+windows_shop = {front = [8, 23.5, 54], wide = 13, low = 0, high = 13, deep = 2, reveal = "plaster", sill = "tile", paint = "dark", goods = ["tan", "wine", "navy", "plaster"], floors = "ground"}
+door = {front = [42], wide = 4, high = 13, deep = 1, paint = "navy", reveal = "plaster"}
 stripe = {paint = "plaster", low = -4, high = 14, floors = "ground"}
-ledge = {paint = "wine", low = -4, high = 3, floors = "upper"}
+ledge = {paint = "wine", floors = "upper"}
 roof = {high = 11, dormers = {front = [21, 52], wide = 11, high = 7, paint = "steel", inset = 4, arch = true, rim = "rim", roof = "steel", posts = "rim"}, windows = {front = [[8, 3], [38, 3]], paint = [165, 155, 150], high = 3}}
-chimney = {at = [14, 0], high = 18, paint = "roof"}
+chimney = {at = [14, 0], high = 13, paint = "roof"}
+windows_loggia = {front = [7, 38.5], wide = 11, low = 0, high = 15, deep = 5, paint = "wall", panes = [2, 1], posts = "rim", floors = "upper"}
+balconies = {front = [7, 38.5], wide = 12, out = 1, high = 5, floors = "upper", paint = "wine"}
+door_recess = {front = [36.5], wide = 7, high = 13, deep = 5, paint = "plaster", sill = "tile"}
+stripe_foot = {paint = "wine", low = -4, high = 0, floors = "ground"}
 
 [RES_06_24.wing]
 like = "house"
-at = [-19.5, -15.5]
+at = [-19.5, -8.5]
 wide = 23
-deep = 33
-windows = {front = false, back = 2}
+deep = 47
+windows = false
 windows_shop = false
 door = false
 chimney = false
 roof = {along = "deep", windows = false, dormers = {front = false, left = [10]}}
+windows_loggia = false
+balconies = false
+door_recess = false
+windows_side = {back = 2}
+
+[RES_06_24.sign]
+side = "front"
+text = "PARMA"
+at = [4, 32]
+low = 17
+wide = 31
+high = 9
+paint = "teal"
 
 [RES_06_25]
 ground = "cobbles"
@@ -883,42 +887,34 @@ dark = [65, 60, 75]
 tan = [165, 115, 80]
 red = [150, 40, 50]
 pale = [185, 175, 175]
+tile = [168, 88, 64]
+
 [RES_06_30.house]
 at = [16, 1]
 wide = 28
 deep = 62
 storeys = 4
 storey = 20
-windows.faces = [6, 21]
-windows.sides = [5, 13, 22, 40, 49, 57]
-windows.low = 7
-windows.high = 15
-windows.rim = "rim"
-windows.floors = [2, 3]
-windows_shop.right = [9, 26, 54]
-windows_shop.goods = ["tan", "red", "pale", "navy"]
-windows_shop.front = 1
-windows_shop.wide = 13
-windows_shop.low = 3
-windows_shop.high = 16
-windows_shop.paint = "dark"
-windows_shop.rim = "slabs"
-windows_shop.panes = 2
-windows_shop.floors = [0, 1]
-door = {right = [40], wide = 5, low = 3, high = 15, paint = "lamp"}
+windows = {faces = [12, 23], right = [5, 12, 20.5, 28, 49.5, 58.5], left = 6, wide = 4, low = 5, high = 13, reveal = "rim", sill = "rim", floors = [2, 3]}
+windows_shop = {right = [7, 23.5, 54], wide = 13, low = 3, high = 17, deep = 2, reveal = "wall", sill = "tile", paint = "dark", goods = ["tan", "red", "pale", "navy"], floors = [0, 1]}
+door = {right = [35.5], wide = 4, high = 17, deep = 1, paint = "lamp", reveal = "wall"}
 stripe = {paint = "rust", low = 0, high = 3, floors = "ground"}
 ledge = {paint = "moss", floors = "upper"}
 ledge_eaves = {paint = "moss", low = 18, floors = "top"}
 roof.along = "deep"
-roof.high = 14
-roof.dormers = {right = [18, 38], wide = 6, high = 5, paint = "roof"}
+roof.high = 10
+windows_loggia = {right = [38.5], wide = 11, low = 0, high = 17, deep = 5, paint = "wall", panes = [2, 1], posts = "rim", floors = "upper"}
+balconies = {right = [38.5], wide = 12, out = 1, high = 5, floors = "upper", paint = "moss"}
+door_recess = {right = [41], wide = 7, high = 17, deep = 5, paint = "wall", sill = "tile"}
+windows_shop_front = {front = [16], wide = 16, low = 3, high = 17, deep = 2, reveal = "wall", sill = "tile", paint = "dark", goods = ["pale", "tan", "pale", "navy"], floors = [0, 1]}
+roof.dormers = {right = [18, 38], wide = 8, high = 5, paint = "roof", glass = "pale", rim = "rim"}
 
 [RES_06_30.sign]
 side = "right"
-text = "SHOP"
-at = [30.5, -3]
+text = "S H O P"
+at = [30.5, -6]
 low = 35
-wide = 40
+wide = 46
 high = 11
 paint = "teal"
 lit = true

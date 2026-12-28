@@ -560,8 +560,9 @@ def lift_truck(model, fr: Frame, at, z, *, facing=0.0, paint=(236, 220, 40),
 
 
 def dish(model, fr: Frame, at, z, *, wide, facing=45.0,
-         paint=(232, 232, 230)):
-    """A dish for satellites on its foot."""
+         struts=1, paint=(232, 232, 230)):
+    """A dish for satellites on its foot, its feed on one strut from the
+    middle or on several from the rim."""
     r, f = wide / 2, along(fr, *at, facing)
     lean, n = 0.6, 14
     add_beam(model, f.world(0, 0, z), f.world(0, 0, z + 1.3 * r), 0.012, IRON)
@@ -585,7 +586,10 @@ def dish(model, fr: Frame, at, z, *, wide, facing=45.0,
     for m in range(1, n - 2, 2):
         add_face(model, [bowl[0], *bowl[m:m + 3]], paint,
                  outward=point(0, -9, 0))
-    add_beam(model, point(0, 0, 0), point(0, 0.8 * r, 0), 0.016, IRON)
+    for k in range(struts):
+        foot = (0.27 * r, 0.9 * r) if struts > 1 else (0, 0)
+        add_beam(model, point(n * k / struts, *foot), point(0, 0.8 * r, 0),
+                 0.016, IRON)
 
 
 def mast(model, fr: Frame, at, z, *, high, paint, wide=0.03, apart=0.05,
@@ -621,19 +625,20 @@ def aerial(model, fr: Frame, at, z, *, high, facing=0.0,
 
 def fence(model, fr: Frame, at, z, *, ends, high, paint, apart=0.045, rails=2,
           rail=None):
-    """Palings from `at` to its end, one sees through between them; the
-    `rails` are of the paint `rail` where that is another."""
-    [to] = ends
+    """Palings from `at` to its end, whose third number says how much higher
+    it lies; one sees through between them.  The `rails` are of the paint
+    `rail` where that is another."""
+    [(*to, rise)] = [(*end, 0.0)[:3] for end in ends]
     o, d = np.array(at, float), np.subtract(to, at)
     n = max(1, round(math.hypot(*d) / apart))
     w = min(0.15 * apart, 0.01)
     for k in range(rails):
         up = z + high * (0.85 - 0.9 * k / rails)
-        add_beam(model, fr.world(*at, up), fr.world(*to, up), 0.014,
+        add_beam(model, fr.world(*at, up), fr.world(*to, up + rise), 0.014,
                  rail or paint)
     for k in range(n + 1):
-        s, p = o + d * k / n
-        add_post(model, fr, s, p, w, z, z + high, paint)
+        (s, p), up = o + d * k / n, z + rise * k / n
+        add_post(model, fr, s, p, w, up, up + high, paint)
 
 
 def barrier(model, fr: Frame, at, z, *, long, facing=0.0):

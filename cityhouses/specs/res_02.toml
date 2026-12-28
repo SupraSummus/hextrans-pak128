@@ -480,7 +480,8 @@ car = {at = [27, -21], paint = [230, 150, 20]}
 lamps = {at = [[-6, 31], [10, 31], [29, -5]], high = 13}
 steps = {at = [-2, 30], wide = 8, deep = 6, high = 7, paint = "stone"}
 porch_side = {like = "porch", at = [22, -18], wide = 7, deep = 16, posts = 2}
-palings = {at = [[28, 28]], ends = [[28, 2]], high = 8, paint = "trim"}
+palings = {at = [30.5, 28], foot = 7, ends = [[30.5, -8, -7]], high = 6, paint = "gold"}
+steps_side = {kind = "steps", at = [27, 30], wide = 6, deep = 4, high = 6, paint = "stone"}
 
 [RES_02_21.paints]
 wall = [185, 180, 105]
@@ -568,6 +569,15 @@ ledge = {paint = "beam", low = 12}
 like = "chimney"
 at = [16, -5]
 high = 26
+
+[RES_02_21.ramp]
+kind = "body"
+at = [27.5, 10]
+wide = 6
+deep = 36
+high = 0
+paint = "beam"
+roof = {kind = "shed", side = "back", eaves = 0, slope = [[36, 7]], paint = "beam"}
 
 [RES_02_22]
 ground = "cobbles"

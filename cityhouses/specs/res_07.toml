@@ -183,13 +183,13 @@ stone = [150, 140, 122]
 cream = [205, 180, 195]
 
 [RES_07_06.house]
-at = [-7, 0.5]
+at = [-7, -4]
 wide = 26
-deep = 47
+deep = 38
 high = 14
-windows = {left = [3, 14, 24, 34, 44], right = [36, 41], wide = 4, low = 3, high = 13, paint = "iron"}
-roof = {along = "deep", high = 12, eaves = 2, windows = {right = [[15, 4], [18, 4], [21, 4], [24, 4]], wide = 1.7, high = 8, paint = "cream"}}
-windows_front = {front = [11], wide = 19, low = 3, high = 14, deep = 4, reveal = "dark_red", panes = 3, posts = "stone", paint = "soot"}
+windows = {left = [3, 14, 24, 34], right = [27, 32], wide = 4, low = 3, high = 13, paint = "iron"}
+roof = {along = "deep", high = 12, eaves = 2, windows = {right = [[6, 4], [9, 4], [12, 4], [15, 4]], wide = 1.7, high = 8, paint = "cream"}}
+windows_front = {front = [6, 17], wide = 7, low = 3, high = 12, reveal = "black", panes = 2, posts = "stone", paint = "soot"}
 gable = {paint = "dark_red"}
 
 [RES_07_06.annex]
@@ -201,12 +201,25 @@ paint = "stone"
 roof = {kind = "shed", side = "right", high = 6, eaves = 1}
 door = {right = 1, wide = 10, high = 7, paint = "soot"}
 
-[RES_07_06.terrace]
+[RES_07_06.porch]
+at = [-7, 19.5]
+wide = 26
+deep = 9
+low = 3
+high = 12.5
+posts = 4
+paint = "stone"
+floor = "tile"
+deck = "roof"
+gable = {paint = "dark_red"}
+roof = {along = "deep", high = 12, eaves = 2}
+
+[RES_07_06.parapet]
 kind = "block"
-at = [-9, 25]
-wide = 22
-deep = 2
-high = 6
+at = [-9, 24.5]
+wide = 21
+deep = 1
+high = 7
 paint = "stone"
 
 [RES_07_07]
@@ -796,6 +809,9 @@ dark = [60, 60, 75]
 tan = [180, 135, 110]
 pale = [190, 185, 190]
 plum = [95, 45, 75]
+blue = [30, 40, 140]
+tile = [168, 88, 64]
+
 [RES_07_25.house]
 at = [17.5, 0]
 wide = 29
@@ -804,42 +820,44 @@ storeys = 3
 storey = 18.5
 plinth = 4
 high = 56
-windows = {faces = [6, 20], low = 3, high = 11, reveal = "rim", sill = "rim"}
-windows_wide.sides = [9, 45]
-windows_wide.sill = "rim"
-windows_wide.wide = 11
-windows_wide.low = 3
-windows_wide.high = 11
-windows_wide.rim = "rim"
-windows_wide.panes = [3, 1]
-windows_wide.floors = "upper"
-windows_shop.right = [9, 32, 48]
-windows_shop.goods = ["tan", "pale", "plum", "navy"]
-windows_shop.wide = 12
-windows_shop.low = -1
-windows_shop.high = 12
-windows_shop.paint = "dark"
-windows_shop.rim = "rose"
-windows_shop.panes = 3
-windows_shop.floors = "ground"
-door = {right = [21], wide = 5, paint = "iron"}
+windows = {right = [10, 42.5], wide = 11, low = 3, high = 10, reveal = "rim", sill = "rim", panes = [2, 1], posts = "rim", floors = "upper"}
+windows_shop = {right = [9.5, 43.5], wide = 13, low = 0, high = 13, deep = 2, reveal = "rose", sill = "tile", paint = "dark", goods = ["tan", "pale", "plum", "navy"], floors = "ground"}
+door = {right = [24], wide = 4, high = 13, deep = 1, paint = "blue", reveal = "rose"}
 stripe = {paint = "rose", low = -2, high = 14, floors = "ground"}
-ledge = {paint = "navy", low = -4, floors = "upper"}
+ledge = {paint = "navy", floors = "upper"}
 ledge_eaves = {paint = "navy", low = 12, floors = "top"}
 roof = {along = "deep", high = 13, dormers = {right = 1, wide = 11, high = 7, paint = "roof", inset = 4, arch = true, rim = "rim", posts = "rim"}, windows = {right = [[8.5, 4], [41, 4]], paint = [170, 160, 145], high = 3}}
-chimney = {at = [-2, 11], high = 19, paint = "rose"}
+chimney = {at = [-2, 11], high = 14, paint = "rose"}
+windows_loggia = {right = [26.5], wide = 11, low = 0, high = 15, deep = 5, paint = "wall", panes = [2, 1], posts = "rim", floors = "upper"}
+balconies = {right = [26.5], wide = 12, out = 1, high = 5, floors = "upper", paint = "navy"}
+door_recess = {right = [30], wide = 7, high = 13, deep = 5, paint = "rose", sill = "tile"}
+windows_side = {faces = [6, 17], low = 4, high = 11, reveal = "rim", sill = "rim"}
+stripe_foot = {paint = "navy", low = -4, high = -1, floors = "ground"}
 
 [RES_07_25.wing]
 like = "house"
 at = [-9.5, -10.5]
 wide = 39
 deep = 29
-windows = {faces = [6, 17], sides = 2}
-windows_wide = false
+windows = false
 windows_shop = false
 door = false
 roof = {along = "wide", gables = ["left"], windows = false, dormers = {right = false, back = [12]}}
 chimney = {at = [6, 5]}
+windows_side = {faces = [6, 17], sides = 2}
+windows_loggia = false
+balconies = false
+door_recess = false
+
+[RES_07_25.sign]
+side = "right"
+text = "LUXUS"
+at = [32, 3]
+low = 17
+wide = 30
+high = 8
+paint = [200, 200, 250]
+lit = true
 
 [RES_07_38]
 like = "RES_05_56"

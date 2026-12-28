@@ -284,16 +284,18 @@ parapet = {paint = "orange"}
 
 [COM_05_10]
 ground = "cobbles"
-flue = {at = [[-14, 2], [2, -14]], foot = 39, high = 12, paint = "slate", wide = 0.7}
+flue = {at = [[-14, 2], [2, -14]], foot = 39, high = 18, paint = "slate", wide = 1}
+ball = {at = [21, 21], foot = 14, wide = 17, paint = "pale"}
 
 [COM_05_10.paints]
 slate = [90, 90, 85]
-khaki = [150, 225, 90]
+khaki = [130, 230, 70]
 sky = [100, 235, 215]
 deck = [180, 180, 175]
 green = [110, 230, 25]
 glass = [210, 215, 200]
-roof = [150, 145, 135]
+roof = [165, 160, 150]
+pale = [205, 202, 194]
 
 [COM_05_10.slab]
 at = [[-7.5, -1], [-1.5, -1], [4.5, -1]]
@@ -309,26 +311,18 @@ wide = 61
 storeys = 2
 storey = 9
 high = 23
-windows.front = [4, 11, 18, 24, 30, 37, 44, 50]
-windows.right = 8
-windows.wide = 5
-windows.low = 0
-windows.high = 5
-windows.rim = "khaki"
-windows.floors = "top"
-door = {"front right" = 1, paint = "iron", rim = "khaki"}
+windows = {front = [4, 11, 18, 25, 32, 39, 46, 53], right = 8, wide = 5, low = 0, high = 6, rim = "khaki", floors = "top"}
+door = {"front right" = 1, high = 12, paint = "iron", rim = "khaki"}
 roof = {kind = "hip", slope = [[8.5, 5]], eaves = 0}
 
 [COM_05_10.upper]
 wide = 44
-high = 15
+high = 16
 paint = "sky"
 deck = "deck"
-stripe_green = {paint = "green", low = 6, high = 8}
-stripe = {paint = "green", low = 10, high = 12}
-stripe_wide = {paint = "green", low = 13, high = 16}
 on = "house"
 parapet = {high = 3, paint = "deck"}
+courses = {paint = "green", apart = 4, thick = 2, low = 2}
 
 [COM_05_11]
 ground = "cobbles"
@@ -903,12 +897,7 @@ roof.trim = "tan"
 roof.eaves = 0.5
 roof.along = "deep"
 roof.slope = [[2.5, 8], [8, 15], [17, 18], [29, 19]]
-roof.dormers.sides = [3, 11, 19, 40, 47, 54]
-roof.dormers.wide = 6
-roof.dormers.high = 9
-roof.dormers.inset = 1
-roof.dormers.paint = "roof"
-roof.dormers.glass = "pane"
+roof.dormers = {sides = [3, 11, 19, 40, 47, 54], wide = 6, high = 9, inset = 1, paint = "roof", glass = "pane"}
 
 [COM_05_24.dormer]
 at = "right"
@@ -918,3 +907,15 @@ paint = "roof"
 on = "house"
 windows = {right = 1, low = 1, high = 9, paint = "pane", arch = true, rim = "frame"}
 roof = {kind = "dome", high = 6, eaves = 0}
+
+[COM_05_24.garret]
+kind = "body"
+at = [[25, 23], [25, 15], [25, -10], [25, -18]]
+wide = 8
+deep = 6
+high = 19
+paint = "roof"
+deck = "roof"
+laid = "smooth"
+on = "house"
+windows = {right = 1, wide = 3, low = 12, high = 17, paint = "pane"}
