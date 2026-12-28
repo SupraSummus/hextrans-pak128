@@ -195,11 +195,12 @@ def tufts(x, y, z):
 
 
 def foliage(base, size=0.045, centre=(0.0, 0.0), tone=1.0, gaps=0.0, layer=0,
-            *, snow=False, hang=1.0):
+            *, snow=False, hang=1.0, relief=1.0):
     """Leaves in tufts `size` across, light on top and dark below, with
     `snow` on them; about the share `gaps` of them is missing.  The tufts
     are laid out from the plan point `centre`, another way in each
-    `layer`, and `hang` times as tall as wide."""
+    `layer`, `hang` times as tall as wide; the more `relief`, the lighter
+    and darker they are."""
     base, (x0, y0) = np.array(base, float), centre
     if snow:        # The leaves look nearly grey beside it.
         base = base.mean() + (base - base.mean()) / 3
@@ -210,14 +211,15 @@ def foliage(base, size=0.045, centre=(0.0, 0.0), tone=1.0, gaps=0.0, layer=0,
         z = wz / (size * hang) + 9 * layer
         t, up = tufts(x, y, z)
         g = _grain(sx, sy + 31 * layer)
-        rgb = base * (tone + 0.7 * up + 0.5 * (g - 0.5))[:, None]
+        light = tone + relief * (0.7 * up + 0.5 * (g - 0.5))
+        rgb = base * light[:, None]
         if snow:
             white = up + 0.25 * (g - 0.5) > 0.03
             rgb[white] = SNOW * (0.95 + 0.2 * g[white])[:, None]
         return np.maximum(rgb, 0), 0.75 * t + 0.25 * g >= gaps
     if not snow:
         shader.winter = foliage(base, size, centre, tone, gaps, layer,
-                                snow=True, hang=hang)
+                                snow=True, hang=hang, relief=relief)
     return _z(shader)
 
 

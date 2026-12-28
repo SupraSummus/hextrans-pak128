@@ -203,7 +203,8 @@ def gardener(model, fr):
         add_face(model, [fr.world(*c, 0.006) for c in q], LEAF,
                  outward=fr.world(0, 0, -1), shader=bloom)
     for a, b in CORNERS[:3]:
-        thuja(model, fr, 0.415 * a, 0.415 * b, 0.45, 0.112, (46, 102, 34))
+        thuja(model, fr, 0.415 * a, 0.415 * b, 0.45, 0.112, (46, 102, 34),
+              outline=MOUND)
     grey, ring, dark = (150, 150, 162), (178, 96, 98), (40, 34, 36)
     lathe(model, fr, 0.0, 0.0, [
         (0.0, 0.37, ring), (0.025, 0.36, (190, 200, 140)),
