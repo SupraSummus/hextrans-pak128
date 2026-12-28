@@ -111,8 +111,8 @@ def sheets(fr: Frame, colour):
     def shader(wx, wy, sx, sy, wz):
         s, p = fr.local(wx, wy)
         length = np.floor(s / (6 * PX) + 99).astype(np.uint32)
-        k = 0.82 + 0.3 * hash_noise01(length, length // 5)
-        k[s / (2 * PX) % 1 > 0.5] *= 0.9
+        k = 0.9 + 0.14 * hash_noise01(length, length // 5)
+        k[s / (2 * PX) % 1 > 0.5] *= 0.86
         rust = 0.1 * hash_noise01(length + 7, length // 3) - 0.05
         return everywhere(colour * (k[:, None] + rust[:, None] * (1, 0, -1)))
     return shader
