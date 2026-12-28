@@ -6,7 +6,7 @@
 
 [RVg-1-5-0-Goliath]
 wide = 10.6
-paints = {boiler = [62, 64, 62], soot = [52, 53, 53], red = [118, 32, 28], tyre = [128, 104, 102], hub = [140, 30, 28], rod = [178, 164, 158], cab = [69, 69, 67], roof = [89, 88, 86], glass = [170, 177, 175], lamp = [225, 225, 245], band = [40, 41, 42]}
+paints = {boiler = [62, 64, 62], soot = [52, 53, 53], red = [118, 32, 28], tyre = [128, 104, 102], hub = [140, 30, 28], rod = [178, 164, 158], cab = [69, 69, 67], roof = [89, 88, 86], glass = [170, 177, 175], lamp = [225, 225, 245], band = [53, 55, 53], pipe = [24, 24, 25]}
 wear = 0.05
 wheels = {at = [-7, -1.8, 3.4, 8.6, 13.8], high = 4.6, spokes = true, rod = "rod"}
 wheels_front = {at = [25], high = 3.4}
@@ -26,6 +26,7 @@ low = 5.6
 high = 12.6
 paint = "boiler"
 stripe_soot = {paint = "soot", from = 20}
+stripe_pipe = {paint = "pipe", from = -4, to = 18, low = 6.8, high = 7.8}
 ribs = {at = [-7, 1, 10, 16], wide = 1, paint = "band"}
 domes = {at = [-4, 4, 13], wide = 3, high = 0.8, paint = "boiler"}
 chimney = {at = [23], wide = 2.6, high = 1.4, paint = "soot"}
@@ -43,7 +44,7 @@ cylinder = {from = 12, to = 17, wide = 10, high = 5}
 beam = {from = 20.6, to = 24, low = 2.4, high = 5}
 cab.to = -10.6
 canopy = {from = -19, to = -10.6}
-boiler = {from = -11, to = 20.6, wide = 7.6, low = 5.4, high = 12.4, stripe_soot = {from = 14}, ribs = {at = [-7, 0, 8.6]}, domes = {at = [-3, 5.4, 12]}, chimney = {at = [17.6]}}
+boiler = {from = -11, to = 20.6, wide = 7.6, low = 5.4, high = 12.4, stripe_soot = {from = 14}, stripe_pipe = {to = 9}, ribs = {at = [-7, 0, 8.6]}, domes = {at = [-3, 5.4, 12]}, chimney = {at = [17.6]}}
 
 [RVg_O-2-4-0]
 like = "RVg_0-1-4-0"
@@ -55,7 +56,7 @@ plate = {from = -20, to = 26}
 cylinder = {from = 18, to = 23}
 beam = {from = 25, to = 26.6, low = 2, high = 4}
 canopy.from = -21
-boiler = {to = 25.4, wide = 7.8, stripe_soot = {from = 18}, ribs = {at = [-8, -1, 7, 14]}, domes = {at = [-5, 3, 11]}, chimney = {at = [21]}}
+boiler = {to = 25.4, wide = 7.8, stripe_soot = {from = 18}, stripe_pipe = {to = 16}, ribs = {at = [-8, -1, 7, 14]}, domes = {at = [-5, 3, 11]}, chimney = {at = [21]}}
 
 [RVg-2-5-1]
 like = "RVg_0-1-4-0"
@@ -71,7 +72,7 @@ tank = {from = -6, to = 14.4, low = 5, high = 9.6}
 bunker = {from = -20, to = -15, wide = 10, low = 5, high = 11, paint = "tank"}
 cab = {from = -15.4, to = -6, windows = {from = -14.6, to = -6.6}}
 canopy = {from = -15.6, to = -5}
-boiler = {from = -6.6, low = 5.8, high = 12.8, wide = 7.2, stripe_soot = {from = 16}, stripe_shine = {paint = "shine", to = 16, low = 10.2, high = 11.2}, ribs = false, domes = {at = [-3, 4, 10], wide = 2.6}, chimney = {at = [18]}}
+boiler = {from = -6.6, low = 5.8, high = 12.8, wide = 7.2, stripe_soot = {from = 16}, stripe_shine = {paint = "shine", to = 16, low = 10.2, high = 11.2}, stripe_pipe = false, ribs = false, domes = {at = [-3, 4, 10], wide = 2.6}, chimney = {at = [18]}}
 
 [1Dampflokomotive]
 like = "RVg-2-5-1"
@@ -115,6 +116,7 @@ wide = 7.2
 high = 12.2
 stripe_shine = {paint = "shine", from = -9.5, to = 12, low = 9.8, high = 11}
 stripe_soot = {from = 12}
+stripe_pipe = false
 ribs = false
 domes = {at = [0, 5, 10], wide = 2.6, high = 1.4}
 chimney = {at = [14.6], wide = 3.4, high = 5}

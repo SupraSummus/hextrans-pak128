@@ -104,7 +104,7 @@ lamps = {low = 6, apart = 6, front = "white"}
 wide = 11
 paints = {green = [49, 69, 36], light = [70, 98, 58], frame = [44, 42, 34], arm = [120, 128, 110], yellow = [222, 216, 20], rust = [76, 60, 44], glass = [112, 118, 108]}
 wear = 0.06
-wheels = {at = [-14, -9, 13, 18], high = 4, hub = "arm"}
+wheels = {at = [-14, -9, 13, 18], high = 3.4, tyre = "frame", hub = "arm"}
 frame = {from = -21, to = 27, wide = 9.4, low = 1.6, high = 5, paint = "green"}
 beam = {from = -11, to = 16, wide = 9, low = 0.6, high = 2, paint = "rust"}
 buffers = {kind = "posts", at = [-20.6, 26.6], apart = 8, low = 2, high = 8, paint = "black"}

@@ -436,14 +436,14 @@ wide = 11.6
 paints = {blue = "blue 4", light = "blue 5", roof = [104, 105, 106], dark = [78, 78, 80], band = [190, 190, 190], rail = [176, 174, 176], frame = [46, 46, 46], glass = [16, 16, 16]}
 bogies = {at = [-10, 17], long = 14, paint = "frame"}
 tank = {from = -1, to = 8, low = 0.6, high = 3, paint = "frame"}
-frame = {from = -18.6, to = 25.6, wide = 10.6, low = 2, high = 4}
+frame = {from = -18.6, to = 25.6, wide = 10.6, low = 1.4, high = 3, stripe_step = {low = 2.2, high = 3, paint = "band"}}
 rails = {kind = "posts", at = [-18.4, 25.4], apart = 9.6, low = 3, high = 8, paint = "rail"}
 
 [JNR_DD51.bonnet]
 from = -17
 to = 24
-wide = 9.4
-low = 4
+wide = 10
+low = 3
 high = 9.6
 arch = 0.8
 paint = "blue"
@@ -451,7 +451,7 @@ roof = "roof"
 eaves = 8.4
 ends = [[1, 1, 1], [0, 0.94, 0.9]]
 stripe_band = {low = 7.4, high = 8.4}
-stripe_light = {low = 4, high = 6}
+stripe_light = {low = 3, high = 5}
 hood_dark = {at = [-12, 19], wide = 6, share = 0.7}
 lamps = {low = 5.6, apart = 4, front = "yellow", back = "red"}
 
@@ -459,7 +459,7 @@ lamps = {low = 5.6, apart = 4, front = "yellow", back = "red"}
 from = -3
 to = 10.4
 wide = 11
-low = 4
+low = 3
 high = 12
 arch = 0.6
 paint = "blue"
@@ -568,7 +568,7 @@ lamps = {low = 6, apart = 6, front = "yellow", back = "red"}
 
 [1Benst138]
 like = "1Benst162t"
-paints = {roof = [226, 226, 226], light = [250, 250, 250], grey = [128, 128, 128], grille = [74, 74, 74], frame = [112, 112, 112]}
+paints = {roof = [226, 226, 226], light = [250, 250, 250], grey = [128, 128, 128], grille = [58, 58, 58], frame = [60, 60, 60]}
 
 [1Benst138.body]
 high = 14.4
@@ -578,6 +578,9 @@ stripe_band = false
 stripe_dark = {low = 10.6, high = 12, paint = "blue"}
 stripe_blue = {from = -18, to = -10, low = [6, 11], high = 12}
 stripe_front = {from = 16, to = 24, low = [11, 6], high = 12, paint = "blue"}
+windows = false
+doors = {at = [-15.6, 21.6], wide = 3.6, low = 8.6, high = 11.4, paint = "glass"}
+screen = {low = 8.6, high = 12.4, wide = 9.4}
 windows_low = {n = 4, from = -9, to = 15, wide = 4.6, low = 5.4, high = 10, paint = "grille"}
 
 # --- Spanish -----------------------------------------------------------------
