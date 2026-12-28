@@ -6,7 +6,7 @@ import numpy as np
 
 from tools.threed.plot import box, limb, on_wall, plate
 from tools.threed.props import (
-    bench, container, forklift, lean_to, lifted, rect, ribbed, ring_solid)
+    bench, container, forklift, lean_to, lifted, ribbed)
 from tools.threed.shaders import cell_noise, everywhere
 from tools.threed.solids import Frame, add_block, add_frustum, add_post, ngon
 from tools.threed.textures import sheeting, weathered
@@ -74,9 +74,8 @@ def tower(model, fr: Frame, s, p, w=0.105):
                  (150, 150, 150))
     add_post(model, fr, s, p, w, 0.34, 0.54, IRON,
              side_shader=sheeting(fr, IRON, pitch=0.05))
-    ring_solid(model, fr, rect(s - w - 0.01, s + w + 0.01, p - w - 0.01,
-                               p + w + 0.01), 0.54,
-               rect(s - 0.01, s + 0.01, p - 0.01, p + 0.01), 0.57, SHEET)
+    add_post(model, fr, s, p, w + 0.008, 0.525, 0.545, (70, 70, 70))
+    add_post(model, fr, s, p, w - 0.012, 0.545, 0.55, SHEET)
     on_wall(model, fr, "p", p - w, (s,), 0.045, 0.4, 0.49, BLACK)
 
 
@@ -89,9 +88,9 @@ def gallery(under, over, fr: Frame):
     for a, b in ((top, low), (top, (-0.215, 0.36)),
                  ((0.05, 0.395), (0.225, 0.325))):
         lean_to(over, fr, a, b, p0, p1, SHEET, top_shader=tin)
-    add_block(over, fr, 0.03, 0.05, p0, p1, 0.385, 0.465, PLANK)
+    add_block(over, fr, 0.03, 0.05, p0, p1, 0.385, 0.465, IRON)
     on_wall(over, fr, "s", 0.05, [p0 + 0.03 + 0.058 * k for k in range(20)],
-            0.03, 0.42, 0.455, (70, 62, 52))
+            0.03, 0.42, 0.455, (58, 56, 54))
     plate(over, fr, "p", p0, [(-0.2, 0.375), (0.05, 0.375), (0.05, 0.46),
                                  (-0.03, 0.5)], (66, 60, 52))
     for k in range(6):
