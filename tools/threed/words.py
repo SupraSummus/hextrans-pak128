@@ -260,6 +260,7 @@ loose = partial(tree, foot=0.1, airy=True)      # the sky between its leaves
 # How wide for their height, their leaves, and how they grow.
 TREES = {"tree": (0.6, "leaves", forked),
          "acacia": (0.7, "acacia", partial(loose, outline=FAN, foot=0.4)),
+         "bare": (0.6, "leaves", partial(tree, foot=0.35, bare=True)),
          "bush": (0.8, "leaves", closed),
          "fir": (0.4, "needles", fir),
          "larch": (0.4, "larch", partial(loose, outline=SKIRTS)),

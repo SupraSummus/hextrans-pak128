@@ -52,6 +52,8 @@ NEEDLES = Material(sheen=(
 SHELLS = ((0.66, 0.6, 0.0), (0.84, 0.9, 0.4), (1.0, 1.15, 0.5))
 # Of an airy tree, whose boughs show through: no core and small leaves.
 AIRY = ((0.72, 1.05, 0.45), (1.0, 1.45, 0.62))
+# Of a bare one, a few leaves on its boughs.
+BARE = ((0.9, 1.3, 0.8),)
 
 # Of a dense tree, a rounded mass with a lit and a shaded side.
 DENSE = ((0.94, 0.72, 0.0), (1.0, 1.02, 0.3))
@@ -111,11 +113,11 @@ def boughs(model, fr: Frame, s, p, z0, z1, r, outline, thick, bark=BARK,
 
 def tree(model, fr: Frame, s, p, h, r, colour, outline=BROAD, *, z=0.0,
          foot=0.22, evergreen=False, bark=BARK, airy=False,
-         dense=False, hang=1.0):
+         dense=False, bare=False, hang=1.0):
     """A tree `h` tall on `z`, its crown `r` round from `foot * h` up.
     `bark` is that of the trunk, the boughs are darker.  An `airy` crown
-    shows its boughs, a `dense` one only leaves; `hang` draws the leaves
-    out in strands, as a birch's."""
+    shows its boughs, a `bare` one little else, a `dense` one only leaves;
+    `hang` draws the leaves out in strands, as a birch's."""
     z0, z1 = z + foot * h, z + h
     if foot:
         add_frustum(model, fr, s, p, 0.008 + 0.02 * h, 0.006 + 0.008 * h,
@@ -125,8 +127,8 @@ def tree(model, fr: Frame, s, p, h, r, colour, outline=BROAD, *, z=0.0,
                outline, 0.012 + (not airy) * 0.012 * h,
                [0.6 * c for c in bark])
     leaves(model, fr, s, p, z0, z1, r, colour, outline,
-           AIRY if airy else DENSE if dense else SHELLS,
-           0.035 if airy or dense else 0.03 + 0.18 * r,
+           AIRY if airy else BARE if bare else DENSE if dense else SHELLS,
+           0.035 if airy or bare or dense else 0.03 + 0.18 * r,
            0.05 if evergreen else 0.1 if dense else 0.18,
            evergreen=evergreen, hang=hang)
 

@@ -9,19 +9,22 @@ house = {storeys = 1}
 
 [RES_14_15]
 views = 2
-path = {at = [-9, -4], wide = 46, deep = 54}
-path_right = {at = [23, -16], wide = 18, deep = 32}
+path = {at = [-9, -4], wide = 46, deep = 54, paint = "yard"}
+path_right = {at = [23, -16], wide = 18, deep = 32, paint = "yard"}
 gate = {kind = "porch", at = [-9, 22], wide = 11, deep = 3, high = 16, posts = 2, paint = "wall"}
 boulder = {at = [4, 12], wide = 4, deep = 3.5, high = 3.5, paint = "clay", top = "clay"}
 mast = {kind = "post", at = [-18, -20], wide = 1.2, foot = 38, high = 17, paint = "asphalt"}
 chimney = {kind = "block", at = [18, -29], wide = 4, high = 40, paint = "wall"}
+flowers = {at = [11, 12], wide = 3, deep = 20, high = 5}
 
 [RES_14_15.paints]
 wall = [150, 78, 50]
 clay = [140, 78, 45]
-deck = [146, 138, 118]
+deck = [142, 142, 126]
 frame = [115, 125, 135]
 glass = [35, 35, 45]
+pane = [190, 205, 210]
+yard = [112, 108, 96]
 
 [RES_14_15.wall]
 at = [-9, -4]
@@ -99,20 +102,12 @@ at = [-3, -18.5]
 wide = 38
 deep = 19
 high = 37
-windows.front = [29]
-windows.sides = 1
-windows.back = 3
-windows.wide = 13
-windows.low = 25
-windows.high = 32
-windows.rim = "iron"
-windows.posts = "frame"
-windows.panes = 5
+windows = {front = [29], sides = 1, back = 3, wide = 12, low = 26, high = 31, rim = "iron", posts = "frame", panes = 5}
 windows_ground = {front = [28], right = 1, wide = 14, low = 1, high = 14, rim = "iron", panes = 4, posts = "frame"}
 windows_stairs = {front = [9], wide = 7, low = 24, high = 34, rim = "iron", panes = 2, posts = "frame"}
 deck = "deck"
 parapet = {paint = "wall"}
-vents = {at = [[-12, 0], [12, 0]], wide = 6, high = 2, paint = "frame"}
+vents = {at = [[-12, -4], [13, 4]], wide = 6, deep = 5, high = 1.6, paint = "pane"}
 
 [RES_14_16]
 like = "RES_12_13"
@@ -208,4 +203,4 @@ like = "RES_12_32"
 tower = false
 balcony = false
 mast = false
-front_middle = {like = "front", at = [0, 5], wide = 21, door = {front = 1, wide = 16, high = 15, paint = "iron", arch = true}}
+front_middle = {like = "front", at = [0, 5], wide = 21, door = {front = 1, wide = 18, high = 15, paint = "iron", arch = true, deep = 2.4, sill = "paving"}}
