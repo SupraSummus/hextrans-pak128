@@ -94,6 +94,9 @@ Pakset textures, such as the climate ground, may be used as materials.
 Compare each layer of an object as pak128 drew it, whole and on its own:
 a composite of layers hides errors in them,
 and a single tile of a building shows only a piece.
+The square view does not tell how far back a part stands:
+look at the hex sheet too,
+where a part with a wrong depth or `foot` hangs in the air.
 `tools/threed/crop_ref.py` crops a cell,
 `tools/threed/square_stitch.py` stitches a building from the history.
 `tools/threed/square_diff.py` lays the models of a scene, or of all,
