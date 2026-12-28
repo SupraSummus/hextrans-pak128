@@ -12,8 +12,7 @@ from tools.threed.plot import (
     cobbled, fence, gabled, lathe, limb, on_wall, palings, paved, plate,
     pyramid, railing, sashes, shrunk, slab, spire, viewer)
 from tools.threed.props import (
-    along, cypress, fir, hedge, lantern, leafy, lean_to, motorcar, shade,
-    shrub)
+    along, fir, hedge, lantern, leafy, lean_to, motorcar, shade, shrub)
 from tools.threed.hex_synth import hash_noise01
 from tools.threed.laid import (
     blocks, boards, bricks, slates, slope, smooth, stones, tiles)
@@ -29,7 +28,7 @@ from tools.threed.special_colours import (
     LAMP_RED, LAMP_WHITE, WINDOW, WINDOW_GREY)
 from tools.threed.textures import (
     flowers, render_coat, sheeting, weathered, windows, yard)
-from tools.threed.trees import MOUND, tree
+from tools.threed.trees import MOUND, cypress, tree
 
 from .parts import clipped, flame
 

@@ -12,13 +12,14 @@ from tools.threed.building_kit import ground
 from tools.threed.laid import gravel
 from tools.threed.plot import limb, on_wall, wall_sign
 from tools.threed.props import (
-    along, bench, flat_block, leafy, motorcar, person, plot_of, poplar, rect,
+    along, bench, flat_block, leafy, motorcar, person, plot_of, rect,
     ring_solid, shrub, walls_of)
 from tools.threed.render import GLASS, Material, Model
 from tools.threed.solids import add_block, add_face, add_frustum
 from tools.threed.special_colours import WINDOW, WINDOW_LILAC
 from tools.threed.textures import (
     curtain, glazing, render_coat, stripes, trail, yard)
+from tools.threed.trees import poplar
 
 HALL_DIMS = (2, 2)
 HALL_PLOT = plot_of(HALL_DIMS, (120, 1.24, 1.24))
@@ -202,8 +203,8 @@ def station_hall():
                        (-0.28, 0.77, (52, 112, 176), 0)):
         motorcar(model, fr, s, p, c, a=a)
     leafy(model, fr, 0.86, 0.98, 0.62, colour=(112, 138, 34))
-    poplar(model, fr, 0.27, 1.14, 0.44, colour=(50, 146, 20))
-    poplar(model, fr, -0.06, 1.14, 0.44, colour=(50, 146, 20))
+    poplar(model, fr, 0.27, 1.14, 0.44, 0.06, colour=(50, 146, 20))
+    poplar(model, fr, -0.06, 1.14, 0.44, 0.06, colour=(50, 146, 20))
     white = (236, 236, 236)
     for s, p in ((1.12, 0.25), (1.18, -0.14), (0.47, -0.14), (-0.28, -0.25),
                  (0.42, 0.24), (-0.24, 0.24)):

@@ -13,6 +13,7 @@ from __future__ import annotations
 
 import math
 import random
+from functools import partial
 
 import numpy as np
 
@@ -130,14 +131,23 @@ def tree(model, fr: Frame, s, p, h, r, colour, outline=BROAD, *, z=0.0,
 
 
 def cypress(model, fr: Frame, s, p, h, r, colour=(58, 164, 24), *, z=0.0,
-            outline=SPIRE, foot=0.1):
-    """A slim evergreen on a short trunk: its fine needles close to one coat,
-    dark where they stand in their own shade."""
-    wood = 0.006 + 0.02 * h
-    add_frustum(model, fr, s, p, wood, wood, z, z + 0.2 * h, BARK, n=6)
-    shell(model, fr, s, p, z + foot * h, z + h, r, outline,
-          foliage(colour, 0.02, fr.world(s, p, 0)[:2], hang=3.0), 0.04,
-          material=NEEDLES)
+            outline=SPIRE, foot=0.1, sheds=False):
+    """A slim tree on a short trunk: its fine needles close to one coat,
+    dark where they stand in their own shade.  One that `sheds` is bare in
+    winter."""
+    wood, centre = 0.006 + 0.02 * h, fr.world(s, p, 0)[:2]
+    z0, z1 = z + foot * h, z + h
+    add_frustum(model, fr, s, p, wood, wood / 2, z, z + 0.75 * h, BARK, n=6)
+    coat = foliage(colour, 0.02, centre, hang=3.0)
+    if sheds:
+        boughs(model, fr, s, p, z0, z1, 0.8 * r, outline, wood / 2,
+               [0.6 * c for c in BARK])
+        coat.winter = foliage(TWIGS, 0.02, centre, gaps=0.68)
+    shell(model, fr, s, p, z0, z1, r, outline, coat, 0.04, material=NEEDLES)
+
+
+poplar = partial(cypress, sheds=True)
+thuja = partial(cypress, outline=BEEHIVE, foot=0.0)
 
 
 def leaves(model, fr: Frame, s, p, z0, z1, r, colour, outline, shells, size,

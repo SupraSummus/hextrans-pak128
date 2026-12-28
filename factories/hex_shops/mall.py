@@ -10,15 +10,14 @@ from tools.threed.laid import boards, bricks, slates, slope, stones
 from tools.threed.plot import (
     COBBLE, box, edges, lathe, limb, on_wall, plate, sashes)
 from tools.threed.props import (
-    along, cypress, hedge, motorcar, person, pitched, rect, ring_solid,
-    turned_frame)
+    along, hedge, motorcar, person, pitched, rect, ring_solid, turned_frame)
 from tools.threed.render import Model
 from tools.threed.sights import parasol
 from tools.threed.solids import (
     add_block, add_solid, add_spheroid)
 from tools.threed.special_colours import LAMP_WHITE, WINDOW_BLUE, WINDOW_LILAC
 from tools.threed.textures import flowers, render_coat, stripes, yard
-from tools.threed.trees import tree
+from tools.threed.trees import thuja, tree
 
 DIMS = (4, 4)
 # The original's square.
@@ -351,7 +350,7 @@ def market(model):
         table(model, -1.7, p)
     for s, p, h in ((-2.02, 1.2, 0.74), (-2.05, 1.57, 0.74),
                     (-2.13, 2.32, 0.72)):
-        cypress(model, FR, s, p, h, r=0.13, colour=(70, 104, 56))
+        thuja(model, FR, s, p, h, 0.13, (70, 104, 56))
     for s, p in ((-1.12, 1.3), (-0.95, 1.46)):
         parasol(model, FR, s, p, (RED, WHITE), r=0.15, h=0.25)
         add_spheroid(model, FR, s + 0.1, p + 0.1, 0.05, 0.04, (0, 150, 150))

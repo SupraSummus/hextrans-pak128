@@ -17,7 +17,7 @@ from tools.threed.render import Model
 from tools.threed.sights import rock
 from tools.threed.solids import add_block
 from tools.threed.textures import yard
-from tools.threed.trees import MOUND, SPINDLE, tree
+from tools.threed.trees import MOUND, SPINDLE, thuja, tree
 
 from .pools import pools
 
@@ -106,13 +106,11 @@ def pond_park():
         WATER, (POOL, LOWER), bank=BANK))
     rocks(model)
     tree(model, FR, -0.93, 0.72, 0.8, 0.24, (44, 88, 32), SPINDLE, foot=0.12)
-    tree(model, FR, 0.46, 1.03, 0.72, 0.15, (62, 112, 48), SPINDLE, foot=0.03,
-         evergreen=True, dense=True)
+    thuja(model, FR, 0.46, 1.03, 0.72, 0.15, (62, 112, 48))
     tree(model, FR, -0.7, -0.85, 0.4, 0.2, (58, 138, 16), MOUND, foot=0.06, dense=True)
     for s, p, r in ((-0.02, -0.84, 0.13), (0.14, -0.82, 0.14), (0.3, -0.8, 0.1)):
         shrub(model, FR, s, p, r, colour=(124, 124, 24))
-    tree(model, FR, -0.14, -0.72, 0.26, 0.06, (56, 88, 80), SPINDLE, foot=0.0,
-         evergreen=True)
+    thuja(model, FR, -0.14, -0.72, 0.26, 0.06, (56, 88, 80))
     shrub(model, FR, 0.9, 0.42, 0.08, colour=(104, 112, 60))
     limb(model, FR, [(-0.86, 0.75, 0.0), (-0.86, 0.75, 0.3)], 0.016,
          (170, 172, 172))

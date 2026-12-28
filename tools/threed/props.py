@@ -25,7 +25,7 @@ from .solids import (
 from .special_colours import LAMP_YELLOW
 from .textures import (
     clipped, cloud, sheeting, tin, weathered)
-from .trees import MOUND, SKIRTS, SPINDLE, cypress, tree
+from .trees import MOUND, SKIRTS, tree
 
 LEAVES = ((66, 112, 46), (84, 128, 52), (52, 96, 44), (104, 136, 58))
 FIR = ((36, 78, 46), (44, 90, 50), (30, 68, 44))
@@ -289,11 +289,6 @@ def leafy(model, fr: Frame, s, p, h, *, r=None, colour=None, seed=0):
     """A broad crown, `r` round, on a trunk."""
     rng = random.Random(f"{seed} {s:.3f} {p:.3f}")
     tree(model, fr, s, p, h, r or 0.38 * h, colour or rng.choice(LEAVES))
-
-
-def poplar(model, fr: Frame, s, p, h, *, colour=(56, 164, 20)):
-    """A narrow upright tree."""
-    tree(model, fr, s, p, h, 0.14 * h, colour, SPINDLE, foot=0.1)
 
 
 def fir(model, fr: Frame, s, p, h, r=None, colour=None, *, seed=0, z=0.0,

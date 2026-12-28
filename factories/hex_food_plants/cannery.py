@@ -10,12 +10,12 @@ from tools.threed.factory_kit import brick_stack, warning_lights
 from tools.threed.laid import bricks
 from tools.threed.plot import (
     gateway, ladder, lathe, limb, on_wall, sashes, wall_sign)
-from tools.threed.props import along, cypress, fir, flat_block, truck
+from tools.threed.props import along, fir, flat_block, truck
 from tools.threed.render import Model
 from tools.threed.solids import add_block
 from tools.threed.special_colours import LAMP_RED, WINDOW
 from tools.threed.textures import weathered, yard
-from tools.threed.trees import SPINDLE, tree
+from tools.threed.trees import cypress, tree
 
 IRON = (120, 118, 116)
 STUCCO = (306, 252, 194)
@@ -202,8 +202,7 @@ def cannery():
     birch(model, 1.42, 1.62, 0.92, 0.18)
     tree(model, FR, 0.22, 0.78, 0.9, 0.26, (70, 116, 66), foot=0.18)
     tree(model, FR, 0.04, 1.5, 0.68, 0.27, (92, 116, 60), foot=0.12)
-    tree(model, FR, 1.47, 0.66, 0.58, 0.085, (72, 160, 44), SPINDLE,
-         foot=0.06, evergreen=True)
+    cypress(model, FR, 1.47, 0.66, 0.58, 0.085, (72, 160, 44))
     cypress(model, FR, -1.64, -1.54, 0.32, r=0.055, colour=(60, 106, 60))
     fir(model, FR, -0.72, 1.6, 0.34, r=0.08, colour=(66, 70, 30))
     return model, mouth

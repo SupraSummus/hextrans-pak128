@@ -13,7 +13,7 @@ from tools.threed.solids import (
     add_block, add_frustum, add_solid, add_spheroid)
 from tools.threed.special_colours import WINDOW, WINDOW_LILAC
 from tools.threed.textures import sheeting, trail, weathered, yard
-from tools.threed.trees import SPINDLE, tree
+from tools.threed.trees import cypress, poplar
 
 DIMS = (3, 3)
 FR = turned_frame(DIMS, 120)
@@ -222,12 +222,11 @@ def high_school():
     add_block(model, FR, 0.49, 0.515, -0.67, -0.25, 0.03, 0.17, (176, 176, 178),
               side_shader=weathered((190, 190, 190), (140, 140, 144), size=0.03))
     for s, p, h in ((0.5, -0.86, 1.34), (0.5, 0.2, 1.33)):
-        tree(model, FR, s, p, h, 0.18, (40, 126, 32), SPINDLE, foot=0.06)
+        poplar(model, FR, s, p, h, 0.18, (40, 126, 32))
     for k in range(4):
         s, p = 0.42, 1.05 + 0.227 * k
         add_frustum(model, FR, s, p, 0.035, 0.05, 0, 0.05, (130, 72, 48), n=8)
-        tree(model, FR, s, p, 0.42, 0.055, (62, 142, 44), SPINDLE, foot=0.12,
-             evergreen=True)
+        cypress(model, FR, s, p, 0.42, 0.055, (62, 142, 44))
     add_frustum(model, FR, -0.86, -1.79, 0.05, 0.05, 0, 0.13, (36, 36, 190), n=10)
     shed(model)
     cafe(model)

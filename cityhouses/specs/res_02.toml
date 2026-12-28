@@ -133,7 +133,7 @@ on = "cellar"
 ground = "grass"
 path = {at = [31, -17], wide = 2, deep = 17, paint = "pale_grey"}
 path_right = {at = [18, -4], wide = 6, deep = 5, paint = "rim"}
-poplar = {at = [24.5, 18], high = 38, paint = "beech"}
+birch = {at = [24.5, 18], high = 38, paint = "beech"}
 flue = {at = [0, 3], foot = 28, high = 6, paint = "felt", wide = 2}
 
 [RES_02_12.paints]

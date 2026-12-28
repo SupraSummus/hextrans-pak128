@@ -21,7 +21,7 @@ from tools.threed.render import GLASS, Model
 from tools.threed.solids import add_block, add_face
 from tools.threed.special_colours import WINDOW
 from tools.threed.textures import cloud, tin
-from tools.threed.trees import SPINDLE, tree
+from tools.threed.trees import cypress, tree
 
 DIMS = (3, 3)
 FARM = turned_frame(DIMS, 120)
@@ -140,8 +140,7 @@ def cotton_field():
     old_car(model, -1.42, 0.3)
     for s, p, h, r in ((-0.71, -1.76, 0.65, 0.1), (-1.36, -0.66, 0.88, 0.14),
                        (-0.94, 0.68, 0.2, 0.04)):
-        tree(model, FARM, s, p, h, r, (72, 150, 44), SPINDLE, foot=0.1,
-             evergreen=True)
+        cypress(model, FARM, s, p, h, r, (72, 150, 44))
     for s, p in ((-1.61, -0.13), (-0.66, 1.69)):
         tree(model, FARM, s, p, 0.62, 0.25, (138, 160, 100))
     return model
