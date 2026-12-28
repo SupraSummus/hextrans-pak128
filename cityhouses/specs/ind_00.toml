@@ -73,16 +73,18 @@ wall = {high = 2, paint = "pale_grey"}
 brown = [85, 65, 55]
 pale_grey = [165, 160, 165]
 olive = [80, 95, 42]
+straw = [125, 115, 65]
 cream = [230, 210, 120]
 
 [IND_00_03.crop]
 at = [0, 0]
 wide = 55
 deep = 55
-n = 8
-paints = ["olive", "cream"]
-high = 11
-ears = 0.15
+n = 16
+paints = ["olive", "straw", "cream"]
+high = 12
+ears = 0.2
+dense = 0.25
 
 [IND_00_05]
 ground = "grass"

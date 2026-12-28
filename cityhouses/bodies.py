@@ -184,8 +184,8 @@ def framed(u, h, length, low, across, up, brace):
 
 
 def patch(u0, u1, low, high, colour, shape=None):
-    """Of a wall, from and to, that is painted over: under an "arch", or a
-    "curtain" gathered to either side."""
+    """Of a wall, from and to, that is painted over: under an "arch", a
+    "curtain" gathered to either side, or only what is "braced" in it."""
     return u0, u1, low, high, colour, shape
 
 
@@ -539,6 +539,9 @@ class Body:
                 if shape == "arch":
                     m &= np.hypot(u - u0 - r, np.maximum(
                         h - high + r, 0)) < r
+                elif shape == "braced":
+                    m &= (h > high - 1.5) | (np.abs(np.abs(u - u0 - r) - r * (
+                        high - h) / (high - low)) < 1)
                 elif shape == "curtain":
                     m &= np.abs(u - u0 - r) > \
                         0.75 * r * (high - h) / (high - low)
@@ -878,6 +881,15 @@ def blotches(body: Body, *, paint, share):
     body.look.blotches = body.colour(paint), share
 
 
+def braces(body: Body, *, wide, high, paint, **sides):
+    """Steel before the wall: in each field, `wide` and `high`, two that lean
+    against each other under a beam."""
+    body.look.windows.append(Windows(
+        body.rows(sides), [body.foot + high * i for i in range(
+            int((body.top - body.foot) / high))], wide, high,
+        body.colour(paint), shape="braced"))
+
+
 def balconies(body: Body, *, wide, low=0, high=4, out=4, floors=None, paint,
               floor="stone", apart=None, **sides):
     """`wide` and `out`, with a rail `high`, solid and on a `floor`, or of
@@ -1012,8 +1024,8 @@ def skylights(body: Body, eaves, *, wide=3, high=4, paint="glass", **sides):
 
 FITTINGS = {
     "windows": windows, "door": door, "shop": shop,
-    "grid": grid, "stripe": stripe, "ledge": ledge, "timber": timber,
-    "brick": brick, "stain": stain, "blotches": blotches,
+    "grid": grid, "braces": braces, "stripe": stripe, "ledge": ledge,
+    "timber": timber, "brick": brick, "stain": stain, "blotches": blotches,
     "balconies": balconies, "rail": rail, "parapet": parapet,
     "gable": gable, "corners": corners, "pilasters": pilasters,
     "roof": roof, "chimney": on_roof, "vents": on_roof, "hut": on_roof,

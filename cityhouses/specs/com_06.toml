@@ -796,7 +796,8 @@ wide = 55
 deep = 19
 shape = [[-17.7, 9.5], [17.7, 9.5], [27.2, 0], [17.7, -9.5], [-17.7, -9.5], [-27.2, 0]]
 windows = {sides = false, 0 = 1, 3 = 1, wide = 33, high = 4, panes = 12}
-windows_bay = {1 = 1, 2 = 1, 4 = 1, 5 = 1, wide = 10, low = 1, high = 4.5, paint = "light", panes = 4, posts = "wall"}
+windows_bay = {1 = 1, 2 = 1, 4 = 1, 5 = 1, wide = 11, low = 0.5, high = 5.5, paint = "light", panes = 5, posts = "steel"}
+braces = {1 = 1, 2 = 1, 4 = 1, 5 = 1, wide = 11, high = 12, paint = "wall"}
 
 [COM_06_32]
 ground = "cobbles"

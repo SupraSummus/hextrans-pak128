@@ -285,22 +285,26 @@ def turn(facing) -> float:
 
 
 def cars(plot: Plot, kind, *, at, paint=None, paints=(), facing="front",
-         type="saloon", top=None, foot=0):
-    """One at each `at`, their bonnets to the side they are `facing`, in the
-    `paints` by turns, their roofs maybe in the paint `top`."""
+         type="saloon", top=None, foot=0, long=21):
+    """One at each `at`, so `long`, their bonnets to the side they are
+    `facing`, in the `paints` by turns, their roofs maybe in the paint
+    `top`."""
     paints = paints or [paint]
     for i, (a, b) in enumerate(plot.spots(at, 12, 12)):
         car = Model()
         motorcar(car, plot.fr, b * PX, a * PX,
                  plot.paint(paints[i % len(paints)]), a=turn(facing),
                  kind=type, hood=top and plot.paint(top))
-        put(plot.model, car, foot * UP)
+        put(plot.model, car, foot * UP, long / 21,
+            plot.fr.world(b * PX, a * PX, 0.0))
 
 
-def put(model, part: Model, up):
-    """`part` in the model, raised by `up`."""
-    base = len(model.verts)
-    model.verts.extend((x, y, z + up) for x, y, z in part.verts)
+def put(model, part: Model, up, size=1.0, about=(0.0, 0.0, 0.0)):
+    """`part` in the model, `size` times as large `about` a point on the
+    ground, raised by `up`."""
+    base, (a, b, _) = len(model.verts), about
+    model.verts.extend((a + size * (x - a), b + size * (y - b), size * z + up)
+                       for x, y, z in part.verts)
     model.quads.extend((*(base + i for i in q[:4]), *q[4:])
                        for q in part.quads)
 

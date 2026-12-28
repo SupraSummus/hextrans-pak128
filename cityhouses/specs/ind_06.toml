@@ -966,7 +966,7 @@ ladder = {kind = "post", at = [[33, 14], [33, 18]], wide = 0.7, high = 40, paint
 stack = {kind = "turned", at = [27, 20], foot = 38, profile = [[6, 0], [4.5, 18], [3, 58], [0, 60]], paint = "white"}
 vent = {at = [27, 7], foot = 38, high = 3, wide = 10}
 pole = {kind = "post", at = "front left", wide = 2, high = 36, paint = "stone"}
-sign = {side = "front", text = "ZT", at = [-20, 30], low = 38, wide = 20, high = 14, paint = "red"}
+sign = {side = "front", text = "🔧🔨", at = [-20, 30], low = 40, wide = 20, high = 11, paint = "red"}
 dish = {at = [-19, -5], wide = 4, on = "house"}
 flue = {at = [23, -13], high = 9, wide = 3, paint = "white", on = "tower"}
 

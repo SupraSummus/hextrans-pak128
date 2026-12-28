@@ -200,4 +200,14 @@ def smooth(fr: Frame, colour):
     return shader
 
 
-ROOFS = {f.__name__: f for f in (slates, tiles, shingles, sheets)}
+def glazing(fr: Frame, colour):
+    """Glass in level courses, dark in the joints."""
+    def shader(wx, wy, sx, sy, wz):
+        s, p = fr.local(wx, wy)
+        k = 1 + 0.05 * cloud(s, p, 0.3)
+        k[courses(p, wz, 4)[1] > 0.65] *= 0.15
+        return grained(colour, k), np.ones(len(k), bool)
+    return pitched(shader)
+
+
+ROOFS = {f.__name__: f for f in (slates, tiles, shingles, sheets, glazing)}
