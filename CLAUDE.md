@@ -198,9 +198,9 @@ where the tree breaks one, that is debt.
 | stop, platform, parking | `infrastructure/road_stops/hex_stops/`, `infrastructure/rail_stations/hex_platforms/` | `through_stop.py`, `shelter.py`, `plot.py` |
 | terminal, depot | `infrastructure/road_stops/hex_terminals/`, `infrastructure/depots_rail_road_tram/hex_depots/` | `plot.py`, `shelter.py` |
 | harbour | `infrastructure/water_all/hex_water/` | `plot.py` |
-| house, workplace | `cityhouses/specs/*.toml` | `cityhouses/named.py`, `cityhouses/bodies.py`, `city.py`, `city_things.py` |
+| house, workplace | `cityhouses/specs/*.toml` | `words.py`, `bodies.py`, `city.py`, `city_things.py` |
 | block of flats | `cityhouses/hex_blocks/flats.toml` (rows and liveries), `flats.py` (the kit) | `city.py`, `named.py` |
-| one-tile attraction | `special_buildings/hex_landmarks/` | `sites.py`, `plot.py`, `props.py`, `sights.py`, `sculpture.py` (statues) |
+| one-tile attraction | `special_buildings/hex_landmarks/` | `words.py`, `sites.py`, `plot.py`, `props.py`, `sights.py`, `sculpture.py` (statues) |
 | one-tile station building | `infrastructure/station_buildings/hex_station_buildings/` | `plot.py`, `props.py` |
 | town hall | `special_buildings/townhalls/hex_townhalls/`, `…/hex_palace/` | `sites.py`, `plot.py`, `drawn.py` |
 | headquarters | `infrastructure/headquarters/hex_hq/` | `sites.py`, `plot.py`, `trees.py` |
@@ -217,8 +217,9 @@ The bake of a way or a building also writes the image block of its `.dat`.
 What a wall, a roof or a yard is laid with is in `tools/threed/laid.py`.
 
 A house or a workplace is a table in `cityhouses/specs/*.toml`,
-in the words that the docstring of `cityhouses/named.py` explains;
+in the words that the docstring of `tools/threed/words.py` explains;
 one that differs from another only in colour or height is `like` it.
+A landmark says its walls and roofs in the same words, with `words.built`.
 
 ### Things that move
 
@@ -254,7 +255,7 @@ so paint only what the building brings along, and decide how far it goes:
   and a platform that joins the next one, go on to the edges of the hex;
 - one that stands in the open, such as a tower, paints nothing.
 
-In the city `lay` of `cityhouses/named.py` decides this
+In the city `lay` of `tools/threed/words.py` decides this
 for the houses and workplaces; a block of flats is always paved.
 
 A building is modelled on the square plot of its original,
