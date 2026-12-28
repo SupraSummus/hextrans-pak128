@@ -87,7 +87,7 @@ def body(spec, k, cockpit=False):
     out, layer = own.side(k["paint"], own.s0, own.s1, 0, 1, 0), LAYER
     if cockpit:
         out += own.side("glass", own.s1 - 0.45 * own.nose,
-                        own.s1 - 0.3 * own.nose, .76, 1, 9 * LAYER)
+                        own.s1 - 0.3 * own.nose, .8, .96, 9 * LAYER)
     for name, on in k.items():
         kind = name.split("_")[0]
         if kind not in ("stripe", "windows", "doors", "word"):
@@ -233,7 +233,7 @@ def pods(spec, k, runs=True):
         ring(paint, (.45, 1), (0.05, 1))
         if runs:
             ring("exhaust", (1.1, .4), (.8, .55))
-            ring("intake", (.05, .75), (-.01, .75))
+            ring("intake", (.06, .75), (.04, .75))
         else:
             ring(paint, (1.2, .3), (.8, .75))
             ring(paint, (.05, 1), (-.15, .3))
@@ -282,7 +282,7 @@ KINDS = {"body": partial(body, cockpit=True), "hump": body,
          "tanks": partial(pods, runs=False), "struts": struts,
          "wheels": wheels}
 PAINTS = {"exhaust": (52, 54, 58), "intake": (12, 12, 12),
-          "glass": (40, 40, 44), "windows": (108, 108, 108),
+          "glass": (40, 40, 44), "windows": (84, 84, 84),
           "port": LAMP_RED, "starboard": LAMP_GREEN}
 
 
