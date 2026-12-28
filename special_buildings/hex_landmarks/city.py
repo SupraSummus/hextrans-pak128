@@ -271,6 +271,8 @@ def church_04(model, fr):
         add_frustum(model, fr, s, p, r, r, z0, z1, stone, n=16,
                     side_shader=render_coat(fr, wall))
     add_spheroid(model, fr, s, p, 1.24, 0.1, copper, dome=True)
+    f = along(fr, s, p, -25)
+    on_wall(model, f, "s", 0.145, (0.0,), 0.045, 0.52, 0.65, (62, 46, 36))
 
     for edge in ((0.39, 0.61, -0.5, -0.47), (0.58, 0.61, -0.5, 0.6),
                  (0.39, 0.61, 0.57, 0.6)):

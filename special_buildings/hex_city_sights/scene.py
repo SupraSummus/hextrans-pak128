@@ -28,7 +28,7 @@ from tools.threed.building_kit import add_beam, ground, wall_quad
 from tools.threed.laid import (
     blocks, bricks, gravel, hipped, slates, smooth, stones, tiles)
 from tools.threed.panes import SomeLit
-from tools.threed.plot import COBBLE, on_wall
+from tools.threed.plot import COBBLE, coach, on_wall
 from tools.threed.props import (
     along, fir, flat_block, hedge, lamp_tree, lantern, leafy, motorcar, person,
     pitched, plot_of, rect, ring_solid, shade, shrub, turned_frame, vaulted, wheels)
@@ -224,7 +224,7 @@ def library():
     fr, hs, hp = P22
     lane = (104, 114, 110)
     ground(model, P22, yard(fr, (112, 104, 40), blotch=0.3, zones=(
-        (1.21, 1.25, -1.25, 1.25, lane), (0.2, 0.55, -0.25, 1.2, lane),
+        (1.21, 1.25, -1.25, 1.25, lane), (0.1, 0.55, -0.25, 1.25, lane),
         (-1.1, 0.5, -0.12, 0.22, lane), (-0.75, -0.45, -0.7, 0.0, lane))))
     cream, white = (312, 270, 238), (312, 288, 271)
     s0, s1, w = 0.51, 1.21, 1.21
@@ -409,7 +409,10 @@ def church_05():
         shrub(model, fr, s, q, 0.06, colour=(70, 98, 48))
     motorcar(model, fr, -0.33, 0.3, (24, 104, 232))
     motorcar(model, fr, -0.82, 0.3, (34, 34, 40), kind="estate")
-    motorcar(model, fr, 0.34, 0.28, (240, 236, 176), kind="old")
+    coach(model, along(fr, 0.2, 0.29), (236, 222, 150), (255, 246, 200),
+          horses=((0.38, 0.0, (52, 46, 42)),))
+    for a in ((1.03, 1.12, -1.15, -0.86), (1.03, 1.12, -0.42, -0.14)):
+        hedge(model, fr, *a, h=0.08, colour=(40, 88, 32))
     for s, q in ((1.17, -0.95), (1.17, -0.3), (0.86, 0.07), (-0.2, 0.2),
                  (-0.7, 0.2)):
         lamp_tree(model, fr, s, q)

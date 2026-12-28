@@ -11,7 +11,7 @@ from tools.threed.props import fir, plot_of
 from tools.threed.render import Model
 from tools.threed.shaders import everywhere, pixel_noise
 from tools.threed.solids import add_face
-from tools.threed.textures import cloud, weathered, yard
+from tools.threed.textures import cloud, flowers, weathered, yard
 
 DIMS = (2, 2)
 PLOT = plot_of(DIMS, (120, 1.24, 1.24))
@@ -113,7 +113,11 @@ SHOULDER = ((0.0, 0.62, 0.42), (0.45, 0.76, 0.4), (0.84, 0.74, 0.28),
 
 
 def shoulder(model, fr):
-    brush = yard(fr, (84, 64, 40), blotch=0.7, grain=0.6)
+    blaze = flowers((92, 60, 30), (176, 104, 40), (140, 70, 24), share=0.3)
+    brush = yard(fr, (84, 64, 48), blotch=0.9, grain=0.8, discs=[
+        (0.3, 0.25, 0.2, (56, 44, 30)), (0.45, 0.6, 0.1, blaze),
+        (0.75, 0.3, 0.12, blaze), (0.95, 0.35, 0.08, blaze),
+        (0.6, 0.05, 0.16, (110, 78, 56))])
     turf = yard(fr, (92, 104, 38), blotch=0.3, grain=0.4)
     s, p = 0.56, 0.36
     for a, b in zip(SHOULDER, SHOULDER[1:] + SHOULDER[:1]):

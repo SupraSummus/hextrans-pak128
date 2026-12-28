@@ -299,9 +299,10 @@ def fir(model, fr: Frame, s, p, h, r=None, colour=None, *, seed=0, z=0.0,
 
 
 def palm(model, fr: Frame, s, p, h, r, leaf, *, z=0.0, turn=0.0, fronds=5,
-         trunk=(176, 140, 82)):
-    """A bare trunk under `fronds` that arch out and droop, a rib and
-    leaflets hanging on both sides of it."""
+         tiers=1, trunk=(176, 140, 82)):
+    """A bare trunk under `tiers` of `fronds` that arch out and droop,
+    each tier narrower and steeper than the one below: a rib and leaflets
+    hanging on both sides of it."""
     lean = fr.world(s + 0.02, p, z + h)
     for k in range(6):
         a, b = k / 6, (k + 1) / 6
@@ -309,13 +310,15 @@ def palm(model, fr: Frame, s, p, h, r, leaf, *, z=0.0, turn=0.0, fronds=5,
                     0.015 - 0.005 * a, z + h * a, z + h * b,
                     shade(trunk, 0.9 if k % 2 else 1.08), n=6)
     top = np.array(lean)
-    for k in range(fronds):
-        a = turn + 2 * math.pi * k / fronds
+    for k in range(fronds * tiers):
+        tier = k // fronds
+        a = turn + 2 * math.pi * (k + tier / 2) / fronds
+        lift = 1.5 + 0.5 * tier
         out = np.array((math.cos(a), math.sin(a), 0.0))
         side = np.array((-out[1], out[0], 0.0))
-        rib = [top + out * r * t + np.array((0, 0, r * (1.5 * t - 1.6 * t * t)))
+        rib = [top + out * r * t + np.array((0, 0, r * (lift * t - 1.6 * t * t)))
                for t in (0.0, 0.25, 0.5, 0.75, 1.0)]
-        wide = [r * w for w in (0.03, 0.15, 0.2, 0.18, 0.03)]
+        wide = [r * w / tiers for w in (0.03, 0.15, 0.2, 0.18, 0.03)]
         for i in range(4):
             for d in (-1, 1):
                 def edge(j):

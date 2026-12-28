@@ -22,12 +22,13 @@ from .building_kit import APRON, add_beam, apron, ground, wall_quad
 from .frame import PLOT
 from .laid import hipped, stones
 from .panes import pane
-from .props import along, pitched, rect, shade, text_width
+from .props import (
+    along, pitched, rect, ring_solid, shade, text_width, wheel)
 from .render import HEX_SUN_DIR, METAL, unit
 from .shaders import everywhere, pixel_noise, speckle_shader
 from .sights import arch_door
 from .solids import (
-    Frame, add_face, add_frustum, add_prism, add_solid, ngon)
+    Frame, add_block, add_face, add_frustum, add_prism, add_solid, ngon)
 from .textures import flowers, lettering, mesh, render_coat, seams, yard
 
 COBBLE = (128, 135, 118)
@@ -432,3 +433,35 @@ def palings(model, fr: Frame, points, z0, z1, colour, *, pitch=0.058, w=0.45,
         for side in (-1, 1):
             add_face(model, face, colour, shader=bars,
                      outward=f.world(0.0, side, z0))
+
+
+def horse(model, f: Frame, s, p, colour):
+    """One that stands along `f`."""
+    f = along(f, s, p)
+    dark = shade(colour, 0.7)
+    add_block(model, f, -0.085, 0.075, -0.028, 0.028, 0.085, 0.15, colour)
+    for d in (-0.072, 0.06):
+        for q in (-0.018, 0.018):
+            limb(model, f, [(d, q, 0.0), (d, q, 0.09)], 0.017, dark)
+    limb(model, f, [(0.065, 0, 0.14), (0.12, 0, 0.22)], 0.036, colour)
+    limb(model, f, [(0.11, 0, 0.215), (0.16, 0, 0.19)], 0.028, colour)
+    limb(model, f, [(-0.085, 0, 0.14), (-0.11, 0, 0.06)], 0.015, dark)
+
+
+def coach(model, f: Frame, body, top, *, horses):
+    """A stage coach along `f`, `horses` at `(s, p, colour)` before it."""
+    for x, r in ((-0.09, 0.058), (0.13, 0.045)):
+        for q in (-0.075, 0.075):
+            wheel(model, f, x, q, r, (150, 130, 100), w=0.014)
+    add_block(model, f, -0.13, 0.17, -0.03, 0.03, 0.055, 0.075, (60, 40, 34))
+    ring_solid(model, f, rect(-0.12, 0.08, -0.05, 0.05), 0.07,
+               rect(-0.15, 0.11, -0.06, 0.06), 0.22, body)
+    for side in ("p", "back p"):
+        on_wall(model, f, side, -0.055 if side == "p" else 0.055,
+                (-0.07, 0.03), 0.055, 0.14, 0.2, (40, 60, 56), 0.004)
+    add_block(model, f, 0.1, 0.17, -0.05, 0.05, 0.1, 0.13, body)
+    ring_solid(model, f, rect(-0.17, 0.13, -0.075, 0.075), 0.22,
+               rect(-0.15, 0.11, -0.055, 0.055), 0.25, top)
+    limb(model, f, [(0.17, 0, 0.07), (0.5, 0, 0.1)], 0.012, (84, 60, 44))
+    for s, p, colour in horses:
+        horse(model, f, s, p, colour)
