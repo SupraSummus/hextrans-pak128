@@ -334,11 +334,11 @@ def gangway(shell, k, out):
 
 def plough(shell, k, out):
     """Under the end, before the wheels: from the wall at `high` it leans
-    out to its foot at `low`, `long` before it."""
+    out to its foot at `low`, a pixel before it."""
     low, high, wide = k["low"], k["high"], k["wide"]
     return [hull(k["paint"], *[
         (s, wide, low, high),
-        (s + way * k.get("long", 1), 0.8 * wide, low, low + 1)][::way])
+        (s + way, 0.8 * wide, low, low + 1)][::way])
         for s, way in noses(shell, k)]
 
 

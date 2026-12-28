@@ -133,7 +133,7 @@ wide = 11
 paints = {red = [120, 0, 0], light = [156, 0, 0], dark = [84, 0, 0], white = [206, 204, 200], frame = [58, 55, 50], glass = [48, 46, 41], steel = [150, 148, 143]}
 bogies = {at = [-9, 17], long = 15, paint = "frame"}
 tank = {from = -1, to = 8, low = 1, high = 4, paint = "frame"}
-frame = {from = -20, to = 27, wide = 10.4, low = 3, high = 4.6, plough_red = {wide = 10.4, low = 1, high = 7, long = 2}}
+frame = {from = -20, to = 27, wide = 10.4, low = 3, high = 4.6, plough_red = {wide = 10.4, low = 1, high = 7}}
 sill = {from = -17, to = 25, low = 4.6, high = 6, paint = "dark", stripe = {low = 5, paint = "steel"}}
 bonnet = {from = -17, to = 0, wide = 8.8, low = 6, high = 13.4, paint = "red", roof = "light", ribs = {n = 5, wide = 1, low = 8, high = 11, paint = "dark"}, lamps = {low = 8, apart = 4, back = "red"}}
 hump = {from = -4, to = 7, wide = 9, low = 6, high = 14.6, paint = "red", roof = "light", windows_dark = {n = 2, wide = 3, low = 8, high = 11}}
