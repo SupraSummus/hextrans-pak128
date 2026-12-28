@@ -125,15 +125,15 @@ pole = {at = -6, to = -25, top = 20.4}
 # An open one for the summer.
 [R_01]
 wide = 12.6
-paints = {side = [163, 161, 156], roof = [190, 188, 182], dark = [45, 34, 24], post = [138, 135, 130], black = [8, 8, 8]}
+paints = {side = [163, 161, 156], roof = [190, 188, 182], dark = [45, 34, 24], post = [138, 135, 130], pane = [112, 120, 120], black = [8, 8, 8]}
 wear = 0.07
 wheels = {at = [-12, 2]}
 frame = {from = -23, to = 13, wide = 11, low = 1, high = 3, paint = "black"}
 floor = {from = -24, to = 15, wide = 11.6, low = 3, high = 4, paint = "side"}
-dash_back = {from = -25, to = -23.6, wide = 10, low = 3, high = 8.6, paint = "side"}
-dash_front = {from = 13.6, to = 15, wide = 10, low = 3, high = 8.6, paint = "side"}
-cabin_back = {from = -19, to = -14, low = 3, high = 12, paint = "side", windows = {at = [-16.5], wide = 2.4, low = 7, high = 10, paint = "post"}}
-cabin_front = {from = 4, to = 9, low = 3, high = 12, paint = "side", windows = {at = [6.5], wide = 2.4, low = 7, high = 10, paint = "post"}}
+dash_back = {from = -25, to = -23.6, wide = 10, low = 3, high = 7, paint = "side"}
+dash_front = {from = 13.6, to = 15, wide = 10, low = 3, high = 7, paint = "side"}
+cabin_back = {from = -19, to = -14, low = 3, high = 12, paint = "side", windows = {at = [-16.5], wide = 3, low = 5, high = 10.4, paint = "pane"}, screen = {wide = 8, low = 7, high = 11, paint = "dark"}}
+cabin_front = {from = 4, to = 9, low = 3, high = 12, paint = "side", windows = {at = [6.5], wide = 3, low = 5, high = 10.4, paint = "pane"}, screen = {wide = 8, low = 7, high = 11, paint = "dark"}}
 seats = {from = -14, to = 4, wide = 10.6, low = 3, high = 9, paint = "dark"}
 posts = {kind = "posts", n = 3, from = -10, to = 0.5, apart = 11.6, low = 3, high = 12, paint = "post"}
 posts_corner = {kind = "posts", at = [-24, 14.2], apart = 9.4, low = 8, high = 12, paint = "post"}
@@ -613,7 +613,7 @@ bogies = {at = [14], long = 9}
 [T_212_Sirio_C.body]
 stripe_skirt.from = 6
 stripe_door = false
-windows = {at = [10.4, 17.6], wide = 6}
+windows = {at = [10.6, 17.4], wide = 6, low = 4.4, high = 8.8}
 windows_door = false
 windows_button = false
 hood_seam.from = 7
