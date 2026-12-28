@@ -1449,8 +1449,8 @@ def shade(colour, k):
 @dataclass(frozen=True)
 class Viaduct(wt.CrossSection):
     """`way`, a `CrossSection` if there is one, on a deck `half_w` wide
-    either side with its `parts`, painted by `floor` (`(field, sx, sy) ->
-    rgb`) where the way leaves it bare, or open where that is None.  Lit as
+    either side with its `parts`, covered by the `floor` where the way
+    leaves it bare, or open where there is none.  Lit as
     buildings are, for it is mostly walls, girders and piers.  On pak128's
     grid what is under the deck is as much of the steps down to the ground
     as on the hexes, and what is over it too if the vehicles are `hung`.
@@ -1458,7 +1458,7 @@ class Viaduct(wt.CrossSection):
     way: wt.CrossSection | None
     half_w: float
     parts: tuple[Part, ...] = ()
-    floor: Callable | None = None
+    floor: "Ballast | None" = None
     lie: Lie = Lie()
     hung: bool = False
     runs_on: bool = False
@@ -1501,6 +1501,12 @@ class Viaduct(wt.CrossSection):
             def shader(wx, wy, sx, sy):
                 f = plan.field(wx, wy)
                 return floor(f, sx, sy), f.d < half_w
+
+            def across(wx, wy):
+                f = plan.field(wx, wy)
+                return f.d, f.s, f.length
+            if floor.swept_w:
+                shader = ws.swept(shader, floor.swept_w, across)
             model.add_quad(plan.cover(half_w, 0.004), (0, 0, 0),
                            shader=shader)
         if self.way is not None:
@@ -1610,9 +1616,11 @@ def scaled(shader, k):
 
 @dataclass(frozen=True)
 class Ballast:
-    """A `Viaduct.floor` of gravel from side to side."""
+    """A `Viaduct.floor` of gravel from side to side, clear of snow up to
+    `swept_w` from its middle."""
     colour: RGB
     grain: ws.Grain
+    swept_w: float | None = None
 
     def __call__(self, f, sx, sy):
         return np.array(self.colour, float) * ws.grained(

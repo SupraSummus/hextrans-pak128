@@ -88,8 +88,9 @@ class RailParams:
     # pixels long and a tie takes three: a light one, a dark one and the
     # gap.  Closer ones drop out here and there.
     n_ties: int = 21
-    # Whether the bed lies in a street that is kept clear of snow.
-    swept: bool = False
+    # How far from its middle the bed is kept clear of snow, all of it in
+    # a street; without it only the rails are, and half of the ties.
+    swept_w: float | None = None
     # Whether a buffer stop ends a track.
     buffer_stops: bool = True
 
@@ -105,7 +106,8 @@ class RailParams:
             for k, color in zip((1 / 6, 1 / 2), halves):
                 for a, b in across:
                     yield ((i + k) / n * length, (i + k + 1 / 3) / n * length,
-                           a, b, self.tie_top_z, color, TIE)
+                           a, b, self.tie_top_z, color,
+                           RAIL if self.swept_w else TIE)
         head, foot = self.rail_colors
         for x in (-self.rail_gauge_half, self.rail_gauge_half):
             for w, z, color in (
@@ -252,7 +254,7 @@ RAIL_240 = RailParams(
 )
 
 # Tiers 280 and up: a wider bed, the taper starting near the tile edge
-# (0.44) instead of at 0.22.
+# (0.44) instead of at 0.22, and a strip along the rails swept of snow.
 _WIDE_PROFILE = ((0.00, 0.44, 1.00), (0.44, 0.47, 0.68), (0.47, 0.50, 0.32))
 
 # rail_280 — pale gravel out to the tile edge, white rails, dark-grey ties.
@@ -263,6 +265,7 @@ RAIL_280 = RailParams(
     tie_colors=((151, 150, 144), (120, 118, 112)),
     rail_colors=((255, 255, 255), (166, 170, 172)),
     grain=FINE,
+    swept_w=ws.SLAB_W,
 )
 
 # The slab under the rails of the fastest tracks.
@@ -283,6 +286,7 @@ RAIL_320 = RailParams(
     plates=0.024,
     rail_colors=((255, 255, 255), (166, 170, 172)),
     grain=FINE,
+    swept_w=ws.SLAB_W,
 )
 
 # rail_400 — slab track: concrete across the whole tile.
@@ -296,6 +300,7 @@ RAIL_400 = RailParams(
     plates=0.024,
     rail_colors=((255, 255, 255), (166, 170, 172)),
     grain=FINE,
+    swept_w=ws.SLAB_W,
 )
 
 
@@ -343,9 +348,8 @@ class RailCrossSection(wt.CrossSection):
                 add_slab(0.0, 1.0, min(a, b), max(a, b),
                          *(band.beam or (0.0, p.ballast_top_z)), band.color,
                          dither_keep=band.keep, sides=bool(band.beam),
-                         material=RAIL if p.swept else None,
                          shader=grain and ws.gravel(
-                             band.color, grain, fr, chord_len))
+                             band.color, grain, fr, chord_len, p.swept_w))
 
         # 2. Cross-ties and rails.
         for s0, s1, x0, x1, z, color, material in p.track(

@@ -13,6 +13,7 @@ other two alone, tram_track_070_b and tram_track_090_b.
 """
 from __future__ import annotations
 
+import math
 from functools import partial
 from pathlib import Path
 
@@ -44,26 +45,27 @@ def _tier(name, bed=(), *, n_ties=0, **kw) -> RailParams:
 
 
 TIERS = {p.name: RailCrossSection(p) for p in (
-    _tier("tram_track_050_a", swept=True),
+    _tier("tram_track_050_a", swept_w=math.inf),
     # Asphalt edged in ochre.
     _tier("tram_track_070_a", _bed((120, 112, 90), (183, 158, 70)),
-          swept=True),
+          swept_w=math.inf),
     # Grey paving.
     _tier("tram_track_070_b", _bed((162, 154, 149), (150, 149, 148))),
     # Olive ties on ochre gravel.
     _tier("tram_track_090_a", _bed((193, 167, 66), (186, 160, 70)),
-          n_ties=RailParams.n_ties, swept=True),
+          n_ties=RailParams.n_ties, swept_w=math.inf),
     # Grass between kerbs.
     _tier("tram_track_090_b", _bed((118, 154, 62), (148, 149, 139))),
     # Pale concrete.
     _tier("tram_track_110_a", _bed((182, 183, 184), (166, 167, 168)),
-          swept=True),
+          swept_w=math.inf),
 )}
 
 square_views = partial(tier_views, TIERS, ROOT)
 
 
 if __name__ == "__main__":
-    for swept in (False, True):
+    for swept_w in (None, math.inf):
         bake_tiers({name: cs for name, cs in TIERS.items()
-                    if cs.params.swept == swept}, ROOT, winter=not swept)
+                    if cs.params.swept_w == swept_w}, ROOT,
+                   winter=swept_w is None)

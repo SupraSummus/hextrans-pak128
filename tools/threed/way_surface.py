@@ -306,16 +306,57 @@ WATER, RIPPLE = (82, 93, 118), (74, 69, 53)
 STONES, STRIPES = 0.04, 0.4
 
 
-def gravel(color, grain: Grain, fr, length: float):
+def gravel(color, grain: Grain, fr, length: float,
+           swept_w: float | None = None):
     """Shader of a bed of stones along the ground frame `fr`
-    (`solids.Frame`), `length` long."""
+    (`solids.Frame`), `length` long, clear of snow up to `swept_w` from its
+    middle."""
     length = round(length, 9)
+
+    def local(wx, wy):
+        return (np.round(a, 9) for a in fr.local(wx, wy))
+
+    def across(wx, wy):
+        s, v = local(wx, wy)
+        return np.abs(v), s, length
+
     def shader(wx, wy, sx, sy):
-        s, v = (np.round(a, 9) for a in fr.local(wx, wy))
+        s, v = local(wx, wy)
         return np.array(color, float) * grained(
             grain, s, v, length, sx, sy, cell=STONES, streak=STRIPES), \
             np.ones(len(wx), bool)
-    return shader
+
+    return swept(shader, swept_w, across) if swept_w else shader
+
+
+def swept(shader, swept_w: float, across):
+    """The `shader` of a bed that is clear of snow up to `swept_w` from its
+    middle; `across(wx, wy)` gives how far from there a point is, how far
+    along the way, and the length of that."""
+    def at(*args):
+        return shader(*args)
+
+    def winter(wx, wy, sx, sy):
+        rgb, keep = shader(wx, wy, sx, sy)
+        lies = beside_swept(*across(wx, wy), wx, wy, swept_w)
+        rgb[lies] = whitened(rgb[lies], light=FLAT_SHADE)
+        return rgb, keep
+    at.winter = winter
+    return at
+
+
+WANDER = 0.05       # of the edge of the snow beside what is swept
+
+
+def beside_swept(d, s, length, wx, wy, swept_w: float,
+                 wander: float = WANDER):
+    """Where the snow lies along a way `length` long that is swept up to
+    `swept_w` from its middle, at `d` from there and `s` along; its edge
+    wanders so far."""
+    # The next tile has a bank of its own: they meet midway.
+    inside = np.minimum(s, length - s)
+    bank = drift(wx, wy) * np.clip(inside / 0.15, 0, 1)
+    return d > swept_w - wander * bank
 
 
 def ripples(sx, sy):
@@ -343,7 +384,7 @@ class Painted(CrossSection):
     # How far from the centreline the wheels keep the snow away; without
     # it the way is snowed over from side to side.
     swept_w: float | None = None
-    wander: float = 0.05        # of the snow's edge
+    wander: float = WANDER      # of the snow's edge
     # How far below its edges the way lies, for the side of a kerb or the
     # wall of a canal (`Field.seen_down`).
     depth: float = 0.0
@@ -394,10 +435,8 @@ class Painted(CrossSection):
             if self.swept_w is None:
                 lies = np.ones(len(rgb), bool)
             else:
-                # The next tile has a bank of its own: they meet midway.
-                inside = np.minimum(f.s, f.length - f.s)
-                wander = drift(*at[:2]) * np.clip(inside / 0.15, 0, 1)
-                lies = f.d > self.swept_w - self.wander * wander
+                lies = beside_swept(f.d, f.s, f.length, *at[:2],
+                                    self.swept_w, self.wander)
             rgb[lies] = whitened(rgb[lies], light=FLAT_SHADE)
             return rgb, self.covered(f, *at[2:4], keep)
         shader.winter = winter
