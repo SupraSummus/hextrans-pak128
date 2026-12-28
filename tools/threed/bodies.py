@@ -742,7 +742,9 @@ class Roof:
         return ROOFS[self.laid](along, colour)
 
     def gable(self, body, i, side: Wall, wall: Wall, slopes, ds, hs) -> None:
-        """The `wall` up to the roof, whose edge is over the `side`."""
+        """The `wall` up to the roof, whose edge is over the `side`: under
+        `eaves` just short of it, so as not to show between the tiles."""
+        short = 0.4 if self.eaves else 0
         us = {0.0, side.length}
         # It bends where the slopes meet or bend themselves.
         for v in slopes:
@@ -756,7 +758,8 @@ class Roof:
 
         def high(u):
             q = side.point(u)
-            return float(np.interp(min(w.depth(q) for w in slopes), ds, hs))
+            return float(np.interp(min(w.depth(q) for w in slopes), ds, hs)
+                         ) - short
         k, us = wall.length / side.length, sorted(us)
         for u, v in zip(us, us[1:]):
             if v - u < 1e-6:    # one bend, computed twice
