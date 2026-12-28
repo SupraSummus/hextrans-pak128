@@ -440,11 +440,12 @@ class Body:
             add_block(self.model, self.fr, *box)
         self.middle = tuple(sum(v) / len(ring) for v in zip(*ring))
         foot = self.foot
+        top = self.top - (look.roof.short if look.roof else 0)
         for i, w in enumerate(walls_of(ring)):
-            if i in self.open or foot == self.top:
+            if i in self.open or foot >= top:
                 continue    # there is only a roof
-            self.face([(w.c, foot), (w.d, foot), (w.d, self.top),
-                       (w.c, self.top)], self.paint, (self.middle, foot),
+            self.face([(w.c, foot), (w.d, foot), (w.d, top),
+                       (w.c, top)], self.paint, (self.middle, foot),
                       self.wall(i, w))
             for some in look.windows:
                 if some.deep:
@@ -686,6 +687,12 @@ class Roof:
     dormers: Dormers = None
     windows: tuple = None
 
+    @property
+    def short(self):
+        """How far under the tiles the walls end, which would show between
+        them if both met in one line.  Only eaves hide such a gap."""
+        return 0.4 if self.eaves else 0
+
     def draw(self, body: Body, plan) -> None:
         ring = grown(plan, self.eaves)
         sides = walls_of(ring)
@@ -742,9 +749,7 @@ class Roof:
         return ROOFS[self.laid](along, colour)
 
     def gable(self, body, i, side: Wall, wall: Wall, slopes, ds, hs) -> None:
-        """The `wall` up to the roof, whose edge is over the `side`: under
-        `eaves` just short of it, so as not to show between the tiles."""
-        short = 0.4 if self.eaves else 0
+        """The `wall` up to the roof, whose edge is over the `side`."""
         us = {0.0, side.length}
         # It bends where the slopes meet or bend themselves.
         for v in slopes:
@@ -759,13 +764,14 @@ class Roof:
         def high(u):
             q = side.point(u)
             return float(np.interp(min(w.depth(q) for w in slopes), ds, hs)
-                         ) - short
+                         ) - self.short
         k, us = wall.length / side.length, sorted(us)
         for u, v in zip(us, us[1:]):
             if v - u < 1e-6:    # one bend, computed twice
                 continue
             p, q = wall.point(u * k), wall.point(v * k)
-            body.face([(p, body.top), (q, body.top), (q, high(v)),
+            low = body.top - self.short
+            body.face([(p, low), (q, low), (q, high(v)),
                        (p, high(u))], body.paint, (body.middle, body.top - 9),
                       body.wall(i, wall))
             if self.verge:
