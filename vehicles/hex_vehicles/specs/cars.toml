@@ -2,9 +2,9 @@
 # waist, drawn down over the bonnet and the boot, with a cabin of glass on it.
 
 [saloon]
-paints = {lamp = [220, 224, 226], glass = [87, 101, 111], tyre = [31, 31, 31], hub = [120, 120, 120]}
-body = {paint = "body", deck = "top", lamps = {front = "white", back = "red"}}
-cabin = {paint = "glass", roof = "top", arch = 0.4, ribs = {wide = 1, paint = "body"}, screen = {}}
+paints = {lamp = [220, 224, 226], glass = [87, 101, 111], tyre = [31, 31, 31]}
+body = {deck = "top", lamps = {front = "white", back = "red"}}
+cabin = {paint = "glass", roof = "top", arch = 0.4, ribs = {wide = 1, paint = "body"}}
 
 [pickup]
 like = "saloon"
@@ -16,10 +16,10 @@ cabin = {arch = 0.01, roof = "glass", ribs = false}
 seats = {paint = "seat"}
 
 [vintage]
-paints = {lamp = [220, 224, 226], glass = [87, 101, 111], tyre = [31, 31, 31], hub = [120, 120, 120], guard = [20, 20, 20]}
+paints = {glass = [87, 101, 111], tyre = [31, 31, 31], guard = [20, 20, 20]}
 wheels.guard = "guard"
 bonnet = {paint = "body", arch = 0.6, lamps = {front = "yellow"}, screen_grille = {ends = "nose", low = 2}}
-cabin = {paint = "body", roof = "roof", arch = 0.6, windows = {paint = "glass"}, screen = {}, lamps = {back = "red"}}
+cabin = {paint = "body", roof = "roof", arch = 0.6, screen = {}, lamps = {back = "red"}}
 
 [beetle]
 like = "vintage"
@@ -102,14 +102,14 @@ wide = 14
 paints = {body = [0, 56, 126], top = [0, 69, 194], glass = [80, 85, 100], hub = [80, 80, 80], tyre = [0, 0, 0], pale = [80, 215, 255]}
 wheels = {at = [-6, 12], high = 3.5}
 body = {low = 1, high = 5, nose = [10, 1, 0.71], lamps = {low = 2.7, apart = 10, front = "lamp"}}
-cabin = {from = -9, to = 8, wide = 10, low = 4.5, high = 7.5, tail = [3.5, 1, 0.17], nose = [1.5, 1, 0.17], ribs.at = [5], screen = {wide = 9.4, high = 7.1}, screen_rear = {ends = "tail", wide = 9.4, low = 4.5, high = 7.1, paint = "pale"}}
+cabin = {to = 8, wide = 10, low = 4.5, high = 7.5, tail = [3.5, 1, 0.17], nose = [1.5, 1, 0.17], ribs.at = [5], screen = {wide = 9.4, high = 7.1}, screen_rear = {ends = "tail", wide = 9.4, high = 7.1, paint = "pale"}}
 
 [MHz_car_4]
 like = "saloon"
 from = -7
 to = 19.5
 wide = 12
-paints = {body = [156, 45, 29], top = [255, 84, 71], glass = [126, 118, 118], tyre = [9, 9, 9], sill = [42, 55, 54]}
+paints = {body = [156, 45, 29], top = [255, 84, 71], glass = [126, 118, 118], tyre = [9, 9, 9]}
 wheels = {at = [-3, 15], high = 3.5}
 body = {low = 2.5, high = 5.5, nose = [8, 1, 0.33], lamps = {low = 2.2, apart = 9}}
 cabin = {from = -6.5, to = 11.5, wide = 9, low = 5, high = 9, tail = [1.5, 1, 0.12], nose = [4, 1, 0.12], ribs.at = [5.5], screen = {wide = 8.4, high = 8.6}}
@@ -131,7 +131,7 @@ from = -10.5
 to = 20
 wide = 10
 paints = {body = [104, 145, 54], top = [200, 255, 135], roof = [185, 255, 121], trim = [47, 47, 47], glass = [154, 155, 118], hub = [0, 0, 0], tyre = [0, 0, 0]}
-wheels = {at = [-3, 17], high = 4}
+wheels = {at = [-3, 17]}
 body = {low = 1, high = 6, nose = [7, 1, 0.44], tail = [3, 1, 0.89], stripe_trim = {low = 1.5, high = 2.5}, lamps = {low = 2.2, apart = 8}}
 cabin = {from = -7.5, to = 13, wide = 10.5, low = 5.5, high = 8.5, roof = "roof", tail = [4.5, 1, 0.17], nose = [6.5, 1, 0.17], ribs.at = [4.5], screen = {wide = 9.9, high = 8.1}}
 
@@ -181,7 +181,7 @@ from = -2
 to = 20
 wide = 8
 paints = {body = [251, 137, 0], top = [251, 141, 0], roof = [66, 66, 64], glass = [45, 53, 42], hub = [105, 108, 106], tyre = [58, 57, 58]}
-wheels = {at = [3, 17], high = 4}
+wheels = {at = [3, 17]}
 body = {low = 1, high = 4.5, nose = [6, 1, 0.83], tail = [3.5, 1, 0.67], lamps = {low = 2.2, apart = 6, front = "lamp"}}
 cabin = {from = 1.5, to = 14, wide = 7, low = 4, high = 7, roof = "roof", tail = [1.5, 1, 0.17], nose = [4, 1, 0.17], ribs.at = [9.5], screen = {wide = 6.4, high = 6.6}}
 
@@ -202,7 +202,7 @@ paints = {body = [177, 26, 3], top = [175, 33, 6]}
 
 [ms1_barchettayellow]
 like = "ms1_barchettaorange"
-paints = {body = [238, 201, 0], top = [210, 177, 0], roof = [62, 64, 58], trim = [163, 142, 39], glass = [42, 43, 48], hub = [132, 131, 137], tyre = [70, 69, 69]}
+paints = {body = [238, 201, 0], top = [210, 177, 0], roof = [62, 64, 58], glass = [42, 43, 48], hub = [132, 131, 137], tyre = [70, 69, 69]}
 
 [ms1_civichatchblue]
 like = "saloon"
@@ -212,7 +212,7 @@ wide = 8
 paints = {body = [60, 102, 172], top = [61, 104, 179], roof = [55, 97, 167], glass = [34, 49, 48], hub = [78, 78, 79], tyre = [0, 0, 0]}
 wheels = {at = [2.5, 15.5], high = 3.5}
 body = {low = 1, high = 4.5, nose = [3.5, 1, 0.67], lamps = {low = 2.2, apart = 6, front = "lamp"}}
-cabin = {from = -0.5, to = 14.5, wide = 6, low = 4, high = 7, roof = "roof", tail = [1.5, 1, 0.17], nose = [3.5, 1, 0.17], ribs.at = [7], screen = {wide = 5.4, high = 6.6}}
+cabin = {to = 14.5, wide = 6, low = 4, high = 7, roof = "roof", tail = [1.5, 1, 0.17], nose = [3.5, 1, 0.17], ribs.at = [7], screen = {wide = 5.4, high = 6.6}}
 
 [ms1_civichatchgreen]
 like = "ms1_civichatchblue"
@@ -269,7 +269,7 @@ to = 18
 wide = 8
 paints = {body = [206, 173, 0], top = [222, 189, 0], roof = [206, 173, 0], trim = [115, 99, 0], glass = [82, 94, 85], hub = [103, 103, 103]}
 wheels = {at = [3, 15.5], high = 3.5}
-body = {low = 1, high = 5, nose = [6, 1, 0.88], tail = [1, 1, 0.88], stripe_trim = {low = 1, high = 2}, lamps = {low = 3.2, apart = 6, front = "lamp"}}
+body = {low = 1, high = 5, nose = [6, 1, 0.88], tail = [1, 1, 0.88], stripe_trim = {high = 2}, lamps = {low = 3.2, apart = 6, front = "lamp"}}
 cabin = {from = 2, to = 12, wide = 7, low = 4.5, high = 7, roof = "roof", tail = [3, 1, 0.2], nose = [2.5, 1, 0.2], ribs.at = [8.5], screen = {wide = 6.4, high = 6.6}}
 
 [ms1_ctcar_oldeconored]
@@ -304,7 +304,7 @@ from = -2.5
 to = 20
 wide = 9
 paints = {body = [196, 164, 0], top = [231, 190, 0], roof = [193, 165, 0], trim = [115, 99, 0], glass = [91, 91, 57], hub = [157, 157, 163], tyre = [0, 0, 0]}
-wheels = {at = [0.5, 16], high = 4}
+wheels = {at = [0.5, 16]}
 body = {low = 1, high = 5, nose = [7.5, 1, 0.57], tail = [1.5, 1, 0.71], stripe_trim = {low = 1.5, high = 2.5}, lamps = {low = 2.2, apart = 6, front = "lamp"}}
 cabin = {from = -1, to = 12.5, wide = 7.5, low = 4.5, high = 7.5, roof = "roof", tail = [5, 1, 0.17], nose = [4, 1, 0.17], ribs.at = [9], screen = {wide = 6.9, high = 7.1}}
 
@@ -334,7 +334,7 @@ wide = 8
 paints = {body = [3, 123, 174], top = [12, 142, 194], roof = [26, 153, 200], hub = [151, 162, 170], tyre = [0, 0, 0]}
 wheels = {at = [5, 17.5], high = 3.5}
 body = {low = 1, high = 4.5, nose = [3.5, 1, 0.71], lamps = {low = 2.2, apart = 6, front = "lamp"}}
-cabin = {from = 3.5, to = 16, wide = 7, low = 4, high = 7, roof = "roof", nose = [2.5, 1, 0.17], ribs.at = [12], screen = {wide = 6.4, high = 6.6}}
+cabin = {to = 16, wide = 7, low = 4, high = 7, roof = "roof", nose = [2.5, 1, 0.17], ribs.at = [12], screen = {wide = 6.4, high = 6.6}}
 
 [ms1_max_brown]
 like = "ms1_max_blue"
@@ -371,7 +371,7 @@ wide = 9
 paints = {body = [81, 105, 112], top = [97, 128, 133], glass = [31, 52, 39], hub = [55, 52, 51]}
 wheels = {at = [3.5, 15.5], high = 3.5}
 body = {low = 1, high = 4.5, nose = [2.5, 1, 0.71], lamps = {low = 2.2, apart = 7.5, front = "lamp"}}
-cabin = {from = 1.5, to = 16.5, wide = 8, low = 4, high = 7, nose = [9.5, 1, 0.17], ribs.at = [5.5], screen = {wide = 7.4, high = 6.6}}
+cabin = {to = 16.5, wide = 8, low = 4, high = 7, nose = [9.5, 1, 0.17], ribs.at = [5.5], screen = {wide = 7.4, high = 6.6}}
 
 [ms1_modusgold]
 like = "ms1_modusblue"
@@ -391,7 +391,7 @@ to = 19.5
 wide = 9
 paints = {body = [127, 134, 132], top = [117, 123, 121], trim = [17, 31, 27], glass = [20, 20, 20], hub = [145, 153, 150], tyre = [60, 65, 64]}
 wheels = {at = [1, 12.5], high = 4.5}
-body = {low = 1, high = 4, nose = [6, 1, 0.67], tail = [2.5, 1, 1.17], stripe_trim = {low = 1, high = 2}, lamps = {low = 1.7, apart = 6, front = "lamp"}}
+body = {low = 1, high = 4, nose = [6, 1, 0.67], tail = [2.5, 1, 1.17], stripe_trim = {high = 2}, lamps = {low = 1.7, apart = 6, front = "lamp"}}
 cabin = {from = -3, to = 13.5, wide = 7, low = 3.5, high = 6.5, tail = [3, 1, 0.17], nose = [6, 1, 0.17], ribs.at = [6.5], screen = {wide = 6.4, high = 6.1}}
 
 [ms_car_green]
@@ -424,7 +424,7 @@ wide = 8.5
 paints = {body = [120, 153, 228], top = [113, 146, 223], roof = [100, 131, 205], glass = [85, 90, 90], hub = [151, 151, 151], tyre = [59, 60, 64]}
 wheels = {at = [3.5, 18], high = 3.5}
 body = {low = 1, high = 4, nose = [3.5, 1, 0.33], lamps = {low = 0.7, apart = 6.5, front = "lamp"}}
-cabin = {from = 2, to = 16.5, wide = 7.5, low = 3.5, high = 7, roof = "roof", tail = [1, 1, 0.14], nose = [4.5, 1, 0.14], ribs.at = [11.5], screen = {wide = 6.9, high = 6.6}}
+cabin = {to = 16.5, wide = 7.5, low = 3.5, high = 7, roof = "roof", tail = [1, 1, 0.14], nose = [4.5, 1, 0.14], ribs.at = [11.5], screen = {wide = 6.9, high = 6.6}}
 
 [ms_c1_green]
 like = "ms_c1_blue"
@@ -497,7 +497,7 @@ cabin = {from = -2.5, to = 12.5, wide = 9, low = 3.5, high = 6, tail = [4, 1, 0.
 [ms_foord_gallaxie_white]
 like = "ms_foord_gallaxie_brown"
 wide = 11
-paints = {body = [239, 239, 239], top = [220, 220, 220], trim = [151, 151, 151], glass = [80, 80, 80], hub = [230, 230, 230], tyre = [3, 0, 0]}
+paints = {body = [239, 239, 239], top = [220, 220, 220], glass = [80, 80, 80], hub = [230, 230, 230], tyre = [3, 0, 0]}
 
 [ms_latio_blue]
 like = "saloon"
@@ -573,7 +573,7 @@ from = -2.5
 to = 20
 wide = 10
 paints = {body = [46, 103, 142], top = [45, 97, 131], glass = [82, 88, 89], hub = [101, 101, 100], tyre = [46, 43, 47]}
-wheels = {at = [1, 16.5], high = 4}
+wheels = {at = [1, 16.5]}
 body = {low = 1, high = 5, nose = [5.5, 1, 0.86], lamps = {low = 3.2, apart = 8, front = "lamp"}}
 cabin = {from = -2, to = 14.5, wide = 9, low = 4.5, high = 8, tail = [1.5, 1, 0.14], nose = [5, 1, 0.14], ribs.at = [7.5], screen = {wide = 8.4, high = 7.6}}
 
@@ -597,7 +597,7 @@ wide = 9
 paints = {body = [136, 105, 38], top = [167, 125, 41], trim = [190, 191, 187], glass = [112, 112, 136], hub = [103, 103, 103], tyre = [12, 12, 21], bed = [72, 72, 72], sill = [0, 56, 128], wall = [136, 103, 33]}
 wheels = {at = [-17.5, 0.5], high = 3.5}
 bed = {to = -10.5, high = 5, stripe_sill = {low = 1, high = 2.2}}
-body = {from = -10.5, low = 1, high = 5.5, nose = [6, 1, 0.89], stripe_trim = {low = 1, high = 2}, lamps = {low = 3.7, apart = 8}, stripe_sill = {low = 1, high = 2.2}}
+body = {from = -10.5, low = 1, high = 5.5, nose = [6, 1, 0.89], stripe_trim = {high = 2}, lamps = {low = 3.7, apart = 8}, stripe_sill = {high = 2.2}}
 cabin = {from = -10.5, to = -2.5, wide = 7.5, low = 5, high = 8.5, nose = [3.5, 1, 0.14], ribs.at = [-9.5], screen = {wide = 6.9, high = 8.1}}
 
 [PMNV_Pickup_1]
@@ -612,7 +612,7 @@ wide = 10
 paints = {body = [231, 0, 35], top = [248, 64, 81], trim = [192, 192, 192], glass = [112, 112, 136], hub = [6, 8, 17], tyre = [11, 11, 21], bed = [72, 72, 72], sill = [0, 56, 128], wall = [192, 0, 29]}
 wheels = {at = [-17, 3], high = 3.5}
 bed = {to = -9, high = 5.5, stripe_sill = {low = 1.5, high = 2.7}}
-body = {from = -9, low = 1.5, high = 6.5, nose = [8.5, 1, 0.7], stripe_trim = {low = 1.5, high = 2.5}, lamps = {low = 3.7, apart = 8}, stripe_sill = {low = 1.5, high = 2.7}}
+body = {from = -9, low = 1.5, high = 6.5, nose = [8.5, 1, 0.7], stripe_trim = {high = 2.5}, lamps = {low = 3.7, apart = 8}, stripe_sill = {high = 2.7}}
 cabin = {from = -9, to = -0.5, wide = 8.5, low = 6, high = 9, nose = [3, 1, 0.17], ribs.at = [-7.5], screen = {wide = 7.9, high = 8.6}}
 
 [PMNV_Pickup_3]
@@ -671,7 +671,7 @@ from = -21
 to = 7
 wide = 13
 paints = {body = [174, 8, 9], top = [255, 15, 17], glass = [125, 135, 150], hub = [120, 117, 101], seat = [105, 100, 115], inside = [16, 18, 18]}
-wheels = {at = [-16, 2.5], high = 4}
+wheels = {at = [-16, 2.5]}
 body = {low = 1, high = 5, nose = [13, 1, 0.71], tail = [6, 1, 1.0], lamps = {low = 2.7, apart = 11}, hood_inside = {from = -15, to = -7, share = 0.8}}
 cabin = {from = -8, to = -6, wide = 11.5, low = 4.5, high = 6, nose = [2, 1, 0.33], screen.high = 6, screen.wide = 11}
 seats = {from = -14, to = -12, wide = 10, low = 4, high = 6.6}
@@ -692,8 +692,6 @@ like = "ms1_ctcar_roadstergreen"
 
 [AVG_car_0]
 like = "vintage"
-from = -16
-to = 8
 wide = 8
 paints = {body = [45, 113, 56], roof = [74, 74, 74], guard = [0, 0, 0], grille = [74, 113, 74], glass = [180, 180, 180], tyre = [92, 92, 92]}
 wheels = {at = [-12, 6], high = 4.5}
@@ -702,8 +700,6 @@ cabin = {from = -16, to = -1, wide = 6.5, low = 1.5, high = 11, eaves = 10, wind
 
 [green_car_0]
 like = "vintage"
-from = -15
-to = 13
 wide = 14
 paints = {body = [65, 70, 77], roof = [139, 120, 105], guard = [101, 91, 107], grille = [93, 81, 89], glass = [130, 150, 175], hub = [137, 131, 128], tyre = [102, 95, 101]}
 wheels = {at = [-11.5, 11.5], high = 5}
@@ -712,8 +708,6 @@ cabin = {from = -15, to = 0.5, wide = 10.5, low = 2, high = 10, eaves = 9, windo
 
 [MHz_car_9]
 like = "vintage"
-from = -9
-to = 16.5
 wide = 10
 paints = {body = [149, 110, 0], roof = [48, 51, 56], guard = [50, 31, 16], grille = [80, 41, 0], glass = [190, 190, 195], hub = [0, 0, 17], tyre = [13, 13, 17]}
 wheels = {at = [-5, 15.5], high = 4.5}
@@ -722,8 +716,6 @@ cabin = {from = -9, to = 5, wide = 10.5, low = 2, high = 9.5, eaves = 8.5, windo
 
 [MS_28_mercedes_brown]
 like = "vintage"
-from = -8.5
-to = 19
 wide = 11
 paints = {body = [150, 150, 125], roof = [70, 70, 70], grille = [54, 54, 55], hub = [52, 52, 52]}
 wheels = {at = [-5.5, 18.5], high = 5.5}
@@ -736,12 +728,10 @@ paints = {body = [134, 49, 44]}
 
 [MS_30s_car_green]
 like = "vintage"
-from = -3.5
-to = 18
 wide = 11.5
 paints = {body = [69, 104, 71], roof = [39, 38, 38], grille = [29, 30, 29], glass = [75, 85, 95], hub = [45, 45, 46]}
 wheels = {at = [-1, 15.5], high = 5}
-bonnet = {from = 6.5, to = 17.5, wide = 7.5, low = 2, high = 5.5, nose = [11, 1.0, 1.0], screen_grille = {wide = 6.5, high = 4.5}, lamps = {low = 4.1, apart = 7.5}}
+bonnet = {from = 6.5, to = 17.5, wide = 7.5, low = 2, high = 5.5, screen_grille = {wide = 6.5, high = 4.5}, lamps = {low = 4.1, apart = 7.5}}
 cabin = {from = -3.5, to = 6.5, wide = 8.5, low = 2, high = 8.5, eaves = 7.5, windows = {n = 2, from = -1.9, to = 5.9, wide = 3.3, low = 5.5, high = 7.5}, screen = {wide = 6.5, low = 5.5, high = 7.5}, lamps = {low = 3, apart = 8.5}}
 
 [MS_30s_car_grey]
@@ -755,8 +745,6 @@ paints = {body = [196, 186, 155]}
 
 [MS_packard_brown]
 like = "vintage"
-from = -11.5
-to = 16
 wide = 10
 paints = {body = [201, 188, 169], roof = [167, 160, 154], guard = [121, 100, 93], grille = [63, 61, 62], glass = [60, 48, 42], hub = [153, 146, 139], tyre = [62, 58, 57]}
 wheels = {at = [-7, 15], high = 5.5}
@@ -770,8 +758,6 @@ paints = {body = [241, 238, 238], grille = [84, 77, 77]}
 
 [ms_1932_dodge_green]
 like = "vintage"
-from = -5.5
-to = 19
 wide = 10
 paints = {body = [70, 85, 72], roof = [25, 30, 26], grille = [48, 51, 49], glass = [62, 80, 105], hub = [53, 53, 53], tyre = [1, 1, 1]}
 wheels = {at = [-1, 16], high = 5}
@@ -784,30 +770,24 @@ paints = {body = [144, 140, 79]}
 
 [mhz_old_car_1]
 like = "vintage"
-from = -13
-to = 17.5
 wide = 12
 paints = {body = [227, 116, 44], roof = [203, 173, 143], guard = [248, 152, 62], grille = [42, 32, 16], glass = [160, 160, 160], hub = [14, 9, 9], blue = [0, 0, 255], green = [5, 57, 5]}
 wheels = {at = [-6.5, 13.5], high = 5}
 bonnet = {from = 4.5, to = 17, wide = 8, low = 2, high = 6.5, nose = [12.5, 1.0, 0.56], screen_grille = {wide = 7, high = 3.5}, lamps = {low = 3.1, apart = 8}}
-cabin = {from = -13, to = 4.5, wide = 9, low = 2, high = 10, eaves = 9, windows = false, screen = {wide = 7, low = 6.5, high = 9}, lamps = {low = 3, apart = 9}, stripe_blue = {from = -11, to = -2, low = 7.7, high = 9}, stripe_green = {from = -11, to = -2, low = 6.5, high = 7.7}, windows_door = {at = [1.4], wide = 3.6, low = 6.5, high = 9, paint = "glass"}}
+cabin = {from = -13, to = 4.5, wide = 9, low = 2, high = 10, eaves = 9, screen = {wide = 7, low = 6.5, high = 9}, lamps = {low = 3, apart = 9}, stripe_blue = {from = -11, to = -2, low = 7.7, high = 9}, stripe_green = {from = -11, to = -2, low = 6.5, high = 7.7}, windows_door = {at = [1.4], wide = 3.6, low = 6.5, high = 9}}
 
 [AVG_car_1]
 like = "beetle"
-from = -17
-to = 3
 wide = 9
-paints = {body = [128, 0, 64], roof = [157, 0, 79], guard = [0, 0, 0], grille = [154, 0, 94], glass = [150, 150, 150], tyre = [64, 64, 64]}
+paints = {body = [128, 0, 64], roof = [157, 0, 79], guard = [0, 0, 0], glass = [150, 150, 150], tyre = [64, 64, 64]}
 wheels = {at = [-12.5, 2.5], high = 4.5}
 bonnet = {from = -3, to = 2.5, wide = 5.5, low = 1.5, high = 6.5, arch = 1.6, nose = [5.5, 0.73, 0.7], screen_grille = false, lamps = {low = 3.6, apart = 4}}
 cabin = {from = -17, to = -3, wide = 6.5, low = 1.5, high = 9.5, arch = 1.2, tail = [[8, 1, 1], [4, 0.94, 0.78], [0, 0.7, 0.3]], nose = [1, 1, 0.62], windows = {n = 2, from = -10, to = -3.7, wide = 2.6, low = 6.5, high = 8.1}, screen = {ends = "nose", wide = 4.5, low = 6.5, high = 8.9}, lamps = {low = 2.5, apart = 4}}
 
 [MHz_car_8]
 like = "beetle"
-from = -5.5
-to = 20
 wide = 10
-paints = {body = [183, 183, 136], roof = [187, 158, 56], guard = [151, 149, 109], grille = [68, 67, 59], glass = [134, 128, 134], hub = [63, 63, 42], tyre = [8, 8, 8]}
+paints = {body = [183, 183, 136], roof = [187, 158, 56], guard = [151, 149, 109], glass = [134, 128, 134], hub = [63, 63, 42], tyre = [8, 8, 8]}
 wheels = {at = [-2, 15.5], high = 4.5}
 bonnet = {from = 9.5, to = 19.5, wide = 7.5, low = 2, high = 5.5, arch = 1.6, nose = [10, 0.8, 0.71], screen_grille = false, lamps = {low = 3.1, apart = 6}}
 cabin = {from = -5.5, to = 9.5, wide = 8.5, low = 2, high = 9, arch = 1.2, tail = [[5, 1, 1], [2.5, 0.94, 0.78], [0, 0.7, 0.3]], nose = [1, 1, 0.5], windows = {n = 2, from = -1.5, to = 8.8, wide = 4.6, low = 5.5, high = 7.6}, screen = {ends = "nose", wide = 6.5, low = 5.5, high = 8.4}, lamps = {low = 3, apart = 6}}
@@ -844,7 +824,7 @@ paints = {body = [192, 192, 0], roof = [223, 223, 0], glass = [87, 101, 111], mi
 wheels = {at = [-4.5, 19.5]}
 bonnet = {from = 13, wide = 10, low = 2, high = 7.7, paint = "body", roof = "roof", nose = [7, 0.9, 0.85], screen_black = {ends = "nose", wide = 6, low = 3.5, high = 5.5}, lamps = {low = 4, apart = 8, front = "yellow"}}
 bumper = {from = 21.5, to = 22.6, wide = 9.5, low = 2, high = 3.5}
-body = {to = 15, low = 2, high = 12, roof = "roof", arch = 1, stripe_black = {low = 8, high = 11}, stripe_belt = {low = 5, high = 6, paint = "black"}, stripe_foot = {low = 2, high = 3, paint = "black"}, windows = {n = 9, from = -16, to = 10, wide = 2, low = 8, high = 10.3}, doors = {at = [13], wide = 2, low = 3, high = 11, paint = "black"}, screen = {wide = 9, low = 8, high = 10.4}, lamps = {low = 3, apart = 9, back = "red"}}
+body = {to = 15, low = 2, high = 12, roof = "roof", arch = 1, stripe_black = {low = 8, high = 11}, stripe_belt = {low = 5, high = 6, paint = "black"}, stripe_foot = {high = 3, paint = "black"}, windows = {n = 9, from = -16, to = 10, wide = 2, low = 8, high = 10.3}, doors = {at = [13], wide = 2, low = 3, high = 11, paint = "black"}, screen = {wide = 9, low = 8, high = 10.4}, lamps = {low = 3, apart = 9, back = "red"}}
 mirror = {kind = "boards", from = 14.5, to = 15.5, apart = 12.4, low = 8, high = 10}
 
 [VS_T-813-cammo]
@@ -856,7 +836,7 @@ paints = {sheet = [143, 121, 25], cab = [78, 91, 39], roof = [101, 117, 45], gla
 wheels = {at = [-12, -6, 8, 14], high = 5}
 frame = {from = -19, to = 21, low = 2.5, high = 4, wide = 11, lamps = {low = 3, apart = 12, front = "yellow", back = "red"}}
 body = {to = 8, low = 5, high = 9, paint = "cab"}
-sheet = {to = 8, low = 9, high = 13.5, arch = 1, roof = "sheet", screen_dark = {ends = "tail", wide = 11, low = 9.5, high = 12.5}}
+sheet = {to = 8, low = 9, high = 13.5, arch = 1, screen_dark = {ends = "tail", wide = 11, low = 9.5, high = 12.5}}
 cab = {from = 8, low = 4, high = 13.3, roof = "roof", windows = {at = [11, 14.5, 18], wide = 2.6, low = 10, high = 12.6}, screen = {ends = "nose", wide = 11, low = 10, high = 12.6}, screen_plate = {ends = "nose", wide = 12.5, low = 5.5, high = 8}}
 
 [PMNV_car_0]
@@ -866,7 +846,7 @@ wide = 11
 paints = {box = [124, 10, 15], top = [121, 32, 31], edge = [94, 4, 4], cab = [255, 102, 0], sill = [112, 89, 29], frame = [110, 110, 93], arch = [133, 53, 0], hub = [27, 27, 27]}
 wheels = {at = [-14, 8]}
 sill = {low = 1.5, high = 3, stripe_arch = {from = -17, to = -11}}
-box = {to = 4, low = 3, high = 12, roof = "top", stripe_edge = {low = 10.8}, ribs = {n = 5, from = -20, to = 4, wide = 0.6, low = 3, high = 11, paint = "edge"}, lamps = {low = 3, apart = 9.6, back = "red"}}
+box = {to = 4, low = 3, high = 12, roof = "top", stripe_edge = {low = 10.8}, ribs = {n = 5, from = -20, wide = 0.6, high = 11, paint = "edge"}, lamps = {low = 3, apart = 9.6, back = "red"}}
 cab = {from = 5, low = 3, high = 11, stripe_frame = {from = 8, low = 7.5, high = 10.5}, windows = {at = [11.5], wide = 5, low = 8, high = 10}, screen = {ends = "nose", wide = 9, low = 8, high = 10}, lamps = {low = 3.5, apart = 9.6, front = "yellow"}}
 
 [PMNV_car_1]
@@ -881,7 +861,7 @@ wide = 10
 paints = {cab = [208, 208, 212], wall = [202, 206, 206], roof = [192, 192, 196], skirt = [187, 189, 191], rib = [145, 148, 148], glass = [94, 94, 94], frame = [39, 42, 39], hub = [28, 30, 28]}
 wheels = {at = [-13, -8, 13]}
 frame = {from = -20, wide = 9, low = 2, high = 3}
-wall = {to = 9, low = 3, high = 14.5, arch = 1, roof = "wall", tail = [[7, 1, 1], [6.9, 1, 0.8], [0, 1, 0.8]], ribs = {n = 8, from = -13.5, to = 9, wide = 1, low = 3, high = 14, paint = "rib"}, stripe_skirt = {low = 3, high = 6}, screen_frame = {ends = "tail", wide = 6, low = 5, high = 9, paint = "glass"}, lamps = {low = 3, apart = 8.8, back = "red"}}
+wall = {to = 9, low = 3, high = 14.5, arch = 1, tail = [[7, 1, 1], [6.9, 1, 0.8], [0, 1, 0.8]], ribs = {n = 8, from = -13.5, wide = 1, paint = "rib"}, stripe_skirt = {high = 6}, screen_frame = {ends = "tail", wide = 6, low = 5, high = 9, paint = "glass"}, lamps = {low = 3, apart = 8.8, back = "red"}}
 cab = {from = 9, low = 2.5, high = 11.5, arch = 1, roof = "roof", stripe_skirt = {to = 18, low = 3, high = 5}, windows = {at = [14, 19.5], wide = 3, low = 7, high = 10}, screen = {ends = "nose", wide = 8, low = 7, high = 10}, lamps = {low = 3, apart = 7, front = "yellow"}}
 
 [RVg_dumptruck_2]
@@ -895,7 +875,7 @@ to = 18
 paints = {rim = [124, 125, 125], load = [29, 29, 29], rib = [182, 180, 181], hoist = [196, 80, 14], frame = [55, 46, 24]}
 wheels.at = [-13, -8, 11]
 frame = {to = 8, lamps = {low = 3, apart = 8.8, back = "red"}}
-wall = {kind = "bed", to = 2, high = 11.4, tail = false, roof = false, floor = "load", lamps = false, stripe_rim = {low = 10.4}, ribs = {from = -20.5, to = 2, high = 10.4}, stripe_skirt.high = 5, screen_frame = false}
+wall = {kind = "bed", to = 2, high = 11.4, tail = false, floor = "load", lamps = false, stripe_rim = {low = 10.4}, ribs = {from = -20.5, high = 10.4}, stripe_skirt.high = 5, screen_frame = false}
 hoist = {from = 4, to = 6, low = 3, high = 12.5}
 cab = {from = 7, stripe_skirt.to = 14, windows.at = [10.5, 15.5]}
 chest = {from = 2, to = 8, wide = 9, low = 3, high = 7, paint = "frame"}

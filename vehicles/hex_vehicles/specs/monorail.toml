@@ -21,10 +21,10 @@ nose = [2, 0.94, 0.9]
 stripe_sill = {high = 2}
 stripe_sky = {low = 10, high = 11}
 stripe_glass = {to = 23, low = 6, high = 9}
-ribs = {n = 5, from = -14, to = 23, wide = 1, low = 6, high = 9, paint = "sill"}
+ribs = {n = 5, to = 23, wide = 1, low = 6, high = 9, paint = "sill"}
 doors = {at = [-4.5, 14.5], wide = 3, low = 3, high = 9.6, paint = "sky"}
 screen_frame = {wide = 9, low = 2, high = 10, paint = "sill"}
-screen = {n = 1, wide = 7, low = 3, high = 9, paint = "pane"}
+screen = {wide = 7, low = 3, high = 9, paint = "pane"}
 screen_door = {wide = 3.4, low = 2, high = 9.4, paint = "sill"}
 screen_pane = {wide = 1.4, low = 3, high = 9}
 lamps = {low = 2, apart = 6, front = "white", back = "red"}
@@ -39,7 +39,7 @@ hangers.at = [-13, 10]
 [PMNV-TC-2_Turbo_Set.body]
 nose = false
 tail = [2, 0.94, 0.9]
-stripe_glass = {from = -17, to = 20}
+stripe_glass = {from = -17}
 ribs = {from = -17, to = 20}
 doors.at = [-8.5, 10.5]
 lamps = {front = false}
@@ -69,7 +69,7 @@ like = "PMNV-TC-1_Turbo_Car"
 from = -17
 to = 28
 lift = 6.2
-paints = {side = "blue 6", roof = "blue 6", sky = "blue 3"}
+paints = {side = "blue 6", roof = "blue 6"}
 hangers.at = [-9, 20]
 
 [PMNV_TC-7_Astro_Trolley.body]
@@ -125,8 +125,8 @@ stripe_sky = {from = -14, to = 22, low = 9, high = 10}
 stripe_glass = {from = -15, to = 21, low = 4, high = 7}
 ribs = {n = 5, from = -15, to = 21, low = 4, high = 7, paint = "dark"}
 doors.at = [-7, 14]
-windows_cab = {at = [-19, 26.6], wide = 4, low = 6, high = 9, paint = "pane"}
-screen_frame = {wide = 7.4, low = 4.6, high = 10, paint = "dark"}
+windows_cab = {at = [-19, 26.6], wide = 4, low = 6, paint = "pane"}
+screen_frame = {wide = 7.4, low = 4.6, paint = "dark"}
 screen = {wide = 5.4, low = 5.4, high = 9.4}
 screen_door = false
 screen_pane = false
@@ -153,7 +153,7 @@ wide = 11
 from = -27
 to = 9
 lift = 4.6
-paints = {side = [250, 250, 250], roof = [228, 228, 228], sky = "blue 4", navy = "blue 1", pale = "blue 6", gold = [255, 255, 83], red = [170, 0, 0], glass = [77, 77, 77], post = [30, 30, 30]}
+paints = {side = [250, 250, 250], roof = [228, 228, 228], sky = "blue 4", navy = "blue 1", pale = "blue 6", gold = [255, 255, 83], red = [170, 0, 0], post = [30, 30, 30]}
 hangers = {at = [-10], low = 14}
 
 [PMNV_TC-44-Hydrogen_Car.body]
@@ -161,7 +161,7 @@ low = 0
 high = 13.6
 paint = "side"
 roof = "roof"
-stripe_post = {low = 0, high = 1}
+stripe_post = {high = 1}
 stripe_glass = {low = 1, high = 2}
 stripe_navy = {low = 2, high = 4}
 stripe_pale = {low = 4, high = 5}
@@ -169,7 +169,7 @@ stripe_red = {low = 5, high = 7}
 stripe_gold = {low = 7, high = 8}
 stripe_pane = {low = 8, high = 13, paint = "glass"}
 ribs = {n = 8, from = -26.6, to = 8.6, wide = 1, low = 8, high = 13, paint = "post"}
-stripe_sky = {low = 13, high = 14}
+stripe_sky = {low = 13}
 hood_sky = {}
 hood_roof = {share = 0.8}
 hood_glass = {at = [-17, 1.6], wide = 7, share = 0.45}
@@ -246,9 +246,9 @@ bellows_front = {from = 17, to = 19, wide = 9, low = 0, high = 7.4, paint = "gre
 
 [yoshi_wup196202.body]
 ends = false
-stripe_cream = {from = 1, to = 17}
+stripe_cream = {to = 17}
 tail = false
-windows = {n = 1, from = 1, to = 17, wide = 10}
+windows = {n = 1, from = 1, wide = 10}
 screen = false
 
 [yoshi_wup196501]
@@ -273,10 +273,10 @@ bellows_front = {from = 14, to = 18}
 
 [yoshi_wup02.body]
 stripe_gold = {low = 1, high = 3}
-stripe_sill = {low = 0, high = 1}
+stripe_sill = {high = 1}
 stripe_cream = false
-stripe_light = {low = 8.4, high = 14}
-windows = {from = -2, to = 14, low = 4}
+stripe_light = {low = 8.4}
+windows = {from = -2, to = 14}
 
 [yoshi_wup01]
 like = "yoshi_wup02"
@@ -303,4 +303,3 @@ screen_side = {ends = "nose", wide = 5, low = 2, high = 3.4}
 [yoshi_wup03]
 like = "yoshi_wup01"
 turned = true
-hangers.at = [-13, 10]

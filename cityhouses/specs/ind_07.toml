@@ -117,7 +117,7 @@ deep = 27
 foot = 14
 high = 1
 paint = "wood"
-roof = {kind = "shed", side = "front", slope = [[22, 9], [28, 7]], paint = "roof"}
+roof = {kind = "shed", side = "front", slope = [[22, 9], [28, 7]]}
 
 [IND_07_04]
 like = "IND_05_04"
@@ -211,10 +211,10 @@ windows_glass.high = 32
 windows_glass.paint = "moss"
 windows_glass.panes = 6
 windows_glass.posts = "dark"
-windows_lights = {faces = [5, 14, 23, 32, 40, 48], wide = 4, low = 32, high = 35, paint = "yellow"}
+windows_lights = {faces = [5, 14, 23, 32, 40, 48], low = 32, high = 35, paint = "yellow"}
 windows_lights_low = {front = [18, 27], wide = 2, low = 5, high = 8, paint = "yellow"}
 ledge = {low = 38, high = 1, paint = "rim"}
-roof = {kind = "gable", high = 3, eaves = 1}
+roof = {high = 3, eaves = 1}
 
 [IND_07_15.house]
 at = [0, -12]
@@ -237,7 +237,7 @@ windows_lights.low = 14
 windows_lights.high = 24
 windows_lights.paint = "yellow"
 ledge = {low = 32, high = 1, paint = "rim"}
-roof = {kind = "gable", high = 3, eaves = 2}
+roof = {high = 3, eaves = 2}
 
 [IND_07_16]
 ground = "slabs"
@@ -273,7 +273,7 @@ high = 40
 pilasters = {front = [3, 42], wide = 5, paint = "white"}
 windows = {front = 1, wide = 34, low = 1, high = 37, panes = 9, posts = "steel", lit = 0.3}
 windows_engines = {front = [15, 30], wide = 7, low = 2, high = 14, paint = "red"}
-windows_engines_upper = {front = [22], wide = 6, low = 4, high = 30, paint = "green"}
+windows_engines_upper = {front = [22], wide = 6, high = 30, paint = "green"}
 bars_beam = {at = [0, 31.5], wide = 34, deep = 1, low = 21, high = 23, paint = "white"}
 windows_back = {back = 3, wide = 6, low = 10, high = 20, lit = 0.3}
 
@@ -282,8 +282,8 @@ at = [22, -4]
 wide = 16
 deep = 53
 high = 14
-door = {front = 1, wide = 5, high = 11, paint = "door", rim = "iron"}
-windows = {right = [11, 28, 45], wide = 6, low = 4, high = 11, rim = "brown", lit = 0.3}
+door = {front = 1, wide = 5, paint = "door", rim = "iron"}
+windows = {right = [11, 28, 45], wide = 6, high = 11, rim = "brown", lit = 0.3}
 roof = {kind = "shed", side = "right", high = 9, paint = "tiles"}
 
 [IND_07_17]
@@ -331,10 +331,9 @@ storeys = 3
 storey = 20
 plinth = 2
 deck = "roof"
-windows = {back = 3, sides = 3, wide = 5, low = 4, high = 12, paint = "pane", floors = "upper"}
+windows = {back = 3, sides = 3, wide = 5, high = 12, paint = "pane", floors = "upper"}
 windows_sign.front = 1
 windows_sign.wide = 36
-windows_sign.low = 4
 windows_sign.high = 15
 windows_sign.paint = "slate"
 windows_sign.floors = "top"

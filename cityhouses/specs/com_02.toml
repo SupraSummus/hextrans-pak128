@@ -88,9 +88,9 @@ deep = 19
 high = 25
 stripe = {low = 0, high = 12, paint = "wall"}
 timber = {paint = "beam", low = 13, apart = 5, rows = 11}
-windows = {all = 2, wide = 4, low = 15, high = 21}
-door = {front = [12, 20], back = 2, wide = 6, high = 11, paint = "beam"}
-roof = {kind = "gable", high = 20, eaves = 3}
+windows = {all = 2, low = 15, high = 21}
+door = {front = [12, 20], back = 2, paint = "beam"}
+roof = {high = 20, eaves = 3}
 chimney = {at = [-9, 0], wide = 4, high = 24, paint = "wall"}
 
 [COM_02_15.house]

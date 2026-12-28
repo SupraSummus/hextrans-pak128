@@ -61,7 +61,7 @@ post = {at = [[-25.5, 13], [-1, 13]], wide = 1.3, foot = 3, high = 18, paint = "
 beam = {at = [-17.5, 13.5], wide = 17, deep = 1, foot = 7, high = 1, paint = "dark_rust"}
 step_front = {at = [1.5, 10], wide = 3, deep = 6, high = 2, paint = "dark_rust"}
 block = {at = [2.5, -9], wide = 5, deep = 8, high = 15, paint = "slate"}
-block_back = {at = [2, -9], wide = 4, deep = 4, foot = 15, high = 19, paint = "slate"}
+block_back = {at = [2, -9], wide = 4, foot = 15, high = 19, paint = "slate"}
 beam_front = {at = [17, 19.5], wide = 4, deep = 1.3, foot = 2, high = 2, paint = "dark_moss"}
 beam_legs = {at = [[16, 20], [19, 20]], wide = 0.7, high = 2, paint = "dark_moss"}
 path = {at = [-9, 20], wide = 10, deep = 12}
@@ -126,14 +126,13 @@ plinth = [175, 130, 70]
 [RES_01_03.house]
 at = [8.5, 8]
 deep = 40
-windows = {right = 1, left = [8, 34], faces = [6, 18, 40], rim = "step", shutters = false, reveal = "black"}
+windows = {right = 1, left = [8, 34], faces = [6, 18, 40], rim = "step", shutters = false}
 windows_square.right = [8, 34]
 windows_square.left = 1
 windows_square.rim = "step"
 windows_square.front = false
 windows_square.back = false
 windows_square.shutters = false
-windows_square.reveal = "black"
 door = {front = [28]}
 ledge = {paint = "plinth", low = 0, high = 3}
 
@@ -188,13 +187,12 @@ high = 21
 stripe = {low = 0, high = 3, paint = "plinth"}
 windows.faces = [18]
 windows.sides = 2
-windows.wide = 4
 windows.low = 8
 windows.high = 15
 windows.rim = "brick"
 windows.shutters = "black"
 door = {front = [4], wide = 5, high = 14, paint = "grey"}
-roof = {kind = "gable", along = "deep", high = 8}
+roof = {along = "deep", high = 8}
 gable = {paint = "cream"}
 chimney = {at = [4, -2], wide = 2.5, high = 9, paint = "brick"}
 
@@ -567,7 +565,7 @@ brown = [120, 70, 60]
 [RES_01_22]
 fence = {at = [2, 18], wide = 58, deep = 27, high = 7, apart = 3, sides = ["left", "front"]}
 path = {at = [2, 18], wide = 58, deep = 27, paint = "khaki"}
-step = {at = [-13, 18], wide = 12, deep = 4, high = 2, paint = "stone"}
+step = {at = [-13, 18], wide = 12, deep = 4, high = 2}
 block = {at = [28, -26], wide = 4, deep = 5, foot = 25, high = 15, paint = "brick"}
 flue = {at = [28, -26], foot = 40, high = 12, paint = "slabs"}
 
@@ -636,8 +634,8 @@ wide = 62
 deep = 42
 storeys = 3
 high = 49
-windows = {faces = [6, 18, 44, 56], sides = false, reveal = "black"}
-windows_top = {floors = "upper", reveal = "black"}
+windows = {faces = [6, 18, 44, 56], sides = false}
+windows_top = {floors = "upper"}
 door = {front = 1, paint = "moss"}
 roof = {laid = "slates"}
 windows_sides = false
@@ -662,7 +660,6 @@ rock = [70, 75, 80]
 elm = [125, 130, 30]
 
 [RES_01_26.pond]
-kind = "drum"
 round = true
 at = [4, -2]
 wide = 36
@@ -711,14 +708,14 @@ storey = 20
 high = 52
 windows = {sides = 6, wide = 2.5, low = 2, high = 8, paint = "black", rim = "rust"}
 windows_ends = {faces = 2, wide = 3, low = 2, high = 10, rim = "rim", panes = 1}
-roof = {kind = "flat", high = 4, eaves = 2, paint = "roof", trim = "cornice"}
+roof = {kind = "flat", high = 4, eaves = 2, trim = "cornice"}
 
 [RES_01_27.tower]
 at = [[9, 3], [9, -19], [-18, 3], [-18, -19]]
 wide = 6
 deep = 8
 high = 62
-roof = {kind = "flat", high = 4, eaves = 2, paint = "roof", trim = "cornice"}
+roof = {kind = "flat", high = 4, eaves = 2, trim = "cornice"}
 
 [RES_01_28]
 ground = "cobbles"
@@ -782,7 +779,6 @@ storey = 18.4
 windows.faces = [10, 22, 34]
 windows.sides = [9, 34]
 windows.wide = 5
-windows.low = 4
 windows.high = 12
 windows.rim = "frame"
 windows.arch = true
@@ -796,7 +792,7 @@ windows_stairs.panes = 2
 windows_stairs.floors = "upper"
 door = {sides = 1, paint = "door", wide = 7, high = 15}
 stripe = {paint = "base", low = 0, high = 14, floors = "ground"}
-ledge = {paint = "ledge", out = 3, low = -1, high = 2, floors = "upper"}
+ledge = {paint = "ledge", out = 3, floors = "upper"}
 balconies.faces = [10, 22, 34]
 balconies.sides = [9, 34]
 balconies.wide = 8
@@ -806,7 +802,7 @@ balconies.low = 2
 balconies.paint = "flowers"
 balconies.floors = "upper"
 laid = "smooth"
-roof = {kind = "flat", high = 2, eaves = 4, paint = "roof", trim = "ledge"}
+roof = {kind = "flat", high = 2, eaves = 4, trim = "ledge"}
 
 [RES_01_30]
 ground = "cobbles"
@@ -855,9 +851,9 @@ roof.high = 26
 roof.dormers = {front = [20], wide = 15, high = 13, inset = 0, glass = "pale_blue"}
 stripe = {paint = "base", low = 0, high = 21, floors = "ground"}
 stripe_base = {paint = "stone", low = 0, high = 3, floors = "ground"}
-ledge = {paint = "ledge", out = 1, high = 2, floors = "upper"}
+ledge = {paint = "ledge", floors = "upper"}
 stripe_ledge = {paint = "eaves", low = 2, high = 3, floors = "upper"}
-ledge_eaves = {paint = "eaves", out = 2, low = 19, high = 2, floors = "top"}
+ledge_eaves = {paint = "eaves", out = 2, low = 19, floors = "top"}
 
 [RES_01_31.wing]
 like = "house"
@@ -958,7 +954,7 @@ windows_gable = {right = [10, 20, 31], low = 24, high = 32, floors = "top"}
 windows_attic = {right = 1, low = 38, high = 46, floors = "top"}
 stripe = {paint = "base", low = -14, high = 16, floors = "ground"}
 stripe_base = {paint = "brown", low = -14, high = -9, floors = "ground"}
-ledge = {paint = "ledge", low = 16, high = 2}
+ledge = {paint = "ledge", low = 16}
 roof = {high = 30, dormers = {faces = 1, wide = 8, high = 11, paint = "ochre"}}
 
 [RES_01_34.house_left]
@@ -1012,12 +1008,11 @@ door = {faces = 1, paint = "black", wide = 10, high = 18, arch = true}
 windows_attic = {faces = [14, 22, 28, 36], low = 26, high = 35, rim = "dark", floors = "top", reveal = "black"}
 windows_top = {faces = 1, low = 48, high = 56, rim = "dark", floors = "top"}
 stripe = {paint = "base", low = 0, high = 22, floors = "ground"}
-ledge = {paint = "base", out = 1, low = -1, floors = "upper"}
-ledge_eaves = {paint = "base", out = 1, low = 21, high = 4, floors = "top"}
-roof = {along = "deep", kind = "gable", eaves = 0, slope = [[2, 11], [5, 21], [10, 30], [17, 36], [25, 39]]}
+ledge = {paint = "base", floors = "upper"}
+ledge_eaves = {paint = "base", low = 21, high = 4, floors = "top"}
+roof = {along = "deep", eaves = 0, slope = [[2, 11], [5, 21], [10, 30], [17, 36], [25, 39]]}
 
 [RES_01_35.gable_side]
-kind = "body"
 at = [1, 5]
 wide = 53
 deep = 30
@@ -1103,7 +1098,7 @@ windows_shop.posts = "slate"
 windows_shop.floors = "ground"
 roof = {kind = "hip", gables = ["back", "left"], slope = [[19, 31]]}
 stripe = {paint = "base", low = 0, high = 22, floors = "ground"}
-ledge = {paint = "frame", out = 1, high = 1, floors = "upper"}
+ledge = {paint = "frame", high = 1, floors = "upper"}
 ledge_eaves = {paint = "frame", out = 2, low = 20, high = 3, floors = "top"}
 corners = {wide = 2, paint = "frame"}
 
@@ -1153,7 +1148,6 @@ storey = 21
 windows.front = [7, 14, 24, 34, 41, 51]
 windows.back = [48]
 windows.left = 3
-windows.wide = 4
 windows.high = 16
 windows.rim = "trim"
 windows.floors = "upper"
@@ -1272,7 +1266,7 @@ house = {storeys = 7}
 
 [RES_01_50]
 ground = "cobbles"
-skylight = {kind = "body", at = [-1.5, -1.5], wide = 17, high = 1, paint = "teal", roof = {kind = "hip", high = 7, eaves = 0, paint = "teal"}, on = "house"}
+skylight = {at = [-1.5, -1.5], wide = 17, high = 1, paint = "teal", roof = {kind = "hip", high = 7, eaves = 0, paint = "teal"}, on = "house"}
 block = {at = [[-14, 6], [-15, -15], [15, -3]], wide = 7, high = 6, paint = "bush", on = "house"}
 
 [RES_01_50.paints]

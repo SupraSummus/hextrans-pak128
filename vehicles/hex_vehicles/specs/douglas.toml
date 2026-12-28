@@ -98,7 +98,6 @@ paints = {body = [198, 200, 200], belly = [20, 64, 160], red = [226, 42, 52], sk
 like = ["SAC-McDonnell_Douglas_DC-10_128_set", "goods"]
 body = {stripe_red = false}
 fin = {stripe_sky = false, stripe_red = false, stripe_sky_high = false}
-paints = {engines = "blue 2"}
 
 ["SAC-McDonnell_Douglas_DC-10F_(cooled_goods)_128_set"]
 like = ["SAC-McDonnell_Douglas_DC-10F_(goods)_128_set", "cooled"]
@@ -112,7 +111,7 @@ fin = {stripe_sky = false, stripe_red = false, stripe_sky_high = false}
 ["SAC-McDonnell_Douglas_MD-11_128_set"]
 like = "passengers"
 long = 134
-body = {thick = 12.3, windows = {every = 3, wide = 2}}
+body = {thick = 12.3, windows = {wide = 2}}
 wing = {at = 85, up = -2.5, span = 108, rise = 5, chord = [30, 20, 7], sweep = 40}
 winglets = {on = "wing", rise = 3, chord = [7, 4], sweep = 4}
 fin = {at = 21, up = 11, rise = 14.5, chord = [15, 4], sweep = 16}

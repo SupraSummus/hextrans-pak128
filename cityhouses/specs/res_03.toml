@@ -25,7 +25,6 @@ windows.front = [5, 21, 38, 53]
 windows.back = 4
 windows.sides = 2
 windows.wide = 5
-windows.low = 4
 windows.high = 11
 windows.panes = 2
 windows.posts = [190, 175, 205]
@@ -35,11 +34,11 @@ roof.kind = "half-hip"
 roof.high = 12
 roof.eaves = 2.5
 roof.dormers = {front = [6, 38], wide = 6, high = 5, paint = "roof"}
-chimney = {at = [6, 0], wide = 3, high = 16}
+chimney = {at = [6, 0], high = 16}
 
 [RES_03_09]
 yard = {wide = 60, deep = 60, paint = [100, 95, 100]}
-hedge = {at = [0, 0], high = 4, sides = ["right"], paint = [30, 62, 30]}
+hedge = {high = 4, sides = ["right"], paint = [30, 62, 30]}
 bed = {at = [0, 31], wide = 58, deep = 2, paint = [110, 130, 220]}
 tree = {at = [-28, -4], high = 34, paint = "hedge"}
 lamps = {at = [[2, 29], [29, 1]], high = 12}
@@ -61,7 +60,7 @@ windows = {all = 3, wide = 5, low = 1, high = 8, rim = "frame"}
 windows_attic = {faces = 2, wide = 3, low = 11, high = 19, rim = "frame"}
 roof = {laid = "shingles", along = "deep", high = 18, eaves = 2}
 gable = {paint = "attic"}
-chimney = {at = [3, 4], wide = 3, high = 18, paint = "soot"}
+chimney = {at = [3, 4], high = 18}
 
 [RES_03_10]
 ground = "grass"
@@ -83,8 +82,8 @@ at = [0, -7]
 wide = 47
 deep = 34
 high = 22
-windows = {front = [32, 41], back = 4, sides = 3, wide = 4, low = 4, high = 9, rim = "white"}
-windows_gable = {sides = [11, 23], wide = 4, low = 14, high = 20, rim = "white"}
+windows = {front = [32, 41], back = 4, sides = 3, high = 9, rim = "white"}
+windows_gable = {sides = [11, 23], low = 14, high = 20, rim = "white"}
 paint = "plaster"
 stripe = {paint = "wall", low = 0, high = 12}
 timber = {apart = 5, rows = 6, paint = "beam", low = 12}
@@ -256,7 +255,7 @@ like = "house"
 at = [-13, -13]
 deep = 30
 paint = "cream"
-windows = {front = [7], low = 14, high = 22, reveal = "black"}
+windows = {front = [7], low = 14, high = 22}
 windows_top = {back = 2, left = [11, 28], high = 10, front = false, floors = false}
 roof = {high = 8}
 windows_square = false
@@ -317,7 +316,7 @@ paint = "navy"
 post = {at = [[-31, 16], [30, -6]], wide = 3, high = 41, paint = "slate"}
 beam = {at = [-31, 16], wide = 3.5, foot = 41, high = 2, paint = "olive"}
 block = {at = [30, -6], wide = 4, foot = 42, high = 3, paint = "olive"}
-block_back = {at = [-1, -6], wide = 6, high = 6, paint = "stone"}
+block_back = {at = [-1, -6], wide = 6, high = 6}
 lawn = {at = "front left", deep = 58, paint = "dark_olive"}
 path = {at = [-6, 8], wide = 12, deep = 24, paint = "dark_slate"}
 path_front = {at = [22, 8], wide = 16, deep = 12, paint = "dark_slate"}
@@ -438,7 +437,7 @@ paint = "iron"
 [RES_03_20]
 ground = "grass"
 path = {at = "front right", wide = 50, deep = 13}
-steps = {at = [-13, 24], wide = 8, deep = 9, high = 21, side = "back", paint = "step"}
+steps = {at = [-13, 24], wide = 8, deep = 9, high = 21, paint = "step"}
 chimney = {kind = "block", at = [17, -4], wide = 3.5, foot = 58, high = 20, paint = "tan"}
 shrub = {at = [29, 4], wide = 8, deep = 28, high = 16}
 tree = {at = [-25, 19], high = 53, wide = 26, paint = "yew"}
@@ -462,28 +461,25 @@ windows.front = [22, 32]
 windows.back = 3
 windows.sides = [10, 23]
 windows.wide = 6
-windows.low = 4
 windows.high = 12
 windows.rim = "rim"
 windows.panes = 2
 windows.floors = "upper"
-windows_side = {front = [5], low = 4, high = 12, rim = "rim", floors = "top"}
+windows_side = {front = [5], high = 12, rim = "rim", floors = "top"}
 windows_cellar.sides = [10, 23]
 windows_cellar.wide = 6
-windows_cellar.low = 4
 windows_cellar.high = 11
 windows_cellar.rim = "rim"
 windows_cellar.panes = 2
 windows_cellar.floors = "ground"
 windows_attic = {sides = 1, low = 21, high = 28, rim = "rim", floors = "top"}
-door = {front = [5], paint = "rim", wide = 6, high = 14, floors = [1]}
+door = {front = [5], paint = "rim", high = 14, floors = [1]}
 door_cellar = {front = [20], paint = "asphalt", wide = 5, high = 10}
 stripe = {paint = "rim", low = 0, high = 1, floors = "upper"}
 roof = {high = 19}
 stain = {}
 
 [RES_03_20.gable_front]
-kind = "body"
 at = [12.5, 5.5]
 wide = 19
 deep = 27
@@ -542,11 +538,11 @@ windows.rim = "rim"
 windows.panes = 2
 windows.floors = "upper"
 windows_side = {sides = [11], wide = 6, low = 2, high = 9, rim = "rim", panes = 2, floors = "top"}
-door = {front = 1, wide = 16, low = -5, high = 11, paint = "moss", rim = "brown", panes = 2}
-door_roof = {right = [31], wide = 5, low = 0, high = 13, paint = "moss", floors = "top"}
+door = {front = 1, wide = 16, low = -5, paint = "moss", rim = "brown", panes = 2}
+door_roof = {right = [31], wide = 5, high = 13, paint = "moss", floors = "top"}
 roof = {along = "deep", high = 10}
 brick = {paint = "joint", share = 0.2}
-chimney = {at = [7, -2], wide = 3, high = 24, paint = "slabs"}
+chimney = {at = [7, -2], high = 24, paint = "slabs"}
 
 [RES_03_31.tower]
 at = "right"
@@ -684,7 +680,6 @@ roof = {kind = "mansard", high = 4, eaves = 0}
 
 [RES_03_39.water]
 laid = "water"
-kind = "body"
 at = [4.5, 2]
 wide = 52
 deep = 56

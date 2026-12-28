@@ -1,6 +1,5 @@
 [RES_15_13]
 like = "RES_13_13"
-views = 2
 paints = {wall = [160, 82, 40], joint = [140, 58, 22]}
 
 [RES_15_14]
@@ -66,12 +65,10 @@ roof = {kind = "hip", slope = [[6, 14]], laid = "tiles"}
 
 [RES_15_15]
 like = "RES_14_15"
-views = 2
 paints = {wall = [238, 240, 232], deck = [165, 170, 152]}
 
 [RES_15_16]
 like = "RES_13_13"
-views = 2
 house = {storeys = 2}
 
 [RES_15_17]
@@ -83,7 +80,7 @@ block_roof = {at = [-1, -6.5], wide = 8, deep = 7, high = 6, paint = "brick", on
 path = {at = "back left", wide = 58, deep = 3, paint = "slabs"}
 path_sides = {at = ["front left", "front right"], wide = 3, deep = 61, paint = "slabs"}
 path_front = {at = "front left", deep = 3, paint = "slabs"}
-steps = {at = [-5.5, 23], wide = 14, deep = 11, high = 9, side = "back", paint = "slabs"}
+steps = {at = [-5.5, 23], wide = 14, deep = 11, high = 9}
 
 [RES_15_17.paints]
 wall = [190, 165, 135]
@@ -116,7 +113,7 @@ deep = 13
 high = 36
 windows = {front = 1, wide = 8, low = 23, high = 33, rim = "trim", panes = 2}
 roof = {along = "deep", high = 10}
-door = {front = 1, wide = 6, low = 9, high = 18, paint = [110, 30, 35]}
+door = {front = 1, low = 9, high = 18, paint = [110, 30, 35]}
 
 [RES_15_17.tower_back]
 at = [15.5, -10.5]
@@ -140,18 +137,15 @@ paint = "trim"
 
 [RES_15_19]
 like = "RES_14_19"
-views = 2
 paints = {wall = [238, 240, 232], deck = [165, 170, 152]}
 tree = {paint = "leaves"}
 
 [RES_15_20]
 like = "RES_13_13"
-views = 2
 house = {storeys = 3}
 
 [RES_15_21]
 like = "RES_12_13"
-views = 2
 house = {at = [-11, 2], storeys = 4}
 wing = {at = [11, 2]}
 party = {kind = "slab", at = [0, 2], wide = 1.5, deep = 28, high = 2, on = "house", paint = "wall"}
@@ -159,11 +153,9 @@ link = {at = [27, -6], windows = {low = -2, high = 9}}
 
 [RES_15_22]
 like = "RES_12_13"
-views = 2
 paints = {wall = [160, 82, 40], joint = [140, 58, 22]}
 house = {storeys = 5}
 
 [RES_15_31]
 like = "RES_14_31"
-views = 2
 paints = {brick = [178, 95, 42]}

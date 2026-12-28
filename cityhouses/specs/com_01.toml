@@ -128,14 +128,13 @@ deep = 50
 storeys = 2
 storey = 13
 plinth = 2
-windows = {sides = 8, faces = [6, 14, 22, 29], wide = 4, low = 2, high = 9, rim = "frame"}
-door = {right = [40], wide = 5, high = 11, paint = "rust"}
+windows = {sides = 8, faces = [6, 14, 22, 29], low = 2, high = 9, rim = "frame"}
+door = {right = [40], wide = 5, paint = "rust"}
 roof = {kind = "half-hip", along = "deep", high = 18, laid = "tiles"}
 gable = {paint = "cream"}
-chimney = {at = [[1, -19], [1, 1]], wide = 3, high = 20, paint = "frame"}
+chimney = {at = [[1, -19], [1, 1]], high = 20, paint = "frame"}
 
 [COM_01_13.terrace]
-kind = "body"
 at = [7, 21]
 wide = 34
 deep = 12
@@ -153,7 +152,6 @@ high = 28
 paint = "cream"
 
 [COM_01_13.canopy]
-kind = "body"
 at = [7, 21]
 wide = 34
 deep = 12
@@ -187,9 +185,9 @@ plinth = 3
 windows = {front = [6, 21, 36], back = 3, wide = 6, low = 2, high = 10, panes = 2, rim = "frame"}
 windows_attic = {faces = 1, wide = 6, low = 17, high = 24, rim = "frame", floors = "top"}
 windows_white = {sides = 1, wide = 57, low = -3, high = 28, paint = "frame", floors = "ground"}
-windows_sides = {sides = 9, wide = 4, low = 2, high = 10, panes = 2}
-door = {sides = [11, 28, 45], wide = 4, high = 11, paint = "felt"}
-roof = {kind = "gable", along = "deep", high = 11, laid = "sheets"}
+windows_sides = {sides = 9, low = 2, high = 10, panes = 2}
+door = {sides = [11, 28, 45], wide = 4, paint = "felt"}
+roof = {along = "deep", high = 11, laid = "sheets"}
 
 [COM_01_17]
 like = "COM_00_21"
@@ -293,7 +291,7 @@ plinth = 1
 deck = "wall"
 windows = {all = [10, 50], wide = 11, low = 3, high = 12, rim = "black", lit = 0.5}
 windows_middle = {all = [24, 36], wide = 7, low = 3, high = 12, rim = "black", lit = 0.5}
-door = {front = [24], wide = 6, high = 14, paint = "glass", rim = "white"}
+door = {front = [24], high = 14, paint = "glass", rim = "white"}
 
 [COM_01_19.upper]
 at = [5, 3]
@@ -301,8 +299,8 @@ wide = 58
 high = 17
 deck = "roof"
 on = "house"
-windows = {all = [10, 48], wide = 11, low = 4, high = 14, rim = "black", lit = 0.5}
-windows_middle = {all = [23, 35], wide = 7, low = 4, high = 14, rim = "black", lit = 0.5}
+windows = {all = [10, 48], wide = 11, high = 14, rim = "black", lit = 0.5}
+windows_middle = {all = [23, 35], wide = 7, high = 14, rim = "black", lit = 0.5}
 parapet = {paint = "iron"}
 vents.at = [[-18, -18], [9, -18], [-18, 1], [9, 1], [-18, 18], [9, 18]]
 vents.wide = 8
@@ -451,7 +449,7 @@ plinth = 5
 high = 76
 paint = "glass"
 deck = [190, 185, 176]
-ledge = {paint = "cream", low = 9, high = 2, out = 0.1, floors = [1, 2, 3, 4]}
+ledge = {paint = "cream", low = 9, out = 0.1, floors = [1, 2, 3, 4]}
 windows.faces = [12]
 windows.sides = [20, 44]
 windows.wide = 8
@@ -500,7 +498,7 @@ stripe = {low = 0, high = 11, paint = "stone"}
 timber = {paint = "beam", low = 12, apart = 5, rows = 9, brace = 3}
 windows = {faces = [10, 26, 42], sides = [8, 22], wide = 3, low = 14, high = 19}
 door = {front = [7], right = [6], wide = 5, high = 10, paint = "beam"}
-roof = {kind = "gable", high = 27, laid = "shingles"}
+roof = {high = 27, laid = "shingles"}
 chimney = {at = [6, 9], wide = 5, high = 28, paint = "silver"}
 
 [COM_01_26.house]
@@ -512,11 +510,10 @@ paint = "ochre"
 stripe = {low = 0, high = 18, paint = "stone"}
 timber = {paint = "beam", low = 30, apart = 5, rows = 12, brace = 3}
 windows = {all = 3, wide = 3, low = 34, high = 40}
-roof = {kind = "gable", high = 29, laid = "shingles"}
+roof = {high = 29, laid = "shingles"}
 chimney = {at = [7, 8], wide = 5, high = 31, paint = "silver"}
 
 [COM_01_26.shed]
-kind = "body"
 at = [25, -21]
 wide = 10
 deep = 26
@@ -562,7 +559,7 @@ high = 66
 deck = "tiles"
 door = {right = 1, wide = 10, high = 15, paint = "black"}
 windows = {right = 3, wide = 5, low = 2, high = 10, rim = "cream", floors = "upper"}
-balconies = {right = 1, wide = 26, high = 3, out = 4, floor = "brown", paint = "cream", floors = "upper"}
+balconies = {right = 1, wide = 26, high = 3, floor = "brown", paint = "cream", floors = "upper"}
 
 [COM_01_28.tower]
 at = [[10, 20], [10, -21.5]]
@@ -571,7 +568,7 @@ storeys = 6
 storey = 15
 plinth = 2
 high = 84
-ledge = {paint = "brown", low = 11, out = 1, floors = [0, 1, 2, 3, 4]}
+ledge = {paint = "brown", low = 11, floors = [0, 1, 2, 3, 4]}
 stripe = {paint = "brown", low = 5, high = 6, floors = [0, 1, 2, 3]}
 windows.faces = 1
 windows.wide = 10
@@ -609,7 +606,7 @@ roof = {kind = "hip", high = 15, eaves = 0.5}
 [COM_01_29]
 ground = "cobbles"
 steps = {at = [29, 8], wide = 8, deep = 38, high = 21, paint = "iron"}
-steps_side = {kind = "steps", at = [33.5, 8], wide = 1, deep = 38, high = 26, paint = "stair"}
+steps_side = {at = [33.5, 8], wide = 1, deep = 38, high = 26, paint = "stair"}
 fir = {at = [[-3, 29], [10, 29]], high = 16}
 flue = {at = [[-6, 18], [-6, -6], [15, -4]], wide = 3, high = 4, paint = "silver", on = "house"}
 
@@ -628,7 +625,7 @@ storeys = 6
 storey = 17
 plinth = 5
 deck = "rim"
-windows = {all = 5, wide = 5, low = 4, high = 12, lit = 0.3}
+windows = {all = 5, wide = 5, high = 12, lit = 0.3}
 door = {front = [21], wide = 5, high = 12, paint = "soot"}
 parapet = {paint = "rim", high = 3}
 vents_aerial = {at = [-2, 6], wide = 1, high = 28, paint = "silver"}
@@ -765,7 +762,7 @@ at = [-15.5, 17.5]
 wide = 13
 deep = 13
 windows = {front = 1, left = 1, right = 1, back = false}
-windows_shop = {front = 1, right = 1, left = 1}
+windows_shop = {front = 1, left = 1}
 balconies.front = 1
 balconies.left = 1
 balconies.right = 1
@@ -791,7 +788,7 @@ plinth = 8
 deck = [77, 77, 77]
 windows = {all = 5, wide = 5, low = 2, high = 10, paint = "dark", floors = "upper"}
 windows_ground = {all = 5, wide = 6, low = 2, high = 5, paint = "black", floors = "ground"}
-door = {front = 1, wide = 6, low = -8, high = 6, paint = "grey"}
+door = {front = 1, low = -8, high = 6, paint = "grey"}
 parapet = {paint = "dark", high = 3}
 
 [COM_01_52.vents]
@@ -846,7 +843,7 @@ windows.high = 7
 windows.paint = "dark"
 windows.rim = "brass"
 windows.panes = 2
-windows_narrow = {all = [3, 37], wide = 4, low = -10, high = 2, paint = "pale"}
+windows_narrow = {all = [3, 37], low = -10, high = 2, paint = "pale"}
 
 [COM_01_60.tower]
 at = [3, -0.5]
@@ -854,7 +851,7 @@ wide = 38
 deep = 13
 foot = 119
 high = 116
-windows = {faces = 3, sides = 2, wide = 4, low = 3, high = 111, paint = "pale"}
+windows = {faces = 3, sides = 2, low = 3, high = 111, paint = "pale"}
 pilasters = {all = [2, 36], sides = [1.5, 11.5], wide = 2, paint = "mint"}
 roof = {along = "deep", high = 28, eaves = 0}
 

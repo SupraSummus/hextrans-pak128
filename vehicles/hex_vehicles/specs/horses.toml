@@ -2,7 +2,7 @@
 
 [Horse_team]
 paints = {coat = [106, 66, 40], mane = [150, 148, 140], shank = [140, 138, 130], pole = [80, 78, 74]}
-pole = {from = -21, to = 20, wide = 0.9, low = 5.4, high = 6.6, paint = "pole"}
+pole = {from = -21, to = 20, wide = 0.9, low = 5.4, high = 6.6}
 pair = {kind = "animals", from = -11, to = 7, apart = 10, wide = 5.4, high = 11.4, poll = 15.4, paint = "coat", mane = "mane", shank = "shank"}
 
 [Pure-bred_Horses]
@@ -36,14 +36,13 @@ shaft = {from = 19, to = 25, wide = 2, low = 5, high = 6.4, paint = "body"}
 
 [Horse_Carriage_2]
 like = "Horse_Carriage_1"
-wide = 9
 paints = {body = [40, 40, 40], wheel = [150, 94, 10], seat = [123, 84, 46]}
 wheels = {at = [17.6], high = 8, wide = 10.6}
 wheels_back = {at = [2], high = 9.4, wide = 10.6}
 frame.from = 0
 rumble = false
 cabin = false
-box = {from = 1, to = 18, wide = 9, low = 5, high = 8, deck = "body"}
+box = {from = 1, wide = 9, high = 8}
 sofa = {from = 1.4, to = 4, wide = 9, low = 8, high = 11.6, paint = "body"}
 sofa_front = {from = 11, to = 13.6, wide = 9, low = 8, high = 11.6, paint = "body"}
 bench = {from = 4, to = 7, low = 8, high = 9}
@@ -65,21 +64,21 @@ low = 3
 high = 12.8
 paint = "side"
 roof = "roof"
-stripe_sill = {paint = "sill", low = 3, high = 4}
+stripe_sill = {high = 4}
 stripe_band = {paint = "post", low = 7, high = 11}
 windows = {n = 5, from = 3.6, to = 22.4, wide = 3, low = 7, high = 11, paint = "pane"}
 screen = {ends = "tail", wide = 8.4, low = 7, high = 11, paint = "pane"}
 screen_front = {ends = "nose", wide = 7, low = 4, high = 11, paint = "pane"}
 screen_door = {ends = "nose", wide = 2, low = 4, high = 11, paint = "side"}
-screen_bumper = {ends = "tail", wide = 8, low = 3, high = 4, paint = "bumper"}
+screen_bumper = {ends = "tail", wide = 8, high = 4}
 
 [Horse_Mail_Carriage_3]
 like = "Horse_Carriage_3"
-paints = {side = [57, 99, 49], line = [150, 158, 146], pane = [30, 56, 28], post = false}
+paints = {side = [57, 99, 49], line = [150, 158, 146], pane = [30, 56, 28]}
 
 [Horse_Mail_Carriage_3.body]
 stripe_band = false
-stripe_line = {paint = "line", low = 4.4, high = 5.4}
+stripe_line = {low = 4.4, high = 5.4}
 windows = false
 screen = false
 
@@ -92,9 +91,9 @@ tub = {from = -14, to = 1, low = 3.4, high = 5.4, paint = "body"}
 seat = {kind = "bed", from = -14, to = -8.6, low = 5, high = 8.4, paint = "rim", floor = "body"}
 lady = {from = -11.6, to = -9, wide = 3.4, low = 5, high = 9.4, paint = "dress"}
 lady_face = {from = -11, to = -9.4, wide = 2.4, low = 9.4, high = 11.4, paint = "skin"}
-lady_hat = {from = -12.4, to = -9.6, wide = 3.4, low = 10.6, high = 12.6, paint = "hat"}
+lady_hat = {from = -12.4, to = -9.6, wide = 3.4, low = 10.6, high = 12.6}
 driver = {from = -3, to = -0.6, wide = 3.4, low = 5, high = 8.6, paint = "coachman"}
 driver_face = {from = -2.2, to = -0.6, wide = 2.4, low = 8.6, high = 10.6, paint = "skin"}
-driver_cap = {from = -3.4, to = -0.8, wide = 2.6, low = 9.8, high = 11.4, paint = "cap"}
+driver_cap = {from = -3.4, to = -0.8, wide = 2.6, low = 9.8, high = 11.4}
 traces = {kind = "beam", from = 1, to = 13, apart = 2, thick = 0.7, low = 4, high = 5.6, paint = "spokes"}
 pair = {kind = "animals", from = 7, to = 19, apart = 6, wide = 3.8, high = 8, poll = 9, paint = "coat", mane = "mane", shank = "shank"}

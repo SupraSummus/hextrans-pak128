@@ -8,7 +8,7 @@ from = -19
 to = 26
 wide = 11.6
 paints = {wall = [178, 178, 178], roof = [69, 69, 70], blue = "blue 6", sill = "blue 5", band = [54, 53, 53], grey = [141, 141, 141], pane = [87, 101, 111], black = [8, 8, 8], dark = [50, 50, 50], frame = [8, 8, 8]}
-bogies = {at = [-15, 21], long = 9, paint = "frame", hub = "frame"}
+bogies = {at = [-15, 21], long = 9, hub = "frame"}
 
 [Haru_Spike-PSE_Waggon.body]
 low = 0
@@ -16,17 +16,16 @@ high = 11.4
 arch = 1.5
 paint = "wall"
 roof = "roof"
-stripe_sill = {paint = "sill", low = 0, high = 2}
-stripe_band = {paint = "band", low = 4, high = 7}
-stripe_grey = {paint = "grey", low = 7, high = 8}
-stripe_blue = {paint = "blue", low = 8, high = 10}
+stripe_sill = {high = 2}
+stripe_band = {low = 4, high = 7}
+stripe_grey = {low = 7, high = 8}
+stripe_blue = {low = 8}
 windows = {n = 6, from = -14, to = 20, wide = 4, low = 5, high = 7, paint = "pane"}
-gangway = {wide = 9, low = 1.4, high = 9.8, paint = "frame", door = "dark"}
+gangway = {wide = 9, low = 1.4, high = 9.8, door = "dark"}
 
 ["Haru_Spike-PSE_Head2"]
 like = "Haru_Spike-PSE_Waggon"
-body.windows = {n = 6, to = 20}
-hump = {from = 14, to = 26, wide = 9.6, low = 11, high = 13.4, arch = 1.4, paint = "roof", tail = [3, 0.9, 0.3]}
+hump = {from = 14, wide = 9.6, low = 11, high = 13.4, arch = 1.4, paint = "roof", tail = [3, 0.9, 0.3]}
 
 ["Haru_Spike-PSE_Tail2"]
 like = "Haru_Spike-PSE_Head2"
@@ -40,10 +39,10 @@ paints = {hall = [84, 85, 87], light = [150, 150, 150], arm = [30, 30, 30]}
 nose = [[11, 1, 1], [8, 0.96, 0.84], [2, 0.86, 0.58], [0, 0.6, 0.36]]
 stripe_band = {paint = "black", to = 9}
 stripe_grey.to = 9
-stripe_nose = {paint = "blue", from = 9, to = 26, low = [8, 3], high = 9}
-windows = {n = 3, from = -14, to = -6, wide = 2, paint = "light"}
+stripe_nose = {paint = "blue", from = 9, low = [8, 3], high = 9}
+windows = {n = 3, to = -6, wide = 2, paint = "light"}
 hood = {paint = "hall", from = -4, to = 15}
-hood_nose = {paint = "blue", from = 17, to = 26}
+hood_nose = {paint = "blue", from = 17}
 hood_pane = {paint = "black", from = 15, to = 18, share = 0.9}
 pantograph = {at = [-12], long = 6, top = 15, arm = 1, paint = "arm"}
 gangway.ends = "tail"
@@ -63,7 +62,7 @@ nose = [6, 0.9, 0.3]
 like = "Haru_Spike-PSE_Head1"
 turned = true
 from = -20
-body.lamps = {low = 4, apart = 6, front = false, back = "red"}
+body.lamps = {front = false, back = "red"}
 
 # --- Haru's VT98 --------------------------------------------------------------
 
@@ -72,7 +71,7 @@ from = -19
 to = 25
 wide = 11.6
 paints = {wall = "blue 3", eaves = "blue 4", light = "blue 5", band = [77, 77, 77], line = [168, 160, 158], roof = [74, 76, 78], knob = [104, 106, 108], frame = [12, 12, 12]}
-bogies = {at = [-11, 16], long = 10, paint = "frame", hub = "frame"}
+bogies = {at = [-11, 16], long = 10}
 
 [Haru_VT98_car.body]
 low = 2
@@ -80,10 +79,10 @@ high = 11.4
 arch = 1.5
 ends = [2, 0.86, 0.9]
 paint = "wall"
-stripe_top = {paint = "eaves", low = 8, high = 11}
+stripe_top = {paint = "eaves", low = 8}
 stripe_low = {paint = "eaves", low = 3, high = 5}
 stripe = {paint = "band", low = 6, high = 8}
-stripe_line = {paint = "line", low = 5, high = 6}
+stripe_line = {low = 5, high = 6}
 ribs = {n = 9, from = -17, to = 23, wide = 1.2, low = 6, high = 8, paint = "light"}
 hood = {paint = "roof", from = -12, to = 17, share = 0.76}
 vents = {n = 4, from = -9, to = 14, long = 1, wide = 1, high = 0.3, apart = 4, paint = "knob"}
@@ -107,9 +106,9 @@ high = 12.8
 arch = 1
 paint = "wall"
 roof = "roof"
-stripe_sill = {paint = "frame", low = 1, high = 4}
-stripe_line = {paint = "line", low = 5, high = 6}
-stripe_eaves = {paint = "eaves", low = 11, high = 12}
+stripe_sill = {paint = "frame", high = 4}
+stripe_line = {low = 5, high = 6}
+stripe_eaves = {low = 11}
 windows = {n = 8, from = -10, to = 25, wide = 3, low = 7, high = 9.6, paint = "pane"}
 doors = {at = [-6, -1], wide = 1.6, low = 3, high = 9, paint = "blue"}
 gangway = {wide = 9.6, low = 2.4, high = 11, paint = "frame"}
@@ -117,16 +116,15 @@ gangway = {wide = 9.6, low = 2.4, high = 11, paint = "frame"}
 [RVg-DB_MA461_Tail]
 like = "MA461_waggon"
 from = -24
-to = 27
 bogies.at = [-13, 17]
 body.gangway.ends = "nose"
 body.tail = [[9, 1, 1], [6, 0.98, 0.84], [2, 0.8, 0.8], [0, 0.6, 0.7]]
 body.windows = {n = 7, from = -5}
 body.doors.at = [-11, -8]
-body.stripe_tail = {paint = "wall", from = -24, to = -18, low = 6, high = 14}
-body.hood = {paint = "wall", from = -24, to = -18}
-body.hood_pane = {paint = "pane", from = -19.6, to = -17, share = 0.9}
-hump = {from = -17, to = -5, wide = 9.6, low = 12, high = 15.4, arch = 1, paint = "roof", nose = [2, 0.9, 0.5], tail = [4, 0.9, 0.2], stripe = {paint = "pane", from = -17, to = -13, low = 12.4, high = 14}}
+body.stripe_tail = {paint = "wall", to = -18, low = 6}
+body.hood = {paint = "wall", to = -18}
+body.hood_pane = {from = -19.6, to = -17, share = 0.9}
+hump = {from = -17, to = -5, wide = 9.6, low = 12, high = 15.4, arch = 1, paint = "roof", nose = [2, 0.9, 0.5], tail = [4, 0.9, 0.2], stripe = {paint = "pane", to = -13, low = 12.4, high = 14}}
 
 [RVg-DB_MA461]
 like = "MA461_waggon"
@@ -136,12 +134,12 @@ paints.vent = [76, 76, 76]
 bogies = {at = [-14, 16], long = 12}
 body.gangway.ends = "tail"
 body.nose = [[17, 1, 1], [14, 1, 0.86], [3, 0.88, 0.76], [0, 0.66, 0.56]]
-body.windows = {at = [-20, -12, -6, 0, 6], n = false}
+body.windows = {at = [-20, -12, -6, 0, 6]}
 body.doors.at = [-16, 12]
-body.stripe_nose = {paint = "wall", from = 9, to = 29, low = 6, high = [10, 14]}
+body.stripe_nose = {paint = "wall", from = 9, low = 6, high = [10, 14]}
 body.stripe_line.to = 19
-body.hood = {paint = "wall", from = 15, to = 29}
-body.hood_pane = {paint = "pane", from = 12, to = 15, share = 0.9}
+body.hood = {paint = "wall", from = 15}
+body.hood_pane = {from = 12, to = 15, share = 0.9}
 body.vents = {at = [-20, -16, -12], long = 1.4, wide = 1.4, high = 0.3, apart = 4, paint = "knob"}
 
 [RVg-DB_MA461.hump]
@@ -164,7 +162,7 @@ from = -20
 to = 25
 wide = 11.6
 paints = {wall = [98, 98, 99], roof = [150, 150, 150], blue = "blue 0", light = [124, 124, 123], pane = [84, 88, 92], door = [77, 77, 77], vent = [92, 92, 92], white = [220, 222, 222], frame = [12, 12, 12]}
-bogies = {at = [-17, 23], long = 4, paint = "frame", hub = "frame", open = true}
+bogies = {at = [-17, 23], long = 4, open = true}
 
 [Pioneer_Zephyr_Car.body]
 low = 2
@@ -172,18 +170,17 @@ high = 11.6
 arch = 2
 paint = "wall"
 roof = "roof"
-stripe_low = {paint = "light", low = 2, high = 3}
+stripe_low = {paint = "light", high = 3}
 stripe = {paint = "blue", low = 7, high = 9}
-windows = {n = 8, from = -17, to = 15, wide = 3, low = 8, high = 10, paint = "pane"}
-doors = {at = [19.6], wide = 4, low = 4, high = 10, paint = "door"}
+windows = {n = 8, from = -17, to = 15, wide = 3, low = 8, paint = "pane"}
+doors = {at = [19.6], wide = 4, low = 4}
 vents = {n = 4, from = -15, to = 20, long = 2, wide = 1.6, high = 0.4, paint = "vent"}
-screen = {wide = 8, low = 2, high = 7, paint = "door"}
+screen = {wide = 8, high = 7}
 
 [Pioneer_Zephyr_Tail]
 like = "Pioneer_Zephyr_Car"
 from = -19
 bogies.at = [-11, 22]
-bogies.open = true
 body.tail = [[4, 1, 1], [1.4, 0.88, 0.94], [0, 0.6, 0.88]]
 body.windows.n = 7
 body.windows.from = -13
@@ -197,8 +194,8 @@ bogies.long = 6
 body.nose = [[7, 1, 1], [3, 0.94, 0.9], [0, 0.7, 0.3]]
 body.windows = {n = 1, from = 14, to = 19, wide = 4}
 body.doors = {at = [-10, 7], low = 3, high = 9}
-body.stripe_nose = {paint = "white", from = 21, to = 25, low = 9, high = 12}
-body.stripe_chin = {paint = "white", from = 23.6, to = 25, low = 2, high = 5}
+body.stripe_nose = {paint = "white", from = 21, low = 9}
+body.stripe_chin = {paint = "white", from = 23.6, high = 5}
 body.vents = {n = 3, from = -14, to = 4}
 body.screen.ends = "tail"
 body.lamps = {low = 4, apart = 1.4, front = "white"}
@@ -219,11 +216,11 @@ high = 11.6
 arch = 1
 paint = "wall"
 roof = "roof"
-stripe = {paint = "blue", low = 5, high = 11}
-windows = {at = [-13, -5, 3, 11], wide = 4, low = 7, high = 9, paint = "pane"}
-doors = {at = [19.4], wide = 4, low = 3, high = 11, paint = "pane"}
-screen = {wide = 9.6, low = 2, high = 9, paint = "pale"}
-screen_door = {wide = 6, low = 2, high = 7.6, paint = "dark"}
+stripe = {paint = "blue", low = 5}
+windows = {at = [-13, -5, 3, 11], wide = 4, low = 7, high = 9}
+doors = {at = [19.4], wide = 4, low = 3}
+screen = {wide = 9.6, high = 9, paint = "pale"}
+screen_door = {wide = 6, high = 7.6, paint = "dark"}
 
 [VT105_Tail_Addon]
 like = "VT105_Car_Addon"
@@ -238,12 +235,12 @@ paints.light = "blue 3"
 paints.pale = "blue 5"
 body.nose = [[14, 1, 1], [11, 0.98, 0.76], [2, 0.8, 0.46], [0, 0.6, 0.3]]
 body.stripe.to = 14
-body.stripe_nose = {paint = "blue", from = 14, to = 25.6, low = [5, 3], high = 7}
-body.stripe_top = {paint = "light", from = 14, to = 25.6, low = 7, high = 11}
+body.stripe_nose = {paint = "blue", from = 14, low = [5, 3], high = 7}
+body.stripe_top = {paint = "light", from = 14, low = 7}
 body.windows.at = [-14, -7]
 body.doors = {at = [-1, 7], wide = 6, low = 5, high = 10, paint = "dark"}
-body.hood = {paint = "pale", from = 14, to = 25.6}
-body.hood_blue = {paint = "blue", from = 17, to = 25.6, share = 0.3}
+body.hood = {paint = "pale", from = 14}
+body.hood_blue = {from = 17, share = 0.3}
 body.hood_pane = {paint = "dark", from = 11.6, to = 14.6, share = 0.94}
 body.screen.ends = "tail"
 body.screen_door.ends = "tail"
@@ -255,7 +252,7 @@ from = -21
 to = 21.6
 wide = 11
 paints = {wall = [92, 127, 84], roof = [118, 163, 108], light = [130, 180, 119], red = [142, 46, 38], line = [122, 70, 54], pane = [60, 66, 66], dark = [55, 76, 50], black = [8, 8, 8]}
-bogies = {at = [-15, 15], long = 8, paint = "black", hub = "black"}
+bogies = {at = [-15, 15], long = 8, hub = "black"}
 
 [RVg-Pioneer_Alladin_waggon.body]
 low = 1.4
@@ -269,15 +266,15 @@ stripe_top = {paint = "red", low = 9, high = 10}
 windows = {n = 8, from = -19, to = 18, wide = 3, low = 7, high = 9, paint = "pane"}
 doors = {at = [-6], wide = 3, low = 3, high = 9, paint = "dark"}
 hood = {paint = "light", share = 0.5}
-gangway = {wide = 9, low = 3, high = 8.6, long = 2, paint = "black", door = "dark"}
+gangway = {wide = 9, low = 3, high = 8.6, long = 2, door = "dark"}
 coupling = {wide = 3, low = 1, high = 3, long = 4}
 
 [RVg-Pioneer_Alladin_supply]
 like = "RVg-Pioneer_Alladin_waggon"
 paints.pipe = [95, 95, 95]
-body.windows = {at = [-18, -11.4, -5, 1, 8.6, 13], n = false}
+body.windows = {at = [-18, -11.4, -5, 1, 8.6, 13]}
 body.doors.at = [-9, 11]
-body.hood_pipe = {paint = "pipe", from = -9, to = 3, share = 0.12}
+body.hood_pipe = {from = -9, to = 3, share = 0.12}
 
 [RVg-Pioneer_Alladin]
 like = "RVg-Pioneer_Alladin_waggon"
@@ -288,10 +285,10 @@ body.windows = {n = 7, to = 17}
 body.vents = {at = [-15.4], long = 13, wide = 7, high = 1.6, paint = "box"}
 body.vents_top = {at = [9], long = 5, wide = 4, high = 0.8, paint = "light"}
 body.pole = {at = -20, to = -37, top = 21, paint = "box"}
-body.stripe_nose = {paint = "red", from = 18.6, to = 21.6, low = 7, high = 10}
+body.stripe_nose = {paint = "red", from = 18.6, low = 7}
 body.gangway.ends = "tail"
 body.coupling.ends = "tail"
-body.screen_pane = {ends = "nose", wide = 6, low = 6.6, high = 9, paint = "pane"}
+body.screen_pane = {ends = "nose", wide = 6, low = 6.6, high = 9}
 body.lamps = {low = 10, apart = 1.4, front = "white"}
 apron = {from = 12, to = 23, wide = 10, low = 1, high = 5, paint = "red", nose = [4, 0.6, 0.8], stripe = {paint = "wall", low = 3, high = 4}}
 
@@ -311,7 +308,7 @@ wide = 11
 paints = {wall = [62, 64, 64], roof = [76, 77, 77], orange = [196, 109, 22], red = [140, 22, 20], line = [88, 90, 90], silver = [200, 204, 204], black = [28, 28, 28], frame = [34, 34, 34], steel = [128, 130, 130]}
 wheels_drive = {at = [-9, -2, 5, 12], high = 5, tyre = "steel", hub = "frame"}
 wheels = {at = [-20, -15.6, 19, 23], high = 3, tyre = "frame", hub = "steel"}
-frame = {from = -23, to = 25, wide = 7, low = 2, high = 4, paint = "frame"}
+frame = {from = -23, to = 25, wide = 7, low = 2, high = 4}
 
 [RVg_Daylight.body]
 low = 4
@@ -320,13 +317,13 @@ arch = 1
 nose = [2, 0.8, 0.86]
 paint = "wall"
 roof = "roof"
-stripe = {paint = "orange", low = 4, high = 7}
-stripe_line = {paint = "line", low = 7, high = 8}
-stripe_red = {paint = "red", low = 8, high = 9}
+stripe = {paint = "orange", high = 7}
+stripe_line = {low = 7, high = 8}
+stripe_red = {low = 8, high = 9}
 doors = {at = [-19], wide = 4, low = 8, high = 11, paint = "black"}
 hood = {n = 9, from = -20, to = 14, wide = 0.8, share = 0.9, paint = "wall"}
 vents = {at = [21], long = 6, wide = 5, high = 1.6, paint = "black"}
-screen = {ends = "tail", wide = 8, low = 4, high = 10, paint = "black"}
+screen = {ends = "tail", wide = 8, high = 10, paint = "black"}
 screen_front = {ends = "nose", wide = 7, low = 6, high = 11, paint = "silver"}
 lamps = {low = 9, apart = 0, front = "white"}
 
@@ -354,15 +351,14 @@ pilot = false
 low = 3
 nose = false
 tail = [2, 0.88, 0.9]
-arch = 1
 stripe = {low = 5, high = 8}
-stripe_low = {paint = "red", low = 3, high = 5}
+stripe_low = {paint = "red", high = 5}
 stripe_red = {low = 9, high = 10}
 stripe_line = {low = 8, high = 9}
 doors = false
 hood = {paint = "coal", from = 1, to = 19, n = 1, wide = 18, share = 0.8}
 vents = {at = [-3], long = 2, wide = 6, high = 0.8}
-screen = {ends = "nose", low = 3}
+screen = {ends = "nose"}
 screen_front = false
 lamps = false
 
@@ -379,16 +375,14 @@ long = 10
 [RVg_Daylight_waggon.body]
 from = -23
 to = 23
-wide = 11
 low = 1
 high = 11
 paint = "red"
 roof = "roof"
 eaves = 9
-skirt = false
-stripe_frame = {paint = "frame", low = 1, high = 3}
-stripe_cream = {paint = "cream", low = 4, high = 5}
-stripe_orange = {paint = "orange", low = 5, high = 6}
+stripe_frame = {high = 3}
+stripe_cream = {low = 4, high = 5}
+stripe_orange = {low = 5, high = 6}
 windows = {n = 9, from = -19, to = 19, wide = 2.6, low = 6, high = 9, paint = "pane"}
 gangway = {wide = 9, low = 3.4, high = 10.8, paint = "frame", door = "pane"}
 
@@ -426,22 +420,22 @@ arch = 1.5
 nose = [[10, 1, 1], [5, 0.96, 0.92], [1.6, 0.8, 0.78], [0, 0.6, 0.6]]
 paint = "wall"
 roof = "roof"
-stripe_sill = {paint = "sill", low = 2, high = 4}
+stripe_sill = {high = 4}
 stripe = {paint = "blue", low = 4, high = 6}
-stripe_eaves = {paint = "eaves", low = 10, high = 12}
+stripe_eaves = {low = 10}
 stripe_top = {paint = "wall", low = 6, high = 10}
 windows = {n = 10, from = -20, to = 10, wide = 2.2, low = 7, high = 10, paint = "pane"}
 stripe_nose = {paint = "blue", from = 17, to = 23, low = 4, high = 10}
 vents = {n = 6, from = -20, to = 10, long = 4, wide = 1, high = 0.4, paint = "eaves"}
 gangway = {ends = "tail", wide = 9, low = 3.4, high = 10.8, paint = "dark", door = "end"}
-screen_pane = {ends = "nose", wide = 7, low = 7, high = 9, paint = "pane"}
+screen_pane = {ends = "nose", wide = 7, low = 7, high = 9}
 lamps = {low = 4, apart = 5, front = "white"}
 
 ["RVg_Flying_Berliner_(tail)"]
 like = "RVg_Flying_Berliner_(front)"
 turned = true
 to = 24
-body.lamps = {low = 4, apart = 5, front = false, back = "red"}
+body.lamps = {front = false, back = "red"}
 
 # --- The Hiawatha -------------------------------------------------------------
 
@@ -459,21 +453,21 @@ high = 11.2
 arch = 1.5
 paint = "wall"
 roof = "roof"
-stripe_sill = {paint = "brown", low = 1, high = 4}
-stripe_eaves = {paint = "eaves", low = 9, high = 11}
+stripe_sill = {paint = "brown", high = 4}
+stripe_eaves = {low = 9}
 windows = {n = 11, from = -20.6, to = 19.6, wide = 2.4, low = 6, high = 9, paint = "pane"}
 stripe_mark = {paint = "dark", from = -3, to = 1, low = 5, high = 6}
 gangway = {wide = 9, low = 3.4, high = 10.8, paint = "frame", door = "brown"}
 
 [RVg_Hiawatha_post]
 like = "RVg_Hiawatha_waggon"
-body.windows = {at = [-14, -11, 5, 8, 19], n = false}
+body.windows = {at = [-14, -11, 5, 8, 19]}
 body.doors = {at = [-2], wide = 5, low = 4, high = 9, paint = "brown"}
 
 [RVg_Hiawatha_dome]
 like = "RVg_Hiawatha_waggon"
 paints.glass = [112, 116, 118]
-body.windows = {at = [-19, -15.4, -9, -5.4, -1.4, 2, 12, 15.4, 19], n = false}
+body.windows = {at = [-19, -15.4, -9, -5.4, -1.4, 2, 12, 15.4, 19]}
 
 [RVg_Hiawatha_dome.dome]
 from = -9
@@ -484,7 +478,7 @@ high = 14
 arch = 1.2
 paint = "roof"
 ends = [2, 0.9, 0.5]
-windows = {n = 5, from = -7, to = 6, wide = 2, low = 11.4, high = 13, paint = "glass"}
+windows = {n = 5, from = -7, to = 6, wide = 2, low = 11.4}
 hood = {n = 5, from = -7, to = 6, wide = 2, share = 0.8, paint = "glass"}
 
 [RVg_Hiawatha_end]
@@ -495,7 +489,7 @@ body.tail = [2, 0.86, 0.94]
 body.windows.n = 9
 body.stripe_mark = {paint = "pale", from = -14, to = 14, low = 4, high = 5}
 body.gangway.ends = "nose"
-body.screen_glass = {ends = "tail", wide = 7, low = 5, high = 9, paint = "glass"}
+body.screen_glass = {ends = "tail", wide = 7, low = 5, high = 9}
 body.lamps = {low = 3, apart = 7, back = "red"}
 
 [RVg_Hiawatha_tender]
@@ -507,9 +501,9 @@ bogies = {at = [-12, 9], long = 13}
 chest = false
 body.low = 3
 body.high = 12.6
-body.stripe_eaves = {paint = "grey", low = 11, high = 12}
+body.stripe_eaves = {paint = "grey", low = 11}
 body.stripe_mark = {paint = "pale", from = -14, to = 12, low = 10, high = 11}
-body.stripe_sill = {low = 3, high = 5}
+body.stripe_sill = {high = 5}
 body.windows = false
 body.doors = {at = [-2], wide = 4, low = 6, high = 10, paint = "brown"}
 body.hood = {paint = "hatch", at = [2], wide = 1.4}
@@ -522,7 +516,7 @@ paints = {wall = [196, 106, 16], roof = [56, 57, 57], silver = [134, 136, 135], 
 wheels_drive = {at = [-9, -3, 3, 9], high = 5, tyre = "steel", hub = "frame"}
 wheels = {at = [-22, -18, -14, 14], high = 3, tyre = "steel", hub = "frame"}
 rods = {from = -10, to = 10, wide = 10.8, low = 1.6, high = 2.6, paint = "silver"}
-frame = {from = -24, to = 20, wide = 9, low = 2, high = 5, paint = "frame"}
+frame = {from = -24, to = 20, wide = 9, low = 2, high = 5}
 
 [RVg_Hiawatha.body]
 low = 4
@@ -531,13 +525,13 @@ arch = 1
 nose = [[4, 1, 1], [1, 0.8, 0.86], [0, 0.6, 0.6]]
 paint = "silver"
 roof = "roof"
-stripe_light = {paint = "light", low = 9.4, high = 11}
-stripe_cab = {paint = "brown", from = -26, to = -16, low = 4, high = 12}
-stripe = {paint = "wall", from = -23, to = 21, low = 4, high = 7}
+stripe_light = {low = 9.4}
+stripe_cab = {paint = "brown", to = -16}
+stripe = {paint = "wall", from = -23, high = 7}
 doors = {at = [-20], wide = 5, low = 8, high = 10.4, paint = "dark"}
 hood = {n = 4, from = -14, to = 14, wide = 1, share = 0.4, paint = "dark"}
 vents = {at = [18], long = 2, wide = 3, high = 1, paint = "dark"}
-screen = {ends = "tail", wide = 9, low = 4, high = 10, paint = "dark"}
+screen = {ends = "tail", wide = 9, high = 10, paint = "dark"}
 lamps = {low = 8, apart = 0, front = "white"}
 
 [RVg_Hiawatha.pilot]
@@ -566,11 +560,11 @@ paint = "wall"
 roof = "roof"
 stripe_low = {paint = "blue", low = 3, high = 4}
 stripe = {paint = "blue", low = 5, high = 6}
-stripe_eaves = {paint = "blue", low = 10, high = 11}
-windows = {n = 6, from = -11, to = 18, wide = 4, low = 6, high = 10, paint = "pane"}
+stripe_eaves = {paint = "blue", low = 10}
+windows = {n = 6, from = -11, to = 18, wide = 4, low = 6, high = 10}
 doors = {at = [-13.6, 21], wide = 4, low = 3, high = 10, paint = "eaves"}
 vents = {at = [-3, 11], long = 4, wide = 4, high = 0.4, paint = "vent"}
-screen = {wide = 10, low = 2, high = 4, paint = "frame"}
+screen = {wide = 10, high = 4, paint = "frame"}
 screen_pane = {wide = 9, low = 6, high = 9, paint = "light"}
 coupling = {wide = 3, low = 3, high = 5, long = 1.5}
 lamps = {low = 3, apart = 8, back = "red"}
@@ -578,7 +572,7 @@ lamps = {low = 3, apart = 8, back = "red"}
 [Silver_City_Comet_Post_Car]
 like = "Silver_City_Comet_Car"
 paints.wall = [100, 104, 108]
-body.windows = {at = [10, 16], n = false, low = 7}
+body.windows = {at = [10, 16], low = 7}
 body.stripe_top = {paint = "blue", low = 8, high = 10}
 body.vents = false
 
@@ -587,11 +581,11 @@ like = "Silver_City_Comet_Car"
 to = 25.6
 paints.vent = [60, 60, 60]
 body.nose = [2.4, 0.85, 0.94]
-body.windows = {at = [-1, 6, 15], n = false, low = 8, wide = 3.6}
+body.windows = {at = [-1, 6, 15], low = 8, wide = 3.6}
 body.doors = {at = [-9.6, 19.6], wide = 3, paint = "frame"}
-body.vents = {n = 4, from = -16, to = 23, long = 1.6, wide = 7, high = 0.8}
-body.screen_pane = {low = 7, high = 9, paint = "pane"}
-body.screen_door = {ends = "tail", wide = 4, low = 2, high = 6, paint = "frame"}
+body.vents = {long = 1.6, wide = 7, high = 0.8}
+body.screen_pane = {low = 7, paint = "pane"}
+body.screen_door = {ends = "tail", wide = 4, high = 6, paint = "frame"}
 body.lamps.front = "white"
 pilot = {from = 24, to = 28, wide = 9, low = 1, high = 3, paint = "light", nose = [3, 0.6, 0.6]}
 
@@ -613,7 +607,7 @@ roof = "roof"
 stripe_sill = {paint = "brown", low = 1, high = 2}
 stripe_rail = {paint = "wall", low = 4, high = 5}
 stripe_eaves = {paint = "brown", low = 9, high = 10}
-stripe_pane = {paint = "pane", low = 5, high = 8}
+stripe_pane = {low = 5, high = 8}
 ribs = {n = 15, from = -20, to = 20, wide = 1.4, low = 5, high = 8, paint = "post"}
 windows = {n = 8, from = -17, to = 17, wide = 1.4, low = 8, high = 9, paint = "gold"}
 doors = {at = [0], wide = 7, low = 2, high = 4, paint = "gold"}
@@ -633,8 +627,8 @@ paint = "ridge"
 [Western_Observation]
 like = "Western_Passenger_Car"
 paints.shade = [99, 64, 10]
-body.stripe_porch = {paint = "gold", from = -21, to = -13, low = 2, high = 9}
-body.ribs_porch = {n = 4, from = -21, to = -13, wide = 1, low = 5, high = 8, paint = "shade"}
+body.stripe_porch = {paint = "gold", to = -13, low = 2, high = 9}
+body.ribs_porch = {n = 4, to = -13, wide = 1, low = 5, high = 8, paint = "shade"}
 body.screen.ends = "nose"
 body.screen_door.ends = "nose"
 body.screen_porch = {ends = "tail", wide = 9, low = 2, high = 5, paint = "gold"}

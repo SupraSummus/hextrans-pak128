@@ -16,14 +16,14 @@ paint = "wall"
 roof = "roof"
 nose = [1.6, 0.94, 0.5]
 tail = [1, 0.94, 0.8]
-stripe_belt = {paint = "belt", low = 6, high = 7}
-stripe_sill = {paint = "sill", low = 1, high = 3}
+stripe_belt = {low = 6, high = 7}
+stripe_sill = {high = 3}
 windows = {n = 7, from = -21, to = 20, wide = 5, low = 7, high = 11}
 windows_end = {at = [-22.5, 22], wide = 1, low = 7, high = 11}
 doors = {at = [-18.5, -0.5, 17.5], wide = 5, low = 3, high = 11, side = "right", paint = "door", pane = "glass"}
 screen = {wide = 9, low = 7, high = 11, post = "wall"}
 screen_sign = {ends = "nose", wide = 4, low = 11.2, high = 12.2, paint = "black"}
-screen_bumper = {wide = 7, low = 1, high = 2, paint = "bumper"}
+screen_bumper = {wide = 7, high = 2}
 lamps = {low = 2.6, apart = 9, front = "yellow", back = "red"}
 vents = {at = [-1], long = 6, wide = 6, high = 0.4, paint = "gear"}
 pole = {at = 1, to = -27, top = 26.5, apart = 3, paint = "black", tip = "tip"}
@@ -32,7 +32,7 @@ pole = {at = 1, to = -27, top = 26.5, apart = 3, paint = "black", tip = "tip"}
 like = "skoda_12_tr_128"
 paints = {wall = "blue 5", belt = "gold 3", sill = "gold 3", grille = [128, 0, 0]}
 body.doors.at = [-18.5, 17.5]
-body.screen_grille = {ends = "nose", wide = 5, low = 2, high = 4, paint = "grille"}
+body.screen_grille = {ends = "nose", wide = 5, low = 2, high = 4}
 
 [skoda_8_tr_128]
 like = "skoda_12_tr_128"
@@ -42,7 +42,7 @@ body.stripe_sill = {to = 12, high = 4}
 
 [skoda_11_tr_128]
 like = "skoda_12_tr_128"
-paints = {roof = [192, 192, 192], belt = "gold 5", door = "gold 4", sill = false, bumper = [12, 12, 12]}
+paints = {roof = [192, 192, 192], belt = "gold 5", door = "gold 4", bumper = [12, 12, 12]}
 wheels.at = [-12, 12]
 
 [skoda_11_tr_128.body]
@@ -52,7 +52,7 @@ stripe_belt = {low = 3, high = 6}
 stripe_sill = false
 windows = {from = -22, to = 19}
 windows_end = {at = [-24, 21]}
-windows_sky = {n = 5, from = -18, to = 14, wide = 5, low = 11.6, high = 12.4}
+windows_sky = {n = 5, from = -18, to = 14, wide = 5, low = 11.6}
 doors.at = [-19, -1, 17]
 screen_sign = false
 pole = {at = -2.5, to = -30.5}
@@ -69,20 +69,20 @@ to = 22
 stripe_front = {paint = "belt", from = 20.6, to = 21.2}
 screen_sign = false
 hood = {paint = "pod", from = -24, to = 15, share = 0.7}
-hood_gear = {paint = "gear", from = -6, to = 14, share = 0.3}
+hood_gear = {from = -6, to = 14, share = 0.3}
 windows_end = {at = [-23, 21.5]}
 vents = false
 pole = {at = -3.5, to = -26.5, top = 24.5}
 
 [skoda_10_tr_128]
 like = "skoda_12_tr_128"
-paints = {wall = "blue 3", belt = "gold 4", door = "gold 5", sill = false, bellows = [104, 104, 104]}
+paints = {wall = "blue 3", door = "gold 5", bellows = [104, 104, 104]}
 wheels.at = [-17, 8]
 
 [skoda_10_tr_128.body]
 from = -20
 to = 19
-stripe_belt = {low = 6, high = 99}
+stripe_belt = {high = 99}
 stripe_sill = false
 windows = {n = 6, from = -19, to = 16}
 windows_end = {at = [18]}
@@ -97,14 +97,14 @@ pole = false
 
 [skoda_10_tr_rear_128]
 like = "skoda_12_tr_128"
-paints = {wall = "blue 3", belt = "gold 4", door = "gold 5", sill = false, bellows = [104, 104, 104]}
+paints = {wall = "blue 3", door = "gold 5", bellows = [104, 104, 104]}
 wheels.at = [3]
 
 [skoda_10_tr_rear_128.body]
 from = -8
 to = 19
 nose = false
-stripe_belt = {low = 6, high = 99}
+stripe_belt = {high = 99}
 stripe_sill = false
 windows = {n = 4, from = -5, to = 18}
 windows_end = {at = [-6.5]}
@@ -128,7 +128,7 @@ from = -21
 to = 17
 high = 13.4
 stripe_belt = {low = 7, high = 11}
-stripe_sill = {paint = "belt", low = 1, high = 3}
+stripe_sill = {paint = "belt", high = 3}
 windows = {from = -20, to = 15}
 windows_end = {at = [16.5]}
 doors = {at = [-5.5, 12.5], paint = "glass", pane = false}
@@ -145,7 +145,7 @@ wheels.at = [5]
 to = 20
 high = 13.4
 stripe_belt = {low = 7, high = 11}
-stripe_sill = {paint = "belt", low = 1, high = 3}
+stripe_sill = {paint = "belt", high = 3}
 windows = {from = -4, to = 19}
 windows_end = {at = [-6], wide = 2}
 doors = {at = [-1.5, 16.5], paint = "glass", pane = false}
@@ -191,7 +191,7 @@ from = -25
 to = 24
 nose = [1, 0.96, 0.6]
 stripe_belt = {low = 3, high = 5}
-stripe_eaves = {paint = "belt", low = 11, high = 12}
+stripe_eaves = {paint = "belt", low = 11}
 windows = {n = 1, from = -23, to = 21.6, wide = 44.6, low = 6, high = 10}
 ribs = {n = 6, from = -17.6, to = 16.2, wide = 1, low = 6, high = 10, paint = "sill"}
 windows_end = false
@@ -218,7 +218,7 @@ doors.at = [-18.5, 0.5, 20.5]
 doors_middle.at = [-18.5, 0.5, 20.5]
 screen.ends = "nose"
 screen_sign.ends = "nose"
-screen_text = {ends = "nose", wide = 5, low = 11, high = 12, paint = "text"}
+screen_text = {ends = "nose", wide = 5, low = 11, high = 12}
 gangway = {ends = "tail", long = 2, wide = 10.6, low = 1, high = 12.6, paint = "bellows", folds = 5}
 lamps.back = false
 vents = false
@@ -278,7 +278,6 @@ wheels.at = [-15, 12]
 
 [skoda_24_tr_128.body]
 from = -28
-to = 23
 nose = [2, 0.94, 0.6]
 stripe_belt = {from = -25, low = 5, high = 11}
 stripe_sill = {high = 5}
@@ -287,8 +286,8 @@ windows_end = false
 doors = {at = [-21.5, -1.5, 18.5], wide = 7, low = 2, paint = "belt"}
 screen = {low = 5, post = false}
 screen_sign = false
-screen_text = {ends = "nose", wide = 6, low = 9.4, high = 10.6, paint = "text"}
-screen_bumper = {wide = 6, low = 1, high = 2, paint = "belt"}
+screen_text = {ends = "nose", wide = 6, low = 9.4, high = 10.6}
+screen_bumper = {wide = 6, paint = "belt"}
 vents = {at = [-6], long = 38, wide = 8, high = 1.4, paint = "pod"}
 pole = {at = -5, to = -29.5, top = 25.5}
 
@@ -300,7 +299,6 @@ wheels.at = [-18, 9]
 [skoda_25_tr_128.body]
 from = -21
 to = 20
-stripe_belt.from = -21
 windows = {n = 6, from = -20, to = 18}
 doors.at = [-4.5, 15.5]
 screen.ends = "nose"
@@ -343,7 +341,7 @@ nose = [1, 0.96, 0.7]
 stripe_belt = {low = 1, high = 5}
 stripe_sill = {high = 2}
 ribs = {at = [-14, 13], wide = 8, low = 2, high = 5, paint = "arch"}
-ribs_wheel = {at = [-14, 13], wide = 6, low = 1, high = 4, paint = "sill"}
+ribs_wheel = {at = [-14, 13], wide = 6, high = 4, paint = "sill"}
 windows = {from = -24, to = 17, low = 6, high = 10}
 windows_end = {at = [18.6], low = 6, high = 10}
 doors = {at = [-21.5, -3.5, 14.5], low = 2, high = 10, pane = "pane"}
@@ -354,7 +352,7 @@ pole = {at = -6.5, to = -26.5, top = 21.8}
 
 [skoda_sanos_200_tr_128]
 like = "skoda_sanos_115_tr_128"
-paints = {wall = "blue 2", belt = "gold 5", door = [132, 132, 132], sill = false, arch = false, bellows = [90, 90, 90]}
+paints = {wall = "blue 2", belt = "gold 5", door = [132, 132, 132], bellows = [90, 90, 90]}
 wheels.at = [-16, 7]
 
 [skoda_sanos_200_tr_128.body]
@@ -376,7 +374,7 @@ pole = false
 
 [skoda_sanos_200_tr_rear_128]
 like = "skoda_sanos_115_tr_128"
-paints = {wall = "blue 2", belt = "gold 5", door = [132, 132, 132], sill = false, arch = false, bellows = [90, 90, 90]}
+paints = {wall = "blue 2", belt = "gold 5", door = [132, 132, 132], bellows = [90, 90, 90]}
 wheels.at = [4]
 
 [skoda_sanos_200_tr_rear_128.body]
@@ -387,7 +385,7 @@ stripe_belt = {low = 5, high = 11}
 stripe_sill = false
 ribs = false
 ribs_wheel = false
-windows = {n = 4, from = -6, to = 17}
+windows = {n = 4, from = -6}
 windows_end = false
 doors.at = [-3.5, 13]
 screen.ends = "tail"
@@ -401,7 +399,7 @@ pole = {at = 11.5, to = -8.5}
 
 [TATRA_86_T_128]
 like = "skoda_12_tr_128"
-paints = {wall = [242, 242, 242], roof = [242, 242, 242], belt = "gold 4", sill = "blue 1", door = "blue 3", tip = false, bumper = false, gear = [194, 194, 194]}
+paints = {wall = [242, 242, 242], roof = [242, 242, 242], sill = "blue 1", door = "blue 3", gear = [194, 194, 194]}
 wheels = {at = [-22.5, -16.5, 11.5], high = 5}
 
 [TATRA_86_T_128.body]
@@ -431,7 +429,7 @@ windows = {n = 9, from = -26, to = 16, wide = 3.8}
 windows_end = {at = [-27.5, 17.5], wide = 1}
 doors = {at = [-24.5, 4.5], wide = 3, high = 10}
 screen_sign = {ends = "nose", wide = 5, low = 11.2, high = 12.2, paint = "black"}
-vents = {at = [2], long = 8, high = 1}
+vents = {long = 8, high = 1}
 pole = {at = 3, to = -23.5}
 
 [skoda_1_tr_128]
@@ -441,7 +439,6 @@ wheels = {at = [-18, -13, 12], high = 4}
 
 [skoda_1_tr_128.body]
 from = -30
-to = 19
 high = 13
 arch = 2
 nose = [[3, 1, 1], [1, 0.92, 0.8], [0, 0.8, 0.5]]
@@ -461,9 +458,9 @@ wheels.at = [-14.5, -8.5, 11.5]
 from = -27
 to = 21
 stripe_belt = {low = 7, high = 8}
-stripe_sill = {to = 13, low = 1, high = 5}
+stripe_sill = {to = 13, high = 5}
 windows = {n = 5, from = -21, to = 13, wide = 6, low = 9, high = 12}
-windows_end = {at = [-24, 15.5, 18.5], wide = 3, low = 9, high = 12}
+windows_end = {at = [-24, 15.5, 18.5], low = 9, high = 12}
 doors = {at = [-21.5, 4.5], wide = 7, low = 2, high = 11, pane = "pane"}
 doors_front = {at = [16.5], wide = 3, low = 2, high = 11, side = "right", paint = "door"}
 screen = {low = 9, high = 12}

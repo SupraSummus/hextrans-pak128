@@ -22,7 +22,7 @@ plinth = 8
 timber = {paint = "timber", low = 18, apart = 6, rows = 11, brace = 3}
 windows = {faces = [5, 10, 20, 25], sides = 3, wide = 3, low = 3, high = 8, lit = 0.3}
 stripe = {low = -8, high = 10, paint = "stone", floors = "ground"}
-roof = {kind = "gable", along = "deep", high = 22, eaves = 2, laid = "tiles"}
+roof = {along = "deep", high = 22, eaves = 2, laid = "tiles"}
 
 [COM_03_21.house]
 at = [15, -5]
@@ -35,7 +35,7 @@ timber = {paint = "timber", low = 17, apart = 6, rows = 11, brace = 3}
 windows = {faces = [5, 10, 18, 23], sides = 3, wide = 3, low = 3, high = 8, lit = 0.3}
 stripe = {low = -6, high = 11, paint = "stone", floors = "ground"}
 shop = {sides = ["front"], high = 14, paint = "iron"}
-roof = {kind = "gable", along = "deep", high = 26, eaves = 2, laid = "tiles"}
+roof = {along = "deep", high = 26, eaves = 2, laid = "tiles"}
 chimney = {at = [-6, -4], wide = 4, high = 30, paint = "stone"}
 
 [COM_03_28]
@@ -77,13 +77,12 @@ storeys = 7
 storey = 12.5
 windows = {faces = 10, sides = 5, wide = 2.5, low = 3, high = 10, arch = true, reveal = "black"}
 stripe = {paint = "white", low = 0, high = 1, floors = "upper"}
-windows_ground = {front = 10, wide = 4, low = 0, high = 9, paint = "white", rim = "wall", floors = "ground"}
+windows_ground = {front = 10, low = 0, high = 9, paint = "white", rim = "wall", floors = "ground"}
 stain = {}
 roof = {kind = "mansard", high = 9, eaves = 0.5}
 chimney = {at = [14, -12], wide = 8, deep = 6, high = 14, paint = "white"}
 
 [COM_03_28.stair]
-kind = "body"
 at = [-1, 14]
 wide = 7
 deep = 5

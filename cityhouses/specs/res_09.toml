@@ -5,7 +5,6 @@ house = {storeys = 7, high = 107}
 
 [RES_09_38]
 like = "RES_05_56"
-views = 4
 paints = {wall = [160, 160, 165], pale_grey = [175, 125, 105]}
 house = {at = [-18, -8], storeys = 5, balconies = {paint = "wall", apart = false}}
 tower = {at = [18, 8], balconies = {paint = "rail", apart = 2}}
@@ -15,7 +14,6 @@ step = {at = [-18, 14]}
 
 [RES_09_45]
 like = "RES_08_45"
-views = 4
 glasshouse = false
 pool = false
 palm = {at = [[29, -18], [18, -25]], high = 33, on = "terrace_fourth"}
@@ -34,7 +32,6 @@ on = "terrace_fourth"
 [RES_09_45.post]
 at = [[-19, -27], [9, -27], [-19, -7], [9, -7]]
 wide = 1
-deep = 1
 high = 15
 on = "terrace_fourth"
 paint = [190, 175, 205]
@@ -43,12 +40,11 @@ paint = [190, 175, 205]
 like = "terrace_third"
 at = [0, -16]
 deep = 32
-windows = {right = [18, 23], reveal = "black"}
+windows = {right = [18, 23]}
 on = "terrace_third"
 
 [RES_09_47]
 like = "RES_05_56"
-views = 4
 paints = {wall = [160, 160, 165], pale_grey = [175, 125, 105]}
 house = {at = [-18, -8], storeys = 7, balconies = {paint = "wall", apart = false}}
 tower = {at = [18, 8], balconies = {paint = "rail", apart = 2}}
@@ -58,7 +54,6 @@ step = {at = [-18, 14]}
 
 [RES_09_56]
 like = "RES_05_56"
-views = 4
 paints = {wall = [160, 160, 165], pale_grey = [175, 125, 105]}
 house = {at = [-18, -8], balconies = {paint = "wall", apart = false}}
 tower = {at = [18, 8], balconies = {paint = "rail", apart = 2}}

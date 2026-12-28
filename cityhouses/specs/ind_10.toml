@@ -112,7 +112,7 @@ deep = 28
 high = 12
 door = {right = [6]}
 windows = {right = [18], front = 2, rim = "white"}
-roof = {kind = "gable", along = "deep", high = 7, eaves = 3}
+roof = {along = "deep", high = 7, eaves = 3}
 
 [IND_10_04]
 ground = "asphalt"
@@ -188,7 +188,6 @@ high = 14
 paint = "white"
 
 [IND_10_10.tank_small]
-kind = "tank"
 at = [[16, -24], [24, -23]]
 foot = 10
 wide = 6
@@ -344,7 +343,7 @@ deep = 24
 door_gate = false
 door = false
 windows_left = {left = false, right = 2, reveal = "black"}
-windows = {front = [16, 36], right = 2, back = 4, floors = false, reveal = "black"}
+windows = {front = [16, 36], right = 2, back = 4, floors = false}
 roof = {along = "wide", gables = ["right"]}
 
 [IND_10_17]
@@ -380,13 +379,12 @@ high = 41
 deck = "deck"
 timber = {low = 18, apart = 6, rows = 24, paint = "dark"}
 brick = {paint = "dark", share = 0.25}
-windows = {all = 7, wide = 4, low = 32, high = 38}
+windows = {all = 7, low = 32, high = 38}
 windows_arcade = {right = 5, wide = 7, low = 1, high = 15, paint = "pane"}
 windows_low = {faces = 5, left = 5, wide = 5, low = 3, high = 12, reveal = "black"}
 parapet = {paint = "black"}
 
 [IND_10_17.skylight]
-kind = "body"
 at = [7, 0]
 wide = 18
 deep = 15
@@ -446,7 +444,7 @@ wide = 28
 deep = 36
 high = 25
 windows = {sides = 1, wide = 34, low = 0, high = 22, paint = "blue", panes = 6, posts = "wall"}
-door = {front = [5, 13, 21], wide = 5, high = 11, paint = "iron", rim = "white"}
+door = {front = [5, 13, 21], wide = 5, paint = "iron", rim = "white"}
 windows_back = {back = 2, wide = 5, low = 14, high = 21}
 roof = {kind = "shed", side = "right", high = 13, trim = "white"}
 
@@ -466,7 +464,7 @@ paints = {wall = [90, 90, 135], burnt = [70, 70, 110], yellow = [165, 165, 235]}
 
 [IND_10_25]
 ground = "cobbles"
-dish = {at = [[-24, 26], [26, -22]], facing = 45, wide = 6, on = "upper"}
+dish = {at = [[-24, 26], [26, -22]], wide = 6, on = "upper"}
 
 [IND_10_25.paints]
 wall = [135, 135, 155]

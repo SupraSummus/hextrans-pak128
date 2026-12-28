@@ -47,7 +47,6 @@ paint = "rim"
 
 [RES_08_09]
 like = "RES_07_11"
-views = 2
 paints = {wall = [240, 228, 215]}
 
 [RES_08_10]
@@ -104,7 +103,7 @@ tree_low = {at = [[16, -20], [-15.5, -0.5]], high = 14, wide = 12}
 tree_back = {at = [-9, -7], high = 13, wide = 12, paint = "orange"}
 bridge = {at = [22.5, 9.5], paint = "dark_orange", rise = 7, wide = 10, deep = 36, post = "wine"}
 boulder_right = {at = [28, 6], high = 4, paint = "slabs", wide = 11, deep = 5, top = "silver"}
-pond = {kind = "body", round = true, at = [2, -2], wide = 21, high = 3, deck = [45, 115, 160], laid = "water"}
+pond = {round = true, at = [2, -2], wide = 21, high = 3, deck = [45, 115, 160], laid = "water"}
 
 [RES_08_11.paints]
 orange = [215, 165, 10]
@@ -209,7 +208,7 @@ at = [0, 15]
 wide = 52
 storeys = 2
 storey = 13
-windows = {faces = [17, 35], low = 0, floors = "top", reveal = "black"}
+windows = {faces = [17, 35], low = 0, floors = "top"}
 roof = {high = 7}
 ledge = false
 
@@ -236,7 +235,6 @@ ears = 0.45
 
 [RES_08_15]
 like = "RES_07_11"
-views = 2
 paints = {wall = [215, 205, 195]}
 house = {storeys = 2, windows.reveal = "black"}
 
@@ -265,7 +263,7 @@ wide = 31
 deep = 28
 high = 27
 windows = {faces = [7, 25], low = 5, high = 13, rim = "beam"}
-door = {front = 1, paint = "wood", high = 14, rim = "beam"}
+door = {front = 1, high = 14, rim = "beam"}
 windows_sides = {sides = 1, low = 19, high = 25, rim = "beam"}
 windows_front = {front = 1, wide = 1.4, low = 17, high = 26}
 windows_attic = {sides = 2, wide = 1.4, low = 17, high = 35, paint = "beam"}
@@ -300,13 +298,11 @@ paints = {wall = [175, 125, 105], slate = [80, 80, 80], roof = [65, 60, 55]}
 
 [RES_08_19]
 like = "RES_07_11"
-views = 2
 paints = {wall = [230, 218, 205]}
 house = {storeys = 3, windows.reveal = "black"}
 
 [RES_08_20]
 like = "RES_07_11"
-views = 2
 paints = {wall = [240, 228, 215]}
 house = {storeys = 4, windows.reveal = "black"}
 
@@ -352,7 +348,6 @@ roof = {kind = "hip", high = 9, laid = "shingles"}
 
 [RES_08_31]
 like = "RES_05_21"
-views = 2
 paints = {moss = "felt", frame = [165, 170, 180]}
 house = {storeys = 6}
 slab = {foot = 106}
@@ -481,7 +476,6 @@ on = "house"
 
 [RES_08_38]
 like = "RES_05_56"
-views = 4
 paints = {wall = [160, 160, 165], pale_grey = [175, 125, 105]}
 house = {storeys = 5, balconies = {paint = "wall", apart = false}}
 tower = {balconies = {paint = "rail", apart = 2}}
@@ -507,7 +501,6 @@ laid = "water"
 on = "terrace_third"
 
 [RES_08_45.glasshouse]
-kind = "body"
 at = [[-26.5, -12], [26.5, -12]]
 wide = 11
 deep = 38
@@ -526,20 +519,19 @@ storeys = 3
 storey = 15
 plinth = 7
 high = 51
-windows_loggia = {front = [11, 25, 39, 53], wide = 12, low = 4, high = 11, paint = "shade", floors = "upper"}
-windows_curtain = {front = [13, 27, 41, 55], wide = 4, low = 4, high = 11, paint = "tan", floors = "upper"}
-windows_pane = {front = [16, 30, 44, 58], wide = 2.5, low = 4, high = 11, floors = "upper"}
+windows_loggia = {front = [11, 25, 39, 53], wide = 12, high = 11, paint = "shade", floors = "upper"}
+windows_curtain = {front = [13, 27, 41, 55], high = 11, paint = "tan", floors = "upper"}
+windows_pane = {front = [16, 30, 44, 58], wide = 2.5, high = 11, floors = "upper"}
 windows_sill = {front = [11, 25, 39, 53], wide = 12, low = 3, high = 4, paint = "iron", floors = "upper"}
 windows.right = [16, 21, 32, 38, 50, 55]
 windows.left = [9, 14, 26, 32, 43, 48]
 windows.back = 4
-windows.wide = 4
 windows.low = 2
 windows.high = 8
 windows.rim = "slabs"
 windows.reveal = "black"
 windows_ground = {front = [8, 13, 50, 56], low = 2, high = 8, rim = "asphalt", floors = "ground", reveal = "black"}
-door = {faces = 1, wide = 26, low = -7, high = 11, paint = "stone"}
+door = {faces = 1, wide = 26, low = -7, paint = "stone"}
 deck = "tile"
 laid = "flags"
 parapet = {paint = "iron", high = 4}
@@ -550,13 +542,11 @@ wide = 64
 deep = 56
 high = 15
 windows_loggia = {front = [11, 25, 39, 53], wide = 12, low = 0, high = 11, paint = "shade"}
-windows_curtain = {front = [13, 27, 41, 55], wide = 4, low = 0, high = 11, paint = "tan"}
+windows_curtain = {front = [13, 27, 41, 55], low = 0, high = 11, paint = "tan"}
 windows_pane = {front = [16, 30, 44, 58], wide = 2.5, low = 0, high = 11}
 windows.right = [24, 30, 42, 47]
 windows.left = [9, 14, 26, 32]
 windows.back = 4
-windows.wide = 4
-windows.low = 4
 windows.high = 10
 windows.rim = "slabs"
 windows.reveal = "black"
@@ -569,7 +559,7 @@ on = "house"
 like = "terrace"
 at = [0, -8]
 deep = 48
-windows = {right = [16, 22, 34, 39], reveal = "black"}
+windows = {right = [16, 22, 34, 39]}
 on = "terrace"
 
 [RES_08_45.terrace_third]
@@ -579,19 +569,17 @@ deep = 40
 windows_loggia = {front = [18, 46], wide = 24}
 windows_curtain = {front = [13, 41]}
 windows_pane = {front = [23, 51], wide = 14, panes = 5, posts = "iron"}
-windows = {right = [26, 31], left = [9, 14], reveal = "black"}
+windows = {right = [26, 31], left = [9, 14]}
 on = "terrace_second"
 
 [RES_08_47]
 like = "RES_05_56"
-views = 4
 paints = {wall = [160, 160, 165], pale_grey = [175, 125, 105]}
 house = {storeys = 7, balconies = {paint = "wall", apart = false}}
 tower = {balconies = {paint = "rail", apart = 2}}
 
 [RES_08_56]
 like = "RES_05_56"
-views = 4
 paints = {wall = [160, 160, 165], pale_grey = [175, 125, 105]}
 house = {balconies = {paint = "wall", apart = false}}
 tower = {balconies = {paint = "rail", apart = 2}}
