@@ -691,7 +691,7 @@ block_left = {at = [-7, -10], wide = 4, foot = 66, high = 4, paint = "glass"}
 panel_back = {at = [32, -16], wide = 2, deep = 32, high = 5, paint = "ledge"}
 panel_right = {at = [27, -32], wide = 13, deep = 1.5, high = 5, paint = "ledge"}
 lawn = {at = "front right", wide = 24, paint = "moss"}
-tree = {at = [14.5, -14.5], high = 56, wide = 14, paint = "oak"}
+tree = {at = [14.5, -14.5], high = 56, wide = 14, paint = [62, 66, 24]}
 bush = {at = [-7, -35], high = 12}
 
 [RES_02_24.paints]

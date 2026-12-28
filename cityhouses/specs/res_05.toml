@@ -699,8 +699,8 @@ windows.wide = 6
 windows.low = 6
 windows.high = 10
 windows.floors = "ground"
-door = {faces = [24], paint = "grey", wide = 12, high = 12}
-windows_top = {faces = [24], wide = 20, low = 0, high = 2, paint = "grey", floors = "top"}
+door = {faces = [24], paint = "grey", rim = "dark_black", panes = 2, wide = 12, high = 12}
+windows_top = {faces = [24], wide = 20, low = 0, high = 2, paint = "dark_black", floors = "top"}
 windows_sides = {sides = 1, wide = 34, low = 2, high = 15, paint = "brown"}
 windows_square.right = [12, 20, 29, 38]
 windows_square.left = [8, 16, 25, 34]

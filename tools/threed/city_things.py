@@ -743,8 +743,8 @@ def crop(model, fr: Frame, at, z, *, wide, deep, n, paints, high=0.0,
         sheet((s, -q), (s, q), k, True)
 
 
-def cow(model, fr: Frame, at, z, *, paint, facing=0.0):
-    """Brown or black, its head white."""
+def cow(model, fr: Frame, at, z, *, paint, belt=None, facing=0.0):
+    """Brown or black, its head white, with a `belt` of another paint."""
     f = along(fr, *at, facing)
     white = (230, 226, 222)
     for s in (-0.07, 0.07):
@@ -752,6 +752,9 @@ def cow(model, fr: Frame, at, z, *, paint, facing=0.0):
             add_post(model, f, s, p, 0.011, z, z + 0.06, shade(paint, 0.8))
     add_block(model, f, -0.095, 0.085, -0.038, 0.038, z + 0.05, z + 0.135,
               paint, side_shader=speckle_shader(paint))
+    if belt:
+        add_block(model, f, -0.045, 0.035, -0.04, 0.04, z + 0.048, z + 0.137,
+                  belt)
     add_block(model, f, 0.085, 0.135, -0.022, 0.022, z + 0.09, z + 0.145,
               white)
 

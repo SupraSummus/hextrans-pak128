@@ -89,11 +89,11 @@ tree = {paint = false}
 flue = {at = [-4.5, 19], high = 8, on = "house"}
 
 [RES_07_04.paints]
-wall = [165, 160, 145]
+wall = [195, 180, 150]
 tan = [145, 0, 0]
-red = [165, 160, 145]
-pale_grey = [155, 145, 130]
-roof = "asphalt"
+red = [195, 180, 150]
+pale_grey = [125, 108, 88]
+roof = [88, 80, 76]
 dark_red = [170, 0, 0]
 
 [RES_07_04.house]
@@ -101,9 +101,9 @@ at = [-15, -0.5]
 wide = 26
 windows = {right = [7]}
 roof = {laid = "shingles", high = 16}
-brick = {paint = "pale_grey", share = 0.3}
 gable = false
 ledge = false
+stones = {paint = "pale_grey", wide = 4, high = 3}
 
 [RES_07_04.wing]
 at = [14, -12]
@@ -115,9 +115,9 @@ windows_back.high = 18
 windows_back.rim = "frame"
 windows_back.panes = 1
 windows_back.shutters = "dark_red"
-brick = {paint = "pale_grey", share = 0.3}
 gable = false
 ledge = false
+stones = {paint = "pale_grey", wide = 4, high = 3}
 
 [RES_07_05]
 ground = "grass"

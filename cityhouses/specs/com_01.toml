@@ -5,10 +5,14 @@ block = {at = [23.5, -15], wide = 21, deep = 3, foot = 19, high = 16, paint = "s
 panel = {at = [23.5, -12.5], wide = 21, deep = 0.6, foot = 20, high = 15, paint = "yellow"}
 panel_back = {at = [20, -12], wide = 6, deep = 0.6, foot = 28, high = 3, paint = "red"}
 panel_right = {at = [28, -12], wide = 6, deep = 0.6, foot = 23, high = 3, paint = "red"}
-lawn = {at = [16, 17], wide = 26, deep = 20, kerb = "stone"}
-pool = {at = [16, 17], wide = 19, deep = 12, paint = "navy"}
 cypress = {at = [[25.5, -6], [28, -14]], high = 20}
 flue = {at = [[-4, -12], [-4, -11]], high = 26, paint = "post", wide = 1, on = "house"}
+kerb = {round = true, at = [[13, 22], [18, 18], [22, 13]], wide = 20, high = 1, paint = "white", deck = "white"}
+bank = {like = "kerb", wide = 17.5, high = 1.3, paint = "sprout", deck = "sprout"}
+pond = {like = "kerb", wide = 12, high = 1.6, paint = "dark_rust", deck = "navy", laid = "water"}
+tails = {kind = "panel", at = [16, -12], wide = 1.5, deep = 0.6, foot = 28, high = 3, paint = "black"}
+sign = {side = "right", text = "LFS", at = [11.5, -7], low = 11, wide = 15, high = 6, paint = "red"}
+tails_right = {like = "tails", at = [32, -12], foot = 23}
 
 [COM_01_01.paints]
 post = [110, 120, 125]
@@ -21,6 +25,7 @@ frame = [200, 130, 120]
 roof = [95, 60, 50]
 dark_rust = [120, 75, 65]
 glass = [140, 110, 110]
+sprout = [100, 115, 50]
 
 [COM_01_01.house]
 at = [-5, -7]
@@ -29,12 +34,6 @@ deep = 26
 high = 16
 windows = {left = [6], right = [20], faces = [25], wide = 6, low = 3, high = 9, rim = "frame"}
 door = {right = [8], left = [17], paint = "roof", wide = 5, high = 12}
-windows_attic.right = [8, 12, 15, 18]
-windows_attic.left = [8, 11, 14, 18]
-windows_attic.wide = 2
-windows_attic.low = 13
-windows_attic.high = 17
-windows_attic.paint = "red"
 roof = {laid = "shingles", high = 10, paint = "dark_rust"}
 
 [COM_01_05]

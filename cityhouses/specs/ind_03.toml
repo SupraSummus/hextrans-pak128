@@ -26,10 +26,10 @@ paints = {wall = [130, 125, 110], roof = "wood"}
 ground = "grass"
 block = {at = [20.5, -17.5], wide = 5, foot = 34, high = 16, paint = "slate"}
 lawn = {at = "front left", wide = 57, deep = 27, paint = "olive"}
-cow = {at = [-26, 20], facing = 20, paint = "moss"}
-cow_front = {at = [-3, 17.5], facing = 60, paint = "moss"}
-cow_right = {at = [6, 16], facing = 150, paint = "moss"}
-cow_front_right = {at = [20, 18], facing = 80, paint = "moss"}
+cow = {at = [-26, 20], facing = 20, paint = "moss", belt = "white"}
+cow_front = {like = "cow", at = [-3, 17.5], facing = 60}
+cow_right = {like = "cow", at = [6, 16], facing = 150}
+cow_front_right = {like = "cow", at = [20, 18], facing = 80}
 
 [IND_03_15.paints]
 wall = [130, 125, 130]
@@ -38,7 +38,7 @@ slate = [100, 95, 80]
 grass = [115, 130, 40]
 olive = [110, 160, 40]
 dark_rust = [150, 70, 40]
-moss = [60, 50, 50]
+moss = [35, 32, 32]
 
 [IND_03_15.house]
 at = [-1.5, -14]
