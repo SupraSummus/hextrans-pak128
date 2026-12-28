@@ -345,9 +345,9 @@ def parasols(plot: Plot, kind, *, at, paints, **foot):
 def lamps(plot: Plot, kind, *, at, high=15):
     """In the street, `high`."""
     for a, b in plot.spots(at):
-        for r, z0, z1, paint in ((0.5, 0, high, "iron"),
-                                 (1, high, high + 2, "lamp"),
-                                 (1.3, high + 2, high + 3, "iron")):
+        for r, z0, z1, paint in ((0.25, 0, high, "iron"),
+                                 (0.75, high, high + 2, "lamp"),
+                                 (1, high + 2, high + 3, "iron")):
             plot.block(a - r, a + r, b - r, b + r, z0, z1, paint)
 
 

@@ -338,7 +338,6 @@ yard = {at = "front", wide = 52, deep = 56, paint = [120, 120, 118]}
 rail = {kind = "beam", at = [[3, -2], [10, -2]], wide = 1.4, deep = 52, high = 1, paint = "rail"}
 wall = {sides = ["front", "right"], wide = 54, deep = 62, high = 10, paint = "plank"}
 lamps = {at = [[-19, 31], "front", "front right", [26, 6]], high = 16}
-frame = {kind = "slab", at = [1.5, 5.5], wide = 16, foot = 16, high = 1, paint = "iron"}
 tank = {at = [-11, 13], foot = 8, wide = 13, long = 26, paint = "pale"}
 truck = {kind = "block", at = [-15, 25], wide = 18, deep = 7, high = 8, paint = "blue"}
 
@@ -356,15 +355,15 @@ rail = [75, 65, 65]
 [IND_06_11.legs]
 kind = "post"
 at = [[-6, -2], [9, -2], [-6, 13], [9, 13]]
-wide = 1.4
+wide = 1
 high = 34
 paint = "iron"
 
 [IND_06_11.tank_high]
 kind = "turned"
-at = [1.5, 6]
-foot = 30
-profile = [[6, 0], [15, 3], [19, 6], [19, 12], [15, 16], [8, 18], [0, 19]]
+at = [1.5, 5.5]
+foot = 32
+profile = [[17, 0], [21, 2], [21, 5], [18, 6], [18, 13], [12, 17], [4, 19]]
 paint = "steel"
 
 [IND_06_11.tank_red]
@@ -395,8 +394,9 @@ silo_grey = {like = "silo", at = [[-9, 1], [-9, -8]], high = 27, paint = "khaki"
 silo_back = {like = "silo", at = [-8, -23], wide = 12, high = 37, paint = "khaki"}
 tank = {at = [[9, -6], [24, -10]], foot = 6, wide = 10, long = 18, paint = "cream"}
 tank_low = {like = "tank", at = [-20, 25], foot = 3, wide = 8, long = 14, paint = "khaki"}
-valve = {kind = "panel", at = [13, 9], wide = 1.5, deep = 10, high = 15, paint = "red"}
+valve = {kind = "wheel", at = [13, 9], foot = 2, wide = 11, deep = 1.5, paint = "red"}
 pipe = {kind = "beam", at = [4, 3], wide = 1, deep = 34, foot = 31, high = 1, paint = "red"}
+derrick = {kind = "mast", at = [26, -21], wide = 5, high = 26, apart = 6, paint = "iron"}
 crates = {kind = "block", at = [21, 15], wide = 5, deep = 18, high = 6, paint = "wall"}
 
 [IND_06_12.paints]
@@ -405,13 +405,6 @@ roof = [228, 48, 50]
 red = [185, 32, 38]
 cream = [240, 235, 205]
 khaki = [200, 195, 165]
-
-[IND_06_12.frame]
-kind = "post"
-at = [[24, -24], [29, -24], [24, -19], [29, -19]]
-wide = 0.8
-high = 26
-paint = "iron"
 
 [IND_06_12.house]
 at = [-14, -4]
