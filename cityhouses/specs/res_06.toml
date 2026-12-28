@@ -507,23 +507,27 @@ paint = [40, 60, 170]
 ground = "grass"
 palings = {at = [-2, -5], ends = [[14, -6]], high = 24, paint = "felt", apart = 5}
 palings_side = {at = [-2, 1], ends = [[-2, 25]], high = 24, paint = "felt", apart = 6}
-panel_front = {at = [-2.5, 9.5], wide = 0.6, deep = 31, foot = 14, high = 5, paint = "orange"}
+panel_front = {at = [-2.5, 9.5], wide = 0.6, deep = 31, foot = [10, 18], high = 3, paint = "orange"}
 drum_right = {like = "drum_back", at = "right", wide = 16, roof = {high = 4}}
-lorry = {at = [18.5, 11.5], long = 37, cab = "orange", load = "pink"}
+lorry = {at = [18.5, 11.5], long = 27, cab = "cab", load = "pink"}
+panel_side = {kind = "panel", at = [7, -5.5], wide = 18, deep = 0.6, foot = [10, 18], high = 3, paint = "orange"}
+worker = {kind = "crowd", at = [-18, 6], foot = 41, wide = 1, deep = 1, n = 1}
 
 [RES_06_16.paints]
 wall = [215, 215, 215]
 roof = [225, 180, 110]
 brown = [120, 85, 50]
 silver = [190, 190, 215]
-orange = [250, 135, 90]
+orange = [200, 102, 66]
 ochre = [185, 140, 55]
 yellow = [240, 180, 70]
 cream = [255, 235, 160]
 grass = [185, 155, 100]
 pink = [215, 150, 120]
 glass = [195, 165, 130]
-joint = [175, 175, 180]
+joint = [138, 136, 145]
+cab = [250, 135, 90]
+
 [RES_06_16.house]
 at = [-18.5, -3]
 wide = 25
@@ -533,7 +537,8 @@ door = {front = 1, paint = "felt", wide = 5, high = 13}
 windows_sides = {sides = [11, 28], low = 20}
 roof = {along = "deep", high = 12, rafters = 4, under = "brown", trim = "silver"}
 ledge = {paint = "silver", low = 29}
-stones = {paint = "joint", wide = 8, high = 5}
+stones = {paint = "joint", wide = 5, high = 3}
+
 [RES_06_16.wing]
 at = [-2, -21]
 wide = 32
@@ -543,11 +548,14 @@ storey = 15
 plinth = 1
 roof = {high = 11, rafters = 4, under = "brown", trim = "silver"}
 ledge = {paint = "silver", low = 13, floors = "top"}
+stones = {paint = "joint", wide = 5, high = 3}
+windows = {right = [8, 15], wide = 3, low = 4, high = 11, paint = "ochre"}
+door = {front = [22], wide = 5, high = 13, paint = "brown"}
 
 [RES_06_16.drum]
 round = true
 at = [2.5, 23.5]
-wide = 16
+wide = 13
 high = 8
 paint = "ochre"
 roof = {kind = "hip", slope = [[3, 4], [8, 5]], eaves = 0, paint = "yellow"}

@@ -480,12 +480,13 @@ car = {at = [27, -21], paint = [230, 150, 20]}
 lamps = {at = [[-6, 31], [10, 31], [29, -5]], high = 13}
 steps = {at = [-2, 30], wide = 8, deep = 6, high = 7, paint = "stone"}
 porch_side = {like = "porch", at = [22, -18], wide = 7, deep = 16, posts = 2}
+palings = {at = [[28, 28]], ends = [[28, 2]], high = 8, paint = "trim"}
 
 [RES_02_21.paints]
 wall = [185, 180, 105]
 roof = [170, 115, 92]
-stone = [205, 125, 110]
-brick = [100, 45, 25]
+stone = [140, 92, 72]
+brick = [98, 56, 30]
 trim = [205, 195, 130]
 beam = [105, 60, 35]
 gold = [175, 155, 60]
@@ -493,10 +494,10 @@ glass = [80, 130, 165]
 
 [RES_02_21.chimney]
 kind = "block"
-at = [[18, 5], [3, 18]]
+at = [2, 17]
 wide = 2.5
 foot = 50
-high = 30
+high = 22
 paint = "soot"
 
 [RES_02_21.porch]
@@ -515,14 +516,14 @@ at = [2.5, 0]
 wide = 31
 deep = 39
 high = 27
-windows = {front = 4, sides = 5, low = 9, high = 20, paint = "gold", rim = "trim"}
+windows = {front = 4, sides = 5, low = 9, high = 20, paint = "gold", rim = "trim", panes = 2, posts = "beam"}
 
 [RES_02_21.upper]
 at = [5, -6]
 wide = 32
 deep = 28
 high = 14
-windows = {all = 3, low = 3, high = 11, rim = "trim", reveal = "black"}
+windows = {all = 3, low = 3, high = 11, rim = "trim", reveal = "black", panes = 2, posts = "trim", wide = 4}
 roof = {kind = "hip", slope = [[4, 6]], laid = "tiles"}
 on = "house"
 
@@ -531,7 +532,7 @@ at = [-3, 12]
 wide = 20
 deep = 25
 high = 12
-windows = {all = 2, low = 2, high = 10, rim = "trim", reveal = "black"}
+windows = {all = 2, low = 2, high = 10, rim = "trim", reveal = "black", panes = 2, posts = "trim", wide = 4}
 roof = {kind = "hip", slope = [[7, 6]], eaves = 2.5, laid = "tiles"}
 on = "house"
 
@@ -550,7 +551,7 @@ at = [18, -2]
 wide = 16
 storeys = 2
 storey = 14
-windows = {front = 1, "front right" = 1, right = 1, high = 13, rim = "trim", reveal = "black"}
+windows = {front = 1, "front right" = 1, right = 1, high = 12, rim = "trim", reveal = "black", panes = 2, posts = "trim", low = 3}
 roof = {high = 14, trim = "beam"}
 
 [RES_02_21.tower]
@@ -558,17 +559,23 @@ at = [14.5, 17]
 wide = 11
 foot = 27
 storeys = 3
-storey = 15
-windows = {all = 1, wide = 7, low = 3, high = 12, rim = "trim"}
-roof = {kind = "hip", slope = [[5, 7], [5.5, 10], [8, 13]], eaves = 3.5, trim = "beam", laid = "tiles"}
+storey = 13
+windows = {all = 1, wide = 7, low = 3, high = 11, rim = "trim", panes = 2, posts = "trim"}
+roof = {kind = "hip", slope = [[5, 4], [5, 6], [8, 8]], eaves = 3.5, trim = "beam", laid = "tiles"}
+ledge = {paint = "beam", low = 12}
+
+[RES_02_21.chimney_back]
+like = "chimney"
+at = [16, -5]
+high = 26
 
 [RES_02_22]
 ground = "cobbles"
 lawn = {wide = 52, deep = 52}
-tree = {at = [[19, -18], [-20, 19]], high = 22}
 fir = {at = "back left", high = 27}
 steps = {at = [-6, 20], wide = 7, deep = 7, high = 5, paint = "sand"}
 flowers = {at = [[2, 21], [21, 21]], wide = 6, deep = 5, high = 5}
+bush = {at = [[19, -18], [-21, 17], [-22, 6]], high = 15, wide = 15}
 
 [RES_02_22.paints]
 wall = [195, 145, 85]
@@ -593,8 +600,6 @@ windows.sides = 2
 windows.wide = 3
 windows.low = 8
 windows.high = 18
-windows.rim = "frame"
-windows.panes = 1
 stripe = {paint = "post", low = 0, high = 3, floors = "ground"}
 ledge = {paint = "trim", out = 2, floors = "upper"}
 ledge_eaves = {paint = "trim", out = 2, low = 20, floors = "top"}
@@ -602,8 +607,10 @@ corners = {wide = 1.6, paint = "post"}
 roof.slope = [[2.5, 10]]
 roof.kind = "hip"
 roof.trim = "lead"
-roof.dormers = {front = [25, 34], back = 2, sides = 2, wide = 5, high = 9, inset = 0, paint = "trim"}
-chimney = {at = [[14, -5], [-13, -6]], wide = 2, high = 19}
+roof.dormers = {front = [25, 34], back = 2, sides = 2, wide = 5, high = 9, inset = 0, paint = "roof"}
+chimney = {at = [[14, -5], [-13, -6]], wide = 3, high = 15}
+chimney_pot = {at = [[14, -5], [-13, -6]], wide = 1.6, high = 23}
+windows.reveal = "frame"
 
 [RES_02_22.wing]
 like = "house"
@@ -613,6 +620,7 @@ deep = 20
 chimney = {at = [5, -3]}
 windows = {front = false, back = 2}
 roof = {dormers = {front = false, back = 1, sides = 1}}
+chimney_pot = {at = [5, -3]}
 
 [RES_02_22.tower]
 like = "house"
@@ -626,7 +634,6 @@ windows_attic.sides = [5]
 windows_attic.wide = 3
 windows_attic.low = 25
 windows_attic.high = 34
-windows_attic.rim = "frame"
 windows_attic.floors = "top"
 door = {front = 1, wide = 5, high = 15}
 roof.slope = [[2, 3], [3, 5], [3.5, 9], [6, 12]]
@@ -634,16 +641,19 @@ roof.eaves = 0.5
 roof.paint = "helmet"
 roof.dormers = false
 chimney = false
+chimney_pot = false
+windows_attic.reveal = "frame"
 
 [RES_02_22.crown]
 at = [0, -4]
 wide = 40
 deep = 22
 foot = 10
-high = 1.5
+high = 1
 paint = "lead"
 deck = "roof"
 on = "house"
+roof = {kind = "hip", slope = [[9, 1.5]], eaves = 0.5, laid = "sheets"}
 
 [RES_02_22.crown_wing]
 like = "crown"
@@ -659,6 +669,7 @@ low = 4
 high = 19
 paint = "post"
 roof = {kind = "shed", side = "front", high = 6, paint = "porch"}
+floor = "porch"
 
 [RES_02_24]
 block = {at = [-30, 23], wide = 3.5, foot = 30, high = 12, paint = "ledge"}

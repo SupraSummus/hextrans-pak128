@@ -38,10 +38,13 @@ roof = {along = "deep", high = 2}
 [RES_12_04]
 ground = "grass"
 wing = {at = [-25, -7], wide = 18, deep = 30, high = 12, roof = {along = "deep", high = 9}}
-yard = {at = [19, 16], wide = 15, deep = 33}
-acacia = {at = [5, 27], high = 44, paint = "autumn"}
+yard = {at = [17, 14], wide = 19, deep = 37}
+acacia = {at = [5, 27], high = 44, wide = 34, paint = [200, 75, 25]}
 aerial = {at = [-25, -20], foot = 24, high = 20}
 car = {at = [19, 11], paint = "sky"}
+carport = {kind = "slab", at = [3, -17], wide = 13, deep = 13, foot = 12, high = 1.5, paint = [38, 58, 68]}
+bush = {at = [9, 20], high = 11, wide = 13, paint = "leaves"}
+hedge = {high = 2, sides = ["right"], paint = "lime"}
 
 [RES_12_04.paints]
 wall = [175, 125, 100]
@@ -57,10 +60,11 @@ at = [-11.5, -15.5]
 wide = 19
 deep = 23
 high = 18
-windows = {right = [6], left = [24], faces = 1, wide = 9, low = 5, high = 13, paint = "moss"}
-windows_ends = {right = [6], left = [24], faces = 1, wide = 5, low = 5, high = 13, rim = "frame"}
-windows_square = {right = [16], left = 1, wide = 6, low = 5, high = 13, rim = "frame"}
+windows = {right = [6, 16], left = [24], front = 1, wide = 9, low = 5, high = 13, paint = "moss"}
+windows_ends = {right = [6, 16], left = [24], faces = 1, wide = 5, low = 5, high = 13, rim = "frame", panes = 2}
+windows_square = {left = 1, wide = 6, low = 5, high = 13, rim = "frame"}
 roof = {along = "deep", high = 11}
+vents = {at = [[4, 3]], wide = 1.4, high = 11, paint = "dark_black"}
 
 [RES_12_04.wing_back]
 at = "back right"
@@ -71,6 +75,7 @@ storey = 9
 door = {faces = 1, paint = "pale_grey", wide = 9, high = 13, rim = "dark_black"}
 windows = {sides = 2, low = 0, high = 4, rim = "dark_black", floors = "top"}
 roof = {along = "deep", high = 7}
+corners = {paint = "frame", wide = 1}
 
 [RES_12_09]
 wing_front = {like = "wing", at = [-2, 17], wide = 36, windows = {faces = [12, 28]}}
@@ -254,11 +259,13 @@ tree = {at = [-20, -18], high = 54, paint = "willow"}
 car = {at = [26, 22], facing = "right", paint = [20, 70, 130]}
 
 [RES_12_14.paints]
-wall = [175, 165, 150]
+wall = [198, 188, 170]
 frame = [170, 180, 185]
 roof = [185, 170, 178]
 asphalt = [145, 140, 130]
 glass = [65, 85, 100]
+shutter = [95, 115, 130]
+cream = [235, 220, 180]
 
 [RES_12_14.house]
 at = [15, 9]
@@ -273,10 +280,13 @@ windows.low = 22
 windows.high = 33
 windows.panes = [5, 3]
 windows.posts = "frame"
-windows.reveal = "black"
-windows_low = {front = [28], back = 2, wide = 6, high = 13, rim = "frame"}
-door = {right = 1, wide = 7, high = 14, paint = "glass", rim = "frame", panes = 2}
-roof = {high = 6}
+windows.reveal = "shutter"
+windows_low = {front = [28], back = 2, wide = 6, low = 4, high = 13, rim = "frame", shutters = "shutter"}
+door = {right = [12], wide = 6, high = 14, paint = "cream", rim = "frame"}
+roof = {high = 6, laid = "sheets"}
+windows.paint = "soot"
+windows_small = {right = [4], wide = 4, low = 4, high = 13, rim = "frame"}
+windows.rim = "shutter"
 
 [RES_12_14.wing]
 like = "house"
@@ -284,9 +294,10 @@ at = [-22.5, 15.5]
 wide = 15
 deep = 31
 windows = {front = 1, back = 1, right = [8], left = 2, wide = 11}
-windows_low = {front = 1, back = 1, right = [8], left = 2}
-door = false
+windows_low = {front = [4], back = 1, right = [8], left = 2, wide = 4}
+door = {front = [10], wide = 6, high = 13, paint = "cream", rim = "frame"}
 roof = {along = "deep", high = 5}
+windows_small = false
 
 [RES_12_14.wing_back]
 like = "house"
@@ -294,16 +305,17 @@ at = [16, -22]
 wide = 32
 deep = 16
 windows = {front = [24]}
-windows_low = {front = [24], right = 1}
-door = false
+windows_low = {front = [24], right = [4]}
+door = {right = [11], wide = 6, high = 13, paint = "cream", rim = "frame"}
+windows_small = false
 
 [RES_12_14.annex]
 at = [8, 24.5]
 wide = 16
 deep = 15
 high = 19
-door = {right = 1, wide = 12, high = 13, paint = "wall", rim = "frame"}
-roof = {kind = "shed", side = "front", high = 9, laid = "tiles"}
+door = {right = 1, wide = 12, high = 11, paint = "cream", rim = "frame"}
+roof = {kind = "shed", side = "front", high = 9, laid = "sheets"}
 
 [RES_12_15]
 like = "RES_11_24"
@@ -389,7 +401,8 @@ paint = "beam"
 [RES_12_17]
 ground = "cobbles"
 lawn = {wide = 51, deep = 51, paint = "olive"}
-acacia = {at = [-24.5, 14], high = 34, paint = "leaves"}
+wall = {at = [-12, 14], wide = 38, deep = 32, high = 4, sides = ["front", "left"], paint = "brick"}
+tree = {kind = "bare", at = [-22, 15], high = 42, wide = 26, paint = [105, 115, 40]}
 
 [RES_12_17.paints]
 wall = [165, 160, 150]
@@ -399,6 +412,7 @@ roof = [52, 52, 57]
 slate = [110, 105, 105]
 olive = [100, 110, 40]
 glass = [35, 35, 40]
+brick = [120, 72, 55]
 
 [RES_12_17.house]
 at = [-12.5, -15.5]
@@ -406,7 +420,7 @@ wide = 27
 deep = 31
 high = 18
 timber = {apart = 5, low = 3, brace = 4, paint = "beam"}
-chimney = {at = [[6, 6], [6, -10]], high = 24, wide = 2, paint = "felt"}
+chimney = {at = [[6, 6], [6, -10]], high = 24, wide = 3, paint = "felt"}
 windows_ends.faces = [7, 14, 20]
 windows_ends.wide = 3
 windows_ends.low = 20
@@ -438,11 +452,12 @@ at = "front right"
 wide = 22
 deep = 26
 high = 17
-timber = {apart = 5, low = 9, brace = 3, paint = "beam"}
 windows = {right = 2, wide = 3, low = 11, high = 16, rim = "frame"}
 door = {right = [20], paint = "glass", high = 9, rim = "beam"}
 windows_front = {front = [6], low = 3, high = 8, rim = "frame"}
 roof = {high = 12, dormers = {front = [6, 15], wide = 7, high = 6, rim = "beam", paint = "wall"}}
+chimney = {at = [[-3, 4]], high = 16, wide = 2, paint = "felt"}
+timber = {apart = 5, low = 9, brace = 3, paint = "beam"}
 
 [RES_12_18]
 lawn = {paint = "tan"}
@@ -558,11 +573,12 @@ balcony = {at = [0, 7], wide = 40, deep = 8, foot = [45, 56], high = 4, paint = 
 mast = {kind = "post", at = [-2, 5], wide = 1.2, foot = 87, high = 15, paint = "iron"}
 
 [RES_12_32.paints]
-wall = [180, 165, 110]
+wall = [208, 190, 132]
 brick = [82, 98, 122]
-frame = [60, 45, 40]
+frame = [72, 66, 62]
 paving = [150, 145, 145]
-glass = [205, 200, 195]
+glass = [190, 186, 182]
+vent = [120, 118, 116]
 
 [RES_12_32.wall]
 at = [-22, 16.5]
@@ -583,10 +599,10 @@ paint = "iron"
 [RES_12_32.gable]
 kind = "block"
 at = [-32, -15]
-wide = 2
+wide = 1.5
 deep = 34
-foot = 66
-high = 9
+foot = 71
+high = 8
 paint = "brick"
 
 [RES_12_32.podium]
@@ -619,11 +635,13 @@ wide = 64
 deep = 34
 storeys = 5
 storey = 10.5
-windows = {faces = 7, sides = 4, wide = 3, low = 3, high = 7, rim = "frame"}
-deck = [70, 66, 58]
-chimney = {at = [[0, 2], [5, 7], [11, 0], [17, 4]], high = 8, paint = "brick"}
+windows = {faces = 7, sides = 4, wide = 3, low = 3, high = 7, rim = "frame", floors = [0, 1, 2, 3]}
+deck = [52, 50, 47]
+chimney = {at = [[0, 2], [5, 7], [11, 0], [17, 4]], high = 11, paint = "brick"}
 on = "podium"
 parapet = {paint = "brick", coping = 2}
+windows_top = {faces = 7, sides = 4, wide = 3, low = 4, high = 6, rim = "frame", floors = "top"}
+vents = {at = [[-24, 5], [22, -8], [-10, -9]], wide = 5, high = 2, paint = "vent"}
 
 [RES_12_32.tower]
 at = [0, 2]
@@ -633,6 +651,6 @@ storeys = 6
 storey = 10
 plinth = 21
 paint = "brick"
-windows = {front = [6, 14], wide = 3, low = 3, high = 7, rim = "frame"}
-door = {front = 1, wide = 14, low = -21, high = -7, paint = "iron", arch = true}
+windows = {front = [6, 14], wide = 3, low = 3, high = 7, rim = "frame", floors = [0, 1, 2, 3]}
+door = {front = 1, wide = 18, low = -21, high = -6, paint = "iron", arch = true, deep = 2.4, sill = "paving"}
 high = 87

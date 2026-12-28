@@ -298,8 +298,6 @@ roof = {kind = "hip", high = 8, laid = "shingles"}
 like = "RES_05_16"
 annex_right = {paint = "timber"}
 block = {paint = "roof"}
-panel_right = {at = [25.5, 18], wide = 1.4, deep = 12, high = 5, paint = "olive"}
-beam_right = {at = [25.5, 18], wide = 1.4, deep = 12, foot = 5, high = 1, paint = "brick"}
 
 [RES_10_16.paints]
 brown = [70, 45, 20]

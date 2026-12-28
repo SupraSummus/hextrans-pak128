@@ -143,11 +143,13 @@ stripe = {paint = "ochre"}
 ground = "cobbles"
 beam = {at = [13.5, -2], wide = 1.2, deep = 60, high = 2, paint = "silver"}
 beam_front = {at = [-3, 27.5], wide = 32, deep = 1.2, high = 2, paint = "silver"}
-step = {at = [25, 0], wide = 3, deep = 58, high = 3, paint = "slate"}
+step = {at = [[25, -17], [25, 15]], wide = 3, deep = 24, high = 3, paint = "slate"}
 post = {at = [-3, -27], wide = 2, deep = 2.5, foot = 27, high = 5, paint = "silver"}
 lawn = {at = [-4, 0], wide = 56, deep = 58, paint = "olive"}
 fir = {at = [[-22, -6.5], "back left"], high = 56}
 fir_front = {at = [-23.5, 29.5], high = 50}
+flowers = {at = [-3, 24], wide = 20, deep = 4, high = 3, blooms = ["leaves", "herbs", "leaves"]}
+patio = {kind = "slabs", at = [22, -27], wide = 12, deep = 9, paint = "silver"}
 
 [RES_05_04.paints]
 wall = [175, 145, 130]
@@ -158,24 +160,26 @@ slate = [100, 95, 90]
 cobbles = [110, 110, 95]
 olive = [120, 125, 80]
 glass = [55, 70, 75]
+needles = [82, 92, 52]
 
 [RES_05_04.house]
 at = [-3, -2]
 wide = 22
 deep = 46
 high = 16
-windows = {right = [33], left = [13], wide = 33, low = 1, high = 9}
-windows_ends = {faces = 1, wide = 8, low = 2, high = 13, paint = "steel"}
-door = {right = [5], left = [41], paint = "steel", high = 10}
-roof = {along = "deep", high = 13}
+windows = {right = [30], left = [13], wide = 30, low = 0, high = 12, deep = 3}
+windows_ends = {faces = [8, 14], wide = 4.5, low = 3, high = 12, paint = "steel", rim = "slate"}
+roof = {along = "deep", high = 13, eaves = 2}
+bars = {at = [[10.6, 2], [10.6, -8], [10.6, -18]], wide = 0.8, high = 12, paint = "slate"}
 
 [RES_05_04.annex]
-at = [4, 7]
-wide = 10
-deep = 8
-high = 16
-paint = "glass"
-roof = {high = 8, eaves = 0}
+at = [5, 11]
+wide = 11
+deep = 11
+high = 14
+paint = "wall"
+roof = {high = 8, eaves = 1}
+windows = {right = 1, front = [8], wide = 4.5, low = 3, high = 11, paint = "steel", rim = "slate"}
 
 [RES_05_05]
 ground = "cobbles"
@@ -310,14 +314,15 @@ paint = "ochre"
 
 [RES_05_11]
 ground = "cobbles"
-paints = {cobbles = [115, 115, 85], blue = [85, 125, 190]}
+paints = {cobbles = [115, 115, 85], blue = [75, 110, 180], bank = [165, 155, 60]}
 lawn = {at = "front", wide = 51, deep = 54}
-pool = {at = [7.5, -4], wide = 26, deep = 28, paint = "blue"}
-tree = {at = [-18.5, -20], high = 48}
+tree = {at = [-18.5, -20], high = 48, paint = [135, 130, 25]}
 tree_left = {at = [-25, 4.5], high = 46, paint = "willow"}
-fir = {at = [22.5, -13], high = 20, wide = 6, paint = "spruce"}
-fir_small = {at = [[22, 14], [22, -6.5], [22.5, 24.5], [22, 4]], high = 13}
-cypress = {at = [22, -27], high = 13, wide = 6}
+fir_small = {at = [[24, 24], [24, 14], [24, 4], [24, -6], [24, -16], [24, -26]], high = 17, wide = 8, paint = "yew"}
+rim = {at = [5, -1], round = true, wide = 43, high = 1, deck = "bank", laid = "dirt", paint = "bank"}
+pond = {at = [5, -1], round = true, wide = 39, high = 1.2, deck = "blue", laid = "water", paint = "bank"}
+bench = {at = [-23, 17], wide = 10, facing = "right", paint = [95, 45, 45]}
+crowd = {at = [-15, 13], wide = 1, deep = 1, n = 1}
 
 [RES_05_12]
 like = "RES_00_14"
@@ -416,15 +421,15 @@ corners = {wide = 1, paint = "rim"}
 
 [RES_05_15]
 ground = "grass"
-block = {at = [-7, -11], wide = 5, foot = 30, high = 16, paint = "khaki"}
-slab = {at = [16, -17], wide = 6.5, deep = 21, foot = 14, high = 2, paint = "pale_white"}
+block = {at = [-7, -11], wide = 5, foot = 30, high = 16, paint = "khaki", laid = "stones"}
 post = {at = [16, -8], wide = 1, high = 15, paint = "blue"}
-panel = {at = "front left", wide = 63, deep = 2.5, high = 4, paint = "green"}
-panel_front = {at = "front right", wide = 2.5, deep = 60.5, high = 4, paint = "green"}
-yard = {at = [14.5, 15.5], wide = 22, deep = 14, paint = "tan"}
-cypress = {at = [-13, 24.5], high = 44}
+yard = {at = [17, 13], wide = 22, deep = 24, paint = "tan"}
+cypress = {at = [-13, 24.5], high = 44, paint = [75, 100, 58]}
 bush = {at = "back right", high = 18, paint = "lime"}
 bush_front = {at = [23, 19], high = 12}
+hedge = {high = 6, sides = ["front", "right"], paint = [98, 160, 45]}
+parasols = {at = [6, 23], paints = ["white", "stripe"]}
+palings = {at = [[14, 31.5]], ends = [[25, 31.5]], high = 8, paint = "gate"}
 
 [RES_05_15.paints]
 wall = [200, 170, 70]
@@ -433,44 +438,50 @@ roof = [225, 55, 60]
 red = [195, 10, 20]
 khaki = [170, 155, 140]
 pale_white = [215, 215, 230]
-green = [80, 130, 35]
 grass = [90, 140, 40]
 tan = [180, 150, 125]
 glass = [170, 165, 190]
+stripe = [30, 135, 75]
+gate = [185, 95, 25]
+cream = [225, 200, 130]
 
 [RES_05_15.house]
 at = [-7, -12]
 wide = 34
 deep = 36
 high = 14
-door = {faces = [22, 30], paint = "glass", wide = 4, high = 9}
-windows = {right = [12, 22], left = [13, 24], wide = 5, low = 16, high = 22, rim = "blue"}
-windows_square = {right = [32], left = [4], wide = 6, low = 2, high = 11}
-roof = {kind = "half-hip", high = 27, clip = 0.7, windows = {front = [[4.5, 3], [8.5, 3], [26.5, 3], [30.5, 3]], high = 5, paint = [165, 160, 155]}}
+door = {faces = [19, 30], paint = "cream", wide = 4, high = 9}
+windows = {right = [12, 19], left = [13, 24], wide = 3.5, low = 16, high = 24, rim = "cream"}
+windows_square = {right = [9, 28], left = [4], wide = 5, low = 2, high = 9, rim = "cream", panes = 2}
+roof = {kind = "gable", high = 25, windows = {front = [[4.5, 7], [8.5, 7], [26.5, 7], [30.5, 7]], wide = 2.4, high = 4, paint = [165, 165, 178]}}
+balconies = {right = [19], wide = 24, low = 12, high = 3.5, out = 6, paint = "pale_white", floor = "blue"}
 
 [RES_05_15.annex]
-at = [-6, 7]
-wide = 16
-deep = 10
-high = 6
-roof = {kind = "shed", side = "front", high = 8, eaves = 0, paint = "red"}
+at = [-10, 7]
+wide = 13
+high = 9
+roof = {kind = "hip", high = 13, eaves = 2, paint = "red", gables = []}
+round = true
+windows = {front = 1, 1 = 1, wide = 2.5, low = 2, high = 8, paint = "wood"}
 
 [RES_05_16]
 ground = "slabs"
 block = {at = [1, -15], wide = 5, foot = 30, high = 12, paint = "felt"}
 slab = {at = [1, -15], wide = 6.5, foot = 42, high = 2, paint = "dark_black"}
-panel = {at = [19, 23], wide = 15, deep = 1.4, high = 5, paint = "olive"}
 lawn = {}
-tree = {at = [18.5, 15.5], high = 24, wide = 20, paint = "lime"}
+tree = {at = [18.5, 15.5], high = 18, wide = 17, paint = "lime"}
 bush = {at = [25.5, -29.5], high = 18, paint = "lime"}
-bush_front = {at = [2.5, 27.5], high = 12, paint = "lime"}
+bush_front = {at = [-3, 29], high = 9, paint = "lime"}
+wall = {at = [19, 16], wide = 16, deep = 15, high = 4, sides = ["front", "right", "left"], paint = "olive"}
+path = {at = [3, 19], wide = 14, deep = 20, paint = "tile"}
 
 [RES_05_16.paints]
 brown = [100, 65, 30]
 dark_black = [35, 30, 25]
 roof = [255, 85, 20]
-wall = [75, 60, 45]
+wall = [98, 84, 62]
 olive = [135, 120, 85]
+tile = [135, 80, 58]
 
 [RES_05_16.house]
 at = [-3.5, -15]
@@ -478,10 +489,9 @@ wide = 47
 deep = 38
 high = 22
 paint = "brown"
-windows = {sides = [8, 30], low = -2, high = 6}
-windows_sides = {sides = 1, wide = 6, low = -2, high = 7}
-windows_attic = {sides = [20, 23], wide = 1.6, low = 20}
-roof = {high = 13}
+windows = {right = [5, 28, 33], left = [8, 30], wide = 4, low = 2, high = 10, paint = "grey", panes = 2, posts = "wall"}
+windows_attic = {sides = [18, 21], wide = 2, low = 20, high = 28}
+roof = {high = 13, laid = "tiles"}
 stripe = {paint = "wall", low = 0, high = 12}
 
 [RES_05_16.annex]
@@ -497,8 +507,8 @@ wide = 18
 deep = 24
 high = 15
 paint = "olive"
-door = {front = [8, 11], paint = "lilac", wide = 2, high = 9}
-roof = {along = "deep", high = 6}
+roof = {along = "deep", high = 6, laid = "tiles", eaves = 0.5}
+windows = {front = [7, 10.5], paint = "lilac", wide = 2.5, low = 4, high = 11}
 
 [RES_05_16.annex_porch]
 at = "front"
@@ -506,7 +516,8 @@ wide = 9
 deep = 8
 high = 16
 paint = "olive"
-roof = {along = "deep", high = 4}
+roof = {along = "deep", high = 4, laid = "tiles", eaves = 0.5}
+windows = {front = 1, wide = 3, low = 4, high = 10, paint = "lilac"}
 
 [RES_05_16.annex_right]
 at = [14, 3.5]

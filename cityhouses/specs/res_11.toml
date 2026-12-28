@@ -166,14 +166,16 @@ ground = "grass"
 wing = {like = "house", at = [12.5, -15.5], high = 13}
 post = {at = [-16, -20], wide = 2.4, foot = 22, high = 8}
 post_back = {at = [14, -16], wide = 2, foot = 20, high = 9}
-slab = {at = [-26, 4], wide = 8, foot = 9, high = 1, paint = "blue"}
-slab_frame = {at = [[-26, 4], [16, 6]], wide = 5, foot = 10, high = 1, paint = "frame"}
-slab_right = {at = [9, 3.5], wide = 8, deep = 5, foot = 10, high = 1, paint = "yellow"}
-shrub = {at = "back right", wide = 4.5, deep = 59.5, high = 5, paint = "beech"}
-shrub_front = {at = "front left", wide = 25.5, deep = 4.5, high = 5, paint = "beech"}
-path = {at = [0, 13], wide = 8, deep = 22, paint = "dark_rust"}
-tree = {at = [[-13, 12], [10, 17.5]], high = 13, wide = 12}
-tree_front = {at = [-25, 20], high = 8, paint = "beech"}
+path = {at = [2, 17], wide = 8, deep = 28, paint = "dark_rust"}
+tree = {at = [[-12, 11], [-3, 24], [10, 21]], high = 13, wide = 12, paint = "leaves"}
+tree_front = {at = [[20, 26], [-26, 10]], high = 9, paint = "leaves"}
+hedge = {high = 6, sides = ["front", "right", "left"], paint = [98, 160, 45], gate = ["front", 2]}
+parasols = {at = [-25, 9], foot = 3, paints = ["blue", "white"]}
+parasols_red = {at = [26, 12], paints = ["red_bloom", "white"]}
+awning = {at = [14, 9], wide = 9, deep = 6, foot = 10, rise = 2, paints = ["yellow", "yellow"]}
+sand = {at = [-22, 24], wide = 9, deep = 8, paint = "frame"}
+slide = {kind = "post", at = [-12, 22], wide = 2, high = 12, paint = "autumn"}
+slide_foot = {kind = "beam", at = [-7, 22], wide = 8, deep = 2, foot = 3, high = 2, paint = "red_bloom"}
 
 [RES_11_12.paints]
 wall = [110, 60, 30]
@@ -209,7 +211,7 @@ windows_attic.high = 19
 windows_attic.paint = "lilac"
 windows_attic.panes = 2
 windows_attic.posts = "frame"
-roof = {laid = "tiles", along = "deep", slope = [[15, 8]], eaves = 2.5}
+roof = {laid = "tiles", along = "deep", slope = [[15, 8]], eaves = 3.5}
 stripe = {paint = "trim", low = 11, high = 13}
 
 [RES_11_13]
