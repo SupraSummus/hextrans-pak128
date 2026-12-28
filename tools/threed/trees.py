@@ -45,7 +45,8 @@ SKIRTS = (*(q for k, wide in enumerate((1.0, 0.86, 0.69, 0.49, 0.27))
             for q in ((k / 5, wide), ((k + 0.8) / 5, 0.62 * wide))),
           (1.0, 0.02))
 
-NEEDLES = Material(sheen=((-1.0, 0.6), (-0.2, 0.7), (0.4, 1.0), (0.9, 1.35)))
+NEEDLES = Material(sheen=(
+    (-0.1, 0.45), (0.3, 0.6), (0.55, 0.9), (0.72, 1.35)))
 
 # From the core out: `(radius, tone, share of gaps)`.
 SHELLS = ((0.66, 0.6, 0.0), (0.84, 0.9, 0.4), (1.0, 1.15, 0.5))
@@ -131,14 +132,14 @@ def tree(model, fr: Frame, s, p, h, r, colour, outline=BROAD, *, z=0.0,
 
 
 def cypress(model, fr: Frame, s, p, h, r, colour=(58, 164, 24), *, z=0.0,
-            outline=SPIRE, foot=0.1, sheds=False):
+            outline=SPIRE, foot=0.1, sheds=False, relief=0.7):
     """A slim tree on a short trunk: its fine needles close to one coat,
-    dark where they stand in their own shade.  One that `sheds` is bare in
-    winter."""
+    dark where they stand in their own shade; the more `relief`, the more
+    the sprays stand out.  One that `sheds` is bare in winter."""
     wood, centre = 0.006 + 0.02 * h, fr.world(s, p, 0)[:2]
     z0, z1 = z + foot * h, z + h
     add_frustum(model, fr, s, p, wood, wood / 2, z, z + 0.75 * h, BARK, n=6)
-    coat = foliage(colour, 0.02, centre, hang=3.0)
+    coat = foliage(colour, 0.02, centre, hang=3.0, relief=relief)
     if sheds:
         boughs(model, fr, s, p, z0, z1, 0.8 * r, outline, wood / 2,
                [0.6 * c for c in BARK])
@@ -147,7 +148,7 @@ def cypress(model, fr: Frame, s, p, h, r, colour=(58, 164, 24), *, z=0.0,
 
 
 poplar = partial(cypress, sheds=True)
-thuja = snowless(partial(cypress, outline=BEEHIVE, foot=0.0))
+thuja = snowless(partial(cypress, outline=BEEHIVE, foot=0.0, relief=1.4))
 
 
 def leaves(model, fr: Frame, s, p, z0, z1, r, colour, outline, shells, size,
