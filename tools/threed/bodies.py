@@ -1,5 +1,5 @@
-"""The bodies of city buildings, walls, windows and roof, from the tables of
-`named.py`; what a word of theirs means says the function of that name.
+"""The bodies of buildings, walls, windows and roof, from the tables of
+`words.py`; what a word of theirs means says the function of that name.
 
 `a` runs to the right of one looking at the front, `b` to the front and `h`
 up, in pixels of pak128's drawing.  The pixel `(x, y)` of its cell shows
@@ -16,14 +16,14 @@ from itertools import product
 
 import numpy as np
 
-from tools.threed.building_kit import add_beam
-from tools.threed.laid import PX, ROOFS, UP, bond, gravel
-from tools.threed.panes import SomeLit, panes
-from tools.threed.shaders import cell_noise, everywhere, pixel_noise
-from tools.threed.snow import sweep
-from tools.threed.solids import Frame, add_block, add_face
-from tools.threed.special_colours import grained
-from tools.threed.textures import cloud, flowers
+from .building_kit import add_beam
+from .laid import PX, ROOFS, UP, bond, gravel
+from .panes import SomeLit, panes
+from .shaders import cell_noise, everywhere, pixel_noise
+from .snow import sweep
+from .solids import Frame, add_block, add_face
+from .special_colours import grained
+from .textures import cloud, flowers
 
 RIM = 1.0
 # The centre of a pixel often falls on the edge of a window: on one side it

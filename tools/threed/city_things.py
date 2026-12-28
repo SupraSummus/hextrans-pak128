@@ -1,6 +1,6 @@
 """What stands by the city buildings and is not made of boxes: cranes,
 statues, balloons, people, corn.  `at` is `(s, p)`, `z` the foot; the other
-words are those of a description (`cityhouses/named.py`), lengths in world
+words are those of a description (`words.py`), lengths in world
 units.  What is `facing` 0 looks to the front.
 """
 from __future__ import annotations
