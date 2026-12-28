@@ -56,14 +56,22 @@ where two roads meet, before anything is drawn.
 Next move: see how many houses have such a corner before giving it a word.
 
 **What some city houses miss.**
-The roofs of `IND_10_17`, `IND_10_18` and `IND_10_22` open on a court
-in pak128, and ours carry a gabled skylight there;
-`COM_06_31` lacks the court and the lattice between its wings,
-`COM_10_11` the dark courses of its glass pyramid
-and `IND_05_01` the ribs of its tin roof;
+`COM_06_31` lacks the braces across its corner bays,
+`COM_10_11` the dark courses of its glass pyramid;
 the board of `IND_06_53` and `IND_06_54` says ZT
-instead of showing a wrench and a hammer.
-Next move: a word of `cityhouses/named.py` for a hole in a deck.
+instead of showing a wrench and a hammer;
+and the cars in the car parks `COM_07_18` and `COM_08_14`
+are a third longer than pak128's.
+Each needs a word of `cityhouses/named.py` that no other house would use.
+Next move: add one when a second building asks for it.
+
+**A name on a wall that runs steeply across the screen cannot be read.**
+On the hexes such a wall is too narrow for a stroke per pixel:
+SIMUTRANS on the hut of `HQ2` and SimuCans on `old_fish_cannery`
+blur in the release bake and break up in the flat one,
+while CANNERY on a wall that faces the camera reads well.
+Next move: let `plot.wall_sign` widen the letters by how steep their wall is
+in the layout drawn, or leave the name off there.
 
 **Some slim trees still have a shape of their own.**
 `flame` in `special_buildings/hex_landmarks/parts.py`,

@@ -780,48 +780,23 @@ high = 3
 paint = "pale"
 
 [COM_06_31.house]
-at = [5, 15.5]
-wide = 45
-deep = 27
+at = [0, 0]
+wide = 36
+deep = 22
 storeys = 18
 storey = 6
 high = 109
 deck = "deck"
-cut = {"front right" = 11}
-windows = {front = [18], wide = 32, low = 1, high = 4.5, paint = "light", panes = 6, posts = "wall"}
-windows_side.right = 1
-windows_side.left = 1
-windows_side.wide = 15
-windows_side.low = 1
-windows_side.high = 5
-windows_side.paint = "light"
-windows_side.panes = 5
-windows_side.posts = "steel"
-windows_corner."front right" = 1
-windows_corner.wide = 11
-windows_corner.low = 1
-windows_corner.high = 5
-windows_corner.paint = "light"
-windows_corner.panes = 4
-windows_corner.posts = "wall"
+windows = {sides = 1, wide = 21, low = 1, high = 4.5, paint = "light", panes = 8, posts = "steel"}
 
-[COM_06_31.tower]
+[COM_06_31.wing]
 like = "house"
-at = [-2, -14]
-wide = 32
-deep = 32
-cut = false
-windows = {front = false, back = 1, wide = 30}
-windows_side = {wide = 30, panes = 9}
-windows_corner = false
-
-[COM_06_31.bay]
-like = "house"
-shape = [[-17, -9], [14, -9], [17, -18], [17, -30], [-17, -30]]
-cut = false
-windows = {front = false, 1 = 1, wide = 8, panes = 3}
-windows_side = {right = false, left = false, 2 = 1, wide = 9, panes = 3}
-windows_corner = false
+at = [[0, 19.2], [0, -20.8]]
+wide = 55
+deep = 19
+shape = [[-17.7, 9.5], [17.7, 9.5], [27.2, 0], [17.7, -9.5], [-17.7, -9.5], [-27.2, 0]]
+windows = {sides = false, 0 = 1, 3 = 1, wide = 33, high = 4, panes = 12}
+windows_bay = {1 = 1, 2 = 1, 4 = 1, 5 = 1, wide = 10, low = 1, high = 4.5, paint = "light", panes = 4, posts = "wall"}
 
 [COM_06_32]
 ground = "cobbles"
