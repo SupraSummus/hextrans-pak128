@@ -136,8 +136,7 @@ WAYS = (
      replace(TRACK, lie=vd.Lie(ground=(0, 0))), 0),
 )
 
-BRIDGE = br.Bridge("schwebebahn_p_bridge", span=BEAM, start=TRACK, ramp=TRACK,
-                   ramp2=True)
+BRIDGE = br.Bridge("schwebebahn_p_bridge", span=BEAM, start=TRACK, ramp=TRACK)
 
 STOPS = [through_stop.Stop("Suspended_Monorail_Bahnhof_Modern",
                            "schwebebahn_bahnhof", station)]

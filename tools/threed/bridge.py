@@ -59,16 +59,14 @@ MIDDLE = ("span", "span2", "pillar")    # between the ends of the bridge
 class Bridge:
     """What a bridge tier has on each tile, and what stands under a span on
     the ground, `pillar`.  `high` is a span two steps and more over the
-    ground, if it has images of its own.  Only a bridge with images of ramps
-    two steps high (`ramp2`) climbs that far from flat ground.  `name` is the
-    asset stem; the hex atlas is `<name>_hex.png`."""
+    ground, if it has images of its own.  `name` is the asset stem; the hex
+    atlas is `<name>_hex.png`."""
     name: str
     span: vd.Viaduct
     start: vd.Viaduct
     ramp: vd.Viaduct
     pillar: tuple[vd.Part, ...] = ()
     high: vd.Viaduct | None = None
-    ramp2: bool = False
 
     def on(self, kind: str) -> vd.Viaduct:
         """What stands on a tile of `TILES`."""
@@ -98,7 +96,7 @@ def wall(along, across, stone) -> tuple[vd.Pier, vd.Pier]:
                     (-0.75 * across, 0.75 * across)))
 
 
-def arches(name: str, elevated: vd.Viaduct, ramp2: bool = False,
+def arches(name: str, elevated: vd.Viaduct,
            feet: Stone | None = None) -> Bridge:
     """The bridge of the way `elevated` on arches, an `Arcade` its first
     part: the end tiles are solid, and a high span stands on `feet`, of
@@ -109,7 +107,7 @@ def arches(name: str, elevated: vd.Viaduct, ramp2: bool = False,
     span, end = deck.plus(arcade), deck.plus(vd.Abutment(w, stone))
     high = deck.plus(replace(arcade, feet=feet or dressed(stone)))
     return Bridge(name, span=span, high=high, start=end, ramp=end,
-                  pillar=wall(h, w, stone), ramp2=ramp2)
+                  pillar=wall(h, w, stone))
 
 
 # --- On the hexes -------------------------------------------------------------
@@ -154,12 +152,31 @@ def _camera(edges, kind: str) -> HexCamera:
                    if high > low else None)
 
 
+def _rows(image: np.ndarray) -> np.ndarray:
+    return np.flatnonzero(image[..., 3].any(axis=1))
+
+
+def _shared(back: np.ndarray, front: np.ndarray):
+    """The two layers of a tile, so that each fits in a cell.  If one is
+    too high, the front takes the top rows of both and the back the lowest:
+    a vehicle is under the one and beside the other."""
+    h, rows = HexGeom().h, _rows(back | front)
+    if all(np.ptp(r) < h for r in map(_rows, (back, front)) if len(r)):
+        return back, front
+    whole = np.where(front[..., 3:] > 0, front, back)
+    back, front = back.copy(), front.copy()
+    top, foot = rows[-1] + 1 - h, rows[0] + h
+    front[:top], back[:top] = whole[:top], 0
+    back[foot:], front[foot:] = whole[foot:], 0
+    return back, front
+
+
 def _cell(image: np.ndarray) -> tuple[np.ndarray, int]:
     """The cell of `image`, a render through `_camera`, moved down as far
     as what it shows reaches under the tile, or up as far as it is too
     high for the cell, and by how much."""
     h = HexGeom().h
-    rows = np.flatnonzero(image[..., 3].any(axis=1))
+    rows = _rows(image)
     if not len(rows):
         return image[-h:], 0
     top = len(image) - _ROOM - h
@@ -171,14 +188,15 @@ def _cell(image: np.ndarray) -> tuple[np.ndarray, int]:
 
 
 COLUMNS = 9     # of the atlas
+LAYERS = ("back", "front")
 
 
 def hex_entries(bridge: Bridge) -> list[tuple[str, str, tuple, str]]:
     """`(dat key less its season, kind, edges, layer)` of every hex sheet
     entry, in atlas order: what only some tiers have comes last."""
     def back_front(kind, name, edges):
-        return [(f"{layer}{name}[{key}]", kind, way, layer.lower())
-                for key, way in edges.items() for layer in ("Back", "Front")]
+        return [(f"{layer.title()}{name}[{key}]", kind, way, layer)
+                for key, way in edges.items() for layer in LAYERS]
 
     return [*back_front("span", "Image", AXES),
             *((f"backPillar[{key}]", "pillar", way, "back")
@@ -186,18 +204,23 @@ def hex_entries(bridge: Bridge) -> list[tuple[str, str, tuple, str]]:
             *back_front("ramp", "Ramp", ENDS),
             *back_front("start", "Start", ENDS),
             *back_front("start2", "Start2", ENDS),
-            *(back_front("ramp2", "Ramp2", ENDS) if bridge.ramp2 else ()),
+            *back_front("ramp2", "Ramp2", ENDS),
             *(back_front("span2", "Image2", AXES) if bridge.high else ())]
 
 
 def _bake(dat: Path, bridge: Bridge, winter: bool) -> None:
     lines = []
     for season, suffix in enumerate(("", WINTER)[:1 + winter]):
-        tile = cache(partial(_tile, bridge, winter=season == 1))
+        @cache
+        def layers(edges, kind):
+            tile, camera = _tile(bridge, edges, kind, season == 1), \
+                _camera(edges, kind)
+            return dict(zip(LAYERS, _shared(
+                *(render(tile, camera, layer) for layer in LAYERS))))
+
         entries = hex_entries(bridge)
-        cells, drops = zip(*(
-            _cell(render(tile(edges, kind), _camera(edges, kind), layer))
-            for _, kind, edges, layer in entries))
+        cells, drops = zip(*(_cell(layers(edges, kind)[layer])
+                             for _, kind, edges, layer in entries))
         refs = bake_atlas(dat.with_name(f"{bridge.name}_hex{suffix}.png"),
                           cells, COLUMNS)
         lines += [f"{key}[{season}]={ref}" + (f",0,{drop}" if drop else "")
