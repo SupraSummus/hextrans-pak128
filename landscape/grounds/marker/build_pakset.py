@@ -2,13 +2,10 @@
 """Bake the hex pakset's marker deliverable from `render.py`.
 
 Thin caller of `hex_synth.bake_pakset` — see that helper for the
-shared atlas / .dat / argparse skeleton across the ground
-families.  Marker is the only family that uses `halves=2` (front +
-back), which the helper handles by emitting `Image[<slope>][k]`
-with `k=0` for front and `k=1` for back.
-
-Run:
-    python3 build_pakset.py [--w 128] [--cols 12] [--out-dir <dir>]
+shared atlas / .dat skeleton across the ground families.
+Marker is the only family that uses `halves=2` (front + back), which the helper
+handles by emitting `Image[<slope>][k]` with `k=0` for front and `k=1` for
+back.
 """
 
 from __future__ import annotations

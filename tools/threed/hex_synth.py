@@ -14,7 +14,6 @@ module only carries what's universal across them.
 
 from __future__ import annotations
 
-import argparse
 import math
 from pathlib import Path
 
@@ -746,33 +745,21 @@ def corner_atom_entries(geom):
 
 def bake_pakset(*, script_path: Path, asset_name: str, obj_name: str,
                 header_doc: str, render_cell, iter_entries,
-                default_cols: int = 12, copyright: str = "hextrans",
-                argv=None):
+                cols: int = 12, copyright: str = "hextrans"):
     """Bake the atlas and the `.dat` of one ground family: what the
-    `build_pakset.py` of each calls, with its options from `argv`.
+    `build_pakset.py` of each calls.
 
     `asset_name` names the files, `<asset_name>.png` and `.dat`, next to
-    `script_path` unless `--out-dir` says otherwise.  `header_doc` heads the
-    `.dat` as a comment, `{n_entries}` and `{n_slots}` filled in.
+    `script_path`.  `header_doc` heads the `.dat` as a comment,
+    `{n_entries}` and `{n_slots}` filled in.
     `iter_entries(geom)` yields `(dat_typ, dat_stage, render_args, comment)`
     for each cell in atlas order (for slopes, `slope_keyed_entries`), and
     `render_cell(*render_args, geom=geom)` draws it.  `copyright` lists the
     authors, the original's first in a remake."""
-    p = argparse.ArgumentParser()
-    p.add_argument("--w", type=int, default=DEFAULT_W,
-                   help=f"raster tile width (default {DEFAULT_W})")
-    p.add_argument("--cols", type=int, default=default_cols,
-                   help=f"atlas columns (default {default_cols})")
-    p.add_argument("--out-dir", type=Path, default=script_path.parent,
-                   help="output directory (default: the script's own dir)")
-    args = p.parse_args(argv)
-
-    args.out_dir.mkdir(parents=True, exist_ok=True)
-
-    geom = HexGeom(raster_w=args.w)
+    geom = HexGeom()
     entries = list(iter_entries(geom))
     n_entries = len(entries)
-    rows = (n_entries + args.cols - 1) // args.cols
+    rows = (n_entries + cols - 1) // cols
 
     n_slots = max((dat_typ for dat_typ, _, _, _ in entries), default=0) + 1
     doc_body = header_doc.format(n_entries=n_entries,
@@ -790,16 +777,16 @@ def bake_pakset(*, script_path: Path, asset_name: str, obj_name: str,
         f"Name={obj_name}",
         f"copyright={copyright}",
         "",
-        f"# atlas: {args.cols} cols x {rows} rows, "
+        f"# atlas: {cols} cols x {rows} rows, "
         f"cells named {asset_name}.<row>.<col>",
         "",
     ]
 
-    refs = bake_atlas(args.out_dir / f"{asset_name}.png", [
+    refs = bake_atlas(script_path.with_name(f"{asset_name}.png"), [
         render_cell(*render_args, geom=geom)
-        for _, _, render_args, _ in entries], args.cols)
+        for _, _, render_args, _ in entries], cols)
     dat_lines += [f"Image[{dat_typ}][{dat_stage}]={ref}\t# {comment}"
                   for (dat_typ, dat_stage, _, comment), ref
                   in zip(entries, refs)]
     dat_lines.append("")
-    (args.out_dir / f"{asset_name}.dat").write_text("\n".join(dat_lines))
+    script_path.with_name(f"{asset_name}.dat").write_text("\n".join(dat_lines))

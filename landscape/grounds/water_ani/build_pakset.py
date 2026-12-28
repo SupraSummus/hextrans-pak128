@@ -1,9 +1,5 @@
 #!/usr/bin/env python3
-"""Bake the hex pakset's animated open water from `render.py`.
-
-Run:
-    python3 build_pakset.py [--w 128] [--cols 16] [--out-dir <dir>]
-"""
+"""Bake the hex pakset's animated open water from `render.py`."""
 
 from __future__ import annotations
 
@@ -39,6 +35,6 @@ if __name__ == "__main__":
         header_doc=HEADER_DOC,
         render_cell=render.render_water,
         iter_entries=entries,
-        default_cols=16,
+        cols=16,
         copyright="Fabio Gonella & hextrans",
     )

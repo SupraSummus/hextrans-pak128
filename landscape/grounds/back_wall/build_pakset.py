@@ -70,7 +70,7 @@ def _bake_flavor(*, asset_name: str, obj_name: str, artificial: bool,
             wall, index, artificial=art, geom=geom),
         iter_entries=_wall_index_entries(artificial),
         copyright="Fabio Gonella & hextrans",
-        default_cols=IMAGE_COUNT - 1,  # one row per wall
+        cols=IMAGE_COUNT - 1,  # one row per wall
     )
 
 

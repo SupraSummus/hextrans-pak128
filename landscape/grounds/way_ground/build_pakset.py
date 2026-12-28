@@ -62,5 +62,5 @@ if __name__ == "__main__":
         render_cell=lambda axis, slope, geom: render_lightmap(
             slope, geom, hex_synth.way_partition(axis)),
         iter_entries=_iter_entries(),
-        default_cols=12,
+        cols=12,
     )

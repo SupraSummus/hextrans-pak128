@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Canonical renderer for the hex sidewalk (city-road pavement) cells.
 
 A flat-top hex silhouette laid with the cobbles of the yards (`stones`
@@ -10,24 +9,16 @@ tunnel's floor, and as the building's footpath sprite via `gebaeude.cc`.
 Geometry comes from `tools/threed/hex_synth.py` so this baker stays in
 lockstep with the rest of the parametric ground family (lightmap,
 borders, marker, …).
-
-Usage:
-    render.py {bare,snowy} <out.png>     # one sidewalk cell
-    build_pakset.py                      # bake the atlas + .dat
 """
 
 from __future__ import annotations
 
-import argparse
-from pathlib import Path
 from typing import Callable, NamedTuple
 
 import numpy as np
-from PIL import Image
 
 from tools.threed.frame import Frame
 from tools.threed.hex_synth import (
-    DEFAULT_W,
     HexGeom,
     silhouette_mask,
 )
@@ -80,20 +71,3 @@ def render_sidewalk(surface: Surface, geom: HexGeom) -> np.ndarray:
         np.outer(surface.laid(x, y), surface.rgb), 0, 255)
     buf[mask, 3] = 255
     return buf
-
-
-def main():
-    p = argparse.ArgumentParser(description="Render one sidewalk cell.")
-    p.add_argument("surface", choices=("bare", "snowy"))
-    p.add_argument("out", type=Path, help="output PNG path")
-    p.add_argument("--w", type=int, default=DEFAULT_W,
-                   help=f"raster tile width (default {DEFAULT_W})")
-    args = p.parse_args()
-
-    surface = {"bare": BARE, "snowy": SNOWY}[args.surface]
-    Image.fromarray(render_sidewalk(surface, geom=HexGeom(raster_w=args.w)),
-                    mode="RGBA").save(str(args.out))
-
-
-if __name__ == "__main__":
-    main()

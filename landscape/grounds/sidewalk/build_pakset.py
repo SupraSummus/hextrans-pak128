@@ -2,13 +2,10 @@
 """Bake the hex sidewalk (city-road pavement) deliverable from `render.py`.
 
 Thin caller of `hex_synth.bake_pakset` — see that helper for the
-shared atlas / .dat / argparse skeleton across the parametric ground
-family.  This file carries only the sidewalk-specific bits: the
-`render_cell` callback (which delegates to `render.render_sidewalk`)
-and the per-asset doc paragraph that goes into the .dat header.
-
-Run:
-    python3 -m landscape.grounds.sidewalk.build_pakset
+shared atlas / .dat skeleton across the ground families.
+This file carries only the sidewalk-specific bits: the `render_cell` callback
+(which delegates to `render.render_sidewalk`) and the per-asset doc paragraph
+that goes into the .dat header.
 """
 
 from __future__ import annotations
@@ -45,5 +42,5 @@ if __name__ == "__main__":
         header_doc=HEADER_DOC,
         render_cell=render.render_sidewalk,
         iter_entries=entries,
-        default_cols=2,
+        cols=2,
     )

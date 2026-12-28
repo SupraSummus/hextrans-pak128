@@ -2,11 +2,7 @@
 """Bake the hex pakset's shore-transition deliverable from `render.py`.
 
 Thin caller of `hex_synth.bake_pakset` — see that helper for the
-shared atlas / .dat / argparse skeleton across the ground
-families.
-
-Run:
-    python3 build_pakset.py [--w 128] [--cols 12] [--out-dir <dir>]
+shared atlas / .dat skeleton across the ground families.
 
 Re-running this script should produce a byte-identical diff
 against the committed PNG/.dat (CI's lint workflow enforces it).

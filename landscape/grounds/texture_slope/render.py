@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Canonical renderer for the hex pakset's slope-transition cells.
 
 Per `(slope, corner_mask)` cell carrying the alpha mask the engine
@@ -20,19 +19,12 @@ Hex silhouette is the slope's lifted-corner hexagon (via
 silhouette pixel-for-pixel) — `draw_alpha` walks each pixel
 position directly without perspective unwarp, so cell + lightmap
 silhouette must agree.
-
-Usage:
-    render.py <slope> <mask> <out.png>   # one slope-trans cell
-    build_pakset.py                      # bake the full atlas
 """
 
 from __future__ import annotations
 
-import argparse
-from pathlib import Path
 
 import numpy as np
-from PIL import Image
 
 from tools.threed import hex_synth
 
@@ -49,7 +41,7 @@ SLOPE_BLUE  = np.array([0,   0,   255, 255], dtype=np.uint8)
 
 
 def render_slope(slope: int, corner_mask: int,
-                 geom: hex_synth.HexGeom | None = None) -> np.ndarray:
+                 geom: hex_synth.HexGeom) -> np.ndarray:
     """Render one `(slope, corner_mask)` slope-transition cell.
 
     Output is HxWx4 RGBA.  Alpha mask is `hex_synth.silhouette_mask`,
@@ -70,8 +62,6 @@ def render_slope(slope: int, corner_mask: int,
     Note the snowline path reuses this atlas: biasing toward RED
     also biases toward un-snowed ground at partial-snowline tiles.
     """
-    if geom is None:
-        geom = hex_synth.HexGeom()
 
     silhouette = hex_synth.silhouette_mask(slope, geom)
     weight = [(corner_mask >> i) & 1 for i in range(hex_synth.CORNER_COUNT)]
@@ -92,23 +82,3 @@ def render_slope(slope: int, corner_mask: int,
     buf[is_green] = SLOPE_GREEN
     buf[is_blue]  = SLOPE_BLUE
     return buf
-
-
-def main():
-    p = argparse.ArgumentParser(
-        description="Render one (slope, corner_mask) slope-transition cell.")
-    p.add_argument("slope", type=int, help="raw slope_t index (0..4095)")
-    p.add_argument("mask", type=int,
-                   help="6-bit corner mask (1..63); bit i = corner i transitions")
-    p.add_argument("out", type=Path, help="output PNG path")
-    p.add_argument("--w", type=int, default=hex_synth.DEFAULT_W,
-                   help=f"raster tile width (default {hex_synth.DEFAULT_W})")
-    args = p.parse_args()
-
-    geom = hex_synth.HexGeom(raster_w=args.w)
-    cell = render_slope(args.slope, args.mask, geom=geom)
-    Image.fromarray(cell, mode="RGBA").save(str(args.out))
-
-
-if __name__ == "__main__":
-    main()

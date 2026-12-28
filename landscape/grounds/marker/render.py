@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Canonical renderer for the hex pakset's marker cells.
 
 Per-slope cell carrying **one half** of the hex outline at the
@@ -15,19 +14,12 @@ Style follows the legacy pak128 cursor: bright orange lines
 (255, 128, 0) on a transparent background, matching the only
 non-background colour in the upstream `marker.png` this fork
 overwrites.
-
-Usage:
-    render.py <slope> <half> <out.png>   # half ∈ {front, back}
-    build_pakset.py                      # bake the full atlas
 """
 
 from __future__ import annotations
 
-import argparse
-from pathlib import Path
 
 import numpy as np
-from PIL import Image
 
 from tools.threed import hex_synth
 
@@ -37,7 +29,7 @@ OUTLINE_COLOR_RGB = (255, 128, 0)
 
 
 def render_marker(slope: int, background: bool,
-                  geom: hex_synth.HexGeom | None = None) -> np.ndarray:
+                  geom: hex_synth.HexGeom) -> np.ndarray:
     """Render one slope's marker half.
 
     `background=False` draws the front half (3 south-side edges);
@@ -46,29 +38,8 @@ def render_marker(slope: int, background: bool,
     everything else stays alpha=0 so makeobj's PNG → RLE encoder
     skips them at compile time.
     """
-    if geom is None:
-        geom = hex_synth.HexGeom()
 
     path = hex_synth.HEX_BACK_PATH if background else hex_synth.HEX_FRONT_PATH
     buf = np.zeros((geom.h, geom.w, 4), dtype=np.uint8)
     buf[hex_synth.outline_mask(slope, path, geom)] = (*OUTLINE_COLOR_RGB, 255)
     return buf
-
-
-def main():
-    p = argparse.ArgumentParser(description="Render one hex slope as a marker half cell.")
-    p.add_argument("slope", type=int, help="raw slope_t index (0..4095)")
-    p.add_argument("half", choices=("front", "back"),
-                   help="which half to render")
-    p.add_argument("out", type=Path, help="output PNG path")
-    p.add_argument("--w", type=int, default=hex_synth.DEFAULT_W,
-                   help=f"raster tile width (default {hex_synth.DEFAULT_W})")
-    args = p.parse_args()
-
-    geom = hex_synth.HexGeom(raster_w=args.w)
-    cell = render_marker(args.slope, background=(args.half == "back"), geom=geom)
-    Image.fromarray(cell, mode="RGBA").save(str(args.out))
-
-
-if __name__ == "__main__":
-    main()

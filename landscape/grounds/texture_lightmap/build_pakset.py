@@ -2,19 +2,15 @@
 """Bake the hex pakset's ground deliverable from `render.py`.
 
 Thin caller of `hex_synth.bake_pakset` — see that helper for the
-shared atlas / .dat / argparse skeleton across the ground
-families.  This file carries only the lightmap-specific bits: the
-`render_cell` callback (which delegates to
-`render.render_lightmap`) and the per-asset doc paragraph that
-appears in the .dat header.
+shared atlas / .dat skeleton across the ground families.
+This file carries only the lightmap-specific bits: the `render_cell` callback
+(which delegates to `render.render_lightmap`) and the per-asset doc paragraph
+that appears in the .dat header.
 
 Climate texture is not regenerated: pak128's existing
 `landscape/grounds/texture-climate.png` is biome art with no tile
 geometry baked in, so we reuse it unchanged.  The runtime path
 is `create_textured_tile(hex_lightmap[slope], climate_texture[c])`.
-
-Run:
-    python3 build_pakset.py [--w 128] [--cols 12] [--out-dir <dir>]
 """
 
 from __future__ import annotations

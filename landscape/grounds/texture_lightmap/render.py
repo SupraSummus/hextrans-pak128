@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Canonical renderer for the hex ground pakset's lightmap cells.
 
 The pakset deliverable splits per-tile geometry from per-climate biome
@@ -18,22 +17,13 @@ Geometry, slope decoding, partitioning, and polygon fill are pulled
 from `tools/threed/hex_synth.py` so the per-asset bakers (lightmap,
 borders, …) share one definition of "what is a hex slope" and stay in
 lockstep.
-
-Usage:
-    render.py <slope> <out.png>          # one lightmap cell
-    build_pakset.py                      # bake the full atlas
 """
 
 from __future__ import annotations
 
-import argparse
-from pathlib import Path
-
 import numpy as np
-from PIL import Image
 
 from tools.threed.hex_synth import (
-    DEFAULT_W,
     HexGeom,
     decode_corner_heights,
     face_brightness,
@@ -75,7 +65,7 @@ def _check_tiles_meet() -> None:
 _check_tiles_meet()
 
 
-def render_lightmap(slope: int, geom: HexGeom | None = None,
+def render_lightmap(slope: int, geom: HexGeom,
                     regions: list[list[int]] | None = None) -> np.ndarray:
     """Render one slope's lightmap cell, cut into `regions`, by default
     those of natural ground.
@@ -90,8 +80,6 @@ def render_lightmap(slope: int, geom: HexGeom | None = None,
     transparent border becomes the implicit hex mask in the final
     composited tile.
     """
-    if geom is None:
-        geom = HexGeom()
     if regions is None:
         regions = find_min_partition(slope)
 
@@ -102,24 +90,3 @@ def render_lightmap(slope: int, geom: HexGeom | None = None,
         buf[mask, 3] = 255
 
     return buf
-
-
-def save_rgba(buf: np.ndarray, path: Path):
-    Image.fromarray(buf, mode="RGBA").save(str(path))
-
-
-def main():
-    p = argparse.ArgumentParser(description="Render one hex slope as a grayscale "
-                                            "lightmap cell.")
-    p.add_argument("slope", type=int, help="raw slope_t index (0..4095)")
-    p.add_argument("out", type=Path, help="output PNG path")
-    p.add_argument("--w", type=int, default=DEFAULT_W,
-                   help=f"raster tile width (default {DEFAULT_W})")
-    args = p.parse_args()
-
-    geom = HexGeom(raster_w=args.w)
-    save_rgba(render_lightmap(args.slope, geom=geom), args.out)
-
-
-if __name__ == "__main__":
-    main()

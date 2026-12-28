@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Canonical renderer for the hex pakset's cliff-face (back-wall) cells.
 
 Per-(wall, index, artificial) cell carrying one cliff-face polygon
@@ -17,19 +16,12 @@ a brick wall with pilasters.  Rock and brick keep his size in pixels
 on every wall, though the N edge is drawn twice as wide.  As there,
 the wall that faces left on the screen is in the light and the one that
 faces right in shade; the N edge, which pak128 did not have, lies between.
-
-Usage:
-    render.py <wall> <index> {natural,fundament} <out.png>
-    build_pakset.py                              # bake both atlases
 """
 
 from __future__ import annotations
 
-import argparse
-from pathlib import Path
 
 import numpy as np
-from PIL import Image
 
 from tools.threed import hex_synth
 from tools.threed.noise import ONE, box, to_one, white
@@ -91,14 +83,12 @@ def _bricks(xs: np.ndarray, zs: np.ndarray, wall: int,
 
 
 def render_back_wall(wall: int, index: int, artificial: bool,
-                     geom: hex_synth.HexGeom | None = None) -> np.ndarray:
+                     geom: hex_synth.HexGeom) -> np.ndarray:
     """Render one cliff-face cell: HxWx4 RGBA, `alpha = 0` off the wall.
 
     The engine piles the level walls of one and two steps up under
     the others, so the texture repeats every two steps.
     """
-    if geom is None:
-        geom = hex_synth.HexGeom()
     h1, h2 = hex_synth.decode_cliff_index(index)
     mask = hex_synth.wall_mask(wall, 0, h1 * geom.lift, h2 * geom.lift, geom)
     # the lowest row of a wall one step high all along is its foot
@@ -113,27 +103,3 @@ def render_back_wall(wall: int, index: int, artificial: bool,
     buf[ys, xs, :3] = np.clip(rgb, 0, 255)
     buf[ys, xs, 3] = 255
     return buf
-
-
-def main():
-    p = argparse.ArgumentParser(description="Render one hex cliff-face (back-wall) cell.")
-    p.add_argument("wall", type=int, choices=(0, 1, 2),
-                   help="0 = NW edge, 1 = N edge, 2 = NE edge")
-    p.add_argument("index", type=int,
-                   help=f"per-wall image index (1..{IMAGE_COUNT - 1}; 0 is no cliff)")
-    p.add_argument("flavor", choices=("natural", "fundament"),
-                   help="natural cliff or man-made fundament platform")
-    p.add_argument("out", type=Path, help="output PNG path")
-    p.add_argument("--w", type=int, default=hex_synth.DEFAULT_W,
-                   help=f"raster tile width (default {hex_synth.DEFAULT_W})")
-    args = p.parse_args()
-
-    geom = hex_synth.HexGeom(raster_w=args.w)
-    cell = render_back_wall(args.wall, args.index,
-                            artificial=(args.flavor == "fundament"),
-                            geom=geom)
-    Image.fromarray(cell, mode="RGBA").save(str(args.out))
-
-
-if __name__ == "__main__":
-    main()
