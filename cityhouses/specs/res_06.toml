@@ -3,11 +3,13 @@ like = "RES_05_01"
 field = false
 field_right = false
 field_middle = false
-house = {at = [7, 4.5], high = 18, windows_right = {wide = 3, high = 14}}
+house = {at = [7, 4.5], high = 16, windows_right = {wide = 3, high = 14}, roof = {along = "deep", kind = "gable", high = 3, eaves = 0.5}}
 step = {at = [17, 4.5]}
-lawn = {at = [16.5, -10], wide = 22, deep = 35, paint = "olive"}
+lawn = {at = [20, -2], wide = 6, deep = 28, paint = "olive"}
 birch = {at = [-15.5, -2.5], high = 80, paint = "oak"}
 car = {at = [-7.5, 24.5], facing = false}
+lawn_side = {at = [18, -18], wide = 26, deep = 6, paint = "olive"}
+dish = {at = [17, 31], wide = 6, facing = 0}
 
 [RES_06_01.paints]
 wall = [170, 0, 0]
@@ -458,10 +460,11 @@ crane.high = 44
 crane.paint = "pale_yellow"
 crane.jib = 29
 crane.back = 15
-crane.wide = 4
+crane.wide = 2.5
 crane.hook = 8
 boulder = {at = [-22, 24.5], high = 10, paint = "wall", wide = 11, deep = 11, top = "pale_grey"}
 boulder_front = {at = [-14, 25], high = 8, paint = "wall", wide = 7, deep = 7, top = "pale_grey"}
+heap = {kind = "turned", at = [-17, 4], profile = [[24, 0], [18, 6], [8, 12], [0, 13]], paint = "earth"}
 tractor = {at = [8, 24], paint = "olive", cab = "olive", facing = "right"}
 shovel = {kind = "block", at = [19, 24], wide = 5, deep = 10, high = 5, paint = "iron"}
 
@@ -474,7 +477,7 @@ dark_rust = [150, 110, 10]
 dark_slate = [100, 90, 90]
 wine = [130, 30, 15]
 brick = [175, 50, 25]
-olive = [115, 185, 10]
+olive = [135, 215, 15]
 grass = [145, 120, 105]
 pale_yellow = [205, 200, 20]
 pale_grey = [150, 150, 145]

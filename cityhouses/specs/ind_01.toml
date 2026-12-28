@@ -189,23 +189,23 @@ paving = {kind = "slab", at = [7, -8], wide = 24, foot = 8, high = 1, paint = "c
 trough = {kind = "block", at = [2, 16], wide = 9, deep = 5, high = 5, paint = "slate"}
 steps = {at = [-8, 11], wide = 10, deep = 4, high = 12, side = "right", paint = "brick"}
 steps_mill = {at = [14, 4], wide = 5, deep = 14, high = 20, paint = "brick"}
-mill = {kind = "turned", at = [7, -7], foot = 8, profile = [[24, 0], [18, 34]], paint = "wall"}
+mill = {kind = "turned", at = [7, -7], foot = 8, profile = [[24, 0], [19, 16], [18, 33]], paint = "wall"}
 shaft = {kind = "beam", at = [17, -9], wide = 8, deep = 3, foot = 41, high = 4, paint = "timber"}
 sail = {kind = "beam", at = [20, -9], wide = 1, deep = 1.5, foot = 2, high = 84, paint = "timber"}
 
 [IND_01_16.paints]
-roof = [115, 105, 80]
+roof = [118, 112, 100]
 timber = [45, 25, 20]
 brick = [120, 66, 45]
-thatch = [112, 104, 90]
+thatch = [100, 96, 86]
 slate = [115, 115, 112]
-cloth = [165, 148, 124]
+cloth = [150, 136, 118]
 
 [IND_01_16.cap]
 kind = "turned"
 at = [7, -7]
-foot = 41
-profile = [[24, 0], [28, 2], [21, 7], [15, 12], [1, 20]]
+foot = 40
+profile = [[19, 0], [26, 8], [26, 10], [23, 15], [14, 20], [4, 23], [0.5, 27]]
 paint = "thatch"
 
 [IND_01_16.sail_across]
@@ -240,11 +240,12 @@ at = [-22, 12]
 wide = 19
 deep = 33
 high = 26
-timber = {apart = 8, paint = "timber"}
+timber = {apart = 7, rows = 13, paint = "timber"}
 windows = {right = [14, 22], back = 1, left = 2, low = 16, high = 22, rim = "timber", reveal = "black"}
 door = {right = [5], paint = "timber"}
 roof = {along = "deep", high = 12, laid = "shingles"}
-chimney = {at = [0, -13], high = 22, wide = 3.5, paint = "slate"}
+chimney = {at = [0, -13], high = 25, wide = 4.5, paint = "slate"}
+gable = {paint = "timber"}
 
 [IND_01_20]
 like = "IND_00_20"
