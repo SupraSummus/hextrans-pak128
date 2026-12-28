@@ -290,6 +290,7 @@ class Look:
     corners: tuple = None                           # wide, colour
     timber: tuple = None
     brick: tuple = None                             # colour, share
+    stones: tuple = None                            # colour, wide, high
     stain: float = 0
     blotches: tuple = None                          # colour, share
     rail: tuple = None                              # high, colour
@@ -553,7 +554,7 @@ class Body:
 
     def painted(self, wall: Wall, base, patches, look=None, i=0):
         """The shader of one in the colour `base` under some `patches`, with
-        the timbers, bricks, stains and blotches of the `look`."""
+        the timbers, bricks, stones, stains and blotches of the `look`."""
         look = look or Look()
         some = [(*q[:4], q[4] and np.array(q[4], float), q[5])
                 for q in patches]
@@ -573,6 +574,11 @@ class Body:
                 # Of a joint shows the point where it meets the next course.
                 joints = (h % 2 < 1) & ((u + h // 2) % 2 < 1)
                 rgb[joints & (bond(u + 40 * i, h)[0] < 4 * share)] = colour
+            if look.stones:
+                colour, *size = look.stones
+                one, joints = bond(u + 40 * i, h, *size)
+                rgb *= (0.8 + 0.4 * one)[:, None]
+                rgb[joints] = colour
             if look.blotches:
                 colour, share = look.blotches
                 rgb[cloud(u + 40 * i, h, 1.6) < share] = colour
@@ -932,6 +938,11 @@ def brick(body: Body, *, paint, share=0.05):
     stain(body)
 
 
+def stones(body: Body, *, paint, wide=5, high=4):
+    """Of rough ones, no two of one shade, the joints in a `paint`."""
+    body.look.stones = body.colour(paint), wide, high
+
+
 def stain(body: Body, *, by=0.27):
     """Soot and damp in the walls, which darken them in blotches."""
     body.look.stain = by
@@ -1079,11 +1090,11 @@ def skylights(body: Body, eaves, *, wide=3, high=4, paint="glass", **sides):
 FITTINGS = {
     "windows": windows, "door": door, "shop": shop,
     "grid": grid, "braces": braces, "stripe": stripe, "courses": courses,
-    "ledge": ledge, "timber": timber, "brick": brick, "stain": stain,
-    "blotches": blotches, "balconies": balconies, "flowers": flower_boxes,
-    "rail": rail, "parapet": parapet, "gable": gable, "corners": corners,
-    "pilasters": pilasters, "roof": roof, "chimney": on_roof,
-    "vents": on_roof, "hut": on_roof, "bars": bars}
+    "ledge": ledge, "timber": timber, "brick": brick, "stones": stones,
+    "stain": stain, "blotches": blotches, "balconies": balconies,
+    "flowers": flower_boxes, "rail": rail, "parapet": parapet, "gable": gable,
+    "corners": corners, "pilasters": pilasters, "roof": roof,
+    "chimney": on_roof, "vents": on_roof, "hut": on_roof, "bars": bars}
 
 
 def each_body(plot, *, at=(0, 0), wide=None, deep=None, shape=None, **k):

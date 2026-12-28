@@ -715,10 +715,9 @@ wall = [160, 150, 115]
 rim = [145, 145, 155]
 dark_black = [0, 65, 5]
 roof = [170, 55, 0]
-khaki = [185, 165, 130]
 silver = [200, 200, 205]
 sill = [195, 180, 150]
-
+joint = [115, 98, 78]
 [RES_01_28.house]
 at = [1, 1]
 wide = 42
@@ -747,8 +746,7 @@ windows_ground.floors = "ground"
 windows_ground.lit = 0.3
 windows_ground.reveal = "black"
 roof = {high = 10}
-brick = {paint = "khaki", share = 0.1}
-
+stones = {paint = "joint", wide = 6, high = 4}
 [RES_01_29]
 ground = "cobbles"
 

@@ -516,7 +516,6 @@ wall = [215, 215, 215]
 roof = [225, 180, 110]
 brown = [120, 85, 50]
 silver = [190, 190, 215]
-slate = [110, 110, 110]
 orange = [250, 135, 90]
 ochre = [185, 140, 55]
 yellow = [240, 180, 70]
@@ -524,7 +523,7 @@ cream = [255, 235, 160]
 grass = [185, 155, 100]
 pink = [215, 150, 120]
 glass = [195, 165, 130]
-
+joint = [175, 175, 180]
 [RES_06_16.house]
 at = [-18.5, -3]
 wide = 25
@@ -534,8 +533,7 @@ door = {front = 1, paint = "felt", wide = 5, high = 13}
 windows_sides = {sides = [11, 28], low = 20}
 roof = {along = "deep", high = 12, rafters = 4, under = "brown", trim = "silver"}
 ledge = {paint = "silver", low = 29}
-brick = {paint = "slate", share = 0.1}
-
+stones = {paint = "joint", wide = 8, high = 5}
 [RES_06_16.wing]
 at = [-2, -21]
 wide = 32
@@ -592,8 +590,7 @@ windows.high = 10
 windows.rim = "frame"
 door = {right = [6], left = [48], paint = "iron", wide = 5, rim = "frame"}
 roof = {kind = "hip", high = 14, laid = "shingles"}
-brick = {paint = "brown", share = 0.4}
-
+stones = {paint = "brown", wide = 7, high = 3}
 [RES_06_17.wing]
 at = [-2.5, -16]
 wide = 53
@@ -603,8 +600,7 @@ storey = 13.5
 plinth = 3
 windows = {faces = [28, 38, 48], sides = 2, wide = 5, low = 2, high = 10, rim = "frame"}
 roof = {kind = "hip", high = 16, laid = "shingles"}
-brick = {paint = "brown", share = 0.4}
-
+stones = {paint = "brown", wide = 7, high = 3}
 [RES_06_18]
 like = "RES_05_18"
 post = false
