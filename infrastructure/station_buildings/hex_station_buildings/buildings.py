@@ -151,7 +151,7 @@ def post_office(model, fr):
     glass, brown = (176, 166, 184), (110, 92, 92)
     roof = (114, 98, 96)
     back = 0.37         # the front wall, on the far side
-    paved(model, fr, (150, 150, 148), laid=stones)
+    paved(model, fr, (164, 164, 162))
     coat = render_coat(fr, cream)
     for s0, s1, p0, p1, on in ((-0.54, -0.02, -0.56, back, "p"),
                                (-0.54, 0.56, -0.15, back, "s")):
