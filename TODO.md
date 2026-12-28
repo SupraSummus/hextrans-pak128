@@ -69,6 +69,14 @@ A face three dots wide was tried and read no better:
 M and N lose their strokes, and it has no small letters.
 Next move: shorter words there, if anyone minds.
 
+**The thin parts of the houses have thirty thicknesses.**
+A `post`, `beam` or `panel` in `cityhouses/specs/` is
+anything from 0.2 to 2.8 px thick, most of them 0.6, 0.8, 1.2 or 1.4,
+measured one by one.
+Next move: let `named.block` know a thin, a usual and a stout one,
+leave the number out where one of them does,
+and look at the 200 or so parts this moves.
+
 **Private cars were seen in a game only by a trick.**
 `tools.ingame_check --place cars` sets them on a road,
 but the engine's `-flatmap`, which makes its map, starts from bare settings
