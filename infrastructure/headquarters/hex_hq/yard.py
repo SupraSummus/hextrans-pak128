@@ -19,7 +19,7 @@ from tools.threed.snow import SNOW, frosted
 from tools.threed.solids import add_block
 from tools.threed.special_colours import GREYS, LAMP_YELLOW
 from tools.threed.textures import cloud, sheeting, yard
-from tools.threed.trees import SPINDLE, tree
+from tools.threed.trees import SKIRTS, poplar, tree
 
 DIMS = (3, 3)
 # The meadow is smaller than the original's tiles, and its middle lies
@@ -36,12 +36,13 @@ FLAGS, PANE = (192, 150, 146), GREYS[1]
 OLIVE, FIR, GREEN = (80, 96, 12), (38, 82, 40), (40, 124, 34)
 
 broad = frosted(functools.partial(tree, foot=0.14))
-slim = frosted(functools.partial(tree, outline=SPINDLE, foot=0.14))
+slim = frosted(poplar)
+larch = frosted(functools.partial(tree, outline=SKIRTS, foot=0.2))
 # `(kind, s, p, height, crown radius, colour)`.
 WOODS = (
-    (fir, 1.57, -1.42, 0.58, 0.16, OLIVE),
-    (fir, 1.39, -0.88, 1.33, 0.33, OLIVE),
-    (fir, 0.44, -1.15, 0.58, 0.16, OLIVE),
+    (larch, 1.57, -1.42, 0.58, 0.16, OLIVE),
+    (larch, 1.39, -0.88, 1.33, 0.33, OLIVE),
+    (larch, 0.44, -1.15, 0.58, 0.16, OLIVE),
     (fir, 1.6, 0.76, 1.02, 0.22, FIR),
     (slim, -0.72, -1.09, 1.0, 0.24, GREEN),
     (slim, -1.41, -1.27, 0.4, 0.1, GREEN),

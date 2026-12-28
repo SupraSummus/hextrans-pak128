@@ -105,9 +105,10 @@ def _patchy(shader, colour):
 
 
 # Of `build(model, ...)`: of a thing that winter takes away, flowers, and of
-# a tree that hoarfrost covers, and of a roof so steep that it holds the
-# snow here and there.
+# a tree clipped so close that no snow stays on it, and of one that hoarfrost
+# covers, and of a roof so steep that it holds the snow here and there.
 summer_only = _in_winter(lambda shader, colour: None)
+snowless = _in_winter(lambda shader, colour: _turning(shader, colour, None))
 frosted = _in_winter(_rimed)
 patched = _in_winter(_patchy)
 

@@ -4,8 +4,8 @@ A crown is a dark core within two shells of leaves with gaps in them, all
 of one outline: light tufts, the shade between them and a ragged edge,
 for few faces.  Under snow a tree that sheds its leaves loses the core,
 and its shells turn into twigs round the boughs; an evergreen turns white
-on top of its tufts.  A shell's shader keeps that other look in `winter`,
-for `snow.under_snow`.
+on top of its tufts, but for one that is clipped.  A shell's shader keeps
+that other look in `winter`, for `snow.under_snow`.
 
 The trees of `landscape/trees` are grown apart, for one view (`plants.py`).
 """
@@ -19,7 +19,7 @@ import numpy as np
 
 from .building_kit import add_beam
 from .render import Material, unit
-from .snow import kept_clear
+from .snow import kept_clear, snowless
 from .solids import Frame, add_face, add_frustum, ngon
 from .textures import foliage
 
@@ -41,8 +41,8 @@ MOUND = ((0.0, 0.8), (0.3, 1.0), (0.62, 0.88), (0.86, 0.52), (1.0, 0.06))
 # A fan of boughs, flat on top.
 FAN = ((0.0, 0.15), (0.45, 0.66), (0.74, 1.0), (0.92, 0.72), (1.0, 0.08))
 # A conifer's five skirts, each drawn in under the next.
-SKIRTS = (*(q for k in range(5) for q in
-            ((k / 5, 1 - k / 5), ((k + 0.8) / 5, 0.5 - 0.09 * k))),
+SKIRTS = (*(q for k, wide in enumerate((1.0, 0.86, 0.69, 0.49, 0.27))
+            for q in ((k / 5, wide), ((k + 0.8) / 5, 0.62 * wide))),
           (1.0, 0.02))
 
 NEEDLES = Material(sheen=((-1.0, 0.6), (-0.2, 0.7), (0.4, 1.0), (0.9, 1.35)))
@@ -147,7 +147,7 @@ def cypress(model, fr: Frame, s, p, h, r, colour=(58, 164, 24), *, z=0.0,
 
 
 poplar = partial(cypress, sheds=True)
-thuja = partial(cypress, outline=BEEHIVE, foot=0.0)
+thuja = snowless(partial(cypress, outline=BEEHIVE, foot=0.0))
 
 
 def leaves(model, fr: Frame, s, p, z0, z1, r, colour, outline, shells, size,
