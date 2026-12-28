@@ -366,11 +366,12 @@ paints = ["iron", "mint", "mint"]
 [COM_05_11.sign]
 side = "front"
 text = "SIMU"
-at = [4, 13]
+at = [7, 13]
 low = 14
-wide = 18
-high = 8
+wide = 23
+high = 9
 paint = "yellow"
+lit = true
 
 [COM_05_11.wing]
 at = [-16, 21]
@@ -583,6 +584,7 @@ wide = 9
 high = 47
 paint = "deck"
 down = true
+lit = true
 
 [COM_05_17.house]
 shape = [[-14, 22], [-5, 25], [2, 25], [14, 13], [15, -27], [-19, -27], [-19, 10]]

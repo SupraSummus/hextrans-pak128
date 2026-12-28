@@ -127,6 +127,7 @@ wide = 20
 high = 6
 paint = "yellow"
 board = "soot"
+lit = true
 
 [COM_06_04.house]
 at = [-19, -4]
@@ -184,18 +185,20 @@ side = "front"
 text = "TAXI"
 at = [18, 30]
 low = 19
-wide = 22
-high = 8
+wide = 23
+high = 9
 paint = "yellow"
+lit = true
 
 [COM_06_06.sign_right]
 side = "right"
 text = "TAXI"
 at = [12.5, -8]
 low = 19
-wide = 21
+wide = 23
 high = 9
 paint = "yellow"
+lit = true
 
 [COM_06_06.house]
 at = [-7, -7]
