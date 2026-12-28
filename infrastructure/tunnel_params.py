@@ -307,7 +307,8 @@ ROAD_050_TUNNEL = TunnelParams(
 # road_090 — concrete tube, highway_130's portal narrower.
 ROAD_090_TUNNEL = TunnelParams(
     name="road_090_tunnel",
-    way=road.RoadSurface(road.ROAD_090.no_passing()),
+    way=road.RoadSurface(replace(road.ROAD_090.no_passing(),
+                                 edge_line=0.32)),
     stone=CONCRETE,
     face_half_w=0.38, opening_half_w=0.35,
     face_top_z=0.465, opening_top_z=0.435,
@@ -392,7 +393,7 @@ COPING_H = 0.03
 OVERHANG = 0.012     # of a coping
 PORCH = (0.05, 0.03)  # width of a porch's pilasters, height of its lintel
 DARK_WITHIN = 0.8    # the daylight ends this far behind the opening
-CURVE_PIECES = 24    # a multiple of 4, so a box has its corners
+CURVE_PIECES = 48    # a multiple of 4, so a box has its corners
 GROUND_REACH = 2.0   # the ground drawn past the tile, enough to hide all
 LIFT = 2e-4          # keeps a surface clear of the one it lies on
 
@@ -404,13 +405,14 @@ def _curve(half_w: float, top: float, *, box: bool = False,
     of that size, and with `oval` half an oval.  Every curve has the same
     number of points, so any two bound a strip."""
     spring = 0.0 if oval else top / 2 if box else max(0.0, top - half_w)
-    points = [(-half_w, 0.0)]
+    points = []
     for i in range(CURVE_PIECES + 1):
         c = math.cos(math.pi * i / CURVE_PIECES)
         s = math.sin(math.pi * i / CURVE_PIECES)
         r = 1 / max(abs(c), s) if box else 1.0
         points.append((-half_w * c * r, spring + (top - spring) * s * r))
-    return points + [(half_w, 0.0)]
+    # Half an oval comes down to its feet by itself.
+    return points if oval else [(-half_w, 0.0), *points, (half_w, 0.0)]
 
 
 class _Builder:
@@ -433,6 +435,9 @@ class _Builder:
             else min(p.face_top_z - 0.02, ramp.top)
         self.wall = vd.scaled(p.stone.coat(self.frame), WALL_GAIN)
         self.slab = _speckle(p.coping or shade(p.stone.colour, 1.13), 0.08)
+        if p.stone.coursed and not p.coping:
+            # The stones of the wall itself.
+            self.slab = _speckle(p.stone.colour, 0.6)
 
     def front(self, z: float) -> float:
         """Where the face of the head wall is at the height `z`."""
@@ -585,7 +590,7 @@ class _Builder:
         low = min(p.opening_top_z, self.roof_z - 0.02, self.ramp.top - 0.02)
         end = _curve(p.opening_half_w, low, oval=p.tube)
         self.strip(face(opening, p.porch), at(dark, end),
-                   vd.scaled(self.wall, 0.55), "back")
+                   vd.scaled(self.wall, 1.1 if p.tube else 0.55), "back")
         self.strip(at(dark, end), at(dark, [(x, 0.0) for x, _ in end]),
                    _speckle((0, 0, 0), 0), "back")
         if p.tube:
@@ -667,8 +672,8 @@ class _Builder:
 
     def add_posts(self) -> None:
         """A striped post on either side of a tube's mouth."""
-        y, r = self.ramp.edge - 0.03, 0.018
-        for x in (-self.half_w - 0.02, self.half_w + 0.02):
+        y, r = self.ramp.edge - 0.03, 0.011
+        for x in (-self.half_w - 0.015, self.half_w + 0.015):
             for k in range(4):
                 add_post(self.model, self.frame, x, y, r, 0.032 * k,
                          0.032 * (k + 1), shade(STRIPES[k % 2], 1.3), "front")
@@ -677,7 +682,7 @@ class _Builder:
         """What covers the roof and goes on up the ramp to the hilltop;
         the snow on it is smooth, whatever lies below."""
         w = self.half_w
-        roof = _speckle(self.p.roof, 1.0 if self.p.parapet else 0.4)
+        roof = _speckle(self.p.roof, 0.7 if self.p.parapet else 0.4)
         roof.winter = _speckle(ON_WAYS / self.level_shade, 0.09)
         line = [(y, max(self.roof_z, self.ramp.z(y)) + LIFT) for y in (
             -self.ramp.edge, self.ramp.y(self.roof_z),

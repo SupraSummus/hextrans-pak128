@@ -40,7 +40,9 @@ def grating(fr: Frame, colour):
 
 
 RUBBLE = Stone((194, 182, 160), fieldstone)
-DARK_RUBBLE = replace(RUBBLE, colour=(158, 145, 122))
+# The rough stone of the oldest tunnels and piers, with deep joints.
+DARK_RUBBLE = Stone((168, 154, 130), partial(
+    fieldstone, vary=0.7, joint=0.65))
 BRICK = Stone((244, 214, 180), partial(
     ashlar, burnt=((232, 172, 128), 0.25)))
 BLOCKS = Stone((212, 202, 190), ashlar)
