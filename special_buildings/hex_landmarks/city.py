@@ -902,15 +902,15 @@ def old_house(model, fr):
     """Yellow town houses on an arcade, battlements round two steep red
     roofs, an oriel on the corner; a grey house joins the right."""
     built(model, fr, facing="left", ground="cobbles", paints=dict(
-        yellow=(250, 225, 70), orange=(225, 160, 70), mortar=(170, 110, 50),
-        roof=(84, 50, 48), tile=(206, 76, 88), tan=(170, 134, 100),
+        yellow=(250, 225, 70), orange=(228, 172, 84), mortar=(176, 122, 58),
+        roof=(88, 58, 54), tile=(208, 88, 98), tan=(170, 134, 100),
         stone=(135, 125, 115), pale=(205, 198, 180),
         grey=(118, 112, 114), soot=(92, 87, 90), brown=(165, 95, 60),
         glass=(70, 45, 55), shadow=(70, 62, 55)),
         arcade=dict(
             at=[2, 13], wide=42, deep=28, high=28, paint="orange",
             brick=dict(paint="mortar", share=0.2),
-            door=dict(front=[8, 20, 32], wide=8, high=19, arch=True,
+            door=dict(front=[7, 18, 30], wide=7, high=16, arch=True,
                       deep=3, rim="stone", paint="shadow"),
             door_wide=dict(right=[15], wide=17, high=24, arch=True, deep=3,
                            rim="stone", paint="shadow")),
@@ -919,16 +919,18 @@ def old_house(model, fr):
             paint="yellow", deck="soot",
             stripe=dict(paint="stone", low=0, high=1),
             stripe_eaves=dict(paint="stone", low=14, high=15, floors="top"),
-            windows=dict(front=[8, 20, 32], right=[15], abreast=2, wide=2,
-                         low=4, high=12, rim="brown"),
+            windows=dict(front=[7, 18, 30], abreast=2, wide=3, low=3, high=12,
+                         rim="brown"),
+            windows_side=dict(right=[12], abreast=3, wide=3, low=3, high=12,
+                              rim="brown"),
             parapet=dict(high=4, paint="tile"),
-            chimney=dict(at=[[-19, -9], [0, -6], [0, -13]], high=22, wide=4,
+            chimney=dict(at=[[-19, -9], [0, -6], [0, -13]], high=20, wide=4,
                          paint="yellow")),
-        cap=dict(kind="block", at=[[-17, 4], [2, 7], [2, 0]], foot=79, wide=5,
+        cap=dict(kind="block", at=[[-17, 4], [2, 7], [2, 0]], foot=77, wide=5,
                  high=2, paint="stone"),
         roofs=dict(at=[[-9, 13], [12, 13]], wide=20, deep=26, high=0,
                    on="house", roof=dict(
-                       kind="hip", gables=["back"], high=25, eaves=0,
+                       kind="hip", gables=["back"], high=22, eaves=0,
                        slopes=dict(front="tile"), laid="tiles")),
         oriel=dict(
             at=[23, 26], askew=45, wide=7.5, foot=9, storeys=2, storey=17,
@@ -949,8 +951,9 @@ def old_house(model, fr):
         merlons=dict(
             at=[[-16.5, 26], [-7, 26], [2, 26], [11, 26], [20.5, 26],
                 [20.5, 14], [20.5, 3]],
-            wide=4, deep=2, high=8, on="house", paint="yellow",
-            roof=dict(kind="flat", eaves=0, high=1, paint="tile")))
+            wide=5, deep=3, high=8, on="house", paint="yellow",
+            windows=dict(front=1, wide=2, low=2, high=6, paint="pale"),
+            roof=dict(high=3, eaves=0.5, paint="tile")))
 
 
 def clock_tower(model, fr):

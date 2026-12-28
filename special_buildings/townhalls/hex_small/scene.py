@@ -20,8 +20,8 @@ from __future__ import annotations
 import math
 from pathlib import Path
 
-from tools.threed.props import (
-    along)
+from tools.threed.laid import PX
+from tools.threed.props import along
 from tools.threed.sites import Site, main, one_tile
 from tools.threed.solids import (
     Frame, add_face)
@@ -40,9 +40,9 @@ def desert(model, fr: Frame):
     slates = dict(laid="slates")
     built(
         model, fr, facing="left", ground="sand", paints=dict(
-            sand=(222, 184, 150), wall=(164, 94, 68), mortar=(126, 68, 50),
+            sand=(222, 184, 150), wall=(178, 108, 78), mortar=(134, 74, 54),
             trim=(140, 104, 82), stairs=(150, 120, 100), floor=(96, 76, 66),
-            roof=(152, 154, 140), cap=(158, 160, 148), skirt=(150, 124, 106),
+            roof=(158, 154, 134), cap=(170, 156, 134), skirt=(166, 142, 118),
             copper=(84, 110, 122), timber=(100, 56, 40),
             frame=(186, 122, 88), dark=(46, 36, 42),
             leaf=(166, 158, 84), fir=(141, 134, 71)),
@@ -55,30 +55,33 @@ def desert(model, fr: Frame):
             roof=slates | dict(kind="hip", slope=[[6, 4]], eaves=4,
                                paint="skirt")),
         upper_floor=dict(
-            at=[-2, -1], wide=48, deep=31, foot=22, high=21, **brick,
+            at=[-2, -1], wide=48, deep=31, foot=22, high=24, **brick,
             windows=sash | dict(front=[5, 16, 41], back=4, left=3, wide=4,
                                 low=5, high=16),
-            stripe=dict(low=19, high=21, paint="trim"),
-            windows_arcade=dict(right=6, wide=3.5, low=4, high=17,
+            stripe=dict(low=22, high=24, paint="trim"),
+            windows_arcade=dict(right=6, wide=3.5, low=5, high=19,
                                 paint="dark", rim="timber"),
-            windows_attic=dict(right=1, wide=4, low=26, high=34, arch=True,
+            windows_attic=dict(right=1, wide=4, low=29, high=37, arch=True,
                                paint="dark", rim="timber"),
             roof=slates | dict(kind="hip", gables=["right"], high=24,
                                eaves=2)),
         tower=dict(
-            at=[2.5, 17], wide=11, deep=11, high=60, **brick,
+            at=[2, 17], wide=10, deep=10, high=66, **brick,
             windows=sash | dict(front=1, wide=4, low=30, high=43),
-            roof=dict(kind="hip", slope=[[4.5, 8]], eaves=1, paint="cap")),
+            roof=dict(kind="hip", slope=[[3, 7]], eaves=1.5,
+                      paint="cap")),
         lantern=dict(
-            at=[2.5, 17], wide=5.5, deep=5.5, foot=66, high=12,
+            at=[2, 17], wide=5.5, deep=5.5, foot=71, high=10,
             paint="timber",
             windows=dict(all=1, wide=3, low=2, high=9, paint="dark"),
-            roof=slates | dict(kind="hip", high=16, eaves=0.5)),
-        post=dict(at=[2.5, 17], wide=0.8, foot=92, high=8, paint="timber"),
+            roof=slates | dict(kind="hip", high=15, eaves=0.5, paint="cap")),
+        post=dict(at=[2, 17], wide=0.8, foot=94, high=8, paint="timber"),
         entrance=dict(
-            at=[2.5, 25], wide=15, deep=5, high=15, **brick,
-            door=dict(front=1, wide=9, high=14, paint="dark"),
-            roof=slates | dict(along="deep", high=7, eaves=1.5)),
+            at=[2, 25.5], wide=17, deep=7, high=16, **brick,
+            door=dict(front=1, wide=12, high=15, arch=True, deep=2,
+                      paint="dark"),
+            roof=slates | dict(along="deep", high=9, eaves=1.5,
+                               paint="skirt")),
         steps=dict(at=[2.5, 29.5], wide=12, deep=4, high=3, paint="stairs"),
         porch=dict(
             at=[26, -6], wide=7.5, deep=18, high=19, paint="timber",
@@ -91,11 +94,11 @@ def desert(model, fr: Frame):
         bush=dict(at=[[-27, 25], [14, 28], [28, 17]], high=8, paint="leaf"),
         fir=dict(at=[[-15, 27], [17, 22], [26, 27], [-27, -26]], high=12,
                  paint="fir"))
-    f = along(fr, 0.05, -0.33)
+    f = along(fr, 2 * PX, -17 * PX)
     for side in (-90, 0, 180):
         for r, off, colour in ((0.06, 0.004, (122, 76, 54)),
                                (0.045, 0.008, (226, 214, 190))):
-            disc(model, along(f, 0, 0, side), 0.107 + off, 0.81, r, colour)
+            disc(model, along(f, 0, 0, side), 0.097 + off, 0.9, r, colour)
 
 
 def disc(model, f: Frame, s, z, r, colour):

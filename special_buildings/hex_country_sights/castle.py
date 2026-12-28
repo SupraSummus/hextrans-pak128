@@ -19,13 +19,13 @@ DIMS = (3, 3)
 PLOT = (turned_frame(DIMS, 60), 1.86, 1.86)
 CREAM, PINK = (308, 266, 210), (252, 222, 222)
 TILES, PINK_TILES = (246, 104, 108), (252, 122, 154)
-PLASTER, BEAM = (244, 226, 208), (126, 74, 58)
+PLASTER, BEAM = (238, 214, 192), (96, 56, 46)
 STONE = (232, 228, 226)
-BIRCH = (240, 238, 232)
+BIRCH = (206, 204, 194)
 # The crown of a birch, lowest and widest at its rim.
 HANGING = ((0.0, 0.92), (0.28, 1.0), (0.6, 0.9), (0.84, 0.55), (1.0, 0.04))
-GLASS, LEAD = (92, 118, 160), (92, 80, 80)
-JETTY, EAVE = 0.76, 0.94
+GLASS, LEAD = (94, 106, 134), (78, 66, 66)
+JETTY, EAVE = 0.88, 1.06
 
 
 def lights(model, fr, side, wall, at, w, z, h):
@@ -54,32 +54,32 @@ def house(model, fr, s0, s1, p0, p1, ridge, wall=CREAM):
         n = max(2, round((b - a) / 0.27))
         spots = [a + (b - a) * (k + 0.5) / n for k in range(n)]
         lights(model, fr, side, at, spots[1:] if side == "p" else spots, 0.1,
-               0.52, 0.17)
-        lights(model, fr, side, at, spots[1::2], 0.09, 0.27, 0.14)
-        lights(model, fr, side, at, spots[1::3], 0.08, 0.07, 0.1)
+               0.62, 0.17)
+        lights(model, fr, side, at, spots[1::2], 0.09, 0.34, 0.14)
+        lights(model, fr, side, at, spots[1::3], 0.08, 0.1, 0.1)
 
 
-def bartizan(model, fr, s, p, *, z=0.94):
+def bartizan(model, fr, s, p, *, z=EAVE):
     """A little round turret on a corner, under a stone cap."""
     grey = (156, 150, 140)
-    add_frustum(model, fr, s, p, 0.03, 0.07, z - 0.12, z, PLASTER, n=8)
-    add_frustum(model, fr, s, p, 0.07, 0.07, z, z + 0.24, PLASTER, n=8,
-                side_shader=timbered(fr, PLASTER, BEAM, t=0.06, z=0.12, z0=z,
+    add_frustum(model, fr, s, p, 0.03, 0.08, z - 0.12, z, PLASTER, n=8)
+    add_frustum(model, fr, s, p, 0.08, 0.08, z, z + 0.2, PLASTER, n=8,
+                side_shader=timbered(fr, PLASTER, BEAM, t=0.06, z=0.1, z0=z,
                                      w=0.22))
     for k in range(4):
         f = along(fr, s, p, 90 * k + 22.5)
-        wall_quad(model, f, (0.066, -0.018), (0.066, 0.018), z + 0.1, z + 0.2,
+        wall_quad(model, f, (0.076, -0.02), (0.076, 0.02), z + 0.07, z + 0.17,
                   0.004, (70, 72, 90), (-1, 0))
-    add_frustum(model, fr, s, p, 0.1, 0.065, z + 0.23, z + 0.31, grey, n=8)
-    add_frustum(model, fr, s, p, 0.065, 0.016, z + 0.31, z + 0.48,
+    add_frustum(model, fr, s, p, 0.13, 0.07, z + 0.18, z + 0.26, grey, n=8)
+    add_frustum(model, fr, s, p, 0.07, 0.016, z + 0.26, z + 0.4,
                 (142, 138, 128), n=8)
-    add_spheroid(model, fr, s, p, z + 0.49, 0.02, (236, 196, 60))
+    add_spheroid(model, fr, s, p, z + 0.41, 0.02, (236, 196, 60))
 
 
 def chapel(model, fr):
     """A tall nave with a polygonal end, under one steep roof."""
-    s0, s1, p0, p1 = 0.36, 1.46, 0.2, 0.9
-    end, mid, half = 1.78, 0.56, 0.17
+    s0, s1, p0, p1 = 0.62, 1.42, 0.2, 0.9
+    end, mid, half = 1.74, 0.56, 0.17
     top, ridge = 0.98, 1.46
     plan = [(s0, p0), (s1, p0), (end, mid - half), (end, mid + half),
             (s1, p1), (s0, p1)]
@@ -145,7 +145,7 @@ def castle():
     add_block(model, fr, -1.16, -0.56, -0.1, 0.9, 0.0, 0.84, CREAM,
               side_shader=render_coat(fr, CREAM))
     pitched(model, side, -0.1, 0.95, 0.56, 1.16, 0.84, 1.24,
-            render_coat(fr, CREAM), (214, 62, 66), z0=0.6, wall_colour=CREAM,
+            render_coat(fr, CREAM), (168, 40, 44), z0=0.6, wall_colour=CREAM,
             tiles=slates)
     lights(model, fr, "back p", 0.95, (-0.97,), 0.1, 0.5, 0.17)
     lights(model, fr, "back p", 0.9, (-0.97,), 0.09, 0.2, 0.14)
@@ -162,16 +162,16 @@ def castle():
             add_face(model, [fr.world(s0, p, z0), fr.world(s1, p, z1),
                              fr.world(s1, p, 0.8), fr.world(s0, p, 0.8)],
                      (250, 206, 170), outward=fr.world(s0, 0.445, 0.9))
-    house(model, fr, -1.18, 0.33, -0.84, -0.04, 1.62)
-    house(model, fr, -0.78, 0.42, 0.84, 1.66, 1.64, wall=(236, 190, 108))
+    house(model, fr, -1.18, 0.33, -0.84, -0.04, 1.58)
+    house(model, fr, -0.78, 0.42, 0.84, 1.66, 1.58, wall=(236, 190, 108))
     # The gallery that closes the court.
-    add_block(model, fr, -0.06, 0.2, -0.04, 0.86, 0.0, 0.6, PINK,
+    add_block(model, fr, -0.06, 0.3, -0.04, 0.86, 0.0, 0.7, PINK,
               side_shader=render_coat(fr, PINK))
-    pitched(model, side, -0.04, 0.86, -0.2, 0.06, 0.6, 0.76,
-            render_coat(fr, PINK), (196, 66, 84), z0=0.55, wall_colour=PINK,
+    pitched(model, side, -0.04, 0.86, -0.3, 0.06, 0.7, 0.88,
+            render_coat(fr, PINK), (186, 52, 72), z0=0.65, wall_colour=PINK,
             over=0.02, tiles=slates)
-    on_wall(model, fr, "s", 0.2, (0.06, 0.24), 0.07, 0.44, 0.56, (72, 60, 76))
-    lights(model, fr, "s", 0.2, (0.06, 0.24), 0.08, 0.14, 0.14)
+    on_wall(model, fr, "s", 0.3, (0.06, 0.24), 0.07, 0.52, 0.64, (72, 60, 76))
+    lights(model, fr, "s", 0.3, (0.06, 0.24), 0.08, 0.2, 0.14)
     chapel(model, fr)
     for s, p in ((0.3, -0.8), (-1.14, -0.8), (-1.14, -0.1), (0.3, -0.08),
                  (0.38, 0.9), (0.38, 1.62), (-0.74, 1.62), (-1.12, 0.86)):
@@ -186,6 +186,6 @@ def castle():
             (1.72, -0.5, 1.06, 0.29, light), (1.62, 0.98, 1.3, 0.32, deep),
             (1.0, 1.5, 1.36, 0.4, mid), (-1.6, -0.5, 1.3, 0.36, light),
             (-1.55, 0.3, 1.2, 0.34, mid)):
-        tree(model, fr, s, p, h, 1.2 * r, colour, HANGING, foot=0.38,
+        tree(model, fr, s, p, h, 1.2 * r, colour, HANGING, foot=0.3,
              bark=BIRCH, hang=4.0, airy=True)
     return model
