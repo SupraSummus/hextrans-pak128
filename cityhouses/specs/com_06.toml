@@ -1068,7 +1068,7 @@ deck = [120, 120, 114]
 rim = [70, 70, 60]
 glass = [80, 95, 110]
 white = [250, 250, 250]
-
+haze = [150, 170, 180]
 [COM_06_43.house]
 at = [-1, -1]
 wide = 46
@@ -1097,7 +1097,7 @@ pilasters = {faces = [9, 32], sides = [12, 33], wide = 3, paint = "white"}
 parapet = {paint = "rim"}
 hut = {at = [15, -7], wide = 13, deep = 11, high = 5, paint = "wall"}
 vents_aerial = {at = [[11, -7], [16, -7]], wide = 1, high = 45, paint = "black"}
-balconies = {faces = [20], sides = [22], wide = 20, high = 3, out = 2, floor = "white", paint = "white"}
+balconies = {faces = [20], sides = [22], wide = 20, high = 2, out = 1, floor = "white", paint = "haze"}
 
 [COM_06_44]
 like = "COM_06_43"
