@@ -130,6 +130,15 @@ Next move: let a `Material` in `tools/threed/render.py`
 say how much of the light on a flat wall is the sun's,
 and give concrete more of it than the rest.
 
+**Four yards of `cityhouses/specs/` are plainer than pak128's.**
+The wall of `IND_01_35` is blotched like camouflage
+where pak128 has rows of sooty stone,
+`IND_05_07` has a plain drum for a concrete mixer,
+the machines on the roof of `IND_06_14` are boxes,
+and `IND_01_16` has fewer pipes.
+Next move: a word for stone sooty in rows, in place of `blotches`,
+then a mixer drum as a load of `lorry` in `tools/threed/city_things.py`.
+
 **Ten monuments, two level crossings, two menus and the tool cursors
 don't say who drew the original.**
 Their `copyright` is `unknown & hextrans`
