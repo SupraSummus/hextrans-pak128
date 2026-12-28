@@ -22,7 +22,7 @@ from .quay import LAMP, lattice
 CONCRETE, TAN, EDGE = (204, 204, 202), (226, 184, 124), (104, 14, 18)
 CURB, FRAME = (204, 206, 206), (150, 150, 162)
 SOOT = (24, 28, 32)
-HULL, KEEL, DECK = (138, 88, 84), (236, 58, 36), (84, 36, 36)
+HULL, KEEL, DECK = (112, 72, 68), (190, 40, 28), (84, 36, 36)
 WHITE = (196, 196, 222)
 WALL = 0.525                    # the hall up to its lower roof
 HALL = -PLOT, -0.05
@@ -92,14 +92,14 @@ def hall(model, fr: Frame):
 
 
 def lamp_on(model, fr: Frame, s, p, z, colour):
-    add_block(model, fr, s, s + 0.008, p - 0.01, p + 0.01, z, z + 0.018,
+    add_block(model, fr, s, s + 0.008, p - 0.01, p + 0.01, z, z + 0.01,
               colour, material=LIT)
 
 
 def roof(model, fr: Frame, s0, s1, p0, p1, z):
     """Tan felt inside a dark red rim."""
     add_block(model, fr, s0 - 0.015, s1 + 0.015, p0 - 0.015, p1 + 0.015,
-              z - 0.018, z + 0.004, EDGE)
+              z - 0.006, z + 0.004, EDGE)
     add_face(model, [fr.world(s, p, z + 0.006) for s, p in
                      ((s0, p0), (s1, p0), (s1, p1), (s0, p1))], TAN,
              outward=fr.world(0, 0, 0),

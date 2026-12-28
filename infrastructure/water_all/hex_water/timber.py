@@ -65,13 +65,13 @@ def logs(model, fr: Frame):
 
 
 def boards(model, fr: Frame):
-    for s0, s1, p0, p1, h in ((-0.6, -0.1, 0.42, 0.55, 0.09),
+    for s0, s1, p0, p1, h in ((-0.6, -0.1, 0.42, 0.55, 0.075),
                               (-0.08, 0.42, 0.4, 0.53, 0.15)):
-        for k in range(round(h / 0.03)):
-            z = 0.03 * k
-            add_block(model, fr, s0, s1, p0, p1, z, z + 0.02, (154, 142, 108))
+        for k in range(round(h / 0.075)):
+            z = 0.075 * k
+            add_block(model, fr, s0, s1, p0, p1, z, z + 0.05, (128, 112, 78))
             add_block(model, fr, s0 + 0.01, s1 - 0.01, p0 + 0.01, p1 - 0.01,
-                      z + 0.02, z + 0.03, RAILS)
+                      z + 0.05, z + 0.075, (62, 52, 40))
         add_block(model, fr, s0, s1, p0 + 0.01, p0 + 0.09, h, h + 0.02,
                   ORANGE, top_shader=weathered(ORANGE, (170, 84, 20),
                                                size=0.08, share=0.5))

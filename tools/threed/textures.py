@@ -484,13 +484,16 @@ def stripes(fr: Frame, a, b, *, pitch=0.12, along="s"):
     return shader
 
 
-def tin(fr: Frame, base, rust, *, pitch=0.1, share=0.2):
-    """`seams` with `rust` coming through in runs down the slope."""
-    sheet, rust = seams(fr, base, pitch=pitch), np.array(rust, float)
+def tin(fr: Frame, base, rust, *, pitch=0.1, share=0.2, across=False,
+        narrow=2.2):
+    """`seams` with `rust` coming through in runs along them, `narrow`
+    times as long as they are wide."""
+    sheet = seams(fr, base, pitch=pitch, across=across)
+    rust = np.array(rust, float)
 
     def shader(wx, wy, sx, sy, wz):
         rgb, keep = sheet(wx, wy, sx, sy, wz)
-        s, p = fr.local(wx, wy)
-        m = np.clip(4 * (cloud(s * 2.2, p, 0.2, 5) - 1 + share), 0, 0.7)
+        s, p = fr.local(wx, wy)[::-1 if across else 1]
+        m = np.clip(4 * (cloud(s * narrow, p, 0.2, 5) - 1 + share), 0, 0.7)
         return rgb * (1 - m[:, None]) + rust * m[:, None], keep
     return shader
