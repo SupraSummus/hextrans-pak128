@@ -8,7 +8,7 @@ from = -22
 to = 22.6
 wide = 11.6
 paints = {white = [236, 236, 236], roof = [206, 206, 206], skirt = [188, 188, 188], light = "blue 5", blue = "blue 3", pane = [70, 70, 70], rubber = [58, 58, 60], arm = [72, 72, 74], frame = [30, 30, 30]}
-bogies = {at = [-14.5, 14.5], long = 9, high = 2, paint = "frame", hub = "frame"}
+bogies = {at = [-14.5, 14.5], wide = 11.8, long = 9, high = 2, paint = "frame", hub = "frame"}
 
 [velaro.body]
 low = 0
@@ -425,7 +425,7 @@ from = -19.4
 to = 26
 wide = 11.6
 paints = {white = [204, 204, 204], light = "blue 5", blue = "blue 3", skirt = [168, 168, 168], pane = [70, 70, 70], rubber = [96, 96, 98], door = [66, 67, 69], frame = [14, 14, 14], arm = [66, 70, 72]}
-bogies = {at = [-11.5, 18.5], long = 8, high = 2, paint = "frame", hub = "frame"}
+bogies = {at = [-11.5, 18.5], wide = 11.8, long = 8, high = 2, paint = "frame", hub = "frame"}
 
 [ACE2_Waggon1.body]
 low = 0
@@ -613,7 +613,7 @@ body.lamps = {low = 7, apart = 4, back = "red"}
 ["Haru_E3_KOMACHI_(Trailer)"]
 like = "ACE2_Waggon1"
 paints = {roof = [110, 110, 112], blue = "blue 4", skirt = [112, 112, 108], edge = [160, 160, 160], sign = [200, 90, 84]}
-bogies.at = [-12, 18]
+bogies = {at = [-12, 18], wide = 11.6}
 body.high = 12
 body.roof = "roof"
 body.stripe_skirt = {high = 3}
@@ -793,7 +793,7 @@ from = -23
 to = 21
 wide = 11.6
 paints = {wall = [152, 155, 155], roof = [168, 60, 34], line = [118, 38, 20], band = [116, 133, 130], low = [124, 126, 126], pane = [26, 26, 26], rim = [134, 128, 126], door = [66, 68, 68], frame = [16, 16, 16]}
-bogies = {at = [-15, 13], long = 9, high = 2, paint = "frame", hub = "frame"}
+bogies = {at = [-15, 13], wide = 11.8, long = 9, high = 2, paint = "frame", hub = "frame"}
 
 [RVg_M1_waggon.body]
 low = 0
@@ -927,7 +927,7 @@ to = 23
 wide = 11
 wear = 0.05
 paints = {wall = [102, 110, 113], roof = [74, 73, 70], line = [145, 149, 145], band = [94, 104, 110], frame = [54, 53, 51], pane = [74, 75, 76], knob = [96, 96, 92]}
-bogies = {at = [-12.5, 18], long = 9, paint = "frame", hub = "frame"}
+bogies = {at = [-12.5, 18], wide = 11.2, long = 9, paint = "frame", hub = "frame"}
 
 ["Evil_P-100_(carriage)".body]
 low = 0
