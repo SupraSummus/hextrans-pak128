@@ -65,14 +65,6 @@ are a third longer than pak128's.
 Each needs a word of `cityhouses/named.py` that no other house would use.
 Next move: add one when a second building asks for it.
 
-**The dark foot of a road stop's kerb is a pixel too tall.**
-pak128's platform is as high as ours but shows two dark pixels below its edge,
-ours three.
-A lower platform takes everything on it out of place,
-and a pale upper half on the kerb was further from the drawing, not nearer.
-Next move: see in a game whether the lowest pixel belongs to the road,
-and let the kerb begin above it if so.
-
 **A bridge climbs two steps on the ramp of one.**
 The engine builds a ramp two steps high for any bridge without `max_height`,
 as over a road,
