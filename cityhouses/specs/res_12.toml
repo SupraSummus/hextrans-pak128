@@ -505,8 +505,8 @@ house_right = {like = "house", at = [16, -3]}
 [RES_12_25]
 path = {at = "back right", wide = 13}
 curb = {kind = "slab", at = [[26, 7], [27, -22], [25, 27]], wide = 9, deep = 15, high = 2, paint = "clay"}
-bed = {kind = "crop", at = [[26, 7], [27, -22], [25, 27]], wide = 7, deep = 13, n = 5, foot = 2, high = 4, paints = ["navy", "leaves"]}
 cypress = {at = [[27, -23], [27, 27]], high = 24, paint = "lime"}
+flowers = {at = [[26, 7], [27, -22], [25, 27]], wide = 7, deep = 13, foot = 2, high = 4, paint = "hedge", blooms = ["navy", "sky_bloom"]}
 
 [RES_12_25.paints]
 wall = [225, 220, 205]

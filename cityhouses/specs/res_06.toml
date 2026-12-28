@@ -78,16 +78,14 @@ beam_front = {at = [2.5, -2.5], wide = 2.6, foot = 44, deep = false}
 path = {at = "front right", wide = 20, deep = 24}
 path_front = {at = [-9, 20], wide = 10}
 path_left = {at = [-23, 18], wide = 18, deep = 12}
-crop = {at = [-23, 23], ears = false}
 car = {at = [23.5, 11.5], paint = "pale_silver"}
+flowers = {at = [-23, 23]}
 
 [RES_06_03.paints]
 wall = [170, 60, 60]
 dark_rust = [200, 135, 70]
 olive = [145, 110, 65]
 dark_moss = "iron"
-pale_white = [170, 200, 250]
-green = [90, 170, 50]
 pale_silver = [215, 215, 210]
 
 [RES_06_03.wing]
@@ -103,6 +101,7 @@ deck = "cobbles"
 like = "RES_01_10"
 tree = false
 flue = {at = [0.5, -2.5], foot = 30, high = 6}
+flowers = {at = [-22, 14.5], wide = 14, deep = 14, high = 6, blooms = ["yellow_bloom", "yellow_bloom", "sky_bloom"]}
 
 [RES_06_04.paints]
 wall = [130, 160, 175]
@@ -112,8 +111,6 @@ attic = [255, 230, 220]
 red = [125, 145, 165]
 pale_grey = [220, 195, 195]
 roof = [50, 45, 40]
-green = [60, 130, 40]
-yellow = [250, 230, 60]
 
 [RES_06_04.house]
 at = [13, 0]
@@ -125,15 +122,6 @@ windows_square = {left = [44], low = 14, high = 22}
 at = [-13, -13]
 windows = {front = [7], back = [6, 18], left = [10, 28], high = 14}
 gable = false
-
-[RES_06_04.crop]
-at = [-19, 14.5]
-wide = 18
-deep = 18
-n = 5
-paints = ["green", "yellow"]
-high = 4
-ears = 0.7
 
 [RES_06_05]
 like = "RES_01_05"
@@ -431,6 +419,7 @@ path = {at = "front right", wide = 16, deep = 18, paint = "dark_rust"}
 path_front = {at = [-11, 19], wide = 4, deep = 27, paint = "dark_rust"}
 tree = {at = [[23, -21], [-23, 23], [6, 22.5]], high = 29}
 car = {at = [20.5, 11.5], paint = "blue"}
+flowers = {at = [[-23, 27], [3, 26]], wide = 13, deep = 6, high = 5}
 
 [RES_06_14.paints]
 wall = [130, 65, 60]

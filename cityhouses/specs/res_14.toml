@@ -127,7 +127,7 @@ shrub = {at = [-12, 6], wide = 4, deep = 23, high = 4}
 bush = {at = [24.5, -18.5], high = 28}
 bush_back = {at = [15.5, -17.5], high = 12}
 palings = {at = [-10, 12], high = 8, paint = "dark_brown", ends = [[-34, 12]]}
-crop = {at = [-24.5, 20], wide = 18, deep = 15, n = 5, paints = ["wall_olive", "yellow"], high = 6}
+flowers = {at = [-24.5, 20], wide = 15, deep = 10, high = 5}
 
 [RES_14_17.paints]
 roof = [60, 60, 55]
@@ -136,8 +136,6 @@ pale_grey = [145, 145, 145]
 dark_brown = [130, 65, 15]
 wall_brown = [120, 80, 30]
 dark_olive = [150, 120, 60]
-wall_olive = [90, 120, 40]
-yellow = [240, 190, 90]
 glass = "iron"
 wall = "slabs"
 

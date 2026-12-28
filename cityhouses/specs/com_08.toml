@@ -39,7 +39,6 @@ flue = {foot = 33}
 cars_top = {foot = 34}
 tower = {high = 50}
 
-
 [COM_08_18]
 ground = "grass"
 pipe = {kind = "post", at = [1.5, 32.5], wide = 1, high = 48, paint = "white"}

@@ -115,7 +115,7 @@ post = {at = [[-28.5, 26.5], [-15, 26.5], [-1.5, 26.5]], wide = 1, high = 19, pa
 wing = {at = [11.5, -12], windows = {front = [18]}, gable = false}
 tree = {high = 51}
 flue = {at = [22, -6]}
-bed = {at = [-5, 29], wide = 14, deep = 5, paint = [215, 195, 70]}
+flowers = {at = [-5, 29], wide = 14, deep = 7, high = 6, blooms = ["yellow_bloom", "yellow_bloom", "sky_bloom"]}
 
 [RES_10_08.paints]
 wall = [255, 230, 225]
@@ -135,6 +135,7 @@ path_right = {at = "front right", wide = 14, deep = 44}
 path_edge = {at = [-9.5, 28.5], wide = 48, deep = 3, paint = "dark_slate"}
 flue = {at = [14.5, 6.5], foot = 28, high = 8}
 car = {at = [25, 16], facing = "back", paint = "cream"}
+flowers = {at = [26, -6], wide = 11, deep = 13, high = 6, blooms = ["yellow_bloom", "yellow_bloom", "sky_bloom"]}
 
 [RES_10_09.paints]
 wall = [180, 170, 150]
@@ -143,8 +144,6 @@ attic = [165, 155, 135]
 silver = [150, 140, 120]
 glass = "grey"
 green = [50, 120, 20]
-dark_green = [60, 130, 40]
-yellow = [250, 230, 60]
 cream = [225, 215, 205]
 
 [RES_10_09.house]
@@ -156,20 +155,12 @@ door = {front = [28]}
 roof = {paint = "slate"}
 brick = {paint = "dark_slate", share = 0.5}
 
-[RES_10_09.crop]
-at = [26, -6]
-wide = 11
-deep = 13
-n = 5
-paints = ["dark_green", "yellow"]
-high = 5
-ears = 0.7
-
 [RES_10_10]
 views = 4
 step = {at = [13, 30], wide = 7, deep = 3, high = 2, paint = "pale_grey"}
 path = {at = "front right", wide = 48, deep = 3, paint = "slate"}
 flue = {at = [-14.5, 10], foot = 28, high = 8, paint = "wall_grey", wide = 5}
+flowers = {at = [30, -25], wide = 6, deep = 9, high = 8, blooms = ["red_bloom", "yellow_bloom", [50, 60, 210]]}
 
 [RES_10_10.paints]
 wall = [235, 215, 215]
@@ -180,8 +171,6 @@ pale_grey = [160, 160, 165]
 roof = [130, 30, 30]
 slate = [100, 105, 85]
 wall_grey = [150, 140, 120]
-wall_moss = [20, 110, 20]
-yellow = [250, 240, 60]
 glass = "grey"
 
 [RES_10_10.house]
@@ -201,15 +190,6 @@ windows.reveal = "black"
 door = {front = [28], paint = "dark_moss", high = 14}
 windows_front = {front = [12], wide = 16, low = 0, high = 14, paint = "pale_grey"}
 roof = {high = 10}
-
-[RES_10_10.crop]
-at = [32, -25]
-wide = 8
-deep = 9
-n = 2
-paints = ["wall_moss", "yellow"]
-high = 5
-ears = 0.8
 
 [RES_10_12]
 ground = "grass"
@@ -443,7 +423,7 @@ parapet = {paint = "moss", high = 4}
 
 [RES_10_19]
 ground = "grass"
-lawn = {paint = "grass"}
+lawn = {kind = "flowerbed", paint = "grass"}
 wall = {high = 2, paint = "slabs"}
 path = {at = "back right", wide = 22, deep = 20}
 tree = {at = [-23.5, 27.5], high = 24, paint = "lime"}
@@ -584,6 +564,7 @@ facing = "back"
 wing = {windows = {back = [12]}, door = {back = [4], wide = 5, high = 15, paint = "soot"}}
 steps_back = {at = [-4, -28], wide = 7, deep = 6, high = 4, side = "front", paint = "sand"}
 lamps = {at = [[1, -31], [-9, -31]]}
+flowers = {at = [-23, -2], wide = 4, deep = 20}
 
 [RES_10_22.paints]
 wall = [130, 135, 195]

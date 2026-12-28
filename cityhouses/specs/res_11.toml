@@ -102,6 +102,7 @@ step = {at = [7, 30]}
 path = {at = [-14, 19], wide = 24, deep = 22}
 flue = {at = [4.5, -0.5], foot = 32, high = 6}
 car = {at = [-9.5, 23.5], facing = "back", paint = "sky"}
+flowers = {at = [-24, 24.5], wide = 16, deep = 13, high = 6, blooms = ["yellow_bloom", "yellow_bloom", "sky_bloom"]}
 
 [RES_11_09.paints]
 wall = [145, 45, 40]
@@ -111,8 +112,6 @@ cream = [160, 50, 50]
 glass = "grey"
 moss = [65, 60, 55]
 attic = [255, 235, 160]
-green = [60, 130, 40]
-yellow = [250, 230, 60]
 sky = [120, 150, 230]
 
 [RES_11_09.house]
@@ -130,15 +129,6 @@ wide = 27
 deep = 31
 windows = {left = [12], shutters = "slate", front = false}
 door = false
-
-[RES_11_09.crop]
-at = [-28, 24.5]
-wide = 13
-deep = 13
-n = 5
-paints = ["green", "yellow"]
-high = 4
-ears = 0.7
 
 [RES_11_10]
 ground = "grass"

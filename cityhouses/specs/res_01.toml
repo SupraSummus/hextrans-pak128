@@ -67,6 +67,7 @@ beam_legs = {at = [[16, 20], [19, 20]], wide = 0.7, high = 2, paint = "dark_moss
 path = {at = [-9, 20], wide = 10, deep = 12}
 path_front = {at = [-23, 18], wide = 18, deep = 12}
 tree = {at = [16.5, -2.5], high = 53, paint = "hedge"}
+flowers = {at = [-23.5, 22.5], wide = 18, deep = 8, high = 6, blooms = ["yellow_bloom", "yellow_bloom", "sky_bloom"]}
 
 [RES_01_02.paints]
 wall = [130, 145, 145]
@@ -74,8 +75,6 @@ dark_rust = [165, 110, 55]
 olive = [145, 110, 80]
 slate = [115, 110, 100]
 dark_moss = [65, 45, 10]
-green = [70, 140, 40]
-pale_white = [235, 240, 225]
 glass = "iron"
 roof = [60, 60, 60]
 
@@ -95,15 +94,6 @@ high = 1
 paint = "dark_rust"
 roof = {high = 9}
 on = "house"
-
-[RES_01_02.crop]
-at = [-23.5, 22.5]
-wide = 24
-deep = 9
-n = 4
-paints = ["green", "pale_white"]
-high = 6
-ears = 0.3
 
 [RES_01_03]
 like = "RES_00_14"
@@ -674,7 +664,6 @@ at = [4, -2]
 profile = [[14, 1], [6, 4], [3, 9], [0, 16]]
 paint = "white"
 
-
 [RES_01_27]
 ground = "cobbles"
 path = {at = [-3, 2], wide = 21, deep = 54, paint = "tiles"}
@@ -769,7 +758,6 @@ base = [175, 105, 80]
 door = [130, 55, 15]
 ledge = [60, 60, 60]
 roof = [180, 65, 80]
-flowers = [60, 100, 30]
 
 [RES_01_29.house]
 at = [4, 2]
@@ -778,11 +766,10 @@ storeys = 4
 storey = 18
 windows.faces = [10, 22, 34]
 windows.sides = [9, 34]
-windows.wide = 5
+windows.wide = 6
 windows.high = 12
 windows.rim = "frame"
-windows.arch = true
-windows.panes = 2
+windows.panes = 3
 windows_stairs.sides = 1
 windows_stairs.wide = 6
 windows_stairs.low = 3
@@ -793,16 +780,11 @@ windows_stairs.floors = "upper"
 door = {sides = 1, paint = "door", wide = 7, high = 15}
 stripe = {paint = "base", low = 0, high = 14, floors = "ground"}
 ledge = {paint = "ledge", out = 3, floors = "upper"}
-balconies.faces = [10, 22, 34]
-balconies.sides = [9, 34]
-balconies.wide = 8
-balconies.high = 3
-balconies.out = 2
-balconies.low = 2
-balconies.paint = "flowers"
-balconies.floors = "upper"
 laid = "smooth"
 roof = {kind = "flat", high = 2, eaves = 4, trim = "ledge"}
+balconies = {faces = 1, wide = 36, high = 4, out = 4, paint = "wall", floor = "wall", floors = "upper"}
+flowers = {faces = 1, wide = 36, out = 4.5, low = 4, floors = "upper"}
+flowers_boxes = {sides = [9, 34], wide = 8, low = 2, high = 3, floors = "upper"}
 
 [RES_01_30]
 ground = "cobbles"

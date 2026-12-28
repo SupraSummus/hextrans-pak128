@@ -341,9 +341,10 @@ parapet = {high = 3, paint = "deck"}
 ground = "cobbles"
 lawn = {at = [6, 20], wide = 42, deep = 16}
 path = {at = [6, 21], wide = 8, deep = 17, paint = "brick"}
-bush = {at = [[-3, 28], [2, 25]], high = 7, paint = "autumn"}
-bush_violet = {at = [[14, 26], [20, 24], [26, 22]], high = 7, paint = "violet"}
 kiln = {kind = "block", at = [20, -20], wide = 8, deep = 6, high = 15, paint = "orange"}
+flowers = {at = [-1, 21], wide = 5, deep = 10, high = 4}
+bush = {at = [[3, 16], [14, 17]], high = 9, paint = "leaves"}
+flowers_violet = {at = [19, 25], wide = 13, deep = 8, high = 5, blooms = ["violet"], paint = [75, 45, 80]}
 
 [COM_05_11.paints]
 wall = [180, 160, 125]
