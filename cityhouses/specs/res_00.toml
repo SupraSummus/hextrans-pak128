@@ -378,7 +378,7 @@ gable = {paint = "attic"}
 
 [RES_00_15]
 ground = "flowerbed"
-upper = {like = "tower", wide = 14, high = 12, windows = false, paint = "slate", deck = "dark_steel", on = "house"}
+upper = {like = "tower", wide = 14, high = 12, windows = false, paint = "slate", deck = "dark_steel", on = "house", courses = false}
 path = {at = [-1, 23], wide = 14, deep = 16}
 tree = {at = [[27, -7], [24.5, -24.5]], high = 35, paint = "birch"}
 
@@ -402,6 +402,7 @@ high = 44
 windows = {right = [11, 18], left = [4, 12], faces = [22], low = 1, high = 9, rim = "frame"}
 windows_top = {front = [5, 11], low = 1, high = 11, rim = "frame", floors = "top"}
 roof = {kind = "hip", slope = [[5, 12], [11, 18]]}
+courses = {paint = [172, 166, 176], low = -6}
 
 [RES_00_15.wing]
 at = [-13, 12]
@@ -411,6 +412,7 @@ high = 26
 windows = {right = [6], left = [12], faces = [4, 10], low = 8, high = 17, rim = "frame"}
 deck = "pale_grey"
 parapet = {paint = "wall"}
+courses = {paint = [172, 166, 176]}
 
 [RES_00_15.tower]
 cut = {"front left" = 4, "front right" = 4, "back right" = 4, "back left" = 4}
@@ -422,6 +424,7 @@ plinth = 6
 high = 44
 windows = {"front right" = 1, front = [4], right = [8], wide = 3, low = 1, high = 10, rim = "frame"}
 deck = "wall"
+courses = {paint = [172, 166, 176], low = -6}
 
 [RES_00_16]
 yard = {at = [-3.5, -0.5], wide = 29, deep = 49, paint = "silver"}
@@ -659,13 +662,10 @@ windows_square.rim = "pale_silver"
 windows_square.panes = 2
 windows_front = {front = [32], wide = 7, low = 0, high = 5, paint = "pale_silver"}
 roof = {kind = "hip", gables = ["back", "left"], slope = [[10.5, 21]]}
-stripe = {paint = "pale_silver", low = 4, high = 6}
-stripe_silver = {paint = "pale_silver", low = 8, high = 10}
-stripe_upper = {paint = "pale_silver", low = 12, high = 14}
-stripe_top = {paint = "pale_silver", low = 16, high = 18}
 stripe_brown = {paint = "brown", low = 0, high = 2}
 ledge = {paint = "pale_silver", low = 20}
 ledge_black = {paint = "dark_black", low = 42}
+courses = {paint = "pale_silver", low = 4, high = 18, apart = 4, thick = 2}
 
 [RES_00_22.head]
 at = [-19.5, 11]

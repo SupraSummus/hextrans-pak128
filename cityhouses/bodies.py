@@ -861,6 +861,14 @@ def stripe(body: Body, *, low, high=99, floors=None, paint):
                         for f in body.heights(floors)]
 
 
+def courses(body: Body, *, apart=3, thick=1, low=0, high=999,
+            floors="ground", paint):
+    """Stone or brick in bands: level lines `thick`, so far `apart`, from
+    `low` up to `high`."""
+    for z in np.arange(low, min(high, body.top - body.foot), apart):
+        stripe(body, low=z, high=z + thick, floors=floors, paint=paint)
+
+
 def gable(body: Body, *, paint):
     """The wall above the eaves."""
     body.look.bands.append((body.top, 999, body.colour(paint)))
@@ -1045,7 +1053,7 @@ def skylights(body: Body, eaves, *, wide=3, high=4, paint="glass", **sides):
 
 FITTINGS = {
     "windows": windows, "door": door, "shop": shop,
-    "grid": grid, "braces": braces, "stripe": stripe,
+    "grid": grid, "braces": braces, "stripe": stripe, "courses": courses,
     "ledge": ledge, "timber": timber, "brick": brick, "stain": stain,
     "blotches": blotches, "balconies": balconies, "flowers": flower_boxes,
     "rail": rail, "parapet": parapet, "gable": gable, "corners": corners,

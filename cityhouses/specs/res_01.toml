@@ -302,10 +302,7 @@ high = 18
 windows = {right = [17], faces = 3, low = 7, high = 15, rim = "frame", reveal = "black"}
 door = {right = [7], paint = "moss", high = 15, rim = "frame"}
 roof = {slope = [[4, 4], [10.5, 6]]}
-stripe = {paint = "olive", low = 3, high = 4}
-stripe_olive = {paint = "olive", low = 7, high = 8}
-stripe_upper = {paint = "olive", low = 11, high = 12}
-stripe_top = {paint = "olive", low = 15, high = 16}
+courses = {paint = "olive", low = 3, apart = 4}
 
 [RES_01_13]
 ground = "grass"
@@ -785,6 +782,7 @@ roof = {kind = "flat", high = 2, eaves = 4, trim = "ledge"}
 balconies = {faces = 1, wide = 36, high = 4, out = 4, paint = "wall", floor = "wall", floors = "upper"}
 flowers = {faces = 1, wide = 36, out = 4.5, low = 4, floors = "upper"}
 flowers_boxes = {sides = [9, 34], wide = 8, low = 2, high = 3, floors = "upper"}
+courses = {paint = [105, 65, 50], high = 14, floors = "ground"}
 
 [RES_01_30]
 ground = "cobbles"
@@ -836,6 +834,7 @@ stripe_base = {paint = "stone", low = 0, high = 3, floors = "ground"}
 ledge = {paint = "ledge", floors = "upper"}
 stripe_ledge = {paint = "eaves", low = 2, high = 3, floors = "upper"}
 ledge_eaves = {paint = "eaves", out = 2, low = 19, floors = "top"}
+courses = {paint = [140, 115, 100], low = 5, high = 21, floors = "ground"}
 
 [RES_01_31.wing]
 like = "house"
@@ -938,6 +937,7 @@ stripe = {paint = "base", low = -14, high = 16, floors = "ground"}
 stripe_base = {paint = "brown", low = -14, high = -9, floors = "ground"}
 ledge = {paint = "ledge", low = 16}
 roof = {high = 30, dormers = {faces = 1, wide = 8, high = 11, paint = "ochre"}}
+courses = {paint = [120, 88, 78], low = -8, high = 16, floors = "ground"}
 
 [RES_01_34.house_left]
 like = "house"
@@ -993,6 +993,7 @@ stripe = {paint = "base", low = 0, high = 22, floors = "ground"}
 ledge = {paint = "base", floors = "upper"}
 ledge_eaves = {paint = "base", low = 21, high = 4, floors = "top"}
 roof = {along = "deep", eaves = 0, slope = [[2, 11], [5, 21], [10, 30], [17, 36], [25, 39]]}
+courses = {paint = "dark", low = 1, high = 22, floors = "ground"}
 
 [RES_01_35.gable_side]
 at = [1, 5]

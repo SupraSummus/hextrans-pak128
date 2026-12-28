@@ -1017,6 +1017,7 @@ dish = {at = [-14, 13], foot = 132}
 house = {foot = 14, storeys = 10, storey = 12}
 stairs = {high = 143}
 fans = {at = [[-3, 8], [-3, -4], [6, -4], [6, 7]]}
+wing_right = {pilasters = {right = [36], wide = 7, paint = [255, 105, 85]}, courses = {paint = [240, 95, 75], low = 11, apart = 12}}
 
 [COM_06_40]
 ground = "cobbles"
@@ -1289,6 +1290,7 @@ dish = {at = [[-14, 13], [16, -2], [-21, -19]], foot = 156}
 cypress = {at = [[-10, 31], [2, 31], [14, 31]], high = 15}
 house = {storeys = 12}
 stairs = {high = 167}
+wing_right = {pilasters = false, courses = false}
 
 [COM_06_49]
 ground = "cobbles"
