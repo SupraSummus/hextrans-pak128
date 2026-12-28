@@ -39,6 +39,7 @@ dark_black = [0, 45, 10]
 glass = [105, 110, 95]
 planks = [175, 140, 95]
 leaf = [40, 110, 30]
+brick = [130, 15, 20]
 
 [IND_00_02.house]
 at = [4, 14]
@@ -58,7 +59,8 @@ at = [23, 19.5]
 wide = 4.5
 high = 37
 paint = "dark_red"
-deck = "dark_black"
+deck = "slabs"
+brick = {paint = "brick", share = 0.6}
 
 [IND_00_03]
 lawn = {paint = "brown"}

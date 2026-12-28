@@ -926,7 +926,7 @@ def old_house(model, fr):
         roofs=dict(at=[[-9, 13], [12, 13]], wide=20, deep=26, high=0,
                    on="house", roof=dict(
                        kind="hip", gables=["back"], high=25, eaves=0,
-                       ends="tile", laid="tiles")),
+                       slopes=dict(front="tile"), laid="tiles")),
         oriel=dict(
             at=[23, 26], askew=45, wide=7.5, foot=14, storeys=2, storey=15,
             paint="yellow", stripe=dict(paint="stone", low=0, high=1),

@@ -1636,12 +1636,12 @@ house = {storeys = 12, high = 190}
 [RES_06_60]
 views = 2
 ground = "cobbles"
-paints = {wall = [185, 185, 120], roof = [80, 80, 80], rail = [125, 95, 95]}
+paints = {wall = [185, 185, 120], roof = [80, 80, 80], rail = [125, 95, 95], sill = [225, 222, 170]}
 
 [RES_06_60.house]
 cut = {"front right" = 17}
 wide = 48
-storeys = 20
+storeys = 19
 storey = 15
 plinth = 15
 windows.front = 1
@@ -1663,7 +1663,7 @@ windows_rail.low = 2
 windows_rail.high = 5
 windows_rail.paint = "rail"
 door = {front = 1, wide = 12, low = -15, high = -3, paint = "glass", rim = "roof", panes = 2}
-roof = {kind = "shed", side = "right", high = 5, eaves = 0.5}
+high = 300
 
 [RES_06_60.drum]
 round = true
@@ -1671,3 +1671,13 @@ at = [[7, 16], [16, 7]]
 wide = 16
 high = 317
 deck = "roof"
+
+[RES_06_60.attic]
+cut = {"front right" = 17}
+wide = 48
+high = 15
+on = "house"
+windows_terrace = {front = [16], wide = 27, low = 1, high = 12, deep = 4, paint = "glass", panes = 5, posts = "roof", sill = "rail"}
+windows = {right = 1, left = [16], back = [32], wide = 24, low = 4, high = 10, rim = "roof", panes = 6, posts = "roof"}
+roof = {kind = "shed", side = "right", high = 5, eaves = 0.5}
+windows_sill = {front = [16], wide = 27, low = 0, high = 1.2, paint = "sill"}

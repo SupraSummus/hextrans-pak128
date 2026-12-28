@@ -44,35 +44,39 @@ deck = "dark_slate"
 
 [COM_02_15]
 ground = "cobbles"
-stalls = {kind = "block", at = "back right", wide = 22, deep = 59, high = 9, paint = "brown"}
+stalls = {kind = "block", at = "back right", wide = 22, deep = 59, high = 7, paint = "brown"}
 wing_back = {like = "house", at = [-18, -25]}
+goods = {kind = "flowers", at = [21, -2.5], wide = 20, deep = 57, foot = 7, high = 3, paint = "brown", blooms = ["rust", "ochre", "beam"]}
 
 [COM_02_15.paints]
 cobbles = [75, 85, 70]
 wall = [195, 180, 162]
 beam = [105, 68, 52]
 roof = [58, 54, 56]
-cloth = [200, 212, 212]
+cloth = [196, 208, 206]
 brown = [80, 50, 40]
 glass = "iron"
+cloth_dark = [184, 196, 194]
+ochre = [140, 110, 50]
+soot = [70, 66, 66]
 
 [COM_02_15.awning]
-kind = "slab"
 at = [[4, -20], [4, 0], [4, 19]]
-wide = 14
-deep = 17
-foot = 19
-high = 1
-paint = "cloth"
+wide = 17
+deep = 14
+foot = 18
+rise = 4
+facing = "right"
+paints = ["cloth", "cloth_dark"]
 
 [COM_02_15.awning_low]
-kind = "slab"
-at = ["back right", "right", [23, 19]]
-wide = 14
-deep = 17
-foot = 14
-high = 1
-paint = "cloth"
+at = [[23, -20], [23, 0], [23, 19]]
+wide = 17
+deep = 14
+foot = 13
+rise = 4
+facing = "right"
+paints = ["cloth", "cloth_dark"]
 
 [COM_02_15.posts]
 kind = "post"
@@ -89,9 +93,9 @@ high = 25
 stripe = {low = 0, high = 12, paint = "wall"}
 timber = {paint = "beam", low = 13, apart = 5, rows = 11}
 windows = {all = 2, low = 15, high = 21}
-door = {front = [12, 20], back = 2, paint = "beam"}
-roof = {high = 20, eaves = 3}
-chimney = {at = [-9, 0], wide = 4, high = 24, paint = "wall"}
+door = {front = [16], back = 2, paint = "beam"}
+roof = {high = 20, eaves = 3, dormers = {front = [6, 19], wide = 6, high = 6, paint = "wall"}}
+chimney = {at = [-6, 0], wide = 4, high = 24, paint = "soot"}
 
 [COM_02_15.house]
 like = "wing"

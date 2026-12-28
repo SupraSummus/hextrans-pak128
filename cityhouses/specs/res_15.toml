@@ -4,8 +4,9 @@ paints = {wall = [160, 82, 40], joint = [140, 58, 22]}
 
 [RES_15_14]
 block = {at = [-19, -8], wide = 3.5, foot = 42, high = 20, paint = "wall_grey"}
-path = {at = [12, 25.5], wide = 6, deep = 11, paint = "pale_grey"}
+path = {at = [12, 27], wide = 6, deep = 13, paint = "pale_grey"}
 cypress = {at = [-22, 32], high = 37}
+steps = {at = [12, 17], wide = 7, deep = 5, high = 4, paint = "pale_grey"}
 
 [RES_15_14.paints]
 wall = [165, 65, 45]
@@ -21,7 +22,7 @@ at = [7, -4]
 wide = 38
 deep = 36
 high = 34
-windows = {sides = 1, wide = 12, low = 7, high = 16}
+windows = {sides = 1, wide = 12, low = 7, high = 16, panes = [5, 3], posts = "wall"}
 windows_sides = {sides = 1, wide = 5, low = 30, high = 38, rim = "brown"}
 windows_attic.right = [4, 13, 28, 36]
 windows_attic.left = [1, 9, 24, 33]
@@ -41,7 +42,7 @@ at = [-15, 8.5]
 wide = 18
 deep = 27
 high = 20
-windows = {faces = 1, wide = 6, high = 13}
+windows = {faces = 1, wide = 7, high = 13, panes = [2, 3], posts = "wall"}
 roof = {along = "deep", high = 10}
 stripe = {paint = "pale_grey", low = 0, high = 4}
 
@@ -62,6 +63,12 @@ at = [-1, 16.5]
 wide = 12
 high = 42
 roof = {kind = "hip", slope = [[6, 14]], laid = "tiles"}
+storeys = 3
+storey = 12
+plinth = 4
+windows = {"1" = 1, "4" = 1, "10" = 1, wide = 1.6, low = 3, high = 8, arch = true, rim = "brown"}
+stripe = {paint = "pale_grey", low = -4, high = 0, floors = "ground"}
+askew = 15
 
 [RES_15_15]
 like = "RES_14_15"
