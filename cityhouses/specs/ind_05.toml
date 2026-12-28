@@ -624,29 +624,33 @@ roof = {kind = "hip", high = 18, eaves = 3, laid = "tiles"}
 ground = "cobbles"
 sand = {at = "back right", wide = 35, deep = 29}
 hedge = {high = 11, sides = ["back", "right"]}
-canopy = {kind = "slab", at = [-5, 28], wide = 40, deep = 5, foot = 14, high = 2, paint = "white"}
-pipe = {kind = "post", at = [[-20, -9], [9, -12]], wide = 1.5, high = 46, paint = "red"}
-walk = {at = [-2, -15], foot = 59.5, wide = 11, paint = "concrete"}
-stilts = {at = [[-14, -15], [16, -18]], wide = 11, high = 18, paint = "iron"}
+awning = {at = [-6, 28], wide = 38, deep = 6, foot = 13, rise = 3, paints = ["white", "white"]}
+pipe = {kind = "piping", at = [12, -13], ends = [[12, -13, 43], [15, -17, 45]], wide = 2, paint = "red"}
+pipe_left = {like = "pipe", at = [-19, -11], ends = [[-19, -11, 43], [-15, -14, 45]]}
+flue = {at = [[-26, 17], [-14, 5]], high = 42, wide = 2.5, cowl = true, paint = "iron"}
+flue_front = {like = "flue", at = [14, 11], high = 49}
+walk = {at = [-2, -15], foot = 59.5, wide = 11, paint = "iron"}
+stilts = {at = [[-14, -15], [16, -18]], wide = 9, high = 20, paint = "iron"}
 lamps = {at = [[-30, 30], [30, 30], [30, -30]]}
-wing = {at = [-8, -5], wide = 28, deep = 14, high = 28, roof = {high = 11, laid = "tiles"}}
+wing = {at = [-16, 3], wide = 18, deep = 18, high = 26, roof = {along = "deep", high = 5, laid = "tiles"}}
+wing_back = {like = "wing", at = [-6, -1], wide = 38, deep = 10, roof = {along = "wide"}}
 
 [IND_05_17.paints]
-wall = [95, 55, 35]
-roof = [80, 105, 60]
+wall = [130, 62, 38]
+roof = [80, 125, 85]
 cream = [185, 180, 115]
-olive = [70, 65, 25]
+olive = [95, 92, 45]
 roof_brick = [130, 75, 50]
 tank = [172, 168, 164]
 concrete = [178, 172, 165]
-red = [155, 25, 15]
+red = [200, 45, 25]
 hedge = [30, 60, 35]
 
 [IND_05_17.posts]
 kind = "post"
-at = [[-24, 30], [-15, 30], [-5, 30], [5, 30], [14, 30]]
+at = [[-24, 31], [-15, 31], [-5, 31], [5, 31], [13, 31]]
 wide = 1
-high = 14
+high = 13
 paint = "iron"
 
 [IND_05_17.tower]
@@ -658,28 +662,28 @@ paint = "concrete"
 [IND_05_17.tanks]
 kind = "turned"
 at = [[-14, -15], [16, -18]]
-foot = 18
-profile = [[13, 0], [13, 12], [14, 13], [13, 14], [13, 24], [0, 27]]
+foot = 20
+profile = [[7, 0], [11, 2], [11, 11], [10, 12], [11, 13], [11, 24], [8, 26], [0, 26]]
 paint = "tank"
 
 [IND_05_17.house]
-at = [-1, 13]
-wide = 54
-deep = 25
-high = 26
-windows = {faces = 9, sides = 3, low = 1, high = 13, rim = "olive"}
+at = [-1, 12]
+wide = 53
+deep = 24
+high = 17
+windows = {right = 3, wide = 3, low = 6, high = 12}
 brick = {paint = "roof_brick"}
-stripe = {low = 21, high = 26, paint = "cream"}
-roof = {high = 9, laid = "tiles"}
-chimney = {at = [[-18, 0], [1, -9], [23, 6]], high = 24, wide = 2, paint = "iron"}
+roof = {high = 5, laid = "tiles"}
 
-[IND_05_17.panel]
-at = [-1, 26.5]
-wide = 56
-deep = 1.5
-foot = 21
-high = 8
+[IND_05_17.front]
+at = [-1, 25]
+wide = 55
+deep = 2
+high = 22
 paint = "cream"
+windows = {front = 9, low = 1, high = 12, rim = "olive", arch = true}
+courses = {apart = 3, low = 14, paint = "olive"}
+roof = {kind = "flat", paint = "cream"}
 
 [IND_05_18]
 ground = "cobbles"

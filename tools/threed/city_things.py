@@ -282,11 +282,35 @@ def awning(model, fr: Frame, at, z, *, wide, deep, rise, paints, facing=0.0):
             ring[0][0], ring[0][1], ring[0][2] - 9 * k), shader=cloth)
 
 
+def strewn(n):
+    """The places of `n` things over an area, `(s, p)` from -0.5 to 0.5."""
+    return [((k * 0.618) % 1 - 0.5, (k * 0.382 + 0.17 * (k % 3)) % 1 - 0.5)
+            for k in range(n)]
+
+
 def crowd(model, fr: Frame, at, z, *, wide, deep, n):
     """`n` people."""
-    for k in range(n):
-        a, b = (k * 0.618) % 1 - 0.5, (k * 0.382 + 0.17 * (k % 3)) % 1 - 0.5
+    for k, (a, b) in enumerate(strewn(n)):
         person(model, fr, at[0] + a * deep, at[1] + b * wide, k=k, z=z)
+
+
+def scrap(model, fr: Frame, at, z, *, wide, deep, high, n, paints):
+    """A heap of `n` odd parts, highest in its middle: boxes, drums and bars,
+    each turned its own way, in the `paints` by turns."""
+    r = high / 5
+    for k, (a, b) in enumerate(strewn(n)):
+        f = along(fr, at[0] + a * deep, at[1] + b * wide, 137 * k)
+        paint = paints[k % len(paints)]
+        foot = z + (high - 2 * r) * (1 - 2 * max(abs(a), abs(b)))
+        if k % 3 == 0:
+            add_block(model, f, -1.6 * r, 1.6 * r, -r, r, z, foot + 2 * r,
+                      paint)
+        elif k % 3 == 1:
+            lying_tank(model, f, 0, 0, foot + r, 2.5 * r, r, paint, cap=0.0)
+        else:
+            for p in (-r, 0.0, r):
+                add_block(model, f, -4 * r, 4 * r, p - 0.35 * r, p + 0.35 * r,
+                          foot + r, foot + 1.7 * r, paint)
 
 
 def flue(model, fr: Frame, at, z, *, high, wide=4 * PX, paint=(226, 226, 228),
@@ -769,7 +793,7 @@ def wheel(model, fr: Frame, at, z, *, wide, deep, paint, facing=0.0):
 
 
 KINDS = {f.__name__: f for f in (crane, statue, goddess, boulder, bench,
-                                 bridge, balloon, awning, crowd, posts,
+                                 bridge, balloon, awning, crowd, scrap, posts,
                                  crop, cow, table, tank, flue, vent, dish,
                                  aerial, mast,
                                  barrier, lorry, fence, silo, basin, chimney,

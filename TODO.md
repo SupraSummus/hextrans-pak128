@@ -121,15 +121,6 @@ it was not seen in a screenshot.
 Next move: scroll one of those layouts over the edge of the window in game,
 and if the beam breaks off, widen that margin in the engine.
 
-**Four yards of `cityhouses/specs/` are plainer than pak128's.**
-`IND_05_17` has a plain front and one roof where pak128 has arches,
-gables and cowled chimneys,
-`IND_06_12` lacks the pipes between its tanks,
-the scrap of `IND_06_13` is five blocks,
-and the machines under the crane of `IND_10_03` are coloured boxes.
-Next move: a word for a heap of odd parts in
-`tools/threed/city_things.py`, which the last two share.
-
 **Ten monuments, two level crossings, two menus and the tool cursors
 don't say who drew the original.**
 Their `copyright` is `unknown & hextrans`
