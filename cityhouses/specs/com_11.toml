@@ -23,7 +23,7 @@ palings = {at = [[30, 26]], ends = [[30, -10]], high = 6, paint = "felt"}
 cream = [225, 215, 200]
 pale_grey = [135, 130, 130]
 moss = [70, 60, 55]
-wall = [182, 188, 180]
+wall = [145, 150, 145]
 felt = [70, 105, 95]
 roof = [135, 128, 112]
 dark_moss = [50, 60, 60]
@@ -193,7 +193,6 @@ posts = {kind = "post", at = [[-4, 9], [0, 14], [6, 16], [12, 13], [14, 7]], wid
 yard = {at = [0, 4], wide = 38, deep = 32, paint = "silver"}
 
 [COM_11_45.paints]
-cobbles = [145, 150, 130]
 wall = [95, 115, 165]
 joint = [115, 140, 168]
 silver = [210, 205, 200]
@@ -226,7 +225,7 @@ yard = false
 ground = "cobbles"
 yard = {at = [-4, 4], wide = 44, deep = 32, paint = "pale"}
 steps = {at = [9, 22], wide = 10, deep = 8, high = 6, paint = "white"}
-cypress = {at = [[2, 26], "right", [29, -20], "front left"], high = 25, paint = "beech"}
+cypress = {at = [[2, 26], "right", [29, -20], "front left"], high = 25}
 cypress_roof = {like = "cypress", at = [[25, -1], [22, -20], [23, -11]], high = 13, on = "wing"}
 core = {kind = "block", at = [-6, -9], wide = 35, deep = 22, high = 11, paint = "wall"}
 
@@ -248,10 +247,10 @@ high = 11
 paint = "iron"
 
 [COM_11_48.dome]
-kind = "turned"
+kind = "ball"
 at = [-9.5, -2.5]
-foot = 114
-profile = [[34, 0], [42, 9], [44, 18], [42, 27], [26, 40], [0, 45]]
+foot = 110
+wide = 42
 paint = "white"
 
 [COM_11_48.tower]

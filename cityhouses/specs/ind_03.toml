@@ -32,7 +32,7 @@ cow_right = {at = [6, 16], facing = 150, paint = "moss"}
 cow_front_right = {at = [20, 18], facing = 80, paint = "moss"}
 
 [IND_03_15.paints]
-wall = [160, 155, 165]
+wall = [130, 125, 130]
 roof = [85, 80, 75]
 slate = [100, 95, 80]
 grass = [115, 130, 40]

@@ -5,8 +5,7 @@ posts = {kind = "post", at = [[2, 29], [14, 29], [27, 29]], wide = 1, high = 16,
 path = {at = [-16, 18], wide = 32, deep = 13, paint = "slabs"}
 
 [COM_03_21.paints]
-cobbles = [110, 110, 105]
-wall = [165, 122, 78]
+wall = [130, 100, 60]
 timber = [115, 62, 38]
 stone = [140, 130, 125]
 roof = [134, 141, 144]
@@ -45,7 +44,6 @@ pavement = {kind = "slab", at = [1, 17], wide = 62, deep = 9, high = 1, paint = 
 aerial = {kind = "post", at = [14, -15], wide = 1, foot = 101, high = 14, paint = "white"}
 
 [COM_03_28.paints]
-cobbles = [150, 150, 150]
 wall = [170, 164, 154]
 paving = [150, 140, 142]
 white = [215, 212, 205]

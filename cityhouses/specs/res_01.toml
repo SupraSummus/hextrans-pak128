@@ -329,7 +329,7 @@ tree_front = {at = [27, 23], high = 30, paint = "spruce"}
 bush = {at = [-29.5, 27.5], high = 14}
 
 [RES_01_13.paints]
-wall = [250, 200, 50]
+wall = [225, 180, 45]
 navy = [60, 70, 130]
 roof = [165, 60, 75]
 green = [65, 120, 35]
@@ -405,7 +405,7 @@ tree = {at = [29.5, 20.5], high = 30, paint = "ochre"}
 tree_front = {at = [-14.5, 30.5], high = 15, wide = 15, paint = "lime"}
 
 [RES_01_15.paints]
-wall = [215, 180, 165]
+wall = [255, 215, 200]
 silver = [215, 215, 215]
 roof = [245, 172, 175]
 tan = [175, 110, 115]
@@ -430,16 +430,16 @@ stain = {}
 [RES_01_16]
 ground = "cobbles"
 flowerbed = {at = ["back left", "front left", "back right", "front right"], wide = 20, deep = 20, kerb = "slabs"}
-cypress = {at = [-22.5, 26], high = 50}
-cypress_back = {at = [22, -19], high = 45, paint = "yew"}
-cypress_front = {at = [-12, 22.5], high = 34, paint = "leaves"}
+thuja = {at = [-22.5, 26], high = 50}
+thuja_back = {at = [22, -19], high = 45, paint = "yew"}
+thuja_front = {at = [-12, 22.5], high = 34, paint = "leaves"}
 tree = {at = [-14, -15.5], high = 57, paint = "oak"}
 
 [RES_01_17]
 ground = "grass"
 path = {at = [[-1, 18], [-15, 18]], wide = 5, deep = 27, paint = "stone"}
 shrub = {at = [8, 20], wide = 8, deep = 23, high = 9, paint = "beech"}
-cypress = {at = [[-28, 13], [-28, 20], [-28, 27]], high = 27, paint = "spruce"}
+cypress = {at = [[-28, 13], [-28, 20], [-28, 27]], high = 27}
 
 [RES_01_17.paints]
 wall = [225, 225, 225]
@@ -482,7 +482,7 @@ tree_back = {at = [22, -6], high = 29, wide = 9, paint = "lime"}
 tree_birch = {at = [[-29.5, 23.5], [1.5, 16.5], [22, 22]], high = 16, paint = "birch"}
 tree_oak = {at = [[1.5, 23], [14, 22]], high = 8, paint = "oak"}
 cypress = {at = [25, -2], high = 19}
-cypress_beech = {at = [[27, 17.5], [26, 12], [26, 6]], high = 13, paint = "beech"}
+cypress_beech = {at = [[27, 17.5], [26, 12], [26, 6]], high = 13}
 
 [RES_01_18.paints]
 wall = [215, 205, 185]
@@ -609,7 +609,7 @@ blotches = {paint = "ivy", share = 0.45}
 [RES_01_23]
 ground = "cobbles"
 flowerbed = {at = ["back left", "front left", "back right", "front right"], wide = 20, deep = 20, kerb = "slabs"}
-cypress = {at = [[-27, -17.5], [-15.5, -22.5]], high = 43}
+thuja = {at = [[-27, -17.5], [-15.5, -22.5]], high = 43}
 tree = {at = [20, 18.5], high = 47, wide = 15, paint = "oak"}
 statue = {at = [[-22, 19], [18, -20]], high = 30, facing = 45, paint = "cream", pose = "stone"}
 
@@ -685,7 +685,7 @@ lawn = {at = [[16, 22], [-23, 22]], wide = 17, deep = 12, paint = "lawn"}
 tree = {at = [[-11, 21], [9, 21]], high = 24, paint = "copper"}
 
 [RES_01_27.paints]
-wall = [200, 195, 135]
+wall = [150, 150, 100]
 cornice = [220, 130, 100]
 roof = [215, 150, 125]
 fence = [105, 85, 25]
@@ -728,7 +728,7 @@ bush = {at = [[26, 10], [25.5, -6], [17.5, 24.5]], high = 8, paint = "lime"}
 flue = {at = [10, -7.5], foot = 76, high = 20, paint = "silver", wide = 2}
 
 [RES_01_28.paints]
-wall = [200, 185, 145]
+wall = [160, 150, 115]
 rim = [145, 145, 155]
 dark_black = [0, 65, 5]
 roof = [170, 55, 0]
@@ -820,7 +820,7 @@ cream = [225, 205, 185]
 
 [RES_01_31]
 ground = "cobbles"
-cypress = {at = [[30, 30], [30, 17.5], [30, 5], [30, -7.5], [30, -20]], high = 43, paint = "beech"}
+cypress = {at = [[30, 30], [30, 17.5], [30, 5], [30, -7.5], [30, -20]], high = 43}
 
 [RES_01_31.paints]
 wall = [190, 180, 155]
@@ -1012,8 +1012,8 @@ door = {faces = 1, paint = "black", wide = 10, high = 18, arch = true}
 windows_attic = {faces = [14, 22, 28, 36], low = 26, high = 35, rim = "dark", floors = "top", reveal = "black"}
 windows_top = {faces = 1, low = 48, high = 56, rim = "dark", floors = "top"}
 stripe = {paint = "base", low = 0, high = 22, floors = "ground"}
-ledge = {paint = "base", out = 2, low = -1, floors = "upper"}
-ledge_eaves = {paint = "base", out = 2, low = 21, high = 4, floors = "top"}
+ledge = {paint = "base", out = 1, low = -1, floors = "upper"}
+ledge_eaves = {paint = "base", out = 1, low = 21, high = 4, floors = "top"}
 roof = {along = "deep", kind = "gable", eaves = 0, slope = [[2, 11], [5, 21], [10, 30], [17, 36], [25, 39]]}
 
 [RES_01_35.gable_side]
@@ -1263,7 +1263,7 @@ roof = {gables = ["back"], dormers = {right = [26, 44], front = false}}
 
 [RES_01_46]
 like = "RES_01_35"
-cypress = {at = [29, -20], high = 40, paint = "beech"}
+cypress = {at = [29, -20], high = 40}
 house = {storeys = 6, high = 135}
 
 [RES_01_49]

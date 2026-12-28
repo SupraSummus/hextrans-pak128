@@ -244,8 +244,8 @@ tower_left = {like = "tower", at = [-19, 7]}
 door = {kind = "house", at = [-7, 4], wide = 10, deep = 4, high = 12, paint = "frame"}
 dish = {at = [6, -8], wide = 5, on = "house"}
 lawn = {at = [22, -2], wide = 14, deep = 50}
-cypress = {at = [24, 11], high = 42, wide = 9, paint = "yew"}
-cypress_back = {at = [25, -14], high = 14, paint = "yew"}
+cypress = {at = [24, 11], high = 42, wide = 9}
+cypress_back = {at = [25, -14], high = 14}
 
 [COM_07_09.paints]
 wall = [172, 122, 102]
@@ -322,7 +322,7 @@ tractor_lime = {like = "tractor", at = [19, 21], paint = "lime", cab = "green"}
 
 [COM_07_13.paints]
 asphalt = [55, 55, 75]
-wall = [205, 135, 70]
+wall = [165, 110, 55]
 deck = [150, 135, 90]
 floor = [150, 150, 148]
 orange = [235, 150, 25]
@@ -385,8 +385,7 @@ bench = {kind = "slab", at = [17, 26], wide = 12, deep = 4, foot = 3, high = 1, 
 lamps = {at = [[-26, 29], [0, 29], [26, 29]], high = 11}
 
 [COM_07_14.paints]
-cobbles = [140, 140, 135]
-wall = [150, 82, 42]
+wall = [120, 65, 35]
 wine = [115, 28, 32]
 deck = [190, 82, 88]
 ochre = [215, 165, 80]
@@ -566,7 +565,6 @@ lamps = {at = [[-24, 24], [30, 24]], high = 14}
 wing = {like = "house", at = [-18, -2], wide = 22, roof = {high = 22}, chimney = false}
 
 [COM_07_19.paints]
-cobbles = [110, 120, 100]
 wall = [168, 167, 172]
 beam = [98, 95, 102]
 stone = [82, 82, 84]

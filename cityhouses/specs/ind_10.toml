@@ -46,7 +46,7 @@ dish_back = {at = [-10, -12], foot = 55, facing = 46, wide = 5}
 dish_left = {at = [-10, -17.5], foot = 55, facing = 136, wide = 5}
 dish_back_left = {at = [-14.5, -17.5], foot = 55, facing = 226, wide = 5}
 dish = {at = [-14.5, -12], foot = 55, facing = 316, wide = 5}
-car = {at = [11, 1], facing = "back", type = "van", paint = "sky"}
+car = {at = [11, 1], facing = "back", type = "camper", top = "black", paint = "sky"}
 
 [IND_10_02.paints]
 wall = [105, 95, 80]
@@ -170,7 +170,6 @@ pump = {kind = "block", at = [19, 26], wide = 7, deep = 5, high = 8, paint = "wa
 lorry = {kind = "block", at = [-11, 27], wide = 10, deep = 2, foot = 2, high = 6, paint = "yellow"}
 
 [IND_10_10.paints]
-cobbles = [95, 82, 92]
 roof = [140, 148, 162]
 wall = [25, 135, 90]
 red = [220, 30, 30]
@@ -407,7 +406,6 @@ lamps = {at = [[-19, 27], [27, 29]], high = 18}
 bin = {kind = "block", at = [25, -20], wide = 8, deep = 6, high = 15, paint = "rust"}
 
 [IND_10_19.paints]
-cobbles = [150, 150, 150]
 yard = [135, 120, 142]
 roof = [126, 111, 131]
 wall = [165, 165, 168]
@@ -463,7 +461,7 @@ ground = "cobbles"
 dish = {at = [[-24, 26], [26, -22]], facing = 45, wide = 6, on = "upper"}
 
 [IND_10_25.paints]
-wall = [122, 122, 140]
+wall = [135, 135, 155]
 rim = [175, 175, 192]
 roof = [68, 68, 70]
 glass = [88, 84, 100]
@@ -513,7 +511,6 @@ wall = [95, 95, 105]
 slate = [115, 85, 75]
 roof = [60, 60, 60]
 dark_slate = [128, 123, 123]
-cobbles = [150, 145, 125]
 glass = "grey"
 
 [IND_10_26.house]

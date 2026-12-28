@@ -18,7 +18,7 @@ like = "RES_08_45"
 views = 4
 glasshouse = false
 pool = false
-tree = {at = [[29, -18], [18, -25]], high = 33, paint = "spruce", on = "terrace_fourth"}
+palm = {at = [[29, -18], [18, -25]], high = 33, on = "terrace_fourth"}
 cypress = {at = [27, -8], high = 20, on = "terrace_fourth"}
 
 [RES_09_45.canopy]

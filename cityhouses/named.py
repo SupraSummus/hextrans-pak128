@@ -46,7 +46,7 @@ from tools.threed import city, city_things, named
 from tools.threed.building_kit import APRON, WHITEST
 from tools.threed.laid import PX, UP, cobbles, flags, gravel, smooth
 from tools.threed.plot import BLOOMS, COBBLE, PLOT, wall_sign
-from tools.threed.props import fir, motorcar, text_width
+from tools.threed.props import fir, motorcar, palm, text_width
 from tools.threed.render import Model
 from tools.threed.sights import parasol
 from tools.threed.snow import SNOW, drift, kept_clear, under_snow
@@ -55,7 +55,8 @@ from tools.threed.special_colours import (
     GREYS, LAMP_YELLOW, SPECIAL, WINDOW, WINDOW_BLUE, WINDOW_GREY,
     WINDOW_LILAC)
 from tools.threed.textures import clipped, flowers, water, yard
-from tools.threed.trees import FAN, SKIRTS, SPINDLE, forked, tree
+from tools.threed.trees import (
+    BEEHIVE, FAN, SKIRTS, SPINDLE, cypress, forked, tree)
 
 SPECS = Path(__file__).with_name("specs")
 HALF = 32               # of the plot
@@ -74,11 +75,11 @@ PAINTS = {
     # Of what grows.
     "leaves": (66, 98, 26), "needles": (55, 95, 36), "hedge": (50, 100, 40),
     "beech": (75, 149, 35), "lime": (104, 144, 46), "yew": (23, 112, 21),
-    "acacia": (30, 84, 14),
+    "acacia": (30, 84, 14), "cypress": (78, 142, 50), "thuja": (75, 112, 50),
     "oak": (101, 126, 20), "willow": (142, 172, 20), "birch": (133, 168, 102),
     "spruce": (65, 127, 72), "autumn": (180, 88, 30),
     "larch": (125, 108, 20),
-    "copper": (55, 42, 32), "plum": (90, 25, 60)}
+    "copper": (55, 42, 32), "plum": (90, 25, 60), "palm": (58, 112, 62)}
 
 
 def described(name) -> dict:
@@ -261,7 +262,9 @@ TREES = {"tree": (0.6, "leaves", forked),
          "larch": (0.4, "larch", partial(loose, outline=SKIRTS)),
          "pine": (0.35, "needles", partial(loose, foot=0.45, evergreen=True,
                                            bark=(190, 92, 40))),
-         "cypress": (0.3, "needles", partial(closed, outline=SPINDLE)),
+         "cypress": (0.25, "cypress", cypress),
+         "thuja": (0.34, "thuja", partial(cypress, outline=BEEHIVE, foot=0)),
+         "palm": (0.6, "palm", palm),
          "poplar": (0.35, "leaves", partial(loose, outline=SPINDLE))}
 
 
@@ -282,15 +285,15 @@ def turn(facing) -> float:
 
 
 def cars(plot: Plot, kind, *, at, paint=None, paints=(), facing="front",
-         type="saloon", foot=0):
+         type="saloon", top=None, foot=0):
     """One at each `at`, their bonnets to the side they are `facing`, in the
-    `paints` by turns."""
+    `paints` by turns, their roofs maybe in the paint `top`."""
     paints = paints or [paint]
     for i, (a, b) in enumerate(plot.spots(at, 12, 12)):
         car = Model()
         motorcar(car, plot.fr, b * PX, a * PX,
                  plot.paint(paints[i % len(paints)]), a=turn(facing),
-                 kind=type)
+                 kind=type, hood=top and plot.paint(top))
         put(plot.model, car, foot * UP)
 
 
@@ -305,7 +308,7 @@ def put(model, part: Model, up):
 # --- Things ------------------------------------------------------------------
 
 SNOWY = {"tank", "table", "awning", "statue", "boulder", "bench", "bridge",
-         "silo", "turned", "water_tower"}       # snow lies on them
+         "silo", "turned", "ball", "water_tower"}       # snow lies on them
 # What the words of a thing measure; the others are taken as they are.
 UNITS = {**dict.fromkeys(("high", "rise", "floor", "hook"), UP),
          **dict.fromkeys(("wide", "deep", "long", "apart", "jib", "back"), PX)}

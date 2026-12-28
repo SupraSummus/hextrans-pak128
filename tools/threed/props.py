@@ -25,7 +25,7 @@ from .solids import (
 from .special_colours import LAMP_YELLOW
 from .textures import (
     clipped, cloud, sheeting, tin, weathered)
-from .trees import MOUND, SKIRTS, SPINDLE, tree
+from .trees import MOUND, SKIRTS, SPINDLE, cypress, tree
 
 LEAVES = ((66, 112, 46), (84, 128, 52), (52, 96, 44), (104, 136, 58))
 FIR = ((36, 78, 46), (44, 90, 50), (30, 68, 44))
@@ -296,12 +296,6 @@ def poplar(model, fr: Frame, s, p, h, *, colour=(56, 164, 20)):
     tree(model, fr, s, p, h, 0.14 * h, colour, SPINDLE, foot=0.1)
 
 
-def cypress(model, fr: Frame, s, p, h, *, r, colour=(58, 164, 24), z=0.0):
-    """A slim evergreen on a short trunk, standing on `z`."""
-    tree(model, fr, s, p, h, r, colour, SPINDLE, z=z, foot=0.12,
-         evergreen=True)
-
-
 def fir(model, fr: Frame, s, p, h, r=None, colour=None, *, seed=0, z=0.0,
         foot=0.1):
     """A conifer, about `r` round, its trunk bare up to `foot` of its
@@ -314,15 +308,15 @@ def fir(model, fr: Frame, s, p, h, r=None, colour=None, *, seed=0, z=0.0,
          evergreen=True, airy=True)
 
 
-def palm(model, fr: Frame, s, p, h, r, leaf, *, turn=0.0, fronds=5,
+def palm(model, fr: Frame, s, p, h, r, leaf, *, z=0.0, turn=0.0, fronds=5,
          trunk=(176, 140, 82)):
     """A bare trunk under `fronds` that arch out and droop, a rib and
     leaflets hanging on both sides of it."""
-    lean = fr.world(s + 0.02, p, h)
+    lean = fr.world(s + 0.02, p, z + h)
     for k in range(6):
         a, b = k / 6, (k + 1) / 6
         add_frustum(model, fr, s + 0.02 * a, p, 0.018 - 0.005 * a,
-                    0.015 - 0.005 * a, h * a, h * b,
+                    0.015 - 0.005 * a, z + h * a, z + h * b,
                     shade(trunk, 0.9 if k % 2 else 1.08), n=6)
     top = np.array(lean)
     for k in range(fronds):
@@ -388,10 +382,10 @@ def chamfered(l0, l1, w, c):
 def motorcar(model, fr: Frame, s, p, colour, *, a=0.0, kind="saloon",
              hood=None, glass=None):
     """A car centred on `(s, p)`, its bonnet turned `a` degrees from
-    `s`: `saloon`, `hatch`, `estate`, `van`, `old` or the upright
-    `vintage`, its roof of colour `hood` and all its panes of colour
-    `glass`.  0.41 long, as pak128 draws those parked by its buildings;
-    its traffic is smaller."""
+    `s`: `saloon`, `hatch`, `estate`, `van`, the taller `camper` with a
+    window in each side, `old` or the upright `vintage`, its roof of
+    colour `hood` and all its panes of colour `glass`.  0.41 long, as
+    pak128 draws those parked by its buildings; its traffic is smaller."""
     f = along(fr, s, p, a)
     l, w, c = 0.205, 0.08, 0.032
     zs, zw = 0.022, 0.074
@@ -402,24 +396,33 @@ def motorcar(model, fr: Frame, s, p, colour, *, a=0.0, kind="saloon",
     foot, top = {"saloon": ((-0.13, 0.085), (-0.075, 0.02)),
                  "estate": ((-0.19, 0.085), (-0.165, 0.02)),
                  "van": ((-0.195, 0.14), (-0.185, 0.09)),
+                 "camper": ((-0.2, 0.17), (-0.195, 0.14)),
                  "old": ((-0.14, 0.035), (-0.12, 0.015)),
                  "hatch": ((-0.17, 0.1), (-0.14, 0.04)),
                  "vintage": ((-0.16, 0.02), (-0.155, 0.01))}[kind]
-    zt = zw + {"van": 0.085, "old": 0.065, "hatch": 0.057,
+    boxy = kind in ("van", "camper")
+    zt = zw + {"van": 0.085, "camper": 0.13, "old": 0.065, "hatch": 0.057,
                "vintage": 0.09}.get(kind, 0.048)
     ring_solid(model, f, rect(*foot, -w * 0.88, w * 0.88), zw,
                rect(*top, -w * 0.72, w * 0.72), zt,
                glass or CAR_PANE, material=GLASS,
-               side_color=colour if kind == "van" else glass or CAR_PANE)
+               side_color=colour if boxy else glass or CAR_PANE)
     ring_solid(model, f, rect(*top, -w * 0.74, w * 0.74), zt,
                rect(*top, -w * 0.68, w * 0.68), zt + 0.008,
                hood or colour)
     # The windscreen and the rear window, a van has none, catch the sky.
-    for end, out in ((1, 0.003), (0, -0.003))[:1 if kind == "van" else 2]:
+    for end, out in ((1, 0.003), (0, -0.003))[:1 if boxy else 2]:
         ring = [(foot[end] + (top[end] - foot[end]) * t + out, side * q,
                  zw + (zt - zw) * t)
                 for t, q, side in ((0.1, 0.06, -1), (0.1, 0.06, 1),
                                    (0.9, 0.053, 1), (0.9, 0.053, -1))]
+        add_face(model, [f.world(*at) for at in ring],
+                 glass or WINDSCREEN, outward=f.world(0, 0, 0))
+    for side in (-1, 1) if kind == "camper" else ():
+        ring = [(q, side * (0.004 + w * (0.88 - 0.16 * t)),
+                 zw + (zt - zw) * t)
+                for q, t in ((-0.13, 0.15), (0.05, 0.15), (0.05, 0.7),
+                             (-0.13, 0.7))]
         add_face(model, [f.world(*at) for at in ring],
                  glass or WINDSCREEN, outward=f.world(0, 0, 0))
     for side in (-1, 1):

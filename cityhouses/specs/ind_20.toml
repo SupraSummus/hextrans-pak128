@@ -5,8 +5,8 @@ fence = {at = [23, 15], wide = 1, deep = 13, sides = ["right"], high = 8, paint 
 wing = {at = [-6, -6], wide = 29, deep = 32, high = 27, roof = {eaves = 0, slope = [[6, 15], [16, 23]]}}
 
 [IND_20_01.paints]
-earth = [225, 158, 82]
-wall = [132, 88, 58]
+earth = [185, 125, 65]
+wall = [105, 70, 45]
 roof = [225, 185, 105]
 post = [120, 72, 32]
 brown = [135, 88, 42]
@@ -168,7 +168,7 @@ steps = {at = [1, 22], wide = 42, deep = 6, high = 3, paint = "step"}
 
 [IND_20_12.paints]
 earth = [175, 145, 110]
-wall = [140, 100, 72]
+wall = [110, 80, 60]
 trim = [215, 178, 120]
 roof = [209, 172, 117]
 step = [165, 122, 75]

@@ -192,7 +192,6 @@ wall = [230, 225, 210]
 brown = [110, 60, 10]
 roof = [10, 10, 10]
 steel = [115, 115, 115]
-cobbles = [160, 160, 150]
 dark_black = [5, 45, 20]
 blue = [30, 40, 230]
 pale_silver = [220, 195, 195]
@@ -608,7 +607,7 @@ like = "RES_02_19"
 house = {windows = {rim = "rim"}}
 
 [RES_05_19.paints]
-wall = [170, 180, 170]
+wall = [135, 145, 135]
 cornice = [115, 110, 115]
 roof = [165, 165, 165]
 fence = [115, 110, 115]
@@ -1018,7 +1017,7 @@ panel = {at = [22, 18], wide = 5, deep = 1.6, high = 13, paint = "moss"}
 flue = {at = [-14, 2], foot = 189, high = 28, paint = "pale_silver", wide = 1}
 
 [RES_05_60.paints]
-wall = [110, 80, 60]
+wall = [100, 70, 55]
 olive = [154, 100, 83]
 cream = [220, 200, 165]
 pale_grey = [160, 160, 165]

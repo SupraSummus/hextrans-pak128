@@ -3,7 +3,7 @@ ground = "cobbles"
 post = {at = [22, -14.5], wide = 2.8, high = 20, paint = "cobbles"}
 block = {at = [23.5, -15], wide = 21, deep = 3, foot = 19, high = 16, paint = "steel"}
 panel = {at = [24.5, -11.5], wide = 21, deep = 0.6, foot = 20, high = 15, paint = "yellow"}
-cypress = {at = [[25.5, -6], [30.5, -11]], high = 17, paint = "spruce"}
+cypress = {at = [[25.5, -6], [30.5, -11]], high = 17}
 flue = {at = [[-3, -13], [-3, -10]], high = 26, paint = "cobbles", wide = 1, on = "house"}
 cars = {at = [[-17.5, 19], [2, 18]], paints = ["orange", "pale_lilac"]}
 
@@ -62,7 +62,7 @@ lawn_right = {at = [20, -5], wide = 8, deep = 42}
 car = {at = [-19, 27], facing = "left", paint = "orange"}
 
 [COM_10_04.paints]
-wall = [160, 130, 115]
+wall = [190, 155, 140]
 slate = [85, 85, 110]
 dark_black = [55, 45, 20]
 roof = [70, 70, 65]
@@ -342,7 +342,6 @@ lamps = {at = [14, 25], high = 11}
 steps = {at = [26, 0], wide = 8, deep = 10, side = "left", high = 5}
 
 [COM_10_21.paints]
-cobbles = [150, 150, 145]
 wall = [185, 172, 152]
 cream = [235, 225, 190]
 tan = [150, 140, 112]
@@ -417,8 +416,7 @@ ground = "cobbles"
 pole = {kind = "post", at = [20, -22], wide = 1, foot = 65, high = 17, paint = "slate"}
 
 [COM_10_25.paints]
-cobbles = [140, 140, 135]
-wall = [215, 210, 220]
+wall = [195, 190, 200]
 plinth = [170, 165, 190]
 frame = [225, 225, 235]
 sky = [110, 145, 240]

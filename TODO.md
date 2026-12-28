@@ -62,6 +62,16 @@ where two roads meet, before anything is drawn.
 `stain` darkens a wall evenly all over.
 Next move: see how many houses have such a corner before giving it a word.
 
+**What some city houses miss.**
+The roofs of `IND_10_17`, `IND_10_18` and `IND_10_22` open on a court
+in pak128, and ours carry a gabled skylight there;
+`COM_06_31` lacks the court and the lattice between its wings,
+`COM_10_11` the dark courses of its glass pyramid
+and `IND_05_01` the ribs of its tin roof;
+the board of `IND_06_53` and `IND_06_54` says ZT
+instead of showing a wrench and a hammer.
+Next move: a word of `cityhouses/named.py` for a hole in a deck.
+
 **Private cars were seen in a game only by a trick.**
 `tools.ingame_check --place cars` sets them on a road,
 but the engine's `-flatmap`, which makes its map, starts from bare settings

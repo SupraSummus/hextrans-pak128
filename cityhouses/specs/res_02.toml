@@ -28,7 +28,7 @@ tree_front = false
 path = {at = [8, 21], wide = 47, deep = 8}
 path_across = {at = [5, 5], wide = 7, deep = 52}
 tree = {at = [[10, 27.5], [-20, 22]], high = 40}
-cypress = {at = [8.5, -29], high = 24, paint = "beech"}
+cypress = {at = [8.5, -29], high = 24}
 
 [RES_02_04.house]
 wide = 30
@@ -723,7 +723,7 @@ stain = {by = 0.5}
 
 [RES_02_27]
 like = "RES_01_27"
-paints = {wall = [160, 205, 60]}
+paints = {wall = [130, 165, 50]}
 tree = {at = [9, 21], paint = "willow"}
 tree_left = {at = [-9, 25], high = 34, paint = "oak"}
 
@@ -732,7 +732,7 @@ ground = "cobbles"
 
 [RES_02_28.paints]
 stone = [85, 85, 88]
-wall = [175, 172, 145]
+wall = [140, 140, 115]
 beam = [60, 45, 30]
 roof = [190, 65, 50]
 slate = [120, 120, 125]
@@ -826,7 +826,7 @@ silver = [195, 190, 180]
 [RES_02_38]
 ground = "cobbles"
 flowerbed = {at = ["back left", "front left", "back right", "front right"], wide = 20, deep = 20, kerb = "slabs"}
-cypress = {at = [[-24.5, -17.5], [-11.5, -20.5]], high = 51, wide = 9, paint = "beech"}
+cypress = {at = [[-24.5, -17.5], [-11.5, -20.5]], high = 51, wide = 9}
 tree = {at = [22.5, -20.5], high = 44}
 boulder = {at = [-22, 19], high = 13, paint = "cream", wide = 12, deep = 12, top = "pale_white"}
 

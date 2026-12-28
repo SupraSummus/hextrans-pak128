@@ -20,7 +20,7 @@ from .shaders import plaster, speckle_shader
 from .sculpture import both, sculpt, stone_goddess
 from .snow import sweep
 from .solids import (
-    Frame, add_block, add_face, add_frustum, add_solid)
+    Frame, add_block, add_face, add_frustum, add_solid, add_spheroid)
 from .textures import gleam, stripes
 
 IRON = (74, 74, 72)
@@ -408,6 +408,12 @@ def turned(model, fr: Frame, at, z, *, profile, paint=None, paints=None,
                     else None)
 
 
+def ball(model, fr: Frame, at, z, *, wide, paint, seams=0, seam=None):
+    """A steel tank for gas, maybe with `seams` from pole to pole."""
+    add_spheroid(model, fr, *at, z + wide / 2, wide / 2, paint, material=METAL,
+                 shader=ribbed(fr, at, paint, seams, seam) if seams else None)
+
+
 def water_tower(model, fr: Frame, at, z, *, wide, high, floor, paint, legs):
     """A tank between `floor` and `high` under a conical roof, on a square
     deck and four splayed `legs`, a ladder up its front."""
@@ -746,5 +752,5 @@ KINDS = {f.__name__: f for f in (crane, statue, goddess, boulder, bench,
                                  crop, cow, table, tank, flue, vent, dish,
                                  aerial, mast,
                                  barrier, lorry, fence, silo, basin, chimney,
-                                 piping, lift_truck, turned,
+                                 piping, lift_truck, turned, ball,
                                  water_tower, wheel)}

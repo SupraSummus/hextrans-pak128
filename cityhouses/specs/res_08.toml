@@ -237,7 +237,7 @@ ears = 0.45
 [RES_08_15]
 like = "RES_07_11"
 views = 2
-paints = {wall = [240, 228, 215]}
+paints = {wall = [215, 205, 195]}
 house = {storeys = 2, windows.reveal = "black"}
 
 [RES_08_16]

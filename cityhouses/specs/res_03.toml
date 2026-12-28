@@ -279,7 +279,6 @@ roof = [160, 50, 25]
 dark_black = [55, 25, 25]
 dark_slate = [100, 90, 80]
 navy = [25, 50, 75]
-cobbles = [165, 165, 165]
 olive = [95, 115, 35]
 glass = "lilac"
 
@@ -508,7 +507,7 @@ porch = [135, 106, 108]
 
 [RES_03_27]
 like = "RES_01_27"
-paints = {wall = [210, 160, 60]}
+paints = {wall = [170, 130, 50]}
 tree = {at = [9, 21]}
 tree_left = {at = [-11, 21], high = 34}
 
@@ -568,7 +567,7 @@ ground = "cobbles"
 flowerbed = {at = ["back left", "front left", "back right", "front right"], wide = 20, deep = 20, kerb = "slabs"}
 house = {wide = 20, high = 16, deck = "roof"}
 tree = {at = [[23, -17.5], [-24.5, -16]], high = 45}
-cypress = {at = [[-19, 20], [23, 16.5]], high = 39}
+fir = {at = [[-19, 20], [23, 16.5]], high = 39}
 statue = {at = [-2, -2], high = 34, facing = 45, paint = "tan", pose = "bust", on = "house"}
 
 [RES_03_33.paints]
@@ -625,7 +624,7 @@ on = "house"
 [RES_03_38]
 ground = "cobbles"
 flowerbed = {at = ["back left", "front left", "back right", "front right"], wide = 20, deep = 20, kerb = "slabs"}
-cypress = {at = [[-18, 24.5], [-21, -19], [23.5, -17.5]], high = 44, paint = "beech"}
+cypress = {at = [[-18, 24.5], [-21, -19], [23.5, -17.5]], high = 44}
 boulder = {at = [-1, -2], high = 13, paint = "cream", wide = 12, deep = 12, top = "pale_white"}
 
 [RES_03_38.paints]
