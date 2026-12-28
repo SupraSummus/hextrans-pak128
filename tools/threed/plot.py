@@ -169,7 +169,7 @@ box = rect      # on a wall: `(t0, t1, z0, z1)`
 
 def wall_sign(model, fr: Frame, text, side, wall, at, z0, *, dot=0.022,
               ink=(240, 236, 220), board=(150, 40, 34), off=0.014, pad=2,
-              bold=False, tall=1.05, **kw):
+              tall=1.05, **kw):
     """`text` on the wall at `wall` on a `side` of `INWARD`, its middle
     at `at`, reading left to right from outside.  `board` None: the
     letters alone.  On the hexes a dot less than 0.0165 wide or 0.0185
@@ -180,7 +180,7 @@ def wall_sign(model, fr: Frame, text, side, wall, at, z0, *, dot=0.022,
     half, z1 = width / 2 + m, z0 + 7 * dot * tall
     paint = lettering(fr, text, ink, board, start=at - right * width / 2,
                       along="s" if side.endswith("p") else "p", z0=z0,
-                      dot=right * dot, bold=bold, tall=tall)
+                      dot=right * dot, tall=tall)
     plate(model, fr, side, wall,
           box(at - half, at + half, z0 - m * 0.7, z1 + m * 0.7),
           board or ink, off=off, shader=paint, **kw)

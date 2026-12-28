@@ -207,7 +207,7 @@ def sale(model, side, wall, a, b, z0, z1, *, off=0.012):
     q = wall + facing * (off + 0.003)
     ink = lettering(FR, text, (16, 16, 226), WHITE, along=axis,
                     start=a + way * 0.05 * abs(w), z0=z0 + 0.66 * h,
-                    dot=way * dot, bold=True, tall=1.5)
+                    dot=way * dot, tall=1.5)
     top, foot = z0 + 0.98 * h, z0 + 0.64 * h
     pts = [(a + 0.02 * w, foot), (b - 0.02 * w, foot), (b - 0.02 * w, top),
            (a + 0.02 * w, top)]

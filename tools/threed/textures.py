@@ -340,8 +340,9 @@ FONT = {
     "6": "688E996", "7": "F112444", "8": "6996996", "9": "6997116",
     "&": "4AA4AA5", "-": "0006000", ".": "0000004", "!": "4444404",
     " ": "0000000",
-    "a": "0061797", "i": "4044444", "m": "00AF999", "n": "00E9999",
-    "o": "0069996", "s": "007861E", "u": "0099997",
+    "a": "0061797", "e": "0069F87", "f": "34E4444", "i": "4044444",
+    "l": "4444444", "m": "00AF999", "n": "00E9999", "o": "0069996",
+    "s": "007861E", "t": "44E4443", "u": "0099997", "w": "0099BF6",
 }
 # The same letters six dots wide with uprights of two, a row in two octal
 # digits.
@@ -367,13 +368,15 @@ BOLD = {
 
 
 def lettering(fr: Frame, text, ink, board, *, along, start, z0, dot,
-              bold=False, tall=1.05):
+              tall=1.05):
     """`text` in dots `dot` across on a board: the first letter's left
     edge at `start` of the frame axis `along` (`"s"` or `"p"`), reading
     towards larger values when `dot` counts up, its foot at `z0`.  With
     a negative `start` step (`dot < 0`) it reads the other way.
-    `board` None paints the letters only.  `bold` letters are as large,
-    in narrower dots.  A row is `tall` times as high as a dot is wide."""
+    `board` None paints the letters only.  A row is `tall` times as high
+    as a dot is wide.  Large letters are bold, as large in narrower dots;
+    in smaller ones the gaps would close where the wall is seen askew."""
+    bold = abs(dot) >= 0.023
     font, base, digits, wide = (BOLD, 8, 2, 6) if bold else (FONT, 16, 1, 4)
     rows = [[int(font[c][r * digits:(r + 1) * digits], base) for c in text]
             for r in range(7)]

@@ -235,8 +235,7 @@ def corner(model):
                              ("WORLD", 0.24, 0.0125),
                              ("HQ", 0.125, 0.0135)):
             wall_sign(model, f, word, side, wall, 0.0, z,
-                      dot=dot, ink=(50, 60, 190), board=None, off=0.0,
-                      bold=True)
+                      dot=dot, ink=(50, 60, 190), board=None, off=0.0)
 
 
 def lamp(model, s, p, h=0.12):
@@ -333,7 +332,7 @@ def gear(model, s, z):
               (104, 160, 206), off=0.012)
     plate(model, FR, "back p", P1, ring(0.18), (238, 238, 240), off=0.017)
     wall_sign(model, along(FR, s, P1, 90), "128", "s", 0.02, 0.0, z - 0.08,
-              dot=0.021, ink=(40, 48, 90), board=None, off=0.0, bold=True)
+              dot=0.021, ink=(40, 48, 90), board=None, off=0.0)
 
 
 def slanting_flags(model):

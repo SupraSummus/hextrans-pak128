@@ -145,15 +145,11 @@ def loading(model, side, wall, *at):
 
 def signs(model):
     # Painted on the bricks, the letters taller than wide.
-    text, dot, z0, tall = "T. KUBES & CO.", 0.0218, 0.715, 1.2
+    text, dot, z0, tall = "T. KUBES & CO.", 0.0218, 0.715, 1.26
     ink = lettering(FR, text, (222, 204, 184), None, along="s", start=-0.06,
-                    z0=z0, dot=-dot, bold=True)
-
-    def stretched(wx, wy, sx, sy, wz):
-        return ink(wx, wy, sx, sy, z0 + (wz - z0) / tall)
-    stretched.wants_z = True
+                    z0=z0, dot=-dot, tall=tall)
     plate(model, FR, "back p", P1, box(-1.62, -0.04, z0, z0 + 7.4 * dot * tall),
-          (222, 204, 184), shader=stretched)
+          (222, 204, 184), shader=ink)
     plate(model, FR, "back p", P1, box(-0.2, -0.06, 0.12, 0.25), (246, 238, 226),
           off=0.01)
     plate(model, FR, "back p", P1, box(-0.17, -0.09, 0.15, 0.22),

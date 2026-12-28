@@ -65,13 +65,15 @@ are a third longer than pak128's.
 Each needs a word of `cityhouses/named.py` that no other house would use.
 Next move: add one when a second building asks for it.
 
-**A name on a wall that runs steeply across the screen cannot be read.**
-On the hexes such a wall is too narrow for a stroke per pixel:
-SIMUTRANS on the hut of `HQ2` and SimuCans on `old_fish_cannery`
-blur in the release bake and break up in the flat one,
-while CANNERY on a wall that faces the camera reads well.
-Next move: let `plot.wall_sign` widen the letters by how steep their wall is
-in the layout drawn, or leave the name off there.
+**Three names blur where their wall runs steeply across the screen.**
+In those layouts a dot of SIMUTRANS on the hut of `HQ2` and `HQ3`,
+of Swift on `meat_packing_plant` and of SERVICE on `car_dealer`
+is little more than half a pixel wide,
+and the walls have no room for wider letters.
+The flat bake, one sample per pixel, also drops strokes of thin letters
+elsewhere, such as POWER PLANT on `old_powerplant_kraftwerk`.
+Next move: a face of `textures.lettering` three dots wide instead of four,
+for names that short of room.
 
 **Private cars were seen in a game only by a trick.**
 `tools.ingame_check --place cars` sets them on a road,

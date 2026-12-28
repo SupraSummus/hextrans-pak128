@@ -113,7 +113,7 @@ def shop(model):
                 leaves=2)
         on_wall(model, FR, side, wall, (at,), 0.3, 0.12, 0.134, IRON, 0.02)
     wall_sign(model, FR, "FABS BUILDERS YARD", "s", S, -1.23, 0.345,
-              dot=0.0128, ink=RED, board=None, off=0.008, bold=True)
+              dot=0.0128, ink=RED, board=None, off=0.008)
     gateway(model, FR, "back s", S - BAY - 0.03, -0.95, 0.13, 0.26,
             leaf=(76, 64, 48), frame=(150, 146, 136))
     bars = dict(cols=4, rows=2, glass=(166, 160, 178), frame=(98, 90, 108))

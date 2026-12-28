@@ -124,15 +124,11 @@ def emblem(model, side, wall, t, way):
 
 def name(model):
     """The name, its letters taller than wide."""
-    text, dot, z0, tall = "SIMUCARS-ASSEMBLY PLANT", 0.0134, 0.73, 1.6
+    text, dot, z0, tall = "SIMUCARS-ASSEMBLY PLANT", 0.0134, 0.73, 1.68
     ink = lettering(FR, text, (22, 22, 24), None, along="p", start=-0.98,
-                    z0=z0, dot=dot, bold=True)
-
-    def stretched(wx, wy, sx, sy, wz):
-        return ink(wx, wy, sx, sy, z0 + (wz - z0) / tall)
-    stretched.wants_z = True
+                    z0=z0, dot=dot, tall=tall)
     plate(model, FR, "s", -1.04, box(-1.0, 0.58, z0, z0 + 7.4 * dot * tall),
-          (22, 22, 24), off=0.012, shader=stretched)
+          (22, 22, 24), off=0.012, shader=ink)
 
 
 def buildings(model):
