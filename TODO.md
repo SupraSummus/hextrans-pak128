@@ -76,9 +76,9 @@ Next move: panels and garlands under the sills,
 once a third house or a landmark needs them too.
 
 **Some landmarks still paint their walls by hand.**
-Eight draw them with the words of the city houses (`tools/threed/words.py`),
-`RADIO_TOWER_0`, `SMALL_MANOR`, `HOUSE_RUINS_0`, the churches
-and the other town halls with shaders and plates of their own.
+Those of `hex_landmarks/landscape.py` draw their houses
+with the words of the city (`tools/threed/words.py`),
+the churches and most town halls with shaders and plates of their own.
 They read well, so a move is for the code's sake and not for the picture's.
 Next move: when one of them is changed anyway,
 build its walls with `words.built`,

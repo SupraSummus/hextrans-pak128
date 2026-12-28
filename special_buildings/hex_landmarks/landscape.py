@@ -8,26 +8,21 @@ import numpy as np
 
 from tools.threed.building_kit import add_beam
 from tools.threed.plot import (
-    COBBLE, CORNERS, LAWN, PLOT, RED, SLATE, SQUARE_RING, WHITE, arches, bays,
-    cobbled, fence, gabled, lathe, limb, on_wall, palings, paved, plate,
-    pyramid, railing, sashes, shrunk, slab, spire, viewer)
-from tools.threed.props import (
-    along, fir, hedge, lantern, leafy, lean_to, motorcar, shade)
-from tools.threed.laid import (
-    blocks, bricks, slates, slope, smooth, stones)
+    COBBLE, CORNERS, LAWN, PLOT, RED, WHITE, arches, bays, lathe, limb,
+    on_wall, palings, paved, plate, pyramid, railing, slab, viewer)
+from tools.threed.props import along, fir, lean_to, motorcar, shade
+from tools.threed.laid import PX, UP, blocks, bricks, slates, smooth, stones
 from tools.threed.panes import SomeLit
 from tools.threed.render import unit
-from tools.threed.sights import arch_door, cross, dormer, rock, steps
-from tools.threed.snow import summer_only
+from tools.threed.sights import arch_door, cross, rock, steps
 from tools.threed.solids import (
     add_block, add_face, add_frustum, add_post, add_roof, add_solid,
     add_spheroid, ngon)
 from tools.threed.shaders import everywhere, pixel_noise, speckle_shader
-from tools.threed.special_colours import (
-    LAMP_RED, LAMP_WHITE, WINDOW, WINDOW_GREY)
+from tools.threed.special_colours import LAMP_RED, LAMP_WHITE, WINDOW
 from tools.threed.textures import (
     flowers, render_coat, sheeting, weathered, windows, yard)
-from tools.threed.trees import MOUND, cypress, poplar, thuja, tree
+from tools.threed.trees import MOUND, cypress, thuja, tree
 from tools.threed.words import built
 
 FIR = (48, 66, 44)
@@ -242,71 +237,95 @@ def pagoda(model, fr):
 
 
 def manor(model, fr):
-    """A tower house: a high gabled block with chimneys, a bartizan and
-    oriels, a tall watch-tower beside it, a garden before them."""
-    stone, red = (188, 156, 106), (168, 40, 42)
-    trim, dark = (122, 62, 44), (92, 70, 52)
-    coat = blocks(fr, stone)
-    paved(model, fr, (90, 98, 52), zones=[
-        (0.5, PLOT, -PLOT, PLOT, cobbled(fr)), (-0.1, 0.5, -PLOT, -0.35,
-                                           (110, 110, 134))])
-    s, p, w = -0.34, -0.13, 0.137
-    add_post(model, fr, s, p, w, 0.0, 1.4, stone, side_shader=coat)
-    add_block(model, fr, s - w - 0.03, s + w + 0.03, p - w - 0.03,
-              p + w + 0.03, 1.4, 1.6, (164, 98, 70),
-              side_shader=windows(fr, (164, 98, 70), WINDOW,
-                                  (150, 90, 64), t=0.055, z=0.2, z0=1.4,
-                                  w=0.45, h=0.3, sill=0.55))
-    spire(model, fr, s, p, 1.6, w + 0.045, 0.2, red)
-    add_post(model, fr, s, p, 0.075, 1.6, 1.74, (196, 160, 130))
-    spire(model, fr, s, p, 1.74, 0.09, 0.16, red)
-    limb(model, fr, [(s, p, 1.86), (s, p, 2.18)], 0.011, (30, 26, 26))
-
-    s0, s1, p0, p1 = -0.05, 0.5, -0.2, 0.54
-    gabled(model, fr, s0, s1, p0, p1, 1.04, 1.3, stone, red, coat=coat,
-           over=0.02)
-    for a in (s0, s1):          # the gables stand over the roof
-        for side in (-1, 1):
-            limb(model, fr, [(a, 0.17 + side * 0.38, 1.04), (a, 0.17, 1.34)],
-                 0.045, stone)
-    for a, b, top in ((s1 - 0.12, 0.2, 1.6), (s0 + 0.04, 0.08, 1.5),
-                      (s1 - 0.04, 0.36, 1.36)):
-        add_block(model, fr, a - 0.045, a + 0.045, b - 0.07, b + 0.07, 1.0,
-                  top, stone, side_shader=coat)
-        add_block(model, fr, a - 0.055, a + 0.055, b - 0.08, b + 0.08, top,
-                  top + 0.06, (132, 82, 60))
-    for side, c, at, zs in (("p", p0, (0.12,), (0.4, 0.66)),
-                            ("p", p0, (0.33,), (0.1, 0.28)),
-                            ("s", s1, (0.42,), (0.36, 0.58)),
-                            ("s", s1, (-0.15,), (0.12, 0.3, 0.5))):
-        for z in zs:
-            on_wall(model, fr, side, c, at, 0.07, z, z + 0.13, trim)
-            on_wall(model, fr, side, c, at, 0.045, z + 0.02, z + 0.11,
-                    WINDOW, 0.012)
-    on_wall(model, fr, "p", p0, (0.12,), 0.07, 0.0, 0.17, (170, 108, 40))
-    for a, b, z in ((0.07, -0.14, 1.02), (0.24, -0.14, 1.02)):
-        dormer(model, fr, a, b, z, -90, stone, red, h=0.14)
-    for a, b, r, z0, z1, top, c in (
-            (s1 + 0.02, p1 + 0.02, 0.085, 0.8, 1.06, 1.34, stone),
-            (0.36, p0, 0.065, 0.72, 0.9, 1.04, (150, 34, 32)),
-            (-0.03, 0.3, 0.08, 0.8, 1.22, 1.46, (120, 34, 34))):
-        lathe(model, fr, a, b, [(z0 - 0.08, 0.02, dark), (z0, r, c),
-                                (z1, r, red), (z1, r * 1.2, red),
-                                (top, 0.0, red)], n=10)
-    on_wall(model, fr, "s", s1 + 0.105, (p1 + 0.02,), 0.05, 0.88, 0.98, trim)
-    hedge(model, fr, -0.6, -0.12, -0.61, -0.53, 0.1, (132, 158, 34))
-    hedge(model, fr, 0.12, 0.55, -0.61, -0.53, 0.1, (132, 158, 34))
-    for a, b in ((-0.6, -0.1), (0.14, 0.55)):
-        fence(model, fr, [(a, -0.48), (b, -0.48)], SLATE, h=0.13, step=0.07)
-    for s, p, r, h, c in ((-0.45, -0.36, 0.13, 0.24, (34, 72, 34)),
-                          (-0.17, -0.34, 0.14, 0.28, (40, 76, 30)),
-                          (0.4, -0.32, 0.12, 0.16, (84, 26, 76))):
-        tree(model, fr, s, p, h, r, c, MOUND, foot=0.0, evergreen=True)
-    # One is in bloom.
-    summer_only(tree)(model, fr, -0.17, -0.34, 0.28, 0.145, (220, 26, 26),
-                      MOUND, foot=0.0, evergreen=True, airy=True)
-    for s in (-0.16, 0.1):
-        lantern(model, fr, s, -0.5, 0.2, light=LAMP_WHITE)
+    """A tower house under a steep roof between its chimneys, a lower wing
+    before it with an oriel and a dormer, a watch-tower and a garden beside."""
+    keep = dict(paint="wall", brick=dict(paint="joint", share=0.35))
+    roof = dict(laid="slates")
+    gilt = dict(arch=True, hood="gilt", paint="lilac")
+    turret = dict(round=True, paint="wall",
+                  roof=dict(kind="hip", eaves=1, high=17, laid="slates"))
+    built(
+        model, fr, facing="left", ground="cobbles", paints=dict(
+            wall=(186, 156, 106), joint=(156, 128, 84), roof=(168, 40, 42),
+            brown=(164, 98, 70), cap=(132, 82, 60), pale=(205, 180, 150),
+            gilt=(190, 120, 36), wine=(140, 28, 32), lawn=(84, 110, 48),
+            slate=(110, 110, 134), box=(132, 158, 34), plum=(84, 26, 76),
+            dark=(36, 72, 32), globe=(236, 232, 252)),
+        lawn=dict(at=[-3, 12], wide=57, deep=26, paint="lawn"),
+        yard=dict(at=[-3, 27], wide=57, deep=6, paint="slate"),
+        path=dict(at=[2, 15], wide=9, deep=30, paint="slate"),
+        house=keep | dict(
+            at=[6.3, -15.9], wide=39, deep=26.4, high=54,
+            windows=gilt | dict(front=[7], wide=3.5, low=36, high=43),
+            windows_low=gilt | dict(front=[7], wide=3.5, low=19, high=26),
+            windows_side=dict(right=[21], wide=4, low=35, high=44,
+                              rim="wine"),
+            windows_foot=dict(right=[21], wide=4, low=18, high=27,
+                              rim="wine"),
+            door=dict(front=[10.5], wide=3.5, high=9, paint="gilt"),
+            roof=roof | dict(high=21, eaves=1, trim="pale", dormers=dict(
+                front=[11], wide=5, high=7, paint="gilt", roof="gilt"))),
+        wing=keep | dict(
+            at=[19, 3.3], wide=13.4, deep=12.2, high=60,
+            windows=gilt | dict(front=[4.4], wide=3.5, low=17, high=25),
+            windows_slit=dict(front=[11.6], wide=1.5, low=8, high=13,
+                              paint="lilac"),
+            windows_mid=dict(front=[11.6], wide=1.5, low=22, high=27,
+                             paint="lilac"),
+            windows_top=dict(front=[11.6], wide=1.5, low=37, high=42,
+                             paint="lilac"),
+            stripe=dict(low=49, high=50, paint="gilt"),
+            roof=roof | dict(along="deep", high=14, eaves=1, trim="pale",
+                             dormers=dict(right=[6.5], wide=5, high=8,
+                                          paint="wine"))),
+        oriel=dict(
+            round=True, at=[18, 9.5], wide=8, foot=49, high=13, paint="wine",
+            windows=dict(front=1, right=1, left=1, wide=1.5, low=4, high=11,
+                         rim="gilt"),
+            ledge=dict(low=0, high=1, paint="gilt"),
+            roof=roof | dict(kind="hip", high=8, eaves=1)),
+        corbel=dict(kind="turned", at=[18, 9.5], foot=44, paint="iron",
+                    profile=[[1, 0], [7, 5]]),
+        chimney=dict(kind="block", laid="stones", at=[[-11, -16], [23.5, -17]],
+                     wide=5, deep=9, foot=50, high=32, paint="wall"),
+        chimney_high=dict(kind="block", laid="stones", at=[16, -16], wide=5,
+                          deep=9, foot=50, high=44, paint="wall"),
+        cap=dict(kind="block", at=[[-11, -16], [23.5, -17]], wide=6.5,
+                 deep=10.5, foot=82, high=4, paint="cap"),
+        cap_high=dict(kind="block", at=[16, -16], wide=6.5, deep=10.5,
+                      foot=94, high=4, paint="cap"),
+        turret=turret | dict(at=[26.5, -28.5], wide=9.5, foot=45, high=20,
+                             windows=dict(right=1, wide=3, low=5, high=10,
+                                          rim="wine")),
+        turret_back=turret | dict(at=[-13, -28], wide=8.5, foot=45, high=20),
+        corbel_side=dict(kind="turned", at=[[26.5, -28.5], [-13, -28]],
+                         foot=39, paint="brown",
+                         profile=[[1, 0], [8.5, 6]]),
+        tower=keep | dict(at=[-17.5, 6.8], wide=14, high=86),
+        guard=dict(
+            at=[-17.5, 6.8], wide=16.5, on="tower", high=16, paint="brown",
+            corners=dict(wide=1, paint="cap"),
+            windows=dict(all=5, wide=1.5, low=8, high=12, paint="lilac"),
+            roof=roof | dict(kind="hip", eaves=1.5, slope=[[6, 6]])),
+        lantern=dict(
+            at=[-17.5, 6.8], wide=9, on="guard", foot=5, high=5, paint="pale",
+            roof=roof | dict(kind="hip", eaves=1, high=9)),
+        post=dict(at=[-17.5, 6.8], wide=0.6, foot=119, high=22, paint="iron"),
+        hedge=dict(kind="shrub", at=[[-18.5, 29.5], [17.5, 29.5]], wide=25,
+                   deep=4, high=7, paint="box"),
+        palings=dict(at=[-31, 24.5], ends=[[-6, 24.5]], high=9,
+                     paint="slate"),
+        palings_right=dict(at=[8, 24.5], ends=[[27, 24.5]], high=9,
+                           paint="slate"),
+        bush=dict(at=[[-23, 18], [-8, 16]], high=15, wide=13, paint="dark"),
+        flowers=dict(at=[-7, 18], wide=9, deep=6, high=9,
+                     blooms=["red_bloom"], paint="dark"),
+        bush_plum=dict(at=[20, 16], high=9, wide=12, paint="plum"),
+        lamp=dict(kind="post", at=[[-6, 23], [8, 23]], wide=0.6, high=11,
+                  paint="iron"),
+        globe=dict(kind="turned", at=[[-6, 23], [8, 23]], foot=11,
+                   paint="globe",
+                   profile=[[1, 0], [3, 1], [3, 2.5], [1, 3.5]]))
 
 
 def abbey(model, fr):
@@ -318,7 +337,7 @@ def abbey(model, fr):
                  courses=dict(apart=3, paint="board"),
                  corners=dict(wide=1, paint="beam"),
                  stripe=dict(low=0, high=1.5, paint="beam"))
-    roof = dict(kind="hip", laid="tiles", trim="beam", dormers=dict(
+    roof = dict(kind="hip", laid="tiles", dormers=dict(
         wide=5, high=6, paint="orange", roof="orange"))
     tower = dict(wide=15, round=True, paint="stone",
                  blotches=dict(paint="brick", share=0.3),
@@ -326,6 +345,7 @@ def abbey(model, fr):
                            laid="tiles", paint="dull"),
                  ledge=dict(low=-1, high=1, floors="top", paint="black"))
     slit = dict(wide=3, paint="shutter", rim="beam")
+    olive = dict(wide=3, low=4, high=12, paint="olive", rim="beam")
     built(
         model, fr, facing="left", ground="cobbles", paints=dict(
             brick=(160, 82, 68), mortar=(130, 95, 85), beam=(75, 60, 45),
@@ -342,20 +362,20 @@ def abbey(model, fr):
         front_upper=upper | dict(
             at=[2, 20], wide=42, deep=22, on="front_lower",
             windows=dict(front=5, wide=3, low=4, high=13, paint="pale"),
+            windows_side=olive | dict(right=[6, 14, 21]),
             roof=roof | dict(high=17, dormers=roof["dormers"] | dict(
-                front=[8, 20, 32]))),
+                front=[8, 20, 32], right=[8]))),
         side_lower=lower | dict(
             at=[11, 1], wide=24, deep=60, windows=dict(
                 right=[6, 14, 21, 45, 53], wide=3, low=5, high=13,
                 rim="beam"),
             door=dict(right=[33], wide=8, high=17, paint="beam")),
         side_upper=upper | dict(
-            at=[11, 1], wide=24, deep=60, on="side_lower",
-            windows=dict(right=[6, 14, 21, 40, 47, 54], wide=3, low=4,
-                         high=12, paint="olive", rim="beam"),
-            door=dict(right=[33], wide=8, high=15, paint="beam"),
+            at=[11, -10], wide=24, deep=38, on="side_lower",
+            windows=olive | dict(right=[18, 25, 32]),
+            door=dict(right=[11], wide=8, high=15, paint="beam"),
             roof=roof | dict(high=25, dormers=roof["dormers"] | dict(
-                right=[8, 24, 44, 55]))),
+                right=[4, 22, 33]))),
         hatch=dict(kind="block", at=[[8, 27], [19, 11], [19, -17]], wide=4,
                    foot=36, high=11, paint="black"),
         steps=dict(at=[25, -4], wide=5, deep=7, high=5, side="left",
@@ -368,85 +388,94 @@ def abbey(model, fr):
             at=[-11, -17], high=64, stripe=dict(paint="plaster", low=53,
                                                 high=54.5),
             windows=slit | dict(front=1, right=1, low=42, high=51)),
-        post=dict(at=[-21, 19], wide=1, foot=73, high=10, paint="iron"),
-        post_north=dict(at=[-11, -17], wide=1, foot=82, high=12,
+        post=dict(at=[-21, 19], wide=0.5, foot=73, high=12, paint="iron"),
+        post_north=dict(at=[-11, -17], wide=0.5, foot=82, high=14,
                         paint="iron"),
         tree=dict(at=[[-28, 22], [-26, -5], [28, -23]], high=30))
 
 
 def ruins(model, fr):
-    """A tall gabled house still whole, the grey one beside it with its
-    roof fallen in, and the walls of its yard."""
-    brick, grey = (176, 80, 34), (134, 120, 106)
-    tiles, wall = (184, 88, 80), (110, 62, 48)
-    worn = (158, 104, 94)
-    paved(model, fr, (86, 88, 54), blotch=0.5, zones=[
-        (0.42, PLOT, -PLOT, PLOT, (176, 176, 168))])
-    gabled(model, fr, -0.38, 0.48, 0.16, 0.48, 0.9, 1.14, brick, tiles,
-           over=0.01, coat=bricks(fr, brick))
-    yellow, teal = (214, 164, 62), (62, 120, 116)
-    for side in (-1, 1):
-        limb(model, fr, [(0.49, 0.32 + side * 0.16, 0.9),
-                         (0.49, 0.32 + side * 0.07, 1.05),
-                         (0.49, 0.32 + side * 0.05, 1.18), (0.49, 0.32, 1.22)],
-             0.035, yellow)
-    for z in (0.34, 0.54, 0.74):
-        on_wall(model, fr, "s", 0.48, (0.24, 0.32, 0.4), 0.045, z, z + 0.13,
-                teal)
-    # Someone still lives behind the window by the steps.
-    on_wall(model, fr, "s", 0.48, (0.25,), 0.09, 0.1, 0.2, WINDOW_GREY)
-    on_wall(model, fr, "s", 0.48, (0.32,), 0.05, 0.92, 1.02, teal)
-    steps(model, along(fr, 0.49, 0.4, 90), 0.0, 0.14, -0.08, 0.0, 0.12)
+    """A tall house with a curved gable still whole, the grey one beside it
+    with its roof fallen in, and a yard behind a fence of old boards."""
+    brick, teal, gilt = (144, 66, 14), (34, 112, 108), (214, 164, 62)
+    plank = dict(kind="block", laid="boards", paint="plank")
+    # The fence is broken, no two stretches of a height.
+    front = {f"boards_{a}": plank | dict(
+        at=[a, 29.5], wide=6, deep=1, high=high) for a, high in (
+            (-16, 8), (-10, 3), (-4, 9), (2, 14), (8, 11), (14, 19))}
+    side = {f"planks_{b}": plank | dict(
+        at=[17, b], wide=1, deep=5, high=high) for b, high in (
+            (27, 19), (22, 14), (17, 18), (12, 14), (7, 17))}
+    built(
+        model, fr, facing="left", ground="cobbles", paints=dict(
+            brick=brick, joint=(108, 48, 10), roof=(182, 92, 84), teal=teal,
+            plank=(100, 68, 44), post=(120, 40, 36), moss=(86, 92, 54),
+            leaf=(84, 104, 44)),
+        bed=dict(at=[-2, 17], wide=40, deep=27, paint="moss"),
+        house=dict(
+            at=[-5, -23.7], wide=46, deep=13.6, high=52, paint="brick",
+            brick=dict(paint="joint", share=0.25),
+            windows=dict(right=3, wide=2, low=29, high=38, paint="teal"),
+            windows_top=dict(right=3, wide=2, low=43, high=50,
+                             paint="teal"),
+            windows_low=dict(right=[4], wide=5, low=18, high=27,
+                             paint="teal", panes=2, posts="joint"),
+            windows_foot=dict(right=[4], wide=5, low=5, high=10,
+                              paint="grey", panes=2, posts="joint"),
+            door=dict(right=[10], wide=3, low=13, high=26, paint="teal"),
+            roof=dict(high=13, eaves=1, laid="tiles")),
+        steps=dict(at=[21.5, -26], wide=7, deep=5, high=13, side="left",
+                   paint="plank"),
+        boards_left=plank | dict(at=[-19, 17], wide=1, deep=25, high=13),
+        gate=dict(kind="panel", at=[17.6, 14], wide=0.5, deep=4, high=10,
+                  paint="post"),
+        corner=dict(kind="post", at=[17, 29.5], wide=3, high=19,
+                    paint="post"),
+        rubble=dict(kind="boulder", at=[[-13, 25], [-4, 24], [3, 26]], wide=4,
+                    deep=4, high=3, paint="stone", top="stone"),
+        tree=dict(at=[-9, 14], high=38, wide=22, paint="leaf"),
+        bush=dict(at=[[4, 10], [11, 9]], high=24, wide=11, paint="leaf"),
+        bush_low=dict(at=[[-3, 24], [21, 27]], high=9, wide=9, paint="leaf"),
+        **front, **side)
+    # The gable to the street, half its width and its height.
+    curve = [(w * PX, (52 + h) * UP) for w, h in (
+        (7.4, 0), (7.4, 1.5), (5.6, 2.5), (4.4, 5), (4, 9), (3.2, 11.5),
+        (1.8, 13), (0.1, 13.5))]
+    out, mid = 19.4 * PX, 23.7 * PX
+    rings = [[fr.world(s, mid + w, z) for s, w in (
+        (out - PX, -w), (out, -w), (out, w), (out - PX, w))] for w, z in curve]
+    for low, high in zip(rings, rings[1:]):
+        add_solid(model, low, high, brick, side_shader=bricks(fr, brick))
+    for q in (-1, 1):
+        limb(model, fr, [(out, mid + q * w, z) for w, z in curve], 0.025,
+             gilt)
+    on_wall(model, fr, "s", out, (mid,), 2 * PX, 54 * UP, 59 * UP, teal)
+    grey, worn = (134, 120, 106), (168, 96, 82)
+    coat = sheeting(fr, grey, pitch=0.05, depth=0.2)
     # What stands of the grey house: a side, a front broken off slantwise
     # and the back half of the roof.
-    add_block(model, fr, -0.3, 0.12, -0.12, 0.16, 0.0, 0.56, grey,
-              side_shader=sheeting(fr, grey, pitch=0.05, depth=0.2))
-    for poly in (((0.12, 0.56), (0.24, 0.4), (0.36, 0.28), (0.48, 0.44)),):
-        for (a, za), (b, zb) in zip(poly, poly[1:]):
-            add_solid(model, [fr.world(s, p, 0.0) for s, p in
-                              ((a, -0.12), (b, -0.12), (b, -0.09),
-                               (a, -0.09))],
-                      [fr.world(s, p, z) for s, p, z in
-                       ((a, -0.12, za), (b, -0.12, zb), (b, -0.09, zb),
-                        (a, -0.09, za))], grey,
-                      side_shader=sheeting(fr, grey, pitch=0.05, depth=0.2))
-    add_solid(model, [fr.world(0.48, p, 0.0) for p in (-0.12, 0.16)]
-              + [fr.world(0.45, p, 0.0) for p in (0.16, -0.12)],
-              [fr.world(0.48, p, z) for p, z in ((-0.12, 0.46), (0.16, 0.63))]
-              + [fr.world(0.45, p, z) for p, z in ((0.16, 0.63),
-                                                   (-0.12, 0.46))],
-              grey)
-    for z in (0.12, 0.38):
-        on_wall(model, fr, "s", 0.48, (-0.04, 0.08), 0.06, z, z + 0.15,
-                (74, 60, 50))
-    add_roof(model, fr, -0.32, 0.16, -0.14, 0.16, 0.56, 0.66, 0.02, worn)
-    add_roof(model, fr, 0.16, 0.5, 0.04, 0.16, 0.62, 0.66, 0.02, worn)
-    for k in range(5):          # rafters over the hole
-        limb(model, fr, [(0.2 + 0.06 * k, 0.1, 0.62),
-                         (0.17 + 0.07 * k, -0.06,
-                          0.5 - 0.03 * (k % 2))], 0.024,
-             (122, 62, 36))
-    coat = bricks(fr, wall)
-    # The walls of the yard, no two stretches of a height.
-    for a, b, heights in (
-            ((-0.46, -0.54), (0.38, -0.54),
-             (0.2, 0.1, 0.03, 0.03, 0.12, 0.17, 0.24, 0.2, 0.3)),
-            ((0.38, -0.54), (0.38, -0.12), (0.3, 0.22, 0.24, 0.3, 0.27)),
-            ((-0.44, -0.54), (-0.44, -0.12), (0.2, 0.12, 0.17, 0.24))):
-        ds, dp = ((y - x) / len(heights) for x, y in zip(a, b))
-        for k, h in enumerate(heights):
-            s, p = a[0] + ds * k, a[1] + dp * k
-            add_block(model, fr, s - 0.02 * (ds == 0),
-                      s + ds + 0.02 * (ds == 0), p - 0.02 * (dp == 0),
-                      p + dp + 0.02 * (dp == 0), 0.0, h, wall,
-                      side_shader=coat)
-    for s, p, q in ((-0.2, -0.47, 0.05), (-0.1, -0.52, 0.035),
-                    (0.0, -0.44, 0.04), (0.2, -0.45, 0.045)):
-        add_frustum(model, fr, s, p, q, q * 0.4, 0.0, q, (206, 200, 190), n=5)
-    on_wall(model, fr, "s", 0.4, (-0.24,), 0.1, 0.0, 0.2, (74, 40, 30))
-    for s, p, h, r in ((-0.36, -0.2, 0.58, 0.2), (0.08, -0.24, 0.42, 0.13),
-                       (0.24, -0.2, 0.42, 0.12), (-0.1, -0.44, 0.32, 0.12)):
-        leafy(model, fr, s, p, h, r=r, colour=(110, 132, 62))
+    s0, s1, p0, p1, mid = -0.38, 0.35, -0.08, 0.32, 0.03
+    add_block(model, fr, s0, mid, p0, p1, 0.0, 0.52, grey, side_shader=coat)
+    broken = ((mid, 0.52), (0.16, 0.38), (0.26, 0.26), (s1, 0.44))
+    for (a, za), (b, zb) in zip(broken, broken[1:]):
+        ring = (a, p0, za), (b, p0, zb), (b, p0 + 0.03, zb), (a, p0 + 0.03, za)
+        add_solid(model, [fr.world(s, p, 0.0) for s, p, _ in ring],
+                  [fr.world(*q) for q in ring], grey, side_shader=coat)
+    ring = ((s1, p0, 0.44), (s1, p1, 0.56), (s1 - 0.03, p1, 0.56),
+            (s1 - 0.03, p0, 0.44))
+    add_solid(model, [fr.world(s, p, 0.0) for s, p, _ in ring],
+              [fr.world(*q) for q in ring], grey, side_shader=coat)
+    for z, high, colour in ((0.1, 0.07, (62, 120, 116)),
+                            (0.29, 0.14, (74, 60, 50))):
+        on_wall(model, fr, "s", s1, (0.02, 0.13, 0.24), 0.05, z, z + high,
+                colour)
+    add_roof(model, fr, s0 - 0.02, mid + 0.02, p0 - 0.02, p1, 0.52, 0.6, 0.02,
+             worn)
+    add_roof(model, fr, mid - 0.02, s1 + 0.02, 0.2, p1, 0.57, 0.6, 0.02, worn)
+    for k in range(6):          # rafters over the hole
+        limb(model, fr, [(0.05 + 0.055 * k, 0.24, 0.56),
+                         (0.02 + 0.065 * k, -0.04, 0.46 - 0.03 * (k % 2))],
+             0.024, (150, 76, 40))
 
 
 def low_lighthouse(model, fr):
@@ -623,44 +652,49 @@ def tv_tower_1(model, fr):
 
 
 def radio_tower(model, fr):
-    """A mast in red and white with drums of aerials, in a blue cage beside
-    a brick bungalow, in a garden behind a white fence."""
-    brick, black = (222, 150, 92), (38, 38, 40)
-    paving = (164, 162, 164)
-    paved(model, fr, (104, 140, 44), blotch=0.3, grain=0.24, zones=[
-        (0.0, 0.26, -0.58, -0.16, paving), (-PLOT, -0.3, 0.42, PLOT, paving),
-        (-PLOT, -0.5, -0.56, -0.38, cobbled(fr))])
-    s0, s1, p0, p1, eave, ridge = -0.5, 0.0, -0.48, 0.34, 0.21, 0.41
-    mid = (s0 + s1) / 2
-    add_block(model, fr, s0, s1, p0, p1, 0.0, eave, brick,
-              side_shader=bricks(fr, brick))
-    # A gable at the near end, a hip at the far one.
-    a, b, z = 0.05, p0 - 0.03, eave - 0.02
-    top, end = (mid, b, ridge), (mid, p1 - 0.2, ridge)
-    low = [(s1 + a, b, z), (s1 + a, p1 + a, z), (s0 - a, p1 + a, z),
-           (s0 - a, b, z)]
-    for face in ((low[0], low[1], end, top), (low[1], low[2], end),
-                 (low[2], low[3], top, end)):
-        slope(model, [fr.world(*q) for q in face], black, slates,
-              inside=fr.world(mid, 0, 0))
-    white = (340, 340, 340)
-    plate(model, fr, "p", p0, [(s0, eave), (s1, eave), (mid + 0.07, ridge
-                                                        - 0.04),
-                               (mid - 0.07, ridge - 0.04)], shade(white, 0.84),
-          off=0.02)
-    frame, glass = (150, 112, 84), WINDOW
-    sashes(model, fr, "p", p0, (-0.4, -0.15), 0.15, 0.04, 0.15, cols=2,
-           rows=1, frame=frame, glass=glass)
-    sashes(model, fr, "s", s1, (-0.2, 0.05, 0.27), 0.15, 0.04, 0.15, cols=2,
-           rows=1, frame=frame, glass=glass)
-    sashes(model, fr, "back s", s0, (-0.18, 0.0), 0.15, 0.04, 0.15, cols=2,
-           rows=1, frame=frame, glass=glass)
-    dark = (74, 66, 54)         # the entrance cuts the corner
-    on_wall(model, fr, "p", p0, (s1 - 0.05,), 0.1, 0.0, 0.2, dark, 0.01)
-    on_wall(model, fr, "s", s1, (p0 + 0.05,), 0.1, 0.0, 0.2, dark, 0.01)
-    add_block(model, fr, -0.3, -0.24, 0.12, 0.18, 0.3, 0.42, (206, 206, 206))
-
-    s, p, red, cap = 0.15, -0.27, (330, 92, 88), (330, 24, 24)
+    """A mast in red and white with drums of aerials, in a blue cage behind
+    a brick bungalow, in a garden inside a white fence."""
+    built(
+        model, fr, facing="back", paints=dict(
+            brick=(222, 150, 92), joint=(180, 118, 72), roof=(38, 38, 40),
+            glass=(120, 138, 150), frame=(140, 112, 92), dark=(74, 66, 54),
+            pale=(164, 162, 164), blue=(98, 140, 214), sky=(90, 190, 250),
+            wood=(30, 110, 60), cypress=(58, 164, 24), red=(240, 50, 70),
+            garden=(104, 140, 44),
+            post=(170, 170, 172)),
+        lawn=dict(wide=64, deep=64, paint="garden"),
+        yard=dict(at=[14, -8], wide=20, deep=16, paint="pale"),
+        yard_side=dict(at=[-27, 17], wide=10, deep=30, paint="pale"),
+        path=dict(at=[23, 27], wide=7, deep=9),
+        house=dict(
+            at=[2.6, 9.3], wide=45, deep=26.5, high=13.5, paint="brick",
+            brick=dict(paint="joint", share=0.2),
+            windows=dict(front=[6.5, 18.4, 30.3], right=[7, 21], wide=5,
+                         low=4, high=9.5, rim="frame", panes=[2, 2]),
+            windows_back=dict(back=[11, 22, 37], left=[6, 19], wide=5,
+                              low=4, high=9.5, rim="frame", panes=[2, 2]),
+            door=dict(front=[42.5], right=[2], back=[2.5], wide=4.5,
+                      paint="dark"),
+            gable=dict(paint="white"),
+            roof=dict(high=8, eaves=1.5)),
+        vent=dict(kind="post", at=[-9, 7], wide=2, foot=18, high=5,
+                  paint="pale"),
+        legs=dict(kind="post", at=[[-17, 27], [-5, 27]], wide=1, high=15,
+                  paint="post"),
+        board=dict(kind="panel", at=[-11, 27], wide=11, deep=0.6, foot=4,
+                   high=11, paint="sky"),
+        trees=dict(kind="panel", at=[-7.6, 27.4], wide=4, deep=0.4, foot=5,
+                   high=7, paint="wood"),
+        auto=dict(kind="panel", at=[-12.5, 27.4], wide=6, deep=0.4, foot=5,
+                  high=4, paint="red"),
+        cage=dict(kind="fence", at=[14, -7.7], wide=12, deep=11, high=9,
+                  paint="blue"),
+        tree=dict(at=[-20, -22], high=39, paint="acacia"),
+        cypress=dict(at=[[12, -27], [25, -27]], high=28, wide=7,
+                     paint="cypress"),
+        fence=dict(high=5))
+    white, red, cap = (340, 340, 340), (330, 92, 88), (330, 24, 24)
+    s, p = 0.15, -0.27
     lathe(model, fr, s, p, [
         (0.0, 0.022, white), (0.7, 0.022, red), (1.18, 0.022, white),
         (1.72, 0.022, red), (2.11, 0.022, white), (2.56, 0.022, cap),
@@ -678,25 +712,6 @@ def radio_tower(model, fr):
                  (290, 290, 290))
             add_beam(model, f.world(0.09, 0, z), f.world(0.11, 0, z), 0.018,
                      (70, 70, 72))
-    cage = [(0.0, -0.33), (0.2, -0.33), (0.2, -0.1), (0.0, -0.1)]
-    palings(model, fr, cage, 0.0, 0.14, (98, 140, 214), pitch=0.05,
-            rails=(1.0, 0.5), closed=True)
-    # The hoarding before its long side: sky, a wood and a red car.
-    add_block(model, fr, -0.55, -0.53, 0.11, 0.33, 0.03, 0.22, (90, 190, 250))
-    for at, w, z0, z1, colour in (
-            (0.26, 0.12, 0.11, 0.19, (240, 250, 250)),
-            (0.17, 0.12, 0.04, 0.13, (30, 110, 60)),
-            (0.25, 0.12, 0.04, 0.1, (240, 50, 70))):
-        on_wall(model, fr, "back s", -0.55, (at,), w, z0, z1, colour)
-    for q in (0.11, 0.33):
-        limb(model, fr, [(-0.54, q, 0.0), (-0.54, q, 0.24)], 0.018,
-             (170, 170, 172))
-    tree(model, fr, 0.41, 0.4, 0.61, 0.26, (34, 72, 26),
-         airy=True)
-    for p in (-0.5, -0.25):
-        poplar(model, fr, 0.52, p, 0.44, 0.068, (48, 132, 12))
-    fence(model, fr, shrunk(SQUARE_RING, 0.02), (262, 262, 256), h=0.08,
-          step=0.045, closed=True)
 
 
 def radar(model, fr):
