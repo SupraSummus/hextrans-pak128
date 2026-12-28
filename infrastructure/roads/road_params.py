@@ -69,6 +69,8 @@ GRAINS = {
 STRIPES = ((236, 32, 70), (244, 246, 244))
 GUARD_RAIL = vd.GuardRail(colour=vd.RAILING, post=(250, 250, 250),
                           bars=(0.065,), pitch=0.096, end=STRIPES)
+# The slighter one of road_090's bridges.
+SLIM_RAIL = replace(GUARD_RAIL, sheet=(0.045, 0.075), ridges=1)
 NOISE_WALL = vd.Wall(0.12, (206, 200, 188), joint=0.125,
                      far=tuple(ramp[1:3] for ramp in PLAYER[::-1]),
                      end=GUARD_RAIL)
