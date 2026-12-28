@@ -24,6 +24,7 @@ import numpy as np
 from tools.threed import way_topology as wt
 from tools.threed.bridge import ENDS
 from tools.threed.building_kit import AMBIENT, add_beam, bake_keyed
+from tools.threed.laid import cast
 from tools.threed.old_sheets import REPO
 from tools.threed.render import (
     GROUND, LIT, HexCamera, Material, Model, engine_z_per_step, render)
@@ -239,7 +240,7 @@ class Conduit(wt.CrossSection):
 PIT_W, WALL_T = 0.46, 0.05      # half its width, and of its walls
 CONCRETE = (222, 222, 216)
 # The floor and its grain, and the copings, in summer and in winter.
-SEASONS = (((112, 110, 92), 0.5, (214, 214, 212)),
+SEASONS = (((98, 98, 82), 0.5, (214, 214, 212)),
            ((236, 240, 246), 0.06, (250, 250, 252)))
 
 
@@ -251,6 +252,7 @@ def pit(edge: str, season: int) -> Model:
     floor, grain, coping = SEASONS[season]
     top, low, high, far = 2 * STEP, APOTHEM, -APOTHEM, 2.0
     back, inner = high + WALL_T, PIT_W - WALL_T
+    wall = dict(material=PALE, shader=cast(fr, CONCRETE))
 
     def ramp(s):
         return min(top, top * (low - s) / (low - high))
@@ -271,13 +273,13 @@ def pit(edge: str, season: int) -> Model:
     # The walls, each under a coping whose foot is down in the ground.
     for k in (-1, 1):
         face([(low, k * inner, 0), (back, k * inner, 0),
-              (back, k * inner, ramp(back))], (0, 9 * k, 0), material=PALE)
+              (back, k * inner, ramp(back))], (0, 9 * k, 0), **wall)
         rim = [(low, k * inner), (low, k * PIT_W), (high, k * PIT_W),
                (high, k * inner)]
         add_solid(m, *([fr.world(s, p, ramp(s) + z) for s, p in rim]
                        for z in (-0.02, 0.03)), coping)
     face([(back, -PIT_W, 0), (back, PIT_W, 0), (back, PIT_W, top),
-          (back, -PIT_W, top)], (-9, 0, 0), material=PALE)
+          (back, -PIT_W, top)], (-9, 0, 0), **wall)
     add_block(m, fr, high, back, -PIT_W, PIT_W, top - 0.02, top + 0.03, coping)
     add_block(m, fr, back, back + 0.01, -0.08, 0.08, 0.0, 0.26, (84, 66, 50))
     for p in (-0.19, 0.19):
