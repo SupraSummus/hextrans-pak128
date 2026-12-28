@@ -75,6 +75,17 @@ ours have a frame and a plain wall between.
 Next move: panels and garlands under the sills,
 once a third house or a landmark needs them too.
 
+**`COM_00_19` advertises with letters what pak128 drew as figures.**
+On its roof stand two boards that say VW,
+where the original has a red figure on each of the two green boxes.
+Next move: say the figure with a few blocks, or leave out the letters.
+
+**Four landmarks lack a detail pak128's have.**
+`OLD_HOUSE_0` lacks its oriel and parapet,
+`CASTLE_0` and `02_CITYdesert` the frames of their windows,
+and the bridges of `Pagoda01` are noisy where pak128's are plain.
+Next move: lay each beside pak128 at x4 and give it that part.
+
 **Some landmarks still paint their walls by hand.**
 Those of `hex_landmarks/landscape.py` draw their houses
 with the words of the city (`tools/threed/words.py`),
