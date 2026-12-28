@@ -155,7 +155,7 @@ def corrugated(rf, colour):
     """Sheets bent over the hut, their ribs running up it."""
     colour = np.array(colour, float)
 
-    def shader(wx, wy, sx, sy):
+    def shader(wx, wy, sx, sy, wz):
         s, _ = FR.local(wx, wy)
         k = 0.92 + 0.13 * np.sin(2 * math.pi * s / 0.05)
         return colour * k[:, None], np.ones(len(s), bool)

@@ -13,7 +13,7 @@ from tools.threed.plot import edges, on_wall, shrunk
 from tools.threed.props import along
 from tools.threed.solids import Frame, add_block, add_prism
 from tools.threed.special_colours import LAMP_WHITE, PLAYER
-from tools.threed.textures import _all, _grain, _z, cloud
+from tools.threed.textures import _all, _grain, cloud
 
 OWNER, BROWN = PLAYER[0], (107, 74, 82)
 SLATE, IRON = (112, 112, 112), (70, 70, 72)
@@ -26,7 +26,7 @@ def concrete(fr: Frame):
     """Poured in bands towards the exit and dirty along them."""
     base = np.array((152, 150, 150), float)
 
-    def shader(wx, wy, sx, sy):
+    def shader(wx, wy, sx, sy, wz):
         s, p = fr.local(wx, wy)
         k = 0.86 + 0.16 * cloud(s, p, 0.2) + 0.1 * _grain(sx, sy)
         k -= 0.3 * np.clip(cloud(s * 3.2, p * 0.7, 0.3, 4) - 0.62, 0, 0.4) / 0.4
@@ -45,7 +45,7 @@ def pales(fr: Frame):
         own = (t % 1.0 < 0.5) | (wz > H - 0.012)
         return np.where((own & (wz > 0.012))[:, None], blue, brown), \
             np.ones(len(wx), bool)
-    return _z(shader)
+    return shader
 
 
 def loading_bay(floor, house, roof, fr: Frame, ring):

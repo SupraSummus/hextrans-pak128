@@ -52,11 +52,11 @@ class MooringPosts:
                               side.layer(t))
 
 
-def _water(wx, wy, sx, sy):
+def _water(wx, wy, sx, sy, wz):
     return ws.ripples(sx, sy) / ws.FLAT_SHADE, np.ones(len(sx), bool)
 
 
-def _gravel(wx, wy, sx, sy):
+def _gravel(wx, wy, sx, sy, wz):
     tone = 0.62 + 0.76 * ws.pixel_noise(sx, sy, 3)
     return np.array(GRAVEL) * tone[:, None], np.ones(len(sx), bool)
 

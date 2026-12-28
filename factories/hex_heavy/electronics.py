@@ -180,7 +180,7 @@ def solar(model, s, p, z):
     cells = curtain(FR, SOLAR, (164, 208, 255), t=0.11, z=1.0, bar=0.1,
                     sky=0.16)
 
-    def top(wx, wy, sx, sy):
+    def top(wx, wy, sx, sy, wz):
         return cells(wx, wy, sx, sy, 0.5 + 0 * wx)
     for i in range(4):
         for j in range(2):

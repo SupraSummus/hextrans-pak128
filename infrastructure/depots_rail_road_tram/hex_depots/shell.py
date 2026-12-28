@@ -66,7 +66,7 @@ def arch(half, spring, rise, n=8):
 def shade_floor(model, fr: Frame, s0, s1, p0, p1, deep=math.inf):
     """The shade under the roof: every other pixel of the way is dark, as
     pak128 has it, and all of them past `deep`."""
-    def shader(wx, wy, sx, sy):
+    def shader(wx, wy, sx, sy, wz):
         return (np.full((len(wx), 3), (14, 16, 14), float),
                 ((np.floor(sx) + np.floor(sy)).astype(int) % 2 == 0)
                 | (fr.local(wx, wy)[1] > deep))

@@ -97,7 +97,7 @@ class RoadBridge(Drawbridge):
         surface = RoadSurface(ROAD_070.no_passing())
         path = centreline(way, half)
 
-        def shader(wx, wy, sx, sy):
+        def shader(wx, wy, sx, sy, wz):
             rgb = surface.shade(ws.straight_field(path, wx, wy), sx, sy)[0]
             return rgb / ws.FLAT_SHADE, np.ones(len(sx), bool)
         return shader
@@ -126,7 +126,7 @@ class TrackBridge(Drawbridge):
     """The track runs in a box of trusses."""
 
     def top(self, way, half):
-        def shader(wx, wy, sx, sy):
+        def shader(wx, wy, sx, sy, wz):
             groove = way.local(wx, wy)[1] / 0.09 % 1.0 < 0.3
             tone = 0.95 + 0.1 * ws.pixel_noise(sx, sy, 1)
             rgb = np.outer(tone * np.where(groove, 0.9, 1.0), FLOOR)
@@ -192,7 +192,7 @@ def lattice(fr: Frame, half: float):
     as every other pixel."""
     base = np.array(WHITE_STEEL, float) * 1.3
 
-    def shader(wx, wy, sx, sy):
+    def shader(wx, wy, sx, sy, wz):
         s, p = fr.local(wx, wy)
         angle = np.minimum(np.abs(s), np.abs(p)) > half - 0.022
         rgb = base * np.where(angle, 1.0, 0.9)[:, None]
@@ -229,7 +229,7 @@ def deck(m: Model, st: Drawbridge, way: Frame, half: float, z: float,
          layer: str) -> None:
     """The deck with its top at `z`, hazard stripes along its edges, and
     what it carries."""
-    def edge(wx, wy, sx, sy):
+    def edge(wx, wy, sx, sy, wz):
         s, p = way.local(wx, wy)
         stripe = np.floor((s + 10.0) / 0.06) % 2 < 1
         rgb = np.where(stripe[:, None], WHITE, BLACK) * 1.3

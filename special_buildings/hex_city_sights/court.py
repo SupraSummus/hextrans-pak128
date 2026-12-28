@@ -134,7 +134,6 @@ def copper(wx, wy, sx, sy, wz):
     return low + (high - low) * k, np.ones(len(wx), bool)
 
 
-copper.wants_z = True
 
 
 def middle(model):

@@ -204,7 +204,7 @@ class AirwaySurface(wt.CrossSection):
         def field(e, wx, wy):
             return ws.centreline_field(e, wx, wy)
 
-        def shader(wx, wy, sx, sy):
+        def shader(wx, wy, sx, sy, wz):
             return self.paint(field(edges, wx, wy),
                               [(field(e, wx, wy), end) for e, end in runs],
                               sx, sy, legs=len(edges))

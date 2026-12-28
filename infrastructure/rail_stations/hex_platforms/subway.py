@@ -15,7 +15,7 @@ from tools.threed.render import DULL, LIT, Material, Model
 from tools.threed.solids import Frame, add_block, add_face
 from tools.threed.special_colours import (
     GREYS, LAMP_YELLOW, WINDOW, WINDOW_LILAC)
-from tools.threed.textures import _all, _cells, _z, cloud
+from tools.threed.textures import _all, _cells, cloud
 from tools.threed.through_stop import Reach, spaced
 
 from .parts import OWNER, Z, block, platform
@@ -76,7 +76,7 @@ def screen(model, fr: Frame, reach: Reach):
     p0, p1 = reach.end(0, s), reach.end(1, s)
     pane = np.array(OWNER[7], float)
 
-    def shader(wx, wy, sx, sy):
+    def shader(wx, wy, sx, sy, wz):
         p = fr.local(wx, wy)[1]
         keep = (np.floor(sx) + np.floor(sy)).astype(int) % 2 == 0
         return np.repeat(pane[None], len(wx), 0), keep | (p / 0.31 % 1 < 0.05)
@@ -143,7 +143,7 @@ def skin(model, fr: Frame, reach: Reach, ring, inside, shader):
         for a, b in zip(ring[:n], ring[1:n]):
             add_face(model, [at(k, *a), at(k, *b), at(k, b[0] - RIND, b[1]),
                              at(k, a[0] - RIND, a[1])],
-                     DARK, outward=away, shader=_z(cut_through))
+                     DARK, outward=away, shader=cut_through)
 
 
 def vaulting(fr: Frame, reach: Reach, arch):
@@ -167,7 +167,7 @@ def vaulting(fr: Frame, reach: Reach, arch):
             rgb[hole & (wz < 0.12) & (p < 0.09)] = (84, 82, 80)
             rgb[hole & (r > 0.86)] = (206, 206, 206)
         return _all(rgb)
-    return _z(shader)
+    return shader
 
 
 def cable(model, fr: Frame, reach: Reach, era):
@@ -231,7 +231,7 @@ def advert(model, fr: Frame, era):
             rgb[np.hypot((u - cu) / ru, (v - cv) / rv) < rag] = colour
         return _all(rgb * (0.86 + 0.28 * cloud(p, wz, 0.05, 3))[:, None])
     plate(model, fr, p0, p1, z0, z1, tuple(ground), off=0.008,
-          shader=_z(shader))
+          shader=shader)
 
 
 def network(model, fr: Frame, p):
@@ -246,7 +246,7 @@ def network(model, fr: Frame, p):
         rgb[np.abs(v) < 0.22] = (236, 40, 40)
         return _all(rgb)
     plate(model, fr, p - 0.05, p + 0.05, 0.205, 0.315, GREYS[3],
-          off=0.008, shader=_z(shader))
+          off=0.008, shader=shader)
 
 
 def name_board(fr: Frame, axis, a, b, z0, z1, *, back=False):
@@ -266,7 +266,7 @@ def name_board(fr: Frame, axis, a, b, z0, z1, *, back=False):
             rgb[(x < half * 0.8) & (y < 0.02) & (t / 0.032 % 1 < 0.6)] = ink
         rgb[d > r - 0.016] = rim
         return rgb, d < r
-    return _z(shader)
+    return shader
 
 
 def standing(model, fr: Frame, axis, at, a, b, z0, z1, **kw):
@@ -299,7 +299,7 @@ def seats(model, fr: Frame, p, era):
         # A bench of wire.
         grid = np.array((78, 82, 78), float)
 
-        def shader(wx, wy, sx, sy):
+        def shader(wx, wy, sx, sy, wz):
             k = (np.floor(sx) + np.floor(sy)).astype(int) % 2 == 0
             return grid * np.where(k, 1.0, 1.6)[:, None], np.ones(len(wx),
                                                                   bool)
@@ -322,7 +322,7 @@ def seats(model, fr: Frame, p, era):
 def well(model, fr: Frame, s0, s1, p0, p1, z, *, rim=0.05, steps=False):
     """A stairwell seen from above: a white rim round a dark hole, its
     lamps or its steps in it."""
-    def shader(wx, wy, sx, sy):
+    def shader(wx, wy, sx, sy, wz):
         s, p = fr.local(wx, wy)
         rgb = np.full((len(wx), 3), 250.0)
         hole = (s > s0 + rim) & (s < s1 - rim) & (p > p0 + rim) & \
@@ -358,7 +358,7 @@ def stairs(model, fr: Frame, p0, p1):
         return _all(rgb)
     add_face(model, [fr.world(s1 + 0.004, p, h) for p, h in
                      ((p0, Z), (p1, Z), (p1, z - 0.02), (p0, z - 0.02))],
-             PALE, outward=fr.world(-1, 0, 0.2), shader=_z(shader))
+             PALE, outward=fr.world(-1, 0, 0.2), shader=shader)
 
 
 def way_out(model, fr: Frame):
@@ -380,7 +380,7 @@ def end_wall(model, fr: Frame, p, era):
             - 0.04 * (wz / 0.045 % 1 < 0.3)
         return _all(base * k[:, None])
     add_block(model, fr, OUT, s1, p - 0.03, p + 0.003, Z, TOP - 0.03, TILE,
-              side_shader=_z(shader))
+              side_shader=shader)
     add_block(model, fr, OUT, s1 + 0.03, p - 0.035, p + 0.005,
               TOP - 0.03, TOP, RIM)
     a, b, z0, z1 = -0.34, -0.19, 0.12, 0.32
@@ -398,7 +398,7 @@ def end_wall(model, fr: Frame, p, era):
                     + cloud(s, wz, 0.05) - 0.4, 0, 1)[:, None]
         return _all(night + (gold - night) * t)
     add_block(model, fr, a, b, p - 0.04, p - 0.03, z0, z1, tuple(gold),
-              side_shader=_z(poster))
+              side_shader=poster)
 
 
 def kiosk(model, fr: Frame, era):
@@ -475,5 +475,5 @@ def low_wall(model, fr: Frame, a, b):
         # An end wall stands within the row.
         p0 += 0 if p0 < -0.5 else -2 * h if p0 > 0.5 else -h
         p1 = p0 + 2 * h
-    add_block(model, fr, s0, s1, p0, p1, Z, CUT, RIM, side_shader=_z(shader),
+    add_block(model, fr, s0, s1, p0, p1, Z, CUT, RIM, side_shader=shader,
               material=DULL)

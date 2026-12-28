@@ -50,7 +50,6 @@ def wall_shader(fr: Frame, middle: float):
         stone = (wz > TOP - 0.035) | jambs & (wz % 0.1 < 0.05)
         return np.where(stone[:, None],
                         np.array(STONE, float), rgb), keep
-    shader.wants_z = True
     return shader
 
 

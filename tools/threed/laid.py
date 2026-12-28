@@ -33,15 +33,10 @@ def speckled(colour, k, sx, sy):
 
 
 def courses(p, wz, high):
-    """The number of each course, `high` along the slope, and how far up it."""
+    """The number of each course, `high` along a slope of any pitch, and how
+    far up it."""
     row, rest = np.divmod(np.abs(p) / PX + wz / UP, high)
     return row.astype(np.uint32), rest / high
-
-
-def pitched(shader):
-    """For a slope, whose courses lie as close however steep it is."""
-    shader.wants_z = True
-    return shader
 
 
 def slope(model, points, colour, laid, *, inside, **kw):
@@ -66,7 +61,7 @@ def slates(fr: Frame, colour):
         k = 0.93 + 0.1 * cloud(s, p, 0.3)
         k[courses(p, wz, 3)[1] > 0.7] *= 0.93
         return speckled(colour, k, sx, sy)
-    return pitched(shader)
+    return shader
 
 
 def tiles(fr: Frame, colour):
@@ -76,7 +71,7 @@ def tiles(fr: Frame, colour):
         k = 1 + 0.1 * cloud(s, p, 0.3)
         k[courses(p, wz, 3)[1] > 0.65] *= 0.75
         return speckled(colour, k, sx, sy)
-    return pitched(shader)
+    return shader
 
 
 def shingles(fr: Frame, colour):
@@ -88,14 +83,14 @@ def shingles(fr: Frame, colour):
         k = 0.82 + 0.4 * hash_noise01(one, row)
         k[high > 0.65] *= 0.85
         return speckled(colour, k, sx, sy)
-    return pitched(shader)
+    return shader
 
 
 def sheets(fr: Frame, colour):
     """Corrugated iron, some lengths of it rustier or newer."""
     colour = np.array(colour, float)
 
-    def shader(wx, wy, sx, sy):
+    def shader(wx, wy, sx, sy, wz):
         s, p = fr.local(wx, wy)
         length = np.floor(s / (6 * PX) + 99).astype(np.uint32)
         k = 0.82 + 0.3 * hash_noise01(length, length // 5)
@@ -108,7 +103,7 @@ def sheets(fr: Frame, colour):
 
 def gravel(fr: Frame, colour):
     """A flat roof of tar and gravel, worn and stained."""
-    def shader(wx, wy, sx, sy):
+    def shader(wx, wy, sx, sy, wz):
         s, p = fr.local(wx, wy)
         return speckled(colour, 0.84 + 0.32 * cloud(s, p, 8 * PX), sx, sy)
     return shader
@@ -116,7 +111,7 @@ def gravel(fr: Frame, colour):
 
 def concrete(fr: Frame, colour):
     """Walls and roofs of it, of one shade but for the grain."""
-    def shader(wx, wy, sx, sy):
+    def shader(wx, wy, sx, sy, wz):
         return speckled(colour, np.ones(len(wx)), sx, sy)
     return shader
 
@@ -146,7 +141,7 @@ def masonry(fr: Frame, colour, *, wide=2, high=2, vary, joint, burnt=None):
         fired = one < share
         rgb[fired] = speckled(other, k, sx, sy)[0][fired]
         return rgb, keep
-    return pitched(shader)
+    return shader
 
 
 bricks = partial(masonry, vary=0.25, joint=0.88)
@@ -177,7 +172,7 @@ def stones(s, p):
 
 def flags(fr: Frame, colour):
     """A terrace of `slabs`."""
-    def shader(wx, wy, sx, sy):
+    def shader(wx, wy, sx, sy, wz):
         return speckled(colour, slabs(*fr.local(wx, wy)), sx, sy)
     return shader
 
@@ -186,7 +181,7 @@ def cobbles(fr: Frame, colour):
     """A yard of `stones`."""
     colour = np.array(colour, float)
 
-    def shader(wx, wy, sx, sy):
+    def shader(wx, wy, sx, sy, wz):
         k = stones(*fr.local(wx, wy))
         return colour * k[:, None], np.ones(len(k), bool)
     return shader
@@ -194,7 +189,7 @@ def cobbles(fr: Frame, colour):
 
 def smooth(fr: Frame, colour):
     """Sheet metal or glass, that the weather has hardly stained."""
-    def shader(wx, wy, sx, sy):
+    def shader(wx, wy, sx, sy, wz):
         k = 0.95 + 0.1 * cloud(*fr.local(wx, wy), 8 * PX)
         return grained(colour, k), np.ones(len(k), bool)
     return shader
@@ -207,7 +202,7 @@ def glazing(fr: Frame, colour):
         k = 1 + 0.05 * cloud(s, p, 0.3)
         k[courses(p, wz, 4)[1] > 0.65] *= 0.15
         return grained(colour, k), np.ones(len(k), bool)
-    return pitched(shader)
+    return shader
 
 
 ROOFS = {f.__name__: f for f in (slates, tiles, shingles, sheets, glazing)}

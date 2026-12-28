@@ -97,12 +97,12 @@ def grounds(model, fr, f):
         (area(to([(-1.3, 0.6), (-0.44, 0.6), (-0.44, 1.12), (-1.3, 1.12)])),
          cobbled(fr)))
 
-    def shader(wx, wy, sx, sy):
+    def shader(wx, wy, sx, sy, wz):
         s, p = fr.local(wx, wy)
-        rgb, keep = lawn(wx, wy, sx, sy)
+        rgb, keep = lawn(wx, wy, sx, sy, wz)
         for where, coat in layers:
             on = where(s, p)
-            rgb[on] = coat(wx, wy, sx, sy)[0][on]
+            rgb[on] = coat(wx, wy, sx, sy, wz)[0][on]
         return rgb, keep
     ground(model, PLOT, shader)
 

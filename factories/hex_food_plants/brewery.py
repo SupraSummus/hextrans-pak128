@@ -47,11 +47,11 @@ def yard_paint():
         (1.3, E, -E, -0.55, (34, 40, 48)),))
     coal = yard(FR, (40, 48, 58), blotch=0.3, grain=1.4)
 
-    def shader(wx, wy, sx, sy):
-        rgb, keep = base(wx, wy, sx, sy)
+    def shader(wx, wy, sx, sy, wz):
+        rgb, keep = base(wx, wy, sx, sy, wz)
         s, p = FR.local(wx, wy)
         on = (s > 1.3) & (p < -0.5 - 0.3 * cloud(s, p, 0.2))
-        rgb[on] = coal(wx, wy, sx, sy)[0][on]
+        rgb[on] = coal(wx, wy, sx, sy, wz)[0][on]
         return rgb, keep
     return shader
 
@@ -245,7 +245,6 @@ def rubble(fr, base, *, size=0.1, joint=0.3):
                 near = np.where(first, d, near)
         k = np.where(second - near < 0.13, joint, 0.82 + 0.3 * tone)
         return base * k[:, None], np.ones(len(wx), bool)
-    shader.wants_z = True
     return shader
 
 

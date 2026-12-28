@@ -48,7 +48,7 @@ def painted(plot, height, paint):
     shape = i.max() + 1, j.max() + 1
     rgb, keep = rgb.reshape(*shape, 3), keep.reshape(shape)
 
-    def shader(wx, wy, sx, sy):
+    def shader(wx, wy, sx, sy, wz):
         s, p = fr.local(wx, wy)
         at = tuple(np.clip((x + half) / PAINT + 0.5, 0, n - 1).astype(int)
                    for x, half, n in zip((s, p), (hs, hp), shape))

@@ -37,7 +37,6 @@ def clear(pane):
     def shader(wx, wy, sx, sy, wz):
         gleam = cloud(wx + wz, wy - wz, 0.018)
         return np.outer(0.9 * gleam, pane), gleam > 0.68
-    shader.wants_z = True
     return shader
 
 

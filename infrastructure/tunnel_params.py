@@ -452,7 +452,6 @@ class _Builder:
             rgb = rgb.copy()
             rgb[lies] = whitened(rgb[lies], light=self.level_shade / gain)
             return rgb, keep
-        bare.wants_z = winter.wants_z = True
         bare.winter = winter
         return bare
 
@@ -650,7 +649,6 @@ class _Builder:
             low, _ = foot(wx, wy, sx, sy, wz)
             rgb = np.where((over < 0.07)[:, None], trim, rgb)
             return np.where((over < 0.045)[:, None], low, rgb), keep
-        shader.wants_z = True
         return shader
 
     def add_plate(self) -> None:
@@ -666,7 +664,6 @@ class _Builder:
             return np.where(ink[:, None], np.array(INK, float),
                             np.array(PLATE, float)) * WALL_GAIN, \
                 np.ones(len(wx), bool)
-        shader.wants_z = True
         self.block(-0.12, 0.12, y - 0.012, y, z, z + 0.06, shader, "front")
 
     def add_posts(self) -> None:
@@ -699,17 +696,14 @@ class _Builder:
         ys, zs = zip(*line)
         m = Model()
         self.p.parapet.build(m, _Sides(ys[0], ys[-1]), self.half_w)
-        self.model.verts, first = self.model.verts + [
-            (x, y, z + float(np.interp(y, ys, zs))) for x, y, z in m.verts], \
-            len(self.model.verts)
-        for q in m.quads:
-            shader = q[7]
-            if getattr(shader, "wants_z", False):
-                shader = _lowered(shader, ys, zs)
-            self.model.quads.append(
-                (*(first + v for v in q[:4]), q[4], "front", q[6],
-                 shader if q[8] == LIT else
-                 shader and vd.scaled(shader, WALL_GAIN), *q[8:]))
+        m = m.moved(lambda p: (*p[:2], p[2] + float(np.interp(p[1], ys, zs))),
+                    lambda p: (*p[:2], p[2] - np.interp(p[1], ys, zs)))
+        first = len(self.model.verts)
+        self.model.verts += m.verts
+        self.model.quads += [
+            (*(first + v for v in q[:4]), q[4], "front", q[6],
+             q[7] if q[8] == LIT else vd.scaled(q[7], WALL_GAIN), *q[8:])
+            for q in m.quads]
 
     def add_parapet(self) -> None:
         """The head wall above the deck and the steps of its crown."""
@@ -732,10 +726,8 @@ class _Builder:
         def sheltered(dry, snowy):
             def shader(wx, wy, sx, sy, wz):
                 (a, keep), (b, _) = (
-                    s(wx, wy, sx, sy, *[wz] * getattr(s, "wants_z", False))
-                    for s in (dry, snowy))
+                    s(wx, wy, sx, sy, wz) for s in (dry, snowy))
                 return np.where((wy < inside)[:, None], a, b), keep
-            shader.wants_z = True
             return shader
         out.quads = [
             w[:7] + (sheltered(*(s[7] or _speckle(s[4], 0)
@@ -754,7 +746,6 @@ class _Builder:
                     behind > 1e-4,
                     np.clip(1 - 0.6 * behind / DARK_WITHIN, 0.05, 1), 1.0)
                 return rgb * light[:, None], keep
-            dark.wants_z = getattr(shader, "wants_z", False)
             return dark
 
         self.model.quads = [
@@ -788,14 +779,6 @@ class _Sides:
     def sides(self, w):
         return [vd.Side(np.array([(w, self.y0), (w, self.y1)])),
                 vd.Side(np.array([(-w, self.y1), (-w, self.y0)]))]
-
-
-def _lowered(shader, ys, zs):
-    """`shader` for a wall on the line through `ys` and `zs`."""
-    def at(wx, wy, sx, sy, wz):
-        return shader(wx, wy, sx, sy, wz - np.interp(wy, ys, zs))
-    at.wants_z = True
-    return at
 
 
 def build_portal(params: TunnelParams, ramp: Ramp, rot_deg: float,

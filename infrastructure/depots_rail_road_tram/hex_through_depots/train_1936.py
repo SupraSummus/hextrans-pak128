@@ -12,7 +12,7 @@ from infrastructure.depots_rail_road_tram.hex_depots.shell import (
 from tools.threed.plot import PLOT, limb, plate
 from tools.threed.solids import Frame, add_block, add_face
 from tools.threed.special_colours import PLAYER
-from tools.threed.textures import _all, _cells, _grain, _z, cloud
+from tools.threed.textures import _all, _cells, _grain, cloud
 from tools.threed.through_stop import TRACK
 
 OWNER = PLAYER[0]
@@ -40,7 +40,7 @@ def panes(f: Frame, *, gaps, t0=-W, pitch=0.071, z0=DECK, row=0.165):
         rgb[_cells(t, t * 0 + 3) + 0.25 * _cells(t, r + 9) < gaps] = gap
         rgb[(t % 1.0 < 0.3) | (r % 1.0 < 0.1)] = wood
         return _all(rgb)
-    return _z(shader)
+    return shader
 
 
 def tin(fr: Frame, *, lights=()):
@@ -48,7 +48,7 @@ def tin(fr: Frame, *, lights=()):
     other rib is missing and one looks into the hall."""
     base = np.array(TIN, float)
 
-    def shader(wx, wy, sx, sy):
+    def shader(wx, wy, sx, sy, wz):
         s, p = fr.local(wx, wy)
         rib = (p / 0.058) % 1.0
         k = 0.9 + 0.14 * np.abs(rib - 0.5) * 2 + 0.07 * cloud(s, p, 0.2)
@@ -79,7 +79,7 @@ def depot(floor, house, roof, fr: Frame):
 
 
 def platforms(model, fr: Frame):
-    def slabs(wx, wy, sx, sy):
+    def slabs(wx, wy, sx, sy, wz):
         s, p = fr.local(wx, wy)
         k = 0.8 + 0.16 * cloud(s, p, 0.2) + 0.14 * _cells(s / 0.04, p / 0.03)
         k -= 0.3 * np.clip((PLOT - np.abs(p)) / 0.5, 0, 1)      # in the shade

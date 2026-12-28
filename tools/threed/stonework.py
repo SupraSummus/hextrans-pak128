@@ -36,7 +36,6 @@ def grating(fr: Frame, colour):
     def shader(wx, wy, sx, sy, wz):
         return np.where(((sx + sy) % 2 == 0)[:, None], pale, dark), \
             np.ones(len(wx), bool)
-    shader.wants_z = True
     return shader
 
 

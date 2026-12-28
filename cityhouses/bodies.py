@@ -144,7 +144,7 @@ def rafters(fr: Frame, colour, pitch, under):
     something of the colour `under`, or over nothing."""
     colour = np.array(colour, float)
 
-    def shader(wx, wy, sx, sy):
+    def shader(wx, wy, sx, sy, wz):
         s, p = fr.local(wx, wy)
         on = (s / PX % pitch < 1.6) | (np.abs(p) / PX % 6 < 0.8)
         n = hash_noise01(sx.astype(np.uint32), sy.astype(np.uint32))
@@ -162,7 +162,6 @@ def glazed(shader, fr: Frame, panes, wide, high, glass):
             rgb[(np.abs(s - u) < wide / 2) & (np.abs(p) > up)
                 & (np.abs(p) < up + high)] = glass
         return rgb, solid
-    through.wants_z = getattr(shader, "wants_z", False)
     return through
 
 
@@ -486,7 +485,6 @@ class Body:
                 h = wz / UP - self.top
                 return np.tile(colour, (len(u), 1)), \
                     (u / 2.6 % 1 < 0.55) | (h > high - 2) | (h < 1)
-            shader.wants_z = True
             face = [(w.c, self.top), (w.d, self.top), (w.d, self.top + high),
                     (w.c, self.top + high)]
             # Seen from both sides.
@@ -550,7 +548,6 @@ class Body:
                     rgb[m] = colour
             n = hash_noise01(sx.astype(np.uint32), sy.astype(np.uint32))
             return grained(rgb, 0.94 + 0.12 * n), solid
-        shader.wants_z = True
         return shader
 
     def recesses(self, i: int, wall: Wall, some: Windows) -> None:

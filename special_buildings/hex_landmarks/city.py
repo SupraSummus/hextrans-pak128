@@ -68,7 +68,6 @@ def swirl(fr: Frame, s, p, z, r, a, b, *, turns=9, twist=5.0):
         t = turns * np.arctan2(dp - p, ds - s) / (2 * math.pi) + twist * wz
         light, keep = sheen(wx, wy, sx, sy, wz)
         return np.where((t % 1.0 < 0.5)[:, None], a, b) * light, keep
-    shader.wants_z = True
     return shader
 
 
@@ -86,7 +85,6 @@ def pilastered(fr: Frame, s, p, base, trim, tiers, *, n=16):
             for z in (z0, z1):
                 white |= np.abs(wz - z) < 0.009
         return np.where(white[:, None], trim, base), np.ones(len(wx), bool)
-    shader.wants_z = True
     return shader
 
 
@@ -108,7 +106,6 @@ def tent(fr: Frame, brick, trim, green):
         dot = np.where((wz > 1.52)[:, None], trim, green)
         rgb[up] = np.where(dots[:, None], dot, brick)[up]
         return rgb, np.ones(len(wx), bool)
-    shader.wants_z = True
     return shader
 
 

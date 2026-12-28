@@ -49,8 +49,8 @@ def meadow():
         discs += [(-0.6, p + 0.1, 0.17, (116, 108, 46))]
     base = yard(FR, MEADOW, blotch=0.5, grain=0.34, zones=zones, discs=discs)
 
-    def shader(wx, wy, sx, sy):
-        rgb, keep = base(wx, wy, sx, sy)
+    def shader(wx, wy, sx, sy, wz):
+        rgb, keep = base(wx, wy, sx, sy, wz)
         s, p = FR.local(wx, wy)
         dry = np.clip((cloud(s, p, 0.3, 4) - 0.55) * 2.0, 0, 0.6)[:, None]
         return rgb * (1 - dry) + np.array((138, 128, 50.0)) * dry, keep
@@ -100,7 +100,7 @@ def hen_house(model, p, phase):
 
 def weathered_roof(fr):
     """Tar, a green bloom under the ridge."""
-    def shader(wx, wy, sx, sy):
+    def shader(wx, wy, sx, sy, wz):
         s, p = fr.local(wx, wy)
         k = np.clip(1.5 * cloud(s, p * 0.7, 0.22) + 0.2 - 3.0 * np.abs(p),
                     0, 1)[:, None]
@@ -127,8 +127,8 @@ def bungalow(model):
             ribs = seams(fr, colour, pitch=0.075)
             rust = np.array(RUST, float)
 
-            def shader(wx, wy, sx, sy):
-                rgb, keep = ribs(wx, wy, sx, sy)
+            def shader(wx, wy, sx, sy, wz):
+                rgb, keep = ribs(wx, wy, sx, sy, wz)
                 s, p = fr.local(wx, wy)
                 rgb[cloud(s, p, 0.07, 6) > 0.86] = rust
                 return rgb, keep

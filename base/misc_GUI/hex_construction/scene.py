@@ -128,7 +128,6 @@ def boulders(model, fr, spots, colour=(150, 160, 150)):
             + 0.8 * (cloud(wx + wz, wy, 0.03) - 0.5)
         return np.clip(np.array(colour, float) * k[:, None], 0, 255), \
             np.ones(len(wx), bool)
-    paint.wants_z = True
     for s, p in spots:
         add_spheroid(model, fr, s, p, 0.05, 0.075, colour, rise=0.95,
                      shader=paint)
@@ -344,7 +343,6 @@ def burger(fr: Frame, p0, p1, z0, z1):
         rgb[(np.abs(z - 0.17) < 0.055) & (t > 0.06) & (t < 0.9)
             & ((t / 0.055) % 1 < 0.7)] = (390, 170, 10)
         return rgb, np.ones(len(wx), bool)
-    shader.wants_z = True
     return shader
 
 

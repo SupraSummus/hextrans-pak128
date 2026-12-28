@@ -265,7 +265,6 @@ def silo_side(fr: Frame, height):
             & (height - wz < 0.16 * cloud(t * 9, t * 0, 0.12, 2))
         rgb[red] = (120, 62, 54)
         return rgb, np.ones(len(wx), bool)
-    shader.wants_z = True
     return shader
 
 
@@ -463,13 +462,13 @@ def grass_rim(tarmac):
     ground = yard(FR, tarmac, blotch=0.4, grain=0.12)
     grass = yard(FR, (104, 114, 40), blotch=0.4, grain=0.3)
 
-    def shader(wx, wy, sx, sy):
+    def shader(wx, wy, sx, sy, wz):
         s, p = FR.local(wx, wy)
-        rgb, keep = ground(wx, wy, sx, sy)
+        rgb, keep = ground(wx, wy, sx, sy, wz)
         ragged = 0.09 + 0.07 * cloud(s, p, 0.08)
         near = np.minimum(HS - np.abs(s), HP - np.abs(p)) < ragged
         gate = np.minimum(s, p) > 0.55
-        rgb[near & ~gate] = grass(wx, wy, sx, sy)[0][near & ~gate]
+        rgb[near & ~gate] = grass(wx, wy, sx, sy, wz)[0][near & ~gate]
         return rgb, keep
     return shader
 

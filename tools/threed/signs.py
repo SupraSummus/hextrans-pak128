@@ -144,7 +144,6 @@ def picture(m: Model, fr: Frame, s: float, p: float, z: float, rows,
             row = np.clip(((z + h / 2 - wz) / PIXEL_H).astype(int),
                           0, len(rows) - 1)
             return rgb[row, col], drawn[row, col]
-        shader.wants_z = True
         return shader
 
     sheet = rect(p - w / 2, p + w / 2, z - h / 2, z + h / 2)
@@ -192,23 +191,15 @@ def leaving(edge: str, lean: float, **kw) -> Frame:
 
 
 def mirrored(model: Model) -> Model:
-    """`model` as in a mirror along the N-S axis.  Its shaders see the plan
-    position in the model itself."""
-    def facing_it(shader):
-        def at(wx, wy, *rest):
-            return shader(-wx, wy, *rest)
-        at.wants_z = getattr(shader, "wants_z", False)
-        return at
+    """`model` as in a mirror along the N-S axis."""
+    def across(p):
+        return (-p[0], *p[1:])
 
-    out = Model()
-    out.verts = [(-x, y, z) for x, y, z in model.verts]
+    out = model.moved(across, across, across)
     # Seen in a mirror, corners in counterclockwise order run clockwise.
     out.quads = [
-        (a, d, c, b, *look,
-         None if shader is None else facing_it(shader), material,
-         None if normals is None else
-         [(-x, y, z) for x, y, z in (normals[k] for k in (0, 3, 2, 1))])
-        for a, b, c, d, *look, shader, material, normals in model.quads]
+        (a, d, c, b, *look, normals and [normals[k] for k in (0, 3, 2, 1)])
+        for a, b, c, d, *look, normals in out.quads]
     return out
 
 

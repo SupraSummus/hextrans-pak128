@@ -39,7 +39,7 @@ COTTON = Plants(0.085, (168, 214, 70), (92, 70, 20), (1.05, 0.5, None),
                 fleck=(255, 255, 250), share=0.08)
 
 
-def fieldwork(wx, wy, sx, sy):
+def fieldwork(wx, wy, sx, sy, wz):
     """The earth under the cotton and the tracks; grass elsewhere."""
     s, p = FARM.local(wx, wy)
     n = hash_noise01(sx.astype(np.uint32), sy.astype(np.uint32))
@@ -63,7 +63,6 @@ def logs(fr):
         k = 0.84 + 0.3 * cloud((s + p) * 0.6, wz * 6, 0.12)
         rgb = np.where((wz / 0.068 % 1.0 < 0.36)[:, None], gap, log)
         return rgb * k[:, None], np.ones(len(s), bool)
-    shader.wants_z = True
     return shader
 
 

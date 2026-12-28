@@ -204,7 +204,6 @@ def pierced_mast(m, fr, p) -> None:
         across = np.where(np.abs(np.abs(s) - half) < 1e-4, q, s)
         hole = ((wz / 0.04) % 1.0 < 0.5) & (np.abs(across) < 0.011)
         return steel * np.where(hole, 0.55, 1.0)[:, None], wz > -1.0
-    shader.wants_z = True
     add_block(m, at, -0.027, 0.027, -0.027, 0.027, 0.0, 0.016, (114, 56, 14),
               lay)
     add_block(m, at, -half, half, -half, half, 0.016, top, (206, 206, 206),

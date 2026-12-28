@@ -491,7 +491,7 @@ def engine_house(model):
     rust = weathered(ROOF, (92, 66, 62), size=0.1, share=0.5)
 
     def tiles(fr, colour):
-        return lambda wx, wy, sx, sy: rust(wx, wy, sx, sy, 0 * wx)
+        return rust
     gabled(model, FR, s0, s1, p0, p1, 1.0, 1.33, BRICK, ROOF, ridge_on="p",
            coat=brick, tiles=tiles)
     third = (p1 - p0) / 3
@@ -550,7 +550,6 @@ def casting_hall(model):
             k = np.exp(-d2 / reach ** 2)[:, None]
             return np.clip(base + k * np.array((230.0, 80.0, 14.0)), 0,
                            255), np.ones(len(wx), bool)
-        shader.wants_z = True
         return shader
     dark = (92, 78, 70)
     for s, out in ((s1, 1), (s0, -1)):

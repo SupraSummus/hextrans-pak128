@@ -11,7 +11,7 @@ import numpy as np
 from tools.threed.plot import PLOT, limb
 from tools.threed.solids import Frame, add_block, add_solid
 from tools.threed.special_colours import PLAYER
-from tools.threed.textures import _all, _cells, _z, cloud, yard
+from tools.threed.textures import _all, _cells, cloud, yard
 from tools.threed.through_stop import LAP, Reach, bays, slab
 
 OWNER = PLAYER[0]
@@ -92,7 +92,7 @@ def lattice(fr: Frame, axis, z0, z1, colour, *, pitch=0.075):
         u = (wz - z0) / (z1 - z0)
         keep = (t % 1.0 < 0.55) | (u < 0.35) | (u > 0.75)
         return np.repeat(base[None], len(wx), 0), keep
-    return _z(shader)
+    return shader
 
 
 def gravel(model, fr: Frame, reach: Reach):
@@ -101,7 +101,7 @@ def gravel(model, fr: Frame, reach: Reach):
     base = np.array((120, 108, 102), float)
     near, far = reach.way + 0.08, reach.way + PLOT
 
-    def shader(wx, wy, sx, sy):
+    def shader(wx, wy, sx, sy, wz):
         s, p = fr.local(wx, wy)
         n, m = _cells(sx, sy), _cells(sx / 2 + 50, sy)
         cover = np.minimum((s - near) / 0.2 + 0.1, (far - s) / 0.05)
@@ -129,7 +129,7 @@ def planks(fr: Frame, colour=PLANK):
     """Boards across the row, weathered."""
     base = np.array(colour, float)
 
-    def shader(wx, wy, sx, sy):
+    def shader(wx, wy, sx, sy, wz):
         s, p = fr.local(wx, wy)
         t = p / 0.077
         k = 0.84 + 0.2 * cloud(s / 2, p, 0.2) + 0.08 * _cells(t, s / 0.1) \

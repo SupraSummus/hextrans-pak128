@@ -43,7 +43,7 @@ def earth():
             (0.1, 0.35, -0.5, 0.6, 0.08, (80, 74, 62)),
             (1.2, 0.2, 0.5, 0.35, 0.07, (84, 78, 64))]
 
-    def trodden(wx, wy, sx, sy):
+    def trodden(wx, wy, sx, sy, wz):
         s, p = FR.local(wx, wy)
         way = np.hypot((s - 0.35) / 1.1, (p - 0.1) / 0.62)
         return np.clip(1.4 - 1.4 * way, 0, 0.6) \

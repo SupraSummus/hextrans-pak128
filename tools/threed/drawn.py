@@ -47,12 +47,12 @@ def drawn(model, plot, *layers, swept=False):
     whitened in winter: its layers show the snow themselves."""
     fr = plot[0]
 
-    def shader(wx, wy, sx, sy):
+    def shader(wx, wy, sx, sy, wz):
         s, p = fr.local(wx, wy)
         rgb, keep = np.zeros((len(s), 3)), np.zeros(len(s), bool)
         for where, coat in layers:
             on = where(s, p)
-            rgb[on] = coat(wx, wy, sx, sy)[0][on]
+            rgb[on] = coat(wx, wy, sx, sy, wz)[0][on]
             keep |= on
         return rgb, keep
     if swept:

@@ -10,7 +10,7 @@ from tools.threed.plot import INWARD, guard, limb, on_wall
 from tools.threed.props import along, rect, walls_of
 from tools.threed.solids import (
     Frame, add_block, add_face, add_frustum, add_prism, ngon)
-from tools.threed.textures import _all, _grain, _z, cloud, seams
+from tools.threed.textures import _all, _grain, cloud, seams
 
 from . import parts
 from .aerials import dish
@@ -35,7 +35,7 @@ def wash(fr: Frame, base):
         s, p = fr.local(wx, wy)
         k = 0.95 + 0.06 * _grain(sx, sy) + 0.03 * cloud(s + p, wz, 0.1)
         return _all(k[:, None] * [[float(c) for c in base]])
-    return _z(shader)
+    return shader
 
 
 def body(model, fr: Frame, s0, s1, p0, p1, z0, z1, **kw):
@@ -45,7 +45,7 @@ def body(model, fr: Frame, s0, s1, p0, p1, z0, z1, **kw):
 
 def slabs(fr: Frame, base):
     """A sheet roof in large faint fields."""
-    def shader(wx, wy, sx, sy):
+    def shader(wx, wy, sx, sy, wz):
         s, p = fr.local(wx, wy)
         k = 0.9 + 0.2 * cloud(s, p, 0.22)
         return _all(k[:, None] * [[float(c) for c in base]])

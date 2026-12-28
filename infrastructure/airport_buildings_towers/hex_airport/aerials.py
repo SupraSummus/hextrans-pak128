@@ -89,7 +89,7 @@ def radar(model, fr: Frame, turn=0):
 
 def sheeting_top(fr: Frame):
     """Dark sheets in ribs along `s`."""
-    def shader(wx, wy, sx, sy):
+    def shader(wx, wy, sx, sy, wz):
         s, p = fr.local(wx, wy)
         k = 0.8 + 0.4 * (np.floor(p / 0.035) % 2)
         return _all(k[:, None] * [[62.0, 62.0, 64.0]])

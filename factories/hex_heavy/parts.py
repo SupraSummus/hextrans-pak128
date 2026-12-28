@@ -80,7 +80,6 @@ def plated(fr, s, p, base, *, stain=(120, 76, 72), share=0.35, n=24, h=0.13,
         k = np.where(((wz / h) % 1.0 < 0.13) | (t % 1.0 < 0.13), seam, 1.0)
         rgb = (base * (1 - m) + stain * m) * k[:, None]
         return rgb, np.ones(len(wx), bool)
-    shader.wants_z = True
     return shader
 
 

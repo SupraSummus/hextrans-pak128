@@ -46,7 +46,7 @@ def gores(s, p, a, b, pairs, twist=0.0):
     where they would get too narrow to see."""
     a, b = np.array(a, float), np.array(b, float)
 
-    def shader(wx, wy, sx, sy):
+    def shader(wx, wy, sx, sy, wz):
         x, y = FR.local(wx, wy)
         r = np.maximum(np.hypot(x - s, y - p), 1e-6)
         n = pairs / 2 ** np.ceil(np.maximum(np.log2(0.52 / r), 0))

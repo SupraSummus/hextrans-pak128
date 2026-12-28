@@ -79,7 +79,7 @@ class RiverSurface(wt.CrossSection):
     def paint_edges(self, model, edges) -> None:
         p = self.params
 
-        def shader(wx, wy, sx, sy):
+        def shader(wx, wy, sx, sy, wz):
             f = ws.centreline_field(edges, *swirl(wx, wy, p.turn),
                                     round_end=True)
             return self.shade(f, wx, wy, sx, sy)

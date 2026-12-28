@@ -51,17 +51,12 @@ def _all(rgb):
     return rgb, np.ones(len(rgb), bool)
 
 
-def _z(shader):
-    shader.wants_z = True
-    return shader
-
-
 def thawed(shader, bare):
     """Ground that in winter shows through the snow by the share
-    `bare(wx, wy, sx, sy)` of each pixel."""
-    def winter(wx, wy, sx, sy):
-        rgb, keep = shader(wx, wy, sx, sy)
-        k = np.asarray(bare(wx, wy, sx, sy), float)[:, None]
+    `bare(wx, wy, sx, sy, wz)` of each pixel."""
+    def winter(wx, wy, sx, sy, wz):
+        rgb, keep = shader(wx, wy, sx, sy, wz)
+        k = np.asarray(bare(wx, wy, sx, sy, wz), float)[:, None]
         white = SNOW * (0.97 + 0.06 * cloud(wx, wy, 0.09))[:, None]
         return rgb * k + white * (1 - k), keep
     shader.winter = winter
@@ -79,7 +74,7 @@ def streaked(fr: Frame, wall, dark, *, length=0.35, h=0.024, share=0.45):
         n = cloud((s + p) / length, wz / h, 1.0)
         m = np.clip((n - 1 + share) * 2.4, 0, 0.8)[:, None]
         return rgb * (1 - m) + dark * m, keep
-    return _z(shader)
+    return shader
 
 
 def render_coat(fr: Frame, base, *, stain=0.12):
@@ -92,7 +87,7 @@ def render_coat(fr: Frame, base, *, stain=0.12):
         k *= 0.96 + 0.07 * _grain(sx, sy)
         k = np.where(wz < 0.05, k * 0.88, k)
         return _all(base * k[:, None])
-    return _z(shader)
+    return shader
 
 
 def sheeting(fr: Frame, base, *, pitch=0.05, depth=0.16, rust=None):
@@ -111,7 +106,7 @@ def sheeting(fr: Frame, base, *, pitch=0.05, depth=0.16, rust=None):
             m = np.clip((n - 0.62) * 1.6, 0, 0.75)[:, None]
             rgb = rgb * (1 - m) + np.array(rust, float) * k[:, None] * m
         return _all(rgb)
-    return _z(shader)
+    return shader
 
 
 def seams(fr: Frame, base, *, pitch=0.09, across=False):
@@ -119,7 +114,7 @@ def seams(fr: Frame, base, *, pitch=0.09, across=False):
     `s` (along the ridge when `across`)."""
     base = np.array(base, float)
 
-    def shader(wx, wy, sx, sy):
+    def shader(wx, wy, sx, sy, wz):
         s, p = fr.local(wx, wy)
         t = (p if across else s) / pitch
         k = np.where(t % 1.0 < 0.2, 0.8, np.where(t % 1.0 < 0.4, 1.07, 0.98))
@@ -141,7 +136,7 @@ def curtain(fr: Frame, glass, mullion, *, t=0.1, z=0.11, z0=0.0, bar=0.17,
         rgb = grained(panes(glass, a, b), k)
         rgb[(a % 1.0 < bar) | (b % 1.0 < bar)] = mullion
         return _all(rgb)
-    return _z(shader)
+    return shader
 
 
 def windows(fr: Frame, wall, glass, frame, *, t=0.2, z=0.22, z0=0.0, w=0.5,
@@ -167,7 +162,7 @@ def windows(fr: Frame, wall, glass, frame, *, t=0.2, z=0.22, z0=0.0, w=0.5,
             + 0.25 * np.clip((fb - sill) / h, 0, 1)
         rgb[pane] = grained(panes(glass, a[pane], b[pane]), k[pane])
         return rgb, keep
-    return _z(shader)
+    return shader
 
 
 def weathered(base, stain, *, size=0.12, share=0.45):
@@ -180,7 +175,7 @@ def weathered(base, stain, *, size=0.12, share=0.45):
         m = np.clip((n - 1 + share) * 3, 0, 1)[:, None]
         k = 0.94 + 0.12 * _grain(sx, sy)
         return _all((base * (1 - m) + stain * m) * k[:, None])
-    return _z(shader)
+    return shader
 
 
 def tufts(x, y, z):
@@ -220,7 +215,7 @@ def foliage(base, size=0.045, centre=(0.0, 0.0), tone=1.0, gaps=0.0, layer=0,
     if not snow:
         shader.winter = foliage(base, size, centre, tone, gaps, layer,
                                 snow=True, hang=hang, relief=relief)
-    return _z(shader)
+    return shader
 
 
 def clipped(base, size=0.045):
@@ -261,7 +256,7 @@ def yard(fr: Frame, base, *, zones=(), discs=(), lines=(), blotch=0.16,
     another yard.  In winter it shows along each `trail` of `swept`."""
     base = np.array(base, float)
 
-    def shader(wx, wy, sx, sy):
+    def shader(wx, wy, sx, sy, wz):
         s, p = fr.local(wx, wy)
         n = _grain(sx, sy)
         c = cloud(s, p, 0.4)
@@ -269,7 +264,7 @@ def yard(fr: Frame, base, *, zones=(), discs=(), lines=(), blotch=0.16,
         rgb = base * (k * laid(s, p) if laid else k)[:, None]
 
         def paint(m, colour):
-            rgb[m] = colour(wx[m], wy[m], sx[m], sy[m])[0] \
+            rgb[m] = colour(wx[m], wy[m], sx[m], sy[m], wz[m])[0] \
                 if callable(colour) else np.outer(k[m], colour)
         for s0, s1, p0, p1, colour in zones:
             paint((s > s0) & (s < s1) & (p > p0) & (p < p1), colour)
@@ -280,7 +275,7 @@ def yard(fr: Frame, base, *, zones=(), discs=(), lines=(), blotch=0.16,
             paint(_from_line(s, p, line) < line[4] / 2, line[5])
         return _all(rgb)
 
-    def bare(wx, wy, sx, sy):
+    def bare(wx, wy, sx, sy, wz):
         s, p = fr.local(wx, wy)
         rag = 0.7 + 0.6 * cloud(s, p, 0.05, 3)
         clear = np.max([share * (_from_line(s, p, line) < line[4] / 2 * rag)
@@ -299,9 +294,9 @@ def gravelled(plot, rim, drives, *, stone=(124, 124, 100),
     asphalt = yard(fr, tarmac, blotch=0.36, grain=0.1)
     stones = np.array(stone, float)
 
-    def shader(wx, wy, sx, sy):
+    def shader(wx, wy, sx, sy, wz):
         s, p = fr.local(wx, wy)
-        rgb, keep = grass(wx, wy, sx, sy)
+        rgb, keep = grass(wx, wy, sx, sy, wz)
         n = _grain(sx, sy)
         edge = np.minimum(half_s - np.abs(s), half_p - np.abs(p))
         bare = (edge > rim * (0.45 + 1.1 * cloud(s, p, 0.13))) \
@@ -310,7 +305,7 @@ def gravelled(plot, rim, drives, *, stone=(124, 124, 100),
         paved = np.zeros(len(wx), bool)
         for s0, s1, p0, p1 in drives:
             paved |= (s > s0) & (s < s1) & (p > p0) & (p < p1)
-        rgb[paved] = asphalt(wx, wy, sx, sy)[0][paved]
+        rgb[paved] = asphalt(wx, wy, sx, sy, wz)[0][paved]
         return rgb, keep
     return shader
 
@@ -318,7 +313,7 @@ def gravelled(plot, rim, drives, *, stone=(124, 124, 100),
 def water(fr: Frame, base):
     base = np.array(base, float)
 
-    def shader(wx, wy, sx, sy):
+    def shader(wx, wy, sx, sy, wz):
         s, p = fr.local(wx, wy)
         k = 0.82 + 0.3 * cloud(s, p * 2.2, 0.3) + 0.06 * _grain(sx, sy)
         k = np.where(cloud(s * 0.6, p * 3, 0.06, 1) > 0.86, k * 1.25, k)
@@ -398,14 +393,14 @@ def lettering(fr: Frame, text, ink, board, *, along, start, z0, dot,
             else np.repeat(back[None], len(wx), 0)
         rgb[on] = ink
         return rgb, on if back is None else np.ones(len(wx), bool)
-    return _z(shader)
+    return shader
 
 
 def mesh(colour, *, step=2):
     """Wire netting: every `step`-th diagonal of pixels, the rest open."""
     colour = np.array(colour, float)
 
-    def shader(wx, wy, sx, sy):
+    def shader(wx, wy, sx, sy, wz):
         keep = ((sx + sy) % (2 * step) == 0) | ((sx - sy) % (2 * step) == 0)
         return np.repeat(colour[None], len(wx), 0), keep
     return shader
@@ -415,7 +410,7 @@ def flowers(leaf, *blooms, share=0.4):
     """A planted bed: leaves with blooms of each colour among them."""
     leaf, blooms = np.array(leaf, float), np.array(blooms, float)
 
-    def shader(wx, wy, sx, sy):
+    def shader(wx, wy, sx, sy, wz):
         n = _grain(sx, sy)
         m = hash_noise01((sx + 91).astype(np.uint32), (sy + 37).astype(np.uint32))
         rgb = leaf * (0.75 + 0.4 * m)[:, None]
@@ -424,14 +419,15 @@ def flowers(leaf, *blooms, share=0.4):
         rgb[on] = blooms[k[on]] * (0.86 + 0.2 * n[on] / share)[:, None]
         return _all(rgb)
 
-    return thawed(shader, lambda wx, wy, sx, sy: _grain(sx + 7, sy) < 0.06)
+    return thawed(shader,
+                  lambda wx, wy, sx, sy, wz: _grain(sx + 7, sy) < 0.06)
 
 
 def glazing(fr: Frame, glass, bar, *, s=0.12, p=0.12, w=0.16):
     """A glass roof: panes `s` by `p` between glazing bars."""
     bar = np.array(bar, float)
 
-    def shader(wx, wy, sx, sy):
+    def shader(wx, wy, sx, sy, wz):
         a, b = fr.local(wx, wy)
         k = 0.86 + 0.3 * _cells(a / s, b / p)
         rgb = grained(panes(glass, a / s, b / p), k)
@@ -452,14 +448,14 @@ def timbered(fr: Frame, plaster, beam, *, t=0.13, z=0.22, z0=0.0, w=0.17):
         brace = (np.floor(a) % 2 == 0) & (np.abs(fa - fb) < w * 0.7)
         rgb[(fa < w) | (fb < w * 0.8) | brace] = beam
         return _all(rgb)
-    return _z(shader)
+    return shader
 
 
 def stripes(fr: Frame, a, b, *, pitch=0.12, along="s"):
     """Two colours in bands: mown grass, an awning."""
     a, b = np.array(a, float), np.array(b, float)
 
-    def shader(wx, wy, sx, sy):
+    def shader(wx, wy, sx, sy, wz):
         t = fr.local(wx, wy)[0 if along == "s" else 1] / pitch
         rgb = np.where((np.floor(t) % 2 == 0)[:, None], a, b)
         return _all(rgb * (0.92 + 0.14 * _grain(sx, sy))[:, None])
@@ -470,8 +466,8 @@ def tin(fr: Frame, base, rust, *, pitch=0.1, share=0.2):
     """`seams` with `rust` coming through in runs down the slope."""
     sheet, rust = seams(fr, base, pitch=pitch), np.array(rust, float)
 
-    def shader(wx, wy, sx, sy):
-        rgb, keep = sheet(wx, wy, sx, sy)
+    def shader(wx, wy, sx, sy, wz):
+        rgb, keep = sheet(wx, wy, sx, sy, wz)
         s, p = fr.local(wx, wy)
         m = np.clip(4 * (cloud(s * 2.2, p, 0.2, 5) - 1 + share), 0, 0.7)
         return rgb * (1 - m[:, None]) + rust * m[:, None], keep

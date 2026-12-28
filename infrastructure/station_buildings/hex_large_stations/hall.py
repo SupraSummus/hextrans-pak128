@@ -51,7 +51,6 @@ def rotunda(z0, z1, half, *, slits=False):
         rgb[lit] = pane
         rgb[lit & ((t % 1.0 < 0.1) | (z % 1.0 < 0.3))] = bar
         return rgb, np.ones(len(wx), bool)
-    shader.wants_z = True
     return shader
 
 

@@ -49,7 +49,7 @@ FLOCK = ((-67, 25, 1), (-45, 8, 0), (-134, -9, 1), (-107, -16, 0),
          (-24, -53, 0), (40, -59, 0), (-6, -71, 1))
 
 
-def pasture(wx, wy, sx, sy):
+def pasture(wx, wy, sx, sy, wz):
     """Mottled grass, worn to the earth on the ruts and round the pond."""
     s, p = FOLD.local(wx, wy)
     n = hash_noise01(sx.astype(np.uint32), sy.astype(np.uint32))
@@ -95,8 +95,8 @@ def rusty(fr, colour):
     """Sheets of a roof, rust in patches on them."""
     sheets = seams(fr, colour, pitch=0.06)
 
-    def shader(wx, wy, sx, sy):
-        rgb, keep = sheets(wx, wy, sx, sy)
+    def shader(wx, wy, sx, sy, wz):
+        rgb, keep = sheets(wx, wy, sx, sy, wz)
         rust = np.clip(6 * cloud(*fr.local(wx, wy), 0.13, 2) - 4, 0, 0.6)
         return rgb * (1 - rust[:, None]) \
             + rust[:, None] * np.array((126, 84, 80), float), keep

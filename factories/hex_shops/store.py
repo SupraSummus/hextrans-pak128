@@ -41,8 +41,8 @@ def paved_in_hexes(base, tarmac, size=0.1):
     """Hexagonal slabs, each of its own shade; the car park over them."""
     n = 1.732
 
-    def shader(wx, wy, sx, sy):
-        rgb, keep = base(wx, wy, sx, sy)
+    def shader(wx, wy, sx, sy, wz):
+        rgb, keep = base(wx, wy, sx, sy, wz)
         s, p = FR.local(wx, wy)
         x, y = p / size, s / (size * n)
         # The nearest centre of either of two rectangular lattices.

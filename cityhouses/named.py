@@ -159,8 +159,8 @@ def frozen(fr: Frame, colour):
     """Water, under ice in winter, on which the wind leaves some snow."""
     shader = water(fr, colour)
 
-    def ice(wx, wy, sx, sy):
-        rgb, keep = shader(wx, wy, sx, sy)
+    def ice(wx, wy, sx, sy, wz):
+        rgb, keep = shader(wx, wy, sx, sy, wz)
         rgb = 0.35 * rgb + 0.65 * np.array(ICE)
         rgb[drift(2 * wx, 2 * wy) > 0.1] = SNOW
         return rgb, keep

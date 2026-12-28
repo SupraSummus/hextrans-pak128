@@ -5,7 +5,7 @@ from tools.threed.laid import tiles
 from tools.threed.plot import on_wall
 from tools.threed.props import along
 from tools.threed.solids import Frame, add_block
-from tools.threed.textures import _all, _grain, _z, cloud
+from tools.threed.textures import _all, _grain, cloud
 
 from .shell import (
     BACK, EXIT, LEFT, RIGHT, shade_floor, side, vent, wall)
@@ -31,7 +31,7 @@ def patched(fr: Frame):
         k = 0.82 + 0.2 * cloud(s + p, wz * 0.3, 0.05, 1) + \
             0.06 * _grain(sx, sy)
         return _all(rgb * k[:, None])
-    return _z(shader)
+    return shader
 
 
 def depot(model, fr: Frame):

@@ -48,7 +48,7 @@ def ripples(fr, phase):
     """Low waves that cross the pool once a cycle."""
     base = np.array((104, 158, 196), float)
 
-    def shader(wx, wy, sx, sy):
+    def shader(wx, wy, sx, sy, wz):
         s, p = fr.local(wx, wy)
         way = s * 0.8 - p * 0.6 + 0.12 * cloud(s, p, 0.2)
         wave = np.sin(2 * math.pi * (way / 0.15 - phase / PHASES))
@@ -82,7 +82,7 @@ def oasis(phase, frozen=False):
     sand = weathered((190, 168, 76), (160, 138, 56), size=0.07, share=0.45)
     wet = yard(fr, (196, 178, 108), blotch=0.2)
 
-    def grit(wx, wy, sx, sy):
+    def grit(wx, wy, sx, sy, wz):
         return sand(wx, wy, sx, sy, np.zeros(len(wx)))
     # In winter the ice melts the snow back to a thin rim of sand.
     if frozen:

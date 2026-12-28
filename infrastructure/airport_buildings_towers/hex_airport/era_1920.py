@@ -8,7 +8,7 @@ from tools.threed.laid import bricks, shingles, stones
 from tools.threed.plot import limb, on_wall
 from tools.threed.props import along, rect
 from tools.threed.solids import Frame, add_block, add_face, add_roof
-from tools.threed.textures import _all, _grain, _z, cloud, sheeting
+from tools.threed.textures import _all, _grain, cloud, sheeting
 from tools.threed.trees import tree
 
 from .parts import BLACK, BRIGHT, PALE, forecourt, old_car, pane
@@ -26,7 +26,7 @@ def clapboards(fr: Frame, base, *, h=0.075):
         k = 0.8 + 0.24 * cloud((s + p) * 0.3, wz * 2.5, 0.06)
         k = k + 0.05 * _grain(sx, sy) - 0.14 * (wz / h % 1.0 < 0.25)
         return _all(np.array(base, float) * k[:, None])
-    return _z(shader)
+    return shader
 
 
 def shed(model, fr: Frame, p0, p1, *, gate=None, back=True):
@@ -181,7 +181,7 @@ def hut(model, fr: Frame):
                  outward=fr.world(mid, (p0 + p1) / 2, eave), shader=rubble)
     thatch = (156, 130, 48)
 
-    def straw(wx, wy, sx, sy):
+    def straw(wx, wy, sx, sy, wz):
         s, p = fr.local(wx, wy)
         k = 0.82 + 0.2 * cloud(s * 0.5, p * 3, 0.06) + 0.14 * _grain(sx, sy)
         return _all(np.array(thatch, float) * k[:, None])

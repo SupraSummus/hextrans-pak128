@@ -30,7 +30,7 @@ def dotted(colour, *, rows=True, run=1):
     column of a wall; in its later roofs in dashes `run` pixels high."""
     base = np.array(colour, float)
 
-    def shader(wx, wy, sx, sy):
+    def shader(wx, wy, sx, sy, wz):
         k = np.floor(sx) + (np.floor(sy / run) if rows else 0)
         return np.repeat(base[None], len(wx), 0), k.astype(int) % 2 == 0
     shader.pane = True          # that snow closes
