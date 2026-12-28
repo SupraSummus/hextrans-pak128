@@ -184,8 +184,8 @@ step_front = {at = [0.5, 20], wide = 17, deep = 4, high = 3, paint = "brown"}
 lawn = {wide = 54, deep = 54}
 tree = {at = [[22, 20], [24.5, -2.5]], high = 30, paint = "yew"}
 bush = {at = [[26, -10], [25, 13]], high = 11, paint = "dark_black"}
-crop = {at = [0, 20], foot = 3, wide = 16, deep = 4, n = 3, paints = ["blue", "brown"], high = 5}
 flue = {at = [-15, 10], foot = 24, high = 8, paint = "pale_silver", wide = 1}
+flowers = {at = [0, 20], wide = 16, deep = 4, foot = 3, high = 3, blooms = ["blue", "blue", "yellow_bloom"]}
 
 [RES_05_05.paints]
 wall = [230, 225, 210]

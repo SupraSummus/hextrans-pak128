@@ -42,32 +42,16 @@ chimney = {at = [-6, -4], wide = 4, high = 30, paint = "stone"}
 ground = "cobbles"
 pavement = {kind = "slab", at = [1, 17], wide = 62, deep = 9, high = 1, paint = "paving"}
 aerial = {kind = "post", at = [14, -15], wide = 1, foot = 101, high = 14, paint = "white"}
+shrub = {at = ["front left", "front right"], wide = 13, deep = 6, high = 4, paint = "leaves"}
+flowers = {at = ["front left", "front right"], wide = 13, deep = 6, foot = 4, high = 3, paint = "leaves"}
 
 [COM_03_28.paints]
 wall = [170, 164, 154]
 paving = [150, 140, 142]
 white = [215, 212, 205]
 roof = [115, 30, 40]
-red = [210, 45, 30]
 leaves = [50, 120, 25]
 glass = [85, 125, 160]
-
-[COM_03_28.flowers]
-kind = "block"
-at = ["front left", "front right"]
-wide = 13
-deep = 6
-high = 5
-paint = "leaves"
-
-[COM_03_28.flowers_red]
-kind = "block"
-at = ["front left", "front right"]
-wide = 13
-deep = 6
-foot = 5
-high = 2
-paint = "red"
 
 [COM_03_28.house]
 at = [1, -3]

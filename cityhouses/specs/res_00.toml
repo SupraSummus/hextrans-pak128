@@ -141,6 +141,7 @@ hedge = {high = 5, wide = 26, deep = 28, at = [17.5, 16.5], paint = "lime"}
 path = {at = [13, -7], wide = 31, deep = 4, paint = "tan"}
 path_front = {at = [-5, 12], wide = 4, deep = 34, paint = "tan"}
 tree = {at = [-19, -19], high = 42, paint = "oak"}
+flowers = {at = [23, -4], wide = 14, deep = 3, high = 5, blooms = ["yellow_bloom"]}
 
 [RES_00_06.paints]
 wall = [180, 180, 170]
@@ -376,7 +377,7 @@ roof = {high = 10, paint = "brown", laid = "sheets"}
 gable = {paint = "attic"}
 
 [RES_00_15]
-ground = "grass"
+ground = "flowerbed"
 upper = {like = "tower", wide = 14, high = 12, windows = false, paint = "slate", deck = "dark_steel", on = "house"}
 path = {at = [-1, 23], wide = 14, deep = 16}
 tree = {at = [[27, -7], [24.5, -24.5]], high = 35, paint = "birch"}
@@ -388,7 +389,6 @@ roof = [112, 109, 120]
 pale_grey = [145, 140, 110]
 slate = [85, 80, 95]
 dark_steel = "roof"
-grass = [110, 160, 60]
 glass = [115, 115, 140]
 
 [RES_00_15.house]
@@ -620,7 +620,7 @@ windows.posts = "brown"
 roof = {kind = "hip", high = 14, laid = "shingles"}
 
 [RES_00_22]
-ground = "grass"
+ground = "flowerbed"
 
 [RES_00_22.paints]
 wall = [200, 115, 40]
@@ -827,4 +827,3 @@ goddess = {at = [0, 0], foot = 13, facing = 45, paint = "pale_cream"}
 cream = [255, 225, 165]
 pale_white = [240, 230, 220]
 pale_cream = [235, 190, 165]
-

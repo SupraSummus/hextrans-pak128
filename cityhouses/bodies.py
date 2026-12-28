@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import math
 from dataclasses import dataclass, field
+from itertools import product
 
 import numpy as np
 
@@ -22,7 +23,7 @@ from tools.threed.shaders import everywhere, pixel_noise
 from tools.threed.snow import sweep
 from tools.threed.solids import Frame, add_block, add_face
 from tools.threed.special_colours import grained
-from tools.threed.textures import cloud
+from tools.threed.textures import cloud, flowers
 
 RIM = 1.0
 # The centre of a pixel often falls on the edge of a window: on one side it
@@ -33,6 +34,7 @@ CORNERS = ("front left", "front right", "back right", "back left")
 # The walls of a round body.
 DRUM = ("1", "2", "right", "4", "5", "back", "7", "8", "left", "10", "11",
         "front")
+BLOSSOM = "red_bloom", "red_bloom", "yellow_bloom"
 ROWS = {"faces": ("front", "back"), "sides": ("right", "left")}
 
 
@@ -262,6 +264,7 @@ class Look:
     windows: list = field(default_factory=list)
     ledges: list = field(default_factory=list)      # low, high, out, colour
     balconies: list = field(default_factory=list)
+    flowers: list = field(default_factory=list)
     corners: tuple = None                           # wide, colour
     timber: tuple = None
     brick: tuple = None                             # colour, share
@@ -427,6 +430,8 @@ class Body:
             self.prism(grown(ring, out), low, high, colour)
         for g in look.balconies:
             self.balconies(ring, *g)
+        for g in look.flowers:
+            self.flowers(ring, *g)
         if look.rail:
             self.rail(ring, *look.rail)
         if look.parapet:
@@ -438,18 +443,20 @@ class Body:
             self.ends(grown(ring, -0.1) if look.parapet else ring, foot,
                       self.top, self.paint, self.deck)
 
-    def ends(self, ring, h0, h1, colour, deck=None):
-        """What is under and over it, that a `deck`."""
+    def ends(self, ring, h0, h1, colour, deck=None, look=None):
+        """What is under and over it, that a `deck` or as the shader `look`
+        has it."""
         self.face([(q, h0) for q in ring], colour, (self.middle, h0 + 9))
         self.face([(q, h1) for q in ring], deck or colour,
-                  (self.middle, h1 - 9), deck and self.laid(self.fr, deck))
+                  (self.middle, h1 - 9),
+                  self.laid(self.fr, deck) if deck else look)
 
-    def prism(self, ring, h0, h1, colour):
+    def prism(self, ring, h0, h1, colour, look=None):
         middle = tuple(sum(v) / len(ring) for v in zip(*ring))
         for w in walls_of(ring):
             self.face([(w.c, h0), (w.d, h0), (w.d, h1), (w.c, h1)],
-                      colour, (middle, h0))
-        self.ends(ring, h0, h1, colour)
+                      colour, (middle, h0), look)
+        self.ends(ring, h0, h1, colour, look=look)
 
     def parapet(self, ring, high, coping, colour):
         # Behind the wall of a body that goes on above.
@@ -472,6 +479,13 @@ class Body:
                         self.prism([wall.point(u, -d) for u, d in (
                             (u0, d1), (u1, d1), (u1, d0), (u0, d0))],
                             low, top, colour)
+
+    def flowers(self, ring, at, lows, wide, high, out, colour, look):
+        for i, wall in enumerate(walls_of(ring)):
+            for u, h in product(at.get(i, ()), lows):
+                self.prism([wall.point(u + e * wide / 2, -d) for e, d in (
+                    (-1, out), (1, out), (1, out - 2), (-1, out - 2))],
+                    h, h + high, colour, look)
 
     def rail(self, ring, high, colour):
         colour, local = np.array(colour, float), self.fr.local
@@ -917,6 +931,16 @@ def railings(body: Body, rows, lows, wide, high, out, paint, apart):
                             for t in places for s in some])
 
 
+def flower_boxes(body: Body, *, wide, low, high=2, out=2, floors=None,
+                 paint="hedge", blooms=BLOSSOM, **sides):
+    """Flowers in boxes under the windows, or on the rail of a balcony: `wide`
+    and `high`, their front so far `out`, the `blooms` in several paints."""
+    paint = body.colour(paint)
+    body.look.flowers.append((
+        body.rows(sides), [f + low for f in body.heights(floors)], wide, high,
+        out, paint, flowers(paint, *map(body.colour, blooms))))
+
+
 def rail(body: Body, *, high=5, paint):
     """A balustrade round the top."""
     body.look.rail = high, body.colour(paint)
@@ -1021,12 +1045,12 @@ def skylights(body: Body, eaves, *, wide=3, high=4, paint="glass", **sides):
 
 FITTINGS = {
     "windows": windows, "door": door, "shop": shop,
-    "grid": grid, "braces": braces, "stripe": stripe, "ledge": ledge,
-    "timber": timber, "brick": brick, "stain": stain, "blotches": blotches,
-    "balconies": balconies, "rail": rail, "parapet": parapet,
-    "gable": gable, "corners": corners, "pilasters": pilasters,
-    "roof": roof, "chimney": on_roof, "vents": on_roof, "hut": on_roof,
-    "bars": bars}
+    "grid": grid, "braces": braces, "stripe": stripe,
+    "ledge": ledge, "timber": timber, "brick": brick, "stain": stain,
+    "blotches": blotches, "balconies": balconies, "flowers": flower_boxes,
+    "rail": rail, "parapet": parapet, "gable": gable, "corners": corners,
+    "pilasters": pilasters, "roof": roof, "chimney": on_roof,
+    "vents": on_roof, "hut": on_roof, "bars": bars}
 
 
 def each_body(plot, *, at=(0, 0), wide=None, deep=None, shape=None, **k):

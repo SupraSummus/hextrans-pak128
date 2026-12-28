@@ -419,6 +419,7 @@ yard = {at = [7, 7], wide = 30, deep = 15, paint = "dark_rust"}
 tree = {at = [[-26, 12], [-23, -13]], high = 42, paint = "birch"}
 bush = {at = [-25, 30.5], high = 24, wide = 10, paint = "spruce"}
 car = {at = [-10, 12], paint = "blue"}
+flowers = {at = [12, 23], wide = 12, deep = 26, high = 5, blooms = ["red_bloom", "yellow_bloom", "sky_bloom"]}
 
 [RES_07_12.paints]
 wall = [170, 115, 60]
@@ -429,8 +430,6 @@ tan = [180, 95, 105]
 orange = [190, 110, 75]
 moss = [65, 65, 70]
 dark_rust = [145, 85, 80]
-green = [40, 130, 20]
-red = [190, 40, 30]
 blue = [30, 70, 210]
 glass = [125, 130, 145]
 
@@ -446,15 +445,6 @@ windows_top = {faces = [14], wide = 14, low = 2, rim = "frame", floors = "top"}
 windows_ground = {faces = [6], wide = 8, low = -4, high = 6, paint = "slate", floors = "ground"}
 windows_ends = {faces = [22, 34], wide = 5, low = -3, high = 7, paint = "slate", floors = "ground"}
 roof = {slope = [[5, 6], [12, 6]]}
-
-[RES_07_12.crop]
-at = [12, 23]
-wide = 10
-deep = 28
-n = 5
-paints = ["green", "red"]
-high = 3
-ears = 0.9
 
 [RES_07_13]
 ground = "grass"
@@ -687,6 +677,8 @@ shrub_front = {at = [-6, 29.5], wide = 27, deep = 2.5, high = 6}
 shrub_left = {at = "front left", wide = 3, deep = 25, high = 6}
 lawn_front = {at = "front left", wide = 57, deep = 24, paint = "wall_rust"}
 aerial = {at = [[-15, -4], [19, -4]], foot = 57, high = 9}
+flowers = {at = [[-16, 22], [9, 22]], wide = 6, deep = 22, high = 4}
+flowers_yellow = {at = [2, 22], wide = 5, deep = 22, high = 4, blooms = ["yellow_bloom"]}
 
 [RES_07_22.paints]
 wall = [195, 180, 180]
@@ -695,9 +687,6 @@ brown = [115, 65, 25]
 dark_black = [65, 10, 15]
 roof = [160, 70, 40]
 wall_rust = [120, 70, 70]
-moss = [45, 100, 15]
-red = [230, 40, 20]
-yellow = [240, 230, 40]
 glass = [65, 70, 85]
 
 [RES_07_22.house]
@@ -726,24 +715,6 @@ door = {front = [2, 26, 50], paint = "dark_black", wide = 1.8, high = 42}
 roof = {high = 12, eaves = 2.5}
 stripe = {paint = "dark_black", low = -8, high = -6, floors = "ground"}
 chimney = {at = [[-8, 2], [15, 2]], wide = 4, high = 13.5, paint = "roof"}
-
-[RES_07_22.crop]
-at = [[-16, 22], [9, 22]]
-foot = 2
-wide = 5
-deep = 22
-n = 2
-paints = ["moss", "red"]
-high = 6
-
-[RES_07_22.crop_front]
-at = [2, 22]
-foot = 2
-wide = 5
-deep = 22
-n = 2
-paints = ["moss", "yellow"]
-high = 6
 
 [RES_07_23]
 like = "RES_07_11"

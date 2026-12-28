@@ -224,15 +224,6 @@ green = [90, 120, 40]
 grass = [135, 110, 70]
 red = [245, 40, 20]
 
-[RES_08_14.crop]
-at = [[-23, 27], [3, 26]]
-wide = 13
-deep = 6
-n = 3
-paints = ["leaves", "red"]
-high = 4
-ears = 0.45
-
 [RES_08_15]
 like = "RES_07_11"
 paints = {wall = [215, 205, 195]}

@@ -41,7 +41,7 @@ from pathlib import Path
 import numpy as np
 
 from cityhouses.bodies import (
-    ROWS, SIDES, bodies, each_body, stem)
+    BLOSSOM, ROWS, SIDES, bodies, each_body, stem)
 from tools.threed import city, city_things, named
 from tools.threed.building_kit import APRON, WHITEST
 from tools.threed.laid import PX, UP, cobbles, flags, gravel, smooth
@@ -73,6 +73,8 @@ PAINTS = {
     "water": (65, 145, 185), "slabs": (170, 170, 165),
     "rust": (150, 92, 70),
     # Of what grows.
+    "herbs": (60, 140, 40), "red_bloom": (225, 45, 30),
+    "yellow_bloom": (245, 215, 50), "sky_bloom": (165, 205, 235),
     "leaves": (66, 98, 26), "needles": (55, 95, 36), "hedge": (50, 100, 40),
     "beech": (75, 149, 35), "lime": (104, 144, 46), "yew": (23, 112, 21),
     "acacia": (30, 84, 14), "cypress": (78, 142, 50), "thuja": (75, 112, 50),
@@ -357,12 +359,12 @@ def lamps(plot: Plot, kind, *, at, high=15):
 
 
 def block(plot: Plot, kind, *, at, wide, deep=None, high, paint="stone",
-          **foot):
+          look=None, **foot):
     """`wide` and `deep`, from `foot` up `high`: a post, a beam, a slab."""
     deep, z = deep or wide, plot.foot(**foot)
     for a, b in plot.spots(at, wide, deep):
         plot.block(a - wide / 2, a + wide / 2, b - deep / 2, b + deep / 2,
-                   z, z + high, paint)
+                   z, z + high, paint, side_shader=look, top_shader=look)
 
 
 def shrub(plot: Plot, kind, *, at, wide, deep, high, paint="hedge"):
@@ -374,6 +376,14 @@ def shrub(plot: Plot, kind, *, at, wide, deep, high, paint="hedge"):
 
 
 WALLS = {"front": "s", "back": "back s", "right": "back p", "left": "p"}
+
+
+def planted(plot: Plot, kind, *, at, wide, deep, high=4, paint="herbs",
+            blooms=BLOSSOM, **foot):
+    """Flowers, `high`, their `blooms` in several paints among the leaves."""
+    look = flowers(plot.paint(paint), *map(plot.paint, blooms))
+    block(plot, kind, at=at, wide=wide, deep=deep, high=high, paint=paint,
+          look=look, **foot)
 
 
 def sign(plot: Plot, kind, *, at, side, text, low, high, wide, paint,
@@ -450,7 +460,7 @@ KINDS = {**dict.fromkeys(city_things.KINDS, thing),
          **dict.fromkeys(GROUND, area), **dict.fromkeys(TREES, trees),
          **dict.fromkeys(("block", "post", "beam", "slab", "panel", "step"),
                          block),
-         "shrub": shrub, "sign": sign, "palings": palings,
+         "shrub": shrub, "flowers": planted, "sign": sign, "palings": palings,
          "fence": fence, "hedge": fence, "wall": fence, "cars": cars,
          "car": cars, "parasols": parasols, "lamps": lamps, "porch": porch,
          "steps": steps, "tractor": tractor}
