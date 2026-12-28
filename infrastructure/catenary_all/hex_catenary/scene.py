@@ -59,7 +59,7 @@ STEEL, PALE, DARK = (156, 156, 156), (188, 192, 198), (102, 102, 102)
 TIE = (135, 131, 136)
 WOOD, BEAM_WOOD, JOINT = (115, 96, 57), (112, 90, 40), (52, 16, 20)
 INDIGO, TEAL = (89, 95, 171), (42, 95, 89)
-OWN, OWN_DARK = PLAYER[0][4], PLAYER[0][2]
+OWN = PLAYER[0][4]
 
 POST, ARM, THIN = 0.0085, 0.009, 0.006      # half the thickness of parts
 

@@ -60,9 +60,9 @@ def expanded(key: str, value: str) -> dict[str, str]:
 class Directory:
     """The .dat objects and the image cells of `folder` at a commit."""
 
-    def __init__(self, folder: str, cell: int = 128, rev: str = REV):
-        self.rev, self.cell = rev, cell
-        names = git("ls-tree", "-z", "--name-only", rev,
+    def __init__(self, folder: str, cell: int = 128):
+        self.cell = cell
+        names = git("ls-tree", "-z", "--name-only", REV,
                     f"{folder}/").decode().split("\0")
         self.names = {n.rsplit("/", 1)[-1].lower(): n for n in names if n}
 
@@ -71,7 +71,7 @@ class Directory:
         for low, name in sorted(self.names.items()):
             if not low.endswith(".dat"):
                 continue
-            text = git("show", f"{self.rev}:{name}").decode("latin-1")
+            text = git("show", f"{REV}:{name}").decode("latin-1")
             for block in re.split(r"(?m)^-.*$", text):
                 keys = {k.lower().replace(" ", ""): v.strip() for k, v in
                         re.findall(r"(?m)^\s*([A-Za-z][^=#\n]*?)\s*="
@@ -85,7 +85,7 @@ class Directory:
         """`(rgb, drawn)` of the image `ref` names, drawn offset undone."""
         stem, row, col = ref.lstrip("> ").split(",")[0].rsplit(".", 2)
         n, r, c = self.cell, int(row), int(col)
-        rgb = sheet(self.rev, self.names[stem.lower() + ".png"])[
+        rgb = sheet(REV, self.names[stem.lower() + ".png"])[
             r * n:(r + 1) * n, c * n:(c + 1) * n]
         return rgb, (rgb != TRANSPARENT).any(-1)
 

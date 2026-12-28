@@ -170,9 +170,10 @@ def leaves(model, fr: Frame, s, p, z0, z1, r, colour, outline, shells, size,
 
 
 def forked(model, fr: Frame, s, p, h, r, colour, *, z=0.0, foot=0.3,
-           bark=BARK, hang=1.0, n=11):
-    """A broad tree: its trunk forks at `foot * h`, and each of `n` boughs
-    carries a clump of leaves of its own, the last one the top."""
+           bark=BARK):
+    """A broad tree: its trunk forks at `foot * h`, and each of its
+    boughs carries a clump of leaves of its own, the last one the top."""
+    n = 11
     fork, thick = z + foot * h, 0.008 + 0.018 * h
     add_frustum(model, fr, s, p, thick, 0.75 * thick, z, fork, bark, n=6)
     chance = random.Random(f"{s:.3f} {p:.3f}").uniform
@@ -188,4 +189,4 @@ def forked(model, fr: Frame, s, p, h, r, colour, *, z=0.0, foot=0.3,
                  fr.world(x, y, (low + top) / 2), 0.7 * thick, bark)
         leaves(model, fr, x, y, low, top, wide,
                [chance(0.92, 1.06) * c for c in colour], MOUND, CLUMP, 0.025,
-               0.15, hang=hang)
+               0.15)

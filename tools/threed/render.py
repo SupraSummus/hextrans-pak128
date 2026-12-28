@@ -29,8 +29,10 @@ Model / camera split:
 Usage in a scene file:
 
     from tools.threed.render import Model, SquareCamera, HexCamera, render
+    from tools.threed.solids import Frame, add_block
     m = Model()
-    m.add_box((-0.5,-0.2,0), (0.5,0.2,0.05), (130,95,60))
+    add_block(m, Frame((1.0, 0.0)), -0.5, 0.5, -0.2, 0.2, 0.0, 0.05,
+              (130, 95, 60))
     ...
     square = render(m, SquareCamera(screen_center_y=64))
     hexed = render(m, HexCamera())
@@ -188,11 +190,9 @@ def hex_plan_clip(wx: np.ndarray, wy: np.ndarray) -> np.ndarray:
     return (abs_y <= a) & (math.sqrt(3.0) * np.abs(wx) + abs_y <= b)
 
 
-def world_to_screen_hex(p, geom: HexGeom, anchor_y=None):
-    """`hex_view` with world z=0 at cell-y `anchor_y`, by default the
-    tile's `mid_y` (right for ground-level assets)."""
-    base_y = geom.mid_y if anchor_y is None else anchor_y
-    return hex_view(geom).screen(p, geom.w / 2.0, base_y)
+def world_to_screen_hex(p, geom: HexGeom):
+    """`hex_view` with world z=0 at the tile's middle."""
+    return hex_view(geom).screen(p, geom.w / 2.0, geom.mid_y)
 
 
 # --- Rasterizer --------------------------------------------------------------
@@ -336,32 +336,6 @@ class Model:
         """The vertices as an array `(n, 3)`."""
         return np.array(self.verts, np.float64).reshape(-1, 3)
 
-    def add_box(self, p0, p1, color, layer="back", dither_keep=1.0):
-        """Append the 5 outward-facing quads of a box (skips the bottom).
-
-        p0, p1 are opposite corners; p0 < p1 component-wise. `layer`
-        and `dither_keep` propagate to all 5 quads.
-        """
-        x0, y0, z0 = p0
-        x1, y1, z1 = p1
-        b = len(self.verts)
-        self.verts.extend([
-            (x0, y0, z0), (x1, y0, z0), (x1, y1, z0), (x0, y1, z0),
-            (x0, y0, z1), (x1, y0, z1), (x1, y1, z1), (x0, y1, z1),
-        ])
-        self.quads.extend([
-            (b + 4, b + 5, b + 6, b + 7, color, layer, dither_keep, None,
-             None, None),  # top
-            (b + 0, b + 1, b + 5, b + 4, color, layer, dither_keep, None,
-             None, None),  # south (-y)
-            (b + 2, b + 3, b + 7, b + 6, color, layer, dither_keep, None,
-             None, None),  # north (+y)
-            (b + 1, b + 2, b + 6, b + 5, color, layer, dither_keep, None,
-             None, None),  # east  (+x)
-            (b + 0, b + 4, b + 7, b + 3, color, layer, dither_keep, None,
-             None, None),  # west  (-x)
-        ])
-
 
 # --- Lighting -----------------------------------------------------------------
 @dataclass(frozen=True)
@@ -369,7 +343,7 @@ class Material:
     """How a surface takes light under `Lighting`: `gloss` adds a
     highlight towards the sun, broad for a low `shine`; `reflect` mixes
     in the sky the surface mirrors, by a Fresnel term that starts at
-    `f0` seen head-on and rises to 1 at grazing angles.
+    `F0` seen head-on and rises to 1 at grazing angles.
 
     `glow` is the least light the surface takes, whichever way it faces
     and flat shading too: 1 for a lamp that is lit, less for a sign
@@ -381,11 +355,11 @@ class Material:
     gloss: float = 0.0
     shine: float = 4.0
     reflect: float = 0.0
-    f0: float = 0.04
     glow: float = 0.0
     sheen: tuple = ()
 
 
+F0 = 0.04
 DULL = Material()
 # A streak on the side towards the sun and an edge nearly black on the
 # other, as on pak128's tanks and vaults.
@@ -425,9 +399,9 @@ class Lighting:
     lift: float = 1 / 9
 
 
-# What a `HexCamera` lights with unless told otherwise: per pixel in a
-# release build of the pak, else nothing, one flat shade per quad, which
-# bakes in a fraction of the time and is what the repository holds.
+# What a `HexCamera` lights with: per pixel in a release build of the pak,
+# else nothing, one flat shade per quad, which bakes in a fraction of the
+# time and is what the repository holds.
 LIGHTING = Lighting() if os.environ.get("PAK_RENDER") == "fine" else None
 
 
@@ -474,8 +448,8 @@ class SquareCamera:
     """
     screen_center_y: float = SCREEN_CENTER_Y_GROUND
     ambient: float = 0.25
-    sun_dir: tuple = tuple(SUN_DIR)
     img_size: int = IMG_SIZE
+    sun_dir = SUN_DIR
 
     def canvas(self) -> Canvas:
         return Canvas(self.img_size, self.img_size,
@@ -491,7 +465,6 @@ class HexCamera:
     """
     anchor_y: int | None = None
     ambient: float = 0.25
-    sun_dir: tuple = tuple(HEX_SUN_DIR)
     geom: HexGeom = field(default_factory=HexGeom)
     # World (x, y) drawn at the cell centre and clipped to: the tile of
     # a multi-tile model.  `levels` stacks that many cells, each a
@@ -505,7 +478,8 @@ class HexCamera:
     # The slope the way of this image climbs, as `hex_synth.face_normal`'s
     # face: what climbs with it is lit as the ground there (`_as_ground`).
     slope: tuple | None = None
-    lighting: Lighting | None = LIGHTING
+    lighting = LIGHTING
+    sun_dir = HEX_SUN_DIR
 
     def _ground_y(self) -> float:
         """The row where the ground at `centre` lands."""
@@ -544,8 +518,8 @@ class SpriteCamera:
     size: int = IMG_SIZE
     cx: float = IMG_SIZE / 2
     cy: float = SCREEN_CENTER_Y_GROUND
-    ambient: float = 0.25
-    sun_dir: tuple = tuple(HEX_SUN_DIR)
+    ambient = 0.25
+    sun_dir = HEX_SUN_DIR
 
     def canvas(self) -> Canvas:
         return Canvas(self.size, self.size, lambda p: hex_view(
@@ -957,10 +931,10 @@ def _render_lit(model: Model, quads, camera: HexCamera, plan_keep,
     n = (n / np.sqrt(_dot3(n, n))[:, None]).astype(np.float32)
     p = shown.points().astype(np.float32)
     base = shown.rgb.astype(np.float32)
-    g, shine, reflect, f0, glow = np.array(
-        [(m.gloss, m.shine, m.reflect, m.f0, m.glow)
+    g, shine, reflect, glow = np.array(
+        [(m.gloss, m.shine, m.reflect, m.glow)
          for m in (q[8] or DULL for q in quads)],
-        np.float32).reshape(-1, 5)[quad].T
+        np.float32).reshape(-1, 4)[quad].T
     to_sun = -unit(camera.sun_dir)
     sheen = np.ones(len(y), np.float32)
     for i in np.unique(quad):
@@ -1020,7 +994,7 @@ def _render_lit(model: Model, quads, camera: HexCamera, plan_keep,
     nv = np.clip(_dot3(n, view), 0, 1)
     mirror = 2.0 * nv[:, None] * n - view
     m = 1.0 - nv
-    fresnel = f0 + (1.0 - f0) * (m * m) * (m * m) * m
+    fresnel = F0 + (1.0 - F0) * (m * m) * (m * m) * m
     k = (reflect * fresnel * sky_vis)[:, None]
     base *= sheen[:, None]
     light *= np.float32(_as_ground(camera, amb, n, p)).reshape(-1, 1)

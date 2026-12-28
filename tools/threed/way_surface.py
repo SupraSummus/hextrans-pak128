@@ -448,15 +448,16 @@ class Painted(CrossSection):
         return keep
 
 
-def band_outline(edges, w: float, *, step: float = 0.02):
+def band_outline(edges, w: float):
     """The line `d = w` of the way through `edges` inside the hex,
     for what stands along a band's edge.
 
     Returns `(a, b, out)`, `(n, 2)` arrays: the ends of each straight
     piece and its unit normal pointing away from the way.  The pieces
-    come from marching squares on a grid of `step`, unordered; a wall
+    come from marching squares on a fine grid, unordered; a wall
     built on each one closes up because neighbours share their ends.
     """
+    step = 0.02
     xs = np.arange(-1.0, 1.0 + step / 2, step)
     ys = np.arange(-APOTHEM - step, APOTHEM + 1.5 * step, step)
     gx, gy = np.meshgrid(xs, ys)

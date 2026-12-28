@@ -15,8 +15,8 @@ from PIL import Image
 from . import icons
 from .bespoke import bake_atlas, bake_distinct
 from .building import (
-    NEIGHBOURS, SKY, SQRT3, composite, footprint, ground_cell,
-    layout_frame, layout_tile, layout_turn, render_tiles, tile_centre)
+    SKY, composite, footprint, ground_cell, layout_frame, layout_tile,
+    layout_turn, render_tiles, tile_centre)
 from .dat import OBJ_LINE, edit_dat
 from .hex_synth import HEX_CORNER_XY, HexGeom
 from .panes import pane
@@ -97,12 +97,12 @@ def vault(w, eave, rise, n=10):
              eave + rise * math.sin(math.pi * k / n)) for k in range(n + 1)]
 
 
-def add_beam(model, a, b, w, color, *, up=(0.0, 0.0, 1.0), **kw):
+def add_beam(model, a, b, w, color, **kw):
     """Square beam `w` thick between world points `a` and `b`."""
     a, b = np.asarray(a, float), np.asarray(b, float)
     d = b - a
     d = unit(d)
-    side = np.cross(d, up)
+    side = np.cross(d, (0.0, 0.0, 1.0))
     if math.hypot(*side) < 1e-6:
         side = np.cross(d, (1.0, 0.0, 0.0))
     side = unit(side)
