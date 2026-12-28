@@ -391,6 +391,6 @@ def palace(*, kiosks=True, arch=True, gate=True, lodges=True,
     building(model, kiosks=kiosks, big_dome=big_dome)
     garden_wall(model, arch=arch, gate=gate, lodges=lodges)
     for p, turn in ((-0.69, 0.3), (0.75, 1.0)):
-        palm(model, FR, 0.7, p, 0.6, 0.23, (46, 112, 34), turn=turn, fronds=9,
-             trunk=(128, 90, 58))
+        palm(model, FR, 0.7, p, 0.6, 0.23, (46, 112, 34), turn=turn,
+             fronds=9, tiers=3, trunk=(128, 90, 58))
     return model

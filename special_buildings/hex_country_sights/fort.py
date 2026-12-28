@@ -6,9 +6,9 @@ from functools import partial
 
 from tools.threed.building_kit import ground
 from tools.threed.laid import hipped, masonry, slates
-from tools.threed.plot import gabled, lathe, limb, on_wall
+from tools.threed.plot import coach, gabled, lathe, limb, on_wall
 from tools.threed.props import (
-    along, flat_block, plot_of, rect, ring_solid, shade, wheel)
+    along, flat_block, plot_of, rect, ring_solid, shade)
 from tools.threed.render import Model
 from tools.threed.solids import add_block, add_face, add_post, add_roof
 from tools.threed.textures import sheeting, yard
@@ -233,39 +233,6 @@ def barn(model, fr, p0, p1, roof, front):
           post=POST)
 
 
-def horse(model, fr, s, p, a, colour):
-    f = along(fr, s, p, a)
-    dark = shade(colour, 0.7)
-    add_block(model, f, -0.085, 0.075, -0.028, 0.028, 0.085, 0.15, colour)
-    for d in (-0.072, 0.06):
-        for q in (-0.018, 0.018):
-            limb(model, f, [(d, q, 0.0), (d, q, 0.09)], 0.017, dark)
-    limb(model, f, [(0.065, 0, 0.14), (0.12, 0, 0.22)], 0.036, colour)
-    limb(model, f, [(0.11, 0, 0.215), (0.16, 0, 0.19)], 0.028, colour)
-    limb(model, f, [(-0.085, 0, 0.14), (-0.11, 0, 0.06)], 0.015, dark)
-
-
-def coach(model, fr):
-    """The red stage coach with its cream top, two horses before it."""
-    f = along(fr, -0.2, -0.36, -84)
-    red = (176, 20, 14)
-    for x, r in ((-0.09, 0.058), (0.13, 0.045)):
-        for q in (-0.075, 0.075):
-            wheel(model, f, x, q, r, (150, 130, 100), w=0.014)
-    add_block(model, f, -0.13, 0.17, -0.03, 0.03, 0.055, 0.075, (60, 40, 34))
-    ring_solid(model, f, rect(-0.12, 0.08, -0.05, 0.05), 0.07,
-               rect(-0.15, 0.11, -0.06, 0.06), 0.22, red)
-    for side in ("p", "back p"):
-        on_wall(model, f, side, -0.055 if side == "p" else 0.055,
-                (-0.07, 0.03), 0.055, 0.14, 0.2, (40, 60, 56), 0.004)
-    add_block(model, f, 0.1, 0.17, -0.05, 0.05, 0.1, 0.13, red)
-    ring_solid(model, f, rect(-0.17, 0.13, -0.075, 0.075), 0.22,
-               rect(-0.15, 0.11, -0.055, 0.055), 0.25, (255, 232, 168))
-    limb(model, f, [(0.17, 0, 0.07), (0.5, 0, 0.1)], 0.012, (84, 60, 44))
-    horse(model, f, 0.36, 0.06, 0, (92, 50, 58))
-    horse(model, f, 0.4, -0.07, 0, (66, 46, 38))
-
-
 def fort():
     model = Model()
     fr = PLOT[0]
@@ -286,7 +253,8 @@ def fort():
     mansion(model, fr)
     barn(model, fr, -0.82, -0.29, (132, 138, 126), 0.68)
     barn(model, fr, -0.27, 0.34, (142, 138, 164), 0.74)
-    coach(model, fr)
+    coach(model, along(fr, -0.2, -0.36, -84), (176, 20, 14), (255, 232, 168),
+          horses=((0.36, 0.06, (92, 50, 58)), (0.4, -0.07, (66, 46, 38))))
     # The yard behind the barns: a green stage, a trough, the gallows.
     green = (118, 140, 122)
     add_block(model, fr, 0.62, 1.0, 0.72, 1.02, 0.05, 0.12, green,

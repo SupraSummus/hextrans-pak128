@@ -121,10 +121,10 @@ def pharmacy(model):
     # Two long dormers under one slope each, on both sides.
     for p, turn in ((0.4, 0), (0.92, 0), (0.4, 180), (0.92, 180)):
         f = along(FR, s0 + 0.07 if turn else s1 - 0.07, p, turn)
-        a, b, low, high = -0.16, 0.16, 0.48, 0.595
+        a, b, low, high = -0.18, 0.18, 0.47, 0.64
         inside = f.world(-0.1, 0, low)
         add_block(model, f, -0.02, 0.0, a, b, low, high, CREAM)
-        sashes(model, f, "s", 0.0, (-0.075, 0.075), 0.1, low + 0.03, 0.07,
+        sashes(model, f, "s", 0.0, (-0.085, 0.085), 0.12, low + 0.045, 0.09,
                rows=1, **look)
         back = -0.17
         slope(model, [f.world(0.03, a - 0.02, high),

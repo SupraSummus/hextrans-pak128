@@ -323,10 +323,17 @@ def exhibition(model, fr):
         s0, s1 = min(a[0], b[0]) - 0.004, max(a[0], b[0]) + 0.004
         p0, p1 = min(a[1], b[1]) - 0.004, max(a[1], b[1]) + 0.004
         add_block(model, fr, s0, s1, p0, p1, z + 0.02, z + 0.31, board)
-        wall_quad(model, fr, tuple(np.add(np.multiply(a, 0.8),
-                                          np.multiply(b, 0.2))),
-                  tuple(np.add(np.multiply(a, 0.3), np.multiply(b, 0.7))),
-                  z + 0.12, z + 0.25, 0.012, (110, 140, 140), inward)
+        # Woods under the sky, between lines of writing.
+        for u0, u1, z0, z1, colour in (
+                (0.15, 0.85, 0.1, 0.17, (60, 104, 62)),
+                (0.15, 0.85, 0.17, 0.23, (150, 176, 186)),
+                (0.3, 0.6, 0.13, 0.2, (84, 118, 96)),
+                *((u, u + 0.14, v, v + 0.016, (50, 50, 54))
+                  for v in (0.05, 0.25, 0.28) for u in (0.1, 0.32, 0.6))):
+            wall_quad(model, fr, *(tuple(np.add(np.multiply(a, 1 - u),
+                                                np.multiply(b, u)))
+                                   for u in (u0, u1)),
+                      z + z0, z + z1, 0.012, colour, inward)
     figure(model, viewer(fr, -0.04, 0.04), z, 0.45, (58, 54, 72),
            (72, 98, 156), (170, 130, 110), hair=(50, 40, 40))
 
@@ -405,9 +412,13 @@ def lecturer(model, fr):
 
 
 def lawn_rim(model, fr):
-    """The plinth with a bright strip of grass round a stone middle."""
-    return plinth(model, fr, (96, 156, 40), zones=[
-        (-0.2, 0.2, -0.2, 0.2, (150, 150, 144))])
+    """The plinth with a strip of grass in flower between two kerbs."""
+    kerb, dark = (186, 184, 188), (60, 70, 50)
+    return plinth(model, fr, kerb, zones=[
+        (-w, w, -w, w, look) for w, look in (
+            (0.25, dark), (0.24, flowers((96, 156, 40), (236, 226, 60),
+                                         share=0.08)),
+            (0.185, dark), (0.175, kerb))])
 
 
 def railcar(model, fr):
@@ -418,10 +429,10 @@ def railcar(model, fr):
               [fr.world(a * 0.13, b * 0.13, z + 0.15) for a, b in CORNERS],
               stone, side_shader=speckle_shader(stone))
     z += 0.15
-    add_block(model, fr, -0.17, 0.17, -0.05, 0.05, z, z + 0.025, (60, 44, 38))
-    for z0, z1, c in ((0.025, 0.06, blue), (0.06, 0.085, (34, 36, 80)),
-                      (0.085, 0.115, blue)):
-        add_block(model, fr, -0.16, 0.16, -0.06, 0.06, z + z0, z + z1, c)
+    add_block(model, fr, -0.14, 0.14, -0.04, 0.04, z, z + 0.02, (60, 44, 38))
+    for z0, z1, c in ((0.02, 0.045, blue), (0.045, 0.065, (150, 150, 200)),
+                      (0.065, 0.085, blue)):
+        add_block(model, fr, -0.145, 0.145, -0.045, 0.045, z + z0, z + z1, c)
 
 
 def stupa(model, fr):
@@ -448,14 +459,17 @@ def stupa(model, fr):
 def torch(model, fr):
     """Liberty's hand holding up the torch."""
     olive, red, sand = (108, 108, 46), (160, 62, 52), (168, 156, 116)
-    slate, joint, w = (134, 146, 148), (214, 214, 206), 0.3
+    slate, joint, w, near = (134, 146, 148), (214, 214, 206), 0.3, 0.05
     paved(model, fr, slate, grain=0.4, zones=[
         (-0.27, 0.27, -0.27, 0.27, (146, 128, 140))] + [
-        (min(a * w, a * PLOT), max(a * w, a * PLOT),
-         min(b * w, b * PLOT), max(b * w, b * PLOT),
-         olive if a == b else sand) for a, b in CORNERS], lines=[
-        (*q, 0.02, joint) for v in (-w, w)
-        for q in ((v, -PLOT, v, PLOT), (-PLOT, v, PLOT, v))])
+        (min(a * c, a * PLOT), max(a * c, a * PLOT),
+         min(b * c, b * PLOT), max(b * c, b * PLOT), look)
+        for a, b in CORNERS
+        for c, look in ([(w, olive)] if a == b else [(near, sand)])], lines=[
+        (*q, 0.02, joint) for a, b in CORNERS
+        for c in [w if a == b else near]
+        for q in ((a * c, b * c, a * c, b * PLOT),
+                  (a * c, b * c, a * PLOT, b * c))])
     for d in (-1, 1):
         s, p = plan(0, -20 * d)
         wreath(model, fr, s, p, 0.14, 0.19, flowers(sand, red, share=0.6))
