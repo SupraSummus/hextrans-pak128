@@ -10,11 +10,12 @@ from __future__ import annotations
 
 import math
 from dataclasses import dataclass
+from functools import partial
 
 import numpy as np
 
 from tools.threed.building_kit import add_beam
-from tools.threed.laid import blocks
+from tools.threed.laid import masonry
 from tools.threed.plot import (
     APOTHEM, HEX_RING, PLOT, SQUARE_RING, edges, guard, limb, shrunk)
 from tools.threed.props import lifted, shade
@@ -28,6 +29,9 @@ LAMP = LAMP_YELLOW
 STONE, COPING = (178, 173, 158), (188, 186, 168)
 RAIL = (112, 108, 116)
 IRON = (34, 32, 34)
+
+# Long slabs of concrete in level courses.
+slabs = partial(masonry, wide=20, high=4, vary=0.08, joint=0.85)
 
 
 @dataclass(frozen=True)
@@ -85,7 +89,7 @@ def quay(model, fr: Frame, shore: Shore, deck, *, wall=-0.02,
                          fr.world(*b, shore.foot(b[1])),
                          fr.world(*b, shore.step), fr.world(*a, shore.step)],
                  STONE, outward=fr.world(0, 0, 0),
-                 shader=blocks(f, STONE))
+                 shader=slabs(f, STONE))
     top = [fr.world(s, p, shore.step) for s, p in shore.ring]
     floor = yard(fr, deck, **paint)
     for k in range(1, len(top) - 1, 2):

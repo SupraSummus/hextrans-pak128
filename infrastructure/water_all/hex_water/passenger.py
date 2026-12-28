@@ -68,8 +68,8 @@ def hut(model, fr: Frame, s):
     vaulted(model, f, -half - 0.01, half + 0.01, -a - 0.012, a + 0.012, eave - 0.003,
             0.07, None, TIN, z0=eave - 0.003, n=8,
             wall_colour=shade(TIN, 0.6),
-            tiles=lambda g, c: tin(g, c, RUST, pitch=0.05,
-                                   share=0.62))
+            tiles=lambda g, c: tin(g, c, RUST, pitch=0.05, share=0.55,
+                                   across=True, narrow=6))
     on_wall(model, f, "s", half, (0.0,), 2 * a, 0.0, eave, (214, 214, 218))
     on_wall(model, f, "back s", -half, (0.0,), a * 1.4, 0.0, 0.15,
             (44, 38, 36))
