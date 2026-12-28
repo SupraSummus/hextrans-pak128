@@ -678,7 +678,7 @@ high = 3
 roof = {kind = "mansard", high = 4, eaves = 0}
 
 [RES_03_39.water]
-laid = "water"
+laid = "pool"
 at = [4.5, 2]
 wide = 52
 deep = 56

@@ -743,7 +743,7 @@ at = [25, -20]
 wide = 9
 high = 1
 deck = [90, 185, 210]
-laid = "water"
+laid = "pool"
 on = "terrace_fifth"
 
 [RES_10_45.lounger]

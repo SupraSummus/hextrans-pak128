@@ -653,7 +653,7 @@ wide = 36
 high = 1
 paint = "slabs"
 deck = "pond"
-laid = "water"
+laid = "pool"
 
 [RES_01_26.fountain]
 kind = "turned"

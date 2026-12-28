@@ -9,7 +9,7 @@ cypress = {at = [[25.5, -6], [28, -14]], high = 20}
 flue = {at = [[-4, -12], [-4, -11]], high = 26, paint = "post", wide = 1, on = "house"}
 kerb = {round = true, at = [[13, 22], [18, 18], [22, 13]], wide = 20, high = 1, paint = "white", deck = "white"}
 bank = {like = "kerb", wide = 17.5, high = 1.3, paint = "sprout", deck = "sprout"}
-pond = {like = "kerb", wide = 12, high = 1.6, paint = "dark_rust", deck = "navy", laid = "water"}
+pond = {like = "kerb", wide = 12, high = 1.6, paint = "dark_rust", deck = "navy", laid = "pool"}
 tails = {kind = "panel", at = [16, -12], wide = 1.5, deep = 0.6, foot = 28, high = 3, paint = "black"}
 sign = {side = "right", text = "LFS", at = [11.5, -7], low = 11, wide = 15, high = 6, paint = "red"}
 tails_right = {like = "tails", at = [32, -12], foot = 23}

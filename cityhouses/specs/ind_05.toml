@@ -777,7 +777,6 @@ at = [2, 0]
 foot = 4
 wide = 52
 paint = "plate"
-seams = 16
 seam = "seam"
 
 [IND_05_19.belt]
