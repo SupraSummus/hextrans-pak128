@@ -141,7 +141,6 @@ def firestation():
         rgb, keep = timber(wx, wy, sx, sy, wz)
         up, _ = plaster(wx, wy, sx, sy, wz)
         return np.where((wz > 0.27)[:, None], up, rgb), keep
-    walls.wants_z = True
     plaster = render_coat(fr, green)
 
     # The engine hall, its roof rising to the three doors.

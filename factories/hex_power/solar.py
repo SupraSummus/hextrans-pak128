@@ -41,7 +41,7 @@ def trough(model, s0, s1, p, colour, z=0.167):
     def panes(colour):
         colour = np.array(colour, float)
 
-        def shader(wx, wy, sx, sy):
+        def shader(wx, wy, sx, sy, wz):
             s, _ = FR.local(wx, wy)
             t = ((s - s0) / (s1 - s0) * 3 + 0.5) % 1 - 0.5
             rgb = np.where((abs(t) < 0.07)[:, None], JOINT, colour)
@@ -234,7 +234,6 @@ def barrel(z, r, base):
         k = 1.16 - 0.42 * np.clip((up - 0.3) / 0.7, 0, 1) \
             + 0.12 * (cloud(wx, wy, 0.07) - 0.5)
         return base * k[:, None], np.ones(len(wx), bool)
-    shader.wants_z = True
     return shader
 
 

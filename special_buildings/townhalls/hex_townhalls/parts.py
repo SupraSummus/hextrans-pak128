@@ -65,7 +65,6 @@ def coat(top):
         low = wz < PLINTH
         rgb[low] = lower(wx, wy, sx, sy, wz)[0][low]
         return rgb, keep
-    shader.wants_z = True
     return shader
 
 

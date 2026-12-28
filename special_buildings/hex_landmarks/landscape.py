@@ -166,7 +166,7 @@ def checked(base):
     """Small tiles, every other one lighter."""
     base = np.array(base, float)
 
-    def shader(wx, wy, sx, sy):
+    def shader(wx, wy, sx, sy, wz):
         k = np.where((sx + sy // 2) % 3 < 1, 1.25, 0.92)
         return base * k[:, None], np.ones(len(wx), bool)
     return shader
@@ -581,7 +581,6 @@ def tv_tower_1(model, fr):
         """A lip of shadow under every ring of the shaft."""
         k = np.where(wz / 0.11 % 1.0 < 0.3, 0.91, 1.0)
         return base * k[:, None], np.ones(len(wx), bool)
-    cast.wants_z = True
     lathe(model, f, 0.0, 0.0, [
         (0.0, 0.235, concrete), (3.739, 0.125, concrete)], n=28,
         side_shader=cast)
@@ -721,7 +720,6 @@ def radar(model, fr):
         up = np.clip((wz - c[2]) / 0.5, 0, 1)
         k = 0.88 - 0.62 * up
         return pale * k[:, None], np.ones(len(wx), bool)
-    bowl.wants_z = True
     dish(model, c, n, 0.57, 0.18, (252, 252, 284), shader=bowl)
     hub, rust = tuple(c + 0.36 * n), (58, 32, 30)
     u = unit(np.cross((0.0, 0.0, 1.0), n))
@@ -779,7 +777,7 @@ def futuristic(model, fr):
 
     glass, lit = (np.array(c, float) for c in ((40, 48, 46), WINDOW))
 
-    def panes(wx, wy, sx, sy):
+    def panes(wx, wy, sx, sy, wz):
         s, p = f.local(wx, wy)
         m = np.arctan2(p, s) / (2 * math.pi) * 44 % 1.0 < 0.5
         return np.where(m[:, None], lit, glass), np.ones(len(wx), bool)
@@ -818,7 +816,7 @@ def windmill(model, fr):
     cloth, lath = np.array((330, 318, 280), float), \
         np.array((236, 206, 172), float)
 
-    def lattice(wx, wy, sx, sy):
+    def lattice(wx, wy, sx, sy, wz):
         """Worn canvas behind laths, dark holes where two of them cross."""
         rgb = np.where((sx % 3 == 0)[:, None], lath, cloth)
         holes = (sx % 2 == 0) & (sy % 2 == 0)

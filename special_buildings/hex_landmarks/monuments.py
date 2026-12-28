@@ -277,7 +277,7 @@ def apple(model, fr):
     skin, blush = np.array((150, 22, 14), float), np.array((255, 104, 50),
                                                            float)
 
-    def peel(wx, wy, sx, sy):
+    def peel(wx, wy, sx, sy, wz):
         """Redder to the right, streaked."""
         s, p = f.local(wx, wy)
         t = np.clip(0.55 - 3.4 * p + 0.3 * hash_noise01(

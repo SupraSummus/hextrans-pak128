@@ -67,7 +67,7 @@ def solar_panel(model, fr, s, p):
     w, back, low, high = 0.31, 0.2, 0.03, 0.22
     cells = (30, 116, 168)
 
-    def paint(wx, wy, sx, sy):
+    def paint(wx, wy, sx, sy, wz):
         a, b = fr.local(wx, wy)
         rgb = np.repeat(np.array(cells, float)[None], len(a), 0)
         seam = (((a - s) / 0.052) % 1.0 < 0.16) \

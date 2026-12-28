@@ -48,7 +48,6 @@ def plaster(wx, wy, sx, sy, wz):
     return rgb, np.ones(len(wx), bool)
 
 
-plaster.wants_z = True
 
 
 def sheen(z0, h, colour):
@@ -62,7 +61,6 @@ def sheen(z0, h, colour):
     def shader(wx, wy, sx, sy, wz):
         t = np.clip((wz - z0) / h, 0, 1)[:, None]
         return low + (high - low) * t, np.ones(len(wx), bool)
-    shader.wants_z = True
     return shader
 
 
@@ -166,7 +164,6 @@ def shaft(c, light):
         rgb = c * (1 - k) + light * k
         rgb[(wz % PITCH) < 0.01] *= 0.9
         return rgb, np.ones(len(wx), bool)
-    shader.wants_z = True
     return shader
 
 
@@ -361,7 +358,7 @@ def penthouse(model, z):
     corners = [(S0, P0), (S1, P0), (S1, p1), (S0, p1)]
     roof = [FR.world(s, p, low if p == P0 else high) for s, p in corners]
 
-    def panels(wx, wy, sx, sy):
+    def panels(wx, wy, sx, sy, wz):
         s, p = FR.local(wx, wy)
         t = np.clip((s - S0) / (S1 - S0), 0, 1)[:, None]
         rgb = (1 - t) * np.array((10, 66, 120.0)) + t * np.array(
@@ -422,7 +419,7 @@ def terrace(model, z, p1):
     # A glazed slope at either end, a white wall under its outer edge.
     top = z + 0.46
     for lo, hi, wall in ((b, S1, S1), (S0, a, S0)):
-        def glazed(wx, wy, sx, sy, lo=lo):
+        def glazed(wx, wy, sx, sy, wz, lo=lo):
             s, p = FR.local(wx, wy)
             t = cloud(s * 2, p, 0.12)[:, None]
             rgb = (1 - t) * np.array((132, 108, 106.0)) + t * np.array(

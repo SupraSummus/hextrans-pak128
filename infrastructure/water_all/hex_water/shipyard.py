@@ -14,7 +14,7 @@ from tools.threed.render import LIT
 from tools.threed.solids import (
     Frame, add_block, add_face, add_frustum, add_solid)
 from tools.threed.special_colours import WINDOW
-from tools.threed.textures import _all, _z, _cells, render_coat, weathered, yard
+from tools.threed.textures import _all, _cells, render_coat, weathered, yard
 
 from .quay import LAMP, lattice
 
@@ -48,7 +48,7 @@ def curtain(fr: Frame):
         k = 0.68 + 0.5 * _cells(t, t * 0 + 5) + 0.14 * _cells(t, wz / 0.05)
         k = np.where(t % 1.0 < 0.25, k * 0.72, k)
         return _all(base * k[:, None])
-    return _z(shader)
+    return shader
 
 
 def hall(model, fr: Frame):

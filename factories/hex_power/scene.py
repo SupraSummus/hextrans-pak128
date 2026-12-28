@@ -393,7 +393,7 @@ def ruts(points, colour, *, gauge=0.055, w=0.09):
     their crumbs the ground shows."""
     base = np.array(colour, float)
 
-    def shader(wx, wy, sx, sy):
+    def shader(wx, wy, sx, sy, wz):
         s, p = FR.local(wx, wy)
         off = np.full(len(wx), 9.0)
         for (s0, p0), (s1, p1) in zip(points, points[1:]):
@@ -437,7 +437,6 @@ def gleaming(colour, profile):
         s, _ = FR.local(wx, wy)
         k = np.interp(wz, heights, shares) * (1 - 0.05 * (s % 0.045 < 0.015))
         return np.array(colour, float) * k[:, None], np.ones(len(wx), bool)
-    shader.wants_z = True
     return shader
 
 
@@ -886,7 +885,6 @@ def collector(model, fr, s, p, tiles, r, z, look, focus, head, back, legs,
             v = (np.stack([wx, wy, wz], axis=1) - c) / r
             rgb, there = look(v @ side, v @ up)
             return rgb if front else np.full_like(rgb, back), there
-        shade_at.wants_z = True
         return shade_at
     front = {"shader": shader(True), "material": GLASS}
     rear = {"shader": shader(False)}

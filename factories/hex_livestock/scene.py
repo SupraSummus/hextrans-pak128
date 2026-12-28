@@ -61,7 +61,7 @@ def pond_shader():
         return np.array(a, float) * (1 - k[:, None]) \
             + np.array(b, float) * k[:, None]
 
-    def shader(wx, wy, sx, sy):
+    def shader(wx, wy, sx, sy, wz):
         s, p = PONDS.local(wx, wy)
         n = hash_noise01(sx.astype(np.uint32), sy.astype(np.uint32))
         off = depth(SHORE, s, p)

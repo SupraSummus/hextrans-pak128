@@ -35,7 +35,7 @@ def boards(fr: Frame):
     tones = np.array([(110, 116, 100), (146, 152, 134), (172, 178, 162),
                       (198, 206, 188), (234, 240, 228)], float)
 
-    def shader(wx, wy, sx, sy):
+    def shader(wx, wy, sx, sy, wz):
         s, p = fr.local(wx, wy)
         n = _cells(s / 0.0155, p / 0.0155)
         return tones[(n * 4.99).astype(int)], np.ones(len(wx), bool)

@@ -123,7 +123,6 @@ class Side:
             rgb[:] = 0
             rgb[hole] = glass
             return rgb, np.ones(len(u), bool)
-        shader.wants_z = True
         return shader
 
     def wall(self, end: int, at, u0, u1, h0, h1, colour, frames=(), zones=()):
@@ -186,7 +185,6 @@ class Side:
             u, up = (s if end else m * p) / PX, wz / UP - h
             return np.tile(colour, (len(u), 1)), \
                 (u / 2.5 % 1 < 0.45) | (up > RAIL - 0.9)
-        shader.wants_z = True
 
         def pt(u, h):
             return self.at(at, u, h) if end else self.at(u, at, h)
@@ -261,7 +259,7 @@ def tiled(side: Side, colour):
     """Slabs on a flat roof."""
     colour, local = np.array(colour, float), side.fr.local
 
-    def shader(wx, wy, sx, sy):
+    def shader(wx, wy, sx, sy, wz):
         s, p = local(wx, wy)
         row = np.floor(s / PX / 3)
         u = p / PX / 5 + 0.5 * (row % 2)
@@ -274,7 +272,7 @@ def ribbed(side: Side, colour):
     """Sheets of tin, stained, their ribs down the slope."""
     colour, local = np.array(colour, float), side.fr.local
 
-    def shader(wx, wy, sx, sy):
+    def shader(wx, wy, sx, sy, wz):
         s, p = local(wx, wy)
         k = np.where(p / PX / 6 % 1 < 0.4, 0.94, 1.03) \
             * (0.88 + 0.24 * cloud(4 * p, s, 0.5))

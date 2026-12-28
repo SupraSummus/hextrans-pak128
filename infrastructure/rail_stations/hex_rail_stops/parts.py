@@ -124,7 +124,7 @@ def boards(f: Frame, base, *, pitch=0.05):
     """Upright planks of three tones."""
     base = np.array(base, float)
 
-    def shader(wx, wy, sx, sy):
+    def shader(wx, wy, sx, sy, wz):
         k = 0.88 + 0.12 * (np.floor(f.local(wx, wy)[0] / pitch) % 3)
         return base * k[:, None], np.ones(len(wx), bool)
     return shader

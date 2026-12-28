@@ -51,7 +51,7 @@ STUMPS = ((-1.1, -1.71), (-1.41, -1.4), (-0.8, -1.72), (-1.72, -1.09),
 GREEN, DEEP, RUSSET = (40, 80, 22), (28, 62, 12), (112, 108, 6)
 
 
-def track(wx, wy, sx, sy):
+def track(wx, wy, sx, sy, wz):
     """The rutted earth of the track; grass elsewhere."""
     s, p = WOOD.local(wx, wy)
     n = grain(sx, sy)

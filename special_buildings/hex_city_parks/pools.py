@@ -29,22 +29,22 @@ def pools(fr: Frame, ground, colour, outlines, *, bank=(120, 128, 84),
     wet = water(fr, colour)
     bank, ice = np.array(bank, float), np.array((206, 216, 240), float)
 
-    def shader(wx, wy, sx, sy):
-        rgb, keep = ground(wx, wy, sx, sy)
+    def shader(wx, wy, sx, sy, wz):
+        rgb, keep = ground(wx, wy, sx, sy, wz)
         s, p = fr.local(wx, wy)
         deep = np.max([shore(s, p, o) for o in outlines], axis=0)
         rgb[deep > -rim] = bank
         on = deep > 0
-        rgb[on] = wet(wx, wy, sx, sy)[0][on]
+        rgb[on] = wet(wx, wy, sx, sy, wz)[0][on]
         return rgb, keep
 
-    def frozen(wx, wy, sx, sy):
-        rgb, keep = ground.winter(wx, wy, sx, sy)
+    def frozen(wx, wy, sx, sy, wz):
+        rgb, keep = ground.winter(wx, wy, sx, sy, wz)
         s, p = fr.local(wx, wy)
         on = np.max([shore(s, p, o) for o in outlines], axis=0) > 0
         marks = np.abs(cloud(s, p, 0.3, 5) - 0.5) % 0.12 < 0.02
         rgb[on] = (ice * np.where(marks, 0.86, 1.0)[:, None])[on]
         return rgb, keep
-    thawed(ground, lambda wx, wy, sx, sy: _cells(sx, sy) < 0.12)
+    thawed(ground, lambda wx, wy, sx, sy, wz: _cells(sx, sy) < 0.12)
     shader.winter = frozen
     return shader

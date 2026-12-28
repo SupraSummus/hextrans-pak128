@@ -66,7 +66,7 @@ def draped(fr, across):
     `s` or the `p` of the frame."""
     base = np.array(ROOF, float)
 
-    def shader(wx, wy, sx, sy):
+    def shader(wx, wy, sx, sy, wz):
         t = fr.local(wx, wy)[0 if across == "s" else 1] / 0.3
         fold = t - np.floor(t)
         k = 0.88 + 0.24 * np.abs(2 * fold - 1)

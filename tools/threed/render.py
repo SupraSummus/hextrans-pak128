@@ -220,6 +220,18 @@ def plan_turn(angle: float, pivot, to):
     return turn
 
 
+def recast(shader, change):
+    """What `change` makes of a shader, and of what it turns into in
+    `winter`."""
+    if shader is None:
+        return None
+    out = change(shader)
+    if hasattr(shader, "winter"):
+        out.winter = out if shader.winter is shader \
+            else recast(shader.winter, change)
+    return out
+
+
 GROUND = "ground"
 
 
@@ -255,16 +267,14 @@ class Model:
         ballast convention — see cell 1.5 of `rail_060_tracks.png`).
 
         `shader`, when given, replaces `color`: it is called with the
-        plan-view world position `(wx, wy)` and the cell pixel `(sx,
-        sy)` of every covered pixel (1-D arrays) and returns `(rgb,
-        keep)` — an `(n, 3)` float colour before lighting and a bool
-        mask of the pixels to draw.  One call gets the pixels of all the
-        quads that share the shader, so it must colour each by itself,
-        and is quick only if many quads do share it.  Flat painted
-        surfaces (road bands, markings) use it instead of one slab per
-        band.  A shader with a true `wants_z` attribute also gets the
-        world height `wz` as a fifth argument, for patterns on walls
-        (windows).
+        plan-view world position `(wx, wy)`, the cell pixel `(sx, sy)`
+        and the world height `wz` of every covered pixel (1-D arrays)
+        and returns `(rgb, keep)` — an `(n, 3)` float colour before
+        lighting and a bool mask of the pixels to draw.  One call gets
+        the pixels of all the quads that share the shader, so it must
+        colour each by itself, and is quick only if many quads do share
+        it.  Flat painted surfaces (road bands, markings) use it instead
+        of one slab per band.
 
         `material` and `normals` (one per point, for a facet of a curved
         surface) are read by `Lighting` only; flat shading ignores them,
@@ -289,25 +299,19 @@ class Model:
         """This model with its points moved by `there` and its normals by
         `spin`.  Shaders see the points where `back` takes them, those of
         the model as it was."""
-        seen = {None: None}
-
         def unmoved(shader):
-            # One for each shader, not for each quad: see `add_quad`.
-            if shader in seen:
-                return seen[shader]
-
-            def at(wx, wy, sx, sy, wz=0.0):
+            def at(wx, wy, sx, sy, wz):
                 x, y, z = back((wx, wy, wz))
-                return shader(x, y, sx, sy, *(z,) * at.wants_z)
-            seen[shader] = at
-            at.wants_z = getattr(shader, "wants_z", False)
-            if hasattr(shader, "winter"):
-                at.winter = unmoved(shader.winter)
+                return shader(x, y, sx, sy, z)
             return at
+
+        # One for each shader, not for each quad: see `add_quad`.
+        seen = {shader: recast(shader, unmoved)
+                for shader in {q[7] for q in self.quads}}
 
         out = Model()
         out.verts = [there(v) for v in self.verts]
-        out.quads = [(*q[:7], unmoved(q[7]), q[8],
+        out.quads = [(*q[:7], seen[q[7]], q[8],
                       None if q[9] is None else [spin(n) for n in q[9]])
                      for q in self.quads]
         return out
@@ -623,9 +627,7 @@ class _Samples:
                     continue
                 on = np.flatnonzero(shader[quad] == i)
                 x, y, z = points[on].T
-                rgb[at[on]], drawn = draw(
-                    x, y, px[on], py[on],
-                    *(z,) * getattr(draw, "wants_z", False))
+                rgb[at[on]], drawn = draw(x, y, px[on], py[on], z)
                 keep[on] &= drawn
             at = self.raster.refuse(at[~keep])
         at = self.raster.shown()
@@ -755,8 +757,7 @@ def _by_holes(model: Model) -> tuple[list, list]:
         p = points[own].reshape(-1, 3) + ASIDE
         sx, sy, _ = np.floor(world_to_screen_hex(p, HexGeom())
                              ).astype(int).T
-        _, drawn = shader(p[:, 0], p[:, 1], sx, sy, *(p[:, 2],) * getattr(
-            shader, "wants_z", False))
+        _, drawn = shader(p[:, 0], p[:, 1], sx, sy, p[:, 2])
         full[own] &= np.reshape(drawn, (-1, 25)).all(1)
     return list(quads[full]), list(quads[~full])
 

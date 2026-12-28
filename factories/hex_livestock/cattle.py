@@ -52,7 +52,7 @@ HERD = ((-159, -4, 1), (-207, -24, 0), (-167, -22, 1), (-134, -34, 1),
         (-1, -59, 1))
 
 
-def tarmac(wx, wy, sx, sy):
+def tarmac(wx, wy, sx, sy, wz):
     """The yard and the trodden path; the engine's grass elsewhere."""
     s, p = FARM.local(wx, wy)
     n = hash_noise01(sx.astype(np.uint32), sy.astype(np.uint32))
@@ -149,7 +149,7 @@ def farmhouse(model):
 def thatch(fr, colour):
     base = np.array(colour, float)
 
-    def shader(wx, wy, sx, sy):
+    def shader(wx, wy, sx, sy, wz):
         s, p = fr.local(wx, wy)
         n = hash_noise01(sx.astype(np.uint32), sy.astype(np.uint32))
         low = np.clip((np.abs(p) - 0.3) / 0.12, 0, 1)

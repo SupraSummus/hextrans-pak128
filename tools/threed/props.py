@@ -181,7 +181,6 @@ def ribbed(fr: Frame, base, *, pitch=0.054, dark=0.84, stain=None):
         k = np.where((p / pitch) % 1.0 < 0.4, dark, 1.0)
         rgb, keep = skin(wx, wy, *at)
         return rgb * k[:, None], keep
-    shader.wants_z = True
     return shader
 
 

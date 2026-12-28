@@ -52,21 +52,21 @@ def turf(fr, box, lines, ground, *, pitch, worn=()):
     chalk = yard(fr, (0, 0, 0), lines=lines, blotch=0, grain=0)
     mud = np.array((92, 74, 36), float)
 
-    def shader(wx, wy, sx, sy):
-        rgb, keep = ground(wx, wy, sx, sy)
+    def shader(wx, wy, sx, sy, wz):
+        rgb, keep = ground(wx, wy, sx, sy, wz)
         s, p = fr.local(wx, wy)
         on = (s > s0) & (s < s1) & (p > p0) & (p < p1)
-        rgb[on] = mown(wx, wy, sx, sy)[0][on]
+        rgb[on] = mown(wx, wy, sx, sy, wz)[0][on]
         for a, b, rs, rp in worn:
             t = np.clip(1 - ((s - a) / rs) ** 2 - ((p - b) / rp) ** 2, 0, 0.36)
             t = t[:, None]
             rgb = rgb * (1 - t) + mud * t
-        over = chalk(wx, wy, sx, sy)[0]
+        over = chalk(wx, wy, sx, sy, wz)[0]
         on = over.sum(1) > 1
         rgb[on] = over[on]
         return rgb, keep
 
-    def tufts(wx, wy, sx, sy):
+    def tufts(wx, wy, sx, sy, wz):
         s, p = fr.local(wx, wy)
         return (s > s0) & (s < s1) & (p > p0) & (p < p1) \
             & (_cells(sx, sy) < 0.12)

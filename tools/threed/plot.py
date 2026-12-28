@@ -337,7 +337,6 @@ def polished(centre, r, base):
         k = k * (0.94 + 0.12 * hash_noise01(sx.astype(np.uint32),
                                             sy.astype(np.uint32)))
         return base * k[:, None], np.ones(len(wx), bool)
-    shader.wants_z = True
     return shader
 
 
@@ -430,7 +429,6 @@ def palings(model, fr: Frame, points, z0, z1, colour, *, pitch=0.058, w=0.45,
             for r in rails:
                 keep |= np.abs(z - r) < 0.02 / (z1 - z0)
             return np.repeat(base[None], len(wx), 0), keep
-        bars.wants_z = True
         face = [fr.world(*q, z) for q, z in
                 (((a, b), z0), ((c, d), z0), ((c, d), z1), ((a, b), z1))]
         for side in (-1, 1):

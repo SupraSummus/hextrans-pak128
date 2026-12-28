@@ -12,7 +12,7 @@ from tools.threed.plot import guard, limb, on_wall
 from tools.threed.props import lifted, shade
 from tools.threed.render import LIT
 from tools.threed.solids import Frame, add_block, add_face, add_frustum
-from tools.threed.textures import _all, _z, cloud, weathered
+from tools.threed.textures import _all, cloud, weathered
 
 from .quay import IRON, LAMP, Shore, lamp, quay
 
@@ -46,7 +46,7 @@ def ringed(fr: Frame, base, line, *, pitch, slant=0.0, stain=None):
                             - (row / 2) % 1.0) < 0.035
         rgb[joint] = line
         return _all(rgb)
-    return _z(shader)
+    return shader
 
 
 def dock(model, fr: Frame, shore: Shore):

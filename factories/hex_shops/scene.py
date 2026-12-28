@@ -62,8 +62,8 @@ def pebbled(paving, *beds):
     """`paving`, a shader, with pebbles on the plan rectangles `beds`."""
     stones = np.array(PEBBLES, float)
 
-    def shader(wx, wy, sx, sy):
-        rgb, keep = paving(wx, wy, sx, sy)
+    def shader(wx, wy, sx, sy, wz):
+        rgb, keep = paving(wx, wy, sx, sy, wz)
         s, p = FR.local(wx, wy)
         on = np.zeros(len(wx), bool)
         for s0, s1, p0, p1 in beds:

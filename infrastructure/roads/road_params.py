@@ -98,12 +98,12 @@ class Strewn:
         and its shadow to the north-east."""
         x, y = at
 
-        def lost(wx, wy, sx, sy):
+        def lost(wx, wy, sx, sy, wz):
             return np.repeat(np.array([colour], float), len(wx), 0), \
                 np.ones(len(wx), bool)
         lost.winter = None
 
-        def shadow(wx, wy, sx, sy):
+        def shadow(wx, wy, sx, sy, wz):
             return np.repeat(np.array([[116, 84, 62]], float), len(wx), 0), \
                 np.hypot(wx - x, wy - y) < 3 * r
         shadow.winter = None

@@ -84,15 +84,15 @@ def grain_mill() -> tuple[Model, tuple]:
     pebbles = gravelled(MILL_PLOT, 0.02, [(0.86, 1.86, -0.42, -0.03)])
     lawn = yard(fr, (104, 122, 48), blotch=0.4, grain=0.3)
 
-    def trodden(wx, wy, sx, sy):
-        rgb, keep = pebbles(wx, wy, sx, sy)
+    def trodden(wx, wy, sx, sy, wz):
+        rgb, keep = pebbles(wx, wy, sx, sy, wz)
         s, p = fr.local(wx, wy)
         near = np.minimum(np.hypot(s - 1.6, (p - 0.4) * 1.3),
                           np.hypot(s + 1.62, (p - 0.4) * 1.1))
         r = 0.32 * (0.85 + 0.3 * cloud(s, p, 0.2))
         rgb[near < r] = (66, 60, 44)
         bed = near < r - 0.02
-        rgb[bed] = lawn(wx, wy, sx, sy)[0][bed]
+        rgb[bed] = lawn(wx, wy, sx, sy, wz)[0][bed]
         return rgb, keep
     ground(model, MILL_PLOT, trodden)
 
@@ -166,7 +166,7 @@ def grain_mill() -> tuple[Model, tuple]:
 
 def grille(fr: Frame):
     """The grille of a cooler, dark slots both ways."""
-    def shader(wx, wy, sx, sy):
+    def shader(wx, wy, sx, sy, wz):
         s, p = fr.local(wx, wy)
         slot = (s / 0.04 % 1.0 < 0.5) & (p / 0.045 % 1.0 < 0.6)
         rgb = np.full((len(wx), 3), 140.0)

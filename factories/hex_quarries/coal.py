@@ -91,7 +91,7 @@ def workings(wx, wy, sx, sy, wz):
     return rgb * (0.86 + 0.28 * n)[:, None], np.ones(len(s), bool)
 
 
-def lumps(wx, wy, sx, sy):
+def lumps(wx, wy, sx, sy, wz):
     """Black coal glinting."""
     n = grain(sx, sy)
     b = cloud(wx, wy, 0.1, 2)

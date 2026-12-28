@@ -59,7 +59,6 @@ def tracery(coat, light, *, pitch=0.12, z0=0.0, h=0.22):
             on |= np.abs(u % 1.0 - 0.5) < 0.13
         rgb[on] = light * (0.94 + 0.1 * cloud(s, wz, 0.03))[on][:, None]
         return rgb, keep
-    shader.wants_z = True
     return shader
 
 
@@ -234,7 +233,7 @@ def terrace(model, flagpole):
              0.06, (20, 140, 40))
 
 
-def masonry_top(wx, wy, sx, sy):
+def masonry_top(wx, wy, sx, sy, wz):
     """The grating of the cooling plant."""
     s, p = FR.local(wx, wy)
     dark = ((s / 0.032) % 1.0 < 0.45) | ((p / 0.032) % 1.0 < 0.45)

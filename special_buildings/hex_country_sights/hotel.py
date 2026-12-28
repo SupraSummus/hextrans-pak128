@@ -9,7 +9,7 @@ import numpy as np
 
 from tools.threed.building_kit import wall_quad
 from tools.threed.drawn import area, drawn
-from tools.threed.laid import pitched, slates
+from tools.threed.laid import slates
 from tools.threed.panes import SomeLit
 from tools.threed.plot import cobbled, lathe, limb, on_wall
 from tools.threed.props import along, fir, plot_of, rect, shade, shrub
@@ -40,7 +40,7 @@ def thawing(coat):
         rgb, keep = coat(wx, wy, *at)
         k = np.clip(3 * cloud(wx, wy, 0.45, 5) - 1.2, 0, 1)[:, None]
         return rgb * (1 - k * np.array((0.42, 0.26, 0.0))), keep
-    return pitched(shader)
+    return shader
 
 
 def slab(model, f, pts, colour, thick=0.022):

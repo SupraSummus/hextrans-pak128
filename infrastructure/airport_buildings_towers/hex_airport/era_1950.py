@@ -11,7 +11,7 @@ from tools.threed.laid import gravel, slates
 from tools.threed.plot import edges, limb, on_wall
 from tools.threed.props import along, chamfered, rect, ring_solid, wheel
 from tools.threed.solids import Frame, add_block, add_face, add_roof
-from tools.threed.textures import _all, _grain, _z, sheeting
+from tools.threed.textures import _all, _grain, sheeting
 
 from .aerials import dish
 from .parts import (
@@ -34,7 +34,7 @@ def chequer(fr: Frame, pitch=0.045):
     def shader(wx, wy, sx, sy, wz):
         s, p = fr.local(wx, wy)
         return _all(row[np.floor((s + p) / pitch).astype(int) % len(row)])
-    return _z(shader)
+    return shader
 
 
 def speckled(fr: Frame):
@@ -42,7 +42,7 @@ def speckled(fr: Frame):
     def shader(wx, wy, sx, sy, wz):
         k = np.stack([_grain(sx + d, sy + 3 * d) for d in (0, 7, 13)], 1)
         return _all(np.array(STONE, float) * (0.92 + 0.16 * k))
-    return _z(shader)
+    return shader
 
 
 def course(model, fr: Frame, ring, z0, z1, *, e):
@@ -331,7 +331,7 @@ def tug(model, f: Frame):
                + np.floor(p / 0.028)) % 2 == 0
         return _all(np.where(odd[:, None], yellow, BLACK).astype(float))
     add_block(model, f, -0.2, 0.2, -0.045, 0.045, 0.05, 0.13, yellow,
-              side_shader=_z(shader), top_shader=_z(shader))
+              side_shader=shader, top_shader=shader)
     add_block(model, f, -0.04, 0.05, -0.04, 0.04, 0.11, 0.15, (196, 92, 50))
 
 
@@ -345,7 +345,7 @@ def van(model, f: Frame):
     ring_solid(model, f, plan, 0.13, chamfered(-0.18, 0.2, 0.08, 0.02),
                0.165, (72, 76, 82))
 
-    def shader(wx, wy, sx, sy):
+    def shader(wx, wy, sx, sy, wz):
         s, p = f.local(wx, wy)
         odd = (np.floor(s / 0.036) + np.floor(p / 0.036)) % 2 == 0
         return _all(np.where(odd[:, None], (232, 24, 24),

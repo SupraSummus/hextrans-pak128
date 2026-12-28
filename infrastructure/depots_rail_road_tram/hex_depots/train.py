@@ -149,8 +149,8 @@ def ribbed(fr: Frame):
     of one shade."""
     sheets = seams(side(fr, RIGHT), SHEET, pitch=0.052)
 
-    def shader(wx, wy, sx, sy):
-        rgb, keep = sheets(wx, wy, sx, sy)
+    def shader(wx, wy, sx, sy, wz):
+        rgb, keep = sheets(wx, wy, sx, sy, wz)
         s, p = fr.local(wx, wy)
         return rgb * (0.72 + 0.5 * cloud(p * 2, s, 0.12))[:, None], keep
     return shader

@@ -49,7 +49,6 @@ def worn(base, gap, *, h=0.09, share=0.42):
         m = np.clip((share + 0.12 * (n - 0.5) - t) * 6, 0, 1)[:, None]
         rgb = base * (0.88 + 0.2 * n)[:, None] * (1 - m) + gap * m
         return rgb, np.ones(len(wx), bool)
-    shader.wants_z = True
     return shader
 
 
@@ -58,7 +57,7 @@ def ruts(fr: Frame, lines, colour, *, w=0.09):
     sides; the ground between them stays the engine's."""
     colour = np.array(colour, float)
 
-    def shader(wx, wy, sx, sy):
+    def shader(wx, wy, sx, sy, wz):
         s, p = fr.local(wx, wy)
         n = hash_noise01(sx.astype(np.uint32), sy.astype(np.uint32))
         near = np.full(len(wx), np.inf)

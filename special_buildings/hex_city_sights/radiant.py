@@ -80,7 +80,6 @@ def loggias(t, high=UNIT, first=0):
         rgb = np.where(balcony[:, None], slats, rgb)
         rgb = np.where((x < 1.3)[:, None], (300, 291, 286), rgb)
         return rgb.astype(float), np.ones(len(wx), bool)
-    shader.wants_z = True
     return shader
 
 

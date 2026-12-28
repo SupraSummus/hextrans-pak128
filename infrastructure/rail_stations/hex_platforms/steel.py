@@ -214,7 +214,7 @@ def cover(model, fr: Frame, eaves=(96, 40, 14)):
 def hut(model, fr: Frame):
     wood, dark = (166, 92, 10), (116, 50, 6)
 
-    def boards(wx, wy, sx, sy):
+    def boards(wx, wy, sx, sy, wz):
         k = 0.82 + 0.3 * _cells(fr.local(wx, wy)[1] / 0.024, wx * 0)
         return np.array(wood, float) * k[:, None], np.ones(len(wx), bool)
     add_block(model, fr, S0, S0 + 0.025, P0, P1, Z, TOP, wood,
@@ -275,7 +275,7 @@ def checked(colour):
     darker."""
     base = np.array(colour, float)
 
-    def shader(wx, wy, sx, sy):
+    def shader(wx, wy, sx, sy, wz):
         k = (np.floor(sx) + np.floor(sy / 2)).astype(int) % 2 == 0
         return np.where(k[:, None], base, base * 0.5), np.ones(len(wx), bool)
     return shader
@@ -429,7 +429,6 @@ def raking(fr: Frame, line, z0, z1):
         u = (y + (z - y) * (s - a) / (b - a) - wz - z1) / (z0 - z1)
         keep = (s / 0.075 % 1.0 < 0.55) | (u < 0.3) | (u > 0.68)
         return np.repeat(base[None], len(wx), 0), keep
-    shader.wants_z = True
     return shader
 
 
@@ -454,10 +453,9 @@ def skylights(fr: Frame, reach: Reach, grey):
         glass = on & (side > 0) & (row < 0.68)
         rust = (np.abs(t0 - 2.2) < 0.5) & (side < -0.01) & (side > -0.09)
         rgb[rust] *= (0.84, 0.77, 0.7)
-        light, through = pane(wx, wy, sx, sy)
+        light, through = pane(wx, wy, sx, sy, wz)
         rgb[glass] = light[glass]
         return rgb, np.where(glass, through, keep)
-    shader.wants_z = True
     return shader
 
 

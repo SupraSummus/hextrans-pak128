@@ -74,9 +74,8 @@ def _in_winter(turn):
 
 def _turning(shader, colour, winter):
     """What a face shows, and its `winter`."""
-    def at(wx, wy, sx, sy, wz=None):
+    def at(wx, wy, sx, sy, wz):
         return _painted(shader, colour, wx, wy, sx, sy, wz)
-    at.wants_z = getattr(shader, "wants_z", False)
     at.winter = winter
     return at
 
@@ -87,10 +86,9 @@ def _rimed(shader, colour):
     if shader and not bare:
         return None
 
-    def at(wx, wy, sx, sy, wz=None):
+    def at(wx, wy, sx, sy, wz):
         rgb, keep = _painted(bare, colour, wx, wy, sx, sy, wz)
         return np.broadcast_to(HOAR, rgb.shape).copy(), keep
-    at.wants_z = getattr(bare, "wants_z", False)
     return at
 
 
@@ -100,7 +98,6 @@ def _patchy(shader, colour):
         rgb, keep = _painted(shader, colour, wx, wy, sx, sy, wz)
         held = value_noise((wx + wy) / 0.06, wz / 0.14, 5) > 0.5
         return np.where(held[:, None], ON_PITCH, rgb), keep
-    at.wants_z = True
     return at
 
 
@@ -152,17 +149,14 @@ def _painted(shader, colour, wx, wy, sx, sy, wz):
     if shader is None:
         return np.tile(np.array(colour, float), (len(wx), 1)), \
             np.ones(len(wx), bool)
-    if getattr(shader, "wants_z", False):
-        return shader(wx, wy, sx, sy, wz)
-    return shader(wx, wy, sx, sy)
+    return shader(wx, wy, sx, sy, wz)
 
 
 def _snowy(shader, colour, depth, light):
-    def at(wx, wy, sx, sy, wz=None):
+    def at(wx, wy, sx, sy, wz):
         rgb, keep = _painted(shader, colour, wx, wy, sx, sy, wz)
         rgb = np.minimum(rgb, 255 / light)      # a wall's white, on its top
         return whitened(rgb, depth, light), keep
-    at.wants_z = getattr(shader, "wants_z", False)
     return at
 
 
@@ -293,7 +287,6 @@ def _covered(shader, colour, normal, narrow, high, shelter, origin):
         if getattr(shader, "pane", False):
             keep = keep | ~bare
         return np.where(bare[:, None], rgb, snow * k[:, None]), keep
-    at.wants_z = True
     return at
 
 

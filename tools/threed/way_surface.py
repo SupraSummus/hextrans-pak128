@@ -320,7 +320,7 @@ def gravel(color, grain: Grain, fr, length: float,
         s, v = local(wx, wy)
         return np.abs(v), s, length
 
-    def shader(wx, wy, sx, sy):
+    def shader(wx, wy, sx, sy, wz):
         s, v = local(wx, wy)
         return np.array(color, float) * grained(
             grain, s, v, length, sx, sy, cell=STONES, streak=STRIPES), \
@@ -336,8 +336,8 @@ def swept(shader, swept_w: float, across):
     def at(*args):
         return shader(*args)
 
-    def winter(wx, wy, sx, sy):
-        rgb, keep = shader(wx, wy, sx, sy)
+    def winter(wx, wy, sx, sy, wz):
+        rgb, keep = shader(wx, wy, sx, sy, wz)
         lies = beside_swept(*across(wx, wy), wx, wy, swept_w)
         rgb[lies] = whitened(rgb[lies], light=FLAT_SHADE)
         return rgb, keep
@@ -393,7 +393,7 @@ class Painted(CrossSection):
         raise NotImplementedError
 
     def paint_edges(self, model, edges) -> None:
-        def shade(wx, wy, sx, sy):
+        def shade(wx, wy, sx, sy, wz):
             f = replace(centreline_field(edges, wx, wy),
                         ground=_behind(wx, wy, self.z, HEX_TO_CAMERA))
             if self.depth:
@@ -406,7 +406,7 @@ class Painted(CrossSection):
                        shader=self._shader(shade))
 
     def paint_straight(self, model, path) -> None:
-        def shade(wx, wy, sx, sy):
+        def shade(wx, wy, sx, sy, wz):
             f = replace(straight_field(path, wx, wy),
                         ground=_behind(wx, wy, self.z,
                                        SQUARE_VIEW.to_camera()))

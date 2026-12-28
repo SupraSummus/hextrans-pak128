@@ -28,7 +28,7 @@ def splintered(s, p):
     light = np.array((212, 178, 122), float)
     dark = np.array((60, 44, 30), float)
 
-    def shader(wx, wy, sx, sy):
+    def shader(wx, wy, sx, sy, wz):
         a, b = FR.local(wx, wy)
         turn = np.arctan2(b - p, a - s) + 0.5 * cloud(a, b, 0.16)
         r = np.hypot(a - s, b - p)
@@ -72,7 +72,6 @@ def bale(model, s, p, z, r, colour, seed):
         k = np.clip((n - 0.3) * 2.2, 0, 1)[:, None]
         return np.array(colour, float) * (1 - k) + 250 * k, \
             np.ones(len(wx), bool)
-    crumpled.wants_z = True
     add_spheroid(model, FR, s, p, z, r, colour, shader=crumpled)
 
 
@@ -141,7 +140,6 @@ def streaked_roof(fr):
     def shader(wx, wy, sx, sy, wz):
         s, p = fr.local(wx, wy)
         return base(p * 0.7, s * 3, sx, sy, wz)
-    shader.wants_z = True
     return shader
 
 

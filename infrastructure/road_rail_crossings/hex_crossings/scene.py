@@ -96,7 +96,7 @@ def lay_patch(m: Model, params: CrossingParams, road: Frame,
     road_w, bed = params.road.half_w, bed_half_w(track)
     groove = track.rail_gauge_half - track.rail_half_w - GROOVE_W / 2
 
-    def shader(wx, wy, sx, sy):
+    def shader(wx, wy, sx, sy, wz):
         s, v = rail.local(wx, wy)
         tone = 1 + 0.08 * (hash_noise01(sx.astype(np.uint32) + np.uint32(17),
                                         sy.astype(np.uint32) + np.uint32(9931))

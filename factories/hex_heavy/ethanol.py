@@ -48,7 +48,6 @@ def boards(fr):
         s = fr.local(wx, wy)[0]
         rgb[(s / 0.115) % 1.0 < 0.16] *= 0.88
         return rgb, keep
-    shader.wants_z = True
     return shader
 
 

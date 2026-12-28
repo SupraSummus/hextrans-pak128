@@ -43,13 +43,13 @@ def car_park():
     lawn = yard(MARKET, (100, 124, 44), blotch=0.3, grain=0.3)
     first, bay = -2.33, 0.31
 
-    def shader(wx, wy, sx, sy):
+    def shader(wx, wy, sx, sy, wz):
         s, p = MARKET.local(wx, wy)
-        rgb, keep = tarmac(wx, wy, sx, sy)
+        rgb, keep = tarmac(wx, wy, sx, sy, wz)
         store = s < CAR_PARK
-        rgb[store] = paving(wx, wy, sx, sy)[0][store]
+        rgb[store] = paving(wx, wy, sx, sy, wz)[0][store]
         grass = (s < -TOWER) & (p > 2.36)
-        rgb[grass] = lawn(wx, wy, sx, sy)[0][grass]
+        rgb[grass] = lawn(wx, wy, sx, sy, wz)[0][grass]
         t = (p - first) / bay
         row = (t > -0.1) & (t < 15.1)
         side = row & (np.abs(t - np.round(t)) < 0.045) \

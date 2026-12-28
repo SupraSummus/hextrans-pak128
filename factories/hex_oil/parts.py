@@ -47,7 +47,6 @@ def rusted(base, stain, z1, *, length=0.24, share=0.4):
         m = np.clip(run * 9, 0, 1) * (z1 - wz < length * (0.5 + 1.4 * run))
         rgb = base * (1 - 0.8 * m[:, None]) + stain * 0.8 * m[:, None]
         return rgb, np.ones(len(wx), bool)
-    shader.wants_z = True
     return shader
 
 
@@ -55,7 +54,7 @@ def polished(colour, s, p):
     """Bare steel round `(s, p)`."""
     colour = np.array(colour, float)
 
-    def shader(wx, wy, sx, sy):
+    def shader(wx, wy, sx, sy, wz):
         ds, dp = FR.local(wx, wy)
         k = gleam(np.arctan2(dp - p, ds - s))
         return colour * k[:, None], np.ones(len(k), bool)

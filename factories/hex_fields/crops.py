@@ -67,7 +67,7 @@ def noise(a, b, seed=0):
 def soil_shader(rows: Frame, soil: Soil):
     light, dark = (np.array(c, float) for c in (soil.light, soil.dark))
 
-    def shader(wx, wy, sx, sy):
+    def shader(wx, wy, sx, sy, wz):
         s, p = rows.local(wx, wy)
         n = hash_noise01(sx.astype(np.uint32), sy.astype(np.uint32))
         smear = cloud(s * 0.16, p, 0.03) - 0.5
@@ -106,7 +106,6 @@ def plant_shader(rows: Frame, plants: Plants, row: int):
         if plants.fleck is not None:
             rgb[(leaf < plants.share) & (down < 0.5)] = plants.fleck
         return rgb, ~bare[strand % 3] & (down > 0)
-    shader.wants_z = True
     return shader
 
 

@@ -32,7 +32,7 @@ from .frame import Frame
 from .hex_synth import hash_noise01
 from .render import (
     ELEV, LIT, PIXELS_PER_UNIT, SQUARE_VIEW, HexCamera, Model, cross,
-    engine_z_per_step, face_shade, quad_normal)
+    engine_z_per_step, face_shade, quad_normal, recast)
 from .snow import on_bar
 from .solids import add_block, add_face, add_solid, ngon
 from .special_colours import OWNER, PLAYER
@@ -425,7 +425,6 @@ def sunk(wall, edges):
                            rgb * np.where(dark < light, 0.4, 1.35)[:, None],
                            rgb)
         return rgb, keep
-    shader.wants_z = True
     return shader
 
 
@@ -450,7 +449,6 @@ class Panels:
                 inside = np.minimum.reduce((*dark, *light)) > 0
                 rgb = np.where(inside[:, None], other, rgb)
             return rgb, keep
-        shader.wants_z = True
         return shader
 
     def bays(self, fr: Frame, length: float, plan):
@@ -590,7 +588,6 @@ class Arcade:
             s, _ = fr.local(wx, wy)
             stones = ring * (0.94 + 0.1 * ws.pixel_noise(sx, sy, 3))[:, None]
             return np.where((over_arch(s, wz) < w)[:, None], stones, rgb), keep
-        shader.wants_z = True
         return shader
 
     def _plinths(self, model, side, plan):
@@ -735,7 +732,6 @@ class Abutment:
             low, _ = foot(wx, wy, sx, sy, wz)
             rgb = np.where((over < 0.07)[:, None], trim, rgb)
             return np.where((over < 0.045)[:, None], low, rgb), keep
-        shader.wants_z = True
         return shader
 
 
@@ -1145,7 +1141,7 @@ PATTERN = np.array([[1, 1, 1, 1], [1, 2, 0, 2], [1, 0, 2, 0], [1, 2, 1, 2]])
 def ironwork(colours):
     table = np.array((colours[0], *colours), float)
 
-    def shader(wx, wy, sx, sy):
+    def shader(wx, wy, sx, sy, wz):
         kind = PATTERN[(sy + sx // 4) % 4, sx % 4]
         return table[kind], kind > 0
     return shader
@@ -1229,7 +1225,6 @@ class GuardRail(Rail):
         def shader(wx, wy, sx, sy, wz):
             k = np.floor((wz - lo) / (hi - lo) * 4).astype(int)
             return table[k % 2], np.ones(len(wx), bool)
-        shader.wants_z = True
         nodes = side.nodes(0.09) if side.curved else [0.0, 1.0]
         for t0, t1 in zip(nodes, nodes[1:]):
             fr = _run(side, t0, t1)
@@ -1284,7 +1279,6 @@ def panelled(fr: Frame, colours, joint, split):
         rgb = table[n % len(table), (wz < split).astype(int)]
         dark = (s / joint) % 1.0 < 0.07
         return np.where(dark[:, None], rgb * 0.9, rgb), np.ones(len(wx), bool)
-    shader.wants_z = True
     return shader
 
 
@@ -1452,7 +1446,7 @@ class Logs:
                       for d in (self.log, self.pitch))
         track, thick = self.track_half, self.depth
 
-        def top(wx, wy, sx, sy):
+        def top(wx, wy, sx, sy, wz):
             s, p = fr.local(wx, wy)
             n, at = np.floor(s / log), s / log % 1.0
             k = np.where(at < 0.3, 0.74, np.where(at < 0.7, 1.16, 1.0))
@@ -1470,7 +1464,6 @@ class Logs:
                                np.floor(down * 4) + 50)
             return np.where(sawn[:, None], end, base * k[:, None]), \
                 np.ones(len(wx), bool)
-        side.wants_z = True
         add_block(model, fr, 0.0, length, -half_w, half_w, -thick, 0.0,
                   self.colour, side_shader=side, top_shader=top)
 
@@ -1574,7 +1567,7 @@ class Viaduct(wt.CrossSection):
             build(m, plan, self.half_w, [
                 p for p in self.parts if getattr(p, "level", False) == level])
             if plan.step != STEP:
-                squash(m, plan.step / STEP, self.hung)
+                m = squashed(m, plan.step / STEP, self.hung)
             put(model, m, (lambda x, y: height) if level else plan.deck_at,
                 over)
 
@@ -1582,7 +1575,7 @@ class Viaduct(wt.CrossSection):
         if self.floor is not None:
             floor, half_w = self.floor, self.half_w
 
-            def shader(wx, wy, sx, sy):
+            def shader(wx, wy, sx, sy, wz):
                 f = plan.field(wx, wy)
                 return floor(f, sx, sy), f.d < half_w
 
@@ -1604,45 +1597,25 @@ def build(model, plan: Plan, half_w: float, parts) -> None:
         part.build(model, plan, half_w)
 
 
-def squash(model, k: float, above: bool) -> None:
-    """Make what is under the deck `k` as high, and what is `above` it."""
-    def squashed(z):
-        return z * k if above or z < 0.0 else z
-
-    def painted(shader):
-        if not getattr(shader, "wants_z", False):
-            return shader
-
-        def at(wx, wy, sx, sy, wz):
-            return shader(wx, wy, sx, sy,
-                          np.where(above | (wz < 0), wz / k, wz))
-        at.wants_z = True
-        return at
-    model.verts = [(x, y, squashed(z)) for x, y, z in model.verts]
-    model.quads = [(*q[:7], painted(q[7]), *q[8:]) for q in model.quads]
+def squashed(model, k: float, above: bool):
+    """`model` with what is under the deck `k` as high, and what is `above`
+    it."""
+    return model.moved(
+        lambda p: (*p[:2], p[2] * k if above or p[2] < 0.0 else p[2]),
+        lambda p: (*p[:2], np.where(above | (p[2] < 0), p[2] / k, p[2])))
 
 
 def put(model, m, deck, over) -> None:
     """Add `m`, built round z=0, to `model` at the height `deck(x, y)`, but
     only the part of it where `over(p)` is not negative (`cut`)."""
+    m = m.moved(lambda p: (*p[:2], p[2] + deck(*p[:2])),
+                lambda p: (*p[:2], p[2] - deck(*p[:2])))
     for *corners, colour, layer, keep, shader, material, normals in m.quads:
-        face = [(x, y, z + deck(x, y))
-                for x, y, z in (m.verts[v] for v in corners)]
+        face = [m.verts[v] for v in corners]
         for quad in cut(face, over):
-            model.add_quad(quad, colour, layer, keep,
-                           _lifted(shader, deck), material=material,
+            model.add_quad(quad, colour, layer, keep, shader,
+                           material=material,
                            normals=normals if quad is face else None)
-
-
-def _lifted(shader, deck):
-    """`shader` for a wall that climbs with the deck."""
-    if not getattr(shader, "wants_z", False):
-        return shader
-
-    def at(wx, wy, sx, sy, wz):
-        return shader(wx, wy, sx, sy, wz - deck(wx, wy))
-    at.wants_z = True
-    return at
 
 
 def clipped(face: list, over: Callable) -> list:
@@ -1683,19 +1656,18 @@ def relight(model, first: int, made: float = HexCamera.ambient,
             continue
         n = quad_normal([model.verts[v] for v in q[:4]])
         k = face_shade(n, made) / face_shade(n, shown)
-        shader = None if q[7] is None else scaled(q[7], k)
+        shader = scaled(q[7], k)
         model.quads[i] = (*q[:4], tuple(c * k for c in q[4]), *q[5:7],
                           shader, *q[8:])
 
 
 def scaled(shader, k):
-    def at(*args):
-        rgb, keep = shader(*args)
-        return rgb * k, keep
-    at.wants_z = getattr(shader, "wants_z", False)
-    if hasattr(shader, "winter"):
-        at.winter = scaled(shader.winter, k)
-    return at
+    def lighter(shader):
+        def at(*args):
+            rgb, keep = shader(*args)
+            return rgb * k, keep
+        return at
+    return recast(shader, lighter)
 
 
 @dataclass(frozen=True)

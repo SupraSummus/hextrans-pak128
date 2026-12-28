@@ -36,7 +36,7 @@ RED, GRAIN = (214, 44, 18), (238, 176, 92)
 HUB = (176, 178, 184)
 
 
-def stubble(wx, wy, sx, sy):
+def stubble(wx, wy, sx, sy, wz):
     """Stubble in the lines of the harvester, darker where the corn has
     just stood, a path inside the fence and grass along the edges."""
     s, p = FIELD.local(wx, wy)

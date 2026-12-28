@@ -42,7 +42,6 @@ def plastered(f, length, coat=PLASTER, stone=STONE, *, foot=0.1, top=9.0):
             * (0.88 + 0.16 * cloud(t, wz, 0.3))[:, None]
         rgb[bare] = rough(wx, wy, sx, sy, wz)[0][bare]
         return rgb, np.ones(len(t), bool)
-    shader.wants_z = True
     return shader
 
 
@@ -64,7 +63,6 @@ def pierced(f, coat, holes):
         for hole in holes:
             keep = keep & ~within(*hole)
         return rgb, keep
-    shader.wants_z = True
     return shader
 
 
@@ -207,7 +205,6 @@ def round_tower(model, fr):
             * (0.86 + 0.18 * cloud(turn * r, wz, 0.25))[:, None]
         rgb[bare] = rough(wx, wy, sx, sy, wz)[0][bare]
         return rgb, np.ones(len(a), bool)
-    coat.wants_z = True
     add_frustum(model, fr, s, p, r + 0.02, r - 0.01, 0.0, 1.24, STONE, n=24,
                 side_shader=coat)
     for turn in range(0, 360, 60):
@@ -219,7 +216,7 @@ def round_tower(model, fr):
                       (34, 32, 30))
     slates = np.array((168, 158, 148), float)
 
-    def roof(wx, wy, sx, sy):
+    def roof(wx, wy, sx, sy, wz):
         a, b = fr.local(wx, wy)
         d = np.hypot(a - s, b - p)
         k = np.where((d / 0.042) % 1.0 < 0.3, 0.72, 1.0) \

@@ -43,7 +43,6 @@ def lattice(fr, colour, cell, bar):
         keep = (u < bar) | (v < bar) | (abs(u - v) < bar) \
             | (abs(u + v - 1) < bar)
         return np.repeat(colour[None], len(u), 0), keep
-    shader.wants_z = True
     return shader
 
 
@@ -54,7 +53,6 @@ def railings():
     def shader(wx, wy, sx, sy, wz):
         keep = (sx % 2 == 0) | ((wz / 0.075) % 1.0 < 0.22)
         return np.repeat(colour[None], len(sx), 0), keep
-    shader.wants_z = True
     return shader
 
 

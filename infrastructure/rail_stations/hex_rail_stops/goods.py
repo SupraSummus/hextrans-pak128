@@ -105,7 +105,7 @@ def bunker(model, fr: Frame):
     """The coal behind planks, and the engine house at its end."""
     s0, s1, p0, p1, h = 0.27, 0.575, -0.55, 0.4, 0.17
 
-    def heap(wx, wy, sx, sy):
+    def heap(wx, wy, sx, sy, wz):
         s, p = fr.local(wx, wy)
         k = 14 + 60 * (_cells(s / 0.017, p / 0.017) > 0.86)
         return _all(np.repeat(k[:, None], 3, 1).astype(float))

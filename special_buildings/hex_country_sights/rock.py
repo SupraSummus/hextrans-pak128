@@ -81,7 +81,6 @@ def columns(fr):
                           + 0.45 * fleck)[:, None]
         rgb = rgb * (1 - low[:, None]) + rubble * low[:, None]
         return rgb, np.ones(len(s), bool)
-    shader.wants_z = True
     return shader
 
 

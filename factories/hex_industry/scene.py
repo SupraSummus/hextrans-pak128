@@ -237,7 +237,7 @@ def streaked_roof(base, rust):
     """Sheets falling towards `p`, rust run down them."""
     base, rust = np.array(base, float), np.array(rust, float)
 
-    def shader(wx, wy, sx, sy):
+    def shader(wx, wy, sx, sy, wz):
         s, p = FR.local(wx, wy)
         t = s / 0.1
         k = np.where(t % 1.0 < 0.14, 0.74, np.where(t % 1.0 < 0.3, 1.1, 1.0))
@@ -260,7 +260,6 @@ def rust_runs(fr: Frame, base, seams):
         run = 0.2 * np.clip(cloud(s + k, p, 0.035) - 0.45, 0, 1)
         m = np.clip(1.0 - below / np.maximum(run, 1e-6), 0, 0.85)[:, None]
         return base * (1 - m) + rust * m, np.ones(len(wx), bool)
-    shader.wants_z = True
     return shader
 
 
