@@ -442,7 +442,8 @@ def piers(model, fr, spec):
         body(plain_top, parts, top, True)
         for side, spans in ((one, [(-12, 12)]), (two, [(-32, -10), (10, 32)])):
             for a0, a1 in spans:
-                side.level(a0 - 1, a1 + 1, 12, 33, high, "slab_roof")
+                side.level(a0 - 1, a1 + 1, 12, 33, high, "slab",
+                           ribbed(side, paint["slab"]))
         return
     for side, spans in ((one, [(-12, 12)]), (two, [(-32, -10), (10, 32)])):
         for a0, a1 in spans:

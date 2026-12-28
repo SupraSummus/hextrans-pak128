@@ -19,7 +19,8 @@ bottle = [45, 115, 40]
 concrete = [95, 95, 90]
 tiles = [150, 100, 80]
 slate = [60, 57, 57]
-rust = [85, 72, 65]
+rust = [100, 89, 84]
+tar = [60, 48, 38]
 lead = [135, 132, 135]
 tin = [174, 173, 175]
 pipe = [125, 115, 115]
@@ -31,6 +32,8 @@ wall = "blue"
 accent = "brick"
 frame = "pale"
 roof = "tin"
+pipe = "umber"
+slab = "tin"
 rail = "black"
 lattice = "umber"
 
@@ -39,6 +42,7 @@ wall = "blue"
 accent = "grey"
 frame = "black"
 roof = "tin"
+pipe = "umber"
 floor = "tiles"
 
 [liveries.brick-blue]
@@ -46,6 +50,7 @@ wall = "brick"
 accent = "blue"
 frame = "black"
 roof = "rust"
+slab = "tar"
 bright = 5
 
 [liveries.brick-cream]
@@ -53,6 +58,7 @@ wall = "brick"
 accent = "cream"
 frame = "brown"
 roof = "rust"
+slab = "tar"
 bright = 5
 
 [liveries.brick-green]
@@ -60,6 +66,7 @@ wall = "brick"
 accent = "green"
 frame = "black"
 roof = "rust"
+slab = "tar"
 bright = 5
 
 [liveries.brick-grey]
@@ -67,6 +74,7 @@ wall = "brick"
 accent = "grey"
 frame = "bottle"
 roof = "rust"
+slab = "tar"
 bright = 5
 
 [liveries.cream-ochre]
@@ -81,18 +89,22 @@ wall = "green"
 accent = "brick"
 frame = "black"
 roof = "tin"
+pipe = "umber"
+slab = "tin"
 
 [liveries.green-grey]
 wall = "green"
 accent = "grey"
 frame = "black"
 roof = "tin"
+pipe = "umber"
 
 [liveries.grey-blue]
 wall = "grey"
 accent = "blue"
 frame = "snow"
 roof = "lead"
+slab = "lead"
 bright = 5
 
 [liveries.grey-green]
@@ -100,6 +112,7 @@ wall = "grey"
 accent = "green"
 frame = "snow"
 roof = "lead"
+slab = "lead"
 bright = 5
 
 [liveries.grey-ochre]
@@ -107,6 +120,7 @@ wall = "grey"
 accent = "ochre"
 frame = "snow"
 roof = "lead"
+slab = "lead"
 bright = 5
 
 [liveries.grey-orange]
@@ -114,6 +128,7 @@ wall = "grey"
 accent = "orange"
 frame = "snow"
 roof = "lead"
+slab = "lead"
 bright = 5
 
 [liveries.grey-white]
