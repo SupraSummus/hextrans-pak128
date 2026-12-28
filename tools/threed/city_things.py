@@ -301,17 +301,18 @@ def flue(model, fr: Frame, at, z, *, high, wide=4 * PX, paint=(226, 226, 228),
                     z + 0.96 * high, IRON, n=8)
 
 
-def vent(model, fr: Frame, at, z, *, wide, high, paint=(150, 150, 166),
-         facing=0.0):
+def vent(model, fr: Frame, at, z, *, wide, deep=None, high,
+         paint=(150, 150, 166), facing=0.0):
     """A ventilator on a roof: a box with cut corners, a grating on it."""
-    f, b, grey = along(fr, *at, facing), wide / 2, np.array(paint, float)
-    c = 0.6 * b
-    ring = [(b, -c), (b, c), (c, b), (-c, b), (-b, c), (-b, -c), (-c, -b),
+    f, grey = along(fr, *at, facing), np.array(paint, float)
+    a, b = (deep or wide) / 2, wide / 2
+    c, d = (v - 0.4 * min(a, b) for v in (a, b))
+    ring = [(a, -d), (a, d), (c, b), (-c, b), (-a, d), (-a, -d), (-c, -b),
             (c, -b)]
 
     def grating(wx, wy, sx, sy, wz):
         s, p = f.local(wx, wy)
-        hole = (np.maximum(np.abs(s), np.abs(p)) < 0.72 * b) \
+        hole = (np.abs(s) < 0.72 * a) & (np.abs(p) < 0.72 * b) \
             & (np.floor(s / 0.031 + 99) % 2 == np.floor(p / 0.031 + 99) % 2)
         return everywhere(np.where(hole[:, None], 26.0, grey))
     ring_solid(model, f, ring, z, [(0.88 * s, 0.88 * p) for s, p in ring],

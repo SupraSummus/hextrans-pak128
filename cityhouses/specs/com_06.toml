@@ -1083,6 +1083,7 @@ wall = [225, 235, 228]
 deck = [120, 120, 114]
 rim = [70, 70, 60]
 glass = [80, 95, 110]
+white = [250, 250, 250]
 
 [COM_06_43.house]
 at = [-1, -1]
@@ -1096,10 +1097,10 @@ windows = {faces = [4, 38, 42], sides = [3, 7, 38], wide = 3, low = 2, high = 9}
 windows_wide.faces = [20]
 windows_wide.sides = [22]
 windows_wide.wide = 18
-windows_wide.low = 2
+windows_wide.low = 3
 windows_wide.high = 9
 windows_wide.panes = 4
-windows_wide.posts = "wall"
+windows_wide.posts = "rim"
 windows_ground.faces = [20]
 windows_ground.sides = [22]
 windows_ground.wide = 17
@@ -1112,10 +1113,12 @@ pilasters = {faces = [9, 32], sides = [12, 33], wide = 3, paint = "white"}
 parapet = {paint = "rim"}
 hut = {at = [15, -7], wide = 13, deep = 11, high = 5, paint = "wall"}
 vents_aerial = {at = [[11, -7], [16, -7]], wide = 1, high = 45, paint = "black"}
+balconies = {faces = [20], sides = [22], wide = 20, high = 3, out = 2, floor = "white", paint = "white"}
 
 [COM_06_44]
 like = "COM_06_43"
-paints = {wall = [230, 225, 80], white = [250, 245, 160]}
+paints = {wall = [230, 225, 80]}
+house = {pilasters = {paint = "wall"}}
 yard = false
 yard_front = false
 tree = {at = [[-20, 29], [26, -18], [13, 27]], high = 32, paint = "oak"}

@@ -82,7 +82,7 @@ paint = "wood"
 
 [COM_00_03]
 ground = "cobbles"
-vents = {kind = "vent", at = [[-4, -19], [6, -16]], wide = 6, high = 4, on = "house"}
+vents = {kind = "vent", at = [[-5, -20], [8, -20]], wide = 10, deep = 5, high = 3, paint = "vent", on = "house"}
 flue = {at = [[17, -21], [17, -16]], wide = 2, high = 7, paint = "rim", on = "house"}
 lawn = {at = [3, 3], wide = 46, deep = 9, paint = "lawn"}
 parasols = {at = [[-11, 2], [2, 5], [14, 5]], paints = ["orange", "pink"]}
@@ -97,6 +97,7 @@ rim = [165, 160, 160]
 orange = [230, 120, 30]
 pink = [250, 175, 110]
 lawn = [100, 120, 40]
+vent = [200, 198, 198]
 
 [COM_00_03.house]
 at = [2, -15]
