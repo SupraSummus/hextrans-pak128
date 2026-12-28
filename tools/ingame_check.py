@@ -31,8 +31,8 @@ row, W to E:
   joined by `+`, set on it by turns and driving about.
 - `bridge`: BUILDING is a bridge, built along each hex axis.
   WAY is the ground its ends stand on: `flat` shows the ramps,
-  `road` too, over a road that makes them climb two steps
-  if the bridge has images of such ramps, and `water`, over a river;
+  `road` too, over a road that makes them climb two steps,
+  and `water`, over a river;
   `narrow` the starts, `double` start2 and two pillars a tile.
   On the first three, vehicles joined to it by `+` run over it.
 - `crossing`: WAY is a road and BUILDING a track,
@@ -69,7 +69,7 @@ stops with the station tool.
 `--snow` lays it all out in the arctic climate, so the ways show their
 winter images, and `--night` turns the lights of the windows on.
 
-`--any-year` rebuilds the pak of each placed object's directory with
+`--any-year` rebuilds the pak of each placed object's and way's directory with
 the `intro_*` / `retire_*` lines of its .dat dropped, so an object
 outside the map's starting year can be placed; `--any-year DAT...`
 does that for the given .dat files instead.
@@ -640,10 +640,12 @@ def write_scenario(groups, flat: Path, size: int,
         centres.append(centre)
         x += width
     if snow:
-        # last, since a slope takes the climate of its height
-        calls.append(f'\treport("snow", command_x(tool_set_climate).work(pl, '
-                     f'coord3d(1, {y - 14}, z), '
-                     f'coord3d({size - 2}, {y + 14}, z), "" + cl_arctic))')
+        # First, for the spans of bridges, which the tool does not redraw,
+        # and last, since a slope takes the climate of its height.
+        climate = (f'\treport("snow", command_x(tool_set_climate).work(pl, '
+                   f'coord3d(1, {y - 14}, z), '
+                   f'coord3d({size - 2}, {y + 14}, z), "" + cl_arctic))')
+        calls = [climate, *calls, climate]
     d = PAKDIR / "scenario" / SCENARIO
     d.mkdir(parents=True, exist_ok=True)
     shutil.copy(flat, d / "flat.sve")
@@ -782,9 +784,10 @@ def main() -> None:
     if not a.no_make:
         make_pakset(makeobj)
     if a.any_year is not None:
-        any_year(a.any_year or [find_object(n)[0] for _, _, names in a.place
-                                for n in names.split("+") if n != "-"],
-                 makeobj)
+        any_year(a.any_year or [
+            find_object(n)[0] for kind, way, names in a.place
+            for n in names.split("+") + [way] * (kind != "bridge")
+            if n != "-" and n not in WAYS], makeobj)
     if a.night:
         night_key()
     groups = plan(a.place)
