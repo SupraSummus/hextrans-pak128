@@ -8,7 +8,7 @@ car = {at = [17.5, -15.5], facing = "left", paint = "blue"}
 [IND_05_01.paints]
 wall = [115, 110, 95]
 dark_black = [0, 0, 0]
-roof = [206, 191, 191]
+roof = [214, 210, 210]
 cobbles = [120, 120, 100]
 blue = [50, 110, 160]
 glass = "felt"
@@ -21,7 +21,7 @@ high = 16
 windows = {faces = [7], wide = 2, high = 12, rim = "slabs", reveal = "black"}
 door = {sides = 1, paint = "dark_black", wide = 2, high = 15}
 windows_back = {back = [7], wide = 2, high = 12, paint = "asphalt", shutters = "slabs"}
-roof = {high = 6}
+roof = {high = 6, laid = "sheets"}
 
 [IND_05_04]
 ground = "asphalt"

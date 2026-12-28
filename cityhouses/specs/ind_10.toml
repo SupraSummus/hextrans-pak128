@@ -387,12 +387,20 @@ parapet = {paint = "black"}
 
 [IND_10_17.skylight]
 kind = "body"
-at = [7, -1]
+at = [7, 0]
 wide = 18
-deep = 20
-high = 1
+deep = 15
+high = 0
 on = "house"
-roof = {along = "deep", high = 8, eaves = 0, paint = "pane", laid = "sheets"}
+roof = {along = "deep", high = 8, eaves = 0, paint = "pane"}
+
+[IND_10_17.flue]
+kind = "post"
+at = [[17, 6.5], [17, 3], [17, -0.5], [17, -4]]
+wide = 0.8
+high = 14
+on = "house"
+paint = "black"
 
 [IND_10_18]
 like = "IND_10_17"
@@ -444,7 +452,7 @@ roof = {kind = "shed", side = "right", high = 13, trim = "white"}
 
 [IND_10_22]
 like = "IND_10_18"
-house = {high = 54, windows = {low = 46, high = 51}}
+house = {high = 54, timber = {rows = 13}, windows = {low = 46, high = 51}, windows_mid = {like = "windows", low = 33, high = 38}}
 
 [IND_10_23]
 like = "IND_12_16"
