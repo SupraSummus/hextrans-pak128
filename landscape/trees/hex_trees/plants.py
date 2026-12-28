@@ -33,6 +33,8 @@ All lengths are shares of the height.
           hangs
 `seasons` in the order of the images, or one word for all: the name of a
           `paint`, dark, middle and light, or "bare", and "snow" on it
+`green`   the lobes that are in leaf when the tree is bare, and the paint of
+          each
 `fallen`  how far up the stem is broken, and the tree lies beside it
 
 An age, named as in `AGES`, says in what it differs from the tree, and so
@@ -211,7 +213,7 @@ class Tree:
         self.snow = look.endswith("snow")
         self.paints = paint.get(look.removesuffix(" snow"))
         self.grain = spec["leaves"].get("grain", 0.25)
-        self.leaves: list[tuple] = []   # how light, and a dab
+        self.leaves: list[tuple] = []   # how light, its paints, and a dab
         stem = spec["stem"]
         self.thick = max(stem["thick"] * high, 1.0)
         self.many = stem.get("many", 1)
@@ -234,6 +236,9 @@ class Tree:
         lobes = [Lobe(0, (high + base) / 2, v * high, high - base, cone=True)
                  if name == "cone" else Lobe(*(high * n for n in v))
                  for name, v in k["crown"].items()]
+        green, paint = k.get("green", {}), written()["paint"]
+        for name, lobe in zip(k["crown"], lobes):
+            lobe.paints = paint[green[name]] if name in green else self.paints
         many = k["leaves"]["tufts"] * self.size
         self.wide = k["leaves"]["wide"] * high / self.size ** 0.5
         size = [lobe.half * lobe.up for lobe in lobes]
@@ -299,13 +304,13 @@ class Tree:
         """Its leaves take their paints by how light they are among those
         that one sees; few are of the lightest."""
         seen: dict[tuple, tuple] = {}
-        for light, (p, *_) in self.leaves:
+        for light, _, (p, *_) in self.leaves:
             cell = p[0] // SEEN, (p[2] - SINK * p[1]) // SEEN
             near = p[1] * math.cos(ELEV) + p[2] * SINK
             seen[cell] = max(seen.get(cell, (-1e9,)), (near, light))
         ranks = sorted(light for _, light in seen.values())
-        for light, dab in self.leaves:
-            self.dab(*dab, self.of(self.paints, (
+        for light, paints, dab in self.leaves:
+            self.dab(*dab, self.of(paints, (
                 bisect(ranks, light) / len(ranks)) ** 1.6, self.grain))
 
     def of(self, paints, light, grain=0.12):
@@ -399,13 +404,13 @@ class Tree:
         # its wood is as much as that of all it carries
         thick = max(0.6 * self.thick / self.many * (
             part.carries * self.many / self.every) ** 0.5, TWIG)
-        if not self.paints or part.carries > 2:
+        if not part.lobe.paints or part.carries > 2:
             ways = [i / 4 for i in range(5)] if part.sag else (0, 1)
             for t, u in zip(ways, ways[1:]):
                 self.wood(part.at(t), part.at(u),
                           *(thick + (TWIG - thick) * n for n in (t, u)),
                           snow=self.snow)
-        if self.paints:
+        if part.lobe.paints:
             self.in_leaf(part)
         else:
             a, b = part.at(0.8), part.tip
@@ -454,7 +459,7 @@ class Tree:
             light = own + 0.6 * min(heart, 1.1) + 0.2 * p[2] / self.high \
                 + 0.12 * sum(s * c for s, c in zip(SUN, q)) \
                 + 0.3 * sum(s * c for s, c in zip(SUN, off))
-            self.leaves.append((light, (p, *leaf, {
+            self.leaves.append((light, lobe.paints, (p, *leaf, {
                 "anyhow": self.chance(-1.5, 1.5),
                 "along": turn + self.chance(-0.3, 0.3),
                 "hang": math.pi / 2 + self.chance(-0.2, 0.2)}[lay])))
