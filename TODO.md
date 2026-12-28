@@ -75,6 +75,18 @@ ours have a frame and a plain wall between.
 Next move: panels and garlands under the sills,
 once a third house or a landmark needs them too.
 
+**Some shops and homes still say less than pak128's.**
+Laid beside pak128, these lack the most of those not yet worked on:
+`COM_00_09`, `COM_00_13`, `COM_00_16`, `COM_00_19`, `COM_05_10`, `COM_05_24`,
+`COM_07_02` and the car parks like `COM_07_18`;
+`RES_05_03`, `RES_05_24`, `RES_05_30`, `RES_06_24`, `RES_06_30`, `RES_07_25`.
+Of those worked on, the dish of `COM_10_12` has no struts,
+`COM_10_21` has one roof where pak128 has two,
+the shop roof of `COM_11_15` has no gable to the side,
+and `RES_02_21` has no ramp behind its rail.
+Next move: the fronts and signs of the `RES_` shops,
+which differ in little else.
+
 **Some landmarks still paint their walls by hand.**
 Eight draw them with the words of the city houses (`tools/threed/words.py`),
 `RADIO_TOWER_0`, `SMALL_MANOR`, `HOUSE_RUINS_0`, the churches
