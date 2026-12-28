@@ -478,7 +478,8 @@ class HexCamera:
     # The slope the way of this image climbs, as `hex_synth.face_normal`'s
     # face: what climbs with it is lit as the ground there (`_as_ground`).
     slope: tuple | None = None
-    lighting = LIGHTING
+    # A field, for the render cache tells cameras apart by theirs.
+    lighting: Lighting | None = LIGHTING
     sun_dir = HEX_SUN_DIR
 
     def _ground_y(self) -> float:
