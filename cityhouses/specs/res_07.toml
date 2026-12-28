@@ -56,7 +56,7 @@ stripe = {paint = "pale_grey", low = 0, high = 3}
 [RES_07_03]
 ground = "grass"
 dish = {at = [-26, 23], wide = 6}
-drum = {round = true, at = [16.5, 17], wide = 20, high = 1, paint = "asphalt", deck = "pale_grey", laid = "water"}
+drum = {round = true, at = [16.5, 17], wide = 20, high = 1, paint = "asphalt", deck = "pale_grey", laid = "pool"}
 field = {at = [24, 4], wide = 10, deep = 11, paint = "olive"}
 bush = {at = [-6.5, 24.5], high = 42, wide = 13, paint = "hedge"}
 bush_back = {at = [29.5, -11.5], high = 28, wide = 14, paint = "spruce"}

@@ -22,8 +22,8 @@ each `storey` high, over a `plinth`; it stands on the ground, or `on` another.
 What is on it are its `FITTINGS`, a later one over an earlier.  Those in rows
 say for each side, for its "faces", its "sides" or "all" its walls, how many
 there are, evenly spread, or a list of their places from its left end; `low`
-and `high` are counted from each of the `floors`: "ground", "upper", "top" or,
-if not said, all.
+and `high` are counted from each of the `floors`: "ground", "lower" (all but
+the top one), "upper" (all but the ground one), "top" or, if not said, all.
 
 Paints are the names in `paints`, those of `PAINTS`, or `[r, g, b]`, as they
 look in full sun.  `like` takes over all that is not said, table by
@@ -104,8 +104,8 @@ class Plot:
         return r, g, max(0, b - 2) if r == g == b else b
 
     def laid(self, how):
-        """The shader of what lies flat, one of the `LAID`."""
-        return LAID[how][0]
+        """The shader of what lies flat, one of the `DECKS`."""
+        return DECKS[how]
 
     def spots(self, at, wide=0, deep=0):
         """`[right, front]` of each `at`, of something so `wide` and `deep`
@@ -135,14 +135,6 @@ class Plot:
 
 # --- On the ground -----------------------------------------------------------
 
-# How each looks, one of the `LAID`, and its paint.
-GROUND = {"cobbles": ("cobbles", "cobbles"), "path": ("cobbles", "cobbles"),
-          "asphalt": ("asphalt", "asphalt"), "yard": ("asphalt", "asphalt"),
-          "slabs": ("asphalt", "slabs"), "grass": ("grass", "grass"),
-          "lawn": ("grass", "grass"), "flowerbed": ("flowers", "flowerbed"),
-          "earth": ("dirt", "earth"),
-          "field": ("dirt", "earth"), "bed": ("dirt", "earth"),
-          "sand": ("dirt", "sand"), "pool": ("water", "water")}
 ICE = 176, 192, 200
 
 
@@ -164,46 +156,45 @@ def frozen(fr: Frame, colour):
     return shader
 
 
-LAID = {            # how it looks, and whether it is paving
-    "cobbles": (cobbles, True),
-    "asphalt": (yard, True),
-    "dirt": (yard, False),
-    "grass": (partial(yard, grain=0.35), False), "flowers": (flowery, False),
-    "gravel": (gravel, False),
-    "flags": (flags, False), "smooth": (smooth, False),
-    "water": (frozen, False)}
-
-
-def lay(plot, plan, z, colour, laid, closed):
-    """Ground of `colour`, as one of the `LAID`.  Paving that fills the plot
-    goes on to the edges of the hex, where the neighbours' goes on, unless it
-    is `closed`; a garden or a field ends where the original's does."""
-    look, paving = LAID[laid]
-    plans = [(plan, "back")]
-    if paving and not closed and \
-            min(plan[1], -plan[0], plan[3], -plan[2]) > 0.93 * PLOT:
-        plans = [((-e, e, -e, e), layer) for e, layer in (
-            (PLOT, "back"), (1.0, APRON))]
-    for plan, layer in plans:
-        add_block(plot.model, plot.fr, *plan, 0.0, z, colour, layer,
-                  top_shader=look(plot.fr, colour))
+cobbled = "cobbles", cobbles, True
+paved = "asphalt", yard, True
+grassy = "grass", partial(yard, grain=0.35), False
+bare = "earth", yard, False
+GROUND = {          # its paint, how it looks, and whether it is paving
+    "cobbles": cobbled, "path": cobbled, "asphalt": paved, "yard": paved,
+    "slabs": ("slabs", yard, True), "grass": grassy, "lawn": grassy,
+    "flowerbed": ("flowerbed", flowery, False),
+    "earth": bare, "field": bare, "bed": bare, "sand": ("sand", yard, False),
+    "pool": ("water", frozen, False)}
+# How the flat top of a body looks.
+DECKS = {"gravel": gravel, "flags": flags, "smooth": smooth,
+         **{kind: look for kind, (_, look, _) in GROUND.items()}}
 
 
 def area(plot: Plot, kind, *, at=(0, 0), wide=63, deep=63, paint=None,
          closed=True, kerb=None):
     """Ground of its own `paint`, over what is under it, with a `kerb` of
-    another round it; one that is `closed` ends there, and does not go on to
-    the edges of the hex."""
+    another round it.  Paving that is not `closed` and fills the plot goes on
+    to the edges of the hex, where the neighbours' goes on; a garden or a
+    field ends where the original's does."""
     if kerb:
         area(plot, "slabs", at=plot.spots(at, wide, deep), wide=wide + 2,
              deep=deep + 2, paint=kerb)
-    laid, usual = GROUND[kind]
+    usual, look, paving = GROUND[kind]
     paint = plot.paint(paint or usual)
     for a, b in plot.spots(at, wide, deep):
         plot.layer += 1
-        lay(plot, plot.plan(
-            a - wide / 2, a + wide / 2, b - deep / 2, b + deep / 2),
-            0.01 + 4e-4 * plot.layer, paint, laid, closed)
+        plan = plot.plan(a - wide / 2, a + wide / 2, b - deep / 2,
+                         b + deep / 2)
+        plans = [(plan, "back")]
+        if paving and not closed and \
+                min(plan[1], -plan[0], plan[3], -plan[2]) > 0.93 * PLOT:
+            plans = [((-e, e, -e, e), layer) for e, layer in (
+                (PLOT, "back"), (1.0, APRON))]
+        for plan, layer in plans:
+            add_block(plot.model, plot.fr, *plan, 0.0,
+                      0.01 + 4e-4 * plot.layer, paint, layer,
+                      top_shader=look(plot.fr, paint))
 
 
 # What a wall or a crate is `laid` of.
@@ -304,14 +295,14 @@ def cars(plot: Plot, kind, *, at, paint=None, paints=(), facing="front",
             long / 21, plot.fr.world(b * PX, a * PX, 0.0)[:2], foot * UP))
 
 
-def tractor(plot: Plot, kind, *, at, paint, cab=None, hub="rust",
-            facing="front", long=20):
+def tractor(plot: Plot, kind, *, at, paint, cab=None, facing="front",
+            long=20):
     """One at each `at`, so `long`, maybe with a `cab`, its roof in that
     paint."""
     for a, b in plot.spots(at):
         one = Model()
         farm_tractor(one, plot.fr, b * PX, a * PX, plot.paint(paint),
-                     plot.paint(hub), a=turn(facing),
+                     plot.paint("rust"), a=turn(facing),
                      cab=cab and plot.paint(cab))
         plot.model.add(one.scaled(
             long / 20, plot.fr.world(b * PX, a * PX, 0.0)[:2]))

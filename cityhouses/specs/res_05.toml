@@ -303,8 +303,8 @@ lawn = {at = "front", wide = 51, deep = 54}
 tree = {at = [-18.5, -20], high = 48, paint = [135, 130, 25]}
 tree_left = {at = [-25, 4.5], high = 46, paint = "willow"}
 fir_small = {at = [[24, 24], [24, 14], [24, 4], [24, -6], [24, -16], [24, -26]], high = 17, wide = 8, paint = "yew"}
-rim = {at = [5, -1], round = true, wide = 43, high = 1, deck = "bank", laid = "dirt", paint = "bank"}
-pond = {at = [5, -1], round = true, wide = 39, high = 1.2, deck = "blue", laid = "water", paint = "bank"}
+rim = {at = [5, -1], round = true, wide = 43, high = 1, deck = "bank", laid = "earth", paint = "bank"}
+pond = {at = [5, -1], round = true, wide = 39, high = 1.2, deck = "blue", laid = "pool", paint = "bank"}
 bench = {at = [-23, 17], wide = 10, facing = "right", paint = [95, 45, 45]}
 crowd = {at = [-15, 13], wide = 1, deep = 1, n = 1}
 

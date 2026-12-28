@@ -1008,13 +1008,13 @@ def balconies(body: Body, *, wide, low=0, high=4, out=4, floors=None, paint,
 
 
 def flower_boxes(body: Body, *, wide, low, high=2, out=2, floors=None,
-                 paint="hedge", blooms=BLOSSOM, **sides):
+                 **sides):
     """Flowers in boxes under the windows, or on the rail of a balcony: `wide`
-    and `high`, their front so far `out`, the `blooms` in several paints."""
-    paint = body.colour(paint)
+    and `high`, their front so far `out`."""
+    paint = body.colour("hedge")
     body.look.flowers.append((
         body.rows(sides), [f + low for f in body.heights(floors)], wide, high,
-        out, paint, flowers(paint, *map(body.colour, blooms))))
+        out, paint, flowers(paint, *map(body.colour, BLOSSOM))))
 
 
 def rail(body: Body, *, high=5, paint):

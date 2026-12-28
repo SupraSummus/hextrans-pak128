@@ -81,7 +81,8 @@ once a third house or a landmark needs them too.
 have domes, tracery and rounded roofs, for which
 the words of the city (`tools/threed/words.py`) have no name,
 and the five town halls `01_CITY` to `05_CITY` are built of parts
-that they share already (`hex_townhalls/parts.py`).
+that they share already (`hex_townhalls/parts.py`),
+as the four sizes of the palace are (`hex_palace/palace.py`).
 They read well, so a move is for the code's sake and not for the picture's.
 Next move: move one when a new word would serve two of them,
 such as a dome on its drum,

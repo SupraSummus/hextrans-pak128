@@ -95,7 +95,7 @@ ground = "grass"
 screen = {at = [-29.5, 6.5], wide = 1, deep = 41, high = 6, deck = "wall"}
 post = {at = [12, -17], wide = 3, foot = 24, high = 22, paint = "tan"}
 beam = {at = [12, -17], wide = 4, foot = 46, high = 2, paint = "wine"}
-drum = {round = true, at = [-19.5, 1.5], wide = 12, high = 1, paint = "blue", deck = "blue", laid = "water"}
+drum = {round = true, at = [-19.5, 1.5], wide = 12, high = 1, paint = "blue", deck = "blue", laid = "pool"}
 shrub = {at = [25, -10.5], wide = 5, deep = 39, high = 14}
 shrub_front = {at = "front", wide = 54, deep = 5, high = 6}
 path = {at = [15, 5], wide = 32, deep = 6, paint = "steel"}

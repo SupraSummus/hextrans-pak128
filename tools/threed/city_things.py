@@ -433,10 +433,10 @@ def fan(model, fr: Frame, at, z, *, wide, high=0.06, paint=(125, 116, 112),
                     z + up * high, c, n=20)
 
 
-def ball(model, fr: Frame, at, z, *, wide, paint, seams=0, seam=None):
-    """A steel tank for gas, maybe with `seams` from pole to pole."""
+def ball(model, fr: Frame, at, z, *, wide, paint, seam=None):
+    """A steel tank for gas, maybe with a `seam` between its plates."""
     add_spheroid(model, fr, *at, z + wide / 2, wide / 2, paint, material=METAL,
-                 shader=ribbed(fr, at, paint, seams, seam) if seams else None)
+                 shader=ribbed(fr, at, paint, 16, seam) if seam else None)
 
 
 def water_tower(model, fr: Frame, at, z, *, wide, high, floor, paint, legs):
@@ -658,23 +658,6 @@ def lorry(model, fr: Frame, at, z, *, long, facing=0.0, cab=(20, 160, 20),
           load=type, bonnet=bonnet)
 
 
-def posts(model, fr: Frame, at, z, *, wide, deep, n, high, paint):
-    """`n` by `n` columns, the starter bars of the
-    next storey on them."""
-    for i in range(n):
-        for j in range(n):
-            s, p = (c + (k / (n - 1) - 0.5) * v
-                    for c, k, v in zip(at, (i, j), (deep, wide)))
-            # Not all are as far.
-            top = z + high * (1 - 0.15 * ((3 * i + 5 * j) % 4))
-            add_post(model, fr, s, p, 0.022, z, top, paint,
-                     side_shader=plaster(paint))
-            for u in (-0.012, 0.012):
-                add_beam(model, fr.world(s + u, p - u, top),
-                         fr.world(s + u, p - u, top + 0.05), 0.008,
-                         shade(paint, 1.6))
-
-
 def crop(model, fr: Frame, at, z, *, wide, deep, n, paints, high=0.0,
          ears=0.6, dense=0.8):
     """What grows on a field in `n` rows that run front to back, soil between
@@ -800,10 +783,8 @@ def wheel(model, fr: Frame, at, z, *, wide, deep, paint, facing=0.0):
                  0.04, shade(paint, 0.7))
 
 
-KINDS = {f.__name__: f for f in (crane, statue, goddess, boulder, bench,
-                                 bridge, balloon, awning, crowd, scrap, posts,
-                                 crop, cow, table, tank, flue, vent, dish,
-                                 aerial, mast,
-                                 barrier, lorry, fence, silo, basin, chimney,
-                                 piping, lift_truck, turned, fan, ball,
-                                 water_tower, stilts, walk, wheel)}
+KINDS = {f.__name__: f for f in (
+    crane, statue, goddess, boulder, bench, bridge, balloon, awning, crowd,
+    scrap, crop, cow, table, tank, flue, vent, dish, aerial, mast, barrier,
+    lorry, fence, silo, basin, chimney, piping, lift_truck, turned, fan, ball,
+    water_tower, stilts, walk, wheel)}
