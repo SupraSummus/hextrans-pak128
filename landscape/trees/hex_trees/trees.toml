@@ -285,14 +285,16 @@ boughs = {many = 9, from = 0.2, rise = 0.5}
 leaves = {tufts = 120, wide = 0.06}
 seasons = ["birch"]
 old.seasons = "bare"
-old.bark = "grey_bark"
+old.bark = "larch_bark"
 old.fallen = 0.27
+old.green = {top = "spruce"}
 old.stem = {thick = 0.055, to = 0.8}
-old.crown.left = [-0.2, 0.66, 0.42, 0.4]
-old.crown.right = [0.24, 0.66, 0.34, 0.4]
+old.crown.top = [0.0, 0.84, 0.6, 0.3]
+old.crown.left = [-0.36, 0.56, 0.6, 0.4]
+old.crown.right = [0.24, 0.6, 0.34, 0.4]
 old.crown.low_left = false
 old.crown.low_right = false
-old.boughs = {from = 0.4}
+old.boughs = {from = 0.33, many = 12}
 
 [tree062]
 heights = [40, 54, 73, 98, 95]

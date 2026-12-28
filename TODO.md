@@ -91,11 +91,11 @@ Next move: a kind of `cityhouses/named.py` that sets stalks in rows.
 
 **What the trees miss.**
 In `landscape/trees/hex_trees/` the twigs of the bare `tree024` and `tree032`
-are strokes where pak128 has a haze of single pixels.
-The fallen `tree061` lacks the ball of green leaves at the end of its crown,
+are strokes where pak128 has a haze of single pixels,
 and the sprays of `tree121`, `tree130` and `tree140`
 do not alternate between light and dark.
-Next move: a second lobe of leaves for the crown of `tree061` in `trees.toml`.
+Next move: a light and a dark side for each bough's leaves in `plants.py`,
+tried on those three.
 
 **The crane span can lose a strip of its beam.**
 The beam over the gap hangs on the tiles of the quays
