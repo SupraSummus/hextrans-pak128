@@ -377,14 +377,11 @@ WALLS = {"front": "s", "back": "back s", "right": "back p", "left": "p"}
 
 
 def sign(plot: Plot, kind, *, at, side, text, low, high, wide, paint,
-         board=None, down=False, post=False):
+         board=None, down=False):
     """The `text`, on a wall that faces a `side` or on a `board`, its middle
-    `at` and its foot `low`; written `down`, or on a `post`."""
+    `at` and its foot `low`; or written `down`."""
     s, p, low, high = at[1] * PX, at[0] * PX, low * UP, high * UP
     wall, mid = (s, p) if side in ROWS["faces"] else (p, s)
-    if post:
-        add_block(plot.model, plot.fr, s - 0.045, s - 0.015, p - 0.015,
-                  p + 0.015, 0.0, low, (120, 120, 124))
     if down:
         # The widest letter fills the board, and all of them its height.
         lines, high = list(text), high / len(text)

@@ -215,7 +215,7 @@ heights = [43, 56, 78, 108, 95]
 bark = "moss_bark"
 stem = {thick = 0.055, to = 0.26}
 crown = {ball = [-0.02, 0.6, 0.82, 0.76], right = [0.26, 0.42, 0.28, 0.26]}
-boughs = {many = 12, from = 0.18, rise = 1.0}
+boughs = {from = 0.18, rise = 1.0}
 bare = {heights = [43, 56, 78, 95, 95]}
 seasons = ["moss", "straw", "bare", "willow"]
 

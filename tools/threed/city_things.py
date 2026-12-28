@@ -190,12 +190,12 @@ STATUES = {
 
 
 def statue(model, fr: Frame, at, z, *, high, paint, pose, facing=0.0,
-           hair=None, skin=(228, 190, 160)):
+           hair=None):
     """One of the `STATUES`, up to `high`.
     Snow lies on the stone table only."""
     start = len(model.quads)
-    own = {"hair": hair or shade(paint, 0.8), "skin": skin,
-             "gold": (236, 200, 90)}
+    own = {"hair": hair or shade(paint, 0.8), "skin": (228, 190, 160),
+           "gold": (236, 200, 90)}
     sculpt(model, along(fr, *at, facing), z, [
         (own.get(c) or shade(paint, 1.2 * c),
          [[tuple(high * v for v in ball) for ball in chain]
@@ -381,12 +381,12 @@ def starred(fr: Frame, at, colour, paint, z, r):
 
 
 def turned(model, fr: Frame, at, z, *, profile, paint=None, paints=None,
-           seams=0, seam=None, steel=False, star=None):
+           steel=False, star=None):
     """Round, as from a lathe: the rings `(wide, high)` of its `profile`,
-    from the foot up, in one paint or in one between each two, with so many
-    `seams` of the paint `seam` up it, or with stars of the paint `star` on
-    it where it is widest.  A step straight out or in is the underside of a
-    part, or the top of one, which has it already."""
+    from the foot up, in one paint or in one between each two, maybe with
+    stars of the paint `star` on it where it is widest.  A step straight out
+    or in is the underside of a part, or the top of one, which has it
+    already."""
     wide, up = max(profile)
     for (w0, z0), (w1, z1), c in zip(
             profile, profile[1:], paints or [paint] * len(profile)):
@@ -394,9 +394,8 @@ def turned(model, fr: Frame, at, z, *, profile, paint=None, paints=None,
             continue
         add_frustum(model, fr, *at, w0 / 2, w1 / 2, z + z0, z + z1, c, n=20,
                     material=METAL if steel else None,
-                    side_shader=ribbed(fr, at, c, seams, seam) if seams
-                    else starred(fr, at, c, star, z + up, 0.3 * wide) if star
-                    else None)
+                    side_shader=starred(fr, at, c, star, z + up, 0.3 * wide)
+                    if star else None)
 
 
 def ball(model, fr: Frame, at, z, *, wide, paint, seams=0, seam=None):
@@ -577,17 +576,13 @@ def fence(model, fr: Frame, at, z, *, ends, high, paint, apart=0.045, rails=2,
         add_post(model, fr, s, p, w, z, z + high, paint)
 
 
-def barrier(model, fr: Frame, at, z, *, long, lift=0.0, facing=0.0):
-    """The striped pole of a gate from its stand to the left, its far end
-    `lift` up."""
+def barrier(model, fr: Frame, at, z, *, long, facing=0.0):
+    """The striped pole of a gate from its stand to the left."""
     f, n = along(fr, *at, facing), max(4, round(long / 0.045))
     add_post(model, f, 0.0, 0.0, 0.02, z, z + 0.08, RED)
-    a, b = (0.0, 0.07), (-long, 0.07 + lift)
     for k in range(n):
-        p, q = ([u + (v - u) * j / n for u, v in zip(a, b)]
-                for j in (k, k + 1))
-        add_beam(model, f.world(0, p[0], z + p[1]),
-                 f.world(0, q[0], z + q[1]), 0.024, (WHITE, RED)[k % 2])
+        add_beam(model, *(f.world(0, -long * j / n, z + 0.07)
+                          for j in (k, k + 1)), 0.024, (WHITE, RED)[k % 2])
 
 
 def lorry(model, fr: Frame, at, z, *, long, facing=0.0, cab=(20, 160, 20),
