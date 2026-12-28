@@ -150,7 +150,7 @@ def post_office(model, fr):
     mail cart; the front, with lamps and steps, faces away."""
     cream, stone, plinth = (250, 242, 196), (236, 236, 232), (190, 190, 188)
     glass, brown = (176, 166, 184), (110, 92, 92)
-    roof = (114, 98, 96)
+    roof = (100, 82, 78)
     back = 0.37         # the front wall, on the far side
     paved(model, fr, (164, 164, 162))
     coat = render_coat(fr, cream)
@@ -223,7 +223,7 @@ def modern_post_office(model, fr):
     glass, h = (130, 160, 144), 0.57
     slot = SomeLit(0.5, (186, 170, 202), WINDOW_LILAC)
     roof = (202, 202, 202)
-    paved(model, fr, (168, 168, 168), laid=stones)
+    paved(model, fr, (168, 168, 168))
     s0, s1, p0, p1, r = -0.57, 0.57, -0.56, 0.41, 0.36
     arc = [(s0 + r - r * math.cos(a), p1 - r + r * math.sin(a))
            for a in (math.pi / 2 * k / 6 for k in range(7))]
@@ -246,7 +246,8 @@ def modern_post_office(model, fr):
     # corner sees all of the outline.
     k = outline.index((-0.01, -0.16))
     fan = outline[k:] + outline[:k]
-    add_prism(model, fr, fan, 0.0, h, dark, top_shader=gravel(fr, roof),
+    add_prism(model, fr, fan, 0.0, h, dark,
+              top_shader=yard(fr, roof, blotch=0.06, grain=0.06),
               side_color=grey, side_shader=render_coat(fr, grey, stain=0.05))
     wide, inner = grown(0.012), grown(-0.045)
     for i in range(len(outline)):
