@@ -115,7 +115,7 @@ TIERS = {
         PARAPET)),
     "rail_240_elevated": ballasted(rp.RAIL_240, (
         vd.Slab(0.03, STEEL), TOWERS, replace(PARAPET, top=0.18),
-        vd.Portals(0.18, 0.69, 0.15, STEEL, member=0.015))),
+        vd.Portals(0.18, 0.67, 0.15, STEEL, member=0.015))),
     "rail_280_elevated": concrete(rp.RAIL_280),
     "rail_320_elevated": concrete(
         rp.RAIL_320, vd.Shell(TUBE, CONCRETE, (WINDOWS,), through=True)),
