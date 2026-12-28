@@ -54,7 +54,7 @@ from tools.threed.solids import Frame, add_block
 from tools.threed.special_colours import (
     GREYS, LAMP_YELLOW, SPECIAL, WINDOW, WINDOW_BLUE, WINDOW_GREY,
     WINDOW_LILAC)
-from tools.threed.textures import clipped, flowers, water, yard
+from tools.threed.textures import clipped, flowers, stalks, water, yard
 from tools.threed.trees import (
     FAN, SKIRTS, cypress, forked, thuja, tree)
 
@@ -303,8 +303,9 @@ def cars(plot: Plot, kind, *, at, paint=None, paints=(), facing="front",
 
 # --- Things ------------------------------------------------------------------
 
+# Snow lies on them.
 SNOWY = {"tank", "table", "awning", "statue", "boulder", "bench", "bridge",
-         "silo", "turned", "fan", "ball", "water_tower"}       # snow lies on them
+         "silo", "turned", "fan", "ball", "water_tower"}
 # What the words of a thing measure; the others are taken as they are.
 UNITS = {**dict.fromkeys(("high", "rise", "floor", "hook"), UP),
          **dict.fromkeys(("wide", "deep", "long", "apart", "jib", "back"), PX)}
@@ -375,15 +376,17 @@ def shrub(plot: Plot, kind, *, at, wide, deep, high, paint="hedge"):
              high * UP, plot.paint(paint))
 
 
-WALLS = {"front": "s", "back": "back s", "right": "back p", "left": "p"}
-
-
 def planted(plot: Plot, kind, *, at, wide, deep, high=4, paint="herbs",
             blooms=BLOSSOM, **foot):
-    """Flowers, `high`, their `blooms` in several paints among the leaves."""
-    look = flowers(plot.paint(paint), *map(plot.paint, blooms))
-    block(plot, kind, at=at, wide=wide, deep=deep, high=high, paint=paint,
-          look=look, **foot)
+    """Flowers, `high`, their `blooms` in several paints among the leaves, some
+    on stalks over them."""
+    paints, z = [*map(plot.paint, (paint, *blooms))], foot.pop("foot", 0)
+    for low, look in (0, flowers(*paints)), (high / 2, stalks(*paints)):
+        block(plot, kind, at=at, wide=wide, deep=deep, foot=z + low,
+              high=high / 2, paint=paint, look=look, **foot)
+
+
+WALLS = {"front": "s", "back": "back s", "right": "back p", "left": "p"}
 
 
 def sign(plot: Plot, kind, *, at, side, text, low, high, wide, paint,

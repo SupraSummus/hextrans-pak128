@@ -422,6 +422,19 @@ def flowers(leaf, *blooms, share=0.4):
                   lambda wx, wy, sx, sy, wz: pixel_noise(sx + 7, sy) < 0.06)
 
 
+def stalks(leaf, *blooms):
+    """The blooms that stand over the leaves of a bed; gone in winter."""
+    leaf, blooms = np.array(leaf, float), np.array(blooms, float)
+
+    def shader(wx, wy, sx, sy, wz):
+        n, m = pixel_noise(sx, sy, 2), pixel_noise(sx, sy, 1)
+        k = np.minimum((m * len(blooms)).astype(int), len(blooms) - 1)
+        rgb = np.where((n < 0.3)[:, None], blooms[k], 0.9 * leaf)
+        return rgb, n < 0.5
+    shader.winter = None
+    return shader
+
+
 def glazing(fr: Frame, glass, bar, *, s=0.12, p=0.12, w=0.16):
     """A glass roof: panes `s` by `p` between glazing bars."""
     bar = np.array(bar, float)
