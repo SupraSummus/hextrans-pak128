@@ -359,8 +359,7 @@ windows.shutters = "red"
 windows.reveal = "black"
 door = {front = [4], paint = "moss", wide = 5, high = 14}
 roof = {laid = "shingles", high = 15}
-brick = {paint = "brick", share = 0.3}
-
+stones = {paint = "brick", wide = 5, high = 4}
 [RES_07_10.wing]
 at = [-14, -15]
 wide = 28
@@ -368,8 +367,7 @@ deep = 32
 high = 19
 paint = "brick"
 roof = {laid = "shingles", high = 10}
-brick = {paint = "brick", share = 0.3}
-
+stones = {paint = "brick", wide = 5, high = 4}
 [RES_07_11]
 views = 2
 step = {at = [0.5, 15], wide = 16, deep = 5, high = 1}

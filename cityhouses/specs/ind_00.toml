@@ -544,7 +544,7 @@ roof = [160, 98, 68]
 yellow = [215, 200, 40]
 wine = [118, 45, 51]
 iron = "wall"
-
+joint = [40, 40, 44]
 [IND_00_28.stack]
 kind = "turned"
 at = [-20, -14]
@@ -566,10 +566,9 @@ storeys = 2
 storey = 25
 plinth = 4
 high = 55
-brick = {paint = "soot", share = 0.4}
 windows = {all = 3, wide = 8, low = 1, high = 15, panes = 4, posts = [150, 145, 165], lit = 0.4, reveal = "black"}
 windows_top = {all = 3, wide = 8, low = 18, high = 22, paint = "lilac", rim = "yellow", lit = 0.4, reveal = "black"}
-
+stones = {paint = "joint", wide = 5, high = 4}
 [IND_00_28.top]
 at = [13, 0]
 wide = 38

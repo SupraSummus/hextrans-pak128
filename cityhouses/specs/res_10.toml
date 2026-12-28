@@ -153,8 +153,7 @@ windows = {front = [6, 18, 41], right = 1, back = [6, 18, 28, 40], left = [16], 
 windows_square = {right = [7, 33], front = false}
 door = {front = [28]}
 roof = {paint = "slate"}
-brick = {paint = "dark_slate", share = 0.5}
-
+stones = {paint = "dark_slate", wide = 5, high = 4}
 [RES_10_10]
 views = 4
 step = {at = [13, 30], wide = 7, deep = 3, high = 2, paint = "pale_grey"}

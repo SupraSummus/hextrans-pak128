@@ -71,9 +71,8 @@ deep = 2
 high = 17
 paint = "khaki"
 deck = "khaki"
-grid = {wide = 8, high = 3.5, paint = "joint"}
 door = {front = [22], wide = 14, high = 13, paint = "dark_rust"}
-
+stones = {paint = "joint", wide = 9, high = 4}
 [IND_05_05.enclosure_sides]
 at = [[-25, 0], [25, 0]]
 wide = 2
@@ -81,8 +80,7 @@ deep = 52
 high = 17
 paint = "khaki"
 deck = "khaki"
-grid = {wide = 8, high = 3.5, paint = "joint"}
-
+stones = {paint = "joint", wide = 9, high = 4}
 [IND_05_05.block_back]
 at = [[-10.5, -17], [15.5, -17]]
 wide = 5
@@ -111,8 +109,8 @@ dark_rust = [140, 95, 70]
 pale_grey = [155, 155, 155]
 slate = [100, 100, 110]
 glass = "grey"
-wall = [185, 165, 150]
-
+wall = [205, 188, 172]
+joint = [145, 125, 110]
 [IND_05_06.house]
 at = [0, -1]
 wide = 48
@@ -127,9 +125,8 @@ windows.high = 14
 windows.rim = "brown"
 door = {right = [4], paint = "moss", high = 13}
 deck = "dark_rust"
-stain = {}
 parapet = {paint = "wall"}
-
+stones = {paint = "joint", wide = 4, high = 4}
 [IND_05_06.beam]
 at = [[-15, 9], [-9, -3], [-7, -17]]
 wide = 2
