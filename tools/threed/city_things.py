@@ -398,6 +398,16 @@ def turned(model, fr: Frame, at, z, *, profile, paint=None, paints=None,
                     if star else None)
 
 
+def fan(model, fr: Frame, at, z, *, wide, high=0.06, paint=(125, 116, 112),
+        cap=IRON):
+    """On a roof: a pale ring round a dark well, in it the hub of the blades
+    in the paint `cap`."""
+    for k, up, c in ((1, 1, paint), (0.8, 1.02, (24, 24, 26)),
+                     (0.25, 1.1, cap)):
+        add_frustum(model, fr, *at, k * wide / 2, k * wide / 2, z,
+                    z + up * high, c, n=20)
+
+
 def ball(model, fr: Frame, at, z, *, wide, paint, seams=0, seam=None):
     """A steel tank for gas, maybe with `seams` from pole to pole."""
     add_spheroid(model, fr, *at, z + wide / 2, wide / 2, paint, material=METAL,
@@ -735,5 +745,5 @@ KINDS = {f.__name__: f for f in (crane, statue, goddess, boulder, bench,
                                  crop, cow, table, tank, flue, vent, dish,
                                  aerial, mast,
                                  barrier, lorry, fence, silo, basin, chimney,
-                                 piping, lift_truck, turned, ball,
+                                 piping, lift_truck, turned, fan, ball,
                                  water_tower, wheel)}

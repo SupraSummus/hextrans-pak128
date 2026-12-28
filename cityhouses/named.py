@@ -304,7 +304,7 @@ def cars(plot: Plot, kind, *, at, paint=None, paints=(), facing="front",
 # --- Things ------------------------------------------------------------------
 
 SNOWY = {"tank", "table", "awning", "statue", "boulder", "bench", "bridge",
-         "silo", "turned", "ball", "water_tower"}       # snow lies on them
+         "silo", "turned", "fan", "ball", "water_tower"}       # snow lies on them
 # What the words of a thing measure; the others are taken as they are.
 UNITS = {**dict.fromkeys(("high", "rise", "floor", "hook"), UP),
          **dict.fromkeys(("wide", "deep", "long", "apart", "jib", "back"), PX)}
