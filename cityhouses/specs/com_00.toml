@@ -1,33 +1,38 @@
 [COM_00_01]
 ground = "grass"
-hedge = {at = [0, -5], wide = 58, deep = 44, sides = ["back", "left"], high = 9}
-bed = {at = [-18, 12], wide = 11, deep = 12, paint = "stone"}
-sandpit = {kind = "slab", at = [-18, 12], wide = 8, high = 3, paint = "sand"}
-path = {at = [8, -2], wide = 4, deep = 17, paint = "stone"}
-swing_bar = {kind = "beam", at = [8, 21], wide = 9, deep = 1, foot = 11, high = 1, paint = "white"}
+hedge = {at = [-2, -2], wide = 58, deep = 56, sides = ["back", "left"], high = 10, paint = "beech"}
+bed = {at = [-15, 15], wide = 13, deep = 13, high = 2, kind = "slab", paint = "stone"}
+path = {at = [28, 10], wide = 6, deep = 6, paint = "stone"}
+swing_bar = {kind = "beam", at = [10, 21], wide = 14, deep = 1, foot = 12, high = 1, paint = "white"}
 cypress = {at = [26, -16], wide = 9, high = 45}
+flowers = {at = [-15, 15], wide = 10, deep = 10, foot = 2, high = 3, blooms = ["red_bloom", "yellow_bloom", "blue"]}
+steps = {at = [8, -7], wide = 15, deep = 5, high = 5, side = "left", paint = "stone"}
+swing_seat = {kind = "beam", at = [[7, 21], [13, 21]], wide = 3, deep = 1.5, foot = 3, high = 0.8, paint = "wood"}
+gate = {kind = "post", at = [[24, 6.5], [24, 13.5]], wide = 1.2, high = 13, paint = "red"}
+gate_bar = {kind = "beam", at = [24, 10], wide = 1.2, deep = 8, foot = 12, high = 1.2, paint = "red"}
 
 [COM_00_01.paints]
 wall = [195, 155, 85]
-roof = [205, 135, 125]
+roof = [180, 124, 116]
 red = [165, 60, 25]
 frame = [120, 100, 70]
 wine = [100, 40, 10]
+blue = [50, 110, 220]
 
 [COM_00_01.fence]
-at = [0, 7]
-wide = 56
-deep = 41
+at = [-0.5, 8.5]
+wide = 49
+deep = 42
 sides = ["front", "left", "right"]
-gate = ["front", -2]
+gate = ["right", 1.5]
 high = 8
 apart = 3
 paint = "red"
 
 [COM_00_01.swing]
 kind = "post"
-at = [[4, 18], [13, 18], [4, 24], [13, 24]]
-wide = 1
+at = [[3, 18], [17, 18], [3, 24], [17, 24], [7, 21], [13, 21]]
+wide = 0.7
 high = 12
 paint = "white"
 
@@ -244,12 +249,13 @@ roof.dormers = {front = [14], wide = 10, high = 8, inset = 6, right = [12], pain
 ground = "earth"
 posts = {kind = "post", at = [[-26, 16], [-14, 16], [5, 16], [5, 2], [5, -12], [5, -26]], wide = 1.4, high = 12, paint = "wall"}
 pillars = {kind = "block", at = [-10, -5], wide = 26, deep = 36, high = 12, paint = "shade"}
-bush = {at = [[14, -13], [-14, 21]], high = 18}
-bush_low = {at = [-28, 19], high = 12}
+bush = {at = [[15, -12], [-3, 20]], high = 18}
+bush_low = {at = [[-28, 19], [22, -6]], high = 12}
 bush_wine = {at = [-17, 29], high = 14, paint = "wine"}
-bush_oak = {at = [14, 23], high = 8, paint = "oak"}
-steps = {at = [16, 14], wide = 17, deep = 5, high = 16, side = "right", paint = "step"}
-steps_low = {at = [26, 20], wide = 5, deep = 14, high = 5, paint = "step"}
+bush_oak = {at = [[9, 23], [24, -22]], high = 8, paint = "oak"}
+steps = {at = [17, 11], wide = 23, deep = 5, high = 16, side = "left", paint = "step"}
+steps_low = {at = [28, 21], wide = 5, deep = 15, high = 5, paint = "step"}
+flowers = {at = [[17, 25], [22, -14], [-22, 26]], wide = 12, deep = 8, high = 3, paint = "oak", blooms = ["white", "leaves", "leaves"]}
 
 [COM_00_08.paints]
 wall = [215, 140, 60]
@@ -261,24 +267,25 @@ dark = [85, 92, 95]
 shade = [45, 38, 30]
 wine = [150, 55, 45]
 glass = "lilac"
+earth = [72, 60, 45]
 
 [COM_00_08.sign]
 side = "front"
 text = "MOTEL"
-at = [-10, 22.5]
-low = 36
-wide = 16
-high = 5
+at = [-3, 22.5]
+low = 33
+wide = 18
+high = 6
 paint = "red"
 board = "yellow"
 
 [COM_00_08.sign_right]
 side = "right"
 text = "MOTEL"
-at = [10.5, -5]
-low = 36
-wide = 16
-high = 5
+at = [10.5, 1]
+low = 33
+wide = 18
+high = 6
 paint = "red"
 board = "yellow"
 

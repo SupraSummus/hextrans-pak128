@@ -64,28 +64,32 @@ paint = "marble"
 ground = "cobbles"
 cypress = {at = [-36, 4], wide = 12, high = 62, paint = "leaves"}
 rail = {kind = "palings", at = [29, 2], ends = [[29, 20]], high = 8, apart = 4, paint = "blue"}
-chimney = {at = [-3, 9], foot = 25, wide = 7, high = 65, paint = "brick"}
+chimney = {kind = "block", at = [-3, 9], foot = 25, wide = 6.5, high = 62, paint = "brick", laid = "bricks"}
 awning = {kind = "slab", at = [10, 16], wide = 5, deep = 16, foot = 24, high = 2, paint = "brown"}
 
 [COM_09_22.paints]
-wall = [190, 190, 195]
-shade = [205, 220, 235]
-grey = [150, 125, 125]
+wall = [214, 218, 230]
+shade = [150, 178, 205]
+grey = [90, 105, 120]
 blue = [55, 105, 175]
 brick = [150, 90, 72]
 roof = [100, 112, 105]
 brown = [130, 95, 60]
 dark = [110, 112, 112]
-mural = [150, 185, 215]
+cobbles = [152, 140, 136]
+frame = [150, 105, 72]
+sign = [105, 148, 185]
+face = [175, 200, 212]
+teal = [50, 95, 95]
 
 [COM_09_22.sign]
 side = "front"
 text = "TOBACCO"
 at = [21, 6]
 low = 16
-wide = 12
+wide = 14
 high = 48
-paint = "blue"
+paint = "sign"
 down = true
 
 [COM_09_22.house]
@@ -96,31 +100,22 @@ storeys = 3
 storey = 19
 plinth = 5
 high = 64
-windows.sides = 3
-windows.wide = 6
-windows.low = 6
-windows.high = 16
-windows.paint = "grey"
-windows.rim = "shade"
-windows.floors = "upper"
-windows_front = {faces = [34], low = 5, high = 12, paint = "grey", floors = "upper"}
-door_arcade.front = [48]
-door_arcade.back = [46]
-door_arcade.sides = 3
-door_arcade.wide = 8
-door_arcade.high = 14
-door_arcade.paint = "dark"
-door_arcade.arch = true
+windows_front = {faces = [34], low = 5, high = 12, wide = 3, paint = "grey", rim = "frame", floors = "upper"}
+door_arcade = {front = [48], back = [46], sides = 3, wide = 8.5, high = 15, paint = "dark", arch = true, deep = 3, reveal = "grey", sill = "cobbles"}
 corners = {wide = 1, paint = "blue"}
 roof = {along = "deep", high = 15}
 chimney = {at = [18, 0], wide = 7, high = 24, paint = "brick"}
+windows_bay = {sides = 3, wide = 9.5, low = 2, high = 18, paint = "shade", floors = "upper"}
+windows = {sides = 3, wide = 6, low = 5, high = 16, paint = "grey", rim = "frame", panes = 3, arch = true, floors = "upper"}
 
 [COM_09_22.annex]
 at = [-12, 16]
 wide = 40
 deep = 20
 high = 24
-windows = {faces = [5], sides = [14], low = 14, high = 21, paint = "grey"}
-windows_mural = {front = [21], wide = 12, low = 2, high = 22, paint = "mural", arch = true}
-door = {right = [6], high = 14, paint = "grey", arch = true}
+windows = {faces = [5], low = 14, high = 20, wide = 3, paint = "grey", rim = "frame"}
+windows_mural = {front = [21], wide = 13, low = 2, high = 21, paint = "face", arch = true}
+door = {right = [15], high = 14, wide = 5, paint = "teal", rim = "frame", arch = true}
 roof = {along = "deep", high = 10}
+windows_side = {sides = [6], wide = 8, low = 4, high = 15, paint = "grey", rim = "frame", panes = 3}
+windows_hat = {front = [21], wide = 13, low = 15, high = 21, paint = "shade", arch = true}

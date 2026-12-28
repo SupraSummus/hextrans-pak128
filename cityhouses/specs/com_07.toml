@@ -73,20 +73,25 @@ ground = "cobbles"
 lawn = {at = "front left", wide = 21, deep = 17, paint = "olive"}
 sandpit = {kind = "slab", at = [-19, 21], wide = 12, deep = 9, high = 2, paint = "deck"}
 slide = {kind = "post", at = [-22, 20], wide = 2, high = 15, paint = "blue"}
-phone = {kind = "block", at = [3, -23], wide = 5, high = 13, paint = "red"}
-parasols = {at = [[-1, 13], [18, 15], [21, -5], [17, -25]], paints = ["red", "cream"]}
+phone = {kind = "block", at = [[-4, -26], [-10, 6]], wide = 5, high = 13, paint = "red"}
+parasols = {at = [[1, 17], [21, 17], [22, -4], [22, -24]], foot = 5, paints = ["red", "cream"]}
+tables = {kind = "table", at = [[1, 17], [21, 17], [22, -4], [22, -24]], wide = 9, deep = 8, paint = "turquoise"}
+swing = {kind = "post", at = [[-26, 22], [-19, 17]], wide = 1.5, high = 9, paint = "cream"}
 
 [COM_07_03.paints]
 cobbles = [185, 195, 180]
-wall = [165, 162, 165]
-pink = [250, 185, 120]
-roof = [255, 85, 85]
+wall = [128, 126, 138]
+roof = [255, 62, 62]
 deck = [90, 60, 30]
 cream = [250, 235, 120]
 olive = [95, 135, 35]
 red = [225, 25, 35]
 blue = [35, 65, 235]
-orange = [235, 130, 20]
+orange = [130, 72, 18]
+bun = [225, 165, 80]
+meat = [120, 40, 25]
+turquoise = [90, 215, 210]
+salad = [110, 190, 40]
 
 [COM_07_03.slide_foot]
 kind = "beam"
@@ -95,7 +100,7 @@ wide = 9
 deep = 2
 foot = 4
 high = 2
-paint = "orange"
+paint = [235, 130, 20]
 
 [COM_07_03.canopy]
 kind = "slab"
@@ -112,27 +117,31 @@ wide = 24
 deep = 35
 high = 17
 cut = {"front right" = 5}
-windows = {front = 1, right = 2, wide = 9, high = 13, paint = "pink"}
+windows = {right = 2, wide = 8, low = 5, high = 13, paint = "white"}
 windows_back = {back = 2, wide = 5, low = 3, high = 11}
-roof = {kind = "hip", slope = [[5, 6]], eaves = 1, trim = "cream"}
+roof = {kind = "hip", slope = [[2.5, 6]], eaves = 1, trim = "cream"}
+windows_bun = {front = [9], wide = 15, low = 6, high = 15, paint = "bun", arch = true}
+windows_filling = {front = [9], wide = 15, low = 4, high = 6, paint = "meat"}
+windows_salad = {front = [9], wide = 15, low = 2.5, high = 4, paint = "salad"}
 
 [COM_07_03.attic]
-at = [-20, -15]
-wide = 13
-deep = 24
-foot = 21
-high = 5
+at = [-20, -14]
+wide = 21
+deep = 32
+foot = 22.5
+high = 1
 paint = "deck"
 deck = "deck"
-vents = {at = [-1, -2], wide = 6, high = 3, paint = "white"}
+vents = {at = [[-3, 2], [0, 4]], wide = 3, high = 5, paint = "white"}
+cut = {"front right" = 5}
 
 [COM_07_04]
 ground = "cobbles"
 pump = {kind = "block", at = [3, 29], wide = 4, high = 13, paint = "red"}
 pole = {kind = "post", at = "back right", wide = 3, high = 26}
-tractor = {at = [[20, 20], [20, 10]], high = 6, paint = "red"}
-tractor_cab = {at = [20, -4], high = 8, paint = "red", cab = "red"}
-tractor_green = {at = [20, -17], high = 8, paint = "green", cab = "green"}
+tractor = {at = [[21, 23], [21, 13], [21, 3]], long = 13, paint = "red", facing = "right"}
+tractor_cab = {at = [21, -8], long = 16, paint = "red", cab = "red", facing = "right"}
+tractor_green = {like = "tractor_cab", at = [21, -20], paint = "green", cab = "green"}
 
 [COM_07_04.paints]
 wall = [230, 235, 235]
@@ -311,11 +320,12 @@ roof = {kind = "hip", high = 27, eaves = 3, laid = "tiles"}
 [COM_07_13]
 ground = "asphalt"
 kerb = {kind = "beam", at = [0, 31.5], wide = 63, deep = 1, high = 2, paint = "deck"}
-cars = {at = [[4, -7], [20, -8]], facing = "right", foot = 19, paint = "sand"}
-tractor = {at = [-25, 18], high = 9, paint = "orange", cab = "green"}
-tractor_red = {like = "tractor", at = [[-11, 20], [19, -7]], paint = "red", cab = "orange"}
-tractor_yellow = {like = "tractor", at = [4, 21], paint = "yellow", cab = "yellow"}
-tractor_lime = {like = "tractor", at = [19, 21], paint = "lime"}
+cars = {at = [[4, -7], [20, -8]], facing = "right", foot = 19, paint = "sand", long = 14}
+tractor = {at = [-25, 19], paint = "orange", cab = "green"}
+tractor_red = {at = [[-11, 19], [21, -9]], paint = "red", cab = "yellow"}
+tractor_yellow = {at = [3, 18], paint = "yellow", cab = "brown"}
+tractor_lime = {at = [18, 18.5], paint = "lime", cab = "green"}
+tractor_orange = {like = "tractor", at = [6, -10], cab = "blue"}
 
 [COM_07_13.paints]
 asphalt = [55, 55, 75]
@@ -329,10 +339,12 @@ green = [45, 130, 35]
 lime = [110, 200, 30]
 sand = [230, 195, 80]
 glass = "iron"
+brown = [130, 80, 30]
+blue = [60, 110, 170]
 
 [COM_07_13.posts]
 kind = "post"
-at = [[30, -3], [30, -17], "back right"]
+at = [[29.5, -1.5]]
 wide = 4
 high = 14
 paint = "wall"
@@ -340,18 +352,18 @@ paint = "wall"
 [COM_07_13.board]
 kind = "panel"
 at = [-6, 5]
-wide = 26
+wide = 28
 deep = 1.2
-foot = 28
+foot = 32
 high = 15
 paint = "black"
 
 [COM_07_13.board_sign]
 kind = "panel"
 at = [-6, 5.5]
-wide = 23
+wide = 25
 deep = 0.6
-foot = 30
+foot = 34
 high = 11
 paint = [130, 170, 180]
 
@@ -373,6 +385,23 @@ deep = 28
 foot = 14
 high = 5
 deck = "floor"
+
+[COM_07_13.side_wall]
+kind = "block"
+at = [30, -21]
+wide = 3
+deep = 18
+high = 14
+paint = "wall"
+
+[COM_07_13.board_tractor]
+kind = "panel"
+at = [-4, 6]
+wide = 12
+deep = 0.6
+foot = 36
+high = 6
+paint = [45, 85, 60]
 
 [COM_07_14]
 ground = "cobbles"

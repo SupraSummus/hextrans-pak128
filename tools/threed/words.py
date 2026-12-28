@@ -45,7 +45,8 @@ from .building_kit import APRON, WHITEST
 from .laid import (
     PX, UP, blocks, boards, bricks, cobbles, flags, gravel, smooth)
 from .plot import BLOOMS, COBBLE, PLOT, wall_sign
-from .props import fir, motorcar, palm, text_width
+from .props import (
+    fir, motorcar, palm, text_width, tractor as farm_tractor)
 from .render import LIT, Model
 from .sights import parasol
 from .snow import SNOW, drift, kept_clear
@@ -303,6 +304,19 @@ def cars(plot: Plot, kind, *, at, paint=None, paints=(), facing="front",
             long / 21, plot.fr.world(b * PX, a * PX, 0.0)[:2], foot * UP))
 
 
+def tractor(plot: Plot, kind, *, at, paint, cab=None, hub="rust",
+            facing="front", long=20):
+    """One at each `at`, so `long`, maybe with a `cab`, its roof in that
+    paint."""
+    for a, b in plot.spots(at):
+        one = Model()
+        farm_tractor(one, plot.fr, b * PX, a * PX, plot.paint(paint),
+                     plot.paint(hub), a=turn(facing),
+                     cab=cab and plot.paint(cab))
+        plot.model.add(one.scaled(
+            long / 20, plot.fr.world(b * PX, a * PX, 0.0)[:2]))
+
+
 # --- Things ------------------------------------------------------------------
 
 # Snow lies on them.
@@ -450,20 +464,6 @@ def steps(plot: Plot, kind, *, at, wide, deep, high, side="back",
             long = (wide if edge < 2 else deep) * i / n
             box[edge] += long if edge % 2 == 0 else -long
             plot.block(*box, 0, high * (i + 1) / n, paint)
-
-
-def tractor(plot: Plot, kind, *, at, high, paint, cab=None):
-    """Its bonnet to the right, `high` to the seat, and maybe a `cab`."""
-    for a, b in plot.spots(at):
-        plot.block(a - 1, a + 6, b - 2, b + 2, 3, high, paint)
-        plot.block(a - 5, a, b - 2.5, b + 2.5, 3, high + 1, paint)
-        for q in (-3, 3):
-            plot.block(a - 5, a, b + q - 1, b + q + 1, 0, high - 1, "black")
-            plot.block(a + 3, a + 6, b + q - 1, b + q + 1, 0, 3.5, "black")
-        if cab:
-            plot.block(a - 4.5, a, b - 2.5, b + 2.5, high + 1, high + 5,
-                       "white")
-            plot.block(a - 5, a + 0.5, b - 3, b + 3, high + 5, high + 6, cab)
 
 
 KINDS = {**dict.fromkeys(city_things.KINDS, thing),

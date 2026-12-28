@@ -559,9 +559,9 @@ def lift_truck(model, fr: Frame, at, z, *, facing=0.0, paint=(236, 220, 40),
     (forklift if small else hoist)(model, fr, *at, facing, colour=paint)
 
 
-def dish(model, fr: Frame, at, z, *, wide, facing=45.0):
+def dish(model, fr: Frame, at, z, *, wide, facing=45.0,
+         paint=(232, 232, 230)):
     """A dish for satellites on its foot."""
-    white = 232, 232, 230
     r, f = wide / 2, along(fr, *at, facing)
     lean, n = 0.6, 14
     add_beam(model, f.world(0, 0, z), f.world(0, 0, z + 1.3 * r), 0.012, IRON)
@@ -577,13 +577,13 @@ def dish(model, fr: Frame, at, z, *, wide, facing=45.0):
         (0.3 * r, r), (0.0, 0.3 * r), (0.24 * r, r), (-0.12 * r, 0.3 * r)))
     for k in range(n):
         j = (k + 1) % n
-        for ring, back, c, out in ((rim, bowl, white, -9),
-                                   (*behind, shade(white, 0.7), 9)):
+        for ring, back, c, out in ((rim, bowl, paint, -9),
+                                   (*behind, shade(paint, 0.7), 9)):
             add_face(model, [ring[k], ring[j], back[j], back[k]], c,
                      outward=point(0, out, 0))
     # The middle of the bowl.
     for m in range(1, n - 2, 2):
-        add_face(model, [bowl[0], *bowl[m:m + 3]], white,
+        add_face(model, [bowl[0], *bowl[m:m + 3]], paint,
                  outward=point(0, -9, 0))
     add_beam(model, point(0, 0, 0), point(0, 0.8 * r, 0), 0.016, IRON)
 

@@ -468,9 +468,9 @@ like = "IND_00_21"
 [IND_00_24]
 ground = "cobbles"
 wall = {high = 13, laid = "planks", paint = "wall", gate = ["right", 12]}
-hedge = {kind = "bush", at = [[-29, 34], [-23, 34], [-17, 34]], high = 8, paint = "hedge"}
+hedge = {kind = "shrub", at = [-22, 34], wide = 20, deep = 4, high = 6, paint = [98, 160, 45]}
 stall = {kind = "slab", at = [28, -22], wide = 6, deep = 14, foot = 9, high = 1, paint = "sand"}
-tractor = {at = [18, 12], high = 7, paint = "green", cab = "iron"}
+tractor = {at = [19, 13], long = 16, paint = "green", cab = "iron", facing = "right"}
 cart = {kind = "block", at = [8, 12], wide = 9, deep = 6, foot = 3, high = 5, paint = "yellow"}
 
 [IND_00_24.paints]
