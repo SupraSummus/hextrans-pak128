@@ -182,9 +182,9 @@ glass = "lilac"
 [COM_06_06.sign]
 side = "front"
 text = "TAXI"
-at = [16, 30]
+at = [18, 30]
 low = 19
-wide = 15
+wide = 22
 high = 8
 paint = "yellow"
 
@@ -193,7 +193,7 @@ side = "right"
 text = "TAXI"
 at = [12.5, -8]
 low = 19
-wide = 18
+wide = 21
 high = 9
 paint = "yellow"
 
