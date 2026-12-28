@@ -291,7 +291,7 @@ boxes_green = {like = "boxes", at = [19, -24], high = 15, paint = "green"}
 [COM_06_12.paints]
 wall = [232, 228, 226]
 roof = [175, 110, 90]
-grey = [150, 150, 150]
+grey = [205, 203, 200]
 navy = [20, 40, 90]
 red = [150, 25, 30]
 green = [15, 100, 30]
@@ -327,8 +327,8 @@ roof = {along = "deep", high = 16, laid = "tiles"}
 side = "right"
 text = "AUTO"
 at = [30, 19]
-low = 24
-wide = 21
+low = 18
+wide = 20
 high = 9
 paint = "navy"
 

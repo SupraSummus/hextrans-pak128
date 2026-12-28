@@ -1,8 +1,8 @@
 [IND_05_01]
 ground = "cobbles"
-cypress = {at = "back left", high = 34, paint = "larch"}
+cypress = {at = "back left", high = 28, paint = [95, 88, 45]}
 flue = {at = [-15, 0], foot = 20, high = 13}
-coal = {kind = "boulder", at = [[-18, 17], [-10, 19]], wide = 10, deep = 9, high = 7, paint = "black", top = "black"}
+coal = {kind = "bush", at = [[-18, 17], [-10, 19]], wide = 11, high = 8, paint = "black"}
 car = {at = [17.5, -15.5], facing = "left", paint = "blue"}
 
 [IND_05_01.paints]

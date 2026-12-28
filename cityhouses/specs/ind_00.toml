@@ -24,44 +24,39 @@ roof = {kind = "flat", eaves = 1, high = 1}
 
 [IND_00_02]
 ground = "cobbles"
-drum = {round = true, at = [15.5, -1.5], wide = 20, high = 16, paint = "black", deck = "roof"}
-shrub = {at = [10, 0.5], wide = 6.5, deep = 10, high = 21, paint = "lime"}
 lawn = {wide = 53, deep = 54}
 fence = {high = 6, wide = 53, deep = 54, apart = 3, paint = "wall"}
-cypress = {at = [-14, -4.5], high = 32, wide = 23, paint = "yew"}
+tree = {at = [-18, -2], high = 30, wide = 18, paint = "leaf"}
+coal = {kind = "bush", at = [15.5, -9.5], wide = 16, high = 9, paint = "black"}
+boards = {kind = "block", at = [1, -13], wide = 11, deep = 15, high = 3, paint = "planks"}
+bush = {at = [-13, -12], high = 10, wide = 9, paint = "dark_black"}
 
 [IND_00_02.paints]
 wall = [105, 50, 5]
-red = [165, 10, 10]
 roof = [130, 125, 80]
-dark_red = [145, 5, 5]
+dark_red = [205, 20, 25]
 dark_black = [0, 45, 10]
 glass = [105, 110, 95]
+planks = [175, 140, 95]
+leaf = [40, 110, 30]
 
 [IND_00_02.house]
-at = [11, 20]
-wide = 30
-deep = 24
+at = [4, 14]
+wide = 34
+deep = 16
 storeys = 2
 storey = 17.5
 plinth = 2
-high = 22
-windows = {front = 1, back = 3, wide = 29, low = -2, high = 2, floors = "ground"}
-windows_ground.faces = [6, 19]
-windows_ground.wide = 2
-windows_ground.low = 6
-windows_ground.high = 14
-windows_ground.paint = "grey"
-windows_ground.rim = "black"
-windows_ground.floors = "ground"
-windows_sides = {sides = [8, 22], wide = 6, low = 2, high = 11, paint = "red"}
+high = 15
 roof = {high = 7, paint = "black"}
+windows = {faces = [8], wide = 6, low = 5, high = 12, rim = "black", floors = "ground"}
+door = {faces = [23], wide = 6, high = 13, paint = "black"}
 
 [IND_00_02.turret]
 round = true
-at = [22, 20]
-wide = 4
-high = 42
+at = [23, 19.5]
+wide = 4.5
+high = 37
 paint = "dark_red"
 deck = "dark_black"
 

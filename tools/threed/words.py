@@ -327,7 +327,7 @@ UNITS = {**dict.fromkeys(("high", "rise", "floor", "hook"), UP),
          **dict.fromkeys(("wide", "deep", "long", "apart", "jib", "back",
                           "head", "bonnet"), PX)}
 PAINTED = {"paint", "stain", "cap", "legs", "post", "water", "cab", "load",
-           "hair", "rail", "top", "seam", "star"}
+           "hair", "rail", "top", "seam", "star", "belt"}
 
 
 def told(plot: Plot, word, v):
