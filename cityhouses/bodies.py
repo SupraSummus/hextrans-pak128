@@ -201,7 +201,7 @@ class Windows:
     glass: tuple
     rim: tuple = None
     bar: tuple = None
-    panes: int = 0
+    panes: tuple = None                             # across, up
     lit: float = 1
     deep: float = 0
     reveal: tuple = None
@@ -241,14 +241,16 @@ class Windows:
                            [int(u)], [int(low)])[0].tolist())
 
     def bars(self, u0, u1, low, high):
-        """What is before the pane: a curtain, a transom, and as many posts as
-        there are `panes` but one."""
+        """What is before the pane: a curtain, and the bars between the
+        `panes`; a single transom is above the middle."""
         if self.curtain:
             yield patch(u0, u1, low, high, self.curtain, "curtain")
         if not self.bar:
             return
-        up, n = low + 0.65 * (high - low), self.panes
-        yield patch(u0, u1, up, up + 1, self.bar)
+        n, rows = self.panes
+        for up in [0.65] if rows == 2 else [k / rows for k in range(1, rows)]:
+            up = low + up * (high - low)
+            yield patch(u0, u1, up, up + 1, self.bar)
         for k in range(1, n):
             u = u0 + (u1 - u0) * k / n
             yield patch(u - 0.6, u + 0.6, low, high, self.bar)
@@ -794,11 +796,12 @@ def windows(body: Body, *, wide=4, low=4, high=None, floors=None, abreast=1,
             paint="glass", rim=None, shutters=None, hood=None, panes=0,
             posts=None, lit=1, deep=None, reveal=None, arch=False,
             curtain=None, **sides):
-    """`wide`, from `low` to `high`, in a `rim`, of `panes`
-    between `posts`; `deep` in the wall, a pixel if the `reveal`, the sides of
-    the opening, has a paint of its own; with an `arch`, `shutters`, a
-    `hood` over them or a `curtain` gathered behind them, or so many `abreast`
-    at each place.  By night all are lit, or a share of them, `lit`."""
+    """`wide`, from `low` to `high`, in a `rim`, of so many `panes` across
+    between `posts` under a transom, or of `[across, up]` small ones; `deep`
+    in the wall, a pixel if the `reveal`, the sides of the opening, has a
+    paint of its own; with an `arch`, `shutters`, a `hood` over them or a
+    `curtain` gathered behind them, or so many `abreast` at each place.  By
+    night all are lit, or a share of them, `lit`."""
     rows = {side: [u + (i - (abreast - 1) / 2) * (wide + 1)
                    for u in at for i in range(abreast)]
             for side, at in body.rows(sides).items()}
@@ -808,6 +811,7 @@ def windows(body: Body, *, wide=4, low=4, high=None, floors=None, abreast=1,
         p and body.colour(p) for p in (
             rim, shutters, hood, curtain,
             panes and (posts or rim or "white"), reveal))
+    panes = panes if isinstance(panes, list) else [panes, 2]
     body.look.windows.append(Windows(
         rows, [f + low for f in body.heights(floors)], wide,
         7 if high is None else high - low, body.colour(paint), rim, bar,
