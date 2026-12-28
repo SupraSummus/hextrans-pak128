@@ -684,6 +684,7 @@ brown = [95, 50, 5]
 roof = [90, 50, 45]
 pale_grey = [160, 145, 140]
 dark_black = [34, 24, 19]
+leaf = [10, 135, 5]
 
 [RES_05_22.wing]
 wide = 54
@@ -722,8 +723,9 @@ storey = 15
 plinth = 16
 paint = "pale_grey"
 windows = {front = [40], back = [12, 26, 40], sides = 2, wide = 6, low = 1, high = 8, reveal = "brown", sill = "navy"}
-roof = {high = 12, eaves = 3, paint = "dark_black"}
+roof = {high = 8, eaves = 3, slopes = {back = "dark_black"}}
 gable = {paint = "wall"}
+windows_plants = {right = [26], left = [8], wide = 5, low = 1, high = 3.5, paint = "leaf", floors = "lower"}
 
 [RES_05_22.upper]
 at = [-4, 16]
@@ -735,6 +737,8 @@ storey = 15
 plinth = 7
 paint = "pale_grey"
 windows = {faces = 2, sides = 1, wide = 6, low = 5, high = 13, reveal = "brown", sill = "navy"}
+windows_plants = {faces = [20], wide = 5, low = 5, high = 7.5, paint = "leaf", floors = "lower"}
+windows_plant = {faces = [8], wide = 5, low = 5, high = 7.5, paint = "leaf", floors = "top"}
 
 [RES_05_22.head]
 at = [-6, 14.5]

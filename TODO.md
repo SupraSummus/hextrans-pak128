@@ -75,17 +75,6 @@ ours have a frame and a plain wall between.
 Next move: panels and garlands under the sills,
 once a third house or a landmark needs them too.
 
-**Some shops and homes still say less than pak128's.**
-Laid beside pak128, these lack the most:
-`RES_06_60` has no glass storey with a terrace under its roof,
-`RES_05_22` and the three like it have no plants in the windows
-and a front slope of the roof in black instead of red,
-`COM_01_13` has a bare terrace, `COM_02_15` flat white awnings,
-the chimney of `IND_10_19` has no letters,
-and `RES_15_14` has no windows in its round tower.
-Next move: windows in a round body, which would serve `RES_15_14`
-and the chimney's letters alike.
-
 **Some landmarks still paint their walls by hand.**
 Eight draw them with the words of the city houses (`tools/threed/words.py`),
 `RADIO_TOWER_0`, `SMALL_MANOR`, `HOUSE_RUINS_0`, the churches

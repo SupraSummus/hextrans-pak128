@@ -88,11 +88,14 @@ roof = {kind = "half-hip", along = "deep", high = 11, clip = 0}
 
 [COM_01_13]
 ground = "grass"
-hedge = {at = [-30, 0], wide = 4, high = 5, deep = 62, sides = ["left"]}
-yard = {at = [7, 21], wide = 34, deep = 12, paint = "stone"}
+hedge = {at = [0, 0], wide = 64, high = 5, deep = 62, sides = ["left", "front"]}
+yard = {at = [7, 21], wide = 34, deep = 12, paint = "floor"}
 yard_front = {at = "right", wide = 6, deep = 62, paint = "stone"}
 bed = {at = [-21, 10], wide = 20, deep = 26, paint = "rust"}
 tree = {at = [-27, -5], high = 27, paint = "lime"}
+crowd = {at = [7, 21], wide = 28, deep = 8, n = 12, foot = 14}
+crowd_front = {at = [6, 21], wide = 28, deep = 8, n = 8}
+tables = {kind = "table", at = [[-21, 6], [-21, 20]], wide = 9, deep = 8, paint = "rust"}
 
 [COM_01_13.paints]
 grass = [80, 120, 45]
@@ -104,6 +107,7 @@ rust = [150, 92, 50]
 stone = [140, 140, 158]
 awning = [110, 145, 205]
 green = [20, 160, 35]
+floor = [130, 160, 172]
 
 [COM_01_13.parasol]
 kind = "turned"
@@ -132,6 +136,7 @@ door = {right = [40], wide = 5, paint = "rust"}
 roof = {kind = "half-hip", along = "deep", high = 18, laid = "tiles"}
 gable = {paint = "cream"}
 chimney = {at = [[1, -19], [1, 1]], high = 20, paint = "frame"}
+windows_attic = {front = [17], wide = 7, low = 30, high = 36, rim = "frame", panes = 3, floors = "ground"}
 
 [COM_01_13.terrace]
 at = [7, 21]
@@ -140,7 +145,7 @@ deep = 12
 foot = 12
 high = 2
 paint = "cream"
-deck = "stone"
+deck = "floor"
 parapet = {paint = "cream", high = 4}
 
 [COM_01_13.columns]

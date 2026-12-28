@@ -46,7 +46,7 @@ from .laid import (
     PX, UP, blocks, boards, bricks, cobbles, flags, gravel, smooth)
 from .plot import BLOOMS, COBBLE, PLOT, wall_sign
 from .props import (
-    fir, motorcar, palm, text_width, tractor as farm_tractor)
+    along, fir, motorcar, palm, text_width, tractor as farm_tractor)
 from .render import LIT, Model
 from .sights import parasol
 from .snow import SNOW, drift, kept_clear
@@ -410,11 +410,14 @@ WALLS = {"front": "s", "back": "back s", "right": "back p", "left": "p"}
 
 
 def sign(plot: Plot, kind, *, at, side, text, low, high, wide, paint,
-         board=None, down=False, lit=False):
-    """The `text`, on a wall that faces a `side` or on a `board`, its middle
-    `at` and its foot `low`; or written `down`.  A `lit` one is as bright on a
-    wall in the shade."""
+         board=None, down=False, lit=False, askew=0):
+    """The `text`, on a wall that faces a `side`, turned so many degrees
+    `askew`, or on a `board`, its middle `at` and its foot `low`; or written
+    `down`.  A `lit` one is as bright on a wall in the shade."""
     s, p, low, high = at[1] * PX, at[0] * PX, low * UP, high * UP
+    fr = plot.fr
+    if askew:
+        fr, s, p = along(fr, s, p, askew), 0, 0
     wall, mid = (s, p) if side in ROWS["faces"] else (p, s)
     if down:
         # The widest letter fills the board, and all of them its height.
@@ -426,7 +429,7 @@ def sign(plot: Plot, kind, *, at, side, text, low, high, wide, paint,
         lines, tall = [text], 1.05
         dot = min(1.3 * high / 7.35, wide * PX / text_width(text, 1.0))
     for i, line in enumerate(reversed(lines)):
-        wall_sign(plot.model, plot.fr, line, WALLS[side], wall, mid,
+        wall_sign(plot.model, fr, line, WALLS[side], wall, mid,
                   low + high * i, dot=dot, ink=plot.paint(paint),
                   board=board and plot.paint(board), off=0.012, pad=1,
                   tall=tall, material=LIT if lit else None)
