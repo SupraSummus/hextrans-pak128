@@ -82,7 +82,7 @@ wing_front = {like = "wing", at = [-2, 17], wide = 36, windows = {faces = [12, 2
 lawn = {at = "front right", wide = 48, deep = 58}
 lawn_front = {at = [-3, 30], wide = 34, deep = 3, paint = "dark_moss"}
 larch = {at = [[26, -18.5], "front right"], high = 34, wide = 13}
-dish = {at = [-5, 30.5], foot = 20, wide = 6}
+dish = {at = [-9, 26.5], foot = 16, wide = 6}
 
 [RES_12_09.paints]
 wall = [130, 125, 105]

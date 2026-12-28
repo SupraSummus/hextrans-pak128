@@ -96,7 +96,7 @@ parapet = {paint = "black"}
 
 [IND_08_36]
 ground = "cobbles"
-flue = {at = [-24, -2], foot = 80, wide = 1, high = 12, paint = "wood"}
+flue = {at = [-30, -8], foot = 72, wide = 1, high = 14, paint = "wood"}
 lorry = {at = [[-26, 17], [-14, 19]], long = 29, cab = "green", load = "green"}
 lawn = {at = [-3, 25], wide = 12, deep = 10}
 tree = {at = [-1, 26], high = 22}
