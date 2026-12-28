@@ -2,6 +2,7 @@
 arch in each, and an open canopy on one side."""
 from __future__ import annotations
 
+from tools.threed.building_kit import vault
 from tools.threed.laid import bricks
 from tools.threed.plot import limb, on_wall, plate
 from tools.threed.props import shade
@@ -11,7 +12,7 @@ from tools.threed.special_colours import LAMP_YELLOW, WINDOW, WINDOW_LILAC
 from tools.threed.textures import cloud, seams
 
 from .shell import (
-    BACK, EXIT, LEFT, RIGHT, arch, filled, shade_floor, side, wall)
+    BACK, EXIT, LEFT, RIGHT, filled, shade_floor, side, wall)
 
 BRICK, FRAME = (212, 100, 92), (112, 26, 24)
 PANEL = (172, 50, 46)
@@ -23,7 +24,7 @@ EAVE, RIDGE = 0.45, 0.67
 # Half of the outline of a gable, from the middle out.
 STEPS = ((0.07, 0.72), (0.14, 0.68), (0.2, 0.62), (0.26, 0.55), (0.34, 0.5),
          (0.46, 0.47))
-DOOR = arch(0.2, 0.31, 0.1)
+DOOR = vault(0.2, 0.31, 0.1)
 NIGHT = (30, 34, 20)
 
 

@@ -10,12 +10,11 @@ from tools.threed.laid import gravel
 from tools.threed.plot import (
     box, cobbled, gateway, lathe, limb, on_wall, plate, sashes, wall_sign)
 from tools.threed.props import (
-    flat_block, lifted, motorcar, text_width, truck, turned_frame)
+    flat_block, lifted, motorcar, street_lamp, text_width, truck, turned_frame)
 from tools.threed.render import Model
 from tools.threed.shaders import speckle_shader
 from tools.threed.sights import rock
 from tools.threed.solids import add_block, add_face, add_solid
-from tools.threed.special_colours import LAMP_YELLOW
 from tools.threed.textures import lettering, weathered, yard
 
 DIMS = (4, 4)
@@ -270,15 +269,6 @@ def workshop(model):
     tyres(model, "back p", wall, -0.25)
 
 
-def lamp(model, s, p):
-    grey = (140, 140, 140)
-    limb(model, FR, [(s, p, 0.0), (s, p, 0.32)], 0.024, grey)
-    add_block(model, FR, s - 0.05, s + 0.015, p - 0.015, p + 0.02, 0.32, 0.345,
-              IRON)
-    add_block(model, FR, s - 0.05, s - 0.01, p - 0.012, p + 0.016, 0.31, 0.32,
-              LAMP_YELLOW)
-
-
 # (s, p, heading, colour, kind)
 CARS = (
     (0.14, -0.38, -60, (232, 234, 242), "saloon"),
@@ -330,9 +320,9 @@ def car_dealer():
     truck(model, FR, -1.85, 2.24, a=0, cab=(236, 128, 60),
           colour=(238, 238, 240), length=0.6)
     for p in (-2.36, -1.88, -1.3, 0.42, 1.27, 2.42):
-        lamp(model, E - 0.045, p)
+        street_lamp(model, FR, E - 0.045, p, 0.34, a=180)
     for s in (1.37, 0.5, -0.36, -1.15, -1.96):
-        lamp(model, s, E - 0.045)
+        street_lamp(model, FR, s, E - 0.045, 0.34, a=180)
 
     # An old lorry climbs the rocks at the corner, over the name.
     for s, p, r, h in ((2.05, 1.98, 0.2, 0.16), (1.95, 1.75, 0.16, 0.12),

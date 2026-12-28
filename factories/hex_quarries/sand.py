@@ -22,9 +22,9 @@ from tools.threed.render import GLASS, Model
 from tools.threed.shaders import pixel_noise
 from tools.threed.solids import add_block, add_face, add_frustum
 from tools.threed.special_colours import LAMP_WHITE, WINDOW
-from tools.threed.textures import cloud, mesh, sheeting
+from tools.threed.textures import cloud, lay, mesh, sheeting
 
-from .ground import blotches, land, lay, place, smooth
+from .ground import blotches, land, place, smooth
 
 DIMS = (4, 4)
 PIT = turned_frame(DIMS, 120)

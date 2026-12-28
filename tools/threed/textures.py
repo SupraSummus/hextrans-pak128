@@ -35,6 +35,12 @@ def cloud(x, y, size, seed=0):
     return a * (1 - fy) + b * fy
 
 
+def lay(rgb, colour, k):
+    """`colour` over `rgb` by the share `k`, 0 to 1."""
+    k = np.clip(k, 0, 1)[:, None]
+    return rgb * (1 - k) + np.array(colour, float) * k
+
+
 def thawed(shader, bare):
     """Ground that in winter shows through the snow by the share
     `bare(wx, wy, sx, sy, wz)` of each pixel."""
@@ -387,6 +393,15 @@ def mesh(colour, *, step=2):
     def shader(wx, wy, sx, sy, wz):
         keep = ((sx + sy) % (2 * step) == 0) | ((sx - sy) % (2 * step) == 0)
         return np.repeat(colour[None], len(wx), 0), keep
+    return shader
+
+
+def chequered(fr: Frame, one, other, *, pitch=0.03):
+    """Squares of two colours by turns."""
+    def shader(wx, wy, sx, sy, wz):
+        s, p = fr.local(wx, wy)
+        k = sum(np.floor(q / pitch) for q in (s, p, wz)) % 2 == 0
+        return everywhere(np.where(k[:, None], one, other).astype(float))
     return shader
 
 

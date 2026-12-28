@@ -22,9 +22,8 @@ from tools.threed.render import Model
 from tools.threed.shaders import pixel_noise
 from tools.threed.snow import SNOW
 from tools.threed.solids import add_frustum
-from tools.threed.textures import cloud
+from tools.threed.textures import cloud, lay
 
-from .ground import lay
 
 DIMS = (3, 3)
 WOOD = turned_frame(DIMS, 120)

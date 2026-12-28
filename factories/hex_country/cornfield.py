@@ -19,7 +19,7 @@ from tools.threed.props import (
 from tools.threed.render import GLASS, Model
 from tools.threed.shaders import everywhere, pixel_noise, speckle_shader
 from tools.threed.solids import add_block, add_frustum
-from tools.threed.textures import cloud
+from tools.threed.textures import cloud, lay
 
 DIMS = (3, 3)
 HALF = 1.86
@@ -41,10 +41,6 @@ def stubble(wx, wy, sx, sy, wz):
     s, p = FIELD.local(wx, wy)
     n = pixel_noise(sx, sy)
     wob = 0.05 * (cloud(s, p, 0.12) - 0.5)
-
-    def lay(rgb, colour, k):
-        k = np.clip(k, 0, 1)[:, None]
-        return rgb * (1 - k) + np.array(colour, float) * k
     rgb = np.repeat(np.array(STUBBLE, float)[None], len(s), 0)
     rgb = lay(rgb, STRAW, 2.6 * cloud(s * 0.25, p, 0.045, 1) - 1.3)
     rgb = lay(rgb, SOIL, 0.8 * cloud(s, p, 0.3, 2) - 0.35)

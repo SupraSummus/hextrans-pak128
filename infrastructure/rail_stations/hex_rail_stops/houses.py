@@ -4,13 +4,13 @@ from __future__ import annotations
 import math
 
 from tools.threed.plot import gabled, guard, limb, on_wall
-from tools.threed.props import lean_to, ribbed, vaulted
+from tools.threed.props import bench, lean_to, ribbed, vaulted
 from tools.threed.solids import Frame, add_block, add_frustum
 from tools.threed.textures import render_coat, weathered
 from tools.threed.through_stop import Reach, spaced
 
 from .parts import (
-    BLACK, STONE, Z, platforms, poster, seat, turned)
+    BLACK, STONE, Z, platforms, poster, turned)
 
 PANE, VERGE = (52, 52, 54), (214, 208, 200)
 
@@ -38,7 +38,7 @@ def village(under, house, over, fr: Frame, reach: Reach):
         add_block(over, fr, 0.55, 0.595, p - 0.022, p + 0.022, Z, 0.325,
                   BLACK)
     for p in (-0.47, 0.13, 0.48):
-        seat(over, fr, 0.53, p, (74, 8, 10), long=0.17)
+        bench(over, fr, 0.53, p, a=180, z=Z, colour=(74, 8, 10))
     # The board with the trains.
     add_block(over, fr, 0.23, 0.26, -0.575, -0.545, Z, 0.2, BLACK)
     lean_to(over, fr, (0.19, 0.27), (0.31, 0.215), -0.6, -0.52,

@@ -5,11 +5,9 @@ It is the same from all four sides but for the colours of the flowers.
 from __future__ import annotations
 
 from tools.threed.building_kit import ground
-from tools.threed.plot import limb
-from tools.threed.props import bench, person, plot_of
+from tools.threed.props import bench, lantern, person, plot_of
 from tools.threed.render import Model
-from tools.threed.solids import add_block, add_frustum, add_post, add_spheroid
-from tools.threed.special_colours import LAMP_YELLOW
+from tools.threed.solids import add_block, add_frustum, add_spheroid
 from tools.threed.textures import flowers, mesh, water, yard
 from tools.threed.trees import cypress
 
@@ -56,13 +54,6 @@ def fountain(model, s, p):
                      shader=mesh(spray))
 
 
-def lamp(model, s, p):
-    black = (44, 46, 52)
-    limb(model, FR, [(s, p, 0.0), (s, p, 0.24)], 0.018, black)
-    add_post(model, FR, s, p, 0.015, 0.23, 0.265, LAMP_YELLOW)
-    add_post(model, FR, s, p, 0.022, 0.265, 0.28, black)
-
-
 def french_garden():
     model = Model()
     ground(model, PLOT, yard(FR, GRAVEL, blotch=0.06))
@@ -82,8 +73,8 @@ def french_garden():
                 box_hedge(model, *sorted((a * x0, a * x1)),
                           *sorted((b * y0, b * y1)))
             fountain(model, a * 0.6, b * 0.6)
-            lamp(model, a * 0.83, b * 0.42)
-            lamp(model, a * 0.42, b * 0.83)
+            lantern(model, FR, a * 0.83, b * 0.42, 0.23)
+            lantern(model, FR, a * 0.42, b * 0.83, 0.23)
     for a in ((-t / 2, t / 2, -m + t, m - t), (-m + t, -t / 2, -t / 2, t / 2),
               (t / 2, m - t, -t / 2, t / 2)):
         box_hedge(model, *a)

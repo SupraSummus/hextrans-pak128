@@ -15,9 +15,9 @@ from tools.threed.props import (
 from tools.threed.render import GLASS, Model
 from tools.threed.shaders import everywhere, pixel_noise
 from tools.threed.solids import add_block, add_roof, add_solid
-from tools.threed.textures import cloud, seams, sheeting
+from tools.threed.textures import cloud, lay, seams, sheeting
 
-from .ground import blotches, dozer, land, lay, pebbles, place, smooth
+from .ground import blotches, dozer, land, pebbles, place, smooth
 
 DIMS = (3, 3)
 QUARRY = turned_frame(DIMS, 120)

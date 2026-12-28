@@ -36,19 +36,6 @@ def platforms(under, over, fr: Frame, reach: Reach, colour, *,
                              zones=[*zones, *paint]))
 
 
-def seat(model, fr: Frame, s, p, colour=MAROON, *, long=0.2):
-    """A bench along the way, facing it."""
-    out = 1 if s > 0 else -1
-    a, b = p - long / 2, p + long / 2
-    add_block(model, fr, *sorted((s - out * 0.03, s + out * 0.02)), a, b,
-              Z + 0.045, Z + 0.06, colour)
-    add_block(model, fr, *sorted((s + out * 0.02, s + out * 0.032)), a, b,
-              Z + 0.05, Z + 0.135, colour)
-    for q in (a + 0.025, b - 0.025):
-        add_block(model, fr, s - 0.02, s + 0.02, q - 0.008, q + 0.008, Z,
-                  Z + 0.045, (92, 92, 96))
-
-
 def signpost(model, fr: Frame, s, p):
     """A yellow board on a post of the owner's colour."""
     add_post(model, fr, s, p, 0.016, Z, Z + 0.17, OWNER[3])

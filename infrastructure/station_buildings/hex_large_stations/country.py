@@ -19,7 +19,7 @@ from tools.threed.laid import blocks, bricks, shingles, slates
 from tools.threed.plot import (
     arches, gateway, lathe, limb, on_wall, sashes)
 from tools.threed.props import (
-    along, pitched, rect, ring_solid, shade, turned_frame, wheels)
+    along, bench, pitched, rect, ring_solid, shade, turned_frame, wheels)
 from tools.threed.render import Model
 from tools.threed.solids import (
     add_block, add_face, add_post, add_prism, add_roof, add_solid)
@@ -51,18 +51,6 @@ def lamp(model, fr, s, p, z=DECK, h=0.24, *, cap=(16, 110, 148),
         (z + h - 0.05, 0.047, cap), (z + h - 0.036, 0.05, cap),
         (z + h - 0.036, 0.036, LAMP_YELLOW), (z + h - 0.01, 0.034, cap),
         (z + h + 0.004, 0.012, cap)], n=8)
-
-
-def seat(model, fr, s, p, z, colour, *, half=0.085):
-    """A bench as long as pak128's, its back to the building."""
-    for q in (p - half * 0.8, p + half * 0.8):
-        add_block(model, fr, s - 0.03, s + 0.04, q - 0.012, q + 0.012, z,
-                  z + 0.04, (44, 40, 40))
-    add_block(model, fr, s - 0.025, s + 0.045, p - half, p + half, z + 0.04,
-              z + 0.055, colour)
-    for a, b in ((0.065, 0.085), (0.095, 0.115)):
-        add_block(model, fr, s - 0.045, s - 0.03, p - half, p + half, z + a,
-                  z + b, colour)
 
 
 def archway(model, fr, half, z0, z1, *, pier, spring, crown, colour, coat,
@@ -207,8 +195,8 @@ def victorian(square=False):
         lamp(model, platform, 0.52 if abs(p) > 0.3 else 0.46, p)
     lamp(model, platform, -0.42, 1.1 if square else 1.25)
     for p in (-0.7, 0.57) if square else (-1.1, 0.0, 0.7):
-        seat(model, platform, 0.46 if abs(p) > 0.3 else 0.4, p, DECK,
-             (156, 96, 72))
+        bench(model, platform, 0.46 if abs(p) > 0.3 else 0.4, p, z=DECK,
+              colour=(156, 96, 72))
     return model
 
 
@@ -346,7 +334,7 @@ def cunnersdorf(square=False):
                         (-0.07 + 0.05 * k, -0.34, 0.075)], 0.022,
              (70, 66, 60) if k % 2 else (226, 222, 214))
     for s, p in ((0.4, -0.98), (0.4, -0.55)):
-        seat(model, a, s, p, 0.0, (206, 126, 66))
+        bench(model, a, s, p, colour=(206, 126, 66))
     lamps = dict(z=0.0, h=0.27, cap=(40, 38, 36), post=(52, 54, 56))
     lamp(model, a, 0.44, -0.28, **lamps)
     lamp(model, a, -0.43, -0.43, **lamps)

@@ -12,13 +12,14 @@ from tools.threed.drawn import area, band, drawn
 from tools.threed.laid import boards, slabs
 from tools.threed.plot import lathe, limb, on_wall, plate, wall_sign
 from tools.threed.props import (
-    along, fir, flag, motorcar, pitched, rect, truck, turned_frame, vaulted)
+    along, fir, flag, lantern, motorcar, pitched, rect, truck, turned_frame,
+    vaulted)
 from tools.threed.render import Model
 from tools.threed.shaders import everywhere
 from tools.threed.sights import picnic
 from tools.threed.snow import SNOW, frosted
-from tools.threed.solids import add_block, add_post
-from tools.threed.special_colours import GREYS, LAMP_YELLOW
+from tools.threed.solids import add_block
+from tools.threed.special_colours import GREYS
 from tools.threed.textures import cloud, sheeting, yard
 from tools.threed.trees import SKIRTS, SPINDLE, tree
 
@@ -195,12 +196,6 @@ def nissen_hut(model, s0, s1):
                   ink=ink, board=None, off=0.0)
 
 
-def lamp(model, s, p):
-    limb(model, FR, [(s, p, 0.0), (s, p, 0.115)], 0.03, (142, 142, 142))
-    add_post(model, FR, s, p, 0.022, 0.1, 0.13, LAMP_YELLOW)
-    add_post(model, FR, s, p, 0.022, 0.13, 0.134, (120, 116, 30))
-
-
 def round_sign(model, s, p):
     limb(model, FR, [(s, p, 0.0), (s, p, 0.13)], 0.022, (92, 92, 92))
     f = along(FR, s, p, 45)
@@ -240,6 +235,6 @@ def yard_hq(huts=0, snow=False) -> Model:
         picnic(model, FR, s, p, a=15, colour=(214, 186, 180), size=1.5)
     for s, p in ((-0.57, 0.91), (-0.57, 1.2), (-0.57, 1.49), (-0.57, 1.78),
                  (-0.1, 0.66), (0.27, 0.66), (0.7, 0.64)):
-        lamp(model, s, p)
+        lantern(model, FR, s, p, 0.1)
     round_sign(model, -0.6, 0.58)
     return model

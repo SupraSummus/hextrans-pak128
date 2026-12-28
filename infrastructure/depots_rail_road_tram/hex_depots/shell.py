@@ -56,13 +56,6 @@ def wall(model, f: Frame, a, b, p, top, colour, *, door=None, **kw):
                          (s0, level(top, s0))], p, colour, ends=(a, b), **kw)
 
 
-def arch(half, spring, rise, n=8):
-    """The line of an arched head, for `wall`."""
-    return [(-half * math.cos(math.pi * k / n),
-             spring + rise * math.sin(math.pi * k / n))
-            for k in range(n + 1)]
-
-
 def shade_floor(model, fr: Frame, s0, s1, p0, p1, deep=math.inf):
     """The shade under the roof: every other pixel of the way is dark, as
     pak128 has it, and all of them past `deep`."""

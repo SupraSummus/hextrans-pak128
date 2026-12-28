@@ -7,7 +7,7 @@ import numpy as np
 from tools.threed.plot import on_wall, plate
 from tools.threed.shaders import everywhere
 from tools.threed.solids import Frame, add_block, add_face
-from tools.threed.textures import cloud, render_coat, sheeting
+from tools.threed.textures import chequered, cloud, render_coat, sheeting
 
 from .shell import BACK, EXIT, LEFT, RIGHT, panel, side, vent, wall
 
@@ -42,16 +42,8 @@ def painted(fr: Frame):
     return shader
 
 
-def chequer(fr: Frame):
-    def shader(wx, wy, sx, sy, wz):
-        s, p = fr.local(wx, wy)
-        odd = (np.floor(s / 0.028) + np.floor(p / 0.028)) % 2 == 0
-        return everywhere(np.where(odd[:, None], (176, 170, 176),
-                                   (118, 112, 120)).astype(float))
-    return shader
-
-
 def depot(model, fr: Frame):
+    chequer = chequered(fr, (176, 170, 176), (118, 112, 120))
     coat, foot = sheeting(fr, SHEET, pitch=0.078, depth=0.3), \
         render_coat(fr, BASE)
     top = [(-H, EAVE), (0.0, VALLEY), (H, EAVE)]
@@ -91,7 +83,7 @@ def depot(model, fr: Frame):
     # The roof: two wings that rise from the valley to the windows.
     add_face(model, [fr.world(s, p, VALLEY + 0.004) for s, p in
                      ((-0.05, -H), (0.05, -H), (0.05, H), (-0.05, H))],
-             (150, 144, 150), outward=fr.world(0, 0, 0), shader=chequer(fr))
+             (150, 144, 150), outward=fr.world(0, 0, 0), shader=chequer)
     for sign in (-1, 1):
         for dz, colour, shader in ((0.0, DARK, None),
                                    (0.02, PURPLE, painted(fr))):
@@ -117,7 +109,7 @@ def depot(model, fr: Frame):
         add_face(model, [fr.world(sign * s, p, z) for s, p, z in
                          ((0.0, -H, VALLEY), (H, -H, EAVE), (H, H, EAVE),
                           (0.0, H, VALLEY))], (150, 144, 150),
-                 outward=fr.world(0, 0, 0), shader=chequer(fr))
+                 outward=fr.world(0, 0, 0), shader=chequer)
 
 
 def lights(model, f: Frame):

@@ -20,7 +20,7 @@ from tools.threed.render import Model
 from tools.threed.shaders import everywhere, pixel_noise
 from tools.threed.solids import Frame, add_block, add_face
 from tools.threed.special_colours import WINDOW
-from tools.threed.textures import cloud, seams, sheeting, streaked
+from tools.threed.textures import cloud, lay, seams, sheeting, streaked
 from tools.threed.trees import tree
 
 SHEEP_DIMS = (3, 3)
@@ -54,10 +54,6 @@ def pasture(wx, wy, sx, sy, wz):
     s, p = FOLD.local(wx, wy)
     n = pixel_noise(sx, sy)
     a, b = cloud(s, p, 0.45), cloud(s, p, 0.2, 1)
-
-    def lay(rgb, colour, k):
-        k = np.clip(k, 0, 1)[:, None]
-        return rgb * (1 - k) + np.array(colour, float) * k
     rgb = np.repeat(np.array(GRASS, float)[None], len(s), 0)
     rgb = lay(rgb, PALE, 1.8 * a - 0.5)
     rgb = lay(rgb, WORN, 2.4 * cloud(s, p, 0.6, 3) + 0.8 * b - 2.4)

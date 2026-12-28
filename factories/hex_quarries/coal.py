@@ -22,9 +22,9 @@ from tools.threed.shaders import everywhere, pixel_noise
 from tools.threed.solids import (
     add_block, add_face, add_frustum, add_post, add_spheroid)
 from tools.threed.special_colours import LAMP_RED, LAMP_YELLOW, WINDOW
-from tools.threed.textures import cloud, windows
+from tools.threed.textures import cloud, lay, windows
 
-from .ground import blotches, dozer, land, lay, place, smooth
+from .ground import blotches, dozer, land, place, smooth
 
 DIMS = (4, 4)
 HALF = 2.48

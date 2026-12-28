@@ -13,7 +13,7 @@ import numpy as np
 from infrastructure.road_stops.hex_terminals.bus import dotted
 from tools.threed.laid import cobbles
 from tools.threed.plot import COBBLE, PLOT, box, limb, plate
-from tools.threed.props import along, lean_to, rect, ribbed
+from tools.threed.props import along, bench, lean_to, rect, ribbed
 from tools.threed.render import LIT, Material
 from tools.threed.solids import Frame, add_block, add_face, add_post
 from tools.threed.special_colours import LAMP_YELLOW, PLAYER
@@ -146,17 +146,6 @@ def stop_sign(model, f: Frame, reach: Reach, *, foot=None, colour=BEIGE,
     flag(model, f, 0.385, 0.558, p, 0.415, ink, DOTS)
 
 
-def seat(model, f: Frame, s, p, colour, *, half=0.085):
-    """A bench facing the road."""
-    add_block(model, f, s - 0.035, s + 0.02, p - half, p + half, Z + 0.035,
-              Z + 0.05, colour)
-    add_block(model, f, s + 0.02, s + 0.034, p - half, p + half, Z + 0.045,
-              Z + 0.105, colour)
-    for q in (p - half + 0.02, p + half - 0.02):
-        add_block(model, f, s - 0.02, s + 0.02, q - 0.007, q + 0.007, Z,
-                  Z + 0.035, IRON)
-
-
 def letter_box(model, f: Frame, s, p):
     """Yellow and round-topped, its slot to the road."""
     w = 0.04
@@ -207,7 +196,7 @@ def shelter(model, f: Frame, kind):
                   kind == "wood" else TIN,
                   top_shader=weathered(roof, STAIN if kind == "tin" else
                                        (92, 92, 92)))
-    seat(model, f, 0.55, 0.0, MAROON, half=0.08)
+    bench(model, f, 0.55, 0.0, a=180, z=Z, colour=MAROON)
 
 
 ROOF = (0.27, 0.63), (0.65, 0.48)       # the edges of the canopy, `(s, z)`
@@ -229,7 +218,8 @@ def canopy(model, f: Frame, reach: Reach, *, glass, foot, post):
         add_block(model, f, 0.5, 0.535, p - 0.014, p + 0.014, 0.285, 0.302,
                   LAMP_YELLOW)
         if k:
-            seat(model, f, 0.52, (posts[k - 1] + p) / 2, BENCH)
+            bench(model, f, 0.52, (posts[k - 1] + p) / 2, a=180, z=Z,
+                  colour=BENCH)
     if post:
         p = posts[0]
         letter_box(model, f, 0.5, p)

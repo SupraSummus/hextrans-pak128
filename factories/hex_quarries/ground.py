@@ -18,12 +18,6 @@ def smooth(t):
     return t * t * (3 - 2 * t)
 
 
-def lay(rgb, colour, k):
-    """`colour` over `rgb` by the share `k`, 0 to 1."""
-    k = np.clip(k, 0, 1)[:, None]
-    return rgb * (1 - k) + np.array(colour, float) * k
-
-
 PAINT = 0.01                    # a point of the painted ground, world units
 
 

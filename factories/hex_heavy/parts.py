@@ -6,12 +6,15 @@ import math
 import numpy as np
 
 from tools.threed.factory_kit import warning_lights
-from tools.threed.plot import INWARD, box, plate
+from tools.threed.plot import INWARD, box, lathe, plate
 from tools.threed.props import along, rect, shade, wheels
 from tools.threed.shaders import everywhere
 from tools.threed.solids import add_block, add_face, add_frustum, add_solid
 from tools.threed.special_colours import WINDOW
 from tools.threed.textures import cloud, curtain
+
+
+OLIVE = (98, 104, 34)
 
 
 def strip(model, fr, side, wall, a, b, z0, z1, n, *, rows=1,
@@ -106,3 +109,18 @@ def windows(model, fr, side, wall, at, z0, z1, *, w=0.045, glass=WINDOW,
               off=0.004)
         plate(model, fr, side, wall, box(t - w / 2, t + w / 2, z0, z1), glass,
               off=0.008)
+
+
+def vent(model, fr, s, p, z):
+    """A pipe out of a roof under a dark cowl."""
+    lathe(model, fr, s, p, [(z, 0.026, (240, 240, 240)),
+                            (z + 0.1, 0.026, (36, 36, 38)),
+                            (z + 0.11, 0.036, (36, 36, 38)),
+                            (z + 0.16, 0.02, (36, 36, 38))], n=8)
+
+
+def knob(model, fr, s, p, z, r=0.062):
+    """The olive valve on top of a tank."""
+    lathe(model, fr, s, p, [(z - 0.03, r * 0.7, OLIVE), (z + 0.01, r, OLIVE),
+                            (z + 0.06, r, OLIVE), (z + 0.1, r * 0.4, OLIVE)],
+          n=9)
