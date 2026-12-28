@@ -75,5 +75,5 @@ if __name__ == "__main__":
         header_doc=HEADER_DOC,
         render_cell=render.render_fence,
         iter_entries=_fence_entries,
-        default_cols=WALL_COUNT,  # one row per flavor
+        cols=WALL_COUNT,  # one row per flavor
     )

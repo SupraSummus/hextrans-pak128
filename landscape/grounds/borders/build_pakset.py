@@ -2,13 +2,10 @@
 """Bake the hex pakset's grid-border deliverable from `render.py`.
 
 Thin caller of `hex_synth.bake_pakset` — see that helper for the
-shared atlas / .dat / argparse skeleton across the ground
-families.  This file carries only the borders-specific bits: the
-`render_cell` callback (which delegates to `render.render_border`)
-and the per-asset doc paragraph that appears in the .dat header.
-
-Run:
-    python3 build_pakset.py [--w 128] [--cols 12] [--out-dir <dir>]
+shared atlas / .dat skeleton across the ground families.
+This file carries only the borders-specific bits: the `render_cell` callback
+(which delegates to `render.render_border`) and the per-asset doc paragraph
+that appears in the .dat header.
 """
 
 from __future__ import annotations

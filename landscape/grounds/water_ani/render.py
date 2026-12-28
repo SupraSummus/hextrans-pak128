@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Canonical renderer for the hex pakset's animated open-water cells.
 
 pak128's sea is a field of soft streaks, wide and low as waves look from
@@ -9,20 +8,13 @@ sizes (`LAYERS`).
 The noise lives on the lattice of the tiles, so the sea runs on over
 every tile edge, and its mean is the same in every frame.
 All of it is whole numbers, so every CPU bakes the same bytes.
-
-Usage:
-    render.py <stage> <out.png> [--depth D]   # one frame
-    build_pakset.py                            # bake the full atlas
 """
 
 from __future__ import annotations
 
-import argparse
 import functools
-from pathlib import Path
 
 import numpy as np
-from PIL import Image
 
 from tools.threed import hex_synth
 from tools.threed.noise import ONE, box, to_one, white
@@ -93,15 +85,13 @@ def _sea(geom_w: int) -> list[np.ndarray]:
             for s in range(N_STAGES)]
 
 
-def render_water(stage: int, depth: int = 0,
-                 geom: hex_synth.HexGeom | None = None) -> np.ndarray:
+def render_water(stage: int, depth: int,
+                 geom: hex_synth.HexGeom) -> np.ndarray:
     """Render one (depth, stage) cell of flat hex water.
 
     HxWx4 RGBA, `alpha = 0` outside the hex.  The streaks are the same at
     every depth, only darker.
     """
-    if geom is None:
-        geom = hex_synth.HexGeom()
     if not (0 <= stage < N_STAGES):
         raise ValueError(f"stage {stage} out of range [0, {N_STAGES})")
     if not (0 <= depth < N_DEPTHS):
@@ -119,22 +109,3 @@ def render_water(stage: int, depth: int = 0,
     buf[ys, xs, :3] = np.clip((rgb + whole // 2) // whole, 0, 255)
     buf[ys, xs, 3] = 255
     return buf
-
-
-def main():
-    p = argparse.ArgumentParser(description="Render one (depth, stage) cell of hex open water.")
-    p.add_argument("stage", type=int, help=f"animation stage (0..{N_STAGES - 1})")
-    p.add_argument("out", type=Path, help="output PNG path")
-    p.add_argument("--depth", type=int, default=0,
-                   help=f"depth tier (0..{N_DEPTHS - 1}; 0 = shallow)")
-    p.add_argument("--w", type=int, default=hex_synth.DEFAULT_W,
-                   help=f"raster tile width (default {hex_synth.DEFAULT_W})")
-    args = p.parse_args()
-
-    geom = hex_synth.HexGeom(raster_w=args.w)
-    Image.fromarray(render_water(args.stage, depth=args.depth, geom=geom),
-                    mode="RGBA").save(str(args.out))
-
-
-if __name__ == "__main__":
-    main()

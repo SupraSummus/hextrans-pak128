@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Canonical renderer for the hex pakset's fence cells.
 
 A fence cell carries the fence of one of the tile's three north-side
@@ -25,20 +24,13 @@ Style follows the legacy pak128 fences (Fabio Gonella, 2006): natural
 ground gets a one-pixel dark-olive line along the edge (the cliff
 border), artificial ground a low brown wooden fence, six pixels of
 posts with two rails at thirds of their height.
-
-Usage:
-    render.py <wall> {natural,artificial} <out.png>
-    build_pakset.py                          # bake the 6-cell atlas
 """
 
 from __future__ import annotations
 
-import argparse
 from dataclasses import dataclass
-from pathlib import Path
 
 import numpy as np
-from PIL import Image
 
 from tools.threed import hex_synth
 
@@ -75,7 +67,7 @@ ARTIFICIAL = FenceStyle(color=(99, 49, 16), height=6 / 16,
 
 
 def render_fence(wall: int, artificial: bool,
-                 geom: hex_synth.HexGeom | None = None) -> np.ndarray:
+                 geom: hex_synth.HexGeom) -> np.ndarray:
     """Render one fence cell.
 
     Output is HxWx4 RGBA: fence pixels are opaque, everything else
@@ -83,8 +75,6 @@ def render_fence(wall: int, artificial: bool,
     """
     if not 0 <= wall < WALL_COUNT:
         raise ValueError(f"fence wall {wall} outside 0..{WALL_COUNT - 1}")
-    if geom is None:
-        geom = hex_synth.HexGeom()
     style = ARTIFICIAL if artificial else NATURAL
 
     top = max(1, round(style.height * geom.lift))
@@ -102,24 +92,3 @@ def render_fence(wall: int, artificial: bool,
         fence[:, posts] |= wood[:, posts]
     buf[fence] = (*style.color, 255)
     return buf
-
-
-def main():
-    p = argparse.ArgumentParser(description="Render one hex fence cell.")
-    p.add_argument("wall", type=int, choices=range(WALL_COUNT),
-                   help="edge: 0 = NW, 1 = N, 2 = NE")
-    p.add_argument("flavor", choices=("natural", "artificial"),
-                   help="natural ground or building (artificial) ground")
-    p.add_argument("out", type=Path, help="output PNG path")
-    p.add_argument("--w", type=int, default=hex_synth.DEFAULT_W,
-                   help=f"raster tile width (default {hex_synth.DEFAULT_W})")
-    args = p.parse_args()
-
-    geom = hex_synth.HexGeom(raster_w=args.w)
-    cell = render_fence(args.wall, artificial=(args.flavor == "artificial"),
-                        geom=geom)
-    Image.fromarray(cell, mode="RGBA").save(str(args.out))
-
-
-if __name__ == "__main__":
-    main()

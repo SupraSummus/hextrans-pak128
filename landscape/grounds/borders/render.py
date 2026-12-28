@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Canonical renderer for the hex pakset's grid-border cells.
 
 Per-slope cell carrying the **3 north-side edges** of the hex
@@ -12,19 +11,12 @@ paints every grid edge exactly once.
 
 Style also follows the legacy: thin black lines on a
 transparent background.
-
-Usage:
-    render.py <slope> <out.png>          # one border cell
-    build_pakset.py                      # bake the full atlas
 """
 
 from __future__ import annotations
 
-import argparse
-from pathlib import Path
 
 import numpy as np
-from PIL import Image
 
 from tools.threed import hex_synth
 
@@ -33,33 +25,15 @@ from tools.threed import hex_synth
 OUTLINE_COLOR_RGB = (0, 0, 0)
 
 
-def render_border(slope: int, geom: hex_synth.HexGeom | None = None) -> np.ndarray:
+def render_border(slope: int, geom: hex_synth.HexGeom) -> np.ndarray:
     """Render one slope's grid-border cell.
 
     Output is HxWx4 RGBA: outline pixels along the back path are
     opaque black; everything else stays alpha=0 so makeobj's PNG →
     RLE encoder skips them at compile time.
     """
-    if geom is None:
-        geom = hex_synth.HexGeom()
 
     buf = np.zeros((geom.h, geom.w, 4), dtype=np.uint8)
     buf[hex_synth.outline_mask(slope, hex_synth.HEX_BACK_PATH, geom)] = (
         *OUTLINE_COLOR_RGB, 255)
     return buf
-
-
-def main():
-    p = argparse.ArgumentParser(description="Render one hex slope as a grid-border cell.")
-    p.add_argument("slope", type=int, help="raw slope_t index (0..4095)")
-    p.add_argument("out", type=Path, help="output PNG path")
-    p.add_argument("--w", type=int, default=hex_synth.DEFAULT_W,
-                   help=f"raster tile width (default {hex_synth.DEFAULT_W})")
-    args = p.parse_args()
-
-    geom = hex_synth.HexGeom(raster_w=args.w)
-    Image.fromarray(render_border(args.slope, geom=geom), mode="RGBA").save(str(args.out))
-
-
-if __name__ == "__main__":
-    main()

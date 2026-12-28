@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Canonical renderer for the hex pakset's shore-transition cells.
 
 Per `(slope, water_mask)` cell carrying an **ALPHA_RED-keyed alpha
@@ -25,19 +24,12 @@ Hex silhouette is the slope's lifted-corner hexagon (matches the
 `LightTexture` cell's silhouette pixel-for-pixel) — the engine's
 `draw_alpha` samples each pixel position directly without
 perspective unwarp, so cell + lightmap silhouette must agree.
-
-Usage:
-    render.py <slope> <mask> <out.png>   # one shore cell
-    build_pakset.py                      # bake the full atlas
 """
 
 from __future__ import annotations
 
-import argparse
-from pathlib import Path
 
 import numpy as np
-from PIL import Image
 
 from tools.threed import hex_synth
 
@@ -52,7 +44,7 @@ SHORE_BLUE = np.array([0,   0,   255, 255], dtype=np.uint8)
 
 
 def render_shore(slope: int, water_mask: int,
-                 geom: hex_synth.HexGeom | None = None) -> np.ndarray:
+                 geom: hex_synth.HexGeom) -> np.ndarray:
     """Render one `(slope, water_mask)` shore-transition cell.
 
     Output is HxWx4 RGBA.  Alpha mask is `hex_synth.silhouette_mask`,
@@ -68,8 +60,6 @@ def render_shore(slope: int, water_mask: int,
     (`grund.cc::display`'s `if(get_typ()!=wasser)` branch), so a
     centre that grew with corner wetness would defeat the point.
     """
-    if geom is None:
-        geom = hex_synth.HexGeom()
 
     silhouette = hex_synth.silhouette_mask(slope, geom)
     wet = [(water_mask >> i) & 1 for i in range(hex_synth.CORNER_COUNT)]
@@ -91,23 +81,3 @@ def render_shore(slope: int, water_mask: int,
     buf[is_wet] = SHORE_RED
     buf[is_dry] = SHORE_BLUE
     return buf
-
-
-def main():
-    p = argparse.ArgumentParser(
-        description="Render one (slope, water_mask) shore-transition cell.")
-    p.add_argument("slope", type=int, help="raw slope_t index (0..4095)")
-    p.add_argument("mask", type=int,
-                   help="6-bit water-corner mask (1..63); bit i = corner i is water")
-    p.add_argument("out", type=Path, help="output PNG path")
-    p.add_argument("--w", type=int, default=hex_synth.DEFAULT_W,
-                   help=f"raster tile width (default {hex_synth.DEFAULT_W})")
-    args = p.parse_args()
-
-    geom = hex_synth.HexGeom(raster_w=args.w)
-    cell = render_shore(args.slope, args.mask, geom=geom)
-    Image.fromarray(cell, mode="RGBA").save(str(args.out))
-
-
-if __name__ == "__main__":
-    main()
