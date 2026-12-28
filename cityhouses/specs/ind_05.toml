@@ -584,6 +584,7 @@ parapet = {paint = "frame", high = 1}
 ground = "cobbles"
 lamps = {at = [[-8, 32], "front right", "right", "back right"], high = 11}
 steps = {at = [[29, -17], [29, 13]], side = "left", wide = 5, deep = 6, high = 3, paint = "band"}
+legs = {kind = "post", at = [[22.4, -15], [22.4, 10]], wide = 1, foot = 40, high = 15}
 skip = {kind = "block", at = [-18, 26], wide = 10, deep = 11, high = 12, paint = "green"}
 wall = {at = [-4, 20], wide = 45, deep = 24, sides = ["left"], high = 17, paint = "brick"}
 

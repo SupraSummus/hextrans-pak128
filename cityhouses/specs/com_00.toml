@@ -272,9 +272,9 @@ earth = [72, 60, 45]
 [COM_00_08.sign]
 side = "front"
 text = "MOTEL"
-at = [-3, 22.5]
-low = 33
-wide = 18
+at = [-4, 20.8]
+low = 28
+wide = 21
 high = 6
 paint = "red"
 board = "yellow"
@@ -282,9 +282,9 @@ board = "yellow"
 [COM_00_08.sign_right]
 side = "right"
 text = "MOTEL"
-at = [10.5, 1]
-low = 33
-wide = 18
+at = [9.3, -2.5]
+low = 28
+wide = 21
 high = 6
 paint = "red"
 board = "yellow"

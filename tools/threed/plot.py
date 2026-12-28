@@ -181,9 +181,11 @@ def wall_sign(model, fr: Frame, text, side, wall, at, z0, *, dot=0.022,
     paint = lettering(fr, text, ink, board, start=at - right * width / 2,
                       along="s" if side.endswith("p") else "p", z0=z0,
                       dot=right * dot, tall=tall)
-    plate(model, fr, side, wall,
-          box(at - half, at + half, z0 - m * 0.7, z1 + m * 0.7),
-          board or ink, off=off, shader=paint, **kw)
+    whole = box(at - half, at + half, z0 - m * 0.7, z1 + m * 0.7)
+    plate(model, fr, side, wall, whole, board or ink, off=off, shader=paint,
+          **kw)
+    if board:       # its back, where it stands free
+        plate(model, fr, side, wall, whole, shade(board, 0.7), off=off / 2)
 
 
 def guard(model, fr: Frame, points, z, h, colour, *, w=0.011, step=0.12,

@@ -372,11 +372,11 @@ windows_right = {right = [7], wide = 6, low = 2, high = 18, paint = "wood"}
 
 [RES_05_14]
 post = {at = [31, 17], wide = 1, high = 18, paint = "post"}
-step = {at = [30, 5.5], wide = 14, deep = 3, high = 1, paint = "black"}
+step = {at = [29, 5], wide = 3, deep = 14, high = 1, paint = "black"}
 path = {at = [-14, 17], wide = 7, deep = 7}
 yard = {at = [0.5, -8.5], deep = 38}
-flue = {at = [-3, 33.5], foot = 47, high = 20, paint = "wine", wide = 3}
-flue_front = {at = [26, 23.5], foot = 51, high = 20, paint = "silver", wide = 2}
+flue = {at = [-19.5, 17.5], foot = 38, high = 21, paint = "wine", wide = 3}
+flue_front = {at = [4, 2.5], foot = 40, high = 22, paint = "silver", wide = 2}
 car = {at = [20.5, -16.5], facing = "left", paint = "teal"}
 
 [RES_05_14.paints]
