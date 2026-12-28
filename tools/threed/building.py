@@ -153,6 +153,14 @@ def ground_cell(geom: HexGeom) -> Image.Image:
     return cell
 
 
+def over(*images) -> np.ndarray:
+    """The RGBA `images`, each drawn over the one before."""
+    under = Image.fromarray(images[0])
+    for image in images[1:]:
+        under.alpha_composite(Image.fromarray(image))
+    return np.array(under)
+
+
 def composite(tiles, ground=None) -> Image.Image:
     """Cell stacks per axial tile, drawn as the engine draws them: back
     to front, heights a cell apart, on `ground` cells over the tiles and

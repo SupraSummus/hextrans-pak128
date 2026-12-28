@@ -14,7 +14,8 @@ from tools.threed.factory_kit import SOOT, STEEL
 from tools.threed.laid import bricks
 from tools.threed.plot import aerial, lathe, limb
 from tools.threed.props import (
-    along, bench, fir, hedge, lying_tank, pile, shade, truck, walls_of, wheels)
+    along, bench, fir, hedge, lying_tank, pile, shade, street_lamp, truck,
+    walls_of, wheels)
 from tools.threed.render import METAL, Model
 from tools.threed.shaders import everywhere, speckle_shader
 from tools.threed.solids import (
@@ -287,13 +288,6 @@ def tanker(model, s, p, colour):
               (170, 200, 220), (-1, 0))
 
 
-def lamp(model, s, p, h=0.27):
-    limb(model, FR, [(s, p, 0.0), (s, p, h)], 0.026, (136, 176, 220))
-    for z, colour in ((h, LAMP_WHITE), (h + 0.025, SOOT)):
-        add_block(model, FR, s - 0.01, s + 0.06, p - 0.03, p + 0.03, z,
-                  z + 0.025, colour)
-
-
 def gate_house(model, s, p, door):
     """A cyan sentry box, its door towards `door`, a barrier beside it."""
     add_post(model, FR, s, p, 0.08, 0.0, 0.23, CYAN)
@@ -393,7 +387,8 @@ def raffinerie() -> tuple[Model, tuple]:
     for p in (-0.08, 0.2):
         bench(model, FR, 0.27, p, colour=(150, 62, 64))
     for s, p in ((-0.83, -1.56), (0.0, -1.36), (0.67, -0.61), (0.24, 0.36)):
-        lamp(model, s, p)
+        street_lamp(model, FR, s, p, 0.3, arm=0.06, colour=(136, 176, 220),
+                    light=LAMP_WHITE)
     gate_house(model, -0.99, -1.69, -90)
     gate_house(model, 1.76, 0.3, 0)
     tanker(model, 1.34, 0.56, (76, 66, 268))

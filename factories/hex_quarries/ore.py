@@ -19,9 +19,9 @@ from tools.threed.render import GLASS, Model
 from tools.threed.shaders import everywhere, pixel_noise
 from tools.threed.snow import kept_clear
 from tools.threed.solids import Frame, add_block, add_frustum, add_post
-from tools.threed.textures import cloud, render_coat, windows
+from tools.threed.textures import cloud, lay, render_coat, windows
 
-from .ground import blotches, land, lay, place, smooth
+from .ground import blotches, land, place, smooth
 
 DIMS = (5, 5)
 HALF = 3.1

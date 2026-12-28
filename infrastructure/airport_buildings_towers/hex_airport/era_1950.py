@@ -12,7 +12,7 @@ from tools.threed.plot import edges, limb, on_wall
 from tools.threed.props import along, chamfered, rect, ring_solid, wheel
 from tools.threed.shaders import everywhere, pixel_noise
 from tools.threed.solids import Frame, add_block, add_face, add_roof
-from tools.threed.textures import sheeting
+from tools.threed.textures import chequered, sheeting
 
 from .aerials import dish
 from .parts import (
@@ -326,12 +326,7 @@ def tug(model, f: Frame):
     for q in (-0.12, 0.12):
         for w in (-0.075, 0.075):
             wheel(model, f, q, w, 0.055, (150, 112, 70), w=0.05)
-
-    def shader(wx, wy, sx, sy, wz):
-        s, p = f.local(wx, wy)
-        odd = (np.floor(s / 0.028) + np.floor(wz / 0.03)
-               + np.floor(p / 0.028)) % 2 == 0
-        return everywhere(np.where(odd[:, None], yellow, BLACK).astype(float))
+    shader = chequered(f, yellow, BLACK)
     add_block(model, f, -0.2, 0.2, -0.045, 0.045, 0.05, 0.13, yellow,
               side_shader=shader, top_shader=shader)
     add_block(model, f, -0.04, 0.05, -0.04, 0.04, 0.11, 0.15, (196, 92, 50))
@@ -346,12 +341,6 @@ def van(model, f: Frame):
     ring_solid(model, f, plan, 0.03, plan, 0.13, (250, 246, 236))
     ring_solid(model, f, plan, 0.13, chamfered(-0.18, 0.2, 0.08, 0.02),
                0.165, (72, 76, 82))
-
-    def shader(wx, wy, sx, sy, wz):
-        s, p = f.local(wx, wy)
-        odd = (np.floor(s / 0.036) + np.floor(p / 0.036)) % 2 == 0
-        return everywhere(np.where(odd[:, None], (232, 24, 24),
-                                   (244, 244, 244)).astype(float))
     top = chamfered(-0.18, 0.2, 0.082, 0.02)
     ring_solid(model, f, top, 0.165, top, 0.18, (240, 234, 220),
-               top_shader=shader)
+               top_shader=chequered(f, (232, 24, 24), (244, 244, 244)))

@@ -9,7 +9,7 @@ import random
 
 import numpy as np
 
-from factories.hex_heavy.parts import plated, stack
+from factories.hex_heavy.parts import knob, plated, stack
 from tools.threed.building_kit import ground
 from tools.threed.factory_kit import lattice_tower
 from tools.threed.panes import SomeLit, pane
@@ -36,7 +36,6 @@ ROOF = (128, 100, 98)
 CONCRETE = (204, 194, 172)
 RED = (190, 62, 66)
 BRICK = (170, 142, 136)
-OLIVE = (98, 104, 34)
 IRON = (96, 100, 100)
 ORE = (150, 90, 24)
 WAGON = (178, 96, 52)
@@ -290,13 +289,7 @@ def bin_(model, s, p):
                             (h + 0.22, r * 0.2, rust)],
           side_shader=coat(s, p, 20, 9.0, rust))
     railing(model, FR, s, p, r * 1.08, h + 0.05, 0.07, IRON, n=18)
-    knob(model, s, p, h + 0.25)
-
-
-def knob(model, s, p, z, r=0.055):
-    lathe(model, FR, s, p, [(z - 0.03, r * 0.5, OLIVE), (z + 0.01, r, OLIVE),
-                            (z + 0.06, r, OLIVE), (z + 0.09, r * 0.3, OLIVE)],
-          n=9)
+    knob(model, FR, s, p, h + 0.25)
 
 
 def tube(model, points, r, colour=PLATE):
@@ -388,7 +381,7 @@ def stoves(model):
     s, p = -2.08, -0.67
     add_frustum(model, FR, s, p, 0.075, 0.075, 0, 1.3, PLATE, n=12,
                 side_shader=coat(s, p, 8))
-    knob(model, s, p, 1.34, 0.07)
+    knob(model, FR, s, p, 1.34, 0.07)
     # The small one to the right and its pipes.
     s, p = -2.16, 1.1
     lathe(model, FR, s, p, [(0.0, 0.17, PLATE), (0.06, 0.19, PLATE),

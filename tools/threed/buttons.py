@@ -48,14 +48,6 @@ def fitted(img: np.ndarray, k: float) -> np.ndarray:
     return out
 
 
-def over(*cells) -> np.ndarray:
-    """The RGBA `cells`, each drawn over the one before."""
-    img = Image.fromarray(cells[0])
-    for cell in cells[1:]:
-        img.alpha_composite(Image.fromarray(cell))
-    return np.asarray(img)
-
-
 # --- Badges -------------------------------------------------------------------
 
 def drawn(rows: str, colours: dict[str, tuple]) -> np.ndarray:

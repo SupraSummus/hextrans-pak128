@@ -14,7 +14,7 @@ from tools.threed.panes import SomeLit, pane
 from tools.threed.plot import (
     cobbled, guard, lathe, limb, on_wall, plate, wall_sign)
 from tools.threed.props import (
-    along, bench, flag, motorcar, rect, shade, turned_frame)
+    along, bench, flag, lantern, motorcar, rect, shade, turned_frame)
 from tools.threed.render import Model
 from tools.threed.shaders import everywhere
 from tools.threed.sights import picnic
@@ -236,11 +236,6 @@ def corner(model):
                       dot=dot, ink=(50, 60, 190), board=None, off=0.0)
 
 
-def lamp(model, s, p, h=0.12):
-    limb(model, FR, [(s, p, 0.0), (s, p, h)], 0.02, (120, 120, 124))
-    add_post(model, FR, s, p, 0.018, h, h + 0.022, LAMP_YELLOW)
-
-
 def grounds(model, *, sign):
     edge = 0.05
     layers = [
@@ -291,10 +286,10 @@ def grounds(model, *, sign):
     bench(model, FR, 1.1, 0.48, colour=TEAL)
     bench(model, FR, 0.5, 1.09, a=90, colour=TEAL)
     for s, p in ((1.32, -0.96), (-1.0, 1.4)):
-        lamp(model, s, p, 0.32)
+        lantern(model, FR, s, p, 0.32)
     for s, p in ((0.4, 1.3), (0.4, 1.72), (-0.16, 1.3), (-0.16, 1.72),
                  (1.16, 1.16), (0.4, -0.9), (-0.9, 0.98)):
-        lamp(model, s, p)
+        lantern(model, FR, s, p, 0.12)
     for s, p in ((E - 0.03, 0.03 - E), (0.03 - E, E - 0.03)):
         limb(model, FR, [(s, p, 0.0), (s, p, 0.2)], 0.02, (200, 200, 200))
         lathe(model, FR, s, p, [(0.17, 0.022, (244, 240, 240)),

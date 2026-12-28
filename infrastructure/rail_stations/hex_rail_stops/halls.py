@@ -10,7 +10,7 @@ from infrastructure.depots_rail_road_tram.hex_through_depots.train_1936 import (
     TIMBER, cover, roof_z)
 from infrastructure.road_stops.hex_terminals.bus import dotted
 from tools.threed.plot import PLOT, limb, plate
-from tools.threed.props import along
+from tools.threed.props import along, bench
 from tools.threed.render import Material
 from tools.threed.shaders import cell_noise, everywhere
 from tools.threed.solids import Frame, add_block, add_face, add_frustum
@@ -18,8 +18,8 @@ from tools.threed.textures import cloud
 from tools.threed.through_stop import Reach, spaced
 
 from .parts import (
-    OWNER, PALE, SIGN, Z, fenced_stairs, lamp, platforms, roof_over_way, seat,
-    signpost, walled_stairs)
+    MAROON, OWNER, PALE, SIGN, Z, fenced_stairs, lamp, platforms,
+    roof_over_way, signpost, walled_stairs)
 
 WOOD = (124, 104, 78)
 # The light of the hall shows on both slopes.
@@ -41,11 +41,11 @@ def furniture(under, over, fr: Frame, reach: Reach, way_down):
         lamp(over, fr, 0.22, reach.at(p), h=0.2)
     if reach.mirrored:
         fr, under, over = along(fr, 0.0, 0.0, 180), over, under
-    for s, model in ((-0.4, under), (0.4, over)):
+    for s, model, a in ((-0.4, under, 0), (0.4, over, 180)):
         way_down(model, fr, s, -0.42)
         signpost(model, fr, s, -0.09)
         for p in (0.09, 0.37):
-            seat(model, fr, s, p)
+            bench(model, fr, s, p, a=a, z=Z, colour=MAROON)
 
 
 # --- TrainStop ----------------------------------------------------------------
@@ -173,7 +173,8 @@ def closed(under, house, over, fr: Frame, reach: Reach):
     p0, p1 = reach.p0, reach.p1
     for sign, model in ((-1, under), (1, over)):
         for p in (-0.05, 0.25):
-            seat(model, fr, sign * 0.45, p)
+            bench(model, fr, sign * 0.45, p, a=90 + 90 * sign, z=Z,
+                  colour=MAROON)
         add_block(model, fr, sign * 0.36 - 0.01, sign * 0.36 + 0.01, -0.45,
                   -0.43, Z, 0.2, (92, 92, 88))
         wall = [fr.world(sign * W, p, z) for p, z in

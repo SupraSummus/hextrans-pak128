@@ -30,8 +30,8 @@ from landscape.grounds.back_wall.render import FACE_COLOR
 from landscape.grounds.sidewalk.render import BARE, render_sidewalk
 from infrastructure.rail_stations.hex_platforms.scene import STOPS
 from tools.threed import hex_synth, through_stop
-from tools.threed.building import CLIMATE_PNG, TEMPERATE
-from tools.threed.buttons import BUTTON, RIM, button, fitted, laid, over
+from tools.threed.building import CLIMATE_PNG, TEMPERATE, over
+from tools.threed.buttons import BUTTON, RIM, button, fitted, laid
 from tools.threed.special_colours import TRANSPARENT
 from tools.threed.way_bake import render_flat
 

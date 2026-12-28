@@ -6,15 +6,14 @@ import numpy as np
 
 from tools.threed.plot import box, limb, on_wall, plate
 from tools.threed.props import (
-    container, forklift, lean_to, lifted, rect, ribbed, ring_solid)
+    bench, container, forklift, lean_to, lifted, rect, ribbed, ring_solid)
 from tools.threed.shaders import cell_noise, everywhere
 from tools.threed.solids import Frame, add_block, add_frustum, add_post, ngon
 from tools.threed.textures import sheeting, weathered
 from tools.threed.through_stop import Reach
 
 from .parts import (
-    BLACK, STONE, Z, boards, lamp, platforms, seat,
-    signpost, turned)
+    BLACK, MAROON, STONE, Z, boards, lamp, platforms, signpost, turned)
 
 # --- FreightTrainStop ---------------------------------------------------------
 
@@ -36,7 +35,7 @@ def freight(under, house, over, fr: Frame, reach: Reach):
                          (0.59, -0.59, -0.05, over), (0.59, 0.59, -0.05,
                                                       over)):
         lamp(m, fr, s, p, arm=arm)
-    seat(over, fr, 0.52, reach.at(0.44))
+    bench(over, fr, 0.52, reach.at(0.44), a=180, z=Z, colour=MAROON)
     signpost(over, fr, 0.52, reach.at(0.25))
 
 

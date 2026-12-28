@@ -246,8 +246,8 @@ def library():
         bay = length / n
         for k in range(n):
             c = (k + 0.5) * bay - length / 2
-            raised_arch(model, f, (0, c - 0.054), (0, c + 0.054), (-1, 0), 0.33,
-                        0.48, (66, 84, 88), WHITE)
+            arch_door(model, f, (0, c - 0.054), (0, c + 0.054), (-1, 0), 0.48,
+                      (66, 84, 88), WHITE, z0=0.33)
             # The lamps of the reading room show in the head of the arch.
             wall_quad(model, f, (0, c - 0.024), (0, c + 0.024), 0.42, 0.45,
                       0.014, WINDOW, (-1, 0))
@@ -296,27 +296,6 @@ def library():
     return model
 
 
-def raised_arch(model, fr, a, b, inward, z0, z1, colour, surround):
-    """A round-headed window in the wall from `a` to `b`."""
-    length = math.dist(a, b)
-    mid = ((a[0] + b[0]) / 2, (a[1] + b[1]) / 2)
-    d = ((b[0] - a[0]) / length, (b[1] - a[1]) / length)
-    n = (-inward[0], -inward[1])
-    for grow, c, off in ((0.016, surround, 0.006), (0.0, colour, 0.011)):
-        r = length / 2 + grow
-        z = z1 - length / 2
-        pts = [(-r, z0 - grow), (r, z0 - grow)] + [
-            (r * math.cos(math.pi * k / 6), z + r * math.sin(math.pi * k / 6))
-            for k in range(7)]
-        world = [fr.world(mid[0] + d[0] * t + n[0] * off,
-                          mid[1] + d[1] * t + n[1] * off, zz) for t, zz in pts]
-        inside = fr.world(mid[0] - n[0], mid[1] - n[1], z0)
-        for k in range(1, len(world) - 1, 2):
-            add_face(model, [world[0], world[k], world[k + 1],
-                             world[min(k + 2, len(world) - 1)]], c,
-                     outward=inside)
-
-
 # --- Churches -----------------------------------------------------------------
 
 def church_05():
@@ -356,8 +335,8 @@ def church_05():
     front = along(fr, 1.02, mid, 0)
     arch_door(model, front, (0, -0.13), (0, 0.13), (-1, 0), 0.8, (64, 58, 62),
               edge)
-    raised_arch(model, front, (0.012, -0.06), (0.012, 0.06), (-1, 0), 0.42, 0.72,
-                (120, 140, 168), (92, 76, 70))
+    arch_door(model, front, (0.012, -0.06), (0.012, 0.06), (-1, 0), 0.72,
+              (120, 140, 168), (92, 76, 70), z0=0.42)
     wall_quad(model, front, (0, -0.06), (0, 0.06), 0.0, 0.2, 0.02,
               (128, 74, 56), (-1, 0))
     vaulted(model, front, 0.0, 0.14, -0.14, 0.14, 0.26, 0.1, wall, red,

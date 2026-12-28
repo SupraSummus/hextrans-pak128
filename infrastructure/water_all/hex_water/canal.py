@@ -9,7 +9,7 @@ from __future__ import annotations
 import numpy as np
 
 from tools.threed.building_kit import add_beam
-from tools.threed.props import along, shade
+from tools.threed.props import along, bench, shade
 from tools.threed.render import LIT
 from tools.threed.shaders import cell_noise, everywhere
 from tools.threed.solids import Frame, add_block, add_face, add_post, add_solid
@@ -67,7 +67,7 @@ def stop(under, house, over, fr, reach, *, goods):
             crate(over, near, -s * end)
         return
     for s in (-0.24, 0.24):
-        seat(over, near, s)
+        bench(over, near, s, 0.0, a=-90, z=Z, colour=(134, 92, 20))
     mailbox(over, near, -0.02 * end)
     sign(over, near, -0.4 * end)
 
@@ -102,17 +102,6 @@ def cabin(model, f: Frame, end):
     for s, out in ((a, -0.004), (b, 0.004)):
         add_block(model, f, *sorted((s, s + out)), -0.022, 0.022, Z + 0.06,
                   Z + 0.14, DARK)
-
-
-def seat(model, f: Frame, s):
-    wood = (134, 92, 20)
-    add_block(model, f, s - 0.085, s + 0.085, -0.03, 0.02, Z + 0.028, Z + 0.04,
-              (116, 72, 26))
-    add_block(model, f, s - 0.085, s + 0.085, 0.02, 0.032, Z + 0.04, Z + 0.085,
-              wood)
-    for q in (-0.065, 0.065):
-        add_block(model, f, s + q - 0.008, s + q + 0.008, -0.03, 0.03, Z,
-                  Z + 0.029, (40, 40, 40))
 
 
 def mailbox(model, f: Frame, s):

@@ -14,7 +14,8 @@ from .hex_synth import hash_noise01
 from .laid import PX, UP
 from .plot import pipe
 from .props import (
-    along, forklift, lying_tank, person, ring_solid, shade, steel_tank, truck)
+    along, bench as seat, forklift, lying_tank, person, ring_solid, shade,
+    steel_tank, truck)
 from .render import METAL, SUN_DIR
 from .shaders import everywhere, pixel_noise, plaster, speckle_shader
 from .sculpture import both, sculpt, stone_goddess
@@ -211,14 +212,7 @@ def goddess(model, fr: Frame, at, z, *, paint, facing=0.0):
 
 
 def bench(model, fr: Frame, at, z, *, wide, paint, facing=0.0):
-    """A seat with a back."""
-    f = along(fr, *at, facing)
-    b = wide / 2
-    for p in (-0.8 * b, 0.8 * b):
-        add_block(model, f, -0.03, 0.03, p - 0.01, p + 0.01, z, z + 0.04,
-                  shade(paint, 0.6))
-    add_block(model, f, -0.045, 0.045, -b, b, z + 0.04, z + 0.055, paint)
-    add_block(model, f, -0.06, -0.035, -b, b, z + 0.04, z + 0.12, paint)
+    seat(model, fr, *at, a=facing, z=z, long=wide, colour=paint)
 
 
 def bridge(model, fr: Frame, at, z, *, wide, deep, rise, paint, post,

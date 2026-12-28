@@ -4,7 +4,7 @@ a sunken yard, and on the roof a red penthouse, three steel tanks and three
 white ones."""
 from __future__ import annotations
 
-from factories.hex_heavy.parts import artic, plated, stack
+from factories.hex_heavy.parts import artic, knob, plated, stack, vent
 from tools.threed.building_kit import ground
 from tools.threed.laid import bricks, stones, tiles
 from tools.threed.panes import SomeLit
@@ -33,7 +33,6 @@ GLASS = SomeLit(0.2, (212, 208, 226), WINDOW_LILAC)
 DARK_GLASS = SomeLit(0.2, (136, 154, 168))
 FRAME = (110, 108, 130)
 STEEL = (132, 90, 92)
-OLIVE = (96, 104, 32)
 RED = (164, 46, 52)
 
 TOP, RIM = 1.2, 1.32
@@ -186,13 +185,6 @@ def portal(model):
         plate(model, FR, side, BAY + 0.02, pts, (176, 174, 164), off=0.02)
 
 
-def vent(model, s, p, z):
-    lathe(model, FR, s, p, [(z, 0.026, (240, 240, 240)),
-                            (z + 0.09, 0.026, (44, 44, 46)),
-                            (z + 0.1, 0.036, (44, 44, 46)),
-                            (z + 0.15, 0.02, (44, 44, 46))], n=8)
-
-
 def penthouse(model):
     s0, s1, p0, p1 = 0.2, 1.04, -1.08, -0.05
     low, high = TOP + 0.43, TOP + 0.64
@@ -236,13 +228,7 @@ def penthouse(model):
           (250, 234, 220), off=0.014)
     open_window(model, "back p", p1, 0.33, TOP + 0.31, DARK_GLASS)
     for s, p in ((0.34, -0.95), (0.62, -0.26)):
-        vent(model, s, p, low + (s1 - s) * fall)
-
-
-def knob(model, s, p, z, r=0.066):
-    lathe(model, FR, s, p, [(z, r * 0.7, OLIVE), (z + 0.04, r, OLIVE),
-                            (z + 0.09, r, OLIVE), (z + 0.13, r * 0.4, OLIVE)],
-          n=9)
+        vent(model, FR, s, p, low + (s1 - s) * fall)
 
 
 def tanks(model):
@@ -253,7 +239,7 @@ def tanks(model):
         lathe(model, FR, s, p, [(z, r * 0.96, STEEL), (z + 0.04, r, STEEL),
                                 (z + 0.62, r, STEEL), (z + 0.8, 0.07, STEEL),
                                 (z + 0.83, 0.07, STEEL)], side_shader=coat)
-        knob(model, s, p, z + 0.82, 0.062)
+        knob(model, FR, s, p, z + 0.82, 0.062)
         pipe = (168, 122, 122)
         lathe(model, FR, s + 0.42, p, [(z, 0.06, pipe), (z + 0.04, 0.06, pipe)],
               n=10)
@@ -284,7 +270,7 @@ def tanks(model):
 
 def roof(model):
     for s, p in ((1.33, -1.03), (1.37, 0.04), (-0.47, 0.07), (-0.55, -1.05)):
-        knob(model, s, p, TOP)
+        knob(model, FR, s, p, TOP)
     louvre = sheeting(FR, (150, 148, 138), pitch=9.0, depth=0.0)
     add_block(model, FR, -0.42, -0.2, -0.5, -0.12, TOP, TOP + 0.26,
               (150, 148, 138), side_shader=louvre, top_shader=weathered(

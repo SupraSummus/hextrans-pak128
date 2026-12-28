@@ -16,6 +16,7 @@ from pathlib import Path
 
 from tools.threed.building_kit import add_beam, wall_quad
 from tools.threed.factory_kit import lattice_tower
+from tools.threed.plot import limb
 from tools.threed.props import (
     along, lying_tank, plot_of, ring_solid, shade, turned_frame)
 from tools.threed.render import Model
@@ -61,12 +62,6 @@ def block(model, plan, z0, z1, side, top=None, colour=STEEL):
               top_shader=top)
 
 
-def beams(model, points, w, colour, fr=RIG):
-    """Beams end to end through `(s, p, z)` points."""
-    for a, b in zip(points, points[1:]):
-        add_beam(model, fr.world(*a), fr.world(*b), w, colour)
-
-
 def outline(points, w, colour):
     """The lines of `textures.yard` that close `points` into a ring."""
     return [(*a, *b, w, colour) for a, b in zip(points, points[1:] + points[:1])]
@@ -74,8 +69,9 @@ def outline(points, w, colour):
 
 def railing(model, s0, s1, p0, p1, z, h=0.05):
     for q in (h * 0.5, h):
-        beams(model, [(s0, p0, z + q), (s1, p0, z + q), (s1, p1, z + q),
-                      (s0, p1, z + q), (s0, p0, z + q)], 0.008, CABLE)
+        limb(model, RIG,
+             [(s0, p0, z + q), (s1, p0, z + q), (s1, p1, z + q),
+              (s0, p1, z + q), (s0, p0, z + q)], 0.008, CABLE)
 
 
 def floor(model, plan, z, top, edge=(136, 132, 130), *, t=0.07, rail=True):
@@ -126,9 +122,9 @@ def crane(model, s, p, z, turn, reach, boom):
             add_beam(model, at(i / n, k + i), at((i + 1) / n, k + i + 1), 0.012,
                      ORANGE)
     tip = (reach, 0.0, y + 0.05 + boom)
-    beams(model, [(-0.16, 0, y + 0.09), (-0.14, 0, y + 0.3), tip], 0.008, CABLE,
-          f)
-    beams(model, [tip, (reach + 0.02, 0, y + 0.3)], 0.009, CABLE, f)
+    limb(model, f, [(-0.16, 0, y + 0.09), (-0.14, 0, y + 0.3), tip], 0.008,
+         CABLE)
+    limb(model, f, [tip, (reach + 0.02, 0, y + 0.3)], 0.009, CABLE)
     add_block(model, f, reach, reach + 0.04, -0.02, 0.02, y + 0.27, y + 0.3, RED)
 
 
@@ -157,12 +153,12 @@ def upper_deck(model):
         RIG, (146, 122, 110), blotch=0.4), t=0.05)
     for q in range(4):
         p = -1.35 + 0.1 * q
-        beams(model, [(-1.22, p, 0.8), (-0.4, p, 0.8)], 0.016, DARK)
+        limb(model, RIG, [(-1.22, p, 0.8), (-0.4, p, 0.8)], 0.016, DARK)
     for q in range(8):
         s = -1.22 + 0.11 * q
-        beams(model, [(s, -1.36, 0.8), (s, -1.02, 0.8)], 0.016, DARK)
+        limb(model, RIG, [(s, -1.36, 0.8), (s, -1.02, 0.8)], 0.016, DARK)
     for s in (-1.5, -1.15):
-        beams(model, [(s, -1.25, 1.8), (s + 0.38, -1.25, 1.08)], 0.022,
+        limb(model, RIG, [(s, -1.25, 1.8), (s + 0.38, -1.25, 1.08)], 0.022,
               (130, 92, 74))
     jib(model, [(-0.95, 1.83), (-0.76, 1.42), (-0.9, 1.14)], -1.35, arms=(1,))
 
@@ -171,17 +167,18 @@ def jib(model, points, p, arms=()):
     """A small orange derrick folded against the side at `p`: `points`
     `(s, z)` of its lattice, an arm along `p` at those of `arms`."""
     for q in (-0.018, 0.018):
-        beams(model, [(s, p + q, z) for s, z in points], 0.016, ORANGE)
+        limb(model, RIG, [(s, p + q, z) for s, z in points], 0.016, ORANGE)
     for (s0, z0), (s1, z1) in zip(points, points[1:]):
         n = 6
         for k in range(n):
             t0, t1, q = k / n, (k + 1) / n, 0.018 * (-1) ** k
-            beams(model, [(s0 + (s1 - s0) * t0, p + q, z0 + (z1 - z0) * t0),
-                          (s0 + (s1 - s0) * t1, p - q, z0 + (z1 - z0) * t1)],
-                  0.012, ORANGE)
+            limb(model, RIG,
+                 [(s0 + (s1 - s0) * t0, p + q, z0 + (z1 - z0) * t0),
+                  (s0 + (s1 - s0) * t1, p - q, z0 + (z1 - z0) * t1)], 0.012,
+                 ORANGE)
     for k in arms:
         s, z = points[k]
-        beams(model, [(s, p - 0.04, z), (s, p + 0.36, z)], 0.045, ORANGE)
+        limb(model, RIG, [(s, p - 0.04, z), (s, p + 0.36, z)], 0.045, ORANGE)
 
 
 def works(model):
@@ -212,8 +209,8 @@ def works(model):
                   (170, 164, 170))
     for k, colour in enumerate((STEEL, (92, 132, 170), GIRDER, STEEL)):
         p = -0.4 + 0.17 * k
-        beams(model, [(-0.44, p, 1.71), (-0.1, p, 1.71), (-0.1, p, 1.5)], 0.035,
-              colour)
+        limb(model, RIG, [(-0.44, p, 1.71), (-0.1, p, 1.71), (-0.1, p, 1.5)],
+             0.035, colour)
     # Tin-roofed sheds up to the derrick, louvres in the first.
     block(model, (-0.12, 0.16, -0.3, 0.05), 0.95, 1.46, HULL, tin)
     block(model, (-0.43, 0.2, 0.3, 1.14), 0.6, 1.47, HULL, tin)
@@ -238,7 +235,7 @@ def derrick(model):
     lattice_tower(model, f, 0, 0, 0.25, 0.217, 1.13, levels=6, z0=z, **kw)
     lattice_tower(model, f, 0, 0, 0.2, 0.145, 1.6, levels=9, z0=z + 1.33, **kw)
     lattice_tower(model, f, 0, 0, 0.145, 0.02, 0.26, levels=1, z0=z + 2.93, **kw)
-    beams(model, [(0, 0, z), (0, 0, z + 3.2)], 0.035, shade(GIRDER, 0.8), f)
+    limb(model, f, [(0, 0, z), (0, 0, z + 3.2)], 0.035, shade(GIRDER, 0.8))
     coat = weathered(GIRDER, shade(GIRDER, 0.75), size=0.07)
     add_post(model, f, 0.0, 0.0, 0.24, z + 1.1, z + 1.15, GIRDER,
              side_shader=coat)
@@ -252,7 +249,7 @@ def derrick(model):
         add_block(model, g, 0.235, 0.26, 0.235, 0.26, z + 1.35, z + 1.365,
                   YELLOW)
     add_post(model, f, 0.0, 0.0, 0.035, z + 3.15, z + 3.26, GIRDER)
-    beams(model, [(0, 0, z + 3.26), (0, 0, z + 3.38)], 0.02, GIRDER, f)
+    limb(model, f, [(0, 0, z + 3.26), (0, 0, z + 3.38)], 0.02, GIRDER)
     add_post(model, f, 0.0, 0.0, 0.014, z + 3.36, z + 3.4, RED)
 
 
@@ -265,16 +262,16 @@ def helicopter(model, s, p, z):
     add_block(model, f, 0.19, 0.25, -0.045, 0.045, z + 0.1, z + 0.14,
               (240, 246, 150))
     for q in (-0.05, 0.05):
-        beams(model, [(-0.12, q, z + 0.015), (0.14, q, z + 0.015)], 0.014, DARK,
-              f)
-    beams(model, [(-0.2, 0, z + 0.12), (-0.32, 0, z + 0.17)], 0.04, grey, f)
+        limb(model, f, [(-0.12, q, z + 0.015), (0.14, q, z + 0.015)], 0.014,
+             DARK)
+    limb(model, f, [(-0.2, 0, z + 0.12), (-0.32, 0, z + 0.17)], 0.04, grey)
     for x in (-0.3, 0.17):
         add_block(model, f, x - 0.035, x + 0.035, -0.02, 0.02, z + 0.14,
                   z + 0.23, red)
-        beams(model, [(x - 0.24, -0.1, z + 0.24), (x + 0.24, 0.1, z + 0.24)],
-              0.01, DARK, f)
-        beams(model, [(x - 0.1, 0.24, z + 0.24), (x + 0.1, -0.24, z + 0.24)],
-              0.01, DARK, f)
+        limb(model, f, [(x - 0.24, -0.1, z + 0.24), (x + 0.24, 0.1, z + 0.24)],
+             0.01, DARK)
+        limb(model, f, [(x - 0.1, 0.24, z + 0.24), (x + 0.1, -0.24, z + 0.24)],
+             0.01, DARK)
 
 
 def quarters(model):
@@ -343,19 +340,20 @@ def substructure(model):
         leg(model, foot, top, z)
     for p in (-1.08, -0.74):
         leg(model, (1.5, p), (1.5, p), 0.45, r=0.05)
-    beams(model, [(1.5, -0.33, 0.12), (0.88, 0.76, 0.12), (-0.45, 0.98, 0.12),
-                  (-0.68, -0.2, 0.12), (0.0, -0.36, 0.12)], 0.05, RED)
+    limb(model, RIG,
+         [(1.5, -0.33, 0.12), (0.88, 0.76, 0.12), (-0.45, 0.98, 0.12),
+          (-0.68, -0.2, 0.12), (0.0, -0.36, 0.12)], 0.05, RED)
     add_block(model, RIG, 0.72, 1.12, -1.56, -1.45, 0.1, 0.13, STEEL)
     for k in range(5):
         s = 0.74 + 0.08 * k
-        beams(model, [(s, -1.54, 0.1), (s, -1.54, 0.0)], 0.012, DARK)
+        limb(model, RIG, [(s, -1.54, 0.1), (s, -1.54, 0.0)], 0.012, DARK)
     # Hoses from the crane deck down to the pontoon.
     for q in (-0.04, 0.0, 0.05):
-        beams(model, [(-1.52 + q, -1.3, 1.8), (-1.32 + q, -1.36, 1.3),
-                      (-1.12 + q, -1.4, 0.9), (-0.97 + q, -1.42, 0.55),
-                      (-0.81 + q, -1.42, 0.31 + q), (-0.6, -1.42, 0.18 + q),
-                      (-0.42, -1.42, 0.17 + q), (0.0, -1.4, 0.29 + q)], 0.009,
-              CABLE)
+        limb(model, RIG,
+             [(-1.52 + q, -1.3, 1.8), (-1.32 + q, -1.36, 1.3),
+              (-1.12 + q, -1.4, 0.9), (-0.97 + q, -1.42, 0.55),
+              (-0.81 + q, -1.42, 0.31 + q), (-0.6, -1.42, 0.18 + q),
+              (-0.42, -1.42, 0.17 + q), (0.0, -1.4, 0.29 + q)], 0.009, CABLE)
 
 
 def oil_rig():

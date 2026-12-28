@@ -12,7 +12,7 @@ from dataclasses import replace
 import numpy as np
 from PIL import Image
 
-from .building import fade, tile_centre
+from .building import fade, over, tile_centre
 from .render import Model, render
 
 
@@ -25,19 +25,12 @@ def joined(**parts: Model) -> Model:
     return out
 
 
-def _over(*images) -> np.ndarray:
-    under = Image.fromarray(images[0])
-    for im in images[1:]:
-        under.alpha_composite(Image.fromarray(im))
-    return np.array(under)
-
-
 def _draw(model: Model, camera, ground) -> dict[str, np.ndarray]:
     def part(layer, **kw):
         return render(model, camera, layer, **kw)
-    return {"back": _over(part("floor", ground=ground),
+    return {"back": over(part("floor", ground=ground),
                           part("house", plan_keep=lambda wx, wy: wy >= 0)),
-            "front": _over(part("house", plan_keep=lambda wx, wy: wy < 0),
+            "front": over(part("house", plan_keep=lambda wx, wy: wy < 0),
                            part("roof"))}
 
 
@@ -62,7 +55,7 @@ def wide_layers(model: Model, camera, ground) -> dict[str, np.ndarray]:
         right, down = round(x * 64), round(-y * 64 / 3 ** 0.5)
         for layer, im in beside.items():
             im = _shifted(im, right, down)
-            out[layer] = _over(*((im, out[layer]) if y > 0 else
+            out[layer] = over(*((im, out[layer]) if y > 0 else
                                  (out[layer], im)))
     return out
 

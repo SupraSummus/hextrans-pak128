@@ -523,12 +523,15 @@ def lantern(model, fr: Frame, s, p, h=0.28, *, light=LAMP_YELLOW):
     add_spheroid(model, fr, s, p, h + 0.02, 0.026, light)
 
 
-def bench(model, fr: Frame, s, p, *, a=0.0, colour=(150, 60, 40)):
-    f = along(fr, s, p, a)
-    add_block(model, f, -0.02, 0.02, -0.07, 0.07, 0.028, 0.038, colour)
-    add_block(model, f, -0.026, -0.018, -0.07, 0.07, 0.04, 0.075, colour)
-    for q in (-0.055, 0.055):
-        add_block(model, f, -0.018, 0.018, q - 0.006, q + 0.006, 0, 0.028, SOOT)
+def bench(model, fr: Frame, s, p, *, a=0.0, z=0.0, long=0.16,
+          colour=(150, 60, 40)):
+    """A seat with a back, on `z`, facing `a` degrees from `s`."""
+    f, h = along(fr, s, p, a), long / 2
+    add_block(model, f, -0.03, 0.03, -h, h, z + 0.034, z + 0.047, colour)
+    add_block(model, f, -0.042, -0.03, -h, h, z + 0.047, z + 0.1, colour)
+    for q in (0.02 - h, h - 0.02):
+        add_block(model, f, -0.02, 0.02, q - 0.007, q + 0.007, z, z + 0.034,
+                  SOOT)
 
 
 COATS = ((180, 60, 50), (60, 90, 150), (220, 200, 90), (80, 130, 90),

@@ -5,7 +5,7 @@ from __future__ import annotations
 
 import math
 
-from factories.hex_heavy.parts import plated, stack, windows
+from factories.hex_heavy.parts import plated, stack, vent, windows
 from tools.threed.building_kit import ground
 from tools.threed.factory_kit import lattice_tower
 from tools.threed.laid import stones
@@ -108,7 +108,7 @@ def corn_house(model):
     for ds in (-0.16, 0.16):
         spot(ds, 0.05, 0.05, 0.05, (120, 160, 84), 0.047, n=8)
     for s, p in ((1.55, -1.42), (0.72, -1.5)):
-        vent(model, s, p, EAVE + (p1 - p) * fall)
+        vent(model, FR, s, p, EAVE + (p1 - p) * fall)
 
 
 def sp_house(model):
@@ -162,7 +162,7 @@ def sp_house(model):
         limb(model, FR, [on_roof(1.5 - 0.26 * y, at + 0.17 * x)
                          for x, y in strokes[c]], 0.03, INK)
     for p, s in ((0.86, 0.9), (1.42, 0.8)):
-        vent(model, s, p, back + (s - s0) * fall)
+        vent(model, FR, s, p, back + (s - s0) * fall)
 
 
 def house_letter(model, c, p):
@@ -170,13 +170,6 @@ def house_letter(model, c, p):
           off=0.012)
     wall_sign(model, FR, c, "s", W, p, 0.37, dot=0.015, ink=(240, 240, 240),
               board=(66, 66, 66), off=0.016)
-
-
-def vent(model, s, p, z):
-    lathe(model, FR, s, p, [(z, 0.026, (240, 240, 240)),
-                            (z + 0.1, 0.026, (30, 30, 30)),
-                            (z + 0.12, 0.036, (30, 30, 30)),
-                            (z + 0.17, 0.02, (30, 30, 30))], n=8)
 
 
 def tank(model, s, p, hatch=1):

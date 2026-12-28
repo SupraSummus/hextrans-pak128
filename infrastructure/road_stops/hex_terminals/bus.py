@@ -9,7 +9,7 @@ import numpy as np
 
 from tools.threed.laid import cobbles
 from tools.threed.plot import COBBLE, PLOT, limb, on_wall, within
-from tools.threed.props import rect
+from tools.threed.props import bench, rect
 from tools.threed.solids import Frame, add_block, add_face, add_post, add_prism
 from tools.threed.special_colours import LAMP_WHITE, PLAYER
 from tools.threed.textures import yard
@@ -40,9 +40,9 @@ def dotted(colour, *, rows=True, run=1):
 def terminus(floor, house, roof, fr: Frame, ring):
     drive(floor, fr, ring)
     for p in (-0.46, -0.25, 0.17, 0.38):
-        seat(house, fr, -0.52, p, 1)
+        bench(house, fr, -0.52, p, z=STEP, colour=WOOD)
     for p in (-0.34, -0.1):
-        seat(house, fr, 0.52, p, -1)
+        bench(house, fr, 0.52, p, a=180, z=STEP, colour=WOOD)
     mailbox(house, fr, -0.52, -0.04)
     kiosk(house, fr)
     for s in (-0.595, 0.595):
@@ -73,19 +73,6 @@ def drive(model, fr: Frame, ring):
             add_face(model, [fr.world(*q, STEP + 0.002) for q in
                              (poly[0], poly[k], poly[k + 1])], KERB,
                      outward=fr.world(0, 0, -1), shader=stones)
-
-
-def seat(model, fr: Frame, s, p, way):
-    """A bench facing `way` along `s`."""
-    a, b = p - 0.085, p + 0.085
-    z = STEP
-    add_block(model, fr, *sorted((s - way * 0.03, s + way * 0.035)), a, b,
-              z + 0.03, z + 0.045, SEAT)
-    add_block(model, fr, *sorted((s - way * 0.045, s - way * 0.03)), a, b,
-              z + 0.045, z + 0.1, WOOD)
-    for q in (a + 0.02, b - 0.02):
-        add_block(model, fr, s - 0.025, s + 0.025, q - 0.007, q + 0.007, z,
-                  z + 0.03, IRON)
 
 
 def mailbox(model, fr: Frame, s, p):
