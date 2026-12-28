@@ -106,7 +106,8 @@ def arches(name: str, elevated: vd.Viaduct,
     arcade, *edge = elevated.parts
     w, h, stone = elevated.half_w - 0.004, arcade.pier, arcade.stone
     deck = replace(elevated, parts=tuple(edge))
-    span, end = deck.plus(arcade), deck.plus(vd.Abutment(w, stone))
+    span = deck.plus(arcade)
+    end = deck.plus(vd.Abutment(stone, arcade.panels))
     high = deck.plus(replace(arcade, feet=feet or dressed(stone)))
     return Bridge(name, span=span, high=high, start=end, ramp=end,
                   pillar=wall(h, w, stone))

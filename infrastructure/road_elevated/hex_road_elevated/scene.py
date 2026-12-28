@@ -35,7 +35,7 @@ TIERS = {
     "road_040_elevated": vd.Viaduct(road(rp.ROAD_040), 0.485, (
         vd.Arcade(BRICK), vd.Parapet(BRICK))),
     "road_050_elevated": vd.Viaduct(road(rp.ROAD_050), 0.485, (
-        vd.Arcade(STONE),
+        vd.Arcade(STONE, panels=vd.SUNK),
         vd.Parapet(STONE, share=0.16, coping=PALE))),
     "road_090_elevated": vd.Viaduct(road(rp.ROAD_090), 0.43, (
         vd.Slab(0.09, CONCRETE),

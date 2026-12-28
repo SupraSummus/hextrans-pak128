@@ -31,15 +31,6 @@ as at any other end of the line,
 where the beam has to hide the top of a train.
 Next move, in the engine: draw the front image of a depot last.
 
-**The ends of some bridges are plainer than pak128's.**
-`Rail_160_Bridge` has ribs and `Rail_180_Bridge` a lattice on the sides
-of its ramps, where ours are bare concrete,
-and the start of `Road_090_Bridge` stands on a pier, ours on a wall.
-The arched braces under the span of `Rail_200_Bridge` begin at a leg,
-which ours lack.
-Next move: a pattern for `viaduct.Abutment`,
-and an end of its own for the start of `Road_090_Bridge`.
-
 **The game crashes when a town grows and a factory's origin is empty.**
 `stadt_t::check_bau_factory` calls `increase_industry_density(true)`
 each time a town reaches 5000 · 2^n inhabitants
