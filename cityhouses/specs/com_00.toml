@@ -839,18 +839,18 @@ chimney = {at = [[-3, 4], [-3, -14]], wide = 5, deep = 4, high = 26, paint = "ir
 
 [COM_00_19]
 ground = "cobbles"
-dancer = {kind = "turned", at = [-15, 17], foot = 59, profile = [[11, 0], [4, 6], [3, 8], [0.5, 11]], paint = "red"}
-dancer_rear = {like = "dancer", at = [20, -19], foot = 64}
-wings = {kind = "panel", at = [-15, 16], wide = 13, deep = 1, foot = 64, high = 7, paint = "black"}
-wings_rear = {like = "wings", at = [19, -19], wide = 1, deep = 13, foot = 69}
-feathers = {kind = "panel", at = [[-19.5, 16.6], [-10.5, 16.6]], wide = 2, deep = 1, foot = 65, high = 4, paint = "gold"}
-feathers_rear = {like = "feathers", at = [[19.6, -23.5], [19.6, -14.5]], wide = 1, deep = 2, foot = 70}
+dancer = {kind = "turned", at = [-15, 17], foot = 56, profile = [[11, 0], [4, 6], [3, 8], [0.5, 11]], paint = "red"}
+dancer_rear = {like = "dancer", at = [20, -19], foot = 60}
+wings = {kind = "panel", at = [-15, 16], wide = 13, deep = 1, foot = 61, high = 7, paint = "black"}
+wings_rear = {like = "wings", at = [19, -19], wide = 1, deep = 13, foot = 65}
+feathers = {kind = "panel", at = [[-19.5, 16.6], [-10.5, 16.6]], wide = 2, deep = 1, foot = 62, high = 4, paint = "gold"}
+feathers_rear = {like = "feathers", at = [[19.6, -23.5], [19.6, -14.5]], wide = 1, deep = 2, foot = 66}
 
 [COM_00_19.paints]
-wall = [135, 48, 37]
-stone = [150, 138, 125]
+wall = [150, 50, 38]
+stone = [120, 112, 104]
 red = [195, 35, 45]
-roof = [62, 60, 61]
+roof = [70, 70, 72]
 teal = [35, 135, 125]
 glass = [60, 42, 42]
 gold = [215, 190, 40]
@@ -862,20 +862,20 @@ at = [-5, 13]
 wide = 52
 deep = 28
 storeys = 4
-storey = 13
+storey = 12.3
 timber = {apart = 5, rows = 13, paint = "brown"}
 roof = {kind = "shed", side = "front", high = 1, eaves = 1, laid = "sheets"}
-windows = {sides = 3, front = [6, 15, 24], low = 2, high = 10, reveal = "black"}
+windows = {sides = 3, front = [6, 15, 24], wide = 7, low = 2, high = 10, deep = 3, reveal = "black", panes = 2, posts = "stone"}
 windows_front = {front = [38, 42, 46, 50], wide = 2, low = 2, high = 10, paint = "lilac", floors = [2]}
-door = {front = [44], wide = 11, high = 20, paint = "gate"}
+door = {front = [44], wide = 11, high = 20, deep = 3, reveal = "wall", paint = "gate"}
 vents = {at = [[-10, 4]], wide = 6, high = 7, paint = "teal"}
-ledge = {paint = "stone", low = -1, high = 1, floors = "upper"}
+ledge = {paint = "stone", low = -1, high = 1.5, floors = "upper"}
 ledge_eaves = {paint = "stone", low = 11, high = 1, floors = "top"}
 
 [COM_00_19.rear]
 like = "house"
 at = [0, -15]
-high = 57
+high = 53
 windows = {front = false, back = 4}
 windows_front = false
 door = false

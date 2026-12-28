@@ -125,15 +125,16 @@ mast = {kind = "post", at = [18, 4], wide = 2, foot = 14, high = 104, paint = "b
 wing = {like = "house", at = [10, -2], wide = 12, deep = 27}
 tower = {like = "house", at = [-1, -15], deep = 18, storeys = 9}
 masts = {kind = "flue", at = [[-18, 18], [4, 15], [24, -12]], foot = 120, high = 12, wide = 1, paint = "dark"}
+hoop = {kind = "turned", at = [8, -4], foot = 22, profile = [[34, 0], [34, 3]], paint = "brown"}
 
 [COM_11_33.paints]
-wall = [125, 125, 145]
+wall = [150, 150, 165]
 yellow = [235, 220, 70]
-gold = [165, 150, 90]
-brown = [135, 80, 60]
+gold = [190, 175, 85]
+brown = [110, 70, 50]
 ochre = [195, 155, 80]
 dark = [35, 55, 50]
-roof = [175, 175, 180]
+roof = [205, 205, 212]
 sky = [150, 175, 225]
 lantern = [240, 225, 120]
 
@@ -147,8 +148,8 @@ paint = "brown"
 [COM_11_33.domes]
 kind = "turned"
 at = [[18, 24], [-25, 22], [18, -22]]
-profile = [[17, 0], [17, 2], [17, 5], [15, 7], [13, 10], [6, 14], [0, 15]]
-paints = ["brown", "dark", "ochre", "sky", "sky", "lantern"]
+profile = [[19, 0], [18, 1], [18, 5], [19, 6], [16, 8], [14, 11], [7, 15], [0, 16]]
+paints = ["ochre", "dark", "ochre", "yellow", "sky", "sky", "lantern"]
 
 [COM_11_33.top]
 shape = [[-24, -8], [-18, -16], [18, -18], [30, -10], [29, 16], [22, 23], [-17, 22], [-23, 13]]
@@ -166,9 +167,9 @@ foot = 14
 storeys = 8
 storey = 9.5
 deck = "ochre"
-stripe = {low = 1, high = 6, paint = "yellow"}
-grid = {wide = 3, high = 90, paint = "gold"}
+stripe = {low = 3, high = 8, paint = "yellow"}
 pilasters = {all = [2, 12], wide = 1, paint = "dark"}
+windows = {all = 4, wide = 1, low = 3, high = 8, paint = "gold"}
 
 [COM_11_33.bay]
 like = "house"

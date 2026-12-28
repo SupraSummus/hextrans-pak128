@@ -39,15 +39,15 @@ roof = {laid = "shingles", along = "deep", high = 14}
 ground = "grass"
 step = {at = [14, 3], wide = 28, deep = 42, high = 6, paint = "slabs"}
 grill = {kind = "slab", at = [13, -2], wide = 13, deep = 22, foot = 6, high = 1, paint = "black"}
-posts = {kind = "post", at = [[22, -15], [22, 17]], wide = 2, foot = 5, high = 64, paint = "steel"}
 rail = {kind = "beam", at = [[13, 19], [13, -16]], wide = 22, deep = 2, foot = 5, high = 3, paint = "steel"}
 crown = {kind = "panel", at = [24.5, 8.5], wide = 1.5, deep = 26, foot = 65, high = 7, paint = "white"}
 bin = {kind = "tank", at = [-23, -3], foot = 4, wide = 9, long = 32, paint = "grey"}
-sign_name = {side = "right", text = "BURGER", at = [25.4, -2], low = 19.5, wide = 42, high = 8, paint = "yellow", lit = true}
+sign_name = {side = "right", text = "BURGERBOOT", at = [25.4, -7], low = 20.5, wide = 53, high = 8, paint = "yellow", lit = true}
 sign_crown = {side = "right", text = "OPEN", at = [25.4, 8.5], low = 65, wide = 22, high = 6, paint = "black"}
-cow = {kind = "slab", at = [[10, 4], [16, 1], [10, -5], [16, -9]], wide = 4, deep = 6, foot = 7, high = 0.5, paint = "white"}
+cow = {kind = "slab", at = [[8, 6], [14, 6], [11, 1], [17, 0], [9, -4], [15, -6], [12, -10]], wide = 5, deep = 4, foot = 7, high = 0.5, paint = "white"}
 rail_left = {kind = "beam", at = [3, 1.5], wide = 2, deep = 36, foot = 5, high = 3, paint = "steel"}
 bin_head = {kind = "ball", at = [-24, 14], wide = 11, paint = "grey"}
+post = {at = [[22, -15], [22, 17]], wide = 3, foot = 5, high = 64, paint = "steel"}
 
 [COM_07_02.paints]
 red = [250, 20, 10]
@@ -62,16 +62,16 @@ beef = [165, 50, 45]
 at = [24.5, -7]
 wide = 1.5
 deep = 57
-foot = 19
-high = 46
+foot = 18
+high = 47
 paint = "red"
 deck = "red"
-windows_bun = {sides = [44.5], wide = 25, low = 29, high = 43, paint = "bun", arch = true}
-windows_salad = {sides = [44.5], wide = 25, low = 22, high = 25, paint = "salad"}
-windows_meat = {sides = [44.5], wide = 25, low = 25, high = 29, paint = "beef"}
-windows_foot = {sides = [44.5], wide = 24, low = 17, high = 22, paint = "bun"}
-windows_w = {sides = [4.5, 15, 25.5], wide = 5, low = 14, high = 43, paint = "yellow"}
-windows_foot_w = {sides = [15], wide = 24, low = 10, high = 14, paint = "yellow"}
+windows_bun = {sides = [43], wide = 26, low = 30, high = 45, paint = "bun", arch = true}
+windows_salad = {sides = [43], wide = 26, low = 23, high = 26, paint = "salad"}
+windows_meat = {sides = [43], wide = 26, low = 26, high = 30, paint = "beef"}
+windows_foot = {sides = [43], wide = 24, low = 17, high = 23, paint = "bun"}
+windows_w = {sides = [5, 15.5, 26], wide = 5, low = 18, high = 45, paint = "yellow"}
+windows_foot_w = {sides = [15.5], wide = 26, low = 14, high = 18, paint = "yellow"}
 
 [COM_07_03]
 ground = "cobbles"

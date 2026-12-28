@@ -3,8 +3,9 @@ ground = "grass"
 annex = {at = [-21.5, 25], wide = 11, deep = 10, high = 12, deck = "roof"}
 car = {at = [22, -16], facing = "right", paint = "blue"}
 post = {at = [[30, 18.5], [5, 18.5], [17.5, 31], [17.5, 6], [26, 27], [9, 27], [26, 10], [9, 10]], wide = 1.2, high = 10, paint = "wood"}
-balloon = {at = [-17.5, 2], foot = 4, high = 55, wide = 29, paints = ["yellow", "red"]}
-balloon_back = {at = [15.5, -6], foot = 2, high = 54, wide = 29, paints = ["blue", "sky"]}
+balloon = {at = [-17.5, 2], foot = 3, high = 50, wide = 31, paints = ["yellow", "red"]}
+balloon_back = {at = [15.5, -6], foot = 1, high = 50, wide = 31, paints = ["blue", "sky"]}
+track = {kind = "path", at = [-28, -10], wide = 7, deep = 42, paint = "asphalt"}
 
 [COM_08_01.paints]
 wall = [220, 165, 85]
@@ -13,7 +14,7 @@ pink = [230, 190, 110]
 grass = [85, 110, 45]
 yellow = [255, 255, 0]
 red = [240, 30, 20]
-blue = [30, 90, 165]
+blue = [20, 85, 160]
 sky = [135, 210, 245]
 
 [COM_08_01.house]

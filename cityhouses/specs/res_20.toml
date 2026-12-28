@@ -49,27 +49,30 @@ paint = "post"
 roof = {kind = "hip", gables = ["back"], slope = [[10, 7]], paint = "dark_rust"}
 
 [RES_20_04]
-step = {at = [15.5, -7.5], wide = 16, deep = 32, foot = 5, high = 2, paint = "tan"}
+step = {at = [16, -7], wide = 18, deep = 33, foot = 4, high = 3, paint = "beam"}
 block = {at = [3, -17], wide = 3.5, foot = 22, high = 42, paint = "slate"}
 turret = {round = true, at = [-24, 18], wide = 8, high = 13, paint = "brown", deck = "pale_ochre"}
 drum = {like = "turret_small", at = [29.5, 10.5], high = 4}
 lawn = {at = "front left", deep = 52, paint = "wall_ochre"}
 fir = {at = [[-33, 19], [12, -32], [-34, 7], [23, -31]], high = 20, paint = "fir"}
-post = {at = [[23, 7], [23, -7], [23, -22]], wide = 1.5, high = 21, paint = "beam"}
+post = {at = [[24, 8], [24, -7], [24, -22]], wide = 1.6, high = 23, paint = "beam"}
 steps = {at = [-10, 13], wide = 10, deep = 8, high = 5, paint = "beam"}
+rail = {kind = "beam", at = [24, -7], wide = 1, deep = 30, foot = 12, high = 1.5, paint = "dark_rust"}
+rail_front = {kind = "beam", at = [16.5, 8], wide = 16, deep = 1, foot = 12, high = 1.5, paint = "dark_rust"}
 
 [RES_20_04.paints]
-wall = [150, 95, 40]
-dark_rust = [175, 120, 45]
-roof = [130, 80, 45]
+wall = [172, 112, 45]
+dark_rust = [200, 140, 55]
+roof = [112, 72, 42]
 beam = [95, 60, 32]
 slate = [100, 95, 100]
-tan = [165, 105, 55]
+tan = [185, 118, 55]
 brown = [85, 60, 40]
 pale_ochre = [185, 135, 75]
 wall_ochre = [205, 145, 60]
 glass = "black"
 fir = [70, 115, 90]
+gold = [232, 172, 70]
 
 [RES_20_04.boulder]
 at = [[29, 21], [13, 26]]
@@ -91,7 +94,7 @@ roof.along = "deep"
 roof.high = 21
 roof.eaves = 3
 roof.trim = "dark_rust"
-roof.dormers = {right = [16], wide = 9, high = 7, inset = 5, paint = "dark_rust", glass = "beam"}
+roof.dormers = {right = [15], wide = 14, high = 7, inset = 5, paint = "beam", glass = "beam", roof = "gold"}
 corners = {wide = 1.4, paint = "beam"}
 grid = {wide = 60, high = 4, paint = "beam"}
 

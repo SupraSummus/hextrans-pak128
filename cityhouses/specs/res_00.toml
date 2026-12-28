@@ -182,34 +182,36 @@ stripe = {paint = "wall_rust", low = 14}
 [RES_00_07]
 ground = "cobbles"
 lawn = {at = [7, 10], wide = 48, deep = 40}
-path = {at = [24, 9], wide = 14, deep = 8}
-fir = {at = [-14, 20], high = 32, paint = "yew"}
-bush = {at = [17, 1], high = 9}
+path = {at = [21, 9], wide = 20, deep = 8}
+fir = {at = [-13, 23], high = 37, wide = 18, paint = "fir"}
+bush = {at = [14, 7], high = 11}
 
 [RES_00_07.paints]
 glass = "grey"
 wall = "white"
-roof = [140, 100, 110]
-brick = [180, 115, 90]
+roof = [118, 88, 104]
+brick = [215, 135, 112]
 door = [180, 90, 50]
+fir = [110, 120, 75]
 
 [RES_00_07.house]
-at = [5, -5]
-wide = 25
-deep = 36
-high = 18
-windows = {right = [21], low = 9, high = 14, wide = 5}
-door = {right = [14], paint = "door", high = 13}
-roof = {along = "deep", high = 16}
-chimney = {at = [4, -14], wide = 6, high = 26, paint = "brick"}
+at = [0.5, -6]
+wide = 18
+deep = 33
+high = 17
+windows = {right = [28], low = 9, high = 13, wide = 5, paint = "door"}
+door = {right = [6], paint = "door", high = 13}
+roof = {along = "deep", high = 14}
+chimney = {at = [2, -8], wide = 4.5, high = 25, paint = "brick"}
 
 [RES_00_07.annex]
-at = [5, 17]
-wide = 25
-deep = 9
-high = 18
-windows = {right = [4], front = 1, wide = 5, low = 5, high = 11, rim = "black"}
-roof = {kind = "shed", side = "front", high = 15, paint = "brick"}
+at = [0.5, 17.5]
+wide = 18
+deep = 20
+high = 17
+windows = {right = [10], wide = 6, low = 5, high = 11, rim = "black"}
+roof = {along = "wide", high = 19, slopes = {front = "brick"}}
+windows_attic = {right = 1, wide = 2.5, low = 19, high = 22, paint = "black"}
 
 [RES_00_08]
 block = {at = [8, -2], wide = 4, foot = 18, high = 18, paint = "slate"}
@@ -246,15 +248,18 @@ tree = {at = [[-20.5, 28], [28, -20.5]], high = 23, paint = "lime"}
 ground = "cobbles"
 path = {wide = 58, deep = 58, paint = "roof"}
 lawn = {at = [16, 16], wide = 30, deep = 26}
-fir = {at = [16, 20], high = 31}
-tree = {at = [22, -26], high = 46, paint = "oak"}
+fir = {at = [16, 19], high = 36, wide = 18, paint = "fir"}
+tree = {at = [4, -28], high = 42, wide = 28, paint = "oak"}
+mast = {kind = "post", at = [7, -9], wide = 0.7, foot = 20, high = 25, paint = "slate"}
 
 [RES_00_12.paints]
-wall = [215, 160, 90]
+wall = [232, 180, 105]
 frame = [110, 60, 35]
-roof = [215, 200, 190]
+roof = [225, 205, 188]
 wall_rust = [155, 65, 40]
 glass = [180, 140, 110]
+fir = [100, 115, 75]
+slate = [62, 72, 92]
 
 [RES_00_12.house]
 at = [-12.5, 3.5]
@@ -283,7 +288,7 @@ roof = {along = "deep", slope = [[11.5, 7]]}
 at = [7.5, -5]
 wide = 39
 deep = 30
-high = 15
+high = 14
 windows.right = 2
 windows.front = [31]
 windows.back = [8, 26]
@@ -294,7 +299,7 @@ windows.rim = "frame"
 windows.panes = 1
 windows.posts = "rust"
 door = {right = 1, paint = "wall_rust", wide = 5}
-roof = {slope = [[15, 10]]}
+roof = {slope = [[15, 9]], eaves = 2.5, slopes = {back = "slate"}}
 
 [RES_00_13]
 ground = "grass"
