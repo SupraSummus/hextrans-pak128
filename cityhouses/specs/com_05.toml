@@ -434,7 +434,7 @@ storeys = 2
 deck = "deck"
 windows = {front = 2, wide = 9, low = 3, high = 11}
 windows_ledge = {front = 1, wide = 60, low = -2, high = 1, paint = "silver"}
-balconies = {front = 1, wide = 25, out = 1, low = 1, high = 6, apart = 2.5, paint = "iron"}
+balconies = {front = 2, wide = 11.5, out = 1, low = 2, high = 5, apart = 2, paint = "black"}
 stripe = {low = 11, floors = "top", paint = "black"}
 
 [COM_05_12.wing_left]
@@ -443,14 +443,14 @@ at = [-20.5, -1]
 wide = 15
 deep = 58
 windows = {front = 1}
-balconies = {wide = 15}
+balconies = {front = 1, wide = 13}
 windows_sides = {sides = [6.5, 26, 45.5], wide = 9, low = 2, high = 9, reveal = "black"}
 
 [COM_05_12.wing_right]
 like = "wing_left"
 at = [20, -1]
 wide = 16
-balconies = {wide = 16}
+balconies = {front = 1, wide = 14}
 
 [COM_05_13]
 ground = "cobbles"

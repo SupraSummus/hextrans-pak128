@@ -264,6 +264,7 @@ class Look:
     windows: list = field(default_factory=list)
     ledges: list = field(default_factory=list)      # low, high, out, colour
     balconies: list = field(default_factory=list)
+    railings: list = field(default_factory=list)
     flowers: list = field(default_factory=list)
     corners: tuple = None                           # wide, colour
     timber: tuple = None
@@ -430,6 +431,8 @@ class Body:
             self.prism(grown(ring, out), low, high, colour)
         for g in look.balconies:
             self.balconies(ring, *g)
+        for g in look.railings:
+            self.railings(ring, *g)
         for g in look.flowers:
             self.flowers(ring, *g)
         if look.rail:
@@ -488,22 +491,32 @@ class Body:
                     h, h + high, colour, look)
 
     def rail(self, ring, high, colour):
-        colour, local = np.array(colour, float), self.fr.local
         for c, d, *_ in self.edges(ring, RIM):
-            w = Wall(c, d)
+            self.barred(Wall(c, d), self.top, high, 2, colour)
 
-            def shader(wx, wy, sx, sy, wz, w=w):
-                b, a = local(wx, wy)
-                u = (a / PX - w.c[0]) * w.along[0] \
-                    + (b / PX - w.c[1]) * w.along[1]
-                h = wz / UP - self.top
-                return np.tile(colour, (len(u), 1)), \
-                    (u / 2.6 % 1 < 0.55) | (h > high - 2) | (h < 1)
-            face = [(w.c, self.top), (w.d, self.top), (w.d, self.top + high),
-                    (w.c, self.top + high)]
-            # Seen from both sides.
-            for q in (self.middle, w.point(w.length / 2, -9)):
-                self.face(face, colour, (q, self.top), shader)
+    def railings(self, ring, at, lows, wide, high, out, apart, colour):
+        """Round three sides of a balcony."""
+        for i, wall in enumerate(walls_of(ring)):
+            for u, h in product(at.get(i, ()), lows):
+                a, b, c, d = (wall.point(u + e * wide / 2, -o) for e, o in (
+                    (-1, 0), (-1, out), (1, out), (1, 0)))
+                for side in ((a, b), (b, c), (c, d)):
+                    self.barred(Wall(*side), h, high, apart, colour)
+
+    def barred(self, w: Wall, low, high, apart, colour):
+        """Upright bars, so far `apart`, under a rail."""
+        colour, local = np.array(colour, float), self.fr.local
+
+        def shader(wx, wy, sx, sy, wz):
+            b, a = local(wx, wy)
+            u = (a / PX - w.c[0]) * w.along[0] \
+                + (b / PX - w.c[1]) * w.along[1]
+            return np.tile(colour, (len(u), 1)), \
+                (u % apart < 1) | (wz / UP > low + high - 1)
+        # Seen from both sides.
+        for q in (w.point(w.length / 2, 9), w.point(w.length / 2, -9)):
+            self.face([(w.c, low), (w.d, low), (w.d, low + high),
+                       (w.c, low + high)], colour, (q, low), shader)
 
     def wall(self, i: int, wall: Wall):
         """The shader of the wall `i`."""
@@ -907,28 +920,11 @@ def balconies(body: Body, *, wide, low=0, high=4, out=4, floors=None, paint,
     bars `apart` before the windows."""
     rows, lows = body.rows(sides), [f + low for f in body.heights(floors)]
     if apart:
-        railings(body, rows, lows, wide, high, out, body.colour(paint), apart)
+        body.look.railings.append((rows, lows, wide, high, out, apart,
+                                   body.colour(paint)))
     else:
         body.look.balconies.append((rows, lows, wide, high, out,
                                     body.colour(floor), body.colour(paint)))
-
-
-def railings(body: Body, rows, lows, wide, high, out, paint, apart):
-    """Bars with a rail over them."""
-    n = max(1, round(wide / apart))
-    for i, places in rows.items():
-        p, q = (body.plan[(i + j) % len(body.plan)] for j in (0, 1))
-        u, v = ((b - a) / math.dist(p, q) for a, b in zip(p, q))
-        for low in lows:
-            for size, z0, z1, some in (
-                    (0.8, low, low + high, [j / n for j in range(n + 1)]),
-                    (wide, low + high - 1, low + high, [0.5])):
-                body.box(
-                    max(size * abs(u), 0.6), max(size * abs(v), 0.6), z0, z1,
-                    paint, [[c + e * (t + wide * (s - 0.5)) + d * out
-                             - max(size * abs(e), 0.6) / 2 for c, e, d in (
-                                 (p[0], u, -v), (p[1], v, u))]
-                            for t in places for s in some])
 
 
 def flower_boxes(body: Body, *, wide, low, high=2, out=2, floors=None,
