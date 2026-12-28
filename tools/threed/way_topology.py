@@ -110,6 +110,10 @@ class CrossSection:
         """Paint the way leaving the tile through `edges`."""
         self.paint(model, for_edges_paths(edges, self.run_on))
 
+    def climbing(self) -> "CrossSection":
+        """What the way looks like where it climbs."""
+        return self
+
     def paint_climb(self, model, edges, low_edge: str, steps: int) -> None:
         """Add what the way through `edges` has only on a slope `steps`
         high up from `low_edge`, at its height there."""
@@ -171,6 +175,7 @@ def lay_slope(cs: CrossSection, model, edges, low_edge: str,
               steps: int) -> None:
     """The way through `edges`, tilted to climb `steps` height steps from
     the middle of `low_edge` to that of the opposite one."""
+    cs = cs.climbing()
     cs.paint_edges(model, edges)
     (x0, y0), (x1, y1) = (edge_midpoint(e) for e in
                           (low_edge, HEX_OPPOSITE_EDGE[low_edge]))

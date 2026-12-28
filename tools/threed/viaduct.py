@@ -1468,6 +1468,9 @@ class Viaduct(wt.CrossSection):
         """The same with more parts."""
         return replace(self, parts=(*self.parts, *parts))
 
+    def climbing(self) -> "Viaduct":
+        return replace(self, way=self.way and self.way.climbing())
+
     def paint_edges(self, model, edges) -> None:
         self.paint_on(model, Terminus(edges, self.lie, self.half_w)
                       if self.runs_on and len(edges) < 2

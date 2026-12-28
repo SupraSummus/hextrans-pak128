@@ -306,7 +306,7 @@ ROAD_050_TUNNEL = TunnelParams(
 # road_090 — concrete tube, highway_130's portal narrower.
 ROAD_090_TUNNEL = TunnelParams(
     name="road_090_tunnel",
-    way=road.RoadSurface(road.ROAD_090),
+    way=road.RoadSurface(road.ROAD_090.no_passing()),
     stone=CONCRETE,
     face_half_w=0.38, opening_half_w=0.35,
     face_top_z=0.465, opening_top_z=0.435,
@@ -316,7 +316,7 @@ ROAD_090_TUNNEL = TunnelParams(
 # road_070 — concrete arch under stone copings.
 ROAD_070_TUNNEL = TunnelParams(
     name="road_070_tunnel",
-    way=road.RoadSurface(road.ROAD_070),
+    way=road.RoadSurface(road.ROAD_070.no_passing()),
     stone=GREY_CONCRETE,
     face_half_w=0.44, opening_half_w=0.34,
     face_top_z=0.4, opening_top_z=0.41,

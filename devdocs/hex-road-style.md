@@ -52,8 +52,8 @@ those before the carriageway are its front images, drawn over the vehicles.
 | road_040 | small brown setts | medium | cobble sidewalk, thin grey kerb | none |
 | road_050 | grey asphalt | medium | cobble sidewalk, thin grey kerb | pale solid centre, zebras at junctions |
 | road_055 | pinkish-grey gravel in soft patches | narrow | soft verge | none |
-| road_070 | asphalt | medium | clean tarmac, no sidewalk | pale dashed centre |
-| road_090 | asphalt | wide | pale solid lines close to it | pale dashed centre |
+| road_070 | asphalt | medium | clean tarmac, no sidewalk | pale dashed centre, solid uphill and in a tunnel |
+| road_090 | asphalt | wide | pale solid lines close to it | pale dashed centre, solid uphill and in a tunnel |
 | highway_110 | asphalt | full | pale solid lines a shoulder off it | pale dashed centre |
 | highway_130 | dark brown asphalt | full | steel guardrail on posts | as highway_110 |
 | highway_200 | as highway_130 | full | blue and yellow noise wall behind, concrete wall before | as highway_110 |
