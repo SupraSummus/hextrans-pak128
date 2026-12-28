@@ -387,7 +387,7 @@ at = [0, -6]
 wide = 44
 deep = 36
 storey = 15.5
-windows = {right = [14], left = [22], back = [12, 30], wide = 8, low = 3, high = 13, arch = true}
+windows = {right = [14], left = [22], back = [12, 30], wide = 8, low = 3, high = 13, arch = true, panes = [3, 4], posts = [88, 54, 30]}
 door = {front = 1, wide = 7, paint = "glass", arch = true}
 ledge = {paint = "trim", low = 12.5}
 deck = "deck"

@@ -597,8 +597,8 @@ windows.wide = 5
 windows.low = 2
 windows.high = 13
 windows.rim = "frame"
-windows.panes = 2
-windows.posts = "brown"
+windows.panes = [2, 4]
+windows.posts = [100, 90, 80]
 roof = {kind = "hip", high = 19, laid = "shingles"}
 
 [RES_00_21.wing]
@@ -615,8 +615,8 @@ windows.wide = 5
 windows.low = 2
 windows.high = 13
 windows.rim = "frame"
-windows.panes = 2
-windows.posts = "brown"
+windows.panes = [2, 4]
+windows.posts = [100, 90, 80]
 roof = {kind = "hip", high = 14, laid = "shingles"}
 
 [RES_00_22]

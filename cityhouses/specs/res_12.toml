@@ -271,7 +271,7 @@ windows.right = 1
 windows.wide = 13
 windows.low = 22
 windows.high = 33
-windows.panes = 5
+windows.panes = [5, 3]
 windows.posts = "frame"
 windows.reveal = "black"
 windows_low = {front = [28], back = 2, wide = 6, high = 13, rim = "frame"}

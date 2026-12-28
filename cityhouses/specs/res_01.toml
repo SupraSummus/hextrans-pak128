@@ -541,8 +541,8 @@ like = "RES_00_21"
 panel = {at = [-13, 29]}
 tree = {at = [14, 0]}
 bush = {at = [-2, 20]}
-house = {at = [-18.5, -6.5], windows = {posts = "frame"}}
-wing = {windows = {posts = "frame"}}
+house = {at = [-18.5, -6.5], windows = {posts = [120, 110, 100]}}
+wing = {windows = {posts = [120, 110, 100]}}
 
 [RES_01_21.paints]
 wall = [180, 110, 100]

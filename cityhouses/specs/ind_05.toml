@@ -367,20 +367,20 @@ deck = [37, 34, 35]
 at = [7, 8]
 wide = 32
 high = 38
-windows = {all = 1, wide = 28, low = 22, high = 33, panes = 7, posts = "black", rim = "black"}
+windows = {all = 1, wide = 28, low = 22, high = 33, panes = [9, 4], posts = "black", rim = "black"}
 windows_low.front = [21]
 windows_low.back = [21]
 windows_low.wide = 17
 windows_low.low = 3
 windows_low.high = 14
-windows_low.panes = 5
+windows_low.panes = [6, 4]
 windows_low.posts = "black"
 windows_side.right = [26]
 windows_side.left = [6]
 windows_side.wide = 11
 windows_side.low = 5
 windows_side.high = 14
-windows_side.panes = 3
+windows_side.panes = [4, 4]
 windows_side.posts = "black"
 windows_side.reveal = "black"
 door = {faces = [6], wide = 5, high = 13, paint = "dark", rim = "black"}

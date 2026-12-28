@@ -643,9 +643,9 @@ storey = 27
 plinth = 3
 high = 57
 brick = {paint = "burnt"}
-windows = {sides = 3, wide = 8, low = 1, high = 18, panes = 4, posts = "wall"}
+windows = {sides = 3, wide = 8, low = 1, high = 18, panes = [2, 5], posts = "wall"}
 windows_top = {sides = 3, wide = 8, low = 21, high = 24, paint = "yellow"}
-windows_window = {faces = [28], wide = 9, low = 34, high = 50, paint = "lilac", panes = 4, posts = "wall", floors = "ground"}
+windows_window = {faces = [28], wide = 9, low = 34, high = 50, paint = "lilac", panes = [3, 5], posts = "wall", floors = "ground"}
 door_gantry = {faces = [5, 48], wide = 8, high = 32, paint = "dark"}
 windows_gantry_top = {faces = 1, wide = 51, low = 23, high = 32, paint = "dark", floors = "ground"}
 

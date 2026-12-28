@@ -53,7 +53,6 @@ shutter = [125, 145, 170]
 roof = [195, 200, 228]
 brown = [95, 50, 45]
 silver = [205, 205, 205]
-pane = [150, 155, 162]
 rust = [175, 80, 20]
 glass = [62, 68, 78]
 
@@ -70,8 +69,8 @@ windows.left = 5
 windows.wide = 6
 windows.low = 2
 windows.high = 12
-windows.panes = 2
-windows.posts = "pane"
+windows.panes = [2, 4]
+windows.posts = "silver"
 windows.shutters = "shutter"
 door = {right = [28], wide = 10, high = 12, paint = "brown", rim = "white"}
 roof = {along = "deep", high = 8, laid = "tiles"}
