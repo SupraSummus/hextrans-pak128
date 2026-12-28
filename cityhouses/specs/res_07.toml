@@ -386,10 +386,10 @@ glass = [65, 32, 18]
 at = [0, -6]
 wide = 44
 deep = 36
-storey = 15.3
+storey = 15.5
 windows = {right = [14], left = [22], back = [12, 30], wide = 8, low = 3, high = 13, arch = true}
 door = {front = 1, wide = 7, paint = "glass", arch = true}
-ledge = {paint = "trim", low = 12.3}
+ledge = {paint = "trim", low = 12.5}
 deck = "deck"
 parapet = {paint = "wall", high = 1}
 
@@ -542,7 +542,7 @@ at = [-1.5, -15]
 wide = 59
 deep = 26
 storeys = 2
-storey = 13.8
+storey = 14
 plinth = 2
 high = 22
 windows = {sides = [5], wide = 2, low = 2, high = 8, rim = "rim"}

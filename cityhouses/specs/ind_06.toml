@@ -240,7 +240,7 @@ fence = {high = 8, apart = 8, paint = "fence"}
 
 [IND_06_08.paints]
 cobbles = [120, 120, 112]
-fence = [95, 95, 90]
+fence = "wall"
 orange = [180, 105, 20]
 pipe = [70, 70, 56]
 wall = [100, 100, 90]
@@ -755,8 +755,8 @@ dark_black = [30, 45, 50]
 [IND_06_30.turned]
 at = [-5, -5]
 profile = [
-    [58.9, 0], [60.2, 3], [60.2, 4.5], [57.6, 8], [55, 15], [46.1, 26], [39.7, 38], [35.8, 45],
-    [33.3, 59], [38.4, 75], [38.4, 76.5], [37.1, 77],
+    [59, 0], [60, 3], [60, 4.5], [57.5, 8], [55, 15], [46, 26], [39.5, 38], [36, 45],
+    [33.5, 59], [38.5, 75], [38.5, 76.5], [37, 77],
 ]
 paints = [
     "navy", "red", "slabs", "pale_grey", "wall_grey", "steel", "moss", "slate", "dark_slate",
@@ -847,13 +847,13 @@ like = "IND_06_31"
 
 [IND_06_32.paints]
 wall = [120, 55, 10]
-burnt = [120, 55, 15]
+burnt = "wall"
 front = [150, 70, 15]
-burnt_front = [120, 55, 15]
+burnt_front = "wall"
 
 [IND_06_33]
 like = "IND_06_53"
-paints = {wall = [0, 100, 10], burnt = [0, 100, 10]}
+paints = {wall = [0, 100, 10], burnt = "wall"}
 pole = false
 board = false
 sign = false
@@ -866,7 +866,7 @@ annex = {at = [26, 10], deep = 24}
 
 [IND_06_34]
 like = "IND_06_33"
-paints = {wall = [130, 65, 10], burnt = [130, 65, 5]}
+paints = {wall = [130, 65, 10]}
 
 [IND_06_35]
 like = "IND_06_31"
@@ -1070,7 +1070,7 @@ at = [-18, -9]
 wide = 23
 deep = 42
 storeys = 8
-storey = 16.6
+storey = 16.5
 deck = "deck"
 windows.front = [4, 16]
 windows.left = 3
@@ -1105,7 +1105,7 @@ cypress = {at = [-14, 14], high = 24, wide = 5}
 
 [IND_06_56.house]
 storeys = 7
-storey = 17.9
+storey = 18
 high = 129
 windows = {rim = false, wide = 6, right = 1}
 windows_upper = {rim = false, wide = 6}

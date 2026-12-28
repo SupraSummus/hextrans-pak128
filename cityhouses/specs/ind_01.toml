@@ -95,12 +95,12 @@ at = [-7, 2]
 wide = 41
 deep = 59
 storeys = 4
-storey = 5.2
+storey = 5
 windows = {faces = [11, 29], wide = 5, low = 3, high = 8, rim = "wall", floors = [1]}
 door_barn = {right = [20], left = [39], wide = 14, high = 15, paint = "iron", rim = "black"}
 door = {right = [45], left = [14], high = 15, paint = "brown"}
 roof = {along = "deep", high = 10}
-stripe = {low = 2.6, high = 5.2, paint = "dark"}
+stripe = {low = 2.5, high = 5, paint = "dark"}
 
 [IND_01_13]
 ground = "grass"
@@ -194,7 +194,6 @@ shaft = {kind = "beam", at = [17, -9], wide = 8, deep = 3, foot = 41, high = 4, 
 sail = {kind = "beam", at = [20, -9], wide = 1, deep = 1.5, foot = 2, high = 84, paint = "timber"}
 
 [IND_01_16.paints]
-wall = [220, 215, 200]
 roof = [115, 105, 80]
 timber = [45, 25, 20]
 brick = [120, 66, 45]
@@ -281,7 +280,7 @@ at = [-9, -15]
 wide = 30
 deep = 22
 storeys = 2
-storey = 19.1
+storey = 19
 plinth = 13
 high = 50
 door = {right = 1, wide = 7, low = -13, high = 0, paint = "brown"}
@@ -382,7 +381,7 @@ on = "house"
 
 [IND_01_36.turned]
 at = [-19, 25]
-profile = [[25.6, 0], [21.8, 7], [15.4, 12.5], [6.4, 16.5], [0.3, 17.5]]
+profile = [[25.5, 0], [22, 7], [15.5, 12.5], [6.5, 16.5], [0.3, 17.5]]
 paint = "roof"
 
 [IND_01_37]

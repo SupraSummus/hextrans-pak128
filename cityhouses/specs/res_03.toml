@@ -48,7 +48,6 @@ wall = [75, 80, 100]
 frame = [150, 140, 60]
 roof = [172, 98, 78]
 attic = [155, 105, 75]
-soot = [60, 40, 45]
 glass = "lilac"
 
 [RES_03_09.house]
@@ -286,7 +285,7 @@ at = [-2, -1]
 wide = 56
 deep = 30
 storeys = 2
-storey = 16.6
+storey = 16.5
 plinth = 3
 high = 31
 windows = {front = [8, 17, 28, 39, 48], low = 14, high = 22, floors = "ground"}
@@ -380,7 +379,7 @@ at = [3, 5]
 wide = 58
 deep = 22
 storeys = 2
-storey = 14.8
+storey = 15
 plinth = 3
 door = {front = [18], paint = "black", wide = 5}
 windows.front = [22, 53]
@@ -497,7 +496,7 @@ lamps = {at = [[-12, 26], [0, 26]], high = 10}
 wall = [205, 218, 215]
 roof = [150, 160, 145]
 post = [165, 75, 45]
-trim = [165, 78, 48]
+trim = "post"
 helmet = [70, 75, 95]
 porch = [135, 106, 108]
 

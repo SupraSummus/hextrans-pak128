@@ -12,7 +12,7 @@ views = 2
 path = {at = [-9, -4], wide = 46, deep = 54}
 path_right = {at = [23, -16], wide = 18, deep = 32}
 gate = {kind = "porch", at = [-9, 22], wide = 11, deep = 3, high = 16, posts = 2, paint = "wall"}
-boulder = {at = [4, 12], wide = 4, deep = 3.6, high = 3.4, paint = "clay", top = "clay"}
+boulder = {at = [4, 12], wide = 4, deep = 3.5, high = 3.5, paint = "clay", top = "clay"}
 mast = {kind = "post", at = [-18, -20], wide = 1.2, foot = 38, high = 17, paint = "asphalt"}
 chimney = {kind = "block", at = [18, -29], wide = 4, high = 40, paint = "wall"}
 
@@ -80,8 +80,8 @@ apart = 3
 paint = "iron"
 
 [RES_14_15.wing]
-at = [-12.2, -5]
-wide = 13.6
+at = [-12, -5]
+wide = 13.5
 deep = 46
 high = 23
 windows = {right = [8], left = 3, wide = 9, low = 12, high = 18, rim = "iron", panes = 3, posts = "frame"}

@@ -309,7 +309,7 @@ at = [-7, -8.5]
 wide = 46
 deep = 45
 high = 138
-grid = {paint = "joint", wide = 9, high = 16.4}
+grid = {paint = "joint", wide = 9, high = 16.5}
 roof.kind = "hip"
 roof.slope = [[4, 14], [8, 26], [12, 34], [16, 41], [19.5, 44], [22.5, 46]]
 roof.eaves = 0
@@ -331,7 +331,7 @@ at = [-4, 0]
 wide = 44
 deep = 56
 high = 179
-grid = {paint = "bright", wide = 11, high = 10.8}
+grid = {paint = "bright", wide = 11, high = 11}
 corners = {wide = 1, paint = "bright"}
 roof = {kind = "mansard", high = 8, eaves = 0}
 
@@ -353,7 +353,7 @@ wide = 10
 deep = 45
 high = 150
 stripe = {paint = "wall", low = 0}
-grid = {paint = "blue", wide = 11, high = 10.8}
+grid = {paint = "blue", wide = 11, high = 11}
 pilasters = {faces = 1, wide = 9, paint = "blue"}
 roof = {kind = "mansard", high = 10, eaves = 0}
 

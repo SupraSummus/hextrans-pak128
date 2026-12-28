@@ -348,7 +348,7 @@ paint = "black"
 
 [COM_07_13.board_sign]
 kind = "panel"
-at = [-6, 5.7]
+at = [-6, 5.5]
 wide = 23
 deep = 0.6
 foot = 30
@@ -402,7 +402,7 @@ paint = "white"
 
 [COM_07_14.board_field]
 kind = "panel"
-at = [-18, 22.8]
+at = [-18, 23]
 wide = 12
 deep = 0.6
 foot = 26
@@ -554,7 +554,7 @@ grid = {wide = 6, high = 8, paint = "black"}
 ground = "cobbles"
 path = {at = [0, 24], deep = 10, paint = "mud"}
 gate = {kind = "block", at = [0, 13], wide = 10, deep = 4, high = 16, paint = "frame"}
-gate_door = {kind = "panel", at = [0, 15.2], wide = 6, deep = 0.6, high = 11, paint = "red"}
+gate_door = {kind = "panel", at = [0, 15], wide = 6, deep = 0.6, high = 11, paint = "red"}
 lamps = {at = [[-24, 24], [30, 24]], high = 14}
 wing = {like = "house", at = [-18, -2], wide = 22, roof = {high = 22}, chimney = false}
 

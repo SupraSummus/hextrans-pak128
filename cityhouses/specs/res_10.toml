@@ -349,7 +349,7 @@ rounded = {"front left" = 9, "front right" = 9, "back right" = 9, "back left" = 
 at = [0, -4]
 wide = 62
 deep = 57
-storey = 15.6
+storey = 15.5
 windows.front = [5, 13, 30, 38]
 windows.right = [3, 12, 21, 30, 37]
 windows.left = [3, 12, 21, 30, 37]

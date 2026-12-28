@@ -387,7 +387,7 @@ frame = [215, 210, 220]
 roof = [112, 109, 120]
 pale_grey = [145, 140, 110]
 slate = [85, 80, 95]
-dark_steel = [110, 105, 125]
+dark_steel = "roof"
 grass = [110, 160, 60]
 glass = [115, 115, 140]
 
@@ -450,7 +450,6 @@ house = {at = [-14.5, -7], wide = 31, deep = 38, high = 39, windows = {curtain =
 house_right = {at = [13, -10], wide = 34, deep = 36, high = 34}
 
 [RES_00_17.paints]
-wall = [220, 212, 205]
 roof = [165, 40, 20]
 navy = [110, 110, 20]
 glass = "blue_glass"
@@ -785,7 +784,7 @@ at = [-4, 1]
 wide = 40
 deep = 58
 storeys = 4
-storey = 14.6
+storey = 14.5
 stripe = {paint = "cellar", low = 0, high = 14, floors = "ground"}
 stripe_joint = {paint = "brown", low = 0, high = 1, floors = "upper"}
 gable = {paint = "attic"}

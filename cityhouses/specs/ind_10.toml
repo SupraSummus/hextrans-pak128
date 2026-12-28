@@ -181,7 +181,7 @@ glass = "black"
 
 [IND_10_10.doors_white]
 kind = "beam"
-at = [[-22, 27.2], [2, 27.2]]
+at = [[-22, 27], [2, 27]]
 wide = 9
 deep = 0.8
 high = 14
@@ -196,7 +196,7 @@ paint = "green"
 
 [IND_10_10.doors_red]
 kind = "beam"
-at = [[-22, 27.2], [2, 27.2]]
+at = [[-22, 27], [2, 27]]
 wide = 9
 deep = 1.2
 foot = [2, 6, 10]
@@ -318,7 +318,7 @@ door = [185, 105, 15]
 roof = [190, 190, 190]
 crate = [170, 90, 15]
 yellow = [235, 225, 50]
-slabs = [195, 190, 190]
+slabs = "roof"
 
 [IND_10_16.house]
 at = [-20, -5]

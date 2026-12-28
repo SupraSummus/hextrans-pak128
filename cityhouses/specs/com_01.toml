@@ -225,7 +225,6 @@ roof = [155, 160, 165]
 trim = [180, 110, 60]
 asphalt = [160, 160, 150]
 glass = [100, 105, 110]
-wall = [218, 214, 204]
 
 [COM_01_18.wing]
 at = [-1, -2]
@@ -373,13 +372,12 @@ paint = "sky"
 ground = "cobbles"
 panel = {at = [10, 27], wide = 26, deep = 2, foot = 76, high = 26, paint = "black"}
 panel_sky = {at = [10, 28], wide = 24, deep = 0.5, foot = 78, high = 22, paint = "sky"}
-panel_azure = {at = [10, 28.4], wide = 20, deep = 0.3, foot = 80, high = 18, paint = "azure"}
+panel_azure = {at = [10, 28.5], wide = 20, deep = 0.3, foot = 80, high = 18, paint = "azure"}
 panel_right = {at = [26, 6], wide = 1, deep = 38, foot = 76, high = 26, paint = "black"}
 panel_white = {at = [27, 6], wide = 1.5, deep = 36, foot = 77, high = 24, paint = "white"}
 panel_car = {at = [28, 6], wide = 0.5, deep = 26, foot = 81, high = 7, paint = "green"}
 
 [COM_01_23.paints]
-wall = [220, 215, 205]
 cream = [240, 250, 200]
 tan = [245, 225, 165]
 azure = [130, 160, 250]
@@ -393,7 +391,7 @@ sky = [225, 225, 255]
 [COM_01_23.sign_ring]
 side = "front"
 text = "00"
-at = [10, 28.6]
+at = [10, 28.5]
 low = 84
 wide = 14
 high = 9

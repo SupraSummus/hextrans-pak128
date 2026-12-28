@@ -23,7 +23,7 @@ olive = [85, 80, 30]
 at = [-10, -6]
 wide = 24
 storeys = 2
-storey = 14.8
+storey = 15
 plinth = 4
 high = 30
 roof = {along = "deep", high = 17, trim = "dark_rust"}
