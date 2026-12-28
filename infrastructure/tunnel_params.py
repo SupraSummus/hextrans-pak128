@@ -126,8 +126,11 @@ class TunnelParams:
     parapet: vd.Parapet | None = None
     # Whether a panel is sunk in each spandrel and two in each side.
     panels: bool = False
-    # A name plate over the opening.
+    # A name plate over the opening, and a fan over either haunch of it.
     plate: bool = False
+    fans: bool = False
+    # What the opening is lined with, if not with the wall's own stone.
+    lining: Stone | None = None
     # How far the head wall leans back for its height; it stands at
     # `face_out` with its foot.
     lean: float = 0.0
@@ -254,7 +257,8 @@ RAIL_200_TUNNEL = TunnelParams(
 )
 
 # rail_240 — concrete box.
-# rail_280, rail_320 and rail_400 share its geometry and its pale concrete.
+# rail_280, rail_320 and rail_400 share its geometry and its pale concrete,
+# and are aired.
 RAIL_240_TUNNEL = TunnelParams(
     name="rail_240_tunnel",
     way=rail.RailCrossSection(rail.RAIL_240),
@@ -265,15 +269,15 @@ RAIL_240_TUNNEL = TunnelParams(
 )
 
 RAIL_280_TUNNEL = replace(
-    RAIL_240_TUNNEL, name="rail_280_tunnel",
+    RAIL_240_TUNNEL, name="rail_280_tunnel", fans=True,
     way=rail.RailCrossSection(rail.RAIL_280))
 
 RAIL_320_TUNNEL = replace(
-    RAIL_240_TUNNEL, name="rail_320_tunnel",
+    RAIL_280_TUNNEL, name="rail_320_tunnel",
     way=rail.RailCrossSection(rail.RAIL_320))
 
 RAIL_400_TUNNEL = replace(
-    RAIL_240_TUNNEL, name="rail_400_tunnel",
+    RAIL_280_TUNNEL, name="rail_400_tunnel",
     way=rail.RailCrossSection(rail.RAIL_400))
 
 # highway_130 — concrete tube across the whole tile edge.
@@ -324,7 +328,7 @@ ROAD_090_TUNNEL = TunnelParams(
 ROAD_070_TUNNEL = TunnelParams(
     name="road_070_tunnel",
     way=road.RoadSurface(road.ROAD_070.no_passing()),
-    stone=GREY_CONCRETE,
+    stone=GREY_CONCRETE, lining=BRICK,
     face_half_w=0.44, opening_half_w=0.34,
     face_top_z=0.4, opening_top_z=0.34,
     coping=SANDSTONE, roof=ROOF_SLATE, plate=True,
@@ -400,6 +404,7 @@ DARK_WITHIN = 0.8    # the daylight ends this far behind the opening
 DUSK_WITHIN = 0.4    # and most of it on the walls so far
 CURVE_PIECES = 48    # a multiple of 4, so a box has its corners
 GROUND_REACH = 2.0   # the ground drawn past the tile, enough to hide all
+FAN_R = 0.08
 LAMPS = 0.35         # the light in a road tunnel, a share of the sun's
 LIFT = 2e-4          # keeps a surface clear of the one it lies on
 
@@ -614,11 +619,13 @@ class _Builder:
         low = min(p.opening_top_z, self.roof_z - 0.02, self.ramp.top - 0.02)
         end = _curve(p.opening_half_w, low, oval=p.tube)
         lamps = Material(glow=LAMPS) if p.lamps else None
+        wall = vd.scaled(p.lining.coat(self.frame), WALL_GAIN) if p.lining \
+            else self.wall
         self.strip(set_back(opening), at(dark, end),
-                   self.reveal(self.wall if p.lamps
-                               else self.dusky(self.wall)), "back", lamps)
+                   self.reveal(wall if p.lamps else self.dusky(wall)),
+                   "back", lamps)
         self.strip(at(dark, end), at(dark, [(x, 0.0) for x, _ in end]),
-                   vd.scaled(self.wall, 0.45) if p.lamps
+                   vd.scaled(wall, 0.45) if p.lamps
                    else _speckle((0, 0, 0), 0), "back", lamps)
         if p.tube:
             # It ends where only the hill is as high.
@@ -703,6 +710,21 @@ class _Builder:
                                                    < 0.02)
             return everywhere(np.where(ink[:, None], INK, PLATE) * WALL_GAIN)
         self.block(-0.12, 0.12, y - 0.012, y, z, z + 0.072, shader, "front")
+
+    def add_fans(self) -> None:
+        """Round, black but for the hub, in a pale casing."""
+        z = self.lintel - FAN_R
+        for x in (-self.p.opening_half_w, self.p.opening_half_w):
+            def shader(wx, wy, sx, sy, wz, x=x):
+                r = np.hypot(wx - x, wz - z) / FAN_R
+                rgb = np.where(((r < 0.25) | (r > 0.75))[:, None],
+                               shade(self.p.stone.colour, 0.7), (25, 25, 28))
+                return rgb * WALL_GAIN, r < 1
+            y = self.recess(z) + 0.012
+            self.model.add_quad(
+                [(x + a * FAN_R, y, z + b * FAN_R) for a, b in
+                 ((-1, 1), (1, 1), (1, -1), (-1, -1))],
+                (0, 0, 0), "front", shader=shader)
 
     def add_posts(self) -> None:
         """A striped post on either side of a tube's mouth."""
@@ -848,6 +870,8 @@ class _Builder:
             self.add_posts()
         if self.p.plate:
             self.add_plate()
+        if self.p.fans:
+            self.add_fans()
         if winter:
             self.model = self.snowed()
         self.darken()
