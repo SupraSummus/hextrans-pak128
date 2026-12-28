@@ -419,6 +419,8 @@ pipe_over = {like = "pipe", at = [7, -7], foot = 17, ends = [[29, -7, 17], [30, 
 derrick = {kind = "mast", at = [23, -21], wide = 5, high = 26, apart = 6, braced = true, paint = "iron"}
 crates = {kind = "block", at = [21, 15], wide = 5, deep = 18, high = 6, laid = "boards", paint = "crate"}
 slab = {at = [21, 15], wide = 6, deep = 20, foot = 7, high = 1, paint = "slabs"}
+goods = {like = "crates", at = [21, 13], wide = 5.4, deep = 10, foot = 2, high = 4, paint = "wall"}
+flowers = {at = [24, 15], wide = 1.5, deep = 17, foot = 3, high = 3, blooms = ["red", "cream", "crate"]}
 
 [IND_06_12.paints]
 wall = [145, 112, 85]
@@ -445,6 +447,7 @@ tank = {at = [-15, 4], foot = 4, wide = 11, long = 11, paint = "red"}
 tank_left = {like = "tank", at = [-24, 9], wide = 8, long = 6, paint = "steel"}
 walk = {at = [[-24, -25], [-13, -26]], foot = 25, wide = 7, paint = "teal"}
 wall = {sides = ["front", "left", "back"], high = 8, laid = "bricks", paint = "moss"}
+porch = {at = [31.5, -4], wide = 3, deep = 7, high = 11, posts = 2, paint = "roof_beam", deck = "roof_beam"}
 
 [IND_06_13.paints]
 wall = [60, 66, 28]
@@ -459,6 +462,7 @@ red = [180, 50, 55]
 yellow = [225, 205, 60]
 dark = [25, 30, 12]
 steel = [120, 120, 125]
+roof_beam = [95, 62, 42]
 
 [IND_06_13.house]
 at = [18, -6]

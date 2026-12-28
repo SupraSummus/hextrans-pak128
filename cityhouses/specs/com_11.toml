@@ -14,27 +14,39 @@ vents = {at = [[-20, -14], [-7, -14], [7, -14], [20, -14], [-20, 16], [-7, 16], 
 
 [COM_11_15]
 ground = "cobbles"
-block_back = {at = [-2, -13], wide = 4, foot = 56, high = 10, paint = "pale_grey"}
-step = {at = [[-26, 26], [-7, 26]], wide = 6, deep = 3, high = 4, paint = "wood"}
 fir = {at = [4, -29.5], high = 50}
-palings = {at = [[30, 26]], ends = [[30, -10]], high = 6, paint = "felt"}
+palings = {at = [[30, 26]], ends = [[30, -28]], high = 7, paint = "felt"}
+stove = {kind = "block", at = [-21, -5], wide = 5, foot = 44, high = 13, paint = "pale_grey"}
+tables = {kind = "slab", at = [[-22, 29], [-14.5, 29], [-6, 29], [1.5, 29]], wide = 6, deep = 4, foot = 3, high = 1, paint = "wood"}
+table_legs = {kind = "post", at = [[-24, 29], [-20, 29], [-16.5, 29], [-12.5, 29], [-8, 29], [-4, 29], [-0.5, 29], [3.5, 29]], wide = 0.8, high = 3, paint = "wood"}
+flowers = {at = [[-22, 29], [1.5, 29]], wide = 6, deep = 4, foot = 4, high = 2, paint = "carrot", blooms = ["yellow_bloom", "wood", "carrot"]}
+flowers_green = {at = [-14.5, 29], wide = 6, deep = 4, foot = 4, high = 2, blooms = ["herbs", "leaves", "herbs"]}
+flowers_red = {at = [-6, 29], wide = 6, deep = 4, foot = 4, high = 2, paint = "beet", blooms = ["beet", "carrot", "wood"]}
+baskets = {kind = "silo", at = [[18, 17], [18, 9]], wide = 5, high = 7, paint = "basket", bands = 3}
 
 [COM_11_15.paints]
 cream = [225, 215, 200]
 pale_grey = [135, 130, 130]
-moss = [70, 60, 55]
-wall = [145, 150, 145]
-felt = [70, 105, 95]
+moss = [112, 90, 74]
+wall = [168, 172, 170]
+felt = [45, 75, 68]
 roof = [135, 128, 112]
 dark_moss = [50, 60, 60]
+cobbles = [132, 132, 140]
+carrot = [225, 125, 50]
+beet = [140, 60, 50]
+basket = [150, 120, 60]
+blue = [40, 120, 170]
+red = [190, 60, 30]
+straw = [190, 172, 125]
 
 [COM_11_15.house]
 at = [-8.5, -6]
 wide = 29
 deep = 36
 high = 38
-windows = {faces = [9, 20], wide = 6, low = 31, high = 43, panes = 2, rim = "wood", arch = true}
-windows_square = {right = 1, left = [10], wide = 5, low = 12, high = 22, rim = "felt"}
+windows = {faces = [9, 20], wide = 6, low = 32, high = 43, panes = 2, rim = "wood", posts = "straw", arch = true}
+windows_square = {right = [9, 15], left = [10], wide = 3, low = 22, high = 26, rim = "felt"}
 door = {right = [2, 14, 29], left = [0, 15, 28], paint = "felt", wide = 1, high = 41}
 roof = {along = "deep", slope = [[6, 12], [17, 18]], trim = "felt"}
 
@@ -51,9 +63,9 @@ at = [-7, 12]
 wide = 44
 deep = 16
 high = 16
-windows = {front = [6, 14, 22, 30], back = 4, wide = 6, high = 12, rim = "wood", arch = true}
+windows = {front = [6, 14, 22, 30], back = 4, wide = 6, low = 4, high = 12, rim = "cream", arch = true}
 door = {faces = [40], paint = "glass", wide = 5}
-door_wood = {right = [8, 14], left = [0, 8], wide = 5, high = 8}
+door_wood = {left = [0, 8], wide = 5, high = 8}
 roof = {kind = "shed", side = "front", slope = [[9, 10]]}
 
 [COM_11_15.annex]
@@ -63,16 +75,44 @@ deep = 15
 high = 16
 paint = "moss"
 roof = {along = "deep", high = 2, paint = "dark_moss"}
+door = {front = 1, wide = 9, high = 11, paint = "soot", deep = 4, reveal = "dark_moss", sill = "asphalt"}
+door_blue = {front = [10], wide = 4, high = 4, paint = "blue"}
 
 [COM_11_15.sign]
 side = "front"
 text = "VEG"
-at = [4.5, 26]
-low = 20
-wide = 22
+at = [6, 26.6]
+low = 21
+wide = 14
 high = 7
-paint = "wood"
-board = "cream"
+paint = "red"
+
+[COM_11_15.board]
+kind = "panel"
+at = [6, 25.8]
+wide = 27
+deep = 0.8
+foot = 19
+high = 9
+paint = "cream"
+
+[COM_11_15.board_ends]
+kind = "panel"
+at = [-4, 26.3]
+wide = 5
+deep = 0.4
+foot = 20
+high = 7
+paint = "herbs"
+
+[COM_11_15.board_orange]
+kind = "panel"
+at = [16.5, 26.3]
+wide = 5
+deep = 0.4
+foot = 20
+high = 5
+paint = "carrot"
 
 [COM_11_29]
 like = "COM_05_23"

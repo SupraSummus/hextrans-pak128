@@ -68,7 +68,7 @@ apart = 2
 [IND_07_03]
 ground = "earth"
 skip_back = {kind = "block", at = [15, -15], wide = 25, deep = 10, high = 9, paint = "orange"}
-digger = {kind = "tractor", at = [-3, 16], high = 7, paint = "yellow", cab = "dark"}
+digger = {kind = "tractor", at = [-3, 16], long = 14, paint = "yellow", cab = "dark", facing = "right"}
 digger_back = {like = "digger", at = [-22, -15]}
 
 [IND_07_03.paints]

@@ -462,7 +462,7 @@ crane.wide = 4
 crane.hook = 8
 boulder = {at = [-22, 24.5], high = 10, paint = "wall", wide = 11, deep = 11, top = "pale_grey"}
 boulder_front = {at = [-14, 25], high = 8, paint = "wall", wide = 7, deep = 7, top = "pale_grey"}
-tractor = {at = [8, 24], high = 9, paint = "olive", cab = "olive"}
+tractor = {at = [8, 24], paint = "olive", cab = "olive", facing = "right"}
 shovel = {kind = "block", at = [19, 24], wide = 5, deep = 10, high = 5, paint = "iron"}
 
 [RES_06_15.paints]

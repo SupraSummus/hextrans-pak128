@@ -260,7 +260,7 @@ step = {at = [19, -15], wide = 18, high = 6, paint = "wall_black"}
 slab = {at = [15, 21], wide = 14, deep = 9, foot = 18, high = 1, paint = "tin"}
 panel_right = {at = [27, -2], wide = 1, deep = 14, high = 13, paint = "wall"}
 tree = {at = [-28, 20], high = 34, wide = 28, paint = "lime"}
-tractor = {at = [14, 23], high = 12, paint = "wine", cab = "iron"}
+tractor = {at = [14, 23], long = 22, paint = "wine", cab = "iron", facing = "right"}
 tank = {at = [-1.5, 29.5], foot = 3, facing = "right", paint = "pale_grey", wide = 9, long = 20}
 
 [IND_01_29.paints]

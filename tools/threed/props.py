@@ -428,7 +428,8 @@ def motorcar(model, fr: Frame, s, p, colour, *, a=0.0, kind="saloon",
 @kept_clear
 def tractor(model, fr: Frame, s, p, colour, hub, *, a=0.0, cab=True):
     """A farm tractor as pak128 draws them, larger than its cars; the
-    bonnet points `a` degrees from `s`."""
+    bonnet points `a` degrees from `s`.  The roof of its `cab` may have a
+    colour of its own."""
     f = along(fr, s, p, a)
     for side in (-1, 1):
         wheel(model, f, -0.1, side * 0.075, 0.06, hub)
@@ -446,7 +447,8 @@ def tractor(model, fr: Frame, s, p, colour, hub, *, a=0.0, cab=True):
             for q in (-0.047, 0.047):
                 add_beam(model, f.world(ds, q, 0.1), f.world(ds, q, 0.185),
                          0.012, TYRE)
-        add_block(model, f, -0.15, -0.025, -0.058, 0.058, 0.185, 0.205, colour)
+        add_block(model, f, -0.15, -0.025, -0.058, 0.058, 0.185, 0.205,
+                  colour if cab is True else cab)
     else:
         add_block(model, f, -0.13, -0.08, -0.03, 0.03, 0.1, 0.14, TYRE)
         add_beam(model, f.world(-0.045, 0, 0.11), f.world(-0.065, 0, 0.15),
