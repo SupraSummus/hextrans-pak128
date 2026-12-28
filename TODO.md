@@ -76,12 +76,15 @@ Next move: panels and garlands under the sills,
 once a third house or a landmark needs them too.
 
 **Some landmarks still paint their walls by hand.**
-Those of `hex_landmarks/landscape.py` draw their houses
-with the words of the city (`tools/threed/words.py`),
-the churches and most town halls with shaders and plates of their own.
+`CHURCH_06`, `ST_PETER`, `rmax_mosque`, `Russian_Cathedral`,
+`Secession_Chapel`, `CHURCH_04` and `CHURCH_05`
+have domes, tracery and rounded roofs, for which
+the words of the city (`tools/threed/words.py`) have no name,
+and the five town halls `01_CITY` to `05_CITY` are built of parts
+that they share already (`hex_townhalls/parts.py`).
 They read well, so a move is for the code's sake and not for the picture's.
-Next move: when one of them is changed anyway,
-build its walls with `words.built`,
+Next move: move one when a new word would serve two of them,
+such as a dome on its drum,
 and drop from `plot.py` and `sights.py` what nothing calls then.
 
 **The thin parts of the houses have thirty thicknesses.**
