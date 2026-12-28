@@ -46,7 +46,7 @@ from .laid import (
     PX, UP, blocks, boards, bricks, cobbles, flags, gravel, smooth)
 from .plot import BLOOMS, COBBLE, PLOT, wall_sign
 from .props import fir, motorcar, palm, text_width
-from .render import Model
+from .render import LIT, Model
 from .sights import parasol
 from .snow import SNOW, drift, kept_clear
 from .solids import Frame, add_block
@@ -395,9 +395,10 @@ WALLS = {"front": "s", "back": "back s", "right": "back p", "left": "p"}
 
 
 def sign(plot: Plot, kind, *, at, side, text, low, high, wide, paint,
-         board=None, down=False):
+         board=None, down=False, lit=False):
     """The `text`, on a wall that faces a `side` or on a `board`, its middle
-    `at` and its foot `low`; or written `down`."""
+    `at` and its foot `low`; or written `down`.  A `lit` one is as bright on a
+    wall in the shade."""
     s, p, low, high = at[1] * PX, at[0] * PX, low * UP, high * UP
     wall, mid = (s, p) if side in ROWS["faces"] else (p, s)
     if down:
@@ -413,7 +414,7 @@ def sign(plot: Plot, kind, *, at, side, text, low, high, wide, paint,
         wall_sign(plot.model, plot.fr, line, WALLS[side], wall, mid,
                   low + high * i, dot=dot, ink=plot.paint(paint),
                   board=board and plot.paint(board), off=0.012, pad=1,
-                  tall=tall)
+                  tall=tall, material=LIT if lit else None)
 
 
 # --- Of bodies ---------------------------------------------------------------

@@ -913,6 +913,7 @@ low = 35
 wide = 40
 high = 11
 paint = "teal"
+lit = true
 
 [RES_06_31]
 like = "RES_05_22"
