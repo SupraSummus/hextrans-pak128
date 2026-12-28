@@ -65,6 +65,22 @@ are a third longer than pak128's.
 Each needs a word of `cityhouses/named.py` that no other house would use.
 Next move: add one when a second building asks for it.
 
+**The dark foot of a road stop's kerb is a pixel too tall.**
+pak128's platform is as high as ours but shows two dark pixels below its edge,
+ours three.
+A lower platform takes everything on it out of place,
+and a pale upper half on the kerb was further from the drawing, not nearer.
+Next move: see in a game whether the lowest pixel belongs to the road,
+and let the kerb begin above it if so.
+
+**A way on a slope shows the sun less than the ground beside it.**
+pak128 draws a road that climbs from 0.83 to 1.32 as light as a level one,
+by the side it faces, and the ramps of its bridges alike.
+Ours go from 0.91 to 1.05, while the ground under them (`face_brightness`)
+goes from 0.83 to 1.10.
+Next move: light what `way_topology.lay_slope` lays, and the ramps of bridges,
+as the ground of that slope, and look at it in a game beside the ground.
+
 **Three names blur where their wall runs steeply across the screen.**
 In those layouts a dot of SIMUTRANS on the hut of `HQ2` and `HQ3`,
 of Swift on `meat_packing_plant` and of SERVICE on `car_dealer`
