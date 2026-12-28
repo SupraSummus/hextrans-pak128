@@ -698,6 +698,7 @@ storey = 16
 plinth = 1
 high = 26
 windows.front = [12, 35, 43]
+windows.sill = "navy"
 windows.back = [11, 34, 42]
 windows.wide = 6
 windows.low = 6
@@ -715,12 +716,6 @@ windows_square.paint = "grey"
 windows_square.rim = "grey"
 windows_square.reveal = "black"
 roof = {slope = [[14.5, 8]]}
-windows_low.faces = [12, 35, 43]
-windows_low.wide = 6
-windows_low.low = 5
-windows_low.high = 7
-windows_low.paint = "navy"
-windows_low.floors = "ground"
 
 [RES_05_22.house]
 at = [2, -6]
@@ -731,14 +726,7 @@ storeys = 2
 storey = 15
 plinth = 16
 paint = "pale_grey"
-windows = {front = [40], back = [12, 26, 40], sides = 2, wide = 6, low = 1, high = 8, reveal = "brown"}
-windows_back.front = [40]
-windows_back.back = [12, 26, 40]
-windows_back.sides = 2
-windows_back.wide = 6
-windows_back.low = 0
-windows_back.high = 2
-windows_back.paint = "navy"
+windows = {front = [40], back = [12, 26, 40], sides = 2, wide = 6, low = 1, high = 8, reveal = "brown", sill = "navy"}
 roof = {high = 12, eaves = 3, paint = "dark_black"}
 gable = {paint = "wall"}
 
@@ -751,8 +739,7 @@ storeys = 2
 storey = 15
 plinth = 7
 paint = "pale_grey"
-windows = {faces = 2, sides = 1, wide = 6, low = 8, high = 14, reveal = "brown"}
-windows_square = {faces = 2, sides = 1, wide = 6, high = 6, paint = "navy"}
+windows = {faces = 2, sides = 1, wide = 6, low = 5, high = 13, reveal = "brown", sill = "navy"}
 
 [RES_05_22.head]
 at = [-6, 14.5]
@@ -792,12 +779,13 @@ storey = 18.5
 plinth = 4
 high = 55
 windows.faces = [9, 42]
+windows.sill = "rim"
 windows.wide = 11
 windows.low = 2
 windows.high = 10
 windows.paint = "cream"
 windows.rim = "rim"
-windows.panes = 3
+windows.panes = [3, 1]
 windows.floors = "upper"
 door = {front = [25, 34], wide = 5, paint = "dark_ochre"}
 roof.kind = "hip"
@@ -834,12 +822,13 @@ roof.dormers = {right = [22, 51], wide = 8, high = 8, paint = "blue", left = [12
 roof.windows = {right = [[10.5, 3], [39, 3]], paint = [170, 160, 145], high = 3}
 stripe = {paint = "dark_rust", low = -4, high = 0, floors = "ground"}
 windows.sides = [22, 52]
+windows.sill = "rim"
 windows.wide = 11
 windows.low = 2
 windows.high = 10
 windows.paint = "cream"
 windows.rim = "rim"
-windows.panes = 3
+windows.panes = [3, 1]
 windows.floors = "upper"
 ledge = {paint = "dark_ochre", low = 0, high = 3, floors = "upper"}
 windows_shop.right = [8, 24, 54]
@@ -872,7 +861,7 @@ bush = {at = [[10, -10], [25.5, 13], [26, 22], [-6, 31.5]], high = 7, wide = 8}
 
 [RES_05_27.paints]
 wall = [185, 70, 30]
-rim = [185, 180, 175]
+rim = [225, 222, 218]
 roof = [160, 65, 80]
 khaki = [170, 145, 130]
 glass = [140, 135, 160]
@@ -884,8 +873,8 @@ deep = 56
 storeys = 5
 storey = 14
 high = 62
-windows = {faces = [10, 38], low = 1, high = 11, rim = "rim"}
-windows_square = {faces = 1, sides = [17, 42], wide = 5, low = 1, high = 11, rim = "rim"}
+windows = {faces = [10, 38], low = 1, high = 11, rim = "rim", arch = true, panes = 1}
+windows_square = {faces = 1, sides = [17, 42], wide = 5, low = 1, high = 11, rim = "rim", arch = true, panes = 2}
 door = {right = [42], wide = 7}
 roof = {kind = "hip", high = 29, eaves = 5}
 stripe = {paint = "khaki", low = 0, high = 3, floors = [1, 2, 3]}

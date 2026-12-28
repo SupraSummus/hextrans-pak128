@@ -70,13 +70,13 @@ M and N lose their strokes, and it has no small letters.
 Next move: shorter words there, if anyone minds.
 
 **Some city houses still lack what pak128 drew on several of them.**
-The ventilators on `COM_00_03`, `COM_05_03` and `COM_05_12` are long boxes
-with a row of holes, ours are square.
-The balconies of `COM_06_43` and `COM_06_44` are pale bands before the windows,
-and the windows of `RES_01_34` have a gable over each.
-Flower beds in the open, as on `RES_01_02`, are ragged at the top,
-ours are cut like a hedge.
-Next move: `vent` as long as it is told, then a band of balconies.
+The dormers of `RES_01_34` have pale fronts and framed windows,
+ours a dark hole under a small roof.
+The upper floors of `RES_01_38` and `RES_01_35` are carved from sill to hood,
+ours have a frame and a plain wall between.
+The shop fronts of `COM_06_27`, `RES_06_24` and `RES_05_24` show goods,
+ours one dark pane.
+Next move: a frame round the window of `roof.dormers`.
 
 **The thin parts of the houses have thirty thicknesses.**
 A `post`, `beam` or `panel` in `cityhouses/specs/` is

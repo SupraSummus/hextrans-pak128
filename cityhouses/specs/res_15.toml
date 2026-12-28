@@ -90,6 +90,8 @@ brick = [185, 125, 80]
 pale_grey = [160, 150, 138]
 steel = [115, 130, 115]
 glass = "lilac"
+orange = [190, 130, 90]
+leads = [140, 130, 145]
 
 [RES_15_17.house]
 at = [-1, -6]
@@ -98,8 +100,8 @@ deep = 42
 storeys = 2
 storey = 16
 plinth = 2
-windows = {faces = [5, 33], sides = [7, 35], wide = 5, high = 15, rim = "trim", floors = "top"}
-windows_ground = {faces = [32], sides = [7], wide = 6, high = 13, rim = "trim", floors = "ground"}
+windows = {faces = [5, 33], sides = [7, 35], wide = 5, high = 15, rim = "orange", floors = "top", panes = [2, 4], posts = "leads"}
+windows_ground = {faces = [32], sides = [7], wide = 6, high = 13, rim = "orange", floors = "ground", panes = [2, 3], posts = "leads"}
 roof.kind = "hip"
 roof.slope = [[12, 22]]
 roof.dormers = {front = [3, 33], wide = 5, high = 5, paint = "brick"}
@@ -111,7 +113,7 @@ at = [-5.5, 11.5]
 wide = 15
 deep = 13
 high = 36
-windows = {front = 1, wide = 8, low = 23, high = 33, rim = "trim", panes = 2}
+windows = {front = 1, wide = 8, low = 23, high = 33, rim = "orange", panes = [3, 4], posts = "leads"}
 roof = {along = "deep", high = 10}
 door = {front = 1, low = 9, high = 18, paint = [110, 30, 35]}
 
@@ -120,7 +122,7 @@ at = [15.5, -10.5]
 wide = 13
 deep = 15
 high = 36
-windows = {right = [4], wide = 8, low = 20, high = 29, rim = "trim", panes = 2}
+windows = {right = [4], wide = 8, low = 20, high = 29, rim = "orange", panes = [3, 4], posts = "leads"}
 roof = {high = 10}
 stripe = {paint = "pale_grey", low = 0, high = 6}
 stripe_trim = {paint = "trim", low = 21, high = 22}

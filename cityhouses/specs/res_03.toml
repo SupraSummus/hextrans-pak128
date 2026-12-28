@@ -517,6 +517,7 @@ brown = [135, 75, 20]
 roof = [135, 135, 135]
 orange = [225, 165, 10]
 glass = [20, 25, 40]
+blue = [70, 115, 175]
 
 [RES_03_31.house]
 at = [-6, 5]
@@ -527,13 +528,14 @@ storey = 20
 plinth = 5
 high = 78
 windows.faces = [12, 32]
+windows.curtain = "white"
+windows.sill = "white"
 windows.wide = 6
 windows.low = 2
 windows.high = 10
-windows.rim = "rim"
-windows.panes = 2
+windows.rim = "blue"
 windows.floors = "upper"
-windows_side = {sides = [11], wide = 6, low = 2, high = 9, rim = "rim", panes = 2, floors = "top"}
+windows_side = {sides = [11], wide = 6, low = 2, high = 9, rim = "blue", floors = "top", curtain = "white", sill = "white"}
 door = {front = 1, wide = 16, low = -5, paint = "moss", rim = "brown", panes = 2}
 door_roof = {right = [31], wide = 5, high = 13, paint = "moss", floors = "top"}
 roof = {along = "deep", high = 10}
@@ -548,7 +550,7 @@ storeys = 3
 storey = 19.5
 plinth = 4
 high = 57
-windows = {sides = 1, wide = 6, low = 2, high = 10, rim = "rim", panes = 2}
+windows = {sides = 1, wide = 6, low = 2, high = 10, rim = "blue", curtain = "white", sill = "white"}
 door = {front = 1, paint = "moss"}
 deck = "roof"
 brick = {paint = "joint", share = 0.2}

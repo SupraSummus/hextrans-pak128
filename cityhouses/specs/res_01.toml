@@ -692,7 +692,7 @@ deep = 45
 storeys = 3
 storey = 20
 high = 52
-windows = {sides = 6, wide = 2.5, low = 2, high = 8, paint = "black", rim = "rust"}
+windows = {sides = 6, wide = 2.5, low = 2, high = 8, paint = "black", rim = "rust", sill = "rust"}
 windows_ends = {faces = 2, wide = 3, low = 2, high = 10, rim = "rim", panes = 1}
 roof = {kind = "flat", high = 4, eaves = 2, trim = "cornice"}
 
@@ -717,6 +717,7 @@ dark_black = [0, 65, 5]
 roof = [170, 55, 0]
 khaki = [185, 165, 130]
 silver = [200, 200, 205]
+sill = [195, 180, 150]
 
 [RES_01_28.house]
 at = [1, 1]
@@ -726,6 +727,9 @@ storey = 18
 plinth = 7
 high = 71
 windows.faces = [9, 22, 36]
+windows.sill = "sill"
+windows.panes = 2
+windows.posts = "rim"
 windows.sides = 3
 windows.wide = 5
 windows.low = 2
@@ -755,6 +759,7 @@ base = [175, 105, 80]
 door = [130, 55, 15]
 ledge = [60, 60, 60]
 roof = [180, 65, 80]
+blue = [75, 95, 190]
 
 [RES_01_29.house]
 at = [4, 2]
@@ -762,13 +767,16 @@ wide = 44
 storeys = 4
 storey = 18
 windows.faces = [10, 22, 34]
+windows.arch = true
+windows.floors = "upper"
 windows.sides = [9, 34]
-windows.wide = 6
+windows.wide = 5
 windows.high = 12
 windows.rim = "frame"
-windows.panes = 3
+windows.panes = 2
 windows_stairs.sides = 1
-windows_stairs.wide = 6
+windows_stairs.sill = "blue"
+windows_stairs.wide = 5
 windows_stairs.low = 3
 windows_stairs.high = 17
 windows_stairs.rim = "frame"
@@ -783,6 +791,7 @@ balconies = {faces = 1, wide = 36, high = 4, out = 4, paint = "wall", floor = "w
 flowers = {faces = 1, wide = 36, out = 4.5, low = 4, floors = "upper"}
 flowers_boxes = {sides = [9, 34], wide = 8, low = 2, high = 3, floors = "upper"}
 courses = {paint = [105, 65, 50], high = 14, floors = "ground"}
+windows_ground = {like = "windows", floors = "ground", arch = false, sill = "blue"}
 
 [RES_01_30]
 ground = "cobbles"
@@ -817,6 +826,9 @@ deep = 38
 storeys = 3
 storey = 22
 windows.wide = 5
+windows.sill = "ledge"
+windows.hood = "ledge"
+windows.floors = "upper"
 windows.front = [5, 15, 24, 32]
 windows.back = [43]
 windows.left = [8, 19, 30]
@@ -835,6 +847,7 @@ ledge = {paint = "ledge", floors = "upper"}
 stripe_ledge = {paint = "eaves", low = 2, high = 3, floors = "upper"}
 ledge_eaves = {paint = "eaves", out = 2, low = 19, floors = "top"}
 courses = {paint = [140, 115, 100], low = 5, high = 21, floors = "ground"}
+windows_ground = {like = "windows", floors = "ground", low = 5, wide = 4, sill = false, hood = "stone", gabled = true}
 
 [RES_01_31.wing]
 like = "house"
@@ -843,6 +856,7 @@ wide = 36
 deep = 58
 windows = {right = [12, 20, 29, 39], left = [10], back = 3, front = false}
 roof = {gables = ["back"], dormers = {right = [25], front = false}}
+windows_ground = {right = [12, 20, 29, 39], left = [10], back = 3, front = false}
 
 [RES_01_33]
 ground = "cobbles"
@@ -851,7 +865,7 @@ ground = "cobbles"
 wall = [220, 195, 170]
 frame = [225, 210, 200]
 silver = [180, 180, 195]
-khaki = [190, 160, 130]
+khaki = [160, 125, 100]
 pale_khaki = [175, 145, 130]
 roof = [138, 136, 134]
 pink = [215, 180, 165]
@@ -865,6 +879,9 @@ storeys = 3
 storey = 21
 plinth = 26
 windows.front = 5
+windows.floors = [0, 2]
+windows.posts = "silver"
+windows.sill = "khaki"
 windows.back = [48]
 windows.left = [8, 19, 30]
 windows.high = 14
@@ -872,6 +889,7 @@ windows.rim = "frame"
 windows.panes = 1
 windows.hood = "khaki"
 windows_ground.front = [22, 30, 51]
+windows_ground.hood = "khaki"
 windows_ground.back = [48]
 windows_ground.left = [8, 19, 30]
 windows_ground.low = -18
@@ -897,6 +915,7 @@ stripe_ground = {paint = "pale_khaki", low = -26, high = -23, floors = "ground"}
 stripe_khaki = {paint = "pale_khaki", low = 16, high = 17}
 ledge = {paint = "pale_khaki", low = 19, floors = [0, 1]}
 ledge_top = {paint = "pale_khaki", out = 2, low = 19, floors = "top"}
+windows_gabled = {like = "windows", gabled = true, floors = [1]}
 
 [RES_01_33.wing]
 like = "house"
@@ -908,6 +927,7 @@ windows_ground = {right = [7, 28, 37], left = [10], back = [8, 19, 30]}
 windows_front = {right = [20]}
 windows_wide = {right = [49]}
 roof = {gables = ["back"], dormers = {right = [26, 44], front = false}}
+windows_gabled = {right = 5, left = [10], back = [8, 19, 30]}
 
 [RES_01_34]
 ground = "cobbles"
@@ -920,6 +940,11 @@ brown = [85, 45, 40]
 ledge = [100, 80, 80]
 glass = [35, 30, 45]
 roof = [150, 145, 155]
+bars = [150, 150, 165]
+moulding = [225, 205, 220]
+stone_rim = [185, 130, 105]
+stone_bars = [90, 75, 85]
+pale_ochre = [230, 205, 170]
 
 [RES_01_34.house]
 at = [14.5, 7.5]
@@ -929,8 +954,8 @@ storeys = 4
 storey = 18
 plinth = 14
 high = 87
-windows = {faces = 3, sides = 4, low = 2, high = 11, rim = "wall", hood = "wall", floors = "upper"}
-door = {faces = 3, sides = 4, paint = "glass", high = 13, arch = true}
+windows = {faces = 3, sides = 4, low = 2, high = 11, wide = 4, rim = "moulding", hood = "ledge", panes = 1, posts = "bars", floors = [1, 3]}
+door = {faces = [5], sides = [26], wide = 5, paint = "glass", rim = "stone_rim", low = -8, high = 13, arch = true}
 windows_gable = {right = [10, 20, 31], low = 24, high = 32, floors = "top"}
 windows_attic = {right = 1, low = 38, high = 46, floors = "top"}
 stripe = {paint = "base", low = -14, high = 16, floors = "ground"}
@@ -938,12 +963,14 @@ stripe_base = {paint = "brown", low = -14, high = -9, floors = "ground"}
 ledge = {paint = "ledge", low = 16}
 roof = {high = 30, dormers = {faces = 1, wide = 8, high = 11, paint = "ochre"}}
 courses = {paint = [120, 88, 78], low = -8, high = 16, floors = "ground"}
+windows_gabled = {like = "windows", gabled = true, floors = [2]}
+windows_ground = {faces = [15.5, 26], sides = [5, 15, 36], wide = 6, low = 1, high = 13, rim = "stone_rim", arch = true, panes = [2, 4], posts = "stone_bars", floors = "ground"}
 
 [RES_01_34.house_left]
 like = "house"
 at = [-16.5, 7.5]
 paint = "ochre"
-windows = {rim = "ochre", hood = "ochre"}
+windows = {rim = "pale_ochre"}
 
 [RES_01_35]
 ground = "cobbles"
@@ -963,9 +990,10 @@ storeys = 4
 storey = 22
 high = 91
 windows_bay.faces = 3
+windows_bay.arch = true
 windows_bay.sides = 2
 windows_bay.wide = 11
-windows_bay.low = 13
+windows_bay.low = 11
 windows_bay.high = 19
 windows_bay.paint = "dark"
 windows_bay.floors = "upper"
@@ -977,6 +1005,7 @@ windows.high = 10
 windows.floors = "upper"
 windows.reveal = "black"
 windows_ground.faces = [8, 42]
+windows_ground.arch = true
 windows_ground.sides = 2
 windows_ground.wide = 6
 windows_ground.low = 8
@@ -1041,6 +1070,8 @@ deep = 56
 storeys = 4
 storey = 22.5
 windows.front = [8, 22]
+windows.sill = "frame"
+windows.hood = "frame"
 windows.back = 3
 windows.sides = 3
 windows.wide = 10
@@ -1051,6 +1082,7 @@ windows.rim = "frame"
 windows.panes = 3
 windows.floors = [2, 3]
 windows_first.front = 2
+windows_first.sill = "frame"
 windows_first.back = 3
 windows_first.left = 3
 windows_first.wide = 8
@@ -1093,6 +1125,7 @@ foot = 45
 storeys = 3
 storey = 22.5
 windows.all = 1
+windows.sill = "frame"
 windows.low = 8
 windows.high = 20
 windows.paint = "slate"
@@ -1121,6 +1154,7 @@ grey = [135, 130, 115]
 shutter = [165, 165, 170]
 roof = [143, 139, 138]
 glass = "black"
+post = [120, 115, 105]
 
 [RES_01_38.house]
 at = [-3, 7]
@@ -1129,6 +1163,9 @@ deep = 38
 storeys = 5
 storey = 21
 windows.front = [7, 14, 24, 34, 41, 51]
+windows.panes = 2
+windows.posts = "post"
+windows.sill = "trim"
 windows.back = [48]
 windows.left = 3
 windows.high = 16
@@ -1146,7 +1183,7 @@ door = {front = [37], paint = "iron", rim = "grey", wide = 5, high = 18}
 stripe = {paint = "base", low = 0, high = 21, floors = "ground"}
 stripe_white = {paint = "trim", low = 5, high = 7, floors = "upper"}
 stripe_upper = {paint = "trim", low = 11, high = 12, floors = "upper"}
-ledge = {paint = "trim", high = 3, floors = "upper"}
+ledge = {paint = "trim", high = 2, floors = "upper"}
 ledge_eaves = {paint = "trim", low = 17, high = 4, floors = "top"}
 roof.kind = "hip"
 roof.gables = ["left"]
@@ -1180,7 +1217,7 @@ ground = "cobbles"
 wall = [220, 195, 170]
 frame = [225, 210, 200]
 silver = [180, 180, 195]
-khaki = [190, 160, 130]
+khaki = [160, 125, 100]
 pale_khaki = [175, 145, 130]
 roof = [138, 138, 137]
 pink = [215, 180, 165]
@@ -1194,6 +1231,9 @@ storeys = 5
 storey = 21
 plinth = 26
 windows.front = 5
+windows.floors = [0, 2, 4]
+windows.posts = "silver"
+windows.sill = "khaki"
 windows.back = [48]
 windows.left = [8, 19, 30]
 windows.high = 14
@@ -1201,6 +1241,7 @@ windows.rim = "frame"
 windows.panes = 1
 windows.hood = "khaki"
 windows_ground.front = [22, 30, 51]
+windows_ground.hood = "khaki"
 windows_ground.back = [48]
 windows_ground.left = [8, 19, 30]
 windows_ground.low = -18
@@ -1226,6 +1267,7 @@ stripe_ground = {paint = "pale_khaki", low = -26, high = -23, floors = "ground"}
 stripe_khaki = {paint = "pale_khaki", low = 16, high = 17}
 ledge = {paint = "pale_khaki", low = 19, floors = [0, 1, 2, 3]}
 ledge_top = {paint = "pale_khaki", out = 2, low = 19, floors = "top"}
+windows_gabled = {like = "windows", gabled = true, floors = [1, 3]}
 
 [RES_01_45.tower]
 like = "house"
@@ -1237,6 +1279,7 @@ windows_ground = {right = [7, 28, 37], left = [10], back = [8, 19, 30]}
 windows_front = {right = [20]}
 windows_wide = {right = [49]}
 roof = {gables = ["back"], dormers = {right = [26, 44], front = false}}
+windows_gabled = {right = 5, left = [10], back = [8, 19, 30]}
 
 [RES_01_46]
 like = "RES_01_35"
@@ -1285,6 +1328,7 @@ storey = 14.5
 high = 180
 pilasters = {faces = [1, 16, 31, 45], wide = 2, paint = "stucco"}
 windows.faces = [8, 38]
+windows.hood = "stucco"
 windows.sides = [32, 43]
 windows.wide = 6
 windows.low = 3
@@ -1292,8 +1336,8 @@ windows.high = 12
 windows.rim = "rim"
 windows.panes = 2
 windows.lit = 0.3
-windows_middle = {faces = 1, wide = 10, low = 3, high = 12, rim = "rim", panes = 3, lit = 0.3}
-windows_narrow = {sides = [7, 19], wide = 3, low = 3, high = 11, rim = "rim", lit = 0.3}
+windows_middle = {faces = 1, wide = 10, low = 3, high = 12, rim = "rim", panes = 3, lit = 0.3, hood = "stucco", gabled = true}
+windows_narrow = {sides = [7, 19], wide = 3, low = 3, high = 11, rim = "rim", lit = 0.3, hood = "stucco"}
 ledge = {paint = "stucco", low = 13, high = 1}
 door = {faces = 1, paint = "iron", rim = "stucco", wide = 7, high = 15}
 windows_sign = {faces = 1, wide = 6, low = 5, high = 12, paint = "wine", arch = true, floors = [1]}
@@ -1301,3 +1345,4 @@ balconies = {right = [32, 43], wide = 10, high = 5, out = 6, paint = "stairs", a
 bars = {at = [26, -14], wide = 6, deep = 22, low = 1, high = 2, paint = "stairs"}
 ledge_eaves = {paint = "slate", out = 2, low = 14, high = 6, floors = "top"}
 deck = "roof"
+corners = {wide = 2, paint = "stucco"}

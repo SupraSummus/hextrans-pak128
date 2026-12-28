@@ -77,6 +77,7 @@ cream = [215, 200, 180]
 deck = [225, 198, 175]
 slate = [115, 125, 145]
 glass = [80, 60, 66]
+hood = [215, 165, 145]
 
 [COM_20_20.awning]
 kind = "body"
@@ -101,7 +102,7 @@ wide = 42
 storeys = 5
 storey = 14
 deck = "deck"
-windows = {all = 6, wide = 3, low = 3, high = 12, rim = "dark", floors = "upper"}
+windows = {all = 6, wide = 3, low = 3, high = 11, rim = "dark", floors = "upper", hood = "dark", sill = "hood", panes = 1, posts = "hood"}
 shop = {sides = ["front", "right", "back", "left"], high = 16, paint = "violet"}
 ledge = {low = 0, high = 1, paint = "trim", floors = [1]}
 corners = {wide = 3, paint = "dark"}

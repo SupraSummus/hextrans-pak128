@@ -259,8 +259,9 @@ storeys = 2
 storey = 13.5
 plinth = 4
 high = 28
-windows = {left = [35], right = [5], faces = [4, 16], low = 2, high = 8, rim = "frame", reveal = "black"}
+windows = {left = [35], right = [5], faces = [4, 16], low = 2, high = 8, rim = "frame", reveal = "black", sill = "frame"}
 windows_top.right = [16, 26, 36]
+windows_top.sill = "frame"
 windows_top.left = [4, 14, 24]
 windows_top.low = 0
 windows_top.high = 8
@@ -276,7 +277,7 @@ at = [3.5, 7]
 wide = 13
 deep = 22
 high = 17
-windows = {faces = 1, low = 5, high = 13, rim = "frame", reveal = "black"}
+windows = {faces = 1, low = 5, high = 13, rim = "frame", reveal = "black", sill = "frame"}
 door = {sides = 1, paint = "roof", high = 13}
 roof = {along = "deep", high = 4}
 stripe = {paint = "khaki", low = 0, high = 2}
@@ -557,15 +558,17 @@ beam = {at = [29.5, -5], wide = 1, deep = 44, foot = [12, 25, 38], high = 1, pai
 [RES_11_25.paints]
 wall = [165, 145, 85]
 lilac_grey = [165, 158, 160]
-frame = [130, 95, 70]
+frame = [180, 162, 108]
 dark_black = [70, 10, 20]
 roof = [170, 75, 45]
 wine = [135, 45, 30]
 step = [125, 30, 28]
 brown = [80, 65, 20]
 moss = [65, 60, 60]
-glass = [130, 130, 130]
+glass = [135, 132, 150]
 plank = [205, 130, 80]
+khaki = [205, 190, 140]
+pale_lilac = [190, 184, 188]
 
 [RES_11_25.house]
 at = [[-24, -2], [16, -2]]
@@ -576,11 +579,12 @@ storey = 14
 plinth = 6
 high = 45
 windows_ground.faces = [4, 10]
+windows_ground.sill = "khaki"
 windows_ground.low = 2
 windows_ground.high = 10
 windows_ground.rim = "frame"
 windows_ground.floors = "ground"
-windows_upper = {faces = 3, low = 2, high = 10, rim = "frame", floors = "upper"}
+windows_upper = {faces = 3, low = 2, high = 10, rim = "frame", floors = "upper", sill = "khaki"}
 door = {front = [17], paint = "dark_black", wide = 4}
 roof = {high = 21, trim = "dark_black"}
 stripe = {paint = "wine", low = -6, high = 1, floors = "ground"}
@@ -589,6 +593,8 @@ stripe = {paint = "wine", low = -6, high = 1, floors = "ground"}
 like = "house"
 at = [-4, -2]
 paint = "lilac_grey"
+windows_ground = {rim = "pale_lilac", sill = "pale_lilac"}
+windows_upper = {rim = "pale_lilac", sill = "pale_lilac"}
 
 [RES_11_25.post]
 at = [[29.5, -26], [29.5, -12], "right", [29.5, 16]]
@@ -763,12 +769,13 @@ flue = {at = [-10, -9.5], high = 14, paint = "white", wide = 2, on = "house"}
 
 [RES_11_32.paints]
 wall = [195, 190, 175]
-rim = [180, 180, 185]
+rim = [225, 225, 225]
 roof = [60, 60, 60]
 dark_black = [35, 30, 40]
 steel = [115, 115, 115]
 grass = [90, 130, 40]
-glass = [85, 85, 95]
+glass = [100, 100, 110]
+pale = [165, 162, 158]
 
 [RES_11_32.house]
 at = [-2, -12.5]
@@ -778,7 +785,7 @@ storeys = 5
 storey = 14.5
 plinth = 3
 high = 74
-windows = {faces = [8, 20, 32, 45, 56], sides = [8, 22], low = 2, high = 8, rim = "rim"}
+windows = {faces = [8, 20, 32, 45, 56], sides = [8, 22], low = 2, high = 8, rim = "pale", sill = "rim", panes = [2, 1], posts = "rim"}
 deck = "roof"
 stripe = {paint = "dark_black", low = -3, high = -1, floors = "ground"}
 ledge = {paint = "dark_black", out = 2, low = 12, high = 1, floors = "top"}
