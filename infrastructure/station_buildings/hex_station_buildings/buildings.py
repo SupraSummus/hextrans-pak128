@@ -278,7 +278,7 @@ def modern_post_office(model, fr):
             ("p", p0, -0.25, 0.24, 0.3, 0.44)):
         on_wall(model, fr, side, wall, (at,), w, z0, z1, gold)
         on_wall(model, fr, side, wall, (at,), w * 0.4, z0 + 0.06, z1 - 0.03,
-                (150, 104, 10), 0.01)
+                (196, 146, 14), 0.01)
     on_wall(model, fr, "p", p0, (-0.5,), 0.03, 0.3, 0.44, slot)
     on_wall(model, fr, "p", p0, (-0.42, -0.2), 0.14, 0.11, 0.17, slot)
     on_wall(model, fr, "s", -0.01, (-0.36,), 0.2, 0.36, 0.41, slot)
@@ -476,8 +476,8 @@ def car_park(model, fr):
         motorcar(model, fr, s, p, colour, a=-90)
     c = 0.6
     palings(model, fr, [(c, 0.33), (c, c), (-c, c), (-c, -c), (c, -c),
-                        (c, -0.05)], 0.0, 0.18, (256, 256, 256), pitch=0.05,
-            w=0.6, rails=())
+                        (c, -0.05)], 0.0, 0.18, (256, 256, 256), pitch=0.04,
+            w=0.45, rails=())
     for p in (-0.05, 0.33):
         for k in range(6):
             add_block(model, fr, c - 0.01, c + 0.01, p - 0.01, p + 0.01,

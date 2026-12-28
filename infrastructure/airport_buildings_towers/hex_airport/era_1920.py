@@ -6,9 +6,10 @@ import numpy as np
 
 from tools.threed.laid import bricks, shingles, stones
 from tools.threed.plot import limb, on_wall
-from tools.threed.props import along, leafy, rect
+from tools.threed.props import along, rect
 from tools.threed.solids import Frame, add_block, add_face, add_roof
 from tools.threed.textures import _all, _grain, _z, cloud, sheeting
+from tools.threed.trees import tree
 
 from .parts import BLACK, BRIGHT, PALE, forecourt, old_car, pane
 
@@ -107,9 +108,10 @@ def post_office(model, fr: Frame):
 def tower(model, fr: Frame):
     """A lookout on four legs with a gallery half way up, a thatched hut
     and a telegraph pole."""
-    forecourt(model, fr, (134, 130, 116), laid=stones)
-    leafy(model, fr, -0.33, 0.24, 0.78, colour=(118, 146, 52))
-    leafy(model, fr, 0.39, 0.45, 0.62, colour=(86, 120, 40))
+    forecourt(model, fr, (120, 114, 98), laid=stones)
+    for s, p, h, green in ((-0.33, 0.24, 0.78, (100, 146, 52)),
+                           (0.39, 0.45, 0.62, (76, 120, 40))):
+        tree(model, fr, s, p, h, 0.38 * h, green, dense=True, hang=2.0)
     lookout(model, fr, 0.36, 0.01)
     hut(model, fr)
     pole = (58, 24, 24)
