@@ -16,7 +16,7 @@ from tools.threed.panes import SomeLit, pane
 from tools.threed.plot import (
     box, gabled, ladder, lathe, limb, on_wall, plate, railing, rod)
 from tools.threed.props import (
-    along, pile, rect, shade, shrub, street_lamp, turned_frame, wheels)
+    along, lifted, pile, rect, shade, shrub, street_lamp, turned_frame, wheels)
 from tools.threed.render import LIT, Model
 from tools.threed.solids import (
     add_block, add_face, add_frustum, add_solid, add_spheroid)
@@ -160,10 +160,9 @@ def railway(model):
               side_shader=weathered((130, 84, 84), SOOT, size=0.2))
 
 
-def locomotive(model, s, p, z=0.0, a=90.0):
+def locomotive(model, s, p, a):
     """A diesel shunter: a cab between two bonnets, a handrail round it."""
     f = along(FR, s, p, a)
-    low = len(model.verts)
     wheels(model, f, (-0.14, -0.05, 0.05, 0.14), 0.07, 0.03)
     add_block(model, f, -0.2, 0.2, -0.08, 0.08, 0.045, 0.075, (92, 96, 108))
     for x0, x1, top in ((-0.18, -0.05, 0.165), (0.05, 0.18, 0.165),
@@ -187,7 +186,6 @@ def locomotive(model, s, p, z=0.0, a=90.0):
         for x0, x1 in ((-0.195, -0.06), (0.06, 0.195)):
             limb(model, f, [(x0, q, 0.075), (x0, q, 0.13), (x1, q, 0.13)],
                  0.01, (176, 182, 196))
-    raised(model, low, z)
 
 
 def steam_engine(model, s, p, a):
@@ -208,14 +206,9 @@ def steam_engine(model, s, p, a):
     add_block(model, f, 0.208, 0.214, -0.08, 0.08, 0.045, 0.075, (150, 40, 34))
 
 
-def raised(model, start, z):
-    model.verts[start:] = [(x, y, h + z) for x, y, h in model.verts[start:]]
-
-
-def wagon(model, s, p, z=0.0, *, ore=False):
+def wagon(model, s, p, *, ore=False):
     """A short open wagon along `p`: planks between iron posts, heaped
     with ore or empty."""
-    low = len(model.verts)
     f = along(FR, s, p, 90)
     half, w, floor, top = 0.115, 0.08, 0.06, 0.165
     wheels(model, f, (-0.07, 0.07), 0.065, 0.03)
@@ -237,7 +230,6 @@ def wagon(model, s, p, z=0.0, *, ore=False):
                   [f.world(*c, top + 0.075) for c in
                    rect(-0.05, 0.04, -0.02, 0.015)], ORE,
                   side_shader=weathered(ORE, (120, 66, 20), size=0.05))
-    raised(model, low, z)
 
 
 def ladle(model, s, p):
@@ -261,9 +253,9 @@ def ladle(model, s, p):
 
 def trains(model):
     z = DECK + 0.01
-    locomotive(model, 1.98, -0.36, z, a=100)
+    lifted(model, z, lambda m: locomotive(m, 1.98, -0.36, a=100))
     for p in (0.06, 0.41, 0.76, 1.11):
-        wagon(model, 2.04, p, z, ore=True)
+        lifted(model, z, lambda m: wagon(m, 2.04, p, ore=True))
     for p in (0.03, 0.35, 0.67):
         wagon(model, 2.3, p)
     for s, p in ((-0.2, 1.62), (-0.58, 1.62), (-0.97, 1.62), (0.45, 1.4),

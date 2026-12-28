@@ -32,7 +32,7 @@ from .building_kit import CAMERA, bake_layers, rewrite_images, set_layouts
 from .plot import APOTHEM, PLOT
 from .props import along
 from .render import Model
-from .shelter import append, joined, wide_layers
+from .shelter import joined, wide_layers
 from .snow import under_snow
 from .solids import Frame, add_prism
 from .square_diff import View
@@ -225,7 +225,7 @@ def in_row(st: Stop, layout: int, snow=False) -> Model:
         if not layout & bit:
             beside = model_of(st, layout & ~3, snow).turned(
                 0.0, (0.0, 0.0), sign * along_row)
-            append(model, beside, "beside")
+            model.add(beside, "beside")
     return model
 
 

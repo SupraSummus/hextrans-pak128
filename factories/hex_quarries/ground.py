@@ -8,8 +8,8 @@ import numpy as np
 
 from tools.threed.hex_synth import hash_noise01
 from tools.threed.plot import limb
-from tools.threed.props import along, rect, ring_solid, shade, terrain
-from tools.threed.render import GLASS, GROUND, Model
+from tools.threed.props import along, lifted, rect, ring_solid, shade, terrain
+from tools.threed.render import GLASS, GROUND
 from tools.threed.solids import add_block, add_face
 from tools.threed.textures import cloud
 
@@ -94,14 +94,8 @@ def around(model, fr, ring):
 def place(model, fr, s, p, z, draw, *, a=0.0, size=1.0):
     """What `draw(model, frame)` builds round the origin of a frame at
     `(s, p)`, turned `a` degrees, lifted to `z` and scaled by `size`."""
-    part = Model()
     f = along(fr, s, p, a)
-    draw(part, f)
-    x0, y0 = f.origin
-    first = len(model.verts)
-    model.verts += [(x0 + size * (x - x0), y0 + size * (y - y0), z + size * h)
-                    for x, y, h in part.verts]
-    model.quads += [(*(first + i for i in q[:4]), *q[4:]) for q in part.quads]
+    lifted(model, z, lambda m: draw(m, f), size=size, about=f.origin)
 
 
 def dozer(model, f, colour=(236, 222, 30), glass=(20, 130, 150)):

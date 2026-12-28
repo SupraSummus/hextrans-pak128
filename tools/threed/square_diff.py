@@ -72,7 +72,7 @@ from .building import tile_centre
 from .building_kit import AMBIENT, APRON
 from .old_sheets import REPO
 from .render import Model, SquareCamera, face_shade, render
-from .sites import Site, models, scaled
+from .sites import Site, models
 from .snow import snowed
 from .square_stitch import canvas, has_key, has_winter, keyed
 from .way_topology import StraightPath
@@ -222,7 +222,7 @@ def pair(view: View) -> tuple[np.ndarray, np.ndarray]:
     model = view.build()
     model.quads = [q for q in model.quads if q[5] != APRON]
     model = model.turned(math.radians(view.turn), view.middle, (0, 0))
-    model = scaled(model, 1 / view.tile).turned(0, (0, 0), (right, right))
+    model = model.scaled(1 / view.tile).turned(0, (0, 0), (right, right))
     camera = SquareCamera(screen_center_y=row + 0.5 + MARGIN,
                           ambient=view.ambient,
                           img_size=max(h, w))

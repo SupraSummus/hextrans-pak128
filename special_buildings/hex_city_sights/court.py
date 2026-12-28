@@ -10,7 +10,8 @@ from tools.threed.laid import bricks
 from tools.threed.panes import SomeLit, pane
 from tools.threed.plot import (
     arches, box, cobbled, ladder, lathe, limb, on_wall, plate)
-from tools.threed.props import along, bench, leafy, rect, shade, turned_frame
+from tools.threed.props import (
+    along, bench, leafy, lifted, rect, shade, turned_frame)
 from tools.threed.render import LIT, Model
 from tools.threed.sculpture import figure
 from tools.threed.sights import colonnade, picnic, steps
@@ -317,9 +318,7 @@ def roofs(model):
                                 (FLAT + 0.1, 0.055, LEAD),
                                 (FLAT + 0.12, 0.02, LEAD)], n=10)
     f = along(FR, 0.22, 0.5, 0)
-    low = len(model.verts)
-    bench(model, f, 0, 0, a=90, colour=MAROON)
-    model.verts[low:] = [(x, y, z + FLAT) for x, y, z in model.verts[low:]]
+    lifted(model, FLAT, lambda m: bench(m, f, 0, 0, a=90, colour=MAROON))
     # Ladders down to the middle roof, and an aerial.
     ladder(model, FR, (0.65, RIGHT[0] - 0.03), (0.65, RIGHT[0] + 0.05), LOW,
            RIM + 0.1, (96, 96, 98), w=0.07)

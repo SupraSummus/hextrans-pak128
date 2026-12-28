@@ -134,13 +134,12 @@ class TrackBridge(Drawbridge):
         return shader
 
     def furnish(self, m, way, half, z, layer):
-        verts, quads = len(m.verts), len(m.quads)
+        track = Model()
         RailCrossSection(replace(RAIL_180, ballast_bands=())
-                         ).paint_straight(m, centreline(way, half))
+                         ).paint_straight(track, centreline(way, half))
         # Sunk half way into the deck.
-        m.verts[verts:] = [(x, y, z + 0.5 * dz) for x, y, dz in
-                           m.verts[verts:]]
-        m.quads[quads:] = [(*q[:5], layer, *q[6:]) for q in m.quads[quads:]]
+        m.add(track.moved(lambda p: (*p[:2], z + 0.5 * p[2]),
+                          lambda p: (*p[:2], 2 * (p[2] - z))), layer)
         for p, own, ss in self.sides(way, half, 0.235, layer):
             truss(m, way, p, ss, z, own)
         for s in ss:

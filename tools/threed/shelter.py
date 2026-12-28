@@ -16,20 +16,12 @@ from .building import fade, tile_centre
 from .render import Model, render
 
 
-def append(model: Model, part: Model, layer: str) -> None:
-    """Add a copy of `part` to `model`, all of it on `layer`."""
-    base = len(model.verts)
-    model.verts.extend(part.verts)
-    model.quads.extend((*(i + base for i in q[:4]), q[4], layer, *q[6:])
-                       for q in part.quads)
-
-
 def joined(**parts: Model) -> Model:
     """One model of the `floor`, `house` and `roof`, each on the layer of
     its name."""
     out = Model()
     for layer, part in parts.items():
-        append(out, part, layer)
+        out.add(part, layer)
     return out
 
 

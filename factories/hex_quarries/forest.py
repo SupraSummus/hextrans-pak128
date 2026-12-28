@@ -83,11 +83,10 @@ def felled(model, s, p, a, length, r, colour):
     `s`."""
     f, tree = along(WOOD, s, p, a), Model()
     fir(tree, WOOD, 0, 0, length, r=r, colour=colour)
-    first = len(model.verts)
-    for x, y, z in tree.verts:
+    for k, (x, y, z) in enumerate(tree.verts):
         up, across = WOOD.local(x, y)
-        model.verts.append(f.world(z, across, max(0.0, 0.1 + 0.62 * up)))
-    model.quads += [(*(first + i for i in q[:4]), *q[4:]) for q in tree.quads]
+        tree.verts[k] = f.world(z, across, max(0.0, 0.1 + 0.62 * up))
+    model.add(tree)
 
 
 def sheds(model):

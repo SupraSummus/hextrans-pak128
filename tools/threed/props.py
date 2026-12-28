@@ -80,16 +80,12 @@ def part(fr: Frame, s0, s1, p0, p1):
 
 # --- Shapes -------------------------------------------------------------------
 
-def lifted(model: Model, dz: float, build) -> None:
-    """Run `build` on a fresh model and add its parts `dz` higher."""
-    sub = Model()
-    build(sub)
-    sub = sub.moved(lambda p: (p[0], p[1], p[2] + dz),
-                    lambda p: (p[0], p[1], p[2] - dz))
-    base = len(model.verts)
-    model.verts.extend(sub.verts)
-    model.quads.extend((*(i + base for i in q[:4]), *q[4:])
-                       for q in sub.quads)
+def lifted(model: Model, up: float, build, *, size=1.0, about=(0.0, 0.0)):
+    """Add what `build(model)` builds, `up` higher and `size` times as large
+    about the plan point `about`."""
+    part = Model()
+    build(part)
+    model.add(part.scaled(size, about, up))
 
 
 def along(fr: Frame, s, p, degrees=0.0) -> Frame:
