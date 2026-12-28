@@ -121,6 +121,14 @@ it was not seen in a screenshot.
 Next move: scroll one of those layouts over the edge of the window in game,
 and if the beam breaks off, widen that margin in the engine.
 
+**Some portals lack the small things in their recess.**
+pak128's `Rail_280`, `Rail_320` and `Rail_400` tunnels have a fan on
+either side under the lintel,
+`Road_070` is lined with bricks inside,
+and the pilasters of the rail portals have a second, finer step.
+Next move: give `TunnelParams` a `lining`, a stone of its own for the bore,
+and hang the fans on the recessed wall as the name plate is.
+
 **Ten monuments, two level crossings, two menus and the tool cursors
 don't say who drew the original.**
 Their `copyright` is `unknown & hextrans`
