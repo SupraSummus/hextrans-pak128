@@ -71,11 +71,18 @@ rail = "silver"
 
 [IND_10_03]
 ground = "cobbles"
-wall = {high = 11, laid = "bricks", paint = "brick", gate = ["right", 22]}
-crane_legs = {kind = "post", at = [[-25, 19], [-1, 19]], wide = 2, high = 30, paint = "yellow"}
-crane = {kind = "beam", at = [-13, 19], wide = 29, deep = 3, foot = 30, high = 4, paint = "yellow"}
-crates_blue = {kind = "block", at = [[-21, -12], [-13, -11]], wide = 6, high = 9, paint = "blue"}
-crates_green = {kind = "block", at = [[-24, 9], [-3, 13]], wide = 7, high = 7, paint = "green"}
+wall = {high = 11, laid = "bricks", paint = "brick", sides = ["front", "left", "back"]}
+crane_legs = {kind = "post", at = [[-21, 18], [-2, 18]], wide = 1.5, high = 28, paint = "yellow"}
+crane_struts = {like = "crane_legs", at = [[-21, 22], [-2, 22]], wide = 1, paint = "iron"}
+crane = {kind = "beam", at = [-12, 20], wide = 18, deep = 3, foot = 30, high = 4, paint = "orange"}
+crane_heads = {kind = "block", at = [[-21, 20], [-2, 20]], wide = 4, deep = 6, foot = 28, high = 8, paint = "yellow"}
+engines = {kind = "block", at = [[-23, -23], [-13, -23]], wide = 7, deep = 11, high = 10, paint = "cream"}
+flywheels = {kind = "wheel", at = [[-23, -17], [-13, -17]], foot = 1, wide = 5, deep = 0.5, paint = "red"}
+skips = {kind = "block", at = [[-21, -5], [-10, -5]], wide = 8, deep = 10, high = 5, paint = "gold"}
+scrap = {at = [-15, 9], wide = 20, deep = 11, high = 9, n = 14, paints = ["red", "green", "teal"]}
+scrap_blue = {like = "scrap", at = [-16, -5], foot = 5, wide = 17, deep = 8, high = 7, paints = ["blue", "blue", "red", "blue"]}
+scrap_back = {like = "scrap", at = [12, -25], wide = 20, deep = 6, high = 5, n = 9}
+girder = {kind = "beam", at = [6, 18], wide = 20, deep = 1.5, foot = 2, high = 2, paint = "slabs"}
 lamps = {at = [[-30, 29], [29, -29], [-29, -30]], high = 15}
 car = {at = [22, 22], facing = "right", paint = "orange"}
 car_back = {at = [22, -26], facing = "right", paint = "orange"}
@@ -85,35 +92,22 @@ brick = [215, 125, 80]
 wall = [165, 105, 72]
 roof = [120, 45, 38]
 yellow = [220, 200, 25]
+gold = [195, 160, 50]
 cream = [240, 235, 120]
 blue = [30, 55, 220]
-green = [40, 160, 55]
+teal = [30, 130, 95]
+green = [40, 170, 45]
 red = [220, 45, 35]
 orange = [230, 130, 40]
-
-[IND_10_03.crates]
-kind = "block"
-at = [[-20, -23], [-10, -23], [-18, -1]]
-wide = 8
-deep = 6
-high = 10
-paint = "cream"
-
-[IND_10_03.crates_red]
-kind = "block"
-at = [[-14, 11], [-2, -17], [-7, 5]]
-wide = 7
-high = 7
-paint = "red"
 
 [IND_10_03.house]
 at = "right"
 wide = 27
 deep = 28
 high = 12
-door = {right = [6]}
-windows = {right = [18], front = 2, rim = "white"}
-roof = {along = "deep", high = 7, eaves = 3}
+door = {right = [14], paint = "soot"}
+windows = {right = [5, 22], low = 3, high = 9}
+roof = {along = "deep", high = 5, eaves = 2}
 
 [IND_10_04]
 ground = "asphalt"
