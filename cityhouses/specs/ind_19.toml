@@ -73,7 +73,7 @@ flue = {at = [30, -18], foot = 36, high = 46, wide = 2, paint = "blue"}
 
 [IND_19_16.paints]
 asphalt = [130, 145, 155]
-wall = [215, 208, 190]
+wall = [170, 165, 150]
 brick = [110, 45, 45]
 frame = [160, 155, 135]
 glass = [60, 65, 80]

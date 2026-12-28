@@ -49,7 +49,7 @@ bush = {at = [[23, 23], [8, 28]], high = 19, wide = 8, paint = "lime"}
 fence = {at = [13, 21], wide = 24, deep = 21, high = 5, apart = 3, paint = "rust"}
 
 [COM_08_18.paints]
-wall = [245, 225, 175]
+wall = [220, 200, 160]
 shutter = [125, 145, 170]
 roof = [195, 200, 228]
 brown = [95, 50, 45]
@@ -92,7 +92,7 @@ like = "COM_06_32"
 facing = "right"
 
 [COM_08_32.paints]
-wall = [165, 90, 45]
+wall = [130, 70, 35]
 green = [175, 145, 65]
 red = [130, 60, 50]
 roof = [170, 65, 72]
@@ -131,7 +131,7 @@ house = {storeys = 8}
 ground = "asphalt"
 
 [COM_08_40.paints]
-wall = [180, 180, 174]
+wall = [145, 145, 140]
 dark = [62, 66, 70]
 blue = [50, 70, 125]
 pane = [68, 84, 90]
@@ -186,7 +186,6 @@ slab = {at = [0, -19], wide = 17, deep = 16, foot = 206, high = 1, paint = "rim"
 [COM_08_60.paints]
 rim = [65, 65, 70]
 pale_grey = [145, 145, 145]
-cobbles = [150, 150, 145]
 glass = "slabs"
 wall = [130, 130, 150]
 

@@ -7,12 +7,11 @@ path = {at = [11, 15], wide = 42, deep = 14, paint = "slate"}
 turned = {at = [9, -8], profile = [[1.5, 0], [1.5, 51]], paint = "orange"}
 vent = {at = [20, -14.5], high = 2, wide = 6, on = "house"}
 dish = {at = [-17, -13], wide = 5, on = "wing"}
-car = {at = [3, 3], facing = "left", type = "van", paint = "sky"}
+car = {at = [3, 3], facing = "left", type = "camper", top = "black", paint = "sky"}
 
 [IND_06_01.paints]
 wall = [145, 95, 85]
 slate = [105, 105, 100]
-cobbles = [115, 110, 95]
 orange = [225, 110, 5]
 silver = [215, 215, 215]
 dark_orange = [200, 95, 5]
@@ -109,7 +108,7 @@ teal = [30, 125, 95]
 navy = [25, 30, 115]
 silver = [185, 185, 185]
 orange = [250, 130, 10]
-wall = [150, 145, 115]
+wall = [180, 175, 140]
 
 [IND_06_04.house]
 at = [-15, 0]
@@ -180,7 +179,6 @@ block_back = {at = "back right", wide = 7, high = 9, paint = "glass"}
 slate = [90, 90, 85]
 wall = [105, 105, 95]
 roof = [190, 125, 70]
-cobbles = [120, 115, 105]
 glass = [60, 60, 55]
 
 [IND_06_06.wing]
@@ -203,34 +201,27 @@ door = false
 ground = "cobbles"
 fence = {high = 9, apart = 8, paint = "rail"}
 crates = {kind = "block", at = [[-24, 8], [-16, 12], [14, 24], [22, 20]], wide = 7, deep = 6, high = 6, paint = "iron"}
-shed = {at = [-17, -14], wide = 22, deep = 18, high = 24, paint = "iron", deck = "roof"}
+shed = {at = [-17, -14], wide = 22, deep = 18, high = 24, paint = "grey_iron", deck = "roof"}
 
 [IND_06_07.paints]
 cobbles = [100, 95, 82]
 rail = [125, 120, 115]
 steel = [215, 215, 210]
-shade = [110, 112, 105]
+grey_iron = [85, 85, 82]
 pale = [190, 190, 186]
 roof = [115, 110, 105]
 
-[IND_06_07.sphere_low]
-kind = "turned"
+[IND_06_07.sphere]
+kind = "ball"
 at = [12, -12]
 foot = 3
-profile = [[12, 0], [22, 4], [28, 10], [29, 14]]
-paint = "shade"
-
-[IND_06_07.sphere]
-kind = "turned"
-at = [12, -12]
-foot = 17
-profile = [[29, 0], [27, 5], [21, 10], [12, 13], [0, 14]]
+wide = 29
 paint = "steel"
 
 [IND_06_07.belt]
 kind = "turned"
 at = [12, -12]
-foot = 16
+foot = 18
 profile = [[29, 0], [31, 0], [31, 2], [29, 2]]
 paint = "rail"
 
@@ -245,20 +236,21 @@ windows = {faces = 1, wide = 6, low = 7, high = 12, paint = "black"}
 
 [IND_06_08]
 ground = "cobbles"
-fence = {high = 8, apart = 4, paint = "fence"}
+fence = {high = 8, apart = 8, paint = "fence"}
 
 [IND_06_08.paints]
 cobbles = [120, 120, 112]
 fence = [95, 95, 90]
-orange = [200, 122, 24]
+orange = [180, 105, 20]
 pipe = [70, 70, 56]
-wall = [140, 138, 130]
-hut = [205, 203, 198]
+wall = [100, 100, 90]
+hut = [185, 183, 178]
 
-[IND_06_08.sphere]
-kind = "turned"
+[IND_06_08.spheres]
+kind = "ball"
 at = [[-16, 12], [-16, -21]]
-profile = [[6, 3], [18, 7], [24, 13], [26, 18], [24, 24], [18, 30], [8, 34], [0.5, 34]]
+foot = 1
+wide = 28
 paint = "orange"
 
 [IND_06_08.ring]
@@ -287,8 +279,8 @@ windows = {right = 3, wide = 5, low = 3, high = 13, paint = "iron"}
 [IND_06_08.hut]
 kind = "body"
 at = [16, 16]
-wide = 20
-deep = 12
+wide = 11
+deep = 10
 high = 18
 paint = "hut"
 deck = "hut"
@@ -411,7 +403,6 @@ pipe = {kind = "beam", at = [4, 3], wide = 1, deep = 34, foot = 31, high = 1, pa
 crates = {kind = "block", at = [21, 15], wide = 5, deep = 18, high = 6, paint = "wall"}
 
 [IND_06_12.paints]
-cobbles = [150, 150, 145]
 wall = [145, 112, 85]
 roof = [228, 48, 50]
 red = [185, 32, 38]
@@ -486,7 +477,7 @@ annex = {at = [-6, 2], wide = 45, deep = 39, high = 9, deck = "teal"}
 
 [IND_06_14.paints]
 grass = [115, 105, 75]
-wall = [130, 72, 45]
+wall = [105, 60, 35]
 fence = [232, 140, 98]
 deck = [140, 140, 145]
 teal = [105, 180, 185]
@@ -564,7 +555,6 @@ tank = {at = [18, -24], wide = 9, long = 14, paint = "steel"}
 car = {at = [14, 9], paint = "teal"}
 
 [IND_06_17.paints]
-cobbles = [150, 150, 140]
 wall = [205, 200, 195]
 rail = [45, 62, 85]
 roof = [115, 102, 102]
@@ -756,7 +746,6 @@ paint = "steel"
 ground = "cobbles"
 
 [IND_06_30.paints]
-cobbles = [135, 140, 130]
 moss = [100, 105, 95]
 navy = [50, 50, 65]
 red = [190, 25, 30]
@@ -782,10 +771,10 @@ paints = [
 ground = "cobbles"
 
 [IND_06_31.paints]
-wall = [160, 35, 20]
-burnt = [130, 25, 15]
-front = [200, 135, 30]
-burnt_front = [170, 110, 25]
+wall = [140, 28, 16]
+burnt = [105, 18, 10]
+front = [175, 115, 25]
+burnt_front = [140, 85, 18]
 glass = "blue_glass"
 navy = [50, 85, 135]
 sill = [195, 145, 75]
@@ -863,14 +852,14 @@ hut = {at = [-10, -17], wide = 8, high = 3, paint = "wall"}
 like = "IND_06_31"
 
 [IND_06_32.paints]
-wall = [150, 70, 15]
+wall = [120, 55, 10]
 burnt = [120, 55, 15]
 front = [150, 70, 15]
 burnt_front = [120, 55, 15]
 
 [IND_06_33]
 like = "IND_06_53"
-paints = {wall = [0, 125, 15], burnt = [0, 100, 10]}
+paints = {wall = [0, 100, 10], burnt = [0, 100, 10]}
 pole = false
 board = false
 sign = false
@@ -883,7 +872,7 @@ annex = {at = [26, 10], deep = 24}
 
 [IND_06_34]
 like = "IND_06_33"
-paints = {wall = [160, 80, 10], burnt = [130, 65, 5]}
+paints = {wall = [130, 65, 10], burnt = [130, 65, 5]}
 
 [IND_06_35]
 like = "IND_06_31"
@@ -912,7 +901,6 @@ pane = [60, 145, 100]
 roof = [70, 105, 98]
 turf = [80, 120, 45]
 green = [30, 125, 58]
-cobbles = [150, 150, 145]
 
 [IND_06_36.house]
 at = [2, -16]
@@ -983,7 +971,7 @@ dish = {at = [-19, -5], wide = 4, on = "house"}
 flue = {at = [23, -13], high = 9, wide = 3, paint = "white", on = "tower"}
 
 [IND_06_53.paints]
-wall = [190, 65, 30]
+wall = [170, 60, 25]
 burnt = [160, 55, 25]
 glass = "grey"
 frame = [140, 80, 10]
@@ -1121,7 +1109,7 @@ wing = {windows = {front = 3}}
 flue = {at = [[11, -25], [25, -25]], high = 15, on = "wing"}
 vent = {at = [-17, 6], on = "house"}
 dish = {at = [3, -12], wide = 5, on = "wing"}
-cypress = {at = [-14, 14], high = 24, wide = 5, paint = "beech"}
+cypress = {at = [-14, 14], high = 24, wide = 5}
 
 [IND_06_56.house]
 storeys = 7
@@ -1177,15 +1165,16 @@ stripe_upper = {low = 25, high = 33, paint = "blue"}
 [IND_06_59.stack]
 kind = "turned"
 at = [-14, -15]
-profile = [[13, 0], [13, 107], [16, 108], [13, 112], [13, 125], [0, 125]]
-paints = ["grey", "ochre", "ochre", "ochre", "ochre"]
+profile = [[13, 0], [13, 107], [16, 108], [13, 112], [13, 125], [10, 125.5], [10, 126]]
+paints = ["grey", "ochre", "ochre", "ochre", "ochre", "soot"]
+steel = true
 on = "wing"
 
 [IND_06_59.stack_low]
 kind = "turned"
 at = [-13, 25]
-profile = [[7, 0], [7, 29], [9, 30], [9, 37], [0, 37]]
-paint = "pale"
+profile = [[7, 0], [7, 29], [9, 30], [9, 37], [6, 37.5], [6, 38]]
+paints = ["pale", "pale", "pale", "pale", "soot"]
 on = "house"
 
 [IND_06_59.beams]

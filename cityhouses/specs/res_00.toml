@@ -64,7 +64,7 @@ ground = "grass"
 block = {at = [4.5, -13.5], wide = 4, high = 17, paint = "khaki", foot = 15}
 step = {at = [24, 0], wide = 4, deep = 8, high = 3, paint = "rim"}
 step_right = {at = [30, 3], wide = 3, deep = 9, high = 1, paint = "dark_brown"}
-cypress = {at = [[-27, 17.5], [-29.5, -18.5]], high = 40, paint = "beech"}
+cypress = {at = [[-27, 17.5], [-29.5, -18.5]], high = 40}
 
 [RES_00_03.paints]
 wall = [135, 115, 110]
@@ -238,7 +238,7 @@ stripe = {paint = "pale_grey", low = 0, high = 2}
 [RES_00_11]
 ground = "cobbles"
 flowerbed = {at = ["back left", "front left", "back right", "front right"], wide = 20, deep = 20, kerb = "slabs"}
-cypress = {at = ["front left", "back right", [21, 22], [-20, -22]], high = 44, paint = "beech"}
+cypress = {at = ["front left", "back right", [21, 22], [-20, -22]], high = 44}
 tree = {at = [[-20.5, 28], [28, -20.5]], high = 23, paint = "lime"}
 
 [RES_00_12]
@@ -302,7 +302,7 @@ post = {at = [7, -21], wide = 1, foot = 40, high = 25, paint = "trim"}
 path = {at = [-3, 20], wide = 5, deep = 23}
 yard = {at = [-18, 27], wide = 16, deep = 8}
 fir = {at = [-13, -11], high = 68}
-cypress = {at = [24.5, 26], high = 45}
+thuja = {at = [24.5, 26], high = 45}
 bush = {at = [-7.5, 18], high = 17, paint = "lime"}
 
 [RES_00_13.paints]
@@ -444,7 +444,7 @@ like = "RES_01_17"
 shrub = false
 path = {at = [[8, 17], [-10, 20]], wide = 6, deep = 22}
 tree = {at = [-20.5, 29], high = 42, paint = "oak"}
-cypress = {at = [24.5, 30], high = 27, wide = 6, paint = "beech"}
+cypress = {at = [24.5, 30], high = 27, wide = 6}
 bush = {at = [[1, 27], [-29, 26]], high = 9, wide = 11, paint = "beech"}
 house = {at = [-14.5, -7], wide = 31, deep = 38, high = 39, windows = {curtain = false}, windows_gable = {curtain = "white"}}
 house_right = {at = [13, -10], wide = 34, deep = 36, high = 34}
@@ -821,7 +821,7 @@ roof.dormers = {right = 1, wide = 35, high = 10, inset = 3, glass = "brown", pan
 [RES_00_52]
 ground = "cobbles"
 flowerbed = {at = ["back left", "front left", "back right", "front right"], wide = 20, deep = 20, kerb = "slabs"}
-cypress = {at = [[-17.5, 23.5], [22, -18]], high = 46}
+thuja = {at = [[-17.5, 23.5], [22, -18]], high = 46}
 boulder = {at = [1, -0.5], high = 13, paint = "cream", wide = 13, deep = 13, top = "pale_white"}
 goddess = {at = [0, 0], foot = 13, facing = 45, paint = "pale_cream"}
 

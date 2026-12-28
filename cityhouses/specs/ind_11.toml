@@ -45,7 +45,7 @@ paints = ["roof", "ochre", "wall_tan"]
 
 [IND_11_16]
 like = "IND_10_16"
-paints = {wall = [165, 90, 165], burnt = [140, 70, 140], roof = [55, 55, 55]}
+paints = {wall = [130, 70, 130], burnt = [140, 70, 140], roof = [55, 55, 55]}
 dish = {at = [-10, -8], foot = 42, wide = 5}
 flue = {kind = "post", at = [20, -18], foot = 36, wide = 3, high = 9, paint = "stone"}
 
@@ -88,7 +88,7 @@ piers_porch = {kind = "post", at = [[-2, 14], [-2, 26]], wide = 3, high = 38, pa
 
 [IND_11_57.paints]
 tar = [57, 57, 57]
-wall = [180, 95, 10]
+wall = [160, 85, 10]
 glass = [178, 210, 250]
 blue = [60, 100, 140]
 red = [135, 25, 15]

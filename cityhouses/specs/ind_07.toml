@@ -5,12 +5,11 @@ path = {at = [11, 15], wide = 42, deep = 14, paint = "dark_slate"}
 turned = {at = [9, -8], profile = [[1.5, 0], [1.5, 51]], paint = "orange"}
 boulder = {at = [9, -5], foot = 44, high = 4, paint = "silver", wide = 4, deep = 2, top = "white"}
 aerial = {at = [-17.5, -14.5], high = 20, on = "wing"}
-car = {at = [4, 4.5], facing = "left", type = "van", paint = "sky"}
+car = {at = [4, 4.5], facing = "left", type = "camper", top = "black", paint = "sky"}
 
 [IND_07_01.paints]
 wall = [80, 85, 95]
 moss = [60, 60, 60]
-cobbles = [115, 110, 95]
 dark_slate = [105, 105, 110]
 orange = [225, 110, 5]
 silver = [215, 215, 215]
@@ -246,7 +245,7 @@ top = {at = [-6.5, 1], wide = 47, deep = 64, high = 2, on = "house", paint = "wi
 
 [IND_07_16.paints]
 slabs = [115, 105, 140]
-wall = [195, 190, 160]
+wall = [155, 150, 130]
 white = [225, 225, 215]
 steel = [125, 128, 130]
 roof = [135, 122, 115]
@@ -317,7 +316,7 @@ ground = "cobbles"
 step = {at = [3, 25], wide = 40, deep = 3, high = 2, paint = "slabs"}
 
 [IND_07_18.paints]
-wall = [145, 145, 158]
+wall = [130, 130, 140]
 slate = [70, 80, 135]
 violet = [170, 30, 155]
 pane = [100, 102, 112]

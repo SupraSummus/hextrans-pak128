@@ -1,9 +1,9 @@
 [RES_10_01]
 ground = "cobbles"
-table = {at = [-21, -21], paint = "orange", wide = 13, deep = 6}
-table_front = {at = [-21, 21], paint = "red", wide = 13, deep = 6}
-table_back = {at = [21, -21], paint = "yellow", wide = 13, deep = 6}
-table_right = {at = [21, 21], paint = "blue", wide = 13, deep = 6}
+table = {at = [-21, -21], paint = "orange", wide = 15, deep = 13}
+table_front = {at = [-21, 21], paint = "red", wide = 15, deep = 13}
+table_back = {at = [21, -21], paint = "yellow", wide = 15, deep = 13}
+table_right = {at = [21, 21], paint = "blue", wide = 15, deep = 13}
 
 [RES_10_01.paints]
 olive = [125, 165, 60]
@@ -450,7 +450,7 @@ lawn = {paint = "grass"}
 wall = {high = 2, paint = "slabs"}
 path = {at = "back right", wide = 22, deep = 20}
 tree = {at = [-23.5, 27.5], high = 24, paint = "lime"}
-cypress = {at = [-19, 22], high = 44, wide = 6, paint = "beech"}
+cypress = {at = [-19, 22], high = 44, wide = 6}
 parasol = {kind = "parasols", at = [2, 16], paints = ["orange", "orange"], on = "upper"}
 
 [RES_10_19.paints]
@@ -764,7 +764,7 @@ like = "RES_09_45"
 views = 4
 screen_left = false
 canopy = false
-tree = false
+palm = false
 cypress = false
 hut = {at = [-22, -26], wide = 10, deep = 8, high = 7, on = "terrace_fifth"}
 

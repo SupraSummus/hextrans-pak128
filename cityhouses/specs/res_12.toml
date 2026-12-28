@@ -76,7 +76,7 @@ roof = {along = "deep", high = 7}
 wing_front = {like = "wing", at = [-2, 17], wide = 36, windows = {faces = [12, 28]}}
 lawn = {at = "front right", wide = 48, deep = 58}
 lawn_front = {at = [-3, 30], wide = 34, deep = 3, paint = "dark_moss"}
-cypress = {at = [[26, -18.5], "front right"], high = 33, paint = "willow"}
+larch = {at = [[26, -18.5], "front right"], high = 34, wide = 13}
 dish = {at = [-5, 30.5], foot = 20, wide = 6}
 
 [RES_12_09.paints]
@@ -256,7 +256,7 @@ tree = {at = [-20, -18], high = 54, paint = "willow"}
 car = {at = [26, 22], facing = "right", paint = [20, 70, 130]}
 
 [RES_12_14.paints]
-wall = [220, 208, 185]
+wall = [175, 165, 150]
 frame = [170, 180, 185]
 roof = [185, 170, 178]
 asphalt = [145, 140, 130]
@@ -357,7 +357,7 @@ tree = {at = "front right", high = 27, paint = "yew"}
 bush = {at = [[21, -27], [6, 19]], high = 12}
 
 [RES_12_16.paints]
-wall = [180, 180, 185]
+wall = [215, 215, 220]
 dark_navy = [60, 60, 70]
 beam = [125, 110, 85]
 roof = [115, 110, 125]
@@ -400,7 +400,6 @@ beam = [80, 50, 35]
 frame = [195, 175, 160]
 roof = [52, 52, 57]
 slate = [110, 105, 105]
-cobbles = [140, 145, 135]
 olive = [100, 110, 40]
 glass = [35, 35, 40]
 
@@ -567,7 +566,7 @@ balcony = {at = [0, 7], wide = 40, deep = 8, foot = [45, 56], high = 4, paint = 
 mast = {kind = "post", at = [-2, 5], wide = 1.2, foot = 87, high = 15, paint = "iron"}
 
 [RES_12_32.paints]
-wall = [222, 205, 140]
+wall = [180, 165, 110]
 brick = [82, 98, 122]
 frame = [60, 45, 40]
 paving = [150, 145, 145]

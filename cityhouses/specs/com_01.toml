@@ -5,8 +5,8 @@ block = {at = [23.5, -15], wide = 21, deep = 3, foot = 19, high = 16, paint = "s
 panel = {at = [23.5, -12.5], wide = 21, deep = 0.6, foot = 20, high = 15, paint = "yellow"}
 panel_back = {at = [20, -12], wide = 6, deep = 0.6, foot = 28, high = 3, paint = "red"}
 panel_right = {at = [28, -12], wide = 6, deep = 0.6, foot = 23, high = 3, paint = "red"}
-step_front = {at = [17, 21.5], wide = 11, deep = 6, high = 2, paint = "navy"}
-lawn = {at = "front right", wide = 18, deep = 13}
+lawn = {at = [16, 17], wide = 26, deep = 20, kerb = "stone"}
+pool = {at = [16, 17], wide = 19, deep = 12, paint = "navy"}
 cypress = {at = [[25.5, -6], [28, -14]], high = 20}
 flue = {at = [[-4, -12], [-4, -11]], high = 26, paint = "post", wide = 1, on = "house"}
 
@@ -55,7 +55,6 @@ wall = [180, 110, 55]
 cream = [230, 215, 150]
 roof = [165, 65, 65]
 brown = [110, 50, 25]
-cobbles = [150, 150, 145]
 glass = "lilac"
 
 [COM_01_05.wing]
@@ -533,7 +532,7 @@ lamps = {at = [[23, 3], [23, 15], [23, -18], [23, -7]], high = 11}
 bush = {at = [[26, 23], [26, -26]], high = 14, wide = 11}
 
 [COM_01_28.paints]
-wall = [140, 112, 72]
+wall = [110, 90, 60]
 brown = [110, 62, 48]
 dark = [70, 60, 45]
 cream = [200, 190, 110]
@@ -639,7 +638,7 @@ ground = "cobbles"
 flue = {at = [[-6, 19], [-6, -6], [15, 7]], wide = 3, high = 4, paint = "silver", on = "house"}
 
 [COM_01_35.paints]
-wall = [122, 115, 98]
+wall = [112, 105, 90]
 brown = [88, 70, 58]
 rim = [78, 78, 78]
 silver = [215, 215, 215]
@@ -675,7 +674,7 @@ vents_aerial = {at = [-3, 7], wide = 1, high = 28, paint = "silver"}
 
 [COM_01_36]
 like = "COM_01_35"
-paints = {wall = [128, 116, 104], brown = [70, 56, 48]}
+paints = {wall = [115, 105, 95], brown = [70, 56, 48]}
 
 [COM_01_47]
 ground = "cobbles"

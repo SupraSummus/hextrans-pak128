@@ -87,7 +87,7 @@ vents = {kind = "vent", at = [[-4, -19], [6, -16]], wide = 6, high = 4, on = "ho
 flue = {at = [[17, -21], [17, -16]], wide = 2, high = 7, paint = "rim", on = "house"}
 lawn = {at = [3, 3], wide = 46, deep = 9, paint = "lawn"}
 parasols = {at = [[-11, 2], [2, 5], [14, 5]], paints = ["orange", "pink"]}
-cypress = {at = [[-27, 8], [-26, 17], [-25, 26]], high = 22, paint = "lime"}
+cypress = {at = [[-27, 8], [-26, 17], [-25, 26]], high = 22}
 fence = {sides = ["front", "right"], high = 7, apart = 2, paint = "orange"}
 
 [COM_00_03.paints]
@@ -117,7 +117,7 @@ parapet = {paint = "rim"}
 ground = "cobbles"
 lawn = {at = [-17, 23], wide = 20, deep = 9}
 fir = {at = [-17.5, 21], high = 27, paint = "larch"}
-cars = {at = [[23.5, 6.5], [24.5, -16.5]], type = "van", paint = "sky"}
+cars = {at = [[23.5, 6.5], [24.5, -16.5]], facing = "left", type = "camper", top = "black", paint = "sky"}
 
 [COM_00_04.paints]
 pale_grey = [145, 145, 145]
@@ -355,7 +355,7 @@ shrub = {at = [[-14, 32], [32, 5]], wide = 10, deep = 2, high = 7, paint = "leav
 vent = {at = [[-19, 18], [-13, 21], [21, 1]], foot = 20, wide = 2, high = 3, paint = "silver"}
 
 [COM_00_10.paints]
-wall = [190, 40, 25]
+wall = [155, 30, 20]
 deck = [75, 75, 75]
 silver = [215, 215, 215]
 shed = [150, 148, 138]
@@ -433,8 +433,7 @@ bush = {at = [[-13, -24], [-28, -18]], high = 21, paint = "moss"}
 cypress = {at = [-20, -20], high = 34}
 
 [COM_00_11.paints]
-cobbles = [150, 150, 145]
-wall = [155, 120, 92]
+wall = [125, 95, 75]
 pane = [130, 165, 165]
 yellow = [230, 220, 105]
 orange = [200, 125, 45]
@@ -490,7 +489,7 @@ terrace = {kind = "step", at = [-3, -4], wide = 58, deep = 56, high = 2, paint =
 lamps = {at = [[-26, 26], [27, 26], [29, -30]], high = 11}
 
 [COM_00_12.paints]
-wall = [175, 108, 58]
+wall = [140, 85, 45]
 post = [110, 62, 32]
 roof = [78, 78, 98]
 yellow = [240, 225, 45]
@@ -578,11 +577,10 @@ roof = {kind = "gable", high = 12, laid = "tiles"}
 [COM_00_14]
 ground = "cobbles"
 lawn = {at = "front left", wide = 59, deep = 9}
-cypress = {at = [[-18, 25], [-5, 25], [7, 25], [20, 25]], high = 20, paint = "beech"}
+cypress = {at = [[-18, 25], [-5, 25], [7, 25], [20, 25]], high = 20}
 
 [COM_00_14.paints]
-cobbles = [150, 150, 140]
-wall = [205, 145, 120]
+wall = [165, 115, 95]
 roof = [125, 55, 45]
 blue = [65, 85, 170]
 green = [60, 170, 60]
@@ -693,7 +691,6 @@ dish = {at = [-20, 18], foot = 32, wide = 6}
 sign = {side = "front", text = "RX", at = [0, 33], low = 24, wide = 14, high = 8, paint = "text"}
 
 [COM_00_16.paints]
-cobbles = [150, 150, 140]
 wall = [230, 230, 230]
 blue = [30, 125, 190]
 sky = [105, 190, 225]
@@ -807,7 +804,7 @@ upper_right = {like = "upper", at = [17, 3]}
 
 [COM_00_18.paints]
 brown = [125, 78, 42]
-wall = [175, 125, 98]
+wall = [140, 100, 80]
 frame = [140, 92, 58]
 roof = [175, 82, 68]
 ochre = [215, 185, 50]
@@ -843,7 +840,7 @@ chimney = {at = [[-3, 4], [-3, -14]], wide = 5, deep = 4, high = 26, paint = "ir
 ground = "cobbles"
 
 [COM_00_19.paints]
-wall = [175, 66, 50]
+wall = [140, 55, 40]
 stone = [165, 155, 145]
 red = [225, 50, 50]
 roof = [62, 60, 61]
@@ -936,8 +933,7 @@ ground = "cobbles"
 vent = {kind = "block", at = [14, 15], wide = 14, deep = 6, foot = 88, high = 4, paint = "stone"}
 
 [COM_00_22.paints]
-cobbles = [150, 150, 145]
-wall = [185, 190, 190]
+wall = [150, 150, 150]
 deck = [215, 210, 200]
 cream = [250, 225, 180]
 frame = [165, 115, 80]

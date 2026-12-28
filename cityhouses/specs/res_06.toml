@@ -228,7 +228,7 @@ step = {at = [-23, 29], wide = 6, deep = 4, high = 4, paint = "yellow"}
 heap = {kind = "bush", at = [[19, 26], [27, -18]], high = 10, wide = 14, paint = "soil"}
 
 [RES_06_09.paints]
-wall = [185, 185, 205]
+wall = [205, 205, 225]
 frame = [170, 125, 70]
 blue = [55, 80, 155]
 roof = [205, 155, 80]
@@ -321,7 +321,6 @@ boulder_left = {at = [-16, 4], high = 3, paint = "steel", wide = 12, deep = 8, t
 [RES_06_11.paints]
 steel = [130, 130, 115]
 pale_steel = [105, 135, 180]
-cobbles = [140, 150, 125]
 slate = [90, 85, 80]
 roof = [250, 255, 255]
 wall = [195, 200, 200]
@@ -525,7 +524,7 @@ drum_right = {like = "drum_back", at = "right", wide = 16, roof = {high = 4}}
 lorry = {at = [18.5, 11.5], long = 37, cab = "orange", load = "pink"}
 
 [RES_06_16.paints]
-wall = [180, 180, 180]
+wall = [215, 215, 215]
 roof = [225, 180, 110]
 brown = [120, 85, 50]
 silver = [190, 190, 215]
@@ -776,7 +775,7 @@ roof = {along = "deep", windows = false, dormers = {front = false, left = [10]}}
 ground = "cobbles"
 block = {at = [[-9, 6], [8, -11]], wide = 4, foot = 62, high = 7, paint = "dark_rust"}
 lawn = {at = "front right", wide = 17, deep = 17, paint = "olive"}
-cypress = {at = [23.5, 22.5], high = 46}
+thuja = {at = [23.5, 22.5], high = 46}
 
 [RES_06_25.paints]
 wall = [215, 180, 155]
@@ -830,7 +829,6 @@ rim = [95, 85, 65]
 roof = [190, 110, 85]
 dark_rust = [135, 75, 55]
 brown = [90, 45, 25]
-cobbles = [120, 110, 140]
 glass = [70, 65, 75]
 
 [RES_06_27.house]
@@ -1075,7 +1073,7 @@ block_back_right = {at = [23, -15], wide = 3, deep = 9, foot = 90, high = 8, pai
 flue = {at = [0.5, -9.5], foot = 114, high = 17, paint = "deck", wide = 1}
 
 [RES_06_35.paints]
-wall = [190, 110, 65]
+wall = [210, 120, 70]
 ochre = [220, 150, 95]
 burnt = [178, 102, 56]
 silver = [205, 185, 170]
@@ -1147,7 +1145,7 @@ house = {storeys = 5}
 
 [RES_06_39]
 views = 4
-paints = {wall = [165, 165, 172], glass = "grey"}
+paints = {wall = [150, 150, 155], glass = "grey"}
 path = {at = [-11, 31.5], wide = 44, deep = 3}
 path_left = {at = [-31.5, 11], wide = 3, deep = 44}
 tree = {at = [[-7.5, 20], [-24.5, 13]], high = 55, paint = "lime"}
@@ -1396,7 +1394,7 @@ house = {storeys = 7}
 views = 2
 
 [RES_06_48.paints]
-wall = [110, 80, 60]
+wall = [100, 70, 55]
 olive = [145, 115, 95]
 frame = [180, 155, 25]
 deck = [95, 95, 90]
@@ -1486,7 +1484,7 @@ stain = {}
 ground = "cobbles"
 
 [RES_06_53.paints]
-wall = [235, 215, 175]
+wall = [255, 235, 195]
 roof = [42, 47, 42]
 olive = [70, 65, 45]
 frame = [130, 120, 130]
@@ -1599,7 +1597,7 @@ ground = "cobbles"
 flue = {at = [10, 0], foot = 191, high = 20, paint = "pale_silver", wide = 1}
 
 [RES_06_57.paints]
-wall = [190, 115, 65]
+wall = [210, 125, 70]
 ochre = [215, 145, 90]
 burnt = [178, 102, 56]
 silver = [205, 185, 170]
@@ -1648,7 +1646,7 @@ house = {storeys = 12, high = 190}
 [RES_06_60]
 views = 2
 ground = "cobbles"
-paints = {wall = [205, 205, 135], roof = [80, 80, 80], rail = [125, 95, 95]}
+paints = {wall = [185, 185, 120], roof = [80, 80, 80], rail = [125, 95, 95]}
 
 [RES_06_60.house]
 cut = {"front right" = 17}

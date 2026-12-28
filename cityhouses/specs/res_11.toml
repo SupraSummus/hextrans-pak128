@@ -416,7 +416,6 @@ pale_grey = [150, 150, 145]
 beam = [110, 75, 60]
 brown = [95, 60, 45]
 roof = [45, 40, 40]
-cobbles = [115, 120, 100]
 dark_olive = [105, 120, 20]
 glass = [60, 45, 55]
 wall = "stone"

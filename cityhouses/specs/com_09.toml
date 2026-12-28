@@ -68,7 +68,7 @@ chimney = {at = [-3, 9], foot = 25, wide = 7, high = 65, paint = "brick"}
 awning = {kind = "slab", at = [10, 16], wide = 5, deep = 16, foot = 24, high = 2, paint = "brown"}
 
 [COM_09_22.paints]
-wall = [235, 240, 245]
+wall = [190, 190, 195]
 shade = [205, 220, 235]
 grey = [150, 125, 125]
 blue = [55, 105, 175]

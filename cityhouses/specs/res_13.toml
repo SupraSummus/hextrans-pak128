@@ -179,13 +179,13 @@ paints = {wall = [178, 92, 44], joint = [165, 72, 28], door = [125, 62, 28]}
 [RES_13_22]
 like = "RES_12_24"
 views = 2
-paints = {wall = [178, 92, 44], joint = [165, 72, 28], door = [125, 62, 28]}
+paints = {wall = [140, 75, 35], joint = [165, 72, 28], door = [125, 62, 28]}
 house = {storeys = 2}
 
 [RES_13_24]
 like = "RES_12_24"
 views = 2
-paints = {wall = [178, 92, 44], joint = [165, 72, 28], door = [125, 62, 28]}
+paints = {wall = [140, 75, 35], joint = [165, 72, 28], door = [125, 62, 28]}
 
 [RES_13_25]
 like = "RES_12_25"

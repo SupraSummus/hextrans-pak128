@@ -4,8 +4,8 @@ beam = {at = [1.5, -15.5], wide = 3, high = 2, paint = "glass", on = "house"}
 lawn = {at = [23, -13], wide = 6, deep = 34, paint = "olive"}
 lawn_front = {at = [7, 7], wide = 48, deep = 6, paint = "olive"}
 lawn_left = {at = [-21, -2], wide = 7, deep = 56, paint = "olive"}
-cypress = {at = "left", high = 42, paint = "spruce"}
-cypress_front = {at = [-27, 25], high = 15, paint = "beech"}
+cypress = {at = "left", high = 42}
+cypress_front = {at = [-27, 25], high = 15}
 fir = {at = [26, 28], high = 39, paint = "beech"}
 tree = {at = [22, -12], high = 34, wide = 12, paint = "autumn"}
 
@@ -85,7 +85,7 @@ flue = {at = [[-26, 20], [-23, -10]], foot = 21, high = 28, wide = 4, paint = "s
 [IND_01_06.paints]
 wall = [172, 128, 98]
 dark = [105, 98, 85]
-roof = [80, 60, 56]
+roof = [65, 50, 45]
 silver = [175, 172, 182]
 brown = [130, 85, 52]
 rust = [205, 100, 35]
@@ -249,7 +249,7 @@ chimney = {at = [0, -13], high = 22, wide = 3.5, paint = "slate"}
 
 [IND_01_20]
 like = "IND_00_20"
-paints = {wall = [98, 82, 82], beam = [85, 25, 28], stack = [150, 135, 115]}
+paints = {wall = [80, 65, 65], beam = [85, 25, 28], stack = [150, 135, 115]}
 
 [IND_01_29]
 ground = "earth"
@@ -350,7 +350,6 @@ wall = [110, 85, 15]
 roof = [60, 65, 65]
 dark_olive = [145, 130, 40]
 steel = [130, 130, 125]
-cobbles = [170, 160, 150]
 slate = [80, 75, 85]
 glass = [35, 40, 45]
 

@@ -14,7 +14,10 @@ from __future__ import annotations
 import math
 import random
 
+import numpy as np
+
 from .building_kit import add_beam
+from .render import Material, unit
 from .snow import kept_clear
 from .solids import Frame, add_face, add_frustum, ngon
 from .textures import foliage
@@ -28,6 +31,11 @@ BROAD = ((0.0, 0.3), (0.12, 0.74), (0.34, 1.0), (0.58, 0.95), (0.8, 0.68),
          (0.94, 0.34), (1.0, 0.04))
 SPINDLE = ((0.0, 0.4), (0.1, 0.9), (0.3, 1.0), (0.55, 0.88), (0.78, 0.56),
            (0.92, 0.26), (1.0, 0.03))
+SPIRE = ((0.0, 0.35), (0.12, 0.85), (0.3, 1.0), (0.55, 0.82), (0.78, 0.46),
+         (0.92, 0.17), (1.0, 0.02))
+# Broad down to the grass.
+BEEHIVE = ((0.0, 0.8), (0.12, 1.0), (0.4, 0.88), (0.7, 0.58), (0.9, 0.26),
+           (1.0, 0.03))
 MOUND = ((0.0, 0.8), (0.3, 1.0), (0.62, 0.88), (0.86, 0.52), (1.0, 0.06))
 # A fan of boughs, flat on top.
 FAN = ((0.0, 0.15), (0.45, 0.66), (0.74, 1.0), (0.92, 0.72), (1.0, 0.08))
@@ -35,6 +43,8 @@ FAN = ((0.0, 0.15), (0.45, 0.66), (0.74, 1.0), (0.92, 0.72), (1.0, 0.08))
 SKIRTS = (*(q for k in range(5) for q in
             ((k / 5, 1 - k / 5), ((k + 0.8) / 5, 0.5 - 0.09 * k))),
           (1.0, 0.02))
+
+NEEDLES = Material(sheen=((-1.0, 0.6), (-0.2, 0.7), (0.4, 1.0), (0.9, 1.35)))
 
 # From the core out: `(radius, tone, share of gaps)`.
 SHELLS = ((0.66, 0.6, 0.0), (0.84, 0.9, 0.4), (1.0, 1.15, 0.5))
@@ -47,7 +57,8 @@ DENSE = ((0.94, 0.72, 0.0), (1.0, 1.02, 0.3))
 CLUMP = ((0.75, 0.88, 0.3), (1.05, 1.2, 0.55))
 
 
-def shell(model, fr: Frame, s, p, z0, z1, r, outline, shader, bulge, n=9):
+def shell(model, fr: Frame, s, p, z0, z1, r, outline, shader, bulge, n=9,
+          material=None):
     """The outline turned round the axis at `(s, p)`, each corner moved
     in or out by up to the share `bulge`."""
     chance = random.Random(f"{s:.3f} {p:.3f}").uniform
@@ -56,11 +67,14 @@ def shell(model, fr: Frame, s, p, z0, z1, r, outline, shader, bulge, n=9):
         spokes = [1 + chance(-bulge, bulge) for _ in range(n)]
         rings.append([fr.world(s + k * a, p + k * b, z0 + t * (z1 - z0))
                       for k, (a, b) in zip(spokes, ngon(0, 0, r * w, n))])
+    out = [unit(np.subtract(fr.world(s + a, p + b, 0.3), fr.world(s, p, 0)))
+           for a, b in ngon(0, 0, 1, n)]
     for low, high in zip(rings, rings[1:]):
         for i in range(n):
             j = (i + 1) % n
             add_face(model, [low[i], low[j], high[j], high[i]], BARK,
-                     shader=shader)
+                     shader=shader, material=material,
+                     normals=material and [out[i], out[j], out[j], out[i]])
 
 
 def crown_at(outline, up) -> float:
@@ -113,6 +127,17 @@ def tree(model, fr: Frame, s, p, h, r, colour, outline=BROAD, *, z=0.0,
            0.035 if airy or dense else 0.03 + 0.18 * r,
            0.05 if evergreen else 0.1 if dense else 0.18,
            evergreen=evergreen, hang=hang)
+
+
+def cypress(model, fr: Frame, s, p, h, r, colour=(58, 164, 24), *, z=0.0,
+            outline=SPIRE, foot=0.1):
+    """A slim evergreen on a short trunk: its fine needles close to one coat,
+    dark where they stand in their own shade."""
+    wood = 0.006 + 0.02 * h
+    add_frustum(model, fr, s, p, wood, wood, z, z + 0.2 * h, BARK, n=6)
+    shell(model, fr, s, p, z + foot * h, z + h, r, outline,
+          foliage(colour, 0.02, fr.world(s, p, 0)[:2], hang=3.0), 0.04,
+          material=NEEDLES)
 
 
 def leaves(model, fr: Frame, s, p, z0, z1, r, colour, outline, shells, size,
