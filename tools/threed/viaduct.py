@@ -477,7 +477,7 @@ class Arcade:
     `feet` if not of the same stone, and open between them unless `closed`
     by a wall a little behind."""
     stone: Stone
-    pier: float = 0.115
+    pier: float = 0.125
     crown: float = -0.13
     foot: float = 0.07
     ring_w: float = 0.08
@@ -803,8 +803,8 @@ class Stem:
 
 @dataclass(frozen=True)
 class Legs:
-    """A beam across the way where it crosses the tile's edge, `out` from
-    the middle, and a leg under either end of it, of `stone` or a lattice
+    """A beam across the way where it crosses the tile's edge, and a leg
+    under either end of it, `out` from the middle, of `stone` or a lattice
     of steel of that colour.  The legs at an edge are those of the tile
     behind it, as in pak128: a tile further to the front is drawn later
     and would cover them, and one's own behind the far edge would show
@@ -817,14 +817,14 @@ class Legs:
     split: bool = False
 
     def build(self, model, plan, deck_w):
-        half_w = self.out
+        beam = min(self.out + 0.03, 0.5)
         for m, _ in plan.ends:
             fr = Frame(-m, origin=tuple(m))
             near = m @ np.array(plan.to_camera) > 0
             for sign in (-1, 1) if near or self.split else ():
                 self._leg(model, fr, (1 - 0.5 * self.split) * self.half,
-                          sign * (half_w - self.half), plan)
-            add_block(model, fr, 0.0, 0.03, -half_w, half_w,
+                          sign * (self.out - self.half), plan)
+            add_block(model, fr, 0.0, 0.03, -beam, beam,
                       self.top, 0.0, self.beam_colour, material=DULL)
         if len(plan.ends) == 1:
             # `fr` is the frame of that edge; the dead end needs legs too.
@@ -832,8 +832,8 @@ class Legs:
             s, _ = fr.local(*end.point(0.5))
             for sign in (-1, 1):
                 self._leg(model, fr, s - self.half,
-                          sign * (half_w - self.half), plan)
-            add_block(model, fr, s - 0.03, s, -half_w, half_w, self.top, 0.0,
+                          sign * (self.out - self.half), plan)
+            add_block(model, fr, s - 0.03, s, -beam, beam, self.top, 0.0,
                       self.beam_colour, material=DULL)
 
     def _leg(self, model, fr, s, p, plan):

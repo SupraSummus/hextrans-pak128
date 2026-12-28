@@ -57,8 +57,8 @@ def steel(params, legs, *more):
     return open_deck(params).plus(legs, *more)
 
 
-def on(stone, half=0.058):
-    return vd.Legs(half, stone, STEEL, out=0.47)
+def on(stone, half=0.0625):
+    return vd.Legs(half, stone, STEEL, out=0.4375)
 
 
 GIRDER = vd.Lattice(-0.24, -0.02, STEEL, pitch=0.1, tied=True)
@@ -111,7 +111,7 @@ TIERS = {
     "rail_180_elevated": arches(
         rp.RAIL_180, PALE_CONCRETE, vd.Rail(
             colour=vd.RAILING, post=vd.STEEL_DARK, kerb=PALE, bars=(0.125,),
-            pitch=0.125, kerb_size=(0.075, 0.05)), pier=0.07,
+            pitch=0.125, kerb_size=(0.075, 0.05)), pier=0.0625, leg=0.125,
         panels=vd.Panels(0.125, 0.02, MESH)),
     "rail_200_elevated": ballasted(rp.RAIL_200, (
         vd.Slab(0.03, STEEL), TOWERS, vd.Knees(0.24, 0.55, STEEL),

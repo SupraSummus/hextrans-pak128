@@ -40,7 +40,7 @@ TIERS = {
         vd.Parapet(STONE, share=0.16, coping=PALE))),
     "road_090_elevated": vd.Viaduct(road(rp.ROAD_090), 0.43, (
         vd.Slab(0.09, CONCRETE),
-        vd.Pier((0.1, 0.11), DARK_CONCRETE, cut=0.04),
+        vd.Pier((0.11, 0.11), DARK_CONCRETE, cut=0.04),
         rp.SLIM_RAIL)),
     "highway_110_elevated": vd.Viaduct(road(rp.HIGHWAY_110), 0.485, (
         vd.Slab(0.09, CONCRETE),
@@ -48,7 +48,7 @@ TIERS = {
         rp.GUARD_RAIL)),
     "highway_130_elevated": vd.Viaduct(road(rp.HIGHWAY_130), 0.485, (
         vd.Slab(0.07, CONCRETE),
-        vd.Pier((0.1, 0.11), STONE, (-0.3, 0.3), cut=0.04),
+        vd.Pier((0.11, 0.11), STONE, (-0.27, 0.27), cut=0.04),
         rp.GUARD_RAIL)),
     "highway_200_elevated": vd.Viaduct(road(rp.HIGHWAY_200), 0.485, (
         vd.Slab(0.07, CONCRETE),
