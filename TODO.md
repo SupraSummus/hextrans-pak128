@@ -44,6 +44,13 @@ is not found there: a null pointer.
 Next move, in the engine: look the factory up on the first tile of
 `get_building()->get_footprint( rotation )` instead.
 
+**The slabs over the piers of the blocks have one tone.**
+Under a gable of tin or lead (`RES_27_33`, `RES_29_47`)
+pak128 lays them as light as the gable and with its ribs,
+under one of rust or concrete (`RES_25_21`, `RES_29_22`) dark and plain;
+ours are a plain 0.8 of the gable.
+Next move: let the livery in `cityhouses/hex_blocks/flats.toml` say it.
+
 **The corner blocks of flats are not drawn.**
 Layouts 4 to 7 of the 504 blocks in `cityhouses/res/blocks`
 were corner buildings in pak128, and the measuring leaves them out:
