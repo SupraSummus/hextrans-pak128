@@ -125,7 +125,7 @@ def old_post():
         limb(model, fr, [(-e, p, 0.0), (-e, p, 0.22)], 0.024, green)
         add_frustum(model, fr, -e, p, 0.045, 0.012, 0.22, 0.27, green,
                     n=8)
-    green = (96, 146, 44)
+    green = (76, 122, 38)
     for s, p, h in ((0.2, 1.0, 0.62), (-0.24, 1.05, 0.62), (0.26, -1.05, 0.66),
                     (-0.14, -1.08, 0.66)):
         tree(model, MIDDLE, s, p, h, 0.38 * h, green, airy=True)
