@@ -698,12 +698,10 @@ class _Builder:
         self.p.parapet.build(m, _Sides(ys[0], ys[-1]), self.half_w)
         m = m.moved(lambda p: (*p[:2], p[2] + float(np.interp(p[1], ys, zs))),
                     lambda p: (*p[:2], p[2] - np.interp(p[1], ys, zs)))
-        first = len(self.model.verts)
-        self.model.verts += m.verts
-        self.model.quads += [
-            (*(first + v for v in q[:4]), q[4], "front", q[6],
-             q[7] if q[8] == LIT else vd.scaled(q[7], WALL_GAIN), *q[8:])
-            for q in m.quads]
+        m.quads = [q if q[8] == LIT else
+                   (*q[:7], vd.scaled(q[7], WALL_GAIN), *q[8:])
+                   for q in m.quads]
+        self.model.add(m, "front")
 
     def add_parapet(self) -> None:
         """The head wall above the deck and the steps of its crown."""

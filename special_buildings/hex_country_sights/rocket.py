@@ -8,7 +8,8 @@ import numpy as np
 from tools.threed.building_kit import add_beam, ground
 from tools.threed.plot import lathe, limb, viewer, wall_sign
 from tools.threed.props import (
-    along, forklift, motorcar, rect, ring_solid, truck, turned_frame, wheel)
+    along, forklift, lifted, motorcar, rect, ring_solid, truck, turned_frame,
+    wheel)
 from tools.threed.render import METAL, Model
 from tools.threed.solids import add_block, add_face, ngon
 from tools.threed.special_colours import LAMP_RED, LAMP_YELLOW
@@ -54,17 +55,6 @@ def railings():
         keep = (sx % 2 == 0) | ((wz / 0.075) % 1.0 < 0.22)
         return np.repeat(colour[None], len(sx), 0), keep
     return shader
-
-
-def grown(model, k, at, draw):
-    """What `draw` puts on a model, `k` times as large about the ground
-    point `at`: the lorries of this sight are larger than the kit's."""
-    part, base = Model(), len(model.verts)
-    draw(part)
-    model.verts.extend(tuple(a + k * (v - a) for v, a in zip(vert, at))
-                       for vert in part.verts)
-    model.quads.extend(tuple(i + base for i in q[:4]) + q[4:]
-                       for q in part.quads)
 
 
 def fence(model, fr):
@@ -281,8 +271,9 @@ def rocket_pad():
     add_block(model, fr, 0.39, 0.45, 0.763, 0.775, 0.13, 0.19, (140, 166, 250))
     paint, white = (104, 140, 180), (244, 246, 248)
     for s, p in ((0.34, 1.36), (-0.62, 0.96)):
-        grown(model, 1.25, fr.world(s, p, 0.0), lambda m: truck(
-            m, fr, s, p, a=-90, cab=paint, load="tank", colour=paint))
+        lifted(model, 0.0, lambda m: truck(
+            m, fr, s, p, a=-90, cab=paint, load="tank", colour=paint),
+            size=1.25, about=fr.world(s, p, 0.0)[:2])
     for s, p, a in ((-0.84, -1.24, 0), (0.76, -1.24, 0)):
         motorcar(model, fr, s, p, white, a=a)
         f = along(fr, s, p, a)
@@ -291,7 +282,8 @@ def rocket_pad():
                       0.145, c)
         add_block(model, f, -0.12, 0.12, -0.082, 0.082, 0.038, 0.05,
                   (24, 24, 24))
-    grown(model, 1.4, fr.world(0.72, 0.46, 0.0), lambda m: forklift(
-        m, fr, 0.72, 0.46, -90, (240, 234, 110)))
+    lifted(model, 0.0, lambda m: forklift(
+        m, fr, 0.72, 0.46, -90, (240, 234, 110)),
+        size=1.4, about=fr.world(0.72, 0.46, 0.0)[:2])
     crane_lorry(model, fr, -1.47, 0.5)
     return model

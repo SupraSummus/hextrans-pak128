@@ -21,7 +21,6 @@ from tools.threed.props import hedge, lying_tank, pitched
 from tools.threed.render import HexCamera, Model, render
 from tools.threed.shaders import ground_shader
 from tools.threed.signs import picture
-from tools.threed.sites import scaled
 from tools.threed.solids import (
     Frame, add_block, add_face, add_frustum, add_solid)
 from tools.threed.special_colours import LAMP_RED as RED, PLAYER
@@ -67,7 +66,7 @@ def lightning(m: Model, x: float, z: float) -> None:
 
 
 def on_hexes(m: Model) -> Model:
-    return scaled(m, TILE).turned(-math.radians(TURN), (0, 0), (0, 0))
+    return m.scaled(TILE).turned(-math.radians(TURN), (0, 0), (0, 0))
 
 
 def pole(m: Model, s: float, p: float, h: float, half: float = 0.005,

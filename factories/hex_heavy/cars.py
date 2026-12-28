@@ -7,7 +7,7 @@ from factories.hex_heavy.parts import artic, strip, windows
 from tools.threed.building_kit import ground
 from tools.threed.plot import box, limb, on_wall, palings, plate
 from tools.threed.props import (
-    along, fir, flat_block, motorcar, rect, turned_frame, wheels)
+    along, fir, flat_block, lifted, motorcar, rect, turned_frame, wheels)
 from tools.threed.render import Model
 from tools.threed.solids import (
     add_block, add_frustum, add_solid, add_spheroid)
@@ -324,15 +324,9 @@ def carrier(model, blue=(20, 60, 200)):
                 limb(model, f, [(s, q, 0.08), (s, q, 0.32)], 0.02, blue)
         for s, z, c in ((a + 0.23, 0.1, 1), (a + 0.68, 0.1, 0),
                         (a + 0.23, 0.31, 4), (a + 0.68, 0.31, 2)):
-            car(model, f, s, 0.0, PAINTS[c], z=z)
+            lifted(model, z, lambda m: motorcar(
+                m, f, s, 0.0, PAINTS[c]))
     return load
-
-
-def car(model, fr, s, p, colour, *, a=0.0, z=0.0):
-    """A `motorcar`, on a deck `z` high."""
-    n = len(model.verts)
-    motorcar(model, fr, s, p, colour, a=a)
-    model.verts[n:] = [(x, y, h + z) for x, y, h in model.verts[n:]]
 
 
 def van(model, s, p, a):
@@ -370,14 +364,14 @@ def new_cars(model):
         for i, c in enumerate(row):
             p = first[k] + 0.42 * i
             if p < 2.8:
-                car(model, FR, 1.74 + 0.19 * k, p, PAINTS[int(c)], a=90)
+                motorcar(model, FR, 1.74 + 0.19 * k, p, PAINTS[int(c)], a=90)
     for k, c in enumerate(((190, 14, 36), (142, 134, 255), (142, 134, 255),
                            (190, 14, 36), (190, 14, 36))):
-        car(model, FR, 2.9, 0.72 + 0.52 * k, c, a=-90)
+        motorcar(model, FR, 2.9, 0.72 + 0.52 * k, c, a=-90)
     # The visitors.
     for p, c in ((-0.37, (206, 34, 14)), (-0.1, (130, 142, 142)),
                  (0.42, (250, 220, 20)), (0.98, (104, 150, 120))):
-        car(model, FR, 0.68, p, c)
+        motorcar(model, FR, 0.68, p, c)
 
 
 def fences(model):

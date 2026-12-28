@@ -316,6 +316,22 @@ class Model:
                      for q in self.quads]
         return out
 
+    def scaled(self, k: float, about=(0.0, 0.0), up=0.0) -> "Model":
+        """This model at `k` of its size, the plan point `about` in its
+        place, `up` higher."""
+        a, b = about
+        return self.moved(
+            lambda p: (a + k * (p[0] - a), b + k * (p[1] - b), k * p[2] + up),
+            lambda p: (a + (p[0] - a) / k, b + (p[1] - b) / k,
+                       (p[2] - up) / k))
+
+    def add(self, part: "Model", layer: str | None = None) -> None:
+        """A copy of `part` too, on the `layer` if it is given."""
+        base = len(self.verts)
+        self.verts += part.verts
+        self.quads += [(*(base + i for i in q[:4]), q[4], layer or q[5],
+                        *q[6:]) for q in part.quads]
+
     def points(self) -> np.ndarray:
         """The vertices as an array `(n, 3)`."""
         return np.array(self.verts, np.float64).reshape(-1, 3)

@@ -295,18 +295,8 @@ def cars(plot: Plot, kind, *, at, paint=None, paints=(), facing="front",
         motorcar(car, plot.fr, b * PX, a * PX,
                  plot.paint(paints[i % len(paints)]), a=turn(facing),
                  kind=type, hood=top and plot.paint(top))
-        put(plot.model, car, foot * UP, long / 21,
-            plot.fr.world(b * PX, a * PX, 0.0))
-
-
-def put(model, part: Model, up, size=1.0, about=(0.0, 0.0, 0.0)):
-    """`part` in the model, `size` times as large `about` a point on the
-    ground, raised by `up`."""
-    base, (a, b, _) = len(model.verts), about
-    model.verts.extend((a + size * (x - a), b + size * (y - b), size * z + up)
-                       for x, y, z in part.verts)
-    model.quads.extend((*(base + i for i in q[:4]), *q[4:])
-                       for q in part.quads)
+        plot.model.add(car.scaled(
+            long / 21, plot.fr.world(b * PX, a * PX, 0.0)[:2], foot * UP))
 
 
 # --- Things ------------------------------------------------------------------
@@ -354,7 +344,7 @@ def parasols(plot: Plot, kind, *, at, paints, **foot):
         shade = Model()
         parasol(shade, plot.fr, b * PX, a * PX,
                 [plot.paint(p) for p in paints], r=6.5 * PX, h=8 * UP)
-        put(plot.model, shade, plot.foot(**foot) * UP)
+        plot.model.add(shade.scaled(1.0, up=plot.foot(**foot) * UP))
 
 
 def lamps(plot: Plot, kind, *, at, high=15):

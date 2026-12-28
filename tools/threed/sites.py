@@ -68,15 +68,6 @@ def _drawn(draw, fr: Frame, *phase) -> Model:
     return model
 
 
-def scaled(model: Model, k: float, about=(0.0, 0.0)) -> Model:
-    """`model` at `k` of its size, the plan point `about` in its place;
-    shaders see it unscaled."""
-    ox, oy = about
-    return model.moved(
-        lambda p: (ox + k * (p[0] - ox), oy + k * (p[1] - oy), k * p[2]),
-        lambda p: (ox + (p[0] - ox) / k, oy + (p[1] - oy) / k, p[2] / k))
-
-
 def share(site: Site) -> float:
     """How large a `site` is baked, a share of what `build` gives: 1, or
     where its plot leaves the hexes the most hundredths at which it does
@@ -110,7 +101,7 @@ def models(site: Site, snow=False,
             model = under_snow(model)
         if (k := 1.0 if square else share(site)) != 1:
             at = site.plot[0].origin
-            model = scaled(model, k, at)
+            model = model.scaled(k, at)
             mouth = mouth and (*(o + k * (m - o) for o, m in zip(at, mouth)),
                                k * mouth[2])
         out.append(model)

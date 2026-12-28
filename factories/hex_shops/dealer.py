@@ -10,7 +10,7 @@ from tools.threed.laid import gravel
 from tools.threed.plot import (
     box, cobbled, gateway, lathe, limb, on_wall, plate, sashes, wall_sign)
 from tools.threed.props import (
-    flat_block, motorcar, text_width, truck, turned_frame)
+    flat_block, lifted, motorcar, text_width, truck, turned_frame)
 from tools.threed.render import Model
 from tools.threed.shaders import speckle_shader
 from tools.threed.sights import rock
@@ -338,8 +338,7 @@ def car_dealer():
     for s, p, r, h in ((2.05, 1.98, 0.2, 0.16), (1.95, 1.75, 0.16, 0.12),
                        (1.9, 2.22, 0.17, 0.14), (2.12, 2.24, 0.12, 0.1)):
         rock(model, FR, s, p, r, h, (238, 222, 210))
-    start = len(model.verts)
-    motorcar(model, FR, 1.98, 2.0, (218, 150, 50), a=90, kind="old")
-    model.verts[start:] = [(x, y, z + 0.14) for x, y, z in model.verts[start:]]
+    lifted(model, 0.14, lambda m: motorcar(
+        m, FR, 1.98, 2.0, (218, 150, 50), a=90, kind="old"))
     signboard(model, 2.34, 1.66, 2.28, 0.02, 0.17)
     return model
