@@ -69,6 +69,15 @@ A face three dots wide was tried and read no better:
 M and N lose their strokes, and it has no small letters.
 Next move: shorter words there, if anyone minds.
 
+**Some city houses still lack what pak128 drew on several of them.**
+The ventilators on `COM_00_03`, `COM_05_03` and `COM_05_12` are long boxes
+with a row of holes, ours are square.
+The balconies of `COM_06_43` and `COM_06_44` are pale bands before the windows,
+and the windows of `RES_01_34` have a gable over each.
+Flower beds in the open, as on `RES_01_02`, are ragged at the top,
+ours are cut like a hedge.
+Next move: `vent` as long as it is told, then a band of balconies.
+
 **The thin parts of the houses have thirty thicknesses.**
 A `post`, `beam` or `panel` in `cityhouses/specs/` is
 anything from 0.2 to 2.8 px thick, most of them 0.6, 0.8, 1.2 or 1.4,
