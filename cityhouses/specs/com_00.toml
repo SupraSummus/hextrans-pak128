@@ -839,7 +839,12 @@ chimney = {at = [[-3, 4], [-3, -14]], wide = 5, deep = 4, high = 26, paint = "ir
 
 [COM_00_19]
 ground = "cobbles"
-sign = {side = "front", text = "WU", at = [-15, 18], low = 61, wide = 11, high = 8, paint = "gold", board = "red", lit = true}
+dancer = {kind = "turned", at = [-15, 17], foot = 59, profile = [[11, 0], [4, 6], [3, 8], [0.5, 11]], paint = "red"}
+dancer_rear = {like = "dancer", at = [20, -19], foot = 64}
+wings = {kind = "panel", at = [-15, 16], wide = 13, deep = 1, foot = 64, high = 7, paint = "black"}
+wings_rear = {like = "wings", at = [19, -19], wide = 1, deep = 13, foot = 69}
+feathers = {kind = "panel", at = [[-19.5, 16.6], [-10.5, 16.6]], wide = 2, deep = 1, foot = 65, high = 4, paint = "gold"}
+feathers_rear = {like = "feathers", at = [[19.6, -23.5], [19.6, -14.5]], wide = 1, deep = 2, foot = 70}
 
 [COM_00_19.paints]
 wall = [135, 48, 37]
@@ -883,12 +888,6 @@ ends = [[0, 29], [28, -4]]
 high = 50
 apart = 8
 paint = "wood"
-
-[COM_00_19.sign_rear]
-like = "sign"
-side = "right"
-at = [21, -18]
-low = 65
 
 [COM_00_21]
 like = "COM_07_18"

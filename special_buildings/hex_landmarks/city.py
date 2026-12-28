@@ -905,7 +905,7 @@ def old_house(model, fr):
     built(model, fr, facing="left", ground="cobbles", paints=dict(
         yellow=(250, 225, 70), orange=(225, 160, 70), mortar=(170, 110, 50),
         roof=(84, 50, 48), tile=(206, 76, 88), tan=(170, 134, 100),
-        stone=(135, 125, 115),
+        stone=(135, 125, 115), pale=(205, 198, 180),
         grey=(118, 112, 114), soot=(92, 87, 90), brown=(165, 95, 60),
         glass=(70, 45, 55), shadow=(70, 62, 55)),
         arcade=dict(
@@ -919,8 +919,10 @@ def old_house(model, fr):
             at=[2, 13], wide=42, deep=28, on="arcade", storeys=2, storey=15,
             paint="yellow", deck="soot",
             stripe=dict(paint="stone", low=0, high=1),
+            stripe_eaves=dict(paint="stone", low=14, high=15, floors="top"),
             windows=dict(front=[8, 20, 32], right=[15], abreast=2, wide=2,
                          low=4, high=12, rim="brown"),
+            parapet=dict(high=4, paint="tile"),
             chimney=dict(at=[[-19, -9], [0, -6], [0, -13]], high=22, wide=4,
                          paint="yellow")),
         cap=dict(kind="block", at=[[-17, 4], [2, 7], [2, 0]], foot=79, wide=5,
@@ -930,10 +932,12 @@ def old_house(model, fr):
                        kind="hip", gables=["back"], high=25, eaves=0,
                        slopes=dict(front="tile"), laid="tiles")),
         oriel=dict(
-            at=[23, 26], askew=45, wide=7.5, foot=14, storeys=2, storey=15,
-            paint="yellow", stripe=dict(paint="stone", low=0, high=1),
-            windows=dict(all=1, wide=4, low=4, high=12, rim="brown"),
-            roof=dict(kind="hip", high=9, paint="tile")),
+            at=[23, 26], askew=45, wide=7.5, foot=9, storeys=2, storey=17,
+            paint="pale", stripe=dict(paint="stone", low=0, high=1),
+            windows_panel=dict(all=1, wide=5.5, low=1, high=5,
+                               paint="yellow"),
+            windows=dict(all=1, wide=4, low=6, high=14, rim="brown"),
+            roof=dict(kind="hip", high=7, paint="tile")),
         neighbour=dict(
             at=[2, -10], wide=42, deep=17, storeys=4, storey=14, paint="grey",
             windows=dict(right=3, wide=2, low=3, high=11, paint="shadow",
@@ -951,7 +955,7 @@ def old_house(model, fr):
         merlons=dict(
             at=[[-16.5, 26], [-7, 26], [2, 26], [11, 26], [20.5, 26],
                 [20.5, 14], [20.5, 3]],
-            wide=6, deep=2, high=6, on="house", paint="yellow",
+            wide=4, deep=2, high=8, on="house", paint="yellow",
             roof=dict(kind="flat", eaves=0, high=1, paint="tile")))
 
 

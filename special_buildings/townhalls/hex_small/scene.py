@@ -42,28 +42,28 @@ def desert(model, fr: Frame):
     foot of the tower, a veranda at the right end."""
     brick = dict(brick=dict(paint="mortar", share=0.12),
                  corners=dict(wide=1.5, paint="timber"))
+    sash = dict(paint="dark", rim="timber", panes=2, posts="frame")
     slates = dict(laid="slates")
     built(
         model, fr, facing="left", ground="sand", paints=dict(
             sand=(222, 184, 150), wall=(164, 94, 68), mortar=(126, 68, 50),
             trim=(140, 104, 82), stairs=(150, 120, 100), floor=(96, 76, 66),
             roof=(152, 154, 140), cap=(158, 160, 148), skirt=(150, 124, 106),
-            copper=(84, 110, 122), timber=(100, 56, 40), dark=(46, 36, 42),
+            copper=(84, 110, 122), timber=(100, 56, 40),
+            frame=(186, 122, 88), dark=(46, 36, 42),
             leaf=(166, 158, 84), fir=(141, 134, 71)),
         ground_floor=dict(
             at=[-2, -1], wide=48, deep=31, high=22, plinth=3, **brick,
             stripe=dict(low=-3, high=0, paint="trim"),
-            windows=dict(front=[5, 16, 41], back=4, left=3, wide=4, low=3,
-                         high=14, paint="dark", rim="timber"),
-            windows_right=dict(right=[4], wide=4, low=3, high=14,
-                               paint="dark", rim="timber"),
+            windows=sash | dict(front=[5, 16, 41], back=4, left=3, right=[4],
+                                wide=4, low=3, high=14),
             door=dict(right=[17], wide=17, high=17, paint="dark"),
             roof=slates | dict(kind="hip", slope=[[6, 4]], eaves=4,
                                paint="skirt")),
         upper_floor=dict(
             at=[-2, -1], wide=48, deep=31, foot=22, high=21, **brick,
-            windows=dict(front=[5, 16, 41], back=4, left=3, wide=4,
-                         low=5, high=16, paint="dark", rim="timber"),
+            windows=sash | dict(front=[5, 16, 41], back=4, left=3, wide=4,
+                                low=5, high=16),
             stripe=dict(low=19, high=21, paint="trim"),
             windows_arcade=dict(right=6, wide=3.5, low=4, high=17,
                                 paint="dark", rim="timber"),
@@ -73,8 +73,7 @@ def desert(model, fr: Frame):
                                eaves=2)),
         tower=dict(
             at=[2.5, 17], wide=11, deep=11, high=60, **brick,
-            windows=dict(front=1, wide=4, low=30, high=43, paint="dark",
-                         rim="timber"),
+            windows=sash | dict(front=1, wide=4, low=30, high=43),
             roof=dict(kind="hip", slope=[[4.5, 8]], eaves=1, paint="cap")),
         lantern=dict(
             at=[2.5, 17], wide=5.5, deep=5.5, foot=66, high=12,
