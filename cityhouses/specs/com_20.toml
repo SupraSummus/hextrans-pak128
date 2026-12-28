@@ -72,13 +72,13 @@ asphalt = [225, 205, 190]
 wall = [182, 100, 88]
 trim = [205, 170, 148]
 dark = [120, 72, 66]
-violet = [92, 84, 100]
 cream = [215, 200, 180]
 deck = [225, 198, 175]
 slate = [115, 125, 145]
 glass = [80, 60, 66]
 hood = [215, 165, 145]
-
+tan = [195, 160, 120]
+red = [150, 70, 60]
 [COM_20_20.awning]
 kind = "body"
 at = [-2, 28]
@@ -103,7 +103,7 @@ storeys = 5
 storey = 14
 deck = "deck"
 windows = {all = 6, wide = 3, low = 3, high = 11, rim = "dark", floors = "upper", hood = "dark", sill = "hood", panes = 1, posts = "hood"}
-shop = {sides = ["front", "right", "back", "left"], high = 16, paint = "violet"}
+shop = {sides = ["front", "right", "back", "left"], high = 16, paint = "dark", goods = ["tan", "red"]}
 ledge = {low = 0, high = 1, paint = "trim", floors = [1]}
 corners = {wide = 3, paint = "dark"}
 pilasters = {all = [14, 28], wide = 2, paint = "dark"}

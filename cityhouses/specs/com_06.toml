@@ -689,7 +689,9 @@ brown = [120, 65, 60]
 wall_white = [250, 250, 250]
 glass = [155, 155, 160]
 cream = [240, 220, 205]
-
+dark = [75, 60, 65]
+tan = [190, 150, 100]
+red = [150, 75, 60]
 [COM_06_27.house]
 at = [-6.5, -1]
 wide = 33
@@ -697,14 +699,13 @@ deep = 48
 storeys = 6
 storey = 12.5
 plinth = 8
-door = {faces = 2, sides = 3, paint = "brown", wide = 13, low = -5, high = 8, panes = 3, posts = [70, 40, 45]}
 deck = "slate"
 stripe = {paint = "wall_white", low = -8, high = 10, floors = "ground"}
 parapet = {paint = "purple"}
 windows = {faces = [4.5, 12.5, 20.5, 28.5], sides = 6, wide = 5, low = 3, high = 10, rim = "frame", sill = "purple", floors = "upper"}
 stripe_cream = {paint = "cream", low = -1, high = 1, floors = "upper"}
 pilasters = {faces = [0.5, 16.5, 32.5], sides = [0.5, 16, 32, 47.5], wide = 1, paint = "purple"}
-
+windows_shop = {faces = 2, sides = 3, wide = 13, low = -5, high = 8, paint = "dark", panes = 3, posts = "frame", goods = ["brown", "tan", "white", "red"], floors = "ground"}
 [COM_06_30]
 ground = "cobbles"
 cypress = {at = [[-13, 30.5], [-7.5, 30.5], [-2.5, 30.5]], high = 24, wide = 5}

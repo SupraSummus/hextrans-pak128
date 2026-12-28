@@ -768,8 +768,9 @@ pale_grey = [165, 165, 155]
 dark_rust = [150, 65, 40]
 dark_ochre = [205, 190, 20]
 cream = [200, 190, 175]
-navy = [60, 60, 110]
-
+dark = [60, 55, 70]
+tan = [185, 145, 105]
+red = [150, 50, 50]
 [RES_05_24.wing]
 at = [-2.5, 15.5]
 wide = 57
@@ -798,10 +799,11 @@ stripe_green = {paint = "green", low = 14, high = 16, floors = "ground"}
 ledge = {paint = "green", low = 0, floors = "upper"}
 pilasters = {front = [25], wide = 11, paint = "slate"}
 windows_shop.front = [8, 45]
+windows_shop.goods = ["tan", "red", "blue", "cream"]
 windows_shop.wide = 13
 windows_shop.low = 0
 windows_shop.high = 12
-windows_shop.paint = "navy"
+windows_shop.paint = "dark"
 windows_shop.rim = "pale_grey"
 windows_shop.panes = 3
 windows_shop.posts = [190, 175, 205]
@@ -832,10 +834,11 @@ windows.panes = [3, 1]
 windows.floors = "upper"
 ledge = {paint = "dark_ochre", low = 0, high = 3, floors = "upper"}
 windows_shop.right = [8, 24, 54]
+windows_shop.goods = ["tan", "red", "blue", "cream"]
 windows_shop.wide = 13
 windows_shop.low = 0
 windows_shop.high = 12
-windows_shop.paint = "navy"
+windows_shop.paint = "dark"
 windows_shop.rim = "pale_grey"
 windows_shop.panes = 3
 windows_shop.posts = [190, 175, 205]
@@ -904,7 +907,11 @@ green = [5, 110, 65]
 shop = [85, 60, 95]
 glass = [130, 125, 130]
 roof = [70, 100, 70]
-
+dark = [70, 60, 75]
+tan = [180, 130, 90]
+red = [165, 45, 40]
+pale = [185, 180, 185]
+blue = [75, 95, 150]
 [RES_05_30.house]
 at = [0, 15]
 wide = 64
@@ -920,10 +927,11 @@ windows.rim = "rim"
 windows.floors = [2, 3]
 windows_sides = {sides = 2, wide = 5, low = 7, high = 15, rim = "rim", floors = [0, 1]}
 windows_shop.front = [9, 25, 55]
+windows_shop.goods = ["tan", "red", "pale", "blue"]
 windows_shop.wide = 13
 windows_shop.low = 3
 windows_shop.high = 16
-windows_shop.paint = "shop"
+windows_shop.paint = "dark"
 windows_shop.rim = "slabs"
 windows_shop.panes = 2
 windows_shop.floors = [0, 1]

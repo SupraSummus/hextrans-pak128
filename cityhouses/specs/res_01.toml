@@ -1044,7 +1044,8 @@ base = [175, 150, 145]
 roof = [100, 97, 112]
 glass = [65, 45, 50]
 red = [195, 45, 40]
-
+tan = [170, 120, 90]
+pale = [185, 165, 155]
 [RES_01_37.awning]
 at = [[-13, 28], [0, 28]]
 foot = 12
@@ -1101,6 +1102,7 @@ windows_strip.posts = "slate"
 windows_strip.floors = [1]
 windows_bay = {"front right" = 1, wide = 14, low = 3, high = 20, paint = "iron", rim = "slate", panes = 3, floors = [1]}
 windows_shop.front = 2
+windows_shop.goods = ["tan", "red", "pale"]
 windows_shop.right = [8, 29]
 windows_shop.back = 3
 windows_shop.left = 3

@@ -712,11 +712,11 @@ rim = [130, 85, 48]
 wine = [130, 50, 22]
 plaster = [150, 128, 112]
 navy = [60, 55, 95]
-rust = [160, 85, 52]
 roof = [170, 45, 20]
 steel = [130, 115, 130]
 glass = [180, 175, 175]
-
+tan = [190, 150, 110]
+dark = [60, 50, 60]
 [RES_06_24.house]
 at = [0.5, 15.5]
 wide = 63
@@ -736,11 +736,12 @@ windows.panes = [3, 1]
 windows.floors = "upper"
 windows_side = {sides = [8, 21], low = 3, high = 11, rim = "rim", sill = "rim"}
 windows_shop.front = [7, 22, 56]
+windows_shop.goods = ["tan", "wine", "navy", "plaster"]
 windows_shop.wide = 12
 windows_shop.low = 0
 windows_shop.high = 12
-windows_shop.paint = "navy"
-windows_shop.rim = "rust"
+windows_shop.paint = "dark"
+windows_shop.rim = "plaster"
 windows_shop.panes = 2
 windows_shop.floors = "ground"
 door = {front = [39], wide = 8, high = 12, paint = "iron"}
@@ -872,7 +873,10 @@ rust = [160, 70, 45]
 teal = [20, 200, 200]
 roof = [220, 115, 110]
 glass = [130, 120, 125]
-
+dark = [65, 60, 75]
+tan = [165, 115, 80]
+red = [150, 40, 50]
+pale = [185, 175, 175]
 [RES_06_30.house]
 at = [16, 1]
 wide = 28
@@ -886,11 +890,12 @@ windows.high = 15
 windows.rim = "rim"
 windows.floors = [2, 3]
 windows_shop.right = [9, 26, 54]
+windows_shop.goods = ["tan", "red", "pale", "navy"]
 windows_shop.front = 1
 windows_shop.wide = 13
 windows_shop.low = 3
 windows_shop.high = 16
-windows_shop.paint = "navy"
+windows_shop.paint = "dark"
 windows_shop.rim = "slabs"
 windows_shop.panes = 2
 windows_shop.floors = [0, 1]

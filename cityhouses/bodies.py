@@ -19,7 +19,7 @@ import numpy as np
 from tools.threed.building_kit import add_beam
 from tools.threed.laid import PX, ROOFS, UP, bond, gravel
 from tools.threed.panes import SomeLit, panes
-from tools.threed.shaders import everywhere, pixel_noise
+from tools.threed.shaders import cell_noise, everywhere, pixel_noise
 from tools.threed.snow import sweep
 from tools.threed.solids import Frame, add_block, add_face
 from tools.threed.special_colours import grained
@@ -29,6 +29,7 @@ RIM = 1.0
 # The centre of a pixel often falls on the edge of a window: on one side it
 # is in and on the other out, whatever the last bit says.
 TIE = 0.01
+SHELF = 6              # in a shop window, one over the other
 SIDES = ("front", "right", "back", "left")
 CORNERS = ("front left", "front right", "back right", "back left")
 # The walls of a round body.
@@ -212,6 +213,7 @@ class Windows:
     gabled: bool = False
     sill: tuple = None
     curtain: tuple = None
+    goods: tuple = ()
 
     def places(self, i: int):
         """`(from, to, low, high)` of those on the wall `i`."""
@@ -251,8 +253,15 @@ class Windows:
                            [int(u)], [int(low)])[0].tolist())
 
     def bars(self, u0, u1, low, high):
-        """What is before the pane: a curtain, and the bars between the
-        `panes`; a single transom is above the middle."""
+        """What one sees in the pane: goods on their shelves, a curtain, and
+        the bars between the `panes`; a single transom is above the middle."""
+        if self.goods:
+            for z, u in product(np.arange(low, high - 2, SHELF),
+                                np.arange(u0, u1 - 1, 2)):
+                tall, kind = (cell_noise(np.array([u]), np.array([z + k]))[0]
+                              for k in (0, 99))
+                yield patch(u, u + 2, z, min(z + 1 + 4 * tall, high),
+                            self.goods[int(kind * len(self.goods))])
         if self.curtain:
             yield patch(u0, u1, low, high, self.curtain, "curtain")
         if not self.bar:
@@ -809,14 +818,14 @@ def bent(kind, deep, high):
 def windows(body: Body, *, wide=4, low=4, high=None, floors=None, abreast=1,
             paint="glass", rim=None, shutters=None, hood=None,
             gabled=False, sill=None, panes=0, posts=None, lit=1, deep=None,
-            reveal=None, arch=False, curtain=None, **sides):
+            reveal=None, arch=False, curtain=None, goods=(), **sides):
     """`wide`, from `low` to `high`, in a `rim`, of so many `panes` across
     between `posts` under a transom, or of `[across, up]` small ones; `deep`
     in the wall, a pixel if the `reveal`, the sides of the opening, has a
     paint of its own; with an `arch`, `shutters`, a `sill` under them, a
-    `hood` over them, flat or `gabled`, or a `curtain` gathered behind them, or
-    so many `abreast` at each place.  By night all are lit, or a share of them,
-    `lit`."""
+    `hood` over them, flat or `gabled`; behind them a `curtain`, gathered, or
+    the `goods` of a shop in several paints; or so many `abreast` at each
+    place.  By night all are lit, or a share of them, `lit`."""
     rows = {side: [u + (i - (abreast - 1) / 2) * (wide + 1)
                    for u in at for i in range(abreast)]
             for side, at in body.rows(sides).items()}
@@ -831,7 +840,7 @@ def windows(body: Body, *, wide=4, low=4, high=None, floors=None, abreast=1,
         rows, [f + low for f in body.heights(floors)], wide,
         7 if high is None else high - low, body.colour(paint), rim, bar,
         panes, lit, deep, reveal, "arch" if arch else None, shutters, hood,
-        gabled, sill, curtain))
+        gabled, sill, curtain, tuple(map(body.colour, goods))))
 
 
 def door(body: Body, *, paint="wood", low=0, high=11, wide=6, floors="ground",
@@ -842,15 +851,16 @@ def door(body: Body, *, paint="wood", low=0, high=11, wide=6, floors="ground",
             **k)
 
 
-def shop(body: Body, *, sides, high=10, paint="white"):
+def shop(body: Body, *, sides, high=10, paint="white", goods=()):
     """A front of glass on the ground floor, from end to end of the `sides`,
-    `high`, with a post every five pixels."""
+    `high`, with a post every five pixels and `goods` behind it."""
     for side in sides:
         long, at = body.long(side), body.sides.index(side)
         n = round(long / 5)
         body.look.windows += [
             Windows({at: [long / 2]}, [body.foot + 1], long - 1, high,
-                    body.colour("glass")),
+                    body.colour("glass"),
+                    goods=tuple(map(body.colour, goods))),
             Windows({at: [long * i / n for i in range(1, n)]},
                     [body.foot + 1], 0.8, high, body.colour(paint))]
 

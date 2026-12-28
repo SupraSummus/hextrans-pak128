@@ -578,7 +578,8 @@ roof = [125, 55, 45]
 blue = [65, 85, 170]
 green = [60, 170, 60]
 silver = [200, 200, 195]
-
+pale = [190, 205, 225]
+sky = [120, 150, 200]
 [COM_00_14.house]
 at = [0, -17]
 wide = 59
@@ -602,6 +603,7 @@ windows_green.paint = "green"
 windows_green.rim = "white"
 windows_green.floors = "top"
 windows_shop.front = [8, 40]
+windows_shop.goods = ["pale", "sky", "white"]
 windows_shop.back = [8, 40]
 windows_shop.wide = 15
 windows_shop.low = 3
@@ -745,7 +747,7 @@ frame = [60, 50, 45]
 dark = [38, 48, 48]
 yellow = [240, 230, 40]
 glass = "lilac"
-
+grey = [95, 95, 105]
 [COM_00_17.house]
 at = [-10, 0]
 wide = 42
@@ -753,11 +755,12 @@ deep = 60
 high = 26
 brick = {paint = "clay", share = 0.2}
 windows.faces = [15]
+windows.goods = ["white", "pale", "pale"]
 windows.sides = [15, 46]
 windows.wide = 23
 windows.low = 1
 windows.high = 12
-windows.paint = "pale"
+windows.paint = "grey"
 windows.rim = "dark"
 windows.panes = 5
 windows_attic.front = [14, 22]

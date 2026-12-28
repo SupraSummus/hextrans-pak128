@@ -231,16 +231,18 @@ cream = [220, 210, 165]
 silver = [215, 215, 200]
 roof = [70, 105, 155]
 tan = [150, 135, 105]
-red = [180, 50, 40]
+red = [165, 65, 55]
 glass = [115, 110, 130]
-
+dark = [95, 90, 100]
+blue = [90, 110, 150]
+brown = [120, 85, 65]
 [COM_10_15.house]
 at = [0, -4]
 wide = 59
 deep = 41
 storeys = 2
 storey = 18
-windows = {faces = [10, 39, 50], wide = 8, low = 2, high = 12, rim = "cream", floors = "ground"}
+windows = {faces = [10, 39, 50], wide = 8, low = 2, high = 12, rim = "cream", floors = "ground", goods = ["tan", "silver", "brown"], paint = "dark"}
 windows_side.sides = [6]
 windows_side.right = [35]
 windows_side.wide = 9
@@ -250,6 +252,8 @@ windows_side.rim = "silver"
 windows_side.floors = "top"
 windows_side.reveal = "black"
 windows_upper.faces = [8, 15, 24, 39, 46, 54]
+windows_upper.goods = ["silver", "blue", "red", "tan"]
+windows_upper.paint = "dark"
 windows_upper.wide = 6
 windows_upper.low = 2
 windows_upper.high = 13
@@ -350,7 +354,8 @@ green = [40, 140, 90]
 roof = [125, 115, 108]
 dark = [50, 62, 58]
 glass = "grey"
-
+ochre = [190, 170, 115]
+brown = [120, 85, 60]
 [COM_10_21.house]
 at = [-3, -12]
 wide = 50
@@ -372,7 +377,7 @@ windows_right.paint = "sky"
 windows_right.rim = "cream"
 windows_right.panes = 2
 windows_right.floors = "upper"
-windows_shop = {right = 1, wide = 38, low = 0, high = 12, paint = "sky", rim = "dark", panes = 5, posts = "slabs", floors = "ground"}
+windows_shop = {right = 1, wide = 38, low = 0, high = 12, paint = "sky", rim = "dark", panes = 5, posts = "slabs", floors = "ground", goods = ["ochre", "brown", "cream"]}
 door = {right = [23], wide = 5, high = 12, paint = "red", rim = "dark"}
 stripe = {low = -5, high = -1, paint = "dark", floors = "ground"}
 
