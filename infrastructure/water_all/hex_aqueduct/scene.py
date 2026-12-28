@@ -17,7 +17,7 @@ from tools.threed import bridge as br
 from tools.threed import viaduct as vd
 from tools.threed import way_surface as ws
 from tools.threed.frame import Frame
-from tools.threed.laid import blocks
+from tools.threed.laid import ashlar
 from tools.threed.render import LIT, dot
 from tools.threed.shaders import everywhere
 from tools.threed.solids import add_block, add_face, add_post, add_roof
@@ -26,8 +26,8 @@ from tools.threed.stonework import Stone
 
 ROOT = Path(__file__).resolve().parents[1]
 
-STONE = Stone((206, 184, 156), partial(blocks, joint=0.7))
-COPING = (222, 210, 188)
+STONE = Stone((206, 184, 156), partial(ashlar, wide=9, high=4))
+COPING = (190, 170, 144)
 GRAVEL, DARK = (148, 156, 134), (52, 44, 40)
 RAIL, BAR = (110, 162, 214), (205, 246, 255)
 SLATE, DOOR, PANE = (150, 148, 150), (62, 118, 164), (92, 108, 116)
@@ -205,7 +205,7 @@ class Lock:
 
 _ARCADE = vd.Arcade(STONE, pier=0.17)
 _ARCHES = br.arches("water_bridge", vd.Viaduct(
-    CanalSurface(replace(CANAL_030, outer_w=HALF_W, coping=COPING)),
+    CanalSurface(replace(CANAL_030, wall=STONE, outer_w=HALF_W, coping=COPING)),
     HALF_W, (_ARCADE,)))
 WATER_BRIDGE = replace(
     _ARCHES, start=_ARCHES.start.plus(MooringPosts()), high=None,

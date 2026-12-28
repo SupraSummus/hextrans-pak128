@@ -58,13 +58,13 @@ class Beam(ws.Painted):
 class Girders:
     """The lower chords of the beam, red inside and olive outside, the one
     chord on top, over the middle of the way, and struts to it: a pair every
-    eighth of a unit, with a tie zigzagging over the floor between them and
-    a brace up to the top in every other bay."""
+    eighth of a unit, with a bar along the middle of the floor and a brace
+    up to the top in every other bay."""
 
     def build(self, model, plan, half_w):
         inner, outer, ridge = (plan.sides(w) for w in (
             0.8 * half_w, 0.96 * half_w, 0.001))
-        for k, (chord, edge, top) in enumerate(zip(inner, outer, ridge)):
+        for chord, edge, top in zip(inner, outer, ridge):
             ts = chord.nodes(0.125)
             for n, (t0, t1) in enumerate(zip(ts, ts[1:])):
                 a, b = (*chord.point(t0), LOW + 0.014), \
@@ -75,9 +75,8 @@ class Girders:
                         0.008, OLIVE_EDGE, "front")
                 vd.beam(model, c, d, 0.0065, STEEL, "front")
                 vd.beam(model, a, c, 0.004, STEEL, "front")
-                m = (*(0.5 * (np.array(top.point(t0))
-                              + np.array(top.point(t1)))), LOW + 0.021)
-                vd.beam(model, b if n % 2 else a, m, 0.004, STEEL, "front")
+                vd.beam(model, (*c[:2], LOW + 0.021), (*d[:2], LOW + 0.021),
+                        0.004, STEEL, "front")
                 if n % 2:
                     vd.beam(model, b, c, 0.004, STEEL_DARK, "front")
 
