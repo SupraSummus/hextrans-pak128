@@ -39,7 +39,7 @@ from tools.threed.square_diff import View
 
 INFRASTRUCTURE = Path(__file__).resolve().parents[2]
 
-WHITE_STEEL, CAP = (226, 224, 216), (232, 230, 224)
+LATTICE, CAP, WEIGHT = (236, 234, 226), (232, 230, 224), (200, 198, 192)
 FOOT = (170, 146, 130)
 STEEL = PLAYER[0][7]
 FLOOR, UNDER = (150, 150, 150), (190, 190, 188)
@@ -112,9 +112,9 @@ class RoadBridge(Drawbridge):
 
     def equip(self, m, way, half, feet, lifted):
         for end in (-1, 1):
-            a, b = (feet[end, side][0].world(0.0, 0.0, TOP + 0.02)
-                    for side in (-1, 1))
-            vd.lattice_strip(m, a, b, 0.06, 0.08, 0.012, CAP, "front")
+            s, reach = end * (half - TOWER + 0.02), self.half_w + 0.012
+            add_block(m, way, s - 0.03, s + 0.03, -reach, reach, TOP - 0.06,
+                      TOP + 0.01, LATTICE, "front", side_shader=mesh)
             # On the side of the traffic that comes from this end.
             a, b = (way.world(end * (half + 0.06), end * p, -0.012)
                     for p in (0.05, 0.3))
@@ -186,25 +186,19 @@ def truss(m: Model, fr: Frame, p: float, ss, z: float, layer: str) -> None:
                 layer)
 
 
-def lattice(fr: Frame, half: float):
-    """Riveted steel for the sides of a post `half` either way of `fr`: two
-    angles, and between them bars too thin to tell apart, which pak128 draws
-    as every other pixel."""
-    base = np.array(WHITE_STEEL, float) * 1.3
-
-    def shader(wx, wy, sx, sy, wz):
-        s, p = fr.local(wx, wy)
-        angle = np.minimum(np.abs(s), np.abs(p)) > half - 0.022
-        rgb = base * np.where(angle, 1.0, 0.9)[:, None]
-        return rgb, angle | ((sx + sy) % 2 == 0)
-    return shader
+def mesh(wx, wy, sx, sy, wz):
+    """Shader of riveted steel, its bars too thin to tell apart, which
+    pak128 draws as every other pixel."""
+    rgb = np.repeat(np.array(LATTICE, float)[None], len(sx), 0)
+    return rgb, (sx + sy) % 2 == 0
 
 
 def tower(m: Model, fr: Frame, layer: str) -> None:
-    """A tower at the origin of `fr`, which looks away from the canal."""
+    """A tower at the origin of `fr`, which looks away from the canal,
+    the counterweight of the deck inside it."""
     t = TOWER
-    add_post(m, fr, 0.0, 0.0, t, 0.05, TOP, WHITE_STEEL, layer,
-             side_shader=lattice(fr, t))
+    add_post(m, fr, 0.0, 0.0, 0.55 * t, 0.05, TOP, WEIGHT, layer)
+    add_post(m, fr, 0.0, 0.0, t, 0.05, TOP, LATTICE, layer, side_shader=mesh)
     add_post(m, fr, 0.0, 0.0, t, TOP, TOP + 0.03, CAP, layer)
     add_post(m, fr, 0.0, 0.0, t, 0.0, 0.05, FOOT, layer)
     # Hazard stripes for the boats, on the side over the water.
