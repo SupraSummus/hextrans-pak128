@@ -72,8 +72,10 @@ class Bridge:
         """What stands on a tile of `TILES`."""
         if kind == "pillar":
             return vd.Viaduct(None, self.span.half_w, self.pillar)
-        return self.high if kind == "span2" else \
-            getattr(self, kind.rstrip("2"))
+        if kind == "span2":
+            return self.high
+        tile, (low, high) = getattr(self, kind.rstrip("2")), TILES[kind][0]
+        return tile.climbing() if high > low else tile
 
 
 def lie(kind: str, *piers: float) -> vd.Lie:

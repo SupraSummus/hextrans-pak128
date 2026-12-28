@@ -24,8 +24,7 @@ import numpy as np
 
 from infrastructure.rail_tracks.rail_params import (
     RAIL_180, RailCrossSection)
-from infrastructure.roads.road_params import (
-    ROAD_070, SOLID, RoadSurface)
+from infrastructure.roads.road_params import ROAD_070, RoadSurface
 from tools.threed import viaduct as vd
 from tools.threed import way_surface as ws
 from tools.threed import way_topology as wt
@@ -95,8 +94,8 @@ class RoadBridge(Drawbridge):
     to tower, a stop line and a signal."""
 
     def top(self, way, half):
-        surface, path = RoadSurface(
-            replace(ROAD_070, centre=SOLID)), centreline(way, half)
+        surface = RoadSurface(ROAD_070.no_passing())
+        path = centreline(way, half)
 
         def shader(wx, wy, sx, sy):
             rgb = surface.shade(ws.straight_field(path, wx, wy), sx, sy)[0]

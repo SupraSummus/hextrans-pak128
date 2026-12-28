@@ -14,7 +14,7 @@ What tells the tiers apart is set out in `devdocs/hex-road-style.md`.
 """
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 
 import numpy as np
 
@@ -39,7 +39,9 @@ ASPHALT, BROWN, SETTS, DIRT, GRAVEL = \
 SIDEWALK, SAND, CLEAN, SOFT = "sidewalk", "sand", "clean", "soft"
 
 # Centre lines (`RoadParams.centre`).
-SOLID, DASHED = "solid", "dashed"
+# Between two directions it is solid where nobody may overtake; between
+# the lanes of one it is always dashed.
+SOLID, DASHED, LANES = "solid", "dashed", "lanes"
 
 PAINT = (198, 195, 189)
 GRASS = (96, 112, 50)
@@ -141,6 +143,10 @@ class RoadParams:
     # What lies about on the verge.
     strewn: vd.Part | None = None
 
+    def no_passing(self) -> "RoadParams":
+        """The road where nobody may overtake: uphill, in a tunnel."""
+        return replace(self, centre=SOLID) if self.centre == DASHED else self
+
 
 # --- Per-tier instances -----------------------------------------------------
 # Colours are medians of each tier's pak128 straight cell (1.5).
@@ -177,18 +183,18 @@ ROAD_090 = RoadParams(
 )
 HIGHWAY_110 = RoadParams(
     name="highway_110", surface=ASPHALT, surface_color=(110, 103, 89),
-    half_w=0.5, verge=CLEAN, centre=DASHED, edge_line=0.35,
+    half_w=0.5, verge=CLEAN, centre=LANES, edge_line=0.35,
 )
 # The two autobahns differ from highway_110 by their barriers; colours
 # are those of their pak128 straight cells (1.5 and 4.5).
 HIGHWAY_130 = RoadParams(
     name="highway_130", surface=BROWN, surface_color=(76, 67, 54),
-    half_w=0.5, verge=CLEAN, centre=DASHED, edge_line=0.35,
+    half_w=0.5, verge=CLEAN, centre=LANES, edge_line=0.35,
     barrier=GUARD_RAIL,
 )
 HIGHWAY_200 = RoadParams(
     name="highway_200", surface=BROWN, surface_color=(76, 67, 54),
-    half_w=0.5, verge=CLEAN, centre=DASHED, edge_line=0.35,
+    half_w=0.5, verge=CLEAN, centre=LANES, edge_line=0.35,
     barrier=NOISE_WALL,
 )
 
@@ -218,9 +224,14 @@ class RoadSurface(ws.Painted):
             if params.verge in (SIDEWALK, SAND) else params.half_w
         if params.verge == SIDEWALK:
             self.depth = KERB_H
-        # On a loose surface the snow stays.
+        # On a loose surface the snow stays; a wide one is swept out to the
+        # line along its edge.
         if params.surface in (ASPHALT, BROWN, SETTS):
-            self.swept_w = 0.68 * params.half_w
+            self.swept_w = params.edge_line + ws.WANDER \
+                if params.edge_line else 0.68 * params.half_w
+
+    def climbing(self) -> "RoadSurface":
+        return RoadSurface(self.params.no_passing())
 
     def paint_edges(self, model, edges) -> None:
         super().paint_edges(model, edges)
@@ -324,7 +335,7 @@ class RoadSurface(ws.Painted):
             np.maximum(marks, where * np.clip(1.5 - off / LINE_W, 0, 1),
                        out=marks)
         if p.centre:
-            if p.centre == DASHED:
+            if p.centre != SOLID:
                 paint &= ws.dashes(s, f.length, period=DASH_PERIOD, duty=0.6)
             line(paint, np.abs(v))
         if p.edge_line:
