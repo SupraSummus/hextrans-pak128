@@ -22,7 +22,7 @@ from tools.threed.shaders import everywhere, pixel_noise
 from tools.threed.solids import (
     add_block, add_face, add_frustum, add_post, add_spheroid)
 from tools.threed.special_colours import LAMP_RED, LAMP_YELLOW, WINDOW
-from tools.threed.textures import cloud, lay, windows
+from tools.threed.textures import cloud, coal, lay, windows
 
 from .ground import blotches, dozer, land, place, smooth
 
@@ -90,16 +90,6 @@ def workings(wx, wy, sx, sy, wz):
     rgb = np.where((off > 0.02)[:, None], wall, rgb)
     rgb = lay(rgb, (60, 48, 46), 0.8 - np.abs(off - 0.02) / 0.025)
     return everywhere(rgb * (0.86 + 0.28 * n)[:, None])
-
-
-def lumps(wx, wy, sx, sy, wz):
-    """Black coal glinting."""
-    n = pixel_noise(sx, sy)
-    b = cloud(wx, wy, 0.1, 2)
-    rgb = np.outer(54 + 50 * b, (1.0, 1.0, 1.04))
-    rgb[n > 0.975] = 170
-    rgb[n < 0.12] *= 0.45
-    return everywhere(rgb)
 
 
 def girder(model, a, b, w, colour, bays):
@@ -187,7 +177,7 @@ def dragline(model, f):
     s, z = 1.9, 0.3
     ring_solid(model, f, rect(s - 0.1, s + 0.08, -0.08, 0.08), z,
                rect(s - 0.13, s + 0.1, -0.1, 0.1), z + 0.14, (178, 88, 58),
-               top_shader=lumps)
+               top_shader=coal)
     for q in (-0.07, 0.07):
         limb(model, f, [tip, (s + 0.02, q * 0.3, z + 0.5),
                         (s + 0.08, q, z + 0.14)], 0.011, rope)
@@ -237,7 +227,7 @@ def tipper(model, f, colour):
               (40, 40, 44))
     ring_solid(model, f, rect(-0.28, 0.06, -w, w), 0.055,
                rect(-0.31, 0.08, -w * 1.1, w * 1.1), 0.17, colour,
-               top_shader=lumps)
+               top_shader=coal)
     for ds in (-0.24, -0.14, -0.04, 0.05):
         for q in (-1.08, 1.02):
             add_block(model, f, ds - 0.008, ds + 0.008, w * q, w * (q + 0.06),
@@ -272,7 +262,7 @@ def open_coal_mine():
         z = -0.14 if (s, p, r) in BANK else \
             float(pit(np.array([s]), np.array([p]))[0])
         add_spheroid(model, MINE, s, p, z, r, (60, 60, 62), rise=0.75,
-                     shader=lumps)
+                     shader=coal)
     place(model, MINE, -1.18, -0.35, 0.0, dragline, a=-45)
     place(model, MINE, 0.64, -0.82, FLOOR, dozer, a=90, size=1.1)
     place(model, MINE, 0.04, 0.24, FLOOR,

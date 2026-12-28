@@ -144,7 +144,7 @@ def loading(model, side, wall, *at):
 
 def signs(model):
     # Painted on the bricks, the letters taller than wide.
-    text, dot, z0, tall = "T. KUBES & CO.", 0.0218, 0.715, 1.26
+    text, dot, z0, tall = "T. KUBES & CO.", 0.023, 0.715, 1.2
     ink = lettering(FR, text, (222, 204, 184), None, along="s", start=-0.06,
                     z0=z0, dot=-dot, tall=tall)
     plate(model, FR, "back p", P1, box(-1.62, -0.04, z0, z0 + 7.4 * dot * tall),

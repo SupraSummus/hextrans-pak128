@@ -168,6 +168,16 @@ def weathered(base, stain, *, size=0.12, share=0.45):
     return shader
 
 
+def coal(wx, wy, sx, sy, wz):
+    """Black lumps, a few of them glinting."""
+    n = pixel_noise(sx, sy)
+    b = cloud(wx, wy, 0.1, 2)
+    rgb = np.outer(54 + 50 * b, (1.0, 1.0, 1.04))
+    rgb[n > 0.975] = 170
+    rgb[n < 0.12] *= 0.45
+    return everywhere(rgb)
+
+
 def tufts(x, y, z):
     """Smooth noise in 0..1 in space, with blotches about 1 across, and
     how fast it falls upwards."""

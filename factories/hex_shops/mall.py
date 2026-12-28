@@ -10,11 +10,12 @@ from tools.threed.laid import boards, bricks, slates, slope, stones
 from tools.threed.plot import (
     COBBLE, box, edges, lathe, limb, on_wall, plate, sashes)
 from tools.threed.props import (
-    along, hedge, motorcar, person, pitched, rect, ring_solid, turned_frame)
+    along, hedge, lamp_tree, motorcar, person, pitched, rect, ring_solid,
+    turned_frame)
 from tools.threed.render import Model
 from tools.threed.sights import parasol
 from tools.threed.solids import add_block, add_post, add_solid, add_spheroid
-from tools.threed.special_colours import LAMP_WHITE, WINDOW_BLUE, WINDOW_LILAC
+from tools.threed.special_colours import WINDOW_BLUE, WINDOW_LILAC
 from tools.threed.textures import flowers, render_coat, stripes, yard
 from tools.threed.trees import thuja, tree
 
@@ -250,15 +251,6 @@ def car_park_lamp(model, s, p):
                   WINDOW_BLUE)
 
 
-def lamp_tree(model, s, p):
-    iron = (24, 28, 56)
-    limb(model, FR, [(s, p, 0.0), (s, p, 0.25)], 0.014, iron)
-    lathe(model, FR, s, p, [(0.0, 0.04, iron), (0.02, 0.04, iron)], n=8)
-    for a, b, z in ((0.06, 0, 0.23), (-0.06, 0, 0.23), (0, 0.06, 0.23),
-                    (0, -0.06, 0.23), (0, 0, 0.29)):
-        add_spheroid(model, FR, s + a, p + b, z, 0.018, LAMP_WHITE)
-
-
 def booth(model, s0, p0, wood, roof, *, goods=False):
     """A market booth under a lean-to roof in stripes."""
     s1, p1 = s0 + 0.26, p0 + 0.42
@@ -367,7 +359,7 @@ def market(model):
                     (-0.55, 1.35, 3)):
         person(model, FR, s, p, k=k)
     for s, p in ((0.71, -0.62), (0.72, 0.76), (-0.22, 0.86), (-0.95, 0.92)):
-        lamp_tree(model, s, p)
+        lamp_tree(model, FR, s, p)
 
 
 CARS = (

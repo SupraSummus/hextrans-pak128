@@ -30,8 +30,8 @@ from tools.threed.laid import (
 from tools.threed.panes import SomeLit
 from tools.threed.plot import COBBLE, on_wall
 from tools.threed.props import (
-    along, fir, flat_block, hedge, lantern, leafy, motorcar, person, pitched,
-    plot_of, rect, ring_solid, shade, shrub, turned_frame, vaulted, wheels)
+    along, fir, flat_block, hedge, lamp_tree, lantern, leafy, motorcar, person,
+    pitched, plot_of, rect, ring_solid, shade, shrub, turned_frame, vaulted, wheels)
 from tools.threed.render import GLASS, Model
 from tools.threed.shaders import speckle_shader
 from tools.threed.sights import (
@@ -374,9 +374,9 @@ def church_05():
         add_frustum(model, fr, ds, mid, r0, r1, z0, z1, (176, 66, 72), n=20)
     cross(model, fr, ds, mid, 1.8, 0.28, w=0.024)
     # The parish hall behind, a veranda along the garden.
-    hall = windows(fr, bricks(fr, brown), WINDOW_LILAC,
-                   (92, 70, 60), t=0.13, z=0.24, z0=0.5, w=0.42, h=0.72,
-                   sill=0.14)
+    hall = windows(fr, bricks(fr, brown), WINDOW,
+                   (92, 70, 60), t=0.13, z=0.24, z0=0.5, w=0.3, h=0.55,
+                   sill=0.3)
     flat_block(model, fr, -0.8, 0.12, -0.85, -0.17, 0.74, hall, roof=(178, 70, 72),
                parapet=0.0, wall_colour=brown)
     for a in ((-0.83, 0.12, -0.88, -0.82), (-0.83, 0.12, -0.2, -0.14),
@@ -412,11 +412,7 @@ def church_05():
     motorcar(model, fr, 0.34, 0.28, (240, 236, 176), kind="old")
     for s, q in ((1.17, -0.95), (1.17, -0.3), (0.86, 0.07), (-0.2, 0.2),
                  (-0.7, 0.2)):
-        lantern(model, fr, s, q, 0.2, light=WINDOW_LILAC)
-        for k in range(4):
-            a = k * math.pi / 2
-            add_spheroid(model, fr, s + 0.045 * math.cos(a),
-                         q + 0.045 * math.sin(a), 0.18, 0.026, WINDOW_LILAC)
+        lamp_tree(model, fr, s, q)
     for s in (0.92, 0.52, 0.12, -0.28, -0.68, -1.1):
         lantern(model, fr, s, 1.16, 0.14, light=WINDOW_LILAC)
     for k, (s, p) in enumerate(((1.12, -0.6), (0.5, 0.42), (-0.1, 0.6))):

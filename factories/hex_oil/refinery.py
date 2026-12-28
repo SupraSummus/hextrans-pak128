@@ -11,7 +11,7 @@ from factories.hex_oil.parts import (
     ASPHALT, FR, PLOT, piping, rusted, vessel, wall_plate)
 from tools.threed.building_kit import ground, wall_quad
 from tools.threed.factory_kit import SOOT, STEEL
-from tools.threed.laid import bricks
+from tools.threed.laid import PX, bricks
 from tools.threed.plot import aerial, lathe, limb
 from tools.threed.props import (
     along, bench, fir, hedge, lying_tank, pile, shade, street_lamp, truck,
@@ -21,7 +21,7 @@ from tools.threed.shaders import everywhere, speckle_shader
 from tools.threed.solids import (
     add_block, add_frustum, add_post, add_spheroid, ngon)
 from tools.threed.special_colours import LAMP_WHITE, WINDOW
-from tools.threed.textures import render_coat, seams, yard
+from tools.threed.textures import render_coat, stripes, yard
 
 STONE = (184, 178, 146)
 STONEWORK = bricks(FR, STONE)
@@ -55,7 +55,8 @@ def tin_roof(model, plan, z, colour=TIN, *, over=0.03):
     s0, s1, p0, p1 = plan
     add_block(model, FR, s0 - over, s1 + over, p0 - over, p1 + over, z,
               z + 0.022, colour, side_color=shade(colour, 0.7),
-              top_shader=seams(FR, colour, pitch=0.045))
+              top_shader=stripes(FR, shade(colour, 0.72), colour,
+                                 pitch=1.5 * PX))
 
 
 def panes(model, side, at, centres, z, *, w=0.23, h=0.145):
@@ -92,11 +93,14 @@ def gas_sphere(model, s, p):
         limb(model, FR, [(*q, 0.0), (*q, z)], 0.016, (150, 100, 46))
     add_frustum(model, FR, s, p, r * 1.03, r * 1.03, z - 0.012, z + 0.012,
                 (220, 160, 84), n=20)
-    low, high = np.array((26, 38, 42), float), np.array((180, 216, 240), float)
+    # Dark ground, a bright band over the skyline and the blue above.
+    mirrored = np.array(((26, 38, 42), (120, 158, 180), (222, 238, 250),
+                         (150, 188, 212)), float)
 
     def sky(wx, wy, sx, sy, wz):
-        t = np.clip((wz - z + r) / (1.7 * r), 0, 1)
-        return everywhere(low + (high - low) * t[:, None])
+        t = (wz - z) / r
+        return everywhere(np.stack([
+            np.interp(t, (-0.9, -0.1, 0.55, 1.0), c) for c in mirrored.T], 1))
     add_spheroid(model, FR, s, p, z, r, (150, 186, 208), shader=sky,
                  material=METAL)
     add_frustum(model, FR, s, p, 0.03, 0.03, 0.0, z - r, SOOT, n=6)

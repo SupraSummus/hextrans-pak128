@@ -235,6 +235,6 @@ def yard_hq(huts=0, snow=False) -> Model:
         picnic(model, FR, s, p, a=15, colour=(214, 186, 180), size=1.5)
     for s, p in ((-0.57, 0.91), (-0.57, 1.2), (-0.57, 1.49), (-0.57, 1.78),
                  (-0.1, 0.66), (0.27, 0.66), (0.7, 0.64)):
-        lantern(model, FR, s, p, 0.1)
+        lantern(model, FR, s, p, 0.1, capped=True)
     round_sign(model, -0.6, 0.58)
     return model

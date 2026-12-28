@@ -113,7 +113,8 @@ def ore(wx, wy, sx, sy, wz):
     rock = np.array(ROCK, float)[k]
     rock = lay(rock, FACE, np.where(floor, 2.6 * b - 0.3,
                                     0.25 + 1.6 * b + (way > 0.5) * streak))
-    dark = dark_end(s, p) * ~floor
+    # The deeper, the darker.
+    dark = dark_end(s, p) * ~floor * (0.3 + 0.14 * t)
     rock = lay(rock, lay(plain(UMBER), RUST, 4 * cloud(s, p, 0.3, 8) - 1.9),
                1.5 * dark + b * (dark > 0))
     rock = lay(rock, LEDGE, ((way > 0.38) & (way < 0.56))

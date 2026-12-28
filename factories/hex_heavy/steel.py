@@ -22,7 +22,7 @@ from tools.threed.shaders import everywhere
 from tools.threed.solids import (
     add_block, add_face, add_frustum, add_post, add_solid, add_spheroid)
 from tools.threed.special_colours import LAMP_RED, WINDOW_LILAC
-from tools.threed.textures import mesh, sheeting, weathered, yard
+from tools.threed.textures import coal, mesh, sheeting, weathered, yard
 from tools.threed.trees import tree
 
 DIMS = (4, 4)
@@ -33,7 +33,7 @@ PLATE = (134, 98, 98)
 SOOT = (74, 50, 50)
 SHEET = (168, 158, 152)
 ROOF = (128, 100, 98)
-CONCRETE = (204, 194, 172)
+CONCRETE = (184, 174, 156)
 RED = (190, 62, 66)
 BRICK = (170, 142, 136)
 IRON = (96, 100, 100)
@@ -605,7 +605,7 @@ def shed(model):
 
 
 def heaps(model):
-    pile(model, FR, 1.83, -2.02, 0.46, 0.62, (62, 62, 62))
+    pile(model, FR, 1.83, -2.02, 0.46, 0.62, coal)
     pile(model, FR, 1.02, -0.95, 0.46, 0.62, ORE)
 
 

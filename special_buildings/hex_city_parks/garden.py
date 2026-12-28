@@ -73,8 +73,8 @@ def french_garden():
                 box_hedge(model, *sorted((a * x0, a * x1)),
                           *sorted((b * y0, b * y1)))
             fountain(model, a * 0.6, b * 0.6)
-            lantern(model, FR, a * 0.83, b * 0.42, 0.23)
-            lantern(model, FR, a * 0.42, b * 0.83, 0.23)
+            lantern(model, FR, a * 0.83, b * 0.42, 0.23, capped=True)
+            lantern(model, FR, a * 0.42, b * 0.83, 0.23, capped=True)
     for a in ((-t / 2, t / 2, -m + t, m - t), (-m + t, -t / 2, -t / 2, t / 2),
               (t / 2, m - t, -t / 2, t / 2)):
         box_hedge(model, *a)
@@ -83,7 +83,7 @@ def french_garden():
         parterre(model, *sorted((k * SIDE, k * e)), -0.42, 0.42, ())
         for q in (-0.19, 0.17):
             for s, p in ((q, k * 1.0), (k * 1.0, q)):
-                cypress(model, FR, s, p, 0.42, 0.075, (28, 130, 8))
+                cypress(model, FR, s, p, 0.42, 0.075, (26, 104, 12))
         black = (52, 54, 58)
         bench(model, FR, 0.0, k * 0.66, a=-90 * k, colour=black)
         bench(model, FR, k * 0.66, 0.0, a=90 + 90 * k, colour=black)

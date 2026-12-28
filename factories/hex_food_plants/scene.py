@@ -172,7 +172,7 @@ BOARDS = (244, 240, 200)
 RED_TRIM = (172, 66, 74)
 VAT = (198, 156, 94)
 LID = shade(VAT, 0.78)
-DIRT = (116, 84, 58)
+DIRT = (104, 74, 52)
 
 
 def quoins(model, fr, s0, s1, p0, p1, z):
