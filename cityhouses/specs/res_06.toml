@@ -1395,6 +1395,7 @@ views = 2
 
 [RES_06_48.paints]
 wall = [100, 70, 55]
+edge = [86, 60, 46]
 olive = [145, 115, 95]
 frame = [180, 155, 25]
 deck = [95, 95, 90]
@@ -1418,6 +1419,9 @@ windows_ends.paint = "grey"
 windows_ends.floors = [0, 1, 2, 3, 4, 5, 6, 7, 8]
 windows_front = {front = 1, wide = 8, low = -16, high = -2, deep = 4, floors = "ground"}
 windows_sides = {sides = [13, 21, 41, 49], low = 0, rim = "frame", paint = "grey", reveal = "black"}
+windows_shaft = {faces = 1, wide = 12, low = -2, high = 150, deep = 4, paint = "wall", reveal = "edge", floors = "ground"}
+corners = {wide = 4, paint = "edge"}
+ledge = {low = -16, high = 3, paint = "olive", floors = "ground"}
 deck = "deck"
 parapet = {paint = "olive", high = 4}
 balconies.faces = [13, 49]

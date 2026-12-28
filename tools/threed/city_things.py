@@ -625,10 +625,11 @@ def posts(model, fr: Frame, at, z, *, wide, deep, n, high, paint):
 
 
 def crop(model, fr: Frame, at, z, *, wide, deep, n, paints, high=0.0,
-         ears=0.6):
+         ears=0.6, dense=0.8):
     """What grows on a field in `n` rows that run front to back, soil between
     them. `paints` are those of the plants, the last of their ears, which a
-    share `ears` of them has. Without `high` the plants are only painted."""
+    share `ears` of them has.  They leave gaps as they are less `dense`.
+    Without `high` the plants are only painted."""
     leafy = np.array(paints, float)
     m, q = deep / 2, wide / 2
     pitch, plant = wide / n, 0.022
@@ -662,7 +663,7 @@ def crop(model, fr: Frame, at, z, *, wide, deep, n, paints, high=0.0,
             # As light as the ground it covers, though upright, and dark
             # below, where the next row takes the light.
             rgb *= 1.7 * np.clip(0.2 + 1.2 * up, 0, 1)[:, None]
-            stands = (up < 1) & (hash_noise01(u, v + 77) < 0.8)
+            stands = (up < 1) & (hash_noise01(u, v + 77) < dense)
             return rgb, stands & (in_row(p) < 0.5) if across else stands
         shader.wants_z = True
         return shader

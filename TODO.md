@@ -51,20 +51,6 @@ on a hex layouts 4 and 5 are two of the six sides, and 6 and 7 repeat 0 and 1.
 Next move: find out whether the engine could ask for a corner building
 where two roads meet, before anything is drawn.
 
-**The walls of `RES_06_48` are darker towards a corner in pak128.**
-`stain` darkens a wall evenly all over.
-Next move: see how many houses have such a corner before giving it a word.
-
-**What some city houses miss.**
-`COM_06_31` lacks the braces across its corner bays,
-`COM_10_11` the dark courses of its glass pyramid;
-the board of `IND_06_53` and `IND_06_54` says ZT
-instead of showing a wrench and a hammer;
-and the cars in the car parks `COM_07_18` and `COM_08_14`
-are a third longer than pak128's.
-Each needs a word of `cityhouses/named.py` that no other house would use.
-Next move: add one when a second building asks for it.
-
 **Three names blur where their wall runs steeply across the screen.**
 In those layouts a dot of SIMUTRANS on the hut of `HQ2` and `HQ3`,
 of Swift on `meat_packing_plant` and of SERVICE on `car_dealer`
@@ -84,10 +70,6 @@ They then drove in their lane on the straights,
 and beside the narrowest roads and in some bends on the kerb.
 Next move: let `-flatmap` in the engine's `simmain.cc` take the value over,
 and look at the lane in the bends there.
-
-**The maize of `IND_00_03` is a closed field.**
-pak128 draws it as single stalks on bare soil.
-Next move: a kind of `cityhouses/named.py` that sets stalks in rows.
 
 **What the trees miss.**
 In `landscape/trees/hex_trees/` the twigs of the bare `tree024` and `tree032`

@@ -100,7 +100,7 @@ paint = "wall_grey"
 on = "house"
 
 [COM_10_11]
-paints = {roof = [185, 185, 185], slate = [104, 111, 111], wall = "slabs"}
+paints = {roof = [185, 185, 185], slate = [104, 122, 128], wall = "slabs"}
 annex = {at = [6, 23], wide = 8, deep = 18, high = 16, deck = "roof"}
 
 [COM_10_11.house]
@@ -108,7 +108,7 @@ at = [2, 1.5]
 wide = 60
 deep = 61
 high = 3
-roof = {kind = "hip", high = 60, eaves = 0, paint = "slate", trim = "black", laid = "tiles"}
+roof = {kind = "hip", high = 60, eaves = 0, paint = "slate", trim = "black", laid = "glazing"}
 
 [COM_10_12]
 ground = "cobbles"
