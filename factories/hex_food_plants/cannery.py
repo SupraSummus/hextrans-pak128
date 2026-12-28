@@ -191,8 +191,7 @@ def cannery():
           length=0.6)
     for side, wall in (("back p", 0.071), ("p", -0.071)):
         wall_sign(model, lorry, "MEAT", side, wall, -0.07, 0.07,
-                  dot=0.0194, ink=(222, 206, 206), board=None, off=0.004,
-                  bold=True)
+                  dot=0.0194, ink=(222, 206, 206), board=None, off=0.004)
 
     # The garden.
     pond(model, 0.33, 1.24, 0.38, wide=1.05, seed=0.4,

@@ -116,7 +116,7 @@ def pharmacy(model):
     # The red A of a pharmacy, on both sides of its corner.
     for wall, face, at in ((s1, "s", 0.86), (p1, "back p", -0.6)):
         wall_sign(model, FR, "A", face, wall, at, 0.03, dot=0.022, pad=1,
-                  ink=LAMP_RED, board=LAMP_WHITE, bold=True)
+                  ink=LAMP_RED, board=LAMP_WHITE)
     on_wall(model, FR, "s", s1, [0.68], 0.07, 0.0, 0.17, (60, 66, 70), 0.012)
     # Two long dormers under one slope each, on both sides.
     for p, turn in ((0.4, 0), (0.92, 0), (0.4, 180), (0.92, 180)):

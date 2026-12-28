@@ -194,7 +194,7 @@ def price_board(model):
     m = (s0 + s1) / 2
     for side, wall in (("back p", p1), ("p", p0)):
         wall_sign(model, FR, "SP", side, wall, m, 0.71, dot=0.0165,
-                  ink=MINT, board=None, off=0.006, bold=True)
+                  ink=MINT, board=None, off=0.006)
         plate(model, FR, side, wall, box(s0 + 0.05, s1 - 0.05, 0.27, 0.64),
               (0, 66, 2))
         for k in range(5):

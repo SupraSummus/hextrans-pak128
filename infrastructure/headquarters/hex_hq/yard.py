@@ -19,7 +19,7 @@ from tools.threed.snow import SNOW, frosted
 from tools.threed.solids import add_block
 from tools.threed.special_colours import GREYS, LAMP_YELLOW
 from tools.threed.textures import cloud, sheeting, yard
-from tools.threed.trees import SKIRTS, poplar, tree
+from tools.threed.trees import SKIRTS, SPINDLE, tree
 
 DIMS = (3, 3)
 # The meadow is smaller than the original's tiles, and its middle lies
@@ -36,7 +36,8 @@ FLAGS, PANE = (192, 150, 146), GREYS[1]
 OLIVE, FIR, GREEN = (80, 96, 12), (38, 82, 40), (40, 124, 34)
 
 broad = frosted(functools.partial(tree, foot=0.14))
-slim = frosted(poplar)
+slim = frosted(functools.partial(tree, outline=SPINDLE, foot=0.14,
+                                 dense=True))
 larch = frosted(functools.partial(tree, outline=SKIRTS, foot=0.2))
 # `(kind, s, p, height, crown radius, colour)`.
 WOODS = (
@@ -185,14 +186,12 @@ def nissen_hut(model, s0, s1):
     on_wall(model, FR, "s", 0.34, (-0.02,), 0.06, 0.03, 0.2, (56, 34, 16))
     on_wall(model, FR, "back p", 0.08, (0.27,), 0.05, 0.12, 0.19, PANE)
     # The letters stand on the ridge; from behind they are bare metal.
-    f, dot = along(FR, 0.0, mid, 90), 0.0185
-    top = 0.02 + rise - 0.03
-    blue, dark = (70, 210, 255), (26, 104, 170)
-    for d, ink in ((0.0, dark), (0.012, dark), (0.024, blue)):
-        wall_sign(model, f, "SIMUTRANS", "s", d - 0.03, 0.0, top,
-                  dot=dot, ink=ink, board=None, off=0.0, bold=True)
-    wall_sign(model, f, "SNARTUMIS", "back s", -0.031, 0.0, top, dot=dot,
-              ink=dark, board=None, off=0.0, bold=True)
+    f, blue, dark = along(FR, 0.0, mid, 90), (70, 210, 255), (26, 104, 170)
+    for text, side, d, ink in (("SIMUTRANS", "s", -0.018, blue),
+                               ("SIMUTRANS", "s", -0.03, dark),
+                               ("SNARTUMIS", "back s", -0.031, dark)):
+        wall_sign(model, f, text, side, d, 0.0, rise - 0.01, dot=0.0185,
+                  ink=ink, board=None, off=0.0)
 
 
 def lamp(model, s, p):

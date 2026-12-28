@@ -121,7 +121,7 @@ def entrance(model, mid, half):
     on_wall(model, MARKET, "s", s1, (mid,), 2 * half, 0.32, 0.58, (34, 92, 150))
     for k, letter in enumerate("SUPERMARKET"):      # set wide apart
         wall_sign(model, MARKET, letter, "s", s1, mid + 0.176 * (k - 5), 0.385,
-                  dot=0.032, board=None, ink=(284, 284, 284), pad=0, bold=True,
+                  dot=0.032, board=None, ink=(284, 284, 284), pad=0,
                   tall=0.62)
     on_wall(model, MARKET, "s", s1, (mid,), 2 * half - 0.12, 0.0, 0.31,
             (128, 116, 104))

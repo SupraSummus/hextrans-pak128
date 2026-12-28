@@ -141,7 +141,7 @@ def rental(model):
     on_wall(model, FR, "p", p0, (-1.03, -0.85), 0.16, 0.38, 0.43, WINDOW,
             0.01)
     wall_sign(model, FR, "RENT", "s", s1, 0.78, 0.42, dot=0.029,
-              ink=(330, 40, 24), board=None, off=0.03, bold=True)
+              ink=(330, 40, 24), board=None, off=0.03)
     # The link to the drum.
     flat_block(model, FR, -1.08, -0.62, -0.35, p0, 0.28, render_coat(
         FR, WHITE, stain=0.05), roof=GRAVEL, wall_colour=WHITE)

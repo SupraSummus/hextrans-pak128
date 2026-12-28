@@ -90,7 +90,7 @@ BLUE_TIN = (52, 60, 78)
 def swift(model, side, wall, at, z0, dot=0.0194):
     """The packer's name in a white frame."""
     wall_sign(model, FR, "Swift", side, wall, at, z0, dot=dot,
-              ink=(330, 330, 330), board=None, off=0.008, bold=True)
+              ink=(330, 330, 330), board=None, off=0.008)
     half, h, t = 0.03 + text_width("Swift", dot) / 2, 7.4 * dot, 0.014
     a, b, low, high = at - half, at + half, z0 - 0.03, z0 + h + 0.03
     for r in walls_of(a, b, low, high, t):

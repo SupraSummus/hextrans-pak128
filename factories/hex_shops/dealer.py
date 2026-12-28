@@ -126,7 +126,7 @@ def signboard(model, s, p0, p1, z, h, *, lean=0.0):
     dot = 0.86 * (p1 - p0) / text_width(text, 1.0)
     ink = lettering(FR, text, GOLD, IRON, along="p",
                     start=(p0 + p1) / 2 - text_width(text, dot) / 2,
-                    z0=z + (h - 7 * dot) / 2, dot=dot, bold=True)
+                    z0=z + (h - 7 * dot) / 2, dot=dot)
     face = [FR.world(s, p0, z), FR.world(s, p1, z),
             FR.world(s - lean, p1, z + h), FR.world(s - lean, p0, z + h)]
     add_face(model, face, IRON, outward=FR.world(s - 1, p0, z), shader=ink)
@@ -189,7 +189,7 @@ def halls(model):
     add_block(model, FR, 2.03, 2.055, -1.81, -1.34, 0.2, 0.36, WHITE)
     for side, q in (("s", 2.055), ("back s", 2.03)):
         wall_sign(model, FR, "SERVICE", side, q, -1.575, 0.23, dot=0.0135,
-                  ink=RED, board=None, off=0.005, bold=True)
+                  ink=RED, board=None, off=0.005)
     # The yellow line, and the coloured one at the foot of the walls.
     for side, wall, p0, p1, hall in (
             ("back p", -1.25, a, 1.53, True), ("p", -1.9, a, 1.53, False),
@@ -212,7 +212,7 @@ def hall_front(model):
     plate(model, FR, "s", a, box(-2.12, -1.95, 0.5, 0.645), (30, 130, 200),
           off=0.01)
     wall_sign(model, FR, "SIMUTRANS", "s", a, -1.62, 0.52, dot=0.0145,
-              ink=GOLD, board=None, off=0.014, bold=True)
+              ink=GOLD, board=None, off=0.014)
     small = dict(cols=3, rows=1, glass=(92, 104, 116), frame=(190, 190, 190))
     # Towards the neighbours: strips of glass, a gate, a door.
     sashes(model, FR, "p", -2.14, (-1.75, -1.28, -0.8), 0.34, 0.42, 0.13,
@@ -239,9 +239,9 @@ def showroom(model):
     gateway(model, FR, "s", wall, 0.8, 0.17, 0.27, leaf=GLASS, frame=BAR,
             leaves=2)
     wall_sign(model, FR, "SALE", "back p", 1.94, -1.22, 0.09, dot=0.024,
-              ink=(222, 36, 190), board=None, off=0.02, bold=True)
+              ink=(222, 36, 190), board=None, off=0.02)
     wall_sign(model, FR, "OZ", "back p", 1.94, -1.98, 0.13, dot=0.02,
-              ink=(30, 160, 40), board=(214, 216, 214), bold=True)
+              ink=(30, 160, 40), board=(214, 216, 214))
     signboard(model, -0.95, 0.16, 1.18, EAVE, 0.23, lean=0.05)
 
 
@@ -250,7 +250,7 @@ def workshop(model):
     glazed(model, "s", 1.53, -1.6, -1.28, 0.03, 0.3, panes=4)
     glazed(model, "back p", wall, 1.5, 1.43, 0.03, 0.3, panes=1)
     wall_sign(model, FR, "SERVICE", "back p", wall, 1.19, 0.26, dot=0.0115,
-              ink=RED, board=None, bold=True)
+              ink=RED, board=None)
     gateway(model, FR, "back p", wall, 1.35, 0.1, 0.23, leaf=(120, 118, 114),
             frame=BAR)
     for s in (0.83, 0.38):

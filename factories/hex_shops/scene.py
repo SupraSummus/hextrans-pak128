@@ -258,8 +258,7 @@ def red_station():
         add_block(model, FR, s - 0.024, s + 0.024, *r, GOLD)
     for side, wall in (("s", s + 0.02), ("back s", s - 0.02)):
         wall_sign(model, FR, "GAS", side, wall, c, 0.497,
-                  dot=0.0185, ink=(16, 10, 10), board=None, off=0.006,
-                  bold=True)
+                  dot=0.0185, ink=(16, 10, 10), board=None, off=0.006)
     rng = random.Random(3)
     for _ in range(26):
         q = (rng.uniform(1.04, 1.24), rng.uniform(-0.62, -0.33))

@@ -166,7 +166,7 @@ def warehouse():
     for text, at, z, a, b in (("GOODS", -0.77, 0.408, -0.34, 0.05),
                               ("OFFICE", -0.33, 0.15, -0.68, -1.09)):
         wall_sign(model, fr, text, "s", END, at, z, dot=0.0205, ink=INK,
-                  board=None, off=0.01, bold=True)
+                  board=None, off=0.01)
         arrow(model, fr, END, a, b, z + 0.075, INK)
     on_roof(model, fr)
     return model
