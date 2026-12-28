@@ -121,6 +121,15 @@ it was not seen in a screenshot.
 Next move: scroll one of those layouts over the edge of the window in game,
 and if the beam breaks off, widen that margin in the engine.
 
+**The concrete of tunnels and piers is flatter than pak128's.**
+Its lit side is nearly white there and stained along the boards,
+and the inside of an opening darkens little by little;
+ours is an even grey, and the inside has two tones with an edge between.
+A paler colour alone would light up the shaded side too,
+which is right as it is.
+Next move: give `CONCRETE` in `tools/threed/stonework.py`
+a coat with boards and stains, and look at a portal and a pier.
+
 **Ten monuments, two level crossings, two menus and the tool cursors
 don't say who drew the original.**
 Their `copyright` is `unknown & hextrans`
