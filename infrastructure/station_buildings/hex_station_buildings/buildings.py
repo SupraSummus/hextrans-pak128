@@ -367,11 +367,11 @@ def avila(model, fr, floors, eave):
 def avila_warehouse(model, fr):
     """A long store on a loading platform, under a low sheet roof: stone
     piers, arched windows between them, a wide door in the end."""
-    wall, white = (138, 112, 78), (232, 230, 214)
+    wall, white = (112, 92, 66), (222, 220, 204)
     grey, z = (120, 120, 112), 0.1
     tin = (112, 111, 104)
     platform(model, fr, -PLOT, PLOT, -PLOT, PLOT, z,
-             (186, 184, 168))
+             (142, 141, 130))
     s0, s1, p0, p1, eave = -0.57, 0.57, -0.47, 0.52, 0.43
     stones = fieldstone(fr, wall)
     pitched(model, fr, s0, s1, p0, p1, eave, 0.67, stones, tin,
@@ -386,7 +386,7 @@ def avila_warehouse(model, fr):
     for side, wall_at in (("p", p0), ("back p", p1)):
         on_wall(model, fr, side, wall_at, bays, 0.15, z, 0.21, white)
         panes(model, fr, side, wall_at, bays, 0.15, 0.2, 0.39,
-              glass=(116, 116, 112), frame=white, t=0.026)
+              glass=(62, 62, 62), frame=white, t=0.026)
         on_wall(model, fr, side, wall_at, (0.0,), 0.1, z, 0.35, SHUTTER,
                 0.014)
     for side, wall_at in (("s", s1), ("back s", s0)):
@@ -399,8 +399,8 @@ def avila_warehouse(model, fr):
     for s, p, q, h in ((-0.16, -0.55, 0.05, 0.2), (-0.06, -0.55, 0.05, 0.2),
                        (0.02, -0.59, 0.035, 0.17)):
         add_block(model, fr, s - q, s + q, p - q * 0.8, p + q * 0.8, z, h,
-                  (214, 180, 154))
-    add_block(model, fr, 0.55, 0.61, -0.6, -0.54, z, 0.22, (190, 188, 180))
+                  (170, 142, 118))
+    add_block(model, fr, 0.55, 0.61, -0.6, -0.54, z, 0.22, (142, 141, 130))
     # A mast with a lamp on its arm.
     limb(model, fr, [(0.6, 0.36, z), (0.6, 0.36, 0.78)], 0.035, (90, 84, 74))
     limb(model, fr, [(0.6, 0.38, 0.72), (0.6, 0.14, 0.74)], 0.02,

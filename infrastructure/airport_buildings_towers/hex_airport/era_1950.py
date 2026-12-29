@@ -288,8 +288,7 @@ def control_room(model, fr: Frame, s, p):
         ring_solid(model, fr, half_ring(s, p, r0), z0, half_ring(s, p, r1),
                    z1, colour, **kw)
     coat = speckled(fr)
-    layer(0.02, 0.46, 0.2, 0.72, STONE, side_shader=coat)
-    layer(0.2, 0.72, 0.33, 0.9, STONE, side_shader=coat)
+    layer(0.24, 0.8, 0.33, 0.9, STONE, side_shader=coat)
     layer(0.33, 0.9, 0.33, 1.0, (206, 204, 216), side_shader=sheeting(
         fr, (214, 212, 224), pitch=0.06, depth=0.3))
     layer(0.335, 1.0, 0.335, 1.02, (150, 74, 40))
