@@ -239,7 +239,7 @@ like = "pier"
 at = [24, 22]
 deep = 20
 windows = {left = false, right = 1}
-windows_wide = {right = 1, wide = 11, low = 7, high = 14, rim = "rim", panes = 3, reveal = "black"}
+windows_wide = {right = 1, wide = 11, low = 7, rim = "rim", panes = 3, reveal = "black"}
 
 [RES_13_60.pier_back]
 like = "pier_corner"
@@ -256,7 +256,7 @@ storeys = 2
 storey = 15
 deck = "tile"
 laid = "flags"
-windows = {faces = 3, low = 7, high = 14, rim = "rim", reveal = "black"}
+windows = {faces = 3, low = 7, rim = "rim", reveal = "black"}
 rail = {paint = "iron"}
 
 [RES_13_60.garden_right]

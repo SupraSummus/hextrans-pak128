@@ -158,9 +158,7 @@ bars = {at = [[10.6, 2], [10.6, -8], [10.6, -18]], wide = 0.8, high = 12, paint 
 [RES_05_04.annex]
 at = [5, 11]
 wide = 11
-deep = 11
 high = 14
-paint = "wall"
 roof = {high = 8, eaves = 1}
 windows = {right = 1, front = [8], wide = 4.5, low = 3, high = 11, paint = "steel", rim = "slate"}
 
@@ -438,8 +436,8 @@ deep = 36
 high = 14
 door = {faces = [19, 30], paint = "cream", wide = 4, high = 9}
 windows = {right = [12, 19], left = [13, 24], wide = 3.5, low = 16, high = 24, rim = "cream"}
-windows_square = {right = [9, 28], left = [4], wide = 5, low = 2, high = 9, rim = "cream", panes = 2}
-roof = {kind = "gable", high = 25, windows = {front = [[4.5, 7], [8.5, 7], [26.5, 7], [30.5, 7]], wide = 2.4, high = 4, paint = [165, 165, 178]}}
+windows_square = {right = [9, 28], left = [4], wide = 5, low = 2, rim = "cream", panes = 2}
+roof = {high = 25, windows = {front = [[4.5, 7], [8.5, 7], [26.5, 7], [30.5, 7]], wide = 2.4, high = 4, paint = [165, 165, 178]}}
 balconies = {right = [19], wide = 24, low = 12, high = 3.5, out = 6, paint = "pale_white", floor = "blue"}
 
 [RES_05_15.annex]
@@ -475,7 +473,7 @@ wide = 47
 deep = 38
 high = 22
 paint = "brown"
-windows = {right = [5, 28, 33], left = [8, 30], wide = 4, low = 2, high = 10, paint = "grey", panes = 2, posts = "wall"}
+windows = {right = [5, 28, 33], left = [8, 30], low = 2, high = 10, paint = "grey", panes = 2, posts = "wall"}
 windows_attic = {sides = [18, 21], wide = 2, low = 20, high = 28}
 roof = {high = 13, laid = "tiles"}
 stripe = {paint = "wall", low = 0, high = 12}
@@ -503,7 +501,7 @@ deep = 8
 high = 16
 paint = "olive"
 roof = {along = "deep", high = 4, laid = "tiles", eaves = 0.5}
-windows = {front = 1, wide = 3, low = 4, high = 10, paint = "lilac"}
+windows = {front = 1, wide = 3, high = 10, paint = "lilac"}
 
 [RES_05_16.annex_right]
 at = [14, 3.5]
@@ -520,7 +518,6 @@ roof = {along = "deep", high = 5}
 at = [22.5, -11]
 wide = 5
 deep = 14
-high = 12
 roof = {kind = "shed", side = "right", high = 5, laid = "tiles"}
 
 [RES_05_17]
@@ -726,7 +723,7 @@ storeys = 2
 storey = 15
 plinth = 16
 paint = "pale_grey"
-windows = {front = [40], back = [12, 26, 40], sides = 2, wide = 6, low = 1, high = 8, reveal = "brown", sill = "navy"}
+windows = {front = [40], back = [12, 26, 40], sides = 2, wide = 6, low = 1, reveal = "brown", sill = "navy"}
 roof = {high = 8, eaves = 3, slopes = {back = "dark_black"}}
 gable = {paint = "wall"}
 patch_plants = {right = [26], left = [8], wide = 5, low = 1, high = 3.5, paint = "leaf", floors = "lower"}
@@ -785,7 +782,7 @@ storeys = 3
 storey = 18.5
 plinth = 4
 high = 55
-windows = {front = [9.5, 42.5], wide = 11, low = 4, high = 11, reveal = "rim", sill = "rim", panes = [2, 1], posts = "rim", floors = "upper"}
+windows = {front = [9.5, 42.5], wide = 11, reveal = "rim", sill = "rim", panes = [2, 1], posts = "rim", floors = "upper"}
 door = {front = [30], wide = 4, high = 13, deep = 1, paint = "lamp", reveal = "slate_light"}
 roof.kind = "hip"
 roof.gables = ["left"]
@@ -813,7 +810,7 @@ roof.high = 14
 roof.dormers = {right = [22, 51], wide = 11, high = 7, paint = "blue", left = [12], inset = 4, arch = true, rim = "rim", posts = "rim"}
 roof.windows = {right = [[10.5, 3], [39, 3]], paint = [170, 160, 145], high = 3}
 stripe = {paint = "dark_rust", low = -4, high = 0, floors = "ground"}
-windows = {right = [23.5, 53.5], wide = 11, low = 4, high = 11, reveal = "rim", sill = "rim", panes = [2, 1], posts = "rim", floors = "upper"}
+windows = {right = [23.5, 53.5], wide = 11, reveal = "rim", sill = "rim", panes = [2, 1], posts = "rim", floors = "upper"}
 ledge = {paint = "dark_ochre", low = 0, floors = "upper"}
 windows_shop = {right = [7.5, 23, 53], wide = 13, low = 0, high = 13, deep = 2, reveal = "slate_light", sill = "tile", paint = "dark", goods = ["tan", "red", "blue", "cream"], floors = "ground"}
 door = {right = [35.5], wide = 4, high = 13, deep = 1, paint = "lamp", reveal = "slate_light"}
@@ -915,7 +912,7 @@ wide = 64
 deep = 29
 storeys = 4
 storey = 20
-windows = {front = [5, 12.5, 20, 28, 49.5, 59], back = 6, wide = 4, low = 5, high = 13, reveal = "rim", sill = "rim", floors = [2, 3]}
+windows = {front = [5, 12.5, 20, 28, 49.5, 59], back = 6, low = 5, high = 13, reveal = "rim", sill = "rim", floors = [2, 3]}
 windows_shop = {front = [8.5, 24.5, 54], wide = 13, low = 2, high = 16, deep = 2, reveal = "wall", sill = "tile", paint = "dark", goods = ["tan", "red", "pale", "blue"], floors = [0, 1]}
 door = {front = [42], wide = 4, high = 16, deep = 1, paint = "shop", reveal = "wall"}
 ledge = {paint = "green", floors = "upper"}
@@ -924,7 +921,7 @@ roof = {high = 10, dormers = {front = [18, 38], wide = 8, high = 5, paint = "roo
 windows_loggia = {front = [38.5], wide = 11, low = 0, high = 17, deep = 5, paint = "wall", panes = [2, 1], posts = "rim", floors = "upper"}
 balconies = {front = [38.5], wide = 12, out = 1, high = 5, floors = "upper", paint = "green"}
 door_recess = {front = [36.5], wide = 7, high = 16, deep = 5, paint = "wall", sill = "tile"}
-windows_sides = {sides = [12, 21], wide = 4, low = 5, high = 13, reveal = "rim", sill = "rim"}
+windows_sides = {sides = [12, 21], low = 5, high = 13, reveal = "rim", sill = "rim"}
 gable = {paint = "dusk"}
 stripe_foot = {paint = "dusk", low = 0, high = 2, floors = "ground"}
 
@@ -960,13 +957,11 @@ storey = 15
 plinth = 21
 windows.sides = [8, 13, 18, 29, 34, 39]
 windows.low = 5
-windows.high = 12
 windows.paint = "grey"
 windows.rim = "frame"
 windows.reveal = "black"
 windows_ground.sides = [8, 13, 18, 29, 34, 39]
 windows_ground.low = -10
-windows_ground.high = -3
 windows_ground.paint = "grey"
 windows_ground.rim = "frame"
 windows_ground.floors = "ground"

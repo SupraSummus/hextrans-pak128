@@ -24,10 +24,9 @@ windows.front = [5, 21, 38, 53]
 windows.back = 4
 windows.sides = 2
 windows.wide = 5
-windows.high = 11
 windows.panes = 2
 windows.posts = [190, 175, 205]
-windows_attic = {sides = 1, wide = 5, low = 15, high = 22, panes = 2, posts = [190, 175, 205]}
+windows_attic = {sides = 1, wide = 5, low = 15, panes = 2, posts = [190, 175, 205]}
 door = {faces = [13, 46], paint = "door", wide = 4}
 roof.kind = "half-hip"
 roof.high = 12
@@ -56,11 +55,11 @@ wide = 25
 deep = 22
 high = 9
 windows = {faces = [4, 21], wide = 2.4, low = 3, high = 8, rim = "frame"}
-windows_attic = {faces = [10, 15], wide = 2.4, low = 11, high = 18, rim = "frame"}
+windows_attic = {faces = [10, 15], wide = 2.4, low = 11, rim = "frame"}
 roof = {laid = "shingles", along = "deep", high = 18, eaves = 2}
 gable = {paint = "attic"}
 chimney = {at = [2, 4], wide = 2, high = 18}
-windows_door = {faces = [9, 14], wide = 3, low = 1, high = 8, rim = "frame"}
+windows_door = {faces = [9, 14], wide = 3, low = 1, rim = "frame"}
 windows_sides = {sides = 3, wide = 2, low = 3, high = 7}
 
 [RES_03_10]
@@ -135,11 +134,11 @@ brick = [135, 95, 60]
 at = [-1, -3]
 wide = 42
 high = 19
-windows = {front = 4, wide = 5, low = 4, high = 16, rim = "frame", panes = 2, posts = "beam"}
+windows = {front = 4, wide = 5, high = 16, rim = "frame", panes = 2, posts = "beam"}
 windows_back = {back = [9, 21, 33], sides = [7, 33], low = 6, high = 14, rim = "frame", reveal = "black"}
 roof = {kind = "mansard", laid = "tiles", high = 11, eaves = 2, dormers = {front = 4, sides = 4, back = 4, wide = 4, high = 5, inset = 0, paint = "roof"}}
 stripe = {paint = "beam", low = 0, high = 3}
-windows_right = {right = [7, 33], wide = 5, low = 4, high = 16, rim = "frame", panes = 2, posts = "beam"}
+windows_right = {right = [7, 33], wide = 5, high = 16, rim = "frame", panes = 2, posts = "beam"}
 
 [RES_03_13.annex]
 at = [18.5, -2]
@@ -157,7 +156,7 @@ tree = {at = [[-32, -17.5], [-32, -3]], high = 46}
 tree_front = {at = [17.5, 20.5], high = 21}
 fir = {at = [[23, 5], [25.5, -15.5]], high = 13}
 turned = {at = [-7.5, 2], foot = 33, profile = [[1.2, 0], [1.2, 13.5]], paint = "white"}
-flowers = {at = [29, 2], wide = 2, deep = 48, high = 4, blooms = ["red_bloom", "yellow_bloom", "sky_bloom"]}
+flowers = {at = [29, 2], wide = 2, deep = 48, blooms = ["red_bloom", "yellow_bloom", "sky_bloom"]}
 
 [RES_03_14.paints]
 silver = [205, 205, 205]
@@ -257,7 +256,7 @@ at = [-13, -13]
 deep = 30
 paint = "cream"
 windows = {front = [7], low = 14, high = 22}
-windows_top = {back = 2, left = [11, 28], high = 10, front = false, floors = false}
+windows_top = {back = 2, left = [11, 28], front = false, floors = false}
 roof = {high = 8}
 windows_square = false
 door = false
@@ -471,11 +470,10 @@ windows.floors = "upper"
 windows_side = {front = [5], high = 12, rim = "rim", floors = "top"}
 windows_cellar.sides = [10, 23]
 windows_cellar.wide = 6
-windows_cellar.high = 11
 windows_cellar.rim = "rim"
 windows_cellar.panes = 2
 windows_cellar.floors = "ground"
-windows_attic = {sides = 1, low = 21, high = 28, rim = "rim", floors = "top"}
+windows_attic = {sides = 1, low = 21, rim = "rim", floors = "top"}
 door = {front = [5], paint = "rim", high = 14, floors = [1]}
 door_cellar = {front = [20], paint = "asphalt", wide = 5, high = 10}
 stripe = {paint = "rim", low = 0, high = 1, floors = "upper"}
@@ -543,12 +541,13 @@ windows.low = 2
 windows.high = 10
 windows.rim = "blue"
 windows.floors = "upper"
-windows_side = {sides = [11], wide = 6, low = 2, high = 9, rim = "blue", floors = "top", curtain = "white", sill = "white"}
+windows_side = {sides = [11], wide = 6, low = 2, rim = "blue", floors = "top", curtain = "white", sill = "white"}
 door = {front = 1, wide = 16, low = -5, paint = "moss", rim = "brown", panes = 2}
 door_roof = {right = [31], wide = 5, high = 13, paint = "moss", floors = "top"}
 roof = {along = "deep", high = 10}
 chimney = {at = [7, -2], high = 24, paint = "slabs"}
-stones = {paint = "joint", wide = 6, high = 4}
+stones = {paint = "joint", wide = 6}
+
 [RES_03_31.tower]
 at = "right"
 wide = 12
@@ -561,7 +560,7 @@ windows = {sides = 1, wide = 6, low = 2, high = 10, rim = "blue", curtain = "whi
 door = {front = 1, paint = "moss"}
 deck = "roof"
 rail = {paint = "brown"}
-stones = {paint = "joint", wide = 6, high = 4}
+stones = {paint = "joint", wide = 6}
 [RES_03_33]
 ground = "cobbles"
 flowerbed = {at = ["back left", "front left", "back right", "front right"], wide = 20, deep = 20, kerb = "slabs"}
@@ -610,7 +609,7 @@ storeys = 7
 high = 112
 windows = {faces = 2, sides = 1}
 parapet = false
-roof = {kind = "flat", eaves = 1, high = 2}
+roof = {kind = "flat", eaves = 1}
 
 [RES_03_34.head]
 at = [12, 2]

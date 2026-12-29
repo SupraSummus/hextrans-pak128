@@ -113,7 +113,6 @@ path = false
 post = {at = [[-28.5, 26.5], [-15, 26.5], [-1.5, 26.5]], high = 19, paint = "ochre"}
 wing = {at = [11.5, -12], windows = {front = [18]}, gable = false}
 tree = {high = 51}
-stack = {at = [26, -9]}
 flowers = {at = [-5, 29], wide = 14, deep = 7, high = 6, blooms = ["yellow_bloom", "yellow_bloom", "sky_bloom"]}
 
 [RES_10_08.house]
@@ -157,7 +156,7 @@ windows = {front = [6, 18, 41], right = 1, back = [6, 18, 28, 40], left = [16], 
 windows_square = {right = [7, 33], front = false}
 door = {front = [28]}
 roof = {paint = "slate"}
-stones = {paint = "dark_slate", wide = 5, high = 4}
+stones = {paint = "dark_slate"}
 [RES_10_10]
 views = 4
 step = {at = [13, 30], wide = 7, deep = 3, paint = "pale_grey", thick = "stout"}
@@ -283,7 +282,7 @@ storeys = 2
 storey = 18
 plinth = 5
 high = 36
-windows = {sides = 1, wide = 6, low = 3, high = 10, rim = "frame", curtain = "white"}
+windows = {sides = 1, wide = 6, low = 3, rim = "frame", curtain = "white"}
 windows_top = {like = "windows", sides = false, faces = [28], wide = 10, floors = "top"}
 windows_ground = {like = "windows", sides = false, faces = [33], floors = "ground"}
 door = {faces = [23], paint = "moss", wide = 5}
@@ -297,7 +296,7 @@ storeys = 2
 storey = 18
 plinth = 4
 high = 34
-windows = {right = [6], left = [28], faces = [6], wide = 6, low = 3, high = 10, rim = "frame", curtain = "white"}
+windows = {right = [6], left = [28], faces = [6], wide = 6, low = 3, rim = "frame", curtain = "white"}
 roof = {kind = "hip", high = 8, laid = "shingles"}
 
 [RES_10_16]
@@ -312,7 +311,6 @@ roof = [75, 125, 150]
 wall = [60, 45, 50]
 olive = [110, 110, 110]
 timber = [105, 70, 35]
-brick = [85, 80, 45]
 
 [RES_10_17]
 lit = 0.3
@@ -340,7 +338,6 @@ windows.left = [3, 12, 21, 30, 37]
 windows.back = 5
 windows.wide = 2.5
 windows.low = 5
-windows.high = 12
 windows.rim = "frame"
 windows.reveal = "black"
 door = {front = 1, paint = "asphalt", wide = 5, high = 13, rim = "iron"}
@@ -348,23 +345,18 @@ deck = "deck"
 laid = "flags"
 
 [RES_10_17.upper]
-shape = [
-    [-31, 5], [-26, 6], [-21, 4], [-17, 0], [-14, -4], [-9, -5], [-4, -5], [1, -8], [5, -12], [7, -17],
-    [11, -21], [11, -32.5], [-25, -32.5], [-31, -26.5],
-]
+shape = [[-31, 5], [-26, 6], [-21, 4], [-17, 0], [-14, -4], [-9, -5], [-4, -5], [1, -8], [5, -12], [7, -17], [11, -21], [11, -32.5], [-25, -32.5], [-31, -26.5]]
 high = 18
 windows_wide = {all = 1, wide = 3, low = 2, high = 12, rim = "frame", reveal = "black"}
-windows = {11 = 3, 13 = 3, wide = 2.5, low = 5, high = 12, rim = "frame"}
+windows = {11 = 3, 13 = 3, wide = 2.5, low = 5, rim = "frame"}
 deck = "roof"
 laid = "smooth"
 on = "house"
 
 [RES_10_17.upper_right]
-shape = [
-    [11, -21], [11.5, -12], [14.5, -6.5], [21, -3], [30.5, -2.5], [30.5, -26.5], [24.5, -32.5], [11, -32.5],
-]
+shape = [[11, -21], [11.5, -12], [14.5, -6.5], [21, -3], [30.5, -2.5], [30.5, -26.5], [24.5, -32.5], [11, -32.5]]
 high = 18
-windows = {4 = [8, 17], 6 = 1, wide = 2.5, low = 5, high = 12, rim = "frame", reveal = "black"}
+windows = {4 = [8, 17], 6 = 1, wide = 2.5, low = 5, rim = "frame", reveal = "black"}
 deck = "roof"
 laid = "smooth"
 on = "house"
@@ -564,11 +556,10 @@ roof = {kind = "hip", high = 7, paint = "olive", laid = "shingles"}
 
 [RES_10_22]
 like = "RES_03_22"
-lit = 1
 facing = "back"
 wing = {windows = {back = [12]}, door = {back = [4], wide = 5, high = 15, paint = "soot"}}
 steps_back = {at = [-4, -28], wide = 7, deep = 8, high = 6, side = "front", paint = "sand"}
-lamps = {at = [[1, -31], [-9, -31]], shade = "enamel"}
+lamps = {at = [[1, -31], [-9, -31]]}
 flowers = {at = [-23, -2], wide = 4, deep = 20}
 
 [RES_10_22.paints]
@@ -615,7 +606,7 @@ windows = {right = [3, 9, 15], left = 3, faces = 3, high = 10, all = false, reve
 at = [2.5, 0.5]
 wide = 33
 high = 10
-windows = {front = [4, 9, 22, 28], right = [4, 9, 20, 28], low = 1, high = 8}
+windows = {front = [4, 9, 22, 28], right = [4, 9, 20, 28], low = 1}
 laid = "smooth"
 roof = {kind = "flat", eaves = 1, high = 4, trim = "slate"}
 on = "house"

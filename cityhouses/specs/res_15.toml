@@ -65,7 +65,6 @@ wide = 12
 high = 42
 roof = {kind = "hip", slope = [[6, 14]], laid = "tiles"}
 storeys = 3
-storey = 12
 plinth = 4
 windows = {"1" = 1, "4" = 1, "10" = 1, wide = 1.6, low = 3, high = 8, arch = true, rim = "brown"}
 stripe = {paint = "pale_grey", low = -4, high = 0, floors = "ground"}

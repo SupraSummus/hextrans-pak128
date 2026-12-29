@@ -63,7 +63,7 @@ wide = 62
 deep = 34
 storeys = 7
 storey = 12.5
-windows = {faces = 13, wide = 2, low = 2, high = 9, rim = "frame", arch = true, sill = "frame"}
+windows = {faces = 13, wide = 2, low = 2, rim = "frame", arch = true, sill = "frame"}
 windows_ground = {front = 13, low = 0, high = 9, wide = 3, paint = "white", arch = true, floors = "ground"}
 stain = {}
 roof = {kind = "mansard", high = 9, eaves = 0.5}

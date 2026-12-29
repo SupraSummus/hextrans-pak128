@@ -64,7 +64,7 @@ at = [-7, 12]
 wide = 44
 deep = 16
 high = 16
-windows = {front = [6, 14, 22, 30], back = 4, wide = 6, low = 4, high = 12, rim = "cream", arch = true}
+windows = {front = [6, 14, 22, 30], back = 4, wide = 6, high = 12, rim = "cream", arch = true}
 door = {faces = [40], paint = "glass", wide = 5}
 door_wood = {left = [0, 8], wide = 5, high = 8}
 roof = {high = 10}
@@ -76,7 +76,7 @@ deep = 15
 high = 16
 paint = "moss"
 roof = {along = "deep", high = 2, paint = "dark_moss"}
-door = {front = 1, wide = 9, high = 11, paint = "soot", deep = 4, reveal = "dark_moss", sill = "asphalt"}
+door = {front = 1, wide = 9, paint = "soot", deep = 4, reveal = "dark_moss", sill = "asphalt"}
 door_blue = {front = [10], wide = 4, high = 4, paint = "blue"}
 
 [COM_11_15.sign]
@@ -276,7 +276,7 @@ ground = "cobbles"
 yard = {at = [-4, 4], wide = 44, deep = 32, paint = "pale"}
 steps = {at = [9, 22], wide = 10, deep = 8, high = 6, paint = "white"}
 cypress = {at = [[2, 26], "right", [29, -20], "front left"], high = 25}
-cypress_roof = {like = "cypress", at = [[25, -1], [22, -20], [23, -11]], high = 13, on = "wing"}
+cypress_roof = {at = [[25, -1], [22, -20], [23, -11]], high = 13, on = "wing"}
 core = {kind = "block", at = [-6, -9], wide = 35, deep = 22, high = 11, paint = "wall"}
 
 [COM_11_48.paints]

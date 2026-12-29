@@ -48,7 +48,6 @@ windows.back = 2
 windows.left = 2
 windows.right = 1
 windows.low = 5
-windows.high = 12
 windows.rim = "olive"
 door_gate = {right = 1, wide = 9, high = 13, paint = "dark", arch = true}
 door = {front = [18], wide = 4, paint = "brown"}
@@ -60,7 +59,7 @@ at = [3, -14]
 wide = 56
 deep = 23
 high = 19
-windows = {front = [30, 37, 43], back = 4, low = 5, high = 12, rim = "olive"}
+windows = {front = [30, 37, 43], back = 4, low = 5, rim = "olive"}
 door = {front = [24], wide = 5, high = 13, paint = "brown"}
 door_gate = {front = [52], wide = 7, high = 14, paint = "fence", rim = "wine", arch = true}
 stripe = {low = 0, high = 2, paint = "olive"}

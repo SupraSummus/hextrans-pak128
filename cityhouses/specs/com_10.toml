@@ -199,7 +199,7 @@ deep = 61
 storeys = 2
 deck = "dark"
 brick = {paint = "brown", share = 0.2}
-windows = {all = 4, wide = 2, low = 2, high = 9, paint = "ochre", floors = "ground"}
+windows = {all = 4, wide = 2, low = 2, paint = "ochre", floors = "ground"}
 windows_upper = {all = 4, wide = 2, low = 2, high = 8, paint = "ochre", floors = "top"}
 pilasters = {all = 4, wide = 1.5, paint = "post"}
 ledge = {low = 10, paint = "ledge"}
@@ -209,7 +209,6 @@ on = "house"
 at = [1, 0]
 wide = 43
 deep = 59
-high = 12
 deck = "dark"
 brick = {paint = "brown", share = 0.2}
 windows = {all = 4, wide = 2, low = 2, high = 8, paint = "ledge"}
@@ -357,7 +356,7 @@ lit = 0
 ground = "cobbles"
 lamps = {at = [23, 27], high = 11, shade = "enamel"}
 steps = {at = [29, -1], wide = 8, deep = 12, side = "left", high = 5, paint = "ochre"}
-steps_side = {kind = "steps", at = [11, 26], wide = 6, deep = 5, side = "left", high = 4, paint = "wood"}
+steps_side = {at = [11, 26], wide = 6, deep = 5, side = "left", high = 4, paint = "wood"}
 
 [COM_10_21.paints]
 wall = [185, 172, 152]
@@ -386,7 +385,6 @@ high = 55
 windows.back = [7, 21, 36, 45]
 windows.left = 4
 windows.low = 3
-windows.high = 10
 windows.reveal = "green"
 windows_right = {like = "windows_right_narrow", right = [16], wide = 28, panes = 4}
 windows_shop = {right = 1, wide = 47, low = 0, high = 12, paint = "sky", rim = "dark", panes = 6, posts = "slabs", floors = "ground", goods = ["ochre", "brown", "cream"]}
@@ -405,11 +403,11 @@ deep = 32
 windows = {front = [7, 16], right = [4.5], left = [4], back = false}
 windows_right = false
 windows_shop = false
-door = {right = [4.5], wide = 5, high = 11, paint = "green", rim = "dark"}
+door = {right = [4.5], high = 11, paint = "green"}
 windows_blind = false
 windows_blue = false
 windows_right_narrow = false
-roof = {kind = "hip", high = 17, eaves = 4, dormers = {front = [8], right = [], wide = 9, high = 6, inset = 5, paint = "tan", glass = "sky"}}
+roof = {high = 17, dormers = {front = [8], right = [], high = 6, glass = "sky"}}
 
 [COM_10_21.facade]
 kind = "body"

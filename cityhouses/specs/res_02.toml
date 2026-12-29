@@ -111,7 +111,6 @@ gate = ["front", -9]
 at = [-4, -6]
 wide = 26
 deep = 40
-high = 12
 door = {front = [7], wide = 8, high = 10, paint = "beam"}
 windows = {sides = 2, wide = 5, low = 2, high = 8}
 
@@ -168,7 +167,7 @@ at = [20, -17.5]
 wide = 20
 deep = 19
 high = 17
-windows = {front = 1, wide = 6, low = 7, high = 14, rim = "rim", curtain = "white"}
+windows = {front = 1, wide = 6, low = 7, rim = "rim", curtain = "white"}
 door = {front = [16], paint = "moss", high = 15}
 windows_right = {right = 1, wide = 14, low = 0, high = 14, paint = "pale_grey", rim = "iron"}
 roof = {kind = "hip", gables = ["right"], high = 6}
@@ -323,11 +322,10 @@ storeys = 2
 storey = 15.5
 windows.faces = 2
 windows.sides = [6, 24, 34, 52]
-windows.high = 11
 windows.rim = "frame"
 windows.panes = 1
 windows.shutters = "brown"
-windows_top = {faces = 1, low = 18, high = 25, rim = "frame", shutters = "brown", floors = "top"}
+windows_top = {faces = 1, low = 18, rim = "frame", shutters = "brown", floors = "top"}
 door = {right = [14, 42], paint = "khaki", wide = 5}
 roof = {along = "deep", high = 12}
 gable = {paint = "attic"}
@@ -337,7 +335,6 @@ chimney = {at = [[1, 17], [1, -10]], wide = 5, high = 14}
 [RES_02_16.carport]
 at = "front left"
 wide = 18
-deep = 18
 foot = 14
 high = 2
 deck = "navy"
@@ -462,7 +459,7 @@ wide = 22
 deep = 50
 storeys = 3
 storey = 13
-windows = {faces = 2, sides = 7, wide = 4, low = 3, high = 10, reveal = "dark_teal", sill = "dark_teal"}
+windows = {faces = 2, sides = 7, low = 3, reveal = "dark_teal", sill = "dark_teal"}
 stripe = {paint = "ochre", low = 0, floors = [1]}
 stripe_ledge = {paint = "wall", low = 0, high = 1, floors = "top"}
 roof = {along = "deep", high = 13}
@@ -487,7 +484,7 @@ lamps = {at = [[-6, 31], [10, 31], [29, -5]], high = 13, shade = "enamel"}
 steps = {at = [-2, 30], wide = 8, deep = 6, high = 7, paint = "stone"}
 porch_side = {like = "porch", at = [22, -18], wide = 7, deep = 16, posts = 2}
 palings = {at = [30.5, 28], foot = 7, ends = [[30.5, -8, -7]], high = 6, paint = "gold"}
-steps_side = {kind = "steps", at = [27, 30], wide = 6, deep = 4, high = 6, paint = "stone"}
+steps_side = {at = [27, 30], wide = 6, deep = 4, high = 6, paint = "stone"}
 
 [RES_02_21.paints]
 wall = [185, 180, 105]
@@ -532,7 +529,7 @@ at = [5, -6]
 wide = 32
 deep = 28
 high = 14
-windows = {all = 3, low = 3, high = 11, rim = "trim", reveal = "black", panes = 2, posts = "trim", wide = 4}
+windows = {all = 3, low = 3, high = 11, rim = "trim", reveal = "black", panes = 2, posts = "trim"}
 roof = {kind = "hip", slope = [[4, 6]], laid = "tiles"}
 on = "house"
 
@@ -549,9 +546,8 @@ roof = {slope = [[7, 6]], eaves = 2.5}
 at = [6, -2]
 wide = 24
 deep = 28
-high = 12
 paint = "mansard"
-roof = {kind = "hip", slope = [[8, 2]], eaves = 1.5, laid = "tiles"}
+roof = {kind = "hip", slope = [[8, 2]], laid = "tiles"}
 on = "upper"
 
 [RES_02_21.oriel]
@@ -636,7 +632,7 @@ roof.kind = "hip"
 roof.trim = "lead"
 roof.paint = "mansard"
 roof.dormers = {front = [25, 34], back = 2, sides = [7.5, 14.5], wide = 5, high = 9, inset = -0.5, paint = "mansard", rim = "lead", roof = "lead"}
-chimney = {at = [[14, -5], [-13, -6]], wide = 3, high = 17}
+chimney = {at = [[14, -5], [-13, -6]], high = 17}
 chimney_pot = {at = [[14, -5], [-13, -6]], wide = 1.6, high = 21}
 windows.reveal = "frame"
 roof.eaves = 1
@@ -666,7 +662,6 @@ windows_attic.high = 32
 windows_attic.floors = "top"
 door = {front = 1, wide = 5, high = 15}
 roof.slope = [[2, 2], [3.5, 8]]
-roof.eaves = 1
 roof.paint = "helmet"
 roof.dormers = false
 chimney = false
@@ -692,7 +687,7 @@ high = 1
 paint = "lead"
 deck = "roof"
 on = "house"
-roof = {kind = "hip", high = 3, eaves = 1.5, laid = "tiles"}
+roof = {kind = "hip", high = 3, laid = "tiles"}
 
 [RES_02_22.crown_wing]
 like = "crown"
@@ -833,7 +828,6 @@ round = true
 at = [[-6, 31], [6, 31]]
 wide = 9
 foot = 62
-high = 12
 windows = {all = 1, wide = 1.3, low = 6, high = 9}
 roof = {kind = "hip", high = 22, eaves = 0.5}
 
@@ -853,7 +847,7 @@ at = [22, -7]
 wide = 7
 foot = 30
 high = 18
-windows = {right = 1, wide = 3, low = 5, high = 12}
+windows = {right = 1, wide = 3, low = 5}
 roof = {kind = "hip", high = 14, eaves = 0.5}
 
 [RES_02_33]

@@ -49,7 +49,7 @@ paints = ["pale_lilac", "teal", "dark_rust"]
 
 [COM_06_03]
 ground = "cobbles"
-wing = {at = [-11, 27.5], wide = 8, deep = 8, high = 11, deck = "roof", windows = {front = 1, wide = 5, low = 2, high = 8, paint = "teal", rim = "white"}}
+wing = {at = [-11, 27.5], wide = 8, high = 11, deck = "roof", windows = {front = 1, wide = 5, low = 2, high = 8, paint = "teal", rim = "white"}}
 house = {like = "wing", at = [11.5, 27.5], paint = "ochre"}
 step = {at = [0.5, -21], wide = 23, deep = 18, high = 7, paint = "slate"}
 panel = {at = [0.5, -11.8], wide = 23, foot = 1, high = 5, paint = "navy"}
@@ -152,7 +152,7 @@ deep = 9
 high = 14
 windows = {front = [6], right = 1, wide = 5, low = 3, high = 11, rim = "cream"}
 roof = {kind = "hip", high = 4, eaves = 4}
-door = {front = [17], wide = 5, high = 11, paint = "green"}
+door = {front = [17], wide = 5, paint = "green"}
 
 [COM_06_04.bikes_wheels]
 kind = "beam"
@@ -448,7 +448,6 @@ pink = [200, 150, 130]
 pale = [165, 155, 165]
 cream = [230, 225, 170]
 red = [200, 25, 30]
-yellow = [235, 230, 80]
 tar = [130, 130, 115]
 
 [COM_06_17.slab]
@@ -538,7 +537,7 @@ stripe = {paint = "base", low = -1, high = 7, floors = "ground"}
 ledge = {paint = "brown", high = 1, out = 0.2, floors = "upper"}
 windows = {faces = 1, wide = 28, low = 1, high = 7, panes = 7, posts = "pale"}
 windows_sides = {sides = 1, wide = 13, low = 1, high = 7, panes = 3, posts = "pale"}
-roof = {kind = "flat", eaves = 2, high = 2}
+roof = {kind = "flat", eaves = 2}
 
 [COM_06_20]
 lit = 0.3
@@ -624,7 +623,7 @@ windows.rim = "tan"
 windows.floors = [3, 4]
 patch_badge = {all = 1, wide = 16, low = 31, high = 49, paint = "silver", floors = "ground"}
 patch_badge_star = {all = 1, wide = 6, low = 33, high = 48, paint = "navy", floors = "ground"}
-patch_badge_bar = {all = 1, wide = 13, low = 37, high = 44, paint = "navy", floors = "ground"}
+patch_badge_bar = {all = 1, wide = 13, low = 37, paint = "navy", floors = "ground"}
 stripe = {low = 5, high = 6, paint = "tan", floors = [2]}
 parapet = {paint = "dark"}
 
@@ -709,6 +708,7 @@ cream = [240, 220, 205]
 dark = [75, 60, 65]
 tan = [190, 150, 100]
 red = [150, 75, 60]
+
 [COM_06_27.house]
 at = [-6.5, -1]
 wide = 33
@@ -719,7 +719,7 @@ plinth = 8
 deck = "slate"
 stripe = {paint = "wall_white", low = -8, high = 10, floors = "ground"}
 parapet = {paint = "purple"}
-windows = {faces = [4.5, 12.5, 20.5, 28.5], sides = 6, wide = 5, low = 3, high = 10, rim = "frame", sill = "purple", floors = "upper"}
+windows = {faces = [4.5, 12.5, 20.5, 28.5], sides = 6, wide = 5, low = 3, rim = "frame", sill = "purple", floors = "upper"}
 stripe_cream = {paint = "cream", low = -1, high = 1, floors = "upper"}
 pilasters = {faces = [0.5, 16.5, 32.5], sides = [0.5, 16, 32, 47.5], wide = 1, paint = "purple"}
 windows_shop = {faces = 2, sides = 3, wide = 13, low = -5, high = 8, paint = "dark", panes = 3, posts = "frame", goods = ["brown", "tan", "white", "red"], floors = "ground"}
@@ -824,8 +824,8 @@ windows_corner.paint = "pale"
 windows_corner.rim = "navy"
 windows_loggia = {front = 1, wide = 26, low = 0, high = 11, paint = "dark", deep = 2, reveal = "dark"}
 windows_flats = {sides = [23.5], abreast = 4, wide = 2.4, low = 3, high = 8, reveal = "navy"}
-windows = {faces = [13, 47], wide = 3, low = 4, high = 7, reveal = "navy"}
-balconies = {front = 1, wide = 26, high = 4, out = 3, paint = "red", floor = "red", floors = "upper"}
+windows = {faces = [13, 47], wide = 3, high = 7, reveal = "navy"}
+balconies = {front = 1, wide = 26, out = 3, paint = "red", floor = "red", floors = "upper"}
 windows_rooms = {front = [21, 25, 32, 37], wide = 3, high = 9}
 
 [COM_06_32.upper]
@@ -1011,7 +1011,7 @@ paints = {wall = [255, 135, 118], silver = [205, 202, 202], glass = [78, 78, 80]
 cypress = false
 piers = {high = 14}
 dish = {at = [-14, 13], foot = 132}
-house = {foot = 14, storeys = 10, storey = 12}
+house = {foot = 14, storeys = 10}
 stairs = {high = 143}
 fans = {at = [[-3, 8], [-3, -4], [6, -4], [6, 7]]}
 wing_right = {pilasters = {right = [36], wide = 7, paint = [255, 105, 85]}, courses = {paint = [240, 95, 75], low = 11, apart = 12}}
@@ -1089,15 +1089,15 @@ rim = [70, 70, 60]
 glass = [80, 95, 110]
 white = [250, 250, 250]
 haze = [150, 170, 180]
+
 [COM_06_43.house]
 at = [-1, -1]
 wide = 46
 deep = 42
 storeys = 12
-storey = 12
 plinth = 10
 deck = "deck"
-windows = {faces = [4, 38, 42], sides = [3, 7, 38], wide = 3, low = 2, high = 9}
+windows = {faces = [4, 38, 42], sides = [3, 7, 38], wide = 3, low = 2}
 windows_wide.faces = [20]
 windows_wide.sides = [22]
 windows_wide.wide = 18
@@ -1186,7 +1186,6 @@ deep = 51
 storeys = 14
 storey = 9.5
 plinth = 6
-high = 139
 deck = "slabs"
 windows.front = [4, 6, 9, 12]
 windows.sides = 14
@@ -1474,7 +1473,7 @@ on = "upper"
 deck = "deck"
 stripe = {low = 4, high = 11, paint = "navy"}
 stripe_shade = {low = 11, high = 12.5, paint = "iron"}
-windows = {all = 9, wide = 0.8, high = 11, paint = "iron"}
+windows = {all = 9, wide = 0.8, paint = "iron"}
 parapet = {paint = "wall"}
 hut = {at = [5, -8], wide = 16, deep = 12, high = 6, paint = "wall"}
 vents_tanks = {at = [[-14, 14], [-7, 14], [0, 14]], wide = 5, high = 2, paint = "black"}

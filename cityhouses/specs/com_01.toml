@@ -89,9 +89,9 @@ roof = {kind = "half-hip", along = "deep", high = 11, clip = 0}
 [COM_01_13]
 lit = 0.1
 ground = "grass"
-hedge = {at = [0, 0], wide = 64, high = 5, deep = 62, sides = ["left", "front"]}
+hedge = {wide = 64, high = 5, deep = 62, sides = ["left", "front"]}
 yard = {at = [7, 21], wide = 34, deep = 12, paint = "floor"}
-yard_front = {kind = "cobbles", at = [28, 0], wide = 8, deep = 63}
+yard_front = {kind = "cobbles", at = [28, 0], wide = 8}
 bed = {at = [-21, 10], wide = 20, deep = 26, paint = "rust"}
 tree = {at = [-27, -5], high = 27, paint = "lime"}
 crowd = {at = [7, 21], wide = 28, deep = 8, n = 12, foot = 14}
@@ -131,7 +131,7 @@ deep = 50
 storeys = 2
 storey = 13
 plinth = 2
-windows = {sides = 8, faces = [6, 14, 22, 29], wide = 3, low = 2, high = 9, rim = "frame"}
+windows = {sides = 8, faces = [6, 14, 22, 29], wide = 3, low = 2, rim = "frame"}
 door = {right = [40], wide = 5, paint = "rust"}
 roof = {kind = "half-hip", along = "deep", high = 18, laid = "tiles"}
 gable = {paint = "cream"}
@@ -188,7 +188,7 @@ storeys = 2
 storey = 15
 plinth = 3
 windows = {front = [6, 21, 36], back = 3, wide = 6, low = 2, high = 10, panes = 2, rim = "frame"}
-windows_attic = {faces = 1, wide = 6, low = 17, high = 24, rim = "frame", floors = "top"}
+windows_attic = {faces = 1, wide = 6, low = 17, rim = "frame", floors = "top"}
 patch_white = {sides = 1, wide = 57, low = -3, high = 28, paint = "frame", floors = "ground"}
 windows_sides = {sides = 9, low = 2, high = 10, panes = 2}
 door = {sides = [11, 28, 45], wide = 4, paint = "felt"}
@@ -212,7 +212,7 @@ paints = {wall = [226, 212, 188]}
 [COM_01_17.deck]
 foot = 24
 high = 17
-windows = {front = [18], right = [14, 48], abreast = 5, wide = 1.6, low = 6, high = 13, paint = "black"}
+windows = {front = [18], right = [14, 48], abreast = 5, wide = 1.6, low = 6, paint = "black"}
 
 [COM_01_17.deck_back]
 windows = false
@@ -341,7 +341,6 @@ windows.faces = 1
 windows.sides = 1
 windows.wide = 50
 windows.low = 2
-windows.high = 9
 windows.paint = "dark"
 windows.panes = 7
 windows.posts = "joint"
@@ -661,13 +660,12 @@ deep = 44
 storeys = 9
 storey = 14.2
 plinth = 7
-windows = {all = 5, wide = 5, low = 2, high = 9, paint = "brown", floors = "upper"}
+windows = {all = 5, wide = 5, low = 2, paint = "brown", floors = "upper"}
 windows_lit.faces = [13, 38]
 windows_lit.right = [22]
 windows_lit.left = [13]
 windows_lit.wide = 5
 windows_lit.low = 2
-windows_lit.high = 9
 windows_lit.floors = [1, 3, 5, 8]
 windows_low.all = 5
 windows_low.wide = 7

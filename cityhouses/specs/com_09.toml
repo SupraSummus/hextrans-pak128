@@ -100,7 +100,7 @@ storeys = 3
 storey = 19
 plinth = 5
 high = 64
-windows_front = {faces = [34], low = 5, high = 12, wide = 3, paint = "grey", rim = "frame", floors = "upper"}
+windows_front = {faces = [34], low = 5, wide = 3, paint = "grey", rim = "frame", floors = "upper"}
 door_arcade = {front = [48], back = [46], sides = 3, wide = 8.5, high = 15, paint = "dark", arch = true, deep = 3, reveal = "grey", sill = "cobbles"}
 corners = {wide = 1, paint = "blue"}
 roof = {along = "deep", high = 15}
@@ -117,5 +117,5 @@ windows = {faces = [5], low = 14, high = 20, wide = 3, paint = "grey", rim = "fr
 patch_mural = {front = [21], wide = 13, low = 2, high = 21, paint = "face", arch = true}
 door = {right = [15], high = 14, wide = 5, paint = "teal", rim = "frame", arch = true}
 roof = {along = "deep", high = 10}
-windows_side = {sides = [6], wide = 8, low = 4, high = 15, paint = "grey", rim = "frame", panes = 3}
+windows_side = {sides = [6], wide = 8, high = 15, paint = "grey", rim = "frame", panes = 3}
 patch_hat = {front = [21], wide = 13, low = 15, high = 21, paint = "shade", arch = true}
