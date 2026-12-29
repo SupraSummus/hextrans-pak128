@@ -418,7 +418,8 @@ def chequered(fr: Frame, one, other, *, pitch=0.03, upright=True):
 
 
 def flowers(leaf, *blooms, share=0.4):
-    """A planted bed: leaves with blooms of each colour among them."""
+    """A planted bed: leaves with blooms of each colour among them.  The more
+    is planted, the more of it stands out of the snow."""
     leaf, blooms = np.array(leaf, float), np.array(blooms, float)
 
     def shader(wx, wy, sx, sy, wz):
@@ -431,7 +432,8 @@ def flowers(leaf, *blooms, share=0.4):
         return everywhere(rgb)
 
     return thawed(shader,
-                  lambda wx, wy, sx, sy, wz: pixel_noise(sx + 7, sy) < 0.06)
+                  lambda wx, wy, sx, sy, wz: pixel_noise(sx + 7, sy)
+                  < 0.15 * share)
 
 
 def stalks(leaf, *blooms):
