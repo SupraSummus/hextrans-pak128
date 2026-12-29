@@ -28,7 +28,7 @@ from typing import Callable, NamedTuple
 import numpy as np
 
 from . import jobs
-from .building_kit import CAMERA, bake_layers, rewrite_images, set_layouts
+from .building_kit import CAMERA, layer_lines, rewrite_building
 from .plot import APOTHEM, PLOT
 from .props import along
 from .render import Model
@@ -253,10 +253,9 @@ def _bake(dat: Path, st: Stop) -> None:
             f"{st.png or st.dat}_hex{'_winter' * season}.png")
         lines += [line.replace("[0]=", f"[{season}]=") + f",0,{UP}"
                   for line in
-                  bake_layers([render_layers(st, layout, bool(season), UP)
+                  layer_lines([render_layers(st, layout, bool(season), UP)
                                for layout in range(st.layouts)], out)]
-    rewrite_images(dat, {st.name: lines})
-    set_layouts(dat, {st.name: st.layouts})
+    rewrite_building(dat, st.name, lines, st.layouts)
 
 
 def bake(directory: Path, stops: list[Stop]) -> None:

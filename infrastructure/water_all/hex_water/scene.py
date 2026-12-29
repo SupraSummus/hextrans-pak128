@@ -28,8 +28,7 @@ from typing import Callable
 from tools.threed import through_stop
 from tools.threed.building import fade, tile_centre
 from tools.threed.building_kit import (
-    CAMERA, LAYOUTS, bake_layers, bake_tiles, preview, rewrite_images,
-    set_layouts)
+    CAMERA, LAYOUTS, bake_layers, bake_tiles, preview, rewrite_building)
 from tools.threed.plot import PLOT
 from tools.threed.render import Model, render
 from tools.threed.snow import under_snow
@@ -86,9 +85,7 @@ def bake_dock(dock: Dock) -> None:
         # fall on.
         lines += bake_tiles([dock_model(dock, snow=bool(season))], DIMS, out,
                             season=season, ground=False)
-    dat = WATER_DIR / f"{dock.stem}.dat"
-    rewrite_images(dat, {dock.name: lines})
-    set_layouts(dat, LAYOUTS)
+    rewrite_building(WATER_DIR / f"{dock.stem}.dat", dock.name, lines, LAYOUTS)
 
 
 # --- The way through ----------------------------------------------------------
@@ -119,11 +116,8 @@ def yard_layers(axis: int):
 
 
 def bake_yard() -> None:
-    lines = bake_layers([yard_layers(axis) for axis in range(3)],
-                        WATER_DIR / "shipdepot_hex.png")
-    dat = WATER_DIR / "shipdepot.dat"
-    rewrite_images(dat, {"ShipDepot": lines})
-    set_layouts(dat, 3)
+    bake_layers(WATER_DIR / "shipdepot.dat", "ShipDepot",
+                [yard_layers(axis) for axis in range(3)])
 
 
 # --- Bake ---------------------------------------------------------------------

@@ -19,11 +19,8 @@ from functools import partial
 from pathlib import Path
 from typing import Callable
 
-from infrastructure.road_stops.hex_terminals.scene import (
-    FACES, ROAD_050, junction_preview)
 from tools.threed import jobs
-from tools.threed.building_kit import (
-    CAMERA, bake_layers, rewrite_images, set_layouts)
+from tools.threed.building_kit import CAMERA, FACES, bake_layers
 from tools.threed.plot import PLOT
 from tools.threed.props import along
 from tools.threed.render import Model
@@ -31,6 +28,7 @@ from tools.threed.shelter import joined, layers
 from tools.threed.solids import Frame
 from tools.threed.square_diff import View
 from tools.threed.way import edge_frame
+from tools.threed.way_preview import ROAD_050, junction_preview
 
 from . import car, monorail, train, tram
 
@@ -83,10 +81,7 @@ def views(depots):
 
 
 def bake_depot(dat: Path, d) -> None:
-    lines = bake_layers([render_layers(d, face) for face in FACES],
-                        dat.with_name(f"{dat.stem}_hex.png"))
-    rewrite_images(dat, {d.name: lines})
-    set_layouts(dat, len(FACES))
+    bake_layers(dat, d.name, [render_layers(d, face) for face in FACES])
 
 
 def bake(depots) -> None:

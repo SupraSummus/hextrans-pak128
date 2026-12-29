@@ -14,8 +14,7 @@ import numpy as np
 
 from tools.threed.bespoke import bake_atlas
 from tools.threed.building import layout_tile, render_tiles
-from tools.threed.building_kit import (
-    AMBIENT, LAYOUTS, rewrite_images, set_layouts)
+from tools.threed.building_kit import AMBIENT, LAYOUTS, rewrite_building
 from tools.threed.sites import Site
 
 CELL = 128
@@ -96,5 +95,4 @@ def bake_span(dat: Path, name: str, site: Site) -> None:
              for (x, y), h, cell, (dx, dy) in layout_images(model, site, lo)]
     refs = bake_atlas(out, [cell for _, cell, _ in keyed], 12)
     lines = [f"{key}={ref}{at}" for (key, _, at), ref in zip(keyed, refs)]
-    rewrite_images(dat, {name: lines})
-    set_layouts(dat, {name: LAYOUTS})
+    rewrite_building(dat, name, lines, LAYOUTS)

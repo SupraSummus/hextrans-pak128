@@ -214,7 +214,7 @@ def bake_pakset() -> None:
         dat = AIRFIELD_DIR / f"{stem}.dat"
         bake_keyed(dat, building_cells(name, dims, still, phases),
                    extra=["animation_time=50"] if phases else [])
-        set_layouts(dat, LAYOUTS)
+        set_layouts(dat, name, LAYOUTS)
     bake_keyed(AIRFIELD_DIR / "runway_addon.dat",
                [("modern_runway-extMrkLgt", f"BackImage[{label}]",
                  render(touchdown(edges), HexCamera()))
