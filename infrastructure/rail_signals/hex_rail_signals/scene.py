@@ -39,8 +39,8 @@ from infrastructure.rail_signals.hex_early_signals.scene import (
 from tools.threed.building_kit import add_beam, bake_keyed
 from tools.threed.render import LIT, Model
 from tools.threed.signs import (
-    BARS, END, FORK, GREEN, RED, YELLOW, lamp, leaving, plate, sign_cells,
-    stand, to_eye)
+    BARS, END, FORK, GREEN, LAMPS, RED, YELLOW, lamp, leaving, plate,
+    sign_cells, stand, to_eye)
 from tools.threed.solids import Frame, add_block, add_solid, ngon
 from tools.threed.square_diff import View
 from tools.threed.way import HEX_OPPOSITE_EDGE
@@ -76,6 +76,8 @@ NOTCH = 0.16
 HEAD_R = 0.04
 HEAD_DEPTH = 0.03
 LAMP_R = 0.02
+# How far its lens stands out: seen past the disc from behind.
+LENS = 0.033
 # From the post to the heads, towards the track.
 BRACKET = 0.075
 
@@ -137,12 +139,14 @@ def light(m: Model, fr: Frame, z: float, role: str, clear: bool,
     front = HEAD_DEPTH + TOP_HALF_W
     disc = ngon(p, z, HEAD_R, n=12)
 
-    def ring(s):
-        return [fr.world(s, q, at) for q, at in disc]
+    def ring(s, corners=disc):
+        return [fr.world(s, q, at) for q, at in corners]
     add_solid(m, ring(TOP_HALF_W), ring(front), IRON_RGB)
     add_block(m, fr, front - 0.004, front + 0.022, p - 0.036, p + 0.036,
               z + 0.034, z + 0.044, HOOD_RGB)
-    lamp(m, fr, front + 0.001, p, z - 0.002, LAMP_R, colour(role, clear))
+    lens = ngon(p, z - 0.002, LAMP_R, n=8)
+    add_solid(m, ring(front, lens), ring(front + LENS, lens),
+              LAMPS[colour(role, clear)][0], material=LIT)
 
 
 def arms(m: Model, fr: Frame, units, beside: bool) -> None:
