@@ -4,8 +4,6 @@ Through `RailCrossSection` they take the rail topology,
 so a 120° bend follows the chord the trams drive.
 Only tram_track_090_a lays ties;
 tram_track_050_a is bare rails, for laying in a road.
-Bed colours are band medians of each tier's pak128 straights
-over the top-face shade, as `measure_tier.py` reads rail tiers.
 Traffic keeps the paved ones clear of snow; pak128 drew it lying on the
 other two alone, tram_track_070_b and tram_track_090_b.
 
