@@ -4,9 +4,9 @@ from __future__ import annotations
 import math
 
 from tools.threed.plot import gabled, guard, on_wall
-from tools.threed.props import bench, lean_to, ribbed, vaulted
+from tools.threed.props import bench, lean_to, vaulted
 from tools.threed.solids import Frame, add_block, add_frustum, limb
-from tools.threed.textures import render_coat, weathered
+from tools.threed.textures import render_coat, seams, weathered
 from tools.threed.through_stop import Reach, spaced
 
 from .parts import (
@@ -33,7 +33,7 @@ def village(under, house, over, fr: Frame, reach: Reach):
     platforms(under, over, fr, reach, STONE, seam=True)
     station(under, fr)
     lean_to(over, fr, (0.34, 0.395), (0.62, 0.31), *reach.roof(), TIN,
-            top_shader=ribbed(fr, TIN, pitch=0.077))
+            top_shader=seams(fr, TIN, pitch=0.077, across=True))
     for p in spaced(reach, 0.62):
         add_block(over, fr, 0.558, 0.586, p - 0.014, p + 0.014, Z, 0.325,
                   BLACK)

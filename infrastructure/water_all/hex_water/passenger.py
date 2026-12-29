@@ -2,12 +2,14 @@
 behind them."""
 from __future__ import annotations
 
+from functools import partial
+
 from tools.threed.laid import slates
 from tools.threed.plot import on_wall, sashes
 from tools.threed.props import along, vaulted
 from tools.threed.solids import Frame, add_block
 from tools.threed.special_colours import shade
-from tools.threed.textures import render_coat, sheeting, tin
+from tools.threed.textures import render_coat, seams, sheeting
 
 from .quay import IRON
 
@@ -65,8 +67,8 @@ def hut(model, fr: Frame, s):
     vaulted(model, f, -half - 0.01, half + 0.01, -a - 0.012, a + 0.012, eave - 0.003,
             0.07, None, TIN, z0=eave - 0.003, n=8,
             wall_colour=shade(TIN, 0.6),
-            tiles=lambda g, c: tin(g, c, RUST, pitch=0.05, share=0.55,
-                                   across=True, narrow=6))
+            tiles=partial(seams, pitch=0.05, across=True, rust=RUST,
+                          share=0.55))
     on_wall(model, f, "s", half, (0.0,), 2 * a, 0.0, eave, (214, 214, 218))
     on_wall(model, f, "back s", -half, (0.0,), a * 1.4, 0.0, 0.15,
             (44, 38, 36))

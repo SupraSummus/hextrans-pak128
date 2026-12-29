@@ -13,7 +13,7 @@ from tools.threed.plot import PLOT, plate
 from tools.threed.shaders import cell_noise, everywhere, pixel_noise
 from tools.threed.solids import Frame, add_block, add_face, limb
 from tools.threed.special_colours import OWNER
-from tools.threed.textures import cloud
+from tools.threed.textures import cloud, seams
 from tools.threed.through_stop import TRACK
 
 STONE, TIN, TIMBER = (172, 172, 158), (182, 182, 172), (40, 40, 36)
@@ -45,21 +45,15 @@ def panes(f: Frame, *, gaps, t0=-W, pitch=0.071, z0=DECK, row=0.165):
     return shader
 
 
-def tin(fr: Frame, *, lights=()):
-    """Corrugated sheet; over the `lights`, `(s0, s1, p0, p1)`, every
-    other rib is missing and one looks into the hall."""
-    base = np.array(TIN, float)
-
-    def shader(wx, wy, sx, sy, wz):
+def skylights(sheet, fr: Frame, lights):
+    """`sheet` without every other rib over the `lights`,
+    `(s0, s1, p0, p1)`, where one looks into the hall."""
+    def shader(wx, wy, *at):
         s, p = fr.local(wx, wy)
-        rib = (p / 0.058) % 1.0
-        k = 0.9 + 0.14 * np.abs(rib - 0.5) * 2 + 0.07 * cloud(s, p, 0.2)
-        rgb = base * (k - 0.02 + 0.04 * pixel_noise(sx, sy))[:, None]
-        keep = np.ones(len(wx), bool)
+        rgb, keep = sheet(wx, wy, *at)
         for s0, s1, p0, p1 in lights:
             here = (np.abs(s) > s0) & (np.abs(s) < s1) & (p > p0) & (p < p1)
-            keep &= ~(here & ((p / 0.029) % 1.0 < 0.5))
-            rgb[here] *= 1.08
+            keep = keep & ~(here & ((p / 0.029) % 1.0 < 0.5))
         return rgb, keep
     return shader
 
@@ -131,7 +125,7 @@ def cover(model, fr: Frame, *, eave=EAVE, ridge=RIDGE,
     """The tin roof from `p0` to `p1`."""
     lights = [(0.38, 0.52, p - w, p + w)
               for p, w in ((-0.44, 0.075), (0.0, 0.12), (0.44, 0.075))]
-    sheet = tin(fr, lights=lights)
+    sheet = seams(fr, TIN, pitch=0.058, across=True)
     e, t = PLOT + 0.004, 0.012
     under = fr.world(0, 0, 0)
 
@@ -142,7 +136,7 @@ def cover(model, fr: Frame, *, eave=EAVE, ridge=RIDGE,
                          ((0.0, p0, ridge + t), (0.0, p1, ridge + t),
                           (sign * e, p1, z_at(e) + t),
                           (sign * e, p0, z_at(e) + t))], TIN, outward=under,
-                 shader=sheet)
+                 shader=skylights(sheet, fr, lights))
         limb(model, fr, [(sign * e, p0, z_at(e)), (sign * e, p1, z_at(e))],
              0.016, (150, 150, 140))
     s1, q1 = VENT
@@ -150,7 +144,7 @@ def cover(model, fr: Frame, *, eave=EAVE, ridge=RIDGE,
     for sign in (-1, 1):
         a = [(0.0, -q1), (0.0, q1), (sign * s1, q1), (sign * s1, -q1)]
         add_face(model, [fr.world(s, p, z_at(s) + t + lift) for s, p in a],
-                 TIN, outward=under, shader=tin(fr))
+                 TIN, outward=under, shader=sheet)
         # The dark gap under its three open sides.
         for q, r in zip(a[1:], a[2:] + a[:1]):
             add_face(model, [fr.world(*q, z_at(q[0]) + t),

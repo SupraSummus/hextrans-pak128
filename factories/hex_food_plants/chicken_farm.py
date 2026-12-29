@@ -4,6 +4,7 @@ bungalow and garage by the pond."""
 from __future__ import annotations
 
 import math
+from functools import partial
 
 from factories.hex_food_plants.parts import FR, PLOT, pond
 from tools.threed.building_kit import ground
@@ -122,25 +123,14 @@ def bungalow(model):
     s0, s1, p0, p1 = -1.58, -0.98, 0.9, 1.79
     brick = bricks(FR, BRICK)
 
-    def tin(colour):
-        def roof(fr, _):
-            ribs = seams(fr, colour, pitch=0.075)
-            rust = np.array(RUST, float)
-
-            def shader(wx, wy, sx, sy, wz):
-                rgb, keep = ribs(wx, wy, sx, sy, wz)
-                s, p = fr.local(wx, wy)
-                rgb[cloud(s, p, 0.07, 6) > 0.86] = rust
-                return rgb, keep
-            return shader
-        return roof
+    tin = partial(seams, pitch=0.075, rust=RUST)
     gabled(model, FR, s0, s1, p0, p1, 0.28, 0.38, BRICK, TIN, ridge_on="p",
-           coat=brick, over=0.012, tiles=tin(TIN))
+           coat=brick, over=0.012, tiles=tin)
     # The garage leans on its left end, its door further back.
     grey = (126, 120, 116)
     gabled(model, FR, -1.54, -1.17, 0.36, p0 + 0.02, 0.28, 0.367, grey,
            OLD_TIN, ridge_on="p", coat=render_coat(FR, grey, stain=0.3),
-           over=0.012, tiles=tin(OLD_TIN))
+           over=0.012, tiles=tin)
     gateway(model, FR, "s", -1.17, 0.57, 0.3, 0.25, leaf=(136, 136, 144),
             frame=(24, 24, 30))
     for k in range(1, 5):
