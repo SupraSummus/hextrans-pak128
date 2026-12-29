@@ -2,30 +2,7 @@
 cross-sections.  A bonnet, a window, a lamp and a wheel differ only in
 their numbers; a window is a box a little wider than the wall it is on.
 
-A part is `[paint, back, front]`, with a dict of what it has besides:
-
-`paint`         its name, until `named.painted_parts` looks it up
-`back`, `front` a cross-section each, `[s, width, bottom, top]`, `s`
-                forwards from the point the engine moves
-`r`             how round its long edges are, from 0, a box, to 1
-`corner`        to how many points a round edge is drawn, 2 if not said
-`top`           the share of its width that it has at the top, 1 if not said
-`arch`          it is a vault from edge to edge, of which it is this share
-`p`             how far from the middle it is, one on either side; a pair
-                if not as far at its back as at its front
-`only`          1 or -1 of these, the one on the left or on the right
-`wheel`         it is round seen from the side
-`spokes`        its faces are cut like a cake, every other piece in shade
-`vessel`        it is round from everywhere, with a paint of several shades
-                from dark to light; "can" if as wide below as in the middle,
-                "pipe" if as wide above too
-`plate`         it is so thick, or a pair, a wing or a fin from its root to
-                its tip, each `[s, chord, p, z]`, `s` that of its leading edge
-`light`         it is a lamp there, a pixel in every view, that shines
-                forwards, 1, or back, -1, or all round, 0
-`word`          it is a word on the flank `p` from the middle, not a hull
-
-in pixels of pak128's side view, where the numbers can be read off.
+All is in pixels of pak128's side view, where the numbers can be read off.
 Where a side view is longer than the views along the track, those are right:
 they go with the `length` in the `.dat`, by which the engine couples.
 A paint of several shades is of grains.
@@ -37,6 +14,7 @@ import math
 from functools import lru_cache
 from itertools import product
 from random import Random
+from typing import NamedTuple
 
 import numpy as np
 
@@ -52,8 +30,46 @@ PALE = 200              # from here on a paint is a light one
 GRAIN = 1.2 / float(PIXELS_PER_UNIT)
 
 
-def hull(paint, back, front, **more):
-    return [paint, [*back], [*front], more]
+class Part(NamedTuple):
+    """A hull from its `back` to its `front`, a cross-section each, `(s,
+    width, bottom, top)`, `s` forwards from the point the engine moves.  Its
+    `paint` is a name until `named.painted_parts` looks it up.  What it has
+    besides, `more`:
+
+    `r`       how round its long edges are, from 0, a box, to 1
+    `corner`  to how many points a round edge is drawn, 2 if not said
+    `top`     the share of its width that it has at the top, 1 if not said
+    `arch`    it is a vault from edge to edge, of which it is this share
+    `p`       how far from the middle it is, one on either side; a pair if
+              not as far at its back as at its front
+    `only`    1 or -1 of these, the one on the left or on the right
+    `wheel`   it is round seen from the side
+    `spokes`  its faces are cut like a cake, every other piece in shade
+    `vessel`  it is round from everywhere, a "ball", a "can" if as wide below
+              as in the middle, a "pipe" if as wide above too
+    `plate`   it is so thick, or a pair, a wing or a fin from its root to its
+              tip, each `(s, chord, p, z)`, `s` that of its leading edge
+    `light`   it is a lamp there, a pixel in every view, that shines
+              forwards, 1, or back, -1, or all round, 0
+    `word`    it is a word on the flank `p` from the middle, not a hull
+    """
+    paint: object
+    back: tuple
+    front: tuple
+    more: dict
+
+    def but(self, **more) -> Part:
+        """The same with other options."""
+        return self._replace(more=self.more | more)
+
+    def moved(self, along=0.0, up=0.0) -> Part:
+        back, front = ((s + along, wide, low + up, high + up)
+                       for s, wide, low, high in (self.back, self.front))
+        return self._replace(back=back, front=front)
+
+
+def hull(paint, back, front, **more) -> Part:
+    return Part(paint, (*back,), (*front,), more)
 
 
 def box(paint, s0, s1, wide, z0, z1, **more):
@@ -63,6 +79,12 @@ def box(paint, s0, s1, wide, z0, z1, **more):
 def vessel(paint, s, long, wide, z0, z1, kind="ball", **more):
     return box(paint, s - long / 2, s + long / 2, wide, z0, z1, vessel=kind,
                **more)
+
+
+def pair(k) -> dict:
+    """Of what may stand one in the middle or two `apart`: how far `p` they
+    are from there."""
+    return {"p": k["apart"] / 2} if "apart" in k else {}
 
 
 def text(paint, word, s, z, p, **more):
@@ -135,7 +157,7 @@ def plate(root, tip, thick):
 def hulls(part) -> list[np.ndarray]:
     """The rings of points of each solid of a part, in world units:
     `(rings, points, 3)`, two rings but of a vessel."""
-    _, *sections, more = part if isinstance(part[-1], dict) else (*part, {})
+    _, *sections, more = part
     if "plate" in more:
         return [plate(*sections, more["plate"]) * PIXEL]
     out = []
@@ -200,32 +222,27 @@ def put(m: Body, parts) -> None:
     """Add `parts`, each with its paint itself in place of the name."""
     pick = Random(1)
     for part in parts:
-        paint = part[0]
-        word = part[-1].get("word") if isinstance(part[-1], dict) else None
+        paint, more = part.paint, part.more
         for rings in hulls(part):
             back, front = rings[0], rings[-1]
-            if word:
-                m.write(word, *back[0], paint)
-                continue
-            if isinstance(part[-1], dict) and "light" in part[-1]:
-                m.lamp(back[0], part[-1]["light"], paint)
-                continue
-            if len(rings) > 2:
+            if "word" in more:
+                m.write(more["word"], *back[0], paint)
+            elif "light" in more:
+                m.lamp(back[0], more["light"], paint)
+            elif "vessel" in more:
                 for low, high in zip(rings, rings[1:]):
                     for a, b, c, d in zip(low, np.roll(low, -1, 0),
                                           np.roll(high, -1, 0), high):
                         m.face([a, b, c, d], paint, (back + front).mean(0)
                                / 2)
-                continue
-            if isinstance(part[-1], dict) and "spokes" in part[-1]:
+            elif "spokes" in more:
                 spokes(m, back, front, paint)
-                continue
-            if np.ndim(paint) > 1:
+            elif np.ndim(paint) > 1:
                 heap(m, back, front, paint, pick)
-                continue
-            m.solid(back, front, paint)
-            for i in range(1, len(back) - 1):
-                m.face(back[[0, i, i + 1]], paint, front.mean(0))
+            else:
+                m.solid(back, front, paint)
+                for i in range(1, len(back) - 1):
+                    m.face(back[[0, i, i + 1]], paint, front.mean(0))
 
 
 def sunlight(paint, own, normal, sun):
