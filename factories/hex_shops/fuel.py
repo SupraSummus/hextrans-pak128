@@ -27,7 +27,7 @@ GRASS = (114, 126, 54)
 KERB = (176, 170, 168)
 STONE = (124, 142, 128)
 DOT = 0.0165        # of the signs on the roofs
-LEAF, DEEP = (2, 138, 12), (0, 106, 8)      # the roof's two greens
+LEAF, MOSS, DEEP = (2, 138, 12), (1, 122, 10), (0, 106, 8)  # the roofs
 RIB = (164, 164, 164)
 MINT = (190, 236, 224)
 YELLOW = (252, 246, 80)
@@ -73,29 +73,32 @@ def beds(model):
 
 
 def green_roof(model, s0, s1, p0, p1, z, rise, signs, skirt=MINT):
-    """A hipped roof of green panels between grey ribs, steep and light
-    over the edge and flatter and darker to the ridge, a pennon on each
-    rib; `signs` of `(text, s)` are painted on both long slopes."""
+    """A round roof of green panels between grey ribs, hipped at its ends,
+    a pennon on each rib; `signs` of `(text, s)` are painted on both long
+    sides."""
     f, mid, half = FR, (p0 + p1) / 2, (p1 - p0) / 2
-    lip, knee, top = z + 0.045, z + 0.68 * rise, z + rise
-    # In from the long edges and from the ends: a hip is one plane.
-    side, hip = 0.38 * half, 0.9 * half
-    in_knee = hip * (knee - lip) / (top - lip)
+    lip, top, hip = z + 0.045, z + rise, 0.9 * half
+
+    def bend(turn):
+        """A level line on the roof, and how high it lies."""
+        up, inn = math.sin(turn), half * (1 - math.cos(turn))
+        return rect(s0 + hip * up, s1 - hip * up, p0 + inn, p1 - inn), \
+            lip + (top - lip) * up
     eave = rect(s0, s1, p0, p1)
-    bend = rect(s0 + in_knee, s1 - in_knee, p0 + side, p1 - side)
-    ridge = rect(s0 + hip, s1 - hip, mid, mid)
+    bends = [bend(math.radians(turn)) for turn in (0, 38, 60, 90)]
     ring_solid(model, f, eave, z, eave, lip, skirt)
-    ring_solid(model, f, eave, lip, bend, knee, LEAF)
-    ring_solid(model, f, bend, knee, ridge, top, DEEP)
+    for low, high, green in zip(bends, bends[1:], (LEAF, MOSS, DEEP)):
+        ring_solid(model, f, *low, *high, green)
+    knee = bends[1][1]
 
     def rib(*points):
         limb(model, f, points, 0.018, RIB)
-    for ring, h in ((eave, z), (eave, lip), (bend, knee)):
+    for ring, h in ((eave, z), bends[0]):
         for a, b in edges(ring):
             rib((*a, h), (*b, h))
-    for a, b, c in zip(eave, bend, ridge):
-        rib((*a, z), (*a, lip), (*b, knee), (*c, top))
-    rib((*ridge[0], top), (*ridge[1], top))
+    for k, corner in enumerate(eave):
+        rib((*corner, z), *((*ring[k], h) for ring, h in bends))
+    rib(*((s, mid, top) for s in (s0 + hip, s1 - hip)))
     # A green lip under the skirt.
     for a, b in edges(eave):
         limb(model, f, [(*a, z - 0.008), (*b, z - 0.008)], 0.014, (0, 112, 6))
@@ -104,11 +107,11 @@ def green_roof(model, s0, s1, p0, p1, z, rise, signs, skirt=MINT):
     flags = ((20, 100, 230), (60, 220, 10), (255, 240, 20))
     for k in range(n + 1):
         s = s1 - hip + (s0 - s1 + 2 * hip) * k / n
-        for q in (-1, 1):
-            rib((s, mid, top), (s, mid + q * (half - side), knee))
-            if all(abs(s - at) > w for at, w in wide.items()):
-                rib((s, mid + q * (half - side), knee),
-                    (s, mid + q * half, lip))
+        for q in (0, -1):        # the two long sides
+            # Not across the letters.
+            free = all(abs(s - at) > w for at, w in wide.items())
+            rib(*((s, ring[q][1], h)
+                  for ring, h in bends[0 if free else 1:]))
         limb(model, f, [(s, mid, top), (s, mid, top + 0.09)], 0.016, IRON)
         limb(model, f, [(s, mid, top + 0.08), (s - 0.07, mid, top + 0.09)],
              0.022, flags[k % 3])
@@ -116,7 +119,7 @@ def green_roof(model, s0, s1, p0, p1, z, rise, signs, skirt=MINT):
         w = wide[s]
         for q in (-1, 1):       # it reads from the left seen from outside
             z0 = (lip + knee) / 2 - 3.5 * 1.12 * DOT
-            lean = side / (knee - lip)
+            lean = (bends[1][0][0][1] - p0) / (knee - lip)
             slope = [(s + a, mid + q * (half - lean * (h - lip)), h)
                      for a, h in ((-w, z0 - 0.006), (w, z0 - 0.006),
                                   (w, knee - 0.004), (-w, knee - 0.004))]

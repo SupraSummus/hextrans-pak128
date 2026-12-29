@@ -9,7 +9,7 @@ from tools.threed.plot import box, limb, on_wall, plate
 from tools.threed.props import along, plot_of, rect, shade, vaulted
 from tools.threed.render import LIT, Model
 from tools.threed.solids import add_block, add_face, add_post, add_prism, ngon
-from tools.threed.special_colours import LAMP_YELLOW, WINDOW, WINDOW_LILAC
+from tools.threed.special_colours import LAMP_YELLOW, WINDOW
 from tools.threed.textures import sheeting, weathered, yard
 from tools.threed.trees import poplar
 
@@ -36,17 +36,17 @@ def both(at):
 
 
 def windows(model, f, side, wall, at, floors):
-    """Tall ones, with panes that catch the light by turns."""
+    """Tall ones, grey, a bar down the middle and two across."""
     w, h = 0.072, 0.148
     for z in floors:
         for t in at:
             plate(model, f, side, wall, box(t - w / 2, t + w / 2, z, z + h),
                   (142, 136, 136), off=0.006)
-            for k in range(6):
-                a = t + (-0.024 if k % 2 else 0.0)
-                b = z + 0.014 + 0.02 * k
-                plate(model, f, side, wall, box(a, a + 0.024, b, b + 0.02),
-                      WINDOW_LILAC, off=0.01)
+            for a in (t - 0.024, t + 0.003):
+                for b in (0.014, 0.056, 0.098):
+                    plate(model, f, side, wall,
+                          box(a, a + 0.021, z + b, z + b + 0.038),
+                          WINDOW, off=0.01)
 
 
 def facade(model, f, side, wall, piers, at):
@@ -76,7 +76,9 @@ def gate(model, f):
     for t in (-0.15, 0.15):
         s = STREET + 0.03
         limb(model, f, [(STREET, t, 0.31), (s + 0.02, t, 0.31)], 0.02, IRON)
-        add_post(model, f, s, t, 0.012, 0.25, 0.3, LAMP_YELLOW, material=LIT)
+        add_post(model, f, s, t, 0.012, 0.25, 0.3, IRON)
+        add_post(model, f, s, t, 0.013, 0.265, 0.28, LAMP_YELLOW,
+                 material=LIT)
 
 
 def round_gable(model, f, plaster):

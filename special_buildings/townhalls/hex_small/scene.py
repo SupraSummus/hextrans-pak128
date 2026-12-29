@@ -43,7 +43,7 @@ def desert(model, fr: Frame):
             sand=(222, 184, 150), wall=(178, 108, 78), mortar=(134, 74, 54),
             trim=(140, 104, 82), stairs=(150, 120, 100), floor=(96, 76, 66),
             roof=(158, 154, 134), cap=(170, 156, 134), skirt=(166, 142, 118),
-            copper=(84, 110, 122), timber=(100, 56, 40),
+            copper=(104, 114, 118), timber=(100, 56, 40),
             frame=(186, 122, 88), dark=(46, 36, 42),
             leaf=(166, 158, 84), fir=(141, 134, 71)),
         ground_floor=dict(
@@ -59,8 +59,7 @@ def desert(model, fr: Frame):
             windows=sash | dict(front=[5, 16, 41], back=4, left=3, wide=4,
                                 low=5, high=16),
             stripe=dict(low=22, high=24, paint="trim"),
-            windows_arcade=dict(right=6, wide=3.5, low=5, high=19,
-                                paint="dark", rim="timber"),
+            windows_arcade=sash | dict(right=4, wide=4, low=5, high=16),
             windows_attic=dict(right=1, wide=4, low=29, high=37, arch=True,
                                paint="dark", rim="timber"),
             roof=slates | dict(kind="hip", gables=["right"], high=24,
