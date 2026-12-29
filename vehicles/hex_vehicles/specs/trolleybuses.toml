@@ -374,27 +374,9 @@ lamps.back = false
 pole = false
 
 [skoda_sanos_200_tr_rear_128]
-like = "skoda_sanos_115_tr_128"
-paints = {body = "blue 2", belt = "gold 5", door = [132, 132, 132], bellows = [90, 90, 90]}
-wheels.at = [4]
-
-[skoda_sanos_200_tr_rear_128.body]
-from = -8
-to = 19
-nose = false
-stripe_belt = {low = 5, high = 11}
-stripe_sill = false
-ribs = false
-ribs_wheel = false
-windows = {n = 4, from = -6}
-windows_end = false
-doors.at = [-3.5, 13]
-screen.ends = "tail"
-screen.post = "belt"
-screen_bumper = false
-gangway = {ends = "nose", long = 3, wide = 10.6, low = 1, high = 11.6, paint = "bellows", folds = 5}
-lamps.front = false
-pole = {at = 11.5, to = -8.5}
+like = "skoda_sanos_200_tr_128"
+wheels = {at = [4]}
+body = {from = -8, to = 19, windows = {n = 4, from = -6, to = 17}, doors = {at = [-3.5, 13]}, screen = {ends = "tail"}, lamps = {back = "red", front = false}, pole = {at = 11.5, to = -8.5, top = 21.8, apart = 3, paint = "black", tip = "tip"}, gangway = {ends = "nose"}, nose = false, windows_end = false, screen_bumper = false}
 
 # --- With three axles --------------------------------------------------------
 
