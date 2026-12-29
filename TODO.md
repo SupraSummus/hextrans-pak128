@@ -94,19 +94,6 @@ and its walk sags along two sides.
 The bust of `RES_02_33` is another head.
 Next move: a truss of plates among the words, for `IND_06_27`.
 
-**Some landmarks still paint their walls by hand.**
-`CHURCH_06`, `ST_PETER`, `rmax_mosque`, `Russian_Cathedral`,
-`Secession_Chapel`, `CHURCH_04` and `CHURCH_05`
-have domes, tracery and rounded roofs, for which
-the words of the city (`tools/threed/words.py`) have no name,
-and the five town halls `01_CITY` to `05_CITY` are built of parts
-that they share already (`hex_townhalls/parts.py`),
-as the four sizes of the palace are (`hex_palace/palace.py`).
-They read well, so a move is for the code's sake and not for the picture's.
-Next move: move one when a new word would serve two of them,
-such as a dome on its drum,
-and drop from `plot.py` and `sights.py` what nothing calls then.
-
 **Private cars were seen in a game only by a trick.**
 `tools.ingame_check --place cars` sets them on a road,
 but the engine's `-flatmap`, which makes its map, starts from bare settings
