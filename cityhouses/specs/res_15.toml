@@ -80,8 +80,8 @@ house = {storeys = 2}
 
 [RES_15_17]
 block_back = {at = [23.5, -12], wide = 5, deep = 14, high = 16, paint = "brick"}
-slab = {at = [24, -12], wide = 6, deep = 15, foot = 16, high = 2, paint = "felt"}
-panel_back = {at = [26, -12], wide = 0.3, deep = 10, foot = 6, high = 7, paint = "white"}
+slab = {at = [24, -12], wide = 6, deep = 15, foot = 16, paint = "felt", thick = "stout"}
+panel_back = {at = [26, -12], deep = 10, foot = 6, high = 7, paint = "white", thick = "thin"}
 head = {at = [-1, -7], wide = 16, foot = 54, high = 2, paint = "felt", rail = {paint = "steel"}}
 block_roof = {at = [-1, -6.5], wide = 8, deep = 7, high = 6, paint = "brick", on = "head"}
 path = {at = "back left", wide = 58, deep = 3, paint = "slabs"}
@@ -157,7 +157,7 @@ house = {storeys = 3}
 like = "RES_12_13"
 house = {at = [-11, 2], storeys = 4}
 wing = {at = [11, 2]}
-party = {kind = "slab", at = [0, 2], wide = 1.5, deep = 28, high = 2, on = "house", paint = "wall"}
+party = {kind = "slab", at = [0, 2], deep = 28, on = "house", paint = "wall", thick = "stout"}
 link = {at = [27, -6], windows = {low = -2, high = 9}}
 
 [RES_15_22]

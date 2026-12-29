@@ -24,14 +24,12 @@ kind = "slab"
 at = [-5, -17]
 wide = 30
 deep = 22
-high = 1
 foot = 15
 paint = [190, 175, 205]
 on = "terrace_fourth"
 
 [RES_09_45.post]
 at = [[-19, -27], [9, -27], [-19, -7], [9, -7]]
-wide = 1
 high = 15
 on = "terrace_fourth"
 paint = [190, 175, 205]

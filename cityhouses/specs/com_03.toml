@@ -1,7 +1,7 @@
 [COM_03_21]
 ground = "cobbles"
-awning = {kind = "slab", at = [14, 25], wide = 27, deep = 9, foot = 16, high = 2, paint = "awning"}
-posts = {kind = "post", at = [[2, 29], [14, 29], [27, 29]], wide = 1, high = 16, paint = "timber"}
+awning = {kind = "slab", at = [14, 25], wide = 27, deep = 9, foot = 16, paint = "awning", thick = "stout"}
+posts = {kind = "post", at = [[2, 29], [14, 29], [27, 29]], high = 16, paint = "timber"}
 path = {at = [-16, 18], wide = 32, deep = 13, paint = "slabs"}
 
 [COM_03_21.paints]
@@ -40,8 +40,8 @@ chimney = {at = [-6, -4], wide = 4, high = 30, paint = "stone"}
 
 [COM_03_28]
 ground = "cobbles"
-pavement = {kind = "slab", at = [1, 17], wide = 62, deep = 9, high = 1, paint = "paving"}
-aerial = {kind = "post", at = [14, -15], wide = 1, foot = 101, high = 14, paint = "white"}
+pavement = {kind = "slab", at = [1, 17], wide = 62, deep = 9, paint = "paving"}
+aerial = {kind = "post", at = [14, -15], foot = 101, high = 14, paint = "white"}
 shrub = {at = ["front left", "front right"], wide = 13, deep = 6, high = 4, paint = "leaves"}
 flowers = {at = ["front left", "front right"], wide = 13, deep = 6, foot = 4, high = 3, paint = "leaves"}
 
@@ -78,7 +78,6 @@ high = 98
 [COM_03_28.boards]
 kind = "panel"
 at = [[-24, -8], [-24, 4], [-8, -4], [10, -4], [24, -8], [24, 4]]
-wide = 1.2
 deep = 10
 foot = 94
 high = 8

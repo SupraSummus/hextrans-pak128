@@ -19,7 +19,7 @@ deep = 17
 paint = "olive"
 
 [RES_10_02]
-step = {at = [-10, 9], wide = 7, deep = 3, high = 2, paint = "step"}
+step = {at = [-10, 9], wide = 7, deep = 3, paint = "step", thick = "stout"}
 path = {at = "front right", wide = 21, deep = 6}
 path_front = {at = [-14.5, 17], wide = 7, deep = 19, paint = "pale_grey"}
 tree = {at = [12, -29], high = 50}
@@ -93,7 +93,6 @@ door = {faces = [21], paint = "glass", wide = 4, high = 14, rim = "wall"}
 
 [RES_10_03.post]
 at = [[5.5, -18], [16, -18], [26.5, -18], [5.5, -2.5], [16, -2.5], [26.5, -2.5]]
-wide = 1
 high = 18
 paint = "roof"
 
@@ -111,7 +110,7 @@ roof = [115, 35, 35]
 [RES_10_08]
 like = "RES_01_10"
 path = false
-post = {at = [[-28.5, 26.5], [-15, 26.5], [-1.5, 26.5]], wide = 1, high = 19, paint = "ochre"}
+post = {at = [[-28.5, 26.5], [-15, 26.5], [-1.5, 26.5]], high = 19, paint = "ochre"}
 wing = {at = [11.5, -12], windows = {front = [18]}, gable = false}
 tree = {high = 51}
 flue = {at = [22, -6]}
@@ -156,7 +155,7 @@ roof = {paint = "slate"}
 stones = {paint = "dark_slate", wide = 5, high = 4}
 [RES_10_10]
 views = 4
-step = {at = [13, 30], wide = 7, deep = 3, high = 2, paint = "pale_grey"}
+step = {at = [13, 30], wide = 7, deep = 3, paint = "pale_grey", thick = "stout"}
 path = {at = "front right", wide = 48, deep = 3, paint = "slate"}
 flue = {at = [-14.5, 10], foot = 28, high = 8, paint = "wall_grey", wide = 5}
 flowers = {at = [30, -25], wide = 6, deep = 9, high = 8, blooms = ["red_bloom", "yellow_bloom", [50, 60, 210]]}
@@ -253,7 +252,7 @@ ledge = false
 
 [RES_10_15]
 ground = "cobbles"
-step = {at = [-3, -7], wide = 8, deep = 5, high = 2, paint = "step"}
+step = {at = [-3, -7], wide = 8, deep = 5, paint = "step", thick = "stout"}
 tree = {at = [25, -17.5], high = 42, paint = "oak"}
 aerial = {at = [-14.5, -14.5], foot = 44, high = 13}
 cars = {at = [[-20, 22], [4, 18.5], [17.5, 17.5]], paints = ["olive", "sky", "green"]}
@@ -311,7 +310,7 @@ brick = [85, 80, 45]
 [RES_10_17]
 views = 4
 ground = "cobbles"
-table = {kind = "slab", at = [5, 12], wide = 5, foot = 2, high = 1, paint = "wine", on = "house"}
+table = {kind = "slab", at = [5, 12], wide = 5, foot = 2, paint = "wine", on = "house"}
 
 [RES_10_17.paints]
 wall = [168, 168, 172]
@@ -368,7 +367,6 @@ at = [[5, 4], [14, 10]]
 wide = 4
 deep = 10
 foot = 3
-high = 1
 paint = "sky"
 on = "house"
 
@@ -572,7 +570,7 @@ helmet = [30, 45, 95]
 [RES_10_24]
 like = "RES_10_17"
 house = {storeys = 3}
-chair = {at = [[-6, 5], [4, 5], [-6, 15], [4, 15]], wide = 3, deep = 3, high = 4, paint = [205, 175, 165]}
+chair = {at = [[-6, 5], [4, 5], [-6, 15], [4, 15]], wide = 3, deep = false, high = 4, paint = [205, 175, 165]}
 table = {at = [-1, 10], wide = 6}
 
 [RES_10_25]
@@ -636,7 +634,7 @@ vents_cap = {at = [11, -10], wide = 12.5, high = 2, paint = "rim", deep = 1}
 [RES_10_29]
 views = 4
 bay_back = {at = "back left", wide = 16, deep = 20, foot = 59, high = 31, rail = {paint = "black"}}
-mast = {kind = "post", at = [2, 2], wide = 1.2, foot = 117, high = 18, paint = "white"}
+mast = {kind = "post", at = [2, 2], foot = 117, high = 18, paint = "white"}
 
 [RES_10_29.paints]
 wall = [245, 235, 235]
@@ -752,7 +750,6 @@ at = [[0, -20], [9, -20]]
 wide = 4
 deep = 10
 foot = 2
-high = 1
 paint = [150, 180, 210]
 on = "terrace_fifth"
 

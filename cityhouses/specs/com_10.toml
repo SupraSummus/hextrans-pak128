@@ -1,8 +1,8 @@
 [COM_10_01]
 ground = "cobbles"
-post = {at = [22, -14.5], wide = 2.8, high = 20, paint = "cobbles"}
+post = {at = [22, -14.5], high = 20, paint = "cobbles", thick = "stout"}
 block = {at = [23.5, -15], wide = 21, deep = 3, foot = 19, high = 16, paint = "steel"}
-panel = {at = [24.5, -11.5], wide = 21, deep = 0.6, foot = 20, high = 15, paint = "yellow"}
+panel = {at = [24.5, -11.5], wide = 21, foot = 20, high = 15, paint = "yellow", thick = "thin"}
 cypress = {at = [[25.5, -6], [30.5, -11]], high = 17}
 flue = {at = [[-3, -13], [-3, -10]], high = 26, paint = "cobbles", wide = 1, on = "house"}
 cars = {at = [[-17.5, 19], [2, 18]], paints = ["orange", "pale_lilac"]}
@@ -55,7 +55,7 @@ paint = "iron"
 
 [COM_10_04]
 ground = "cobbles"
-panel = {at = [-6, 9], wide = 14, deep = 0.6, foot = 14, high = 5, paint = "dark_black"}
+panel = {at = [-6, 9], wide = 14, foot = 14, high = 5, paint = "dark_black", thick = "thin"}
 lawn = {at = [-23, 11], wide = 14, deep = 6}
 lawn_front = {at = [7, 11], wide = 18, deep = 7}
 lawn_right = {at = [20, -5], wide = 8, deep = 42}
@@ -86,18 +86,17 @@ parapet = {paint = "wall"}
 [COM_10_04.beam]
 at = [[-20.5, 9], [8.5, 9]]
 wide = 13
-deep = 2.4
 foot = 11
-high = 2
 paint = "pale_grey"
+thick = "stout"
 
 [COM_10_04.slab]
 at = [[-0.5, -2], [7.5, -4]]
 wide = 3
 deep = 8
-high = 2
 paint = "wall_grey"
 on = "house"
+thick = "stout"
 
 [COM_10_11]
 paints = {roof = [185, 185, 185], slate = [104, 122, 128], wall = "slabs"}
@@ -182,7 +181,7 @@ low = 9
 
 [COM_10_14]
 ground = "cobbles"
-slab = {at = [[2, -8], [2, 8]], wide = 20, deep = 7, high = 1, paint = "iron", on = "attic"}
+slab = {at = [[2, -8], [2, 8]], wide = 20, deep = 7, paint = "iron", on = "attic"}
 
 [COM_10_14.paints]
 wall = [95, 62, 50]
@@ -231,13 +230,13 @@ deck = "roof"
 kind = "block"
 at = [[-14, -20], [-14, -7], [-14, 7], [-14, 20], [17, -20], [17, -7], [17, 7], [17, 20]]
 wide = 3
-high = 2
 paint = "black"
 on = "attic"
+thick = "stout"
 
 [COM_10_15]
 ground = "cobbles"
-step = {at = [-4, 21], wide = 16, deep = 5, high = 2, paint = "tan"}
+step = {at = [-4, 21], wide = 16, deep = 5, paint = "tan", thick = "stout"}
 lamps = {at = [[-27, 27], [27, 27]], shade = "enamel"}
 
 [COM_10_15.paints]
@@ -287,7 +286,7 @@ roof.dormers = {front = [12, 24, 36], right = [20], wide = 10, high = 9, paint =
 ground = "cobbles"
 yard = {at = "back right", wide = 23, deep = 20}
 dish = {at = [-19, -6], foot = 68, wide = 6}
-marks = {kind = "slab", at = [[-28, 0], [-26, 16], [14, 0], [18, 16]], wide = 2, deep = 5, foot = 68, high = 1, paint = "yellow"}
+marks = {kind = "slab", at = [[-28, 0], [-26, 16], [14, 0], [18, 16]], deep = 5, foot = 68, paint = "yellow", thick = "stout"}
 stair = {at = [1, 8], wide = 18, deep = 20, high = 67, paint = "sky", deck = "deck"}
 
 [COM_10_19.paints]
@@ -426,7 +425,7 @@ stripe = {low = 0, high = 4, paint = "dark"}
 
 [COM_10_25]
 ground = "cobbles"
-pole = {kind = "post", at = [20, -22], wide = 1, foot = 65, high = 17, paint = "slate"}
+pole = {kind = "post", at = [20, -22], foot = 65, high = 17, paint = "slate"}
 
 [COM_10_25.paints]
 wall = [195, 190, 200]

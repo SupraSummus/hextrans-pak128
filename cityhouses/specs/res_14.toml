@@ -13,7 +13,7 @@ path = {at = [-9, -4], wide = 46, deep = 54, paint = "yard"}
 path_right = {at = [23, -16], wide = 18, deep = 32, paint = "yard"}
 gate = {kind = "porch", at = [-9, 22], wide = 11, deep = 3, high = 16, posts = 2, paint = "wall"}
 boulder = {at = [4, 12], wide = 4, deep = 3.5, high = 3.5, paint = "clay", top = "clay"}
-mast = {kind = "post", at = [-18, -20], wide = 1.2, foot = 38, high = 17, paint = "asphalt"}
+mast = {kind = "post", at = [-18, -20], foot = 38, high = 17, paint = "asphalt"}
 chimney = {kind = "block", at = [18, -29], wide = 4, high = 40, paint = "wall"}
 flowers = {at = [11, 12], wide = 3, deep = 20, high = 5}
 
@@ -116,8 +116,8 @@ house = {storeys = 2}
 [RES_14_17]
 ground = "grass"
 block = {at = [[-2, -16], [2, -20]], wide = 3.5, foot = 30, high = 10, paint = "iron"}
-beam = {at = [[-2, -16], [2, -20]], wide = 3.5, foot = 39, high = 2, paint = "pale_grey"}
-beam_front = {at = [-2, 3], wide = 4, foot = 34, high = 2, paint = "pale_grey"}
+beam = {at = [[-2, -16], [2, -20]], wide = 3.5, foot = 39, paint = "pale_grey", deep = 3.5, thick = "stout"}
+beam_front = {at = [-2, 3], wide = 4, foot = 34, paint = "pale_grey", deep = 4, thick = "stout"}
 shrub = {at = [-12, 6], wide = 4, deep = 23, high = 4}
 bush = {at = [24.5, -18.5], high = 28}
 bush_back = {at = [15.5, -17.5], high = 12}

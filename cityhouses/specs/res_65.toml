@@ -2,10 +2,10 @@
 block = {at = [-4, 4], wide = 11, deep = 4, high = 8, paint = "dark_brown"}
 block_back = {at = [14, -10], wide = 4, foot = 30, high = 10, paint = "dark_brown"}
 palings_back = {at = [-29, -12], ends = [[-29, 31]], high = 7, paint = "dark_brown"}
-beam = {at = "front left", wide = 0.7, deep = 44, foot = 6, high = 1, paint = "dark_brown"}
-post = {at = "left", wide = 0.7, deep = 2, high = 7, paint = "dark_brown"}
-beam_front = {at = "front right", wide = 0.7, deep = 60, foot = 6, high = 1, paint = "dark_brown"}
-beam_back = {at = "back right", wide = 22, deep = 0.7, foot = 6, high = 1, paint = "dark_brown"}
+beam = {at = "front left", deep = 44, foot = 6, paint = "dark_brown"}
+post = {at = "left", high = 7, paint = "dark_brown"}
+beam_front = {at = "front right", deep = 60, foot = 6, paint = "dark_brown"}
+beam_back = {at = "back right", wide = 22, foot = 6, paint = "dark_brown"}
 lawn = {at = [-8.5, 3], wide = 23, deep = 58, paint = "tan"}
 lawn_right = {at = [6, -2], wide = 48, deep = 48, paint = "olive"}
 

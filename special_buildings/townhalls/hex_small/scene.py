@@ -75,7 +75,7 @@ def desert(model, fr: Frame):
             paint="timber",
             windows=dict(all=1, wide=3, low=2, high=9, paint="dark"),
             roof=slates | dict(kind="hip", high=15, eaves=0.5, paint="cap")),
-        post=dict(at=[2, 17], wide=0.8, foot=94, high=8, paint="timber"),
+        post=dict(at=[2, 17], foot=94, high=8, paint="timber"),
         entrance=dict(
             at=[2, 25.5], wide=17, deep=7, high=16, **brick,
             door=dict(front=1, wide=12, high=15, arch=True, deep=2,
@@ -158,7 +158,7 @@ def rmax(model, fr: Frame):
                   paint="leaf"),
         ball_top=dict(at=[[-16, 25.8], [17.5, 25.8]], foot=11, wide=4.6,
                       paint="leaf"),
-        post_tree=dict(at=[[-16, 25.8], [17.5, 25.8]], wide=1, high=11,
+        post_tree=dict(at=[[-16, 25.8], [17.5, 25.8]], high=11,
                        paint="wood"),
         wall=dict(kind="block", at=[27.6, 4.6], wide=3.6, deep=15.5, high=5,
                   laid="bricks", paint="red"),

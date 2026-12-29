@@ -374,11 +374,18 @@ def lamps(plot: Plot, kind, *, at, high=15, shade=None):
             plot.block(a - r, a + r, b - r, b + r, z0, z1, paint)
 
 
-def block(plot: Plot, kind, *, at, wide, deep=None, high, paint="stone",
-          look=None, laid=None, **foot):
-    """`wide` and `deep`, from `foot` up `high`: a post, a beam, a slab, maybe
-    `laid` like a wall."""
-    deep, z = deep or wide, plot.foot(**foot)
+# Of the thin parts, in pixels.
+THICK = {"thin": 0.6, "usual": 1, "stout": 2}
+
+
+def block(plot: Plot, kind, *, at, wide=None, deep=None, high=None,
+          thick="usual", paint="stone", look=None, laid=None, **foot):
+    """A post, a beam, a slab, from `foot` up, maybe `laid` like a wall.  It
+    is as deep as `wide`, unless it is a beam or a panel, which are long;
+    any other length not said is its thickness, one of `THICK`."""
+    thick, z = THICK[thick], plot.foot(**foot)
+    square = wide if kind not in ("beam", "panel") else None
+    wide, deep, high = wide or thick, deep or square or thick, high or thick
     if laid:
         look = WALLING[laid](plot.fr, plot.paint(paint, wall=True))
     for a, b in plot.spots(at, wide, deep):

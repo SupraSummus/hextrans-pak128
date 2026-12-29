@@ -65,7 +65,7 @@ ground = "cobbles"
 cypress = {at = [-36, 4], wide = 12, high = 62, paint = "leaves"}
 rail = {kind = "palings", at = [29, 2], ends = [[29, 20]], high = 8, apart = 4, paint = "blue"}
 chimney = {kind = "block", at = [-3, 9], foot = 25, wide = 6.5, high = 62, paint = "brick", laid = "bricks"}
-awning = {kind = "slab", at = [10, 16], wide = 5, deep = 16, foot = 24, high = 2, paint = "brown"}
+awning = {kind = "slab", at = [10, 16], wide = 5, deep = 16, foot = 24, paint = "brown", thick = "stout"}
 
 [COM_09_22.paints]
 wall = [214, 218, 230]

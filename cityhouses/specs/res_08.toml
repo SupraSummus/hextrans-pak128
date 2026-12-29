@@ -1,9 +1,9 @@
 [RES_08_06]
 step = {at = [10, 15.5], wide = 14, deep = 6, high = 3, paint = "rim"}
-panel = {at = [14, 19], wide = 6, deep = 0.6, foot = 3, high = 5, paint = "rim"}
-step_front = {at = [7, 20], wide = 6, deep = 3, high = 2, paint = "rim"}
-post = {at = [0, 0], wide = 2, foot = 30, high = 7, paint = "rim"}
-post_right = {at = [13, 3], wide = 2, foot = 27, high = 4, paint = "steel"}
+panel = {at = [14, 19], wide = 6, foot = 3, high = 5, paint = "rim", thick = "thin"}
+step_front = {at = [7, 20], wide = 6, deep = 3, paint = "rim", thick = "stout"}
+post = {at = [0, 0], foot = 30, high = 7, paint = "rim", thick = "stout"}
+post_right = {at = [13, 3], foot = 27, high = 4, paint = "steel", thick = "stout"}
 bush = {at = [22, -22], high = 18, wide = 10, paint = "yew"}
 bush_small = {at = [[1, 11], [-9.5, 14.5], [21, 1]], high = 4, wide = 6}
 
@@ -39,11 +39,11 @@ on = "house"
 
 [RES_08_06.panel_sides]
 at = [[3.5, 15.5], [17, 15.5]]
-wide = 0.6
 deep = 6
 foot = 3
 high = 5
 paint = "rim"
+thick = "thin"
 
 [RES_08_09]
 like = "RES_07_11"
@@ -51,11 +51,11 @@ paints = {wall = [240, 228, 215]}
 
 [RES_08_10]
 ground = "grass"
-step = {at = [16, -15], wide = 12, deep = 32, high = 2, paint = "dark_moss"}
-post = {at = [[21.5, -31], [21.5, -15], [21.5, 1]], wide = 1.2, high = 15, paint = "wall"}
-beam = {at = [22, -15], wide = 0.7, deep = 32, foot = [4, 7], high = 1, paint = "rail"}
-beam_front = {at = [16, 1], wide = 12, deep = 0.7, foot = [4, 7], high = 1, paint = "rail"}
-post_back = {at = [-14, -8], wide = 2, foot = 28, high = 10, paint = "silver"}
+step = {at = [16, -15], wide = 12, deep = 32, paint = "dark_moss", thick = "stout"}
+post = {at = [[21.5, -31], [21.5, -15], [21.5, 1]], high = 15, paint = "wall"}
+beam = {at = [22, -15], deep = 32, foot = [4, 7], paint = "rail"}
+beam_front = {at = [16, 1], wide = 12, foot = [4, 7], paint = "rail"}
+post_back = {at = [-14, -8], foot = 28, high = 10, paint = "silver", thick = "stout"}
 tree = {at = [12, 17.5], high = 28, paint = "lime"}
 tree_small = {at = [[26, -5], [-19, 27], [-11, 27], [-3, 27]], high = 8, wide = 8}
 
@@ -150,7 +150,7 @@ top = "silver"
 
 [RES_08_12]
 step = {at = [-26.5, 21.5], wide = 9, deep = 5, high = 3, paint = "step"}
-post = {at = [3, -9], wide = 2, foot = 28, high = 5, paint = "tan"}
+post = {at = [3, -9], foot = 28, high = 5, paint = "tan", thick = "stout"}
 bush = {at = [-10, 29], high = 14, paint = "hedge"}
 birch = {at = [19, 24.5], high = 37, paint = "dark_rust"}
 dish = {at = [24.5, -4], foot = 26, facing = 20, wide = 5}
@@ -233,13 +233,13 @@ house = {storeys = 2, windows.reveal = "black"}
 ground = "grass"
 block = {at = [-22, -12], wide = 5.5, foot = 30, high = 23, paint = "wall"}
 block_back = {at = [-22, -12], wide = 8, foot = 53, high = 3, paint = "dark_moss"}
-post = {at = [[16.5, -25], [16.5, 1]], wide = 1.4, high = 14, paint = "beam"}
-beam_right = {at = [27.5, -3], wide = 1.2, deep = 46, foot = 3, high = 2, paint = "glass"}
-beam = {at = [27.5, -3], wide = 1.2, deep = 46, foot = 7, high = 2, paint = "glass"}
-beam_front = {at = [10, 27], wide = 24, deep = 1.2, foot = 3, high = 2, paint = "glass"}
-beam_front_right = {at = [10, 26.5], wide = 24, deep = 1.2, foot = 7, high = 2, paint = "glass"}
-beam_left = {at = [-24, 27], wide = 12, deep = 1.2, foot = 3, high = 2, paint = "glass"}
-beam_front_left = {at = [-24, 26.5], wide = 12, deep = 1.2, foot = 7, high = 2, paint = "glass"}
+post = {at = [[16.5, -25], [16.5, 1]], high = 14, paint = "beam"}
+beam_right = {at = [27.5, -3], deep = 46, foot = 3, paint = "glass", thick = "stout"}
+beam = {at = [27.5, -3], deep = 46, foot = 7, paint = "glass", thick = "stout"}
+beam_front = {at = [10, 27], wide = 24, foot = 3, paint = "glass", thick = "stout"}
+beam_front_right = {at = [10, 26.5], wide = 24, foot = 7, paint = "glass", thick = "stout"}
+beam_left = {at = [-24, 27], wide = 12, foot = 3, paint = "glass", thick = "stout"}
+beam_front_left = {at = [-24, 26.5], wide = 12, foot = 7, paint = "glass", thick = "stout"}
 
 [RES_08_16.paints]
 wall = [175, 175, 175]
@@ -275,9 +275,9 @@ roof = {kind = "shed", side = "right", high = 8}
 
 [RES_08_16.post_fence]
 at = [[28, -25], [28, -10], [28, 5], [28, 20], [-29, 27], [-18, 27], [-1, 27], [11, 27], [22, 27]]
-wide = 1.6
 high = 10
 paint = "glass"
+thick = "stout"
 
 [RES_08_17]
 like = "RES_05_17"

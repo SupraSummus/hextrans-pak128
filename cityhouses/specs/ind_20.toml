@@ -42,7 +42,7 @@ roof = {side = "right"}
 
 [IND_20_04]
 ground = "earth"
-step = {at = [-7.5, 14.5], wide = 38, deep = 14, high = 2, paint = "dark_rust"}
+step = {at = [-7.5, 14.5], wide = 38, deep = 14, paint = "dark_rust", thick = "stout"}
 block = {at = [-22, 14], wide = 10, deep = 5, foot = 2, high = 7, paint = "dark_rust"}
 block_front = {at = [9, 29], wide = 6, high = 6, paint = "dark_rust"}
 block_left = {at = [-23.5, -3.5], wide = 6, foot = 50, high = 14, paint = "pale_grey"}
@@ -59,7 +59,6 @@ glass = [20, 30, 45]
 
 [IND_20_04.panel]
 at = [[-28, 19], [-12, 19], [1, 19], [12, 18]]
-wide = 1.4
 deep = 5
 high = 25
 paint = "iron"

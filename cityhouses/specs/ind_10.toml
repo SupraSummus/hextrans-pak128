@@ -72,8 +72,8 @@ rail = "silver"
 [IND_10_03]
 ground = "cobbles"
 wall = {high = 11, laid = "bricks", paint = "brick", sides = ["front", "left", "back"]}
-crane_legs = {kind = "post", at = [[-21, 18], [-2, 18]], wide = 1.5, high = 28, paint = "yellow"}
-crane_struts = {like = "crane_legs", at = [[-21, 22], [-2, 22]], wide = 1, paint = "iron"}
+crane_legs = {kind = "post", at = [[-21, 18], [-2, 18]], high = 28, paint = "yellow", thick = "stout"}
+crane_struts = {like = "crane_legs", at = [[-21, 22], [-2, 22]], paint = "iron", thick = false}
 crane = {kind = "beam", at = [-12, 20], wide = 18, deep = 3, foot = 30, high = 4, paint = "orange"}
 crane_heads = {kind = "block", at = [[-21, 20], [-2, 20]], wide = 4, deep = 6, foot = 28, high = 8, paint = "yellow"}
 engines = {kind = "block", at = [[-23, -23], [-13, -23]], wide = 7, deep = 11, high = 10, paint = "cream"}
@@ -82,7 +82,7 @@ skips = {kind = "block", at = [[-21, -5], [-10, -5]], wide = 8, deep = 10, high 
 scrap = {at = [-15, 9], wide = 20, deep = 11, high = 9, n = 14, paints = ["red", "green", "teal"]}
 scrap_blue = {like = "scrap", at = [-16, -5], foot = 5, wide = 17, deep = 8, high = 7, paints = ["blue", "blue", "red", "blue"]}
 scrap_back = {like = "scrap", at = [12, -25], wide = 20, deep = 6, high = 5, n = 9}
-girder = {kind = "beam", at = [6, 18], wide = 20, deep = 1.5, foot = 2, high = 2, paint = "slabs"}
+girder = {kind = "beam", at = [6, 18], wide = 20, foot = 2, paint = "slabs", thick = "stout"}
 lamps = {at = [[-30, 29], [29, -29], [-29, -30]], high = 15, shade = "enamel"}
 car = {at = [22, 22], facing = "right", paint = "orange"}
 car_back = {at = [22, -26], facing = "right", paint = "orange"}
@@ -112,9 +112,9 @@ roof = {along = "deep", high = 5, eaves = 2}
 
 [IND_10_04]
 ground = "asphalt"
-panel = {at = [0, 31.5], wide = 64, deep = 1.6, high = 8, paint = "roof"}
-panel_front = {at = "front left", wide = 1, deep = 63, high = 3, paint = "roof"}
-beam = {at = [31.5, -1], wide = 1.2, deep = 62.5, high = 2, paint = "roof"}
+panel = {at = [0, 31.5], wide = 64, high = 8, paint = "roof", thick = "stout"}
+panel_front = {at = "front left", deep = 63, high = 3, paint = "roof"}
+beam = {at = [31.5, -1], deep = 62.5, paint = "roof", thick = "stout"}
 path = {at = [10, 12], wide = 38, deep = 26, paint = "wall"}
 lawn = {at = [10, 12], wide = 34, deep = 22, paint = "green"}
 lift_truck = {at = [-18.5, -22], facing = "right", small = true}
@@ -137,9 +137,9 @@ roof = {kind = "shed", side = "right", high = 6}
 
 [IND_10_04.post]
 at = ["left", [-28.5, 7.5], [-13, -14], [0, -1], [-2, -25], [10, -29]]
-wide = 2.6
 high = 8
 paint = "steel"
+thick = "stout"
 
 [IND_10_04.post_small]
 at = [
@@ -147,9 +147,9 @@ at = [
     [-16.5, -30.5], [9, 0], [12.5, -1.5], [-7.5, -15.5], [-5.5, -21.5], [3, -26], [5.5, -28.5],
     "right", [30, -3],
 ]
-wide = 2.6
 high = 8
 paint = "slate"
+thick = "stout"
 
 [IND_10_04.step]
 at = [[-21, 17], [-27.5, -14.5], [-10.5, -21.5], [17.5, -17.5], [23.5, -19.5]]
@@ -179,7 +179,6 @@ glass = "black"
 kind = "beam"
 at = [[-22, 27], [2, 27]]
 wide = 9
-deep = 0.8
 high = 14
 paint = "white"
 
@@ -194,10 +193,9 @@ paint = "green"
 kind = "beam"
 at = [[-22, 27], [2, 27]]
 wide = 9
-deep = 1.2
 foot = [2, 6, 10]
-high = 2
 paint = "red"
+thick = "stout"
 
 [IND_10_10.house]
 at = [-10, -1]
@@ -210,9 +208,9 @@ roof = {along = "deep", slope = [[1, 5], [3, 9], [6, 12], [11, 15], [16, 16]], e
 [IND_10_12]
 ground = "asphalt"
 lawn = {at = [[-27, 14], [-17, 26]], wide = 8, deep = 9, paint = "lime"}
-canopy = {kind = "slab", at = [-19, 14], wide = 20, deep = 11, foot = 12, high = 2, paint = "navy"}
+canopy = {kind = "slab", at = [-19, 14], wide = 20, deep = 11, foot = 12, paint = "navy", thick = "stout"}
 cars = {at = [[7, 21], [4, 7], [19, 16], [19, -8]], paints = ["white", "yellow", "sky", "green"]}
-hatch = {kind = "slab", at = [-16, -9], wide = 13, deep = 18, foot = 29, high = 2, paint = "hatch"}
+hatch = {kind = "slab", at = [-16, -9], wide = 13, deep = 18, foot = 29, paint = "hatch", thick = "stout"}
 
 [IND_10_12.paints]
 asphalt = [145, 160, 155]
@@ -229,34 +227,34 @@ hatch = [145, 140, 120]
 [IND_10_12.canopy_posts]
 kind = "post"
 at = [[-28, 9], [-10, 9], [-28, 19], [-10, 19]]
-wide = 1.5
 high = 12
 paint = "red"
+thick = "stout"
 
 [IND_10_12.hoist]
 kind = "post"
 at = [[10, -28], [21, -28], [10, -17], [21, -17]]
-wide = 2
 high = 14
 paint = "orange"
+thick = "stout"
 
 [IND_10_12.hoist_top]
 kind = "beam"
 at = [[15, -28], [15, -17]]
 wide = 13
-deep = 2
 foot = 13
 high = 3
 paint = "orange"
+thick = "stout"
 
 [IND_10_12.hoist_sides]
 kind = "beam"
 at = [[10, -22], [21, -22]]
-wide = 2
 deep = 13
 foot = 13
 high = 3
 paint = "orange"
+thick = "stout"
 
 [IND_10_12.house]
 at = [-16, -10]
@@ -343,7 +341,7 @@ roof = {along = "wide", gables = ["right"]}
 ground = "cobbles"
 hedge = {kind = "shrub", at = "front left", wide = 14, deep = 27, high = 8, paint = "green"}
 car = {at = "front", facing = "right", paint = "white"}
-post = {at = [[29, -15], [29, -6], [29, 3], [29, 12], [29, 21]], wide = 1, high = 13, paint = "silver"}
+post = {at = [[29, -15], [29, -6], [29, 3], [29, 12], [29, 21]], high = 13, paint = "silver"}
 
 [IND_10_17.paints]
 wall = [205, 95, 40]
@@ -358,7 +356,6 @@ silver = [205, 205, 210]
 [IND_10_17.signs]
 kind = "post"
 at = [[29, -15], [29, -6], [29, 3], [29, 12], [29, 21]]
-wide = 1
 deep = 3
 foot = 2
 high = 4
@@ -388,7 +385,6 @@ roof = {along = "deep", high = 8, eaves = 0, paint = "pane"}
 [IND_10_17.flue]
 kind = "post"
 at = [[17, 6.5], [17, 3], [17, -0.5], [17, -4]]
-wide = 0.8
 high = 14
 on = "house"
 paint = "black"
@@ -522,8 +518,8 @@ vents_flue = {at = [-13, -16], wide = 4, high = 5, paint = "stone"}
 [IND_10_26]
 ground = "cobbles"
 block = {at = [-11.5, -10.5], wide = 19, high = 8, paint = "dark_slate", on = "house"}
-beam = {at = [[2, -13], [2, -6]], wide = 8, deep = 2, foot = 56, high = 2, paint = "slabs"}
-post = {at = [[5, -13], [5, -6]], wide = 2, high = 4, paint = "slabs", on = "house"}
+beam = {at = [[2, -13], [2, -6]], wide = 8, foot = 56, paint = "slabs", thick = "stout"}
+post = {at = [[5, -13], [5, -6]], high = 4, paint = "slabs", on = "house", thick = "stout"}
 block_back = {at = [21, -18], wide = 7, deep = 3, foot = 14, high = 3, paint = "slabs"}
 post_back = {at = [24, -18], wide = 3, high = 14, paint = "slabs"}
 lawn = {at = [21, -2], wide = 7, deep = 27}

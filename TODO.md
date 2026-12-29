@@ -107,14 +107,6 @@ Next move: move one when a new word would serve two of them,
 such as a dome on its drum,
 and drop from `plot.py` and `sights.py` what nothing calls then.
 
-**The thin parts of the houses have thirty thicknesses.**
-A `post`, `beam` or `panel` in `cityhouses/specs/` is
-anything from 0.2 to 2.8 px thick, most of them 0.6, 0.8, 1.2 or 1.4,
-measured one by one.
-Next move: let `words.block` know a thin, a usual and a stout one,
-leave the number out where one of them does,
-and look at the 200 or so parts this moves.
-
 **Private cars were seen in a game only by a trick.**
 `tools.ingame_check --place cars` sets them on a road,
 but the engine's `-flatmap`, which makes its map, starts from bare settings

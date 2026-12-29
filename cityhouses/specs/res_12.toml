@@ -42,7 +42,7 @@ yard = {at = [17, 14], wide = 19, deep = 37}
 acacia = {at = [5, 27], high = 44, wide = 34, paint = [200, 75, 25]}
 aerial = {at = [-25, -20], foot = 24, high = 20}
 car = {at = [19, 11], paint = "sky"}
-carport = {kind = "slab", at = [3, -17], wide = 13, deep = 13, foot = 12, high = 1.5, paint = [38, 58, 68]}
+carport = {kind = "slab", at = [3, -17], wide = 13, foot = 12, paint = [38, 58, 68], thick = "stout"}
 bush = {at = [9, 20], high = 11, wide = 13, paint = "leaves"}
 hedge = {high = 2, sides = ["right"], paint = "lime"}
 
@@ -110,12 +110,12 @@ roof = {high = 6}
 
 [RES_12_10]
 ground = "grass"
-beam = {at = [25, -8], wide = 0.8, deep = 9, foot = 6, high = 1, paint = "wine"}
-post = {at = [[24, -12], [24, -8], [24, -4]], wide = 0.8, high = 6, paint = "wine"}
-beam_back = {at = [25, -24], wide = 0.8, deep = 9, foot = 8, high = 1, paint = "wine"}
-post_back = {at = [25, -20], wide = 0.8, high = 11, paint = "wine"}
-panel = {at = [27, -14], wide = 2, deep = 5, high = 4, paint = "pale_silver"}
-panel_back = {at = [27.5, -21], wide = 2, deep = 7, high = 6, paint = "pale_silver"}
+beam = {at = [25, -8], deep = 9, foot = 6, paint = "wine"}
+post = {at = [[24, -12], [24, -8], [24, -4]], high = 6, paint = "wine"}
+beam_back = {at = [25, -24], deep = 9, foot = 8, paint = "wine"}
+post_back = {at = [25, -20], high = 11, paint = "wine"}
+panel = {at = [27, -14], deep = 5, high = 4, paint = "pale_silver", thick = "stout"}
+panel_back = {at = [27.5, -21], deep = 7, high = 6, paint = "pale_silver", thick = "stout"}
 post_left = {at = [-15, -14], wide = 3, foot = 20, high = 8, paint = "pale_silver"}
 shrub = {at = "front right", wide = 5, deep = 27, high = 8, paint = "leaves"}
 fir = {at = [-22, 26], high = 58, paint = "beech"}
@@ -190,7 +190,7 @@ roof = {kind = "hip", high = 20, eaves = 3}
 
 [RES_12_13]
 views = 2
-curb = {kind = "slab", at = [0, 32], wide = 65, deep = 2, high = 1, paint = "asphalt"}
+curb = {kind = "beam", at = [0, 32], wide = 65, paint = "asphalt", thick = "stout"}
 wing = {like = "house", at = [20.5, 0]}
 annex = {like = "link", at = [-27, -6], wide = 10}
 
@@ -358,9 +358,9 @@ parapet = {paint = "frame"}
 
 [RES_12_16]
 ground = "cobbles"
-panel = {at = "front left", wide = 63, deep = 2, high = 8, paint = "pale_grey"}
-panel_front = {at = "front right", wide = 2, deep = 19, high = 5, paint = "pale_grey"}
-panel_back = {at = "back right", wide = 2, deep = 20, high = 8, paint = "pale_grey"}
+panel = {at = "front left", wide = 63, high = 8, paint = "pale_grey", thick = "stout"}
+panel_front = {at = "front right", deep = 19, high = 5, paint = "pale_grey", thick = "stout"}
+panel_back = {at = "back right", deep = 20, high = 8, paint = "pale_grey", thick = "stout"}
 path = {at = "front right", wide = 16, deep = 60, paint = "steel"}
 tree = {at = "front right", high = 27, paint = "yew"}
 bush = {at = [[21, -27], [6, 19]], high = 12}
@@ -393,9 +393,7 @@ stain = {}
 [RES_12_16.beam]
 at = [[21, -11.5], [21, -5.5], "right"]
 wide = 16.5
-deep = 1.2
 foot = 1
-high = 1
 paint = "beam"
 
 [RES_12_17]
@@ -519,7 +517,7 @@ house_right = {like = "house", at = [16, -3]}
 
 [RES_12_25]
 path = {at = "back right", wide = 13}
-curb = {kind = "slab", at = [[26, 7], [27, -22], [25, 27]], wide = 9, deep = 15, high = 2, paint = "clay"}
+curb = {kind = "slab", at = [[26, 7], [27, -22], [25, 27]], wide = 9, deep = 15, paint = "clay", thick = "stout"}
 cypress = {at = [[27, -23], [27, 27]], high = 24, paint = "lime"}
 flowers = {at = [[26, 7], [27, -22], [25, 27]], wide = 7, deep = 13, foot = 2, high = 4, paint = "hedge", blooms = ["navy", "sky_bloom"]}
 
@@ -570,7 +568,7 @@ views = 2
 yard = {at = [0, 28.5], deep = 8, paint = "paving"}
 yard_gate = {at = [0, 15.5], wide = 24, deep = 16, paint = "paving"}
 balcony = {at = [0, 7], wide = 40, deep = 8, foot = [45, 56], high = 4, paint = "brick"}
-mast = {kind = "post", at = [-2, 5], wide = 1.2, foot = 87, high = 15, paint = "iron"}
+mast = {kind = "post", at = [-2, 5], foot = 87, high = 15, paint = "iron"}
 
 [RES_12_32.paints]
 wall = [208, 190, 132]
@@ -599,11 +597,11 @@ paint = "iron"
 [RES_12_32.gable]
 kind = "block"
 at = [-32, -15]
-wide = 1.5
 deep = 34
 foot = 71
 high = 8
 paint = "brick"
+thick = "stout"
 
 [RES_12_32.podium]
 at = [0, -12.5]

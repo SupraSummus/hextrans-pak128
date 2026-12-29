@@ -82,7 +82,7 @@ paints = {wall = [245, 195, 105]}
 [IND_11_57]
 ground = "cobbles"
 terrace = {kind = "block", at = [8, -13], wide = 44, deep = 28, high = 13, paint = "red"}
-slab = {at = [8, -13], wide = 42, deep = 26, foot = 13, high = 0.4, paint = "paving"}
+slab = {at = [8, -13], wide = 42, deep = 26, foot = 13, paint = "paving", thick = "thin"}
 steps = {at = [5, 3], wide = 12, deep = 5, side = "left", high = 13}
 piers_porch = {kind = "post", at = [[-2, 14], [-2, 26]], wide = 3, high = 38, paint = "wall"}
 

@@ -76,7 +76,7 @@ beam = {at = [-19.5, 11.5]}
 step_front = {at = [-0.5, 8]}
 block = {at = [2.5, -2.5]}
 block_back = {at = [2.5, -2.5], foot = 12, high = 32}
-beam_front = {at = [2.5, -2.5], wide = 2.6, foot = 44, deep = false}
+beam_front = {kind = "post", at = [2.5, -2.5], wide = false, foot = 44, high = 2}
 path = {at = "front right", wide = 20, deep = 24}
 path_front = {at = [-9, 20], wide = 10}
 path_left = {at = [-23, 18], wide = 18, deep = 12}
@@ -134,8 +134,8 @@ house = {wide = 28, windows = {shutters = "tan", reveal = "black"}, roof = {alon
 house_red = {at = [16, -8], windows = {shutters = "black"}}
 
 [RES_06_06]
-step = {at = "front", wide = 7, deep = 3, high = 2, paint = "slabs"}
-post = {at = [32, 29], wide = 1.2, high = 19, paint = "felt"}
+step = {at = "front", wide = 7, deep = 3, paint = "slabs", thick = "stout"}
+post = {at = [32, 29], high = 19, paint = "felt"}
 path = {at = "front left", deep = 3, paint = "slate"}
 flue = {at = [28, 9], foot = 27, high = 8, paint = "pale_grey", wide = 5}
 
@@ -182,9 +182,9 @@ roof = {laid = "slates"}
 
 [RES_06_08]
 ground = "grass"
-panel = {at = "front right", wide = 63, deep = 2.5, high = 4, paint = "green"}
-panel_sides = {at = [[-31, -2], "front right"], wide = 2.5, deep = 60.5, high = 4, paint = "green"}
-step = {at = [20, -4], wide = 8, deep = 12, high = 1, paint = "dark_steel"}
+panel = {at = "front right", wide = 63, high = 4, paint = "green", thick = "stout"}
+panel_sides = {at = [[-31, -2], "front right"], deep = 60.5, high = 4, paint = "green", thick = "stout"}
+step = {at = [20, -4], wide = 8, deep = 12, paint = "dark_steel"}
 path = {at = [-4, 18.5], wide = 26, deep = 15}
 fir = {at = [[26, 27.5], [-14, 28]], high = 28, wide = 15}
 tree = {at = [24.5, -10], high = 32, paint = "hedge"}
@@ -262,12 +262,12 @@ roof = {kind = "shed", side = "front", high = 13, eaves = 0.5, rafters = 4.5, un
 ground = "grass"
 screen = {at = [30.5, -6], wide = 3, deep = 28, high = 18, deck = "roof"}
 head = {at = [18, -6], wide = 23, deep = 28, foot = 16, high = 2, paint = "wine", deck = "roof"}
-panel = {at = [19, 7.5], wide = 26.5, deep = 1.2, foot = 16, high = 3, paint = "wine"}
-panel_back = {at = [31.5, -6.5], wide = 1.2, deep = 27, foot = 16, high = 3, paint = "wine"}
-panel_right = {at = [32, -26], wide = 0.6, deep = 12, high = 9, paint = "brown"}
-panel_back_right = {at = "back right", wide = 21, deep = 1.4, high = 9, paint = "brown"}
-post = {at = [[-14, 29], [13, 11], [34, 13]], wide = 1, high = 16, paint = "blue"}
-beam = {at = [[-15, 28], [13, 11], [33, 12]], wide = 3.5, foot = 18, high = 1, paint = "blue"}
+panel = {at = [19, 7.5], wide = 26.5, foot = 16, high = 3, paint = "wine"}
+panel_back = {at = [31.5, -6.5], deep = 27, foot = 16, high = 3, paint = "wine"}
+panel_right = {at = [32, -26], deep = 12, high = 9, paint = "brown", thick = "thin"}
+panel_back_right = {at = "back right", wide = 21, high = 9, paint = "brown"}
+post = {at = [[-14, 29], [13, 11], [34, 13]], high = 16, paint = "blue"}
+beam = {at = [[-15, 28], [13, 11], [33, 12]], wide = 3.5, foot = 18, paint = "blue", deep = 3.5}
 shrub = {at = "front left", wide = 4, deep = 11, high = 7, paint = "copper"}
 shrub_front = {at = "front right", wide = 11, deep = 6.5, high = 9}
 lawn = {at = "back right", wide = 25, deep = 11, paint = "brown"}
@@ -343,8 +343,8 @@ wine = [100, 10, 10]
 
 [RES_06_13]
 ground = "grass"
-post = {at = [[-21.5, 31], [-21.5, 8.5]], wide = 0.8, high = 21, paint = "iron"}
-post_front = {at = [-17, 28], wide = 2, high = 8, paint = "silver"}
+post = {at = [[-21.5, 31], [-21.5, 8.5]], high = 21, paint = "iron"}
+post_front = {at = [-17, 28], high = 8, paint = "silver", thick = "stout"}
 lawn = {at = "front right", wide = 56, deep = 40, paint = "pink"}
 shrub = {at = "back right", wide = 4, deep = 21, high = 6, paint = "beech"}
 lawn_front = {at = [13, 28], wide = 15, deep = 7}
@@ -408,15 +408,15 @@ deck = "wall_grey"
 
 [RES_06_14]
 ground = "grass"
-slab = {at = [-14.5, -13], wide = 43, deep = 37.5, high = 1, paint = "wood", on = "house"}
-slab_back = {at = [-14.5, -13], wide = 42, deep = 36.5, foot = 25, high = 1, paint = "deck"}
-beam = {at = [-24, -17], wide = 3, foot = 25, high = 2, paint = "dark_black"}
-slab_front = {at = [18.5, 5.5], wide = 15, deep = 21, foot = 10, high = 1, paint = "slate"}
-panel = {at = [25.5, 0.5], wide = 1, deep = 27, high = 10, paint = "dark_black"}
+slab = {at = [-14.5, -13], wide = 43, deep = 37.5, paint = "wood", on = "house"}
+slab_back = {at = [-14.5, -13], wide = 42, deep = 36.5, foot = 25, paint = "deck"}
+beam = {at = [-24, -17], wide = 3, foot = 25, paint = "dark_black", deep = 3, thick = "stout"}
+slab_front = {at = [18.5, 5.5], wide = 15, deep = 21, foot = 10, paint = "slate"}
+panel = {at = [25.5, 0.5], deep = 27, high = 10, paint = "dark_black"}
 step = {at = ["front left", [3, 26]], wide = 14, deep = 6, high = 3, paint = "red"}
-panel_front = {at = [-22, 31], wide = 16.5, deep = 2.5, high = 4, paint = "green"}
-panel_middle = {at = [2, 31], wide = 22, deep = 2.5, high = 4, paint = "green"}
-panel_back = {at = "back right", wide = 2, deep = 19, high = 4, paint = "green"}
+panel_front = {at = [-22, 31], wide = 16.5, high = 4, paint = "green", thick = "stout"}
+panel_middle = {at = [2, 31], wide = 22, high = 4, paint = "green", thick = "stout"}
+panel_back = {at = "back right", deep = 19, high = 4, paint = "green", thick = "stout"}
 path = {at = "front right", wide = 16, deep = 18, paint = "dark_rust"}
 path_front = {at = [-11, 19], wide = 4, deep = 27, paint = "dark_rust"}
 tree = {at = [[23, -21], [-23, 23], [6, 22.5]], high = 29}
@@ -448,8 +448,8 @@ brick = {paint = [190, 165, 165]}
 [RES_06_15]
 ground = "grass"
 upper = {like = "house", foot = 5, high = 2, roof = {paint = "cream", rafters = 4}}
-panel = {at = "front left", wide = 1, deep = 58, high = 7, paint = "dark_rust"}
-panel_front = {at = "front left", wide = 25.5, deep = 1, high = 9, paint = "dark_rust"}
+panel = {at = "front left", deep = 58, high = 7, paint = "dark_rust"}
+panel_front = {at = "front left", wide = 25.5, high = 9, paint = "dark_rust"}
 block = {at = [-13.5, -18], wide = 8, deep = 7, high = 37, paint = "dark_slate"}
 block_front = {at = [-12.5, 13.5], wide = 6, foot = 25, high = 7, paint = "wine"}
 block_low = {at = [[-25.5, -13], [-21.5, -18]], wide = 9, deep = 8, high = 8, paint = "brick"}
@@ -502,18 +502,18 @@ roof = {along = "deep", high = 21, eaves = 0, paint = "orange"}
 [RES_06_15.worker]
 kind = "post"
 at = [[26, 16], [25, 9], [26, 2]]
-wide = 2
 high = 8
 paint = [40, 60, 170]
+thick = "stout"
 
 [RES_06_16]
 ground = "grass"
 palings = {at = [-2, -5], ends = [[14, -6]], high = 24, paint = "felt", apart = 5}
 palings_side = {at = [-2, 1], ends = [[-2, 25]], high = 24, paint = "felt", apart = 6}
-panel_front = {at = [-2.5, 9.5], wide = 0.6, deep = 31, foot = [10, 18], high = 3, paint = "orange"}
+panel_front = {at = [-2.5, 9.5], deep = 31, foot = [10, 18], high = 3, paint = "orange", thick = "thin"}
 drum_right = {like = "drum_back", at = "right", wide = 16, roof = {high = 4}}
 lorry = {at = [18.5, 11.5], long = 27, cab = "cab", load = "pink"}
-panel_side = {kind = "panel", at = [7, -5.5], wide = 18, deep = 0.6, foot = [10, 18], high = 3, paint = "orange"}
+panel_side = {kind = "panel", at = [7, -5.5], wide = 18, foot = [10, 18], high = 3, paint = "orange", thick = "thin"}
 worker = {kind = "crowd", at = [-18, 6], foot = 41, wide = 1, deep = 1, n = 1}
 
 [RES_06_16.paints]
@@ -574,8 +574,8 @@ roof = {kind = "hip", high = 10, eaves = 0, paint = "cream"}
 [RES_06_17]
 ground = "grass"
 block = {at = [[-17, 8], [11, -14]], wide = 5, foot = 34, high = 15, paint = "wall"}
-post = {at = [-5, 27], wide = 0.4, deep = 1.2, high = 30}
-post_right = {at = [24, -5], wide = 1.1, high = 30}
+post = {at = [-5, 27], high = 30, thick = "thin"}
+post_right = {at = [24, -5], high = 30}
 tree = {at = [23.5, 24.5], high = 42, paint = "willow"}
 
 [RES_06_17.paints]
@@ -660,7 +660,7 @@ house = {storeys = 2}
 [RES_06_21]
 views = 2
 ground = "cobbles"
-slab = {at = [-2, -7], wide = 9, deep = 16, foot = 74, high = 1, paint = "rim"}
+slab = {at = [-2, -7], wide = 9, deep = 16, foot = 74, paint = "rim"}
 acacia = {at = [-19, 19], high = 64}
 acacia_back = {at = [22, -16], high = 58}
 
@@ -817,8 +817,8 @@ roof = {gables = ["right"], dormers = {back = [10, 32], left = false}, along = f
 
 [RES_06_27]
 ground = "cobbles"
-panel = {at = [14, 5], wide = 12, deep = 0.8, foot = 43, high = 4, paint = "brown"}
-panel_sides = {at = [[9, 3], [20, 3]], wide = 0.8, deep = 4, foot = 43, high = 4, paint = "brown"}
+panel = {at = [14, 5], wide = 12, foot = 43, high = 4, paint = "brown"}
+panel_sides = {at = [[9, 3], [20, 3]], deep = 4, foot = 43, high = 4, paint = "brown"}
 shrub = {at = "front left", wide = 31, deep = 14, high = 6}
 bush = {at = [20, 22], high = 34}
 bush_small = {at = [[-4, 18], [21, 5]], high = 13}
@@ -1065,8 +1065,8 @@ on = "house"
 ground = "cobbles"
 block = {at = [[17, 14], [16, -2]], wide = 3, foot = 110, high = 3, paint = "felt"}
 block_back = {at = [-1.5, -9.5], wide = 4, foot = 114, high = 4, paint = "dark_black"}
-panel = {at = [-14, 24], wide = 9, deep = 2, foot = 72, high = 8, paint = "pale_silver"}
-panel_front = {at = [1, 23], wide = 9, deep = 2, foot = 56, high = 8, paint = "pale_silver"}
+panel = {at = [-14, 24], wide = 9, foot = 72, high = 8, paint = "pale_silver", thick = "stout"}
+panel_front = {at = [1, 23], wide = 9, foot = 56, high = 8, paint = "pale_silver", thick = "stout"}
 block_right = {at = [23, 1], wide = 3, deep = 9, foot = 38, high = 8, paint = "pale_silver"}
 block_back_right = {at = [23, -15], wide = 3, deep = 9, foot = 90, high = 8, paint = "pale_silver"}
 flue = {at = [0.5, -9.5], foot = 114, high = 17, paint = "deck", wide = 1}
@@ -1104,7 +1104,7 @@ house = {storeys = 6}
 [RES_06_37]
 views = 2
 ground = "cobbles"
-slab = {at = [0, -8], wide = 9, deep = 16, foot = 122, high = 1, paint = "rim"}
+slab = {at = [0, -8], wide = 9, deep = 16, foot = 122, paint = "rim"}
 tree = {at = "front left", high = 30, paint = "lime"}
 
 [RES_06_37.paints]
@@ -1171,9 +1171,9 @@ kind = "slab"
 at = [24, 24]
 wide = 8
 deep = 9
-high = 2
 paint = [90, 130, 170]
 on = "house"
+thick = "stout"
 
 [RES_06_39.house]
 at = [21.5, 0]
@@ -1210,8 +1210,8 @@ wing_left = {at = "back right"}
 
 [RES_06_41]
 ground = "cobbles"
-slab = {at = [-8, 8], wide = 20, deep = 8, high = 2, paint = "olive", on = "house"}
-slab_front = {at = [-8, 8], wide = 16, deep = 5, foot = 136, high = 1}
+slab = {at = [-8, 8], wide = 20, deep = 8, paint = "olive", on = "house", thick = "stout"}
+slab_front = {at = [-8, 8], wide = 16, deep = 5, foot = 136}
 flue = {at = [-14, -14], foot = 136, high = 30, paint = "iron", wide = 1}
 flue_back = {at = [12, -14], foot = 136, high = 26, paint = "iron", wide = 1}
 
@@ -1280,8 +1280,8 @@ house = {storeys = 8, door_front = {high = 136}}
 block = {foot = 144}
 block_back = {foot = 148}
 panel_front = {at = [-14, 24], foot = 106}
-panel_right = {at = [1, 23], wide = 8.5, deep = 2.4, foot = 56, high = 8, paint = "pale_silver"}
-block_upper = {at = [23, -15], wide = 2.9, deep = 8.5, foot = 124, high = 8, paint = "pale_silver"}
+panel_right = {at = [1, 23], wide = 8.5, foot = 56, high = 8, paint = "pale_silver", thick = "stout"}
+block_upper = {at = [23, -15], deep = 8.5, foot = 124, high = 8, paint = "pale_silver", thick = "stout"}
 
 [RES_06_43]
 ground = "cobbles"

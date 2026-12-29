@@ -1,6 +1,6 @@
 [COM_12_01]
 ground = "cobbles"
-slab = {at = [0.5, -1.5], wide = 45, deep = 5, foot = 15, high = 1, paint = "tan"}
+slab = {at = [0.5, -1.5], wide = 45, deep = 5, foot = 15, paint = "tan"}
 yard = {at = "front left", wide = 42, deep = 21}
 cars = {at = [[-11, 9], [13.5, 8.5]], paints = ["red", "olive"]}
 
@@ -17,9 +17,7 @@ olive = [150, 130, 60]
 
 [COM_12_01.beam]
 at = [[-26.5, 19], [-13, 19], "front", [14, 19]]
-wide = 1
 deep = 19
-high = 1
 paint = "pale_grey"
 
 [COM_12_01.house]
