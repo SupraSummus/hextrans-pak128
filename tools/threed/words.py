@@ -247,6 +247,12 @@ def palings(plot: Plot, kind, *, at, ends, paint="wood", **k):
         thing(plot, "fence", at=one, ends=[end], paint=paint, **k)
 
 
+def struts(plot: Plot, kind, *, at, ends, **k):
+    """A straight bar from each `at` to its place among the `ends`."""
+    for one, end in zip(plot.spots(at), plot.spots(ends)):
+        thing(plot, "piping", at=one, ends=[end], **k)
+
+
 closed = partial(tree, foot=0.1, evergreen=True)
 loose = partial(tree, foot=0.1, airy=True)      # the sky between its leaves
 # How wide for their height, their leaves, and how they grow.
@@ -466,6 +472,7 @@ KINDS = {**dict.fromkeys(city_things.KINDS, thing),
          **dict.fromkeys(("block", "post", "beam", "slab", "panel", "step"),
                          block),
          "shrub": shrub, "flowers": planted, "sign": sign, "palings": palings,
+         "struts": struts,
          "fence": fence, "hedge": fence, "wall": fence, "cars": cars,
          "car": cars, "parasols": parasols, "lamps": lamps, "porch": porch,
          "steps": steps, "tractor": tractor}
