@@ -5,9 +5,9 @@ from __future__ import annotations
 import math
 
 from tools.threed.plot import limb
-from tools.threed.props import along, turned_frame
+from tools.threed.props import turned_frame
 from tools.threed.solids import (
-    add_block, add_face, add_post, add_spheroid)
+    add_face, add_post, add_spheroid)
 from tools.threed.textures import water, weathered
 
 DIMS = (3, 3)
@@ -54,15 +54,3 @@ def cartons(model, *stacks, side=0.19):
         w = side / 2
         add_post(model, FR, s, p, w, 0.0, h, CARTON, side_shader=paint,
                  top_shader=paint)
-
-
-def cooler(model, s, p, z, *, a=0.0):
-    """A cooling unit on a roof, its grille on top."""
-    f = along(FR, s, p, a)
-    add_block(model, f, -0.13, 0.13, -0.085, 0.085, z, z + 0.075,
-              (120, 122, 136))
-    for i in range(5):
-        for j in range(3):
-            add_block(model, f, -0.12 + 0.05 * i, -0.09 + 0.05 * i,
-                      -0.07 + 0.05 * j, -0.04 + 0.05 * j, z + 0.075, z + 0.077,
-                      (20, 20, 26))

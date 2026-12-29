@@ -21,7 +21,7 @@ from .render import GLASS, METAL, Model, unit
 from .shaders import speckle_shader
 from .snow import kept_clear
 from .solids import (
-    Frame, add_block, add_face, add_frustum, add_solid, add_spheroid)
+    Frame, add_block, add_face, add_frustum, add_solid, add_spheroid, ngon)
 from .special_colours import LAMP_WHITE, LAMP_YELLOW
 from .textures import (
     clipped, cloud, sheeting, tin, weathered)
@@ -683,6 +683,25 @@ def hoist(model, fr, s, p, a, colour=YELLOW):
 
 TIN, TIN_RUST = (200, 200, 202), (216, 164, 154)
 BOARDS = (166, 152, 136)
+
+
+def cowl(model, fr: Frame, s, p, z, *, a=0.0, r=0.09, h=0.0):
+    """A ventilator on a roof at `z`: a pipe `r` thick that bends over
+    towards `a` degrees from `s`, its dark mouth a little down; `h` is
+    how far it stands up before the bend."""
+    f, pale = along(fr, s, p, a), (176, 176, 177)
+
+    def ring(tip, wide):
+        # The mouth of the pipe when it is `tip` degrees over.
+        c, d = math.cos(math.radians(tip)), math.sin(math.radians(tip))
+        return [f.world(r - (r - x) * c, wide * y,
+                        z + h + (r - x) * d)
+                for x, y in ngon(0.0, 0.0, r, 12)]
+    rings = [ring(0, 1.0), ring(35, 1.05), ring(70, 1.05), ring(100, 1.0)]
+    if h:
+        add_frustum(model, f, 0, 0, r, r, z, z + h, pale, n=12)
+    for low, high in zip(rings, rings[1:]):
+        add_solid(model, low, high, (44, 45, 48), side_color=pale)
 
 
 def tin_shed(model, fr: Frame, s0, s1, p0, p1, eave, ridge, *, wall=None,

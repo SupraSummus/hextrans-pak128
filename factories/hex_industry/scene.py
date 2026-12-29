@@ -23,7 +23,7 @@ from tools.threed.factory_kit import SOOT, brick_stack, warning_lights
 from tools.threed.laid import bricks, fieldstone, gravel
 from tools.threed.plot import INWARD, gateway, lathe, on_wall, sashes
 from tools.threed.props import (
-    along, fir, pile, pitched, plot_of, rect, shade, shrub, truck)
+    along, cowl, fir, pile, pitched, plot_of, rect, shade, shrub, truck)
 from tools.threed.render import METAL, Model
 from tools.threed.shaders import everywhere, speckle_shader
 from tools.threed.sites import Site, main
@@ -150,16 +150,6 @@ RED_FELT = (64, 18, 11)
 COPING = (128, 114, 94)
 
 
-def cowl(model, s, p, z, r=0.1):
-    """A round ventilator, slit open towards `p`."""
-    lathe(model, FR, s, p, [(z, r, (150, 150, 150)),
-                            (z + 0.05, r * 0.86, (176, 176, 176)),
-                            (z + 0.1, r * 0.55, (196, 196, 196)),
-                            (z + 0.12, r * 0.2, (196, 196, 196))], n=12)
-    add_block(model, FR, s - r * 0.9, s + r * 0.2, p + r * 0.3, p + r * 0.6, z,
-              z + 0.15, (44, 46, 48))
-
-
 def textile_factory():
     model = Model()
     ground(model, PLOT, gravelled(PLOT, 0.2, [
@@ -207,7 +197,7 @@ def textile_factory():
     bushes(model, FR, "s", s1, -0.55, 0.26, r=0.07)
 
     for s, p in ((0.0, -0.635), (-0.21, -0.08), (-0.76, -0.4), (0.18, 0.72)):
-        cowl(model, s, p, z)
+        cowl(model, FR, s, p, z, a=100)
     for s, p in ((-0.585, -0.655), (0.34, -0.45), (0.34, 0.01), (0.34, 0.47)):
         add_block(model, FR, s - 0.07, s + 0.07, p - 0.075, p + 0.075, z,
                   z + 0.02, (150, 138, 116))

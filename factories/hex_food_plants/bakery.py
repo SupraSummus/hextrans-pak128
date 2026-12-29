@@ -6,15 +6,16 @@ from __future__ import annotations
 import math
 
 from factories.hex_food_plants.parts import (
-    FR, PLOT, cartons, cooler, pickets)
+    FR, PLOT, cartons, pickets)
 from tools.threed.building_kit import ground
-from tools.threed.factory_kit import brick_stack
+from tools.threed.city_things import vent
+from tools.threed.factory_kit import COOLER, brick_stack
 from tools.threed.laid import bricks, stones
 from tools.threed.plot import COBBLE, box, gateway, lathe, limb, plate, sashes
 from tools.threed.props import (
-    along, fir, flat_block, hoist, motorcar, shade, truck)
+    along, cowl, fir, flat_block, hoist, motorcar, shade, truck)
 from tools.threed.render import Model
-from tools.threed.solids import add_post, add_solid, ngon
+from tools.threed.solids import add_post
 from tools.threed.special_colours import LAMP_WHITE, WINDOW_LILAC
 from tools.threed.textures import yard
 from tools.threed.trees import cypress
@@ -90,16 +91,6 @@ def poster(model, side, wall, at, w, z0, z1, colour):
                                   (at - 0.025, z + 0.05)], colour, off=0.014)
 
 
-def cowl(model, s, p, z):
-    """A pale hood on a roof, open to one side."""
-    f = along(FR, s, p, 45)     # its `p` is the way it opens
-    r = 0.1
-    foot = [f.world(a, b, z) for a, b in ngon(0, 0, r, 14)]
-    lip = [f.world(a, 0.01 + b * 0.65, z + 0.11 - 0.75 * b)
-           for a, b in ngon(0, 0, r, 14)]
-    add_solid(model, foot, lip, (34, 34, 34), side_color=(206, 206, 206))
-
-
 def loading_door(model, side, wall, at, w=0.3, h=0.225):
     gateway(model, FR, side, wall, at, w, h, leaf=(122, 120, 92), frame=FRAME)
 
@@ -139,9 +130,9 @@ def bakery():
                                                (1.54, 0.056)))
     brick_stack(model, FR, -1.71, -0.26, ((0.86, 0.07), (1.18, 0.056)))
     for s, p in ((1.46, -1.62), (1.05, -1.6), (-0.2, -0.57), (-0.92, -0.57)):
-        cowl(model, s, p, 0.61)
-    cooler(model, 1.27, -0.98, 0.61)
-    cooler(model, -1.11, 0.05, 0.61)
+        cowl(model, FR, s, p, 0.61, a=100)
+    vent(model, FR, (1.27, -0.98), 0.61, **COOLER)
+    vent(model, FR, (-1.11, 0.05), 0.61, **COOLER)
     for k in range(5):
         lathe(model, FR, -1.36, -1.42 + 0.116 * k, [
             (0.3, 0.024, (214, 214, 214)), (0.43, 0.024, (24, 24, 24)),

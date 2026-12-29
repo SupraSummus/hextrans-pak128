@@ -16,15 +16,14 @@ import numpy as np
 
 from factories.hex_food import market
 from tools.threed.building_kit import add_beam, ground
-from tools.threed.factory_kit import SOOT, brick_stack
+from tools.threed.city_things import vent
+from tools.threed.factory_kit import COOLER, SOOT, brick_stack
 from tools.threed.laid import bricks, gravel
 from tools.threed.plot import gateway, on_wall, sashes
-from tools.threed.props import rect, shrub, turned_frame
+from tools.threed.props import cowl, hoist, rect, shrub, turned_frame
 from tools.threed.render import LIT, Model
-from tools.threed.shaders import everywhere
 from tools.threed.sites import Site, main
-from tools.threed.solids import (
-    Frame, add_block, add_face, add_frustum, add_prism, add_solid, add_spheroid)
+from tools.threed.solids import add_frustum, add_prism, add_spheroid
 from tools.threed.special_colours import LAMP_RED, WINDOW
 from tools.threed.textures import cloud, gravelled, yard
 from tools.threed.trees import poplar
@@ -41,42 +40,6 @@ SETTS = (188, 172, 146)
 SLATE = (77, 77, 78)
 MILL_PANES = (88, 74, 62)
 MILL_SASH = (70, 60, 50)
-
-
-def hood(model, fr: Frame, s, p, z):
-    """A tall ventilator on a roof, its mouth cut slantwise."""
-    pale = (206, 206, 206)
-    add_frustum(model, fr, s, p, 0.075, 0.075, z, z + 0.14, pale, n=10)
-    add_solid(model, [fr.world(a, b, z + 0.14) for a, b in
-                      rect(s - 0.075, s + 0.075, p - 0.06, p + 0.06)],
-              [fr.world(a, b, z + 0.29) for a, b in
-               rect(s - 0.075, s + 0.06, p + 0.02, p + 0.09)], pale)
-    add_face(model, [fr.world(s - 0.075, p + 0.064, z + 0.14),
-                     fr.world(s + 0.075, p + 0.064, z + 0.14),
-                     fr.world(s + 0.06, p + 0.094, z + 0.29),
-                     fr.world(s - 0.075, p + 0.094, z + 0.29)], (52, 52, 54),
-             outward=fr.world(s, p - 0.2, z + 0.2))
-
-
-def forklift(model, fr: Frame, s, p):
-    yellow = (255, 236, 40)
-    add_block(model, fr, s - 0.1, s + 0.1, p - 0.065, p + 0.065, 0.03, 0.11,
-              yellow)
-    add_block(model, fr, s - 0.1, s - 0.03, p - 0.065, p + 0.065, 0.11, 0.14,
-              yellow)
-    for ds in (-0.065, 0.065):
-        add_block(model, fr, s + ds - 0.028, s + ds + 0.028, p - 0.07,
-                  p + 0.07, 0.0, 0.055, SOOT)
-    for ds, dp in rect(-0.09, 0.09, -0.055, 0.055):
-        add_beam(model, fr.world(s + ds, p + dp, 0.1),
-                 fr.world(s + ds, p + dp, 0.21), 0.014, SOOT)
-    add_block(model, fr, s - 0.1, s + 0.1, p - 0.065, p + 0.065, 0.21, 0.225,
-              SOOT)
-    for dp in (-0.035, 0.035):
-        add_beam(model, fr.world(s + 0.11, p + dp, 0),
-                 fr.world(s + 0.11, p + dp, 0.17), 0.014, SOOT)
-        add_beam(model, fr.world(s + 0.11, p + dp, 0.015),
-                 fr.world(s + 0.22, p + dp, 0.015), 0.014, SOOT)
 
 
 def grain_mill() -> tuple[Model, tuple]:
@@ -142,10 +105,9 @@ def grain_mill() -> tuple[Model, tuple]:
                 0.36 + 0.042 * k, (190, 190, 188))
     gateway(model, fr, "s", 0.86, -0.2, 0.31, 0.22, leaf=(188, 186, 140))
 
-    hood(model, fr, -0.41, -0.05, top)
-    hood(model, fr, -0.63, -0.05, top)
-    add_block(model, fr, -0.32, 0.0, 0.22, 0.36, top, top + 0.09,
-              (124, 132, 158), top_shader=grille(fr))
+    for s in (-0.41, -0.63):
+        cowl(model, fr, s, -0.05, top, a=100, r=0.08, h=0.1)
+    vent(model, fr, (-0.16, 0.29), top, **COOLER)
     add_frustum(model, fr, 0.675, 0.145, 0.03, 0.03, top, top + 0.25,
                 (236, 234, 232), n=8)
     add_frustum(model, fr, 0.675, 0.145, 0.026, 0.026, top + 0.25, top + 0.28,
@@ -158,22 +120,11 @@ def grain_mill() -> tuple[Model, tuple]:
                                           (1.95, 0.055)))
     mouth = brick_stack(model, fr, -1.42, -0.35, ((1.11, 0.082), (1.56, 0.068),
                                                   (1.98, 0.055)))
-    forklift(model, fr, 1.04, 0.14)
+    hoist(model, fr, 1.04, 0.14, 0, colour=(255, 236, 40))
     poplar(model, fr, 1.68, 0.4, 0.62, 0.085, colour=(84, 178, 44))
     poplar(model, fr, -1.54, 0.4, 0.62, 0.085, colour=(84, 178, 44))
     shrub(model, fr, -1.4, 0.36, 0.09, colour=(20, 78, 32))
     return model, mouth
-
-
-def grille(fr: Frame):
-    """The grille of a cooler, dark slots both ways."""
-    def shader(wx, wy, sx, sy, wz):
-        s, p = fr.local(wx, wy)
-        slot = (s / 0.04 % 1.0 < 0.5) & (p / 0.045 % 1.0 < 0.6)
-        rgb = np.full((len(wx), 3), 140.0)
-        rgb[slot] = (34, 36, 44)
-        return everywhere(rgb)
-    return shader
 
 
 SITES = {
