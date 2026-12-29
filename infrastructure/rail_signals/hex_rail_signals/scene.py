@@ -42,6 +42,7 @@ from tools.threed.signs import (
     BARS, END, FORK, GREEN, LAMPS, RED, YELLOW, lamp, leaving, plate,
     sign_cells, stand, to_eye)
 from tools.threed.solids import Frame, add_block, add_solid, ngon
+from tools.threed.special_colours import LAMP_RED, LAMP_WHITE
 from tools.threed.square_diff import View
 from tools.threed.way import HEX_OPPOSITE_EDGE
 
@@ -191,10 +192,13 @@ class Style:
     units: Callable[[Model, Frame, tuple, bool], None]
     # What works a choose signal's points: by hand or by relay.
     box: Callable[[Model, Frame, bool], None]
+    # Its board, whose marks shine on the electrified lines.
+    board: Callable[[Model, Frame, tuple], None]
 
 
-CLASSIC = Style(arms, by_hand)
-MODERN = Style(lights, by_relay)
+CLASSIC = Style(arms, by_hand, early.mast_board)
+MODERN = Style(lights, by_relay, partial(
+    early.mast_board, white=LAMP_WHITE, red=LAMP_RED))
 
 
 @dataclass(frozen=True)
@@ -251,7 +255,7 @@ def build(kind: Kind, style: Style, state: int, fr: Frame) -> Model:
     facing = to_eye(fr)
     style.units(m, facing, kind.aspects[state], kind.beside)
     if kind.board:
-        early.mast_board(m, facing, kind.board)
+        style.board(m, facing, kind.board)
     if kind.box:
         style.box(m, fr, kind.aspects[state][0][1])
     return m
