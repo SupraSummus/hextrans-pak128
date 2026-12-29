@@ -69,8 +69,8 @@ windows_bun = {sides = [43], wide = 26, low = 30, high = 45, paint = "bun", arch
 windows_salad = {sides = [43], wide = 26, low = 23, high = 26, paint = "salad"}
 windows_meat = {sides = [43], wide = 26, low = 26, high = 30, paint = "beef"}
 windows_foot = {sides = [43], wide = 24, low = 17, high = 23, paint = "bun"}
-windows_w = {sides = [5, 15.5, 26], wide = 5, low = 18, high = 45, paint = "yellow"}
-windows_foot_w = {sides = [15.5], wide = 26, low = 14, high = 18, paint = "yellow"}
+windows_w = {sides = [9, 21.5], wide = 15, low = 15, high = 75, paint = "yellow", round = true}
+windows_w_inside = {sides = [9, 21.5], wide = 6, low = 21, high = 69, paint = "red", round = true}
 
 [COM_07_03]
 ground = "cobbles"
