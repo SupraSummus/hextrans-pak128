@@ -33,7 +33,7 @@ SIDES = ("s", "p", "back s", "back p")
 YELLOW = (236, 204, 20)
 STEEL = (104, 104, 100)
 CONCRETE = (180, 178, 170)
-DIRT = (134, 124, 102)
+DIRT = (104, 97, 80)
 SHUTTER = (84, 84, 80)
 BRICK = (176, 74, 52)
 
@@ -368,7 +368,7 @@ def avila_warehouse(model, fr):
     piers, arched windows between them, a wide door in the end."""
     wall, white = (112, 92, 66), (222, 220, 204)
     grey, z = (120, 120, 112), 0.1
-    tin = (112, 111, 104)
+    tin = (90, 89, 84)
     platform(model, fr, -PLOT, PLOT, -PLOT, PLOT, z,
              (142, 141, 130))
     s0, s1, p0, p1, eave = -0.57, 0.57, -0.47, 0.52, 0.43
@@ -571,7 +571,7 @@ def tank_yard(model, fr):
 
 def fluid(model, fr):
     """One wide blue tank under a shallow lid with a ladder over it."""
-    blue, steel = (46, 82, 122), STEEL
+    blue, steel = (41, 62, 82), STEEL
     tank_yard(model, fr)
     r, h = 0.49, 0.37
     steel_tank(model, fr, 0.0, 0.0, r, h, blue, bands=0, n=28, ladder=False,

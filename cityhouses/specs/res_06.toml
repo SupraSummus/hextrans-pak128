@@ -91,13 +91,14 @@ dark_rust = [200, 135, 70]
 olive = [145, 110, 65]
 dark_moss = "iron"
 pale_silver = [215, 215, 210]
+concrete = [156, 152, 152]
 
 [RES_06_03.wing]
 at = [20, -7]
 wide = 20
 deep = 30
 high = 19
-paint = "cobbles"
+paint = "concrete"
 windows = {front = 1, wide = 17, low = 0, high = 16}
 deck = "cobbles"
 

@@ -11,7 +11,7 @@ from tools.threed.through_stop import TRACK, Reach, slab
 
 Z = 0.05
 PALE, STONE = (208, 200, 200), (178, 176, 170)
-SIDE = (146, 144, 140)
+SIDE = (190, 188, 183)
 MAROON, SIGN = (100, 40, 42), (212, 204, 52)
 BLACK, LIGHT = (20, 20, 22), LAMP_WHITE
 

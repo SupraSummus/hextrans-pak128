@@ -203,7 +203,7 @@ def gardener(model, fr):
     for a, b in CORNERS[:3]:
         thuja(model, fr, 0.415 * a, 0.415 * b, 0.45, 0.112, (46, 102, 34),
               outline=MOUND)
-    grey, ring, dark = (150, 150, 162), (178, 96, 98), (40, 34, 36)
+    grey, ring, dark = (109, 103, 109), (178, 96, 98), (40, 34, 36)
     lathe(model, fr, 0.0, 0.0, [
         (0.0, 0.37, ring), (0.025, 0.36, (190, 200, 140)),
         (0.03, 0.29, dark), (0.13, 0.29, dark), (0.14, 0.34, ring),

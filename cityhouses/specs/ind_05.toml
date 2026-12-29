@@ -30,8 +30,8 @@ hatch = {kind = "block", at = [0, -3], wide = 6, foot = 29, high = 3, paint = "s
 fence = {high = 9, apart = 10, paint = "steel"}
 
 [IND_05_04.paints]
-asphalt = [135, 125, 115]
-green = [55, 130, 65]
+asphalt = [104, 98, 85]
+green = [65, 115, 63]
 pale = [200, 195, 180]
 steel = [115, 115, 110]
 
@@ -930,7 +930,7 @@ paint = "moss"
 
 [IND_05_23]
 like = "IND_05_20"
-paints = {roof = [104, 65, 58], brown = [105, 72, 55]}
+paints = {roof = [104, 65, 58], brown = [105, 72, 55], red = [160, 58, 38]}
 stack = {at = [20, 1], wide = 8}
 lift_truck = {at = [24, 25], facing = "right"}
 

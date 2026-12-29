@@ -102,7 +102,7 @@ def swift(model, side, wall, at, z0):
 
 def meat_packing_plant():
     model = Model()
-    painted(model, FR, yard(FR, (128, 128, 126), blotch=0.24, grain=0.14),
+    painted(model, FR, yard(FR, (112, 112, 112), blotch=0.24, grain=0.14),
             (-0.95, 0.74, -0.86, 1.3), (-0.9, 0.55, -1.0, -0.83),
             (0.74, 1.2, 0.08, 0.36))
     e, q = 1.175, 1.785

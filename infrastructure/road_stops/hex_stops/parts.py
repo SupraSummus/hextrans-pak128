@@ -188,7 +188,7 @@ def shelter(model, f: Frame, kind):
                            (s0, s1, half - t, half)):
             add_block(model, f, a, b, c, d, Z, top, wall,
                       side_shader=ribs)
-        roof = (112, 112, 112) if kind == "wood" else (204, 196, 196)
+        roof = (112, 112, 112) if kind == "wood" else (170, 163, 163)
         add_block(model, f, s0 - 0.03, s1 + 0.03, -half - 0.03, half + 0.03,
                   top, top + 0.02, roof, side_color=(92, 60, 40) if
                   kind == "wood" else TIN,
@@ -261,7 +261,7 @@ def loading_bank(model, f: Frame, reach: Reach):
     edge = [(IN - 1, IN + 0.03, a, a + 0.045, SUN if k % 2 else BLACK)
             for k, a in enumerate(np.arange(-0.99, 0.99, 0.045))]
     slab(model, f, reach, IN + 0.01, PLOT, HIGH, grey,
-         side_color=(136, 136, 136),
+         side_color=(169, 169, 169),
          top_shader=yard(f, grey, blotch=0.05, grain=0.08, zones=edge))
     for p, end, side in ((reach.p0, reach.ends[0], "p"),
                          (reach.p1, reach.ends[1], "back p")):

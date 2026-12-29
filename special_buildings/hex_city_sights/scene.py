@@ -53,7 +53,7 @@ SPECIAL_DIR = Path(__file__).resolve().parent.parent
 GRASS = (94, 134, 58)
 PANES = (58, 74, 104)
 WHITE = (234, 232, 226)
-SLATE = (82, 90, 96)
+SLATE = (115, 123, 127)
 
 D22, D32, D33 = (2, 2), (3, 2), (3, 3)
 P22 = plot_of(D22)

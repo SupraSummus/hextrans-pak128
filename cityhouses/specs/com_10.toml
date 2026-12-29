@@ -359,13 +359,13 @@ steps = {at = [29, -1], wide = 8, deep = 12, side = "left", high = 5, paint = "o
 steps_side = {at = [11, 26], wide = 6, deep = 5, side = "left", high = 4, paint = "wood"}
 
 [COM_10_21.paints]
-wall = [185, 172, 152]
-cream = [235, 225, 190]
+wall = [161, 150, 131]
+cream = [205, 197, 169]
 tan = [150, 140, 112]
 red = [170, 45, 45]
 sky = [125, 138, 142]
 green = [40, 140, 90]
-roof = [125, 115, 108]
+roof = [107, 98, 95]
 dark = [50, 62, 58]
 glass = "grey"
 ochre = [190, 170, 115]

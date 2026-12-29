@@ -134,7 +134,7 @@ def hangar_1930(model, fr: Frame):
     windows(model, fr, "back p", H, (-0.39, 0.39), 0.18, 0.41, 0.525, GREEN,
             SLATE)
     on_wall(model, fr, "back p", H, (0.0,), 0.42, 0.04, 0.24, (66, 58, 44))
-    sheet = (146, 142, 148)
+    sheet = (118, 116, 120)
 
     def ribs(f):
         return seams(f, sheet, pitch=0.04, across=True)
@@ -189,7 +189,7 @@ def hangar_1950(model, fr: Frame):
         q = (min(s0, s1), max(s0, s1), min(p0, p1), max(p0, p1))
         add_block(model, fr, q[0] - e, q[1] + e, q[2] - e, q[3] + e, low, top,
                   BLACK, side_shader=paint, top_shader=paint)
-    grey = (124, 120, 144)
+    grey = (103, 101, 113)
     add_level(model, fr, rect(-H, H, -H, H), low + 0.03, grey,
               shader=gravel(fr, grey))
     for name, at in zip(SIDES, (H, -H)):

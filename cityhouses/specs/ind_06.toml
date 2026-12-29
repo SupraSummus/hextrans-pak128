@@ -672,7 +672,7 @@ paints = {wall = [70, 0, 125], rim = [45, 5, 85], wine = [75, 5, 135]}
 
 [IND_06_25]
 like = "IND_05_25"
-paints = {drum = [170, 75, 75], stain = [100, 40, 45], cap = [150, 65, 65]}
+paints = {drum = [170, 75, 75], stain = [100, 40, 45], cap = [108, 50, 50]}
 
 [IND_06_27]
 paints = {steel = [88, 104, 126], rust = [195, 175, 145], stain = [82, 74, 78]}
@@ -841,7 +841,7 @@ like = "IND_06_31"
 [IND_06_32.paints]
 wall = [120, 55, 10]
 burnt = "wall"
-front = [150, 70, 15]
+front = [122, 62, 3]
 burnt_front = "wall"
 
 [IND_06_33]
@@ -929,7 +929,7 @@ house = {storeys = 7, windows = {floors = [0, 1, 2, 3, 4, 5]}}
 
 [IND_06_44]
 like = "IND_06_43"
-paints = {front = [170, 45, 25], burnt_front = [135, 60, 30]}
+paints = {front = [126, 30, 11], burnt_front = [135, 60, 30]}
 
 [IND_06_45]
 like = "IND_05_29"

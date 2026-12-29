@@ -623,6 +623,7 @@ chimney = {at = [-2, -12], wide = 4, high = 26, paint = "stone"}
 [COM_07_20]
 like = "COM_05_20"
 annex = {parapet = {paint = "white"}}
+paints = {frame = [145, 140, 145]}
 
 [COM_07_20.posts]
 kind = "post"

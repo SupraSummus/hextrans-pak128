@@ -126,6 +126,7 @@ steel = [100, 115, 125]
 slate = [65, 80, 85]
 dark_rust = [145, 80, 15]
 green = [70, 125, 45]
+asphalt = [70, 74, 66]
 
 [IND_10_04.house]
 at = "back left"

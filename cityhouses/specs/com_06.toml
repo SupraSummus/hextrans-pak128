@@ -1080,7 +1080,7 @@ mast = {kind = "post", at = [[10, -8], [15, -8]], high = 45, paint = "black", on
 
 [COM_06_43.paints]
 grass = [110, 120, 45]
-wall = [225, 235, 228]
+wall = [189, 205, 192]
 deck = [120, 120, 114]
 rim = [70, 70, 60]
 glass = [80, 95, 110]
@@ -1346,7 +1346,7 @@ block_low = {at = [-14.5, 33], wide = 7, deep = 3, foot = 6, high = 46, paint = 
 
 [COM_06_52.paints]
 concrete = [65, 65, 58]
-timber = [130, 115, 25]
+timber = [112, 100, 79]
 pale = [150, 145, 145]
 floor = [105, 90, 75]
 chute = [80, 80, 80]

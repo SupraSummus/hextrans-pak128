@@ -26,7 +26,7 @@ def bare(under, house, over, fr: Frame, reach: Reach):
 
 # --- VillageTrainStop ---------------------------------------------------------
 
-TAN, TILE, TIN = (140, 116, 84), (190, 100, 60), (98, 96, 92)
+TAN, TILE, TIN = (140, 116, 84), (156, 97, 65), (98, 96, 92)
 
 
 def village(under, house, over, fr: Frame, reach: Reach):
@@ -101,7 +101,7 @@ def office(under, house, over, fr: Frame, reach: Reach):
     back, front, out = -0.61, -0.28, -0.165
     p0, p1, wing, floor, top = -0.38, 0.56, 0.155, 0.17, 0.475
     coat = render_coat(fr, BRICK, stain=0.2)
-    flat = (150, 86, 56)
+    flat = (121, 79, 55)
     paint = tiled(fr, flat)
     for s1, a, z0 in ((front, p0, Z), (out, wing, floor)):
         add_block(under, fr, back, s1, a, p1, z0, top - 0.09, BRICK,

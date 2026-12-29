@@ -52,7 +52,7 @@ def crate(model, fr: Frame, s, p, w=0.095, h=0.205):
 
 # --- CoalTrainStop ------------------------------------------------------------
 
-IRON, SHEET, PLANK = (96, 96, 94), (134, 132, 126), (112, 88, 56)
+IRON, SHEET, PLANK = (96, 96, 94), (104, 101, 95), (112, 88, 56)
 
 
 def coal(under, house, over, fr: Frame, reach: Reach):
@@ -173,7 +173,7 @@ MANY = [(-0.55, -0.31, 0, WHITE), (-0.55, -0.31, 1, NAVY),
 
 def containers(under, house, over, fr: Frame, reach: Reach, *,
                load):
-    platforms(under, over, fr, reach, (158, 156, 152), seam=True)
+    platforms(under, over, fr, reach, (182, 179, 174), seam=True)
     w, h = 0.066, 0.136
     for s, p, storey, colour in load:
         model = over if s > 0 else under
