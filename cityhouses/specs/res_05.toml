@@ -266,7 +266,7 @@ like = "RES_01_10"
 tree = false
 palings = {at = [5.5, 28], ends = [[17.5, 28]], high = 4, paint = "ochre", foot = 3}
 beam = {at = [11.5, 28], wide = 19, foot = 7, paint = "ochre", thick = "thin"}
-wing = {at = [-12, -12.5], wide = 24, windows = {left = [12], low = 10, high = 18}, gable = false}
+wing = {at = [-12, -12.5], wide = 24, windows = {left = [12], low = 10, high = 18}, gable = false, door = {front = [7], wide = 8, high = 16, paint = "frame", rim = "black"}}
 path = {at = [-14, 19], wide = 24}
 flue = {at = [4, -0.5], foot = 32, high = 6, paint = "pale_grey"}
 stack = false

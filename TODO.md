@@ -100,14 +100,10 @@ The shaded side of `IND_06_27` is nearly black there and grey in the model,
 its trusses are wide plates with round holes,
 and its walk sags along two sides.
 `RES_00_07` is drawn from a photo, in another perspective.
-The bust of `RES_02_33` is another head.
-The board of `COM_07_02` shows three bars where a rounded W was drawn,
-and the locomotive beside it is a plain cylinder.
-The hall of `IND_10_12` lacks the blue frames that lean on its walls,
-and the garage of `RES_05_09` its door.
-The towers of `ABBYS_0` have smooth roofs,
-eight-sided ones with a dark rim were drawn.
-Next move: a truss of plates among the words, for `IND_06_27`.
+The bust of `RES_02_33` is another head,
+and the machine behind the board of `COM_07_02` a plain cylinder.
+Next move: a truss of plates among the words,
+once a second building needs one too.
 
 **Private cars were seen in a game only by a trick.**
 `tools.ingame_check --place cars` sets them on a road,
@@ -138,8 +134,8 @@ it was not seen in a screenshot.
 Next move: scroll one of those layouts over the edge of the window in game,
 and if the beam breaks off, widen that margin in the engine.
 
-**Ten monuments, two level crossings, two menus and the tool cursors
-don't say who drew the original.**
+**Ten monuments, two level crossings, two depots of the monorails,
+two menus and the tool cursors don't say who drew the original.**
 Their `copyright` is `unknown & hextrans`
 (`git grep -l "unknown & hextrans"`).
 One monument `.dat` has the comment "created by: Hj.Malthaner",

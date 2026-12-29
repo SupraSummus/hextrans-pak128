@@ -323,11 +323,11 @@ def abbey(model, fr):
                  stripe=dict(low=0, high=1.5, paint="beam"))
     roof = dict(kind="hip", laid="tiles", dormers=dict(
         wide=5, high=6, paint="orange", roof="orange"))
-    tower = dict(wide=15, round=True, paint="stone",
+    tower = dict(wide=15, round=8, paint="stone",
                  blotches=dict(paint="brick", share=0.3),
                  roof=dict(kind="hip", eaves=1, slope=[[4, 9], [8.5, 21]],
-                           laid="tiles", paint="dull"),
-                 ledge=dict(low=-1, high=1, floors="top", paint="black"))
+                           laid="tiles", paint="dull", trim="beam"))
+    rim = dict(high=2, out=1.5, paint="black")
     slit = dict(wide=3, paint="shutter", rim="beam")
     olive = dict(wide=3, low=4, high=12, paint="olive", rim="beam")
     built(
@@ -367,10 +367,12 @@ def abbey(model, fr):
         west=tower | dict(
             at=[-21, 19], high=55, stripe=dict(paint="plaster", low=44,
                                                high=45.5),
+            ledge=rim | dict(low=52.5),
             windows=slit | dict(front=1, right=1, low=33, high=42)),
         north=tower | dict(
             at=[-11, -17], high=64, stripe=dict(paint="plaster", low=53,
                                                 high=54.5),
+            ledge=rim | dict(low=61.5),
             windows=slit | dict(front=1, right=1, low=42, high=51)),
         post=dict(at=[-21, 19], thick="thin", foot=73, high=12,
                   paint="iron"),
