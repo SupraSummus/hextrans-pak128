@@ -135,11 +135,22 @@ def add_roof(model, fr: Frame, s0, s1, p0, p1, z_p0, z_p1, t, color,
               color, layer, top_shader=shader, **kw)
 
 
+def rect(s0, s1, p0, p1):
+    """Plan corners of a rectangle."""
+    return [(s0, p0), (s1, p0), (s1, p1), (s0, p1)]
+
+
 def ngon(cs, cp, r, n=8, phase=0.0):
     """Plan corners of a regular `n`-gon around `(cs, cp)`."""
     return [(cs + r * math.cos(phase + 2 * math.pi * k / n),
              cp + r * math.sin(phase + 2 * math.pi * k / n))
             for k in range(n)]
+
+
+def add_level(model, fr: Frame, corners, z, color, layer="back", **kw):
+    """The level face at `z` over the plan `corners`, seen from above."""
+    add_face(model, [fr.world(s, p, z) for s, p in corners], color, layer,
+             outward=(0.0, 0.0, -1e3), **kw)
 
 
 def add_frustum(model, fr: Frame, cs, cp, r0, r1, z0, z1, color,

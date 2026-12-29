@@ -29,7 +29,7 @@ from tools.threed.building_kit import bake_keyed, set_layouts
 from tools.threed.render import LIT, HexCamera, Model, render
 from tools.threed.shaders import ground_shader
 from tools.threed.signs import GREEN, RED, lamp, plate, rect
-from tools.threed.solids import Frame, add_block, add_face, add_post
+from tools.threed.solids import Frame, add_block, add_level, add_post
 from tools.threed.special_colours import LAMP_RED, LAMP_WHITE, WINDOW
 from tools.threed.way import HEX_ENTRIES, edge_frame
 from tools.threed.way_surface import APOTHEM
@@ -50,8 +50,7 @@ THRESHOLD_S = HALF_W - APOTHEM
 
 
 def paint(m: Model, fr: Frame, poly, colour) -> None:
-    add_face(m, [fr.world(s, p, PAINT_Z) for s, p in poly], colour,
-             outward=(0.0, 0.0, -1.0))
+    add_level(m, fr, poly, PAINT_Z, colour)
 
 
 def mark(m: Model, fr: Frame, s0, s1, p0, p1, colour=WHITE) -> None:
@@ -141,10 +140,8 @@ def approach() -> Model:
         for p in (-0.08, -0.04, 0.04, 0.08):
             add_block(m, fr, s - 0.015, s, p - 0.01, p + 0.01, 0.0, 0.024,
                       WINDOW)
-    add_face(m, [fr.world(s, p, PAVING_Z) for s, p in (
-        (-APOTHEM, -HALF_W), (PAVED_S, -HALF_W), (PAVED_S, HALF_W),
-        (-APOTHEM, HALF_W))], CONCRETE, outward=(0.0, 0.0, -1.0),
-        shader=ground_shader(CONCRETE, grain=0.08))
+    add_level(m, fr, rect(-APOTHEM, PAVED_S, -HALF_W, HALF_W), PAVING_Z,
+              CONCRETE, shader=ground_shader(CONCRETE, grain=0.08))
     mark(m, fr, PAVED_S - 0.045, PAVED_S, -HALF_W, HALF_W)
     for side in (-1, 1):
         mark(m, fr, -APOTHEM, PAVED_S, side * EDGE_LINE - 0.012,

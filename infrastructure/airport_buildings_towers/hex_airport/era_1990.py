@@ -7,10 +7,11 @@ from functools import partial
 
 from tools.threed.panes import SomeLit
 from tools.threed.plot import INWARD, guard, on_wall
-from tools.threed.props import along, rect, walls_of
+from tools.threed.props import along, walls_of
 from tools.threed.shaders import everywhere, pixel_noise
 from tools.threed.solids import (
-    Frame, add_block, add_face, add_frustum, add_prism, limb, ngon)
+    Frame, add_block, add_face, add_frustum, add_level, add_prism, limb, ngon,
+    rect)
 from tools.threed.textures import cloud, seams
 
 from . import parts
@@ -114,10 +115,9 @@ def rooflight(model, fr: Frame, s, p0, p1, w, h, n, z):
 
 def flat_roof(model, fr: Frame, half, z):
     """The blue roof behind a navy edge."""
-    add_face(model, [fr.world(s, p, z + 0.004) for s, p in
-                     rect(-half + 0.02, half - 0.02, -half + 0.02,
-                          half - 0.02)], ROOF,
-             outward=fr.world(0, 0, 0), shader=slabs(fr, ROOF))
+    add_level(model, fr,
+              rect(-half + 0.02, half - 0.02, -half + 0.02, half - 0.02),
+              z + 0.004, ROOF, shader=slabs(fr, ROOF))
 
 
 def block(model, fr: Frame, floors, glass, doors, lights):
@@ -205,9 +205,8 @@ def entrance(model, fr: Frame):
         band(model, fr, *q, FIRST)
         band(model, fr, *q, top)
     for s0, s1, p0, p1 in parts:
-        add_face(model, [fr.world(s, p, top + 0.004) for s, p in
-                         rect(s0 + 0.02, s1 - 0.02, p0 + 0.02, p1 - 0.02)],
-                 ROOF, outward=fr.world(0, 0, 0), shader=slabs(fr, ROOF))
+        add_level(model, fr, rect(s0 + 0.02, s1 - 0.02, p0 + 0.02, p1 - 0.02),
+                  top + 0.004, ROOF, shader=slabs(fr, ROOF))
     low, high = (0.035, 0.2), (FIRST + 0.055, FIRST + 0.235)
 
     def rooms(side, wall, a, b, n, front, glass, up=None):

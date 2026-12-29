@@ -6,10 +6,10 @@ import numpy as np
 
 from tools.threed.laid import bricks, shingles, stones
 from tools.threed.plot import on_wall
-from tools.threed.props import along, rect
+from tools.threed.props import along
 from tools.threed.shaders import everywhere, pixel_noise
 from tools.threed.solids import (
-    Frame, add_block, add_face, add_post, add_roof, limb)
+    Frame, add_block, add_face, add_post, add_roof, limb, rect)
 from tools.threed.textures import cloud, sheeting
 from tools.threed.trees import tree
 

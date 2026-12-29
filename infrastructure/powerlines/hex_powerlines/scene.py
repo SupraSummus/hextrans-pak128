@@ -31,7 +31,8 @@ from tools.threed.render import (
 from tools.threed.shaders import ground_shader
 from tools.threed.signs import AXES
 from tools.threed.solids import (
-    Frame, add_beam, add_block, add_face, add_post, add_solid, add_spheroid)
+    Frame, add_beam, add_block, add_face, add_level, add_post, add_solid,
+    add_spheroid, rect)
 from tools.threed.special_colours import OWNER
 from tools.threed.square_diff import straights
 from tools.threed.way import (
@@ -229,10 +230,8 @@ class Conduit(wt.CrossSection):
     def _cable(model, *ends) -> None:
         for k, (a, b) in enumerate(runs(*ends, 0.03)):
             fr, size = piece(a, b)
-            add_face(model, [fr.world(s, p, 0.008) for s, p in (
-                (0, -0.025), (size, -0.025), (size, 0.025), (0, 0.025))],
-                     BLACK if k % 2 else YELLOW, material=LIT,
-                     outward=fr.world(0, 0, -1))
+            add_level(model, fr, rect(0, size, -0.025, 0.025), 0.008,
+                      BLACK if k % 2 else YELLOW, material=LIT)
 
 
 # --- The pit ------------------------------------------------------------------

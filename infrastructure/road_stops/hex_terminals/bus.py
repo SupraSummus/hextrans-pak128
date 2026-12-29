@@ -9,9 +9,9 @@ import numpy as np
 
 from tools.threed.laid import cobbles
 from tools.threed.plot import COBBLE, PLOT, on_wall, within
-from tools.threed.props import bench, rect
+from tools.threed.props import bench
 from tools.threed.solids import (
-    Frame, add_block, add_face, add_post, add_prism, limb)
+    Frame, add_block, add_face, add_level, add_post, add_prism, limb, rect)
 from tools.threed.special_colours import LAMP_WHITE, OWNER
 from tools.threed.textures import yard
 
@@ -103,9 +103,8 @@ def kiosk(model, fr: Frame):
             add_face(model, [fr.world(*a, lo), fr.world(*b, lo),
                              fr.world(*b, hi), fr.world(*a, hi)], colour,
                      outward=inside, shader=shader)
-    add_face(model, [fr.world(s, p, top + 0.004) for s, p in
-                     ((s0, p0), (s1, p0), (s1, p1), (s0, p1))], LAMP_WHITE,
-             outward=inside, shader=dotted(LAMP_WHITE))
+    add_level(model, fr, rect(s0, s1, p0, p1), top + 0.004, LAMP_WHITE,
+              shader=dotted(LAMP_WHITE))
     add_block(model, fr, s1 - 0.09, s1 - 0.03, p0 + 0.05, p1 - 0.05, z,
               z + 0.09, WOOD, side_color=SEAT)
 

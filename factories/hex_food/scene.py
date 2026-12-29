@@ -20,10 +20,11 @@ from tools.threed.city_things import vent
 from tools.threed.factory_kit import COOLER, SOOT, brick_stack
 from tools.threed.laid import bricks, gravel
 from tools.threed.plot import gateway, on_wall, sashes
-from tools.threed.props import cowl, hoist, rect, shrub, turned_frame
+from tools.threed.props import cowl, hoist, shrub, turned_frame
 from tools.threed.render import LIT, Model
 from tools.threed.sites import Site, main
-from tools.threed.solids import add_frustum, add_prism, add_spheroid, limb
+from tools.threed.solids import (
+    add_frustum, add_prism, add_spheroid, limb, rect)
 from tools.threed.special_colours import LAMP_RED, WINDOW
 from tools.threed.textures import cloud, gravelled, yard
 from tools.threed.trees import poplar

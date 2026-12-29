@@ -13,9 +13,10 @@ import numpy as np
 from infrastructure.road_stops.hex_terminals.bus import dotted
 from tools.threed.laid import cobbles
 from tools.threed.plot import COBBLE, PLOT, box, plate
-from tools.threed.props import along, bench, lean_to, rect, ribbed
+from tools.threed.props import along, bench, lean_to, ribbed
 from tools.threed.render import LIT, Material
-from tools.threed.solids import Frame, add_block, add_face, add_post, limb
+from tools.threed.solids import (
+    Frame, add_block, add_face, add_level, add_post, limb, rect)
 from tools.threed.special_colours import LAMP_YELLOW, OWNER, SECOND
 from tools.threed.textures import sheeting, weathered, yard
 from tools.threed.through_stop import Reach, slab, spaced
@@ -92,10 +93,9 @@ def zigzag(model, f: Frame, reach: Reach):
     for (a, p), (b, q) in zip(line, line[1:]):
         k = w / math.hypot(b - a, q - p)
         da, dp = (p - q) * k, (b - a) * k
-        add_face(model, [f.world(s, r, 0.005) for s, r in
-                         ((a - da, p - dp), (b - da, q - dp),
-                          (b + da, q + dp), (a + da, p + dp))],
-                 (216, 172, 24), outward=f.world(0, 0, -1))
+        add_level(model, f, ((a - da, p - dp), (b - da, q - dp),
+                             (b + da, q + dp), (a + da, p + dp)),
+                  0.005, (216, 172, 24))
 
 
 def _between(line, p0, p1):

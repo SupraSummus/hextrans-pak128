@@ -7,9 +7,10 @@ from __future__ import annotations
 
 from tools.threed.laid import gravel
 from tools.threed.plot import on_wall, wall_sign
-from tools.threed.props import along, plot_of, rect, ring_solid
+from tools.threed.props import along, plot_of, ring_solid
 from tools.threed.render import Model
-from tools.threed.solids import add_block, add_face, add_post, add_solid, limb
+from tools.threed.solids import (
+    add_block, add_face, add_post, add_solid, limb, rect)
 from tools.threed.special_colours import LAMP_RED, OWNER, WINDOW_GREY
 from tools.threed.textures import sheeting, weathered, yard
 

@@ -10,8 +10,9 @@ from tools.threed.building_kit import ground, wall_quad
 from tools.threed.props import person, plot_of, shrub
 from tools.threed.render import Model
 from tools.threed.shaders import everywhere, speckle_shader
+from tools.threed.sights import dish
 from tools.threed.solids import (
-    add_block, add_face, add_frustum, add_solid, limb, ngon)
+    add_block, add_face, add_frustum, add_solid, limb)
 from tools.threed.special_colours import shade
 from tools.threed.textures import sheeting, weathered, yard
 from tools.threed.trees import tree
@@ -36,20 +37,9 @@ def hut(model, fr, s0, s1, p0, p1, h):
               top_shader=net, side_shader=net)
 
 
-def dish(model, fr, s, p, z, r, depth):
-    """A shallow bowl that looks straight up, its rim at height `z`."""
-    n, white = 28, (240, 243, 248)
-    rings = [[fr.world(a, b, z - depth * (1 - k * k))
-              for a, b in ngon(s, p, r * k + 1e-4, n)]
-             for k in (0.0, 0.25, 0.5, 0.75, 1.0)]
-    high, low = fr.world(s, p, 9), fr.world(s, p, -9)
-    for a, b in zip(rings, rings[1:]):
-        for i in range(n):
-            j = (i + 1) % n
-            face = [a[i], a[j], b[j], b[i]]
-            add_face(model, face, white, outward=low)
-            under = [(x, y, v - 0.012) for x, y, v in face]
-            add_face(model, under, (112, 116, 112), outward=high)
+def upward(model, fr, s, p, z, r, depth):
+    """A shallow dish that looks straight up, its rim at height `z`."""
+    dish(model, fr.world(s, p, z), (0.0, 0.0, 1.0), r, depth, (240, 243, 248))
     # The receiver on its three legs.
     for k in range(3):
         a = 2 * math.pi * k / 3 + 0.4
@@ -116,7 +106,7 @@ def radar():
         add_frustum(model, fr, s, p, r0, r1, z0, z1, colour, n=18,
                     side_shader=weathered(colour, shade(colour, 0.5),
                                           size=0.05))
-    dish(model, fr, s, p, 0.47, 0.262, 0.12)
+    upward(model, fr, s, p, 0.47, 0.262, 0.12)
     solar_panel(model, fr, -0.6, -0.42)
     solar_panel(model, fr, 0.24, -0.43)
     for a, b in ((-0.35, -0.3), (0.02, -0.12), (0.0, -0.58)):

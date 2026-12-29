@@ -9,11 +9,11 @@ import numpy as np
 
 from tools.threed.building_kit import ground
 from tools.threed.laid import blocks
-from tools.threed.props import along, fir, rect, turned_frame
+from tools.threed.props import along, fir, turned_frame
 from tools.threed.render import Model
 from tools.threed.shaders import everywhere, speckle_shader
 from tools.threed.solids import (
-    add_block, add_face, add_frustum, add_prism, add_solid)
+    add_block, add_face, add_frustum, add_prism, add_solid, rect)
 from tools.threed.special_colours import shade
 from tools.threed.textures import cloud, sheeting, streaked, yard
 from tools.threed.trees import poplar, tree

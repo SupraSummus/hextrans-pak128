@@ -16,13 +16,13 @@ from tools.threed.plot import (
     GLASS, LAWN, PLOT, SLATE, WHITE, arches, gabled, lathe, on_wall, palings,
     paved, platform, polished, railing, wall_sign)
 from tools.threed.props import (
-    along, hedge, leafy, motorcar, pitched, rect, ring_solid, shrub,
-    steel_tank, truck, wheel, wheels)
+    along, hedge, leafy, motorcar, pitched, ring_solid, shrub, steel_tank,
+    truck, wheel, wheels)
 from tools.threed.shaders import speckle_shader
 from tools.threed.sights import dormer, stack, steps
 from tools.threed.solids import (
-    Frame, add_block, add_face, add_frustum, add_post, add_prism, add_spheroid,
-    limb, ngon)
+    Frame, add_block, add_face, add_frustum, add_level, add_post, add_prism,
+    add_spheroid, limb, ngon, rect)
 from tools.threed.special_colours import (
     LAMP_WHITE, LAMP_YELLOW, OWNER, SECOND, WINDOW, WINDOW_GREY, WINDOW_LILAC,
     shade)
@@ -53,8 +53,7 @@ def panes(model, fr: Frame, side, wall, at, w, z0, z1, *, glass=GLASS,
 
 def on_ground(model, fr: Frame, s0, s1, p0, p1, colour):
     """A painted line."""
-    add_face(model, [fr.world(s, p, 0.005) for s, p in rect(s0, s1, p0, p1)],
-             colour, outward=fr.world(0, 0, -1))
+    add_level(model, fr, rect(s0, s1, p0, p1), 0.005, colour)
 
 
 def normal(a, b, c, d):

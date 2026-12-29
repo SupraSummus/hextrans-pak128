@@ -21,12 +21,12 @@ import numpy as np
 from tools.threed.building_kit import ground, wall_quad
 from tools.threed.laid import bricks
 from tools.threed.lattice import lattice
-from tools.threed.props import along, part, pitched, plot_of, rect
+from tools.threed.props import along, part, pitched, plot_of
 from tools.threed.render import Model
 from tools.threed.shaders import speckle_shader
 from tools.threed.sites import Site, main
 from tools.threed.solids import (
-    add_beam, add_block, add_face, add_spheroid, limb)
+    add_beam, add_block, add_face, add_spheroid, limb, rect)
 from tools.threed.special_colours import shade
 from tools.threed.textures import render_coat, seams, weathered, yard
 

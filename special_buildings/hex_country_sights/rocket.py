@@ -8,10 +8,9 @@ import numpy as np
 from tools.threed.building_kit import ground
 from tools.threed.plot import lathe, viewer, wall_sign
 from tools.threed.props import (
-    along, forklift, lifted, motorcar, rect, ring_solid, truck, turned_frame,
-    wheel)
+    along, forklift, lifted, motorcar, ring_solid, truck, turned_frame, wheel)
 from tools.threed.render import METAL, Model
-from tools.threed.solids import add_block, add_face, add_post, limb, ngon
+from tools.threed.solids import add_block, add_face, add_post, limb, ngon, rect
 from tools.threed.special_colours import LAMP_RED, LAMP_YELLOW
 from tools.threed.textures import mesh, weathered, yard
 

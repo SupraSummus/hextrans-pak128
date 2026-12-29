@@ -9,9 +9,10 @@ import numpy as np
 from tools.threed.laid import gravel, slates
 from tools.threed.lattice import lattice_tower
 from tools.threed.plot import edges, on_wall
-from tools.threed.props import along, chamfered, rect, ring_solid, wheel
+from tools.threed.props import along, chamfered, ring_solid, wheel
 from tools.threed.shaders import everywhere, pixel_noise
-from tools.threed.solids import Frame, add_block, add_face, add_roof, limb
+from tools.threed.solids import (
+    Frame, add_block, add_face, add_roof, limb, rect)
 from tools.threed.textures import chequered, sheeting
 
 from .aerials import dish

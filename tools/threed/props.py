@@ -21,7 +21,7 @@ from .shaders import speckle_shader
 from .snow import kept_clear, patched
 from .solids import (
     Frame, add_block, add_face, add_frustum, add_solid, add_spheroid, limb,
-    ngon)
+    ngon, rect)
 from .special_colours import LAMP_WHITE, LAMP_YELLOW, shade
 from .textures import (
     clipped, cloud, sheeting, tin, weathered)
@@ -95,10 +95,6 @@ def along(fr: Frame, s, p, degrees=0.0) -> Frame:
 def ring_solid(model, fr, poly0, z0, poly1, z1, colour, **kw):
     add_solid(model, [fr.world(s, p, z0) for s, p in poly0],
               [fr.world(s, p, z1) for s, p in poly1], colour, **kw)
-
-
-def rect(s0, s1, p0, p1):
-    return [(s0, p0), (s1, p0), (s1, p1), (s0, p1)]
 
 
 def walls_of(s0, s1, p0, p1, t):

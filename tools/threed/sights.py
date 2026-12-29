@@ -6,10 +6,13 @@ from __future__ import annotations
 
 import math
 
+import numpy as np
+
 from .building_kit import wall_quad
 from .laid import bricks
 from .panes import pane
 from .props import along, pitched, ring_solid, walls_of
+from .render import unit
 from .shaders import speckle_shader
 from .solids import (
     Frame, add_block, add_face, add_frustum, add_post, limb, ngon)
@@ -161,6 +164,29 @@ def rock(model, fr: Frame, s, p, r, h, colour=(140, 134, 124), *, a=0.0):
                                     for x, y in pts], h, colour,
                side_shader=speckle_shader(colour),
                top_shader=speckle_shader(shade(colour, 1.1)))
+
+
+def dish(model, c, n, r, depth, colour, **kw):
+    """A bowl `r` wide, the middle of its mouth the world point `c`, open
+    towards the unit vector `n`, its inside painted by `kw` as by
+    `add_face`."""
+    c, n = np.asarray(c, float), np.asarray(n, float)
+    up = (0.0, 0.0, 1.0) if abs(n[2]) < 0.99 else (0.0, 1.0, 0.0)
+    u = unit(np.cross(up, n))
+    v = np.cross(n, u)
+
+    def ring(k):
+        return [tuple(c + r * k * (math.cos(a) * u + math.sin(a) * v)
+                      + depth * (k * k - 1) * n)
+                for a in (math.tau * i / 20 for i in range(20))]
+    for k in range(5):
+        a, b = ring(max(k / 5, 1e-3)), ring((k + 1) / 5)
+        for i in range(20):
+            j = (i + 1) % 20
+            quad = [a[i], a[j], b[j], b[i]]
+            add_face(model, quad, colour, outward=tuple(c - 9 * n), **kw)
+            back = [tuple(np.array(q) - 0.02 * n) for q in quad]
+            add_face(model, back, shade(colour, 0.6), outward=tuple(c + 9 * n))
 
 
 def parasol(model, fr: Frame, s, p, colours, *, r, h):

@@ -12,8 +12,9 @@ import math
 import numpy as np
 
 from tools.threed.plot import plate
-from tools.threed.props import along, rect
-from tools.threed.solids import Frame, add_face, add_frustum, add_solid
+from tools.threed.props import along
+from tools.threed.solids import (
+    Frame, add_face, add_frustum, add_level, add_solid, rect)
 
 EXIT, RIGHT, BACK, LEFT = 0, 90, 180, 270   # the sides, seen from outside
 INSIDE = (40, 40, 40)
@@ -63,8 +64,8 @@ def shade_floor(model, fr: Frame, s0, s1, p0, p1, deep=math.inf):
         return (np.full((len(wx), 3), (14, 16, 14), float),
                 ((np.floor(sx) + np.floor(sy)).astype(int) % 2 == 0)
                 | (fr.local(wx, wy)[1] > deep))
-    add_face(model, [fr.world(s, p, 0.004) for s, p in rect(s0, s1, p0, p1)],
-             (14, 16, 14), outward=fr.world(0, 0, -1), shader=shader)
+    add_level(model, fr, rect(s0, s1, p0, p1), 0.004, (14, 16, 14),
+              shader=shader)
 
 
 def filled(model, f: Frame, p, line, colour, *, off=0.006, **kw):

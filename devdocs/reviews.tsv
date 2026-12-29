@@ -1531,9 +1531,9 @@
 2026-12-29	infrastructure/headquarters/hq01.dat/HQ1	8a25c289305e
 2026-12-29	infrastructure/headquarters/hq02.dat/HQ2	02af7378328d
 2026-12-29	infrastructure/headquarters/hq03.dat/HQ3	76dba03a757c
-2026-12-29	infrastructure/headquarters/hq04.dat/HQ4	61c2e0a60300
-2026-12-29	infrastructure/headquarters/hq05.dat/HQ5	c668cda2bc7b
-2026-12-29	infrastructure/headquarters/hq06.dat/HQ6	ad786fab8172
+2026-12-29	infrastructure/headquarters/hq04.dat/HQ4	8d8b333fce85
+2026-12-29	infrastructure/headquarters/hq05.dat/HQ5	9cfc2d870f5d
+2026-12-29	infrastructure/headquarters/hq06.dat/HQ6	bde3310f2d1d
 2026-12-29	infrastructure/powerlines/Trafo_128.dat/PowerDest	6c522e83696d
 2026-12-29	infrastructure/powerlines/Trafo_128.dat/PowerSource	3402665ccc9d
 2026-12-28	infrastructure/powerlines/way-power_lines-128.dat/PowerBridge	2abadbe4cd3e
@@ -1889,7 +1889,7 @@
 2026-12-29	special_buildings/landscape/no-winter/castle_0.dat/CASTLE_0	dc514e7c195f
 2026-12-27	special_buildings/landscape/no-winter/fort_fun.dat/FORT_FUN	f730e09f908a
 2026-12-28	special_buildings/landscape/no-winter/manor_0.dat/MANOR_0	dd077a488445
-2026-12-28	special_buildings/landscape/no-winter/military_radar.dat/MILITARY_RADAR	e97569c7eeda
+2026-12-29	special_buildings/landscape/no-winter/military_radar.dat/MILITARY_RADAR	da6c5520eb22
 2026-12-27	special_buildings/landscape/no-winter/rmax_icarus.dat/rmax_icarus	1fa51f81ab47
 2026-12-29	special_buildings/landscape/no-winter/rock_0.dat/ROCK_0	00edc832e458
 2026-12-29	special_buildings/landscape/no-winter/ruin_0.dat/RUIN_0	0f761bb10e33

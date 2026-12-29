@@ -13,7 +13,8 @@ from tools.threed.props import along, lying_tank, plot_of, street_lamp
 from tools.threed.render import Model
 from tools.threed.shaders import speckle_shader
 from tools.threed.solids import (
-    add_beam, add_block, add_face, add_frustum, add_post, add_solid, limb)
+    add_beam, add_block, add_face, add_frustum, add_level, add_post, add_solid,
+    limb, rect)
 from tools.threed.special_colours import LAMP_WHITE, LAMP_YELLOW, shade
 from tools.threed.textures import weathered, yard
 
@@ -158,13 +159,11 @@ def oelfeld():
                  (-hs, hs, hp - w, hp), (-hs, hs, -hp, -hp + w)):
         add_block(model, FR, *plan, 0.0, CURB, curb, side_shader=stone,
                   top_shader=yard(FR, (96, 98, 100), grain=0.6))
-    add_face(model, [FR.world(a, b, FLOOR) for a, b in
-                     ((-hs, -hp), (hs, -hp), (hs, hp), (-hs, hp))], curb,
-             outward=FR.world(0, 0, -1), shader=yard(
-                 FR, (134, 136, 136), grain=0.8, blotch=0.3, zones=[
-                     (-hs, hs, 0.0, hp, (88, 88, 108))], lines=[
-                     (-hs, 0.05 + 0.11 * k, hs, 0.05 + 0.11 * k, 0.04,
-                      (52, 52, 72)) for k in range(11)]))
+    add_level(model, FR, rect(-hs, hs, -hp, hp), FLOOR, curb,
+              shader=yard(FR, (134, 136, 136), grain=0.8, blotch=0.3, zones=[
+                  (-hs, hs, 0.0, hp, (88, 88, 108))], lines=[
+                      (-hs, 0.05 + 0.11 * k, hs, 0.05 + 0.11 * k, 0.04,
+                       (52, 52, 72)) for k in range(11)]))
     oil_tank(model, 0.62, -0.58)
     oil_tank(model, -0.52, -0.5)
     wall_quad(model, along(FR, 0.62, -0.58, -10), (0.595, -0.1), (0.595, 0.1),

@@ -10,11 +10,10 @@ import numpy as np
 
 from tools.threed.outline import depth
 from tools.threed.plot import fence, on_wall, sashes
-from tools.threed.props import (
-    along, rect, ring_solid, shrub, tin_shed, turned_frame)
+from tools.threed.props import along, ring_solid, shrub, tin_shed, turned_frame
 from tools.threed.render import GLASS, Model
 from tools.threed.shaders import everywhere, pixel_noise
-from tools.threed.solids import add_block, add_roof, add_solid, limb
+from tools.threed.solids import add_block, add_roof, add_solid, limb, rect
 from tools.threed.textures import cloud, lay, seams, sheeting
 
 from .ground import blotches, dozer, land, pebbles, place, smooth

@@ -22,7 +22,7 @@ from tools.threed.render import HexCamera, Model, render
 from tools.threed.shaders import ground_shader
 from tools.threed.signs import picture
 from tools.threed.solids import (
-    Frame, add_block, add_face, add_frustum, add_post, add_solid)
+    Frame, add_block, add_frustum, add_level, add_post, add_solid, rect)
 from tools.threed.special_colours import LAMP_RED as RED, OWNER
 from tools.threed.square_diff import TILE, View
 from tools.threed.wires import WIRE, bar, runs
@@ -109,10 +109,8 @@ def source() -> Model:
     between two gantries, a hedge on either side of them."""
     m = Model()
     h = HALF
-    add_face(m, [PLOT.world(s, p, 0.0) for s, p in
-                 ((-h, -h), (h, -h), (h, h), (-h, h))], (188, 180, 110),
-             outward=(0, 0, -1), shader=ground_shader((188, 180, 110),
-                                                      grain=0.5))
+    add_level(m, PLOT, rect(-h, h, -h, h), 0.0, (188, 180, 110),
+              shader=ground_shader((188, 180, 110), grain=0.5))
     for s0, s1 in ((-h, -h + 0.06), (h - 0.06, h)):
         hedge(m, PLOT, s0, s1, -h, h, 0.15, (62, 104, 58))
     # Two gantries, and the wires from one to the other.
@@ -190,9 +188,7 @@ def station() -> Model:
     m = Model()
     h = HALF
     paving = ground_shader((140, 138, 190), grain=0.3)
-    add_face(m, [PLOT.world(s, p, 0.0) for s, p in
-                 ((-h, -h), (h, -h), (h, h), (-h, h))], (140, 138, 190),
-             outward=(0, 0, -1), shader=paving)
+    add_level(m, PLOT, rect(-h, h, -h, h), 0.0, (140, 138, 190), shader=paving)
     # A strip of pale stones inside the gate.
     add_block(m, PLOT, 0.2, h - 0.01, -0.36, 0.38, 0.0, 0.006,
               (176, 168, 164), top_shader=ground_shader(

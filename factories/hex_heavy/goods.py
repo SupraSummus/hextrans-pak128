@@ -12,10 +12,10 @@ from tools.threed.plot import (
     COBBLE, INWARD, arches, box, lathe, on_wall, palings, plate, sashes,
     wall_sign)
 from tools.threed.props import (
-    along, forklift, motorcar, rect, street_lamp, turned_frame)
+    along, forklift, motorcar, street_lamp, turned_frame)
 from tools.threed.render import Model
 from tools.threed.solids import (
-    add_block, add_face, add_solid, add_spheroid, limb)
+    add_block, add_face, add_level, add_solid, add_spheroid, limb, rect)
 from tools.threed.special_colours import WINDOW_LILAC, shade
 from tools.threed.textures import (
     glazing, lettering, sheeting, streaked, weathered, yard)
@@ -349,9 +349,8 @@ def goods_factory():
     model = Model()
     rim, tarmac = grounds()
     ground(model, PLOT, rim)
-    add_face(model, [FR.world(s, p, 0.004) for s, p in
-                     rect(-1.71, 1.71, P1, 1.73)], TARMAC,
-             outward=FR.world(0, 0, -1), shader=tarmac)
+    add_level(model, FR, rect(-1.71, 1.71, P1, 1.73), 0.004, TARMAC,
+              shader=tarmac)
     body(model)
     signs(model)
     portal(model)

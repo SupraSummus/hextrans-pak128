@@ -33,12 +33,12 @@ from tools.threed.laid import boards, bricks, stones
 from tools.threed.lattice import girder, lattice, square
 from tools.threed.plot import PLOT, edges, paved, plate
 from tools.threed.props import (
-    TYRE, along, chamfered, lifted, motorcar, pile, rect, ring_solid, terrain,
-    wheel)
+    TYRE, along, chamfered, lifted, motorcar, pile, ring_solid, terrain, wheel)
 from tools.threed.render import Model, render
 from tools.threed.shaders import everywhere
 from tools.threed.solids import (
-    Frame, add_block, add_face, add_frustum, add_prism, add_spheroid, limb)
+    Frame, add_block, add_face, add_frustum, add_level, add_prism,
+    add_spheroid, limb, rect)
 from tools.threed.special_colours import shade
 from tools.threed.square_diff import View
 from tools.threed.textures import cloud, mesh, sheeting, yard
@@ -79,12 +79,10 @@ def pit(model, fr: Frame, hole, depth, wall, kerb, floor, margin):
     `floor`, the ground out to the edge of the plot `margin`."""
     s0, s1, p0, p1 = hole
     q = PLOT
-    add_face(model, [fr.world(s, p, -depth) for s, p in rect(*hole)], EARTH,
-             outward=fr.world(0, 0, -9), shader=floor)
+    add_level(model, fr, rect(*hole), -depth, EARTH, shader=floor)
     for r in ((-q, s0, -q, q), (s1, q, -q, q), (s0, s1, -q, p0),
               (s0, s1, p1, q)):
-        add_face(model, [fr.world(s, p, 0.003) for s, p in rect(*r)], EARTH,
-                 outward=fr.world(0, 0, -9), shader=margin)
+        add_level(model, fr, rect(*r), 0.003, EARTH, shader=margin)
     # Only the two far walls are seen, from inside.
     for a, b in (((s0, p0), (s0, p1)), ((s0, p1), (s1, p1))):
         add_face(model, [fr.world(*a, -depth), fr.world(*b, -depth),
@@ -271,17 +269,15 @@ def yard_site(model, fr: Frame):
         (0.24, -0.16), (0.16, -0.3), (-0.02, -0.12))]
     r = 0.5
     paved(model, fr, COBBLE, to_hex=True, laid=stones)
-    add_face(model, [fr.world(s, p, 0.005) for s, p in
-                     rect(-0.46, r, -r, 0.46)], EARTH,
-             outward=fr.world(0, 0, -9),
-             shader=rubble(fr, CLAY, discs=[
-                 (-0.2, 0.16, 0.36, EARTH), (0.06, 0.14, 0.28, EARTH),
-                 (0.16, -0.18, 0.26, EARTH), (-0.06, -0.1, 0.24, EARTH),
-                 (0.28, -0.3, 0.14, DARK), *clods],
-                 zones=[(-0.46, -0.44, -r, 0.46, (30, 20, 12)),
-                        (-0.46, r, 0.44, 0.46, (60, 40, 24)),
-                        (-0.46, r, -r, 0.012 - r, (30, 26, 16)),
-                        (r - 0.012, r, -r, 0.46, (30, 26, 16))]))
+    add_level(model, fr, rect(-0.46, r, -r, 0.46), 0.005, EARTH,
+              shader=rubble(fr, CLAY, discs=[
+                  (-0.2, 0.16, 0.36, EARTH), (0.06, 0.14, 0.28, EARTH),
+                  (0.16, -0.18, 0.26, EARTH), (-0.06, -0.1, 0.24, EARTH),
+                  (0.28, -0.3, 0.14, DARK), *clods], zones=[
+                      (-0.46, -0.44, -r, 0.46, (30, 20, 12)),
+                      (-0.46, r, 0.44, 0.46, (60, 40, 24)),
+                      (-0.46, r, -r, 0.012 - r, (30, 26, 16)),
+                      (r - 0.012, r, -r, 0.46, (30, 26, 16))]))
     wall = bricks(fr, BRICK)
     fence(model, fr, (-0.482, -r), (-0.482, 0.482), 0.125, BRICK, wall)
     fence(model, fr, (-0.482, 0.46), (0.5, 0.46), 0.125, BRICK, wall)
@@ -466,14 +462,11 @@ def works_site(model, fr: Frame):
     s0, s1, p0, p1, h = -0.35, 0.585, -0.375, 0.455, 0.185
     t = 0.022
     gate_s, gate_p = 0.35, -0.16
-    add_face(model, [fr.world(s, p, 0.005) for s, p in
-                     ((s0, p0), (gate_s, p0), (s1, gate_p), (s1, p1))], EARTH,
-             outward=fr.world(0, 0, -9), shader=rubble(fr, (124, 94, 80)))
-    add_face(model, [fr.world(s, p, 0.005) for s, p in
-                     ((s0, p0), (s1, p1), (s0, p1))], EARTH,
-             outward=fr.world(0, 0, -9),
-             shader=rubble(fr, (124, 94, 80), discs=[
-                 (0.02, 0.42, 0.05, CLAY), (0.0, 0.18, 0.05, CLAY)]))
+    add_level(model, fr, ((s0, p0), (gate_s, p0), (s1, gate_p), (s1, p1)),
+              0.005, EARTH, shader=rubble(fr, (124, 94, 80)))
+    add_level(model, fr, ((s0, p0), (s1, p1), (s0, p1)), 0.005, EARTH,
+              shader=rubble(fr, (124, 94, 80), discs=[
+                  (0.02, 0.42, 0.05, CLAY), (0.0, 0.18, 0.05, CLAY)]))
     red = (222, 100, 74)
     wall = boards(fr, red)
     fence(model, fr, (s0, p0), (s0, p1), h, red, wall, t=t)

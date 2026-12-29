@@ -22,14 +22,14 @@ from tools.threed.plot import (
     box, edges, gateway, guard, lathe, on_wall, plate, railing, sashes,
     wall_sign)
 from tools.threed.props import (
-    PANE, along, fir, lying_tank, motorcar, pile, plot_of, rect, street_lamp,
+    PANE, along, fir, lying_tank, motorcar, pile, plot_of, street_lamp,
     walls_of, wheels)
 from tools.threed.render import METAL, Model
 from tools.threed.shaders import everywhere, pixel_noise
 from tools.threed.sites import Site, main
 from tools.threed.solids import (
     add_block, add_face, add_frustum, add_post, add_prism, add_solid,
-    add_spheroid, limb)
+    add_spheroid, limb, rect)
 from tools.threed.special_colours import LAMP_YELLOW, shade
 from tools.threed.textures import (
     cloud, curtain, foliage, glazing, render_coat, seams, streaked, weathered,

@@ -18,8 +18,8 @@ from tools.threed.building_kit import vault
 from tools.threed.laid import gravel
 from tools.threed.panes import SomeLit
 from tools.threed.plot import box, edges, on_wall, plate, slab
-from tools.threed.props import rect
-from tools.threed.solids import Frame, add_block, add_face, add_roof
+from tools.threed.solids import (
+    Frame, add_block, add_face, add_level, add_roof, rect)
 from tools.threed.special_colours import WINDOW
 from tools.threed.textures import seams, sheeting, tin, weathered
 
@@ -190,9 +190,8 @@ def hangar_1950(model, fr: Frame):
         add_block(model, fr, q[0] - e, q[1] + e, q[2] - e, q[3] + e, low, top,
                   BLACK, side_shader=paint, top_shader=paint)
     grey = (124, 120, 144)
-    add_face(model, [fr.world(s, p, low + 0.03) for s, p in
-                     rect(-H, H, -H, H)], grey, outward=fr.world(0, 0, 0),
-             shader=gravel(fr, grey))
+    add_level(model, fr, rect(-H, H, -H, H), low + 0.03, grey,
+              shader=gravel(fr, grey))
     for name, at in zip(SIDES, (H, -H)):
         windows(model, fr, name, at, (-0.4, -0.11, 0.18, 0.46), 0.175, 0.39,
                 0.495, (62, 62, 66), SOME, rim=0.012)
