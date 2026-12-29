@@ -54,7 +54,8 @@ from .solids import Frame, add_block
 from .special_colours import (
     GREYS, LAMP_YELLOW, SPECIAL, WINDOW, WINDOW_BLUE, WINDOW_GREY,
     WINDOW_LILAC)
-from .textures import clipped, flowers, sheeting, stalks, water, yard
+from .textures import (
+    clipped, flowers, sheeting, stalks, thawed, water, yard)
 from .trees import (
     FAN, SKIRTS, cypress, forked, thuja, tree)
 
@@ -156,6 +157,11 @@ def frozen(fr: Frame, colour):
     return shader
 
 
+def ploughed(fr: Frame, colour):
+    """Earth that no snow stays on."""
+    return thawed(yard(fr, colour), lambda wx, *_: np.ones(len(wx)))
+
+
 cobbled = "cobbles", cobbles, True
 paved = "asphalt", yard, True
 grassy = "grass", partial(yard, grain=0.35), False
@@ -164,7 +170,8 @@ GROUND = {          # its paint, how it looks, and whether it is paving
     "cobbles": cobbled, "path": cobbled, "asphalt": paved, "yard": paved,
     "slabs": ("slabs", yard, True), "grass": grassy, "lawn": grassy,
     "flowerbed": ("flowerbed", flowery, False),
-    "earth": bare, "field": bare, "bed": bare, "sand": ("sand", yard, False),
+    "earth": bare, "field": ("earth", ploughed, False), "bed": bare,
+    "sand": ("sand", yard, False),
     "pool": ("water", frozen, False)}
 # How the flat top of a body looks.
 DECKS = {"gravel": gravel, "flags": flags, "smooth": smooth,
@@ -505,7 +512,7 @@ def feet(k):
 def built(model, fr: Frame, snow=False, *, facing="front", ground=None,
           paints={}, **parts) -> None:
     """All `parts` of a building on the plot of `fr`, its front on the side
-    it is `facing`, the "front" at `+s`; some are not there under `snow`."""
+    it is `facing`, the "front" at `+s`.  Under `snow` a crop is stubble."""
     u = [fr.u, fr.v, (-fr.u[0], -fr.u[1]), (-fr.v[0], -fr.v[1])]
     plot = Plot(model, Frame(u[SIDES.index(facing)], fr.origin), paints, parts)
     some = [(k.get("kind", stem(name, KINDS)), words(one))
@@ -516,5 +523,6 @@ def built(model, fr: Frame, snow=False, *, facing="front", ground=None,
         area(plot, ground, closed=False)
     # What lies on the ground, then what stands on it.
     for kind, k in sorted(some, key=lambda part: part[0] not in GROUND):
-        if not (snow and kind == "crop"):
-            KINDS.get(kind, bodies)(plot, kind, **k)
+        if snow and kind == "crop":
+            kind = "stubble"
+        KINDS.get(kind, bodies)(plot, kind, **k)

@@ -1,9 +1,9 @@
 [RES_07_01]
 like = "RES_05_01"
 car = false
-field = {at = [22, 7]}
-field_right = {at = [17, 7], wide = 24, deep = 16}
-field_middle = {at = [-6, 12.5], wide = 38, deep = 31}
+earth = {at = [22, 7]}
+earth_right = {at = [17, 7], wide = 24, deep = 16}
+earth_middle = {at = [-6, 12.5], wide = 38, deep = 31}
 bush = {at = [22.5, -6.5], high = 38, wide = 44, paint = "hedge"}
 
 [RES_07_01.paints]
@@ -57,7 +57,7 @@ stripe = {paint = "pale_grey", low = 0, high = 3}
 ground = "grass"
 dish = {at = [-26, 23], wide = 6}
 drum = {round = true, at = [16.5, 17], wide = 20, high = 1, paint = "asphalt", deck = "pale_grey", laid = "pool"}
-field = {at = [24, 4], wide = 10, deep = 11, paint = "olive"}
+earth = {at = [24, 4], wide = 10, deep = 11, paint = "olive"}
 bush = {at = [-6.5, 24.5], high = 42, wide = 13, paint = "hedge"}
 bush_back = {at = [29.5, -11.5], high = 28, wide = 14, paint = "spruce"}
 tree = {at = [14.5, 29.5], high = 39, wide = 14, paint = "birch"}
