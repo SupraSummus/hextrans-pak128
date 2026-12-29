@@ -24,7 +24,7 @@ from .parts import OWNER, Z, platform
 EARTH = (112, 108, 106)
 STONE, SKIRT = (178, 174, 172), (156, 150, 148)
 RIM, PALE, TILE = (250, 250, 250), (218, 218, 218), (232, 226, 216)
-DARK = (74, 74, 74)
+DARK, SCREEN = (74, 74, 74), (168, 206, 255)
 RAISED = 0.1, 0.018              # the far and the near platform
 LILAC, YELLOW = WINDOW_LILAC, LAMP_YELLOW
 # Under the vault the lamps light all sides alike, in the cut half less.
@@ -75,7 +75,7 @@ def screen(model, fr: Frame, reach: Reach):
     """The glass along the edge of the platform, with its posts."""
     s = reach.edge - 0.035
     p0, p1 = reach.end(0, s), reach.end(1, s)
-    pane = np.array(OWNER[7], float)
+    pane = np.array(SCREEN, float)
 
     def shader(wx, wy, sx, sy, wz):
         p = fr.local(wx, wy)[1]
@@ -83,7 +83,7 @@ def screen(model, fr: Frame, reach: Reach):
         return np.repeat(pane[None], len(wx), 0), keep | (p / 0.31 % 1 < 0.05)
     add_face(model, [fr.world(s, p, z) for p, z in
                      ((p0, Z), (p1, Z), (p1, 0.15), (p0, 0.15))],
-             OWNER[7], outward=fr.world(-1, 0, 0) if fr.u[1] < 0
+             SCREEN, outward=fr.world(-1, 0, 0) if fr.u[1] < 0
              else fr.world(1, 0, 0), shader=shader, material=LIT)
 
 
