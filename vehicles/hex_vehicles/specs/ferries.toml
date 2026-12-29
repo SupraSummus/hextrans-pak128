@@ -107,7 +107,9 @@ boats = {on = "house", at = [-30, -21, -12, -3], apart = 12, long = 6, broad = 2
 funnels = {on = "house_top", at = [3.5, 19.5], high = 8, long = 5}
 hatches = {on = "house_top", n = 3, from = -34, to = -2, long = 7, broad = 4, high = 0.8, paint = "vents"}
 hatches_deck = {at = [-52, 44], long = 7, broad = 7, high = 1}
-masts = {at = [-36, 36], high = 23, long = 1.6, arms = [[19, 5]], arm = "arm", bands = [[14, 23]], band = "arm"}
+masts = {at = [-36, 36], high = 23, long = 1.6}
+masts_arm = {at = [-36, 36], low = 14, high = 9, long = 1.8}
+boxes_arm = {at = [-36, 36], low = 19, high = 0.8, long = 0.8, broad = 5}
 lines = {at = [-36, 36], points = [[-4, 6], [0, 18]], paint = "masts", apart = 6}
 boxes = {at = [55], long = 4, broad = 6}
 
@@ -166,7 +168,9 @@ house_bridge = {on = "house", from = 5, to = 14, wide = 9, deck = "deck"}
 funnels = {on = "house", at = [1], long = 6, high = 13}
 hatches = {at = [-21, 30], long = 10}
 hatches_house = {on = "house", at = [-6], long = 9}
-masts = {at = [-29, -6, 38], high = 33, long = 1.4, arms = [[8, 30], [25, 30]], arm = "arm", stout = 2.4}
+masts = {at = [-29, -6, 38], high = 33, long = 1.4}
+boxes_arm = {at = [-29, -6, 38], low = 8, high = 2.4, long = 2.4, broad = 30}
+boxes_arm_top = {like = "boxes_arm", low = 25}
 lines = {at = [-29, -6, 38], points = [[-9, 22], [0, 14]]}
 
 [Veveri_ship_128set]
