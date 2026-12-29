@@ -74,9 +74,9 @@ globes = {kind = "globes", at = [7, 23], long = 16, wide = 13, low = 4, high = 1
 like = "Goods_trailer_0"
 wide = 11
 shift = -9
-paints = {floor = [128, 128, 128], red = "blue 2", iron = "blue 2", stake = "blue 2"}
+paints = {floor = [128, 128, 128], red = "blue 2", iron = "blue 2", stake = [12, 12, 12]}
 box = {high = 4.6, paint = "floor", roof = false, stripe = false, screen = false, screen_gap = false}
-stakes = {kind = "posts", at = [3.5, 9.5, 20.5, 27.5], apart = 11, low = 4, high = 9.6, paint = "stake"}
+stakes = {kind = "posts", at = [3.5, 27.5], apart = 11, low = 4, high = 9.6, paint = "stake"}
 load = {kind = "logs", of = "holz", from = -2, to = 33, wide = 10, across = 3, rows = 2, low = 4.6}
 load_boards = {kind = "stack", of = "bretter", from = 5, to = 25, wide = 10, low = 4.6, high = 10.6}
 
@@ -96,7 +96,7 @@ frame = {wide = 8, low = 2, high = 6, paint = "iron", lamps = {low = 2, apart = 
 guards = {from = -2, to = 4, wide = 11.6, low = 3, high = 4.6, paint = "yellow"}
 guards_front = {from = 12, to = 18, wide = 11.6, low = 3, high = 4.6, paint = "yellow"}
 bar = {kind = "beam", from = 21, to = 27, apart = [6, 1], low = 4, high = 5.6, paint = "iron"}
-tank = {kind = "tank", low = 5.6, high = 16, round = 0.9, stripe = {paint = "belly", high = 7.4}, hood = {paint = "crown", share = 0.7}, ribs = {at = [-6], wide = 1, paint = "rim"}, vents = {at = [-1.5, 14.5], long = 3, wide = 4, high = 0.4, paint = "tank"}}
+tank = {kind = "tank", low = 5.6, high = 16, round = 0.9, stripe = {paint = "belly", high = 7.4}, hood = {paint = "crown", share = 0.7}, ribs = {at = [-6], wide = 1, paint = "rim"}, vents = {at = [-1.5, 14.5], long = 3, wide = 4, high = 0.4, paint = "tank"}, stripe_pipe = {side = "right", low = 14.4, high = 15.2, paint = "rim"}}
 
 [Fluid_trailer_1]
 like = "Fluid_trailer_0"
