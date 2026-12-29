@@ -174,10 +174,11 @@ BARS = ("KWWWK",
 BOARD_HALF_W = 5 * PIXEL_W / 2
 
 
-def board(m: Model, fr: Frame, s: float, p: float, z: float, rows) -> None:
+def board(m: Model, fr: Frame, s: float, p: float, z: float, rows,
+          white=(255, 255, 255), red=(255, 60, 40)) -> None:
     """Black board centred on `(p, z)`, with the mark `rows` on it."""
     picture(m, fr, s, p, z, rows, {
-        "K": BOARD_RGB, "W": (255, 255, 255), "R": (255, 60, 40)}, BOARD_RGB)
+        "K": BOARD_RGB, "W": white, "R": red}, BOARD_RGB)
 
 
 # --- Bake ---------------------------------------------------------------------

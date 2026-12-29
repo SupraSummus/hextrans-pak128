@@ -181,9 +181,9 @@ def mast(m: Model, fr: Frame, top: float) -> None:
                   LADDER_RGB)
 
 
-def mast_board(m: Model, fr: Frame, rows) -> None:
+def mast_board(m: Model, fr: Frame, rows, **paints) -> None:
     """The board of a signal, held out before its mast."""
-    board(m, fr, MAST_HALF_W + 0.028, 0.0, BOARD_Z, rows)
+    board(m, fr, MAST_HALF_W + 0.028, 0.0, BOARD_Z, rows, **paints)
 
 
 def lever_frame(m: Model, fr: Frame, clear: bool) -> None:
