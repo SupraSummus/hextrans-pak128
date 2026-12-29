@@ -49,20 +49,21 @@ paints = ["pale_lilac", "teal", "dark_rust"]
 
 [COM_06_03]
 ground = "cobbles"
-wing = {at = [-11, 26], wide = 8, deep = 8, high = 11, deck = "roof", windows = {front = 1, wide = 5, low = 2, high = 8, paint = "teal", rim = "white"}}
-house = {like = "wing", at = [11.5, 26], paint = "ochre"}
+wing = {at = [-11, 27.5], wide = 8, deep = 8, high = 11, deck = "roof", windows = {front = 1, wide = 5, low = 2, high = 8, paint = "teal", rim = "white"}}
+house = {like = "wing", at = [11.5, 27.5], paint = "ochre"}
 step = {at = [0.5, -21], wide = 23, deep = 18, high = 7, paint = "slate"}
 panel = {at = [0.5, -11.8], wide = 23, foot = 1, high = 5, paint = "navy"}
 panel_back = {at = [0.5, -30], wide = 23, high = 17, paint = "olive"}
 panel_sides = {at = [12, -21], deep = 18, high = 12, paint = "olive"}
 panel_left = {at = [-29, -4], deep = 17, foot = 1, high = 9, paint = "teal", thick = "thin"}
-panel_right = {at = [30.2, 3], deep = 17, high = 6, paint = "graffiti", thick = "thin"}
+panel_right = {at = [30.2, 5], deep = 17, high = 6, paint = "graffiti", thick = "thin"}
 lawn = {paint = "green"}
 wall = {high = 8, wide = 60, deep = 60, paint = [222, 218, 214]}
 crowd = {at = [1.5, 3], wide = 32, deep = 24, n = 28}
 crowd_back = {at = [0, -20], foot = 7, wide = 18, deep = 8, n = 5}
 wings = {kind = "panel", at = [[-13, -14], [14, -11]], deep = 5, high = 11, paint = "dark_navy", thick = "stout"}
 poles = {kind = "post", at = [[-10, -15], [12, -15]], foot = 7, high = 11, paint = "dark_olive"}
+bills = {kind = "panel", at = [[-28.8, -22], [-28.8, 15]], deep = 13, high = 6, paint = "graffiti", thick = "thin"}
 poster = {kind = "panel", at = [-28.6, -1], deep = 6, foot = 3, high = 5, paint = "roof", thick = "thin"}
 panel_front = {at = [24, 30.2], wide = 12, high = 6, paint = "sky", thick = "thin"}
 
@@ -76,9 +77,9 @@ olive = [150, 130, 112]
 dark_navy = [55, 70, 95]
 green = [80, 110, 45]
 yellow = [250, 245, 30]
-dark_olive = [120, 205, 20]
+dark_olive = [35, 140, 20]
 teal = [20, 85, 75]
-graffiti = [125, 115, 135]
+graffiti = [150, 140, 150]
 sky = [140, 165, 190]
 
 [COM_06_03.awning]
@@ -87,6 +88,7 @@ foot = 17
 rise = 4
 wide = 27
 deep = 14
+chequer = true
 paints = ["yellow", "dark_olive"]
 
 [COM_06_04]

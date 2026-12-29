@@ -406,11 +406,12 @@ def mesh(colour, *, step=2):
     return shader
 
 
-def chequered(fr: Frame, one, other, *, pitch=0.03):
-    """Squares of two colours by turns."""
+def chequered(fr: Frame, one, other, *, pitch=0.03, upright=True):
+    """Squares of two colours by turns, on what stands `upright` too; on a
+    slope they are counted on the plan alone."""
     def shader(wx, wy, sx, sy, wz):
         s, p = fr.local(wx, wy)
-        k = sum(np.floor(q / pitch) for q in (s, p, wz)) % 2 == 0
+        k = sum(np.floor(q / pitch) for q in (s, p, wz)[:3 if upright else 2]) % 2 == 0
         return everywhere(np.where(k[:, None], one, other).astype(float))
     return shader
 
