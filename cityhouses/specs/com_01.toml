@@ -380,7 +380,6 @@ high = 7
 paint = "sky"
 
 [COM_01_23]
-lit = 1
 ground = "cobbles"
 panel_right = {at = [26, 6], deep = 38, foot = 76, high = 26, paint = "black"}
 panel_white = {at = [27, 6], deep = 36, foot = 77, high = 24, paint = "white", thick = "stout"}
@@ -430,7 +429,7 @@ at = [32, 16]
 low = 21
 wide = 24
 high = 8
-paint = "white"
+paint = "lamp_white"
 board = "navy"
 
 [COM_01_23.sign_sanyo]
@@ -440,7 +439,7 @@ at = [32, -10]
 low = 21
 wide = 26
 high = 8
-paint = "white"
+paint = "lamp_white"
 board = "teal"
 
 [COM_01_23.billboard]
@@ -461,9 +460,10 @@ storeys = 6
 storey = 11.5
 plinth = 5
 high = 76
-paint = "glass"
+paint = "cream"
 deck = [190, 185, 176]
-ledge = {paint = "cream", low = 8, high = 3, out = 0.1, floors = [1, 2, 3, 4]}
+windows_panes = {faces = [15.5], sides = [27.5], wide = 60, low = -0.5, high = 8, panes = 12, floors = "upper"}
+windows_shop = {faces = [15.5], sides = [27.5], wide = 60, low = -4, high = 14, floors = "ground", lit = 1}
 windows.faces = [12]
 windows.sides = [20, 44]
 windows.wide = 8
@@ -841,6 +841,7 @@ paint = "green"
 deck = "roof"
 stripe = {paint = "wall", low = 0, high = 14}
 corners = {wide = 1, paint = "brass"}
+bulbs = {all = [2, 51], low = 2, high = 13, paint = "lamp_green"}
 windows = {front = 1, wide = 20, low = 14, high = 32, paint = "dark", rim = "brass", panes = 6}
 
 [COM_01_60.upper]
@@ -862,6 +863,7 @@ windows.high = 7
 windows.paint = "dark"
 windows.rim = "brass"
 windows.panes = 2
+bulbs = {all = [3, 37], low = 0, high = 14, paint = "lamp_green"}
 windows_narrow = {all = [3, 37], low = -10, high = 2, paint = "pale"}
 
 [COM_01_60.tower]
@@ -872,6 +874,8 @@ foot = 119
 high = 116
 windows = {faces = 3, sides = 2, low = 3, high = 111, paint = "pale"}
 pilasters = {all = [2, 36], sides = [1.5, 11.5], wide = 2, paint = "mint"}
+bulbs = {all = [2, 36], sides = [1.5, 11.5], faces = [6, 19, 32], low = 2, high = 115, paint = "lamp_green"}
+bulbs_gable = {front = [15, 23], low = 118, high = 136, apart = 1, paint = "lamp_green"}
 roof = {along = "deep", high = 28, eaves = 0}
 
 [COM_01_60.crystal]

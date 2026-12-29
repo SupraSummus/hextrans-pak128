@@ -962,6 +962,21 @@ def pilasters(body: Body, *, wide, paint, **sides):
         body.colour(paint)))
 
 
+def bulbs(body: Body, *, paint, wide=1, low, high=None, apart=3, floors=None,
+          **sides):
+    """Small lamps `apart` over a field `wide`, from `low` to `high`: a string
+    of them up an edge, or along the eaves if the field is wide.  Several
+    paints take turns along it."""
+    paints = paint if isinstance(paint, list) else [paint]
+    places = np.arange(0, wide, apart) - (wide - 1) // apart * apart / 2
+    lows = [f + z for f in body.heights(floors)
+            for z in np.arange(low, high or low + 1, apart)]
+    for k, one in enumerate(map(body.colour, paints)):
+        body.look.windows.append(Windows(
+            {side: [u + v for u in at for v in places[k::len(paints)]]
+             for side, at in body.rows(sides).items()}, lows, 1, 1, one))
+
+
 def corners(body: Body, *, wide, paint):
     """Of another paint, so `wide`."""
     body.look.corners = wide, body.colour(paint)
@@ -1163,7 +1178,7 @@ FITTINGS = {
     "ledge": ledge, "timber": timber, "brick": brick, "stones": stones,
     "stain": stain, "blotches": blotches, "balconies": balconies,
     "flowers": flower_boxes, "rail": rail, "parapet": parapet, "gable": gable,
-    "corners": corners, "pilasters": pilasters, "roof": roof,
+    "corners": corners, "pilasters": pilasters, "bulbs": bulbs, "roof": roof,
     "chimney": on_roof, "vents": on_roof, "hut": on_roof, "bars": bars}
 
 
