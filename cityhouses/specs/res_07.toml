@@ -44,14 +44,13 @@ roof = {kind = "hip", gables = ["front"], high = 4, laid = "shingles"}
 stripe = {paint = "pale_grey", low = 0, high = 3}
 
 [RES_07_02.house]
+like = "wing"
 at = [8.5, 3]
 wide = 39
 deep = 18
-high = 20
-windows = {faces = [30], sides = 1, wide = 6, low = 8, high = 16, rim = "rim", curtain = "white"}
+windows = {faces = [30], sides = 1, low = 8, high = 16}
 windows_front = {front = 1, low = 3, high = 17, paint = "moss"}
-roof = {kind = "hip", gables = ["right"], high = 4, laid = "shingles"}
-stripe = {paint = "pale_grey", low = 0, high = 3}
+roof = {gables = ["right"]}
 
 [RES_07_03]
 lit = 0.6

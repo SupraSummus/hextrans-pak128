@@ -488,13 +488,13 @@ high = 15
 roof = {kind = "shed", side = "front", high = 7, laid = "tiles"}
 
 [RES_05_16.annex_front]
+like = "annex_porch"
 at = "front left"
 wide = 18
 deep = 24
 high = 15
-paint = "olive"
-roof = {along = "deep", high = 6, laid = "tiles", eaves = 0.5}
-windows = {front = [7, 10.5], paint = "lilac", wide = 2.5, low = 4, high = 11}
+roof = {high = 6}
+windows = {front = [7, 10.5], wide = 2.5, high = 11}
 
 [RES_05_16.annex_porch]
 at = "front"

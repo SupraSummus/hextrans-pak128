@@ -388,7 +388,7 @@ windows.left = 4
 windows.low = 3
 windows.high = 10
 windows.reveal = "green"
-windows_right = {right = [16], wide = 28, low = 0, high = 12, paint = "sky", rim = "cream", panes = 4, posts = "sky_dark", floors = "upper"}
+windows_right = {like = "windows_right_narrow", right = [16], wide = 28, panes = 4}
 windows_shop = {right = 1, wide = 47, low = 0, high = 12, paint = "sky", rim = "dark", panes = 6, posts = "slabs", floors = "ground", goods = ["ochre", "brown", "cream"]}
 door = {right = [22], wide = 5, high = 12, paint = "red", rim = "dark"}
 stripe = {low = -5, high = -1, paint = "dark", floors = "ground"}

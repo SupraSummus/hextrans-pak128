@@ -232,24 +232,19 @@ glass = [80, 82, 88]
 bars = [165, 165, 160]
 
 [COM_01_18.wing]
-at = [-1, -2]
+like = "house"
 wide = 58
-deep = 60
 high = 20
 windows.right = [8, 20, 31, 42, 54]
-windows.panes = [2, 4]
-windows.posts = "bars"
 windows.left = [6, 18, 29, 40, 52]
 windows.faces = [8, 52]
 windows.wide = 5
 windows.low = 5
 windows.high = 14
-windows.rim = "brick"
 windows.arch = true
-brick = {paint = "brick", share = 0.08}
-roof = {along = "deep", slope = [[14, 12]], laid = "sheets", trim = "trim"}
-stripe = {paint = "trim", low = 19, high = 21}
-corners = {wide = 3, paint = "brick"}
+roof = {slope = [[14, 12]], eaves = false}
+stripe = {low = 19, high = 21}
+windows_attic = false
 
 [COM_01_18.house]
 at = [-1, -2]
@@ -648,8 +643,8 @@ parapet = {paint = "rim", high = 3}
 
 [COM_01_35]
 lit = 1
-ground = "cobbles"
 flue = {at = [[-6, 19], [-6, -6], [15, 7]], wide = 3, high = 4, paint = "silver", on = "house"}
+ground = "cobbles"
 mast = {kind = "post", at = [2, 11], high = 28, paint = "silver", on = "house"}
 
 [COM_01_35.paints]
@@ -666,7 +661,6 @@ deep = 44
 storeys = 9
 storey = 14.2
 plinth = 7
-deck = "rim"
 windows = {all = 5, wide = 5, low = 2, high = 9, paint = "brown", floors = "upper"}
 windows_lit.faces = [13, 38]
 windows_lit.right = [22]
@@ -684,6 +678,7 @@ windows_low.panes = 1
 windows_low.posts = "wall"
 windows_low.floors = "ground"
 door = {front = [21], wide = 5, high = 9, paint = "brown"}
+deck = "rim"
 parapet = {paint = "rim", high = 3}
 
 [COM_01_36]

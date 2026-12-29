@@ -619,19 +619,15 @@ paint = "orange"
 thick = "stout"
 
 [IND_06_17.wing]
+like = "house"
 at = [-20, 0]
 wide = 24
 deep = 62
-high = 32
 windows.right = [21, 26, 45, 50, 56]
 windows.left = 5
-windows.wide = 3
-windows.low = 19
-windows.high = 26
-windows.rim = "brown"
 door = {right = [23, 47], left = [30], high = 13, paint = "iron"}
-roof = {kind = "hip", high = 12, eaves = 2}
-stain = {by = 0.5}
+windows.front = false
+windows.back = false
 
 [IND_06_17.house]
 at = [-11, -20]

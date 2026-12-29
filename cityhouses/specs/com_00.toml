@@ -275,14 +275,9 @@ glass = "lilac"
 earth = [72, 60, 45]
 
 [COM_00_08.sign]
+like = "sign_right"
 side = "front"
-text = "MOTEL"
 at = [-4, 20.8]
-low = 28
-wide = 21
-high = 6
-paint = "red"
-board = "yellow"
 
 [COM_00_08.sign_right]
 side = "right"
@@ -565,17 +560,13 @@ roof = {kind = "hip", high = 9, eaves = 2, laid = "tiles"}
 windows_court = {right = [28], wide = 9, low = 17, high = 26, panes = 3, rim = "white"}
 
 [COM_00_13.wing]
+like = "wing_back"
 at = [-14, 21]
-wide = 35
 deep = 15
-high = 31
-stripe = {low = 0, high = 14, paint = "ochre"}
-windows = {front = [16, 28.5], right = [8], wide = 9, low = 17, high = 26, panes = 3, rim = "white"}
+windows = {front = [16, 28.5], right = [8], back = false}
 windows_low = {front = [4.5, 15.5, 27.5], wide = 4, low = 5, high = 10, rim = "white"}
 door = {right = [8], wide = 8, paint = "soot", panes = 3, posts = "glass"}
-roof = {kind = "hip", gables = ["right"], high = 9, eaves = 2, laid = "tiles"}
 windows_small = {front = [4.5], wide = 4, low = 19, high = 25, rim = "white"}
-timber = {paint = "beam", low = 31, apart = 4, rows = 3.5}
 
 [COM_00_13.wing_back]
 at = [-14, -20]

@@ -42,19 +42,9 @@ windows = {right = [18, 23]}
 on = "terrace_third"
 
 [RES_09_47]
-like = "RES_05_56"
-paints = {wall = [160, 160, 165], pale_grey = [175, 125, 105]}
-house = {at = [-18, -8], storeys = 7, balconies = {paint = "wall", apart = false}}
-tower = {at = [18, 8], balconies = {paint = "rail", apart = 2}}
-aerial = {at = [-25.5, 7]}
-aerial_back = {at = [23.5, -9]}
-step = {at = [-18, 14]}
+like = "RES_09_38"
+house = {storeys = 7}
 
 [RES_09_56]
-like = "RES_05_56"
-paints = {wall = [160, 160, 165], pale_grey = [175, 125, 105]}
-house = {at = [-18, -8], balconies = {paint = "wall", apart = false}}
-tower = {at = [18, 8], balconies = {paint = "rail", apart = 2}}
-aerial = {at = [-25.5, 7]}
-aerial_back = {at = [23.5, -9]}
-step = {at = [-18, 14]}
+like = "RES_09_38"
+house = {storeys = 9}

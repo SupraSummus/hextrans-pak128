@@ -414,54 +414,34 @@ paint = [95, 72, 52]
 on = "house"
 
 [RES_08_36]
-ground = "cobbles"
+like = "RES_08_34"
+flue = false
 
 [RES_08_36.paints]
 wall = [145, 125, 110]
-slate = [80, 95, 95]
-frame = [95, 60, 45]
 dark_slate = [110, 100, 85]
-dark_black = [45, 40, 40]
 pale_grey = [185, 185, 178]
-glass = [130, 80, 50]
+roof = false
+pale = false
 
 [RES_08_36.house]
-wide = 60
-storeys = 6
-storey = 17.5
-plinth = 2
-windows = {all = [20, 36], low = 0, high = 86, floors = [1], reveal = "black"}
+windows = {all = [20, 36], wide = false}
 windows_upper.all = [4, 14, 28, 43, 53]
-windows_upper.low = 2
-windows_upper.high = 13
-windows_upper.paint = "slate"
-windows_upper.rim = "slabs"
-windows_upper.floors = "upper"
-door = {all = [7, 19, 31, 43], paint = "slate", wide = 8, high = 13, rim = "frame", panes = 2}
-door_slate = {all = [2, 54], paint = "slate", wide = 4, high = 14}
 deck = "dark_slate"
-stripe = {paint = "asphalt", low = -2, high = 17, floors = "ground"}
-ledge = {paint = "slabs", out = 2, low = 16, high = 3, floors = "ground"}
-corners = {wide = 3, paint = "glass"}
-balconies = {all = [8], wide = 17, high = 6, out = 2, paint = "dark_black", floors = "upper"}
-balconies_upper = {all = 1, wide = 10, high = 6, out = 2, paint = "dark_black", floors = "upper"}
+stripe = {paint = "asphalt"}
+balconies = {all = [8], wide = 17}
+balconies_upper = {all = 1, wide = 10}
 balconies_black.all = [48]
 balconies_black.wide = 20
-balconies_black.high = 6
-balconies_black.out = 2
-balconies_black.paint = "dark_black"
-balconies_black.floors = "upper"
 rail = {paint = "pale_grey"}
+parapet = false
 
 [RES_08_36.block]
-at = [
-    "back left", [-10, -29], [10, -29], "back right", "front left", [-10, 29], [10, 29],
-    "front right", [29, -10], [29, 10], [-29, -10], [-29, 10],
-]
+at = ["back left", [-10, -29], [10, -29], "back right", "front left", [-10, 29], [10, 29], "front right", [29, -10], [29, 10], [-29, -10], [-29, 10]]
 wide = 4
 high = 9
 paint = "pale_grey"
-on = "house"
+deep = false
 
 [RES_08_36.hut]
 kind = "block"

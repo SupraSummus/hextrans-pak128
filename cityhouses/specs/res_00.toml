@@ -647,22 +647,16 @@ grass = [120, 155, 80]
 glass = [170, 190, 190]
 
 [RES_00_22.house]
+windows_attic.like = "windows_square"
 at = [-5.5, -1]
 wide = 51
 deep = 34
 high = 43
 windows = {front = [13], wide = 11, low = 25, high = 36, rim = "pale_silver", panes = 3}
-windows_attic.front = [32]
-windows_attic.hood = "pale_silver"
 windows_attic.sill = "pale_silver"
-windows_attic.right = [16, 28]
-windows_attic.back = [9, 24]
-windows_attic.left = 2
 windows_attic.wide = 7
 windows_attic.low = 26
 windows_attic.high = 37
-windows_attic.rim = "pale_silver"
-windows_attic.panes = 2
 windows_square.front = [32]
 windows_square.hood = "pale_silver"
 windows_square.right = [16, 28]
@@ -680,6 +674,7 @@ stripe_brown = {paint = "brown", low = 0, high = 2}
 ledge = {paint = "pale_silver", low = 20}
 ledge_black = {paint = "dark_black", low = 42}
 courses = {paint = "pale_silver", low = 4, high = 18, apart = 4, thick = 2}
+windows_attic.paint = false
 
 [RES_00_22.head]
 at = [-19.5, 11]

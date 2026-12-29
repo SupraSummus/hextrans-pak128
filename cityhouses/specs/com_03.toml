@@ -26,17 +26,18 @@ stripe = {low = -8, high = 10, paint = "stone", floors = "ground"}
 roof = {along = "deep", high = 22, eaves = 2, laid = "tiles"}
 
 [COM_03_21.house]
+like = "wing"
 at = [15, -5]
 wide = 28
 deep = 51
 storeys = 4
 storey = 11.5
 plinth = 6
-timber = {paint = "timber", low = 17, apart = 6, rows = 11, brace = 3}
-windows = {faces = [5, 10, 18, 23], sides = 3, wide = 3, low = 3, high = 8}
-stripe = {low = -6, high = 11, paint = "stone", floors = "ground"}
+timber = {low = 17}
+windows = {faces = [5, 10, 18, 23]}
+stripe = {low = -6, high = 11}
 shop = {sides = ["front"], high = 14, paint = "iron"}
-roof = {along = "deep", high = 26, eaves = 2, laid = "tiles"}
+roof = {high = 26}
 chimney = {at = [-6, -4], wide = 4, high = 30, paint = "stone"}
 
 [COM_03_28]
