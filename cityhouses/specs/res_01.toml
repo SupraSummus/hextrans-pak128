@@ -600,7 +600,7 @@ blotches = {paint = "ivy", share = 0.45}
 like = "RES_01_30"
 thuja = {at = [[-27, -17.5], [-15.5, -22.5]], high = 43}
 tree = {at = [20, 18.5], high = 47, wide = 15, paint = "oak"}
-statue = {at = [[-22, 19], [18, -20]], high = 30}
+stone_table = {at = [[-22, 19], [18, -20]], high = 30}
 tree_front = false
 
 [RES_01_24]
@@ -790,7 +790,7 @@ stripe = {paint = "base", low = 0, high = 14, floors = "ground"}
 ledge = {paint = "ledge", out = 3, floors = "upper"}
 laid = "smooth"
 roof = {kind = "flat", eaves = 4, trim = "ledge"}
-balconies = {faces = 1, wide = 36, paint = "wall", floor = "wall", floors = "upper"}
+balconies = {faces = 1, wide = 36, paint = "wall", floor = "wall", floors = "upper", out = 4}
 flowers = {faces = 1, wide = 36, out = 4.5, low = 4, floors = "upper"}
 flowers_boxes = {sides = [9, 34], wide = 8, low = 2, high = 3, floors = "upper"}
 courses = {paint = [105, 65, 50], high = 14}
@@ -801,7 +801,7 @@ ground = "cobbles"
 flowerbed = {at = ["back left", "front left", "back right", "front right"], wide = 20, deep = 20, kerb = "slabs"}
 tree = {at = [20.5, -17.5], high = 51, paint = "willow"}
 tree_front = {at = [-19, 25], high = 49, paint = "oak"}
-statue = {at = [-1.5, -2.5], high = 44, facing = 45, paint = "cream", pose = "stone"}
+stone_table = {at = [-1.5, -2.5], high = 44, facing = 45, paint = "cream"}
 
 [RES_01_30.paints]
 cream = [225, 205, 185]

@@ -149,7 +149,7 @@ windows = {faces = [6, 38], wide = 6, low = 1, high = 9, floors = [0, 1]}
 windows_top = {faces = [24, 54], low = 0, high = 5, floors = "top"}
 door = {front = [50], paint = "dark_black", wide = 4, high = 12}
 roof = {high = 14}
-brick = {paint = "pale_grey"}
+brick = {paint = "pale_grey", share = 0.05}
 
 [RES_13_18]
 like = "RES_12_24"

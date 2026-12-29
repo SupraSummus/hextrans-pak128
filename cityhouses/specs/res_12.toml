@@ -230,7 +230,7 @@ windows_blind.paint = "wall"
 windows_blind.rim = "joint"
 windows_blind.floors = "ground"
 deck = "deck"
-brick = {paint = "joint", share = 0.1}
+brick = {paint = "joint"}
 parapet = {paint = "wall"}
 chimney = {at = [[9.5, -9], [9.5, -5]], wide = 2.5, high = 7, paint = "wall"}
 vents = {at = [[-5, -8], [-4, 7], [3, 7]], wide = 3.5, high = 0.6, paint = [125, 122, 118]}

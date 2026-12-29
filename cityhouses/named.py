@@ -25,7 +25,7 @@ def measured(spec: dict, fr: Frame, snow: bool = False) -> Model:
 
 def building(fr: Frame, snow, *, views, **spec) -> Model:
     model = Model()
-    built(model, fr, snow, **spec)
+    built(model, fr, **spec)
     return under_snow(model) if snow else model
 
 

@@ -19,7 +19,7 @@ from .props import (
 from .render import METAL, SUN_DIR
 from .shaders import everywhere, pixel_noise, plaster, speckle_shader
 from .sculpture import both, sculpt, stone_goddess
-from .snow import sweep
+from .snow import summer_only
 from .solids import (
     Frame, add_block, add_face, add_frustum, add_post, add_solid,
     add_spheroid)
@@ -175,36 +175,44 @@ STATUES = {
                        (0.05, 0.13, 0.24, 0.035)]),
                 [(0.0, -0.11, 0.8, 0.045), (0.14, -0.18, 0.68, 0.035)],
                 [(0.0, 0.11, 0.8, 0.045), (0.2, 0.06, 0.62, 0.035)]]),
-        (0.8, [[(0.05, -0.2, 0.42, 0.024), (0.34, -0.2, 1.5, 0.024)]])],
-    # A table that the wind has worn away at the foot.
-    "stone": [
-        (0.9, [[(0.0, -0.05, 0.05, 0.13), (0.0, 0.06, 0.08, 0.13)],
-               [(0.0, 0.0, 0.1, 0.12), (-0.02, 0.0, 0.34, 0.1),
-                (0.0, 0.04, 0.45, 0.16), (0.0, 0.0, 0.6, 0.14)],
-               *([(at, -0.36 - at / 3, 0.72, 0.045),
-                  (at, -0.1, 0.77, 0.07), (at, 0.36 - at / 3, 0.7, 0.045)]
-                 for at in (-0.16, -0.08, 0.0, 0.08, 0.16))]),
-        (0.6, [[(0.13, -0.1, 0.34, 0.03), (0.13, 0.12, 0.4, 0.03)],
-               [(0.17, -0.25, 0.66, 0.04), (0.2, 0.0, 0.66, 0.04),
-                (0.16, 0.2, 0.64, 0.04)],
-               [(0.0, -0.06, 0.835, 0.015), (0.16, 0.02, 0.835, 0.015)]])]}
+        (0.8, [[(0.05, -0.2, 0.42, 0.024), (0.34, -0.2, 1.5, 0.024)]])]}
+
+
+# A table that the wind has worn away at the foot, in the same way.
+STONE_TABLE = [
+    (0.9, [[(0.0, -0.05, 0.05, 0.13), (0.0, 0.06, 0.08, 0.13)],
+           [(0.0, 0.0, 0.1, 0.12), (-0.02, 0.0, 0.34, 0.1),
+            (0.0, 0.04, 0.45, 0.16), (0.0, 0.0, 0.6, 0.14)],
+           *([(at, -0.36 - at / 3, 0.72, 0.045),
+              (at, -0.1, 0.77, 0.07), (at, 0.36 - at / 3, 0.7, 0.045)]
+             for at in (-0.16, -0.08, 0.0, 0.08, 0.16))]),
+    (0.6, [[(0.13, -0.1, 0.34, 0.03), (0.13, 0.12, 0.4, 0.03)],
+           [(0.17, -0.25, 0.66, 0.04), (0.2, 0.0, 0.66, 0.04),
+            (0.16, 0.2, 0.64, 0.04)],
+           [(0.0, -0.06, 0.835, 0.015), (0.16, 0.02, 0.835, 0.015)]])]
 
 
 def statue(model, fr: Frame, at, z, *, high, paint, pose, facing=0.0,
            hair=None):
-    """One of the `STATUES`, up to `high`.
-    Snow lies on the stone table only."""
-    start = len(model.quads)
-    own = {"hair": hair or shade(paint, 0.8), "skin": (228, 190, 160),
-           "gold": (236, 200, 90)}
-    sculpt(model, along(fr, *at, facing), z, [
-        (own.get(c) or shade(paint, 1.2 * c),
+    """One of the `STATUES`, up to `high`."""
+    carve(model, along(fr, *at, facing), z, STATUES[pose], high, paint,
+          hair=hair or shade(paint, 0.8), skin=(228, 190, 160),
+          gold=(236, 200, 90))
+
+
+def stone_table(model, fr: Frame, at, z, *, high, paint, facing=0.0):
+    """Up to `high`."""
+    carve(model, along(fr, *at, facing), z, STONE_TABLE, high, paint)
+
+
+def carve(model, fr: Frame, z, parts, high, paint, **others):
+    """Of stone in the `paint`, but for its parts in the `others`."""
+    sculpt(model, fr, z, [
+        (others.get(c) or shade(paint, 1.2 * c),
          [[tuple(high * v for v in ball) for ball in chain]
           for chain in chains])
-        for c, chains in STATUES[pose]], soft=0.04 * high, grain=0.3,
+        for c, chains in parts], soft=0.04 * high, grain=0.3,
         cell=min(0.013, 0.045 * high), reach=min(0.04, 0.08 * high))
-    if pose != "stone":
-        sweep(model, start)
 
 
 def goddess(model, fr: Frame, at, z, *, paint, facing=0.0):
@@ -216,11 +224,10 @@ def bench(model, fr: Frame, at, z, *, wide, paint, facing=0.0):
     seat(model, fr, *at, a=facing, z=z, long=wide, colour=paint)
 
 
-def bridge(model, fr: Frame, at, z, *, wide, deep, rise, paint, post,
-           facing=0.0):
+def bridge(model, fr: Frame, at, z, *, wide, deep, rise, paint, post):
     """A humped footbridge with a post at each end
     and in the middle of its rails."""
-    f = along(fr, *at, facing)
+    f = along(fr, *at)
     a, b, n = deep / 2, wide / 2, 10
     line = [(-a + 2 * a * k / n, z + 0.02 + rise * math.sin(math.pi * k / n))
             for k in range(n + 1)]
@@ -329,9 +336,9 @@ def flue(model, fr: Frame, at, z, *, high, wide=4 * PX, paint=(226, 226, 228),
 
 
 def vent(model, fr: Frame, at, z, *, wide, deep=None, high,
-         paint=(150, 150, 166), facing=0.0):
+         paint=(150, 150, 166)):
     """A ventilator on a roof: a box with cut corners, a grating on it."""
-    f, grey = along(fr, *at, facing), np.array(paint, float)
+    f, grey = along(fr, *at), np.array(paint, float)
     a, b = (deep or wide) / 2, wide / 2
     c, d = (v - 0.4 * min(a, b) for v in (a, b))
     ring = [(a, -d), (a, d), (c, b), (-c, b), (-a, d), (-a, -d), (-c, -b),
@@ -426,12 +433,12 @@ def turned(model, fr: Frame, at, z, *, profile, paint=None, paints=None,
                     if star else None)
 
 
-def fan(model, fr: Frame, at, z, *, wide, high=0.06, paint=(125, 116, 112),
-        cap=IRON):
-    """On a roof: a pale ring round a dark well, in it the hub of the blades
-    in the paint `cap`."""
-    for k, up, c in ((1, 1, paint), (0.8, 1.02, (24, 24, 26)),
-                     (0.25, 1.1, cap)):
+def fan(model, fr: Frame, at, z, *, wide):
+    """On a roof: a pale ring round a dark well, in it the hub of the
+    blades."""
+    high = 2 * UP
+    for k, up, c in ((1, 1, (125, 116, 112)), (0.8, 1.02, (24, 24, 26)),
+                     (0.25, 1.1, IRON)):
         add_frustum(model, fr, *at, k * wide / 2, k * wide / 2, z,
                     z + up * high, c, n=20)
 
@@ -654,11 +661,10 @@ def mast(model, fr: Frame, at, z, *, high, paint, wide=0.03, apart=0.05,
                          0.01, paint)
 
 
-def aerial(model, fr: Frame, at, z, *, high, facing=0.0,
-           paint=(232, 232, 234)):
+def aerial(model, fr: Frame, at, z, *, high):
     """For television, on a roof: a pole, and near its top a boom with four
     rods across it."""
-    f, top = along(fr, *at, facing), z + high - 0.02
+    f, top, paint = along(fr, *at), z + high - 0.02, (232, 232, 234)
     add_beam(model, f.world(0, 0, z), f.world(0, 0, z + high), 0.022, paint)
     add_beam(model, f.world(0, -0.08, top), f.world(0, 0.08, top), 0.016,
              paint)
@@ -667,7 +673,7 @@ def aerial(model, fr: Frame, at, z, *, high, facing=0.0,
                  paint)
 
 
-def fence(model, fr: Frame, at, z, *, ends, high, paint, apart=0.045, rails=2,
+def fence(model, fr: Frame, at, z, *, ends, high, paint, apart, rails=2,
           rail=None):
     """Palings from `at` to its end, whose third number says how much higher
     it lies; one sees through between them.  The `rails` are of the paint
@@ -685,9 +691,9 @@ def fence(model, fr: Frame, at, z, *, ends, high, paint, apart=0.045, rails=2,
         add_post(model, fr, s, p, w, up, up + high, paint)
 
 
-def barrier(model, fr: Frame, at, z, *, long, facing=0.0):
+def barrier(model, fr: Frame, at, z, *, long):
     """The striped pole of a gate from its stand to the left."""
-    f, n = along(fr, *at, facing), max(4, round(long / 0.045))
+    f, n = along(fr, *at), max(4, round(long / 0.045))
     add_post(model, f, 0.0, 0.0, 0.02, z, z + 0.08, RED)
     for k in range(n):
         add_beam(model, *(f.world(0, -long * j / n, z + 0.07)
@@ -707,7 +713,8 @@ def crop(model, fr: Frame, at, z, *, wide, deep, n, paints, high=0.0,
     """What grows on a field in `n` rows that run front to back, soil between
     them. `paints` are those of the plants, the last of their ears, which a
     share `ears` of them has.  They leave gaps as they are less `dense`.
-    Without `high` the plants are only painted."""
+    Without `high` the plants are only painted.  Winter leaves straw, which
+    shows through the snow."""
     leafy = np.array(paints, float)
     m, q = deep / 2, wide / 2
     pitch, plant = wide / n, 0.022
@@ -744,18 +751,29 @@ def crop(model, fr: Frame, at, z, *, wide, deep, n, paints, high=0.0,
             stands = (up < 1) & (hash_noise01(u, v + 77) < dense)
             return rgb, stands & (in_row(p) < 0.5) if across else stands
         return shader
+
+    def nothing(wx, *_):
+        return np.zeros((len(wx), 3)), np.zeros(len(wx), bool)
+
+    def stubble(wx, wy, sx, sy, wz):
+        n = hash_noise01(*(np.floor(v / plant + 400).astype(np.uint32)
+                           for v in fr.local(wx, wy)))
+        return np.multiply.outer(0.85 + 0.6 * n, STRAW), n < 0.45
+    on_soil = nothing if high else painted
+    on_soil.winter = stubble
+    # Just clear of the plot (`city.py`).
+    add_face(model, [fr.world(at[0] + a * m, at[1] + b * q, z + 0.016)
+                     for a, b in ((-1, -1), (1, -1), (1, 1), (-1, 1))],
+             paints[0], outward=fr.world(*at, z - 1), shader=on_soil)
     if not high:
-        # Just clear of the plot (`city.py`).
-        add_face(model, [fr.world(at[0] + a * m, at[1] + b * q, z + 0.016)
-                         for a, b in ((-1, -1), (1, -1), (1, 1), (-1, 1))],
-                 paints[0], outward=fr.world(*at, z - 1), shader=painted)
         return
     # Seen from both sides, so all are lit as from where the sun is, or
     # from the east of it where it shines along them.
     x, y, _ = fr.world(*at, z)
     behind = x - 99 * SUN_DIR[0] - 1, y - 99 * SUN_DIR[1], z
 
-    def sheet(a, b, k, across):
+    @summer_only
+    def sheet(model, a, b, k, across):
         a, b = ([c + d for c, d in zip(at, e)] for e in (a, b))
         add_face(model, [fr.world(*a, z), fr.world(*b, z),
                          fr.world(*b, z + high), fr.world(*a, z + high)],
@@ -763,24 +781,11 @@ def crop(model, fr: Frame, at, z, *, wide, deep, n, paints, high=0.0,
     for k in range(2 * n):
         # Two abreast make a row.
         p = (k // 2 + 0.38 + 0.24 * (k % 2)) * pitch - q
-        sheet((-m, p), (m, p), k, False)
+        sheet(model, (-m, p), (m, p), k, False)
     across = round(4 * m / pitch)
     for k in range(across):
         s = (2 * k + 1) * m / across - m
-        sheet((s, -q), (s, q), k, True)
-
-
-def stubble(model, fr: Frame, at, z, *, wide, deep, **_):
-    """What winter leaves of a `crop`: straw that shows through the snow."""
-    def shader(wx, wy, sx, sy, wz):
-        s, p = (np.floor(v / 0.022 + 400).astype(np.uint32)
-                for v in fr.local(wx, wy))
-        n = hash_noise01(s, p)
-        return np.multiply.outer(0.85 + 0.6 * n, STRAW), n < 0.45
-    add_face(model, [fr.world(at[0] + a * deep / 2, at[1] + b * wide / 2,
-                              z + 0.016)
-                     for a, b in ((-1, -1), (1, -1), (1, 1), (-1, 1))],
-             STRAW, outward=fr.world(*at, z - 1), shader=shader)
+        sheet(model, (s, -q), (s, q), k, True)
 
 
 def cow(model, fr: Frame, at, z, *, paint, belt=None, facing=0.0):
@@ -841,7 +846,7 @@ def wheel(model, fr: Frame, at, z, *, wide, deep, paint, facing=0.0):
 
 
 KINDS = {f.__name__: f for f in (
-    crane, statue, goddess, boulder, bench, bridge, balloon, awning, crowd,
-    scrap, crop, stubble, cow, table, tank, flue, vent, dish, aerial, mast,
-    barrier, lorry, fence, silo, basin, chimney, piping, lift_truck, turned,
-    fan, ball, dome, cross, post, water_tower, stilts, walk, wheel)}
+    crane, statue, stone_table, goddess, boulder, bench, bridge, balloon,
+    awning, crowd, scrap, crop, cow, table, tank, flue, vent, dish, aerial,
+    mast, barrier, lorry, fence, silo, basin, chimney, piping, lift_truck,
+    turned, fan, ball, dome, cross, post, water_tower, stilts, walk, wheel)}
