@@ -12,9 +12,9 @@ from tools.threed.props import (
     lying_tank, motorcar, rect, ring_solid, text_width, truck, turned_frame)
 from tools.threed.render import Model
 from tools.threed.shaders import speckle_shader
-from tools.threed.solids import add_block, add_frustum, add_post
+from tools.threed.solids import add_block, add_face, add_frustum, add_post
 from tools.threed.special_colours import LAMP_YELLOW, WINDOW_BLUE
-from tools.threed.textures import render_coat, weathered, yard
+from tools.threed.textures import lettering, render_coat, weathered, yard
 from tools.threed.trees import SPINDLE, tree
 
 DIMS = (3, 3)
@@ -27,7 +27,7 @@ GRASS = (114, 126, 54)
 KERB = (176, 170, 168)
 STONE = (124, 142, 128)
 DOT = 0.0165        # of the signs on the roofs
-LEAF, DEEP = (2, 138, 12), (0, 96, 6)       # the roof's two greens
+LEAF, DEEP = (2, 138, 12), (0, 106, 8)      # the roof's two greens
 RIB = (164, 164, 164)
 MINT = (190, 236, 224)
 YELLOW = (252, 246, 80)
@@ -73,48 +73,59 @@ def beds(model):
 
 
 def green_roof(model, s0, s1, p0, p1, z, rise, signs, skirt=MINT):
-    """A low vault of green panels, ribbed, a pennon on each rib; `signs`
-    of `(text, s)` stand on both long edges, no higher than its crown."""
-    f = FR
+    """A hipped roof of green panels between grey ribs, steep and light
+    over the edge and flatter and darker to the ridge, a pennon on each
+    rib; `signs` of `(text, s)` are painted on both long slopes."""
+    f, mid, half = FR, (p0 + p1) / 2, (p1 - p0) / 2
+    lip, knee, top = z + 0.045, z + 0.68 * rise, z + rise
+    # In from the long edges and from the ends: a hip is one plane.
+    side, hip = 0.38 * half, 0.9 * half
+    in_knee = hip * (knee - lip) / (top - lip)
+    eave = rect(s0, s1, p0, p1)
+    bend = rect(s0 + in_knee, s1 - in_knee, p0 + side, p1 - side)
+    ridge = rect(s0 + hip, s1 - hip, mid, mid)
+    ring_solid(model, f, eave, z, eave, lip, skirt)
+    ring_solid(model, f, eave, lip, bend, knee, LEAF)
+    ring_solid(model, f, bend, knee, ridge, top, DEEP)
 
-    def ring(d, h):
-        return rect(s0 + d, s1 - d, p0 + d, p1 - d), h
-    w = (p1 - p0) / 2
-    bow = ((0.0, 0.045 / rise), (0.08, 0.5), (0.25, 0.8), (0.52, 0.96),
-           (0.8, 1.0))
-    steps = [ring(0.0, z), *(ring(d * w, z + h * rise) for d, h in bow)]
-    for (a, za), (b, zb), colour in zip(steps, steps[1:],
-                                        (skirt, LEAF, LEAF, LEAF, DEEP)):
-        ring_solid(model, f, a, za, b, zb, (112, 150, 120), side_color=colour)
-    for ringed, h in steps[:2]:
-        for a, b in edges(ringed):
-            limb(model, f, [(*a, h), (*b, h)], 0.02, RIB)
+    def rib(*points):
+        limb(model, f, points, 0.018, RIB)
+    for ring, h in ((eave, z), (eave, lip), (bend, knee)):
+        for a, b in edges(ring):
+            rib((*a, h), (*b, h))
+    for a, b, c in zip(eave, bend, ridge):
+        rib((*a, z), (*a, lip), (*b, knee), (*c, top))
+    rib((*ridge[0], top), (*ridge[1], top))
     # A green lip under the skirt.
-    for a, b in edges(steps[0][0]):
-        limb(model, f, [(*a, z + 0.006), (*b, z + 0.006)], 0.016, (0, 112, 6))
-    n = round((s1 - s0) / 0.29)
+    for a, b in edges(eave):
+        limb(model, f, [(*a, z - 0.008), (*b, z - 0.008)], 0.014, (0, 112, 6))
+    wide = {s: text_width(text, DOT) / 2 + DOT for text, s in signs}
+    n = round((s1 - s0 - 2 * hip) / 0.24)
     flags = ((20, 100, 230), (60, 220, 10), (255, 240, 20))
-    for k in range(1, n):
-        s = s1 + (s0 - s1) * k / n
-        if s < s0 + 0.8 * w or s > s1 - 0.8 * w:
-            continue
-        for sgn in (-1, 1):
-            m = (p0 + p1) / 2
-            limb(model, f, [(s, m + sgn * w, z), *(
-                (s, m + sgn * (1 - d) * w, z + h * rise) for d, h in bow),
-                (s, m, z + rise)], 0.018, RIB)
-        limb(model, f, [(s, m - 0.25 * w, z + rise),
-                        (s, m - 0.25 * w, z + rise + 0.09)], 0.016, IRON)
-        limb(model, f, [(s, m - 0.25 * w, z + rise + 0.08),
-                        (s - 0.07, m - 0.25 * w, z + rise + 0.09)], 0.022,
-             flags[k % 3])
+    for k in range(n + 1):
+        s = s1 - hip + (s0 - s1 + 2 * hip) * k / n
+        for q in (-1, 1):
+            rib((s, mid, top), (s, mid + q * (half - side), knee))
+            if all(abs(s - at) > w for at, w in wide.items()):
+                rib((s, mid + q * (half - side), knee),
+                    (s, mid + q * half, lip))
+        limb(model, f, [(s, mid, top), (s, mid, top + 0.09)], 0.016, IRON)
+        limb(model, f, [(s, mid, top + 0.08), (s - 0.07, mid, top + 0.09)],
+             0.022, flags[k % 3])
     for text, s in signs:
-        half = text_width(text, DOT) / 2 + 2 * DOT
-        for side, p in (("p", p0), ("back p", p1)):
-            add_block(model, f, s - half, s + half, p - 0.028, p + 0.028,
-                      z + 0.04, z + 0.055 + 8 * DOT, LEAF)
-            wall_sign(model, f, text, side, p, s, z + 0.045, dot=DOT,
-                      tall=1.15, ink=(312, 332, 322), board=LEAF, off=0.03)
+        w = wide[s]
+        for q in (-1, 1):       # it reads from the left seen from outside
+            z0 = (lip + knee) / 2 - 3.5 * 1.12 * DOT
+            lean = side / (knee - lip)
+            slope = [(s + a, mid + q * (half - lean * (h - lip)), h)
+                     for a, h in ((-w, z0 - 0.006), (w, z0 - 0.006),
+                                  (w, knee - 0.004), (-w, knee - 0.004))]
+            add_face(model, [f.world(a, b + 0.006 * q, h + 0.006)
+                             for a, b, h in slope], LEAF,
+                     outward=f.world(s, mid, 0), shader=lettering(
+                         f, text, (250, 255, 250), None, along="s",
+                         start=s + q * (w - DOT), z0=z0, dot=-q * DOT,
+                         tall=1.12))
 
 
 def shop(model):
@@ -148,9 +159,9 @@ def shop(model):
         ("COFFEE", 0.6), ("SENTCO", -0.15),
         ("DELI", -0.9)))
     # An air dish on the roof, a drinks machine and a bench below.
-    limb(model, FR, [(0.86, -1.24, 0.38), (0.86, -1.24, 0.47)], 0.014, IRON)
+    limb(model, FR, [(0.78, -1.24, 0.38), (0.78, -1.24, 0.47)], 0.014, IRON)
     for side in ("s", "back s"):
-        plate(model, FR, side, 0.86, [
+        plate(model, FR, side, 0.78, [
             (-1.24 + 0.05 * math.cos(a), 0.5 + 0.05 * math.sin(a))
             for a in (math.pi * k / 6 for k in range(12))], (206, 206, 206))
     add_block(model, FR, 0.1, 0.24, -1.12, -1.03, 0.03, 0.14, (142, 12, 16),
@@ -182,7 +193,7 @@ def pumps(model):
 
 
 def price_board(model):
-    s0, s1, p0, p1 = 1.42, 1.74, 0.5, 0.65
+    s0, s1, p0, p1 = 1.45, 1.71, 0.53, 0.63
     pine = (0, 98, 4)
     for s in (s0 + 0.06, s1 - 0.06):
         lathe(model, FR, s, (p0 + p1) / 2, [(0.0, 0.05, (166, 166, 166)),
@@ -233,7 +244,7 @@ def modern_fuel_station():
                          (-1.72, 0.0, 0.0, -0.2), (-1.68, 1.54, 0.0, -0.2)):
         tall_lamp(model, s, p, ds, dp)
     for s, p in ((1.72, -1.69), (1.74, -0.97), (-1.74, -1.67), (-1.74, -0.98)):
-        tree(model, FR, s, p, 0.72, 0.24, (88, 110, 26), foot=0.34, airy=True)
+        tree(model, FR, s, p, 0.72, 0.25, (92, 108, 24), foot=0.34, airy=True)
     for s, p in ((1.6, 0.18), (1.6, 1.09), (-1.75, 0.2), (-1.75, 0.68),
                  (-1.75, 1.14)):
         tree(model, FR, s, p, 0.34, 0.095, (130, 160, 44), SPINDLE, foot=0.16)
