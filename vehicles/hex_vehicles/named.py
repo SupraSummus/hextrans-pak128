@@ -44,7 +44,7 @@ from tools.threed.special_colours import (
 
 from . import parts
 from .loads import CAN, LID, LOADS, churns
-from .parts import axles, box, hull, text
+from .parts import axles, box, hull, lamp, text
 
 SPECS = Path(__file__).with_name("specs")
 LAYER = 0.01            # of paint, in pixels
@@ -59,13 +59,14 @@ RAIL = 32.3
 BROW = 1                # of the wall over a pane
 # of a paint between two logs, and of every other cloth of a sail
 SHADES = {"gap": 0.7, "fold": 0.92}
+LIGHTS = {"red": LAMP_RED, "white": LAMP_WHITE, "yellow": LAMP_YELLOW,
+          "green": LAMP_GREEN, "purple": LAMP_PURPLE}
 # what a paint is if the vehicle does not say, wood as pak128 loads it
 PAINTS = {"black": (12, 12, 12), "tyre": (12, 12, 12), "hub": (120, 120, 120),
           "glass": WINDOW_GREY, "glass_blue": WINDOW,
           "glass_sky": WINDOW_BLUE, "glass_lilac": WINDOW_LILAC,
           "glass_dark": dull(WINDOW_GREY), "churn": CAN, "lid": LID,
-          "red": LAMP_RED, "white": LAMP_WHITE, "yellow": LAMP_YELLOW,
-          "green": LAMP_GREEN, "purple": LAMP_PURPLE,
+          **LIGHTS,
           "hanger": (126, 82, 54), "tread": (118, 112, 14),
           "runner": (130, 4, 10),
           "log": (176, 134, 40), "log_end": (222, 176, 76),
@@ -235,7 +236,7 @@ def stripe(shell, k, out):
 
 def panes(shell, k, out):
     """Windows, doors or ribs, `wide` each, at their `places`, all along it
-    if not said."""
+    if not said.  With less than a pixel between them they show as one."""
     half, own = k["wide"] / 2, {"from": shell.s0, "to": shell.s1} | k
     return [part for s in places(own, k["wide"]) for part in stripe(
         shell, {"paint": "glass"} | k | {"from": s - half, "to": s + half},
@@ -292,7 +293,7 @@ def laid(shell, end, paint, wide, low, high, out, **more):
     for (z0, a), (z1, b) in zip(rises, rises[1:]):
         foot, top = max(low, z0), min(high, z1)
         if top > foot:
-            cuts = [(a + (b - a) * (z - z0) / (z1 - z0), wide,
+            cuts = [(a + (b - a) * (z - z0) / (z1 - z0) + way * out, wide,
                      z - 1, z + 3 * out) for z in (foot, top)]
             found.append(hull(paint, *cuts[::-way], **more))
     return found
@@ -362,15 +363,19 @@ def chevron(shell, k, out):
     return found
 
 
-def lamps(shell, k, out):
+def lamps(shell, k, _):
     """Two `apart`, their foot at `low`, or as far as the shell reaches, in
-    the paint of the `front` and of the `back`."""
-    return [part for end, name in zip(noses(shell, {}), ("front", "back"))
-            if name in k
-            for z in [min(k["low"], max(z for z, _ in rise(shell, *end)) - 1)]
-            for part in laid(
-                shell, end, k[name], 1, z, z + 1, out,
-                p=min(k["apart"], shell.at(end[0])[0] - 1) / 2)]
+    the paint of the `front` and of the `back`: a red one is a light, whatever
+    else on the vehicle is red."""
+    out = []
+    for (s, way), name in zip(noses(shell, {}), ("front", "back")):
+        if name in k:
+            heights, places = zip(*rise(shell, s, way))
+            z = min(k["low"], max(heights) - 1) + 0.5
+            s = np.interp(z, np.maximum.accumulate(heights), places)
+            out.append(lamp(k[name], s - way / 2, z, way,
+                            p=min(k["apart"], shell.at(places[0])[0] - 1) / 2))
+    return out
 
 
 def vents(shell, k, out):
@@ -446,11 +451,11 @@ ENDS = {"screen", "gangway", "coupling", "plough", "chevron", "lamps",
 
 def fittings(own):
     """The parts of all that is on a shell, each over what is written before
-    it, and what is on an end, or a word, over what goes round it:
-    "stripe" and "stripe_low" are both stripes."""
+    it, and what is on an end, or a word, over what goes round it, lamps over
+    all: "stripe" and "stripe_low" are both stripes."""
     on = [(name.split("_")[0], k) for name, k in own.k.items()]
     on = sorted(((kind, k) for kind, k in on if kind in FITTINGS),
-                key=lambda one: one[0] in ENDS)
+                key=lambda one: (one[0] in ENDS) + (one[0] == "lamps"))
     return [part for i, (kind, k) in enumerate(on, 2)
             for part in FITTINGS[kind](own, k, LAYER * i)]
 
@@ -505,7 +510,11 @@ def bed(k):
         out += milk_churns(k | {"from": s0 + rim, "to": s1 - rim,
                                 "wide": inner, "low": low + 1})
     # on its flanks only, as a coat round it would close it
-    for paint, (a, w, *za), (b, _, *zb), *_ in fittings(own):
+    for part in fittings(own):
+        paint, (a, w, *za), (b, _, *zb), more = part
+        if "p" in more:         # it has a place of its own, as a lamp
+            out.append(part)
+            continue
         out.append([paint, [a, 1, *za], [b, 1, *zb], {"p": w / 2 - 0.5}])
         if inside == k["paint"] and w >= k["wide"]:
             out.append([paint, [max(a, s0 + rim), 0.2, *za],
@@ -796,8 +805,9 @@ def turned(found):
     """The same car the other way round, in the same place."""
     ends = [s for _, (a, *_), (b, *_), *_ in found for s in (a, b)]
     ends = min(ends) + max(ends)
-    return [[paint, [ends - b, *front], [ends - a, *back], *more]
-            for paint, (a, *back), (b, *front), *more in found]
+    return [[paint, [ends - b, *front], [ends - a, *back],
+             more | {"light": -more["light"]} if "light" in more else more]
+            for paint, (a, *back), (b, *front), more in found]
 
 
 def colour(paint):
@@ -835,6 +845,7 @@ def painted_parts(spec, found, shown=sunlight) -> parts.Body:
     own = PAINTS | {n: colour(p) for n, p in spec["paints"].items()}
     own |= {f"{n} {way}": lit(paint, share) for n, paint in own.items()
             for way, share in SHADES.items()}
+    own |= {f"{n} lamp": LIGHTS.get(n, paint) for n, paint in own.items()}
     wear = spec.get("wear", 0)
     paints = {n: worn(p, spec.get("soot", wear) if n == "roof" else wear)
               for n, p in own.items()}
@@ -844,7 +855,7 @@ def painted_parts(spec, found, shown=sunlight) -> parts.Body:
     m = parts.Body()
     m.shown = shown
     # letters and what has a shade for every way it faces are not grained
-    parts.put(m, [[(paints if {"word", "vessel"}.isdisjoint(part[-1])
+    parts.put(m, [[(paints if {"word", "vessel", "light"}.isdisjoint(part[-1])
                     else own)[paint], *part] for paint, *part in found])
     return m
 

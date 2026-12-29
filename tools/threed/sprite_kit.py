@@ -85,6 +85,7 @@ class Body:
     def __init__(self):
         self.faces: list[tuple] = []
         self.words: list[tuple] = []
+        self.lamps: list[tuple] = []
         self.shown = sunlit
 
     def face(self, pts, colour, outward=None) -> None:
@@ -114,6 +115,29 @@ class Body:
         `z`.  Its strokes are a pixel wide in every view, as one that is of
         the size of the thing falls between the pixels in most of them."""
         self.words.append((word, s, p, z, tuple(colour)))
+
+    def lamp(self, at, way: int, colour) -> None:
+        """A light at the point `at`, a pixel in every view too, that shines
+        forwards, 1, or back, -1, and to the sides, or 0, all round."""
+        self.lamps.append((np.array(at), way, colour))
+
+    def lights(self, turn, view) -> list[tuple]:
+        """The lamps as `lettered` gives the words, each in the pixel where
+        `painted` would look for it, and two pixels nearer: a wall that slants
+        away is nearer in a part of that pixel than at the lamp."""
+        out, eye = [], view.to_camera()
+        right = np.array((-eye[1], eye[0], 0.0)) / -math.hypot(*eye[:2])
+        up = np.array([across((0, 0, 0), eye, right)]).ravel()
+        for at, way, colour in self.lamps:
+            if dot(turn(np.array((way, 0.0, 0.0))), eye) < -1e-6:
+                continue
+            at = turn(at) + 2 * eye / view.scale
+            x, y, _ = view.screen(at, 0, 0).round(6)
+            x, y = math.floor(x - ASIDE) - x, y - math.floor(y)
+            out.append((np.array([
+                at + ((x + i) * right + (y - k) * up) / view.scale
+                for i, k in ((0, 0), (1, 0), (1, 1), (0, 1))]), colour))
+        return out
 
     def lettered(self, turn, view) -> list[tuple]:
         """The dots of all the words that `view` shows, each a pixel, as
@@ -155,6 +179,8 @@ class Body:
         self.faces += [(pts + (s, p, 0.0), n, c) for pts, n, c in other.faces]
         self.words += [(word, s + a, p + b, z, colour)
                        for word, a, b, z, colour in other.words]
+        self.lamps += [(at + (s, p, 0.0), way, colour)
+                       for at, way, colour in other.lamps]
 
     def solid(self, bottom, top, colour, top_colour=None) -> None:
         """Between two rings of as many points."""
@@ -223,7 +249,7 @@ class Body:
         for i, normal in zip(seen.tolist(), normals[seen].tolist()):
             _, own, colour = self.faces[i]
             colours.append(self.shown(colour, own, normal, sun))
-        dots = self.lettered(spun, view)
+        dots = self.lettered(spun, view) + self.lights(spun, view)
         # rounded, for the last bit of a sine differs from CPU to CPU
         return (np.concatenate([pts[seen], *([q] for q, _ in dots)]).round(9),
                 np.array(colours + [lit(q, 1.0) for _, q in dots],
