@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import math
 from dataclasses import dataclass, replace
+from itertools import product
 
 import numpy as np
 
@@ -57,16 +58,18 @@ class Panels:
             return rgb, keep
         return shader
 
-    def bays(self, fr: Frame, length: float, plan):
-        """`edges` of a row along a wall `length` long from the ground up
-        to the deck."""
+    def bays(self, fr: Frame, length: float, plan=None):
+        """`edges` of a row along a wall `length` long, from the ground up
+        to the deck of `plan`, or on into the walls over and under it."""
         bay = length / max(1, round(length / self.pitch))
 
         def edges(x, y, z):
-            s, _ = fr.local(x, y)
-            foot = z - plan.ground_at(x, y) - 0.05
-            yield (-0.06 - z, s % bay - self.rib), \
-                (foot, bay - self.rib - s % bay)
+            s = fr.local(x, y)[0] % bay
+            dark, light = (s - self.rib,), (bay - self.rib - s,)
+            if plan:
+                dark += (-0.06 - z,)
+                light += (z - plan.ground_at(x, y) - 0.05,)
+            yield dark, light
         return edges
 
 
@@ -265,12 +268,13 @@ class Pier:
     """Columns in a row across the way where the piers stand
     (`Plan.piers`), one at each of `at` from the centreline: `half` either
     way along and across, its corners `cut` off so far along either face,
-    or round of the radius `half[0]`."""
+    or round of the radius `half[0]`, with `panels` across the way."""
     half: tuple[float, float]
     stone: Stone
     at: tuple[float, ...] = (0.0,)
     round_: bool = False
     cut: float = 0.0
+    panels: Panels | None = None
 
     def build(self, model, plan, half_w):
         h, w = self.half
@@ -279,9 +283,14 @@ class Pier:
             [(-a, -w), (a, -w), (h, -b), (h, b),
              (a, w), (-a, w), (-h, b), (-h, -b)]
         for fr in plan.piers(h):
+            coat = self.stone.coat(Frame(fr.u))
+            if self.panels:
+                face = Frame(fr.v, origin=fr.world(0.0, -w, 0.0)[:2])
+                coat = self.panels.let(coat, face,
+                                       self.panels.bays(face, 2 * w))
             for at in self.at:
                 upright(model, plan, fr, [(s, at + p) for s, p in line],
-                        self.stone.colour, self.stone.coat(Frame(fr.u)))
+                        self.stone.colour, coat)
 
 
 @dataclass(frozen=True)
@@ -346,22 +355,24 @@ class Abutment:
 
 @dataclass(frozen=True)
 class Trestle:
-    """Timber bents across the deck about `apart`, `n_posts` round posts
-    under a cap beam."""
-    n_posts: int = 5
-    colour = (142, 120, 74)
+    """Timber bents about `apart` that carry the deck, each of two rows of
+    four round posts across the way in a frame of beams."""
+    colour = (128, 108, 60)
     cap = (86, 68, 28)
     apart = 0.5
     half = 0.028
+    rows, posts = (-0.055, 0.055), (-0.165, -0.055, 0.055, 0.165)
 
     def build(self, model, plan, half_w):
-        h, w = self.half, half_w
-        for fr in plan.rows(h, self.apart):
-            for i in range(self.n_posts):
-                p = (w - h) * (2 * i / (self.n_posts - 1) - 1)
-                upright(model, plan, fr, ngon(0.0, p, h, 8), self.colour)
-            add_block(model, fr, -h - 0.006, h + 0.006, -w, w, -0.1, -0.068,
-                      self.cap)
+        h, t = self.half, 0.008
+        s, p = self.rows[-1] + h, self.posts[-1] + h
+        for fr in plan.rows(s, self.apart):
+            for at in product(self.rows, self.posts):
+                upright(model, plan, fr, ngon(*at, h, 8), self.colour)
+            for k in (-1, 1):
+                for a, b in (((k * s - t, k * s + t), (-p - t, p + t)),
+                             ((-s - t, s + t), (k * p - t, k * p + t))):
+                    add_block(model, fr, *a, *b, -0.095, -0.07, self.cap)
 
 
 @dataclass(frozen=True)

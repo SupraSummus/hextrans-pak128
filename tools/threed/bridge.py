@@ -91,19 +91,22 @@ def dressed(stone):
     return BLOCKS if stone.coursed else stone
 
 
-def wall(along, across, stone) -> tuple[Pier, Pier]:
-    """What stands under a span: a wall between two pillars a little proud
-    of it, of dressed stone if it is of masonry."""
-    return (Pier((0.8 * along, 0.75 * across), stone),
-            Pier((along, across / 4), dressed(stone),
-                 (-0.75 * across, 0.75 * across)))
+def wall(along, across, post, stone, panels=None) -> tuple[Pier, Pier]:
+    """What stands under a span, `along` and `across` either way: a wall,
+    with `panels` if they are filled, between two pillars a little proud of
+    it, `post` either way across and of dressed stone if it is of masonry."""
+    at = across - post
+    return (Pier((0.8 * along, at), stone,
+                 panels=panels if panels and panels.of else None),
+            Pier((along, post), dressed(stone), (-at, at)))
 
 
 def arches(name: str, elevated: Viaduct,
            feet: Stone | None = None) -> Bridge:
     """The bridge of the way `elevated` on arches, an `Arcade` its first
     part: the end tiles are solid, and a high span stands on `feet`, of
-    dressed stone unless told."""
+    dressed stone unless told.  The pillars under it are three quarters as
+    wide as the feet."""
     arcade, *edge = elevated.parts
     w, h, stone = elevated.half_w - 0.004, arcade.pier, arcade.stone
     deck = replace(elevated, parts=tuple(edge))
@@ -111,7 +114,8 @@ def arches(name: str, elevated: Viaduct,
     end = deck.plus(Abutment(stone, arcade.panels))
     high = deck.plus(replace(arcade, feet=feet or dressed(stone)))
     return Bridge(name, span=span, high=high, start=end, ramp=end,
-                  pillar=wall(h, w, stone))
+                  pillar=wall(h, w, 0.375 * arcade.leg, stone,
+                              arcade.panels))
 
 
 # --- On the hexes -------------------------------------------------------------
@@ -211,8 +215,9 @@ def bake(bridges, out_dir: Path, dat: str | None = None,
 
 # (`.dat` key less Back or Front, `TILES` kind, the way to the bridge): the
 # straights and what pak128 drew of the ends along one of them.  Its pillars
-# score low: they run on behind the one above and the span, ours end there,
-# and alike ones lie up to ten pixels apart from tier to tier.
+# score low however alike: they run on behind the one above and the span,
+# ours end there, and it stood them by the edge of the tile, some tiers' on
+# it and some within, ours stand in the middle of a hex.
 SQUARE_TILES = (
     ("image[ns]", "span", (0, 1)), ("image[ew]", "span", (1, 0)),
     ("image2[ns]", "span2", (0, 1)), ("image2[ew]", "span2", (1, 0)),

@@ -15,16 +15,15 @@ from tools.threed import bridge as br
 from tools.threed.girders import Logs, Slab
 from tools.threed.parapets import TIMBER, timber_fence
 from tools.threed.piers import Knees, Pier, Stilts, Towers, Trestle
-from tools.threed.stonework import BRICK, CONCRETE, DARK_CONCRETE, RUBBLE
+from tools.threed.stonework import BRICK, CONCRETE, DARK_CONCRETE, DARK_RUBBLE
 from tools.threed.viaduct import Viaduct
 
 ROOT = Path(__file__).resolve().parents[1]
 
 
 def timber(params, half_w=0.165):
-    """The bare rails on a floor of logs between low rails, on bents of
-    bare posts."""
-    depth, bents = 0.08, Trestle(n_posts=4)
+    """The bare rails on a floor of logs between low rails, on bents."""
+    depth, bents = 0.08, Trestle()
     deck = Viaduct(rp.RailCrossSection(replace(
         params, ballast_bands=(), n_ties=0)), half_w, (
             Logs(depth, TIMBER, pitch=1 / 16,
@@ -80,11 +79,11 @@ BRIDGES = (
     timber(rp.RAIL_060),
     steel("rail_060b_bridge", rp.RAIL_060, GIRDER,
           (Towers(0.125, 0.06, STEEL, apart=0.5),)),
-    steel("rail_080_bridge", rp.RAIL_080, GIRDER, pier(RUBBLE),
+    steel("rail_080_bridge", rp.RAIL_080, GIRDER, pier(DARK_RUBBLE),
           high=DEEP_GIRDER),
     steel("rail_080b_bridge", rp.RAIL_080B, SIDE_GIRDER, pier(DARK_CONCRETE)),
     steel("rail_100_bridge", rp.RAIL_100, TILE_TRUSS,
-          br.wall(0.0625, 0.1875, BRICK)),
+          br.wall(0.0625, 0.1875, 0.036, BRICK)),
     # One truss from end to end, the bar that leans up to it on the ramp.
     steel("rail_120b_bridge", rp.RAIL_120B, TRUSS, pier(DARK_CONCRETE, 0.09375),
           start=replace(TRUSS, full=(1, None)),

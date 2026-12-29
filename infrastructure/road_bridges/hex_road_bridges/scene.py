@@ -64,7 +64,7 @@ BRIDGES = (
                       rp.GRAINS[rp.GRAVEL][0]))),
     slab("road_070_bridge", rp.ROAD_070, 0.42,
          Parapet(CONCRETE, share=0.16, coping=elevated.PALE),
-         br.wall(0.0625, 0.406, DARK_CONCRETE),
+         br.wall(0.0625, 0.406, 0.1, DARK_CONCRETE),
          bow=Bow(0.42, CONCRETE.colour),
          floor=Ballast((176, 176, 172), rp.GRAINS[rp.GRAVEL][0])),
     slab("road_090_bridge", rp.ROAD_090, 0.43, rp.SLIM_RAIL,
