@@ -209,7 +209,7 @@ def fence(plot: Plot, kind, *, at=(0, 0), wide=63, deep=63, high, paint=None,
     `[side, place]`."""
     thick = 3 if kind == "hedge" else 1
     paint = paint or ("hedge" if kind == "hedge" else "white")
-    for (a, b), side in product(plot.spots(at), sides):
+    for (a, b), side in product(plot.spots(at, wide, deep), sides):
         across = side in ("front", "back")
         out = (deep if across else wide) / 2 - thick / 2
         mid = (b if across else a) + out * (1 if side in ("front", "right")
