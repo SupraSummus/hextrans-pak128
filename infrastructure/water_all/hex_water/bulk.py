@@ -28,11 +28,11 @@ H = 0.84
 BUNKER = -0.56, -0.09, 0.01, 0.52       # the hopper's
 
 
-def ringed(fr: Frame, base, line, *, pitch, slant=0.0, stain=None):
+def ringed(fr: Frame, base, line, *, pitch, slant=0.0, stain):
     """Plates in rings `pitch` high, joints of colour `line` between
     them, stained in runs; `slant` adds a brace across each ring."""
     base, line = np.array(base, float), np.array(line, float)
-    stain = base * 0.75 if stain is None else np.array(stain, float)
+    stain = np.array(stain, float)
 
     def shader(wx, wy, sx, sy, wz):
         s, p = fr.local(wx, wy)

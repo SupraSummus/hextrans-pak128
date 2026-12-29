@@ -96,8 +96,9 @@ def silhouette(model, side, wall, at, z, colour, right=1):
         plate(model, FR, side, wall, ring, (40, 40, 44), off=0.024)
 
 
-def tyres(model, side, wall, at, z=0.2, w=0.13):
+def tyres(model, side, wall, at):
     """The tyre maker's poster: red over blue on a chequered flag."""
+    z, w = 0.2, 0.13
     h = 0.2
     plate(model, FR, side, wall, box(at - w / 2, at + w / 2, z - h / 2,
                                      z + h / 2), WHITE, off=0.02)

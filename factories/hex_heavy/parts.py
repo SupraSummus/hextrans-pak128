@@ -93,7 +93,7 @@ def nose(model, f, s, w, k, colour):
               0.028 * k, 0.058 * k, (236, 236, 246))
 
 
-def plated(fr, s, p, base, *, stain=(120, 76, 72), share=0.35, n=24, h=0.13,
+def plated(fr, s, p, base, *, stain=(120, 76, 72), share=0.35, n, h,
            seam=0.82):
     """Steel plates round the axis at `(s, p)`, `n` to a ring `h` high,
     streaked downwards with `stain`."""

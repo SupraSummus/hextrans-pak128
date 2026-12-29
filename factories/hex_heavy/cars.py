@@ -293,8 +293,9 @@ def silos(model):
                         w=0.35, rails=(0.1, 0.9), closed=True)
 
 
-def racks(model, blue=(24, 64, 170)):
+def racks(model):
     """What the open trailers carry: wire racks between blue posts."""
+    blue = (24, 64, 170)
     def load(f, a, b, w):
         for k in range(5):
             s = a + 0.02 + (b - a - 0.04) * k / 4
@@ -312,7 +313,8 @@ def racks(model, blue=(24, 64, 170)):
     return load
 
 
-def carrier(model, blue=(20, 60, 200)):
+def carrier(model):
+    blue = (20, 60, 200)
     def load(f, a, b, w):
         for z in (0.1, 0.3):
             add_block(model, f, a, b, -w, w, z - 0.012, z, (120, 124, 130))

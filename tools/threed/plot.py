@@ -167,9 +167,8 @@ def plate(model, fr: Frame, side, wall, pts, colour, *, off=0.006, **kw):
 box = rect      # on a wall: `(t0, t1, z0, z1)`
 
 
-def wall_sign(model, fr: Frame, text, side, wall, at, z0, *, dot=0.022,
-              ink=(240, 236, 220), board=(150, 40, 34), off=0.014, pad=2,
-              tall=1.05, **kw):
+def wall_sign(model, fr: Frame, text, side, wall, at, z0, *, dot=0.022, ink,
+              board, off=0.014, pad=2, tall=1.05, **kw):
     """`text` on the wall at `wall` on a `side` of `INWARD`, its middle
     at `at`, reading left to right from outside.  `board` None: the
     letters alone.  On the hexes a dot less than 0.0165 wide or 0.0185

@@ -446,12 +446,11 @@ PANES = SomeLit(0.3, (178, 176, 204), WINDOW_LILAC)
 LOW_PANES = SomeLit(0.3, (112, 134, 156))
 
 
-def mullioned(model, side, wall, at, z0, z1, *, w=0.09,
-              glass=PANES, bar=(122, 122, 140)):
+def mullioned(model, side, wall, at, z0, z1, *, w=0.09, glass=PANES):
     """Tall windows of small panes."""
     for t in at:
-        plate(model, FR, side, wall, box(t - w / 2, t + w / 2, z0, z1), bar,
-              off=0.006)
+        plate(model, FR, side, wall, box(t - w / 2, t + w / 2, z0, z1),
+              (122, 122, 140), off=0.006)
         n = round((z1 - z0) / 0.05)
         colour = pane(glass, (t, wall), z0)
         for k in range(n):
@@ -527,14 +526,14 @@ def casting_hall(model):
                               pts[min(i + 2, len(pts) - 1)])], colour,
                      shader=shader, **kw)
     # The glow of the iron on what stands round it.
-    def glowing(base, at=(-0.08, 1.3, 0.34), reach=0.3):
+    def glowing(base):
         base = np.array(base, float)
-        centre = np.array(FR.world(*at))
+        centre = np.array(FR.world(-0.08, 1.3, 0.34))
 
         def shader(wx, wy, sx, sy, wz):
             d2 = ((wx - centre[0]) ** 2 + (wy - centre[1]) ** 2
                   + (wz - centre[2]) ** 2)
-            k = np.exp(-d2 / reach ** 2)[:, None]
+            k = np.exp(-d2 / 0.3 ** 2)[:, None]
             return everywhere(
                 np.clip(base + k * np.array((230.0, 80.0, 14.0)), 0, 255))
         return shader

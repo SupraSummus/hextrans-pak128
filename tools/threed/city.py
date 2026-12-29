@@ -47,7 +47,7 @@ def layout_face(layout: int) -> int:
 
 
 def bake_city(models: list[list[Model]], out_png: Path, layouts: int,
-              ambient=AMBIENT) -> list[str]:
+              ambient) -> list[str]:
     """Write the atlas of a one-tile city building, `models[season][face]`
     over the six faces, a column per face and a row per season and
     height; return the `.dat` image lines for `layouts` layouts."""

@@ -136,17 +136,17 @@ def boulders(model, fr, spots, colour=(150, 160, 150)):
                      shader=paint)
 
 
-def workman(model, fr, s, p, *, z=0.0, coat=BLUE, a=0.0):
+def workman(model, fr, s, p, *, z, a):
     """A man in overalls and a helmet, a little larger than life, as pak128
     drew them."""
     f = along(fr, s, p, a)
     for q in (-0.013, 0.013):
         add_block(model, f, -0.014, 0.014, q - 0.01, q + 0.01, z, z + 0.08,
-                  shade(coat, 0.75))
+                  shade(BLUE, 0.75))
     add_block(model, f, -0.015, 0.015, -0.024, 0.024, z + 0.075, z + 0.14,
-              coat)
+              BLUE)
     limb(model, f, [(0.0, 0.026, z + 0.125), (0.05, 0.03, z + 0.105)], 0.016,
-         coat)
+         BLUE)
     add_spheroid(model, f, 0.0, 0.0, z + 0.155, 0.022, HELMET)
 
 

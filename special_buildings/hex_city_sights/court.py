@@ -112,7 +112,7 @@ def shell(model, s0, s1, p0, p1, top, colour=BRICK):
               side_shader=stone)
 
 
-def pediment(model, s, p0, p1, z, h, *, frame=FR, depth=0.08):
+def pediment(model, s, p0, p1, z, h, *, frame, depth=0.08):
     """A gable of stone on the wall at `s`, a paler triangle within."""
     m = (p0 + p1) / 2
     ring = [(p0, z), (p1, z), (m, z + h)]

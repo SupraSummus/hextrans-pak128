@@ -462,7 +462,7 @@ def glazing(fr: Frame, glass, bar, *, s=0.12, p=0.12, w=0.16):
     return shader
 
 
-def timbered(fr: Frame, plaster, beam, *, t=0.13, z=0.22, z0=0.0, w=0.17):
+def timbered(fr: Frame, plaster, beam, *, t, z, z0=0.0, w):
     """Plaster between posts, rails and a brace in every other bay."""
     plaster, beam = np.array(plaster, float), np.array(beam, float)
 

@@ -56,7 +56,8 @@ def yard_paint():
     return shader
 
 
-def tall_windows(model, side, wall, at, z0=0.15, h=0.32, w=0.1):
+def tall_windows(model, side, wall, at, z0=0.15, h=0.32):
+    w = 0.1
     sashes(model, FR, side, wall, at, w, z0, h, cols=2, rows=5, glass=GLASS,
            frame=(84, 88, 122))
     on_wall(model, FR, side, wall, at, w + 0.05, z0 - 0.03, z0 - 0.012,

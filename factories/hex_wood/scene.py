@@ -312,8 +312,9 @@ def panelled(model, s0, s1, p0, p1, h, bays, storeys, *, skip=()):
                     sill + wh, WINDOW_LILAC, 0.014)
 
 
-def north_lights(model, s0, s1, p0, p1, z, n=3, rise=0.055):
-    """`n` rows of roof lights, glazed towards `+p`."""
+def north_lights(model, s0, s1, p0, p1, z):
+    """Rows of roof lights, glazed towards `+p`."""
+    n, rise = 3, 0.055
     w = (p1 - p0) / n
     panes = round((s1 - s0) / 0.15)
     for k in range(n):
@@ -491,8 +492,9 @@ def ridge_cap(model, s, p, half_s, half_p, eave, ridge):
            tiles=gravel)
 
 
-def tubes(model, s0, s1, p0, p1, colour, r=0.022):
+def tubes(model, s0, s1, p0, p1, colour):
     """A layer of steel tubes along `s` on planks."""
+    r = 0.022
     stack(model, s0, s1, p0 - 0.02, p1 + 0.02, 0.0, 0.05, (150, 128, 82))
     n = round((p1 - p0) / (2 * r))
     for k in range(n):

@@ -128,8 +128,9 @@ def ore(wx, wy, sx, sy, wz):
     return everywhere(rgb * (0.92 + 0.16 * n)[:, None])
 
 
-def headframe(model, s, p, h=0.56):
+def headframe(model, s, p):
     """The winding tower: four legs leaning in to a wheel house."""
+    h = 0.56
     mauve = (150, 70, 96)
     for ds in (-1, 1):
         for dp in (-1, 1):

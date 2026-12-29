@@ -84,9 +84,10 @@ def solar_thermal_one():
 TOWER = (0.25, -1.85)       # where the mirrors of PS10 look
 
 
-def heliostat(model, s, p, *, size=0.165):
+def heliostat(model, s, p):
     """Four mirrors on a post, turned to the tower, the upper ones a
     little further back."""
+    size = 0.165
     z = 0.175
     to = np.subtract(FR.world(*TOWER, 0.0), FR.world(s, p, 0.0))
     side = unit(np.cross((0, 0, 1), to))

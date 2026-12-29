@@ -104,7 +104,8 @@ def corner(model, s0, s1, p0, p1, eave, ridge):
             hip=(p1 - p0) / 2, over=0.03, tiles=slates)
 
 
-def stackhead(model, s, p, z1, w=0.032):
+def stackhead(model, s, p, z1):
+    w = 0.032
     add_post(model, FR, s, p, w, 0.0, z1 - 0.03, CHIMNEY,
              side_shader=bricks(FR, (142, 112, 96)))
     add_block(model, FR, s - w - 0.012, s + w + 0.012, p - w - 0.012,

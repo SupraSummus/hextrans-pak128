@@ -318,9 +318,10 @@ def seats(model, fr: Frame, p, era):
                   Z + 0.14, OWNER[3])
 
 
-def well(model, fr: Frame, s0, s1, p0, p1, z, *, rim=0.05, steps=False):
+def well(model, fr: Frame, s0, s1, p0, p1, z, *, steps=False):
     """A stairwell seen from above: a white rim round a dark hole, its
     lamps or its steps in it."""
+    rim = 0.05
     def shader(wx, wy, sx, sy, wz):
         s, p = fr.local(wx, wy)
         rgb = np.full((len(wx), 3), 250.0)

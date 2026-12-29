@@ -686,7 +686,7 @@ def outline_mask(slope: int, path, geom: HexGeom) -> np.ndarray:
 # variable-axis families pass their own `iter_entries`.
 
 
-def slope_keyed_entries(halves: int = 1):
+def slope_keyed_entries(halves: int):
     """Default `iter_entries` for slope-keyed assets.
 
     Yields `(slope, half, (slope, half), comment)` for `slope` in

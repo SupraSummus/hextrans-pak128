@@ -51,9 +51,9 @@ def panes(model, fr: Frame, side, wall, at, w, z0, z1, *, glass=GLASS,
             leaf - t, z0 + t, z1 - t, glass, 0.012)
 
 
-def on_ground(model, fr: Frame, s0, s1, p0, p1, colour, z=0.005):
+def on_ground(model, fr: Frame, s0, s1, p0, p1, colour):
     """A painted line."""
-    add_face(model, [fr.world(s, p, z) for s, p in rect(s0, s1, p0, p1)],
+    add_face(model, [fr.world(s, p, 0.005) for s, p in rect(s0, s1, p0, p1)],
              colour, outward=fr.world(0, 0, -1))
 
 
@@ -81,7 +81,7 @@ def rails(model, fr: Frame, half, h, colour, *, n=5):
             limb(model, fr, [(s, p, 0), (s, p, h)], 0.02, colour)
 
 
-def mail_bike(model, fr: Frame, s, p, a=0.0, colour=YELLOW):
+def mail_bike(model, fr: Frame, s, p, a, colour=YELLOW):
     """A bicycle with the boxes of the post, a round one before the
     handlebars and a flat one behind the saddle."""
     f = along(fr, s, p, a)

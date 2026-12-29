@@ -95,8 +95,9 @@ def farmhouse(model):
     hedge(model, FR, s0, s1, p1 + 0.03, p1 + 0.09, 0.1, colour=(34, 96, 14))
 
 
-def wind_pump(model, fr: Frame, s, p, h=0.93):
+def wind_pump(model, fr: Frame, s, p):
     """A lattice wind pump on a slab: tower, a fan of blades."""
+    h = 0.93
     steel = (150, 150, 154)
     add_post(model, fr, s, p, 0.12, 0.0, 0.03, (112, 114, 110))
     lattice_tower(model, fr, s, p, 0.1, 0.03, h - 0.1, steel, levels=4, w=0.017,

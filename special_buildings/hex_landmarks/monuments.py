@@ -59,16 +59,18 @@ def mosaic(model, fr: Frame, fields, n, **kw):
         for i in range(-m, m + 1) for j in range(-m, m + 1)], **kw)
 
 
-def wreath(model, fr: Frame, s, p, r0, r1, shader, *, z=0.008, n=20):
+def wreath(model, fr: Frame, s, p, r0, r1, shader):
     """A flat ring on the ground from `r0` to `r1` round `(s, p)`."""
+    n = 20
     for k in range(n):
         a, b = math.tau * k / n, math.tau * (k + 1) / n
-        add_face(model, [fr.world(s + r * math.cos(t), p + r * math.sin(t), z)
-                         for r, t in ((r0, a), (r1, a), (r1, b), (r0, b))],
+        add_face(model, [
+            fr.world(s + r * math.cos(t), p + r * math.sin(t), 0.008)
+            for r, t in ((r0, a), (r1, a), (r1, b), (r0, b))],
                  (0, 0, 0), outward=fr.world(s, p, -9), shader=shader)
 
 
-def carpet(model, fr: Frame, corners, colour, *, z=0.006, **kw):
+def carpet(model, fr: Frame, corners, colour, *, z, **kw):
     """A flat field of the paving through convex plan `corners`."""
     add_face(model, [fr.world(s, p, z) for s, p in corners], colour,
              outward=fr.world(0, 0, -9), shader=yard(fr, colour, **kw))
@@ -85,7 +87,7 @@ def blossom(model, f: Frame, s, p, z):
     add_spheroid(model, f, s, p, z, 0.02, (178, 130, 20))
 
 
-def jet(model, fr: Frame, s, p, z, h=0.13):
+def jet(model, fr: Frame, s, p, z, h):
     """A small fountain."""
     add_frustum(model, fr, s, p, 0.055, 0.055, z, z + 0.02, (96, 196, 206),
                 n=8)
@@ -93,8 +95,8 @@ def jet(model, fr: Frame, s, p, z, h=0.13):
                 (176, 226, 232), n=6)
 
 
-def fence_ring(model, fr: Frame, s, p, r, colour, h, *, n=24):
-    fence(model, fr, ngon(s, p, r, n), colour, h=h, step=0.045, closed=True)
+def fence_ring(model, fr: Frame, s, p, r, colour, h):
+    fence(model, fr, ngon(s, p, r, 24), colour, h=h, step=0.045, closed=True)
 
 
 FLOWERS = (108, 120, 40), (244, 190, 60), (226, 110, 40)

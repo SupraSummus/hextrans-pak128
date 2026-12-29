@@ -47,14 +47,14 @@ IRON = (28, 28, 34)
 
 # --- Parts --------------------------------------------------------------------
 
-def bushes(model, fr: Frame, side, wall, t0, t1, *, r=0.05, seed=0):
+def bushes(model, fr: Frame, side, wall, t0, t1, *, r=0.05):
     """A ragged row of low bushes against a wall."""
     n = max(2, round((t1 - t0) / r / 1.3))
     out = -(r * 0.8) * np.array(INWARD[side])
     for k in range(n):
         t = t0 + (t1 - t0) * (k + 0.5) / n
         s, p = ((t, wall) if side.endswith("p") else (wall, t)) + out
-        size = r * (0.8 + 0.5 * ((k * 5 + seed) % 7) / 6)
+        size = r * (0.8 + 0.5 * (k * 5 % 7) / 6)
         shrub(model, fr, s, p, size, colour=shade(BUSH, 0.85 + 0.1 * (k % 3)))
 
 
@@ -270,9 +270,10 @@ def tube(model, points, r, colour=(240, 237, 237), *, n=10):
         add_spheroid(model, FR, *q, r * 1.02, colour, material=METAL)
 
 
-def cement_silo(model, p, s=0.0, r=0.257, z0=0.43, z1=1.12):
+def cement_silo(model, p):
     """A steel silo with its hopper on a yellow trestle, and the pipe that
     carries the dust from its crown over to the ground behind it."""
+    s, r, z0, z1 = 0.0, 0.257, 0.43, 1.12
     seams = [z0 + (z1 - z0) * k / 3 for k in range(4)]
     crown = weathered(OFF_WHITE, (166, 110, 96), size=0.1, share=0.2)
     add_frustum(model, FR, s, p, 0.05, r, 0.2, z0, (150, 148, 148), n=20)

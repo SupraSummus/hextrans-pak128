@@ -91,8 +91,9 @@ def poster(model, side, wall, at, w, z0, z1, colour):
                                   (at - 0.025, z + 0.05)], colour, off=0.014)
 
 
-def loading_door(model, side, wall, at, w=0.3, h=0.225):
-    gateway(model, FR, side, wall, at, w, h, leaf=(122, 120, 92), frame=FRAME)
+def loading_door(model, side, wall, at):
+    gateway(model, FR, side, wall, at, 0.3, 0.225, leaf=(122, 120, 92),
+            frame=FRAME)
 
 
 def bakery():

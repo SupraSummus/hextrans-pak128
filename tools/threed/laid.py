@@ -47,7 +47,7 @@ def slope(model, points, colour, laid, *, inside, **kw):
              **kw)
 
 
-def gable_wall(model, fr: Frame, s0, s1, outline, colour, *, shader=None,
+def gable_wall(model, fr: Frame, s0, s1, outline, colour, *, shader,
                edge=None):
     """A curved or stepped gable from `s0` to `s1`, the front: `outline` is
     half its width and the height at each bend, `edge` the paint of the

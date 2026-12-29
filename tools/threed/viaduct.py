@@ -22,7 +22,7 @@ from . import way_surface as ws
 from . import way_topology as wt
 from .building_kit import AMBIENT
 from .deck import STEP, Lie, Plan, Straight, Terminus, clipped
-from .render import LIT, HexCamera, Model, face_shade, quad_normal, recast
+from .render import LIT, Model, face_shade, quad_normal, recast
 from .special_colours import OWNER, SECOND
 from .stonework import RGB, Stone
 
@@ -164,8 +164,7 @@ def cut(face: list, over: Callable) -> list:
     return [q + q[-1:] * (4 - len(q)) for q in fan]
 
 
-def relight(model, first: int, made: float = HexCamera.ambient,
-            shown: float = AMBIENT) -> None:
+def relight(model, first: int, made: float, shown: float = AMBIENT) -> None:
     """Repaint the quads from `first` on, a way's, painted for the ambient
     light `made` of the ways' camera, so that the structures' `shown`
     shows them alike.  What glows and the owner's colours, which

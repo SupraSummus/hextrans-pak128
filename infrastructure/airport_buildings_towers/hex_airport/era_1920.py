@@ -21,12 +21,12 @@ OLIVE = (76, 72, 48)
 FRONT_H, BACK_H = 0.455, 0.265  # the walls of a shed
 
 
-def clapboards(fr: Frame, base, *, h=0.075):
+def clapboards(fr: Frame, base):
     """Level boards, streaked with damp."""
     def shader(wx, wy, sx, sy, wz):
         s, p = fr.local(wx, wy)
         k = 0.8 + 0.24 * cloud((s + p) * 0.3, wz * 2.5, 0.06)
-        k = k + 0.05 * pixel_noise(sx, sy) - 0.14 * (wz / h % 1.0 < 0.25)
+        k = k + 0.05 * pixel_noise(sx, sy) - 0.14 * (wz / 0.075 % 1.0 < 0.25)
         return everywhere(np.array(base, float) * k[:, None])
     return shader
 

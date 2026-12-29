@@ -58,8 +58,7 @@ def directory(folder: str, cell: int):
     return old, {keys["name"]: keys for keys in old.objects()}
 
 
-def drawn_views(old: Directory, keys, key: str, view=Directory.view,
-                ) -> dict[str, np.ndarray]:
+def drawn_views(old: Directory, keys, key: str, view) -> dict[str, np.ndarray]:
     """Direction -> the original as RGBA, of the views that were drawn:
     a sheet may name one image for two directions."""
     refs: dict[str, str] = {}

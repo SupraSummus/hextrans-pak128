@@ -180,7 +180,7 @@ def keyed(path: str, key: str) -> tuple[Image.Image, tuple[int, int]]:
     return out, (SHIFT + 64, SHIFT + 96)
 
 
-def stitch(path: str, layout: int = 0, season: int = 0) -> Image.Image:
+def stitch(path: str, layout: int, season: int) -> Image.Image:
     im, _ = canvas(path, layout, season)
     return im.crop(im.getbbox())
 

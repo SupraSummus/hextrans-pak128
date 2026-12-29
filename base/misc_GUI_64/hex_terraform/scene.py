@@ -71,7 +71,7 @@ DOZER = 1, 1    # of `wkz_icons.png`
 BOX, POST = (255, 255, 0), (248, 144, 64)
 
 
-def climate_texture(climate: int, geom=GEOM) -> np.ndarray:
+def climate_texture(climate: int, geom) -> np.ndarray:
     """A `geom` cell of the climate's ground, at half its size."""
     x, y = climate * 128 + 64 - geom.w, 128 - 2 * geom.h
     crop = Image.open(CLIMATE_PNG).convert("RGB").crop(

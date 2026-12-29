@@ -79,10 +79,11 @@ def hip_roof(model, fr, s0, s1, p0, p1, eave, ridge, run, colour,
     add_face(model, ring, shade(colour, 0.6), outward=fr.world(0, 0, ridge + 1))
 
 
-def stoop(model, fr, side, p0, p1, h, *, deck=0.04, roof=(138, 142, 152),
-          depth=0.2, posts=3, post=(112, 84, 62)):
+def stoop(model, fr, side, p0, p1, h, *, depth=0.2, posts=3,
+          post=(112, 84, 62)):
     """A porch along the wall at `side` that faces the street, `side`
     `(s, 1)` or `(s, -1)`: its floor, its awning `h` high on posts."""
+    deck, roof = 0.04, (138, 142, 152)
     s, d = side
     a, b = sorted((s, s + d * depth))
     add_block(model, fr, a, b, p0, p1, 0.0, deck, (84, 92, 118),
