@@ -315,7 +315,7 @@ to = 17
 paints = {cab = "blue 5", roof = "blue 6", line = "blue 4", sill = "blue 2", pane = [130, 130, 134], cover = [166, 166, 166], shade = [130, 130, 130], floor = [186, 186, 186], iron = [96, 96, 96], rust = [170, 100, 86], hub = [190, 190, 190]}
 wheels = {at = [-16, -10, 4, 10], high = 4.6}
 frame = {to = 15, wide = 10, low = 1.6, high = 4.6, paint = "iron", lamps = {low = 3, apart = 9, back = "red"}}
-tank = {from = -5, to = 1, wide = 12, low = 2, high = 4.6, paint = "sill"}
+fuel_tank = {from = -5, to = 1, wide = 12, low = 2, high = 4.6, paint = "sill"}
 box = {kind = "bed", to = 2, low = 4.4, high = 8, paint = "cab", floor = "floor", stripe = {paint = "line", low = 5.4, high = 6}, stripe_high = {paint = "line", low = 7, high = 7.6}, ribs = {n = 5, wide = 1, paint = "line"}}
 cover = {from = -8, to = 2, wide = 12, low = 5, high = 12, arch = 1, stripe = {paint = "shade", low = 8, high = 10}}
 cab = {from = 2, low = 3.6, high = 11.6, roof = "roof", eaves = 11, nose = [2, 0.96, 0.8], windows = {n = 3, from = 3.4, to = 16, wide = 3.5, low = 7.6, high = 10.4, paint = "pane"}, ribs = {n = 2, from = 7, to = 12, wide = 1, low = 4, high = 7, paint = "line"}, screen = {ends = "nose", wide = 11, low = 7.4, high = 10.4, paint = "pane"}, screen_grille = {ends = "nose", wide = 11, low = 4, high = 6.4, paint = "rust"}}

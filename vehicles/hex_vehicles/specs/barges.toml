@@ -111,7 +111,7 @@ to = 38
 wide = 28
 wear = 0.05
 paints = {hull = [8, 8, 8], rim = [64, 64, 64], deck = [96, 92, 100], house = [246, 246, 184], glass = [90, 80, 70], grey = [64, 64, 64], roof = [107, 107, 116], teal = [29, 119, 111], funnels = [200, 24, 14], doors = [150, 20, 20], masts = [110, 56, 30], rail = [44, 44, 44]}
-hull = {high = 8, rake = [1, 1], bow = [2, 0.98], stern = [2, 0.98], stripe_rim = {low = 7}}
+hull = {high = 8, rake = [1, 1], bow = [2, 0.98], stern = [2, 0.98], stripe_rim = {low = 7}, bulwark = 0}
 rail = {from = -7, to = 36, wide = 27, rise = 4}
 house = {from = -5, to = 20, wide = 18, tall = 7.6, every = 4, deck = "roof", doors = {at = [-2], wide = 4, high = 6}}
 house_top = {from = 17, to = 30, wide = 16, tall = 8, paint = "grey", open = "rail", every = 5}

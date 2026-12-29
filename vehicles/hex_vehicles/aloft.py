@@ -300,6 +300,6 @@ def model(name, goods=None):
     return named.painted_parts(spec, [
         part for name, k in spec.items()
         if name != "paints" and isinstance(k, dict)
-        for part in KINDS[k.get("kind", name.split("_")[0])](
+        for part in KINDS[named.kind_of(name, k, KINDS)](
             spec, whole | {"paint": "body"} | named.painted(name, k, spec))],
         shown=sunlight)
