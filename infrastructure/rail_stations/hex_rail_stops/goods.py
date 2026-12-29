@@ -4,11 +4,12 @@ from __future__ import annotations
 
 import numpy as np
 
-from tools.threed.plot import box, limb, on_wall, plate
+from tools.threed.plot import box, on_wall, plate
 from tools.threed.props import (
     bench, container, forklift, lean_to, lifted, ribbed)
 from tools.threed.shaders import cell_noise, everywhere
-from tools.threed.solids import Frame, add_block, add_frustum, add_post, ngon
+from tools.threed.solids import (
+    Frame, add_block, add_frustum, add_post, limb, ngon)
 from tools.threed.textures import sheeting, weathered
 from tools.threed.through_stop import Reach
 

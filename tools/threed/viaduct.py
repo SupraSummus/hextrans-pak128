@@ -34,7 +34,8 @@ from .render import (
     engine_z_per_step, face_shade, quad_normal, recast)
 from .shaders import cell_noise, everywhere
 from .snow import on_bar
-from .solids import add_block, add_face, add_post, add_solid, ngon
+from .solids import (
+    add_beam, add_block, add_face, add_post, add_solid, ngon)
 from .special_colours import OWNER, SECOND
 from .stonework import TRIM, PLINTH, Stone
 from .textures import render_coat
@@ -329,21 +330,9 @@ class Straight(Plan):
 # --- Solids -------------------------------------------------------------------
 
 def beam(model: Model, p0, p1, half, colour, layer="back") -> None:
-    """A square bar `2 * half` thick between two world points."""
-    p0, p1 = np.asarray(p0, float), np.asarray(p1, float)
-    d = p1 - p0
-    if math.hypot(*d) < 1e-6:
-        return
-    u = cross(d, (0.0, 0.0, 1.0))
-    if math.hypot(*u) < 1e-6:
-        u = np.array((1.0, 0.0, 0.0))
-    u = half * u / math.hypot(*u)
-    v = cross(d, u)
-    v = half * v / math.hypot(*v)
-    ring = [u + v, u - v, -u - v, -u + v]
-    add_solid(model, [tuple(p0 + r) for r in ring],
-              [tuple(p1 + r) for r in ring], colour, layer,
-              material=on_bar(p0, p1))
+    """A bar `2 * half` thick between two world points, the steep ones clear
+    of snow."""
+    add_beam(model, p0, p1, 2 * half, colour, layer, material=on_bar(p0, p1))
 
 
 def _run(side: Side, t0, t1) -> Frame:

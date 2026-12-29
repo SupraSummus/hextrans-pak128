@@ -11,12 +11,13 @@ import numpy as np
 from tools.threed.drawn import area, band, drawn
 from tools.threed.laid import blocks, bricks
 from tools.threed.plot import (
-    CORNERS, INWARD, edges, lathe, limb, on_wall, plate, sashes)
+    CORNERS, INWARD, edges, lathe, on_wall, plate, sashes)
 from tools.threed.props import along, palm, plot_of, shade
 from tools.threed.render import Model
 from tools.threed.shaders import everywhere
 from tools.threed.sights import arch_curve, archway, steps
-from tools.threed.solids import add_block, add_face, add_post, add_spheroid
+from tools.threed.solids import (
+    add_block, add_face, add_post, add_spheroid, limb)
 from tools.threed.special_colours import WINDOW_LILAC
 from tools.threed.textures import cloud, render_coat, streaked, yard
 

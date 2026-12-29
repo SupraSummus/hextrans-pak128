@@ -24,7 +24,7 @@ import numpy as np
 
 from special_buildings.hex_city_sights import (
     court, elementary, high_school, high_school_2, radiant)
-from tools.threed.building_kit import add_beam, ground, wall_quad
+from tools.threed.building_kit import ground, wall_quad
 from tools.threed.laid import (
     blocks, bricks, gravel, hipped, slates, smooth, stones, tiles)
 from tools.threed.panes import SomeLit
@@ -39,7 +39,7 @@ from tools.threed.sights import (
 from tools.threed.sites import Site, main
 from tools.threed.solids import (
     add_block, add_face, add_frustum, add_post, add_roof, add_solid,
-    add_spheroid)
+    add_spheroid, limb)
 from tools.threed.special_colours import (
     LAMP_YELLOW, WINDOW, WINDOW_LILAC)
 from tools.threed.square_diff import sides
@@ -91,7 +91,7 @@ def fire_engine(model, fr, s, p, a=0.0):
     steel = (226, 228, 232)
 
     def rung(a, b):
-        add_beam(model, f.world(*a), f.world(*b), 0.014, steel)
+        limb(model, f, [a, b], 0.014, steel)
     for q in (-0.03, 0.03):
         rung((-0.19, q, 0.15), (0.09, q, 0.185))
     for k in range(6):
@@ -164,11 +164,11 @@ def firestation():
     for k in range(8):
         a = k * math.pi / 4
         s, q = 0.51 + 0.09 * math.cos(a), -0.02 + 0.09 * math.sin(a)
-        add_beam(model, fr.world(0.51, -0.02, 0.44), fr.world(s, q, 0.44),
-                 0.016, (40, 42, 46))
+        limb(model, fr, [(0.51, -0.02, 0.44), (s, q, 0.44)], 0.016,
+             (40, 42, 46))
         add_spheroid(model, fr, s, q, 0.44, 0.026, WHITE)
-    add_beam(model, fr.world(0.51, -0.02, 0.33), fr.world(0.51, -0.02, 0.47),
-             0.03, (40, 42, 46))
+    limb(model, fr, [(0.51, -0.02, 0.33), (0.51, -0.02, 0.47)], 0.03,
+         (40, 42, 46))
     # The quarters behind, their roof falling to the back.
     lean_to(model, fr, -1.05, -0.42, -0.54, 0.47, 0.28, 0.44, walls, blue)
     for deg, s, q, at in ((0, -0.42, 0, (-0.4, -0.04)),
@@ -180,13 +180,12 @@ def firestation():
         if deg == 0:
             casements(model, f, at, 0.13, 0.31, 0.38)
     top = (-0.66, -0.4, 0.38)
-    add_beam(model, fr.world(*top), fr.world(-0.66, -0.4, 0.83), 0.014,
-             (54, 56, 60))
+    limb(model, fr, [top, (-0.66, -0.4, 0.83)], 0.014, (54, 56, 60))
     for k in range(3):
         a = 2 * math.pi * k / 3
-        add_beam(model, fr.world(-0.66 + 0.11 * math.cos(a),
-                                 -0.4 + 0.11 * math.sin(a), 0.36),
-                 fr.world(-0.66, -0.4, 0.72), 0.01, (170, 172, 170))
+        limb(model, fr, [(-0.66 + 0.11 * math.cos(a),
+                          -0.4 + 0.11 * math.sin(a), 0.36),
+                         (-0.66, -0.4, 0.72)], 0.01, (170, 172, 170))
     # The hose tower: a storey of boards, four of plaster.
     s0, s1, q0, q1 = -0.8, -0.42, 0.18, 0.55
     add_block(model, fr, s0, s1, q0, q1, 0.0, 0.25, boards, side_shader=timber)
@@ -261,8 +260,8 @@ def library():
     arch_door(model, fr, (s1, -0.055), (s1, 0.055), (-1, 0), 0.22,
               (30, 28, 30), WHITE)
     for p in (-0.11, 0.11):
-        add_beam(model, fr.world(s1, p, 0.2), fr.world(s1 + 0.03, p, 0.2), 0.012,
-                 (30, 28, 30))
+        limb(model, fr, [(s1, p, 0.2), (s1 + 0.03, p, 0.2)], 0.012,
+             (30, 28, 30))
         add_spheroid(model, fr, s1 + 0.03, p, 0.175, 0.02, LAMP_YELLOW)
     # The wing into the garden.
     pitched(model, fr, -0.47, 0.5, -0.64, -0.19, 0.18, 0.3,
@@ -278,10 +277,8 @@ def library():
         n = round(math.dist(a, b) / 0.06)
         for k in range(n + 1):
             s, p = (a[i] + (b[i] - a[i]) * k / n for i in (0, 1))
-            add_beam(model, fr.world(s, p, 0.12), fr.world(s, p, 0.22), 0.014,
-                     (58, 42, 36))
-        add_beam(model, fr.world(*a, 0.19), fr.world(*b, 0.19), 0.012,
-                 (58, 42, 36))
+            limb(model, fr, [(s, p, 0.12), (s, p, 0.22)], 0.014, (58, 42, 36))
+        limb(model, fr, [(*a, 0.19), (*b, 0.19)], 0.012, (58, 42, 36))
     dark, olive = (46, 92, 40), (62, 96, 38)
     for k, (s, p, h, colour) in enumerate((
             (-0.26, 0.82, 0.98, dark), (-0.75, 1.0, 0.58, dark),
@@ -343,8 +340,7 @@ def church_05():
     vaulted(model, front, 0.0, 0.14, -0.14, 0.14, 0.26, 0.1, wall, red,
             z0=0.24, wall_colour=edge, n=8)
     for q in (-0.13, 0.13):
-        add_beam(model, front.world(0.12, q, 0), front.world(0.12, q, 0.26),
-                 0.024, iron)
+        limb(model, front, [(0.12, q, 0), (0.12, q, 0.26)], 0.024, iron)
     # A window of blue glass on each side under an arch of its own.
     for q, deg in ((-0.09, 90), (-1.13, -90)):
         g = along(fr, 0.39, q, deg)
@@ -355,8 +351,7 @@ def church_05():
             wall_quad(model, g, (0.1, a - 0.007), (0.1, a + 0.007), 0.0, 0.62,
                       0.018, (60, 84, 104), (-1, 0))
         for a in (-0.17, 0.17):
-            add_beam(model, g.world(0.11, a, 0), g.world(0.11, a, 0.55), 0.026,
-                     iron)
+            limb(model, g, [(0.11, a, 0), (0.11, a, 0.55)], 0.026, iron)
     # The drum, its lantern and the onion.
     at = dict(at=[-32.5, 21.7])
     drum = at | dict(round=True, laid="smooth")
@@ -383,7 +378,7 @@ def church_05():
     add_roof(model, fr, -0.88, 0.1, -0.18, 0.17, 0.5, 0.42, 0.018, grey,
              shader=gravel(fr, grey))
     for s in np.linspace(-0.86, 0.06, 6):
-        add_beam(model, fr.world(s, 0.15, 0), fr.world(s, 0.15, 0.42), 0.02, iron)
+        limb(model, fr, [(s, 0.15, 0), (s, 0.15, 0.42)], 0.02, iron)
     # The garden: a kiosk between hedges, a red bridge over the pond.
     ivory = (244, 226, 160)
     add_frustum(model, fr, 0.41, 0.75, 0.1, 0.1, 0.0, 0.05, stone, n=8)
@@ -392,7 +387,7 @@ def church_05():
     for k in range(6):
         a = k * math.pi / 3
         s, q = 0.41 + 0.075 * math.cos(a), 0.75 + 0.075 * math.sin(a)
-        add_beam(model, fr.world(s, q, 0.05), fr.world(s, q, 0.16), 0.02, ivory)
+        limb(model, fr, [(s, q, 0.05), (s, q, 0.16)], 0.02, ivory)
     add_frustum(model, fr, 0.41, 0.75, 0.115, 0.115, 0.16, 0.19, ivory, n=12)
     add_spheroid(model, fr, 0.41, 0.75, 0.19, 0.075, (92, 90, 112), dome=True)
     for s in (0.86, 0.08):
@@ -434,12 +429,11 @@ def garden_bridge(model, f, half_s, half_p, *, rise=0.13, n=8):
             a, b, -half_p, half_p)], (214, 140, 44), outward=f.world(0, 0, -1))
         for p in (-half_p, half_p):
             for up in (0.02, 0.085):
-                add_beam(model, f.world(a, p, deck(a) + up),
-                         f.world(b, p, deck(b) + up), 0.02, ochre)
+                limb(model, f, [(a, p, deck(a) + up), (b, p, deck(b) + up)],
+                     0.02, ochre)
     for s in (-half_s, 0.0, half_s):
         for p in (-half_p, half_p):
-            add_beam(model, f.world(s, p, 0), f.world(s, p, deck(s) + 0.13), 0.04,
-                     post)
+            limb(model, f, [(s, p, 0), (s, p, deck(s) + 0.13)], 0.04, post)
 
 
 def sacred_heart():
@@ -479,19 +473,19 @@ def sacred_heart():
     steel = (112, 92, 90)
     square = ((-w, -w), (-w, w), (w, w), (w, -w))
     for a, b in square:
-        add_beam(model, fr.world(ts + a, tp + b, 0),
-                 fr.world(ts + a, tp + b, h), 0.034, (84, 74, 80))
+        limb(model, fr, [(ts + a, tp + b, 0), (ts + a, tp + b, h)], 0.034,
+             (84, 74, 80))
     for k in range(8):
         z0, z1 = h * k / 8, h * (k + 1) / 8
         for (a, b), (c, e) in zip(square, square[1:] + square[:1]):
-            add_beam(model, fr.world(ts + a, tp + b, z1),
-                     fr.world(ts + c, tp + e, z1), 0.022, steel)
+            limb(model, fr, [(ts + a, tp + b, z1), (ts + c, tp + e, z1)],
+                 0.022, steel)
             q = (a, b, c, e) if k % 2 else (c, e, a, b)
-            add_beam(model, fr.world(ts + q[0], tp + q[1], z0),
-                     fr.world(ts + q[2], tp + q[3], z1), 0.014, steel)
+            limb(model, fr, [(ts + q[0], tp + q[1], z0),
+                             (ts + q[2], tp + q[3], z1)], 0.014, steel)
     for a, b in square[:2]:
-        add_beam(model, fr.world(ts + a, tp + b, h), fr.world(ts - a, tp - b, h),
-                 0.02, steel)
+        limb(model, fr, [(ts + a, tp + b, h), (ts - a, tp - b, h)], 0.02,
+             steel)
     add_post(model, fr, ts, tp, 0.075, 0.92, 1.24, (72, 58, 58))
     for k in range(4):
         g = along(fr, ts, tp, 90 * k)
@@ -509,12 +503,11 @@ def sacred_heart():
     motorcar(model, fr, 0.29, 1.09, (30, 110, 140), a=180)
     motorcar(model, fr, -0.42, 1.09, (190, 90, 74), a=180)
     for s, p in ((0.77, 0.97), (0.08, 0.95), (-0.55, 0.93), (-1.12, 0.96)):
-        add_beam(model, fr.world(s, p, 0), fr.world(s, p, 0.4), 0.016,
-                 (226, 226, 230))
-        add_beam(model, fr.world(s, p, 0.4), fr.world(s, p + 0.08, 0.41), 0.022,
-                 (170, 172, 182))
+        limb(model, fr, [(s, p, 0), (s, p, 0.4)], 0.016, (226, 226, 230))
+        limb(model, fr, [(s, p, 0.4), (s, p + 0.08, 0.41)], 0.022,
+             (170, 172, 182))
     for s in (1.17, 1.03, 0.88):
-        add_beam(model, fr.world(s, 0.6, 0), fr.world(s, 0.6, 0.5), 0.014, WHITE)
+        limb(model, fr, [(s, 0.6, 0), (s, 0.6, 0.5)], 0.014, WHITE)
     # Low walls to sit on, a bronze in the square.
     for a in ((0.5, 1.2, 0.665, 0.69), (1.18, 1.205, -0.17, 0.32),
               (0.78, 1.2, -0.87, -0.845)):
@@ -569,8 +562,7 @@ def museum():
         ring_crenels(model, fr, s, p, 0.14, h + 0.09, coping, n=12, h=0.03)
         add_frustum(model, fr, s, p, 0.12, 0.0, h + 0.07, h + 0.34, tile, n=16,
                     side_shader=speckle_shader(tile))
-        add_beam(model, fr.world(s, p, h + 0.3), fr.world(s, p, h + 0.45), 0.012,
-                 coping)
+        limb(model, fr, [(s, p, h + 0.3), (s, p, h + 0.45)], 0.012, coping)
     # Two pavilions, on each a railed platform with a cupola.
     for q in (-0.435, 0.295):
         pavilion(model, along(fr, 0.64, q), 0.36, 0.365, red, trim)
@@ -586,7 +578,7 @@ def museum():
     for k in range(6):
         a = k * math.pi / 3
         s, p = -0.33 + 0.08 * math.cos(a), -0.2 + 0.08 * math.sin(a)
-        add_beam(model, fr.world(s, p, 0), fr.world(s, p, 0.1), 0.016, crimson)
+        limb(model, fr, [(s, p, 0), (s, p, 0.1)], 0.016, crimson)
     add_spheroid(model, fr, -0.33, -0.2, 0.1, 0.1, (246, 170, 92), dome=True,
                  rise=0.9)
     cart = along(fr, -0.45, 0.2, 70)
@@ -641,8 +633,7 @@ def pavilion(model, fr, half_s, half_p, red, trim):
     add_frustum(model, fr, 0, 0, 0.075, 0.07, deck + 0.11, deck + 0.13, dark,
                 n=12)
     add_spheroid(model, fr, 0, 0, deck + 0.17, 0.062, dark, rise=0.9)
-    add_beam(model, fr.world(0, 0, deck + 0.2), fr.world(0, 0, deck + 0.38),
-             0.014, dark)
+    limb(model, fr, [(0, 0, deck + 0.2), (0, 0, deck + 0.38)], 0.014, dark)
 
 
 SITES = {

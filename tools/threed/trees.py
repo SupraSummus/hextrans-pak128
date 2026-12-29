@@ -17,10 +17,9 @@ from functools import partial
 
 import numpy as np
 
-from .building_kit import add_beam
 from .render import Material, unit
 from .snow import kept_clear, snowless
-from .solids import Frame, add_face, add_frustum, ngon
+from .solids import Frame, add_beam, add_face, add_frustum, limb, ngon
 from .textures import foliage
 
 BARK = (92, 68, 48)
@@ -187,8 +186,8 @@ def forked(model, fr: Frame, s, p, h, r, colour, *, z=0.0, foot=0.3,
         top = fork + crown * min(1, 0.52 + 0.5 * up + chance(-0.1, 0.1))
         wide = r * chance(0.36, 0.5)
         low = top - 0.42 * crown
-        add_beam(model, fr.world(s, p, fork - 0.5 * thick),
-                 fr.world(x, y, (low + top) / 2), 0.7 * thick, bark)
+        limb(model, fr, [(s, p, fork - 0.5 * thick), (x, y, (low + top) / 2)],
+             0.7 * thick, bark)
         leaves(model, fr, x, y, low, top, wide,
                [chance(0.92, 1.06) * c for c in colour], MOUND, CLUMP, 0.025,
                0.15)

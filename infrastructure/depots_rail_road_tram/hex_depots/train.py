@@ -4,10 +4,10 @@ from __future__ import annotations
 
 from tools.threed.building_kit import vault
 from tools.threed.laid import bricks
-from tools.threed.plot import limb, on_wall, plate
+from tools.threed.plot import on_wall, plate
 from tools.threed.props import shade
 from tools.threed.render import LIT
-from tools.threed.solids import Frame, add_block, add_face, ngon
+from tools.threed.solids import Frame, add_block, add_face, limb, ngon
 from tools.threed.special_colours import (
     LAMP_YELLOW, OWNER, WINDOW, WINDOW_LILAC)
 from tools.threed.textures import cloud, seams

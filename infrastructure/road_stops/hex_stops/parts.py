@@ -12,10 +12,10 @@ import numpy as np
 
 from infrastructure.road_stops.hex_terminals.bus import dotted
 from tools.threed.laid import cobbles
-from tools.threed.plot import COBBLE, PLOT, box, limb, plate
+from tools.threed.plot import COBBLE, PLOT, box, plate
 from tools.threed.props import along, bench, lean_to, rect, ribbed
 from tools.threed.render import LIT, Material
-from tools.threed.solids import Frame, add_block, add_face, add_post
+from tools.threed.solids import Frame, add_block, add_face, add_post, limb
 from tools.threed.special_colours import LAMP_YELLOW, OWNER, SECOND
 from tools.threed.textures import sheeting, weathered, yard
 from tools.threed.through_stop import Reach, slab, spaced

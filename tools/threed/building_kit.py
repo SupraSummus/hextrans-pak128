@@ -20,9 +20,8 @@ from .building import (
 from .dat import OBJ_LINE, edit_dat
 from .hex_synth import HEX_CORNER_XY, HexGeom
 from .panes import pane
-from .render import (
-    SUN_DIR, HexCamera, Model, face_shade, plan_turn, unit)
-from .solids import Frame, add_face, add_solid
+from .render import SUN_DIR, HexCamera, Model, face_shade, plan_turn
+from .solids import Frame, add_face
 
 # The wall away from the sun gets 0.7 of the light of the other, as in
 # pak128.  Its flat tops are only 1.06 times as bright as the sunny wall,
@@ -95,23 +94,6 @@ def vault(w, eave, rise, n=10):
     ellipse from the ground when `eave` is 0)."""
     return [(-w * math.cos(math.pi * k / n),
              eave + rise * math.sin(math.pi * k / n)) for k in range(n + 1)]
-
-
-def add_beam(model, a, b, w, color, **kw):
-    """Square beam `w` thick between world points `a` and `b`."""
-    a, b = np.asarray(a, float), np.asarray(b, float)
-    d = b - a
-    d = unit(d)
-    side = np.cross(d, (0.0, 0.0, 1.0))
-    if math.hypot(*side) < 1e-6:
-        side = np.cross(d, (1.0, 0.0, 0.0))
-    side = unit(side)
-    lift = np.cross(side, d)
-    h = w / 2
-    ring = [side * h + lift * h, -side * h + lift * h,
-            -side * h - lift * h, side * h - lift * h]
-    add_solid(model, [tuple(a + r) for r in ring], [tuple(b + r) for r in ring],
-              color, **kw)
 
 
 # --- Bake ---------------------------------------------------------------------

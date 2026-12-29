@@ -11,12 +11,12 @@ import math
 from tools.threed.building_kit import ground
 from tools.threed.laid import blocks, bricks, gravel, shingles, slates
 from tools.threed.panes import SomeLit
-from tools.threed.plot import gateway, limb, on_wall, sashes, wall_sign
+from tools.threed.plot import gateway, on_wall, sashes, wall_sign
 from tools.threed.props import (
     along, pitched, rect, ring_solid, shade, turned_frame)
 from tools.threed.render import Model
 from tools.threed.sights import steps
-from tools.threed.solids import add_block, add_frustum, add_solid
+from tools.threed.solids import add_block, add_frustum, add_solid, limb
 from tools.threed.special_colours import SECOND, WINDOW_GREY, WINDOW_LILAC
 from tools.threed.trees import tree
 from tools.threed.textures import render_coat, yard

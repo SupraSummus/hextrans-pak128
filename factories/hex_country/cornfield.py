@@ -13,12 +13,12 @@ import numpy as np
 from factories.hex_fields.crops import Plants, stand
 from tools.threed.building_kit import ground
 from tools.threed.outline import distance
-from tools.threed.plot import fence, limb
+from tools.threed.plot import fence
 from tools.threed.props import (
     along, old_pine, rect, ring_solid, shade, tractor, turned_frame, wheel)
 from tools.threed.render import GLASS, Model
 from tools.threed.shaders import everywhere, pixel_noise, speckle_shader
-from tools.threed.solids import add_block, add_frustum
+from tools.threed.solids import add_block, add_frustum, limb
 from tools.threed.textures import cloud, lay
 
 DIMS = (3, 3)

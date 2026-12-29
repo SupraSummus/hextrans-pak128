@@ -18,7 +18,7 @@ from pathlib import Path
 
 import numpy as np
 
-from tools.threed.building_kit import add_beam, ground
+from tools.threed.building_kit import ground
 from tools.threed.factory_kit import SOOT, brick_stack, warning_lights
 from tools.threed.laid import bricks, fieldstone, gravel
 from tools.threed.plot import INWARD, gateway, lathe, on_wall, sashes
@@ -29,7 +29,7 @@ from tools.threed.shaders import everywhere, speckle_shader
 from tools.threed.sites import Site, main
 from tools.threed.solids import (
     Frame, add_block, add_face, add_frustum, add_prism, add_solid,
-    add_spheroid)
+    add_spheroid, limb)
 from tools.threed.special_colours import LAMP_WHITE, WINDOW
 from tools.threed.textures import (
     cloud, gravelled, seams, sheeting, streaked, weathered, yard)
@@ -100,8 +100,7 @@ def glass_factory():
         add_face(model, [FR.world(s, p + out * 0.005, z) for s, z in
                          ((s0, eave), (s1, eave), (mid, ridge))], VERDIGRIS,
                  outward=FR.world(mid, 0, eave))
-        add_beam(model, FR.world(s1, p, 0), FR.world(s1, p, eave), 0.02,
-                 (216, 214, 220))
+        limb(model, FR, [(s1, p, 0), (s1, p, eave)], 0.02, (216, 214, 220))
     front = (-0.71, -0.395, -0.085, 0.225, 0.535)
     for z, at in ((0.69, front), (0.385, front), (0.085, front[:2])):
         sashes(model, FR, "s", s1, at, 0.12, z, 0.14)
@@ -128,10 +127,9 @@ def glass_factory():
             (86, 84, 86))
     gateway(model, FR, "back p", b1, -0.925, 0.35, 0.235, leaf=TIMBER,
             frame=DOOR_FRAME, leaves=2)
-    add_beam(model, FR.world(-0.85, 0.4, 0.35), FR.world(-0.85, 0.4, 0.88),
-             0.05, (120, 120, 126), material=METAL)
-    add_beam(model, FR.world(-0.85, 0.4, 0.88), FR.world(-0.85, 0.4, 0.9),
-             0.06, SOOT)
+    limb(model, FR, [(-0.85, 0.4, 0.35), (-0.85, 0.4, 0.88)], 0.05,
+         (120, 120, 126), material=METAL)
+    limb(model, FR, [(-0.85, 0.4, 0.88), (-0.85, 0.4, 0.9)], 0.06, SOOT)
 
     brick_stack(model, FR, -0.76, -0.17, ((1.13, 0.082), (1.58, 0.066),
                                       (1.83, 0.054)))
@@ -164,8 +162,7 @@ def textile_factory():
         add_prism(model, FR, r, 0.0, z, STONE, side_shader=wall,
                   top_shader=gravel(FR, RED_FELT))
     for (a, b), (c, d) in zip(plan, plan[1:] + plan[:1]):
-        add_beam(model, FR.world(a, b, z + 0.012), FR.world(c, d, z + 0.012),
-                 0.03, COPING)
+        limb(model, FR, [(a, b, z + 0.012), (c, d, z + 0.012)], 0.03, COPING)
 
     storeys = (0.36, 0.64, 0.93, 1.22)
     pairs, fours = (-0.865, -0.715), (0.33, 0.485, 0.64, 0.79)
@@ -287,17 +284,16 @@ def cement_silo(model, p, s=0.0, r=0.257, z0=0.43, z1=1.12):
                     IRON, n=24, top_shader=crown)
     for k in range(6):
         t = k * math.pi / 3 + 0.2
-        add_beam(model, FR.world(s, p, z1 + 0.008),
-                 FR.world(s + r * math.cos(t), p + r * math.sin(t), z1 + 0.008),
-                 0.01, IRON)
+        limb(model, FR, [(s, p, z1 + 0.008),
+                         (s + r * math.cos(t), p + r * math.sin(t),
+                          z1 + 0.008)], 0.01, IRON)
     d = 0.185
     ring = rect(s - d, s + d, p - d, p + d)
     for (a, b), (c, e) in zip(ring, ring[1:] + ring[:1]):
-        add_beam(model, FR.world(a, b, 0), FR.world(a, b, z0), 0.028, YELLOW)
-        add_beam(model, FR.world(a, b, z0 - 0.01), FR.world(c, e, z0 - 0.01),
-                 0.028, YELLOW)
+        limb(model, FR, [(a, b, 0), (a, b, z0)], 0.028, YELLOW)
+        limb(model, FR, [(a, b, z0 - 0.01), (c, e, z0 - 0.01)], 0.028, YELLOW)
         for u, v in ((0.05, z0 - 0.06), (z0 - 0.06, 0.05)):
-            add_beam(model, FR.world(a, b, u), FR.world(c, e, v), 0.014, YELLOW)
+            limb(model, FR, [(a, b, u), (c, e, v)], 0.014, YELLOW)
     top, far = z1 + 0.2, s - 0.47
     q = p + 0.08
     tube(model, [(s, q, z1), (s, q, top), (far, q, top), (far, q, 0.06),
@@ -382,9 +378,9 @@ def cementmill():
                  shader=speckle_shader(LIMESTONE))
     ring = rect(b0 - 0.01, b1 + 0.01, q0 - 0.01, q1 + 0.01)
     for (a, b), (c, d) in zip(ring, ring[1:] + ring[:1]):
-        add_beam(model, FR.world(a, b, 0), FR.world(a, b, 0.26), 0.026, YELLOW)
+        limb(model, FR, [(a, b, 0), (a, b, 0.26)], 0.026, YELLOW)
         for z in (0.12, 0.24):
-            add_beam(model, FR.world(a, b, z), FR.world(c, d, z), 0.022, YELLOW)
+            limb(model, FR, [(a, b, z), (c, d, z)], 0.022, YELLOW)
     a, b = np.array((0.5, -0.87, 0.2)), np.array((-0.6, -0.96, 0.68))
     add_solid(model, *[[FR.world(*(e + (0, w, dz))) for e, w in
                         ((a, -0.075), (b, -0.075), (b, 0.075), (a, 0.075))]
@@ -393,11 +389,11 @@ def cementmill():
     for t in (0.14, 0.78):
         for dt in (0.0, 0.05):
             c = a + (b - a) * (t + dt)
-            add_beam(model, FR.world(*(c + (0, -0.085, 0.035))),
-                     FR.world(*(c + (0, 0.085, 0.035))), 0.022, IRON)
+            limb(model, FR, [c + (0, -0.085, 0.035), c + (0, 0.085, 0.035)],
+                 0.022, IRON)
         for w in (-0.06, 0.06):
-            add_beam(model, FR.world(c[0], c[1] + w, 0),
-                     FR.world(c[0], c[1] + w, c[2]), 0.02, IRON)
+            limb(model, FR, [(c[0], c[1] + w, 0), (c[0], c[1] + w, c[2])],
+                 0.02, IRON)
     on_wall(model, FR, "s", s1, (-0.965,), 0.21, 0.63, 0.8, YELLOW)
     on_wall(model, FR, "s", s1, (-0.965,), 0.17, 0.65, 0.78, BLUE, 0.01)
 
@@ -422,9 +418,8 @@ def cementmill():
     on_wall(model, FR, "back p", 0.25, (1.155,), 0.11, 0.07, 0.17,
             LAMP_WHITE)
     for k in range(6):
-        add_beam(model, FR.world(1.2, 0.32, 0.06 * k),
-                 FR.world(1.2, 0.32, 0.06 * (k + 1)), 0.022,
-                 (236, 232, 228) if k % 2 else (200, 24, 24))
+        limb(model, FR, [(1.2, 0.32, 0.06 * k), (1.2, 0.32, 0.06 * (k + 1))],
+             0.022, (236, 232, 228) if k % 2 else (200, 24, 24))
     return model, mouth
 
 

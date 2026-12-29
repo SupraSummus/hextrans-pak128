@@ -6,11 +6,11 @@ from __future__ import annotations
 from tools.threed.building_kit import ground
 from tools.threed.laid import stones
 from tools.threed.plot import (
-    COBBLE, box, cobbled, guard, limb, on_wall, plate, sashes)
+    COBBLE, box, cobbled, guard, on_wall, plate, sashes)
 from tools.threed.props import along, motorcar, person, turned_frame, wheel
 from tools.threed.render import Model
 from tools.threed.solids import (
-    add_block, add_frustum, add_solid, add_spheroid)
+    add_block, add_frustum, add_solid, add_spheroid, limb)
 from tools.threed.special_colours import WINDOW, WINDOW_LILAC
 from tools.threed.textures import sheeting, trail, weathered, yard
 from tools.threed.trees import cypress, poplar

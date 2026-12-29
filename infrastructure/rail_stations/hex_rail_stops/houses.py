@@ -3,9 +3,9 @@ from __future__ import annotations
 
 import math
 
-from tools.threed.plot import gabled, guard, limb, on_wall
+from tools.threed.plot import gabled, guard, on_wall
 from tools.threed.props import bench, lean_to, ribbed, vaulted
-from tools.threed.solids import Frame, add_block, add_frustum
+from tools.threed.solids import Frame, add_block, add_frustum, limb
 from tools.threed.textures import render_coat, weathered
 from tools.threed.through_stop import Reach, spaced
 

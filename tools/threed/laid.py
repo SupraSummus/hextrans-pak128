@@ -12,12 +12,11 @@ from functools import partial
 
 import numpy as np
 
-from .building_kit import add_beam
 from .frame import PLOT, Frame
 from .hex_synth import hash_noise01
 from .render import ELEV, PIXELS_PER_UNIT
 from .shaders import cell_noise, everywhere, pixel_noise
-from .solids import add_face, add_solid
+from .solids import add_beam, add_face, add_solid
 from .special_colours import grained
 from .textures import cloud
 

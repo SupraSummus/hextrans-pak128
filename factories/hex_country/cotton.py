@@ -10,7 +10,7 @@ from __future__ import annotations
 import numpy as np
 
 from factories.hex_fields.crops import Plants, stand
-from tools.threed.building_kit import add_beam, ground
+from tools.threed.building_kit import ground
 from tools.threed.laid import bricks
 from tools.threed.outline import distance
 from tools.threed.plot import gateway, on_wall, sashes
@@ -18,7 +18,7 @@ from tools.threed.props import (
     along, pitched, rect, ring_solid, shrub, tin_shed, turned_frame, wheel)
 from tools.threed.render import GLASS, Model
 from tools.threed.shaders import everywhere, pixel_noise
-from tools.threed.solids import add_block, add_face
+from tools.threed.solids import add_block, add_face, limb
 from tools.threed.special_colours import WINDOW
 from tools.threed.textures import cloud, tin
 from tools.threed.trees import cypress, tree
@@ -91,8 +91,8 @@ def farmhouse(model):
               (240, 236, 232))
     add_block(model, FARM, -1.39, -1.35, -0.94, -0.89, 0.51, 0.53,
               (40, 38, 38))
-    add_beam(model, FARM.world(-1.42, -1.36, 0.4),
-             FARM.world(-1.42, -1.36, 0.72), 0.012, (214, 214, 214))
+    limb(model, FARM, [(-1.42, -1.36, 0.4), (-1.42, -1.36, 0.72)], 0.012,
+         (214, 214, 214))
     for k, p in enumerate((-1.6, -1.55, -1.46, -1.08, -1.02)):
         shrub(model, FARM, s1 + 0.04, p, 0.04 + 0.01 * (k % 2),
               colour=(84, 146, 40))

@@ -13,11 +13,11 @@ import itertools
 
 from tools.threed.building_kit import ground
 from tools.threed.laid import blocks
-from tools.threed.plot import fence, limb
+from tools.threed.plot import fence
 from tools.threed.props import (
     along, fir, person, pitched, plot_of, shade, shrub)
 from tools.threed.render import Model
-from tools.threed.solids import add_block, add_post
+from tools.threed.solids import add_block, add_post, limb
 from tools.threed.textures import render_coat, yard
 from tools.threed.trees import MOUND, forked, poplar, tree
 

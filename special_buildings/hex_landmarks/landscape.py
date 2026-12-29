@@ -6,17 +6,17 @@ import math
 
 import numpy as np
 
-from tools.threed.building_kit import add_beam
 from tools.threed.plot import (
-    COBBLE, CORNERS, LAWN, PLOT, RED, WHITE, lathe, limb,
-    on_wall, palings, paved, plate, railing, slab, viewer)
+    COBBLE, CORNERS, LAWN, PLOT, RED, WHITE, lathe, on_wall, palings, paved,
+    plate, railing, slab, viewer)
 from tools.threed.props import along, fir, motorcar, shade
 from tools.threed.laid import blocks, bricks, stones
 from tools.threed.panes import SomeLit
 from tools.threed.render import unit
 from tools.threed.sights import rock, steps
 from tools.threed.solids import (
-    add_block, add_face, add_frustum, add_post, add_roof, add_solid)
+    add_beam, add_block, add_face, add_frustum, add_post, add_roof, add_solid,
+    limb)
 from tools.threed.shaders import everywhere, pixel_noise, speckle_shader
 from tools.threed.special_colours import LAMP_RED, LAMP_WHITE, WINDOW
 from tools.threed.textures import (
@@ -685,12 +685,10 @@ def radio_tower(model, fr):
         for k in range(4):
             f = along(fr, s, p, 90 * k + 30)
             n = unit(np.subtract(f.world(1, 0, 0), f.world(0, 0, 0)))
-            add_beam(model, f.world(0, 0, z), f.world(0.09, 0, z), 0.04,
-                     (240, 240, 240))
+            limb(model, f, [(0, 0, z), (0.09, 0, z)], 0.04, (240, 240, 240))
             dish(model, np.array(f.world(0.1, 0, z)), n, 0.045, 0.025,
                  (290, 290, 290))
-            add_beam(model, f.world(0.09, 0, z), f.world(0.11, 0, z), 0.018,
-                     (70, 70, 72))
+            limb(model, f, [(0.09, 0, z), (0.11, 0, z)], 0.018, (70, 70, 72))
 
 
 def radar(model, fr):
@@ -799,8 +797,8 @@ def futuristic(model, fr):
               n=28, **({} if low[2] else {"side_shader": panes}))
     add_frustum(model, f, 0.0, 0.0, 0.095, 0.095, 3.44, 3.445, (190, 152, 136),
                 n=20)
-    add_beam(model, fr.world(0, 0, 3.4), fr.world(0, 0, 3.8), 0.025, tan)
-    add_beam(model, fr.world(0, 0, 3.8), fr.world(0, 0, 3.84), 0.025, RED)
+    limb(model, fr, [(0, 0, 3.4), (0, 0, 3.8)], 0.025, tan)
+    limb(model, fr, [(0, 0, 3.8), (0, 0, 3.84)], 0.025, RED)
 
     edge = PLOT - 0.02
     palings(model, fr, [(a * edge, b * edge) for a, b in CORNERS], 0.0, 0.08,

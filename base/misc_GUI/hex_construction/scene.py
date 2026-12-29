@@ -30,14 +30,14 @@ from tools.threed.bespoke import bake_atlas
 from tools.threed.building_kit import AMBIENT, CAMERA, preview
 from tools.threed.factory_kit import log
 from tools.threed.laid import boards, bricks, stones
-from tools.threed.plot import PLOT, edges, limb, paved, plate
+from tools.threed.plot import PLOT, edges, paved, plate
 from tools.threed.props import (
     TYRE, along, chamfered, lifted, motorcar, pile, rect, ring_solid, shade,
     terrain, wheel)
 from tools.threed.render import Model, render
 from tools.threed.shaders import everywhere
 from tools.threed.solids import (
-    Frame, add_block, add_face, add_frustum, add_prism, add_spheroid)
+    Frame, add_block, add_face, add_frustum, add_prism, add_spheroid, limb)
 from tools.threed.square_diff import View
 from tools.threed.textures import cloud, mesh, sheeting, yard
 from tools.threed.way import edge_frame

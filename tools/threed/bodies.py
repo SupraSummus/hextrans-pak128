@@ -16,12 +16,11 @@ from itertools import product
 
 import numpy as np
 
-from .building_kit import add_beam
 from .laid import PX, ROOFS, UP, bond, gable_wall, gravel
 from .panes import panes
 from .shaders import cell_noise, everywhere, pixel_noise
 from .snow import sweep
-from .solids import Frame, add_block, add_face
+from .solids import Frame, add_beam, add_block, add_face
 from .special_colours import grained
 from .textures import cloud, flowers
 

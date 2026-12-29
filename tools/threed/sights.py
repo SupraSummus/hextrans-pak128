@@ -6,12 +6,13 @@ from __future__ import annotations
 
 import math
 
-from .building_kit import add_beam, wall_quad
+from .building_kit import wall_quad
 from .laid import bricks
 from .panes import pane
 from .props import along, pitched, ring_solid, shade, walls_of
 from .shaders import speckle_shader
-from .solids import Frame, add_block, add_face, add_frustum, add_post, ngon
+from .solids import (
+    Frame, add_block, add_face, add_frustum, add_post, limb, ngon)
 from .textures import render_coat
 
 GOLD = (222, 186, 70)
@@ -144,9 +145,9 @@ def arch_curve(p0, p1, spring, crown, *, n=8, pointed=False):
 
 
 def cross(model, fr: Frame, s, p, z, h=0.12, colour=GOLD, *, w=0.014):
-    add_beam(model, fr.world(s, p, z), fr.world(s, p, z + h), w, colour)
-    add_beam(model, fr.world(s, p - h * 0.3, z + h * 0.66),
-             fr.world(s, p + h * 0.3, z + h * 0.66), w, colour)
+    limb(model, fr, [(s, p, z), (s, p, z + h)], w, colour)
+    limb(model, fr, [(s, p - h * 0.3, z + h * 0.66),
+                     (s, p + h * 0.3, z + h * 0.66)], w, colour)
 
 
 # --- Garden and square --------------------------------------------------------
@@ -163,7 +164,7 @@ def rock(model, fr: Frame, s, p, r, h, colour=(140, 134, 124), *, a=0.0):
 
 
 def parasol(model, fr: Frame, s, p, colours, *, r=0.09, h=0.17):
-    add_beam(model, fr.world(s, p, 0), fr.world(s, p, h), 0.01, (220, 220, 216))
+    limb(model, fr, [(s, p, 0), (s, p, h)], 0.01, (220, 220, 216))
     ring = ngon(s, p, r, 8)
     top = fr.world(s, p, h + 0.05)
     for k in range(8):

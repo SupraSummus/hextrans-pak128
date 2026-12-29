@@ -4,10 +4,8 @@ from __future__ import annotations
 
 import math
 
-from tools.threed.plot import limb
 from tools.threed.props import turned_frame
-from tools.threed.solids import (
-    add_face, add_post, add_spheroid)
+from tools.threed.solids import add_face, add_post, add_spheroid, limb
 from tools.threed.textures import water, weathered
 
 DIMS = (3, 3)

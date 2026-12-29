@@ -3,9 +3,10 @@ boards and a green trim, and a tower of brown boards."""
 from __future__ import annotations
 
 from tools.threed.laid import gravel, slates
-from tools.threed.plot import edges, limb, on_wall
+from tools.threed.plot import edges, on_wall
 from tools.threed.props import along, rect
-from tools.threed.solids import Frame, add_block, add_face, add_post, add_roof
+from tools.threed.solids import (
+    Frame, add_block, add_face, add_post, add_roof, limb)
 from tools.threed.textures import render_coat, sheeting, weathered
 
 from .parts import (

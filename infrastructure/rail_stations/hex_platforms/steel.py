@@ -5,12 +5,12 @@ from __future__ import annotations
 import numpy as np
 
 from infrastructure.road_stops.hex_terminals.bus import dotted
-from tools.threed.plot import PLOT, limb, on_wall
+from tools.threed.plot import PLOT, on_wall
 from tools.threed.props import ribbed
 from tools.threed.render import Material
 from tools.threed.shaders import cell_noise, everywhere
 from tools.threed.solids import (
-    Frame, add_block, add_face, add_post, add_prism, add_solid, ngon)
+    Frame, add_block, add_face, add_post, add_prism, add_solid, limb, ngon)
 from tools.threed.special_colours import LAMP_BLUE, OWNER
 from tools.threed.textures import render_coat
 from tools.threed.through_stop import Reach, bays

@@ -7,14 +7,14 @@ import math
 
 from tools.threed.building_kit import ground
 from tools.threed.laid import boards, bricks, slates, slope, stones
-from tools.threed.plot import (
-    COBBLE, box, edges, lathe, limb, on_wall, plate, sashes)
+from tools.threed.plot import COBBLE, box, edges, lathe, on_wall, plate, sashes
 from tools.threed.props import (
     along, hedge, lamp_tree, motorcar, person, pitched, rect, ring_solid,
     turned_frame)
 from tools.threed.render import Model
 from tools.threed.sights import parasol
-from tools.threed.solids import add_block, add_post, add_solid, add_spheroid
+from tools.threed.solids import (
+    add_block, add_post, add_solid, add_spheroid, limb)
 from tools.threed.special_colours import WINDOW_BLUE, WINDOW_LILAC
 from tools.threed.textures import flowers, render_coat, stripes, yard
 from tools.threed.trees import thuja, tree

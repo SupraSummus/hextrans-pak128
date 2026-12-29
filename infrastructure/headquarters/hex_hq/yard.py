@@ -10,7 +10,7 @@ import numpy as np
 
 from tools.threed.drawn import area, band, drawn
 from tools.threed.laid import boards, slabs
-from tools.threed.plot import lathe, limb, on_wall, plate, wall_sign
+from tools.threed.plot import lathe, on_wall, plate, wall_sign
 from tools.threed.props import (
     along, fir, flag, lantern, motorcar, pitched, rect, truck, turned_frame,
     vaulted)
@@ -18,7 +18,7 @@ from tools.threed.render import Model
 from tools.threed.shaders import everywhere
 from tools.threed.sights import picnic
 from tools.threed.snow import SNOW, frosted
-from tools.threed.solids import add_block
+from tools.threed.solids import add_block, limb
 from tools.threed.special_colours import GREYS, OWNER
 from tools.threed.textures import cloud, sheeting, yard
 from tools.threed.trees import SKIRTS, SPINDLE, tree

@@ -12,14 +12,14 @@ from factories.hex_oil.parts import (
 from tools.threed.building_kit import ground, wall_quad
 from tools.threed.factory_kit import SOOT, STEEL
 from tools.threed.laid import PX, bricks
-from tools.threed.plot import aerial, lathe, limb
+from tools.threed.plot import aerial, lathe
 from tools.threed.props import (
     along, bench, fir, hedge, lying_tank, pile, shade, street_lamp, truck,
     walls_of, wheels)
 from tools.threed.render import METAL, Model
 from tools.threed.shaders import everywhere, speckle_shader
 from tools.threed.solids import (
-    add_block, add_frustum, add_post, add_spheroid, ngon)
+    add_block, add_frustum, add_post, add_spheroid, limb, ngon)
 from tools.threed.special_colours import LAMP_WHITE, OWNER, WINDOW
 from tools.threed.textures import render_coat, stripes, yard
 

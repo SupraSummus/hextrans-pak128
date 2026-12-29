@@ -11,11 +11,11 @@ from tools.threed.building_kit import wall_quad
 from tools.threed.drawn import area, drawn
 from tools.threed.laid import slates
 from tools.threed.panes import SomeLit
-from tools.threed.plot import cobbled, lathe, limb, on_wall
+from tools.threed.plot import cobbled, lathe, on_wall
 from tools.threed.props import along, fir, plot_of, rect, shade, shrub
 from tools.threed.render import Model
 from tools.threed.solids import (
-    Frame, add_block, add_face, add_frustum, add_spheroid)
+    Frame, add_block, add_face, add_frustum, add_spheroid, limb)
 from tools.threed.textures import cloud, sheeting, yard
 
 DIMS = (2, 2)

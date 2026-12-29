@@ -10,10 +10,10 @@ from tools.threed.city_things import vent
 from tools.threed.factory_kit import COOLER, brick_stack, warning_lights
 from tools.threed.laid import bricks
 from tools.threed.plot import (
-    gateway, ladder, lathe, limb, on_wall, sashes, wall_sign)
+    gateway, ladder, lathe, on_wall, sashes, wall_sign)
 from tools.threed.props import along, fir, flat_block, hoist, truck
 from tools.threed.render import Model
-from tools.threed.solids import add_block
+from tools.threed.solids import add_block, limb
 from tools.threed.special_colours import LAMP_RED, WINDOW
 from tools.threed.textures import weathered, yard
 from tools.threed.trees import cypress, tree

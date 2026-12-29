@@ -15,7 +15,7 @@ from pathlib import Path
 import numpy as np
 
 from factories.hex_food import market
-from tools.threed.building_kit import add_beam, ground
+from tools.threed.building_kit import ground
 from tools.threed.city_things import vent
 from tools.threed.factory_kit import COOLER, SOOT, brick_stack
 from tools.threed.laid import bricks, gravel
@@ -23,7 +23,7 @@ from tools.threed.plot import gateway, on_wall, sashes
 from tools.threed.props import cowl, hoist, rect, shrub, turned_frame
 from tools.threed.render import LIT, Model
 from tools.threed.sites import Site, main
-from tools.threed.solids import add_frustum, add_prism, add_spheroid
+from tools.threed.solids import add_frustum, add_prism, add_spheroid, limb
 from tools.threed.special_colours import LAMP_RED, WINDOW
 from tools.threed.textures import cloud, gravelled, yard
 from tools.threed.trees import poplar
@@ -73,8 +73,8 @@ def grain_mill() -> tuple[Model, tuple]:
         rim += [(s1, p1), (s0, p1)]
     rim.append((-1.28, p0))
     for (a, b), (c, d) in zip(rim, rim[1:] + rim[:1]):
-        add_beam(model, fr.world(a, b, top + 0.012),
-                 fr.world(c, d, top + 0.012), 0.028, (124, 122, 118))
+        limb(model, fr, [(a, b, top + 0.012), (c, d, top + 0.012)], 0.028,
+             (124, 122, 118))
 
     floors = (0.1, 0.41, 0.69)
     pane = dict(h=0.115, cols=1, rows=1, glass=MILL_PANES, frame=MILL_SASH)
@@ -112,8 +112,8 @@ def grain_mill() -> tuple[Model, tuple]:
                 (236, 234, 232), n=8)
     add_frustum(model, fr, 0.675, 0.145, 0.026, 0.026, top + 0.25, top + 0.28,
                 SOOT, n=8)
-    add_beam(model, fr.world(-0.78, 0.18, top), fr.world(-0.78, 0.18, 1.22),
-             0.014, (240, 240, 240))
+    limb(model, fr, [(-0.78, 0.18, top), (-0.78, 0.18, 1.22)], 0.014,
+         (240, 240, 240))
     add_spheroid(model, fr, -0.78, 0.18, 1.23, 0.013, LAMP_RED, material=LIT)
 
     brick_stack(model, fr, -1.42, -0.06, ((1.1, 0.082), (1.55, 0.068),

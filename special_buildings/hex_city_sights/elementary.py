@@ -6,10 +6,11 @@ from __future__ import annotations
 from tools.threed.building_kit import ground
 from tools.threed.laid import bricks, shingles, slope, stones
 from tools.threed.plot import (
-    COBBLE, box, gabled, lathe, limb, on_wall, palings, plate)
+    COBBLE, box, gabled, lathe, on_wall, palings, plate)
 from tools.threed.props import along, hedge, leafy, motorcar, plot_of, shrub
 from tools.threed.render import LIT, Model
-from tools.threed.solids import add_block, add_post, add_solid, add_spheroid
+from tools.threed.solids import (
+    add_block, add_post, add_solid, add_spheroid, limb)
 from tools.threed.special_colours import LAMP_YELLOW, WINDOW, WINDOW_LILAC
 from tools.threed.textures import flowers, sheeting, trail, weathered, yard
 from tools.threed.trees import cypress

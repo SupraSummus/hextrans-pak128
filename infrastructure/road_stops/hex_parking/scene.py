@@ -16,10 +16,10 @@ from pathlib import Path
 from infrastructure.road_stops.hex_stops.parts import IN, sides
 from infrastructure.road_stops.hex_terminals.scene import junction_preview
 from tools.threed import through_stop
-from tools.threed.plot import PLOT, limb, wall_sign
+from tools.threed.plot import PLOT, wall_sign
 from tools.threed.props import motorcar
 from tools.threed.render import LIT
-from tools.threed.solids import add_block, add_post
+from tools.threed.solids import add_block, add_post, limb
 from tools.threed.special_colours import OWNER
 from tools.threed.textures import yard
 from tools.threed.through_stop import Stop, slab, spaced

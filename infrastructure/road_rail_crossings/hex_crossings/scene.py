@@ -32,11 +32,10 @@ from infrastructure.roads.road_params import (
     LINE_W, PAINT, ROAD_040, ROAD_090, RoadParams, RoadSurface)
 from tools.threed import way_surface as ws
 from tools.threed import way_topology as wt
-from tools.threed.building_kit import add_beam
 from tools.threed.crossing import bake, corner
 from tools.threed.render import LIT, HexCamera, Model
 from tools.threed.shaders import pixel_noise
-from tools.threed.solids import Frame, add_block, add_post
+from tools.threed.solids import Frame, add_beam, add_block, add_post
 from tools.threed.special_colours import LAMP_RED as LAMP_ON
 
 CROSSINGS_DIR = Path(__file__).resolve().parent.parent

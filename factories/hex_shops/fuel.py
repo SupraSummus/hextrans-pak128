@@ -7,12 +7,13 @@ import math
 
 from tools.threed.building_kit import ground
 from tools.threed.plot import (
-    box, edges, gateway, lathe, limb, on_wall, plate, sashes, wall_sign)
+    box, edges, gateway, lathe, on_wall, plate, sashes, wall_sign)
 from tools.threed.props import (
     lying_tank, motorcar, rect, ring_solid, text_width, truck, turned_frame)
 from tools.threed.render import Model
 from tools.threed.shaders import speckle_shader
-from tools.threed.solids import add_block, add_face, add_frustum, add_post
+from tools.threed.solids import (
+    add_block, add_face, add_frustum, add_post, limb)
 from tools.threed.special_colours import LAMP_YELLOW, WINDOW_BLUE
 from tools.threed.textures import lettering, render_coat, weathered, yard
 from tools.threed.trees import SPINDLE, tree

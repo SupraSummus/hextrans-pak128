@@ -16,13 +16,12 @@ import numpy as np
 
 from tools.threed.building import SQRT3, footprint
 from tools.threed.laid import blocks, bricks, shingles, slates
-from tools.threed.plot import (
-    arches, gateway, lathe, limb, on_wall, sashes)
+from tools.threed.plot import arches, gateway, lathe, on_wall, sashes
 from tools.threed.props import (
     along, bench, pitched, rect, ring_solid, shade, turned_frame, wheels)
 from tools.threed.render import Model
 from tools.threed.solids import (
-    add_block, add_face, add_post, add_prism, add_roof, add_solid)
+    add_block, add_face, add_post, add_prism, add_roof, add_solid, limb)
 from tools.threed.special_colours import LAMP_YELLOW
 from tools.threed.textures import sheeting, yard
 

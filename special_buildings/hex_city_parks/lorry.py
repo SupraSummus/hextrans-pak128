@@ -1,9 +1,9 @@
 """The old pickup that stands at the circus and at the rugby pitch."""
 from __future__ import annotations
 
-from tools.threed.plot import limb, loft
+from tools.threed.plot import loft
 from tools.threed.props import rect, ring_solid, wheels
-from tools.threed.solids import add_block
+from tools.threed.solids import add_block, limb
 
 
 def pickup(model, f, colour, sides):

@@ -6,11 +6,11 @@ import math
 
 import numpy as np
 
-from tools.threed.building_kit import add_beam, wall_quad
+from tools.threed.building_kit import wall_quad
 from tools.threed.laid import slabs, stones
 from tools.threed.plot import (
     BLOOMS, COBBLE, CORNERS, DARK_STONE, GOLD, LEAF, PLOT, RED, SLATE, TRUNK,
-    bed_square, cobbled, fence, lathe, limb, loft, on_wall, paved, rod, viewer,
+    bed_square, cobbled, fence, lathe, loft, on_wall, paved, rod, viewer,
     wall_sign)
 from tools.threed.props import along, bench, shade, shrub
 from tools.threed.sculpture import (
@@ -18,8 +18,8 @@ from tools.threed.sculpture import (
 from tools.threed.shaders import everywhere, pixel_noise, speckle_shader
 from tools.threed.snow import summer_only, sweep
 from tools.threed.solids import (
-    Frame, add_block, add_face, add_frustum, add_post, add_solid,
-    add_spheroid, ngon)
+    Frame, add_block, add_face, add_frustum, add_post, add_solid, add_spheroid,
+    limb, ngon)
 from tools.threed.special_colours import LAMP_YELLOW, WINDOW
 from tools.threed.textures import (
     flowers, foliage, weathered, windows, yard)
@@ -284,8 +284,7 @@ def apple(model, fr):
         (0.2, 0.1), (0.23, 0.17), (0.31, 0.235), (0.42, 0.265), (0.52, 0.262),
         (0.6, 0.22), (0.655, 0.14), (0.66, 0.05))],
           n=20, side_shader=peel)
-    add_beam(model, fr.world(0, 0, 0.64), fr.world(0.0, 0.03, 0.7), 0.02,
-             TRUNK)
+    limb(model, fr, [(0, 0, 0.64), (0.0, 0.03, 0.7)], 0.02, TRUNK)
 
 
 def express(model, fr):
@@ -318,8 +317,7 @@ def exhibition(model, fr):
     for a, b, inward in (((-0.33, -0.2), (-0.33, 0.24), (-1, 0)),
                          ((-0.25, 0.33), (0.2, 0.33), (0, 1))):
         for s, p in (a, b):
-            add_beam(model, fr.world(s, p, z), fr.world(s, p, z + 0.32), 0.016,
-                     post)
+            limb(model, fr, [(s, p, z), (s, p, z + 0.32)], 0.016, post)
         s0, s1 = min(a[0], b[0]) - 0.004, max(a[0], b[0]) + 0.004
         p0, p1 = min(a[1], b[1]) - 0.004, max(a[1], b[1]) + 0.004
         add_block(model, fr, s0, s1, p0, p1, z + 0.02, z + 0.31, board)
@@ -385,8 +383,8 @@ def knight(model, fr):
                               [(0.02, 0.04, 0.72, 0.075)]),
                         [(0.0, -0.05, 0.46, 0.075), (0.0, 0.05, 0.46, 0.075)],
                         [(0.0, 0.0, 0.5, 0.1), (0.0, 0.0, 0.42, 0.1)]])])
-    add_beam(model, f.world(0.17, 0.0, z + 0.5 * h), f.world(0.13, 0.0, z),
-             0.035, (66, 64, 62))
+    limb(model, f, [(0.17, 0.0, z + 0.5 * h), (0.13, 0.0, z)], 0.035,
+         (66, 64, 62))
     sweep(model, start)
 
 
@@ -659,8 +657,8 @@ def roundabout(model, fr):
     for a, b in ((0.585, 0.315), (0.315, 0.585)):
         for m, n in CORNERS:
             for z, c in ((0.0, white), (0.06, DARK_STONE), (0.1, white)):
-                add_beam(model, fr.world(a * m, b * n, z),
-                         fr.world(a * m, b * n, z + 0.05), 0.016, c)
+                limb(model, fr, [(a * m, b * n, z), (a * m, b * n, z + 0.05)],
+                     0.016, c)
 
 
 def server(model, fr):
@@ -695,8 +693,8 @@ def server(model, fr):
     wall_quad(model, fr, (0.02, -0.17), (0.05, -0.17), 0.44, 0.47, 0.006, RED,
               (0, 1))
     add_block(model, fr, -0.06, 0.06, -0.08, 0.1, 0.76, 0.8, (56, 58, 62))
-    add_beam(model, fr.world(-0.05, 0.02, 0.78), fr.world(-0.05, 0.02, 0.94),
-             0.014, DARK_STONE)
+    limb(model, fr, [(-0.05, 0.02, 0.78), (-0.05, 0.02, 0.94)], 0.014,
+         DARK_STONE)
 
 
 LANDMARKS = {

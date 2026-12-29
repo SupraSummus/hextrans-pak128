@@ -7,12 +7,11 @@ import numpy as np
 
 from tools.threed.building_kit import ground
 from tools.threed.laid import bricks
-from tools.threed.plot import (
-    box, gateway, limb, on_wall, plate, sashes, wall_sign)
+from tools.threed.plot import box, gateway, on_wall, plate, sashes, wall_sign
 from tools.threed.props import along, forklift, turned_frame
 from tools.threed.render import Model
 from tools.threed.shaders import speckle_shader
-from tools.threed.solids import add_block, add_face, add_solid
+from tools.threed.solids import add_block, add_face, add_solid, limb
 from tools.threed.textures import (
     cloud, seams, sheeting, thawed, weathered, yard)
 

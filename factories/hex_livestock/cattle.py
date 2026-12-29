@@ -16,13 +16,13 @@ import numpy as np
 from factories.hex_heavy.parts import artic
 from tools.threed.building_kit import ground
 from tools.threed.outline import depth, distance, from_original
-from tools.threed.plot import fence, gateway, limb, on_wall, sashes
+from tools.threed.plot import fence, gateway, on_wall, sashes
 from tools.threed.props import (
     along, lying_tank, pitched, rect, ring_solid, shade, tractor,
     turned_frame, vaulted, wheels)
 from tools.threed.render import GLASS, Model
 from tools.threed.shaders import everywhere, pixel_noise
-from tools.threed.solids import add_block, add_face, add_post, add_solid
+from tools.threed.solids import add_block, add_face, add_post, add_solid, limb
 from tools.threed.special_colours import WINDOW_BLUE
 from tools.threed.textures import cloud, seams, sheeting, timbered, weathered
 

@@ -7,16 +7,16 @@ import math
 
 from factories.hex_farms.parts import (
     ACROSS, FR, HP, HS, PLOT, barn_door, panes)
-from tools.threed.building_kit import add_beam, ground
+from tools.threed.building_kit import ground
 from tools.threed.factory_kit import lattice_tower, legs
 from tools.threed.laid import blocks, bricks, shingles
-from tools.threed.plot import fence, lathe, limb, profiled
+from tools.threed.plot import fence, lathe, profiled
 from tools.threed.props import along, hedge, leafy, pitched, shrub, wheel
 from tools.threed.render import Model
 from tools.threed.shaders import speckle_shader
 from tools.threed.solids import (
-    Frame, add_block, add_face, add_frustum, add_post, add_solid,
-    add_spheroid)
+    Frame, add_block, add_face, add_frustum, add_post, add_solid, add_spheroid,
+    limb)
 from tools.threed.textures import render_coat, sheeting, yard
 from tools.threed.trees import poplar
 
@@ -101,16 +101,16 @@ def wind_pump(model, fr: Frame, s, p, h=0.93):
     lattice_tower(model, fr, s, p, 0.1, 0.03, h - 0.1, steel, levels=4, w=0.017,
                   z0=0.03)
     add_post(model, fr, s, p, 0.04, h - 0.09, h - 0.075, steel)
-    add_beam(model, fr.world(s, p, h - 0.08), fr.world(s, p, h), 0.03, steel)
+    limb(model, fr, [(s, p, h - 0.08), (s, p, h)], 0.03, steel)
     r, x = 0.165, s + 0.05
     for k in range(18):
         a = 2 * math.pi * k / 18
         c, d = math.cos(a), math.sin(a)
-        add_beam(model, fr.world(x, p + 0.05 * c, h + 0.05 * d),
-                 fr.world(x, p + r * c, h + r * d), 0.024, (176, 172, 170))
-        add_beam(model, fr.world(x, p, h),
-                 fr.world(x, p + 0.05 * c, h + 0.05 * d), 0.01, (120, 60, 54))
-    add_beam(model, fr.world(x, p, h), fr.world(s - 0.08, p, h), 0.02, steel)
+        limb(model, fr, [(x, p + 0.05 * c, h + 0.05 * d),
+                         (x, p + r * c, h + r * d)], 0.024, (176, 172, 170))
+        limb(model, fr, [(x, p, h), (x, p + 0.05 * c, h + 0.05 * d)], 0.01,
+             (120, 60, 54))
+    limb(model, fr, [(x, p, h), (s - 0.08, p, h)], 0.02, steel)
 
 
 def barn(model):

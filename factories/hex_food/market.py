@@ -5,14 +5,15 @@ from __future__ import annotations
 
 import numpy as np
 
-from tools.threed.building_kit import add_beam, ground
+from tools.threed.building_kit import ground
 from tools.threed.laid import slates, slope, tiles
 from tools.threed.plot import on_wall, wall_sign
 from tools.threed.props import (
     along, flat_block, hedge, motorcar, person, rect, shade, shrub,
     turned_frame)
 from tools.threed.render import Model
-from tools.threed.solids import add_block, add_face, add_frustum, add_post
+from tools.threed.solids import (
+    add_block, add_face, add_frustum, add_post, limb)
 from tools.threed.special_colours import WINDOW_BLUE
 from tools.threed.textures import sheeting, yard
 
@@ -150,20 +151,19 @@ def cooler(model, s, p, z):
 
 def cactus(model, s, p, h):
     green = (112, 146, 62)
-    add_beam(model, MARKET.world(s, p, 0), MARKET.world(s, p, h), 0.036, green)
+    limb(model, MARKET, [(s, p, 0), (s, p, h)], 0.036, green)
     for side, z in ((-1, 0.4), (1, 0.52)):
         a = s + side * 0.075
-        add_beam(model, MARKET.world(s, p, h * z), MARKET.world(a, p, h * z),
-                 0.024, green)
-        add_beam(model, MARKET.world(a, p, h * z),
-                 MARKET.world(a, p, h * (z + 0.3)), 0.026, shade(green, 1.1))
+        limb(model, MARKET, [(s, p, h * z), (a, p, h * z)], 0.024, green)
+        limb(model, MARKET, [(a, p, h * z), (a, p, h * (z + 0.3))], 0.026,
+             shade(green, 1.1))
 
 
 def lamp(model, s, p, h=0.55):
     """A mast with a light over each row."""
     dark = (56, 58, 66)
     add_post(model, MARKET, s, p, 0.03, 0.0, 0.04, (190, 188, 184))
-    add_beam(model, MARKET.world(s, p, 0), MARKET.world(s, p, h), 0.018, dark)
+    limb(model, MARKET, [(s, p, 0), (s, p, h)], 0.018, dark)
     add_block(model, MARKET, s - 0.15, s + 0.15, p - 0.02, p + 0.02, h,
               h + 0.02, WINDOW_BLUE, side_color=dark)
 
@@ -204,8 +204,8 @@ def supermarket() -> Model:
                   p + 0.05, top, top + 0.06, (240, 242, 214),
                   side_color=(120, 124, 110))
     for s in (-1.95, -2.1):
-        add_beam(model, MARKET.world(s, 1.95, top), MARKET.world(s, 1.95, 0.78),
-                 0.022, (196, 200, 216))
+        limb(model, MARKET, [(s, 1.95, top), (s, 1.95, 0.78)], 0.022,
+             (196, 200, 216))
 
     # Before the store: a drinks machine, the trolleys, people.
     q = mid + half
@@ -213,8 +213,8 @@ def supermarket() -> Model:
               (240, 24, 20))
     for ds in (-0.1, 0.1):
         for z in (0.03, 0.11):
-            add_beam(model, MARKET.world(ds - 0.1, q + 0.28, z),
-                     MARKET.world(ds - 0.1, q + 0.6, z), 0.016, FRAME_BLUE)
+            limb(model, MARKET, [(ds - 0.1, q + 0.28, z),
+                                 (ds - 0.1, q + 0.6, z)], 0.016, FRAME_BLUE)
     for s, p, k in ((0.24, q + 0.24, 3), (0.22, EDGE - 0.35, 4),
                     (0.2, -EDGE + 0.72, 1), (0.13, -EDGE + 0.74, 5)):
         person(model, MARKET, s, p, k=k)

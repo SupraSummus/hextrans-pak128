@@ -9,9 +9,9 @@ import numpy as np
 
 from infrastructure.depots_rail_road_tram.hex_depots.shell import (
     BACK, EXIT, LEFT, RIGHT, panel, side)
-from tools.threed.plot import PLOT, limb, plate
+from tools.threed.plot import PLOT, plate
 from tools.threed.shaders import cell_noise, everywhere, pixel_noise
-from tools.threed.solids import Frame, add_block, add_face
+from tools.threed.solids import Frame, add_block, add_face, limb
 from tools.threed.special_colours import OWNER
 from tools.threed.textures import cloud
 from tools.threed.through_stop import TRACK

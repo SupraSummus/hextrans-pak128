@@ -10,11 +10,11 @@ from tools.threed.building_kit import ground
 from tools.threed.factory_kit import lattice_tower
 from tools.threed.laid import stones
 from tools.threed.plot import (
-    COBBLE, box, ladder, lathe, limb, palings, plate, wall_sign)
+    COBBLE, box, ladder, lathe, palings, plate, wall_sign)
 from tools.threed.props import along, rect, shade, street_lamp, turned_frame
 from tools.threed.render import Model
 from tools.threed.solids import (
-    add_block, add_face, add_frustum, add_solid, add_spheroid)
+    add_block, add_face, add_frustum, add_solid, add_spheroid, limb)
 from tools.threed.textures import sheeting, weathered, yard
 
 DIMS = (3, 3)

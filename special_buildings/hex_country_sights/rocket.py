@@ -5,13 +5,13 @@ from __future__ import annotations
 
 import numpy as np
 
-from tools.threed.building_kit import add_beam, ground
-from tools.threed.plot import lathe, limb, viewer, wall_sign
+from tools.threed.building_kit import ground
+from tools.threed.plot import lathe, viewer, wall_sign
 from tools.threed.props import (
     along, forklift, lifted, motorcar, rect, ring_solid, truck, turned_frame,
     wheel)
 from tools.threed.render import METAL, Model
-from tools.threed.solids import add_block, add_face, add_post, ngon
+from tools.threed.solids import add_block, add_face, add_post, limb, ngon
 from tools.threed.special_colours import LAMP_RED, LAMP_YELLOW
 from tools.threed.textures import mesh, weathered, yard
 
@@ -219,8 +219,7 @@ def tower(model, fr):
     disc(model, along(f, 0.03, 0.0, 90), 0.0, TOP + 0.13, 0.055,
          (222, 222, 222))
     for q in (-0.11, 0.11):
-        add_beam(model, f.world(0, 0, TOP + 0.33), f.world(0, q, TOP + 0.27),
-                 0.05, tan)
+        limb(model, f, [(0, 0, TOP + 0.33), (0, q, TOP + 0.27)], 0.05, tan)
 
 
 def crane_lorry(model, fr, s, p):

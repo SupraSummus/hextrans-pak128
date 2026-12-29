@@ -14,14 +14,13 @@ from functools import partial
 
 import numpy as np
 
-from tools.threed.building_kit import add_beam
 from tools.threed.laid import masonry
 from tools.threed.plot import (
-    APOTHEM, HEX_RING, PLOT, SQUARE_RING, edges, guard, limb, shrunk)
+    APOTHEM, HEX_RING, PLOT, SQUARE_RING, edges, guard, shrunk)
 from tools.threed.props import lifted, shade
 from tools.threed.render import LIT, engine_z_per_step, unit
 from tools.threed.solids import (
-    Frame, add_block, add_face, add_frustum, add_post)
+    Frame, add_beam, add_block, add_face, add_frustum, add_post, limb)
 from tools.threed.special_colours import LAMP_YELLOW
 from tools.threed.textures import yard
 

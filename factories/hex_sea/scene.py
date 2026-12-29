@@ -14,16 +14,16 @@ import math
 import random
 from pathlib import Path
 
-from tools.threed.building_kit import add_beam, wall_quad
+from tools.threed.building_kit import wall_quad
 from tools.threed.factory_kit import lattice_tower
-from tools.threed.plot import limb
 from tools.threed.props import (
     along, lying_tank, plot_of, ring_solid, shade, turned_frame)
 from tools.threed.render import Model
 from tools.threed.shaders import speckle_shader
 from tools.threed.sites import Site, main
 from tools.threed.solids import (
-    add_block, add_face, add_frustum, add_post, add_spheroid, ngon)
+    add_beam, add_block, add_face, add_frustum, add_post, add_spheroid, limb,
+    ngon)
 from tools.threed.special_colours import WINDOW
 from tools.threed.textures import seams, sheeting, weathered, yard
 

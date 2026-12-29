@@ -14,14 +14,14 @@ import random
 import numpy as np
 
 from .building import SQRT3, tile_centre
-from .building_kit import add_beam
 from .factory_kit import SOOT, YELLOW, log
 from .laid import gravel, slates, slope
 from .render import GLASS, METAL, Model, unit
 from .shaders import speckle_shader
 from .snow import kept_clear, patched
 from .solids import (
-    Frame, add_block, add_face, add_frustum, add_solid, add_spheroid, ngon)
+    Frame, add_block, add_face, add_frustum, add_solid, add_spheroid, limb,
+    ngon)
 from .special_colours import (
     LAMP_WHITE, LAMP_YELLOW, OWNER, SECOND, lit)
 from .textures import (
@@ -278,8 +278,8 @@ def steel_tank(model, fr: Frame, s, p, r, h, colour, *, z0=0.0, roof=0.18,
         a = -0.8
         ls, lp = s + r * 1.04 * math.cos(a), p + r * 1.04 * math.sin(a)
         for d in (-0.018, 0.018):
-            add_beam(model, fr.world(ls, lp + d, z0), fr.world(ls, lp + d, h),
-                     0.009, (70, 72, 76))
+            limb(model, fr, [(ls, lp + d, z0), (ls, lp + d, h)], 0.009,
+                 (70, 72, 76))
 
 
 # --- Trees --------------------------------------------------------------------
@@ -449,22 +449,19 @@ def tractor(model, fr: Frame, s, p, colour, hub, *, a=0.0, cab=True):
     add_block(model, f, -0.045, 0.165, -0.037, 0.037, 0.05, 0.115, colour)
     add_block(model, f, -0.145, -0.035, -0.052, 0.052, 0.05, 0.1,
               shade(colour, 0.7))
-    add_beam(model, f.world(0.05, 0.026, 0.11), f.world(0.05, 0.026, 0.18),
-             0.014, TYRE)
+    limb(model, f, [(0.05, 0.026, 0.11), (0.05, 0.026, 0.18)], 0.014, TYRE)
     for q in (-0.022, 0.022):
         add_block(model, f, 0.165, 0.169, q - 0.01, q + 0.01, 0.085, 0.105,
                   (250, 240, 200))
     if cab:
         for ds in (-0.135, -0.04):
             for q in (-0.047, 0.047):
-                add_beam(model, f.world(ds, q, 0.1), f.world(ds, q, 0.185),
-                         0.012, TYRE)
+                limb(model, f, [(ds, q, 0.1), (ds, q, 0.185)], 0.012, TYRE)
         add_block(model, f, -0.15, -0.025, -0.058, 0.058, 0.185, 0.205,
                   colour if cab is True else cab)
     else:
         add_block(model, f, -0.13, -0.08, -0.03, 0.03, 0.1, 0.14, TYRE)
-        add_beam(model, f.world(-0.045, 0, 0.11), f.world(-0.065, 0, 0.15),
-                 0.026, TYRE)
+        limb(model, f, [(-0.045, 0, 0.11), (-0.065, 0, 0.15)], 0.026, TYRE)
 
 
 @kept_clear
@@ -531,7 +528,7 @@ def street_lamp(model, fr: Frame, s, p, h=0.42, *, a=0.0, arm=0.035,
     """A mast with a small `light` under the end of its arm, which points
     `a` degrees from `s`."""
     f = along(fr, s, p, a)
-    add_beam(model, f.world(0, 0, 0), f.world(0, 0, h), 0.016, colour)
+    limb(model, f, [(0, 0, 0), (0, 0, h)], 0.016, colour)
     add_block(model, f, 0.0, arm, -0.01, 0.01, h - 0.008, h, colour)
     add_block(model, f, arm - 0.03, arm, -0.01, 0.01, h - 0.025, h - 0.008,
               light)
@@ -541,7 +538,7 @@ def lantern(model, fr: Frame, s, p, h=0.28, *, light=LAMP_YELLOW,
             capped=False):
     """A post under a globe or, `capped`, a small light with a lid."""
     dark = (40, 44, 48)
-    add_beam(model, fr.world(s, p, 0), fr.world(s, p, h), 0.013, dark)
+    limb(model, fr, [(s, p, 0), (s, p, h)], 0.013, dark)
     if not capped:
         add_spheroid(model, fr, s, p, h + 0.02, 0.026, light)
         return
@@ -553,7 +550,7 @@ def lantern(model, fr: Frame, s, p, h=0.28, *, light=LAMP_YELLOW,
 def lamp_tree(model, fr: Frame, s, p):
     """An iron post with a white globe on top and four round it."""
     iron, h = (24, 28, 56), 0.25
-    add_beam(model, fr.world(s, p, 0), fr.world(s, p, h), 0.014, iron)
+    limb(model, fr, [(s, p, 0), (s, p, h)], 0.014, iron)
     add_frustum(model, fr, s, p, 0.04, 0.04, 0.0, 0.02, iron, n=8)
     for a, b, z in ((0.06, 0, -0.02), (-0.06, 0, -0.02), (0, 0.06, -0.02),
                     (0, -0.06, -0.02), (0, 0, 0.04)):
@@ -590,7 +587,7 @@ def person(model, fr: Frame, s, p, *, k=0, z=0.0):
 def flag(model, fr: Frame, s, p, h, stripes, *, w=0.16, fh=0.1, a=0.0):
     """A pole with a flag of `stripes` flying `a` degrees from `s`."""
     f = along(fr, s, p, a)
-    add_beam(model, f.world(0, 0, 0), f.world(0, 0, h), 0.012, (206, 208, 210))
+    limb(model, f, [(0, 0, 0), (0, 0, h)], 0.012, (206, 208, 210))
     n = len(stripes)
     for k, c in enumerate(stripes):
         z1 = h - 0.01 - fh * k / n
@@ -657,14 +654,12 @@ def forklift(model, fr, s, p, a, colour=YELLOW):
                         (40, 40, 42), n=8)
     for ds in (-0.05, 0.03):
         for q in (-0.035, 0.035):
-            add_beam(model, f.world(ds, q, 0.07), f.world(ds, q, 0.15), 0.01,
-                     (50, 50, 52))
+            limb(model, f, [(ds, q, 0.07), (ds, q, 0.15)], 0.01, (50, 50, 52))
     add_block(model, f, -0.06, 0.04, -0.045, 0.045, 0.15, 0.16, colour)
     for q in (-0.025, 0.025):
-        add_beam(model, f.world(0.055, q, 0.01), f.world(0.055, q, 0.2), 0.012,
-                 (60, 60, 64))
-        add_beam(model, f.world(0.055, q, 0.03), f.world(0.14, q, 0.03), 0.01,
-                 (60, 60, 64))
+        limb(model, f, [(0.055, q, 0.01), (0.055, q, 0.2)], 0.012,
+             (60, 60, 64))
+        limb(model, f, [(0.055, q, 0.03), (0.14, q, 0.03)], 0.01, (60, 60, 64))
 
 
 def hoist(model, fr, s, p, a, colour=YELLOW):
@@ -675,8 +670,7 @@ def hoist(model, fr, s, p, a, colour=YELLOW):
 
     def limb(q, w, *ends):
         one, two = ends
-        add_beam(model, f.world(one[0], q, one[1]), f.world(two[0], q, two[1]),
-                 w, dark)
+        limb(model, f, [(one[0], q, one[1]), (two[0], q, two[1])], w, dark)
     add_block(model, f, -0.1, 0.07, -0.055, 0.055, 0.03, 0.1, colour)
     add_block(model, f, -0.1, -0.04, -0.055, 0.055, 0.1, 0.13, colour)
     for ds in (-0.07, 0.045):
@@ -734,16 +728,15 @@ def old_pine(model, fr: Frame, s, p, h):
     tufts at the top and low on one side."""
     f, bark = along(fr, s, p, 135), (164, 62, 34)
     top = 0.04 * h, 0.0, 0.62 * h
-    add_beam(model, f.world(0, 0, 0), f.world(*top), 0.026, bark)
+    limb(model, f, [(0, 0, 0), top], 0.026, bark)
     for z, ds, dp, dz in ((0.3, 0.24, 0.05, 0.26), (0.36, 0.1, -0.2, 0.24),
                           (0.42, 0.1, 0.2, 0.2), (0.45, 0.2, -0.05, 0.14),
                           (0.32, -0.26, 0.03, 0.12), (0.4, -0.2, -0.1, 0.12),
                           (0.5, -0.12, 0.1, 0.24), (0.6, 0.02, 0.0, 0.26)):
         foot = 0.06 * z * h, 0.0, z * h
         knee = (0.6 * ds * h, 0.6 * dp * h, (z + 0.35 * dz) * h)
-        add_beam(model, f.world(*foot), f.world(*knee), 0.017, bark)
-        add_beam(model, f.world(*knee), f.world(ds * h, dp * h, (z + dz) * h),
-                 0.012, bark)
+        limb(model, f, [foot, knee], 0.017, bark)
+        limb(model, f, [knee, (ds * h, dp * h, (z + dz) * h)], 0.012, bark)
     for ds, dp, z, r in ((-0.02, 0.0, 0.72, 0.17), (-0.1, 0.09, 0.62, 0.13),
                          (0.02, -0.09, 0.6, 0.12), (-0.24, 0.02, 0.27, 0.17),
                          (-0.2, -0.1, 0.42, 0.11)):

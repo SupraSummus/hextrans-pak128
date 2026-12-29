@@ -9,7 +9,6 @@ import math
 
 import numpy as np
 
-from .building_kit import add_beam
 from .hex_synth import hash_noise01
 from .laid import PX, UP
 from .plot import pipe, railing
@@ -21,8 +20,8 @@ from .shaders import everywhere, pixel_noise, plaster, speckle_shader
 from .sculpture import both, sculpt, stone_goddess
 from .snow import summer_only
 from .solids import (
-    Frame, add_block, add_face, add_frustum, add_post, add_solid,
-    add_spheroid)
+    Frame, add_beam, add_block, add_face, add_frustum, add_post, add_solid,
+    add_spheroid, limb)
 from .textures import chequered, gleam, stripes
 
 IRON = (74, 74, 72)
@@ -58,11 +57,10 @@ def crane(model, fr: Frame, at, z, *, high, jib, back, paint, facing=0.0,
     add_block(model, f, -0.7 * r, 1.3 * r, -2.4 * r, -0.4 * r, 
               high - 0.6 * wide, high + 0.5 * wide, (222, 224, 226))
     # The head of the mast, and the stays from there to both ends.
-    add_beam(model, f.world(0, 0, high), f.world(0, 0, high + 3 * wide), 0.03,
-             paint)
+    limb(model, f, [(0, 0, high), (0, 0, high + 3 * wide)], 0.03, paint)
     for q in (-0.9 * back, 0.9 * jib):
-        add_beam(model, f.world(0, 0, high + 3 * wide),
-                 f.world(q, 0, low + 2 * half), 0.012, paint)
+        limb(model, f, [(0, 0, high + 3 * wide), (q, 0, low + 2 * half)],
+             0.012, paint)
     add_block(model, f, -back, -0.65 * back, -half, half, low - 0.5 * wide,
               low + 1.5 * half, IRON)
     if hook:
@@ -70,8 +68,8 @@ def crane(model, fr: Frame, at, z, *, high, jib, back, paint, facing=0.0,
         add_block(model, f, q - 0.04, q + 0.04, -half, half, low - 0.03, low,
                   IRON)
         for k in (-0.025, 0.025):
-            add_beam(model, f.world(q + k, 0, low - 0.03),
-                     f.world(q + k, 0, low - hook), 0.009, IRON)
+            limb(model, f, [(q + k, 0, low - 0.03), (q + k, 0, low - hook)],
+                 0.009, IRON)
         add_block(model, f, q - 0.03, q + 0.03, -0.02, 0.02, low - hook - 0.04,
                   low - hook, IRON)
 
@@ -239,8 +237,8 @@ def bridge(model, fr: Frame, at, z, *, wide, deep, rise, paint, post):
             shade(paint, 1.0 if (s0 + a) // (4 * a / n) % 2 else 0.85))
         for p in (-b, b):
             for up in (0.06, 0.11):
-                add_beam(model, f.world(s0, p, z0 + up),
-                         f.world(s1, p, z1 + up), 0.014, shade(paint, 1.25))
+                limb(model, f, [(s0, p, z0 + up), (s1, p, z1 + up)], 0.014,
+                     shade(paint, 1.25))
     for s, up in (line[0], line[n // 2], line[-1]):
         for p in (-b, b):
             add_frustum(model, f, s, p, 0.026, 0.026, z, up + 0.16, post, n=6)
@@ -273,8 +271,8 @@ def balloon(model, fr: Frame, at, z, *, high, wide, paints):
              side_shader=plaster((142, 92, 58)))
     for u in (-w, w):
         for v in (-w, w):
-            add_beam(model, f.world(u, v, z + 0.08 * high),
-                     f.world(1.2 * u, 1.2 * v, z + 0.18 * high), 0.008, IRON)
+            limb(model, f, [(u, v, z + 0.08 * high),
+                            (1.2 * u, 1.2 * v, z + 0.18 * high)], 0.008, IRON)
 
 
 def awning(model, fr: Frame, at, z, *, wide, deep, rise, paints, facing=0.0,
@@ -486,8 +484,8 @@ def post(model, fr: Frame, at, z, *, wide, high, paint):
 def cross(model, fr: Frame, at, z, *, high, paint, facing=0.0):
     """On a church."""
     f, arm, up = along(fr, *at, facing), 0.2 * high, z + 0.7 * high
-    add_beam(model, f.world(0, 0, z), f.world(0, 0, z + high), PX, paint)
-    add_beam(model, f.world(0, -arm, up), f.world(0, arm, up), PX, paint)
+    limb(model, f, [(0, 0, z), (0, 0, z + high)], PX, paint)
+    limb(model, f, [(0, -arm, up), (0, arm, up)], PX, paint)
 
 
 def water_tower(model, fr: Frame, at, z, *, wide, high, floor, paint, legs):
@@ -566,10 +564,9 @@ def basin(model, fr: Frame, at, z, *, wide, high, paint, water):
         a, b = ((at[0] + 0.96 * r * math.cos(t), at[1] + 0.96 * r
                  * math.sin(t)) for t in (2 * math.pi * k / n,
                                           2 * math.pi * (k + 1) / n))
-        add_beam(model, fr.world(*a, z + high), fr.world(*a, z + high + 0.04),
-                 0.012, IRON)
-        add_beam(model, fr.world(*a, z + high + 0.04),
-                 fr.world(*b, z + high + 0.04), 0.012, paint)
+        limb(model, fr, [(*a, z + high), (*a, z + high + 0.04)], 0.012, IRON)
+        limb(model, fr, [(*a, z + high + 0.04), (*b, z + high + 0.04)], 0.012,
+             paint)
 
 
 def chimney(model, fr: Frame, at, z, *, wide, high, paint):
@@ -616,7 +613,7 @@ def dish(model, fr: Frame, at, z, *, wide, facing=45.0,
     middle or on several from the rim."""
     r, f = wide / 2, along(fr, *at, facing)
     lean, n = 0.6, 14
-    add_beam(model, f.world(0, 0, z), f.world(0, 0, z + 1.3 * r), 0.012, IRON)
+    limb(model, f, [(0, 0, z), (0, 0, z + 1.3 * r)], 0.012, IRON)
 
     def point(k, out, rad):
         a = 2 * math.pi * k / n
@@ -652,25 +649,22 @@ def mast(model, fr: Frame, at, z, *, high, paint, wide=0.03, apart=0.05,
             for a, b in ((-1, -1), (1, -1), (1, 1), (-1, 1))]
     n = round(high / apart)
     for q, r in zip(ring, ring[1:] + ring[:1]):
-        add_beam(model, fr.world(*q, z), fr.world(*q, z + high), 0.012, paint)
+        limb(model, fr, [(*q, z), (*q, z + high)], 0.012, paint)
         for k in range(1, n + 1):
             up = z + high * k / n
-            add_beam(model, fr.world(*q, up), fr.world(*r, up), 0.01, paint)
+            limb(model, fr, [(*q, up), (*r, up)], 0.01, paint)
             if braced:
-                add_beam(model, fr.world(*q, up - high / n), fr.world(*r, up),
-                         0.01, paint)
+                limb(model, fr, [(*q, up - high / n), (*r, up)], 0.01, paint)
 
 
 def aerial(model, fr: Frame, at, z, *, high):
     """For television, on a roof: a pole, and near its top a boom with four
     rods across it."""
     f, top, paint = along(fr, *at), z + high - 0.02, (232, 232, 234)
-    add_beam(model, f.world(0, 0, z), f.world(0, 0, z + high), 0.022, paint)
-    add_beam(model, f.world(0, -0.08, top), f.world(0, 0.08, top), 0.016,
-             paint)
+    limb(model, f, [(0, 0, z), (0, 0, z + high)], 0.022, paint)
+    limb(model, f, [(0, -0.08, top), (0, 0.08, top)], 0.016, paint)
     for p in (-0.08, -0.03, 0.03, 0.08):
-        add_beam(model, f.world(-0.04, p, top), f.world(0.04, p, top), 0.014,
-                 paint)
+        limb(model, f, [(-0.04, p, top), (0.04, p, top)], 0.014, paint)
 
 
 def fence(model, fr: Frame, at, z, *, ends, high, paint, apart, rails=2,
@@ -684,8 +678,7 @@ def fence(model, fr: Frame, at, z, *, ends, high, paint, apart, rails=2,
     w = min(0.15 * apart, 0.01)
     for k in range(rails):
         up = z + high * (0.85 - 0.9 * k / rails)
-        add_beam(model, fr.world(*at, up), fr.world(*to, up + rise), 0.014,
-                 rail or paint)
+        limb(model, fr, [(*at, up), (*to, up + rise)], 0.014, rail or paint)
     for k in range(n + 1):
         (s, p), up = o + d * k / n, z + rise * k / n
         add_post(model, fr, s, p, w, up, up + high, paint)
@@ -810,8 +803,8 @@ def table(model, fr: Frame, at, z, *, wide, deep, paint, facing=0.0):
     a, b = deep / 2, wide / 2
     for k in (-1, 1):
         for q in (-0.8 * b, 0.8 * b):
-            add_beam(model, f.world(k * 0.8 * a, q, z),
-                     f.world(-k * 0.3 * a, q, z + 0.07), 0.016, IRON)
+            limb(model, f, [(k * 0.8 * a, q, z), (-k * 0.3 * a, q, z + 0.07)],
+                 0.016, IRON)
         add_block(model, f, *sorted((k * a, k * 0.7 * a)), -b, b, z + 0.04,
                   z + 0.052, shade(paint, 0.7))
     add_block(model, f, -0.5 * a, 0.5 * a, -b, b, z + 0.07, z + 0.085, paint)
@@ -835,14 +828,12 @@ def wheel(model, fr: Frame, at, z, *, wide, deep, paint, facing=0.0):
         for k in range(2 * spokes))]
     for s in (-deep / 2, deep / 2):
         for k, (p, h) in enumerate(rim):
-            add_beam(model, f.world(s, *rim[k - 1]), f.world(s, p, h),
-                     0.03, paint)
+            limb(model, f, [(s, *rim[k - 1]), (s, p, h)], 0.03, paint)
             if k % 2:
-                add_beam(model, f.world(s, 0, z + r), f.world(s, p, h),
-                         0.016, paint)
+                limb(model, f, [(s, 0, z + r), (s, p, h)], 0.016, paint)
     for p, h in rim:
-        add_beam(model, f.world(-deep / 2, p, h), f.world(deep / 2, p, h),
-                 0.04, shade(paint, 0.7))
+        limb(model, f, [(-deep / 2, p, h), (deep / 2, p, h)], 0.04,
+             shade(paint, 0.7))
 
 
 KINDS = {f.__name__: f for f in (

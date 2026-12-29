@@ -18,7 +18,7 @@ from functools import partial
 
 import numpy as np
 
-from .building_kit import APRON, add_beam, apron, ground, wall_quad
+from .building_kit import APRON, apron, ground, wall_quad
 from .frame import PLOT
 from .laid import stones
 from .panes import pane
@@ -28,7 +28,7 @@ from .render import HEX_SUN_DIR, METAL, unit
 from .shaders import everywhere, pixel_noise, speckle_shader
 from .sights import arch_door
 from .solids import (
-    Frame, add_block, add_face, add_frustum, add_prism, add_solid, ngon)
+    Frame, add_block, add_face, add_frustum, add_prism, add_solid, limb, ngon)
 from .textures import flowers, lettering, mesh, render_coat, seams, yard
 
 COBBLE = (128, 135, 118)
@@ -313,13 +313,6 @@ def loft(model, f: Frame, rings, colour, *, n=10, **kw):
                 for a in (2 * math.pi * k / n for k in range(n))]
     for a, b in zip(rings, rings[1:]):
         add_solid(model, oval(*a), oval(*b), colour, **kw)
-
-
-def limb(model, f: Frame, points, w, colour, **kw):
-    """A beam `w` thick through `(s, p, z)` points.  `kw` goes to
-    `add_beam`."""
-    for a, b in zip(points, points[1:]):
-        add_beam(model, f.world(*a), f.world(*b), w, colour, **kw)
 
 
 pipe = partial(limb, material=METAL)

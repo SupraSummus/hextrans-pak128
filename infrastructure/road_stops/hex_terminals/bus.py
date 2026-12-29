@@ -8,9 +8,10 @@ from __future__ import annotations
 import numpy as np
 
 from tools.threed.laid import cobbles
-from tools.threed.plot import COBBLE, PLOT, limb, on_wall, within
+from tools.threed.plot import COBBLE, PLOT, on_wall, within
 from tools.threed.props import bench, rect
-from tools.threed.solids import Frame, add_block, add_face, add_post, add_prism
+from tools.threed.solids import (
+    Frame, add_block, add_face, add_post, add_prism, limb)
 from tools.threed.special_colours import LAMP_WHITE, OWNER
 from tools.threed.textures import yard
 

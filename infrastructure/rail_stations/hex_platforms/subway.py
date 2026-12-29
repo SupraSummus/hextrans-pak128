@@ -9,11 +9,10 @@ from __future__ import annotations
 
 import numpy as np
 
-from tools.threed.plot import limb
 from tools.threed.props import lifted
 from tools.threed.render import DULL, LIT, Material, Model
 from tools.threed.shaders import cell_noise, everywhere
-from tools.threed.solids import Frame, add_block, add_face, add_post
+from tools.threed.solids import Frame, add_block, add_face, add_post, limb
 from tools.threed.special_colours import (
     GREYS, LAMP_YELLOW, OWNER, WINDOW, WINDOW_LILAC)
 from tools.threed.textures import cloud

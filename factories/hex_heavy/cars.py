@@ -5,12 +5,12 @@ from __future__ import annotations
 
 from factories.hex_heavy.parts import artic, strip, windows
 from tools.threed.building_kit import ground
-from tools.threed.plot import box, limb, on_wall, palings, plate
+from tools.threed.plot import box, on_wall, palings, plate
 from tools.threed.props import (
     along, fir, flat_block, lifted, motorcar, rect, turned_frame, wheels)
 from tools.threed.render import Model
 from tools.threed.solids import (
-    add_block, add_frustum, add_solid, add_spheroid)
+    add_block, add_frustum, add_solid, add_spheroid, limb)
 from tools.threed.textures import lettering, render_coat, sheeting, yard
 
 DIMS = (5, 5)

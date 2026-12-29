@@ -6,11 +6,11 @@ from functools import partial
 
 from tools.threed.building_kit import ground
 from tools.threed.laid import hipped, masonry, slates
-from tools.threed.plot import coach, gabled, lathe, limb, on_wall
+from tools.threed.plot import coach, gabled, lathe, on_wall
 from tools.threed.props import (
     along, flat_block, plot_of, rect, ring_solid, shade)
 from tools.threed.render import Model
-from tools.threed.solids import add_block, add_face, add_post, add_roof
+from tools.threed.solids import add_block, add_face, add_post, add_roof, limb
 from tools.threed.textures import sheeting, yard
 
 DIMS = (2, 2)

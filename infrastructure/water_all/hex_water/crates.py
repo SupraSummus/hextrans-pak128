@@ -4,10 +4,10 @@ pak128 turned the crane differently in its views; its jib points here as
 in those with the water on the E and the W."""
 from __future__ import annotations
 
-from tools.threed.plot import limb, on_wall
+from tools.threed.plot import on_wall
 from tools.threed.props import container, lifted, shade, vaulted
 from tools.threed.render import LIT
-from tools.threed.solids import Frame, add_block, add_post
+from tools.threed.solids import Frame, add_block, add_post, limb
 from tools.threed.textures import seams, sheeting
 
 from .quay import LAMP, Shore, lamp, quay, slewing_crane

@@ -6,15 +6,15 @@ from __future__ import annotations
 
 import math
 
-from tools.threed.building_kit import add_beam, wall_quad
+from tools.threed.building_kit import wall_quad
 from tools.threed.drawn import area, band, drawn
 from tools.threed.laid import boards, gravel
-from tools.threed.plot import fence, limb, netting
+from tools.threed.plot import fence, netting
 from tools.threed.props import (
     along, fir, motorcar, person, pitched, rect, ring_solid, turned_frame)
 from tools.threed.render import Model
 from tools.threed.snow import SNOW, kept_clear
-from tools.threed.solids import add_block, add_frustum
+from tools.threed.solids import add_block, add_frustum, limb
 from tools.threed.special_colours import WINDOW
 from tools.threed.textures import yard
 from tools.threed.trees import BROAD, boughs, tree
@@ -114,8 +114,8 @@ def cabin(model, fr):
     window((s1 - 0.12 - w, p1), (s1 - 0.12 + w, p1), (0, -1))
     wall_quad(model, fr, (s1, p0 + 0.02), (s1, p0 + 0.12), 0.0, 0.17, 0.008,
               (104, 44, 20), (-1, 0))
-    add_beam(model, fr.world(s - 0.05, p + 0.05, 0.3),
-             fr.world(s - 0.05, p + 0.05, 0.47), 0.03, (196, 198, 204))
+    limb(model, fr, [(s - 0.05, p + 0.05, 0.3), (s - 0.05, p + 0.05, 0.47)],
+         0.03, (196, 198, 204))
 
 
 def gate(model, fr):

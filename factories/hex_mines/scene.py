@@ -18,13 +18,14 @@ from pathlib import Path
 
 import numpy as np
 
-from tools.threed.building_kit import add_beam, ground, wall_quad
+from tools.threed.building_kit import ground, wall_quad
 from tools.threed.laid import bricks
 from tools.threed.props import along, part, pitched, plot_of, rect, shade
 from tools.threed.render import Model
 from tools.threed.shaders import speckle_shader
 from tools.threed.sites import Site, main
-from tools.threed.solids import add_block, add_face, add_spheroid
+from tools.threed.solids import (
+    add_beam, add_block, add_face, add_spheroid, limb)
 from tools.threed.textures import render_coat, seams, weathered, yard
 
 FACTORIES_DIR = Path(__file__).resolve().parent.parent
@@ -56,9 +57,8 @@ class Ironwork:
 
     def beam(self, a, b, w=0.035, colour=None):
         """A beam between two `(s, p, z)`."""
-        add_beam(self.model, FR.world(*a), FR.world(*b), w,
-                 colour or self.colour,
-                 side_shader=None if colour else self.coat)
+        limb(self.model, FR, [a, b], w, colour or self.colour,
+             side_shader=None if colour else self.coat)
 
     def web(self, foot, top, levels, *, w=0.024, cross=True):
         """Rungs and braces between two members, each `(a, b)` from the foot

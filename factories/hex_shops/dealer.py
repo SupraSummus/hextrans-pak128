@@ -8,13 +8,13 @@ import math
 from tools.threed.building_kit import ground
 from tools.threed.laid import gravel
 from tools.threed.plot import (
-    box, cobbled, gateway, lathe, limb, on_wall, plate, sashes, wall_sign)
+    box, cobbled, gateway, lathe, on_wall, plate, sashes, wall_sign)
 from tools.threed.props import (
     flat_block, lifted, motorcar, street_lamp, text_width, truck, turned_frame)
 from tools.threed.render import Model
 from tools.threed.shaders import speckle_shader
 from tools.threed.sights import rock
-from tools.threed.solids import add_block, add_face, add_solid
+from tools.threed.solids import add_block, add_face, add_solid, limb
 from tools.threed.textures import lettering, weathered, yard
 
 DIMS = (4, 4)
