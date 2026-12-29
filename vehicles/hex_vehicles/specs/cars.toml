@@ -733,12 +733,12 @@ like = "MS_28_mercedes_brown"
 paints = {body = [134, 49, 44]}
 
 [MS_30s_car_green]
-like = "vintage"
+like = "ms_1932_dodge_green"
 wide = 11.5
-paints = {body = [69, 104, 71], roof = [39, 38, 38], grille = [29, 30, 29], glass = [75, 85, 95], hub = [45, 45, 46]}
-wheels = {at = [-1, 15.5], high = 5}
-bonnet = {from = 6.5, to = 17.5, wide = 7.5, high = 5.5, screen_grille = {wide = 6.5}, lamps = {apart = 7.5}}
-cabin = {from = -3.5, to = 6.5, wide = 8.5, high = 8.5, eaves = 7.5, windows = {n = 2, from = -1.9, to = 5.9, wide = 3.3, low = 5.5, high = 7.5}, screen = {wide = 6.5, low = 5.5, high = 7.5}, lamps = {apart = 8.5}}
+paints = {glass = [75, 85, 95], tyre = [31, 31, 31], body = [69, 104, 71], roof = [39, 38, 38], grille = [29, 30, 29], hub = [45, 45, 46]}
+wheels = {at = [-1, 15.5]}
+bonnet = {lamps = {apart = 7.5}, screen_grille = {wide = 6.5}, from = 6.5, to = 17.5, nose = false}
+cabin = {lamps = {apart = 8.5}, from = -3.5, to = 6.5, windows = {from = -1.9, to = 5.9, wide = 3.3}}
 
 [MS_30s_car_grey]
 like = "MS_30s_car_green"
@@ -750,12 +750,12 @@ like = "MS_30s_car_green"
 paints = {body = [196, 186, 155]}
 
 [MS_packard_brown]
-like = "vintage"
+like = "MS_28_mercedes_brown"
 wide = 10
-paints = {body = [201, 188, 169], roof = [167, 160, 154], guard = [121, 100, 93], grille = [63, 61, 62], glass = [60, 48, 42], hub = [153, 146, 139], tyre = [62, 58, 57]}
-wheels = {at = [-7, 15], high = 5.5}
-bonnet = {from = 3.5, to = 15.5, wide = 7.5, high = 5.5, nose = [12, 0.8, 1.0], screen_grille = {wide = 5}, lamps = {apart = 6}}
-cabin = {from = -11.5, to = 3.5, wide = 8.5, high = 8, eaves = 7, windows = {n = 2, from = -9.9, to = 2.9, wide = 5.8, low = 5.5, high = 7}, screen = {wide = 6.5, low = 5.5, high = 7}, lamps = {apart = 7}}
+paints = {glass = [60, 48, 42], tyre = [62, 58, 57], guard = [121, 100, 93], body = [201, 188, 169], roof = [167, 160, 154], grille = [63, 61, 62], hub = [153, 146, 139]}
+wheels = {at = [-7, 15]}
+bonnet = {from = 3.5, to = 15.5, nose = [12, 0.8, 1.0]}
+cabin = {from = -11.5, to = 3.5, high = 8, eaves = 7, windows = {from = -9.9, to = 2.9, wide = 5.8, high = 7}, screen = {high = 7}}
 spare = {kind = "coils", at = [9.5], thick = 4, low = 2.2, wide = 9, paint = "tyre", core = "hub"}
 
 [MS_packard_white]
@@ -763,12 +763,12 @@ like = "MS_packard_brown"
 paints = {body = [241, 238, 238], grille = [84, 77, 77]}
 
 [ms_1932_dodge_green]
-like = "vintage"
+like = "MS_28_mercedes_brown"
 wide = 10
-paints = {body = [70, 85, 72], roof = [25, 30, 26], grille = [48, 51, 49], glass = [62, 80, 105], hub = [53, 53, 53], tyre = [1, 1, 1]}
+paints = {glass = [62, 80, 105], tyre = [1, 1, 1], body = [70, 85, 72], roof = [25, 30, 26], grille = [48, 51, 49], hub = [53, 53, 53]}
 wheels = {at = [-1, 16], high = 5}
-bonnet = {from = 8, to = 18.5, wide = 7.5, high = 5.5, nose = [10.5, 0.8, 1.0], screen_grille = {wide = 5}, lamps = {apart = 6}}
-cabin = {from = -5.5, to = 8, wide = 8.5, high = 8.5, eaves = 7.5, windows = {n = 2, from = -3.9, to = 7.4, wide = 5.1, low = 5.5, high = 7.5}, screen = {wide = 6.5, low = 5.5, high = 7.5}, lamps = {apart = 7}}
+bonnet = {from = 8, nose = [10.5, 0.8, 1.0]}
+cabin = {from = -5.5, to = 8, high = 8.5, eaves = 7.5, windows = {from = -3.9, to = 7.4, high = 7.5}, screen = {high = 7.5}}
 
 [ms_1932_dodge_yellow]
 like = "ms_1932_dodge_green"
