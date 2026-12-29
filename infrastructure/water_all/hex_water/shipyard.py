@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import numpy as np
 
+from tools.threed.lattice import lattice
 from tools.threed.plot import PLOT, on_wall
 from tools.threed.render import LIT
 from tools.threed.shaders import cell_noise, everywhere
@@ -119,13 +120,10 @@ def basin(model, fr: Frame):
 def gantry(model, fr: Frame, p):
     a, b, z = 0.0, 0.43, 0.44
     for s in (a, b):
-        for q in (-0.018, 0.018):
-            limb(model, fr, [(s, p + q, 0.0), (s, p + q, z)], 0.014, FRAME)
-        for k in range(7):
-            sign = 1 if k % 2 else -1
-            limb(model, fr, [(s, p - 0.018 * sign, z * k / 7),
-                             (s, p + 0.018 * sign, z * (k + 1) / 7)], 0.01,
-                 shade(FRAME, 0.8))
+        foot, head = ([fr.world(s, p + q, h) for q in (-0.018, 0.018)]
+                      for h in (0.0, z))
+        lattice(model, foot, head, 7, FRAME, w=0.014, thin=0.01, web="warren",
+                inner=shade(FRAME, 0.8))
     for h in (0.0, 0.035):
         flat_lattice(model, fr.world(a - 0.05, p, z + h),
                      fr.world(b + 0.02, p, z + h), 0.04, FRAME, bar=0.014,

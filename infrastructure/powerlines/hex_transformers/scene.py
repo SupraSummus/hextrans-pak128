@@ -16,7 +16,7 @@ import numpy as np
 from tools.threed.building import fade
 from tools.threed.building_kit import AMBIENT, bake_keyed
 from tools.threed.laid import blocks
-from tools.threed.lattice import lattice_tower
+from tools.threed.lattice import lattice, lattice_tower
 from tools.threed.props import hedge, lying_tank, pitched
 from tools.threed.render import HexCamera, Model, render
 from tools.threed.shaders import ground_shader
@@ -25,7 +25,7 @@ from tools.threed.solids import (
     Frame, add_block, add_frustum, add_level, add_post, add_solid, rect)
 from tools.threed.special_colours import LAMP_RED as RED, OWNER
 from tools.threed.square_diff import TILE, View
-from tools.threed.wires import WIRE, bar, runs
+from tools.threed.wires import WIRE, bar
 
 DAT = Path(__file__).resolve().parent.parent / "Trafo_128.dat"
 
@@ -79,11 +79,10 @@ def gantry(m: Model, s: float, p0: float, p1: float, top: float) -> None:
     for p in (p0, p1):
         lattice_tower(m, PLOT, s, p, 0.045, 0.036, top, IRON_RGB, levels=5,
                       w=0.012)
-    for z in (top - 0.05, top):
-        bar(m, PLOT, (s, p0, z), (s, p1, z), 0.012, IRON_RGB)
-    for k, (a, b) in enumerate(runs((s, p0), (s, p1), 0.05)):
-        za, zb = (top - 0.05, top)[::1 if k % 2 else -1]
-        bar(m, PLOT, (*a, za), (*b, zb), 0.007, IRON_RGB)
+    one, other = ([PLOT.world(s, p, z) for z in (top - 0.05, top)]
+                  for p in (p0, p1))
+    lattice(m, one, other, round((p1 - p0) / 0.05), IRON_RGB, w=0.024,
+            thin=0.014, web="warren")
 
 
 def transformer(m, s, p, ds, dp, h, green=GREEN, rods=3) -> None:
