@@ -19,7 +19,7 @@ from .factory_kit import SOOT, YELLOW, log
 from .laid import gravel, slates, slope
 from .render import GLASS, METAL, Model, unit
 from .shaders import speckle_shader
-from .snow import kept_clear
+from .snow import kept_clear, patched
 from .solids import (
     Frame, add_block, add_face, add_frustum, add_solid, add_spheroid, ngon)
 from .special_colours import LAMP_WHITE, LAMP_YELLOW
@@ -309,7 +309,12 @@ def palm(model, fr: Frame, s, p, h, r, leaf, *, z=0.0, turn=0.0, fronds=5,
         add_frustum(model, fr, s + 0.02 * a, p, 0.018 - 0.005 * a,
                     0.015 - 0.005 * a, z + h * a, z + h * b,
                     shade(trunk, 0.9 if k % 2 else 1.08), n=6)
-    top = np.array(lean)
+    crown(model, np.array(lean), r, leaf, turn, fronds, tiers)
+
+
+@patched
+def crown(model, top, r, leaf, turn, fronds, tiers):
+    """The leaves of a `palm`, from the `top` of its trunk."""
     for k in range(fronds * tiers):
         tier = k // fronds
         a = turn + 2 * math.pi * (k + tier / 2) / fronds
