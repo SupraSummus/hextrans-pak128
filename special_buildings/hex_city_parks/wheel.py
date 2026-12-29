@@ -38,32 +38,33 @@ def rim(a, r=RADIUS):
 def cabin(model, p, z):
     """It hangs from `(p, z)`: a red tub on a yellow floor, open above to
     its yellow inside under a red roof."""
-    s, w = 0.06, 0.06
-    z -= 0.09
-    add_block(model, FR, -s, s, p - w, p + w, z, z + 0.05, RED)
+    s = w = 0.047
+    z -= 0.075
+    add_block(model, FR, -s, s, p - w, p + w, z, z + 0.04, RED)
     for a in (-s, s):
         for b in (-w, w):
-            limb(model, FR, [(a, p + b, z + 0.05), (a, p + b, z + 0.15)],
-                 0.016, RED)
+            limb(model, FR, [(a, p + b, z + 0.04), (a, p + b, z + 0.12)],
+                 0.013, RED)
     add_block(model, FR, -s + 0.012, s - 0.012, p - w + 0.012, p + w - 0.012,
-              z + 0.05, z + 0.15, INSIDE)
+              z + 0.04, z + 0.12, INSIDE)
     add_block(model, FR, -s, s, p - w, p + w, z - 0.03, z, YELLOW)
-    top, k = FR.world(0, p, z + 0.18), 0.8
+    top, k = FR.world(0, p, z + 0.145), 0.8
     ring = [(-k * s, p - k * w), (k * s, p - k * w), (k * s, p + k * w),
             (-k * s, p + k * w)]
     for a, b in zip(ring, ring[1:] + ring[:1]):
-        add_face(model, [FR.world(*a, z + 0.15), FR.world(*b, z + 0.15), top],
+        add_face(model, [FR.world(*a, z + 0.12), FR.world(*b, z + 0.12), top],
                  shade(RED, 0.8), outward=FR.world(0, p, z))
 
 
 def pillar(model, s):
     """A lattice mast from the ground to the hub."""
-    p, half, top = HUB[0], 0.045, HUB[1]
+    p, half, top = HUB[0], 0.04, HUB[1]
     for a in (-half, half):
-        limb(model, FR, [(s, p + a, 0.0), (s, p + a * 0.6, top)], 0.026, PILLAR)
+        limb(model, FR, [(s, p + a, 0.0), (s, p + a * 0.6, top)], 0.017,
+             PILLAR)
     for k in range(8):
         z, side = top * k / 8, half if k % 2 else -half
-        limb(model, FR, [(s, p + side, z), (s, p - side, z + top / 8)], 0.014,
+        limb(model, FR, [(s, p + side, z), (s, p - side, z + top / 8)], 0.01,
              PILLAR)
 
 

@@ -18,10 +18,10 @@ from tools.threed.textures import cloud, weathered
 
 from .quay import IRON, LAMP, Shore, lamp, quay
 
-SILO, HOPPER = (150, 145, 136), (98, 102, 122)
+SILO, HOPPER = (134, 129, 121), (80, 82, 98)
 RUST, LILAC = (116, 78, 70), (168, 162, 196)
 DUCT, SLAB = (122, 118, 122), (178, 174, 158)
-COAL, WOOD = (74, 72, 60), (74, 40, 30)
+COAL, WOOD = (52, 51, 46), (74, 40, 30)
 TOWER = 0.15, 0.58, 0.16, 0.6           # the silo's plan, `H` high
 H = 0.84
 BUNKER = -0.56, -0.09, 0.01, 0.52       # the hopper's
@@ -161,14 +161,14 @@ def belt(model, fr: Frame):
         add_block(model, fr, a, b, c, d, z, z + 0.028, SLAB, top_shader=top)
     for k in range(15):
         s = s0 + 0.03 + (s1 - s0 - 0.06) * k / 14
-        add_block(model, fr, s - 0.011, s + 0.011, -0.022, -0.01, z + 0.004,
+        add_block(model, fr, s - 0.007, s + 0.007, -0.022, -0.01, z + 0.004,
                   z + 0.024, LAMP, material=LIT)
     for s in (-0.52, -0.3, -0.05, 0.16, 0.34, 0.52):
         for p in (0.02, 0.13):
             limb(model, fr, [(s, p, 0.0), (s, p, z)], 0.035,
                  (156, 92, 44) if s > 0 else (110, 104, 116))
     add_block(model, fr, 0.5, 0.56, 0.03, 0.14, 0.0, z, (150, 122, 30))
-    coal = weathered(COAL, (40, 38, 34), size=0.05,
+    coal = weathered(COAL, (28, 27, 25), size=0.05,
                      share=0.55)
     for s, p, r, h in ((0.22, -0.13, 0.26, 0.17), (-0.08, -0.12, 0.24, 0.2),
                        (-0.36, -0.12, 0.2, 0.17), (0.05, -0.28, 0.15, 0.07)):

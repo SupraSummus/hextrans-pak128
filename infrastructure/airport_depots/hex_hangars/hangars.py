@@ -180,7 +180,7 @@ def hangar_1940(model, fr: Frame):
 def hangar_1950(model, fr: Frame):
     """Speckled stone under a course of blocks, a glazed vault on the
     flat roof."""
-    top, low = 0.6, 0.53
+    top, low = 0.6, 0.52
     house(model, fr, H, low, level(low, H), STONE, speckled,
           door=level(low - 0.005, H - 0.03), inside=(150, 146, 118))
     benches(model, fr, H - 0.03, (130, 126, 156))
@@ -188,8 +188,7 @@ def hangar_1950(model, fr: Frame):
     for (s0, p0), (s1, p1) in edges(rect(-H, H, -H, H)):
         q = (min(s0, s1), max(s0, s1), min(p0, p1), max(p0, p1))
         add_block(model, fr, q[0] - e, q[1] + e, q[2] - e, q[3] + e, low, top,
-                  BLACK, side_shader=paint)
-        limb(model, fr, [(s0, p0, top), (s1, p1, top)], 0.02, (226, 226, 226))
+                  BLACK, side_shader=paint, top_shader=paint)
     grey = (124, 120, 144)
     add_face(model, [fr.world(s, p, low + 0.03) for s, p in
                      rect(-H, H, -H, H)], grey, outward=fr.world(0, 0, 0),
