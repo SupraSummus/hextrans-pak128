@@ -13,13 +13,12 @@ import numpy as np
 from tools.threed.building_kit import ground
 from tools.threed.laid import bricks
 from tools.threed.outline import distance, from_original
-from tools.threed.plot import gateway, on_wall, sashes
+from tools.threed.plot import farmhouse
 from tools.threed.props import (
-    along, pitched, shrub, tractor, turned_frame, wheel)
+    along, shrub, tractor, turned_frame, wheel)
 from tools.threed.render import Model
 from tools.threed.shaders import everywhere, pixel_noise
-from tools.threed.solids import Frame, add_block, add_face, limb
-from tools.threed.special_colours import WINDOW
+from tools.threed.solids import Frame, add_block, limb
 from tools.threed.textures import cloud, lay, seams, sheeting, streaked
 from tools.threed.trees import tree
 
@@ -99,29 +98,19 @@ def rusty(fr, colour):
     return shader
 
 
-def farmhouse(model):
-    s0, s1, p0, p1, eave, ridge = -1.7, -0.96, -1.39, 0.19, 0.3, 0.475
-    brick, slate = (240, 150, 124), (122, 121, 119)
-    side = along(FOLD, 0, 0, 90)        # its `s` is our `p`, its `p` our `-s`
-    walls = streaked(FOLD, bricks(FOLD, brick), (110, 66, 56), length=0.6,
-                     h=0.06, share=0.5)
-    pitched(model, side, p0, p1, -s1, -s0, eave, ridge, walls, slate,
-            wall_colour=brick, over=0.04, tiles=rusty)
+def house(model):
+    s0, s1, p0, p1 = -1.7, -0.96, -1.39, 0.19
+    brick, ends = (240, 150, 124), (-1.21, -1.47)
+    farmhouse(model, FOLD, s0, s1, p0, p1, 0.3, 0.475, brick,
+              (122, 121, 119), tiles=rusty,
+              coat=streaked(FOLD, bricks(FOLD, brick), (110, 66, 56),
+                            length=0.6, h=0.06, share=0.5),
+              gable=(150, 200, 196), shutter=(22, 62, 34),
+              windows={"s": (-0.72, -0.21), "back s": (-1.05, -0.6, -0.15),
+                       "p": ends, "back p": ends},
+              doors={"s": -1.27, "back s": 0.05})
     add_block(model, FOLD, s0 - 0.01, s1 + 0.01, p0 - 0.01, p1 + 0.01, 0.0,
               0.035, (206, 186, 176))
-    for p, out in ((p0 - 0.004, 1), (p1 + 0.004, -1)):     # the gables
-        add_face(model, [FOLD.world(s1, p, eave), FOLD.world(s0, p, eave),
-                         FOLD.world((s0 + s1) / 2, p, ridge)], (150, 200, 196),
-                 outward=FOLD.world(s0, p + out, 0.0))
-    shutter, glass = (22, 62, 34), dict(glass=WINDOW,
-                                        frame=(236, 236, 236))
-    front, back, ends = (-0.72, -0.21), (-1.05, -0.6, -0.15), (-1.21, -1.47)
-    for face, wall, at in (("s", s1, front), ("back s", s0, back),
-                           ("back p", p1, ends), ("p", p0, ends)):
-        on_wall(model, FOLD, face, wall, at, 0.16, 0.1, 0.235, shutter)
-        sashes(model, FOLD, face, wall, at, 0.09, 0.1, 0.135, **glass)
-    for face, wall, at in (("s", s1, -1.27), ("back s", s0, 0.05)):
-        gateway(model, FOLD, face, wall, at, 0.1, 0.24, leaf=(70, 56, 50))
     # Flowers along the front, the chimney on the ridge.
     for k in range(9):
         shrub(model, FOLD, s1 + 0.04, -1.08 + 0.11 * k, 0.03 + 0.012 * (k % 3),
@@ -172,7 +161,7 @@ def sheep_farm():
     model = Model()
     ground(model, SHEEP_PLOT, pasture)
     rails(model)
-    farmhouse(model)
+    house(model)
     shed(model)
     red, hub = (255, 50, 24), (226, 226, 226)
     tractor(model, FOLD, -1.06, 0.6, red, hub)

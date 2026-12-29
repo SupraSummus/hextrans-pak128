@@ -7,19 +7,20 @@ tracks, so the engine's grass lies under the rest.
 """
 from __future__ import annotations
 
+from functools import partial
+
 import numpy as np
 
 from factories.hex_fields.crops import Plants, stand
 from tools.threed.building_kit import ground
 from tools.threed.laid import bricks
 from tools.threed.outline import distance
-from tools.threed.plot import gateway, on_wall, sashes
+from tools.threed.plot import farmhouse, gateway
 from tools.threed.props import (
-    along, pitched, ring_solid, shrub, tin_shed, turned_frame, wheel)
+    along, ring_solid, shrub, tin_shed, turned_frame, wheel)
 from tools.threed.render import GLASS, Model
 from tools.threed.shaders import everywhere, pixel_noise
-from tools.threed.solids import add_block, add_face, limb, rect
-from tools.threed.special_colours import WINDOW
+from tools.threed.solids import add_block, limb, rect
 from tools.threed.textures import cloud, tin
 from tools.threed.trees import cypress, tree
 
@@ -66,27 +67,15 @@ def logs(fr):
     return shader
 
 
-def farmhouse(model):
-    s0, s1, p0, p1, eave, ridge = -1.75, -0.95, -1.64, -0.82, 0.24, 0.42
+def house(model):
     brick = (244, 128, 116)
-    side = along(FARM, 0, 0, 90)        # its `s` is our `p`, its `p` our `-s`
-    pitched(model, side, p0, p1, -s1, -s0, eave, ridge,
-            bricks(FARM, brick),
-            (118, 124, 126), wall_colour=brick, over=0.03,
-            tiles=lambda f, c: tin(f, c, (134, 96, 92), pitch=0.05, share=0.3))
-    for p, out in ((p0 - 0.004, 1), (p1 + 0.004, -1)):     # the gables
-        add_face(model, [FARM.world(s1, p, eave), FARM.world(s0, p, eave),
-                         FARM.world((s0 + s1) / 2, p, ridge)], (128, 176, 172),
-                 outward=FARM.world(s0, p + out, 0.0))
-    glass = dict(glass=WINDOW, frame=(238, 238, 238))
-    for face, wall, at in (("s", s1, (-1.52, -1.24)),
-                           ("back s", s0, (-1.46, -1.0)),
-                           ("p", p0, (-1.55, -1.15)),
-                           ("back p", p1, (-1.1, -1.36, -1.62))):
-        on_wall(model, FARM, face, wall, at, 0.17, 0.09, 0.215, (44, 46, 52))
-        sashes(model, FARM, face, wall, at, 0.09, 0.09, 0.125, **glass)
-    for face, wall, at in (("s", s1, -0.9), ("back s", s0, -1.23)):
-        gateway(model, FARM, face, wall, at, 0.1, 0.23, leaf=(84, 70, 54))
+    farmhouse(model, FARM, -1.75, -0.95, -1.64, -0.82, 0.24, 0.42, brick,
+              (118, 124, 126), coat=bricks(FARM, brick),
+              tiles=partial(tin, rust=(134, 96, 92), pitch=0.05, share=0.3),
+              gable=(128, 176, 172), shutter=(44, 46, 52),
+              windows={"s": (-1.52, -1.24), "back s": (-1.46, -1.0),
+                       "p": (-1.55, -1.15), "back p": (-1.1, -1.36, -1.62)},
+              doors={"s": -0.9, "back s": -1.23})
     add_block(model, FARM, -1.4, -1.34, -0.95, -0.88, 0.4, 0.51,
               (240, 236, 232))
     add_block(model, FARM, -1.39, -1.35, -0.94, -0.89, 0.51, 0.53,
@@ -94,7 +83,7 @@ def farmhouse(model):
     limb(model, FARM, [(-1.42, -1.36, 0.4), (-1.42, -1.36, 0.72)], 0.012,
          (214, 214, 214))
     for k, p in enumerate((-1.6, -1.55, -1.46, -1.08, -1.02)):
-        shrub(model, FARM, s1 + 0.04, p, 0.04 + 0.01 * (k % 2),
+        shrub(model, FARM, -0.91, p, 0.04 + 0.01 * (k % 2),
               colour=(84, 146, 40))
 
 
@@ -126,7 +115,7 @@ def cotton_field():
     model = Model()
     ground(model, PLOT, fieldwork)
     stand(model, FARM, FIELD, 1.84, -1.84, 1.84, COTTON, turn=True)
-    farmhouse(model)
+    house(model)
     tin_shed(model, FARM, -1.03, -0.64, -0.5, 0.02, 0.26, 0.335, open_end=True)
     for k in range(6):
         shrub(model, FARM, -0.61, -0.46 + 0.08 * k, 0.045 + 0.012 * (k % 2),
