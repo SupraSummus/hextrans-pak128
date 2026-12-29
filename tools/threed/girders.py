@@ -128,8 +128,8 @@ class Floor:
     """The bare steel frame of a deck: beams across it, a pair of points
     of its two edges about every `pitch`, and one along either edge."""
     colour: RGB
-    pitch: float = 0.25
-    depth: float = 0.06
+    pitch = 0.25
+    depth = 0.06
 
     def build(self, model, plan, half_w):
         for side in plan.sides(half_w):
@@ -153,9 +153,9 @@ class Portals:
     top: float
     depth: float
     colour: RGB
-    pitch: float = 1.0
-    lean: float = 0.65
-    panel: float = 0.125
+    pitch = 1.0
+    lean = 0.65
+    panel = 0.125
     member: float = 0.012
 
     def build(self, model, plan, half_w):
@@ -211,9 +211,9 @@ class Bow:
     the two where it is highest."""
     rise: float
     colour: RGB
-    pitch: float = 0.125
-    half: float = 0.03
-    inset: float = 0.03
+    pitch = 0.125
+    half = 0.03
+    inset = 0.03
 
     def build(self, model, plan, half_w) -> None:
         sides = plan.sides(half_w - self.inset)
@@ -252,8 +252,8 @@ class Shell:
     profile: tuple[tuple[float, float], ...]
     stone: Stone
     openings: tuple[tuple[float, float, float], ...] = ()
-    pitch: float = 0.25
-    thick: float = 0.06
+    pitch = 0.25
+    thick = 0.06
     stands: bool = False
     through: bool = False
 
@@ -358,8 +358,8 @@ class Logs:
     colour: RGB
     pitch: float = 0.125
     track_half: float = 0.0
-    log: float = 1 / 15
-    end: RGB = (232, 198, 116)
+    log = 1 / 15
+    end = (232, 198, 116)
 
     def build(self, model, plan, half_w):
         length, fr = 2 * plan.reach, Frame(plan.axis.u, plan.axis.world(

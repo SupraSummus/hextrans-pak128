@@ -84,9 +84,9 @@ class Arcade:
     by a wall a little behind."""
     stone: Stone
     pier: float = 0.125
-    crown: float = -0.13
-    foot: float = 0.07
-    ring_w: float = 0.08
+    crown = -0.13
+    foot = 0.07
+    ring_w = 0.08
     leg: float = 0.25
     feet: Stone | None = None
     closed: bool = False
@@ -349,10 +349,10 @@ class Trestle:
     """Timber bents across the deck about `apart`, `n_posts` round posts
     under a cap beam."""
     n_posts: int = 5
-    colour: RGB = (142, 120, 74)
-    cap: RGB = (86, 68, 28)
-    apart: float = 0.5
-    half: float = 0.028
+    colour = (142, 120, 74)
+    cap = (86, 68, 28)
+    apart = 0.5
+    half = 0.028
 
     def build(self, model, plan, half_w):
         h, w = self.half, half_w
@@ -480,7 +480,7 @@ class Stilts:
     """What stands under the edges of a `Floor` on a ramp: a post on a foot
     at every beam."""
     colour: RGB
-    foot: RGB = (112, 108, 108)
+    foot = (112, 108, 108)
 
     def build(self, model, plan, half_w):
         for pair in crossways(plan, half_w, Floor.pitch)[1:-1]:
