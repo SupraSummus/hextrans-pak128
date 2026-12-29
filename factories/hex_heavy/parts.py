@@ -29,16 +29,23 @@ def strip(model, fr, side, wall, a, b, z0, z1, n, *, rows=1,
 
 def artic(model, fr, s, p, *, a=0.0, cab=(150, 196, 236),
           body=(232, 232, 232), stripe=(226, 60, 50), roof=(150, 148, 140),
-          length=0.75, size=1.0, load=None):
+          length=0.75, size=1.0, load=None, bonnet=False):
     """An articulated lorry centred on `(s, p)`, its cab `a` degrees from
     `s`; pak128 parks them by its factories in two sizes.  `load`, given
     the frame, the ends of the trailer and its half width, puts something
-    else on it than a box of colour `body`."""
+    else on it than a box of colour `body`.  An American one has a `bonnet`
+    before its cab, and the `stripe` runs down behind its door."""
     f = along(fr, s, p, a)
     k = size
     back, front = -length / 2, length / 2
-    joint = front - 0.21 * k
     w = 0.085 * k
+    if bonnet:
+        front -= 0.15 * k
+        nose(model, f, front, w, k, cab)
+        for side, q in (("p", -w), ("back p", w)):
+            plate(model, f, side, q, box(front - 0.17 * k, front - 0.12 * k,
+                                         0.05 * k, 0.21 * k), stripe)
+    joint = front - 0.21 * k
     wheels(model, f, (back + 0.07 * k, back + 0.15 * k, joint - 0.05 * k,
                       front - 0.06 * k), w, 0.034 * k)
     add_block(model, f, back, joint + 0.08 * k, -w * 0.8, w * 0.8, 0.04 * k,
@@ -68,6 +75,22 @@ def artic(model, fr, s, p, *, a=0.0, cab=(150, 196, 236),
         plate(model, f, side, q, box(front - 0.1 * k, front - 0.045 * k,
                                      0.15 * k, 0.2 * k), shade(cab, 0.42),
               off=0.004)
+
+
+def nose(model, f, s, w, k, colour):
+    """A bonnet before the cab that ends at `s`, falling to the front,
+    between the arches of its wheels."""
+    wheels(model, f, (s + 0.08 * k,), w * 0.95, 0.034 * k)
+    end = s + 0.15 * k
+    add_solid(model, [f.world(x, y, 0.05 * k) for x, y in
+                      rect(s, end, -w * 0.62, w * 0.62)],
+              [f.world(x, y, (0.15 if x == s else 0.125) * k) for x, y in
+               rect(s, end - 0.012 * k, -w * 0.52, w * 0.52)], colour)
+    for q in (-w * 0.78, w * 0.78):
+        add_block(model, f, s + 0.035 * k, end - 0.01 * k, q - w * 0.2,
+                  q + w * 0.2, 0.055 * k, 0.09 * k, colour)
+    add_block(model, f, end - 0.004, end + 0.014 * k, -w * 0.94, w * 0.94,
+              0.028 * k, 0.058 * k, (236, 236, 246))
 
 
 def plated(fr, s, p, base, *, stain=(120, 76, 72), share=0.35, n=24, h=0.13,
