@@ -241,7 +241,7 @@ pantograph_folded = {at = [13], long = 9, top = 14.4}
 
 [Skoda_109E]
 wide = 10.8
-paints = {side = [196, 202, 202], shade = [165, 169, 170], roof = [222, 232, 236], frame = [72, 72, 71], glass = "glass_blue", arm = [212, 194, 140], badge = "blue 4"}
+paints = {body = [196, 202, 202], shade = [165, 169, 170], roof = [222, 232, 236], frame = [72, 72, 71], glass = "glass_blue", arm = [212, 194, 140], badge = "blue 4"}
 bogies = {at = [-11, 16], long = 14, paint = "frame"}
 frame = {from = -20, to = 26, low = 1, high = 3}
 
@@ -251,7 +251,6 @@ to = 26
 low = 2
 high = 11.6
 arch = 1.2
-paint = "side"
 roof = "roof"
 ends = [[5, 1, 1], [2, 0.94, 0.8], [0, 0.88, 0.5]]
 stripe_shade = {high = 4}
@@ -304,10 +303,10 @@ body.lamps = {front = false, back = "red"}
 
 [MTAB_Dm_Front]
 wide = 14
-paints = {blue = "blue 2", dark = "blue 1", light = "blue 3", roof = [126, 128, 128], red = [94, 0, 0], arm = [120, 0, 0], frame = [96, 98, 98], black = [14, 14, 14], rail = "gold 1", white = [206, 212, 222]}
+paints = {blue = "blue 2", dark = "blue 1", light = "blue 3", roof = [126, 128, 128], red = [94, 0, 0], arm = [120, 0, 0], frame = [96, 98, 98], black = [14, 14, 14], rails = "gold 1", white = [206, 212, 222]}
 bogies = {at = [-10, 14], long = 16, paint = "frame"}
 frame = {from = -18, to = 26, low = 2, high = 4}
-rails = {kind = "posts", at = [2, 6], apart = 13.4, low = 1, high = 9, paint = "rail"}
+rails = {kind = "posts", at = [2, 6], apart = 13.4, low = 1, high = 9}
 
 [MTAB_Dm_Front.body]
 from = -19
@@ -362,9 +361,9 @@ pantograph = false
 
 ["Renfe_276_(French)"]
 wide = 12
-paints = {side = [120, 124, 124], shade = [90, 92, 92], blue = "blue 1", roof = [138, 144, 144], fan = [46, 46, 46], red = [120, 0, 0], arm = [140, 0, 0], frame = [74, 74, 74]}
+paints = {body = [120, 124, 124], shade = [90, 92, 92], blue = "blue 1", roof = [138, 144, 144], fan = [46, 46, 46], red = [120, 0, 0], arm = [140, 0, 0], frame = [74, 74, 74]}
 bogies = {at = [-9.6, 18.6], long = 13, paint = "frame"}
-transformer = {from = 0, to = 11, low = 0.6, high = 3, paint = "side"}
+transformer = {from = 0, to = 11, low = 0.6, high = 3, paint = "body"}
 frame = {from = -19, to = 27, wide = 9.6, low = 2.4, high = 4, plough = {paint = "frame", wide = 10, low = 0.6, high = 4}}
 
 ["Renfe_276_(French)".body]
@@ -373,7 +372,6 @@ to = 26.6
 low = 3.6
 high = 12.4
 arch = 1
-paint = "side"
 roof = "roof"
 eaves = 11
 ends = [[2, 1, 1], [0, 0.95, 0.8]]
@@ -389,7 +387,7 @@ pantograph = {at = [16.6], long = 7, top = 18.6}
 
 ["Renfe_269_Altaria"]
 like = "Renfe_276_(French)"
-paints = {side = [128, 128, 128], roof = [136, 136, 136], shade = [77, 77, 77], frame = [70, 70, 70]}
+paints = {body = [128, 128, 128], roof = [136, 136, 136], shade = [77, 77, 77], frame = [70, 70, 70]}
 
 ["Renfe_269_Altaria".body]
 stripe_shade = {low = 4, high = 5.4}
@@ -401,7 +399,7 @@ pantograph = {long = 9, arm = -1}
 
 ["Renfe_279_(Benemerita)"]
 like = "Renfe_269_Altaria"
-paints = {side = [28, 56, 0], roof = [34, 70, 0], shade = [20, 40, 0], gold = "gold 0", frame = [18, 18, 18], fan = [110, 110, 110]}
+paints = {body = [28, 56, 0], roof = [34, 70, 0], shade = [20, 40, 0], gold = "gold 0", frame = [18, 18, 18], fan = [110, 110, 110]}
 
 ["Renfe_279_(Benemerita)".body]
 stripe_blue = {low = 6, paint = "gold"}
@@ -409,7 +407,7 @@ hood_fan.share = 0.5
 
 ["Renfe_270"]
 like = "Renfe_276_(French)"
-paints = {side = [28, 56, 0], roof = [40, 80, 0], shade = [20, 38, 0], gold = "gold 0", frame = [12, 10, 12], fan = [70, 70, 70]}
+paints = {body = [28, 56, 0], roof = [40, 80, 0], shade = [20, 38, 0], gold = "gold 0", frame = [12, 10, 12], fan = [70, 70, 70]}
 frame.plough = {paint = "red", high = 2.6}
 
 ["Renfe_270".body]
@@ -420,7 +418,7 @@ doors = {at = [-13, 18], wide = 3, low = 4, high = 11, paint = "shade"}
 
 ["Renfe_274_(Bathtube)"]
 like = "Renfe_270"
-paints = {side = [18, 47, 0], shade = [14, 30, 0], roof = [72, 72, 72], fan = [34, 34, 34]}
+paints = {body = [18, 47, 0], shade = [14, 30, 0], roof = [72, 72, 72], fan = [34, 34, 34]}
 frame.high = 3
 
 ["Renfe_274_(Bathtube)".body]

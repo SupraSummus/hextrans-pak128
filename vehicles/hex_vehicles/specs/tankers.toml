@@ -79,11 +79,11 @@ hoops = {kind = "globes", at = [-12, -1, 9.6, 20.3], long = 9, wide = 9, low = 5
 from = -19
 to = 26
 wide = 12
-paints = {frame = [48, 48, 48], rail = [84, 84, 84], tank = [122, 122, 115], blue = "blue 4", keel = "blue 1", mark = [214, 220, 226]}
-bogies = {at = [-12, 18], long = 11, paint = "frame", hub = "rail"}
+paints = {frame = [48, 48, 48], rails = [84, 84, 84], tank = [122, 122, 115], blue = "blue 4", keel = "blue 1", mark = [214, 220, 226]}
+bogies = {at = [-12, 18], long = 11, paint = "frame", hub = "rails"}
 frame = {low = 3, high = 6}
-ends = {kind = "posts", at = [-18.4, -15.4, 22.4, 25.4], apart = 9, low = 5, high = 10, paint = "rail"}
-rails = {wide = 9.6, low = 5.6, high = 6.6, paint = "rail"}
+ends = {kind = "posts", at = [-18.4, -15.4, 22.4, 25.4], apart = 9, low = 5, high = 10, paint = "rails"}
+rails = {wide = 9.6, low = 5.6, high = 6.6}
 
 [Cementwagen.tank]
 from = -14
@@ -279,10 +279,10 @@ vents_cap = {paint = "cap", high = 2}
 from = -19
 to = 26
 wide = 12
-paints = {wall = [140, 140, 140], roof = [206, 206, 206], blue = "blue 0", rim = "blue 1", end = [80, 80, 80], frame = [52, 52, 52]}
+paints = {body = [140, 140, 140], roof = [206, 206, 206], blue = "blue 0", rim = "blue 1", end = [80, 80, 80], frame = [52, 52, 52]}
 bogies = {at = [-12, 18.5], long = 10, paint = "frame", hub = "frame", open = true}
 frame = {low = 2.6, high = 4.4, paint = "blue"}
-body = {from = -17, to = 24, low = 4, high = 13.6, arch = 1.6, paint = "wall", roof = "roof", stripe_top = {paint = "rim", low = 10.4}, word = {text = "MILK", at = 3.5, low = 4.6, paint = "blue"}, ribs = {at = [-15.6, 22.6], wide = 2.8, paint = "rim"}, screen = {wide = 9, high = 9.4, paint = "blue"}, screen_door = {wide = 6, high = 8.6, paint = "end"}}
+body = {from = -17, to = 24, low = 4, high = 13.6, arch = 1.6, roof = "roof", stripe_top = {paint = "rim", low = 10.4}, word = {text = "MILK", at = 3.5, low = 4.6, paint = "blue"}, ribs = {at = [-15.6, 22.6], wide = 2.8, paint = "rim"}, screen = {wide = 9, high = 9.4, paint = "blue"}, screen_door = {wide = 6, high = 8.6, paint = "end"}}
 
 # --- Hoppers for grain --------------------------------------------------------
 
@@ -290,33 +290,33 @@ body = {from = -17, to = 24, low = 4, high = 13.6, arch = 1.6, paint = "wall", r
 from = -20
 to = 28
 wide = 12
-paints = {frame = [68, 68, 68], wall = [140, 131, 116], shade = [76, 72, 64], blue = "blue 0"}
+paints = {frame = [68, 68, 68], body = [140, 131, 116], shade = [76, 72, 64], blue = "blue 0"}
 bogies = {at = [-11, 18], long = 14, hub = "frame"}
 frame = {low = 2.4, high = 4.4}
 ends = {from = -18, to = 26, wide = 7, low = 4, high = 6.6, paint = "black"}
-body = {from = -15, to = 22, low = 5, high = 11, paint = "wall", stripe_foot = {paint = "shade", high = 6}, stripe = {paint = "blue", from = -13, to = 4, low = 8, high = 10}, stripe_print = {paint = "black", from = 8, to = 19, low = 7.6, high = 9.4}, hood = {paint = "shade", from = -13, to = 20, share = 0.1}, screen = {wide = 11, low = 4, high = 7.4, paint = "black"}, lamps = {low = 5, apart = 10, back = "red"}}
+body = {from = -15, to = 22, low = 5, high = 11, stripe_foot = {paint = "shade", high = 6}, stripe = {paint = "blue", from = -13, to = 4, low = 8, high = 10}, stripe_print = {paint = "black", from = 8, to = 19, low = 7.6, high = 9.4}, hood = {paint = "shade", from = -13, to = 20, share = 0.1}, screen = {wide = 11, low = 4, high = 7.4, paint = "black"}, lamps = {low = 5, apart = 10, back = "red"}}
 
 [Renfe_Uagp_Grain_Hopper]
 like = "Renfe_Tgpps_Grain_Hopper"
-paints = {wall = [150, 150, 150], shade = [100, 100, 100], letters = [72, 72, 72]}
+paints = {body = [150, 150, 150], shade = [100, 100, 100], letters = [72, 72, 72]}
 body = {from = -18, to = 26, wide = 12.6, high = 11.6, arch = 1.6, stripe_foot = {high = 7}, stripe = {from = 12, to = 17, low = 5}, stripe_print = {paint = "letters", from = -10, to = 6, low = 7.4, high = 9}}
 
 [SMC_Early_Grain_Hopper]
 from = -9
 to = 26
 wide = 11
-paints = {wall = [108, 108, 108], roof = [140, 144, 144], rib = [74, 74, 74], blue = "blue 0", frame = [58, 58, 58]}
+paints = {body = [108, 108, 108], roof = [140, 144, 144], rib = [74, 74, 74], blue = "blue 0", frame = [58, 58, 58]}
 wheels = {at = [-1.5, 18.5], high = 4.4, hub = "black"}
 frame = {low = 3, high = 5}
 ends = {from = -8, to = 25, wide = 5, low = 4, high = 9, paint = "black"}
-body = {from = -7, to = 24, low = 3.4, high = 12.4, arch = 1.4, tail = [[4, 1, 1], [0, 0.96, 1]], paint = "wall", roof = "roof", stripe = {paint = "blue", low = 8.8, high = 10.8}, stripe_foot = {paint = "frame", high = 5}, ribs = {n = 6, paint = "rib"}, hood = {n = 5, from = -4, to = 21, wide = 3, share = 0.4, paint = "wall"}}
+body = {from = -7, to = 24, low = 3.4, high = 12.4, arch = 1.4, tail = [[4, 1, 1], [0, 0.96, 1]], roof = "roof", stripe = {paint = "blue", low = 8.8, high = 10.8}, stripe_foot = {paint = "frame", high = 5}, ribs = {n = 6, paint = "rib"}, hood = {n = 5, from = -4, to = 21, wide = 3, share = 0.4, paint = "body"}}
 
 [SMC_Long_Grain_Hopper]
 like = "SMC_Early_Grain_Hopper"
 from = -21
 to = 27
 wide = 12
-paints.wall = [98, 98, 98]
+paints.body = [98, 98, 98]
 wheels = false
 bogies = {at = [-12.6, 18.6], long = 13, hub = "frame"}
 frame = {low = 2.4}
