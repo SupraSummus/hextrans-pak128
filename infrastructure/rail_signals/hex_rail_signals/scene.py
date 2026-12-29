@@ -39,11 +39,10 @@ from infrastructure.rail_signals.hex_early_signals.scene import (
 from tools.threed.building_kit import bake_keyed
 from tools.threed.render import LIT, Model
 from tools.threed.signs import (
-    BARS, END, FORK, GREEN, LAMPS, RED, YELLOW, lamp, leaving, plate,
-    sign_cells, stand, to_eye)
+    BARS, END, FORK, GREEN, LAMPS, RED, YELLOW, edge_views, lamp, leaving,
+    plate, sign_cells, stand, to_eye)
 from tools.threed.solids import Frame, add_block, add_solid, limb, ngon
 from tools.threed.special_colours import LAMP_RED, LAMP_WHITE
-from tools.threed.square_diff import View
 from tools.threed.way import HEX_OPPOSITE_EDGE
 
 SIGNALS_DIR = Path(__file__).resolve().parent.parent
@@ -76,9 +75,9 @@ NOTCH = 0.16
 
 HEAD_R = 0.04
 HEAD_DEPTH = 0.03
-LAMP_R = 0.02
+LAMP_R = 0.016
 # How far its lens stands out: seen past the disc from behind.
-LENS = 0.033
+LENS = 0.02
 # From the post to the heads, towards the track.
 BRACKET = 0.075
 
@@ -86,7 +85,6 @@ BRACKET = 0.075
 # and to the right of it: at the edge its trains leave over, or, an
 # inward one, at that they come in over and farther off the track.
 SQUARE_AT = {False: (0.485, 0.345), True: (-0.45, 0.44)}
-D = math.sqrt(0.5)
 
 
 def colour(role: str, clear: bool) -> int:
@@ -143,7 +141,7 @@ def light(m: Model, fr: Frame, z: float, role: str, clear: bool,
     def ring(s, corners=disc):
         return [fr.world(s, q, at) for q, at in corners]
     add_solid(m, ring(TOP_HALF_W), ring(front), IRON_RGB)
-    add_block(m, fr, front - 0.004, front + 0.022, p - 0.036, p + 0.036,
+    add_block(m, fr, front - 0.004, front + 0.014, p - 0.036, p + 0.036,
               z + 0.034, z + 0.044, HOOD_RGB)
     lens = ngon(p, z - 0.002, LAMP_R, n=8)
     add_solid(m, ring(front, lens), ring(front + LENS, lens),
@@ -174,16 +172,16 @@ def by_hand(m: Model, fr: Frame, clear: bool) -> None:
     """The signalman's lever beside the track, his hut on the far side,
     past the end of the tile and so not drawn on the inside of a bend."""
     early.lever(m, fr, clear)
-    early.hut(m, Frame(fr.u, origin=fr.world(0.1, 0.11, 0.0)[:2]))
+    early.hut(m, Frame(fr.u, origin=fr.world(0.09, 0.085, 0.0)[:2]))
 
 
 def by_relay(m: Model, fr: Frame, clear: bool) -> None:
     """The point motor beside the track, a lamp on it."""
     early.plinth(m, fr)
     s, p = early.STOP
-    add_block(m, fr, s - 0.018, s + 0.018, p - 0.03, p + 0.03, 0.035, 0.05,
+    add_block(m, fr, s - 0.018, s + 0.018, p - 0.03, p + 0.03, 0.05, 0.065,
               IRON_RGB)
-    lamp(m, fr, s + 0.02, p, 0.045, 0.009, colour(HOME, clear))
+    lamp(m, fr, s + 0.02, p, 0.06, 0.009, colour(HOME, clear))
 
 
 @dataclass(frozen=True)
@@ -275,20 +273,10 @@ def cells():
 
 
 def square_views():
-    """Each signal in its first state and style on pak128's grid, built
-    askew to the view, so that `mast` has its ladder behind as pak128 does."""
-    out = []
-    for name, (kind, styles) in SIGNALS.items():
-        for key, u in (("n", (D, D)), ("e", (D, -D)), ("s", (-D, -D)),
-                       ("w", (-D, D))):
-            along, right = SQUARE_AT[kind.inward]
-            fr = Frame((-u[0], -u[1]), origin=(
-                along * u[0] + right * u[1], along * u[1] - right * u[0]))
-            out.append(View(
-                f"infrastructure/rail_signals/{NAME}.dat/{name}",
-                partial(build, kind, styles[0], 0, fr), 45, 1,
-                key=f"image[{key}]"))
-    return out
+    """Each signal in its first state and style."""
+    return [v for name, (kind, styles) in SIGNALS.items() for v in edge_views(
+        f"infrastructure/rail_signals/{NAME}.dat/{name}",
+        partial(build, kind, styles[0], 0), *SQUARE_AT[kind.inward])]
 
 
 def bake_pakset() -> None:

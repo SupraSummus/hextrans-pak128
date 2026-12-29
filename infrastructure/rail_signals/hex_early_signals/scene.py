@@ -25,8 +25,8 @@ from tools.threed.laid import fieldstone, shingles
 from tools.threed.render import LIT, Model
 from tools.threed.shaders import speckle_shader
 from tools.threed.signs import (
-    BOARD_RGB, FACE, FORK, axis_cells, axis_views, board, leaving, plate,
-    rect, sign_cells)
+    BOARD_RGB, FACE, FORK, axis_cells, axis_views, board, edge_views, leaving,
+    plate, rect, sign_cells)
 from tools.threed.solids import Frame, add_block, add_post, add_roof
 from tools.threed.special_colours import LAMP_RED, LAMP_YELLOW, OWNER
 
@@ -56,48 +56,56 @@ PILLAR_RGB = (182, 173, 173)
 
 # In the frame of `signs.stand`: the hut outside, then towards the track
 # the signalman and what stops the train.
-HUT = (-0.06, 0.09, -0.035, 0.095)       # s0, s1, p0, p1
-HUT_EAVE, HUT_RIDGE = 0.15, 0.19
-EAVES = 0.012                            # over the walls
+HUT = (-0.06, 0.065, -0.015, 0.095)      # s0, s1, p0, p1
+HUT_EAVE, HUT_RIDGE = 0.135, 0.175
+EAVES = 0.006                            # over the walls
 # From the track to the frame: the hut ends with the tile on the inside of
 # a bend, where the tile is narrowest.
 BESIDE = math.sqrt(3) / 4 - HUT[3] - EAVES
+# Where pak128 stands it: along the way out and to the right of it.
+SQUARE_AT = (0.4, 0.4)
 MAN = (0.12, -0.07)
-STOP = (0.0, -0.12)
-MAST = (-0.03, -0.035)
+STOP = (0.0, -0.14)
+MAST = (-0.03, -0.055)
 
 # Half as wide as the stout and as the slim part of a mast.
-MAST_HALF_W, MAST_TOP_HALF_W = 0.016, 0.0095
+MAST_HALF_W, MAST_TOP_HALF_W = 0.013, 0.0095
 PLATFORM_Z, BOARD_Z = 0.265, 0.205
 LADDER_W, RUNG_STEP = 0.034, 0.052
 
 
 def hut(m: Model, fr: Frame, colour=None) -> None:
-    """The hut, with a board of the signal's `colour` if it has one."""
+    """The hut under a barrel roof, with a board of the signal's `colour` if
+    it has one."""
     s0, s1, p0, p1 = HUT
     rubble = fieldstone(fr, WALL_RGB)
     add_block(m, fr, s0, s1, p0, p1, 0.0, HUT_EAVE, WALL_RGB,
               side_shader=rubble)
     pm = (p0 + p1) / 2
-    # The gables, on the two ends the ridge runs between.
-    for s, facing in ((s0, -1), (s1, 1)):
-        plate(m, fr, s, [(p0, HUT_EAVE), (p1, HUT_EAVE), (pm, HUT_RIDGE)],
-              WALL_RGB, facing=facing, shader=rubble)
-    for eave in (p0 - EAVES, p1 + EAVES):
-        add_roof(m, fr, s0 - EAVES, s1 + EAVES, eave, pm, HUT_EAVE - 0.006,
-                 HUT_RIDGE, 0.01, ROOF_RGB, shader=shingles(
-                     along(fr, 0.0, eave), ROOF_RGB))
+    for side in (-1, 1):
+        # From an eave to the ridge, the gable under each stretch.
+        reach = side * (p1 - pm + EAVES)
+        arc = [(pm + reach * math.cos(a), HUT_EAVE + (
+            HUT_RIDGE - HUT_EAVE) * math.sin(a))
+            for a in (0.0, math.pi / 6, math.pi / 3, math.pi / 2)]
+        for (p, z), (q, top) in zip(arc, arc[1:]):
+            add_roof(m, fr, s0 - EAVES, s1 + EAVES, p, q, z, top, 0.006,
+                     ROOF_RGB, shader=shingles(along(fr, 0.0, p), ROOF_RGB))
+            for s, facing in ((s0, -1), (s1, 1)):
+                plate(m, fr, s, [(p, HUT_EAVE), (q, HUT_EAVE), (q, top),
+                                 (p, z)], WALL_RGB, facing=facing,
+                      shader=rubble)
     # The board faces the train, the windows the sides, the door the end.
     if colour:
-        plate(m, fr, s1 + 0.002, rect(pm - 0.034, pm + 0.034, 0.06, 0.135),
+        plate(m, fr, s1 + 0.002, rect(pm - 0.034, pm + 0.034, 0.065, 0.13),
               BOARD_RGB)
-        plate(m, fr, s1 + 0.004, rect(pm - 0.02, pm + 0.02, 0.074, 0.121),
+        plate(m, fr, s1 + 0.004, rect(pm - 0.018, pm + 0.018, 0.08, 0.115),
               colour, material=LIT)
-    plate(m, fr, s0 - 0.002, rect(pm - 0.025, pm + 0.025, 0.0, 0.11),
+    plate(m, fr, s0 - 0.002, rect(pm - 0.025, pm + 0.025, 0.0, 0.105),
           DOOR_RGB, facing=-1)
     for p in (p0 - 0.003, p1):
-        add_block(m, fr, s0 + 0.04, s1 - 0.03, p, p + 0.003, 0.08, 0.125,
-                  WINDOW_RGB, material=LIT)
+        add_block(m, fr, s0 + 0.03, s1 - 0.025, p, p + 0.003, 0.075,
+                  0.115, WINDOW_RGB, material=LIT)
 
 
 def man(m: Model, fr: Frame, s: float, p: float, z: float, flag=None):
@@ -118,16 +126,16 @@ def man(m: Model, fr: Frame, s: float, p: float, z: float, flag=None):
 def stop_post(m: Model, fr: Frame, clear: bool) -> None:
     """Striped post beside the track."""
     s, p = STOP
-    add_post(m, fr, s, p, 0.022, 0.0, 0.012, (120, 120, 120))
+    add_post(m, fr, s, p, 0.018, 0.0, 0.012, (120, 120, 120))
     for k in range(6):
-        add_post(m, fr, s, p, 0.012, 0.012 + k * 0.022,
+        add_post(m, fr, s, p, 0.011, 0.012 + k * 0.022,
                  0.012 + (k + 1) * 0.022, STRIPE_RGB if k % 2 else WHITE,
                  material=FACE)
 
 
 def plinth(m: Model, fr: Frame) -> None:
     s, p = STOP
-    add_block(m, fr, s - 0.04, s + 0.04, p - 0.045, p + 0.045, 0.0, 0.035,
+    add_block(m, fr, s - 0.05, s + 0.05, p - 0.05, p + 0.05, 0.0, 0.05,
               STONE_RGB)
 
 
@@ -137,26 +145,26 @@ def barrier(m: Model, fr: Frame, clear: bool) -> None:
     s, p = STOP
     for ds in (-0.018, 0.018):
         add_block(m, fr, s + ds - 0.006, s + ds + 0.006, p - 0.01, p + 0.01,
-                  0.035, 0.09, TIMBER_DARK_RGB)
+                  0.05, 0.09, TIMBER_DARK_RGB)
     for k in range(10):
         t0, t1 = 0.03 * k - 0.02, 0.03 * (k + 1) - 0.02
         rgb = WHITE if k % 2 else BARRIER_RGB
         if clear:
-            add_post(m, fr, s, p, 0.01, 0.075 + t0, 0.075 + t1, rgb,
+            add_post(m, fr, s, p, 0.006, 0.075 + t0, 0.075 + t1, rgb,
                      material=FACE)
         else:
-            add_block(m, fr, s - 0.01, s + 0.01, p - t1, p - t0,
-                      0.075, 0.095, rgb, material=FACE)
+            add_block(m, fr, s - 0.006, s + 0.006, p - t1, p - t0,
+                      0.079, 0.091, rgb, material=FACE)
 
 
 def lever(m: Model, fr: Frame, clear: bool) -> None:
     """The lever that sets the points, worked for a clear signal."""
     plinth(m, fr)
     s, p = STOP
-    add_block(m, fr, s - 0.006, s + 0.006, p - 0.03, p - 0.018, 0.035, 0.09,
+    add_block(m, fr, s - 0.008, s + 0.008, p - 0.032, p - 0.016, 0.05, 0.09,
               IRON_RGB)
     if clear:
-        man(m, fr, s, p + 0.015, 0.035)
+        man(m, fr, s, p + 0.015, 0.05)
 
 
 def mast(m: Model, fr: Frame, top: float) -> None:
@@ -262,8 +270,10 @@ def gate(open_: int, fr: Frame) -> Model:
 
 
 def square_views():
-    return axis_views("infrastructure/rail_signals/p128_sign_railgate.dat/"
-                      "Railgate", gate)
+    root = "infrastructure/rail_signals/p128_sign_rail"
+    return [v for name, kind in SIGNALS.items() for v in edge_views(
+        f"{root}_signals_early.dat/{name}", partial(build, kind, 0),
+        *SQUARE_AT)] + axis_views(f"{root}gate.dat/Railgate", gate)
 
 
 def cells():

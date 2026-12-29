@@ -234,6 +234,17 @@ def _cells(name, states, build, sides, image="image"):
                 render(build(state, fr), CAMERA)
 
 
+def edge_views(path: str, build, along: float, right: float) -> list:
+    """What stands by each edge, `build(fr)`, over pak128's, that far
+    `along` the way out over it and to the `right`; built askew to the
+    view, so that `to_eye` leaves it and a mast has its ladder behind."""
+    d = math.sqrt(0.5)
+    return [View(path, partial(build, Frame((-x, -y), origin=(
+        along * x + right * y, along * y - right * x))), 45, 1,
+        key=f"image[{key}]", ambient=AMBIENT) for key, (x, y) in (
+            ("n", (d, d)), ("e", (d, -d)), ("s", (-d, -d)), ("w", (-d, d)))]
+
+
 def axis_views(path: str, build) -> list:
     """What stands on both ways of an axis over pak128's, `image[0-3]`:
     N-S and E-W in the first state of `build(state, fr)`, then in the
