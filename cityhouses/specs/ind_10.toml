@@ -36,8 +36,8 @@ deck = "roof"
 
 [IND_10_02]
 ground = "cobbles"
-house = {at = [-9, 14], wide = 18, deep = 12, high = 16, deck = "frame"}
-annex = {at = [-11.5, -24.5], wide = 5, deep = 7, high = 11}
+house = {at = [-9, 14], wide = 18, deep = 12, high = 14, deck = "frame", door = {front = 1, wide = 6, high = 9, paint = "black"}, windows = {right = 1, wide = 7, low = 6, high = 11, paint = "black"}}
+annex = {at = [-6, -24], wide = 11, deep = 9, high = 9, deck = "frame", windows = {front = 1, wide = 7, low = 3, high = 7, paint = "black"}}
 yard = {at = "front right", wide = 30, deep = 23}
 turned_left = {at = [-6, 0], profile = [[1.5, 0], [1.5, 38]], paint = "orange"}
 boulder = {at = [-7, 0], foot = 32, high = 2, paint = "silver", wide = 4, deep = 2, top = "white"}

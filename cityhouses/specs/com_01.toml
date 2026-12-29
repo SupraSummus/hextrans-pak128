@@ -91,7 +91,7 @@ lit = 0.1
 ground = "grass"
 hedge = {at = [0, 0], wide = 64, high = 5, deep = 62, sides = ["left", "front"]}
 yard = {at = [7, 21], wide = 34, deep = 12, paint = "floor"}
-yard_front = {at = "right", wide = 6, deep = 62, paint = "stone"}
+yard_front = {kind = "cobbles", at = [28, 0], wide = 8, deep = 63}
 bed = {at = [-21, 10], wide = 20, deep = 26, paint = "rust"}
 tree = {at = [-27, -5], high = 27, paint = "lime"}
 crowd = {at = [7, 21], wide = 28, deep = 8, n = 12, foot = 14}
@@ -100,12 +100,11 @@ tables = {kind = "table", at = [[-21, 6], [-21, 20]], wide = 9, deep = 8, paint 
 
 [COM_01_13.paints]
 grass = [80, 120, 45]
-wall = [235, 195, 148]
+wall = [226, 212, 158]
 frame = [180, 112, 72]
 roof = [200, 105, 95]
 cream = [225, 220, 160]
 rust = [150, 92, 50]
-stone = [140, 140, 158]
 awning = [110, 145, 205]
 green = [20, 160, 35]
 floor = [130, 160, 172]
@@ -132,7 +131,7 @@ deep = 50
 storeys = 2
 storey = 13
 plinth = 2
-windows = {sides = 8, faces = [6, 14, 22, 29], low = 2, high = 9, rim = "frame"}
+windows = {sides = 8, faces = [6, 14, 22, 29], wide = 3, low = 2, high = 9, rim = "frame"}
 door = {right = [40], wide = 5, paint = "rust"}
 roof = {kind = "half-hip", along = "deep", high = 18, laid = "tiles"}
 gable = {paint = "cream"}

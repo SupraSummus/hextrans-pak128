@@ -277,7 +277,7 @@ def awning(model, fr: Frame, at, z, *, wide, deep, rise, paints, facing=0.0,
     s, p = deep / 2, wide / 2
     ring = [f.world(s, -p, z), f.world(s, p, z), f.world(-s, p, z + rise),
             f.world(-s, -p, z + rise)]
-    cloth = chequered(f, *paints, pitch=4 * PX, upright=False) \
+    cloth = chequered(f, *paints, pitch=3 * PX, upright=False) \
         if chequer else stripes(f, *paints, pitch=2 * p / 9, along="p")
     for k in (-1, 1):
         # Seen from above, and from below.
@@ -492,15 +492,15 @@ def water_tower(model, fr: Frame, at, z, *, wide, high, floor, paint, legs):
                ladder=False,
                side=streaked(fr, at, paint, None, z + high, high - floor))
     turned(model, fr, at, z + high, steel=True,
-           profile=[(1.12 * wide, 0), (0.1 * wide, 0.45 * r),
+           profile=[(1.04 * wide, 0), (0.1 * wide, 0.45 * r),
                     (0.1 * wide, 0.45 * r + 0.03)],
            paints=[paint, shade(paint, 0.6)])
-    add_frustum(model, fr, s, p, 3 * PX, 3 * PX, z, z + floor, (60, 42, 38),
-                n=8)
+    add_frustum(model, fr, s, p, 3 * PX, 3 * PX, z, z + floor,
+                shade(paint, 0.6), n=8)
     low = z + floor - 0.045
     add_post(model, fr, s, p, out, low, z + floor, legs)
     stilts(model, fr, at, z, wide=0.92 * wide, head=1.8 * out, high=low - z,
-           paint=legs, thick=2.4 * PX, bays=2)
+           paint=legs, thick=1.7 * PX, bays=2)
     for q in (-1.5 * PX, 1.5 * PX):
         add_block(model, fr, s + r, s + r + 0.8 * PX, p + q - 0.4 * PX,
                   p + q + 0.4 * PX, z, z + high, legs)

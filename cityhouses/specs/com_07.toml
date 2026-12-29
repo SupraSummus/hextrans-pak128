@@ -41,7 +41,7 @@ grill = {kind = "slab", at = [13, -2], wide = 13, deep = 22, foot = 6, paint = "
 rail = {kind = "beam", at = [[13, 19], [13, -16]], wide = 22, foot = 5, high = 3, paint = "steel", thick = "stout"}
 crown = {kind = "panel", at = [24.5, 8.5], deep = 26, foot = 65, high = 7, paint = "white", thick = "stout"}
 bin = {kind = "tank", at = [-23, -3], foot = 4, wide = 9, long = 32, paint = "grey"}
-sign_name = {side = "right", text = "BURGERBOOT", at = [25.4, -7], low = 20.5, wide = 53, high = 8, paint = "yellow", lit = true}
+sign_name = {side = "right", text = "BURGERBOOT", at = [25.4, -4], low = 21, wide = 46, high = 7, paint = "yellow", lit = true}
 sign_crown = {side = "right", text = "OPEN", at = [25.4, 8.5], low = 65, wide = 22, high = 6, paint = "black"}
 cow = {kind = "slab", at = [[8, 6], [14, 6], [11, 1], [17, 0], [9, -4], [15, -6], [12, -10]], wide = 5, deep = 4, foot = 7, paint = "white", thick = "thin"}
 rail_left = {kind = "beam", at = [3, 1.5], deep = 36, foot = 5, high = 3, paint = "steel", thick = "stout"}
