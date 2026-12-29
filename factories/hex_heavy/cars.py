@@ -342,17 +342,14 @@ def van(model, s, p, a):
 
 
 def lorries(model):
-    cab, blue = (222, 224, 228), (60, 90, 170)
-    size = 1.35
-    artic(model, FR, 0.42, -1.38, cab=cab, length=1.25, size=size,
-          load=racks(model))
-    artic(model, FR, -1.8, 2.13, a=90, cab=cab, length=1.25, size=size,
-          load=racks(model))
+    def lorry(s, p, a=90, **kw):
+        artic(model, FR, s, p, a=a, cab=(236, 238, 242), stripe=(60, 90, 170),
+              length=1.25, size=1.1, bonnet=True, **kw)
+    lorry(0.42, -1.38, 0, load=racks(model))
+    lorry(-1.8, 2.13, load=racks(model))
     for s in (-2.25, -2.57):
-        artic(model, FR, s, 2.17, a=90, cab=cab, body=SILVER, stripe=blue,
-              roof=(126, 126, 128), length=1.25, size=size)
-    artic(model, FR, 1.26, 2.3, a=90, cab=cab, length=1.25, size=size,
-          load=carrier(model))
+        lorry(s, 2.17, body=SILVER, roof=(126, 126, 128))
+    lorry(1.26, 2.3, load=carrier(model))
     van(model, -1.17, 1.82, 90)
     van(model, 0.16, 2.42, 0)
 

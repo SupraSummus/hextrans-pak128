@@ -13,6 +13,7 @@ import math
 
 import numpy as np
 
+from factories.hex_heavy.parts import artic
 from tools.threed.building_kit import ground
 from tools.threed.outline import depth, distance, from_original
 from tools.threed.plot import fence, gateway, limb, on_wall, sashes
@@ -159,16 +160,19 @@ def thatch(fr, colour):
 
 
 def cow(model, s, p, a):
-    """Black and white."""
+    """White with black patches from head to tail."""
     f = along(FARM, s, p, a)
     white, black = (250, 250, 250), (30, 30, 32)
     for ds in (-0.06, 0.05):
         for q in (-0.022, 0.022):
             add_post(model, f, ds, q, 0.009, 0.0, 0.055,
                      white if ds < 0 else black)
-    add_block(model, f, -0.075, 0.065, -0.034, 0.034, 0.05, 0.11, white)
-    for a0, a1, z0 in ((-0.045, -0.005, 0.07), (0.035, 0.068, 0.06)):
-        add_block(model, f, a0, a1, -0.036, 0.036, z0, 0.112, black)
+    add_block(model, f, -0.09, 0.065, -0.032, 0.032, 0.045, 0.1, white)
+    for a0, a1, z0, z1 in ((-0.092, -0.065, 0.07, 0.102),
+                           (-0.045, -0.02, 0.045, 0.085),
+                           (0.0, 0.025, 0.065, 0.102),
+                           (0.045, 0.067, 0.045, 0.102)):
+        add_block(model, f, a0, a1, -0.034, 0.034, z0, z1, black)
     add_block(model, f, 0.065, 0.115, -0.018, 0.018, 0.075, 0.12, black)
     add_block(model, f, 0.1, 0.118, -0.016, 0.016, 0.07, 0.095, white)
 
@@ -241,35 +245,30 @@ def cab(model, f, s0, s1, w, colour, *, top=None, h=0.25):
                rect(s0, s1 - 0.05, -w * 0.94, w * 0.94), h, top or colour)
 
 
-def cattle_truck(model, f):
-    """An American bonneted tractor, its slatted trailer full."""
-    w, blue = 0.09, (150, 146, 246)
-    wheels(model, f, (-0.42, -0.34, 0.03, 0.11, 0.4), w * 0.92, 0.034)
-    add_block(model, f, -0.48, 0.16, -w * 0.7, w * 0.7, 0.05, 0.085,
-              (92, 92, 104))
-    # The herd's backs, then the boards and stakes round them.
-    add_block(model, f, -0.46, 0.09, -w * 0.8, w * 0.8, 0.085, 0.13,
-              (120, 112, 100))
-    for k in range(7):
-        for q in (-0.036, 0.036):
-            c = (238, 238, 238) if (k + (q > 0)) % 3 else (34, 34, 36)
-            add_block(model, f, -0.45 + 0.077 * k, -0.4 + 0.077 * k,
-                      q - 0.026, q + 0.026, 0.13, 0.225, c)
-    for z in (0.095, 0.13, 0.165, 0.2):
-        for a, b in zip(rect(-0.48, 0.11, -w, w),
-                        rect(-0.48, 0.11, -w, w)[1:] + [(-0.48, -w)]):
-            limb(model, f, [(*a, z), (*b, z)], 0.017, RAIL)
-    for s in np.linspace(-0.48, 0.11, 6):
-        for q in (-w, w):
-            limb(model, f, [(s, q, 0.08), (s, q, 0.225)], 0.016,
-                 shade(RAIL, 0.85))
-    cab(model, f, 0.17, 0.3, w, blue)
-    ring_solid(model, f, rect(0.3, 0.46, -w * 0.62, w * 0.62), 0.05,
-               rect(0.3, 0.44, -w * 0.5, w * 0.5), 0.145, blue)
-    for q in (-w * 0.8, w * 0.8):
-        add_block(model, f, 0.34, 0.45, q - 0.018, q + 0.018, 0.05, 0.09, blue)
-    add_block(model, f, 0.455, 0.475, -w * 0.9, w * 0.9, 0.03, 0.06,
-              (236, 236, 246))
+VIOLET = (150, 146, 246)
+
+
+def herd(model):
+    """What the lorry carries: the backs of the cattle between boards and
+    stakes."""
+    def load(f, a, b, w):
+        n, inner = 7, rect(a, b, -w * 0.8, w * 0.8)
+        ring_solid(model, f, inner, 0.085, inner, 0.13, (120, 112, 100))
+        for k in range(n):
+            s = a + 0.03 + (b - a - 0.03) * k / n
+            for q in (-0.036, 0.036):
+                c = (238, 238, 238) if (k + (q > 0)) % 3 else (34, 34, 36)
+                add_block(model, f, s, s + 0.05, q - 0.026, q + 0.026, 0.13,
+                          0.225, c)
+        ring = rect(a, b, -w, w)
+        for z in (0.095, 0.13, 0.165, 0.2):
+            for u, v in zip(ring, ring[1:] + ring[:1]):
+                limb(model, f, [(*u, z), (*v, z)], 0.017, RAIL)
+        for s in np.linspace(a, b, 6):
+            for q in (-w, w):
+                limb(model, f, [(s, q, 0.08), (s, q, 0.225)], 0.016,
+                     shade(RAIL, 0.85))
+    return load
 
 
 def clamp(model):
@@ -297,5 +296,6 @@ def cow_farm():
     pen(model)
     clamp(model)
     milk_tanker(model, along(FARM, -1.07, 1.15, 180))
-    cattle_truck(model, along(FARM, 2.26, 2.2))
+    artic(model, FARM, 2.26, 2.2, cab=VIOLET, stripe=VIOLET,
+          length=0.955, size=1.06, load=herd(model), bonnet=True)
     return model
