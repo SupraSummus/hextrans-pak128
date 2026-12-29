@@ -4,9 +4,10 @@ two joined by a duct over the lawn."""
 from __future__ import annotations
 
 from factories.hex_food_plants.parts import (
-    FR, PLOT, cartons, cooler, pickets, pond)
+    FR, PLOT, cartons, pickets, pond)
 from tools.threed.building_kit import ground
-from tools.threed.factory_kit import brick_stack, warning_lights
+from tools.threed.city_things import vent
+from tools.threed.factory_kit import COOLER, brick_stack, warning_lights
 from tools.threed.laid import bricks
 from tools.threed.plot import (
     gateway, ladder, lathe, limb, on_wall, sashes, wall_sign)
@@ -162,8 +163,8 @@ def cannery():
                   top_shader=masonry_plate(steel))
     add_block(model, FR, -1.11, -1.03, -0.95, 0.15, 0.235, 0.3, steel,
               side_shader=weathered(steel, (110, 110, 112), size=0.06))
-    cooler(model, 0.31, -1.35, 0.505)
-    cooler(model, -1.31, 1.02, 0.215)
+    vent(model, FR, (0.31, -1.35), 0.505, **COOLER)
+    vent(model, FR, (-1.31, 1.02), 0.215, **COOLER)
     for s, p, z0, h in ((0.46, -1.63, 0.505, 0.36),
                         (-1.435, 0.61, 0.215, 0.44)):
         limb(model, FR, [(s, p, z0), (s, p, z0 + h)], 0.014, (206, 206, 206))

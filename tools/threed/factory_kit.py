@@ -21,6 +21,9 @@ YELLOW = (220, 180, 40)
 BARK = (112, 80, 54)
 CUT_WOOD = (204, 168, 112)
 
+# The cooling unit on many of their roofs, a `vent` of `city_things.py`.
+COOLER = dict(deep=0.28, wide=0.16, high=0.08, paint=(124, 130, 152))
+
 
 # --- Structures ---------------------------------------------------------------
 

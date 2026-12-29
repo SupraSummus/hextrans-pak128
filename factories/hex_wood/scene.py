@@ -16,13 +16,14 @@ from pathlib import Path
 import numpy as np
 
 from tools.threed.building_kit import add_beam, ground
-from tools.threed.factory_kit import SOOT, log
+from tools.threed.city_things import vent
+from tools.threed.factory_kit import COOLER, SOOT, log
 from tools.threed.laid import blocks, boards, bricks, gravel, shingles
 from tools.threed.plot import (
     gabled, gateway, lathe, limb, on_wall, pipe, sashes, wall_sign)
 from tools.threed.props import (
-    along, fir, forklift, hedge, pile, plot_of, rect, shade, street_lamp,
-    truck, walls_of)
+    along, fir, forklift, hedge, pile, plot_of, rect, shade,
+    street_lamp, truck, walls_of)
 from tools.threed.render import METAL, Model
 from tools.threed.shaders import speckle_shader
 from tools.threed.sites import Site, main
@@ -31,7 +32,7 @@ from tools.threed.solids import (
     add_solid)
 from tools.threed.special_colours import WINDOW, WINDOW_LILAC
 from tools.threed.textures import (
-    glazing, gravelled, mesh, seams, sheeting, streaked, stripes, weathered,
+    gravelled, mesh, seams, sheeting, streaked, stripes, weathered,
     yard)
 
 FACTORIES_DIR = Path(__file__).resolve().parent.parent
@@ -730,10 +731,7 @@ def druckerei():
                         (164, 164, 174), (118, 118, 130), size=0.07))
         add_frustum(model, FR, -1.1, p, 0.02, 0.02, 0.98, 1.0, SOOT)
     for s in (0.95, 0.03, -0.79):
-        add_block(model, FR, s - 0.13, s + 0.13, 0.27, 0.43, h, h + 0.09,
-                  (112, 114, 128), top_shader=glazing(
-                      FR, (30, 30, 34), (112, 114, 128), s=0.05, p=0.05,
-                      w=0.3))
+        vent(model, FR, (s, 0.35), h, **COOLER)
     truck(model, FR, 0.86, -0.93, cab=(136, 172, 212), load="box",
           colour=(150, 12, 8), length=0.56)
     return model
