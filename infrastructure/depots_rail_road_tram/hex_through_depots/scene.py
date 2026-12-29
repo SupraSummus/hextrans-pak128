@@ -20,9 +20,7 @@ from pathlib import Path
 from typing import Callable
 
 from infrastructure.depots_rail_road_tram.hex_depots.scene import RAIL_060
-from infrastructure.road_stops.hex_terminals.scene import junction_preview
-from tools.threed.building_kit import (
-    CAMERA, bake_layers, rewrite_images, set_layouts)
+from tools.threed.building_kit import CAMERA, bake_layers
 from tools.threed.plot import PLOT
 from tools.threed.props import along
 from tools.threed.render import Model
@@ -30,6 +28,7 @@ from tools.threed.shelter import joined, layers
 from tools.threed.solids import Frame
 from tools.threed.square_diff import View
 from tools.threed.way import edge_frame
+from tools.threed.way_preview import junction_preview
 
 from . import train_1936
 
@@ -73,11 +72,8 @@ def square_views():
 
 def bake_pakset() -> None:
     for d in DEPOTS:
-        lines = bake_layers([render_layers(d, axis) for axis in AXES],
-                            DEPOTS_DIR / f"{d.png}_hex.png")
-        dat = DEPOTS_DIR / f"{d.png}.dat"
-        rewrite_images(dat, {d.name: lines})
-        set_layouts(dat, len(AXES))
+        bake_layers(DEPOTS_DIR / f"{d.png}.dat", d.name,
+                    [render_layers(d, axis) for axis in AXES])
 
 
 if __name__ == "__main__":

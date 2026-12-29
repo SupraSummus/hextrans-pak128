@@ -186,35 +186,18 @@ def hex_hull(layout: int, dims, drawn, keys):
             and all(min(a) <= c <= max(a) for a, c in zip(span, axes(k)))]
 
 
-def bake_layers(cells: list[dict[str, np.ndarray]], out_png: Path
-                ) -> list[str]:
-    """Write the back and front cell of each layout of a 1x1 building
-    side by side; return the `.dat` image lines."""
-    keyed = [(f"{layer.title()}Image[{lo}][0][0][0][0][0]", c[layer])
-             for lo, c in enumerate(cells) for layer in ("back", "front")]
-    refs = bake_atlas(out_png, [c for _, c in keyed], len(keyed))
-    return [f"{key}={ref}" for (key, _), ref in zip(keyed, refs)]
-
-
 DIMS = re.compile(r"(?i)^(dims\s*=\s*\d+\s*,\s*\d+)(\s*,\s*\d+)?")
 
 
-def set_layouts(dat: Path, layouts: int | dict[str, int]) -> None:
-    """`Dims=w,h,n` for buildings in `dat`: `n` by object name, or an
-    `n` for every building whose `Dims` already gives a count.  The
-    others in the file are legacy art, left to makeobj's count."""
+def set_layouts(dat: Path, building: str, layouts: int) -> None:
+    """`Dims=w,h,layouts` for the `building` in `dat`."""
     def edit(lines):
         out, name = [], None
         for line in lines:
             if line.lower().startswith("name="):
                 name = line[len("name="):].strip()
-            if isinstance(layouts, int):
-                m = DIMS.match(line)
-                n = layouts if m and m.group(2) else None
-            else:
-                n = layouts.get(name)
-            out.append(line if n is None
-                       else DIMS.sub(rf"\g<1>,{n}", line))
+            out.append(DIMS.sub(rf"\g<1>,{layouts}", line)
+                       if name == building else line)
         return out
     edit_dat(dat, edit)
 
@@ -251,6 +234,32 @@ def rewrite_images(dat: Path, images: dict[str, list[str]]) -> None:
         return [new for i, line in enumerate(lines)
                 for new in put.get(i, () if i in gone else (line,))]
     edit_dat(dat, edit)
+
+
+def rewrite_building(dat: Path, name: str, lines: list[str], layouts: int
+                     ) -> None:
+    """Give the building `name` in `dat` the image `lines` of its
+    `layouts`."""
+    rewrite_images(dat, {name: lines})
+    set_layouts(dat, name, layouts)
+
+
+def layer_lines(cells: list[dict[str, np.ndarray]], out_png: Path
+                ) -> list[str]:
+    """Write the back and front cell of each layout of a 1x1 building
+    side by side; return the `.dat` image lines."""
+    keyed = [(f"{layer.title()}Image[{lo}][0][0][0][0][0]", c[layer])
+             for lo, c in enumerate(cells) for layer in ("back", "front")]
+    refs = bake_atlas(out_png, [c for _, c in keyed], len(keyed))
+    return [f"{key}={ref}" for (key, _), ref in zip(keyed, refs)]
+
+
+def bake_layers(dat: Path, name: str, cells: list[dict[str, np.ndarray]]
+                ) -> None:
+    """The one-tile building `name` of `dat`, back and front, from the cells
+    of its layouts."""
+    rewrite_building(dat, name, layer_lines(
+        cells, dat.with_name(f"{dat.stem}_hex.png")), len(cells))
     icons.bake(dat)
 
 

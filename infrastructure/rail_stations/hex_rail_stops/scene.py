@@ -15,9 +15,9 @@ from functools import partial
 from pathlib import Path
 
 from infrastructure.depots_rail_road_tram.hex_depots.scene import RAIL_060
-from infrastructure.road_stops.hex_terminals.scene import junction_preview
 from tools.threed import through_stop
 from tools.threed.through_stop import Stop
+from tools.threed.way_preview import junction_preview
 
 from . import goods, halls, houses
 

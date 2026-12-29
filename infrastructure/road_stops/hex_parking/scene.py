@@ -14,7 +14,6 @@ from functools import partial
 from pathlib import Path
 
 from infrastructure.road_stops.hex_stops.parts import IN, sides
-from infrastructure.road_stops.hex_terminals.scene import junction_preview
 from tools.threed import through_stop
 from tools.threed.plot import PLOT, wall_sign
 from tools.threed.props import motorcar
@@ -23,6 +22,7 @@ from tools.threed.solids import add_block, add_post, limb
 from tools.threed.special_colours import OWNER
 from tools.threed.textures import yard
 from tools.threed.through_stop import Stop, slab, spaced
+from tools.threed.way_preview import junction_preview
 
 STOPS_DIR = Path(__file__).resolve().parent.parent
 TAR, LINE = (84, 86, 88), OWNER[5]

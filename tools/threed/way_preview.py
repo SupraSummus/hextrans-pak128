@@ -24,7 +24,10 @@ from PIL import Image, ImageDraw
 
 from .building import SKY, composite, ground_cell
 from .hex_synth import HexGeom
+from .old_sheets import REPO
 from .square_stitch import cell
+
+ROAD_050 = REPO / "infrastructure/roads/road_050.dat"
 
 # Hex directions in `.dat` key order; axial offsets with +q = SE, +r = S.
 DIRS = ("se", "s", "sw", "nw", "n", "ne")
@@ -137,6 +140,39 @@ def build_sheet(way_dir: Path, names: list[str]) -> Image.Image:
         sheet.paste(legacy, (0, y + 20 + (nh - 96) // 2))
         sheet.paste(net.convert("RGB"), (lw + 24, y + 20))
     return sheet
+
+
+def junction_preview(renders, out: Path, way_dat: Path = ROAD_050) -> None:
+    """Each of `renders` (face -> {layer: cell}) six times round a 6-way
+    junction, every one facing it, on the way of `way_dat`, side by side."""
+    geom = HexGeom()
+    stem = f"{way_dat.stem}_hex"
+    road = Image.open(way_dat.with_name(f"{stem}.png")).convert("RGBA")
+    cells = dat_cells(way_dat, stem)
+
+    def road_cell(key):
+        row, col, _ = cells[key]
+        return road.crop((col * geom.w, row * geom.h,
+                          (col + 1) * geom.w, (row + 1) * geom.h))
+
+    back = {v: k for k, v in STEP.items()}
+    sheets = []
+    for render_face in renders:
+        tiles = {(0, 0): [np.asarray(road_cell("se_s_sw_nw_n_ne"))]}
+        for dq, dr in STEP.values():
+            face = back[(-dq, -dr)]
+            im = road_cell(face)
+            for layer in render_face(face.upper()).values():
+                im.alpha_composite(Image.fromarray(layer))
+            tiles[(dq, dr)] = [np.asarray(im)]
+        sheets.append(composite(tiles, ground_cell(geom)))
+    sheet = Image.new("RGBA", (sum(s.width for s in sheets),
+                               max(s.height for s in sheets)))
+    x = 0
+    for s in sheets:
+        sheet.alpha_composite(s, (x, 0))
+        x += s.width
+    sheet.save(out)
 
 
 def main() -> None:

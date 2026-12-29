@@ -15,8 +15,7 @@ import numpy as np
 
 from . import jobs
 from .building import footprint, outside_distance
-from .building_kit import (
-    LAYOUTS, bake_tiles, preview, rewrite_images, set_layouts)
+from .building_kit import LAYOUTS, bake_tiles, preview, rewrite_building
 from .frame import Frame
 from .render import Model
 from .smoke import set_smoke
@@ -145,8 +144,7 @@ def bake_site(dat: Path, name: str, site: Site) -> None:
                   if line.startswith("BackImage") or not season]
     if site.phases > 1:
         lines.insert(0, f"animation_time={site.frame_ms}")
-    rewrite_images(dat, {name: lines})
-    set_layouts(dat, {name: site.layouts})
+    rewrite_building(dat, name, lines, site.layouts)
     if mouth is not None:
         set_smoke(dat, mouth, site.dims, site.layouts)
 

@@ -17,9 +17,9 @@ import argparse
 from functools import partial
 from pathlib import Path
 
-from infrastructure.road_stops.hex_terminals.scene import junction_preview
 from tools.threed import through_stop
 from tools.threed.through_stop import Stop
+from tools.threed.way_preview import junction_preview
 
 from .parts import (
     BROWN, CRATES, SECOND, canopy, crates, letter_box, loading_bank,

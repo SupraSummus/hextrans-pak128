@@ -20,13 +20,7 @@ from functools import partial
 from pathlib import Path
 from typing import Callable
 
-import numpy as np
-from PIL import Image
-
-from tools.threed.building import composite, ground_cell
-from tools.threed.building_kit import (
-    CAMERA, FACES, bake_layers, rewrite_images, set_layouts)
-from tools.threed.hex_synth import HexGeom
+from tools.threed.building_kit import CAMERA, FACES, bake_layers
 from tools.threed.plot import HEX_RING, PLOT, SQUARE_RING
 from tools.threed.props import along
 from tools.threed.render import Model
@@ -34,27 +28,23 @@ from tools.threed.shelter import joined, layers
 from tools.threed.solids import Frame
 from tools.threed.square_diff import View
 from tools.threed.way import edge_frame
-from tools.threed.way_preview import STEP, dat_cells
+from tools.threed.way_preview import junction_preview
 
 from . import bus, freight
 
 STOPS_DIR = Path(__file__).resolve().parent.parent
-ROAD_050 = STOPS_DIR.parent / "roads" / "road_050.dat"
-
 
 
 @dataclass(frozen=True)
 class Terminal:
     name: str           # the .dat object
-    dat: str
-    png: str
+    dat: str            # the stem of its file
     build: Callable[[Model, Model, Model, Frame, list], None]
 
 
 TERMINALS = [
-    Terminal("bus_terminus", "terminus.dat", "terminus", bus.terminus),
-    Terminal("CarStop", "player-loadbay-128.dat", "player-loadbay-128",
-             freight.loading_bay),
+    Terminal("bus_terminus", "terminus", bus.terminus),
+    Terminal("CarStop", "player-loadbay-128", freight.loading_bay),
 ]
 
 
@@ -75,50 +65,15 @@ def square_views():
     originals have the exit on the S, E, N and W, the first the model's SE."""
     for t in TERMINALS:
         for k in range(4):
-            yield View(f"infrastructure/road_stops/{t.dat}/{t.name}",
+            yield View(f"infrastructure/road_stops/{t.dat}.dat/{t.name}",
                        partial(model_of, t, "SE", SQUARE_RING),
                        90.0 * k - 60.0, 2 * PLOT, k)
 
 
 def bake_pakset() -> None:
     for t in TERMINALS:
-        lines = bake_layers([render_layers(t, face) for face in FACES],
-                            STOPS_DIR / f"{t.png}_hex.png")
-        rewrite_images(STOPS_DIR / t.dat, {t.name: lines})
-        set_layouts(STOPS_DIR / t.dat, len(FACES))
-
-
-def junction_preview(renders, out: Path, way_dat: Path = ROAD_050) -> None:
-    """Each of `renders` (face -> {layer: cell}) six times round a 6-way
-    junction, every one facing it, on the way of `way_dat`, side by side."""
-    geom = HexGeom()
-    stem = f"{way_dat.stem}_hex"
-    road = Image.open(way_dat.with_name(f"{stem}.png")).convert("RGBA")
-    cells = dat_cells(way_dat, stem)
-
-    def road_cell(key):
-        row, col, _ = cells[key]
-        return road.crop((col * geom.w, row * geom.h,
-                          (col + 1) * geom.w, (row + 1) * geom.h))
-
-    back = {v: k for k, v in STEP.items()}
-    sheets = []
-    for render_face in renders:
-        tiles = {(0, 0): [np.asarray(road_cell("se_s_sw_nw_n_ne"))]}
-        for dq, dr in STEP.values():
-            face = back[(-dq, -dr)]
-            im = road_cell(face)
-            for layer in render_face(face.upper()).values():
-                im.alpha_composite(Image.fromarray(layer))
-            tiles[(dq, dr)] = [np.asarray(im)]
-        sheets.append(composite(tiles, ground_cell(geom)))
-    sheet = Image.new("RGBA", (sum(s.width for s in sheets),
-                               max(s.height for s in sheets)))
-    x = 0
-    for s in sheets:
-        sheet.alpha_composite(s, (x, 0))
-        x += s.width
-    sheet.save(out)
+        bake_layers(STOPS_DIR / f"{t.dat}.dat", t.name,
+                    [render_layers(t, face) for face in FACES])
 
 
 if __name__ == "__main__":
