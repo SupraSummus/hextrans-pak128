@@ -470,7 +470,7 @@
 2026-12-28	cityhouses/ind/ind_06_18.dat/IND_06_18	e1096cee6925
 2026-12-28	cityhouses/ind/ind_06_22.dat/IND_06_22	6ca9ba92f237
 2026-12-28	cityhouses/ind/ind_06_25.dat/IND_06_25	02f105cc9869
-2026-12-29	cityhouses/ind/ind_06_27.dat/IND_06_27	ce4c98a048cb
+2026-12-29	cityhouses/ind/ind_06_27.dat/IND_06_27	a4cfaa16752d
 2026-12-28	cityhouses/ind/ind_06_30.dat/IND_06_30	3e29f61f8926
 2026-12-28	cityhouses/ind/ind_06_31.dat/IND_06_31	a750c3a6a02a
 2026-12-28	cityhouses/ind/ind_06_32.dat/IND_06_32	4a57997035f6
@@ -1550,8 +1550,8 @@
 2026-12-28	infrastructure/rail_bridges/rail_140_bridge.dat/Rail_140_Bridge	592f19f0ac1f
 2026-12-28	infrastructure/rail_bridges/rail_160_bridge.dat/Rail_160_Bridge	3c7a2f10c33b
 2026-12-28	infrastructure/rail_bridges/rail_180_bridge.dat/Rail_180_Bridge	e560a1c98424
-2026-12-28	infrastructure/rail_bridges/rail_200_bridge.dat/Rail_200_Bridge	798e15f17db2
-2026-12-28	infrastructure/rail_bridges/rail_240_bridge.dat/Rail_240_Bridge	8f95d840face
+2026-12-29	infrastructure/rail_bridges/rail_200_bridge.dat/Rail_200_Bridge	a701b155a94c
+2026-12-29	infrastructure/rail_bridges/rail_240_bridge.dat/Rail_240_Bridge	daf66aff154c
 2026-12-28	infrastructure/rail_bridges/rail_280_bridge.dat/Rail_280_Bridge	7cd258f5711e
 2026-12-28	infrastructure/rail_bridges/rail_320_bridge.dat/Rail_320_Bridge	8fb49fa1115b
 2026-12-28	infrastructure/rail_bridges/rail_400_bridge.dat/Rail_400_Bridge	cf440dc92736
@@ -1561,8 +1561,8 @@
 2026-12-28	infrastructure/rail_elevated/rail_140_elevated.dat/Rail_140_Elevated	2fc3807d5f7d
 2026-12-28	infrastructure/rail_elevated/rail_160_elevated.dat/Rail_160_Elevated	84ccf49227e8
 2026-12-28	infrastructure/rail_elevated/rail_180_elevated.dat/Rail_180_Elevated	1dc8f8693370
-2026-12-28	infrastructure/rail_elevated/rail_200_elevated.dat/Rail_200_Elevated	cb921df67801
-2026-12-28	infrastructure/rail_elevated/rail_240_elevated.dat/Rail_240_Elevated	9e441e960bf2
+2026-12-29	infrastructure/rail_elevated/rail_200_elevated.dat/Rail_200_Elevated	db6a01e1b7da
+2026-12-29	infrastructure/rail_elevated/rail_240_elevated.dat/Rail_240_Elevated	e44f83554be5
 2026-12-28	infrastructure/rail_elevated/rail_280_elevated.dat/Rail_280_Elevated	faf990bfe276
 2026-12-28	infrastructure/rail_elevated/rail_320_elevated.dat/Rail_320_Elevated	c93f0d13ab7f
 2026-12-28	infrastructure/rail_elevated/rail_400_elevated.dat/Rail_400_Elevated	035e9707d272
@@ -1698,11 +1698,11 @@
 2026-12-28	infrastructure/road_stops/parking.dat/parking_(catchemnt_area_ext)3	e6064e4e331a
 2026-12-26	infrastructure/road_stops/player-loadbay-128.dat/CarStop	bd526e80edae
 2026-12-28	infrastructure/road_stops/terminus.dat/bus_terminus	d973afd15bc0
-2026-12-28	infrastructure/road_tunnels/highway_110_tunnel.dat/Highway_110_Tunnel	932c5c1f2021
+2026-12-29	infrastructure/road_tunnels/highway_110_tunnel.dat/Highway_110_Tunnel	fe53286ec4fb
 2026-12-28	infrastructure/road_tunnels/highway_130_tunnel.dat/Highway_130_Tunnel	fdcf85a282c5
-2026-12-28	infrastructure/road_tunnels/road_040_tunnel.dat/Road_040_Tunnel	66f0b777ff14
-2026-12-28	infrastructure/road_tunnels/road_050_tunnel.dat/Road_050_Tunnel	a66ccc35b1bb
-2026-12-28	infrastructure/road_tunnels/road_070_tunnel.dat/Road_070_Tunnel	7dff115ca339
+2026-12-29	infrastructure/road_tunnels/road_040_tunnel.dat/Road_040_Tunnel	f5a9b6c5a871
+2026-12-29	infrastructure/road_tunnels/road_050_tunnel.dat/Road_050_Tunnel	b71305518925
+2026-12-29	infrastructure/road_tunnels/road_070_tunnel.dat/Road_070_Tunnel	b01d57a1fcd2
 2026-12-28	infrastructure/road_tunnels/road_090_tunnel.dat/Road_090_Tunnel	489804db0f7d
 2026-12-29	infrastructure/road_water_crossings/Canal_crossing.dat/CrossingRoadWater	0101193f2a70
 2026-12-28	infrastructure/roads/cityroad_030.dat/CityRoad_030	d7450463ee16
