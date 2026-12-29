@@ -91,7 +91,8 @@ def concrete(params, *over):
 
 
 TOWERS = vd.Legs(0.13, STEEL, STEEL, top=-0.03, split=True)
-PARAPET = vd.Lattice(-0.03, 0.15, STEEL, pitch=0.125, inset=0.0)
+PARAPET = vd.Lattice(-0.03, 0.15, STEEL, pitch=0.125, inset=0.0,
+                     kerb=STEEL)
 
 TIERS = {
     "rail_60_elevated": steel(rp.RAIL_060, on(STEEL), GIRDER),
