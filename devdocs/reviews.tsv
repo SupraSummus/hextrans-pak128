@@ -274,7 +274,7 @@
 2026-12-28	cityhouses/com/com_05_24.dat/COM_05_24	74e627d3e8ff
 2026-12-28	cityhouses/com/com_06_01.dat/COM_06_01	452c02952fee
 2026-12-28	cityhouses/com/com_06_02.dat/COM_06_02	fa3c72d6b41b
-2026-12-28	cityhouses/com/com_06_03.dat/COM_06_03	17da9d0be784
+2026-12-29	cityhouses/com/com_06_03.dat/COM_06_03	ee1207852d00
 2026-12-28	cityhouses/com/com_06_04.dat/COM_06_04	b5d7c8c220db
 2026-12-28	cityhouses/com/com_06_05.dat/COM_06_05	752892c59b1e
 2026-12-28	cityhouses/com/com_06_06.dat/COM_06_06	8d3b7966b37e
@@ -364,8 +364,8 @@
 2026-12-28	cityhouses/com/com_11_14.dat/COM_11_14	b030c77b40fe
 2026-12-28	cityhouses/com/com_11_15.dat/COM_11_15	c5b4b788b201
 2026-12-28	cityhouses/com/com_11_29.dat/COM_11_29	b6b150c0b60a
-2026-12-28	cityhouses/com/com_11_33.dat/COM_11_33	ba99ab3a62ad
-2026-12-28	cityhouses/com/com_11_41.dat/COM_11_41	137a6a1e511d
+2026-12-29	cityhouses/com/com_11_33.dat/COM_11_33	a6b6934ec9cd
+2026-12-29	cityhouses/com/com_11_41.dat/COM_11_41	077cebafae96
 2026-12-28	cityhouses/com/com_11_42.dat/COM_11_42	b2012d445f04
 2026-12-28	cityhouses/com/com_11_45.dat/COM_11_45	d8cd405a1378
 2026-12-28	cityhouses/com/com_11_46.dat/COM_11_46	e8337b8c2fb5
@@ -470,7 +470,7 @@
 2026-12-28	cityhouses/ind/ind_06_18.dat/IND_06_18	e1096cee6925
 2026-12-28	cityhouses/ind/ind_06_22.dat/IND_06_22	6ca9ba92f237
 2026-12-28	cityhouses/ind/ind_06_25.dat/IND_06_25	02f105cc9869
-2026-12-29	cityhouses/ind/ind_06_27.dat/IND_06_27	a4cfaa16752d
+2026-12-29	cityhouses/ind/ind_06_27.dat/IND_06_27	3c58acd77537
 2026-12-28	cityhouses/ind/ind_06_30.dat/IND_06_30	3e29f61f8926
 2026-12-28	cityhouses/ind/ind_06_31.dat/IND_06_31	a750c3a6a02a
 2026-12-28	cityhouses/ind/ind_06_32.dat/IND_06_32	4a57997035f6
@@ -1050,7 +1050,7 @@
 2026-12-28	cityhouses/res/res_00_03.dat/RES_00_03	21359060943b
 2026-12-28	cityhouses/res/res_00_04.dat/RES_00_04	fa427aae2066
 2026-12-28	cityhouses/res/res_00_06.dat/RES_00_06	75c36c6f1279
-2026-12-28	cityhouses/res/res_00_07.dat/RES_00_07	7b0cf56439f3
+2026-12-29	cityhouses/res/res_00_07.dat/RES_00_07	fc7ca5ff6ffc
 2026-12-28	cityhouses/res/res_00_08.dat/RES_00_08	7d6eef246753
 2026-12-28	cityhouses/res/res_00_11.dat/RES_00_11	e0eb0d3a892b
 2026-12-28	cityhouses/res/res_00_12.dat/RES_00_12	04acb3c380bc
@@ -1068,7 +1068,7 @@
 2026-12-28	cityhouses/res/res_00_29.dat/RES_00_29	524745e6684b
 2026-12-28	cityhouses/res/res_00_52.dat/RES_00_52	c47987350827
 2026-12-28	cityhouses/res/res_01_01.dat/RES_01_01	9a1ff02d64d3
-2026-12-28	cityhouses/res/res_01_02.dat/RES_01_02	d88e39a6e86f
+2026-12-29	cityhouses/res/res_01_02.dat/RES_01_02	27b3791f2883
 2026-12-28	cityhouses/res/res_01_03.dat/RES_01_03	72207c4bce42
 2026-12-28	cityhouses/res/res_01_04.dat/RES_01_04	4a30bd98be07
 2026-12-28	cityhouses/res/res_01_05.dat/RES_01_05	1c8b0b405aac
@@ -1118,8 +1118,8 @@
 2026-12-28	cityhouses/res/res_02_18.dat/RES_02_18	a80db0124f68
 2026-12-28	cityhouses/res/res_02_19.dat/RES_02_19	869137ca1bb5
 2026-12-28	cityhouses/res/res_02_20.dat/RES_02_20	8d347de53664
-2026-12-28	cityhouses/res/res_02_21.dat/RES_02_21	4dff86d1205d
-2026-12-28	cityhouses/res/res_02_22.dat/RES_02_22	f71c1a2b2e09
+2026-12-29	cityhouses/res/res_02_21.dat/RES_02_21	9ccd788b8539
+2026-12-29	cityhouses/res/res_02_22.dat/RES_02_22	5bda987fc057
 2026-12-28	cityhouses/res/res_02_24.dat/RES_02_24	43a91232b4dd
 2026-12-28	cityhouses/res/res_02_27.dat/RES_02_27	887203f553b7
 2026-12-28	cityhouses/res/res_02_28.dat/RES_02_28	6d4ef9a69f09
@@ -1136,7 +1136,7 @@
 2026-12-29	cityhouses/res/res_03_18.dat/RES_03_18	65e845f342da
 2026-12-28	cityhouses/res/res_03_19.dat/RES_03_19	044e4dca7a9e
 2026-12-28	cityhouses/res/res_03_20.dat/RES_03_20	3519d7eb1c70
-2026-12-28	cityhouses/res/res_03_22.dat/RES_03_22	58e122300590
+2026-12-29	cityhouses/res/res_03_22.dat/RES_03_22	bc57cb2b04d0
 2026-12-28	cityhouses/res/res_03_27.dat/RES_03_27	56573623645b
 2026-12-28	cityhouses/res/res_03_31.dat/RES_03_31	be7ba0ba1759
 2026-12-28	cityhouses/res/res_03_33.dat/RES_03_33	ef01917934cc
@@ -1170,7 +1170,7 @@
 2026-12-28	cityhouses/res/res_05_30.dat/RES_05_30	5c3316a8b7a8
 2026-12-28	cityhouses/res/res_05_56.dat/RES_05_56	fa9dd868077e
 2026-12-28	cityhouses/res/res_05_60.dat/RES_05_60	de6652306e8a
-2026-12-28	cityhouses/res/res_06_01.dat/RES_06_01	90358c011cf5
+2026-12-29	cityhouses/res/res_06_01.dat/RES_06_01	a49e5cc719a2
 2026-12-28	cityhouses/res/res_06_02.dat/RES_06_02	ea800d17623f
 2026-12-28	cityhouses/res/res_06_03.dat/RES_06_03	c36d0a5fc371
 2026-12-28	cityhouses/res/res_06_04.dat/RES_06_04	8863857fe854
@@ -1252,7 +1252,7 @@
 2026-12-28	cityhouses/res/res_08_06.dat/RES_08_06	5691fffb7be4
 2026-12-28	cityhouses/res/res_08_09.dat/RES_08_09	6af8743073d0
 2026-12-28	cityhouses/res/res_08_10.dat/RES_08_10	f5dd7db6a0f0
-2026-12-27	cityhouses/res/res_08_11.dat/RES_08_11	2bf875ff9672
+2026-12-29	cityhouses/res/res_08_11.dat/RES_08_11	314f2650cee2
 2026-12-28	cityhouses/res/res_08_12.dat/RES_08_12	4bd1ef48bf53
 2026-12-28	cityhouses/res/res_08_13.dat/RES_08_13	670cd125ac0e
 2026-12-28	cityhouses/res/res_08_14.dat/RES_08_14	c848524c1b28
@@ -1292,7 +1292,7 @@
 2026-12-28	cityhouses/res/res_10_18.dat/RES_10_18	2a3af279bee5
 2026-12-28	cityhouses/res/res_10_19.dat/RES_10_19	dac11c7e3f8f
 2026-12-28	cityhouses/res/res_10_21.dat/RES_10_21	2d77adb185a0
-2026-12-28	cityhouses/res/res_10_22.dat/RES_10_22	2da0938ffe44
+2026-12-29	cityhouses/res/res_10_22.dat/RES_10_22	f70f06fd0e44
 2026-12-28	cityhouses/res/res_10_24.dat/RES_10_24	cd72c4de5396
 2026-12-28	cityhouses/res/res_10_25.dat/RES_10_25	dd830c6271cb
 2026-12-29	cityhouses/res/res_10_26.dat/RES_10_26	93ee6e76768c
@@ -1313,7 +1313,7 @@
 2026-12-29	cityhouses/res/res_11_19.dat/RES_11_19	caf8007ded8d
 2026-12-28	cityhouses/res/res_11_20.dat/RES_11_20	593b366d8146
 2026-12-28	cityhouses/res/res_11_21.dat/RES_11_21	6225e80e6b16
-2026-12-28	cityhouses/res/res_11_22.dat/RES_11_22	52ef40c368d2
+2026-12-29	cityhouses/res/res_11_22.dat/RES_11_22	4c8659dce119
 2026-12-28	cityhouses/res/res_11_24.dat/RES_11_24	f7785953f5b3
 2026-12-28	cityhouses/res/res_11_25.dat/RES_11_25	e17dfe8ba1bd
 2026-12-28	cityhouses/res/res_11_29.dat/RES_11_29	55b7c3da6d33
@@ -1366,11 +1366,11 @@
 2026-12-28	cityhouses/res/res_13_60.dat/RES_13_60	1f0ba91735f0
 2026-12-28	cityhouses/res/res_14_13.dat/RES_14_13	2d59a09e24fd
 2026-12-28	cityhouses/res/res_14_14.dat/RES_14_14	a926e38036fd
-2026-12-28	cityhouses/res/res_14_15.dat/RES_14_15	cf167704dd95
+2026-12-29	cityhouses/res/res_14_15.dat/RES_14_15	2e3f95dc30b4
 2026-12-28	cityhouses/res/res_14_16.dat/RES_14_16	f1da29d5c052
 2026-12-28	cityhouses/res/res_14_17.dat/RES_14_17	1bdbe7a93932
 2026-12-28	cityhouses/res/res_14_18.dat/RES_14_18	f87ba6316ec5
-2026-12-28	cityhouses/res/res_14_19.dat/RES_14_19	7452b7178f21
+2026-12-29	cityhouses/res/res_14_19.dat/RES_14_19	807f9153e2a2
 2026-12-28	cityhouses/res/res_14_20.dat/RES_14_20	7feec8ac0d0f
 2026-12-28	cityhouses/res/res_14_21.dat/RES_14_21	db22551127f4
 2026-12-28	cityhouses/res/res_14_22.dat/RES_14_22	85ae69f088bb
@@ -1378,10 +1378,10 @@
 2026-12-28	cityhouses/res/res_14_31.dat/RES_14_31	5cfeef1af5b8
 2026-12-28	cityhouses/res/res_15_13.dat/RES_15_13	eb231dc9245b
 2026-12-28	cityhouses/res/res_15_14.dat/RES_15_14	db4c72003a6b
-2026-12-28	cityhouses/res/res_15_15.dat/RES_15_15	1e6f7dd67d4c
+2026-12-29	cityhouses/res/res_15_15.dat/RES_15_15	f26f3a4ec515
 2026-12-28	cityhouses/res/res_15_16.dat/RES_15_16	bb1fa8f12fcb
 2026-12-28	cityhouses/res/res_15_17.dat/RES_15_17	16262dc1b126
-2026-12-28	cityhouses/res/res_15_19.dat/RES_15_19	86c3641b261d
+2026-12-29	cityhouses/res/res_15_19.dat/RES_15_19	78380bb7dd53
 2026-12-28	cityhouses/res/res_15_20.dat/RES_15_20	30aed79a1131
 2026-12-28	cityhouses/res/res_15_21.dat/RES_15_21	6e370593dcea
 2026-12-28	cityhouses/res/res_15_22.dat/RES_15_22	d1f0b02604d3
