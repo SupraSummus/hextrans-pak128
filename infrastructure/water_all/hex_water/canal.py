@@ -8,11 +8,11 @@ from __future__ import annotations
 
 import numpy as np
 
-from tools.threed.building_kit import add_beam
 from tools.threed.props import along, bench, shade
 from tools.threed.render import LIT
 from tools.threed.shaders import cell_noise, everywhere
-from tools.threed.solids import Frame, add_block, add_face, add_post, add_solid
+from tools.threed.solids import (
+    Frame, add_block, add_face, add_post, add_solid, limb)
 from tools.threed.special_colours import LAMP_WHITE, LAMP_YELLOW, OWNER, WINDOW
 from tools.threed.through_stop import Reach, slab, spaced
 
@@ -153,6 +153,5 @@ def crate(model, f: Frame, s):
     add_post(model, f, s, 0.0, 0.042, Z, Z + 0.08, (198, 100, 24),
              side_color=(168, 80, 14))
     for ds in (-0.022, 0.022):
-        add_beam(model, f.world(s + ds, -0.046, Z),
-                 f.world(s + ds, -0.046, Z + 0.075), 0.01,
-                 shade((168, 80, 14), 0.7))
+        limb(model, f, [(s + ds, -0.046, Z), (s + ds, -0.046, Z + 0.075)],
+             0.01, shade((168, 80, 14), 0.7))

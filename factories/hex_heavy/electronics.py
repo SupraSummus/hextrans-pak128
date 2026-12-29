@@ -9,8 +9,7 @@ from __future__ import annotations
 from factories.hex_heavy.parts import artic, strip
 from tools.threed.building_kit import ground
 from tools.threed.laid import gravel
-from tools.threed.plot import (
-    box, limb, on_wall, palings, plate)
+from tools.threed.plot import box, on_wall, palings, plate
 from tools.threed.props import (
     along, motorcar, part, rect, street_lamp, turned_frame)
 from tools.threed.render import LIT, Model
@@ -18,7 +17,7 @@ from tools.threed.shaders import speckle_shader
 from tools.threed.sights import steps
 from tools.threed.snow import bank, kept_clear
 from tools.threed.solids import (
-    add_block, add_face, add_frustum, add_prism, add_solid, add_spheroid)
+    add_block, add_face, add_frustum, add_prism, add_solid, add_spheroid, limb)
 from tools.threed.special_colours import LAMP_RED as RED
 from tools.threed.textures import curtain, lettering, sheeting, yard
 

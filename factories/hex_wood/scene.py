@@ -15,12 +15,12 @@ from pathlib import Path
 
 import numpy as np
 
-from tools.threed.building_kit import add_beam, ground
+from tools.threed.building_kit import ground
 from tools.threed.city_things import vent
 from tools.threed.factory_kit import COOLER, SOOT, log
 from tools.threed.laid import blocks, boards, bricks, gravel, shingles
 from tools.threed.plot import (
-    gabled, gateway, lathe, limb, on_wall, pipe, sashes, wall_sign)
+    gabled, gateway, lathe, on_wall, pipe, sashes, wall_sign)
 from tools.threed.props import (
     along, fir, forklift, hedge, pile, plot_of, rect, shade,
     street_lamp, truck, walls_of)
@@ -28,8 +28,8 @@ from tools.threed.render import METAL, Model
 from tools.threed.shaders import speckle_shader
 from tools.threed.sites import Site, main
 from tools.threed.solids import (
-    add_block, add_face, add_frustum, add_post, add_prism, add_roof,
-    add_solid)
+    add_block, add_face, add_frustum, add_post, add_prism, add_roof, add_solid,
+    limb)
 from tools.threed.special_colours import OWNER, WINDOW, WINDOW_LILAC
 from tools.threed.textures import (
     gravelled, mesh, seams, sheeting, streaked, stripes, weathered,
@@ -214,8 +214,8 @@ def saegewerk():
     stack(model, s0 - 0.02, s1 - 0.14, 0.24, 0.32, 0.23, 0.27, w=0.03)
     add_block(model, FR, s0, s1 - 0.1, 0.18, 0.35, 0.195, 0.23, (92, 88, 98))
     for p in (-0.2, -0.05, 0.1):
-        add_beam(model, FR.world(s0, p, 0.01), FR.world(s1 + 0.12, p, 0.01),
-                 0.014, (120, 96, 130))
+        limb(model, FR, [(s0, p, 0.01), (s1 + 0.12, p, 0.01)], 0.014,
+             (120, 96, 130))
     limb(model, FR, [(-0.95, -0.2, 0.3), (-0.75, 0.05, 0.42)], 0.06, BLACK)
 
     # Two lines of rollers, the saw between them, and its table.
@@ -322,12 +322,12 @@ def north_lights(model, s0, s1, p0, p1, z, n=3, rise=0.055):
         add_face(model, [FR.world(s0, b, z), FR.world(s1, b, z),
                          FR.world(s1, a, z + rise), FR.world(s0, a, z + rise)],
                  SKY, outward=inside)
-        add_beam(model, FR.world(s0, a, z + rise), FR.world(s1, a, z + rise),
-                 0.016, CLAY_BAR)
+        limb(model, FR, [(s0, a, z + rise), (s1, a, z + rise)], 0.016,
+             CLAY_BAR)
         for i in range(panes + 1):
             s = s0 + (s1 - s0) * i / panes
-            add_beam(model, FR.world(s, a, z + rise), FR.world(s, b, z), 0.016,
-                     (186, 126, 94))
+            limb(model, FR, [(s, a, z + rise), (s, b, z)], 0.016,
+                 (186, 126, 94))
         add_face(model, [FR.world(s0, a, z), FR.world(s1, a, z),
                          FR.world(s1, a, z + rise), FR.world(s0, a, z + rise)],
                  CLAY_BAR, outward=inside)
@@ -523,8 +523,7 @@ def papierfabrik():
            ridge_on="p", over=0.06, tiles=slates)
     for s, at in ((s1, (p0, -0.82, -0.29, p1)), (s0, (p0, -0.56, p1))):
         for p in at:
-            add_beam(model, FR.world(s, p, 0), FR.world(s, p, eave), 0.035,
-                     CORNER)
+            limb(model, FR, [(s, p, 0), (s, p, eave)], 0.035, CORNER)
     low, high = (0.31, 0.12), (0.56, 0.12)
     row = (-1.06, -0.93, -0.72, -0.575, -0.4, -0.19, -0.07)
     for z, h in (low, high):
@@ -627,8 +626,7 @@ def papierfabrik():
     # The gantry crane on its rails, and the stock under it.
     q0, q1, c0, c1, top = 0.18, 1.15, 0.31, 0.74, 0.46
     for p in (q0, q1):
-        add_beam(model, FR.world(1.12, p, 0.008), FR.world(-0.2, p, 0.008),
-                 0.016, BLACK)
+        limb(model, FR, [(1.12, p, 0.008), (-0.2, p, 0.008)], 0.016, BLACK)
     legs = rect(c0, c1, q0, q1)
     for (a, b), (c, d) in zip(legs, legs[1:] + legs[:1]):
         limb(model, FR, [(a, b, 0.0), (a, b, top), (c, d, top)], 0.042, CRANE)

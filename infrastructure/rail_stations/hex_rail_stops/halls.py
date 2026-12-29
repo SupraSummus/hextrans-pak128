@@ -9,11 +9,11 @@ from infrastructure.depots_rail_road_tram.hex_depots.shell import (
 from infrastructure.depots_rail_road_tram.hex_through_depots.train_1936 import (
     TIMBER, cover, roof_z)
 from infrastructure.road_stops.hex_terminals.bus import dotted
-from tools.threed.plot import PLOT, limb, plate
+from tools.threed.plot import PLOT, plate
 from tools.threed.props import along, bench
 from tools.threed.render import Material
 from tools.threed.shaders import cell_noise, everywhere
-from tools.threed.solids import Frame, add_block, add_face, add_frustum
+from tools.threed.solids import Frame, add_block, add_face, add_frustum, limb
 from tools.threed.special_colours import OWNER
 from tools.threed.textures import cloud
 from tools.threed.through_stop import Reach, spaced

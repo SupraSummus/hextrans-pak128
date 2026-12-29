@@ -9,13 +9,13 @@ from tools.threed.building_kit import ground
 from tools.threed.laid import bricks, stones, tiles
 from tools.threed.panes import SomeLit
 from tools.threed.plot import (
-    COBBLE, INWARD, arches, box, lathe, limb, on_wall, palings, plate, sashes,
+    COBBLE, INWARD, arches, box, lathe, on_wall, palings, plate, sashes,
     wall_sign)
 from tools.threed.props import (
     along, forklift, motorcar, rect, shade, street_lamp, turned_frame)
 from tools.threed.render import Model
 from tools.threed.solids import (
-    add_block, add_face, add_solid, add_spheroid)
+    add_block, add_face, add_solid, add_spheroid, limb)
 from tools.threed.special_colours import WINDOW_LILAC
 from tools.threed.textures import (
     glazing, lettering, sheeting, streaked, weathered, yard)

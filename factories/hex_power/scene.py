@@ -28,13 +28,12 @@ from factories.hex_power.parts import (
     BIG, DARK, FR, patch, rounded)
 from tools.threed.bespoke import bake_atlas
 from tools.threed.building import fade
-from tools.threed.building_kit import AMBIENT, add_beam, rewrite_images
+from tools.threed.building_kit import AMBIENT, rewrite_images
 from tools.threed.factory_kit import lattice_tower, warning_lights
 from tools.threed.hex_synth import hash_noise01
 from tools.threed.laid import blocks, bricks, gravel
 from tools.threed.plot import (
-    aerial, gabled, gateway, lathe, limb, on_wall, pipe, sashes,
-    wall_sign)
+    aerial, gabled, gateway, lathe, on_wall, pipe, sashes, wall_sign)
 from tools.threed.props import (
     along, flat_block, lying_tank, plot_of, rect, ring_solid, shade,
     street_lamp, turned_frame, vaulted, walls_of)
@@ -43,8 +42,8 @@ from tools.threed.render import (
 from tools.threed.shaders import everywhere, speckle_shader
 from tools.threed.sites import Site, main
 from tools.threed.solids import (
-    add_block, add_face, add_frustum, add_post, add_prism, add_solid,
-    add_spheroid, ngon)
+    add_beam, add_block, add_face, add_frustum, add_post, add_prism, add_solid,
+    add_spheroid, limb, ngon)
 from tools.threed.special_colours import LAMP_RED, LAMP_YELLOW
 from tools.threed.square_diff import TILE, View
 from tools.threed.textures import (
@@ -172,8 +171,9 @@ def old_powerplant():
         add_block(model, FR, 0.93, 0.99, p - 0.03, p + 0.03, 0.0, 0.26,
                   (206, 208, 196))
     for k in range(7):
-        add_beam(model, FR.world(0.99, -0.28 + 0.05 * k, 0.29),
-                 FR.world(0.99, -0.28 + 0.05 * k, 0.325), 0.018, (150, 72, 60))
+        limb(model, FR, [(0.99, -0.28 + 0.05 * k, 0.29),
+                         (0.99, -0.28 + 0.05 * k, 0.325)], 0.018,
+             (150, 72, 60))
 
     # The firm's name and the lights of the stair.
     red = (176, 44, 26)

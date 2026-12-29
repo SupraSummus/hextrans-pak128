@@ -3,10 +3,10 @@ from __future__ import annotations
 
 import numpy as np
 
-from tools.threed.plot import PLOT, box, limb, on_wall, plate
+from tools.threed.plot import PLOT, box, on_wall, plate
 from tools.threed.props import along
 from tools.threed.shaders import everywhere
-from tools.threed.solids import Frame, add_block, add_face, add_post
+from tools.threed.solids import Frame, add_block, add_face, add_post, limb
 from tools.threed.special_colours import LAMP_WHITE, OWNER
 from tools.threed.textures import yard
 from tools.threed.through_stop import TRACK, Reach, slab

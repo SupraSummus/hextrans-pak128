@@ -19,7 +19,7 @@ from tools.threed.building_kit import ground
 from tools.threed.frame import Frame
 from tools.threed.laid import bricks, gravel, shingles, slabs, slope, stones
 from tools.threed.plot import (
-    box, edges, gateway, guard, lathe, limb, on_wall, plate, railing, sashes,
+    box, edges, gateway, guard, lathe, on_wall, plate, railing, sashes,
     wall_sign)
 from tools.threed.props import (
     PANE, along, fir, lying_tank, motorcar, pile, plot_of, rect, shade,
@@ -29,7 +29,7 @@ from tools.threed.shaders import everywhere, pixel_noise
 from tools.threed.sites import Site, main
 from tools.threed.solids import (
     add_block, add_face, add_frustum, add_post, add_prism, add_solid,
-    add_spheroid)
+    add_spheroid, limb)
 from tools.threed.special_colours import LAMP_YELLOW
 from tools.threed.textures import (
     cloud, curtain, foliage, glazing, render_coat, seams, streaked, weathered,

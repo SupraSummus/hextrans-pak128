@@ -7,10 +7,9 @@ from __future__ import annotations
 
 import math
 
-from .building_kit import add_beam
 from .laid import bricks
 from .render import LIT
-from .solids import Frame, add_face, add_frustum, add_spheroid
+from .solids import Frame, add_beam, add_face, add_frustum, add_spheroid, limb
 from .special_colours import LAMP_RED
 from .textures import streaked
 
@@ -59,12 +58,12 @@ def legs(model, fr: Frame, s, p, r, h, color):
     for k in range(4):
         a = math.pi / 4 + k * math.pi / 2
         x, y = s + r * math.cos(a), p + r * math.sin(a)
-        add_beam(model, fr.world(x, y, 0.0), fr.world(x, y, h), 0.03, color)
+        limb(model, fr, [(x, y, 0.0), (x, y, h)], 0.03, color)
     for k in range(4):
         a0, a1 = math.pi / 4 + k * math.pi / 2, math.pi / 4 + (k + 1) * math.pi / 2
-        add_beam(model, fr.world(s + r * math.cos(a0), p + r * math.sin(a0), h * 0.5),
-                 fr.world(s + r * math.cos(a1), p + r * math.sin(a1), h * 0.5),
-                 0.018, color)
+        limb(model, fr, [(s + r * math.cos(a0), p + r * math.sin(a0), h * 0.5),
+                         (s + r * math.cos(a1), p + r * math.sin(a1),
+                          h * 0.5)], 0.018, color)
 
 
 # --- Stock --------------------------------------------------------------------

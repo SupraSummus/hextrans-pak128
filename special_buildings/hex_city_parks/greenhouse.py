@@ -13,11 +13,11 @@ import numpy as np
 
 from tools.threed.building_kit import ground
 from tools.threed.laid import bricks, slates, slope
-from tools.threed.plot import gateway, limb, on_wall, sashes
+from tools.threed.plot import gateway, on_wall, sashes
 from tools.threed.props import (
     along, fir, person, pitched, plot_of, shrub)
 from tools.threed.render import Model
-from tools.threed.solids import add_block, add_face
+from tools.threed.solids import add_block, add_face, limb
 from tools.threed.special_colours import WINDOW_LILAC
 from tools.threed.textures import cloud, flowers, yard
 from tools.threed.trees import MOUND, forked, tree

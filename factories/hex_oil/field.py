@@ -5,7 +5,7 @@ from __future__ import annotations
 
 import math
 
-from tools.threed.building_kit import add_beam, wall_quad
+from tools.threed.building_kit import wall_quad
 from tools.threed.factory_kit import log
 from tools.threed.laid import fieldstone
 from tools.threed.plot import pipe
@@ -13,7 +13,7 @@ from tools.threed.props import along, lying_tank, plot_of, shade, street_lamp
 from tools.threed.render import Model
 from tools.threed.shaders import speckle_shader
 from tools.threed.solids import (
-    add_block, add_face, add_frustum, add_post, add_solid)
+    add_beam, add_block, add_face, add_frustum, add_post, add_solid, limb)
 from tools.threed.special_colours import LAMP_WHITE, LAMP_YELLOW
 from tools.threed.textures import weathered, yard
 
@@ -76,7 +76,7 @@ def beam_pump(model, s, p):
     f = along(FR, s, p, 90)
 
     def beam(a, b, w, colour=IRON):
-        add_beam(model, f.world(*a), f.world(*b), w, colour)
+        limb(model, f, [a, b], w, colour)
     add_block(model, f, -0.45, 0.42, -0.2, 0.2, 0.0, FLOOR + 0.05, IRON)
     top = 0.95
     for q in (-0.07, 0.07):
@@ -122,18 +122,18 @@ def well_mast(model, p):
               (130, 130, 124))
     head = (s - 0.02, p, top - 0.04)
     for foot in ((-0.12, p - 0.75, z), (-0.16, p, z)):
-        add_beam(model, FR.world(*head), FR.world(*foot), 0.03, PAINT)
+        limb(model, FR, [head, foot], 0.03, PAINT)
     for t in (0.4, 0.66):
         a = [(h + (g - h) * t) for h, g in zip(head, (-0.12, p - 0.75, z))]
         b = [(h + (g - h) * t) for h, g in zip(head, (-0.16, p, z))]
-        add_beam(model, FR.world(*a), FR.world(*b), 0.022, PAINT)
+        limb(model, FR, [a, b], 0.022, PAINT)
     for q in (-0.04, 0.0):
-        add_beam(model, FR.world(s + q, p - 0.5, z + 0.02),
-                 FR.world(s + q, p, z + 0.02), 0.025, PAINT)
+        limb(model, FR, [(s + q, p - 0.5, z + 0.02), (s + q, p, z + 0.02)],
+             0.025, PAINT)
     log(model, FR, s, p, top + 0.02, 0.13, 0.05, n=10, bark=(20, 130, 140),
         end=(16, 96, 104))
-    add_beam(model, FR.world(s - 0.05, p, top + 0.08),
-             FR.world(s + 0.05, p, top + 0.08), 0.03, (150, 30, 30))
+    limb(model, FR, [(s - 0.05, p, top + 0.08), (s + 0.05, p, top + 0.08)],
+         0.03, (150, 30, 30))
     add_block(model, FR, s + 0.03, s + 0.055, p + 0.02, p + 0.05, top,
               top + 0.025, LAMP_YELLOW)
     # The blowout preventer at its foot.

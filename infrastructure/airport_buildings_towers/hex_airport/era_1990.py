@@ -6,11 +6,11 @@ import math
 from functools import partial
 
 from tools.threed.panes import SomeLit
-from tools.threed.plot import INWARD, guard, limb, on_wall
+from tools.threed.plot import INWARD, guard, on_wall
 from tools.threed.props import along, rect, walls_of
 from tools.threed.shaders import everywhere, pixel_noise
 from tools.threed.solids import (
-    Frame, add_block, add_face, add_frustum, add_prism, ngon)
+    Frame, add_block, add_face, add_frustum, add_prism, limb, ngon)
 from tools.threed.textures import cloud, seams
 
 from . import parts

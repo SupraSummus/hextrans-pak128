@@ -5,10 +5,11 @@ from __future__ import annotations
 import numpy as np
 
 from tools.threed.laid import bricks, shingles, stones
-from tools.threed.plot import limb, on_wall
+from tools.threed.plot import on_wall
 from tools.threed.props import along, rect
 from tools.threed.shaders import everywhere, pixel_noise
-from tools.threed.solids import Frame, add_block, add_face, add_post, add_roof
+from tools.threed.solids import (
+    Frame, add_block, add_face, add_post, add_roof, limb)
 from tools.threed.textures import cloud, sheeting
 from tools.threed.trees import tree
 

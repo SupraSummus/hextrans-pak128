@@ -36,12 +36,12 @@ from typing import Callable
 from infrastructure.rail_signals.hex_early_signals import scene as early
 from infrastructure.rail_signals.hex_early_signals.scene import (
     MAST_TOP_HALF_W as TOP_HALF_W, PLATFORM_Z, TIMBER_RGB)
-from tools.threed.building_kit import add_beam, bake_keyed
+from tools.threed.building_kit import bake_keyed
 from tools.threed.render import LIT, Model
 from tools.threed.signs import (
     BARS, END, FORK, GREEN, LAMPS, RED, YELLOW, lamp, leaving, plate,
     sign_cells, stand, to_eye)
-from tools.threed.solids import Frame, add_block, add_solid, ngon
+from tools.threed.solids import Frame, add_block, add_solid, limb, ngon
 from tools.threed.special_colours import LAMP_RED, LAMP_WHITE
 from tools.threed.square_diff import View
 from tools.threed.way import HEX_OPPOSITE_EDGE
@@ -135,8 +135,8 @@ def light(m: Model, fr: Frame, z: float, role: str, clear: bool,
     """Colour light at height `z`: a lamp in a round black disc under a
     hood, on a strut from the post."""
     if p:
-        add_beam(m, fr.world(0.0, 0.0, z - 0.075), fr.world(0.0, p, z - 0.02),
-                 0.016, TIMBER_RGB)
+        limb(m, fr, [(0.0, 0.0, z - 0.075), (0.0, p, z - 0.02)], 0.016,
+             TIMBER_RGB)
     front = HEAD_DEPTH + TOP_HALF_W
     disc = ngon(p, z, HEAD_R, n=12)
 

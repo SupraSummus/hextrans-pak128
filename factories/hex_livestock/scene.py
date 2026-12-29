@@ -15,14 +15,14 @@ from pathlib import Path
 
 import numpy as np
 
-from tools.threed.building_kit import add_beam, ground
+from tools.threed.building_kit import ground
 from tools.threed.factory_kit import log
 from tools.threed.outline import depth
 from tools.threed.props import along, plot_of
 from tools.threed.render import Model
 from tools.threed.shaders import everywhere, pixel_noise
 from tools.threed.sites import Site, main
-from tools.threed.solids import add_spheroid
+from tools.threed.solids import add_spheroid, limb
 from tools.threed.square_diff import View
 from tools.threed.textures import cloud, foliage
 from tools.threed.trees import tree
@@ -99,7 +99,7 @@ def twigs(model, s, p, h, colour, *, n=11, spread=0.35):
                         (fork, (fork[0] + 0.12 * h * math.cos(a + 1.3),
                                 fork[1] + 0.12 * h * math.sin(a + 1.3),
                                 0.86 * h), 0.012)):
-            add_beam(model, PONDS.world(*x), PONDS.world(*y), w, colour)
+            limb(model, PONDS, [x, y], w, colour)
 
 
 def fish_pond():

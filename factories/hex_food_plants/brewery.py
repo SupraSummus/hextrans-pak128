@@ -11,13 +11,13 @@ from tools.threed.building_kit import ground
 from tools.threed.hex_synth import hash_noise01
 from tools.threed.laid import bricks, fieldstone, shingles
 from tools.threed.plot import (
-    arches, box, gabled, gateway, lathe, limb, on_wall, pipe, plate, sashes,
+    arches, box, gabled, gateway, lathe, on_wall, pipe, plate, sashes,
     wall_sign)
 from tools.threed.props import along, rect, ring_solid, truck, turned_frame
 from tools.threed.render import Model
 from tools.threed.shaders import everywhere, speckle_shader
 from tools.threed.solids import (
-    add_block, add_frustum, add_solid, add_spheroid)
+    add_block, add_frustum, add_solid, add_spheroid, limb)
 from tools.threed.textures import (
     cloud, render_coat, seams, sheeting, weathered, yard)
 

@@ -7,16 +7,15 @@ import math
 import numpy as np
 
 from factories.hex_power.parts import DARK, FR, hollow, patch, rounded
-from tools.threed.building_kit import add_beam
 from tools.threed.laid import bricks, gravel
 from tools.threed.panes import SomeLit
-from tools.threed.plot import (
-    aerial, gabled, lathe, limb, on_wall, pipe, wall_sign)
+from tools.threed.plot import aerial, gabled, lathe, on_wall, pipe, wall_sign
 from tools.threed.props import (
     along, lying_tank, motorcar, plot_of, ring_solid, shade, street_lamp)
 from tools.threed.render import GLASS, LIT, Model, unit
 from tools.threed.shaders import everywhere
-from tools.threed.solids import add_block, add_face, add_prism, add_spheroid
+from tools.threed.solids import (
+    add_beam, add_block, add_face, add_prism, add_spheroid, limb)
 from tools.threed.special_colours import LAMP_RED
 from tools.threed.textures import cloud, render_coat, seams, sheeting
 

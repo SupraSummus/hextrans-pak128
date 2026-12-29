@@ -3,9 +3,9 @@ trough under the track, and over the wider one a leaning wall and a roof
 of glass, which ends short of the track."""
 from __future__ import annotations
 
-from tools.threed.plot import limb
 from tools.threed.render import Material
-from tools.threed.solids import Frame, add_block, add_face, add_prism, ngon
+from tools.threed.solids import (
+    Frame, add_block, add_face, add_prism, limb, ngon)
 from tools.threed.special_colours import OWNER, WINDOW
 from tools.threed.textures import mesh, yard
 from tools.threed.through_stop import Reach, slab

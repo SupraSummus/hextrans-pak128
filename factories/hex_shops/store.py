@@ -9,13 +9,12 @@ import numpy as np
 
 from tools.threed.building_kit import ground
 from tools.threed.laid import concrete
-from tools.threed.plot import box, gateway, limb, plate
+from tools.threed.plot import box, gateway, plate
 from tools.threed.props import motorcar, plot_of, text_width, truck
 from tools.threed.render import GLASS as GLAZED
 from tools.threed.render import Model
 from tools.threed.shaders import speckle_shader
-from tools.threed.solids import (
-    add_block, add_face, add_prism, add_solid)
+from tools.threed.solids import add_block, add_face, add_prism, add_solid, limb
 from tools.threed.textures import lettering, sheeting, yard
 
 DIMS = (3, 4)

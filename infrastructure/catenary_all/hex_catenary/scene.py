@@ -185,8 +185,9 @@ def cross_wires(m, fr, *lines, colour, ties=()) -> None:
     """Wires slung over the way, each through its `(p, z)` points for
     one half of it, with ties between the first two at the `ties`."""
     for half in lines:
-        arc(m, fr, [(-p, z) for p, z in half[::-1]] + list(half), WIRE,
-            colour)
+        # Where the halves meet in the middle, the point is the same.
+        arc(m, fr, [*dict.fromkeys([*((-p, z) for p, z in half[::-1]),
+                                    *half])], WIRE, colour)
     for p in ties:
         (a, b) = (np.interp(p, *zip(*half)) for half in lines[:2])
         for q in (-p, p):

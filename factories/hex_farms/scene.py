@@ -19,7 +19,7 @@ import numpy as np
 from factories.hex_farms import corn
 from factories.hex_farms.parts import (
     ACROSS, DARK, DIMS, FR, HP, HS, PLOT, WHITE, barn_door, panes)
-from tools.threed.building_kit import add_beam, ground, wall_quad
+from tools.threed.building_kit import ground, wall_quad
 from tools.threed.laid import boards, bricks, tiles
 from tools.threed.panes import SomeLit
 from tools.threed.props import (
@@ -28,7 +28,7 @@ from tools.threed.render import Model
 from tools.threed.shaders import everywhere, pixel_noise, speckle_shader
 from tools.threed.sites import Site, main
 from tools.threed.solids import (
-    Frame, add_block, add_face, add_frustum, add_post)
+    Frame, add_block, add_face, add_frustum, add_post, limb)
 from tools.threed.square_diff import sides
 from tools.threed.textures import (
     flowers, render_coat, seams, sheeting, weathered, yard)
@@ -280,10 +280,9 @@ def grain_farm():
     motorcar(model, FR, -0.62, -0.28, (112, 122, 180), a=-90, kind="estate")
     truck(model, FR, -0.32, -0.3, a=-67, cab=(226, 226, 220), load="flat")
     lorry = along(FR, -0.32, -0.3, -67)
-    add_beam(model, lorry.world(0.05, 0, 0.05), lorry.world(0.05, 0, 0.23),
-             0.025, (60, 56, 40))
-    add_beam(model, lorry.world(0.05, 0, 0.23), lorry.world(0.18, 0.0, 0.26),
-             0.03, (196, 164, 40))
+    limb(model, lorry, [(0.05, 0, 0.05), (0.05, 0, 0.23)], 0.025, (60, 56, 40))
+    limb(model, lorry, [(0.05, 0, 0.23), (0.18, 0.0, 0.26)], 0.03,
+         (196, 164, 40))
     return model
 
 

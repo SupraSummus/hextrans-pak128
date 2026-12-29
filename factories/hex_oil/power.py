@@ -8,12 +8,12 @@ from factories.hex_oil.parts import (
 from tools.threed.building_kit import ground
 from tools.threed.factory_kit import lattice_tower
 from tools.threed.laid import blocks
-from tools.threed.plot import lathe, limb, palings
+from tools.threed.plot import lathe, palings
 from tools.threed.props import (
     along, leafy, lying_tank, motorcar, ring_solid, shade)
 from tools.threed.render import Model
 from tools.threed.shaders import speckle_shader
-from tools.threed.solids import add_block, add_frustum, add_post
+from tools.threed.solids import add_block, add_frustum, add_post, limb
 from tools.threed.special_colours import WINDOW
 from tools.threed.textures import render_coat, weathered, yard
 

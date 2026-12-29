@@ -23,7 +23,7 @@ import numpy as np
 
 from tools.threed import way_topology as wt
 from tools.threed.bridge import ENDS
-from tools.threed.building_kit import AMBIENT, add_beam, bake_keyed
+from tools.threed.building_kit import AMBIENT, bake_keyed
 from tools.threed.laid import cast
 from tools.threed.old_sheets import REPO
 from tools.threed.render import (
@@ -31,7 +31,7 @@ from tools.threed.render import (
 from tools.threed.shaders import ground_shader
 from tools.threed.signs import AXES
 from tools.threed.solids import (
-    Frame, add_block, add_face, add_post, add_solid, add_spheroid)
+    Frame, add_beam, add_block, add_face, add_post, add_solid, add_spheroid)
 from tools.threed.special_colours import OWNER
 from tools.threed.square_diff import straights
 from tools.threed.way import (

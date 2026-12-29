@@ -8,11 +8,10 @@ import numpy as np
 
 from .frame import Frame
 from .hex_synth import hash_noise01
-from .plot import limb
 from .props import shade
 from .render import HEX_SUN_DIR
 from .snow import sweep
-from .solids import add_face
+from .solids import add_face, limb
 
 # What lies close before the skin darkens it, by up to `DEEP`.
 DEEP = 0.85

@@ -11,16 +11,15 @@ import math
 
 import numpy as np
 
-from tools.threed.building_kit import add_beam
 from tools.threed.outline import depth, distance
-from tools.threed.plot import fence, limb, on_wall
+from tools.threed.plot import fence, on_wall
 from tools.threed.props import (
     along, fir, motorcar, old_pine, rect, ring_solid, shade, turned_frame,
     wheels)
 from tools.threed.render import GLASS, Model, unit
 from tools.threed.shaders import everywhere, pixel_noise
 from tools.threed.solids import (
-    add_block, add_face, add_frustum, add_post, add_spheroid)
+    add_beam, add_block, add_face, add_frustum, add_post, add_spheroid, limb)
 from tools.threed.special_colours import LAMP_RED, LAMP_YELLOW, WINDOW
 from tools.threed.textures import cloud, coal, lay, windows
 

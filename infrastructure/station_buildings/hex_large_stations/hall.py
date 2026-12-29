@@ -10,13 +10,14 @@ import numpy as np
 
 from tools.threed.building_kit import ground
 from tools.threed.laid import gravel
-from tools.threed.plot import limb, on_wall, wall_sign
+from tools.threed.plot import on_wall, wall_sign
 from tools.threed.props import (
     along, bench, flat_block, leafy, motorcar, person, plot_of, rect,
     ring_solid, shrub, walls_of)
 from tools.threed.render import GLASS, Material, Model
 from tools.threed.shaders import everywhere
-from tools.threed.solids import add_block, add_face, add_frustum, add_post
+from tools.threed.solids import (
+    add_block, add_face, add_frustum, add_post, limb)
 from tools.threed.special_colours import WINDOW, WINDOW_LILAC
 from tools.threed.textures import (
     curtain, glazing, render_coat, stripes, trail, yard)

@@ -8,9 +8,9 @@ from __future__ import annotations
 
 import numpy as np
 
-from tools.threed.plot import PLOT, limb
+from tools.threed.plot import PLOT
 from tools.threed.shaders import cell_noise, everywhere
-from tools.threed.solids import Frame, add_solid
+from tools.threed.solids import Frame, add_solid, limb
 from tools.threed.textures import cloud, yard
 from tools.threed.through_stop import LAP, Reach, bays, slab
 

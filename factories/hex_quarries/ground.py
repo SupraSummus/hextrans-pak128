@@ -6,10 +6,9 @@ import math
 
 import numpy as np
 
-from tools.threed.plot import limb
 from tools.threed.props import along, lifted, rect, ring_solid, shade, terrain
 from tools.threed.render import GLASS, GROUND
-from tools.threed.solids import add_block, add_face
+from tools.threed.solids import add_block, add_face, limb
 from tools.threed.textures import cloud
 
 

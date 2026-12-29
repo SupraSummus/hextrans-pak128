@@ -4,9 +4,9 @@ from __future__ import annotations
 
 import math
 
-from tools.threed.building_kit import add_beam, wall_quad
+from tools.threed.building_kit import wall_quad
 from tools.threed.props import along, plot_of
-from tools.threed.solids import Frame
+from tools.threed.solids import Frame, limb
 
 DIMS = (2, 2)
 PLOT = plot_of(DIMS)
@@ -31,7 +31,7 @@ def barn_door(model, fr: Frame, q0, q1, h, leaf, trim, *, s, open_=0.42):
         for (p, z), (q, y) in (((a, 0), (a, h)), ((b, 0), (b, h)),
                                ((a, 0.01), (b, 0.01)), ((a, h), (b, h)),
                                ((a, 0), (b, h)), ((b, 0), (a, h))):
-            add_beam(model, fr.world(x, p, z), fr.world(x, q, y), 0.017, trim)
+            limb(model, fr, [(x, p, z), (x, q, y)], 0.017, trim)
 
 
 def panes(model, fr: Frame, a, b, inward, n, sills, h, *, w=0.05, glass=PANES,

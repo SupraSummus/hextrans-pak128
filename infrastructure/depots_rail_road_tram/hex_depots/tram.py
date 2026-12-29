@@ -7,9 +7,9 @@ import math
 import numpy as np
 
 from tools.threed.laid import bricks, shingles, slope
-from tools.threed.plot import limb, on_wall
+from tools.threed.plot import on_wall
 from tools.threed.props import along
-from tools.threed.solids import Frame, add_block, add_face
+from tools.threed.solids import Frame, add_block, add_face, limb
 
 
 from .shell import INSIDE, shade_floor, wall

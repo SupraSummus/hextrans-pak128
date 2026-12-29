@@ -11,16 +11,15 @@ import math
 
 import numpy as np
 
-from tools.threed.building_kit import add_beam
 from tools.threed.laid import gravel
 from tools.threed.outline import depth
-from tools.threed.plot import gateway, limb, on_wall, sashes, wall_sign
+from tools.threed.plot import gateway, on_wall, sashes, wall_sign
 from tools.threed.props import (
     along, person, pitched, rect, ring_solid, shade, turned_frame, vaulted,
     wheel)
 from tools.threed.render import GLASS, Model
 from tools.threed.shaders import pixel_noise
-from tools.threed.solids import add_block, add_face, add_frustum
+from tools.threed.solids import add_block, add_face, add_frustum, limb
 from tools.threed.special_colours import LAMP_WHITE, WINDOW
 from tools.threed.textures import cloud, lay, mesh, sheeting
 
@@ -185,9 +184,9 @@ def works(model):
               ink=(240, 40, 46), board=(240, 238, 236))
     for a in range(3):
         t = 2.1 * a
-        add_beam(model, PIT.world(0.98 + 0.05 * math.cos(t),
-                                  1.44 + 0.05 * math.sin(t), 0.25),
-                 PIT.world(0.98, 1.44, 0.62), 0.012, (176, 178, 184))
+        limb(model, PIT, [(0.98 + 0.05 * math.cos(t),
+                           1.44 + 0.05 * math.sin(t), 0.25),
+                          (0.98, 1.44, 0.62)], 0.012, (176, 178, 184))
     # The kiosk at the gate with its barrier, and the board on the road.
     add_block(model, PIT, -0.72, -0.56, 1.99, 2.14, 0.0, 0.24, (190, 192, 194),
               side_shader=sheeting(PIT, (206, 208, 210), pitch=0.05, depth=0.1))

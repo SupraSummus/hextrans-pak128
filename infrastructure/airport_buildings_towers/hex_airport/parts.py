@@ -3,10 +3,10 @@ frame, paving, bands round a house, an old motor car."""
 from __future__ import annotations
 
 from tools.threed.laid import slabs
-from tools.threed.plot import box, limb, on_wall, paved, plate
+from tools.threed.plot import box, on_wall, paved, plate
 from tools.threed.props import along, rect, wheels
 from tools.threed.render import LIT
-from tools.threed.solids import Frame, add_block, add_face, add_frustum
+from tools.threed.solids import Frame, add_block, add_face, add_frustum, limb
 from tools.threed.special_colours import (
     GREYS, LAMP_WHITE, LAMP_YELLOW, WINDOW, WINDOW_GREY, WINDOW_LILAC)
 from tools.threed.textures import yard

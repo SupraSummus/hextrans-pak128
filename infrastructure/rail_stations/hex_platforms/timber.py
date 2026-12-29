@@ -2,9 +2,9 @@
 platform, and one that arches out over the track."""
 from __future__ import annotations
 
-from tools.threed.plot import PLOT, limb
+from tools.threed.plot import PLOT
 from tools.threed.snow import Swept
-from tools.threed.solids import Frame, add_block, add_post
+from tools.threed.solids import Frame, add_block, add_post, limb
 from tools.threed.special_colours import OWNER, SECOND
 from tools.threed.textures import render_coat
 from tools.threed.through_stop import Reach, spaced

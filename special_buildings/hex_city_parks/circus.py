@@ -11,12 +11,12 @@ import math
 import numpy as np
 
 from tools.threed.building_kit import ground
-from tools.threed.plot import fence, limb, loft, on_wall, sashes
+from tools.threed.plot import fence, loft, on_wall, sashes
 from tools.threed.props import (
     along, pile, plot_of, rect, ring_solid, shade, wheels)
 from tools.threed.render import Model
 from tools.threed.shaders import everywhere
-from tools.threed.solids import add_block, add_face, add_frustum, ngon
+from tools.threed.solids import add_block, add_face, add_frustum, limb, ngon
 from tools.threed.textures import yard
 
 from .lorry import pickup

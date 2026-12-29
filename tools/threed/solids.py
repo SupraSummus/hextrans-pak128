@@ -103,6 +103,28 @@ def add_post(model, fr: Frame, s, p, r, z0, z1, color, layer="back", **kw):
               **kw)
 
 
+def add_beam(model, a, b, w, color, layer="back", **kw):
+    """Square beam `w` thick between world points `a` and `b`."""
+    a, b = np.asarray(a, float), np.asarray(b, float)
+    d = unit(b - a)
+    side = np.cross(d, (0.0, 0.0, 1.0))
+    if math.hypot(*side) < 1e-6:
+        side = np.cross(d, (1.0, 0.0, 0.0))
+    side = unit(side)
+    lift = np.cross(side, d)
+    h = w / 2
+    ring = [side * h + lift * h, -side * h + lift * h,
+            -side * h - lift * h, side * h - lift * h]
+    add_solid(model, [tuple(a + r) for r in ring], [tuple(b + r) for r in ring],
+              color, layer, **kw)
+
+
+def limb(model, fr: Frame, points, w, color, layer="back", **kw):
+    """Beams `w` thick through `(s, p, z)` points."""
+    for a, b in zip(points, points[1:]):
+        add_beam(model, fr.world(*a), fr.world(*b), w, color, layer, **kw)
+
+
 def add_roof(model, fr: Frame, s0, s1, p0, p1, z_p0, z_p1, t, color,
              layer="back", shader=None, **kw):
     """Roof slab `t` thick rising from `z_p0` at `p0` to `z_p1` at `p1`."""

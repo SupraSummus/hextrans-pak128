@@ -10,9 +10,9 @@ import math
 
 from tools.threed.building_kit import ground
 from tools.threed.props import hedge, plot_of, shade, shrub
-from tools.threed.plot import limb, on_wall
+from tools.threed.plot import on_wall
 from tools.threed.render import Model
-from tools.threed.solids import add_block, add_face, add_spheroid
+from tools.threed.solids import add_block, add_face, add_spheroid, limb
 from tools.threed.special_colours import LAMP_YELLOW
 from tools.threed.textures import stripes, yard
 from tools.threed.trees import forked
