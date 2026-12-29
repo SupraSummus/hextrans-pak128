@@ -44,6 +44,17 @@ is not found there: a null pointer.
 Next move, in the engine: look the factory up on the first tile of
 `get_building()->get_footprint( rotation )` instead.
 
+**The tallest elevated tracks are cut off at the top of the cell.**
+The trusses of `rail_240_elevated` lose their upper edge
+on many flat tiles and most of the top beam on the slopes;
+the tubes of `rail_320_elevated` and `rail_400_elevated`
+reach the top too, most of all on the slopes.
+`rail_240_elevated` also fills its 128 px cell to the bottom,
+so a shift by the `.dat` offset does not help.
+Next move: bake these ways in cells of 176 px,
+which needs a directory of their own in the Makefile's `DIRS176`,
+as `infrastructure/powerlines` is.
+
 **The corner blocks of flats are not drawn.**
 Layouts 4 to 7 of the 504 blocks in `cityhouses/res/blocks`
 were corner buildings in pak128, and the measuring leaves them out.
