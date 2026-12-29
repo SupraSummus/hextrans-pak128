@@ -211,22 +211,6 @@ class Body:
         ring = [side + up, side - up, -side - up, -side + up]
         self.solid([a + r for r in ring], [b + r for r in ring], colour)
 
-    def tube(self, rings, colours) -> None:
-        """A round body along `s`: `rings` of `(s, p, z, half width, half
-        height)`; `colours(i, angle)` paints the face between ring `i`
-        and the next at `angle` round it, 0 left and 90 degrees up."""
-        n = 12
-        turn = [2 * math.pi * k / n for k in range(n + 1)]
-        pts = [[(s, p + rw * math.cos(a), z + rh * math.sin(a))
-                for a in turn] for s, p, z, rw, rh in rings]
-        for i in range(len(rings) - 1):
-            mid = np.mean([pts[i][k] for k in range(n)]
-                          + [pts[i + 1][k] for k in range(n)], 0)
-            for k in range(n):
-                self.face([pts[i][k], pts[i][k + 1], pts[i + 1][k + 1],
-                           pts[i + 1][k]],
-                          colours(i, (turn[k] + turn[k + 1]) / 2), mid)
-
     def posed(self, angle: float, view, sun):
         """The faces that `view` shows of it turned by `angle` radians:
         `(corners, colours)`, four points and a colour to each."""
@@ -341,7 +325,7 @@ def painted(corners, colours, view, size: int, middle) -> np.ndarray:
     return rgba
 
 
-# --- Sheets ---------------------------------------------------------------------
+# --- Sheets -------------------------------------------------------------------
 
 # Cell of a directory's images in px -> its camera and what the `.dat` adds
 # to a reference to lift the middle of the cell's tile into place.
