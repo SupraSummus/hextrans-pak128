@@ -318,13 +318,14 @@ def tractor(plot: Plot, kind, *, at, paint, cab=None, facing="front",
 
 # Snow lies on them.
 SNOWY = {"tank", "table", "awning", "statue", "boulder", "bench", "bridge",
-         "silo", "turned", "fan", "ball", "water_tower", "walk"}
+         "silo", "turned", "fan", "ball", "dome", "water_tower", "walk"}
 # What the words of a thing measure; the others are taken as they are.
 UNITS = {**dict.fromkeys(("high", "rise", "floor", "hook"), UP),
          **dict.fromkeys(("wide", "deep", "long", "apart", "jib", "back",
                           "head", "bonnet"), PX)}
 PAINTED = {"paint", "stain", "cap", "legs", "post", "water", "cab", "load",
-           "hair", "rail", "top", "seam", "star", "belt"}
+           "hair", "rail", "top", "seam", "star", "belt",
+           "stripe"}
 
 
 def told(plot: Plot, word, v):
