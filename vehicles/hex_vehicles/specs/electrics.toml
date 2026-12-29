@@ -25,7 +25,7 @@ windows_door = {at = [-11.4, 23.4], wide = 3, low = 6, high = 10.6}
 hood_fan = {n = 7, from = -14, to = 26, wide = 4, share = 0.8}
 screen = {wide = 9, low = 8, high = 11}
 lamps = {low = 5.6, apart = 6, front = "yellow", back = "red"}
-pantograph = {at = [-15], long = 8, top = 21.6, arm = -1, paint = "arm"}
+pantograph = {at = [-15], long = 8, top = 21.6, arm = -1}
 
 [Haru-BR182_Taurus]
 wide = 11.6
@@ -52,7 +52,7 @@ hood_tail = {to = -10, paint = "blue"}
 vents = {at = [-6.6, 13.6], long = 7, wide = 6, high = 0.8, paint = "arm"}
 screen = {wide = 8, low = 8, high = 10.8}
 lamps = {low = 5, apart = 7, front = "yellow", back = "red"}
-pantograph = {at = [13], long = 7, top = 18, arm = -1, paint = "arm"}
+pantograph = {at = [13], long = 7, top = 18, arm = -1}
 
 [RVg-E17-Spring]
 wide = 11.4
@@ -73,7 +73,7 @@ roof = "roof"
 eaves = 12
 tail = [2, 0.96, 0.9]
 stripe_dull = {low = 4, high = 5}
-ribs = {n = 7, wide = 1, low = 5, high = 8, paint = "frame"}
+ribs = {n = 7, low = 5, high = 8, paint = "frame"}
 lamps = {low = 6, apart = 7, back = "red"}
 
 [RVg-E17-Spring.front]
@@ -85,7 +85,7 @@ arch = 0.8
 paint = "gold"
 roof = "slate"
 stripe_dull = {to = 12, low = 5}
-pantograph = {at = [17], long = 12, top = 22, arm = 1, paint = "arm"}
+pantograph = {at = [17], long = 12, top = 22, arm = 1}
 
 [RVg-E17-Spring.cab]
 from = 18
@@ -117,12 +117,12 @@ arch = 1.6
 paint = "green"
 roof = "light"
 eaves = 9.6
-ribs = {n = 13, wide = 1, high = 8, paint = "green gap"}
+ribs = {n = 13, high = 8, paint = "green gap"}
 windows = {at = [3], wide = 9, low = 8.4, high = 10}
 screen_yellow = {wide = 7, low = 5.6, high = 9}
 vents = {at = [-3.4, 10], long = 8, wide = 6, high = 1.6, paint = "arm"}
-pantograph = {at = [-3], long = 11, top = 15, paint = "arm"}
-pantograph_front = {at = [10], long = 11, top = 18, paint = "arm"}
+pantograph = {at = [-3], long = 11, top = 15}
+pantograph_front = {at = [10], long = 11, top = 18}
 
 # --- Swiss -------------------------------------------------------------------
 
@@ -149,7 +149,7 @@ hood_fan = {from = -5, to = 10, share = 0.5}
 screen = {wide = 8, low = 7, high = 9.6, post = "blue"}
 lamps = {low = 5, apart = 7, front = "yellow", back = "red"}
 lamps_top = {low = 9.6, apart = 0, front = "yellow"}
-pantograph = {at = [-8], long = 8, top = 16, arm = -1, paint = "arm"}
+pantograph = {at = [-8], long = 8, top = 16, arm = -1}
 vents = {at = [-8, 13], long = 7, wide = 5, high = 0.6, paint = "arm"}
 
 [SBB_Re6_6]
@@ -192,12 +192,12 @@ windows_cab = {at = [-15, 22], wide = 1.6, low = 7, high = 9.6}
 hood_shade = {from = -4, to = 9, share = 0.6}
 screen = {wide = 8.6, low = 8, high = 10.4, post = "cream"}
 lamps = {low = 3.4, apart = 7, front = "yellow", back = "red"}
-pantograph = {at = [-9], long = 6, top = 18, arm = 1, paint = "arm"}
-pantograph_folded = {at = [14], long = 6, top = 14, arm = 1, paint = "arm"}
+pantograph = {at = [-9], long = 6, top = 18, arm = 1}
+pantograph_folded = {at = [14], long = 6, top = 14, arm = 1}
 
 [skoda163]
 like = "skoda151"
-paints = {gold = [226, 182, 3], roof = [64, 64, 64], shade = [118, 118, 118], frame = [10, 10, 10], glass = "glass_dark"}
+paints = {gold = [226, 182, 3], roof = [64, 64, 64], shade = [118, 118, 118], frame = [10, 10, 10]}
 
 [skoda163.body]
 from = -18.6
@@ -236,8 +236,8 @@ windows_black = {n = 7, from = -13, to = 14, wide = 2, low = 8.6, high = 10.4}
 windows = {at = [-16.4, 17.6], wide = 2, low = 8.6, high = 10.4}
 screen = {wide = 8, low = 8.6, high = 10.6, post = "cream"}
 lamps = {low = 5, apart = 7, front = "yellow", back = "red"}
-pantograph = {at = [-13], long = 9, top = 17.6, paint = "arm"}
-pantograph_folded = {at = [13], long = 9, top = 14.4, paint = "arm"}
+pantograph = {at = [-13], long = 9, top = 17.6}
+pantograph_folded = {at = [13], long = 9, top = 14.4}
 
 [Skoda_109E]
 wide = 10.8
@@ -257,12 +257,12 @@ ends = [[5, 1, 1], [2, 0.94, 0.8], [0, 0.88, 0.5]]
 stripe_shade = {high = 4}
 stripe_grille = {from = -11, to = 17, low = 9.6, paint = "shade"}
 stripe_badge = {from = 2, to = 5, low = 5, high = 8}
-windows = {at = [-16, 22], wide = 4, low = 7, high = 10.4}
+windows = {at = [-16, 22], wide = 4, low = 7}
 hood_shade = {from = -13, to = 19, share = 0.3}
 screen = {wide = 9, low = 7, high = 10}
 lamps = {low = 5, apart = 7, front = "white", back = "red"}
-pantograph = {at = [-11], long = 7, top = 14.6, arm = 1, paint = "arm"}
-pantograph_folded = {at = [16], long = 7, top = 13, arm = 1, paint = "arm"}
+pantograph = {at = [-11], long = 7, top = 14.6, arm = 1}
+pantograph_folded = {at = [16], long = 7, top = 13, arm = 1}
 
 # --- Swedish -----------------------------------------------------------------
 
@@ -281,8 +281,8 @@ high = 13
 arch = 1
 paint = "blue"
 nose = [[6, 1, 1], [2, 0.96, 0.74], [0, 0.9, 0.5]]
-stripe_grille = {from = -28, to = 4, low = 11, high = 12}
-ribs = {n = 16, from = -26, to = 4, wide = 1, low = 12, paint = "grille"}
+stripe_grille = {from = -28, to = 4, low = 11}
+ribs = {n = 16, from = -26, to = 4, low = 12, paint = "grille"}
 hood_grille = {from = -26, to = 4, share = 0.8}
 hood_red = {at = [-32, 9], wide = 8, share = 0.8}
 stripe_red = {from = -37, to = -28, low = 12}
@@ -293,7 +293,7 @@ word = {text = "LKAB", at = -28, low = 5.6, paint = "white"}
 screen = {ends = "nose", wide = 9, low = 9, high = 12, post = "black"}
 screen_black = {ends = "tail", wide = 8, high = 12}
 lamps = {low = 6.6, apart = 8, front = "white"}
-pantograph = {at = [9], long = 9, top = 18, paint = "arm"}
+pantograph = {at = [9], long = 9, top = 18}
 
 [LKAB_IORE_Back]
 like = "LKAB_IORE_Front"
@@ -330,7 +330,7 @@ screen = {ends = "nose", wide = 10, low = 8.6, high = 11.6}
 screen_black = {ends = "tail", wide = 10, high = 12}
 lamps = {low = 6, apart = 8, front = "white"}
 plough_red = {ends = "nose", wide = 11, low = 1, high = 4.6}
-pantograph = {at = [15], long = 7, top = 19.6, paint = "arm"}
+pantograph = {at = [15], long = 7, top = 19.6}
 
 [MTAB_Dm_Back]
 like = "MTAB_Dm_Front"
@@ -385,7 +385,7 @@ hood_red = {at = [-8.6, 16.6], wide = 9, share = 0.8}
 vents = {at = [-8.6, 16.6], long = 9, wide = 7, high = 0.8, paint = "red"}
 screen = {wide = 8.6, low = 8, high = 10.6}
 lamps = {low = 4.6, apart = 6, front = "white", back = "red"}
-pantograph = {at = [16.6], long = 7, top = 18.6, paint = "arm"}
+pantograph = {at = [16.6], long = 7, top = 18.6}
 
 ["Renfe_269_Altaria"]
 like = "Renfe_276_(French)"
@@ -405,7 +405,6 @@ paints = {side = [28, 56, 0], roof = [34, 70, 0], shade = [20, 40, 0], gold = "g
 
 ["Renfe_279_(Benemerita)".body]
 stripe_blue = {low = 6, paint = "gold"}
-windows = {n = 5, from = -14, to = 22}
 hood_fan.share = 0.5
 
 ["Renfe_270"]
@@ -459,7 +458,7 @@ hood_fan = {from = -10, to = 12, share = 0.8}
 hood_arm = {from = 13, to = 19, share = 0.7}
 screen = {wide = 8.6, low = 8, high = 11}
 lamps = {low = 5, apart = 6, front = "white", back = "red"}
-pantograph = {at = [16], long = 8, top = 18.6, arm = -1, paint = "arm"}
+pantograph = {at = [16], long = 8, top = 18.6, arm = -1}
 
 ["Renfe_252_Altaria"]
 wide = 11.2
@@ -486,7 +485,7 @@ word_black = {text = "ALTARIA", at = 3, low = 3}
 screen = {wide = 9, low = 8, high = 11}
 screen_white = {wide = 9, low = 5.4, high = 7}
 lamps = {low = 4, apart = 6, front = "white", back = "red"}
-pantograph = {at = [14], long = 8, top = 19, arm = -1, paint = "arm"}
+pantograph = {at = [14], long = 8, top = 19, arm = -1}
 
 # --- Others ------------------------------------------------------------------
 
@@ -519,7 +518,7 @@ hood = {paint = "grey", from = -2, to = 9, share = 0.5}
 doors = {at = [-12, 19], wide = 1.6, low = 8, high = 10, paint = "black"}
 screen = {wide = 7.4, low = 8.6, high = 10.8, paint = "black"}
 lamps = {low = 4, apart = 6.5, front = "yellow", back = "red"}
-pantograph = {at = [-9], long = 9, top = 17, arm = 1, paint = "arm"}
+pantograph = {at = [-9], long = 9, top = 17, arm = 1}
 vents = {at = [-9, 16], long = 6, wide = 5, high = 0.6, paint = "arm"}
 vents_pipes = {at = [3.5], long = 24, wide = 0.6, apart = 8, high = 0.3, paint = "arm"}
 coupling = {wide = 3, low = 1, high = 5}
@@ -565,4 +564,4 @@ roof = "roof"
 eaves = 11
 windows = {n = 2, from = 5, to = 12, wide = 2.4, low = 7, high = 10.4}
 screen = {wide = 8, low = 9, high = 11, post = "green"}
-pantograph = {at = [8.5], long = 13, top = 18, paint = "arm"}
+pantograph = {at = [8.5], long = 13, top = 18}

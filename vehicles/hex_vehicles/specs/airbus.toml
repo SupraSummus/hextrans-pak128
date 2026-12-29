@@ -154,7 +154,7 @@ wing = {at = 108}
 ["SAC-Airbus_A380-800_128_set"]
 like = "passengers"
 long = 148
-body = {thick = 16.6, tall = 1.11, windows_upper = {from = 0.16, to = 0.84, every = 3, wide = 1.5, low = 0.9, high = 0.97, paint = "glass"}}
+body = {thick = 16.6, tall = 1.11, windows_upper = {from = 0.16, to = 0.84, every = 3, wide = 1.5, low = 0.9, high = 0.97}}
 wing = {at = 114, up = -3.6, span = 162, rise = 5.6, chord = [38, 26, 7], sweep = 63}
 winglets = {on = "wing", rise = 2.5, chord = [7, 3], sweep = 4}
 fin = {at = 34, up = 6, rise = 28, chord = [25, 9], sweep = 28}

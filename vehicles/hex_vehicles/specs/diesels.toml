@@ -19,11 +19,10 @@ high = 12.6
 arch = 1.6
 paint = "side"
 roof = "roof"
-eaves = 11
 ends = [[2, 1, 1], [0, 0.96, 0.8]]
 stripe_low = {high = 4}
-stripe_band = {low = 9, high = 11}
-windows = {at = [-14, 21], wide = 2, low = 8, high = 11}
+stripe_band = {low = 9}
+windows = {at = [-14, 21], wide = 2, low = 8}
 windows_door = {at = [-3.6, 10.6], wide = 2, high = 9, paint = "band gap"}
 windows_low = {at = [0.5, 4, 14], wide = 1.6, low = 8, high = 10}
 hood_fan = {at = [-12.4, 17.4], wide = 4, share = 0.4}
@@ -60,7 +59,7 @@ bogies = {at = [-9.6, 16.6], long = 16, paint = "frame"}
 fuel_tank = {from = 0, to = 7, low = 0.4, high = 3, paint = "dark gap"}
 frame = {from = -19, to = 26, low = 2, high = 5}
 rails = {kind = "posts", at = [-18.4, 25.4], apart = 9, low = 5, high = 10, paint = "frame"}
-bonnet = {from = -17, to = 24, wide = 8.8, low = 5, high = 11.4, arch = 1.6, paint = "red", roof = "light", ends = [[2, 1, 1], [0, 0.9, 0.86]], stripe_dark = {low = 8, high = 9}, ribs = {n = 14, wide = 1, high = 7, paint = "dark"}, lamps = {low = 7, apart = 3, front = "white", back = "red"}}
+bonnet = {from = -17, to = 24, wide = 8.8, low = 5, high = 11.4, arch = 1.6, paint = "red", roof = "light", ends = [[2, 1, 1], [0, 0.9, 0.86]], stripe_dark = {low = 8, high = 9}, ribs = {n = 14, high = 7, paint = "dark"}, lamps = {low = 7, apart = 3, front = "white", back = "red"}}
 cab = {from = -7, to = 3, low = 5, high = 13.2, arch = 0.8, paint = "red", roof = "light", stripe_light = {low = 10}, windows = {n = 1, wide = 6, low = 8.4, high = 10.4, paint = "steel"}, screen = {wide = 8, low = 9.6, high = 11.6, paint = "steel"}}
 pipe = {from = 3.6, to = 5, wide = 2, low = 10, high = 13.6, paint = "black"}
 
@@ -119,7 +118,7 @@ ends = [[2, 1, 1], [0, 0.95, 0.72]]
 stripe_dark = {low = 10, high = 11}
 stripe_gold = {from = 0, to = 21, low = 7, high = 10}
 stripe_back = {from = -11, to = 0, high = 9, paint = "gold"}
-ribs = {n = 12, from = -2, to = 21, wide = 1, low = 7, high = 10, paint = "dark"}
+ribs = {n = 12, from = -2, to = 21, low = 7, high = 10, paint = "dark"}
 doors = {at = [-15, 23], wide = 2, low = 4.6, high = 11}
 hood_fan = {from = -15, to = -10, share = 0.8}
 vents = {at = [-1, 13.6], long = 5, wide = 5, high = 0.6, paint = "dark"}
@@ -135,7 +134,7 @@ bogies = {at = [-9, 17], long = 15, paint = "frame"}
 fuel_tank = {from = -1, to = 8, low = 1, high = 4, paint = "frame"}
 frame = {from = -20, to = 27, wide = 10.4, low = 3, high = 4.6, plough_red = {wide = 10.4, low = 1, high = 7}}
 sill = {from = -17, to = 25, low = 4.6, high = 6, paint = "dark", stripe = {low = 5, paint = "steel"}}
-bonnet = {from = -17, to = 0, wide = 8.8, low = 6, high = 13.4, paint = "red", roof = "light", ribs = {n = 5, wide = 1, low = 8, high = 11, paint = "dark"}, lamps = {low = 8, apart = 4, back = "red"}}
+bonnet = {from = -17, to = 0, wide = 8.8, low = 6, high = 13.4, paint = "red", roof = "light", ribs = {n = 5, low = 8, high = 11, paint = "dark"}, lamps = {low = 8, apart = 4, back = "red"}}
 hump = {from = -4, to = 7, wide = 9, low = 6, high = 14.6, paint = "red", roof = "light", windows_dark = {n = 2, wide = 3, low = 8, high = 11}}
 cab = {from = 7, to = 16.6, low = 6, high = 13.8, arch = 0.8, paint = "white", windows = {at = [11.6], wide = 3.4, low = 9, high = 11}, screen = {wide = 8, low = 9.4, high = 11.4, post = "white"}}
 nose = {from = 16.6, to = 24.4, wide = 8.8, low = 6, high = 9.8, arch = 1, paint = "white", nose = [2, 0.95, 0.85], stripe_steel = {high = 7.4}, lamps = {low = 7.6, apart = 4, front = "yellow"}}
@@ -281,7 +280,7 @@ paints = {dark = [82, 82, 83], glass = [54, 54, 54]}
 [Haru_F7B.body]
 nose = false
 stripe_panel = {from = -18, to = 25}
-ribs = {n = 9, wide = 1, low = 9, paint = "steel"}
+ribs = {n = 9, low = 9, paint = "steel"}
 hood = {to = 12}
 hood_dark = {at = [-15, 22], wide = 4, share = 0.6}
 stripe_edge = false
@@ -314,7 +313,7 @@ high = 12.4
 paint = "roof"
 stripe_dark = {high = 10}
 stripe_blue = {low = 9, high = 10}
-ribs = {n = 12, wide = 1, high = 9, paint = "blue"}
+ribs = {n = 12, high = 9, paint = "blue"}
 
 ["Haru_C44-9W".cab]
 from = 10
@@ -358,7 +357,7 @@ arch = 1
 paint = "blue"
 roof = "light"
 ends = [[1, 1, 1], [0, 0.9, 0.9]]
-stripe_band = {to = 18, low = 10, high = 11}
+stripe_band = {to = 18, low = 10}
 stripe_dark = {to = -4, low = 7, high = 10}
 windows_dark = {n = 12, from = -4, to = 12, wide = 0.9, low = 7, high = 10}
 lamps = {low = 9, apart = 0, front = "yellow", back = "red"}
@@ -673,7 +672,7 @@ like = "Renfe_319_(Yankie)"
 ["Renfe_Series_316_(Player_Colors)".body]
 high = 12.4
 nose = [[7, 1, 1], [3, 0.96, 0.7], [0, 0.9, 0.55]]
-windows = {n = 2, from = -12, to = -6, wide = 2.4}
+windows = {n = 2, from = -12, to = -6}
 windows_side = {n = 1, from = 14, to = 17.4, wide = 2.6, low = 9, high = 11.4}
 stripe_dark = {low = 6, high = 11}
 doors = {at = [5.6], wide = 1.6, high = 8.4}
@@ -733,7 +732,7 @@ stripe_gold = {low = 4, high = 5}
 stripe_belt = {low = 7.6, high = 9, paint = "gold"}
 doors = {at = [-7, 13], wide = 3, low = 2, high = 7, paint = "door"}
 hood_fan = {n = 4, from = -10, to = 16, wide = 5, share = 0.6}
-windows = {n = 2, from = -12, to = 17, wide = 3, low = 9.4, high = 11.6}
+windows = {n = 2, from = -12, to = 17, wide = 3, low = 9.4}
 screen_face = {wide = 7.4, low = 2, high = 12}
 screen = {wide = 7, low = 8.6, high = 11.4, post = "blue"}
 chevron_bright = {low = 2, high = 5}
@@ -782,7 +781,7 @@ arch = 1
 paint = "side"
 roof = "roof"
 ends = [[2, 1, 1], [0, 0.95, 0.74]]
-stripe_shade = {low = 10.4, high = 12}
+stripe_shade = {low = 10.4}
 stripe_blue = {low = 6, high = 8}
 stripe_silver = {low = 8, high = 9}
 stripe_belt = {low = 9, high = 10, paint = "blue"}

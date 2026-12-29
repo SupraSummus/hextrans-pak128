@@ -19,7 +19,7 @@ tail = [1, 0.94, 0.8]
 stripe_belt = {low = 6, high = 7}
 stripe_sill = {high = 3}
 windows = {n = 7, from = -21, to = 20, wide = 5, low = 7, high = 11}
-windows_end = {at = [-22.5, 22], wide = 1, low = 7, high = 11}
+windows_end = {at = [-22.5, 22], low = 7, high = 11}
 doors = {at = [-18.5, -0.5, 17.5], wide = 5, low = 3, high = 11, side = "right", paint = "door", pane = "glass"}
 screen = {wide = 9, low = 7, high = 11, post = "wall"}
 screen_sign = {ends = "nose", wide = 4, low = 11.2, high = 12.2, paint = "black"}
@@ -133,7 +133,7 @@ stripe_sill = {paint = "belt", high = 3}
 windows = {from = -20, to = 15}
 windows_end = {at = [16.5]}
 doors = {at = [-5.5, 12.5], paint = "glass", pane = false}
-doors_middle = {at = [-5.5, 12.5], wide = 1, low = 3, high = 11, side = "right", paint = "door"}
+doors_middle = {at = [-5.5, 12.5], low = 3, high = 11, side = "right", paint = "door"}
 screen_sign = {wide = 8, low = 11.4, paint = "belt"}
 gangway = {long = 2, high = 13.6}
 
@@ -150,7 +150,7 @@ stripe_sill = {paint = "belt", high = 3}
 windows = {from = -4, to = 19}
 windows_end = {at = [-6], wide = 2}
 doors = {at = [-1.5, 16.5], paint = "glass", pane = false}
-doors_middle = {at = [-1.5, 16.5], wide = 1, low = 3, high = 11, side = "right", paint = "door"}
+doors_middle = {at = [-1.5, 16.5], low = 3, high = 11, side = "right", paint = "door"}
 hood = {paint = "gear", from = -7, to = 18, share = 0.8}
 hood_pod = {paint = "roof", from = -5.6, to = 16.6, share = 0.6}
 gangway = {long = 2, high = 13.6}
@@ -194,10 +194,10 @@ nose = [1, 0.96, 0.6]
 stripe_belt = {low = 3, high = 5}
 stripe_eaves = {paint = "belt", low = 11}
 windows = {n = 1, from = -23, to = 21.6, wide = 44.6, low = 6, high = 10}
-ribs = {n = 6, from = -17.6, to = 16.2, wide = 1, low = 6, high = 10, paint = "sill"}
+ribs = {n = 6, from = -17.6, to = 16.2, low = 6, high = 10, paint = "sill"}
 windows_end = false
 doors = {at = [-20.5, -0.5, 19.5], low = 2, high = 10, paint = "glass", pane = false}
-doors_middle = {at = [-20.5, -0.5, 19.5], wide = 1, low = 2, high = 10, side = "right", paint = "door"}
+doors_middle = {at = [-20.5, -0.5, 19.5], low = 2, high = 10, side = "right", paint = "door"}
 screen = {low = 5, high = 10, post = false}
 screen_sign = {ends = "both", wide = 9, low = 10, high = 12.6}
 screen_bumper = false

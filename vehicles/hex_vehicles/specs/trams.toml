@@ -2,7 +2,7 @@
 
 [Haru_Tatra-T3]
 wide = 11
-paints = {cream = [216, 202, 150], blue = "blue 3", roof = [92, 92, 92], shade = "glass", pane = "glass", skirt = [150, 140, 112], arm = [112, 78, 4]}
+paints = {cream = [216, 202, 150], blue = "blue 3", roof = [92, 92, 92], skirt = [150, 140, 112], arm = [112, 78, 4]}
 bogies = {at = [-6, 13], long = 8}
 
 [Haru_Tatra-T3.body]
@@ -15,13 +15,13 @@ paint = "cream"
 ends = [[4, 1, 1], [2, 0.9, 0.95], [0, 0.7, 0.5]]
 stripe_skirt = {high = 2}
 stripe = {paint = "blue", low = 2, high = 5}
-windows = {n = 6, from = -14, to = 21, wide = 5, low = 6, high = 10, paint = "pane"}
-windows_end = {n = 2, from = -18, to = 26, wide = 3, low = 6, high = 10, paint = "pane"}
+windows = {n = 6, from = -14, to = 21, wide = 5, low = 6, high = 10}
+windows_end = {n = 2, from = -18, to = 26, wide = 3, low = 6, high = 10}
 windows_shade = {n = 6, from = -14, to = 21, wide = 5, low = 8, high = 9}
 hood = {paint = "roof", from = -15, to = 21, share = 0.8}
-screen = {wide = 7.6, low = 6, high = 10.4, paint = "pane"}
+screen = {wide = 7.6, low = 6, high = 10.4}
 lamps = {low = 3, apart = 6, front = "yellow", back = "red"}
-pantograph = {at = [11], long = 11, top = 21, paint = "arm"}
+pantograph = {at = [11], long = 11, top = 21}
 
 [Citadis302_Reims_front]
 paints = {blue = "blue 3", light = "blue 4", roof = [170, 170, 170], edge = [120, 120, 120], pane = "glass_blue", front = [112, 130, 146]}
@@ -70,7 +70,7 @@ doors = {at = [3.5], wide = 3, low = 3, high = 10, paint = "rust"}
 vents = {at = [3.5], long = 21, wide = 5, high = 0.6, paint = "roof"}
 screen = {wide = 8, low = 6, high = 9.4, post = "side"}
 lamps = {low = 3.6, apart = 6, front = "white", back = "red"}
-pantograph = {at = [-11.5, 19.5], long = 9, top = 16.4, paint = "arm"}
+pantograph = {at = [-11.5, 19.5], long = 9, top = 16.4}
 
 [MHz_TRAM_1930]
 wide = 14
@@ -89,7 +89,7 @@ roof = "roof"
 ends = [3, 0.8, 0.96]
 stripe_sky = {low = 4, high = 5}
 stripe_glass = {low = 5.4, high = 9.4}
-ribs = {n = 15, wide = 1, low = 5.4, high = 9.4, paint = "post"}
+ribs = {n = 15, low = 5.4, high = 9.4, paint = "post"}
 stripe_top = {low = 9.6, high = 10.8, paint = "sky"}
 hood = {from = -18, to = 19, share = 0.6, paint = "roof"}
 screen = {wide = 8, low = 5.4, high = 9.6}
@@ -134,8 +134,8 @@ dash_front = {from = 13.6, to = 15, wide = 10, low = 3, high = 7, paint = "side"
 cabin_back = {from = -19, to = -14, low = 3, high = 12, paint = "side", windows = {at = [-16.5], wide = 3, low = 5, high = 10.4, paint = "pane"}, screen = {wide = 8, low = 7, high = 11, paint = "dark"}}
 cabin_front = {from = 4, to = 9, low = 3, high = 12, paint = "side", windows = {at = [6.5], wide = 3, low = 5, high = 10.4, paint = "pane"}, screen = {wide = 8, low = 7, high = 11, paint = "dark"}}
 seats = {from = -14, to = 4, wide = 10.6, low = 3, high = 9, paint = "dark"}
-posts = {kind = "posts", n = 3, from = -10, to = 0.5, apart = 11.6, low = 3, high = 12, paint = "post"}
-posts_corner = {kind = "posts", at = [-24, 14.2], apart = 9.4, low = 8, high = 12, paint = "post"}
+posts = {n = 3, from = -10, to = 0.5, apart = 11.6, low = 3, high = 12, paint = "post"}
+posts_corner = {at = [-24, 14.2], apart = 9.4, low = 8, high = 12, paint = "post"}
 roof = {from = -25, to = 15, low = 11.6, high = 13, arch = 0.8, paint = "post", roof = "roof"}
 
 # Those of one town: two axles, a platform at either end, a round roof.
@@ -262,15 +262,15 @@ paint = "side"
 roof = "roof"
 nose = [[8, 1, 1], [1.6, 0.72, 0.96], [0, 0.5, 0.88]]
 stripe_sill = {high = 2}
-stripe_glass = {from = -20, to = 6, low = 7, high = 11}
-ribs = {at = [-18.6, -14.6], wide = 1, low = 7, high = 11, paint = "side"}
-doors = {at = [9.6], wide = 3.4, low = 3, high = 11}
+stripe_glass = {from = -20, to = 6, low = 7}
+ribs = {at = [-18.6, -14.6], low = 7, paint = "side"}
+doors = {at = [9.6], wide = 3.4, low = 3}
 windows = {at = [15], wide = 3, low = 7}
 hood_dark = {to = 14, share = 0.7}
 screen = {ends = "nose", wide = 5, low = 7, high = 10.6, paint = "glass_dark"}
 screen_joint = {ends = "tail", wide = 9, low = 1.6, high = 10.4}
 lamps = {low = 4, apart = 3, front = "yellow"}
-pantograph = {at = [2], long = 6, top = 17.4, paint = "arm"}
+pantograph = {at = [2], long = 6, top = 17.4}
 
 [DueWAG_GT6_tailwaggon]
 like = "DueWAG_GT6_motorwaggon"
@@ -305,7 +305,7 @@ hood_joint = {from = -1, to = 1}
 screen = {ends = "nose", wide = 7.6, low = 6, high = 12}
 screen_joint = {ends = "tail", wide = 9, low = 2, high = 11}
 lamps = {low = 4, apart = 6, front = "white"}
-pantograph = {at = [-17.6], long = 3, top = 24.6, arm = -1, paint = "arm", bar = "bar"}
+pantograph = {at = [-17.6], long = 3, top = 24.6, arm = -1, bar = "bar"}
 
 [T_107B]
 like = "T_107A"
@@ -355,14 +355,14 @@ from = -7
 to = 25
 stripe_cap.from = 18
 stripe_sill.to = 22
-windows = {n = 7, to = 19, wide = 2.8}
+windows = {n = 7, to = 19}
 windows_cab.at = [21]
 doors.at = [1, 14]
 stripe_joint = false
 hood_joint = false
 hood_dark = {to = 14}
 lamps = {front = false, back = "red"}
-pantograph = {at = [-1], long = 4, top = 24, arm = 1, paint = "arm", bar = "bar"}
+pantograph = {at = [-1], long = 4, top = 24, arm = 1, bar = "bar"}
 
 # Low floors, and one pane from end to end.
 [T_109A]
@@ -414,7 +414,7 @@ paints = {side = [151, 151, 148], roof = [172, 48, 26], dark = [182, 184, 182], 
 bogies.at = [-15, 5, 23]
 
 [T_110A.body]
-ribs = {n = 9, to = 28, wide = 1, low = 3.6, high = 10, paint = "side"}
+ribs = {n = 9, to = 28, low = 3.6, high = 10, paint = "side"}
 doors = {at = [-8.6, 12, 25]}
 stripe_joint = {from = -5, to = 0, paint = "side"}
 hood_joint = {from = -5, to = 0, paint = "side"}
@@ -447,7 +447,7 @@ pantograph = false
 from = 0
 to = 22
 wide = 11
-paints = {side = [51, 51, 51], roof = [235, 235, 235], blue = "blue 3", glass = "glass_blue", joint = [89, 89, 89], button = [166, 0, 0], arm = [50, 50, 48], bar = [202, 204, 204], white = [206, 206, 206]}
+paints = {side = [51, 51, 51], roof = [235, 235, 235], blue = "blue 3", glass = "glass_blue", joint = [89, 89, 89], button = [166, 0, 0], arm = [50, 50, 48], bar = [202, 204, 204]}
 
 [T_202_Cityway_B0.body]
 low = 1
@@ -459,7 +459,7 @@ eaves = 10
 stripe_blue = {from = 8, high = 4}
 windows = {at = [11, 17.6], wide = 5, low = 5, high = 9}
 windows_door = {at = [2, 5], wide = 2, low = 2, high = 9}
-windows_button = {at = [2, 5], wide = 1, low = 4, high = 5}
+windows_button = {at = [2, 5], low = 4, high = 5}
 screen_joint = {wide = 10.6, low = 1.4, high = 12}
 
 [T_202_Cityway_B1]
@@ -512,12 +512,12 @@ windows.at = [11]
 windows_door.at = [2, 5, 17, 20]
 windows_button.at = [2, 5, 17, 20]
 vents = {at = [7], long = 7, wide = 5, high = 0.4, paint = "arm"}
-pantograph = {at = [6], long = 5, top = 26, arm = -1, paint = "arm", bar = "bar"}
+pantograph = {at = [6], long = 5, top = 26, arm = -1, bar = "bar"}
 
 [T_202_Cityway_E1]
 like = "T_202_Cityway_C0"
 body.vents = {at = [17], long = 7, wide = 5, high = 0.4, paint = "arm"}
-body.pantograph = {at = [15], long = 4, top = 26, arm = -1, paint = "arm", bar = "bar"}
+body.pantograph = {at = [15], long = 4, top = 26, arm = -1, bar = "bar"}
 
 [T_211_Eurotram_B]
 from = -12
@@ -535,7 +535,7 @@ stripe_blue = {low = 9, high = 12}
 stripe_skirt = {from = -4, to = 14, high = 4, paint = "blue"}
 windows = {at = [0.6, 9.4], wide = 7.6, low = 4.4, high = 8.4}
 windows_door = {at = [-8, 18], wide = 6, low = 2, high = 8.4}
-windows_button = {at = [-10.4, 20.4], wide = 1, low = 4, high = 5}
+windows_button = {at = [-10.4, 20.4], low = 4, high = 5}
 hood_seam = {n = 5, from = -8, to = 18, wide = 1, share = 0.7}
 hood_rim = {n = 2, wide = 1}
 screen_joint = {wide = 10.6, low = 1.4, high = 12}
@@ -543,7 +543,7 @@ screen_joint = {wide = 10.6, low = 1.4, high = 12}
 [T_211_Eurotram_E]
 like = "T_211_Eurotram_B"
 body.vents = {at = [0], long = 8, wide = 5, high = 0.4, paint = "arm"}
-body.pantograph = {at = [2], long = 5, top = 26, arm = 1, paint = "arm", bar = "bar"}
+body.pantograph = {at = [2], long = 5, top = 26, arm = 1, bar = "bar"}
 
 [T_211_Eurotram_C]
 like = "T_211_Eurotram_B"
@@ -595,7 +595,7 @@ hood_seam = {n = 3, from = 2, to = 19}
 [T_212_Sirio_E]
 like = "T_212_Sirio_B"
 body.vents = {at = [7], long = 7, wide = 5, high = 0.4, paint = "arm"}
-body.pantograph = {at = [6], long = 5, top = 26, arm = -1, paint = "arm", bar = "bar"}
+body.pantograph = {at = [6], long = 5, top = 26, arm = -1, bar = "bar"}
 
 [T_212_Sirio_C]
 like = "T_212_Sirio_B"
@@ -621,7 +621,7 @@ stripe_skirt = {from = -6, to = 28}
 stripe_door = {from = 8, to = 15}
 stripe_post = {from = 14, to = 16, paint = "blue"}
 stripe_nose = {from = 17, low = 4, paint = "side"}
-windows_door = {at = [11.4], wide = 5}
+windows_door = {at = [11.4]}
 windows_button.at = [13]
 hood_seam = {from = -4, to = 13}
 hood_rim = {n = 1, from = 14, to = 18, wide = 4}
@@ -629,7 +629,7 @@ hood_nose = {from = 18, paint = "side"}
 screen_sign = {ends = "nose", wide = 5, low = 10, high = 11, paint = "yellow"}
 screen_joint.ends = "tail"
 lamps = {low = 4, apart = 6, front = "white"}
-screen_pane = {ends = "nose", wide = 6, low = 5, high = 9, paint = "glass"}
+screen_pane = {ends = "nose", wide = 6, low = 5, high = 9}
 windows = {n = 4, from = -5, to = 14, wide = 3.8, low = 4.4, high = 8.4}
 
 [T_212_Sirio_D]
@@ -649,14 +649,14 @@ high = 13.4
 arch = 0.4
 paint = "side"
 roof = "roof"
-stripe_light = {low = 10, high = 13}
+stripe_light = {low = 10}
 stripe_under = {low = 9, high = 10}
 stripe_blue = {high = 4}
 stripe_door = {from = -5, to = 2, high = 4, paint = "side"}
 stripe_door_front = {from = 7, to = 14, high = 4, paint = "side"}
 windows = {at = [-8, 4.6, 18], wide = 5, low = 4.4, high = 8.4}
 windows_door = {at = [-3, 0, 9, 12], wide = 2, low = 2, high = 8.4}
-windows_button = {at = [-3, 0, 9, 12], wide = 1, low = 4, high = 5}
+windows_button = {at = [-3, 0, 9, 12], low = 4, high = 5}
 hood_light = {}
 hood_roof = {share = 0.8}
 screen_joint = {wide = 10.6, low = 1.4, high = 12.4}
@@ -664,7 +664,7 @@ screen_joint = {wide = 10.6, low = 1.4, high = 12.4}
 [T_221_Combino_E]
 like = "T_221_Combino_B"
 body.vents = {at = [1], long = 6, wide = 5, high = 0.4, paint = "arm"}
-body.pantograph = {at = [2], long = 5, top = 26, arm = 1, paint = "arm", bar = "bar"}
+body.pantograph = {at = [2], long = 5, top = 26, arm = 1, bar = "bar"}
 
 [T_221_Combino_C]
 like = "T_221_Combino_B"
@@ -690,7 +690,7 @@ nose = [[3, 1, 1], [1, 0.9, 0.9], [0, 0.74, 0.5]]
 stripe_light.to = 24
 stripe_door = {from = 17, to = 22}
 stripe_door_front = false
-stripe_nose = {from = 25, low = 9, high = 13, paint = "side"}
+stripe_nose = {from = 25, low = 9, paint = "side"}
 windows_door.at = [19.5]
 windows_button.at = [18.6]
 hood_light.to = 25
@@ -733,7 +733,7 @@ windows_button.at = [10, 13]
 like = "T_222_Combino_Supra_C"
 turned = true
 body.vents = {at = [2], long = 6, wide = 5, high = 0.4, paint = "arm"}
-body.pantograph = {at = [2], long = 5, top = 26, arm = -1, paint = "arm", bar = "bar"}
+body.pantograph = {at = [2], long = 5, top = 26, arm = -1, bar = "bar"}
 
 [T_222_Combino_Supra_A]
 like = "T_221_Combino_A"
@@ -796,7 +796,7 @@ body.hood_dark = false
 [Citadis402_Bordeaux_5]
 like = "Citadis402_Bordeaux_3"
 body.vents = {at = [17.5], long = 9, wide = 6, high = 0.4, paint = "dark"}
-body.pantograph = {at = [15.6], long = 4, top = 23, arm = -1, paint = "arm"}
+body.pantograph = {at = [15.6], long = 4, top = 23, arm = -1}
 
 [Citadis402_Bordeaux_1]
 like = "Citadis402_Bordeaux_3"
@@ -846,8 +846,8 @@ paints.mark = [255, 255, 255]
 [Citadis402_Tours_suspended.body]
 windows = {at = [6, 9, 14.6, 20, 23], wide = 2, low = 1}
 windows_wide = {at = [14.6], wide = 6.4, low = 5, high = 10}
-windows_mark = {at = [6, 8.4, 20.6, 23], wide = 1, low = 10, high = 10.8}
-ribs = {at = [7.5, 21.5], wide = 1, high = 10, paint = "black"}
+windows_mark = {at = [6, 8.4, 20.6, 23], low = 10, high = 10.8}
+ribs = {at = [7.5, 21.5], high = 10, paint = "black"}
 stripe_joint.to = 4
 
 [Citadis402_Tours_front]
@@ -857,7 +857,7 @@ paints = {pale = [214, 214, 214], pane = [58, 58, 58]}
 
 [Citadis402_Tours_front.body]
 nose = [[4, 1, 1], [1.6, 0.9, 0.84], [0, 0.84, 0.5]]
-windows = {at = [2.4, 10, 20], wide = 6.6}
+windows = {at = [2.4, 10, 20]}
 stripe_joint = {to = -1}
 stripe_joint_front = false
 hood_joint = {n = 1, to = -1}
@@ -876,7 +876,7 @@ body.lamps = {front = false, back = "red"}
 # Goods trams on the frame of the same.
 [Fretadis_postal_long]
 like = "Citadis402_Tours_suspended"
-paints = {mark = "yellow", glass = "glass"}
+paints = {mark = "yellow"}
 body.windows_wide.paint = "glass_dark"
 
 [Fretadis_goods_long]
@@ -926,7 +926,7 @@ vents = {at = [17.5], long = 9, wide = 6, high = 0.4, paint = "dark"}
 
 [Citadis302_Le_Mans_3]
 like = "Citadis302_Le_Mans_long_version_402"
-body.pantograph = {at = [15.6], long = 4, top = 23, arm = -1, paint = "arm"}
+body.pantograph = {at = [15.6], long = 4, top = 23, arm = -1}
 
 [Citadis302_Le_Mans_2]
 like = "Citadis302_Le_Mans_long_version_402"
@@ -978,7 +978,7 @@ paints = {roof = [172, 172, 172], light = "blue 4"}
 stripe_roof = {low = 9.6, high = 12.4, paint = "blue"}
 stripe_light = {low = 11.4, high = 12.6}
 stripe_step = {low = 3, high = 4, paint = "light"}
-ribs = {at = [4.4, 11, 18.4, 24.4], wide = 1, low = 4, high = 10, paint = "blue"}
+ribs = {at = [4.4, 11, 18.4, 24.4], low = 4, high = 10, paint = "blue"}
 vents = false
 hood_dark = false
 

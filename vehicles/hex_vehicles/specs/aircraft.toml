@@ -85,7 +85,7 @@ paints = {engines = [92, 94, 98], propeller = [168, 166, 146]}
 like = ["SAC-Lockheed_C-130J_Super_Hercules_(goods)_128_set", "cooled"]
 body = {stripe_blue = false, stripe_stern = false, stripe_stern_low = false}
 fin = {stripe_cross = {from = 0.5, to = 0.82, fore = 0.45, aft = 0.65}, stripe_bar_cross = {from = 0.62, to = 0.7, fore = 0.2, aft = 0.9}}
-paints = {cross = [176, 186, 198], engines = [92, 94, 98]}
+paints = {cross = [176, 186, 198]}
 
 ["SAC-Fokker_F-27_128_set"]
 long = 82

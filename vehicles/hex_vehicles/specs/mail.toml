@@ -40,8 +40,8 @@ wide = 11
 paints = {box = [140, 140, 140], frame = [92, 92, 92], mark = [174, 174, 174], cab = "blue 4", bonnet = "blue 5", guard = "blue 3", pane = "glass_blue", grille = [206, 206, 206], hub = [120, 122, 123]}
 wheels = {at = [-15.5, 3.5], high = 5}
 frame = {from = -23, to = 6, wide = 9, low = 1.4, high = 3, paint = "guard"}
-box = {from = -23, to = -4, low = 3, high = 10, arch = 1, stripe = {paint = "frame", high = 5}, ribs = {at = [-22.6, -4.4], wide = 1, paint = "frame"}, stripe_edge = {paint = "frame", low = 9}, windows = {at = [-17, -11], wide = 1, low = 7, high = 8, paint = "mark"}, lamps = {low = 3, apart = 9, back = "red"}}
-cab = {from = -4, to = 1, wide = 9, low = 3, high = 10, arch = 1, nose = [2, 0.94, 0.8], windows = {at = [-2.4], wide = 2.6, low = 7, high = 9, paint = "pane"}, screen = {ends = "nose", wide = 7, low = 7, high = 9, paint = "pane"}}
+box = {from = -23, to = -4, low = 3, high = 10, arch = 1, stripe = {paint = "frame", high = 5}, ribs = {at = [-22.6, -4.4], paint = "frame"}, stripe_edge = {paint = "frame", low = 9}, windows = {at = [-17, -11], low = 7, high = 8, paint = "mark"}, lamps = {low = 3, apart = 9, back = "red"}}
+cab = {from = -4, to = 1, wide = 9, low = 3, high = 10, arch = 1, nose = [2, 0.94, 0.8], windows = {at = [-2.4], wide = 2.6, low = 7, paint = "pane"}, screen = {ends = "nose", wide = 7, low = 7, high = 9, paint = "pane"}}
 guards = {from = -1, to = 7, wide = 10.6, low = 3.4, high = 5.6, paint = "guard", nose = [3, 0.96, 0.5], tail = [3, 1, 0.4]}
 bonnet = {from = 0, to = 7, wide = 6.6, low = 3, high = 8, nose = [4, 0.86, 0.7], screen = {ends = "nose", wide = 4, high = 6, paint = "grille"}, lamps = {low = 4, apart = 6, front = "yellow"}}
 
@@ -66,7 +66,7 @@ stripe = {low = 6, high = 8}
 stripe_edge = {low = 9.4}
 hood = {paint = "edge", to = -22}
 hood_front = {paint = "edge", from = 7}
-ribs = {at = [-22.6, 7.6], wide = 1, paint = "edge"}
+ribs = {at = [-22.6, 7.6], paint = "edge"}
 screen = {ends = "tail", wide = 10, low = 3, high = 9.4, paint = "light"}
 screen_gap = {ends = "tail", wide = 1.4, low = 3, high = 9.4, paint = "edge"}
 lamps = {low = 3, apart = 10, back = "red"}
@@ -152,8 +152,8 @@ paint = "side"
 roof = "roof"
 stripe_skirt = {high = 4}
 stripe_edge = {low = 12}
-ribs_edge = {at = [-7.6, 20.6], wide = 1, high = 12}
-ribs_door = {at = [2, 9], wide = 1, high = 12, paint = "skirt"}
+ribs_edge = {at = [-7.6, 20.6], high = 12}
+ribs_door = {at = [2, 9], high = 12, paint = "skirt"}
 stripe_cross = {from = 3, to = 8, low = [6, 9], high = [7, 10]}
 stripe_brace = {paint = "cross", from = 3, to = 8, low = [9, 6], high = [10, 7]}
 windows = {at = [15], wide = 4, low = 8, high = 11, paint = "pane"}

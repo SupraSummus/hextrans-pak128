@@ -7,7 +7,7 @@ from = -14
 to = 24
 wide = 9
 lift = 4.2
-paints = {side = [174, 87, 0], roof = [128, 64, 0], sill = [12, 12, 12], sky = "blue 3", glass = "glass_blue", pane = "glass_blue"}
+paints = {side = [174, 87, 0], roof = [128, 64, 0], sill = [12, 12, 12], sky = "blue 3", glass = "glass_blue"}
 hangers = {at = [-6, 17], low = 13}
 
 [PMNV-TC-1_Turbo_Car.body]
@@ -21,10 +21,10 @@ nose = [2, 0.94, 0.9]
 stripe_sill = {high = 2}
 stripe_sky = {low = 10, high = 11}
 stripe_glass = {to = 23, low = 6, high = 9}
-ribs = {n = 5, to = 23, wide = 1, low = 6, high = 9, paint = "sill"}
+ribs = {n = 5, to = 23, low = 6, high = 9, paint = "sill"}
 doors = {at = [-4.5, 14.5], wide = 3, low = 3, high = 9.6, paint = "sky"}
 screen_frame = {wide = 9, low = 2, high = 10, paint = "sill"}
-screen = {wide = 7, low = 3, high = 9, paint = "pane"}
+screen = {wide = 7, low = 3, high = 9}
 screen_door = {wide = 3.4, low = 2, high = 9.4, paint = "sill"}
 screen_pane = {wide = 1.4, low = 3, high = 9}
 lamps = {low = 2, apart = 6, front = "white", back = "red"}
@@ -99,7 +99,7 @@ screen_frame = {ends = "nose", paint = "dark"}
 screen.ends = "nose"
 screen_door = {ends = "nose", paint = "dark"}
 screen_pane.ends = "nose"
-screen_gangway = {ends = "tail", wide = 3.4, low = 2, high = 9.4, paint = "pane"}
+screen_gangway = {ends = "tail", wide = 3.4, low = 2, high = 9.4}
 
 [PMNV_TC-119-Snake_b]
 like = "PMNV_TC-119-Snake"
@@ -168,7 +168,7 @@ stripe_pale = {low = 4, high = 5}
 stripe_red = {low = 5, high = 7}
 stripe_gold = {low = 7, high = 8}
 stripe_pane = {low = 8, high = 13, paint = "glass"}
-ribs = {n = 8, from = -26.6, to = 8.6, wide = 1, low = 8, high = 13, paint = "post"}
+ribs = {n = 8, from = -26.6, to = 8.6, low = 8, high = 13, paint = "post"}
 stripe_sky = {low = 13}
 hood_sky = {}
 hood_roof = {share = 0.8}
@@ -189,7 +189,7 @@ from = -20
 to = 17
 wide = 10.9
 lift = 7.6
-paints = {side = [187, 0, 0], roof = [128, 128, 64], gold = [251, 183, 70], cream = [255, 255, 164], glass = "glass_blue", post = "glass_blue"}
+paints = {side = [187, 0, 0], roof = [128, 128, 64], gold = [251, 183, 70], cream = [255, 255, 164], glass = "glass_blue"}
 hangers = {at = [-13, 10], low = 9}
 
 [yoshi_wup1950.body]
@@ -209,7 +209,7 @@ screen = {wide = 5.6, low = 4.4, high = 8, post = "side"}
 like = "yoshi_wup1950"
 from = -18
 to = 18
-paints = {side = [140, 62, 2], gold = [100, 44, 6], post = "glass_blue"}
+paints = {side = [140, 62, 2], gold = [100, 44, 6]}
 
 [yoshi_wup1900.body]
 stripe_gold = {low = 0, high = 1}
@@ -267,7 +267,7 @@ paints = {side = [24, 91, 192], gold = [208, 253, 115]}
 like = "yoshi_wup196202"
 from = -2
 to = 14
-paints = {side = [50, 75, 250], light = [70, 142, 251], gold = [252, 206, 86], sill = [218, 158, 3], grey = [92, 95, 163], rim = [128, 128, 255], glass = "glass_blue"}
+paints = {side = [50, 75, 250], light = [70, 142, 251], gold = [252, 206, 86], sill = [218, 158, 3], grey = [92, 95, 163], rim = [128, 128, 255]}
 bellows = {from = -6, to = -2}
 bellows_front = {from = 14, to = 18}
 

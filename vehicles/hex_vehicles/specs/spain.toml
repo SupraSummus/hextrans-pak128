@@ -71,7 +71,7 @@ body.windows.to = 17
 body.hood = {from = -16, to = 19, at = false, wide = false, share = 0.7}
 body.pantograph = false
 body.screen.ends = "tail"
-body.screen_pane = {ends = "nose", wide = 8, low = 7.6, high = 11, paint = "pane"}
+body.screen_pane = {ends = "nose", wide = 8, low = 7.6, high = 11}
 body.lamps = {low = 5, apart = 7, front = "white"}
 
 [Renfe_447_Back]
@@ -90,7 +90,7 @@ chest = false
 body.nose = [3, 0.92, 0.9]
 body.stripe = {paint = "gold", low = 5, high = 10}
 body.doors = {at = [-5.4, 10.6], wide = 4.4, low = 1.4, high = 10, paint = "gold"}
-body.doors_post = {at = [-8.2, -2.6, 7.8, 13.4], wide = 1, low = 1.4, high = 10, paint = "wall"}
+body.doors_post = {at = [-8.2, -2.6, 7.8, 13.4], low = 1.4, high = 10, paint = "wall"}
 body.windows = {n = 11, from = -19, to = 23, wide = 2.4, low = 7, high = 10}
 body.vents = {at = [-5.6, 10.4], long = 2, wide = 1.6, high = 0.4, paint = "light"}
 body.screen = {ends = "tail", wide = 11, low = 1, high = 10, paint = "dark"}
@@ -103,7 +103,7 @@ like = "Renfe_438_Back"
 paints.arm = [168, 34, 34]
 body.vents = {at = [17], long = 8, wide = 6, high = 0.8, paint = "arm"}
 body.hood = {paint = "dark", from = -17, to = 16, share = 0.4}
-body.pantograph = {at = [17], long = 6, top = 18, paint = "arm"}
+body.pantograph = {at = [17], long = 6, top = 18}
 body.lamps = {front = "white", back = false}
 
 # --- The 6000 -----------------------------------------------------------------
@@ -113,10 +113,10 @@ like = "suburban"
 from = -19
 to = 26
 wide = 12
-paints = {wall = [110, 111, 90], roof = [119, 119, 119], blue = "blue 0", pane = "glass", post = [156, 158, 126], vent = [42, 42, 42], rubber = [92, 92, 90]}
+paints = {wall = [110, 111, 90], roof = [119, 119, 119], blue = "blue 0", post = [156, 158, 126], vent = [42, 42, 42], rubber = [92, 92, 90]}
 body.stripe = {paint = "blue", high = 4}
 body.windows = {n = 5, from = -17, to = 24, wide = 5, low = 6, high = 10, paint = "pane"}
-body.ribs = {n = 7, wide = 1, low = 4, high = 11, paint = "post"}
+body.ribs = {n = 7, low = 4, high = 11, paint = "post"}
 body.vents = {at = [23], long = 3, wide = 7, high = 1, paint = "vent"}
 body.screen = {wide = 8, low = 3, high = 9, paint = "rubber"}
 body.screen_door = {wide = 5, high = 8, paint = "dark"}
@@ -135,12 +135,12 @@ body.doors = {at = [-14.6, 19.6], wide = 5, low = 4, high = 10, paint = "pane"}
 like = "suburban"
 from = -24
 to = 22
-paints = {wall = [140, 139, 138], roof = [114, 114, 114], blue = "blue 0", rim = [190, 190, 190], pane = "glass"}
+paints = {wall = [140, 139, 138], roof = [114, 114, 114], blue = "blue 0", rim = [190, 190, 190]}
 bogies.at = [-16, 14]
 bogies.open = true
 chest = false
 body.stripe = {paint = "blue", low = 5, high = 7}
-body.windows = {n = 5, from = -16, to = 14, wide = 4.6, low = 8, high = 10, paint = "pane"}
+body.windows = {n = 5, from = -16, to = 14, wide = 4.6, low = 8, high = 10}
 body.doors = {at = [-19, 18.4], wide = 4, low = 3, high = 11, paint = "glass_dark"}
 body.screen = {wide = 8, high = 8.6, paint = "rim"}
 body.screen_door = {wide = 6, high = 7.4, paint = "glass_dark"}
@@ -201,7 +201,7 @@ body.stripe_low = {paint = "light", high = 4}
 [TalgoExpressRestaurant]
 like = "TalgoRegionalCar"
 body.stripe_low = {paint = "light", high = 4}
-body.windows = {at = [-6, -1, 11, 16], wide = 3, low = 6.4, high = 8.4}
+body.windows = {at = [-6, -1, 11, 16], wide = 3}
 body.vents = {at = [4], long = 14, wide = 6}
 
 # --- The Talgo of the 350 -----------------------------------------------------
@@ -279,17 +279,17 @@ screen.wide = 9
 [TMB_Class_100]
 like = "metro"
 wide = 10
-paints = {wall = [100, 90, 78], roof = [152, 146, 132], blue = "blue 1", dark_blue = "blue 0", vent = [78, 78, 70], brown = [78, 68, 58], pane = "glass"}
+paints = {wall = [100, 90, 78], roof = [152, 146, 132], blue = "blue 1", dark_blue = "blue 0", vent = [78, 78, 70], brown = [78, 68, 58]}
 bogies.high = 2
 body.high = 11
 body.stripe_low = {paint = "dark_blue", high = 3}
 body.stripe = {paint = "blue", low = 9}
 body.doors = {at = [-6, 12], wide = 5, low = 3, high = 9, paint = "brown"}
-body.windows = {n = 11, from = -17, to = 23.4, wide = 2.6, low = 6, high = 9, paint = "pane"}
+body.windows = {n = 11, from = -17, to = 23.4, wide = 2.6, low = 6, high = 9}
 body.vents = {n = 6, from = -15, to = 21, long = 4, wide = 1.6, high = 0.4, apart = 6, paint = "vent"}
 body.stripe_nose = {paint = "blue", from = 23.4, high = 6}
 body.stripe_tail = {paint = "blue", to = -17.4, high = 6}
-body.screen = {wide = 9, low = 6, high = 9, paint = "pane"}
+body.screen = {low = 6, high = 9}
 
 [TMB_Class_200B]
 like = "metro"
@@ -302,7 +302,7 @@ body.stripe_eaves = {paint = "dark_blue", low = 12.2}
 body.doors = {at = [-11, 4, 18], wide = 7, low = 3, high = 8, paint = "dark_blue"}
 body.windows = {n = 9, from = -16.4, to = 22.4, wide = 3.4, low = 8.6, high = 11.4}
 body.hood = {paint = "well", from = -15, to = 20, share = 0.45}
-body.screen = {wide = 9, low = 8, high = 11.4}
+body.screen = {low = 8, high = 11.4}
 
 [TMB_Class_200B_Car]
 like = "TMB_Class_200B"
@@ -325,7 +325,7 @@ like = "TMB_Class_300_Car"
 paints.arm = [44, 44, 44]
 body.vents = false
 body.hood = {share = 0.3, paint = "arm"}
-body.pantograph = {at = [-13, 18], long = 4, top = 16.6, paint = "arm"}
+body.pantograph = {at = [-13, 18], long = 4, top = 16.6}
 
 [TMB_Class_400_Car]
 like = "TMB_Class_200B"
@@ -348,7 +348,7 @@ body.windows = {n = 11, from = -18.4, to = 23.6, wide = 2.8, low = 7, high = 10}
 body.vents = {at = [-11], long = 11, wide = 7, high = 0.8, paint = "black"}
 body.vents_lamp = {at = [0, 5, 9], long = 1, wide = 1.4, high = 0.4, paint = "light"}
 body.pantograph = {at = [14], long = 4, top = 16, arm = 1, paint = "black"}
-body.screen = {wide = 9, low = 7, high = 10}
+body.screen = {low = 7, high = 10}
 
 [TMB_Class_500_Car]
 like = "metro"
@@ -365,19 +365,19 @@ body.screen_blue = {wide = 6, low = 3, high = 5}
 like = "TMB_Class_500_Car"
 paints.well = [6, 6, 6]
 body.hood_well = {from = -16, to = 22}
-body.pantograph = {at = [-12.4, 17.6], long = 4, top = 16.6, arm = 1, paint = "arm"}
+body.pantograph = {at = [-12.4, 17.6], long = 4, top = 16.6, arm = 1}
 
 [TMB_Class_2000_Car]
 like = "TMB_Class_500_Car"
 paints = {wall = [128, 128, 128], line = [194, 194, 194], blue = "blue 1"}
 body.doors = {at = [-16.6, 22], wide = 4, low = 8, high = 10}
-body.windows = {low = 7, wide = 3.1}
+body.windows = {low = 7}
 
 [TMB_Class_2000]
 like = "TMB_Class_2000_Car"
 paints.well = [6, 6, 6]
 body.hood_well = {from = -16, to = 22}
-body.pantograph = {at = [-12.4, 17.6], long = 4, top = 16.6, arm = 1, paint = "arm"}
+body.pantograph = {at = [-12.4, 17.6], long = 4, top = 16.6, arm = 1}
 
 [TMB_Class_6000_Car]
 like = "metro"
@@ -385,13 +385,13 @@ paints = {wall = [128, 128, 128], roof = "blue 4", eaves = "blue 3", well = [6, 
 body.stripe_eaves = {low = 11.4}
 body.windows = {n = 8, from = -17, to = 23.6, wide = 3.6, low = 6, high = 11.4}
 body.hood_well = {from = -16, to = 21, share = 0.55}
-body.screen = {wide = 9, low = 1, high = 10, paint = "rim"}
+body.screen = {low = 1, high = 10, paint = "rim"}
 body.screen_door = {wide = 6, high = 9}
 body.lamps = false
 
 [TMB_Class_6000_Powered_Car]
 like = "TMB_Class_6000_Car"
-body.pantograph = {at = [-12, 18.6], long = 4, top = 17, arm = 1, paint = "arm"}
+body.pantograph = {at = [-12, 18.6], long = 4, top = 17, arm = 1}
 
 [TMB_Class_6000]
 like = "TMB_Class_6000_Powered_Car"
@@ -400,7 +400,7 @@ body.nose = [3, 0.92, 0.92]
 body.stripe_nose = {paint = "blue", from = 22, high = 12}
 body.screen.ends = "tail"
 body.screen_door.ends = "tail"
-body.screen_pane = {ends = "nose", wide = 9, low = 5, high = 9.6, paint = "pane"}
+body.screen_pane = {ends = "nose", wide = 9, low = 5, high = 9.6}
 body.screen_sign = {ends = "nose", wide = 3, low = 10, high = 11}
 body.lamps = {low = 3, apart = 7, front = "white"}
 
