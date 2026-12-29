@@ -28,7 +28,7 @@ from tools.threed.render import engine_z_per_step
 from tools.threed.square_diff import tier_views
 from tools.threed.stonework import CONCRETE, RUBBLE, Stone
 from tools.threed.way import HEX_OPPOSITE_EDGE, edge_midpoint
-from tools.threed.way_bake import back_front, bake_tiers
+from tools.threed.way_bake import BACK_FRONT, bake_tiers
 
 ROOT = Path(__file__).resolve().parents[1]
 COPING_W = 0.03
@@ -92,4 +92,4 @@ square_views = partial(tier_views, TIERS, ROOT)
 
 
 if __name__ == "__main__":
-    bake_tiers(TIERS, ROOT, layers=back_front())
+    bake_tiers(TIERS, ROOT, layers=BACK_FRONT)

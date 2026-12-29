@@ -19,7 +19,7 @@ from tools.threed.square_diff import tier_views
 from tools.threed.stonework import (
     BLOCKS, BRICK, CONCRETE, DARK_CONCRETE, DARK_RUBBLE, GREY_CONCRETE, MESH,
     PALE_CONCRETE, RUBBLE, TRIM)
-from tools.threed.way_bake import bake_tiers
+from tools.threed.way_bake import BACK_FRONT, bake_tiers
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -132,4 +132,4 @@ square_views = partial(tier_views, TIERS, ROOT)
 
 
 if __name__ == "__main__":
-    bake_tiers(TIERS, ROOT, layers=vd.LAYERS)
+    bake_tiers(TIERS, ROOT, layers=BACK_FRONT, drop=vd.DROP)

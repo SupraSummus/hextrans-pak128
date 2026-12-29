@@ -51,11 +51,12 @@ LEGACY_CELLS = ((1, 5), (2, 5), (1, 7))
 
 
 def dat_cells(dat: Path, png_stem: str) -> dict[str, tuple[int, int, int]]:
-    """`Image[<ribi>]` → (row, col) in `<png_stem>.png` and how many
-    pixels lower the engine draws the cell, from the .dat."""
+    """`Image[<ribi>]`, or `FrontImage[<ribi>]` of a front atlas, → (row,
+    col) in `<png_stem>.png` and how many pixels lower the engine draws the
+    cell, from the .dat."""
     cells = {}
     for line in dat.read_text(errors="replace").splitlines():
-        line = line.strip()
+        line = line.strip().removeprefix("Front")
         if not line.startswith("Image[") or "=" not in line:
             continue
         key, val = line.split("=", 1)
@@ -81,22 +82,22 @@ def _network_ribis() -> dict[tuple[int, int], set[str]]:
     return ribis
 
 
-def render_network(atlases: list[Image.Image], cells: dict, geom: HexGeom,
+def render_network(atlases: list[tuple[Image.Image, dict]], geom: HexGeom,
                    ground: Image.Image) -> Image.Image:
-    """`atlases`: the back atlas, then the front one if any, laid out
-    alike; a tile's front cell is drawn over its back cell."""
+    """`atlases`: the back atlas, then the front one if any, each with its
+    `dat_cells`; a tile's front cell is drawn over its back cell."""
     tiles = {}
     for (q, r), ribi in _network_ribis().items():
         key = "_".join(d for d in DIRS if d in ribi)
-        if key in cells:
-            row, col, drop = cells[key]
-            box = (col * geom.w, row * geom.h,
-                   (col + 1) * geom.w, (row + 1) * geom.h)
-            both = atlases[0].crop(box)
-            for atlas in atlases[1:]:
-                both.alpha_composite(atlas.crop(box))
-            tiles[(q, r)] = [np.pad(np.asarray(both),
-                                    ((drop, 0), (0, 0), (0, 0)))]
+        at = [cells[key] for _, cells in atlases if key in cells]
+        if at:
+            both = Image.new("RGBA", (geom.w, geom.h + max(
+                drop for *_, drop in at)))
+            for (atlas, _), (row, col, drop) in zip(atlases, at):
+                both.alpha_composite(atlas.crop(
+                    (col * geom.w, row * geom.h,
+                     (col + 1) * geom.w, (row + 1) * geom.h)), (0, drop))
+            tiles[(q, r)] = [np.asarray(both)]
     return composite(tiles, ground)
 
 
@@ -117,12 +118,11 @@ def build_sheet(way_dir: Path, names: list[str]) -> Image.Image:
     rows = []
     for name in names:
         dat = way_dir / f"{name}.dat"
-        atlases = [Image.open(png).convert("RGBA")
+        atlases = [(Image.open(png).convert("RGBA"), dat_cells(dat, png.stem))
                    for png in (way_dir / f"{name}_hex.png",
                                way_dir / f"{name}_hex_front.png")
                    if png.exists()]
-        net = render_network(atlases, dat_cells(dat, f"{name}_hex"),
-                             geom, ground)
+        net = render_network(atlases, geom, ground)
         legacy = legacy_strip(dat.as_posix(), name)
         rows.append((name, legacy, net))
 

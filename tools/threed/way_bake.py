@@ -10,6 +10,8 @@ from functools import partial
 from itertools import product
 from pathlib import Path
 
+import numpy as np
+
 from . import jobs, way_topology as wt
 from .bespoke import bake_atlas
 from .building_kit import rewrite_images
@@ -25,39 +27,93 @@ WINTER = "_winter"        # in the names of the atlases under snow
 @dataclass(frozen=True)
 class Layer:
     """One set of a way's atlases: the `Model` layer it shows (None for
-    all quads at once), the prefix of its `.dat` keys, the suffix of its
-    files, and how many pixels lower the engine draws it, which gives
-    the cell room for what stands under the way (`camera`)."""
+    all quads at once), the prefix of its `.dat` keys and the suffix of
+    its files."""
     name: str | None = None
     key: str = ""
     suffix: str = ""
-    drop: int = 0
 
 
-def back_front(back: int = 0, front: int = 0) -> tuple[Layer, Layer]:
-    """The layers of a way with parts drawn over the vehicles, each with
-    its `drop`; they differ where the way is taller than one cell."""
-    return Layer("back", drop=back), Layer("front", "Front", "_front", front)
+# Of a way with parts drawn over the vehicles.
+BACK_FRONT = Layer("back"), Layer("front", "Front", "_front")
 
 
-def camera(drop: int, ambient: float, slope=None) -> HexCamera:
-    """The hex camera of a cell the engine draws `drop` pixels lower."""
-    return HexCamera(anchor_y=HexGeom().mid_y - drop, ambient=ambient,
-                     slope=slope)
+# --- What is higher than a cell -----------------------------------------------
+
+def _rows(image: np.ndarray) -> np.ndarray:
+    return np.flatnonzero(image[..., 3].any(axis=1))
 
 
-def _render(cs: wt.CrossSection, layers, winter: bool, lay,
+def _fits(image: np.ndarray) -> bool:
+    rows = _rows(image)
+    return not len(rows) or np.ptp(rows) < HexGeom().h
+
+
+def shared(under: int, *layers: np.ndarray) -> tuple[np.ndarray, ...]:
+    """The `layers` of a tile, back and front, so that each fits in a cell.
+    If one is too high, the front takes the lowest rows of the back, where
+    they are rows from `under` on: these show no more of the way than its
+    piers, which hide no vehicle.  If they are not, or the front has no
+    room for them, it takes the top rows of both, and the back the lowest:
+    a vehicle is under the one and beside the other."""
+    if all(map(_fits, layers)):
+        return layers
+    h = HexGeom().h
+    back, front = (image.copy() for image in layers)
+    whole = np.where(front[..., 3:] > 0, front, back)
+    foot = _rows(back)[0] + h
+    front[foot:] = whole[foot:]
+    if foot >= under and _fits(front):
+        back[foot:] = 0
+        return back, front
+    rows = _rows(whole)
+    top, foot = rows[-1] + 1 - h, rows[0] + h
+    front[:top], back[:top] = whole[:top], 0
+    back[foot:], front[foot:] = whole[foot:], 0
+    return back, front
+
+
+def fitted(image: np.ndarray, top: int) -> tuple[np.ndarray, int]:
+    """The cell of `image` from the row `top` on, or as much further down
+    or up as what it shows needs, and how much lower that is."""
+    h, rows = HexGeom().h, _rows(image)
+    at = min(max(top, rows[-1] + 1 - h), rows[0]) if len(rows) else top
+    cell = image[at:at + h]
+    if len(_rows(cell)) < len(rows):
+        raise ValueError("higher than a cell")
+    return cell, int(at - top)
+
+
+def lower(drop: int) -> str:
+    """What a `.dat` adds to a cell the engine draws `drop` px lower."""
+    return f",0,{drop}" if drop else ""
+
+
+# --- The images ---------------------------------------------------------------
+
+ABOVE = 64      # rows drawn over the cell of a way, more than any needs
+
+
+def _render(cs: wt.CrossSection, layers, winter: bool, drop: int, lay,
             slope=None) -> dict:
-    """The images by `(under snow, layer)` of the way that `lay` lays,
-    also under snow with `winter`."""
+    """The cells by `(under snow, layer)` of the way that `lay` lays, also
+    under snow with `winter`, and how many pixels lower the engine draws
+    each: `drop`, or less if the way is too high for that."""
+    camera = HexCamera(anchor_y=HexGeom().mid_y - drop, ambient=cs.ambient,
+                       slope=slope, above=ABOVE)
     models = {False: Model()}
     lay(cs, models[False])
     if winter:
         models[True] = snowed(models[False],
                               face_shade((0.0, 0.0, 1.0), cs.ambient))
-    return {(snow, layer): render(m, camera(layer.drop, cs.ambient, slope),
-                                  layer.name)
-            for snow, m in models.items() for layer in layers}
+    cells = {}
+    for snow, m in models.items():
+        images = shared(ABOVE + HexGeom().h - drop, *(
+            render(m, camera, layer.name) for layer in layers))
+        for layer, image in zip(layers, images):
+            cell, lower = fitted(image, ABOVE)
+            cells[snow, layer] = cell, drop + lower
+    return cells
 
 
 def flat(edges):
@@ -66,7 +122,7 @@ def flat(edges):
 
 
 def render_flat(cs: wt.CrossSection, edges):
-    return _render(cs, [Layer()], False, flat(edges))[False, Layer()]
+    return _render(cs, [Layer()], False, 0, flat(edges))[False, Layer()][0]
 
 
 def slope_cells(has_double_slopes: bool) -> dict[str, list]:
@@ -94,7 +150,7 @@ def bake_way_atlases(cs: wt.CrossSection, *, out_dir: Path, name: str,
                      has_double_slopes: bool = False,
                      lone: bool = False, slopes: bool = True,
                      layers: tuple[Layer, ...] = (Layer(),),
-                     winter: bool = False,
+                     drop: int = 0, winter: bool = False,
                      season: int | None = 0) -> list[str]:
     """Bake the hex atlases for one way asset and return the `.dat`
     lines that key their cells.
@@ -116,7 +172,9 @@ def bake_way_atlases(cs: wt.CrossSection, *, out_dir: Path, name: str,
     and with `winter` one under snow (`snow.snowed`),
     `<name>_hex_winter<suffix>*`.  An atlas of a further layer with
     nothing drawn on it is left out, and so are its keys; the first
-    layer is kept whole, as the engine wants an `Image[-]`.
+    layer is kept whole, as the engine wants an `Image[-]`.  The engine
+    draws the cells `drop` pixels lower, which gives them room for what
+    stands under the way.
 
     The keys are of `season`; a way object has none, `None`.
     """
@@ -126,38 +184,40 @@ def bake_way_atlases(cs: wt.CrossSection, *, out_dir: Path, name: str,
     if slopes:
         sheets += [(suffix, 6, cells) for suffix, cells
                    in slope_cells(has_double_slopes).items()]
-    drawn = {suffix: [_render(cs, layers, winter, *cell) for _, *cell in cells]
+    drawn = {suffix: [_render(cs, layers, winter, drop, *cell)
+                      for _, *cell in cells]
              for suffix, _, cells in sheets}
     lines = []
     for snow, layer, (suffix, cols, cells) in product(
             (False, True)[:1 + winter], layers, sheets):
         stem = f"{name}_hex{WINTER * snow}{layer.suffix}{suffix}"
         out_png = out_dir / f"{stem}.png"
-        images = [cell[snow, layer] for cell in drawn[suffix]]
+        images, drops = zip(*(cell[snow, layer] for cell in drawn[suffix]))
         if layer != layers[0] and not any(im[..., 3].any() for im in images):
             out_png.unlink(missing_ok=True)
             continue
         refs = bake_atlas(out_png, images, cols)
         k = "" if season is None else f"[{season + snow}]"
-        at = f",0,{layer.drop}" if layer.drop else ""
-        lines += [f"{layer.key}{key}{k}={ref}{at}"
-                  for (keys, *_), ref in zip(cells, refs) for key in keys]
+        lines += [f"{layer.key}{key}{k}={ref}{lower(at)}"
+                  for (keys, *_), ref, at in zip(cells, refs, drops)
+                  for key in keys]
     return lines
 
 
-def _bake_tier(dat: Path, cs: wt.CrossSection, layers, winter: bool) -> None:
+def _bake_tier(dat: Path, cs: wt.CrossSection, layers, drop: int,
+               winter: bool) -> None:
     double = re.search(r"^has_double_slopes=1",
                        dat.read_text(errors="replace"), re.M) is not None
     rewrite_images(dat, {dat.stem: bake_way_atlases(
         cs, out_dir=dat.parent, name=dat.stem, lone=True,
-        has_double_slopes=double, winter=winter, layers=layers)})
+        has_double_slopes=double, winter=winter, layers=layers, drop=drop)})
 
 
 def bake_tiers(tiers: dict[str, wt.CrossSection], root: Path, *,
-               layers: tuple[Layer, ...] = (Layer(),),
+               layers: tuple[Layer, ...] = (Layer(),), drop: int = 0,
                winter: bool = True) -> None:
     """Bake each of `tiers`, by the stem of its `.dat` in `root`, where the
     object has that name in any case, and key its cells there.  It has the
     double ramps if the `.dat` says so."""
-    jobs.each(_bake_tier, [(root / f"{name}.dat", cs, layers, winter)
+    jobs.each(_bake_tier, [(root / f"{name}.dat", cs, layers, drop, winter)
                            for name, cs in tiers.items()])

@@ -18,8 +18,6 @@ from dataclasses import dataclass, replace
 from functools import cache, partial
 from pathlib import Path
 
-import numpy as np
-
 from . import jobs, viaduct as vd
 from .bespoke import bake_atlas
 from .building_kit import AMBIENT, rewrite_images
@@ -30,7 +28,7 @@ from .snow import snowed
 from .square_diff import View
 from .stonework import BLOCKS, Stone
 from .way import HEX_OPPOSITE_EDGE
-from .way_bake import WINTER
+from .way_bake import WINTER, fitted, lower, shared
 from .way_topology import StraightPath, slope_face
 
 # --- Tiles --------------------------------------------------------------------
@@ -147,47 +145,13 @@ def _tile(bridge: Bridge, edges, kind: str, winter: bool) -> Model:
 # for what stands on lower ground.
 _ROOM = 32
 _CAMERA = HexCamera(ambient=AMBIENT, anchor_y=HexGeom().mid_y - _ROOM, levels=2)
+_TOP = HexGeom().w - _ROOM      # the first row of the cell
 
 
 def _camera(edges, kind: str) -> HexCamera:
     low, high = TILES[kind][0]
     return replace(_CAMERA, slope=slope_face(edges[0], high - low)
                    if high > low else None)
-
-
-def _rows(image: np.ndarray) -> np.ndarray:
-    return np.flatnonzero(image[..., 3].any(axis=1))
-
-
-def _shared(back: np.ndarray, front: np.ndarray):
-    """The two layers of a tile, so that each fits in a cell.  If one is
-    too high, the front takes the top rows of both and the back the lowest:
-    a vehicle is under the one and beside the other."""
-    h, rows = HexGeom().h, _rows(back | front)
-    if all(np.ptp(r) < h for r in map(_rows, (back, front)) if len(r)):
-        return back, front
-    whole = np.where(front[..., 3:] > 0, front, back)
-    back, front = back.copy(), front.copy()
-    top, foot = rows[-1] + 1 - h, rows[0] + h
-    front[:top], back[:top] = whole[:top], 0
-    back[foot:], front[foot:] = whole[foot:], 0
-    return back, front
-
-
-def _cell(image: np.ndarray) -> tuple[np.ndarray, int]:
-    """The cell of `image`, a render through `_camera`, moved down as far
-    as what it shows reaches under the tile, or up as far as it is too
-    high for the cell, and by how much."""
-    h = HexGeom().h
-    rows = _rows(image)
-    if not len(rows):
-        return image[-h:], 0
-    top = len(image) - _ROOM - h
-    drop = max(0, rows[-1] + 1 - h - top) or min(0, rows[0] - top)
-    cell = image[top + drop:][:h]
-    assert cell[..., 3].any(axis=1).sum() == len(rows), \
-        "higher than a cell"
-    return cell, drop
 
 
 COLUMNS = 9     # of the atlas
@@ -218,15 +182,15 @@ def _bake(dat: Path, bridge: Bridge, winter: bool) -> None:
         def layers(edges, kind):
             tile, camera = _tile(bridge, edges, kind, season == 1), \
                 _camera(edges, kind)
-            return dict(zip(LAYERS, _shared(
-                *(render(tile, camera, layer) for layer in LAYERS))))
+            return dict(zip(LAYERS, shared(_TOP + HexGeom().h, *(
+                render(tile, camera, layer) for layer in LAYERS))))
 
         entries = hex_entries(bridge)
-        cells, drops = zip(*(_cell(layers(edges, kind)[layer])
+        cells, drops = zip(*(fitted(layers(edges, kind)[layer], _TOP)
                              for _, kind, edges, layer in entries))
         refs = bake_atlas(dat.with_name(f"{bridge.name}_hex{suffix}.png"),
                           cells, COLUMNS)
-        lines += [f"{key}[{season}]={ref}" + (f",0,{drop}" if drop else "")
+        lines += [f"{key}[{season}]={ref}{lower(drop)}"
                   for (key, *_), ref, drop in zip(entries, refs, drops)]
     rewrite_images(dat, {bridge.name: lines})
 
