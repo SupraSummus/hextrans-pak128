@@ -29,13 +29,13 @@ import numpy as np
 
 from tools.threed import jobs, way_topology as wt
 from tools.threed.building_kit import AMBIENT, rewrite_images
+from tools.threed.deck import Plan, Straight, beam
 from tools.threed.frame import Frame
 from tools.threed.old_sheets import REPO
 from tools.threed.render import Model
 from tools.threed.solids import add_block, add_post
 from tools.threed.special_colours import OWNER
 from tools.threed.square_diff import straights
-from tools.threed.viaduct import Plan, Straight, beam
 from tools.threed.way import edge_frame
 from tools.threed.way_bake import Layer, bake_way_atlases
 from tools.threed.way_surface import APOTHEM

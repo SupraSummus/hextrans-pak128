@@ -8,10 +8,11 @@ import math
 from tools.threed.building_kit import wall_quad
 from tools.threed.drawn import area, band, drawn
 from tools.threed.laid import fieldstone
-from tools.threed.props import along, rect, ring_solid, shade, turned_frame
+from tools.threed.props import along, rect, ring_solid, turned_frame
 from tools.threed.render import Model
 from tools.threed.shaders import speckle_shader
 from tools.threed.solids import add_block, add_face, add_post
+from tools.threed.special_colours import shade
 from tools.threed.textures import render_coat, weathered, windows, yard
 
 DIMS = (3, 3)

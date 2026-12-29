@@ -13,9 +13,7 @@ from tools.threed.plot import (
     COBBLE, CORNERS, DARK_STONE, GOLD, PLOT, RED, WHITE, arches, bed_square,
     cobbled, lathe, loft, on_wall, paved, polished, pyramid, railing, rod,
     slab, spire, viewer)
-from tools.threed.props import (
-    along, fir, hedge, leafy, shade,
-    shrub)
+from tools.threed.props import along, fir, hedge, leafy, shrub
 from tools.threed.shaders import everywhere, speckle_shader
 from tools.threed.sights import arch_curve, archway, cross
 from tools.threed.snow import Swept, kept_clear, patched
@@ -23,8 +21,7 @@ from tools.threed.solids import (
     Frame, add_block, add_face, add_frustum, add_post, add_prism, add_spheroid,
     limb)
 from tools.threed.special_colours import (
-    LAMP_GREEN, LAMP_RED, LAMP_WHITE, LAMP_YELLOW, WINDOW,
-    WINDOW_GREY)
+    LAMP_GREEN, LAMP_RED, LAMP_WHITE, LAMP_YELLOW, WINDOW, WINDOW_GREY, shade)
 from tools.threed.textures import (
     flowers, render_coat, sheeting, trail, windows, yard)
 from tools.threed.trees import poplar, tree

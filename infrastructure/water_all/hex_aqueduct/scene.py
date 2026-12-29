@@ -14,15 +14,17 @@ import numpy as np
 
 from infrastructure.water_all.hex_canals.scene import CANAL_030, CanalSurface
 from tools.threed import bridge as br
-from tools.threed import viaduct as vd
 from tools.threed import way_surface as ws
+from tools.threed.deck import STEP
 from tools.threed.frame import Frame
 from tools.threed.laid import ashlar
+from tools.threed.piers import Arcade
 from tools.threed.render import LIT, dot
 from tools.threed.shaders import everywhere
 from tools.threed.solids import add_block, add_face, add_post, add_roof
 from tools.threed.special_colours import LAMP_YELLOW, OWNER
 from tools.threed.stonework import Stone
+from tools.threed.viaduct import Viaduct
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -31,7 +33,7 @@ COPING = (190, 170, 144)
 GRAVEL, DARK = (148, 156, 134), (52, 44, 40)
 RAIL, BAR = OWNER[5], OWNER[7]
 SLATE, DOOR, PANE = (150, 148, 150), OWNER[2], (92, 108, 116)
-FRAME, STEP = (74, 42, 40), (176, 174, 172)
+FRAME, TREAD = (74, 42, 40), (176, 174, 172)
 BUSH, POLE, GLOW = (104, 80, 66), (190, 190, 190), LAMP_YELLOW
 WATER = ws.WATER
 WHITE, BLACK = (236, 236, 232), (36, 36, 40)
@@ -173,12 +175,12 @@ class Lock:
     def _stair(box, mid, low, w):
         """The doorway in the near wall, with the foot of the stair."""
         box(mid - 0.095, mid + 0.095, w, w + 0.001, low,
-            vd.STEP + low - 0.03, FRAME)
+            STEP + low - 0.03, FRAME)
         box(mid - 0.08, mid + 0.08, w, w + 0.002, low,
-            vd.STEP + low - 0.045, DARK)
+            STEP + low - 0.045, DARK)
         for k in range(4):
             box(mid - 0.08, mid + 0.02 + 0.015 * k, w, w + 0.003,
-                low + 0.012 + 0.03 * k, low + 0.026 + 0.03 * k, STEP)
+                low + 0.012 + 0.03 * k, low + 0.026 + 0.03 * k, TREAD)
 
     @staticmethod
     def _house(model, axis, near, along, side):
@@ -203,14 +205,14 @@ class Lock:
         block(0.01, 0.07, d, d + 0.003, 0.05, 0.09, PANE)
 
 
-_ARCADE = vd.Arcade(STONE, pier=0.17)
-_ARCHES = br.arches("water_bridge", vd.Viaduct(
+_ARCADE = Arcade(STONE, pier=0.17)
+_ARCHES = br.arches("water_bridge", Viaduct(
     CanalSurface(replace(CANAL_030, wall=STONE, outer_w=HALF_W, coping=COPING)),
     HALF_W, (_ARCADE,)))
 WATER_BRIDGE = replace(
     _ARCHES, start=_ARCHES.start.plus(MooringPosts()), high=None,
     # A high one is arches on arches.
-    pillar=(_ARCADE,), ramp=vd.Viaduct(None, HALF_W, (Lock(),)))
+    pillar=(_ARCADE,), ramp=Viaduct(None, HALF_W, (Lock(),)))
 
 square_views = partial(br.square_views, (WATER_BRIDGE,), ROOT, "Canals.dat")
 

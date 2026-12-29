@@ -17,12 +17,12 @@ import numpy as np
 
 from tools.threed.building_kit import ground
 from tools.threed.laid import blocks, slabs, smooth
-from tools.threed.props import along, rect, ring_solid, shade, turned_frame
+from tools.threed.props import along, rect, ring_solid, turned_frame
 from tools.threed.render import Model, hash_noise01
 from tools.threed.shaders import everywhere
 from tools.threed.sites import Site, main
 from tools.threed.solids import add_beam, add_block, add_face, add_solid, limb
-from tools.threed.special_colours import GREYS, LAMP_YELLOW
+from tools.threed.special_colours import GREYS, LAMP_YELLOW, shade
 from tools.threed.textures import curtain, yard
 
 AIRPORT_DIR = Path(__file__).resolve().parent.parent

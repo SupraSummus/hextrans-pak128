@@ -3,8 +3,9 @@ stilts with a balcony before it."""
 from __future__ import annotations
 
 from tools.threed.plot import guard, on_wall
-from tools.threed.props import along, lifted, shade, vaulted
+from tools.threed.props import along, lifted, vaulted
 from tools.threed.solids import Frame, add_block, add_post, limb
+from tools.threed.special_colours import shade
 from tools.threed.textures import seams, sheeting
 
 from .quay import IRON, Shore, quay

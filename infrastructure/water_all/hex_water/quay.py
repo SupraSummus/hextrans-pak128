@@ -18,11 +18,11 @@ from tools.threed.laid import masonry
 from tools.threed.lattice import band, lattice
 from tools.threed.plot import (
     APOTHEM, HEX_RING, PLOT, SQUARE_RING, edges, guard, shrunk)
-from tools.threed.props import lifted, shade
+from tools.threed.props import lifted
 from tools.threed.render import LIT, engine_z_per_step
 from tools.threed.solids import (
     Frame, add_block, add_face, add_frustum, add_post, limb)
-from tools.threed.special_colours import LAMP_YELLOW
+from tools.threed.special_colours import LAMP_YELLOW, shade
 from tools.threed.textures import yard
 
 LAMP = LAMP_YELLOW

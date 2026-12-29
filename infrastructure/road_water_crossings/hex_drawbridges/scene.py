@@ -25,11 +25,11 @@ import numpy as np
 from infrastructure.rail_tracks.rail_params import (
     RAIL_180, RailCrossSection)
 from infrastructure.roads.road_params import ROAD_070, RoadSurface
-from tools.threed import viaduct as vd
 from tools.threed import way_surface as ws
 from tools.threed import way_topology as wt
 from tools.threed.building_kit import AMBIENT
 from tools.threed.crossing import bake
+from tools.threed.deck import beam
 from tools.threed.old_sheets import REPO
 from tools.threed.render import LIT, HexCamera, Model
 from tools.threed.shaders import everywhere
@@ -118,7 +118,7 @@ class RoadBridge(Drawbridge):
             # On the side of the traffic that comes from this end.
             a, b = (way.world(end * (half + 0.06), end * p, -0.012)
                     for p in (0.05, 0.3))
-            vd.beam(m, a, b, 0.016, LINE, "back")
+            beam(m, a, b, 0.016, LINE, "back")
             signal(m, *feet[end, end], lifted)
 
 
@@ -161,7 +161,7 @@ def centreline(way: Frame, half: float) -> wt.StraightPath:
 
 def bar(m: Model, fr: Frame, a, b, thick: float, layer: str) -> None:
     """Steel between two points `(s, p, z)`."""
-    vd.beam(m, fr.world(*a), fr.world(*b), thick, STEEL, layer)
+    beam(m, fr.world(*a), fr.world(*b), thick, STEEL, layer)
 
 
 def truss(m: Model, fr: Frame, p: float, ss, z: float, layer: str) -> None:

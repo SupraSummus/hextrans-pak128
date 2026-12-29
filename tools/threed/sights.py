@@ -9,10 +9,11 @@ import math
 from .building_kit import wall_quad
 from .laid import bricks
 from .panes import pane
-from .props import along, pitched, ring_solid, shade, walls_of
+from .props import along, pitched, ring_solid, walls_of
 from .shaders import speckle_shader
 from .solids import (
     Frame, add_block, add_face, add_frustum, add_post, limb, ngon)
+from .special_colours import shade
 from .textures import render_coat
 
 GOLD = (222, 186, 70)

@@ -7,13 +7,13 @@ import math
 from tools.threed.building_kit import ground, wall_quad
 from tools.threed.laid import fieldstone
 from tools.threed.plot import gabled, lathe, on_wall
-from tools.threed.props import along, fir, plot_of, shade
+from tools.threed.props import along, fir, plot_of
 from tools.threed.render import Model
 from tools.threed.sights import arch_door, crenels, ring_crenels
 from tools.threed.solids import (
     add_block, add_face, add_frustum, add_post, add_prism, add_roof,
     add_spheroid, limb, ngon)
-from tools.threed.special_colours import LAMP_WHITE
+from tools.threed.special_colours import LAMP_WHITE, shade
 from tools.threed.textures import render_coat, stripes, yard
 from tools.threed.trees import BROAD, MOUND, tree
 

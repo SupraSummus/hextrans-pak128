@@ -9,12 +9,13 @@ from __future__ import annotations
 from tools.threed.building_kit import ground
 from tools.threed.laid import boards, bricks, gravel, slates, slope, stones
 from tools.threed.plot import COBBLE, on_wall, sashes, wall_sign
-from tools.threed.props import along, person, pitched, plot_of, shade
+from tools.threed.props import along, person, pitched, plot_of
 from tools.threed.render import Model
 from tools.threed.sights import parasol
 from tools.threed.solids import (
     add_block, add_face, add_frustum, add_post, add_solid, limb)
-from tools.threed.special_colours import LAMP_RED, LAMP_WHITE, WINDOW_LILAC
+from tools.threed.special_colours import (
+    LAMP_RED, LAMP_WHITE, WINDOW_LILAC, shade)
 from tools.threed.textures import flowers, stripes, timbered, yard
 from tools.threed.trees import forked, tree
 

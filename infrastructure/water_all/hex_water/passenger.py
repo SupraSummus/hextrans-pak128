@@ -4,8 +4,9 @@ from __future__ import annotations
 
 from tools.threed.laid import slates
 from tools.threed.plot import on_wall, sashes
-from tools.threed.props import along, lifted, shade, vaulted
+from tools.threed.props import along, lifted, vaulted
 from tools.threed.solids import Frame, add_block
+from tools.threed.special_colours import shade
 from tools.threed.textures import render_coat, sheeting, tin
 
 from .quay import IRON, Shore, quay

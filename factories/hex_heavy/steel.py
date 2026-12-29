@@ -16,13 +16,13 @@ from tools.threed.panes import SomeLit, pane
 from tools.threed.plot import (
     box, gabled, ladder, lathe, on_wall, plate, railing, rod)
 from tools.threed.props import (
-    along, lifted, old_pine, pile, rect, shade, shrub, street_lamp,
-    turned_frame, wheels)
+    along, lifted, old_pine, pile, rect, shrub, street_lamp, turned_frame,
+    wheels)
 from tools.threed.render import LIT, Model
 from tools.threed.shaders import everywhere
 from tools.threed.solids import (
     add_block, add_face, add_frustum, add_post, add_solid, add_spheroid, limb)
-from tools.threed.special_colours import LAMP_RED, WINDOW_LILAC
+from tools.threed.special_colours import LAMP_RED, WINDOW_LILAC, shade
 from tools.threed.textures import coal, mesh, sheeting, weathered, yard
 
 DIMS = (4, 4)

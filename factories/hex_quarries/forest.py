@@ -16,12 +16,12 @@ from tools.threed.building_kit import ground
 from tools.threed.factory_kit import log
 from tools.threed.outline import distance
 from tools.threed.plot import on_wall, sashes
-from tools.threed.props import (
-    along, fir, shade, tin_shed, tractor, turned_frame)
+from tools.threed.props import along, fir, tin_shed, tractor, turned_frame
 from tools.threed.render import Model
 from tools.threed.shaders import pixel_noise
 from tools.threed.snow import SNOW
 from tools.threed.solids import add_frustum
+from tools.threed.special_colours import shade
 from tools.threed.textures import cloud, lay
 
 

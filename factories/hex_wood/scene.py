@@ -22,15 +22,15 @@ from tools.threed.laid import blocks, boards, bricks, gravel, shingles
 from tools.threed.plot import (
     gabled, gateway, lathe, on_wall, pipe, sashes, wall_sign)
 from tools.threed.props import (
-    along, fir, forklift, hedge, pile, plot_of, rect, shade,
-    street_lamp, truck, walls_of)
+    along, fir, forklift, hedge, pile, plot_of, rect, street_lamp, truck,
+    walls_of)
 from tools.threed.render import METAL, Model
 from tools.threed.shaders import speckle_shader
 from tools.threed.sites import Site, main
 from tools.threed.solids import (
     add_block, add_face, add_frustum, add_post, add_prism, add_roof, add_solid,
     limb)
-from tools.threed.special_colours import OWNER, WINDOW, WINDOW_LILAC
+from tools.threed.special_colours import OWNER, WINDOW, WINDOW_LILAC, shade
 from tools.threed.textures import (
     gravelled, mesh, seams, sheeting, streaked, stripes, weathered,
     yard)

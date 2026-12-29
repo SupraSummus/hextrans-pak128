@@ -15,11 +15,11 @@ from tools.threed.building_kit import wall_quad
 from tools.threed.laid import bricks, fieldstone, gable_wall, slates
 from tools.threed.panes import SomeLit, pane
 from tools.threed.plot import CORNERS, arches, guard, lathe, on_wall
-from tools.threed.props import along, plot_of, shade
+from tools.threed.props import along, plot_of
 from tools.threed.sights import arch_curve, archway
 from tools.threed.solids import (
     Frame, add_block, add_face, add_frustum, add_post, add_solid, limb)
-from tools.threed.special_colours import WINDOW_GREY
+from tools.threed.special_colours import WINDOW_GREY, shade
 from tools.threed.textures import cloud, render_coat
 
 DIMS = (2, 2)

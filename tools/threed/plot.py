@@ -22,13 +22,13 @@ from .building_kit import APRON, apron, ground, wall_quad
 from .frame import PLOT
 from .laid import stones
 from .panes import pane
-from .props import (
-    along, pitched, rect, ring_solid, shade, text_width, wheel)
+from .props import along, pitched, rect, ring_solid, text_width, wheel
 from .render import HEX_SUN_DIR, METAL, unit
 from .shaders import everywhere, pixel_noise, speckle_shader
 from .sights import arch_door
 from .solids import (
     Frame, add_block, add_face, add_frustum, add_prism, add_solid, limb, ngon)
+from .special_colours import shade
 from .textures import flowers, lettering, mesh, render_coat, seams, yard
 
 COBBLE = (128, 135, 118)

@@ -14,13 +14,13 @@ from tools.threed.factory_kit import SOOT, STEEL
 from tools.threed.laid import PX, bricks
 from tools.threed.plot import aerial, lathe
 from tools.threed.props import (
-    along, bench, fir, hedge, lying_tank, pile, shade, street_lamp, truck,
-    walls_of, wheels)
+    along, bench, fir, hedge, lying_tank, pile, street_lamp, truck, walls_of,
+    wheels)
 from tools.threed.render import METAL, Model
 from tools.threed.shaders import everywhere, speckle_shader
 from tools.threed.solids import (
     add_block, add_frustum, add_post, add_spheroid, limb, ngon)
-from tools.threed.special_colours import LAMP_WHITE, OWNER, WINDOW
+from tools.threed.special_colours import LAMP_WHITE, OWNER, WINDOW, shade
 from tools.threed.textures import render_coat, stripes, yard
 
 STONE = (184, 178, 146)

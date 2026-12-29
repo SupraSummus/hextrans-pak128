@@ -9,12 +9,12 @@ import numpy as np
 
 from tools.threed.building_kit import ground
 from tools.threed.plot import gabled, lathe, on_wall, plate
-from tools.threed.props import (
-    along, lying_tank, rect, shade, terrain, turned_frame)
+from tools.threed.props import along, lying_tank, rect, terrain, turned_frame
 from tools.threed.render import Model
 from tools.threed.shaders import everywhere
 from tools.threed.solids import (
     add_block, add_post, add_solid, add_spheroid, limb)
+from tools.threed.special_colours import shade
 from tools.threed.textures import cloud, render_coat, sheeting, weathered, yard
 
 DIMS = (1, 2)

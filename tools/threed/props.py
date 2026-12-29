@@ -22,8 +22,7 @@ from .snow import kept_clear, patched
 from .solids import (
     Frame, add_block, add_face, add_frustum, add_solid, add_spheroid, limb,
     ngon)
-from .special_colours import (
-    LAMP_WHITE, LAMP_YELLOW, OWNER, SECOND, lit)
+from .special_colours import LAMP_WHITE, LAMP_YELLOW, shade
 from .textures import (
     clipped, cloud, sheeting, tin, weathered)
 from .trees import MOUND, SKIRTS, tree
@@ -34,13 +33,6 @@ TYRE = (34, 34, 36)
 PANE = (66, 84, 106)
 CAR_PANE = (62, 92, 100)
 WINDSCREEN = (206, 232, 236)
-
-
-def shade(colour, k):
-    """`colour` times `k`; one of the owner's stays the owner's."""
-    if tuple(colour) in OWNER + SECOND:
-        return lit(colour, k)
-    return tuple(int(c * k) for c in colour)
 
 
 # --- Plots --------------------------------------------------------------------

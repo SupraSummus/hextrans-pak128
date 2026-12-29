@@ -11,12 +11,12 @@ from tools.threed.laid import bricks, gravel
 from tools.threed.panes import SomeLit
 from tools.threed.plot import aerial, gabled, lathe, on_wall, pipe, wall_sign
 from tools.threed.props import (
-    along, lying_tank, motorcar, plot_of, ring_solid, shade, street_lamp)
+    along, lying_tank, motorcar, plot_of, ring_solid, street_lamp)
 from tools.threed.render import GLASS, LIT, Model, unit
 from tools.threed.shaders import everywhere
 from tools.threed.solids import (
     add_beam, add_block, add_face, add_prism, add_spheroid, limb)
-from tools.threed.special_colours import LAMP_RED
+from tools.threed.special_colours import LAMP_RED, shade
 from tools.threed.textures import cloud, render_coat, seams, sheeting
 
 COPPER = (236, 178, 146)

@@ -5,9 +5,10 @@ in those with the water on the E and the W."""
 from __future__ import annotations
 
 from tools.threed.plot import on_wall
-from tools.threed.props import container, lifted, shade, vaulted
+from tools.threed.props import container, lifted, vaulted
 from tools.threed.render import LIT
 from tools.threed.solids import Frame, add_block, add_post, limb
+from tools.threed.special_colours import shade
 from tools.threed.textures import seams, sheeting
 
 from .quay import LAMP, Shore, lamp, quay, slewing_crane

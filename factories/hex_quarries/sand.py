@@ -15,12 +15,11 @@ from tools.threed.laid import gravel
 from tools.threed.outline import depth
 from tools.threed.plot import gateway, on_wall, sashes, wall_sign
 from tools.threed.props import (
-    along, person, pitched, rect, ring_solid, shade, turned_frame, vaulted,
-    wheel)
+    along, person, pitched, rect, ring_solid, turned_frame, vaulted, wheel)
 from tools.threed.render import GLASS, Model
 from tools.threed.shaders import pixel_noise
 from tools.threed.solids import add_block, add_face, add_frustum, limb
-from tools.threed.special_colours import LAMP_WHITE, WINDOW
+from tools.threed.special_colours import LAMP_WHITE, WINDOW, shade
 from tools.threed.textures import cloud, lay, mesh, sheeting
 
 from .ground import blotches, land, place, smooth

@@ -9,7 +9,7 @@ import numpy as np
 from tools.threed.plot import (
     COBBLE, CORNERS, LAWN, PLOT, RED, WHITE, lathe, on_wall, palings, paved,
     plate, railing, slab, viewer)
-from tools.threed.props import along, fir, motorcar, shade
+from tools.threed.props import along, fir, motorcar
 from tools.threed.laid import blocks, bricks, stones
 from tools.threed.panes import SomeLit
 from tools.threed.render import unit
@@ -18,7 +18,7 @@ from tools.threed.solids import (
     add_beam, add_block, add_face, add_frustum, add_post, add_roof, add_solid,
     limb)
 from tools.threed.shaders import everywhere, pixel_noise, speckle_shader
-from tools.threed.special_colours import LAMP_RED, LAMP_WHITE, WINDOW
+from tools.threed.special_colours import LAMP_RED, LAMP_WHITE, WINDOW, shade
 from tools.threed.textures import (
     flowers, render_coat, sheeting, weathered, windows, yard)
 from tools.threed.trees import MOUND, thuja, tree

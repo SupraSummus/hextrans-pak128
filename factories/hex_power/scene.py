@@ -36,8 +36,8 @@ from tools.threed.lattice import lattice_tower
 from tools.threed.plot import (
     aerial, gabled, gateway, lathe, on_wall, pipe, sashes, wall_sign)
 from tools.threed.props import (
-    along, flat_block, lying_tank, plot_of, rect, ring_solid, shade,
-    street_lamp, turned_frame, vaulted, walls_of)
+    along, flat_block, lying_tank, plot_of, rect, ring_solid, street_lamp,
+    turned_frame, vaulted, walls_of)
 from tools.threed.render import (
     GLASS, LIT, METAL, HexCamera, Model, render, unit)
 from tools.threed.shaders import everywhere, speckle_shader
@@ -45,7 +45,7 @@ from tools.threed.sites import Site, main
 from tools.threed.solids import (
     add_beam, add_block, add_face, add_frustum, add_post, add_prism, add_solid,
     add_spheroid, limb, ngon)
-from tools.threed.special_colours import LAMP_RED, LAMP_YELLOW
+from tools.threed.special_colours import LAMP_RED, LAMP_YELLOW, shade
 from tools.threed.square_diff import TILE, View
 from tools.threed.textures import (
     cloud, curtain, glazing, render_coat, seams, sheeting, water, weathered,

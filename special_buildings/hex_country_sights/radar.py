@@ -7,11 +7,12 @@ import math
 import numpy as np
 
 from tools.threed.building_kit import ground, wall_quad
-from tools.threed.props import person, plot_of, shade, shrub
+from tools.threed.props import person, plot_of, shrub
 from tools.threed.render import Model
 from tools.threed.shaders import everywhere, speckle_shader
 from tools.threed.solids import (
     add_block, add_face, add_frustum, add_solid, limb, ngon)
+from tools.threed.special_colours import shade
 from tools.threed.textures import sheeting, weathered, yard
 from tools.threed.trees import tree
 

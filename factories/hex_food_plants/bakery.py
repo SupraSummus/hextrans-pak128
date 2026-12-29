@@ -13,10 +13,10 @@ from tools.threed.factory_kit import COOLER, brick_stack
 from tools.threed.laid import bricks, stones
 from tools.threed.plot import COBBLE, box, gateway, lathe, plate, sashes
 from tools.threed.props import (
-    along, cowl, fir, flat_block, hoist, motorcar, shade, truck)
+    along, cowl, fir, flat_block, hoist, motorcar, truck)
 from tools.threed.render import Model
 from tools.threed.solids import add_post, limb
-from tools.threed.special_colours import LAMP_WHITE, WINDOW_LILAC
+from tools.threed.special_colours import LAMP_WHITE, WINDOW_LILAC, shade
 from tools.threed.textures import yard
 from tools.threed.trees import cypress
 

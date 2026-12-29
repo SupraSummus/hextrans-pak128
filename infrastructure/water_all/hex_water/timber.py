@@ -5,8 +5,9 @@ from __future__ import annotations
 import math
 import random
 
-from tools.threed.props import lifted, shade
+from tools.threed.props import lifted
 from tools.threed.solids import Frame, add_block, add_face, limb
+from tools.threed.special_colours import shade
 from tools.threed.textures import weathered
 
 from .quay import IRON, Shore, quay, slewing_crane

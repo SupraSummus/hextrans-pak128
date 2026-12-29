@@ -18,15 +18,18 @@ from dataclasses import dataclass, replace
 from functools import cache, partial
 from pathlib import Path
 
-from . import jobs, viaduct as vd
+from . import jobs
 from .bespoke import bake_atlas
 from .building_kit import AMBIENT, rewrite_images
+from .deck import Lie, Plan, Straight
 from .hex_synth import HexGeom
 from .old_sheets import REPO
+from .piers import Abutment, Pier
 from .render import HexCamera, Model, render
 from .snow import snowed
 from .square_diff import View
 from .stonework import BLOCKS, Stone
+from .viaduct import Part, Viaduct, put
 from .way import HEX_OPPOSITE_EDGE
 from .way_bake import WINTER, fitted, lower, shared
 from .way_topology import StraightPath, slope_face
@@ -60,26 +63,26 @@ class Bridge:
     ground, if it has images of its own.  `name` is the asset stem; the hex
     atlas is `<name>_hex.png`."""
     name: str
-    span: vd.Viaduct
-    start: vd.Viaduct
-    ramp: vd.Viaduct
-    pillar: tuple[vd.Part, ...] = ()
-    high: vd.Viaduct | None = None
+    span: Viaduct
+    start: Viaduct
+    ramp: Viaduct
+    pillar: tuple[Part, ...] = ()
+    high: Viaduct | None = None
 
-    def on(self, kind: str) -> vd.Viaduct:
+    def on(self, kind: str) -> Viaduct:
         """What stands on a tile of `TILES`."""
         if kind == "pillar":
-            return vd.Viaduct(None, self.span.half_w, self.pillar)
+            return Viaduct(None, self.span.half_w, self.pillar)
         if kind == "span2":
             return self.high
         tile, (low, high) = getattr(self, kind.rstrip("2")), TILES[kind][0]
         return tile.climbing() if high > low else tile
 
 
-def lie(kind: str, *piers: float) -> vd.Lie:
+def lie(kind: str, *piers: float) -> Lie:
     """How the tile lies, with the `piers` of a span, or the one under an end
     of the bridge."""
-    lie = vd.Lie(*TILES[kind], piers if kind in MIDDLE else (1.0,))
+    lie = Lie(*TILES[kind], piers if kind in MIDDLE else (1.0,))
     return lie._replace(head=0.0) if kind == "pillar" else lie
 
 
@@ -88,15 +91,15 @@ def dressed(stone):
     return BLOCKS if stone.coursed else stone
 
 
-def wall(along, across, stone) -> tuple[vd.Pier, vd.Pier]:
+def wall(along, across, stone) -> tuple[Pier, Pier]:
     """What stands under a span: a wall between two pillars a little proud
     of it, of dressed stone if it is of masonry."""
-    return (vd.Pier((0.8 * along, 0.75 * across), stone),
-            vd.Pier((along, across / 4), dressed(stone),
-                    (-0.75 * across, 0.75 * across)))
+    return (Pier((0.8 * along, 0.75 * across), stone),
+            Pier((along, across / 4), dressed(stone),
+                 (-0.75 * across, 0.75 * across)))
 
 
-def arches(name: str, elevated: vd.Viaduct,
+def arches(name: str, elevated: Viaduct,
            feet: Stone | None = None) -> Bridge:
     """The bridge of the way `elevated` on arches, an `Arcade` its first
     part: the end tiles are solid, and a high span stands on `feet`, of
@@ -105,7 +108,7 @@ def arches(name: str, elevated: vd.Viaduct,
     w, h, stone = elevated.half_w - 0.004, arcade.pier, arcade.stone
     deck = replace(elevated, parts=tuple(edge))
     span = deck.plus(arcade)
-    end = deck.plus(vd.Abutment(stone, arcade.panels))
+    end = deck.plus(Abutment(stone, arcade.panels))
     high = deck.plus(replace(arcade, feet=feet or dressed(stone)))
     return Bridge(name, span=span, high=high, start=end, ramp=end,
                   pillar=wall(h, w, stone))
@@ -126,7 +129,7 @@ def _tile(bridge: Bridge, edges, kind: str, winter: bool) -> Model:
     tile, but the light and the edges at the seam are those of one
     bridge."""
     def tile(kind):
-        m, plan = Model(), vd.Plan(edges, lie(kind, 0.5))
+        m, plan = Model(), Plan(edges, lie(kind, 0.5))
         bridge.on(kind).paint_on(m, plan)
         return (snowed(m) if winter else m), plan
 
@@ -135,7 +138,7 @@ def _tile(bridge: Bridge, edges, kind: str, winter: bool) -> Model:
     height = plan.step * plan.lie.deck[1]
     for end in ends:
         beyond = end * plan.reach
-        vd.put(m, tile("span")[0].turned(0.0, (0.0, 0.0), plan.axis.world(
+        put(m, tile("span")[0].turned(0.0, (0.0, 0.0), plan.axis.world(
             2 * beyond, 0.0, 0.0)[:2]), lambda x, y: height,
             lambda p: end * (plan.axis.local(*p[:2])[0] - beyond))
     return m
@@ -223,7 +226,7 @@ def _square_tile(bridge: Bridge, kind: str, along) -> Model:
     cap = (y, -x)
     m = Model()
     # Its piers stand on the tile's edge.
-    bridge.on(kind).paint_on(m, vd.Straight(StraightPath(
+    bridge.on(kind).paint_on(m, Straight(StraightPath(
         (-x / 2, -y / 2), (x / 2, y / 2), cap, cap),
         lie(kind, 0.0) if kind == "pillar" else lie(kind, 0.0, 1.0)))
     return m

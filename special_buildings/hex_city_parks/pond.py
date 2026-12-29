@@ -12,10 +12,11 @@ import random
 from tools.threed.building_kit import ground
 from tools.threed.laid import fieldstone, stones
 from tools.threed.plot import COBBLE
-from tools.threed.props import along, plot_of, shade, shrub
+from tools.threed.props import along, plot_of, shrub
 from tools.threed.render import Model
 from tools.threed.sights import rock
 from tools.threed.solids import add_block, limb
+from tools.threed.special_colours import shade
 from tools.threed.textures import yard
 from tools.threed.trees import MOUND, SPINDLE, thuja, tree
 

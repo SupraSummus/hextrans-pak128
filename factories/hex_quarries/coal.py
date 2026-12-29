@@ -15,13 +15,12 @@ from tools.threed.lattice import girder, lattice
 from tools.threed.outline import depth, distance
 from tools.threed.plot import fence, on_wall
 from tools.threed.props import (
-    along, fir, motorcar, old_pine, rect, ring_solid, shade, turned_frame,
-    wheels)
+    along, fir, motorcar, old_pine, rect, ring_solid, turned_frame, wheels)
 from tools.threed.render import GLASS, Model
 from tools.threed.shaders import everywhere, pixel_noise
 from tools.threed.solids import (
     add_block, add_face, add_frustum, add_post, add_spheroid, limb)
-from tools.threed.special_colours import LAMP_RED, LAMP_YELLOW, WINDOW
+from tools.threed.special_colours import LAMP_RED, LAMP_YELLOW, WINDOW, shade
 from tools.threed.textures import cloud, coal, lay, windows
 
 from .ground import blotches, dozer, land, place, smooth

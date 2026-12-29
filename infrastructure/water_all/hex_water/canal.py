@@ -8,12 +8,13 @@ from __future__ import annotations
 
 import numpy as np
 
-from tools.threed.props import along, bench, shade
+from tools.threed.props import along, bench
 from tools.threed.render import LIT
 from tools.threed.shaders import cell_noise, everywhere
 from tools.threed.solids import (
     Frame, add_block, add_face, add_post, add_solid, limb)
-from tools.threed.special_colours import LAMP_WHITE, LAMP_YELLOW, OWNER, WINDOW
+from tools.threed.special_colours import (
+    LAMP_WHITE, LAMP_YELLOW, OWNER, WINDOW, shade)
 from tools.threed.through_stop import Reach, slab, spaced
 
 DARK, POST = (18, 18, 20), (191, 96, 0)

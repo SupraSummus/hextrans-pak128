@@ -6,10 +6,11 @@ import numpy as np
 
 from tools.threed.building_kit import wall_quad
 from tools.threed.plot import pipe
-from tools.threed.props import shade, turned_frame
+from tools.threed.props import turned_frame
 from tools.threed.render import METAL
 from tools.threed.shaders import everywhere
 from tools.threed.solids import add_frustum
+from tools.threed.special_colours import shade
 from tools.threed.textures import cloud, gleam
 
 DIMS = (3, 3)

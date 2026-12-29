@@ -13,11 +13,12 @@ import numpy as np
 
 from tools.threed.outline import depth, distance
 from tools.threed.props import (
-    PANE, along, rect, ring_solid, shade, turned_frame, wheels)
+    PANE, along, rect, ring_solid, turned_frame, wheels)
 from tools.threed.render import GLASS, Model
 from tools.threed.shaders import everywhere, pixel_noise
 from tools.threed.snow import kept_clear
 from tools.threed.solids import Frame, add_block, add_frustum, add_post, limb
+from tools.threed.special_colours import shade
 from tools.threed.textures import cloud, lay, render_coat, windows
 
 from .ground import blotches, land, place, smooth

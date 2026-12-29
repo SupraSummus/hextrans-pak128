@@ -6,8 +6,9 @@ import math
 
 import numpy as np
 
-from tools.threed.props import plot_of, rect, shade
+from tools.threed.props import plot_of, rect
 from tools.threed.solids import Frame, add_face
+from tools.threed.special_colours import shade
 from tools.threed.textures import yard
 
 CONCRETE = (190, 188, 180)
