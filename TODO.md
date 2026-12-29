@@ -5,6 +5,24 @@ Open debt for the pak 3D-modelling work;
 
 ## Open
 
+**At night many city houses are lit where pak128's are dark,
+or dark where they are lit.**
+The colour of the glass was chosen by day.
+The engine lights only the exact colours of `special_colours.LAMPS`,
+so glass of any other colour stays dark
+(`COM_06_39`, `COM_06_47`, `IND_10_22`),
+glass in one of them is lit in every window
+where pak128 lit some (`IND_07_16`, `COM_06_59`),
+and a roof or a tank painted `"grey"` or `"lilac"` glows
+(`COM_01_52`, `IND_00_29`).
+Against the day pictures of pak128, 120 objects outside `res/blocks`
+have less than two fifths of its lit pixels
+and 82 more than two and a half times as many;
+the factories and most stops are near.
+The modern signals show no light in several views.
+Next move: let `Plot.paint` take those colours for glass and lamps only,
+then give the worst their lit glass and its share, `lit`.
+
 **Some icons say less than pak128's.**
 Its subway stops show an `M` and whether they have one track or two;
 `icons.py` knows only what the `.dat` says, so it shows the platform.
