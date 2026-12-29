@@ -147,9 +147,9 @@ wide = 28
 deep = 21
 high = 10.5
 windows = {right = 1, wide = 16, low = 0, high = 11, paint = "gable"}
-windows_sides = {right = [4.5, 8.5, 12.5], left = 3, wide = 2.6, low = 2, high = 14, paint = "pale_grey"}
+windows_sides = {right = [4.5, 8.5, 12.5], left = 3, wide = 2.6, low = 2, high = 14, paint = "pale_grey", lit = true}
 roof = {laid = "tiles", high = 11, eaves = 2.5}
-windows_square = {front = [8], wide = 6, low = 1.5, high = 7.5, paint = "lilac", panes = 2}
+windows_square = {front = [8], wide = 6, low = 1.5, high = 7.5, paint = "lilac", panes = 2, lit = true}
 gable = {paint = "gable"}
 chimney = {at = [11, -2], wide = 1.8, high = 14, paint = "black"}
 
@@ -190,9 +190,9 @@ at = [-7, -4]
 wide = 26
 deep = 38
 high = 14
-windows = {left = [3, 14, 24, 34], right = [27, 32], wide = 4, low = 3, high = 13, paint = "iron"}
-roof = {along = "deep", high = 12, eaves = 2, windows = {right = [[6, 4], [9, 4], [12, 4], [15, 4]], wide = 1.7, high = 8, paint = "cream"}}
-windows_front = {front = [6, 17], wide = 7, low = 3, high = 12, reveal = "black", panes = 2, posts = "stone", paint = "soot"}
+windows = {left = [3, 14, 24, 34], right = [27, 32], wide = 4, low = 3, high = 13, paint = "iron", lit = true}
+roof = {along = "deep", high = 12, eaves = 2, windows = {right = [[6, 4], [9, 4], [12, 4], [15, 4]], wide = 1.7, high = 8, paint = "cream", lit = true}}
+windows_front = {front = [6, 17], wide = 7, low = 3, high = 12, reveal = "black", panes = 2, posts = "stone", paint = "soot", lit = true}
 gable = {paint = "dark_red"}
 
 [RES_07_06.annex]

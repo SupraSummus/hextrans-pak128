@@ -6,15 +6,13 @@ Open debt for the pak 3D-modelling work;
 ## Open
 
 **Some houses are still darker at night than pak128's.**
-A window is lit or dark as a whole and chance says which (`panes.SomeLit`),
-so a wide one with many panes, as in `RES_06_34`,
-is a long band of light where pak128 lit single panes, or none.
-`RES_10_29`, `RES_10_22` and `IND_00_24` have less than half the light
-of their originals, and so do about 80 with only a few lit pixels.
-The billboards of `COM_01_23` and the edges of the roof of `COM_07_03`
-do not shine, and a modern signal shows no light from straight behind,
-a view that pak128's square grid does not have.
-Next move: draw the lot of each pane of a wide window by itself.
+About 70 have less than half the light of their originals,
+most of them a few lit pixels in all.
+The larger ones are the green lamps up the tower of `COM_01_60`,
+single courses of glass on the pyramid of `COM_10_11`,
+the street lamps and the garlands of `COM_07_05`
+and the sign of `COM_00_16`.
+Next move: rows of small lamps along an edge, for the first and the third.
 
 **Some icons say less than pak128's.**
 Its subway stops show an `M` and whether they have one track or two;

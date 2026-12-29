@@ -877,7 +877,7 @@ high = 38
 paint = [200, 70, 30]
 
 [IND_06_36]
-lit = 0.3
+lit = 1
 ground = "cobbles"
 annex = {at = "front left", wide = 18, high = 15, deck = "turf"}
 wall = {sides = ["front", "right"], high = 14, gate = ["front", -8], paint = "wall"}

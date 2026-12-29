@@ -282,7 +282,7 @@ roof.eaves = 2.5
 roof.dormers = {front = [12, 24, 36], right = [20], wide = 10, high = 9, paint = "tan", inset = 5, rim = "slate", posts = "slate"}
 
 [COM_10_19]
-lit = 0.3
+lit = 1
 ground = "cobbles"
 yard = {at = "back right", wide = 23, deep = 20}
 dish = {at = [-19, -6], foot = 68, wide = 6}

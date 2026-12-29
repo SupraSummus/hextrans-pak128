@@ -330,6 +330,7 @@ high = 9
 paint = "navy"
 
 [COM_06_13]
+lit = 1
 ground = "cobbles"
 post = {at = [[-23, 14.5], [-9, 14.5], [5, 14.5], [19, 14.5]], high = 33, paint = "post"}
 step = {at = ["front left", "front", "front right"], wide = 6, paint = "dark_rust", thick = "stout"}
@@ -509,6 +510,7 @@ like = "COM_05_19"
 paints = {wall = [190, 185, 50]}
 
 [COM_06_19]
+lit = 1
 ground = "cobbles"
 yard = {at = [[20, 6], [-33.5, 17]], wide = 16, deep = 24}
 block = {at = [-28.5, 5], wide = 7, deep = 8, high = 12, paint = "slabs"}
@@ -1034,7 +1036,7 @@ wide = 38
 deep = 28
 storeys = 9
 storey = 17
-windows = {faces = [4, 32], sides = 2, wide = 3, low = 7, high = 15, paint = "pane", rim = "rim"}
+windows = {faces = [4, 32], sides = 2, wide = 3, low = 7, high = 15, paint = "pane", rim = "rim", lit = 0.1}
 door = {front = [16], wide = 7, paint = "rim"}
 stain = {by = 0.5}
 

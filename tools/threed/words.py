@@ -53,8 +53,8 @@ from .sights import parasol
 from .snow import SNOW, drift, kept_clear
 from .solids import Frame, add_block
 from .special_colours import (
-    GREYS, LAMP_GREEN, LAMP_RED, LAMP_YELLOW, SPECIAL, WINDOW, WINDOW_BLUE,
-    WINDOW_GREY, WINDOW_LILAC)
+    GREYS, LAMP_GREEN, LAMP_RED, LAMP_WHITE, LAMP_YELLOW, SPECIAL, WINDOW,
+    WINDOW_BLUE, WINDOW_GREY, WINDOW_LILAC)
 from .textures import (
     clipped, flowers, sheeting, stalks, thawed, water, yard)
 from .trees import (
@@ -67,6 +67,7 @@ PAINTS = {
     "glass": WINDOW, "lilac": WINDOW_LILAC, "grey": WINDOW_GREY,
     "blue_glass": WINDOW_BLUE,
     "lamp": LAMP_YELLOW, "lamp_red": LAMP_RED, "lamp_green": LAMP_GREEN,
+    "lamp_white": LAMP_WHITE,
     "white": (240, 240, 240), "black": (25, 25, 28),
     "iron": (45, 48, 52), "wood": (150, 100, 60), "soot": (60, 42, 38),
     "felt": (70, 70, 72), "stone": (175, 170, 165),

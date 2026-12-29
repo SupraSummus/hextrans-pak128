@@ -358,7 +358,7 @@ roof = {along = "deep", slope = [[3, 4], [8, 6]], paint = "shed", laid = "sheets
 gable = {paint = "wall"}
 
 [COM_00_10]
-lit = 0.3
+lit = 1
 ground = "cobbles"
 shrub = {at = [[-14, 32], [32, 5]], wide = 10, deep = 2, high = 7, paint = "leaves"}
 vent = {at = [[-19, 18], [-13, 21], [21, 1]], foot = 20, wide = 2, high = 3, paint = "silver"}
@@ -367,7 +367,6 @@ vent = {at = [[-19, 18], [-13, 21], [21, 1]], foot = 20, wide = 2, high = 3, pai
 wall = [155, 30, 20]
 deck = [75, 75, 75]
 silver = [215, 215, 215]
-glass = "silver"
 shed = [150, 148, 138]
 roof = [130, 135, 130]
 steel = [130, 120, 140]
@@ -435,7 +434,7 @@ paint = "shed"
 roof = {high = 8, eaves = 2}
 
 [COM_00_11]
-lit = 0.3
+lit = 1
 ground = "cobbles"
 bush = {at = [[-13, -24], [-28, -18]], high = 21, paint = "moss"}
 cypress = {at = [-20, -20], high = 34}
@@ -1075,7 +1074,7 @@ facing = "left"
 paints = ["blue", "yellow", "silver", "asphalt"]
 
 [COM_00_60]
-lit = 0.3
+lit = 1
 ground = "cobbles"
 steps = {at = [28, 14], wide = 8, deep = 10, side = "left", high = 10}
 crystal_right = {like = "crystal", at = [3, 7], wide = 14}
