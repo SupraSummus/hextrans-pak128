@@ -13,11 +13,9 @@ from tools.threed.props import along, bench, shade
 from tools.threed.render import LIT
 from tools.threed.shaders import cell_noise, everywhere
 from tools.threed.solids import Frame, add_block, add_face, add_post, add_solid
-from tools.threed.special_colours import (
-    LAMP_WHITE, LAMP_YELLOW, PLAYER, WINDOW)
+from tools.threed.special_colours import LAMP_WHITE, LAMP_YELLOW, OWNER, WINDOW
 from tools.threed.through_stop import Reach, slab, spaced
 
-OWNER = PLAYER[0]
 DARK, POST = (18, 18, 20), (191, 96, 0)
 IN, OUT, Z = 0.468, 0.625, 0.016
 MID = (IN + OUT) / 2

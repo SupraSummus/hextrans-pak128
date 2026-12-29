@@ -12,8 +12,8 @@ def _rgb(*codes: int):
     return tuple((c >> 16, c >> 8 & 255, c & 255) for c in codes)
 
 
-# The two player colours, eight steps each from dark to light.
-PLAYER = (
+# The two colours of the owner, eight steps each from dark to light.
+PLAYER = OWNER, SECOND = (
     _rgb(0x244B67, 0x395E7C, 0x4C7191, 0x6084A7,
          0x7497BD, 0x88ABD3, 0x9CBEE9, 0xB0D2FF),
     _rgb(0x7B5803, 0x8E6F04, 0xA18605, 0xB49D07,
@@ -28,8 +28,7 @@ LAMP_YELLOW, LAMP_RED, LAMP_GREEN, LAMP_WHITE, LAMP_PURPLE, LAMP_BLUE = _rgb(
 LAMPS = (WINDOW, WINDOW_BLUE, LAMP_YELLOW, LAMP_RED, LAMP_GREEN, *GREYS,
          LAMP_WHITE, WINDOW_LILAC, WINDOW_GREY, LAMP_PURPLE, LAMP_BLUE)
 WINDOWS = WINDOW, WINDOW_BLUE, WINDOW_LILAC, WINDOW_GREY
-SPECIAL = frozenset(LAMPS) | frozenset(PLAYER[0]) | frozenset(PLAYER[1])
-OWNER = frozenset(PLAYER[0]) | frozenset(PLAYER[1])
+SPECIAL = frozenset(LAMPS + OWNER + SECOND)
 TRANSPARENT = (231, 255, 255)
 
 

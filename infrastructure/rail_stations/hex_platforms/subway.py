@@ -15,11 +15,11 @@ from tools.threed.render import DULL, LIT, Material, Model
 from tools.threed.shaders import cell_noise, everywhere
 from tools.threed.solids import Frame, add_block, add_face, add_post
 from tools.threed.special_colours import (
-    GREYS, LAMP_YELLOW, WINDOW, WINDOW_LILAC)
+    GREYS, LAMP_YELLOW, OWNER, WINDOW, WINDOW_LILAC)
 from tools.threed.textures import cloud
 from tools.threed.through_stop import Reach, spaced
 
-from .parts import OWNER, Z, platform
+from .parts import Z, platform
 
 EARTH = (112, 108, 106)
 STONE, SKIRT = (178, 174, 172), (156, 150, 148)

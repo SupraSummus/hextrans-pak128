@@ -30,7 +30,7 @@ from tools.threed.sites import Site, main
 from tools.threed.solids import (
     add_block, add_face, add_frustum, add_post, add_prism, add_roof,
     add_solid)
-from tools.threed.special_colours import PLAYER, WINDOW, WINDOW_LILAC
+from tools.threed.special_colours import OWNER, WINDOW, WINDOW_LILAC
 from tools.threed.textures import (
     gravelled, mesh, seams, sheeting, streaked, stripes, weathered,
     yard)
@@ -732,7 +732,7 @@ def druckerei():
         add_frustum(model, FR, -1.1, p, 0.02, 0.02, 0.98, 1.0, SOOT)
     for s in (0.95, 0.03, -0.79):
         vent(model, FR, (s, 0.35), h, **COOLER)
-    truck(model, FR, 0.86, -0.93, cab=PLAYER[0][5], load="box",
+    truck(model, FR, 0.86, -0.93, cab=OWNER[5], load="box",
           colour=(150, 12, 8), length=0.56)
     return model
 

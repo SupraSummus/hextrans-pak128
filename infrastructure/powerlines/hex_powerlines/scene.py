@@ -32,7 +32,7 @@ from tools.threed.shaders import ground_shader
 from tools.threed.signs import AXES
 from tools.threed.solids import (
     Frame, add_block, add_face, add_post, add_solid, add_spheroid)
-from tools.threed.special_colours import PLAYER
+from tools.threed.special_colours import OWNER
 from tools.threed.square_diff import straights
 from tools.threed.way import (
     HEX_ENTRIES, HEX_OPPOSITE_EDGE, RIBI_BIT_NAMES, edge_frame)
@@ -48,8 +48,8 @@ STEEL = (214, 216, 214)
 # Of a mast's lattice, on its light side and in the shade.  Its bars are a
 # pixel thin, and the light on their own sides would only speckle them.
 LIGHT, DARK = (206, 206, 206), (146, 146, 146)
-OWN = PLAYER[0][5]
-WIRE_RGB = PLAYER[0][0]
+OWN = OWNER[5]
+WIRE_RGB = OWNER[0]
 FOOT, RUST = (150, 148, 148), (102, 51, 0)
 RED, WHITE = (214, 24, 20), (246, 246, 246)
 YELLOW, BLACK = (255, 244, 0), (30, 30, 30)

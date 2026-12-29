@@ -28,7 +28,7 @@ from tools.threed.signs import (
     BOARD_RGB, FACE, FORK, axis_cells, axis_views, board, leaving, plate,
     rect, sign_cells)
 from tools.threed.solids import Frame, add_block, add_post, add_roof
-from tools.threed.special_colours import LAMP_RED, LAMP_YELLOW, PLAYER
+from tools.threed.special_colours import LAMP_RED, LAMP_YELLOW, OWNER
 
 SIGNALS_DIR = Path(__file__).resolve().parent.parent
 
@@ -51,7 +51,7 @@ TROUSERS_RGB = (72, 68, 66)
 SKIN_RGB = (236, 160, 160)
 
 # The owner's, of the planks in turn and of their upper edge.
-GATE_RGB, GATE_DARK_RGB, GATE_EDGE_RGB = (PLAYER[0][k] for k in (4, 2, 5))
+GATE_RGB, GATE_DARK_RGB, GATE_EDGE_RGB = (OWNER[k] for k in (4, 2, 5))
 PILLAR_RGB = (182, 173, 173)
 
 # In the frame of `signs.stand`: the hut outside, then towards the track

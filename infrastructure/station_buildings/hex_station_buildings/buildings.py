@@ -24,12 +24,11 @@ from tools.threed.solids import (
     Frame, add_block, add_face, add_frustum, add_post, add_prism,
     add_spheroid, ngon)
 from tools.threed.special_colours import (
-    LAMP_WHITE, LAMP_YELLOW, PLAYER, WINDOW, WINDOW_GREY, WINDOW_LILAC)
+    LAMP_WHITE, LAMP_YELLOW, OWNER, SECOND, WINDOW, WINDOW_GREY, WINDOW_LILAC)
 from tools.threed.textures import (
     flowers, render_coat, seams, sheeting, weathered, windows, yard)
 
 SIDES = ("s", "p", "back s", "back p")
-OWNER, SECOND = PLAYER
 YELLOW = (236, 204, 20)
 STEEL = (104, 104, 100)
 CONCRETE = (180, 178, 170)

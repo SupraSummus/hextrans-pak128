@@ -33,7 +33,7 @@ from tools.threed.frame import Frame
 from tools.threed.old_sheets import REPO
 from tools.threed.render import Model
 from tools.threed.solids import add_block, add_post
-from tools.threed.special_colours import PLAYER
+from tools.threed.special_colours import OWNER
 from tools.threed.square_diff import straights
 from tools.threed.viaduct import Plan, Straight, beam
 from tools.threed.way import edge_frame
@@ -59,7 +59,7 @@ STEEL, PALE, DARK = (156, 156, 156), (188, 192, 198), (102, 102, 102)
 TIE = (135, 131, 136)
 WOOD, BEAM_WOOD, JOINT = (115, 96, 57), (112, 90, 40), (52, 16, 20)
 INDIGO, TEAL = (89, 95, 171), (42, 95, 89)
-OWN = PLAYER[0][4]
+OWN = OWNER[4]
 
 POST, ARM, THIN = 0.0085, 0.009, 0.006      # half the thickness of parts
 
@@ -483,7 +483,7 @@ OBJECTS = (
     ("steelgantrycatenary", "steel_gantry_catenary",
      Overhead(steel_gantry, GREEN, (CONTACT, LEVEL), ties=3)),
     ("third_rail_120", "plastic_covered_third_rail",
-     FeedingRail((209, 198, 178), (150, 114, 90), PLAYER[0][5])),
+     FeedingRail((209, 198, 178), (150, 114, 90), OWNER[5])),
     ("third_rail_80", "third_rail",
      FeedingRail((174, 159, 132), (137, 87, 52))),
     ("third_rail_60", "wood_covered_third_rail",

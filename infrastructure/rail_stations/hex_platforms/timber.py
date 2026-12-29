@@ -5,12 +5,13 @@ from __future__ import annotations
 from tools.threed.plot import PLOT, limb
 from tools.threed.snow import Swept
 from tools.threed.solids import Frame, add_block, add_post
+from tools.threed.special_colours import OWNER, SECOND
 from tools.threed.textures import render_coat
 from tools.threed.through_stop import Reach, spaced
 
 from .parts import (
-    BACK, OWNER, PLANK, SECOND, Z, across, end_beam, frames, gravel,
-    planks, platform, surface)
+    BACK, PLANK, Z, across, end_beam, frames, gravel, planks, platform,
+    surface)
 
 PILLAR, RAW = (168, 168, 168), (184, 174, 164)
 FASCIA = OWNER[4]

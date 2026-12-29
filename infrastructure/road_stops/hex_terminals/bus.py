@@ -11,10 +11,9 @@ from tools.threed.laid import cobbles
 from tools.threed.plot import COBBLE, PLOT, limb, on_wall, within
 from tools.threed.props import bench, rect
 from tools.threed.solids import Frame, add_block, add_face, add_post, add_prism
-from tools.threed.special_colours import LAMP_WHITE, PLAYER
+from tools.threed.special_colours import LAMP_WHITE, OWNER
 from tools.threed.textures import yard
 
-OWNER = PLAYER[0]
 IRON, KERB, EDGE = (40, 40, 42), (148, 148, 148), (255, 204, 0)
 WOOD, SEAT = (120, 80, 18), (112, 52, 50)
 BEIGE = (200, 184, 170)

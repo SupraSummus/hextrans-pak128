@@ -11,13 +11,13 @@ from tools.threed.render import Material
 from tools.threed.shaders import cell_noise, everywhere
 from tools.threed.solids import (
     Frame, add_block, add_face, add_post, add_prism, add_solid, ngon)
-from tools.threed.special_colours import LAMP_BLUE
+from tools.threed.special_colours import LAMP_BLUE, OWNER
 from tools.threed.textures import render_coat
 from tools.threed.through_stop import Reach, bays
 
 from .parts import (
-    ASH, BACK, BLACK, CONCRETE, OWNER, YELLOW, Z, across, end_beam,
-    end_of, frames, lattice, platform, surface)
+    ASH, BACK, BLACK, CONCRETE, YELLOW, Z, across, end_beam, end_of,
+    frames, lattice, platform, surface)
 
 PALE, SHADE = (222, 220, 220), (46, 46, 44)
 
