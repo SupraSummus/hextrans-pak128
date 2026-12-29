@@ -36,8 +36,9 @@ BACK, SIDE, MID = -1.72, 1.595, -0.165      # the hall's walls about `p = MID`
 BOW, TOP = 0.74, 0.83
 
 
-def paved_in_hexes(base, tarmac, size=0.1):
+def paved_in_hexes(base, tarmac):
     """Hexagonal slabs, each of its own shade; the car park over them."""
+    size = 0.1
     n = 1.732
 
     def shader(wx, wy, sx, sy, wz):

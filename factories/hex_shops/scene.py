@@ -266,8 +266,8 @@ def red_station():
     return model
 
 
-def bay_lines(lines, colour, w=0.019):
-    return [(*line, w, colour) for line in lines]
+def bay_lines(lines, colour):
+    return [(*line, 0.019, colour) for line in lines]
 
 
 RED_YARD = yard(FR, (124, 124, 124), blotch=0.5, grain=0.16, zones=(

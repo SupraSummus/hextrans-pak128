@@ -180,9 +180,10 @@ def van(model, s, p, a):
 
 # --- Animals ------------------------------------------------------------------
 
-def torso(model, f, rings, colour, n=10):
+def torso(model, f, rings, colour):
     """A skin over upright ovals `(s, z, half p, half z)`, one behind
     another."""
+    n = 10
     def oval(s, z, rp, rz):
         return [f.world(s, rp * math.cos(a), z + rz * math.sin(a))
                 for a in (math.tau * k / n for k in range(n))]

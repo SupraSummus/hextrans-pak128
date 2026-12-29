@@ -82,10 +82,10 @@ def barred(model, side, wall, at, z0, h, w=0.23):
                h, cols=2, rows=4, glass=(44, 54, 56), frame=(122, 136, 138))
 
 
-def leaded(model, s0, s1, p0, p1, z, *, rim=0.07, z0=0.0, side=None):
+def leaded(model, s0, s1, p0, p1, z, *, rim=0.07):
     """A stuccoed block under a leaded roof with a broad dark coping."""
-    add_block(model, FR, s0, s1, p0, p1, z0, z - 0.03, STUCCO,
-              side_shader=side or render_coat(FR, STUCCO))
+    add_block(model, FR, s0, s1, p0, p1, 0.0, z - 0.03, STUCCO,
+              side_shader=render_coat(FR, STUCCO))
     # The leads lie on a level grid, deep enough under the coping to see.
     add_face(model, [FR.world(s, p, z - 0.029) for s, p in
                      rect(s0, s1, p0, p1)], LEAD, outward=FR.world(0, 0, -9),
@@ -603,9 +603,10 @@ POND = plot_of((2, 2))
 POND_FR = POND[0]
 
 
-def jetty(model, z=0.1):
+def jetty(model):
     """Planks from the shore over the pool, a head at either end and a
     canopy on the landward one."""
+    z = 0.1
     fr, plank, peg = POND_FR, (128, 118, 110), (196, 134, 110)
     deck = [(-0.22, 0.02, 0.02, 0.62), (0.02, 0.6, 0.22, 0.38),
             (0.6, 0.76, 0.13, 0.48)]

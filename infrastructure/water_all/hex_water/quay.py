@@ -76,8 +76,7 @@ HEX = Shore(HEX_RING, engine_z_per_step(1), 2 * APOTHEM)
 SQUARE = Shore(SQUARE_RING, 16 / 63.5, 2 * PLOT)
 
 
-def quay(model, fr: Frame, shore: Shore, deck, *, wall=-0.02,
-         rails=True, **paint):
+def quay(model, fr: Frame, shore: Shore, deck, *, wall=-0.02, **paint):
     """The block of the quay, its foot on the slope: `deck` colours its
     top, `paint` goes to `textures.yard`; round the land side from `wall`
     on stands a parapet, along the water rails."""
@@ -103,8 +102,7 @@ def quay(model, fr: Frame, shore: Shore, deck, *, wall=-0.02,
         for (a, b), (c, d) in zip(zip(out, out[1:]), zip(inn, inn[1:])):
             curb(m, fr, (a, b, d, c), 0.0, 0.13, COPING)
         line = shore.upto(shore.inner(0.02), wall, -1)
-        if rails:
-            guard(m, fr, line, 0.0, 0.1, RAIL, step=0.13, closed=False)
+        guard(m, fr, line, 0.0, 0.1, RAIL, step=0.13, closed=False)
         for a, b in zip(line, line[1:]):
             limb(m, fr, [(*a, 0.004), (*b, 0.004)], 0.014, IRON)
     lifted(model, shore.step, on_top)
@@ -154,13 +152,12 @@ def flat_lattice(model, a, b, w, colour, *, bar, pitch):
             web="warren", w=bar, thin=0.7 * bar, inner=shade(colour, 0.85))
 
 
-def slewing_crane(model, fr: Frame, s, p, post, k, colour, tip, *,
-                  mast=IRON, foot=0.0):
+def slewing_crane(model, fr: Frame, s, p, post, k, colour, tip, *, mast):
     """A crane on a post `post` high: a platform along `s` with an
     A-frame over its middle and a counterweight at `+s`, the lattice jib
     from its other end up to `tip`, `(s, p, z)`.  `k` scales it."""
     dark = shade(colour, 0.7)
-    add_frustum(model, fr, s, p, 0.05 * k, 0.045 * k, foot, post, mast, n=8)
+    add_frustum(model, fr, s, p, 0.05 * k, 0.045 * k, 0.0, post, mast, n=8)
     add_post(model, fr, s, p, 0.05 * k, post - 0.05 * k, post, dark)
     z = post + 0.05 * k
     add_block(model, fr, s - 0.13 * k, s + 0.08 * k, p - 0.07 * k,

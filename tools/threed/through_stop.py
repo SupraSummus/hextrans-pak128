@@ -117,7 +117,7 @@ def stop_frame(axis: int) -> tuple[Frame, bool]:
     return (along(fr, 0.0, 0.0, 180) if flip else fr), flip
 
 
-def in_parts(build: Build, fr: Frame, reach: Reach, snow=False) -> Model:
+def in_parts(build: Build, fr: Frame, reach: Reach, snow) -> Model:
     under, house, over = Model(), Model(), Model()
     build(under, house, over, fr, reach)
     model = joined(floor=under, house=house, roof=over)
@@ -135,7 +135,7 @@ def side_frame(side: int, away, out=0.0) -> Frame:
     return fr
 
 
-def on_sides(build: Build, sides, snow=False) -> Model:
+def on_sides(build: Build, sides, snow) -> Model:
     """A stop with a platform on each of the `sides`, `(frame, reach)`."""
     under, over = Model(), Model()
     for fr, reach in sides:

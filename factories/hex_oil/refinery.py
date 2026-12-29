@@ -38,12 +38,11 @@ PIPE_RED, PIPE_BLUE = (290, 20, 20), (10, 10, 270)
 SOOTY = (104, 102, 108)
 
 
-def stone_block(model, plan, z0, z1, *, wall=STONEWORK, roof=TERRACOTTA,
-                parapet=0.05):
+def stone_block(model, plan, z0, z1, *, roof=TERRACOTTA, parapet=0.05):
     """A stone building on `plan` of the original, its flat roof behind a
     parapet."""
     s0, s1, p0, p1 = plan
-    add_block(model, FR, s0, s1, p0, p1, z0, z1, STONE, side_shader=wall,
+    add_block(model, FR, s0, s1, p0, p1, z0, z1, STONE, side_shader=STONEWORK,
               top_shader=speckle_shader(roof))
     if parapet:
         for a in walls_of(s0, s1, p0, p1, 0.03):

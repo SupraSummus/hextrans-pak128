@@ -14,7 +14,7 @@ from tools.threed.textures import sheeting
 from .parts import BLACK
 
 
-def reflector(model, f: Frame, back, r, half, z0, z1, inner, outer, *, n=12):
+def reflector(model, f: Frame, back, r, half, z0, z1, inner, outer, *, n):
     """An upright mirror, an arc of radius `r` and `half` degrees either
     way whose middle lies `back` behind the axis of `f`; it looks along
     `s`.  `inner` and `outer` are the colours of its strips by turns."""

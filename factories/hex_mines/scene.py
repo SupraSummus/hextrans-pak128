@@ -82,9 +82,11 @@ class Ironwork:
             self.beam((*a, z - 0.03), (*b, z - 0.03), 0.034,
                       shade(self.colour, 0.7))
 
-    def sheave(self, s, p, z, *, r=SHEAVE_R, half=0.1, n=28):
+    def sheave(self, s, p, z):
         """A winding wheel that turns about `s`: two spoked discs with the
         groove of the rope between them."""
+        r, half, n = SHEAVE_R, 0.1, 28
+
         def at(ds, k, rr):
             a = 2 * math.pi * k / n
             return FR.world(s + ds, p + rr * math.cos(a), z + rr * math.sin(a))

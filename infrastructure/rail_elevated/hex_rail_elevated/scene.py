@@ -46,12 +46,12 @@ def open_deck(params):
         (Floor(STEEL),), runs_on=True)
 
 
-def ballasted(params, parts, half_w=0.485):
+def ballasted(params, parts):
     """The track on gravel from side to side, of its bed's colour."""
     bed = params.ballast_bands[0].color
     bare = rp.RailCrossSection(replace(params, ballast_bands=(
         rp.BallastBand(0.0, 0.11, 0.6, bed),)))
-    return Viaduct(bare, half_w, parts, runs_on=True,
+    return Viaduct(bare, 0.485, parts, runs_on=True,
                    floor=Ballast(bed, params.grain, params.swept_w))
 
 

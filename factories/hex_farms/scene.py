@@ -212,7 +212,8 @@ def manor(model):
               side_shader=wall)
 
 
-def stave_silo(model, s, p, h, r=0.148):
+def stave_silo(model, s, p, h):
+    r = 0.148
     side = sheeting(FR, STAVES, pitch=0.035, depth=0.34)
     add_frustum(model, FR, s, p, r, r, 0.0, h, STAVES, n=20, side_shader=side)
     pale = (166, 162, 148)

@@ -22,9 +22,8 @@ def shore(s, p, outline):
     return np.where(inside, near, -near)
 
 
-def pools(fr: Frame, ground, colour, outlines, *, bank=(120, 128, 84),
-          rim=0.025):
-    """`ground` with water in the `outlines`, each in a `rim` of `bank`;
+def pools(fr: Frame, ground, colour, outlines, *, bank=(120, 128, 84)):
+    """`ground` with water in the `outlines`, each in a rim of `bank`;
     in winter it is ice with the marks of skates, and tufts of the ground
     show through the snow."""
     wet = water(fr, colour)
@@ -34,7 +33,7 @@ def pools(fr: Frame, ground, colour, outlines, *, bank=(120, 128, 84),
         rgb, keep = ground(wx, wy, sx, sy, wz)
         s, p = fr.local(wx, wy)
         deep = np.max([shore(s, p, o) for o in outlines], axis=0)
-        rgb[deep > -rim] = bank
+        rgb[deep > -0.025] = bank
         on = deep > 0
         rgb[on] = wet(wx, wy, sx, sy, wz)[0][on]
         return rgb, keep

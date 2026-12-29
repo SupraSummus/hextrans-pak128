@@ -163,8 +163,9 @@ def football():
 
 # --- Rugby --------------------------------------------------------------------
 
-def shed_roof(model, fr, box, low, high, colour, *, over=0.04):
+def shed_roof(model, fr, box, low, high, colour):
     """A ribbed roof that falls from `high` at the back to `low` at `+s`."""
+    over = 0.04
     s0, s1, p0, p1 = box
     base = rect(s0 - over, s1 + over, p0 - over, p1 + over)
     heights = (high, low, low, high) if base[0][0] != base[1][0] else (

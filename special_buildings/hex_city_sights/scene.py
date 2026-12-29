@@ -77,7 +77,7 @@ FIRE = turned_frame(D12, 90)
 FIRE_PLOT = (FIRE, 1.24, 0.6)
 
 
-def fire_engine(model, fr, s, p, a=0.0):
+def fire_engine(model, fr, s, p, a):
     """Red all over, a cab before and a ladder on a rack above its back."""
     f = along(fr, s, p, a)
     red = (255, 26, 44)
@@ -417,13 +417,13 @@ def church_05():
     return model
 
 
-def garden_bridge(model, f, half_s, half_p, *, rise=0.13, n=8):
+def garden_bridge(model, f, half_s, half_p):
     """An arched footbridge along `s` of `f`, ochre rails between posts."""
     ochre, post = (240, 186, 50), (170, 82, 40)
 
     def deck(s):
-        return 0.02 + rise * math.cos(math.pi * s / (2 * half_s))
-    at = np.linspace(-half_s, half_s, n + 1)
+        return 0.02 + 0.13 * math.cos(math.pi * s / (2 * half_s))
+    at = np.linspace(-half_s, half_s, 9)
     for a, b in zip(at, at[1:]):
         add_face(model, [f.world(s, p, deck(s)) for s, p in rect(
             a, b, -half_p, half_p)], (214, 140, 44), outward=f.world(0, 0, -1))

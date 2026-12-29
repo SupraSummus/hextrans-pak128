@@ -170,8 +170,9 @@ EAVE, RIDGE = 0.85, 1.18
 MID = (S0 + S1) / 2
 
 
-def casement(model, side, wall, at, z, h, w=0.09):
+def casement(model, side, wall, at, z, h):
     """A tall window of lilac panes on a red sill."""
+    w = 0.09
     for t in at:
         plate(model, TALL, side, wall, box(t - w / 2, t + w / 2, z, z + h),
               (104, 72, 72), off=0.006)

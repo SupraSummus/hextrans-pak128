@@ -27,8 +27,9 @@ HANDRAIL = (108, 84, 40)
 IRON = (74, 57, 20)
 
 
-def trestle(name, half_w=0.235, depth=0.065):
-    deck = Viaduct(None, half_w, (
+def trestle(name):
+    depth = 0.065
+    deck = Viaduct(None, 0.235, (
         Logs(depth, TIMBER), timber_fence(depth)))
     end = deck.plus(Trestle())
     return br.Bridge(name, span=deck, start=end, ramp=end,

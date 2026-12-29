@@ -40,7 +40,7 @@ def speckle_shader(base):
     return shader
 
 
-def ground_shader(base, *, grain=0.16):
+def ground_shader(base, *, grain):
     """Plain ground with per-pixel grain."""
     base = np.array(base, float)
 

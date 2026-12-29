@@ -21,8 +21,8 @@ GOLD = (222, 186, 70)
 
 # --- Towers and walls ---------------------------------------------------------
 
-def crenels(model, fr: Frame, s0, s1, p0, p1, z, colour, *, h=0.05, t=0.035,
-            pitch=0.1, shader=None):
+def crenels(model, fr: Frame, s0, s1, p0, p1, z, colour, *, h, t, pitch,
+            shader):
     """Merlons round a rectangle, on top of a wall at `z`."""
     for a0, a1, b0, b1 in walls_of(s0, s1, p0, p1, t):
         along_s = a1 - a0 > b1 - b0
@@ -38,7 +38,7 @@ def crenels(model, fr: Frame, s0, s1, p0, p1, z, colour, *, h=0.05, t=0.035,
             add_block(model, fr, *box, z, z + h, colour, side_shader=shader)
 
 
-def ring_crenels(model, fr: Frame, s, p, r, z, colour, *, n=8, h=0.05):
+def ring_crenels(model, fr: Frame, s, p, r, z, colour, *, n, h):
     for k in range(n):
         a = 2 * math.pi * k / n
         f = along(fr, s + r * math.cos(a), p + r * math.sin(a), math.degrees(a))
@@ -80,8 +80,7 @@ def steps(model, fr: Frame, s0, s1, p0, p1, h, colour=(196, 192, 182), n=4):
                   h * k / n, h * (k + 1) / n, colour)
 
 
-def colonnade(model, fr: Frame, s, p0, p1, n, z0, z1, *, r=0.022,
-              colour=(228, 224, 212)):
+def colonnade(model, fr: Frame, s, p0, p1, n, z0, z1, *, r, colour):
     """Columns with bases and capitals in a row from `p0` to `p1`."""
     for k in range(n):
         p = p0 + (p1 - p0) * k / max(n - 1, 1)
@@ -164,7 +163,7 @@ def rock(model, fr: Frame, s, p, r, h, colour=(140, 134, 124), *, a=0.0):
                top_shader=speckle_shader(shade(colour, 1.1)))
 
 
-def parasol(model, fr: Frame, s, p, colours, *, r=0.09, h=0.17):
+def parasol(model, fr: Frame, s, p, colours, *, r, h):
     limb(model, fr, [(s, p, 0), (s, p, h)], 0.01, (220, 220, 216))
     ring = ngon(s, p, r, 8)
     top = fr.world(s, p, h + 0.05)
@@ -176,7 +175,7 @@ def parasol(model, fr: Frame, s, p, colours, *, r=0.09, h=0.17):
                 (226, 222, 210), n=10)
 
 
-def picnic(model, fr: Frame, s, p, *, a=0.0, colour=(186, 44, 36), size=1.0):
+def picnic(model, fr: Frame, s, p, *, a, colour, size=1.0):
     f = along(fr, s, p, a)
 
     def part(*box, c=colour):

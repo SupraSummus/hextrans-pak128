@@ -87,7 +87,7 @@ def soil_shader(rows: Frame, soil: Soil):
     return shader
 
 
-def plant_shader(rows: Frame, plants: Plants, row: int, end_on=False):
+def plant_shader(rows: Frame, plants: Plants, row: int, end_on):
     """`end_on` leaves of the sheet only the plants of the rows across it."""
     tip, foot = (np.array(c, float) for c in (plants.tip, plants.foot))
     light = np.array([0.0 if x is None else x for x in plants.strands])

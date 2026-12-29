@@ -29,8 +29,9 @@ PAINT = (240, 226, 20)
 VALVE = (206, 30, 34)
 
 
-def oil_tank(model, s, p, r=0.59, h=1.08):
+def oil_tank(model, s, p):
     """A green tank under a ribbed dome, a stair winding round its front."""
+    r, h = 0.59, 1.08
     add_frustum(model, FR, s, p, r, r, 0.0, h, TANK, n=32,
                 side_shader=weathered(TANK, shade(TANK, 0.86), size=0.3))
     rings = ((1.01, 0.0), (0.8, 0.1), (0.46, 0.18), (0.0, 0.21))

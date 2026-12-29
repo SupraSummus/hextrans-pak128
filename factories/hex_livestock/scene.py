@@ -89,9 +89,9 @@ def crown(model, s, p, z, r, colour, *, rise=1.0):
     tree(model, PONDS, s, p, 2 * rise * r, r, colour, z=z - rise * r, foot=0.0)
 
 
-def twigs(model, s, p, h, colour, *, n=11, spread=0.35):
+def twigs(model, s, p, h, colour, *, spread=0.35):
     """A bare shrub: stems fanning out from one root, forked."""
-    for k in range(n):
+    for k in range(11):
         a, q = 2.4 * k, spread * h * (0.3 + 0.7 * (k % 4) / 3)
         end = (s + q * math.cos(a), p + q * math.sin(a), h * (1 - 0.1 * (k % 4)))
         fork = tuple(x + (y - x) * 0.55 for x, y in zip((s, p, 0.0), end))

@@ -48,14 +48,14 @@ WALL = 0.18
 POSTERN = -0.475        # in the right one
 
 
-def tracery(coat, light, *, pitch=0.12, z0=0.0, h=0.22):
+def tracery(coat, light, *, z0):
     """Stone bars crossing over a wall painted by `coat`."""
     light = np.array(light, float)
 
     def shader(wx, wy, sx, sy, wz):
         rgb, keep = coat(wx, wy, sx, sy, wz)
         s, p = FR.local(wx, wy)
-        t, z = (s + p) / pitch, (wz - z0) / h
+        t, z = (s + p) / 0.12, (wz - z0) / 0.22
         on = np.zeros(len(wx), bool)
         for u in (t + 1.6 * z, t - 1.6 * z):
             on |= np.abs(u % 1.0 - 0.5) < 0.13

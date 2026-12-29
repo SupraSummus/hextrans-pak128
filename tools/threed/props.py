@@ -515,7 +515,7 @@ def container(model, fr: Frame, s, p, colour, *, z=0.0, length=0.4, w=0.075,
 
 # --- Furniture ----------------------------------------------------------------
 
-def street_lamp(model, fr: Frame, s, p, h=0.42, *, a=0.0, arm=0.035,
+def street_lamp(model, fr: Frame, s, p, h, *, a=0.0, arm=0.035,
                 colour=(112, 114, 118), light=LAMP_YELLOW):
     """A mast with a small `light` under the end of its arm, which points
     `a` degrees from `s`."""
@@ -526,8 +526,7 @@ def street_lamp(model, fr: Frame, s, p, h=0.42, *, a=0.0, arm=0.035,
               light)
 
 
-def lantern(model, fr: Frame, s, p, h=0.28, *, light=LAMP_YELLOW,
-            capped=False):
+def lantern(model, fr: Frame, s, p, h, *, light=LAMP_YELLOW, capped=False):
     """A post under a globe or, `capped`, a small light with a lid."""
     dark = (40, 44, 48)
     limb(model, fr, [(s, p, 0), (s, p, h)], 0.013, dark)

@@ -165,7 +165,7 @@ def over(*images) -> np.ndarray:
     return np.array(under)
 
 
-def composite(tiles, ground=None) -> Image.Image:
+def composite(tiles, ground) -> Image.Image:
     """Cell stacks per axial tile, drawn as the engine draws them: back
     to front, heights a cell apart, on `ground` cells over the tiles and
     their neighbours.  For previews."""
