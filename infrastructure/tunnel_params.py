@@ -699,17 +699,19 @@ class _Builder:
         return shader
 
     def add_plate(self) -> None:
-        """The name of the tunnel, too small to read."""
+        """The name of the tunnel, too small to read, flat on the wall:
+        a wall on the edge of the tile has no room before it."""
         p = self.p
-        top = p.face_top_z + sum(rise for _, rise in p.crown)
-        z = top - 0.09
-        y = self.recess(z) + 0.012
+        z = p.face_top_z + sum(rise for _, rise in p.crown) - 0.09
 
         def shader(wx, wy, sx, sy, wz):
-            ink = (np.floor(wx / 0.015) % 4 > 0) & (np.abs(wz - z - 0.036)
+            ink = (np.floor(wx / 0.015) % 4 > 1) & (np.abs(wz - z - 0.036)
                                                    < 0.02)
             return everywhere(np.where(ink[:, None], INK, PLATE) * WALL_GAIN)
-        self.block(-0.12, 0.12, y - 0.012, y, z, z + 0.072, shader, "front")
+        self.model.add_quad(
+            [(x, self.recess(h) + LIFT, h) for x, h in (
+                (-0.12, z + 0.072), (0.12, z + 0.072), (0.12, z), (-0.12, z))],
+            (0, 0, 0), "front", shader=shader)
 
     def add_fans(self) -> None:
         """Round, black but for the hub, in a pale casing."""
