@@ -44,6 +44,16 @@ is not found there: a null pointer.
 Next move, in the engine: look the factory up on the first tile of
 `get_building()->get_footprint( rotation )` instead.
 
+**An elevated way keeps its summer look when the climate changes.**
+The climate tool redraws the ground of a tile and what stands on it
+(`surface_t::recalc_transitions`, `world/surface.cc`),
+but not a way on the deck above, whose `.dat` does have winter images.
+It shows after a slope is raised in the arctic,
+for the slope takes the climate of its height:
+`python3 -m tools.ingame_check --place hill Rail_400_Elevated - --snow
+--any-year`.
+Next move, in the engine: redraw all grounds of the tile there.
+
 **The corner blocks of flats are not drawn.**
 Layouts 4 to 7 of the 504 blocks in `cityhouses/res/blocks`
 were corner buildings in pak128, and the measuring leaves them out.
