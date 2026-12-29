@@ -57,9 +57,9 @@ load.ribs_mark = {at = [20.4], wide = 2.4, low = 6, high = 11, paint = "word"}
 
 [Car_Waggon_2]
 like = "Goods_waggon_3"
-paints = {brown = [116, 74, 48], floor = [66, 62, 58], car = [204, 202, 196], glass = [146, 154, 154]}
+paints = {brown = [116, 74, 48], floor = [66, 62, 58], car = [204, 202, 196], glass_dark = [146, 154, 154]}
 load = false
-load_cars = {at = [-8, 14.4], long = 19, wide = 13, low = 4.6, paint = ["car"], glass = "glass"}
+load_cars = {at = [-8, 14.4], long = 19, wide = 13, low = 4.6, paint = ["car"]}
 
 # --- Flats with a white deck --------------------------------------------------
 

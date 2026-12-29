@@ -5,7 +5,6 @@
     house = {from = -14, to = 30, wide = 11, tall = 6, round = 6}
     funnels = {on = "house", at = [0], high = 12}
 
-The first word of a part's name says its kind, if `kind` does not.
 A part stands `on` another, or on the deck of the `hull` if it does not say,
 and counts its heights from the top of that one; `on = "water"` from the water.
 What stands in rows follows the sheer of the deck, all else is level.
@@ -94,10 +93,10 @@ class Hull:
 
 
 def planked(k):
-    """The hull with a `bulwark`, a pixel high if not said, along the edge of its deck, the top
-    of it in the paint `rim`, a `bulkhead` of that paint at each step, and a
-    `hold` open to a floor `low`, `wide` and in its own paint.  Its stripes
-    go from plank to plank."""
+    """The hull with a `bulwark`, a pixel high if not said, along the edge of
+    its deck, the top of it in the paint `rim`, a `bulkhead` of that
+    paint at each step, and a `hold` open to a floor `low`, `wide` and in its
+    own paint.  Its stripes go from plank to plank."""
     own, out = Hull(k), []
     top, rail, hold = own.high, own.high + k.get("bulwark", 1), k.get("hold")
     bands = [{"low": 0, "high": rail} | v for name, v in k.items()
@@ -236,8 +235,8 @@ def row(kind, k):
     in the paint, or paints by turns.  Each may have a `rim` about its top, or
     be black at its top, the `cap`, or open under a `lid` of two halves that
     stand so high on its ends; `bands` in the paint `band`, `[low, high]`
-    each; `arms` across it, `[up, wide]` each, as `stout` and in the paint
-    `arm`; and a letter, `text`, on its flanks."""
+    each; `arms` across it, `[up, wide]` each; and a letter, `text`, on its
+    flanks."""
     long, broad, high, round_ = ROWS[kind]
     long, high = k.get("long", long), k.get("high", high)
     broad, low = k.get("broad", k.get("long", broad)
@@ -264,9 +263,8 @@ def row(kind, k):
                                **pair(k)))
         if "cap" in k:
             piece("black", s, 0.1, high - k["cap"], high + 0.1)
-        half = k.get("stout", 0.8) / 2
-        out += [box(k.get("arm", paint), s - half, s + half, wide,
-                    low + up, low + up + 2 * half, **pair(k))
+        out += [box(paint, s - 0.4, s + 0.4, wide, low + up, low + up + 0.8,
+                    **pair(k))
                 for up, wide in k.get("arms", ())]
         if "text" in k:
             out.append(text(k.get("band", "band"), k["text"], s,
@@ -513,11 +511,9 @@ def parts_of(spec, goods, tack) -> list:
 def model(name, goods=None) -> Body:
     """The model of a ship, empty or with these `goods`."""
     spec = named.described(name)
-    one, other = (named.painted_parts(spec, parts_of(spec, goods, tack))
-                  for tack in (1, -1))
-    if "yards" in spec:
-        return Tacking(spec["yards"].get("braced", BRACED), (one, other))
-    if spec.get("faces"):
-        vars(letter := Facing()).update(vars(one))
-        return letter
-    return one
+    rigged = "yards" in spec
+    tacks = [named.painted_parts(spec, parts_of(spec, goods, tack),
+                                 of=Facing if spec.get("faces") else Body)
+             for tack in ((1, -1) if rigged else (1,))]
+    return Tacking(spec["yards"].get("braced", BRACED), tacks) \
+        if rigged else tacks[0]

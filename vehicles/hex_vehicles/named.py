@@ -7,10 +7,12 @@
 
 A vehicle runs on `wheels` or `bogies` and is put together from shells: a
 coach is one, a lorry a frame, a cab and a box, a ship a hull and its
-houses.  Each has a name of the author's choice.  All are of one kind, from
-`from` to `to` along the vehicle, `low` to `high` and `wide`, in pixels of
-pak128's side view, as long and as wide as the vehicle if not said; `kind`
-names another (`KINDS`).  What is on a shell is its fittings (`FITTINGS`).
+houses.  Each goes from `from` to `to` along the vehicle, `low` to `high` and
+is so `wide`, in pixels of pak128's side view, as long and as wide as the
+vehicle if not said.  What is on a shell is its fittings (`FITTINGS`).
+A part has a name of the author's choice.  If the first word of it is one of
+`KINDS`, it is of that kind, as "tank" and "posts_gate"; any other is a
+shell, unless its `kind` says what it is.
 
 Paints are the names in `paints`: `[r, g, b]`, a step of the owner's
 colours, "blue 5", or one of `PAINTS`.  Of these, "glass" and the lamps, such
@@ -549,7 +551,7 @@ def cars(k):
                     "low": low + 0.8, "high": low + 2.8, "paint": paint}),
             *shell(cabin | {"low": low + 2.8, "high": low + 4.6,
                             "nose": [nose, 1, 0], "tail": [tail, 1, 0],
-                            "paint": k.get("glass", "glass_dark")}),
+                            "paint": "glass_dark"}),
             box(paint, cabin["from"] + tail, cabin["to"] - nose, wide - 1,
                 low + 4.6, low + 4.6 + LAYER)]
     return out
@@ -615,13 +617,11 @@ def coils(k):
 
 
 def stack(k):
-    """Of boards, `thick` high each, in two paints by turns."""
-    thick = k.get("thick", 1)
-    many = round((k["high"] - k["low"]) / thick)
-    paints = k.get("paint", "plank"), k.get("other", "plank_edge")
-    return [box(paints[i % 2], k["from"], k["to"],
-                k["wide"], k["low"] + i * thick, k["low"] + (i + 1) * thick)
-            for i in range(many)]
+    """Of boards, a pixel high each, their paints by turns."""
+    paints = k.get("paint", ["plank", "plank_edge"])
+    return [box(paints[i % len(paints)], k["from"], k["to"], k["wide"],
+                k["low"] + i, k["low"] + i + 1)
+            for i in range(round(k["high"] - k["low"]))]
 
 
 def milk_churns(k):
@@ -844,7 +844,7 @@ def model(name, goods=None):
     return painted_parts(spec, parts_of(spec, goods))
 
 
-def painted_parts(spec, found, shown=sunlight) -> parts.Body:
+def painted_parts(spec, found, shown=sunlight, of=parts.Body) -> parts.Body:
     own = PAINTS | {n: colour(p) for n, p in spec["paints"].items()}
     own |= {f"{n} {way}": lit(paint, share) for n, paint in own.items()
             for way, share in SHADES.items()}
@@ -855,7 +855,7 @@ def painted_parts(spec, found, shown=sunlight) -> parts.Body:
     paints |= {f"load {of}": shades if "heap" not in own else tuple(
         lit(own["heap"], 1 + 0.1 * way) for way in range(-3, 3))
         for of, shades in LOADS.items()}
-    m = parts.Body()
+    m = of()
     m.shown = shown
     # letters and what has a shade for every way it faces are not grained
     parts.put(m, [part._replace(paint=(

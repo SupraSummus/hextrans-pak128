@@ -29,7 +29,7 @@ rail = {wide = 9.6, low = 5, high = 6}
 [fluid_00_Wood_Barrels_Wagon]
 like = "flat_early"
 paints = {wood = [116, 84, 20]}
-barrels = {kind = "posts", n = 5, from = 4.6, to = 25.4, thick = 3.2, round = 1.4, apart = 4.4, low = 3, high = 8.6, paint = "wood"}
+barrels = {kind = "posts", n = 5, from = 4.6, to = 25.4, thick = 3.2, round = 1, apart = 4.4, low = 3, high = 8.6, paint = "wood"}
 straw = {from = 4.6, to = 25.4, wide = 5, low = 4, high = 6.4, paint = "frame"}
 rail = {wide = 9.6, low = 5, high = 6}
 

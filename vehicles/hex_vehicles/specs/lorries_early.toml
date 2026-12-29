@@ -65,7 +65,7 @@ like = "RVg-LK_Grain_Truck"
 wide = 10
 paints = {bonnet = [204, 204, 202], board = [84, 83, 81], wood = [120, 72, 40], dark = [94, 56, 30]}
 box.high = 6
-load = {kind = "stack", from = -22.6, to = -8, wide = 8.8, high = 10, paint = "wood", other = "dark"}
+load = {kind = "stack", from = -22.6, to = -8, wide = 8.8, high = 10, paint = ["wood", "dark"]}
 
 [RVg-LK_Steel_Truck]
 like = "RVg-LK_Plank_Truck"
