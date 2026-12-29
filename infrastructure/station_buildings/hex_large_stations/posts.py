@@ -17,7 +17,7 @@ from tools.threed.props import (
 from tools.threed.render import Model
 from tools.threed.sights import steps
 from tools.threed.solids import add_block, add_frustum, add_solid
-from tools.threed.special_colours import WINDOW_GREY, WINDOW_LILAC
+from tools.threed.special_colours import PLAYER, WINDOW_GREY, WINDOW_LILAC
 from tools.threed.trees import tree
 from tools.threed.textures import render_coat, yard
 
@@ -171,7 +171,7 @@ def dormer(model, f):
 # --- The modern one -----------------------------------------------------------
 
 GREY, KERB = (208, 208, 208), (142, 142, 142)
-YELLOW = (246, 216, 10)
+AWNING = PLAYER[1][6]
 VIOLET = (236, 222, 255)
 STEEL = (196, 196, 198)
 TOP = 1.4
@@ -198,7 +198,8 @@ def ring(model, fr, outer, inner, z0, z1, colour):
 
 def glazed_front(model, fr):
     """The street front and its round corners: bands of windows from one
-    end wall to the other, shop windows below, a yellow canopy."""
+    end wall to the other, shop windows below, a canopy in the owner's second
+    colour."""
     glass, dark = (150, 176, 166), (44, 50, 50)
 
     def way(grow, s):
@@ -225,13 +226,13 @@ def glazed_front(model, fr):
                                           (0.52, 0.83, 1.14))):
         ring(model, fr, way(0.006, s), way(0.0, s), z0, z1, glass)
         bay_posts(s, z0, z1)
-    ring(model, fr, way(0.05, FRONT), way(0.0, FRONT), 0.3, 0.385, YELLOW)
+    ring(model, fr, way(0.05, FRONT), way(0.0, FRONT), 0.3, 0.385, AWNING)
     for p in (-0.45, 0.63):
         gateway(model, fr, "back s", BACK - 0.012, p, 0.28, 0.24, leaf=(
             104, 128, 120), frame=dark, leaves=2)
     for p in (-0.7, 0.1, 0.9):
         add_block(model, fr, BACK - 0.05, BACK, p - 0.04, p + 0.04, 0.15,
-                  0.19, YELLOW)
+                  0.19, AWNING)
     wall_sign(model, fr, "POSTAMT", "back s", BACK, 0.55, 1.266, dot=0.0185,
               ink=(104, 104, 106), board=None, off=0.01)
 

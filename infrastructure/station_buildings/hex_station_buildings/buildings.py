@@ -24,11 +24,12 @@ from tools.threed.solids import (
     Frame, add_block, add_face, add_frustum, add_post, add_prism,
     add_spheroid, ngon)
 from tools.threed.special_colours import (
-    LAMP_WHITE, LAMP_YELLOW, WINDOW, WINDOW_GREY, WINDOW_LILAC)
+    LAMP_WHITE, LAMP_YELLOW, PLAYER, WINDOW, WINDOW_GREY, WINDOW_LILAC)
 from tools.threed.textures import (
     flowers, render_coat, seams, sheeting, weathered, windows, yard)
 
 SIDES = ("s", "p", "back s", "back p")
+OWNER, SECOND = PLAYER
 YELLOW = (236, 204, 20)
 STEEL = (104, 104, 100)
 CONCRETE = (180, 178, 170)
@@ -80,16 +81,16 @@ def rails(model, fr: Frame, half, h, colour, *, n=5):
             limb(model, fr, [(s, p, 0), (s, p, h)], 0.02, colour)
 
 
-def mail_bike(model, fr: Frame, s, p, a=0.0):
-    """A bicycle with the yellow boxes of the post, a round one before the
+def mail_bike(model, fr: Frame, s, p, a=0.0, colour=YELLOW):
+    """A bicycle with the boxes of the post, a round one before the
     handlebars and a flat one behind the saddle."""
     f = along(fr, s, p, a)
     for q in (-0.055, 0.055):
         wheel(model, f, q, 0, 0.034, (128, 128, 130), w=0.01)
     limb(model, f, [(-0.055, 0, 0.034), (0.0, 0, 0.066), (0.055, 0, 0.034)],
          0.014, SLATE)
-    add_spheroid(model, f, 0.06, 0, 0.094, 0.034, YELLOW)
-    add_block(model, f, -0.085, -0.02, -0.028, 0.028, 0.072, 0.1, YELLOW)
+    add_spheroid(model, f, 0.06, 0, 0.094, 0.034, colour)
+    add_block(model, f, -0.085, -0.02, -0.028, 0.028, 0.072, 0.1, colour)
 
 
 def booth(model, fr: Frame, s0, s1, p0, p1, h):
@@ -218,9 +219,9 @@ def post_office(model, fr):
 
 def modern_post_office(model, fr):
     """A concrete corner of two flat wings round a yard of post scooters;
-    the glazed front, rounded at the corner, faces away under a yellow
-    band."""
-    grey, dark, gold = (208, 208, 208), (92, 92, 92), (244, 200, 24)
+    the glazed front, rounded at the corner, faces away under a
+    band in the owner's second colour."""
+    grey, dark, gold = (208, 208, 208), (92, 92, 92), SECOND[7]
     glass, h = (130, 160, 144), 0.57
     slot = SomeLit(0.5, (186, 170, 202), WINDOW_LILAC)
     roof = (202, 202, 202)
@@ -259,7 +260,7 @@ def modern_post_office(model, fr):
     front = [(s0, -0.1), *arc, (0.3, p1)]
     band = [(s0, p0), *arc, (s1, p1)]
     for path, off, z0, z1, colour in ((front, 0.006, 0.02, 0.23, glass),
-                                      (band, 0.03, 0.23, 0.3, YELLOW)):
+                                      (band, 0.03, 0.23, 0.3, SECOND[6])):
         for (a, b), (c, d) in zip(path, path[1:]):
             ns, np_ = normal(a, b, c, d)
             quad = [(a, b), (c, d), (c + ns * off, d + np_ * off),
@@ -280,7 +281,7 @@ def modern_post_office(model, fr):
             ("p", p0, -0.25, 0.24, 0.3, 0.44)):
         on_wall(model, fr, side, wall, (at,), w, z0, z1, gold)
         on_wall(model, fr, side, wall, (at,), w * 0.4, z0 + 0.06, z1 - 0.03,
-                (196, 146, 14), 0.01)
+                SECOND[4], 0.01)
     on_wall(model, fr, "p", p0, (-0.5,), 0.03, 0.3, 0.44, slot)
     on_wall(model, fr, "p", p0, (-0.42, -0.2), 0.14, 0.11, 0.17, slot)
     on_wall(model, fr, "s", -0.01, (-0.36,), 0.2, 0.36, 0.41, slot)
@@ -288,13 +289,13 @@ def modern_post_office(model, fr):
     on_wall(model, fr, "p", -0.16, (0.36,), 0.1, 0.36, 0.42, slot)
     on_wall(model, fr, "p", -0.16, (0.12,), 0.1, 0.1, 0.18, slot)
     on_wall(model, fr, "p", -0.16, (0.43,), 0.17, 0.0, 0.22, gold)
-    add_block(model, fr, 0.3, 0.575, -0.22, -0.16, 0.22, 0.28, YELLOW)
+    add_block(model, fr, 0.3, 0.575, -0.22, -0.16, 0.22, 0.28, SECOND[6])
     for s in (-0.3, -0.24, -0.18, -0.12):
         add_block(model, fr, s - 0.02, s + 0.02, -0.61, -0.57, 0.0, 0.06,
                   WHITE)
     for s, p in ((0.06, -0.5), (0.1, -0.32), (0.27, -0.46), (0.46, -0.44),
                  (0.5, -0.31)):
-        mail_bike(model, fr, s, p, 20)
+        mail_bike(model, fr, s, p, 20, SECOND[6])
 
 
 # --- The Avila town houses ---------------------------------------------------
@@ -415,7 +416,7 @@ def avila_warehouse(model, fr):
 def bulk(model, fr):
     """A cobbled yard in the corner of two brick walls: a hopper on orange
     legs over the lane of the lorries, a loader and a belt behind it."""
-    blue, orange, green = (166, 206, 250), (255, 112, 30), (0, 186, 0)
+    paint, orange, green = OWNER[7], (255, 112, 30), (0, 186, 0)
     belt = (18, 112, 112)
     paved(model, fr, (156, 164, 144), laid=stones,
           zones=[(-0.5, 0.42, -0.12, 0.5, (100, 100, 100))])
@@ -434,26 +435,23 @@ def bulk(model, fr):
                          (s + a * w + b * w, p + b * w - a * w, 0.47)], 0.03,
              orange)
     ring_solid(model, fr, rect(s - 0.05, s + 0.05, p - 0.05, p + 0.05), 0.3,
-               rect(s - w, s + w, p - w, p + w), 0.5, shade(blue, 0.8))
+               rect(s - w, s + w, p - w, p + w), 0.5, OWNER[5])
     for a in (-w, w):           # lamps under it, over the lane
         for b in (-w, w):
             add_block(model, fr, s + 0.75 * a - 0.015, s + 0.75 * a + 0.015,
                       p + b - 0.02, p + b + 0.02, 0.36, 0.38, LAMP_WHITE)
     k = w + 0.025
-    add_post(model, fr, s, p, k, 0.5, 0.7, blue,
-             side_shader=sheeting(fr, blue, pitch=0.06, depth=0.12),
-             top_shader=speckle_shader(blue))
+    add_post(model, fr, s, p, k, 0.5, 0.7, paint)
     add_post(model, fr, s, p, 0.12, 0.7, 0.715, (84, 84, 84),
              top_shader=speckle_shader((84, 84, 84)))
     for t in (-0.36, 0.3):
         truck(model, fr, t, -0.42, cab=green, load="flat", length=0.46)
         ring_solid(model, fr, rect(t - 0.21, t + 0.09, -0.48, -0.36), 0.06,
-                   rect(t - 0.24, t + 0.1, -0.5, -0.34), 0.15, blue,
-                   top_shader=yard(fr, blue, zones=[
-                       (t - 0.22, t + 0.08, -0.48, -0.36,
-                        shade(blue, 0.7))]))
+                   rect(t - 0.24, t + 0.1, -0.5, -0.34), 0.15, paint,
+                   top_shader=yard(fr, paint, zones=[
+                       (t - 0.22, t + 0.08, -0.48, -0.36, OWNER[4])]))
     limb(model, fr, [(-0.45, 0.3, 0.05), (0.42, 0.3, 0.05)], 0.05, belt)
-    add_block(model, fr, 0.38, 0.5, 0.24, 0.4, 0.0, 0.1, (92, 140, 180))
+    add_block(model, fr, 0.38, 0.5, 0.24, 0.4, 0.0, 0.1, OWNER[4])
     wheels(model, along(fr, 0.0, 0.45), (-0.16, 0.06), 0.07, 0.045)
     for a, b, h in ((-0.2, 0.08, 0.08), (-0.19, -0.07, 0.15),
                     (0.17, 0.23, 0.055)):
@@ -487,12 +485,11 @@ def car_park(model, fr):
             limb(model, fr, [(s, p, 0), (s, p, 0.33), (s + ds, p + dp, 0.33)],
                  0.012, pale)
             add_post(model, fr, s + ds, p + dp, 0.013, 0.3, 0.32, LAMP_YELLOW)
-    blue = (150, 186, 232)
+    paint = OWNER[6]
     pitched(model, fr, 0.41, 0.57, 0.38, 0.56, 0.2, 0.27,
-            sheeting(fr, blue), (140, 140, 142), wall_colour=blue,
-            over=0.015, thick=0.012)
+            None, (140, 140, 142), wall_colour=paint, over=0.015, thick=0.012)
     panes(model, fr, "p", 0.38, (0.49,), 0.1, 0.1, 0.17,
-          glass=LAMP_WHITE, frame=blue)
+          glass=LAMP_WHITE, frame=paint)
 
 
 def control(model, fr):
@@ -681,9 +678,10 @@ def goods(model, fr):
 
 
 def modern_warehouse(model, fr):
-    """A white store with two blue bands on a concrete platform: a pair
-    of roller doors at either end, machines on the flat roof."""
-    wall, blue, door = (264, 259, 253), (120, 158, 204), (70, 120, 164)
+    """A white store with two bands in the owner's colour on a concrete
+    platform: a pair of roller doors at either end, machines on the flat
+    roof."""
+    wall, band, door = (264, 259, 253), OWNER[5], OWNER[2]
     dark, z = (54, 52, 50), 0.09
     platform(model, fr, -PLOT, PLOT, -PLOT, PLOT, z,
              (186, 184, 176))
@@ -694,15 +692,14 @@ def modern_warehouse(model, fr):
     t = 0.03
     for box in ((-w, w, -w, t - w), (-w, w, w - t, w), (-w, t - w, -w, w),
                 (w - t, w, -w, w)):
-        add_block(model, fr, *box, 0.585, top, blue)
-    add_post(model, fr, 0.0, 0.0, w + 0.006, 0.34, 0.385, blue,
-             top_shader=speckle_shader(blue))
+        add_block(model, fr, *box, 0.585, top, band)
+    add_post(model, fr, 0.0, 0.0, w + 0.006, 0.34, 0.385, band)
     for side, at in (("p", -w), ("back p", w)):
         panes(model, fr, side, at, (-0.24, 0.24), 0.34, z, 0.3, glass=door,
               frame=dark)
         for q in (0.12, 0.16, 0.2, 0.24):
             on_wall(model, fr, side, at, (-0.24, 0.24), 0.3, q, q + 0.012,
-                    shade(door, 0.75), 0.015)
+                    OWNER[0], 0.015)
         panes(model, fr, side, at, (-0.22, 0.23), 0.08, 0.44, 0.54,
               frame=dark, glass=WINDOW_GREY)
     for side, at, turn in (("s", w, 1), ("back s", -w, -1)):
@@ -731,7 +728,7 @@ def modern_warehouse(model, fr):
     add_block(model, fr, 0.14, 0.42, -0.38, -0.14, 0.59, 0.594,
               (132, 114, 102))
     s, p = -0.2, -0.3
-    add_frustum(model, fr, s, p, 0.09, 0.03, 0.59, 0.64, blue, n=4)
+    add_frustum(model, fr, s, p, 0.09, 0.03, 0.59, 0.64, band, n=4)
     limb(model, fr, [(s, p, 0.64), (s, p, 0.84)], 0.03, (48, 46, 46))
     add_spheroid(model, fr, s, p, 0.86, 0.022, (250, 40, 32))
 
@@ -772,20 +769,20 @@ def ramp_platform(model, fr):
           glass=WINDOW_GREY, frame=white)
     on_wall(model, fr, "back p", -0.12, (0.43,), 0.08, z, 0.24, (126, 98, 84))
     # The mast, a ladder on each of its three sides.
-    s, p, blue = -0.47, 0.47, (160, 194, 232)
+    s, p, paint = -0.47, 0.47, OWNER[6]
     for k in range(6):
         add_post(model, fr, s, p, 0.011, z + 0.035 * k, z + 0.035 * (k + 1),
                  (YELLOW, SLATE)[k % 2])
     posts = ngon(s, p, 0.026, 3)
     for a, b in zip(posts, posts[1:] + posts[:1]):
-        limb(model, fr, [(*a, 0.3), (*a, 1.32)], 0.011, blue)
+        limb(model, fr, [(*a, 0.3), (*a, 1.32)], 0.011, paint)
         for k in range(17):
             h = 0.34 + 0.06 * k
-            limb(model, fr, [(*a, h), (*b, h)], 0.008, blue)
-    railing(model, fr, s, p, 0.1, 1.3, 0.06, blue, n=8)
+            limb(model, fr, [(*a, h), (*b, h)], 0.008, paint)
+    railing(model, fr, s, p, 0.1, 1.3, 0.06, paint, n=8)
     for k in range(6):
         g = along(fr, s, p, 60 * k + 15)
-        limb(model, g, [(0.1, 0, 1.32), (0.13, 0, 1.4)], 0.03, blue)
+        limb(model, g, [(0.1, 0, 1.32), (0.13, 0, 1.4)], 0.03, paint)
         add_block(model, g, 0.12, 0.14, -0.03, 0.03, 1.36, 1.42,
                   LAMP_WHITE)
 

@@ -7,10 +7,10 @@ from __future__ import annotations
 
 from tools.threed.laid import gravel
 from tools.threed.plot import limb, on_wall, wall_sign
-from tools.threed.props import along, plot_of, rect, ring_solid, shade
+from tools.threed.props import along, plot_of, rect, ring_solid
 from tools.threed.render import Model
 from tools.threed.solids import add_block, add_face, add_post, add_solid
-from tools.threed.special_colours import LAMP_RED, WINDOW_GREY
+from tools.threed.special_colours import LAMP_RED, PLAYER, WINDOW_GREY
 from tools.threed.textures import sheeting, weathered, yard
 
 YARD_DIMS = (2, 2)
@@ -18,8 +18,8 @@ YARD_PLOT = plot_of(YARD_DIMS, (120, 1.24, 1.24))
 
 SLAB, TOP = 0.1, 0.6
 PROUD = 0.014       # of the bands before the walls
-WALL, TRIM = (244, 240, 234), (146, 194, 244)
-NAVY, INK = (48, 98, 134), (52, 112, 156)
+OWNER, WALL = PLAYER[0], (244, 240, 234)
+TRIM, INK = OWNER[6], OWNER[2]
 ROOF, FLOOR = (192, 188, 185), (192, 189, 183)
 LOUVRE = (176, 172, 168)
 # The plan from the yard round the back, and the end walls of its arms.
@@ -28,14 +28,14 @@ PLAN = [(INNER, 0.11), (INNER, OUTER), (-1.12, OUTER), (-1.12, -1.22),
         (END, -1.22), (END, 0.11)]
 
 
-def navy(side):
-    """Lighter where the walls lie in the shade: the original's blue is
+def dark(side):
+    """Lighter where the walls lie in the shade: the original's paint is
     the same on both."""
-    return shade(NAVY, 1.5 if side.endswith("p") else 1.0)
+    return OWNER[3 if side.endswith("p") else 1]
 
 
 def band(model, fr, z0, z1):
-    """A blue band round the walls."""
+    """A band in the owner's colour round the walls."""
     d = PROUD
     for (s0, p0), (s1, p1) in zip(PLAN, PLAN[1:] + PLAN[:1]):
         s0, s1 = sorted((s0, s1))
@@ -55,7 +55,7 @@ def parapet(model, fr):
             ("p", OUTER - d, (INNER - 1.12) / 2, INNER + 1.12),
             ("p", 0.11 - d, (END + INNER) / 2, END - INNER)):
         on_wall(model, fr, side, wall, [at], w - 2 * d, TOP, top - 0.004,
-                navy(side), 0.004)
+                dark(side), 0.004)
 
 
 def arrow(model, fr, wall, a, b, z, colour, *, off=0.012, h=0.055):
@@ -71,13 +71,13 @@ def arrow(model, fr, wall, a, b, z, colour, *, off=0.012, h=0.055):
 def roller(model, fr, side, wall, at, w, *, slats=False):
     on_wall(model, fr, side, wall, [at], w + 0.03, SLAB, SLAB + 0.215,
             (60, 60, 62), 0.006)
-    on_wall(model, fr, side, wall, [at], w, SLAB, SLAB + 0.2, navy(side),
+    on_wall(model, fr, side, wall, [at], w, SLAB, SLAB + 0.2, dark(side),
             0.01)
     if slats:
         for k in range(4):
             z = SLAB + 0.03 + 0.045 * k
             on_wall(model, fr, side, wall, [at], w - 0.04, z, z + 0.014,
-                    shade(NAVY, 1.7), 0.014)
+                    OWNER[3], 0.014)
 
 
 def solar(model, f):
