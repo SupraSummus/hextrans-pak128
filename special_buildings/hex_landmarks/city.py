@@ -135,8 +135,8 @@ def church_02(model, fr):
             at=[14.5, 22.2], high=54.5,
             windows=dict(all=1, abreast=2, wide=1.4, low=33, high=50,
                          paint="louvre"),
-            windows_sill=dict(all=1, wide=4.6, low=26, high=30.5,
-                              paint="brown"),
+            patch_sill=dict(all=1, wide=4.6, low=26, high=30.5,
+                            paint="brown"),
             door=dict(front=1, wide=4, high=13, arch=True, paint="wood",
                       rim="stone")),
         post=dict(at=[-18, -2.3], foot=50, high=7, paint="iron"),
@@ -316,8 +316,8 @@ def st_peter(model, fr):
     aisle = dict(
         wide=16, deep=39, high=20, corners=ribs,
         ledge=line | dict(low=19), ledge_low=line | dict(low=13),
-        windows_teeth=teeth | dict(all=8, low=11, high=13),
-        windows_teeth_high=teeth | dict(right=16, left=16, low=16, high=18),
+        patch_teeth=teeth | dict(all=8, low=11, high=13),
+        patch_teeth_high=teeth | dict(right=16, left=16, low=16, high=18),
         windows=light | dict(front=[8], wide=2.5, low=16, high=21),
         windows_slit=slit | dict(front=[8], low=5, high=8.5),
         windows_side=light | dict(right=[6, 14, 26, 34], left=[5, 13, 25, 33],
@@ -337,8 +337,8 @@ def st_peter(model, fr):
         nave=dict(
             at=[0, 5], wide=27, deep=50, high=42.5, corners=ribs,
             ledge=line | dict(low=21), ledge_mid=line | dict(low=37),
-            windows_teeth=teeth | dict(front=9, low=19, high=21),
-            windows_teeth_high=teeth | dict(front=9, low=35, high=37),
+            patch_teeth=teeth | dict(front=9, low=19, high=21),
+            patch_teeth_high=teeth | dict(front=9, low=35, high=37),
             windows=light | dict(front=1, abreast=3, wide=3.6, low=24,
                                  high=34, arch=True),
             windows_blind=dict(front=1, abreast=3, wide=3, low=40, high=46,
@@ -356,8 +356,8 @@ def st_peter(model, fr):
         transept=dict(
             at=[0, -18.5], wide=62, deep=19, high=44, corners=ribs,
             ledge=line | dict(low=22),
-            windows_teeth=teeth | dict(sides=7, low=20, high=22),
-            windows_teeth_high=teeth | dict(sides=7, low=38.5, high=40.5),
+            patch_teeth=teeth | dict(sides=7, low=20, high=22),
+            patch_teeth_high=teeth | dict(sides=7, low=38.5, high=40.5),
             windows=light | dict(sides=1, wide=4, low=30.5, high=37,
                                  round=True),
             windows_low=light | dict(sides=[4, 15], wide=2.5, low=25,
@@ -502,8 +502,8 @@ def mosque(model, fr):
         stripe=dict(low=41, floors="ground", paint="pale"),
         ledge=dict(low=40, high=1, floors="ground", paint="shade"),
         ledge_top=dict(low=46, high=1, floors="ground", paint="pale"),
-        windows_teeth=dict(all=11, wide=1, low=42, high=45, floors="ground",
-                           paint="rose"))
+        patch_teeth=dict(all=11, wide=1, low=42, high=45, floors="ground",
+                         paint="rose"))
     front = hall | dict(
         door_niche=dict(wide=10, high=24, arch="pointed", paint="pale",
                         rim="rose"),
@@ -539,7 +539,7 @@ def mosque(model, fr):
         main=hall | gates("right", 6, 17, 28) | dict(
             at=[5.5, -5], wide=42, deep=45),
         pier=hall | dict(at=[23.5, -21.5], wide=8, deep=13,
-                         windows_teeth=hall["windows_teeth"] | dict(all=4)),
+                         patch_teeth=hall["patch_teeth"] | dict(all=4)),
         roof=dict(at=[2, -19], wide=36, deep=15, foot=46, high=1,
                   roof=dict(kind="hip", high=12, eaves=0, paint="tiles")),
         trunk=dict(at=[1, 1], round=True, wide=19, foot=44, high=12),
@@ -869,8 +869,8 @@ def old_house(model, fr):
         oriel=dict(
             at=[23, 26], askew=45, wide=7.5, foot=9, storeys=2, storey=17,
             paint="pale", stripe=dict(paint="stone", low=0, high=1),
-            windows_panel=dict(all=1, wide=5.5, low=1, high=5,
-                               paint="yellow"),
+            patch_panel=dict(all=1, wide=5.5, low=1, high=5,
+                             paint="yellow"),
             windows=dict(all=1, wide=4, low=6, high=14, rim="brown"),
             roof=dict(kind="hip", high=7, paint="tile")),
         neighbour=dict(

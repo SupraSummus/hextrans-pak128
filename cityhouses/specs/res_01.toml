@@ -1348,7 +1348,7 @@ windows_middle = {faces = 1, wide = 10, low = 3, high = 12, rim = "rim", panes =
 windows_narrow = {sides = [7, 19], wide = 3, low = 3, high = 11, rim = "rim", hood = "stucco"}
 ledge = {paint = "stucco", low = 13, high = 1}
 door = {faces = 1, paint = "iron", rim = "stucco", wide = 7, high = 15, lit = true}
-windows_sign = {faces = 1, wide = 6, low = 5, high = 12, paint = "wine", arch = true, floors = [1]}
+patch_sign = {faces = 1, wide = 6, low = 5, high = 12, paint = "wine", arch = true, floors = [1]}
 balconies = {right = [32, 43], wide = 10, high = 5, out = 6, paint = "stairs", apart = 3, low = 2}
 bars = {at = [26, -14], wide = 6, deep = 22, low = 1, high = 2, paint = "stairs"}
 ledge_eaves = {paint = "slate", out = 2, low = 14, high = 6, floors = "top"}

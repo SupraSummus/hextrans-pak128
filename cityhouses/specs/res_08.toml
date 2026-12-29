@@ -520,7 +520,7 @@ high = 51
 windows_loggia = {front = [11, 25, 39, 53], wide = 12, high = 11, paint = "shade", floors = "upper"}
 windows_curtain = {front = [13, 27, 41, 55], high = 11, paint = "tan", floors = "upper"}
 windows_pane = {front = [16, 30, 44, 58], wide = 2.5, high = 11, floors = "upper"}
-windows_sill = {front = [11, 25, 39, 53], wide = 12, low = 3, high = 4, paint = "iron", floors = "upper"}
+patch_sill = {front = [11, 25, 39, 53], wide = 12, low = 3, high = 4, paint = "iron", floors = "upper"}
 windows.right = [16, 21, 32, 38, 50, 55]
 windows.left = [9, 14, 26, 32, 43, 48]
 windows.back = 4

@@ -65,12 +65,12 @@ foot = 18
 high = 47
 paint = "red"
 deck = "red"
-windows_bun = {sides = [43], wide = 26, low = 30, high = 45, paint = "bun", arch = true}
-windows_salad = {sides = [43], wide = 26, low = 23, high = 26, paint = "salad"}
-windows_meat = {sides = [43], wide = 26, low = 26, high = 30, paint = "beef"}
-windows_foot = {sides = [43], wide = 24, low = 17, high = 23, paint = "bun"}
-windows_w = {sides = [9, 21.5], wide = 15, low = 15, high = 75, paint = "yellow", round = true}
-windows_w_inside = {sides = [9, 21.5], wide = 6, low = 21, high = 69, paint = "red", round = true}
+patch_bun = {sides = [43], wide = 26, low = 30, high = 45, paint = "bun", arch = true}
+patch_salad = {sides = [43], wide = 26, low = 23, high = 26, paint = "salad"}
+patch_meat = {sides = [43], wide = 26, low = 26, high = 30, paint = "beef"}
+patch_foot = {sides = [43], wide = 24, low = 17, high = 23, paint = "bun"}
+patch_w = {sides = [9, 21.5], wide = 15, low = 15, high = 75, paint = "yellow", round = true}
+patch_w_inside = {sides = [9, 21.5], wide = 6, low = 21, high = 69, paint = "red", round = true}
 
 [COM_07_03]
 ground = "cobbles"
@@ -123,9 +123,9 @@ cut = {"front right" = 5}
 windows = {right = 2, wide = 8, low = 5, high = 13, paint = "white"}
 windows_back = {back = 2, wide = 5, low = 3, high = 11}
 roof = {kind = "hip", slope = [[2.5, 6]], eaves = 1, trim = "lamp"}
-windows_bun = {front = [9], wide = 15, low = 6, high = 15, paint = "bun", arch = true}
-windows_filling = {front = [9], wide = 15, low = 4, high = 6, paint = "meat"}
-windows_salad = {front = [9], wide = 15, low = 2.5, high = 4, paint = "salad"}
+patch_bun = {front = [9], wide = 15, low = 6, high = 15, paint = "bun", arch = true}
+patch_filling = {front = [9], wide = 15, low = 4, high = 6, paint = "meat"}
+patch_salad = {front = [9], wide = 15, low = 2.5, high = 4, paint = "salad"}
 
 [COM_07_03.attic]
 at = [-20, -14]
@@ -180,7 +180,7 @@ deep = 48
 high = 17
 deck = "deck"
 windows = {right = [10, 38], left = 2, wide = 15, low = 6, high = 13, panes = 5, posts = "wall"}
-windows_tractor = {front = [10], wide = 10, low = 5, high = 12, paint = "iron"}
+patch_tractor = {front = [10], wide = 10, low = 5, high = 12, paint = "iron"}
 door = {right = [24], high = 12, paint = "navy"}
 parapet = {paint = "white"}
 
@@ -237,7 +237,7 @@ hut = {high = 26}
 [COM_07_06.house]
 storeys = 1
 windows = {floors = "ground"}
-windows_brick = {floors = "ground"}
+patch_brick = {floors = "ground"}
 windows_right = {floors = "ground"}
 door = false
 door_garage = false
@@ -245,7 +245,7 @@ door_garage = false
 [COM_07_06.wing]
 storeys = 1
 windows = {floors = "ground"}
-windows_sign = false
+patch_sign = false
 door = false
 
 [COM_07_09]
@@ -492,7 +492,7 @@ deck = "deck"
 [COM_07_16]
 like = "COM_06_26"
 house = {storeys = 2}
-wing = {storeys = 3, windows_sign = false}
+wing = {storeys = 3, patch_sign = false}
 stairs = {storeys = 3}
 
 [COM_07_17]
@@ -635,7 +635,7 @@ windows.panes = 2
 windows.rim = "slate"
 windows.posts = "slate"
 windows.floors = [2, 3, 4]
-windows_wine = false
+patch_wine = false
 pilasters = false
 parapet = {paint = "white"}
 vents_grey = {at = [[-5, -4], [0, -6], [-5, 1], [0, -1]], wide = 4, high = 2, paint = "slabs"}
@@ -662,12 +662,12 @@ storey = 18
 plinth = 2
 windows = {all = 5, wide = 6, low = 2, high = 16, floors = "upper"}
 shop = {sides = ["front"], high = 13}
-windows_sign.faces = 1
-windows_sign.wide = 30
-windows_sign.low = 15
-windows_sign.high = 18
-windows_sign.paint = "red"
-windows_sign.floors = "ground"
+patch_sign.faces = 1
+patch_sign.wide = 30
+patch_sign.low = 15
+patch_sign.high = 18
+patch_sign.paint = "red"
+patch_sign.floors = "ground"
 roof = {along = "deep", high = 13, paint = "mint"}
 
 [COM_07_21.wing]

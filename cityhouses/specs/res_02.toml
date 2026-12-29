@@ -803,7 +803,7 @@ windows.paint = "iron"
 windows.arch = true
 windows.rim = "slate"
 windows_shop = {right = [36], wide = 9, low = 3, high = 16, paint = "sand", rim = "red"}
-windows_board = {right = [47], wide = 9, low = 3, high = 16, paint = "maroon", rim = "red"}
+patch_board = {right = [47], wide = 9, low = 3, high = 16, paint = "maroon", rim = "red"}
 
 [RES_02_28.upper]
 at = [1, 0]

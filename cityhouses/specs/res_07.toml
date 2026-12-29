@@ -787,7 +787,7 @@ deep = 50
 storeys = 4
 storey = 16
 high = 64
-windows_plaster = {sides = 1, wide = 49, low = 0, high = 63, paint = "tan", floors = "ground"}
+patch_plaster = {sides = 1, wide = 49, low = 0, high = 63, paint = "tan", floors = "ground"}
 windows.faces = [9, 25]
 windows.sides = [6, 16, 34, 44]
 windows.wide = 5
@@ -900,6 +900,6 @@ rail = [110, 92, 88]
 
 [RES_07_60.house]
 storeys = 12
-windows_plaster = {high = 182}
+patch_plaster = {high = 182}
 windows_side = {high = 182}
 windows_middle = {high = 182}

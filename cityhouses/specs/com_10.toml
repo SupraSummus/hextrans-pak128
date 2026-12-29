@@ -329,9 +329,9 @@ windows.rim = "wall"
 windows.posts = "frame"
 stripe = {low = -1, high = 0, paint = "brown", floors = "upper"}
 stripe_low = {low = -1, high = 11, paint = "plinth", floors = "ground"}
-windows_mural = {sides = 1, wide = 25, low = 14, high = 52, paint = "mural", floors = "ground"}
-windows_face = {sides = 1, wide = 13, low = 20, high = 46, paint = "teal", floors = "ground"}
-windows_sky = {sides = 1, wide = 25, low = 46, high = 52, paint = "azure", floors = "ground"}
+patch_mural = {sides = 1, wide = 25, low = 14, high = 52, paint = "mural", floors = "ground"}
+patch_face = {sides = 1, wide = 13, low = 20, high = 46, paint = "teal", floors = "ground"}
+patch_sky = {sides = 1, wide = 25, low = 46, high = 52, paint = "azure", floors = "ground"}
 laid = "smooth"
 roof = {kind = "flat", paint = "deck", eaves = 2}
 
@@ -341,9 +341,9 @@ at = [-18, 7]
 wide = 32
 deep = 34
 windows = {wide = 26, panes = 6}
-windows_mural = false
-windows_face = false
-windows_sky = false
+patch_mural = false
+patch_face = false
+patch_sky = false
 windows_sides.sides = 1
 windows_sides.wide = 26
 windows_sides.low = 2
@@ -418,8 +418,8 @@ wide = 17
 deep = 1
 high = 51
 paint = "cream"
-windows_violin = {front = [9.5], wide = 5, low = 35, high = 41, paint = "wood"}
-windows_piano = {front = [7], wide = 8, low = 24, high = 30, paint = "sky"}
+patch_violin = {front = [9.5], wide = 5, low = 35, high = 41, paint = "wood"}
+patch_piano = {front = [7], wide = 8, low = 24, high = 30, paint = "sky"}
 stripe = {low = 0, high = 4, paint = "dark"}
 
 [COM_10_25]

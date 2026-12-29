@@ -449,7 +449,7 @@ door = {front = [5, 13, 21], wide = 5, paint = "iron", rim = "white"}
 windows_back = {back = 2, wide = 5, low = 14, high = 21}
 roof = {kind = "shed", side = "right", high = 13, trim = "white"}
 windows_upper = {sides = 1, wide = 34, low = 15, high = 22, paint = "blue", panes = [12, 1], posts = "blue_dark"}
-windows_band = {sides = 1, wide = 34, low = 13, high = 15, paint = "white"}
+patch_band = {sides = 1, wide = 34, low = 13, high = 15, paint = "white"}
 
 [IND_10_19.sign]
 side = "front"

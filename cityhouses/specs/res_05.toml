@@ -330,7 +330,7 @@ at = [7.5, 8]
 windows = {right = 1, left = [7, 20], faces = [41]}
 windows_square = {right = [9, 35], front = false, back = false, left = false}
 door = {front = [29]}
-windows_garage = {front = [13], wide = 16, low = 1, high = 15, paint = "stone"}
+patch_garage = {front = [13], wide = 16, low = 1, high = 15, paint = "stone"}
 
 [RES_05_13]
 lit = 0.1
@@ -729,7 +729,7 @@ paint = "pale_grey"
 windows = {front = [40], back = [12, 26, 40], sides = 2, wide = 6, low = 1, high = 8, reveal = "brown", sill = "navy"}
 roof = {high = 8, eaves = 3, slopes = {back = "dark_black"}}
 gable = {paint = "wall"}
-windows_plants = {right = [26], left = [8], wide = 5, low = 1, high = 3.5, paint = "leaf", floors = "lower"}
+patch_plants = {right = [26], left = [8], wide = 5, low = 1, high = 3.5, paint = "leaf", floors = "lower"}
 
 [RES_05_22.upper]
 at = [-4, 16]
@@ -741,8 +741,8 @@ storey = 15
 plinth = 7
 paint = "pale_grey"
 windows = {faces = 2, sides = 1, wide = 6, low = 5, high = 13, reveal = "brown", sill = "navy"}
-windows_plants = {faces = [20], wide = 5, low = 5, high = 7.5, paint = "leaf", floors = "lower"}
-windows_plant = {faces = [8], wide = 5, low = 5, high = 7.5, paint = "leaf", floors = "top"}
+patch_plants = {faces = [20], wide = 5, low = 5, high = 7.5, paint = "leaf", floors = "lower"}
+patch_plant = {faces = [8], wide = 5, low = 5, high = 7.5, paint = "leaf", floors = "top"}
 
 [RES_05_22.head]
 at = [-6, 14.5]
@@ -979,7 +979,7 @@ vents.at = [[-5.5, -17], [2.5, -17], [-5.5, -10], [2.5, -10]]
 vents.wide = 6
 vents.high = 3
 vents.paint = "frame"
-windows_light = {faces = [16], wide = 3, low = 2, high = 13, paint = "cream"}
+patch_light = {faces = [16], wide = 3, low = 2, high = 13, paint = "cream"}
 door = {front = [12], wide = 5, low = -21, high = -6, paint = "felt"}
 
 [RES_05_56.tower]
