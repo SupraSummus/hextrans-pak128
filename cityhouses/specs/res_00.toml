@@ -820,7 +820,7 @@ pilasters.right = [13, 26, 39, 51]
 pilasters.left = [7, 19, 32, 45]
 pilasters.wide = 3
 pilasters.paint = "post"
-balconies = {right = [20, 33, 46], wide = 12, paint = "rail", floor = "rail"}
+balconies = {right = [20, 33, 46], wide = 12, paint = "rail", floor = "rail", out = 4}
 balconies_awning = {right = [22, 35, 48], wide = 6, high = 6, out = 3, paint = "teal"}
 roof.kind = "half-hip"
 roof.along = "deep"

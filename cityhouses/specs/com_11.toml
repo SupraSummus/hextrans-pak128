@@ -340,7 +340,7 @@ paint = "granite"
 deck = "dark"
 cut = {"front right" = 15}
 stripe = {low = 20, paint = "dark"}
-brick = {paint = "dark"}
+brick = {paint = "dark", share = 0.05}
 
 [COM_11_49]
 like = "COM_11_48"

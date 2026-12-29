@@ -638,7 +638,7 @@ deep = 35
 storeys = 2
 storey = 27
 plinth = 3
-brick = {paint = "burnt"}
+brick = {paint = "burnt", share = 0.05}
 windows = {sides = 3, wide = 8, low = 1, high = 18, panes = [2, 5], posts = "wall"}
 windows_top = {sides = 3, wide = 8, low = 21, high = 24, paint = "yellow"}
 windows_window = {faces = [28], wide = 9, low = 34, high = 50, paint = "lilac", panes = [3, 5], posts = "wall", floors = "ground"}

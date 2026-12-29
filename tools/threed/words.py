@@ -143,6 +143,11 @@ class Plot:
             return [at]
         return [q for one in at for q in self.spots(one, wide, deep)]
 
+    def boxes(self, at, wide, deep):
+        """`[a0, a1, b0, b1]` of what is so large, at each `at`."""
+        for a, b in self.spots(at, wide, deep):
+            yield [a - wide / 2, a + wide / 2, b - deep / 2, b + deep / 2]
+
     def foot(self, foot=0, on=None):
         """How high up something stands."""
         under = each_body(self, **words(self.parts[on]))[0].top if on else 0
@@ -202,29 +207,35 @@ DECKS = {"gravel": gravel, "flags": flags, "smooth": smooth,
 
 
 def area(plot: Plot, kind, *, at=(0, 0), wide=63, deep=63, paint=None,
-         closed=True, kerb=None):
+         kerb=None):
     """Ground of its own `paint`, over what is under it, with a `kerb` of
-    another round it.  Paving that is not `closed` and fills the plot goes on
-    to the edges of the hex, where the neighbours' goes on; a garden or a
-    field ends where the original's does."""
+    another round it."""
     if kerb:
         area(plot, "slabs", at=plot.spots(at, wide, deep), wide=wide + 2,
              deep=deep + 2, paint=kerb)
-    usual, look, paving = GROUND[kind]
-    paint = plot.paint(paint or usual)
-    for a, b in plot.spots(at, wide, deep):
+    for box in plot.boxes(at, wide, deep):
         plot.layer += 1
-        plan = plot.plan(a - wide / 2, a + wide / 2, b - deep / 2,
-                         b + deep / 2)
-        plans = [(plan, "back")]
-        if paving and not closed and \
-                min(plan[1], -plan[0], plan[3], -plan[2]) > 0.93 * PLOT:
-            plans = [((-e, e, -e, e), layer) for e, layer in (
-                (PLOT, "back"), (1.0, APRON))]
-        for plan, layer in plans:
-            add_block(plot.model, plot.fr, *plan, 0.0,
-                      0.01 + 4e-4 * plot.layer, paint, layer,
-                      top_shader=look(plot.fr, paint))
+        lay(plot, kind, plot.plan(*box), paint)
+
+
+def lay(plot: Plot, kind, plan, paint=None, layer="back"):
+    """Ground of that `kind`, over what is under it."""
+    usual, look, _ = GROUND[kind]
+    paint = plot.paint(paint or usual)
+    add_block(plot.model, plot.fr, *plan, 0.0, 0.01 + 4e-4 * plot.layer,
+              paint, layer, top_shader=look(plot.fr, paint))
+
+
+def whole(plot: Plot, kind):
+    """The ground of the whole plot.  Paving goes on to the edges of the hex,
+    where the neighbours' goes on; a garden or a field ends where the
+    original's does."""
+    if GROUND[kind][2]:
+        plot.layer += 1
+        lay(plot, kind, (-PLOT, PLOT, -PLOT, PLOT))
+        lay(plot, kind, (-1.0, 1.0, -1.0, 1.0), layer=APRON)
+    else:
+        area(plot, kind)
 
 
 # What a wall or a crate is `laid` of.
@@ -232,49 +243,62 @@ WALLING = {"bricks": bricks, "stones": blocks, "boards": boards,
            "planks": partial(sheeting, pitch=3 * PX)}
 
 
-def fence(plot: Plot, kind, *, at=(0, 0), wide=63, deep=63, high, paint=None,
-          sides=SIDES, gate=(None, 0), laid=None, **k):
-    """Round each plot, or on some of its `sides`, `high`: a "hedge", a "wall"
-    `laid` of something, or palings, with a `gate` in one side,
-    `[side, place]`."""
-    thick = 3 if kind == "hedge" else 1
-    paint = paint or ("hedge" if kind == "hedge" else "white")
+def edges(plot: Plot, thick, *, at=(0, 0), wide=63, deep=63, sides=SIDES,
+          gate=(None, 0)):
+    """`[a0, a1, b0, b1]` of what runs, so `thick`, along each of the `sides`
+    of an area, with a `gate` in one of them, `[side, place]`."""
     for (a, b), side in product(plot.spots(at, wide, deep), sides):
         across = side in ("front", "back")
         out = (deep if across else wide) / 2 - thick / 2
         mid = (b if across else a) + out * (1 if side in ("front", "right")
                                             else -1)
         half, on = (wide / 2, a) if across else (deep / 2, b)
-        runs = [(-half, half)] if side != gate[0] else [
-            (-half, gate[1] - 4), (gate[1] + 4, half)]
-        for u0, u1 in runs:
-            span = on + u0, on + u1, mid - thick / 2, mid + thick / 2
-            strip = plot.plan(*(span if across else span[2:] + span[:2]))
-            if kind == "hedge":
-                clip(plot, strip, high * UP, plot.paint(paint), **k)
-            elif kind == "wall":
-                colour = plot.paint(paint)
-                add_block(plot.model, plot.fr, *strip, 0.0, high * UP, colour,
-                          side_shader=laid and WALLING[laid](plot.fr, colour),
-                          **k)
-            else:
-                ends = [[u, mid] if across else [mid, u]
-                        for u in (on + u0 + 0.5, on + u1 - 0.5)]
-                palings(plot, kind, at=ends[0], ends=ends[1:], high=high,
-                        paint=paint, **k)
+        for u0, u1 in [(-half, half)] if side != gate[0] else [
+                (-half, gate[1] - 4), (gate[1] + 4, half)]:
+            along, over = (on + u0, on + u1), (mid - thick / 2,
+                                               mid + thick / 2)
+            yield [*along, *over] if across else [*over, *along]
 
 
-def clip(plot: Plot, plan, high, colour):
+def hedge(plot: Plot, kind, *, high, paint="hedge", **where):
+    """Round an area (`edges`)."""
+    for box in edges(plot, 3, **where):
+        clip(plot, box, high, paint)
+
+
+def wall(plot: Plot, kind, *, high, paint="white", laid=None, **where):
+    """Round an area (`edges`), maybe `laid` of something."""
+    paint = plot.paint(paint)
+    for box in edges(plot, 1, **where):
+        add_block(plot.model, plot.fr, *plot.plan(*box), 0.0, high * UP, paint,
+                  side_shader=laid and WALLING[laid](plot.fr, paint))
+
+
+APART = 0.045 / PX      # palings, if not said
+
+
+def fence(plot: Plot, kind, *, high, paint="white", apart=APART, **where):
+    """Palings, so far `apart`, round an area (`edges`)."""
+    for a0, a1, b0, b1 in edges(plot, 1, **where):
+        # From the middle of one corner post to that of the next.
+        palings(plot, kind, at=[a0 + 0.5, b0 + 0.5],
+                ends=[[a1 - 0.5, b1 - 0.5]], high=high, paint=paint,
+                apart=apart)
+
+
+def clip(plot: Plot, box, high, paint):
     """A hedge."""
-    leaves = clipped(colour, 0.05)
-    add_block(plot.model, plot.fr, *plan, 0.0, high, colour,
+    paint = plot.paint(paint)
+    leaves = clipped(paint, 0.05)
+    add_block(plot.model, plot.fr, *plot.plan(*box), 0.0, high * UP, paint,
               side_shader=leaves, top_shader=leaves)
 
 
-def palings(plot: Plot, kind, *, at, ends, paint="wood", **k):
+def palings(plot: Plot, kind, *, at, ends, paint="wood", apart=APART, **k):
     """A straight fence from each `at` to its place among the `ends`."""
     for one, end in zip(plot.spots(at), plot.spots(ends)):
-        thing(plot, "fence", at=one, ends=[end], paint=paint, **k)
+        thing(plot, "fence", at=one, ends=[end], paint=paint,
+              apart=apart, **k)
 
 
 def struts(plot: Plot, kind, *, at, ends, **k):
@@ -347,8 +371,9 @@ def tractor(plot: Plot, kind, *, at, paint, cab=None, facing="front",
 # --- Things ------------------------------------------------------------------
 
 # Snow lies on them.
-SNOWY = {"tank", "table", "awning", "statue", "boulder", "bench", "bridge",
-         "silo", "turned", "fan", "ball", "dome", "water_tower", "walk"}
+SNOWY = {"tank", "table", "awning", "stone_table", "boulder", "bench",
+         "bridge", "silo", "turned", "fan", "ball", "dome", "water_tower",
+         "walk"}
 # What the words of a thing measure; the others are taken as they are.
 UNITS = {**dict.fromkeys(("high", "rise", "floor", "hook"), UP),
          **dict.fromkeys(("wide", "deep", "long", "apart", "jib", "back",
@@ -411,7 +436,7 @@ THICK = {"thin": 0.85, "usual": 1, "stout": 2}
 
 
 def block(plot: Plot, kind, *, at, wide=None, deep=None, high=None,
-          thick="usual", paint="stone", look=None, laid=None, **foot):
+          thick="usual", paint="stone", laid=None, **foot):
     """A post, a beam, a slab, from `foot` up, maybe `laid` like a wall.  It
     is as deep as `wide`, unless it is a beam or a panel, which are long;
     any other length not said is its thickness, one of `THICK`.  A post that
@@ -422,29 +447,28 @@ def block(plot: Plot, kind, *, at, wide=None, deep=None, high=None,
                      paint=paint)
     square = wide if kind not in ("beam", "panel") else None
     wide, deep, high = wide or thick, deep or square or thick, high or thick
-    if laid:
-        look = WALLING[laid](plot.fr, plot.paint(paint, wall=True))
-    for a, b in plot.spots(at, wide, deep):
-        plot.block(a - wide / 2, a + wide / 2, b - deep / 2, b + deep / 2,
-                   z, z + high, paint, side_shader=look, top_shader=look)
+    look = laid and WALLING[laid](plot.fr, plot.paint(paint, wall=True))
+    for box in plot.boxes(at, wide, deep):
+        plot.block(*box, z, z + high, paint, side_shader=look,
+                   top_shader=look)
 
 
 def shrub(plot: Plot, kind, *, at, wide, deep, high, paint="hedge"):
     """Clipped to a block."""
-    for a, b in plot.spots(at, wide, deep):
-        clip(plot, plot.plan(a - wide / 2, a + wide / 2,
-                             b - deep / 2, b + deep / 2),
-             high * UP, plot.paint(paint))
+    for box in plot.boxes(at, wide, deep):
+        clip(plot, box, high, paint)
 
 
 def planted(plot: Plot, kind, *, at, wide, deep, high=4, paint="herbs",
             blooms=BLOSSOM, **foot):
     """Flowers, `high`, their `blooms` in several paints among the leaves, some
     on stalks over them."""
-    paints, z = [*map(plot.paint, (paint, *blooms))], foot.pop("foot", 0)
-    for low, look in (0, flowers(*paints)), (high / 2, stalks(*paints)):
-        block(plot, kind, at=at, wide=wide, deep=deep, foot=z + low,
-              high=high / 2, paint=paint, look=look, **foot)
+    paints, z = [*map(plot.paint, (paint, *blooms))], plot.foot(**foot)
+    for look in flowers(*paints), stalks(*paints):
+        for box in plot.boxes(at, wide, deep):
+            plot.block(*box, z, z + high / 2, paint, side_shader=look,
+                       top_shader=look)
+        z += high / 2
 
 
 WALLS = {"front": "s", "back": "back s", "right": "back p", "left": "p"}
@@ -482,8 +506,7 @@ def porch(plot: Plot, kind, *, at, wide, deep, high, low=0, posts=3,
           paint="wood", floor=None, deck=None, **roof):
     """A roof `high` up on posts, two at the back and `posts` in front, over a
     floor at `low` with a rail round it."""
-    for a, b in plot.spots(at, wide, deep):
-        a0, a1, b0, b1 = a - wide / 2, a + wide / 2, b - deep / 2, b + deep / 2
+    for a0, a1, b0, b1 in plot.boxes(at, wide, deep):
         front = [(a0 + 1 + (wide - 2) * i / (posts - 1), b1 - 1)
                  for i in range(posts)]
         for p, q in [*front, (a0 + 1, b0 + 1), (a1 - 1, b0 + 1)]:
@@ -493,7 +516,8 @@ def porch(plot: Plot, kind, *, at, wide, deep, high, low=0, posts=3,
             for span in ((a0, a1, b1 - 1.5, b1 - 0.5), (a0, a0 + 1, b0, b1),
                          (a1 - 1, a1, b0, b1)):
                 plot.block(*span, low + 4, low + 5, paint)
-        bodies(plot, kind, at=[a, b], wide=wide, deep=deep, foot=high,
+        bodies(plot, kind, at=[(a0 + a1) / 2, (b0 + b1) / 2],
+               wide=wide, deep=deep, foot=high,
                high=1.5, paint=paint, deck=deck or paint, **roof)
 
 
@@ -501,13 +525,12 @@ def steps(plot: Plot, kind, *, at, wide, deep, high, side="back",
           paint="slabs"):
     """Up to `high`, towards the `side` behind them."""
     n = max(1, round(high / 1.7))
-    for a, b in plot.spots(at, wide, deep):
+    edge = {"back": 3, "front": 2, "left": 1, "right": 0}[side]
+    for box in plot.boxes(at, wide, deep):
         for i in range(n):
-            box = [a - wide / 2, a + wide / 2, b - deep / 2, b + deep / 2]
-            edge = {"back": 3, "front": 2, "left": 1, "right": 0}[side]
-            long = (wide if edge < 2 else deep) * i / n
-            box[edge] += long if edge % 2 == 0 else -long
-            plot.block(*box, 0, high * (i + 1) / n, paint)
+            step, long = list(box), (wide if edge < 2 else deep) * i / n
+            step[edge] += long if edge % 2 == 0 else -long
+            plot.block(*step, 0, high * (i + 1) / n, paint)
 
 
 KINDS = {**dict.fromkeys(city_things.KINDS, thing),
@@ -515,10 +538,9 @@ KINDS = {**dict.fromkeys(city_things.KINDS, thing),
          **dict.fromkeys(("block", "post", "beam", "slab", "panel", "step"),
                          block),
          "shrub": shrub, "flowers": planted, "sign": sign, "palings": palings,
-         "struts": struts,
-         "fence": fence, "hedge": fence, "wall": fence, "cars": cars,
-         "car": cars, "parasols": parasols, "lamps": lamps, "porch": porch,
-         "steps": steps, "tractor": tractor}
+         "struts": struts, "fence": fence, "hedge": hedge, "wall": wall,
+         "cars": cars, "car": cars, "tractor": tractor, "parasols": parasols,
+         "lamps": lamps, "porch": porch, "steps": steps}
 
 
 def words(k: dict) -> dict:
@@ -532,11 +554,11 @@ def feet(k):
     return [k | {"foot": z} for z in foot] if isinstance(foot, list) else [k]
 
 
-def built(model, fr: Frame, snow=False, *, facing="front", ground=None,
-          paints={}, lit=None, **parts) -> None:
+def built(model, fr: Frame, *, facing="front", ground=None, paints={},
+          lit=None, **parts) -> None:
     """All `parts` of a building on the plot of `fr`, its front on the side
-    it is `facing`, the "front" at `+s`.  Under `snow` a crop is stubble.  At
-    night a share of its windows is `lit` (`Plot.glass`)."""
+    it is `facing`, the "front" at `+s`.  At night a share of its windows is
+    `lit` (`Plot.glass`)."""
     u = [fr.u, fr.v, (-fr.u[0], -fr.u[1]), (-fr.v[0], -fr.v[1])]
     plot = Plot(model, Frame(u[SIDES.index(facing)], fr.origin), paints, parts,
                 lit)
@@ -545,9 +567,7 @@ def built(model, fr: Frame, snow=False, *, facing="front", ground=None,
     plot.bodies = [body for kind, k in some if kind not in KINDS
                    for body in each_body(plot, **k)]
     if ground:
-        area(plot, ground, closed=False)
+        whole(plot, ground)
     # What lies on the ground, then what stands on it.
     for kind, k in sorted(some, key=lambda part: part[0] not in GROUND):
-        if snow and kind == "crop":
-            kind = "stubble"
         KINDS.get(kind, bodies)(plot, kind, **k)

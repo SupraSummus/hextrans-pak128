@@ -832,7 +832,7 @@ ledge_eaves = {paint = "navy", low = 12, floors = "top"}
 roof = {along = "deep", high = 13, dormers = {right = 1, wide = 11, high = 7, paint = "roof", inset = 4, arch = true, rim = "rim", posts = "rim"}, windows = {right = [[8.5, 4], [41, 4]], paint = [170, 160, 145], high = 3}}
 chimney = {at = [-2, 11], high = 14, paint = "rose"}
 windows_loggia = {right = [26.5], wide = 11, low = 0, high = 15, deep = 5, paint = "wall", panes = [2, 1], posts = "rim", floors = "upper"}
-balconies = {right = [26.5], wide = 12, out = 1, high = 5, floors = "upper", paint = "navy"}
+balconies = {right = [26.5], wide = 12, high = 5, floors = "upper", paint = "navy"}
 door_recess = {right = [30], wide = 7, high = 13, deep = 5, paint = "rose", sill = "tile"}
 windows_side = {faces = [6, 17], reveal = "rim", sill = "rim"}
 stripe_foot = {paint = "navy", low = -4, high = -1, floors = "ground"}

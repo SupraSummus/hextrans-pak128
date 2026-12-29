@@ -295,7 +295,7 @@ windows_right = {right = [6, 22], low = 2, high = 8, paint = "asphalt", lit = tr
 door = {right = [13, 29], paint = "post", wide = 3, high = 28}
 roof = {high = 18}
 stripe = {paint = "dark_black", low = 12, high = 14, floors = "ground"}
-brick = {paint = "dark_black", share = 0.1}
+brick = {paint = "dark_black"}
 
 [RES_03_16.head]
 at = [-3, 19]

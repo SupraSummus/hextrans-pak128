@@ -793,7 +793,7 @@ stripe = {paint = "dark_rust", low = -4, high = 0, floors = "ground"}
 ledge = {paint = "green", low = 0, floors = "upper"}
 windows_shop = {front = [9.5, 45], wide = 13, low = 0, high = 13, deep = 2, reveal = "slate_light", sill = "tile", paint = "dark", goods = ["tan", "red", "blue", "cream"], floors = "ground"}
 windows_loggia = {front = [25.5], wide = 11, low = 0, high = 15, deep = 5, paint = "wall", panes = [2, 1], posts = "rim", floors = "upper"}
-balconies = {front = [25.5], wide = 12, out = 1, high = 5, floors = "upper", paint = "green"}
+balconies = {front = [25.5], wide = 12, high = 5, floors = "upper", paint = "green"}
 door_recess = {front = [24.5], wide = 7, high = 13, deep = 5, paint = "slate_light", sill = "tile"}
 
 [RES_05_24.house]
@@ -815,7 +815,7 @@ ledge = {paint = "dark_ochre", low = 0, floors = "upper"}
 windows_shop = {right = [7.5, 23, 53], wide = 13, low = 0, high = 13, deep = 2, reveal = "slate_light", sill = "tile", paint = "dark", goods = ["tan", "red", "blue", "cream"], floors = "ground"}
 door = {right = [35.5], wide = 4, high = 13, deep = 1, paint = "lamp", reveal = "slate_light"}
 windows_loggia = {right = [5.5, 38.5], wide = 11, low = 0, high = 15, deep = 5, paint = "wall", panes = [2, 1], posts = "rim", floors = "upper"}
-balconies = {right = [5.5, 38.5], wide = 12, out = 1, high = 5, floors = "upper", paint = "dark_ochre"}
+balconies = {right = [5.5, 38.5], wide = 12, high = 5, floors = "upper", paint = "dark_ochre"}
 door_recess = {right = [41], wide = 7, high = 13, deep = 5, paint = "slate_light", sill = "tile"}
 
 [RES_05_24.sign]
@@ -919,7 +919,7 @@ ledge = {paint = "green", floors = "upper"}
 ledge_eaves = {paint = "green", low = 18, floors = "top"}
 roof = {high = 10, dormers = {front = [18, 38], wide = 8, high = 5, paint = "roof", glass = "pale", rim = "rim"}}
 windows_loggia = {front = [38.5], wide = 11, low = 0, high = 17, deep = 5, paint = "wall", panes = [2, 1], posts = "rim", floors = "upper"}
-balconies = {front = [38.5], wide = 12, out = 1, high = 5, floors = "upper", paint = "green"}
+balconies = {front = [38.5], wide = 12, high = 5, floors = "upper", paint = "green"}
 door_recess = {front = [36.5], wide = 7, high = 16, deep = 5, paint = "wall", sill = "tile"}
 windows_sides = {sides = [12, 21], low = 5, high = 13, reveal = "rim", sill = "rim"}
 gable = {paint = "dusk"}
@@ -969,7 +969,7 @@ windows_ground.reveal = "black"
 windows_ends = {faces = 1, wide = 12, low = 2, high = 14, deep = 5, paint = "grey"}
 deck = [62, 57, 59]
 parapet = {paint = "wall", high = 4}
-balconies = {faces = 1, wide = 12, out = 1, paint = "rail", apart = 2, low = 2}
+balconies = {faces = 1, wide = 12, paint = "rail", apart = 2, low = 2}
 vents.at = [[-5.5, -17], [2.5, -17], [-5.5, -10], [2.5, -10]]
 vents.wide = 6
 vents.high = 3

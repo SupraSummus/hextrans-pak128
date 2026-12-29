@@ -224,8 +224,8 @@ deep = 26
 high = 20
 windows = {faces = 4, wide = 6, high = 13, rim = "wine"}
 stripe = {low = 14, high = 19, paint = "black"}
-bulbs_rose = {front = [15], wide = 28, low = 15, high = 18, apart = 2, paint = ["pink", "lamp_white"]}
-bulbs_green = {like = "bulbs_rose", front = [44], paint = ["lamp_red", "lamp_green"]}
+bulbs_rose = {front = [15], wide = 28, low = 15, high = 18, apart = 2, paints = ["pink", "lamp_white"]}
+bulbs_green = {like = "bulbs_rose", front = [44], paints = ["lamp_red", "lamp_green"]}
 roof = {kind = "flat", eaves = 1}
 
 [COM_07_06]

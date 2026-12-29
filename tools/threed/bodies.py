@@ -901,16 +901,15 @@ def door(body: Body, *, paint="wood", low=0, high=11, wide=6, floors="ground",
             lit=lit, **k)
 
 
-def shop(body: Body, *, sides, high=10, paint="white", goods=(), lit=None):
+def shop(body: Body, *, sides, high=10, paint="white"):
     """A front of glass on the ground floor, from end to end of the `sides`,
-    `high`, with a post every five pixels and `goods` behind it."""
+    `high`, with a post every five pixels."""
     for side in sides:
         long, at = body.long(side), body.sides.index(side)
         n = round(long / 5)
         body.look.windows += [
             Windows({at: [long / 2]}, [body.foot + 1], long - 1, high,
-                    body.plot.glass("glass", lit),
-                    goods=tuple(map(body.colour, goods))),
+                    body.plot.glass("glass")),
             Windows({at: [long * i / n for i in range(1, n)]},
                     [body.foot + 1], 0.8, high, body.colour(paint))]
 
@@ -936,12 +935,11 @@ def stripe(body: Body, *, low, high=99, floors=None, paint):
                         for f in body.heights(floors)]
 
 
-def courses(body: Body, *, apart=3, thick=1, low=0, high=999,
-            floors="ground", paint):
+def courses(body: Body, *, apart=3, thick=1, low=0, high=999, paint):
     """Stone or brick in bands: level lines `thick`, so far `apart`, from
     `low` up to `high`."""
     for z in np.arange(low, min(high, body.top - body.foot), apart):
-        stripe(body, low=z, high=z + thick, floors=floors, paint=paint)
+        stripe(body, low=z, high=z + thick, floors="ground", paint=paint)
 
 
 def gable(body: Body, *, paint=None, outline=None, side=None, edge=None):
@@ -962,15 +960,14 @@ def pilasters(body: Body, *, wide, paint, **sides):
         body.colour(paint)))
 
 
-def bulbs(body: Body, *, paint, wide=1, low, high=None, apart=3, floors=None,
+def bulbs(body: Body, *, paint=None, paints=(), wide=1, low, high, apart=3,
           **sides):
     """Small lamps `apart` over a field `wide`, from `low` to `high`: a string
-    of them up an edge, or along the eaves if the field is wide.  Several
-    paints take turns along it."""
-    paints = paint if isinstance(paint, list) else [paint]
+    of them up an edge, or along the eaves if the field is wide, in the
+    `paints` by turns."""
+    paints = paints or [paint]
     places = np.arange(0, wide, apart) - (wide - 1) // apart * apart / 2
-    lows = [f + z for f in body.heights(floors)
-            for z in np.arange(low, high or low + 1, apart)]
+    lows = [f + z for f in body.floors for z in np.arange(low, high, apart)]
     for k, one in enumerate(map(body.colour, paints)):
         body.look.windows.append(Windows(
             {side: [u + v for u in at for v in places[k::len(paints)]]
@@ -996,7 +993,7 @@ def timber(body: Body, *, apart, rows=8, brace=0, low=0, paint):
     body.look.timber = body.colour(paint), low + body.foot, apart, rows, brace
 
 
-def brick(body: Body, *, paint, share=0.05):
+def brick(body: Body, *, paint, share=0.1):
     """Two pixels long and high, the joints in a `paint` that covers a `share`
     of the wall, up to a quarter; and stained."""
     body.look.brick = body.colour(paint), share
@@ -1030,7 +1027,7 @@ def braces(body: Body, *, wide, high, paint, **sides):
         body.colour(paint), shape="braced"))
 
 
-def balconies(body: Body, *, wide, low=0, high=4, out=4, floors=None, paint,
+def balconies(body: Body, *, wide, low=0, high=4, out=1, floors=None, paint,
               floor="stone", apart=None, **sides):
     """`wide` and `out`, with a rail `high`, solid and on a `floor`, or of
     bars `apart` before the windows."""
@@ -1146,7 +1143,7 @@ def sloping(body: Body, kind, paint, *, eaves=1.5, high=None, slope=None,
 
 def windowed(body: Body, eaves, *, wide, high, inset=2, paint="wall",
              glass="glass", rim=None, posts=None, arch=False, panes=0,
-             roof=None, lit=None, **sides):
+             roof=None, **sides):
     """The dormers of a roof, their front of a `paint`: each with a window of
     `glass` in a `rim`, its panes between `posts`, or an `arch` under a round
     roof, or with a row of so many `panes` under one slope; the `roof` in a
@@ -1156,7 +1153,7 @@ def windowed(body: Body, eaves, *, wide, high, inset=2, paint="wall",
     window = Windows(
         {0: [wide * (i + 0.5) / n for i in range(n)]}, [],
         (0.35 if panes else 0.55) * wide / n, 0.75 * high,
-        body.plot.glass(glass, lit), rim, bar, [2, 2],
+        body.plot.glass(glass), rim, bar, [2, 2],
         shape="arch" if arch else None)
     return Dormers({i: [u + eaves for u in at]
                     for i, at in body.rows(sides).items()},

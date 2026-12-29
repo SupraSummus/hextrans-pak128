@@ -681,7 +681,7 @@ windows_loggia.high = 28
 windows_loggia.deep = 8
 windows_loggia.paint = "tan"
 windows_loggia.floors = [0, 3]
-balconies = {right = 1, wide = 15, high = 5, out = 1, apart = 2, paint = "black", floors = [0, 3]}
+balconies = {right = 1, wide = 15, high = 5, apart = 2, paint = "black", floors = [0, 3]}
 deck = "tile"
 laid = "flags"
 rail = {paint = "black"}

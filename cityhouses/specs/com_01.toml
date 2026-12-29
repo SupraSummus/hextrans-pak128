@@ -568,7 +568,7 @@ high = 66
 deck = "tiles"
 door = {right = 1, wide = 10, high = 15, paint = "black"}
 windows = {right = 3, wide = 5, low = 2, high = 10, rim = "cream", floors = "upper"}
-balconies = {right = 1, wide = 26, high = 3, floor = "brown", paint = "cream", floors = "upper"}
+balconies = {right = 1, wide = 26, high = 3, floor = "brown", paint = "cream", floors = "upper", out = 4}
 
 [COM_01_28.tower]
 at = [[10, 20], [10, -21.5]]
@@ -600,10 +600,7 @@ roof = {kind = "hip", high = 24, eaves = 0}
 
 [COM_01_28.turret]
 round = true
-at = [
-    [1.5, 12.5], [18.5, 12.5], [1.5, 27.5], [18.5, 27.5], [1.5, -13], [18.5, -13], [1.5, -29],
-    [18.5, -29],
-]
+at = [[1.5, 12.5], [18.5, 12.5], [1.5, 27.5], [18.5, 27.5], [1.5, -13], [18.5, -13], [1.5, -29], [18.5, -29]]
 wide = 5
 storeys = 6
 storey = 15
