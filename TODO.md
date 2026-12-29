@@ -44,16 +44,17 @@ is not found there: a null pointer.
 Next move, in the engine: look the factory up on the first tile of
 `get_building()->get_footprint( rotation )` instead.
 
-**The tallest elevated tracks are cut off at the top of the cell.**
-The trusses of `rail_240_elevated` lose their upper edge
-on many flat tiles and most of the top beam on the slopes;
-the tubes of `rail_320_elevated` and `rail_400_elevated`
-reach the top too, most of all on the slopes.
-`rail_240_elevated` also fills its 128 px cell to the bottom,
-so a shift by the `.dat` offset does not help.
-Next move: bake these ways in cells of 176 px,
-which needs a directory of their own in the Makefile's `DIRS176`,
-as `infrastructure/powerlines` is.
+**Crowns and crane jibs end at the side of their tile.**
+A picture shows only what stands over the hex of its tile,
+so what leans out over the edge ends there in a straight cut:
+the ends of the jibs of `COM_11_57`, `COM_06_53` and `COM_06_52`,
+the crowns of trees beside many city buildings,
+most of all `RES_06_44`, `RES_10_26`, `RES_11_10` and `IND_03_05`,
+and the corners of the front wall of `IND_00_29`.
+`cornfield` loses a lantern in two of its layouts.
+Next move: set the trees and the wall further in, in `cityhouses/specs`,
+and see whether a jib can be drawn past its tile, as an apron is
+(`render.py`), without lying over the house next to it.
 
 **The corner blocks of flats are not drawn.**
 Layouts 4 to 7 of the 504 blocks in `cityhouses/res/blocks`

@@ -63,7 +63,7 @@ import math
 import os
 from collections import defaultdict
 from collections.abc import Callable
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 
 import numpy as np
 
@@ -640,6 +640,20 @@ class _Samples:
         return self.raster.blend(self.world, self.at)
 
 
+def _whole(quads, model: Model, canvas: Canvas, plan_keep) -> None:
+    """An error if the model shows over or under the image, where it would
+    be cut off: looked for in a row more on either side."""
+    verts, corners = model.points(), raster.corners(quads)
+    y = canvas.project(verts)[corners, 1]
+    if y.size and (y.min() < 0 or y.max() > canvas.h):
+        y = _Samples(quads, verts, corners, replace(
+            canvas, h=canvas.h + 2,
+            project=lambda p: canvas.project(p) + (0, 1, 0)), plan_keep).y
+        if {0, canvas.h + 1} & {*y}:
+            raise ValueError("the model is higher than its cell, "
+                             "or reaches under it")
+
+
 @cached
 def render(model: Model, camera, layer_filter=None, *, plan_keep=None,
            ground=False) -> np.ndarray:
@@ -666,6 +680,8 @@ def render(model: Model, camera, layer_filter=None, *, plan_keep=None,
     """
     quads = [q for q in model.quads
              if layer_filter is None or q[5] in (layer_filter, GROUND)]
+    if isinstance(camera, HexCamera):
+        _whole(quads, model, camera.canvas(), plan_keep)
     # An empty model has nothing to light, nor a shadow to throw.
     if getattr(camera, "lighting", None) is not None and model.quads:
         return _render_lit(model, quads, camera, plan_keep, ground)
