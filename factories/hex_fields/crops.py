@@ -87,7 +87,8 @@ def soil_shader(rows: Frame, soil: Soil):
     return shader
 
 
-def plant_shader(rows: Frame, plants: Plants, row: int):
+def plant_shader(rows: Frame, plants: Plants, row: int, end_on=False):
+    """`end_on` leaves of the sheet only the plants of the rows across it."""
     tip, foot = (np.array(c, float) for c in (plants.tip, plants.foot))
     light = np.array([0.0 if x is None else x for x in plants.strands])
     bare = np.array([x is None for x in plants.strands])
@@ -95,8 +96,8 @@ def plant_shader(rows: Frame, plants: Plants, row: int):
     def shader(wx, wy, sx, sy, wz):
         # Every other row a strand further on: no gap behind a gap, across
         # the edge of the tile too, as its neighbours lie 16 rows away or 0.
-        strand = np.floor(3 * rows.local(wx, wy)[0] / EVERY
-                          ).astype(int) + row % 2
+        s = rows.local(wx, wy)[0]
+        strand = np.floor(3 * s / EVERY).astype(int) + row % 2
         n = noise(strand // 3, np.full(len(wx), row), 1)
         top = plants.height * (plants.ragged + (1 - plants.ragged) * n)
         down = (top - wz) / PITCH
@@ -106,7 +107,10 @@ def plant_shader(rows: Frame, plants: Plants, row: int):
         rgb = foot + (tip - foot) * tone[:, None]
         if plants.fleck is not None:
             rgb[(leaf < plants.share) & (down < 0.5)] = plants.fleck
-        return rgb, ~bare[strand % 3] & (down > 0)
+        there = ~bare[strand % 3] & (down > 0)
+        if end_on:
+            there &= np.abs((s / PITCH + 0.5) % 1.0 - 0.5) < 0.33
+        return rgb, there
     return shader
 
 
@@ -120,8 +124,10 @@ def within(outline, at: float):
     return (min(cut), max(cut)) if len(cut) == 2 else None
 
 
-def crop(model, outline, rows: Frame, plants: Plants) -> None:
-    """The rows of `plants` that stand inside the convex `outline`."""
+def crop(model, outline, rows: Frame, plants: Plants,
+         end_on=False) -> None:
+    """The rows of `plants` that stand inside the convex `outline`, or
+    with `end_on` how thick the rows across them are."""
     ring = [tuple(float(c) for c in rows.local(*q)) for q in outline]
     across = [p for _, p in ring]
     for k in range(math.ceil(min(across) / PITCH),
@@ -134,16 +140,19 @@ def crop(model, outline, rows: Frame, plants: Plants) -> None:
                          zip((*ends, *ends[::-1]),
                              (0.0, 0.0, plants.height, plants.height))],
                  plants.tip, material=LIT,
-                 shader=plant_shader(rows, plants, k))
+                 shader=plant_shader(rows, plants, k, end_on))
 
 
-def stand(model, fr: Frame, s0, s1, p0, p1, plants: Plants) -> None:
-    """Plants over a part of a building's plot, in rows both ways: turned
-    with it, those of one way are seen end-on, as bare earth."""
+def stand(model, fr: Frame, s0, s1, p0, p1, plants: Plants, *,
+          turn=False) -> None:
+    """Plants over a part of a building's plot, in rows along `s`, or along
+    `p` with `turn`.  The rows are as thick as wide, as the plot turns and
+    shows them from their ends too."""
     outline = [fr.world(s, p, 0)[:2]
                for s, p in ((s0, p0), (s1, p0), (s1, p1), (s0, p1))]
-    for rows in (fr, Frame(fr.v, origin=fr.origin)):
-        crop(model, outline, rows, plants)
+    ways = fr, Frame(fr.v, origin=fr.origin)
+    crop(model, outline, ways[turn], plants)
+    crop(model, outline, ways[not turn], plants, end_on=True)
 
 
 def field(outline, rows: Frame, soil: Soil, plants: Plants | None) -> Model:
