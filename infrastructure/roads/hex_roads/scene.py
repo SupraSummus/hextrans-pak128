@@ -7,7 +7,7 @@ from pathlib import Path
 
 from infrastructure.roads import road_params as rp
 from tools.threed.square_diff import tier_views
-from tools.threed.way_bake import back_front, bake_tiers
+from tools.threed.way_bake import BACK_FRONT, bake_tiers
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -20,4 +20,4 @@ square_views = partial(tier_views, TIERS, ROOT)
 
 
 if __name__ == "__main__":
-    bake_tiers(TIERS, ROOT, layers=back_front())
+    bake_tiers(TIERS, ROOT, layers=BACK_FRONT)

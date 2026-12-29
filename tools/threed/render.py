@@ -430,13 +430,15 @@ class Canvas:
     points to `(x, y, depth)` on them.  It shows what lies about the plan
     point `centre` within `cut`, bounds like `HEX_PLAN`.  The cut works in
     the world, so a part lifted over the tile keeps its overshoot, and
-    where `plan` puts the points."""
+    where `plan` puts the points.  Shaders count the rows from `above`, the
+    first of the cell: those over it do not change the grain in it."""
     h: int
     w: int
     project: Callable
     centre: tuple[float, float] = (0.0, 0.0)
     cut: tuple[float, float] = (math.inf, math.inf)
     plan: Callable = lambda points: points
+    above: int = 0
 
 
 @dataclass
@@ -475,6 +477,8 @@ class HexCamera:
     # raster width higher, as the engine draws a building's heights.
     centre: tuple[float, float] = (0.0, 0.0)
     levels: int = 1
+    # So many rows more over them, for what may be too high for the cell.
+    above: int = 0
     # What lies below z = 0 is dug into the ground, and belongs to the
     # tile whose ground it is seen through.  Else it hangs below the
     # image's plane, like a bridge's pillar, and stays on its own tile.
@@ -489,7 +493,7 @@ class HexCamera:
     def _ground_y(self) -> float:
         """The row where the ground at `centre` lands."""
         return (self.geom.mid_y if self.anchor_y is None else self.anchor_y) \
-            + (self.levels - 1) * self.geom.w
+            + (self.levels - 1) * self.geom.w + self.above
 
     def canvas(self) -> Canvas:
         view, geom = hex_view(self.geom), self.geom
@@ -502,8 +506,8 @@ class HexCamera:
         def plan(p):
             return p - np.minimum(p[:, 2:], 0.0) * (ray / ray[2]) \
                 if self.dug else p
-        return Canvas(geom.h + (self.levels - 1) * geom.w, geom.w, project,
-                     self.centre, HEX_PLAN, plan)
+        return Canvas(geom.h + (self.levels - 1) * geom.w + self.above,
+                     geom.w, project, self.centre, HEX_PLAN, plan, self.above)
 
     def ground_at(self, sx, sy):
         """World `(x, y)` of the ground `z = 0` at screen points."""
@@ -610,7 +614,7 @@ class _Samples:
         at = self.raster.shown()
         while len(at):
             quad = self.raster.nearest[at] // 2
-            px, py = at % w // ss, (at // w + row0) // ss
+            px, py = at % w // ss, (at // w + row0) // ss - canvas.above
             keep = hash_noise01(px, py) < grain[quad]
             if plan_keep is not None:
                 x, y, _ = (self.raster.blend(plan, at) + ASIDE).T

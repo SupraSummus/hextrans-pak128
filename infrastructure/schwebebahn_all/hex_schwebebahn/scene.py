@@ -4,8 +4,7 @@ raised two steps, its bridge and its stop (`station.py`).
 The track is a lattice beam over the vehicles, which hang under it, on
 a pair of leaning lattice legs where it crosses each edge of the tile.
 The beam and the tops of the legs are front images; the feet, up to
-`SPLIT` over the way, are back ones, drawn lower in their cell and the
-front ones `UP`, for the whole is taller than one cell on a double ramp.
+`SPLIT` over the way, are back ones.
 
 The bridge is the beam alone, on legs at both its ends.
 """
@@ -24,7 +23,7 @@ from tools.threed.building_kit import rewrite_images
 from tools.threed.old_sheets import REPO
 from tools.threed.solids import add_block
 from tools.threed.square_diff import straights
-from tools.threed.way_bake import back_front, bake_way_atlases
+from tools.threed.way_bake import BACK_FRONT, bake_way_atlases
 
 from .station import station
 
@@ -39,7 +38,6 @@ BEAM_W = 0.08              # half the beam's width
 LOW, HIGH = 0.475, 0.64    # its foot and top
 HEAD = 0.59               # the middle of the cross-beam of the legs
 SPLIT = 0.12
-UP = 4      # the pixels the front images are drawn up, to fit in the cell
 LACE = 0.036               # between the two posts of a leg
 
 
@@ -162,7 +160,7 @@ def bake_pakset() -> None:
     for name, stem, way, drop in WAYS:
         lines[name] = bake_way_atlases(
             way, out_dir=ROOT, name=stem, has_double_slopes=True, lone=True,
-            layers=back_front(back=drop, front=-UP))
+            layers=BACK_FRONT, drop=drop)
     rewrite_images(dat, lines)
     br.bake((BRIDGE,), ROOT, dat=dat.name, winter=False)
 

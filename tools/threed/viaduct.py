@@ -40,7 +40,6 @@ from .stonework import TRIM, PLINTH, Stone
 from .textures import render_coat
 from .way import (
     HEX_CORNERS, HEX_EDGES, HEX_OPPOSITE_EDGE, edge_midpoint, edge_unit_dir)
-from .way_bake import back_front
 
 RGB = tuple[int, int, int]
 
@@ -53,7 +52,6 @@ RAILING = PLAYER[0][6]
 # The deck's height over the ground, pak128's `way_height_clearance`
 # of two steps, in pixels of the image.
 DROP = 32
-LAYERS = back_front(DROP, DROP)
 STEP = engine_z_per_step(1)
 
 # On pak128's square grid: the direction to its camera, and the height of
