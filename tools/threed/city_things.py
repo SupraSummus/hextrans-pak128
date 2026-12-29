@@ -23,7 +23,7 @@ from .snow import sweep
 from .solids import (
     Frame, add_block, add_face, add_frustum, add_post, add_solid,
     add_spheroid)
-from .textures import gleam, stripes
+from .textures import chequered, gleam, stripes
 
 IRON = (74, 74, 72)
 WHITE, RED = (236, 236, 236), (150, 20, 20)
@@ -269,13 +269,15 @@ def balloon(model, fr: Frame, at, z, *, high, wide, paints):
                      f.world(1.2 * u, 1.2 * v, z + 0.18 * high), 0.008, IRON)
 
 
-def awning(model, fr: Frame, at, z, *, wide, deep, rise, paints, facing=0.0):
-    """A striped cloth, `rise` higher behind."""
+def awning(model, fr: Frame, at, z, *, wide, deep, rise, paints, facing=0.0,
+           chequer=False):
+    """A cloth, `rise` higher behind, in stripes or in a `chequer`."""
     f = along(fr, *at, facing)
     s, p = deep / 2, wide / 2
     ring = [f.world(s, -p, z), f.world(s, p, z), f.world(-s, p, z + rise),
             f.world(-s, -p, z + rise)]
-    cloth = stripes(f, *paints, pitch=2 * p / 9, along="p")
+    cloth = chequered(f, *paints, pitch=4 * PX, upright=False) \
+        if chequer else stripes(f, *paints, pitch=2 * p / 9, along="p")
     for k in (-1, 1):
         # Seen from above, and from below.
         add_face(model, ring, paints[0], outward=(
