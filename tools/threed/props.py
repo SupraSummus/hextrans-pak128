@@ -550,9 +550,9 @@ def lantern(model, fr: Frame, s, p, h=0.28, *, light=LAMP_YELLOW,
         add_frustum(model, fr, s, p, r, r, h + z0, h + z1, colour, n=6)
 
 
-def lamp_tree(model, fr: Frame, s, p, h=0.25):
+def lamp_tree(model, fr: Frame, s, p):
     """An iron post with a white globe on top and four round it."""
-    iron = (24, 28, 56)
+    iron, h = (24, 28, 56), 0.25
     add_beam(model, fr.world(s, p, 0), fr.world(s, p, h), 0.014, iron)
     add_frustum(model, fr, s, p, 0.04, 0.04, 0.0, 0.02, iron, n=8)
     for a, b, z in ((0.06, 0, -0.02), (-0.06, 0, -0.02), (0, 0.06, -0.02),
@@ -729,10 +729,10 @@ def tin_shed(model, fr: Frame, s0, s1, p0, p1, eave, ridge, *, wall=None,
             add_block(model, fr, *a, 0.0, eave, wall_colour, side_shader=wall)
 
 
-def old_pine(model, fr: Frame, s, p, h, *, a=0.0):
+def old_pine(model, fr: Frame, s, p, h):
     """An old pine: red limbs to all sides, the needles left in ragged
-    tufts at the top and low on one side, `a` degrees from `-s`."""
-    f, bark = along(fr, s, p, a), (164, 62, 34)
+    tufts at the top and low on one side."""
+    f, bark = along(fr, s, p, 135), (164, 62, 34)
     top = 0.04 * h, 0.0, 0.62 * h
     add_beam(model, f.world(0, 0, 0), f.world(*top), 0.026, bark)
     for z, ds, dp, dz in ((0.3, 0.24, 0.05, 0.26), (0.36, 0.1, -0.2, 0.24),

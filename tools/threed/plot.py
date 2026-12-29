@@ -20,7 +20,7 @@ import numpy as np
 
 from .building_kit import APRON, add_beam, apron, ground, wall_quad
 from .frame import PLOT
-from .laid import hipped, stones
+from .laid import stones
 from .panes import pane
 from .props import (
     along, pitched, rect, ring_solid, shade, text_width, wheel)
@@ -379,16 +379,13 @@ def lathe(model, fr: Frame, s, p, rings, *, n=20, **kw):
             add_frustum(model, fr, s, p, r0, r1, z0, z1, colour, n=n, **kw)
 
 
-def pyramid(model, fr: Frame, s, p, rings, colour, *, laid=None, **kw):
+def pyramid(model, fr: Frame, s, p, rings, colour, **kw):
     """A roof over a square tower, its eaves along the walls: `rings` of
-    `(z, half width)` from the eaves up, with `tiles` or the like `laid` on
-    its slopes.  `kw` goes to `add_solid`."""
+    `(z, half width)` from the eaves up.  `kw` goes to `add_solid`."""
     square = [[fr.world(s + a * w, p + b * w, z) for a, b in CORNERS]
               for z, w in rings]
     for low, high in zip(square, square[1:]):
         add_solid(model, low, high, colour, **kw)
-        if laid:
-            hipped(model, low, high, colour, laid)
 
 
 def spire(model, fr: Frame, s, p, z, w, h, colour):

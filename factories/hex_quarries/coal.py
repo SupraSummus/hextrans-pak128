@@ -295,6 +295,6 @@ def open_coal_mine():
                     (-1.24, 1.59, 0.48), (2.35, -0.28, 0.5), (2.3, 2.0, 0.5),
                     (1.78, 2.0, 0.5)):
         fir(model, MINE, s, p, h, r=0.13, colour=gold, seed=h)
-    old_pine(model, MINE, -2.26, -1.07, 0.74, a=135)
-    old_pine(model, MINE, 2.33, 1.06, 0.74, a=135)
+    old_pine(model, MINE, -2.26, -1.07, 0.74)
+    old_pine(model, MINE, 2.33, 1.06, 0.74)
     return model

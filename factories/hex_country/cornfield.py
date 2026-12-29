@@ -125,7 +125,7 @@ def cornfield():
               step=0.25)
     for s in (1.5, 0.46, -0.6, -1.6):
         marker(model, s, 1.79)
-    old_pine(model, FIELD, 1.27, 1.5, 0.74, a=135)
+    old_pine(model, FIELD, 1.27, 1.5, 0.74)
     for s, p, a in ((0.17, 1.02, 20), (0.42, 1.48, 100), (0.57, 1.44, -30)):
         crow(model, s, p, a)
     return model

@@ -619,7 +619,7 @@ def green(model):
                   0, rng.uniform(0.02, 0.07), rng.choice((SOOT, PLATE, IRON,
                                                           (120, 60, 34))))
     for s, p, h in ((-2.26, -2.3, 0.72), (2.32, 2.28, 0.74)):
-        old_pine(model, FR, s, p, h, a=135)
+        old_pine(model, FR, s, p, h)
     shrub(model, FR, -1.28, 1.3, 0.17, colour=(128, 128, 18))
     for s, p, h in ((1.98, -1.4, 0.36), (-2.1, 1.66, 0.36), (2.3, -0.45, 0.3),
                     (2.32, 0.2, 0.28), (2.33, 0.85, 0.28), (2.33, 1.4, 0.28)):
