@@ -157,7 +157,6 @@ cypress = {at = [[28, -24], [26, 27]], high = 39}
 [COM_05_06.house]
 at = [-5, 0]
 wide = 43
-deep = 43
 high = 23
 deck = "wall"
 windows = {front = [30], back = 3, left = 3, wide = 9, low = 0, high = 14, rim = "frame"}
@@ -330,7 +329,7 @@ ground = "cobbles"
 lawn = {at = [6, 20], wide = 42, deep = 16}
 path = {at = [6, 21], wide = 8, deep = 17, paint = "brick"}
 kiln = {kind = "block", at = [20, -20], wide = 8, deep = 6, high = 15, paint = "orange"}
-flowers = {at = [-1, 21], wide = 5, deep = 10, high = 4}
+flowers = {at = [-1, 21], wide = 5, deep = 10}
 bush = {at = [[3, 16], [14, 17]], high = 9, paint = "leaves"}
 flowers_violet = {at = [19, 25], wide = 13, deep = 8, high = 5, blooms = ["violet"], paint = [75, 45, 80]}
 
@@ -391,7 +390,7 @@ at = [3, 4]
 wide = 41
 deep = 15
 high = 14
-windows = {front = [24, 29, 34], right = 2, high = 11}
+windows = {front = [24, 29, 34], right = 2}
 roof = {kind = "shed", side = "front", high = 9}
 
 [COM_05_12]
@@ -415,6 +414,7 @@ high = 13
 paint = "wall"
 
 # Round a yard at the back.
+
 [COM_05_12.house]
 at = [-0.5, 5.5]
 wide = 25
@@ -434,13 +434,13 @@ wide = 15
 deep = 58
 windows = {front = 1}
 balconies = {front = 1, wide = 13}
-windows_sides = {sides = [6.5, 26, 45.5], wide = 9, low = 2, high = 9, reveal = "black"}
+windows_sides = {sides = [6.5, 26, 45.5], wide = 9, low = 2, reveal = "black"}
 
 [COM_05_12.wing_right]
 like = "wing_left"
 at = [20, -1]
 wide = 16
-balconies = {front = 1, wide = 14}
+balconies = {wide = 14}
 
 [COM_05_13]
 lit = 0.3
@@ -464,7 +464,7 @@ deep = 27
 storeys = 2
 storey = 14
 stripe = {low = 0, high = 10, paint = "brick", floors = "ground"}
-windows = {sides = 2, wide = 5, low = 3, high = 10, paint = "pane", rim = "white", reveal = "black"}
+windows = {sides = 2, wide = 5, low = 3, paint = "pane", rim = "white", reveal = "black"}
 windows_gable = {faces = 1, wide = 8, low = 2, high = 10, paint = "pane", floors = "top"}
 roof = {high = 16, eaves = 2.5, laid = "shingles", windows = {front = [[15.5, 6]], wide = 8, high = 7, paint = [105, 185, 195]}}
 
@@ -526,7 +526,7 @@ wide = 24
 deep = 19
 high = 31
 stripe = {low = 0, high = 14, paint = "stone"}
-windows = {faces = [6, 16], wide = 6, low = 19, high = 26, panes = 2, posts = "slate"}
+windows = {faces = [6, 16], wide = 6, low = 19, panes = 2, posts = "slate"}
 door = {faces = 1, wide = 9, high = 12, paint = "yellow"}
 roof = {kind = "hip", high = 4, eaves = 2}
 
@@ -602,7 +602,6 @@ windows = {faces = [1.5], wide = 3, low = 0, high = 54, paint = "orange"}
 [COM_05_17.annex]
 at = [12, 23]
 wide = 11
-deep = 11
 askew = 45
 high = 10
 paint = "navy"
@@ -878,7 +877,6 @@ windows = {sides = 1, wide = 58, low = 0, high = 57, paint = "front", floors = "
 windows_rooms.sides = [4, 12, 20, 29, 38, 46, 54]
 windows_rooms.wide = 3
 windows_rooms.low = 3
-windows_rooms.high = 10
 windows_rooms.rim = "frame"
 windows_rooms.reveal = "black"
 door = {sides = 1, wide = 8, high = 14, paint = "tan"}

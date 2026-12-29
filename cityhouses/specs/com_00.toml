@@ -1,7 +1,7 @@
 [COM_00_01]
 ground = "grass"
 hedge = {at = [-2, -2], wide = 58, deep = 56, sides = ["back", "left"], high = 10, paint = "beech"}
-bed = {at = [-15, 15], wide = 13, kind = "slab", paint = "stone", thick = "stout"}
+bed = {at = [-15, 15], wide = 13, kind = "slab", thick = "stout"}
 path = {at = [28, 10], wide = 6, deep = 6, paint = "stone"}
 swing_bar = {kind = "beam", at = [10, 21], wide = 14, foot = 12, paint = "white"}
 cypress = {at = [26, -16], wide = 9, high = 45}
@@ -40,7 +40,6 @@ thick = "thin"
 at = [-3, -19]
 wide = 37
 deep = 17
-high = 12
 windows = {right = 2, left = 2, low = 5, high = 11, rim = "frame", reveal = "black"}
 windows_front = {faces = [27], wide = 8, low = 2, high = 10, rim = "frame", reveal = "black"}
 door = {faces = [14], wide = 4, paint = "wine"}
@@ -235,6 +234,7 @@ red = [180, 25, 25]
 roof = [160, 60, 75]
 pale = [185, 170, 180]
 sky = [70, 120, 145]
+
 [COM_00_07.house]
 cut = {"front right" = 11}
 at = [-2.5, -6]
@@ -242,7 +242,7 @@ wide = 52
 deep = 51
 high = 17
 door = {"front right" = 1, paint = "asphalt", wide = 11, high = 12}
-windows = {front = [12, 23], wide = 4, low = 3, high = 10}
+windows = {front = [12, 23], low = 3}
 windows_shop = {right = [26], wide = 26, low = 1, high = 10, paint = "sky", goods = ["ochre", "yew", "roof"], lit = true}
 roof.kind = "hip"
 roof.high = 29
@@ -335,8 +335,7 @@ wide = 26
 deep = 14
 storeys = 2
 storey = 13
-high = 26
-windows = {front = [5, 20.5], back = 2, wide = 4, low = 4, high = 11, rim = "beam", reveal = "black", floors = "ground"}
+windows = {front = [5, 20.5], back = 2, rim = "beam", reveal = "black", floors = "ground"}
 door = {front = 1, wide = 4, paint = "beam"}
 stripe = {low = 0, high = 2, paint = "black", floors = "ground"}
 roof = {high = 11, eaves = 3}
@@ -347,7 +346,6 @@ patch_post = {faces = [9, 17], wide = 1.4, low = 2, high = 13, paint = "beam", f
 at = [19.5, -20]
 wide = 16
 deep = 19
-high = 12
 paint = "shed"
 roof = {along = "deep", slope = [[3, 4], [8, 6]], paint = "shed", laid = "sheets"}
 gable = {paint = "wall"}
@@ -386,7 +384,6 @@ windows.front = [6, 24, 41]
 windows.back = 3
 windows.wide = 8
 windows.low = 10
-windows.high = 17
 windows.panes = 3
 windows.posts = "iron"
 windows.reveal = "black"
@@ -413,7 +410,6 @@ windows.right = [16]
 windows.left = [6]
 windows.wide = 8
 windows.low = 7
-windows.high = 14
 windows.panes = 3
 windows.posts = "iron"
 windows.reveal = "black"
@@ -564,9 +560,9 @@ like = "wing_back"
 at = [-14, 21]
 deep = 15
 windows = {front = [16, 28.5], right = [8], back = false}
-windows_low = {front = [4.5, 15.5, 27.5], wide = 4, low = 5, high = 10, rim = "white"}
+windows_low = {front = [4.5, 15.5, 27.5], low = 5, high = 10, rim = "white"}
 door = {right = [8], wide = 8, paint = "soot", panes = 3, posts = "glass"}
-windows_small = {front = [4.5], wide = 4, low = 19, high = 25, rim = "white"}
+windows_small = {front = [4.5], low = 19, high = 25, rim = "white"}
 
 [COM_00_13.wing_back]
 at = [-14, -20]
@@ -725,9 +721,9 @@ wide = 60
 deep = 57
 high = 31
 deck = "deck"
-windows = {front = [13, 49], left = 2, back = 2, wide = 17, low = 4, high = 18, paint = "blue", curtain = "mauve"}
+windows = {front = [13, 49], left = 2, back = 2, wide = 17, high = 18, paint = "blue", curtain = "mauve"}
 door = {front = [31], wide = 17, high = 17, paint = "blue", panes = 2, posts = "white"}
-windows_right = {right = [28], wide = 50, low = 4, high = 18, paint = "blue"}
+windows_right = {right = [28], wide = 50, high = 18, paint = "blue"}
 patch_poster = {right = [13], wide = 8, low = 5, high = 14, paint = "navy"}
 ledge = {low = 18, high = 12, out = 1.5, paint = "fascia"}
 
@@ -871,7 +867,7 @@ windows = {sides = 3, front = [6, 15, 24], wide = 7, low = 2, high = 10, deep = 
 windows_front = {front = [38, 42, 46, 50], wide = 2, low = 2, high = 10, paint = "lilac", floors = [2]}
 door = {front = [44], wide = 11, high = 20, deep = 3, reveal = "wall", paint = "gate"}
 vents = {at = [[-10, 4]], wide = 6, high = 7, paint = "teal"}
-ledge = {paint = "stone", low = -1, high = 1.5, floors = "upper"}
+ledge = {paint = "stone", high = 1.5, floors = "upper"}
 ledge_eaves = {paint = "stone", low = 11, high = 1, floors = "top"}
 
 [COM_00_19.rear]
@@ -889,7 +885,6 @@ at = [[-31, 29], [28, -30]]
 ends = [[0, 29], [28, -4]]
 high = 50
 apart = 8
-paint = "wood"
 
 [COM_00_21]
 like = "COM_07_18"

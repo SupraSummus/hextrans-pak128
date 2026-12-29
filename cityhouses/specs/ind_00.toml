@@ -51,8 +51,8 @@ storey = 17.5
 plinth = 2
 high = 15
 roof = {high = 7, paint = "black"}
-windows = {faces = [8], wide = 6, low = 5, high = 12, rim = "black", floors = "ground"}
-door = {faces = [23], wide = 6, high = 13, paint = "black"}
+windows = {faces = [8], wide = 6, low = 5, rim = "black", floors = "ground"}
+door = {faces = [23], high = 13, paint = "black"}
 
 [IND_00_02.turret]
 round = true
@@ -101,7 +101,6 @@ glass = "grey"
 [IND_00_05.house]
 at = [-3, 9]
 wide = 42
-deep = 42
 high = 18
 windows.sides = [9, 34]
 windows.faces = [6, 36]
@@ -229,7 +228,7 @@ ground = "cobbles"
 wall = {at = [2, 1], wide = 60, high = 11, laid = "bricks", paint = "fence", gate = ["right", -8]}
 stack = {kind = "chimney", at = [-11, -21], wide = 4.5, high = 77, paint = "wine"}
 tree = {at = [-19, -19], high = 30, paint = "lime"}
-tram = {at = [0, 16], wide = 54, deep = 6, foot = 2, high = 9, paint = "yellow", deck = "yellow", windows = {front = 12, wide = 3, low = 4, high = 7, paint = "iron"}}
+tram = {at = [0, 16], wide = 54, deep = 6, foot = 2, high = 9, paint = "yellow", deck = "yellow", windows = {front = 12, wide = 3, high = 7, paint = "iron"}}
 wing = {at = [3, -21], wide = 57, deep = 12, high = 13, roof = {high = 8, laid = "shingles"}}
 
 [IND_00_15.paints]
@@ -388,7 +387,6 @@ ledge = {low = 20, paint = "beam"}
 at = [11, 0]
 wide = 39
 deep = 62
-high = 12
 on = "house"
 deck = "beam"
 windows = {faces = 3, sides = 5, wide = 3, low = 2, high = 7, reveal = "black"}
@@ -403,9 +401,7 @@ on = "upper"
 deck = "deck"
 windows = {faces = 12, sides = 19, wide = 1.2, low = 2, high = 8, paint = "dark"}
 vents = {at = [[0, -8], [0, 9]], wide = 20, deep = 7, high = 1, paint = "skylight"}
-vents_dark.at = [
-    [-15, -14], [14, -14], [-15, -4], [14, -4], [-15, 5], [14, 5], [-15, 15], [14, 15],
-]
+vents_dark.at = [[-15, -14], [14, -14], [-15, -4], [14, -4], [-15, 5], [14, 5], [-15, 15], [14, 15]]
 vents_dark.high = 2
 vents_dark.paint = "dark"
 
@@ -413,7 +409,6 @@ vents_dark.paint = "dark"
 at = [-21, 2]
 wide = 22
 deep = 59
-high = 12
 paint = "brown"
 deck = "deck"
 brick = {paint = "dark", share = 0.2}
@@ -545,6 +540,7 @@ yellow = [215, 200, 40]
 wine = [118, 45, 51]
 iron = "wall"
 joint = [40, 40, 44]
+
 [IND_00_28.stack]
 kind = "turned"
 at = [-20, -14]
@@ -568,7 +564,8 @@ plinth = 4
 high = 55
 windows = {all = 3, wide = 8, low = 1, high = 15, panes = 4, posts = [150, 145, 165], reveal = "black"}
 windows_top = {all = 3, wide = 8, low = 18, high = 22, paint = "lilac", rim = "yellow", reveal = "black"}
-stones = {paint = "joint", wide = 5, high = 4}
+stones = {paint = "joint"}
+
 [IND_00_28.top]
 at = [13, 0]
 wide = 38
@@ -641,7 +638,6 @@ deep = 35
 storeys = 2
 storey = 27
 plinth = 3
-high = 57
 brick = {paint = "burnt"}
 windows = {sides = 3, wide = 8, low = 1, high = 18, panes = [2, 5], posts = "wall"}
 windows_top = {sides = 3, wide = 8, low = 21, high = 24, paint = "yellow"}

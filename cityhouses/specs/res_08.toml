@@ -229,7 +229,6 @@ wall = [100, 116, 142]
 dark_black = [70, 40, 30]
 green = [90, 120, 40]
 grass = [135, 110, 70]
-red = [245, 40, 20]
 
 [RES_08_15]
 like = "RES_07_11"
@@ -327,9 +326,9 @@ storeys = 3
 storey = 17
 plinth = 3
 high = 50
-windows = {sides = 1, wide = 6, low = 3, high = 10, rim = "frame", curtain = "white"}
+windows = {sides = 1, wide = 6, low = 3, rim = "frame", curtain = "white"}
 windows_upper = {like = "windows", sides = false, front = [26], back = [24], wide = 10, floors = "upper"}
-windows_ground = {like = "windows", sides = false, faces = [30], low = 5, high = 12, floors = "ground"}
+windows_ground = {like = "windows", sides = false, faces = [30], low = 5, floors = "ground"}
 door = {faces = [22], paint = "brown", wide = 5, high = 12}
 roof = {kind = "hip", high = 9, laid = "shingles"}
 
@@ -341,7 +340,7 @@ storeys = 3
 storey = 17
 plinth = 6
 high = 52
-windows = {right = [7], left = [35], faces = [6], wide = 6, low = 3, high = 10, rim = "frame", curtain = "white"}
+windows = {right = [7], left = [35], faces = [6], wide = 6, low = 3, rim = "frame", curtain = "white"}
 roof = {kind = "hip", high = 9, laid = "shingles"}
 
 [RES_08_31]
@@ -422,7 +421,6 @@ wall = [145, 125, 110]
 dark_slate = [110, 100, 85]
 pale_grey = [185, 185, 178]
 roof = false
-pale = false
 
 [RES_08_36.house]
 windows = {all = [20, 36], wide = false}
@@ -497,9 +495,9 @@ storeys = 3
 storey = 15
 plinth = 7
 high = 51
-windows_loggia = {front = [11, 25, 39, 53], wide = 12, high = 11, paint = "shade", floors = "upper"}
-windows_curtain = {front = [13, 27, 41, 55], high = 11, paint = "tan", floors = "upper"}
-windows_pane = {front = [16, 30, 44, 58], wide = 2.5, high = 11, floors = "upper"}
+windows_loggia = {front = [11, 25, 39, 53], wide = 12, paint = "shade", floors = "upper"}
+windows_curtain = {front = [13, 27, 41, 55], paint = "tan", floors = "upper"}
+windows_pane = {front = [16, 30, 44, 58], wide = 2.5, floors = "upper"}
 patch_sill = {front = [11, 25, 39, 53], wide = 12, low = 3, high = 4, paint = "iron", floors = "upper"}
 windows.right = [16, 21, 32, 38, 50, 55]
 windows.left = [9, 14, 26, 32, 43, 48]

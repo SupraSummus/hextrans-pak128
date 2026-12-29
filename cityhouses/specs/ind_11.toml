@@ -132,9 +132,10 @@ storey = 14
 deck = "tar"
 laid = "smooth"
 stain = {}
-windows = {left = 1, low = 2, high = 9, rim = "blue", floors = "upper"}
+windows = {left = 1, low = 2, rim = "blue", floors = "upper"}
 
 # Two storeys with a loggia over the steps, glazed on its left side.
+
 [IND_11_57.base]
 shape = [[-25.5, -3], [-5, -3], [-5, -17], [9, -17], [9, -3], [29.5, -3], [29.5, -27], [-25.5, -27]]
 foot = 13

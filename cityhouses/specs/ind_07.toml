@@ -12,7 +12,6 @@ wall = [80, 85, 95]
 moss = [60, 60, 60]
 dark_slate = [105, 105, 110]
 glass = [130, 130, 130]
-slate = false
 
 [IND_07_01.house]
 windows = {faces = 1, wide = 6, low = 8, high = 12, rim = "slabs"}
@@ -266,7 +265,7 @@ wide = 16
 deep = 53
 high = 14
 door = {front = 1, wide = 5, paint = "door", rim = "iron"}
-windows = {right = [11, 28, 45], wide = 6, high = 11, rim = "brown"}
+windows = {right = [11, 28, 45], wide = 6, rim = "brown"}
 roof = {kind = "shed", side = "right", high = 9, paint = "tiles"}
 
 [IND_07_17]

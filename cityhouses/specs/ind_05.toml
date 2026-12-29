@@ -38,10 +38,7 @@ steel = [115, 115, 110]
 [IND_05_04.tank]
 kind = "turned"
 at = [0, 0]
-profile = [
-    [49, 0], [49, 16], [52, 17], [52, 19], [49, 19], [49, 25], [51, 25], [51, 27], [48, 27],
-    [0, 29],
-]
+profile = [[49, 0], [49, 16], [52, 17], [52, 19], [49, 19], [49, 25], [51, 25], [51, 27], [48, 27], [0, 29]]
 steel = true
 paints = ["green", "steel", "steel", "steel", "green", "steel", "steel", "steel", "green"]
 
@@ -50,7 +47,7 @@ at = "front right"
 wide = 10
 high = 18
 paint = "pale"
-windows = {front = 1, right = 1, wide = 4, low = 9, high = 13, paint = "black"}
+windows = {front = 1, right = 1, low = 9, high = 13, paint = "black"}
 
 [IND_05_05]
 ground = "cobbles"
@@ -78,7 +75,7 @@ deep = 52
 high = 17
 paint = "khaki"
 deck = "khaki"
-stones = {paint = "joint", wide = 9, high = 4}
+stones = {paint = "joint", wide = 9}
 
 [IND_05_05.block_back]
 at = [[-10.5, -17], [15.5, -17]]
@@ -111,6 +108,7 @@ slate = [100, 100, 110]
 glass = "grey"
 wall = [205, 188, 172]
 joint = [145, 125, 110]
+
 [IND_05_06.house]
 at = [0, -1]
 wide = 48
@@ -126,7 +124,8 @@ windows.rim = "brown"
 door = {right = [4], paint = "moss", high = 13}
 deck = "dark_rust"
 parapet = {paint = "wall"}
-stones = {paint = "joint", wide = 4, high = 4}
+stones = {paint = "joint", wide = 4}
+
 [IND_05_06.beam]
 kind = "post"
 at = [[-15, 9], [-9, -3], [-7, -17]]
@@ -202,7 +201,7 @@ roof = {kind = "shed", side = "front", high = 4, laid = "tiles"}
 [IND_05_08]
 lit = 0.3
 ground = "cobbles"
-annex = {at = [25, 15], wide = 10, deep = 8, high = 12, deck = "wall"}
+annex = {at = [25, 15], wide = 10, deep = 8, deck = "wall"}
 chimney = {at = [25, -19], high = 77, paint = "red", wide = 6}
 piping = {at = [-7, 25], foot = 8, paint = "silver", ends = [[2, 25, 3], [7, 18, 3]], wide = 3}
 basin = {at = [-9, -12], high = 18, paint = "slabs", wide = 28, water = "olive"}
@@ -397,7 +396,7 @@ high = 21
 deck = "deck"
 pilasters = {all = 7, wide = 1.5, paint = "teal"}
 door = {sides = 1, wide = 11, high = 13, paint = "moss"}
-windows = {faces = [5, 11], low = 3, high = 10, paint = "slabs"}
+windows = {faces = [5, 11], low = 3, paint = "slabs"}
 
 [IND_05_12.head]
 round = true
@@ -686,7 +685,7 @@ deep = 2
 high = 22
 paint = "cream"
 windows = {front = 9, low = 1, high = 12, rim = "olive", arch = true}
-courses = {apart = 3, low = 14, paint = "olive"}
+courses = {low = 14, paint = "olive"}
 roof = {kind = "flat", paint = "cream"}
 
 [IND_05_18]
@@ -878,12 +877,11 @@ storey = 18
 plinth = 2
 high = 38
 pilasters = {faces = 13, sides = 10, wide = 1, paint = "seam"}
-windows = {faces = [13, 38], left = 2, wide = 7, low = 5, high = 12, rim = "frame"}
+windows = {faces = [13, 38], left = 2, wide = 7, low = 5, rim = "frame"}
 windows_top.front = [25]
 windows_top.right = [9, 30]
 windows_top.wide = 8
 windows_top.low = 5
-windows_top.high = 12
 windows_top.rim = "frame"
 windows_top.floors = "top"
 door = {front = [25], wide = 8, high = 13, paint = "frame"}

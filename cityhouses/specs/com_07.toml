@@ -124,7 +124,7 @@ windows = {right = 2, wide = 8, low = 5, high = 13, paint = "white"}
 windows_back = {back = 2, wide = 5, low = 3, high = 11}
 roof = {kind = "hip", slope = [[2.5, 6]], eaves = 1, trim = "lamp"}
 patch_bun = {front = [9], wide = 15, low = 6, high = 15, paint = "bun", arch = true}
-patch_filling = {front = [9], wide = 15, low = 4, high = 6, paint = "meat"}
+patch_filling = {front = [9], wide = 15, high = 6, paint = "meat"}
 patch_salad = {front = [9], wide = 15, low = 2.5, high = 4, paint = "salad"}
 
 [COM_07_03.attic]
@@ -135,7 +135,7 @@ foot = 22.5
 high = 1
 paint = "deck"
 deck = "deck"
-vents = {at = [[-3, 2], [0, 4]], wide = 3, high = 5, paint = "white"}
+vents = {at = [[-3, 2], [0, 4]], high = 5, paint = "white"}
 cut = {"front right" = 5}
 
 [COM_07_04]
@@ -179,8 +179,8 @@ wide = 33
 deep = 48
 high = 17
 deck = "deck"
-windows = {right = [10, 38], left = 2, wide = 15, low = 6, high = 13, panes = 5, posts = "wall"}
-patch_tractor = {front = [10], wide = 10, low = 5, high = 12, paint = "iron"}
+windows = {right = [10, 38], left = 2, wide = 15, low = 6, panes = 5, posts = "wall"}
+patch_tractor = {front = [10], wide = 10, low = 5, paint = "iron"}
 door = {right = [24], high = 12, paint = "navy"}
 parapet = {paint = "white"}
 
@@ -258,7 +258,7 @@ vent = {at = [-5, -18], wide = 11, high = 3, on = "house"}
 ground = "cobbles"
 tower = {like = "house", at = [5, 7], wide = 14, deep = 10, windows = {all = 1, faces = 2}}
 tower_left = {like = "tower", at = [-19, 7]}
-door = {at = [-7, 4], wide = 10, deep = 4, high = 12, paint = "frame"}
+door = {at = [-7, 4], wide = 10, deep = 4, paint = "frame"}
 dish = {at = [6, -8], wide = 5, on = "house"}
 lawn = {at = [22, -2], wide = 14, deep = 50}
 cypress = {at = [24, 11], high = 42, wide = 9}
@@ -380,7 +380,7 @@ wide = 29
 deep = 28
 high = 29
 deck = "deck"
-windows = {faces = [5, 24], right = 2, low = 5, high = 12, arch = true}
+windows = {faces = [5, 24], right = 2, low = 5, arch = true}
 windows_top = {faces = 4, right = 3, wide = 3, low = 17, high = 23, arch = true}
 door = {front = 1, wide = 5, high = 12, paint = "soot"}
 parapet = {paint = "deck"}

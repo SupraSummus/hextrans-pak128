@@ -93,8 +93,8 @@ stripe = {low = 0, high = 12, paint = "wall"}
 timber = {paint = "beam", low = 13, apart = 5, rows = 11}
 windows = {all = 2, low = 15, high = 21}
 door = {front = [16], back = 2, paint = "beam"}
-roof = {high = 20, eaves = 3, dormers = {front = [6, 19], wide = 6, high = 6, paint = "wall"}}
-chimney = {at = [-6, 0], wide = 4, high = 24, paint = "soot"}
+roof = {high = 20, eaves = 3, dormers = {front = [6, 19], wide = 6, high = 6}}
+chimney = {at = [-6, 0], wide = 4, high = 24}
 
 [COM_02_15.house]
 like = "wing"

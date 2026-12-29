@@ -68,7 +68,7 @@ at = "back right"
 wide = 18
 deep = 28
 high = 17
-windows = {right = [21], left = [6], faces = 1, wide = 6, low = 5, high = 12, rim = "frame", curtain = "white"}
+windows = {right = [21], left = [6], faces = 1, wide = 6, low = 5, rim = "frame", curtain = "white"}
 windows_wide = {like = "windows", right = [7], left = [20], faces = false, wide = 10}
 roof = {laid = "shingles", along = "deep", high = 4}
 
@@ -152,7 +152,7 @@ at = [-11.5, -2.5]
 wide = 37
 deep = 55
 high = 16
-windows = {front = [8, 19, 30], back = [7, 17, 27], wide = 6, low = 8, high = 15, rim = "frame", curtain = "white"}
+windows = {front = [8, 19, 30], back = [7, 17, 27], wide = 6, low = 8, rim = "frame", curtain = "white"}
 roof = {kind = "half-hip", along = "deep", high = 22}
 stain = {}
 
@@ -300,11 +300,6 @@ fir = {at = [-18.5, 26], high = 34, paint = "beech"}
 cars = {at = [[-4, 18], [13.5, 22.5]], paints = ["green", "red"]}
 
 [RES_11_17.wing]
-storeys = 2
-storey = 18
-plinth = 3
-high = 35
-windows = {low = 3, high = 10}
 windows_sides = {like = "windows", right = [6], left = [15], faces = false, floors = "top"}
 door = {high = 13}
 roof = {high = 13}
@@ -314,7 +309,7 @@ storeys = 2
 storey = 18
 plinth = 3
 high = 35
-windows = {low = 3, high = 10}
+windows = {low = 3}
 roof = {high = 6}
 
 [RES_11_17.wing_left]
@@ -399,7 +394,7 @@ paints = {wall = [165, 95, 65], tan = [188, 188, 195], wine = [90, 45, 28], roof
 hedge = {at = [-1, 0], wide = 60, deep = 60, high = 4, sides = ["front", "left"]}
 path = {at = [-3, 22.5], wide = 55, deep = 8, paint = "asphalt"}
 tree = {at = [-26, 10], high = 30}
-house = {at = [7, -8], storeys = 3, high = 48, roof = {laid = "tiles"}}
+house = {at = [7, -8], storeys = 3, roof = {laid = "tiles"}}
 aerial = {foot = 51}
 
 [RES_11_21]
@@ -1020,7 +1015,6 @@ wide = 36
 deep = 48
 storeys = 20
 storey = 15
-high = 300
 windows = {left = [8, 20, 32, 44], back = [16, 28], high = 10, rim = "rim"}
 rail = {paint = "black"}
 
@@ -1087,5 +1081,5 @@ wide = 16
 deep = 20
 foot = [75, 150, 225]
 high = 29
-windows = {right = [7, 13], low = 5, high = 12, rim = "rim", reveal = "black"}
+windows = {right = [7, 13], low = 5, rim = "rim", reveal = "black"}
 rail = {paint = "black"}

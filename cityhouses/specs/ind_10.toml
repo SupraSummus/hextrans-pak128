@@ -36,7 +36,7 @@ deck = "roof"
 
 [IND_10_02]
 ground = "cobbles"
-house = {at = [-9, 14], wide = 18, deep = 12, high = 14, deck = "frame", door = {front = 1, wide = 6, high = 9, paint = "black"}, windows = {right = 1, wide = 7, low = 6, high = 11, paint = "black"}}
+house = {at = [-9, 14], wide = 18, deep = 12, high = 14, deck = "frame", door = {front = 1, high = 9, paint = "black"}, windows = {right = 1, wide = 7, low = 6, high = 11, paint = "black"}}
 annex = {at = [-6, -24], wide = 11, deep = 9, high = 9, deck = "frame", windows = {front = 1, wide = 7, low = 3, high = 7, paint = "black"}}
 yard = {at = "front right", wide = 30, deep = 23}
 turned_left = {at = [-6, 0], profile = [[1.5, 0], [1.5, 38]], paint = "orange"}
@@ -81,9 +81,9 @@ flywheels = {kind = "wheel", at = [[-23, -17], [-13, -17]], foot = 1, wide = 5, 
 skips = {kind = "block", at = [[-21, -5], [-10, -5]], wide = 8, deep = 10, high = 5, paint = "gold"}
 scrap = {at = [-15, 9], wide = 20, deep = 11, high = 9, n = 14, paints = ["red", "green", "teal"]}
 scrap_blue = {like = "scrap", at = [-16, -5], foot = 5, wide = 17, deep = 8, high = 7, paints = ["blue", "blue", "red", "blue"]}
-scrap_back = {like = "scrap", at = [12, -25], wide = 20, deep = 6, high = 5, n = 9}
+scrap_back = {like = "scrap", at = [12, -25], deep = 6, high = 5, n = 9}
 girder = {kind = "beam", at = [6, 18], wide = 20, foot = 2, paint = "slabs", thick = "stout"}
-lamps = {at = [[-30, 29], [29, -29], [-29, -30]], high = 15, shade = "enamel"}
+lamps = {at = [[-30, 29], [29, -29], [-29, -30]], shade = "enamel"}
 car = {at = [22, 22], facing = "right", paint = "orange"}
 car_back = {at = [22, -26], facing = "right", paint = "orange"}
 stacks = {kind = "block", at = [[-28, -20], [-28, -9], [-28, 2]], wide = 4, deep = 9, high = 17, laid = "boards", paint = "soot"}
@@ -105,7 +105,6 @@ orange = [230, 130, 40]
 at = "right"
 wide = 27
 deep = 28
-high = 12
 door = {right = [14], paint = "soot"}
 windows = {right = [5, 22], low = 3, high = 9}
 roof = {along = "deep", high = 5, eaves = 2}
@@ -169,7 +168,6 @@ lift_truck = {at = [-12, 26], facing = "right"}
 roof = [140, 148, 162]
 wall = [25, 135, 90]
 red = [220, 30, 30]
-yellow = [230, 215, 30]
 brown = [100, 78, 72]
 teal = [30, 175, 118]
 green = [75, 210, 65]
@@ -435,7 +433,7 @@ high = 25
 paint = "white"
 windows = {front = [4, 12, 20], wide = 6, low = -3, high = 7, paint = "blue", floors = "ground"}
 windows_top = {front = 1, wide = 28, low = 1, high = 9, paint = "blue", floors = "top"}
-windows_back = {left = 5, back = 2, wide = 5, low = 1, high = 8}
+windows_back = {left = 5, back = 2, wide = 5, low = 1}
 roof = {kind = "shed", side = "left", high = 11}
 windows_attic = {front = 1, wide = 26, low = 10, high = 15, paint = "warm", panes = [9, 1], posts = "blue_dark", floors = "top"}
 
@@ -446,9 +444,9 @@ deep = 36
 high = 25
 windows = {sides = 1, wide = 34, low = 0, high = 13, paint = "blue", panes = [12, 1], posts = "blue_dark"}
 door = {front = [5, 13, 21], wide = 5, paint = "iron", rim = "white"}
-windows_back = {back = 2, wide = 5, low = 14, high = 21}
+windows_back = {back = 2, wide = 5, low = 14}
 roof = {kind = "shed", side = "right", high = 13, trim = "white"}
-windows_upper = {sides = 1, wide = 34, low = 15, high = 22, paint = "blue", panes = [12, 1], posts = "blue_dark"}
+windows_upper = {sides = 1, wide = 34, low = 15, paint = "blue", panes = [12, 1], posts = "blue_dark"}
 patch_band = {sides = 1, wide = 34, low = 13, high = 15, paint = "white"}
 
 [IND_10_19.sign]
