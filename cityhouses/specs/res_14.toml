@@ -8,7 +8,6 @@ paints = {wall = [178, 92, 44], joint = [165, 72, 28], door = [125, 62, 28]}
 house = {storeys = 1}
 
 [RES_14_15]
-views = 2
 path = {at = [-9, -4], wide = 46, deep = 54, paint = "yard"}
 path_right = {at = [23, -16], wide = 18, deep = 32, paint = "yard"}
 gate = {kind = "porch", at = [-9, 22], wide = 11, deep = 3, high = 16, posts = 2, paint = "wall"}
@@ -23,7 +22,8 @@ clay = [140, 78, 45]
 deck = [142, 142, 126]
 frame = [115, 125, 135]
 glass = [35, 35, 45]
-pane = [190, 205, 210]
+pane = [125, 138, 140]
+leafy = [62, 104, 28]
 yard = [112, 108, 96]
 
 [RES_14_15.wall]
@@ -171,7 +171,7 @@ house_right = {windows.reveal = "black"}
 
 [RES_14_19]
 like = "RES_14_15"
-tree = {at = [6, 5], high = 50, paint = "lime"}
+tree = {at = [6, 5], high = 56, wide = 32, paint = "leafy"}
 wing = {at = [-15, -3.5], deep = 49}
 
 [RES_14_19.house]

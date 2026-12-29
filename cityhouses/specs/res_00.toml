@@ -181,10 +181,11 @@ stripe = {paint = "wall_rust", low = 14}
 
 [RES_00_07]
 ground = "cobbles"
-lawn = {at = [7, 10], wide = 48, deep = 40}
+lawn = {at = [7, 10], wide = 48, deep = 40, kerb = "white"}
 path = {at = [21, 9], wide = 20, deep = 8}
 fir = {at = [-13, 23], high = 37, wide = 18, paint = "fir"}
 bush = {at = [14, 7], high = 11}
+cap = {kind = "slab", at = [2.5, -14], wide = 5, foot = 23, paint = "brick", on = "house", thick = "stout"}
 
 [RES_00_07.paints]
 glass = "grey"
@@ -202,7 +203,7 @@ high = 17
 windows = {right = [28], low = 9, high = 13, wide = 5, paint = "door"}
 door = {right = [6], paint = "door", high = 13}
 roof = {along = "deep", high = 14}
-chimney = {at = [2, -8], wide = 4.5, high = 25, paint = "brick"}
+chimney = {at = [2, -8], wide = 3.5, high = 23, paint = "brick"}
 
 [RES_00_07.annex]
 at = [0.5, 17.5]

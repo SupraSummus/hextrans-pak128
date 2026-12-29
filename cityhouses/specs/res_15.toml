@@ -147,7 +147,6 @@ paint = "trim"
 [RES_15_19]
 like = "RES_14_19"
 paints = {wall = [238, 240, 232], deck = [165, 170, 152]}
-tree = {paint = "leaves"}
 
 [RES_15_20]
 like = "RES_13_13"

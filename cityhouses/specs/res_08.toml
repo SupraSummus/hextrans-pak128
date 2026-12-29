@@ -96,9 +96,9 @@ roof = {kind = "hip", gables = ["right"], slope = [[17, 11]], laid = "shingles"}
 
 [RES_08_11]
 ground = "grass"
-shrub = {at = "back right", wide = 11, deep = 18.5, high = 10}
-tree = {at = [-15.5, -16.5], high = 58, paint = "hedge"}
-tree_small = {at = [[-20, 26], [-14.5, 19], [3, -19]], high = 19, wide = 16, paint = "hedge"}
+bush = {at = "back right", high = 15, wide = 18, paint = "leafy"}
+tree = {at = [-15.5, -16.5], high = 60, wide = 48, paint = "leafy"}
+tree_small = {at = [[-20, 26], [-14.5, 19], [3, -19]], high = 19, wide = 19, paint = "leafy"}
 tree_low = {at = [[16, -20], [-15.5, -0.5]], high = 14, wide = 12}
 tree_back = {at = [-9, -7], high = 13, wide = 12, paint = "orange"}
 bridge = {at = [22.5, 9.5], paint = "dark_orange", rise = 7, wide = 10, deep = 36, post = "wine"}
@@ -110,6 +110,7 @@ orange = [215, 165, 10]
 dark_orange = [215, 125, 25]
 wine = [110, 40, 20]
 silver = [190, 185, 185]
+leafy = [65, 125, 60]
 wall = [135, 130, 130]
 
 [RES_08_11.boulder]

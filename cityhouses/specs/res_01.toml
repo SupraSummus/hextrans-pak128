@@ -70,7 +70,7 @@ tree = {at = [16.5, -2.5], high = 53, paint = "hedge"}
 flowers = {at = [-23.5, 22.5], wide = 18, deep = 8, high = 6, blooms = ["yellow_bloom", "yellow_bloom", "sky_bloom"]}
 
 [RES_01_02.paints]
-wall = [130, 145, 145]
+wall = [125, 150, 175]
 dark_rust = [165, 110, 55]
 olive = [145, 110, 80]
 slate = [115, 110, 100]
