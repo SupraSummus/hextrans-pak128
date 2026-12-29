@@ -9,9 +9,9 @@ from __future__ import annotations
 import numpy as np
 
 from tools.threed.plot import PLOT
-from tools.threed.shaders import cell_noise, everywhere
+from tools.threed.shaders import cell_noise
 from tools.threed.solids import Frame, add_solid, limb
-from tools.threed.textures import cloud, yard
+from tools.threed.textures import yard
 from tools.threed.through_stop import LAP, Reach, bays, slab
 
 Z = 0.035
@@ -116,16 +116,3 @@ def _up(fr: Frame, ring):
 
 
 PLANK = (134, 112, 88)
-
-
-def planks(fr: Frame, colour=PLANK):
-    """Boards across the row, weathered."""
-    base = np.array(colour, float)
-
-    def shader(wx, wy, sx, sy, wz):
-        s, p = fr.local(wx, wy)
-        t = p / 0.077
-        k = 0.84 + 0.2 * cloud(s / 2, p, 0.2) + 0.08 * cell_noise(t, s / 0.1) \
-            - 0.09 * (t % 1.0 < 0.4)
-        return everywhere(base * k[:, None])
-    return shader

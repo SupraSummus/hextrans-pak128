@@ -9,13 +9,13 @@ from infrastructure.depots_rail_road_tram.hex_depots.shell import (
 from infrastructure.depots_rail_road_tram.hex_through_depots.train_1936 import (
     TIMBER, cover, roof_z)
 from infrastructure.road_stops.hex_terminals.bus import dotted
+from tools.threed.laid import planks
 from tools.threed.plot import PLOT, plate
 from tools.threed.props import along, bench
 from tools.threed.render import Material
-from tools.threed.shaders import cell_noise, everywhere
+from tools.threed.shaders import cell_noise
 from tools.threed.solids import Frame, add_block, add_face, add_frustum, limb
 from tools.threed.special_colours import OWNER
-from tools.threed.textures import cloud
 from tools.threed.through_stop import Reach, spaced
 
 from .parts import (
@@ -71,17 +71,6 @@ def lattice(f: Frame, axis, *, pitch=0.08, row=0.062, t0=-PLOT):
     return shader
 
 
-def planks(fr: Frame):
-    base = np.array(WOOD, float)
-
-    def shader(wx, wy, sx, sy, wz):
-        s, p = fr.local(wx, wy)
-        k = 0.8 + 0.3 * cloud(s * 3, p, 0.2) \
-            + 0.1 * cell_noise(s / 0.03, p / 0.05)
-        return everywhere(base * k[:, None])
-    return shader
-
-
 def wooden(under, house, over, fr: Frame, reach: Reach):
     platforms(under, over, fr, reach, PALE, line=SIGN)
     furniture(under, over, fr, reach, fenced_stairs)
@@ -109,7 +98,7 @@ def wooden(under, house, over, fr: Frame, reach: Reach):
             limb(over, fr, [(s * 0.965, p, z - 0.01) for s, z in arc], 0.02,
                  OWNER[4] if p in lines else (150, 110, 62))
     roof = [(-0.335, 0.755), (0.0, CROWN), (0.335, 0.755)]
-    for dz, away, kw in ((0.02, inside, {"shader": planks(fr)}),
+    for dz, away, kw in ((0.02, inside, {"shader": planks(fr, WOOD)}),
                          (0.0, fr.world(0, 0, 3), {})):
         for quad in roof_over_way(fr, [(s, z + dz) for s, z in roof],
                                   *reach.roof()):

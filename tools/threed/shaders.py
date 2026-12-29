@@ -49,15 +49,3 @@ def ground_shader(base, *, grain):
         return everywhere(base * (1 - grain / 2 + grain * n)[:, None])
 
     return shader
-
-
-def plaster(wall):
-    """A wall, its colour up to `building_kit.WHITEST`."""
-    wall = np.array(wall, float)
-
-    def shader(wx, wy, sx, sy, wz):
-        n = pixel_noise(sx // 2, sy)
-        k = np.where(n < 0.12, 0.88, 0.96 + 0.06 * n)
-        return everywhere(wall * k[:, None])
-
-    return shader

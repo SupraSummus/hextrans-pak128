@@ -1,11 +1,9 @@
 """What the rail stops share: two platforms and what stands on them."""
 from __future__ import annotations
 
-import numpy as np
 
 from tools.threed.plot import PLOT, box, on_wall, plate
 from tools.threed.props import along
-from tools.threed.shaders import everywhere
 from tools.threed.solids import Frame, add_block, add_face, add_post, limb
 from tools.threed.special_colours import LAMP_WHITE, OWNER
 from tools.threed.textures import yard
@@ -103,16 +101,6 @@ def poster(model, fr: Frame, s, wall, colour):
     on_wall(model, fr, "p", wall, (s,), 0.1, 0.09, 0.22, (44, 42, 46), 0.008)
     plate(model, fr, "p", wall, box(s - 0.034, s + 0.034, 0.115, 0.205),
           colour, off=0.014)
-
-
-def boards(f: Frame, base, *, pitch=0.05):
-    """Upright planks of three tones."""
-    base = np.array(base, float)
-
-    def shader(wx, wy, sx, sy, wz):
-        k = 0.88 + 0.12 * (np.floor(f.local(wx, wy)[0] / pitch) % 3)
-        return everywhere(base * k[:, None])
-    return shader
 
 
 def turned(fr: Frame, s, p) -> Frame:

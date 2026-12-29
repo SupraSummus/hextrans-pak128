@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import numpy as np
 
-from tools.threed.laid import bricks, shingles, stones
+from tools.threed.laid import boards, bricks, shingles, stones
 from tools.threed.plot import on_wall
 from tools.threed.props import along
 from tools.threed.shaders import everywhere, pixel_noise
@@ -15,27 +15,17 @@ from tools.threed.trees import tree
 
 from .parts import BLACK, BRIGHT, PALE, forecourt, old_car, pane
 
-BOARDS = (218, 220, 220)
+BOARDS = (202, 204, 204)
 EARTH = (150, 142, 122)
 OLIVE = (76, 72, 48)
 FRONT_H, BACK_H = 0.455, 0.265  # the walls of a shed
-
-
-def clapboards(fr: Frame, base):
-    """Level boards, streaked with damp."""
-    def shader(wx, wy, sx, sy, wz):
-        s, p = fr.local(wx, wy)
-        k = 0.8 + 0.24 * cloud((s + p) * 0.3, wz * 2.5, 0.06)
-        k = k + 0.05 * pixel_noise(sx, sy) - 0.14 * (wz / 0.075 % 1.0 < 0.25)
-        return everywhere(np.array(base, float) * k[:, None])
-    return shader
 
 
 def shed(model, fr: Frame, p0, p1, *, gate=None, back=True):
     """A long shed, high at `p0` and low at `p1`; `gate` is the colour of
     the two sliding doors in its front."""
     h = 0.595
-    paint = clapboards(fr, BOARDS)
+    paint = boards(fr, BOARDS)
     add_block(model, fr, -h, h, p0, p1, 0.0, BACK_H, BOARDS,
               side_shader=paint)
     add_face(model, [fr.world(s, p0, z) for s, z in

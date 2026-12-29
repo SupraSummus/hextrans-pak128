@@ -2,6 +2,7 @@
 platform, and one that arches out over the track."""
 from __future__ import annotations
 
+from tools.threed.laid import planks
 from tools.threed.plot import PLOT
 from tools.threed.snow import Swept
 from tools.threed.solids import Frame, add_block, add_post, limb
@@ -10,7 +11,7 @@ from tools.threed.textures import render_coat
 from tools.threed.through_stop import Reach, spaced
 
 from .parts import (
-    BACK, PLANK, Z, across, end_beam, frames, gravel, planks, platform,
+    BACK, PLANK, Z, across, end_beam, frames, gravel, platform,
     surface)
 
 PILLAR, RAW = (168, 168, 168), (184, 174, 164)
@@ -123,7 +124,7 @@ def roof(over, fr: Frame, reach: Reach, profile, t):
                            ((low, *profile[1:-1], high), None),
                            ((high, profile[-1]), Swept())):
         surface(over, fr, reach, part, PLANK, t=t, side=FASCIA,
-                shader=planks(fr), material=material)
+                shader=planks(fr, PLANK), material=material)
 
 
 def canopy(here, there, over, fr: Frame, reach: Reach):
