@@ -1,6 +1,6 @@
 [IND_02_01]
 paints = {brown = [85, 65, 55], pale_grey = [165, 160, 165]}
-lawn = {paint = "brown"}
+field = {paint = "brown"}
 wall = {high = 2, paint = "pale_grey"}
 
 [IND_02_03]

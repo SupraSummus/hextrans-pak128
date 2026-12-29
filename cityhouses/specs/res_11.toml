@@ -243,7 +243,7 @@ ledge = false
 ground = "grass"
 post = {at = [[-28, 19], [-9, 19]], foot = 30, high = 6, paint = "pale_lilac", thick = "stout"}
 post_back = {at = [-18, -11], foot = 38, high = 5, paint = "pale_lilac", thick = "stout"}
-field = {at = [19, 4], wide = 18, deep = 5, paint = "wall_rust"}
+earth = {at = [19, 4], wide = 18, deep = 5, paint = "wall_rust"}
 larch = {at = [[-17.5, -19], [23.5, -17.5], [0.5, -20.5]], high = 39, paint = "beech"}
 
 [RES_11_15.paints]

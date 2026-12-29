@@ -27,6 +27,7 @@ from .textures import chequered, gleam, stripes
 
 IRON = (74, 74, 72)
 WHITE, RED = (236, 236, 236), (150, 20, 20)
+STRAW = 192, 183, 177         # under a thin cover of snow
 
 
 def crane(model, fr: Frame, at, z, *, high, jib, back, paint, facing=0.0,
@@ -769,6 +770,19 @@ def crop(model, fr: Frame, at, z, *, wide, deep, n, paints, high=0.0,
         sheet((s, -q), (s, q), k, True)
 
 
+def stubble(model, fr: Frame, at, z, *, wide, deep, **_):
+    """What winter leaves of a `crop`: straw that shows through the snow."""
+    def shader(wx, wy, sx, sy, wz):
+        s, p = (np.floor(v / 0.022 + 400).astype(np.uint32)
+                for v in fr.local(wx, wy))
+        n = hash_noise01(s, p)
+        return np.multiply.outer(0.85 + 0.6 * n, STRAW), n < 0.45
+    add_face(model, [fr.world(at[0] + a * deep / 2, at[1] + b * wide / 2,
+                              z + 0.016)
+                     for a, b in ((-1, -1), (1, -1), (1, 1), (-1, 1))],
+             STRAW, outward=fr.world(*at, z - 1), shader=shader)
+
+
 def cow(model, fr: Frame, at, z, *, paint, belt=None, facing=0.0):
     """Brown or black, its head white, with a `belt` of another paint."""
     f = along(fr, *at, facing)
@@ -828,6 +842,6 @@ def wheel(model, fr: Frame, at, z, *, wide, deep, paint, facing=0.0):
 
 KINDS = {f.__name__: f for f in (
     crane, statue, goddess, boulder, bench, bridge, balloon, awning, crowd,
-    scrap, crop, cow, table, tank, flue, vent, dish, aerial, mast, barrier,
-    lorry, fence, silo, basin, chimney, piping, lift_truck, turned, fan, ball,
-    dome, cross, post, water_tower, stilts, walk, wheel)}
+    scrap, crop, stubble, cow, table, tank, flue, vent, dish, aerial, mast,
+    barrier, lorry, fence, silo, basin, chimney, piping, lift_truck, turned,
+    fan, ball, dome, cross, post, water_tower, stilts, walk, wheel)}

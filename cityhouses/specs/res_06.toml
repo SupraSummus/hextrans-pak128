@@ -1,8 +1,8 @@
 [RES_06_01]
 like = "RES_05_01"
-field = false
-field_right = false
-field_middle = false
+earth = false
+earth_right = false
+earth_middle = false
 house = {at = [7, 4.5], high = 16, windows_right = {wide = 3, high = 14}, roof = {along = "deep", kind = "gable", high = 3, eaves = 0.5}}
 step = {at = [17, 4.5]}
 lawn = {at = [20, -2], wide = 6, deep = 28, paint = "olive"}

@@ -1,8 +1,8 @@
 [RES_05_01]
 step = {at = [0, 2.5], wide = 4, deep = 7, high = 3, paint = "step"}
-field = {at = [14, 17], wide = 14, deep = 10, paint = "dark_rust"}
-field_right = {at = "right", wide = 12, deep = 26, paint = "dark_rust"}
-field_middle = {at = [13, 2], wide = 14, deep = 20, paint = "dark_rust"}
+earth = {at = [14, 17], wide = 14, deep = 10, paint = "dark_rust"}
+earth_right = {at = "right", wide = 12, deep = 26, paint = "dark_rust"}
+earth_middle = {at = [13, 2], wide = 14, deep = 20, paint = "dark_rust"}
 car = {at = [17.5, -11.5], facing = 135, paint = "silver"}
 
 [RES_05_01.paints]
