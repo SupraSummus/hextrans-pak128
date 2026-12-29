@@ -43,12 +43,12 @@ rail = "silver"
 [IND_07_02]
 ground = "grass"
 block = {at = [3.5, -1], wide = 11, deep = 28, high = 14, paint = "pale_grey"}
-slab = {at = [3.5, -1], wide = 12, deep = 29, foot = 14, high = 1, paint = "moss"}
+slab = {at = [3.5, -1], wide = 12, deep = 29, foot = 14, paint = "moss"}
 block_upper = {at = [3.5, 1.5], wide = 5, deep = 17, foot = 15, high = 3, paint = "wall_grey"}
 block_back = {at = [1, -11.5], wide = 4, deep = 3, foot = 15, high = 7, paint = "wall_grey"}
-beam_right = {at = [9, -1], wide = 0.2, deep = 28, foot = 10, high = 1, paint = "asphalt"}
-beam_front = {at = [4, 13], wide = 11, deep = 0.2, foot = 6, high = 1, paint = "asphalt"}
-beam = {at = [4, 13], wide = 11, deep = 0.2, foot = 10, high = 1, paint = "asphalt"}
+beam_right = {at = [9, -1], deep = 28, foot = 10, paint = "asphalt", thick = "thin"}
+beam_front = {at = [4, 13], wide = 11, foot = 6, paint = "asphalt", thick = "thin"}
+beam = {at = [4, 13], wide = 11, foot = 10, paint = "asphalt", thick = "thin"}
 lawn = {wide = 37, deep = 37}
 statue = {at = [-2.5, 18.5], high = 18, paint = "pale_white", pose = "torch"}
 
@@ -83,7 +83,6 @@ dark = [55, 55, 55]
 [IND_07_03.posts]
 kind = "post"
 at = [[-30, -3], [-1, -3], [15, -3], [30, -3]]
-wide = 1.4
 high = 14
 paint = "wood"
 
@@ -125,8 +124,8 @@ paints = {green = [172, 106, 18]}
 
 [IND_07_09]
 ground = "grass"
-post = {at = "back right", wide = 1, high = 6, paint = "wood"}
-panel = {at = "back right", wide = 2, deep = 6, foot = 6, high = 5, paint = "olive"}
+post = {at = "back right", high = 6, paint = "wood"}
+panel = {at = "back right", deep = 6, foot = 6, high = 5, paint = "olive", thick = "stout"}
 yard = {at = "right", wide = 7, deep = 51}
 
 [IND_07_09.paints]
@@ -149,7 +148,7 @@ roof = {along = "deep", high = 12}
 
 [IND_07_10]
 ground = "cobbles"
-post = {at = [[-12, 15], [19, 15]], wide = 1.6, foot = 20, high = 4, paint = "slate"}
+post = {at = [[-12, 15], [19, 15]], foot = 20, high = 4, paint = "slate", thick = "stout"}
 
 [IND_07_10.paints]
 slate = [85, 80, 80]
@@ -184,7 +183,7 @@ door_back = false
 
 [IND_07_15]
 ground = "cobbles"
-flues = {kind = "post", at = [[-17, 0], [-8, -1]], wide = 1, foot = 38, high = 10, paint = "iron"}
+flues = {kind = "post", at = [[-17, 0], [-8, -1]], foot = 38, high = 10, paint = "iron"}
 
 [IND_07_15.paints]
 wall = [125, 105, 90]
@@ -260,10 +259,10 @@ yellow = [220, 205, 25]
 [IND_07_16.lamps]
 kind = "post"
 at = [[-28, 33], [14, 33]]
-wide = 2.5
 foot = 17
 high = 4
 paint = "yellow"
+thick = "stout"
 
 [IND_07_16.house]
 at = [-6.5, 1]
@@ -314,7 +313,7 @@ roof = {along = "deep"}
 [IND_07_18]
 ground = "cobbles"
 sign = {side = "front", at = [2, 24], text = "CINEMA", low = 47, high = 13, wide = 36, paint = "slate"}
-step = {at = [3, 25], wide = 40, deep = 3, high = 2, paint = "slabs"}
+step = {at = [3, 25], wide = 40, deep = 3, paint = "slabs", thick = "stout"}
 
 [IND_07_18.paints]
 wall = [130, 130, 140]

@@ -40,7 +40,7 @@ hedge = {high = 4, sides = ["right"], paint = [40, 95, 30], gate = ["right", 4]}
 bed = {at = [0, 31], wide = 58, deep = 2, paint = [140, 160, 45]}
 tree = {at = [-28, -4], high = 34, paint = "hedge"}
 lamps = {at = [[2, 29], [29, 1]], high = 12, shade = "enamel"}
-bench = {kind = "beam", at = [[-16, 30.5], [15, 30.5]], wide = 9, deep = 2, high = 2, paint = [110, 140, 225]}
+bench = {kind = "beam", at = [[-16, 30.5], [15, 30.5]], wide = 9, paint = [110, 140, 225], thick = "stout"}
 
 [RES_03_09.paints]
 wall = [75, 80, 100]
@@ -108,7 +108,7 @@ chimney = false
 ground = "grass"
 block = {at = [-15, 13], wide = 3, foot = 26, high = 13, paint = "brown"}
 block_back = {at = [4, -14], wide = 3, foot = 28, high = 18, paint = "brown"}
-post = {at = [[26, 17], [28, -13]], wide = 1, high = 11, paint = "black"}
+post = {at = [[26, 17], [28, -13]], high = 11, paint = "black"}
 block_yellow.at = [[25.5, 16.5], [27.5, -13.5]]
 block_yellow.wide = 3
 block_yellow.foot = 11
@@ -149,8 +149,8 @@ door = {right = 1, paint = "brown", wide = 4}
 roof = {kind = "hip", gables = ["right"], high = 9}
 
 [RES_03_14]
-slab = {at = [-9, 25], wide = 8, deep = 4, foot = 10, high = 1, paint = "asphalt"}
-step = {at = [-9, 25], wide = 8, deep = 3, high = 1, paint = "dark_brown"}
+slab = {at = [-9, 25], wide = 8, deep = 4, foot = 10, paint = "asphalt"}
+step = {at = [-9, 25], wide = 8, deep = 3, paint = "dark_brown"}
 tree = {at = [[-32, -17.5], [-32, -3]], high = 46}
 tree_front = {at = [17.5, 20.5], high = 21}
 fir = {at = [[23, 5], [25.5, -15.5]], high = 13}
@@ -204,7 +204,7 @@ ends = [[-9, 30.5], [30.5, 30.5], [30.5, 30.5], [30.5, -30.5], [-30.5, 30.5]]
 
 [RES_03_15]
 views = 4
-step = {at = [7, 30], wide = 7, deep = 3, high = 2, paint = "step"}
+step = {at = [7, 30], wide = 7, deep = 3, paint = "step", thick = "stout"}
 path = {at = [-14, 22], wide = 24, deep = 16}
 flue = {at = [4, -1], foot = 46, high = 6, paint = "silver"}
 car = {at = [-13, 20.5], facing = "back", paint = "green"}
@@ -264,8 +264,8 @@ door = false
 ground = "cobbles"
 palings = {at = [-15, 22.5], ends = [[9.5, 22.5]], high = 14, paint = "post", apart = 8}
 block = {at = "right", wide = 5, deep = 6, high = 52, paint = "dark_slate"}
-slab = {at = "right", wide = 4.5, deep = 5.5, foot = 52, high = 2, paint = "iron"}
-post = {at = [[-30, 26], [29, 27], [28, -26]], wide = 1, high = 11, paint = "navy"}
+slab = {at = "right", wide = 4.5, deep = 5.5, foot = 52, paint = "iron", thick = "stout"}
+post = {at = [[-30, 26], [29, 27], [28, -26]], high = 11, paint = "navy"}
 lawn = {wide = 57, deep = 57, paint = "olive"}
 yard = {at = [-2, 19], wide = 25, deep = 9, paint = "wood"}
 bush = {at = ["front right", [25, -23], [-21, 23]], high = 29}
@@ -308,12 +308,12 @@ roof = {kind = "hip", gables = ["back"], slope = [[11, 9]], laid = "tiles"}
 at = [[-30, 26], "front right", [28, -26]]
 wide = 3.5
 foot = 14
-high = 1
 paint = "navy"
+deep = 3.5
 
 [RES_03_18]
 post = {at = [[-31, 16], [30, -6]], wide = 3, high = 41, paint = "slate"}
-beam = {at = [-31, 16], wide = 3.5, foot = 41, high = 2, paint = "olive"}
+beam = {at = [-31, 16], wide = 3.5, foot = 41, paint = "olive", deep = 3.5, thick = "stout"}
 block = {at = [30, -6], wide = 4, foot = 42, high = 3, paint = "olive"}
 block_back = {at = [-1, -6], wide = 6, high = 6}
 lawn = {at = "front left", deep = 58, paint = "dark_olive"}
@@ -572,7 +572,7 @@ tan = [185, 155, 105]
 
 [RES_03_34]
 ground = "cobbles"
-stairs = {kind = "block", at = "front", wide = 14, deep = 1, high = 5, paint = "rust"}
+stairs = {kind = "panel", at = "front", wide = 14, high = 5, paint = "rust"}
 dish = {at = [16, -6], facing = 20, wide = 7, on = "house"}
 aerial = {at = [21, 18], high = 12, on = "tower"}
 
@@ -641,8 +641,8 @@ pose = "sitting"
 ground = "cobbles"
 head_front = {like = "head", at = [-17.5, 10.5], wide = 14}
 block = {at = [7, 18], wide = 12, deep = 25, high = 8, paint = "rim", on = "house"}
-slab = {at = [7, 18], wide = 14, deep = 27, foot = 14, high = 2, paint = "dark_slate"}
-panel = {at = [7, 31], wide = 6, deep = 0.3, foot = 9, high = 4, paint = "dark_rust"}
+slab = {at = [7, 18], wide = 14, deep = 27, foot = 14, paint = "dark_slate", thick = "stout"}
+panel = {at = [7, 31], wide = 6, foot = 9, high = 4, paint = "dark_rust", thick = "thin"}
 statue = {at = [3, 13], foot = 18, high = 30, paint = "dark_slate", pose = "rider"}
 
 [RES_03_39.paints]

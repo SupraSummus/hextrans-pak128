@@ -33,8 +33,8 @@ ground = "cobbles"
 lift_truck = {at = [7, 12], facing = "right"}
 flue = {kind = "turned", at = [23, 13], foot = 38, profile = [[6, 0], [4.5, 15], [3, 44], [0, 46]], paint = "silver"}
 vent = {at = [23, 3], foot = 39, wide = 10, high = 3}
-ladder = {kind = "post", at = [[31, 13], [31, 17]], wide = 0.7, high = 38, paint = "white"}
-rungs = {kind = "beam", at = [31, 15], wide = 0.5, deep = 4, foot = [3, 7, 11, 15, 19, 23, 27, 31, 35], high = 1, paint = "white"}
+ladder = {kind = "post", at = [[31, 13], [31, 17]], high = 38, paint = "white", thick = "thin"}
+rungs = {kind = "beam", at = [31, 15], deep = 4, foot = [3, 7, 11, 15, 19, 23, 27, 31, 35], paint = "white", thick = "thin"}
 dish = {at = [-20, -10], foot = 68, wide = 5}
 
 [IND_08_31.paints]

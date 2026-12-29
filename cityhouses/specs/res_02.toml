@@ -1,6 +1,6 @@
 [RES_02_03]
 ground = "grass"
-step = {at = [23, 26], wide = 3, deep = 7, high = 2, paint = "step"}
+step = {at = [23, 26], wide = 3, deep = 7, paint = "step", thick = "stout"}
 fir = {at = [20, -10], high = 85, paint = "leaves"}
 fir_back = {at = "back left", high = 77, paint = "leaves"}
 
@@ -50,7 +50,7 @@ house_red = {at = [15, 8], windows = {shutters = "black"}}
 
 [RES_02_09]
 ground = "grass"
-post = {at = [[-15, -6.5], [-16, 20.5]], wide = 1.2, foot = 20, high = 6, paint = "silver"}
+post = {at = [[-15, -6.5], [-16, 20.5]], foot = 20, high = 6, paint = "silver"}
 fir = {at = [23, 29.5], high = 35}
 cypress = {at = [16, -14], high = 60, wide = 13, paint = "oak"}
 cypress_back = {at = [26, -16.5], high = 50, paint = "oak"}
@@ -173,7 +173,7 @@ brick = {paint = "wine", share = 0.25}
 
 [RES_02_13]
 ground = "cobbles"
-block = {at = [[2, 8], [6, 8], [10, 8]], wide = 2, foot = 38, high = 13, paint = "rim"}
+block = {at = [[2, 8], [6, 8], [10, 8]], foot = 38, high = 13, paint = "rim", thick = "stout"}
 tree = {at = [[26, -24.5], [30, 28]], high = 30}
 
 [RES_02_13.paints]
@@ -294,7 +294,7 @@ windows_ground = false
 windows_top = false
 
 [RES_02_16]
-post = {at = [[-30, 14], [-30, 30], [-14, 30]], wide = 1, high = 14, paint = "wood"}
+post = {at = [[-30, 14], [-30, 30], [-14, 30]], high = 14, paint = "wood"}
 fir = {at = [[-29.5, 4], [-20, -26]], high = 70}
 fir_back = {at = [-23.5, -8.5], high = 49}
 car = {at = [-22, 23], paint = [120, 50, 130]}
@@ -370,10 +370,10 @@ gable = false
 [RES_02_18]
 ground = "grass"
 block = {at = [[-14, -12], [-14, 8]], wide = 4, foot = 42, high = 10, paint = "brown"}
-slab = {at = [[-14, -12], [-14, 8]], wide = 5, foot = 52, high = 2, paint = "beam"}
+slab = {at = [[-14, -12], [-14, 8]], wide = 5, foot = 52, paint = "beam", thick = "stout"}
 path = {at = [11, 11], wide = 4, deep = 36, paint = "asphalt"}
 bush = {at = [[5, -5], [5, 5], [5, 14], [18, 0], [18, 8], [17, 16]], high = 17, wide = 11}
-stud = {kind = "post", at = [[-27, 25], [-20.5, 25], [-14, 25], [-7.5, 25], [-1.5, 25]], wide = 1, foot = 17, high = 15, paint = "beam"}
+stud = {kind = "post", at = [[-27, 25], [-20.5, 25], [-14, 25], [-7.5, 25], [-1.5, 25]], foot = 17, high = 15, paint = "beam"}
 
 [RES_02_18.paints]
 beam = [40, 30, 30]
@@ -438,7 +438,7 @@ wall = {wide = 58, deep = 54, high = 4, paint = "stone_wall", gate = ["front", 1
 lawn = {at = [-2, 24], wide = 48, deep = 6, paint = "moss"}
 lawn_back = {at = [16, -17], wide = 22, deep = 18, paint = "moss"}
 bush = {at = [[8, -13], [3, 23], [20, -17]], high = 13}
-post = {at = [[12, 2], [20, 2], [12, 10], [20, 10]], wide = 1, high = 9, paint = "tiles"}
+post = {at = [[12, 2], [20, 2], [12, 10], [20, 10]], high = 9, paint = "tiles"}
 path = {at = [16, 8], wide = 24, deep = 28}
 
 [RES_02_20.paints]
@@ -497,10 +497,10 @@ mansard = [135, 72, 62]
 [RES_02_21.chimney]
 kind = "block"
 at = [2, 17]
-wide = 2.5
 foot = 50
 high = 22
 paint = "soot"
+thick = "stout"
 
 [RES_02_21.porch]
 at = [2, 19]
@@ -690,8 +690,8 @@ block_back = {at = [-7, -10], wide = 3.5, foot = 54, high = 12, paint = "ledge"}
 block_front = {at = [-30, 23], wide = 3.5, foot = 42, high = 4, paint = "glass"}
 block_right = {at = [11, 18], wide = 4, foot = 54, high = 4, paint = "glass"}
 block_left = {at = [-7, -10], wide = 4, foot = 66, high = 4, paint = "glass"}
-panel_back = {at = [32, -16], wide = 2, deep = 32, high = 5, paint = "ledge"}
-panel_right = {at = [27, -32], wide = 13, deep = 1.5, high = 5, paint = "ledge"}
+panel_back = {at = [32, -16], deep = 32, high = 5, paint = "ledge", thick = "stout"}
+panel_right = {at = [27, -32], wide = 13, high = 5, paint = "ledge", thick = "stout"}
 lawn = {at = "front right", wide = 24, paint = "moss"}
 tree = {at = [14.5, -14.5], high = 56, wide = 14, paint = [62, 66, 24]}
 bush = {at = [-7, -35], high = 12}

@@ -3,12 +3,12 @@ annex = {at = [30, -17], wide = 4, deep = 30, high = 4, deck = "wall"}
 step = {at = [-6, 1], wide = 32, deep = 5, high = 4, paint = "pale_grey"}
 block = {at = "left", wide = 6, deep = 4, high = 7, paint = "pale_grey"}
 step_left = {at = [-25.5, 4.5], wide = 6, deep = 4, high = 4, paint = "pale_grey"}
-step_front = {at = [-25.5, 8.5], wide = 6, deep = 4, high = 2, paint = "pale_grey"}
+step_front = {at = [-25.5, 8.5], wide = 6, deep = 4, paint = "pale_grey", thick = "stout"}
 step_front_left = {at = [-30.5, 5.5], wide = 4, deep = 14, high = 5, paint = "brown"}
 step_far_left = {at = [-38.5, 10.5], wide = 12, deep = 4, high = 5, paint = "pale_grey"}
-panel = {at = [16, 1], wide = 13, deep = 1.5, high = 6, paint = "brown"}
+panel = {at = [16, 1], wide = 13, high = 6, paint = "brown", thick = "stout"}
 step_right = {at = [16.5, 4], wide = 14, deep = 3.5, high = 3, paint = "pale_grey"}
-step_back = {at = [23, -16], wide = 5, deep = 24, high = 2, paint = "pale_grey"}
+step_back = {at = [23, -16], wide = 5, deep = 24, paint = "pale_grey", thick = "stout"}
 yard = {at = [-1.5, 14], wide = 51, deep = 17}
 palings = {at = [-29.5, 29.5], high = 9, paint = "dark_rust", ends = [[19, 29.5]]}
 
@@ -67,7 +67,6 @@ at = [[19, -24], [19, -15], [19, -6], [19, 3], [19, 12], [19, 21]]
 wide = 5
 deep = 4
 foot = 3
-high = 1
 paint = "white"
 
 [RES_13_16.tower]
@@ -110,14 +109,12 @@ kind = "slab"
 at = [[19, -19.5], [19, -10.5], [19, -1.5], [19, 7.5], [19, 16.5]]
 wide = 5
 foot = 3
-high = 1
 paint = "blue"
 
 [RES_13_16.bench_foot]
-kind = "block"
+kind = "panel"
 at = [[19, -22], [19, -7], [19, 8], [19, 21]]
 wide = 3
-deep = 1
 high = 3
 paint = "iron"
 
@@ -217,7 +214,7 @@ cypress = {at = [[8, 24], [24, 2]], foot = [58, 133, 208], high = 38, wide = 14,
 cypress_roof = {at = [[-10, 27], [-8, -20]], foot = 298, high = 26, wide = 12, paint = "leaf"}
 bush = {at = [-24, 24], foot = [30, 88, 165, 242], high = 34, wide = 18, paint = "leaf"}
 bush_roof = {at = [8, 27], foot = 298, high = 27, wide = 17, paint = "leaf"}
-mast = {kind = "post", at = [8, -2], wide = 1.2, foot = 315, high = 26, paint = "white"}
+mast = {kind = "post", at = [8, -2], foot = 315, high = 26, paint = "white"}
 core = {at = [2, -4], wide = 36, deep = 48, high = 298, paint = "cream"}
 
 [RES_13_60.paints]

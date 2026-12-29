@@ -1,6 +1,6 @@
 [COM_05_01]
 ground = "cobbles"
-post = {at = [[6.5, 10], [12, 8]], wide = 2.4, foot = 24, high = 9, paint = "asphalt"}
+post = {at = [[6.5, 10], [12, 8]], foot = 24, high = 9, paint = "asphalt", thick = "stout"}
 car = {at = [-20, 28], facing = "back", paint = "teal"}
 
 [COM_05_01.paints]
@@ -73,7 +73,7 @@ parapet = {paint = "rim"}
 
 [COM_05_04]
 ground = "cobbles"
-post = {at = [7, -5], wide = 2, foot = 22, high = 6, paint = "steel"}
+post = {at = [7, -5], foot = 22, high = 6, paint = "steel", thick = "stout"}
 cypress = {at = [[-22.5, 24.5], [-13, 24.5], [13.5, 24.5], "front right"], high = 21}
 
 [COM_05_04.paints]
@@ -99,8 +99,8 @@ parapet = {paint = "wall"}
 
 [COM_05_05]
 ground = "cobbles"
-panel = {at = [1, -14], wide = 41, deep = 1.5, high = 4, paint = "pale_grey", on = "house"}
-step = {at = [25, 7], wide = 7, deep = 40, high = 1, paint = "moss"}
+panel = {at = [1, -14], wide = 41, high = 4, paint = "pale_grey", on = "house", thick = "stout"}
+step = {at = [25, 7], wide = 7, deep = 40, paint = "moss"}
 block_front = {at = [[-13, 22], [12, 22]], wide = 4, deep = 3, foot = 19, high = 4, paint = "wall"}
 flue = {at = [21, 13], high = 14, paint = "iron", wide = 1, on = "house"}
 block = {kind = "vent", at = [[-9.5, -9.5], [-9.5, -3], [-9.5, 3.5], [-9.5, 10]], wide = 10, deep = 4, high = 4, paint = "stone", on = "house"}
@@ -133,25 +133,25 @@ deck = "white"
 
 [COM_05_05.panel_sides]
 at = [[-19, 6], [20, 6]]
-wide = 1.5
 deep = 39
 high = 4
 paint = "pale_grey"
 on = "house"
+thick = "stout"
 
 [COM_05_05.panel_front]
 at = [[-12, 24], [13, 24]]
 wide = 13
-deep = 1.5
 foot = 19
 high = 4
 paint = "pale_grey"
+thick = "stout"
 
 [COM_05_06]
 ground = "cobbles"
 paints = {wall = [135, 115, 100], frame = [80, 55, 60], glass = [115, 115, 170]}
 annex_back = {like = "annex", at = [21, -14], deep = 15}
-slab = {at = [-6, -9], wide = 12, high = 1, paint = "wall", on = "house"}
+slab = {at = [-6, -9], wide = 12, paint = "wall", on = "house"}
 cypress = {at = [[28, -24], [26, 27]], high = 39}
 
 [COM_05_06.house]
@@ -302,7 +302,6 @@ at = [[-7.5, -1], [-1.5, -1], [4.5, -1]]
 wide = 3
 deep = 14
 foot = 39
-high = 1
 paint = "slate"
 
 [COM_05_10.house]
@@ -617,7 +616,7 @@ ground = "cobbles"
 block = {at = ["front right", "front left", "back right"], wide = 10, high = 14, paint = "wall"}
 block_dark = {at = [-6, -3], wide = 42, deep = 46, high = 14, paint = "dark"}
 block_right = {at = [21, -2], wide = 16, deep = 24, high = 14, paint = "wall"}
-slab = {at = [1, 1], wide = 47, foot = 60, high = 2, paint = "roof"}
+slab = {at = [1, 1], wide = 47, foot = 60, paint = "roof", thick = "stout"}
 wheel = {at = [31, 2], foot = 22, wide = 18, deep = 1, facing = "right", paint = "blue"}
 
 [COM_05_19.paints]
@@ -795,7 +794,7 @@ vents.paint = "slabs"
 ground = "asphalt"
 paints = {wall = [215, 205, 185], navy = [35, 40, 85], rail = [235, 235, 232], deck = [75, 80, 80]}
 under = {at = [-11, 13], wide = 22, deep = 18, high = 13, paint = "navy"}
-post = {at = [[-17, 27], [-6, 27], [3, 22]], wide = 2, high = 13}
+post = {at = [[-17, 27], [-6, 27], [3, 22]], high = 13, thick = "stout"}
 tree = {at = [16, 14], high = 37, paint = "yew"}
 
 [COM_05_23.house]
@@ -830,7 +829,7 @@ parapet = {paint = "rail"}
 
 [COM_05_24]
 ground = "cobbles"
-slab = {at = [33, 1.5], wide = 3.5, deep = 12, foot = [22, 31, 40, 52], high = 2, paint = "tan"}
+slab = {at = [33, 1.5], wide = 3.5, deep = 12, foot = [22, 31, 40, 52], paint = "tan", thick = "stout"}
 
 [COM_05_24.paints]
 wall = [125, 90, 65]
@@ -847,19 +846,17 @@ frame = [165, 165, 175]
 
 [COM_05_24.slab_side]
 at = [[33, -23], [33, -14], [33, -6], [33, 12], [33, 20], [33, 28]]
-wide = 2
 deep = 5
 foot = 41
-high = 1
 paint = "tan"
+thick = "stout"
 
 [COM_05_24.slab_top]
 at = [32.5, 3]
-wide = 2
 deep = 58
 foot = 53
-high = 1
 paint = "tan"
+thick = "stout"
 
 [COM_05_24.sign]
 side = "front"

@@ -1,16 +1,16 @@
 [COM_01_01]
 ground = "cobbles"
-post = {at = [22, -13.5], wide = 2.8, high = 20, paint = "post"}
+post = {at = [22, -13.5], high = 20, paint = "post", thick = "stout"}
 block = {at = [23.5, -15], wide = 21, deep = 3, foot = 19, high = 16, paint = "steel"}
-panel = {at = [23.5, -12.5], wide = 21, deep = 0.6, foot = 20, high = 15, paint = "yellow"}
-panel_back = {at = [20, -12], wide = 6, deep = 0.6, foot = 28, high = 3, paint = "red"}
-panel_right = {at = [28, -12], wide = 6, deep = 0.6, foot = 23, high = 3, paint = "red"}
+panel = {at = [23.5, -12.5], wide = 21, foot = 20, high = 15, paint = "yellow", thick = "thin"}
+panel_back = {at = [20, -12], wide = 6, foot = 28, high = 3, paint = "red", thick = "thin"}
+panel_right = {at = [28, -12], wide = 6, foot = 23, high = 3, paint = "red", thick = "thin"}
 cypress = {at = [[25.5, -6], [28, -14]], high = 20}
 flue = {at = [[-4, -12], [-4, -11]], high = 26, paint = "post", wide = 1, on = "house"}
 kerb = {round = true, at = [[13, 22], [18, 18], [22, 13]], wide = 20, high = 1, paint = "white", deck = "white"}
 bank = {like = "kerb", wide = 17.5, high = 1.3, paint = "sprout", deck = "sprout"}
 pond = {like = "kerb", wide = 12, high = 1.6, paint = "dark_rust", deck = "navy", laid = "pool"}
-tails = {kind = "panel", at = [16, -12], wide = 1.5, deep = 0.6, foot = 28, high = 3, paint = "black"}
+tails = {kind = "panel", at = [16, -12], foot = 28, high = 3, paint = "black"}
 sign = {side = "right", text = "LFS", at = [11.5, -7], low = 11, wide = 15, high = 6, paint = "red"}
 tails_right = {like = "tails", at = [32, -12], foot = 23}
 
@@ -38,11 +38,11 @@ roof = {laid = "shingles", high = 10, paint = "dark_rust"}
 
 [COM_01_05]
 ground = "cobbles"
-post = {at = [-12, 29], wide = 3, deep = 2, high = 36, paint = "wine"}
-post_back = {at = [-6, -21.5], wide = 1.8, deep = 2.2, foot = 21, high = 18, paint = "wine"}
-step = {at = [[5, 19], [12, -17.5]], wide = 2.6, deep = 19.5, high = 5, paint = "moss"}
-panel = {at = [-11, 2.5], wide = 0.5, deep = 6, foot = 27, high = 6, paint = "green"}
-post_left = {at = [-10, 3], wide = 0.4, deep = 2, foot = 27, high = 6, paint = "red"}
+post = {at = [-12, 29], high = 36, paint = "wine", thick = "stout"}
+post_back = {at = [-6, -21.5], foot = 21, high = 18, paint = "wine", thick = "stout"}
+step = {at = [[5, 19], [12, -17.5]], deep = 19.5, high = 5, paint = "moss", thick = "stout"}
+panel = {at = [-11, 2.5], deep = 6, foot = 27, high = 6, paint = "green", thick = "thin"}
+post_left = {at = [-10, 3], foot = 27, high = 6, paint = "red"}
 bush = {at = [4, -6], high = 12}
 
 [COM_01_05.paints]
@@ -121,8 +121,8 @@ at = [24, -17]
 wide = 5
 deep = 32
 foot = 13
-high = 2
 paint = "awning"
+thick = "stout"
 
 [COM_01_13.house]
 at = [5, -9]
@@ -151,9 +151,9 @@ parapet = {paint = "cream", high = 4}
 [COM_01_13.columns]
 kind = "post"
 at = [[-9, 26], [7, 26], [23, 26], [23, 17]]
-wide = 1.6
 high = 28
 paint = "cream"
+thick = "stout"
 
 [COM_01_13.canopy]
 at = [7, 21]
@@ -287,7 +287,7 @@ corners = {wide = 3, paint = "brick"}
 [COM_01_19]
 ground = "cobbles"
 paints = {cobbles = [150, 150, 145], wall = [195, 135, 112], roof = [200, 200, 198]}
-aerial = {kind = "post", at = [20, -12], foot = 60, wide = 1, high = 20, paint = "iron"}
+aerial = {kind = "post", at = [20, -12], foot = 60, high = 20, paint = "iron"}
 
 [COM_01_19.house]
 at = [4, 2]
@@ -378,12 +378,12 @@ paint = "sky"
 
 [COM_01_23]
 ground = "cobbles"
-panel = {at = [10, 27], wide = 26, deep = 2, foot = 76, high = 26, paint = "black"}
-panel_sky = {at = [10, 28], wide = 24, deep = 0.5, foot = 78, high = 22, paint = "sky"}
-panel_azure = {at = [10, 28.5], wide = 20, deep = 0.3, foot = 80, high = 18, paint = "azure"}
-panel_right = {at = [26, 6], wide = 1, deep = 38, foot = 76, high = 26, paint = "black"}
-panel_white = {at = [27, 6], wide = 1.5, deep = 36, foot = 77, high = 24, paint = "white"}
-panel_car = {at = [28, 6], wide = 0.5, deep = 26, foot = 81, high = 7, paint = "green"}
+panel = {at = [10, 27], wide = 26, foot = 76, high = 26, paint = "black", thick = "stout"}
+panel_sky = {at = [10, 28], wide = 24, foot = 78, high = 22, paint = "sky", thick = "thin"}
+panel_azure = {at = [10, 28.5], wide = 20, foot = 80, high = 18, paint = "azure", thick = "thin"}
+panel_right = {at = [26, 6], deep = 38, foot = 76, high = 26, paint = "black"}
+panel_white = {at = [27, 6], deep = 36, foot = 77, high = 24, paint = "white", thick = "stout"}
+panel_car = {at = [28, 6], deep = 26, foot = 81, high = 7, paint = "green", thick = "thin"}
 
 [COM_01_23.paints]
 cream = [240, 250, 200]
@@ -482,7 +482,7 @@ windows_top = {faces = 3, wide = 5, low = 32, high = 42}
 
 [COM_01_26]
 ground = "cobbles"
-posts = {kind = "post", at = [[28, -32], [28, -21], [28, -9]], wide = 1, high = 20, paint = "beam"}
+posts = {kind = "post", at = [[28, -32], [28, -21], [28, -9]], high = 20, paint = "beam"}
 
 [COM_01_26.paints]
 cobbles = [105, 100, 85]

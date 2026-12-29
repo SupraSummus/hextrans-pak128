@@ -1,7 +1,7 @@
 [IND_19_11]
 ground = "asphalt"
 bush = {at = [18, 19], high = 15, paint = "hedge"}
-frame = {kind = "post", at = [[-5, 15], [4, 15]], wide = 2, high = 22, paint = "iron"}
+frame = {kind = "post", at = [[-5, 15], [4, 15]], high = 22, paint = "iron", thick = "stout"}
 stack = {kind = "chimney", at = [-17, 12], foot = 21, wide = 6, high = 28, paint = "brick"}
 link = {at = [-16, 5], wide = 16, deep = 18, high = 17, paint = "dark", deck = "roof"}
 
@@ -96,9 +96,9 @@ paint = "blue"
 [IND_19_16.posts]
 kind = "post"
 at = [[14, -26], [30, -26], [14, -9], [30, -9]]
-wide = 2
 high = 17
 paint = "timber"
+thick = "stout"
 
 [IND_19_16.sign]
 side = "front"
@@ -151,8 +151,8 @@ roof = {along = "deep", high = 13, paint = "slate"}
 
 [IND_19_19]
 ground = "asphalt"
-gate = {kind = "panel", at = [19, 31], wide = 9, deep = 2, high = 14, paint = "moss"}
-gallery = {kind = "slab", at = [10, 9], wide = 6, deep = 37, foot = 17, high = 1, paint = "rail"}
+gate = {kind = "panel", at = [19, 31], wide = 9, high = 14, paint = "moss", thick = "stout"}
+gallery = {kind = "slab", at = [10, 9], wide = 6, deep = 37, foot = 17, paint = "rail"}
 
 [IND_19_19.paints]
 asphalt = [120, 115, 110]

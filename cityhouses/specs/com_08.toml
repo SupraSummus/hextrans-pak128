@@ -2,7 +2,7 @@
 ground = "grass"
 annex = {at = [-21.5, 25], wide = 11, deep = 10, high = 12, deck = "roof"}
 car = {at = [22, -16], facing = "right", paint = "blue"}
-post = {at = [[30, 18.5], [5, 18.5], [17.5, 31], [17.5, 6], [26, 27], [9, 27], [26, 10], [9, 10]], wide = 1.2, high = 10, paint = "wood"}
+post = {at = [[30, 18.5], [5, 18.5], [17.5, 31], [17.5, 6], [26, 27], [9, 27], [26, 10], [9, 10]], high = 10, paint = "wood"}
 balloon = {at = [-17.5, 2], foot = 3, high = 50, wide = 31, paints = ["yellow", "red"]}
 balloon_back = {at = [15.5, -6], foot = 1, high = 50, wide = 31, paints = ["blue", "sky"]}
 track = {kind = "path", at = [-28, -10], wide = 7, deep = 42, paint = "asphalt"}
@@ -42,7 +42,7 @@ tower = {high = 50}
 
 [COM_08_18]
 ground = "grass"
-pipe = {kind = "post", at = [1.5, 32.5], wide = 1, high = 48, paint = "white"}
+pipe = {kind = "post", at = [1.5, 32.5], high = 48, paint = "white"}
 path = {at = [16, 4], wide = 33, deep = 7, paint = "silver"}
 lawn = {at = [13, 21], wide = 24, deep = 21}
 bush = {at = [[23, 23], [8, 28]], high = 19, wide = 8, paint = "lime"}
@@ -179,7 +179,7 @@ balconies = {front = 1, wide = 27, out = 2, high = 6}
 [COM_08_60]
 ground = "cobbles"
 block = {at = [0.5, -19], wide = 16, deep = 15, foot = 196, high = 10, paint = "wall"}
-slab = {at = [0, -19], wide = 17, deep = 16, foot = 206, high = 1, paint = "rim"}
+slab = {at = [0, -19], wide = 17, deep = 16, foot = 206, paint = "rim"}
 
 [COM_08_60.paints]
 rim = [65, 65, 70]

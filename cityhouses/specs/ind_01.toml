@@ -1,6 +1,6 @@
 [IND_01_01]
 ground = "grass"
-beam = {at = [1.5, -15.5], wide = 3, high = 2, paint = "glass", on = "house"}
+beam = {at = [1.5, -15.5], wide = 3, paint = "glass", on = "house", deep = 3, thick = "stout"}
 lawn = {at = [23, -13], wide = 6, deep = 34, paint = "olive"}
 lawn_front = {at = [7, 7], wide = 48, deep = 6, paint = "olive"}
 lawn_left = {at = [-21, -2], wide = 7, deep = 56, paint = "olive"}
@@ -104,11 +104,11 @@ stripe = {low = 2.5, high = 5, paint = "dark"}
 
 [IND_01_13]
 ground = "grass"
-block = {at = [-16, 20], wide = 3.5, deep = 2.6, foot = 36, high = 24, paint = "wine"}
-beam = {at = [-16.5, 19], wide = 3, foot = 60, high = 2, paint = "black"}
-post = {at = [28, 23], wide = 1.4, deep = 2, high = 5, paint = "blue"}
-panel = {at = "front right", wide = 1.6, deep = 11, foot = 5, high = 7, paint = "slate"}
-post_back = {at = [-8, -11], wide = 1.4, foot = 30, high = 38, paint = "pale_lilac"}
+block = {at = [-16, 20], wide = 3.5, deep = 2.6, foot = 36, high = 24, paint = "wine", thick = "stout"}
+beam = {at = [-16.5, 19], wide = 3, foot = 60, paint = "black", deep = 3, thick = "stout"}
+post = {at = [28, 23], high = 5, paint = "blue", thick = "stout"}
+panel = {at = "front right", deep = 11, foot = 5, high = 7, paint = "slate", thick = "stout"}
+post_back = {at = [-8, -11], foot = 30, high = 38, paint = "pale_lilac"}
 yard = {at = [20, -3], wide = 19, deep = 28}
 car = {at = [22, -15.5], facing = "left", paint = "teal"}
 
@@ -143,7 +143,7 @@ roof = {along = "deep", high = 11, eaves = 3.5, dormers = {right = 1, wide = 9, 
 
 [IND_01_15]
 ground = "cobbles"
-slab = {at = [26.5, -3.5], wide = 3, deep = 6, foot = 5, high = 2, paint = "slabs"}
+slab = {at = [26.5, -3.5], wide = 3, deep = 6, foot = 5, paint = "slabs", thick = "stout"}
 
 [IND_01_15.paints]
 slate = [80, 75, 70]
@@ -185,13 +185,13 @@ ground = "cobbles"
 lawn = {at = "back left", wide = 58, deep = 54}
 bush = {at = [-13, -10], high = 24, paint = "lime"}
 foot = {kind = "block", at = [7, -8], wide = 24, high = 8, paint = "brick"}
-paving = {kind = "slab", at = [7, -8], wide = 24, foot = 8, high = 1, paint = "cloth"}
+paving = {kind = "slab", at = [7, -8], wide = 24, foot = 8, paint = "cloth"}
 trough = {kind = "block", at = [2, 16], wide = 9, deep = 5, high = 5, paint = "slate"}
 steps = {at = [-8, 11], wide = 10, deep = 4, high = 12, side = "right", paint = "brick"}
 steps_mill = {at = [14, 4], wide = 5, deep = 14, high = 20, paint = "brick"}
 mill = {kind = "turned", at = [7, -7], foot = 8, profile = [[24, 0], [19, 16], [18, 33]], paint = "wall"}
 shaft = {kind = "beam", at = [17, -9], wide = 8, deep = 3, foot = 41, high = 4, paint = "timber"}
-sail = {kind = "beam", at = [20, -9], wide = 1, deep = 1.5, foot = 2, high = 84, paint = "timber"}
+sail = {kind = "beam", at = [20, -9], foot = 2, high = 84, paint = "timber"}
 
 [IND_01_16.paints]
 roof = [118, 112, 100]
@@ -211,16 +211,14 @@ paint = "thatch"
 [IND_01_16.sail_across]
 kind = "beam"
 at = [20, -9]
-wide = 1
 deep = 64
 foot = 42
-high = 2
 paint = "timber"
+thick = "stout"
 
 [IND_01_16.cloth]
 kind = "panel"
 at = [20, -6]
-wide = 1
 deep = 6
 foot = [3, 16, 29, 47, 60, 73]
 high = 12
@@ -229,7 +227,6 @@ paint = "cloth"
 [IND_01_16.cloth_across]
 kind = "panel"
 at = [[20, -36], [20, -27], [20, -18], [20, 0], [20, 9], [20, 18]]
-wide = 1
 deep = 8
 foot = 44
 high = 5
@@ -253,13 +250,13 @@ paints = {wall = [80, 65, 65], beam = [85, 25, 28], stack = [150, 135, 115]}
 
 [IND_01_29]
 ground = "earth"
-panel = {at = "back left", wide = 64, deep = 1.6, high = 10, laid = "stones", paint = "slate"}
-panel_back = {at = [31.5, -17], wide = 1.6, deep = 26.5, high = 10, laid = "stones", paint = "slate"}
-panel_front = {at = "front left", wide = 1.6, deep = 63, high = 10, laid = "stones", paint = "slate"}
-panel_left = {at = [-25, 31.5], wide = 10.5, deep = 1.6, high = 10, laid = "stones", paint = "slate"}
+panel = {at = "back left", wide = 64, high = 10, laid = "stones", paint = "slate", thick = "stout"}
+panel_back = {at = [31.5, -17], deep = 26.5, high = 10, laid = "stones", paint = "slate", thick = "stout"}
+panel_front = {at = "front left", deep = 63, high = 10, laid = "stones", paint = "slate", thick = "stout"}
+panel_left = {at = [-25, 31.5], wide = 10.5, high = 10, laid = "stones", paint = "slate", thick = "stout"}
 step = {at = [19, -15], wide = 18, high = 6, paint = "wall_black"}
-slab = {at = [15, 21], wide = 14, deep = 9, foot = 18, high = 1, paint = "tin"}
-panel_right = {at = [27, -2], wide = 1, deep = 14, high = 13, paint = "wall"}
+slab = {at = [15, 21], wide = 14, deep = 9, foot = 18, paint = "tin"}
+panel_right = {at = [27, -2], deep = 14, high = 13, paint = "wall"}
 tree = {at = [-28, 20], high = 34, wide = 28, paint = "lime"}
 tractor = {at = [14, 23], long = 22, paint = "wine", cab = "iron", facing = "right"}
 tank = {at = [-1.5, 29.5], foot = 3, facing = "right", paint = "pale_grey", wide = 9, long = 20}
@@ -297,8 +294,8 @@ roof = {kind = "hip", gables = ["front"], high = 25, eaves = 2.5, laid = "sheets
 
 [IND_01_35]
 ground = "cobbles"
-stilts = {kind = "post", at = [[-23, 14], [-11, 14], [-8, 14], [4, 14]], wide = 1.4, high = 22, paint = "moss"}
-post = {at = [[-25, 9], [30, -24], [30, 8]], wide = 2, high = 66, paint = "steel"}
+stilts = {kind = "post", at = [[-23, 14], [-11, 14], [-8, 14], [4, 14]], high = 22, paint = "moss"}
+post = {at = [[-25, 9], [30, -24], [30, 8]], high = 66, paint = "steel", thick = "stout"}
 gallery = {kind = "beam", at = [2, 8], wide = 56, deep = 4, foot = 34, high = 3, paint = "steel"}
 gallery_right = {like = "gallery", at = [30, -8], wide = 4, deep = 34}
 bin = {kind = "block", at = "front left", wide = 4, deep = 17, high = 10, paint = "brick"}

@@ -1,7 +1,7 @@
 [RES_16_14]
 ground = "grass"
-panel = {at = [-17.5, 17], wide = 4, deep = 2.5, high = 48, paint = "wine"}
-step = {at = [22, -1], wide = 10, deep = 11, high = 1, paint = "step"}
+panel = {at = [-17.5, 17], wide = 4, high = 48, paint = "wine", thick = "stout"}
+step = {at = [22, -1], wide = 10, deep = 11, paint = "step"}
 fir = {at = [[-16.5, 32.5], [19, 30.5], [24.5, -18.5]], high = 37}
 car = {at = [27.5, 19], paint = "purple"}
 
@@ -45,7 +45,6 @@ roof = {kind = "hip", gables = ["back"], slope = [[16, 18]], eaves = 2.5, paint 
 
 [RES_16_14.post]
 at = [[17, 4], [21.5, 4], [26, 4], [26, -5], [26, -0.5]]
-wide = 1
 high = 15
 paint = "olive"
 

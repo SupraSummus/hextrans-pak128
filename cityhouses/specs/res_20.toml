@@ -3,7 +3,7 @@ ground = "earth"
 palings = {at = [-20, 13], ends = [[2, 13]], high = 19, paint = "post", apart = 8, foot = 3}
 step = {at = [-9.5, 10], wide = 24, deep = 8, high = 3, paint = "brown"}
 block = {at = [11, -9.5], wide = 4.5, foot = 21, high = 37, paint = "dark_rust"}
-slab = {at = [11, -9.5], wide = 6, foot = 58, high = 2, paint = "tan"}
+slab = {at = [11, -9.5], wide = 6, foot = 58, paint = "tan", thick = "stout"}
 fir = {at = [-29.5, 19], high = 28, paint = "olive"}
 fir_right = {at = [22.5, 1.5], high = 16, wide = 9, paint = "olive"}
 fir_back = {at = [12, -28], high = 10, wide = 6, paint = "olive"}
@@ -55,10 +55,10 @@ turret = {round = true, at = [-24, 18], wide = 8, high = 13, paint = "brown", de
 drum = {like = "turret_small", at = [29.5, 10.5], high = 4}
 lawn = {at = "front left", deep = 52, paint = "wall_ochre"}
 fir = {at = [[-33, 19], [12, -32], [-34, 7], [23, -31]], high = 20, paint = "fir"}
-post = {at = [[24, 8], [24, -7], [24, -22]], wide = 1.6, high = 23, paint = "beam"}
+post = {at = [[24, 8], [24, -7], [24, -22]], high = 23, paint = "beam", thick = "stout"}
 steps = {at = [-10, 13], wide = 10, deep = 8, high = 5, paint = "beam"}
-rail = {kind = "beam", at = [24, -7], wide = 1, deep = 30, foot = 12, high = 1.5, paint = "dark_rust"}
-rail_front = {kind = "beam", at = [16.5, 8], wide = 16, deep = 1, foot = 12, high = 1.5, paint = "dark_rust"}
+rail = {kind = "beam", at = [24, -7], deep = 30, foot = 12, paint = "dark_rust"}
+rail_front = {kind = "beam", at = [16.5, 8], wide = 16, foot = 12, paint = "dark_rust"}
 
 [RES_20_04.paints]
 wall = [172, 112, 45]

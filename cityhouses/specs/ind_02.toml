@@ -46,7 +46,7 @@ apart = 6
 [IND_02_05]
 ground = "grass"
 palings = {at = [6.5, -20.5], ends = [[6.5, 7.5]], high = 11, paint = "black", apart = 7}
-slab = {at = [5.5, -4], wide = 3, deep = 34, foot = 11, high = 2, paint = "slate"}
+slab = {at = [5.5, -4], wide = 3, deep = 34, foot = 11, paint = "slate", thick = "stout"}
 pool = {at = [5, -9], wide = 6, deep = 34, paint = "dark_teal"}
 pool_front = {at = "front", wide = 18, deep = 11, paint = "steel"}
 tree = {at = [-25.5, -22.5], high = 52}
