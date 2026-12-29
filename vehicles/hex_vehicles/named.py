@@ -44,7 +44,7 @@ from tools.threed.special_colours import (
 
 from . import parts
 from .loads import CAN, LID, LOADS, churns
-from .parts import axles, box, hull, lamp, text
+from .parts import axles, box, hull, lamp, pair, text
 
 SPECS = Path(__file__).with_name("specs")
 LAYER = 0.01            # of paint, in pixels
@@ -212,11 +212,11 @@ def curve(v, share):
         if isinstance(v, list) else v
 
 
-def flank(side, paint, back, front, more):
+def flank(side, coat):
     """Of a coat of paint what is on the `side`, "left" or "right"."""
-    p = max(back[1], front[1]) / 4
-    return hull(paint, *((s, wide - 2 * p, *z) for s, wide, *z
-                         in (back, front)), **more, p=p,
+    p = max(coat.back[1], coat.front[1]) / 4
+    return hull(coat.paint, *((s, wide - 2 * p, *z) for s, wide, *z
+                              in (coat.back, coat.front)), **coat.more, p=p,
                 only=1 if side == "left" else -1)
 
 
@@ -231,7 +231,7 @@ def stripe(shell, k, out):
         k["paint"], *(s0 + (s1 - s0) * (i + j) / steps for j in (0, 1)),
         *([curve(v, (i + j) / steps) for j in (0, 1)] for v in (low, high)),
         out)]
-    return [flank(k["side"], *part) for part in coat] if "side" in k else coat
+    return [flank(k["side"], part) for part in coat] if "side" in k else coat
 
 
 def panes(shell, k, out):
@@ -382,9 +382,8 @@ def lamps(shell, k, _):
 def vents(shell, k, out):
     """Boxes on the roof, `long` and `wide`, at their `places`: `apart` if
     in two rows."""
-    row = {"p": k["apart"] / 2} if "apart" in k else {}
     return [box(k["paint"], s - k["long"] / 2, s + k["long"] / 2, k["wide"],
-                top - 1, top + k["high"], r=k.get("round", 0), **row)
+                top - 1, top + k["high"], r=k.get("round", 0), **pair(k))
             for s in places(k, k["long"])
             for top in [shell.crown(s, k.get("apart", 0) / 2)]]
 
@@ -516,20 +515,20 @@ def bed(k):
         if "p" in more:         # it has a place of its own, as a lamp
             out.append(part)
             continue
-        out.append([paint, [a, 1, *za], [b, 1, *zb], {"p": w / 2 - 0.5}])
+        out.append(hull(paint, (a, 1, *za), (b, 1, *zb), p=w / 2 - 0.5))
         if inside == k["paint"] and w >= k["wide"]:
-            out.append([paint, [max(a, s0 + rim), 0.2, *za],
-                        [min(b, s1 - rim), 0.2, *zb],
-                        {"p": (inner - w + k["wide"]) / 2 - 0.1}])
+            out.append(hull(paint, (max(a, s0 + rim), 0.2, *za),
+                            (min(b, s1 - rim), 0.2, *zb),
+                            p=(inner - w + k["wide"]) / 2 - 0.1))
     return out
 
 
 def globes(k):
     """Round from everywhere at their `places`, `long` each: balls, or if
     they stand on a `foot`, barrels and upright tanks."""
-    row = {"p": k["apart"] / 2} if "apart" in k else {}
     return [parts.vessel(k["paint"], s, k["long"], k["wide"], k["low"],
-                         k["high"], "can" if k.get("foot") else "ball", **row)
+                         k["high"], "can" if k.get("foot") else "ball",
+                         **pair(k))
             for s in places(k, k["long"])]
 
 
@@ -582,8 +581,7 @@ def posts(k):
     mast, a funnel."""
     half = k.get("thick", 1) / 2
     return [box(k["paint"], s - half, s + half, 2 * half, k["low"],
-                k["high"], r=k.get("round", 0),
-                **({"p": k["apart"] / 2} if "apart" in k else {}))
+                k["high"], r=k.get("round", 0), **pair(k))
             for s in places(k, 2 * half)]
 
 
@@ -608,10 +606,10 @@ def logs(k):
 def coils(k):
     """Lying across the vehicle at each of `at`, `thick` high, or a pair of
     them `apart`."""
-    half, row = k["thick"] / 2, {"p": k["apart"] / 2} if "apart" in k else {}
+    half = k["thick"] / 2
     return [box(paint, s - half + less, s + half - less, k["wide"] + less / 9,
                 k["low"] + less, k["low"] + 2 * half - less, wheel=True,
-                corner=4, **row)
+                corner=4, **pair(k))
             for s in k["at"] for paint, less in (
                 (k["paint"], 0), (k.get("core", k["paint"]), half / 2))]
 
@@ -672,8 +670,8 @@ def animals(k):
     if "horns" in k:
         paired += [box(k["horns"], brow, brow + 0.18 * long, 0.8, poll - 1,
                        poll, p=way * 0.45 * wide) for way in (-1, 1)]
-    return [[*part, more | {"p": half + more.get("p", 0)}]
-            for *part, more in middle + paired]
+    return [part.but(p=half + part.more.get("p", 0))
+            for part in middle + paired]
 
 
 # --- What it runs on ---------------------------------------------------------
@@ -785,9 +783,7 @@ def parts_of(spec, goods) -> list:
         out += KINDS[kind_of(name, k, KINDS)](
             whole | painted(name, behind(k) if turn else k, spec))
     far, up = spec.get("shift", 0), spec.get("lift", 0)
-    out = [[paint, *([s + far, wide, low + up, high + up]
-                     for s, wide, low, high in ends), more]
-           for paint, *ends, more in out]
+    out = [part.moved(far, up) for part in out]
     return turned(out) if turn else out
 
 
@@ -810,11 +806,11 @@ def behind(k):
 
 def turned(found):
     """The same car the other way round, in the same place."""
-    ends = [s for _, (a, *_), (b, *_), *_ in found for s in (a, b)]
+    ends = [end[0] for part in found for end in (part.back, part.front)]
     ends = min(ends) + max(ends)
-    return [[paint, [ends - b, *front], [ends - a, *back],
-             more | {"light": -more["light"]} if "light" in more else more]
-            for paint, (a, *back), (b, *front), more in found]
+    return [hull(paint, (ends - b, *front), (ends - a, *back), **more | (
+        {"light": -more["light"]} if "light" in more else {}))
+        for paint, (a, *back), (b, *front), more in found]
 
 
 def colour(paint):
@@ -862,6 +858,7 @@ def painted_parts(spec, found, shown=sunlight) -> parts.Body:
     m = parts.Body()
     m.shown = shown
     # letters and what has a shade for every way it faces are not grained
-    parts.put(m, [[(paints if {"word", "vessel", "light"}.isdisjoint(part[-1])
-                    else own)[paint], *part] for paint, *part in found])
+    parts.put(m, [part._replace(paint=(
+        paints if {"word", "vessel", "light"}.isdisjoint(part.more)
+        else own)[part.paint]) for part in found])
     return m

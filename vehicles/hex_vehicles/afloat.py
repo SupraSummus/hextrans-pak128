@@ -24,7 +24,7 @@ from tools.threed.sprite_kit import Body
 
 from . import named
 from .named import LAYER, places, spread
-from .parts import box, hull, lamp, text
+from .parts import box, hull, lamp, pair, text
 
 PLANK = 1.5             # high
 WALL = 0.8              # thick, a bulwark
@@ -242,13 +242,12 @@ def row(kind, k):
     long, high = k.get("long", long), k.get("high", high)
     broad, low = k.get("broad", k.get("long", broad)
                        if round_ else broad), k.get("low", 0)
-    pair = {"p": k["apart"] / 2} if "apart" in k else {}
     paints = k["paint"] if isinstance(k["paint"], list) else [k["paint"]]
     out = []
 
     def piece(paint, s, more, z0, z1):
         out.append(box(paint, s - long / 2 - more, s + long / 2 + more,
-                       broad + 2 * more, low + z0, low + z1, **pair,
+                       broad + 2 * more, low + z0, low + z1, **pair(k),
                        **({"vessel": "pipe"} if round_ else {})))
     for i, s in enumerate(places(k, long)):
         paint = paints[i % len(paints)]
@@ -262,12 +261,12 @@ def row(kind, k):
                 end = s + way * long / 2
                 out.append(box(k.get("rim", paint), end - 0.5, end + 0.5,
                                broad, low + high, low + high + k["lid"],
-                               **pair))
+                               **pair(k)))
         if "cap" in k:
             piece("black", s, 0.1, high - k["cap"], high + 0.1)
         half = k.get("stout", 0.8) / 2
         out += [box(k.get("arm", paint), s - half, s + half, wide,
-                    low + up, low + up + 2 * half, **pair)
+                    low + up, low + up + 2 * half, **pair(k))
                 for up, wide in k.get("arms", ())]
         if "text" in k:
             out.append(text(k.get("band", "band"), k["text"], s,
@@ -287,12 +286,12 @@ def lamps(k):
 def boats(k):
     """Lifeboats, pointed at both ends, `long`, under a `cover`."""
     long, low = k.get("long", 8), k.get("low", 0)
-    return [[*part, more | {"p": k["apart"] / 2}]
+    return [part.but(p=k["apart"] / 2)
             for s in places(k, long) for paint, z0, z1, share in (
                 (k.get("keel", k["paint"]), 0, 1, .75),
                 (k["paint"], 1, 2.2, 1), (k.get("cover", k["paint"]),
                                           2.2, 3, .85))
-            for *part, more in named.shell({
+            for part in named.shell({
                 "paint": paint, "from": s - long / 2, "to": s + long / 2,
                 "wide": k.get("broad", 3) * share, "low": low + z0,
                 "high": low + z1, "ends": [long / 3, .25, 1]})]
@@ -497,17 +496,16 @@ def parts_of(spec, goods, tack) -> list:
         kind = named.kind_of(name, k, KINDS)
         found = KINDS[kind](whole | named.painted(name, k, spec))
         if kind != "hull":
-            ends = [end[0] for _, *ends, _ in found for end in ends]
+            ends = [end[0] for part in found
+                    for end in (part.back, part.front)]
             middle = (min(ends) + max(ends)) / 2
-            found = [[paint, *([s, wide, low + up, high + up]
-                               for s, wide, low, high in ends), more]
-                     for paint, *ends, more in found
-                     for up in [foot(spec, k, (ends[0][0] + ends[1][0]) / 2
-                                     if kind in STANDING else middle)]]
+            found = [part.moved(up=foot(
+                spec, k, (part.back[0] + part.front[0]) / 2
+                if kind in STANDING else middle)) for part in found]
         out += found
     down = spec.get("sinks", 0) if goods is not None else 0
-    return [[paint, *([s, wide, max(low - down, 0), max(high - down, LAYER)]
-                      for s, wide, low, high in ends), more]
+    return [hull(paint, *((s, wide, max(low - down, 0), max(high - down, LAYER))
+                          for s, wide, low, high in ends), **more)
             for paint, *ends, more in out
             if max(high for *_, high in ends) > down]
 
