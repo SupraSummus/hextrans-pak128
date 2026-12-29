@@ -5,12 +5,11 @@ from __future__ import annotations
 import math
 import random
 
-from tools.threed.props import lifted
 from tools.threed.solids import Frame, add_block, add_face, limb
 from tools.threed.special_colours import shade
 from tools.threed.textures import weathered
 
-from .quay import IRON, Shore, quay, slewing_crane
+from .quay import IRON, slewing_crane
 
 YELLOW, ORANGE = (246, 236, 20), (226, 156, 34)
 BARK, CUT = (148, 146, 126), (170, 126, 84)
@@ -19,16 +18,12 @@ S, P0, P1, H = 0.21, -0.88, 0.31, 0.44      # the gantry
 LEG = -0.61
 
 
-def dock(model, fr: Frame, shore: Shore):
-    quay(model, fr, shore, (138, 132, 134), wall=0.2, blotch=0.12)
-
-    def on_quay(m):
-        logs(m, fr)
-        boards(m, fr)
-        gantry(m, fr)
-        slewing_crane(m, fr, 0.56, 0.42, 0.24, 0.52, ORANGE,
-                      (0.1, 0.38, 0.95), mast=(150, 86, 20))
-    lifted(model, shore.step, on_quay)
+def on_quay(model, fr: Frame):
+    logs(model, fr)
+    boards(model, fr)
+    gantry(model, fr)
+    slewing_crane(model, fr, 0.56, 0.42, 0.24, 0.52, ORANGE,
+                  (0.1, 0.38, 0.95), mast=(150, 86, 20))
 
 
 def log(model, fr: Frame, s0, s1, p, z, r, tone):

@@ -30,6 +30,7 @@ from tools.threed.building import fade, tile_centre
 from tools.threed.building_kit import (
     CAMERA, LAYOUTS, bake_layers, bake_tiles, preview, rewrite_building)
 from tools.threed.plot import PLOT
+from tools.threed.props import lifted
 from tools.threed.render import Model, render
 from tools.threed.snow import under_snow
 from tools.threed.solids import Frame
@@ -38,7 +39,7 @@ from tools.threed.through_stop import AXES, Stop
 from tools.threed.way import edge_frame
 
 from . import bulk, canal, crates, passenger, post, shipyard, timber
-from .quay import HEX, SQUARE, Shore, buoys
+from .quay import HEX, SQUARE, Shore, buoys, quay
 
 WATER_DIR = Path(__file__).resolve().parent.parent
 DIMS = (1, 2)
@@ -48,15 +49,24 @@ DIMS = (1, 2)
 class Dock:
     name: str                       # the .dat object
     stem: str                       # of its .dat
-    build: Callable[[Model, Frame, Shore], None]
+    on_quay: Callable[[Model, Frame], None]
+    paving: dict                    # of the quay
 
 
 DOCKS = [
-    Dock("ShipStop", "shipstop", passenger.dock),
-    Dock("Post_Dock", "post_dock", post.dock),
-    Dock("Long_Goods_Dock", "long_goods_dock", timber.dock),
-    Dock("Bulk_Dock", "bulk_dock", bulk.dock),
-    Dock("Crate_Goods_Dock", "crate_goods_dock", crates.dock),
+    Dock("ShipStop", "shipstop", passenger.on_quay,
+         dict(deck=(150, 138, 134), blotch=0.14)),
+    Dock("Post_Dock", "post_dock", post.on_quay,
+         dict(deck=(164, 154, 144), blotch=0.1)),
+    Dock("Long_Goods_Dock", "long_goods_dock", timber.on_quay,
+         dict(deck=(138, 132, 134), wall=0.2, blotch=0.12)),
+    Dock("Bulk_Dock", "bulk_dock", bulk.on_quay,
+         dict(deck=(164, 158, 142), blotch=0.3, grain=0.3,
+              discs=[(-0.3, -0.42, 0.18, (120, 116, 108)),
+                     (0.25, -0.35, 0.22, (112, 108, 100)),
+                     (-0.1, -0.55, 0.1, (190, 186, 170))])),
+    Dock("Crate_Goods_Dock", "crate_goods_dock", crates.on_quay,
+         dict(deck=(120, 112, 126), blotch=0.12)),
 ]
 CANAL_STOPS = [
     Stop("canal_ChannelStop", "canal_channelstop",
@@ -70,7 +80,8 @@ def dock_model(dock: Dock, shore: Shore = HEX, snow=False) -> Model:
     """The harbour facing S, on the tiles of layout 0."""
     fr = Frame((1.0, 0.0), origin=tile_centre(0, 0))
     model = Model()
-    dock.build(model, fr, shore)
+    quay(model, fr, shore, **dock.paving)
+    lifted(model, shore.step, lambda m: dock.on_quay(m, fr))
     if snow:
         model = under_snow(model)
     buoys(model, fr, shore)

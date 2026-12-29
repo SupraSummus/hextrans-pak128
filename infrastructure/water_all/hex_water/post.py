@@ -3,25 +3,21 @@ stilts with a balcony before it."""
 from __future__ import annotations
 
 from tools.threed.plot import guard, on_wall
-from tools.threed.props import along, lifted, vaulted
+from tools.threed.props import along, vaulted
 from tools.threed.solids import Frame, add_block, add_post, limb
 from tools.threed.special_colours import shade
 from tools.threed.textures import seams, sheeting
 
-from .quay import IRON, Shore, quay
+from .quay import IRON
 
 WALL, OFFICE = (172, 170, 154), (108, 112, 122)
 ROOF, PANE = (124, 134, 130), (214, 214, 206)
 BAY = (196, 122, 24)
 
 
-def dock(model, fr: Frame, shore: Shore):
-    quay(model, fr, shore, (164, 154, 144), blotch=0.1)
-
-    def on_quay(m):
-        hall(m, fr)
-        office(m, fr)
-    lifted(model, shore.step, on_quay)
+def on_quay(model, fr: Frame):
+    hall(model, fr)
+    office(model, fr)
 
 
 def tin_roof(model, f: Frame, a, b, c, d, eave, rise):

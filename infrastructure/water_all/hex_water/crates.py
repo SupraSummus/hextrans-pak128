@@ -5,22 +5,17 @@ in those with the water on the E and the W."""
 from __future__ import annotations
 
 from tools.threed.plot import on_wall
-from tools.threed.props import container, lifted, vaulted
+from tools.threed.props import container, vaulted
 from tools.threed.render import LIT
 from tools.threed.solids import Frame, add_block, add_post, limb
 from tools.threed.special_colours import shade
 from tools.threed.textures import seams, sheeting
 
-from .quay import LAMP, Shore, lamp, quay, slewing_crane
+from .quay import LAMP, lamp, slewing_crane
 
 WALL, ROOF = (176, 172, 156), (124, 134, 130)
 RED, BAY = (150, 54, 50), (196, 104, 26)
 S0, S1, P0, P1, EAVE = -0.55, 0.46, -0.39, 0.57, 0.355
-
-
-def dock(model, fr: Frame, shore: Shore):
-    quay(model, fr, shore, (120, 112, 126), blotch=0.12)
-    lifted(model, shore.step, lambda m: on_quay(m, fr))
 
 
 def on_quay(model, fr: Frame):
