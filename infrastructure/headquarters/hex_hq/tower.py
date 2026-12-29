@@ -19,7 +19,7 @@ from tools.threed.render import Model
 from tools.threed.shaders import everywhere
 from tools.threed.sights import picnic
 from tools.threed.solids import add_block, add_face, add_post, add_solid
-from tools.threed.special_colours import LAMP_YELLOW, WINDOW
+from tools.threed.special_colours import LAMP_YELLOW, PLAYER, WINDOW
 from tools.threed.textures import cloud, yard
 from tools.threed.trees import MOUND, cypress, tree
 
@@ -27,6 +27,7 @@ DIMS = (3, 3)
 E = 1.86
 FR = turned_frame(DIMS, 120)
 PLOT = (FR, E, E)
+OWNER = PLAYER[0]
 
 WALL, TRIM = (255, 252, 252), (246, 244, 244)
 GLASS, SEA, MAUVE = (150, 156, 190), (112, 134, 142), (112, 94, 122)
@@ -203,7 +204,7 @@ def roof_sign(model, z):
     add_block(model, f, -0.012, 0.0, a - (a + b) / 2, b - (a + b) / 2,
               z + 0.05, z + 0.05 + h, board)
     wall_sign(model, f, "SIMUTRANS WORLD", "s", 0.0, 0.0, z + 0.085,
-              dot=0.0188, ink=(44, 48, 74), board=board, off=0.004)
+              dot=0.0188, ink=OWNER[2], board=board, off=0.004)
 
 
 def corner(model):
@@ -300,7 +301,7 @@ def grounds(model, *, sign):
 
 def entrance(model):
     a, b, z = -0.05, 0.31, 0.25
-    for grow, c, off in ((0.02, (150, 190, 232), 0.006),
+    for grow, c, off in ((0.02, OWNER[6], 0.006),
                          (0.0, (176, 104, 30), 0.01)):
         on_wall(model, FR, "back p", P1, ((a + b) / 2,), b - a + 2 * grow, 0.0,
                 z + grow, c, off)
@@ -337,7 +338,7 @@ def slanting_flags(model):
         lathe(model, FR, tip[0], tip[1], [(2.03, 0.02, (232, 210, 40)),
                                           (2.07, 0.02, (232, 210, 40))], n=6)
         add_block(model, FR, tip[0] - 0.14, tip[0] - 0.01, tip[1] - 0.012,
-                  tip[1] + 0.012, 1.78, 2.0, (118, 172, 216))
+                  tip[1] + 0.012, 1.78, 2.0, OWNER[7])
 
 
 def skylights(model, z):
@@ -380,7 +381,7 @@ def penthouse(model, z):
     # The wall over the terrace: the name, two blue panels, a door.
     f = along(FR, (S0 + S1) / 2, p1, 90)
     wall_sign(model, f, "SIMUTRANS WORLD", "s", 0.0, 0.0, high - 0.19,
-              dot=0.0195, ink=(44, 48, 74), board=None, off=0.012)
+              dot=0.0195, ink=OWNER[2], board=None, off=0.012)
     on_wall(model, FR, "back p", p1, (0.86, -0.74), 0.17, z + 0.46, z + 0.68,
             (24, 34, 130), 0.012)
     on_wall(model, FR, "back p", p1, (0.5,), 0.09, z + 0.24, z + 0.5,
@@ -485,7 +486,7 @@ def office(floors, *, terraced=False) -> Model:
         skylights(model, roof)
         dish(model, 0.81, -0.41, roof, 0.145, 40, (228, 228, 228))
     if floors == 2:
-        flag(model, FR, -0.29, 1.45, 0.52, ((116, 170, 226),), w=0.12, fh=0.12,
+        flag(model, FR, -0.29, 1.45, 0.52, (OWNER[7],), w=0.12, fh=0.12,
              a=130)
         return model
     corner(model)

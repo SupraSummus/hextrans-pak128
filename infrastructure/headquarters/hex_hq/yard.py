@@ -19,7 +19,7 @@ from tools.threed.shaders import everywhere
 from tools.threed.sights import picnic
 from tools.threed.snow import SNOW, frosted
 from tools.threed.solids import add_block
-from tools.threed.special_colours import GREYS
+from tools.threed.special_colours import GREYS, PLAYER
 from tools.threed.textures import cloud, sheeting, yard
 from tools.threed.trees import SKIRTS, SPINDLE, tree
 
@@ -215,7 +215,7 @@ def yard_hq(huts=0, snow=False) -> Model:
     cabin(model)
     truck(model, FR, -0.4, 0.37, a=90, cab=(96, 164, 250), load="tipper",
           colour=(40, 72, 150), length=0.54, bonnet=0.1)
-    flag(model, FR, 0.82, 0.24, 0.52, ((116, 170, 226),), w=0.12, fh=0.12,
+    flag(model, FR, 0.82, 0.24, 0.52, (PLAYER[0][7],), w=0.12, fh=0.12,
          a=130)
     lathe(model, FR, 0.82, 0.24, [(0.52, 0.018, (226, 206, 30)),
                                   (0.55, 0.018, (226, 206, 30))], n=6)
