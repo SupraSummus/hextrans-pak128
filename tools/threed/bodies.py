@@ -887,6 +887,12 @@ def windows(body: Body, *, wide=4, low=4, high=None, floors=None, abreast=1,
         gabled, sill, curtain, tuple(map(body.colour, goods))))
 
 
+def painted(body: Body, *, paint, **k):
+    """A patch of `paint`, as a sign, a mural, or a plain ledge is one; its
+    words are those of `windows`."""
+    windows(body, paint=paint, **k)
+
+
 def door(body: Body, *, paint="wood", low=0, high=11, wide=6, floors="ground",
          lit=0, **k):
     """`front = 1` puts it in the middle, `front = [9]` there; an "arch" is
@@ -1152,7 +1158,7 @@ def skylights(body: Body, eaves, *, wide=3, high=4, paint="glass", lit=None,
 
 
 FITTINGS = {
-    "windows": windows, "door": door, "shop": shop,
+    "windows": windows, "patch": painted, "door": door, "shop": shop,
     "grid": grid, "braces": braces, "stripe": stripe, "courses": courses,
     "ledge": ledge, "timber": timber, "brick": brick, "stones": stones,
     "stain": stain, "blotches": blotches, "balconies": balconies,

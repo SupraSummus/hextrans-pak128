@@ -272,8 +272,8 @@ deep = 62
 high = 40
 pilasters = {front = [3, 42], wide = 5, paint = "white"}
 windows = {front = 1, wide = 34, low = 1, high = 37, panes = 9, posts = "steel"}
-windows_engines = {front = [15, 30], wide = 7, low = 2, high = 14, paint = "red"}
-windows_engines_upper = {front = [22], wide = 6, high = 30, paint = "green"}
+patch_engines = {front = [15, 30], wide = 7, low = 2, high = 14, paint = "red"}
+patch_engines_upper = {front = [22], wide = 6, high = 30, paint = "green"}
 bars_beam = {at = [0, 31.5], wide = 34, deep = 1, low = 21, high = 23, paint = "white"}
 windows_back = {back = 3, wide = 6, low = 10, high = 20}
 

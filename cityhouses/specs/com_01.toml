@@ -190,7 +190,7 @@ storey = 15
 plinth = 3
 windows = {front = [6, 21, 36], back = 3, wide = 6, low = 2, high = 10, panes = 2, rim = "frame"}
 windows_attic = {faces = 1, wide = 6, low = 17, high = 24, rim = "frame", floors = "top"}
-windows_white = {sides = 1, wide = 57, low = -3, high = 28, paint = "frame", floors = "ground"}
+patch_white = {sides = 1, wide = 57, low = -3, high = 28, paint = "frame", floors = "ground"}
 windows_sides = {sides = 9, low = 2, high = 10, panes = 2}
 door = {sides = [11, 28, 45], wide = 4, paint = "felt"}
 roof = {along = "deep", high = 11, laid = "sheets"}
@@ -471,13 +471,13 @@ windows.low = -1
 windows.high = 11
 windows.paint = "tan"
 windows.floors = [2, 3, 4, 5]
-windows_posts.faces = 6
-windows_posts.sides = 9
-windows_posts.wide = 1
-windows_posts.low = -4
-windows_posts.high = 15
-windows_posts.paint = "wall"
-windows_posts.floors = "ground"
+patch_posts.faces = 6
+patch_posts.sides = 9
+patch_posts.wide = 1
+patch_posts.low = -4
+patch_posts.high = 15
+patch_posts.paint = "wall"
+patch_posts.floors = "ground"
 
 [COM_01_23.wing]
 at = [-16, 2.5]

@@ -134,7 +134,7 @@ it was not seen in a screenshot.
 Next move: scroll one of those layouts over the edge of the window in game,
 and if the beam breaks off, widen that margin in the engine.
 
-**Ten monuments, two level crossings, two depots of the monorails,
+**Ten monuments, two level crossings, two floors of the monorail,
 two menus and the tool cursors don't say who drew the original.**
 Their `copyright` is `unknown & hextrans`
 (`git grep -l "unknown & hextrans"`).

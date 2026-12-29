@@ -980,19 +980,19 @@ windows_ground.rim = "rim"
 windows_ground.floors = "ground"
 gable = {paint = "fire"}
 stripe = {paint = "stone", low = -8, high = 11, floors = "ground"}
-windows_fire = {sides = 1, wide = 55, low = -8, high = 65, paint = "fire", floors = "ground"}
-windows_poster.right = [16.5]
-windows_poster.wide = 25
-windows_poster.low = -4
-windows_poster.high = 42
-windows_poster.paint = "haze"
-windows_poster.floors = "ground"
-windows_can = {right = [15.5], wide = 17, low = 8, high = 38, paint = "red", floors = "ground"}
-windows_label = {right = [21], low = 14, high = 36, paint = "navy", floors = "ground"}
-windows_pizza = {right = [23], wide = 11, low = 43, high = 51, paint = "yellow", floors = "ground"}
-windows_burger = {right = [43], wide = 27, low = 24, high = 46, paint = "pink", floors = "ground"}
-windows_box = {right = [41], wide = 14, low = 22, high = 30, paint = "white", floors = "ground"}
-windows_bun = {right = [43], wide = 14, low = 31, high = 43, paint = "ochre", floors = "ground"}
+patch_fire = {sides = 1, wide = 55, low = -8, high = 65, paint = "fire", floors = "ground"}
+patch_poster.right = [16.5]
+patch_poster.wide = 25
+patch_poster.low = -4
+patch_poster.high = 42
+patch_poster.paint = "haze"
+patch_poster.floors = "ground"
+patch_can = {right = [15.5], wide = 17, low = 8, high = 38, paint = "red", floors = "ground"}
+patch_label = {right = [21], low = 14, high = 36, paint = "navy", floors = "ground"}
+patch_pizza = {right = [23], wide = 11, low = 43, high = 51, paint = "yellow", floors = "ground"}
+patch_burger = {right = [43], wide = 27, low = 24, high = 46, paint = "pink", floors = "ground"}
+patch_box = {right = [41], wide = 14, low = 22, high = 30, paint = "white", floors = "ground"}
+patch_bun = {right = [43], wide = 14, low = 31, high = 43, paint = "ochre", floors = "ground"}
 roof.slope = [[3, 14], [7, 23], [14, 29], [29, 31]]
 roof.eaves = 0
 roof.laid = "tiles"
@@ -1435,11 +1435,11 @@ balconies.paint = "rail"
 balconies.apart = 2
 balconies.low = 10
 balconies.floors = [0, 1, 2, 3, 4, 5, 6, 7, 8]
-windows_light.faces = [15, 51]
-windows_light.low = 10
-windows_light.high = 23
-windows_light.paint = "cream"
-windows_light.floors = [0, 1, 2, 3, 4, 5, 6, 7, 8]
+patch_light.faces = [15, 51]
+patch_light.low = 10
+patch_light.high = 23
+patch_light.paint = "cream"
+patch_light.floors = [0, 1, 2, 3, 4, 5, 6, 7, 8]
 
 [RES_06_48.head]
 wide = 42
@@ -1563,12 +1563,12 @@ wide = 62
 storeys = 11
 storey = 15
 plinth = 11
-windows_plaster.faces = [12, 50]
-windows_plaster.wide = 13
-windows_plaster.low = -11
-windows_plaster.high = 167
-windows_plaster.paint = "plaster"
-windows_plaster.floors = "ground"
+patch_plaster.faces = [12, 50]
+patch_plaster.wide = 13
+patch_plaster.low = -11
+patch_plaster.high = 167
+patch_plaster.paint = "plaster"
+patch_plaster.floors = "ground"
 windows_side.sides = 1
 windows_side.wide = 50
 windows_side.low = -11
@@ -1668,14 +1668,14 @@ windows.high = 11
 windows.rim = "roof"
 windows.panes = 6
 windows.posts = "roof"
-windows_rail.front = 1
-windows_rail.right = 1
-windows_rail.left = [16]
-windows_rail.back = [32]
-windows_rail.wide = 24
-windows_rail.low = 2
-windows_rail.high = 5
-windows_rail.paint = "rail"
+patch_rail.front = 1
+patch_rail.right = 1
+patch_rail.left = [16]
+patch_rail.back = [32]
+patch_rail.wide = 24
+patch_rail.low = 2
+patch_rail.high = 5
+patch_rail.paint = "rail"
 door = {front = 1, wide = 12, low = -15, high = -3, paint = "glass", rim = "roof", panes = 2, lit = true}
 high = 300
 
@@ -1694,4 +1694,4 @@ on = "house"
 windows_terrace = {front = [16], wide = 27, low = 1, high = 12, deep = 4, paint = "glass", panes = 5, posts = "roof", sill = "rail"}
 windows = {right = 1, left = [16], back = [32], wide = 24, low = 4, high = 10, rim = "roof", panes = 6, posts = "roof"}
 roof = {kind = "shed", side = "right", high = 5, eaves = 0.5}
-windows_sill = {front = [16], wide = 27, low = 0, high = 1.2, paint = "sill"}
+patch_sill = {front = [16], wide = 27, low = 0, high = 1.2, paint = "sill"}

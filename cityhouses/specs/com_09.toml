@@ -114,8 +114,8 @@ wide = 40
 deep = 20
 high = 24
 windows = {faces = [5], low = 14, high = 20, wide = 3, paint = "grey", rim = "frame"}
-windows_mural = {front = [21], wide = 13, low = 2, high = 21, paint = "face", arch = true}
+patch_mural = {front = [21], wide = 13, low = 2, high = 21, paint = "face", arch = true}
 door = {right = [15], high = 14, wide = 5, paint = "teal", rim = "frame", arch = true}
 roof = {along = "deep", high = 10}
 windows_side = {sides = [6], wide = 8, low = 4, high = 15, paint = "grey", rim = "frame", panes = 3}
-windows_hat = {front = [21], wide = 13, low = 15, high = 21, paint = "shade", arch = true}
+patch_hat = {front = [21], wide = 13, low = 15, high = 21, paint = "shade", arch = true}

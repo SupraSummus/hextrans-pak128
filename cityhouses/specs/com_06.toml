@@ -494,7 +494,7 @@ windows.rim = "pink"
 windows.panes = 5
 windows.posts = "pale"
 stripe = {paint = "red", low = 14, high = 17}
-windows_checks = {faces = 11, sides = 15, wide = 1.6, low = 14, high = 17, paint = "cream"}
+patch_checks = {faces = 11, sides = 15, wide = 1.6, low = 14, high = 17, paint = "cream"}
 door = {sides = 1, wide = 12, high = 13, paint = "black"}
 windows_arches.sides = [22, 29, 36]
 windows_arches.wide = 2
@@ -502,7 +502,7 @@ windows_arches.low = 0
 windows_arches.high = 12
 windows_arches.paint = "lamp"
 windows_arches.floors = "top"
-windows_foot = {sides = 1, wide = 14, low = 0, high = 3, paint = "lamp", floors = "top"}
+patch_foot = {sides = 1, wide = 14, low = 0, high = 3, paint = "lamp", floors = "top"}
 parapet = {paint = "iron"}
 
 [COM_06_18]
@@ -631,9 +631,9 @@ windows.high = 6
 windows.paint = "lilac"
 windows.rim = "tan"
 windows.floors = [3, 4]
-windows_badge = {all = 1, wide = 16, low = 31, high = 49, paint = "silver", floors = "ground"}
-windows_badge_star = {all = 1, wide = 6, low = 33, high = 48, paint = "navy", floors = "ground"}
-windows_badge_bar = {all = 1, wide = 13, low = 37, high = 44, paint = "navy", floors = "ground"}
+patch_badge = {all = 1, wide = 16, low = 31, high = 49, paint = "silver", floors = "ground"}
+patch_badge_star = {all = 1, wide = 6, low = 33, high = 48, paint = "navy", floors = "ground"}
+patch_badge_bar = {all = 1, wide = 13, low = 37, high = 44, paint = "navy", floors = "ground"}
 stripe = {low = 5, high = 6, paint = "tan", floors = [2]}
 parapet = {paint = "dark"}
 
@@ -671,7 +671,7 @@ storey = 14.2
 plinth = 3
 deck = "deck"
 windows = {front = [4, 8, 12], left = 10, back = 4, wide = 3, low = 0, high = 11, reveal = "iron", floors = "upper"}
-windows_brick = {right = [14], wide = 21, low = 0, high = 11, paint = "brick", floors = "upper"}
+patch_brick = {right = [14], wide = 21, low = 0, high = 11, paint = "brick", floors = "upper"}
 windows_right = {right = [7, 11, 16.5, 20.5], wide = 3, low = 0, high = 11, reveal = "iron", floors = "upper"}
 door = {front = [3.5], wide = 3, low = -3, high = 7, paint = "red"}
 door_garage = {right = [14], wide = 21, low = -3, high = 8, paint = "iron"}
@@ -685,7 +685,7 @@ storey = 14.2
 plinth = 3
 deck = "deck"
 windows = {front = [20, 26, 32], back = 6, wide = 5, low = 1, high = 11, reveal = "iron", floors = "upper"}
-windows_sign = {right = [9, 13, 17], wide = 2, low = 0, high = 9, paint = "teal", floors = [-2]}
+patch_sign = {right = [9, 13, 17], wide = 2, low = 0, high = 9, paint = "teal", floors = [-2]}
 door = {front = [26], wide = 17, low = -3, high = 9, paint = "iron"}
 
 [COM_06_26.stairs]
@@ -697,7 +697,7 @@ storey = 14.2
 plinth = 6
 windows = {front = [2.5], wide = 1.5, low = 0, high = 11, paint = "iron"}
 windows_sides = {sides = 2, wide = 3, low = 0, high = 11, reveal = "iron"}
-windows_brick = {front = [9], wide = 9, low = 0, high = 14.5, paint = "brick", floors = "upper"}
+patch_brick = {front = [9], wide = 9, low = 0, high = 14.5, paint = "brick", floors = "upper"}
 door = {front = [9], wide = 9, low = -6, high = 9, paint = "glass"}
 
 [COM_06_27]
@@ -1432,7 +1432,7 @@ yellow = [130, 45, 25]
 [COM_06_53.core]
 wide = 61
 windows = {all = [6, 32, 56], wide = 5, high = 118, paint = "concrete"}
-windows_pale = {all = [6, 32, 56], wide = 3, high = 60, paint = "pale", floors = "ground"}
+patch_pale = {all = [6, 32, 56], wide = 3, high = 60, paint = "pale", floors = "ground"}
 
 [COM_06_54]
 like = "COM_06_32"

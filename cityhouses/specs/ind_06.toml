@@ -660,13 +660,13 @@ steel = [130, 125, 135]
 [IND_06_18.house]
 at = [2, -7]
 windows_wide = {front = [34], high = 5, paint = "black"}
-windows_gate_back.back = [34]
-windows_gate_back.wide = 14
-windows_gate_back.low = -5
-windows_gate_back.high = 9
-windows_gate_back.paint = "yellow"
-windows_gate_back.floors = "ground"
-windows_gate = {faces = [8], wide = 14, low = -5, high = 9, paint = "steel", floors = "ground"}
+patch_gate_back.back = [34]
+patch_gate_back.wide = 14
+patch_gate_back.low = -5
+patch_gate_back.high = 9
+patch_gate_back.paint = "yellow"
+patch_gate_back.floors = "ground"
+patch_gate = {faces = [8], wide = 14, low = -5, high = 9, paint = "steel", floors = "ground"}
 stripe_top = {low = 17, high = 19}
 
 [IND_06_22]
@@ -905,14 +905,14 @@ windows_hall.wide = 28
 windows_hall.high = 64
 windows_hall.paint = "black"
 windows_hall.floors = "ground"
-windows_silos.faces = [31]
-windows_silos.wide = 20
-windows_silos.low = 8
-windows_silos.high = 62
-windows_silos.paint = "teal"
-windows_silos.panes = 4
-windows_silos.posts = "moss"
-windows_silos.floors = "ground"
+patch_silos.faces = [31]
+patch_silos.wide = 20
+patch_silos.low = 8
+patch_silos.high = 62
+patch_silos.paint = "teal"
+patch_silos.panes = 4
+patch_silos.posts = "moss"
+patch_silos.floors = "ground"
 roof = {kind = "hip", high = 12, eaves = 2.5, laid = "sheets"}
 stain = {by = 0.5}
 
