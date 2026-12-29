@@ -217,6 +217,7 @@ stripe = {paint = "trim", low = 11, high = 13}
 [RES_11_13]
 like = "RES_07_13"
 flue = false
+dish = {at = [-3, 8], foot = 28, wide = 5}
 step = {at = [27, 18]}
 post = {at = [25, 25]}
 wing = {at = [8.5, -15], roof = {high = 6}, brick = {paint = "brown", share = 0.3}, ledge = false}

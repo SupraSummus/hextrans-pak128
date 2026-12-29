@@ -386,7 +386,7 @@ panel_white = {at = [27, 6], deep = 36, foot = 77, high = 24, paint = "white", t
 panel_car = {at = [28, 6], deep = 26, foot = 81, high = 7, paint = "green", thick = "thin"}
 
 [COM_01_23.paints]
-cream = [240, 250, 200]
+cream = [250, 235, 170]
 tan = [245, 225, 165]
 azure = [130, 160, 250]
 red = [225, 30, 30]
@@ -455,7 +455,7 @@ plinth = 5
 high = 76
 paint = "glass"
 deck = [190, 185, 176]
-ledge = {paint = "cream", low = 9, out = 0.1, floors = [1, 2, 3, 4]}
+ledge = {paint = "cream", low = 8, high = 3, out = 0.1, floors = [1, 2, 3, 4]}
 windows.faces = [12]
 windows.sides = [20, 44]
 windows.wide = 8

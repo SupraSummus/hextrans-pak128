@@ -221,8 +221,8 @@ roof = {kind = "hip", slope = [[4, 7], [20, 12]], eaves = 0.5}
 [COM_00_07]
 ground = "cobbles"
 block = {at = [-3.5, -6.5], wide = 4, foot = 42, high = 9, paint = "wall"}
-panel = {at = [26, -13], deep = 14, foot = 13, high = 5, paint = "ochre", thick = "thin"}
-panel_back = {at = [25, -13.5], deep = 16, foot = 12, high = 7, paint = "red", thick = "thin"}
+panel = {at = [27, -13], deep = 14, foot = 13, high = 5, paint = "ochre", thick = "thin"}
+panel_back = {at = [26, -13.5], deep = 16, foot = 12, high = 7, paint = "red", thick = "thin"}
 bush = {at = [[16, 28], [31.5, 13]], high = 11, wide = 14, paint = "yew"}
 
 [COM_00_07.paints]
@@ -231,17 +231,19 @@ ochre = [190, 180, 30]
 red = [180, 25, 25]
 roof = [160, 60, 75]
 pale = [185, 170, 180]
+sky = [70, 120, 145]
 [COM_00_07.house]
 cut = {"front right" = 11}
 at = [-2.5, -6]
-wide = 46
-deep = 45
+wide = 52
+deep = 51
 high = 17
-door = {"front right" = 1, paint = "iron", wide = 12, high = 13}
-windows_narrow = {"front right" = 2, wide = 3, low = 3, high = 11}
+door = {"front right" = 1, paint = "asphalt", wide = 11, high = 12}
+windows = {front = [12, 23], wide = 4, low = 3, high = 10}
+windows_shop = {right = [26], wide = 26, low = 1, high = 10, paint = "sky", goods = ["ochre", "yew", "roof"]}
 roof.kind = "hip"
 roof.high = 29
-roof.eaves = 5
+roof.eaves = 2
 roof.dormers = {front = [14], wide = 10, high = 8, inset = 6, right = [12], paint = "pale"}
 
 [COM_00_08]

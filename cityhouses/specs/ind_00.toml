@@ -116,7 +116,7 @@ roof = {along = "deep", high = 10, laid = "sheets"}
 
 [IND_00_06]
 ground = "cobbles"
-post = {at = [-9, 7], foot = 20, high = 22, paint = "cobbles", thick = "stout"}
+post = {at = [-9, 7], foot = 20, high = 22, paint = "slabs", thick = "stout"}
 block = {at = [-8.5, 7.5], foot = 42, high = 3, paint = "dark_black", thick = "stout"}
 post_front = {at = [27, 25], high = 17, paint = "cobbles"}
 beam = {at = "right", deep = 49, foot = 16, paint = "cobbles"}
@@ -145,6 +145,7 @@ windows.high = 13
 windows.rim = "dark_black"
 door = {right = [9], paint = "wall_black", wide = 8, high = 14}
 roof = {along = "deep", high = 12}
+gable = {paint = "slabs"}
 
 [IND_00_10]
 ground = "cobbles"

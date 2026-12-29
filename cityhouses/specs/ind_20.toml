@@ -51,17 +51,18 @@ block_left = {at = [-23.5, -3.5], wide = 6, foot = 50, high = 14, paint = "pale_
 dark_rust = [130, 95, 65]
 pale_grey = [150, 135, 120]
 wall = [85, 70, 50]
-slate = [105, 85, 80]
+slate = [88, 84, 84]
 moss = [70, 60, 55]
 roof = [200, 190, 180]
 earth = [210, 165, 105]
 glass = [20, 30, 45]
 
-[IND_20_04.panel]
+[IND_20_04.posts]
+kind = "post"
 at = [[-28, 19], [-12, 19], [1, 19], [12, 18]]
-deep = 5
 high = 25
-paint = "iron"
+paint = "dark_rust"
+thick = "stout"
 
 [IND_20_04.house]
 at = [-5, -9]

@@ -733,7 +733,7 @@ views = 4
 step = {at = [-2, 31], wide = 7, deep = 3, paint = "step", thick = "stout"}
 path = {at = [-7, 31], wide = 48, deep = 3, paint = "gravel"}
 acacia = {at = [[-24.5, -24.5], [19, 25]], high = 39}
-flue = {at = [-22, 6], foot = 56, high = 6, paint = "step"}
+flue = {at = [-22, 6], foot = 56, high = 8, paint = "step"}
 
 [RES_00_25.paints]
 wall = [160, 130, 100]
@@ -750,7 +750,7 @@ storeys = 3
 storey = 16
 high = 49
 windows.faces = [6, 18, 40]
-windows.sides = [8, 34]
+windows.sides = [9, 21, 33]
 windows.low = 6
 windows.high = 14
 windows.rim = "step"

@@ -102,7 +102,8 @@ deck = "cobbles"
 [RES_06_04]
 like = "RES_01_10"
 tree = false
-flue = {at = [0.5, -2.5], foot = 30, high = 6}
+flue = {at = [0.5, -2.5], foot = 30, high = 6, paint = "pale_grey"}
+stack = false
 flowers = {at = [-22, 14.5], wide = 14, deep = 14, high = 6, blooms = ["yellow_bloom", "yellow_bloom", "sky_bloom"]}
 
 [RES_06_04.paints]
@@ -276,7 +277,7 @@ bush_front = {at = [14, 22], high = 12, wide = 14}
 tree = {at = [4, -36], high = 34, wide = 28, paint = "lime"}
 
 [RES_06_10.paints]
-wall = [155, 45, 20]
+wall = [135, 38, 28]
 wine = [110, 30, 35]
 brown = [100, 60, 25]
 blue = [40, 95, 140]
@@ -287,10 +288,10 @@ roof = "wine"
 [RES_06_10.house]
 at = [-13, -1]
 wide = 38
-high = 25
+high = 26
 windows = {front = 1, wide = 22, low = 5, high = 20, rim = "roof", panes = 6, posts = "slabs"}
 door = {right = [8], paint = "glass", wide = 4, high = 16, rim = "black"}
-roof = {kind = "hip", slope = [[21, 19]], eaves = 4.5}
+roof = {kind = "hip", high = 17, eaves = 1.5}
 
 [RES_06_11]
 ground = "cobbles"
@@ -1531,10 +1532,10 @@ house = {storeys = 9}
 
 [RES_06_55]
 like = "RES_05_60"
-paints = {wall = [85, 85, 95], olive = [100, 100, 115], cream = [170, 185, 205]}
-house = {storeys = 11, deck = "wall"}
+paints = {wall = [85, 85, 95], olive = [100, 100, 115], cream = [170, 185, 205], tiles = [95, 93, 90], rim = [165, 190, 210]}
+house = {storeys = 11, parapet = {paint = "rim"}}
 tower = {high = 185}
-flue = {foot = 174}
+mast = {foot = 174}
 
 [RES_06_56]
 

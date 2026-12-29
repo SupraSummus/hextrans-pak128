@@ -827,7 +827,7 @@ windows_corner.high = 10
 windows_corner.paint = "pale"
 windows_corner.rim = "navy"
 windows_corner.lit = 0.4
-windows_loggia = {front = 1, wide = 26, low = 0, high = 11, paint = "dark", deep = 2}
+windows_loggia = {front = 1, wide = 26, low = 0, high = 11, paint = "dark", deep = 2, reveal = "dark"}
 windows_flats = {sides = [23.5], abreast = 4, wide = 2.4, low = 3, high = 8, reveal = "navy"}
 windows = {faces = [13, 47], wide = 3, low = 4, high = 7, reveal = "navy"}
 balconies = {front = 1, wide = 26, high = 4, out = 3, paint = "red", floor = "red", floors = "upper"}

@@ -1,18 +1,21 @@
 [COM_20_02]
 ground = "earth"
-step = {at = [-3, 21], wide = 52, deep = 5, paint = "glass", thick = "stout"}
-step_right = {at = [15, -0.5], wide = 15, deep = 38, paint = "glass", thick = "stout"}
+step = {at = [-3, 21], wide = 52, deep = 5, paint = "floor", thick = "stout"}
+step_right = {at = [15, -0.5], wide = 15, deep = 38, paint = "floor", thick = "stout"}
+rail = {kind = "beam", at = [-4, 22.5], wide = 51, foot = 7, paint = "post"}
+rail_right = {kind = "beam", at = [21.5, 1.5], deep = 41, foot = 7, paint = "post"}
 
 [COM_20_02.paints]
 wall = [155, 120, 92]
 dark_black = [70, 48, 36]
 gold = [225, 175, 85]
-roof = [125, 112, 108]
+roof = [118, 116, 122]
 post = [125, 90, 65]
 tan = [180, 145, 105]
 slate = [90, 85, 90]
 earth = [195, 160, 130]
 glass = [75, 55, 45]
+floor = [128, 96, 70]
 
 [COM_20_02.house]
 at = [-9, -3]
@@ -22,6 +25,7 @@ storeys = 2
 storey = 20
 plinth = 3
 windows = {front = 3, right = [7, 18, 30, 37], low = 2, high = 12, rim = "dark_black", floors = "top"}
+windows_ground = {front = 3, right = [7, 18, 30], low = 0, high = 11, wide = 6, rim = "post", floors = "ground"}
 grid = {wide = 60, high = 4, paint = "post"}
 windows_square.back = [8, 22]
 windows_square.left = [8, 20, 32]

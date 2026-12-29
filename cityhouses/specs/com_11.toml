@@ -244,6 +244,7 @@ wall = [95, 115, 165]
 joint = [115, 140, 168]
 silver = [210, 205, 200]
 olive = [130, 112, 85]
+hollow = [75, 66, 48]
 tan = [165, 145, 100]
 
 [COM_11_45.tower]
@@ -255,8 +256,8 @@ grid = {wide = 9, high = 8, paint = "joint"}
 
 [COM_11_45.turned]
 at = [4, 7]
-profile = [[20, 8], [43, 23], [43, 25], [38, 25], [38, 26]]
-paints = ["olive", "olive", "tan", "olive"]
+profile = [[16, 9], [30, 13], [43, 22], [43, 24], [39, 24], [39, 24.5]]
+paints = ["olive", "olive", "tan", "tan", "hollow"]
 
 [COM_11_45.tree]
 at = [[25, -25], [28, 0], [-25, 21], [-18, 21], [23, 14], [12, 24]]
@@ -440,6 +441,8 @@ ground = "cobbles"
 block = {at = [-5, 5], wide = 5, high = 6, paint = "tan", on = "house"}
 flue = {at = [-12, 14], high = 20, paint = "felt", wide = 1, on = "house"}
 
+struts = {at = [[2, 22], [2, -18]], ends = [[28, -18, 126], [28, 22, 126]], foot = 162, wide = 1, paint = "dark_black"}
+
 [COM_11_59.paints]
 wall = [95, 110, 130]
 rim = [100, 95, 95]
@@ -470,7 +473,7 @@ stain = {}
 like = "house"
 at = [15, 2]
 high = 126
-roof = {kind = "shed", side = "right", high = 36, eaves = 0, trim = "dark_black"}
+roof = {kind = "shed", side = "right", high = 36, eaves = 0, trim = "roof"}
 windows_wide = false
 door = false
 
@@ -478,10 +481,12 @@ door = false
 at = [[-11, 21.5], [-11.5, -17.5]]
 wide = 26
 paint = "dark_black"
+thick = "thin"
 on = "house"
 
 [COM_11_59.beam_sides]
 at = [[1.5, 1.5], [-23.5, 2]]
 deep = 39
 paint = "dark_black"
+thick = "thin"
 on = "house"
