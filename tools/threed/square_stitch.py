@@ -156,6 +156,12 @@ def has_key(path: str, key: str) -> bool:
     return bool(references(path, key))
 
 
+def is_sign(path: str) -> bool:
+    dat, name = path.rsplit("/", 1)
+    return any(re.match(r"obj\s*=\s*roadsign", line, re.I)
+               for line in _block(_text(dat), name))
+
+
 def keyed(path: str, key: str) -> tuple[Image.Image, tuple[int, int]]:
     """The summer image that the `.dat` of a way, a bridge or a sign has
     under `key`, `image[ns]`, its back and its front together and each where
