@@ -15,8 +15,8 @@ import numpy as np
 
 from tools.threed.building import fade
 from tools.threed.building_kit import AMBIENT, bake_keyed
-from tools.threed.factory_kit import lattice_tower
 from tools.threed.laid import blocks
+from tools.threed.lattice import lattice_tower
 from tools.threed.props import hedge, lying_tank, pitched
 from tools.threed.render import HexCamera, Model, render
 from tools.threed.shaders import ground_shader

@@ -11,7 +11,7 @@ import numpy as np
 
 from factories.hex_heavy.parts import knob, plated, stack
 from tools.threed.building_kit import ground
-from tools.threed.factory_kit import lattice_tower
+from tools.threed.lattice import lattice_tower
 from tools.threed.panes import SomeLit, pane
 from tools.threed.plot import (
     box, gabled, ladder, lathe, on_wall, plate, railing, rod)

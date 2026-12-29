@@ -11,15 +11,16 @@ import math
 
 import numpy as np
 
+from tools.threed.lattice import girder, lattice
 from tools.threed.outline import depth, distance
 from tools.threed.plot import fence, on_wall
 from tools.threed.props import (
     along, fir, motorcar, old_pine, rect, ring_solid, shade, turned_frame,
     wheels)
-from tools.threed.render import GLASS, Model, unit
+from tools.threed.render import GLASS, Model
 from tools.threed.shaders import everywhere, pixel_noise
 from tools.threed.solids import (
-    add_beam, add_block, add_face, add_frustum, add_post, add_spheroid, limb)
+    add_block, add_face, add_frustum, add_post, add_spheroid, limb)
 from tools.threed.special_colours import LAMP_RED, LAMP_YELLOW, WINDOW
 from tools.threed.textures import cloud, coal, lay, windows
 
@@ -91,23 +92,6 @@ def workings(wx, wy, sx, sy, wz):
     return everywhere(rgb * (0.86 + 0.28 * n)[:, None])
 
 
-def girder(model, a, b, w, colour, bays):
-    """A lattice girder `w` square from world point `a` to `b`."""
-    a, b = np.array(a, float), np.array(b, float)
-    d = unit(b - a)
-    side = unit(np.cross(d, (0, 0, 1)))
-    lift = np.cross(side, d)
-    ring = [(side * i + lift * j) * w / 2
-            for i, j in ((-1, -1), (1, -1), (1, 1), (-1, 1))]
-    for c in ring:
-        add_beam(model, a + c, b + c, 0.018, colour)
-    for k in range(bays):
-        q, r = a + (b - a) * k / bays, a + (b - a) * (k + 1) / bays
-        for i in range(4):
-            c0, c1 = ring[i], ring[(i + 1) % 4]
-            add_beam(model, q + c0, r + c1, 0.009, shade(colour, 0.8))
-
-
 def dragline(model, f):
     """The dragline on its walking feet, the boom towards `+s`: a cream
     engine house over a red base, a mast before it and an A-frame on it,
@@ -155,13 +139,14 @@ def dragline(model, f):
         add_post(model, f, s, q, 0.01, z, z + 0.02, LAMP_RED)
     # Boom, mast and A-frame.
     tip, top = (2.12, 0.0, 1.5), (0.68, 0.0, 1.2)
-    for q in (-0.12, 0.12):
-        girder(model, f.world(0.36, q, 0.17), f.world(1.05, q * 0.3, 0.7),
-               0.06, red, 6)
-    girder(model, f.world(1.02, 0, 0.68), f.world(*tip), 0.085, red, 12)
-    for q in (-0.1, 0.1):
-        girder(model, f.world(0.4, q, 0.2), f.world(top[0], q * 0.3, top[2]),
-               0.05, red, 9)
+    for a, b, w, panels in (
+            *(((0.36, q, 0.17), (1.05, q * 0.3, 0.7), 0.06, 6)
+              for q in (-0.12, 0.12)),
+            ((1.02, 0, 0.68), tip, 0.085, 12),
+            *(((0.4, q, 0.2), (top[0], q * 0.3, top[2]), 0.05, 9)
+              for q in (-0.1, 0.1))):
+        lattice(model, *girder(f.world(*a), f.world(*b), w), panels, red,
+                w=0.018, thin=0.009, inner=shade(red, 0.8))
     apex = (-0.03, 0.0, 0.84)
     for ds in (-0.13, 0.15):
         for q in (-0.16, 0.16):

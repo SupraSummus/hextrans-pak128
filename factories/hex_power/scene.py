@@ -29,9 +29,10 @@ from factories.hex_power.parts import (
 from tools.threed.bespoke import bake_atlas
 from tools.threed.building import fade
 from tools.threed.building_kit import AMBIENT, rewrite_images
-from tools.threed.factory_kit import lattice_tower, warning_lights
+from tools.threed.factory_kit import warning_lights
 from tools.threed.hex_synth import hash_noise01
 from tools.threed.laid import blocks, bricks, gravel
+from tools.threed.lattice import lattice_tower
 from tools.threed.plot import (
     aerial, gabled, gateway, lathe, on_wall, pipe, sashes, wall_sign)
 from tools.threed.props import (

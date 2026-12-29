@@ -20,6 +20,7 @@ import numpy as np
 
 from tools.threed.building_kit import ground, wall_quad
 from tools.threed.laid import bricks
+from tools.threed.lattice import lattice
 from tools.threed.props import along, part, pitched, plot_of, rect, shade
 from tools.threed.render import Model
 from tools.threed.shaders import speckle_shader
@@ -60,26 +61,17 @@ class Ironwork:
         limb(self.model, FR, [a, b], w, colour or self.colour,
              side_shader=None if colour else self.coat)
 
-    def web(self, foot, top, levels, *, w=0.024, cross=True):
-        """Rungs and braces between two members, each `(a, b)` from the foot
-        up: one face of a lattice."""
-        (a0, a1), (b0, b1) = np.array(foot, float), np.array(top, float)
-        for k in range(levels):
-            t, u = k / levels, (k + 1) / levels
-            lo0, lo1 = a0 + (b0 - a0) * t, a1 + (b1 - a1) * t
-            hi0, hi1 = a0 + (b0 - a0) * u, a1 + (b1 - a1) * u
-            self.beam(hi0, hi1, w)
-            self.beam(lo0, hi1, w * 0.8)
-            if cross:
-                self.beam(lo1, hi0, w * 0.8)
+    def lattice(self, foot, head, levels, *, w, thin, rungs, web="x"):
+        """A `lattice` between points of the plot."""
+        lattice(self.model, *([FR.world(*q) for q in ends]
+                              for ends in (foot, head)), levels, self.colour,
+                w=w, thin=thin, rungs=rungs, web=web, side_shader=self.coat)
 
-    def lattice(self, s0, s1, p0, p1, z0, z1, levels, *, w=0.04):
+    def shaft(self, s0, s1, p0, p1, z0, z1, levels):
         """An upright box of four posts, each face braced in `levels`."""
-        ring = rect(s0, s1, p0, p1)
-        for s, p in ring:
-            self.beam((s, p, z0), (s, p, z1), w)
-        for a, b in zip(ring, ring[1:] + ring[:1]):
-            self.web(((*a, z0), (*b, z0)), ((*a, z1), (*b, z1)), levels)
+        self.lattice(*([(*q, z) for q in rect(s0, s1, p0, p1)]
+                       for z in (z0, z1)), levels, w=0.04, thin=0.019,
+                     rungs=0.024)
 
     def deck_edge(self, s0, s1, p0, p1, z):
         """The pale edge of a platform round the frame, dark iron under it."""
@@ -229,7 +221,7 @@ def shaft_coal_mine():
                     wall_quad(model, fr, (at, a + rim), (at, b - rim), z + rim,
                               z + 0.16 - rim, off, colour, (-1, 0))
     iron.deck_edge(s0 - 0.03, s1 + 0.03, p0 - 0.03, p1 + 0.03, 0.44)
-    iron.lattice(0.08, 0.62, -0.03, 0.29, 0.42, 2.07, 5)
+    iron.shaft(0.08, 0.62, -0.03, 0.29, 0.42, 2.07, 5)
     for z in (1.09, 1.41, 1.73):
         iron.deck_edge(0.0, 0.68, -0.5, 0.35, z)
         for s in (0.02, 0.35, 0.66):
@@ -258,7 +250,7 @@ def shaft_coal_mine():
     for s in (0.02, 0.34, 0.66):
         iron.beam((s, -0.6, 2.05), (s, 0.5, 2.05), 0.04)
         iron.beam((s, -0.45, 2.05), (s, -0.03, 1.7), 0.05)
-    iron.lattice(0.0, 0.34, -0.3, 0.14, 2.07, 2.94, 4)
+    iron.shaft(0.0, 0.34, -0.3, 0.14, 2.07, 2.94, 4)
     for s in (0.36, 0.62):
         for p in (-0.24, 0.12):
             iron.beam((s, p, 2.07), (s, -0.06, 2.4), 0.04)
@@ -270,10 +262,8 @@ def shaft_coal_mine():
     # Two raking struts take the pull of the ropes.
     feet, heads = ((0.77, 1.2, 0), (-0.07, 1.2, 0)), ((0.68, 0.33, 1.73),
                                                       (0.0, 0.33, 1.73))
-    for a, b in zip(feet, heads):
-        iron.beam(a, b, 0.05)
     iron.beam(*feet, 0.045)
-    iron.web(feet, heads, 6, w=0.036, cross=False)
+    iron.lattice(feet, heads, 6, w=0.05, thin=0.029, rungs=0.036, web="slant")
 
     iron.stage(0.68, 1.13, -0.4, 0.29, 0.7, 0.96)
     # A buffer at the end of the rails.
@@ -300,10 +290,10 @@ def shaft_coal_mine_small():
     add_block(model, FR, 0.79, 0.81, -0.1, -0.02, 0.0, 0.42, TIMBER)
 
     # The headframe: five decks, a narrower shaft above, one sheave.
-    iron.lattice(-0.27, 0.27, -0.36, 0.15, 0.0, 1.78, 5)
+    iron.shaft(-0.27, 0.27, -0.36, 0.15, 0.0, 1.78, 5)
     for k in range(5):
         iron.deck_edge(-0.34, 0.34, -0.41, 0.21, 0.41 + 0.334 * k)
-    iron.lattice(-0.17, 0.17, -0.32, 0.12, 1.6, 2.86, 6)
+    iron.shaft(-0.17, 0.17, -0.32, 0.12, 1.6, 2.86, 6)
     iron.sheave(0.0, -0.1, 2.82)
     iron.ropes((-0.06, 0.26, 2.82), (0.3, 0.8, 0.62))
     iron.ropes((0.06, 0.26, 2.82), (0.5, 0.8, 0.62))
@@ -313,10 +303,9 @@ def shaft_coal_mine_small():
         feet = ((0.3 + 0.61 * k, -0.41 - 0.38 * k, 0),
                 (-0.12 + 0.6 * k, -0.41 - 0.43 * k, 0))
         heads = ((0.3, -0.41, lean), (-0.3, -0.41, lean))
-        for a, b in zip(feet, heads):
-            iron.beam(a, b, 0.055)
         iron.beam(*feet, 0.04)
-        iron.web(feet, heads, 4, w=0.034, cross=False)
+        iron.lattice(feet, heads, 4, w=0.055, thin=0.027, rungs=0.034,
+                     web="slant")
     iron.stage(0.34, 0.74, -0.58, -0.05, 0.46, 0.62, slats=5)
     heap(model, 0.44, -0.3, 0.24, 0.36, (132, 128, 120), (70, 68, 64))
     # The bank on the far side, where the tubs come out.

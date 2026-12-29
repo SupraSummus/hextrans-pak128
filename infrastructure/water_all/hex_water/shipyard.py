@@ -17,7 +17,7 @@ from tools.threed.solids import (
 from tools.threed.special_colours import WINDOW
 from tools.threed.textures import render_coat, weathered, yard
 
-from .quay import LAMP, lattice
+from .quay import LAMP, flat_lattice
 
 CONCRETE, TAN, EDGE = (204, 204, 202), (226, 184, 124), (104, 14, 18)
 CURB, FRAME = (204, 206, 206), (150, 150, 162)
@@ -132,9 +132,9 @@ def gantry(model, fr: Frame, p):
                              (s, p + 0.018 * sign, z * (k + 1) / 7)], 0.01,
                  shade(FRAME, 0.8))
     for h in (0.0, 0.035):
-        lattice(model, fr.world(a - 0.05, p, z + h),
-                fr.world(b + 0.02, p, z + h), 0.04, FRAME, bar=0.014,
-                pitch=0.045)
+        flat_lattice(model, fr.world(a - 0.05, p, z + h),
+                     fr.world(b + 0.02, p, z + h), 0.04, FRAME, bar=0.014,
+                     pitch=0.045)
 
 
 # The hull at five heights: how far its ends and its sides reach.
