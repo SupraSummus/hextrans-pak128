@@ -9,7 +9,6 @@ import numpy as np
 
 from tools.threed.laid import gravel
 from tools.threed.plot import guard, on_wall
-from tools.threed.props import lifted
 from tools.threed.render import LIT
 from tools.threed.shaders import everywhere
 from tools.threed.solids import (
@@ -17,7 +16,7 @@ from tools.threed.solids import (
 from tools.threed.special_colours import shade
 from tools.threed.textures import cloud, weathered
 
-from .quay import IRON, LAMP, Shore, lamp, quay
+from .quay import IRON, LAMP, lamp
 
 SILO, HOPPER = (134, 129, 121), (80, 82, 98)
 RUST, LILAC = (116, 78, 70), (168, 162, 196)
@@ -52,18 +51,11 @@ def ringed(fr: Frame, base, line, *, pitch, slant=0.0, stain):
     return shader
 
 
-def dock(model, fr: Frame, shore: Shore):
-    quay(model, fr, shore, (164, 158, 142), blotch=0.3, grain=0.3,
-         discs=[(-0.3, -0.42, 0.18, (120, 116, 108)),
-                (0.25, -0.35, 0.22, (112, 108, 100)),
-                (-0.1, -0.55, 0.1, (190, 186, 170))])
-
-    def on_quay(m):
-        silo(m, fr)
-        hopper(m, fr)
-        belt(m, fr)
-        derrick(m, fr)
-    lifted(model, shore.step, on_quay)
+def on_quay(model, fr: Frame):
+    silo(model, fr)
+    hopper(model, fr)
+    belt(model, fr)
+    derrick(model, fr)
 
 
 def silo(model, fr: Frame):

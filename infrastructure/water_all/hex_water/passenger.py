@@ -4,12 +4,12 @@ from __future__ import annotations
 
 from tools.threed.laid import slates
 from tools.threed.plot import on_wall, sashes
-from tools.threed.props import along, lifted, vaulted
+from tools.threed.props import along, vaulted
 from tools.threed.solids import Frame, add_block
 from tools.threed.special_colours import shade
 from tools.threed.textures import render_coat, sheeting, tin
 
-from .quay import IRON, Shore, quay
+from .quay import IRON
 
 WALL, ROOF = (214, 190, 138), (222, 112, 88)
 TIN, RUST = (140, 138, 130), (124, 70, 50)
@@ -17,15 +17,11 @@ PANE = (120, 126, 118)
 EAVE = 0.235
 
 
-def dock(model, fr: Frame, shore: Shore):
-    quay(model, fr, shore, (150, 138, 134), blotch=0.14)
-
-    def on_quay(m):
-        for sign in (-1, 1):
-            house(m, fr, sign)
-        for k in range(3):
-            hut(m, fr, -0.39 + 0.38 * k)
-    lifted(model, shore.step, on_quay)
+def on_quay(model, fr: Frame):
+    for sign in (-1, 1):
+        house(model, fr, sign)
+    for k in range(3):
+        hut(model, fr, -0.39 + 0.38 * k)
 
 
 def house(model, fr: Frame, sign):
