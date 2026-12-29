@@ -798,7 +798,7 @@ cabin = {from = -5.5, to = 9.5, wide = 8.5, low = 2, high = 9, arch = 1.2, tail 
 from = -15
 to = 14.5
 wide = 11
-paints = {body = [216, 216, 216], roof = [228, 228, 228], bonnet = [192, 192, 192], glass = [87, 101, 111], cross = [170, 0, 0], light = [0, 0, 255], bumper = [163, 163, 163], hub = [75, 78, 79]}
+paints = {body = [216, 216, 216], roof = [228, 228, 228], bonnet = [192, 192, 192], glass = "glass_blue", cross = [170, 0, 0], light = [0, 0, 255], bumper = [163, 163, 163], hub = [75, 78, 79]}
 wheels = {at = [-8, 11]}
 bonnet = {from = 6, wide = 10, low = 1, high = 5.5, lamps = {low = 3, apart = 8, front = "yellow"}, stripe_bumper = {high = 2}}
 body = {to = 9.5, low = 1.5, high = 10.4, roof = "roof", nose = [2.5, 1, 0.65], windows = {at = [4.5], wide = 3, low = 7, high = 9.5}, screen = {ends = "nose", wide = 9, low = 7.4, high = 9.6}, stripe_cross = {from = -8, to = -5, low = 7, high = 8}, ribs_cross = {at = [-6.5], wide = 1, low = 6, high = 9}, lamps = {low = 3, apart = 7, back = "red"}, vents_light = {at = [6.3], long = 1, wide = 1, high = 1.2, apart = 5}}
@@ -820,7 +820,7 @@ body = {low = 2, high = 11.3, roof = "roof", nose = [3, 0.95, 0.65], windows = {
 from = -18
 to = 22
 wide = 11
-paints = {body = [192, 192, 0], roof = [223, 223, 0], glass = [87, 101, 111], mirror = [184, 176, 184], bumper = [147, 147, 144], hub = [37, 39, 39]}
+paints = {body = [192, 192, 0], roof = [223, 223, 0], glass = "glass_blue", mirror = [184, 176, 184], bumper = [147, 147, 144], hub = [37, 39, 39]}
 wheels = {at = [-4.5, 19.5]}
 bonnet = {from = 13, wide = 10, low = 2, high = 7.7, paint = "body", roof = "roof", nose = [7, 0.9, 0.85], screen_black = {ends = "nose", wide = 6, low = 3.5, high = 5.5}, lamps = {low = 4, apart = 8, front = "yellow"}}
 bumper = {from = 21.5, to = 22.6, wide = 9.5, low = 2, high = 3.5}

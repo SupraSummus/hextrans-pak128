@@ -206,7 +206,7 @@ pole = {at = 0, to = -25.5, top = 25.8}
 
 [skoda_22_tr_128]
 like = "skoda_21_tr_128"
-paints = {bellows = [104, 104, 104], text = [1, 221, 1]}
+paints = {bellows = [104, 104, 104], text = "green"}
 wheels.at = [-11, 13]
 
 [skoda_22_tr_128.body]
@@ -273,7 +273,7 @@ shift = 1
 
 [skoda_24_tr_128]
 like = "skoda_12_tr_128"
-paints = {wall = "blue 3", roof = "blue 5", pod = "blue 6", belt = [53, 53, 53], sill = "gold 4", text = [1, 221, 1]}
+paints = {wall = "blue 3", roof = "blue 5", pod = "blue 6", belt = [53, 53, 53], sill = "gold 4", text = "green"}
 wheels.at = [-15, 12]
 
 [skoda_24_tr_128.body]
@@ -330,7 +330,7 @@ pole = {at = 13, to = -11.5}
 
 [skoda_sanos_115_tr_128]
 like = "skoda_12_tr_128"
-paints = {wall = [252, 252, 218], roof = [192, 192, 192], belt = "blue 3", sill = "blue 2", arch = "gold 5", door = [192, 192, 192], pane = [87, 101, 111], hub = [250, 250, 250], bumper = [12, 12, 12]}
+paints = {wall = [252, 252, 218], roof = [192, 192, 192], belt = "blue 3", sill = "blue 2", arch = "gold 5", door = [192, 192, 192], pane = "glass_blue", hub = [250, 250, 250], bumper = [12, 12, 12]}
 wheels.at = [-14, 13]
 
 [skoda_sanos_115_tr_128.body]
@@ -434,7 +434,7 @@ pole = {at = 3, to = -23.5}
 
 [skoda_1_tr_128]
 like = "TATRA_86_T_128"
-paints = {wall = [250, 250, 250], roof = [250, 250, 250], sill = "blue 3", door = [77, 77, 77]}
+paints = {wall = [250, 250, 250], roof = [250, 250, 250], sill = "blue 3", door = "glass"}
 wheels = {at = [-18, -13, 12], high = 4}
 
 [skoda_1_tr_128.body]

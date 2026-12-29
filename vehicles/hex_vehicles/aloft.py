@@ -24,7 +24,7 @@ from itertools import pairwise
 import numpy as np
 
 from tools.threed.sprite_kit import LETTERS
-from tools.threed.special_colours import LAMP_GREEN, LAMP_RED, lit
+from tools.threed.special_colours import lit
 
 from . import named
 from .named import LAYER
@@ -282,8 +282,8 @@ KINDS = {"body": partial(body, cockpit=True), "hump": body,
          "tanks": partial(pods, runs=False), "struts": struts,
          "wheels": wheels}
 PAINTS = {"exhaust": (52, 54, 58), "intake": (12, 12, 12),
-          "glass": (40, 40, 44), "windows": (84, 84, 84),
-          "port": LAMP_RED, "starboard": LAMP_GREEN}
+          "windows": "glass",
+          "port": "red", "starboard": "green"}
 
 
 def sunlight(paint, own, normal, sun):

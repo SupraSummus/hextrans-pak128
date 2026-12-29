@@ -5,7 +5,7 @@
 from = -21
 to = 25
 wide = 11.6
-paints = {frame = [20, 20, 20], pane = [77, 77, 77], dark = [36, 36, 37]}
+paints = {frame = [20, 20, 20], pane = "glass", dark = [36, 36, 37]}
 bogies = {at = [-13, 18], long = 8, paint = "frame", hub = "frame"}
 chest = {from = -3, to = 7, wide = 8, low = 1, high = 3, paint = "dark"}
 
@@ -113,7 +113,7 @@ like = "suburban"
 from = -19
 to = 26
 wide = 12
-paints = {wall = [110, 111, 90], roof = [119, 119, 119], blue = "blue 0", pane = [74, 75, 68], post = [156, 158, 126], vent = [42, 42, 42], rubber = [92, 92, 90]}
+paints = {wall = [110, 111, 90], roof = [119, 119, 119], blue = "blue 0", pane = "glass", post = [156, 158, 126], vent = [42, 42, 42], rubber = [92, 92, 90]}
 body.stripe = {paint = "blue", high = 4}
 body.windows = {n = 5, from = -17, to = 24, wide = 5, low = 6, high = 10, paint = "pane"}
 body.ribs = {n = 7, wide = 1, low = 4, high = 11, paint = "post"}
@@ -124,6 +124,7 @@ body.lamps = {low = 4, apart = 10, back = "red"}
 
 [Renfe6000_Post]
 like = "Renfe6000_Psg"
+paints.pane = [74, 75, 68]
 body.windows = {n = 2, from = -5, to = 10.6, wide = 7, low = 8}
 body.ribs = {at = [-18.6, 25.6]}
 body.doors = {at = [-14.6, 19.6], wide = 5, low = 4, high = 10, paint = "pane"}
@@ -134,18 +135,19 @@ body.doors = {at = [-14.6, 19.6], wide = 5, low = 4, high = 10, paint = "pane"}
 like = "suburban"
 from = -24
 to = 22
-paints = {wall = [140, 139, 138], roof = [114, 114, 114], blue = "blue 0", rim = [190, 190, 190], pane = [70, 70, 70]}
+paints = {wall = [140, 139, 138], roof = [114, 114, 114], blue = "blue 0", rim = [190, 190, 190], pane = "glass"}
 bogies.at = [-16, 14]
 bogies.open = true
 chest = false
 body.stripe = {paint = "blue", low = 5, high = 7}
 body.windows = {n = 5, from = -16, to = 14, wide = 4.6, low = 8, high = 10, paint = "pane"}
-body.doors = {at = [-19, 18.4], wide = 4, low = 3, high = 11, paint = "pane"}
+body.doors = {at = [-19, 18.4], wide = 4, low = 3, high = 11, paint = "glass_dark"}
 body.screen = {wide = 8, high = 8.6, paint = "rim"}
-body.screen_door = {wide = 6, high = 7.4, paint = "pane"}
+body.screen_door = {wide = 6, high = 7.4, paint = "glass_dark"}
 
 [Renfe_Z-2000_Mail_Car]
 like = "Renfe_Z-2000_Car"
+paints.pane = [70, 70, 70]
 body.windows = false
 body.doors_mail = {at = [-6, 6.6], wide = 9, low = 3, high = 9.4, paint = "pane"}
 
@@ -169,7 +171,7 @@ paint = "grey"
 roof = "white"
 ends = [2, 0.85, 0.9]
 stripe = {paint = "blue", low = 6, high = 9}
-doors = {at = [-13, 21.5], wide = 4, high = 9.5}
+doors = {at = [-13, 21.5], wide = 4, high = 9.5, paint = "glass_dark"}
 windows = {n = 6, from = -8, to = 16, wide = 2, low = 6.4, high = 8.4}
 vents = {at = [-5, 13], long = 6, wide = 2.6, high = 0.4, paint = "blue"}
 screen = {wide = 9, low = 5, high = 9, paint = "blue"}
@@ -189,8 +191,8 @@ body.windows = false
 body.vents = false
 body.hood = {paint = "light", from = -3, to = 0}
 body.hood_front = {paint = "light", from = 8, to = 11}
-body.stripe_door = {paint = "glass", from = -1, to = 0, high = 10}
-body.stripe_front = {paint = "glass", from = 8, to = 9, high = 10}
+body.stripe_door = {paint = "glass_dark", from = -1, to = 0, high = 10}
+body.stripe_front = {paint = "glass_dark", from = 8, to = 9, high = 10}
 
 [TalgoExpressMail]
 like = "TalgoRegionalMail"
@@ -239,7 +241,7 @@ body.hood = {paint = "blue", from = -3, to = 11, share = 0.6}
 like = "Renfe_Series_350_Talgo_Car_(Player_Colors)"
 from = -16
 to = 23
-paints = {roof = [204, 204, 204], black = [14, 14, 14], white = [222, 222, 222]}
+paints = {roof = [204, 204, 204], black = [14, 14, 14], white = [222, 222, 222], glass = "glass_dark"}
 bogies = {at = [-9.6, 13.4], long = 11, paint = "black"}
 body.high = 12.4
 body.nose = [[7, 1, 1], [5, 0.95, 0.8], [1, 0.8, 0.62], [0, 0.7, 0.4]]
@@ -276,7 +278,7 @@ lamps = {low = 3, apart = 7, front = "white", back = "red"}
 [TMB_Class_100]
 like = "metro"
 wide = 10
-paints = {wall = [100, 90, 78], roof = [152, 146, 132], blue = "blue 1", dark_blue = "blue 0", vent = [78, 78, 70], brown = [78, 68, 58], pane = [72, 72, 71]}
+paints = {wall = [100, 90, 78], roof = [152, 146, 132], blue = "blue 1", dark_blue = "blue 0", vent = [78, 78, 70], brown = [78, 68, 58], pane = "glass"}
 bogies.high = 2
 body.high = 11
 body.stripe_low = {paint = "dark_blue", high = 3}

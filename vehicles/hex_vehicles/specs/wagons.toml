@@ -7,10 +7,10 @@
 from = -19
 to = 27
 wide = 10
-paints = {brown = [66, 34, 18], floor = [56, 56, 56], box = [104, 60, 38], top = [130, 80, 50], word = [170, 164, 156]}
+paints = {brown = [66, 34, 18], floor = [56, 56, 56], box = [104, 60, 38], top = [130, 80, 50], word = [170, 164, 156], rib = [76, 76, 76]}
 wear = 0.05
 bogies = {at = [-13, 19], long = 10, open = true}
-frame = {low = 3, high = 4.6, paint = "brown", ribs = {n = 8, wide = 1}, hood = {paint = "floor", from = -18, to = 26, n = 7, wide = 5, share = 0.6}}
+frame = {low = 3, high = 4.6, paint = "brown", ribs = {n = 8, wide = 1, paint = "rib"}, hood = {paint = "floor", from = -18, to = 26, n = 7, wide = 5, share = 0.6}}
 sill = {from = -4, to = 9, wide = 9.5, low = 1, high = 3, paint = "brown"}
 load = {from = -17, to = 24, low = 4.6, high = 12.6, paint = "box", roof = "top", ribs = {n = 2, wide = 1, low = 5, paint = "brown"}, word = {text = "TRANS", at = 2.5, low = 6}}
 
@@ -500,7 +500,7 @@ like = "aceG_Goods"
 
 [aceG_Head]
 like = "ACE2_PowerHead"
-paints = {gold = "gold 4", wave = "blue 4", under = [100, 100, 100]}
+paints = {gold = "gold 4", wave = "blue 4", under = [100, 100, 100], pane = "glass_dark"}
 body.stripe_skirt = {paint = "under", high = 2}
 body.stripe_light = {paint = "gold", to = -3}
 body.stripe_blue = {paint = "wave", from = 0, to = 25, low = [11, 4.4, 2.4, 1.6], high = [13, 6, 3.6, 2.8]}
@@ -508,4 +508,5 @@ body.stripe_blue = {paint = "wave", from = 0, to = 25, low = [11, 4.4, 2.4, 1.6]
 [aceG_Tail]
 like = "aceG_Head"
 turned = true
+paints.pane = "glass_dark"
 body.lamps = {front = false, back = "red"}
