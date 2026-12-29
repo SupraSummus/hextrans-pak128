@@ -895,7 +895,8 @@ class Lattice:
     over the panel before and after them a bar leans from the chord at the
     deck to the other.  From side to side that other chord is `tied` by a
     bar at either end, or `braced` by a lattice all along, but on a lone
-    tile there are no two sides to brace, and nothing stands."""
+    tile there are no two sides to brace, and nothing stands.  A kerb along
+    its foot, if it has a colour for one, keeps the ballast in."""
     bottom: float
     top: float
     colour: RGB
@@ -908,10 +909,15 @@ class Lattice:
     shortest: float = 0.1
     braced: bool = False
     tied: bool = False
+    kerb: RGB | None = None
 
     def build(self, model, plan, half_w):
         if self.braced and not plan.ends:
             return
+        for side in plan.sides(half_w) if self.kerb else ():
+            if side.length >= self.shortest:
+                strip(model, side, 0.0, 0.015, self.kerb, layer=None,
+                      thick=0.04)
         half_w -= self.inset
         near, far = sorted((self.bottom, self.top), key=abs)
         for side in plan.sides(half_w):
