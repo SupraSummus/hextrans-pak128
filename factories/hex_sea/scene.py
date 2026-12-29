@@ -15,15 +15,14 @@ import random
 from pathlib import Path
 
 from tools.threed.building_kit import wall_quad
-from tools.threed.factory_kit import lattice_tower
+from tools.threed.lattice import lattice, lattice_tower, square
 from tools.threed.props import (
     along, lying_tank, plot_of, ring_solid, shade, turned_frame)
 from tools.threed.render import Model
 from tools.threed.shaders import speckle_shader
 from tools.threed.sites import Site, main
 from tools.threed.solids import (
-    add_beam, add_block, add_face, add_frustum, add_post, add_spheroid, limb,
-    ngon)
+    add_block, add_face, add_frustum, add_post, add_spheroid, limb, ngon)
 from tools.threed.special_colours import WINDOW
 from tools.threed.textures import seams, sheeting, weathered, yard
 
@@ -110,17 +109,9 @@ def crane(model, s, p, z, turn, reach, boom):
     y = z + 0.18
     add_block(model, f, -0.18, 0.08, -0.05, 0.05, y, y + 0.09, ORANGE)
 
-    def at(q, k):
-        """Point `q` of the way up corner `k` of the boom."""
-        r = 0.036 * (1 - 0.7 * q)
-        ds, dp = ((-r, -r), (r, -r), (r, r), (-r, r))[k % 4]
-        return f.world(0.06 + (reach - 0.06) * q + ds, dp, y + 0.05 + boom * q)
-    n = 15
-    for k in range(4):
-        add_beam(model, at(0, k), at(1, k), 0.017, ORANGE)
-        for i in range(n):
-            add_beam(model, at(i / n, k + i), at((i + 1) / n, k + i + 1), 0.012,
-                     ORANGE)
+    lattice(model, square(f, 0.06, 0, 0.036, y + 0.05),
+            square(f, reach, 0, 0.011, y + 0.05 + boom), 15, ORANGE,
+            w=0.017, thin=0.012)
     tip = (reach, 0.0, y + 0.05 + boom)
     limb(model, f, [(-0.16, 0, y + 0.09), (-0.14, 0, y + 0.3), tip], 0.008,
          CABLE)

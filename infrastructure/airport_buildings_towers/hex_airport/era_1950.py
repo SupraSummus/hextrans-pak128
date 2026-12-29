@@ -6,8 +6,8 @@ import math
 
 import numpy as np
 
-from tools.threed.factory_kit import lattice_tower
 from tools.threed.laid import gravel, slates
+from tools.threed.lattice import lattice_tower
 from tools.threed.plot import edges, on_wall
 from tools.threed.props import along, chamfered, rect, ring_solid, wheel
 from tools.threed.shaders import everywhere, pixel_noise

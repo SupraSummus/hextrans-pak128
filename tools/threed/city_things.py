@@ -11,6 +11,7 @@ import numpy as np
 
 from .hex_synth import hash_noise01
 from .laid import PX, UP
+from .lattice import girder, lattice, square
 from .plot import pipe, railing
 from .props import (
     along, bench as seat, forklift, hoist, lying_tank, person, ring_solid,
@@ -35,25 +36,16 @@ def crane(model, fr: Frame, at, z, *, high, jib, back, paint, facing=0.0,
     points to where it is `facing`, a counterweight at its `back`.
     `hook` is how far the ropes hang from its tip."""
     f = along(fr, *at, facing)
-    r, dark = wide / 2, shade(paint, 0.55)
-
-    def lattice(a, b, step, across):
-        """Four beams from `a` to `b`, each a corner, and their braces."""
-        n = max(2, round(abs(b - a) / step))
-        for i, (u, v) in enumerate(((-1, -1), (1, -1), (1, 1), (-1, 1))):
-            x, y = ((-1, -1), (1, -1), (1, 1), (-1, 1))[(i + 1) % 4]
-            add_beam(model, across(a, u, v), across(b, u, v), 0.016, paint)
-            for k in range(n):
-                q0, q1 = (a + (b - a) * (k + j) / n for j in (0, 1))
-                if (k + i) % 2:
-                    q0, q1 = q1, q0
-                add_beam(model, across(q0, u, v), across(q1, x, y), 0.012,
-                         dark)
-    lattice(z, high, 0.9 * wide, lambda q, u, v: f.world(u * r, v * r, q))
-    half = 0.34 * wide
+    r, half = wide / 2, 0.34 * wide
     low = high + 0.35 * wide
-    lattice(-back, jib, 0.8 * wide, lambda q, u, v: f.world(
-        q, u * half, low + (v + 1) * half))
+
+    def girders(foot, head, step):
+        lattice(model, foot, head,
+                max(2, round(math.dist(foot[0], head[0]) / step)), paint,
+                web="warren", w=0.016, thin=0.012, inner=shade(paint, 0.55))
+    girders(square(f, 0, 0, r, z), square(f, 0, 0, r, high), 0.9 * wide)
+    girders(*girder(f.world(-back, 0, low + half), f.world(jib, 0, low + half),
+                    2 * half), 0.8 * wide)
     add_block(model, f, -0.7 * r, 1.3 * r, -2.4 * r, -0.4 * r, 
               high - 0.6 * wide, high + 0.5 * wide, (222, 224, 226))
     # The head of the mast, and the stays from there to both ends.
@@ -518,23 +510,9 @@ def stilts(model, fr: Frame, at, z, *, wide, high, paint, head=None,
            thick=1.2 * PX, bays=1):
     """Four legs under a tank, `wide` apart at the foot and `head` at their
     tops, crossed by struts in `bays` one over another."""
-    s, p = at
-    foot, top = wide / 2, (head or wide) / 2
-
-    def corner(k, up):
-        """Of the `k`th leg, `up` of its height."""
-        q = foot + (top - foot) * up
-        a, b = ((1, 1), (1, -1), (-1, -1), (-1, 1))[k % 4]
-        return fr.world(s + a * q, p + b * q, z + high * up)
-    for k in range(4):
-        add_beam(model, corner(k, 0), corner(k, 1), thick, paint)
-        for i in range(bays):
-            for one, two in ((i, i + 1), (i + 1, i)):
-                add_beam(model, corner(k, one / bays),
-                         corner(k + 1, two / bays), 0.35 * thick, paint)
-        for i in range(1, bays):
-            add_beam(model, corner(k, i / bays), corner(k + 1, i / bays),
-                     0.5 * thick, paint)
+    lattice(model, square(fr, *at, wide / 2, z),
+            square(fr, *at, (head or wide) / 2, z + high), bays, paint,
+            web="x", w=thick, thin=0.35 * thick, rungs=0.5 * thick)
 
 
 def walk(model, fr: Frame, at, z, *, wide, paint, posts=False):
@@ -640,21 +618,10 @@ def dish(model, fr: Frame, at, z, *, wide, facing=45.0,
                  0.016, IRON)
 
 
-def mast(model, fr: Frame, at, z, *, high, paint, wide=0.03, apart=0.05,
-         braced=False):
-    """A lattice mast, a ring of beams every `apart`, and between
-    them `braced` by diagonals."""
-    s, p = at
-    ring = [(s + a * wide / 2, p + b * wide / 2)
-            for a, b in ((-1, -1), (1, -1), (1, 1), (-1, 1))]
-    n = round(high / apart)
-    for q, r in zip(ring, ring[1:] + ring[:1]):
-        limb(model, fr, [(*q, z), (*q, z + high)], 0.012, paint)
-        for k in range(1, n + 1):
-            up = z + high * k / n
-            limb(model, fr, [(*q, up), (*r, up)], 0.01, paint)
-            if braced:
-                limb(model, fr, [(*q, up - high / n), (*r, up)], 0.01, paint)
+def mast(model, fr: Frame, at, z, *, high, paint, wide=0.03, apart=0.05):
+    """A lattice mast, a ring of beams every `apart`."""
+    lattice(model, *(square(fr, *at, wide / 2, h) for h in (z, z + high)),
+            round(high / apart), paint, w=0.012, thin=0.01, rungs=0.01)
 
 
 def aerial(model, fr: Frame, at, z, *, high):

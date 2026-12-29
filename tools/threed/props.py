@@ -668,20 +668,19 @@ def hoist(model, fr, s, p, a, colour=YELLOW):
     f = along(fr, s, p, a)
     dark = (16, 16, 18)
 
-    def limb(q, w, *ends):
-        one, two = ends
-        limb(model, f, [(one[0], q, one[1]), (two[0], q, two[1])], w, dark)
+    def bar(q, w, *ends):
+        limb(model, f, [(x, q, z) for x, z in ends], w, dark)
     add_block(model, f, -0.1, 0.07, -0.055, 0.055, 0.03, 0.1, colour)
     add_block(model, f, -0.1, -0.04, -0.055, 0.055, 0.1, 0.13, colour)
     for ds in (-0.07, 0.045):
         for q in (-0.055, 0.055):
             add_frustum(model, f, ds, q, 0.026, 0.026, 0.0, 0.05, dark, n=8)
         for q in (-0.05, 0.05):
-            limb(q, 0.012, (ds, 0.1), (ds, 0.22))
+            bar(q, 0.012, (ds, 0.1), (ds, 0.22))
     add_block(model, f, -0.09, 0.07, -0.065, 0.065, 0.22, 0.235, dark)
     for q in (-0.035, 0.035):
-        limb(q, 0.016, (0.09, 0.02), (0.09, 0.24))
-        limb(q, 0.014, (0.09, 0.03), (0.21, 0.03))
+        bar(q, 0.016, (0.09, 0.02), (0.09, 0.24))
+        bar(q, 0.014, (0.09, 0.03), (0.21, 0.03))
 
 
 TIN, TIN_RUST = (200, 200, 202), (216, 164, 154)

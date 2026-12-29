@@ -6,8 +6,8 @@ from __future__ import annotations
 from factories.hex_oil.parts import (
     ASPHALT, FR, PLOT, piping, rusted, vessel, wall_plate)
 from tools.threed.building_kit import ground
-from tools.threed.factory_kit import lattice_tower
 from tools.threed.laid import blocks
+from tools.threed.lattice import lattice_tower
 from tools.threed.plot import lathe, palings
 from tools.threed.props import (
     along, leafy, lying_tank, motorcar, ring_solid, shade)

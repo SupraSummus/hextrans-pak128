@@ -9,7 +9,7 @@ import math
 
 from .laid import bricks
 from .render import LIT
-from .solids import Frame, add_beam, add_face, add_frustum, add_spheroid, limb
+from .solids import Frame, add_face, add_frustum, add_spheroid, limb
 from .special_colours import LAMP_RED
 from .textures import streaked
 
@@ -84,24 +84,3 @@ def log(model, fr: Frame, s, p, z, length, r, n=8, *, bark=BARK,
             pts = [ring[0], ring[k], ring[k + 1], ring[min(k + 2, n - 1)]]
             add_face(model, [fr.world(se, q, zz) for q, zz in pts], end,
                      outward=fr.world(se - (out - se), p, z))
-
-
-def lattice_tower(model, fr: Frame, s, p, base, top, h, color, *,
-                  levels=None, w=0.025, z0=0.0):
-    """Four legs leaning in from `base` to `top` half-width, `h` high
-    from `z0`, braced across every face at each level."""
-    levels = levels or max(3, round(h / 0.25))
-
-    def corner(i, z):
-        r = base + (top - base) * z / h
-        return fr.world(s + (-1 if i in (0, 3) else 1) * r,
-                        p + (-1 if i in (0, 1) else 1) * r, z0 + z)
-
-    for i in range(4):
-        add_beam(model, corner(i, 0), corner(i, h), w, color)
-    for k in range(1, levels + 1):
-        low, high = h * (k - 1) / levels, h * k / levels
-        for i in range(4):
-            j = (i + 1) % 4
-            add_beam(model, corner(i, high), corner(j, high), w * 0.8, color)
-            add_beam(model, corner(i, low), corner(j, high), w * 0.6, color)

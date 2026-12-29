@@ -1,6 +1,6 @@
 2026-12-25	base/misc_GUI/builder_cursor.dat/Builder	0591b8249e43
 2026-12-25	base/misc_GUI/builder_symbol.dat/Builder	0591b8249e43
-2026-12-28	base/misc_GUI/construction.dat/Construction	33e84b1559a1
+2026-12-29	base/misc_GUI/construction.dat/Construction	ee20f874531e
 2026-12-25	base/misc_GUI/extra_cursor.dat/BuilderScript	48ef7d6e0a69
 2026-12-25	base/misc_GUI/generaltools.dat/GeneralTools	93c2fed38a23
 2026-12-25	base/misc_GUI/marked.dat/Marked	6b4948973f82
@@ -314,8 +314,8 @@
 2026-12-29	cityhouses/com/com_06_48.dat/COM_06_48	da3e1a72ff43
 2026-12-29	cityhouses/com/com_06_49.dat/COM_06_49	3b05796396a4
 2026-12-29	cityhouses/com/com_06_50.dat/COM_06_50	32385ae3003e
-2026-12-29	cityhouses/com/com_06_52.dat/COM_06_52	c6ed27fbc3e5
-2026-12-29	cityhouses/com/com_06_53.dat/COM_06_53	276f724fc638
+2026-12-29	cityhouses/com/com_06_52.dat/COM_06_52	e7b6367bc579
+2026-12-29	cityhouses/com/com_06_53.dat/COM_06_53	fd4f0823db64
 2026-12-29	cityhouses/com/com_06_54.dat/COM_06_54	313dc40cadf1
 2026-12-29	cityhouses/com/com_06_55.dat/COM_06_55	9f778c1db553
 2026-12-29	cityhouses/com/com_06_56.dat/COM_06_56	d16a956fbd5e
@@ -366,7 +366,7 @@
 2026-12-29	cityhouses/com/com_11_29.dat/COM_11_29	eb12e12a87cf
 2026-12-29	cityhouses/com/com_11_33.dat/COM_11_33	81fece920eaa
 2026-12-29	cityhouses/com/com_11_41.dat/COM_11_41	ceccbeabff90
-2026-12-29	cityhouses/com/com_11_42.dat/COM_11_42	7d7cb28f8458
+2026-12-29	cityhouses/com/com_11_42.dat/COM_11_42	2399e1dd7893
 2026-12-29	cityhouses/com/com_11_45.dat/COM_11_45	a20a3f407094
 2026-12-29	cityhouses/com/com_11_46.dat/COM_11_46	2d3585699e06
 2026-12-28	cityhouses/com/com_11_48.dat/COM_11_48	a8da4395492b
@@ -375,7 +375,7 @@
 2026-12-28	cityhouses/com/com_11_53.dat/COM_11_53	566bd46b5faf
 2026-12-28	cityhouses/com/com_11_54.dat/COM_11_54	6cfe1fa503d0
 2026-12-28	cityhouses/com/com_11_55.dat/COM_11_55	ed10097cb178
-2026-12-29	cityhouses/com/com_11_57.dat/COM_11_57	310985ea23b1
+2026-12-29	cityhouses/com/com_11_57.dat/COM_11_57	47f0f46b8891
 2026-12-29	cityhouses/com/com_11_59.dat/COM_11_59	8bf76020527b
 2026-12-28	cityhouses/com/com_12_01.dat/COM_12_01	ac0c501e147d
 2026-12-29	cityhouses/com/com_20_02.dat/COM_20_02	d841f5b246c9
@@ -427,17 +427,17 @@
 2026-12-29	cityhouses/ind/ind_05_04.dat/IND_05_04	ac7b2c0f7c92
 2026-12-28	cityhouses/ind/ind_05_05.dat/IND_05_05	f0f217c08d0a
 2026-12-29	cityhouses/ind/ind_05_06.dat/IND_05_06	7dcde5765c17
-2026-12-29	cityhouses/ind/ind_05_07.dat/IND_05_07	7b2bbb6a47c7
+2026-12-29	cityhouses/ind/ind_05_07.dat/IND_05_07	d520321850b1
 2026-12-29	cityhouses/ind/ind_05_08.dat/IND_05_08	9ba858a7f7d5
 2026-12-29	cityhouses/ind/ind_05_09.dat/IND_05_09	f397a61c6dbe
 2026-12-28	cityhouses/ind/ind_05_10.dat/IND_05_10	3cf47c9a1b3b
 2026-12-29	cityhouses/ind/ind_05_11.dat/IND_05_11	2f27b7365435
 2026-12-29	cityhouses/ind/ind_05_12.dat/IND_05_12	88e746a8bc89
-2026-12-28	cityhouses/ind/ind_05_13.dat/IND_05_13	074b2b80e065
+2026-12-29	cityhouses/ind/ind_05_13.dat/IND_05_13	bc5d9c54e8b5
 2026-12-29	cityhouses/ind/ind_05_14.dat/IND_05_14	ec3649b65f2d
 2026-12-29	cityhouses/ind/ind_05_15.dat/IND_05_15	ea5639cb1516
 2026-12-29	cityhouses/ind/ind_05_16.dat/IND_05_16	f04cb4d3192d
-2026-12-29	cityhouses/ind/ind_05_17.dat/IND_05_17	de7f4d6e2f40
+2026-12-29	cityhouses/ind/ind_05_17.dat/IND_05_17	f5f05b80decc
 2026-12-28	cityhouses/ind/ind_05_18.dat/IND_05_18	a90a3b7a8b93
 2026-12-29	cityhouses/ind/ind_05_19.dat/IND_05_19	e5e4b5f21a75
 2026-12-29	cityhouses/ind/ind_05_20.dat/IND_05_20	da938db60297
@@ -461,7 +461,7 @@
 2026-12-28	cityhouses/ind/ind_06_08.dat/IND_06_08	85354e75e228
 2026-12-29	cityhouses/ind/ind_06_09.dat/IND_06_09	fcfd3bca00d5
 2026-12-28	cityhouses/ind/ind_06_10.dat/IND_06_10	0fcb0ecda98d
-2026-12-29	cityhouses/ind/ind_06_11.dat/IND_06_11	311cec9584ce
+2026-12-29	cityhouses/ind/ind_06_11.dat/IND_06_11	d9a4ccfa8fda
 2026-12-29	cityhouses/ind/ind_06_12.dat/IND_06_12	3b0e71ad7c35
 2026-12-29	cityhouses/ind/ind_06_13.dat/IND_06_13	2a146640b7c0
 2026-12-29	cityhouses/ind/ind_06_14.dat/IND_06_14	1058c70a478d
@@ -510,7 +510,7 @@
 2026-12-29	cityhouses/ind/ind_10_04.dat/IND_10_04	b92153ba656f
 2026-12-29	cityhouses/ind/ind_10_10.dat/IND_10_10	0d54084a7de4
 2026-12-29	cityhouses/ind/ind_10_12.dat/IND_10_12	0d579c1f182a
-2026-12-27	cityhouses/ind/ind_10_13.dat/IND_10_13	93ae855f640e
+2026-12-29	cityhouses/ind/ind_10_13.dat/IND_10_13	fa4e134938ad
 2026-12-29	cityhouses/ind/ind_10_16.dat/IND_10_16	45101f883f44
 2026-12-29	cityhouses/ind/ind_10_17.dat/IND_10_17	7c841c7cd3f4
 2026-12-29	cityhouses/ind/ind_10_18.dat/IND_10_18	35e356e27ec1
@@ -1184,7 +1184,7 @@
 2026-12-29	cityhouses/res/res_06_12.dat/RES_06_12	129456b7d4f5
 2026-12-29	cityhouses/res/res_06_13.dat/RES_06_13	43b6a19293a2
 2026-12-29	cityhouses/res/res_06_14.dat/RES_06_14	df3f552f927c
-2026-12-29	cityhouses/res/res_06_15.dat/RES_06_15	6d8d6899ec64
+2026-12-29	cityhouses/res/res_06_15.dat/RES_06_15	b321f9822fa7
 2026-12-29	cityhouses/res/res_06_16.dat/RES_06_16	d87215543808
 2026-12-29	cityhouses/res/res_06_17.dat/RES_06_17	0c0592deceaa
 2026-12-29	cityhouses/res/res_06_18.dat/RES_06_18	fb9d118085ac
@@ -1430,10 +1430,10 @@
 2026-12-29	factories/modern_fuel_station.dat/modern_fuel_station	58cda58fd991
 2026-12-28	factories/moebelfabrik.dat/Moebelfabrik	cb2ed8a805f1
 2026-12-28	factories/moebelhaus.dat/Moebelhaus	46be3ae16051
-2026-12-27	factories/oelbohrinsel.dat/Oelbohrinsel	118217219b6a
+2026-12-29	factories/oelbohrinsel.dat/Oelbohrinsel	21da66cf3e8a
 2026-12-27	factories/oelfeld.dat/Oelfeld	8544fbd5523b
 2026-12-28	factories/old_fish_cannery.dat/old_fish_cannery	721ef2610397
-2026-12-29	factories/open_coal_mine.dat/open_coal_mine	f0ae430c6e3b
+2026-12-29	factories/open_coal_mine.dat/open_coal_mine	f3e606ce73e9
 2026-12-28	factories/papierfabrik.dat/Papierfabrik	3bf518e168e7
 2026-12-27	factories/powerplants/geothermal_powerplant_kraftwerk.dat/Geothermal powerplant_kraftwerk	210b1d9adf89
 2026-12-28	factories/powerplants/oilkraftwerk.dat/oilkraftwerk	1ab19f0adb9e
@@ -1457,8 +1457,8 @@
 2026-12-29	factories/raffinerie.dat/Raffinerie	34b0366a9d49
 2026-12-28	factories/saegewerk.dat/Saegewerk	d93aee616610
 2026-12-28	factories/sand_quarry_dd.dat/sand_quarry_dd	6a99a2a2fb4f
-2026-12-28	factories/shaft_coal_mine.dat/shaft_coal_mine	abd18d5b7418
-2026-12-28	factories/shaft_coal_mine_small.dat/shaft_coal_mine_small	343afc6e0462
+2026-12-29	factories/shaft_coal_mine.dat/shaft_coal_mine	14018bf67051
+2026-12-29	factories/shaft_coal_mine_small.dat/shaft_coal_mine_small	8c8ca4f675f4
 2026-12-28	factories/sheep_farm.dat/sheep_farm	c3e6c6441fab
 2026-12-29	factories/shopping_mall.dat/shopping_mall	8bcd76bf51b8
 2026-12-29	factories/simutrans_fried_chicken.dat/Simutrans_Fried_Chicken	55f600cdacbe

@@ -15,12 +15,13 @@ from functools import partial
 import numpy as np
 
 from tools.threed.laid import masonry
+from tools.threed.lattice import band, lattice
 from tools.threed.plot import (
     APOTHEM, HEX_RING, PLOT, SQUARE_RING, edges, guard, shrunk)
 from tools.threed.props import lifted, shade
-from tools.threed.render import LIT, engine_z_per_step, unit
+from tools.threed.render import LIT, engine_z_per_step
 from tools.threed.solids import (
-    Frame, add_beam, add_block, add_face, add_frustum, add_post, limb)
+    Frame, add_block, add_face, add_frustum, add_post, limb)
 from tools.threed.special_colours import LAMP_YELLOW
 from tools.threed.textures import yard
 
@@ -146,23 +147,11 @@ def lamp(model, fr: Frame, s, p, z=0.0, h=0.17, *, a=(-1, 0)):
              LAMP, material=LIT)
 
 
-def lattice(model, a, b, w, colour, *, bar=0.012, pitch=0.08):
-    """Two chords and zigzag braces from `a` to `b`, `w` apart in the
-    level across them."""
-    a, b = np.asarray(a, float), np.asarray(b, float)
-    d = b - a
-    side = np.cross(d, (0.0, 0.0, 1.0))
-    if math.hypot(*side) < 1e-6:
-        side = np.array((1.0, 0.0, 0.0))
-    side = unit(side) * w / 2
-    for o in (side, -side):
-        add_beam(model, a + o, b + o, bar, colour)
-    n = max(2, round(math.hypot(*d) / pitch))
-    for k in range(n):
-        sign = 1 if k % 2 else -1
-        add_beam(model, a + d * k / n + sign * side,
-                 a + d * (k + 1) / n - sign * side, bar * 0.7,
-                 shade(colour, 0.85))
+def flat_lattice(model, a, b, w, colour, *, bar, pitch):
+    """Two chords and a zigzag between them from the world point `a` to `b`,
+    `w` apart, a panel about every `pitch`."""
+    lattice(model, *band(a, b, w), round(math.dist(a, b) / pitch), colour,
+            web="warren", w=bar, thin=0.7 * bar, inner=shade(colour, 0.85))
 
 
 def slewing_crane(model, fr: Frame, s, p, post, k, colour, tip, *,
@@ -194,6 +183,6 @@ def slewing_crane(model, fr: Frame, s, p, post, k, colour, tip, *,
                  z + (top[2] - z) * h)], 0.013 * k, dark)
     add_post(model, fr, top[0], p, 0.03 * k, top[2] - 0.02 * k,
              top[2] + 0.02 * k, colour)
-    lattice(model, fr.world(s - 0.12 * k, p, z), fr.world(*tip), 0.06 * k,
-            colour, bar=0.015 * k + 0.003, pitch=0.09 * k)
+    flat_lattice(model, fr.world(s - 0.12 * k, p, z), fr.world(*tip),
+                 0.06 * k, colour, bar=0.015 * k + 0.003, pitch=0.09 * k)
     limb(model, fr, [top, tip], 0.006, dark)

@@ -8,8 +8,9 @@ import math
 from factories.hex_farms.parts import (
     ACROSS, FR, HP, HS, PLOT, barn_door, panes)
 from tools.threed.building_kit import ground
-from tools.threed.factory_kit import lattice_tower, legs
+from tools.threed.factory_kit import legs
 from tools.threed.laid import blocks, bricks, shingles
+from tools.threed.lattice import lattice_tower
 from tools.threed.plot import fence, lathe, profiled
 from tools.threed.props import along, hedge, leafy, pitched, shrub, wheel
 from tools.threed.render import Model

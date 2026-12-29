@@ -416,7 +416,7 @@ palings = {at = [[-12, 27], [-8, 27]], ends = [[-12, -22], [-8, -22]], foot = 22
 walk = {at = [-10, -26], foot = 32, wide = 9, paint = "rail"}
 pipe = {kind = "piping", at = [-5, -5], ends = [[-5, -5, 23], [-8, -5, 23]], wide = 1.5, paint = "red"}
 pipe_over = {like = "pipe", at = [7, -7], foot = 17, ends = [[29, -7, 17], [30, 1, 1]], paint = "wood"}
-derrick = {kind = "mast", at = [23, -21], wide = 5, high = 26, apart = 6, braced = true, paint = "iron"}
+derrick = {kind = "mast", at = [23, -21], wide = 5, high = 26, apart = 6, paint = "iron"}
 crates = {kind = "block", at = [21, 15], wide = 5, deep = 18, high = 6, laid = "boards", paint = "crate"}
 slab = {at = [21, 15], wide = 6, deep = 20, foot = 7, paint = "slabs"}
 goods = {like = "crates", at = [21, 13], wide = 5.4, deep = 10, foot = 2, high = 4, paint = "wall"}

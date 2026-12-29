@@ -29,6 +29,7 @@ from . import way_surface as ws
 from . import way_topology as wt
 from .building_kit import AMBIENT
 from .frame import Frame
+from .lattice import braces
 from .render import (
     DULL, ELEV, LIT, PIXELS_PER_UNIT, SQUARE_VIEW, HexCamera, Model, cross,
     engine_z_per_step, face_shade, quad_normal, recast)
@@ -853,14 +854,13 @@ def tower(model, plan, fr: Frame, at, half_size, top, colour, *, pitch, web,
         posts = [[fr.world(*q, z) for z in zs]
                  for q in np.linspace(a, b, n + 1)]
         for c, d in zip(posts, posts[1:]):
-            lattice(model, c, d, web, half, thin, steel, "back")
+            truss(model, c, d, web, half, thin, steel, "back")
 
 
-def lattice(model, a, b, web: str, half, thin, colour, layer) -> None:
+def truss(model, a, b, web: str, half, thin, colour, layer) -> None:
     """A flat lattice between two chords given as their nodes: both, a post
-    at each pair of nodes and across each panel a diagonal, `thin`, in a
-    zigzag (`"warren"`) or two (`"x"`).  `layer` is that of all of it or a
-    list, a panel each."""
+    at each pair of nodes and across each panel the `braces` of its `web`,
+    `thin`.  `layer` is that of all of it or a list, a panel each."""
     panels = len(a) - 1
     layers = [layer] * panels if isinstance(layer, str) else layer
     for chord in (a, b):
@@ -868,16 +868,14 @@ def lattice(model, a, b, web: str, half, thin, colour, layer) -> None:
             beam(model, p, q, half, colour, lay)
     for p, q, lay in zip(a, b, [*layers, layers[-1]]):
         beam(model, p, q, half, colour, lay)
-    for k, lay in enumerate(layers):
-        for p, q, odd in ((a, b, 0), (b, a, 1)):
-            if web == "x" or k % 2 == odd:
-                beam(model, p[k], q[k + 1], thin, colour, lay)
+    for k, p, q in braces(a, b, web):
+        beam(model, p, q, thin, colour, layers[k])
 
 
 @dataclass(frozen=True)
 class Lattice:
     """A lattice girder along each side between the heights `bottom` and
-    `top`, a panel every `pitch` with the `web` of `lattice`.  Of its nodes
+    `top`, a panel every `pitch` with the `web` of `truss`.  Of its nodes
     from end to end those in the slice `full` have the whole height, and
     over the panel before and after them a bar leans from the chord at the
     deck to the other.  From side to side that other chord is `tied` by a
@@ -915,7 +913,7 @@ class Lattice:
         for p, q in across[:1] + across[-1:] if self.tied else ():
             beam(model, p, q, self.member, self.colour)
         if self.braced and across:
-            lattice(model, *zip(*across), "x", self.member, self.thin,
+            truss(model, *zip(*across), "x", self.member, self.thin,
                     self.colour, "front")
 
     def _girder(self, model, side, plan, near, far):
@@ -925,7 +923,7 @@ class Lattice:
         near, far = ([(*side.point(t), z) for t in ts] for z in (near, far))
         full = range(len(ts))[slice(*self.full)]
         if len(full) > 1:       # else the post is the next tile's
-            lattice(model, *(c[slice(*self.full)] for c in (near, far)),
+            truss(model, *(c[slice(*self.full)] for c in (near, far)),
                     self.web, self.member, self.thin, self.colour,
                     layers[full[0]:full[-1]])
         for foot, head in ((full[0] - 1, full[0]), (full[-1] + 1, full[-1])):
@@ -1043,7 +1041,7 @@ def lattice_strip(model, p0, p1, depth, panel, member, colour, layer):
     down = cross(cross(d, (0.0, 0.0, -1.0)), d)
     down = depth * down / math.hypot(*down)
     upper = [p0 + d * k / n for k in range(n + 1)]
-    lattice(model, [p + down for p in upper], upper, "warren", member,
+    truss(model, [p + down for p in upper], upper, "warren", member,
             0.75 * member, colour, layer)
 
 

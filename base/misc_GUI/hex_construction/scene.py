@@ -30,6 +30,7 @@ from tools.threed.bespoke import bake_atlas
 from tools.threed.building_kit import AMBIENT, CAMERA, preview
 from tools.threed.factory_kit import log
 from tools.threed.laid import boards, bricks, stones
+from tools.threed.lattice import girder, lattice, square
 from tools.threed.plot import PLOT, edges, paved, plate
 from tools.threed.props import (
     TYRE, along, chamfered, lifted, motorcar, pile, rect, ring_solid, shade,
@@ -148,33 +149,22 @@ def workman(model, fr, s, p, *, z=0.0, coat=BLUE, a=0.0):
     add_spheroid(model, f, 0.0, 0.0, z + 0.155, 0.022, HELMET)
 
 
-def lattice(model, fr: Frame, a, b, w, colour, *, step=None):
-    """An open girder of `w` square between two points of the frame, one
-    axis of it apart: a beam in each corner and braces on each side."""
-    a, b = np.array(a, float), np.array(b, float)
-    axis = int(np.argmax(np.abs(b - a)))
-    u, v = (np.eye(3)[k] * w / 2 for k in range(3) if k != axis)
-    corners = [-u - v, u - v, u + v, v - u]
-    length = abs((b - a)[axis])
-    n = max(2, round(length / (step or 1.1 * w)))
-    for i, c in enumerate(corners):
-        d = corners[(i + 1) % 4]
-        limb(model, fr, [a + c, b + c], 0.018, colour)
-        for k in range(n):
-            q0, q1 = (a + (b - a) * (k + j) / n for j in (0, 1))
-            if (k + i) % 2:
-                q0, q1 = q1, q0
-            limb(model, fr, [q0 + c, q1 + d], 0.013, shade(colour, 0.72))
+def girders(model, foot, head, w):
+    """A lattice between two rings of world points, `w` square."""
+    lattice(model, foot, head, round(math.dist(foot[0], head[0]) / (1.1 * w)),
+            STEEL, web="warren", w=0.018, thin=0.013,
+            inner=shade(STEEL, 0.72))
 
 
 def crane(model, fr: Frame, s, p, w, *, foot, jib_z, top, jib, back, drop, load):
     """A tower crane on `(s, p)`, its mast `w` square: its jib reaches `jib` along `p`, the short
     end `back` the other way, both with their sign; the `load`, a colour,
     hangs `drop` below the tip."""
-    lattice(model, fr, (s, p, foot), (s, p, jib_z), w, STEEL)
-    lattice(model, fr, (s, p, jib_z), (s, p, top), 0.04, STEEL)
-    lattice(model, fr, (s, p + back, jib_z + 0.03), (s, p + jib, jib_z + 0.03),
-            0.04, STEEL)
+    for z0, z1, wide in ((foot, jib_z, w), (jib_z, top, 0.04)):
+        girders(model, *(square(fr, s, p, wide / 2, z) for z in (z0, z1)),
+                wide)
+    girders(model, *girder(*(fr.world(s, p + q, jib_z + 0.03)
+                             for q in (back, jib)), 0.04), 0.04)
     for q in (0.96 * back, 0.98 * jib):
         limb(model, fr, [(s, p, top), (s, p + q, jib_z + 0.06)], 0.014, ROPE)
     tip, low = p + 0.98 * jib, jib_z - drop
