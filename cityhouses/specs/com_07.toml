@@ -186,11 +186,12 @@ parapet = {paint = "white"}
 
 [COM_07_05]
 ground = "cobbles"
-awning = {at = [-14, -2], foot = 9, rise = 5, wide = 29, deep = 5, paints = ["pink", "yellow"]}
+awning = {at = [-14, -2], foot = 9, rise = 4, wide = 29, deep = 5, paints = ["pink", "yellow"]}
 awning_right = {like = "awning", at = [15, -2], paints = ["yellow", "green"]}
 tree = {at = [[13, 13], [-18, 30]], high = 23, paint = "lime"}
 parasol_rose = {like = "parasol", at = [-14, 20], paint = "rose"}
 pool = {at = [24, 27], wide = 10, deep = 10}
+lamps = {at = [[2, 29.5], [4.5, 27]]}
 table = {at = [[0, 26], [-22, 14], [18, 19]], wide = 5, deep = 5, paint = "rust"}
 
 [COM_07_05.paints]
@@ -220,9 +221,12 @@ paint = "blue"
 at = [0, -18]
 wide = 58
 deep = 26
-high = 18
+high = 20
 windows = {faces = 4, wide = 6, high = 13, rim = "wine"}
-roof = {kind = "flat", eaves = 2}
+stripe = {low = 14, high = 19, paint = "black"}
+bulbs_rose = {front = [15], wide = 28, low = 15, high = 18, apart = 2, paint = ["pink", "lamp_white"]}
+bulbs_green = {like = "bulbs_rose", front = [44], paint = ["lamp_red", "lamp_green"]}
+roof = {kind = "flat", eaves = 1}
 
 [COM_07_06]
 like = "COM_07_22"

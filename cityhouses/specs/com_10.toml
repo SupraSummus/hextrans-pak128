@@ -99,14 +99,14 @@ thick = "stout"
 
 [COM_10_11]
 paints = {roof = [185, 185, 185], slate = [104, 122, 128], wall = "slabs"}
-annex = {at = [6, 23], wide = 8, deep = 18, high = 16, deck = "roof"}
+annex = {at = [1, 20], wide = 9, deep = 24, high = 14, deck = "roof", door = {front = 1, wide = 5, high = 12, paint = "glass", rim = "black", lit = 1}}
 
 [COM_10_11.house]
 at = [2, 1.5]
 wide = 60
 deep = 61
 high = 3
-roof = {kind = "hip", high = 60, eaves = 0, paint = "slate", trim = "black", laid = "glazing"}
+roof = {kind = "hip", high = 60, eaves = 0, paint = "slate", trim = "black", laid = "glazing", windows = {front = [[30, 24.5]], back = [[30, 24.5]], left = [[30.5, 24.5]], right = [[30.5, 24.5]], wide = 16, high = 8, lit = 1}}
 
 [COM_10_12]
 ground = "cobbles"

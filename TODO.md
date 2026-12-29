@@ -6,13 +6,12 @@ Open debt for the pak 3D-modelling work;
 ## Open
 
 **Some houses are still darker at night than pak128's.**
-About 70 have less than half the light of their originals,
-most of them a few lit pixels in all.
-The larger ones are the green lamps up the tower of `COM_01_60`,
-single courses of glass on the pyramid of `COM_10_11`,
-the street lamps and the garlands of `COM_07_05`
-and the sign of `COM_00_16`.
-Next move: rows of small lamps along an edge, for the first and the third.
+About 65 have less than half the light of their originals,
+a few lit pixels in all,
+such as the stair of `COM_01_60` with a string of green lamps
+or the shop windows under the awnings of `COM_07_05`.
+Next move: none for them all; light what one misses when its house is next
+worked on.
 
 **Some icons say less than pak128's.**
 Its subway stops show an `M` and whether they have one track or two;

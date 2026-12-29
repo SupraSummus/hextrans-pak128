@@ -705,7 +705,7 @@ ground = "cobbles"
 planter = {kind = "block", at = [31, -7], wide = 4, deep = 14, high = 3, paint = "lavender"}
 cypress = {at = [[31, -4], [31, -11]], foot = 3, high = 16}
 dish = {at = [-20, 18], foot = 32, wide = 6}
-sign = {side = "front", text = "RX", at = [0, 31.2], low = 20, wide = 14, high = 8, paint = "text"}
+sign = {side = "front", text = "RX", at = [0, 31.2], low = 20, wide = 14, high = 8, paint = "glass"}
 
 [COM_00_16.paints]
 wall = [230, 230, 230]
@@ -714,7 +714,7 @@ fascia = [225, 140, 90]
 deck = [122, 122, 122]
 roof = [198, 190, 192]
 red = [175, 5, 10]
-text = [70, 45, 40]
+glass = "grey"
 lavender = [130, 130, 245]
 mauve = [105, 100, 140]
 navy = [10, 10, 140]
@@ -726,7 +726,7 @@ at = [32.2, 2]
 low = 20
 wide = 14
 high = 8
-paint = "text"
+paint = "glass"
 
 [COM_00_16.house]
 at = [0, 1]
