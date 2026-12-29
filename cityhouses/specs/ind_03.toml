@@ -1,5 +1,5 @@
 [IND_03_01]
-paints = {brown = [85, 65, 55], pale_grey = [165, 160, 165], olive = [95, 110, 50]}
+paints = {brown = [68, 58, 38], pale_grey = [165, 160, 165], olive = [88, 100, 44]}
 lawn = {paint = "brown"}
 wall = {high = 2, paint = "pale_grey"}
 crop = {at = [0, 0], wide = 56, deep = 56, n = 8, paints = ["olive", "brown"]}

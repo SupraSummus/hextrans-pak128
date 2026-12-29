@@ -160,7 +160,7 @@ def church_03(model, fr):
         model, fr, paints=dict(
             wall=(104, 85, 63), joint=(80, 64, 46), pale=(120, 98, 72),
             reveal=(62, 51, 38), yard_wall=(150, 120, 84),
-            roof=(88, 80, 92), light=(140, 128, 118)),
+            roof=(88, 80, 92), light=(106, 95, 83)),
         chapel=MASONRY | dict(
             at=[1, 23.5], wide=16.5, deep=16, high=26.5,
             windows_west=WEST | dict(goods=["yellow", "red"]),
@@ -716,7 +716,7 @@ def justice(model, fr):
 
 def observatory(model, fr):
     """A white dome with its slit open on a round drum, in a garden."""
-    wall, white = (132, 114, 84), (222, 222, 230)
+    wall, white = (160, 145, 102), (246, 246, 248)
     paved(model, fr, COBBLE, laid=stones, zones=[
         (-0.58, 0.58, -0.58, 0.58, (92, 112, 46)),
         (0.0, PLOT, 0.44, 0.56, (128, 62, 52))])

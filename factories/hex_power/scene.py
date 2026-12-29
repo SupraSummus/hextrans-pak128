@@ -249,14 +249,14 @@ def old_powerplant():
 
 WASTE = plot_of((2, 2))
 BLOCKS = (142, 142, 142)
-FLUE = (146, 134, 98)
+FLUE = (108, 101, 75)
 
 
 def tipping_hall(model):
     """The hall the lorries tip in, its flat roof behind a railing."""
     fr = WASTE[0]
     s0, s1, p0, p1, z = -0.02, 1.02, -0.98, 1.15, 0.58
-    wall = (212, 202, 208)
+    wall = (166, 160, 169)
     flat_block(model, fr, s0, s1, p0, p1, z, render_coat(fr, wall, stain=0.2),
                wall_colour=(206, 192, 190), parapet=0.025)
     add_block(model, fr, s0 + 0.02, s1 - 0.02, p0 + 0.02, p1 - 0.02, z,

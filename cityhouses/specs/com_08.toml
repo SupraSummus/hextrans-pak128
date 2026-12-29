@@ -93,8 +93,8 @@ facing = "right"
 
 [COM_08_32.paints]
 wall = [130, 70, 35]
-green = [175, 145, 65]
-red = [130, 60, 50]
+green = [149, 121, 62]
+red = [87, 44, 26]
 roof = [170, 65, 72]
 
 [COM_08_33]
@@ -135,6 +135,7 @@ wall = [145, 145, 140]
 dark = [62, 66, 70]
 blue = [50, 70, 125]
 pane = [68, 84, 90]
+slab = [184, 185, 179]
 
 [COM_08_40.house]
 at = [0, -9]
@@ -143,7 +144,7 @@ deep = 45
 storeys = 9
 storey = 16
 plinth = 2
-deck = "wall"
+deck = "slab"
 stripe = {low = -2, high = 15, paint = "dark", floors = "ground"}
 ledge = {paint = "blue", high = 1, out = 0.5, floors = [1]}
 windows = {front = [7, 57], left = 3, wide = 11, low = 1, high = 14, paint = "pane", panes = 3, posts = "white", floors = "upper"}
@@ -161,7 +162,7 @@ storeys = 7
 storey = 16
 plinth = 2
 high = 122
-deck = "wall"
+deck = "slab"
 stripe = {low = -2, high = 15, paint = "dark", floors = "ground"}
 ledge = {paint = "blue", high = 1, out = 0.5, floors = [1]}
 balconies = {front = [9, 54], wide = 12, out = 1, high = 5, apart = 2, paint = "iron", floors = "upper"}

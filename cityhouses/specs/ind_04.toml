@@ -1,5 +1,5 @@
 [IND_04_01]
-paints = {brown = [85, 65, 55], olive = [105, 120, 50]}
+paints = {brown = [68, 58, 38], olive = [88, 100, 44], lime = [84, 93, 36]}
 lawn = {paint = "brown"}
 hedge = {high = 3, paint = "lime"}
 crop = {at = [0, 0], wide = 56, deep = 56, n = 8, paints = ["olive", "brown"]}

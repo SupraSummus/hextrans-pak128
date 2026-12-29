@@ -11,7 +11,7 @@ from tools.threed.textures import chequered, cloud, render_coat, sheeting
 
 from .shell import BACK, EXIT, LEFT, RIGHT, panel, side, vent, wall
 
-SHEET, BASE = (188, 175, 183), (172, 172, 172)
+SHEET, BASE = (188, 175, 183), (224, 224, 228)
 TRIM = (182, 192, 196)
 PURPLE = (82, 77, 114)
 FRAME, PANES = (44, 42, 38), (262, 268, 266)

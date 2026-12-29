@@ -116,16 +116,17 @@ def post_office(model, fr: Frame):
     boards."""
     forecourt(model, fr, (206, 200, 196))
     p0, p1, eave, ridge, low = -0.535, 0.59, 0.36, 0.615, 0.215
-    boards = sheeting(fr, BROWN, pitch=0.045, depth=0.3)
+    wood = (113, 71, 45)
+    boards = sheeting(fr, wood, pitch=0.045, depth=0.3)
     dark = (44, 40, 34)
     for s0, s1 in ((-0.6, -0.035), (0.035, 0.6)):
         mid = (s0 + s1) / 2
         add_block(model, fr, s0, s1, p0, p1, 0.0, low, (92, 96, 84))
-        add_block(model, fr, s0, s1, p0, p1, low, eave, BROWN,
+        add_block(model, fr, s0, s1, p0, p1, low, eave, wood,
                   side_shader=boards)
         for p in (p0, p1):
             add_face(model, [fr.world(s0, p, eave), fr.world(s1, p, eave),
-                             fr.world(mid, p, ridge)], BROWN,
+                             fr.world(mid, p, ridge)], wood,
                      outward=fr.world(mid, 0, eave), shader=boards)
         for side, wall in (("p", p0), ("back p", p1)):
             shopfront(model, fr, side, wall, s0, s1, low)
@@ -163,8 +164,8 @@ def shopfront(model, fr: Frame, side, wall, s0, s1, h):
 def old_roof(model, fr: Frame, s0, s1, p0, p1, z0, z1):
     """Boards of several ages from the eave at `s0` to the ridge at `s1`,
     dark gaps between them."""
-    ages = ((228, 236, 255), (184, 186, 196), (166, 156, 146), (206, 214, 238),
-            (150, 136, 122), (194, 200, 216))
+    ages = ((189, 196, 212), (153, 154, 163), (138, 129, 121), (171, 178, 198),
+            (124, 113, 101), (161, 166, 179))
     n = 11
     step = (p1 - p0) / n
     slope = [(s0, z0), (s1, z1)]

@@ -34,7 +34,7 @@ FACTORIES_DIR = Path(__file__).resolve().parent.parent
 RIG_DIMS = (3, 3)
 RIG = plot_of(RIG_DIMS)[0]
 
-STEEL = (152, 142, 142)     # the grey hull
+STEEL = (124, 114, 113)     # the grey hull
 RUST = (176, 118, 36)
 DARK = (56, 48, 50)
 GRATING = (92, 90, 112)

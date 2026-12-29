@@ -55,7 +55,7 @@ def container_crane(square=False):
     pitch = SMALL if square else SQRT3
     z = 0.07
     fr = turned_frame(QUAY, 90)
-    slab(model, fr, footprint(QUAY), z, (226, 224, 224), concrete(
+    slab(model, fr, footprint(QUAY), z, (159, 161, 156), concrete(
         fr, (179, 177, 180), 1.5 * pitch, (-RAIL, RAIL), RUST,
         joints=(-pitch / 2, pitch / 2)),
         plot=(1.5 * SMALL, SMALL / 2) if square else None)
@@ -266,8 +266,8 @@ def crane_span(square=False):
     for y, side in ((0, -1), (SPAN_DIMS[1] - 1, 1)):
         fr = along(middle, side * row, side * slip)
         slab(model, fr, [(x, y) for x in range(SPAN_DIMS[0])], DECK,
-             (214, 214, 214), concrete(
-                 fr, (164, 163, 163), 1.45 * pitch, [-side * rail],
+             (248, 248, 248), concrete(
+                 fr, (144, 144, 144), 1.45 * pitch, [-side * rail],
                  (84, 82, 84), along_axis="p"),
              plot=(TILE / 2, 1.5 * TILE) if square else None)
         quays.append(fr)
