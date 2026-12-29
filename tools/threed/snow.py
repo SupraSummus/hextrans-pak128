@@ -119,7 +119,8 @@ def bank(model: Model, fr, a, b, r) -> None:
     sizes = r * (0.7 + 0.6 * hash_noise01(k, k + n))
     for k, q in enumerate(sizes):
         s, p = (u + (v - u) * k / n for u, v in zip(a, b))
-        add_spheroid(model, fr, s, p, 0.0, float(q), SNOW, rise=0.7)
+        add_spheroid(model, fr, s, p, 0.0, float(q), SNOW, rise=0.7,
+                     dome=True)
 
 
 def sweep(model: Model, start: int) -> None:

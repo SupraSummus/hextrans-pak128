@@ -270,13 +270,13 @@ def pit(edge: str, season: int) -> Model:
     face([(low, -PIT_W, 0), (low, PIT_W, 0), (high, PIT_W, 0),
           (high, -PIT_W, 0)], (0, 0, -9), shader=ground_shader(floor,
                                                                grain=grain))
-    # The walls, each under a coping whose foot is down in the ground.
+    # The walls, each under a coping whose foot is down in the ramp.
     for k in (-1, 1):
         face([(low, k * inner, 0), (back, k * inner, 0),
               (back, k * inner, ramp(back))], (0, 9 * k, 0), **wall)
         rim = [(low, k * inner), (low, k * PIT_W), (high, k * PIT_W),
                (high, k * inner)]
-        add_solid(m, *([fr.world(s, p, ramp(s) + z) for s, p in rim]
+        add_solid(m, *([fr.world(s, p, max(0.0, ramp(s) + z)) for s, p in rim]
                        for z in (-0.02, 0.03)), coping)
     face([(back, -PIT_W, 0), (back, PIT_W, 0), (back, PIT_W, top),
           (back, -PIT_W, top)], (-9, 0, 0), **wall)

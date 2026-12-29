@@ -381,7 +381,7 @@ high = 6
 grid = {wide = 60, high = 4, paint = "board"}
 windows = {front = [12], back = [11], low = 3, high = 15, paint = "grey", rim = "black"}
 windows_ends = {faces = 1, low = 31, rim = "pink"}
-roof = {laid = "tiles", along = "deep", high = 46, eaves = 4}
+roof = {laid = "tiles", along = "deep", high = 46, eaves = 3}
 
 [RES_11_20]
 like = "RES_07_24"
