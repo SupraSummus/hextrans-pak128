@@ -675,8 +675,10 @@ like = "IND_05_25"
 paints = {drum = [170, 75, 75], stain = [100, 40, 45], cap = [150, 65, 65]}
 
 [IND_06_27]
-paints = {steel = [105, 120, 135], rust = [195, 175, 145], stain = [85, 78, 78]}
-beam = {at = [[0, -20], [0, 22]], wide = 45, foot = [6, 27, 45], high = 3, paint = "steel", thick = "stout"}
+paints = {steel = [105, 120, 135], rust = [195, 175, 145], stain = [95, 115, 165]}
+beam = {at = [[0, -20], [0, 22]], wide = 45, foot = [27, 45], high = 3, paint = "steel", thick = "stout"}
+kerb = {kind = "beam", at = [[0, -20], [0, 22]], wide = 45, foot = 3, high = 7, paint = "steel", thick = "stout"}
+kerb_side = {kind = "beam", at = [[-21, 1], [21, 1]], deep = 45, foot = 3, high = 7, paint = "steel", thick = "stout"}
 walk = {kind = "beam", at = [0, 25], wide = 45, foot = 47, paint = "rust", thick = "stout"}
 
 [IND_06_27.tank]
@@ -684,7 +686,7 @@ laid = "pool"
 kind = "body"
 at = [0, 1]
 wide = 45
-foot = 62
+foot = 59
 high = 9
 paint = "steel"
 deck = [70, 110, 130]
@@ -693,14 +695,14 @@ blotches = {paint = "stain", share = 0.25}
 
 [IND_06_27.post]
 at = [[-21, -20], [0, -20], [21, -20], [-21, 1], [21, 1], [-21, 22], [0, 22], [21, 22]]
-wide = 3
-high = 62
+wide = 4
+high = 59
 paint = "steel"
 
 [IND_06_27.beam_side]
 at = [[-21, 1], [21, 1]]
 deep = 45
-foot = [6, 27, 45]
+foot = [27, 45]
 high = 3
 paint = "steel"
 thick = "stout"

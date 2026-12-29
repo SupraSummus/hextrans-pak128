@@ -128,12 +128,13 @@ hoop = {kind = "turned", at = [8, -4], foot = 22, profile = [[34, 0], [34, 3]], 
 
 [COM_11_33.paints]
 wall = [150, 150, 165]
-yellow = [235, 220, 70]
-gold = [190, 175, 85]
+yellow = [225, 220, 45]
+gold = [185, 170, 75]
+brass = [205, 190, 95]
 brown = [110, 70, 50]
 ochre = [195, 155, 80]
 dark = [35, 55, 50]
-roof = [205, 205, 212]
+roof = [172, 172, 180]
 sky = [150, 175, 225]
 lantern = [240, 225, 120]
 
@@ -147,8 +148,8 @@ thick = "stout"
 [COM_11_33.domes]
 kind = "turned"
 at = [[18, 24], [-25, 22], [18, -22]]
-profile = [[19, 0], [18, 1], [18, 5], [19, 6], [16, 8], [14, 11], [7, 15], [0, 16]]
-paints = ["ochre", "dark", "ochre", "yellow", "sky", "sky", "lantern"]
+profile = [[18, 0], [17, 1], [17, 6], [19, 7], [14, 8], [13, 11], [7, 14], [0, 15]]
+paints = ["ochre", "brown", "ochre", "ochre", "sky", "sky", "lantern"]
 
 [COM_11_33.top]
 shape = [[-24, -8], [-18, -16], [18, -18], [30, -10], [29, 16], [22, 23], [-17, 22], [-23, 13]]
@@ -156,7 +157,7 @@ foot = 117
 high = 3
 paint = "roof"
 deck = "roof"
-laid = "smooth"
+laid = "gravel"
 
 [COM_11_33.house]
 at = [-3, 3]
@@ -166,7 +167,7 @@ foot = 14
 storeys = 8
 storey = 9.5
 deck = "ochre"
-stripe = {low = 3, high = 8, paint = "yellow"}
+stripe = {low = 3, high = 8, paint = "brass"}
 pilasters = {all = [2, 12], wide = 1, paint = "dark"}
 windows = {all = 4, wide = 1, low = 3, high = 8, paint = "gold"}
 
@@ -176,7 +177,7 @@ at = [14, -9]
 wide = 11
 deep = 18
 storeys = 5
-stripe = {high = 9}
+stripe = {low = 0, high = 9, paint = "yellow"}
 
 [COM_11_33.upper]
 at = [-1, -1]

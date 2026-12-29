@@ -86,13 +86,13 @@ Next move: panels and garlands under the sills,
 once a third house or a landmark needs them too.
 
 **Some houses are still far from their originals.**
-The awning of `COM_06_03` is chequered and its fence full of posters.
-The tower of `RES_02_22` and its three sisters has a lantern on its roof,
-and stairs lead up to the door of `COM_00_19`.
-Of `IND_06_27` only the tank is patched, and its shaded side is too light.
-Tried at the size of the model, the lantern and the stairs do not show,
-and `textures.chequered` breaks up on a sloping cloth.
-Next move: squares for a slope, counted along it and across.
+The stairs to the door of `COM_00_19` were tried and do not show.
+The shaded side of `IND_06_27` is nearly black there and grey in the model,
+its trusses are wide plates with round holes,
+and its walk sags along two sides.
+`RES_00_07` is drawn from a photo, in another perspective.
+The bust of `RES_02_33` is another head.
+Next move: a truss of plates among the words, for `IND_06_27`.
 
 **Some landmarks still paint their walls by hand.**
 `CHURCH_06`, `ST_PETER`, `rmax_mosque`, `Russian_Cathedral`,
