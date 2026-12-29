@@ -22,12 +22,13 @@ from .building_kit import APRON, apron, ground, wall_quad
 from .frame import PLOT
 from .laid import stones
 from .panes import pane
-from .props import along, pitched, rect, ring_solid, text_width, wheel
+from .props import along, pitched, ring_solid, text_width, wheel
 from .render import HEX_SUN_DIR, METAL, unit
 from .shaders import everywhere, pixel_noise, speckle_shader
 from .sights import arch_door
 from .solids import (
-    Frame, add_block, add_face, add_frustum, add_prism, add_solid, limb, ngon)
+    Frame, add_block, add_face, add_frustum, add_level, add_prism, add_solid,
+    limb, ngon, rect)
 from .special_colours import shade
 from .textures import flowers, lettering, mesh, render_coat, seams, yard
 
@@ -117,9 +118,7 @@ def bed_square(model, fr: Frame, colour=(108, 166, 50), **paint):
         for s0, s1, p0, p1 in beds])
     bloom = flowers(colour, *BLOOMS, share=0.07)
     for s0, s1, p0, p1 in beds:
-        add_face(model, [fr.world(s, p, 0.005) for s, p in
-                         rect(s0, s1, p0, p1)], colour,
-                 outward=fr.world(0, 0, -1), shader=bloom)
+        add_level(model, fr, rect(s0, s1, p0, p1), 0.005, colour, shader=bloom)
 
 
 # The walls, by the side of the frame they face, and their inward
@@ -385,13 +384,10 @@ def spire(model, fr: Frame, s, p, z, w, h, colour):
             side_shader=speckle_shader(colour))
 
 
-def slab(model, fr: Frame, rect, colour):
-    """Paving on `rect`, `(s0, s1, p0, p1)`, alone."""
-    s0, s1, p0, p1 = rect
-    add_face(model, [fr.world(s, p, 0.003) for s, p in
-                     ((s0, p0), (s1, p0), (s1, p1), (s0, p1))], colour,
-             outward=fr.world(0, 0, -1),
-             shader=yard(fr, colour, laid=stones))
+def slab(model, fr: Frame, bounds, colour):
+    """Paving on the `bounds`, `(s0, s1, p0, p1)`, alone."""
+    add_level(model, fr, rect(*bounds), 0.003, colour,
+              shader=yard(fr, colour, laid=stones))
 
 
 def ladder(model, fr: Frame, a, b, z0, z1, colour=(44, 58, 86), *, w=0.05):

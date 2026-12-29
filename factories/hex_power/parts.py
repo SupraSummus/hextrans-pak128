@@ -6,8 +6,8 @@ import math
 
 import numpy as np
 
-from tools.threed.props import plot_of, rect
-from tools.threed.solids import Frame, add_face
+from tools.threed.props import plot_of
+from tools.threed.solids import Frame, add_face, add_level, rect
 from tools.threed.special_colours import shade
 from tools.threed.textures import yard
 
@@ -22,8 +22,7 @@ def patch(model, fr: Frame, r, colour, shader=None):
     swept in winter."""
     shader = shader or yard(fr, colour, blotch=0.1)
     shader.winter = shader
-    add_face(model, [fr.world(s, p, 0.003) for s, p in rect(*r)], colour,
-             outward=fr.world(0, 0, -1), shader=shader)
+    add_level(model, fr, rect(*r), 0.003, colour, shader=shader)
 
 
 def rounded(s0, s1, p0, p1, r, n=4):

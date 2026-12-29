@@ -18,8 +18,8 @@ from tools.threed.sculpture import (
 from tools.threed.shaders import everywhere, pixel_noise, speckle_shader
 from tools.threed.snow import summer_only, sweep
 from tools.threed.solids import (
-    Frame, add_block, add_face, add_frustum, add_post, add_solid, add_spheroid,
-    limb, ngon)
+    Frame, add_block, add_face, add_frustum, add_level, add_post, add_solid,
+    add_spheroid, limb, ngon, rect)
 from tools.threed.special_colours import LAMP_YELLOW, WINDOW, shade
 from tools.threed.textures import (
     flowers, foliage, weathered, windows, yard)
@@ -41,9 +41,8 @@ def plinth(model, fr: Frame, top, **kw):
     add_post(model, fr, 0.0, 0.0, w, 0.0, h, rim,
              side_shader=weathered(BASALT, VEIN, size=0.09, share=0.55))
     w -= 0.045
-    add_face(model, [fr.world(s, p, h + 0.004) for s, p in
-                     ((-w, -w), (w, -w), (w, w), (-w, w))], top,
-             outward=fr.world(0, 0, 0), shader=yard(fr, top, **kw))
+    add_level(model, fr, rect(-w, w, -w, w), h + 0.004, top,
+              shader=yard(fr, top, **kw))
     return h
 
 
@@ -72,8 +71,7 @@ def wreath(model, fr: Frame, s, p, r0, r1, shader):
 
 def carpet(model, fr: Frame, corners, colour, *, z, **kw):
     """A flat field of the paving through convex plan `corners`."""
-    add_face(model, [fr.world(s, p, z) for s, p in corners], colour,
-             outward=fr.world(0, 0, -9), shader=yard(fr, colour, **kw))
+    add_level(model, fr, corners, z, colour, shader=yard(fr, colour, **kw))
 
 
 def blossom(model, f: Frame, s, p, z):
@@ -240,10 +238,8 @@ def boatman(model, fr):
     """A man on the shore, his boat on end beside him, before the sea."""
     shore, sea = (232, 216, 214), (24, 30, 104)
     z = plinth(model, fr, shore, zones=[(-0.32, 0.32, 0.03, 0.32, sea)])
-    add_face(model, [fr.world(s, p, z + 0.006) for s, p in
-                     ((-0.32, 0.03), (0.32, 0.03), (0.32, 0.32),
-                      (-0.32, 0.32))], sea, outward=fr.world(0, 0, 0),
-             shader=flowers(sea, (96, 170, 214), share=0.06))
+    add_level(model, fr, rect(-0.32, 0.32, 0.03, 0.32), z + 0.006, sea,
+              shader=flowers(sea, (96, 170, 214), share=0.06))
     figure(model, viewer(fr, -0.03, -0.15), z, 0.43, (290, 264, 270),
            (24, 20, 24), (214, 150, 126), broad=0.85, hair=(170, 96, 90))
     f, wood, inside = viewer(fr, 0.19, -0.025), (246, 186, 116), (112, 40, 22)
@@ -668,9 +664,8 @@ def server(model, fr):
     for s0, s1, p0, p1 in ((-0.22, 0.22, -PLOT, PLOT),
                            (-PLOT, -0.22, -0.22, 0.22),
                            (0.22, PLOT, -0.22, 0.22)):
-        add_face(model, [fr.world(s, p, 0.003) for s, p in
-                         ((s0, p0), (s1, p0), (s1, p1), (s0, p1))], COBBLE,
-                 outward=fr.world(0, 0, -1), shader=cobbled(fr))
+        add_level(model, fr, rect(s0, s1, p0, p1), 0.003, COBBLE,
+                  shader=cobbled(fr))
     for a, b in CORNERS:
         add_frustum(model, fr, 0.44 * a, 0.44 * b, 0.045, 0.055, 0.0, 0.07,
                     (150, 122, 72), n=8)

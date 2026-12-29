@@ -13,11 +13,11 @@ from tools.threed.laid import smooth
 from tools.threed.panes import SomeLit, pane
 from tools.threed.plot import cobbled, guard, lathe, on_wall, plate, wall_sign
 from tools.threed.props import (
-    along, bench, flag, lantern, motorcar, rect, turned_frame)
+    along, bench, flag, lantern, motorcar, turned_frame)
 from tools.threed.render import Model
 from tools.threed.shaders import everywhere
-from tools.threed.sights import picnic
-from tools.threed.solids import add_block, add_face, add_post, add_solid, limb
+from tools.threed.sights import dish, picnic
+from tools.threed.solids import add_block, add_post, add_solid, limb, rect
 from tools.threed.special_colours import LAMP_YELLOW, OWNER, WINDOW, shade
 from tools.threed.textures import cloud, yard
 from tools.threed.trees import MOUND, cypress, tree
@@ -165,27 +165,14 @@ def shaft(c, light):
     return shader
 
 
-def dish(model, s, p, z, r, turn, colour, *, tilt=0.35):
-    """A satellite dish on a stub, open towards `turn` degrees from `s`."""
+def satellite_dish(model, s, p, z, r, turn, colour):
+    """A dish on a stub, open towards `turn` degrees from `s`."""
     limb(model, FR, [(s, p, z), (s, p, z + 0.7 * r)], 0.04, (40, 40, 42))
-    f = along(FR, s, p, turn)
-    zc, n = z + 1.45 * r, 14
-    ca, sa = math.cos(tilt), math.sin(tilt)
-
-    def rim(d, k, back):
-        a = 2 * math.pi * k / n
-        q, v = d * math.cos(a), d * math.sin(a)
-        deep = -0.35 * r * (1 - (d / r) ** 2) - (0.02 if back else 0.0)
-        return f.world(deep * ca - v * sa, q, zc + deep * sa + v * ca)
-    for back in (False, True):
-        c = shade(colour, 0.7) if back else colour
-        eye = f.world(-3.0 if not back else 3.0, 0.0, zc - 1.0
-                      if not back else zc + 1.0)
-        for d0, d1 in ((0.0, r / 2), (r / 2, r)):
-            for k in range(n):
-                quad = [rim(d0, k, back), rim(d1, k, back),
-                        rim(d1, k + 1, back), rim(d0, k + 1, back)]
-                add_face(model, quad if d0 else quad[:3], c, outward=eye)
+    f, zc = along(FR, s, p, turn), z + 1.45 * r
+    tilt = 0.35
+    n = np.subtract(f.world(math.cos(tilt), 0.0, zc + math.sin(tilt)),
+                    f.world(0.0, 0.0, zc))
+    dish(model, f.world(0.0, 0.0, zc), n, r, 0.35 * r, colour)
     limb(model, f, [(0.0, 0.0, zc), (0.3 * r, 0.0, zc + 0.1 * r)], 0.03,
          (60, 60, 64))
 
@@ -388,7 +375,7 @@ def penthouse(model, z):
                                  (-0.5, 0.0, 0.15, 60, (236, 236, 236), 0.27),
                                  (-0.55, -0.35, 0.11, 160, (120, 120, 124),
                                   0.12)):
-        dish(model, s, p, low + dz - 0.07, r, turn, c)
+        satellite_dish(model, s, p, low + dz - 0.07, r, turn, c)
     for s in (0.35, -0.7):
         q = [FR.world(s + a, 0.05 + b, low + (0.05 + b - P0)
                       * (high - low) / (p1 - P0) + 0.012)
@@ -480,7 +467,7 @@ def office(floors, *, terraced=False) -> Model:
         lift(model, roof + 0.03, 0.6 if floors == 2 else 1.62)
         roof_sign(model, roof)
         skylights(model, roof)
-        dish(model, 0.81, -0.41, roof, 0.145, 40, (228, 228, 228))
+        satellite_dish(model, 0.81, -0.41, roof, 0.145, 40, (228, 228, 228))
     if floors == 2:
         flag(model, FR, -0.29, 1.45, 0.52, (OWNER[7],), w=0.12, fh=0.12,
              a=130)
@@ -488,5 +475,5 @@ def office(floors, *, terraced=False) -> Model:
     corner(model)
     slanting_flags(model)
     if not terraced:
-        dish(model, -0.5, -0.4, roof, 0.13, 200, (110, 110, 114))
+        satellite_dish(model, -0.5, -0.4, roof, 0.13, 200, (110, 110, 114))
     return model

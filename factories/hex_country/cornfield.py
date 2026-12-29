@@ -15,10 +15,10 @@ from tools.threed.building_kit import ground
 from tools.threed.outline import distance
 from tools.threed.plot import fence
 from tools.threed.props import (
-    along, old_pine, rect, ring_solid, tractor, turned_frame, wheel)
+    along, old_pine, ring_solid, tractor, turned_frame, wheel)
 from tools.threed.render import GLASS, Model
 from tools.threed.shaders import everywhere, pixel_noise, speckle_shader
-from tools.threed.solids import add_block, add_frustum, limb
+from tools.threed.solids import add_block, add_frustum, limb, rect
 from tools.threed.special_colours import shade
 from tools.threed.textures import cloud, lay
 

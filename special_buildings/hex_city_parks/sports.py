@@ -12,12 +12,12 @@ import numpy as np
 
 from tools.threed.building_kit import ground
 from tools.threed.plot import gateway, netting, on_wall, wall_sign
-from tools.threed.props import along, person, plot_of, rect
+from tools.threed.props import along, person, plot_of
 from tools.threed.render import Model
 from tools.threed.shaders import cell_noise
 from tools.threed.sights import parasol
 from tools.threed.solids import (
-    add_block, add_face, add_frustum, add_solid, limb)
+    add_block, add_face, add_frustum, add_solid, limb, rect)
 from tools.threed.special_colours import LAMP_WHITE, WINDOW
 from tools.threed.textures import stripes, thawed, yard
 from tools.threed.trees import MOUND, poplar, tree

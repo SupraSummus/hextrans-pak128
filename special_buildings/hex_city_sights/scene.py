@@ -31,15 +31,15 @@ from tools.threed.panes import SomeLit
 from tools.threed.plot import COBBLE, coach, on_wall
 from tools.threed.props import (
     along, fir, flat_block, hedge, lamp_tree, lantern, leafy, motorcar, person,
-    pitched, plot_of, rect, ring_solid, shrub, turned_frame, vaulted, wheels)
+    pitched, plot_of, ring_solid, shrub, turned_frame, vaulted, wheels)
 from tools.threed.render import GLASS, Model
 from tools.threed.shaders import speckle_shader
 from tools.threed.sights import (
     arch_door, colonnade, ring_crenels, steps)
 from tools.threed.sites import Site, main
 from tools.threed.solids import (
-    add_block, add_face, add_frustum, add_post, add_roof, add_solid,
-    add_spheroid, limb)
+    add_block, add_face, add_frustum, add_level, add_post, add_roof, add_solid,
+    add_spheroid, limb, rect)
 from tools.threed.special_colours import (
     LAMP_YELLOW, WINDOW, WINDOW_LILAC, shade)
 from tools.threed.square_diff import sides
@@ -609,9 +609,7 @@ def pavilion(model, fr, half_s, half_p, red, trim):
         (eave, (-half_s - 0.04, half_s + 0.04, -half_p - 0.035,
                 half_p + 0.035)),
         (deck, (-0.15, 0.15, -0.15, 0.15)))), red, tiles)
-    add_face(model, [fr.world(s, p, deck) for s, p in
-                     rect(-0.15, 0.15, -0.15, 0.15)], red,
-             outward=fr.world(0, 0, -1))
+    add_level(model, fr, rect(-0.15, 0.15, -0.15, 0.15), deck, red)
     for deg in (0, 90, 180, -90):
         f = along(along(fr, 0, 0, deg), half_p if deg % 180 else half_s, 0)
         for z in (0.04, 0.2):

@@ -6,10 +6,10 @@ from __future__ import annotations
 from tools.threed.building_kit import ground
 from tools.threed.laid import slabs, slates, slope
 from tools.threed.plot import box, on_wall, plate
-from tools.threed.props import along, plot_of, rect, vaulted
+from tools.threed.props import along, plot_of, vaulted
 from tools.threed.render import LIT, Model
 from tools.threed.solids import (
-    add_block, add_face, add_post, add_prism, limb, ngon)
+    add_block, add_face, add_post, add_prism, limb, ngon, rect)
 from tools.threed.special_colours import LAMP_YELLOW, WINDOW, shade
 from tools.threed.textures import sheeting, weathered, yard
 from tools.threed.trees import poplar

@@ -15,10 +15,10 @@ from tools.threed.laid import bricks
 from tools.threed.outline import distance
 from tools.threed.plot import gateway, on_wall, sashes
 from tools.threed.props import (
-    along, pitched, rect, ring_solid, shrub, tin_shed, turned_frame, wheel)
+    along, pitched, ring_solid, shrub, tin_shed, turned_frame, wheel)
 from tools.threed.render import GLASS, Model
 from tools.threed.shaders import everywhere, pixel_noise
-from tools.threed.solids import add_block, add_face, limb
+from tools.threed.solids import add_block, add_face, limb, rect
 from tools.threed.special_colours import WINDOW
 from tools.threed.textures import cloud, tin
 from tools.threed.trees import cypress, tree

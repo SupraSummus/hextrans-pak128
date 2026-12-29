@@ -6,7 +6,7 @@ import numpy as np
 
 from tools.threed.plot import on_wall, plate
 from tools.threed.shaders import everywhere
-from tools.threed.solids import Frame, add_block, add_face
+from tools.threed.solids import Frame, add_block, add_face, add_level, rect
 from tools.threed.textures import chequered, cloud, render_coat, sheeting
 
 from .shell import BACK, EXIT, LEFT, RIGHT, panel, side, vent, wall
@@ -81,9 +81,8 @@ def depot(model, fr: Frame):
             lights(model, f)
 
     # The roof: two wings that rise from the valley to the windows.
-    add_face(model, [fr.world(s, p, VALLEY + 0.004) for s, p in
-                     ((-0.05, -H), (0.05, -H), (0.05, H), (-0.05, H))],
-             (150, 144, 150), outward=fr.world(0, 0, 0), shader=chequer)
+    add_level(model, fr, rect(-0.05, 0.05, -H, H), VALLEY + 0.004,
+              (150, 144, 150), shader=chequer)
     for sign in (-1, 1):
         for dz, colour, shader in ((0.0, DARK, None),
                                    (0.02, PURPLE, painted(fr))):

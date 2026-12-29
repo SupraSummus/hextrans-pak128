@@ -24,13 +24,14 @@ from tools.threed.laid import boards, bricks, gravel
 from tools.threed.plot import (
     box, edges, gabled, gateway, lathe, on_wall, plate, wall_sign)
 from tools.threed.props import (
-    along, hedge, lying_tank, motorcar, rect, shrub, turned_frame)
+    along, hedge, lying_tank, motorcar, shrub, turned_frame)
 from tools.threed.render import LIT, Model
 from tools.threed.shaders import pixel_noise, speckle_shader
 from tools.threed.sites import Site, main
 from tools.threed.snow import bank, kept_clear, sweep
 from tools.threed.solids import (
-    add_block, add_face, add_frustum, add_prism, add_solid, add_spheroid, limb)
+    add_block, add_face, add_frustum, add_prism, add_solid, add_spheroid, limb,
+    rect)
 from tools.threed.special_colours import (
     LAMPS, LAMP_GREEN, LAMP_WHITE, LAMP_YELLOW, WINDOW)
 from tools.threed.square_diff import sides

@@ -12,7 +12,7 @@ from tools.threed.plot import PLOT, on_wall
 from tools.threed.render import LIT
 from tools.threed.shaders import cell_noise, everywhere
 from tools.threed.solids import (
-    Frame, add_block, add_face, add_frustum, add_solid, limb)
+    Frame, add_block, add_face, add_frustum, add_level, add_solid, limb, rect)
 from tools.threed.special_colours import WINDOW, shade
 from tools.threed.textures import render_coat, weathered, yard
 
@@ -99,20 +99,16 @@ def roof(model, fr: Frame, s0, s1, p0, p1, z):
     """Tan felt inside a dark red rim."""
     add_block(model, fr, s0 - 0.015, s1 + 0.015, p0 - 0.015, p1 + 0.015,
               z - 0.006, z + 0.004, EDGE)
-    add_face(model, [fr.world(s, p, z + 0.006) for s, p in
-                     ((s0, p0), (s1, p0), (s1, p1), (s0, p1))], TAN,
-             outward=fr.world(0, 0, 0),
-             shader=yard(fr, TAN, blotch=0.14, grain=0.1))
+    add_level(model, fr, rect(s0, s1, p0, p1), z + 0.006, TAN,
+              shader=yard(fr, TAN, blotch=0.14, grain=0.1))
 
 
 def basin(model, fr: Frame):
     """The dry dock: a wet floor inside a low wall."""
     w = 0.055
-    add_face(model, [fr.world(s, p, 0.004) for s, p in
-                     ((HALL[1], -PLOT), (DOCK, -PLOT), (DOCK, PLOT),
-                      (HALL[1], PLOT))], (58, 70, 78),
-             outward=fr.world(0, 0, -1),
-             shader=weathered((66, 78, 86), (38, 46, 54), size=0.07, share=0.6))
+    add_level(model, fr, rect(HALL[1], DOCK, -PLOT, PLOT), 0.004, (58, 70, 78),
+              shader=weathered((66, 78, 86), (38, 46, 54), size=0.07,
+                               share=0.6))
     for a in ((HALL[1], DOCK, -PLOT, -PLOT + w), (HALL[1], DOCK, PLOT - w, PLOT),
               (DOCK - w, DOCK, -PLOT + w, PLOT - w)):
         add_block(model, fr, *a, 0.0, 0.095, CURB,

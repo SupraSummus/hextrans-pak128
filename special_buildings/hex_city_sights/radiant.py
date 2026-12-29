@@ -12,12 +12,11 @@ from tools.threed.laid import concrete, gravel
 from tools.threed.panes import SomeLit
 from tools.threed.plot import box, palings, plate
 from tools.threed.props import (
-    along, fir, leafy, motorcar, person, rect, ring_solid, shrub, turned_frame)
+    along, fir, leafy, motorcar, person, ring_solid, shrub, turned_frame)
 from tools.threed.render import Model
 from tools.threed.shaders import everywhere
 from tools.threed.sights import picnic
-from tools.threed.solids import (
-    add_block, add_frustum, add_prism, ngon)
+from tools.threed.solids import add_block, add_frustum, add_prism, ngon, rect
 from tools.threed.special_colours import WINDOW
 from tools.threed.textures import curtain, weathered, windows, yard
 from tools.threed.trees import poplar

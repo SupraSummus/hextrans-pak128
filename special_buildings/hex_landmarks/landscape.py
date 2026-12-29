@@ -13,7 +13,7 @@ from tools.threed.props import along, fir, motorcar
 from tools.threed.laid import blocks, bricks, stones
 from tools.threed.panes import SomeLit
 from tools.threed.render import unit
-from tools.threed.sights import rock, steps
+from tools.threed.sights import dish, rock, steps
 from tools.threed.solids import (
     add_beam, add_block, add_face, add_frustum, add_post, add_roof, add_solid,
     limb)
@@ -513,26 +513,6 @@ def tall_lighthouse(model, fr):
     on_wall(model, along(f, 0.14, 0.15, 0), "s", 0.07, (0.0,), 0.09, 1.6,
             1.7, LAMP_WHITE, 0.0)
     railing(model, f, 0, 0, 0.235, 1.58, 0.12, (60, 54, 50), n=16)
-
-
-def dish(model, c, n, r, depth, colour, **kw):
-    """A bowl `r` wide about the world point `c`, open towards the unit
-    vector `n`, its inside painted by `kw` as by `add_face`."""
-    u = unit(np.cross((0.0, 0.0, 1.0), n))
-    v = np.cross(n, u)
-
-    def ring(k):
-        return [tuple(c + r * k * (math.cos(a) * u + math.sin(a) * v)
-                      + depth * (k * k - 1) * n)
-                for a in (math.tau * i / 20 for i in range(20))]
-    for k in range(5):
-        a, b = ring(max(k / 5, 1e-3)), ring((k + 1) / 5)
-        for i in range(20):
-            j = (i + 1) % 20
-            quad = [a[i], a[j], b[j], b[i]]
-            add_face(model, quad, colour, outward=tuple(c - 9 * n), **kw)
-            back = [tuple(np.array(q) - 0.02 * n) for q in quad]
-            add_face(model, back, shade(colour, 0.6), outward=tuple(c + 9 * n))
 
 
 def tv_tower_0(model, fr):

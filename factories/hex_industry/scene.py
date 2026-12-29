@@ -23,13 +23,13 @@ from tools.threed.factory_kit import SOOT, brick_stack, warning_lights
 from tools.threed.laid import bricks, fieldstone, gravel
 from tools.threed.plot import INWARD, gateway, lathe, on_wall, sashes
 from tools.threed.props import (
-    along, cowl, fir, pile, pitched, plot_of, rect, shrub, truck)
+    along, cowl, fir, pile, pitched, plot_of, shrub, truck)
 from tools.threed.render import METAL, Model
 from tools.threed.shaders import everywhere, speckle_shader
 from tools.threed.sites import Site, main
 from tools.threed.solids import (
     Frame, add_block, add_face, add_frustum, add_prism, add_solid,
-    add_spheroid, limb)
+    add_spheroid, limb, rect)
 from tools.threed.special_colours import LAMP_WHITE, WINDOW, shade
 from tools.threed.textures import (
     cloud, gravelled, seams, sheeting, streaked, weathered, yard)

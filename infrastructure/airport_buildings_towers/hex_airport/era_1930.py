@@ -4,9 +4,9 @@ from __future__ import annotations
 
 from tools.threed.laid import gravel, slates
 from tools.threed.plot import edges, on_wall
-from tools.threed.props import along, rect
+from tools.threed.props import along
 from tools.threed.solids import (
-    Frame, add_block, add_face, add_post, add_roof, limb)
+    Frame, add_block, add_face, add_post, add_roof, limb, rect)
 from tools.threed.textures import render_coat, sheeting, weathered
 
 from .parts import (

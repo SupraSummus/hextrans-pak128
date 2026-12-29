@@ -4,9 +4,10 @@ from __future__ import annotations
 
 from tools.threed.laid import slabs
 from tools.threed.plot import box, on_wall, paved, plate
-from tools.threed.props import along, rect, wheels
+from tools.threed.props import along, wheels
 from tools.threed.render import LIT
-from tools.threed.solids import Frame, add_block, add_face, add_frustum, limb
+from tools.threed.solids import (
+    Frame, add_block, add_frustum, add_level, limb, rect)
 from tools.threed.special_colours import (
     GREYS, LAMP_WHITE, LAMP_YELLOW, WINDOW, WINDOW_GREY, WINDOW_LILAC)
 from tools.threed.textures import yard
@@ -23,9 +24,8 @@ H = 0.615                       # half of a house that fills the plot
 
 def terrace(model, fr: Frame, q, z):
     """Paving on the plan rectangle `q`, `z` high."""
-    add_face(model, [fr.world(s, p, z) for s, p in rect(*q)], PAVING,
-             outward=fr.world(0, 0, z - 1),
-             shader=yard(fr, PAVING, laid=slabs, blotch=0.08))
+    add_level(model, fr, rect(*q), z, PAVING,
+              shader=yard(fr, PAVING, laid=slabs, blotch=0.08))
 
 
 def forecourt(model, fr: Frame, colour=PAVING, **kw):

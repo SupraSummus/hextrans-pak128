@@ -7,9 +7,10 @@ import numpy as np
 
 from tools.threed.factory_kit import warning_lights
 from tools.threed.plot import INWARD, box, lathe, plate
-from tools.threed.props import along, rect, wheels
+from tools.threed.props import along, wheels
 from tools.threed.shaders import everywhere
-from tools.threed.solids import add_block, add_face, add_frustum, add_solid
+from tools.threed.solids import (
+    add_block, add_face, add_frustum, add_solid, rect)
 from tools.threed.special_colours import WINDOW, shade
 from tools.threed.textures import cloud, curtain
 

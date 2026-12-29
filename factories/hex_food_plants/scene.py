@@ -22,11 +22,11 @@ from tools.threed.plot import (
     INWARD, box, gateway, guard, lathe, on_wall, plate, profiled, sashes,
     wall_sign)
 from tools.threed.props import (
-    along, part, rect, text_width, truck, turned_frame, walls_of)
+    along, part, text_width, truck, turned_frame, walls_of)
 from tools.threed.render import METAL, Model
 from tools.threed.sites import Site, main
 from tools.threed.solids import (
-    add_block, add_frustum, add_post, add_solid, limb)
+    add_block, add_frustum, add_post, add_solid, limb, rect)
 from tools.threed.special_colours import shade
 from tools.threed.square_diff import sides
 from tools.threed.textures import seams, yard

@@ -6,8 +6,8 @@ from functools import partial
 
 from tools.threed.drawn import area, band, drawn
 from tools.threed.plot import cobbled
-from tools.threed.props import rect
 from tools.threed.render import Model
+from tools.threed.solids import rect
 from tools.threed.special_colours import WINDOW_GREY
 from tools.threed.textures import yard
 from tools.threed.trees import cypress, thuja

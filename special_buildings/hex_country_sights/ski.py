@@ -11,10 +11,10 @@ from tools.threed.drawn import area, band, drawn
 from tools.threed.laid import boards, gravel
 from tools.threed.plot import fence, netting
 from tools.threed.props import (
-    along, fir, motorcar, person, pitched, rect, ring_solid, turned_frame)
+    along, fir, motorcar, person, pitched, ring_solid, turned_frame)
 from tools.threed.render import Model
 from tools.threed.snow import SNOW, kept_clear
-from tools.threed.solids import add_block, add_frustum, limb
+from tools.threed.solids import add_block, add_frustum, limb, rect
 from tools.threed.special_colours import WINDOW
 from tools.threed.textures import yard
 from tools.threed.trees import BROAD, boughs, tree

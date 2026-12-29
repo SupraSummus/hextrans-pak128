@@ -11,10 +11,11 @@ from tools.threed.laid import stones
 from tools.threed.lattice import lattice_tower
 from tools.threed.plot import (
     COBBLE, box, ladder, lathe, palings, plate, wall_sign)
-from tools.threed.props import along, rect, street_lamp, turned_frame
+from tools.threed.props import along, street_lamp, turned_frame
 from tools.threed.render import Model
 from tools.threed.solids import (
-    add_block, add_face, add_frustum, add_solid, add_spheroid, limb)
+    add_block, add_face, add_frustum, add_level, add_solid, add_spheroid, limb,
+    rect)
 from tools.threed.special_colours import shade
 from tools.threed.textures import sheeting, weathered, yard
 
@@ -311,11 +312,10 @@ def ethanol_plant():
     ground(model, PLOT, yard(
         FR, COBBLE, blotch=0.12, laid=stones, zones=(
             (-W - 0.05, W + 0.05, -W - 0.05, W + 0.05, KERB),)))
-    add_face(model, [FR.world(s, p, 0.004) for s, p in rect(-W, W, -W, W)],
-             FLOOR, outward=FR.world(0, 0, -1), shader=yard(
-                 FR, FLOOR, blotch=0.3, grain=0.08, discs=(
-                     (-0.5, 0.1, 1.1, (76, 74, 74)),
-                     (0.35, 0.3, 0.45, (76, 74, 74)))))
+    add_level(model, FR, rect(-W, W, -W, W), 0.004, FLOOR,
+              shader=yard(FR, FLOOR, blotch=0.3, grain=0.08, discs=(
+                  (-0.5, 0.1, 1.1, (76, 74, 74)),
+                  (0.35, 0.3, 0.45, (76, 74, 74)))))
     tanks(model)
     columns(model)
     corn_house(model)

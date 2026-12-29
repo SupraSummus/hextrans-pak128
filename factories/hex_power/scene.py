@@ -36,15 +36,15 @@ from tools.threed.lattice import lattice_tower
 from tools.threed.plot import (
     aerial, gabled, gateway, lathe, on_wall, pipe, sashes, wall_sign)
 from tools.threed.props import (
-    along, flat_block, lying_tank, plot_of, rect, ring_solid, street_lamp,
+    along, flat_block, lying_tank, plot_of, ring_solid, street_lamp,
     turned_frame, vaulted, walls_of)
 from tools.threed.render import (
     GLASS, LIT, METAL, HexCamera, Model, render, unit)
 from tools.threed.shaders import everywhere, speckle_shader
 from tools.threed.sites import Site, main
 from tools.threed.solids import (
-    add_beam, add_block, add_face, add_frustum, add_post, add_prism, add_solid,
-    add_spheroid, limb, ngon)
+    add_beam, add_block, add_face, add_frustum, add_level, add_post, add_prism,
+    add_solid, add_spheroid, limb, ngon, rect)
 from tools.threed.special_colours import LAMP_RED, LAMP_YELLOW, shade
 from tools.threed.square_diff import TILE, View
 from tools.threed.textures import (
@@ -87,9 +87,8 @@ def leaded(model, s0, s1, p0, p1, z, *, rim=0.07):
     add_block(model, FR, s0, s1, p0, p1, 0.0, z - 0.03, STUCCO,
               side_shader=render_coat(FR, STUCCO))
     # The leads lie on a level grid, deep enough under the coping to see.
-    add_face(model, [FR.world(s, p, z - 0.029) for s, p in
-                     rect(s0, s1, p0, p1)], LEAD, outward=FR.world(0, 0, -9),
-             shader=glazing(FR, LEAD, BARS, s=0.2, p=0.13, w=0.12))
+    add_level(model, FR, rect(s0, s1, p0, p1), z - 0.029, LEAD,
+              shader=glazing(FR, LEAD, BARS, s=0.2, p=0.13, w=0.12))
     for r in walls_of(s0, s1, p0, p1, rim):
         add_block(model, FR, *r, z - 0.03, z, TAR)
 
@@ -676,9 +675,8 @@ def solar_pond():
     add_prism(model, fr, rounded(0.0, 1.2, -end, 0.93, 0.05), 0.0, 0.02, bank,
               top_shader=speckle_shader(bank))
     brine = weathered((58, 128, 96), (72, 84, 124), size=0.1, share=0.7)
-    add_face(model, [fr.world(s, p, 0.021) for s, p in
-                     rect(0.13, 1.08, -end + 0.12, 0.8)], (58, 110, 100),
-             outward=fr.world(0, 0, -9), shader=brine)
+    add_level(model, fr, rect(0.13, 1.08, -end + 0.12, 0.8), 0.021,
+              (58, 110, 100), shader=brine)
     jetty(model)
 
     def shed(s0, s1, p0, p1, back, front, roof):
