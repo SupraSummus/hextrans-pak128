@@ -24,7 +24,7 @@ from tools.threed.sprite_kit import Body
 
 from . import named
 from .named import LAYER, places, spread
-from .parts import box, hull, text
+from .parts import box, hull, lamp, text
 
 PLANK = 1.5             # high
 WALL = 0.8              # thick, a bulwark
@@ -275,6 +275,15 @@ def row(kind, k):
     return out
 
 
+def lamps(k):
+    """At their `places`, one amidships in its paint, or a pair `apart`, red
+    to port and green to starboard."""
+    if "apart" not in k:
+        return [lamp(k["paint"], s, k.get("low", 0.5)) for s in places(k)]
+    return [lamp(paint, s, k.get("low", 0.5), p=k["apart"] / 2, only=way)
+            for s in places(k) for paint, way in (("red", 1), ("green", -1))]
+
+
 def boats(k):
     """Lifeboats, pointed at both ends, `long`, under a `cover`."""
     long, low = k.get("long", 8), k.get("low", 0)
@@ -458,7 +467,7 @@ class Facing(Body):
 # --- The ship ----------------------------------------------------------------
 
 STANDING = {name: partial(row, name) for name in ROWS} | {
-    "rail": rail, "boats": boats, "derricks": derricks}
+    "rail": rail, "lamps": lamps, "boats": boats, "derricks": derricks}
 KINDS = named.KINDS | STANDING | {
     "hull": planked, "house": house, "containers": containers, "heap": heap,
     "yards": yards, "sails": sails, "staysails": staysails,

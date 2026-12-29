@@ -28,7 +28,7 @@ from tools.threed.special_colours import lit
 
 from . import named
 from .named import LAYER
-from .parts import PIXEL, box, hull, text
+from .parts import PIXEL, box, hull, lamp, text
 
 FOOT = 3                # the belly over the runway
 ROUND = PIXEL[0] / PIXEL[2]     # what is as high as it is wide, in pixels
@@ -82,12 +82,13 @@ class Fuselage(named.Tank):
 
 def body(spec, k, cockpit=False):
     """A fuselage with what is on it; windows are `every` so far, and of
-    a `cockpit` there are some round its nose."""
+    a `cockpit` there are some round its nose, and a lamp at its tail."""
     own = Fuselage(k)
     out, layer = own.side(k["paint"], own.s0, own.s1, 0, 1, 0), LAYER
     if cockpit:
-        out += own.side("glass", own.s1 - 0.45 * own.nose,
-                        own.s1 - 0.3 * own.nose, .8, .96, 9 * LAYER)
+        out += [*own.side("glass", own.s1 - 0.45 * own.nose,
+                          own.s1 - 0.3 * own.nose, .8, .96, 9 * LAYER),
+                lamp("white", own.s0 + .4, own.axis(own.s0), -1)]
     for name, on in k.items():
         kind = name.split("_")[0]
         if kind not in ("stripe", "windows", "doors", "word"):
@@ -189,8 +190,8 @@ def wing(spec, k, lamps=False):
             out += letters(own, on, layer)
     if lamps:
         s, _, p, z = own.at(1)
-        out += [box(lamp, s - 1.5, s, 1, z - .5, z + .5, p=p, only=way)
-                for lamp, way in (("port", 1), ("starboard", -1))]
+        out += [lamp(paint, s, z, p=p + 1, only=way)
+                for paint, way in (("red", 1), ("green", -1))]
     return out
 
 
@@ -282,8 +283,7 @@ KINDS = {"body": partial(body, cockpit=True), "hump": body,
          "tanks": partial(pods, runs=False), "struts": struts,
          "wheels": wheels}
 PAINTS = {"exhaust": (52, 54, 58), "intake": (12, 12, 12),
-          "windows": "glass",
-          "port": "red", "starboard": "green"}
+          "windows": "glass"}
 
 
 def sunlight(paint, own, normal, sun):

@@ -21,6 +21,8 @@ A part is `[paint, back, front]`, with a dict of what it has besides:
                 "pipe" if as wide above too
 `plate`         it is so thick, or a pair, a wing or a fin from its root to
                 its tip, each `[s, chord, p, z]`, `s` that of its leading edge
+`light`         it is a lamp there, a pixel in every view, that shines
+                forwards, 1, or back, -1, or all round, 0
 `word`          it is a word on the flank `p` from the middle, not a hull
 
 in pixels of pak128's side view, where the numbers can be read off.
@@ -66,6 +68,10 @@ def vessel(paint, s, long, wide, z0, z1, kind="ball", **more):
 def text(paint, word, s, z, p, **more):
     """The `word` along both sides, its middle at `s`, its foot at `z`."""
     return box(paint, s, s, 0, z, z, word=word, p=p, **more)
+
+
+def lamp(paint, s, z, way=0, **more):
+    return box(f"{paint} lamp", s, s, 0, z, z, light=way, **more)
 
 
 def axles(s, d, p, paints=("tyre", "hub"), tread=1, **hub):
@@ -200,6 +206,9 @@ def put(m: Body, parts) -> None:
             back, front = rings[0], rings[-1]
             if word:
                 m.write(word, *back[0], paint)
+                continue
+            if isinstance(part[-1], dict) and "light" in part[-1]:
+                m.lamp(back[0], part[-1]["light"], paint)
                 continue
             if len(rings) > 2:
                 for low, high in zip(rings, rings[1:]):
