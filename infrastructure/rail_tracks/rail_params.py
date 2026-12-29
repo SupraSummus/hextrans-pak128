@@ -14,8 +14,7 @@ pak128 convention).
 The bed (colour, width, density) and the tie and rail colours differ
 from tier to tier and are the required fields; rail gauge, tie length,
 tie cadence and the z-stack are the same in every tier and sit in the
-dataclass defaults.  Every value is sampled from the tier's pak128
-cells 1.5 / 1.6 by `measure_tier.py`, never tuned by eye.
+dataclass defaults.
 
 Perpendicular distances are in world units, 1 unit = 1 entry-edge
 length = 1 square-tile side = 1 hex-edge length
@@ -67,9 +66,7 @@ class RailParams:
     rail_colors: tuple[RGB, RGB]
     # The stones of the bed, or a bed of one colour.
     grain: ws.Grain | None = None
-    # Family constants, the same in every tier.  `measure_tier.py`
-    # finds the half-gauge at 0.0474 and ties 0.19 long in every tier;
-    # re-run it after a pak128 refresh rather than tweak them by eye.
+    # Family constants, the same in every tier.
     tie_half_w: float = 0.09
     # On concrete there are no ties, only a pair of plates under each
     # rail that reach so far to its either side.
@@ -118,9 +115,8 @@ class RailParams:
 
 # --- Per-tier instances -----------------------------------------------------
 
-# Every value is `measure_tier.py` output for the tier's pak128 cells
-# (`python3 -m infrastructure.rail_tracks.measure_tier rail_080_tracks`),
-# colours as model colours (observed / top-face shade).
+# Colours are those of the paint: what pak128 shows, over the light on a
+# level face.
 
 # The colours of the darkest and lightest stones over the median of the
 # bed, set so that the bed and one averaged over a few pixels vary as much
