@@ -194,9 +194,9 @@ where the tree breaks one, that is debt.
 | ground tile | `landscape/grounds/texture_lightmap/` | `hex_synth.py` |
 | track | `infrastructure/rail_tracks/hex_rail_tracks/`, `rail_params.py` | `way_topology.py`, `way_bake.py` |
 | road, canal, river | `infrastructure/roads/hex_roads/`, `road_params.py`, `devdocs/hex-road-style.md` | `way_surface.py`, `way_bake.py`, `way_preview.py` |
-| elevated road or track | `infrastructure/road_elevated/hex_road_elevated/` | `viaduct.py`, `stonework.py` |
-| bridge | `infrastructure/rail_bridges/hex_rail_bridges/`, `infrastructure/road_bridges/hex_road_bridges/` | `bridge.py`, `viaduct.py` |
-| tunnel | `infrastructure/rail_tunnels/hex_rail_tunnels/`, `infrastructure/tunnel_params.py` | `stonework.py`, `viaduct.py` |
+| elevated road or track | `infrastructure/road_elevated/hex_road_elevated/` | `viaduct.py`, `piers.py`, `girders.py`, `parapets.py`, `stonework.py` |
+| bridge | `infrastructure/rail_bridges/hex_rail_bridges/`, `infrastructure/road_bridges/hex_road_bridges/` | `bridge.py`, `viaduct.py`, `piers.py`, `girders.py` |
+| tunnel | `infrastructure/rail_tunnels/hex_rail_tunnels/`, `infrastructure/tunnel_params.py` | `stonework.py`, `viaduct.py`, `parapets.py` |
 | way object, power line | `infrastructure/catenary_all/hex_catenary/`, `infrastructure/powerlines/hex_powerlines/` (176 px cells) | `wires.py`, `way_bake.py`, `way_topology.py` |
 | sign, signal | `infrastructure/road_signs/hex_road_signs/`, `infrastructure/rail_signals/hex_rail_signals/` | `signs.py`, `building_kit.bake_keyed` |
 | crossing | `infrastructure/road_rail_crossings/hex_crossings/`, `infrastructure/road_water_crossings/hex_drawbridges/` | `crossing.py` |
