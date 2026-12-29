@@ -74,7 +74,7 @@ from .old_sheets import REPO
 from .render import Model, SquareCamera, face_shade, render
 from .sites import Site, models
 from .snow import snowed
-from .square_stitch import canvas, has_key, has_winter, keyed
+from .square_stitch import canvas, has_key, has_winter, is_sign, keyed
 from .way_topology import StraightPath
 
 GRASS = (90, 130, 60, 255)
@@ -98,8 +98,10 @@ class View(NamedTuple):
     season: int = 0
 
     def has_winter(self) -> bool:
-        return has_key(self.path, self.key + "[1]") if self.key \
-            else has_winter(self.path, self.layout)
+        if not self.key:
+            return has_winter(self.path, self.layout)
+        # The second index of a sign or signal is its state.
+        return not is_sign(self.path) and has_key(self.path, self.key + "[1]")
 
     def under_snow(self) -> "View":
         if not self.key:
