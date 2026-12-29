@@ -7,14 +7,13 @@ from = -14
 to = 24
 wide = 9
 lift = 4.2
-paints = {side = [174, 87, 0], roof = [128, 64, 0], sill = [12, 12, 12], sky = "blue 3", glass = "glass_blue"}
+paints = {body = [174, 87, 0], roof = [128, 64, 0], sill = [12, 12, 12], sky = "blue 3", glass = "glass_blue"}
 hangers = {at = [-6, 17], low = 13}
 
 [PMNV-TC-1_Turbo_Car.body]
 low = 0
 high = 13
 arch = 0.7
-paint = "side"
 roof = "roof"
 eaves = 11
 nose = [2, 0.94, 0.9]
@@ -33,7 +32,7 @@ lamps = {low = 2, apart = 6, front = "white", back = "red"}
 like = "PMNV-TC-1_Turbo_Car"
 from = -18
 to = 20
-paints = {side = [8, 114, 24], roof = [6, 90, 18]}
+paints = {body = [8, 114, 24], roof = [6, 90, 18]}
 hangers.at = [-13, 10]
 
 [PMNV-TC-2_Turbo_Set.body]
@@ -69,7 +68,7 @@ like = "PMNV-TC-1_Turbo_Car"
 from = -17
 to = 28
 lift = 6.2
-paints = {side = "blue 6", roof = "blue 6"}
+paints = {body = "blue 6", roof = "blue 6"}
 hangers.at = [-9, 20]
 
 [PMNV_TC-7_Astro_Trolley.body]
@@ -153,13 +152,12 @@ wide = 11
 from = -27
 to = 9
 lift = 4.6
-paints = {side = [250, 250, 250], roof = [228, 228, 228], sky = "blue 4", navy = "blue 1", pale = "blue 6", gold = [255, 255, 83], red = [170, 0, 0], post = [30, 30, 30]}
+paints = {body = [250, 250, 250], roof = [228, 228, 228], sky = "blue 4", navy = "blue 1", pale = "blue 6", gold = [255, 255, 83], red = [170, 0, 0], post = [30, 30, 30]}
 hangers = {at = [-10], low = 14}
 
 [PMNV_TC-44-Hydrogen_Car.body]
 low = 0
 high = 13.6
-paint = "side"
 roof = "roof"
 stripe_post = {high = 1}
 stripe_pale_low = {low = 1, high = 2, paint = "glass_dark"}

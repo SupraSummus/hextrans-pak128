@@ -74,15 +74,15 @@ globes = {at = [7, 23], long = 16, wide = 13, low = 4, high = 14.6, paint = "bal
 like = "Goods_trailer_0"
 wide = 11
 shift = -9
-paints = {floor = [128, 128, 128], red = "blue 2", iron = "blue 2", stake = [12, 12, 12]}
+paints = {floor = [128, 128, 128], red = "blue 2", iron = "blue 2", stakes = [12, 12, 12]}
 box = {high = 4.6, paint = "floor", roof = false, stripe = false, screen = false, screen_gap = false}
-stakes = {kind = "posts", at = [3.5, 27.5], apart = 11, low = 4, high = 9.6, paint = "stake"}
+stakes = {kind = "posts", at = [3.5, 27.5], apart = 11, low = 4, high = 9.6}
 load = {kind = "logs", of = "holz", from = -2, to = 33, wide = 10, across = 3, rows = 2, low = 4.6}
 load_boards = {kind = "stack", of = "bretter", from = 5, to = 25, wide = 10, low = 4.6, high = 10.6}
 
 [PMNV_Steel_Trailer_0]
 like = "PMNV_Plank_Trailer_0"
-paints = {stake = [10, 10, 10], log = [206, 180, 172], log_end = [160, 128, 118]}
+paints = {stakes = [10, 10, 10], log = [206, 180, 172], log_end = [160, 128, 118]}
 stakes = {high = 7.6}
 load = {of = "stahl", from = -1, to = 32, across = 4}
 
@@ -109,17 +109,17 @@ tank = {ribs = {at = [-12]}, vents = {at = [-7.5, 14.5]}}
 wide = 12
 from = -23
 to = 19
-paints = {rail = "blue 5", floor = [136, 128, 120], dark = "blue 2", blue = [44, 86, 170], cream = [222, 196, 158], crimson = [157, 17, 33], hub = [60, 60, 60]}
+paints = {rails = "blue 5", floor = [136, 128, 120], dark = "blue 2", blue = [44, 86, 170], cream = [222, 196, 158], crimson = [157, 17, 33], hub = [60, 60, 60]}
 wheels = {at = [-4.5, 1.5]}
 bar = {to = 25, wide = 2, low = 3, high = 4, paint = "floor"}
 arches = {from = -8, to = 5, wide = 11, low = 3.6, high = 5, paint = "dark"}
-deck = {low = 2.6, high = 3.6, paint = "rail", hood = {paint = "floor", share = 0.8}}
-stands = {kind = "posts", at = [-14.5, 10.5], apart = 11, thick = 2, low = 3, high = 11, paint = "rail"}
-deck_high = {kind = "beam", apart = 11, low = 11, high = 12, paint = "rail"}
+deck = {low = 2.6, high = 3.6, paint = "rails", hood = {paint = "floor", share = 0.8}}
+stands = {kind = "posts", at = [-14.5, 10.5], apart = 11, thick = 2, low = 3, high = 11, paint = "rails"}
+deck_high = {kind = "beam", apart = 11, low = 11, high = 12, paint = "rails"}
 tracks = {kind = "beam", apart = 8.6, thick = 1.4, low = 10.6, high = 12, paint = "floor"}
-end = {from = 18, low = 11, high = 12, paint = "rail"}
-end_back = {to = -22, low = 11, high = 12, paint = "rail"}
-rails = {kind = "posts", n = 6, from = -17, to = 13, apart = 11, low = 12, high = 13.6, paint = "rail"}
+end = {from = 18, low = 11, high = 12, paint = "rails"}
+end_back = {to = -22, low = 11, high = 12, paint = "rails"}
+rails = {kind = "posts", n = 6, from = -17, to = 13, apart = 11, low = 12, high = 13.6}
 load = {kind = "cars", at = [-13, 8.5], long = 20, low = 3.6, paint = ["blue", "crimson"]}
 load_high = {kind = "cars", at = [-12, 9.5], long = 20, low = 12, paint = ["cream", "blue"]}
 
@@ -149,24 +149,24 @@ guards = false
 wide = 10
 from = -23
 to = 23
-paints = {floor = [72, 72, 72], olive = [72, 69, 0], stake = "blue 3", hub = [150, 150, 150]}
+paints = {floor = [72, 72, 72], olive = [72, 69, 0], stakes = "blue 3", hub = [150, 150, 150]}
 wheels = {at = [-14.5, -9.5, 16.5], high = 4.4}
 frame = {to = 21, wide = 8, low = 2, high = 5, paint = "olive", lamps = {low = 2, apart = 8, back = "red"}}
 bar = {from = 21, to = 26, wide = 2, low = 2, high = 3, paint = "floor"}
-box = {low = 4.6, high = 5.6, paint = "floor", hood = {at = [-15.5, 1.5, 16.5], wide = 1, paint = "stake"}}
-arches = {from = -17, to = -7, low = 3.4, high = 4.8, paint = "stake"}
-stakes = {kind = "posts", at = [-16.5, -14.5, 0.5, 2.5, 15.5, 17.5], apart = 11, low = 4, high = 11.4, paint = "stake"}
+box = {low = 4.6, high = 5.6, paint = "floor", hood = {at = [-15.5, 1.5, 16.5], wide = 1, paint = "stakes"}}
+arches = {from = -17, to = -7, low = 3.4, high = 4.8, paint = "stakes"}
+stakes = {kind = "posts", at = [-16.5, -14.5, 0.5, 2.5, 15.5, 17.5], apart = 11, low = 4, high = 11.4}
 load = {kind = "logs", from = -24, to = 24, wide = 9.6, across = 4, rows = 3, low = 5.6}
 
 [Wood_Trailer_0]
 wide = 12
 from = -11
 to = 22
-paints = {floor = [172, 162, 152], board = "blue 3", stake = "blue 1", iron = [110, 110, 110], log = [196, 146, 74], log_end = [220, 176, 100], hub = [128, 128, 128]}
+paints = {floor = [172, 162, 152], board = "blue 3", stakes = "blue 1", iron = [110, 110, 110], log = [196, 146, 74], log_end = [220, 176, 100], hub = [128, 128, 128]}
 wheels = {at = [-6.5, -0.5, 17], high = 4.4}
 frame = {wide = 9, low = 2, high = 4.4, paint = "iron", lamps = {low = 3, apart = 8, back = "red"}}
 box = {low = 4.4, high = 5.4, paint = "board", hood = {paint = "floor", share = 0.9}}
-stakes = {kind = "posts", n = 6, from = -10.5, to = 21.5, apart = 11, low = 4.4, high = 10.4, paint = "stake"}
+stakes = {kind = "posts", n = 6, from = -10.5, to = 21.5, apart = 11, low = 4.4, high = 10.4}
 load_boards = {kind = "stack", of = "bretter", from = -8, to = 12, wide = 10, low = 5.4, high = 13}
 load = {kind = "logs", of = "holz", from = -12, to = 23, wide = 10, across = 4, rows = 2, low = 5.4}
 
@@ -351,10 +351,10 @@ load_cotton = {from = -22.5, ribs = {n = 10, from = -19.5}, hood = {n = 10, from
 [PMNV_Mack_Steel_Trailer_L]
 like = "PMNV_Mack_Concrete_Trailer_O"
 from = -23
-paints = {stake = "blue 3", log = [206, 176, 166], log_end = [160, 128, 118]}
+paints = {stakes = "blue 3", log = [206, 176, 166], log_end = [160, 128, 118]}
 wheels.at = [-13.5, -7.5, -1.5]
 flaps.at = [-21.5]
-stakes = {kind = "posts", at = [-15.5, 28.5], apart = 11.4, thick = 3, low = 5, high = 7.6, paint = "stake"}
+stakes = {kind = "posts", at = [-15.5, 28.5], apart = 11.4, thick = 3, low = 5, high = 7.6}
 load = {kind = "logs", from = -22, wide = 10, across = 4, rows = 2, low = 5, paint = "log", cut = "log_end"}
 
 [PMNV_Mack_Steel_Trailer_S]

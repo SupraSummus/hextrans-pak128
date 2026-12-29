@@ -52,7 +52,7 @@ shaft.from = 20
 
 [Horse_Carriage_3]
 wide = 9.4
-paints = {side = [54, 94, 45], roof = [80, 80, 77], pane = [18, 20, 18], post = [34, 52, 32], sill = [18, 20, 17], hub = [36, 62, 28], bumper = [74, 74, 74]}
+paints = {body = [54, 94, 45], roof = [80, 80, 77], glass = [18, 20, 18], post = [34, 52, 32], sill = [18, 20, 17], hub = [36, 62, 28], bumper = [74, 74, 74]}
 wear = 0.04
 wheels = {at = [8.6, 16.6], high = 5.6}
 coupling = {from = 2, to = 24, wide = 2, low = 3.4, high = 4.6, paint = "sill"}
@@ -62,19 +62,18 @@ from = 3
 to = 23
 low = 3
 high = 12.8
-paint = "side"
 roof = "roof"
 stripe_sill = {high = 4}
 stripe_band = {paint = "post", low = 7, high = 11}
-windows = {n = 5, from = 3.6, to = 22.4, wide = 2.9, low = 7, high = 11, paint = "pane"}
-screen = {ends = "tail", wide = 8.4, low = 7, high = 11, paint = "pane"}
-screen_front = {ends = "nose", wide = 7, low = 4, high = 11, paint = "pane"}
-screen_door = {ends = "nose", wide = 2, low = 4, high = 11, paint = "side"}
+windows = {n = 5, from = 3.6, to = 22.4, wide = 2.9, low = 7, high = 11}
+screen = {ends = "tail", wide = 8.4, low = 7, high = 11}
+screen_front = {ends = "nose", wide = 7, low = 4, high = 11}
+screen_door = {ends = "nose", wide = 2, low = 4, high = 11, paint = "body"}
 screen_bumper = {ends = "tail", wide = 8, high = 4}
 
 [Horse_Mail_Carriage_3]
 like = "Horse_Carriage_3"
-paints = {side = [57, 99, 49], line = [150, 158, 146], pane = [30, 56, 28]}
+paints = {body = [57, 99, 49], line = [150, 158, 146], glass = [30, 56, 28]}
 
 [Horse_Mail_Carriage_3.body]
 stripe_band = false
