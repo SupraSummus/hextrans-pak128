@@ -7,11 +7,11 @@ import numpy as np
 from infrastructure.road_stops.hex_terminals.bus import dotted
 from tools.threed.plot import PLOT, on_wall
 from tools.threed.render import Material
-from tools.threed.shaders import cell_noise, everywhere
+from tools.threed.shaders import everywhere
 from tools.threed.solids import (
     Frame, add_block, add_face, add_post, add_prism, add_solid, limb, ngon)
 from tools.threed.special_colours import LAMP_BLUE, OWNER
-from tools.threed.textures import render_coat, seams
+from tools.threed.textures import render_coat, seams, sheeting
 from tools.threed.through_stop import Reach, bays
 
 from .parts import (
@@ -213,12 +213,8 @@ def cover(model, fr: Frame, eaves=(96, 40, 14)):
 
 def hut(model, fr: Frame):
     wood, dark = (166, 92, 10), (116, 50, 6)
-
-    def boards(wx, wy, sx, sy, wz):
-        k = 0.82 + 0.3 * cell_noise(fr.local(wx, wy)[1] / 0.024, wx * 0)
-        return everywhere(np.array(wood, float) * k[:, None])
     add_block(model, fr, S0, S0 + 0.025, P0, P1, Z, TOP, wood,
-              side_shader=boards)
+              side_shader=sheeting(fr, wood, pitch=0.048))
     for p in (P0 + 0.012, P1 - 0.012):
         for s in (S0 + 0.02, S1 - 0.025):
             add_block(model, fr, s - 0.02, s + 0.025, p - 0.012, p + 0.012, Z,

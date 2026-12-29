@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import numpy as np
 
+from tools.threed.laid import boards
 from tools.threed.plot import box, on_wall, plate
 from tools.threed.props import (
     bench, container, forklift, lean_to, lifted)
@@ -14,7 +15,7 @@ from tools.threed.textures import seams, sheeting, weathered
 from tools.threed.through_stop import Reach
 
 from .parts import (
-    BLACK, MAROON, STONE, Z, boards, lamp, platforms, signpost, turned)
+    BLACK, MAROON, STONE, Z, lamp, platforms, signpost, turned)
 
 # --- FreightTrainStop ---------------------------------------------------------
 
@@ -110,7 +111,7 @@ def bunker(model, fr: Frame):
         k = 14 + 60 * (cell_noise(s / 0.017, p / 0.017) > 0.86)
         return everywhere(np.repeat(k[:, None], 3, 1).astype(float))
     add_block(model, fr, s0, s1, p0, p1, Z, h, PLANK, top_shader=heap,
-              side_shader=boards(Frame(fr.v), PLANK, pitch=0.3))
+              side_shader=boards(fr, PLANK))
     for k in range(6):
         p = p0 + (p1 - p0) * k / 5
         limb(model, fr, [(s1 + 0.004, p, Z), (s1 + 0.004, p, h)], 0.02, IRON)

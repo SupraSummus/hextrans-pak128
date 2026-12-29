@@ -190,6 +190,19 @@ def boards(fr: Frame, colour):
     return shader
 
 
+def planks(fr: Frame, colour):
+    """The boards of a floor along `s`, weathered."""
+    base = np.array(colour, float)
+
+    def shader(wx, wy, sx, sy, wz):
+        s, p = fr.local(wx, wy)
+        t = p / 0.077
+        k = 0.84 + 0.2 * cloud(s / 2, p, 0.2) + 0.08 * cell_noise(t, s / 0.1) \
+            - 0.09 * (t % 1.0 < 0.4)
+        return everywhere(base * k[:, None])
+    return shader
+
+
 def slabs(s, p):
     """Square ones, four and a half pixels wide, with thin joints."""
     k = 1.03 + 0.1 * cloud(s, p, 8 * PX)

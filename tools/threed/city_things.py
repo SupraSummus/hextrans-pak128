@@ -17,7 +17,7 @@ from .props import (
     along, bench as seat, forklift, hoist, lying_tank, person, ring_solid,
     steel_tank, truck)
 from .render import METAL, SUN_DIR
-from .shaders import everywhere, pixel_noise, plaster, speckle_shader
+from .shaders import everywhere, pixel_noise, speckle_shader
 from .sculpture import both, sculpt, stone_goddess
 from .snow import summer_only
 from .solids import (
@@ -261,7 +261,7 @@ def balloon(model, fr: Frame, at, z, *, high, wide, paints):
                      paints[i % 2], outward=middle)
     w = 0.13 * r
     add_post(model, f, 0.0, 0.0, w, z, z + 0.09 * high, (142, 92, 58),
-             side_shader=plaster((142, 92, 58)))
+             side_shader=speckle_shader((142, 92, 58)))
     for u in (-w, w):
         for v in (-w, w):
             limb(model, f, [(u, v, z + 0.08 * high),
@@ -532,7 +532,7 @@ def basin(model, fr: Frame, at, z, *, wide, high, paint, water):
     """A round settling basin, open, a smaller one in its middle."""
     r = wide / 2
     add_frustum(model, fr, *at, r, r, z, z + high, paint, n=20,
-                material=METAL, top_shader=plaster(paint))
+                material=METAL, top_shader=speckle_shader(paint))
     for q, up, c in ((0.74, 0.002, shade(water, 0.45)), (0.7, 0.003, water),
                      (0.32, 0.004, shade(water, 0.3)),
                      (0.24, 0.02, shade(paint, 0.6))):
