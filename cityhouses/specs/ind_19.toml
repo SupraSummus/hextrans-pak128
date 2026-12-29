@@ -1,4 +1,5 @@
 [IND_19_11]
+lit = 0.3
 ground = "asphalt"
 bush = {at = [18, 19], high = 15, paint = "hedge"}
 frame = {kind = "post", at = [[-5, 15], [4, 15]], high = 22, paint = "iron", thick = "stout"}
@@ -67,6 +68,7 @@ roof = {high = 13, trim = "wine"}
 chimney = {at = [[2, 0], [17, 0]], high = 21, paint = "brick"}
 
 [IND_19_16]
+lit = 0.3
 ground = "asphalt"
 car = {at = "right", paint = [90, 130, 180]}
 flue = {at = [30, -18], foot = 36, high = 46, wide = 2, paint = "blue"}
@@ -150,6 +152,7 @@ windows = {front = 2, right = 1, low = 30, high = 40, paint = "dark"}
 roof = {along = "deep", high = 13, paint = "slate"}
 
 [IND_19_19]
+lit = 0.3
 ground = "asphalt"
 gate = {kind = "panel", at = [19, 31], wide = 9, high = 14, paint = "moss", thick = "stout"}
 gallery = {kind = "slab", at = [10, 9], wide = 6, deep = 37, foot = 17, paint = "rail"}

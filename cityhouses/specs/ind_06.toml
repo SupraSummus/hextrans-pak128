@@ -92,6 +92,7 @@ door = {right = [8], left = [28], paint = "pale_grey", wide = 9, high = 13}
 roof = {along = "deep", high = 9, eaves = 0, laid = "sheets"}
 stones = {paint = "joint", wide = 9, high = 4}
 [IND_06_04]
+lit = 0.3
 ground = "asphalt"
 panel = {at = [-1, 0], deep = 10, foot = 2, high = 4, paint = "teal", thick = "thin"}
 panel_navy = {at = [-1, 0], deep = 6, foot = 6, high = 3, paint = "navy"}
@@ -491,6 +492,7 @@ paint = "teal"
 roof = 0.12
 
 [IND_06_14]
+lit = 0.3
 ground = "grass"
 wall = {high = 11, laid = "bricks", paint = "fence", gate = ["right", -20]}
 lamps = {at = [[29, 2], [29, -14], [-6, 29]], high = 14}
@@ -641,6 +643,7 @@ stain = {by = 0.5}
 
 [IND_06_18]
 like = "IND_06_15"
+lit = 0.3
 beam_back = false
 block = {at = [[-19, 26], [-10, 26]], wide = 8, high = 9, laid = "boards", paint = "autumn"}
 slab = {at = [-14, 26], wide = 17.5, deep = 8.5, foot = 4, paint = "black"}
@@ -874,6 +877,7 @@ high = 38
 paint = [200, 70, 30]
 
 [IND_06_36]
+lit = 0.3
 ground = "cobbles"
 annex = {at = "front left", wide = 18, high = 15, deck = "turf"}
 wall = {sides = ["front", "right"], high = 14, gate = ["front", -8], paint = "wall"}
@@ -932,6 +936,7 @@ paints = {front = [170, 45, 25], burnt_front = [135, 60, 30]}
 
 [IND_06_45]
 like = "IND_05_29"
+lit = 0.1
 house = {storeys = 6, high = 101, deck = "rail"}
 dish = {at = [[-20, -18], [-18, 8], [6, -14]], wide = 5, on = "house"}
 aerial = {at = [-26, -20], high = 20, on = "house"}
@@ -939,10 +944,12 @@ flue = {at = [[-18, -5], [-5, -16]], high = 3, cowl = false}
 
 [IND_06_46]
 like = "IND_06_45"
+lit = 0
 paints = {wall = [135, 135, 65], mortar = [85, 85, 45]}
 
 [IND_06_47]
 like = "IND_06_45"
+lit = 0
 paints = {wall = [135, 60, 60], mortar = [85, 45, 45]}
 
 [IND_06_53]
@@ -997,7 +1004,6 @@ windows.low = 8
 windows.high = 15
 windows.rim = "soot"
 windows.floors = "upper"
-windows.lit = 0.4
 windows.reveal = "black"
 door_gate = {front = 1, wide = 15, high = 16, paint = "stone", rim = "frame"}
 door = {right = [8], wide = 7, high = 15, paint = "frame"}
@@ -1019,13 +1025,14 @@ wide = 15
 deep = 23
 high = 38
 brick = {paint = "burnt"}
-windows = {right = [20], wide = 7, low = 6, high = 15, rim = "soot", lit = 0.4, reveal = "black"}
+windows = {right = [20], wide = 7, low = 6, high = 15, rim = "soot", reveal = "black"}
 
 [IND_06_54]
 like = "IND_06_53"
 paints = {burnt = [180, 55, 35]}
 
 [IND_06_55]
+lit = 0.3
 ground = "cobbles"
 yard = {at = [16, 16], wide = 32, deep = 33}
 hut = {at = [23, 26], wide = 7, deep = 8, high = 15, brick = {paint = "dark", share = 0.3}, windows = {all = 1, low = 6, high = 12, rim = "slabs", reveal = "black"}}
@@ -1086,6 +1093,7 @@ door = false
 
 [IND_06_56]
 like = "IND_05_29"
+lit = 1
 barrier = false
 annex = false
 paints = {wall = [10, 70, 70], mortar = [10, 50, 50], rail = [35, 85, 85]}
@@ -1109,6 +1117,7 @@ ends = [[-31, 32], [0, 31], [31, 32], [32, 31]]
 
 [IND_06_57]
 like = "IND_06_55"
+lit = 0
 paints = {wall = [215, 142, 70], dark = [140, 88, 45]}
 
 [IND_06_59]

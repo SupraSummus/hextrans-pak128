@@ -27,6 +27,7 @@ high = 0
 roof = {along = "deep", high = 16, eaves = 0}
 
 [RES_00_02]
+lit = 0.3
 ground = "grass"
 panel = {at = [-1, 31], wide = 63, high = 3, paint = "green", thick = "stout"}
 panel_sides = {at = [[-32, 0], [31, 0]], deep = 60.5, high = 3, paint = "green", thick = "stout"}
@@ -130,6 +131,7 @@ roof = {high = 24, trim = "beam"}
 timber = {apart = 6, rows = 9, paint = "beam", brace = 3}
 
 [RES_00_06]
+lit = 0.3
 ground = "grass"
 block = {at = [[-17, 10.5], [12, -19.5]], wide = 4, foot = 25, high = 7, paint = "brown"}
 panel = {at = "front right", deep = 31, high = 5, paint = "moss", thick = "stout"}
@@ -215,6 +217,7 @@ roof = {along = "wide", high = 19, slopes = {front = "brick"}}
 windows_attic = {right = 1, wide = 2.5, low = 19, high = 22, paint = "black"}
 
 [RES_00_08]
+lit = 0.3
 block = {at = [8, -2], wide = 4, foot = 18, high = 18, paint = "slate"}
 beam = {at = [9, 0], wide = 3, foot = 35, paint = "black", deep = 3}
 shrub = {at = [20.5, 29.5], wide = 11.5, deep = 5, high = 7, paint = "beech"}
@@ -246,6 +249,7 @@ cypress = {at = ["front left", "back right", [21, 22], [-20, -22]], high = 44}
 tree = {at = [[-20.5, 28], [28, -20.5]], high = 23, paint = "lime"}
 
 [RES_00_12]
+lit = 0.3
 ground = "cobbles"
 path = {wide = 58, deep = 58, paint = "roof"}
 lawn = {at = [16, 16], wide = 30, deep = 26}
@@ -814,6 +818,7 @@ windows_french.wide = 3
 windows_french.low = 1
 windows_french.high = 12
 windows_french.paint = "black"
+windows_french.lit = 0.3
 door = {faces = 1, paint = "brown"}
 pilasters.faces = [14, 26]
 pilasters.right = [13, 26, 39, 51]

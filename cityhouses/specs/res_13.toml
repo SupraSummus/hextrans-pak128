@@ -1,4 +1,5 @@
 [RES_13_12]
+lit = 1
 annex = {at = [30, -17], wide = 4, deep = 30, high = 4, deck = "wall"}
 step = {at = [-6, 1], wide = 32, deep = 5, high = 4, paint = "pale_grey"}
 block = {at = "left", wide = 6, deep = 4, high = 7, paint = "pale_grey"}

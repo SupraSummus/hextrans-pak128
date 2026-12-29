@@ -29,6 +29,7 @@ turned_gallery = {at = [-11, 9]}
 crop = {at = [-24.5, 18]}
 
 [IND_08_31]
+lit = 0.6
 ground = "cobbles"
 lift_truck = {at = [7, 12], facing = "right"}
 flue = {kind = "turned", at = [23, 13], foot = 38, profile = [[6, 0], [4.5, 15], [3, 44], [0, 46]], paint = "silver"}
@@ -95,6 +96,7 @@ brick = {paint = "dark", share = 0.3}
 parapet = {paint = "black"}
 
 [IND_08_36]
+lit = 0
 ground = "cobbles"
 flue = {at = [-30, -8], foot = 72, wide = 1, high = 14, paint = "wood"}
 lorry = {at = [[-26, 17], [-14, 19]], long = 29, cab = "green", load = "green"}

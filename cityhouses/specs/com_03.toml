@@ -1,4 +1,5 @@
 [COM_03_21]
+lit = 0.1
 ground = "cobbles"
 awning = {kind = "slab", at = [14, 25], wide = 27, deep = 9, foot = 16, paint = "awning", thick = "stout"}
 posts = {kind = "post", at = [[2, 29], [14, 29], [27, 29]], high = 16, paint = "timber"}
@@ -20,7 +21,7 @@ storeys = 3
 storey = 11
 plinth = 8
 timber = {paint = "timber", low = 18, apart = 6, rows = 11, brace = 3}
-windows = {faces = [5, 10, 20, 25], sides = 3, wide = 3, low = 3, high = 8, lit = 0.3}
+windows = {faces = [5, 10, 20, 25], sides = 3, wide = 3, low = 3, high = 8}
 stripe = {low = -8, high = 10, paint = "stone", floors = "ground"}
 roof = {along = "deep", high = 22, eaves = 2, laid = "tiles"}
 
@@ -32,7 +33,7 @@ storeys = 4
 storey = 11.5
 plinth = 6
 timber = {paint = "timber", low = 17, apart = 6, rows = 11, brace = 3}
-windows = {faces = [5, 10, 18, 23], sides = 3, wide = 3, low = 3, high = 8, lit = 0.3}
+windows = {faces = [5, 10, 18, 23], sides = 3, wide = 3, low = 3, high = 8}
 stripe = {low = -6, high = 11, paint = "stone", floors = "ground"}
 shop = {sides = ["front"], high = 14, paint = "iron"}
 roof = {along = "deep", high = 26, eaves = 2, laid = "tiles"}

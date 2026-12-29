@@ -1,4 +1,5 @@
 [COM_07_01]
+lit = 1
 ground = "cobbles"
 slab = {at = [1.5, 1.5], wide = 6, deep = 44, foot = 16, paint = "tan"}
 post = {at = [23, -25], high = 20, paint = "pale_lilac", thick = "stout"}
@@ -30,7 +31,7 @@ wide = 20
 deep = 44
 high = 15
 windows = {right = [10], left = [34], faces = 1, wide = 12, low = 6, high = 14, rim = "slabs", reveal = "black"}
-door = {right = [30, 35], left = [8, 14], paint = "glass", wide = 4, high = 14, rim = "slabs"}
+door = {right = [30, 35], left = [8, 14], paint = "glass", wide = 4, high = 14, rim = "slabs", lit = true}
 roof = {laid = "shingles", along = "deep", high = 14}
 
 [COM_07_02]
@@ -138,6 +139,7 @@ vents = {at = [[-3, 2], [0, 4]], wide = 3, high = 5, paint = "white"}
 cut = {"front right" = 5}
 
 [COM_07_04]
+lit = 0
 ground = "cobbles"
 pump = {kind = "block", at = [3, 29], wide = 4, high = 13, paint = "red"}
 pole = {kind = "post", at = "back right", wide = 3, high = 26}
@@ -247,6 +249,7 @@ windows_sign = false
 door = false
 
 [COM_07_09]
+lit = 0.3
 vent = {at = [-5, -18], wide = 11, high = 3, on = "house"}
 ground = "cobbles"
 tower = {like = "house", at = [5, 7], wide = 14, deep = 10, windows = {all = 1, faces = 2}}
@@ -274,7 +277,6 @@ windows.all = 5
 windows.high = 14
 windows.rim = "frame"
 windows.paint = "grey"
-windows.lit = 0.3
 windows.reveal = "brown"
 parapet = {paint = "wall"}
 
@@ -527,7 +529,6 @@ cap = {at = [25.5, -24.5], wide = 12, deep = 15, on = "tower", high = 5, deck = 
 [COM_07_18.paints]
 wall = [230, 220, 180]
 floor = [155, 155, 150]
-pane = [88, 104, 114]
 red = [200, 30, 15]
 blue = [80, 130, 210]
 yellow = [230, 190, 20]
@@ -579,11 +580,12 @@ at = [25.5, -24.5]
 wide = 11
 deep = 14
 high = 66
-paint = "pane"
+paint = "glass"
 grid = {wide = 6, high = 8, paint = "black"}
 
 
 [COM_07_19]
+lit = 0.3
 ground = "cobbles"
 path = {at = [0, 24], deep = 10, paint = "mud"}
 gate = {kind = "block", at = [0, 13], wide = 10, deep = 4, high = 16, paint = "frame"}
@@ -676,7 +678,7 @@ storey = 14
 plinth = 4
 paint = "tan"
 windows = {all = 4, wide = 5, low = 2, high = 10, rim = "slabs", floors = "upper"}
-door = {faces = 2, wide = 9, high = 9, paint = "teal"}
+door = {faces = 2, wide = 9, high = 9, paint = "teal", lit = true}
 windows_ground = {sides = 2, wide = 6, low = 0, high = 9, floors = "ground"}
 roof = {high = 12, paint = "tiles"}
 

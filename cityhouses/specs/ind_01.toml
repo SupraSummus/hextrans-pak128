@@ -76,6 +76,7 @@ roof = {along = "deep", high = 9, laid = "sheets"}
 brick = {paint = "olive", share = 0.3}
 
 [IND_01_06]
+lit = 0
 ground = "grass"
 path = {at = [22, 14], wide = 18, deep = 18}
 crate = {kind = "block", at = [28, -22], wide = 8, high = 11, paint = "rust"}
@@ -181,6 +182,7 @@ door = {right = [28], left = [0], paint = "post", wide = 1.2, high = 30}
 roof = {high = 9, laid = "sheets", trim = "rim"}
 
 [IND_01_16]
+lit = 0.3
 ground = "cobbles"
 lawn = {at = "back left", wide = 58, deep = 54}
 bush = {at = [-13, -10], high = 24, paint = "lime"}

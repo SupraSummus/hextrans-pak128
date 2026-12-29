@@ -5,23 +5,16 @@ Open debt for the pak 3D-modelling work;
 
 ## Open
 
-**At night many city houses are lit where pak128's are dark,
-or dark where they are lit.**
-The colour of the glass was chosen by day.
-The engine lights only the exact colours of `special_colours.LAMPS`,
-so glass of any other colour stays dark
-(`COM_06_39`, `COM_06_47`, `IND_10_22`),
-glass in one of them is lit in every window
-where pak128 lit some (`IND_07_16`, `COM_06_59`),
-and a roof or a tank painted `"grey"` or `"lilac"` glows
-(`COM_01_52`, `IND_00_29`).
-Against the day pictures of pak128, 120 objects outside `res/blocks`
-have less than two fifths of its lit pixels
-and 82 more than two and a half times as many;
-the factories and most stops are near.
-The modern signals show no light in several views.
-Next move: let `Plot.paint` take those colours for glass and lamps only,
-then give the worst their lit glass and its share, `lit`.
+**Some houses are still darker at night than pak128's.**
+A window is lit or dark as a whole and chance says which (`panes.SomeLit`),
+so a wide one with many panes, as in `RES_06_34`,
+is a long band of light where pak128 lit single panes, or none.
+`RES_10_29`, `RES_10_22` and `IND_00_24` have less than half the light
+of their originals, and so do about 80 with only a few lit pixels.
+The billboards of `COM_01_23` and the edges of the roof of `COM_07_03`
+do not shine, and a modern signal shows no light from straight behind,
+a view that pak128's square grid does not have.
+Next move: draw the lot of each pane of a wide window by itself.
 
 **Some icons say less than pak128's.**
 Its subway stops show an `M` and whether they have one track or two;

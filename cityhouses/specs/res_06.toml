@@ -1,5 +1,6 @@
 [RES_06_01]
 like = "RES_05_01"
+lit = 0.6
 earth = false
 earth_right = false
 earth_middle = false
@@ -21,6 +22,7 @@ glass = [130, 140, 160]
 olive = [140, 115, 50]
 
 [RES_06_02]
+lit = 1
 ground = "grass"
 yard = {at = [3, 23], wide = 8, deep = 18, paint = "pale_grey"}
 path = {at = [5, 11], wide = 6, deep = 7, paint = "silver"}
@@ -101,6 +103,7 @@ deck = "cobbles"
 
 [RES_06_04]
 like = "RES_01_10"
+lit = 1
 tree = false
 flue = {at = [0.5, -2.5], foot = 30, high = 6, paint = "pale_grey"}
 stack = false
@@ -135,6 +138,7 @@ house = {wide = 28, windows = {shutters = "tan", reveal = "black"}, roof = {alon
 house_red = {at = [16, -8], windows = {shutters = "black"}}
 
 [RES_06_06]
+lit = 1
 step = {at = "front", wide = 7, deep = 3, paint = "slabs", thick = "stout"}
 post = {at = [32, 29], high = 19, paint = "felt"}
 path = {at = "front left", deep = 3, paint = "slate"}
@@ -260,6 +264,7 @@ windows.posts = "blue"
 roof = {kind = "shed", side = "front", high = 13, eaves = 0.5, rafters = 4.5, under = [215, 215, 228]}
 
 [RES_06_10]
+lit = 0.3
 ground = "grass"
 screen = {at = [30.5, -6], wide = 3, deep = 28, high = 18, deck = "roof"}
 head = {at = [18, -6], wide = 23, deep = 28, foot = 16, high = 2, paint = "wine", deck = "roof"}
@@ -708,6 +713,7 @@ door = false
 
 [RES_06_22]
 like = "RES_01_29"
+lit = 0.3
 house = {at = [-1, 2.5], storeys = 3}
 yard = {at = [22, 5], wide = 21, deep = 10}
 
@@ -1005,6 +1011,7 @@ ledge = {paint = "umber", low = 0, floors = "upper"}
 roof = {kind = "hip", gables = ["front"], slope = [[1.5, 3], [5.5, 5]], eaves = 0}
 
 [RES_06_34]
+lit = 0.3
 ground = "cobbles"
 vent = {at = [[-13, 11], [16, 11]], high = 3, wide = 9, on = "house"}
 flue = {at = [0, 1], high = 34, paint = "pale_white", wide = 2, on = "house"}
@@ -1063,6 +1070,7 @@ top = "pale_grey"
 on = "house"
 
 [RES_06_35]
+lit = 0.3
 ground = "cobbles"
 block = {at = [[17, 14], [16, -2]], wide = 3, foot = 110, high = 3, paint = "felt"}
 block_back = {at = [-1.5, -9.5], wide = 4, foot = 114, high = 4, paint = "dark_black"}
@@ -1090,8 +1098,8 @@ deep = 43
 storeys = 6
 storey = 17
 plinth = 4
-windows = {all = [7, 22, 37], wide = 7, low = 2, high = 12, rim = "ochre", panes = 2, posts = "silver", lit = 0.4}
-door = {faces = 1, paint = "deck", high = 8, rim = "ochre"}
+windows = {all = [7, 22, 37], wide = 7, low = 2, high = 12, rim = "ochre", panes = 2, posts = "silver"}
+door = {faces = 1, paint = "deck", high = 8, rim = "ochre", lit = true}
 door_front = {front = [44], paint = "grey", wide = 1.2, high = 102}
 roof = {along = "deep", high = 10}
 brick = {paint = "burnt", share = 0.2}
@@ -1123,7 +1131,7 @@ deep = 21
 storeys = 7
 storey = 16
 plinth = 2
-windows = {front = 4, sides = 2, rim = "frame", panes = 1, lit = 0.4}
+windows = {front = 4, sides = 2, rim = "frame", panes = 1}
 door = {front = [13], paint = "grey"}
 deck = "deck"
 stain = {}
@@ -1210,6 +1218,7 @@ wing = {at = [-0.5, -11], windows = {front = 3}}
 wing_left = {at = "back right"}
 
 [RES_06_41]
+lit = 0.3
 ground = "cobbles"
 slab = {at = [-8, 8], wide = 20, deep = 8, paint = "olive", on = "house", thick = "stout"}
 slab_front = {at = [-8, 8], wide = 16, deep = 5, foot = 136}
@@ -1233,8 +1242,8 @@ storey = 14
 plinth = 4
 high = 134
 windows = {faces = 5, wide = 8, low = 2, high = 15, paint = "brown", floors = "upper"}
-windows_upper = {faces = 5, low = 5, high = 15, paint = "grey", floors = "upper", lit = 0.2, reveal = "black"}
-windows_ends = {faces = 5, wide = 8, low = 2, high = 7, floors = "upper", lit = 0.2}
+windows_upper = {faces = 5, low = 5, high = 15, paint = "grey", floors = "upper", reveal = "black"}
+windows_ends = {faces = 5, wide = 8, low = 2, high = 7, floors = "upper"}
 windows_ground.faces = [6, 16, 36, 46]
 windows_ground.sides = [6, 24, 42]
 windows_ground.wide = 3
@@ -1243,7 +1252,6 @@ windows_ground.high = 10
 windows_ground.paint = "grey"
 windows_ground.rim = "pale_grey"
 windows_ground.floors = "ground"
-windows_ground.lit = 0.2
 windows_ground.reveal = "black"
 windows_sides.sides = [6, 24, 42]
 windows_sides.wide = 3
@@ -1252,7 +1260,6 @@ windows_sides.high = 13
 windows_sides.paint = "grey"
 windows_sides.rim = "pale_grey"
 windows_sides.floors = "upper"
-windows_sides.lit = 0.2
 windows_sides.reveal = "black"
 windows_square.sides = [16, 33]
 windows_square.low = 2
@@ -1260,7 +1267,6 @@ windows_square.high = 10
 windows_square.paint = "grey"
 windows_square.rim = "pale_grey"
 windows_square.floors = "ground"
-windows_square.lit = 0.2
 windows_square.reveal = "black"
 windows_low.sides = [16, 33]
 windows_low.low = 5
@@ -1268,7 +1274,6 @@ windows_low.high = 13
 windows_low.paint = "grey"
 windows_low.rim = "pale_grey"
 windows_low.floors = "upper"
-windows_low.lit = 0.2
 windows_low.reveal = "black"
 door = {front = 1, paint = "wine", wide = 4, high = 8, rim = "pale_grey"}
 deck = "silver"
@@ -1344,6 +1349,7 @@ foot = 119
 paint = "slabs"
 
 [RES_06_44]
+lit = 1
 ground = "cobbles"
 lawn = {at = "front right", wide = 16, deep = 16, paint = "olive"}
 lawn_front = {at = "front left", wide = 15, deep = 18, paint = "olive"}
@@ -1443,6 +1449,7 @@ roof = {kind = "flat", eaves = 1}
 on = "house"
 
 [RES_06_52]
+lit = 0.3
 ground = "cobbles"
 
 [RES_06_52.paints]
@@ -1466,19 +1473,18 @@ windows.wide = 3
 windows.low = 2
 windows.high = 10
 windows.rim = "frame"
-windows.lit = 0.2
 windows_ground.faces = 1
 windows_ground.wide = 7
 windows_ground.low = -6
 windows_ground.high = 5
 windows_ground.rim = "frame"
 windows_ground.floors = "ground"
-windows_ground.lit = 0.2
 door = {sides = [20, 32], paint = "slate", wide = 1, high = 174}
 roof = {along = "deep", high = 11, laid = "sheets"}
 stain = {}
 
 [RES_06_53]
+lit = 1
 ground = "cobbles"
 
 [RES_06_53.paints]
@@ -1589,6 +1595,7 @@ roof = {along = "deep", high = 1.5, eaves = 0.5, laid = "sheets"}
 on = "house"
 
 [RES_06_57]
+lit = 0.3
 ground = "cobbles"
 flue = {at = [10, 0], foot = 191, high = 20, paint = "pale_silver", wide = 1}
 
@@ -1609,9 +1616,9 @@ deep = 42
 storeys = 11
 storey = 17
 plinth = 2
-windows = {wide = 7, low = 3, high = 13, rim = "ochre", panes = 2, posts = "silver", lit = 0.4, faces = [7, 22, 37], left = [7, 22, 37], right = [7, 37]}
-windows_stairs = {right = [15, 29], wide = 3, low = 5, high = 13, rim = "ochre", lit = 0.4}
-door = {faces = 1, paint = "deck", high = 10, rim = "ochre"}
+windows = {wide = 7, low = 3, high = 13, rim = "ochre", panes = 2, posts = "silver", faces = [7, 22, 37], left = [7, 22, 37], right = [7, 37]}
+windows_stairs = {right = [15, 29], wide = 3, low = 5, high = 13, rim = "ochre"}
+door = {faces = 1, paint = "deck", high = 10, rim = "ochre", lit = true}
 door_pipes = {right = [19, 33], wide = 1, low = -2, high = 187, paint = "deck"}
 roof = {kind = "flat", eaves = 1, paint = "pale_grey", trim = "deck"}
 brick = {paint = "burnt", share = 0.2}
@@ -1666,7 +1673,7 @@ windows_rail.wide = 24
 windows_rail.low = 2
 windows_rail.high = 5
 windows_rail.paint = "rail"
-door = {front = 1, wide = 12, low = -15, high = -3, paint = "glass", rim = "roof", panes = 2}
+door = {front = 1, wide = 12, low = -15, high = -3, paint = "glass", rim = "roof", panes = 2, lit = true}
 high = 300
 
 [RES_06_60.drum]

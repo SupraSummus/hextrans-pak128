@@ -1,4 +1,5 @@
 [RES_11_03]
+lit = 0.3
 ground = "grass"
 slab = {at = [-16.5, -11.5], wide = 12, paint = "pale_grey", on = "house"}
 tree = {at = "back right", high = 42, paint = "autumn"}
@@ -131,6 +132,7 @@ windows = {left = [12], shutters = "slate", front = false}
 door = false
 
 [RES_11_10]
+lit = 0.3
 ground = "grass"
 palings = {at = [19, -29], ends = [[19, 5]], high = 5, paint = "rust", foot = 5}
 step = {at = [13, -12], wide = 12, deep = 34, high = 5, paint = "silver"}
@@ -162,6 +164,7 @@ roof = {kind = "hip", high = 14, eaves = 0}
 on = "house"
 
 [RES_11_12]
+lit = 0.3
 ground = "grass"
 wing = {like = "house", at = [12.5, -15.5], high = 13}
 post = {at = [-16, -20], foot = 22, high = 8, thick = "stout"}
@@ -240,6 +243,7 @@ brick = {paint = "brown", share = 0.3}
 ledge = false
 
 [RES_11_15]
+lit = 0.3
 ground = "grass"
 post = {at = [[-28, 19], [-9, 19]], foot = 30, high = 6, paint = "pale_lilac", thick = "stout"}
 post_back = {at = [-18, -11], foot = 38, high = 5, paint = "pale_lilac", thick = "stout"}
@@ -362,6 +366,7 @@ chimney = false
 roof = {kind = "shed", side = "front"}
 
 [RES_11_19]
+lit = 0
 block = {at = [-5, 0.5], wide = 5, foot = 38, high = 19, paint = "brick"}
 fir = {at = [29, -7], high = 68, wide = 23, paint = "hedge"}
 fir_front = {at = [22, 22], high = 44, wide = 16, paint = "hedge"}
@@ -862,6 +867,7 @@ like = "RES_10_25"
 tower = {storeys = 8}
 
 [RES_11_41]
+lit = 1
 views = 2
 block = {at = [-17, -17], wide = 9, high = 15, paint = "wall", on = "house"}
 slab = {at = [-17, -17], wide = 7, foot = 151, paint = "slate"}
@@ -973,7 +979,7 @@ laid = "flags"
 at = [-1, 15]
 wide = 16
 high = 17
-door = {front = 1, paint = "glass", wide = 12, high = 15, rim = "stone", panes = 2}
+door = {front = 1, paint = "glass", wide = 12, high = 15, rim = "stone", panes = 2, lit = true}
 roof = {kind = "shed", side = "front", high = 10, eaves = 0, paint = [88, 102, 114]}
 
 [RES_11_46.annex_front]
