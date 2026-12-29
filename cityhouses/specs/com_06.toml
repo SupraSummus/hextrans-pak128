@@ -59,7 +59,7 @@ panel_left = {at = [-29, -4], deep = 17, foot = 1, high = 9, paint = "teal", thi
 panel_right = {at = [30.2, 5], deep = 17, high = 6, paint = "graffiti", thick = "thin"}
 lawn = {paint = "green"}
 wall = {high = 8, wide = 60, deep = 60, paint = [222, 218, 214]}
-crowd = {at = [1.5, 3], wide = 32, deep = 24, n = 28}
+crowd = {at = [1.5, 3], wide = 42, deep = 26, n = 18}
 crowd_back = {at = [0, -20], foot = 7, wide = 18, deep = 8, n = 5}
 wings = {kind = "panel", at = [[-13, -14], [14, -11]], deep = 5, high = 11, paint = "dark_navy", thick = "stout"}
 poles = {kind = "post", at = [[-10, -15], [12, -15]], foot = 7, high = 11, paint = "dark_olive"}
@@ -244,19 +244,13 @@ roof = {kind = "flat", eaves = 1, high = 3}
 
 [COM_06_07]
 ground = "grass"
-wing = {at = [-21, -5], wide = 10, high = 8, deck = "roof"}
-house = {at = [23.5, -2], wide = 7, deep = 20, high = 7, paint = "navy", deck = "teal"}
-shrub = {at = [-11.5, -9], wide = 11.5, deep = 11.5, high = 9, paint = "oak"}
 path = {at = [10, -3], wide = 30, deep = 33, paint = "slate"}
-fir = {at = [-20.5, 30], high = 49}
-fir_front = {at = [-6.5, 29], high = 43, paint = "lime"}
-fir_back = {at = [[-1.5, -31], [-28, -30], [-16, -31], [12, -31]], high = 31, wide = 19}
-fir_right = {at = [[20.5, 22.5], [7.5, 24.5]], high = 40}
+fir = {at = [[-28, 28], [-19, 28], [-10, 29], [-1, 28], [8, 29]], high = 36, wide = 17, paint = "dusty"}
+fir_back = {like = "fir", at = [[-28, -30], [-17, -31], [-5, -31], [7, -31]]}
 
 [COM_06_07.paints]
-wall = [95, 80, 40]
+dusty = [66, 92, 44]
 roof = [150, 115, 35]
-navy = [25, 85, 85]
 teal = [35, 150, 110]
 slate = [85, 90, 70]
 pale_lilac = [150, 150, 215]
@@ -410,7 +404,8 @@ vents = {at = [-3, 4], wide = 5, deep = 10}
 [COM_06_16]
 ground = "grass"
 post = {at = [-20, 17], high = 14, paint = "wall", on = "house", thick = "stout"}
-wall = {high = 5, paint = "brown"}
+wall = {high = 5, laid = "bricks", paint = "clay"}
+path = {at = [17, 17], wide = 24, deep = 22}
 tree = {at = [[-29, -3], [-27, -17.5], [-33.5, 13]], high = 27, wide = 24, paint = "lime"}
 water_tower = {at = [12, -12], wide = 26, high = 60, floor = 40, paint = "steel", legs = "iron"}
 piping = {at = [3, -3], paint = "wall_rust", ends = [[-1, -7, 22]], wide = 2}
@@ -422,6 +417,7 @@ crop = {at = [[-25, 26], [-6, 5]], wide = 8, deep = 4, n = 2, paints = ["roof", 
 [COM_06_16.paints]
 roof = [162, 45, 46]
 brown = [115, 80, 55]
+clay = [175, 115, 85]
 steel = [110, 110, 130]
 wall_rust = [180, 110, 35]
 orange = [225, 150, 45]

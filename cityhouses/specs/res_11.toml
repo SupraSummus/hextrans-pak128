@@ -476,8 +476,9 @@ stripe = {paint = "pale_grey", low = -3, high = 11, floors = "ground"}
 timber = {apart = 5, rows = 5, paint = "beam", low = 14, brace = 4}
 
 [RES_11_22]
-like = "RES_03_22"
+like = "RES_10_22"
 facing = "left"
+flowers = {at = [[2, 21], [21, 21]], wide = 6, deep = 5}
 
 [RES_11_22.paints]
 wall = [110, 170, 48]

@@ -94,7 +94,7 @@ roof = {kind = "shed", side = "right", high = 5, eaves = 0}
 
 [IND_20_08]
 ground = "earth"
-tree = {at = [[10, -26], [22.5, -26], "front left", [21, 29], [29, 15.5]], high = 9, wide = 8}
+tree = {at = [[10, -26], [22.5, -26], "front left", [21, 29], [29, 15.5]], high = 9, wide = 8, paint = [105, 108, 62]}
 water_tower = {at = [0, 0], wide = 31, high = 90, floor = 48, paint = "yellow", legs = "ochre"}
 boulder = {at = [-6, 9], high = 9, facing = -42, paint = "tan", wide = 8, deep = 8, top = "pink"}
 

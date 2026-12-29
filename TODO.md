@@ -101,6 +101,7 @@ and its walk sags along two sides.
 `RES_00_07` is drawn from a photo, in another perspective.
 The bust of `RES_02_33` is another head,
 and the machine behind the board of `COM_07_02` a plain cylinder.
+The open terrace high up in `COM_11_33` and `COM_11_41` is missing.
 Next move: a truss of plates among the words,
 once a second building needs one too.
 

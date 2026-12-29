@@ -120,11 +120,12 @@ house = {storeys = 7}
 
 [COM_11_33]
 ground = "cobbles"
-foot = {kind = "turned", at = [0, 0], foot = 8, profile = [[50, 0], [50, 6]], paint = "brown"}
+foot = {kind = "turned", at = [0, 0], foot = 11, profile = [[50, 0], [50, 3]], paint = "brown"}
 mast = {kind = "post", at = [18, 4], foot = 14, high = 104, paint = "brown", thick = "stout"}
 wing = {like = "house", at = [10, -2], wide = 12, deep = 27}
 tower = {like = "house", at = [-1, -15], deep = 18, storeys = 9}
-masts = {kind = "flue", at = [[-18, 18], [4, 15], [24, -12]], foot = 120, high = 12, wide = 1, paint = "dark"}
+masts = {kind = "flue", at = [[-18, 18], [4, 15], [24, -12]], foot = 120, high = 12, wide = 0.85, paint = "dark"}
+lobby = {kind = "body", at = [-1, 1], round = true, wide = 38, high = 11, paint = "yellow", pilasters = {all = [1], wide = 2, paint = "dark"}}
 hoop = {kind = "turned", at = [8, -4], foot = 22, profile = [[34, 0], [34, 3]], paint = "brown"}
 
 [COM_11_33.paints]
@@ -158,7 +159,7 @@ foot = 117
 high = 3
 paint = "roof"
 deck = "roof"
-laid = "gravel"
+laid = "flags"
 
 [COM_11_33.house]
 at = [-3, 3]

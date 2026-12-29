@@ -493,7 +493,7 @@ steps_side = {kind = "steps", at = [27, 30], wide = 6, deep = 4, high = 6, paint
 wall = [185, 180, 105]
 roof = [190, 118, 102]
 stone = [140, 92, 72]
-deck = [170, 105, 60]
+deck = [120, 72, 48]
 brick = [98, 56, 30]
 trim = [205, 195, 130]
 beam = [105, 60, 35]
@@ -598,7 +598,7 @@ lit = 1
 ground = "cobbles"
 lawn = {wide = 52, deep = 52}
 fir = {at = "back left", high = 27}
-steps = {at = [-6, 20], wide = 7, deep = 7, high = 5, paint = "sand"}
+steps = {at = [-7, 20], wide = 8, deep = 10, high = 7, paint = "sand"}
 flowers = {at = [[2, 21], [21, 21]], wide = 6, deep = 5, high = 5}
 bush = {at = [[-21, 17], [-22, 6]], high = 15, wide = 15}
 bush_tall = {at = [20, -17], high = 25, wide = 17}
@@ -623,7 +623,7 @@ storeys = 2
 storey = 22
 windows.front = [25, 34]
 windows.back = 3
-windows.sides = 2
+windows.sides = [7.5, 14.5]
 windows.wide = 3
 windows.low = 8
 windows.high = 18
@@ -635,7 +635,7 @@ roof.slope = [[2, 11]]
 roof.kind = "hip"
 roof.trim = "lead"
 roof.paint = "mansard"
-roof.dormers = {front = [25, 34], back = 2, sides = 2, wide = 5, high = 9, inset = 0, paint = "mansard", rim = "lead"}
+roof.dormers = {front = [25, 34], back = 2, sides = [7.5, 14.5], wide = 5, high = 9, inset = -0.5, paint = "mansard", rim = "lead", roof = "lead"}
 chimney = {at = [[14, -5], [-13, -6]], wide = 3, high = 17}
 chimney_pot = {at = [[14, -5], [-13, -6]], wide = 1.6, high = 21}
 windows.reveal = "frame"
@@ -692,7 +692,7 @@ high = 1
 paint = "lead"
 deck = "roof"
 on = "house"
-roof = {kind = "hip", high = 4, eaves = 1, laid = "tiles"}
+roof = {kind = "hip", high = 3, eaves = 1.5, laid = "tiles"}
 
 [RES_02_22.crown_wing]
 like = "crown"
@@ -701,13 +701,13 @@ wide = 15
 deep = 19
 
 [RES_02_22.porch]
-at = [11, 11]
+at = [11, 10]
 wide = 22
-deep = 10
+deep = 7
 low = 4
 high = 19
 paint = "post"
-roof = {kind = "shed", side = "front", high = 6, paint = "porch"}
+roof = {kind = "shed", side = "front", high = 3, eaves = 2, paint = "porch"}
 floor = "porch"
 
 [RES_02_24]

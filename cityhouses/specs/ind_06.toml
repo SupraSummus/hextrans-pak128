@@ -497,13 +497,14 @@ ground = "grass"
 wall = {high = 11, laid = "bricks", paint = "fence", gate = ["right", -20]}
 lamps = {at = [[29, 2], [29, -14], [-6, 29]], high = 14}
 bush = {at = [[13, 18], [10, -20], [-2, 18]], high = 13}
-tank = {at = [16, 2], foot = 1, wide = 14, long = 22, paint = "blue"}
-stack_back = {like = "stack", at = [0, -5], foot = 39}
-vent = {at = [[-20, 10], [-2, -11]], wide = 11, high = 7, on = "house"}
+tank = {at = [12, 3], foot = 2, wide = 14, long = 24, paint = "blue"}
+stack_back = {like = "stack", at = [-4, -9], foot = 39}
+vent = {at = [[-20, 10], [-7, -14]], wide = 11, high = 7, on = "house"}
 motor = {kind = "tank", at = [-6, -1], foot = 32, wide = 9, long = 9, paint = "ochre"}
-motor_small = {like = "motor", at = [-24, 14], foot = 30, wide = 6, long = 5}
+motor_small = {like = "motor", at = [-24, 12], foot = 30, wide = 6, long = 5}
 piping = {at = [-14, 6], ends = [[-6, -1, 33], [0, -7, 33]], foot = 33, wide = 2.5, paint = "pipe"}
-annex = {at = [-6, 2], wide = 45, deep = 39, high = 9, deck = "teal"}
+shed = {kind = "body", at = [5, -20], wide = 14, deep = 14, high = 15, deck = "deck"}
+annex = {at = [-14, 0], wide = 33, deep = 38, high = 9, deck = "teal"}
 
 [IND_06_14.paints]
 grass = [115, 105, 75]
@@ -521,16 +522,16 @@ glass = "lilac"
 kind = "turned"
 at = [-14, 6]
 foot = 26
-profile = [[6, 0], [3, 7], [3, 13], [3, 19], [3, 25], [3, 31], [3, 37], [3, 43]]
+profile = [[6, 0], [2.4, 7], [2.4, 13], [2.4, 19], [2.4, 25], [2.4, 31], [2.4, 37], [2.4, 43]]
 paints = ["deck", "red", "white", "red", "white", "red", "white"]
 
 [IND_06_14.house]
-at = [-9, 1]
-wide = 39
-deep = 33
+at = [-15, -1]
+wide = 30
+deep = 35
 high = 27
 deck = "deck"
-windows = {faces = [7, 13, 34], sides = [8, 24], low = 13, high = 21, reveal = "black"}
+windows = {faces = [7, 13, 25], sides = [8, 24], low = 13, high = 21, reveal = "black"}
 parapet = {paint = "deck"}
 
 [IND_06_15]
@@ -678,7 +679,7 @@ like = "IND_05_25"
 paints = {drum = [170, 75, 75], stain = [100, 40, 45], cap = [150, 65, 65]}
 
 [IND_06_27]
-paints = {steel = [105, 120, 135], rust = [195, 175, 145], stain = [95, 115, 165]}
+paints = {steel = [88, 104, 126], rust = [195, 175, 145], stain = [82, 74, 78]}
 beam = {at = [[0, -20], [0, 22]], wide = 45, foot = [27, 45], high = 3, paint = "steel", thick = "stout"}
 kerb = {kind = "beam", at = [[0, -20], [0, 22]], wide = 45, foot = 3, high = 7, paint = "steel", thick = "stout"}
 kerb_side = {kind = "beam", at = [[-21, 1], [21, 1]], deep = 45, foot = 3, high = 7, paint = "steel", thick = "stout"}

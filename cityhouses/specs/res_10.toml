@@ -567,7 +567,7 @@ like = "RES_03_22"
 lit = 1
 facing = "back"
 wing = {windows = {back = [12]}, door = {back = [4], wide = 5, high = 15, paint = "soot"}}
-steps_back = {at = [-4, -28], wide = 7, deep = 6, high = 4, side = "front", paint = "sand"}
+steps_back = {at = [-4, -28], wide = 7, deep = 8, high = 6, side = "front", paint = "sand"}
 lamps = {at = [[1, -31], [-9, -31]], shade = "enamel"}
 flowers = {at = [-23, -2], wide = 4, deep = 20}
 
