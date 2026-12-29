@@ -261,11 +261,11 @@ def yard(fr: Frame, base, *, zones=(), discs=(), lines=(), blotch=0.16,
         n = pixel_noise(sx, sy)
         c = cloud(s, p, 0.4)
         k = 1 - blotch / 2 + blotch * c - grain / 2 + grain * n
-        rgb = base * (k * laid(s, p) if laid else k)[:, None]
+        rgb = grained(base, k * laid(s, p) if laid else k)
 
         def paint(m, colour):
             rgb[m] = colour(wx[m], wy[m], sx[m], sy[m], wz[m])[0] \
-                if callable(colour) else np.outer(k[m], colour)
+                if callable(colour) else grained(colour, k[m])
         for s0, s1, p0, p1, colour in zones:
             paint((s > s0) & (s < s1) & (p > p0) & (p < p1), colour)
         rag = 0.84 + 0.32 * cloud(s, p, 0.16, 2)

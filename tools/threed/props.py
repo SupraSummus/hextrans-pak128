@@ -22,7 +22,7 @@ from .shaders import speckle_shader
 from .snow import kept_clear, patched
 from .solids import (
     Frame, add_block, add_face, add_frustum, add_solid, add_spheroid, ngon)
-from .special_colours import LAMP_WHITE, LAMP_YELLOW
+from .special_colours import LAMP_WHITE, LAMP_YELLOW, OWNER, lit
 from .textures import (
     clipped, cloud, sheeting, tin, weathered)
 from .trees import MOUND, SKIRTS, tree
@@ -36,6 +36,9 @@ WINDSCREEN = (206, 232, 236)
 
 
 def shade(colour, k):
+    """`colour` times `k`; one of the owner's stays the owner's."""
+    if tuple(colour) in OWNER:
+        return lit(colour, k)
     return tuple(int(c * k) for c in colour)
 
 
