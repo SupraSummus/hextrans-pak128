@@ -45,23 +45,27 @@ POWER_DIR = Path(__file__).resolve().parent.parent
 
 STEP = engine_z_per_step(1)
 
-STEEL = (214, 216, 214)
 # Of a mast's lattice, on its light side and in the shade.  Its bars are a
 # pixel thin, and the light on their own sides would only speckle them.
 LIGHT, DARK = (206, 206, 206), (146, 146, 146)
+ARM_RGB = (186, 184, 182)
 OWN = OWNER[5]
 WIRE_RGB = OWNER[0]
 FOOT, RUST = (150, 148, 148), (102, 51, 0)
 RED, WHITE = (214, 24, 20), (246, 246, 246)
 YELLOW, BLACK = (255, 244, 0), (30, 30, 30)
 CABLE = (160, 14, 10)
+INSULATOR = (96, 70, 66)
 # A sign that can be read, and a pale wall that stays pale, in the shade.
 SIGN, PALE = Material(glow=0.8), Material(glow=0.6)
 
 # Where the three wires hang at a mast: how far to the far side of the
-# way, and how high over the ground; each at the tip of an arm of its own.
-WIRES = ((-0.08, 0.955), (0.07, 0.88), (-0.105, 0.815))
+# way, and how high over the ground; each at the tip of an arm of its own,
+# clear of the lattice, and on the middle of a pixel, for a wire along the
+# view shows in none on the border of two.
+WIRES = ((-7.5 / 64, 0.985), (7.5 / 64, 0.84), (-8.5 / 64, 0.84))
 LATTICE, TOP = 1.02, 1.15       # of a mast, without and with its rod
+ARM = 0.1                       # as high as this at the mast
 
 
 def cell(m: Model, layer: str | None = None, slope=None) -> np.ndarray:
@@ -111,13 +115,21 @@ def mast(m: Model, axes, foot: float = 0.0, head: float = 0.0) -> None:
     for s in (-wide, wide):
         for p in (-wide, wide):
             add_spheroid(m, fr, s, p, foot + 0.015, 0.027, FOOT, dome=True)
-            add_post(m, fr, s, p, 0.02, foot, foot + 0.015, RUST)
-    bar(m, fr, (0, 0, top), (0, 0, head + TOP), 0.01, STEEL)
+            add_post(m, fr, s, p, 0.02, foot, foot + 0.015, RUST,
+                     material=LIT)
+    add_beam(m, (*fr.origin, top), (*fr.origin, head + TOP), 0.02, LIGHT,
+             material=LIT)
     for ax in axes:
         for p, z in WIRES:
-            tip = (0, far_side(ax) * p, head + z)
-            for root in (head + z, head + z + 0.07):
-                bar(m, ax, (0, 0, root), tip, WIRE, STEEL)
+            side = far_side(ax) * math.copysign(1, p)
+            tip = ax.world(0.0, side * (abs(p) - 0.01), head + z)
+            # Filled, for its bars would hide what is between them.
+            for back in (-1, 1):
+                add_face(m, [ax.world(0, 0, head + z), tip,
+                             ax.world(0, 0, head + z + ARM)], ARM_RGB,
+                         outward=ax.world(back, 0.0, head + z), material=LIT)
+            bar(m, ax, (0, side * (abs(p) - 0.02), head + z),
+                (0, side * abs(p), head + z), 0.008, INSULATOR)
 
 
 def wires(m: Model, fr: Frame, reach: float = APOTHEM, lift=level,
