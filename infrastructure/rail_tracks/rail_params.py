@@ -57,6 +57,12 @@ class BallastBand(NamedTuple):
 @dataclass(frozen=True)
 class RailParams:
     """Cross-section + materials for one rail track tier."""
+    # The same in every tier: the bed's top above the ground, or above the
+    # deck of a bridge (`bridge.DeckTrack`), half the thickness of the
+    # rail's head, and half the way from rail to rail.
+    ballast_top_z = 0.004
+    rail_half_w = 0.008
+    rail_gauge_half = 0.0474
     # The stem of its `.dat`.
     name: str
     ballast_bands: tuple[BallastBand, ...]
@@ -66,17 +72,12 @@ class RailParams:
     rail_colors: tuple[RGB, RGB]
     # The stones of the bed, or a bed of one colour.
     grain: ws.Grain | None = None
-    # Family constants, the same in every tier.
     tie_half_w: float = 0.09
     # On concrete there are no ties, only a pair of plates under each
     # rail that reach so far to its either side.
     plates: float | None = None
-    rail_half_w: float = 0.008       # rail head thickness (perpendicular)
     rail_foot_half_w: float = 0.011
-    rail_gauge_half: float = 0.0474  # half the rail-to-rail spacing
-    # Stack heights above ground (z=0), on a bridge deck top too
-    # (`bridge.DeckTrack`).
-    ballast_top_z: float = 0.004
+    # Heights above what `ballast_top_z` is above.
     tie_top_z: float = 0.012
     rail_foot_z: float = 0.014
     rail_top_z: float = 0.026

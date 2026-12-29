@@ -30,9 +30,9 @@ class Parapet:
     rail: RGB = RAILING
     coping: RGB = TRIM
     share: float = 0.38
-    height: float = 0.115
-    pitch: float = 0.25
-    half: float = 0.02
+    height = 0.115
+    pitch = 0.25
+    half = 0.02
     kerb: RGB | None = None
 
     def build(self, model, plan, half_w):
@@ -97,7 +97,7 @@ class Rail:
     post: RGB
     bars: tuple[float, ...] = (0.05, 0.095)
     pitch: float = 0.145
-    half: float = 0.009
+    half = 0.009
     kerb: RGB | None = None
     kerb_size: tuple[float, float] = (0.04, 0.03)
     end: tuple[RGB, RGB] | None = None
@@ -190,7 +190,7 @@ class Wall:
     top: float
     colour: RGB
     foot: float = 0.0
-    thick: float = 0.03
+    thick = 0.03
     far: tuple[tuple[RGB, RGB], ...] | None = None
     joint: float = 0.29
     end: Rail | None = None
@@ -234,8 +234,8 @@ class Fence:
     colour: RGB
     rail: RGB
     foot: float
-    pitch: float = 0.125
-    half: float = 0.011
+    pitch = 0.125
+    half = 0.011
 
     def build(self, model, plan, half_w):
         h, top = self.half, self.top

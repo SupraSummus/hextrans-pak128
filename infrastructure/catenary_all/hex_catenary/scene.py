@@ -399,7 +399,7 @@ class FeedingRail(wt.CrossSection):
     web: tuple[int, int, int]
     cover: tuple[int, int, int] | None = None
     clip: tuple[int, int, int] = STEEL
-    offset: float = 0.105
+    offset = 0.105
     ambient = AMBIENT
 
     def paint_edges(self, model: Model, edges) -> None:

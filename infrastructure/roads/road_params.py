@@ -81,9 +81,9 @@ NOISE_WALL = Wall(0.12, (206, 200, 188), joint=0.125,
 @dataclass(frozen=True)
 class Strewn:
     """Stones on either verge and one bush, which the snow covers."""
-    at: float = 0.4             # from the centreline
-    stone: tuple[int, int, int] = (250, 222, 176)
-    leaves: tuple[int, int, int] = (122, 136, 62)
+    at = 0.4             # from the centreline
+    stone = (250, 222, 176)
+    leaves = (122, 136, 62)
 
     def build(self, model, plan, half_w):
         lone = True
@@ -134,7 +134,7 @@ class RoadParams:
     half_w: float
     verge: str = SOFT
     verge_color: tuple[int, int, int] | None = None
-    verge_half_w: float = 0.5
+    verge_half_w = 0.5
     # The line down the middle, and how far from it the solid lines
     # along the edges are painted.
     centre: str | None = None

@@ -74,8 +74,8 @@ class Lock:
     other.  `half_w` is half the width of the lock, `yard` the
     share of the tile the yard takes.  It is `level` with the bridge."""
     level = True
-    half_w: float = 0.5
-    yard: float = 0.47
+    half_w = 0.5
+    yard = 0.47
 
     def build(self, model, plan, half_w):
         h, low, w = plan.reach, plan.ground, self.half_w

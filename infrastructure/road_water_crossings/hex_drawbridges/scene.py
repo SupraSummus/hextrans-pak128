@@ -63,7 +63,7 @@ class Drawbridge:
     carries, `half` its length either way of the canal's middle."""
     name: str
     dat: Path
-    half_w: float = 0.36
+    half_w = 0.36
     lift: float = 0.5
 
     def top(self, way: Frame, half: float):
