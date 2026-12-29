@@ -13,7 +13,7 @@ wheels_front = {at = [25], high = 3.4}
 frame = {from = -18, to = 26, wide = 7, low = 0.6, high = 4.6, paint = "black"}
 plate = {from = -19, to = 27, low = 4.6, high = 5.6, paint = "red", deck = "soot"}
 cylinder = {from = 17, to = 22, low = 1, high = 6.6, paint = "soot"}
-beam = {from = 23, to = 28.6, wide = 9.6, low = 3.6, high = 6, paint = "red", lamps = {low = 4, apart = 8, front = "white"}}
+buffer_beam = {from = 23, to = 28.6, wide = 9.6, low = 3.6, high = 6, paint = "red", lamps = {low = 4, apart = 8, front = "white"}}
 cab = {from = -18, to = -10, wide = 9.6, low = 5.4, high = 11, windows = {n = 2, from = -17, to = -11, wide = 2.4, low = 8, high = 10.4}}
 canopy = {from = -20.6, to = -10, low = 11, high = 12.4, arch = 1, paint = "roof"}
 
@@ -40,7 +40,7 @@ wheels_front.at = [18.6]
 frame = {to = 21}
 plate = {to = 22}
 cylinder = {from = 12, to = 17, wide = 10, high = 5}
-beam = {from = 20.6, to = 24, low = 2.4, high = 5}
+buffer_beam = {from = 20.6, to = 24, low = 2.4, high = 5}
 cab.to = -10.6
 canopy = {from = -19, to = -10.6}
 boiler = {from = -11, to = 20.6, wide = 7.6, low = 5.4, high = 12.4, stripe_soot = {from = 14}, stripe_pipe = {to = 9}, ribs = {at = [-7, 0, 8.6]}, domes = {at = [-3, 5.4, 12]}, chimney = {at = [17.6]}}
@@ -53,7 +53,7 @@ wheels_front.at = [18.6, 24]
 frame.to = 25
 plate = {from = -20, to = 26}
 cylinder = {from = 18, to = 23}
-beam = {from = 25, to = 26.6, low = 2, high = 4}
+buffer_beam = {from = 25, to = 26.6, low = 2, high = 4}
 canopy.from = -21
 boiler = {to = 25.4, wide = 7.8, stripe_soot = {from = 18}, stripe_pipe = {to = 16}, ribs = {at = [-8, -1, 7, 14]}, domes = {at = [-5, 3, 11]}, chimney = {at = [21]}}
 
@@ -66,8 +66,8 @@ wheels_back = {at = [-17], high = 3.4}
 frame = {from = -19, to = 24}
 plate = {from = -20, to = 25, low = 4.4, high = 5.4}
 cylinder = {from = 15, to = 19, high = 4}
-beam = {from = 24, to = 25.6, low = 2, high = 4.4}
-tank = {from = -6, to = 14.4, low = 5, high = 9.6}
+buffer_beam = {from = 24, to = 25.6, low = 2, high = 4.4}
+side_tank = {from = -6, to = 14.4, low = 5, high = 9.6}
 bunker = {from = -20, to = -15, wide = 10, low = 5, high = 11, paint = "tank"}
 cab = {from = -15.4, to = -6, windows = {from = -14.6, to = -6.6}}
 canopy = {from = -15.6, to = -5}
@@ -83,8 +83,8 @@ wheels_back = false
 frame = {from = -6, to = 23}
 plate = {from = -7.5, to = 24, low = 4.6}
 cylinder = false
-beam = {wide = 10, low = 1.6, high = 4.6, lamps = {apart = 7.4}}
-tank = {from = -7, to = 13.5, high = 8.4}
+buffer_beam = {wide = 10, low = 1.6, high = 4.6, lamps = {apart = 7.4}}
+side_tank = {from = -7, to = 13.5, high = 8.4}
 bunker = {from = -8.6, to = -6, high = 10.6, lamps = {low = 5, apart = 8, back = "red"}}
 cab = {from = -7, to = 2, wide = 10, high = 10.8, windows = {n = 1, from = -4, to = 0, wide = 3, high = 10}}
 canopy = {from = -7.6, to = 2.4, low = 10.8, high = 12}
@@ -103,8 +103,8 @@ wheels_back = {at = [-13.5], high = 3.4}
 frame = {from = -16, to = 21}
 plate = {from = -17, to = 22}
 cylinder = {from = 12, to = 16, wide = 10.8, low = 0.8, high = 7, paint = "blue"}
-beam = {from = 21, to = 22.4, low = 3.4, high = 5.4, paint = "tyre"}
-tank = {from = -2, to = 2, wide = 10, low = 5.4, high = 7, paint = "blue"}
+buffer_beam = {from = 21, to = 22.4, low = 3.4, high = 5.4, paint = "tyre"}
+side_tank = {from = -2, to = 2, wide = 10, low = 5.4, high = 7, paint = "blue"}
 cab = {from = -17, to = -9, windows = {from = -15.4, to = -9.6}}
 canopy = {from = -19.4, to = -9}
 
@@ -131,8 +131,8 @@ wheels_back = false
 frame = {from = -17, to = 19, high = 5.8}
 plate = {from = -18, to = 20, low = 5.7, high = 6.7}
 cylinder = {from = 13, to = 17, high = 5, paint = "soot"}
-beam = {from = 19.6, to = 21, low = 3, high = 5.6, paint = "red", lamps = {low = 5.4, apart = 6.8}}
-tank = {from = 3, to = 11, low = 6.4, high = 7.8}
+buffer_beam = {from = 19.6, to = 21, low = 3, high = 5.6, paint = "red", lamps = {low = 5.4, apart = 6.8}}
+side_tank = {from = 3, to = 11, low = 6.4, high = 7.8}
 cab = {from = -18, high = 12, windows = {from = -16.4, low = 9, high = 11.4}}
 canopy = {from = -20.4, low = 12, high = 13.2}
 boiler = {from = -9.6, to = 18.4, low = 6, domes = {at = [2.8, 9], wide = 3, high = 2.4}, chimney = {at = [15], high = 3.8}, stripe_soot = {from = 11}}
@@ -146,8 +146,8 @@ wheels_back.at = [-18.6]
 frame = {from = -20, to = 25, high = 5}
 plate = {from = -21, to = 25, low = 5, high = 6}
 cylinder = {from = 16, to = 20, high = 5, paint = "soot"}
-beam = {from = 20, to = 27, wide = 10, low = 3, high = 8, paint = "blue", lamps = {low = 3.6, apart = 7}}
-tank = {from = -5, to = 22, wide = 9.8, low = 6, high = 8.8}
+buffer_beam = {from = 20, to = 27, wide = 10, low = 3, high = 8, paint = "blue", lamps = {low = 3.6, apart = 7}}
+side_tank = {from = -5, to = 22, wide = 9.8, low = 6, high = 8.8}
 cab = {from = -21, to = -11, wide = 10, high = 11.4, windows = {from = -20, to = -13.6, low = 8.4, high = 10.8}}
 canopy = {from = -21, to = -11, low = 11.4, high = 12.8}
 boiler = {from = -12, to = 24, wide = 7.8, low = 6.2, high = 13.4, stripe_shine = {to = 21, low = 10.8, high = 12}, stripe_soot = {from = 22}, domes = {at = [10], wide = 4}, chimney = {at = [18], wide = 2.8, high = 3}, lamps = {low = 9.6}}
@@ -161,8 +161,8 @@ wheels_back = false
 frame = {from = -18, to = 28}
 plate = {from = -19, to = 28, low = 5, high = 6}
 cylinder = {from = 19, to = 24, paint = "soot"}
-beam = {from = 27, to = 29, low = 3, paint = "red", lamps = {low = 5}}
-tank = {from = 0, to = 10, wide = 9.6, low = 6, high = 7.4, paint = "roof"}
+buffer_beam = {from = 27, to = 29, low = 3, paint = "red", lamps = {low = 5}}
+side_tank = {from = 0, to = 10, wide = 9.6, low = 6, high = 7.4, paint = "roof"}
 cab = {to = -8, high = 11.4, windows = {from = -14.4, to = -8.6, high = 11}}
 canopy = {from = -20, to = -7, low = 11.4, high = 13}
 boiler = {from = -8, to = 24, wide = 7.8, high = 13, stripe_shine = {to = 18, low = 10.6, high = 11.8}, stripe_soot = {from = 18}, domes = {at = [-3, 3, 9, 15], wide = 3.4, high = 1}, chimney = {at = [21.4], wide = 3, high = 3}, lamps = {low = 9.4}}
@@ -176,8 +176,8 @@ wheels_back = false
 frame = {from = -17, to = 28}
 plate = {from = -18, to = 29, low = 4.4}
 cylinder = {from = 6, to = 9, high = 5}
-beam = {from = 28.6, to = 32, wide = 9, low = 1, high = 6.6, paint = "blue", lamps = {low = 3}}
-tank = {from = 0, to = 18, wide = 10.4, low = 5.6, high = 7.4}
+buffer_beam = {from = 28.6, to = 32, wide = 9, low = 1, high = 6.6, paint = "blue", lamps = {low = 3}}
+side_tank = {from = 0, to = 18, wide = 10.4, low = 5.6, high = 7.4}
 bunker = {from = -19, to = -15, wide = 9.6, low = 4.6, high = 10, paint = "blue"}
 cab = {from = -16, to = -6, windows = {n = 3, from = -14.4, to = -7, wide = 1.7}}
 canopy = {from = -16.4, to = -6}
@@ -193,8 +193,8 @@ wheels_back = false
 frame = {to = 16}
 plate = {to = 17, low = 4.8, high = 5.8}
 cylinder = {from = 7, to = 11.6, wide = 9.8, high = 4.4}
-beam = {from = 14, to = 17, wide = 9, low = 3.6, high = 6, paint = "soot", lamps = {low = 5, apart = 7}}
-tank = false
+buffer_beam = {from = 14, to = 17, wide = 9, low = 3.6, high = 6, paint = "soot", lamps = {low = 5, apart = 7}}
+side_tank = false
 bunker = {from = -18, to = -14, wide = 9.4, low = 4.6, high = 10.4, paint = "blue"}
 cab = {from = -15, to = -8.4, wide = 9, high = 10.8, windows = {n = 1, from = -13, to = -9, wide = 3.6}}
 canopy = {from = -15, to = -8, low = 10.8, high = 12}
@@ -209,7 +209,7 @@ wheels = {at = [-5.5, 3.5, 10.5], high = 6.4, spokes = true, rod = "red"}
 wheels_front = {at = [21.7], high = 3.4}
 frame = {from = -10, to = 23, wide = 6.8, low = 0.6, high = 6.4, paint = "black"}
 plate = {from = -11, to = 24, low = 6.4, high = 7.6}
-beam = {from = 23.4, to = 25, wide = 7.4, low = 2.2, high = 3.8, paint = "red"}
+buffer_beam = {from = 23.4, to = 25, wide = 7.4, low = 2.2, high = 3.8, paint = "red"}
 buffers = {kind = "boards", from = 24.6, to = 26.6, apart = 6, thick = 1.6, low = 3, high = 4.6, paint = "soot"}
 cab = {from = -11, to = -5, wide = 9.4, low = 5, high = 12.4, windows = {at = [-9], wide = 2, low = 9.4, high = 11.8}}
 canopy = {from = -14, to = -5, low = 12.4, high = 13.8, arch = 1, paint = "roof"}
@@ -237,7 +237,7 @@ wheels = {at = [-2, 4.5, 11], high = 4.6}
 wheels_front.at = [19]
 frame = {from = -17, to = 24, high = 4.6}
 plate = {from = -18, to = 25, low = 4.6, high = 7}
-beam = {from = 24.6, to = 26, wide = 9.6, low = 2, high = 3.6, lamps = {low = 5, apart = 8, front = "white"}}
+buffer_beam = {from = 24.6, to = 26, wide = 9.6, low = 2, high = 3.6, lamps = {low = 5, apart = 8, front = "white"}}
 buffers = false
 smokebox = {from = 21, to = 24, wide = 8, low = 6, high = 9.4, paint = "soot"}
 bunker = {from = -17, to = -13, wide = 9.6, low = 6, high = 10, paint = "cab"}
@@ -252,7 +252,7 @@ paints = {plate = "blue 5", boiler = [96, 52, 38], soot = [44, 45, 47], brass = 
 wheels = {at = [8, 14.5, 21]}
 frame = {from = 5, to = 24, wide = 5, low = 0.6, high = 3.4, paint = "black"}
 plate = {from = 4, to = 25, low = 3.4, high = 5}
-beam = {from = 25, to = 26, wide = 6.4, low = 1.4, high = 4.4, paint = "red"}
+buffer_beam = {from = 25, to = 26, wide = 6.4, low = 1.4, high = 4.4, paint = "red"}
 firebox = {from = 6.6, to = 12.6, wide = 4.8, low = 4.6, high = 9.6, arch = 0.6, paint = "soot"}
 driver = {from = 5, to = 7, wide = 2.6, low = 4.6, high = 9, paint = "coat"}
 driver_face = {from = 5.2, to = 6.8, wide = 2, low = 9, high = 11, paint = "skin"}
@@ -336,7 +336,7 @@ wheels_back = {at = [-14.5, -7]}
 frame = {from = -18, to = 29, wide = 8.4, low = 0.6, high = 5.6, paint = "black"}
 plate = {from = -19, to = 30, low = 5.6, high = 6.8}
 cylinder = {from = 21, to = 25, wide = 11.4, low = 1, high = 5.8, paint = "plate"}
-beam = {from = 30, to = 33, wide = 10, low = 2, high = 4.6, paint = "plate"}
+buffer_beam = {from = 30, to = 33, wide = 10, low = 2, high = 4.6, paint = "plate"}
 shields = {kind = "boards", from = 21, to = 31, apart = 10.4, low = 6.8, high = 13.6, paint = "shield"}
 cab = {from = -19, to = -10, wide = 11, low = 4.6, high = 12.6, windows = {at = [-14.5], wide = 5, low = 9.6, high = 12}}
 canopy = {from = -21, to = -10, low = 12.6, high = 14.6, arch = 1.6, paint = "roof"}
@@ -364,7 +364,7 @@ wheels_front = {at = [18], high = 3.2}
 wheels_back = {at = [-9], high = 3.2}
 frame = {from = -12, to = 23.6, wide = 7, low = 0.6, high = 4, paint = "black"}
 plate = {from = -13, to = 24.6, low = 4, high = 5}
-tank = {from = 0, to = 12, wide = 10.4, low = 4.8, high = 8.8, stripe = {paint = "orange", from = 4, to = 7, low = 6, high = 7}}
+side_tank = {from = 0, to = 12, wide = 10.4, low = 4.8, high = 8.8, stripe = {paint = "orange", from = 4, to = 7, low = 6, high = 7}}
 bunker = {from = -13, to = -7, wide = 9.6, low = 4.8, high = 9.8, paint = "cab", lamps = {low = 6, apart = 8, back = "red"}}
 shields = {kind = "boards", from = 17, to = 22.6, apart = 9.4, low = 7, high = 11.4, paint = "shield"}
 cab = {from = -7, to = 0, wide = 9.6, low = 4.8, high = 11, windows = {at = [-2.5], wide = 3, low = 8, high = 10.4}}
@@ -392,8 +392,8 @@ wheels_back.at = [-8.4, -13.6]
 frame = {from = -17, to = 26, high = 5}
 plate = {from = -12, to = 22, low = 5, high = 7, stripe = {paint = "line", low = 6}}
 ash = {from = 7, to = 14, wide = 9, low = 2, high = 3, paint = "red"}
-beam = {from = 22, to = 26, wide = 10.6, low = 3.6, high = 5, paint = "plate", stripe = {paint = "line", low = 4}}
-tank = false
+buffer_beam = {from = 22, to = 26, wide = 10.6, low = 3.6, high = 5, paint = "plate", stripe = {paint = "line", low = 4}}
+side_tank = false
 bunker = false
 shields = {from = 18, to = 24, apart = 10, low = 6.6}
 cab = {from = -19, to = -11, wide = 10.6, low = 3, windows = {at = [-15.5], paint = "orange", low = 6, high = 7.8}}
@@ -406,7 +406,7 @@ like = "JNR_C62"
 wheels = {at = [-5, 1, 7, 13], high = 4.6}
 wheels_front.at = [20.6]
 wheels_back.at = [-12]
-beam.to = 24
+buffer_beam.to = 24
 shields = {from = 17, to = 22}
 cab.windows.at = [-14.5]
 ash = {from = -11, to = -8, low = 4, high = 5.6}
@@ -423,9 +423,9 @@ wheels_front = {at = [19, 25], high = 3.4}
 wheels_back = {at = [-16], high = 3.4}
 frame = {from = -19, to = 28, wide = 8, low = 0.6, high = 4.6, paint = "black"}
 plate = {from = -20, to = 25, low = 4.6, high = 5.6, paint = "red"}
-beam = {from = 24, to = 29, wide = 10, low = 3, high = 10, paint = "red", nose = [4, 0.6, 0.4]}
+buffer_beam = {from = 24, to = 29, wide = 10, low = 3, high = 10, paint = "red", nose = [4, 0.6, 0.4]}
 
-[vsys_garatt_0.tank]
+[vsys_garatt_0.side_tank]
 from = -19
 to = 25
 low = 5.6
@@ -447,8 +447,8 @@ wheels_front = {at = [-16, 22], high = 4}
 wheels_back = false
 frame = {from = -14, to = 20, wide = 6, low = 3, high = 5}
 plate = {from = -19, to = 20, low = 5, high = 6.4}
-beam = false
-tank = {from = -5, to = 20, wide = 10, low = 6.4, high = 9, arch = 0.2, nose = false, tail = false, stripe_seam = false, ribs = false, windows = {at = [12.5], wide = 15, low = 7, high = 8.6}, screen = false}
+buffer_beam = false
+side_tank = {from = -5, to = 20, wide = 10, low = 6.4, high = 9, arch = 0.2, nose = false, tail = false, stripe_seam = false, ribs = false, windows = {at = [12.5], wide = 15, low = 7, high = 8.6}, screen = false}
 boiler = {kind = "tank", from = -9, to = 27, wide = 8.6, low = 5.6, high = 13.4, paint = "side", ribs = {at = [-1, 8, 16], wide = 1, paint = "seam"}, domes = {at = [2, 12], wide = 3, high = 0.6, paint = "side"}, chimney = {at = [22], wide = 3, high = 1, paint = "seam"}}
 cab = {from = -19, to = -9, low = 6, high = 12.4, arch = 1, paint = "side", windows = {at = [-14.5], wide = 4, low = 8, high = 11}, screen = {ends = "tail", wide = 9, high = 11, paint = "dark"}}
 
@@ -461,10 +461,10 @@ wheels_front = false
 wheels_back.at = [-15, -9]
 frame.to = 24
 plate = {from = -21}
-beam = false
-tank = {from = -20, to = 1, high = 12, arch = 0.4, nose = false, tail = false, stripe_seam = false, ribs = false, windows = false, screen = false}
+buffer_beam = false
+side_tank = {from = -20, to = 1, high = 12, arch = 0.4, nose = false, tail = false, stripe_seam = false, ribs = false, windows = false, screen = false}
 bunker = {kind = "bed", from = 1, to = 25, low = 5.6, high = 11.6, paint = "side", goods = "kohle", full = "heaped"}
-beam_back = {from = -21, to = -19, wide = 11.4, low = 5, high = 8, paint = "red"}
+buffer_beam_back = {from = -21, to = -19, wide = 11.4, low = 5, high = 8, paint = "red"}
 
 # --- Tenders -----------------------------------------------------------------
 
@@ -501,7 +501,7 @@ paints = {side = [59, 62, 61], seam = [36, 37, 36], frame = [108, 40, 33], glass
 bogies = {at = [-8, 17], long = 13}
 frame = {from = -16, to = 24, low = 1}
 tub = {from = 7, to = 24, high = 11.6, ribs = false, windows = false}
-tank = {from = -16, to = 2, low = 3, high = 11.4, paint = "side"}
+side_tank = {from = -16, to = 2, low = 3, high = 11.4, paint = "side"}
 booth = {from = -5, to = 7, low = 3, high = 12.8, paint = "side", ribs = {at = [2.4], wide = 5, high = 11, paint = "seam"}, windows = {at = [3], wide = 2.6, low = 8, high = 10.4}}
 
 [RVg-Oil-Tender]

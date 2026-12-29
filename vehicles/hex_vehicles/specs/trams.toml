@@ -52,7 +52,7 @@ wide = 11.6
 paints = {side = [150, 50, 30], roof = [116, 90, 90], frame = [20, 14, 12], rust = [98, 24, 14], gold = [184, 121, 22], glass = "glass_blue", arm = [150, 12, 8]}
 bogies = {at = [-13, 20], long = 9, paint = "frame"}
 frame = {from = -19, to = 26, low = 1.4, high = 3}
-tank = {from = -4, to = 11, low = 1, high = 2.4, paint = "rust"}
+motor = {from = -4, to = 11, low = 1, high = 2.4, paint = "rust"}
 
 [EM400_1.body]
 from = -20

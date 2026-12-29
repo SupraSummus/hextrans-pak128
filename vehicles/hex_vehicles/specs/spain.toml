@@ -274,6 +274,7 @@ bogies.at = [-12, 18]
 [metro.body]
 high = 13
 lamps = {low = 3, apart = 7, front = "white", back = "red"}
+screen.wide = 9
 
 [TMB_Class_100]
 like = "metro"

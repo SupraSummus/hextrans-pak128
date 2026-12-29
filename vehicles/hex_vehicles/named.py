@@ -235,12 +235,13 @@ def stripe(shell, k, out):
 
 
 def panes(shell, k, out):
-    """Windows, doors or ribs, `wide` each, at their `places`, all along it
-    if not said.  With less than a pixel between them they show as one."""
-    half, own = k["wide"] / 2, {"from": shell.s0, "to": shell.s1} | k
-    return [part for s in places(own, k["wide"]) for part in stripe(
-        shell, {"paint": "glass"} | k | {"from": s - half, "to": s + half},
-        out)]
+    """Windows, doors or ribs, `wide` each, a pixel if not said, at their
+    `places`, all along it if not said.  With less than a pixel between them
+    they show as one."""
+    k = {"from": shell.s0, "to": shell.s1, "wide": 1, "paint": "glass"} | k
+    half = k["wide"] / 2
+    return [part for s in places(k, k["wide"]) for part in stripe(
+        shell, k | {"from": s - half, "to": s + half}, out)]
 
 
 def doors(shell, k, out):
@@ -397,10 +398,10 @@ def upright(kind, shell, k, out):
 
 
 def pantograph(shell, k, out):
-    """On the roof at each of `at`, `long` and up to `top`: a diamond, or
-    `arm` 1 or -1, one with its knee before or behind it; the `bar` across
-    may have a paint of its own."""
-    found, paint, half = [], k["paint"], k["long"] / 2
+    """On the roof at each of `at`, `long` and up to `top`, in the paint "arm"
+    if not said: a diamond, or `arm` 1 or -1, one with its knee before or
+    behind it; the `bar` across may have a paint of its own."""
+    found, paint, half = [], k.get("paint", "arm"), k["long"] / 2
     for s in k["at"]:
         foot = shell.at(s)[1]
         knee, arm = foot + 0.5 * (k["top"] - foot), k.get("arm")
@@ -675,12 +676,6 @@ def animals(k):
             for *part, more in middle + paired]
 
 
-KINDS = {"shell": shell, "tank": partial(shell, of=Tank), "bed": bed,
-         "posts": posts, "beam": beam, "boards": boards, "logs": logs,
-         "coils": coils, "stack": stack, "churns": milk_churns,
-         "globes": globes, "cars": cars, "animals": animals}
-
-
 # --- What it runs on ---------------------------------------------------------
 
 def flush(k):
@@ -747,7 +742,11 @@ def hangers(k):
               ("tread", 1, 2), ("runner", 2, 1))))]
 
 
-GEAR = {"wheels": wheels, "bogies": bogies, "hangers": hangers}
+KINDS = {"shell": shell, "tank": partial(shell, of=Tank), "bed": bed,
+         "posts": posts, "beam": beam, "boards": boards, "logs": logs,
+         "coils": coils, "stack": stack, "churns": milk_churns,
+         "globes": globes, "cars": cars, "animals": animals,
+         "wheels": wheels, "bogies": bogies, "hangers": hangers}
 
 
 # --- The vehicle -------------------------------------------------------------
@@ -769,13 +768,21 @@ def present(spec, goods):
             and k.get("of", goods) == goods]
 
 
+def kind_of(name, k, kinds) -> str:
+    """The first word of a part's name if that is a kind, after "load" or
+    "empty" the next, else a shell, unless it says its `kind`."""
+    first, *rest = name.split("_")
+    if first in ("load", "empty") and rest:
+        first = rest[0]
+    return k.get("kind", first if first in kinds else "shell")
+
+
 def parts_of(spec, goods) -> list:
     turn = spec.get("turned", False)
     out, whole = [], {"goods": goods} | {
         k: spec[k] for k in ("from", "to", "wide", "lift") if k in spec}
     for name, k in present(spec, goods):
-        out += (GEAR.get(name.split("_")[0])
-                or KINDS[k.get("kind", "shell")])(
+        out += KINDS[kind_of(name, k, KINDS)](
             whole | painted(name, behind(k) if turn else k, spec))
     far, up = spec.get("shift", 0), spec.get("lift", 0)
     out = [[paint, *([s + far, wide, low + up, high + up]
@@ -858,11 +865,3 @@ def painted_parts(spec, found, shown=sunlight) -> parts.Body:
     parts.put(m, [[(paints if {"word", "vessel", "light"}.isdisjoint(part[-1])
                     else own)[paint], *part] for paint, *part in found])
     return m
-
-
-def values(name) -> int:
-    """How many a person has written for it."""
-    def count(v):
-        return sum(map(count, v.values() if isinstance(v, dict) else v)) \
-            if isinstance(v, (dict, list)) else 1
-    return count(written()[name])

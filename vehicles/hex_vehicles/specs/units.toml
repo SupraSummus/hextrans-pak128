@@ -75,6 +75,11 @@ wide = 11.6
 paints = {frame = [24, 24, 24], dark = [68, 68, 68], pane = "glass"}
 bogies = {at = [-12, 19], long = 8, paint = "frame"}
 body.coupling = {wide = 3, low = 1, high = 5}
+body.paint = "wall"
+body.lamps.back = "red"
+body.roof = "roof"
+body.low = 2
+body.lamps.low = 3
 
 ["SMC_RT-101_(car)"]
 like = "duck"

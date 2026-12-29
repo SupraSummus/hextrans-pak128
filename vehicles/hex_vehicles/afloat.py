@@ -94,12 +94,12 @@ class Hull:
 
 
 def planked(k):
-    """The hull with a `bulwark` so high along the edge of its deck, the top
+    """The hull with a `bulwark`, a pixel high if not said, along the edge of its deck, the top
     of it in the paint `rim`, a `bulkhead` of that paint at each step, and a
     `hold` open to a floor `low`, `wide` and in its own paint.  Its stripes
     go from plank to plank."""
     own, out = Hull(k), []
-    top, rail, hold = own.high, own.high + k.get("bulwark", 0), k.get("hold")
+    top, rail, hold = own.high, own.high + k.get("bulwark", 1), k.get("hold")
     bands = [{"low": 0, "high": rail} | v for name, v in k.items()
              if name.startswith("stripe")]
     if "rim" in k:
@@ -324,11 +324,11 @@ def strut(paint, thick, *ends):
 
 
 def containers(k):
-    """In rows from `from` to `to`, each `across` abreast and as many high as
+    """In rows from `from` to `to`, one or `across` abreast and as many high as
     `tiers` says, `tall` each, their paints by turns."""
-    paints, low, tall = k["paint"], k.get("low", 0), k.get("tall", 4)
-    long, wide = (k["to"] - k["from"]) / len(k["tiers"]), \
-        k["wide"] / k["across"]
+    paints, low, tall = k["paint"], k.get("low", 0), k.get("tall", 4.6)
+    across = k.get("across", 1)
+    long, wide = (k["to"] - k["from"]) / len(k["tiers"]), k["wide"] / across
     return [box(paints[(3 * i + 2 * j + 5 * z + (i * j + z) % 3)
                        % len(paints)],
                 k["from"] + long * i + 0.15, k["from"] + long * (i + 1) - 0.15,
@@ -336,7 +336,7 @@ def containers(k):
                 p=abs(p), only=1 if p >= 0 else -1)
             for i, tiers in enumerate(k["tiers"])
             for j, p in enumerate(spread((wide - k["wide"]) / 2,
-                                         (k["wide"] - wide) / 2, k["across"]))
+                                         (k["wide"] - wide) / 2, across))
             for z in range(tiers)]
 
 
@@ -474,11 +474,6 @@ KINDS = named.KINDS | STANDING | {
     "shrouds": shrouds, "lines": lines}
 
 
-def kind_of(name, k):
-    return k.get("kind") or next(
-        (word for word in name.split("_")[:2] if word in KINDS), "shell")
-
-
 def foot(spec, k, s):
     """How high over the water the part `k` counts its heights from, at
     `s`."""
@@ -492,14 +487,14 @@ def top(spec, name, s):
         return Hull(spec | k).deck(s)
     return foot(spec, k, s) + (
         k.get("low", 0) + k.get("storeys", 1) * k.get("tall", 4)
-        if kind_of(name, k) == "house" else k["high"])
+        if named.kind_of(name, k, KINDS) == "house" else k["high"])
 
 
 def parts_of(spec, goods, tack) -> list:
     out, whole = [], {"goods": goods, "tack": tack} | {
         k: spec[k] for k in ("from", "to", "wide")}
     for name, k in named.present(spec, goods):
-        kind = kind_of(name, k)
+        kind = named.kind_of(name, k, KINDS)
         found = KINDS[kind](whole | named.painted(name, k, spec))
         if kind != "hull":
             ends = [end[0] for _, *ends, _ in found for end in ends]
