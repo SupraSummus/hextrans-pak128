@@ -113,8 +113,13 @@ path = false
 post = {at = [[-28.5, 26.5], [-15, 26.5], [-1.5, 26.5]], high = 19, paint = "ochre"}
 wing = {at = [11.5, -12], windows = {front = [18]}, gable = false}
 tree = {high = 51}
-flue = {at = [22, -6]}
+stack = {at = [26, -9]}
 flowers = {at = [-5, 29], wide = 14, deep = 7, high = 6, blooms = ["yellow_bloom", "yellow_bloom", "sky_bloom"]}
+
+[RES_10_08.house]
+gable = false
+windows = {front = false}
+windows_porch = {front = 1, wide = 26, low = 3, high = 17, deep = 9, paint = "wall", sill = "wood"}
 
 [RES_10_08.paints]
 wall = [255, 230, 225]
@@ -237,6 +242,7 @@ stain = {}
 like = "RES_07_13"
 paints = {wall = [145, 95, 90], wine = [145, 95, 90], brown = [100, 85, 70], roof = [85, 80, 80]}
 flue = false
+aerial = {at = [0, 0], foot = 28, high = 24}
 step = {at = [25.5, 17]}
 post = {at = [23.5, 23.5]}
 wing = {at = [7.5, -14.5], deep = 33, windows = {high = 16, reveal = "black"}, roof = {high = 5}, ledge = false}

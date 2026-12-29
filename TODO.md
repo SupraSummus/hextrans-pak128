@@ -92,6 +92,12 @@ its trusses are wide plates with round holes,
 and its walk sags along two sides.
 `RES_00_07` is drawn from a photo, in another perspective.
 The bust of `RES_02_33` is another head.
+The board of `COM_07_02` shows three bars where a rounded W was drawn,
+and the locomotive beside it is a plain cylinder.
+The hall of `IND_10_12` lacks the blue frames that lean on its walls,
+and the garage of `RES_05_09` its door.
+The towers of `ABBYS_0` have smooth roofs,
+eight-sided ones with a dark rim were drawn.
 Next move: a truss of plates among the words, for `IND_06_27`.
 
 **Private cars were seen in a game only by a trick.**

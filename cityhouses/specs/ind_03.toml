@@ -20,7 +20,7 @@ ears = 0.15
 
 [IND_03_05]
 like = "IND_02_05"
-paints = {wall = [130, 125, 110], roof = "wood"}
+paints = {wall = [205, 200, 192], planks = [170, 165, 160], roof = "wood"}
 
 [IND_03_15]
 ground = "grass"

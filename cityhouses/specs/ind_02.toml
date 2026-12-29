@@ -57,7 +57,8 @@ bush_front = {at = [10, 27.5], high = 10, wide = 12}
 wheel = {at = [2, 3], foot = 4, facing = "right", paint = "dark_slate", deep = 4, wide = 19}
 
 [IND_02_05.paints]
-wall = [95, 80, 60]
+wall = [190, 178, 158]
+planks = [150, 130, 95]
 roof = [110, 90, 65]
 slate = [115, 110, 95]
 grass = [130, 140, 70]
@@ -68,9 +69,11 @@ dark_slate = [105, 95, 90]
 [IND_02_05.house]
 at = [-9.5, 2.5]
 wide = 17
-high = 21
-roof = {kind = "hip", high = 18, eaves = 3, laid = "shingles"}
-stripe = {paint = "black", low = 8, high = 9}
+high = 26
+roof = {kind = "hip", high = 12, eaves = 2, laid = "shingles"}
+stripe = {paint = "planks", low = 0, high = 9}
+stripe_beam = {paint = "black", low = 9, high = 10}
+windows = {front = 1, wide = 3, low = 16, high = 20}
 
 [IND_02_15]
 ground = "cobbles"

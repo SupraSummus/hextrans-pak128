@@ -86,7 +86,8 @@ roof = {laid = "shingles", along = "deep", high = 14}
 [RES_07_04]
 like = "RES_01_10"
 tree = {paint = false}
-flue = {at = [-4.5, 19], high = 8, on = "house"}
+flue = {at = [-4.5, 19], high = 8, paint = "pale_grey", on = "house"}
+stack = false
 
 [RES_07_04.paints]
 wall = [195, 180, 150]

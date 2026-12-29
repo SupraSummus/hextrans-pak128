@@ -197,7 +197,7 @@ sail = {kind = "beam", at = [20, -9], foot = 2, high = 84, paint = "timber"}
 roof = [118, 112, 100]
 timber = [45, 25, 20]
 brick = [120, 66, 45]
-thatch = [100, 96, 86]
+thatch = [125, 118, 104]
 slate = [115, 115, 112]
 cloth = [150, 136, 118]
 
@@ -205,7 +205,7 @@ cloth = [150, 136, 118]
 kind = "turned"
 at = [7, -7]
 foot = 40
-profile = [[19, 0], [26, 8], [26, 10], [23, 15], [14, 20], [4, 23], [0.5, 27]]
+profile = [[17, 0], [24, 7], [23, 9], [13, 13], [6, 17], [0.5, 23]]
 paint = "thatch"
 
 [IND_01_16.sail_across]

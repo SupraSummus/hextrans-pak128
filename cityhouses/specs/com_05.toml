@@ -102,15 +102,15 @@ ground = "cobbles"
 panel = {at = [1, -14], wide = 41, high = 4, paint = "pale_grey", on = "house", thick = "stout"}
 step = {at = [25, 7], wide = 7, deep = 40, paint = "moss"}
 block_front = {at = [[-13, 22], [12, 22]], wide = 4, deep = 3, foot = 19, high = 4, paint = "wall"}
-flue = {at = [21, 13], high = 14, paint = "iron", wide = 1, on = "house"}
+mast = {kind = "post", at = [19, 11], high = 19, paint = "iron", on = "house"}
 block = {kind = "vent", at = [[-9.5, -9.5], [-9.5, -3], [-9.5, 3.5], [-9.5, 10]], wide = 10, deep = 4, high = 4, paint = "stone", on = "house"}
 
 [COM_05_05.paints]
 frame = [130, 100, 100]
-pale_grey = [150, 145, 150]
+pale_grey = [195, 190, 188]
 moss = [85, 90, 45]
 glass = [110, 105, 150]
-wall = [150, 150, 150]
+wall = [195, 190, 185]
 
 [COM_05_05.house]
 at = [0.5, 1.5]

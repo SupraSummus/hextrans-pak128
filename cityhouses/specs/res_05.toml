@@ -266,7 +266,8 @@ palings = {at = [5.5, 28], ends = [[17.5, 28]], high = 4, paint = "ochre", foot 
 beam = {at = [11.5, 28], wide = 19, foot = 7, paint = "ochre", thick = "thin"}
 wing = {at = [-12, -12.5], wide = 24, windows = {left = [12], low = 10, high = 18}, gable = false}
 path = {at = [-14, 19], wide = 24}
-flue = {at = [4, -0.5], foot = 32, high = 6}
+flue = {at = [4, -0.5], foot = 32, high = 6, paint = "pale_grey"}
+stack = false
 car = {at = [-14, 20], facing = "back", type = "estate", paint = "orange"}
 
 [RES_05_09.paints]
@@ -283,13 +284,14 @@ orange = [250, 80, 60]
 at = [15, 0]
 wide = 26
 high = 21
-windows = {right = [20, 37, 49], back = 2, left = [36], low = 8, high = false}
+windows_porch = {front = 1, wide = 24, low = 3, high = 18, deep = 9, paint = "wall", sill = "wood"}
+windows = {front = false, right = [20, 37, 49], back = 2, left = [36], low = 8, high = false}
 windows_square = false
 gable = false
 
 [RES_05_09.post]
-at = [[2.5, 28], [15, 28], "front right"]
-high = 23
+at = [[2.5, 28], [15, 28], [27, 28]]
+high = 19
 paint = "ochre"
 thick = "thin"
 
@@ -985,15 +987,15 @@ vents = {at = [[-2.5, 10], [5.5, 10], [-2.5, 17], [5.5, 17]]}
 views = 4
 ground = "cobbles"
 panel = {at = [22, 18], wide = 5, high = 13, paint = "moss", thick = "stout"}
-flue = {at = [-14, 2], foot = 189, high = 28, paint = "pale_silver", wide = 1}
+mast = {kind = "post", at = [-14, 2], foot = 189, high = 28, paint = "white"}
 
 [RES_05_60.paints]
-wall = [100, 70, 55]
-olive = [154, 100, 83]
+wall = [95, 72, 52]
+olive = [140, 98, 70]
+tiles = [160, 100, 85]
 cream = [220, 200, 165]
 pale_grey = [160, 160, 165]
 moss = [60, 55, 60]
-pale_silver = [220, 195, 195]
 
 [RES_05_60.house]
 at = [-8, 8]
@@ -1003,7 +1005,7 @@ storey = 15
 plinth = 5
 windows = {faces = 1, wide = 47, low = 0, high = 5, paint = "olive"}
 windows_black = {faces = 1, wide = 45, low = 5, high = 14, paint = "grey"}
-deck = "olive"
+deck = "tiles"
 laid = "flags"
 parapet = {paint = "olive", high = 4}
 windows_lit = {faces = [4, 12, 20, 30, 36, 43], wide = 3, low = 5, high = 14, paint = "cream"}

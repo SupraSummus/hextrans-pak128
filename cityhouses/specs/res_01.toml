@@ -227,7 +227,7 @@ roof = {along = false}
 views = 4
 path = {at = [2.5, 17], wide = 7, deep = 22}
 tree = {at = [20, 20], high = 57, paint = "needles"}
-flue = {at = [22, -4], high = 36, paint = "pale_grey"}
+stack = {kind = "block", at = [26, -9], wide = 4, high = 39, laid = "stones", paint = "pale_grey"}
 
 [RES_01_10.paints]
 wall = [150, 45, 45]
@@ -575,7 +575,10 @@ windows = {faces = [12, 35], low = 18, high = 26, rim = "rim", reveal = "black"}
 windows_attic = {faces = [15, 28], low = 44, high = 52, rim = "rim", reveal = "black"}
 windows_porch = {faces = [24], wide = 14, low = 0, high = 26, paint = "rim", arch = true}
 door = {faces = [24], paint = "door", wide = 7, high = 19, arch = true}
-roof = {along = "deep", high = 19, laid = "tiles"}
+roof.along = "deep"
+roof.high = 19
+roof.laid = "tiles"
+roof.dormers = {right = [13, 40], wide = 10, high = 8, inset = 1, paint = "slabs", rim = "white"}
 blotches = {paint = "ivy", share = 0.45}
 
 [RES_01_22.wing]
@@ -588,7 +591,6 @@ roof.kind = "shed"
 roof.laid = "tiles"
 roof.side = "right"
 roof.high = 25
-roof.dormers = {right = [8, 30], wide = 10, high = 8, inset = 11, paint = "slabs", rim = "white"}
 blotches = {paint = "ivy", share = 0.45}
 
 [RES_01_23]
