@@ -35,8 +35,8 @@ TRACKS = (((-0.83, -0.09), (-1.6, 0.24)), ((-0.62, 0.0), (-0.68, 0.14),
           ((-0.62, 0.2), (-0.72, 0.42), (-0.76, 0.62), (-0.8, 0.84),
            (-0.96, 0.92), (-1.15, 0.92)),
           ((-0.7, -0.92), (-0.82, -0.86), (-0.9, -0.84)))
-COTTON = Plants(0.085, (168, 214, 70), (92, 70, 20), (1.05, 0.5, None),
-                fleck=(255, 255, 250), share=0.08)
+COTTON = Plants(0.06, (160, 202, 74), (92, 70, 20), (1.05, 0.5, None),
+                fleck=(255, 255, 250), share=0.05)
 
 
 def fieldwork(wx, wy, sx, sy, wz):
@@ -125,7 +125,7 @@ def old_car(model, s, p):
 def cotton_field():
     model = Model()
     ground(model, PLOT, fieldwork)
-    stand(model, FARM, FIELD, 1.84, -1.84, 1.84, COTTON)
+    stand(model, FARM, FIELD, 1.84, -1.84, 1.84, COTTON, turn=True)
     farmhouse(model)
     tin_shed(model, FARM, -1.03, -0.64, -0.5, 0.02, 0.26, 0.335, open_end=True)
     for k in range(6):
