@@ -9,8 +9,8 @@ from tools.threed.textures import render_coat
 from tools.threed.through_stop import Reach, spaced
 
 from .parts import (
-    BACK, OWNER, PLANK, Z, across, end_beam, frames, gravel, planks,
-    platform, surface)
+    BACK, OWNER, PLANK, SECOND, Z, across, end_beam, frames, gravel,
+    planks, platform, surface)
 
 PILLAR, RAW = (168, 168, 168), (184, 174, 164)
 FASCIA = OWNER[4]
@@ -56,10 +56,9 @@ def sign(model, fr: Frame, reach: Reach, k, *, z, posts):
 
 
 def notice(model, fr: Frame):
-    """The timetable in a yellow frame."""
-    yellow = (222, 190, 8)
+    """The timetable in a frame of the owner's second colour."""
     for p in (-0.07, 0.06):
-        add_post(model, fr, BACK, p, 0.015, Z, 0.225, yellow)
+        add_post(model, fr, BACK, p, 0.015, Z, 0.225, SECOND[5])
     add_block(model, fr, BACK - 0.007, BACK + 0.007, -0.07, 0.06, 0.07, 0.215,
               (240, 230, 222))
     for side in (-1, 1):

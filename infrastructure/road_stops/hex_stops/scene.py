@@ -22,7 +22,7 @@ from tools.threed import through_stop
 from tools.threed.through_stop import Stop
 
 from .parts import (
-    BROWN, CRATES, SUN, YELLOW, canopy, crates, letter_box, loading_bank,
+    BROWN, CRATES, SECOND, canopy, crates, letter_box, loading_bank,
     pavement, post_sign, shelter, sides, stop_sign, zigzag)
 
 STOPS_DIR = Path(__file__).resolve().parent.parent
@@ -32,7 +32,7 @@ def bus(under, house, over, fr, reach, *, bay=True, hut=None, roof=None,
         wooden=False):
     """A bus stop, with a `bay` painted on the road from the classic era
     on, a `hut` or a `roof` of `tin` or `glass`."""
-    foot = YELLOW if bay else None
+    foot = SECOND[6] if bay else None
     for k, (f, r) in enumerate(sides(fr, reach)):
         model = under if k else over
         pavement(under, f, r)
@@ -45,7 +45,8 @@ def bus(under, house, over, fr, reach, *, bay=True, hut=None, roof=None,
             canopy(model, f, r, glass=roof == "glass", foot=foot,
                    post=k and r.ends[0])
         if r.ends[1]:
-            kw = dict(colour=BROWN, ink=SUN) if wooden else dict(foot=foot)
+            kw = dict(colour=BROWN, ink=SECOND[7]) if wooden else \
+                dict(foot=foot)
             stop_sign(model, f, r, **kw)
 
 

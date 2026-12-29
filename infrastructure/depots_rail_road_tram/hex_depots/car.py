@@ -6,6 +6,7 @@ from tools.threed.plot import on_wall
 from tools.threed.props import along
 from tools.threed.shaders import everywhere, pixel_noise
 from tools.threed.solids import Frame, add_block
+from tools.threed.special_colours import PLAYER
 from tools.threed.textures import cloud
 
 from .shell import (
@@ -13,7 +14,7 @@ from .shell import (
 
 RED, GREY = (142, 58, 52), (140, 122, 116)
 TILES = (190, 112, 82)
-RIM, BLUE = (118, 26, 24), (104, 142, 180)
+RIM, EDGE = (118, 26, 24), PLAYER[0][4]
 STEEL, GAP = (56, 82, 98), (140, 82, 76)
 NIGHT = (22, 32, 46)
 W, D, EAVE = 0.55, 0.575, 0.49  # half its plan, the lower roof
@@ -60,7 +61,7 @@ def depot(model, fr: Frame):
     add_block(model, fr, -TOP_W - 0.02, TOP_W + 0.02, -D - 0.02, D + 0.02,
               TOP, TOP + 0.015, RIM)
     add_block(model, fr, -TOP_W - 0.02, TOP_W + 0.02, -D - 0.02, D + 0.02,
-              TOP + 0.015, TOP + 0.03, BLUE)
+              TOP + 0.015, TOP + 0.03, EDGE)
     add_block(model, fr, -TOP_W, TOP_W, -D, D, TOP + 0.03, TOP + 0.034,
               TILES, top_shader=roof)
     for k in range(6):

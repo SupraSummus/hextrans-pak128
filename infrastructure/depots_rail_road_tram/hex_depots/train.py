@@ -8,7 +8,8 @@ from tools.threed.plot import limb, on_wall, plate
 from tools.threed.props import shade
 from tools.threed.render import LIT
 from tools.threed.solids import Frame, add_block, add_face, ngon
-from tools.threed.special_colours import LAMP_YELLOW, WINDOW, WINDOW_LILAC
+from tools.threed.special_colours import (
+    LAMP_YELLOW, PLAYER, WINDOW, WINDOW_LILAC)
 from tools.threed.textures import cloud, seams
 
 from .shell import (
@@ -18,7 +19,7 @@ BRICK, FRAME = (212, 100, 92), (112, 26, 24)
 PANEL = (172, 50, 46)
 SHEET = (130, 122, 104)
 LAMP = LAMP_YELLOW
-IRON, BLUE = (22, 26, 26), (62, 112, 146)
+IRON, EDGE = (22, 26, 26), PLAYER[0][2]
 W, P0, P1 = 0.455, -0.6, 0.46
 EAVE, RIDGE = 0.45, 0.67
 # Half of the outline of a gable, from the middle out.
@@ -179,10 +180,10 @@ def roof(model, fr: Frame):
         add_block(model, fr, q0, q1, c, d, slope(edge), slope(edge) + lift,
                   IRON)
         add_block(model, fr, *sorted((edge, edge + 0.024 * sign)), c, d,
-                  slope(edge) + lift * 0.45, slope(edge) + lift * 0.75, BLUE)
+                  slope(edge) + lift * 0.45, slope(edge) + lift * 0.75, EDGE)
         for p, out in ((c, -0.01), (d, 0.01)):
             for lo, hi, off, colour in ((0.0, 1.0, 0.0, IRON),
-                                        (0.45, 0.75, out, BLUE)):
+                                        (0.45, 0.75, out, EDGE)):
                 add_face(model, [fr.world(s, p + off, slope(s) + lift * z)
                                  for s, z in ((edge, lo), (0.0, lo),
                                               (0.0, hi), (edge, hi))],

@@ -20,10 +20,10 @@ from tools.threed.special_colours import LAMP_YELLOW, PLAYER
 from tools.threed.textures import sheeting, weathered, yard
 from tools.threed.through_stop import Reach, slab, spaced
 
-OWNER = PLAYER[0]
+OWNER, SECOND = PLAYER
 IN, Z = 0.4, 0.044              # the kerb, the platform
 KERB, IRON = (152, 152, 152), (52, 54, 60)
-YELLOW, BLACK = (255, 226, 0), (18, 18, 20)
+BLACK = (18, 18, 20)
 PALE, SUN = (240, 240, 244), (255, 249, 60)
 BEIGE, BROWN = (204, 186, 174), (160, 84, 16)
 TIN, STAIN = (176, 176, 176), (196, 160, 160)
@@ -147,11 +147,10 @@ def stop_sign(model, f: Frame, reach: Reach, *, foot=None, colour=BEIGE,
 
 
 def letter_box(model, f: Frame, s, p):
-    """Yellow and round-topped, its slot to the road."""
+    """Round-topped, in the owner's second colour, its slot to the road."""
     w = 0.04
-    add_post(model, f, s, p, w, Z + 0.015, Z + 0.125, YELLOW,
-             side_color=(226, 188, 4))
-    add_post(model, f, s, p, w * 0.7, Z + 0.125, Z + 0.15, SUN)
+    add_post(model, f, s, p, w, Z + 0.015, Z + 0.125, SECOND[6])
+    add_post(model, f, s, p, w * 0.7, Z + 0.125, Z + 0.15, SECOND[7])
     plate(model, f, "back s", s - w, box(p - 0.03, p + 0.03, Z + 0.085,
                                          Z + 0.105), BLACK)
 
