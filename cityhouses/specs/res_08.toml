@@ -357,7 +357,7 @@ deep = 21
 storeys = 6
 storey = 16
 plinth = 2
-windows = {front = 4, sides = 2, rim = "frame", panes = 1, lit = 0.4}
+windows = {front = 4, sides = 2, rim = "frame", panes = 1}
 door = {front = [13], paint = "felt"}
 deck = "deck"
 stain = {}

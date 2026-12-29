@@ -239,6 +239,7 @@ ledge = {low = 32, high = 1, paint = "rim"}
 roof = {high = 3, eaves = 2}
 
 [IND_07_16]
+lit = 0
 ground = "slabs"
 top = {at = [-6.5, 1], wide = 47, deep = 64, high = 2, on = "house", paint = "wine", deck = "roof"}
 
@@ -270,11 +271,11 @@ wide = 45
 deep = 62
 high = 40
 pilasters = {front = [3, 42], wide = 5, paint = "white"}
-windows = {front = 1, wide = 34, low = 1, high = 37, panes = 9, posts = "steel", lit = 0.3}
+windows = {front = 1, wide = 34, low = 1, high = 37, panes = 9, posts = "steel"}
 windows_engines = {front = [15, 30], wide = 7, low = 2, high = 14, paint = "red"}
 windows_engines_upper = {front = [22], wide = 6, high = 30, paint = "green"}
 bars_beam = {at = [0, 31.5], wide = 34, deep = 1, low = 21, high = 23, paint = "white"}
-windows_back = {back = 3, wide = 6, low = 10, high = 20, lit = 0.3}
+windows_back = {back = 3, wide = 6, low = 10, high = 20}
 
 [IND_07_16.annex]
 at = [22, -4]
@@ -282,7 +283,7 @@ wide = 16
 deep = 53
 high = 14
 door = {front = 1, wide = 5, paint = "door", rim = "iron"}
-windows = {right = [11, 28, 45], wide = 6, high = 11, rim = "brown", lit = 0.3}
+windows = {right = [11, 28, 45], wide = 6, high = 11, rim = "brown"}
 roof = {kind = "shed", side = "right", high = 9, paint = "tiles"}
 
 [IND_07_17]

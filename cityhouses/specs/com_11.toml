@@ -13,6 +13,7 @@ slab = {at = [[-7, 2], [9, 2]], wide = 7, deep = 20}
 vents = {at = [[-20, -14], [-7, -14], [7, -14], [20, -14], [-20, 16], [-7, 16], [7, 16], [20, 16]]}
 
 [COM_11_15]
+lit = 0.3
 ground = "cobbles"
 fir = {at = [4, -29.5], high = 50}
 palings = {at = [[30, 26]], ends = [[30, -28]], high = 7, paint = "felt"}
@@ -437,6 +438,7 @@ hook = 0
 paint = "navy"
 
 [COM_11_59]
+lit = 0.3
 ground = "cobbles"
 block = {at = [-5, 5], wide = 5, high = 6, paint = "tan", on = "house"}
 flue = {at = [-12, 14], high = 20, paint = "felt", wide = 1, on = "house"}
@@ -460,9 +462,9 @@ storeys = 11
 storey = 18
 plinth = 4
 high = 198
-windows = {faces = 1, wide = 21, low = 2, high = 11, rim = "rim", lit = 0.3}
+windows = {faces = 1, wide = 21, low = 2, high = 11, rim = "rim"}
 windows_ends = {faces = 1, wide = 21, low = 2, high = 3, paint = "dark_black"}
-windows_sides = {sides = 2, wide = 14, low = 2, high = 11, rim = "rim", lit = 0.3, reveal = "black"}
+windows_sides = {sides = 2, wide = 14, low = 2, high = 11, rim = "rim", reveal = "black"}
 windows_wide = {sides = 2, wide = 14, low = 2, high = 3, paint = "dark_black"}
 door = {front = [26], paint = "dark_black", wide = 4, high = 10}
 deck = [122, 138, 156]

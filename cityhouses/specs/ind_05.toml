@@ -98,6 +98,7 @@ roof = {along = "deep", high = 3, eaves = 0}
 chimney = {at = [0, 0], deep = 16, high = 5, paint = "silver"}
 
 [IND_05_06]
+lit = 0.3
 ground = "cobbles"
 cypress = {at = [26, 19], high = 16}
 vent = {at = [[-2, 14], [10, -10]], wide = 12, high = 3, on = "house"}
@@ -200,6 +201,7 @@ door = {right = [12], paint = "green"}
 roof = {kind = "shed", side = "front", high = 4, laid = "tiles"}
 
 [IND_05_08]
+lit = 0.3
 ground = "cobbles"
 annex = {at = [25, 15], wide = 10, deep = 8, high = 12, deck = "wall"}
 chimney = {at = [25, -19], high = 77, paint = "red", wide = 6}
@@ -228,7 +230,7 @@ plinth = 6
 high = 34
 paint = "purple"
 windows = {faces = [3, 14], wide = 6, low = 5, high = 11, floors = "top"}
-windows_ground = {sides = 1, wide = 20, high = 9, paint = "brown", floors = "ground"}
+windows_ground = {sides = 1, wide = 20, high = 9, paint = "brown", floors = "ground", lit = true}
 windows_top = {faces = [3, 14], wide = 6, low = 5, high = 11, paint = "grey", floors = "top"}
 deck = "roof"
 
@@ -318,6 +320,7 @@ wide = 2
 cowl = true
 
 [IND_05_11]
+lit = 0.6
 vent = {at = [12, 6], wide = 9, high = 4, on = "house"}
 ground = "cobbles"
 fence = {high = 7, apart = 3, paint = "fence"}
@@ -523,6 +526,7 @@ hut = {at = [-14, -13], wide = 9, deep = 8, high = 7, paint = "hut"}
 vents = {at = [-13, -13], wide = 1.6, high = 20, paint = "hut"}
 
 [IND_05_15]
+lit = 0.3
 ground = "grass"
 yard = {at = [4, 8], wide = 26, deep = 44}
 chimney = {at = [-19, -10], wide = 3, high = 61, paint = "orange"}
@@ -582,6 +586,7 @@ door = {right = 1, wide = 11, high = 13, paint = "pale_door", rim = "iron"}
 parapet = {paint = "frame", high = 1}
 
 [IND_05_16]
+lit = 1
 ground = "cobbles"
 lamps = {at = [[-8, 32], "front right", "right", "back right"], high = 11, shade = "enamel"}
 steps = {at = [[29, -17], [29, 13]], side = "left", wide = 5, deep = 6, high = 3, paint = "band"}
@@ -623,6 +628,7 @@ stripe = {low = 13, high = 14, paint = "band"}
 roof = {kind = "hip", high = 18, eaves = 3, laid = "tiles"}
 
 [IND_05_17]
+lit = 0.3
 ground = "cobbles"
 sand = {at = "back right", wide = 35, deep = 29}
 hedge = {high = 11, sides = ["back", "right"]}
@@ -757,6 +763,7 @@ ends = [[26, 14, 4], [26, -10, 4]]
 wide = 2
 
 [IND_05_19]
+lit = 0
 ground = "grass"
 path = {at = [9, 20], wide = 14, deep = 24}
 wall = {high = 11, laid = "bricks", paint = "wall"}
@@ -934,6 +941,7 @@ lift_truck = {at = [24, 25], facing = "right"}
 
 [IND_05_24]
 like = "IND_05_23"
+lit = 0.3
 paints = {steel = [160, 160, 170], orange = [225, 122, 20]}
 crate = {kind = "block", at = [22, 12], wide = 10, deep = 8, high = 11, laid = "boards", paint = "orange"}
 house = {door = {front = [19], wide = 15, high = 13, paint = "steel"}}
@@ -1086,6 +1094,7 @@ like = "IND_05_27"
 piping_left = {at = [-14, 16.5], foot = 8, paint = "yellow", ends = [[-2, 16.5, 8]], wide = 2}
 
 [IND_05_29]
+lit = 0.3
 ground = "cobbles"
 panel = {at = "back left", deep = 42, high = 3, paint = "rail", on = "house"}
 panel_back = {at = "back left", wide = 62, high = 3, paint = "rail", on = "house"}
@@ -1108,8 +1117,8 @@ storey = 16
 high = 53
 deck = [12, 12, 14]
 brick = {paint = "mortar", share = 0.3}
-windows = {front = [16], left = 3, back = 1, low = 8, high = 16, rim = "slabs", lit = 0.3, reveal = "black"}
-windows_upper = {front = [5], low = 8, high = 16, rim = "slabs", floors = "upper", lit = 0.3, reveal = "black"}
+windows = {front = [16], left = 3, back = 1, low = 8, high = 16, rim = "slabs", reveal = "black"}
+windows_upper = {front = [5], low = 8, high = 16, rim = "slabs", floors = "upper", reveal = "black"}
 door = {front = [6], wide = 7, high = 14, rim = "fence", paint = "grey"}
 
 [IND_05_29.wing]
@@ -1127,7 +1136,7 @@ wide = 7
 deep = 8
 high = 15
 brick = {paint = "mortar", share = 0.3}
-windows = {all = 1, low = 6, high = 12, rim = "slabs", lit = 0.3, reveal = "black"}
+windows = {all = 1, low = 6, high = 12, rim = "slabs", reveal = "black"}
 
 [IND_05_29.flue]
 at = [[-20, 0], [-20, -8], [-20, -16]]
@@ -1145,4 +1154,5 @@ paint = "fence"
 
 [IND_05_30]
 like = "IND_05_29"
+lit = 0
 paints = {wall = [175, 115, 50], mortar = [135, 85, 45]}

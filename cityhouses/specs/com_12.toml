@@ -1,4 +1,5 @@
 [COM_12_01]
+lit = 1
 ground = "cobbles"
 slab = {at = [0.5, -1.5], wide = 45, deep = 5, foot = 15, paint = "tan"}
 yard = {at = "front left", wide = 42, deep = 21}
@@ -28,5 +29,5 @@ high = 16
 windows = {faces = [35], sides = 1, wide = 12, low = 5, rim = "frame", reveal = "black"}
 windows_sides = {sides = 1, low = 7, high = 11, paint = "grey"}
 windows_ends = {faces = [35], wide = 8, low = 9, high = 11, paint = "yellow"}
-door = {front = [14, 19], back = [17, 22], paint = "glass", wide = 4, high = 13, rim = "frame"}
+door = {front = [14, 19], back = [17, 22], paint = "glass", wide = 4, high = 13, rim = "frame", lit = true}
 roof = {laid = "shingles", high = 13}

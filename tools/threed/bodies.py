@@ -18,7 +18,7 @@ import numpy as np
 
 from .building_kit import add_beam
 from .laid import PX, ROOFS, UP, bond, gable_wall, gravel
-from .panes import SomeLit, panes
+from .panes import panes
 from .shaders import cell_noise, everywhere, pixel_noise
 from .snow import sweep
 from .solids import Frame, add_block, add_face
@@ -155,14 +155,14 @@ def rafters(fr: Frame, colour, pitch, under):
     return shader
 
 
-def glazed(shader, fr: Frame, panes, wide, high, glass):
+def glazed(shader, fr: Frame, places, wide, high, glass):
     """The slope of the `shader` with windows in it."""
     def through(wx, wy, sx, sy, *wz):
         rgb, solid = shader(wx, wy, sx, sy, *wz)
         s, p = (v / PX for v in fr.local(wx, wy))
-        for u, up in panes:
+        for u, up in places:
             rgb[(np.abs(s - u) < wide / 2) & (np.abs(p) > up)
-                & (np.abs(p) < up + high)] = glass
+                & (np.abs(p) < up + high)] = panes(glass, [u], [up])[0]
         return rgb, solid
     return through
 
@@ -199,11 +199,10 @@ class Windows:
     lows: list
     wide: float
     high: float
-    glass: tuple
+    glass: tuple                                    # or `SomeLit`
     rim: tuple = None
     bar: tuple = None
     panes: tuple = None                             # across, up
-    lit: float = 1
     deep: float = 0
     reveal: tuple = None
     shape: str = None
@@ -245,11 +244,8 @@ class Windows:
         yield from self.bars(u0, u1, low, high)
 
     def pane(self, u, low):
-        """The colour of one; if it is not in the share that is `lit`, one
-        that no grain makes that of a lit one."""
-        dark = (*self.glass[:2], self.glass[2] - 4)
-        return tuple(panes(SomeLit(self.lit, dark, self.glass),
-                           [int(u)], [int(low)])[0].tolist())
+        """The colour of one."""
+        return tuple(panes(self.glass, [int(u)], [int(low)])[0].tolist())
 
     def bars(self, u0, u1, low, high):
         """What one sees in the pane: goods on their shelves, a curtain, and
@@ -656,10 +652,11 @@ class Body:
             for h, inside in ((low + 2 * TIE, low - 9), (high, high + 9)):
                 self.face([(q, h) for q in (c, d, pane.d, pane.c)],
                           some.sill or reveal, (c, inside))
+            glass = some.pane(u0, low)
             self.face([(pane.c, low), (pane.d, low), (pane.d, high),
-                       (pane.c, high)], some.glass, (pane.point(0, 9), low),
-                      self.painted(pane, some.pane(u0, low), some.bars(
-                          0, u1 - u0, low, high)))
+                       (pane.c, high)], glass, (pane.point(0, 9), low),
+                      self.painted(pane, glass,
+                                   some.bars(0, u1 - u0, low, high)))
         sweep(self.model, n)
 
 
@@ -852,7 +849,7 @@ def bent(kind, deep, high):
 
 def windows(body: Body, *, wide=4, low=4, high=None, floors=None, abreast=1,
             paint="glass", rim=None, shutters=None, hood=None,
-            gabled=False, sill=None, panes=0, posts=None, lit=1, deep=None,
+            gabled=False, sill=None, panes=0, posts=None, lit=None, deep=None,
             reveal=None, arch=False, round=False, curtain=None, goods=(),
             **sides):
     """`wide`, from `low` to `high`, in a `rim`, of so many `panes` across
@@ -862,7 +859,7 @@ def windows(body: Body, *, wide=4, low=4, high=None, floors=None, abreast=1,
     `shutters`, a `sill` under them, a
     `hood` over them, flat or `gabled`; behind them a `curtain`, gathered, or
     the `goods` of a shop in several paints; or so many `abreast` at each
-    place.  By night all are lit, or a share of them, `lit`."""
+    place.  At night a share of them is `lit`."""
     rows = {side: [u + (i - (abreast - 1) / 2) * (wide + 1)
                    for u in at for i in range(abreast)]
             for side, at in body.rows(sides).items()}
@@ -875,21 +872,21 @@ def windows(body: Body, *, wide=4, low=4, high=None, floors=None, abreast=1,
     panes = panes if isinstance(panes, list) else [panes, 2]
     body.look.windows.append(Windows(
         rows, [f + low for f in body.heights(floors)], wide,
-        7 if high is None else high - low, body.colour(paint), rim, bar,
-        panes, lit, deep, reveal, "round" if round else
+        7 if high is None else high - low, body.plot.glass(paint, lit), rim,
+        bar, panes, deep, reveal, "round" if round else
         "arch" if arch is True else arch or None, shutters, hood,
         gabled, sill, curtain, tuple(map(body.colour, goods))))
 
 
 def door(body: Body, *, paint="wood", low=0, high=11, wide=6, floors="ground",
-         **k):
+         lit=0, **k):
     """`front = 1` puts it in the middle, `front = [9]` there; an "arch" is
-    open."""
+    open.  At night it is dark, unless it is `lit`."""
     windows(body, paint=paint, low=low, high=high, wide=wide, floors=floors,
-            **k)
+            lit=lit, **k)
 
 
-def shop(body: Body, *, sides, high=10, paint="white", goods=()):
+def shop(body: Body, *, sides, high=10, paint="white", goods=(), lit=None):
     """A front of glass on the ground floor, from end to end of the `sides`,
     `high`, with a post every five pixels and `goods` behind it."""
     for side in sides:
@@ -897,7 +894,7 @@ def shop(body: Body, *, sides, high=10, paint="white", goods=()):
         n = round(long / 5)
         body.look.windows += [
             Windows({at: [long / 2]}, [body.foot + 1], long - 1, high,
-                    body.colour("glass"),
+                    body.plot.glass("glass", lit),
                     goods=tuple(map(body.colour, goods))),
             Windows({at: [long * i / n for i in range(1, n)]},
                     [body.foot + 1], 0.8, high, body.colour(paint))]
@@ -1119,7 +1116,7 @@ def sloping(body: Body, kind, paint, *, eaves=1.5, high=None, slope=None,
 
 def windowed(body: Body, eaves, *, wide, high, inset=2, paint="wall",
              glass="glass", rim=None, posts=None, arch=False, panes=0,
-             roof=None, **sides):
+             roof=None, lit=None, **sides):
     """The dormers of a roof, their front of a `paint`: each with a window of
     `glass` in a `rim`, its panes between `posts`, or an `arch` under a round
     roof, or with a row of so many `panes` under one slope; the `roof` in a
@@ -1128,18 +1125,21 @@ def windowed(body: Body, eaves, *, wide, high, inset=2, paint="wall",
     rim, bar = (p and body.colour(p) for p in (rim, posts))
     window = Windows(
         {0: [wide * (i + 0.5) / n for i in range(n)]}, [],
-        (0.35 if panes else 0.55) * wide / n, 0.75 * high, body.colour(glass),
-        rim, bar, [2, 2], shape="arch" if arch else None)
+        (0.35 if panes else 0.55) * wide / n, 0.75 * high,
+        body.plot.glass(glass, lit), rim, bar, [2, 2],
+        shape="arch" if arch else None)
     return Dormers({i: [u + eaves for u in at]
                     for i, at in body.rows(sides).items()},
                    wide, high, inset, body.colour(paint), window, panes > 0,
                    roof and body.plot.paint(roof))
 
 
-def skylights(body: Body, eaves, *, wide=3, high=4, paint="glass", **sides):
+def skylights(body: Body, eaves, *, wide=3, high=4, paint="glass", lit=None,
+              **sides):
     """Windows in the slope over a wall, `[along it, up from the eaves]`."""
     return ({body.sides.index(side): [(u + eaves, up) for u, up in at]
-             for side, at in sides.items()}, wide, high, body.colour(paint))
+             for side, at in sides.items()}, wide, high,
+            body.plot.glass(paint, lit))
 
 
 FITTINGS = {

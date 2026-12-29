@@ -22,7 +22,8 @@ from tools.threed.snow import Swept, kept_clear, patched
 from tools.threed.solids import (
     Frame, add_block, add_face, add_frustum, add_post, add_prism, add_spheroid)
 from tools.threed.special_colours import (
-    LAMP_GREEN, LAMP_RED, LAMP_WHITE, LAMP_YELLOW, WINDOW)
+    LAMP_GREEN, LAMP_RED, LAMP_WHITE, LAMP_YELLOW, WINDOW,
+    WINDOW_GREY)
 from tools.threed.textures import (
     flowers, render_coat, sheeting, trail, windows, yard)
 from tools.threed.trees import poplar, tree
@@ -995,13 +996,13 @@ def atomium(model, fr):
     """The iron crystal on its corner, leaning back so that all nine
     spheres show: tubes join them, over a round pavilion, two of the lower
     ones on legs."""
-    steel, tube, dark = (184, 178, 180), (196, 186, 186), (94, 92, 92)
+    steel, tube = (184, 178, 180), (196, 186, 186)
     bed_square(model, fr, swept=[
         trail([(-PLOT, 0.0), (PLOT, 0.0)], 0.2, 0.6),
         trail([(0.0, -PLOT), (0.0, PLOT)], 0.2, 0.6)])
     f = viewer(fr)
     brown, post = (188, 144, 116), (170, 104, 30)
-    lathe(model, f, 0, 0, [(0.0, 0.31, dark), (0.15, 0.31, post),
+    lathe(model, f, 0, 0, [(0.0, 0.31, WINDOW_GREY), (0.15, 0.31, post),
                            (0.15, 0.335, post), (0.17, 0.335, brown),
                            (0.23, 0.12, brown)], n=24)
     for k in range(24):
@@ -1033,7 +1034,7 @@ def atomium(model, fr):
         for q in (-0.055, 0.055):
             c = math.sqrt(r * r - q * q)
             add_block(model, f, s + 0.9 * c, s + c + 0.004, p + q - 0.045,
-                      p + q + 0.045, z + 0.03, z + 0.07, dark)
+                      p + q + 0.045, z + 0.03, z + 0.07, WINDOW_GREY)
 
 
 def french_park(model, fr):

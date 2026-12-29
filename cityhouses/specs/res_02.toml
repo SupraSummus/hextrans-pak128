@@ -49,6 +49,7 @@ house = {at = [-15, -8], wide = 30, windows = {shutters = "tan", reveal = "black
 house_red = {at = [15, 8], windows = {shutters = "black"}}
 
 [RES_02_09]
+lit = 0.3
 ground = "grass"
 post = {at = [[-15, -6.5], [-16, 20.5]], foot = 20, high = 6, paint = "silver"}
 fir = {at = [23, 29.5], high = 35}
@@ -81,6 +82,7 @@ windows = {faces = [20, 36], sides = 2}
 roof = {along = false}
 
 [RES_02_10]
+lit = 0.3
 ground = "grass"
 path = {at = [-9, 22], wide = 10, deep = 18, paint = "tiles"}
 path_side = {at = [19, 13], wide = 5, deep = 30, paint = "tiles"}
@@ -128,6 +130,7 @@ chimney = {at = [0, -10], high = 22}
 on = "cellar"
 
 [RES_02_12]
+lit = 0.3
 ground = "grass"
 path = {at = [31, -17], wide = 2, deep = 17, paint = "pale_grey"}
 path_right = {at = [18, -4], wide = 6, deep = 5, paint = "rim"}
@@ -294,6 +297,7 @@ windows_ground = false
 windows_top = false
 
 [RES_02_16]
+lit = 0.3
 post = {at = [[-30, 14], [-30, 30], [-14, 30]], high = 14, paint = "wood"}
 fir = {at = [[-29.5, 4], [-20, -26]], high = 70}
 fir_back = {at = [-23.5, -8.5], high = 49}
@@ -434,6 +438,7 @@ house = {storeys = 2, high = 32}
 tower = {high = 42}
 
 [RES_02_20]
+lit = 0.3
 wall = {wide = 58, deep = 54, high = 4, paint = "stone_wall", gate = ["front", 10]}
 lawn = {at = [-2, 24], wide = 48, deep = 6, paint = "moss"}
 lawn_back = {at = [16, -17], wide = 22, deep = 18, paint = "moss"}
@@ -474,6 +479,7 @@ paint = "tiles"
 roof = {kind = "hip", high = 6, paint = "tiles"}
 
 [RES_02_21]
+lit = 0.3
 ground = "cobbles"
 tree = {at = [-26, 19], high = 34}
 car = {at = [27, -21], paint = [230, 150, 20], top = "black"}
@@ -588,6 +594,7 @@ paint = "beam"
 roof = {kind = "shed", side = "back", eaves = 0, slope = [[36, 7]], paint = "beam"}
 
 [RES_02_22]
+lit = 1
 ground = "cobbles"
 lawn = {wide = 52, deep = 52}
 fir = {at = "back left", high = 27}

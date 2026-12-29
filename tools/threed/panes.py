@@ -11,7 +11,7 @@ from dataclasses import dataclass
 import numpy as np
 
 from .hex_synth import hash_noise01
-from .special_colours import WINDOW
+from .special_colours import LAMP_WHITE, LAMP_YELLOW, WINDOW, WINDOWS
 
 
 @dataclass(frozen=True)
@@ -20,6 +20,18 @@ class SomeLit:
     share: float
     glass: tuple
     lit: tuple = WINDOW
+
+
+def unlit(colour) -> tuple:
+    """That of a window that shines at night, for what is dark then."""
+    r, g, b = colour
+    return (r, g, b - 4) if (r, g, b) in WINDOWS else (r, g, b)
+
+
+def nearest(colour) -> tuple:
+    """The colour that shines at night and is by day most like `colour`."""
+    return min((*WINDOWS, LAMP_YELLOW, LAMP_WHITE), key=lambda lit: sum(
+        (a - b) ** 2 for a, b in zip(lit, colour)))
 
 
 def panes(paint, u, v) -> np.ndarray:

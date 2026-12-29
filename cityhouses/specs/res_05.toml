@@ -87,6 +87,7 @@ roof = {kind = "flat", eaves = 2}
 ledge = {paint = "plinth", low = 0, high = 3}
 
 [RES_05_03]
+lit = 0.3
 wing_right = {like = "house", at = [17, 5], paint = "steel"}
 step_front = {at = [21, 6], wide = 4, deep = 7, high = 3, paint = "steel"}
 dish = {at = [[-23.5, 30], [-3.5, 29], [16.5, 30]], wide = 6}
@@ -164,6 +165,7 @@ roof = {high = 8, eaves = 1}
 windows = {right = 1, front = [8], wide = 4.5, low = 3, high = 11, paint = "steel", rim = "slate"}
 
 [RES_05_05]
+lit = 1
 ground = "cobbles"
 step = {at = [-17.5, 18.5], wide = 9, deep = 7, paint = "steel", thick = "stout"}
 step_front = {at = [0.5, 20], wide = 17, deep = 4, high = 3, paint = "brown"}
@@ -331,6 +333,7 @@ door = {front = [29]}
 windows_garage = {front = [13], wide = 16, low = 1, high = 15, paint = "stone"}
 
 [RES_05_13]
+lit = 0.1
 ground = "grass"
 block = {at = [-1, 2], wide = 7, high = 7, paint = "steel", on = "wing"}
 beam = {at = [-11.5, 13.5], wide = 16, paint = "pale_lilac", on = "wing", thick = "stout"}
@@ -545,6 +548,7 @@ roof = {high = 10, laid = "slates"}
 ledge = {paint = "plinth", low = -6, high = 3, floors = "ground"}
 
 [RES_05_18]
+lit = 0.3
 ground = "grass"
 slab = {at = [12, -1], wide = 5, deep = 12, foot = 15, paint = "dark_black", thick = "stout"}
 panel = {at = [25, 32], wide = 16, high = 5, paint = "silver"}
@@ -637,6 +641,7 @@ roof = {along = "deep", high = 19, windows = {right = [[18, 23], [31.5, 23], [40
 corners = {wide = 1.2, paint = "steel"}
 
 [RES_05_21]
+lit = 0.3
 views = 2
 ground = "cobbles"
 slab = {at = [0, -8], wide = 9, deep = 16, foot = 74, paint = "rim"}
@@ -656,7 +661,7 @@ deep = 21
 storeys = 4
 storey = 16
 plinth = 2
-windows = {front = 4, sides = 2, rim = "slabs", panes = 1, lit = 0.4}
+windows = {front = 4, sides = 2, rim = "slabs", panes = 1}
 door = {front = [13], paint = "moss"}
 deck = "deck"
 stain = {}
@@ -672,6 +677,7 @@ hut = {at = [5, 0.5], wide = 9, high = 8, paint = "pale_grey", deep = 16}
 chimney = {at = [3, 9.5], wide = 5.5, high = 7, paint = "moss", deep = 0.3}
 
 [RES_05_22]
+lit = 1
 views = 2
 ground = "cobbles"
 
@@ -698,7 +704,7 @@ windows.wide = 6
 windows.low = 6
 windows.high = 10
 windows.floors = "ground"
-door = {faces = [24], paint = "grey", rim = "dark_black", panes = 2, wide = 12, high = 12}
+door = {faces = [24], paint = "grey", rim = "dark_black", panes = 2, wide = 12, high = 12, lit = true}
 windows_top = {faces = [24], wide = 20, low = 0, high = 2, paint = "dark_black", floors = "top"}
 windows_sides = {sides = 1, wide = 34, low = 2, high = 15, paint = "brown"}
 windows_square.right = [12, 20, 29, 38]
@@ -750,6 +756,7 @@ roof = {kind = "shed", side = "front", high = 9, eaves = 0.5, paint = "brown", t
 on = "upper"
 
 [RES_05_24]
+lit = 0
 ground = "cobbles"
 block = {at = [[-12, 10], [7, -16]], wide = 4, foot = 64, high = 9, paint = "dark_rust"}
 fir = {at = [-26, -25.5], high = 66}
@@ -984,6 +991,7 @@ balconies = {paint = "pale_grey", apart = false}
 vents = {at = [[-2.5, 10], [5.5, 10], [-2.5, 17], [5.5, 17]]}
 
 [RES_05_60]
+lit = 0.3
 views = 4
 ground = "cobbles"
 panel = {at = [22, 18], wide = 5, high = 13, paint = "moss", thick = "stout"}
@@ -1004,11 +1012,11 @@ storeys = 12
 storey = 15
 plinth = 5
 windows = {faces = 1, wide = 47, low = 0, high = 5, paint = "olive"}
-windows_black = {faces = 1, wide = 45, low = 5, high = 14, paint = "grey"}
+windows_black = {faces = 1, wide = 45, low = 5, high = 14, paint = "grey", lit = 0}
 deck = "tiles"
 laid = "flags"
 parapet = {paint = "olive", high = 4}
-windows_lit = {faces = [4, 12, 20, 30, 36, 43], wide = 3, low = 5, high = 14, paint = "cream"}
+windows_lit = {faces = [4, 12, 20, 30, 36, 43], wide = 3, low = 5, high = 14, paint = "cream", lit = 0.3}
 pilasters = {faces = [8, 16, 25, 33], wide = 2.5, paint = "wall"}
 
 [RES_05_60.tower]

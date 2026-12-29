@@ -41,6 +41,7 @@ cars_top = {foot = 34}
 tower = {high = 50}
 
 [COM_08_18]
+lit = 0.3
 ground = "grass"
 pipe = {kind = "post", at = [1.5, 32.5], high = 48, paint = "white"}
 path = {at = [16, 4], wide = 33, deep = 7, paint = "silver"}
@@ -177,6 +178,7 @@ windows_shop = {front = 1, wide = 31, low = 0, high = 12, panes = 5, paint = "pa
 balconies = {front = 1, wide = 27, out = 2, high = 6}
 
 [COM_08_60]
+lit = 0.3
 ground = "cobbles"
 block = {at = [0.5, -19], wide = 16, deep = 15, foot = 196, high = 10, paint = "wall"}
 slab = {at = [0, -19], wide = 17, deep = 16, foot = 206, paint = "rim"}
@@ -202,7 +204,7 @@ storeys = 13
 storey = 15
 plinth = 5
 high = 196
-windows = {all = [8, 30, 52], abreast = 2, low = 3, high = 10, paint = "grey", lit = 0.3, rim = "slabs", reveal = "black"}
-door_sides = {sides = [31], paint = "grey", wide = 9, rim = "slabs", panes = 2}
+windows = {all = [8, 30, 52], abreast = 2, low = 3, high = 10, paint = "grey", rim = "slabs", reveal = "black"}
+door_sides = {sides = [31], paint = "grey", wide = 9, rim = "slabs", panes = 2, lit = true}
 parapet = {paint = "rim"}
 stain = {}

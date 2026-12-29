@@ -44,6 +44,7 @@ from .bodies import BLOSSOM, ROWS, SIDES, bodies, each_body, stem
 from .building_kit import APRON, WHITEST
 from .laid import (
     PX, UP, blocks, boards, bricks, cobbles, flags, gravel, smooth)
+from .panes import SomeLit, nearest, unlit
 from .plot import BLOOMS, COBBLE, PLOT, wall_sign
 from .props import (
     along, fir, motorcar, palm, text_width, tractor as farm_tractor)
@@ -52,19 +53,21 @@ from .sights import parasol
 from .snow import SNOW, drift, kept_clear
 from .solids import Frame, add_block
 from .special_colours import (
-    GREYS, LAMP_YELLOW, SPECIAL, WINDOW, WINDOW_BLUE, WINDOW_GREY,
-    WINDOW_LILAC)
+    GREYS, LAMP_GREEN, LAMP_RED, LAMP_YELLOW, SPECIAL, WINDOW, WINDOW_BLUE,
+    WINDOW_GREY, WINDOW_LILAC)
 from .textures import (
     clipped, flowers, sheeting, stalks, thawed, water, yard)
 from .trees import (
     FAN, SKIRTS, cypress, forked, thuja, tree)
 
 HALF = 32               # of the plot
+MOST = 0.6              # of the windows of pak128's houses are lit at night
 PAINTS = {
     "wall": (215, 212, 205), "roof": (120, 100, 90),
     "glass": WINDOW, "lilac": WINDOW_LILAC, "grey": WINDOW_GREY,
     "blue_glass": WINDOW_BLUE,
-    "lamp": LAMP_YELLOW, "white": (240, 240, 240), "black": (25, 25, 28),
+    "lamp": LAMP_YELLOW, "lamp_red": LAMP_RED, "lamp_green": LAMP_GREEN,
+    "white": (240, 240, 240), "black": (25, 25, 28),
     "iron": (45, 48, 52), "wood": (150, 100, 60), "soot": (60, 42, 38),
     "felt": (70, 70, 72), "stone": (175, 170, 165),
     "cobbles": COBBLE, "asphalt": (90, 94, 94),
@@ -87,19 +90,38 @@ PAINTS = {
 class Plot:
     """The square a building stands on, in a model, and its `paints`."""
 
-    def __init__(self, model, fr: Frame, paints: dict, parts: dict):
-        self.model, self.fr, self.paints = model, fr, paints
+    def __init__(self, model, fr: Frame, paints: dict, parts: dict, lit):
+        self.model, self.fr, self.paints, self.lit = model, fr, paints, lit
         self.parts = parts
         self.bodies = []
         self.layer = self.shrink = 0
 
-    def paint(self, name, wall=False):
-        """What to paint for it, on a `wall` or on what lies flatter."""
+    def colour(self, name) -> tuple:
         while isinstance(name, str):
             name = (PAINTS | self.paints)[name]
-        name = tuple(name)
+        return tuple(name)
+
+    def glass(self, name, lit=None):
+        """What to paint for a pane, a share of which is `lit`.  If nothing
+        is said, what is painted "glass", or in a colour that shines, is lit
+        like the windows of the whole building; if nothing is said of them
+        either, `MOST` in such a colour are.  A pane in any other paint is
+        dark."""
+        shine = nearest(self.colour(name))
+        shines = shine == self.colour(name)
+        if lit is None:
+            lit = self.lit if shines or name == "glass" else 0
+        if lit is None:
+            lit = MOST if shines else 0
+        return SomeLit(lit, unlit(self.paint(name, wall=True)), shine)
+
+    def paint(self, name, wall=False):
+        """What to paint for it, on a `wall` or on what lies flatter.  In
+        the colour of a window only what is said to be "glass" shines at
+        night."""
+        name, glass = self.colour(name), name == "glass"
         if name in SPECIAL and name not in GREYS:
-            return name
+            return name if glass else unlit(name)
         r, g, b = (int(v * WHITEST / 255) if wall else v for v in name)
         # The grain of a pure grey would hit that of a lit window.
         return r, g, max(0, b - 2) if r == g == b else b
@@ -510,11 +532,13 @@ def feet(k):
 
 
 def built(model, fr: Frame, snow=False, *, facing="front", ground=None,
-          paints={}, **parts) -> None:
+          paints={}, lit=None, **parts) -> None:
     """All `parts` of a building on the plot of `fr`, its front on the side
-    it is `facing`, the "front" at `+s`.  Under `snow` a crop is stubble."""
+    it is `facing`, the "front" at `+s`.  Under `snow` a crop is stubble.  At
+    night a share of its windows is `lit` (`Plot.glass`)."""
     u = [fr.u, fr.v, (-fr.u[0], -fr.u[1]), (-fr.v[0], -fr.v[1])]
-    plot = Plot(model, Frame(u[SIDES.index(facing)], fr.origin), paints, parts)
+    plot = Plot(model, Frame(u[SIDES.index(facing)], fr.origin), paints, parts,
+                lit)
     some = [(k.get("kind", stem(name, KINDS)), words(one))
             for name, k in parts.items() for one in feet(k)]
     plot.bodies = [body for kind, k in some if kind not in KINDS

@@ -23,6 +23,7 @@ windows = {sides = 1, wide = 7, low = 10, high = 15}
 roof = {kind = "flat", eaves = 1, high = 1}
 
 [IND_00_02]
+lit = 0.6
 ground = "cobbles"
 lawn = {wide = 53, deep = 54}
 fence = {high = 6, wide = 53, deep = 54, apart = 3, paint = "wall"}
@@ -115,6 +116,7 @@ door = {sides = 1, wide = 7, high = 14, paint = "brown"}
 roof = {along = "deep", high = 10, laid = "sheets"}
 
 [IND_00_06]
+lit = 0.3
 ground = "cobbles"
 post = {at = [-9, 7], foot = 20, high = 22, paint = "slabs", thick = "stout"}
 block = {at = [-8.5, 7.5], foot = 42, high = 3, paint = "dark_black", thick = "stout"}
@@ -316,6 +318,7 @@ high = 9
 paint = "pale"
 
 [IND_00_17]
+lit = 0.3
 ground = "cobbles"
 silo = {at = [5, 9], wide = 27, high = 12, paint = "steel", ladder = true, bands = 1, roof = 0.07, on = "house"}
 chimney = {at = [4, -24], wide = 8, high = 83, paint = "red"}
@@ -355,6 +358,7 @@ paint = "rim"
 like = "IND_00_17"
 
 [IND_00_20]
+lit = 1
 ground = "asphalt"
 flue = {at = [[-22, -2], [-22, -28]], foot = 13, high = 58, wide = 8, paint = "stack"}
 
@@ -561,8 +565,8 @@ storeys = 2
 storey = 25
 plinth = 4
 high = 55
-windows = {all = 3, wide = 8, low = 1, high = 15, panes = 4, posts = [150, 145, 165], lit = 0.4, reveal = "black"}
-windows_top = {all = 3, wide = 8, low = 18, high = 22, paint = "lilac", rim = "yellow", lit = 0.4, reveal = "black"}
+windows = {all = 3, wide = 8, low = 1, high = 15, panes = 4, posts = [150, 145, 165], reveal = "black"}
+windows_top = {all = 3, wide = 8, low = 18, high = 22, paint = "lilac", rim = "yellow", reveal = "black"}
 stones = {paint = "joint", wide = 5, high = 4}
 [IND_00_28.top]
 at = [13, 0]
@@ -580,10 +584,11 @@ at = [-20, 16]
 wide = 27
 deep = 24
 high = 22
-windows = {faces = 1, sides = 1, wide = 18, low = 15, high = 20, panes = 5, lit = 0.4}
+windows = {faces = 1, sides = 1, wide = 18, low = 15, high = 20, panes = 5}
 roof = {kind = "shed", side = "front", high = 6, paint = "wine"}
 
 [IND_00_29]
+lit = 0.3
 ground = "grass"
 
 [IND_00_29.paints]

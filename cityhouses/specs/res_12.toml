@@ -78,6 +78,7 @@ roof = {along = "deep", high = 7}
 corners = {paint = "frame", wide = 1}
 
 [RES_12_09]
+lit = 0.3
 wing_front = {like = "wing", at = [-2, 17], wide = 36, windows = {faces = [12, 28]}}
 lawn = {at = "front right", wide = 48, deep = 58}
 lawn_front = {at = [-3, 30], wide = 34, deep = 3, paint = "dark_moss"}
@@ -109,6 +110,7 @@ windows = {faces = [26], sides = 1, low = 7, high = 15, rim = "silver", shutters
 roof = {high = 6}
 
 [RES_12_10]
+lit = 0.3
 ground = "grass"
 beam = {at = [25, -8], deep = 9, foot = 6, paint = "wine"}
 post = {at = [[24, -12], [24, -8], [24, -4]], high = 6, paint = "wine"}

@@ -3,6 +3,7 @@ like = "RES_13_13"
 paints = {wall = [160, 82, 40], joint = [140, 58, 22]}
 
 [RES_15_14]
+lit = 0.3
 block = {at = [-14, -3], wide = 3.5, high = 66, paint = "wall_grey"}
 path = {at = [13, 27], wide = 6, deep = 13, paint = "pale_grey"}
 cypress = {at = [-22, 32], high = 37}
@@ -79,6 +80,7 @@ like = "RES_13_13"
 house = {storeys = 2}
 
 [RES_15_17]
+lit = 0.3
 block_back = {at = [23.5, -12], wide = 5, deep = 14, high = 16, paint = "brick"}
 slab = {at = [24, -12], wide = 6, deep = 15, foot = 16, paint = "felt", thick = "stout"}
 panel_back = {at = [26, -12], deep = 10, foot = 6, high = 7, paint = "white", thick = "thin"}

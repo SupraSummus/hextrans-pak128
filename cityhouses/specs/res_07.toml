@@ -54,6 +54,7 @@ roof = {kind = "hip", gables = ["right"], high = 4, laid = "shingles"}
 stripe = {paint = "pale_grey", low = 0, high = 3}
 
 [RES_07_03]
+lit = 0.6
 ground = "grass"
 dish = {at = [-26, 23], wide = 6}
 drum = {round = true, at = [16.5, 17], wide = 20, high = 1, paint = "asphalt", deck = "pale_grey", laid = "pool"}
@@ -121,6 +122,7 @@ ledge = false
 stones = {paint = "pale_grey", wide = 4, high = 3}
 
 [RES_07_05]
+lit = 0.3
 ground = "grass"
 yard = {at = [23.5, 0], wide = 16, deep = 18, paint = "clay"}
 car = {at = [19, -3], facing = "right", paint = "orange"}
@@ -476,6 +478,7 @@ windows_ends = {faces = [22, 34], wide = 5, low = -3, high = 7, paint = "slate",
 roof = {slope = [[5, 6], [12, 6]]}
 
 [RES_07_13]
+lit = 0.3
 ground = "grass"
 step = {at = [25, 18], wide = 3, deep = 7, paint = "step", thick = "stout"}
 post = {at = [23, 25], high = 24, paint = "silver"}
@@ -530,6 +533,7 @@ roof = {along = "deep", high = 8, laid = "shingles"}
 ledge = {paint = "plinth", low = 0, high = 5}
 
 [RES_07_14]
+lit = 0.3
 post = {at = [[-26.5, 29], "front right"], high = 22, paint = "brown", thick = "stout"}
 path = {at = "front right", wide = 3, deep = 56}
 path_front = {at = "front right", wide = 20, deep = 3}
@@ -574,6 +578,7 @@ like = "RES_07_11"
 house = {storeys = 2, windows.reveal = "black"}
 
 [RES_07_16]
+lit = 1
 panel = {at = ["back right", "front right"], wide = 33, high = 6, paint = "pale_grey", thick = "stout"}
 panel_front = {at = "front right", deep = 62, high = 6, paint = "pale_grey", thick = "stout"}
 slab = {at = [3, 10], wide = 8, deep = 16, foot = 11, paint = "wall_grey"}
@@ -661,6 +666,7 @@ like = "RES_07_11"
 house = {storeys = 3, windows.reveal = "black"}
 
 [RES_07_21]
+lit = 0.3
 path = {at = "front right", wide = 60, deep = 54}
 tree = {at = [-20, 26], high = 50, paint = "willow"}
 tree_back = {at = [27, -23], high = 42, paint = "willow"}

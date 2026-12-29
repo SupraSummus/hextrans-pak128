@@ -187,6 +187,7 @@ gable = {paint = "cream"}
 chimney = {at = [4, -2], wide = 2.5, high = 9, paint = "brick"}
 
 [RES_01_09]
+lit = 0.1
 ground = "grass"
 post = {at = [[-17, 20], [20, -15]], foot = 20, high = 6, paint = "silver"}
 fir = {at = [20.5, 23.5], high = 74, wide = 19, paint = "oak"}
@@ -284,6 +285,7 @@ gable = {paint = "attic"}
 ledge = {paint = "plinth", low = 0, high = 3}
 
 [RES_01_12]
+lit = 0.3
 ground = "grass"
 tree = {at = [-28, -14], high = 48, paint = "willow"}
 
@@ -386,6 +388,7 @@ paint = "moss"
 roof = {kind = "shed", side = "right", high = 13, eaves = 0, paint = "dark_moss"}
 
 [RES_01_15]
+lit = 1
 tree = {at = [29.5, 20.5], high = 30, paint = "ochre"}
 tree_front = {at = [-14.5, 30.5], high = 15, wide = 15, paint = "lime"}
 
@@ -421,6 +424,7 @@ thuja_front = {at = [-12, 22.5], high = 34, paint = "leaves"}
 tree = {at = [-14, -15.5], high = 57, paint = "oak"}
 
 [RES_01_17]
+lit = 0.3
 ground = "grass"
 path = {at = [[-1, 18], [-15, 18]], wide = 5, deep = 27, paint = "stone"}
 shrub = {at = [8, 20], wide = 8, deep = 23, high = 9, paint = "beech"}
@@ -664,6 +668,7 @@ profile = [[14, 1], [6, 4], [3, 9], [0, 16]]
 paint = "white"
 
 [RES_01_27]
+lit = 0.3
 ground = "cobbles"
 path = {at = [-3, 2], wide = 21, deep = 54, paint = "tiles"}
 lawn = {at = [[16, 22], [-23, 22]], wide = 17, deep = 12, paint = "lawn"}
@@ -695,7 +700,7 @@ deep = 47
 storeys = 3
 storey = 20
 high = 52
-windows = {sides = 6, wide = 2.5, low = 2, high = 8, paint = "black", rim = "rust", sill = "rust"}
+windows = {sides = 6, wide = 2.5, low = 2, high = 8, paint = "black", lit = 0.3, rim = "rust", sill = "rust"}
 windows_ends = {faces = 2, wide = 3, low = 2, high = 10, rim = "rim", panes = 1}
 roof = {kind = "flat", high = 4, eaves = 1, trim = "cornice"}
 windows_door = {right = [15, 32], wide = 3, high = 9, paint = "soot", rim = "rust", floors = "ground"}
@@ -708,6 +713,7 @@ high = 62
 roof = {kind = "flat", high = 5, eaves = 1, trim = "cornice"}
 
 [RES_01_28]
+lit = 0.3
 ground = "cobbles"
 post = {at = [[-6.5, -10.5], [4.5, -10.5]], wide = 3, foot = 78, high = 5, paint = "rim"}
 fir = {at = [[-6, 30], [-22, 27.5]], high = 44, paint = "beech"}
@@ -739,7 +745,6 @@ windows.low = 2
 windows.high = 10
 windows.rim = "rim"
 windows.shutters = "dark_black"
-windows.lit = 0.3
 windows.reveal = "black"
 windows_ground.right = 1
 windows_ground.wide = 6
@@ -747,7 +752,6 @@ windows_ground.low = -7
 windows_ground.high = 7
 windows_ground.paint = "grey"
 windows_ground.floors = "ground"
-windows_ground.lit = 0.3
 windows_ground.reveal = "black"
 roof = {high = 10}
 stones = {paint = "joint", wide = 6, high = 4}
@@ -1295,6 +1299,7 @@ like = "RES_01_38"
 house = {storeys = 7}
 
 [RES_01_50]
+lit = 0.3
 ground = "cobbles"
 skylight = {at = [-1.5, -1.5], wide = 17, high = 1, paint = "teal", roof = {kind = "hip", high = 7, eaves = 0, paint = "teal"}, on = "house"}
 block = {at = [[-14, 6], [-15, -15], [15, -3]], wide = 7, high = 6, paint = "bush", on = "house"}
@@ -1339,11 +1344,10 @@ windows.low = 3
 windows.high = 12
 windows.rim = "rim"
 windows.panes = 2
-windows.lit = 0.3
-windows_middle = {faces = 1, wide = 10, low = 3, high = 12, rim = "rim", panes = 3, lit = 0.3, hood = "stucco", gabled = true}
-windows_narrow = {sides = [7, 19], wide = 3, low = 3, high = 11, rim = "rim", lit = 0.3, hood = "stucco"}
+windows_middle = {faces = 1, wide = 10, low = 3, high = 12, rim = "rim", panes = 3, hood = "stucco", gabled = true}
+windows_narrow = {sides = [7, 19], wide = 3, low = 3, high = 11, rim = "rim", hood = "stucco"}
 ledge = {paint = "stucco", low = 13, high = 1}
-door = {faces = 1, paint = "iron", rim = "stucco", wide = 7, high = 15}
+door = {faces = 1, paint = "iron", rim = "stucco", wide = 7, high = 15, lit = true}
 windows_sign = {faces = 1, wide = 6, low = 5, high = 12, paint = "wine", arch = true, floors = [1]}
 balconies = {right = [32, 43], wide = 10, high = 5, out = 6, paint = "stairs", apart = 3, low = 2}
 bars = {at = [26, -14], wide = 6, deep = 22, low = 1, high = 2, paint = "stairs"}

@@ -632,7 +632,7 @@ def radio_tower(model, fr):
     """A mast in red and white with drums of aerials, in a blue cage behind
     a brick bungalow, in a garden inside a white fence."""
     built(
-        model, fr, facing="back", paints=dict(
+        model, fr, facing="back", lit=1, paints=dict(
             brick=(222, 150, 92), joint=(180, 118, 72), roof=(38, 38, 40),
             glass=(120, 138, 150), frame=(140, 112, 92), dark=(74, 66, 54),
             pale=(164, 162, 164), blue=(98, 140, 214), sky=(90, 190, 250),

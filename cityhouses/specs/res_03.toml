@@ -1,4 +1,5 @@
 [RES_03_05]
+lit = 0.6
 ground = "grass"
 path = {at = "front", wide = 58, deep = 9, paint = "cobbles"}
 hedge = {at = [8, -13], wide = 43, deep = 34, high = 5, sides = ["right", "back"], paint = "yew"}
@@ -63,6 +64,7 @@ windows_door = {faces = [9, 14], wide = 3, low = 1, high = 8, rim = "frame"}
 windows_sides = {sides = 3, wide = 2, low = 3, high = 7}
 
 [RES_03_10]
+lit = 0.3
 ground = "grass"
 fence = {high = 7, apart = 2.5, paint = [205, 205, 205]}
 path = {at = [-18, 25], wide = 5, deep = 14, paint = "rust"}
@@ -261,6 +263,7 @@ windows_square = false
 door = false
 
 [RES_03_16]
+lit = 1
 ground = "cobbles"
 palings = {at = [-15, 22.5], ends = [[9.5, 22.5]], high = 14, paint = "post", apart = 8}
 block = {at = "right", wide = 5, deep = 6, high = 52, paint = "dark_slate"}
@@ -434,6 +437,7 @@ high = 6
 paint = "iron"
 
 [RES_03_20]
+lit = 0.3
 ground = "grass"
 path = {at = "front right", wide = 50, deep = 13}
 steps = {at = [-13, 24], wide = 8, deep = 9, high = 21, paint = "step"}
