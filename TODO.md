@@ -44,18 +44,6 @@ is not found there: a null pointer.
 Next move, in the engine: look the factory up on the first tile of
 `get_building()->get_footprint( rotation )` instead.
 
-**Crowns and crane jibs end at the side of their tile.**
-A picture shows only what stands over the hex of its tile,
-so what leans out over the edge ends there in a straight cut:
-the ends of the jibs of `COM_11_57`, `COM_06_53` and `COM_06_52`,
-the crowns of trees beside many city buildings,
-most of all `RES_06_44`, `RES_10_26`, `RES_11_10` and `IND_03_05`,
-and the corners of the front wall of `IND_00_29`.
-`cornfield` loses a lantern in two of its layouts.
-Next move: set the trees and the wall further in, in `cityhouses/specs`,
-and see whether a jib can be drawn past its tile, as an apron is
-(`render.py`), without lying over the house next to it.
-
 **The corner blocks of flats are not drawn.**
 Layouts 4 to 7 of the 504 blocks in `cityhouses/res/blocks`
 were corner buildings in pak128, and the measuring leaves them out.

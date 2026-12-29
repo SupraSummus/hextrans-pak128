@@ -3,10 +3,12 @@
 A building `Dims=W,H` covers the axial tiles `(x, y)` for `x < W`,
 `y < H` from its origin, the tile `BackImage[layout][y][x][h]` is
 drawn on.  Each tile's image is the model clipped to that tile's hex
-prism, drawn from the tile's centre.  The engine draws a southern tile
-after a northern one that shares screen columns with it, which is the
-order the camera sees the prisms in, so the clipped images composite
-back into the whole model.  Heights stack one raster width apart.
+prism, drawn from the tile's centre; what leans out of the building's
+tiles, a crown or a jib, goes with the nearest of them.  The engine
+draws a southern tile after a northern one that shares screen columns
+with it, which is the order the camera sees the prisms in, so the
+clipped images composite back into the whole model.  Heights stack one
+raster width apart.
 """
 from __future__ import annotations
 
@@ -120,9 +122,11 @@ def render_tiles(model: Model, dims: tuple[int, int], *,
     to `layout` (`layout_turn`)."""
     model = model.turned(*layout_turn(dims, layout))
     out, stacks = {}, {}
-    for x, y in footprint(layout_frame(layout, dims)[2]):
-        view = HexCamera(centre=tile_centre(*layout_tile(layout, dims, x, y)),
-                         levels=LEVELS, **camera)
+    middles = {t: tile_centre(*layout_tile(layout, dims, *t))
+               for t in footprint(layout_frame(layout, dims)[2])}
+    for (x, y), centre in middles.items():
+        view = HexCamera(centre=centre, levels=LEVELS, others=tuple(
+            c for c in middles.values() if c != centre), **camera)
         im = render(model, view, ground=ground)
         w = im.shape[1]
         cells = [im[im.shape[0] - (h + 1) * w:im.shape[0] - h * w]

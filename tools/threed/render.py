@@ -182,6 +182,10 @@ HEX_PLAN = (math.sqrt(3.0) * HEX_TILE_RADIUS / 2.0 + 0.5 / 128.0,
             math.sqrt(3.0) * HEX_TILE_RADIUS + 1.0 / 128.0)
 
 
+# How high at most what is laid on the ground is: it ends with the tile.
+LAID = 0.03
+
+
 def hex_plan_clip(wx: np.ndarray, wy: np.ndarray) -> np.ndarray:
     """Which world `(x, y)` lie inside the tile's hex: what a hex image is
     cut to, so a scene's ground can't extend past the tile silhouette."""
@@ -431,7 +435,8 @@ class Canvas:
     point `centre` within `cut`, bounds like `HEX_PLAN`.  The cut works in
     the world, so a part lifted over the tile keeps its overshoot, and
     where `plan` puts the points.  Shaders count the rows from `above`, the
-    first of the cell: those over it do not change the grain in it."""
+    first of the cell: those over it do not change the grain in it.  `own`
+    is true at the world points that are drawn, if not all are."""
     h: int
     w: int
     project: Callable
@@ -439,6 +444,7 @@ class Canvas:
     cut: tuple[float, float] = (math.inf, math.inf)
     plan: Callable = lambda points: points
     above: int = 0
+    own: Callable | None = None
 
 
 @dataclass
@@ -477,6 +483,11 @@ class HexCamera:
     # raster width higher, as the engine draws a building's heights.
     centre: tuple[float, float] = (0.0, 0.0)
     levels: int = 1
+    # The middles of the other tiles of a building.  What stands or leans
+    # outside of all its hexes is drawn with the tile nearest to it, so
+    # that only the tiles cut each other.  Without them, as for a way that
+    # goes on in the next tile, the hex cuts all.
+    others: tuple | None = None
     # So many rows more over them, for what may be too high for the cell.
     above: int = 0
     # What lies below z = 0 is dug into the ground, and belongs to the
@@ -506,8 +517,22 @@ class HexCamera:
         def plan(p):
             return p - np.minimum(p[:, 2:], 0.0) * (ray / ray[2]) \
                 if self.dug else p
+        cut = {"cut": HEX_PLAN} if self.others is None else {"own": self._own}
         return Canvas(geom.h + (self.levels - 1) * geom.w + self.above,
-                     geom.w, project, self.centre, HEX_PLAN, plan, self.above)
+                      geom.w, project, self.centre, plan=plan,
+                      above=self.above, **cut)
+
+    def _own(self, x, y, z):
+        """What `others` leaves to this tile: what is on its hex, and what
+        is over the ground, on no hex and no nearer to another."""
+        def off(centre):
+            return x - centre[0], y - centre[1]
+        outside = z > LAID
+        near = np.hypot(*off(self.centre))
+        for other in self.others:
+            outside &= ~hex_plan_clip(*off(other)) \
+                & (near <= np.hypot(*off(other)))
+        return hex_plan_clip(*off(self.centre)) | outside
 
     def ground_at(self, sx, sy):
         """World `(x, y)` of the ground `z = 0` at screen points."""
@@ -621,6 +646,9 @@ class _Samples:
                 keep &= plan_keep(x, y) | ground[quad]
             rgb[at] = paint[quad]
             points = self.raster.blend(self.world, at) + ASIDE
+            if canvas.own is not None:
+                x, y, _ = (self.raster.blend(plan, at) + ASIDE).T
+                keep &= canvas.own(x, y, points[:, 2]) | ground[quad]
             for i in np.unique(shader[quad]):
                 if (draw := shaders[i]) is None:
                     continue
@@ -641,17 +669,20 @@ class _Samples:
 
 
 def _whole(quads, model: Model, canvas: Canvas, plan_keep) -> None:
-    """An error if the model shows over or under the image, where it would
-    be cut off: looked for in a row more on either side."""
+    """An error if the model shows over or under the image, or beside it
+    where no hex cuts it, and so would be cut off: looked for in a pixel
+    more on every side."""
     verts, corners = model.points(), raster.corners(quads)
-    y = canvas.project(verts)[corners, 1]
-    if y.size and (y.min() < 0 or y.max() > canvas.h):
-        y = _Samples(quads, verts, corners, replace(
-            canvas, h=canvas.h + 2,
-            project=lambda p: canvas.project(p) + (0, 1, 0)), plan_keep).y
-        if {0, canvas.h + 1} & {*y}:
-            raise ValueError("the model is higher than its cell, "
-                             "or reaches under it")
+    beside = canvas.own is not None
+    axes = slice(1 - beside, 2)
+    at = canvas.project(verts)[corners, axes]
+    if ((at < 0) | (at > (canvas.w, canvas.h)[axes])).any():
+        shown = _Samples(quads, verts, corners, replace(
+            canvas, h=canvas.h + 2, w=canvas.w + 2,
+            project=lambda p: canvas.project(p) + (1, 1, 0)), plan_keep)
+        if {0, canvas.h + 1} & {*shown.y} or \
+                beside and {0, canvas.w + 1} & {*shown.x}:
+            raise ValueError("the model is larger than its cell")
 
 
 @cached

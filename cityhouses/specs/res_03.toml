@@ -320,7 +320,7 @@ lawn = {at = "front left", deep = 58, paint = "dark_olive"}
 path = {at = [-6, 8], wide = 12, deep = 24, paint = "dark_slate"}
 path_front = {at = [22, 8], wide = 16, deep = 12, paint = "dark_slate"}
 tree = {at = [23, 7], high = 38}
-tree_front = {at = [-26, 24.5], high = 28}
+tree_front = {at = [-25, 24], high = 28}
 
 [RES_03_18.paints]
 roof = [135, 135, 135]
