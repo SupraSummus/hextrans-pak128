@@ -616,7 +616,7 @@ step = {from = 11, to = 15, low = 1, high = 8, paint = "blue"}
 
 ["Renfe_Series_314_(Player_Colors)"]
 wide = 9.4
-paints = {blue = "blue 1", light = "blue 3", gold = "gold 0", red = [110, 0, 0], frame = [42, 42, 40]}
+paints = {blue = "blue 1", light = "blue 3", gold = "gold 0", red = [110, 0, 0], frame = [42, 42, 40], glass = "glass_dark"}
 bogies = {at = [-1.6, 18.6], long = 11, paint = "frame"}
 tank = {from = 4, to = 12, low = 0.6, high = 3, paint = "frame"}
 frame = {from = -9, to = 25, low = 2, high = 4, plough_red = {wide = 10, low = 0.6, high = 4}}
@@ -657,7 +657,7 @@ stripe_dark = {low = 8, high = 10.6}
 stripe_gold = {low = 4, high = 5}
 stripe_belt = {low = 7, high = 8, paint = "gold"}
 windows = {n = 7, wide = 2.4, from = -14, to = 23.4, low = 9, high = 11.4}
-doors = {at = [2.6], wide = 3, low = 2, high = 11.6}
+doors = {at = [2.6], wide = 3, low = 2, high = 11.6, paint = "glass_dark"}
 hood_fan = {from = 10, to = 17, share = 0.7}
 hood_light = {from = -8, to = 2, share = 0.4}
 screen_face = {wide = 11.4, low = 5, high = 13}
@@ -699,7 +699,7 @@ chevron_bright = false
 
 ["Renfe_Series_319.300_(Player_Colors)"]
 like = "Renfe_319_(Yankie)"
-paints = {roof = [66, 66, 66], black = [46, 46, 46]}
+paints = {roof = [66, 66, 66], black = [46, 46, 46], white = [214, 214, 214]}
 
 ["Renfe_Series_319.300_(Player_Colors)".body]
 stripe_gold = {from = 18, to = 21, low = 6, high = 7.4}
@@ -716,7 +716,7 @@ chevron_bright = false
 
 ["Renfe_340_(Egg)"]
 wide = 9.6
-paints = {blue = "blue 1", light = "blue 3", gold = "gold 1", bright = "gold 3", face = "blue 2", fan = [58, 55, 50], door = "blue 0"}
+paints = {blue = "blue 1", light = "blue 3", gold = "gold 1", bright = "gold 3", face = "blue 2", fan = [58, 55, 50], door = "blue 0", glass = "glass_dark"}
 bogies = {at = [-9.6, 16.4], long = 12, paint = "door"}
 
 ["Renfe_340_(Egg)".body]
@@ -740,7 +740,7 @@ lamps = {low = 6, apart = 5, front = "yellow", back = "red"}
 
 ["Renfe_Series_334_(Player_Colors)"]
 wide = 11.4
-paints = {side = [130, 130, 130], light = [170, 170, 170], roof = [80, 80, 80], blue = "blue 2", glass = [48, 48, 48]}
+paints = {side = [130, 130, 130], light = [170, 170, 170], roof = [80, 80, 80], blue = "blue 2"}
 bogies = {at = [-9.6, 17], long = 11}
 frame = {from = -19, to = 25, low = 1.4, high = 3, paint = "black"}
 
@@ -767,7 +767,7 @@ lamps = {low = 5.6, apart = 7, front = "white", back = "red"}
 
 [SMC_HDL-1400]
 wide = 11.6
-paints = {side = [54, 54, 54], roof = [50, 50, 50], shade = [77, 77, 77], silver = [116, 122, 126], blue = "blue 2", grille = [33, 33, 33], fan = [104, 104, 104], glass = [26, 26, 26]}
+paints = {side = [54, 54, 54], roof = [50, 50, 50], shade = [77, 77, 77], silver = [116, 122, 126], blue = "blue 2", grille = [33, 33, 33], fan = [104, 104, 104]}
 bogies = {at = [-10, 17], long = 13, paint = "grille"}
 tank = {from = -3, to = 9, low = 0.6, high = 3, paint = "fan"}
 frame = {from = -18, to = 25, low = 2, high = 4, paint = "grille"}
@@ -786,7 +786,7 @@ stripe_blue = {low = 6, high = 8}
 stripe_silver = {low = 8, high = 9}
 stripe_belt = {low = 9, high = 10, paint = "blue"}
 windows_grille = {at = [3], wide = 12, low = 4.6, high = 9}
-doors = {at = [-14], wide = 2.4, low = 4, high = 10.6}
+doors = {at = [-14], wide = 2.4, low = 4, high = 10.6, paint = "glass_dark"}
 windows = {at = [18.4, 23], wide = 2.6, low = 8.6, high = 11.6}
 hood_fan = {n = 4, from = -8, to = 20, wide = 2.4, share = 0.4}
 screen_silver = {wide = 11, low = 8, high = 12.4}

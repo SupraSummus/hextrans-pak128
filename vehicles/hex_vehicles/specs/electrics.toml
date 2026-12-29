@@ -170,7 +170,7 @@ vents.at = [-8, 16]
 
 [skoda151]
 wide = 10.8
-paints = {green = [0, 81, 0], cream = [198, 198, 140], roof = [89, 89, 89], shade = [128, 128, 128], pane = [167, 167, 167], frame = [54, 54, 54], arm = [250, 240, 50]}
+paints = {green = [0, 81, 0], cream = [198, 198, 140], roof = [89, 89, 89], shade = [128, 128, 128], pane = [167, 167, 167], frame = [54, 54, 54], arm = [250, 240, 50], glass = "glass_dark"}
 bogies = {at = [-10, 17], long = 13, paint = "frame"}
 frame = {from = -18, to = 25, low = 1.6, high = 3}
 
@@ -197,7 +197,7 @@ pantograph_folded = {at = [14], long = 6, top = 14, arm = 1, paint = "arm"}
 
 [skoda163]
 like = "skoda151"
-paints = {gold = [226, 182, 3], roof = [64, 64, 64], shade = [118, 118, 118], frame = [10, 10, 10]}
+paints = {gold = [226, 182, 3], roof = [64, 64, 64], shade = [118, 118, 118], frame = [10, 10, 10], glass = "glass_dark"}
 
 [skoda163.body]
 from = -18.6
@@ -216,7 +216,7 @@ hood_shade.paint = "roof"
 
 [skoda180]
 wide = 10.8
-paints = {green = [3, 80, 46], cream = [164, 164, 124], white = [225, 225, 225], roof = [176, 176, 176], frame = [30, 30, 30], arm = [250, 10, 10], steel = [89, 89, 89]}
+paints = {green = [3, 80, 46], cream = [164, 164, 124], white = [225, 225, 225], roof = [176, 176, 176], frame = [30, 30, 30], arm = [250, 10, 10], steel = [89, 89, 89], glass = "glass_dark"}
 bogies = {at = [-14, 15], long = 18, paint = "frame"}
 frame = {from = -23, to = 24, low = 1.4, high = 3}
 steps = {kind = "posts", at = [-22, 23], apart = 9, low = 0, high = 4, paint = "steel"}
@@ -241,7 +241,7 @@ pantograph_folded = {at = [13], long = 9, top = 14.4, paint = "arm"}
 
 [Skoda_109E]
 wide = 10.8
-paints = {side = [196, 202, 202], shade = [165, 169, 170], roof = [222, 232, 236], frame = [72, 72, 71], glass = [90, 104, 113], arm = [212, 194, 140], badge = "blue 4"}
+paints = {side = [196, 202, 202], shade = [165, 169, 170], roof = [222, 232, 236], frame = [72, 72, 71], glass = "glass_blue", arm = [212, 194, 140], badge = "blue 4"}
 bogies = {at = [-11, 16], long = 14, paint = "frame"}
 frame = {from = -20, to = 26, low = 1, high = 3}
 
@@ -268,7 +268,7 @@ pantograph_folded = {at = [16], long = 7, top = 13, arm = 1, paint = "arm"}
 
 [LKAB_IORE_Front]
 wide = 12.6
-paints = {blue = "blue 1", red = [96, 6, 6], sill = [80, 18, 18], frame = [70, 76, 76], arm = [126, 0, 0], grille = [10, 14, 18]}
+paints = {blue = "blue 1", red = [96, 6, 6], sill = [80, 18, 18], frame = [70, 76, 76], arm = [126, 0, 0], grille = [10, 14, 18], white = [206, 212, 222]}
 bogies = {at = [-34, -10, 6, 20], long = 14, paint = "frame"}
 frame = {from = -42, to = 26, low = 1.4, high = 4}
 sill = {from = -42, to = 26, low = 3, high = 5, plough_red = {ends = "nose", wide = 10, low = 1, high = 5}}
@@ -287,7 +287,7 @@ hood_grille = {from = -26, to = 4, share = 0.8}
 hood_red = {at = [-32, 9], wide = 8, share = 0.8}
 stripe_red = {from = -37, to = -28, low = 12}
 stripe_front = {from = 5, to = 13, low = 12, paint = "red"}
-doors = {at = [6], wide = 4, high = 11}
+doors = {at = [6], wide = 4, high = 11, paint = "glass_dark"}
 windows = {n = 2, from = 11, to = 20, wide = 3.4, low = 8, high = 10.4}
 word = {text = "LKAB", at = -28, low = 5.6, paint = "white"}
 screen = {ends = "nose", wide = 9, low = 9, high = 12, paint = "black"}
@@ -303,7 +303,7 @@ body.pantograph.at = [-32]
 
 [MTAB_Dm_Front]
 wide = 14
-paints = {blue = "blue 2", dark = "blue 1", light = "blue 3", roof = [126, 128, 128], red = [94, 0, 0], arm = [120, 0, 0], frame = [96, 98, 98], glass = [80, 80, 80], black = [14, 14, 14], rail = "gold 1"}
+paints = {blue = "blue 2", dark = "blue 1", light = "blue 3", roof = [126, 128, 128], red = [94, 0, 0], arm = [120, 0, 0], frame = [96, 98, 98], black = [14, 14, 14], rail = "gold 1", white = [206, 212, 222]}
 bogies = {at = [-10, 14], long = 16, paint = "frame"}
 frame = {from = -18, to = 26, low = 2, high = 4}
 rails = {kind = "posts", at = [2, 6], apart = 13.4, low = 1, high = 9, paint = "rail"}
@@ -361,7 +361,7 @@ pantograph = false
 
 ["Renfe_276_(French)"]
 wide = 12
-paints = {side = [120, 124, 124], shade = [90, 92, 92], blue = "blue 1", roof = [138, 144, 144], fan = [46, 46, 46], red = [120, 0, 0], arm = [140, 0, 0], frame = [74, 74, 74], glass = [70, 70, 70]}
+paints = {side = [120, 124, 124], shade = [90, 92, 92], blue = "blue 1", roof = [138, 144, 144], fan = [46, 46, 46], red = [120, 0, 0], arm = [140, 0, 0], frame = [74, 74, 74]}
 bogies = {at = [-9.6, 18.6], long = 13, paint = "frame"}
 tank = {from = 0, to = 11, low = 0.6, high = 3, paint = "side"}
 frame = {from = -19, to = 27, wide = 9.6, low = 2.4, high = 4, plough = {paint = "frame", wide = 10, low = 0.6, high = 4}}
@@ -435,7 +435,7 @@ doors = false
 
 ["Renfe_250_(German)"]
 wide = 11.2
-paints = {gold = "gold 2", dull = "gold 0", blue = "blue 1", fan = [50, 50, 50], frame = [56, 56, 56], arm = [58, 56, 40], glass = [74, 74, 74]}
+paints = {gold = "gold 2", dull = "gold 0", blue = "blue 1", fan = [50, 50, 50], frame = [56, 56, 56], arm = [58, 56, 40]}
 bogies = {at = [-10, 18], long = 15, paint = "frame"}
 frame = {from = -19, to = 26, wide = 9.6, low = 1.4, high = 3.4, plough = {paint = "black", wide = 10, low = 0.6, high = 3.4}}
 
@@ -525,7 +525,7 @@ coupling = {wide = 3, low = 1, high = 5}
 
 [E_423]
 wide = 11
-paints = {green = [34, 104, 14], light = [58, 124, 10], frame = [16, 16, 16], grille = [72, 58, 54], glass = [84, 78, 82], roof = [40, 40, 40], arm = [136, 22, 12], pole = [96, 88, 100]}
+paints = {green = [34, 104, 14], light = [58, 124, 10], frame = [16, 16, 16], grille = [72, 58, 54], roof = [40, 40, 40], arm = [136, 22, 12], pole = [96, 88, 100]}
 bogies = {at = [-3, 19], long = 14}
 frame = {from = -10, to = 27, low = 2, high = 3.6}
 buffers = {kind = "posts", at = [-8.5, 25.5], apart = 8, low = 3, high = 6, paint = "pole"}

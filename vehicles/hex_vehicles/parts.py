@@ -234,8 +234,4 @@ def sunlight(paint, own, normal, sun):
     wall = DEPTH * (pale * min(max(towards, 0.0) / half - 1.0, 0.0)
                     + (1.0 - pale) * max(towards - half, 0.0) / (1.0 - half))
     share = 1.0 + wall * (1.0 - max(z, 0.0))
-    if abs(share - 1.0) > 0.05 and len(set(paint)) == 1:
-        # The greys that do not darken at night are paint here, which
-        # pak128 shaded as any other.
-        paint = (*paint[:2], paint[2] - (paint[2] > 0))
     return lit(paint, share)

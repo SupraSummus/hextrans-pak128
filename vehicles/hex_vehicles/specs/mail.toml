@@ -37,7 +37,7 @@ doors = false
 
 [SK_Mail_Truck_1]
 wide = 11
-paints = {box = [140, 140, 140], frame = [92, 92, 92], mark = [174, 174, 174], cab = "blue 4", bonnet = "blue 5", guard = "blue 3", pane = [87, 101, 111], grille = [206, 206, 206], hub = [120, 122, 123]}
+paints = {box = [140, 140, 140], frame = [92, 92, 92], mark = [174, 174, 174], cab = "blue 4", bonnet = "blue 5", guard = "blue 3", pane = "glass_blue", grille = [206, 206, 206], hub = [120, 122, 123]}
 wheels = {at = [-15.5, 3.5], high = 5}
 frame = {from = -23, to = 6, wide = 9, low = 1.4, high = 3, paint = "guard"}
 box = {from = -23, to = -4, low = 3, high = 10, arch = 1, stripe = {paint = "frame", high = 5}, ribs = {at = [-22.6, -4.4], wide = 1, paint = "frame"}, stripe_edge = {paint = "frame", low = 9}, windows = {at = [-17, -11], wide = 1, low = 7, high = 8, paint = "mark"}, lamps = {low = 3, apart = 9, back = "red"}}
@@ -138,7 +138,7 @@ lamps = {low = 5, apart = 10, back = "red"}
 
 [VSYS_Post_Bus_Trailer_0]
 wide = 10
-paints = {side = "blue 5", edge = "blue 4", skirt = "blue 3", cross = "blue 2", roof = [186, 186, 45], rim = [162, 162, 36], pane = [87, 101, 111], frame = [78, 78, 78], bar = [178, 178, 178], hub = [128, 128, 128]}
+paints = {side = "blue 5", edge = "blue 4", skirt = "blue 3", cross = "blue 2", roof = [186, 186, 45], rim = [162, 162, 36], pane = "glass_blue", frame = [78, 78, 78], bar = [178, 178, 178], hub = [128, 128, 128]}
 wheels = {at = [-2, 16]}
 frame = {from = -8, to = 21, wide = 9, low = 2, high = 3}
 drawbar = {kind = "beam", from = 21, to = 27, apart = [6, 1], thick = 0.7, low = 3, high = 5, paint = "bar"}

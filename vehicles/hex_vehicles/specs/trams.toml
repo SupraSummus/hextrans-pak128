@@ -2,7 +2,7 @@
 
 [Haru_Tatra-T3]
 wide = 11
-paints = {cream = [216, 202, 150], blue = "blue 3", roof = [92, 92, 92], shade = [150, 132, 102], pane = [70, 70, 70], skirt = [150, 140, 112], arm = [112, 78, 4]}
+paints = {cream = [216, 202, 150], blue = "blue 3", roof = [92, 92, 92], shade = "glass", pane = "glass", skirt = [150, 140, 112], arm = [112, 78, 4]}
 bogies = {at = [-6, 13], long = 8}
 
 [Haru_Tatra-T3.body]
@@ -24,7 +24,7 @@ lamps = {low = 3, apart = 6, front = "yellow", back = "red"}
 pantograph = {at = [11], long = 11, top = 21, paint = "arm"}
 
 [Citadis302_Reims_front]
-paints = {blue = "blue 3", light = "blue 4", roof = [170, 170, 170], edge = [120, 120, 120], pane = [90, 102, 110], front = [112, 130, 146]}
+paints = {blue = "blue 3", light = "blue 4", roof = [170, 170, 170], edge = [120, 120, 120], pane = "glass_blue", front = [112, 130, 146]}
 
 [Citadis302_Reims_front.body]
 from = -1
@@ -49,7 +49,7 @@ lamps = {low = 3, apart = 3, front = "yellow"}
 
 [EM400_1]
 wide = 11.6
-paints = {side = [150, 50, 30], roof = [116, 90, 90], frame = [20, 14, 12], rust = [98, 24, 14], gold = [184, 121, 22], glass = [87, 101, 111], arm = [150, 12, 8]}
+paints = {side = [150, 50, 30], roof = [116, 90, 90], frame = [20, 14, 12], rust = [98, 24, 14], gold = [184, 121, 22], glass = "glass_blue", arm = [150, 12, 8]}
 bogies = {at = [-13, 20], long = 9, paint = "frame"}
 frame = {from = -19, to = 26, low = 1.4, high = 3}
 tank = {from = -4, to = 11, low = 1, high = 2.4, paint = "rust"}
@@ -447,7 +447,7 @@ pantograph = false
 from = 0
 to = 22
 wide = 11
-paints = {side = [51, 51, 51], roof = [235, 235, 235], blue = "blue 3", glass = [87, 101, 111], joint = [89, 89, 89], button = [166, 0, 0], arm = [50, 50, 48], bar = [202, 204, 204], white = [206, 206, 206]}
+paints = {side = [51, 51, 51], roof = [235, 235, 235], blue = "blue 3", glass = "glass_blue", joint = [89, 89, 89], button = [166, 0, 0], arm = [50, 50, 48], bar = [202, 204, 204], white = [206, 206, 206]}
 
 [T_202_Cityway_B0.body]
 low = 1
@@ -640,7 +640,7 @@ body.lamps = {front = false, back = "red"}
 from = -12
 to = 22
 wide = 11
-paints = {side = [51, 51, 51], blue = "blue 3", light = [204, 204, 204], under = [166, 166, 166], roof = [64, 64, 64], glass = [64, 64, 64], joint = [89, 89, 89], button = [166, 0, 0], arm = [44, 44, 42], bar = [202, 204, 204]}
+paints = {side = [51, 51, 51], blue = "blue 3", light = [204, 204, 204], under = [166, 166, 166], roof = [64, 64, 64], joint = [89, 89, 89], button = [166, 0, 0], arm = [44, 44, 42], bar = [202, 204, 204]}
 
 [T_221_Combino_B.body]
 low = 1
@@ -756,7 +756,7 @@ body.lamps = {front = false, back = "red"}
 from = 9
 to = 26
 wide = 11
-paints = {side = [76, 76, 76], roof = [65, 135, 224], blue = "blue 3", glass = [87, 101, 111], joint = [102, 102, 102], inside = [204, 204, 204], gear = [178, 178, 178], dark = [70, 70, 70], arm = [120, 120, 120]}
+paints = {side = [76, 76, 76], roof = [65, 135, 224], blue = "blue 3", glass = "glass_blue", joint = [102, 102, 102], inside = [204, 204, 204], gear = [178, 178, 178], dark = [70, 70, 70], arm = [120, 120, 120]}
 
 [Citadis402_Bordeaux_3.body]
 low = 0
@@ -808,7 +808,7 @@ stripe_blue.to = 24
 stripe_nose = {from = 24, high = 4, paint = "roof"}
 stripe_post = {from = 20, to = 21.4, low = 4, high = 11, paint = "roof"}
 windows = {at = [3.4, 11.6, 18], wide = 6}
-windows_cab = {at = [24.4], wide = 5, low = 4.4, high = 10}
+windows_cab = {at = [24.4], wide = 5, low = 4.4, high = 10, paint = "glass_dark"}
 stripe_joint = {to = -1}
 stripe_joint_front = false
 hood_joint = {n = 1, to = -1}
@@ -828,7 +828,7 @@ body.lamps = {front = false, back = "red", apart = 6}
 
 [Citadis402_Tours_motor]
 like = "Citadis402_Bordeaux_3"
-paints = {side = [68, 68, 68], roof = [102, 102, 102], blue = [102, 102, 102], glass = [82, 82, 82], rim = "blue 3", belt = [186, 186, 186], black = [45, 45, 45]}
+paints = {side = [68, 68, 68], roof = [102, 102, 102], blue = [102, 102, 102], glass = "glass", rim = "blue 3", belt = [186, 186, 186], black = [45, 45, 45]}
 
 [Citadis402_Tours_motor.body]
 stripe_belt = {low = 10.6, high = 12.6}
@@ -868,21 +868,22 @@ lamps = {low = 3.6, apart = 8, front = "yellow"}
 [Citadis402_Tours_back]
 like = "Citadis402_Tours_front"
 turned = true
-paints.pale = [255, 1, 127]
+paints.pale = "purple"
 body.lamps = {front = false, back = "red"}
 
 # Goods trams on the frame of the same.
 [Fretadis_postal_long]
 like = "Citadis402_Tours_suspended"
-paints = {mark = [255, 255, 83], glass = [66, 66, 66]}
+paints = {mark = "yellow", glass = "glass"}
+body.windows_wide.paint = "glass_dark"
 
 [Fretadis_goods_long]
 like = "Fretadis_postal_long"
-paints.mark = [1, 221, 1]
+paints.mark = "green"
 
 [Fretadis_frigo_long]
 like = "Fretadis_postal_long"
-paints.mark = [127, 155, 241]
+paints.mark = "glass_sky"
 
 [Fretadis_postal_short]
 like = "Citadis402_Tours_motor"

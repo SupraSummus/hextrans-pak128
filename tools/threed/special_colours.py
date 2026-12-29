@@ -73,6 +73,13 @@ def put_back(rgb: np.ndarray, paint: np.ndarray) -> np.ndarray:
     return out
 
 
+def dull(colour) -> tuple:
+    """`colour` as mere paint: a hair off if it is a special one."""
+    r, g, b = colour
+    return (r, g, b - 1 if b else 1) \
+        if (r, g, b) in SPECIAL or (r, g, b) == TRANSPARENT else (r, g, b)
+
+
 @lru_cache(1 << 16)
 def _lit(colour: tuple, factor: float):
     colour = tuple(int(c) for c in colour)
@@ -82,7 +89,4 @@ def _lit(colour: tuple, factor: float):
             return min(ramp, key=lambda c: abs(sum(c) - want))
     if colour in LAMPS:
         return colour
-    out = tuple(min(255, max(0, int(c * factor + 0.5))) for c in colour)
-    if out in SPECIAL or out == TRANSPARENT:
-        out = (out[0], out[1], out[2] - 1 if out[2] else 1)
-    return out
+    return dull(min(255, max(0, int(c * factor + 0.5))) for c in colour)

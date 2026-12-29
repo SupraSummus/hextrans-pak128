@@ -4,7 +4,7 @@
 
 [CST_Interliner_S45]
 wide = 11
-paints = {side = "blue 3", light = "blue 4", skirt = "blue 1", roof = [172, 172, 172], pod = [114, 114, 114], pane = [87, 101, 111], pale = [214, 220, 220], frame = [58, 58, 58]}
+paints = {side = "blue 3", light = "blue 4", skirt = "blue 1", roof = [172, 172, 172], pod = [114, 114, 114], pane = "glass_blue", pale = [214, 220, 220], frame = [58, 58, 58]}
 wheels = {at = [-9, 13]}
 
 [CST_Interliner_S45.body]
@@ -66,7 +66,7 @@ body.pole = {at = 19, to = -5.5, top = 23.8, apart = 3, paint = "black", tip = "
 
 [CST_Stateliner]
 wide = 11
-paints = {side = "blue 2", light = "blue 4", skirt = "blue 0", roof = "blue 1", pod = "blue 0", pane = [77, 77, 77], pale = [167, 167, 167], frame = [52, 52, 52], swoosh = "gold 2", bumper = [167, 167, 167]}
+paints = {side = "blue 2", light = "blue 4", skirt = "blue 0", roof = "blue 1", pod = "blue 0", pane = "glass", pale = [167, 167, 167], frame = [52, 52, 52], swoosh = "gold 2", bumper = [167, 167, 167]}
 wheels = {at = [-11, 13]}
 
 [CST_Stateliner.body]
@@ -111,7 +111,7 @@ screen_floor = {ends = "nose", wide = 9, low = 9, high = 12, paint = "frame"}
 
 [Irisbus_Cristalis_ETB12]
 wide = 11
-paints = {wall = [222, 222, 222], roof = [242, 242, 242], light = "blue 4", arc = "gold 5", pane = [87, 101, 111], frame = [76, 76, 76], cover = [172, 172, 172], gear = [172, 172, 172], pole = [38, 38, 38], text = [1, 221, 1]}
+paints = {wall = [222, 222, 222], roof = [242, 242, 242], light = "blue 4", arc = "gold 5", pane = "glass_blue", frame = [76, 76, 76], cover = [172, 172, 172], gear = [172, 172, 172], pole = [38, 38, 38], text = "green"}
 wheels = {at = [-16, 9], tyre = "cover", hub = "cover"}
 
 [Irisbus_Cristalis_ETB12.body]
@@ -174,7 +174,7 @@ pole = {at = 11, to = -13.5}
 
 [Irisbus_Magelys_HD]
 wide = 11
-paints = {side = [113, 112, 107], roof = [77, 77, 77], pod = "blue 6", pane = [77, 77, 77], frame = [62, 62, 62], line = [226, 226, 226], flame = [196, 104, 48], hub = [113, 112, 107]}
+paints = {side = [113, 112, 107], roof = "glass_blue", pod = "blue 6", pane = [77, 77, 77], frame = [62, 62, 62], line = [226, 226, 226], flame = [196, 104, 48], hub = [113, 112, 107]}
 wheels = {at = [-11, 14]}
 
 [Irisbus_Magelys_HD.body]
@@ -221,7 +221,7 @@ lamps_back.low = 14
 
 [Man_Lions_City]
 wide = 11
-paints = {wall = "blue 4", roof = [240, 240, 240], sill = [46, 178, 42], pane = [87, 101, 111], frame = [76, 76, 76], text = [1, 221, 1]}
+paints = {wall = "blue 4", roof = [240, 240, 240], sill = [46, 178, 42], pane = "glass_blue", frame = [76, 76, 76], text = "green"}
 wheels = {at = [-10, 14]}
 
 [Man_Lions_City.body]
@@ -361,7 +361,7 @@ paints = {side = "blue 0", roof = "blue 2", vent = "gold 1"}
 
 [PMNV_Cruiser]
 wide = 11
-paints = {wall = [220, 220, 220], roof = [240, 240, 240], light = "blue 5", frame = "blue 3", pane = [60, 60, 60]}
+paints = {wall = [220, 220, 220], roof = [240, 240, 240], light = "blue 5", frame = "blue 3", pane = "glass"}
 wheels = {at = [-4, 16]}
 
 [PMNV_Cruiser.body]
@@ -383,7 +383,7 @@ vents = {at = [-1.5], long = 9, wide = 7, high = 1.6, paint = "roof"}
 
 [PMNV_Cruiser_Mini]
 like = "PMNV_Cruiser"
-paints = {wall = [216, 216, 216], roof = [232, 222, 212], light = "blue 4", frame = [167, 167, 167], pane = [87, 101, 111], pod = [186, 184, 180]}
+paints = {wall = [216, 216, 216], roof = [232, 222, 212], light = "blue 4", frame = [167, 167, 167], pane = "glass_blue", pod = [186, 184, 180]}
 wheels.at = [-2, 10]
 
 [PMNV_Cruiser_Mini.body]

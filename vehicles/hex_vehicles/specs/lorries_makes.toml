@@ -241,7 +241,7 @@ paints = {body = [150, 44, 96], dark = [104, 28, 66]}
 wide = 11
 from = -11
 to = 23
-paints = {cab = "blue 2", roof = "blue 3", iron = [40, 40, 40], box = [38, 42, 14], rib = [66, 76, 16], floor = [30, 26, 15], pane = [87, 101, 111], hub = "blue 2", tyre = [44, 44, 44]}
+paints = {cab = "blue 2", roof = "blue 3", iron = [40, 40, 40], box = [38, 42, 14], rib = [66, 76, 16], floor = [30, 26, 15], pane = "glass_blue", hub = "blue 2", tyre = [44, 44, 44]}
 wheels = {at = [-4, 17], high = 5}
 frame = {to = 21, wide = 7, low = 2, high = 4.6, paint = "iron", lamps = {low = 3, apart = 7, back = "red"}}
 box = {kind = "bed", to = 9, low = 4.4, high = 7.6, floor = "floor", full = "heaped", ribs = {n = 6, wide = 1, paint = "rib"}, stripe = {paint = "rib", low = 5.4, high = 6}, stripe_rim = {paint = "rib", low = 7}}

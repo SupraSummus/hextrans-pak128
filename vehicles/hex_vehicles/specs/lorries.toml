@@ -2,9 +2,9 @@
 
 [Goods_Truck_2]
 wide = 11.6
-paints = {cab = "blue 6", roof = "blue 5", guard = "blue 1", sill = "blue 3", box = [136, 18, 20], rib = [88, 2, 4], top = [122, 20, 20], hub = [150, 146, 156], pane = [82, 82, 82]}
+paints = {cab = "blue 6", roof = "blue 5", guard = "blue 1", sill = "blue 3", box = [136, 18, 20], rib = [88, 2, 4], top = [122, 20, 20], hub = [150, 146, 156], pane = "glass", belly = [76, 76, 76]}
 wheels = {at = [-15, -10, 12], high = 4.6}
-frame = {from = -23, to = 19, wide = 9.6, low = 1, high = 3, paint = "sill", stripe = {paint = "pane", from = -18, to = 19, high = 2}}
+frame = {from = -23, to = 19, wide = 9.6, low = 1, high = 3, paint = "sill", stripe = {paint = "belly", from = -18, to = 19, high = 2}}
 guards = {from = -17, to = -7, wide = 11, low = 3, high = 5, paint = "guard"}
 
 [Goods_Truck_2.box]
@@ -58,7 +58,7 @@ load = {kind = "logs", of = "holz", from = -26, to = 9, wide = 10, across = 4, r
 [Praga_N_bulk]
 wide = 9
 to = 10
-paints = {blue = "blue 2", light = "blue 4", guard = "blue 1", wood = [84, 54, 14], dark = [54, 36, 10], floor = [34, 26, 16], frame = [40, 40, 40], glass = [92, 104, 116], hub = "blue 3"}
+paints = {blue = "blue 2", light = "blue 4", guard = "blue 1", wood = [84, 54, 14], dark = [54, 36, 10], floor = [34, 26, 16], frame = [40, 40, 40], glass = "glass_blue", hub = "blue 3"}
 wheels = {at = [-11, 7], high = 4.4, tyre = "frame"}
 frame = {from = -16, to = 9, wide = 7, low = 2.6, high = 5}
 
@@ -378,7 +378,7 @@ paints.sign = [240, 240, 240]
 wide = 11
 from = -23
 to = 7
-paints = {box = [140, 140, 47], top = [150, 150, 52], rib = [110, 110, 37], cab = "blue 4", light = "blue 5", guard = "blue 2", pane = [87, 101, 111], hub = [130, 132, 134]}
+paints = {box = [140, 140, 47], top = [150, 150, 52], rib = [110, 110, 37], cab = "blue 4", light = "blue 5", guard = "blue 2", pane = "glass_blue", hub = [130, 132, 134]}
 wheels = {at = [-16, 3.5], high = 4.6}
 frame = {from = -22, to = 6, wide = 8, low = 1.6, high = 4, paint = "rib"}
 box = {to = -4, low = 3.4, high = 10, arch = 1.6, roof = "top", ribs = {n = 4, wide = 1, paint = "rib"}, stripe = {paint = "rib", high = 5}, stripe_eaves = {paint = "rib", low = 8.4}, lamps = {low = 3.6, apart = 8, back = "red"}}

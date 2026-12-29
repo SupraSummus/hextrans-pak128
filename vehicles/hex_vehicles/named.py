@@ -12,8 +12,10 @@ houses.  Each has a name of the author's choice.  All are of one kind, from
 pak128's side view, as long and as wide as the vehicle if not said; `kind`
 names another (`KINDS`).  What is on a shell is its fittings (`FITTINGS`).
 
-Paints are the names in `paints`: `[r, g, b]`, or a step of the owner's
-colours, "blue 5".  A part or fitting that has none said is in the paint
+Paints are the names in `paints`: `[r, g, b]`, a step of the owner's
+colours, "blue 5", or one of `PAINTS`.  Of these, "glass" and the lamps, such
+as "red", shine at night, and nothing else does: "glass_dark" is a window
+with no light behind it.  A part or fitting that has none said is in the paint
 whose name is in its own, as is a `stripe_gold`.  Shade comes from the light,
 and dirt from `wear`, the share by which the grains of all paints differ,
 or from `soot`, the same for the paint `roof` alone.
@@ -37,7 +39,8 @@ import numpy as np
 
 from tools.threed import named
 from tools.threed.special_colours import (
-    LAMP_RED, LAMP_WHITE, LAMP_YELLOW, PLAYER, lit)
+    LAMP_GREEN, LAMP_PURPLE, LAMP_RED, LAMP_WHITE, LAMP_YELLOW, LAMPS,
+    PLAYER, WINDOW, WINDOW_BLUE, WINDOW_GREY, WINDOW_LILAC, dull, lit)
 
 from . import parts
 from .loads import CAN, LID, LOADS, churns
@@ -58,13 +61,15 @@ BROW = 1                # of the wall over a pane
 SHADES = {"gap": 0.7, "fold": 0.92}
 # what a paint is if the vehicle does not say, wood as pak128 loads it
 PAINTS = {"black": (12, 12, 12), "tyre": (12, 12, 12), "hub": (120, 120, 120),
-          "glass": (77, 77, 77), "churn": CAN, "lid": LID, "red": LAMP_RED,
-          "white": LAMP_WHITE, "yellow": LAMP_YELLOW,
+          "glass": WINDOW_GREY, "glass_blue": WINDOW,
+          "glass_sky": WINDOW_BLUE, "glass_lilac": WINDOW_LILAC,
+          "glass_dark": dull(WINDOW_GREY), "churn": CAN, "lid": LID,
+          "red": LAMP_RED, "white": LAMP_WHITE, "yellow": LAMP_YELLOW,
+          "green": LAMP_GREEN, "purple": LAMP_PURPLE,
           "hanger": (126, 82, 54), "tread": (118, 112, 14),
           "runner": (130, 4, 10),
           "log": (176, 134, 40), "log_end": (222, 176, 76),
           "plank": (204, 158, 70), "plank_edge": (166, 118, 82)}
-LAMPS = {LAMP_RED, LAMP_WHITE, LAMP_YELLOW}
 
 
 def spread(low, high, n):
@@ -535,7 +540,7 @@ def cars(k):
                     "low": low + 0.8, "high": low + 2.8, "paint": paint}),
             *shell(cabin | {"low": low + 2.8, "high": low + 4.6,
                             "nose": [nose, 1, 0], "tail": [tail, 1, 0],
-                            "paint": k.get("glass", "glass")}),
+                            "paint": k.get("glass", "glass_dark")}),
             box(paint, cabin["from"] + tail, cabin["to"] - nose, wide - 1,
                 low + 4.6, low + 4.6 + LAYER)]
     return out
@@ -796,10 +801,12 @@ def turned(found):
 
 
 def colour(paint):
-    if isinstance(paint, str):
-        ramp, step = paint.split()
-        return PLAYER[ramp == "gold"][int(step)]
-    return tuple(paint)
+    if not isinstance(paint, str):
+        return dull(paint)
+    if paint in PAINTS:
+        return PAINTS[paint]
+    ramp, step = paint.split()
+    return PLAYER[ramp == "gold"][int(step)]
 
 
 def worn(paint, wear):
@@ -813,10 +820,8 @@ def sunlight(paint, own, normal, sun):
     on the side of the sun and dark on the other: pak128 shades it so, from
     1.2 to 0.8 over a coach."""
     x, y, z = normal
-    if paint not in LAMPS:
-        towards = -(x * sun[0] + y * sun[1]) / math.hypot(*sun[:2])
-        paint = lit(paint, 1 + (UNDER * z if z < 0
-                                else VAULT * towards * z ** 4))
+    towards = -(x * sun[0] + y * sun[1]) / math.hypot(*sun[:2])
+    paint = lit(paint, 1 + (UNDER * z if z < 0 else VAULT * towards * z ** 4))
     return parts.sunlight(paint, own, normal, sun)
 
 

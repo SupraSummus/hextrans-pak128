@@ -5,7 +5,7 @@
 from = -25
 to = 27
 wide = 11.6
-paints = {wall = "blue 3", roof = [70, 70, 79], skirt = [182, 176, 176], pane = [77, 77, 77], gear = [84, 84, 94], light = [181, 179, 188], door = "blue 2", frame = [10, 10, 10], inside = [214, 214, 240]}
+paints = {wall = "blue 3", roof = [70, 70, 79], skirt = [182, 176, 176], pane = [77, 77, 77], gear = [84, 84, 94], light = [181, 179, 188], door = "blue 2", frame = [10, 10, 10], inside = "white"}
 bogies = {at = [-19, 11], long = 10, paint = "frame"}
 frame = {from = -24, to = 24, low = 0.5, high = 3, wide = 9}
 
@@ -21,7 +21,7 @@ stripe = {paint = "wall", low = 4, high = 10, to = 21}
 stripe_belt = {paint = "door", low = 9, high = 10, from = -10, to = 12}
 stripe_front = {paint = "skirt", from = 10, to = 19, low = [10, 4], high = [14, 6]}
 windows = {n = 4, from = -4, to = 12, wide = 3, low = 6, high = 9}
-windows_cab = {at = [16.5], wide = 4, low = 5, high = 9}
+windows_cab = {at = [16.5], wide = 4, low = 5, high = 9, paint = "glass_dark"}
 doors = {at = [-7.5], wide = 5, low = 1, high = 9, paint = "wall"}
 hood = {paint = "skirt", from = 13}
 hood_pane = {share = 0.7, from = 13, to = 19}
@@ -72,7 +72,7 @@ heater = false
 from = -19
 to = 26
 wide = 11.6
-paints = {frame = [24, 24, 24], dark = [68, 68, 68], pane = [77, 77, 77]}
+paints = {frame = [24, 24, 24], dark = [68, 68, 68], pane = "glass"}
 bogies = {at = [-12, 19], long = 8, paint = "frame"}
 body.coupling = {wide = 3, low = 1, high = 5}
 
@@ -140,13 +140,13 @@ stripe = {paint = "blue", low = 5, high = 7}
 stripe_sill = {low = 4, high = 5}
 stripe_top = {paint = "light", low = 10}
 windows = {n = 9, from = -17, to = 17, wide = 3, low = 7, high = 10}
-doors = {at = [18.5], wide = 3, low = 1, high = 9}
+doors = {at = [18.5], wide = 3, low = 1, high = 9, paint = "glass_dark"}
 hood = {paint = "ridge", from = -9, to = 6, share = 0.15}
 hood_black = {from = -15, to = -11, share = 0.6}
 hood_front = {paint = "black", from = 13, to = 18, share = 0.6}
 screen = {wide = 10, high = 6, paint = "wall"}
 screen_top = {wide = 10, low = 8, high = 9.4, paint = "wall"}
-screen_door = {wide = 5, high = 9}
+screen_door = {wide = 5, high = 9, paint = "glass_dark"}
 lamps = {low = 3, apart = 7, back = "red"}
 
 ["SMC_RT-352_(mail_car)"]
@@ -161,6 +161,7 @@ body.doors = {at = [-6, 11], wide = 7, high = 10}
 like = "SMC_RT-351_(car)"
 from = -19
 paints.gold = "gold 1"
+paints.pane = "glass_dark"
 body.to = 27
 body.nose = [[14, 1, 1], [8, 0.95, 0.9], [2, 0.75, 0.5], [0, 0.4, 0.3]]
 body.doors.at = [10.5]
@@ -196,7 +197,7 @@ stripe_top = {paint = "light", low = 10}
 windows = {n = 11, from = -16, to = 23, wide = 2, low = 8, high = 10}
 doors = {at = [-6, 11], wide = 5, low = 1, high = 9, paint = "dark"}
 hood = {n = 2, from = -8, to = 11.6, wide = 1.4, paint = "joint"}
-screen_door = {wide = 4.5, high = 10}
+screen_door = {wide = 4.5, high = 10, paint = "glass_dark"}
 screen = {wide = 9, low = 1, high = 3, paint = "frame"}
 lamps = {low = 3, apart = 6, back = "red"}
 
@@ -222,10 +223,10 @@ body.stripe_chin = {from = 23, high = 7}
 body.hood = {n = 1, from = -2.6, to = -1.2}
 body.doors.at = [-1, 17]
 body.windows = {n = 9, to = 22}
-body.windows_cab = {at = [24], wide = 3, low = 7, high = 10}
+body.windows_cab = {at = [24], wide = 3, low = 7, high = 10, paint = "glass_dark"}
 body.screen_door = {wide = 6, low = 7, high = 9}
 body.screen = {ends = "tail"}
-body.screen_back = {ends = "tail", wide = 4.5, high = 10}
+body.screen_back = {ends = "tail", wide = 4.5, high = 10, paint = "glass_dark"}
 body.lamps.front = "white"
 body.coupling.ends = "tail"
 
@@ -265,7 +266,7 @@ body.lamps = {front = false}
 ["SMC_XT-301_(car)"]
 like = "duck"
 to = 27
-paints = {wall = [98, 98, 98], roof = [82, 82, 82], blue = "blue 1", pane = [68, 68, 68], black = [16, 16, 16]}
+paints = {wall = [98, 98, 98], roof = [82, 82, 82], blue = "blue 1", pane = "glass", black = [16, 16, 16]}
 
 ["SMC_XT-301_(car)".body]
 low = 3
@@ -425,6 +426,7 @@ lamps = {low = 6, apart = 9, back = "red"}
 ["SMC_XT-1002_(mail_car)"]
 like = "SMC_XT-1001_(passenger_car)"
 paints.box = [104, 80, 72]
+paints.glass = "glass_dark"
 body.windows = {at = [-15.4, -1, 5, 21.4]}
 body.doors = {at = [-9, 15], wide = 6, low = 3, paint = "box"}
 
@@ -458,7 +460,7 @@ body.lamps = {low = 4, front = false}
 from = -18
 to = 25.6
 wide = 11.6
-paints = {wall = [100, 100, 100], roof = [156, 156, 156], blue = "blue 0", light = "blue 2", gold = "gold 1", door = [88, 88, 88], pane = [70, 70, 70], rim = [120, 120, 120], pale = [200, 204, 204], frame = [28, 28, 28]}
+paints = {wall = [100, 100, 100], roof = [156, 156, 156], blue = "blue 0", light = "blue 2", gold = "gold 1", door = [88, 88, 88], pane = "glass", rim = [120, 120, 120], pale = [200, 204, 204], frame = [28, 28, 28]}
 bogies = {at = [-11, 19], long = 8, paint = "frame", hub = "frame"}
 
 [2000_Class_Car.body]
@@ -471,7 +473,7 @@ stripe = {paint = "blue", high = 3}
 doors = {at = [-8, 13], wide = 5, low = 3, high = 10, paint = "door"}
 windows = {at = [-15, -8, -0.4, 6, 13, 20.4], wide = 3, low = 7, high = 10, paint = "pane"}
 screen = {wide = 9, high = 8, paint = "rim"}
-screen_door = {wide = 7, low = 2.6, high = 7, paint = "pane"}
+screen_door = {wide = 7, low = 2.6, high = 7, paint = "glass_dark"}
 
 [2000_Class]
 like = "2000_Class_Car"
@@ -634,7 +636,7 @@ from = -19
 to = 26
 wide = 11.6
 wear = 0.04
-paints = {wall = [66, 63, 63], roof = [59, 58, 59], white = [206, 206, 206], blue = "blue 4", grey = [152, 152, 152], pane = [87, 101, 111], gold = [214, 192, 40], black = [16, 16, 18], frame = [10, 10, 10]}
+paints = {wall = [66, 63, 63], roof = [59, 58, 59], white = [206, 206, 206], blue = "blue 4", grey = [152, 152, 152], pane = "glass_blue", gold = [214, 192, 40], black = [16, 16, 18], frame = [10, 10, 10]}
 bogies = {at = [-12.6, 19], long = 9, paint = "frame"}
 chest = {from = -7, to = 13, wide = 11, low = 1, high = 3, paint = "wall"}
 

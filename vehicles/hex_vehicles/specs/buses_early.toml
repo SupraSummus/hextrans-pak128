@@ -4,7 +4,7 @@
 
 [S_Kroytor_Ikarus-260]
 wide = 11
-paints = {side = [237, 172, 22], roof = [238, 196, 101], belt = "blue 4", rib = [191, 139, 21], pane = [87, 101, 111], vent = [192, 192, 192], door = [214, 214, 214], hub = [150, 150, 150]}
+paints = {side = [237, 172, 22], roof = [238, 196, 101], belt = "blue 4", rib = [191, 139, 21], pane = "glass_blue", vent = [192, 192, 192], door = [214, 214, 214], hub = [150, 150, 150]}
 wheels = {at = [-10.5, 15.5], high = 5}
 
 [S_Kroytor_Ikarus-260.body]
@@ -146,7 +146,7 @@ vents.at = [-17, -8, 1]
 
 [S_Kroytor_Mercedes_Citaro]
 wide = 11
-paints = {side = "blue 6", roof = "blue 6", shade = "blue 4", skirt = "blue 2", pane = [87, 101, 111], frame = [0, 20, 48], hub = [100, 104, 106]}
+paints = {side = "blue 6", roof = "blue 6", shade = "blue 4", skirt = "blue 2", pane = "glass_blue", frame = "glass_blue", hub = [100, 104, 106]}
 wheels = {at = [-10, 16]}
 
 [S_Kroytor_Mercedes_Citaro.body]
@@ -391,7 +391,7 @@ body.stripe_line = {low = 6, high = 6.8}
 
 [S_Kroytor_Gaz-3]
 wide = 11
-paints = {side = "blue 4", roof = [220, 220, 220], line = [170, 170, 166], pane = [87, 101, 111], bonnet = "blue 5", guard = "blue 3", grille = [206, 206, 206], hub = [110, 112, 113]}
+paints = {side = "blue 4", roof = [220, 220, 220], line = [170, 170, 166], pane = "glass_blue", bonnet = "blue 5", guard = "blue 3", grille = [206, 206, 206], hub = [110, 112, 113]}
 wheels = {at = [-14, 4.5], high = 4.6}
 frame = {from = -20, to = 6, wide = 9, low = 1.6, high = 3, paint = "guard"}
 guards = {from = 1, to = 8, low = 2, high = 5, paint = "side", nose = [2, 0.96, 0.6]}

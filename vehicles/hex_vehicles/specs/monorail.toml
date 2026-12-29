@@ -7,7 +7,7 @@ from = -14
 to = 24
 wide = 9
 lift = 4.2
-paints = {side = [174, 87, 0], roof = [128, 64, 0], sill = [12, 12, 12], sky = "blue 3", glass = [87, 101, 111], pane = [77, 77, 77]}
+paints = {side = [174, 87, 0], roof = [128, 64, 0], sill = [12, 12, 12], sky = "blue 3", glass = "glass_blue", pane = "glass_blue"}
 hangers = {at = [-6, 17], low = 13}
 
 [PMNV-TC-1_Turbo_Car.body]
@@ -125,7 +125,7 @@ stripe_sky = {from = -14, to = 22, low = 9, high = 10}
 stripe_glass = {from = -15, to = 21, low = 4, high = 7}
 ribs = {n = 5, from = -15, to = 21, low = 4, high = 7, paint = "dark"}
 doors.at = [-7, 14]
-windows_cab = {at = [-19, 26.6], wide = 4, low = 6, paint = "pane"}
+windows_cab = {at = [-19, 26.6], wide = 4, low = 6, paint = "glass_dark"}
 screen_frame = {wide = 7.4, low = 4.6, paint = "dark"}
 screen = {wide = 5.4, low = 5.4, high = 9.4}
 screen_door = false
@@ -162,7 +162,7 @@ high = 13.6
 paint = "side"
 roof = "roof"
 stripe_post = {high = 1}
-stripe_glass = {low = 1, high = 2}
+stripe_pale_low = {low = 1, high = 2, paint = "glass_dark"}
 stripe_navy = {low = 2, high = 4}
 stripe_pale = {low = 4, high = 5}
 stripe_red = {low = 5, high = 7}
@@ -172,7 +172,7 @@ ribs = {n = 8, from = -26.6, to = 8.6, wide = 1, low = 8, high = 13, paint = "po
 stripe_sky = {low = 13}
 hood_sky = {}
 hood_roof = {share = 0.8}
-hood_glass = {at = [-17, 1.6], wide = 7, share = 0.45}
+hood_glass = {at = [-17, 1.6], wide = 7, share = 0.45, paint = "glass_dark"}
 lamps = {low = 3, apart = 7, front = "white", back = "red"}
 
 [PMNV_TC-44-Hydrogen_Car_b]
@@ -189,7 +189,7 @@ from = -20
 to = 17
 wide = 10.9
 lift = 7.6
-paints = {side = [187, 0, 0], roof = [128, 128, 64], gold = [251, 183, 70], cream = [255, 255, 164], glass = [87, 101, 111], post = [210, 210, 0]}
+paints = {side = [187, 0, 0], roof = [128, 128, 64], gold = [251, 183, 70], cream = [255, 255, 164], glass = "glass_blue", post = "glass_blue"}
 hangers = {at = [-13, 10], low = 9}
 
 [yoshi_wup1950.body]
@@ -209,7 +209,7 @@ screen = {wide = 5.6, low = 4.4, high = 8, post = "side"}
 like = "yoshi_wup1950"
 from = -18
 to = 18
-paints = {side = [140, 62, 2], gold = [100, 44, 6], post = [192, 192, 192]}
+paints = {side = [140, 62, 2], gold = [100, 44, 6], post = "glass_blue"}
 
 [yoshi_wup1900.body]
 stripe_gold = {low = 0, high = 1}
@@ -267,7 +267,7 @@ paints = {side = [24, 91, 192], gold = [208, 253, 115]}
 like = "yoshi_wup196202"
 from = -2
 to = 14
-paints = {side = [50, 75, 250], light = [70, 142, 251], gold = [252, 206, 86], sill = [218, 158, 3], grey = [92, 95, 163], rim = [128, 128, 255], glass = [98, 110, 122]}
+paints = {side = [50, 75, 250], light = [70, 142, 251], gold = [252, 206, 86], sill = [218, 158, 3], grey = [92, 95, 163], rim = [128, 128, 255], glass = "glass_blue"}
 bellows = {from = -6, to = -2}
 bellows_front = {from = 14, to = 18}
 

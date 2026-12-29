@@ -5,7 +5,7 @@ from = -68
 to = 58
 wide = 18
 wear = 0.05
-paints = {hull = [32, 32, 32], band = [77, 77, 77], rim = [100, 104, 104], deck = [68, 70, 70], house = [100, 104, 104], bridge = [134, 132, 114], glass = [34, 34, 34], roof = [114, 119, 119], tent = "blue 3", brown = [100, 46, 16], masts = [140, 145, 145], hatches = [57, 25, 25], hold = [20, 12, 12], funnels = [14, 14, 14], winches = [40, 40, 40], bitts = [150, 150, 150]}
+paints = {hull = [32, 32, 32], band = [77, 77, 77], rim = [100, 104, 104], deck = [68, 70, 70], house = [100, 104, 104], bridge = [134, 132, 114], roof = [114, 119, 119], tent = "blue 3", brown = [100, 46, 16], masts = [140, 145, 145], hatches = [57, 25, 25], hold = [20, 12, 12], funnels = [14, 14, 14], winches = [40, 40, 40], bitts = [150, 150, 150]}
 hull = {high = 6.4, rake = [7, 7], sheer = [1, 1.6], bow = [27, 0.05], stern = [10, 0.5], bulwark = 1, rim = "rim", stripe_band = {low = 5}}
 empty_hatches = {at = [-37.5, -26, 22, 33], long = 10, broad = 13, high = 1, rim = "winches"}
 load_hatches = {at = [-37.5, -26, 22, 33], long = 10, broad = 13, high = 1, rim = "hatches", paint = "hold"}
@@ -56,7 +56,7 @@ from = -58
 to = 55
 wide = 26
 wear = 0.06
-paints = {hull = [98, 98, 96], bottom = [8, 8, 8], rim = [18, 18, 18], deck = "blue 0", house = [92, 92, 76], glass = [30, 30, 30], hold = [34, 34, 34], beam = [120, 120, 116], walls = "blue 1", hatches = "blue 2", band = "gold 1", funnels = [12, 12, 12], masts = [150, 150, 130], ladder = [170, 170, 150], winches = [30, 30, 30], bulkhead = [60, 60, 56]}
+paints = {hull = [98, 98, 96], bottom = [8, 8, 8], rim = [18, 18, 18], deck = "blue 0", house = [92, 92, 76], hold = [34, 34, 34], beam = [120, 120, 116], walls = "blue 1", hatches = "blue 2", band = "gold 1", funnels = [12, 12, 12], masts = [150, 150, 130], ladder = [170, 170, 150], winches = [30, 30, 30], bulkhead = [60, 60, 56]}
 hull = {high = 6, rake = [7, 6], sheer = [0.5, 1], bow = [15, 0.25], stern = [12, 0.45], poop = [27, 3], forecastle = [27, 3], bulwark = 1, rim = "rim", bulkhead = "bulkhead", hold = {from = -30, to = 27, wide = 22, low = 1.5}, stripe_bottom = {high = 2}}
 empty_walls = {kind = "boards", from = -31, to = 28, low = 0, high = 4.4, apart = 23.6, thick = 1.4}
 empty_hatches = {n = 3, from = -18, to = 15, long = 2.4, broad = 23, high = 2, paint = "beam"}
@@ -109,7 +109,7 @@ to = 60
 wide = 30
 sinks = 4
 wear = 0.04
-paints = {hull = [10, 10, 10], bottom = "gold 0", deck = [112, 112, 112], house = [176, 176, 158], glass = [46, 46, 46], roof = [120, 120, 118], hatches = [184, 184, 184], hold = [16, 16, 16], fold = "blue 0", crane = "blue 0", masts = "blue 0", funnels = "gold 1", boxes = [60, 60, 60], rim = [40, 40, 40]}
+paints = {hull = [10, 10, 10], bottom = "gold 0", deck = [112, 112, 112], house = [176, 176, 158], roof = [120, 120, 118], hatches = [184, 184, 184], hold = [16, 16, 16], fold = "blue 0", crane = "blue 0", masts = "blue 0", funnels = "gold 1", boxes = [60, 60, 60], rim = [40, 40, 40]}
 hull = {high = 8.8, rake = [11, 8], sheer = [0.5, 3], bow = [26, 0.04], stern = [14, 0.45], poop = [27, 1.5], forecastle = [24, 1.5], bulwark = 1, rim = "rim", stripe_bottom = {high = 5.6}}
 deck_fold = {from = -49, to = 26, wide = 25, low = 0, high = 0.4}
 empty_hatches_hold = {n = 5, from = -48, to = 25, long = 10, broad = 14, high = 1.4}
@@ -128,7 +128,7 @@ to = 66
 wide = 26
 sinks = 4
 wear = 0.06
-paints = {hull = [92, 92, 92], bottom = "gold 0", line = "blue 0", deck = [70, 72, 70], house = [84, 88, 88], glass = [40, 44, 48], roof = "blue 1", funnels = "gold 1", hatches = [40, 40, 40], lids = [176, 176, 176], derricks = [120, 124, 108], masts = "blue 0", brown = [96, 54, 26], winches = [141, 141, 141], rim = [96, 96, 96]}
+paints = {hull = [92, 92, 92], bottom = "gold 0", line = "blue 0", deck = [70, 72, 70], house = [84, 88, 88], roof = "blue 1", funnels = "gold 1", hatches = [40, 40, 40], lids = [176, 176, 176], derricks = [120, 124, 108], masts = "blue 0", brown = [96, 54, 26], winches = [141, 141, 141], rim = [96, 96, 96]}
 hull = {high = 9, rake = [10, 10], sheer = [0.5, 2.5], bow = [27, 0.04], stern = [12, 0.45], poop = [30, 2], forecastle = [32, 2], bulwark = 1, rim = "rim", stripe_line = {high = 6}, stripe_bottom = {high = 4}}
 empty_hatches = {n = 5, from = -36, to = 33, long = 11, broad = 20, high = 1.4, rim = "winches", lid = 5}
 load_hatches = {n = 2, from = -36, to = 33, long = 32, broad = 21, high = 2.4, paint = "lids", rim = "winches"}
@@ -146,7 +146,7 @@ to = 58
 wide = 26
 sinks = 3
 wear = 0.05
-paints = {hull = [33, 33, 33], bottom = [0, 0, 0], deck = "blue 1", edge = "gold 1", crane = "gold 2", hatches = [101, 87, 63], hold = [6, 6, 6], house = [150, 151, 135], glass = [63, 63, 63], funnels = [40, 40, 40], band = "gold 1", masts = [178, 178, 178], boxes = [104, 66, 40]}
+paints = {hull = [33, 33, 33], bottom = [0, 0, 0], deck = "blue 1", edge = "gold 1", crane = "gold 2", hatches = [101, 87, 63], hold = [6, 6, 6], house = [150, 151, 135], funnels = [40, 40, 40], band = "gold 1", masts = [178, 178, 178], boxes = [104, 66, 40]}
 hull = {high = 6.4, rake = [5, 9], sheer = [0.5, 3], bow = [22, 0.03], stern = [8, 0.5], poop = [28, 2.4], forecastle = [32, 3], bulwark = 1, bulkhead = "masts", stripe_bottom = {high = 3}}
 lines_edge = {points = [[-27, 1], [13, 1]], apart = 20, thick = 1.2}
 empty_hatches = {n = 3, from = -36, to = 22, long = 17, broad = 17}
@@ -173,7 +173,7 @@ to = 63
 wide = 24
 sinks = 4
 wear = 0.05
-paints = {hull = [85, 85, 85], bottom = [0, 0, 0], deck = "blue 1", rail = [156, 155, 155], house = [165, 164, 164], roof = "gold 1", masts = [173, 173, 173], funnels = [180, 180, 180], glass = [66, 66, 66], winches = "gold 2", rim = [60, 60, 60], boxes = [50, 50, 50], hatches = "gold 0"}
+paints = {hull = [85, 85, 85], bottom = [0, 0, 0], deck = "blue 1", rail = [156, 155, 155], house = [165, 164, 164], roof = "gold 1", masts = [173, 173, 173], funnels = [180, 180, 180], winches = "gold 2", rim = [60, 60, 60], boxes = [50, 50, 50], hatches = "gold 0"}
 hull = {high = 8.6, rake = [7, 8], sheer = [0.5, 2.5], bow = [26, 0.03], stern = [11, 0.4], forecastle = [30, 1], bulwark = 1, rim = "rim", stripe_bottom = {high = 4}}
 rail = {from = -42, to = 32, wide = 23}
 rail_walk = {from = -42, to = 32, wide = 2.5, rise = 3}
@@ -244,7 +244,7 @@ to = 66
 wide = 24
 sinks = 2
 wear = 0.07
-paints = {hull = "blue 0", line = [142, 138, 135], rim = "blue 0", deck = [60, 44, 31], house = [105, 105, 105], glass = [41, 41, 41], roof = [92, 98, 102], hatches = [14, 12, 10], planks = [70, 50, 34], frame = [77, 77, 77], funnels = "gold 0", masts = "gold 1", winches = [105, 105, 105], boats = "gold 0"}
+paints = {hull = "blue 0", line = [142, 138, 135], rim = "blue 0", deck = [60, 44, 31], house = [105, 105, 105], roof = [92, 98, 102], hatches = [14, 12, 10], planks = [70, 50, 34], frame = [77, 77, 77], funnels = "gold 0", masts = "gold 1", winches = [105, 105, 105], boats = "gold 0"}
 hull = {high = 8, rake = [5, 12], sheer = [1, 2.5], bow = [30, 0.04], stern = [12, 0.45], bulwark = 1, stripe_line = {low = 4.8, high = 6.2}}
 empty_hatches = {at = [-33, 5, 28], long = 11, broad = 12, rim = "frame"}
 load_hatches = {at = [-33, 5, 28], long = 11, broad = 12, paint = "planks", rim = "frame"}

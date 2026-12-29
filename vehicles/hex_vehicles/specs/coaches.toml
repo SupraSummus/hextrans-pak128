@@ -63,7 +63,7 @@ body.vents = {n = 11, from = -16, to = 23, long = 1, wide = 1.5, high = 0.6, apa
 like = "Marks_Passagierwagen"
 from = -19
 to = 24
-paints = {door = [127, 12, 28], pane = [77, 77, 77]}
+paints = {door = [127, 12, 28], pane = "glass"}
 body.stripe_top = false
 body.stripe = {low = 4}
 body.doors = {at = [-16, 5.5, 22.5], wide = 4.5, paint = "door"}
@@ -73,7 +73,7 @@ body.windows = {at = [-7, -3, 14, 18], low = 8}
 like = "coach"
 from = -19
 to = 24
-paints = {wall = [89, 57, 34], roof = [92, 92, 92], rib = [71, 47, 32], pane = [87, 101, 111], stripe = "blue 3", vent = [51, 51, 51]}
+paints = {wall = [89, 57, 34], roof = [92, 92, 92], rib = [71, 47, 32], pane = "glass_blue", stripe = "blue 3", vent = [51, 51, 51]}
 bogies.at = [-13, 20]
 body.ribs = {n = 8, to = 26, wide = 1, high = 10, paint = "rib"}
 body.stripe_rib = {low = 8, high = 9}
@@ -282,7 +282,7 @@ like = "coach"
 from = -18.6
 to = 26
 wide = 11.6
-paints = {wall = [204, 190, 144], roof = [98, 99, 103], blue = "blue 3", dark_blue = "blue 2", pane = [77, 77, 77], rubber = [48, 48, 48], frame = [14, 14, 14], door = "blue 1", knob = [130, 132, 136]}
+paints = {wall = [204, 190, 144], roof = [98, 99, 103], blue = "blue 3", dark_blue = "blue 2", pane = "glass", rubber = [48, 48, 48], frame = [14, 14, 14], door = "blue 1", knob = [130, 132, 136]}
 bogies = {at = [-13, 20], long = 9}
 body.low = 2.4
 body.stripe_low = {paint = "dark_blue", low = 2, high = 4}
@@ -301,7 +301,7 @@ body.vents = false
 
 [DB_ADm101]
 like = "DB_Bm235"
-paints = {roof = [81, 82, 83], glass = [80, 92, 100], hall = [66, 67, 69]}
+paints = {roof = [81, 82, 83], glass = "glass_blue", hall = [66, 67, 69]}
 body.windows = {at = [-13.6, 13, 18.6], wide = 3.4}
 body.vents = false
 
@@ -314,8 +314,8 @@ high = 13.4
 arch = 1.4
 paint = "hall"
 ends = [2, 0.9, 0.5]
-windows = {n = 6, from = -4, to = 11, wide = 2.2, low = 10.4, high = 12}
-hood = {n = 6, from = -4, to = 11, wide = 2.2, share = 0.8, paint = "glass"}
+windows = {n = 6, from = -4, to = 11, wide = 1.5, low = 10.4, high = 12}
+hood = {n = 6, from = -4, to = 11, wide = 1.5, share = 0.8, paint = "glass"}
 
 # --- The coaches of the Santa Fe ----------------------------------------------
 
@@ -324,7 +324,7 @@ like = "coach"
 from = -18
 to = 25
 wide = 11.6
-paints = {wall = [146, 146, 148], roof = [146, 146, 147], red = [204, 29, 0], gold = [185, 175, 42], blue = "blue 3", band = [104, 107, 111], pane = [82, 92, 100], pale = [204, 200, 201], frame = [10, 10, 10], door = [100, 112, 122], end = [150, 150, 152]}
+paints = {wall = [146, 146, 148], roof = [146, 146, 147], red = [204, 29, 0], gold = [185, 175, 42], blue = "blue 3", band = [104, 107, 111], pane = "glass_blue", pale = [204, 200, 201], frame = [10, 10, 10], door = [100, 112, 122], end = [150, 150, 152]}
 bogies = {at = [-12, 18], long = 9, hub = "band"}
 body.low = 3
 body.stripe_red = {high = 4}
