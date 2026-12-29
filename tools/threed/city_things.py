@@ -15,7 +15,7 @@ from .lattice import girder, lattice, square
 from .plot import pipe, railing
 from .props import (
     along, bench as seat, forklift, hoist, lying_tank, person, ring_solid,
-    shade, steel_tank, truck)
+    steel_tank, truck)
 from .render import METAL, SUN_DIR
 from .shaders import everywhere, pixel_noise, plaster, speckle_shader
 from .sculpture import both, sculpt, stone_goddess
@@ -23,6 +23,7 @@ from .snow import summer_only
 from .solids import (
     Frame, add_beam, add_block, add_face, add_frustum, add_post, add_solid,
     add_spheroid, limb)
+from .special_colours import shade
 from .textures import chequered, gleam, stripes
 
 IRON = (74, 74, 72)

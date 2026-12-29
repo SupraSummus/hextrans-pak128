@@ -9,11 +9,12 @@ import numpy as np
 
 from tools.threed.laid import gravel
 from tools.threed.plot import guard, on_wall
-from tools.threed.props import lifted, shade
+from tools.threed.props import lifted
 from tools.threed.render import LIT
 from tools.threed.shaders import everywhere
 from tools.threed.solids import (
     Frame, add_block, add_face, add_frustum, add_post, limb)
+from tools.threed.special_colours import shade
 from tools.threed.textures import cloud, weathered
 
 from .quay import IRON, LAMP, Shore, lamp, quay

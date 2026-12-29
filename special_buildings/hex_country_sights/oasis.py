@@ -7,11 +7,12 @@ import math
 import numpy as np
 
 from tools.threed.drawn import area, drawn
-from tools.threed.props import along, palm, plot_of, shade
+from tools.threed.props import along, palm, plot_of
 from tools.threed.render import Model
 from tools.threed.shaders import everywhere
 from tools.threed.sights import rock
 from tools.threed.solids import add_face
+from tools.threed.special_colours import shade
 from tools.threed.textures import cloud, weathered, yard
 
 DIMS = (2, 2)

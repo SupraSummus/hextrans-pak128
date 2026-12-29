@@ -9,12 +9,12 @@ from tools.threed.building_kit import wall_quad
 from tools.threed.factory_kit import log
 from tools.threed.laid import fieldstone
 from tools.threed.plot import pipe
-from tools.threed.props import along, lying_tank, plot_of, shade, street_lamp
+from tools.threed.props import along, lying_tank, plot_of, street_lamp
 from tools.threed.render import Model
 from tools.threed.shaders import speckle_shader
 from tools.threed.solids import (
     add_beam, add_block, add_face, add_frustum, add_post, add_solid, limb)
-from tools.threed.special_colours import LAMP_WHITE, LAMP_YELLOW
+from tools.threed.special_colours import LAMP_WHITE, LAMP_YELLOW, shade
 from tools.threed.textures import weathered, yard
 
 DIMS = (2, 2)

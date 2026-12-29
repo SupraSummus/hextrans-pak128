@@ -9,8 +9,8 @@ import math
 
 import numpy as np
 
+from .deck import beam
 from .frame import Frame
-from .viaduct import beam
 
 WIRE = 0.006            # half a wire's thickness, a pixel on the hexes
 

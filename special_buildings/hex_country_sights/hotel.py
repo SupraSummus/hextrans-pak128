@@ -12,10 +12,11 @@ from tools.threed.drawn import area, drawn
 from tools.threed.laid import slates
 from tools.threed.panes import SomeLit
 from tools.threed.plot import cobbled, lathe, on_wall
-from tools.threed.props import along, fir, plot_of, rect, shade, shrub
+from tools.threed.props import along, fir, plot_of, rect, shrub
 from tools.threed.render import Model
 from tools.threed.solids import (
     Frame, add_block, add_face, add_frustum, add_spheroid, limb)
+from tools.threed.special_colours import shade
 from tools.threed.textures import cloud, sheeting, yard
 
 DIMS = (2, 2)

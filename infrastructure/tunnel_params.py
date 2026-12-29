@@ -48,11 +48,14 @@ import numpy as np
 
 from infrastructure.rail_tracks import rail_params as rail
 from infrastructure.roads import road_params as road
-from tools.threed import jobs, viaduct as vd
+from tools.threed import jobs
 from tools.threed.bespoke import bake_atlas
 from tools.threed.building_kit import AMBIENT, rewrite_images
+from tools.threed.deck import Side
 from tools.threed.hex_synth import hash_noise01
 from tools.threed.old_sheets import REPO
+from tools.threed.parapets import Parapet
+from tools.threed.piers import sunk
 from tools.threed.render import (
     GROUND, LIT, SQUARE_VIEW, HexCamera, Material, Model,
     dot, engine_z_per_step, face_shade, hex_view, quad_normal, render,
@@ -60,12 +63,13 @@ from tools.threed.render import (
 from tools.threed.shaders import everywhere
 from tools.threed.snow import ON_WAYS, drift, snowed, whitened
 from tools.threed.solids import Frame, add_block, add_face, add_post
+from tools.threed.special_colours import shade
 from tools.threed.square_diff import View
 from tools.threed.stonework import (
     BRICK, CONCRETE, DARK_CONCRETE, DARK_RUBBLE, GREY_CONCRETE, PALE_CONCRETE,
     PLINTH, RUBBLE, TRIM, Stone)
+from tools.threed.viaduct import relight, scaled
 from tools.threed.way import HEX_TILE_RADIUS
-from tools.threed.viaduct import shade
 from tools.threed.way_bake import WINTER
 from tools.threed.way_topology import CrossSection, StraightPath, slope_face
 
@@ -123,7 +127,7 @@ class TunnelParams:
     rake: bool = False
     roof: RGB = ROOF_GREY
     # What stands along the sides of the roof.
-    parapet: vd.Parapet | None = None
+    parapet: Parapet | None = None
     # Whether a panel is sunk in each spandrel and two in each side.
     panels: bool = False
     # A name plate over the opening, and a fan over either haunch of it.
@@ -298,7 +302,7 @@ ROAD_040_TUNNEL = TunnelParams(
     face_half_w=0.5, opening_half_w=0.37,
     face_top_z=0.49, opening_top_z=0.34,
     face_out=1.0, coping=TRIM, ring=True,
-    roof=ROOF_COBBLE, parapet=vd.Parapet(BRICK), plate=True,
+    roof=ROOF_COBBLE, parapet=Parapet(BRICK), plate=True,
 )
 
 # road_050 — concrete version of road_040's wall.
@@ -309,7 +313,7 @@ ROAD_050_TUNNEL = TunnelParams(
     face_half_w=0.5, opening_half_w=0.37,
     face_top_z=0.49, opening_top_z=0.34,
     face_out=1.0, roof=ROOF_COBBLE, plate=True,
-    parapet=vd.Parapet(CONCRETE, share=0.16, coping=(236, 236, 234)),
+    parapet=Parapet(CONCRETE, share=0.16, coping=(236, 236, 234)),
     coping=(196, 197, 199), panels=True,
 )
 
@@ -451,7 +455,7 @@ class _Builder:
         self.lintel = p.face_top_z - p.frame[1]
         self.upright = self.lintel - p.porch / p.lean if p.porch and p.lean \
             else math.inf
-        self.wall = vd.scaled(p.stone.coat(self.frame), WALL_GAIN)
+        self.wall = scaled(p.stone.coat(self.frame), WALL_GAIN)
         # The rain leaves more on what lies flat.
         self.slab = _speckle(p.coping or shade(p.stone.colour, 0.93), 0.08)
         if p.stone.coursed and not p.coping:
@@ -505,7 +509,7 @@ class _Builder:
         # On a frame that leans the coping goes on down the front.
         over = 0.0 if self.p.lean else OVERHANG
         self.block(x0 - over, x1 + over, y0, y1 + over,
-                   z1, z1 + COPING_H, vd.scaled(self.slab, WALL_GAIN),
+                   z1, z1 + COPING_H, scaled(self.slab, WALL_GAIN),
                    layer)
 
     def add_ground(self) -> None:
@@ -532,7 +536,7 @@ class _Builder:
         first = len(self.model.quads)
         self.p.way.paint_straight(
             self.model, StraightPath((0, e), (0, -e), (1, 0), (1, 0)))
-        vd.relight(self.model, first, HexCamera.ambient, self.p.ambient)
+        relight(self.model, first, HexCamera.ambient, self.p.ambient)
 
     def add_wings(self) -> None:
         """Walls along the trench, stepped down with the ramp."""
@@ -602,7 +606,7 @@ class _Builder:
             rim = _curve(p.face_half_w - p.frame[0], self.lintel, box=True)
             # The coping runs down a frame that leans.
             self.strip(face(self.outline(p.face_top_z)), face(rim),
-                       vd.scaled(self.slab, WALL_GAIN) if p.lean
+                       scaled(self.slab, WALL_GAIN) if p.lean
                        else self.hung(self.wall, p.face_top_z), "front")
             # A side of the porch on the camera's side hides the way.
             for k, (a, b) in enumerate(zip(rim, rim[1:])):
@@ -611,7 +615,7 @@ class _Builder:
                            "front" if near else "back")
             self.fill([(rim[-1][0], self.lintel)], ring)
         else:
-            self.fill(steps, ring, vd.sunk(self.wall, self._spandrels)
+            self.fill(steps, ring, sunk(self.wall, self._spandrels)
                       if p.panels else None)
         # Beyond the daylight there is nothing to see.
         dark = max(back, self.face_y - p.porch - DARK_WITHIN)
@@ -619,13 +623,13 @@ class _Builder:
         low = min(p.opening_top_z, self.roof_z - 0.02, self.ramp.top - 0.02)
         end = _curve(p.opening_half_w, low, oval=p.tube)
         lamps = Material(glow=LAMPS) if p.lamps else None
-        wall = vd.scaled(p.lining.coat(self.frame), WALL_GAIN) if p.lining \
+        wall = scaled(p.lining.coat(self.frame), WALL_GAIN) if p.lining \
             else self.wall
         self.strip(set_back(opening), at(dark, end),
                    self.reveal(wall if p.lamps else self.dusky(wall)),
                    "back", lamps)
         self.strip(at(dark, end), at(dark, [(x, 0.0) for x, _ in end]),
-                   vd.scaled(wall, 0.45) if p.lamps
+                   scaled(wall, 0.45) if p.lamps
                    else _speckle((0, 0, 0), 0), "back", lamps)
         if p.tube:
             # It ends where only the hill is as high.
@@ -684,10 +688,10 @@ class _Builder:
         if not self.p.parapet:
             return self.hung(self.wall, self.roof_z)
         if self.p.panels:
-            return vd.sunk(self.wall, self._flanks)
+            return sunk(self.wall, self._flanks)
         if not self.p.stone.coursed:
             return self.wall
-        foot = vd.scaled(PLINTH.coat(self.frame), WALL_GAIN)
+        foot = scaled(PLINTH.coat(self.frame), WALL_GAIN)
         trim = np.array(TRIM, float) * WALL_GAIN
 
         def shader(wx, wy, sx, sy, wz):
@@ -762,7 +766,7 @@ class _Builder:
         m = m.moved(lambda p: (*p[:2], p[2] + float(np.interp(p[1], ys, zs))),
                     lambda p: (*p[:2], p[2] - np.interp(p[1], ys, zs)))
         m.quads = [q if q[8] == LIT else
-                   (*q[:7], vd.scaled(q[7], WALL_GAIN), *q[8:])
+                   (*q[:7], scaled(q[7], WALL_GAIN), *q[8:])
                    for q in m.quads]
         self.model.add(m, "front")
 
@@ -887,8 +891,8 @@ class _Sides:
         self.y0, self.y1 = y0, y1
 
     def sides(self, w):
-        return [vd.Side(np.array([(w, self.y0), (w, self.y1)])),
-                vd.Side(np.array([(-w, self.y1), (-w, self.y0)]))]
+        return [Side(np.array([(w, self.y0), (w, self.y1)])),
+                Side(np.array([(-w, self.y1), (-w, self.y0)]))]
 
 
 def build_portal(params: TunnelParams, ramp: Ramp, rot_deg: float,

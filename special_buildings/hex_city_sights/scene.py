@@ -31,7 +31,7 @@ from tools.threed.panes import SomeLit
 from tools.threed.plot import COBBLE, coach, on_wall
 from tools.threed.props import (
     along, fir, flat_block, hedge, lamp_tree, lantern, leafy, motorcar, person,
-    pitched, plot_of, rect, ring_solid, shade, shrub, turned_frame, vaulted, wheels)
+    pitched, plot_of, rect, ring_solid, shrub, turned_frame, vaulted, wheels)
 from tools.threed.render import GLASS, Model
 from tools.threed.shaders import speckle_shader
 from tools.threed.sights import (
@@ -41,7 +41,7 @@ from tools.threed.solids import (
     add_block, add_face, add_frustum, add_post, add_roof, add_solid,
     add_spheroid, limb)
 from tools.threed.special_colours import (
-    LAMP_YELLOW, WINDOW, WINDOW_LILAC)
+    LAMP_YELLOW, WINDOW, WINDOW_LILAC, shade)
 from tools.threed.square_diff import sides
 from tools.threed.textures import (
     curtain, glazing, render_coat, seams, sheeting, windows, yard)

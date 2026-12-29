@@ -10,15 +10,14 @@ from tools.threed.laid import bricks
 from tools.threed.panes import SomeLit, pane
 from tools.threed.plot import (
     arches, box, cobbled, ladder, lathe, on_wall, plate)
-from tools.threed.props import (
-    along, bench, leafy, lifted, rect, shade, turned_frame)
+from tools.threed.props import along, bench, leafy, lifted, rect, turned_frame
 from tools.threed.render import LIT, Model
 from tools.threed.sculpture import figure
 from tools.threed.shaders import everywhere
 from tools.threed.sights import colonnade, picnic, steps
 from tools.threed.solids import (
     add_block, add_frustum, add_post, add_solid, add_spheroid, limb)
-from tools.threed.special_colours import LAMP_YELLOW
+from tools.threed.special_colours import LAMP_YELLOW, shade
 from tools.threed.textures import render_coat, weathered, yard
 from tools.threed.trees import cypress
 
@@ -133,8 +132,6 @@ def copper(wx, wy, sx, sy, wz):
     k = np.clip((wz - 1.5) / 0.32, 0, 1)[:, None]
     low, high = np.array((116, 8, 16.0)), np.array((250, 82, 14.0))
     return everywhere(low + (high - low) * k)
-
-
 
 
 def middle(model):

@@ -17,12 +17,14 @@ import numpy as np
 
 from tools.threed import bridge as br
 from tools.threed import through_stop
-from tools.threed import viaduct as vd
+from tools.threed.deck import RAILING, STEEL_DARK, STEP, Lie, beam
 from tools.threed import way_surface as ws
 from tools.threed.building_kit import rewrite_images
+from tools.threed.frame import Frame
 from tools.threed.old_sheets import REPO
 from tools.threed.solids import add_block
 from tools.threed.square_diff import straights
+from tools.threed.viaduct import DROP, Viaduct
 from tools.threed.way_bake import BACK_FRONT, bake_way_atlases
 
 from .station import station
@@ -32,7 +34,7 @@ ROOT = Path(__file__).resolve().parents[1]
 RUST, RUST_DARK = (152, 78, 4), (150, 10, 6)
 OLIVE = (140, 136, 68)      # the top of a cross-beam
 OLIVE_EDGE = (150, 142, 8)
-STEEL, STEEL_DARK = vd.RAILING, vd.STEEL_DARK
+STEEL = RAILING
 
 BEAM_W = 0.08              # half the beam's width
 LOW, HIGH = 0.475, 0.64    # its foot and top
@@ -68,15 +70,15 @@ class Girders:
                 a, b = (*chord.point(t0), LOW + 0.014), \
                     (*chord.point(t1), LOW + 0.014)
                 c, d = (*top.point(t0), HIGH), (*top.point(t1), HIGH)
-                vd.beam(model, a, b, 0.006, RUST_DARK, "front")
-                vd.beam(model, (*edge.point(t0), LOW), (*edge.point(t1), LOW),
-                        0.008, OLIVE_EDGE, "front")
-                vd.beam(model, c, d, 0.0065, STEEL, "front")
-                vd.beam(model, a, c, 0.004, STEEL, "front")
-                vd.beam(model, (*c[:2], LOW + 0.021), (*d[:2], LOW + 0.021),
-                        0.004, STEEL, "front")
+                beam(model, a, b, 0.006, RUST_DARK, "front")
+                beam(model, (*edge.point(t0), LOW), (*edge.point(t1), LOW),
+                     0.008, OLIVE_EDGE, "front")
+                beam(model, c, d, 0.0065, STEEL, "front")
+                beam(model, a, c, 0.004, STEEL, "front")
+                beam(model, (*c[:2], LOW + 0.021), (*d[:2], LOW + 0.021),
+                     0.004, STEEL, "front")
                 if n % 2:
-                    vd.beam(model, b, c, 0.004, STEEL_DARK, "front")
+                    beam(model, b, c, 0.004, STEEL_DARK, "front")
 
 
 @dataclass(frozen=True)
@@ -93,8 +95,8 @@ class Portals:
                     m[0] * self.toward[0] + m[1] * self.toward[1] < 0.0:
                 continue
             ground = plan.ground_at(*m)
-            head = 0.3 + 0.05 * ground / vd.STEP
-            fr = vd.Frame(-m, origin=tuple(m))
+            head = 0.3 + 0.05 * ground / STEP
+            fr = Frame(-m, origin=tuple(m))
             top = HEAD
             for sign in (-1, 1):
                 self._leg(model, fr, sign, ground, head, top)
@@ -115,22 +117,22 @@ class Portals:
             n = max(1, round((hi - lo) / 0.08))
             zs = np.linspace(lo, hi, n + 1)
             for s in (0.0, LACE):
-                vd.beam(model, at(lo, s), at(hi, s), 0.012, STEEL, layer)
+                beam(model, at(lo, s), at(hi, s), 0.012, STEEL, layer)
             for k, (z0, z1) in enumerate(zip(zs, zs[1:])):
                 s0, s1 = (0.0, LACE)[::1 if k % 2 else -1]
-                vd.beam(model, at(z0, s0), at(z1, s1), 0.007, STEEL_DARK,
-                        layer)
+                beam(model, at(z0, s0), at(z1, s1), 0.007, STEEL_DARK,
+                     layer)
 
 
-BEAM = vd.Viaduct(Beam(), BEAM_W, (Girders(),), hung=True)
+BEAM = Viaduct(Beam(), BEAM_W, (Girders(),), hung=True)
 TRACK = BEAM.plus(Portals())
 
 # Name in the `.dat`, the atlases' stem, the way, and how much lower
 # its feet are drawn.
 WAYS = (
-    ("Suspended_Monorail_Track", "schwebebahn_p", TRACK, vd.DROP),
+    ("Suspended_Monorail_Track", "schwebebahn_p", TRACK, DROP),
     ("Schwebebahn_p_ground", "schwebebahn_p_ground",
-     replace(TRACK, lie=vd.Lie(ground=(0, 0))), 0),
+     replace(TRACK, lie=Lie(ground=(0, 0))), 0),
 )
 
 BRIDGE = br.Bridge("schwebebahn_p_bridge", span=BEAM, start=TRACK, ramp=TRACK)

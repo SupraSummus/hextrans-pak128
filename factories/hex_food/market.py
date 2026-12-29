@@ -9,12 +9,11 @@ from tools.threed.building_kit import ground
 from tools.threed.laid import slates, slope, tiles
 from tools.threed.plot import on_wall, wall_sign
 from tools.threed.props import (
-    along, flat_block, hedge, motorcar, person, rect, shade, shrub,
-    turned_frame)
+    along, flat_block, hedge, motorcar, person, rect, shrub, turned_frame)
 from tools.threed.render import Model
 from tools.threed.solids import (
     add_block, add_face, add_frustum, add_post, limb)
-from tools.threed.special_colours import WINDOW_BLUE
+from tools.threed.special_colours import WINDOW_BLUE, shade
 from tools.threed.textures import sheeting, yard
 
 MARKET_DIMS = (4, 4)

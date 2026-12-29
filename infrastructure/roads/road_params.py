@@ -9,7 +9,7 @@ Unlike rail, a road cell is not built from slabs: `RoadSurface`
 draws one flat quad over the hex and colours each pixel from the
 centreline field in `tools/threed/way_surface.py` — carriageway
 material, verge, kerb and markings are bands and patterns over that
-field.  Only the barriers are solid, a part of `viaduct.py`.
+field.  Only the barriers are solid, one of `parapets.py`.
 What tells the tiers apart is set out in `devdocs/hex-road-style.md`.
 """
 from __future__ import annotations
@@ -19,14 +19,16 @@ from dataclasses import dataclass, replace
 import numpy as np
 
 from landscape.grounds.sidewalk.render import PAVEMENT_RGB, cobbled
-from tools.threed import viaduct as vd
 from tools.threed import way_surface as ws
 from tools.threed import way_topology as wt
 from tools.threed.building_kit import AMBIENT
+from tools.threed.deck import RAILING, Plan, Straight
 from tools.threed.hex_synth import hash_noise01
+from tools.threed.parapets import GuardRail, Wall
 from tools.threed.shaders import everywhere
 from tools.threed.solids import add_solid
 from tools.threed.special_colours import PLAYER
+from tools.threed.viaduct import Part, build, relight
 
 
 # --- Per-tier parameter type ------------------------------------------------
@@ -67,13 +69,13 @@ GRAINS = {
 # (`hex_road_elevated`): on the 200 a noise wall on the far side, with
 # panels in the owner's two colours, and a concrete one on the near.
 STRIPES = ((236, 32, 70), (244, 246, 244))
-GUARD_RAIL = vd.GuardRail(colour=vd.RAILING, post=(250, 250, 250),
-                          bars=(0.065,), pitch=0.096, end=STRIPES)
+GUARD_RAIL = GuardRail(colour=RAILING, post=(250, 250, 250),
+                       bars=(0.065,), pitch=0.096, end=STRIPES)
 # The slighter one of road_090's bridges.
 SLIM_RAIL = replace(GUARD_RAIL, sheet=(0.045, 0.075), ridges=1)
-NOISE_WALL = vd.Wall(0.12, (206, 200, 188), joint=0.125,
-                     far=tuple(ramp[1:3] for ramp in PLAYER[::-1]),
-                     end=GUARD_RAIL)
+NOISE_WALL = Wall(0.12, (206, 200, 188), joint=0.125,
+                  far=tuple(ramp[1:3] for ramp in PLAYER[::-1]),
+                  end=GUARD_RAIL)
 
 
 @dataclass(frozen=True)
@@ -141,9 +143,9 @@ class RoadParams:
     ruts: bool = False
     # Barrier along the carriageway.  What is before it is drawn over
     # the vehicles, from the `.dat`'s `FrontImage` keys.
-    barrier: vd.Part | None = None
+    barrier: Part | None = None
     # What lies about on the verge.
-    strewn: vd.Part | None = None
+    strewn: Part | None = None
 
     def no_passing(self) -> "RoadParams":
         """The road where nobody may overtake: uphill, in a tunnel."""
@@ -237,18 +239,18 @@ class RoadSurface(ws.Painted):
 
     def paint_edges(self, model, edges) -> None:
         super().paint_edges(model, edges)
-        self._add_barrier(model, vd.Plan(tuple(edges)))
+        self._add_barrier(model, Plan(tuple(edges)))
 
     def paint_straight(self, model, path: wt.StraightPath) -> None:
         super().paint_straight(model, path)
-        self._add_barrier(model, vd.Straight(path))
+        self._add_barrier(model, Straight(path))
 
     def _add_barrier(self, model, plan) -> None:
         if self.params.barrier:
             first = len(model.quads)
-            vd.build(model, plan, self.params.half_w - BARRIER_INSET,
-                     (self.params.barrier,))
-            vd.relight(model, first, AMBIENT, self.ambient)
+            build(model, plan, self.params.half_w - BARRIER_INSET,
+                  (self.params.barrier,))
+            relight(model, first, AMBIENT, self.ambient)
         if self.params.strewn:
             self.params.strewn.build(model, plan, self.params.half_w)
 

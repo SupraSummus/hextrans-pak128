@@ -13,12 +13,12 @@ from tools.threed.laid import smooth
 from tools.threed.panes import SomeLit, pane
 from tools.threed.plot import cobbled, guard, lathe, on_wall, plate, wall_sign
 from tools.threed.props import (
-    along, bench, flag, lantern, motorcar, rect, shade, turned_frame)
+    along, bench, flag, lantern, motorcar, rect, turned_frame)
 from tools.threed.render import Model
 from tools.threed.shaders import everywhere
 from tools.threed.sights import picnic
 from tools.threed.solids import add_block, add_face, add_post, add_solid, limb
-from tools.threed.special_colours import LAMP_YELLOW, OWNER, WINDOW
+from tools.threed.special_colours import LAMP_YELLOW, OWNER, WINDOW, shade
 from tools.threed.textures import cloud, yard
 from tools.threed.trees import MOUND, cypress, tree
 
@@ -46,8 +46,6 @@ def plaster(wx, wy, sx, sy, wz):
     k = np.where((wz - FIRST + 0.045) % PITCH < 0.012, k * 0.92, k)
     rgb = np.array(WALL, float) * k[:, None]
     return everywhere(rgb)
-
-
 
 
 def sheen(z0, h, colour):

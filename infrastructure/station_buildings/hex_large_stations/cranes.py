@@ -10,12 +10,12 @@ from tools.threed.building import SQRT3, footprint
 from tools.threed.laid import gravel
 from tools.threed.plot import on_wall
 from tools.threed.props import (
-    along, container, rect, ring_solid, shade, turned_frame, wheels)
+    along, container, rect, ring_solid, turned_frame, wheels)
 from tools.threed.render import Material, Model
 from tools.threed.solids import (
     Frame, add_block, add_frustum, add_post, add_solid, limb)
 from tools.threed.special_colours import (
-    OWNER, SECOND, WINDOW_BLUE, WINDOW_GREY)
+    OWNER, SECOND, WINDOW_BLUE, WINDOW_GREY, shade)
 from tools.threed.textures import render_coat, yard
 
 from .slab import TILE, slab

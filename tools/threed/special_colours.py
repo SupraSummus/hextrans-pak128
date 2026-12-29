@@ -55,6 +55,13 @@ def lit(colour, factor: float):
     return _lit(tuple(colour), factor)
 
 
+def shade(colour, k):
+    """`colour` times `k`; one of the owner's stays the owner's."""
+    if tuple(colour) in OWNER + SECOND:
+        return lit(colour, k)
+    return tuple(int(c * k) for c in colour)
+
+
 def put_back(rgb: np.ndarray, paint: np.ndarray) -> np.ndarray:
     """The pixels `rgb` of what is painted `paint`: where that is one of
     the `SPECIAL`, `lit` as bright as they are.  Nothing else comes out in

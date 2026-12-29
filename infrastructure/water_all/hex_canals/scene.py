@@ -21,12 +21,13 @@ from pathlib import Path
 
 import numpy as np
 
-from tools.threed import viaduct as vd
 from tools.threed import way_surface as ws
 from tools.threed.building_kit import AMBIENT
+from tools.threed.deck import Plan, strip
 from tools.threed.render import engine_z_per_step
 from tools.threed.square_diff import tier_views
 from tools.threed.stonework import CONCRETE, RUBBLE, Stone
+from tools.threed.viaduct import relight
 from tools.threed.way import HEX_OPPOSITE_EDGE, edge_midpoint
 from tools.threed.way_bake import BACK_FRONT, bake_tiers
 
@@ -78,12 +79,12 @@ class CanalSurface(ws.Painted):
             return top * float((side.point(t) - low) @ up / (up @ up))
 
         first = len(model.quads)
-        for side in vd.Plan(edges).sides(self.outer_w):
-            vd.strip(model, side, partial(water, side), top, p.wall.colour,
-                     shader=p.wall.coat, thick=COPING_W, layer=None)
-            vd.strip(model, side, top, top + 0.012, p.coping,
-                     thick=COPING_W, layer=None)
-        vd.relight(model, first, AMBIENT, self.ambient)
+        for side in Plan(edges).sides(self.outer_w):
+            strip(model, side, partial(water, side), top, p.wall.colour,
+                  shader=p.wall.coat, thick=COPING_W, layer=None)
+            strip(model, side, top, top + 0.012, p.coping,
+                  thick=COPING_W, layer=None)
+        relight(model, first, AMBIENT, self.ambient)
 
 
 TIERS = {p.name: CanalSurface(p) for p in (CANAL_020, CANAL_030)}

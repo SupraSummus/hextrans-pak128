@@ -16,7 +16,7 @@ from tools.threed.plot import (
     GLASS, LAWN, PLOT, SLATE, WHITE, arches, gabled, lathe, on_wall, palings,
     paved, platform, polished, railing, wall_sign)
 from tools.threed.props import (
-    along, hedge, leafy, motorcar, pitched, rect, ring_solid, shade, shrub,
+    along, hedge, leafy, motorcar, pitched, rect, ring_solid, shrub,
     steel_tank, truck, wheel, wheels)
 from tools.threed.shaders import speckle_shader
 from tools.threed.sights import dormer, stack, steps
@@ -24,7 +24,8 @@ from tools.threed.solids import (
     Frame, add_block, add_face, add_frustum, add_post, add_prism, add_spheroid,
     limb, ngon)
 from tools.threed.special_colours import (
-    LAMP_WHITE, LAMP_YELLOW, OWNER, SECOND, WINDOW, WINDOW_GREY, WINDOW_LILAC)
+    LAMP_WHITE, LAMP_YELLOW, OWNER, SECOND, WINDOW, WINDOW_GREY, WINDOW_LILAC,
+    shade)
 from tools.threed.textures import (
     flowers, render_coat, seams, sheeting, weathered, windows, yard)
 

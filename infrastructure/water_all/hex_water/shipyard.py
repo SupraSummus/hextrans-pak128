@@ -9,12 +9,11 @@ from __future__ import annotations
 import numpy as np
 
 from tools.threed.plot import PLOT, on_wall
-from tools.threed.props import shade
 from tools.threed.render import LIT
 from tools.threed.shaders import cell_noise, everywhere
 from tools.threed.solids import (
     Frame, add_block, add_face, add_frustum, add_solid, limb)
-from tools.threed.special_colours import WINDOW
+from tools.threed.special_colours import WINDOW, shade
 from tools.threed.textures import render_coat, weathered, yard
 
 from .quay import LAMP, flat_lattice

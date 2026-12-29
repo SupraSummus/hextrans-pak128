@@ -17,13 +17,13 @@ from pathlib import Path
 from tools.threed.building_kit import wall_quad
 from tools.threed.lattice import lattice, lattice_tower, square
 from tools.threed.props import (
-    along, lying_tank, plot_of, ring_solid, shade, turned_frame)
+    along, lying_tank, plot_of, ring_solid, turned_frame)
 from tools.threed.render import Model
 from tools.threed.shaders import speckle_shader
 from tools.threed.sites import Site, main
 from tools.threed.solids import (
     add_block, add_face, add_frustum, add_post, add_spheroid, limb, ngon)
-from tools.threed.special_colours import WINDOW
+from tools.threed.special_colours import WINDOW, shade
 from tools.threed.textures import seams, sheeting, weathered, yard
 
 FACTORIES_DIR = Path(__file__).resolve().parent.parent
