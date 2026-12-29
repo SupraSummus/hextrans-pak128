@@ -20,12 +20,12 @@ from tools.threed.plot import PLOT, limb, wall_sign
 from tools.threed.props import motorcar
 from tools.threed.render import LIT
 from tools.threed.solids import add_block, add_post
-from tools.threed.special_colours import PLAYER
+from tools.threed.special_colours import OWNER
 from tools.threed.textures import yard
 from tools.threed.through_stop import Stop, slab, spaced
 
 STOPS_DIR = Path(__file__).resolve().parent.parent
-TAR, LINE = (84, 86, 88), PLAYER[0][5]
+TAR, LINE = (84, 86, 88), OWNER[5]
 STEEL, BLUE, WHITE = (176, 176, 176), (0, 0, 246), (248, 248, 250)
 
 

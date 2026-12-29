@@ -12,11 +12,10 @@ from infrastructure.depots_rail_road_tram.hex_depots.shell import (
 from tools.threed.plot import PLOT, limb, plate
 from tools.threed.shaders import cell_noise, everywhere, pixel_noise
 from tools.threed.solids import Frame, add_block, add_face
-from tools.threed.special_colours import PLAYER
+from tools.threed.special_colours import OWNER
 from tools.threed.textures import cloud
 from tools.threed.through_stop import TRACK
 
-OWNER = PLAYER[0]
 STONE, TIN, TIMBER = (172, 172, 158), (182, 182, 172), (40, 40, 36)
 ROSE, GAP, INSIDE = (232, 134, 108), (18, 20, 18), (124, 122, 112)
 DECK = 0.09                     # the platforms, `TRACK` from the middle

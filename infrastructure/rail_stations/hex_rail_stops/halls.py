@@ -14,11 +14,12 @@ from tools.threed.props import along, bench
 from tools.threed.render import Material
 from tools.threed.shaders import cell_noise, everywhere
 from tools.threed.solids import Frame, add_block, add_face, add_frustum
+from tools.threed.special_colours import OWNER
 from tools.threed.textures import cloud
 from tools.threed.through_stop import Reach, spaced
 
 from .parts import (
-    MAROON, OWNER, PALE, SIGN, Z, fenced_stairs, lamp, platforms,
+    MAROON, PALE, SIGN, Z, fenced_stairs, lamp, platforms,
     roof_over_way, signpost, walled_stairs)
 
 WOOD = (124, 104, 78)

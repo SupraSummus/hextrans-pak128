@@ -34,14 +34,14 @@ from tools.threed.old_sheets import REPO
 from tools.threed.render import LIT, HexCamera, Model
 from tools.threed.shaders import everywhere
 from tools.threed.solids import Frame, add_block, add_post
-from tools.threed.special_colours import LAMP_GREEN, LAMP_RED, PLAYER
+from tools.threed.special_colours import LAMP_GREEN, LAMP_RED, OWNER
 from tools.threed.square_diff import View
 
 INFRASTRUCTURE = Path(__file__).resolve().parents[2]
 
 LATTICE, CAP, WEIGHT = (236, 234, 226), (232, 230, 224), (200, 198, 192)
 FOOT = (170, 146, 130)
-STEEL = PLAYER[0][7]
+STEEL = OWNER[7]
 FLOOR, UNDER = (150, 150, 150), (190, 190, 188)
 LINE = (216, 216, 212)
 WHITE, BLACK = (246, 246, 242), (22, 22, 24)

@@ -19,7 +19,7 @@ from tools.threed.render import Model
 from tools.threed.shaders import everywhere
 from tools.threed.sights import picnic
 from tools.threed.solids import add_block, add_face, add_post, add_solid
-from tools.threed.special_colours import LAMP_YELLOW, PLAYER, WINDOW
+from tools.threed.special_colours import LAMP_YELLOW, OWNER, WINDOW
 from tools.threed.textures import cloud, yard
 from tools.threed.trees import MOUND, cypress, tree
 
@@ -27,7 +27,6 @@ DIMS = (3, 3)
 E = 1.86
 FR = turned_frame(DIMS, 120)
 PLOT = (FR, E, E)
-OWNER = PLAYER[0]
 
 WALL, TRIM = (255, 252, 252), (246, 244, 244)
 GLASS, SEA, MAUVE = (150, 156, 190), (112, 134, 142), (112, 94, 122)

@@ -6,11 +6,10 @@ from __future__ import annotations
 from tools.threed.plot import limb
 from tools.threed.render import Material
 from tools.threed.solids import Frame, add_block, add_face, add_prism, ngon
-from tools.threed.special_colours import PLAYER, WINDOW
+from tools.threed.special_colours import OWNER, WINDOW
 from tools.threed.textures import mesh, yard
 from tools.threed.through_stop import Reach, slab
 
-OWNER = PLAYER[0]
 Z = 0.065
 STONE, SIDE = (214, 206, 208), (196, 196, 188)
 YELLOW, WOOD, BLACK = (222, 222, 52), (120, 54, 54), (14, 10, 16)

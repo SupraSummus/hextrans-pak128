@@ -35,7 +35,7 @@ from .render import (
 from .shaders import cell_noise, everywhere
 from .snow import on_bar
 from .solids import add_block, add_face, add_post, add_solid, ngon
-from .special_colours import OWNER, PLAYER
+from .special_colours import OWNER, SECOND
 from .stonework import TRIM, PLINTH, Stone
 from .textures import render_coat
 from .way import (
@@ -45,9 +45,9 @@ RGB = tuple[int, int, int]
 
 # The owner's colours, as light and as dark as pak128 has them in this
 # light: steel, its darker members and the panels of a parapet.
-STEEL, STEEL_DARK = PLAYER[0][5], PLAYER[0][4]
-STEEL_FAR = PLAYER[0][3]    # seen from inside, through a frame
-RAILING = PLAYER[0][6]
+STEEL, STEEL_DARK = OWNER[5], OWNER[4]
+STEEL_FAR = OWNER[3]    # seen from inside, through a frame
+RAILING = OWNER[6]
 
 # The deck's height over the ground, pak128's `way_height_clearance`
 # of two steps, in pixels of the image.
@@ -1083,7 +1083,7 @@ class Knees:
 
 # Cast iron and its ornaments, as dark as pak128 has them on either side of
 # a way.
-IRON = PLAYER[0][0], PLAYER[0][2]
+IRON = OWNER[0], OWNER[2]
 
 
 @dataclass(frozen=True)
@@ -1229,7 +1229,7 @@ class GuardRail(Rail):
 
     def _sheet(self, model, side):
         (lo, hi), ridges = self.sheet, self.ridges
-        table = np.array((PLAYER[0][2], PLAYER[0][4]), float)
+        table = np.array((OWNER[2], OWNER[4]), float)
 
         def shader(wx, wy, sx, sy, wz):
             k = np.floor((wz - lo) / (hi - lo) * 2 * ridges).astype(int)
@@ -1658,7 +1658,7 @@ def relight(model, first: int, made: float = HexCamera.ambient,
     `render` finds by their value, stay as they are."""
     for i in range(first, len(model.quads)):
         q = model.quads[i]
-        if q[8] == LIT or (q[7] is None and tuple(q[4]) in OWNER):
+        if q[8] == LIT or (q[7] is None and tuple(q[4]) in OWNER + SECOND):
             continue
         n = quad_normal([model.verts[v] for v in q[:4]])
         k = face_shade(n, made) / face_shade(n, shown)

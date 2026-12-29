@@ -10,7 +10,7 @@ from tools.threed.plot import limb, on_wall, wall_sign
 from tools.threed.props import along, plot_of, rect, ring_solid
 from tools.threed.render import Model
 from tools.threed.solids import add_block, add_face, add_post, add_solid
-from tools.threed.special_colours import LAMP_RED, PLAYER, WINDOW_GREY
+from tools.threed.special_colours import LAMP_RED, OWNER, WINDOW_GREY
 from tools.threed.textures import sheeting, weathered, yard
 
 YARD_DIMS = (2, 2)
@@ -18,7 +18,7 @@ YARD_PLOT = plot_of(YARD_DIMS, (120, 1.24, 1.24))
 
 SLAB, TOP = 0.1, 0.6
 PROUD = 0.014       # of the bands before the walls
-OWNER, WALL = PLAYER[0], (244, 240, 234)
+WALL = (244, 240, 234)
 TRIM, INK = OWNER[6], OWNER[2]
 ROOF, FLOOR = (192, 188, 185), (192, 189, 183)
 LOUVRE = (176, 172, 168)

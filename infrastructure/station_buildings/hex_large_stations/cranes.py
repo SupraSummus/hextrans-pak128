@@ -14,7 +14,8 @@ from tools.threed.props import (
 from tools.threed.render import Material, Model
 from tools.threed.solids import (
     Frame, add_block, add_frustum, add_post, add_solid)
-from tools.threed.special_colours import PLAYER, WINDOW_BLUE, WINDOW_GREY
+from tools.threed.special_colours import (
+    OWNER, SECOND, WINDOW_BLUE, WINDOW_GREY)
 from tools.threed.textures import render_coat, yard
 
 from .slab import TILE, slab
@@ -35,7 +36,7 @@ QUAY = (1, 3)
 SMALL = 1.08
 RAIL = 0.47
 RUST = (206, 72, 10)
-LEGS, BEAM = PLAYER[0][5], PLAYER[1][7]
+LEGS, BEAM = OWNER[5], SECOND[7]
 
 
 def concrete(fr, colour, reach, rails, rust, *, joints=(), along_axis="s"):
@@ -203,7 +204,7 @@ def gantry(model, fr, rail, half):
 def office(model, fr):
     """Two storeys in white with bands in the owner's colour, about the
     origin."""
-    white, band = (206, 200, 194), PLAYER[0][6]
+    white, band = (206, 200, 194), OWNER[6]
     r, top = 0.32, 0.585
     add_post(model, fr, 0.0, 0.0, r, DECK, top, white,
              side_shader=render_coat(fr, white),

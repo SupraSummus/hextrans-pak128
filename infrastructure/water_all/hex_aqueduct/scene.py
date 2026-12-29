@@ -21,7 +21,7 @@ from tools.threed.laid import ashlar
 from tools.threed.render import LIT, dot
 from tools.threed.shaders import everywhere
 from tools.threed.solids import add_block, add_face, add_post, add_roof
-from tools.threed.special_colours import LAMP_YELLOW, PLAYER
+from tools.threed.special_colours import LAMP_YELLOW, OWNER
 from tools.threed.stonework import Stone
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -29,8 +29,8 @@ ROOT = Path(__file__).resolve().parents[1]
 STONE = Stone((206, 184, 156), partial(ashlar, wide=9, high=4))
 COPING = (190, 170, 144)
 GRAVEL, DARK = (148, 156, 134), (52, 44, 40)
-RAIL, BAR = PLAYER[0][5], PLAYER[0][7]
-SLATE, DOOR, PANE = (150, 148, 150), PLAYER[0][2], (92, 108, 116)
+RAIL, BAR = OWNER[5], OWNER[7]
+SLATE, DOOR, PANE = (150, 148, 150), OWNER[2], (92, 108, 116)
 FRAME, STEP = (74, 42, 40), (176, 174, 172)
 BUSH, POLE, GLOW = (104, 80, 66), (190, 190, 190), LAMP_YELLOW
 WATER = ws.WATER

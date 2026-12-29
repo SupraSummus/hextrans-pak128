@@ -23,7 +23,7 @@ from tools.threed.shaders import ground_shader
 from tools.threed.signs import picture
 from tools.threed.solids import (
     Frame, add_block, add_face, add_frustum, add_post, add_solid)
-from tools.threed.special_colours import LAMP_RED as RED, PLAYER
+from tools.threed.special_colours import LAMP_RED as RED, OWNER
 from tools.threed.square_diff import TILE, View
 from tools.threed.wires import WIRE, bar, runs
 
@@ -36,7 +36,7 @@ PLOT = Frame((1.0, 0.0))
 TURN = 60
 HALF = 0.49                 # of the plot
 
-WIRE_RGB = PLAYER[0][2]
+WIRE_RGB = OWNER[2]
 IRON_RGB = (56, 50, 24)     # of the gantries
 POLE_RGB = (40, 36, 26)
 GREEN, RIB_GREEN, BRICK = (26, 152, 118), (14, 104, 82), (134, 72, 50)

@@ -11,11 +11,9 @@ import numpy as np
 from tools.threed.plot import PLOT, limb
 from tools.threed.shaders import cell_noise, everywhere
 from tools.threed.solids import Frame, add_solid
-from tools.threed.special_colours import PLAYER
 from tools.threed.textures import cloud, yard
 from tools.threed.through_stop import LAP, Reach, bays, slab
 
-OWNER, SECOND = PLAYER
 Z = 0.035
 BACK = -0.6                     # where the posts stand
 ASH, BLACK = (180, 181, 180), (40, 38, 34)

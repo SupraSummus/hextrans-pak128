@@ -33,7 +33,7 @@ from tools.threed.render import Model, render
 from tools.threed.signs import (
     CAMERA, EDGES, FACE, PIXEL_H, axis_cells, axis_views, in_front, picture, stand)
 from tools.threed.solids import Frame, add_block, add_frustum, add_post
-from tools.threed.special_colours import LAMP_GREEN, LAMP_RED, PLAYER
+from tools.threed.special_colours import LAMP_GREEN, LAMP_RED, OWNER
 from tools.threed.way import HEX_OPPOSITE_EDGE
 from tools.threed.way_surface import APOTHEM
 
@@ -43,7 +43,7 @@ POST_RGB = (196, 196, 200)
 # Seen from the side the light does not reach, like the plates.
 # The plates of a choose area are the owner's.
 COLOURS = {"R": (255, 24, 70), "B": (20, 110, 255), "W": (255, 255, 255),
-           "L": PLAYER[0][7], "D": PLAYER[0][2], "U": (30, 40, 255),
+           "L": OWNER[7], "D": OWNER[2], "U": (30, 40, 255),
            "E": (176, 176, 255)}
 RED_BACK, BLUE_BACK = (190, 10, 10), (20, 60, 140)
 GREY_BACK, PALE_BACK = (120, 120, 126), (150, 146, 172)
@@ -266,7 +266,7 @@ def cells(signs):
 
 BOLLARD_RGB = (206, 206, 206)
 CAP_RGB = (40, 42, 44)
-RING_RGB = PLAYER[0][2]
+RING_RGB = OWNER[2]
 # On the way from the middle of the tile to its edge, and out from its axis.
 BOLLARD_AT = (0.87, 0.2)
 

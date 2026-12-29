@@ -13,10 +13,10 @@ from tools.threed.plot import edges, on_wall, shrunk
 from tools.threed.props import along
 from tools.threed.shaders import everywhere, pixel_noise
 from tools.threed.solids import Frame, add_block, add_post, add_prism
-from tools.threed.special_colours import LAMP_WHITE, PLAYER
+from tools.threed.special_colours import LAMP_WHITE, OWNER
 from tools.threed.textures import cloud
 
-OWNER, BROWN = PLAYER[0], (107, 74, 82)
+BROWN = (107, 74, 82)
 SLATE, IRON = (112, 112, 112), (70, 70, 72)
 H, T = 0.17, 0.012      # the fence
 GATE = -0.345           # the left end of the opening in it

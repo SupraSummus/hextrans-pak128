@@ -16,11 +16,10 @@ from tools.threed.plot import COBBLE, PLOT, box, limb, plate
 from tools.threed.props import along, bench, lean_to, rect, ribbed
 from tools.threed.render import LIT, Material
 from tools.threed.solids import Frame, add_block, add_face, add_post
-from tools.threed.special_colours import LAMP_YELLOW, PLAYER
+from tools.threed.special_colours import LAMP_YELLOW, OWNER, SECOND
 from tools.threed.textures import sheeting, weathered, yard
 from tools.threed.through_stop import Reach, slab, spaced
 
-OWNER, SECOND = PLAYER
 IN, Z = 0.4, 0.044              # the kerb, the platform
 KERB, IRON = (152, 152, 152), (52, 54, 60)
 BLACK = (18, 18, 20)

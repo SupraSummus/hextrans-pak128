@@ -17,7 +17,7 @@ from tools.threed.props import (
 from tools.threed.render import Model
 from tools.threed.sights import steps
 from tools.threed.solids import add_block, add_frustum, add_solid
-from tools.threed.special_colours import PLAYER, WINDOW_GREY, WINDOW_LILAC
+from tools.threed.special_colours import SECOND, WINDOW_GREY, WINDOW_LILAC
 from tools.threed.trees import tree
 from tools.threed.textures import render_coat, yard
 
@@ -171,7 +171,7 @@ def dormer(model, f):
 # --- The modern one -----------------------------------------------------------
 
 GREY, KERB = (208, 208, 208), (142, 142, 142)
-AWNING = PLAYER[1][6]
+AWNING = SECOND[6]
 VIOLET = (236, 222, 255)
 STEEL = (196, 196, 198)
 TOP = 1.4
