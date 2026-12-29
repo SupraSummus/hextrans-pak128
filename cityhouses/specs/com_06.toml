@@ -253,7 +253,7 @@ shrub = {at = [-11.5, -9], wide = 11.5, deep = 11.5, high = 9, paint = "oak"}
 path = {at = [10, -3], wide = 30, deep = 33, paint = "slate"}
 fir = {at = [-20.5, 30], high = 49}
 fir_front = {at = [-6.5, 29], high = 43, paint = "lime"}
-fir_back = {at = [[-1.5, -32], [-30, -31.5], [-16, -32], [12, -32]], high = 31, wide = 19}
+fir_back = {at = [[-1.5, -31], [-28, -30], [-16, -31], [12, -31]], high = 31, wide = 19}
 fir_right = {at = [[20.5, 22.5], [7.5, 24.5]], high = 40}
 
 [COM_06_07.paints]
@@ -1404,8 +1404,8 @@ foot = 118
 high = 163
 facing = "right"
 paint = "yellow"
-jib = 96
-back = 22
+jib = 80
+back = 19
 wide = 5
 
 [COM_06_52.top]
@@ -1421,7 +1421,7 @@ hut = {at = [[14, 15], [-9, 13]], wide = 6, high = 10, paint = "concrete"}
 [COM_06_53]
 like = "COM_06_52"
 props = false
-crane = {at = [4.5, -28], facing = "front", high = 169}
+crane = {at = [4.5, -28], facing = "front", high = 169, jib = 77}
 
 [COM_06_53.paints]
 concrete = [75, 62, 55]

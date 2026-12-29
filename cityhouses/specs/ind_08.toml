@@ -99,7 +99,7 @@ ground = "cobbles"
 flue = {at = [-30, -8], foot = 72, wide = 1, high = 14, paint = "wood"}
 lorry = {at = [[-26, 17], [-14, 19]], long = 29, cab = "green", load = "green"}
 lawn = {at = [-3, 25], wide = 12, deep = 10}
-tree = {at = [-1, 26], high = 22}
+tree = {at = [-1, 25], high = 22}
 
 [IND_08_36.paints]
 wall = [150, 138, 104]

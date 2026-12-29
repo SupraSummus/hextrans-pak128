@@ -148,11 +148,11 @@ def lean_to(model):
 
 def garden(model):
     trunk = (168, 104, 46)
-    forked(model, FR, 0.02, -0.28, 1.08, 0.31, (92, 116, 20), foot=0.34,
+    forked(model, FR, 0.04, -0.2, 1.08, 0.31, (92, 116, 20), foot=0.34,
             bark=trunk)
     tree(model, FR, 0.18, 0.12, 0.62, 0.25, (122, 166, 82), MOUND, foot=0.12,
          bark=trunk, dense=True)
-    fir(model, FR, 0.24, -0.44, 0.92, r=0.25, colour=(86, 120, 84))
+    fir(model, FR, 0.27, -0.42, 0.92, r=0.25, colour=(86, 120, 84))
     # The wire fence between the lean-to and the hall.
     for s in (0.3, 0.13):
         limb(model, FR, [(s, 0.4, 0.0), (s, 0.4, 0.15)], 0.024, WHITE)

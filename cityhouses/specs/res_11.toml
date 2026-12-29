@@ -135,7 +135,7 @@ ground = "grass"
 palings = {at = [19, -29], ends = [[19, 5]], high = 5, paint = "rust", foot = 5}
 step = {at = [13, -12], wide = 12, deep = 34, high = 5, paint = "silver"}
 post = {at = [[19, -29.5], [19, 0.5]], wide = 1, foot = 5, high = 11, paint = "wall"}
-acacia = {at = [21, 25], high = 66, paint = "beech"}
+acacia = {at = [19, 24], high = 66, paint = "beech"}
 aerial = {at = [-24.5, -9], foot = 25, high = 21}
 
 [RES_11_10.paints]
