@@ -16,14 +16,14 @@ from tools.threed.panes import SomeLit, pane
 from tools.threed.plot import (
     box, gabled, ladder, lathe, limb, on_wall, plate, railing, rod)
 from tools.threed.props import (
-    along, lifted, pile, rect, shade, shrub, street_lamp, turned_frame, wheels)
+    along, lifted, old_pine, pile, rect, shade, shrub, street_lamp,
+    turned_frame, wheels)
 from tools.threed.render import LIT, Model
 from tools.threed.shaders import everywhere
 from tools.threed.solids import (
     add_block, add_face, add_frustum, add_post, add_solid, add_spheroid)
 from tools.threed.special_colours import LAMP_RED, WINDOW_LILAC
 from tools.threed.textures import coal, mesh, sheeting, weathered, yard
-from tools.threed.trees import tree
 
 DIMS = (4, 4)
 FR = turned_frame(DIMS, 120)
@@ -319,20 +319,20 @@ def furnace(model):
     s, p = FURNACE
     lathe(model, FR, s, p, [(0.0, 0.2, PLATE), (0.9, 0.24, PLATE),
                             (1.3, 0.27, PLATE), (1.68, 0.25, PLATE),
-                            (1.95, 0.2, PLATE), (2.22, 0.09, PLATE),
-                            (2.3, 0.09, PLATE), (2.301, 0.0, PLATE)],
+                            (1.84, 0.21, PLATE), (2.04, 0.09, PLATE),
+                            (2.1, 0.09, PLATE), (2.101, 0.0, PLATE)],
           side_shader=coat(s, p))
     platform(model, s, p, 0.25, 1.7)
     # Four uptakes that meet over the top, and a frame between them.
-    d, top = 0.2, 2.66
-    for a, b in ((d, -d), (-d, d), (0.15, 0.15), (-0.15, -0.15)):
-        tube(model, [(s + a, p + b, 1.92), (s + a, p + b, top - 0.06),
+    d, top = 0.15, 2.62
+    for a, b in ((d, -d), (-d, d), (d, d), (-d, -d)):
+        tube(model, [(s + a, p + b, 1.78), (s + a, p + b, top - 0.06),
                      (s + a * 0.7, p + b * 0.7, top), (s, p, top + 0.02)],
-             0.04)
-        lathe(model, FR, s + a, p + b, [(2.44, 0.052, IRON), (2.48, 0.052, IRON)],
-              n=10)
+             0.046)
+        lathe(model, FR, s + a, p + b,
+              [(2.4, 0.058, IRON), (2.44, 0.058, IRON)], n=10)
     lattice_tower(model, FR, s, p, 0.14, 0.14, 0.42, (128, 58, 56), levels=3,
-                  w=0.014, z0=2.2)
+                  w=0.014, z0=2.12)
     # The gas main comes down to the dust catcher.
     grey = (164, 158, 162)
     c, e = CATCHER
@@ -400,8 +400,8 @@ def hoist(model):
     a = np.array((1.3, 0.4, 0.1))
     b = np.array((0.36, 0.9, 2.55))
     d = (b - a)[:2] / math.hypot(*(b - a)[:2])
-    side = np.array((-d[1], d[0], 0.0)) * 0.1
-    red, dark, plate = (132, 48, 48), (40, 30, 30), (160, 116, 110)
+    side = np.array((-d[1], d[0], 0.0)) * 0.16
+    red, dark, plate = (132, 48, 48), (40, 30, 30), (176, 128, 122)
     n = 18
     rails = [(lift, sign) for lift in (0.0, 0.24) for sign in (-1, 1)]
 
@@ -414,10 +414,11 @@ def hoist(model):
     for k in range(n):
         t, u = k / n, (k + 1) / n
         for sign in (-1, 1):
-            limb(model, FR, [at(t, 0, sign), at(t, 0.24, sign)], 0.01, dark)
+            limb(model, FR, [at(t, 0, sign), at(t, 0.24, sign)], 0.014, plate)
             limb(model, FR, [at(t, 0, sign), at(u, 0.24, sign)], 0.01, dark)
         for lift in (0.0, 0.24):
-            limb(model, FR, [at(t, lift, -1), at(t, lift, 1)], 0.014, dark)
+            limb(model, FR, [at(t, lift, -1), at(t, lift, 1)], 0.014,
+                 plate if lift else dark)
             limb(model, FR, [at(t, lift, -1), at(u, lift, 1)], 0.012, dark)
         if k % 3 == 1:
             for sign in (-1, 1):
@@ -610,7 +611,6 @@ def heaps(model):
 
 
 def green(model):
-    red = (178, 52, 18)
     # Rust and scrap in the soot under the hoist.
     rng = random.Random(7)
     for _ in range(26):
@@ -619,7 +619,7 @@ def green(model):
                   0, rng.uniform(0.02, 0.07), rng.choice((SOOT, PLATE, IRON,
                                                           (120, 60, 34))))
     for s, p, h in ((-2.26, -2.3, 0.72), (2.32, 2.28, 0.74)):
-        tree(model, FR, s, p, h, 0.2, (116, 118, 38), bark=red, foot=0.42)
+        old_pine(model, FR, s, p, h, a=135)
     shrub(model, FR, -1.28, 1.3, 0.17, colour=(128, 128, 18))
     for s, p, h in ((1.98, -1.4, 0.36), (-2.1, 1.66, 0.36), (2.3, -0.45, 0.3),
                     (2.32, 0.2, 0.28), (2.33, 0.85, 0.28), (2.33, 1.4, 0.28)):
