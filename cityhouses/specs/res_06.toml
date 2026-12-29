@@ -615,7 +615,7 @@ stones = {paint = "brown", wide = 7, high = 3}
 [RES_06_18]
 like = "RES_05_18"
 post = false
-panel = {wide = 60}
+panel = {at = [0, 32], wide = 60}
 panel_right = {at = "front right", deep = 28}
 path = {at = "front", wide = 12, deep = 22}
 cypress = {at = [[26, 27.5], [-4, 30]]}
