@@ -468,6 +468,7 @@ paint = "slabs"
 like = "IND_00_21"
 
 [IND_00_24]
+lit = 1
 ground = "cobbles"
 wall = {high = 13, laid = "planks", paint = "wall", gate = ["right", 12]}
 hedge = {kind = "shrub", at = [-22, 34], wide = 20, deep = 4, high = 6, paint = [98, 160, 45]}

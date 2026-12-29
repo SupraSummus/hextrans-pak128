@@ -29,6 +29,7 @@ RIM = 1.0
 # The centre of a pixel often falls on the edge of a window: on one side it
 # is in and on the other out, whatever the last bit says.
 TIE = 0.01
+BAND = 6               # panes across, and a window is that of several rooms
 SHELF = 6              # in a shop window, one over the other
 SIDES = ("front", "right", "back", "left")
 CORNERS = ("front left", "front right", "back right", "back left")
@@ -151,7 +152,7 @@ def rafters(fr: Frame, colour, pitch, under):
         on = (s / PX % pitch < 1.6) | (np.abs(p) / PX % 6 < 0.8)
         n = pixel_noise(sx, sy)
         rgb = np.where(on[:, None], colour, colour if under is None else under)
-        return rgb * (0.88 + 0.24 * n)[:, None], on | (under is not None)
+        return grained(rgb, 0.88 + 0.24 * n), on | (under is not None)
     return shader
 
 
@@ -240,12 +241,18 @@ class Windows:
         if self.deep:
             yield patch(u0, u1, low, high, None, self.shape)
             return
-        yield patch(u0, u1, low, high, self.pane(u0, low), self.shape)
+        yield from self.glazed(u0, u1, low, high)
         yield from self.bars(u0, u1, low, high)
 
-    def pane(self, u, low):
-        """The colour of one."""
-        return tuple(panes(self.glass, [int(u)], [int(low)])[0].tolist())
+    def glazed(self, u0, u1, low, high):
+        """The glass of one, lit or dark as a whole; behind a band of many
+        panes there are several rooms, and each pane is for itself."""
+        n = self.panes[0] if self.panes else 0
+        n = n if n >= BAND else 1
+        for k in range(n):
+            a, b = (u0 + (u1 - u0) * i / n for i in (k, k + 1))
+            lot = panes(self.glass, [int(a)], [int(low)])[0]
+            yield patch(a, b, low, high, tuple(lot.tolist()), self.shape)
 
     def bars(self, u0, u1, low, high):
         """What one sees in the pane: goods on their shelves, a curtain, and
@@ -652,11 +659,13 @@ class Body:
             for h, inside in ((low + 2 * TIE, low - 9), (high, high + 9)):
                 self.face([(q, h) for q in (c, d, pane.d, pane.c)],
                           some.sill or reveal, (c, inside))
-            glass = some.pane(u0, low)
+            glass = [patch(a - u0, b - u0, *how) for a, b, *how
+                     in some.glazed(u0, u1, low, high)]
+            colour = glass[0][4]
             self.face([(pane.c, low), (pane.d, low), (pane.d, high),
-                       (pane.c, high)], glass, (pane.point(0, 9), low),
-                      self.painted(pane, glass,
-                                   some.bars(0, u1 - u0, low, high)))
+                       (pane.c, high)], colour, (pane.point(0, 9), low),
+                      self.painted(pane, colour, [
+                          *glass, *some.bars(0, u1 - u0, low, high)]))
         sweep(self.model, n)
 
 

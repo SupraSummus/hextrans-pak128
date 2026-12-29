@@ -272,8 +272,7 @@ panel = {at = [19, 7.5], wide = 26.5, foot = 16, high = 3, paint = "wine"}
 panel_back = {at = [31.5, -6.5], deep = 27, foot = 16, high = 3, paint = "wine"}
 panel_right = {at = [32, -26], deep = 12, high = 9, paint = "brown", thick = "thin"}
 panel_back_right = {at = "back right", wide = 21, high = 9, paint = "brown"}
-post = {at = [[-14, 29], [13, 11], [34, 13]], high = 16, paint = "blue"}
-beam = {at = [[-15, 28], [13, 11], [33, 12]], wide = 3.5, foot = 18, paint = "blue", deep = 3.5}
+lamps = {at = [[-14, 29], [13, 11], [33, 12]], shade = "blue"}
 shrub = {at = "front left", wide = 4, deep = 11, high = 7, paint = "copper"}
 shrub_front = {at = "front right", wide = 11, deep = 6.5, high = 9}
 lawn = {at = "back right", wide = 25, deep = 11, paint = "brown"}
@@ -413,6 +412,7 @@ paint = "wall_grey"
 deck = "wall_grey"
 
 [RES_06_14]
+lit = 1
 ground = "grass"
 slab = {at = [-14.5, -13], wide = 43, deep = 37.5, paint = "wood", on = "house"}
 slab_back = {at = [-14.5, -13], wide = 42, deep = 36.5, foot = 25, paint = "deck"}
@@ -1041,6 +1041,7 @@ windows.rim = "frame"
 windows.panes = 14
 windows.posts = "frame"
 windows.paint = "iron"
+windows.lit = 0.3
 windows_ground.faces = [10, 48]
 windows_ground.right = [10, 48]
 windows_ground.left = [10, 47]
@@ -1392,6 +1393,7 @@ like = "RES_05_56"
 house = {storeys = 7}
 
 [RES_06_48]
+lit = 1
 views = 2
 
 [RES_06_48.paints]
@@ -1442,7 +1444,7 @@ windows_light.floors = [0, 1, 2, 3, 4, 5, 6, 7, 8]
 [RES_06_48.head]
 wide = 42
 high = 12
-windows = {faces = 1, wide = 28, low = 1, high = 9, panes = 9, posts = "frame"}
+windows = {faces = 1, wide = 28, low = 1, high = 9, panes = 9, posts = "frame", lit = true}
 windows_wide = {right = [18], left = [24], wide = 22, low = 0, high = 9, paint = "dark_black"}
 laid = "smooth"
 roof = {kind = "flat", eaves = 1}
@@ -1544,6 +1546,7 @@ tower = {high = 185}
 mast = {foot = 174}
 
 [RES_06_56]
+lit = 1
 
 [RES_06_56.paints]
 wall = [150, 140, 140]
@@ -1590,7 +1593,7 @@ windows_glass = {faces = [16, 54], low = 0, high = 12, reveal = "black"}
 [RES_06_56.head]
 wide = 42
 high = 15
-windows = {faces = 1, wide = 28, low = 2, high = 10, panes = 9, paint = "slate", posts = "iron"}
+windows = {faces = 1, wide = 28, low = 2, high = 10, panes = 9, paint = "slate", posts = "iron", lit = true}
 roof = {along = "deep", high = 1.5, eaves = 0.5, laid = "sheets"}
 on = "house"
 

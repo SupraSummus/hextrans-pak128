@@ -382,9 +382,6 @@ paint = "sky"
 [COM_01_23]
 lit = 1
 ground = "cobbles"
-panel = {at = [10, 27], wide = 26, foot = 76, high = 26, paint = "black", thick = "stout"}
-panel_sky = {at = [10, 28], wide = 24, foot = 78, high = 22, paint = "sky", thick = "thin"}
-panel_azure = {at = [10, 28.5], wide = 20, foot = 80, high = 18, paint = "azure", thick = "thin"}
 panel_right = {at = [26, 6], deep = 38, foot = 76, high = 26, paint = "black"}
 panel_white = {at = [27, 6], deep = 36, foot = 77, high = 24, paint = "white", thick = "stout"}
 panel_car = {at = [28, 6], deep = 26, foot = 81, high = 7, paint = "green", thick = "thin"}
@@ -392,13 +389,10 @@ panel_car = {at = [28, 6], deep = 26, foot = 81, high = 7, paint = "green", thic
 [COM_01_23.paints]
 cream = [250, 235, 170]
 tan = [245, 225, 165]
-azure = [130, 160, 250]
-red = [225, 30, 30]
 blue = [20, 90, 180]
 navy = [15, 20, 80]
 teal = [0, 120, 115]
 green = [30, 110, 70]
-sky = [225, 225, 255]
 
 [COM_01_23.sign_ring]
 side = "front"
@@ -407,7 +401,7 @@ at = [10, 28.5]
 low = 84
 wide = 14
 high = 9
-paint = "sky"
+paint = "lamp_white"
 
 [COM_01_23.sign_team]
 side = "front"
@@ -416,8 +410,8 @@ at = [-12, 32]
 low = 21
 wide = 22
 high = 8
-paint = "white"
-board = "red"
+paint = "lamp_white"
+board = "lamp_red"
 
 [COM_01_23.sign_panasonic]
 side = "front"
@@ -448,6 +442,16 @@ wide = 26
 high = 8
 paint = "white"
 board = "teal"
+
+[COM_01_23.billboard]
+at = [10, 27]
+wide = 26
+deep = 2
+foot = 76
+high = 26
+paint = "black"
+deck = "black"
+windows = {front = 1, wide = 22, low = 3, high = 23, paint = "blue_glass", rim = "lamp_white", lit = true}
 
 [COM_01_23.house]
 at = [12, 0]
@@ -644,7 +648,7 @@ door = {front = [21], wide = 5, high = 12, paint = "soot"}
 parapet = {paint = "rim", high = 3}
 
 [COM_01_35]
-lit = 0.3
+lit = 1
 ground = "cobbles"
 flue = {at = [[-6, 19], [-6, -6], [15, 7]], wide = 3, high = 4, paint = "silver", on = "house"}
 mast = {kind = "post", at = [2, 11], high = 28, paint = "silver", on = "house"}
@@ -853,6 +857,7 @@ windows.back = 2
 windows.sides = 1
 windows.wide = 6
 windows.low = -4
+windows.lit = 0.6
 windows.high = 7
 windows.paint = "dark"
 windows.rim = "brass"

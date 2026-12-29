@@ -87,7 +87,7 @@ roof = {kind = "flat", eaves = 2}
 ledge = {paint = "plinth", low = 0, high = 3}
 
 [RES_05_03]
-lit = 0.3
+lit = 0.6
 wing_right = {like = "house", at = [17, 5], paint = "steel"}
 step_front = {at = [21, 6], wide = 4, deep = 7, high = 3, paint = "steel"}
 dish = {at = [[-23.5, 30], [-3.5, 29], [16.5, 30]], wide = 6}
