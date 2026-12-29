@@ -6,11 +6,11 @@ import numpy as np
 
 from tools.threed.plot import box, on_wall, plate
 from tools.threed.props import (
-    bench, container, forklift, lean_to, lifted, ribbed)
+    bench, container, forklift, lean_to, lifted)
 from tools.threed.shaders import cell_noise, everywhere
 from tools.threed.solids import (
     Frame, add_block, add_frustum, add_post, limb, ngon)
-from tools.threed.textures import sheeting, weathered
+from tools.threed.textures import seams, sheeting, weathered
 from tools.threed.through_stop import Reach
 
 from .parts import (
@@ -84,7 +84,7 @@ def gallery(under, over, fr: Frame):
     """The shed over the track: a high ridge, a row of panes on the side
     of the bunker and a lower roof on that side."""
     p0, p1 = -0.6, 0.6
-    tin = ribbed(fr, SHEET, pitch=0.1, dark=0.9)
+    tin = seams(fr, SHEET, pitch=0.1, across=True)
     top, low = (-0.03, 0.515), (0.05, 0.475)
     for a, b in ((top, low), (top, (-0.215, 0.36)),
                  ((0.05, 0.395), (0.225, 0.325))):

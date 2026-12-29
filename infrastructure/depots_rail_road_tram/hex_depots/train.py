@@ -9,7 +9,7 @@ from tools.threed.render import LIT
 from tools.threed.solids import Frame, add_block, add_face, limb, ngon
 from tools.threed.special_colours import (
     LAMP_YELLOW, OWNER, WINDOW, WINDOW_LILAC, shade)
-from tools.threed.textures import cloud, seams
+from tools.threed.textures import seams
 
 from .shell import (
     BACK, EXIT, LEFT, RIGHT, filled, shade_floor, side, wall)
@@ -145,20 +145,13 @@ def sheet(model, fr: Frame, s0, z0, s1, z1, p0, p1, colour, **kw):
              outward=fr.world((s0 + s1) / 2, (p0 + p1) / 2, 0.0), **kw)
 
 
-def ribbed(fr: Frame):
-    """Old sheets, ribbed down the slope from a ridge along `p`, no two
-    of one shade."""
-    sheets = seams(side(fr, RIGHT), SHEET, pitch=0.052)
-
-    def shader(wx, wy, sx, sy, wz):
-        rgb, keep = sheets(wx, wy, sx, sy, wz)
-        s, p = fr.local(wx, wy)
-        return rgb * (0.72 + 0.5 * cloud(p * 2, s, 0.12))[:, None], keep
-    return shader
+def old_sheets(fr: Frame):
+    return seams(fr, SHEET, pitch=0.052, across=True, rust=shade(SHEET, 0.7),
+                 share=0.5)
 
 
 def roof(model, fr: Frame):
-    ribs = ribbed(fr)
+    ribs = old_sheets(fr)
     for sign in (-1, 1):
         out = 0.52 * sign
         a, b = P0 + 0.03, P1 - 0.03
@@ -192,7 +185,7 @@ def roof(model, fr: Frame):
 
 def canopy(model, fr: Frame):
     """The sheet roof on posts beside the shed."""
-    ribs = ribbed(fr)
+    ribs = old_sheets(fr)
     s1, z1 = 0.76, 0.36
     for dz, colour, shader in ((0.0, shade(SHEET, 0.5), None),
                                (0.015, SHEET, ribs)):

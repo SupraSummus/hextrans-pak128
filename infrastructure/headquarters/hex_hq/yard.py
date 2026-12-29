@@ -14,12 +14,11 @@ from tools.threed.plot import lathe, on_wall, plate, wall_sign
 from tools.threed.props import (
     along, fir, flag, lantern, motorcar, pitched, truck, turned_frame, vaulted)
 from tools.threed.render import Model
-from tools.threed.shaders import everywhere
 from tools.threed.sights import picnic
 from tools.threed.snow import SNOW, frosted
 from tools.threed.solids import add_block, limb, rect
 from tools.threed.special_colours import GREYS, OWNER
-from tools.threed.textures import cloud, sheeting, yard
+from tools.threed.textures import cloud, seams, sheeting, yard
 from tools.threed.trees import SKIRTS, SPINDLE, tree
 
 DIMS = (3, 3)
@@ -152,22 +151,11 @@ def cabin(model):
                 PANE)
 
 
-def corrugated(rf, colour):
-    """Sheets bent over the hut, their ribs running up it."""
-    colour = np.array(colour, float)
-
-    def shader(wx, wy, sx, sy, wz):
-        s, _ = FR.local(wx, wy)
-        k = 0.92 + 0.13 * np.sin(2 * math.pi * s / 0.05)
-        return everywhere(colour * k[:, None])
-    return shader
-
-
 def nissen_hut(model, s0, s1):
     """Corrugated iron to the ground, the name in blue letters on top."""
     p0, p1, rise = -0.54, -0.07, 0.31
     vaulted(model, FR, s0, s1, p0, p1, 0.02, rise - 0.02, None,
-            (196, 164, 162), tiles=corrugated)
+            (196, 164, 162), tiles=functools.partial(seams, pitch=0.05))
     mid = (p0 + p1) / 2
     planks = sheeting(FR, (112, 86, 80), pitch=0.035)
     for side, wall in (("s", s1), ("back s", s0)):

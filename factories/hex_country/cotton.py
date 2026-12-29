@@ -21,7 +21,7 @@ from tools.threed.props import (
 from tools.threed.render import GLASS, Model
 from tools.threed.shaders import everywhere, pixel_noise
 from tools.threed.solids import add_block, limb, rect
-from tools.threed.textures import cloud, tin
+from tools.threed.textures import cloud, seams
 from tools.threed.trees import cypress, tree
 
 DIMS = (3, 3)
@@ -71,7 +71,7 @@ def house(model):
     brick = (244, 128, 116)
     farmhouse(model, FARM, -1.75, -0.95, -1.64, -0.82, 0.24, 0.42, brick,
               (118, 124, 126), coat=bricks(FARM, brick),
-              tiles=partial(tin, rust=(134, 96, 92), pitch=0.05, share=0.3),
+              tiles=partial(seams, pitch=0.05, rust=(134, 96, 92)),
               gable=(128, 176, 172), shutter=(44, 46, 52),
               windows={"s": (-1.52, -1.24), "back s": (-1.46, -1.0),
                        "p": (-1.55, -1.15), "back p": (-1.1, -1.36, -1.62)},

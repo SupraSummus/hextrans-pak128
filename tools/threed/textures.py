@@ -99,17 +99,23 @@ def sheeting(fr: Frame, base, *, pitch=0.05, depth=0.16, rust=None):
     return shader
 
 
-def seams(fr: Frame, base, *, pitch=0.09, across=False):
-    """Sheet roof with standing seams running down from a ridge along
-    `s` (along the ridge when `across`)."""
+def seams(fr: Frame, base, *, pitch=0.09, across=False, rust=None,
+          share=0.3):
+    """Sheets of a roof, their seams running down from a ridge along `s`
+    (along the ridge when `across`), a `share` of them gone to `rust` in
+    runs along the seams."""
     base = np.array(base, float)
 
     def shader(wx, wy, sx, sy, wz):
         s, p = fr.local(wx, wy)
-        t = (p if across else s) / pitch
-        k = np.where(t % 1.0 < 0.2, 0.8, np.where(t % 1.0 < 0.4, 1.07, 0.98))
-        k = k * (0.92 + 0.14 * cloud(s, p, 0.25))
-        return everywhere(base * k[:, None])
+        a, b = (p, s) if across else (s, p)
+        t = a / pitch % 1.0
+        k = np.where(t < 0.2, 0.8, np.where(t < 0.4, 1.07, 0.98))
+        rgb = base * (k * (0.92 + 0.14 * cloud(s, p, 0.25)))[:, None]
+        if rust is not None:
+            m = np.clip(4 * (cloud(2.2 * a, b, 0.2, 5) - 1 + share), 0, 0.7)
+            rgb = rgb * (1 - m[:, None]) + np.outer(m, rust)
+        return everywhere(rgb)
     return shader
 
 
@@ -485,19 +491,4 @@ def stripes(fr: Frame, a, b, *, pitch=0.12, along="s"):
         t = fr.local(wx, wy)[0 if along == "s" else 1] / pitch
         rgb = np.where((np.floor(t) % 2 == 0)[:, None], a, b)
         return everywhere(rgb * (0.92 + 0.14 * pixel_noise(sx, sy))[:, None])
-    return shader
-
-
-def tin(fr: Frame, base, rust, *, pitch=0.1, share=0.2, across=False,
-        narrow=2.2):
-    """`seams` with `rust` coming through in runs along them, `narrow`
-    times as long as they are wide."""
-    sheet = seams(fr, base, pitch=pitch, across=across)
-    rust = np.array(rust, float)
-
-    def shader(wx, wy, sx, sy, wz):
-        rgb, keep = sheet(wx, wy, sx, sy, wz)
-        s, p = fr.local(wx, wy)[::-1 if across else 1]
-        m = np.clip(4 * (cloud(s * narrow, p, 0.2, 5) - 1 + share), 0, 0.7)
-        return rgb * (1 - m[:, None]) + rust * m[:, None], keep
     return shader

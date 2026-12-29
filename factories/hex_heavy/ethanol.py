@@ -17,7 +17,7 @@ from tools.threed.solids import (
     add_block, add_face, add_frustum, add_level, add_solid, add_spheroid, limb,
     rect)
 from tools.threed.special_colours import shade
-from tools.threed.textures import sheeting, weathered, yard
+from tools.threed.textures import seams, sheeting, weathered, yard
 
 DIMS = (3, 3)
 FR = turned_frame(DIMS, 120)
@@ -42,24 +42,14 @@ def panel_wall(fr):
     return sheeting(fr, SHEET, pitch=0.078, depth=0.07)
 
 
-def boards(fr):
-    base = weathered(ROOF, (150, 118, 48), size=0.13, share=0.42)
-
-    def shader(wx, wy, sx, sy, wz):
-        rgb, keep = base(wx, wy, sx, sy, wz)
-        s = fr.local(wx, wy)[0]
-        rgb[(s / 0.115) % 1.0 < 0.16] *= 0.88
-        return rgb, keep
-    return shader
-
-
 def slope(model, fr, s0, s1, a, b, colour=ROOF):
     """A slab of roof from `(p, z)` `a` up to `b`, its ends trimmed."""
     (p0, z0), (p1, z1) = a, b
     pts = [(s0, p0, z0), (s1, p0, z0), (s1, p1, z1), (s0, p1, z1)]
     add_solid(model, [fr.world(s, p, z) for s, p, z in pts],
               [fr.world(s, p, z + 0.035) for s, p, z in pts], TRIM,
-              top_shader=boards(fr))
+              top_shader=seams(fr, ROOF, pitch=0.115, rust=(150, 118, 48),
+                               share=0.42))
     # Boards along the verges and the edges.
     for i in range(4):
         limb(model, fr, [(s, p, z + 0.03) for s, p, z in

@@ -21,7 +21,7 @@ from tools.threed.plot import box, edges, on_wall, plate, slab
 from tools.threed.solids import (
     Frame, add_block, add_face, add_level, add_roof, rect)
 from tools.threed.special_colours import WINDOW
-from tools.threed.textures import seams, sheeting, tin, weathered
+from tools.threed.textures import seams, sheeting, weathered
 
 SIDES = ("s", "back s")
 SKY = (82, 122, 164)
@@ -159,7 +159,7 @@ def hangar_1940(model, fr: Frame):
     kerb(model, fr, w - 0.02, concrete)
     line = vault(w, 0.0, rise, n=14)
     roof(model, fr, line, -0.6, 0.61, 0.012, iron,
-         lambda f: tin(f, iron, (112, 104, 94), pitch=0.06, share=0.35))
+         lambda f: seams(f, iron, pitch=0.06, rust=(112, 104, 94)))
     dark = (70, 72, 70)
     lining = [(s * 0.965, z * 0.965) for s, z in line]
     for (a, y0), (b, y1) in zip(lining, lining[1:]):

@@ -13,12 +13,12 @@ import numpy as np
 from infrastructure.road_stops.hex_terminals.bus import dotted
 from tools.threed.laid import cobbles
 from tools.threed.plot import COBBLE, PLOT, box, plate
-from tools.threed.props import along, bench, lean_to, ribbed
+from tools.threed.props import along, bench, lean_to
 from tools.threed.render import LIT, Material
 from tools.threed.solids import (
     Frame, add_block, add_face, add_level, add_post, limb, rect)
 from tools.threed.special_colours import LAMP_YELLOW, OWNER, SECOND
-from tools.threed.textures import sheeting, weathered, yard
+from tools.threed.textures import seams, sheeting, weathered, yard
 from tools.threed.through_stop import Reach, slab, spaced
 
 IN, Z = 0.4, 0.044              # the kerb, the platform
@@ -225,8 +225,8 @@ def canopy(model, f: Frame, reach: Reach, *, glass, foot, post):
     if not glass:
         r0, r1 = reach.roof()
         lean_to(model, f, ROOF[0], ROOF[1], r0, r1 + p1 - reach.p1, TIN,
-                side_color=(140, 140, 140), top_shader=ribbed(
-                    f, TIN, pitch=0.062, dark=0.86, stain=STAIN))
+                side_color=(140, 140, 140), top_shader=seams(
+                    f, TIN, pitch=0.062, across=True, rust=STAIN))
         return
     rim = [(s0, p0, z0), (s1, p0, z1), (s1, p1, z1), (s0, p1, z0)]
     add_face(model, [f.world(*q) for q in rim], PALE, outward=f.world(0, 0, 0),

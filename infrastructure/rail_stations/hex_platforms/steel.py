@@ -6,13 +6,12 @@ import numpy as np
 
 from infrastructure.road_stops.hex_terminals.bus import dotted
 from tools.threed.plot import PLOT, on_wall
-from tools.threed.props import ribbed
 from tools.threed.render import Material
 from tools.threed.shaders import cell_noise, everywhere
 from tools.threed.solids import (
     Frame, add_block, add_face, add_post, add_prism, add_solid, limb, ngon)
 from tools.threed.special_colours import LAMP_BLUE, OWNER
-from tools.threed.textures import render_coat
+from tools.threed.textures import render_coat, seams
 from tools.threed.through_stop import Reach, bays
 
 from .parts import (
@@ -312,7 +311,7 @@ def tin_canopy(here, there, over, fr: Frame, reach: Reach):
     posts(here, fr, reach, EAVE)
     top = [(-PLOT, EAVE), (-0.27, 0.625)]
     surface(over, fr, reach, top, TIN, t=0.018, side=OWNER[7],
-            shader=ribbed(fr, TIN, pitch=0.0886, dark=0.78))
+            shader=seams(fr, TIN, pitch=0.0886, across=True))
     for s, z in top:
         girder(over, fr, reach, s, z - 0.095, z - 0.01)
         limb(over, fr, [(s, reach.end(k, s), z) for k in (0, 1)], 0.02,
@@ -437,7 +436,7 @@ def skylights(fr: Frame, reach: Reach, grey):
     """Ribbed tin, rust at the ends of its four rows of glass, which do
     not show on a roof that leans away from the camera."""
     seen = fr.u[1] > -1e-6
-    tin = ribbed(fr, grey, pitch=0.0886, dark=0.76)
+    tin = seams(fr, grey, pitch=0.0886, across=True)
     pane = dotted((250, 250, 250), run=2)
     width, start = reach.way + 2 * PLOT, -PLOT
     p0, p1 = reach.p0, reach.p1

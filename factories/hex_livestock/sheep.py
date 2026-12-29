@@ -7,6 +7,7 @@ the lower right.
 from __future__ import annotations
 
 import math
+from functools import partial
 
 import numpy as np
 
@@ -86,23 +87,11 @@ def rails(model):
         limb(model, FOLD, [(s0, p0, a), (s1, p1, b)], 0.018, white)
 
 
-def rusty(fr, colour):
-    """Sheets of a roof, rust in patches on them."""
-    sheets = seams(fr, colour, pitch=0.06)
-
-    def shader(wx, wy, sx, sy, wz):
-        rgb, keep = sheets(wx, wy, sx, sy, wz)
-        rust = np.clip(6 * cloud(*fr.local(wx, wy), 0.13, 2) - 4, 0, 0.6)
-        return rgb * (1 - rust[:, None]) \
-            + rust[:, None] * np.array((126, 84, 80), float), keep
-    return shader
-
-
 def house(model):
     s0, s1, p0, p1 = -1.7, -0.96, -1.39, 0.19
     brick, ends = (240, 150, 124), (-1.21, -1.47)
     farmhouse(model, FOLD, s0, s1, p0, p1, 0.3, 0.475, brick,
-              (122, 121, 119), tiles=rusty,
+              (122, 121, 119), tiles=partial(seams, pitch=0.06, rust=(126, 84, 80)),
               coat=streaked(FOLD, bricks(FOLD, brick), (110, 66, 56),
                             length=0.6, h=0.06, share=0.5),
               gable=(150, 200, 196), shutter=(22, 62, 34),

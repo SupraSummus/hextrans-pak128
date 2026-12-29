@@ -9,6 +9,7 @@ of the kits below.
 from __future__ import annotations
 
 import math
+from functools import partial
 import random
 
 import numpy as np
@@ -23,8 +24,7 @@ from .solids import (
     Frame, add_block, add_face, add_frustum, add_solid, add_spheroid, limb,
     ngon, rect)
 from .special_colours import LAMP_WHITE, LAMP_YELLOW, shade
-from .textures import (
-    clipped, cloud, sheeting, tin, weathered)
+from .textures import clipped, cloud, seams, sheeting, weathered
 from .trees import MOUND, SKIRTS, tree
 
 LEAVES = ((66, 112, 46), (84, 128, 52), (52, 96, 44), (104, 136, 58))
@@ -158,18 +158,6 @@ def lean_to(model, fr: Frame, a, b, p0, p1, colour, *, t=0.014, **kw):
     ring = [(*a, p0), (*b, p0), (*b, p1), (*a, p1)]
     add_solid(model, [fr.world(s, p, z - t) for s, z, p in ring],
               [fr.world(s, p, z) for s, z, p in ring], colour, **kw)
-
-
-def ribbed(fr: Frame, base, *, pitch=0.054, dark=0.84, stain=None):
-    """Tin sheets, their ribs along `s`, blotched with `stain`."""
-    skin = weathered(base, stain or base, size=0.09, share=0.4)
-
-    def shader(wx, wy, *at):
-        p = fr.local(wx, wy)[1]
-        k = np.where((p / pitch) % 1.0 < 0.4, dark, 1.0)
-        rgb, keep = skin(wx, wy, *at)
-        return rgb * k[:, None], keep
-    return shader
 
 
 def vaulted(model, fr: Frame, s0, s1, p0, p1, eave, rise, wall, roof, *,
@@ -701,7 +689,7 @@ def tin_shed(model, fr: Frame, s0, s1, p0, p1, eave, ridge, *, wall=None,
     wall = wall or sheeting(fr, wall_colour, pitch=0.05, depth=0.22)
     pitched(model, side, p0, p1, -s1, -s0, eave, ridge, wall, TIN,
             z0=eave - 0.01 if open_end else 0.0, wall_colour=wall_colour,
-            over=0.025, tiles=lambda f, c: tin(f, c, TIN_RUST))
+            over=0.025, tiles=partial(seams, pitch=0.1, rust=TIN_RUST, share=0.2))
     if open_end:
         t = 0.02
         for a in ((s0, s1, p0, p0 + t), (s0, s0 + t, p0, p1),
