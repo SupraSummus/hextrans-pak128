@@ -471,6 +471,10 @@ def dome(model, fr: Frame, at, z, *, wide, high=None, paint, onion=False,
                     side_shader=shader)
 
 
+def post(model, fr: Frame, at, z, *, wide, high, paint):
+    add_frustum(model, fr, *at, wide / 2, wide / 2, z, z + high, paint)
+
+
 def cross(model, fr: Frame, at, z, *, high, paint, facing=0.0):
     """On a church."""
     f, arm, up = along(fr, *at, facing), 0.2 * high, z + 0.7 * high
@@ -826,4 +830,4 @@ KINDS = {f.__name__: f for f in (
     crane, statue, goddess, boulder, bench, bridge, balloon, awning, crowd,
     scrap, crop, cow, table, tank, flue, vent, dish, aerial, mast, barrier,
     lorry, fence, silo, basin, chimney, piping, lift_truck, turned, fan, ball,
-    dome, cross, water_tower, stilts, walk, wheel)}
+    dome, cross, post, water_tower, stilts, walk, wheel)}

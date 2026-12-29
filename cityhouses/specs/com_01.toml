@@ -615,6 +615,7 @@ steps = {at = [29, 8], wide = 8, deep = 38, high = 21, paint = "iron"}
 steps_side = {at = [33.5, 8], wide = 1, deep = 38, high = 26, paint = "stair"}
 fir = {at = [[-3, 29], [10, 29]], high = 16}
 flue = {at = [[-6, 18], [-6, -6], [15, -4]], wide = 3, high = 4, paint = "silver", on = "house"}
+mast = {kind = "post", at = [2, 11], high = 28, paint = "silver", on = "house"}
 
 [COM_01_29.paints]
 wall = [128, 115, 98]
@@ -634,11 +635,11 @@ deck = "rim"
 windows = {all = 5, wide = 5, high = 12, lit = 0.3}
 door = {front = [21], wide = 5, high = 12, paint = "soot"}
 parapet = {paint = "rim", high = 3}
-vents_aerial = {at = [-2, 6], wide = 1, high = 28, paint = "silver"}
 
 [COM_01_35]
 ground = "cobbles"
 flue = {at = [[-6, 19], [-6, -6], [15, 7]], wide = 3, high = 4, paint = "silver", on = "house"}
+mast = {kind = "post", at = [2, 11], high = 28, paint = "silver", on = "house"}
 
 [COM_01_35.paints]
 wall = [112, 105, 90]
@@ -673,7 +674,6 @@ windows_low.posts = "wall"
 windows_low.floors = "ground"
 door = {front = [21], wide = 5, high = 9, paint = "brown"}
 parapet = {paint = "rim", high = 3}
-vents_aerial = {at = [-3, 7], wide = 1, high = 28, paint = "silver"}
 
 [COM_01_36]
 like = "COM_01_35"
