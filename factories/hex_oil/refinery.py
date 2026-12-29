@@ -20,7 +20,7 @@ from tools.threed.render import METAL, Model
 from tools.threed.shaders import everywhere, speckle_shader
 from tools.threed.solids import (
     add_block, add_frustum, add_post, add_spheroid, ngon)
-from tools.threed.special_colours import LAMP_WHITE, WINDOW
+from tools.threed.special_colours import LAMP_WHITE, PLAYER, WINDOW
 from tools.threed.textures import render_coat, stripes, yard
 
 STONE = (184, 178, 146)
@@ -391,7 +391,7 @@ def raffinerie() -> tuple[Model, tuple]:
     for p in (-0.08, 0.2):
         bench(model, FR, 0.27, p, colour=(150, 62, 64))
     for s, p in ((-0.83, -1.56), (0.0, -1.36), (0.67, -0.61), (0.24, 0.36)):
-        street_lamp(model, FR, s, p, 0.3, arm=0.06, colour=(136, 176, 220),
+        street_lamp(model, FR, s, p, 0.3, arm=0.06, colour=PLAYER[0][5],
                     light=LAMP_WHITE)
     gate_house(model, -0.99, -1.69, -90)
     gate_house(model, 1.76, 0.3, 0)
