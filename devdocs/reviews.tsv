@@ -2089,7 +2089,7 @@
 2026-12-28	vehicles/rail-cargo/cooling_wagon_0.dat/Cooling_wagon_0	62f93b612992
 2026-12-29	vehicles/rail-cargo/cooling_wagon_1.dat/Cooling_wagon_1	fff85c75ab59
 2026-12-29	vehicles/rail-cargo/cooling_wagon_2.dat/Cooling_wagon_2	f42f717a5077
-2026-12-27	vehicles/rail-cargo/fluid_00_wood_barrels_wagon.dat/fluid_00_Wood_Barrels_Wagon	e87f15faa907
+2026-12-29	vehicles/rail-cargo/fluid_00_wood_barrels_wagon.dat/fluid_00_Wood_Barrels_Wagon	e58134aaf52f
 2026-12-27	vehicles/rail-cargo/fluid_01_iron_tanks_wagon.dat/fluid_01_Iron_Tanks_Wagon	4cbb8385ec24
 2026-12-28	vehicles/rail-cargo/fluid_02_csd-502_tank_wagon.dat/fluid_02_CSD-502_Tank_Wagon	9d40cb5753a1
 2026-12-28	vehicles/rail-cargo/fluid_03_csd-556_tank_wagon.dat/fluid_03_CSD-556_Tank_Wagon	cf38e18191bc
@@ -2801,7 +2801,7 @@
 2026-12-29	vehicles/ships-cargo/patagonia_(farm_products).dat/Patagonia_(farm_products)	e99d1d131fea
 2026-12-29	vehicles/ships-cargo/rigoletto.dat/Rigoletto	bf16539d2ae3
 2026-12-27	vehicles/ships-cargo/rvg-sail_goods_ship_0.dat/RVg-Sail_Goods_Ship_0	ad9cb7a93bb5
-2026-12-28	vehicles/ships-cargo/rvg-steam_goods_ship_0.dat/RVg-Steam_Goods_Ship_0	b6b42cb03afe
+2026-12-29	vehicles/ships-cargo/rvg-steam_goods_ship_0.dat/RVg-Steam_Goods_Ship_0	0673f6580817
 2026-12-29	vehicles/ships-cargo/stoyko_peev.dat/Stoyko_Peev	73aeda8efb19
 2026-12-28	vehicles/ships-cargo/willamette_chief_(farm_goods).dat/Willamette_Chief_(farm_goods)	5055bc4f4226
 2026-12-28	vehicles/ships-cargo/willamette_chief_(goods).dat/Willamette_Chief_(goods)	df4c707c45fa
@@ -2817,7 +2817,7 @@
 2026-12-29	vehicles/ships-ferries/queen_elisabeth_2.dat/Queen_Elisabeth_2	ea4b00ae9c64
 2026-12-29	vehicles/ships-ferries/rms_baltic.dat/RMS_Baltic	a2931b59ffc5
 2026-12-27	vehicles/ships-ferries/rvg-sail_passanger_ship_0.dat/RVg-Sail_Passanger_Ship_0	6a5beae32204
-2026-12-28	vehicles/ships-ferries/rvg-steam_passanger_ship_0.dat/RVg-Steam_Passanger_Ship_0	056a082cfb1b
+2026-12-29	vehicles/ships-ferries/rvg-steam_passanger_ship_0.dat/RVg-Steam_Passanger_Ship_0	e92731933734
 2026-12-29	vehicles/ships-ferries/sail_post_ship_0.dat/Sail_Post_Ship_0	42f1fadd1011
 2026-12-29	vehicles/ships-ferries/veveri_ship_128set.dat/Veveri_ship_128set	13992c65a61f
 2026-12-28	vehicles/ships-ferries/willamette_chief.dat/Willamette_Chief	3f34084d1e98
