@@ -14,7 +14,7 @@ from tools.threed.props import (
 from tools.threed.render import Material, Model
 from tools.threed.solids import (
     Frame, add_block, add_frustum, add_post, add_solid)
-from tools.threed.special_colours import WINDOW_BLUE, WINDOW_GREY
+from tools.threed.special_colours import PLAYER, WINDOW_BLUE, WINDOW_GREY
 from tools.threed.textures import render_coat, yard
 
 from .slab import TILE, slab
@@ -35,7 +35,7 @@ QUAY = (1, 3)
 SMALL = 1.08
 RAIL = 0.47
 RUST = (206, 72, 10)
-BLUE, YELLOW = (122, 172, 216), (252, 240, 16)
+LEGS, BEAM = PLAYER[0][5], PLAYER[1][7]
 
 
 def concrete(fr, colour, reach, rails, rust, *, joints=(), along_axis="s"):
@@ -61,16 +61,16 @@ def container_crane(square=False):
     leg, w, top, low = 0.27, 0.038, 0.84, 0.75
     for q in (-RAIL, RAIL):
         add_block(model, fr, -0.39, 0.39, q - w, q + w, z + 0.01, z + 0.065,
-                  BLUE)
+                  LEGS)
         for s in (-0.34, 0.34):
             add_frustum(model, fr, s, q, 0.03, 0.03, z, z + 0.05,
                         (60, 74, 92), n=8)
         for s in (-leg, leg):
-            add_post(model, fr, s, q, w, z + 0.06, top, BLUE)
-        add_block(model, fr, -leg, leg, q - w, q + w, low + 0.02, top, BLUE)
+            add_post(model, fr, s, q, w, z + 0.06, top, LEGS)
+        add_block(model, fr, -leg, leg, q - w, q + w, low + 0.02, top, LEGS)
     # The beam, as long as the hex is wide.
     add_block(model, fr, -0.062, 0.062, -0.955, 0.955, low, top + 0.004,
-              YELLOW)
+              BEAM)
     # Trolley and cab under it, a box on the ropes.
     add_block(model, fr, -0.05, 0.05, -0.36, 0.05, low - 0.02, low,
               (150, 34, 34))
@@ -97,9 +97,9 @@ def container_crane(square=False):
     for h in (b0, (b0 + b1) / 2, b1):
         for (a, c), (d, e) in zip(rect(-r, r, -r, r),
                                   rect(-r, r, -r, r)[1:] + [(-r, -r)]):
-            limb(model, f, [(a, c, h), (d, e, h)], 0.01, BLUE)
+            limb(model, f, [(a, c, h), (d, e, h)], 0.01, LEGS)
     for a, c in rect(-r, r, -r, r):
-        limb(model, f, [(a, c, b0), (a, c, b1)], 0.01, BLUE)
+        limb(model, f, [(a, c, b0), (a, c, b1)], 0.01, LEGS)
     # Two by three containers, two high, on the tile behind it.
     g = along(fr, -pitch, 0.0)
     for (s, column) in ((0.195, ("ky", "kg", "nb")),
@@ -201,8 +201,9 @@ def gantry(model, fr, rail, half):
 
 
 def office(model, fr):
-    """Two storeys in white with blue bands, about the origin."""
-    white, band = (206, 200, 194), (138, 178, 232)
+    """Two storeys in white with bands in the owner's colour, about the
+    origin."""
+    white, band = (206, 200, 194), PLAYER[0][6]
     r, top = 0.32, 0.585
     add_post(model, fr, 0.0, 0.0, r, DECK, top, white,
              side_shader=render_coat(fr, white),
