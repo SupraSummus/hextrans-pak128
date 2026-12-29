@@ -32,9 +32,6 @@ TIE = 0.01
 SHELF = 6              # in a shop window, one over the other
 SIDES = ("front", "right", "back", "left")
 CORNERS = ("front left", "front right", "back right", "back left")
-# The walls of a round body.
-DRUM = ("1", "2", "right", "4", "5", "back", "7", "8", "left", "10", "11",
-        "front")
 BLOSSOM = "red_bloom", "red_bloom", "yellow_bloom"
 ROWS = {"faces": ("front", "back"), "sides": ("right", "left")}
 
@@ -93,12 +90,14 @@ def walls_of(ring) -> list[Wall]:
     return [Wall(c, d) for c, d in zip(ring, ring[1:] + ring[:1])]
 
 
-def drum(r) -> list[tuple[float, float]]:
-    """A round plan in `DRUM` walls outside a circle."""
-    n = len(DRUM)
+def drum(r, n):
+    """A plan of `n` walls round a circle, and their names: that of the side
+    one faces, or its number from the front on."""
     r /= math.cos(math.pi / n)
-    return [(r * math.sin(t), r * math.cos(t)) for t in (
-        2 * math.pi * (k + 0.5) / n for k in range(n))]
+    return [SIDES[4 * k // n % 4] if 4 * k % n == 0 else str(k)
+            for k in range(1, n + 1)], [
+        (r * math.sin(t), r * math.cos(t)) for t in (
+            2 * math.pi * (k + 0.5) / n for k in range(n))]
 
 
 def quarter(p, q, r, size, n):
@@ -186,9 +185,9 @@ def framed(u, h, length, low, across, up, brace):
 
 
 def patch(u0, u1, low, high, colour, shape=None):
-    """Of a wall, from and to, that is painted over: under an "arch", a
-    "curtain" gathered to either side, a "gable", or only what is "braced"
-    in it."""
+    """Of a wall, from and to, that is painted over: under an "arch" or a
+    "pointed" one, "round", a "curtain" gathered to either side, a "gable",
+    or only what is "braced" in it."""
     return u0, u1, low, high, colour, shape
 
 
@@ -331,10 +330,11 @@ class Body:
     def outline(self):
         """The names of the walls and the left end of each: a square, a
         corner of it `cut` off or `rounded` by so much, a `round` plan, or
-        some `shape`, by its points."""
+        some `shape`, by its points.  A `round` one has twelve walls, or as
+        many as it says."""
         a, b = self.wide / 2, self.deep / 2
         if self.round:
-            names, ring = DRUM, drum(a)
+            names, ring = drum(a, 12 if self.round is True else self.round)
         elif self.shape:
             names, ring = list(map(str, range(len(self.shape)))), self.shape
         else:
@@ -611,6 +611,12 @@ class Body:
                 if shape == "arch":
                     m &= np.hypot(u - u0 - r, np.maximum(
                         h - high + r, 0)) < r
+                elif shape == "pointed":
+                    m &= np.hypot(np.abs(u - u0 - r) + r, np.maximum(
+                        h - high + math.sqrt(3) * r, 0)) < 2 * r
+                elif shape == "round":
+                    m &= np.hypot((u - u0 - r) / r, 2 * (h - low) / (
+                        high - low) - 1) < 1
                 elif shape == "gable":
                     # Two boards that lean against each other.
                     m &= np.abs(high - h - np.abs(u - u0 - r)
@@ -847,11 +853,13 @@ def bent(kind, deep, high):
 def windows(body: Body, *, wide=4, low=4, high=None, floors=None, abreast=1,
             paint="glass", rim=None, shutters=None, hood=None,
             gabled=False, sill=None, panes=0, posts=None, lit=1, deep=None,
-            reveal=None, arch=False, curtain=None, goods=(), **sides):
+            reveal=None, arch=False, round=False, curtain=None, goods=(),
+            **sides):
     """`wide`, from `low` to `high`, in a `rim`, of so many `panes` across
     between `posts` under a transom, or of `[across, up]` small ones; `deep`
     in the wall, a pixel if the `reveal`, the sides of the opening, has a
-    paint of its own; with an `arch`, `shutters`, a `sill` under them, a
+    paint of its own; with an `arch`, maybe a "pointed" one, or `round`, with
+    `shutters`, a `sill` under them, a
     `hood` over them, flat or `gabled`; behind them a `curtain`, gathered, or
     the `goods` of a shop in several paints; or so many `abreast` at each
     place.  By night all are lit, or a share of them, `lit`."""
@@ -868,7 +876,8 @@ def windows(body: Body, *, wide=4, low=4, high=None, floors=None, abreast=1,
     body.look.windows.append(Windows(
         rows, [f + low for f in body.heights(floors)], wide,
         7 if high is None else high - low, body.colour(paint), rim, bar,
-        panes, lit, deep, reveal, "arch" if arch else None, shutters, hood,
+        panes, lit, deep, reveal, "round" if round else
+        "arch" if arch is True else arch or None, shutters, hood,
         gabled, sill, curtain, tuple(map(body.colour, goods))))
 
 

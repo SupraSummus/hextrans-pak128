@@ -441,6 +441,43 @@ def ball(model, fr: Frame, at, z, *, wide, paint, seam=None):
                  shader=ribbed(fr, at, paint, 16, seam) if seam else None)
 
 
+# How high up and how wide, as shares of the whole.
+ONION = [(0, 0.82), (0.08, 0.92), (0.2, 1), (0.34, 0.97), (0.48, 0.82),
+         (0.6, 0.6), (0.72, 0.38), (0.84, 0.2), (1, 0.06)]
+
+
+def dome(model, fr: Frame, at, z, *, wide, high=None, paint, onion=False,
+         stripe=None):
+    """Smooth, with no grain of its own: half a ball, on a drum if it
+    is higher, or an `onion`, maybe with stripes of the paint `stripe` that
+    wind up round it."""
+    r = wide / 2
+    high = high or (2.4 * r if onion else r)
+
+    def striped(wx, wy, sx, sy, wz):
+        s, p = fr.local(wx, wy)
+        t = 8 * np.arctan2(p - at[1], s - at[0]) / (2 * math.pi) \
+            + 2 * (wz - z) / high
+        return everywhere(np.where((t % 1 < 0.5)[:, None], paint, stripe))
+    shader = striped if stripe is not None else None
+    rings = [(z + high * up, r * out) for up, out in ONION]
+    if not onion:
+        ball = min(high, r)
+        rings = [(z, r), (z + high - ball, r)] if high > r else []
+        add_spheroid(model, fr, *at, z + high - ball, r, paint,
+                     rise=ball / r, dome=True, shader=shader)
+    for (z0, r0), (z1, r1) in zip(rings, rings[1:]):
+        add_frustum(model, fr, *at, r0, r1, z0, z1, paint, n=24,
+                    side_shader=shader)
+
+
+def cross(model, fr: Frame, at, z, *, high, paint, facing=0.0):
+    """On a church."""
+    f, arm, up = along(fr, *at, facing), 0.2 * high, z + 0.7 * high
+    add_beam(model, f.world(0, 0, z), f.world(0, 0, z + high), PX, paint)
+    add_beam(model, f.world(0, -arm, up), f.world(0, arm, up), PX, paint)
+
+
 def water_tower(model, fr: Frame, at, z, *, wide, high, floor, paint, legs):
     """A tank between `floor` and `high` under a conical roof, on a square
     deck and four splayed `legs`, a ladder up its front."""
@@ -789,4 +826,4 @@ KINDS = {f.__name__: f for f in (
     crane, statue, goddess, boulder, bench, bridge, balloon, awning, crowd,
     scrap, crop, cow, table, tank, flue, vent, dish, aerial, mast, barrier,
     lorry, fence, silo, basin, chimney, piping, lift_truck, turned, fan, ball,
-    water_tower, stilts, walk, wheel)}
+    dome, cross, water_tower, stilts, walk, wheel)}

@@ -50,7 +50,7 @@ windows_square = {right = [9, 15], left = [10], wide = 3, low = 22, high = 26, r
 door = {right = [2, 14, 29], left = [0, 15, 28], paint = "felt", wide = 1, high = 41}
 roof = {along = "deep", slope = [[6, 12], [17, 18]], trim = "felt"}
 
-[COM_11_15.cross]
+[COM_11_15.house_across]
 at = [-8.5, -13]
 wide = 32
 deep = 14
