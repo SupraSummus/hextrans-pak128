@@ -97,6 +97,8 @@ and a single tile of a building shows only a piece.
 The square view does not tell how far back a part stands:
 look at the hex sheet too,
 where a part with a wrong depth or `foot` hangs in the air.
+The square view also draws ways, and what stands beside them, √2 larger,
+so judge the thickness of wires and posts on the hex sheet.
 `tools/threed/crop_ref.py` crops a cell,
 `tools/threed/square_stitch.py` stitches a building from the history.
 `tools/threed/square_diff.py` lays the models of a scene, or of all,
