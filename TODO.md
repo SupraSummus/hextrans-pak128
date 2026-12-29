@@ -147,3 +147,25 @@ A shader sees the plan of the unturned model,
 so it does not know which way the camera looks.
 Next move: give the pool a dark upside-down palm per layout,
 if `Site.build` ever learns its layout.
+
+**Some paints are off in tone, one object at a time.**
+Laid over pak128 and split by the way each face looks,
+the models show no error common to all:
+a shaded wall has 0.71 of the light of the sunny one, pak128's median is 0.70,
+though from object to object it goes from 0.6 to 0.8,
+and a roof turned from the sun has 0.86 of the other in both.
+So the light stays, and what is left are single paints.
+The cobbles before the 504 blocks of flats are 11 of 255 too dark,
+but lighter ones score no better.
+Furthest off are the quay and the posts of `canal_ChannelStop`
+and `canal_ware_stop`, which are too dark,
+and the lighter walls of `COM_06_32`, `COM_08_39` and `COM_06_54`,
+which pak128 has much darker on the shaded side only.
+Next move: lighten the quay and the posts in `hex_water/canal.py`
+and look at them beside pak128;
+leave the walls, for one paint can't suit both sides.
+
+**Boards and plaster are still written more than once.**
+`fort.py`, `hex_hq/tower.py` and `keep.py` have shaders of their own
+for what `laid.boards`, `sheeting` and `speckle_shader` draw elsewhere.
+Next move: put the shared ones in and keep what does not lose its look.
