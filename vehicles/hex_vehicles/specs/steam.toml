@@ -26,7 +26,7 @@ low = 5.6
 high = 12.6
 stripe_soot = {from = 20}
 stripe_pipe = {from = -4, to = 18, low = 6.8, high = 7.8}
-ribs = {at = [-7, 1, 10, 16], wide = 1, paint = "band"}
+ribs = {at = [-7, 1, 10, 16], paint = "band"}
 domes = {at = [-4, 4, 13], wide = 3, high = 0.8, paint = "boiler"}
 chimney = {at = [23], wide = 2.6, high = 1.4, paint = "soot"}
 lamps = {low = 8.4, apart = 0, front = "white"}
@@ -222,7 +222,7 @@ wide = 7.2
 low = 6.4
 high = 13.6
 stripe_soot = {from = 16}
-ribs = {at = [1.5, 6.5, 11.5], wide = 1, paint = "band"}
+ribs = {at = [1.5, 6.5, 11.5], paint = "band"}
 domes = {at = [6, 13], wide = 3.4, high = 1.6, paint = "soot"}
 domes_brass = {at = [3], wide = 1.4, high = 1}
 chimney = {at = [19.3], wide = 2.6, high = 2.8, paint = "soot"}
@@ -284,7 +284,7 @@ wide = 9
 low = 7.2
 high = 14.8
 stripe_smokebox = {paint = "silver", from = 17}
-ribs = {at = [-7, -2.6, 2, 7, 11.6], wide = 1, paint = "band"}
+ribs = {at = [-7, -2.6, 2, 7, 11.6], paint = "band"}
 domes = {at = [-1, 9], wide = 3, high = 0.6, paint = "boiler"}
 chimney = {at = [20.4], wide = 2, high = 1.2, paint = "plate"}
 chimney_whistle = {at = [15.4], wide = 1.6, high = 1.4, paint = "brass"}
@@ -322,7 +322,7 @@ low = 5.6
 high = 12
 stripe_soot = {from = -8}
 stripe_brass = {to = -8, low = 8.4, high = 9.2}
-ribs = {at = [-28.5, -23, -18.5, -13.5, -8.6], wide = 1, paint = "brass"}
+ribs = {at = [-28.5, -23, -18.5, -13.5, -8.6], paint = "brass"}
 domes = {at = [-28.4, -18], wide = 4, high = 3, paint = "soot"}
 lamps = {low = 11, apart = 0, front = "yellow"}
 chimney = {at = [-4.5], wide = 3.2, high = 2.6, paint = "soot"}
@@ -398,7 +398,7 @@ bunker = false
 shields = {from = 18, to = 24, apart = 10, low = 6.6}
 cab = {from = -19, to = -11, wide = 10.6, low = 3, windows = {at = [-15.5], paint = "orange", low = 6, high = 7.8}}
 canopy = {from = -19, to = -11.4, high = 11.4}
-boiler = {from = -11.4, to = 25, wide = 7.6, low = 5.2, high = 12.2, ribs = {at = [-1, 14], wide = 1, paint = "black"}, domes = false, hood = {paint = "shield", from = 0, to = 12, share = 0.7}, domes_brass = {at = [-5, -7], wide = 1.4}, chimney = {at = [21], wide = 3.4, high = 0.8}}
+boiler = {from = -11.4, to = 25, wide = 7.6, low = 5.2, high = 12.2, ribs = {at = [-1, 14], paint = "black"}, domes = false, hood = {paint = "shield", from = 0, to = 12, share = 0.7}, domes_brass = {at = [-5, -7], wide = 1.4}, chimney = {at = [21], wide = 3.4, high = 0.8}}
 casing = {from = 0, to = 12, wide = 4.6, low = 11, high = 12.6, arch = 0.8, paint = "shield"}
 
 [JNR_D51]
@@ -431,12 +431,11 @@ to = 25
 low = 5.6
 high = 13.4
 arch = 1.4
-paint = "side"
 nose = [[5, 1, 1], [0, 0.9, 0.7]]
 tail = [5, 0.96, 0.7]
-stripe_seam = {low = 11, high = 12}
-ribs = {at = [-6, 3, 12, 18], wide = 1, paint = "seam"}
-windows = {at = [-15], wide = 4, low = 8.4, high = 12, paint = "dark"}
+stripe_seam = {low = 11}
+ribs = {at = [-6, 3, 12, 18], paint = "seam"}
+windows = {at = [-15], wide = 4, low = 8.4, paint = "dark"}
 screen = {ends = "tail", wide = 8, low = 7, high = 12, paint = "dark"}
 
 [vsys_garatt_1]
@@ -449,7 +448,7 @@ frame = {from = -14, to = 20, wide = 6, low = 3, high = 5}
 plate = {from = -19, to = 20, low = 5, high = 6.4}
 buffer_beam = false
 side_tank = {from = -5, to = 20, wide = 10, low = 6.4, high = 9, arch = 0.2, nose = false, tail = false, stripe_seam = false, ribs = false, windows = {at = [12.5], wide = 15, low = 7, high = 8.6}, screen = false}
-boiler = {kind = "tank", from = -9, to = 27, wide = 8.6, low = 5.6, high = 13.4, paint = "side", ribs = {at = [-1, 8, 16], wide = 1, paint = "seam"}, domes = {at = [2, 12], wide = 3, high = 0.6, paint = "side"}, chimney = {at = [22], wide = 3, high = 1, paint = "seam"}}
+boiler = {kind = "tank", from = -9, to = 27, wide = 8.6, low = 5.6, high = 13.4, paint = "side", ribs = {at = [-1, 8, 16], paint = "seam"}, domes = {at = [2, 12], wide = 3, high = 0.6, paint = "side"}, chimney = {at = [22], wide = 3, high = 1, paint = "seam"}}
 cab = {from = -19, to = -9, low = 6, high = 12.4, arch = 1, paint = "side", windows = {at = [-14.5], wide = 4, low = 8, high = 11}, screen = {ends = "tail", wide = 9, high = 11, paint = "dark"}}
 
 [vsys_garatt_2]
@@ -484,7 +483,7 @@ high = 10.4
 paint = "side"
 goods = "kohle"
 full = "heaped"
-ribs = {n = 6, wide = 1, paint = "seam"}
+ribs = {n = 6, paint = "seam"}
 windows = {at = [7], wide = 5, low = 6, high = 8, paint = "emblem"}
 
 [RVg-Express_Tender]
@@ -501,7 +500,7 @@ paints = {side = [59, 62, 61], seam = [36, 37, 36], frame = [108, 40, 33], glass
 bogies = {at = [-8, 17], long = 13}
 frame = {from = -16, to = 24, low = 1}
 tub = {from = 7, to = 24, high = 11.6, ribs = false, windows = false}
-side_tank = {from = -16, to = 2, low = 3, high = 11.4, paint = "side"}
+side_tank = {from = -16, to = 2, low = 3, high = 11.4}
 booth = {from = -5, to = 7, low = 3, high = 12.8, paint = "side", ribs = {at = [2.4], wide = 5, high = 11, paint = "seam"}, windows = {at = [3], wide = 2.6, low = 8, high = 10.4}}
 
 [RVg-Oil-Tender]
@@ -510,8 +509,8 @@ paints = {side = [67, 68, 68], roof = [68, 69, 69], dark = [31, 33, 33], frame =
 wear = 0.04
 bogies = {at = [-11, 16], long = 18, paint = "frame"}
 frame = {from = -20, to = 25, low = 1, high = 3.4}
-body = {from = -21, to = 25, low = 3, high = 10.6, arch = 1, paint = "side", tail = [2, 0.96, 0.9], stripe_dark = {low = 8}, ribs = {n = 11, wide = 1, high = 8, paint = "dark"}, lamps = {low = 6, apart = 8, front = "white"}}
-tank = {kind = "tank", from = -15, to = 24, wide = 8, low = 6, high = 12.8, paint = "roof", ribs = {at = [-10, 0, 9, 20], wide = 4, paint = "side"}}
+body = {from = -21, to = 25, low = 3, high = 10.6, arch = 1, paint = "side", tail = [2, 0.96, 0.9], stripe_dark = {low = 8}, ribs = {n = 11, high = 8, paint = "dark"}, lamps = {low = 6, apart = 8, front = "white"}}
+tank = {from = -15, to = 24, wide = 8, low = 6, high = 12.8, paint = "roof", ribs = {at = [-10, 0, 9, 20], wide = 4, paint = "side"}}
 
 [Express_tender]
 wide = 11.6
@@ -583,7 +582,7 @@ wide = 10.8
 paints = {wood = [139, 111, 70], cut = [119, 87, 40], brass = [160, 144, 60], side = "blue 2", light = "blue 4", door = [108, 14, 14]}
 bogies = {at = [-15.4, -5], long = 7}
 frame = {from = -19, to = 0, wide = 9.6, low = 1.6, high = 3.4, paint = "wood"}
-tub = {from = -20, to = 0, low = 3, high = 7.6, paint = "side", ribs = {n = 9, wide = 1, high = 4, paint = "light"}, windows_brass = {at = [-10.6], wide = 14, low = 3.6, high = 7}, windows_door = {at = [-10.6], wide = 12, low = 4.4, high = 7}, screen_light = {ends = "tail", wide = 5, low = 5, high = 7}}
+tub = {from = -20, to = 0, low = 3, high = 7.6, paint = "side", ribs = {n = 9, high = 4, paint = "light"}, windows_brass = {at = [-10.6], wide = 14, low = 3.6, high = 7}, windows_door = {at = [-10.6], wide = 12, low = 4.4, high = 7}, screen_light = {ends = "tail", wide = 5, low = 5, high = 7}}
 rim = {from = -20, to = -1, low = 7.4, high = 8.4, paint = "brass"}
 stack = {kind = "logs", from = -19, to = -2, wide = 10, low = 8.2, across = 5, rows = 2, paint = "wood", cut = "cut"}
 

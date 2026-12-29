@@ -28,7 +28,7 @@ screen = {ends = "nose", wide = 9, low = 4, high = 10, paint = "pane"}
 screen_sign = {ends = "nose", wide = 10, low = 10, high = 11.4, paint = "frame"}
 lamps = {low = 2, apart = 9, front = "yellow", back = "red"}
 screen_back = {ends = "tail", wide = 9, low = 6, high = 10, paint = "pane"}
-ribs = {n = 7, from = -22, to = 22, wide = 1, low = 6, high = 10, paint = "side"}
+ribs = {n = 7, from = -22, to = 22, low = 6, high = 10, paint = "side"}
 
 [CST_Interliner_S55]
 like = "CST_Interliner_S45"
@@ -180,7 +180,7 @@ pole = {at = 11, to = -13.5}
 
 [Irisbus_Magelys_HD]
 wide = 11
-paints = {side = [113, 112, 107], roof = "glass_blue", pod = "blue 6", pane = [77, 77, 77], frame = [62, 62, 62], line = [226, 226, 226], flame = [196, 104, 48], hub = [113, 112, 107]}
+paints = {side = [113, 112, 107], roof = "glass_blue", pod = "blue 6", frame = [62, 62, 62], line = [226, 226, 226], flame = [196, 104, 48], hub = [113, 112, 107]}
 wheels = {at = [-11, 14]}
 
 [Irisbus_Magelys_HD.body]
@@ -213,7 +213,7 @@ wheels.at = [-17, -11, 15]
 from = -31
 high = 16.4
 stripe_pane = {from = -29.6, low = 9.4, high = 15}
-windows = {n = 8, from = -28, low = 10, high = 14, wide = 4.9}
+windows = {n = 8, from = -28, low = 10, high = 14}
 stripe_line = {low = 15}
 stripe_arc = {low = [14, 12, 9, 3], high = [16, 14, 12, 8]}
 stripe_tail = {to = -30, low = 10, high = 15}
@@ -430,7 +430,7 @@ paint = "side"
 roof = "roof"
 nose = [2, 0.94, 0.7]
 stripe_sill = {paint = "pane", high = 2}
-stripe_band = {paint = "frame", low = 7, high = 13}
+stripe_band = {paint = "frame", low = 7}
 windows = {n = 3, from = -15.4, to = 25, wide = 12.6, low = 8, high = 12, paint = "pane"}
 doors = {at = [-3, 22], wide = 5, low = 2, high = 11, side = "right", paint = "pane", pane = "glass"}
 screen = {ends = "nose", wide = 8, low = 6, high = 12}
@@ -491,6 +491,6 @@ wheels.at = [-1, 14]
 
 [SMC_H-38_City_Bus.body]
 from = -8
-windows = {n = 4, from = -7, to = 21, wide = 6}
+windows = {n = 4, from = -7, wide = 6}
 hood.from = -2
 doors.at = [18.5]

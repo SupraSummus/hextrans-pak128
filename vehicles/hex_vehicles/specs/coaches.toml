@@ -27,7 +27,7 @@ lamps = {low = 3, apart = 9, back = "red"}
 like = "coach"
 from = -18
 to = 25
-paints = {wall = "blue 4", door = "blue 3", roof = [203, 203, 203], pane = [77, 77, 77]}
+paints = {wall = "blue 4", door = "blue 3", roof = [203, 203, 203]}
 bogies.at = [-13, 20]
 body.low = 3
 body.eaves = 10.5
@@ -75,7 +75,7 @@ from = -19
 to = 24
 paints = {wall = [89, 57, 34], roof = [92, 92, 92], rib = [71, 47, 32], pane = "glass_blue", stripe = "blue 3", vent = [51, 51, 51]}
 bogies.at = [-13, 20]
-body.ribs = {n = 8, to = 26, wide = 1, high = 10, paint = "rib"}
+body.ribs = {n = 8, to = 26, high = 10, paint = "rib"}
 body.stripe_rib = {low = 8, high = 9}
 body.stripe = {low = 3, high = 4}
 body.windows = {n = 13, from = -18, to = 25, wide = 2, low = 6, high = 8, paint = "pane"}
@@ -90,7 +90,7 @@ paints.stripe = "blue 5"
 body.ribs = false
 body.stripe = {low = 4, high = 5}
 body.windows = {n = 8, from = -14, to = 22, wide = 3.5}
-body.doors = {at = [-17, 24], wide = 1, high = 9, paint = "rib"}
+body.doors = {at = [-17, 24], high = 9, paint = "rib"}
 body.lamps = {low = 2, apart = 7}
 
 [Passanger_waggon_1]
@@ -155,7 +155,7 @@ body.screen = {wide = 8, low = 8, high = 11, paint = "inside"}
 body.lamps = false
 body.windows = {n = 6, from = -1, to = 25, wide = 3.4, low = 8, paint = "inside"}
 body.stripe_eaves = {paint = "post", low = 11}
-body.ribs = {n = 7, wide = 1, low = 8, paint = "post"}
+body.ribs = {n = 7, low = 8, paint = "post"}
 body.stripe = {paint = "sill", low = 6, high = 7}
 body.stripe_low = {paint = "frame", high = 4}
 platforms = {low = 3, high = 8, wide = 8, paint = "sill"}
@@ -193,7 +193,7 @@ high = 14
 arch = 1
 paint = "roof"
 ends = [3, 0.9, 0.3]
-windows = {n = 7, from = -10, to = 7, wide = 1.5, low = 11.6, high = 13, paint = "pane"}
+windows = {n = 7, from = -10, to = 7, wide = 1.5, low = 11.6, paint = "pane"}
 hood = {n = 7, from = -10, to = 7, wide = 1.8, share = 0.8, paint = "band"}
 
 [Budd_Observation]
@@ -314,7 +314,7 @@ high = 13.4
 arch = 1.4
 paint = "hall"
 ends = [2, 0.9, 0.5]
-windows = {n = 6, from = -4, to = 11, wide = 1.5, low = 10.4, high = 12}
+windows = {n = 6, from = -4, to = 11, wide = 1.5, low = 10.4}
 hood = {n = 6, from = -4, to = 11, wide = 1.5, share = 0.8, paint = "glass"}
 
 # --- The coaches of the Santa Fe ----------------------------------------------

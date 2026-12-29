@@ -88,7 +88,7 @@ long = 104
 like = "passengers"
 long = 139
 body = {thick = 12.6}
-hump = {from = 88, to = 131, thick = 9.5, up = 4, nose = [12, 0.6], tail = [18, 0.2], windows_upper = {from = 0.5, to = 0.84, every = 3, wide = 1.5, low = 0.76, high = 0.88, paint = "glass"}}
+hump = {from = 88, to = 131, thick = 9.5, up = 4, nose = [12, 0.6], tail = [18, 0.2], windows_upper = {from = 0.5, to = 0.84, every = 3, wide = 1.5, low = 0.76, high = 0.88}}
 wing = {at = 107, up = -2.5, span = 131, rise = 4.5, chord = [34, 21, 5], sweep = 63}
 fin = {at = 31, up = 4.2, rise = 19, chord = [26, 7], sweep = 27}
 tailplane = {at = 33, up = 4, span = 39, rise = 1.8, chord = [23, 6], sweep = 28}

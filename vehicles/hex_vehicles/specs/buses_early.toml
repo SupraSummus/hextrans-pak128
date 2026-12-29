@@ -146,7 +146,7 @@ vents.at = [-17, -8, 1]
 
 [S_Kroytor_Mercedes_Citaro]
 wide = 11
-paints = {side = "blue 6", roof = "blue 6", shade = "blue 4", skirt = "blue 2", pane = "glass_blue", frame = [56, 62, 74], hub = [100, 104, 106]}
+paints = {side = "blue 6", shade = "blue 4", skirt = "blue 2", pane = "glass_blue", frame = [56, 62, 74], hub = [100, 104, 106]}
 wheels = {at = [-10, 16]}
 
 [S_Kroytor_Mercedes_Citaro.body]
@@ -160,7 +160,7 @@ nose = [2, 0.94, 0.6]
 stripe_skirt = {high = 3}
 stripe_shade = {low = 3, high = 4}
 stripe_band = {paint = "frame", from = -20, low = 6}
-windows = {n = 6, from = -18, to = 22, wide = 5.8, low = 7, high = 10, paint = "pane"}
+windows = {n = 6, from = -18, to = 22, wide = 5.8, low = 7, paint = "pane"}
 doors = {at = [1.5, 22.5], wide = 7, low = 2, high = 10, side = "right", paint = "frame", pane = "pane"}
 screen = {ends = "nose", wide = 10, low = 4.6, high = 11.4, paint = "frame"}
 screen_pane = {ends = "nose", wide = 8.6, low = 5.4, high = 10}
@@ -179,9 +179,9 @@ nose = [2.6, 0.92, 0.6]
 stripe_skirt.high = 5
 stripe_shade = {low = 5, high = 6}
 stripe_band = {to = 18, low = 8}
-windows = {n = 4, from = -19, to = 16, wide = 8, low = 9, high = 12}
+windows = {n = 4, from = -19, to = 16, wide = 8, low = 9}
 windows_front = {at = [21], wide = 6, low = 3, paint = "frame"}
-windows_pane = {at = [21], wide = 4, low = 4, high = 11.4}
+windows_pane = {at = [21], wide = 4, low = 4}
 doors.at = [21]
 screen = {low = 5, high = 12.4}
 screen_pane = {low = 6, high = 11.4}
@@ -251,10 +251,9 @@ high = 13
 arch = 2
 paint = "side"
 roof = "roof"
-eaves = 12
 nose = [[4, 1, 1], [2, 0.96, 0.9], [0, 0.88, 0.5]]
 tail = [1.6, 0.94, 0.8]
-stripe_wall = {low = 6, high = 12}
+stripe_wall = {low = 6}
 stripe_sill = {high = 3}
 windows = {n = 5, from = -22.6, to = 1, wide = 3.6, low = 8, high = 10, paint = "pane"}
 doors = {at = [-10], wide = 3, low = 3, high = 10, side = "right", paint = "sill"}
@@ -363,7 +362,7 @@ high = 11.6
 arch = 1
 paint = "side"
 roof = "roof"
-stripe_post = {low = 7, high = 10.8}
+stripe_post = {low = 7}
 windows = {n = 6, from = -15, to = 9, wide = 3, low = 7.2, high = 10.2, paint = "pane"}
 screen = {wide = 7.6, low = 7.4, high = 10.2, paint = "pane"}
 

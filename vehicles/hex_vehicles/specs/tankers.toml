@@ -16,7 +16,7 @@ sill = {wide = 11, low = 3, high = 4, paint = "floor"}
 like = "flat_early"
 wide = 10
 paints = {churn = [112, 112, 114], lid = [206, 208, 208]}
-churns = {kind = "churns", from = 5, to = 25, wide = 7, low = 4, high = 6}
+churns = {from = 5, to = 25, wide = 7, low = 4, high = 6}
 
 [milk_01_twin_barrel_wagon]
 like = "flat_early"
@@ -51,7 +51,7 @@ frame = {low = 0, high = 3.4, paint = "black"}
 sill = {low = 3.4, high = 4.4}
 side = {wide = 11, low = 4.4, high = 7}
 stakes = {kind = "posts", at = [-17.5, 25.5], apart = 11, low = 4, high = 8.6, paint = "sill"}
-globes = {kind = "globes", at = [-10, 4, 18], long = 14, low = 3, high = 15.4, paint = "globe"}
+globes = {at = [-10, 4, 18], long = 14, low = 3, high = 15.4, paint = "globe"}
 
 [Cement_Waggon_0]
 from = -19
@@ -61,7 +61,7 @@ paints = {globe = [142, 143, 126], well = [72, 73, 58], wheel = [116, 116, 116]}
 bogies = {at = [-12, 18], long = 8, hub = "wheel"}
 frame = {wide = 11.6, low = 0, high = 3, paint = "black", lamps = {low = 2, apart = 10, back = "red"}}
 well = {wide = 10, low = 3, high = 5}
-globes = {kind = "globes", at = [-11.5, 3.5, 18.5], long = 15.4, wide = 12.4, low = 2, high = 12.4, paint = "globe"}
+globes = {at = [-11.5, 3.5, 18.5], long = 15.4, wide = 12.4, low = 2, high = 12.4, paint = "globe"}
 
 [Cement_Waggon_1]
 from = -18
@@ -72,7 +72,7 @@ wheels = {at = [-12.5, -1, 9.5, 20.5], high = 3.4, tyre = "frame"}
 frame = {low = 2, high = 5.4}
 ends = {kind = "posts", at = [-17.4, 24.4], apart = 9, low = 5, high = 8.4, paint = "frame"}
 buffers = {from = -20, to = 27, wide = 2, low = 2.4, high = 4, paint = "buffer"}
-globes = {kind = "globes", at = [-12, -1, 9.6, 20.3], long = 8.4, wide = 8.4, low = 3.4, high = 11, paint = "globe"}
+globes = {at = [-12, -1, 9.6, 20.3], long = 8.4, wide = 8.4, low = 3.4, high = 11, paint = "globe"}
 hoops = {kind = "globes", at = [-12, -1, 9.6, 20.3], long = 9, wide = 9, low = 5.2, high = 6.6, foot = true, paint = "hoop"}
 
 [Cementwagen]
@@ -86,7 +86,6 @@ ends = {kind = "posts", at = [-18.4, -15.4, 22.4, 25.4], apart = 9, low = 5, hig
 rails = {wide = 9.6, low = 5.6, high = 6.6, paint = "rail"}
 
 [Cementwagen.tank]
-kind = "tank"
 from = -14
 to = 21
 low = 5
@@ -107,7 +106,7 @@ paints = {frame = [86, 60, 46], under = [40, 28, 26], tank = [74, 86, 90], cab =
 wheels = {at = [-1.5, 19.5], high = 4.4}
 frame = {low = 3.6, high = 5.4}
 saddles = {kind = "posts", at = [-3, 8, 19], thick = 4, apart = 5, low = 5, high = 8, paint = "under"}
-tank = {kind = "tank", from = -5, to = 21.8, wide = 8.6, low = 5.6, high = 12.6, vents = {at = [9], long = 3.4, wide = 3, high = 1.6, paint = "tank"}, word = {text = "CSD", at = 15, low = 7.6, paint = "mark"}}
+tank = {from = -5, to = 21.8, wide = 8.6, low = 5.6, high = 12.6, vents = {at = [9], long = 3.4, wide = 3, high = 1.6, paint = "tank"}, word = {text = "CSD", at = 15, low = 7.6, paint = "mark"}}
 cab = {from = 22, to = 25.8, wide = 8, low = 4.6, high = 12}
 
 [fluid_03_CSD-556_Tank_Wagon]
@@ -131,7 +130,7 @@ wide = 10
 paints = {tank = "blue 2", cap = "blue 4", cab = [182, 184, 152], ladder = [70, 66, 62]}
 wheels = {at = [0, 20], high = 4.4, hub = "black"}
 frame = {low = 2.4, high = 4.6, paint = "black"}
-tank = {kind = "tank", from = -4, to = 18.6, wide = 9, low = 4, high = 12, ribs = {n = 2, from = 5.6, to = 11, wide = 1, high = 10, paint = "ladder"}, hood = {paint = "cap", share = 0.6}, vents = {at = [-0.4, 8, 15], long = 2.6, wide = 3, high = 1.4, paint = "cap"}}
+tank = {from = -4, to = 18.6, wide = 9, low = 4, high = 12, ribs = {n = 2, from = 5.6, to = 11, high = 10, paint = "ladder"}, hood = {paint = "cap", share = 0.6}, vents = {at = [-0.4, 8, 15], long = 2.6, wide = 3, high = 1.4, paint = "cap"}}
 cab = {from = 19, to = 25.4, wide = 7.4, low = 4.4, high = 11.4}
 
 [milk_03_6_wheeled_milk_wagon]
@@ -142,7 +141,7 @@ paints = {tank = "blue 2", cap = "blue 3", pale = [190, 192, 196]}
 wheels = {at = [-1, 10, 21], high = 4.6, hub = "black"}
 frame = {low = 2.4, high = 5.4, paint = "black"}
 ends = {kind = "posts", at = [-2.4, 22], thick = 1.4, apart = 6, low = 5, high = 9.4, paint = "black"}
-tank = {kind = "tank", from = -2.6, to = 22, wide = 8.8, low = 4.8, high = 12, hood = {paint = "cap", share = 0.5}, stripe = {paint = "pale", from = -1, to = 6, low = 8, high = 9.4}, stripe_front = {paint = "pale", from = 14, to = 20.4, low = 8, high = 9.4}, ribs = {n = 2, from = 7.4, to = 12.4, wide = 1.2, high = 11, paint = "pale"}, vents = {at = [10], long = 4, wide = 3, high = 1, paint = "cap"}}
+tank = {from = -2.6, to = 22, wide = 8.8, low = 4.8, high = 12, hood = {paint = "cap", share = 0.5}, stripe = {paint = "pale", from = -1, to = 6, low = 8, high = 9.4}, stripe_front = {paint = "pale", from = 14, to = 20.4, low = 8, high = 9.4}, ribs = {n = 2, from = 7.4, to = 12.4, wide = 1.2, high = 11, paint = "pale"}, vents = {at = [10], long = 4, wide = 3, high = 1, paint = "cap"}}
 
 [milk_04_rvg_early_milk_waggon]
 from = -16
@@ -154,7 +153,7 @@ frame = {low = 3.4, high = 5.4}
 rods = {from = 0, to = 10, low = 1.4, high = 3.4, paint = "frame"}
 rails = {kind = "posts", at = [-15.4, 25.4], apart = 8, low = 5, high = 8.6, paint = "frame"}
 ends = {from = -12.6, to = 21.6, wide = 7, low = 5, high = 10.6, paint = "frame"}
-tank = {kind = "tank", from = -11.6, to = 20.6, wide = 8.8, low = 6, high = 12.8, stripe = {paint = "frame", high = 7}, stripe_back = {paint = "letters", from = -9.4, to = 1, low = 8, high = 9.4}, stripe_front = {paint = "letters", from = 8, to = 18.4, low = 8, high = 9.4}, ribs = {at = [4.4], wide = 3, paint = "frame"}, vents = {at = [4.4], long = 4.4, wide = 4, high = 1.4, paint = "frame"}, vents_caps = {at = [-5, 15], long = 3, wide = 3, high = 0.8, paint = "cap"}}
+tank = {from = -11.6, to = 20.6, wide = 8.8, low = 6, high = 12.8, stripe = {paint = "frame", high = 7}, stripe_back = {paint = "letters", from = -9.4, to = 1, low = 8, high = 9.4}, stripe_front = {paint = "letters", from = 8, to = 18.4, low = 8, high = 9.4}, ribs = {at = [4.4], wide = 3, paint = "frame"}, vents = {at = [4.4], long = 4.4, wide = 4, high = 1.4, paint = "frame"}, vents_caps = {at = [-5, 15], long = 3, wide = 3, high = 0.8, paint = "cap"}}
 
 # --- Tank wagons on bogies ----------------------------------------------------
 
@@ -167,7 +166,6 @@ bogies = {at = [-11.5, 18.5], long = 10, high = 3.6, hub = "rail", open = true}
 frame = {wide = 10, low = 3.6, high = 5}
 
 [fluid_05_CEPSA_Tank_Wagon.tank]
-kind = "tank"
 from = -17
 to = 25
 low = 4.8
@@ -240,7 +238,7 @@ wide = 10
 paints = {frame = [56, 55, 54], tank = [226, 224, 220], letters = [172, 68, 68]}
 bogies = {at = [-12.5, 18.5], long = 11, hub = "frame", open = true}
 frame = {low = 3.6, high = 6.6}
-tank = {kind = "tank", from = -16, to = 23, wide = 9, low = 6, high = 12.8, stripe = {paint = "letters", from = -3, to = 12, low = 8, high = 9.2}, vents = {at = [-3.4], long = 12, wide = 5, high = 1.6, paint = "frame"}, vents_dome = {at = [-4.4], long = 5, wide = 3.4, high = 2.8, paint = "frame"}, vents_front = {at = [14.4], long = 2.6, wide = 2.6, high = 1.4, paint = "frame"}}
+tank = {from = -16, to = 23, wide = 9, low = 6, high = 12.8, stripe = {paint = "letters", from = -3, to = 12, low = 8, high = 9.2}, vents = {at = [-3.4], long = 12, wide = 5, high = 1.6, paint = "frame"}, vents_dome = {at = [-4.4], long = 5, wide = 3.4, high = 2.8, paint = "frame"}, vents_front = {at = [14.4], long = 2.6, wide = 2.6, high = 1.4, paint = "frame"}}
 
 [milk_06_4_axle_milk_wagon]
 from = -19
@@ -249,7 +247,7 @@ wide = 12.6
 paints = {frame = [58, 54, 52], tank = [176, 177, 177], blue = "blue 0", rail = [70, 68, 66]}
 bogies = {at = [-12, 18.5], long = 11, paint = "frame", open = true}
 frame = {wide = 11, low = 3, high = 4.6}
-tank = {kind = "tank", from = -17.6, to = 24.4, low = 3.6, high = 13.4, ends = [2.4, 0.76, 0.76], word = {text = "MI", at = 14.6, low = 4.4, paint = "blue"}, word_back = {text = "LK", at = -8, low = 4.4, paint = "blue"}, ribs = {n = 2, from = 1, to = 6, wide = 1, high = 12, paint = "rail"}, vents = {at = [3.4], long = 9, wide = 7, high = 0.6, paint = "rail"}, vents_cap = {at = [3.4], long = 4, wide = 4, high = 1.4, paint = "tank"}}
+tank = {from = -17.6, to = 24.4, low = 3.6, high = 13.4, ends = [2.4, 0.76, 0.76], word = {text = "MI", at = 14.6, low = 4.4, paint = "blue"}, word_back = {text = "LK", at = -8, low = 4.4, paint = "blue"}, ribs = {n = 2, from = 1, to = 6, high = 12, paint = "rail"}, vents = {at = [3.4], long = 9, wide = 7, high = 0.6, paint = "rail"}, vents_cap = {at = [3.4], long = 4, wide = 4, high = 1.4, paint = "tank"}}
 
 [milk_07_milk_waggon_0]
 from = -19
@@ -258,7 +256,7 @@ wide = 11
 paints = {tank = [226, 206, 204], shade = [150, 128, 128], ring = [150, 122, 124], walk = [92, 82, 84], blue = "blue 4", hub = [66, 66, 66]}
 bogies = {at = [-12, 20], long = 8, hub = "hub"}
 frame = {low = 0, high = 3, paint = "black"}
-tank = {kind = "tank", low = 2, high = 11.4, round = 0.8, stripe = {paint = "shade", high = 4}, ribs = {at = [-18.5, 25.5], wide = 1, paint = "ring"}, hood = {paint = "walk", share = 0.4}, vents = {at = [3.4], long = 7, wide = 5, high = 1, paint = "tank"}, word = {text = "M", at = 3.4, low = 4, paint = "blue"}}
+tank = {low = 2, high = 11.4, round = 0.8, stripe = {paint = "shade", high = 4}, ribs = {at = [-18.5, 25.5], paint = "ring"}, hood = {paint = "walk", share = 0.4}, vents = {at = [3.4], long = 7, wide = 5, high = 1, paint = "tank"}, word = {text = "M", at = 3.4, low = 4, paint = "blue"}}
 
 [milk_08_bloomsburg_fair_milk_wagon]
 like = "milk_06_4_axle_milk_wagon"
@@ -284,7 +282,7 @@ wide = 12
 paints = {wall = [140, 140, 140], roof = [206, 206, 206], blue = "blue 0", rim = "blue 1", end = [80, 80, 80], frame = [52, 52, 52]}
 bogies = {at = [-12, 18.5], long = 10, paint = "frame", hub = "frame", open = true}
 frame = {low = 2.6, high = 4.4, paint = "blue"}
-body = {from = -17, to = 24, low = 4, high = 13.6, arch = 1.6, paint = "wall", roof = "roof", stripe_top = {paint = "rim", low = 10.4, high = 12}, word = {text = "MILK", at = 3.5, low = 4.6, paint = "blue"}, ribs = {at = [-15.6, 22.6], wide = 2.8, paint = "rim"}, screen = {wide = 9, high = 9.4, paint = "blue"}, screen_door = {wide = 6, high = 8.6, paint = "end"}}
+body = {from = -17, to = 24, low = 4, high = 13.6, arch = 1.6, paint = "wall", roof = "roof", stripe_top = {paint = "rim", low = 10.4}, word = {text = "MILK", at = 3.5, low = 4.6, paint = "blue"}, ribs = {at = [-15.6, 22.6], wide = 2.8, paint = "rim"}, screen = {wide = 9, high = 9.4, paint = "blue"}, screen_door = {wide = 6, high = 8.6, paint = "end"}}
 
 # --- Hoppers for grain --------------------------------------------------------
 
@@ -301,7 +299,7 @@ body = {from = -15, to = 22, low = 5, high = 11, paint = "wall", stripe_foot = {
 [Renfe_Uagp_Grain_Hopper]
 like = "Renfe_Tgpps_Grain_Hopper"
 paints = {wall = [150, 150, 150], shade = [100, 100, 100], letters = [72, 72, 72]}
-body = {from = -18, to = 26, wide = 12.6, high = 11.6, arch = 1.6, stripe_foot = {high = 7}, stripe = {from = 12, to = 17, low = 5, high = 10.6}, stripe_print = {paint = "letters", from = -10, to = 6, low = 7.4, high = 9}}
+body = {from = -18, to = 26, wide = 12.6, high = 11.6, arch = 1.6, stripe_foot = {high = 7}, stripe = {from = 12, to = 17, low = 5}, stripe_print = {paint = "letters", from = -10, to = 6, low = 7.4, high = 9}}
 
 [SMC_Early_Grain_Hopper]
 from = -9
@@ -311,7 +309,7 @@ paints = {wall = [108, 108, 108], roof = [140, 144, 144], rib = [74, 74, 74], bl
 wheels = {at = [-1.5, 18.5], high = 4.4, hub = "black"}
 frame = {low = 3, high = 5}
 ends = {from = -8, to = 25, wide = 5, low = 4, high = 9, paint = "black"}
-body = {from = -7, to = 24, low = 3.4, high = 12.4, arch = 1.4, tail = [[4, 1, 1], [0, 0.96, 1]], paint = "wall", roof = "roof", stripe = {paint = "blue", low = 8.8, high = 10.8}, stripe_foot = {paint = "frame", high = 5}, ribs = {n = 6, wide = 1, paint = "rib"}, hood = {n = 5, from = -4, to = 21, wide = 3, share = 0.4, paint = "wall"}}
+body = {from = -7, to = 24, low = 3.4, high = 12.4, arch = 1.4, tail = [[4, 1, 1], [0, 0.96, 1]], paint = "wall", roof = "roof", stripe = {paint = "blue", low = 8.8, high = 10.8}, stripe_foot = {paint = "frame", high = 5}, ribs = {n = 6, paint = "rib"}, hood = {n = 5, from = -4, to = 21, wide = 3, share = 0.4, paint = "wall"}}
 
 [SMC_Long_Grain_Hopper]
 like = "SMC_Early_Grain_Hopper"
@@ -323,4 +321,4 @@ wheels = false
 bogies = {at = [-12.6, 18.6], long = 13, hub = "frame"}
 frame = {low = 2.4}
 ends = {from = -20, to = 26}
-body = {from = -19, low = 3, high = 11.4, tail = false, stripe = {low = 8, high = 10}, stripe_foot = {paint = "black", to = -11, high = [6, 3]}, stripe_front = {paint = "black", from = 16, high = [3, 6]}, ribs = {n = 8}, hood = {n = 6, from = -16}, lamps = {low = 4, apart = 9, back = "red"}}
+body = {from = -19, low = 3, high = 11.4, tail = false, stripe = {low = 8}, stripe_foot = {paint = "black", to = -11, high = [6, 3]}, stripe_front = {paint = "black", from = 16, high = [3, 6]}, ribs = {n = 8}, hood = {n = 6, from = -16}, lamps = {low = 4, apart = 9, back = "red"}}
