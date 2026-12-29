@@ -96,14 +96,14 @@ frame = {wide = 8, low = 2, high = 6, paint = "iron", lamps = {low = 2, apart = 
 guards = {from = -2, to = 4, wide = 11.6, low = 3, high = 4.6, paint = "yellow"}
 guards_front = {from = 12, to = 18, wide = 11.6, low = 3, high = 4.6, paint = "yellow"}
 bar = {kind = "beam", from = 21, to = 27, apart = [6, 1], low = 4, high = 5.6, paint = "iron"}
-tank = {kind = "tank", low = 5.6, high = 16, round = 0.9, stripe = {paint = "belly", high = 7.4}, hood = {paint = "crown", share = 0.7}, ribs = {n = 1, to = -7, wide = 1, paint = "rim"}, vents = {at = [-1.5, 14.5], long = 3, wide = 4, high = 0.4, paint = "tank"}}
+tank = {kind = "tank", low = 5.6, high = 16, round = 0.9, stripe = {paint = "belly", high = 7.4}, hood = {paint = "crown", share = 0.7}, ribs = {at = [-6], wide = 1, paint = "rim"}, vents = {at = [-1.5, 14.5], long = 3, wide = 4, high = 0.4, paint = "tank"}}
 
 [Fluid_trailer_1]
 like = "Fluid_trailer_0"
 from = -14
 wheels.at = [-5, 15]
 guards = {from = -8, to = -2}
-tank = {ribs = {to = -13}, vents = {at = [-7.5, 14.5]}}
+tank = {ribs = {at = [-12]}, vents = {at = [-7.5, 14.5]}}
 
 [Car_Tramsport_Trailer_0]
 wide = 12
@@ -153,7 +153,7 @@ paints = {floor = [72, 72, 72], olive = [72, 69, 0], stake = "blue 3", hub = [15
 wheels = {at = [-14.5, -9.5, 16.5], high = 4.4}
 frame = {to = 21, wide = 8, low = 2, high = 5, paint = "olive", lamps = {low = 2, apart = 8, back = "red"}}
 bar = {from = 21, to = 26, wide = 2, low = 2, high = 3, paint = "floor"}
-box = {low = 4.6, high = 5.6, paint = "floor"}
+box = {low = 4.6, high = 5.6, paint = "floor", hood = {at = [-15.5, 1.5, 16.5], wide = 1, paint = "stake"}}
 arches = {from = -17, to = -7, low = 3.4, high = 4.8, paint = "stake"}
 stakes = {kind = "posts", at = [-16.5, -14.5, 0.5, 2.5, 15.5, 17.5], apart = 11, low = 4, high = 11.4, paint = "stake"}
 load = {kind = "logs", from = -24, to = 24, wide = 9.6, across = 4, rows = 3, low = 5.6}

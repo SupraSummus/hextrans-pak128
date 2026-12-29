@@ -115,14 +115,12 @@ and beside the narrowest roads and in some bends on the kerb.
 Next move: let `-flatmap` in the engine's `simmain.cc` take the value over,
 and look at the lane in the bends there.
 
-**Some vehicles have too little of the owner's paint, or too much.**
-The load bed of `Bulk_Truck_3` is a plain yellow
-where pak128 has the owner's second colour,
-and the walls of `NovaBus_RTS-06_WFD` have that colour, where pak128 has none.
-The sides of the silver SMC coaches (`SMC_RT-350_Donald_Duck`,
-`SMC_RT-351_(car)`, `SMC_RT-60x`, `SMC_RT-90x`)
-have about half as much of the first colour as pak128's.
-Next move: name the paints in `vehicles/hex_vehicles/specs/`.
+**Some windows of vehicles are lit unlike pak128's.**
+The windscreens of some engines, such as `LKAB_IORE_Front`, stay dark at night,
+and the windows of `S_Kroytor_Mercedes_Citaro`, `S_Kroytor_Traveler`
+and `TMB_Class_500` shine as one band, where pak128 has posts between them.
+Next move: `"glass"` for the first and `ribs` for the others,
+in `vehicles/hex_vehicles/specs/`.
 
 **What the trees miss.**
 In `landscape/trees/hex_trees/` the twigs of the bare `tree024` and `tree032`

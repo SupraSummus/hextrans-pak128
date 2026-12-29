@@ -223,7 +223,7 @@ load_high = {kind = "cars", at = [-13.5, 7], long = 18, low = 12, paint = ["red"
 wide = 11.6
 from = -23
 to = 10
-paints = {cab = "blue 5", roof = "blue 7", sill = "blue 1", iron = [100, 100, 100], box = [190, 178, 14], rib = [217, 204, 4], floor = [130, 128, 124], pane = [120, 120, 130], hub = [186, 186, 186]}
+paints = {cab = "blue 5", roof = "blue 7", sill = "blue 1", iron = [100, 100, 100], box = "gold 4", rib = "gold 5", floor = [130, 128, 124], pane = [120, 120, 130], hub = [186, 186, 186]}
 wheels = {at = [-18, -12, 5.5], high = 4.4}
 frame = {to = 9, wide = 9, low = 1.4, high = 4.4, paint = "iron", lamps = {low = 3, apart = 8, back = "red"}}
 bumper = {from = 8, low = 1.6, high = 3.6, paint = "sill"}

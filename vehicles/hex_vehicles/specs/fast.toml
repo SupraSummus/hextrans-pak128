@@ -302,6 +302,8 @@ body.lamps = {front = false, back = "red"}
 [TGV_Post_Car_B]
 like = "tgv"
 paints = {wall = "gold 0", roof = [94, 94, 98], ridge = [8, 8, 8]}
+body.roof = "wall"
+body.hood_roof = {share = 0.86}
 body.stripe = {paint = "ridge", low = 8, high = 9}
 body.stripe_low = {paint = "ridge", from = -20, to = -11, high = 5}
 body.doors = {at = [-16.6, 20], wide = 5, low = 10, high = 11, paint = "ridge"}

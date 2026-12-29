@@ -282,7 +282,7 @@ lamps = {front = false, back = "red"}
 
 [NovaBus_RTS-06_WFD]
 wide = 12
-paints = {wall = "gold 3", roof = [214, 214, 214], middle = "blue 0", skirt = [172, 172, 172], frame = [40, 40, 40]}
+paints = {wall = [180, 158, 10], roof = [214, 214, 214], middle = "blue 0", skirt = [172, 172, 172], frame = [40, 40, 40]}
 wear = 0.05
 wheels = {at = [-14, 12]}
 
