@@ -230,9 +230,12 @@ class Body:
                          np.uint8).reshape(-1, 3))
 
     def draw(self, heading: str, camera: SpriteCamera) -> np.ndarray:
-        view = hex_view(HexGeom())
-        return painted(*self.posed(ANGLES[heading], view, HEX_SUN_DIR),
-                       view, camera.size, (camera.cx, camera.cy))
+        view, middle = hex_view(HexGeom()), (camera.cx, camera.cy)
+        corners, colours = self.posed(ANGLES[heading], view, HEX_SUN_DIR)
+        at = view.screen(corners, *middle)[..., :2]
+        if at.size and (at.min() < 0 or at.max() > camera.size):
+            raise ValueError(f"larger than a cell of {camera.size} px")
+        return painted(corners, colours, view, camera.size, middle)
 
     def draw_square(self, heading: str, size: int) -> np.ndarray:
         """The view of it that pak128 has, in the middle of `size` px;
