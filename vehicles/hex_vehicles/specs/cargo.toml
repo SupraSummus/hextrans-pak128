@@ -11,7 +11,7 @@ empty_hatches = {at = [-37.5, -26, 22, 33], long = 10, broad = 13, high = 1, rim
 load_hatches = {at = [-37.5, -26, 22, 33], long = 10, broad = 13, high = 1, rim = "hatches", paint = "hold"}
 tent_aft = {from = -53, to = -45, low = 0, high = 4, wide = 16, arch = 1.4}
 tent_fore = {from = 41, to = 46, low = 0, high = 3, wide = 9, arch = 1}
-house = {from = -20, to = 17, wide = 17, tall = 2.4, every = 2.4, deck = "roof"}
+house = {from = -20, to = 17, wide = 17, tall = 2.4, every = 2.4, deck = "roof", glass = "glass_dark"}
 tent = {on = "house", from = -9, to = 0, low = 0, high = 4.4, wide = 14, arch = 1.4}
 tent_brown = {on = "house", from = -19, to = -10, low = 0, high = 2.6, wide = 13, arch = 1}
 house_bridge = {on = "house", from = 5, to = 13, wide = 10, storeys = 2, tall = 3.6, every = 2.2}
@@ -38,7 +38,7 @@ to = 56
 wide = 19
 sinks = 3
 wear = 0.08
-paints = {hull = [34, 34, 34], bottom = [6, 6, 6], line = [67, 73, 73], rim = [14, 14, 14], deck = "blue 0", house = [84, 84, 82], glass = [26, 26, 26], roof = [104, 104, 99], bridge = [104, 104, 99], funnels = "gold 1", band = [12, 12, 12], masts = [120, 120, 118], pipes = "blue 3", walk = [72, 78, 80], winches = [30, 30, 30]}
+paints = {hull = [34, 34, 34], bottom = [6, 6, 6], line = [67, 73, 73], rim = [14, 14, 14], deck = "blue 0", house = [84, 84, 82], roof = [104, 104, 99], bridge = [104, 104, 99], funnels = "gold 1", band = [12, 12, 12], masts = [120, 120, 118], pipes = "blue 3", walk = [72, 78, 80], winches = [30, 30, 30]}
 hull = {high = 7.6, rake = [7, 8], sheer = [0.5, 1.4], bow = [27, 0.04], stern = [12, 0.4], poop = [28, 1], bulwark = 1, rim = "rim", stripe_bottom = {high = 3}, stripe_line = {high = 0.8}}
 hatches_pipes = {n = 11, from = -38, to = 38, long = 0.8, broad = 16, high = 0.6}
 walk = {kind = "boards", from = -40, to = 42, low = 0, high = 1.6, apart = 2}
@@ -83,7 +83,7 @@ from = -65
 to = 70
 wide = 32
 wear = 0.08
-paints = {hull = [112, 112, 112], bottom = "blue 1", rim = [8, 8, 8], deck = [66, 66, 66], hold = "blue 0", house = [116, 116, 116], glass = [30, 30, 30], roof = [146, 146, 146], crane = "gold 0", ramp = "gold 0", funnels = "blue 0", band = "gold 0", masts = [150, 150, 150], hatches = [104, 44, 26], bulkhead = [47, 47, 47], winches = [30, 30, 30], cargo = [92, 92, 92]}
+paints = {hull = [112, 112, 112], bottom = "blue 1", rim = [8, 8, 8], deck = [66, 66, 66], hold = "blue 0", house = [116, 116, 116], roof = [146, 146, 146], crane = "gold 0", ramp = "gold 0", funnels = "blue 0", band = "gold 0", masts = [150, 150, 150], hatches = [104, 44, 26], bulkhead = [47, 47, 47], winches = [30, 30, 30], cargo = [92, 92, 92]}
 hull = {high = 6.4, rake = [4, 5], sheer = [0.5, 1], bow = [16, 0.3], stern = [14, 0.45], poop = [28, 3], forecastle = [34, 3], bulwark = 1.4, rim = "rim", bulkhead = "bulkhead", hold = {from = -34, to = 32, wide = 28, low = 2.4}, stripe_bottom = {high = 4.4}}
 load_hatches = {n = 6, from = -33, to = 31, long = 9, broad = 25, low = -4, high = 5, rim = "cargo"}
 derricks_crane = {at = [-15.6, -12.4, 12.4, 15.6], apart = 24, high = 12, thick = 1.4}
@@ -91,7 +91,7 @@ crane = {from = -32, to = 32, low = 6, high = 8, wide = 2.4}
 ramp = {kind = "beam", from = -33, to = -43, low = -3, high = 6, apart = 18, thick = 2}
 ramp_fore = {kind = "beam", from = 32, to = 42, low = -3, high = 6, apart = 18, thick = 2}
 house = {from = -62, to = -42, wide = 25, tall = 3.6, deck = "deck", rail = "house"}
-house_top = {on = "house", from = -59, to = -47, wide = 14, tall = 2.4, deck = "roof"}
+house_top = {on = "house", from = -59, to = -47, wide = 14, tall = 2.4, deck = "roof", glass = "glass_dark"}
 funnels = {on = "house_top", at = [-52], broad = 7, high = 5, bands = [[3.6, 5]]}
 house_fore = {from = 46, to = 63, wide = 22, tall = 3.6, round = 7, deck = "deck"}
 house_bridge = {on = "house_fore", from = 49, to = 60, wide = 13, tall = 3, round = 5, every = 2.4, deck = "roof"}
@@ -204,7 +204,7 @@ from = -50
 to = 55
 wide = 25
 wear = 0.06
-paints = {hull = [12, 12, 12], bottom = "gold 0", line = "blue 0", white = [205, 205, 205], rim = [180, 180, 180], deck = [84, 84, 84], house = [205, 205, 205], glass = [30, 34, 40], roof = [120, 120, 120], masts = [110, 140, 150], boats = [200, 70, 34], winches = [130, 130, 130], boxes = [160, 160, 160], net = [104, 124, 122], red = [70, 20, 20], crane = [12, 12, 12]}
+paints = {hull = [12, 12, 12], bottom = "gold 0", line = "blue 0", white = [205, 205, 205], rim = [180, 180, 180], deck = [84, 84, 84], house = [205, 205, 205], roof = [120, 120, 120], masts = [110, 140, 150], boats = [200, 70, 34], winches = [130, 130, 130], boxes = [160, 160, 160], net = [104, 124, 122], red = [70, 20, 20], crane = [12, 12, 12]}
 hull = {high = 11, rake = [1, 8], sheer = [0, 4], bow = [24, 0.05], stern = [3, 0.85], forecastle = [30, 1.5], bulwark = 1.4, rim = "rim", stripe_line = {low = 8.4, high = 9.4}, stripe_white = {low = 9.4, high = 11}, stripe_bottom = {high = 2.6}}
 house = {from = -20, to = 30, wide = 21, tall = 2.8, every = 4, deck = "roof", stripe_red = {high = 0.7}}
 house_bridge = {on = "house", from = 9, to = 27, wide = 18, tall = 4.4, every = 2.4, round = 6, deck = "roof", rail = "house"}
@@ -271,7 +271,7 @@ from = -56
 to = 52
 wide = 30
 wear = 0.03
-paints = {hull = [16, 16, 16], bottom = "blue 1", white = [182, 182, 182], rim = [20, 20, 20], deck = "blue 1", house = [128, 132, 134], glass = [70, 70, 74], roof = "blue 2", funnels = "gold 0", band = [12, 12, 12], doors = [16, 16, 16], masts = [150, 150, 150], hatches = "gold 0", boxes = "blue 3", gear = [150, 94, 70], ramp = [182, 182, 182], tower = "blue 3"}
+paints = {hull = [16, 16, 16], bottom = "blue 1", white = [182, 182, 182], rim = [20, 20, 20], deck = "blue 1", house = [128, 132, 134], roof = "blue 2", funnels = "gold 0", band = [12, 12, 12], doors = [16, 16, 16], masts = [150, 150, 150], hatches = "gold 0", boxes = "blue 3", gear = [150, 94, 70], ramp = [182, 182, 182], tower = "blue 3"}
 hull = {high = 11, rake = [11, 11], sheer = [0, 2], bow = [26, 0.05], stern = [10, 0.5], bulwark = 1, rim = "rim", stripe_bottom = {high = 1.6}}
 garage = {from = -55, to = 29, wide = 29.6, low = 0, high = 6.6, paint = "white", deck = "deck", tail = [[14, 0.94, 1], [6, 0.8, 1], [0, 0.5, 1]]}
 doors = {kind = "boards", on = "water", from = -33, to = -22, low = 9, high = 15, apart = 29.6}
@@ -302,12 +302,12 @@ to = 62
 wide = 24
 sinks = 2
 wear = 0.05
-paints = {hull = [38, 36, 35], bottom = "blue 0", deck = [92, 86, 78], house = "blue 0", bridge = [184, 184, 166], masts = "blue 1", cell = [174, 174, 174], hatches = [36, 36, 36], glass = [44, 44, 44], funnels = "gold 1", band = "blue 0", boxes = [130, 80, 40], red = [160, 50, 32], white = [177, 177, 177], green = [95, 115, 45], lime = [150, 155, 70], teal = [30, 72, 88], boats = [170, 50, 20]}
+paints = {hull = [38, 36, 35], bottom = "blue 0", deck = [92, 86, 78], house = "blue 0", bridge = [184, 184, 166], masts = "blue 1", cell = [174, 174, 174], hatches = [36, 36, 36], funnels = "gold 1", band = "blue 0", boxes = [130, 80, 40], red = [160, 50, 32], white = [177, 177, 177], green = [95, 115, 45], lime = [150, 155, 70], teal = [30, 72, 88], boats = [170, 50, 20], inner = [44, 44, 44]}
 hull = {high = 7.4, rake = [2, 8], sheer = [0, 2.5], bow = [24, 0.03], stern = [4, 0.85], forecastle = [30, 2], bulwark = 1, stripe_bottom = {high = 5}}
 empty_hatches = {n = 7, from = -32, to = 32, long = 9, broad = 7, apart = 14, rim = "cell"}
 empty_hatches_mid = {n = 7, from = -32, to = 32, long = 9, broad = 7, rim = "cell"}
 load_containers = {from = -32, to = 32, wide = 22, across = 3, tall = 4.2, tiers = [3, 3, 3, 3, 3, 3, 2, 2, 2, 1], paint = ["red", "white", "green", "teal", "lime"]}
-house = {from = -57, to = -33, wide = 23, storeys = 2, tall = 3.6, open = "glass", every = 8}
+house = {from = -57, to = -33, wide = 23, storeys = 2, tall = 3.6, open = "inner", every = 8}
 house_bridge = {on = "house", from = -45, to = -33, wide = 22, storeys = 2, tall = 3.8, band = "house", every = 2.4}
 house_casing = {on = "house", from = -56, to = -46, wide = 12, tall = 3.6, paint = "bridge"}
 funnels = {on = "house_casing", at = [-51], long = 5, bands = [[4, 6]]}

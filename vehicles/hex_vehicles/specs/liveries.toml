@@ -3,7 +3,7 @@
 
 [passengers]
 paints = {body = [190, 190, 190], belly = "blue 2", fin = "blue 2", tailplane = [200, 200, 200], wing = [200, 200, 200], doors = [150, 150, 150]}
-body = {stripe_belly = {high = 0.6}, windows = {from = 0.1, to = 0.88, every = 3, wide = 1.5, low = 0.66, high = 0.8}, doors = {at = [0.16, 0.84], wide = 2, low = 0.62, high = 0.8}}
+body = {stripe_belly = {high = 0.6}, windows = {from = 0.1, to = 0.88, every = 3, wide = 1.2, low = 0.68, high = 0.77}, doors = {at = [0.16, 0.84], wide = 2, low = 0.62, high = 0.8}}
 
 [goods]
 paints = {body = [190, 190, 190], blue = "blue 2", stern = "blue 2", fin = "blue 2", tailplane = [200, 200, 200], wing = [200, 200, 200], engines = "blue 2"}

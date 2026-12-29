@@ -45,7 +45,7 @@ from = -21
 to = 21
 stripe_line = false
 stripe_band.from = -20
-windows = {from = -20, to = 16, wide = 5.4}
+windows = {from = -20, to = 16, wide = 5.1}
 windows_front.at = [18.4]
 stripe_slide = {from = -20, to = 16}
 doors.at = [-1.5, 16.5]
@@ -64,7 +64,7 @@ from = -8
 to = 20
 nose = false
 stripe_band.from = -7
-windows = {n = 4, from = -7, to = 18.6, wide = 5.8}
+windows = {n = 4, from = -7, to = 18.6, wide = 5.6}
 windows_front = false
 stripe_slide = {from = -7, to = 18}
 doors.at = [-3.5, 16.5]
@@ -146,7 +146,7 @@ vents.at = [-17, -8, 1]
 
 [S_Kroytor_Mercedes_Citaro]
 wide = 11
-paints = {side = "blue 6", roof = "blue 6", shade = "blue 4", skirt = "blue 2", pane = "glass_blue", frame = "glass_blue", hub = [100, 104, 106]}
+paints = {side = "blue 6", roof = "blue 6", shade = "blue 4", skirt = "blue 2", pane = "glass_blue", frame = [56, 62, 74], hub = [100, 104, 106]}
 wheels = {at = [-10, 16]}
 
 [S_Kroytor_Mercedes_Citaro.body]
@@ -160,7 +160,7 @@ nose = [2, 0.94, 0.6]
 stripe_skirt = {high = 3}
 stripe_shade = {low = 3, high = 4}
 stripe_band = {paint = "frame", from = -20, low = 6}
-windows = {n = 6, from = -18, to = 22, wide = 6, low = 7, high = 10, paint = "pane"}
+windows = {n = 6, from = -18, to = 22, wide = 5.8, low = 7, high = 10, paint = "pane"}
 doors = {at = [1.5, 22.5], wide = 7, low = 2, high = 10, side = "right", paint = "frame", pane = "pane"}
 screen = {ends = "nose", wide = 10, low = 4.6, high = 11.4, paint = "frame"}
 screen_pane = {ends = "nose", wide = 8.6, low = 5.4, high = 10}
@@ -234,7 +234,7 @@ wheels.at = [-13, 13]
 from = -23
 to = 23
 high = 13.8
-windows = {n = 8, from = -22.4, to = 21}
+windows = {n = 8, from = -22.4, to = 21, wide = 4.5}
 doors.at = [-7, 18]
 vents.at = [-15, -5, 5, 15]
 
@@ -409,16 +409,17 @@ nose = [2, 0.94, 0.7]
 tail = [2, 0.92, 0.8]
 stripe_line = {low = 3, high = 4}
 stripe_posts = {paint = "roof", low = 7}
-windows = {n = 6, from = -21, to = 0, wide = 2.8, low = 7, paint = "pane"}
-screen = {wide = 8, low = 7, high = 9.8, paint = "pane"}
+windows = {n = 6, from = -21, to = 0, wide = 2.6, low = 7, paint = "pane"}
+screen = {wide = 8, low = 7, high = 9.8, paint = "pane", ends = "nose"}
 lamps = {low = 3, apart = 9, back = "red"}
 vents = {at = [-14.5, -7], long = 2, wide = 5, high = 0.3, paint = "line"}
+screen_back = {ends = "tail", wide = 4, low = 7, high = 9, paint = "pane"}
 
 [Praga_Bus]
 wide = 10
 paints = {side = "blue 5", roof = "blue 4", bonnet = "blue 6", guard = "blue 2", stripe = [143, 71, 71], pane = [190, 190, 190], rack = [108, 108, 108], trunk = [180, 90, 0], grille = [199, 199, 141], hub = [196, 196, 196], bumper = [128, 0, 0]}
 wheels = {at = [-12.5, 7.5], high = 5}
-frame = {from = -18, to = 11, wide = 8, low = 2, high = 3.4, paint = "guard"}
+frame = {from = -18, to = 11, wide = 8, low = 2, high = 3.4, paint = "guard", lamps = {low = 2, apart = 7, back = "red"}}
 guards = {from = 3, to = 11, low = 3, high = 5.6, paint = "guard", ends = [3, 1, 0.4]}
 bonnet = {from = 5, to = 11, wide = 6.4, low = 3, high = 9, nose = [5, 0.9, 0.9], screen = {ends = "nose", wide = 4.6, low = 4, high = 8, paint = "grille"}, lamps = {low = 6, apart = 7, front = "white"}}
 rack = {kind = "beam", from = -17, to = -3, apart = 8, low = 14.6, high = 15.4, thick = 0.8}
@@ -486,8 +487,8 @@ wide = 11
 paints = {side = [74, 28, 18], roof = [92, 44, 33], line = [72, 58, 60], skirt = "blue 0", sign = "gold 7", hub = [40, 40, 40]}
 wear = 0.05
 wheels = {at = [-5, 20.4], high = 6}
-bonnet = {from = 16, to = 22, wide = 7, low = 2, high = 11, paint = "side", nose = [3, 0.96, 0.8], screen = {ends = "nose", wide = 4, high = 8, paint = "black"}, lamps = {low = 5, apart = 6, front = "white"}}
-guards = {from = 17, to = 23.6, low = 3, high = 7, paint = "black", nose = [4, 1, 0.4]}
+bonnet = {from = 16, to = 22, wide = 7, low = 2, high = 11, paint = "side", nose = [3, 0.96, 0.8], screen = {ends = "nose", wide = 4, high = 8, paint = "black"}}
+guards = {from = 17, to = 23.6, low = 3, high = 7, paint = "black", nose = [4, 1, 0.4], lamps = {low = 4, apart = 7, front = "white"}}
 
 [AEC_Aclo_Regent_III.body]
 from = -13
@@ -502,8 +503,8 @@ stripe_skirt = {high = 4}
 stripe_line = {low = 6, high = 7}
 stripe_middle = {paint = "line", low = 12, high = 13}
 stripe_upper = {paint = "line", low = 15.6, high = 16.6}
-windows = {n = 7, to = 17, wide = 4, low = 7, high = 11}
-windows_top = {n = 7, from = -12, to = 18, wide = 4, low = 16.6, high = 20}
+windows = {n = 7, to = 17, wide = 3.3, low = 7, high = 11}
+windows_top = {n = 7, from = -12, to = 18, wide = 3.3, low = 16.6, high = 20}
 doors = {at = [2], wide = 4, low = 2, high = 11, side = "right", paint = "black"}
 screen = {wide = 9, low = 16.6, high = 20, post = "side"}
 screen_low = {wide = 9, low = 8, high = 11.4}

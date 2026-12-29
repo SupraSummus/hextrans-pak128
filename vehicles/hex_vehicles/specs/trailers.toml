@@ -131,7 +131,7 @@ paints = {box = [205, 202, 164], rim = [226, 226, 196], green = [14, 176, 94], i
 wheels = {at = [-11.5, -6.5]}
 frame = {from = -14, to = 8, wide = 8, low = 2, high = 4.4, paint = "iron"}
 bar = {to = 20, wide = 2, low = 4.6, high = 6, paint = "green"}
-box = {kind = "bed", low = 4, high = 14, floor = "green", inside = "inside", full = 13.6, stripe_green = {high = [8, 5.4]}, stripe_rim = {low = 13}}
+box = {kind = "bed", low = 4, high = 14, floor = "green", inside = "inside", full = 13.6, stripe_green = {high = [8, 5.4]}, stripe_rim = {low = 13}, lamps = {low = 4, apart = 11, back = "red"}}
 
 [Skoda_706_trailer_grain]
 like = "Skoda_706_grain"

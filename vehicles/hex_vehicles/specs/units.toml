@@ -88,7 +88,7 @@ paint = "wall"
 roof = "roof"
 ends = [[4, 1, 1], [1, 0.85, 0.9], [0, 0.6, 0.8]]
 stripe = {paint = "blue", low = 4, high = 5}
-windows = {n = 10, from = -11, to = 19, wide = 2.4, low = 7, high = 9}
+windows = {n = 10, from = -11, to = 19, wide = 2, low = 7, high = 9}
 doors = {at = [-13, 21], wide = 2, high = 9, paint = "dark"}
 stripe_nose = {paint = "gold", from = 22, low = 5, high = 7.5}
 stripe_tail = {paint = "gold", to = -15, low = 5, high = 7.5}
@@ -140,7 +140,7 @@ hood_roof = {share = 0.8}
 stripe = {paint = "blue", low = 5, high = 7}
 stripe_sill = {low = 4, high = 5}
 stripe_top = {paint = "light", low = 10}
-windows = {n = 9, from = -17, to = 17, wide = 3, low = 7, high = 10}
+windows = {n = 9, from = -17, to = 17, wide = 2.8, low = 7, high = 10}
 doors = {at = [18.5], wide = 3, low = 1, high = 9, paint = "glass_dark"}
 hood = {paint = "ridge", from = -9, to = 6, share = 0.15}
 hood_black = {from = -15, to = -11, share = 0.6}
@@ -149,13 +149,14 @@ screen = {wide = 10, high = 6, paint = "wall"}
 screen_top = {wide = 10, low = 8, high = 9.4, paint = "wall"}
 screen_door = {wide = 5, high = 9, paint = "glass_dark"}
 lamps = {low = 3, apart = 7, back = "red"}
+screen_pane = {wide = 2, low = 5, high = 8, paint = "pane"}
 
 ["SMC_RT-352_(mail_car)"]
 like = "SMC_RT-351_(car)"
 body.hood_black = false
 body.hood_front = false
 body.hood = {from = -10, to = 14, share = 0.3}
-body.windows = {at = [-15, 1, 19]}
+body.windows = {at = [-15, -9, -5, 1, 5, 9, 19]}
 body.doors = {at = [-6, 11], wide = 7, high = 10}
 
 ["SMC_RT-350_Donald_Duck"]
@@ -172,7 +173,7 @@ body.stripe_front = {paint = "wall", from = 16, low = 4, high = 7}
 body.hood_front = false
 body.hood_black.from = -18
 body.hood_nose = {paint = "roof", from = 13}
-body.hood_pane = {from = 14, to = 20, share = 0.8}
+body.hood_pane = {from = 16, to = 20, share = 0.8, paint = "glass"}
 body.hood_gold = {from = 21, share = 0.2}
 body.screen.ends = "tail"
 body.screen_top.ends = "tail"
@@ -202,6 +203,7 @@ hood = {n = 2, from = -8, to = 11.6, wide = 1.4, paint = "joint"}
 screen_door = {wide = 4.5, high = 10, paint = "glass_dark"}
 screen = {wide = 9, low = 1, high = 3, paint = "frame"}
 lamps = {low = 3, apart = 6, back = "red"}
+screen_pane = {wide = 2, low = 6, high = 9, paint = "pane"}
 
 ["SMC_RT-602_(mail_car)"]
 like = "SMC_RT-601_(single_deck_car)"
@@ -225,8 +227,8 @@ body.stripe_chin = {from = 23, high = 7}
 body.hood = {n = 1, from = -2.6, to = -1.2}
 body.doors.at = [-1, 17]
 body.windows = {n = 9, to = 22}
-body.windows_cab = {at = [24], wide = 3, low = 7, high = 10, paint = "glass_dark"}
-body.screen_door = {wide = 6, low = 7, high = 9}
+body.windows_cab = {at = [24], wide = 3, low = 7, high = 10, paint = "pane"}
+body.screen_door = {wide = 6, low = 7, high = 9, paint = "pane"}
 body.screen = {ends = "tail"}
 body.screen_back = {ends = "tail", wide = 4.5, high = 10, paint = "glass_dark"}
 body.lamps.front = "white"
@@ -441,7 +443,7 @@ body.nose = [[11, 1, 1], [8, 0.95, 0.85], [2, 0.75, 0.3], [0, 0.5, 0.2]]
 body.windows = {n = 10, to = 19}
 body.stripe_nose = {paint = "pale", from = 24, low = 1}
 body.hood_nose = {paint = "pale", from = 24}
-body.hood_pane = {paint = "blue", share = 0.7, from = 21, to = 26}
+body.hood_pane = {paint = "pane", share = 0.7, from = 21, to = 26}
 body.vents = {at = [-13, 12], long = 5, wide = 6, high = 0.4, paint = "black"}
 body.pantograph = {at = [-13], long = 6, top = 14.6, paint = "arm"}
 body.pantograph_front = {at = [12], long = 6, top = 17.6, arm = 1, paint = "arm"}
@@ -574,18 +576,19 @@ gangway = {wide = 9, low = 2, high = 9.8, paint = "rubber", door = "door"}
 like = "Haru-IC3_car"
 from = -18
 bogies.at = [-17, 19]
-body.windows = {at = [-18, -8.4, -2.4, 3.6, 9.4, 15.6, 21], wide = 3}
+body.windows = {at = [-16, -8.4, -2.4, 3.6, 9.4, 15.6, 21], wide = 3}
 body.stripe_blue = {from = -15, to = -10, low = 3}
 body.hood_blue = {from = -15, to = -10}
 body.hood_white = {from = -15, to = -10, share = 0.7}
 body.stripe_gold = {from = 7.4, to = 17.4, low = 9.6, high = 10.6}
-body.lamps = {low = 4, apart = 6, front = "yellow"}
+body.gangway.ends = "tail"
+face = {from = 25.9, to = 27, wide = 9, low = 2, high = 9.8, paint = "frame", lamps = {low = 5, apart = 5, front = "yellow"}}
 
 ["Haru-IC3_tail"]
 like = "Haru-IC3"
 turned = true
 body.stripe_gold = false
-body.lamps = {front = false, back = "red"}
+face.lamps = {front = false, back = "red"}
 
 ["Haru-IR4"]
 like = "Haru-IC3"

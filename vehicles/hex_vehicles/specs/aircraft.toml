@@ -103,7 +103,7 @@ paints = {wing = [246, 240, 40], fading = [246, 242, 160], fin = [218, 200, 0], 
 
 ["SAC-Ilyushin_IL-76_Candid_128_set"]
 long = 111
-body = {thick = 10.8, nose = [15, 0.7], tail = [38, 0.9], stripe_line = {to = 0.62, low = 0.6, high = 0.7}, stripe_navy = {from = 0.6, low = 0.6, high = 0.7}, windows = {from = 0.78, to = 0.92, every = 4, wide = 2, low = 0.78, high = 0.9}, stripe_glass = {from = 0.975}}
+body = {thick = 10.8, nose = [15, 0.7], tail = [38, 0.9], stripe_line = {to = 0.62, low = 0.6, high = 0.7}, stripe_navy = {from = 0.6, low = 0.6, high = 0.7}, windows = {from = 0.78, to = 0.92, every = 4, wide = 2, low = 0.78, high = 0.9, paint = "glass_dark"}, stripe_radome = {from = 0.975, paint = "glass_dark"}}
 wing = {at = 83, up = 4.4, span = 119, rise = -1.2, chord = [29, 19, 6], sweep = 37}
 fin = {at = 32, up = 3.6, rise = 14, chord = [24, 14], sweep = 16, stripe_navy = {from = 0.2, to = 0.78, fore = 0.15, aft = 0.75}, stripe_star = {from = 0.45, to = 0.6, fore = 0.4, aft = 0.55}, stripe_red = {to = 0.1, fore = 0.1, aft = 0.7}}
 tailplane = {on = "fin", at = 2, span = 36, chord = [14, 6], sweep = 13}
@@ -112,7 +112,7 @@ paints = {body = [238, 238, 238], line = [110, 186, 240], navy = [34, 40, 148], 
 
 ["SAC-De_Havilland_Comet_128_set"]
 long = 93
-body = {thick = 8.2, stripe_belly = {high = 0.4}, stripe_black = {to = 0.96, low = 0.52, high = 0.7}, word_black = {text = "BOAC", at = 0.5, low = 0.78}, stripe_black_tip = {from = 0.97}}
+body = {thick = 8.2, stripe_belly = {high = 0.4}, stripe_black = {to = 0.96, low = 0.52, high = 0.7}, windows = {from = 0.14, to = 0.9, every = 4, wide = 1.4, low = 0.58, high = 0.68}, word_black = {text = "BOAC", at = 0.5, low = 0.78}, stripe_black_tip = {from = 0.97}}
 wing = {at = 63, up = -1.8, span = 99, rise = 1.6, chord = [28, 16, 6], sweep = 25}
 fin = {at = 11, up = 2.6, rise = 12, chord = [10, 6], sweep = 4, stripe_black = {from = 0.36, to = 0.48}, stripe_black_middle = {from = 0.6, to = 0.72}, stripe_black_top = {from = 0.84, to = 0.94}}
 tailplane = {at = 11, up = 3, span = 37, rise = 2, chord = [9, 6], sweep = 6}

@@ -73,6 +73,7 @@ hood_gear = {from = -6, to = 14, share = 0.3}
 windows_end = {at = [-23, 21.5]}
 vents = false
 pole = {at = -3.5, to = -26.5, top = 24.5}
+lamps.front = "white"
 
 [skoda_10_tr_128]
 like = "skoda_12_tr_128"
@@ -284,12 +285,13 @@ stripe_sill = {high = 5}
 windows = {from = -24.5, to = 21, wide = 5.6, low = 6, high = 10}
 windows_end = false
 doors = {at = [-21.5, -1.5, 18.5], wide = 7, low = 2, paint = "belt"}
-screen = {low = 5, post = false}
+screen = {low = 5, post = false, ends = "nose"}
 screen_sign = false
 screen_text = {ends = "nose", wide = 6, low = 9.4, high = 10.6}
 screen_bumper = {wide = 6, paint = "belt"}
 vents = {at = [-6], long = 38, wide = 8, high = 1.4, paint = "pod"}
 pole = {at = -5, to = -29.5, top = 25.5}
+screen_back = {ends = "tail", wide = 7, low = 9, high = 11}
 
 [skoda_25_tr_128]
 like = "skoda_24_tr_128"
@@ -299,14 +301,14 @@ wheels.at = [-18, 9]
 [skoda_25_tr_128.body]
 from = -21
 to = 20
-windows = {n = 6, from = -20, to = 18}
+windows = {n = 6, from = -20, to = 18, wide = 5.4}
 doors.at = [-4.5, 15.5]
-screen.ends = "nose"
 screen_bumper.ends = "nose"
 gangway = {ends = "tail", long = 2, wide = 10.6, low = 1, high = 13, paint = "bellows", folds = 5}
 lamps.back = false
 vents = {at = [-5.5], long = 31}
 pole = false
+screen_back = false
 
 [skoda_25_tr_rear_128]
 like = "skoda_24_tr_128"
@@ -318,15 +320,15 @@ from = -10
 to = 20
 nose = false
 stripe_belt.from = -7
-windows = {n = 4, from = -6.5, to = 18.5}
+windows = {n = 4, from = -6.5, to = 18.5, wide = 5.4}
 doors.at = [-3.5, 16.5]
-screen.ends = "tail"
 screen_text = false
 screen_bumper.ends = "tail"
 gangway = {ends = "nose", long = 2, wide = 10.6, low = 1, high = 13, paint = "bellows", folds = 5}
 lamps.front = false
 vents = {at = [6.5], long = 27}
 pole = {at = 13, to = -11.5}
+screen = false
 
 [skoda_sanos_115_tr_128]
 like = "skoda_12_tr_128"
@@ -409,7 +411,7 @@ arch = 1
 nose = [2, 0.9, 0.6]
 stripe_sill = {high = 6}
 windows = {from = -30, to = 11}
-windows_end = {at = [13.5, 17], wide = 3}
+windows_end = {at = [13.5, 17], wide = 2.5}
 doors = {at = [-26.5, 7.5], pane = false, high = 6}
 screen_sign = false
 screen_bumper = false

@@ -146,8 +146,8 @@ load = {from = -10, to = 6, wide = 10, low = 6, high = 10.8, arch = 1, paint = "
 [RVg_Type_S_Cistern]
 like = "RVg_Type_S_Bulk"
 paints = {tank = [160, 159, 158]}
-box = {kind = "tank", from = -9, wide = 9, low = 5.4, high = 13.6, round = 0.8, paint = "tank", ribs = false, stripe = {low = 5, high = 7.4}}
-deck = {to = 7, low = 4, high = 5.4, paint = "rib", lamps = {low = 4.4, apart = 9, back = "red"}}
+box = {kind = "tank", from = -9, wide = 9, low = 5.4, high = 13.6, round = 0.8, paint = "tank", ribs = false, stripe = {low = 5, high = 7.4}, lamps = false}
+deck = {to = 7, low = 4, high = 5.4, paint = "rib", lamps = {low = 4.4, apart = 7, back = "red"}}
 
 [RVg_Type_S_Post]
 like = "RVg_Type_S_Bulk"

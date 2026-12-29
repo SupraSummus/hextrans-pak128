@@ -89,7 +89,7 @@ paints.pane = [155, 155, 155]
 paints.stripe = "blue 5"
 body.ribs = false
 body.stripe = {low = 4, high = 5}
-body.windows = {n = 8, from = -14, to = 22, wide = 4}
+body.windows = {n = 8, from = -14, to = 22, wide = 3.5}
 body.doors = {at = [-17, 24], wide = 1, high = 9, paint = "rib"}
 body.lamps = {low = 2, apart = 7}
 
@@ -172,7 +172,7 @@ bogies.at = [-11, 18]
 bogies.hub = "hub"
 body.stripe_sill = {low = 3, high = 6}
 body.stripe_low = {paint = "wall", low = 4, high = 5}
-body.windows = {n = 8, from = -14, to = 18, wide = 3.2, low = 7, high = 9, paint = "pane"}
+body.windows = {n = 8, from = -14, to = 18, wide = 3.1, low = 7, high = 9, paint = "pane"}
 body.windows_door = {at = [21], wide = 2, low = 6, high = 9, paint = "band"}
 body.hood = {paint = "light", share = 0.7}
 body.hood_ridge = {paint = "roof", share = 0.4}
@@ -193,7 +193,7 @@ high = 14
 arch = 1
 paint = "roof"
 ends = [3, 0.9, 0.3]
-windows = {n = 7, from = -10, to = 7, wide = 1.8, low = 11.6, high = 13, paint = "pane"}
+windows = {n = 7, from = -10, to = 7, wide = 1.5, low = 11.6, high = 13, paint = "pane"}
 hood = {n = 7, from = -10, to = 7, wide = 1.8, share = 0.8, paint = "band"}
 
 [Budd_Observation]
@@ -202,7 +202,7 @@ from = -19
 to = 25
 wide = 10
 body.tail = [[6, 1, 1], [2, 0.86, 0.9], [0, 0.6, 0.75]]
-body.windows = {n = 9, from = -17}
+body.windows = {n = 9, from = -17, wide = 2.9}
 body.hood_end = {paint = "light", to = -12}
 body.screen.ends = "nose"
 body.gangway.ends = "nose"
@@ -210,7 +210,7 @@ body.lamps = {low = 4, apart = 4, back = "red"}
 
 [Budd_RPO]
 like = "Budd_Coach"
-body.windows = {at = [-6.6, -3, 10.4, 13.6], wide = 2.4, low = 8, high = 10}
+body.windows = {at = [-6.6, -3, 10.4, 13.6], wide = 2.2, low = 8, high = 10}
 body.doors = {at = [-5, 12], wide = 9, low = 4, high = 7, paint = "sill"}
 body.windows_door = false
 
@@ -296,7 +296,7 @@ body.lamps.low = 6
 [DB_Apmz121]
 like = "DB_Bm235"
 paints = {roof = [79, 81, 84], blue = "blue 5", dark_blue = "blue 3"}
-body.windows = {n = 12, to = 22}
+body.windows = {n = 12, to = 22, wide = 2.2}
 body.vents = false
 
 [DB_ADm101]
@@ -366,7 +366,7 @@ from = -19
 to = 26
 paints.nose = [196, 198, 196]
 body.nose = [[10, 1, 1], [7, 0.94, 0.7], [1.6, 0.8, 0.55], [0, 0.6, 0.4]]
-body.windows = {n = 4, to = 9}
+body.windows = {n = 4, to = 9, wide = 3.8}
 body.stripe_nose = {from = 17, low = 8}
 body.hood_nose = {from = 16}
 body.hood_pane = {paint = "grille", from = 16.4, to = 19, share = 0.85}
