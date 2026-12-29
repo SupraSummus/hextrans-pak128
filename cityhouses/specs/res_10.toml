@@ -621,27 +621,16 @@ roof = {kind = "flat", eaves = 1, high = 4, trim = "slate"}
 on = "house"
 
 [RES_10_26]
-like = "RES_05_21"
-paints = {frame = [165, 170, 180]}
+like = "RES_08_31"
+paints = {moss = [70, 60, 45]}
 house = {storeys = 5}
 slab = {foot = 90}
 acacia = {at = [22, -20], high = 65}
 acacia_front = {at = [-21, 23], high = 54}
 
 [RES_10_26.tower]
-at = [8, 12.5]
-wide = 34
-deep = 21
 storeys = 5
-storey = 16
-plinth = 2
-windows = {front = 4, sides = 2, rim = "frame", panes = 1}
-door = {front = [13], paint = "moss"}
-deck = "deck"
-stain = {}
-parapet = {paint = "rim"}
-vents = {at = [11, -10], wide = 12.5, high = 1, paint = "pale_grey", deep = 1}
-vents_cap = {at = [11, -10], wide = 12.5, high = 2, paint = "rim", deep = 1}
+door = {paint = "moss"}
 
 [RES_10_29]
 lit = 1

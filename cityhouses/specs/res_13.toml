@@ -226,16 +226,13 @@ tile = [145, 100, 80]
 leaf = [60, 125, 65]
 
 [RES_13_60.pier]
+like = "garden"
 at = [-8, 16]
-wide = 16
 deep = 32
 storeys = 20
-storey = 15
 plinth = -2
-deck = "tile"
-laid = "flags"
-windows = {front = 1, left = 3, wide = 5, low = 7, high = 14, rim = "rim", reveal = "black"}
-rail = {paint = "iron"}
+windows = {front = 1, left = 3, wide = 5, faces = false}
+foot = false
 
 [RES_13_60.pier_corner]
 like = "pier"

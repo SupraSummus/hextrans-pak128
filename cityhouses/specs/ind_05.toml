@@ -65,14 +65,12 @@ roof = [70, 70, 70]
 wall = [135, 130, 130]
 
 [IND_05_05.enclosure]
+like = "enclosure_sides"
 at = [[0, 25], [0, -25]]
 wide = 52
 deep = 2
-high = 17
-paint = "khaki"
-deck = "khaki"
 door = {front = [22], wide = 14, high = 13, paint = "dark_rust"}
-stones = {paint = "joint", wide = 9, high = 4}
+
 [IND_05_05.enclosure_sides]
 at = [[-25, 0], [25, 0]]
 wide = 2
@@ -81,6 +79,7 @@ high = 17
 paint = "khaki"
 deck = "khaki"
 stones = {paint = "joint", wide = 9, high = 4}
+
 [IND_05_05.block_back]
 at = [[-10.5, -17], [15.5, -17]]
 wide = 5
@@ -276,15 +275,13 @@ cream = [230, 230, 180]
 glass = [110, 100, 90]
 
 [IND_05_10.house]
+like = "wing_back"
 at = [-3, 20]
-wide = 58
 deep = 20
-high = 16
-windows = {sides = 1, wide = 20, low = 0, high = 24}
 door = {faces = 20, paint = "glass", wide = 0.8, high = 16}
 windows_square = {front = [7, 20, 34, 48], back = 4, wide = 6, low = 5, high = 13, paint = "brown"}
-windows_sides = {sides = 1, wide = 14, low = -1, high = 13, paint = "khaki", rim = "dark_black"}
-roof = {high = 5, laid = "sheets"}
+windows_sides = {low = -1, high = 13}
+roof = {high = 5}
 
 [IND_05_10.wing]
 at = [-3, 0]

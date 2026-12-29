@@ -55,13 +55,13 @@ pale_white = [230, 230, 235]
 glass = [40, 55, 85]
 
 [RES_11_04.wing]
+like = "house"
 at = [-9, -14]
-wide = 18
 deep = 20
-high = 17
-windows = {faces = 1, wide = 6, low = 5, high = 12, rim = "frame", curtain = "white"}
+windows = {right = false, left = false}
 door = {right = [6], left = [15], paint = "brown", high = 16}
-roof = {laid = "shingles", along = "deep", high = 11}
+roof = {high = 11}
+windows_wide = false
 
 [RES_11_04.house]
 at = "back right"
@@ -820,17 +820,13 @@ pale_grey = [145, 145, 145]
 glass = [85, 80, 100]
 
 [RES_11_33.wing]
-at = [3, 3]
-wide = 58
-deep = 54
+like = "upper"
 storeys = 2
 storey = 9
-high = 21
-windows = {faces = [7, 50], sides = 4, low = 0, high = 8, rim = "pale_grey", floors = "top", reveal = "black"}
+windows = {faces = [7, 50], low = 0, high = 8, floors = "top"}
 door = {front = [20, 36], paint = "glass", wide = 5, high = 15, rim = "pale_grey"}
-deck = "moss"
-stripe = {paint = "dark_slate", low = 11, high = 12, floors = "top"}
-stain = {}
+stripe = {low = 11, high = 12, floors = "top"}
+foot = false
 
 [RES_11_33.upper]
 at = [3, 3]
@@ -941,17 +937,14 @@ windows = {floors = [8, 9, 10, 11]}
 windows_sides = {floors = [8, 9, 10, 11]}
 
 [RES_11_46.tower_back]
+like = "tower_left"
 at = [-1, -17]
-wide = 16
 storeys = 11
-storey = 15
 plinth = 1
 high = 168
-windows = {front = [6], wide = 10, low = 2, high = 15, rim = "stone", panes = 2, reveal = "black"}
+windows = {front = [6], high = 15, faces = false}
 windows_square = {right = 1, back = 1, rim = "steel", reveal = "black"}
-deck = "roof"
-laid = "flags"
-parapet = {paint = "roof"}
+windows_sides = false
 
 [RES_11_46.wing]
 at = [15, -9]
@@ -971,7 +964,7 @@ at = [15, 15]
 wide = 16
 foot = 43
 high = 19
-windows = {front = 1, sides = 1, wide = 14, low = 0, high = 5, rim = "stone", panes = 3, reveal = "black"}
+windows = {like = "windows_front", low = 0, high = 5}
 windows_front = {front = 1, sides = 1, wide = 14, low = 12, high = 17, rim = "stone", panes = 3, reveal = "black"}
 deck = "roof"
 laid = "flags"
@@ -1081,13 +1074,12 @@ windows = {front = 3, high = 10, rim = "rim", reveal = "black"}
 rail = {paint = "black"}
 
 [RES_11_60.terrace]
+like = "terrace_back"
 at = [18, 12]
 wide = 28
 deep = 40
-foot = [75, 150, 225]
 high = 17
-windows = {front = [17, 23], right = [6, 12, 18, 23, 29, 35], low = 5, high = 12, rim = "rim", reveal = "black"}
-rail = {paint = "black"}
+windows = {front = [17, 23], right = [6, 12, 18, 23, 29, 35]}
 
 [RES_11_60.terrace_back]
 at = "back right"

@@ -204,14 +204,9 @@ orange = [225, 160, 45]
 glass = "lilac"
 
 [COM_06_06.sign]
+like = "sign_right"
 side = "front"
-text = "TAXI"
 at = [18, 30]
-low = 19
-wide = 23
-high = 9
-paint = "yellow"
-lit = true
 
 [COM_06_06.sign_right]
 side = "right"

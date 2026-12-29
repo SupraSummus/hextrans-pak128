@@ -94,12 +94,12 @@ glass = [70, 60, 30]
 roof = "stone"
 
 [RES_12_09.house]
+like = "wing_front"
 at = [-20, -2.5]
 wide = 24
 deep = 61
-high = 16
-windows = {faces = [9], low = 7, high = 15, rim = "silver", shutters = "tan", reveal = "black"}
-roof = {along = "deep", high = 6}
+windows = {faces = [9], sides = false}
+roof = {along = "deep"}
 
 [RES_12_09.wing]
 at = [-0.5, -20]

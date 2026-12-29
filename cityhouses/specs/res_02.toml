@@ -537,13 +537,13 @@ roof = {kind = "hip", slope = [[4, 6]], laid = "tiles"}
 on = "house"
 
 [RES_02_21.upper_front]
+like = "upper"
 at = [-3, 12]
 wide = 20
 deep = 25
 high = 12
-windows = {all = 2, low = 2, high = 10, rim = "trim", reveal = "black", panes = 2, posts = "trim", wide = 4}
-roof = {kind = "hip", slope = [[7, 6]], eaves = 2.5, laid = "tiles"}
-on = "house"
+windows = {all = 2, low = 2, high = 10}
+roof = {slope = [[7, 6]], eaves = 2.5}
 
 [RES_02_21.attic]
 at = [6, -2]
@@ -806,13 +806,14 @@ windows_shop = {right = [36], wide = 9, low = 3, high = 16, paint = "sand", rim 
 patch_board = {right = [47], wide = 9, low = 3, high = 16, paint = "maroon", rim = "red"}
 
 [RES_02_28.upper]
+like = "top"
 at = [1, 0]
 wide = 38
 deep = 56
-high = 18
-windows = {right = [6, 22, 28], left = 3, back = 3, front = [5, 33], wide = 5, low = 6, high = 14, rim = "red", reveal = "black"}
-timber = {apart = 6, rows = 6, paint = "beam", brace = 5}
+windows = {right = [6, 22, 28], left = 3, back = 3, front = [5, 33], sides = false}
 on = "house"
+windows_gable = false
+roof = false
 
 [RES_02_28.top]
 at = [1.5, 0]
@@ -870,17 +871,10 @@ roof = [150, 120, 80]
 silver = [195, 190, 180]
 
 [RES_02_38]
-ground = "cobbles"
-flowerbed = {at = ["back left", "front left", "back right", "front right"], wide = 20, deep = 20, kerb = "slabs"}
+like = "RES_03_38"
 cypress = {at = [[-24.5, -17.5], [-11.5, -20.5]], high = 51, wide = 9}
 tree = {at = [22.5, -20.5], high = 44}
-boulder = {at = [-22, 19], high = 13, paint = "cream", wide = 12, deep = 12, top = "pale_white"}
-
-[RES_02_38.paints]
-cream = [255, 225, 165]
-pale_white = [240, 230, 220]
-wall_white = [235, 225, 250]
-orange = [215, 105, 40]
+boulder = {at = [-22, 19]}
 
 [RES_02_38.boulder_front]
 at = [19, 20]
@@ -892,41 +886,20 @@ top = "pale_white"
 
 [RES_02_38.statue]
 at = [-22, 19]
-foot = 13
-high = 14
-facing = 45
-paint = "wall_white"
-hair = "orange"
-pose = "sitting"
 
 [RES_02_39]
-ground = "cobbles"
-flowerbed = {at = ["back left", "front left", "back right", "front right"], wide = 20, deep = 20, kerb = "slabs"}
+like = "RES_03_38"
+cypress = false
 
 [RES_02_39.paints]
-cream = [255, 225, 165]
-pale_white = [240, 230, 220]
-wall_white = [235, 225, 250]
-orange = [215, 105, 40]
 pale_cream = [250, 205, 210]
 pale_green = [220, 240, 220]
 
 [RES_02_39.boulder]
 at = [[-22, 19], [19, -22], [-20.5, -20.5], [18.5, 19]]
-high = 13
-paint = "cream"
-wide = 12
-deep = 12
-top = "pale_white"
 
 [RES_02_39.statue]
 at = [-22, 19]
-foot = 13
-high = 14
-facing = 45
-paint = "wall_white"
-hair = "orange"
-pose = "sitting"
 
 [RES_02_39.statue_back]
 at = [19, -22]

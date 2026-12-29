@@ -512,20 +512,13 @@ rose = [215, 165, 155]
 glass = [205, 195, 70]
 
 [COM_05_15.house]
+like = "wing"
 at = [-23, -2]
 wide = 18
 deep = 60
-high = 31
-stripe = {low = 0, high = 14, paint = "stone"}
 windows.faces = 2
 windows.sides = [6, 18, 30, 42, 54]
-windows.wide = 6
-windows.low = 19
-windows.high = 26
-windows.panes = 2
-windows.posts = "slate"
-door = {sides = [14, 30, 46], wide = 9, high = 12, paint = "yellow"}
-roof = {kind = "hip", high = 4, eaves = 2}
+door = {sides = [14, 30, 46], faces = false}
 
 [COM_05_15.wing]
 at = "back"
