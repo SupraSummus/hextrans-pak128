@@ -29,7 +29,7 @@ from .sights import arch_door
 from .solids import (
     Frame, add_block, add_face, add_frustum, add_level, add_prism, add_solid,
     limb, ngon, rect)
-from .special_colours import shade
+from .special_colours import WINDOW, shade
 from .textures import flowers, lettering, mesh, render_coat, seams, yard
 
 COBBLE = (128, 135, 118)
@@ -271,6 +271,25 @@ def gabled(model, fr: Frame, s0, s1, p0, p1, eave, ridge, wall, roof, *,
         s0, s1, p0, p1 = p0, p1, -s1, -s0
     pitched(model, fr, s0, s1, p0, p1, eave, ridge,
             coat or render_coat(fr, wall), roof, wall_colour=wall, **kw)
+
+
+def farmhouse(model, fr: Frame, s0, s1, p0, p1, eave, ridge, brick, roof, *,
+              coat, tiles, gable, shutter, windows, doors):
+    """A brick farmhouse along `p` under a roof of sheets with painted
+    gables: on each side its `windows`, between shutters, and its door."""
+    gabled(model, fr, s0, s1, p0, p1, eave, ridge, brick, roof, ridge_on="p",
+           coat=coat, over=0.035, tiles=tiles)
+    walls = {"s": s1, "back s": s0, "p": p0, "back p": p1}
+    for side in ("p", "back p"):
+        plate(model, fr, side, walls[side],
+              [(s0, eave), (s1, eave), ((s0 + s1) / 2, ridge)], gable)
+    for side, at in windows.items():
+        on_wall(model, fr, side, walls[side], at, 0.165, 0.09, 0.22, shutter)
+        sashes(model, fr, side, walls[side], at, 0.09, 0.09, 0.13,
+               glass=WINDOW, frame=(238, 238, 238))
+    for side, at in doors.items():
+        gateway(model, fr, side, walls[side], at, 0.1, 0.235,
+                leaf=(78, 64, 52))
 
 
 def profiled(model, f: Frame, s0, s1, profile, wall, roof, coat, *,
