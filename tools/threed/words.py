@@ -375,16 +375,21 @@ def lamps(plot: Plot, kind, *, at, high=15, shade=None):
             plot.block(a - r, a + r, b - r, b + r, z0, z1, paint)
 
 
-# Of the thin parts, in pixels.
-THICK = {"thin": 0.6, "usual": 1, "stout": 2}
+# Of the thin parts, in pixels of pak128, which are a quarter larger than
+# those of the hexes: a thinner one would fall between them.
+THICK = {"thin": 0.85, "usual": 1, "stout": 2}
 
 
 def block(plot: Plot, kind, *, at, wide=None, deep=None, high=None,
           thick="usual", paint="stone", look=None, laid=None, **foot):
     """A post, a beam, a slab, from `foot` up, maybe `laid` like a wall.  It
     is as deep as `wide`, unless it is a beam or a panel, which are long;
-    any other length not said is its thickness, one of `THICK`."""
+    any other length not said is its thickness, one of `THICK`.  A post that
+    says neither is round, as thick from every side."""
     thick, z = THICK[thick], plot.foot(**foot)
+    if kind == "post" and not (wide or deep):
+        return thing(plot, kind, at=at, foot=z, wide=thick, high=high,
+                     paint=paint)
     square = wide if kind not in ("beam", "panel") else None
     wide, deep, high = wide or thick, deep or square or thick, high or thick
     if laid:

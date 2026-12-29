@@ -493,6 +493,7 @@ roof = {along = "deep", high = 11, trim = "black", windows = {right = [[7, 5]], 
 [COM_05_15]
 ground = "cobbles"
 yard = {at = [-10, 7], wide = 6, deep = 41, paint = "rose"}
+mast = {kind = "post", at = [21, -21], high = 28, paint = "white", on = "tower"}
 cars = {at = [[3, 19], [3, 8], [3, -3]], facing = "right", paint = "cab"}
 
 [COM_05_15.paints]
@@ -542,7 +543,6 @@ stripe = {low = -2, high = 12, paint = "stone", floors = "ground"}
 windows = {all = 2, wide = 6, low = 3, high = 9, panes = 2, posts = "slate", floors = "upper"}
 ledge = {low = 0, high = 1, out = 2, paint = "slate", floors = "top"}
 parapet = {high = 4, paint = "wall"}
-vents = {at = [0, 0], wide = 1, high = 28, paint = "white"}
 
 [COM_05_17]
 ground = "cobbles"

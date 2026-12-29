@@ -1081,6 +1081,7 @@ yard_front = {at = [-2, 28], wide = 14, deep = 14}
 tree = {at = [-20, 29], high = 42, paint = "willow"}
 acacia = {at = [[28, -20], [13, 27]], high = 28}
 fans = {kind = "fan", at = [[-14, 12], [-4.5, 12], [5, 12]], wide = 9, high = 2, on = "house"}
+mast = {kind = "post", at = [[10, -8], [15, -8]], high = 45, paint = "black", on = "house"}
 
 [COM_06_43.paints]
 grass = [110, 120, 45]
@@ -1117,7 +1118,6 @@ windows_ground.floors = "ground"
 pilasters = {faces = [9, 32], sides = [12, 33], wide = 3, paint = "white"}
 parapet = {paint = "rim"}
 hut = {at = [15, -7], wide = 13, deep = 11, high = 5, paint = "wall"}
-vents_aerial = {at = [[11, -7], [16, -7]], wide = 1, high = 45, paint = "black"}
 balconies = {faces = [20], sides = [22], wide = 20, high = 2, out = 1, floor = "white", paint = "haze"}
 
 [COM_06_44]
