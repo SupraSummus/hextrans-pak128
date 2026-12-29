@@ -8,21 +8,20 @@ import numpy as np
 
 from tools.threed.building_kit import add_beam
 from tools.threed.plot import (
-    COBBLE, CORNERS, LAWN, PLOT, RED, WHITE, arches, bays, lathe, limb,
-    on_wall, palings, paved, plate, pyramid, railing, slab, viewer)
-from tools.threed.props import along, fir, lean_to, motorcar, shade
-from tools.threed.laid import blocks, bricks, slates, smooth, stones
+    COBBLE, CORNERS, LAWN, PLOT, RED, WHITE, lathe, limb,
+    on_wall, palings, paved, plate, railing, slab, viewer)
+from tools.threed.props import along, fir, motorcar, shade
+from tools.threed.laid import blocks, bricks, stones
 from tools.threed.panes import SomeLit
 from tools.threed.render import unit
-from tools.threed.sights import arch_door, cross, rock, steps
+from tools.threed.sights import rock, steps
 from tools.threed.solids import (
-    add_block, add_face, add_frustum, add_post, add_roof, add_solid,
-    add_spheroid, ngon)
+    add_block, add_face, add_frustum, add_post, add_roof, add_solid)
 from tools.threed.shaders import everywhere, pixel_noise, speckle_shader
 from tools.threed.special_colours import LAMP_RED, LAMP_WHITE, WINDOW
 from tools.threed.textures import (
     flowers, render_coat, sheeting, weathered, windows, yard)
-from tools.threed.trees import MOUND, cypress, thuja, tree
+from tools.threed.trees import MOUND, thuja, tree
 from tools.threed.words import built
 
 FIR = (48, 66, 44)
@@ -32,81 +31,65 @@ def secession_chapel(model, fr):
     """A yellow chapel under a rounded roof that slopes down over its far
     end: a round-headed front above its steps, a square belfry with a dome
     on the ridge, a crucifix and firs."""
-    wall, pale = (236, 208, 144), (258, 236, 186)
-    ochre, red = (206, 172, 112), (150, 54, 50)
-    teal = (104, 136, 142)
-    s0, s1, p0, p1, eave, top = -0.2, 0.3, -0.32, 0.3, 0.78, 1.05
-    mid, half, end = (s0 + s1) / 2, (s1 - s0) / 2 + 0.02, 0.04
-    add_block(model, fr, s0, s1, p0 + 0.04, p1, 0.0, eave, wall)
-    arc = [(-math.cos(math.pi * k / 8), math.sin(math.pi * k / 8))
-           for k in range(9)]
-
-    def rib(p):
-        rise = (top - eave) * min(1.0, (p1 + 0.02 - p) / (p1 + 0.02 - end))
-        return [fr.world(mid + half * a, p, eave + rise * b) for a, b in arc]
-    tiles = smooth(fr, teal)
-    under = fr.world(mid, 0.0, 0.0)
-    for a, b in ((p0 + 0.05, end), (end, p1 + 0.02)):
-        near, far = rib(a), rib(b)
-        for k in range(8):
-            for tri in ((near[k], near[k + 1], far[k + 1]),
-                        (near[k], far[k + 1], far[k])):
-                add_face(model, tri, teal, outward=under, shader=tiles)
-    front = [(s0 - 0.02, 0.0), (s1 + 0.02, 0.0)] + [
-        (mid - (half + 0.01) * a, eave - 0.02 + (top - 0.02 - eave) * b)
-        for a, b in arc]
-    add_solid(model, [fr.world(s, p0 + 0.08, z) for s, z in front],
-              [fr.world(s, p0, z) for s, z in front], pale)
-    arches(model, fr, "p", p0, (mid,), 0.27, 0.92, wall, ochre)
-    arches(model, fr, "p", p0 - 0.008, (mid,), 0.17, 0.6, ochre, pale)
-    on_wall(model, fr, "p", p0, (mid,), 0.12, 0.18, 0.52, (58, 46, 40), 0.03)
-    dark, glass = (56, 52, 50), SomeLit(0.12, (118, 136, 158))
-    plate(model, fr, "p", p0, [(mid + 0.05 * a, 0.8 + 0.075 * b) for a, b in
-                               ngon(0, 0, 1.0, 8)], dark, off=0.024)
-    for side, c, q0, q1 in (("s", s1, p0, 0.2), ("p", p0, s1 - 0.08, s1),
-                            ("p", p0, s0, s0 + 0.04)):
-        on_wall(model, fr, side, c, ((q0 + q1) / 2,), q1 - q0, 0.13, 0.16, red)
-    for p in (-0.16, 0.07):
-        for a, b, inward in bays("s", s1, (p,), 0.13):
-            arch_door(model, fr, a, b, inward, 0.68, (92, 84, 78), ochre)
-        for k in range(7):      # a candle shines through a pane or two
-            on_wall(model, fr, "s", s1, (p - 0.032, p + 0.032), 0.045,
-                    0.28 + 0.05 * k, 0.318 + 0.05 * k, glass, 0.016)
-        on_wall(model, fr, "s", s1, (p,), 0.18, 0.0, 0.24, wall, 0.016)
-        on_wall(model, fr, "s", s1, (p,), 0.18, 0.24, 0.275, red, 0.02)
-    add_block(model, fr, s1, s1 + 0.04, 0.2, p1, 0.0, 0.7, wall)
-    f = along(fr, mid, p0, -90)
-    steps(model, f, 0.0, 0.19, -0.13, 0.13, 0.2, pale, n=6)
-    for q in (-0.15, 0.15):
-        lean_to(model, f, (0.0, 0.25), (0.2, 0.19), q - 0.022, q + 0.022,
-                red, t=0.03)
-        add_block(model, f, 0.0, 0.2, q - 0.022, q + 0.022, 0.0, 0.18, pale)
-    add_spheroid(model, fr, mid, p0 + 0.04, 1.08, 0.035, pale)
-    cross(model, fr, mid, p0 + 0.04, 1.08, 0.2, (206, 170, 96), w=0.028)
-
-    w, p = 0.1, 0.01
-    add_post(model, fr, mid, p, w, 0.86, 1.26, wall)
-    for side, c, at in (("s", mid + w, p), ("p", p - w, mid)):
-        arches(model, fr, side, c, (at - 0.045, at + 0.045), 0.05, 1.22,
-               (86, 76, 74), pale)
-    pyramid(model, fr, mid, p, ((1.24, 0.112), (1.32, 0.1), (1.4, 0.075),
-                                (1.45, 0.045), (1.48, 0.0)), teal,
-            laid=slates)
-    limb(model, fr, [(mid, p, 1.45), (mid, p, 1.53)], 0.03, (178, 146, 84))
-    fir(model, fr, -0.35, 0.1, 1.26, r=0.195, colour=FIR, foot=0.5)
-    fir(model, fr, 0.3, 0.4, 1.17, r=0.182, colour=FIR, foot=0.47)
-    wood, flesh = (84, 60, 42), (226, 176, 104)
-    f = viewer(fr, -0.37, -0.37)
-    limb(model, f, [(0, 0, 0), (0, 0, 0.6)], 0.028, wood)
-    limb(model, f, [(0, -0.09, 0.52), (0, 0.09, 0.44)], 0.024, wood)
-    limb(model, f, [(0.02, -0.02, 0.2), (0.02, -0.01, 0.36),
-                    (0.02, 0.0, 0.48)], 0.032, flesh)
-    palings(model, fr, [(0.4, -0.35), (0.46, 0.42), (0.22, 0.45)], 0.0, 0.16,
-            (44, 88, 100), rails=())
-    for s, p in ((-0.165, -0.515), (0.28, -0.47)):
-        cypress(model, fr, s, p, 0.15, r=0.05, colour=(52, 74, 46))
-    slab(model, fr, (0.38, 0.5, 0.36, 0.55), (118, 136, 140))
-    slab(model, fr, (-0.1, 0.2, -0.68, -0.52), (118, 136, 140))
+    roof = dict(along="deep", slope=[[2.5, 6.5], [6.5, 12], [10, 15.5],
+                                     [14, 17.5]], eaves=1)
+    built(
+        model, fr, facing="left", paints=dict(
+            wall=(196, 172, 112), front=(206, 186, 142), ochre=(190, 162, 100),
+            tan=(156, 130, 82), dark=(62, 56, 54), glass=(112, 132, 156),
+            red=(176, 72, 68), roof=(122, 152, 156), gold=(214, 178, 96),
+            wood=(84, 60, 42), flesh=(226, 184, 116), iron=(38, 84, 92),
+            needles=(48, 74, 44), bark=(116, 106, 84), slabs=(134, 152, 156),
+            cellar=(76, 84, 98)),
+        slabs=dict(at=[[2, 31], [24, -22]], wide=11, deep=7),
+        chapel=dict(
+            at=[2, 0.5], wide=26, deep=32, high=49,
+            stripe=dict(low=8, high=9.2, paint="red"),
+            windows=dict(right=[9, 21], wide=6.5, low=16, high=41, arch=True,
+                         panes=[2, 7], posts="dark", rim="ochre"),
+            windows_sill=dict(right=[9, 21], wide=9, low=14, high=15.2,
+                              paint="red"),
+            windows_cellar=dict(right=[23], wide=3, low=2, high=7,
+                                paint="cellar"),
+            pilasters=dict(right=[30.5], wide=3, paint="front"),
+            roof=roof | dict(kind="dome", gables=["front"])),
+        front=dict(
+            at=[2, 16.6], wide=26, deep=0.6, high=49,
+            paint="front", stripe=dict(low=8, high=9.2, paint="red"),
+            windows=dict(front=1, wide=16, low=0, high=59, arch=True,
+                         paint="ochre"),
+            windows_arch=dict(front=1, wide=12, low=10, high=39, arch=True,
+                              paint="tan", rim="front"),
+            windows_round=dict(front=1, wide=4.6, low=46, high=55.5,
+                               round=True, paint="dark"),
+            door=dict(front=1, wide=7, low=12, high=33, paint="dark"),
+            roof=roof),
+        steps=dict(at=[2, 22], wide=8, deep=11, high=12, paint="front"),
+        cheek=dict(at=[[-3.3, 22], [7.3, 22]], wide=2.6, deep=11, high=10.5,
+                   paint="front", roof=dict(kind="shed", side="front", high=5,
+                                            eaves=0.4, paint="red")),
+        ball=dict(at=[-3.3, 26], foot=12, wide=4, paint="gold"),
+        ball_top=dict(at=[2, 16], foot=65.5, wide=4, paint="front"),
+        cross=dict(at=[2, 16], foot=69, high=11, paint="gold"),
+        belfry=dict(at=[2, -1], wide=10, deep=10, foot=55, high=22,
+                    windows=dict(all=2, wide=2.6, low=8, high=20.5, arch=True,
+                                 paint="dark"),
+                    roof=dict(kind="dome", high=13, eaves=0.2)),
+        post=dict(at=[2, -1], foot=90, high=5, paint="gold", thick="stout"),
+        post_crucifix=dict(at=[-19, 19], high=38, paint="wood", wide=1.2),
+        struts=dict(at=[[-22.5, 22.5]], ends=[[-15.5, 15.5, 27]], foot=33,
+                    wide=1, paint="wood"),
+        struts_figure=dict(at=[[-18.4, 19.6]], ends=[[-19.2, 20.6, 30]],
+                           foot=13, wide=2.4, paint="flesh"),
+        post_trunk=dict(at=[[-18, -5], [17.6, -17.6]], high=38, wide=1.8,
+                        paint="bark"),
+        fir=dict(at=[-18, -5], foot=36, high=44, wide=19),
+        fir_low=dict(at=[17.6, -17.6], foot=34, high=40, wide=16),
+        cypress=dict(at=[[-8.5, 27], [14, 24]], high=9.5, wide=5,
+                     paint="needles"),
+        palings=dict(at=[[17, 17.5], [22.5, 17], [22.5, -23]],
+                     ends=[[22.5, 17], [22.5, -23], [9, -23]], high=8,
+                     apart=2.5, paint="iron"))
 
 
 def wooden_church(model, fr):

@@ -35,7 +35,7 @@ from tools.threed.props import (
 from tools.threed.render import GLASS, Model
 from tools.threed.shaders import speckle_shader
 from tools.threed.sights import (
-    arch_door, colonnade, cross, ring_crenels, steps)
+    arch_door, colonnade, ring_crenels, steps)
 from tools.threed.sites import Site, main
 from tools.threed.solids import (
     add_block, add_face, add_frustum, add_post, add_roof, add_solid,
@@ -46,6 +46,7 @@ from tools.threed.square_diff import sides
 from tools.threed.textures import (
     curtain, glazing, render_coat, seams, sheeting, windows, yard)
 from tools.threed.trees import poplar
+from tools.threed.words import built
 
 SPECIAL_DIR = Path(__file__).resolve().parent.parent
 
@@ -357,22 +358,18 @@ def church_05():
             add_beam(model, g.world(0.11, a, 0), g.world(0.11, a, 0.55), 0.026,
                      iron)
     # The drum, its lantern and the onion.
-    ds = 0.42
-    for r0, r1, z0, z1, c in ((0.18, 0.19, 0.98, 1.09, (200, 136, 62)),
-                              (0.2, 0.2, 1.09, 1.16, stone)):
-        add_frustum(model, fr, ds, mid, r0, r1, z0, z1, c, n=20,
-                    side_shader=bricks(fr, c))
-    add_frustum(model, fr, ds, mid, 0.165, 0.165, 1.16, 1.28, (228, 226, 220),
-                n=20)
-    for k in range(8):
-        g = along(fr, ds, mid, 45 * k + 22.5)
-        wall_quad(model, g, (0.165, -0.04), (0.165, 0.04), 1.175, 1.265, 0.004,
-                  (64, 70, 80), (-1, 0))
-    prof = [(0.17, 1.28), (0.185, 1.34), (0.188, 1.42), (0.165, 1.52),
-            (0.11, 1.62), (0.055, 1.7), (0.02, 1.77), (0.004, 1.82)]
-    for (r0, z0), (r1, z1) in zip(prof, prof[1:]):
-        add_frustum(model, fr, ds, mid, r0, r1, z0, z1, (176, 66, 72), n=20)
-    cross(model, fr, ds, mid, 1.8, 0.28, w=0.024)
+    at = dict(at=[-32.5, 21.7])
+    drum = at | dict(round=True, laid="smooth")
+    built(
+        model, fr, paints=dict(ochre=(200, 136, 62), stone=stone, dark=(
+            64, 70, 80), dome=(190, 74, 80), gold=(222, 186, 70)),
+        drum=drum | dict(wide=19, foot=62, high=7, paint="ochre"),
+        gallery=drum | dict(wide=20.6, foot=69, high=4.5, paint="stone",
+                            deck="stone"),
+        lantern=drum | dict(wide=17, foot=73.5, high=7.5, windows=dict(
+            all=1, wide=3, low=1, high=6.5, paint="dark")),
+        dome=at | dict(wide=19.5, foot=81, high=34, onion=True, paint="dome"),
+        cross=at | dict(foot=114, high=17, paint="gold"))
     # The parish hall behind, a veranda along the garden.
     hall = windows(fr, bricks(fr, brown), WINDOW,
                    (92, 70, 60), t=0.13, z=0.24, z0=0.5, w=0.3, h=0.55,
