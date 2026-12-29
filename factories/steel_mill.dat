@@ -121,6 +121,7 @@ BackImage[4][0][3][0][0][0]=steel_mill_hex.0.67
 BackImage[4][1][1][0][0][0]=steel_mill_hex.0.69
 BackImage[4][1][1][1][0][0]=steel_mill_hex.1.69
 BackImage[4][1][2][0][0][0]=steel_mill_hex.0.70
+BackImage[4][1][2][1][0][0]=steel_mill_hex.1.70
 BackImage[4][1][3][0][0][0]=steel_mill_hex.0.71
 BackImage[4][2][0][0][0][0]=steel_mill_hex.0.72
 BackImage[4][2][1][0][0][0]=steel_mill_hex.0.73

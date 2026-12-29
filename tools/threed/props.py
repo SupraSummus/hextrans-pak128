@@ -721,16 +721,22 @@ def tin_shed(model, fr: Frame, s0, s1, p0, p1, eave, ridge, *, wall=None,
 
 
 def old_pine(model, fr: Frame, s, p, h, *, a=0.0):
-    """An old pine, its bare red limbs to one side, `a` degrees from
-    `s`, and what needles it has left to the other."""
-    f, bark = along(fr, s, p, a), (150, 58, 34)
-    add_frustum(model, f, 0, 0, 0.016, 0.011, 0.0, 0.72 * h, bark, n=6)
-    for z, ds, dp, dz in ((0.3, 0.17, 0.05, 0.2), (0.36, 0.1, -0.12, 0.22),
-                          (0.45, 0.14, -0.02, 0.2), (0.4, -0.2, 0.0, 0.12)):
-        knee = (0.7 * ds * h, 0.7 * dp * h, (z + 0.35 * dz) * h)
-        add_beam(model, f.world(0, 0, z * h), f.world(*knee), 0.014, bark)
+    """An old pine: red limbs to all sides, the needles left in ragged
+    tufts at the top and low on one side, `a` degrees from `-s`."""
+    f, bark = along(fr, s, p, a), (164, 62, 34)
+    top = 0.04 * h, 0.0, 0.62 * h
+    add_beam(model, f.world(0, 0, 0), f.world(*top), 0.026, bark)
+    for z, ds, dp, dz in ((0.3, 0.24, 0.05, 0.26), (0.36, 0.1, -0.2, 0.24),
+                          (0.42, 0.1, 0.2, 0.2), (0.45, 0.2, -0.05, 0.14),
+                          (0.32, -0.26, 0.03, 0.12), (0.4, -0.2, -0.1, 0.12),
+                          (0.5, -0.12, 0.1, 0.24), (0.6, 0.02, 0.0, 0.26)):
+        foot = 0.06 * z * h, 0.0, z * h
+        knee = (0.6 * ds * h, 0.6 * dp * h, (z + 0.35 * dz) * h)
+        add_beam(model, f.world(*foot), f.world(*knee), 0.017, bark)
         add_beam(model, f.world(*knee), f.world(ds * h, dp * h, (z + dz) * h),
-                 0.01, bark)
-    for ds, z, r in ((-0.08, 0.6, 0.14), (-0.2, 0.28, 0.15)):
-        tree(model, f, ds * h, 0, 0.42 * h, r * h, (112, 116, 44), z=z * h,
-             foot=0.0, evergreen=True)
+                 0.012, bark)
+    for ds, dp, z, r in ((-0.02, 0.0, 0.72, 0.17), (-0.1, 0.09, 0.62, 0.13),
+                         (0.02, -0.09, 0.6, 0.12), (-0.24, 0.02, 0.27, 0.17),
+                         (-0.2, -0.1, 0.42, 0.11)):
+        tree(model, f, ds * h, dp * h, 1.7 * r * h, r * h, (92, 94, 32),
+             z=z * h, foot=0.0, airy=True, evergreen=True)
