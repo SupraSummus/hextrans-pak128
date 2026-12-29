@@ -17,7 +17,7 @@ from tools.threed.plot import (
     palings, paved, platform, polished, railing, wall_sign)
 from tools.threed.props import (
     along, hedge, leafy, motorcar, pitched, rect, ring_solid, shade, shrub,
-    steel_tank, truck, wheels)
+    steel_tank, truck, wheel, wheels)
 from tools.threed.shaders import speckle_shader
 from tools.threed.sights import dormer, stack, steps
 from tools.threed.solids import (
@@ -81,14 +81,15 @@ def rails(model, fr: Frame, half, h, colour, *, n=5):
 
 
 def mail_bike(model, fr: Frame, s, p, a=0.0):
-    """A bicycle with the yellow boxes of the post."""
+    """A bicycle with the yellow boxes of the post, a round one before the
+    handlebars and a flat one behind the saddle."""
     f = along(fr, s, p, a)
-    wheels(model, f, (-0.05, 0.05), 0.006, 0.026)
-    limb(model, f, [(-0.05, 0, 0.03), (0.0, 0, 0.055), (0.05, 0, 0.03)],
-         0.012, SLATE)
-    for q, z in ((-0.05, 0.05), (0.055, 0.06)):
-        add_block(model, f, q - 0.025, q + 0.025, -0.022, 0.022, z, z + 0.035,
-                  YELLOW)
+    for q in (-0.055, 0.055):
+        wheel(model, f, q, 0, 0.034, (128, 128, 130), w=0.01)
+    limb(model, f, [(-0.055, 0, 0.034), (0.0, 0, 0.066), (0.055, 0, 0.034)],
+         0.014, SLATE)
+    add_spheroid(model, f, 0.06, 0, 0.094, 0.034, YELLOW)
+    add_block(model, f, -0.085, -0.02, -0.028, 0.028, 0.072, 0.1, YELLOW)
 
 
 def booth(model, fr: Frame, s0, s1, p0, p1, h):
@@ -291,8 +292,8 @@ def modern_post_office(model, fr):
     for s in (-0.3, -0.24, -0.18, -0.12):
         add_block(model, fr, s - 0.02, s + 0.02, -0.61, -0.57, 0.0, 0.06,
                   WHITE)
-    for s, p in ((0.08, -0.5), (0.1, -0.4), (0.12, -0.29), (0.24, -0.45),
-                 (0.26, -0.33), (0.47, -0.42), (0.5, -0.32)):
+    for s, p in ((0.06, -0.5), (0.1, -0.32), (0.27, -0.46), (0.46, -0.44),
+                 (0.5, -0.31)):
         mail_bike(model, fr, s, p, 20)
 
 
@@ -382,9 +383,9 @@ def avila_warehouse(model, fr):
                  outward=f.world(-1, 0, 0), shader=sheeting(fr, grey))
     bays = [-0.46, -0.23, 0.0, 0.23, 0.46]
     for side, wall_at in (("p", p0), ("back p", p1)):
-        on_wall(model, fr, side, wall_at, bays, 0.13, z, 0.2, white)
-        panes(model, fr, side, wall_at, bays, 0.13, 0.2, 0.38,
-              glass=SHUTTER, frame=white, t=0.03)
+        on_wall(model, fr, side, wall_at, bays, 0.15, z, 0.21, white)
+        panes(model, fr, side, wall_at, bays, 0.15, 0.2, 0.39,
+              glass=(116, 116, 112), frame=white, t=0.026)
         on_wall(model, fr, side, wall_at, (0.0,), 0.1, z, 0.35, SHUTTER,
                 0.014)
     for side, wall_at in (("s", s1), ("back s", s0)):
