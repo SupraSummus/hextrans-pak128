@@ -104,7 +104,7 @@ def corner(model, s0, s1, p0, p1, eave, ridge):
             hip=(p1 - p0) / 2, over=0.03, tiles=slates)
 
 
-def stackhead(model, s, p, z1, w=0.04):
+def stackhead(model, s, p, z1, w=0.032):
     add_post(model, FR, s, p, w, 0.0, z1 - 0.03, CHIMNEY,
              side_shader=bricks(FR, (142, 112, 96)))
     add_block(model, FR, s - w - 0.012, s + w + 0.012, p - w - 0.012,
@@ -113,7 +113,7 @@ def stackhead(model, s, p, z1, w=0.04):
 
 def awning(model, side, wall, a, b):
     """A shop front in dark bars, goods behind it, under a slate canopy."""
-    out = 0.12
+    out = 0.15
     n = round((b - a) / 0.08)
     sashes(model, FR, side, wall, ((a + b) / 2,), b - a, 0.02, 0.2, cols=n,
            rows=2, glass=FRONT, frame=DARK)
@@ -191,9 +191,9 @@ def ranges(model):
     # Lilac panes in twos and threes, two storeys, posters among them.
     for side, wall, low, high, shops, posters in (
             ("s", S1, (-0.59, 0.37, 0.44, 0.51, 0.58),
-             (-0.46, -0.37, -0.28, 0.42, 0.56), ((-0.5, 0.13),), (-0.74,)),
+             (-0.46, -0.37, -0.28, 0.42, 0.56), ((-0.5, 0.2),), (-0.74,)),
             ("back p", P1, (0.5, 0.57, -1.3, -1.38), (-0.22, -0.28, -1.34),
-             ((-1.18, -0.62),), (-0.06,)),
+             ((-1.12, -0.42),), (-0.06,)),
             ("back s", S0, (-1.35, -1.28, 0.5, 0.57), (-1.1, -0.4, 0.3),
              ((-0.98, -0.42), (-0.2, 0.36)), (-0.3,)),
             ("p", P0, (-1.38, -1.3, 0.45, 0.52), (-1.1, -0.45, 0.2),
@@ -219,8 +219,8 @@ def ranges(model):
                       (-0.3, 0.0, 0.58), (0.14, 0.0, 0.58), (0.14, 0.0, 0.58),
                       (-0.3, 0.0, 0.58))], ROOF)
 
-    porch(model, "s", S1, -1.28, -0.88, 0.19)
-    porch(model, "back p", P1, 0.02, 0.44, 0.2)
+    porch(model, "s", S1, -1.32, -0.86, 0.26)
+    porch(model, "back p", P1, 0.02, 0.48, 0.26)
     corner(model, -0.35, 0.67, -1.48, -0.7, 0.48, 0.74)
     corner(model, -1.53, -0.95, 0.0, 0.71, 0.46, 0.72)
     for s, p, tip, r in (
