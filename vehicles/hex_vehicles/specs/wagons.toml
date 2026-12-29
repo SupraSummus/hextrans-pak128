@@ -94,7 +94,7 @@ load = {rows = 3}
 like = "Bretterwagen"
 wide = 9.6
 paints = {slab = [170, 170, 170], joint = [154, 154, 154]}
-floor = {paint = "stake", deck = "slab"}
+floor = {paint = "stake", deck = "stake", hood = {paint = "slab", from = -18, to = 25, share = 0.86}}
 stakes = {at = [-18.5, 25.5], high = 5}
 load_back = false
 load_front = false

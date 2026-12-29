@@ -135,7 +135,8 @@ paints = {wall = [109, 109, 109], roof = [151, 151, 151], blue = "blue 1", light
 low = 2
 high = 11.4
 paint = "wall"
-roof = "roof"
+roof = "light"
+hood_roof = {share = 0.8}
 stripe = {paint = "blue", low = 5, high = 7}
 stripe_sill = {low = 4, high = 5}
 stripe_top = {paint = "light", low = 10}
@@ -191,7 +192,8 @@ low = 2
 high = 11.2
 arch = 1
 paint = "wall"
-roof = "roof"
+roof = "light"
+hood_roof = {share = 0.8}
 stripe = {paint = "blue", low = 7}
 stripe_top = {paint = "light", low = 10}
 windows = {n = 11, from = -16, to = 23, wide = 2, low = 8, high = 10}
