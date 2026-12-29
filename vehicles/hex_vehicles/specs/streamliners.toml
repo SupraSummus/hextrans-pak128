@@ -186,6 +186,7 @@ body.tail = [[4, 1, 1], [1.4, 0.88, 0.94], [0, 0.6, 0.88]]
 body.windows.n = 7
 body.windows.from = -13
 body.screen.ends = "nose"
+body.screen_pane = {ends = "tail", wide = 7, low = 7, high = 9, paint = "pane"}
 
 [Pioneer_Zephyr]
 like = "Pioneer_Zephyr_Car"
@@ -202,6 +203,7 @@ body.vents = {n = 3, from = -14, to = 4}
 body.screen.ends = "tail"
 body.lamps = {low = 4, apart = 1.4, front = "white"}
 hump = {from = 6, to = 20, wide = 7, low = 11, high = 13, arch = 1, paint = "roof", nose = [4, 0.9, 0.3], vents = {n = 4, from = 8, to = 17, long = 1.6, wide = 3, high = 0.5, paint = "vent"}}
+body.screen_pane = {ends = "nose", wide = 7, low = 7, high = 9, paint = "pane"}
 
 # --- The VT105 ----------------------------------------------------------------
 
@@ -230,6 +232,7 @@ body.tail = [2, 0.88, 0.94]
 body.screen.ends = "nose"
 body.screen_door.ends = "nose"
 body.lamps = {low = 4, apart = 7, back = "red"}
+body.screen_pane = {ends = "tail", wide = 5, low = 7, high = 9, paint = "glass"}
 
 [VT105_Addon]
 like = "VT105_Car_Addon"
@@ -243,9 +246,10 @@ body.windows.at = [-14, -7]
 body.doors = {at = [-1, 7], wide = 6, low = 5, high = 10, paint = "dark"}
 body.hood = {paint = "pale", from = 14}
 body.hood_blue = {from = 17, share = 0.3}
-body.hood_pane = {paint = "dark", from = 11.6, to = 14.6, share = 0.94}
+body.hood_pane = {paint = "glass", from = 11.6, to = 14.6, share = 0.94}
 body.screen.ends = "tail"
 body.screen_door.ends = "tail"
+body.lamps = {low = 3, apart = 5, front = "white"}
 
 # --- The Pioneer of Alladin ---------------------------------------------------
 
@@ -291,7 +295,6 @@ body.stripe_nose = {paint = "red", from = 18.6, low = 7}
 body.gangway.ends = "tail"
 body.coupling.ends = "tail"
 body.screen_pane = {ends = "nose", wide = 6, low = 6.6, high = 9}
-body.lamps = {low = 10, apart = 1.4, front = "white"}
 apron = {from = 12, to = 23, wide = 10, low = 1, high = 5, paint = "red", nose = [4, 0.6, 0.8], stripe = {paint = "wall", low = 3, high = 4}}
 
 [RVg-Pioneer_Alladin_rear]
@@ -426,7 +429,7 @@ stripe_sill = {high = 4}
 stripe = {paint = "blue", low = 4, high = 6}
 stripe_eaves = {low = 10}
 stripe_top = {paint = "wall", low = 6, high = 10}
-windows = {n = 10, from = -20, to = 10, wide = 2.2, low = 7, high = 10, paint = "pane"}
+windows = {n = 10, from = -20, to = 10, wide = 2, low = 7, high = 10, paint = "pane"}
 stripe_nose = {paint = "blue", from = 17, to = 23, low = 4, high = 10}
 vents = {n = 6, from = -20, to = 10, long = 4, wide = 1, high = 0.4, paint = "eaves"}
 gangway = {ends = "tail", wide = 9, low = 3.4, high = 10.8, paint = "dark", door = "end"}
@@ -463,7 +466,7 @@ gangway = {wide = 9, low = 3.4, high = 10.8, paint = "frame", door = "brown"}
 
 [RVg_Hiawatha_post]
 like = "RVg_Hiawatha_waggon"
-body.windows = {at = [-14, -11, 5, 8, 19]}
+body.windows = {at = [-14, -11, 5, 8, 19], wide = 2}
 body.doors = {at = [-2], wide = 5, low = 4, high = 9, paint = "brown"}
 
 [RVg_Hiawatha_dome]
@@ -480,7 +483,7 @@ high = 14
 arch = 1.2
 paint = "roof"
 ends = [2, 0.9, 0.5]
-windows = {n = 5, from = -7, to = 6, wide = 2, low = 11.4}
+windows = {n = 5, from = -7, to = 6, wide = 1.7, low = 11.4}
 hood = {n = 5, from = -7, to = 6, wide = 2, share = 0.8, paint = "glass"}
 
 [RVg_Hiawatha_end]
@@ -587,7 +590,7 @@ body.nose = [2.4, 0.85, 0.94]
 body.windows = {at = [-1, 6, 15], low = 8, wide = 3.6}
 body.doors = {at = [-9.6, 19.6], wide = 3, paint = "frame"}
 body.vents = {long = 1.6, wide = 7, high = 0.8}
-body.screen_pane = {low = 7, paint = "pane"}
+body.screen_pane = {low = 7, paint = "pane", ends = "nose"}
 body.screen_door = {ends = "tail", wide = 4, high = 6, paint = "frame"}
 body.lamps.front = "white"
 pilot = {from = 24, to = 28, wide = 9, low = 1, high = 3, paint = "light", nose = [3, 0.6, 0.6]}

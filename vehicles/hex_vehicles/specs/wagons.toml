@@ -504,6 +504,7 @@ paints = {gold = "gold 4", wave = "blue 4", under = [100, 100, 100], pane = "gla
 body.stripe_skirt = {paint = "under", high = 2}
 body.stripe_light = {paint = "gold", to = -3}
 body.stripe_blue = {paint = "wave", from = 0, to = 25, low = [11, 4.4, 2.4, 1.6], high = [13, 6, 3.6, 2.8]}
+body.lamps.front = "yellow"
 
 [aceG_Tail]
 like = "aceG_Head"

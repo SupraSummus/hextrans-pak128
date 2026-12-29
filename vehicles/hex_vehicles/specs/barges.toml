@@ -11,6 +11,7 @@ house = {from = -40, to = -28, wide = 23, tall = 7, every = 4}
 roof = {on = "house", from = -41, to = -25, wide = 27, low = 0, high = 1.4}
 funnels = {on = "house", at = [-38], long = 4.4, high = 8, cap = 1}
 load_heap = {from = -23, to = 33, wide = 26, low = -5, high = 5}
+lamps = {on = "house", at = [-29], apart = 25, low = -1}
 
 [MHz-C11C_Wood_Barge]
 like = "MHz-C11C_Bulk_Barge"
@@ -30,6 +31,8 @@ funnels = false
 masts = {at = [43], high = 22, long = 1.6, arms = [[10, 6], [18, 4]]}
 hatches = {at = [-13], long = 4, broad = 5, high = 0.6}
 load_heap = {from = -2, to = 44}
+lamps = {on = "hull", at = [-16], apart = 20, low = 2}
+lamps_top = {on = "masts", at = [43], paint = "white"}
 
 [MHz-P11C_Wood_Boat]
 like = "MHz-P11C_Bulk_Boat"
@@ -39,6 +42,7 @@ hull = {hold = {to = 52}}
 masts = {at = [47]}
 load_heap = false
 load_logs = {from = -2, to = 51, wide = 26, low = -6, rows = 3, across = 7, cut = "ends"}
+lamps_top.at = [47]
 
 [MHz-C273U_Cement_Barge]
 from = -47
@@ -55,6 +59,8 @@ boxes_red = {on = "house", at = [-18.6], apart = 5}
 funnels = {at = [-35], long = 5, high = 16, bands = [[9, 10]], band = "hull", cap = 1}
 boats = {at = [-39], apart = 14, long = 10}
 masts = {on = "house_bridge", at = [-25], high = 13, arms = [[9, 5]]}
+lamps = {on = "house_bridge", at = [-21], apart = 8}
+lamps_top = {on = "masts", at = [-25], paint = "yellow"}
 
 [MHz-CC47_Container_Barge]
 like = "MHz-C273U_Cement_Barge"
@@ -95,6 +101,9 @@ funnels = {on = "house", at = [-41], long = 5, high = 8, bands = [[3, 4]], band 
 masts_black = {on = "house", at = [-33], high = 17}
 masts_brown = {at = [32], high = 24, arms = [[20, 5]]}
 boxes = {on = "house", at = [-36], apart = 9, paint = "glass"}
+lamps = {on = "house_bridge", at = [-22], apart = 9}
+lamps_fore = {on = "masts_brown", at = [32], paint = "yellow"}
+lamps_aft = {on = "masts_black", at = [-33], paint = "white"}
 
 [MHz-R2A_Push-Tug]
 from = -8
@@ -111,3 +120,5 @@ teal = {from = 15, to = 33, wide = 22, low = 17.6, high = 21, tail = [2, 1, 0.5]
 funnels = {on = "house", at = [0], long = 8, high = 5, bands = [[2, 3]], band = "hull", cap = 1}
 masts = {on = "house", at = [6], high = 20, arms = [[17, 5]]}
 derricks_grey = {on = "water", at = [39.5], apart = 25, high = 17, thick = 3}
+lamps = {on = "house_bridge", at = [31], apart = 21, low = -2}
+lamps_top = {on = "masts", at = [6], paint = "white"}

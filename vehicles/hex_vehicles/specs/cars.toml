@@ -8,7 +8,8 @@ cabin = {paint = "glass", roof = "top", arch = 0.4, ribs = {wide = 1, paint = "b
 
 [pickup]
 like = "saloon"
-bed = {kind = "bed", low = 1.6, paint = "wall", floor = "bed"}
+bed = {kind = "bed", low = 1.6, paint = "wall", floor = "bed", lamps = {low = 2.6, apart = 7.6, back = "red"}}
+body.lamps.back = false
 
 [open_car]
 like = "saloon"
@@ -18,11 +19,12 @@ seats = {paint = "seat"}
 [vintage]
 paints = {glass = [87, 101, 111], tyre = [31, 31, 31], guard = [20, 20, 20]}
 wheels.guard = "guard"
-bonnet = {paint = "body", arch = 0.6, lamps = {front = "yellow"}, screen_grille = {ends = "nose", low = 2}}
+bonnet = {paint = "body", arch = 0.6, lamps = {front = "white"}, screen_grille = {ends = "nose", low = 2}}
 cabin = {paint = "body", roof = "roof", arch = 0.6, screen = {}, lamps = {back = "red"}}
 
 [beetle]
 like = "vintage"
+bonnet.lamps.front = "yellow"
 
 [MHz-Taxi]
 like = "saloon"
@@ -695,7 +697,7 @@ like = "vintage"
 wide = 8
 paints = {body = [45, 113, 56], roof = [74, 74, 74], guard = [0, 0, 0], grille = [74, 113, 74], glass = [180, 180, 180], tyre = [92, 92, 92]}
 wheels = {at = [-12, 6], high = 4.5}
-bonnet = {from = -1, to = 7.5, wide = 5.5, low = 1.5, high = 7.5, nose = [8.5, 0.73, 0.67], screen_grille = {wide = 3, high = 4.5}, lamps = {low = 4.1, apart = 4}}
+bonnet = {from = -1, to = 7.5, wide = 5.5, low = 1.5, high = 7.5, nose = [8.5, 0.73, 0.67], screen_grille = {wide = 3, high = 4.5}, lamps = {front = "yellow", low = 4.1, apart = 4}}
 cabin = {from = -16, to = -1, wide = 6.5, low = 1.5, high = 11, eaves = 10, windows = {n = 2, from = -14.4, to = -1.6, wide = 5.8, low = 7.5, high = 10}, screen = {wide = 4.5, low = 7.5, high = 10}, lamps = {low = 2.5, apart = 5}}
 
 [green_car_0]
@@ -837,7 +839,7 @@ wheels = {at = [-12, -6, 8, 14], high = 5}
 frame = {from = -19, to = 21, low = 2.5, high = 4, wide = 11, lamps = {low = 3, apart = 12, front = "yellow", back = "red"}}
 body = {to = 8, low = 5, high = 9, paint = "cab"}
 sheet = {to = 8, low = 9, high = 13.5, arch = 1, screen_dark = {ends = "tail", wide = 11, low = 9.5, high = 12.5}}
-cab = {from = 8, low = 4, high = 13.3, roof = "roof", windows = {at = [11, 14.5, 18], wide = 2.6, low = 10, high = 12.6}, screen = {ends = "nose", wide = 11, low = 10, high = 12.6}, screen_plate = {ends = "nose", wide = 12.5, low = 5.5, high = 8}}
+cab = {from = 8, low = 4, high = 13.3, roof = "roof", windows = {at = [11, 14.5, 18], wide = 2.5, low = 10, high = 12.6}, screen = {ends = "nose", wide = 11, low = 10, high = 12.6}, screen_plate = {ends = "nose", wide = 12.5, low = 5.5, high = 8}}
 
 [PMNV_car_0]
 from = -22

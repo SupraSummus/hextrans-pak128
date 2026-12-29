@@ -115,13 +115,6 @@ and beside the narrowest roads and in some bends on the kerb.
 Next move: let `-flatmap` in the engine's `simmain.cc` take the value over,
 and look at the lane in the bends there.
 
-**Some windows of vehicles are lit unlike pak128's.**
-The windscreens of some engines, such as `LKAB_IORE_Front`, stay dark at night,
-and the windows of `S_Kroytor_Mercedes_Citaro`, `S_Kroytor_Traveler`
-and `TMB_Class_500` shine as one band, where pak128 has posts between them.
-Next move: `"glass"` for the first and `ribs` for the others,
-in `vehicles/hex_vehicles/specs/`.
-
 **What the trees miss.**
 In `landscape/trees/hex_trees/` the twigs of the bare `tree024` and `tree032`
 are strokes where pak128 has a haze of single pixels,

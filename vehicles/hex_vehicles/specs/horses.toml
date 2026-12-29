@@ -66,7 +66,7 @@ paint = "side"
 roof = "roof"
 stripe_sill = {high = 4}
 stripe_band = {paint = "post", low = 7, high = 11}
-windows = {n = 5, from = 3.6, to = 22.4, wide = 3, low = 7, high = 11, paint = "pane"}
+windows = {n = 5, from = 3.6, to = 22.4, wide = 2.9, low = 7, high = 11, paint = "pane"}
 screen = {ends = "tail", wide = 8.4, low = 7, high = 11, paint = "pane"}
 screen_front = {ends = "nose", wide = 7, low = 4, high = 11, paint = "pane"}
 screen_door = {ends = "nose", wide = 2, low = 4, high = 11, paint = "side"}
