@@ -414,7 +414,7 @@ to = 12
 paints = {red = [168, 0, 0], bright = [204, 0, 0], roof = "blue 6", deep = [119, 0, 0], box = "blue 6", rib = "blue 2", floor = [100, 100, 100], pane = [202, 202, 202], hub = [93, 93, 93]}
 wheels = {at = [-13, 7], high = 4.6}
 frame = {to = 11, wide = 8, low = 1.6, high = 4, paint = "black", lamps = {low = 2, apart = 7, back = "red"}}
-box = {kind = "bed", to = -2, low = 3.6, high = 7.4, floor = "floor", full = "heaped", ribs = {n = 5, wide = 1, paint = "rib"}, stripe = {paint = "rib", high = 4.4}, stripe_rim = {paint = "rib", low = 6.8}}
+box = {kind = "bed", to = -2, low = 3.6, high = 8.4, floor = "floor", full = "heaped", ribs = {n = 5, wide = 1, paint = "rib"}, stripe = {paint = "rib", high = 4.4}, stripe_rim = {paint = "rib", low = 7.6}}
 cab = {from = -2, to = 3, wide = 9.6, low = 2, high = 11, paint = "red", roof = "roof", eaves = 10.2, windows = {n = 1, from = -1, to = 2, wide = 3, low = 7, high = 9.4, paint = "pane"}, screen = {ends = "nose", wide = 7.6, low = 7, high = 9.6, paint = "pane"}}
 bonnet = {from = 3, to = 10.4, wide = 5.4, low = 2.6, high = 7.4, arch = 1, paint = "bright", nose = [2, 0.96, 0.96], ribs = {n = 1, from = 5, to = 9, wide = 3, low = 4.6, high = 6, paint = "black"}, screen = {ends = "nose", wide = 4, low = 2.4, high = 7, paint = "deep"}, lamps = {low = 4.6, apart = 8, front = "yellow"}}
 guards = {from = 1, wide = 10, low = 2.6, high = 5, paint = "red", nose = [5, 0.96, 0.4]}

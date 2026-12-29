@@ -186,7 +186,7 @@ body.coupling.ends = "tail"
 ["SMC_RT-601_(single_deck_car)"]
 like = "duck"
 to = 25
-paints = {wall = [118, 118, 118], roof = [110, 110, 110], blue = "blue 1", light = "blue 2", black = [30, 30, 30], joint = [60, 60, 60]}
+paints = {wall = [118, 118, 118], roof = [110, 110, 110], blue = "blue 1", light = "blue 2", black = [30, 30, 30], joint = [60, 60, 60], chin = [196, 200, 206]}
 
 ["SMC_RT-601_(single_deck_car)".body]
 low = 2
@@ -200,6 +200,7 @@ stripe_top = {paint = "light", low = 10}
 windows = {n = 11, from = -16, to = 23, wide = 2, low = 8, high = 10}
 doors = {at = [-6, 11], wide = 5, low = 1, high = 9, paint = "dark"}
 hood = {n = 2, from = -8, to = 11.6, wide = 1.4, paint = "joint"}
+screen_chin = {wide = 11, high = 7, paint = "chin"}
 screen_door = {wide = 4.5, high = 10, paint = "glass_dark"}
 screen = {wide = 9, low = 1, high = 3, paint = "frame"}
 lamps = {low = 3, apart = 6, back = "red"}
@@ -219,11 +220,10 @@ body.windows_low = {n = 9, from = -16, to = 23, wide = 2.4, low = 4, high = 6.6}
 ["SMC_RT-600_Super_Duck"]
 like = "SMC_RT-601_(single_deck_car)"
 from = -20
-paints.chin = [158, 176, 196]
 body.to = 27
 body.nose = [[4, 1, 1], [2, 0.95, 0.9], [0, 0.85, 0.75]]
 body.stripe_nose = {paint = "light", from = 23, low = 7}
-body.stripe_chin = {from = 23, high = 7}
+body.stripe_chin = {from = 25, high = 7}
 body.hood = {n = 1, from = -2.6, to = -1.2}
 body.doors.at = [-1, 17]
 body.windows = {n = 9, to = 22}
@@ -233,6 +233,7 @@ body.screen = {ends = "tail"}
 body.screen_back = {ends = "tail", wide = 4.5, high = 10, paint = "glass_dark"}
 body.lamps.front = "white"
 body.coupling.ends = "tail"
+body.screen_chin.ends = "tail"
 
 ["SMC_RT-901_(car)"]
 like = "SMC_RT-601_(single_deck_car)"
@@ -240,6 +241,7 @@ paints.gold = "gold 1"
 body.stripe_gold = {low = 3, high = 5}
 body.doors_gold = {at = [-6, 11], wide = 5, low = 1, high = 9, paint = "dark"}
 body.doors = false
+body.screen_chin = false
 
 ["SMC_RT-902_(mail_car)"]
 like = "SMC_RT-901_(car)"
@@ -258,6 +260,7 @@ body.doors = false
 body.hood_nose = {paint = "light", from = 16}
 body.hood_pane = {from = 18, to = 23, share = 0.75}
 body.screen_door = false
+body.screen_chin = false
 
 ["SMC_RT-909_(back_engine)"]
 like = "SMC_RT-900_Dry_Duck"
