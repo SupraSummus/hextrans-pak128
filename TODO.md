@@ -169,3 +169,9 @@ leave the walls, for one paint can't suit both sides.
 `fort.py`, `hex_hq/tower.py` and `keep.py` have shaders of their own
 for what `laid.boards`, `sheeting` and `speckle_shader` draw elsewhere.
 Next move: put the shared ones in and keep what does not lose its look.
+
+**A bake that warns looks like a clean one.**
+`tools.bake_all` prints what a baker said only if it fails,
+so a division by zero in the catenary passed unseen.
+Next move: print the lines with `Warning` of a baker that succeeds too,
+or let numpy's warnings be errors in a bake.
