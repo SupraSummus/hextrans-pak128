@@ -156,6 +156,8 @@ where the tree breaks one, that is debt.
   `python3 -m tools.reviews` suggests what to look at next
   and adds a review with `--add`;
   what is wrong with the object goes in `TODO.md`.
+- `devdocs/likeness.md` says how a change to a model is checked and reviewed,
+  which low scores are right, and what was tried without gain.
 - The Makefile's `DIRS64`, `DIRS128`, `DIRS176` and `DIRS250`
   list every directory with a `.dat` to pack:
   the size of a cell belongs to the whole directory.
